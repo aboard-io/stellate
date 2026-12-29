@@ -32,7 +32,7 @@ assert(Math.abs(level(P.strummed(P.play(figure(), c({ tune: busy() }), H({ dynam
 ok('exact, varied, wide and strummed do what their words say');
 
 // ---- what is kept: each reason, and that no move touches a note, a length or a place of it
-const KEPT = [['written', { written: true }], ['sung', { sound: 'Alto, sung' }], ['interlocking', { practice: 'INTERLOCK' }], ['interlocking', { practice: 'INTERLOCK', m: 1 }], ['drone', { practice: 'DRONE', m: 1 }], ['time', { m: 0, cycle: true }], ['time', { m: 0, way: 'clave' }],
+const KEPT = [['written', { written: true }], ['sung', { sound: 'Contralto, sung' }], ['interlocking', { practice: 'INTERLOCK' }], ['interlocking', { practice: 'INTERLOCK', m: 1 }], ['drone', { practice: 'DRONE', m: 1 }], ['time', { m: 0, cycle: true }], ['time', { m: 0, way: 'clave' }],
   ['follows', { m: 3, way: 'thirds' }], ['loop', { loop: 2 }], ['sequenced', { m: 1, who: 'SEQUENCER' }], ['strokes', { strokes: true }], ['', {}], ['', { m: 1 }]];
 for (const [why, o] of KEPT) {
   const at = c(o); assert.equal(at.kept, why, JSON.stringify(o)); const drums = at.m === 0, start = () => drums ? Array.from({ length: 8 }, () => [[0, 0], [3, 7], [6, 7], [8, 1], [12, 7]].map(([s, n]) => ({ s, n, l: 1, v: 90, o: 0 }))) : at.line ? tune() : figure();

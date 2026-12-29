@@ -31,8 +31,11 @@ test('seat: nobody stands in anybody, and all are inside the walls', async () =>
 test('seat: a track without a body of its own keeps its sound, at a loudspeaker as loud as its fader is up', async () => {
   m.load(fs.readFileSync('ui/songs/karaoke-mall.json', 'utf8')); const was = JSON.parse(m.song()); await m.did('stand.all');
   for (const { i, t, o } of seated()) {
-    assert.equal(o.kind, 'speaker', t.name); assert.deepEqual(t.patch, was.tracks[i].patch, t.name); assert.equal(t.level, was.tracks[i].level);
-    assert.equal(o.set.LEVEL ?? 50, Math.round(Math.min(100, t.level / 2)), t.name);
+    const sings = m.A.W.sings(t);
+    if (!sings) assert.equal(o.kind, 'speaker', t.name);
+    else assert(['singer', 'baritone', 'choristers'].includes(o.kind), t.name);
+    assert.deepEqual(t.patch, was.tracks[i].patch, t.name); assert.equal(t.level, was.tracks[i].level);
+    if (!sings) assert.equal(o.set.LEVEL ?? 50, Math.round(Math.min(100, t.level / 2)), t.name);
   }
 });
 test('seat: asked twice, it says that all stand there', async () => {
@@ -75,4 +78,35 @@ test('seat: the first cabinet leaves the instrument alone and uses the requested
   const twice = await m.did('room.add',{ kind:'machine', insert });
   assert(!twice.ok);
   assert.equal(m.table().things.length,1);
+});
+
+const patches = JSON.parse(fs.readFileSync('ui/presets/patches.json'));
+const gmPatch = prog => m.w.S88GmTable.patch(prog, { patches });
+const seat = patch => T.stands.seats({ ...M.song, tracks:[M.newTrack(0, { mode:1, patch })] })[0].kind;
+
+test('seat: GM keeps the six original players and the other new matches', () => {
+  const { things } = JSON.parse(fs.readFileSync('ui/table/gm-room.json'));
+  const song = JSON.parse(m.blank);
+  for (const [prog,kind] of [
+    [42,'cello'], [57,'trombone'], [65,'saxophone'], [71,'clarinet'], [12,'marimba'], [40,'violin'],
+    [7,'clav'], [11,'concert-vibraphone'], [24,'nylon-guitar'], [25,'steel-guitar'],
+    [29,'overdriven-guitar'], [46,'pedal-harp'], [110,'fiddle'],
+    [35,'fretless-bass'], [2,'electric-grand'], [22,'harmonica'], [23,'bandoneon'],
+    [109,'bagpipe'], [106,'shamisen'], [79,'ocarina']
+  ]) {
+    const patch = gmPatch(prog);
+    assert.equal(things[prog],kind);
+    assert.equal(seat(patch),kind);
+    // A familiar word in the track name must not override the sounding patch.
+    song.tracks[0] = M.newTrack(0, { mode:1, name:'Flute', patch });
+    m.load(JSON.stringify(song));
+    assert.equal(m.A.standLike(0),kind);
+  }
+});
+
+test('seat: a layered program cannot claim a single sounding operator', () => {
+  assert.equal(seat(gmPatch(21)),'accordion');
+  assert.equal(seat({...gmPatch(21), name:'Custom'}),'accordion');
+  assert.equal(seat({...gmPatch(23), name:'Custom'}),'bandoneon'); // (it is known by its instrument, whatever it is called)
+  for (const k of T.THINGS) if (k.gm?.[1].includes('+')) assert(!k.sounds,k.id);
 });

@@ -92,6 +92,9 @@
    "see": [
     "sources:PRESSURE"
    ]
+  },
+  "ROD": {
+   "about": "Follows the position of the Machine Builder rod, from −1 to 1, across tracks."
   }
  },
  "about": "Lists the sources of a route: what can move a control as a note plays.",

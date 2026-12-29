@@ -24,7 +24,7 @@ let genre = {
   bass: {reverb: 6},
   chords: {player: "PIANO", level: 3, pan: -6, reverb: 16},
   lead: {
-    sound: "Alto, sung", player: "SINGER", phrases: "long", sings: "FOLK", level: 3, reverb: 18,
+    sound: "Contralto, sung", player: "SINGER", phrases: "long", sings: "FOLK", level: 3, reverb: 18,
   },
   bassline: {style: "melodic pop"},
   comping: {style: "pop piano"},

@@ -1,0 +1,4 @@
+fit struck kalimba low=60
+frame box of=walnut width=0.136 height=0.034 depth=0.184 wall=0.004
+bank bar tines after box count=17 of=springSteel length=0.094 endLength=0.036 width=0.0042 endWidth=0.0042 height=0.0010 endHeight=0.0010
+bank mallet thumbs count=2 of=bone stick=walnut x=-0.068 endX=0.068 z=0.055 length=0.042 radius=0.007

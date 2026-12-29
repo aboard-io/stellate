@@ -73,7 +73,7 @@ function catalog(options, pictures, own = {}) {
   let modelStyle;
   function wave(e, p) {
     const patch = W.S88.patch(structuredClone(p));
-    const model = patch.ops.filter(o => o.type !== 'OFF' && o.level > 0)
+    const model = W.S88.layers(patch).filter(o => o.type !== 'OFF' && o.level > 0)
       .map(o => W.S88LibraryPreview.instrument(o, patch, pictures)).find(Boolean);
     const svg = (model || pictures.wavePic({ patch }, '#3566bf')).firstChild;
     if (model) {

@@ -1,0 +1,48 @@
+{
+  "player": "leather",
+  "at": 0.22,
+  "bridge": {
+    "of": "rosewood",
+    "width": 0.022,
+    "height": 0.009,
+    "depth": 0.105
+  },
+  "plates": [
+    {
+      "of": "walnut",
+      "wall": 0.002,
+      "length": 0.305,
+      "width": 0.23
+    },
+    {
+      "of": "walnut",
+      "wall": 0.0022,
+      "length": 0.305,
+      "width": 0.23
+    }
+  ],
+  "strings": [
+    {
+      "of": "nylon",
+      "diameter": 0.00091,
+      "length": 0.43
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.00081,
+      "length": 0.43
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.00072,
+      "length": 0.43
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.00066,
+      "length": 0.43
+    }
+  ],
+  "stringLoss": 0.02,
+  "bodyOf": "walnut"
+}

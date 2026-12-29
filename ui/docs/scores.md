@@ -6,7 +6,7 @@ A score in the Library is a song made from a printed piece. A script can read it
 
 ## Purpose
 
-Use these methods to study a piece, or to make new music from an old one. The pieces in the Library are in the public domain, so you can change them and publish the result.
+Use these methods to study a piece, or to make new music from an old one. Check the source and license in the score before sharing your version. Some editions require credit or the same license for adaptations.
 
 To read a piece on staves, use [the Score room](score.md). For the rules of writing a second voice, use [Counterpoint](counterpoint.md).
 
@@ -24,7 +24,7 @@ Table: The methods on this page
 
 To open a score from the Library:
 
-1. Show the browser with the button at the left of the bar, or press B.
+1. Press B to show the browser. On a phone, tap **Browser**.
 2. Type a word, such as `invention`, in the field.
    The pieces with that word appear under **Songs**.
 3. Click a piece.

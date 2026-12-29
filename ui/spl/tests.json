@@ -109,7 +109,7 @@
   "an even or an uneven sixteenth",
   "a progression taken away, and what a section plays",
   "rules of its own, and a genre made from the song that is open",
-  "a tuning, an ensemble and a printed score, by name"
+  "a tuning, and an ensemble, by name"
  ],
  "libraries/grooves.test": [
   "{name} is a drummer's bar",
@@ -365,6 +365,10 @@
   "the first cells of a lane round and round",
   "a lane as it is drawn",
   "nothing in, nothing out"
+ ],
+ "libraries/transforms.test": [
+  "tile and wire build canonical cell records",
+  "transform_grid builds a branched grid program"
  ],
  "libraries/universal-gm.test": [
   "eight programs to a family",

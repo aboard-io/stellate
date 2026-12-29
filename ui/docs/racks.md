@@ -12,13 +12,15 @@ Some racks are cases in which you can move every module. Others are one [whole i
 
 ## Playing a synth or a rack on a track
 
+To play a rack:
+
 1. Choose a track.
 2. Click **Racks** in the browser.
    Each synth, drum machine and modular cabinet has its picture. Rest the pointer on a name to hear it.
 3. Click a name.
-   It plays the track, and its panel appears in **Devices**. If the track holds recordings or drums, the synth goes on a new track.
+   It plays the track, and its panel appears in the instrument tab. If the track holds recordings or drums, the synth goes on a new track.
 
-You can also drag a name onto a track, or below the tracks for a new one. **+ Add track**, then **Rack or synth**, does the same.
+You can also drag a name onto a track, or below the tracks for a new one. **Add track**, then **Rack or synth**, does the same.
 
 Drag the knobs and sliders of the panel and click its keys. The button with four corners makes the panel as large as the page, and the name of the synth there goes back. On a phone, tap the panel to enlarge it, and drag sideways to see the rest.
 
@@ -28,7 +30,7 @@ The arrows above the panel step through the presets of the synth, and the name b
 
 **Save** writes over a preset of your own. A preset that came with the app stays as it is, so there the button is **Save as…** and asks for a name. A preset keeps everything: the settings, the sequencer, the cables and the modules that you added.
 
-Your presets stand under their synth in **Racks**, and work in every song. **Export preset** and **Import preset…** in the list take one to another computer. Each track has its own copy of the synth, so a knob turned on one leaves the others alone.
+Your presets stand under their synth in **Racks**, and work in every song. **Export preset** and Import preset… in the list take one to another computer. Each track has its own copy of the synth, so a knob turned on one leaves the others alone.
 
 ### Moving a knob
 
@@ -41,7 +43,7 @@ A synth is closed at first. To add modules to it:
 1. Make its panel as large as the page.
 2. Click **Open the case**.
    The synth stands in a modular case with room beside it, and its jacks are in a strip at its side. It sounds as it did.
-3. Click **Modules**, and then a module.
+3. Click **Modules** and choose a module.
 4. [Run a cable](#connecting-modules-with-cables) from the module to a jack of the synth.
 
 **Save as…** keeps the case as a preset of your own. **Undo** closes it again.
@@ -95,7 +97,7 @@ A jack is a hole for a cable. The name of an output stands on a small plate, and
 
 To run a cable:
 
-1. Click an output, such as **SINE** on an LFO.
+1. Click an output, such as `SINE` on an LFO.
    The line over the rack says that a cable is in your hand.
 2. Click an input, such as **PWM** on an oscillator.
    The cable joins the two, and the number of cables goes up by one.
@@ -131,7 +133,7 @@ To move a module or to take it out:
 
 **Undo** brings a module back with its cables.
 
-A module takes room, power and work. At the foot of the case, for each row, **HP** is the width that is used, and the other numbers are the depth and the current. The bar **Voice** at the right shows how much of one voice the rack uses. A module that does not fit is not added, and the line over the rack says why.
+A module takes room, power and work. At the foot of the case, for each row, `HP` is the width that is used, and the other numbers are the depth and the current. The bar **Voice** at the right shows how much of one voice the rack uses. A module that does not fit is not added, and the line over the rack says why.
 
 ## Whole instruments
 
@@ -141,7 +143,7 @@ A whole instrument, such as Walnut, Field Case, Orrery or 6 Operator FM, is one 
 
 To put a module beside an instrument:
 
-1. Open the instrument from the group **Whole instruments** in the Library.
+1. Open **Racks** and choose an instrument, such as *Walnut* under **Experimental**. Enlarge its panel and choose **Open the case**.
 2. Click **Modules**.
 3. Click a module.
    A case appears around the instrument, with the module at its right. The instrument plays as before until you join the two with a cable.
@@ -156,12 +158,12 @@ Table: The jacks of an instrument
 
 | Jack | Function |
 | --- | --- |
-| **PITCH** | Moves the pitch, one octave for each volt, on top of the note that is played. |
-| **GATE** | A cable here takes the instrument over from the keys: each gate plays it, at the pitch of the last key. Pull the cable out and the keys play it again. |
+| `PITCH` | Moves the pitch, one octave for each volt, on top of the note that is played. |
+| `GATE` | A cable here takes the instrument over from the keys: each gate plays it, at the pitch of the last key. Pull the cable out and the keys play it again. |
 | **LEVEL** | Moves the loudness. |
-| **OUT**, or **OUT L** and **OUT R** | The sound, in mono or in stereo. |
+| `OUT`, or `OUT L` and `OUT R` | The sound, in mono or in stereo. |
 
-Each instrument also has jacks for the settings that matter most to it: **CUTOFF** and **EMPHASIS** on Walnut, **BRIGHT** and **FEEDBACK** on 6 Operator FM. Field Case has the patch points of its own panel, and they take cables to any other module.
+Each instrument also has jacks for the settings that matter most to it: `CUTOFF` and `EMPHASIS` on Walnut, `BRIGHT` and **FEEDBACK** on 6 Operator FM. Field Case has the patch points of its own panel, and they take cables to any other module.
 
 On a phone, an instrument fills the width. Tap it to bring it nearer, and then turn its knobs.
 
@@ -173,7 +175,7 @@ Wave cube is a [cube of waves](cubes.md) as an instrument. The ball in the cube 
 
 To move the point:
 
-1. Open **Wave cube** from the group **Whole instruments** in the Library.
+1. Open **Racks**. Under **Experimental**, choose *Wave Cube*.
 2. Drag the ball across the sheet.
    X and Y change, and the knobs **X** and **Y** turn with them.
 3. Drag past the edge of the sheet.
@@ -201,12 +203,12 @@ Drone Lab is the [Drone Lab](studios.md#drone-lab) as an instrument in a rack. H
 
 To change a voice:
 
-1. Open **Drone Lab** from the group **Whole instruments** in the Library.
+1. Open **Racks**. Under **Experimental**, choose the first **Drone Lab** entry.
 2. Hold a key, or play the pattern.
 3. Drag the rim of a wheel. A larger wheel is a lower note.
 4. Drag the round number on the rail under the wave to the wheel.
    The wave at the top is now that voice's.
-5. Drag the small weights **x**, **y** and **z** to change the wave.
+5. Drag the small weights `x`, `y` and `z` to change the wave.
 6. Click a hole in the wheel to put a peg in it.
    The voice then sounds each time the peg comes round.
 
@@ -231,55 +233,11 @@ Table: The jacks of Drone Lab
 | **FEEDBACK** | More of the circle of feedback, or less. |
 | **DRIVE**, **SPACE**, **LEVEL** | Moves the drive, the size of the room, and the loudness. |
 
-A track runs four heavy effects at once, and Drone Lab and Fourth Hand each count as one of them.
+A track runs four heavy effects at once, and Drone Lab and Machine Builder each count as one of them.
 
-### Fourth Hand
+### Machine Builder
 
-Fourth Hand is a clockwork that plays. A weight pulls a train of gears, and what the gears carry makes the music: discs of pins pluck steel combs, and cams throw hammers at a drum, a bell or a block. It needs no notes. It turns wherever its track has a pattern, and stops when the song stops.
-
-![Fourth Hand: 1 the programs, 2 the scale of the combs, 3 the clamp, 4 the tray of parts, 5 the balance, whose stud sets the swing, 6 the first wheel, with the flywheel behind it, 7 the weight, 8 a disc of pins and its comb, 9 a hammer, 10 the part you opened, 11 one turn of that part](img/racks-fourth.png)
-
-One tooth of the first wheel goes by in each sixteenth, so the number of teeth is the length of the loop. A disc with 16 teeth comes round once a bar in 4/4. One with 12 comes round in three beats, so the two play three against four, and meet again after three bars.
-
-To build a rhythm:
-
-1. Open **Fourth Hand** from the group **Whole instruments** in the Library.
-2. Click **Play**.
-   The weight goes down and the wheels turn.
-3. Drag a **Pin disc** from the tray to the edge of a wheel.
-   The teeth meet, and the disc turns. It comes with four pins that play a chord.
-4. Drag **Teeth** to change how long its loop is.
-5. Click an empty place in the strip at the bottom to put a pin in. Up is a higher note, and right is later.
-6. Drag a **Hammer** to another wheel for a beat under it.
-
-Whatever is blue can be dragged: the cap in the middle of a part, the pins, the weight, the flywheel, and the stud that sets the swing. Drop a part on the middle of another to put both on one shaft.
-
-Table: What is in the tray
-
-| Part | What it is for |
-| --- | --- |
-| **Gear** | Reaches a place further away. It does not change the length of the loops beyond it, because a tooth is still a sixteenth. Two gears on one shaft do: the second turns with the first, whatever its teeth. |
-| **Pin disc** | Plays notes on its own steel comb. |
-| **Hammer** | Strikes a drum, a bell or a block. |
-| **Step wheel** | Stands still, then moves on by one step in each turn, so what it drives changes in jumps and not all the time. |
-| **Chord cam** | Moves every comb to other notes at each stair, so the same pins play the next chord. |
-| **Adder** | Turns by half of one wheel and half of another. Two nearly equal speeds make a pattern that drifts away from its neighbor and comes back. |
-
-Hold a brass wheel to brake the music, and let go to hear it catch up with the song. A deep step on a cam is heavy to lift, and slows the train before each blow. Too much load stops it. The gears that carry the load turn red, and a line names the part that is stuck: use a heavier **Weight**, or a shallower step.
-
-A comb gives a little each time it is lifted, so a low pin beside a high one can miss. Click **Clamp the comb** to hold it still.
-
-Table: The jacks of Fourth Hand
-
-| Jack | Function |
-| --- | --- |
-| **CRANK** | With a cable here, the wheels turn only while the signal is high. |
-| **PITCH**, **GATE** | Plucks a tine by hand. So does a key. |
-| **WOOD**, **LEVEL** | More or less of the sounding board, and the loudness. |
-| **PLUCK**, **TONGUE** | A gate each time a tine is plucked, and its pitch. Use them to play another module. |
-| **BLOW** | A gate each time a hammer strikes. |
-
-To see every setting, with each pin and step as numbers, click **More**, then **All settings**.
+[Build a mechanism](builder.md) and choose Add as track to play it with the song. Open the machine again to move a wheel or change the rhythm.
 
 ### Stellate 85
 
@@ -289,16 +247,16 @@ To see every setting, with each pin and step as numbers, click **More**, then **
 
 To put it in a song:
 
-1. Open **Stellate 85** from the group **Whole instruments** in the Library.
+1. Open **Racks**. Under **Classics**, choose the first *Stellate 85* entry.
 2. Click **PLAY**.
    The song starts, and the piece plays with it at the tempo of the song.
-3. Click **4 FILE**.
+3. Click **FILE**.
 4. Click the name of a demo, or **NEW PIECE**.
-5. Click **2 NOTES** to write notes, or **3 SOUND** to change a sound.
+5. Click **NOTES** to write notes, or **SOUND** to change a sound.
 
-The keys play one track of it. To play another, click **4 FILE**, and select it under **KEYS PLAY**. Under **WITH THE SONG**, **THE WHOLE PIECE** plays the piece again and again. **A PATTERN FOR EACH OF THE TRACK'S** plays pattern A with the first pattern of the track, B with the second, and so on.
+The keys play one track of it. To play another, click **FILE**, and select it under **KEYS PLAY**. Under **WITH THE SONG**, **THE WHOLE PIECE** plays the piece again and again. **MATCH TRACK PATTERNS** pairs A with the first track pattern, B with the second and so on.
 
-The jacks **CHIP**, **FM**, **SPEECH** and **DRUMS** are the four tracks apart. A track with a cable in its jack is not in **OUT L** and **OUT R**.
+Each track has its own output jack. Use **CHIP**, **FM**, **SPEECH** or **DRUMS** to route it separately. A track with a cable in its jack is not in `OUT L` and `OUT R`.
 
 A Stellate 85 uses four of the 32 tracks that a song has. When fewer are free, it is not added, and a message says so.
 
@@ -310,10 +268,11 @@ Boom Machine and Club Machine are whole instruments too. In a rack each has its 
 
 To put a second drum machine beside the first:
 
-1. Open **Boom Machine** from the group **Whole instruments** in the Library.
+1. Open **Racks**. Under **Experimental**, choose *Boom Machine*.
+   Enlarge the panel and choose **Open the case**.
 2. Click **Modules**.
 3. Click **Whole instruments**.
-4. Click **Club Machine**.
+4. Click *Club Machine*.
    It appears under the first one, and you hear both.
 5. Click steps in its row of drums to give it a beat.
 
@@ -323,8 +282,8 @@ Table: The jacks of a drum machine
 
 | Jack | Function |
 | --- | --- |
-| **STRIKE**, one for each drum | A gate here strikes the drum. |
-| **OUT**, one for each drum | The drum by itself. While a cable is here, the drum is not in **L** and **R**. |
+| `STRIKE`, one for each drum | A gate here strikes the drum. |
+| `OUT`, one for each drum | The drum by itself. While a cable is here, the drum is not in **L** and **R**. |
 | **L** and **R** | All the other drums, in stereo. |
 
 The keys of the track play one part of the rack at a time. Click the name of a drum machine on its plate, then **Give it the keys**, and the keys and the tab **Notes** are for that machine. **Give the keys to the rack** gives them back to the other modules. The menu **Kit** in the same place changes the drums.
@@ -337,17 +296,17 @@ An instrument made of a patch, such as 6 Operator FM, can be opened into its mod
 
 ## Sending parts of a rack to the mixer
 
-The module **AUX OUT** has four more outputs, each in stereo with a level. Each one can go to a [bus](mixing.md#adding-a-bus) of its own in the mixer, where it has a level, an equalizer, effects and sends.
+The module `AUX OUT` has four more outputs, each in stereo with a level. Each one can go to a [bus](mixing.md#adding-a-bus) of its own in the mixer, where it has a level, an equalizer, effects and sends.
 
 To give each drum of a rack its own bus:
 
-1. Open the rack **Buttons apart** in **Eurorack**.
+1. Search the Library for `buttons apart`. Choose the rack *Buttons apart*.
    Its kick, snare and hats have a cable to outputs 1, 2 and 3.
 2. Choose **New bus** beside **Out 1** in the bar of the rack.
 3. Choose **New bus** beside **Out 2**.
 4. Choose **New bus** beside **Out 3**.
 5. Click the cross at the top right.
-6. Press X to open the mixer.
+6. Open **Mix** or press X.
    There are three new strips, one for each drum.
 
 An output set to **Main** plays with the rest of the rack. All of them start there. The bar shows only the outputs with a cable.
@@ -365,11 +324,11 @@ To put an effect in a rack:
    The effects appear by kind, such as **Space**, **Echo** and **Drive**.
 3. Click an effect.
    It goes into the case.
-4. Run a cable from the output of a module to **IN L** of the effect.
-5. Run a cable from **OUT L** of the effect to **IN 1** of **OUTPUT**, and one from **OUT R** to **IN 2**.
+4. Run a cable from the output of a module to `IN L` of the effect.
+5. Run a cable from `OUT L` of the effect to `IN 1` of `OUTPUT`, and one from `OUT R` to `IN 2`.
    You hear the rack through the effect.
 
-A cable to a jack under **CV IN** moves that setting, for example from a slow wave to **CUTOFF**. **MIX** sets how much of the effect you hear.
+A cable to a jack under **CV IN** moves that setting, for example from a slow wave to `CUTOFF`. `MIX` sets how much of the effect you hear.
 
 An effect takes the sound of all the notes at once, so put it after the module that shapes their loudness. Some effects say **heavy**: they take much of the processor, and the racks of a track hold four of them together.
 
@@ -404,7 +363,7 @@ phrase.put track=1 bar=1 bars=1 text="a1@4 a1@2 a2@2 c2@4 g1@4"
 
 Listen for the filter, which opens at the start of each note and closes again.
 
-`track.auxOut` sends an output of a rack to a bus. `k` is the output, from 0 to 3, and `value` is the bus, counted from 1. Zero is the main output of the rack.
+`track.auxOut` sends an output of a rack to a bus. `output` is the output, from 0 to 3, and `value` is the bus, counted from 1. Zero is the main output of the rack.
 
 ```spl
 bus.add
@@ -412,7 +371,7 @@ track.auxOut track=1 output=0 value=1
 say song.tracks[1].auxOut
 ```
 
-[The rack library](ref/lib-racks.md) has a function for each module and for the cables. **SAVE** in the bar of a rack shows the same patch as text, and **Use this SPL** puts a changed text back in the rack.
+[The rack library](ref/lib-racks.md) has a function for each module and for the cables. **Save** in the bar of a rack shows the same patch as text, and **Use this SPL** puts a changed text back in the rack.
 
 ## Related topics
 

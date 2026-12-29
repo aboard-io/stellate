@@ -9,6 +9,7 @@
 #include "BowedModels.h"
 #include "BuiltLib.h"
 #include "BowPlayer.h"
+#include "InstrumentMath.h"
 #include "Expr.h"
 #include "Net.h"
 #include <algorithm>
@@ -112,6 +113,7 @@ struct Ctl {
     // the player's touch on this stroke (Touch.h), all of it nothing at PLAYER 0: dB by which each partial is its own; how much of
     // it is a split twin; how much the thing struck was still moving; the dice it is thrown with
     float loose = 0, pairs = 0, wet = 0; uint32_t dice = 1;
+    float grip = 1;                    // normal load during a stroke
     float brisk = 0;                   // how short a marked stroke is, 0..1 (Performer.h)
     float lean = 0;                    // dB the score asks of the held note, since it began (ScorePlayer.h)
     float lifts = 0;                   // how much of a player's way of leaving the string the bow has, 0 it stops there, 1 all
@@ -240,6 +242,7 @@ inline double apart(int n, int u) {
 }
 inline Mem copyMem(Play& s, float* buf, int u) { return s.nu > 1 ? Mem { nullptr, buf + u * int(stateBytes / sizeof(float)) } : Mem { buf, s.st }; }
 inline float tickCopy(Play& s, float* buf, int u, float pm) { return s.tick(copyMem(s, buf, u), pm); }
+void dropBuilt(Play& s); // a voice cut short, before finished()
 float tickBuilt(Play& s, float* buf, float pm, float exc); // OP_BUILT tick with simultaneous FM/PM + physical excitation
 static_assert(8 * stateBytes <= memLen * int(sizeof(float)), "eight copies' states fit the operator's memory");
 // the model an operator of this type and wave plays takes unison
@@ -263,7 +266,6 @@ struct Rng { // xorshift32: a model's own dice, seeded from the note
     float bi() { return uni() * 2 - 1; }                           // -1..1
 };
 inline float clip(float v, float a, float b) { return v < a ? a : v > b ? b : v; }
-inline float snap0(float v) { return v < 1e-20f && v > -1e-20f ? 0.f : v; } // (no denormals in a loop)
 // a radix-2 FFT in place (n a power of two, at most 1024; inv: the inverse, unscaled)
 void fft(float* re, float* im, int n, bool inv);
 // a sample's own pitch in hertz (its root key and tuning), and one point of it (linear, 0 past its ends)

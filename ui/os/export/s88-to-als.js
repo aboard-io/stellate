@@ -92,7 +92,7 @@ function chairAndInstrOf(tr) {
 
 function toneAndSynOf(tr) {
   const p = tr.patch || {};
-  const op0 = (p.ops && p.ops[0]) || {};
+  const op0 = (root.S88?.layers?.(p) || p.ops || [])[0] || {};
   const env = (p.menv && (p.menv.a > 0 || p.menv.r > 0)) ? p.menv : (op0.env || p.menv || {});
   const cut = cutToHz(p.cut);
   const q = resToQ(p.res);
@@ -163,8 +163,12 @@ const FX_CHIP_MAP = [
 /** the first bus holding a reverb, and the first holding an echo (-1: none) */
 function returnsOf(song) {
   const at = re => (song.buses || []).findIndex(b => (b.inserts || []).some(x => x && x.on !== 0 && re.test(x.type)));
-  return { rev: at(/HALL|PLATE|ROOM|GATED|SHIMMER|SPRING|REVERB|CHAMBER|CATHEDRAL/i), del: at(/ECHO|PING-PONG|DELAY/i) };
+  return { rev: at(/HALL|PLATE|ROOM|GATED|SHIMMER|SPRING|VERB|CHAMBER|CATHEDRAL/i), del: at(/ECHO|PING-PONG|DELAY/i) };
 }
+// The parts of a Mod Lab in the order of its Part control (ui/spl/libraries/labs/modlab.spl), as the chips nearest to them
+const MOD_CHIPS = ['', 'chorus', 'chorus', 'flanger', 'phaser', 'tremolo', 'tremolo', 'leslie', 'ringmod', '', '', 'leslie', 'sweep'];
+/** the chips of a Mod Lab: eight parts of ten values each, from the tenth on @param {{ p?: number[] }} ins */
+const modChips = ins => Array.from({ length: 8 }, (_, i) => MOD_CHIPS[Math.round((ins.p?.[9 + i * 10] ?? (i ? 0 : 8)) * 12 / 100)]).filter(Boolean);
 function chipsFromInsertsAndSends(song) {
   const chips = [];
   const add = nm => {
@@ -172,7 +176,9 @@ function chipsFromInsertsAndSends(song) {
       if (re.test(String(nm || '')) && !chips.includes(chip)) chips.push(chip);
     }
   };
-  for (const x of [...(song.buses || []), ...(song.tracks || [])]) for (const ins of x.inserts || []) if (ins && ins.on !== 0 && ins.type && ins.type !== 'OFF') add(ins.type);
+  for (const x of [...(song.buses || []), ...(song.tracks || [])]) for (const ins of x.inserts || []) if (ins && ins.on !== 0 && ins.type && ins.type !== 'OFF') {
+    if (ins.type === 'MODLAB') { for (const chip of modChips(ins)) if (!chips.includes(chip)) chips.push(chip); } else add(ins.type);
+  }
   return chips.slice(0, 6); // keep chains musical & snappy
 }
 
@@ -369,13 +375,13 @@ function toAlsScore(song, opts = {}) {
         };
         const first = w.s0 * 16 / D;
         for (const [n, b] of rounds(tr, first, len, secSteps / D)) {
-          const batch = (grown && grown[n % grown.length]) || p.notes || [];
+          const batch = grown?.at(n) || p.notes || [];
           for (const x of batch) {
-            const own = dmap && (p.padSteps || [])[x.n] > 0 && p.padSteps[x.n] !== len;
+            const own = !grown && dmap && (p.padSteps || [])[x.n] > 0 && p.padSteps[x.n] !== len;
             if (!own && x.s < len && b + x.s >= 0 && b + x.s < secSteps / D) emitNote(x, b + x.s);
           }
         }
-        if (dmap && p.padSteps) {
+        if (!grown && dmap && p.padSteps) {
           for (const x of p.notes || []) {
             const n = p.padSteps[x.n];
             if (n > 0 && n !== len && x.s < n) for (const [, b] of rounds(tr, first, n, secSteps / D)) if (b + x.s >= 0 && b + x.s < secSteps / D) emitNote(x, b + x.s);
@@ -557,6 +563,8 @@ const api = {
   toAlsScore,
   exportAls,
   drumRackMapOf,
+  chipsFromInsertsAndSends,
+  returnsOf,
   cutToHz,
   gzipBytes,
   gunzipBytes,

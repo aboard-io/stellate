@@ -14,69 +14,23 @@
 // pattern again when it is whole, and no other that only sounds the same. A clip that was made different has a name of its own.
 //
 // Each function takes the song (never changes it) and gives { ops }, or { why } in words. Bars and beats count from 0, in
-// bars. Defines window.S88Cells.
+// bars. Extends window.S88Cells.
 (function (root) {
 'use strict';
 const O = root.S88Ops || require('./ops.js'), E = root.S88Edits || require('./edits.js');
-const { heard, across, read, music, sameMusic, alike, plain, period, chancy, choosy, lives, lanesOf, unlaned, laneKey, padsOf, bare, cut, spbOf: steps, mod } = root.S88CellMusic || require('./cell-music.js');
+const { heard, across, read, music, sameMusic, alike, plain, period, chancy, choosy, lives, lanesOf, unlaned, laneKey, padsOf, bare, cut, mod } = root.S88CellMusic || require('./cell-music.js');
+const Cells = root.S88Cells || require('./cell-layout.js');
+const { bars, patOf, freely, startsOf, clips, at, spans, steps } = Cells;
 const M = () => root.S88;
 /** @typedef {{ len: number, notes: any[], subs?: any[], lanes?: any[], mangles?: any[], padSteps?: number[], hand?: any[] }} Music a pattern, its name aside */
-/** @typedef {{ from: number, to: number, pat: any, p: number, k: number, i: number, span: number, name: string, phase: number, go: number, at: number, loop: number, plays: number, free: boolean,
- *   on?: number, more?: number, src?: number, stop?: number, nat?: number, rest?: number, of?: number, die?: number[], mute?: number[] }} Piece what a part has of a clip. pat: the pattern the part plays, p its place, go the
- * step of it that plays first (phase: that, inside the pattern). at, loop: the same in the clip's music. span: which of the pattern's spans it is, -1 the whole pattern. on: it goes on from the part before; more: into the next */
-/** @typedef {{ from: number, to: number, list: Piece[] }} Seen a clip as the song has it */
+/** @typedef {CellPiece} Piece */
+/** @typedef {CellView} Seen */
 /** @typedef {[number, number][]} Mutes the pads that are silent in a clip, a bit each, from a step of its music on */
 /** @typedef {{ from: number, to: number, src: Music, at: number, plays: number, die: number[], name: string, home?: [number, number], of?: number, mute?: Mutes, stop?: number, nat?: number, rest?: number, anew?: boolean, mended?: boolean }} Clip a clip with its
  * music. plays: how often the music had played before its step 0 (a LIFE SUB goes on from there). die: how its dice fall (cell-music.js); anew: they are thrown again where it lands. home: the track and place
  * of the pattern it is; of: the id of the one it was cut from. stop: the step of the music where a note still sounding is cut; none: it
  * rings, as a pattern's do. nat: where the clip ended before that end was moved, and rest, where its notes were cut then: put back there, it is as it was */
 const MOST = 256, NOTES = 4096, BARS = 256, SECTIONS = 512; // (a pattern's steps and notes, a section's bars, a song's sections: schema.js)
-/** @param {any} x */
-const bars = x => x.bars * (x.repeat || 1);
-/** @param {Song} s @param {number} k @param {number} t */
-const patOf = (s, k, t) => { const p = E.sceneOf(s, k)?.pats[t] ?? -1; return p >= 0 && s.tracks[t].patterns[p] ? p : -1; };
-const freely = (/** @type {Song} */ s, /** @type {number} */ t) => /** @type {any} */ (s.tracks[t]).clock === 'FREE';
-
-// ======================================================================= the clips there are
-/** where in a pattern its clips are: null, it is one from end to end. (A note put where there was none is in no span: then
- * the whole pattern is shown) @param {any} pat */
-function spans(pat) {
-  const l = pat.spans;
-  if (!l?.length || !pat.notes.every((/** @type {any} */ n) => l.some((/** @type {any} */ q) => n.s >= q.s && n.s < q.s + q.len))) return null;
-  return l;
-}
-/** the bar each part starts on, and after the last where the song ends @param {Song} s */
-const startsOf = s => { let at = 0; const l = s.sections.map(x => { const from = at; at += bars(x); return from; }); return l.concat(at); };
-/** the clips of one part, in the order they play @param {Song} s @param {number} t @param {number} k @param {number} [start] the bar it starts on @returns {Piece[]} */
-function inPart(s, t, k, start = E.sectionStart(s, k)) {
-  const p = patOf(s, k, t);
-  if (p < 0) return [];
-  const tr = s.tracks[t], spb = steps(tr), began = start * spb, long = bars(s.sections[k]) * spb, pat = tr.patterns[p], l = spans(pat);
-  // (a track that runs FREE counts its patterns from the start of the song)
-  const go = freely(s, t) ? began : 0, all = [], base = { pat, p, k, free: go !== 0 };
-  if (!l) return [{ ...base, i: 0, span: -1, from: began, to: began + long, go, at: go, phase: mod(go, pat.len), loop: pat.len, name: pat.name, plays: lives(pat) ? E.playsBefore(s, t, k) : 0 }];
-  for (let o = go - mod(go, pat.len); o < go + long; o += pat.len) for (const [span, q] of l.entries()) {
-    const end = o + Math.min(pat.len, q.s + q.len), a = Math.max(go, o + q.s), b = Math.min(go + long, end);
-    if (a >= b) continue;
-    all.push({ ...base, i: all.length, span, from: began + a - go, to: began + b - go, go: a, phase: mod(a, pat.len), at: (q.at ?? q.s) + a - o - q.s, loop: q.loop || pat.len, name: q.name || pat.name, plays: q.plays || 0,
-      ...q.on && a === o + q.s ? { on: 1 } : {}, ...q.more && b === end ? { more: 1 } : {}, ...q.src != null ? { src: q.src } : {}, ...q.stop != null ? { stop: q.stop } : {}, ...q.nat != null ? { nat: q.nat, rest: q.rest } : {}, ...q.of ? { of: q.of } : {}, ...q.die ? { die: q.die } : {}, ...q.mute ? { mute: q.mute } : {} });
-  }
-  return all;
-}
-/** every clip of a track, each part's by itself @param {Song} s @param {number} t */
-const of = (s, t) => { if (s.tracks[t]?.mode === 4) return []; const at = startsOf(s); return s.sections.flatMap((_, k) => inPart(s, t, k, at[k])); };
-/** b goes on where a stops, as one clip: both say so. In a part that was cut from the one before it (section.on), a pattern goes on by itself
- * @param {Song} s @param {Piece} a @param {Piece} b */
-const joins = (s, a, b) => a.to === b.from && (a.more && b.on ? a.loop === b.loop && a.at + a.to - a.from === b.at
-  : !!s.sections[b.k].on && a.k === b.k - 1 && a.p === b.p && !spans(b.pat) && (b.free || mod(a.to - a.from, b.pat.len) === 0));
-/** every clip of a track as it is seen: one that stands in two parts is one @param {Song} s @param {number} t @returns {Seen[]} */
-const clips = (s, t) => of(s, t).reduce((/** @type {Seen[]} */ l, c) => { const q = l.at(-1); if (q && joins(s, /** @type {Piece} */ (q.list.at(-1)), c)) { q.to = c.to; q.list.push(c); } else l.push({ from: c.from, to: c.to, list: [c] }); return l; }, []);
-/** the clip that is there: its pieces, one for each part it stands in @param {Song} s @param {number} t @param {number} where in bars @returns {Seen | null} */
-function at(s, t, where) {
-  if (!s.tracks[t]) return null;
-  const q = (where + 1e-6) * steps(s.tracks[t]);
-  return clips(s, t).find(c => q >= c.from && q < c.to) || null;
-}
 
 // ======================================================================= the music of a clip
 /** the pads a scene drops on a track */
@@ -260,11 +214,14 @@ function tidy(g, tracks, keep) {
     const x = g.w.scenes[i], from = x.made && g.w.scenes.find(q => q.id === x.made && q !== x);
     if (from && inUse(g.w, x.id) && sameScene(x, from)) g.run(E.sceneSections(g.w, g.w.sections.findIndex(q => q.scene === x.id)).map(k => O.set(['sections', k, 'scene'], from.id)));
     // (one that played nowhere before this is somebody's)
-    if (x.made && !inUse(g.w, x.id) && (inUse(g.s, x.id) || !g.s.scenes.some(q => q.id === x.id))) g.run(E.deleteScene(g.w, i));
+    if (x.made && !inUse(g.w, x.id) && (inUse(g.s, x.id) || !g.s.scenes.some(q => q.id === x.id))) {
+      g.run(E.deleteScene(g.w, i));
+      root.S88SectionCut.release(g,x,from);
+    }
   }
   if (!keep) for (const t of tracks) for (let p = g.w.tracks[t].patterns.length - 1; p >= 0; --p) {
     const l = g.w.tracks[t].patterns, played = (/** @type {Song} */ s, i = p) => s.scenes.some(x => x.pats[t] === i), { spans: written, made, spare } = /** @type {any} */ (l[p]);
-    if (!written && !made && !spare || played(g.w) || !spare && !played(g.s) && p < g.s.tracks[t].patterns.length) continue;
+    if (l[p].chalk || !written && !made && !spare || played(g.w) || !spare && !played(g.s) && p < g.s.tracks[t].patterns.length) continue;
     // (the dice of a pattern go by its place in the list: none that is thrown for moves up)
     if (!l.some((q, i) => i > p && chancy(q))) g.run(E.deletePattern(g.w, t, p));
     else if (!spare) g.run([O.set(['tracks', t, 'patterns', p], { ...M().pattern('SPARE', 16, []), spare: 1 })]);
@@ -289,40 +246,24 @@ function evenly(/** @type {Song} */ s, /** @type {number} */ k, /** @type {numbe
   for (let o = c; o < all; o += c) if (!alike(s, t, q, o * spb, { plays, die: die(0) }, q, 0, { plays: plays + o * spb / q.len, die: die(o * spb) }, Math.min(c, all - o) * spb)) return false;
   return true;
 }
-/** where in a part its transition is, in beats from its start (Process.cpp). at the end of the part, if it says no beat */
-function turning(/** @type {any} */ x) {
-  const tx = x.transition, all = bars(x) * 4;
-  if (!tx) return null;
-  const long = Math.min(all, tx.beats || (M().REMIX_BARS[M().REMIX_LENGTHS.indexOf(tx.length || '1 BAR')] || 1) * 4);
-  return { long, from: Math.min(tx.beat ?? all, all - long) };
-}
+const turning = (/** @type {any} */ x) => root.S88SectionCut.turning(x);
 /** a part cut into parts that a pattern of track t can fill. Where the patterns of the others do not come round at the cuts,
  * they are written again too: which. Or why not @param {Pen} g @param {number} k @param {number} t @returns {{ others: number[] } | { why: string }} */
 function cutPart(g, k, t) {
   const { w } = g, x = /** @type {any} */ (w.sections[k]), all = bars(x), most = Math.floor(MOST / steps(w.tracks[t])), sc = E.sceneOf(w, k), turn = turning(x);
   const chords = (w.progs || []).find(q => q.id === sc?.prog) || w.progs?.[0], beats = (chords?.chords || []).reduce((a, q) => a + q.beats, 0);
-  // (the chords start again in each part, so they must come round there)
-  const chorded = (/** @type {number} */ c) => !beats || !!x.grown || mod(c * 4, beats) === 0;
+  const chorded = (/** @type {number} */ c) => !beats || mod(c * 4, beats) === 0;
   // (whole times round of a part that repeats, or any bar of it where that will not do)
-  const every = (/** @type {number} */ n) => Array.from({ length: Math.floor(most / n) }, (_, i) => (i + 1) * n).reverse().filter(chorded);
+  const every = (/** @type {number} */ n) => Array.from({ length: Math.floor(most / n) }, (_, i) => (i + 1) * n).reverse();
   // (and no cut in a transition, if there is a way round it)
   const spared = (/** @type {number} */ c) => !turn || Math.floor(turn.from / 4 / c) === Math.floor((turn.from + turn.long - 0.25) / 4 / c);
   const turns = (x.repeat || 1) > 1 ? every(x.bars) : [], can = turns.some(spared) ? turns : every(1).some(spared) || !turns.length ? every(1) : turns, one = can === turns ? x.bars : 1;
   const others = (/** @type {number} */ c) => w.tracks.map((_, u) => u).filter(u => u !== t && !evenly(w, k, u, c)), good = can.some(spared) ? can.filter(spared) : can;
-  const c = good.find(q => !others(q).length) || good[0];
+  const c = good.find(q => chorded(q) && !others(q).length) || good.find(q => !others(q).length) || good[0];
   if (!c) return { why: 'This part is too long for a clip that starts or stops inside it. Make the part shorter first' };
   if (!spared(c)) return { why: 'The transition of this part is in the way: the part is too long for the clip in one piece. Make the part or its transition shorter first' };
-  // (one that was cut before is cut again as a piece of the same part)
-  const long = x.on ?? /** @type {any} */ (w.sections[k + 1])?.on ?? x.bars, { transition, repeat, bars: _, ...rest } = x, /** @type {any[]} */ parts = [];
-  for (let o = 0; o < all; o += c) {
-    const n = Math.min(c, all - o), end = o + c >= all, here = turn && turn.from >= o * 4 && turn.from < (o + c) * 4;
-    parts.push({ ...o ? { scene: x.scene, ...x.picture ? { picture: x.picture } : {}, ...x.grown ? { grown: 1 } : {}, on: long } : rest, bars: one > 1 ? one : n, ...one > 1 ? { repeat: n / one } : repeat === 1 && !o ? { repeat } : {},
-      ...here ? { transition: { ...transition, ...transition.beat == null && end ? {} : { beat: end && transition.beat != null ? transition.beat - o * 4 : turn.from - o * 4 } } } : {} });
-  }
-  if (w.sections.length + parts.length - 1 > SECTIONS) return { why: 'The song holds ' + SECTIONS + ' sections at most' };
-  const list = others(c);
-  g.run([O.splice(['sections'], k, 1, parts)]);
-  return { others: list };
+  const list = others(c), why = root.S88SectionCut.clipParts(g,k,c,one);
+  return why ? { why } : { others: list };
 }
 /** a run of parts has only what cutting one gave them: nothing was set on a later one since, and one transition at most is in it all
  * @param {any[]} run */
@@ -349,7 +290,8 @@ function rejoin(g, jobs) {
       return fills(t, next) && !!again.push({ t, next, marks: [] });
     });
     const theirs = new Set(jobs.concat(again).map(q => q.t)), pats = (/** @type {any} */ x) => ({ ...x, pats: x.pats.map((/** @type {number} */ p, /** @type {number} */ t) => (theirs.has(t) ? 0 : p)), padMute: (x.padMute || []).map((/** @type {number} */ v, /** @type {number} */ t) => (theirs.has(t) ? 0 : v)) });
-    if (can && more.every(x => sameScene(pats(a), pats(x)))) {
+    if (can && more.every((x,i) => root.S88SectionCut.continues(w,a,x,(start[j+i+1]-from)*4) &&
+        sameScene(pats(a), {...pats(x),prog:a.prog}))) {
       jobs.push(...again);
       const n = (to - from) / size, i = run.findIndex(x => x.transition), tx = run[i]?.transition, turn = i < 0 ? null : turning(run[i]), { transition: _, ...rest } = first;
       g.run([O.splice(['sections'], j, k - j + 1, [{ ...rest, bars: size, ...n > 1 || first.repeat ? { repeat: n } : {},
@@ -377,7 +319,10 @@ function lay(g, k, t, pat, name) {
   if (same >= 0) return same;
   // (a pattern written for clips, and played nowhere else now, is written over; or one that is only there to keep the place of others.
   // Never one that REMOVE CLIP has kept)
-  const over = now >= 0 && tr.patterns[now].spans && uses(now) === 1 && E.sceneSections(w, k).length === 1 ? now : tr.patterns.findIndex(q => /** @type {any} */ (q).spare);
+  // A short part may only show the beginning of a longer drawing.
+  const current = tr.patterns[now];
+  const over = current?.spans && !current.chalk && uses(now) === 1 && E.sceneSections(w,k).length === 1
+    ? now : tr.patterns.findIndex(q => /** @type {any} */ (q).spare);
   if (over < 0 && tr.patterns.length >= E.PATTERNS_MAX) return -1;
   const p = over < 0 ? tr.patterns.length : over, called = pat.spans && over === now && over >= 0 ? tr.patterns[now].name : fresh({ patterns: tr.patterns.filter((_, i) => i !== over) }, name);
   const put = O.clone({ mangles: [], lanes: [], ...pat, name: called });
@@ -478,6 +423,7 @@ function write(s, tracks, keep) {
     }
   }
   tidy(g, [...new Set(jobs.map(q => q.t))], keep);
+  root.S88SectionCut.ruler(s,g.w,g.ops);
   return { ops: g.ops };
 }
 /** the song made longer for recordings that were put past its end, and short again where they have gone @param {Song} s @param {any[]} list the recordings that were put
@@ -508,8 +454,8 @@ function fitted(s, ops, say) {
  * the start of the song; note: the note; sub: which SUB of its pattern made it, -1 none; time: on which time round of the
  * pattern; quiet: it does not come up there (its chance, or the notes that it is linked to). For a picture of a clip: ask again
  * only when the song has changed @param {Song} s @param {number} t @param {Seen} c */
-const notes = (s, t, c) => c.list.flatMap(q => heard(s, t, music(q.pat), q.go, q.go + q.to - q.from, { plays: q.span < 0 ? q.plays : 0, die: [s.seed ?? 1, t, q.p, q.from - q.go] })
-  .map((/** @type {any} */ h) => ({ at: h.x - q.go + q.from, note: h.q, sub: h.u, time: h.n, quiet: h.quiet }))).sort((a, b) => a.at - b.at || a.note.n - b.note.n);
+const notes = (s, t, c, source = false) => c.list.flatMap(q => heard(s, t, music(q.pat), q.go, q.go + q.to - q.from, { plays: q.span < 0 ? q.plays : 0, die: [s.seed ?? 1, t, q.p, q.from - q.go] })
+  .map((/** @type {any} */ h) => ({ at: h.x - q.go + q.from, note: source ? q.pat.notes[h.id] || h.q : h.q, sub: h.u, time: h.n, quiet: h.quiet }))).sort((a, b) => a.at - b.at || a.note.n - b.note.n);
 
 // ======================================================================= the edits
 const step = (/** @type {number} */ v) => Math.round(v);
@@ -545,13 +491,22 @@ function fits(s, t, where, toT = t) {
   const a = s.tracks[t], b = s.tracks[toT];
   return !b || !at(s, t, where) ? PICK.why : toT === t ? '' : wrong(b, a.mode === 3, steps(a));
 }
+// A grid copy has no pen owners and cannot reuse the source slot.
+/** @param {Clip} c */
+function detached(c) {
+  if (!c.src.notes.some(n=>n.ink)) return c;
+  const {home,of,...q}=c;
+  const notes=c.src.notes.map(({ink,...n})=>n);
+  return {...q,src:{...q.src,notes}};
+}
 /** a clip put at a bar, on its own track or another; copy leaves the one there was */
 function move(/** @type {Song} */ s, /** @type {number} */ t, /** @type {number} */ from, /** @type {number} */ to, /** @type {number} */ toT = t, /** @type {boolean} */ copy = false) {
   const why = fits(s, t, from, toT);
   if (why) return { why };
   const { all, c } = /** @type {{ all: Seen[], c: Seen }} */ (pick(s, t, from)), go = Math.max(0, step(to * steps(s.tracks[t])));
   if (toT === t && go === c.from) return { ops: [] };
-  const there = put(s, known(s, t, c), go), left = copy ? all : all.filter(q => q !== c);
+  const orig=known(s,t,c), there=put(s,copy?detached(orig):orig,go);
+  const left=copy?all:all.filter(q=>q!==c);
   if (toT === t) return write(s, [{ t, was: all, next: [...cleared(s, t, left, there.from, there.to), there] }]);
   const theirs = clips(s, toT);
   return write(s, [...copy ? [] : [{ t, was: all, next: left }], { t: toT, was: theirs, next: [...cleared(s, toT, theirs, there.from, there.to), there] }]);
@@ -603,9 +558,28 @@ const takes = (s, t, q) => !q || !s.tracks[t] ? 'Copy a clip first' : wrong(s.tr
 function paste(s, t, where, q, other) {
   const why = takes(s, t, q);
   if (why) return { why };
-  const from = Math.max(0, step(where * steps(s.tracks[t]))), was = clips(s, t), { home, of, ...c } = q.notes, pat = home && s.tracks[home[0]]?.patterns[home[1]];
+  const from = Math.max(0, step(where * steps(s.tracks[t]))), was = clips(s, t), { home, of, ...c } = detached(q.notes), pat = home && s.tracks[home[0]]?.patterns[home[1]];
   return write(s, [{ t, was, next: [...cleared(s, t, was, from, from + q.long), put(s, { ...c, ...!other && of ? { of } : {}, ...!other && pat && sameMusic(pat, c.src) ? { home } : {} }, from)] }]);
 }
-root.S88Cells = { of, clips, at, inPart, spans, steps, move, trim, split, clear, kept, paste, around, fitted, notes, fits, reaches, cuts, takes };
+// Give one pass of a repeating clip its own notes. As with Split,
+// keep the music sounding across both boundaries.
+function local(/** @type {Song} */ s, /** @type {number} */ t, /** @type {Piece} */ part, /** @type {number} */ at) {
+  const {all,c} = pick(s,t,at / steps(s.tracks[t]));
+  if (!c) return PICK;
+  const len = part.pat.len, start = at - mod(part.go + at - part.from,len);
+  const cuts = [start,start+len].filter(x => x > c.from && x < c.to);
+  if (!cuts.length) return {ops:E.copyCell(s,part.k,t)};
+  const q = known(s,t,c), edges = [c.from,...cuts,c.to];
+  const pieces = edges.slice(0,-1).map((from,i) => {
+    const next = reach(s,t,q,from,c.to);
+    if (edges[i+1] === c.to) return next;
+    const {nat,rest,...first} = next;
+    return {...first,to:edges[i+1]};
+  });
+  return write(s,[{t,was:all,next:[...all.filter(x => x !== c),...pieces]}]);
+}
+Object.assign(Cells, {
+  local, move, trim, split, clear, kept, paste, around, fitted, notes, fits, reaches, cuts, takes
+});
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Cells;
 })(typeof window !== 'undefined' ? window : globalThis);

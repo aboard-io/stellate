@@ -1,0 +1,4 @@
+fit struck steel-pan low=60
+frame stand of=iron width=0.64 height=0.88 depth=0.64 wall=0.022
+shell bowl after stand of=springSteel radius=0.29 height=0.175 wall=0.0014
+bank mallet sticks count=2 of=rubber stick=aluminium x=-0.16 endX=0.16 z=0.18 length=0.20 radius=0.009

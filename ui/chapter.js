@@ -50,7 +50,7 @@ function makeMarked(M, place) {
   };
   r.image = function () { return ''; };
   r.link = function ({ href, title, tokens }) {
-    const url = safeUrl(href), ttl = title ? ` title="${attr(title)}"` : '';
+    const raw = safeUrl(href), url = /^\.\.\/[\w.-]+\.txt$/i.test(raw) ? raw.slice(3) : raw, ttl = title ? ` title="${attr(title)}"` : '';
     return `<a href="${attr(url)}"${ttl}>${this.parser.parseInline(tokens)}</a>`;
   };
   r.html = function ({ text }) { return safe(text); };
@@ -68,7 +68,7 @@ function prose(md) {
 /** a link of a chapter: the chapter it leads to and the place in it, or null */
 function leads(href, name) { const m = /^(?:\.\.?\/|ref\/)*([\w-]+)\.md(?:#([\w.-]+))?$/.exec(href); if (m) return [m[1], m[2] || '']; const h = /^#([\w.-]+)$/.exec(href); return h ? [name, h[1]] : null; }
 function follow(box, name, go) {
-  box.addEventListener('click', e => { const a = e.target.closest('a'); if (!a || e.defaultPrevented) return; const u = a.getAttribute('href'), to = leads(u, name); if (/^https?:/.test(u)) { a.target = '_blank'; a.rel = 'noopener'; return; } e.preventDefault(); if (/^#(room|lab|studio|rack|learn|course|spl):/.test(u)) go(u.slice(1).replace(/\/in$/, ''), null); else if (to) go(to[0], to[1]); });
+  box.addEventListener('click', e => { const a = e.target.closest('a'); if (!a || e.defaultPrevented) return; const u = a.getAttribute('href'), to = leads(u, name); if (/^https?:/.test(u) || /^[\w.-]+\.txt$/i.test(u)) { a.target = '_blank'; a.rel = 'noopener'; return; } e.preventDefault(); if (/^#(room|lab|studio|rack|learn|course|spl):/.test(u)) go(u.slice(1).replace(/\/in$/, ''), null); else if (to) go(to[0], to[1]); });
 }
 function show(box, at) { const e = at && box.querySelector('[data-at="' + root.CSS.escape(at) + '"]'); if (!e) return false; e.scrollIntoView({ block: 'start', inline: 'start' }); return true; }
 // The manual's search is a worker's (ui/doc-search-worker.js): its words are 4 MB, and putting them in order would hold the page

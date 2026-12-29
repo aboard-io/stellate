@@ -107,7 +107,8 @@ const Looks = { toLevel: x => x, toUp: x => x, dbText: String, INK: '#000' };
 
 // ---- 6: on the Map
 {
-  const g = { TR, U: { t: 0 }, tick: 1, nice: x => x, color: () => '#123456', set: () => () => {}, paint() {}, playing: () => false, bars: () => 1 };
+  // Map asks the mixer which sends have a row. This fixture has no buses.
+  const g = { TR, ways: () => ({sentTo: () => []}), U: { t: 0 }, tick: 1, nice: x => x, color: () => '#123456', set: () => () => {}, paint() {}, playing: () => false, bars: () => 1 };
   const seen = () => { // every channel and row of effects, near enough for all that they have
     const things = page('S88SurfaceNear', 'surface-near.js', { S88DawTracks: Looks, S88SurfacePlan: { slots: () => ({ w: 200, gap: 4 }) } })(g), box = el('div');
     ++g.tick;

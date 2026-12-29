@@ -7,7 +7,8 @@
 //   node tools/table-things.mjs --check fan
 // When two people have each added a thing, take either side of a conflict in the generated files and run it again.
 import { catalog, files as materialFiles } from './materials.mjs';
-import { roomFiles, instruments, readParts, assembleRoom, header, lookSource } from './instrument.mjs';
+import gm from '../ui/os/doc/gm-table.js';
+import { roomFiles, instruments, readParts, assembleRoom, header, lookSource, performance as perform } from './instrument.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -140,6 +141,7 @@ export function parse(text, name = '') {
 }
 
 const read = p => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null);
+const gmRoom = JSON.parse(read(path.join(root, 'ui/table/gm-room.json'))).things;
 export const names = () => fs.readdirSync(FOLDER).filter(n => fs.existsSync(path.join(FOLDER, n, 'thing.spl'))).sort();
 export const load = name => {
   const source = id => read(path.join(FOLDER, id, 'thing.spl'));
@@ -166,8 +168,17 @@ export const load = name => {
     q.mouth = spec.mouth || (spec.stand && { at: spec.outlets[0], r: 3 });
     q.instrument = spec;
     if (spec.stand) q.thing.holder = spec.holder;
-    // (a track's notes play it; and the unchanged one is the body of that model, wherever a track has its sound)
-    if (spec.voices && spec.type !== 'HAND') { q.thing.keys = true; if (spec.type !== 'BUILT' && spec.type !== 'NET' && spec.name === name) q.thing.sounds = (spec.type || 'BRASS') + ':' + spec.model; }
+    if (spec.voices && !spec.stroke) {
+      q.thing.keys = true;
+      const active = perform(spec, 64).patch.ops.filter(o => o.type !== 'OFF' && o.level > 0);
+      // A layered preset can own its GM program, never a single layer's fallback.
+      if (active.length === 1 && spec.type !== 'BUILT' && spec.type !== 'NET' &&
+        (spec.name === name || spec.type === 'WILD'))
+        q.thing.sounds = active[0].type + ':' + active[0].wave;
+      const program = gm.entries.find(e => gmRoom[e.prog] === name &&
+        e.modelPreset?.toLowerCase() === spec.name.replaceAll('-', ' ') + ', model');
+      if (program) q.thing.gm = [program.prog, active.map(o => o.type + ':' + o.wave).join('+')];
+    }
     q.thing.wear = spec.voices ? { joint: { slot: 2 }, fray: { indexed: spec.voices.length, depth: 50 } } : spec.wear;
   }
   try { const near = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').near; if (near) q.thing.near = near; } catch { /* (check says that it does not read) */ }
@@ -254,7 +265,7 @@ export function check(name) {
     else {
       if (!/^\/\/.*\n(\/\/.*\n)*/.exec(c)?.[0].includes('SPL')) say(`${file} does not begin by saying why it is not in SPL`);
       if (t.prints !== /\bw\.hit\(/.test(c)) say(t.prints ? `it says prints, and ${file} never calls hit()` : `${file} calls hit(), and thing.spl does not say prints`);
-      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(PartsPlayer\.h|World\.h|Materials\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Blown\.h|Rung\.h|Tubes\.h|Wires\.h|ClavStrings\.h|Strung\.h|Broken\.h|Press\.h|PianoScale\.h|Keybed\.h|Fingering\.h|PianoLife\.h|PianoBlow\.h|Machine\.h|Rough\.h|Player\.h|SingingBody\.h|Bodies\.h|Matter\.h|Under\.h|Swing\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
+      for (const m of c.matchAll(/#include "([^"]+)"/g)) if (!/^(PartsPlayer\.h|World\.h|Materials\.h|Thing\.h|Dials\.h|Board\.h|Pins\.h|Beaten\.h|Played\.h|Blown\.h|Rung\.h|Tubes\.h|Wires\.h|ClavStrings\.h|Strung\.h|Broken\.h|Press\.h|PianoScale\.h|Keybed\.h|Fingering\.h|PianoLife\.h|PianoBlow\.h|Machine\.h|Loudspeaker\.h|Rough\.h|Player\.h|SingingBody\.h|Bodies\.h|Matter\.h|Under\.h|Swing\.h|\.\.\/)/.test(m[1])) say(`${file} includes ${m[1]}: a thing knows the table and no other thing`);
       for (const bad of ['rand(', 'std::random', 'time(', 'steady_clock']) if (new RegExp('\\b' + bad.replace('(', '\\(')).test(c)) say(`${file} uses ${bad}: chance comes from World::dice, so a take is the same twice`);
     }
   }
@@ -400,21 +411,21 @@ export function written() {
   const shifts = t => t.solids.reduce((n, _, i) => n | (t.gear?.rim.includes(i) ? 1 << i : 0), 0);
   const gears = t => { const g = t.gear, at = g && typeof g.steps === 'string' ? t.dials.findIndex(d => d.id === g.steps) : -1; return g ? `, { ${f(g.step)}, ${f(g.high)}, ${at < 0 ? f(g.steps) : '0.f'}, ${at}, ${shifts(t)}u, ${g.drives}, ${t.pins}, ${f(g.reach)} }` : ''; };
   const mouth = t => { const m = mouths.get(t); if (!m) return ''; const [x, h, z] = m.way || [1, 0, 0], l = Math.hypot(x, h, z); return `${t.gear ? '' : ', {}'}, { true, { ${[m.at[0], m.at[2], m.at[1]].map(f).join(', ')} }, { ${[x / l, z / l, h / l].map(v => f(+v.toFixed(5))).join(', ')} }, ${f(m.r)}, ${f(m.wide || 0)}${m.span ? ', ' + f(m.span) : ''} }`; };
-  const goes = t => t.bodies.some(b => b.name !== 'footing' && !b.name.startsWith('wreck')) || !!t.native && /\bbodies\b|\bletGo\(|"Swing\.h"/.test(read(path.join(root, WOOD, `${upper(t.native)}.h`)) || ''); // (it has bodies of its own, or puts some there)
+  // Static supports only need dynamics once a throw or a fall releases them.
+  const goes = t => t.bodies.some(b => b.name !== 'footing' && b.name !== 'holder' && !b.name.startsWith('wreck')) || !!t.native && /\bbodies\b|\bletGo\(|"Swing\.h"/.test(read(path.join(root, WOOD, `${upper(t.native)}.h`)) || ''); // (it has bodies of its own, or puts some there)
   const shapes = list.map(t => [
     `inline const Of ${cId(t.id)}_of[] = { ${[...t.stuffs, ''].map(q => of(t, q)).join(', ')} };`,
     `inline const Solid ${cId(t.id)}_parts[] = {`, ...(t.solids.length ? parts(t) : ['    { Solid::BOX, 0.f, 0.f, 0.f, 0.01f, 0.01f, 0.01f },']), '};',
   ].join('\n')).join('\n');
   const templates = new Map(all.filter(q => q.instrument)
     .map(q => [q.thing, upper(q.thing.id) + 'Parts']));
-  const reserve = new Map(all.filter(q => q.instrument?.type === 'BUILT' || q.instrument?.type === 'NET')
-    .map(q => [q.thing, 6 * 700]));
-  const make = t => {
-    if (!t.native) return 'nullptr';
-    const type = templates.get(t);
-    const args = type ? '<parts::' + type + '>' : '';
-    return '[]() -> Thing* { return new ' + upper(t.native) + args + '(); }';
-  };
+  const player = t => upper(t.native) + (templates.has(t) ? '<parts::' + templates.get(t) + '>' : '');
+  // Players carry their operator buffers inline, including any layered
+  // voices. The graph models also allocate a separate pool on provision.
+  const reserve = new Map(all.filter(q => q.instrument && q.thing.native)
+    .map(({ thing:t, instrument:s }) => [t, s.type === 'BUILT' || s.type === 'NET'
+      ? 6 * 700 : '(sizeof(' + player(t) + ') + 1023) / 1024']));
+  const make = t => t.native ? '[]() -> Thing* { return new ' + player(t) + '(); }' : 'nullptr';
   const kinds = WAY + `#pragma once\n#include "Forms.h"\n#include "World.h"\n${[...templates.values()].map(n => '#include "' + n + '.h"\n').join('')}${[...new Set(list.map(t => t.native).filter(Boolean))].map(name => `#include "${upper(name)}.h"\n`).join('')}\nnamespace s88 {\nnamespace tabletop {\nconstexpr int KINDS = ${list.length};\ninline const Kind KIND[KINDS] = {\n`
     + list.map(t => `    { "${t.id}", ${t.dials.length ? `dials::${cId(t.id)}::LIST` : 'nullptr'}, ${t.dials.length}, ${t.size.map(f).join(', ')}, ${f(t.grams)}, ${t.ins.length}, ${t.outs.length},\n      ${cId(t.id)}_parts, ${t.solids.length}, ${make(t)}${gears(t) || ', {}'}${mouth(t).replace(/^, \{\}/, '') || ', {}'},\n      ${cId(t.id)}_of, ${t.bodies.length ? `forms::${cId(t.id)}::LIST` : 'nullptr'}, ${t.bodies.length}, ${goes(t)}, ${!!t.wears}${t.moves.length ? `, 0x${t.moves.reduce((n, i) => n | 1n << BigInt(i), 0n).toString(16)}ull` : reserve.has(t) ? ', 0' : ''}${reserve.has(t) ? ', ' + reserve.get(t) : ''} },\n`).join('') + '};\n} // namespace tabletop\n} // namespace s88\n';
   const forms = WAY + `// the solids that things are for one another, and the bodies they are made of: forms::THING::NAME is its number, and LIST[that] the body itself (Bodies.h)\n#pragma once\n#include "Bodies.h"\n\nnamespace s88 {\nnamespace tabletop {\n${shapes}\n\nnamespace forms {\n` + list.filter(t => t.bodies.length).map(t => `namespace ${cId(t.id)} {\n    enum { ${t.bodies.map(b => b.name.toUpperCase()).join(', ')} };\n`

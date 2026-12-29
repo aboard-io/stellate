@@ -65,7 +65,7 @@ function played(s) {
   const q = clone(s), first = q.scenes.find(x => x.id === q.sections[0].scene); q.tracks.forEach((tr, t) => { const k = tr.patterns.findIndex(p => p.notes && p.notes.length); if (k >= 0) { first.pats[t] = k; tr.mute = 0; } }); return q;
 }
 /** whether a track has something to sound with */
-const able = tr => tr.mode === 3 ? (tr.kit || []).length > 0 : !!tr.patch && (tr.patch.ops || []).some(o => o.type !== 'OFF');
+const able = tr => tr.mode === 3 ? (tr.kit || []).length > 0 : !!tr.patch && window.S88.layers(tr.patch).some(o => o.type !== 'OFF');
 /** the drums that were changed, one after another; the whole kit, as a beat */
 function hits(kit, was) {
   const l = (kit || []).map((p, i) => i).filter(i => !was || !same(kit[i], was[i])), pads = l.length ? l : [0]; if (pads.length <= 4 && ((kit[pads[0]] || {}).ops || []).some(o => o.type === 'BUILT')) return [0, 16].map((x, i) => [x, pads[i % pads.length], 14, 118]); // (an instrument may have to be blown or bowed: held)

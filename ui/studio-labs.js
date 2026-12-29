@@ -10,9 +10,9 @@ const MAJOR_SCALE = [0, 2, 4, 5, 7, 9, 11];
 
 const APPS = [
   { id: 'drone', get title() { return msg('studio-labs-drone-lab'); }, cat: 'LABS', col: 'amber', get about() { return msg('studio-labs-four-held-voices-twelve-lfos-a'); } },
-  { id: 'fourth-hand', cat: 'LABS', col: 'blue',
-    get title() { return msg('fourth-title'); },
-    get about() { return msg('fourth-about'); } },
+  { id: 'machine-builder', cat: 'LABS', col: 'blue',
+    get title() { return msg('builder-title'); },
+    get about() { return msg('builder-about'); } },
   { id: 'radiophonic', get title() { return msg('studio-labs-radiophonic-workshop'); }, cat: 'LABS', col: 'red', get about() { return msg('studio-labs-cut-and-splice-sounds-on-three'); } },
   { id: 'chord-harp', get title() { return msg('studio-labs-chord-harp'); }, cat: 'Play', col: 'amber', get about() { return msg('studio-labs-hold-a-chord-and-sweep-across'); } },
   { id: 'table', cat: 'LABS', col: 'red', get title() { return msg('tabletop-title'); }, get about() { return msg('tabletop-about'); } },
@@ -145,7 +145,7 @@ function stopLabs(keep = '') {
     'motion': root.S88YardRoom,
     'handwriting': root.S88Handwriting,
     'table': root.S88Table,
-    'fourth-hand': root.S88FourthHand,
+    'machine-builder': root.S88MachineBuilderPage,
     'third-copy': root.S88ThirdCopy,
     'advance-notice': root.S88AdvanceNotice,
     'weather': root.S88Weather,
@@ -246,7 +246,7 @@ function mountStudioStage(container, appId, host) {
   else if (id === 'stoats') root.S88Stoats.mount(container, host);
   else if (id === 'handwriting') root.S88Handwriting.mount(container, host);
   else if (id === 'table') root.S88Table.mount(container, host);
-  else if (id === 'fourth-hand') root.S88FourthHand.mount(container, host);
+  else if (id === 'machine-builder') root.S88MachineBuilderPage.mount(container, host);
   else if (id === 'third-copy') root.S88ThirdCopy.mount(container, host);
   else if (id === 'advance-notice') root.S88AdvanceNotice.mount(container, host);
   else if (id === 'weather') root.S88Weather.mount(container, host);

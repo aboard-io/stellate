@@ -229,10 +229,12 @@ function hide() {
 const small = (/** @type {any} */ el) => { const b = el.getBoundingClientRect(); return b.width <= 180 && b.height <= 60; };
 /** the same thing, though the page may have made it again meanwhile */
 const same = (/** @type {any} */ a, /** @type {any} */ b) => a === b || !!a?.dataset?.k && a.dataset.k === b?.dataset?.k && a.tagName === b.tagName;
+/** a menu that was pressed may stand open over the page: its name would lie on its own choices */
+const inUse = (/** @type {any} */ el) => !byKey && el.matches('select') && el.ownerDocument.activeElement === el;
 function plan(/** @type {any} */ el) {
   root.clearTimeout(wait);
   wait = 0;
-  if (!el || same(el, quiet)) return;
+  if (!el || same(el, quiet) || inUse(el)) return;
   if (root.performance.now() - gone < WARM && small(el)) show(el); else wait = root.setTimeout(() => show(el), FIRST);
 }
 function go(/** @type {any} */ el) {

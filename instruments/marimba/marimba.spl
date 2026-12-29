@@ -1,5 +1,5 @@
 fit struck marimba low=48
 frame stand
-bank bar notes after stand count=37 endLength=0.21 endWidth=0.04
+bank bar notes after stand count=37 endLength=0.21 endWidth=0.04 scale=geometric
 bank resonator pipes after notes count=37
 bank mallet heads count=4 x=-0.42 endX=0.42 z=0.15

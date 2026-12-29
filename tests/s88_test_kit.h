@@ -38,9 +38,21 @@ inline RtAllocState& rtAllocState() {
     return st;
 }
 
+// Include worker callbacks in a dedicated render window. Concurrent control
+// traffic (the stress test) uses the thread-local guard instead.
+inline std::atomic<int> allThreads {0};
+inline std::atomic<size_t> totalAllocs {0}, totalFrees {0}, totalBytes {0};
+
 class ScopedNoAlloc {
 public:
-    ScopedNoAlloc() {
+    explicit ScopedNoAlloc(bool workers = false) : all(workers) {
+        if (all) {
+            startAllocs_ = totalAllocs.load();
+            startFrees_ = totalFrees.load();
+            startBytes_ = totalBytes.load();
+            ++allThreads;
+            return;
+        }
         auto& st = rtAllocState();
         startAllocs_ = st.allocs;
         startFrees_ = st.frees;
@@ -48,17 +60,19 @@ public:
         ++st.depth;
     }
     ~ScopedNoAlloc() {
+        if (all) { --allThreads; return; }
         auto& st = rtAllocState();
         if (st.depth > 0) --st.depth;
     }
     ScopedNoAlloc(const ScopedNoAlloc&) = delete;
     ScopedNoAlloc& operator=(const ScopedNoAlloc&) = delete;
 
-    size_t allocCount() const { return rtAllocState().allocs - startAllocs_; }
-    size_t freeCount() const { return rtAllocState().frees - startFrees_; }
-    size_t allocBytes() const { return rtAllocState().bytes - startBytes_; }
+    size_t allocCount() const { return (all ? totalAllocs.load() : rtAllocState().allocs) - startAllocs_; }
+    size_t freeCount() const { return (all ? totalFrees.load() : rtAllocState().frees) - startFrees_; }
+    size_t allocBytes() const { return (all ? totalBytes.load() : rtAllocState().bytes) - startBytes_; }
 
 private:
+    bool all;
     size_t startAllocs_ = 0;
     size_t startFrees_ = 0;
     size_t startBytes_ = 0;
@@ -66,6 +80,7 @@ private:
 
 #ifdef S88_TEST_RT_ALLOC_GUARD
 inline void recordAlloc(size_t n) noexcept {
+    if (allThreads.load()) { ++totalAllocs; totalBytes += n; }
     auto& st = rtAllocState();
     if (st.depth > 0) {
         ++st.allocs;
@@ -73,6 +88,7 @@ inline void recordAlloc(size_t n) noexcept {
     }
 }
 inline void recordFree() noexcept {
+    if (allThreads.load()) ++totalFrees;
     auto& st = rtAllocState();
     if (st.depth > 0) {
         ++st.frees;
@@ -328,48 +344,115 @@ private:
 // Global operator new/delete overrides when S88_TEST_RT_ALLOC_GUARD is enabled.
 // Define S88_TEST_RT_ALLOC_GUARD_IMPL in exactly one translation unit per binary.
 #if defined(S88_TEST_RT_ALLOC_GUARD) && defined(S88_TEST_RT_ALLOC_GUARD_IMPL)
+// Call through to the allocator directly from new/delete to count each
+// operation once even when the executable also intercepts C calls.
+#if defined(S88_WRAP_MALLOC)
+extern "C" {
+void* __real_malloc(size_t);
+void* __real_calloc(size_t, size_t);
+void* __real_realloc(void*, size_t);
+void __real_free(void*);
+}
+#elif defined(S88_TEST_WRAP_DARWIN)
+#include <malloc/malloc.h>
+#endif
+
+namespace s88test {
+static void* allocate(size_t n) noexcept {
+    recordAlloc(n);
+#if defined(S88_WRAP_MALLOC)
+    return __real_malloc(n ? n : 1);
+#elif defined(S88_TEST_WRAP_DARWIN)
+    return malloc_zone_malloc(malloc_default_zone(), n ? n : 1);
+#else
+    return std::malloc(n ? n : 1);
+#endif
+}
+static void release(void* p) noexcept {
+    if (!p) return;
+    recordFree();
+#if defined(S88_WRAP_MALLOC)
+    __real_free(p);
+#elif defined(S88_TEST_WRAP_DARWIN)
+    malloc_zone_free(malloc_zone_from_ptr(p), p);
+#else
+    std::free(p);
+#endif
+}
+static void* aligned(size_t n, std::align_val_t a) noexcept {
+    recordAlloc(n);
+#ifdef _WIN32
+    return _aligned_malloc(n ? n : 1, size_t(a));
+#else
+    void* p = nullptr;
+    return posix_memalign(&p, std::max(sizeof(void*), size_t(a)), n ? n : 1) ? nullptr : p;
+#endif
+}
+static void releaseAligned(void* p) noexcept {
+#ifdef _WIN32
+    if (p) recordFree();
+    _aligned_free(p);
+#else
+    release(p);
+#endif
+}
+} // namespace s88test
+
+#if defined(S88_WRAP_MALLOC) || defined(S88_TEST_WRAP_DARWIN)
+#ifdef S88_WRAP_MALLOC
+#define S88_C_HEAP(name) __wrap_##name
+#else
+#define S88_C_HEAP(name) name
+#endif
+extern "C" {
+void* S88_C_HEAP(malloc)(size_t n) { return s88test::allocate(n); }
+void S88_C_HEAP(free)(void* p) { s88test::release(p); }
+void* S88_C_HEAP(calloc)(size_t n, size_t size) {
+    s88test::recordAlloc(n * size);
+#ifdef S88_WRAP_MALLOC
+    return __real_calloc(n, size);
+#else
+    return malloc_zone_calloc(malloc_default_zone(), n, size);
+#endif
+}
+void* S88_C_HEAP(realloc)(void* p, size_t n) {
+#ifdef S88_WRAP_MALLOC
+    void* result = __real_realloc(p, n);
+#else
+    void* result = malloc_zone_realloc(p ? malloc_zone_from_ptr(p) : malloc_default_zone(), p, n);
+#endif
+    if (p && (result || !n)) s88test::recordFree();
+    if (result) s88test::recordAlloc(n);
+    return result;
+}
+}
+#undef S88_C_HEAP
+#endif
+
 void* operator new(std::size_t n) {
-    s88test::recordAlloc(n);
-    if (n == 0) n = 1;
-    if (void* p = std::malloc(n)) return p;
+    if (auto* p = s88test::allocate(n)) return p;
     throw std::bad_alloc();
 }
-void* operator new[](std::size_t n) {
-    s88test::recordAlloc(n);
-    if (n == 0) n = 1;
-    if (void* p = std::malloc(n)) return p;
+void* operator new[](std::size_t n) { return ::operator new(n); }
+void* operator new(std::size_t n, const std::nothrow_t&) noexcept { return s88test::allocate(n); }
+void* operator new[](std::size_t n, const std::nothrow_t&) noexcept { return s88test::allocate(n); }
+void* operator new(std::size_t n, std::align_val_t a) {
+    if (auto* p = s88test::aligned(n, a)) return p;
     throw std::bad_alloc();
 }
-void* operator new(std::size_t n, const std::nothrow_t&) noexcept {
-    s88test::recordAlloc(n);
-    return std::malloc(n == 0 ? 1 : n);
-}
-void* operator new[](std::size_t n, const std::nothrow_t&) noexcept {
-    s88test::recordAlloc(n);
-    return std::malloc(n == 0 ? 1 : n);
-}
-void operator delete(void* p) noexcept {
-    if (p) s88test::recordFree();
-    std::free(p);
-}
-void operator delete[](void* p) noexcept {
-    if (p) s88test::recordFree();
-    std::free(p);
-}
-void operator delete(void* p, std::size_t) noexcept {
-    if (p) s88test::recordFree();
-    std::free(p);
-}
-void operator delete[](void* p, std::size_t) noexcept {
-    if (p) s88test::recordFree();
-    std::free(p);
-}
-void operator delete(void* p, const std::nothrow_t&) noexcept {
-    if (p) s88test::recordFree();
-    std::free(p);
-}
-void operator delete[](void* p, const std::nothrow_t&) noexcept {
-    if (p) s88test::recordFree();
-    std::free(p);
-}
+void* operator new[](std::size_t n, std::align_val_t a) { return ::operator new(n, a); }
+void* operator new(std::size_t n, std::align_val_t a, const std::nothrow_t&) noexcept { return s88test::aligned(n, a); }
+void* operator new[](std::size_t n, std::align_val_t a, const std::nothrow_t&) noexcept { return s88test::aligned(n, a); }
+void operator delete(void* p) noexcept { s88test::release(p); }
+void operator delete[](void* p) noexcept { s88test::release(p); }
+void operator delete(void* p, std::size_t) noexcept { s88test::release(p); }
+void operator delete[](void* p, std::size_t) noexcept { s88test::release(p); }
+void operator delete(void* p, const std::nothrow_t&) noexcept { s88test::release(p); }
+void operator delete[](void* p, const std::nothrow_t&) noexcept { s88test::release(p); }
+void operator delete(void* p, std::align_val_t) noexcept { s88test::releaseAligned(p); }
+void operator delete[](void* p, std::align_val_t) noexcept { s88test::releaseAligned(p); }
+void operator delete(void* p, std::size_t, std::align_val_t) noexcept { s88test::releaseAligned(p); }
+void operator delete[](void* p, std::size_t, std::align_val_t) noexcept { s88test::releaseAligned(p); }
+void operator delete(void* p, std::align_val_t, const std::nothrow_t&) noexcept { s88test::releaseAligned(p); }
+void operator delete[](void* p, std::align_val_t, const std::nothrow_t&) noexcept { s88test::releaseAligned(p); }
 #endif

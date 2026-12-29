@@ -156,7 +156,7 @@ root.S88Sight=function(el,g,voice,route='sight'){
     if(!score)return;
     const midi=library!==originals;
     source.textContent=msg('sight-source', { source: library[+piece.value][2], meter: (score.meter||score.beats+'/4'), count: score.bars, midi: midi ? 'yes' : 'no', page: +passage.value + 1, total: passages.length });
-    if(library===books.hanon&&+piece.value>=20)source.append(' · ',h('a',{href:'notebook/SOURCES.md',target:'_blank',rel:'noopener'},msg('sight-schirmer-1900-ranote-opuslin-cc-by')));
+    if(library===books.hanon)source.append(' · ',h('a',{href:'notebook/SOURCES.md',target:'_blank',rel:'noopener'},msg('sight-schirmer-1900-ranote-opuslin-cc-by')));
     speed.textContent=msg('sight-at-tempo-bpm', { bpm: score.bpm });
     from.max=to.max=score.bars;from.value=1;to.value=Math.min(4,score.bars);
     prepare();

@@ -24,7 +24,7 @@ for (const k of ['commands', 'libraries', 'tables']) { const d = join(DATA, k); 
 
 /** an example's result, as the reader is shown it */
 export async function outcome(src) {
-  const m = await machine(), dice = Math.floor(Math.random() * 2 ** 31), last = src.split('\n').length;
+  const m = await machine(), dice = 41617, last = src.split('\n').length;
   // (what a run is compared with has thrown the same dice, or a sound picked by chance is taken for the command's doing)
   const run = async text => { const own = Math.random; let n = dice; Math.random = () => (n = (n * 16807 + 11) % 2147483647) / 2147483647; try { return await m.run(text); } finally { Math.random = own; } };
   const r = await run(src); if (!r.ok) return { ok: false, error: r.error, line: r.line };
@@ -37,12 +37,12 @@ export async function outcome(src) {
   return { ok: true, text: text.join('\n') };
 }
 const KEPT = read('results.json'), again = process.argv.includes('--all'), used = {}; export const broken = [];
-let fresh = 0; // (kept as they come: a run cut short has not run for nothing)
+
 const ONLY = process.argv.includes('--only') ? process.argv[process.argv.indexOf('--only') + 1] : ''; let now = '';
 async function result(src, where) {
   if (ONLY && now !== ONLY) return '';
   const key = createHash('sha1').update(src).digest('hex').slice(0, 12);
-  if (!(key in KEPT) || again) { const t0 = Date.now(); if (process.env.SLOW) process.stderr.write(now + ' ' + where + ' '); const r = await outcome(src); if (!r.ok) { broken.push(where + ': line ' + r.line + ': ' + r.error); return null; } const s = await outcome(src); KEPT[key] = s.text === r.text ? r.text : r.text.split('\n').map(l => l.replace(/: (was|added) .*$/, ': changed')).join('\n'); if (process.env.SLOW) process.stderr.write(Date.now() - t0 + 'ms\n'); else if (!again && ++fresh % 40 === 0) writeFileSync(join(DATA, 'results.json'), JSON.stringify(KEPT)); }
+  if (!(key in KEPT) || again) { const t0 = Date.now(); if (process.env.SLOW) process.stderr.write(now + ' ' + where + ' '); const r = await outcome(src); if (!r.ok) { broken.push(where + ': line ' + r.line + ': ' + r.error); return null; } const s = await outcome(src); KEPT[key] = s.text === r.text ? r.text : r.text.split('\n').map(l => l.replace(/: (was|added) .*$/, ': changed')).join('\n'); if (process.env.SLOW) process.stderr.write(Date.now() - t0 + 'ms\n');  }
   used[key] = KEPT[key]; return KEPT[key];
 }
 
@@ -67,17 +67,31 @@ export async function pages() {
   const over = (kind, given, real) => { for (const k of Object.keys(given || {})) if (!real.has(k)) left.push([kind, k, now]); };
   // ---- where each entry is, so that one can lead to another
   const put = (id, page) => { if (!where.has(id)) where.set(id, page + '.md#' + slug(id)); };
-  for (const c of F.commands) if (c.spl) put(c.id, 'cmd-' + c.page);
+  for (const c of F.commands) if (c.spl) put(c.id, 'cmd-' + (c.page || 'additional'));
   for (const f of F.functions) put(f, 'functions');
   for (const [l, L] of Object.entries(F.libraries)) if (!L.screen) { where.set('use ' + l, 'lib-' + l + '.md'); const W = words.libraries[l] || {}; for (const f of Object.keys(L.funcs)) { const at = 'lib-' + l + '.md#' + slug(((W.functions || {})[f] || {}).row ? W.tableTitle || 'The rest of ' + l : f); where.set(l + ':' + f, at); if (!where.has(f)) where.set(f, at); } }
   for (const t of Object.values(F.tables)) if (!t.flat) for (const i of t.items) where.set(t.name + ':' + i.name, tablePage(t) + '.md#' + slug(i.name));
   const chapters = new Map(bookIndex().map(d => [d.name, d.title]));
   const linkTo = id => { if (where.has(id)) return '[`' + id.replace(/^\w[\w-]*:/, '') + '`](' + where.get(id) + ')'; let [n, h] = id.split('#'); if (h && !headsOf(n).has(h)) h = ''; if (chapters.has(n)) return '[' + chapters.get(n) + '](' + (existsSync(join(root, 'ui/docs', n + '.md')) ? '../' : '') + n + '.md' + (h ? '#' + h : '') + ')'; return null; };
   const related = (l, from) => { const got = [...new Set(l)].map(id => { const x = linkTo(id); if (!x) left.push(['see', from + ' > ' + id, now]); return x; }).filter(Boolean); return got.length ? ['See also: ' + got.join(', ') + '.', ''] : []; };
-  const example = async (src, from) => { if (!src) { miss.push(['example', from, now]); return []; } const r = await result(src, from); return r == null ? [] : ['```spl alone', src, '```', '', ...(r ? ['```result', r, '```', ''] : ['The song does not change.', ''])]; };
-  const page = (name, title, about, body, kind = 'reference') => out.set(name, ['# ' + title, '', '<!-- ' + kind + ' -->', '', about, '', ...body].join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n');
+  const example = async (src, from) => { if (!src) { miss.push(['example', from, now]); return []; } const r = await result(src, from); return r == null ? [] : ['```spl alone', src, '```', '', ...(r ? ['```result', r.trimEnd(), '```', ''] : ['The song does not change.', ''])]; };
+  const page = (name, title, about, body, kind = 'reference') => out.set(name, ['# ' + title, '', '<!-- ' + kind + ' -->', '<!-- Generated by tools/manual/ref.mjs -->', '', about, '', ...body].join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n');
 
   // ---------------------------------------------------------------- the commands
+  const syntax = c => c.id + c.args.map(([k, t]) => (/\?$/.test(t) ? ' [' + k + '=' + short(t) + ']' : ' ' + k + '=' + short(t))).join('');
+  // Some views register commands outside the chapter families. Keep these
+  // searchable by their public SPL names, including the optional arguments.
+  const additional = F.commands.filter(c => c.spl && !c.page);
+  if (additional.length) {
+    now = 'cmd-additional';
+    const body = [];
+    for (const c of additional.sort((a, b) => a.id.localeCompare(b.id, 'en'))) {
+      const tip = (c.tip || c.label).replace(/\bmetre\b/g, 'meter').replace(/\bcolour\b/g, 'color')
+        .replace('quavers or semiquavers', 'eighth or sixteenth notes').replace('has just played', 'played');
+      body.push('## ' + c.id, '', '```text', syntax(c), '```', '', need('command', c.id, plain(tip), ''), '');
+    }
+    page(now, 'More SPL commands', 'Look up the arguments for a command by name. Brackets mark optional arguments. Some commands need a particular view, instrument or lesson open.', body);
+  }
   for (const [name, title] of COMMAND_PAGES) {
     now = 'cmd-' + name; const W = words.commands[name] || {}, mine = F.commands.filter(c => c.page === name && c.spl).sort((a, b) => (a.id < b.id ? -1 : 1)), body = []; if (!mine.length) continue;
     over('command', W.commands, new Set(mine.map(c => c.id)));
@@ -85,7 +99,7 @@ export async function pages() {
     body.push(...rows('Commands on this page', ['Command', 'What it does'], mine.map(c => ['[`' + c.id + '`](#' + slug(c.id) + ')', firstSentence(((W.commands || {})[c.id] || {}).about) || plain(c.tip || c.label)])));
     for (const c of mine) {
       const w = (W.commands || {})[c.id] || {}, given = c.value && c.args.length <= 1; body.push('## ' + c.id, '');
-      body.push('```text', c.id + c.args.map(([k, t]) => (/\?$/.test(t) ? ' [' + k + '=' + short(t) + ']' : ' ' + k + '=' + short(t))).join(''), '```', '');
+      body.push('```text', syntax(c), '```', '');
       body.push(need('command', c.id, w.about, c.tip || c.label), '');
       if (c.args.length) body.push(...rows('Arguments of ' + c.id, ['Argument', 'Type', 'Needed', 'Range', 'Default', 'Description'], c.args.map(([k, t]) => {
         // (the sentences are kept by the name the program has for an argument, or by the word a script says)
@@ -133,7 +147,7 @@ export async function pages() {
   for (const [n, L] of Object.entries(F.libraries)) {
     if (L.screen) continue; now = 'lib-' + n; const W = words.libraries[n] || {}, fs = Object.entries(L.funcs), body = [];
     over('function of ' + n, W.functions, new Set(fs.map(x => x[0])));
-    body.push('```text', 'use "' + n + '"', '```', ''); if (L.uses.length) body.push('It brings in ' + L.uses.map(u => (F.libraries[u] && !F.libraries[u].screen ? '[`' + u + '`](lib-' + u + '.md)' : '`' + u + '`')).join(', ') + ', and their functions work too.', '');
+    body.push('```text', 'use "' + n + '"', '```', ''); if (L.uses.length) body.push('It brings in ' + L.uses.map(u => (F.libraries[u] && !F.libraries[u].screen ? '[`' + u + '`](lib-' + u + '.md)' : '`' + u + '`')).join(', ') + '.', '');
     if (W.intro) body.push(W.intro, '');
     const wordy = fs.filter(([f]) => !((W.functions || {})[f] || {}).row), table = fs.filter(([f]) => ((W.functions || {})[f] || {}).row);
     if (fs.length) body.push(...rows('Functions of ' + n, ['Function', 'What it does'], wordy.map(([f]) => ['[`' + f + '`](#' + slug(f) + ')', firstSentence(((W.functions || {})[f] || {}).about) || firstSentence(plain(L.funcs[f].comment))])));
@@ -207,12 +221,19 @@ export async function write({ check = false } = {}) {
   const made = await pages(), old = []; mkdirSync(OUT, { recursive: true });
   for (const [n, text] of made.pages) { const f = join(OUT, n + '.md'); if (existsSync(f) && readFileSync(f, 'utf8') === text) continue; old.push(n); if (!check) writeFileSync(f, text); }
   for (const f of readdirSync(OUT)) if (f.endsWith('.md') && !made.pages.has(f.slice(0, -3)) && !/^index-/.test(f)) { old.push(f.slice(0, -3) + ' (gone)'); if (!check) rmSync(join(OUT, f)); }
-  if (!check) writeFileSync(join(DATA, 'results.json'), JSON.stringify(Object.fromEntries(Object.entries(used).sort((a, b) => (a[0] < b[0] ? -1 : 1))), null, 0).replace(/","/g, '",\n"') + '\n');
+  const cache = join(DATA, 'results.json');
+  const results = JSON.stringify(Object.fromEntries(Object.entries(used).sort(([a], [b]) => a < b ? -1 : 1)), null, 1) + '\n';
+  if (!existsSync(cache) || readFileSync(cache, 'utf8') !== results) {
+    if (check) old.push('tools/manual/data/results.json');
+    else writeFileSync(cache, results);
+  }
   return { ...made, old, broken };
 }
 if (process.argv[1] && process.argv[1].endsWith('ref.mjs')) {
   const check = process.argv.includes('--check'), r = await write({ check });
   if (r.broken.length) console.log('Examples that do not run:\n  ' + r.broken.join('\n  '));
   if (check && r.old.length) console.log('Old: ' + r.old.join(' ') + '\nRun node tools/manual/ref.mjs'); else console.log(r.pages.size + ' pages, ' + r.old.length + ' written, ' + r.miss.length + ' without a sentence, ' + r.left.length + ' sentences for things that are not there');
-  process.exit((check && r.old.length) || r.broken.length ? 1 : 0);
+  for (const [kind, name, page] of r.miss) console.error(page + ': missing ' + kind + ' for ' + name);
+  for (const [kind, name, page] of r.left) console.error(page + ': unknown ' + kind + ' ' + name);
+  process.exit((check && r.old.length) || r.broken.length || r.miss.length || r.left.length ? 1 : 0);
 }

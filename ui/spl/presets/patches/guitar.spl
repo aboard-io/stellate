@@ -58,7 +58,7 @@ push(presets, patch({
 push(presets, patch({
   name: "Ringing nylon guitar", cat: "Guitar", group: "Acoustic guitar",
   tags: ["finger"],
-  about: "The recorded pluck fading into a modelled string that rings on; harder is brighter.",
+  about: "The recorded pluck fading into a modeled string that rings on. A harder pluck sounds brighter.",
   patch: {
     filter: 1,
     cut: 84,
@@ -303,47 +303,60 @@ push(presets, patch({
 
 # A solid-body electric modelled, clean: the strings through a pickup by the
 # bridge and its coil, no amplifier. PICKUP moves it toward the neck.
-push(presets, patch({
-  name: "Electric guitar, model", cat: "Guitar", group: "Electric guitar",
+push(presets, entry({
+  name: "Electric guitar, model",
+  cat: "Guitar",
+  group: "Electric guitar",
   tags: ["pick"],
   about: "A solid body, clean through its pickup, with no amplifier.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "GUITAR", wave: 2, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 50}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate, the highs first"},
+  patch: model_voice("electric-guitar"),
 }))
 
 # The same guitar with the edge of the right hand on its strings by the bridge, fitted to recordings of one played so.
-push(presets, plucked("Muted guitar, model", {
-  cat: "Guitar", group: "Electric guitar", tags: ["pick", "palm-mute"],
+push(presets, entry({
+  name: "Muted guitar, model",
+  cat: "Guitar",
+  flat: {"env":"the model shapes its own decay: the palm takes the highs first, then the note"},
+  group: "Electric guitar",
+  tags: ["pick","palm-mute"],
   about: "The palm on the strings by the bridge: a short, dark thud.",
-}, 14, 0, "the model shapes its own decay: the palm takes the highs first, then the note"))
+  patch: model_voice("muted-guitar"),
+}))
 
 # A finger on the middle of the string, taken away as it is plucked: the two halves sound, each an octave up.
-push(presets, plucked("Guitar harmonics, model", {
-  cat: "Guitar", group: "Acoustic guitar", home: 67, tags: ["pick"],
+push(presets, entry({
+  name: "Guitar harmonics, model",
+  cat: "Guitar",
+  flat: {"env":"the model shapes its own decay: few partials, and they ring long"},
+  group: "Acoustic guitar",
+  home: 67,
+  tags: ["pick"],
   about: "The string touched at its middle: a clear, bell-like octave.",
-}, 15, 40, "the model shapes its own decay: few partials, and they ring long"))
+  patch: model_voice("guitar-harmonics"),
+}))
 
-# The modelled guitar into the modelled amplifier, in one patch (Neural 9). The amplifier stands once for the track, so a
-# chord's strings drive the same valves and grind against each other, as they do. The first knob turns GAIN up. Valves so
-# driven play soft and hard notes alike: `loud` is how much of the loudness is left to the hand (the last note struck).
-def amplified(name, about, hand, cord, amp, loud)
-  return patch({name: name, cat: "Guitar", group: "Electric guitar", tags: ["pick"], about: about, patch: {filter: 0, slop: 0,
-    ops: [{type: "NET", vel: 0, pos: 0, posY: 0, posZ: 0, env: {a: 0, d: 200, s: 100, r: 300}, net: {v: 2, name: name,
-      slots: [{name: "guitar", unit: "GUITAR:ELECTRIC", level: 0, set: hand}, {name: "amp", unit: "fx:FUZZLAB", level: 1 - loud, set: amp}],
-      cables: [["guitar.sound", "amp.left", cord], ["knob.x", "amp.p1", 25], ["note.vel", "amp.level", loud]]}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}]},
-    flat: {env: "the string shapes its own decay, and the valves hold it up"}})
-end
-
+# Each string drives the same amplifier, so the notes of a chord interact.
 # (each tone stack set so that a riff's long spectrum lies on that of produced guitars of its kind: docs/GUITAR.md 10)
-push(presets, amplified("Overdriven guitar, model", "A small valve amplifier turned up: clean when soft, rough when hard.",
-  {pickup: 0.77, pick: 0.3}, 2.5, {p1: 64, p2: 42, p3: 40, p4: 11, p5: 36, p6: 1, mix: 100}, 0.5))
+push(presets, entry({
+  name: "Overdriven guitar, model",
+  cat: "Guitar",
+  group: "Electric guitar",
+  tags: ["pick"],
+  about: "A small tube amp stays clean on soft notes and growls on hard ones.",
+  flat: {"env":"the string shapes its own decay, and the valves hold it up"},
+  patch: model_voice("overdriven-guitar"),
+}))
 
-push(presets, amplified("Distortion guitar, model", "Every valve flat out into four big speakers. It sings and sustains.",
-  {pickup: 0.79, pick: 0.6}, 4, {p1: 83, p2: 74, p3: 21, p4: 10, p5: 38, p6: 2, mix: 100}, 0.75))
+push(presets, entry({
+  name: "Distortion guitar, model",
+  cat: "Guitar",
+  group: "Electric guitar",
+  tags: ["pick"],
+  about: "A tube amp at full drive through four large speakers.",
+  flat: {"env":"the string shapes its own decay, and the valves hold it up"},
+  patch: model_voice("distortion-guitar"),
+}))
 
 # ---- lutes
 
@@ -468,25 +481,40 @@ push(presets, plucked("Ukulele, model", {
   about: "Four short nylon strings on a small box.",
 }, 7, 40, "the model shapes its own decay: a short ring from a small box"))
 
-push(presets, plucked("Banjo, model", {
-  cat: "Guitar", group: "Lutes", tags: ["pick"],
+push(presets, entry({
+  name: "Banjo, model",
+  cat: "Guitar",
+  flat: {"env":"the model shapes its own decay: the head takes the string's energy quickly"},
+  group: "Lutes",
+  tags: ["pick"],
   about: "Steel strings over a tight skin: loud and soon gone.",
-}, 8, 40, "the model shapes its own decay: the head takes the string's energy quickly"))
+  patch: model_voice("banjo"),
+}))
 
-push(presets, plucked("Sitar, model", {
-  cat: "Guitar", group: "Lutes", tags: ["pick"],
+push(presets, entry({
+  name: "Sitar, model",
+  cat: "Guitar",
+  flat: {"env":"the model shapes its own decay: the flat bridge keeps the high partials alive"},
+  group: "Lutes",
+  tags: ["pick"],
   about: "A string that buzzes on a curved bridge over ringing strings.",
-}, 9, 60, "the model shapes its own decay: the flat bridge keeps the high partials alive"))
+  patch: model_voice("sitar"),
+}))
 
 push(presets, plucked("Mandolin, model", {
   cat: "Guitar", group: "Lutes", home: 67, tags: ["pick"],
   about: "Pairs of short steel strings under a pick.",
 }, 10, 40, "the model shapes its own decay: pairs of strings beating as they fall"))
 
-push(presets, plucked("Shamisen, model", {
-  cat: "Guitar", group: "Lutes", tags: ["pick"],
+push(presets, entry({
+  name: "Shamisen, model",
+  cat: "Guitar",
+  flat: {"env":"the model shapes its own decay: the skin takes the string's energy quickly"},
+  group: "Lutes",
+  tags: ["pick"],
   about: "Three silk strings and a skin, struck by one broad plectrum.",
-}, 19, 60, "the model shapes its own decay: the skin takes the string's energy quickly"))
+  patch: model_voice("shamisen"),
+}))
 
 push(presets, plucked("Oud, model", {
   cat: "Guitar", group: "Lutes", tags: ["pick"],
@@ -542,7 +570,7 @@ push(presets, plucked("Tumbi, model", {
 
 push(presets, plucked("Resonator guitar, model", {
   cat: "Guitar", group: "Acoustic guitar", home: 55, tags: ["pick", "slide"], patch: {glide: 60, glideMode: 1},
-  about: "A steel bar on six strings over an aluminium cone; notes slide into one another.",
+  about: "A steel bar on six strings over an aluminum cone. Notes slide into one another.",
 }, 32, 60, "the model shapes its own decay: the bar lets each string ring and slide"))
 
 push(presets, plucked("Pedal steel, model", {
@@ -596,15 +624,25 @@ push(presets, plucked("Harp, model", {
   about: "A concert harp; every string rings until the key lets go.",
 }, 6, 50, "the model shapes its own decay: each partial dies at its own rate, the highs first"))
 
-push(presets, plucked("Koto, model", {
-  cat: "Guitar", group: "Harps and zithers", tags: ["pick"],
+push(presets, entry({
+  name: "Koto, model",
+  cat: "Guitar",
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate, the highs first"},
+  group: "Harps and zithers",
+  tags: ["pick"],
   about: "Long silk-like strings on a hollow board; notes ring on.",
-}, 12, 40, "the model shapes its own decay: each partial dies at its own rate, the highs first"))
+  patch: model_voice("koto"),
+}))
 
-push(presets, plucked("Dulcimer, model", {
-  cat: "Guitar", group: "Harps and zithers", tags: ["hammer"],
+push(presets, entry({
+  name: "Dulcimer, model",
+  cat: "Guitar",
+  flat: {"env":"the model shapes its own decay: three strings a key, undamped"},
+  group: "Harps and zithers",
+  tags: ["hammer"],
   about: "Light hammers on courses of steel strings that nothing damps.",
-}, 13, 60, "the model shapes its own decay: three strings a key, undamped"))
+  patch: model_voice("dulcimer"),
+}))
 
 push(presets, plucked("Guqin, model", {
   cat: "Guitar", group: "Harps and zithers", home: 45, tags: ["finger"], patch: {glide: 70, glideMode: 1},

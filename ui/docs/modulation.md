@@ -28,12 +28,12 @@ A destination is a control of the sound or the mix. A sound has up to 32 routes,
 
 ## The LFOs of a sound
 
-Every sound has four LFOs. On a drum track, each pad has four of its own. Click one in the bar over the tab **Devices**, and it opens beside the sound: its shape at the left, and its settings at the right. On a phone the four stand over the shape.
+Every sound has four LFOs. On a drum track, each pad has four of its own. Click one in the bar over the instrument tab, and it opens beside the sound: its shape at the left, and its settings at the right. On a phone the four stand over the shape.
 
 To make an LFO move a control:
 
 1. Click the name of the track.
-2. Click the tab **Devices**.
+2. Click the instrument tab.
 3. Click an LFO in the bar.
 4. Choose a shape from the small pictures.
 5. Click **Add** under **What it moves**, and choose a control.
@@ -43,11 +43,11 @@ To make an LFO move a control:
 
 The picture shows two turns of the LFO. Whatever is blue can be dragged, and its name appears when you touch it.
 
-- **The points** make the shape. Every shape that repeats has them, so you can begin from a sine and change it. Drag the line itself to pull a new point out of it, or double-click it. Double-click a point to take it away.
-- **The rings** bend the line between two points. Double-click one to make its line straight.
-- **The steps**, when that shape is chosen, are drawn by dragging across them.
-- **Under the picture**: the triangle is where a note starts, the diamond moves the middle of the turn, and the bar is the end of the turn. A longer turn is a slower LFO. **In time** holds it to the lengths of notes.
-- **Over the picture** the triangle rounds the shape. At the right edge is the depth.
+- The points make the shape. Every shape that repeats has them, so you can begin from a sine and change it. Drag the line itself to pull a new point out of it, or double-click it. Double-click a point to take it away.
+- The rings bend the line between two points. Double-click one to make its line straight.
+- The steps, when that shape is chosen, are drawn by dragging across them.
+- Under the picture: the triangle is where a note starts, the diamond moves the middle of the turn, and the bar is the end of the turn. A longer turn is a slower LFO. **In time** holds it to the lengths of notes.
+- Over the picture the triangle rounds the shape. At the right edge is the depth.
 
 The smaller line below is what a note gets from its beginning. Drag its lower dot for **Delay**, which holds the LFO back, and its upper dot for **Fade in**.
 
@@ -56,6 +56,8 @@ The smaller line below is what a note gets from its beginning. Drag its lower do
 ### An LFO out of a wave cube
 
 The last picture is a [wave cube](cubes.md). The LFO reads the wave at the point. Choose any wave cube, including one you made in the song. Drag the point, and one shape turns into the next. These wave cubes are made for LFOs.
+
+Table: Directions in a cube
 
 | Cube | X | Y | Z |
 |---|---|---|---|
@@ -73,9 +75,12 @@ You can also start at the control. Click it with the right button of the mouse, 
 
 ### Dragging an LFO onto a control
 
-The four LFOs of the chosen sound are always in the bar that has **Clip**, **Devices** and **Mixer**. Each shows its wave as it runs, and the number on its corner says how many controls it moves. On a phone the button **LFO** at the end of the bar opens them.
+The four LFOs of the chosen sound are always in the bar that has **Clip**, the instrument tab and **Mix**. Each shows its wave as it runs, and the number on its corner says how many controls it moves. On a phone the button **LFO** at the end of the bar opens them.
 
-1. Drag an LFO from the bar. On a phone, press **LFO**, hold your finger on one until it lifts, and then drag it.
+To connect a control:
+
+1. Drag an LFO from the bar. On a phone, press **LFO**, hold your finger on one until it lifts.
+   Drag it to the target.
    Every control that it can move has a broken line round it. The others are dimmed.
 2. Hold it over a control.
    The name of the control appears beside the pointer.
@@ -85,10 +90,10 @@ The four LFOs of the chosen sound are always in the bar that has **Clip**, **Dev
 
 Undo takes back the route and its amount together. Drag the LFO there again to change the amount later.
 
-- **The handle of a picture** stands for two controls, such as the brightness and the edge of a filter. Go a little to the side for one, and a little down for the other. Both names are shown.
-- **The wave cube** has one, two or three ways to go. The part of the cube that you are over says which.
-- **A control that is not on the page**: rest on a tab, and it opens while you still hold the LFO. At the edge of a list, the list moves on.
-- **Another track**: an LFO belongs to its own sound. Over a control of another track you are offered the LFO of that track in its place.
+- The handle of a picture stands for two controls, such as the brightness and the edge of a filter. Go a little to the side for one, and a little down for the other. Both names are shown.
+- The wave cube has one, two or three ways to go. The part of the cube that you are over says which.
+- A control that is not on the page: rest on a tab, and it opens while you still hold the LFO. At the edge of a list, the list moves on.
+- Another track: an LFO belongs to its own sound. Over a control of another track you are offered the LFO of that track in its place.
 
 **More** has the envelopes, **How hard**, **Mod wheel**, **Pressure** and **Chance**, which are dragged in the same way. Click an LFO in the bar to open its settings.
 
@@ -128,13 +133,13 @@ The three dots of the LFO open its other controls. They set where in its wave a 
 
 ## Joining a source to a control
 
-The box **What moves what**, on the tab **Devices**, lists every route of a sound: what moves it, the control that moves, and how far.
+The box **What moves what**, on the instrument tab, lists every route of a sound: what moves it, the control that moves, and how far.
 
 ![The box What moves what: 1 adds a route, 2 what moves the control, 3 the control that moves, 4 how far, 5 removes the route](img/modulation-routes.png)
 
 To make loud notes brighter:
 
-1. Open the tab **Devices** of the track, and press **All settings**.
+1. Open the instrument tab of the track, and press **All settings**.
 2. Move along the editor to the box **What moves what**.
 3. Press **Add**.
    A menu shows the parts of the sound.
@@ -152,7 +157,7 @@ An envelope is a shape that runs once for each note. Every voice of a sound has 
 
 To make a plucked sound:
 
-1. Open the tab **Devices** of the track, and press **All settings**.
+1. Open the instrument tab of the track, and press **All settings**.
 2. Press the name **Envelope** in the box **Shape**.
    Its settings appear under the drawing.
 3. Drag **Attack** to the left.

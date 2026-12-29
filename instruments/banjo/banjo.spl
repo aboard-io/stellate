@@ -1,0 +1,17 @@
+fit guitar banjo
+shell pot of=maple radius=0.1397 height=0.068 wall=0.015
+hoop rim after pot of=chrome wall=0.003 height=0.014 lugs=18
+skin head after pot of=calfskin wall=0.00035 tension=1.0
+anchor neck after pot of=maple x=-0.375 y=0.064 width=0.471 height=0.020 depth=0.048
+anchor board after neck of=ebony x=-0.370 y=0.072 width=0.484 height=0.0055 depth=0.048
+anchor nut after neck of=bone x=-0.611 y=0.080 width=0.0045 height=0.007 depth=0.031
+anchor pip after neck of=bone x=-0.444 y=0.080 width=0.004 height=0.006 depth=0.036
+headstock peghead after nut of=maple length=0.172 width=0.072 height=0.015
+anchor bridge after head of=maple x=0.056 y=0.081 width=0.008 height=0.016 depth=0.058
+anchor tail after pot of=chrome x=0.145 y=0.079 width=0.034 height=0.010 depth=0.042
+string fifth from pip over bridge to tail note=67 of=springSteel diameter=0.00025
+string fourth from nut over bridge to tail note=50 of=bronze diameter=0.00056
+string third from nut over bridge to tail note=55 of=springSteel diameter=0.00038
+string second from nut over bridge to tail note=59 of=springSteel diameter=0.00030
+string first from nut over bridge to tail note=62 of=springSteel diameter=0.00025
+pick player of=nickelSilver at=0.12 width=0.016 height=0.022 wall=0.001

@@ -34,13 +34,13 @@ let genre = {
     reverb: 34,
   },
   lead: {
-    sound: "Alto, sung", player: "CANTUS", phrases: "long", in_thirds: false, sings: "ART SONG",
+    sound: "Contralto, sung", player: "CANTUS", phrases: "long", in_thirds: false, sings: "ART SONG",
     level: 4, pan: 6, chorus: 0, reverb: 34, moves: none,
   },
   comping: {style: "counterpoint"},
   melody: {style: "old polyphony", notes: [3, 7], offbeat: 45, chromatic: 0},
   counter: {
-    sound: "Alto, sung",
+    sound: "Contralto, sung",
     line: [[2, 8, 2], [6, 7, 2], [10, 5, 2], [14, 5, 2], [18, 6, 2], [22, 5, 2], [26, 7, 2], [30, 6, 2], [34, 5, 2], [36, 5, 6]],
     player: "TRIPLUM", level: 0,
   },

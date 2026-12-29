@@ -125,6 +125,14 @@
     "words.voices",
     "track.duplicate"
    ]
+  },
+  "words.tune": {
+   "about": "Words for a section without notes, and a plain tune in the key to sing them on. Again gives another tune",
+   "example": "track.select track=6\nwords.tune section=0 text=\"The rain falls\""
+  },
+  "words.shift": {
+   "about": "Sing it over the next note too. The words after it move on a note",
+   "example": "track.select track=6\nnote.add notes=[[0, \"C4\", 4], [4, \"D4\", 4]]\nwords.set notes=[0, 1] syllables=[{w: \"hel-\"}, {w: \"lo\"}]\nwords.shift note=0"
   }
  }
 }

@@ -1,6 +1,6 @@
 use "instrument"
 # THE PLAYER'S TRACT: a reed between the vocal tract (upstream) and a cylinder (downstream); the tract's shape lane
-# moves while the note sounds (the tract seen from the lips: reversed, the glottis its far end), and its resonances pull the pitch and the colour (docs/INSTRUMENT.md 9.3).
+# moves while the note sounds (the tract seen from the lips: reversed, the glottis its far end), and its resonances pull the pitch and the color (docs/INSTRUMENT.md 9.3).
 let i = instrument("REED BETWEEN TRACT AND BORE")
 part(i, "reed", "reed", {}, [])
 tuned(i, "tract", "tract", {reversed: 1}, 0)

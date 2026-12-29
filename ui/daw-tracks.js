@@ -609,7 +609,9 @@ function draw(cv, t, from, long, ppb, rh) {
   all.forEach((q, n) => {
     // (one clip after itself is one shape, with its name once)
     const plain = l => l && l.list.length === 1 && !l.list[0].phase, meets = (a, b) => plain(a) && plain(b) && a.to === b.from && a.list[0].p === b.list[0].p && a.list[0].k !== b.list[0].k;
-    const more = meets(all[n - 1], q), on = meets(q, all[n + 1]), x = q.from * px, w = (q.to - q.from) * px - (on ? 0 : 1), top = 2, high = rh - 5, bar = 16, name = nice(q.list[0].name);
+    const isLiveTx = !!(tr.patterns[q.list[0].p]?.transform?.live ||
+      (s.transformLinks?.length && A.transforms.activeLinkFor(s, t, q.list[0].p)));
+    const more = meets(all[n - 1], q), on = meets(q, all[n + 1]), x = q.from * px, w = (q.to - q.from) * px - (on ? 0 : 1), top = 2, high = rh - 5, bar = 16, name = nice(q.list[0].name) + (isLiveTx ? ' [Live]' : '');
     if (more && names.length) names.at(-1).long += w; else names.push({ name, x: x + 6, y: top + bar / 2 + 0.5, long: w });
     if (x > end || x + w < from) return;
     c.save();
@@ -632,6 +634,39 @@ function draw(cv, t, from, long, ppb, rh) {
   });
   Object.assign(c, { globalAlpha: alpha, fillStyle: '#fff', font: '600 11px "Avenir Next", Avenir, system-ui, sans-serif', textBaseline: 'middle' });
   for (const n of names) c.fillText(g.fitted(n.name, n.long, 11), n.x, n.y);
+  // Room sequencers, clockwork machines, tape loops, and Machine Builder figures on this track lane
+  const seqs = A.roomSequencerForTrack?.(s, t) || [];
+  if (seqs.length) {
+    const totalSteps = g.bars() * 16, unit = ppb / 16;
+    const bandH = Math.max(12, Math.floor((rh - 6) / Math.min(3, seqs.length)));
+    seqs.slice(0, 3).forEach((sq, idx) => {
+      const y0 = 3 + idx * bandH, bh = Math.max(10, bandH - 2);
+      let first = true;
+      c.save();
+      c.globalAlpha = alpha * (all.length ? 0.42 : 0.88);
+      for (const {off,cyc,hits} of A.figureCycles(sq,from/unit,Math.min(totalSteps,end/unit))) {
+        const x0 = off * unit, w0 = cyc * unit - 1;
+        if (w0 < 2) continue;
+        c.fillStyle = sq.kind === 'tape' ? '#b8762c' : sq.kind === 'builder' ? '#2c6eb8' : '#7b643a';
+        c.beginPath(); c.roundRect(x0, y0, w0, bh, 4); c.fill();
+        c.fillStyle = 'rgba(255,255,255,0.88)';
+        for (const h of hits) {
+          if (h.at >= cyc) continue;
+          const hx = x0 + (h.at / cyc) * w0;
+          const hw = Math.max(2, Math.min(w0 - 2, ((h.l || 1) / cyc) * w0 - 1));
+          const frac = Math.max(0.15, Math.min(0.85, 1 - ((h.n ?? 60) - 36) / 48));
+          c.fillRect(hx, y0 + bh * frac - 1.5, sq.kind === 'tape' ? Math.max(2, hw) : Math.max(2.5, Math.min(hw, 6)), 3);
+        }
+        if (first) {
+          first = false;
+          c.fillStyle = '#fff';
+          c.font = '600 10px "Avenir Next", Avenir, system-ui, sans-serif';
+          c.fillText(g.fitted(`${sq.title} (${sq.summary})`, Math.max(20, w0 - 6), 10), x0 + 5, y0 + bh / 2);
+        }
+      }
+      c.restore();
+    });
+  }
   c.globalAlpha = 1;
 }
 /** what is pressed on a track: its clips, and in a part where it has none, the place where one can be */
@@ -830,6 +865,10 @@ function frame() {
   turn();
   const on = g.playing(), fresh = on && !ran, now = performance.now();
   let falling = false;
+  if (fresh || lanesSeen !== M.lanesPlayed) {
+    lanesSeen = M.lanesPlayed;
+    gone = new WeakMap();
+  }
   ran = on;
   for (const e of meters) {
     const loud = peak(e.dataset.m);
@@ -849,7 +888,7 @@ function frame() {
   return falling;
 }
 /** The faders and the pans go where their lines go. It is only seen: what a hand set is in the song, and is shown again when it stops */
-const gone = new WeakMap();
+let gone = new WeakMap(), lanesSeen;
 /** what shows each setting that a line moves. The whole page is gone over for it four times a second, and
  *  when one of them is made anew, and not each frame @type {Map<string, any[]>} */
 const showing = new Map(), AGAIN = 250;

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>tx:stretto</title>
+<line x1="3" y1="8" x2="8" y2="8" stroke-width="2" opacity="0.35"/><line x1="9" y1="6" x2="14" y2="6" stroke-width="2" opacity="0.35"/><line x1="15" y1="9" x2="19" y2="9" stroke-width="2" opacity="0.35"/>
+  <line x1="8" y1="15" x2="13" y2="15" stroke-width="2.5" stroke="none" style="stroke:var(--accent,#c85a00)"/><line x1="14" y1="13" x2="19" y2="13" stroke-width="2.5" stroke="none" style="stroke:var(--accent,#c85a00)"/>
+  <line x1="8" y1="4" x2="8" y2="20" stroke-width="1.25" opacity="0.5"/>
+</svg>

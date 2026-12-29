@@ -1,5 +1,6 @@
 fit drum closed-hat
 frame post width=.04 height=.65 depth=.04
-cymbal disc after post radius=0.178
+cymbal disc after post radius=0.178 gauge=.00108
+cymbal lower after post radius=.178 wall=.00132
 stick beater
 room

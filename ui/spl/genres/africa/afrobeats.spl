@@ -52,7 +52,7 @@ let genre = {
   counter: {
     sound: "Electric guitar, model", plays: "running", player: "GUITAR", octave: 0, level: 4,
   },
-  voice: {sound: "Alto, sung", plays: "thirds", player: "SECOND VOICE", level: 4},
+  voice: {sound: "Contralto, sung", plays: "thirds", player: "SECOND VOICE", level: 4},
   style: {sound: "dance-pop", air: false},
 }
 

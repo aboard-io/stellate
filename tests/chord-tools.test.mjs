@@ -19,7 +19,7 @@ const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const PK = JSON.parse(readFileSync(join(ui, 'os', 'packages.json'), 'utf8')).packages.filter(p => !p.bootstrap && !p.lazy);
 const files = n => PK.filter(p => p.name === n).flatMap(p => p.files.map(f => p.dir === '..' ? f : 'os/' + p.dir + '/' + f));
 const WORDS = ['fluent.js', 'catalog.js', 'catalog-en.js', 'index.js'].map(f => 'lib/l10n/' + f).concat('music-labels.js');
-const CORE = WORDS.concat(['model.js', 'midi-io.js', 'sound-carry.js', 'bridge.js', 'os/host/host.js'], ['music', 'doc', 'composer', 'library', 'core', 'app'].flatMap(files));
+const CORE = WORDS.concat(['model.js', 'midi-io.js', 'sound-carry.js', 'song-automation.js', 'bridge.js', 'os/host/host.js'], ['music', 'doc', 'composer', 'library', 'core', 'app'].flatMap(files));
 const listeners = {};
 const ctx = { console, setTimeout, clearTimeout, setInterval, clearInterval, queueMicrotask, Promise, performance, TextEncoder, TextDecoder, URLSearchParams, atob, btoa, Uint8Array };
 ctx.window = ctx; ctx.globalThis = ctx;

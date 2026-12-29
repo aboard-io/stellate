@@ -133,6 +133,7 @@ interface WordLabel { i: number; e: number; txt: string; top: boolean; g: number
 /** the page's buffer (ui/sound-buffer.js) */
 interface SoundBuffer { readonly hint: AudioContextLatencyCategory | number; readonly choice: string; readonly told: { gaps: number; lost: number; choice: string; size: number }; choose(choice: string, playing?: boolean): void; ready(hand: boolean): number; look(q: { wall: number; behind: number; dry?: number; heard: boolean; rest: boolean }): void }
 interface S88WebApi {
+  memoryMiB?:number;
   /** whether the status that is read was made after the engine's last answer */
   statusOrder?: { answered(): void; fresh(): boolean; runs(): boolean };
   readonly guestCount?: number;
@@ -145,7 +146,7 @@ interface S88WebApi {
   takePart?(take: number, k: number): Promise<Float32Array | null>; takePut?(take: number, meta: object, x: Float32Array): Promise<number>;
   previewSong?(json: string, position: (steps: number) => void, ended: () => void): () => void;
   /** an engine of its own beside the project's, the wave cubes in it, unconnected (web-backend.js) */
-  engine?(o?: { signal?: AbortSignal, status?: (s: any) => void, failed?: (why: string) => void }): Promise<{ node: AudioWorkletNode, context: AudioContext, call: (cmd: string, ...args: unknown[]) => Promise<any>, samples: () => Promise<void>, card: (name: string) => Promise<void>, singerMan: () => Promise<void>, dispose: () => void }>;
+  engine?(o?: { signal?: AbortSignal, status?: (s: any) => void, failed?: (why: string) => void }): Promise<{ node: AudioWorkletNode, context: AudioContext, call: (cmd: string, ...args: unknown[]) => Promise<any>, samples: () => Promise<void>, card: (name: string) => Promise<void>, dispose: () => void }>;
   masterScope?():Float32Array|null;
   masterSpectrum?():Uint8Array|null;
   masterScopeData?():{mono:Float32Array;l:Float32Array;r:Float32Array;bins:Uint8Array;sampleRate:number}|null;
@@ -166,7 +167,7 @@ interface S88WebApi {
   /** the audio context, null before it is made (the native machine's is a stand-in: only its state and its rate) */
   context(): AudioContext | null;
   ready(): Promise<void>;
-  /** THE SINGER's card, or the man's, fetched and put in: true when it is in */ loadSinger?(who?: 'woman' | 'man'): Promise<boolean>;
+  /** Retry a singer card */ loadSinger?(who?: number): Promise<boolean>;
   /** the song the page begins with, until it has the one that was kept */ firstSong?(): Promise<string>;
   /** the ROMs in the engine: they stream in behind the start */ banks?(): Promise<void>;
   midi(status: number, d1: number, d2: number): void;

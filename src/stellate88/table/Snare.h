@@ -13,6 +13,7 @@
 //   what sounds near it, or comes by a string, moves the skins, and they the wires: Wires.h
 #pragma once
 #include "Rung.h"
+#include "Under.h"
 #include "Swing.h"
 #include "Wires.h"
 #include "../Struck.h"
@@ -42,6 +43,7 @@ class Snare : public Thing {
     int coins = 0;
     std::vector<struck::Skin> skin;          // as it is now, and the stick over the rim
     alignas(16) float head[kind::memLen], over[kind::memLen];
+    bool finger = false;
     bool rings = false, sides = false, fresh = true;
     struct Due { int at = -1, on = 0; struck::Play p; float force = 0; } due[16]; // (what falls within this step)
     Wires wires;
@@ -246,7 +248,7 @@ public:
         static constexpr Rung::Shape METAL[4] = { { 5230, 0.09f, 1, 0 }, { 7990, 0.07f, 0.7f, 1 }, { 11200, 0.05f, 0.5f, 1 }, { 14100, 0.03f, 0.3f, 2 } };
         change.provision(rate, METAL, 4); reset();
     }
-    void reset() override { rings = sides = false; fresh = true; lain = true; wires.rest(); shell.rest(); change.rest(); for (Due& d : due) d.at = -1; was[2] = -1; }
+    void reset() override { finger = false; rings = sides = false; fresh = true; lain = true; wires.rest(); shell.rest(); change.rest(); for (Due& d : due) d.at = -1; was[2] = -1; }
     void begin(World&) override { b = {}; }
     void builds(World& w) override {
         for (Body::Stick& q : b.stick) { q.arm.body = -1; q.left = 0; }
@@ -313,6 +315,8 @@ public:
         if (w.silent) return;
         if (++since >= 8) {
             since = 0; altered(w);
+            if (rings && w.thrown())
+                struck::choke(head,finger || padded(w,{0,0,HIGH},{WIDE,WIDE,2}) ? 26 : 0);
             if (rings) { if (struck::done(head)) rings = false; else struck::control(head, skin[0], play(w, b.how, 0.5f, w.dial(D::PLACE) * 0.01f)); }
             if (sides && struck::done(over)) sides = false;
         }
@@ -358,7 +362,9 @@ public:
         else if (top) blow(w, 0.85f, 0.95f - 0.8f * soft, std::min(1.f, r), std::min(3.f, 1.6f * force), q.when, 0.5f, 1.2f, heard);
         else { ++b.blows; b.rung = 0.4f; if (heard) shell.hit(force, r, soft, q.when, b.blows * 7919u + w.seed); }
     }
-    void hand(World& w, Touch what, int, float at, float how) override { if (what == HIT) blow(w, 0.25f + 0.7f * how, 0.35f, std::clamp(at, 0.f, 1.f), 1); }
+    void hand(World& w, Touch what, int, float at, float how) override {
+        if (what == FINGER) finger = how > 0;
+        if (what == HIT) blow(w, 0.25f + 0.7f * how, 0.35f, std::clamp(at, 0.f, 1.f), 1); }
     bool struck(World& w, const Blow& q) override { if (q.press > 0) return true; if (q.with == WRENCH) turns(w, q); else hit(w, q); return true; }
     int pins(const World& w, int me, Vec near, float far, Pin* to, int most) const override {
         const Put& p = w.put[me];

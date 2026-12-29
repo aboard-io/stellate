@@ -68,21 +68,6 @@
     "tan"
    ]
   },
-  "call": {
-   "about": "Runs a function whose name is held in a variable, and returns its result.",
-   "syntax": "call(f)\ncall(f, a, b, ...)",
-   "params": {
-    "f": "(function) The name of a function of the script or of a library, bare or in double quotes. A function on this page does not work here.",
-    "a": "(any value) The first value for that function. Give as many values as it has parameters."
-   },
-   "returns": "what the function returns, or `none` when it returns nothing",
-   "errors": "`CALL WANTS A FUNCTION'S NAME, NOT ABS` when the name is not one of the script or of a library. It gives `ADD TAKES 2, GOT 1. Try add(a, b)` when the number of values is wrong. It gives `CALL RUNS NO FUNCTION THAT RUNS A COMMAND: SETBPM` when the function `setbpm` runs a command: call it by its name. It gives `CALL WANTS A FUNCTION: call(f, ...)` when nothing is given",
-   "example": "def up(key, n)\n  return key + n\nend\ndef down(key, n)\n  return key - n\nend\nfor move in [up, down]\n  say call(move, 60, 7)\nend",
-   "see": [
-    "map",
-    "spl"
-   ]
-  },
   "ceil": {
    "about": "Returns the smallest whole number that is not below a number. A negative number moves toward zero.",
    "params": {
@@ -228,21 +213,6 @@
     "round"
    ]
   },
-  "format": {
-   "about": "Returns a text in which each name in braces is replaced by its value from a map. The text stays one sentence, so it can be translated as one.",
-   "params": {
-    "s": "(string) The text, with places such as `{knob}`. A name in braces starts with a letter and holds letters and digits only.",
-    "values": "(map) The value for each name. A value that is not text is written as `str` writes it."
-   },
-   "returns": "a string. A name that is not in the map stays as it is written, with its braces",
-   "errors": "`FORMAT WANTS A STRING AND A MAP` when the first value is not text or the second is not a map",
-   "notes": "A name with an underscore, a space or a full stop is not replaced.",
-   "example": "say format(\"Turn {knob} to {value}\", {knob: \"CUTOFF\", value: 64})\nsay format(\"{a} and {b}\", {a: 1})",
-   "see": [
-    "str",
-    "join"
-   ]
-  },
   "has": {
    "about": "Tells whether a map has a name, a list holds a value, or a text holds another text.",
    "params": {
@@ -291,8 +261,7 @@
    "example": "say join([\"C4\", \"E4\", \"G4\"], \" \")\nsay join([60, 64, 67], \", \")\nsay join([\"x\", \".\", \"x\"])\nsay join([], \", \") == \"\"",
    "see": [
     "split",
-    "str",
-    "format"
+    "str"
    ]
   },
   "keys": {
@@ -335,7 +304,6 @@
    "example": "say len([60, 64, 67])\nsay len(\"x..x\")\nsay len({bpm: 96})\nsay len([])\nsay len(127)",
    "see": [
     "type",
-    "range",
     "keys"
    ]
   },
@@ -350,7 +318,6 @@
    "errors": "`A LIST OF 0 TO 65536` when `n` is not a number, is below 0 or is above 65536",
    "example": "let row = list(4, \".\")\nrow[0] = \"x\"\nsay join(row)\nsay list(2)\nsay list(0, 1)",
    "see": [
-    "range",
     "copy",
     "fill"
    ]
@@ -409,7 +376,6 @@
    "example": "def octave(key)\n  return key + 12\nend\ndef rise(key, place)\n  return key + place\nend\nsay map([60, 64, 67], octave)\nsay map([60, 60, 60], rise)",
    "see": [
     "filter",
-    "range",
     "any"
    ]
   },
@@ -548,24 +514,6 @@
     "rand",
     "pick",
     "seed"
-   ]
-  },
-  "range": {
-   "about": "Returns a list of numbers at equal distances. The end is never in the list, so `range(16)` holds 0 to 15.",
-   "syntax": "0..to\nfrom..to\nfrom..to by step",
-   "params": {
-    "from": "(number) The first number. With one value given, the list starts at 0.",
-    "to": "(number) The end, which is not in the list.",
-    "step": "(number) The distance from one number to the next. Without it, 1. Below 0 it counts down. It does not have to be whole."
-   },
-   "returns": "a list of numbers. It is empty when `from` is at or past `to`",
-   "errors": "`RANGE WANTS NUMBERS` when a value is not a number, or when `step` is 0. It gives `A LIST OF 65536 AT MOST` when the list is longer than that",
-   "notes": "To count down, give a step below 0: `range(4, 0)` is empty, and `range(4, 0, -1)` is not.",
-   "example": "say 0..4\nsay 0..16 by 4\nsay 4..0 by -1\nsay 4..0\nsay 0..1 by 0.25",
-   "see": [
-    "list",
-    "len",
-    "map"
    ]
   },
   "reverse": {
@@ -710,7 +658,6 @@
    "example": "say \"BPM \" + str(96)\nsay str([60, \"C4\", none])\nsay len(str(100))\nsay str(1 / 3)",
    "see": [
     "num",
-    "format",
     "join"
    ]
   },
@@ -780,6 +727,30 @@
     "lower",
     "trim"
    ]
+  },
+  "kind_tones": {
+   "about": "Find the intervals of a chord.",
+   "params": {
+    "kind": "(string) A kind such as m7."
+   },
+   "example": "say kind_tones(\"m7\")",
+   "returns": "semitone offsets from the root or `none` if unavailable"
+  },
+  "read_kind": {
+   "about": "Read a chord suffix.",
+   "params": {
+    "symbol": "(string) A symbol such as maj7."
+   },
+   "example": "say read_kind(\"maj7\")",
+   "returns": "the parsed chord quality or `none` if unavailable"
+  },
+  "scale_steps": {
+   "about": "Find the pitches of a scale.",
+   "params": {
+    "name": "(string) A name such as MAJOR."
+   },
+   "example": "say scale_steps(\"MAJOR\")",
+   "returns": "semitone offsets from the tonic or `none` if unavailable"
   }
  }
 }

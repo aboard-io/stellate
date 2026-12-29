@@ -1,0 +1,4 @@
+fit struck woodblock low=60
+frame mount of=walnut width=0.24 height=0.022 depth=0.11 wall=0.014
+bar block after mount of=rosewood length=0.21 width=0.074 height=0.062
+mallet beater of=rosewood stick=birch x=0 z=0.02 length=0.31 radius=0.015

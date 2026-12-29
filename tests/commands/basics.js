@@ -141,7 +141,7 @@ module.exports = (H,assert) => {
     },
     async 'basics: freeze, changes to the mix, side chain, thaw and bounce a range'() {
       fresh();
-      D.dispatch([O.set(['tracks',t,'inserts'],[{ type:'COMPRESSOR',key:0 }]),O.set(['tracks',t,'shuffle'],60),O.set(['tracks',t,'groove'],20)]);
+      assert(D.dispatch([O.set(['tracks',t,'inserts'],[{ type:'LIMITLAB',key:0 }]),O.set(['tracks',t,'shuffle'],60),O.set(['tracks',t,'groove'],20)]),D.errors.join());
       const original = track(), old = A.printTake;
       A.printTake = async (song,i,from,to) => {
         assert.equal(i,t); assert.equal(song.tracks[i].level,100);
@@ -185,6 +185,8 @@ module.exports = (H,assert) => {
       assert.equal(M.song.tracks[t].patterns.at(-1).notes[0].s,20);
       // Capture past song end must not leave an orphan scene behind.
       fresh();
+      const last = { ...M.song.progs[0], id:'last' };
+      D.dispatch([O.insert(['progs'],M.song.progs.length,last),O.set(['scenes',0,'prog'],last.id)]);
       const baseScenes = M.song.scenes.length;
       H.statusPatch = { transport:{ playing:false, posSteps:0, bpm:90, mode:'SONG' } };
       H.frames();
@@ -193,6 +195,7 @@ module.exports = (H,assert) => {
       }
       assert(C.exec('track.capture',{ t, tempo:'keep', bar:2 }));
       assert.equal(M.song.scenes.length,baseScenes + 1);
+      assert.equal(M.song.scenes.at(-1).prog,last.id);
       // At 64 scenes, capturing into an unshared section reuses its scene cleanly.
       fresh();
       const extra = [];
@@ -284,7 +287,7 @@ module.exports = (H,assert) => {
     },
     async 'basics: freeze stays fresh across track edits, handles concurrent & failed renders, playsInto, and group solo'() {
       fresh();
-      D.dispatch([O.set(['tracks',t,'inserts'],[{ type:'COMPRESSOR',key:3 }])]);
+      assert(D.dispatch([O.set(['tracks',t,'inserts'],[{ type:'LIMITLAB',key:3 }])]),D.errors.join());
       const old = A.printTake;
       try {
         A.printTake = async () => 201;
@@ -301,7 +304,7 @@ module.exports = (H,assert) => {
         D.dispatch(window.S88Edits.moveTrack(M.song,3,4));
         assert(track().freeze && !track().freeze.stale,'moving sidechain source thawed frozen track');
         // Deleting a track before a frozen track must still detect deleted sidechain source.
-        D.dispatch([O.set(['tracks',t,'inserts'],[{ type:'COMPRESSOR',key:0 }])]);
+        assert(D.dispatch([O.set(['tracks',t,'inserts'],[{ type:'LIMITLAB',key:0 }])]),D.errors.join());
         assert(await C.exec('track.freeze',{ t }));
         D.dispatch(window.S88Edits.removeTrack(M.song,0));
         assert(!M.song.tracks[t-1].freeze,'deleting sidechain source before frozen track did not thaw');

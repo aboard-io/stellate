@@ -29,7 +29,7 @@ let genre = {
     sound: "Nylon guitar, model", player: "GUITAR", plays: "line", level: 4, pan: -14, reverb: 16,
   },
   lead: {
-    sound: "Alto, sung", player: "SINGER", phrases: "long", sings: "CROONER", level: 5, pan: 0, echo: 8,
+    sound: "Contralto, sung", player: "SINGER", phrases: "long", sings: "CROONER", level: 5, pan: 0, echo: 8,
     reverb: 24, moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "gong", rhythms: [[0, 8], [0, 8, 12]]},

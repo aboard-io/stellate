@@ -1,0 +1,12 @@
+# @title Glitch
+# @about Bend the scan, damage the tape and feed the picture back.
+thing glitch v1
+  stands 66 58 155
+  weighs 18000
+  solid box 0 1.4 0 66 55 155
+  price 0
+  when knocked "Nothing."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "Nothing."
+  when alone "Bend the scan, damage the tape and feed the picture back."

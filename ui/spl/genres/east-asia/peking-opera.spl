@@ -28,7 +28,7 @@ let genre = {
   chords: {
     sound: "Jinghu, model", player: "JINGHU", plays: "line", level: 16, pan: -6, reverb: 14,
   },
-  lead: {sound: "Alto, sung", player: "DAN SINGER", octave: 1, level: 4, reverb: 16},
+  lead: {sound: "Contralto, sung", player: "DAN SINGER", octave: 1, level: 4, reverb: 16},
   comping: {style: "heterophony"},
   melody: {
     notes: [2, 5], rests: 26, leaps: 34, held: 85, offbeat: 30, range: [-2, 10],

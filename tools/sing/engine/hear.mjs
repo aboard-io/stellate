@@ -1,7 +1,7 @@
 // Hear the singer through the engine as the browser runs it (WebAssembly), and measure what she takes.
 //   node tools/sing/engine/hear.mjs phrase NAME OUT.wav       a phrase of tools/sing/phrases, as a song of one track
 //   node tools/sing/engine/hear.mjs song SONG.json OUT.wav [TRACKS]  a song, its singing track (or TRACKS, from 1: 1,2) hers
-//   node tools/sing/engine/hear.mjs cost                      her part of a core, her memory, her card
+//   node tools/sing/engine/hear.mjs cost [singer]             part of a core and card size
 // ENGINE=folder uses a test build of the engine (S88_ENGINE_DIR of wasm/build.sh) in place of ui/.
 import { createRequire } from 'node:module';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -16,7 +16,7 @@ const wasmBinary = readFileSync(join(engine, 's88engine.wasm'));
 export const SINGER = 6;
 
 /** An engine at a rate, with her card (and any others named) in it: { call, midi, process(samples) -> [left, right] } */
-export async function start({ rate = 48000, block = 128, cards = ['singer'] } = {}) {
+export async function start({ rate = 48000, block = 128, cards = ['singer-soprano'] } = {}) {
   const m = await factory({ wasmBinary, print() {}, printErr() {} });
   const text = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, block);
@@ -91,21 +91,25 @@ async function main([what, name, out, track]) {
     e.call('setSong', JSON.stringify(song)); e.process(4800); e.call('play'); // (the song's tempo first: played at once, it glides there)
     wav(out, e.process(Math.ceil(secs * e.rate)), e.rate);
   } else if (what === 'song') {
-    const e = await start({ cards: ['singer', 'vox-ml'] }), song = JSON.parse(readFileSync(name, 'utf8'));
+    const e = await start({ cards: ['singer-soprano', 'vox-ml'] }), song = JSON.parse(readFileSync(name, 'utf8'));
     for (const n of track?.split(',') ?? ['']) console.log(`${song.name}: ${song.tracks[give(song, n ? n - 1 : undefined)].name} is hers`);
     e.call('setSong', JSON.stringify(song)); e.call('setMode', 1); e.process(4800); e.call('play');
     const bars = (song.sections ?? []).reduce((n, x) => n + (x.bars ?? 0), 0) || 8;
     const secs = Number(process.env.SECS ?? bars * 240 / song.bpm + 1);
     wav(out, e.process(Math.ceil(secs * e.rate)), e.rate);
   } else if (what === 'cost') {
-    const bytes = readFileSync(join(root, 'ui/cards/singer.bin')).length, { song, secs } = songOf('clementine', { bars: 0.5 });
+    const voice = name || 'soprano', card = 'singer-' + voice;
+    const bytes = readFileSync(join(root, 'ui/cards', card + '.bin')).length, { song, secs } = songOf('clementine', { bars: 0.5 });
+    const patch = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'))).find(p => p.name.toLowerCase() === voice + ', sung').patch;
+    song.tracks[0].patch = patch;
     const quiet = structuredClone(song);
     quiet.tracks[0].patch.ops[0].type = 'OFF';
-    const e = await start(), took = {};
+    const e = await start({ cards: [card] }), took = {};
     for (const [k, s] of [['with', song], ['without', quiet]]) {
       let best = Infinity;
       for (let round = 0; round < 3; ++round) {
         e.call('setSong', JSON.stringify(s)); e.call('allOff'); e.call('play');
+        if (k === 'with' && !e.call('singer').cards.includes(patch.ops[0].singer)) throw new Error('missing singer');
         // (the processor's time and not the clock's: other work on the machine is not hers)
         const n = Math.floor(secs * e.rate / 128), from = process.cpuUsage();
         for (let i = 0; i < n; ++i) e.m._s88_process(128);
@@ -116,7 +120,7 @@ async function main([what, name, out, track]) {
       took[k] = best;
     }
     console.log(`card ${(bytes / 1e6).toFixed(2)} MB`);
-    console.log(`a singer in WebAssembly: ${(took.with - took.without).toFixed(2)}% of a core`);
+    console.log(`${voice} in WebAssembly: ${(took.with - took.without).toFixed(2)}% of a core`);
   } else console.log(readFileSync(fileURLToPath(import.meta.url), 'utf8').split('\nimport')[0]);
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) await main(process.argv.slice(2));

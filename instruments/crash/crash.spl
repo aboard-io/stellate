@@ -1,5 +1,5 @@
 fit drum crash
 frame post width=.04 height=.65 depth=.04
-cymbal disc after post radius=0.203
+cymbal disc after post radius=0.203 gauge=.001
 stick beater
 room

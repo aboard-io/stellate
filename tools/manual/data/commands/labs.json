@@ -205,13 +205,14 @@
    "about": "Adds an effect to one voice, or to all of them.",
    "args": {
     "type": "The effect, such as `\"ENSEMBLE\"` or `\"PHASER\"`.",
-    "v": "The voice, 1 to 4. Without it, the effect is for all the voices."
+    "v": "The voice, 1 to 4. Without it, the effect is for all the voices.",
+    "sound": "Preset name."
    },
    "changes": "the song's drone, or the one on track `t`",
    "notes": [
     "There is room for eight effects of the voices, and for eight for all."
    ],
-   "example": "drone.insert type=\"ENSEMBLE\" voice=2",
+   "example": "drone.insert type=\"MODLAB\" voice=2",
    "see": [
     "drone.remove",
     "drone.carry",
@@ -225,7 +226,7 @@
    },
    "needs": "an effect at that number",
    "changes": "the song's drone, or the one on track `t`",
-   "example": "drone.insert type=\"PHASER\" voice=1\ndrone.remove effect=1",
+   "example": "drone.insert type=\"MODLAB\" voice=1\ndrone.remove effect=1",
    "see": [
     "drone.insert"
    ]
@@ -238,7 +239,7 @@
    },
    "needs": "an effect at that number",
    "changes": "the song's drone, or the one on track `t`",
-   "example": "drone.insert type=\"PHASER\" voice=1\ndrone.carry effect=1 voice=3",
+   "example": "drone.insert type=\"MODLAB\" voice=1\ndrone.carry effect=1 voice=3",
    "see": [
     "drone.insert",
     "drone.remove"
@@ -707,7 +708,7 @@
     "to": "A scene, counted from 1, whose picture it becomes. 0 makes a new scene, in a film that does not follow the music."
    },
    "changes": "the song's film",
-   "example": "visualLab.look value=\"lamp\"\nvisualLab.keep",
+   "example": "visualLab.look value=\"lamp\"\nvisualLab.keep to=1",
    "see": [
     "visualLab.open",
     "visualLab.new"
@@ -730,7 +731,7 @@
    "about": "Lets go of the picture in the video. The next one that you put there does not take its place.",
    "needs": "a picture that was put in the video",
    "changes": "the song's Visual Lab",
-   "example": "visualLab.keep\nvisualLab.new",
+   "example": "visualLab.keep to=1\nvisualLab.new",
    "see": [
     "visualLab.keep"
    ]
@@ -788,11 +789,11 @@
   "synthbook.set": {
    "about": "Puts one control of the Synthbook at a value.",
    "args": {
-    "control": "The control of the open page by name, such as `\"cutoff\"`, `\"brass\"`, `\"field.x\"`, `\"pins.3.4\"` (row, column) or `\"bd.1\"` (a step), or `\"riff\"`.",
+    "control": "The name of a control on the open page. Examples include `\"vibRate\"` for vibrato speed, `\"pins.3.4\"` for a matrix pin and `\"bd.1\"` for a drum step.",
     "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
    },
    "changes": "the song's Synthbook",
-   "example": "synthbook.open value=\"vcs3\"\nsynthbook.set control=\"pins.3.4\" value=1",
+   "example": "synthbook.open value=\"theremin\"\nsynthbook.set control=\"vibRate\" value=1",
    "see": [
     "synthbook.open",
     "synthbook.reset"
@@ -868,7 +869,7 @@
     "value": "The state, as a map. What is not in it starts at its usual value."
    },
    "changes": "the song's Synthbook",
-   "example": "synthbook.put value={\"page\": \"dx7\", \"riff\": 0}",
+   "example": "synthbook.put value={\"page\": \"theremin\", \"riff\": 0}",
    "see": [
     "synthbook.clear"
    ]
@@ -877,7 +878,7 @@
    "about": "Takes the Synthbook out of the song. It starts new next time.",
    "needs": "the Synthbook in the song",
    "changes": "the song's Synthbook",
-   "example": "synthbook.open value=\"dx7\"\nsynthbook.clear",
+   "example": "synthbook.open value=\"theremin\"\nsynthbook.clear",
    "see": [
     "synthbook.put"
    ]
@@ -897,7 +898,7 @@
   "synthbook.reset": {
    "about": "Puts the controls of the open page back as the drawing begins.",
    "changes": "the song's Synthbook",
-   "example": "synthbook.open value=\"solina\"\nsynthbook.set control=\"brass\" value=1\nsynthbook.reset",
+   "example": "synthbook.open value=\"theremin\"\nsynthbook.set control=\"tone\" value=1\nsynthbook.reset",
    "see": [
     "synthbook.set"
    ]
@@ -910,7 +911,7 @@
    },
    "needs": "a track that can have an instrument",
    "changes": "the instrument of the track, and its patterns",
-   "example": "synthbook.open value=\"solina\"\nsynthbook.keep track=1 riff=true",
+   "example": "synthbook.open value=\"theremin\"\nsynthbook.keep track=1 riff=true",
    "see": [
     "synthbook.open",
     "synthbook.play"
@@ -1731,7 +1732,7 @@
    ]
   },
   "chalk.new": {
-   "about": "Adds a track to draw on, with a sound, a colour and a lock of its own. It plays nowhere until it is saved to the grid.",
+   "about": "Adds a track to draw on, with a sound, a color and a lock of its own.",
    "args": {
     "kind": "`melody`, `voice`, `flute`, `keys`, `bells`, `chords`, `bass` or `drums`.",
     "name": "The name of the track. Without it, the name of the chalk.",
@@ -1754,7 +1755,6 @@
    "changes": "the drawing of the track",
    "example": "chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]",
    "see": [
-    "chalk.save",
     "chalk.rub"
    ]
   },
@@ -1764,7 +1764,9 @@
     "path": "A list of points, each `[sixteenth, cents]`.",
     "wide": "How far it reaches to each side, in sixteenths.",
     "high": "How far it reaches up and down, in cents.",
-    "t": "The track that is drawn on, counted from 0. Without it, the selected one."
+    "t": "The track that is drawn on, counted from 0. Without it, the selected one.",
+    "whole": "Remove the entire stroke.",
+    "all": "Include every stroke."
    },
    "needs": "a drawing on the track",
    "changes": "the drawing of the track",
@@ -1777,7 +1779,10 @@
    "about": "Takes whole marks off the sheet.",
    "args": {
     "list": "The marks, by their numbers from 0. Without it, all of them.",
-    "t": "The track that is drawn on, counted from 0. Without it, the selected one."
+    "t": "The track that is drawn on, counted from 0. Without it, the selected one.",
+    "from": "Start of the interval.",
+    "to": "End of the interval.",
+    "all": "Include every stroke."
    },
    "needs": "a drawing on the track",
    "changes": "the drawing of the track",
@@ -1832,17 +1837,124 @@
     "chalk.draw"
    ]
   },
-  "chalk.save": {
-   "about": "Writes the drawing as notes in clips of its track. The drawing stays, and saving again replaces only the notes that came from it.",
+  "hand.rub": {
+   "about": "Erase individual strokes on a piece of paper.",
+   "example": "hand.use preset=\"shaker\"\nhand.rub path=[[0,0],[4,4]]",
    "args": {
-    "t": "The track, counted from 0. Without it, every track with a drawing."
+    "path": "Points along the eraser path.",
+    "radius": "Eraser radius."
+   }
+  },
+  "hand.duplicate": {
+   "about": "Duplicate this piece of paper on the canvas with all its writing and settings.",
+   "example": "hand.use preset=\"shaker\"\nhand.duplicate",
+   "args": {
+    "at": "Position on the timeline.",
+    "y": "Vertical position on the canvas."
+   }
+  },
+  "hand.place": {
+   "about": "Place a piece of paper at a bar and row on the canvas.",
+   "example": "hand.use preset=\"shaker\"\nhand.place at=4 y=0.5",
+   "args": {
+    "at": "Position on the timeline.",
+    "y": "Vertical position on the canvas."
+   }
+  },
+  "chalk.paste": {
+   "about": "Place the copied or cut marks onto this chalk at the chosen bar.",
+   "example": "chalk.paste strokes=[{k:0,m:[0,60,90,4,60,90]}]",
+   "args": {
+    "strokes": "List of marks to paste.",
+    "at": "Position on the timeline.",
+    "up": "Pitch shift."
+   }
+  },
+  "chalk.slice": {
+   "about": "Cut a drawn line into notes on the grid by key and scale",
+   "example": "chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]\nchalk.slice list=[0] grid=2 to=\"key\"",
+   "args": {
+    "list": "Indices of the selected strokes.",
+    "cut": "Cut positions.",
+    "grid": "Grid spacing in steps.",
+    "triplets": "Use triplet divisions.",
+    "to": "Pitch target, such as key."
+   }
+  },
+  "chalk.unslice": {
+   "about": "Join sliced notes back into the original drawn line",
+   "example": "chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]\nchalk.slice list=[0] grid=2 to=\"key\"\nchalk.unslice",
+   "args": {
+    "list": "Indices of the selected strokes."
+   }
+  },
+  "chalk.noteLocal": {
+   "about": "Edit this pass on its own",
+   "example": "track.select track=2\nnote.add notes=[{s:0,n:60,l:4,v:90}]\nchalk.noteLocal at=0 pitch=60",
+   "args": {
+    "at": "Position on the timeline.",
+    "pitch": "MIDI note number."
+   }
+  },
+  "chalk.noteMove": {
+   "about": "Move or resize a song note directly on the Canvas",
+   "example": "track.select track=2\nnote.add notes=[{s:0,n:60,l:4,v:90}]\nchalk.noteMove at=0 pitch=60 up=2",
+   "args": {
+    "at": "Position on the timeline.",
+    "pitch": "MIDI note number.",
+    "by": "Shift in time.",
+    "up": "Pitch shift.",
+    "length": "Length in steps."
+   }
+  },
+  "chalk.noteRemove": {
+   "about": "Remove a song note directly on the Canvas",
+   "example": "track.select track=2\nnote.add notes=[{s:0,n:60,l:4,v:90}]\nchalk.noteRemove at=0 pitch=60",
+   "args": {
+    "at": "Position on the timeline.",
+    "pitch": "MIDI note number."
+   }
+  },
+  "drone.dress": {
+   "about": "Give effect k (1 to 16) one of its lab's sounds",
+   "example": "drone.insert type=\"VERBLAB\" voice=2\ndrone.dress effect=1 value=\"Small room\"",
+   "args": {
+    "effect": "Effect number from 1 to 16."
+   }
+  },
+  "synthbook.page": {
+   "about": "Open a page of the Synth Book: rooms/plate, its name, or the sound or effect it is of. stay: open it here and turn no page",
+   "example": "synthbook.page value=\"rooms/plate\" stay=true",
+   "args": {
+    "stay": "Keep the current view open."
+   }
+  },
+  "synthbook.turn": {
+   "about": "Set a dial of the open page, in its own numbers. The song is not changed",
+   "example": "synthbook.page value=\"rooms/plate\" stay=true\nsynthbook.turn name=\"decay\" value=70"
+  },
+  "synthbook.feed": {
+   "about": "What goes into the effect of the open page: voice, drums, chord, noise, or track, the chosen one. It plays at once",
+   "example": "synthbook.page value=\"rooms/plate\" stay=true\nsynthbook.feed value=\"drums\""
+  },
+  "synthbook.past": {
+   "about": "Leave the effect of the open page out, or put it back, to compare",
+   "example": "synthbook.page value=\"rooms/plate\" stay=true\nsynthbook.past"
+  },
+  "synthbook.key": {
+   "about": "Play a note of the open page, until up lets it go",
+   "args": {
+    "up": "Release the key."
    },
-   "needs": "a drawing that is not saved yet",
-   "changes": "the clips of the track",
-   "example": "chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]\nchalk.save",
-   "see": [
-    "chalk.draw"
-   ]
+   "why": "The Synth Book loads the playable patch from the page library. Open a pitched instrument there before playing the key."
+  },
+  "synthbook.use": {
+   "about": "Put the open page on the track as its dials stand: a sound in the place of the one there, an effect after those there",
+   "example": "synthbook.page value=\"rooms/plate\" stay=true\nsynthbook.use track=1"
+  },
+  "synthbook.sketch": {
+   "about": "Draw the Synth Book by hand, or in clean lines and plain type. It is remembered",
+   "example": "synthbook.page value=\"rooms/plate\" stay=true\nsynthbook.sketch value=true"
   }
  }
 }

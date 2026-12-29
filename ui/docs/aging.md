@@ -1,11 +1,15 @@
-# Ageing and loss
+# Aging and loss
 
 <!-- guide -->
 
 A little drive softens the attacks of a clean sound.
 A loop can lose a little more on each trip round the recorder.
 
-## Ageing a track
+## Purpose
+
+Soften a single attack or let the sound wear out over several passes.
+
+## Aging a track
 
 Choose [Fuzzlab](fuzzlab.md) and try **Keys on old tape**.
 Use **Tone** to take the edge off the notes.
@@ -120,8 +124,8 @@ To record the loop and hear it wear out:
    The song of the cell becomes your song. One **Undo** brings the other one back.
 2. Click the cross at the top right.
 3. Click the name of the track **Keys**.
-4. Open **Devices** and scroll to **Loops**.
-5. Press Space to play the song.
+4. Open the instrument tab and scroll to **Loops**. On a phone, tap **Sound**.
+5. Press **Play** to start the song.
 6. Click **Loop 1** in the box **Loops**.
    After one bar the loop plays, and each turn loses more high notes.
 7. Click **Stop** in the box **Loops** to stop the loop.
@@ -190,7 +194,7 @@ Table: Settings of the machine Disc
 | --- | --- | --- | --- |
 | **Speed** | 33 1/3, 45 rpm, 78 rpm | 33 1/3 | Sets the time of one turn. |
 | **Wear** | Off to 100% | 20% | Softens fast changes. |
-| **Off center** | Off to 100% | 10% | Changes the pitch once in each turn. |
+| **Off centre** | Off to 100% | 10% | Changes the pitch once in each turn. |
 | **Pre-echo** | Off to 100% | Off | Adds a little of the sound one turn ahead. |
 | **Scratch** | Off to 100% | Off | Adds a click once in each turn. |
 | **Crackle** | Off to 100% | 10% | Adds small clicks at new places on each pass. |

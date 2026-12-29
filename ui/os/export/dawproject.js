@@ -6,7 +6,7 @@
 (function (root) {
 'use strict';
 
-const getZip = () => root.S88Zip || (typeof require === 'function' ? require('./zip.js') : null);
+const getZip = () => root.S88Zip || (typeof require === 'function' ? require('../doc/zip.js') : null);
 const getRing = () => root.S88Ring || (typeof require === 'function' ? require('./ring.js') : null);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const bpmIn = b => (root.S88 || require('../../model.js')).bpmIn(b); // (as slow and as fast as a tempo goes: ui/model.js)
@@ -29,7 +29,9 @@ function parseXml(src) {
     while (i < s.length && !/[\s\/>=]/.test(s[i])) i++;
     return s.slice(a, i);
   };
-  const parseNode = () => {
+  let nodes = 0;
+  const parseNode = (depth = 0) => {
+    if (depth > 128 || ++nodes > 250000) throw new Error('That project is too complex');
     skipWs();
     while (s[i] === '<' && (s[i + 1] === '?' || s.startsWith('<!--', i) || s.startsWith('<!', i))) {
       if (s[i + 1] === '?') { const e = s.indexOf('?>', i); i = e < 0 ? s.length : e + 2; }
@@ -75,7 +77,7 @@ function parseXml(src) {
       if (s[i] === '<') {
         if (s.startsWith('<!--', i)) { const e = s.indexOf('-->', i); i = e < 0 ? s.length : e + 3; continue; }
         if (s[i + 1] === '?') { const e = s.indexOf('?>', i); i = e < 0 ? s.length : e + 2; continue; }
-        const child = parseNode();
+        const child = parseNode(depth + 1);
         if (child) children.push(child);
         else break;
       } else {
@@ -91,7 +93,14 @@ function parseXml(src) {
 
 const child = (n, tag) => n && n.children ? n.children.find(c => c.tag === tag) || null : null;
 const kids = (n, tag) => n && n.children ? n.children.filter(c => c.tag === tag) : [];
-const attrNum = (n, k, d = 0) => n && n.attrs && n.attrs[k] != null && n.attrs[k] !== '' && Number.isFinite(+n.attrs[k]) ? +n.attrs[k] : d;
+function attrNum(n, k, d = 0) {
+  const raw = n?.attrs[k];
+  if (!raw) return d;
+  const x = Number(raw);
+  if (!Number.isFinite(x) || Math.abs(x) > 1e7)
+    throw new Error('Invalid project number for ' + k);
+  return x;
+}
 
 // ======================================================================= level/pan helpers
 // Linear gain <-> Stellate 0..100 fader (0 dB ~ 0.8 linear at level 80)
@@ -237,7 +246,7 @@ function toXml(song, opts = {}) {
         }
       };
       for (const [n, b] of rounds(tr, s0 * 16 / D, len, secSteps / D)) {
-        const batch = (grown && grown[n % grown.length]) || p.notes || [];
+        const batch = grown?.at(n) || p.notes || [];
         for (const x of batch) if (x.s < len && b + x.s >= 0 && b + x.s < secSteps / D) pushNote(x, b + x.s);
       }
       if (notes.length) clips.push({ at: aBar * beatsPerBar, len: (bBar - aBar) * beatsPerBar, notes, name: (sc && sc.name) || p.name || ('Clip ' + (k + 1)) });
@@ -498,6 +507,7 @@ function parseProjectXml(projectXml, metadataXml = '') {
 
   // Partition into scenes/sections using markers (or 4-bar blocks)
   const totalBars = Math.max(1, Math.ceil(maxBeat / beatsPerBar - 1e-6));
+  if (totalBars > 4096 || markers.length > 4096) throw new Error('That project is too long');
   const cuts = [0];
   for (const m of markers) {
     const b = Math.round(m.time / beatsPerBar);
@@ -568,13 +578,15 @@ function parseProjectXml(projectXml, metadataXml = '') {
   const audioRefs = tracksOut.flatMap((t, i) => t._audioRefs.map(a => ({ ...a, track: i })));
   const cleanTracks = tracksOut.map(({ _grid, _notesCount, _audioRefs, ...rest }) => rest);
 
-  const KNOWN = ['HALL', 'PLATE', 'ROOM', 'GATED', 'ECHO', 'PING-PONG', 'ENSEMBLE', 'FLANGER', 'PHASER', 'CRUSHER', 'DRIVE', 'TAPE ECHO'];
+  // a bus named for an effect opens with the Lab that makes it
+  const LAB_FOR = /** @type {[RegExp, string][]} */ ([[/VERB|HALL|PLATE|ROOM|GATED/, 'VERBLAB'], [/ECHO|DELAY|PING-PONG/, 'DELAYLAB'],
+    [/ENSEMBLE|CHORUS|FLANGER|PHASER|MODLAB/, 'MODLAB'], [/CRUSHER|DRIVE|FUZZ/, 'FUZZLAB']]);
   const buses = sendChannels.map((sc, k) => {
-    const title = String(sc.track.attrs.name || 'Bus ' + (k + 1)), type = title.toUpperCase(), part = tag => sc.ch ? child(sc.ch, tag) : null;
+    const title = String(sc.track.attrs.name || 'Bus ' + (k + 1)), lab = LAB_FOR.find(([name]) => name.test(title.toUpperCase()))?.[1], part = tag => sc.ch ? child(sc.ch, tag) : null;
     return {
       name: title.slice(0, 24), level: linearToLevel(attrNum(part('Volume'), 'value', 1)), pan: unitToPan(attrNum(part('Pan'), 'value', 0.5)),
       mute: part('Mute')?.attrs.value === 'true' ? 1 : 0, solo: sc.ch?.attrs.solo === 'true' ? 1 : 0, out: (sendIndexById.get(sc.ch?.attrs.destination) ?? -1) + 1,
-      ...sendsIn(part('Sends')), inserts: KNOWN.includes(type) ? [{ type, on: 1, mix: 100 }] : [],
+      ...sendsIn(part('Sends')), inserts: lab ? [{ ...(root.S88 || require('../../model.js')).insert({ type: lab }), on: 1, mix: 100 }] : [],
     };
   });
 
@@ -608,17 +620,18 @@ function parseProjectXml(projectXml, metadataXml = '') {
 async function importProject(bytes) {
   const Z = getZip();
   if (!Z) throw new Error('S88Zip is not loaded');
-  const files = await Z.readAsync(bytes);
-  const pBytes = files.get('project.xml');
+  const archive = Z.open(bytes);
+  const {files} = archive;
+  const pBytes = await archive.get('project.xml', 32 << 20);
   if (!pBytes) throw new Error('Not a valid DAWproject archive (missing project.xml)');
   const dec = new TextDecoder();
   const projectXml = dec.decode(pBytes);
-  const mBytes = files.get('metadata.xml');
+  const mBytes = await archive.get('metadata.xml', 1 << 20);
   const metadataXml = mBytes ? dec.decode(mBytes) : '';
   const { song, report, audioRefs } = parseProjectXml(projectXml, metadataXml);
   const audioFiles = [];
   for (const ref of audioRefs) {
-    const b = files.get(ref.path) || files.get(ref.path.replace(/^\/+/, ''));
+    const b = await archive.get(ref.path);
     if (b) audioFiles.push({ ...ref, bytes: b });
   }
   const migrated = root.S88Schema && typeof root.S88Schema.migrate === 'function' ? root.S88Schema.migrate(song) : song;

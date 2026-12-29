@@ -6,7 +6,7 @@
 const W = window, msg = W.S88L10n.t, { h, icon } = W.S88Plain, SI = W.S88SynthIcons;
 
 /** which of the tabs an editor of the page is in */
-const OF = { notes: 'clip', lines: 'clip', chords: 'clip', sound: 'devices', mods: 'mods', effects: 'fx', mix: 'mixer' }, EDITOR = { clip: 'notes', devices: 'sound', mods: 'mods', fx: 'effects', mixer: 'mix' };
+const OF = { notes: 'clip', lines: 'clip', chords: 'clip', transforms: 'transforms', sound: 'devices', mods: 'mods', effects: 'fx', mix: 'mixer' }, EDITOR = { clip: 'notes', transforms: 'transforms', devices: 'sound', mods: 'mods', fx: 'effects', mixer: 'mix' };
 
 /** page: { open(tab), close(), whole(), isWhole(), isPhone(), browser(), song() } */
 W.S88DawDock = (g, page) => {
@@ -76,7 +76,7 @@ function draw(el) {
   // (a bus and the master have none)
   movers.hidden = !!U.bus;
   for (const e of [...el.children]) if (e !== movers) e.remove();
-  const list = [phone && ['tracks', msg('dock-tracks')], ['clip', msg('track-clip')], ['devices', device], ['mods', msg('dock-mods')], ['fx', msg('dock-fx')], ['mixer', msg('dock-mixer')], phone && ['browser', msg('bar-browser')]].filter(Boolean);
+  const list = [phone && ['tracks', msg('dock-tracks')], ['clip', msg('track-clip')], ['transforms', msg('tx-title')], ['devices', device], ['mods', msg('dock-mods')], ['fx', msg('dock-fx')], ['mixer', msg('dock-mixer')], phone && ['browser', msg('bar-browser')]].filter(Boolean);
   const tabs = h('div', { class: 'dktabs', role: 'tablist', 'aria-label': phone ? msg('app-view') : msg('dock-name'), onkeydown: e => {
     const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], all = [...e.currentTarget.children];
     if (!d) return;

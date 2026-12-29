@@ -46,10 +46,16 @@ function send(label = 'THE SCORE', sounds = false) {
     ops.push(O.set(P.concat('patterns', cur, 'len'), len), O.set(P.concat('patterns', cur, 'notes'), p.on ? p.notes.map((/** @type {any} */ n) => M.note({ s: n.s, n: n.n, l: n.l, v: n.v })) : [])); }
   M.song.sections.forEach((s, k) => { if (s.bars !== len / 16) ops.push(O.set(['sections', k, 'bars'], len / 16)); }); write(ops, label);
 }
+function tuned(/** @type {any} */ source, /** @type {number} */ cents) {
+  const patch = clone(source);
+  if (patch.instrument) patch.tuningCents = Math.max(-100,Math.min(100,(patch.tuningCents || 0)+cents));
+  else for (const o of patch.ops || []) if (o.type !== 'OFF') o.fine = (o.fine || 0)+cents;
+  return patch;
+}
 /** a part's instrument, tuned a little up or down: every tone of it, in cents @param {any} p @returns {Op[]} */
 function patchOps(p) {
   const q = L.presetNamed('patches', st.secret && p.name === asked() ? st.secret : p.sound); if (!q || !L.patchFrom) return [];
-  const patch = clone(L.patchFrom(q)); if (p.fine) for (const o of patch.ops || []) if (o.type !== 'OFF') o.fine = (o.fine || 0) + p.fine; return [O.set(['tracks', st.t[p.i], 'patch'], patch)];
+  return [O.set(['tracks',st.t[p.i],'patch'],tuned(L.patchFrom(q),p.fine || 0))];
 }
 
 /** an example of the shelf in the lesson's song @param {string} id */
@@ -139,7 +145,10 @@ A.colourRoom = {
   made: () => { const v = compose(), x = thing(), id = st.id.split('/')[0] + '/mine/' + st.id.split('/').pop();
     return { id, thing: { ...clone(x), id, bpm: M.song.bpm, sure: 'own', parts: v.parts.filter(p => p.on && p.notes.length).map(p => ({ name: p.name, sound: p.sound, text: W2(p.notes, v.total), ...(p.level !== 80 || p.fine ? { set: { ...(p.level !== 80 ? { level: p.level } : {}), ...(p.fine ? { fine: p.fine } : {}) } } : {}) })), marks: v.blocks.map(b => ({ at: b.at, len: b.len, says: b.says })) } }; },
   /** what an example's part says of its level and its tuning, as changes to its track: for whoever puts it in a song @param {number} t @param {any} q @param {Patch} patch */
-  setOps: (t, q, patch) => [...(q.level != null ? [O.set(['tracks', t, 'level'], q.level)] : []), ...(q.fine ? [O.set(['tracks', t, 'patch'], Object.assign(clone(patch), { ops: clone(patch.ops).map((/** @type {any} */ o) => o.type === 'OFF' ? o : Object.assign(o, { fine: (o.fine || 0) + q.fine })) }))] : [])],
+  setOps: (t, q, patch) => [
+    ...(q.level != null ? [O.set(['tracks',t,'level'],q.level)] : []),
+    ...(q.fine ? [O.set(['tracks',t,'patch'],tuned(patch,q.fine))] : [])
+  ],
 };
 const LETTERS = ['c', 'c#', 'd', 'd#', 'e', 'f', 'f#', 'g', 'g#', 'a', 'a#', 'b'];
 /** notes as an example's text: what S88World's voice() reads. Notes that start together are one chord, as long as its first @param {any[]} notes @param {number} total */

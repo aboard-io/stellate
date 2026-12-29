@@ -17,7 +17,7 @@ bass-style-slow-heavy = Long low notes that move by step
 # What a way to play the bass is: post-punk.
 bass-style-post-punk = A tune high on the neck over eighths
 # What a way to play the bass is: pop bass.
-bass-style-pop-bass = With the kick, a fifth and an octave for colour
+bass-style-pop-bass = With the kick, a fifth and an octave for color
 # What a way to play the bass is: melodic pop.
 bass-style-melodic-pop = A second tune under the voice
 # What a way to play the bass is: ballad.
@@ -760,28 +760,6 @@ yard-p-moon = A moon drops balls
 yard-p-shaken = A swing in the garden
 # A start of the lab THE YARD.
 yard-p-all = All of it
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-lullaby = Lullaby
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-tune = A tune
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-three = Three against four
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-beat = A beat
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-apart = Drifting apart
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-five = Five against eight
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-swing = Leaning on the beat
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-fourth = Every fourth bar
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-breath = Two breaths
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-harp = Rolling chords
-# What stands on the Fourth Hand's plate to begin with.
-fourth-start-empty = Empty plate
 # A sound of the SEXTANT.
 sextant-p-glass-tines = Glass Tines
 # A sound of the SEXTANT.

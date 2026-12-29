@@ -1,0 +1,27 @@
+{
+  "shell": {
+    "of": "walnut",
+    "radius": 0.195,
+    "height": 0.64,
+    "wall": 0.015,
+    "belly": 0.228
+  },
+  "hoop": {
+    "of": "nylon",
+    "wall": 0.004,
+    "height": 0.014
+  },
+  "dagga": {
+    "of": "calfskin",
+    "radius": 0.195,
+    "wall": 0.0012,
+    "tension": 1
+  },
+  "tilli": {
+    "of": "polyester",
+    "radius": 0.195,
+    "wall": 0.00035,
+    "tension": 1
+  },
+  "stick": "maple"
+}

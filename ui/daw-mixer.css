@@ -99,6 +99,7 @@
 .lyr .g-in, .lyr .g-body { min-height: 0 }
 .ly { display: flex; flex-direction: column; gap: 6px; height: 100%; min-height: 0 }
 .ly p { margin: 0 } .ly-say { color: var(--pl-soft); font-size: 14px; line-height: 1.35 } .ly-say.left, .ly-tag.left { color: #a3330c }
+.lyr .g-acts { gap: 10px } .pl .lyr .g-acts .pl-b { padding: 0 14px !important }
 .lyr .g-acts > :is(.pl-pick, .pl-b) { height: 36px; min-height: 36px } .ly-list { position: relative; list-style: none; margin: 0; padding: 0; flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; border-radius: 6px; box-shadow: inset 0 0 0 1px #d8dddd }
 .ly-list > li { border-bottom: 1px solid #e6eaea } .ly-list > li:last-child { border-bottom: 0 } .ly-list > li.on { background: color-mix(in srgb, var(--c) 8%, #fff) }
 .pl .ly-row { box-sizing: border-box; width: 100%; min-height: 36px; padding: 6px 12px; display: grid; grid-template-columns: 12px minmax(108px, 168px) minmax(0, 1fr) auto; gap: 0 12px; align-items: center; text-align: start }
@@ -152,3 +153,24 @@
 .fxadds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; height: 100%; min-height: 0; grid-auto-rows: minmax(48px, 1fr) }
 .pl .fxadds .fxadd { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; min-width: 0; min-height: 48px; padding: 3px; border-radius: 6px; font-size: 12px; font-weight: 600; background: #fff; box-shadow: inset 0 0 0 1px #d6dcdc }
 .pl .fxadds .fxadd:hover { box-shadow: inset 0 0 0 1.5px var(--c) }
+
+/* Singing tracks use the same info sliders as other instruments. Keep the help
+   beside the control, including when the cards stack on a phone. */
+.pl :is(.vp, .lyr) .g-sec > header { height: auto; min-height: 44px }
+.pl :is(.vp, .lyr) :is(button, select, .rg, .g-acts .pl-b, .g-acts .pl-pick) { min-height: 44px; min-width: 44px }
+.vp-stack, .ly-many { overflow: auto; overscroll-behavior: contain }
+.vp-stack { display: flex; flex-direction: column; gap: 6px }
+.vp-field { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: start }
+.vp-tip { margin: 4px 8px 10px; font-size: 14px; line-height: 1.4; color: var(--pl-soft); grid-column: 1 / -1 }
+.pl .vp-info { color: var(--pl-soft); padding: 0; font-size: 18px }
+.pl .vp-info[aria-expanded=true] { color: var(--c) }
+.vp-pick { display: flex; flex-wrap: wrap; gap: 4px }
+.vp-pick b { display: flex; align-items: center; min-height: 44px; font-size: 14px; margin-inline-end: 6px }
+.pl .vp-pick .pl-b { padding-inline: 10px; flex: 1 1 auto; background: var(--tint) }
+.pl .vp-pick .pl-b[aria-pressed=true] { background: var(--c); color: white }
+.phone .vp-stack, .phone .ly-many { overflow: visible; height: auto }
+.phone .ly-many { grid-template-columns: minmax(0, 1fr) }
+.phone .ly-hows { display: grid; grid-template-columns: repeat(2, 1fr) }
+.vp-pick details { width: 100% }
+.vp-pick summary { line-height: 44px; cursor: pointer; font-size: 14px }
+.vp .g-in, .vp .g-body { min-height: 0 }

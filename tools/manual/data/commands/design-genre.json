@@ -193,17 +193,6 @@
     "design.genre.colour"
    ]
   },
-  "design.genre.score": {
-   "about": "Makes the genre play a printed score of dice music and not its own themes.",
-   "args": {
-    "value": "\"waltz-1793\", or an empty string to go back to the themes."
-   },
-   "example": "design.genre.open name=\"WALTZ\"\ndesign.genre.score value=\"waltz-1793\"",
-   "see": [
-    "design.genre.make",
-    "design.genre.seed"
-   ]
-  },
   "design.genre.tuning": {
    "about": "Chooses the tuning of the songs in this genre.",
    "args": {
@@ -318,7 +307,7 @@
     "low": "0 to 100",
     "high": "0 to 100"
    },
-   "example": "design.genre.blank\ndesign.genre.motion member=2 type=\"BBD\" low=8 high=24",
+   "example": "design.genre.blank\ndesign.genre.motion member=2 type=\"DELAYLAB\" low=8 high=24",
    "see": [
     "design.genre.colour",
     "design.genre.member"

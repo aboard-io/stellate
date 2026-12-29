@@ -1,5 +1,5 @@
-fit upright grand-piano low=48
-frame harp of=maple width=.96 height=.72 depth=.5 wall=.04
+fit upright grand-piano low=48 scale=2 pull=800
+frame harp of=maple width=1.18 height=.72 depth=1.2 wall=.04
 bank key keys after harp count=61
 bank hammer action after keys count=61
 bank string wires after action count=61 of=springSteel diameter=.001 length=6.096

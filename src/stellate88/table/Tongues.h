@@ -144,6 +144,7 @@ public:
         }
         return false;
     }
+    void transmitted(World& w, const Blow&, float dv) override { knocked(w,dv); }
     void knocked(World& w, float how) override {
         b.shake = std::min(1.f, b.shake + how);
         if (how > 0.06f) blow(w, int(World::some(uint32_t(w.now) * 3u + w.seed) * 7.99f), how * 0.6f, 0.2f, uint32_t(w.now));

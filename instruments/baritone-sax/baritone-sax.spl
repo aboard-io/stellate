@@ -1,0 +1,23 @@
+fit woodwind baritone-sax via=windbow
+holder peg
+frame stand width=.32 depth=.23 height=.011 lift=.102
+tube bore after stand length=2.210 bore=.016 outlet=.092 wall=0.00079 bocal=.67 sleeve=brass
+tube neck after bore length=.157 rise=.061 lead=.099 fold=.038
+reed cane after bore length=.091 width=.020
+windbow bow after bore radius=.085 wall=.00068
+bell flare after bow span=.415 rim=.095 wall=.0009
+windkeys upper after bore angle=0 axle=.0031
+bank pad left after upper count=3 at=0.86 endAt=0.98 diameter=0.018 endDiameter=0.026
+windkeys lower after bore angle=-18 axle=.0031
+bank pad right after lower count=3 at=1.121 endAt=1.268 diameter=0.026 endDiameter=0.031
+windkeys low after bore angle=53 axle=.0031
+bank pad bottom after low count=3 at=1.323 endAt=1.48 diameter=0.031 endDiameter=0.039
+windkeys guard after flare angle=0 lever=.024 axle=.0031
+bank pad bell after guard count=2 at=1.84 endAt=1.941 diameter=0.047 endDiameter=0.053
+windkeys palm after bore angle=74 lever=.014 axle=.0031
+bank pad high after palm count=4 at=0.713 endAt=0.855 diameter=0.012 endDiameter=0.016
+windkeys side after bore angle=-85 axle=.0031
+bank pad trill after side count=4 at=0.91 endAt=1.223 diameter=0.016 endDiameter=0.021
+windkeys thumb after bore angle=180 lever=.012 axle=.0031
+pad octave after thumb at=0.733 diameter=0.006 role=register
+pad vent after thumb at=0.815 diameter=0.008 role=register

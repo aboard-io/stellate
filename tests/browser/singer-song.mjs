@@ -30,7 +30,7 @@ try {
   assert.deepEqual([hers.engine, hers.phrasing, hers.as], [6, 80, 1], 'hers, phrased as folk is');
   await page.waitForFunction(async t => (await S88.call('singer')).tracks.includes(t), hers.t, { timeout: 20000 }); // (the engine has the song a moment later)
 
-  await page.waitForFunction(() => (S88.herCard || S88.hisCard)?.state === 'in', null, { timeout: 30000 }); // (the card comes with the song)
+  await page.waitForFunction(() => Object.values(S88.singerCards).some(c => c.state === 'in'), null, { timeout: 30000 }); // (the card comes with the song)
 
   // that it is she who sings: PHRASING moves nobody else
   const [sung, plain, quiet] = await page.evaluate(async ({ t }) => {

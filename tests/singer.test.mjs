@@ -123,21 +123,21 @@ const tune = (notes, more = {}) => ({ v: 2, name: 'T', bpm: 120, mix: { gain: 1,
   for (const cards of [[], undefined]) {
     const e = await start(cards && { cards });
     e.call('setSong', JSON.stringify(line(patchOf())));
-    const { card, tracks } = e.call('singer');
+    const { cards: loaded, tracks } = e.call('singer'), card = loaded.includes(0);
     assert.deepEqual({ card, tracks }, { card: !cards, tracks: [0] }, 'and the engine says which');
   }
 }
 { // the man: a tenor's voice type is his, with a card of his own, and a tune comes to him by octaves too
-  const his = { cards: ['singer', 'singer-man'] }, song = (n, voiceType) => tune([{ s: 4, n, l: 12, v: 100, w: 'la' }], { patch: patchOf({ voiceType }) });
+  const his = { cards: ['singer-soprano', 'singer-baritone'] }, song = (n, voiceType) => tune([{ s: 4, n, l: 12, v: 100, w: 'la' }], { patch: patchOf({ voiceType }) });
   near(pitch(await sing(song(50, 1), 2.2, his), 1, 1.7), 50, 'a low note is his where it is written');
   near(pitch(await sing(song(67, 1), 2.2, his), 1, 1.7), 55, 'a high one comes down');
   near(pitch(await sing(song(50, 2), 2.2, his), 1, 1.7), 62, 'and the same low one goes up to her');
   assert.deepEqual(await sing(song(50, 1), 2), await sing(tune([{ s: 4, n: 50, l: 12, v: 100, w: 'la' }], { patch: patchOf({ voiceType: 1, engine: SUNG }) }), 2), 'without his card SUNG has his notes');
-  const e = await start({ cards: ['singer-man'] }), duet = song(50, 1);
+  const e = await start({ cards: ['singer-baritone'] }), duet = song(50, 1);
   duet.tracks.push(...song(64, 2).tracks);
   e.call('setSong', JSON.stringify(duet));
-  const { card, man, tracks, men } = e.call('singer');
-  assert.deepEqual({ card, man, tracks, men }, { card: false, man: true, tracks: [0, 1], men: [0] }, 'the engine says who is in, and whose the tracks are');
+  const { cards, tracks, singers } = e.call('singer');
+  assert.deepEqual({ cards, tracks, singers }, { cards: [4], tracks: [0, 1], singers: [[4], [0]] }, 'the engine says who is in, and whose the tracks are');
 }
 assert.equal(SINGER, SUNG + 1);
 console.log('singer: ok');

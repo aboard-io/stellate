@@ -1,0 +1,9 @@
+fit drum bongo
+frame stand of=chrome width=0.46 depth=0.46 height=0.72 wall=0.009
+shell hembra after stand of=maple radius=0.108 height=0.178 wall=0.011 bottomRadius=0.084
+shell macho after stand of=maple radius=0.089 height=0.178 wall=0.011 bottomRadius=0.068
+hoop rims after hembra of=chrome wall=0.0020 height=0.016 lugs=4
+skin hhead after hembra of=calfskin wall=0.0010 tension=1
+skin mhead after macho of=calfskin wall=0.0010 tension=1
+stick lhand of=leather length=0.20 radius=0.008
+stick rhand of=leather length=0.20 radius=0.008

@@ -30,7 +30,7 @@ To open STELLATE for the first time:
    The song plays. It starts with a voice that speaks, and the instruments come in under it.
 4. Click the same button to stop.
 
-The next time you visit in this browser, the page opens where you left off. Click the song name and choose **Start page** to see the starting choices again.
+The next time you visit in this browser, the page opens where you left off. To return, choose **Start page** in the song menu. Open it with the song name or the menu button at the left on a phone.
 
 The sound engine arrives first, and the samples and wave cubes follow it. They are about 38 megabytes together. Until they are there, a track that plays samples can be silent while the others sound.
 
@@ -46,6 +46,14 @@ To check the sound:
 3. If you use headphones or an audio interface, choose it as the output in the sound settings of the computer.
 
 STELLATE plays through the output that the system uses. It has no menu for audio devices. If you still hear nothing, see [Troubleshooting](troubleshooting.md#no-sound).
+
+## Play a note
+
+Choose **Compose**, then **Start from scratch**. In **Arrange**, select the Keys track. On a phone, tap **Tracks** first. Open **Clip** and turn on **Keys**. Tap the piano or press A, S and D on a computer. A through L play white keys. Z and X move down and up an octave. Turn **Keys** off to use letter shortcuts again.
+
+For a MIDI keyboard, connect it first. Open the song menu and choose **MIDI setup…**. Turn on **Web MIDI** and allow access. Under **Keys**, leave **Keys by channel** off. Choose your track under **All inputs play**. See [MIDI setup](midi-setup.md).
+
+Press Command-Z on a Mac or Ctrl-Z on Windows or Linux to undo. Escape closes a menu or leaves a room. Press / to search the Library, including the manual. On a phone, open **Browser** to search.
 
 ## What the browser keeps
 
@@ -111,7 +119,7 @@ To prepare a computer for use with no network:
 4. Reload the page.
    STELLATE opens. If the browser shows an error instead, turn the network on and wait longer.
 
-When a new version is ready, a message says "A newer Stellate is ready. Reload to use it". Reload the page to use the new version. The open song is kept.
+When a new version is ready, you see “A newer Stellate is ready” beside a **Reload** button. Reload the page to use the new version. The open song is kept.
 
 ## Related topics
 

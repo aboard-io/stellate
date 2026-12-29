@@ -8,7 +8,8 @@
 //   GET /scores/find?q=&composer=&shelf=&work=&group=&all=&key=&parts=&with=&tune=&sort=&from=&cursor=&conflict=
 //   GET /scores/ID.spl                the score's SPL text (gzipped when accepted with q > 0)
 import { Worker } from 'node:worker_threads';
-import { SHELVES } from './clean-rules.mjs';
+import { familiarSong } from './songs.mjs';
+import { SHELVES, SONGS } from './clean-rules.mjs';
 import { buildSummary, openDb } from './db.mjs';
 import { cleanText, ftsFold, parseKeyQuery, parseTuneQuery, umlautVariants } from './text.mjs';
 
@@ -204,6 +205,10 @@ function keysetClause(sortKey, vals) {
 export function openScores(dbFile, o = {}) {
   const db = openDb(dbFile, { readOnly: true });
   const publicOnly = !!o.publicOnly;
+  db.function('song_rank', { deterministic: true }, (shelf, title, subtitle) => {
+    const song = familiarSong(title, subtitle, true);
+    return song?.shelf === shelf ? song.rank : null;
+  });
   const compact = !!db.prepare("SELECT 1 FROM sqlite_master WHERE name='score_hits'").get();
   const current = !!db.prepare("SELECT 1 FROM meta WHERE key='works3'").get();
   if (publicOnly && !current) {
@@ -310,8 +315,10 @@ export function openScores(dbFile, o = {}) {
     const workVerCol = publicOnly ? 's.work_versions_pub' : 's.work_versions';
 
     const rankText = qTerms.length && !/^(?:.{1,2}|the|and|for)$/i.test(qRaw);
+    const featured = groupWorks && Object.hasOwn(SONGS, shelf) && !sortRaw && !conflict
+      && !qRaw && !compRaw && !keyRaw && !partsRaw && !withRaw && !tuneRaw;
     const activeSort = Object.hasOwn(SORT_SPEC, sortRaw) ? sortRaw
-      : rankText && !workRaw ? 'rank' : 'rating';
+      : featured || (rankText && !workRaw) ? 'rank' : 'rating';
     const cursorVals = cursorRaw ? decodeCursor(cursorRaw, activeSort) : null;
     if (cursorRaw && !cursorVals) return empty(0);
 
@@ -430,20 +437,29 @@ export function openScores(dbFile, o = {}) {
           ORDER BY p.rank, s.rating DESC, s.views DESC, s.rowid`;
         return db.prepare(sql).all(...args, PAGE + 1, ks ? 0 : fromRaw);
       }
-      if (filtered && joins.length) {
+      if (filtered && (joins.length || featured)) {
         // Filter before choosing a representative. Apply the cursor outside
         // the partition so a runner-up never reappears on the next page.
+        // Give just one work per familiar song a place at the front. Rank
+        // before paging so alternate settings cannot claim it on page two.
+        const rank = featured ? 'song_rank(s.shelf, s.title, s.subtitle)' : ranked ? 'f.rank' : '0';
+        const works = featured ? `(
+          SELECT rid, n, CASE WHEN row_number() OVER
+            (PARTITION BY rank ORDER BY rating DESC, views DESC, rid) = 1
+            THEN coalesce(rank, 1000) ELSE 1000 END AS rank
+          FROM candidates WHERE pos=1
+        )` : '(SELECT * FROM candidates WHERE pos=1)';
         sql = `
           WITH candidates AS (
-            SELECT s.rowid AS rid, ${ranked ? 'f.rank' : '0'} AS rank,
+            SELECT s.rowid AS rid, s.rating, s.views, ${rank} AS rank,
               count(*) OVER work AS n, row_number() OVER (work ORDER BY ${quality}) AS pos
             FROM scores s ${joins.join(' ')}
             WHERE ${where.join(' AND ')}
             WINDOW work AS (PARTITION BY CASE WHEN s.work='' THEN s.rowid ELSE s.work END)
           )
           SELECT f.rank AS _rank, ${cols.replace(workVerCol, 'f.n')}
-          FROM candidates f JOIN scores s ON s.rowid=f.rid
-          WHERE f.pos=1 ${ks ? 'AND ' + ks.sql : ''}
+          FROM ${works} f JOIN scores s ON s.rowid=f.rid
+          ${ks ? 'WHERE ' + ks.sql : ''}
           ORDER BY ${order}`;
       } else {
         // For broad shelves and key/part filters walk the requested sort

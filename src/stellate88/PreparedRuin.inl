@@ -2,7 +2,6 @@
 namespace s88 {
 namespace prepared {
 namespace {
-inline float tiny(float x) { return std::fabs(x) < 1e-20f ? 0.f : x; }
 inline float some(uint32_t x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return float(x >> 8) * (1.f / 16777216.f); }
 }
 static_assert(Ruin::MANY == KEYS);
@@ -25,8 +24,9 @@ void Ruin::provision(Strings& s) {
 }
 void Ruin::reset() {
     for (Whip& a : whips) a.key = -1;
-    remaining = 0;
-    spent = bang = clap = low[0] = low[1] = 0; leap = ticks = 0;
+    if (remaining) for (auto& group : modes) for (auto& bank : group) bank = {};
+    fractured = false; remaining = untilTurn = 0;
+    hush(); spent = bang = 0; leap = ticks = 0;
 }
 
 // each string's partials turn as much slower or faster as it has gone out of tune; what swings sideways goes with their mean
@@ -49,13 +49,13 @@ void Ruin::worn(Strings& s, int key, const Worn& w) {
     left[i] = 0;
     for (int j = 0; j < s.k[i].S; ++j) left[i] += !gone(i, j);
     if (was.cents[0] != w.cents[0] || was.cents[1] != w.cents[1] || was.cents[2] != w.cents[2] || was.gone != w.gone) { retune(s, i); s.turns(s.k[i]); }
-    if (remaining) for (int j = 0; j < s.k[i].S; ++j) {
-        Mode& a = modes[i][j];
-        if (gone(i,j)) a = {};
+    if (remaining) for (int m = 0; m < (fractured ? MODES : s.k[i].S); ++m) {
+        const int j = wireOf(m);
+        auto& bank = modes[i/4][m];
+        auto& a = bank.pin[i%4];
+        if (gone(i,j)) bank.stop(i%4);
         else if (was.cents[j] != w.cents[j]) {
-            const float phase = turn[i][j * s.k[i].P] * s88m::exp2(w.cents[j] / 1200);
-            const float radius = std::sqrt(a.c * a.c + a.s * a.s);
-            a.c = radius * s88m::cos(phase); a.s = radius * s88m::sin(phase);
+            a.target = turn[i][j * s.k[i].P + partialOf(m)] * s88m::exp2(w.cents[j] / 1200);
         }
     }
     if (was.over != w.over || was.at != w.at) wires(s, i);
@@ -115,7 +115,7 @@ void Ruin::snap(Strings& s, int key, int one, float how, uint32_t n) {
 }
 Ruin::Held Ruin::held(const Strings& s, int key) {
     const auto& o = s.k[std::clamp(key - LOW, 0, KEYS - 1)].o; const double c = 2 * o.key.L * o.f0, st = std::max(20.0, double(o.key.esT));
-    return { float(o.key.T * o.key.L / (2 * st)), float(100 * c / std::sqrt(st)), float(1000 * o.key.T / (c * c) * o.key.L), float(100 * o.key.L) };
+    return { float(o.key.T * o.key.L / (2 * st)), float(100 * c / std::sqrt(st)), float(1000 * o.key.T / (c * c) * o.key.L), float(100 * o.key.L), float(o.key.T) };
 }
 // its pitch falls away with its tension
 void Ruin::whip(Strings& s, Whip& w) {
@@ -182,51 +182,150 @@ void Ruin::jolt(Strings& s, float how) {
     s.ring = 2;
     s.shake(how);
 }
-void Ruin::burst(Strings& s, float how) {
-    // Bridge recoil. Calibrated leakage into the broken case, about
-    // 15 s T60 in the bass, progressively faster at shorter lengths.
-    remaining = int(40 * s.sr);
-    for (int i = 0; i < KEYS; ++i) {
+void Ruin::burst(Strings& s, float how, uint32_t plate, bool broken, int first, int end, float lift) {
+    // A loaded span hits the soundboard once per excursion past the
+    // clearance. Lost tension lowers pitch as sqrt(T) and closes the gap.
+    if (mem.empty() || !(how > 0) || !std::isfinite(how)) return;
+    first = std::max(0, first);
+    end = std::min(KEYS, end);
+    if (first >= end) return;
+    const bool again = remaining > 0;
+    fractured |= broken;
+    untilTurn = 0;
+    for (int i = first; i < end; ++i) {
         const auto& q = s.k[i];
-        const float radius = float(s88m::exp(-(0.46 + 0.00045 * q.o.f0) / s.sr));
-        for (int j = 0; j < 3; ++j) {
-            auto& a = modes[i][j]; a = {};
-            if (j >= q.S || gone(i, j)) continue;
-            const float phase = turn[i][j * q.P] * s88m::exp2(now[i].cents[j] / 1200);
-            a.c = radius * s88m::cos(phase); a.s = radius * s88m::sin(phase);
-            a.y = .32f * how * (some(7919u * i + j + 17) - .5f);
+        // In a broken frame retain the first wire's second and third
+        // partials as well. Use its actual stiffness stretch and pin slip.
+        for (int m = 0; m < (fractured ? MODES : UNISON); ++m) {
+            const int j = wireOf(m), partial = partialOf(m);
+            auto& bank = modes[i/4][m];
+            const int lane = i%4;
+            auto& a = bank.pin[lane];
+            if (!again || j >= q.S || gone(i,j)) bank.stop(lane);
+            if (j >= q.S || gone(i,j)) continue;
+            const uint32_t seed = 7919u * uint32_t(i) + uint32_t(j) + 977u * plate;
+            const float cents = now[i].cents[j] + lift * (14 + 60*some(seed+57));
+            const float base = turn[i][j * q.P + partial];
+            if (partial && (base <= 0 || base > 2.1f)) continue;
+            // T/T0 = (f/f0)^2. A loose wire only rattles if its sag
+            // exceeds its clearance. Taut neighbours can still beat.
+            const float tension = s88m::exp2(cents / 600);
+            const float sag = 1 / tension - 1;
+            const bool slack = sag > .55f + 1.68f * some(seed + 21);
+            const float loss = fractured ?
+                (.282f + .000225f * float(q.o.f0) + .09f*std::fabs(sag) + .094f*float(partial))
+                * (.76f + .56f*some(seed + 83)) + (slack ? 1.1f : 0.f) :
+                (.24f + .00029f * float(q.o.f0) + .15f*std::fabs(sag))
+                * (.68f + .85f*some(seed + 83)) + (slack ? 3.f : 0.f);
+            bank.c[lane] = 0;
+            a.samples = std::min(int(38*s.sr), int(10 * s.sr / loss));
+            remaining = std::max(remaining,a.samples);
+            bank.life = std::max(bank.life, a.samples);
+            a.radius = float(s88m::exp(-loss / s.sr));
+            if (a.angle == 0) a.angle = base;
+            a.target = base * std::sqrt(tension);
+            // Short speaking lengths follow a pin slip almost at once.
+            // Keep phase continuous even for the fastest change.
+            const double slip = fractured ? (.006 + .056*some(seed+7)) / (1 + q.o.f0/260) :
+                .008 + .084*some(seed+7);
+            a.glide = float(1 - s88m::exp(-32 / (s.sr * slip)));
+            // The fractured bridge exposes short spans. Their upper
+            // partials radiate more efficiently than the long bass waves.
+            const float kick = fractured ?
+                (.029f + .17f * 380 / (380 + float(q.o.f0))) * how *
+                    (partial == 0 ? 1.f : partial == 1 ? .96f : .79f) :
+                .125f * how / std::sqrt(1 + float(q.o.f0) / 550);
+            a.push += kick * (some(seed + 17) - .5f);
+            // With a dragging rail the hammer line sweeps in order.
+            // Unisons share an onset to within a few milliseconds.
+            const float across = float(plate & 1 ? i-first : end-1-i);
+            const double onset = lift > 0 ? across*(.006 + .029*some(plate+7)) + .005*some(seed+23) :
+                (fractured ? .105 : .029) * some(seed + 23);
+            const int delay = int(s.sr * (.001 + onset));
+            a.delay = fractured && a.delay > 0 ? std::min(delay,a.delay) : delay;
+            bank.gap[lane] = kick * (.015f + .08f * some(seed + 29));
+            bank.buzz[lane] = slack ? 1.6f : 0;
         }
     }
 }
+void Ruin::damp(const Strings& s) {
+    for (int i = 0; i < KEYS; ++i) {
+        const auto& q = s.k[i];
+        if (!q.open && !q.held && !q.caught && s.lifted(LOW+i) < .1f) choke(LOW+i);
+    }
+}
+void Ruin::choke(int key) {
+    if (key < LOW || key >= LOW + KEYS) return;
+    const int lane = (key-LOW)%4;
+    for (auto& bank : modes[(key-LOW)/4]) {
+        auto& a = bank.pin[lane];
+        if (a.radius > .9991f) {
+            const float scale = .9991f / a.radius;
+            a.radius = .9991f;
+            bank.c[lane] *= scale;
+            bank.sn[lane] *= scale;
+        }
+        a.samples = std::min(a.samples, 12000);
+    }
+}
 void Ruin::resonate(float* l, float* r, int n) {
-    n = std::min(n, remaining);
-    if (!n) return;
-    remaining -= n;
-    // Turn four independent wires together. Add the lanes in string
-    // order so that changing the host block cannot change the sum.
-    static_assert(KEYS % 4 == 0);
-    for (int i = 0; i < KEYS * 3; i += 4) {
-        Four x, y, c, s, pan;
-        for (int j = 0; j < 4; ++j) {
-            const int key = (i + j) / 3;
-            const auto& m = modes[key][(i + j) % 3];
-            x[j] = m.x; y[j] = m.y; c[j] = m.c; s[j] = m.s;
-            pan[j] = (float(key) / KEYS - .5f) * .6f;
-        }
-        for (int k = 0; k < n; ++k) {
-            const Four next = x * c - y * s;
-            y = x * s + y * c;
-            x = next;
-            const Four leftSamples = x * (1.f - pan), right = x * (1.f + pan);
-            for (int j = 0; j < 4; ++j) {
-                l[k] += leftSamples[j];
-                r[k] += right[j];
+    // Turn the pins on an internal clock. Lifetime is quantized to
+    // that clock too, so a host block boundary never changes a decay.
+    for (int start = 0; start < n && remaining > 0;) {
+        const int count = std::min({n - start, remaining, untilTurn ? untilTurn : 32});
+        Four mono[32] = {}, side[32] = {};
+        for (int i = 0; i < KEYS/4; ++i) for (auto& bank : modes[i]) {
+            if (bank.life <= 0) continue;
+            if (!untilTurn) {
+                bank.life = 0;
+                for (int lane = 0; lane < 4; ++lane) {
+                    auto& a = bank.pin[lane];
+                    if (a.samples <= 0) { bank.stop(lane); continue; }
+                    bank.life = std::max(bank.life, a.samples);
+                    a.samples -= 32;
+                    if (a.push != 0 && (a.delay -= 32) <= 0) {
+                        bank.y[lane] += a.push;
+                        a.push = 0;
+                    }
+                    const float delta = a.target - a.angle;
+                    if (bank.c[lane] != 0 && std::fabs(delta) < 1.e-6f) continue;
+                    a.angle += a.glide * delta;
+                    bank.c[lane] = a.radius * s88m::cos(a.angle);
+                    bank.sn[lane] = a.radius * s88m::sin(a.angle);
+                }
             }
+            const Four c = at4(bank.c), sn = at4(bank.sn);
+            const Four gap = at4(bank.gap), buzz = at4(bank.buzz);
+            const Four pan = ((Four{0,1,2,3} + float(i*4)) / float(KEYS) - .5f) * .6f;
+            Four x = at4(bank.x), y = at4(bank.y);
+            // A bank of taut wires never reaches a stop. Omit the
+            // contact calculation for the whole vector in that case.
+            if (sum4(buzz) == 0) for (int k = 0; k < count; ++k) {
+                const Four next = x*c - y*sn;
+                y = x*sn + y*c;
+                x = next;
+                mono[k] += x;
+                side[k] += x*pan;
+            } else for (int k = 0; k < count; ++k) {
+                const Four next = x*c - y*sn;
+                y = x*sn + y*c;
+                const Four stop = buzz * (next > gap ? next-gap : Four{});
+                x = next - stop;
+                const Four out = next + 3.f*stop;
+                mono[k] += out;
+                side[k] += out*pan;
+            }
+            to4(bank.x, snap4(x));
+            to4(bank.y, snap4(y));
         }
-        for (int j = 0; j < 4; ++j) {
-            auto& m = modes[(i + j) / 3][(i + j) % 3];
-            m.x = x[j]; m.y = y[j];
+        for (int k = 0; k < count; ++k) {
+            const float m = sum4(mono[k]), p = sum4(side[k]);
+            l[start+k] += m-p;
+            r[start+k] += m+p;
         }
+        untilTurn = (untilTurn ? untilTurn : 32) - count;
+        start += count;
+        remaining -= count;
     }
 }
 void Ruin::tap(Strings& s, float how) {
@@ -255,7 +354,7 @@ float Ruin::buzz(Strings& s, float x) {
     clap = over;
     return over > 0 ? over * 0.75f * crack : 0;
 }
-void Ruin::thin(float* o) { for (int c = 0; c < 2; ++c) { low[c] = tiny(low[c] + lowK * (o[c] - low[c])); o[c] -= 0.72f * crack * low[c]; } }
+void Ruin::thin(float* o) { for (int c = 0; c < 2; ++c) { low[c] = prepared::snap(real(low[c] + lowK * (o[c] - low[c]), 0.f)); o[c] -= 0.72f * crack * low[c]; } }
 
 } // namespace prepared
 } // namespace s88

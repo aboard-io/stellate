@@ -123,80 +123,87 @@ push(presets, entry({
 }))
 
 # A piccolo simulated: the flute's little sister. Play it high.
-push(presets, patch({
-  name: "Piccolo, model", cat: "Woodwind", group: "Flute", home: 88, tags: ["legato", "breath"],
+push(presets, entry({
+  name: "Piccolo, model",
+  cat: "Woodwind",
+  group: "Flute",
+  home: 88,
+  tags: ["legato","breath"],
   about: "The flute's little sister. Play it from C6 up.",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "WIND", wave: 11, vel: 50, pos: 102, posY: 64, posZ: 20, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own tone as it is blown"},
+  flat: {"env":"the model shapes its own tone as it is blown"},
+  patch: model_voice("piccolo"),
 }))
 
 # A recorder simulated: the windway aims the breath, so the tone is plain and steady.
-push(presets, patch({
-  name: "Recorder, model", cat: "Woodwind", group: "Flute", home: 77, tags: ["legato", "breath"],
+push(presets, entry({
+  name: "Recorder, model",
+  cat: "Woodwind",
+  group: "Flute",
+  home: 77,
+  tags: ["legato","breath"],
   about: "A windway aims the breath, so the tone is plain and steady.",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "WIND", wave: 12, vel: 50, pos: 82, posY: 64, posZ: 0, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own tone as it is blown"},
+  flat: {"env":"the model shapes its own tone as it is blown"},
+  patch: model_voice("recorder"),
 }))
 
 # Pan pipes simulated, a stopped tube a note. Set by physics: there was no recording to fit.
-push(presets, patch({
-  name: "Pan pipes, model", cat: "Woodwind", group: "Flute", home: 74, tags: ["breath"],
+push(presets, entry({
+  name: "Pan pipes, model",
+  cat: "Woodwind",
+  group: "Flute",
+  home: 74,
+  tags: ["breath"],
   about: "A stopped tube for each note, with more breath than edge.",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "WIND", wave: 13, vel: 50, pos: 102, posY: 64, posZ: 0, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own tone as it is blown"},
+  flat: {"env":"the model shapes its own tone as it is blown"},
+  patch: model_voice("pan-pipes"),
 }))
 
 # A shakuhachi simulated: a wide mouth and a lot of breath. Set by physics: there was no recording to fit.
-push(presets, patch({
-  name: "Shakuhachi, model", cat: "Woodwind", group: "Flute", home: 72, tags: ["legato", "breath"],
+push(presets, entry({
+  name: "Shakuhachi, model",
+  cat: "Woodwind",
+  group: "Flute",
+  home: 72,
+  tags: ["legato","breath"],
   about: "A wide mouth and a lot of breath.",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "WIND", wave: 14, vel: 50, pos: 102, posY: 64, posZ: 30, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own tone as it is blown"},
+  flat: {"env":"the model shapes its own tone as it is blown"},
+  patch: model_voice("shakuhachi"),
 }))
 
 # An ocarina simulated: a closed vessel, almost a pure tone.
-push(presets, patch({
-  name: "Ocarina, model", cat: "Woodwind", group: "Flute", home: 77, tags: ["legato", "breath"],
+push(presets, entry({
+  name: "Ocarina, model",
+  cat: "Woodwind",
+  group: "Flute",
+  home: 77,
+  tags: ["legato","breath"],
   about: "A closed vessel, almost a pure tone.",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "WIND", wave: 15, vel: 50, pos: 102, posY: 64, posZ: 10, damp: 50, breath: 30, snap: 0, cons: 50, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own tone as it is blown"},
+  flat: {"env":"the model shapes its own tone as it is blown"},
+  patch: model_voice("ocarina"),
 }))
 
 # A bottle blown across its neck: the air in the neck on the spring of the air behind it.
-push(presets, patch({
-  name: "Blown bottle, model", cat: "Woodwind", group: "Flute", home: 57, tags: ["breath"],
+push(presets, entry({
+  name: "Blown bottle, model",
+  cat: "Woodwind",
+  group: "Flute",
+  home: 57,
+  tags: ["breath"],
   about: "Breath across the neck of a bottle: a hollow note and the air around it.",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "WIND", wave: 19, vel: 50, pos: 102, posY: 64, posZ: 0, damp: 50, breath: 30, snap: 0, cons: 40, env: {a: 70, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own tone as it is blown"},
+  flat: {"env":"the model shapes its own tone as it is blown"},
+  patch: model_voice("blown-bottle"),
 }))
 
 # A person whistling: the mouth is the bottle, the lips its neck, and the tongue tunes it.
-push(presets, patch({
-  name: "Whistle, model", cat: "Woodwind", group: "Flute", home: 81, tags: ["legato", "breath"],
+push(presets, entry({
+  name: "Whistle, model",
+  cat: "Woodwind",
+  group: "Flute",
+  home: 81,
+  tags: ["legato","breath"],
   about: "Someone whistling, a little breath and a little sway.",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "WIND", wave: 20, vel: 50, pos: 102, posY: 64, posZ: 18, damp: 50, breath: 30, snap: 0, cons: 30, env: {a: 45, d: 300, s: 100, r: 110}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own tone as it is blown"},
+  flat: {"env":"the model shapes its own tone as it is blown"},
+  patch: model_voice("whistle"),
 }))
 
 # ---- clarinet
@@ -283,38 +290,39 @@ push(presets, entry({
 }))
 
 # An English horn simulated: a fifth under the oboe, rounder at the bell.
-push(presets, patch({
-  name: "English horn, model", cat: "Woodwind", group: "Oboe and bassoon", home: 65,
-  tags: ["legato", "breath"],
+push(presets, entry({
+  name: "English horn, model",
+  cat: "Woodwind",
+  group: "Oboe and bassoon",
+  home: 65,
+  tags: ["legato","breath"],
   about: "A fifth under the oboe, rounder at the bell.",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "WIND", wave: 5, vel: 50, pos: 105, posY: 43, posZ: 36, damp: 50, breath: 6, snap: 0, cons: 55, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own tone as it is blown"},
+  flat: {"env":"the model shapes its own tone as it is blown"},
+  patch: model_voice("english-horn"),
 }))
 
 # A bagpipe simulated: a chanter over drones that stand on the song's key, all fed by one bag.
-push(presets, patch({
-  name: "Bagpipe, model", cat: "Woodwind", group: "Oboe and bassoon", home: 72, tags: ["legato", "held"],
+push(presets, entry({
+  name: "Bagpipe, model",
+  cat: "Woodwind",
+  group: "Oboe and bassoon",
+  home: 72,
+  tags: ["legato","held"],
   about: "A chanter that never stops for breath, over three drones on the song's key.",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "WIND", wave: 16, vel: 0, level: 74, pos: 104, posY: 52, posZ: 0, damp: 50, breath: 4, snap: 0, cons: 0, env: {a: 20, d: 300, s: 100, r: 60}}, {type: "WIND", wave: 18, vel: 0, level: 60, pos: 100, posY: 64, posZ: 0, damp: 50, breath: 20, snap: 0, cons: 0, env: {a: 180, d: 300, s: 100, r: 500}}, {type: "OFF"}, {type: "OFF"}],
-    mod: [{src: 5, dst: "VOICE VOLUME", amt: 100}],
-  },
-  flat: {env: "the model shapes its own tone as it is blown"},
+  flat: {"env":"the model shapes its own tone as it is blown"},
+  patch: model_voice("bagpipe"),
 }))
 
 # A shehnai simulated: a short wide cone, a small reed, a metal bell.
-push(presets, patch({
-  name: "Shehnai, model", cat: "Woodwind", group: "Oboe and bassoon", home: 72, tags: ["legato", "breath"],
+push(presets, entry({
+  name: "Shehnai, model",
+  cat: "Woodwind",
+  group: "Oboe and bassoon",
+  home: 72,
+  tags: ["legato","breath"],
   about: "A short wide cone and a small reed, loud and nasal.",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "WIND", wave: 17, vel: 50, pos: 104, posY: 52, posZ: 0, damp: 50, breath: 8, snap: 0, cons: 40, env: {a: 55, d: 300, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own tone as it is blown"},
+  flat: {"env":"the model shapes its own tone as it is blown"},
+  patch: model_voice("shehnai"),
 }))
 
 # A bassoon simulated.
@@ -433,17 +441,15 @@ push(presets, patch({
 # MONO track a held note slurs.
 
 # A soprano simulated: a reed on a narrow cone, bright and close.
-push(presets, patch({
-  name: "Soprano sax, model", cat: "Woodwind", group: "Saxophone", home: 67,
-  tags: ["legato", "breath"],
+push(presets, entry({
+  name: "Soprano sax, model",
+  cat: "Woodwind",
+  group: "Saxophone",
+  home: 67,
+  tags: ["legato","breath"],
   about: "A reed on a narrow cone, bright and close.",
-  patch: {
-    filter: 0, slop: 5, player: 50,
-    ops: [{type: "WIND", wave: 0, pos: 100, posY: 40, posZ: 45, damp: 45, breath: 6, snap: 0, cons: 55, env: {a: 30, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-    lfo: [{rate: 84, delay: 450, depth: 35}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
-    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
-  },
-  flat: {vel: "the model takes velocity itself: the attack\'s breath and the tongue\'s accent", env: "the model brightens itself as the breath grows and the reed beats"},
+  flat: {"vel":"the model takes velocity itself: the attack's breath and the tongue's accent","env":"the model brightens itself as the breath grows and the reed beats"},
+  patch: model_voice("soprano-sax"),
 }))
 
 # An alto simulated: the reed, the cone, the player's breath and tongue.
@@ -455,29 +461,25 @@ push(presets, entry({
 }))
 
 # A tenor simulated: blow harder for a brighter, louder note.
-push(presets, patch({
-  name: "Tenor sax, model", cat: "Woodwind", group: "Saxophone", tags: ["legato", "breath"],
-  about: "A modelled tenor: blow harder for a brighter, louder note.",
-  patch: {
-    filter: 0, slop: 5, player: 50,
-    ops: [{type: "WIND", wave: 2, pos: 104, posY: 40, posZ: 40, damp: 50, breath: 8, snap: 0, cons: 60, env: {a: 30, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-    lfo: [{rate: 84, delay: 450, depth: 35}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
-    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
-  },
-  flat: {vel: "the model takes velocity itself: the attack\'s breath and the tongue\'s accent", env: "the model brightens itself as the breath grows and the reed beats"},
+push(presets, entry({
+  name: "Tenor sax, model",
+  cat: "Woodwind",
+  group: "Saxophone",
+  tags: ["legato","breath"],
+  about: "Blow harder for a brighter, louder tenor sax.",
+  flat: {"vel":"the model takes velocity itself: the attack's breath and the tongue's accent","env":"the model brightens itself as the breath grows and the reed beats"},
+  patch: model_voice("tenor-sax"),
 }))
 
 # A baritone simulated: the widest cone, its bell notes honk.
-push(presets, patch({
-  name: "Baritone sax, model", cat: "Woodwind", group: "Saxophone", tags: ["legato", "breath"],
+push(presets, entry({
+  name: "Baritone sax, model",
+  cat: "Woodwind",
+  group: "Saxophone",
+  tags: ["legato","breath"],
   about: "The widest cone; its lowest notes honk.",
-  patch: {
-    filter: 0, slop: 5, player: 50,
-    ops: [{type: "WIND", wave: 3, pos: 106, posY: 38, posZ: 40, damp: 55, breath: 8, snap: 0, cons: 65, env: {a: 30, d: 400, s: 100, r: 140}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-    lfo: [{rate: 84, delay: 450, depth: 35}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
-    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 2, dst: "TABLE Y", amt: 10}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
-  },
-  flat: {vel: "the model takes velocity itself: the attack\'s breath and the tongue\'s accent", env: "the model brightens itself as the breath grows and the reed beats"},
+  flat: {"vel":"the model takes velocity itself: the attack's breath and the tongue's accent","env":"the model brightens itself as the breath grows and the reed beats"},
+  patch: model_voice("baritone-sax"),
 }))
 
 # A ballad tenor in subtone: a loose lip, soft breath, more air than reed, notes begun with the breath alone.

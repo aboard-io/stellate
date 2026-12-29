@@ -1,0 +1,4 @@
+fit struck tubular-bells low=60
+frame rack of=iron width=0.94 height=1.81 depth=0.58 wall=0.042
+bank resonator tubes after rack count=18 of=brass radius=0.019 wall=0.0018 length=1.54 endLength=0.86 scale=geometric
+mallet hammer of=leather stick=maple x=0 z=0.14 length=0.31 radius=0.022

@@ -101,6 +101,7 @@ class StubEl {
   get clientHeight() { return this._h; }
   getBoundingClientRect() { return { left: 0, top: 0, width: this._w, height: this._h, right: this._w, bottom: this._h }; }
   setAttribute(k, v) { this.attrs.set(k, String(v)); if (k === 'class') this.className = String(v); if (k.startsWith('data-')) this.dataset[k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = String(v); }
+  removeAttribute(k) { this.attrs.delete(k); }
   getAttribute(k) { return this.attrs.get(k) ?? null; }
   append(...kids) {
     for (const k of kids.flat()) {
@@ -215,7 +216,7 @@ w.S88TapeRoom.feed = () => ({ now: () => ({ state: 'EMPTY', turns: [], swings: [
 
 // Lightweight engine physics stub ONLY for throwing a brick in Job (d)
 let brickThrown = false;
-M.hosts = { partOf: () => 0 };
+M.hosts = { ...M.hosts, partOf: () => 0 };
 M.call = async (fn) => {
   if (fn === 'tabletopThrow') { brickThrown = true; return 1; }
   if (fn === 'tabletopLies') return [-1, 18, 12, 3.3, 0, 0, 0, 1];

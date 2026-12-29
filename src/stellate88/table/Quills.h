@@ -88,6 +88,19 @@ public:
     // a finger stops one pair at the note, and the next key's the other
     void key(World&, int note, float) override { int n = note; while (n < 50) n += 12; while (n > 96) n -= 12; const int c = b.held[0] < 0 ? 0 : b.held[1] < 0 ? 1 : b.next; b.held[c] = n; b.next = 1 - c; }
     void held(World&, bool down) override { if (!down) b.held[0] = b.held[1] = -1; }
+    void transmitted(World& w, const Blow& q, float dv) override {
+        const float place = std::clamp(w.me().local(q.at).x/68,-.45f,.45f);
+        for (int c = 0; c < 2; ++c) {
+            const float note = noteOf(w,c);
+            if (note < 0) continue;
+            const uint32_t seed = q.n + uint32_t(c)*7919u;
+            for (Due& d : due) if (d.at < 0) {
+                d = {int(q.when+w.sr*.018*World::some(seed)),c,
+                     dv*(.24f+.32f*World::some(seed+1)),place,-.12f,note,seed};
+                break;
+            }
+        }
+    }
     void knocked(World&, float how) override { b.shake = std::min(1.f, b.shake + how); }
     void wetted(World&, float grams) override { b.wet = std::min(1.f, b.wet + grams * 0.02f); }
 
@@ -105,6 +118,7 @@ public:
             }
             float l = 0, r = 0;
             strings.tick([&](int c, float v) { const float side = c ? 0.18f : -0.18f; l += v * (1 - side); r += v * (1 + side); });
+            if (w.thrown()) w.conduct(x,1.16f*(l+r));
             l *= gain; r *= gain;
             peak = std::max(peak, std::max(std::fabs(l), std::fabs(r)));
             out.l[0][x] = l; out.r[0][x] = r;

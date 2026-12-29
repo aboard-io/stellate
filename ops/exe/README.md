@@ -8,6 +8,7 @@ the site and then installs these files. Edit here and deploy.
 |---|---|
 | `nginx-stellate.conf` | `/etc/nginx/sites-available/stellate` — root `/srv/stellate-nu`, archive at `/old/` (`/srv/stellate`), audio at `/found/` (`/srv/media/found`), stats proxied to goatcounter |
 | `goatcounter.service` | `/etc/systemd/system/` |
+| `stellate-scores.service` | `/etc/systemd/system/` — the score library of `3.stellate.app`: `tools/scores/*.mjs` and `public.sqlite` (made by `tools/scores/public.sql`) in `/srv/scores` |
 | `nginx-releases.conf` | `/etc/nginx/sites-available/stellate-releases` — `1.`, `2.`, `3.stellate.app`, roots `/srv/releases/N` (symlinks), filled by `tools/deploy/deploy-release.sh N`; `RELEASES.md` is the runbook |
 
 `TRANSITION.md` is the step-by-step plan for putting the three releases up at 1., 2. and 3.stellate.app (for Claude Code on the devbox); `RELEASES.md` is its reference.

@@ -27,7 +27,7 @@
     "depth": "(whole number) How deep it is, in millimeters",
     "plus": "(whole number) The current it takes from +12 V, in milliamperes",
     "minus": "(whole number) The current it takes from -12 V, in milliamperes",
-    "plate": "(string) The color of its panel, such as \"#1d2126\". An empty string is plain aluminium"
+    "plate": "(string) The color of its panel, such as \"#1d2126\". An empty string is plain aluminum"
    },
    "example": "use \"euro-systems\"\nlet r = eurorack(\"CASE\", 1, 104)\nlet m = unit(r, \"MINE\", \"UTILITY\", 25, 10, 10, \"\")\nlet v = pot(m, \"v\", \"VOLTS\", 0.5, \"\", 0, 1)\nsay v",
    "returns": "(map) The module, which `node` and the other functions here take",

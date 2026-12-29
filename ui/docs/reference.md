@@ -40,7 +40,7 @@ To hear the difference at matched loudness:
 5. In **More**, choose **Loop part**.
 6. Enter the start and end in seconds.
 7. Choose **Set loop**.
-8. Choose **More > Follow song time** to start at the song’s position again.
+8. Under **More**, choose **Follow song time** to start at the song’s position again.
 
 The reference stays in this browser profile until you choose **More**, then **Remove**, or clear site data. It bypasses the master and never goes into the song or the export. Closing the page or restarting playback returns to **Mine**.
 
@@ -48,7 +48,7 @@ The reference stays in this browser profile until you choose **More**, then **Re
 
 The thick line shows your song. The thin line shows the recording or its selected loop. The curves are matched by loudness even when you turn off **Match loudness** in **More**. The highest point of the pair is 0 dB. The shading shows where the two differ.
 
-Read from low to high, with equal space for each octave. **More bass** means your mix has more bass than the recording. During playback the song curve averages a few seconds. Stop after measuring to see the whole song.
+Read from low to high, with equal space for each octave. *More bass* means your mix has more bass than the recording. During playback the song curve averages a few seconds. Stop after measuring to see the whole song.
 
 ## Related topics
 

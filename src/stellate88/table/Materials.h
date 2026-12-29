@@ -10,11 +10,13 @@ namespace stuff {
 /** density kg/m3; along and across the grain, GPa; loss at 1 kHz, which goes as frequency to the power slope; hard, MPa; stiffens: force
  *  goes as the dent to this power; wet: what is left of its stiffness when soaked; swell, % */
 struct Material { const char* name; float density, along, across, loss, slope, hard, stiffens, wet, swell; };
+#define S88_LOCAL_NAMES FIRED_CLAY,
+#define S88_LOCAL_CONTACT { 0.22f, 20.0f, 4.0f, 0.08f, 0.48f, 0.32f, 0.15f, 0.0f },
 enum Name : int { NONE = -1,
   SPRUCE, MAPLE, BEECH, BIRCH, WALNUT, CEDAR, ROSEWOOD, GRENADILLA, EBONY, BIRCH_PLY, MAPLE_PLY, CANE, CAST_IRON,
   SPRING_STEEL, IRON, COPPER, BRASS, BRASS_LACQUERED, BRASS_TARNISHED, NICKEL_SILVER, SILVER, BRONZE, ALUMINIUM,
   CHROME, GLASS, HAMMER_FELT, DAMPER_FELT, RED_FELT, YARN, LEATHER, CORK, GUT, NYLON, POLYESTER, CALFSKIN,
-  RUBBER, CELLULOID, IVORY_SUBSTITUTE, BONE, HORSEHAIR, BLACK_LACQUER, SHELLAC, CARD, TISSUE, MANY };
+  RUBBER, CELLULOID, IVORY_SUBSTITUTE, BONE, HORSEHAIR, BLACK_LACQUER, SHELLAC, CARD, TISSUE, FIRED_CLAY, MANY };
 constexpr Material OF[MANY] = {
     {"spruce", 460.0f, 15.0f, 1.17f, 0.007f, 0.3f, 17.0f, 1.5f, 0.7f, 12.0f},
     {"maple", 705.0f, 12.6f, 1.66f, 0.012f, 0.2f, 64.0f, 1.5f, 0.7f, 14.7f},
@@ -36,7 +38,7 @@ constexpr Material OF[MANY] = {
     {"brassLacquered", 8500.0f, 104.0f, 104.0f, 0.001f, 0.0f, 1080.0f, 1.5f, 1.0f, 0.0f},
     {"brassTarnished", 8500.0f, 104.0f, 104.0f, 0.001f, 0.0f, 1080.0f, 1.5f, 1.0f, 0.0f},
     {"nickelSilver", 8700.0f, 128.0f, 128.0f, 0.001f, 0.0f, 1200.0f, 1.5f, 1.0f, 0.0f},
-    {"silver", 8700.0f, 128.0f, 128.0f, 0.001f, 0.0f, 1200.0f, 1.5f, 1.0f, 0.0f},
+    {"silver", 10490.0f, 83.0f, 83.0f, 0.001f, 0.0f, 250.0f, 1.5f, 1.0f, 0.0f},
     {"bronze", 8800.0f, 116.0f, 116.0f, 0.001f, 0.0f, 1500.0f, 1.5f, 1.0f, 0.0f},
     {"aluminium", 2700.0f, 69.0f, 69.0f, 0.0001f, 0.0f, 590.0f, 1.5f, 1.0f, 0.0f},
     {"chrome", 7800.0f, 210.0f, 210.0f, 0.0006f, 0.0f, 8500.0f, 1.5f, 1.0f, 0.0f},
@@ -60,6 +62,7 @@ constexpr Material OF[MANY] = {
     {"shellac", 1150.0f, 4.0f, 4.0f, 0.05f, 0.0f, 150.0f, 1.5f, 0.6f, 1.0f},
     {"card", 750.0f, 4.0f, 2.0f, 0.03f, 0.0f, 5.0f, 1.5f, 0.1f, 15.0f},
     {"tissue", 500.0f, 2.0f, 1.0f, 0.04f, 0.0f, 2.0f, 1.5f, 0.05f, 15.0f},
+    {"firedClay", 2100.0f, 30.0f, 30.0f, 0.006f, 0.0f, 950.0f, 1.5f, 1.0f, 0.0f},
 };
 /** the material of this name, or NONE */
 inline int named(const char* name) { for (int i = 0; i < MANY; ++i) if (!std::strcmp(OF[i].name, name)) return i; return NONE; }

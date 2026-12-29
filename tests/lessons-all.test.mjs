@@ -313,7 +313,7 @@ test('every step of the Acoustics and Production lessons is about a control its 
     for (let k = 0; k < steps.length; k++) {
       await C.exec('lesson.step', { k }); await H.tick(2);
       const patch = M.song.tracks[0].patch;
-      const s = steps[k], own = id.startsWith('acoustics') ? M.kindFields(patch.instrument ? M.INSTRUMENTS[patch.instrument.id] : patch.ops[0]).map(f => f[0]) : null;
+      const s = steps[k], own = id.startsWith('acoustics') ? M.kindFields(M.layers(patch)[0]).map(f => f[0]) : null;
       if (own) for (const key of s.move || []) if (!own.includes(key)) wrong.push(`${id} ${k + 1}: ${s.model} has no ${key}`);
       if (!s.to) continue;
       const score = A.roomScore();

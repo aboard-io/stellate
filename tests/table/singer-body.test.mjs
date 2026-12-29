@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { T, M, H, E, SR, table, rms, db, peak, same, tosses } from './harness.mjs';
@@ -20,7 +21,7 @@ const engineDir = resolve(process.env.S88_ENGINE_DIR || join(root, 'ui'));
 const require = createRequire(import.meta.url);
 const S88Engine = require(join(engineDir, 's88engine.js'));
 const wasmBinary = readFileSync(join(engineDir, 's88engine.wasm'));
-const cards = ['singer', 'singer-man'].map(id => [id, readFileSync(join(root, 'ui/cards', id+'.bin'))]);
+const cards = ['singer-soprano'].map(id => [id, readFileSync(join(root, 'ui/cards', id+'.bin'))]);
 const SINGER_ENGINE = 6;
 const SUNG_ENGINE = 5;
 
@@ -483,6 +484,39 @@ test('cost of six singing robots at once', async () => {
 });
 
 const cast = ['singer', 'baritone', 'choristers', 'giant', 'kettle'];
+
+test('GM 47 stands at a pedal timpani and Chipmunk keeps its kettle', async () => {
+  const m = await stage();
+  const patches = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8'));
+  const song = JSON.parse(m.blank);
+  const { patch } = patches.find(p => p.patch?.instrument?.id === 'kettle-drum');
+  Object.assign(song.tracks[0], { patch, mode: 1 });
+  m.load(JSON.stringify(song));
+  assert((await m.did('stand.all')).ok);
+  const slot = m.M.song.tracks[0].stands;
+  assert.equal(m.T.at(m.table(), slot).kind, 'kettle');
+  // The headless command runner has the song but no display. Load the
+  // look against that same window and collect the parts it requests.
+  let draw;
+  runInNewContext(readFileSync(join(root, 'ui/table/things/kettle/look.js'), 'utf8'), {
+    window: m.w, S88TableStand: { singing: (_, shapes, paint) => paint },
+    S88TableLook: (_, paint) => { draw = paint; },
+  });
+  const parts = slot => {
+    const names = [];
+    draw({ in: (_, fn) => fn(), part: name => names.push(name) }, {}, { slot });
+    return names;
+  };
+  const drum = parts(slot);
+  for (const name of ['bowl', 'hide', 'hoop', 'pedal']) assert(drum.includes(name));
+  assert.equal(drum.filter(n => n === 'lug').length, 8);
+  assert.equal(drum.filter(n => n === 'felt').length, 2);
+  assert(!drum.includes('wheels'));
+  m.fresh();
+  assert((await m.did('room.add', { kind: 'kettle' })).ok);
+  const singer = parts(m.table().things.find(t => t.kind === 'kettle').slot);
+  assert(singer.includes('wheels') && singer.includes('lid') && !singer.includes('bowl'));
+});
 
 test('cast: each singer brings a singing track, with its own presets and mouth', async () => {
   const m = await stage();

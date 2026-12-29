@@ -113,5 +113,23 @@ int main() {
         t.provision(48000); t.reset(); t.begin(v);
         for (int n : { 0, 1, 4094, 4095, 4096, 9000 }) { v.pos16 = n * 2 - 1; double a, b; t.drive(v, a, b); v.rim[0] = { a, b }; t.step(v); t.tell(to); if (!(to[4] == float(n) && to[9] > 0.7f && to[9] < 1.3f)) std::fprintf(stderr, "stroke %d: %g turns by %g\n", n, to[4], to[9]); assert(to[4] == float(n) && to[9] > 0.7f && to[9] < 1.3f); }
     }
+    // The casting has burst. The seam must clear the strings even with the pedal down.
+    w.self = 0;
+    bodies.gather(0);
+    piano.reset();
+    Shard frame {0,-1,1u | (1u << 22) | (4u << 24),0,true,{},480000};
+    bodies.breaks(w,&frame,1,0);
+    piano.begin(w);
+    piano.builds(w);
+    bodies.restore(w);
+    assert(piano.frameState() & (1u << 20));
+    w.put[0].dial[dials::piano::PEDAL] = 100;
+    loud(.15f);
+    piano.hand(w,PLUCK,48,.4f,1);
+    const float start = loud(.012f);
+    piano.seam(w);
+    const float end = loud(.018f);
+    std::fprintf(stderr,"fractured %g %g\n",start,end);
+    assert(start > 0 && end < .05f*start);
     std::puts("ok");
 }

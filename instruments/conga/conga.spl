@@ -1,0 +1,7 @@
+fit drum conga
+frame basket of=chrome width=0.38 depth=0.38 height=0.04 wall=0.006
+shell body after basket of=maple radius=0.149 height=0.76 wall=0.014 belly=0.192 bottomRadius=0.118
+hoop rim after body of=chrome wall=0.004 height=0.022 lugs=6
+skin head after body of=calfskin wall=0.0018 tension=1
+stick lhand of=leather length=0.22 radius=0.008
+stick rhand of=leather length=0.22 radius=0.008

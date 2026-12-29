@@ -17,7 +17,7 @@ A pen’s eraser works on both the chalkboard and an open Piece of Paper. Use **
 
 The lock controls pitch and timing. Changing the tempo changes playback speed while keeping the bends and roll hits in the same places in the score. Pressure swells play back with the song. On a track that follows chords, editing a chord can change the keys the grid needs to play the drawing.
 
-While Canvas is open, playback and export use the drawing even in a background tab. An unused starter instrument stays out of the export. Editing a drawn note in Arrange marks the drawing as unsaved. Marks beyond the end of the song do not count. **Save to grid** writes the notes into the track’s clips alongside ordinary notes. Use it before leaving Canvas to hear those changes in Arrange. **Duplicate chalk** copies the track, including its sound, grid music, lock, drawing and sticky notes. Moving or copying sections carries the drawings and notes in those bars. Shortening a section cuts off the part outside the retained bars.
+Drawing writes notes directly into clips alongside ordinary notes. Playback and export use those clips. Editing a note in Arrange retires the corresponding mark. Marks beyond the end of the song do not count. **Duplicate chalk** copies the track, including its sound, grid music, lock, drawing and sticky notes. Moving or copying sections carries the drawings and notes in those bars. Shortening a section cuts off the part outside the retained bars.
 
 ## Working with the ruler
 

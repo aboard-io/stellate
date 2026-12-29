@@ -242,7 +242,12 @@ struct Ear {
     float far = 0, gain = 0, clear = 1, low = 0;
     float delay = 0, level = 0, clarity = 1;
 };
-struct ListeningPoint { Vec at; uint64_t paths = 0; };
+struct ListeningPoint {
+    Vec at;
+    uint64_t paths = 0;
+    uint32_t until = 0;
+    std::array<float,STEP> wave {};
+};
 constexpr int MOST_EARS = 4;      // places at which one thing may listen
 
 class Rings;
@@ -480,9 +485,17 @@ public:
         if (!placed && flying()) p = carriedPoint(me().local(p));
         auto& point = listener[self][asked[self]];
         const bool moved = point.paths != paths || point.at.x != p.x || point.at.y != p.y || point.at.z != p.z;
-        point = {p,paths};
+        point.at = p; point.paths = paths;
         Ear* ear = ears[self][asked[self]++];
         hears |= tabletop::some(self);
+        // Every source is at least a full step away. Read once from
+        // the same history for every host size. In particular, a quiet
+        // string decides whether to answer the entire arriving wave.
+        const int count = span-into;
+        if (into && point.until == next+uint32_t(count)) {
+            std::copy_n(point.wave.data()+into,count,out.data());
+            return out;
+        }
         float round = 0;
         const bool moving = bodies && bodies->movingSlots();
         for (int i = 0; i < things; ++i) {
@@ -515,11 +528,11 @@ public:
             if (still > uint32_t(far) + 512) continue;
             const float corner = Radiation::corner(put[i].mouth(), sr); // (what is longer than round the mouth goes round it)
             if (e.far==far && e.gain==gain && e.clear==clear &&
-                a.fixed(next, far, gain, corner, clear, e.low, out.data(), samples, false)) {
+                a.fixed(next, far, gain, corner, clear, e.low, out.data(), count, false)) {
                 if (std::fabs(e.low)<1e-20f) e.low=0;
                 continue;
             }
-            for (int x = 0; x < samples; ++x) {
+            for (int x = 0; x < count; ++x) {
                 e.far += std::clamp((far - e.far) * 0.002f, -0.05f, 0.05f);
                 e.gain += (gain - e.gain) * 0.002f;
                 e.clear += (clear - e.clear) * 0.002f;
@@ -528,6 +541,10 @@ public:
                 out[x] += e.gain * (e.low + e.clear * (v - e.low));
             }
             if (std::fabs(e.low) < 1e-20f) e.low = 0; // (no sooner: a run of samples is cut where a block ends)
+        }
+        if (samples < count) {
+            point.until = next+uint32_t(count);
+            std::copy_n(out.data(),count,point.wave.data()+into);
         }
         return out;
     }
@@ -740,7 +757,20 @@ public:
     // ---- the table's own, below here
     bool strikes(const Strike& s, const Moving& m);                                 // what was struck is told of it: true if it says itself how that sounds
     void sounds(const Strike& s, const Moving& m, bool mine, bool its) const;       // and what nobody has spoken for is heard by what it is (Rings.h)
+    void crush(Vec at, float load) const;
+    void fracture(Vec at, float strain, Vec size, bool splinters = false) const;
+    void creak(Vec at, float load) const;
+    void tear(Vec at, float force, bool action) const;
     Rings* rings = nullptr;
+    // Sound carried through the mount to the contact microphones.
+    float contact[STEP] {};
+    bool conducted = false, overload = false;
+    void conduct(int i, float value) {
+        const float sum = contact[i] + value;
+        if (std::fabs(sum) < 256) contact[i] = sum;
+        else overload = true;
+        conducted = true;
+    }
     float jolt = 0; Vec joltAt;      // how fast the board goes where it had the hardest knock of this step, cm a second: what lies loose near it hops
     bool heavy = false;              // a heavy structural collision occurred in this step (independent of floor volume)
     Air air[MOST_THINGS];
@@ -759,6 +789,8 @@ public:
     }
     // Looking up a launched pose does not need a physics arena on
     // tables that have no flings or loose bodies of their own.
+    bool thrown() const { return bodies && bodies->thrownFrame(self); }
+    Pose pose() const { return bodies->stood(*this,self); }
     bool flying() const { return bodies && bodies->flying(self); }
     Vec carriedPoint(Vec p) const { return point(bodies->stood(*this, self), p); }
     // Radiation measures a ray against the direction on the stand.

@@ -52,6 +52,8 @@ struct MixStatus {
     bool masterEq = false;
 };
 
+bool stringPatch(const Patch& p);
+
 class TrackTrim {
 public:
     void prepare(double sr);
@@ -62,6 +64,7 @@ public:
     void process(const Song& S, float* const* L, float* const* R, const float* gain, const float* drive, const float* res, int n, MixStatus& st,
                  const int* snd = nullptr);
     void reset();
+    void resetGain(int track) { ts[track].comp = 1; }
 
 private:
     struct Svf { // TPT state variable filter, one channel

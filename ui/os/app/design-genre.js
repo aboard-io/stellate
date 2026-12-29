@@ -464,7 +464,6 @@ const scriptOf = (g, o = {}) => {
     ...(g.feel ? ['feel(' + g.feel.swing + ', ' + g.feel.div + ')'] : []),
     'meter(' + Q(m) + ')',
     ...(g.motion || []).map(x => 'motion_insert(' + [x.m, Q(x.type), x.low, x.high].join(', ') + ')'),
-    ...(g.score ? ['dice_score(' + Q(g.score) + ')'] : []),
     ...(g.tuning ? ['temperament(' + Q(g.tuning.name) + ')'] : []),
     ...(g.practice ? ['practice(' + Q(g.practice) + ')'] : []),
     'key(' + Q(KEYS[g.key | 0]) + ', ' + Q(g.mode) + ', ' + Q(g.subj) + ')',
@@ -593,9 +592,7 @@ C.defs('design', [
     run: (c, a) => edit(g => { const l = soundsOf(a.m | 0); const v = l[clamp(a.value | 0, 0, l.length - 1)]; if (v) { g.sounds = g.sounds.slice(); g.sounds[a.m | 0] = v; } }) },
   // ---- the whole of a genre by plain arguments (roadmap 5, spec 54 step 6): what a genre's script says (ui/spl/libraries/genres.spl,
   // ui/spl/genres/*.spl; tools/genres.js writes ui/genres.json from them). A script and the screen share these.
-  { id: 'design.genre.score', args: { value: 'str' }, label: 'HISTORICAL SCORE', noIcon: 'typed', tip: 'Play a printed historical score in place of the genre\'s own writing',
-    when: (c, a) => has() && ['', 'waltz-1793'].includes(String(a.value)), whyNot: () => 'Choose a score from the scores folder',
-    gen: () => ({ value: 'waltz-1793' }), run: (c, a) => edit(g => { if (a.value) g.score = String(a.value); else delete g.score; }) },
+
   { id: 'design.genre.tuning', args: { value: 'int' }, label: 'GENRE TUNING', noIcon: 'a choice', when: has, whyNot: () => 'Open a genre first',
     tip: 'Tune the whole song using a preset from Chords',
     get: () => Math.max(0, window.S88D.tuningIndex(draft()?.tuning || null)),

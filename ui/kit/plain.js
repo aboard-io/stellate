@@ -34,7 +34,7 @@ const ICONS = {
   back: 'M6 5v14M19 5l-9 7 9 7z', undo: 'M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2', redo: 'M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2',
   power: 'M12 3v9M7.200 6.600a7.500 7.500 0 1 0 9.600 0', left: 'M20 12H5M11 6l-6 6 6 6', right: 'M4 12h15M13 6l6 6-6 6', over: 'M12 20V5M6 11l6-6 6 6', under: 'M12 4v15M6 13l6 6 6-6',
   down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', loop: 'M4 12a6 6 0 0 1 6-6h9M16 3l3 3-3 3M20 12a6 6 0 0 1-6 6H5M8 21l-3-3 3-3',
-  flip: 'M3 12h18M6 8l6-5 6 5zM6 16l6 5 6-5z', paper: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7', togrid: 'M4 14h16M4 20h16M4 14v6M12 14v6M20 14v6M12 3v7M8.500 7l3.500 3.500L15.500 7',
+  flip: 'M3 12h18M6 8l6-5 6 5zM6 16l6 5 6-5z', paper: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7',
   play: 'M8 5l11 7-11 7z', link: 'M10 14a4.500 4.500 0 0 0 6.500.300l3-3a4.500 4.500 0 0 0-6.400-6.400l-1.200 1.200M14 10a4.500 4.500 0 0 0-6.500-.300l-3 3a4.500 4.500 0 0 0 6.400 6.400l1.200-1.200', copy: 'M9 9h11v11H9zM5 15V4h11',
   fwd: 'M9 6l6 6-6 6', back1: 'M15 6l-6 6 6 6', close: 'M6 6l12 12M18 6L6 18', more: 'M5 12h.01M12 12h.01M19 12h.01', bin: 'M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13M10.500 11v5M13.500 11v5', search: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM16 16l5 5',
   curve: 'M3 17c5 0 5-10 10-10s4 6 8 6', rows: 'M4 6h16M4 12h16M4 18h9', side: 'M4 5h16v14H4zM9.500 5v14', dock: 'M4 5h16v14H4zM4 14h16', whole: 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5', metro: 'M9 4h6l4 16H5zM12 15l6-9',
@@ -197,7 +197,7 @@ function range(o) {
     const box = h('input', { type: 'text', inputmode: 'decimal', 'aria-label': o.label, value: first ?? out.textContent }), was = first == null ? box.value : null; let over = false;
     const end = keep => { if (over) return; over = true; const n = !keep || box.value === was ? NaN : o.parse ? o.parse(box.value) : root.S88Typed.read(o, box.value, e.dataset.now || ''); root.S88Plain.typing = null; box.dispatchEvent(new Event('typed')); box.remove(); if (Number.isFinite(n)) { e.put(n, 'type' + (++drags), false, o.fine && o.fine / 10); o.done && o.done(); } };
     for (const k of ['pointerdown', 'dblclick']) box.addEventListener(k, ev => ev.stopPropagation());
-    box.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' || ev.key === 'Escape') { end(ev.key === 'Enter'); e.focus({ preventScroll: true }); } });
+    box.addEventListener('keydown', ev => { ev.stopPropagation(); if (ev.key === 'Enter' || ev.key === 'Escape') { ev.preventDefault(); end(ev.key === 'Enter'); e.focus({ preventScroll: true }); } });
     box.addEventListener('blur', () => end(true)); e.append(box); root.S88Plain.typing = box; box.focus(); if (first == null) box.select(); else box.setSelectionRange(first.length, first.length);
   };
   if (!e.back && !o.disabled && !o.open) e.addEventListener('dblclick', () => e.typed());

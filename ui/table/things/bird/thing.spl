@@ -1,0 +1,17 @@
+# @title Singing bird
+# @about A clockwork enamel bird on a brass perch with a bellows and piston whistle.
+thing bird v1
+  instrument bird
+  native fitted
+  wears
+  price 3
+  knob LOUD = 50
+  control LOUD "Loudness" exp 0.25 4 "x" "The level in the Room."
+  main LOUD
+  group "Bird" LOUD
+  out "Whistle"
+  when knocked "A hard blow can unseat the perch or jam the clockwork."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The cord carries the song."
+  when alone "The bird sits silent on its perch until a key plays."

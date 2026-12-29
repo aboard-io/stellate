@@ -55,7 +55,11 @@ const CLIPS = [
   { id: 'cell.move', args: { to: 'num', toT: 'int?', copy: 'bool?' }, label: 'MOVE CLIP', icon: 'hand', tip: 'Put a clip at another bar, on this track or another one of its kind. With copy, the first one stays',
     can: (s, a) => K.fits(s, a.t, a.at, a.toT ?? a.t), make: (s, a) => K.move(s, a.t, a.at, a.to, a.toT ?? a.t, !!a.copy), ask: (r, from) => ({ to: Math.max(0, from + rnd(r, 9) - 4), copy: r() < 0.3 }) },
   { id: 'cell.repeat', args: {}, label: 'DUPLICATE CLIP', icon: 'dup', tip: 'The same clip again, right after itself',
-    can: (s, a) => K.fits(s, a.t, a.at), make: (s, a) => { const c = K.at(s, a.t, a.at); return K.move(s, a.t, a.at, c.to / K.steps(s.tracks[a.t]), a.t, true); }, ask: () => ({}) },
+    can: (s, a) => K.fits(s, a.t, a.at),
+    make: (s, a) => {
+      const c = /** @type {CellView} */ (K.at(s, a.t, a.at));
+      return K.move(s, a.t, a.at, c.to / K.steps(s.tracks[a.t]), a.t, true);
+    }, ask: () => ({}) },
   { id: 'cell.trim', args: { from: 'num?', to: 'num?' }, label: 'TRIM CLIP', icon: 'right', tip: 'Where a clip starts and where it ends, in bars. Longer than its notes, it goes round again',
     can: (s, a) => K.reaches(s, a.t, a.at, a.from ?? null, a.to ?? null).why || '', make: (s, a) => K.trim(s, a.t, a.at, a.from ?? null, a.to ?? null), ask: (r, from, to) => (r() < 0.5 ? { from: from + (to - from) / 2 } : { to: from + (to - from) / 2 }) },
   { id: 'cell.split', args: {}, label: 'SPLIT CLIP', icon: 'noteCut', tip: 'Cut a clip in two at a bar or a beat of it',
@@ -295,7 +299,7 @@ A.transitionChoices=k=>{
 const sungIn = (s, k) => {
   const pats = (E.sceneOf(s, k) || { pats: [] }).pats;
   return s.tracks.flatMap((tr, t) => {
-    const pat = tr.patterns[pats[t] ?? -1], voice = (tr.patch?.ops || []).some((/** @type {any} */ o) => o && o.type === 'VOICE' && o.level !== 0);
+    const pat = tr.patterns[pats[t] ?? -1], voice = M.layers(tr.patch).some((/** @type {any} */ o) => o && o.type === 'VOICE' && o.level !== 0);
     if (!pat || !voice || tr.mute || tr.mode === 3 || tr.mode === 4 || !(tr.lyric || pat.notes.some(n => n.w))) return [];
     return [{ notes: pat.notes.filter(n => n.s < pat.len), len: Math.max(1, pat.len) }];
   });
@@ -385,8 +389,23 @@ C.defs('arrange', [
     gen: (c, r) => { const k = c.s.sections.findIndex(x => !!x.transition); return k >= 0 ? { k, value: rnd(r, 101) } : null; } })),
   // every pattern this section plays, as long as one bar of the song's time signature
   { id: 'section.fitMeter', args: { k: 'int' }, requires: ['arrange.section'], label: 'PATTERNS TO ONE BAR', icon: 'noteQuantise', tip: (c, a) => 'Make every pattern of ' + sceneName(c.s, a.k) + ' as long as a bar of the time signature', gen: secArgs,
-    run: (c, a) => { const m = c.s.meter || { num: 4, den: 4 }, len = clamp(Math.round(m.num * 16 / m.den), 1, 256), sc = E.sceneOf(c.s, a.k); if (!sc) return [];
-      return c.s.tracks.flatMap((tr, t) => { const pat = tr.patterns[sc.pats[t]]; return pat && pat.len !== len ? E.setPatternLength(c.s, t, sc.pats[t], len) : []; }); } },
+    run: (c,{k}) => {
+      const m=c.s.meter||{num:4,den:4}, ops=/** @type {Op[]} */ ([]);
+      let s=c.s;
+      const add=(/** @type {Op[]} */ more)=>{ ops.push(...more); s=O.applyAll(s,more); };
+      for (const [t,tr] of s.tracks.entries()) {
+        const sc=E.sceneOf(s,k), p=sc?.pats[t]??-1, pat=tr.patterns[p];
+        const len=clamp(Math.round(m.num*stepsPerBar(tr.div)/m.den),1,256);
+        if (!pat || pat.len===len) continue;
+        if (E.sceneSections(s,k).length>1 || s.scenes.some(x=>x!==sc && x.pats[t]===p)) {
+          const copy=E.copyCell(s,k,t);
+          if (!copy.length) return false;
+          add(copy);
+        }
+        add(E.setPatternLength(s,t,E.sceneOf(s,k)?.pats[t]??p,len));
+      }
+      return ops;
+    } },
   // FORM: a section's place on the form's path is its scene; moved to another scene's place, it plays that scene
   { id: 'section.scene', args: { k: 'int', i: 'int', add: 'bool?' }, writes: ['sections'], label: (c, a) => a.add ? 'A SECTION OF THIS SCENE' : 'PLAY THIS SCENE HERE', icon: 'scene',
     when: (c, a) => !!c.s.scenes[a.i] && (a.add ? a.k >= 0 && a.k <= c.s.sections.length && c.s.sections.length < 512 : hasSec(c, a)), whyNot: (c, a) => a.add ? 'The song holds 512 parts at most' : 'A section and a scene',
@@ -473,6 +492,13 @@ C.defs('arrange', [
     tip: (c, a) => (a.copy ? 'The same part again at another place. The first one stays' : 'Move a section along the song'),
     gen: (c, r) => { const n = c.s.sections.length, copy = r() < 0.3; return n > 1 ? { k: rnd(r, n), to: rnd(r, n), ...(copy && { copy }) } : null; },
     run: (c, a) => { U.arrange.at = a.to; return a.copy ? E.ghostSection(c.s, a.k, a.to) : E.moveSection(c.s, a.k, a.to); } },
+  { id: 'section.split', args: { k: 'int', at: 'int' }, label: 'Split section', icon: 'noteCut',
+    writes: ['sections', 'scenes', 'progs', 'tracks.*.patterns', 'score'],
+    tip: 'Split before bar at, counted from zero within this section. Keep the music on both sides.',
+    when: (c,a) => !window.S88SectionCut.split(c.s,a.k,a.at).why,
+    whyNot: (c,a) => window.S88SectionCut.split(c.s,a.k,a.at).why,
+    gen: c => { const k=c.s.sections.findIndex(x=>x.bars>1); return k<0?null:{k,at:1}; },
+    run: (c,a) => window.S88SectionCut.split(c.s,a.k,a.at).ops },
   { id: 'section.bars', place: 'sections.$k.bars', placeArg: 'bars', args: { bars: 'int', k: 'int', whole: 'bool?' }, label: 'STRETCH A SECTION', icon: 'right', when: (c, a) => hasSec(c, a) && a.bars >= (a.whole ? runLen(c, a) : 1), whyNot: (c, a) => !hasSec(c, a) ? `The song has parts 0 to ${c.s.sections.length - 1}` : a.whole ? `It is ${runLen(c, a)} parts, so ${runLen(c, a)} bars at least` : 'One bar at least', tip: 'Set how many bars a section plays, or (whole) all the parts of its name together: BUILD 1/1 and BUILD 1/2. The lines over it are drawn out with it', gen: (c, r) => { const x = secArgs(c, r); return x ? Object.assign(x, { bars: 1 + rnd(r, 16) }) : null; }, run: (c, a) => (a.whole ? E.runBars : E.sectionBars)(c.s, a.k, clamp(Math.round(a.bars), 1, 256)) },
   { id: 'section.launch', args: { k: 'int' }, label: 'PLAY FROM HERE', icon: 'play', requires: ['arrange.section'],
     tip: () => X.looping(A.chart()) ? 'Loop this scene from the next bar' : A.playing() ? 'Play the song from here at the next bar' : 'Play the song from here',
@@ -484,11 +510,11 @@ C.defs('arrange', [
     gen: (c, r) => { const x = secArgs(c, r); if (!x) return null; const t = rnd(r, c.s.tracks.length); return Object.assign(x, { t, p: rnd(r, c.s.tracks[t].patterns.length + 1) - 1, alone: r() < 0.3 }); },
     run: (c, a) => E.setCell(c.s, a.k, a.t, a.p, !!a.alone) },
   // ---- the clips of a track wherever they are on the bars, in bars from 0 (ui/os/doc/cells.js): at is a bar the clip plays in
-  ...CLIPS.map(({ id, args, label, icon, tip, can, make, ask }) => ({ id, args: { t: 'int', at: 'num', ...args }, label, icon, tip, writes: ['tracks.*.patterns', 'tracks.*.cur', 'scenes', 'sections', 'curScene'],
+  ...CLIPS.map(({ id, args, label, icon, tip, can, make, ask }) => ({ id, args: { t: 'int', at: 'num', ...args }, label, icon, tip, writes: ['tracks.*.patterns', 'tracks.*.cur', 'scenes', 'sections', 'progs', 'curScene'],
     when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!c.s.tracks[a.t] && !can(c.s, a), whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (c.s.tracks[a.t] ? can(c.s, a) : '') || 'Choose a clip first',
     gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const t = rnd(r, c.s.tracks.length), l = K.of(c.s, t); if (!l.length) return null; const x = l[rnd(r, l.length)], spb = K.steps(c.s.tracks[t]); return { t, at: x.from / spb, ...ask(r, x.from / spb, x.to / spb) }; },
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = make(c.s, a); if (x.why) Host.say(x.why); return x.ops || []; } })),
-  ...SEVERAL.map(({ id, args, label, icon, tip, can, make }) => ({ id, args, label, icon, tip, writes: ['tracks.*.patterns', 'tracks.*.cur', 'scenes', 'sections', 'curScene'],
+  ...SEVERAL.map(({ id, args, label, icon, tip, can, make }) => ({ id, args, label, icon, tip, writes: ['tracks.*.patterns', 'tracks.*.cur', 'scenes', 'sections', 'progs', 'curScene'],
     when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (!args.list || isList(a.list)) && !can(c.s, a), whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (args.list && missingClips(c.s, a.list)) || can(c.s, a),
     gen: (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => { const l = c.s.tracks.flatMap((tr, t) => K.of(c.s, t).map((/** @type {any} */ x) => [t, x.from / K.steps(tr)])).filter(() => r() < .3); return l.length && args.list ? { list: l, ...(args.by && { by: rnd(r, 5) }) } : null; },
     run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const x = make(c.s, a); if (x.why) Host.say(x.why); return x.ops || []; } })),
@@ -496,7 +522,12 @@ C.defs('arrange', [
     gen: () => null, run: (c, a) => { const q = K.kept(c.s, a.t, a.at); A.clipKept = q && { ...q, song: window.S88Doc.loads }; } },
   { id: 'cell.copyAll', args: { list: 'list' }, label: 'COPY CLIPS', icon: 'dup', tip: 'Keep several clips, to be put down together as they stand', when: (c, a) => isList(a.list) && a.list.every((/** @type {number[]} */ q) => !!c.s.tracks[q[0]] && !!K.at(c.s, q[0], q[1])), whyNot: (c, a) => missingClips(c.s, a.list) || 'Choose the clips first',
     gen: () => null, run: (c, a) => {
-      const all = a.list.map((/** @type {number[]} */ q) => { const spb = K.steps(c.s.tracks[q[0]]), x = K.at(c.s, q[0], q[1]); return { t: q[0], from: x.from / spb, to: x.to / spb, kept: { ...K.kept(c.s, q[0], q[1]), song: window.S88Doc.loads } }; });
+      const all = a.list.map((/** @type {number[]} */ q) => {
+        const spb = K.steps(c.s.tracks[q[0]]);
+        const x = /** @type {CellView} */ (K.at(c.s, q[0], q[1]));
+        return { t: q[0], from: x.from / spb, to: x.to / spb,
+          kept: { ...K.kept(c.s, q[0], q[1]), song: window.S88Doc.loads } };
+      });
       const start = Math.min(...all.map((/** @type {any} */ x) => x.from)), end = Math.max(...all.map((/** @type {any} */ x) => x.to));
       A.clipKept = { ...all[0].kept, several: { long: Math.ceil(end - start - 1e-6), items: all.map((/** @type {any} */ x) => ({ kept: x.kept, down: x.t - all[0].t, along: x.from - start })) } };
     } },

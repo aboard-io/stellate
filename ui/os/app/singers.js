@@ -21,7 +21,7 @@ const T = (/** @type {number} */ t, /** @type {(string | number)[]} */ ...more) 
 
 /** the operator of a track that sings, and where it is @param {Track | undefined} tr @returns {{ o: any, i: number, one: boolean } | null} */
 const singer = tr => {
-  const ops = tr?.patch?.ops || [], her = M.singerOf(tr?.patch), i = her ? ops.indexOf(her) : ops.findIndex((/** @type {any} */ o) => o?.type === 'VOICE');
+  const ops = M.layers(tr?.patch), her = M.singerOf(tr?.patch), i = her ? ops.indexOf(her) : ops.findIndex((/** @type {any} */ o) => o?.type === 'VOICE');
   return i < 0 ? null : { o: ops[i], i, one: !!her }; // (one: THE SINGER, whose group shares the notes of a chord)
 };
 const chords = (/** @type {Track} */ tr) => tr.patterns.reduce((n, p) => Math.max(n, ...W.onsets(p).map(g => g.length)), 0);
@@ -58,7 +58,7 @@ const third = (s, lead, p, above) => W.onsets(p).flatMap(g => {
 const derived = (s, lead, p) => {
   const m = /** @type {ManyVoices} */ (lead.manyVoices), beat = 4 / (M._internal.DIV_STEPS[lead.div ?? 1] || 1);
   const notes = m.how === 'ECHO' ? echo(p, (m.beats ?? 2) * beat) : m.how === 'THIRD' ? third(s, lead, p, m.third === 'ABOVE') : hum(p, m.hum === 'AH' ? 'ah' : 'ooh');
-  return { ...E.newPattern(p.name, p.len), notes, mangles: m.how !== 'HUM' ? O.clone(p.mangles || []) : [] };
+  return { ...E.newPattern(p.name, p.len), notes: notes.map(n => { const { ink, ...q } = /** @type {any} */ (n); return q; }), mangles: m.how !== 'HUM' ? O.clone(p.mangles || []) : [] };
 };
 W.echoLoses = tr => tr.manyVoices?.how !== 'ECHO' ? 0
   : tr.patterns.reduce((n, p) => n + p.notes.filter(x => x.s < p.len).length - echo(p, (tr.manyVoices?.beats ?? 2) * 4 / (M._internal.DIV_STEPS[tr.div ?? 1] || 1)).length, 0);
@@ -134,7 +134,7 @@ const choose = (c, to) => {
   add([O.set(T(t, 'manyVoices'), { ...to, was: { choir: o.choir ?? 1, harmony: o.harmony ?? 0, mixed: o.mixed ?? 0 } })]);
   if (now) add(at(now.i, asked(now, to)));
   if (apart(to.how)) {
-    if (f < 0) add(E.duplicateTrack(s, t).concat(O.set(T(t + 1, 'voiceOf'), t), O.set(T(t + 1, 'manyVoices'), undefined), O.set(T(t + 1, 'wordsFrom'), undefined), O.set(T(t + 1, 'level'), Math.round((s.tracks[t].level ?? 80) * 0.75))));
+    if (f < 0) add(E.duplicateTrack(s, t).concat(O.set(T(t + 1, 'chalk'), undefined), O.set(T(t + 1, 'voiceOf'), t), O.set(T(t + 1, 'manyVoices'), undefined), O.set(T(t + 1, 'wordsFrom'), undefined), O.set(T(t + 1, 'level'), Math.round((s.tracks[t].level ?? 80) * 0.75))));
     const tag = { ECHO: ' ECHO', THIRD: ' HARMONY' }[/** @type {string} */ (to.how)] || ' HUM';
     add([O.set(T(W.second(s, t), 'name'), s.tracks[t].name.slice(0, 24 - tag.length) + tag)]);
   }

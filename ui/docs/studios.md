@@ -20,29 +20,34 @@ Table: The kinds of studio
 | Desk | Panels, pads and pictures that play your open song. | Dub Cartridge |
 | Loop studio | A drum kit and up to two bass lines, sized for a phone. | Acid, Pulse |
 | Study | A script that makes a small piece with tape and grains. | Tape Study |
-| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [The Table](#the-table), [Stellate 85](#stellate-85) |
+| Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [The Room](room.md), [Stellate 85](#stellate-85) |
 
-Table: The groups on the shelf Studios
+Table: Headings in the Studios list
 
 | Group | What it has |
 | --- | --- |
-| Things to play with | Instruments with a picture that moves, such as Drone Lab and Stellate 85. |
-| Beats and lines | Drums and bass, such as Acid and Pulse. |
-| Melody and harmony | Tunes, chords and lines. |
-| Tape, grain and echo | Loops of tape, sounds cut into grains, and rooms that answer. |
-| The Table, in 3D | [The Table](#the-table), and whole tables to begin with. |
-| Experiments | Rooms that work like nothing else here, such as [Handwriting](#handwriting) and [Stoats](#stoats). |
+| Studios | The Room and a link to Racks. |
+| Video | Moving pictures and visual effects. |
+| Lessons | World music and a link to the lessons. |
+| Experiments · Beats and lines | Drums and bass, such as Acid and Pulse. |
+| Experiments · Melody and harmony | Tunes, chords and lines. |
+| Experiments · Tape, grain and echo | Loops of tape, sounds cut into grains, and rooms that answer. |
+| Experiments · Music from motion | Moving objects, tides and weather. |
+| Experiments · Generate patterns | Patterns that grow from rules. |
+| Experiments · Play and record | Live controls, recording, Remix and Decks. |
+| Experiments · Build sounds | Sound design and modeling. |
+| Experiments · Mixing | Finishing the mix and exporting the song. |
+
+The [Room](room.md) also has its own shelf. For [Stellate 85](#stellate-85), open **Racks** and look under **Classics**. Find Drone Lab, Machine Builder and [Handwriting](#handwriting) under **Experimental**.
 
 ## Opening a studio
 
 To open a studio:
 
-1. Show the browser with the button at the left of the bar, or press B.
+1. Press B to show the browser. On a phone, tap **Browser**.
 2. Click **Studios**.
    The groups appear.
-3. Click a group, for example **Beats and lines**.
-4. Click Acid.
-5. Click **Open**.
+3. Under **Experiments** · **Beats and lines**, choose **Acid**.
    The studio opens over the song.
 
 To leave, click the cross at the top right, or press Escape. Your own song has not changed.
@@ -51,7 +56,7 @@ On [the map](library.md#the-library-on-the-map), the studios stand under the son
 
 ## Doing a lesson
 
-The studios with a lesson are in the Library under **Learn**. A step asks for one thing and waits until it hears or sees it.
+For Acid Line, open **Learn**, then **Production** and **Make a style**. Choose *Acid Line*. A step asks for one thing and waits until it hears or sees it.
 
 ![Acid Line: 1 the steps of the lesson, 2 what to do now, 3 how much is done, 4 the drums and the two bass lines, 5 the squares, 6 the knobs, 7 the rack that plays, 8 keeps the song](img/studios-acid-line.png)
 
@@ -99,27 +104,24 @@ Table: The shelf Learn
 
 | Group | What it has |
 | --- | --- |
-| Start here | Write my first song, and pieces that grow step by step, such as Acid house and Minuet. |
-| Read and play | Reading music, and pieces and exercises for the piano. |
-| Music theory | A folder for each subject: Rhythm, Pitch, Melody, Harmony, Voices together, Form, Color, Words, Chance and Writing it down. |
-| Make a style | Studios with a lesson on one style, such as Acid Line. |
-| How sounds work | Lessons on what the ear hears, and the [Synth Book](synth-book.md). |
-| Mixing, decks and tape | A mix to finish, two decks, and pieces made with tape. |
+| Composition | First steps, notation, rhythm, melody, words, harmony and form. |
+| Acoustics | Hearing, instruments, pitch and the [Synth Book](synth-book.md). |
+| Production | Mixing, styles, tape and video. |
+| Performance | Listening, reading, playing and decks. |
 
-In each group, the easy ones come first.
+In each group, the shorter lessons come first.
 
 ![A lesson on bass lines: 1 the lessons of the course, 2 what to write, 3 plays an example, 4 plays what you wrote, 5 the grid, 6 the note that each chord is named after](img/studios-lesson.png)
 
 To do a lesson on bass:
 
 1. Open the Library, and click **Learn**.
-2. Click **Music theory**, and click **Rhythm**.
-3. Click **Bass**.
-4. Click **Start**.
+2. Under **Composition**, choose **Harmony and bass**.
+3. Open the bass course.
    The first lesson appears, with what to write at the left.
-5. Click **Hear the example**.
-6. Click in the grid to write a note in each bar.
-7. Click **Hear mine** to listen to it.
+4. Click **Hear the example**.
+5. Click in the grid to write a note in each bar.
+6. Click **Hear mine** to listen to it.
    The lesson says what is right and what is missing.
 
 ## Drone Lab
@@ -130,9 +132,10 @@ To do a lesson on bass:
 
 To make a drone and put it in a song:
 
-1. Open Drone Lab from **Things to play with**.
+1. Open **Racks**. Under **Experimental**, choose the second **Drone Lab** entry.
+   You can also [open the studio here](#lab:drone/in).
    The lab opens, silent.
-2. Click the program, and click one of the pictures, such as **Glass cathedral**.
+2. Click the program, and click one of the pictures, such as *Glass cathedral*.
 3. Click **Play drone**.
 4. Click a key under **Note**.
    All four voices slide to the new note. **Glide** sets how long this takes.
@@ -141,7 +144,7 @@ To make a drone and put it in a song:
 6. Click **Keep in song**.
    One track is added to the open song, with the Drone Lab as its instrument.
 
-You can also click two things to join them. Click the number of an LFO, then click a control. **Esc** lets go. With the keyboard, press **Enter** on each of the two.
+You can also click two things to join them. Click the number of an LFO, then click a control. `Esc` lets go. With the keyboard, press **Enter** on each of the two.
 
 The drone is kept in the open song, so it comes back with the song. **Undo** in the bar takes back each change, and the choice of a program too. To keep a sound, click the program, type a name and click **Save this sound**. Your sounds stand first in the list, and in the sound picker of a track. They are kept in this browser.
 
@@ -199,7 +202,7 @@ A voice can go round your head. Click its number under **Orbits**, or **All in o
 
 Drag the number of a voice to move it along its ellipse. Drag the square at the far end to change the size and the direction. Drag the other square to make the ellipse rounder or narrower. The arrow keys do the same. An LFO can move all the controls.
 
-Use headphones. For speakers, click **Speakers**. The program **Planets** is a good start.
+Use headphones. For speakers, click **Speakers**. The program *Planets* is a good start.
 
 ### Feedback
 
@@ -209,7 +212,7 @@ A line into a voice bends the wave of the voice. A line into a module sends the 
 
 ### Inserts
 
-Each voice goes through its own effects first, and is then put in its place: its level, and its pan or its orbit. After that come the filter bank, the effects for all, the delay, **Space**, **Drive** and **Level**. **+ Insert** puts in an effect. The same effect can be there more than once.
+Each voice goes through its own effects first, and is then put in its place: its level, and its pan or its orbit. After that come the filter bank, the effects for all, the delay, **Space**, **Drive** and **Level**. **+ INSERT** puts in an effect. The same effect can be there more than once.
 
 Drag from a voice, or from **Out** of an insert, to another insert to draw a line. A dashed line is where the sound goes when you draw nothing. The final mix has a fader for everything that can go straight out.
 
@@ -225,7 +228,7 @@ Table: The controls of Drone Lab
 | --- | --- | --- | --- |
 | **Play drone**, **Stop drone** | Button | Stopped | Starts and stops the drone. |
 | **Keep in song** | Button | None | Adds the drone to the open song as a track. |
-| Program | 39 programs | **Cabinet 55** | Sets all the controls at once. |
+| Program | 39 programs | *Cabinet 55* | Sets all the controls at once. |
 | Note | 12 keys | D | Sets the note that all the voices are tuned from. |
 | Octave | 1 to 4 | 2 | Sets the octave of that note. |
 | **Glide** | 0 to 4 minutes | 30 s | Sets how long the drone takes to reach a new note. |
@@ -417,167 +420,9 @@ Choose **Run on** to hear a later lap without the wait. The tape wears as it wou
 
 Choose **Hold** to keep the tape as it is now, and **Start again** to put back the recording unworn. The tape is saved with your song, as worn as it is when you save.
 
-## The Table
+## The Room
 
-The Table is a floor with things on it that act on each other. A fan blows on a harp, a piano falls beside a drum, and a wheel turns whatever touches its teeth.
-
-To begin, open The Table and choose what to start from. Choose **Start from** later to put something else there. It takes the place of what the track plays, or plays with it.
-
-Hold a thing low down to move it. Hold it higher up to play it: pull up and down for one setting, sideways for another. Press it to see all its settings under the picture. Draw a line from its round handle to another thing to lead its sound there.
-
-### The clockwork drum machine
-
-Choose **Start from**, then **Clockwork drum machine**. To stand it beside what you have, choose **Add**, then find it under **Whole machines**.
-
-A spring drive stands in the middle. Its teeth turn six wheels, one step for each sixteenth of the song. A peg on a wheel lifts a hammer and lets it drop on a drum, a tin or a block of wood.
-
-To change what it plays:
-
-1. Play the song.
-2. Press a hole in a wheel, or a step in its row under the picture.
-   A peg goes in, and the hammer strikes when it comes round.
-3. Press the peg to take it out.
-
-Table: What you can do with a peg
-
-| Do this | And |
-| --- | --- |
-| Drag it up or down | The hammer falls farther and strikes harder, or softer. |
-| Drag it round the wheel | It strikes earlier or later, also between two steps. |
-| Hold **Shift** as you drag | It stops anywhere and is not drawn to a step. |
-| Press **Up** or **Down** in its row | It is raised or lowered. |
-| Press **Shift** and **Left** or **Right** in its row | It moves by a quarter of a step. |
-
-Choose **Patterns** to peg the drums of a kind of music, such as **House** or **Samba**. **From a track** takes the first bar of a drum track. **To a drum track** writes what the hammers strike as notes. It writes 16 bars at most.
-
-On a phone, choose a wheel before you drag its pegs in the row. With no wheel chosen, a finger that moves over the rows scrolls the page.
-
-### Wheels and their time
-
-Press a wheel to see its settings. Its name is what it strikes.
-
-Table: Settings of a wheel
-
-| Setting | What it does |
-| --- | --- |
-| **Steps round** | How many steps the wheel has. A wheel of five crosses one of sixteen, and they meet again after five bars. |
-| **Turns** | A gear inside. At **½** the pegs come round half as often. |
-| **Worn** | Each peg is late by its own small amount, always the same one. |
-| **Strikes** | What stands under the hammer. |
-| **Hammer down** | Lifts the hammer off, so the wheel turns without a sound. |
-
-Press the spring drive to set the time. **Out of beat** makes every second tick late, and everything it turns swings with it. **By itself** runs at a speed of its own. Under **By hand**, drag **Turn it** to run the train on or back.
-
-Drag the drive low down to move the whole machine. Drag one wheel away and it stops. Put it down near any other tooth and it turns again. Three wheels that all touch each other cannot turn, so they stand still.
-
-### The drone clock
-
-Choose **Start from**, then **Drone clock**. A spring drive turns a set of step gears, and each gear turns a wheel at its own speed. Leather on a wheel's rim rubs two glasses, bars, strings or bowls. They sing while the leather goes by, and ring on after it.
-
-Drag a singing wheel from one of the step gears to another, and it swells faster or more slowly. The number of holes in a gear's collar says how much slower it is: two for half, eight for an eighth.
-
-Table: Settings of a singing wheel
-
-| Setting | What it does |
-| --- | --- |
-| **Leather** | How much of the rim sings. At 100% it never stops. |
-| **Leans on it** | How hard the wheel presses. More is louder and rougher. |
-| **Sings** | Glasses, bars, strings or bowls. |
-| **Note** | Which note of the song's scale. Change the song's key, and all of them follow. |
-| **Apart** | How far the two are out of tune. They beat that often. |
-
-The needle plate draws a figure on smoked glass. The sound led through it goes where the needle goes: from side to side, and duller when the needle is far from you.
-
-### Build a machine
-
-The parts of these machines are things of their own. Choose **Add** and put one down. A wheel turns when its teeth touch a wheel that is turning.
-
-Table: Parts that turn or push
-
-| Part | What it is for |
-| --- | --- |
-| **Spring drive** | Turns what touches it, in time with the song. |
-| **Flywheel** | Drag its cord sideways and it runs, then slowly runs down. Turn **Falls in with the song** off and it keeps its own time. **Treadle** keeps it going. |
-| **Plain gear** | Hands the turning on to a wheel farther away. Drag it up to make it larger. |
-| **Step gears** | Turns what touches it at a half, a third, a quarter, a fifth or an eighth of the speed. |
-| **Cam and rod** | A wheel that is not round pushes a rod. The rod moves a setting of what stands at its end, such as the spring of a spring drum, the crank of a gong or the flames of the pipes. |
-
-To join two things that are not beside each other, draw a line from the round end of one belt wheel to the other. A belt makes both go round equally often.
-
-Table: Things to play or to turn
-
-| Thing | What to do with it |
-| --- | --- |
-| **Music box** | Pins on a disc pluck a steel comb. Press a hole to put a pin in. Nearer the middle is a higher note, and the row under the picture names it. |
-| **Marble run** | Each pin lets a glass marble go down a stair of tuned bars. A high pin starts it at the top. The fork sends marbles down one stair, the other, or both by turns. |
-| **Steel tongues** | Drag a finger over them, play the keys, or tie a belt to the arm. Marbles that fall on them make them ring too. |
-| **Spring drum** | Drag the spring out and let it go, and it thunders. Drag up to close a hand round the spring. Every knock on the table is thunder in it. |
-| **Pendulum** | Its bob strikes what stands on either side. Drag sideways for how wide it swings. Set two of them free on one table, and they come to swing together. |
-| **Wind chimes** | Drag up to open the window, and the wind plays them in gusts. Shut it and put a fan beside them instead. Drag sideways to draw the sail aside, then drag it back. |
-| **Singing pipes** | Each pipe sings while there is a flame under it, and stops a moment after. Drag up for higher flames. **Screen** puts a disc with windows over the flames, and a belt turns it, so that they sing by turns. With **Keys light them** on, a pipe burns while you hold its key. |
-| **Gong and water** | Play a key, then drag down: the gong goes into the water and its note goes down with it. Drag up and it comes back. Drag sideways to draw the beater back, then let it return to strike. A belt lifts the beater by itself. |
-| **Vibraphone** | Play the bars with keys. A shaft of vanes opens and shuts the tubes under them, so what rings swells and sinks. **Motor** turns the shaft, or a belt does, or the wind if there is neither. On a belt, **Mallets** plays the bars by itself. |
-| **Geneva wheel** | Tap a hole for a peg, as on a peg wheel. At each turn the cage goes on to the next of six bars, so the beat stays and the note changes. Set the note of each bar under **Bars**. |
-| **Tremolo wheel** | Drag down to let the wheel of quills into the strings, and up to lift it off. Drag sideways to slide it along the strings. With **Keys stop them** on, it plays what you hold. |
-
-### Prepare a piano
-
-A concert grand stands on the Table. It has all 88 keys, 243 strings, three pedals and a lid that opens.
-
-1. Choose **Start from**, then **A prepared piano**.
-2. Touch the keyboard in the picture. The view moves in until a key is as wide as a finger. Play several keys at once, or slide along them.
-   You can also play a keyboard, or play the song.
-   The bolt makes a gong of C3. The rubber makes a wooden knock of C4.
-3. Drag the bolt along its string while you play C3. Its notes go up and down, because each place parts the string differently.
-4. Drag something from the tray onto the strings. Drag it off the strings to take it away.
-
-Table: What is in the tray
-
-| Thing | What it does to a string |
-| --- | --- |
-| **Bolt** | Stands between the strings. The note becomes a gong with several pitches. |
-| **Screw and nut** | Stands between two strings of a note, and its loose nut rattles. With **Soft pedal** down the hammer misses the third string, and you hear more of the screw. |
-| **Rubber** | Makes the note short, like wood. |
-| **Felt** | A strip through five notes. Makes them soft and short. |
-| **Coin** | Lies on the strings and buzzes while they swing far enough. |
-| **Paper** | Lies over five notes and buzzes softly. |
-| **Chain** | Lies over four notes and jingles. |
-| **Table-tennis ball** | A strong note throws it up, and it comes down on the string again. |
-
-The keyboard under the picture shows which keys you see. Drag along it to go to others. Pinch to move in or out, drag on the wood to move sideways, and choose **Show everything** to see the whole piano again. On a phone you see the hammers and the strings of those keys above them.
-
-You can touch the strings too. Tap one to pluck it. Drag across them to pluck each in turn. Hold a finger still on a string and it is stopped, or leaves an overtone if your finger is halfway along or a third of the way.
-
-Table: The pedals
-
-| Pedal | What it does |
-| --- | --- |
-| **Soft** | Moves the hammers to the right, so they miss one string of each three. The note is softer and rings longer. |
-| **Sostenuto** | The middle one. It keeps the notes you are holding when you press it, and only those. |
-| **Sustain** | Lifts every damper. Strings that nobody played sing along. |
-
-A tap keeps a pedal down, and the next tap lets it up. Hold it with a finger, and it comes up when you let go. The pedals are also under the picture.
-
-Tap the blue edge of the lid to shut it or to open it further, or drag it up and down. It can be shut, half open, open or taken off. Open, it throws the sound to the side it opens to. Shut, the piano is quieter and darker, and you cannot reach the strings.
-
-What falls on the strings strikes them.
-
-What lies on the strings is saved with the song. A pluck or a finger is not.
-
-Three machines to take apart:
-
-- **Clockwork** is the drum machine, three singing wheels, a music box, and steel tongues and a spring drum on belts.
-- **Marble works** has two marble runs, and a cam that draws out a spring for a whole bar and lets it go.
-- **Three music boxes** play discs of three sizes, so the tune comes round changed.
-
-In a script:
-
-```spl
-room.use preset="drums"
-room.pattern name="FUNK"
-room.pin slot=1 step=10 high=60
-room.add kind="tongues" x=50 y=20
-```
+Start with [Machines in the Room](room.md). Open [Machine Builder](builder.md) to change a gear or write a rhythm. For a loop that stretches around objects, see [Tape Table](#tape-table).
 
 ## Weather
 
@@ -601,14 +446,15 @@ The room is the insert [WEATHER](ref/ref-inserts.md), and works without the room
 
 [Handwriting](#lab:handwriting) opens on a sheet of slate. Each chalk is a track with a color, a name and a sound. A sheet with nothing on it starts with the violin.
 
-Try this first.
+To draw a melody:
 
-1. With the violin, draw a tune. You hear it as you draw. Draw higher for higher notes.
-2. Tap **Lines**, then **Chords**. Listen to your tune fit the harmony.
-3. Tap **+ Chalk**, choose **Drums** and tick out a beat.
-4. Tap **Loop** to repeat the bars in sight while you draw along. Then tap **Save to grid**.
+1. With the violin, draw a tune.
+   You hear it as you draw. Draw higher for higher notes.
+2. Tap **Chords** under **Lines**. Listen to your tune fit the harmony.
+3. Tap + Chalk, choose **Drums** and tick out a beat.
+4. Tap **Loop** to repeat the bars in sight while you draw along.
 
-**+ Chalk** offers Violin, Voice, Flute, Keys, Bells, Chords, Bass, Drums or a track from your song.
++ Chalk offers Violin, Voice, Flute, Keys, Bells, Chords, Bass, Drums or a track from your song.
 
 The sheets are clear and lie one over another. Your chalk is bright. The others show through, with the song’s other tracks faint behind them. Tap a chalk to take it. Tap again to choose how it draws, sliding like a violin or striking keys like a piano. You can also hide, mute or solo it.
 
@@ -622,17 +468,17 @@ Thicker strokes sound louder. Press harder with a pen or move more slowly with a
 
 Drums have a line each. A tick is a hit, a longer tick a louder hit. Scribble for a roll.
 
-**Lines** rules the sheet and pulls your drawing towards the lines. Choose the song’s key or try **Chord notes**. Only the notes of the current chord appear, so the lines move with the harmony. You can also choose **Scales**, **Pure ratios**, scales from around the world, **Chromatic** or **Free**.
+**Lines** rules the sheet and pulls your drawing toward the lines. Choose the song’s key or try **Chord notes**. Only the notes of the current chord appear, so the lines move with the harmony. You can also choose **Scales**, **Pure ratios**, scales from around the world, **Chromatic** or **Free**.
 
 **Pull** sets the strength. At 0% your hand is left alone. Glides stay glides. Change the lines and your drawing settles on the new ones. Try one tune in several scales.
 
 The grid and **Snap** do the same for time. A little **Snap** keeps the feel of your playing. At 100% the timing is exact.
 
-With **Select**, tap a mark or draw round several. Move them, stretch them by the handle or choose **Copy**, **Invert**, **Reverse** or **Rub out**. Choose how much to **Straighten** them. They ease towards the lines and grid, keeping their loudness and vibrato.
+With **Select**, tap a mark or draw round several. Move them, stretch them by the handle or choose **Copy**, **Invert**, **Reverse** or **Rub out**. Choose how much to **Straighten** them. They ease toward the lines and grid, keeping their loudness and vibrato.
 
-**Save to grid** writes ordinary notes with their loudness and bends into clips on the chalk’s track. It tells you which bars. The drawing stays. Saving again replaces only the drawing’s own notes.
+Drawing writes notes, loudness and bends directly into clips. Other notes stay in place.
 
-A dot on a chalk means some marks aren’t in the grid yet. You’ll hear them with the sheet open. Close it and only saved notes play. To return, choose **Open the drawing** in the clip’s menu.
+To return, choose **Open the drawing** in the clip’s menu.
 
 Use two fingers or the wheel to move the sheet and zoom. The thin line at the very top is the whole song: drag along it to go to other bars. The arrow keys move between lines and along the grid. Space puts down a dot. Enter starts and ends a line.
 
@@ -644,11 +490,14 @@ The note editor has the same **Lines**, so notes you put or move there go to the
 
 In [Handwriting](#lab:handwriting), press **Board** at the top to open the blackboard. Write your name and listen. Scrape, tap, tap, squeal. Lift the chalk and the board writes it again, in time.
 
-Try making a shaker that keeps the rhythm of your hand.
+To make a shaker:
 
-1. Draw a quick zigzag and let go. The board repeats it, fitting it to the nearest whole number of beats. Press play to keep it in time with the song.
-2. Turn up **Angle**. The chalk stutters and draws a dotted line. Each dot is a hit.
-3. Choose **Dots** to fit two, three, four, six or eight hits into a beat. On a phone, look under **More**. **Ruler** pulls the taps towards sixteenth notes.
+1. Draw a quick zigzag and let go.
+   The board repeats it, fitting it to the nearest whole number of beats. Press play to keep it in time with the song.
+2. Turn up **Angle**.
+   The chalk stutters and draws a dotted line. Each dot is a hit.
+3. Choose **Dots** to fit two, three, four, six or eight hits into a beat.
+   On a phone, look under **More**. **Ruler** pulls the taps toward sixteenth notes.
 4. Take the pencil for a hi-hat or the marker for a bird. **Squeal** sets how loud it can get.
 5. Under **Use it**, send the hits to a drum track or the height of the stroke to a synth’s filter cutoff.
 
@@ -704,14 +553,15 @@ A script uses [the insert commands](ref/cmd-insert.md).
 
 To finish a level:
 
-1. Open **Stoats** and choose a level from the menu at the left.
-2. Press **The pattern** to hear how it goes.
-3. Press **Yours** to hear what is there now.
+1. Under **Learn**, open **Composition** and choose **Rhythm**.
+   Choose **Stoats**. Choose a level from the menu at the left.
+2. Press **Listen** to hear how it goes.
+3. Press **Mine** to hear what is there now.
 4. Choose what is in your hand, such as **Hit** or **Soft**.
 5. Tap a pace on a path to put it down. Tap the same thing again to take it away.
    The words above the hill count what is right, missing and extra.
 6. If you are stuck, press **Hint**. The second hint says where.
-7. Press **Keep it** to give the beat a track of its own in the song.
+7. Press **Keep in the song** to give the beat a track of its own in the song.
 
 Table: What you see and what it is in the pattern
 
@@ -766,16 +616,17 @@ On **SONG** and **FILE**, **PLAY** plays the whole piece. On **NOTES** and **SOU
 
 To write a piece and put it in a song:
 
-1. Open Stellate 85 from **Things to play with**.
+1. Open **Racks**. Under **Classics**, choose the second *Stellate 85* entry.
+   You can also [open the studio here](#lab:stellate-85/in).
    The blue screen opens with a demo.
 2. Click **FILE**, and choose **NEW PIECE** in the list.
    The four tracks are empty.
-3. Press 2.
-   The notes of **CHIP** appear, with an empty grid.
+3. Choose **NOTES** or press 2.
+   The grid for the first track, *CHIP*, is empty.
 4. Click in the grid to add notes. A drag sets the length of a note.
-5. Click **DRUMS** to add hits in the same way.
+5. Select the fourth track, *DRUMS*, to add hits in the same way.
 6. Press Space to hear the pattern.
-7. Press 3.
+7. Choose **SOUND** or press 3.
    The eight digits of the sound appear. Drag a row of squares to change one.
 8. Click **FILE**, and choose **KEEP IN SONG** in the list.
    Four tracks are added to the open song. They play the pattern at the tempo of that song.

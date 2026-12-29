@@ -185,6 +185,7 @@ public:
         if (b.sore > 24) { b.off = std::max(b.off, p.z > 88 ? int(NECK) : int(NO_BELL)); b.sore = 0; }
     }
     void hand(World& w, Touch what, int, float at, float how) override { if (what == HIT) hit(w, 120, 30 + 370 * how * how, 1 - at, 0.10f, 0); }
+    void transmitted(World&, const Blow& q, float dv) override { horn.bore.jar(q,dv); }
     bool struck(World& w, const Blow& q) override {
         if (q.with == WRENCH) return true;
         const Vec p = w.me().local(q.met.at);

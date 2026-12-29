@@ -67,9 +67,18 @@ void Looper::reset() {
     for (Loop& l : L) {
         l.state = LP_EMPTY; l.pend = -1; l.len = 0; l.steps = 0; l.job = -1; l.peak = 0; l.pos = 0; l.inputPeak = 0; l.captureSteps = 0;
         l.rev = l.free = l.oneBar = l.waitStart = false;
+        l.internal = l.armBar = false;
+        l.level = l.fade = 1;
+        l.track = -1;
+        l.gainL = l.gainR = l.wet = l.monitorL = l.monitorR = -1;
+        l.listen = l.live = l.lastL = l.lastR = 0;
+        l.playedL = l.playedR = l.release = 0;
+        l.start16 = l.recAt = l.headOffset = 0;
+        l.headRate = 1;
         resetUndo(l, false);
         ++l.ver;
     }
+    monitor = false;
     tempoReq = 0;
 }
 
@@ -80,6 +89,7 @@ bool Looper::hasContent() const {
 
 bool Looper::active() const {
     if (tempoReq > 0 || monitor) return true;
+    for (const Loop& l : L) if (l.live > 0 || l.listen > 0 || l.release > 0) return true;
     for (const Loop& l : L) if (l.buf != nullptr && (l.state != LP_EMPTY || l.job >= 0)) return true;
     return false;
 }
@@ -207,6 +217,10 @@ bool Looper::act(int k, int a, bool playing, bool canFree, double sr, bool inter
         flags(l);
         return false;
     case LA_CLEAR:
+        if (l.state == LP_PLAY || l.state == LP_DUB) l.release = 1;
+        l.captureSteps = 0;
+        l.armBar = false;
+        l.peak = l.pos = l.inputPeak = 0;
         l.state = LP_EMPTY; l.pend = -1; l.len = 0; l.steps = 0; l.job = -1;
         l.rev = l.free = l.oneBar = l.waitStart = false;
         resetUndo(l, false);
@@ -281,6 +295,7 @@ bool Looper::load(int k, const int16_t* pcm, long frames, double steps, double a
     Loop& l = L[k];
     if (l.buf == nullptr || pcm == nullptr || frames <= 0 || frames > l.cap || steps < 1) return false;
     std::memcpy(l.buf, pcm, size_t(frames) * 2 * sizeof(int16_t));
+    l.release = 0;
     l.len = frames; l.steps = steps;
     l.headRate = 1; l.headOffset = 0;
     l.start16 = std::isfinite(at) ? at : 0;
@@ -296,7 +311,7 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
     rate = c.sr;
     for (int k = 0; k < numLoops; ++k) {
         const auto& bus = c.bus[k];
-        if (bus.active != c.lossPass) continue;
+        if (!c.wetL && bus.active != c.lossPass) continue;
         Loop& l = L[k];
         // Undo or song replacement can remove a route during recording. Do not
         // change recording sources under a running head, especially to the mic.
@@ -315,7 +330,7 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
         float* oR = outR[k];
         const float* left = bus.active ? bus.left : inL;
         const float* right = bus.active ? bus.right : inR;
-        const double late = bus.active ? 0 : c.late16;
+        const double late = bus.active ? c.busLate16 : c.late16;
         // Pivot the new slope at the current read head. Changing speed
         // mid-turn must not seek or invalidate the pass under construction.
         const double speed = bus.active && bus.copy.medium == 1 ? bus.copy.tape.playback * .01 : 1.;
@@ -337,19 +352,58 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
         const double edge = c.playing ? frame(edgeAt) : -1;
         double end = l.captureSteps ? frame(l.recAt + l.captureSteps) : -1;
         if (!bus.active) l.inputPeak = 0;
-        if (!l.buf && !bus.active) continue;
+        const bool live = !bus.active && monitor && c.sel == k;
+        if (!l.buf && !bus.active && !live && !l.live && !l.listen && !l.release) continue;
+        const float step = float(200 / c.sr);
+        const auto glide = [step](float& x, float to) {
+            x = x < 0 ? to : x + std::clamp(to - x, -step, step);
+        };
+        const float level = bus.silent ? 0.f : l.level;
         for (int i = 0; i < c.n; ++i) {
             float xl = left ? left[i] : 0.f, xr = right ? right[i] : xl;
+            glide(l.gainL, level * bus.gainL);
+            glide(l.gainR, level * bus.gainR);
+            glide(l.wet, bus.active ? 1.f : 0.f);
+            glide(l.monitorL, bus.silent ? 0.f : bus.gainL);
+            glide(l.monitorR, bus.silent ? 0.f : bus.gainR);
+            glide(l.listen, bus.monitor ? 1.f : 0.f);
+            glide(l.live, live ? 1.f : 0.f);
             if (bus.active) {
                 if (!std::isfinite(xl)) xl = 0;
                 if (!std::isfinite(xr)) xr = 0;
                 input = std::max(input, std::max(std::fabs(xl), std::fabs(xr)));
-                if (bus.monitor && !bus.silent) {
-                    oL[i] += std::clamp(xl, -1.f, 1.f) * l.level;
-                    oR[i] += std::clamp(xr, -1.f, 1.f) * l.level;
-                }
-                if (!l.buf) continue;
+                l.lastL = std::clamp(xl, -1.f, 1.f);
+                l.lastR = std::clamp(xr, -1.f, 1.f);
             }
+            if (l.live) {
+                const float micL = inL ? inL[i] : 0;
+                oL[i] += micL * l.live;
+                oR[i] += (inR ? inR[i] : micL) * l.live;
+            }
+            // A disconnected bus fades its last monitored pair without
+            // writing it to the take. Playback level never trims the input.
+            if (l.listen) {
+                (c.monitorL ? c.monitorL : oL)[i] += l.lastL * l.listen * l.monitorL;
+                (c.monitorR ? c.monitorR : oR)[i] += l.lastR * l.listen * l.monitorR;
+            }
+            const auto play = [&](float left, float right) {
+                const float wet = c.wetL ? l.wet : 0;
+                oL[i] += left * (1 - wet);
+                oR[i] += right * (1 - wet);
+                if (wet) {
+                    c.wetL[i] += left * wet;
+                    c.wetR[i] += right * wet;
+                }
+            };
+            // CLEAR invalidates the take immediately. Release just the last
+            // audible pair into the delay line, even if the buffers are gone.
+            if (l.release > 0) {
+                glide(l.release, 0);
+                play(l.playedL * l.release, l.playedR * l.release);
+            } else {
+                l.playedL = l.playedR = 0;
+            }
+            if (!l.buf) continue;
             if (l.state == LP_REC && l.captureSteps && c.playing && i >= end) {
                 endRec(l, l.len, l.captureSteps, l.pend >= 0 ? l.pend : LP_PLAY);
                 l.captureSteps = 0;
@@ -431,10 +485,9 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
                 vr += (old(1) - vr) * w;
                 l.memory.fadeStep();
             }
-            if (!bus.silent && !bus.monitor) {
-                oL[i] += vl * l.level;
-                oR[i] += vr * l.level;
-            }
+            l.playedL = vl * (1 - l.listen) * l.gainL;
+            l.playedR = vr * (1 - l.listen) * l.gainR;
+            play(l.playedL, l.playedR);
             pk = std::max(pk, std::max(std::fabs(vl), std::fabs(vr)) * l.level);
             if (l.state == LP_DUB) { // ---- the layer: the frame under it faded, the input added (its old value kept for UNDO)
                 long w = fr < 0.5f ? f0 : f1;
@@ -464,12 +517,7 @@ void Looper::process(const Ctx& c, const float* inL, const float* inR, float* co
         } else if (l.state == LP_REC && !l.free && c.playing) l.pos = 0;
         else if (l.state != LP_STOP) l.pos = 0;
     }
-    // ---- MONITOR: the input through the selected loop's route (a track's span: its inserts, strip and PDC; or the master's)
-    if (!c.lossPass && monitor && inL != nullptr && c.sel >= 0 && c.sel < numLoops && !c.bus[c.sel].active) {
-        float* oL = outL[c.sel];
-        float* oR = outR[c.sel];
-        for (int i = 0; i < c.n; ++i) { oL[i] += inL[i]; oR[i] += inR != nullptr ? inR[i] : inL[i]; }
-    }
+
 }
 
 void Looper::status(LoopStatus* out) const {

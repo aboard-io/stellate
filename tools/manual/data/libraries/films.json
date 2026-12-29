@@ -1,0 +1,176 @@
+{
+ "about": "Print patterns to tape, arrange their playback and draw a film to go with them.",
+ "functions": {
+  "loops": {
+   "about": "Builds a rack for tape studies.",
+   "params": {
+    "t": "First track",
+    "studies": "Study rows"
+   },
+   "example": "use \"films\"\nloops(2, [])"
+  },
+  "found": {
+   "about": "Prepares a track for a recorded sound.",
+   "params": {
+    "t": "Track number",
+    "name": "Track title",
+    "gain": "Gain in dB"
+   },
+   "example": "use \"films\"\nfound(2,\"Metal\",6)"
+  },
+  "metal": {
+   "about": "Writes a pair of ringing metal notes.",
+   "params": {
+    "t": "Track number"
+   },
+   "example": "use \"films\"\nmetal(2)"
+  },
+  "sweep": {
+   "about": "Writes a rising tone.",
+   "params": {
+    "t": "Track number"
+   },
+   "example": "use \"films\"\nsweep(2)"
+  },
+  "pulses": {
+   "about": "Writes five bursts of noise.",
+   "params": {
+    "t": "Track number"
+   },
+   "example": "use \"films\"\npulses(2)"
+  },
+  "printed": {
+   "about": "Records the second bar of a track to tape.",
+   "params": {
+    "t": "Track number"
+   },
+   "why": "Printing the tape needs a running audio renderer. In a song, play the source track before printing its second bar."
+  },
+  "deck": {
+   "about": "Adds an audio track and returns its number.",
+   "params": {
+    "name": "Track title"
+   },
+   "example": "use \"films\"\nsay deck(\"Tape\")"
+  },
+  "echo": {
+   "about": "Adds Delaylab to the tape tracks.",
+   "params": {
+    "decks": "Track numbers",
+    "time": "Delay setting",
+    "feedback": "Feedback amount",
+    "level": "Return level"
+   },
+   "example": "use \"films\"\necho([deck(\"Tape\")],40,30,20)"
+  },
+  "tape": {
+   "about": "Places a recording on a deck.",
+   "params": {
+    "t": "Deck track",
+    "media": "Recording ID",
+    "name": "Clip name",
+    "bar": "Bar from zero",
+    "steps": "Length in sixteenths",
+    "s": "Playback settings"
+   },
+   "example": "use \"films\"\ntrack.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nlet id = song.tracks[7].clips[0].media\ntape(deck(\"Tape\"), id,\"Strike\",0,16,{late:0,speed:1,copies:1,level:75,fade:0.1})"
+  },
+  "score": {
+   "about": "Arranges tape cues in order.",
+   "params": {
+    "decks": "Track numbers",
+    "tapes": "Recording, name and length rows",
+    "bars": "Bars per cue",
+    "cues": "Tape index, speed, copies, level, reverse and offset per deck",
+    "fade": "Final fade in seconds"
+   },
+   "example": "use \"films\"\ntrack.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nlet id = song.tracks[7].clips[0].media\nscore([deck(\"Tape\")],[[id,\"Strike\",16]],1,[[[0,1,1,75,false,0]]],0.1)"
+  },
+  "found_sounds": {
+   "about": "Records metal, a sweep and pulses for the tape score.",
+   "params": {
+    "t": "First track"
+   },
+   "why": "Printing the tape needs a running audio renderer. In a song, play the source track before printing its second bar."
+  },
+  "negative": {
+   "about": "Makes a strip of rotating shapes.",
+   "params": {
+    "k": "Strip number from zero",
+    "bg": "Background color",
+    "s": "Shape and rotation settings"
+   },
+   "example": "use \"films\"\nsay negative(0,\"black\",{count:1,gap:4,wide:20,tilt:0,turn:90,kind:\"BOX\",style:0,colour:\"red\"})"
+  },
+  "strip": {
+   "about": "Loops part of a negative.",
+   "params": {
+    "k": "Negative index",
+    "frames": "Frames to repeat"
+   },
+   "example": "use \"films\"\nsay strip(0,16)"
+  },
+  "mark": {
+   "about": "Draws a stroke on one frame.",
+   "params": {
+    "f": "Frame number",
+    "tool": "Drawing tool",
+    "wide": "Line width",
+    "xs": "Horizontal positions",
+    "ys": "Vertical positions"
+   },
+   "example": "use \"films\"\nsay mark(1,\"pen\",2,[0,10],[4,12])"
+  },
+  "drawn_line": {
+   "about": "Draws a vertical stroke.",
+   "params": {
+    "f": "Frame number",
+    "tool": "Drawing tool",
+    "wide": "Line width",
+    "x": "Horizontal position from 0 to 384"
+   },
+   "example": "use \"films\"\nsay drawn_line(1,\"pen\",2,80)"
+  },
+  "contact": {
+   "about": "Prints one strip over another.",
+   "params": {
+    "s": "Strips, light, alignment and scratches"
+   },
+   "example": "use \"films\"\nsay contact({a:[0,16],b:[1,16],light:50,how:0,across:0,marks:[],late:[]})"
+  },
+  "fault": {
+   "about": "Adds a repeating tear to the picture.",
+   "params": {
+    "how": "Tear type",
+    "amount": "Strength",
+    "drive": "Trigger",
+    "chance": "Random seed"
+   },
+   "example": "use \"films\"\nsay fault(0,50,\"BEAT\",1)"
+  },
+  "words": {
+   "about": "Sets a title and subtitle over a dark band.",
+   "params": {
+    "title": "Heading",
+    "line": "Subtitle",
+    "colour": "Text color",
+    "wide": "Width in percent",
+    "at": "Start",
+    "long": "Duration",
+    "fade": "Fade length"
+   },
+   "example": "use \"films\"\nsay words(\"Rain\",\"Take one\",\"white\",80,0,4,1)"
+  },
+  "still": {
+   "about": "Returns a fixed position for the whole shot.",
+   "params": {
+    "x": "Center across",
+    "y": "Center down",
+    "w": "Width",
+    "h": "Height",
+    "opacity": "Opacity"
+   },
+   "example": "use \"films\"\nsay still(50,50,30,30,100)"
+  }
+ }
+}

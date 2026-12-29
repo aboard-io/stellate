@@ -5,12 +5,12 @@
 import assert from 'node:assert/strict';
 import { readFile, writeFile } from 'node:fs/promises';
 
-const source = new URL('./model-lab-voices.json', import.meta.url);
+import { modelVoices } from './model-zones.mjs';
 const output = new URL('../src/stellate88/ModelVoices.inc', import.meta.url);
-const models = JSON.parse(await readFile(source, 'utf8'));
-const nativeTypes = new Set(['PIANO', 'BRASS', 'WIND', 'PHYS', 'STRUCK', 'GUITAR', 'DRUM']);
+const models = await modelVoices();
+const nativeTypes = new Set(['PIANO', 'BRASS', 'WIND', 'PHYS', 'STRUCK', 'GUITAR', 'DRUM', 'NET', 'BUILT']);
 const fields = new Set(['pos', 'posY', 'posZ', 'damp', 'snap', 'detune', 'sub', 'dens', 'cons', 'breath',
-  'fine', 'pan', 'vel', 'patch.slop', 'patch.level', 'patch.width', 'patch.player', 'patch.handling']);
+  'fine', 'pan', 'vel', 'level', 'patch.slop', 'patch.level', 'patch.width', 'patch.player', 'patch.handling']);
 const quote = JSON.stringify;
 const literal = value => {
   const text = quote(value);
@@ -29,6 +29,10 @@ for (const id of Object.keys(models).sort()) {
   assert(Number.isInteger(wave) && wave >= 0 && spec.voice.type === type && spec.voice.wave === wave, id);
   const patch = { ...spec.patch };
   const voice = { ...spec.voice };
+  if (spec.second) {
+    assert(nativeTypes.has(spec.second.type) && spec.second.unison === 1, id);
+    voice.second = { ...spec.second };
+  }
   assert((voice.unison ?? 1) === 1 && !voice.fb && !voice.chorus && !voice.out, id);
   for (const field of ['ops', 'algo', 'n9Mat', 'n9Input']) assert(!(field in patch), `${id}.${field}`);
 
@@ -37,17 +41,24 @@ for (const id of Object.keys(models).sort()) {
   for (const control of Object.keys(spec.bindings).sort()) {
     const target = spec.bindings[control];
     const path = `${id}.${control}`;
-    assert(fields.has(target) && !targets.has(target), path);
+    const rack = /^rack\.[0-9]$/.test(target);
+    const second = target.startsWith('second.');
+    const key = target.split('.').at(-1);
+    assert(!targets.has(target), path);
+    if (second) assert(voice.second, path);
+    if (rack) assert((type === 'NET' || voice.inst?.zones) && patch.rack[+key] === defaults[control], path);
+    else assert(fields.has(second ? key : target), path);
     targets.add(target);
     const [low, high] = limits[control];
     const value = defaults[control];
     assert([low, value, high].every(Number.isFinite) && low <= value && value <= high, path);
     const isPatch = target.startsWith('patch.');
-    const key = isPatch ? target.slice(6) : target;
+    const source = second ? voice.second : isPatch ? patch : voice;
     // These include values omitted from the compact voice, such as zero
     // strike position. Some models have different generic engine defaults.
-    (isPatch ? patch : voice)[key] = value;
-    bindings.push(`    {${quote(control)}, ${quote(key)}, ${low}, ${high}, ${isPatch}},`);
+    if (!rack) source[key] = value;
+    const kind = rack ? 'Rack' : second ? 'Second' : isPatch ? 'PatchField' : 'First';
+    bindings.push(`    {${quote(control)}, ${quote(key)}, ${low}, ${high}, ${kind}},`);
   }
   rows.push(`    {${quote(id)}, ${quote(family)},\n     ${literal(patch)},\n     ${literal(voice)}, ${first}, ${bindings.length - first}},`);
 }

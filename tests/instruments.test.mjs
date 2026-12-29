@@ -30,7 +30,7 @@ for (const [name, path] of instruments) {
   if (filter && ![name, spec.family].includes(filter)) continue;
   found = true;
   const local = new URL('../' + path.replace(/[^/]+$/, 'test.mjs'), import.meta.url);
-  const { stock } = existsSync(local) ? await import(local) : {};
+  if (existsSync(local)) await import(local);
   if (!spec.voices) continue;
   test(name + ' joins, moves and fits one body', () => {
     const id = name + '-study';
@@ -77,11 +77,13 @@ for (const [name, path] of instruments) {
   }
 
   if (spec.stroke) continue;
-  test(name + ' matches the unhurt fit sample for sample', async () => {
-    const spec = assemble(stock ? stock(readParts(name)) : readParts(original));
+  if (spec.family === 'upright') continue; // Its scale and rendered fundamental are tested in its own module.
+  test(name + ' maps every stock voice to its original patch', async () => {
+    const spec = assemble(readParts(original));
     assert(spec.voices.every(v => v.ratio === 1));
     const title = spec.name.replaceAll('-', ' ');
     const patch = library.named(presets, title + ', model')?.patch ??
+      presets.find(q => q?.name?.toLowerCase().replaceAll('-', ' ') === title + ', model')?.patch ??
       library.named(pads, title);
     const mapped = performance(spec, 64).patch;
     // Compare every mapped resonator with the fit, then render the public instrument

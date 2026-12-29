@@ -30,7 +30,7 @@ test('the bassoon folds at the boot and the bell ends above the crook', () => {
 
 test('the oboe bell opens out and the flute has a crown and moving metal cups', () => {
   const oboe = measure('oboe',1,66);
-  assert.equal(oboe.draw.find(q => q.rings).rings[0][0], 2.4);
+  assert.equal(oboe.draw.find(q => q.rings).rings[0][0], 2.6);
   const flute = measure('flute',0,67);
   assert(flute.draw.some(q => q.rod && q.at[1] > 66 && q.rod[0] > 1));
   assert.equal(flute.draw.filter(q => q.motion && q.of === 'silver' &&

@@ -1,0 +1,413 @@
+{
+  "bars": [
+    {
+      "of": "aluminium",
+      "length": 0.37,
+      "height": 0.013,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.3607014057945368,
+      "height": 0.012916666666666667,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.35163649768150035,
+      "height": 0.012833333333333332,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.34279940281725557,
+      "height": 0.01275,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.3341843959505724,
+      "height": 0.012666666666666666,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.3257858957134313,
+      "height": 0.012583333333333334,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.31759846100504613,
+      "height": 0.012499999999999999,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.30961678746676086,
+      "height": 0.012416666666666666,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.3018357040455378,
+      "height": 0.012333333333333333,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.29425016964380873,
+      "height": 0.01225,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.28685526985352094,
+      "height": 0.012166666666666666,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.2796462137722601,
+      "height": 0.012083333333333333,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.2726183308993886,
+      "height": 0.012,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.26576706811018835,
+      "height": 0.011916666666666666,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.2590879867060469,
+      "height": 0.011833333333333333,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.25257675953877673,
+      "height": 0.01175,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.24622916820720392,
+      "height": 0.011666666666666665,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.24004110032421064,
+      "height": 0.011583333333333333,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.2340085468524601,
+      "height": 0.0115,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.22812759950707862,
+      "height": 0.011416666666666667,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.2223944482236117,
+      "height": 0.011333333333333334,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.21680537868961375,
+      "height": 0.01125,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.21135676993827188,
+      "height": 0.011166666666666667,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.20604509200250587,
+      "height": 0.011083333333333334,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.20086690362802306,
+      "height": 0.011,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.19581885004384778,
+      "height": 0.010916666666666667,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.1908976607888797,
+      "height": 0.010833333333333334,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.18610014759307444,
+      "height": 0.01075,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.18142320231187226,
+      "height": 0.010666666666666666,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.1768637949125378,
+      "height": 0.010583333333333333,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.1724189715111055,
+      "height": 0.0105,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.1680858524586593,
+      "height": 0.010416666666666668,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.16386163047570682,
+      "height": 0.010333333333333333,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.15974356883343885,
+      "height": 0.01025,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.15572899958069664,
+      "height": 0.010166666666666668,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.1518153218154976,
+      "height": 0.010083333333333333,
+      "head": "yarn"
+    },
+    {
+      "of": "aluminium",
+      "length": 0.148,
+      "height": 0.01,
+      "head": "yarn"
+    }
+  ],
+  "pipes": [
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    },
+    {
+      "of": "aluminium",
+      "opening": 0.0202,
+      "length": 0.58
+    }
+  ]
+}

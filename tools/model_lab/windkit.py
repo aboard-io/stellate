@@ -211,11 +211,11 @@ def job(args):
     return out
 
 
-def tasks():
+def tasks(files=None):
     t = []
     W, F, O = REF / 'winds-iowa', REF / 'flutes-reeds', REF / 'organs'
     def iowa(inst, d, pat):
-        for p in sorted(d.glob('*.aif*')):
+        for p in sorted(matching(files, d, '*.aif*')):
             m = re.fullmatch(pat + r'\.(pp|mf|ff)\.([A-G][b#]?\d(?:[A-G][b#]?\d)?)\.aiff?', p.name)
             if m: t.append((p, m[1], 'run', run_keys(m[2]), inst))
     iowa('soprano', W / 'dynamics', r'SopSax\.NoVib'); iowa('alto', W / 'dynamics', r'AltoSax\.NoVib')
@@ -226,9 +226,9 @@ def tasks():
     iowa('oboe', F / 'oboe-iowa/dynamics', 'oboe'); iowa('bassoon', F / 'bassoon-iowa/dynamics', 'Bassoon')
     iowa('flutevib', F / 'flute-iowa/dynamics', r'flute\.vib')
     def single(inst, d, pat, dyn='mf', up=12):
-        for p in sorted(d.glob('*.wav')):
+        for p in sorted(matching(files, d, '*.wav')):
             m = re.search(pat, p.name)
-            if m and p.stat().st_size > 1000: t.append((p, dyn, 'one', key_of(m[1]) + up, inst))
+            if m and (p.stat().st_size if files is None else files[p]) > 1000: t.append((p, dyn, 'one', key_of(m[1]) + up, inst))
     note = r'_([A-G]#?\d)_'
     for a, b in (('sopranorecorder', 'soprano'), ('altorecorder', 'alto'), ('tenorrecorder', 'tenor'), ('bassrecorder', 'bass')):
         single(a, F / f'baroque-{b}-recorder-vcsl/Sustain', note)
@@ -236,7 +236,7 @@ def tasks():
     single('ocarina2', F / 'ocarina-typical-vcsl/Sustains/Sus', note)
     single('piccolo', F / 'piccolo-vsco2/Sus', note)
     single('tenor', F / 'tenorsax-vcsl/Non-Vibrato', r'_([A-G]#?\d)_vl2', 'mf'); single('tenor', F / 'tenorsax-vcsl/Non-Vibrato', r'_([A-G]#?\d)_vl3', 'ff')
-    for p in sorted((F / 'bari-mtg-wav').glob('bar_[pmf]_*.wav')):  # (numbered up the keys from concert C2)
+    for p in sorted(matching(files, F / 'bari-mtg-wav', 'bar_[pmf]_*.wav')):  # (numbered up the keys from concert C2)
         d, i = p.stem.split('_')[1:]
         t.append((p, {'p': 'pp', 'm': 'mf', 'f': 'ff'}[d], 'one', 35 + int(i), 'baritone'))
     for n in ('special20-c', 'special20-f', 'super64'):
@@ -248,25 +248,25 @@ def tasks():
     single('harmonium', O / 'harmonium-euterpea/euterpea harmonium/Samples', r'Harmonium_([A-G]#?\d)\.', up=12)  # (named an octave low: only their even harmonics sound)
     for d in ('pp', 'mf', 'ff'):
         single('accordion', O / 'accordion-tinysol/Keyboards/Accordion/ordinario', rf'Acc-ord-([A-G]#?\d)-{d}-(?:N|alt1)-N', d, 0)
-    # (recordings kept anywhere else, never in the repository: S88_REF_EXTRA/<instrument>/<key>_<pp|mf|ff>.wav)
-    X = os.environ.get('S88_REF_EXTRA')
-    for p in sorted(Path(X).glob('*/*.wav')) if X else ():
-        m = re.fullmatch(r'(\d+)_(pp|mf|ff)', p.stem)
-        if m: t.append((p, m[2], 'one', int(m[1]), p.parent.name))
-    # Philharmonia's archive, unpacked once: cor anglais, contrabassoon
-    P = Path.home() / 'Library/Caches/Stellate/Philharmonia'
-    for z, inst in (('cor anglais', 'englishhorn'), ('contrabassoon', 'contrabassoon')):
-        d = WORK / 'phil' / inst
-        if not d.exists() and (P / (z + '.zip')).exists():
-            d.mkdir(parents=True); subprocess.run(['unzip', '-qj', str(P / (z + '.zip')), '-d', str(d)], check=True)
-        for p in sorted(d.glob('*.mp3')):
-            m = re.fullmatch(r'[\w-]+?_([A-G]s?\d)_(1|15|long)_(pianissimo|piano|mezzo-forte|forte|fortissimo)_normal\.mp3', p.name)
-            if m: t.append((p, {'pianissimo': 'pp', 'piano': 'pp', 'mezzo-forte': 'mf', 'forte': 'ff', 'fortissimo': 'ff'}[m[3]], 'one', key_of(m[1].replace('s', '#')), inst))
+    # Keep this experiment on its registered split. The separately authorized
+    # Philharmonia archives remain credited for the historical fit.
+    if os.environ.get('S88_REF_EXTRA'):
+        raise ValueError('Unregistered wind folder. Use the source ledger.')
     return t
 
 
+def matching(files, folder, pattern):
+    """Run task selectors on disk or against a ledger of absolute paths and sizes."""
+    if files is None:
+        return folder.glob(pattern)
+    return (p for p in files if p.parent == folder and p.match(pattern))
+
+
 def refs(rebuild=False):
-    p = WORK / 'refs.pkl'
+    if os.environ.get('S88_REF_EXTRA'):
+        raise ValueError('Unregistered wind folder. Use the source ledger.')
+    WORK.mkdir(parents=True,exist_ok=True)
+    p = WORK / 'refs-open.pkl'
     if p.exists() and not rebuild: return pickle.load(open(p, 'rb'))
     with ProcessPoolExecutor(6) as ex: r = [n for l in ex.map(job, tasks()) for n in l]
     q = p.with_suffix('.tmp')

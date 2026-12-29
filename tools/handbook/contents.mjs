@@ -3,7 +3,7 @@ import { parser } from './markdown.mjs';
 
 // The links a reader sees also describe the reading order. Derive labels after
 // localization so the sidebar, the search results and the chapter agree.
-export function readingOrder(pages, manual) {
+export function readingOrder(pages, manual, labels) {
   const contents = pages.get('contents');
   const pending = new Map([...pages.values()].filter(page => page.group === 'Engineering' || page.group === 'Manual')
     .map(page => [page.source, page]));
@@ -26,10 +26,13 @@ export function readingOrder(pages, manual) {
   }
   const paths = new Map([...pending.keys()].filter(file => file.startsWith('ui/docs/'))
     .map(file => [posix.basename(file, '.md'), file]));
-  for (const { name, group } of manual) {
+  for (const { name, part } of manual) {
     const source = paths.get(name);
-    take(source, group, pending.get(source)?.title);
+    const label = labels['part-' + part];
+    if (!source) throw new Error('Missing manual chapter ' + name + '. Check ui/docs/book.json and run npm run manual.');
+    if (!label) throw new Error('Add part-' + part + ' to docs/handbook/locales/en/reader.ftl.');
+    take(source, label, pending.get(source)?.title);
   }
-  if (pending.size) throw new Error('Chapter absent from contents: ' + [...pending.keys()].join(', '));
+  if (pending.size) throw new Error('Add a chapter link in docs/handbook/contents.md or list the manual page in ui/docs/book.json: ' + [...pending.keys()].join(', '));
   return order;
 }

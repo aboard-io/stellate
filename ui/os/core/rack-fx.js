@@ -18,8 +18,8 @@ const root = /** @type {Any} */ (typeof window !== 'undefined' ? window : global
 const M = () => root.S88, MC = () => root.S88Micro, S = () => root.S88Racks;
 /** a slot is ten nanoseconds a sample: an effect of eight is heavy, and a track runs four (as in UnitFx.h) */
 const HEAVY = 8, MOST = 4, JACKS = 8;
-const FULL = 'This rack has four heavy effects, Drone Labs or Fourth Hands, the most it can run. Take one out, or choose a lighter one';
-const CROWDED = 'The racks of this track have four heavy effects, Drone Labs or Fourth Hands, the most a track can run. Take one out, or choose a lighter one';
+const FULL = 'This rack has four heavy effects, Drone Labs or Machine Builders, the most it can run. Take one out, or choose a lighter one';
+const CROWDED = 'The racks of this track have four heavy effects, Drone Labs or Machine Builders, the most a track can run. Take one out, or choose a lighter one';
 /** the shelves of the drawer, in their order, and the colour of the plates on each */
 const KINDS = /** @type {[string, string][]} */ ([
   ['space', '#27406b'], ['echo', '#3a5f73'], ['modulation', '#4d3f7a'], ['drive', '#a8472c'],

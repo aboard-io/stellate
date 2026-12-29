@@ -1,0 +1,6 @@
+fit woodwind shehnai
+tube bore of=grenadilla length=.280 bore=.004 outlet=.016 wall=.009
+bell flare after bore span=.076 rim=.0381 bead=.0014 wall=.0008
+reed cane after bore blades=2 staple=.040 length=.023 width=.008 wall=.00065
+windfinger hand after bore lift=.004
+bank hole vents after hand count=7 at=.070 endAt=.240 diameter=.005 endDiameter=.007

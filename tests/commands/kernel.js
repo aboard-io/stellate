@@ -76,7 +76,7 @@ module.exports = (H, assert) => {
     for (const [k, v] of Object.entries(M.patch({}))) { const n = S.patch.fields[k]; if (n && n.def !== undefined && typeof v !== 'object') assert.strictEqual(n.def, v, 'patch.' + k + ' default'); }
     for (const [k, v] of Object.entries(M.op({}))) { const n = S.op.fields[k]; if (n && n.def !== undefined && typeof v !== 'object' && k !== 'sample' && k !== 'engine') assert.strictEqual(n.def, v, 'op.' + k + ' default'); }
     // (a new voice is SUNG; a song saved with no engine named is from before SUNG and keeps the CUBE it was written on)
-    assert.strictEqual(M.op({}).engine, M.SUNG.woman, 'a new operator sings SUNG'); assert.strictEqual(S.op.fields.engine.def, 3, 'an old song\'s, the CUBE');
+    assert.strictEqual(M.op({}).engine, M.SUNG, 'a new operator sings SUNG'); assert.strictEqual(S.op.fields.engine.def, 3, 'an old song\'s, the CUBE');
   };
   T['schema: factory songs use current document and insert types'] = async () => {
     for (const f of SONGS) {
@@ -375,6 +375,39 @@ module.exports = (H, assert) => {
     } finally { Doc.load(original); }
   };
 
+  T['section.split: split chord, home, programs, transition and sticky survive in one undo'] = async () => {
+    const s=O.clone(M.initSong(1)), I={deg:'I',q:'MAJ',beats:6}, V={...I,deg:'V'};
+    s.progs=[{id:'p1',name:'P',chords:[I,V]}];
+    s.scenes=[{id:'s1',name:'A',pats:[0],prog:'p1'}];
+    s.sections=[{scene:'s1',bars:5,pc:[0],transition:{mode:'STUTTER',beat:12,beats:4}}];
+    s.tracks[0].stickies=[{id:'pump',amount:31,bar:.5,beats:5}];
+    Doc.load(s);
+    const before=O.clone(M.song), cut={k:0,at:1};
+    assert(C.when('section.split',cut),C.whyNot('section.split',cut));
+    await C.exec('section.split',cut);
+    const [a,b]=M.song.sections;
+    assert.equal(a.bars,1);
+    assert.deepEqual(a.pc,[0]); assert(!b.pc);
+    assert(!a.transition); assert.equal(b.transition.beat,8);
+    assert.deepEqual(M.song.tracks[0].stickies,s.tracks[0].stickies);
+    assert.deepEqual(M.song.progs[1].home,I);
+    assert.deepEqual(M.song.progs[1].chords,[{...I,beats:2},V,{...I,beats:4}]);
+    assert.deepEqual(S.validate(M.song),[]);
+    Doc.undo(); assert.deepEqual(M.song,before);
+    const full=O.clone(before);
+    while (full.progs.length<64) full.progs.push({...full.progs[0],id:'p'+(full.progs.length+1)});
+    Doc.load(full);
+    assert(!C.when('section.split',cut));
+    assert.match(C.whyNot('section.split',cut),/64 progressions/);
+    assert.match(C.whyNot('notation.repeat.set',{fromBar:1,toBar:1,times:2}),/64 progressions/);
+    assert.match(C.whyNot('notation.bar.insert',{at:1}),/64 progressions/);
+    assert.match(C.whyNot('notation.bar.remove',{at:1}),/64 progressions/);
+    assert.deepEqual(M.song.sections,full.sections);
+    Doc.load(before);
+    await C.exec('notation.bar.insert',{at:1,count:1});
+    assert.equal(M.song.progs.length,2);
+    assert.equal(E.sceneOf(M.song,1).prog,E.sceneOf(M.song,2).prog);
+  };
   T['section.remove: a section made with patterns of its own goes with them, and changes only what it says it may'] = () => {
     const C = window.S88C, start = V.clone(M.song), first = M.song.scenes.find(x => x.id === M.song.sections[0].scene), t = M.song.tracks.findIndex((x, i) => first.pats[i] >= 0 && x.patterns[first.pats[i]]), said = C.writeErrors.length;
     try {

@@ -3,6 +3,7 @@
 #include "EngineImpl.h"
 #include "Tables.h"
 #include "Hand.h"
+#include "StruckKeys.h"
 
 namespace s88 {
 
@@ -157,7 +158,11 @@ static void struckBy(kind::Ctl& c, const Op& o, const touch::Stroke& s) {
     const float k = c.touch, weak = s.turn;
     c.vel = strike(o, s, c.vel, k);
     c.pos = kind::clip(c.pos + k * (w->hard * s.hard + w->weakHard * weak), 0, 1);
-    c.posY = kind::clip(c.posY + k * (w->place * s.place + w->weakPlace * weak), 0, 1);
+    // A ten percent shift of the strike point on a string. Mallets
+    // already span more of the bar. A clockwork pin stays on its track.
+    const float place = struckkeys::carries(o)
+        ? std::max(.085f, w->place) : w->place;
+    c.posY = kind::clip(c.posY + k * (place * s.place + w->weakPlace * weak), 0, 1);
     c.loose = k * w->loose * (1 + .8f * s.wet);
     c.pairs = std::min(.3f, k * w->pairs);
     c.wet = std::min(1.f, k) * s.wet;
@@ -270,8 +275,8 @@ static void bowedBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float tim
     const bool one = which >= 0 && which < 4, upper = one && which < 3; // (upper: the violin, the viola and the cello)
     // Where a score asks a note to grow or to fade, the arm does that and wanders half as much: else one swell in four was lost in it.
     const float own = 1 - .5f * std::min(1.f, c.scored) * std::min(1.f, .4f * std::fabs(c.lean));
-    c.tilt = k * (.6f * h.push + 1.3f * s.hard - .4f * s.turn + (upper ? 6.f * own : 1.1f) * bow::restless(s.dice ^ 0x2b5u, (upper ? 1.6 : .9) * double(time)));
-    if (upper) c.posY = kind::clip(c.posY + k * .12f * own * bow::restless(s.dice ^ 0x2b9u, 1.45 * double(time)), 0, 1);
+    c.tilt = k * (.6f * h.push + 1.3f * s.hard - .4f * s.turn + (upper ? 2.4f * own : 1.1f) * bow::restless(s.dice ^ 0x2b5u, (upper ? 1.6 : .9) * double(time)));
+    if (upper) c.posY = kind::clip(c.posY + k * .045f * own * bow::restless(s.dice ^ 0x2b9u, 1.45 * double(time)), 0, 1);
     if (upper && time < .12f && fresh > 0) c.tilt += k * fresh * (1 - time / .12f) * (1 + 2 * touch::Dice(s.dice ^ 0x1f7u).throw_()); // (the bite: more or less of the top)
     c.tilt += 2.5f * c.sings; // (the tune is played nearer the bridge)
     // (what a bow that turns, and a hand that rocks, take from each or give it, dB: with it a hundred strokes are as loud as the bare string's)
@@ -279,6 +284,37 @@ static void bowedBy(kind::Ctl& c, const Op& o, const touch::Stroke& s, float tim
     c.air = dB(k * .6f * h.push);
     c.loud = dB((one ? k * GIVES[which] : 0.f) + (c.scored > 0 ? .5f * c.lean + c.scored * (one ? bow::even(which, c.note) : 0.f) : 0.f)
         + (upper ? k * fresh * (touch::comes(s, time, 9, c.brisk) + .6f * (c.vel - .6f)) : 0.f));
+}
+// Bow position follows the arm across pitches. Each player has a
+// preferred contact point and weight, drifting over several strokes.
+static void drawBow(kind::Ctl& c, const Gesture& g, const Op& o, float time) {
+    const uint32_t arm = g.arm ^ (uint32_t(int(o.pan) + 65) * 7919u);
+    const float habit = restless(arm, 0);
+    const float phrase = restless(arm ^ 0x149u, .32 * c.clock);
+    const float along = 2 * g.bowPosition(time) - 1;
+    const float k = std::min(c.player, 1.f);
+    const float u = g.length > 0 ? kind::clip(time / g.length, 0, 1) : 0;
+    const float attack = kind::clip(1 - time * 26, 0, 1);
+    const float bite = g.join == JOIN_STROKE ? kind::clip((c.vel - .62f) * 5, 0, 1) : 0;
+    const float spring = c.brisk;
+    const float arc = 4 * u * (1 - u);
+    const float speed = .08f * phrase - .06f * along + spring * (.23f * arc - .12f * u);
+    c.bowMotion *= 1 + k * (speed + bite * .22f * attack);
+    c.air *= 1 + k * speed;
+    // The bow lands already in motion. A change on the string has
+    // its own deceleration in the contact solver.
+    if (g.join == JOIN_LIFTED) c.bowMotion *= 1 + .4f * k * (1 - u);
+    c.posY = kind::clip(c.posY + k * (.028f * habit + .024f * phrase + .035f * along), 0, 1);
+    const float weight = .07f * habit - .09f * along + .06f * phrase;
+    c.grip = 1 + k * (weight + bite * .42f * attack + .16f * spring * arc);
+    // The hair rebounds while the finger still holds the pitch.
+    const float rebound = std::min(.085f, g.length * (.33f + .07f * habit + .04f * phrase));
+    const float leave = 1 - k * spring * rebound / std::max(.05f, g.length);
+    if (spring > 0 && u >= leave && g.length > 0) c.held = false;
+    if (spring > 0) {
+        const float lift = kind::clip(1 - (leave - u) * g.length / .012f, 0, 1);
+        c.grip *= 1 - .6f * lift;
+    }
 }
 static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& wind,const Gesture& g,
                     const Patch& patch,const float* lanes) {
@@ -291,9 +327,10 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& win
     c.handling=amount*patch.handling*.02f;
     const float time=c.now>g.start ? float((double(c.now-g.start))/c.sr) : 0;
     c.player=amount;
-    c.lifts=kind::clip(2*amount,0,1)*g.scored;
+    c.lifts=kind::clip(2*amount,0,1);
     c.previous=g.previous;
-    c.brisk=g.brisk();
+    c.brisk = onBow(o) ? g.brisk() : 0;
+    if (g.join != JOIN_LIFTED) c.brisk *= g.join == JOIN_STROKE ? .62f : .2f;
     c.connection=amount*g.connection;
     const float dt=p.seconds(c.now,c.sr);
     const float movement=g.previous<0 ? 0.f : kind::clip(float(std::abs(c.note-g.previous))/9.f,0,1);
@@ -317,7 +354,7 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& win
     } else if (const int bowed=o.type==OP_PHYS ? kind::bowedOf(o.wave) : -1; bowed>=0) {
         c.posY=kind::clip(c.posY+.026f*touch,0,1);
         c.pos=kind::clip(c.pos*(1+.21f*fittedOnset(kind::bowedLike(bowed))+.035f*touch-.075f*c.shift),0,1);
-        const auto h=bow::hold(bowed,kind::bowedLike(bowed),c.note,c.vel,c.seed,c.clock,time,amount,c.sings,g.connection);
+        const auto h=bow::hold(bowed,kind::bowedLike(bowed),c.note,c.vel,g.arm,c.clock,time,amount,c.sings,g.travel>0 ? g.connection : 0);
         c.bowMotion=h.speed;
         c.hz*=h.pitch;
     }
@@ -327,9 +364,12 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& win
         const float path=g.bowPath(time);
         const int pass=int(path);
         const float edge=std::min(path-float(pass),1-(path-float(pass)));
-        const float steady=kind::bowedOf(o.wave)>=0 ? c.bowMotion : 1.f;
-        c.bowMotion=steady*g.stroke*(pass%2 ? -1.f:1.f)*
-            (1-amount*(1-kind::clip(edge*45*(1+3.5f*g.brisk()),0,1)));
+        const bool solo = kind::bowedOf(o.wave) >= 0;
+        const float steady = solo ? c.bowMotion : 1.f;
+        const float near = solo && pass == 0 && g.travel == 0 && g.previous < 0 ?
+            std::min(1 - path, .002f + time * (.58f + .8f * c.brisk)) : solo && pass == 0 ? 1 - path : edge;
+        const float turn = kind::clip(near * (solo ? 100 : 45), 0, 1);
+        c.bowMotion = steady * g.stroke * (pass % 2 ? -1.f : 1.f) * (1 - std::min(1.f, amount) * (1 - turn));
     }
     if (o.type==OP_BUILT || o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_PHYS) {
         const float onset=std::max(0.f,1-time*22);
@@ -378,7 +418,11 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& win
         } else if (o.type==OP_PHYS && ((o.wave>=13 && o.wave<=15) || o.wave==kind::PHYS_MELODICA)) c.pos*=o.wave==14||o.wave==kind::PHYS_MELODICA?c.air:c.supply;
         if (c.touch>0 && o.type==OP_PHYS && kind::freeReed(o.wave)) reedsBy(c,o,wind,g.hit,time);
     }
-    if (c.touch>0 && onBow(o)) bowedBy(c,o,g.hit,time,g.travel>0 ? 0.f : 1-.6f*kind::clip((g.connection-.7f)*3.3f,0,1));
+    if (c.touch > 0 && onBow(o)) {
+        bowedBy(c, o, g.hit, time, g.travel > 0 ? 0.f : 1 - .6f * kind::clip((g.connection - .7f) * 3.3f, 0, 1));
+        if (!kind::pluckedSection(o.wave) && lanes[LD_BOW_SPEED] < 0 && lanes[LD_BOW_FORCE] < 0)
+            drawBow(c, g, o, time);
+    }
 }
 static void articulate(kind::Ctl& c, const Op& o, const float* lanes) {
     if (o.type == OP_PIANO || o.type == OP_GUITAR || o.type == OP_STRUCK || (o.type==OP_PHYS && kind::bowedOf(o.wave)>=0))
@@ -436,7 +480,7 @@ void Engine::tell(kind::Ctl& c, const Op& o, const Voice& v) const {
     c.over = overKey(v); // (every block: the second finger comes down, or goes, while the note sounds)
     const int i = int(c.now - sampleClock);
     c.wide = kind::ownsEnvelope(o.type) && (o.env.over || o.env.m.n > 0);
-    const Patch& p = patchOf(v); c.rack = v.fresh ? p.rack : v.rackNow;
+    const Patch& p = patchOf(v); c.rack = (v.fresh || o.type == OP_BUILT) ? p.rack : v.rackNow;
     int from = -1; for (size_t k = 0; k < size_t(numOps); ++k) if (&p.ops[k] == &o) { from = p.n9Input[k].track; c.look = looksAt(v, int(k)); }
     if (o.type == OP_NET && from >= 0 && i >= 0 && i + 16 <= tapFrames) c.side = &subTapBuf[(size_t(numBuses) + size_t(from)) * size_t(maxBlock) + size_t(i)];
 }
@@ -510,6 +554,9 @@ void Engine::kindStart(OpState& s, const Op& o, const Voice& v, int note, float 
         const uint32_t which = uint32_t(&s - v.ops) + 4 * uint32_t(v.pad + 1);
         c.who = diceAt(v.t, trk[size_t(v.t)].starts, 0x6E57u + uint32_t(note) + 128 * which) | 1u;
     }
+    // The track RNG also feeds control-rate modulators. A split host
+    // block must not change the next hair contact or pluck.
+    if (o.type == OP_PHYS && kind::woodOf(o.wave) >= 0) c.seed = c.who;
     c.soft = v.t >= 0 && v.t < numTracks ? trk[size_t(v.t)].soft : 0.f; // (THE PEDALS: the soft pedal as the note starts)
     c.pos = kind::clip(o.pos / 127, 0, 1);
     c.posY = kind::clip(o.posY / 127, 0, 1);

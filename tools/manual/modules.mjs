@@ -52,7 +52,7 @@ export function example(lib, fn, args, name, group, M) {
   const H = HOUSE(lib), call = 'let m = ' + callOf(fn, args, name), plain = M.jacks.filter(j => j.kind !== 'j');
   const key = (dir, best, any) => { const l = plain.filter(j => j.dir === dir).map(j => j.key), k = best.find(b => l.includes(b)) || (any && l[0]); return k && 'm.' + k; };
   const into = key('in', ['input', 'in1', 'a']), out = key('out', ['out', 'mix', 'low', 'out1', 'left', 'cv', 'steps', 'sine'], true); if (!out || !H.osc) return '';
-  const moves = /^(CONTROL|SEQUENCE|UTILITY|RANDOM)$/.test(group), l = ['use "' + H.use + '"', 'track.select t=2', H.open];
+  const moves = /^(CONTROL|SEQUENCE|UTILITY|RANDOM)$/.test(group), l = ['use "' + H.use + '"', 'track.select track=2', H.open];
   if (moves) l.push(H.osc, ...(into ? ['let slow = lfo4(r, "LFO")'] : []), call, H.way, ...(into ? [H.wire('slow.sine', into)] : []), H.wire(out, H.pitch), H.wire(H.saw, 'way.in1'));
   else if (/^(SOURCE|VOICE|MODEL)$/.test(group)) l.push(call, H.way, H.wire(out, 'way.in1'));
   else if (into) l.push(H.osc, call, H.way, H.wire(H.saw, into), H.wire(out, 'way.in1')); else return '';

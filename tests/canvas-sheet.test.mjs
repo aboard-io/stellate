@@ -15,7 +15,7 @@ run('hand.use',{preset:'chalk',fresh:true});
 run('hand.write',{t:A.hand.boards(M.song)[0],strokes:[[200,200,60,0,260,120,60,90]]});
 const strokes=Array.from({length:500},(_,i)=>K.stroke(0,[[i%80,4000+i*8,80],[i%80+4,4100+i*8,90]]));
 run('chalk.draw',{t:0,strokes});
-run('chalk.save',{t:0});
+assert(K.saved(M.song,0),'drawing already wrote the pattern');
 let resize, frame, playing=false, step=0, counts={}, menu;
 const count=k=>counts[k]=(counts[k]||0)+1;
 const noop=()=>{};
@@ -38,6 +38,8 @@ class El extends EventTarget {
   prepend(...kids){this.children.unshift(...kids);}
   append(...kids){ this.children.push(...kids.flat(Infinity).filter(Boolean)); }
   replaceChildren(...kids){this.children=[]; this.append(...kids);}
+  get textContent(){return this.children.map(c=>c.textContent??c).join('');}
+  set textContent(t){this.replaceChildren(t);}
   get lastChild(){return this.children.at(-1);}
   get firstChild(){return this.children[0];}
   setAttribute(k,v){ if(k==='style')Object.assign(this.style,v);else if(k.startsWith('data-'))this.dataset[k.slice(5)]=v;else this[k]=v; }
@@ -67,6 +69,11 @@ window.S88HandSheet.mount(el,{selectedTrack:()=>0});
 await new Promise(resolve=>setImmediate(resolve)); resize();
 const byClass=cls=>el.find(x=>x.class===cls), byKey=k=>el.find(x=>x.dataset.k===k);
 const sheet=byClass('hs-sheet');
+test('the sheet writes directly to clips',()=>{
+  assert(!byKey('save'));
+  assert(!C.get('chalk.save'));
+  assert(K.saved(M.song,0));
+});
 const fire=(node,type,props={})=>node.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{pointerId:5,clientX:80,clientY:78,pointerType:'mouse',button:0,...props}));
 test('500 marks, Paper and ten stationary-view frames',()=>{
   playing=true; frame(0); counts={};
@@ -113,7 +120,8 @@ test('capture rejected and lost before lift',()=>{
   const b=byKey('sticky-0');
   b.onpointerdown(pointer('pointerdown'));
   fire(b,'lostpointercapture');
-  fire(win,'pointermove',{clientX:124});fire(win,'pointerup',{clientX:124});
+  // Four bars fit the phone. Move one beat on the visible ruler.
+  fire(win,'pointermove',{clientX:101});fire(win,'pointerup',{clientX:101});
   assert.equal(M.song.tracks[0].stickies[0].bar,.25);
 });
 test('lost capture before a resize still permits lift, cancellation rolls back',()=>{
@@ -123,7 +131,7 @@ test('lost capture before a resize still permits lift, cancellation rolls back',
     const b=byKey('sticky-0');b.setPointerCapture=noop;
     b.onpointerdown(pointer('pointerdown',380));
     b.onlostpointercapture?.(pointer('lostpointercapture')); fire(b,'lostpointercapture');
-    fire(win,'pointermove',{clientX:424});fire(win,end,{clientX:424});
+    fire(win,'pointermove',{clientX:401});fire(win,end,{clientX:401});
     assert.equal(n().beats,end==='pointercancel'?4:5);
   }
   run('sticky.size',{i:0,t:0,beats:4});
@@ -280,7 +288,11 @@ test('duplicate chalk and follow the same track after a move and a deletion',()=
   chalk.onclick({currentTarget:chalk});
   menu[1].find(i=>i.label==='Duplicate chalk').go();
   const copy=M.song.tracks[+byClass('pl hw hs').dataset.track];
-  for(const k of ['patch','lock','stickies','chalk'])assert.deepEqual(copy[k],tr[k],k);
+  for(const k of ['patch','lock','stickies'])assert.deepEqual(copy[k],tr[k],k);
+  assert.deepEqual(copy.chalk.strokes,[]);
+  const music=track=>track.patterns.map(p=>p.notes.map(({ink,...n})=>n));
+  assert.deepEqual(music(copy),music(tr));
+  assert(!copy.patterns.some(p=>p.chalk||p.notes.some(n=>n.ink)));
   const box=byClass('pl hw hs');
   assert.equal(+box.dataset.track,1);
   run('track.move',{from:1,to:3});assert.equal(+box.dataset.track,3);
@@ -331,6 +343,7 @@ test('undo duplicate returns to the source Paper',()=>{
   byKey('close-paper').onclick();
 });
 test('plain menu leaves the range arrows to the browser',async()=>{
+  const mock=window.S88Plain;
   await import('../ui/kit/plain.js');
   const plain=globalThis.S88Plain;
   Object.assign(globalThis,{Node:El,innerHeight:800,innerWidth:390});
@@ -346,7 +359,7 @@ test('plain menu leaves the range arrows to the browser',async()=>{
       assert(fire(pop,'keydown',{key}),key);
       assert.equal(document.activeElement,slider);
     }
-  } finally { plain.closeMenu(); }
+  } finally { plain.closeMenu(); window.S88Plain=mock; }
 });
 test('loading another song keeps Canvas playback and export together',()=>{
   window.S88Doc.load(H.clone(M.song));
@@ -357,7 +370,7 @@ test('hidden sheet keeps its audition',()=>{
   document.hidden=true;
   try {
     const expected=K.played(M.song);
-    assert.notDeepEqual(expected.tracks,M.song.tracks);
+    assert.equal(expected,M.song,'hidden Canvas plays the same document');
     assert.deepEqual(M.previewPattern(M.song).tracks,expected.tracks);
     assert(M.previewing('chalk'));
     assert.deepEqual(A.audition.exportSong().tracks,expected.tracks);
@@ -366,4 +379,77 @@ test('hidden sheet keeps its audition',()=>{
 test('fresh export has just the document tracks',async()=>{
   await C.exec('song.init',{},{confirmed:true});
   assert.deepEqual(A.audition.exportSong().tracks,M.song.tracks);
+});
+test('Canvas assigns an unused loop, changes the instrument and jumps to the exact Room figure',async()=>{
+  playing=false;
+  window.S88HandSheet.stop();
+  await C.exec('song.init',{},{confirmed:true});
+  while(M.song.tracks.length>2)await C.exec('track.remove',{t:M.song.tracks.length-1},{confirmed:true});
+  A.selectTrack(1);run('pattern.new',{});
+  let bar=2,entered,card;
+  globalThis.innerWidth=1440;
+  window.S88HandSheet.mount(el,{selectedTrack:()=>1,viewBar:()=>bar,setViewBar:v=>bar=v,
+    enter:q=>entered=q,openCard:(...args)=>card=args});
+  await new Promise(resolve=>setImmediate(resolve));resize();
+  globalThis.innerWidth=390;resize();
+  assert.ok(byKey('sec-0'));
+  assert.ok(!byKey('sections'));
+  assert.ok(!byKey('sec-add'));
+  byKey('loop-more').onclick({currentTarget:byKey('loop-more')});
+  const add=menu[1].find(q=>q.label===window.S88L10n.t('sheet-loop-add'));
+  assert(add && !add.check);
+  globalThis.innerWidth=1440;resize();
+  byKey('pat-1').onclick();
+  assert.equal(M.song.scenes[0].pats[1],1);
+  byKey('sec-add').onclick();byKey('sec-1').onclick();
+  assert.equal(bar,8);
+  assert.equal(byKey('sec-1')['aria-pressed'],'true');
+  assert.equal(byKey('sec-0')['aria-pressed'],'false');
+  globalThis.innerWidth=390;resize();
+  assert.ok(byKey('loop-more'),'a phone folds the row instead of scrolling it');
+  assert.ok(!byKey('sec-0'));
+  globalThis.innerWidth=1440;resize();
+  const b=byKey('instrument'), before=M.song.tracks[1].patch;
+  b.onclick({currentTarget:b});
+  menu[1].find(x=>x.label===A.chalk.name('flute')).go();
+  assert.notDeepEqual(M.song.tracks[1].patch,before);
+  window.S88Doc.undo();
+  assert.deepEqual(M.song.tracks[1].patch,before);
+  run('stand.all',{});run('room.add',{kind:'pegwheel'});
+  resize();
+  const slot=A.tabletop().things.at(-1).slot;
+  byKey('seq-slot:'+slot).onclick({detail:0});
+  assert.deepEqual(entered,{id:'room',table:'@plate='+slot});
+  run('room.add',{kind:'camera'});
+  const camera=A.tabletop().things.at(-1).slot;
+  byKey('camera-'+camera).onclick();
+  assert.deepEqual(entered,{id:'room',table:'@plate='+camera});
+  run('insert.add',{t:1,type:'DELAYLAB'});
+  byKey('fx-1-0').onclick();
+  assert.deepEqual(card,[1,'fx1.0']);
+  run('track.add',{mode:4});
+  const audio=M.song.tracks.length-1;
+  A.selectTrack(audio);
+  run('clip.add',{clip:{media:9001,at:16}});
+  byKey('clip-'+audio+'-0').onclick();
+  assert.deepEqual(card,[audio,'clip'+audio+'.0',16]);
+  byKey('sec-0').onclick();
+  run('room.add',{kind:'singer'});
+  const singer=M.song.tracks.length-1;
+  A.selectTrack(singer);
+  run('note.add',{notes:[{s:0,n:60,l:6,v:95}]});
+  run('words.flow',{text:'blue'});
+  byKey('words-'+singer).onclick();
+  assert.deepEqual(card,[singer,'words',0,0]);
+});
+test('Room plus creates and assigns one loop with one undo',async()=>{
+  await import('../ui/room/session.js');
+  const stage=h('div'),r=window.S88RoomSession.make({stage,run:(id,a)=>C.exec(id,a),host:{selectedTrack:()=>1}});
+  r.toggle();
+  const d=window.S88Doc,n=d.history.length,was=M.song;
+  stage.find(x=>x.class==='rs-pad rs-add-loop').onclick();
+  assert.equal(d.history.length,n+1);
+  assert.equal(M.song.tracks[0].patterns.length,was.tracks[0].patterns.length+1);
+  d.undo();
+  assert.deepEqual(M.song,was);
 });

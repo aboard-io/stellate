@@ -1,4 +1,4 @@
-# The new singer
+# Six singers
 
 SINGER gives each singer a consistent vocal identity across notes. It plans pitch, consonants and breaths for a phrase before rendering the sound. The comparison below explains why it replaced [SUNG](VOICE.md) as the default. See **The switch** for how existing songs select their engine and [Singing robots](SINGING-ROBOTS.md) for how a Room body follows the words.
 
@@ -228,93 +228,77 @@ Sources, used for statistics only: VocalSet (CC BY 4.0), a collection of Irish m
 
 ## In the engine
 
-She is the seventh engine of a VOICE operator, SINGER (6), beside SUNG. The files are `src/stellate88/Singer*`:
+All six use the seventh engine of a VOICE operator, SINGER (6). The soprano is the original reference for the plan and sound described above. The files are `src/stellate88/Singer*`:
 
 | File | What it does |
 |---|---|
 | `SingerPhrase` | How a singer phrases a whole song, read before it plays |
 | `SingerPlan` | Words and notes to the plan of `tools/sing/plan`, a syllable at a time |
+| `SingerList` | Saved numbers, filenames, natural ranges and partners |
 | `SingerNet` | The card, and the net that makes 5 ms frames |
 | `SingerLife` | What `learned/life.py` adds: small strays, the ends of phrases, breaths taken |
 | `SingerSound` | Frames to sound, as `vocoder/render.py` does it |
 | `SingerLine` | One singer: the notes she is given, the time she needs, the hands on the keys |
 | `SingerTrack` | Her place on a track: which notes, which words, how loud, where |
 
-**There is a man too.** Everything here is true of him. He has a card of his own, `ui/cards/singer-man.bin`, and his tunes lie from
-D2 to G#3 where hers lie from G3 to E5. The voice type says who sings: a tenor's throat or a longer one is his (`singsLow` in
-`Model.h` and in `ui/model.js`). His card is read when a song first has him in it: most do not, and it is as big as
-hers. A track has one singer; the first of its sounds that asks says who.
+### The six voices
 
-**The man's key.** From about F3 up he is pinched, and the higher the more: nothing tried on the voice itself mended that
-(vibrato, effort, a darker or a brighter card, the colour of trained men). So a genre's song is written in his key, as a
-band moves one for its singer (`toHim` in `ui/stellate.js`). The whole tune comes down until its middle is a little under
-C3, and of the five nearest places the one that moves the key least is taken. The bass and the chords stay in their own
-ranges. If the key was asked for it stays, and the tune comes down by octaves. A key change near the end, a section in
-another key or a second voice could still take him out of his range, so every man's part is settled last of all between D2 and
-G3 (`openForHim`): all of it an octave down if that serves it best, or else a section, a phrase or a note, and a leap wider than a
-fifth is folded where an octave mends it. The owner heard three keys in three songs and chose the lowest, against the blind listener, who
-liked the first. A tune may also lie at the top of what its style reaches and stay there, as folk rock's did, from E3 to G3 for three
-minutes. Then the song is written again in a lower key, with half of it no higher than C3 (`HIS_MIDDLE`).
+A VOICE saves a `singer` number. The same number selects the card and the singer's range. A preset supplies
+the starting Breath and Air settings. A card supplies the vowel you hear when you play a key without words.
 
-What a finger puts into a step (`FINGERS` in `ui/genre-dials.js`: trills, graces, turns, rolls, slides, bends, tremolo) is not
-written into his tunes, unless a script turns that dial.
+| Number | Preset | CMU Arctic | Range | Rest | Throat ratio | Breath | Air |
+|---|---|---|---|---|---:|---:|---:|
+| 0 | Soprano, sung | slt | G3–E5 | ah | 1 | 50 | 100 |
+| 1 | Mezzo-soprano, sung | clb | F3–D5 | aw | 1 | 46 | 85 |
+| 2 | Contralto, sung | slt | D3–B4 | oo | 1.106 | 44 | 72 |
+| 3 | Tenor, sung | bdl | C3–A4 | ah | 1 | 44 | 70 |
+| 4 | Baritone, sung | rms | G2–E4 | aw | 0.97 | 42 | 58 |
+| 5 | Bass, sung | rms | D2–C4 | oo | 1.082 | 41 | 52 |
 
-**He sings plainly.** The owner heard gloopy slides, and a man who was another man on each note. His card has a number that hers
-has not (`steps`, by the card's `quick`), and with it the plan keeps rule 4:
+**What changed in the low parts.** The former low voice had learned consonants, but its card also asked for
+quick steps. That shortened the joins, kept time close to the beat and suppressed the singer's own scoops and
+vibrato. Held vowels were pulled 70% back toward the speaker's average vowel. Air was zero. Together those
+choices favored a steady speech sound. The soprano draws different starts, joins, breaths, dynamics and
+vibrato from the phrasing of the line. All six now do. A singer keeps some of the speaker's variations in
+vowel color even during a long note. The new solo presets start with SONG. The soprano keeps her original
+preset and the exact original version 4 card.
 
-- A new note is reached in one short move of 25 to 55 ms, and is held. The move is over when the vowel begins, if there are
-  consonants to hide it in; inside a vowel it is half done on the beat. Nothing is reached from under, leant into, or let fall at the
-  end, and an L or an R does not pull at the tune. A move does not wait for the one before it.
-- He is on his beat: a quarter of what phrasing moves a syllable, 28 ms at the most, and nothing at PHRASING 0.
-- He has no vibrato but the one that VIB asks for.
-- A slide that is written (a note's SLIDE) is a slow one: he holds the first note, moves for up to 0.28 s, and is there on the beat.
-  A style that asks for slides (its SLIDES dial at 50 or more, as dhrupad's is) has them written between its held notes that lie
-  near each other (`slidForHim`), and nowhere else.
-- A step inside a vowel has a dip of 6 dB, a tenth of a second long, so that it is a new note and not a curve.
-- A long note has a shape: begun at once, let settle, pressed on through its middle, let go. His effort goes with his level.
+**What comes from trained singers.** `tools/sing/engine/ranges.py` reads note measurements from VocalSet.
+For each vowel and pitch, it averages within each singer first. It widens the window where few people sang
+a note and requires at least three people for every pooled estimate. The soprano group is f1–4, f6, f7 and f9.
+The two mezzos f5 and f8 borrow from that group. Both lower women's parts use those pools with different
+weights. The tenors m2, m3 and m11 and baritones m1, m5, m6 and m10 borrow from one another. The bass pool
+includes m8 alongside all four baritones and a little of the tenors. No recording or individual VocalSet
+voice goes in a card.
 
-In a line of C3 and E3 at PHRASING 80 his vowels were over 50 cents off the note for 210 ms of 5 s, his notes came up to 70 ms off
-the beat, and one held note moved by 52 cents. Now 70 ms (the moves themselves), 15 ms, and 24 cents: what is left is a slow wander of
-8 cents, less than trained men have on a straight note (25).
+On the way up, a vowel gradually takes less of the belted chest sound and more of the covered sound of
+the straight scales. Its table is measured every whole step. The net's vowel at that instant determines the
+blend of rows, so a diphthong can change shape. The correction preserves broad color from the speaker and
+lets narrow speech peaks recede at the passage. The ring around 3 kHz needs less help on EE than on OO.
+For a longer tract, the envelope at frequency f is read at f times the throat ratio after this correction.
+The pitch stays put. Air is a separate control above 7.5 kHz.
 
-His held vowels hummed, and two numbers say why. From one twentieth of a second to the next a man's strongest harmonics, 200 to
-1100 Hz, change by 1 to 2.5 dB; his stood still (0.3 to 0.9). `Life::colours` moves each harmonic as men's move, as far and as fast. And
-the top of a recorded voice beats 0.6 of its size once a period, where his beat 1.2, like a reed: his harmonics over 400 Hz are now a
-little out of step with one another (`spread`), and it is 0.55. A blind listener hears neither change.
+The same pools give a vibrato rate, width and delay, duration of a small join, and level change through
+a long swelling tone. These scale the variations of the phrasing style. Longer holds have room to grow and
+fall away. A run on one vowel follows its phrase. Lower voices take longer to bring in their vibrato.
+The lower range, passage, amount of opening and final trims are listening decisions.
 
-A held vowel is brought 0.7 of the way to the card's own shape of it (`Life::home`). The net gave the same vowel another colour on each
-note: 3.7 to 4.6 dB apart over a song, by its neighbours, its stress and the slow walk of his manner, and hardly by pitch.
-Now 2.7 to 3.0 dB, and most of what is left is what trained men do as they climb.
+**One line per track.** The first SINGER on a track supplies its voice, including for alternate sounds.
+It sings beside the ordinary voices, before the track inserts. The patch filter and envelope do not reach
+it. A solo takes the highest note of a chord. Another SINGER in the same patch, a mangle layer, SAY IT and
+an engine waiting for the card use SUNG.
 
-His words are laid plainly too (`plainly` in `ui/stellate.js`): one note to a syllable, the longest of those it had, and a small word
-("of", "the") short, just before the word it leads to. A blind listener chose outlaw country's new tune twice in two, for "sing" held and
-"of" passed over, and was undecided on soul and folk rock. What it still hears in all of them is a buzzing reed that hardly changes along a
-held note.
-
-**Where he sings.** One list says it: `him` in `ui/cast.json`. `leads` has the genres where he leads: slow, low, and a note to a
-syllable, as outlaw country and qawwali are. In every other genre that would cast him, `withoutHim` (`ui/stellate.js`) gives his part to an
-instrument as the genres are read: `genres` by the genre's name, or else `instead` by its vocal style. In the genres of `hers`, and in
-the chants, women have his part. No group of men sings but qawwali's party (`groups`). A genre of one's own is cast as it was written, and a song may ask
-for "Man, sung" anywhere. To give him a genre back, put its name in `leads`. The songs, the scores and the theory examples we ship keep to this too: a viola and a
-cello (or two bass viols, in the old music) have the tenor and the bass, and she has the leads.
-
-**One of her to a track.** Her line is sung beside the track's voices, and goes into the track before its inserts. The
-patch's filter and envelope do not reach her. From a chord she takes the highest note. A mangle's layer, SAY IT, a
+**One of her to a track.** Her line is sung beside the track's voices, and goes into the track before its inserts. Each line
+has its own stereo filter history. The newest key supplies both patch filters with the same cutoff, resonance,
+key follow, filter envelope and modulation as its other operators. With the filters off the signal passes unchanged.
+She shapes her own volume. From a chord she takes the highest note. A mangle's layer, SAY IT, a
 second SINGER in one patch, and an engine without her card sing with SUNG.
 
-**Groups.** SINGERS from 2 to 8 makes a group. They share one line (one plan, one run of the net: that is what costs), and each has a
-sound of their own: a little early or late, a little off in tune, with a throat, a breath and a vibrato of their own
-(`person` in `SingerLine.cpp`). SCATTER, DETUNE, BLEND and SPREAD say how far apart they are. They share the notes of a chord from
-the top down; HARMONY gives a chord to a single note. MIXED (`mixed`) is men beside women: two lines, one from
-each card, the men an octave under. A blind listener chose them over the old voice's choirs every time, and
-still hears one mouth: they change vowel together.
-
-Each of a group comes to a note at a moment of their own, from 30 ms before the first singer to 60 after (half of SCATTER or more
-gives all of it), another on each note, and has a vibrato of their own speed. A held close vowel (IH, IY, UH, UW, ER, EY, AE) opens
-toward the next more open one: by 0.5 in a group, by 0.4 when he sings alone, and not when she does. More than that and "river"
-is "rever". Heard blind against how it was, groups of men and of women were better in four of four listenings, and he alone in two of
-two. Harmonics whose phases wander, a pulse that varies from cycle to cycle, and vowels that roam made no difference that was heard,
-and are not built.
+**Groups.** SINGERS from 2 to 8 makes a group. They share a plan and a run of the net. Each member has a
+slightly different throat, timing, tuning, breath and vibrato. SCATTER, DETUNE, BLEND and SPREAD control
+the differences. They share the notes of a chord from the top down. HARMONY gives a chord to a single note.
+MIXED adds the partner's line. The pairs are soprano and baritone, mezzo-soprano and tenor, contralto and
+bass. The upper and lower parts each use their own range. Members sharing a line still change vowels together.
 
 **Time.** A song schedules her track 1.7 s ahead, so she knows the next words, and how long each note is. Her
 consonants are early and her vowel is on the beat. A frame takes twelve pieces of work, spread evenly over its 5 ms, on
@@ -341,9 +325,13 @@ has the time: it begins as if she had been singing already, and is what is heard
 they too are the same in blocks of any size. A key waits longer with more of them: 30 ms with up to three, 35 with four,
 55 with five or more.
 
-**The card** is read once for all engines, under a lock, and refused if a number in it cannot be. When it does not come, the page
-says so beside the words, and can fetch it again (`loadSinger`). A film, a deck, karaoke and an export use the same card.
-The engine's `singer` command says whether it is in, and which tracks are hers.
+**Card lifetime.** A song asks for `ui/cards/singer-NAME.bin` for each number in use. A mixed group asks for
+both. The web page shares pending requests and keeps the current song's files for offline playback and exports.
+The native plug-in reads the requested assets when preparing a song. A weak registry lets instances share a
+decoded card. Each song snapshot keeps its cards alive until the audio thread has finished with it. Discovery,
+validation and release happen off the audio thread. A missing file can be retried from the words view.
+The engine's `singer` command returns loaded numbers in `cards`, singing track indexes in `tracks` and a list
+of required numbers for each of those tracks in `singers`.
 
 **By hand** nothing is known ahead, and she does this:
 
@@ -356,16 +344,17 @@ The engine's `singer` command says whether it is in, and which tracks are hers.
 - No breath is taken, and she does not grow softer to a phrase's end, for the end is not known.
 - All notes off, and all sound off, let go of every key.
 
-**Her range.** She was recorded speaking, and is at home from G3 to E5. If less than 80 % of a track's notes are there,
+**Range.** If fewer than 80% of a track's notes are in the selected range,
 the whole track is moved by the octaves that suit it best. Set `COARSE` and the tune goes where it is put.
 
 **What moves her.** Each is a parameter: a lane, a route or a knob can turn it.
 
 | Setting | In the file | At rest | What it does |
 |---|---|---|---|
-| Breath | `breath` | 50 | 12 dB less or more noise in the voice |
+| Vowel | `vowel` | 0 | Keep the words at center. Choose ee, eh, oh or oo to change their vowels and keep consonants and slurs |
+| Breath | `breath` | 41–50 | 12 dB less or more noise in the voice |
 | Effort | `effort` | 50 | Softer and darker, or louder and brighter: her own way, learned |
-| Air | `singRing` | 100, his 0 | The top over 7.5 kHz, which the recordings do not have. At 100 there is as much as just under it. With none she loses her breath: the owner heard it at once |
+| Air | `singRing` | 52–100 | The top over 7.5 kHz, which the recordings do not have. At 100 there is as much as just under it. With none she loses her breath: the owner heard it at once |
 | Consonants ahead | `cons` | 50 | How long consonants take before the beat: 0 the least, 100 twice as long |
 | Phrasing | `phrasing` | 80 | How much she sings as a person does. 0 keeps to the notes |
 | Vibrato | `speech.vib` | 0 | 100 is 50 cents either way. `vibRate`, and `vibDelay` to when it is whole. Over 0, it takes the place of phrasing's own |
@@ -448,9 +437,9 @@ hand aims at the same, so on a new song that has settled it finds nothing to do.
   within 0.3 dB (0.6 at 44.1 and 96 kHz).
 - A singer takes 1.9 % of a core, and 4 % in WebAssembly. She holds 0.40 MB, and 0.04 more in a group; all of them share 4.4 MB.
   The 0.40 MB go when no song needs that singer and she is silent (`singersLetGo`, off the audio thread).
-- A card is 2.1 MB (1.9 MB gzipped) and takes as much memory; the page keeps a copy for exports. Her noises are made once, in 20 ms,
+- A card is 2.1 MB (1.9 MB gzipped) and takes as much memory; the page keeps a copy while in use. Her noises are made once, in 20 ms,
   off the audio thread.
-- He costs what she does: 4.4 % of a core in WebAssembly against 4.2 %, and SUNG's tenor 2.3 % (an M1 Ultra).
+- Measure the added WebAssembly cost for a single part with `node tools/sing/engine/hear.mjs cost tenor`. The comparison uses the same track with its operator off.
 - Four of her at once, NEW RIVER in the page's engine on an M1 Ultra: 38 % of a core, 21 % without any of her and 26 % with
   four of the old voice. Half the blocks take 1.0 ms of the 2.7 there are, 99 in 100 under 2.4 (the machine was busy).
   Memory is the old voice's to within 1 MB.
@@ -465,6 +454,8 @@ exported, and four of her with each other.
 `node tools/sing/engine/hear.mjs` writes a phrase or a song, as the engine sings it.
 
 ### In whole songs
+
+These listening notes describe the original soprano and the earlier low voice.
 
 `node tools/sing/engine/whole.mjs` makes a song with her, or the same with the old voice, as the app makes it, and renders
 either from a bar on.
@@ -504,74 +495,51 @@ What was tried, and is not in:
   11 the same. The words were no clearer in any of the three.
 - **Her in his place**, where a tune lies high for him: 10 to 10, and the words no clearer.
 
-A QAWWALI has a party of men behind the lead. They are SUNG: see "What duets and choirs still need".
+## Choosing a voice
 
-## A new voice
+Load a named preset, or run `voice.singer value=3` on a VOICE for the tenor. `voice.singers` still sets
+the number of people singing together. `voice.phrasing` sets the strength of their phrasing. The single
+`M.SUNG` switch chooses the synthesis engine for new parts. The singer number is independent of that choice.
+An older saved Alto solo becomes Contralto and a Man solo becomes Baritone. Other old SINGER patches without
+a number use their old throat setting to select soprano or baritone.
 
-After training, one command:
+The existing low lead arrangements and substitutions in `ui/cast.json` still apply to the genres.
+A named solo keeps the singer in its patch. The preset list and saved numbers are in `ui/model.js`
+and `src/stellate88/SingerList.h`. Add new numbers at the end. Each solo has a card of about 2.1 MB.
 
-    python -I tools/sing/engine/card.py
+## Building and hearing the voices
 
-It writes `ui/cards/singer.bin` (weights, pitch, lengths, bursts, her breath before each vowel, what she does as she climbs
-(`height.py`), and the numbers of `life.py`), says what the 8
-bits lose, and writes again what the test compares with. Nothing in C++ changes unless the net's shape does. Then run
-`s88singer` and `singer.test.mjs`.
+Use a Python environment with the dependencies of `tools/sing/learned`. Run from the repository root.
+CMU Arctic recordings and training results stay outside the shipped files. See `learned/where.py` for
+the corpus and output directories. For a speaker whose weights are absent, for example bdl, run
+`python -I tools/sing/learned/go.py bdl prepare labels first second sing measure`. Wait for measure
+to finish. A checkpoint saved during training can have the same name as the final weights.
 
-- `SINGER=rms` before the command makes the man's: `ui/cards/singer-man.bin`, and two phrases for the test in
-  `tests/fixtures/singer/man`.
-- `--made FOLDER` takes the voice from another folder: one with `second.pt` and `ways.npz`. His is
-  `build/sing/learned/rms`.
-- `--height 0.5` does half of what `height.py` does to a vowel as she climbs, and 0 none of it. It is 1 at rest, and one number
-  in the card, so that the old high notes and the new can be compared.
+With the two local VocalSet note archives in `build/sing/learned`, run
+`python -I tools/sing/engine/ranges.py` to check the pooled constants against `MEASURED`.
+The archives come from `learned/singers.py` once with `SINGER=slt` and once with `SINGER=rms`.
+Pack the cards with the matching speaker and range.
 
-## The switch
+```sh
+SINGER=clb python -I tools/sing/engine/card.py --voice mezzo-soprano
+SINGER=slt python -I tools/sing/engine/card.py --voice contralto
+SINGER=bdl python -I tools/sing/engine/card.py --voice tenor
+SINGER=rms python -I tools/sing/engine/card.py --voice baritone
+SINGER=rms python -I tools/sing/engine/card.py --voice bass --fixtures
+```
 
-`M.SUNG` in `ui/model.js` says who SUNG is, for a woman's part and for a man's: 5 the old voice, 6 THE SINGER. She has been switched on
-since 26 December 2026, when the owner had heard her in songs. He followed the same day,
-in the lowest of three keys the owner heard.
+Keep the original `singer-soprano.bin` for exact playback. Only to retrain or deliberately refresh its
+comparison, use `SINGER=slt python -I tools/sing/engine/card.py --voice soprano --fixtures`. The fixtures
+compare the quantized frame generator with Python before the engine applies a longer throat.
 
-These are hers:
+`node tools/presets.js` builds the presets from `ui/spl/presets/patches/voice.spl`. Build WebAssembly
+with `S88_ENGINE_DIR=build/engine sh wasm/build.sh`. Run
+`ENGINE=build/engine node tools/sing/engine/voices.mjs` to hear all six in `build/out`, or append one
+or more lowercase names. Each sings the range on AH, OO and EE, the slow phrase and one held note.
+The WAVs are for comparison only.
 
-- a new VOICE;
-- the genres where one woman sings. An alto or a soprano is hers, and so is a tenor whose range lies mostly over E4
-  (FALSETTO);
-- a lead or a second voice whose sound is "Alto, sung" or "Soprano, sung", whatever register the genre's style is written for;
-- the songs whose scripts say `voice.sung`: NEW RIVER and RIVER ROAD. (It goes by the voice type and the notes, as
-  the genres do.) What only she needs there (the key, the levels, room in
-  the band) stands under `if`, so with 5 those songs are what they were.
+### What choirs still need
 
-A tenor or a bass is his, and so is one who raps or speaks in the style: he sings it plainly. A genre may say who it is, in `lead`: `hers: true` is a
-woman though the style is a man's (DELTA BLUES), `his: true` a man though the style is a woman's (MBUBE, BOY BAND, SLOW JAM).
-
-To switch: that line, then `node tools/make_songs.js`, which writes the two songs again. A song already saved keeps the voice
-it has.
-
-The presets "Alto, sung" and "Soprano, sung" are hers whatever the switch says: the old alto and the old soprano are gone, and so is
-"Woman, sung", which was the same as these. "Man, sung" is his.
-
-Nothing we ship has the old voice (`node tools/sing/engine/uses.mjs` lists who sings what). A new VOICE, the start song, the demo songs
-and the scores are THE SINGERs'. Its two last sounds, Whisper and Narrator, are gone: a blind listener heard no word of the whisper from
-any of the engines, and CUBE hands what is SPOKEN to the old voice (`Speech.cpp`). The chip voices (Robot, Speech synth, Robot choir) and
-CUBE's (Vocoder voice, Vowel sweep, Talking bass) stay.
-
-Where a style shouts, growls or screams, nobody sings: neither of them can. A guitar has the part in DEATH METAL, BLACK METAL,
-GRINDCORE, METALCORE's verses, SLUDGE METAL, THRASH METAL, HARDCORE, CRUST and SCREAMO, a cello in GOTHIC METAL, and the vocoder in
-INDUS DANCE and ELECTRO-INDU. INDUS METAL and DOOM METAL are sung low and level.
-
-### What duets and choirs still need
-
-There is one woman and one man, so a line for each is all that can be sung well today. Not built:
-
-1. **More people.** A choir (13 genres) wants two women and two men at the least. One woman four times is a machine. Each new
-   voice is a speaker of the same corpus (`clb` a woman, `bdl` a man, same licence), a card of 2.1 MB, and 4 to 5% of a core.
-2. **More than one line on a track.** A track has one singer, and from a chord she takes the top note. A choir's track would
-   need a line for each part, or the parts on tracks of their own.
-3. **Who sings which part.** `choir` and `hymn` have their parts on tracks already, and could be tried with two and two of the same
-   people. The backing choirs of the genres are one track with an operator of several voices.
-4. **Singing together.** Each singer phrases by herself: her own time, slides, vibrato and breaths. In a duet they must agree
-   where to breathe, when a word ends (its last consonant most of all) and how a line swells; in a choir on the vowel too,
-   with little vibrato.
-5. **In tune with each other.** Thirds and fifths by ear, as SUNG's JUST does. The new singers have equal temperament and strays.
-6. **The mix.** SMART MIX places one singer of words (`Words`). With two it must know who leads now, and set them side by side.
-7. **Cost.** Four at once are 38% of a core of an M1 Ultra. A phone will not have it.
-8. **A track that changes singer.** With sounds of both on one track, the first of them sings all of it.
+A mixed group can run two different cards. Separate tracks are still needed for independent lines,
+and their breaths and consonant releases can disagree. Just tuning between singers and a mix that
+follows the changing lead in a duet remain open. A track that switches sounds keeps its first singer.

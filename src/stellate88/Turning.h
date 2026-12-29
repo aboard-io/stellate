@@ -16,11 +16,12 @@
 
 namespace s88 {
 struct Song;
+struct Patch;
 struct InsertSlot;
 
 // which setting: a MixField, or TURN_SOUND + a place in the table of a sound's (Turning.cpp). b: the track; c, d as SetMix has
 // them, or for a sound: c the pad (-1: the track's own patch), d the operator (-1: none)
-constexpr int TURN_SOUND = 1000;
+constexpr int TURN_SOUND = 1000, TURN_RACK = TURN_SOUND + 200;
 struct TurnKey {
     int field = -1, b = 0, c = 0, d = 0;
     bool operator==(const TurnKey& o) const { return field == o.field && b == o.b && c == o.c && d == o.d; }
@@ -32,6 +33,8 @@ float* turnPlace(Song& s, const TurnKey& k);
 
 // it is put there, and what is counted from it moves with it
 void turnPut(Song& s, const TurnKey& k, float v);
+// Refresh a modulated voice from scalar moves in its current patch.
+void followSound(Patch& to, const Patch& from);
 
 // an effect's knob Q (0 the first) goes in steps: a list, a switch, or its own lateness
 bool knobSteps(const InsertSlot& s, const Song& song, int q);
@@ -43,7 +46,7 @@ public:
     bool turn(Song& s, const TurnKey& k, float to, uint64_t now, double sr);
     // the same, where the song has it at its new place already, and it stood at FROM
     void from(Song& s, const TurnKey& k, float was, uint64_t now, double sr);
-    void step(Song& s, int n, uint64_t now, double sr); // a block of N on
+    bool step(Song& s, int n, uint64_t now, double sr); // a block of N on
     // another copy of the song plays now: what is on its way goes on in it (but NEXT, which from() takes further)
     void follow(Song& s, const TurnKey* next, int nexts);
     void clear() { many = 0; }

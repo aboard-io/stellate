@@ -80,39 +80,36 @@ push(presets, entry({
 }))
 
 # An electric grand modelled: short strings under leather hammers, a pickup at the bridge and no board.
-push(presets, patch({
-  name: "Electric grand, model", cat: "Keys", group: "Piano", tags: ["hammer"],
+push(presets, entry({
+  name: "Electric grand, model",
+  cat: "Keys",
+  group: "Piano",
+  tags: ["hammer"],
   about: "Short strings under leather hammers, a pickup and no soundboard.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "STRUCK", wave: 5, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  patch: model_voice("electric-grand"),
 }))
 
 # An upright piano modelled: hammer, strings, a board against the wall.
-push(presets, patch({
-  name: "Upright piano, model", cat: "Keys", group: "Piano", tags: ["hammer"],
+push(presets, entry({
+  name: "Upright piano, model",
+  cat: "Keys",
+  group: "Piano",
+  tags: ["hammer"],
   about: "Hammer, strings and a board against the wall.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "STRUCK", wave: 16, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  patch: model_voice("upright-piano"),
 }))
 
 # The same upright years on: each key's two strings have slipped apart and beat, and the felt is packed hard.
-push(presets, patch({
-  name: "Honky-tonk piano, model", cat: "Keys", group: "Piano", tags: ["hammer"],
+push(presets, entry({
+  name: "Honky-tonk piano, model",
+  cat: "Keys",
+  group: "Piano",
+  tags: ["hammer"],
   about: "An old upright: strings slipped out of tune, and hammers packed hard.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "STRUCK", wave: 16, vel: 0, pos: 82, posY: 60, posZ: 64, damp: 50, snap: 62, cons: 42}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  patch: model_voice("honky-tonk-piano"),
 }))
 
 # A concert grand modelled the same way: heavy hammers, long strings, a board that takes some milliseconds to fill.
@@ -194,15 +191,14 @@ push(presets, patch({
 
 # A tine electric piano modelled: a felt or rubber hammer on a steel tine tuned by its tone bar, a coil beside its tip.
 # Played harder, the tine swings past the magnet's edge and the note barks.
-push(presets, patch({
-  name: "Tine piano, model", cat: "Keys", group: "Electric piano", tags: ["hammer"],
+push(presets, entry({
+  name: "Tine piano, model",
+  cat: "Keys",
+  group: "Electric piano",
+  tags: ["hammer"],
   about: "A hammer on a steel tine beside a coil; played hard, the note barks.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "STRUCK", wave: 0, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  patch: model_voice("tine-piano"),
 }))
 
 # A reed electric piano modelled: a steel reed swinging through a charged plate. Hollow when soft, a growl when hard.
@@ -271,15 +267,14 @@ push(presets, patch({
 }))
 
 # A struck clavichord with pickups modelled: a rubber tip pins each string to an anvil; yarn stops it at the release.
-push(presets, patch({
-  name: "Clav, model", cat: "Keys", group: "Harpsichord and clav", tags: ["hammer"],
+push(presets, entry({
+  name: "Clav, model",
+  cat: "Keys",
+  group: "Harpsichord and clav",
+  tags: ["hammer"],
   about: "A rubber tip pins each string to an anvil; yarn stops it at the release.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "STRUCK", wave: 3, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  patch: model_voice("clav-keys"),
 }))
 
 # Its two pickups, its four tone switches and its mute, set for funk (docs/STRUCK.md, "The clavinet's parts")
@@ -319,15 +314,14 @@ push(presets, patch({
 }))
 
 # A harpsichord modelled: a quill draws the string aside and slips off, one loudness for every touch. 4 FOOT adds the octave strings.
-push(presets, patch({
-  name: "Harpsichord, model", cat: "Keys", group: "Harpsichord and clav", tags: ["pluck"],
+push(presets, entry({
+  name: "Harpsichord, model",
+  cat: "Keys",
+  group: "Harpsichord and clav",
+  tags: ["pluck"],
   about: "A quill slips off the string, one loudness for every touch.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "STRUCK", wave: 4, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  patch: model_voice("harpsichord"),
 }))
 
 # ---- organ
@@ -459,58 +453,48 @@ push(presets, patch({
 }))
 
 # The same organ with its percussion off, on a fuller registration and the speaker turning slowly.
-push(presets, patch({
-  name: "Drawbar organ, model", cat: "Keys", group: "Organ", tags: ["held"],
+push(presets, entry({
+  name: "Drawbar organ, model",
+  cat: "Keys",
+  group: "Organ",
+  tags: ["held"],
   about: "Tonewheels on a full set of drawbars, the speaker turning slowly.",
-  patch: {
-    filter: 0, slop: 0,
-    ops: [{type: "PHYS", wave: 33, vel: 50, pos: 58, posY: 0, posZ: 40, damp: 45, breath: 30, snap: 20, cons: 0, env: {a: 0, d: 100, s: 100, r: 25}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-    mod: [{src: 7, dst: "OP A TABLE Z", amt: 100}],
-  },
-  flat: {env: "the model shapes its own tone as it is blown", vel: "an organ key only opens a valve"},
+  flat: {"env":"the model shapes its own tone as it is blown","vel":"an organ key only opens a valve"},
+  patch: model_voice("drawbar-organ"),
 }))
 
 # Three low drawbars and the third harmonic struck and gone in a tenth of a second.
-push(presets, patch({
-  name: "Percussion organ, model", cat: "Keys", group: "Organ", tags: ["held"],
+push(presets, entry({
+  name: "Percussion organ, model",
+  cat: "Keys",
+  group: "Organ",
+  tags: ["held"],
   about: "Three low drawbars, and a third harmonic that strikes and is gone.",
-  patch: {
-    filter: 0, slop: 0,
-    ops: [{type: "PHYS", wave: 33, vel: 50, pos: 32, posY: 124, posZ: 40, damp: 62, breath: 100, snap: 22, cons: 85, env: {a: 0, d: 100, s: 100, r: 25}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-    mod: [{src: 7, dst: "OP A TABLE Z", amt: 100}],
-  },
-  flat: {env: "the model shapes its own tone as it is blown", vel: "an organ key only opens a valve"},
+  flat: {"env":"the model shapes its own tone as it is blown","vel":"an organ key only opens a valve"},
+  patch: model_voice("percussion-organ"),
 }))
 
 # The organ of rock records: every key into one valve amplifier and one turning speaker, so a chord growls as one sound.
 # The speaker's p1 is its lever: 1 slow, 2 fast. A harder touch drives it harder. The wheels' own amplifier and speaker are off; the patch's stand in for them, one of each for all the notes.
-push(presets, patch({
-  name: "Rock organ, model", cat: "Keys", group: "Organ", tags: ["held"],
-  about: "Tonewheels driven hard into one valve amplifier and one turning speaker. The wheel speeds the speaker up.",
-  patch: {
-    filter: 0, slop: 0,
-    ops: [{type: "NET", vel: 0, pos: 0, posY: 0, posZ: 0, env: {a: 0, d: 100, s: 100, r: 40}, net: {v: 2, name: "Rock organ, model",
-      slots: [
-        {name: "organ", unit: "PHYS:TONEWHEEL", level: 0, set: {drawbars: 0.72, perc: 0, rotary: 0, click: 0.6, drive: 0.1, harmonic: 0, scanner: 1}},
-        {name: "touch", unit: "gain", level: 0, set: {level: 0}},
-        {name: "speaker", unit: "fx:lab", level: 1, set: {mix: 100, p1: 1},
-         config: {lab: "MODLAB", cv: [5], p: [41.4346016,30,65,50,36,1,64,70,50]}}],
-      cables: [["organ.sound", "touch.in", 1], ["note.vel", "touch.level", 0.8], ["touch.out", "speaker.left", 1], ["touch.out", "speaker.right", 1], ["knob.x", "speaker.p1", 1]], joints: []}},
-      {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-    mod: [{src: 7, dst: "OP A TABLE X", amt: 100}],
-  },
-  flat: {env: "the wheels run always; a key only lets them through", vel: "an organ key only opens a valve"},
+push(presets, entry({
+  name: "Rock organ, model",
+  cat: "Keys",
+  group: "Organ",
+  tags: ["held"],
+  about: "Tonewheels driven hard into one tube amplifier and one turning speaker. The wheel speeds the speaker up.",
+  flat: {"env":"the wheels run always; a key only lets them through","vel":"an organ key only opens a valve"},
+  patch: model_voice("rock-organ"),
 }))
 
 # A pipe organ simulated, rank by rank. STOPS goes from one soft flute to the full organ.
-push(presets, patch({
-  name: "Pipe organ, model", cat: "Keys", group: "Organ", tags: ["held"],
+push(presets, entry({
+  name: "Pipe organ, model",
+  cat: "Keys",
+  group: "Organ",
+  tags: ["held"],
   about: "Ranks of pipes; STOPS goes from one soft flute to the full organ.",
-  patch: {
-    filter: 0, slop: 0,
-    ops: [{type: "PHYS", wave: 34, vel: 50, pos: 72, posY: 64, posZ: 0, damp: 50, breath: 30, snap: 50, cons: 50, env: {a: 0, d: 100, s: 100, r: 110}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own tone as it is blown", vel: "an organ key only opens a valve"},
+  flat: {"env":"the model shapes its own tone as it is blown","vel":"an organ key only opens a valve"},
+  patch: model_voice("pipe-organ"),
 }))
 
 # ---- accordion and reeds
@@ -570,54 +554,51 @@ push(presets, patch({
 }))
 
 # An accordion simulated: two banks of steel tongues, a little apart.
-push(presets, patch({
-  name: "Accordion, model", cat: "Keys", group: "Accordion and reeds", home: 60, tags: ["held"],
+push(presets, entry({
+  name: "Accordion, model",
+  cat: "Keys",
+  group: "Accordion and reeds",
+  home: 60,
+  tags: ["held"],
   about: "Two banks of steel tongues, a little apart.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "PHYS", wave: 13, vel: 50, pos: 110, posY: 64, posZ: 64, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own tone as it is blown"},
+  flat: {"env":"the model shapes its own tone as it is blown"},
+  patch: model_voice("accordion"),
 }))
 
 # A bandoneon simulated: every button opens two tongues an octave apart, tuned true, so nothing beats as an accordion does.
-push(presets, patch({
-  name: "Bandoneon, model", cat: "Keys", group: "Accordion and reeds", home: 60, tags: ["held"],
+push(presets, entry({
+  name: "Bandoneon, model",
+  cat: "Keys",
+  group: "Accordion and reeds",
+  home: 60,
+  tags: ["held"],
   about: "Two tongues an octave apart and no tremolo.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [
-      {type: "PHYS", wave: 13, vel: 50, pos: 110, posY: 58, posZ: 127, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 18, d: 300, s: 100, r: 130}},
-      {type: "PHYS", wave: 13, ratio: 5, level: 62, vel: 50, pos: 110, posY: 58, posZ: 127, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 18, d: 300, s: 100, r: 130}},
-      {type: "OFF"}, {type: "OFF"},
-    ],
-  },
-  flat: {env: "the model shapes its own tone as it is blown"},
+  flat: {"env":"the model shapes its own tone as it is blown"},
+  patch: model_voice("bandoneon"),
 }))
 
 # A harmonica simulated: brass tongues and the player's mouth.
-push(presets, patch({
-  name: "Harmonica, model", cat: "Keys", group: "Accordion and reeds", home: 72, tags: ["breath"],
+push(presets, entry({
+  name: "Harmonica, model",
+  cat: "Keys",
+  group: "Accordion and reeds",
+  home: 72,
+  tags: ["breath"],
   about: "Brass tongues and the player's mouth.",
-  patch: {
-    filter: 0, slop: 0, player: 58,
-    ops: [{type: "PHYS", wave: 14, vel: 50, pos: 110, posY: 64, posZ: 124, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own tone as it is blown"},
+  flat: {"env":"the model shapes its own tone as it is blown"},
+  patch: model_voice("harmonica"),
 }))
 
 # A harmonium simulated: free reeds in a wooden box.
-push(presets, patch({
-  name: "Harmonium, model", cat: "Keys", group: "Accordion and reeds", home: 60, tags: ["held"],
+push(presets, entry({
+  name: "Harmonium, model",
+  cat: "Keys",
+  group: "Accordion and reeds",
+  home: 60,
+  tags: ["held"],
   about: "Free reeds in a wooden box.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "PHYS", wave: 15, vel: 50, pos: 110, posY: 64, posZ: 100, damp: 0, breath: 0, snap: 0, cons: 100, env: {a: 24, d: 300, s: 100, r: 165}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own tone as it is blown"},
+  flat: {"env":"the model shapes its own tone as it is blown"},
+  patch: model_voice("harmonium"),
 }))
 
 # A melodica simulated: free reeds blown from a keyboard. Set from its neighbours: there was no recording to fit.

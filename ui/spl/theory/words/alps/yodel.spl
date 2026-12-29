@@ -11,7 +11,7 @@ let example = {
   who: "Singers alone, in choirs, and once herders across a valley",
   bpm: 126,
   parts: [
-    {name: "VOICE", sound: "Alto, sung", text: "g4@4 e5@4 e4@4 c5@4 | g4@4 e5@4 c4@8", words: "'ho- di- 'o- di- 'ho- di- 'lo", voices: "c h c h c h c", say: {ho: "HH OW1", di: "D IY1", o: "OW1", lo: "L OW1"}, lang: "IPA"},
+    {name: "VOICE", sound: "Contralto, sung", text: "g4@4 e5@4 e4@4 c5@4 | g4@4 e5@4 c4@8", words: "'ho- di- 'o- di- 'ho- di- 'lo", voices: "c h c h c h c", say: {ho: "HH OW1", di: "D IY1", o: "OW1", lo: "L OW1"}, lang: "IPA"},
   ],
   marks: [{at: 0, len: 4, says: "Chest voice, on a round vowel"}, {at: 4, len: 4, says: "Head voice, on a narrow one"}, {at: 24, len: 8, says: "Home, in the chest voice"}],
   use: "The jump is not smoothed over. Most singers learn to hide the break between the two voices, and a yodeller makes the music of it.",

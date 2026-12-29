@@ -33,8 +33,8 @@ The menu of a row, the button with three dots, fills the row on every step, on e
 To spread hits over a row:
 
 1. Click the name of a drum on the tab **Clip**.
-2. Press **More**.
-3. Move along the panel to the box with the name of the drum.
+2. Open **Time**.
+3. Find the controls for the selected drum.
 4. Drag **Hits, spread evenly** to 5.
    Five hits appear in the row, as evenly as they go.
 5. Drag **Steps before it repeats** to 8.
@@ -54,9 +54,9 @@ The program counts in steps, and a step is a sixteenth note. A bar of 4/4 has 16
 
 To change the meter:
 
-1. Open the [Score room](#room:score/in).
+1. Open [Notation](#room:score/in) and choose **Score setup**.
 2. Choose the number of beats in the first menu beside **Meter**.
-3. Choose the length of a beat in the second menu: 4 is a quarter note, and 8 an eighth.
+3. Choose the length of a beat in the second menu. A 4 is a quarter note, and 8 an eighth.
    The bars of the song change their length.
 4. Press **Fit notes** if the patterns of the part must start again at each bar.
    The patterns of the part get the length of one bar.

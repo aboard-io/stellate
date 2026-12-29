@@ -15,11 +15,15 @@ const SoundField SOUND[] = {
     { "res2", &PatchVoice::res2, nullptr }, { "fenv2", &PatchVoice::fenv2, nullptr }, { "fshape2", &PatchVoice::fshape2, nullptr },
     { "push", &PatchVoice::push, nullptr }, { "keytrack", &PatchVoice::keytrack, nullptr }, { "width", &PatchVoice::width, nullptr },
     { "level", &PatchVoice::level, nullptr }, { "gain", &PatchVoice::gain, nullptr }, { "age", &PatchVoice::age, nullptr },
+    { "player", &PatchVoice::player, nullptr }, { "handling", &PatchVoice::handling, nullptr },
+    { "slop", &PatchVoice::slop, nullptr },
 };
 struct OpField { const char* name; float Op::* at; };
 const OpField OPERATOR[] = {
     { "level", &Op::level }, { "pan", &Op::pan }, { "pw", &Op::pw }, { "bend", &Op::bend }, { "detune", &Op::detune }, { "fine", &Op::fine }, { "fb", &Op::fb },
     { "sub", &Op::sub }, { "pos", &Op::pos }, { "posY", &Op::posY }, { "posZ", &Op::posZ }, { "vowel", &Op::vowel }, { "breath", &Op::breath },
+    { "vel", &Op::vel }, { "dens", &Op::dens },
+    { "damp", &Op::damp }, { "snap", &Op::snap }, { "cons", &Op::cons },
 };
 constexpr int OP_FIELDS = 100; // (an operator's: from here on)
 
@@ -58,6 +62,7 @@ float* turnPlace(Song& s, const TurnKey& k) {
         Patch* p = patchAt(s, k);
         const int f = k.field - TURN_SOUND;
         if (p == nullptr) return nullptr;
+        if (k.field == TURN_RACK) return k.d >= 0 && k.d < 12 ? &p->rack[k.d] : nullptr;
         if (f >= OP_FIELDS) return k.d >= 0 && k.d < numOps && size_t(f - OP_FIELDS) < std::size(OPERATOR) ? &(p->ops[size_t(k.d)].*OPERATOR[f - OP_FIELDS].at) : nullptr;
         return size_t(f) < std::size(SOUND) ? &(p->*SOUND[f].at) : nullptr;
     }
@@ -130,16 +135,34 @@ Turning::Turn* Turning::find(const TurnKey& k) {
     return nullptr;
 }
 
+void followSound(Patch& to, const Patch& from) {
+    for (const auto& field : SOUND) to.*field.at = from.*field.at;
+    to.note = from.note;
+    to.grit = from.grit;
+    to.glide = from.glide;
+    to.menv.d = from.menv.d;
+    to.menv.r = from.menv.r;
+    for (size_t k = 0; k < from.ops.size(); ++k) {
+        for (const auto& field : OPERATOR) to.ops[k].*field.at = from.ops[k].*field.at;
+        to.ops[k].env.d = from.ops[k].env.d;
+        to.ops[k].env.r = from.ops[k].env.r;
+        to.ops[k].env.s = from.ops[k].env.s;
+    }
+    std::copy_n(from.rack, std::size(from.rack), to.rack);
+    to.turns = from.turns;
+}
+
 void turnPut(Song& s, const TurnKey& k, float v) {
     float* p = turnPlace(s, k);
     if (p == nullptr) return;
     if (float* b = basePlace(s, k)) *b += v - *p;
     *p = v;
+    if (k.field >= TURN_SOUND) ++patchAt(s, k)->turns;
 }
 
 void Turning::put(Song& s, const Turn& t, float v) {
     if (t.k.field < TURN_SOUND) { applyMixField(s, t.k.field, t.k.b, t.k.c, t.k.d, v); return; }
-    if (float* p = turnPlace(s, t.k)) *p = v;
+    if (float* p = turnPlace(s, t.k)) { *p = v; ++patchAt(s, t.k)->turns; }
     if (float* b = basePlace(s, t.k)) *b = t.base + (v - t.to);
 }
 
@@ -171,28 +194,40 @@ bool Turning::turn(Song& s, const TurnKey& k, float x, uint64_t now, double sr) 
     return true;
 }
 
-void Turning::from(Song& s, const TurnKey& k, float was, uint64_t now, double sr) {
-    if (const float* p = turnPlace(s, k)) start(s, k, was, *p, now, sr);
+// The Singer selects a vowel. Other voices shift formants continuously.
+static const float* rampPlace(Song& s, const TurnKey& k) {
+    const float* p = turnPlace(s, k);
+    const int f = k.field - TURN_SOUND - OP_FIELDS;
+    if (p && size_t(f) < std::size(OPERATOR) && OPERATOR[f].at == &Op::vowel &&
+        isSinger(patchAt(s, k)->ops[size_t(k.d)])) return nullptr;
+    return p;
 }
 
-void Turning::step(Song& s, int n, uint64_t now, double sr) {
+void Turning::from(Song& s, const TurnKey& k, float was, uint64_t now, double sr) {
+    if (const float* p = rampPlace(s, k)) start(s, k, was, *p, now, sr);
+}
+
+bool Turning::step(Song& s, int n, uint64_t now, double sr) {
+    bool moved = false;
     for (int i = 0; i < many;) {
         Turn& t = turns[i];
         if (t.left > 0) {
             t.now = t.left <= n ? t.to : t.now + (t.to - t.now) * (float(n) / float(t.left));
             t.left = std::max(0, t.left - n);
             put(s, t, t.now);
+            moved = true;
         }
         if (t.left == 0 && double(now - t.at) > 0.12 * sr) { t = turns[--many]; continue; } // (the hand rests: its next step is a first one)
         ++i;
     }
+    return moved;
 }
 
 void Turning::follow(Song& s, const TurnKey* next, int nexts) {
     for (int i = 0; i < many;) {
         Turn& t = turns[i];
-        if (std::find(next, next + nexts, t.k) != next + nexts) { ++i; continue; }
-        const float* p = turnPlace(s, t.k);
+        const float* p = rampPlace(s, t.k);
+        if (p && std::find(next, next + nexts, t.k) != next + nexts) { ++i; continue; }
         if (p == nullptr || std::fabs(*p - t.to) > 1e-4f) { t = turns[--many]; continue; } // (the new one has it elsewhere, or not at all)
         if (const float* b = basePlace(s, t.k)) t.base = *b;
         if (t.left > 0) put(s, t, t.now);

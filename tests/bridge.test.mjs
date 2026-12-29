@@ -154,6 +154,17 @@ await M.stutter(false);
   say(1); say(0); check(now() === 0, 'once the engine has said the same, what it plays next is followed');
   set('tracks', t, 'cur', 1); say(0); await soon(1100); say(0); check(now() === 0, 'and an engine that stays with its own is heard after a second');
 }
+// The editor fetches large samples in pieces. A short final piece and
+// the two frame boundaries must reconstruct exactly the engine's shorts.
+{
+  const samples=Float32Array.from({length:131079},(_,i)=>Math.sin(i/101)*.8);
+  const id=engineCall('importPcm',[Buffer.from(samples.buffer).toString('base64'),48000,'chunks']);
+  check(id>=0 && await M.sampleZone(id,{sfz:1,group:'chunked'}),'large recording zoned');
+  const expected=Buffer.from(engineCall('getSample',[id]).pcm,'base64');
+  const data=M.samples[id].data;
+  check(data.length===samples.length && data.every((v,i)=>Math.round(v*32767)===expected.readInt16LE(2*i)),
+        'the waveform cache received every frame in order');
+}
 const files = Object.keys(M.files);
 check(files.length === 9, 'M.files: ' + files.join(' '));
 console.log(failures ? 'BRIDGE TEST FAILED' : 'BRIDGE TEST PASSED');

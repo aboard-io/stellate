@@ -41,14 +41,17 @@ module.exports = (H, assert) => {
       run('stand.by', { slot, fresh: true }); assert.equal(M.song.tracks.length, n + 3); assert.deepEqual(A.standBy(slot), [n + 2]); valid(); doc.undo(); assert.equal(M.song.tracks.length, n + 2);
       assert(!C.can('stand.by', { slot, track: n }), 'the room plays nothing in itself'); assert(C.whyNot('stand.by', { slot, track: n })); assert(!C.can('stand.by', { slot: 'Trumpet', track: 1 }));
     },
-    'stand: what is taken off the Table, or the Table itself, gives its players their own sound back, in one step'() {
+    'stand: what is taken off the Table removes its player track; room.off gives players their own sound back, in one step'() {
       const n = M.song.tracks.length; run('stand.put', { t: 1, kind: 'trombone' }); const slot = A.standOf(1).slot, was = song();
-      run('room.take', { slot }); assert(!M.song.tracks[1].host); doc.undo(); assert.equal(song(), was); run('room.off'); assert(!M.song.tracks[1].host); doc.undo(); assert.equal(song(), was);
+      run('room.take', { slot }); assert.equal(M.song.tracks.length, n, 'removing in Room removes the track'); doc.undo(); assert.equal(song(), was); run('room.off'); assert(!M.song.tracks[1].host); doc.undo(); assert.equal(song(), was);
       // (the room's track thrown away: until it is back they play their own)
       C.exec('track.remove', { t: n }, { confirmed: true }); assert.equal(M.song.tracks.length, n); assert.deepEqual(stands().filter(s => s >= 0), []); assert.equal(JSON.stringify(sent().tracks[1].patch.ops), JSON.stringify(M.song.tracks[1].patch.ops));
     },
-    'stand: a copy of a player is its second hand'() {
-      run('stand.put', { t: 1, kind: 'piano' }); C.exec('track.duplicate', { t: 1 }); const e = sent().tracks; assert.equal(e[1].stands, A.standOf(1).slot); assert.equal(e[2].playsInto, 1); assert(e[2].stands == null);
+    'stand: a copy of a player gets a body like it, of its own'() {
+      run('stand.put', { t: 1, kind: 'piano' }); C.exec('track.duplicate', { t: 1 });
+      const e = sent().tracks, [a, b] = [A.standOf(1), A.standOf(2)];
+      assert.equal(e[1].stands, a.slot); assert.equal(e[2].stands, b.slot); assert.notEqual(a.slot, b.slot);
+      assert.equal(T.at(now(), b.slot).kind, 'piano'); assert(e[2].playsInto == null);
     },
     'stand: of a drum kit the snare plays the snare'() {
       const n = M.song.tracks.length; C.exec('track.add', { mode: 3 }); C.exec('stand.put', { t: n }); assert.equal(T.at(now(), A.standOf(n).slot).kind, 'snare');
@@ -109,7 +112,7 @@ module.exports = (H, assert) => {
       const key = Hosts.main(M.song, t)[0]; run('track.knobs', { t, set: { [key.key]: key.min } }); assert.equal(Hosts.main(M.song, t)[0].value, key.min); doc.undo(); assert.equal(song(), there);
       run('stand.leave', { t }); assert(A.standBy(slot).length === 0); assert.equal(sent().tracks[t].stands ?? -1, -1); assert(T.at(now(), slot), 'its case stays'); doc.undo();
       run('stand.by', { slot }); assert.deepEqual(A.standBy(slot), []); run('stand.by', { slot, track: t }); assert.deepEqual(A.standBy(slot), [t]); valid();
-      C.exec('track.duplicate', { t }); assert(!(M.song.tracks[t + 1].stands >= 0), 'a copy does not stand in the same place'); doc.undo(); run('room.take', { slot }); assert.equal(sent().tracks[t].stands ?? -1, -1); assert.equal(JSON.stringify(M.song.tracks[t].patch), rack); valid();
+      C.exec('track.duplicate', { t }); assert.notEqual(M.song.tracks[t + 1].stands, slot, 'a copy gets its own place'); doc.undo(); const beforeTake = M.song.tracks.length; run('room.take', { slot }); assert.equal(M.song.tracks.length, beforeTake - 1); valid(); doc.undo(); assert.equal(JSON.stringify(M.song.tracks[t].patch), rack); valid();
     },
     async 'stand: who goes from a synth to another instrument stands at one thing, and with the room everybody has gone from it'() {
       const r = await A.splRun(require('fs').readFileSync(require('path').join(__dirname, '../../ui/spl/racks/taproot.spl'), 'utf8')); assert(r.ok, r.error); const t = M.song.tracks.findIndex((_, k) => Hosts.at(M.song, k)?.kind === 'rack'); run('stand.put', { t, kind: 'synth' });

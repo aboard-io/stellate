@@ -65,6 +65,7 @@ struct Snapshot {
     // a song that replaces the one playing (Studio::replaceSong, COMPOSE's MIX IN and its UNDO): playing, it takes over
     // at the next bar, the arrangement's place kept (docs/STELLATE88.md 34); stopped, at once
     bool atBar = false;
+    unsigned loopSong = 0; // changes only on a new document, survives edits before adoption
     std::vector<LanePlace> hands; // the settings that a hand has just been at (Lanes.h: they are its own until the song stops)
     std::vector<TurnKey> turned; // the settings of a sound that a hand has just moved: the engine takes them there from where they are (Turning.h)
     Need coming;         // the sounds that are on their way to it (Pieces.h): their room is left for them
@@ -85,6 +86,10 @@ public:
     size_t room() const { return (rd.load(std::memory_order_acquire) + N - 1 - wr.load(std::memory_order_relaxed)) % N; } // (the writer's)
     size_t available() const { // reader's snapshot of the published prefix
         return (wr.load(std::memory_order_acquire) + N - rd.load(std::memory_order_relaxed)) % N;
+    }
+    const T* front() const { // reader only, valid until pop
+        const size_t r = rd.load(std::memory_order_relaxed);
+        return r == wr.load(std::memory_order_acquire) ? nullptr : &buf[r];
     }
     bool pop(T& v) {
         const size_t r = rd.load(std::memory_order_relaxed);
@@ -240,6 +245,7 @@ struct Status {
     long audioRecFrames = 0;
     float inPeak = 0;
     // ---- THE LOOPER (section 60): each loop; the one the footswitch works, its MIDI CC (-1 none), LEARN waiting
+    unsigned loopSong = 0;
     LoopStatus loops[numLoops];
     TapeStatus table;
     int loopSel = 0, loopCc = 80;
@@ -352,7 +358,12 @@ public:
     void prepareSingers();   // THE SINGER's card has come, or the rate changed (not on the audio thread while it plays)
     void collectGarbage();
     void turned(const Song& S, const Command& c); // (Parts.cpp)
-    bool command(const Command& c) { return commands.push(c); }
+    bool command(const Command& c) {
+        if (c.type == Command::Loop) return deckCommands.push({c, publishedDeck, sentCommands});
+        if (!commands.push(c)) return false;
+        ++sentCommands;
+        return true;
+    }
     bool popRecord(RecordEvent& e) { return records.pop(e); }
     // the last block's status (not for the audio thread): a copy; on one thread the status itself, as it is until the next block
     using StatusLook = std::conditional_t<ONE_THREAD, const Status&, Status>;
@@ -391,11 +402,12 @@ public:
     void setAudioWorkgroupSync(WorkgroupSyncFn fn, void* ctx) { graph.setAudioWorkgroupSync(fn, ctx); }
     void notifyAudioWorkgroupChanged() { graph.notifyAudioWorkgroupChanged(); }
     size_t feedUmp(const uint32_t* words, size_t wordCount);
-    bool parallelTracks() const { return parallelOn.load(std::memory_order_relaxed); }
+    bool parallelTracks() const { return parallelOn.load(std::memory_order_acquire); }
     int parallelWorkerCount() const { return graph.workerCount(); }
     // ---- Hosted external plugin slots (CLAP/AU/VST3 + Auto-Freeze stem fallback)
     void setExternalInsertSlot(int t, int k, std::shared_ptr<ExternalHostSlot> slot);
     void setExternalInstrumentSlot(int t, std::shared_ptr<ExternalHostSlot> slot);
+    // Owning accessors for the control thread only.
     std::shared_ptr<ExternalHostSlot> externalInsertSlot(int t, int k) const;
     std::shared_ptr<ExternalHostSlot> externalInstrumentSlot(int t) const;
 
@@ -472,6 +484,10 @@ public:
     // the follow: track.midiPort, midiOutCh, midiLocal), and the clock. The block process() last made, its offsets in
     // that block's frames, in order. Ports 1..4 (A..D): the browser sends each to a device, the plugin all to the host
     struct MidiOut { int offset = 0; uint8_t port = 0, n = 0; uint8_t b[3] = {}; };
+    // A plug-in can stream straight into a time-ordered host buffer, including
+    // bursts larger than the page's fixed-size packet. Borrowed during process().
+    struct MidiSink { virtual void event(const MidiOut&) = 0; };
+    void setMidiSink(MidiSink* sink) { midiSink = sink; }
     static constexpr int maxMidiOut = 1024;
     int midiOut(const MidiOut*& ev) const { ev = mout; return nMout; }
     std::atomic<int> clockOutMask { 0 }; // bit p-1: port p gets the MIDI clock (24 a beat), start, stop, continue, song position
@@ -559,6 +575,14 @@ public:
     void setRec(bool r) { rec = r; }
     void setFill(bool f) { fill = f; }
     const Snapshot* current() const { return cur; }
+    // In a worklet commands run between blocks. The newest snapshot may
+    // still be waiting for its first block or the next bar.
+    Song* betweenBlocks() {
+        if (!ONE_THREAD) return nullptr;
+        auto* s=pending.load();
+        if (!s) s=waiting?waiting:cur;
+        return s?&s->song:nullptr;
+    }
     TapBank& taps() { return tapBank; }
     const TapBank& taps() const { return tapBank; }
     RackLook& lamps() { return rackLook; } // (what a rack's lamps ask: RackLook.h)
@@ -732,6 +756,7 @@ private:
     ExprValues noteValues(const Voice& v) const; // (Expr.h) the same as a player reads them
     MpeState mpe;
     // ---- MIDI out (MidiOut.cpp)
+    MidiSink* midiSink = nullptr;
     MidiOut mout[maxMidiOut];
     int nMout = 0, outBase = 0, procDepth = 0, outLate = 0;  // (outBase: where a piece of a long block starts in the whole; outLate: the PDC's delay, the events out that much later, section 69)
     uint8_t outHeld[numTracks][128] = {};        // a note sent and not let go: its port (0: none), and its channel
@@ -798,7 +823,7 @@ private:
     float audibility(const Voice& v) const;
     void handsOff(Voice& v); // (a stroke's blows still to come: not from a voice on its way out)
     kind::Laid* drumsOf(const Voice& v, int op, uint64_t now); // the pair of drums an operator's strokes are laid on (KindVoice.cpp)
-    void steal(Voice& v); // a sounding voice about to be reused fades out from a copy (a ghost) over 4 ms
+    Voice* steal(Voice& v); // a sounding voice about to be reused fades out from a copy (a ghost) over 4 ms
     const Patch& patchOf(const Voice& v) const;      // the voice's patch (its own moved copy when a route or lane moves a general destination)
     const Patch& basePatchOf(const Voice& v) const;  // the song's
     float renderVoice(Voice& v, int i0, int i1);
@@ -881,14 +906,16 @@ private:
     void recordTable(int n, const float* mainL, const float* mainR);
     LossReturn lossReturn;
     std::vector<float> loopBuf, lossBuf;
+    struct ReturnGain { float l = 1, r = 1; };
+    float sendGain[numTracks][numLoops] {};
     double lossStart = 0, lossSps = 1;
-    bool loopMix = false, loopWantPlay = false;
+    bool loopWantPlay = false;
     double bpmHold = 0;
     std::atomic<double> loopTempoOut { 0 };
     int loopSel = 0, loopCc = 80, loopCcVal = 0;
     bool loopLearn = false;
     void loopAct(int k, int a); // (an act, the transport started for it, a free loop's tempo taken)
-    void runLooper(int n, double p0, double sps);
+    void resetLoops();
     double spanP0 = 0, spanSps = 1; // (the block's first sixteenth and its samples per sixteenth: shaped lanes read the time)
     double s16() const { return sr * 60.0 / bpm / 4; }
     // the tempo of the clock that leads us, the host's or MIDI's; 0: the song's own
@@ -923,6 +950,12 @@ private:
     built::Registry builtPools; // (BUILT: the modelled instruments' voices, made by setSnapshot off the audio thread)
     Fifo<Snapshot*, 64> retired;
     Fifo<Command, 1024> commands;
+    // A saved take or pedal command for the next bar must wait for its
+    // document without holding up transport commands. Keep their FIFO order
+    // within a song by counting the ordinary commands ahead of each one.
+    struct DeckCommand { Command cmd; unsigned song, before; };
+    Fifo<DeckCommand, 1024> deckCommands;
+    unsigned publishedDeck = 0, sentCommands = 0, readCommands = 0;
     std::atomic<bool> hushWanted { false };
     Fifo<RecordEvent, 4096> records;
 
@@ -948,6 +981,8 @@ private:
     void voicesUp(bool any);     // fours of voices at rest go back to the pool: those of the song before, or any
     void tidy();
     void spareMems();            // a few strings and models kept free, the quietest notes let go in good time (Room.cpp)
+    void carryStrike(Voice& v, Voice* old);
+    int ringing(int t, int layer, int pg, int note, const Patch& p);
     void giveWay(Voice& v, double ms); // it fades out where it is
     void cutShort(Voice& v);     // it stops here and now: only its last sample dies away
     bool lendMem(Voice& v, struct OpState& s); // a string's or a model's memory for an operator as its note starts: if none is free, the quietest voice's
@@ -1032,7 +1067,9 @@ private:
     };
     struct Rows { Row track[numTracks], group[numBuses], loop[numLoops], master, pad[numTracks][maxPads]; } rows;
     void seat(Song& S, bool atOnce);
-    std::shared_ptr<ExternalHostSlot> outsideOf(const InsertSlot& s) const;
+    ExternalHostSlot* outsideOf(const InsertSlot& s) const;
+    ExternalHostSlot* instrumentOf(int t) const;
+    void publishExternal(ExternalSlot& place, std::shared_ptr<ExternalHostSlot> slot);
     void seatRow(Row& row, int n, const std::function<std::pair<int, uint64_t>(int)>& what, bool atOnce, bool fade = false);
     template <class F> static void eachInsert(Song& S, F f); // every row of the song: its slots (Parts.cpp)
     void resetPads(int t) { Track& tr = cur->song.tracks[size_t(t)]; if (tr.mode == MODE_DRUMS) for (int g = 0; g <= int(tr.sounds.size()); ++g) for (Patch& p : tr.kitOf(g)) resetRow(p.strip.inserts); }
@@ -1099,6 +1136,7 @@ private:
     void singersStop();
     void singersLetGo(); // lines that no song needs any more (with collectGarbage: not on the audio thread)
     void singersHeed();
+    bool singerFilter(const Voice& v, int i, const VoiceBlock& b);
     bool renderSinger(int t, int i0, int i1);
     bool renderSingers(int t, bool men, int i0, int i1);
     tabletop::VoiceCues singerCues(int t, int n) const;
@@ -1160,8 +1198,11 @@ private:
     AudioGraph graph;
     std::atomic<bool> parallelOn { false };
     std::array<std::vector<std::unique_ptr<VoiceBlock>>, kMaxDagWorkers + 1> workerVblocks;
-    std::array<std::shared_ptr<ExternalHostSlot>, numTracks> extInstSlots {};
-    std::atomic<bool> extAny { false }; // (a slot was ever set: until then the audio thread does not look, as reading one takes a lock)
+    std::array<ExternalSlot, numTracks> extInstSlots {};
+    std::atomic<bool> extAny { false };
+    std::atomic<uint64_t> renderEpoch { 0 }; // odd while rendering
+    struct RetiredSlot { uint64_t epoch; std::shared_ptr<ExternalHostSlot> slot; };
+    std::vector<RetiredSlot> retiredSlots;
     int64_t extPlayFrame = 0;
     void workerBlocks();
     bool monitorMono = false;
@@ -1172,6 +1213,7 @@ private:
     float* stem(int k, int ch, int n) { return stemBuf != nullptr && n <= stemStride ? stemBuf + size_t(k * 2 + ch) * size_t(stemStride) : nullptr; }
     // ---- PDC (section 69): the delays that line the paths up, made off the audio thread when a song first has an
     // insert with latency (setSnapshot), then kept. Before each track's strip; what waits between two places (busLates); each keyed slot's KEY (InsertPlace::key); a DRUMS track's kit (its own voices at [t][maxPads], each split pad at [t][p]); the loops to the master
+    PdcSlot lossTap[numTracks], lossPlayback;
     Part<PdcLine> pdcTrack[numTracks];
     Part<PdcLine> pdcPad[numTracks][maxPads + 1], pdcLoop;
     std::vector<float> insertDry; // shared scratch for monitoring and delayed bypass
@@ -1222,7 +1264,8 @@ private:
     static constexpr int maxLive = 2048;
     LiveEv liveQ[maxLive];
     int numLive = 0;
-    uint64_t sampleClock = 0;
+    uint64_t sampleClock = 0; // audio thread
+    std::atomic<uint64_t> publishedClock { 0 }; // last completed block for pool retirement
     uint32_t diceAt(int t, uint32_t count, uint32_t salt) const; // (Synth.cpp: a gesture's, by its place in the song)
     void freshTake(); // (Sequencer.cpp: a performance begins, here or in a host)
     void endTake();   // and one ends: nothing that begins goes on from it (Sequencer.cpp)

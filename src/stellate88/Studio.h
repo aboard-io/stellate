@@ -29,16 +29,16 @@ public:
     void prepare(double sampleRate, int maxBlock);
 
     // the song
-    bool setSong(const std::string& json); // from the screen or a saved state
+    bool setSong(const std::string& json, bool fresh = false); // from the screen or a saved state
     Json change(Json song); // (Studio.cpp)
-    bool setSong(Json song);
+    bool setSong(Json song, bool fresh = false);
     /// Schedule a song change at the first sample of the next bar. Split the
     /// audio block at that sample and let existing notes ring out. Preserve
     /// the arrangement position unless it falls beyond the new song, in
     /// which case restart at the beginning. A newer request replaces a
     /// pending one. With playback stopped, apply the change immediately.
     /// @return False if the song is invalid or cannot be loaded.
-    bool replaceSong(Json song);
+    bool replaceSong(Json song, bool fresh = false);
     // edits to values already in the song: [[path, value], ...] (a path: keys and indexes from the song's root). An edit
     // to tracks' patches alone (a slider on SOUND, TABLE, MOD) reads only those patches again, a fraction of a whole
     // setSong (the browser's engine runs in the audio thread: a whole song every 50 ms of a drag was heard). False if a
@@ -187,7 +187,7 @@ public:
     // readAsset: the platform's reader of a file of ui/ by its path there (the plugin's resources, the native machine's
     // disk); the browser has none and hands the bytes to loadCard itself (ui/web-backend.js)
     std::function<bool(const std::string& path, std::vector<uint8_t>& out)> readAsset;
-    bool loadSinger(const uint8_t* data, size_t size); // THE SINGER's card, or the man's (SingerNet.h)
+    bool loadSinger(const uint8_t* data, size_t size); // A numbered singer card
     int loadCard(const std::string& name, const std::string& json, const uint8_t* data, size_t size); // samples added
     bool dropCard(const std::string& name);
     bool cardIn(const std::string& name) const { return bnk.hasCard(name); }
@@ -207,7 +207,8 @@ public:
     // caller has heard silence for longer than any echo waits, and wakes the engine for whatever it is told (docs/REST.md)
     bool resting() const;
 
-    void publish(bool atBar = false);
+    bool publish(bool atBar = false, bool fresh = false);
+    bool openSong(Json song, bool fresh, bool atBar);
 
     // the big files a piece at a time (Pieces.h, StudioPieces.cpp)
     bool netAgain(const std::string& card);       // a net that could not come can now: false, no net's name
@@ -245,6 +246,7 @@ private:
     bool songFits(const SongNeed& n);
     bool opened(const Json& song);
     void handsAt(const Json& edits);
+    std::vector<TurnKey> turns;
     std::vector<LanePlace> hands; // (for the next song that is handed over)
     void handOver(std::unique_ptr<Snapshot> s); // to the engine; what it has no more use for, given back
     int tries = 0;                 // how often what was left out is still asked for again (idle), since a person changed the song
@@ -270,8 +272,7 @@ private:
     std::map<std::string, Json> cardMeta; // the cards of samples put in: what each said of itself (its programs)
     std::set<std::string> cardsUsed; // the ROM cards a sound of the song reads, found as it is handed to the engine (budgetJson)
     void noteCardsUsed(const Song& resolved);
-    bool manAsked = false;           // a song had the man, so his card was read (or could not be)
-    void bringTheMan(const Song& sg);
+
     Bank bnk;
     Json ownDoc; // (ownSong; null: the document is all there is)
     std::string ownPage, ownPageOf; // (pageSong: its text, and the song that was here when it came)
@@ -322,7 +323,7 @@ private:
     void tableFromSong(const Json& old);
     struct LoopLoad { unsigned seq = 0; int k = 0; std::unique_ptr<std::vector<int16_t>> pcm; std::unique_ptr<float[]> at; std::unique_ptr<LossRecall> recall; };
     std::vector<LoopLoad> loopLoading;     // saved loops handed to the engine, freed once it has copied them
-    unsigned loopLoadSeq = 0;
+    unsigned loopLoadSeq = 0, loopSong = 0;
     bool loopBuffers(int k, double secs = 0); // loop k's buffers, made the first time, and its copy's when the song has one on it
     void loopsFromSong(const Json& old);   // song.loops (setSong): a loop the engine does not have, back; one taken out, gone
     struct CubeJob;

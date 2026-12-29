@@ -740,12 +740,6 @@
    "about": "Build a C major chord. Change 4 to 3 for C minor."
   },
   {
-   "id": "fourth",
-   "name": "FOURTH",
-   "path": "spl/examples/fourth.spl",
-   "about": "The Fourth Hand by commands: a small waltz, built gear by gear. The first wheel has 16 teeth and one passes each sixteenth,"
-  },
-  {
    "id": "fugue",
    "name": "FUGUE",
    "path": "spl/examples/fugue.spl",
@@ -762,6 +756,12 @@
    "name": "LIFE",
    "path": "spl/examples/life.spl",
    "about": "Life Lab: cells that live by a rule, kept on a track as a LIFE Sub that goes on growing as the song plays."
+  },
+  {
+   "id": "machine-builder",
+   "name": "MACHINE BUILDER",
+   "path": "spl/examples/machine-builder.spl",
+   "about": "Machine Builder by commands: a small waltz built part by part and placed in the Room."
   },
   {
    "id": "new-school",
@@ -2977,13 +2977,6 @@
    "icon": "T_OSC"
   },
   {
-   "id": "fourth-hand",
-   "name": "FOURTH HAND",
-   "path": "spl/racks/fourth-hand.spl",
-   "about": "A clockwork that plays: gears that mesh and drive each other, pins that pluck steel combs, and hammers over a drum and a bell.",
-   "icon": "T_OSC"
-  },
-  {
    "id": "hundred-beacon",
    "name": "BEACON",
    "path": "spl/racks/hundred-beacon.spl",
@@ -3059,6 +3052,13 @@
    "path": "spl/racks/hundred.spl",
    "about": "Nine numbered panels from the 1960s: touch plates, eight stages, chance, and one oscillator bending another.",
    "icon": "studioWest"
+  },
+  {
+   "id": "machine-builder",
+   "name": "MACHINE BUILDER",
+   "path": "spl/racks/machine-builder.spl",
+   "about": "Build clockwork machines from joined parts: gears, music boxes, hammers, bellows, step wheels, and Room mechanisms.",
+   "icon": "T_OSC"
   },
   {
    "id": "matrix-cabinet-bass",
@@ -3211,7 +3211,7 @@
    "id": "orrery-cathedral",
    "name": "ORRERY CATHEDRAL",
    "path": "spl/racks/orrery-cathedral.spl",
-   "about": "Stone and coloured glass: a fifth hangs far above every key.",
+   "about": "Stone and colored glass: a fifth hangs far above every key.",
    "icon": "T_OSC"
   },
   {
@@ -3274,7 +3274,7 @@
    "id": "orrery-glacier",
    "name": "ORRERY GLACIER",
    "path": "spl/racks/orrery-glacier.spl",
-   "about": "Cold and slow, with a dark crack travelling through it.",
+   "about": "Cold and slow, with a dark crack traveling through it.",
    "icon": "T_OSC"
   },
   {
@@ -3351,7 +3351,7 @@
    "id": "orrery-nebula",
    "name": "ORRERY NEBULA",
    "path": "spl/racks/orrery-nebula.spl",
-   "about": "A cloud of saws with colours turning slowly inside it.",
+   "about": "A cloud of saws with colors turning slowly inside it.",
    "icon": "T_OSC"
   },
   {
@@ -4926,7 +4926,7 @@
    "id": "turnstile-turn",
    "name": "TURNSTILE TURN",
    "path": "spl/racks/turnstile-turn.spl",
-   "about": "Each key is one oscillator, and each oscillator is another colour.",
+   "about": "Each key is one oscillator, and each oscillator is another color.",
    "icon": "T_OSC"
   },
   {
@@ -5855,16 +5855,58 @@
  ],
  "instruments": [
   {
+   "id": "accordion",
+   "name": "ACCORDION",
+   "path": "spl/instruments/accordion.spl",
+   "about": "The tongue bends through a slot. Open the gap a little and press harder to start it moving."
+  },
+  {
+   "id": "agogo",
+   "name": "AGOGO",
+   "path": "spl/instruments/agogo.spl",
+   "about": "Strike harder with the stick. Tighten the grip to shorten the ring."
+  },
+  {
    "id": "alto-sax",
-   "name": "ALTO SAXOPHONE",
+   "name": "ALTO SAX",
    "path": "spl/instruments/alto-sax.spl",
    "about": "Add a little growl to a held note and listen for the voice behind the reed."
+  },
+  {
+   "id": "bagpipe",
+   "name": "BAGPIPE",
+   "path": "spl/instruments/bagpipe.spl",
+   "about": "Raise the bag pressure. Narrow the chanter reed opening and listen for a thinner tone."
+  },
+  {
+   "id": "bandoneon",
+   "name": "BANDONEON",
+   "path": "spl/instruments/bandoneon.spl",
+   "about": "The tongue bends through a slot. Open the gap a little and press harder to start it moving."
+  },
+  {
+   "id": "banjo",
+   "name": "BANJO",
+   "path": "spl/instruments/banjo.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "baritone-sax",
+   "name": "BARITONE SAX",
+   "path": "spl/instruments/baritone-sax.spl",
+   "about": "Keep the reed against the mouthpiece. Increase the air and ease the pressure of the lower lip."
   },
   {
    "id": "bassoon",
    "name": "BASSOON",
    "path": "spl/instruments/bassoon.spl",
    "about": "Try a softer double reed on a low note and compare the attack."
+  },
+  {
+   "id": "blown-bottle",
+   "name": "BLOWN BOTTLE",
+   "path": "spl/instruments/blown-bottle.spl",
+   "about": "Blow across the neck. Change the angle to excite the air inside the bottle."
   },
   {
    "id": "bowed-bar",
@@ -5877,6 +5919,12 @@
    "name": "BOWED PLATE",
    "path": "spl/instruments/bowed-plate.spl",
    "about": "BOWED PLATE: a bow on the edge of a steel plate, fingers on its still lines, as a player draws figures in sand on one."
+  },
+  {
+   "id": "brass-section",
+   "name": "BRASS SECTION",
+   "path": "spl/instruments/brass-section.spl",
+   "about": "Blow into the cup. Tighten the lips a little at a time and listen for the next register."
   },
   {
    "id": "celesta",
@@ -5897,6 +5945,12 @@
    "about": "Hold a note and loosen the grip on the reed for a darker tone."
   },
   {
+   "id": "clav-keys",
+   "name": "CLAV",
+   "path": "spl/instruments/clav-keys.spl",
+   "about": "Harden the tangent strike. Soften the rubber tip and compare the attack."
+  },
+  {
    "id": "clavi",
    "name": "CLAVI",
    "path": "spl/instruments/clavi.spl",
@@ -5913,6 +5967,54 @@
    "name": "CORNETT",
    "path": "spl/instruments/cornett.spl",
    "about": "Try a light tongue attack on this wooden horn with finger holes."
+  },
+  {
+   "id": "crotales",
+   "name": "CROTALES",
+   "path": "spl/instruments/crotales.spl",
+   "about": "Try a harder mallet, then shift the blow and listen for the bright partials."
+  },
+  {
+   "id": "distortion-guitar",
+   "name": "DISTORTION GUITAR",
+   "path": "spl/instruments/distortion-guitar.spl",
+   "about": "Try a harder pick and move the pickup away from the bridge."
+  },
+  {
+   "id": "drawbar-organ",
+   "name": "DRAWBAR ORGAN",
+   "path": "spl/instruments/drawbar-organ.spl",
+   "about": "Pull the drawbars out. Add a short burst of upper harmonics at the start of each note."
+  },
+  {
+   "id": "dulcimer",
+   "name": "DULCIMER",
+   "path": "spl/instruments/dulcimer.spl",
+   "about": "Strike the strings closer to the bridge. Listen for the harder edge as you change beaters."
+  },
+  {
+   "id": "electric-grand",
+   "name": "ELECTRIC GRAND",
+   "path": "spl/instruments/electric-grand.spl",
+   "about": "Play one key twice. Harden the hammer and move its contact point to hear different partials."
+  },
+  {
+   "id": "electric-guitar",
+   "name": "ELECTRIC GUITAR",
+   "path": "spl/instruments/electric-guitar.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "english-horn",
+   "name": "ENGLISH HORN",
+   "path": "spl/instruments/english-horn.spl",
+   "about": "Blow between the two blades. Bring your lips together until the slot narrows."
+  },
+  {
+   "id": "finger-bass",
+   "name": "FINGER BASS",
+   "path": "spl/instruments/finger-bass.spl",
+   "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
   },
   {
    "id": "flugelhorn",
@@ -5945,6 +6047,18 @@
    "about": "Move the hand into the bell to hear an open note turn into a stopped one."
   },
   {
+   "id": "fretless-bass",
+   "name": "FRETLESS BASS",
+   "path": "spl/instruments/fretless-bass.spl",
+   "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "glockenspiel",
+   "name": "GLOCKENSPIEL",
+   "path": "spl/instruments/glockenspiel.spl",
+   "about": "Tap near the end, then toward the middle. Listen for the higher modes as the mallet hardens."
+  },
+  {
    "id": "gm-128",
    "name": "GM-128 UNIVERSAL SYNTH",
    "path": "spl/instruments/gm-128.spl",
@@ -5957,10 +6071,46 @@
    "about": "Complete 47-piece General MIDI Channel 10 Drum Kit (notes 35..81) built in BUILT v2."
   },
   {
+   "id": "gm-kit",
+   "name": "GM DRUMS",
+   "path": "spl/instruments/gm-kit.spl",
+   "about": "Balance kicks, snares, claps and toms. Tune the heads together without moving their keys."
+  },
+  {
+   "id": "guitar-harmonics",
+   "name": "GUITAR HARMONICS",
+   "path": "spl/instruments/guitar-harmonics.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
    "id": "hammered-voice",
    "name": "HAMMERED VOICE",
    "path": "spl/instruments/hammered-voice.spl",
    "about": "THE HAMMERED VOICE: a hammer on a string whose bridge end is a piston into a vocal tract. VOWEL moves the tract"
+  },
+  {
+   "id": "harmonica",
+   "name": "HARMONICA",
+   "path": "spl/instruments/harmonica.spl",
+   "about": "The tongue bends through a slot. Open the gap a little and press harder to start it moving."
+  },
+  {
+   "id": "harmonium",
+   "name": "HARMONIUM",
+   "path": "spl/instruments/harmonium.spl",
+   "about": "The tongue bends through a slot. Open the gap a little and press harder to start it moving."
+  },
+  {
+   "id": "harpsichord",
+   "name": "HARPSICHORD",
+   "path": "spl/instruments/harpsichord.spl",
+   "about": "Stiffen the quill and move the pluck from the bridge toward the middle of the string."
+  },
+  {
+   "id": "honky-tonk-piano",
+   "name": "HONKY-TONK PIANO",
+   "path": "spl/instruments/honky-tonk-piano.spl",
+   "about": "Play one key twice. Harden the hammer and move its contact point to hear different partials."
   },
   {
    "id": "bowed-fm-bell",
@@ -6012,10 +6162,28 @@
    "folder": "hybrids"
   },
   {
+   "id": "kalimba",
+   "name": "KALIMBA",
+   "path": "spl/instruments/kalimba.spl",
+   "about": "Pluck more firmly with your thumb. Move the release point toward the tip of the tine."
+  },
+  {
+   "id": "kettle-drum",
+   "name": "KETTLE DRUM",
+   "path": "spl/instruments/kettle-drum.spl",
+   "about": "Strike closer to the rim to bring out the pitch. Compare a soft and a hard mallet."
+  },
+  {
    "id": "kettle",
    "name": "KETTLE",
    "path": "spl/instruments/kettle.spl",
    "about": "KETTLE: a felt mallet on a stretched membrane over a kettle of air. The note is the (1,1) mode of the head, as a"
+  },
+  {
+   "id": "koto",
+   "name": "KOTO",
+   "path": "spl/instruments/koto.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
   },
   {
    "id": "marimba",
@@ -6030,6 +6198,24 @@
    "about": "Hold a note for a drum roll, then compare soft and firm strokes."
   },
   {
+   "id": "music-box",
+   "name": "MUSIC BOX",
+   "path": "spl/instruments/music-box.spl",
+   "about": "A pin lifts one steel tooth. Compare the bright release with a gentle pluck near the tip."
+  },
+  {
+   "id": "muted-guitar",
+   "name": "MUTED GUITAR",
+   "path": "spl/instruments/muted-guitar.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "muted-trumpet",
+   "name": "MUTED TRUMPET",
+   "path": "spl/instruments/muted-trumpet.spl",
+   "about": "Blow into the cup. Tighten the lips a little at a time and listen for the next register."
+  },
+  {
    "id": "nylon-guitar",
    "name": "NYLON-STRING GUITAR",
    "path": "spl/instruments/nylon-guitar.spl",
@@ -6042,22 +6228,76 @@
    "about": "Start a high note softly and adjust the grip on the double reed."
   },
   {
+   "id": "ocarina",
+   "name": "OCARINA",
+   "path": "spl/instruments/ocarina.spl",
+   "about": "Raise the wind pressure. Change the jet offset in the model to vary the tone."
+  },
+  {
+   "id": "overdriven-guitar",
+   "name": "OVERDRIVEN GUITAR",
+   "path": "spl/instruments/overdriven-guitar.spl",
+   "about": "Try a harder pick and move the pickup away from the bridge."
+  },
+  {
+   "id": "pan-pipes",
+   "name": "PAN PIPES",
+   "path": "spl/instruments/pan-pipes.spl",
+   "about": "Blow across the lip. Keep the pressure steady and turn the jet toward the edge."
+  },
+  {
+   "id": "percussion-organ",
+   "name": "PERCUSSION ORGAN",
+   "path": "spl/instruments/percussion-organ.spl",
+   "about": "Pull the drawbars out. Add a short burst of upper harmonics at the start of each note."
+  },
+  {
+   "id": "piccolo",
+   "name": "PICCOLO",
+   "path": "spl/instruments/piccolo.spl",
+   "about": "Blow across the lip. Keep the pressure steady and turn the jet toward the edge."
+  },
+  {
+   "id": "picked-bass",
+   "name": "PICKED BASS",
+   "path": "spl/instruments/picked-bass.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
    "id": "pickup-string",
    "name": "PICKUP STRING",
    "path": "spl/instruments/pickup-string.spl",
    "about": "PICKUP STRING: a steel string struck by a small hammer and heard by a magnetic pickup under it. The pickup is not"
   },
   {
+   "id": "pipe-organ",
+   "name": "PIPE ORGAN",
+   "path": "spl/instruments/pipe-organ.spl",
+   "about": "Add more stops, then raise the wind pressure under the pipes."
+  },
+  {
    "id": "plucked-string",
    "name": "PLUCKED STRING",
    "path": "spl/instruments/plucked-string.spl",
-   "about": "PLUCKED STRING: a plectrum that catches the string, bends it and lets it go, the string's travelling waves, a body."
+   "about": "PLUCKED STRING: a plectrum that catches the string, bends it and lets it go, the string's traveling waves, a body."
+  },
+  {
+   "id": "popped-bass",
+   "name": "POPPED BASS",
+   "path": "spl/instruments/popped-bass.spl",
+   "about": "Snap the string back harder. Move your finger toward the bridge and compare the click."
   },
   {
    "id": "prepared-string",
    "name": "PREPARED STRING",
    "path": "spl/instruments/prepared-string.spl",
    "about": "PREPARED STRING: a piano's hammer on three strings, one left alone, one with a screw wedged in it, one with a loose nut."
+  },
+  {
+   "id": "recorder",
+   "name": "RECORDER",
+   "path": "spl/instruments/recorder.spl",
+   "about": "Raise the wind pressure. Change the jet offset in the model to vary the tone."
   },
   {
    "id": "reed-pipe",
@@ -6072,6 +6312,12 @@
    "about": "A REED ON THE VOCAL TRACT: the reed blows straight into a tract whose shape lane moves through vowels; with no bore,"
   },
   {
+   "id": "rock-organ",
+   "name": "ROCK ORGAN",
+   "path": "spl/instruments/rock-organ.spl",
+   "about": "Pull the drawbars out. Add a short burst of upper harmonics at the start of each note."
+  },
+  {
    "id": "sax-tract",
    "name": "SAX TRACT",
    "path": "spl/instruments/sax-tract.spl",
@@ -6084,10 +6330,46 @@
    "about": "THE SAXOFLUTE: a beating reed and an air jet on one bore, at one mouth. The reed solves against the bore the jet"
   },
   {
+   "id": "shakuhachi",
+   "name": "SHAKUHACHI",
+   "path": "spl/instruments/shakuhachi.spl",
+   "about": "Blow across the lip. Keep the pressure steady and turn the jet toward the edge."
+  },
+  {
+   "id": "shamisen",
+   "name": "SHAMISEN",
+   "path": "spl/instruments/shamisen.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "shehnai",
+   "name": "SHEHNAI",
+   "path": "spl/instruments/shehnai.spl",
+   "about": "Blow between the two blades. Bring your lips together until the slot narrows."
+  },
+  {
+   "id": "sitar",
+   "name": "SITAR",
+   "path": "spl/instruments/sitar.spl",
+   "about": "Try a harder pick. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "slap-bass",
+   "name": "SLAP BASS",
+   "path": "spl/instruments/slap-bass.spl",
+   "about": "Strike harder with the side of the thumb. Move toward the fingerboard for a rounder slap."
+  },
+  {
    "id": "slap-tube",
    "name": "SLAP TUBE",
    "path": "spl/instruments/slap-tube.spl",
    "about": "SLAP TUBE: a foam paddle slapped on the end of a plastic pipe. While the paddle is down the pipe is shut and pushes back;"
+  },
+  {
+   "id": "soprano-sax",
+   "name": "SOPRANO SAX",
+   "path": "spl/instruments/soprano-sax.spl",
+   "about": "Keep the reed against the mouthpiece. Increase the air and ease the pressure of the lower lip."
   },
   {
    "id": "steel-guitar",
@@ -6096,10 +6378,34 @@
    "about": "Play a bright chord near the bridge and let the open strings ring."
   },
   {
+   "id": "steel-pan",
+   "name": "STEEL PAN",
+   "path": "spl/instruments/steel-pan.spl",
+   "about": "Try a harder mallet, then shift the blow and listen for the bright partials."
+  },
+  {
    "id": "struck-string",
    "name": "STRUCK STRING",
    "path": "spl/instruments/struck-string.spl",
    "about": "STRUCK STRING: a felt hammer on three strings of a key, tuned a little apart, on a bridge that gives: the board"
+  },
+  {
+   "id": "taiko",
+   "name": "TAIKO",
+   "path": "spl/instruments/taiko.spl",
+   "about": "Try a harder stick. Move the strike from the wooden rim to the center of the head."
+  },
+  {
+   "id": "tenor-sax",
+   "name": "TENOR SAX",
+   "path": "spl/instruments/tenor-sax.spl",
+   "about": "Keep the reed against the mouthpiece. Increase the air and ease the pressure of the lower lip."
+  },
+  {
+   "id": "tine-piano",
+   "name": "TINE PIANO",
+   "path": "spl/instruments/tine-piano.spl",
+   "about": "Play one key twice. Harden the hammer and move its contact point to hear different partials."
   },
   {
    "id": "trombone",
@@ -6126,6 +6432,12 @@
    "about": "Hold a low note and increase breath pressure until the sound fills out."
   },
   {
+   "id": "tubular-bells",
+   "name": "TUBULAR BELLS",
+   "path": "spl/instruments/tubular-bells.spl",
+   "about": "Try a harder mallet, then shift the blow and listen for the bright partials."
+  },
+  {
    "id": "unison",
    "name": "UNISON",
    "path": "spl/instruments/unison.spl",
@@ -6136,6 +6448,18 @@
    "name": "UNIVERSAL TRAINED INSTRUMENT (ML GM-128)",
    "path": "spl/instruments/universal-gm.spl",
    "about": "One trained Neural-DDSP instrument (ddsp-gm.bin) covering & morphing across all 128 GM programs."
+  },
+  {
+   "id": "upright-bass",
+   "name": "UPRIGHT BASS",
+   "path": "spl/instruments/upright-bass.spl",
+   "about": "Try a firmer finger stroke. Pluck closer to the bridge for a brighter sound."
+  },
+  {
+   "id": "upright-piano",
+   "name": "UPRIGHT PIANO",
+   "path": "spl/instruments/upright-piano.spl",
+   "about": "Play one key twice. Harden the hammer and move its contact point to hear different partials."
   },
   {
    "id": "vibraphone",
@@ -6150,10 +6474,28 @@
    "about": "Move the bow toward the bridge and listen to the upper strings."
   },
   {
+   "id": "whistle",
+   "name": "WHISTLE",
+   "path": "spl/instruments/whistle.spl",
+   "about": "Whistle more firmly. Change the angle of the air between the lips."
+  },
+  {
    "id": "wind-harp",
    "name": "WIND HARP",
    "path": "spl/instruments/wind-harp.spl",
    "about": "WIND HARP: a string nobody touches. The wind behind it sheds eddies left and right, and where they come near one of its"
+  },
+  {
+   "id": "woodblock",
+   "name": "WOODBLOCK",
+   "path": "spl/instruments/woodblock.spl",
+   "about": "Strike harder with the stick. Tighten the grip to shorten the ring."
+  },
+  {
+   "id": "xylophone",
+   "name": "XYLOPHONE",
+   "path": "spl/instruments/xylophone.spl",
+   "about": "Tap near the end, then toward the middle. Listen for the higher modes as the mallet hardens."
   }
  ],
  "voices": [

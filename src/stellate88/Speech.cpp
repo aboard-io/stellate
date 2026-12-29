@@ -1928,6 +1928,10 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
     const float prog = clampf(float(s.t / std::max(1.0, double(sgN.dur))), 0.f, 1.f);
     const float midi = float(69.0 + 12.0 * s88m::log2(std::max(30.0, double(s.hz)) / 440.0));
 
+    // Breath arrives in 0..1. Keep the fitted centre exactly. Below it
+    // subtract air from vowels only, leaving the consonants intelligible.
+    const float air = clampf(c.breath, 0.f, 1.f) - .5f;
+    const float breathAmt = .005f + air * (air >= 0 ? 1.99f : isCons ? .01f : 1.f);
     pnet::DdspParams dp;
     const pnet::Vox4Model& v4 = pnet::registry().vox4;
     if (v4.loaded && vox4Count > 0) {
@@ -2012,7 +2016,6 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         dp.formantOverlay = spoken ? 0.f : (0.10f + 0.12f * enun);
         dp.oddEven = 0.50f;
         const float ringAmt = clampf(c.ring / 100.f, 0.f, 1.f);
-        const float breathAmt = clampf(c.breath / 100.f, 0.f, 1.f);
         dp.singerRing = spoken ? 0.f : clampf(0.06f + 0.30f * ringAmt, 0.f, 0.48f);
         dp.brassiness = 0.f;
         dp.unison = spoken ? 0.f : clampf((c.spread / 100.f) * 0.18f, 0.f, 0.28f);
@@ -2102,7 +2105,6 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         dp.formantOverlay = spoken ? 0.f : (0.12f + 0.14f * enun);
         dp.oddEven = 0.50f;
         const float ringAmt = clampf(c.ring / 100.f, 0.f, 1.f);
-        const float breathAmt = clampf(c.breath / 100.f, 0.f, 1.f);
         dp.singerRing = spoken ? 0.f : clampf(0.08f + 0.34f * ringAmt, 0.f, 0.52f);
         dp.brassiness = 0.f;
         dp.unison = spoken ? 0.f : clampf((c.spread / 100.f) * 0.20f, 0.f, 0.32f);
@@ -2174,7 +2176,6 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         dp.formantOverlay = spoken ? 0.f : (0.14f + 0.16f * enun);
         dp.oddEven = 0.50f;
         const float ringAmt = clampf(c.ring / 100.f, 0.f, 1.f);
-        const float breathAmt = clampf(c.breath / 100.f, 0.f, 1.f);
         dp.singerRing = spoken ? 0.f : clampf(0.08f + 0.36f * ringAmt, 0.f, 0.55f);
         dp.brassiness = 0.f;
         dp.unison = spoken ? 0.f : clampf((c.spread / 100.f) * 0.22f, 0.f, 0.34f);
@@ -2249,7 +2250,6 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
         dp.oddEven = 0.50f;
         const float ringAmt = clampf(c.ring / 100.f, 0.f, 1.f);
         const float growlAmt = clampf((c.growl + c.fry * 0.5f) / 100.f, 0.f, 1.f);
-        const float breathAmt = clampf(c.breath / 100.f, 0.f, 1.f);
         dp.singerRing = spoken ? 0.04f : clampf(0.12f + 0.44f * ringAmt + 0.10f * eff, 0.f, 0.72f);
         dp.brassiness = clampf(growlAmt * 0.36f + std::max(0.f, eff - 0.62f) * 0.22f, 0.f, 0.45f);
         dp.unison = spoken ? 0.f : clampf((c.spread / 100.f) * 0.26f + 0.12f * (1.f - enun), 0.f, 0.42f);

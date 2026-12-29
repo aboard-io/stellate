@@ -1,0 +1,5 @@
+use trumpet
+fit brass muted-trumpet
+bell cone after flare of=aluminium span=.152 rim=.0425 bead=.0015
+anchor strip after cone of=cork width=.022 height=.003 depth=.006
+slide pull after cone slide=.105

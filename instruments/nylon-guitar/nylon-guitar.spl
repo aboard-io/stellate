@@ -1,0 +1,18 @@
+fit guitar nylon-guitar
+plate top of=cedar length=0.484 width=0.370 wall=0.0025 rise=0.0025 outline=0.02,0.44,0.63,0.73,0.76,0.74,0.69,0.65,0.65,0.70,0.79,0.89,0.96,1.0,1.0,0.96,0.87,0.72,0.48,0.02
+soundhole mouth after top x=-0.082 length=0.085 width=0.085
+rib sides after top of=rosewood height=0.095 wall=0.0022
+plate back after sides of=rosewood length=0.484 width=0.370 wall=0.003 rise=0.004
+anchor neck after top of=cedar x=-0.4045 y=0.088 width=0.325 height=0.023 depth=0.056
+anchor board after neck of=ebony x=-0.347 y=0.103 width=0.440 height=0.006 depth=0.062
+anchor nut after neck of=bone x=-0.567 y=0.108 width=0.005 height=0.008 depth=0.052
+headstock head after nut of=cedar length=0.178 width=0.074 height=0.019
+anchor bridge after top seat=1 of=rosewood x=0.083 y=0.110 width=0.028 height=0.012 depth=0.186
+anchor tail after top seat=1 of=rosewood x=0.096 y=0.107 width=0.014 height=0.008 depth=0.080
+string sixth from nut over bridge to tail note=40 of=copper diameter=0.00112
+string fifth from nut over bridge to tail note=45 of=copper diameter=0.00091
+string fourth from nut over bridge to tail note=50 of=copper diameter=0.00076
+string third from nut over bridge to tail note=55 of=nylon diameter=0.00102
+string second from nut over bridge to tail note=59 of=nylon diameter=0.00081
+string first from nut over bridge to tail note=64 of=nylon diameter=0.00071
+pick player of=leather at=0.18 width=0.016 height=0.022 wall=0.004

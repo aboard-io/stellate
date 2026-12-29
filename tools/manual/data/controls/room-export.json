@@ -93,9 +93,9 @@
   },
   {
    "part": "What",
-   "name": "Ableton Live",
+   "name": ".als",
    "range": "ON, OFF",
-   "about": "Makes a Live set with the tracks, the notes and the sound."
+   "about": "Makes a .als set with the tracks, the notes and the sound."
   },
   {
    "part": "What",
@@ -105,9 +105,9 @@
   },
   {
    "part": "What",
-   "name": "Ableton Move",
+   "name": ".abl",
    "range": "ON, OFF",
-   "about": "Makes a set for the Move."
+   "about": "Makes a .abl set."
   },
   {
    "part": "Sound",

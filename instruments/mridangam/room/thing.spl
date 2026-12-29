@@ -1,0 +1,17 @@
+# @title Mridangam
+# @about A Carnatic double-cone barrel drum on a floor bolster with loaded valantalai and toppi heads.
+thing mridangam v1
+  instrument mridangam
+  native fitted
+  wears
+  price 3
+  knob LOUD = 50
+  control LOUD "Loudness" exp 0.25 4 "x" "The level in the Room."
+  main LOUD
+  group "Player" LOUD
+  out "Body"
+  when knocked "A hard blow scatters the barrel, leather lacing, loaded heads, and hand strikers."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The cord carries the sound."
+  when alone "Both blue hands wait at the toppi and valantalai heads."

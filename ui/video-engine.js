@@ -1244,8 +1244,10 @@ function clipShot(obj, p) {
   }
   // (a camera in the room films the song's own beat, whatever the clip's length. It is drawn now, whole for a still or an export)
   if (film.camera) {
-    const q = rt.missing ? SIZES[0] : Math.min(SIZES[1], rt.q || 1), shot = film.shot(rt.beat ?? p.beat ?? 0, Math.round(W * q), Math.round(H * q));
-    if (rt.missing && (!shot || film.waits?.())) rt.missing.push(new Promise(ok => setTimeout(ok, 40)));
+    const live = !rt.missing || !!rt.liveCamera;
+    const q = live ? Math.min(SIZES[1], rt.q || 1) : SIZES[0];
+    const shot = film.shot(rt.beat ?? p.beat ?? 0, Math.round(W * q), Math.round(H * q), live);
+    if (rt.missing && !root.S88RoomCamera?.taking && (!shot || film.waits?.())) rt.missing.push(new Promise(ok => setTimeout(ok, 40)));
     return shot;
   }
   const to = obj.to > (obj.from || 0) ? Math.min(obj.to, film.secs) : film.secs;
@@ -2523,7 +2525,10 @@ async function exactFrame(proj, opts, canvas) {
       const missing = rt.missing = [], pre = drawScenes(proj, opts, state, audio, timeSec * 1000);
       rt.missing = null;
       if (signal && signal.aborted) return null;
-      if (!missing.length) return renderFrame(proj, { ...opts, exact: true, _pre: pre }, canvas, null);
+      if (!missing.length) {
+        const result=renderFrame(proj,{...opts,exact:true,_pre:pre,_missing:missing},canvas,null);
+        if (!missing.length) return result;
+      }
       rt.exact = false;
       await waitAll(missing, signal);
       if (signal && signal.aborted) return null;
@@ -2634,6 +2639,11 @@ function renderFrame(proj, opts, targetCanvas, miniCanvas) {
     }
   }
 
+  if ((opts?.song || root.S88?.song)?.optics?.raster?.on) {
+    const dest=targetCanvas||miniCanvas;
+    root.S88Vision.master(dest,rt.timeSec,opts,opts?._missing);
+    if(targetCanvas && miniCanvas) miniCanvas.getContext('2d').drawImage(dest,0,0,miniCanvas.width,miniCanvas.height);
+  }
   if (!exact && typeof performance !== 'undefined') paced(performance.now() - began);
   return {
     sceneIdx: state.sceneIdx,
@@ -2684,7 +2694,7 @@ function still(canvas, sc, frac, sec, cv, more) {
   ensureBuffers();
   // A synth inside throughFx can itself read the film. Borrow a separate
   // set of surfaces at each nesting depth and restore the caller's clock.
-  const was = { timeSec: rt.timeSec, vseLastTick: rt.vseLastTick, still: rt.still, beat: rt.beat, waitingSynth: rt.waitingSynth };
+  const was = { timeSec: rt.timeSec, vseLastTick: rt.vseLastTick, still: rt.still, beat: rt.beat, waitingSynth: rt.waitingSynth, liveCamera:rt.liveCamera };
   const waiting = rt.waitingSynth = [];
   if (feed) {
     for (const k of ['film','song','missing','inside','inner','fx','low','step','was']) {
@@ -2692,7 +2702,7 @@ function still(canvas, sc, frac, sec, cv, more) {
     }
     Object.assign(rt, more.buffers, { film: feed, song: more.song, missing: waiting });
   }
-  rt.timeSec = sec; rt.beat = null;
+  rt.timeSec = sec; rt.beat = more?.beat ?? null; rt.liveCamera = more?.liveCamera;
   rt.still = true;
   try {
     const g = canvas.getContext('2d');

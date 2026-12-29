@@ -1,4 +1,4 @@
-# @title Alto saxophone
+# @title Alto sax
 # @about Add a little growl to a held note and listen for the voice behind the reed.
 
 let instrument_spec = {

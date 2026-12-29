@@ -1,0 +1,11 @@
+{
+  "materials": {
+    "firedClay": {
+      "is": "plain", "colour": [0.48, 0.17, 0.084], "rough": 0.54, "coat": 0.28, "coatRough": 0.19,
+      "density": 2100, "along": 30, "across": 30, "loss": 0.006, "slope": 0, "hard": 950,
+      "wet": 1, "swell": 0, "ruin": "cracks",
+      "contact": [0.22, 20, 4, 0.08, 0.48, 0.32, 0.15, 0],
+      "from": { "estimated": "density along across loss slope hard wet swell" }
+    }
+  }
+}

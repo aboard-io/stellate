@@ -267,6 +267,7 @@ void Engine::freshTake() {
     for (auto& v : voices) if (!v.on) v.age = 0; // (and its notes find the voices in the same order as the first time)
     endTake();
     for (auto& rt : trk) { // and what is counted since PLAY
+        rt.sampler.reset();
         rt.moves = 0; rt.starts = 0; rt.performer.arm = {};
         rt.haveVowel = false; rt.nSung = 0; rt.word = 0; rt.songWord = -1;
         for (double& f : rt.lastFollow) f = -1;
@@ -298,6 +299,7 @@ void Engine::stop() {
     autoTxSec = -1; autoTxAt = -1;
     if (!playing) return;
     playing = false;
+    lanes.releaseHands(); // Stop and Play may arrive in one block.
     playUntil = 0;
     allOffSoft();
     endTake();
@@ -806,8 +808,8 @@ void Engine::lanePedals(int t) {
     const bool down = rt.lane[LD_SUSTAIN] >= 64;
     const bool catchNow = rt.lane[LD_SOSTENUTO] >= (rt.laneSost ? 48 : 64);
     if (down == rt.laneSustain && catchNow == rt.laneSost) return;
-    for (int i = 0; i < numVoices; ++i) {
-        Voice& v = voices[size_t(t * numVoices + i)];
+    for (int i = 0; i < 2 * numVoices; ++i) {
+        Voice& v = voiceAt(t, i);
         if (!v.on) continue;
         if (catchNow != rt.laneSost) v.laneCaught = catchNow && v.held && !v.pedalWaiting;
         if (v.pedalWaiting && !down && !v.laneCaught) release(v,false);

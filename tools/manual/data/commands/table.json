@@ -227,7 +227,10 @@
    "see": [
     "cube.aimAt",
     "morph.clear"
-   ]
+   ],
+   "args": {
+    "off": "Turn off the target."
+   }
   },
   "cube.aimAt": {
    "about": "Adds a leg that ends on a frame to the path of the selected operator, and turns the AUTOMORPH on.",

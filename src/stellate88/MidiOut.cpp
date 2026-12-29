@@ -19,12 +19,14 @@ constexpr int CC_MOD = numLaneCc, CC_BEND = numLaneCc + 1, CC_PRESS = numLaneCc 
 } // namespace
 
 void Engine::outEmit(int port, int off, uint8_t a, uint8_t b, uint8_t c, int n) {
-    if (port < 1 || port > 4 || nMout >= maxMidiOut) return;
-    MidiOut& e = mout[nMout++];
+    if (port < 1 || port > 4 || (!midiSink && nMout >= maxMidiOut)) return;
+    MidiOut e;
     e.offset = outBase + std::max(0, off) + outLate; // (section 69: as late as what is heard)
     e.port = uint8_t(port);
     e.n = uint8_t(n);
     e.b[0] = a; e.b[1] = b; e.b[2] = c;
+    if (midiSink) midiSink->event(e);
+    else mout[nMout++] = e;
 }
 
 bool Engine::outNoteOn(int t, int note, int vel) {

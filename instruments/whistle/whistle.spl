@@ -1,0 +1,6 @@
+fit woodwind whistle
+frame chest of=maple width=.082 height=.077 depth=.012
+keyboardbellows pump after chest length=.083 width=.076 depth=.070 folds=7 travel=.033
+resonator mouth after chest of=maple radius=.019 length=.034 wall=.003
+lips pair after mouth width=.029 radius=.006 gap=.0006
+jet slit after pair of=rubber width=.004 length=.005 wall=.001

@@ -1,8 +1,10 @@
 // STELLATE 88 song model and constant tables, as in the prototype's engine.js.
 // Plain C++17, no JUCE: the same code runs headless, in the plugin and (later) in WebAssembly.
 #pragma once
+#include "Regions.h"
 #include "Lanes.h"
 #include "SingerPhrase.h"
+#include "SingerList.h"
 #include "ScorePlayer.h"
 #include "BowedModels.h"
 #include "Tracks.h"
@@ -38,7 +40,7 @@
 #include "Maths.h"
 #include "MicroProg.h"
 
-namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; struct Numbers; } namespace drone { struct Spec; } namespace tabletop { struct Spec; } namespace fourth { struct Spec; } namespace rhythm { struct Rows; } namespace singer { class Line; } }
+namespace s88 { namespace built { struct Pool; } namespace graph { struct Use; struct Numbers; } namespace drone { struct Spec; } namespace tabletop { struct Spec; } namespace fourth { struct Spec; } namespace rhythm { struct Rows; } namespace singer { class Line; struct TrackLine; } }
 
 namespace s88 {
 struct SampleAlts; // (Vintage.h: a SAMPLE operator's coded copies)
@@ -281,6 +283,7 @@ struct Name {
 };
 struct Op {
     int type = OP_OFF, wave = 0;
+    bool tinkleBell = false; // GM 112 uses a different crotales mallet
     float pos = 0;
     int ratio = 3;
     float fine = 0;
@@ -360,6 +363,7 @@ struct Op {
     // THE SINGER's phrasing (SingerPhrase.h): how much, 0..100, and as whom: 0 SONG, 1 FOLK, 2 PATTER, 3 POPULAR
     float phrasing = 80;
     int phraseAs = 1;
+    singer::Who singerId = singer::SOPRANO;
     bool mixed = false; // a group of them is men and women, half and half
     // STYLE (JSON "style", Speech.h SingStyle): how the singer sings, CLASSICAL, POP or one of POP's sub-styles
     // (docs/VOICE-POP.md); missing, an older song's singer sings CLASSICAL, as the first fits had it
@@ -655,8 +659,10 @@ struct PatchVoice {
     struct TrackInput { int track = -1; N9Patch route {}; };
     std::array<TrackInput, numOps> n9Input {};
     bool n9MatAny = false;
+    uint32_t turns = 0; // scalar edits since load, for voices with their own modulation copy
 };
 struct Patch : PatchVoice {
+    std::shared_ptr<const regions::Map> sampler;
     PadStrip strip; // ---- the MXA-88 desk: a kit pad's strip (section 35; a patch that is not a pad ignores it)
 };
 // the patch's algorithm as it plays: a VOICE is always heard, wherever it sits (a singer is no FM modulator: in a
@@ -928,11 +934,12 @@ struct Track {
     // it from song to song, and works it out again when what it comes from has changed)
     std::shared_ptr<const std::vector<singer::Reading>> her;
     double herBpm = 120;
-    std::shared_ptr<singer::Line> line, men; // who sings it, and the men beside the women (a song keeps the lines it needs)
+    std::shared_ptr<singer::TrackLine> line, men; // who sings it, and the men beside the women (a song keeps the lines it needs)
     uint64_t herNotes = 0;    // all that a note is given to a singer with: another, and what she has heard of is given again
     int herOctaves = 0;       // THE SINGER: the octaves that bring its tune to her (SingerTrack.cpp)
     int hisOctaves = 0;       // (and, in a group of men and women, to the men)
-    bool byMan = false;       // and whether it is the man who sings it
+    singer::Who singerId = singer::SOPRANO;
+    std::shared_ptr<const singer::Card> singerCard, partner;
     bool mixed = false;       // or men and women together: the women as she is, and the men beside them
     std::vector<int16_t> lyricSung; // the lyric's words (or ah), a word a note: what live notes sing when the pattern has no words
     std::vector<Seg> allSegs; // the whole lyric, for SAY
@@ -1347,11 +1354,11 @@ void tapeFromJson(Song& s, const Json& j); // (song.tapeTable alone: StudioTape.
 int tapeThingKind(const std::string& name);
 // an edit to tracks' patches (or kits) alone: those tracks of s read again from the (version 3) document, as songFromJson
 // reads them. False when it cannot (an older song, a track's mode changed): read the whole song then
-bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks);
+bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, const Json& edits = {});
 // the designs (song.micro) and the sets (song.tables) at those places read again: a rack's knob. False: read it all
 bool designsFromJson(Song& s, const Json& doc, const std::vector<int>& designs, const std::vector<int>& sets);
 // those parts of the song read again: whole tracks, the shared effects, the chords. False: read it all
-bool partsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, bool buses, bool progs, bool lanes = false);
+bool partsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, bool buses, bool progs, bool lanes = false, const Json& edits = {});
 // those tracks' patterns read again: a note drawn, moved or taken out. False: read it all
 bool patternsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks);
 void pluckStrings(Song& s); // after either: the plucked sounds the notes ask for
@@ -1393,6 +1400,8 @@ Chord chordOn(const Song& s, const Track* tr, const Chord& c); // a chord of the
 /// affected patterns in each track's `moved` field.
 Json adoptFollow(const Json& song, bool each = false);
 Patch patchFromJson(const Json& j);
+// Resolve a public instrument control before matching a hand to a lane.
+Json modelPath(const Json& doc, const Json& path, ModelRange* range = nullptr);
 // the voices an operator sounds (its unison, doubled by CHORUS; 1 for those that have none: a VOICE's singers are its own,
 // PLUCK, DRUM, a noise, a kind's model that takes none: section 57.2)
 int unisonOf(const Op& o);
@@ -1474,8 +1483,16 @@ std::string voiceTypesJson();
 VoiceTypeInfo voiceFromJson(const Json& j, int voiceType);
 // the tract length (cm) a voice type sings with (BASS 19 .. SOPRANO 14.6; ROBOT, WHISPER a tenor's; GIANT 26)
 float voiceTypeLen(int voiceType);
-// Is this a man's voice? A tenor's throat is 17.5 cm long, an alto's 15.6 (M.singsLow in ui/model.js is the same)
-inline bool singsLow(const Op& o) { return voiceTypeLen(o.voiceType) >= 16; }
+// A mixed group takes the upper and lower lines of a pair.
+inline singer::Who upperSinger(const Op& o) {
+    return o.mixed ? std::min(o.singerId, singer::ranges[o.singerId].partner) : o.singerId;
+}
+inline const Op* trackSinger(const Track& tr) {
+    if (tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO) return nullptr;
+    if (const Op* o = singerOf(tr.patch)) return o;
+    for (const auto& s : tr.sounds) if (const Op* o = singerOf(s.patch)) return o;
+    return nullptr;
+}
 
 // small helpers
 void applyDecay(Track& t);                  // the DECAY macro onto the envelopes

@@ -55,16 +55,39 @@ public:
         if (b.seen != p.wearing) { b.seen = p.wearing; b.wear.start(p); b.burst = false; std::fill_n(b.fatigue, 3, 0.f); for (Whip& q : whip) q.key = -1; for (Next& q : b.more) q.joules = 0; fresh = true; } // (mended, or written down otherwise)
         if (b.finger && (b.holds -= w.dt) <= 0) b.finger = 0;
         const float much = often(w);
-        for (Next& q : b.more) if (q.joules > 0 && (q.in -= w.dt) <= 0) {
+        for (Next& q : b.more) if (q.joules > 0) {
+            if (q.tries == 10) {
+                // A pin pulled sideways in a distorted plate. Creep
+                // accelerates with excess tension and fraying. Its
+                // neighbors take up load each time a wire parts.
+                const float stress = q.sharp + float(b.wear.key[q.key].fray) / 510;
+                q.in -= w.dt * stress * stress;
+            } else q.in -= w.dt;
+            if (q.in > 0) continue;
+            if (q.tries == 10)
+                for (auto& near : b.more) if (near.tries == 10 && near.joules > 0 && near.key != q.key)
+                    near.sharp += .19f / (1 + std::abs(float(near.key) - float(q.key)));
+            // The bridge relaxes locally as each overstressed pin
+            // slides out. Nearby taut courses take up some of its load.
+            if (q.tries == 10 && much > 0) {
+                for (int i = std::max(0,int(q.key)-5); i <= std::min(KEYS-1,int(q.key)+5); ++i) {
+                    auto& k = b.wear.key[i];
+                    for (int j = 0; j < Wear::strings(i+LOW); ++j) {
+                        if ((k.gone >> j & 1) || std::abs(k.cents[j]) < 35) continue;
+                        const int slip = 165 - 14 * std::abs(i - q.key);
+                        k.cents[j] = int16_t(std::clamp(k.cents[j] + (k.cents[j] < -480 ? slip : -slip), -900, 400));
+                    }
+                }
+            }
             const Next a = q; q.joules = 0;
-            b.wear.met = a.at; yields(b, a.key, a.lo, a.hi, a.joules, a.sharp, a.at, much, ++b.lashes * 7919u, w.silent ? nullptr : &s, a.tries); b.wear.met = -1;
+            b.wear.met = a.at; yields(b, a.key, a.lo, a.hi, a.joules, a.tries == 10 ? .4f : a.sharp, a.at, much, ++b.lashes * 7919u, w.silent ? nullptr : &s, a.tries); b.wear.met = -1;
         }
         for (int i = 0; i < b.wear.popped; ++i) { // (its bridge gives a jerk, and the table under that feels it: not far, but a latch near by lets go)
             const Wear::Pop& a = b.wear.pop[i]; const PianoLine& q = PIANO_SCALE[a.key - 1]; const prepared::Ruin::Held h = prepared::Ruin::held(s, LOW + a.key - 1);
             const float how = std::sqrt(h.joules);
             const Pose pose = w.bodies->stood(w, w.self);
             const Vec bridge = point(pose, { q.x1, q.y1, 93 });
-            w.knockAt(bridge.x, bridge.y, p.original ? 0.12f : std::min(0.2f, 0.09f * how), w.self);
+            w.knockAt(bridge.x, bridge.y, p.original ? 0.12f : std::min(0.2f, 0.09f * how), w.self, 0, !w.bodies->thrownFrame(w.self));
             // (and what lies on it or near it is thrown up: a coin far, a brick not at all)
             if (!p.original) for (const float u : { 0.2f, 0.5f, 0.8f }) w.bodies->wake(point(pose, { q.x0 + (q.x1 - q.x0) * u, q.y0 + (q.y1 - q.y0) * u, 93 }), 26, 130 * how);
             if (!w.silent) { // (the ends are only seen and heard: they push nothing)
@@ -92,7 +115,9 @@ public:
             [&](float how) { if (!w.silent) s.ruin.tap(s, how); });
         if (!w.silent) s.ruin.cracked(s, b.wear.crack);
         rested(w, p, b);
-        if (((w.now + w.self) & 15) == 0) weighs(w, b);
+        // After plate failure only a loose wire can respond to a
+        // change in resting load. Track those at the pin creep rate.
+        if (((w.now + w.self) & (b.burst ? 127 : 15)) == 0) weighs(w, b);
         for (int i = 0; i < KEYS; ++i) if (b.under[i >> 5] >> (i & 31) & 1) pressed[(LOW + i) >> 5] |= 1u << ((LOW + i) & 31);
     }
     void resume(World& w, const Body& b, prepared::Strings& s) {
@@ -128,9 +153,15 @@ public:
             if (b.wear.takes(k - LOW, Wear::KEY))
                 off(w, isBlack(k) ? forms::piano::BLACK : forms::piano::KEY, { -26, PIANO_SCALE[k - LOW].key, 6 }, q.n + k);
         }
-        for (int i = 0; i <= many; ++i) {
-            const auto k = uint8_t((first - LOW + i * 17) % KEYS);
-            waits(b, { k, k, k, 10, 1.5f / std::max(.01f, often(w)), .4f, .33f, .21f + 4.55f * float(i) * float(i) / (float(many * many)) });
+        const float flex = std::sqrt(q.joules() / (q.joules() + 350));
+        const uint32_t grain = b.blows + uint32_t(w.self) * 131u;
+        for (int i = 0; i < std::min(NEXT, 3 * many); ++i) {
+            // Adjacent courses share a hitch rail. Estimate residual
+            // strain from the blow, its distance and local yield strength.
+            const auto k = uint8_t((first - LOW + (i / 3) * 17 + i % 3) % KEYS);
+            const float pull = flex * (.17f + .98f * World::some(grain + uint32_t(i / 3) * 977u));
+            const float reserve = .68f + .64f * World::some(grain + uint32_t(k) * 53u);
+            waits(b, { k, k, k, 10, 1.5f / std::max(.01f, often(w)), pull, .33f, reserve });
         }
     }
     // Work reaching each plate falls with distance across the case.
@@ -160,7 +191,7 @@ public:
         const float much = often(w), joules = q.joules();
         const uint32_t n = ++b.blows * 7919u + q.n;
         if (q.with == WRENCH) { if (what == PIN || what == STRING) tightens(b, from, q.string, q.twist, std::min(1.f, much), n, heard); return; }
-        w.knockAt(q.at.x, q.at.y, std::min(0.45f, joules / (what == LEG ? 30 : 60)), w.self);
+        w.knockAt(q.at.x, q.at.y, std::min(0.45f, joules / (what == LEG ? 30 : 60)), w.self, 0, !w.bodies->thrownFrame(w.self));
         const int many = std::max(1, to - from + 1);
         const float each = joules / float(many);
         if (what == STRING) for (int k = from; k <= to; ++k) {

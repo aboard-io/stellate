@@ -21,7 +21,7 @@ let genre = {
   },
   bass: {player: "LUTE", level: -3, reverb: 22},
   chords: {player: "ZIRYAB'S LUTE", level: 4, dark: 0, pan: -14, reverb: 26},
-  lead: {sound: "Alto, sung", player: "SINGER", level: -3, pan: 6, reverb: 36},
+  lead: {sound: "Contralto, sung", player: "SINGER", level: -3, pan: 6, reverb: 36},
   bassline: {notes: [1, 3]},
   melody: {
     style: "tarab", notes: [3, 6], triplets: 0, leaps: 14, phrases: {abab: 2, abac: 1},

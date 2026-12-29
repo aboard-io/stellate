@@ -251,7 +251,7 @@ function soundPicture(t) {
   return { id: is.id, name: is.name, wide: 1, src: () => [''], sign: '' };
 }
 function soundOf(tr, is) {
-  const model = tr.mode < 3 && (tr.patch.ops || []).filter(o => busy(o) && o.level > 0)
+  const model = tr.mode < 3 && window.S88.layers(tr.patch).filter(o => busy(o) && o.level > 0)
     .map(o => W.S88LibraryPreview?.instrument(o, tr.patch, pictures) || pictures.modelPic(o, tr.patch)).find(Boolean);
   const drawn = model ? model.querySelector('svg') : null;
   return { id: is.id, name: is.name, wide: drawn ? 360 / 210 : 1,

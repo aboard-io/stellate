@@ -153,6 +153,14 @@ public:
         b.hit *= 1 - std::min(1.f, dt * 6); World::settle(b.hit);
         b.wet *= 1 - dt * 0.05f; World::settle(b.wet);
     }
+    void transmitted(World& w, const Blow& q, float dv) override {
+        const float at = .5f + w.me().local(q.at).y/w.me().kind->d;
+        for (int i = 0; i < MANY; ++i) {
+            const float d = at - (float(i)+.5f)/MANY;
+            const float force = dv*(.25f+.75f/(1+24*d*d));
+            meet(w,i,.44f*force,int(q.when));
+        }
+    }
     void key(World& w, int note, float how) override {
         int best = 0; float off = 1e9f;
         for (int k = 0; k < MANY; ++k) { const float d = std::fabs(noteOf(w, k) - float(note)), e = std::fmod(d, 12.f), f = std::min(e, 12 - e) * 100 + d; if (f < off) { off = f; best = k; } }

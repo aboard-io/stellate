@@ -13,7 +13,7 @@ export function compile(parts, fit, g, shop) {
     const key = degreeAt(i), sharp = !Number.isInteger(key);
     const x = (key/degreeAt(count-1)-.5)*(stand.width-.12);
     const y = stand.height+.041+(sharp ? .034 : 0), z = (sharp ? -1 : 1)*b.length/2;
-    return { x,y,z, at:[x,y,z], mouth:[x,y-.028,z], floor:0 };
+    return { x,y,z, at:[x,y,z], suspend:true, mouth:[x,y-.028,z], floor:0 };
   }
   const result = bank(shop,parts,fit,g,place,({ i }) => mallets[i % mallets.length],
     (row,force) => travel(mallets,row,force,stand.height));

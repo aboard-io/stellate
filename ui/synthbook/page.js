@@ -22,7 +22,7 @@ async function patchOf(record, set) {
   return s.tracks[0].patch;
 }
 /** its layer that has a shape to draw, or null: a voice has none, and a synthesizer is a chain */
-const shaped = patch => (patch.ops || []).find(op => op.type !== 'OFF' && Shapes().of(op)) || null;
+const shaped = patch => root.S88.layers(patch).find(op => op.type !== 'OFF' && Shapes().of(op)) || null;
 const isPage = r => r.sound.startsWith('page:');
 
 /** the pins as they stand in a picture: heads above their places, and clear of one another */

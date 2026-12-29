@@ -36,7 +36,7 @@ let genre = {
     player: "RIGHT HAND",
   },
   counter: {sound: "Violin, model", plays: "answers", player: "VIOLIN", level: 4},
-  voice: {sound: "Alto, sung", plays: "thirds", player: "SISTER", level: 0},
+  voice: {sound: "Contralto, sung", plays: "thirds", player: "SISTER", level: 0},
   style: {sound: "vintage", mix: "CLASSICAL", glue: 1},
 }
 

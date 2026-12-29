@@ -36,7 +36,6 @@ function aboutOf(rec) {
   return (rec.bpm || '?') + ' BPM · ' + (M.NOTE_NAMES[rec.key || 0] || '') + ' ' + (scale || rec.scale || rec.mode || '') + (rec.swing ? ' · SWUNG' : '');
 }
 function select(/** @type {string} */ name) {
-  if (name !== U.band.genre) { delete U.band.dice; delete U.band.hold; }
   U.band.genre = name;
 }
 const amount = () => AMOUNTS.includes(U.band.amount) ? U.band.amount : 50;
@@ -126,7 +125,7 @@ async function smartMixBuilt(song, genre, wants = () => true) {
 const ears = () => /** @type {any} */ (M).smartListen;
 /** the track of the lead, if one of the new singers has it; -1: not @param {SongData | Song} song */
 const newSinger = song => {
-  const t = A.leadVoice(/** @type {any} */ (song)), op = song.tracks[t]?.patch?.ops?.find((/** @type {any} */ o) => o && o.type === 'VOICE');
+  const t = A.leadVoice(/** @type {any} */ (song)), op = M.layers(song.tracks[t]?.patch).find((/** @type {any} */ o) => o && o.type === 'VOICE');
   return op && /** @type {any} */ (op).engine === M.SINGER_DEFAULTS.engine ? t : -1;
 };
 /** songs the band has made that nobody has listened to, and how SMART MIX is to @type {Map<string, { target: number }>} */
@@ -199,12 +198,6 @@ function undo() {
   const restored = M.song.band;
   if (NEW_RX.test(st) && restored?.genre === U.band.genre && restored?.seed >= 1 && restored.seed <= 9999) {
     U.band.seed = restored.seed;
-    U.band.dice = !!restored.score;
-    delete U.band.hold;
-    if (restored.score?.seeds) {
-      const part = restored.score.seeds.findIndex((/** @type {number} */ n) => n !== restored.seed);
-      if (part === 0 || part === 1) U.band.hold = { part, seed: restored.score.seeds[part] };
-    }
   }
   if (M.flush) M.flush();
   tell('Undone: ' + st + '.');

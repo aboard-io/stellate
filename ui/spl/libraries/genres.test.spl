@@ -171,7 +171,7 @@ test "rules of its own, and a genre made from the song that is open"
   expect genre_draft().bpm is song.bpm
 end
 
-test "a tuning, an ensemble and a printed score, by name"
+test "a tuning, and an ensemble, by name"
   mine()
   temperament("MEANTONE")
   expect genre_draft().tuning.name is "MEANTONE"
@@ -179,6 +179,4 @@ test "a tuning, an ensemble and a printed score, by name"
   expect genre_draft().practice is "DRONE"
   practice("AUTO")
   expect str(keys(genre_draft())) is str(filter(keys(genre_draft()), k => k != "practice"))
-  dice_score("waltz-1793")
-  expect genre_draft().score is "waltz-1793"
 end

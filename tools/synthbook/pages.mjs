@@ -15,7 +15,7 @@ const MODEL = by({ struck: 'PHYS.BELL|PHYS.BAR|PHYS.MALLET|PHYS.DISC|PIANO|STRUC
   skins: 'PHYS|HAND|DRUM', voices: 'VOICE|FORMANT', analogue: 'OSC|SHAPER', digital: 'FM|FM4|FM6|PD|TABLE|VECTOR|ADD|CHAOS|PHYS.SCANNED', grains: 'SPECTRA|SAMPLE|SPLICE|WILD' });
 const EFFECT = { filter: 'filters', drive: 'distortion', wear: 'distortion', echo: 'echo', space: 'rooms', modulation: 'modulation', rhythm: 'modulation', pitch: 'pitch', dynamics: 'dynamics', time: 'echo',
   delay: 'echo', spectral: 'pitch', string: 'filters' };
-const RACK = by({ skins: 'boom|club|mayfly|sideboard|jacquard|glass|cascade|triphammer', digital: 'sextant|dx7|cz101|ppg|prophetvs|k5|wavecube|eightyfive', grains: 'mellotron|sampler', reeds: 'tonewheel', plucked: 'fourthhand' });
+const RACK = by({ skins: 'boom|club|mayfly|sideboard|jacquard|glass|cascade|triphammer', digital: 'sextant|dx7|cz101|ppg|prophetvs|k5|wavecube|eightyfive', grains: 'mellotron|sampler', reeds: 'tonewheel', plucked: 'machinebuilder' });
 const modelSection = k => (MODEL.get(k) || MODEL.get(k.split('.')[0]) || 'struck');
 
 export async function things() {

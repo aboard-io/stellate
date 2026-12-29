@@ -43,7 +43,7 @@ const { U } = g, D = W.S88ModDrag(g), chips = new Set();
 /** whose the chips are: the chosen track, and its chosen drum */
 // (a track of notes only has the sound of the one that it plays)
 const whose = () => { const into = g.TR.midiInto(U.t), t = into < 0 ? U.t : into, tr = M.song.tracks[t]; return { t, pad: tr?.mode === 3 ? Math.min(U.pad, (tr.kit || []).length - 1) : -1, tr }; };
-/** the rod of a Fourth Hand is there where the song has one */
+/** the rod of a Machine Builder is there where the song has one */
 const ROD = 30, rodded = tr => !!tr?.host?.state?.parts?.some?.(p => p.kind === 'rod');
 // (its own machine's; or, for a track with no rod of its own, the first that the song has: Engine::fourthAhead)
 const reached = tr => rodded(tr) || !!M.song.tracks.some(rodded);

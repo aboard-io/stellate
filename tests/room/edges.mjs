@@ -32,6 +32,7 @@ export async function run(m, c) {
   m.fresh();
   const there = kind => m.table()?.things.filter(t => t.kind === kind).at(-1)?.slot, plain = q => q === 'in' || q === 'out';
   const stood = async (kind, a) => { if (plain(kind)) { if (there(kind) == null) await go('room.use', { preset: 'first' }); return there(kind); } for (const x of before(kind)) await go(...x); const r = await go('room.add', { kind, ...a }); if (!r.ok) wrong.push({ rule: 'done', says: `${kind} cannot be stood there: ${r.why}`, step: steps.length }); return there(kind); };
+  if (plain(c.partner)) await go('room.add', { kind: 'fan', x: 240, y: 0 }); // (what stands there first brings the microphones and the way out)
   const slot = await stood(c.kind, { x: 0, y: 0 }); let o = null;
   if (c.partner) { const both = await stood(c.partner, { x: 40, y: 60 }); o = { slot: c.partner === c.kind ? m.table().things.filter(t => t.kind === c.kind)[0].slot : both }; if (o.slot === slot) o.slot = both; }
   let ok = true; for (const x of rel.first?.(m, slot, k, o) || []) await go(...x);

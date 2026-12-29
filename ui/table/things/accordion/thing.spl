@@ -1,0 +1,18 @@
+# @title Accordion
+# @about Press a key to lift a reed valve and squeeze the bellows.
+thing accordion v1
+  instrument accordion
+  native fitted
+  wears
+  price 3
+  knob LOUD = 50
+  control LOUD "Loudness" exp 0.25 4 "x" "The level in the Room."
+  main LOUD
+
+  group "Player" LOUD
+  out "Body"
+  when knocked "The bass end pulls away at the bellows."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The cord carries the sound."
+  when alone "The player waits for a key."

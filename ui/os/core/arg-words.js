@@ -47,6 +47,7 @@ const OWN = {
   // chords
   'chord.kind.q': 'kind', 'chord.add.i': 'after', 'chord.suggest.i': 'after', 'prog.lay.i': 'path', 'prog.library.lib': 'sequence', 'prog.set.i': 'sequence',
   // notes and patterns
+  'transform.p': 'pattern',
   'note.edit.o': 'offset', 'drum.hit.a': 'accent', 'drum.hit.f': 'flam', 'sel.field.k': 'field', 'rhythm.a': 'from', 'rhythm.b': 'to', 'rhythm.n': 'steps',
   'rhythm.feel.f': 'amount', 'lane.play.v': 'mode', 'lane.set.v': 'value', 'lane.line.s0': 'from', 'lane.line.s1': 'to',
   'lane.line.v0': 'low', 'lane.line.v1': 'high', 'sub.g': 'group', 'sub.group.n': 'count', 'sub.life.v': 'velocity', 'cell.set.p': 'pattern',
@@ -78,7 +79,7 @@ const OWN = {
   'course.mend.k': 'mistake', 'model.n': 'note', 'keys.hear.ms': 'length',
   'room.tape.k': 'thing', 'room.tape.flick.vx': 'speedX', 'room.tape.flick.vy': 'speedY', 'room.tape.pull.cm': 'length',
   'room.air.speaker.k': 'speaker', 'room.air.mic.k': 'mic', 'room.mic.k': 'mic', 'drone.v': 'voice', 'drone.k': 'effect', 'newSchool.k': 'cable', 'newSchool.i': 'slot',
-  'stoats.p': 'pattern', 'hand.p': 'pattern', 'fourth.plays.track': 'plays', 'room.learn.track': 'from',
+  'stoats.p': 'pattern', 'hand.p': 'pattern', 'builder.plays.track': 'plays', 'room.learn.track': 'from',
   'rack.stage.k': 'stage', 'rack.module.def': 'module', 'op.modular.k': 'operator', 'cube.k': 'operator',
 };
 for (const id of ['headKind', 'headAt', 'headLevel', 'headPan', 'headState', 'headSet', 'clean']) OWN['room.tape.' + id + '.k'] = 'head';

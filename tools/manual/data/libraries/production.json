@@ -1,0 +1,70 @@
+{
+ "about": "Build a mixing lesson around a listening comparison.",
+ "functions": {
+  "pr_set": {
+   "about": "Move control k of track track (the mix has no track of its own: 0) into [lo, hi]; to is where show me takes it",
+   "params": {
+    "goal": "Step title",
+    "ask": "Instruction for the player",
+    "track": "Track number",
+    "k": "Control name",
+    "lo": "Lowest accepted value",
+    "hi": "Highest accepted value",
+    "to": "Demonstration value",
+    "recap": "What to listen for afterward",
+    "view": "Panel to open"
+   },
+   "example": "use \"production\"\nsay pr_set(\"Balance\", \"Listen to the attack.\", 1, \"level\", 40, 70, 55, \"Compare the levels.\", \"mix\")"
+  },
+  "pr_ab": {
+   "about": "Hear the mix with and without what was done to it: n switches of the a/b",
+   "params": {
+    "goal": "Step title",
+    "ask": "Instruction for the player",
+    "track": "Track number",
+    "n": "Required count",
+    "recap": "What to listen for afterward",
+    "view": "Panel to open"
+   },
+   "example": "use \"production\"\nsay pr_ab(\"Balance\", \"Listen to the attack.\", 1, 2, \"Compare the levels.\", \"mix\")"
+  },
+  "pr_solo": {
+   "about": "Hear track track alone, then the whole band again",
+   "params": {
+    "goal": "Step title",
+    "ask": "Instruction for the player",
+    "track": "Track number",
+    "recap": "What to listen for afterward",
+    "view": "Panel to open"
+   },
+   "example": "use \"production\"\nsay pr_solo(\"Balance\", \"Listen to the attack.\", 1, \"Compare the levels.\", \"mix\")"
+  },
+  "pr_mono": {
+   "about": "Hear the mix from one speaker, then in stereo again",
+   "params": {
+    "goal": "Step title",
+    "ask": "Instruction for the player",
+    "recap": "What to listen for afterward",
+    "view": "Panel to open"
+   },
+   "example": "use \"production\"\nsay pr_mono(\"Balance\", \"Listen to the attack.\", \"Compare the levels.\", \"mix\")"
+  },
+  "pr_keep": {
+   "about": "The last step: the mix becomes the open song",
+   "params": {
+    "ask": "Instruction for the player",
+    "view": "Panel to open",
+    "recap": "What to listen for afterward"
+   },
+   "example": "use \"production\"\nsay pr_keep(\"Listen to the attack.\", \"mix\", \"Compare the levels.\")"
+  },
+  "pr_with": {
+   "about": "What a step begins from: [{track, k, v}, ...]",
+   "params": {
+    "s": "Lesson step",
+    "setup": "Initial track settings"
+   },
+   "example": "use \"production\"\nsay pr_with({}, [])"
+  }
+ }
+}

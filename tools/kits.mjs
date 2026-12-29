@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Stellate 88 16-Kit SDK validator & LLM progressive-disclosure inspector.
 //   node tools/kits.mjs --check          validate manifests, DAG, browser ESM, .mjs/.d.ts parity, templates + SPL
-//   node tools/kits.mjs inspect          print compact table of all 16 Kits by layer
+//   node tools/kits.mjs inspect          print compact table of all Kits by layer
 //   node tools/kits.mjs inspect <id>     print one Kit's SKILL.md and full inlined .d.ts surface
 //   node tools/kits.mjs inspect --json   emit machine-readable catalog for tooling/LLMs
 import fs from 'node:fs';
@@ -106,7 +106,7 @@ function inspect(arg) {
     return 0;
   }
   if (!arg) {
-    console.log('Stellate 88 SDK — 16 Kits (node tools/kits.mjs inspect <kit-id>)\n');
+    console.log('Stellate 88 SDK — ' + manifest.kits.length + ' Kits (node tools/kits.mjs inspect <kit-id>)\n');
     console.log('LAYER  ID            NAME          OPT  USES                                        ABOUT');
     console.log('-----  ------------  ------------  ---  ------------------------------------------  -----');
     for (const k of manifest.kits) {
@@ -234,7 +234,7 @@ async function check() {
     }
   }
 
-  // 4. Runtime .mjs <-> .d.ts export parity across all 16 Kits + umbrella kits/index.mjs
+  // 4. Runtime .mjs <-> .d.ts export parity across all Kits + umbrella kits/index.mjs
   const parityTargets = [
     { id: 'kits (umbrella)', entry: umbrellaPath, types: path.join(ROOT, 'kits/index.d.ts') },
     ...manifest.kits.map(k => ({

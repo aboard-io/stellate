@@ -59,5 +59,5 @@ function dress(page) {
   addEventListener('keydown', e => { if (e.key !== 'Escape' || !wait && !going) return; e.preventDefault(); e.stopPropagation(); teach(false); g.say(msg('midi-knobs-no-longer-teaching-knobs')); g.paint(); }, true);
 }
 const teach = on => { going = on; stop(); if (on) ready().then(() => g.paint()); };
-window.S88MidiKnobs = { dress, teach, get teaching() { return going; }, get waiting() { return wait; } };
+window.S88MidiKnobs = { dress, teach, ask, stop, get teaching() { return going; }, get waiting() { return wait; } };
 })();

@@ -2,6 +2,7 @@
 # Each is written as what differs from patch()'s default (ui/spl/libraries/presets.spl); its name and place follow
 # docs/PRESET-LIBRARY.md. Made into ui/presets/patches.json by node tools/presets.js
 use "presets"
+use "model-bank"
 let presets = []
 
 # ---- BUILT: instruments built of parts joined at their ports (src/stellate88/Built.h, docs/INSTRUMENT.md 11). Each is
@@ -74,10 +75,16 @@ push(presets, built("Reed flute, built", {
 }, 8, 3, "a reed and a jet on one bore"))
 
 # A mallet on a drumhead tuned to the note.
-push(presets, built("Kettle drum, built", {
-  cat: "Drums", group: "Tuned drum", tags: ["mallet"],
+push(presets, entry({
+  name: "Kettle drum, built",
+  cat: "Drums",
+  flat: {"vel":"the instrument takes velocity itself: how hard it is struck or blown","env":"the instrument rings and dies away as it is built to","wheel":"the instrument's controls are its knobs, a route of your own plays one"},
+  note: "a mallet on a tuned drumhead",
+  group: "Tuned drum",
+  tags: ["mallet"],
   about: "A mallet on a drumhead tuned to the note.",
-}, 9, 3, "a mallet on a tuned drumhead"))
+  patch: model_voice("kettle-drum"),
+}))
 
 # A string plucked over a magnetic pickup, an octave down.
 push(presets, built("Pickup bass, built", {
@@ -108,3 +115,13 @@ push(presets, built("Prepared piano, built", {
   cat: "Keys", group: "Piano", tags: ["hammer"],
   about: "A hammer on three strings, one with a screw in it and one with a loose nut.",
 }, 14, 3, "a hammer on strings with a screw and a nut in them"))
+
+push(presets, entry({
+  name: "GM drums, built",
+  cat: "Drums",
+  group: "Tuned drum",
+  home: 38,
+  tags: ["strike"],
+  about: "One kit across 47 keys, from bass drum to open triangle.",
+  patch: model_voice("gm-kit"),
+}))

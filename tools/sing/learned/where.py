@@ -21,8 +21,10 @@ sys.path.insert(0, str(HERE.parent))   # for `import vocoder`
 WOMAN = dict(creaks=0.2, kind='women', height=262.0, steps=9, down=0, tone=220.0, own=8.0, quick=0.0)
 MAN = dict(creaks=0.35, kind='men', height=131.0, steps=10, down=12, tone=110.0, own=8.0, quick=0.8)
 PEOPLE = dict(slt=dict(WOMAN, voice=(90, 400), speaks=(150, 260), gain=0.0),
+              clb=dict(WOMAN, voice=(80, 360), speaks=(135, 235), gain=-1.7),
               bdl=dict(MAN, voice=(60, 300), speaks=(95, 180), gain=2.8),
-              rms=dict(MAN, voice=(50, 260), speaks=(72, 148), gain=4.2))
+              rms=dict(MAN, voice=(50, 260), speaks=(72, 148), gain=4.2),
+              jmk=dict(MAN, voice=(50, 280), speaks=(80, 150), gain=0.5))
 WHO = os.environ.get('SINGER') or 'slt'
 ME = PEOPLE[WHO]
 CORPUS = Path(os.environ.get('ARCTIC') or '~/dev/stellate-voxml/build/vox-corpus').expanduser() / f'cmu_us_{WHO}_arctic'

@@ -1,0 +1,490 @@
+{
+  "bars": [
+    {
+      "of": "rosewood",
+      "length": 0.365,
+      "height": 0.022,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.3568365141687384,
+      "height": 0.021883720930232557,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.3488556105317705,
+      "height": 0.021767441860465114,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.34105320550784657,
+      "height": 0.021651162790697672,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.3334253068479297,
+      "height": 0.02153488372093023,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.3259680115924855,
+      "height": 0.02141860465116279,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.3186775040744587,
+      "height": 0.02130232558139535,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.31155005396691443,
+      "height": 0.021186046511627907,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.3045820143743454,
+      "height": 0.021069767441860465,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.29776981996666846,
+      "height": 0.020953488372093022,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.2911099851549555,
+      "height": 0.02083720930232558,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.28459910230796576,
+      "height": 0.020720930232558138,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.27823384000856616,
+      "height": 0.020604651162790696,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.2720109413491485,
+      "height": 0.020488372093023254,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.2659272222651707,
+      "height": 0.020372093023255815,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.2599795699059694,
+      "height": 0.020255813953488373,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.2541649410420108,
+      "height": 0.02013953488372093,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.24848036050776456,
+      "height": 0.020023255813953488,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.2429229196794031,
+      "height": 0.019906976744186046,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.23748977498654963,
+      "height": 0.019790697674418604,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.23217814645731075,
+      "height": 0.01967441860465116,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.2269853162958509,
+      "height": 0.01955813953488372,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.22190862749178072,
+      "height": 0.019441860465116277,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.21694548246064688,
+      "height": 0.01932558139534884,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.21209334171482846,
+      "height": 0.019209302325581396,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.20734972256416015,
+      "height": 0.019093023255813954,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.20271219784561623,
+      "height": 0.018976744186046512,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.19817839468140638,
+      "height": 0.01886046511627907,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.1937459932648479,
+      "height": 0.018744186046511627,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.18941272567339235,
+      "height": 0.018627906976744185,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.1851763747081995,
+      "height": 0.018511627906976746,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.18103477275966587,
+      "height": 0.018395348837209304,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.1769858006983256,
+      "height": 0.018279069767441862,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.17302738679055774,
+      "height": 0.01816279069767442,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.16915750563854418,
+      "height": 0.018046511627906978,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.16537417714393648,
+      "height": 0.017930232558139535,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.16167546549470066,
+      "height": 0.017813953488372093,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.1580594781746223,
+      "height": 0.01769767441860465,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.15452436499496436,
+      "height": 0.01758139534883721,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.1510683171477833,
+      "height": 0.01746511627906977,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.14768956628041763,
+      "height": 0.017348837209302328,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.14438638359067693,
+      "height": 0.017232558139534886,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.14115707894226706,
+      "height": 0.017116279069767443,
+      "head": "celluloid"
+    },
+    {
+      "of": "rosewood",
+      "length": 0.138,
+      "height": 0.017,
+      "head": "celluloid"
+    }
+  ],
+  "pipes": [
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    },
+    {
+      "of": "brass",
+      "opening": 0.0166,
+      "length": 0.28
+    }
+  ]
+}

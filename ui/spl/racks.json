@@ -883,13 +883,6 @@
    "cabinet": "field-case"
   },
   {
-   "id": "fourth-hand",
-   "title": "Fourth Hand",
-   "design": "FOURTH HAND",
-   "about": "A clockwork that plays: gears that mesh and drive each other, pins that pluck steel combs, and hammers over a drum and a bell.",
-   "cabinet": "fourth-hand"
-  },
-  {
    "id": "hundred",
    "title": "Hundred",
    "design": "HUNDRED",
@@ -965,6 +958,13 @@
    "design": "HUNDRED UPLINK",
    "about": "Slow swells climbing in leaps.",
    "cabinet": "hundred"
+  },
+  {
+   "id": "machine-builder",
+   "title": "Machine Builder",
+   "design": "MACHINE BUILDER",
+   "about": "Build clockwork machines from joined parts: gears, music boxes, hammers, bellows, step wheels, and Room mechanisms.",
+   "cabinet": "machine-builder"
   },
   {
    "id": "matrix-cabinet",
@@ -1124,7 +1124,7 @@
    "id": "orrery-cathedral",
    "title": "Orrery Cathedral",
    "design": "ORRERY CATHEDRAL",
-   "about": "Stone and coloured glass: a fifth hangs far above every key.",
+   "about": "Stone and colored glass: a fifth hangs far above every key.",
    "cabinet": "orrery"
   },
   {
@@ -1187,7 +1187,7 @@
    "id": "orrery-glacier",
    "title": "Orrery Glacier",
    "design": "ORRERY GLACIER",
-   "about": "Cold and slow, with a dark crack travelling through it.",
+   "about": "Cold and slow, with a dark crack traveling through it.",
    "cabinet": "orrery"
   },
   {
@@ -1264,7 +1264,7 @@
    "id": "orrery-nebula",
    "title": "Orrery Nebula",
    "design": "ORRERY NEBULA",
-   "about": "A cloud of saws with colours turning slowly inside it.",
+   "about": "A cloud of saws with colors turning slowly inside it.",
    "cabinet": "orrery"
   },
   {
@@ -2839,7 +2839,7 @@
    "id": "turnstile-turn",
    "title": "Turnstile Turn",
    "design": "TURNSTILE TURN",
-   "about": "Each key is one oscillator, and each oscillator is another colour.",
+   "about": "Each key is one oscillator, and each oscillator is another color.",
    "cabinet": "turnstile"
   },
   {
@@ -5063,6 +5063,7 @@
   "theory-tables": "theory-tables.spl",
   "theory": "theory.spl",
   "transform-lanes": "transform-lanes.spl",
+  "transforms": "transforms.spl",
   "tune": "tune.spl",
   "universal-gm": "universal-gm.spl",
   "verse": "verse.spl",

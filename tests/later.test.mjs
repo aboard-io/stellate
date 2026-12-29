@@ -10,7 +10,7 @@ import { slim } from '../tools/targets/slim.mjs';
 // what may start with the page. A new file waits by itself if it only defines things; one that is here because it does more, or
 // because every song uses it, takes room from what is here already (node tools/later.mjs --report says which start, and why)
 // bytes: as the build ships them, without comments, so nobody saves room by leaving a comment out
-const MOST = { files: 122, bytes: 1_695_000 };
+const MOST = { files: 122, bytes: 1_586_509 };
 const shipped = f => {
   const text = f.scan.text, short = slim(text, f.file.split('/').pop()), lines = s => s.split('\n').length;
   assert.ok(!/[^\x00-\xff]/.test(short), f.file + ' ships a wide character: the whole bundle would take twice the memory');
@@ -18,6 +18,10 @@ const shipped = f => {
 };
 
 const p = await plan(), start = p.files.filter(f => f.why), bytes = start.reduce((a, f) => a + shipped(f), 0);
+for (const file of ['kit/transform-grid.js', 'daw-transforms.js']) {
+  const panel = p.files.find(f => f.file === file);
+  assert.ok(panel && !panel.why, file + ' must wait until the editor opens');
+}
 assert.equal(write(p) === fs.readFileSync(new URL('../ui/later-index.js', import.meta.url), 'utf8'), true, 'ui/later-index.js is out of date: node tools/later.mjs');
 assert.equal(p.menus === fs.readFileSync(new URL('../ui/os/menus.json', import.meta.url), 'utf8'), true, 'ui/os/menus.json is out of date: node tools/later.mjs');
 console.log('ok   the index of the scripts that wait is up to date');
@@ -85,5 +89,5 @@ console.log('ok   the index of the scripts that wait is up to date');
   console.log('ok   what the page asks for by name is in a script that it has');
 }
 assert.ok(start.length <= MOST.files && bytes <= MOST.bytes, `${start.length} scripts of ${bytes} shipped bytes start with the page, more than ${MOST.files} of ${MOST.bytes}: node tools/later.mjs --report`);
-console.log(`ok   ${start.length} scripts, ${Math.round(bytes / 1024)} KB as shipped, start with the page, and ${p.files.length - start.length} wait`);
+console.log(`ok   ${start.length} scripts, ${bytes} bytes as shipped, start with the page, and ${p.files.length - start.length} wait`);
 process.exit(0);

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>tx:transpose</title>
+<polyline points="4,19 9,16 14,17 19,14" stroke-width="1.5" opacity="0.35"/>
+  <polyline points="4,11 9,8 14,9 19,6" stroke-width="2" stroke="none" style="stroke:var(--accent,#1d5bff)"/>
+  <circle cx="4" cy="11" r="1.6" fill="none" stroke="none" style="fill:var(--accent,#1d5bff)"/><circle cx="9" cy="8" r="1.6" fill="none" stroke="none" style="fill:var(--accent,#1d5bff)"/><circle cx="19" cy="6" r="1.6" fill="none" stroke="none" style="fill:var(--accent,#1d5bff)"/>
+  <path d="M12 14V10M10 12l2-2 2 2" stroke-width="1.5"/>
+</svg>

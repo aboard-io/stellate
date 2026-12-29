@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { COMPOSER_TABLE, GENERIC_WORK_TITLES } from './clean-rules.mjs';
 import { ftsFold } from './text.mjs';
 import { coreWorkTitle, numberPieces, romanToInt } from './works.mjs';
-import { keepSolid } from './solid.mjs';
+import { keepSolid, restoreSongs } from './solid.mjs';
 import { matches, fingerprint, alignment } from './fingerprint.mjs';
 
 const known = new Set(COMPOSER_TABLE.map(([name]) => name));
@@ -112,8 +112,24 @@ export function assignWorks(items, db, classify, every = false) {
   numberPieces(items);
   if (!every) {
     for (const it of items) classify(it);
-    const { before, after } = keepSolid(items);
-    console.log(`Solid: ${after} of ${before}`);
+    if (items[0]?.r.prior_hidden != null) {
+      for (const it of items) {
+        it.hidden = it.r.prior_hidden;
+        it.hideReason = it.r.prior_reason;
+      }
+    } else {
+      const { before, after } = keepSolid(items);
+      console.log(`Solid: ${after} of ${before}`);
+    }
+    const read = db.prepare('SELECT spl FROM score_spl WHERE id=?');
+    restoreSongs(items, (it, song) => {
+      const fp = fingerprint(it.r, read.get(it.r.id)?.spl);
+      if (!fp.pitched || !fp.lines.some(line => line.s.length >= 24)) return false;
+      // Check the actual heading and credit before this row enters work grouping.
+      const candidate = { ...it, hidden: 0, header: fp.header, reviewedSong: song };
+      classify(candidate);
+      return !candidate.living;
+    });
   }
   reconcile(items, db);
   for (const it of items) {

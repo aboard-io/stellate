@@ -1,4 +1,5 @@
 #include "AudioGraph.h"
+#include "Antialias.h"
 #include <algorithm>
 #include <chrono>
 
@@ -116,19 +117,11 @@ AudioGraph::AudioGraph() = default;
 
 AudioGraph::~AudioGraph() {
     stop();
-    void* oldWg = nullptr;
-    {
-        const std::lock_guard<std::mutex> lock(workgroupMutex);
-        oldWg = currentWorkgroup;
-        currentWorkgroup = nullptr;
-        workgroupSyncFn = nullptr;
-        workgroupSyncCtx = nullptr;
-    }
-    releaseWorkgroupHandle(oldWg);
 }
 
 void AudioGraph::start(int numExtraWorkers) {
-    stop();
+    const std::lock_guard<std::mutex> lock(workgroupMutex);
+    stopWorkers();
 #ifdef __EMSCRIPTEN__
     (void)numExtraWorkers;
     activeWorkers = 0;
@@ -143,7 +136,8 @@ void AudioGraph::start(int numExtraWorkers) {
         ws.localWorkgroupGen = 0;
     }
     quit.store(false, std::memory_order_release);
-    activeWorkers = n;
+    activeWorkers.store(n, std::memory_order_release);
+    publishWorkgroup();
     workers.reserve(size_t(n));
     for (int w = 1; w <= n; ++w) {
         workers.emplace_back([this, w]() { workerLoop(w); });
@@ -152,6 +146,13 @@ void AudioGraph::start(int numExtraWorkers) {
 }
 
 void AudioGraph::stop() {
+    const std::lock_guard<std::mutex> lock(workgroupMutex);
+    stopWorkers();
+    currentWorkgroup.handle.reset();
+}
+
+void AudioGraph::stopWorkers() {
+    activeWorkers.store(0, std::memory_order_release);
 #ifndef __EMSCRIPTEN__
     if (!workers.empty()) {
         quit.store(true, std::memory_order_release);
@@ -160,43 +161,40 @@ void AudioGraph::stop() {
         workers.clear();
     }
 #endif
-    activeWorkers = 0;
+    for (auto& group : groups) group.clear();
 }
 
 void AudioGraph::setAudioWorkgroup(void* osWorkgroup) {
-#if defined(S88_HAS_OS_WORKGROUP)
-    void* oldWg = nullptr;
-    void* newWg = nullptr;
-    {
-        const std::lock_guard<std::mutex> lock(workgroupMutex);
-        if (currentWorkgroup == osWorkgroup) return;
-        oldWg = currentWorkgroup;
-        newWg = retainWorkgroupHandle(osWorkgroup);
-        currentWorkgroup = newWg;
-    }
-    releaseWorkgroupHandle(oldWg);
-    notifyAudioWorkgroupChanged();
-#else
-    {
-        const std::lock_guard<std::mutex> lock(workgroupMutex);
-        currentWorkgroup = osWorkgroup;
-    }
-    notifyAudioWorkgroupChanged();
-#endif
+    const std::lock_guard<std::mutex> lock(workgroupMutex);
+    if (currentWorkgroup.handle.get() == osWorkgroup) return;
+    if (!osWorkgroup) currentWorkgroup.handle.reset();
+    else currentWorkgroup.handle.reset(retainWorkgroupHandle(osWorkgroup), releaseWorkgroupHandle);
+    publishWorkgroup();
 }
 
 void* AudioGraph::audioWorkgroup() const {
     const std::lock_guard<std::mutex> lock(workgroupMutex);
-    return currentWorkgroup;
+    return currentWorkgroup.handle.get();
 }
 
 void AudioGraph::setAudioWorkgroupSync(WorkgroupSyncFn fn, void* ctx) {
-    {
-        const std::lock_guard<std::mutex> lock(workgroupMutex);
-        workgroupSyncFn = fn;
-        workgroupSyncCtx = ctx;
-    }
-    notifyAudioWorkgroupChanged();
+    const std::lock_guard<std::mutex> lock(workgroupMutex);
+    const bool replacing = currentWorkgroup.sync != nullptr;
+    currentWorkgroup.sync = fn;
+    currentWorkgroup.ctx = ctx;
+    const auto generation = publishWorkgroup();
+    // Only the control thread waits. The old callback may be in progress,
+    // even if it ultimately reports an unsuccessful join.
+    if (replacing) for (int w = 1; w <= workerCount(); ++w)
+        while (workerStates[size_t(w)].localWorkgroupGen.load(std::memory_order_acquire) < generation)
+            std::this_thread::yield();
+}
+
+uint64_t AudioGraph::publishWorkgroup() {
+    for (int w = 1; w <= workerCount(); ++w) groups[size_t(w)].publish(currentWorkgroup);
+    const auto generation = workgroupGen.fetch_add(1, std::memory_order_release) + 1;
+    epoch.fetch_add(1, std::memory_order_release);
+    return generation;
 }
 
 void AudioGraph::notifyAudioWorkgroupChanged() {
@@ -240,14 +238,15 @@ void AudioGraph::workerLoop(int workerIndex) {
 #ifdef __EMSCRIPTEN__
     (void)workerIndex;
 #else
+    const isd::FlushDenormals ftz;
     WorkerState& state = workerStates[size_t(workerIndex)];
     state.realtimeConfigured.store(applyAppleWorkerRealtimePolicy(useTimeConstraint.load(std::memory_order_relaxed)),
                                    std::memory_order_release);
 
-    void* joinedWg = nullptr;
     WorkgroupSyncFn activeSyncFn = nullptr;
     void* activeSyncCtx = nullptr;
 #if defined(S88_HAS_OS_WORKGROUP)
+    void* joinedWg = nullptr;
     os_workgroup_join_token_s wgToken {};
     bool hasOsToken = false;
 #endif
@@ -260,61 +259,43 @@ void AudioGraph::workerLoop(int workerIndex) {
             }
             hasOsToken = false;
         }
-        if (joinedWg != nullptr) {
-            releaseWorkgroupHandle(joinedWg);
-            joinedWg = nullptr;
-        }
-#else
         joinedWg = nullptr;
 #endif
         if (activeSyncFn != nullptr) {
             (void)activeSyncFn(activeSyncCtx, workerIndex, true);
+            activeSyncFn = nullptr;
         }
         state.workgroupJoined.store(false, std::memory_order_release);
     };
 
     auto syncWorkgroup = [&](uint64_t gen) {
-        void* nextWg = nullptr;
-        WorkgroupSyncFn nextSyncFn = nullptr;
-        void* nextSyncCtx = nullptr;
-        {
-            const std::lock_guard<std::mutex> lock(workgroupMutex);
-            nextWg = retainWorkgroupHandle(currentWorkgroup);
-            nextSyncFn = workgroupSyncFn;
-            nextSyncCtx = workgroupSyncCtx;
-        }
+        // Leave before returning the previous handle to the control thread.
         leaveCurrentWorkgroup();
-        activeSyncFn = nextSyncFn;
-        activeSyncCtx = nextSyncCtx;
+        const auto& next = groups[size_t(workerIndex)].read();
         bool joined = false;
 #if defined(S88_HAS_OS_WORKGROUP)
-        if (nextWg != nullptr) {
+        if (auto* nextWg = next.handle.get()) {
             if (__builtin_available(macOS 11.0, iOS 14.0, *)) {
-                const int rc = os_workgroup_join(reinterpret_cast<os_workgroup_t>(nextWg), &wgToken);
-                if (rc == 0) {
+                if (os_workgroup_join(reinterpret_cast<os_workgroup_t>(nextWg), &wgToken) == 0) {
                     joinedWg = nextWg;
                     hasOsToken = true;
                     joined = true;
-                } else {
-                    releaseWorkgroupHandle(nextWg);
                 }
-            } else {
-                releaseWorkgroupHandle(nextWg);
             }
         }
-#else
-        (void)nextWg;
 #endif
-        if (!joined && activeSyncFn != nullptr) {
-            joined = activeSyncFn(activeSyncCtx, workerIndex, false);
+        if (!joined && next.sync && next.sync(next.ctx, workerIndex, false)) {
+            activeSyncFn = next.sync;
+            activeSyncCtx = next.ctx;
+            joined = true;
         }
         state.workgroupJoined.store(joined, std::memory_order_release);
-        state.localWorkgroupGen = gen;
+        state.localWorkgroupGen.store(gen, std::memory_order_release);
     };
 
-    syncWorkgroup(workgroupGen.load(std::memory_order_acquire));
-
     uint64_t seen = epoch.load(std::memory_order_acquire);
+    if (quit.load(std::memory_order_acquire)) return;
+    syncWorkgroup(workgroupGen.load(std::memory_order_acquire));
     state.localEpoch = seen;
     while (!quit.load(std::memory_order_acquire)) {
         int spins = 0;
@@ -336,7 +317,7 @@ void AudioGraph::workerLoop(int workerIndex) {
         if (quit.load(std::memory_order_acquire)) break;
 
         const uint64_t wgGen = workgroupGen.load(std::memory_order_acquire);
-        if (wgGen != state.localWorkgroupGen) {
+        if (wgGen != state.localWorkgroupGen.load(std::memory_order_relaxed)) {
             syncWorkgroup(wgGen);
         }
 
@@ -361,7 +342,7 @@ void AudioGraph::dispatch(const DagTask* tasks, int count) {
         workerStates[0].tasksCompleted.fetch_add(1, std::memory_order_relaxed);
     }
 #else
-    if (activeWorkers <= 0 || count == 1) {
+    if (workerCount() <= 0 || count == 1) {
         for (int i = 0; i < count; ++i) {
             if (tasks[i].fn) tasks[i].fn(tasks[i].ctx, tasks[i].nodeIndex, 0);
             workerStates[0].tasksCompleted.fetch_add(1, std::memory_order_relaxed);

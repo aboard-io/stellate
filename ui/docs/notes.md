@@ -148,7 +148,7 @@ Table: The settings beside the keys
 
 | Control | Key | Function |
 | --- | --- | --- |
-| The arrows beside **C4** | Z, X | Move the letters down or up by an octave. |
+| The arrows beside `C4` | Z, X | Move the letters down or up by an octave. |
 | **Velocity** | C, V | Sets how loud the letters play. |
 | **Click** | | Plays the beat. |
 | **Quantize** | | Sets how far each note moves to the grid. At 0 the notes stay as you played them. |
@@ -192,7 +192,7 @@ Table: The menus and panels above the grid
 | **Transforms** | Changes what plays, bar by bar. **Take off** brings back the notes that you wrote. See [Mangles](mangles.md#the-transform-lanes). |
 | **Rules** | Adds [rules](mangles.md) that change the notes as they play, and [lanes](automation.md#pattern-lanes) that move a setting. |
 | **SUB** | Makes a part of the pattern different each time round. |
-| **View** | Chooses which rows show. It also opens the pattern as sheet music, in [the Score room](#room:score/in). |
+| **View** | Chooses which rows show. It also opens the pattern as sheet music, in [Notation](#room:score/in). |
 
 ## Setting how a note is played
 

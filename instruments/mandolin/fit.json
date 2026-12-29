@@ -1,0 +1,48 @@
+{
+  "player": "celluloid",
+  "at": 0.18,
+  "bridge": {
+    "of": "ebony",
+    "width": 0.014,
+    "height": 0.014,
+    "depth": 0.095
+  },
+  "plates": [
+    {
+      "of": "spruce",
+      "wall": 0.0045,
+      "length": 0.34,
+      "width": 0.254
+    },
+    {
+      "of": "maple",
+      "wall": 0.0045,
+      "length": 0.34,
+      "width": 0.254
+    }
+  ],
+  "strings": [
+    {
+      "of": "bronze",
+      "diameter": 0.00102,
+      "length": 0.35200000000000004
+    },
+    {
+      "of": "bronze",
+      "diameter": 0.00066,
+      "length": 0.35200000000000004
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00038,
+      "length": 0.35200000000000004
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00028,
+      "length": 0.35200000000000004
+    }
+  ],
+  "stringLoss": 0.0007999999999999999,
+  "bodyOf": "spruce"
+}

@@ -1,0 +1,29 @@
+fit keyboard pipe-organ low=60
+frame chest of=maple width=.44 height=.225 depth=.34 wall=.021
+keyboardbellows wind after chest width=.374 depth=.172 length=.061 folds=5 travel=.018
+keyboardmanual manual after chest y=.181 z=.043 spacing=.022
+bank key keys after manual count=25 width=.021 length=.117
+bank tube pipes after keys count=25 of=nickelSilver bore=.027 endBore=.01 wall=.00063 length=.635 endLength=.15875
+set pipes1 length=0.59936
+set pipes2 length=0.56572
+set pipes3 length=0.53397
+set pipes4 length=0.50400
+set pipes5 length=0.47571
+set pipes6 length=0.44901
+set pipes7 length=0.42381
+set pipes8 length=0.40002
+set pipes9 length=0.37757
+set pipes10 length=0.35638
+set pipes11 length=0.33638
+set pipes12 length=0.31750
+set pipes13 length=0.29968
+set pipes14 length=0.28286
+set pipes15 length=0.26698
+set pipes16 length=0.25200
+set pipes17 length=0.23786
+set pipes18 length=0.22451
+set pipes19 length=0.21191
+set pipes20 length=0.20001
+set pipes21 length=0.18879
+set pipes22 length=0.17819
+set pipes23 length=0.16819

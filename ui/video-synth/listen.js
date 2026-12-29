@@ -54,8 +54,10 @@ function drop() {
 const same=(a,b,except)=>Object.keys(a).length===Object.keys(b).length &&
   Object.keys(a).every(k=>k===except || a[k]===b[k]);
 function sameSound(a,b) {
+  // Picture settings do not change the recorded sound of the song.
+  if (a && a.optics!==b.optics) a={...a,optics:b.optics};
   if (a && a.automation!==b.automation) {
-    const audio=s=>(s.automation||[]).filter(l=>!l.target?.param?.startsWith('vid.synth.'));
+    const audio=s=>(s.automation||[]).filter(l=>!/^vid\.(synth|glitch)\./.test(l.target?.param));
     if (JSON.stringify(audio(a))!==JSON.stringify(audio(b))) return false;
     a={...a,automation:b.automation};
   }
@@ -67,7 +69,7 @@ function sameSound(a,b) {
     const x=t.host.state, y=u.host.state;
     return same(x,y,'things') && x.things.length===y.things.length && x.things.every((q,j)=>{
       const r=y.things[j];
-      return q===r || (q.kind==='monitor'||q.kind==='videosynth'||q.kind==='scope') && q.kind===r.kind && q.slot===r.slot;
+      return q===r || ['monitor','videosynth','scope','glitch','screen','projector','cloth'].includes(q.kind) && q.kind===r.kind && q.slot===r.slot;
     });
   });
 }

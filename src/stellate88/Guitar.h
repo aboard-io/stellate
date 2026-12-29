@@ -108,6 +108,8 @@ Place placeOf(const Prof& p, int key, double neck);
 double ratioOf(const Prof& p, int key, int n, double neck = 0);
 // the grids' frequency at point i
 double gridHz(int i);
+// Loss per second of an open course, including energy carried off by the bridge.
+double openLoss(const Prof& p, const Course& course, double hz);
 // where the note in an operator's memory was played (for the tests)
 void lastPlace(const float* mem, int& string, int& fret);
 // how far a pedal steel's volume pedal is asked down, against as far as it goes (for the tests)

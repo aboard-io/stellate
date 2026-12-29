@@ -19,8 +19,9 @@ const NAMES = /^(name|color|id|table|sample)$/; // (another table is the same wo
 const plain = (/** @type {string} */ k, /** @type {any} */ v) => NAMES.test(k) ? undefined : typeof v !== 'number' || CHOICE.test(k) ? v : +(v !== 0);
 const keyOf = (/** @type {any} */ x) => JSON.stringify(x, plain);
 const asleep = (/** @type {any} */ o) => !o || !o.type || o.type === 'OFF' || o.on === 0;
-const sounds = (/** @type {any} */ p) => !!p && (p.ops || []).some((/** @type {any} */ o) => !asleep(o));
-const soundOf = (/** @type {any} */ p) => sounds(p) ? [{ ...p, ops: undefined, lfo: undefined, mod: undefined }, ...[p.ops, p.lfo, p.mod].flat().filter(o => o && !(o.type && asleep(o)))].map(keyOf) : [];
+const layers = (/** @type {any} */ p) => root.S88?.layers?.(p) || p.ops || [];
+const sounds = (/** @type {any} */ p) => !!p && layers(p).some((/** @type {any} */ o) => !asleep(o));
+const soundOf = (/** @type {any} */ p) => sounds(p) ? [{ ...p, ops: undefined, lfo: undefined, mod: undefined }, ...[layers(p), p.lfo, p.mod].flat().filter(o => o && !(o.type && asleep(o)))].map(keyOf) : [];
 const fxOf = (/** @type {any[]} */ l) => (l || []).filter(f => !asleep(f)).map(f => 'fx ' + keyOf(f));
 
 /** what each track's sounds are made of, and the song's effects @param {any} s @returns {{tracks: string[][], fx: string[]}} */
@@ -61,6 +62,7 @@ X.create = o => {
         if (d.type === 'ready') ready();
         else if (d.type === 'error') over();
         else if (d.type === 'result') waits.get(d.id)?.(d);
+        else if (d.type === 'turn') node.port.postMessage(d);
         else if (d.type === 'heard') { /* (the last meter is the master's) */ heard = d.tracks.filter((/** @type {number} */ t) => t < tracks.length); if ([...want].every(t => heard.includes(t))) all(); }
       };
       const call = (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => by(new Promise(ok => { waits.set(++id, ok); node.port.postMessage({ type: 'call', id, cmd, args }); }));

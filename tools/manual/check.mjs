@@ -3,6 +3,7 @@
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { labels } from './labels.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..'), docs = join(root, 'ui/docs');
 const KINDS = ['about', 'start', 'guide', 'tutorial', 'reference', 'language', 'appendix'];
@@ -81,12 +82,12 @@ export function check(text, name = '', { generated = false } = {}) {
     if (FRAMING.test(q)) say(n, 'framing', FRAMING.exec(q)[0]);
     if (/\[(?:click )?here\]/i.test(q) || /\b(see|as) above\b/i.test(q)) say(n, 'here', 'name the place');
     if ((m = CONTRACTION.exec(q)) && kindOf[n] !== 'head') say(n, 'contraction', m[0]);
-    if ((m = HYPE.exec(q.replace(/\*\*[^*]*\*\*/g, '').replace(/\w+\.just\b/g, '').replace(generated ? /^Table: .*/ : /^$/, '')))) say(n, 'hype', m[0]);
-    if (!/^index-/.test(name) && (m = /\b(we|our|us|I)\b(?![\w/])/.exec(q.replace(/^(Models|Modes): .*/, '').replace(/"[^"]*"/g, '').replace(/\*[^*]*\*/g, '')))) say(n, 'person', m[0]);
+    if ((m = HYPE.exec(q.replace(/\*\*[^*]*\*\*|\*Just\*/g, '').replace(/\w+\.just\b/g, '').replace(generated ? /^Table: .*/ : /^$/, '')))) say(n, 'hype', m[0]);
+    if (!/^index-/.test(name) && (m = /\b(we|our|us|I)\b(?![\w/])/.exec(q.replace(/^(Models|Modes): .*/, '').replace(/"[^"]*"/g, '').replace(/\*\*[^*]+\*\*|\*[^*]+\*/g, '')))) say(n, 'person', m[0]);
     if ((m = /\b(will|won['’]t|shall)\b/.exec(q.replace(/"[^"]*"/g, '')))) say(n, 'future', m[0]);
     if (kindOf[n] === 'figure' && !/^!\[[^\]]{20,}\]\(img\/[\w-]+\.png\)$/.test(l)) say(n, 'figure', 'a caption of at least 20 characters, and a picture in img/');
     if (kindOf[n] === 'figure') { const f = /\((img\/[^)]+)\)/.exec(l); if (f && !existsSync(join(docs, f[1]))) say(n, 'figure', 'no picture ' + f[1]); }
-    if (!generated) for (const b of q.matchAll(/\*\*([^*]+)\*\*/g)) { if (/^(Note|Tip|Warning):$/.test(b[1])) continue; for (const part of b[1].split(/\s*>\s*/)) if (!screen().includes(part.toUpperCase())) say(n, 'bold', 'not on any screen: ' + part); }
+    if (!generated) for (const b of q.matchAll(/\*\*([^*]+)\*\*/g)) { if (/^(Note|Tip|Warning):$/.test(b[1])) continue; for (const part of b[1].split(/\s*>\s*/)) if (!labels.has(part) && !screen().includes(part.toUpperCase())) say(n, 'bold', 'not on any screen: ' + part); }
   });
   // sentences run over lines
   let para = '', from = 0; const end = () => { for (const s of sentences(para)) { const c = count(s), names = s.split(',').length; if (c > 30 && !(names > 8 && c / names < 3.2)) say(from, 'long', c + ' words: ' + s.slice(0, 60) + '...'); } para = ''; };

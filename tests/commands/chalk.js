@@ -20,6 +20,26 @@ module.exports = (H, assert) => {
   const written = t => Cells.clips(M.song, t).flatMap(c => Cells.notes(M.song, t, c)).map(h => ({ at: h.at + (h.note.o || 0) / 100, ...h.note }));
 
   return {
+    async 'chalk: notes from Arrange are erased and cleared like marks'() {
+      H.reset?.(); await A.chalk.ready(); await A.worldReady();
+      const count = t => M.song.tracks[t].patterns.reduce((n, p) => n + p.notes.length, 0);
+      const t = M.song.tracks.findIndex(tr => tr.mode < 3), drum = M.song.tracks.findIndex(tr => tr.mode === 3);
+      const notes = [0, 4, 8].map(s => ({ s, n: 60, l: 2, v: 100 }));
+      doc.dispatch([...[t, drum].flatMap(k => M.song.tracks[k].patterns.map((_, p) => O.set(['tracks', k, 'patterns', p, 'notes'], []))),
+        O.set(['tracks', t, 'patterns', 0, 'notes'], notes),
+        O.set(['tracks', drum, 'patterns', 0, 'notes'], [{ s: 0, n: 36, v: 100 }, { s: 4, n: 38, v: 100 }]),
+        ...M.song.scenes.map((x, i) => O.set(['scenes', i, 'pats'], x.pats.map((q, k) => (k === t || k === drum ? 0 : q))))], { label: 'Notes' });
+      const was = text(); assert.equal(K.of(M.song.tracks[t]).strokes.length, 0);
+      assert.notEqual(C.exec('chalk.rub', { t, path: [[4, 6000], [5, 6000]], wide: .5, high: 80 }), false);
+      assert.equal(count(t), 2); doc.undo(); assert.equal(text(), was);
+      assert(C.can('chalk.remove', { t })); C.exec('chalk.remove', { t });
+      assert.equal(count(t), 0); assert.equal(count(drum), 2); doc.undo(); assert.equal(text(), was);
+      const pad = M.padOf(M.song.tracks[drum], 38);
+      C.exec('chalk.remove', { t: drum, pad }); assert.equal(count(drum), 1); doc.undo();
+      C.exec('chalk.remove', { all: true });
+      assert.equal(M.song.tracks.reduce((n, tr, k) => n + (tr.mode === 4 ? 0 : count(k)), 0), 0);
+      doc.undo(); assert.equal(text(), was);
+    },
     async 'chalk: on a chalk that slides one line is one note, and on keys it is a note for each line'() {
       const t = await sheet('melody');
       draw(t, slope(0, 6000, 16, 7200));
@@ -88,7 +108,7 @@ module.exports = (H, assert) => {
       C.exec('track.lock', { t, to: 'scale/java/pelog-nem' });
       const seen = heard(t).map(z => Math.round(z.bend.at(-1)[1]));
       assert(seen.every(c => [0, 120, 270, 670, 785, 1200].some(x => Math.abs(c - 6000 - x) < 2)), seen.join());
-      assert.notEqual(C.exec('chalk.save', { t }), false);
+      assert.notEqual(C.exec('chalk.set', { t, how: K.of(M.song.tracks[t]).how }), false);
       const l = written(t); assert.equal(l.length, 2);
       l.forEach((q, i) => near(q.n * 100 + q.x.b.at(-1) * 100, seen[i], 2, 'the grid has the same pitch'));
       const kept = M.song.tracks[t].lock; assert.equal(kept.steps.length, 5, 'the song needs no shelf');
@@ -140,21 +160,21 @@ module.exports = (H, assert) => {
       near(l[0].at + l[0].len, 7, .3); near(l[1].at, 9, .3);
       const was = text(); C.exec('chalk.rub', { t, path: [[8, 9000]], wide: 1, high: 100 }); assert.equal(text(), was);
     },
-    async 'chalk: saved to the grid it is notes in clips, once, and the drawing stays'() {
+    async 'chalk: drawn strokes land in clips at once, and the drawing stays'() {
       const t = await sheet('melody', { to: 'chord' }), others = () => JSON.stringify(M.song.tracks.slice(0, t).map(tr => tr.patterns.map(p => p.notes)));
+      const rest = others(), bars = E.songBars(M.song), was = text();
       draw(t, slope(2, 6400, 30, 6400), K.stroke(0, [[40, 6000, 100]]));
-      const l = heard(t), rest = others(), bars = E.songBars(M.song), was = text();
-      assert(!K.saved(M.song, t));
-      assert.notEqual(C.exec('chalk.save', {}), false);
+      const l = heard(t);
+      assert(K.saved(M.song, t), 'drawn strokes sync immediately to the song grid');
       const w = written(t);
       assert.equal(w.length, l.length);
-      w.forEach((q, i) => { near(q.at, l[i].at, .02); near(q.l, l[i].len, .02); near(q.n * 100, l[i].c, 60); assert.equal(q.ink, 1); });
-      assert(K.saved(M.song, t)); assert(!C.can('chalk.save', {})); assert.equal(others(), rest); assert.equal(E.songBars(M.song), bars);
+      w.forEach((q, i) => { near(q.at, l[i].at, .02); near(q.l, l[i].len, .02); near(q.n * 100, l[i].c, 60); assert.equal(q.ink, K.of(M.song.tracks[t]).strokes[i].id); });
+      assert.deepEqual(K.drawn(M.song).filter(k => !K.saved(M.song,k)), []); assert.equal(others(), rest); assert.equal(E.songBars(M.song), bars);
       assert.equal(K.of(M.song.tracks[t]).strokes.length, 2);
-      // a note a person adds in the grid is theirs, and is there after the drawing is changed and saved again
+      // a note a person adds in the grid is theirs, and is there after the drawing is changed
       const [p, at] = [Cells.inPart(M.song, t, 0)[0].p, 6];
       C.exec('song.edit', { ops: E.addNotes(M.song, t, p, [M.note({ s: at, n: 80 })]) });
-      C.exec('chalk.remove', { t, list: [1] }); C.exec('chalk.save', { t });
+      C.exec('chalk.remove', { t, list: [1] });
       assert.deepEqual(written(t).map(q => q.n).sort(), [64, 80]);
       while (text() !== was && doc.undo() !== false);
       assert.equal(text(), was);
@@ -164,7 +184,7 @@ module.exports = (H, assert) => {
       draw(t, K.stroke(2, [[0, 6400, 40], [30, 6400, 110]]));
       const was = text(), play = K.played(M.song);
       assert.equal(text(), was);
-      C.exec('chalk.save', { t });
+      assert(K.saved(M.song, t));
       assert.deepEqual(play.tracks[t], M.song.tracks[t]);
       assert(play.tracks[t].patch.mod.some(r => r.dst === 'VOICE VOLUME'), 'the sound hears the swell');
       assert.equal(K.played(M.song), M.song, 'nothing more to do');
@@ -191,7 +211,7 @@ module.exports = (H, assert) => {
     async 'chalk: a hit a moment before the beat is written on the beat and early, as far as the engine can move one'() {
       const t = await sheet('drums', { to: 'semi', time: 0 });
       draw(t, K.stroke(0, [[3.94, 130, 90]]), K.stroke(0, [[15.95, 30, 90]]), K.stroke(0, [[20.4, 30, 90]]));
-      C.exec('chalk.save', { t });
+      assert(K.saved(M.song, t));
       const l = written(t); near(l.find(q => q.n === 1).at, 3.94, .02);
       assert.deepEqual(l.filter(q => q.n === 0).map(q => Math.round(q.at)), [16, 20], 'the one before the bar is the bar\u2019s first');
       assert(l.every(q => Math.abs(q.o || 0) <= 50), JSON.stringify(l.map(q => [q.s, q.o])));
@@ -212,15 +232,14 @@ module.exports = (H, assert) => {
       assert(Math.min(...gaps) >= 39 && l.length > 9, l.length + ' strokes, ' + Math.min(...gaps)); near(l.at(-1).at, 4, .07, 'the last stroke is there');
     },
     async 'chalk: a clip knows that it was drawn, for as long as the drawing is there'() {
-      const t = await sheet('melody'); draw(t, slope(18, 6000, 26, 6700)); assert(!K.inked(M.song, t, 0, 64));
-      assert.equal(Cells.clips(M.song, t).length, 0, 'no empty clips in the song');
-      C.exec('chalk.save', { t }); assert(K.inked(M.song, t, 16, 32)); assert(!K.inked(M.song, t, 32, 64));
+      const t = await sheet('melody'); draw(t, slope(18, 6000, 26, 6700));
+      assert(K.inked(M.song, t, 16, 32)); assert(!K.inked(M.song, t, 32, 64));
       C.exec('chalk.remove', { t }); assert(!K.inked(M.song, t, 0, 64));
     },
     async 'chalk: what is wrong is refused with a reason'() {
       const t = await sheet('melody');
       for (const strokes of [[], [{ k: 9, m: [0, 0, 1] }], [{ k: 0, m: [0, 0] }], [{ k: 0, m: [0, 0, 0] }], [{ k: 0, m: [.5, 0, 9] }]]) { assert(!C.can('chalk.draw', { t, strokes })); assert(C.whyNot('chalk.draw', { t, strokes }).length > 8); }
-      assert(!C.can('chalk.new', { kind: 'trombones' })); assert(!C.can('track.lock', { t, to: 'nowhere' })); assert(!C.can('chalk.save', { t }));
+      assert(!C.can('chalk.new', { kind: 'trombones' })); assert(!C.can('track.lock', { t, to: 'nowhere' })); assert(!C.can('chalk.remove', { t }));
     },
     async 'chalk: drum single hits, multi-hit rows, chord bands, whole-stroke and all-chalk rubbing work reliably'() {
       const d = await sheet('drums', { to: 'semi', time: 100 });

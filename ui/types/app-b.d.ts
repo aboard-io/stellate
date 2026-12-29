@@ -13,10 +13,11 @@ interface S88AppApi {
   sheets: any; copier: any; notice: any;
   W: WordsApi; // (words.js)
   /** the destination a control bound to this command moves, or null */
+  freeModSlot(c: CommandCtx): number; // (mod.js)
   destFor(cmd: string, a?: CommandArgs): ModDest | null; // (mod.js)
   /** the setting at this place in the song, as a route names it (pad: the drum whose routes they are, or -1), or null */
   destAt(at: string, drum?: number, track?: number): { id: string; t: number; pad: number } | null; // (mod.js)
-  lfoRuns(L: Partial<Lfo>): string; // (mod.js) note, once, free or shared
+  lfoRuns(L: Partial<Lfo>): string; // (mod-view.js) note, once, free or shared
   /** the same for each way of a wave cube */
   cubeDests(at: string): { axis: string; id: string; t: number; pad: number }[]; // (mod.js)
   /** where a route takes a setting, and the routes to one with how far they take it */
@@ -28,10 +29,10 @@ interface S88AppApi {
     GROUPS(): ModGroup[]; groupOf(m: Route): number; groupDests(g: number): string[]; assigned(m: Route | null | undefined): boolean;
     dstId(m: Partial<Route>): string; SRC_SHORT: string[]; GSHORT: Record<string, string>; NL(): number; NR(): number;
     stepsOf(L: Partial<Lfo>): number[]; divOf(L: Partial<Lfo>): number; unitOf(m: Partial<Route> | null | undefined): RouteUnit;
-  }; // (mod.js)
+  }; // (mod-view.js)
   /** the routes of the track's sound that move a destination: [route, its slot] */
   routesTo(dest: ModDest): [Route, number][];
-  destShown(id: string, t?: number): boolean; // (path.js, docs/CUBE.md part two)
+  destShown(id: string, t?: number): boolean; // (mod-view.js)
   /** an operator's MANGLE tab: any operator that sounds, on a pitched track */
   opChainOk(c: CommandCtx, k: number): boolean; // (sound.js)
   sliceIndex(op: Operator): number; // (sound.js)
@@ -91,6 +92,7 @@ interface S88AppApi {
   /** the operator shown the width of all four in SOUND, -1 none */
   voiceWideOp(pt: Patch): number;
   pathMath: any; // (voice.js: the VOICE operator the pages edit)
+  singerOps(path: (string | number)[], id: number): Op[];
   voiceK(): number;
   voiceOf(o: Partial<Operator> | null | undefined): VoiceValues; // (voice.js: THE VOICE's values, in order)
   hasVoice(c: CommandCtx): boolean; // (voice.js: the VOICES menu)
@@ -163,7 +165,7 @@ type BandOrStub = Partial<BandApi> & Pick<BandApi, 'genres' | 'genre' | 'build' 
 /** a genre as COMPOSE lists it: the composer's row over ui/genres.json's (genres.js) */
 interface GenreRow {
   study?: boolean; hands?: boolean; related?: string; references?: string[]; title?: string; author?: string; instrument?: string; listen?: string; returnCue?: string;
-  score?: string; tags?: string[]; meter?: string; practice?: string; tuning?: Tuning;
+  tags?: string[]; meter?: string; practice?: string; tuning?: Tuning;
   tradition?: string; subj?: string; scale?: string; /** in the list, the name of the scale its melodies use; in a genre read whole, its tunes' parameters */ melody?: string | BandGenre['melody'];
   code?: string;
   name: string; family: string; place?: string; year?: number | number[]; bpm?: number; mode?: string; swing?: number; key?: number;
@@ -341,7 +343,26 @@ interface S88AppApi {
   transitionScript(p: ReturnType<S88SplApi['parse']>): boolean;
   listenTransition(draft: boolean): Promise<void>;
   /** the effects of ui/spl/sketches as compiled, their controls and the rooms' commands (docs/HANDWRITING.md, docs/FORK.md) */
-  sketches: Record<string, { prog: MicroProg; controls: any[] }>; hand: any; lock: any; chalk: any;
+  sketches: Record<string, { prog: MicroProg; controls: any[] }>; hand: any; lock: any;
+  chalk: {
+    BOX: string[];
+    name(id: string): string;
+    howOf(tr: Track): string;
+    inkOf(tr: Track): any;
+    prunePut(put: number[] | undefined, fromBar: number, toBar: number): number[];
+    clip: any;
+    why(): string;
+    ready(): Promise<any>;
+  };
+  transforms: {
+    resolve(s: Song, args: {
+      id?: string; preset?: string; program?: TransformProgram;
+    }): TransformProgram | null;
+    valid(s: Song, program: TransformProgram): boolean;
+    ctxOf(s: Song, t: number): { barSteps: number; beatSteps: number };
+    project(s: Song, t: number, p: number, pat: Pattern, program: TransformProgram,
+      range?: { fromStep: number; toStep: number }): Pattern;
+  };
   sticky: {
     full(p: { lanes: any[] }, song: Song): boolean;
     plan(s: Song): { tracks: Track[]; lanes: any[]; places: Map<any, any> };
@@ -751,6 +772,8 @@ interface S88AppApi {
     pad(): number | 'learn' | null;
   };
   printedLane(lane:{ target?:{ track?:number } }): boolean;
+  frozenPlayback(s:Song): Song;
+  freezeRule(before:Song, s:Song): Op[];
   printSource(s:Song, t:number): Song;
   printTake?(s:Song, t:number, from:number, to:number): Promise<number | false>;
 }

@@ -12,7 +12,7 @@ Put the task and its result first. Keep the explanation of a parameter beside it
 | SPL | Adjacent `#` comments on a definition, including fenced examples | [Filter library](#/spl-dsp) |
 | DSP-88 | An inline description beside the opcode in `Instructions.inc` | [Chip reference](#/microcode-instructions) |
 
-The build follows aliases and star exports. A declaration comment wins over an implementation comment. The native index follows syntax, so it can show both sides of a conditional build. The existing manual still owns executable cells. Use the manual inside Stellate to hear them. The standalone reader displays the source without running it.
+The build follows aliases and star exports. A declaration comment wins over an implementation comment. The native index follows syntax, so it can show both sides of a conditional build. In Stellate, press / and search for a manual chapter. Press **Hear** or **Run** below a code example. The [standalone reader](start.md#open-stellate) shows the same code as text.
 
 ## Include a reference
 

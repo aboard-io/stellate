@@ -69,7 +69,7 @@ function build(M) {
     vibReg: num(0, 100, 60), scoop: num(0, 100, 15), overshoot: num(0, 100, 40), diction: num(0, 100, 50), legato: num(0, 100, 50), just: num(0, 100, 0),
     scatter: num(0, 100, 40), spread: num(0, 100, 20), blend: num(0, 100, 50), stage: num(0, 100, 40), inhale: num(0, 100, 0), whistle: num(0, 100, 0),
     wharm: num(2, 16, 8), shape: num(0, 100, 50), vsq: num(0, 100, 0), singCoarse: int(-48, 48, 0), singFine: num(-50, 50, 0),
-    phrasing: num(0, 100, 80), phraseAs: int(0, 3, 1), mixed: bit(0), // (THE SINGERs: how much, and as whom: SONG, FOLK, PATTER, POPULAR; a group of men and women)
+    singer: int(0, M.SINGERS.length - 1, 0), phrasing: num(0, 100, 80), phraseAs: int(0, 3, 1), mixed: bit(0), // (THE SINGERs: how much, and as whom: SONG, FOLK, PATTER, POPULAR; a group of men and women)
     mangles: arr(S.mangle, 0, 2), // (its MANGLE chain, section 30: with one, the operator plays the chain's notes as a layer)
     sync: int(0, 4, 0), ring: int(0, 4, 0), // the chip tricks (section 24): hard sync, STELLATE 84 ring from operator 1..4 (A..D), 0 none
     // section 31: SUB (an octave under), a noise's DENSITY, PITCH MOD (how far the voice's pitch routes move it), ADDITIVE's partials
@@ -185,8 +185,20 @@ function build(M) {
     family: oneOf(['model', 'drums']), id: oneOf(Object.keys(M.INSTRUMENTS)),
     controls: obj({}, { each: int(-100, 200, 0) })
   }, { req: ['family', 'id', 'controls'] });
+  // Frame ends are inclusive, as in SFZ. The open fields are controller
+  // numbers, curve points and modulation destinations.
+  const region = obj({
+    sample: int(-1,99999,0), right: int(0,99999,0), lokey: int(-1,127,0), hikey: int(-1,127,127),
+    lovel: int(0,127,0), hivel: int(0,127,127), pitch_keycenter: int(0,127,60),
+    pitch_keytrack: num(-1200,1200,100), tune: num(-12000,12000,0),
+    loop_start: int(0,100000000,0), loop_end: int(0,100000000,0), loop_crossfade: num(0,60,0),
+    loop_mode: oneOf(['no_loop','one_shot','loop_continuous','loop_sustain']),
+    trigger: oneOf(['attack','release','release_key','legato','first']),
+    offset: int(0,100000000,0), end: int(-1,100000000,0)
+  }, {open:true,req:['sample']});
   S.patch = obj({
-    instrument, tuningCents: int(-100, 100, 0),
+    sampler: obj({regions: arr(region,1,12338), notes: str(262144,''), control: obj({},{open:true}), curves: arr(obj({},{open:true}),0,128)}),
+    instrument, tinkleBell: bit(0), modelVelocity: int(0, 100, 50), tuningCents: int(-100, 100, 0),
     name: str(24, 'INIT'), algo: int(0, 11, 11), filter: int(0, M.FILTERS.length - 1, 1), fshape: num(0, 127, 64), rack: arr(num(0, 100, 50), 0, 12), rackCube: bit(0), cut: num(0, 127, 110), res: num(0, 127, 10), drive: num(0, 127, 0), grit: num(0, 127, 0),
     filter2: int(0, M.FILTERS.length - 1, 0), cut2: num(0, 127, 127), res2: num(0, 127, 0), fenv2: num(-127, 127, 0), fshape2: num(0, 127, 64), push: num(-24, 24, 0), // (the second filter, after the drive; push: dB into the drive)
     keytrack: num(0, 100, 30), fenv: num(-127, 127, 0), menv: env, glide: num(0, 5000, 0), glideMode: int(0, 2, 0), keep: int(0, 1, 0), priority: int(0, 2, 0), again: int(0, 1, 0), voices: int(0, 32, 0), accent: num(0, 100, 50), panMode: int(0, 3, 0),
@@ -217,7 +229,8 @@ function build(M) {
   S.SUB_WHEN = ['PLAYS', 'RESTS']; S.SUB_THEN = ['PLAY', 'STOP']; S.SUB_HOW = ['RANDOM', 'IN TURN', 'SHUFFLE'];
   S.subLine = obj({ from: int(1, 1024, 1), when: oneOf(S.SUB_WHEN, 'PLAYS'), then: oneOf(S.SUB_THEN, 'PLAY') }, { req: ['from'] });
   S.note = obj({ id: int(0, 1024, 0), lines: arr(S.subLine, 0, 48), group: int(0, 8, 0), place: int(0, 255, 0), s: int(0, 255, 0), n: int(0, 127, 60), l: num(0.01, 256, 1), v: int(1, 127, 100), p: int(0, 100, 100), c: int(0, 5, 0), r: int(1, 8, 1), o: num(-100, 100, 0), g: bit(0), a: bit(0),
-    w: str(24, ""), ph: str(64, ""), cl: int(-1, 400, -1), rv: int(0, 127, 64), f: num(0, 60, 0), j: int(0, 15, 0), fi: int(0, 5, 0), ink: bit(0), x: S.noteX }, { req: ["s", "n"] }); // (rv: its release velocity, spec 57.3; j: how a bow or a breath joins it, docs/SCORE-PLAYER.md; fi: the finger printed for it, 1 a thumb; ink: it came from the track's sheet, chalk.js)
+    vc: int(1, 4, 1), sp: int(-2, 2, 0), tup: arr(int(1, 16, 1), 2, 3),
+    w: str(24, ""), ph: str(64, ""), cl: int(-1, 400, -1), rv: int(0, 127, 64), f: num(0, 60, 0), j: int(0, 15, 0), fi: int(0, 5, 0), ink: int(0, 1e9, 0), x: S.noteX }, { req: ["s", "n"] }); // (rv: its release velocity, spec 57.3; j: how a bow or a breath joins it, docs/SCORE-PLAYER.md; fi: the finger printed for it, 1 a thumb; ink: it came from the track's sheet, chalk.js; vc/sp/tup: staff voice, spelling alteration, tuplet ratio)
   // version 3 (section 11): a pattern carries its mangles and its lanes. A lane's dst names what it moves: a perform
   // parameter or a synth target by its name in LANE.DSTS ('CUTOFF', 'SEND A' ...), 'VELOCITY', or a mangle's parameter
   // as 'MANGLE <index in pattern.mangles> <parameter id>' ('MANGLE 0 hits').
@@ -245,8 +258,37 @@ function build(M) {
   const long = (/** @type {any} */ node, /** @type {any} */ more) => obj({ ...node.fields, ...more }, { req: node.req });
   S.source = obj({ len: int(1, 1e6, 16), notes: arr(long(S.note, { s: int(0, 1e6, 0) }), 0, 65536), mangles: arr(S.mangle, 0, 16), lanes: arr(long(S.lane, { vals: arr(int(-1, 127, -1), 0, 1e6) }), 0, 32),
     subs: arr(S.sub, 0, 8), padSteps: arr(int(0, 256, 0), 0, 16), hand: arr(obj({ at: far, notes: arr({ ...S.note, req: ['n'] }, 0, 4096), lanes: obj({}, { open: true }) }, { req: ['at'] }), 0, 65536) }, { req: ['len', 'notes'] });
+  const flagBool = either(bit(0), oneOf([true, false], false));
+  S.transformCell = obj({
+    r: int(0, 7, 0), c: int(0, 15, 0), tile: str(32, ''), params: obj({}, { open: true }),
+    down: flagBool, up: flagBool, bypass: flagBool, mute: flagBool,
+  }, { req: ['r', 'c'] });
+  S.transformProgram = obj({
+    id: str(64, 'custom'), name: str(64, 'Transform'), about: str(240, ''),
+    rows: int(1, 8, 2), cols: int(1, 16, 4), seed: int(-2147483648, 2147483647, 1),
+    live: flagBool, cells: arr(S.transformCell, 0, 128),
+  }, { req: ['name', 'cells'] });
+  S.transformLink = obj({
+    id: str(64, ''), sourceTrack: int(0, 63, 0), sourcePattern: int(0, 63, 0),
+    seed: int(-2147483648, 2147483647, 1), outputs: arr(arr(S.note, 0, 4096), 1, 4),
+    sourceFrom: int(0, 4096, 0), sourceTo: int(1, 4096, 32),
+    targetTracks: arr(int(0, 63, 0), 1, 8), program: S.transformProgram,
+    live: flagBool, baseNotes: arr(S.note, 0, 4096),
+  }, { req: ['id', 'sourceTrack', 'targetTracks', 'program'] });
   // made: a clip that came from another track put it here (cells.js)
-  S.pattern = obj({ padSteps: arr(int(0, 256, 0), 0, 16), name: str(24, 'A'), len: int(1, 256, 16), notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32), subs: arr(S.sub, 0, 8), spans: arr(S.span, 0, 256), srcs: arr(S.source, 0, 256), drawn: nul(arr(obj({}, { open: true }), 0, 16)), made: bit(0), id: int(1, 1e9, 1), spare: bit(0), wordsLeft: str(2000, ''), shaped: nul(obj({}, { open: true })) }, { req: ['name', 'len', 'notes'] }); // (shaped: the notes as written, under the page's transforms: ui/daw-writing.js; wordsLeft: words with no note to sing them, os/app/words.js)
+  // shaped: notes under page transforms. wordsLeft: words with no note to sing them.
+  S.pattern = obj({
+    padSteps: arr(int(0, 256, 0), 0, 16), name: str(24, 'A'), len: int(1, 256, 16),
+    notes: arr(S.note, 0, 4096), mangles: arr(S.mangle, 0, 16), lanes: arr(S.lane, 0, 32),
+    subs: arr(S.sub, 0, 8), spans: arr(S.span, 0, 256), srcs: arr(S.source, 0, 256),
+    drawn: nul(arr(obj({}, { open: true }), 0, 16)), made: bit(0), id: int(1, 1e9, 1),
+    spare: bit(0), wordsLeft: str(2000, ''), shaped: nul(obj({}, { open: true })),
+    transform: nul(obj({
+      program: S.transformProgram, live: flagBool, sourceNotes: arr(S.note, 0, 4096),
+      sourceFrom: int(0, 4096, 0), sourceTo: int(1, 4096, 16),
+      seed: int(-2147483648, 2147483647, 1), outputs: arr(arr(S.note, 0, 4096), 1, 1),
+    }, { open: true })),
+  }, { req: ['name', 'len', 'notes'] });
   { const f = S.pattern.fields, own = /** @type {Record<string, SchemaNode>} */ ({}); for (const k of ['notes', 'mangles', 'lanes', 'subs', 'padSteps', 'spans', 'srcs']) own[k] = f[k]; f.units = obj({}, { open: true, each: obj(own) }); } // (the beats of the machines in the track's rack, by id: os/core/rack-tracks.js)
   // two SUBs overlap when their steps and their rows both meet
   S.subsOverlap = (/** @type {any} */ a, /** @type {any} */ b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi && b.lo <= a.hi;
@@ -259,10 +301,12 @@ function build(M) {
   // (chalk.js). The engine is sent neither
   S.lock = obj({ to: str(80, 'key'), pull: num(0, 100, 100), grid: num(0.25, 16, 1), time: num(0, 100, 0), name: str(60, ''), steps: arr(num(0, 12800, 0), 0, 128), period: num(1, 12800, 1200), names: arr(str(16, ''), 0, 128),
     up: arr(int(-64, 128, 1), 0, 64), down: arr(int(-64, 128, 1), 0, 64) });
-  S.chalk = obj({ how: oneOf(['slide', 'keys'], 'slide'), hide: bit(0), strokes: arr(obj({ k: int(0, 3, 0), m: arr(int(0, 1 << 20, 0), 3, 1200), q: num(0, 100, 0) }, { req: ['k', 'm'] }), 0, 1200), put: arr(int(0, 65536, 0), 0, 512), sum: int(0, 0x7FFFFFFF, 0) });
+  const chalkStroke = obj({ id: int(1, 1e9, 1), lock: nul(S.lock), k: int(0, 3, 0), fragment: bit(0), m: arr(int(0, 2 ** 32, 0), 3, 1200), q: num(0, 100, 0), sid: int(0, 1e9, 0), len: num(0, 256, 0), fine: num(-.5, .5, 0) }, { req: ['k', 'm'] });
+  S.chalk = obj({ lock: nul(S.lock), how: oneOf(['slide', 'keys'], 'slide'), hide: bit(0), strokes: arr(chalkStroke, 0, 1200), put: arr(int(0, 2 ** 23, 0), 0, 512), lines: arr(obj({ id: int(1, 1e9, 1), orig: chalkStroke }, { req: ['id', 'orig'] }), 0, 256) });
+  S.pattern.fields.chalk = S.chalk;
   S.track = obj({
     lock: nul(S.lock), chalk: nul(S.chalk),
-    stickies: arr(obj({ id: str(48), bar: num(0, 9999, 0), beats: int(1, 128, 4), amount: num(0, 100, 50) },
+    stickies: arr(obj({ id: str(48), bar: num(0, 9999, 0), beats: int(1, 128, 4), amount: num(0, 100, 50), program: nul(S.transformProgram) },
       { req: ['id', 'bar', 'beats', 'amount'] }), 0, 256),
     freeze: obj({ media: int(1, 0x7FFFFFFF, 1), stale: bit(0) }, { req: ['media'] }),
     name: str(24, 'TRACK'), color: str(12, 'RED'), mode: oneOf([0, 1, 3, 4], 0), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)), lyric: str(2000, ''), word: int(0, 99999, 0),
@@ -279,12 +323,14 @@ function build(M) {
     manyVoices: nul(obj({ how: oneOf(['TOGETHER', 'DOUBLE', 'ECHO', 'THIRD', 'TOP', 'HUM'], 'TOGETHER'), beats: num(0.25, 32, 2), apart: oneOf(['SAME', 'OCTAVE'], 'SAME'), hum: oneOf(['OO', 'AH'], 'OO'), third: oneOf(['ABOVE', 'BELOW'], 'BELOW'),
       was: nul(obj({ choir: int(1, 8, 1), harmony: int(0, 4, 0), mixed: bit(0) })) }, { req: ['how'] })),
     voiceOf: int(-1, maxT - 1, -1),
+    detached: bit(0), // explicitly left the Room
     stands: int(-1, 63, -1), // the synth in the room that shows its rack or its drum machine, and is heard for it (-1: none; docs/ROOM-SYNTHS.md)
     playsInto: int(-1, maxT - 1, -1), // the track whose instrument its notes play (-1: its own; src/stellate88/Hands.cpp)
     eq: eqS, // the strip EQ (14.1; missing: flat)
     // ---- the MXA-88 desk (section 35): where the strip goes (0 the master, n bus n), the sends taken before the fader,
     // the polarity inverted
     lossSends: arr(num(0, 100, 0), 4, 4),
+    roomOut: int(0, maxB, 0), // output before seating
     auxOut: arr(int(0, maxB, 0), 4, 4), // a rack's AUX OUTs: the bus each goes to, 0 its main output (docs/RACKS.md)
     out: int(0, maxB, 0), vca: int(0, maxB, 0), sendPre: arr(bit(0), 0, maxB), phase: bit(0),
     // free-form linear track metadata & continuous clips (run alongside session/pattern tracks)
@@ -329,7 +375,7 @@ function build(M) {
   }, { req: ['name', 'mode', 'patterns'] });
   { const f = S.track.fields, u = /** @type {any} */ (f.units).each.fields; for (const k of ['mode', 'patch', 'kit', 'sounds', 'shuffle', 'groove', 'human', 'dynamics', 'padMute', 'padSolo', 'div', 'lyric']) u[k] = f[k]; }
   // ---- a bus (docs/machine/mixer.md): what tracks play into and send to, a strip of its own: effects, EQ, level, pan, sends, mute, solo
-  S.bus = obj({ name: str(24, 'Bus'), color: str(12, 'TEAL'), level: num(0, 100, 100), vca: num(0, 200, 100), pan: num(-100, 100, 0), depth: nul(num(0, 100, 25)), out: int(0, maxB, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 0, maxB), sendPre: arr(bit(0), 0, maxB),
+  S.bus = obj({ room: bit(0), name: str(24, 'Bus'), color: str(12, 'TEAL'), level: num(0, 100, 100), vca: num(0, 200, 100), pan: num(-100, 100, 0), depth: nul(num(0, 100, 25)), out: int(0, maxB, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 0, maxB), sendPre: arr(bit(0), 0, maxB),
     mute: bit(0), solo: bit(0), inserts: arr(insert, 0, WIDE), eq: eqS }, { req: ['name'] });
   // a track's padMute, padSolo: a DRUMS track's pads muted and soloed live (bit n: pad n; a solo plays only its pads)
   // a scene: which pattern each track plays (-1: it rests), and the pads it drops on each drum track (padMute); a section: a scene placed in the song for some bars
@@ -345,7 +391,7 @@ function build(M) {
   S.chord = obj({ deg: str(6, 'I'), root: str(8, ''), q: S.kind, inv: int(0, 11, 0), bass: str(8, ''), beats: num(0.25, 256, 4), tr: int(-12, 12, 0),
     voicing: arr(num(-48, 48, 0), 0, 12), addBass: bit(0), pedal: nul(obj({ note: str(8, 'C'), span: int(1, 512, 1) }, { req: ['note', 'span'] })) }, { req: ['q', 'beats'] });
   // home: the chord its scenes' patterns are written against (kept when the chords are edited; none: the first chord)
-  S.prog = obj({ id: str(16, 'p1'), name: str(24, 'CHORDS'), chords: arr(S.chord, 0, 512), home: nul(S.chord) }, { req: ['id', 'chords'] });
+  S.prog = obj({ clipAt: num(0, 65536, 0), id: str(16, 'p1'), name: str(24, 'CHORDS'), chords: arr(S.chord, 0, 512), home: nul(S.chord) }, { req: ['id', 'chords'] });
   S.scene = obj({ picture: nul(any(null)), id: str(16, 's1'), name: str(24, 'SCENE'), pats: arr(int(-1, 63, 0), 0, maxT), padMute: arr(int(0, 0xFFFF, 0), 0, maxT), color: str(12, ''), lanes: arr(S.lane, 0, 32), prog: str(16, ''),
     made: str(16, '') }, { req: ['id', 'pats'] }); // (made: a copy that a clip put in one part made, of this scene; 'rest': of a part put after the end. cells.js)
   // pc: a sound change per track at the section's start (-1 none; 0 the track's own sound; k its sound k)
@@ -435,6 +481,11 @@ function build(M) {
     scale: { t: 'kind', list: M.SCALE_NAMES, def: 'MINOR', ok: (/** @type {any} */ v) => typeof v === 'string' && !!M.scaleSteps(v) }, meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4), groups: arr(int(1, 16, 1), 0, 16), unmetered: bit(0), cycleName: str(24, ''), step: int(0, 8, 0), turned: bit(0) })), theory, tuning: nul(S.tuning), ref: nul(obj({ n: int(0, 127, 69), hz: num(8, 12600, 440) })), master: num(0, 100, 85), tracks: arr(S.track, 1, maxT), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(M.BPM_MIN, M.BPM_MAX, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
     // the score player (docs/SCORE-PLAYER.md): how much, where the phrases begin, who has the tune from where, and a part's printed swells
     play: nul(obj({ amount: num(0, 100, 50), phrases: arr(num(0, 160000, 0), 0, 1024), tune: arr(arr(num(0, 160000, 0), 2, 2), 0, 1024), loud: arr(arr(num(0, 160000, 0), 0, 4096), 0, maxT) })),
+    score: nul(obj({
+      repeats: arr(obj({ fromBar: int(0, 4095, 0), toBar: int(0, 4095, 0), times: int(2, 64, 2), endings: arr(obj({ fromBar: int(0, 4095, 0), toBar: int(0, 4095, 0), passes: arr(int(1, 64, 1), 1, 16) }, { req: ['fromBar', 'toBar', 'passes'] }), 0, 16) }, { req: ['fromBar', 'toBar'] }), 0, 64),
+      jumps: arr(obj({ kind: oneOf(['segno', 'coda', 'dacapo', 'dalsegno', 'tocoda', 'fine'], 'segno'), bar: int(0, 4095, 0), targetBar: int(-1, 4095, -1), afterRepeat: bit(1) }, { req: ['kind', 'bar'] }), 0, 64),
+      clefs: any(null), bars: any(null), rests: any(null), marks: any(null), playMap: any(null)
+    }, { open: true })),
     scenes: arr(S.scene, 1, 64), sections: arr(S.section, 0, 512), markers: arr(S.marker, 0, 512), curScene: int(0, 63, 0),
     prog: obj({ text: str(4000, ''), bars: int(1, 16, 2) }), progs: arr(S.prog, 1, 64), perform: obj({ smooth: oneOf(M.SMOOTH || ['JUMP', 'STEP', '1/4', '1 BAR', '2 BARS', '4 BARS'], 'STEP'), stutter: bit(0), stutterLen: int(0, 4, 2) }),
     seed: int(0, 1e9, 1), tables: arr(table, 0, 64), band: nul(any(null)),
@@ -454,7 +505,7 @@ function build(M) {
       copier: obj({ size: num(25, 400, 100), contrast: num(0, 100, 30), crooked: num(0, 12, 0.2), wear: num(0, 100, 25), dirt: num(0, 100, 0),
         line: num(400, 9000, 2349), jam: num(0, 100, 0), jamAt: num(0, 100, 50), seed: num(0, 65535, 7) }),
       notice: obj({ early: num(1 / 16, 4, 0.5), damage: num(0, 100, 55), water: num(0, 100, 35), tone: num(0, 100, 50), soft: num(0, 100, 40), level: num(0, 100, 50) }),
-      modelD: any(null), drone: any(null), fourth: any(null), west: any(null), visualLab: any(null), synthbook: any(null), radiophonic: any(null), chordHarp: any(null), life: any(null), yard: any(null) }),
+      modelD: any(null), drone: any(null), builder: any(null), west: any(null), visualLab: any(null), synthbook: any(null), radiophonic: any(null), chordHarp: any(null), life: any(null), yard: any(null) }),
     midiKnobs: obj({}, { open: true }), // the song's settings that are no track's and follow a MIDI controller, as a track's midiKnobs
     s85: nul(any(null)), // the STELLATE 85's piece (ui/stellate-85-voices.js checks it: D.clean)
     fold: nul(any(null)), // what the fold-down did to a song of more tracks than there are (section 22; ui/os/doc/fold.js)
@@ -533,6 +584,8 @@ function build(M) {
       midiPorts: arr(obj({ portId: str(64, ''), name: str(64, ''), isInput: bit(1), enabled: bit(1), clock: bit(0), sync: bit(0), mpe: bit(0), channel: int(0, 16, 0), offsetMs: int(-500, 500, 0) }, { open: true }), 0, 32),
       hwInsert: nul(obj({ sendBus: int(-1, 15, -1), returnBus: int(-1, 15, -1), latencySamples: int(0, 65535, 0), calibrated: bit(0) }, { open: true })),
     }, { open: true }),
+    transforms: arr(S.transformProgram, 0, 128),
+    transformLinks: arr(S.transformLink, 0, 64),
   }, { req: ['tracks'] });
 
   // ===================================================================== the schema at a path
@@ -551,6 +604,7 @@ function build(M) {
   // the default value a schema node describes (an object fills its fields)
   S.def = n => {
     if (!n) return undefined;
+    if (n.nullable) return n.def === undefined ? undefined : JSON.parse(JSON.stringify(n.def));
     if (n.t === 'obj') { const o = /** @type {Record<string, any>} */ ({}); for (const [k, f] of Object.entries(n.fields)) { const d = S.def(f); if (d !== undefined && d !== null) o[k] = d; } return o; }
     if (n.t === 'arr') return n.min ? Array.from({ length: n.min }, () => S.def(n.item)) : [];
     return n.def === undefined ? undefined : JSON.parse(JSON.stringify(n.def));
@@ -614,6 +668,11 @@ function build(M) {
     // A scalar edit has to satisfy the selected instrument, even if a different
     // instrument uses the same name with a wider range.
     const checkPatch = (/** @type {any} */ p, /** @type {string} */ path) => {
+      // FORMANT shares cons and can use 127. A Singer stops at 100.
+      if (Array.isArray(p?.ops)) for (const o of p.ops) {
+        if (o?.type === 'VOICE' && o.engine === 6 && o.cons > 100)
+          errs.push(path + '.cons: expected 0 to 100');
+      }
       if (!p?.instrument) return;
       const { id, family, controls } = p.instrument;
       const def = Object.hasOwn(M.INSTRUMENTS, id) && M.INSTRUMENTS[id];
@@ -674,8 +733,27 @@ function build(M) {
     const mids = new Set();
     (s.markers || []).forEach((/** @type {any} */ mk, /** @type {any} */ k) => { if (!mk) return; if (mids.has(mk.id)) errs.push(`markers.${k}: the id ${mk.id} twice`); mids.add(mk.id); });
   };
+  // Check before fold or fill can shorten an incoming list.
+  S.inputError = s => {
+    if (!Array.isArray(s?.tracks)) return '';
+    if (s.tracks.length > maxT) return 'The song holds ' + maxT + ' tracks at most';
+    if (s.labs?.fourth) return 'Unknown instrument host fourth';
+    let room = false;
+    for (const tr of s.tracks) {
+      const host = tr?.host;
+      if (!host) continue;
+      if (M.hosts && !M.hosts.known(host.id)) return 'Unknown instrument host ' + host.id;
+      if (host.id !== 'tabletop') continue;
+      if (room) return 'A song has only one Room';
+      if (host.state?.things?.length > 64) return 'The Room holds 64 things at most';
+      room = true;
+    }
+    return '';
+  };
   S.invariants = (s, errs = []) => {
     if (!s || !Array.isArray(s.tracks)) return errs;
+    const problem = S.inputError(s);
+    if (problem) errs.push(problem);
     ownTheory(s, errs);
     s.tracks.forEach((/** @type {any} */ t, /** @type {number} */ i) => {
       if (!t || !Array.isArray(t.patterns)) return;
@@ -698,6 +776,8 @@ function build(M) {
   S.holds = s => {
     const errs = /** @type {string[]} */ ([]);
     if (!s || !Array.isArray(s.tracks)) return errs;
+    const problem = S.inputError(s);
+    if (problem) errs.push(problem);
     ownTheory(s, errs);
     s.tracks.forEach((/** @type {any} */ t, /** @type {number} */ i) => {
       if (!t || !Array.isArray(t.patterns)) return;
@@ -1005,6 +1085,8 @@ function build(M) {
   // Convert incoming clip arrangements before filling document defaults.
   S.migrateRaw = input => {
     let s = clone(typeof input === 'string' ? JSON.parse(input) : input);
+    const problem = S.inputError(s);
+    if (problem) throw new Error(problem);
     for (const m of S.MIGRATIONS) if (!(s.v >= m.to)) { s = m.run(s); s.v = m.to; }
     return s;
   };
@@ -1055,7 +1137,7 @@ function build(M) {
   };
   S.migrate = input => {
     const s = S.chordWords(S.flowLyrics(S.fold(S.migrateRaw(input))));
-    s.tracks = (s.tracks || []).map((/** @type {any} */ t) => Object.assign({}, t, t.patch ? { patch: M.patch(t.patch) } : {}, Array.isArray(t.kit) ? { kit: t.kit.map(M.patch) } : {}));
+    s.tracks = (s.tracks || []).map(M.normalizeTrack);
     return fill(s);
   };
   S.fillInPlace = s => fill(s);

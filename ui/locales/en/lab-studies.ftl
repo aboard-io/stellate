@@ -3,8 +3,8 @@
 ### FUZZLAB
 labs-fuzzlab-warm-the-take-about = Hear the Tape stage on its own.
 labs-fuzzlab-mix-polish-about = Follow the signal from Tape → Air.
-labs-fuzzlab-keep-the-bottom-about = Valve on middle frequencies · Low on middle frequencies.
-labs-fuzzlab-kit-together-about = Follow the signal from Valve → Punch → Glue.
+labs-fuzzlab-keep-the-bottom-about = Tube on middle frequencies · Low on middle frequencies.
+labs-fuzzlab-kit-together-about = Follow the signal from Tube → Punch → Glue.
 labs-fuzzlab-broken-speaker-about = Follow the signal from High → Starve → Speaker → Soft.
 labs-fuzzlab-answer-the-pluck-about = Hear the Soft stage on its own.
 labs-fuzzlab-snare-wire-about = Diode on middle frequencies.
@@ -25,12 +25,12 @@ labs-fuzzlab-old-converter-about = Follow the signal from Crusher → Low.
 labs-fuzzlab-small-radio-about = Follow the signal from High → Hard → Low.
 labs-fuzzlab-worn-groove-about = Follow the signal from Wear → Oxide.
 labs-fuzzlab-side-warmth-about = Hear the Tape stage on its own.
-labs-fuzzlab-small-valve-desk = Small valve desk
-labs-fuzzlab-small-valve-desk-about = A soft knee feeds a valve and tape in series. The input follower lets hard hits reach the tape.
+labs-fuzzlab-small-tube-desk = Small tube desk
+labs-fuzzlab-small-tube-desk-about = A soft knee feeds a tube and tape in series. The input follower lets hard hits reach the tape.
 labs-fuzzlab-two-guitar-cabinets = Two guitar cabinets
 labs-fuzzlab-two-guitar-cabinets-about = One branch runs through an amp and speaker. The other rounds off a hard clip before the branches meet.
 labs-fuzzlab-four-band-console = Four band console
-labs-fuzzlab-four-band-console-about = Tape warms the low band. Diodes and a valve color the middle while air rides the top.
+labs-fuzzlab-four-band-console-about = Tape warms the low band. Diodes and a tube color the middle while air rides the top.
 labs-fuzzlab-turn-the-fold = Turn the fold
 labs-fuzzlab-turn-the-fold-about = A triangle changes the symmetry of a fold. A low-pass stage and glue tame its sharpest turns.
 labs-fuzzlab-staircase-keys = Staircase keys

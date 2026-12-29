@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>tx:sticky</title>
+<path d="M4 4h16v11l-5 5H4V4Z" stroke-width="2"/>
+  <path d="M15 20v-5h5" stroke-width="1.5"/>
+  <circle cx="8" cy="10" r="1.5" fill="none" stroke="none" style="fill:var(--accent,#3d454d)"/><circle cx="12" cy="8" r="1.5" fill="none" stroke="none" style="fill:var(--accent,#3d454d)"/><circle cx="16" cy="11" r="1.5" fill="none" stroke="none" style="fill:var(--accent,#3d454d)"/>
+</svg>

@@ -36,10 +36,11 @@
    "about": "Stands a thing on the Table at the nearest place with room for it, and leads it to the way out if there is one.",
    "args": {
     "kind": "Which thing, such as `fan`. The guide to things lists them.",
-    "x": "Centimetres to the right of the middle.",
-    "y": "Centimetres towards you from the middle.",
+    "x": "Centimeters to the right of the middle.",
+    "y": "Centimeters toward you from the middle.",
     "turn": "Which way it looks, in degrees.",
-    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+    "t": "The track, counted from 0. Leave it out for the track the Table is on.",
+    "singer": "Voice number, starting at zero."
    },
    "needs": "a Table in the song",
    "changes": "the Table",
@@ -66,8 +67,8 @@
    "about": "Moves a thing. Nothing can stand in anything else, so it goes to the nearest free place.",
    "args": {
     "slot": "The thing's place in the list, as `song.tracks[t].host.state.things` has it.",
-    "x": "Centimetres to the right of the middle.",
-    "y": "Centimetres towards you from the middle.",
+    "x": "Centimeters to the right of the middle.",
+    "y": "Centimeters toward you from the middle.",
     "t": "The track, counted from 0. Leave it out for the track the Table is on."
    },
    "needs": "a Table in the song",
@@ -81,7 +82,7 @@
    "about": "Turns a thing where it stands. A fan blows the way it looks.",
    "args": {
     "slot": "The thing's place in the list, as `song.tracks[t].host.state.things` has it.",
-    "value": "Degrees, from 0 to 359. At 0 it looks to the right, at 90 towards you.",
+    "value": "Degrees, from 0 to 359. At 0 it looks to the right, at 90 toward you.",
     "t": "The track, counted from 0. Leave it out for the track the Table is on."
    },
    "needs": "a Table in the song",
@@ -94,7 +95,7 @@
   "room.place": {
    "about": "Puts many things and microphones where they are to stand, all at once and as one step to undo. It is what a hand leaves when it shoves things about. Whatever would stand in something else goes to the nearest free place.",
    "args": {
-    "things": "A list of `[slot, x, y, turn]`: the thing's place in the list, centimetres right and towards you from the middle, and degrees.",
+    "things": "A list of `[slot, x, y, turn]`: the thing's place in the list, centimeters right and toward you from the middle, and degrees.",
     "mics": "A list of `[k, x, y]`: 0 for the left microphone or 1 for the right, and where it stands.",
     "t": "The track, counted from 0. Leave it out for the track the Table is on."
    },
@@ -197,9 +198,9 @@
    "about": "Moves one of the two microphones. They hear what is tied to nothing, later and softer the farther off it is. The first is heard on the left.",
    "args": {
     "k": "0 for the left one, 1 for the right.",
-    "x": "Centimetres to the right of the middle.",
-    "y": "Centimetres towards you from the middle.",
-    "z": "How high it hangs, from 5 to 220 centimetres.",
+    "x": "Centimeters to the right of the middle.",
+    "y": "Centimeters toward you from the middle.",
+    "z": "How high it hangs, from 5 to 220 centimeters.",
     "t": "The track, counted from 0. Leave it out for the track the Table is on."
    },
    "needs": "a Table in the song",
@@ -212,8 +213,8 @@
   "room.pour": {
    "about": "Pours water at one place on the Table at the start of each round. Move a thing under it to hear what changes.",
    "args": {
-    "x": "Centimetres to the right of the middle.",
-    "y": "Centimetres towards you from the middle.",
+    "x": "Centimeters to the right of the middle.",
+    "y": "Centimeters toward you from the middle.",
     "grams": "How much water falls, up to 1000 grams. Use 0 to stop pouring."
    },
    "needs": "a Table in the song",
@@ -345,8 +346,8 @@
    "about": "Moves a toothed wheel and every wheel that turns with it, so the train stays together. If something is in the way, it goes as far as there is room.",
    "args": {
     "slot": "The slot of any wheel in the train.",
-    "x": "Centimetres to the right of the middle, for that wheel.",
-    "y": "Centimetres towards you from the middle, for that wheel."
+    "x": "Centimeters to the right of the middle, for that wheel.",
+    "y": "Centimeters toward you from the middle, for that wheel."
    },
    "needs": "a Table in the song",
    "changes": "the Table",
@@ -549,6 +550,144 @@
    "see": [
     "room.pluck"
    ]
+  },
+  "room.size": {
+   "about": "How large the room is, what its walls are made of, and how much of it is heard.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.size walls=\"STONE\" mix=70"
+  },
+  "room.style": {
+   "about": "How the Room is drawn. It changes nothing you hear.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.style value=\"PEN\""
+  },
+  "room.make": {
+   "about": "Give a part of an instrument another material: a wooden bell, a glass bar, gut strings. You see it and hear it.",
+   "example": "room.use track=1 preset=\"marimba-clay\"\nroom.make slot=0 part=\"BAR\" of=\"glass\""
+  },
+  "room.hit": {
+   "about": "A hammer in your hand, on an instrument. Hold longer to hit harder.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.hit slot=0 part=1",
+   "args": {
+    "slot": "Object name or slot number.",
+    "part": "Part to strike.",
+    "along": "Strike position along the part.",
+    "how": "Strength of the change."
+   }
+  },
+  "room.inTime": {
+   "about": "Puts the tape and the clockwork on the song’s clock, and the loop at the nearest whole bars",
+   "example": "room.bring preset=\"drums\"\nroom.set slot=\"Spring drive\" key=\"CLOCK\" value=50\nroom.inTime"
+  },
+  "room.read": {
+   "about": "The things, the strings between them and what is not in time; with a name, the dials of that thing",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.read"
+  },
+  "room.roll": {
+   "about": "Cut a paper roll for the piano out of a track’s notes, or a file’s. The piano then plays it by itself.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.roll slot=0 notes=[2,60,1,80] length=16",
+   "args": {
+    "slot": "Object name or slot number.",
+    "from": "Source track number.",
+    "notes": "Groups of start, pitch, length and velocity.",
+    "length": "Length in steps.",
+    "again": "Repeat the roll.",
+    "pedal": "Hold the sustain pedal."
+   }
+  },
+  "room.throw": {
+   "about": "Drag it over the room and let go, or throw it. Tap: at what is chosen.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.throw what=\"ball\" to=[90,90]",
+   "args": {
+    "what": "Kind of object to throw.",
+    "slot": "Object name or slot number.",
+    "to": "Target coordinates.",
+    "from": "Release coordinates.",
+    "way": "Initial direction and speed.",
+    "spin": "Rotation as it flies.",
+    "when": "Time of release.",
+    "one": "Index of the object or part.",
+    "lies": "Resting positions."
+   }
+  },
+  "room.gather": {
+   "about": "Take away what was thrown.",
+   "args": {
+    "one": "Index of the object or part."
+   },
+   "why": "Let a thrown object come to rest in the running Room first."
+  },
+  "room.unroll": {
+   "about": "Take the paper out of the piano.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.roll slot=0 notes=[2,60,1,80] length=16\nroom.unroll slot=0",
+   "args": {
+    "slot": "Object name or slot number."
+   }
+  },
+  "room.tear": {
+   "about": "Tear a hole in the paper: every note under it plays at once. Torn right across, the roll ends there.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.roll slot=0 notes=[2,60,1,80] length=16\nroom.tear slot=0 at=2",
+   "args": {
+    "slot": "Object name or slot number.",
+    "at": "Position on the timeline.",
+    "size": "Size of the tear."
+   }
+  },
+  "room.wear": {
+   "about": "Choose what is broken at the start.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.wear slot=0 what=\"string\" which=50 how=1",
+   "args": {
+    "slot": "Object name or slot number.",
+    "what": "Part that starts damaged.",
+    "which": "Index of the damaged part.",
+    "how": "Strength of the change."
+   }
+  },
+  "room.mend": {
+   "about": "Mend the broken parts and any torn paper.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.mend",
+   "args": {
+    "slot": "Object name or slot number."
+   }
+  },
+  "room.scars": {
+   "about": "Keep the damage for the next performance.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.scars",
+   "args": {
+    "slot": "Object name or slot number.",
+    "list": "Damage to retain.",
+    "broken": "Parts that start broken."
+   }
+  },
+  "room.menu": {
+   "about": "Open or close the flight-case menu inside the Room",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.menu",
+   "args": {
+    "section": "Section of the menu.",
+    "shelf": "Shelf to display."
+   }
+  },
+  "room.adjust": {
+   "about": "Open or close the 3D adjustment plate beside a thing",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.adjust",
+   "args": {
+    "slot": "Object name or slot number."
+   }
+  },
+  "room.look": {
+   "about": "Frame the whole room, a thing, or its keys and pedals",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.look",
+   "args": {
+    "at": "View to frame.",
+    "slot": "Object name or slot number."
+   }
+  },
+  "room.transform": {
+   "about": "Run a grid on the notes of this machine.",
+   "args": {
+    "program": "The grid to run.",
+    "preset": "The name of a built-in grid, such as `canon`.",
+    "slot": "The slot number of the machine."
+   },
+   "example": "builder.use value=\"tune\"\nbuilder.toRoom\nroom.transform slot=0 preset=\"canon\""
   }
  }
 }

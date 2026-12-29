@@ -35,7 +35,7 @@ effect FUZZLAB
   mark KIND1 0 "Off"
   mark KIND1 4 "Soft"
   mark KIND1 7 "Tape"
-  mark KIND1 11 "Valve"
+  mark KIND1 11 "Tube"
   mark KIND1 14 "Diode"
   mark KIND1 18 "Hard"
   mark KIND1 21 "Fold"
@@ -82,7 +82,7 @@ effect FUZZLAB
   mark KIND2 0 "Off"
   mark KIND2 4 "Soft"
   mark KIND2 7 "Tape"
-  mark KIND2 11 "Valve"
+  mark KIND2 11 "Tube"
   mark KIND2 14 "Diode"
   mark KIND2 18 "Hard"
   mark KIND2 21 "Fold"
@@ -129,7 +129,7 @@ effect FUZZLAB
   mark KIND3 0 "Off"
   mark KIND3 4 "Soft"
   mark KIND3 7 "Tape"
-  mark KIND3 11 "Valve"
+  mark KIND3 11 "Tube"
   mark KIND3 14 "Diode"
   mark KIND3 18 "Hard"
   mark KIND3 21 "Fold"
@@ -176,7 +176,7 @@ effect FUZZLAB
   mark KIND4 0 "Off"
   mark KIND4 4 "Soft"
   mark KIND4 7 "Tape"
-  mark KIND4 11 "Valve"
+  mark KIND4 11 "Tube"
   mark KIND4 14 "Diode"
   mark KIND4 18 "Hard"
   mark KIND4 21 "Fold"
@@ -467,7 +467,7 @@ effect FUZZLAB
   preset "Small radio" {KIND1: 82, AMOUNT1: 20, KIND2: 18, AMOUNT2: 34, KIND3: 79, AMOUNT3: 75, OUTPUT: 55}
   preset "Worn groove" {KIND1: 100, AMOUNT1: 48, KIND2: 64, AMOUNT2: 22, OUTPUT: 44.5}
   preset "Side warmth" {DRIVE: 75, TONE: 70, BITE: 70, OUTPUT: 31, CHANNEL: 100}
-  preset "Small valve desk" {DRIVE: 30, KIND1: 4, AMOUNT1: 9, BLEND1: 51, KIND2: 11, AMOUNT2: 12, BLEND2: 43, KIND3: 7, AMOUNT3: 11, BLEND3: 30, RATE1: 23, OUTPUT: 47, SRC1: 1, DST1: 19, DEPTH1: 55.5, SRC2: 7, DST2: 28, DEPTH2: 58.5}
+  preset "Small tube desk" {DRIVE: 30, KIND1: 4, AMOUNT1: 9, BLEND1: 51, KIND2: 11, AMOUNT2: 12, BLEND2: 43, KIND3: 7, AMOUNT3: 11, BLEND3: 30, RATE1: 23, OUTPUT: 47, SRC1: 1, DST1: 19, DEPTH1: 55.5, SRC2: 7, DST2: 28, DEPTH2: 58.5}
   preset "Two guitar cabinets" {DRIVE: 27, TONE: 75, TOUCH: 50, JOIN: 25, BALANCE: 34, KIND1: 61, AMOUNT1: 11, KIND2: 18, AMOUNT2: 12, BLEND2: 50, KIND3: 86, AMOUNT3: 79, KIND4: 4, AMOUNT4: 7, RATE2: 26, OUTPUT: 58, SRC1: 2, DST1: 6, DEPTH1: 60.5, SRC2: 1, DST2: 12, DEPTH2: 56.5}
   preset "Four band console" {DRIVE: 27, TOUCH: 50, JOIN: 100, KIND1: 7, AMOUNT1: 10, KIND2: 14, BAND2: 33, AMOUNT2: 11, KIND3: 11, BAND3: 67, AMOUNT3: 9, KIND4: 68, BAND4: 100, AMOUNT4: 13, RATE3: 27, OUTPUT: 46, SRC1: 3, DST1: 28, DEPTH1: 38, SRC2: 1, DST2: 19, DEPTH2: 58}
   preset "Turn the fold" {DRIVE: 34, KIND1: 21, AMOUNT1: 22, BLEND1: 64, KIND2: 79, AMOUNT2: 78, KIND3: 93, AMOUNT3: 25, RATE1: 39, WAVE1: 33, OUTPUT: 55, SRC1: 1, DST1: 12, DEPTH1: 65.5, SRC2: 1, DST2: 18, DEPTH2: 44}

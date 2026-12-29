@@ -64,17 +64,15 @@ push(presets, entry({
 }))
 
 # A trumpet in a harmon mute, the stem out: thin, buzzing and close, played softly.
-push(presets, patch({
-  name: "Muted trumpet, model", cat: "Brass", group: "Trumpet", home: 64,
-  tags: ["legato", "breath", "mute"],
-  about: "A harmon mute with its stem out: thin, buzzing and close.",
-  patch: {
-    filter: 0, slop: 4, player: 50,
-    ops: [{type: "BRASS", wave: 0, pos: 106, posY: 64, posZ: 0, damp: 44, breath: 0, snap: 85, cons: 55, env: {a: 35, d: 400, s: 100, r: 120}}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-    lfo: [{rate: 82, delay: 600, depth: 15}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
-    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
-  },
-  flat: {vel: "the model takes velocity itself: the breath at the attack and the tongue's accent", env: "the model brightens itself as the breath grows and the wave steepens"},
+push(presets, entry({
+  name: "Muted trumpet, model",
+  cat: "Brass",
+  group: "Trumpet",
+  home: 64,
+  tags: ["legato","breath","mute"],
+  about: "A stemless mute gives the trumpet a thin buzz.",
+  flat: {"vel":"the model takes velocity itself: the breath at the attack and the tongue's accent","env":"the model brightens itself as the breath grows and the wave steepens"},
+  patch: model_voice("muted-trumpet"),
 }))
 
 # ---- trombone
@@ -182,22 +180,14 @@ push(presets, patch({
 
 # A section of seven on the same line: two simulated horns, a trumpet and a trombone, and with each the PLAYERS beside
 # it, who come in a little apart and drift in pitch and vibrato on their own.
-push(presets, patch({
-  name: "Brass section, model", cat: "Brass", group: "Section",
-  tags: ["legato", "breath"],
+push(presets, entry({
+  name: "Brass section, model",
+  cat: "Brass",
+  group: "Section",
+  tags: ["legato","breath"],
   about: "Four trumpets and three trombones on one line, never quite agreeing.",
-  patch: {
-    filter: 0, slop: 6, player: 50, width: 70,
-    ops: [
-      {type: "BRASS", wave: 0, level: 64, fine: 0, pan: -32, pos: 102, posY: 64, posZ: 0, damp: 50, breath: 0, snap: 0, cons: 72, sub: 100, env: {a: 28, d: 400, s: 100, r: 130}},
-      {type: "BRASS", wave: 2, level: 88, fine: 3, pan: 32, pos: 102, posY: 62, posZ: 15, damp: 50, breath: 0, snap: 0, cons: 62, sub: 66, env: {a: 34, d: 400, s: 100, r: 150}},
-      {type: "OFF"},
-      {type: "OFF"},
-    ],
-    lfo: [{rate: 86, delay: 600, depth: 15}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}, {shape: 0, rate: 50, sync: 0, delay: 0, retrig: 1, uni: 0}],
-    mod: [{src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30}],
-  },
-  flat: {vel: "the model takes velocity itself: the breath at the attack and the tongue's accent", env: "the model brightens itself as the breath grows and the wave steepens"},
+  flat: {"vel":"the model takes velocity itself: the breath at the attack and the tongue's accent","env":"the model brightens itself as the breath grows and the wave steepens"},
+  patch: model_voice("brass-section"),
 }))
 
 # ---- synth brass

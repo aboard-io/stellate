@@ -30,9 +30,10 @@ const tr = s.tracks[2];
 tr.patterns[0].notes = [{ s:0,n:60,l:2,v:97 },{ s:8,n:65,l:3,v:80 }];
 tr.level = 71;
 tr.pan = -28;
-tr.inserts = [{ type:'DRIVE', mix:80, p:[48,64,55,64] }];
+// Only registered effects load. A refused fixture leaves the previous song in place.
+tr.inserts = [M.insert({ type:'FUZZLAB', mix:80 })];
 tr.eq = { on:1, high:82, low:51 };
-D.load(s);
+assert.ok(D.load(s),D.errors.join(' '));
 const live = new Float32Array(await render(M.song));
 const pcm = await render(A.printSource(M.song,2),2);
 const media = [{ id:1, rate, name:'Print', bpm:120, pcm:Buffer.from(pcm).toString('base64') }];
@@ -149,7 +150,7 @@ assert.equal(transport.bpm,96);
 const tailSong = structuredClone(s);
 const lead = tailSong.tracks[2];
 lead.patterns[0].notes = [{ s:15,n:60,l:.5,v:110 }];
-lead.inserts = [{ type:'ECHO',mix:90,p:[45,60,60,40] }];
+lead.inserts = [M.insert({ type:'DELAYLAB',mix:90 })];
 const job = page.plan(A.printSource(tailSong,2),{
   range:'bars',from:2,to:2,format:'32f',tail:4,rate
 });
@@ -164,10 +165,13 @@ require('../ui/kit/plain.js');
 require('../ui/mod-table.js');
 require('../ui/midi-knobs.js');
 D.load(A.INIT.song());
-const studio = M.hosts.defs().find(d => d.build && d.fresh && d.id !== 'rack');
 const t = 2, dest = M.song.tracks.length - 1;
 assert.ok(dest > t);
-D.dispatch(M.hosts.mountOps(M.song,t,studio.id));
+// Only a multi-part host forwards the key. Expand as the live bridge does.
+D.dispatch([...M.hosts.mountOps(M.song,t,'s85'),
+  window.S88Ops.set(['tracks',t,'host','state','part'],'ALL')]);
+M.hosts.expand(M.song);
+assert.equal(M.hosts.keysOf(t,62,95).length,3);
 window.S88MidiKnobs.dress({ U:{ t }, paint() {} });
 assert.ok(M.onMidiIn(144,62,95));
 H.wait(300);
@@ -179,14 +183,14 @@ assert.equal(A.capture.recent(dest).notes[0].rv,42);
 D.dispatch(window.S88Edits.removeTrack(M.song,0));
 assert.equal(A.capture.recent(dest-1).notes[0].v,95);
 
-// Freezing a track routed through a bus with a latent insert (LIMITER) must stay aligned.
+// Freezing a track routed through a bus with a latent insert (LIMITLAB) must stay aligned.
 const grpSong = A.INIT.song();
 grpSong.sections[0].bars = 1;
 grpSong.mix = { ...M.MIX_DEFAULTS(), monoBass:0 };
 D.load(grpSong);
 C.exec('bus.add');
 D.dispatch([
-  window.S88Ops.set(['buses',0,'inserts'],[{ type:'LIMITER',on:1,mix:100,p:[50,50,50,50] }]),
+  window.S88Ops.set(['buses',0,'inserts'],[M.insert({ type:'LIMITLAB',mix:100 })]),
   window.S88Ops.set(['tracks',2,'out'],1),
   window.S88Ops.set(['tracks',2,'patterns',0,'notes'],[{ s:0,n:60,l:2,v:100 }])
 ]);

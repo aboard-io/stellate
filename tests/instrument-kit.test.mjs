@@ -93,7 +93,7 @@ test('the browser catalogue only contains approved declarations and each loads i
     const item = window.S88InstrumentSpecs[id];
     assert.equal(item.source, read('ui/spl/instruments/' + id + '.spl'));
     assert.equal(item.id, id);
-    assert.equal(item.family, id === 'melodic-tom' ? 'drums' : 'model');
+    assert.equal(item.family, ['melodic-tom', 'kettle-drum', 'taiko', 'gm-kit'].includes(id) ? 'drums' : 'model');
     assert.equal(item.controls.length, 8);
     assert.deepEqual(await readInstrumentState(item.source, item, S88Spl), createInstrument(item));
   }
@@ -135,5 +135,94 @@ test('signed tuning and drum pan retain their limits through SPL save and reload
       assert.deepEqual(await readInstrumentState(saved, model, S88Spl), state);
     }
     assert.throws(() => createInstrument(model, { tuning: 51 }), RangeError);
+  }
+});
+
+test('instrument declarations reject test blocks before running a session', async () => {
+  const draft = 'test "one"\n  expect 1 is 1\nend\n' + source;
+  await assert.rejects(readInstrumentState(draft, spec, S88Spl), /SPL line 1: .*test/i);
+});
+
+test('SPL charges calls, loop iterations, snapshots and copied map entries', async () => {
+  for (const draft of [
+    'let twice = x => x + x\nlet n = twice(twice(twice(twice(1))))',
+    'repeat 12\nend',
+    'for n in [1,2,3,4,5,6,7,8]\nend',
+    'let a = copy({a:1,b:2,c:3,d:4})',
+  ]) assert.match((await S88Spl.run(draft, { steps: draft.includes('copy') ? 10 : 5 })).error, /steps/, draft);
+});
+
+test('SPL limits text and map growth, including computed keys', async () => {
+  for (const [draft, issue] of [
+    ['let a = str(list(200, list(200, 1)))', /text holds/],
+    ['let a = join(list(7000, ""), "1234567890")', /text holds/],
+    ['let m = {}\nfor n in 0..65537\n  m[n] = n\nend', /map holds/],
+    ['let m = {}\nm[["constructor"]] = 1', /no part called/],
+  ]) assert.match((await S88Spl.run(draft, {})).error, issue);
+});
+
+test('each listening exercise stays with its own pair of controls', () => {
+  const window = {};
+  runInNewContext(read('ui/kit/instrument-specs.js'), { window });
+  const bundle = new FluentBundle('en');
+  bundle.addResource(new FluentResource(read('ui/locales/en/fitted-lab.ftl')));
+  const pairs = new Map();
+  for (const spec of Object.values(window.S88InstrumentSpecs)) {
+    spec.groups?.forEach(({ about }, i) => {
+      const keys = spec.controls.slice(2*i, 2*i+2).map(c => c.key).join('/');
+      const lesson = bundle.formatPattern(bundle.getMessage(about).value);
+      if (!pairs.has(lesson)) pairs.set(lesson, keys);
+      assert.equal(pairs.get(lesson), keys, spec.id + ' ' + lesson);
+      const words = {
+        'body/touch': [/body/i, /variation/i], 'coil/touch': [/pickup|body/i, /variation/i],
+        'pick/coil': [/pick /i, /pickup/i], 'knock/touch': [/impact/i, /variation/i],
+        'stick/grip': [/stick/i, /grip/i], 'ring/touch': [/ring/i, /variation/i],
+        'octave/knock': [/octave/i, /impact/i], 'mouth/chiff': [/jet/i, /puff/i],
+        'tongue/lift': [/pluck/i, /tip/i], 'kettle/ring': [/air/i, /ring/i],
+        'smalllevel/smallpitch': [/level/i, /tune/i],
+      }[keys];
+      for (const word of words || []) assert.match(lesson, word, spec.id);
+    });
+  }
+});
+
+test('empty functions charge a step before evaluating defaults', async () => {
+  const f = 'def f(n, a = n <= 0 ? false : (f(n-1) or f(n-1)))\nend\nlet x = f(8)';
+  for (const draft of [f, 'if true\n' + f + '\nend', 'def outer()\n' + f + '\nend\nouter()']) {
+    assert.match((await S88Spl.run(draft, { steps: 50 })).error, /steps/, draft);
+  }
+});
+
+test('each copy pays for its size in both execution paths', async () => {
+  for (const expr of ['upper(s)', 'lower(s)', 'trim(s)', 'slice(s, 0)', 'keys(m)', 'len(m)', '[...xs]', 'xs']) {
+    const head = 'let s = "' + 'a'.repeat(100) + '"\nlet xs = list(100, 1)\nlet m = {' +
+      Array.from({ length: 100 }, (_, i) => 'k' + i + ': 1').join(', ') + '}\n';
+    const copy = 'let ' + (expr === 'xs' ? '[a, ...rest]' : 'out') + ' = ' + expr;
+    for (const body of [copy, 'def make(xs,s,m)\n' + copy + '\nend\nmake(xs,s,m)']) {
+      const draft = head + body;
+      const result = await S88Spl.run(draft, {});
+      assert.ok(result.ok, result.error);
+      const baseline = await S88Spl.run(head, {});
+      assert.ok(result.steps >= baseline.steps + 99, expr);
+      assert.match((await S88Spl.run(draft, { steps: baseline.steps + 50 })).error, /steps/, expr);
+    }
+  }
+});
+
+test('measuring a map directly on the song pays for its keys', async () => {
+  const data = Object.fromEntries(Array.from({ length: 100 }, (_, i) => ['k' + i, i]));
+  const host = { song: () => ({ data }) };
+  const draft = 'say len(song.data)';
+  assert.deepEqual([...(await S88Spl.run(draft, host)).out], ['100']);
+  assert.match((await S88Spl.run(draft, { ...host, steps: 50 })).error, /steps/);
+});
+
+test('display, interpolation, sort and case expansion obey the text limit', async () => {
+  const head = 'let xs = list(100, "' + 'a'.repeat(660) + '")\n';
+  for (const body of ['say xs', 'fail xs', 'let s = "" + xs', 'let s = f"{xs}"', 'let s = sort([xs,xs])',
+    'let s = upper("' + 'ß'.repeat(33000) + '")']) {
+    const result = await S88Spl.run(head + body, {});
+    assert.match(result.error, /text holds/);
+    assert.equal(result.out.length, 0);
   }
 });
