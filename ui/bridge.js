@@ -382,7 +382,9 @@ const playedSong = (/** @type {any} */ whole) => {
   if (current) M.lanesPlayed = autos;
   const withLanes = (/** @type {any} */ x) => autos.length ? { ...x, autos } : x;
   // (what the labs are set to is the screen's alone: a knob turned there sends the engine nothing)
-  const s = whole?.labs ? { ...whole } : whole; if (whole?.labs) delete s.labs;
+  const s = whole?.labs || whole?.score ? { ...whole } : whole;
+  if (whole?.labs) delete s.labs;
+  if (whole?.score) delete s.score;
   // A video edit (especially a 64-frame print) should never reload the audio engine.
   if (s?.film) {
     const { film, ...music } = s;

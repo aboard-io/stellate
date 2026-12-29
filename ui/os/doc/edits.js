@@ -672,7 +672,7 @@ E.sameMangles = (was, is) => {
 // changed by it stays as it was, so an old song with notes over one another opens, and sounds, as it did
 const TOGETHER = 0.125; // (of a step: as good as the same place)
 /** two hits at one place that are both meant: they do not play on the same passes, or a SUB tells them apart @param {any} a @param {any} b */
-const bothMeant = (a, b) => (a.c || 0) !== (b.c || 0) || (a.p ?? 100) !== (b.p ?? 100) || (a.group || 0) !== (b.group || 0) || !!a.lines?.length !== !!b.lines?.length;
+const bothMeant = (a, b) => (a.c || 0) !== (b.c || 0) || (a.p ?? 100) !== (b.p ?? 100) || (a.group || 0) !== (b.group || 0) || (a.vc || 1) !== (b.vc || 1) || !!a.lines?.length !== !!b.lines?.length;
 /** the same note, in all that says where it sounds @param {Note} a @param {Note} b */
 const sameSound = (a, b) => a.n === b.n && a.s === b.s && a.l === b.l && (a.o || 0) === (b.o || 0) && (a.c || 0) === (b.c || 0) && (a.p ?? 100) === (b.p ?? 100);
 /** which of the notes NOW were not in WAS. Of several that sound the same, those that were there are the first ones. What is

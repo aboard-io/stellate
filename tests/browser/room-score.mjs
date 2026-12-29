@@ -1,35 +1,302 @@
-// The score, as a room: staves for the sounds chosen, a note chosen by pressing it and moved by the arrows, the metre, and a tune written as text.
+// The MusicXML-aligned Notation view & score room (ui/room-score.js):
+//   - Direct SVG engraving (zero ABC / abc2svg), click-select, arrow/octave nudge, undo/redo
+//   - Direct note/rest input, ghost preview, dynamics/markings, repeats, multi-staff toggle, meter edit
+//   - Right-click phrase variation menu (S88Plain.menu) + single-step undo
+//   - MusicXML source view & import, .svg / .musicxml / .mxl downloads
+//   - Top-bar View:notation & bare Escape closing parity, 390x844 mobile fit
+//   - Long-score virtualized windowing (chopin-fantaisie-impromptu.spl, drawn < 12) & playhead tracking
 import { chromium, home } from './site.mjs';
 import assert from 'node:assert/strict';
-const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await b.newPage({ viewport: { width: 1440, height: 900 } }), errs = []; p.on('pageerror', e => errs.push(String(e)));
+
+const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+const errs = [];
+p.on('pageerror', e => errs.push(String(e)));
+
 try {
-  await p.goto(home()); await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
-  await p.evaluate(() => { const g = window.S88Surface.page.g, s = window.S88.song, t = s.tracks.findIndex(x => x.mode === 0); g.U.t = t; g.U.k = s.sections.findIndex((q, k) => { const i = g.patAt(k, t); return i >= 0 && s.tracks[t].patterns[i].notes.length > 2; }); window.S88Surface.visit('room:score/in', 0); });
+  await p.goto(home());
+  await p.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
+
+  // Open via top-bar View:notation tab and verify bare Escape parity (closes room:score cleanly)
+  await p.locator('header.bar [data-k="View:notation"]').click();
+  await p.waitForSelector('.r-score', { timeout: 15000 });
+  assert.equal(await p.evaluate(() => document.body.classList.contains('notation-inside')), true, 'body has notation-inside class');
+  assert.equal(await p.evaluate(() => !!window.abc2svg), false, 'abc2svg must NOT be loaded in Notation view');
+  await p.keyboard.press('Escape');
+  await p.locator('.r-score').waitFor({ state: 'detached', timeout: 10000 });
+  assert.equal(await p.evaluate(() => document.body.classList.contains('notation-inside')), false, 'bare Escape exits notation-inside');
+
+  // Re-open on a pitched track with notes
+  await p.evaluate(() => {
+    const g = window.S88Surface.page.g, s = window.S88.song, t = s.tracks.findIndex(x => x.mode === 0);
+    g.U.t = t;
+    g.U.k = s.sections.findIndex((q, k) => {
+      const i = g.patAt(k, t);
+      return i >= 0 && s.tracks[t].patterns[i].notes.length > 2;
+    });
+    window.S88Surface.visit('room:score/in', 0);
+  });
   await p.waitForSelector('.r-score .sc-bars .score-note', { timeout: 20000 });
-  const state = () => p.evaluate(() => { const S = window.S88App.U.roll, s = window.S88.song, U = window.S88Daw.ui, c = S.editCell; return { t: U.t, sel: S.sel, note: c && S.sel[0] != null ? s.tracks[U.t].patterns[c.p].notes[S.sel[0]] : null, notes: c ? s.tracks[U.t].patterns[c.p].notes.length : 0, meter: s.meter, len: c && s.tracks[U.t].patterns[c.p].len }; });
 
-  await p.locator('.r-score .sc-bars .score-note').first().click({ force: true }); const a = await state(); assert.equal(a.sel.length, 1, 'a press chooses a note'); assert.equal(await p.locator('.r-score .ring').count(), 1, 'and it is ringed');
-  await p.keyboard.press('ArrowUp'); const u = await state(); assert.ok(u.note.n > a.note.n && u.note.n <= a.note.n + 3, 'up is the next pitch of the key'); await p.keyboard.press('Shift+ArrowDown'); assert.equal((await state()).note.n, u.note.n - 12, 'with Shift, an octave');
-  await p.evaluate(() => { window.S88Doc.undo(); window.S88Doc.undo(); }); await p.waitForTimeout(200); assert.equal(await p.locator('.r-score .sc-bars .score-note').count() > 0, true, 'still drawn after undo');
+  const state = () => p.evaluate(() => {
+    const S = window.S88App.U.roll, s = window.S88.song, U = window.S88Daw.ui, c = S.editCell;
+    return {
+      t: U.t,
+      sel: S.sel,
+      note: c && S.sel[0] != null ? s.tracks[U.t].patterns[c.p].notes[S.sel[0]] : null,
+      notes: c ? s.tracks[U.t].patterns[c.p].notes.length : 0,
+      meter: s.meter,
+      len: c && s.tracks[U.t].patterns[c.p].len,
+      bars: window.S88Edits.songBars(s),
+      score: s.score,
+      hist: window.S88Doc.history.length,
+    };
+  });
 
-  const staves = () => p.locator('.r-score .sc-metre').count(), one = await staves(), other = await p.evaluate(t => window.S88.song.tracks.findIndex((x, i) => i !== t && x.mode !== 4), a.t); await p.locator(`[data-k=staff${other}]`).click(); assert.equal(await staves(), one + 1, 'a staff for each sound chosen');
-  await p.locator('[data-k=beats]').selectOption({ index: 2 }); assert.equal((await state()).meter.num, 3, 'the metre is the song\u2019s');
-  await p.locator('[data-k=text]').click(); await p.locator('[data-k=whose]').selectOption({ index: a.t < other ? 0 : 1 }); await p.locator('[data-k=abc]').fill('X:1\nM:4/4\nL:1/4\nK:C\nC D E F |'); await p.locator('[data-k=write]').click(); await p.waitForTimeout(250); const w = await state(); assert.equal(w.notes, 4, 'the tune is written in'); assert.equal(await p.locator('.r-score .rbar').innerText().then(x => /false|undefined/.test(x)), false);
-  const saves = async name => { await p.locator('[data-k=save]').click(); return (await Promise.all([p.waitForEvent('download'), p.getByRole('menuitem', { name }).click()]))[0].suggestedFilename(); }; assert.match(await saves(/Score as SVG/), /score\.svg$/); assert.match(await saves(/MusicXML/), /\.musicxml$/);
-  await p.setViewportSize({ width: 390, height: 844 }); await p.waitForTimeout(500); assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'fits a phone');
-  // a long piece: only what is near is engraved, the line goes by as it plays, and the bar that sounds is the one that is lit
+  // 1. Click a notehead (including hollow half/whole noteheads), arrow nudge, octave shift, undo
+  await p.locator('.r-score .sc-bars .score-note').first().click({ force: true });
+  const a = await state();
+  assert.equal(a.sel.length, 1, 'a press chooses a note');
+  assert.equal(await p.locator('.r-score .ring').count(), 1, 'and it is ringed');
+  await p.keyboard.press('ArrowUp');
+  const u = await state();
+  assert.ok(u.note.n > a.note.n && u.note.n <= a.note.n + 3, 'up is the next pitch of the key');
+  await p.keyboard.press('Shift+ArrowDown');
+  assert.equal((await state()).note.n, u.note.n - 12, 'with Shift, an octave');
+  await p.evaluate(() => { window.S88Doc.undo(); window.S88Doc.undo(); });
+  await p.waitForTimeout(200);
+  assert.equal(await p.locator('.r-score .sc-bars .score-note').count() > 0, true, 'still drawn after undo');
+
+  // 2. Multi-staff toggle & meter change
+  const staves = () => p.locator('.r-score .sc-metre').count();
+  const one = await staves();
+  const other = await p.evaluate(t => window.S88.song.tracks.findIndex((x, i) => i !== t && x.mode !== 4), a.t);
+  await p.locator(`[data-k=staff${other}]`).click();
+  assert.equal(await staves(), one + 1, 'a staff for each sound chosen');
+  await p.locator(`[data-k=staff${other}]`).click();
+  assert.equal(await staves(), one, 'staff toggles back off cleanly');
+  await p.locator('[data-k=beats]').selectOption({ index: 2 });
+  assert.equal((await state()).meter.num, 3, 'the metre is the song\u2019s');
+
+  // 3. Direct Note & Rest input on staff + Markings + Repeat wrapping
+  await p.locator('[data-k=tool-note]').click();
+  const staffSpot = await p.evaluate(() => {
+    const paper = document.querySelector('.r-score .paper').getBoundingClientRect();
+    const sl = [...document.querySelectorAll('.r-score .sc-bars .slW')].find(e => {
+      const r = e.getBoundingClientRect();
+      return r.right > paper.left + 140 && r.left < paper.right - 140;
+    }) || document.querySelector('.r-score .sc-bars .slW');
+    const r = sl.getBoundingClientRect();
+    const notes = [...document.querySelectorAll('.r-score .sc-bars .score-note')].map(e => e.getBoundingClientRect());
+    const x = Math.max(paper.left + 100, Math.min(paper.right - 100, Math.max(r.left + 60, (r.left + r.right) * 0.5)));
+    let y = r.top + r.height * 0.15;
+    for (let f = 0.1; f <= 0.9; f += 0.1) {
+      const cy = r.top + r.height * f;
+      if (!notes.some(nr => x >= nr.left - 14 && x <= nr.right + 14 && cy >= nr.top - 10 && cy <= nr.bottom + 10)) { y = cy; break; }
+    }
+    return [x, y];
+  });
+  await p.mouse.move(staffSpot[0], staffSpot[1]);
+  await p.waitForSelector('.r-score .sc-ghost svg', { timeout: 5000 });
+  const beforePut = await p.evaluate(t => window.S88.song.tracks[t].patterns.reduce((n, pt) => n + pt.notes.length, 0), a.t);
+  await p.mouse.click(staffSpot[0], staffSpot[1]);
+  await p.waitForTimeout(150);
+  const afterPut = await p.evaluate(t => window.S88.song.tracks[t].patterns.reduce((n, pt) => n + pt.notes.length, 0), a.t);
+  assert.ok(afterPut > beforePut, 'note tool inserts note on staff');
+
+  await p.locator('[data-k=tool-rest]').click();
+  await p.mouse.click(staffSpot[0] + 24, staffSpot[1]);
+  await p.waitForTimeout(150);
+  await p.locator('[data-k=tool-select]').click();
+
+  // Select a visible note & apply dynamic + repeat via menus
+  const visPt = await p.evaluate(() => {
+    const paper = document.querySelector('.r-score .paper').getBoundingClientRect();
+    const n = [...document.querySelectorAll('.r-score .sc-bars .score-note')].find(e => {
+      const r = e.getBoundingClientRect();
+      return r.left >= paper.left + 80 && r.right <= paper.right - 80;
+    }) || document.querySelector('.r-score .sc-bars .score-note');
+    const r = n.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  });
+  await p.mouse.click(visPt[0], visPt[1]);
+  await p.locator('[data-k=mark-menu]').click();
+  await p.getByRole('menuitem', { name: 'p', exact: true }).click();
+  await p.waitForTimeout(120);
+  assert.ok((await state()).score?.marks?.some(m => m.kind === 'dy' && m.value === 'p'), 'dynamic p applied via markings menu');
+
+  // Verify dynamic + articulation mark-menu on bar >= 4 in multi-section song renders in that bar
+  const lateNotePt = await p.evaluate(async () => {
+    const paper = document.querySelector('.r-score .paper');
+    const g = window.S88Surface.page.g;
+    if (window.S88Edits.songBars(window.S88.song) < 6 && window.S88.song.sections.length) {
+      await window.S88C.exec('section.add', { at: window.S88.song.sections.length, bars: 4 });
+    }
+    for (let sx = 0; sx <= paper.scrollWidth; sx += Math.max(200, paper.clientWidth * 0.5)) {
+      paper.scrollLeft = sx;
+      await new Promise(r => setTimeout(r, 80));
+      const pr = paper.getBoundingClientRect();
+      const cand = [...document.querySelectorAll('.r-score .sc-bars .score-note')].find(e => {
+        const b = Number(e.dataset.bar);
+        const r = e.getBoundingClientRect();
+        if (b < 4 || r.left < pr.left + 60 || r.right > pr.right - 60) return false;
+        const ti = e.dataset.track != null ? Number(e.dataset.track) : window.S88Daw.ui.t;
+        const ni = e.dataset.note != null ? Number(e.dataset.note) : -1;
+        const rawNote = ni >= 0 ? window.S88.song.tracks[ti]?.patterns?.find(pt => pt.notes?.[ni])?.notes?.[ni] : null;
+        return !rawNote || !(rawNote.j & 3);
+      });
+      if (cand) {
+        const r = cand.getBoundingClientRect();
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2, bar: Number(cand.dataset.bar) };
+      }
+    }
+    return null;
+  });
+  assert.ok(lateNotePt && lateNotePt.bar >= 4, 'found a rendered note on bar >= 4');
+  const beforeBarCircles = await p.evaluate(bar => {
+    const chunk = document.querySelector(`.r-score .sc-bars:has(.score-note[data-bar="${bar}"])`);
+    return chunk ? chunk.querySelectorAll('circle').length : 0;
+  }, lateNotePt.bar);
+  await p.mouse.click(lateNotePt.x, lateNotePt.y);
+  await p.locator('[data-k=mark-menu]').click();
+  await p.getByRole('menuitem', { name: 'sfz', exact: true }).click();
+  await p.waitForTimeout(120);
+  await p.locator('[data-k=mark-menu]').click();
+  await p.getByRole('menuitem', { name: 'staccato', exact: true }).click();
+  await p.waitForTimeout(150);
+  const lateMarkCheck = await p.evaluate(bar => {
+    const marks = window.S88.song.score?.marks || [];
+    const chunk = document.querySelector(`.r-score .sc-bars:has(.score-note[data-bar="${bar}"])`);
+    const dynTexts = chunk ? [...chunk.querySelectorAll('.score-dyn')].map(e => e.textContent.trim()) : [];
+    const circles = chunk ? chunk.querySelectorAll('circle').length : 0;
+    return {
+      hasDy: marks.some(m => m.bar === bar && m.kind === 'dy' && m.value === 'sfz'),
+      hasArt: marks.some(m => m.bar === bar && m.kind === 'art' && m.value === 'staccato'),
+      dynTexts,
+      circles,
+    };
+  }, lateNotePt.bar);
+  assert.equal(lateMarkCheck.hasDy, true, `bar ${lateNotePt.bar} dynamic sfz saved on song.score.marks`);
+  assert.equal(lateMarkCheck.hasArt, true, `bar ${lateNotePt.bar} articulation staccato saved on song.score.marks`);
+  assert.ok(lateMarkCheck.dynTexts.includes('sfz'), `bar ${lateNotePt.bar} renders .score-dyn "sfz" in SVG`);
+  assert.ok(lateMarkCheck.circles > beforeBarCircles, `bar ${lateNotePt.bar} renders staccato dot in SVG`);
+
+  await p.locator('[data-k=repeat-menu]').click();
+  await p.getByRole('menuitem', { name: /×2/ }).click();
+  await p.waitForTimeout(200);
+  assert.ok((await state()).score?.repeats?.length >= 1, 'repeat wrapped via repeats menu');
+  await p.evaluate(() => {
+    const paper = document.querySelector('.r-score .paper');
+    const rep = window.S88.song.score?.repeats?.[0];
+    if (rep && paper) {
+      const bn = [...document.querySelectorAll('.r-score .bn')].find(e => +e.textContent === rep.fromBar + 1);
+      if (!bn) paper.scrollLeft = Math.max(0, rep.fromBar * 90 - 200);
+    }
+  });
+  await p.waitForTimeout(200);
+  assert.ok(await p.locator('.r-score .score-repeat').count() >= 1, 'repeat count rendered on staff');
+
+  // 4. Right-click phrase variation menu (S88Plain.menu) + single-step undo
+  const beforeVary = await state();
+  await p.locator('.r-score .paper').click({ button: 'right', position: { x: 220, y: 120 } });
+  await p.locator('.pl-pop').waitFor({ timeout: 5000 });
+  await p.getByRole('menuitem', { name: /Exact repeat/i }).click();
+  await p.waitForTimeout(200);
+  const afterVary = await state();
+  assert.equal(afterVary.hist, beforeVary.hist + 1, 'right-click variation executes in one command-graph undo step');
+  assert.ok(afterVary.bars >= beforeVary.bars, 'variation preserves or extends song bars');
+  await p.keyboard.press('ControlOrMeta+z');
+  await p.waitForTimeout(150);
+  assert.equal((await state()).bars, beforeVary.bars, 'undo reverts phrase variation');
+
+  // 5. MusicXML inspector & direct XML apply (zero ABC!)
+  await p.locator('[data-k=text]').click();
+  const xmlText = await p.locator('[data-k=musicxml]').inputValue();
+  assert.match(xmlText, /<score-partwise/, 'MusicXML view displays score-partwise XML');
+  const fourBar = `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+  <part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time></attributes>
+    <note><pitch><step>C</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+    <note><pitch><step>D</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+    <note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+    <note><pitch><step>F</step><octave>4</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type></note>
+  </measure></part>
+</score-partwise>`;
+  await p.locator('[data-k=musicxml]').fill(fourBar);
+  await p.locator('[data-k=apply-xml]').click();
+  await p.waitForTimeout(300);
+  const w = await p.evaluate(() => window.S88.song.tracks[0].patterns[0].notes.length);
+  assert.equal(w, 4, 'MusicXML is imported into the song');
+  assert.equal(await p.locator('.r-score .rbar').innerText().then(x => /false|undefined/.test(x)), false);
+
+  // 6. Save menu: .svg, .musicxml, .mxl downloads
+  const saves = async name => {
+    await p.locator('[data-k=save]').click();
+    return (await Promise.all([
+      p.waitForEvent('download'),
+      p.getByRole('menuitem', { name }).click(),
+    ]))[0].suggestedFilename();
+  };
+  assert.match(await saves(/Score as SVG/), /score\.svg$/);
+  assert.match(await saves(/MusicXML \(.musicxml\)/), /\.musicxml$/);
+  assert.match(await saves(/Compressed MusicXML/), /\.mxl$/);
+
+  // 7. Mobile fit
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForTimeout(500);
+  assert.equal(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'fits a phone');
+
+  // 8. Long score virtualized windowing & playhead tracking
   await p.setViewportSize({ width: 1440, height: 900 });
-  await p.evaluate(async () => { await window.S88Rooms.need('kernel.js', 'song-runner.js'); const r = await window.S88Songs.run(await (await fetch('spl/scores/chopin-fantaisie-impromptu.spl')).text()); window.S88Daw.ui.t = 0; window.S88Daw.ui.k = 0; window.S88C.exec('song.load', { song: r.song, fresh: true }); });
+  await p.evaluate(async () => {
+    await window.S88Rooms.need('kernel.js', 'song-runner.js');
+    const r = await window.S88Songs.run(await (await fetch('spl/scores/chopin-fantaisie-impromptu.spl')).text());
+    window.S88Daw.ui.t = 0;
+    window.S88Daw.ui.k = 0;
+    window.S88C.exec('song.load', { song: r.song, fresh: true });
+  });
   await p.waitForFunction(() => document.querySelectorAll('.r-score .sc-metre').length === 2 && document.querySelector('.r-score .score-finger') && document.querySelector('.r-score .chord'));
-  const seen = () => p.evaluate(() => { const e = document.querySelector('.r-score .paper'); return { x: e.scrollLeft, wide: e.scrollWidth, drawn: e.querySelectorAll('.sc-bars').length, bar: +e.querySelector('.sc-now').dataset.bar, at: Math.floor(window.S88Surface.page.g.barNow()) + 1 }; });
-  const still = await seen(); assert.ok(still.wide > 60000 && still.drawn < 9, `a window of the song is drawn (${still.drawn})`);
-  await p.evaluate(() => window.S88C.exec('transport.from', { bar: 60 })); await p.waitForTimeout(2500); const on = await seen(); assert.ok(on.x > still.x + 5000 && on.drawn < 12, 'the line has gone on, and what is far off is let go'); assert.ok(Math.abs(on.bar - on.at) <= 1, 'the bar that sounds is lit'); await p.waitForTimeout(1200); assert.ok((await seen()).x > on.x, 'and it goes on');
+  const seen = () => p.evaluate(() => {
+    const e = document.querySelector('.r-score .paper');
+    return {
+      x: e.scrollLeft,
+      wide: e.scrollWidth,
+      drawn: e.querySelectorAll('.sc-bars').length,
+      bar: +e.querySelector('.sc-now').dataset.bar,
+      at: Math.floor(window.S88Surface.page.g.barNow()) + 1,
+    };
+  });
+  const still = await seen();
+  assert.ok(still.wide > 60000 && still.drawn < 9, `a window of the song is drawn (${still.drawn})`);
+  await p.evaluate(() => window.S88C.exec('transport.from', { bar: 60 }));
+  await p.waitForTimeout(2500);
+  const on = await seen();
+  assert.ok(on.x > still.x + 5000 && on.drawn < 12, 'the line has gone on, and what is far off is let go');
+  assert.ok(Math.abs(on.bar - on.at) <= 1, 'the bar that sounds is lit');
+  await p.waitForTimeout(1200);
+  assert.ok((await seen()).x > on.x, 'and it goes on');
   await p.evaluate(() => window.S88C.exec('transport.play', { on: false }));
-  await p.evaluate(() => window.S88C.exec('transport.locate', { bar: 30 })); await p.waitForTimeout(1200);
-  assert.ok(await p.evaluate(() => { const a = document.querySelector('.r-score .sc-now').getBoundingClientRect(), b = [...document.querySelectorAll('.r-score .bn')].find(e => e.textContent === document.querySelector('.r-score .sc-now').dataset.bar)?.getBoundingClientRect(); return b && Math.abs(a.left - b.left) < 45; }), 'stopped, the light is on its own bar');
-  await p.locator('[data-k=fingers]').click(); assert.equal(await p.locator('.r-score .score-finger').count(), 0, 'fingers can be put away');
-  // a song may have no parts yet
-  await p.evaluate(() => { const s = structuredClone(window.S88.song); s.sections = []; window.S88C.exec('song.load', { song: s, fresh: true }); });
+  await p.evaluate(() => window.S88C.exec('transport.locate', { bar: 30 }));
+  await p.waitForTimeout(1200);
+  assert.ok(await p.evaluate(() => {
+    const a = document.querySelector('.r-score .sc-now').getBoundingClientRect();
+    const b = [...document.querySelectorAll('.r-score .bn')].find(e => e.textContent === document.querySelector('.r-score .sc-now').dataset.bar)?.getBoundingClientRect();
+    return b && Math.abs(a.left - b.left) < 45;
+  }), 'stopped, the light is on its own bar');
+  await p.locator('[data-k=fingers]').click();
+  assert.equal(await p.locator('.r-score .score-finger').count(), 0, 'fingers can be put away');
+
+  // 9. Empty sections notice
+  await p.evaluate(() => {
+    const s = structuredClone(window.S88.song);
+    s.sections = [];
+    window.S88C.exec('song.load', { song: s, fresh: true });
+  });
   await p.locator('.r-score .rnone').waitFor({ timeout: 10000 });
-  assert.deepEqual(errs, []); console.log('room-score: ok');
-} finally { await b.close(); }
+  assert.deepEqual(errs, []);
+  console.log('room-score: ok');
+} finally {
+  await b.close();
+}

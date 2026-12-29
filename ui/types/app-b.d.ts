@@ -341,7 +341,18 @@ interface S88AppApi {
   transitionScript(p: ReturnType<S88SplApi['parse']>): boolean;
   listenTransition(draft: boolean): Promise<void>;
   /** the effects of ui/spl/sketches as compiled, their controls and the rooms' commands (docs/HANDWRITING.md, docs/FORK.md) */
-  sketches: Record<string, { prog: MicroProg; controls: any[] }>; hand: any; lock: any; chalk: any;
+  sketches: Record<string, { prog: MicroProg; controls: any[] }>; hand: any; lock: any;
+  chalk: {
+    BOX: string[];
+    name(id: string): string;
+    howOf(tr: Track): string;
+    inkOf(tr: Track): any;
+    clearBarsOps(s: Song, t: number, fromBar: number, toBar: number, opts?: { skipNotes?: boolean }): Op[];
+    prunePut(put: number[] | undefined, fromBar: number, toBar: number): number[];
+    clip: any;
+    why(): string;
+    ready(): Promise<any>;
+  };
   sticky: {
     full(p: { lanes: any[] }, song: Song): boolean;
     plan(s: Song): { tracks: Track[]; lanes: any[]; places: Map<any, any> };

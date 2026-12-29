@@ -520,5 +520,5 @@ function under(s, heardAt) {
       return l.map(c => ({ name: c.name, all: mine.length > 0 && mine.every((/** @type {any} */ n) => c.tones.some((/** @type {number} */ t) => (c.root + t - n.n) % 12 === 0)) }));
     } };
 }
-A.score = { about, line, write: writing, base: under };
+A.score = /** @type {any} */ ({ about, line, write: writing, base: under, hands: (/** @type {any} */ s, /** @type {number} */ front) => Q.hands(s, front), keyOf });
 })();

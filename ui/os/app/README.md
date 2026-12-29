@@ -9,6 +9,10 @@ and loops describe them (`S88C.describe`) and work them (`S88C.act`). A script n
 - `video-synth.js` registers the `videosynth.*` commands.
   `S88VideoPatch` reads the patch on a Table thing and checks connections.
 - `scope.js` registers the `scope.*` commands. `S88Bench` says where a probe is, what the scope is set to, and holds the temporary one of the mixer.
+- `notation.js` registers the `notation.*` commands (`notation.note.put`, `notation.note.edit`, `notation.erase`,
+  `notation.bar.insert`, `notation.bar.remove`, `notation.attr.set`, `notation.repeat.set`, `notation.ending.set`,
+  `notation.jump.set`, `notation.vary`, `notation.select`). `S88Notation` exposes score selection and variation
+  catalog helpers plus Canvas `chalk` reconciliation.
 
 - `spl-editor.js` checks drafts, completes names and calculates text changes for Script, Design and Genre Code.
 - `song.js`: the song's own values (TEMPO, SWING, KEY, SCALE, NAME) and its history (`edit.undo`, `edit.redo`;
@@ -95,6 +99,7 @@ What they all share is the core's (`core/commands.js`): `A.tr()` and `A.patch()`
 | `shelves.js` | The library by command (`library.find`, `hear`, `use`, `forget`) and the ways round the page (`go.map`, `go.back`, `go.places` …) |
 | `song.js`, `common.js`, `shell.js`, `pages.js`, `ready.js`, `files.js` | The song, what is in front, starting up, files |
 | `notes.js`, `arrange.js`, `automation.js`, `words.js`, `chords.js`, `melody.js`, `path.js` | Writing a song |
+| `score.js`, `notation.js` | Two-hand score helpers (`A.score`) and notation commands (`notation.*`, `S88Notation`) |
 | `sound.js`, `fm.js`, `chip.js`, `voice.js`, `table.js`, `cube.js`, `sample.js`, `audio.js`, `modular.js`, `vintage.js`, `driver.js`, `budget.js`, `limits.js` | Sounds, and where they are kept |
 | `mix.js`, `desk.js`, `mod.js`, `zones.js`, `mpe.js`, `looper.js`, `remix.js`, `tape.js`, `jam.js` | Mixing and playing |
 | `band.js`, `genres.js`, `design.js`, `design-genre.js` | The composer and the design tools |

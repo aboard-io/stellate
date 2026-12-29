@@ -6,7 +6,7 @@
 (function (root) {
 'use strict';
 
-const getZip = () => root.S88Zip || (typeof require === 'function' ? require('./zip.js') : null);
+const getZip = () => root.S88Zip || (typeof require === 'function' ? require('../doc/zip.js') : null);
 const getRing = () => root.S88Ring || (typeof require === 'function' ? require('./ring.js') : null);
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const bpmIn = b => (root.S88 || require('../../model.js')).bpmIn(b); // (as slow and as fast as a tempo goes: ui/model.js)

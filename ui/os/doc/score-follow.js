@@ -113,7 +113,8 @@ function tracks(from, song, op) {
 X.follow = (before, ops) => {
   const play = before?.play?.phrases?.length ? before.play : null, lanes = (before?.automation || []).some((/** @type {any} */ l) => l?.points?.length);
   const canvas = before?.tracks?.some((/** @type {any} */ t) => t.chalk || t.stickies?.length);
-  if (!play && !lanes && !canvas) return [];
+  const score = before?.score && typeof before.score === 'object' ? before.score : null;
+  if (!play && !lanes && !canvas && !score) return [];
   const root0 = (/** @type {any} */ op) => op.path[0], mine = ops.filter(op => root0(op) === 'sections' || root0(op) === 'tracks' && op.path.length === 1);
   if (!mine.length || ops.some(op => !op.path.length || root0(op) === 'play')) return [];
   let at = 0, song = before, from = before.tracks.map((/** @type {any} */ _, /** @type {number} */ i) => i);
@@ -161,6 +162,10 @@ X.follow = (before, ops) => {
       const r = root.S88Chalk.write(next, t);
       if (r.ops) { out.push(...r.ops); next = O().applyAll(next, r.ops); }
     }
+  }
+  if (score && !ops.some(op => root0(op) === 'score')) {
+    const nextScore = remapScore(before, score, list, from, whole, kept);
+    if (JSON.stringify(nextScore) !== JSON.stringify(score)) out.push(O().set(['score'], nextScore));
   }
   if (!play) return out;
   const now = { ...play };
@@ -291,6 +296,142 @@ function line(points, list, end) {
     if (y.cut && Math.abs(x.val + (z.val - x.val) * (y.bar - x.bar) / (z.bar - x.bar) - y.val) < FLAT) out.splice(i, 1);
   }
   return out.slice(0, 256).map(({ cut, ...q }) => q);
+}
+/** Remap/invalidate bar- and track-indexed metadata on `song.score` across Arrange section and track edits.
+ * @param {any} before @param {any} score @param {Piece[]} list @param {number[]} from @param {boolean} whole @param {boolean} kept */
+function remapScore(before, score, list, from, whole, kept) {
+  const out = { ...score };
+  const m0 = before.meter || { num: 4, den: 4 }, barSix = Math.max(1, Math.round((m0.num || 4) * 16 / (m0.den || 4)));
+  const oldBars = Array.isArray(score.bars) ? score.bars : [];
+  const oldSecBars = Math.round((before.sections || []).reduce((/** @type {number} */ a, /** @type {any} */ x) => a + (x.bars || 4) * (x.repeat || 1) * 16, 0) / barSix);
+  const oldMap = score.playMap && Array.isArray(score.playMap.playedToBar) && score.playMap.playedToBar.length === oldSecBars ? score.playMap : null;
+  /** @type {{i: number, a: number, len: number, mid: number}[]} */
+  const oldBarPos = [];
+  let cur = 0;
+  for (let i = 0; i < oldBars.length; ++i) {
+    const lenSix = Math.max(1, Math.round((oldBars[i].lenBeats ?? (barSix / 4)) * 4));
+    oldBarPos.push({ i, a: cur, len: lenSix, mid: cur + lenSix / 2 });
+    cur += lenSix;
+  }
+  const newBars = /** @type {any[]} */ ([]);
+  /** @type {Map<number, number>} */
+  const oldToNewBar = new Map();
+  let totalNewSix = 0, nw = 0;
+  if (!whole) {
+    each(list, (p, at) => {
+      if (p.blank) {
+        const blanks = Math.max(1, Math.round(p.len / barSix));
+        for (let k = 0; k < blanks; ++k) {
+          if (oldBars.length) newBars.push({ number: String(newBars.length + 1), lenBeats: barSix / 4 });
+          ++nw;
+        }
+      } else if (oldMap) {
+        const opA = Math.floor((p.a + 1e-6) / barSix), opB = Math.ceil((p.a + p.len - 1e-6) / barSix);
+        for (let op = opA; op < opB; ++op) {
+          const ow = oldMap.playedToBar[op];
+          if (ow != null) {
+            if (!oldToNewBar.has(ow)) {
+              const nbIdx = nw++;
+              oldToNewBar.set(ow, nbIdx);
+              if (oldBars.length && oldBars[ow]) newBars.push({ ...oldBars[ow], barIndex: nbIdx, number: String(nbIdx + 1) });
+            }
+          } else {
+            if (oldBars.length) newBars.push({ number: String(nw + 1), lenBeats: barSix / 4 });
+            ++nw;
+          }
+        }
+      } else if (oldBars.length) {
+        let hit = false;
+        for (const ob of oldBarPos) {
+          if (ob.mid >= p.a - 1e-6 && ob.mid < p.a + p.len + 1e-6) {
+            hit = true;
+            const nbIdx = newBars.length;
+            if (!oldToNewBar.has(ob.i)) oldToNewBar.set(ob.i, nbIdx);
+            newBars.push({ ...oldBars[ob.i], number: String(nbIdx + 1) });
+            ++nw;
+          }
+        }
+        if (!hit) {
+          const count = Math.max(1, Math.round(p.len / barSix));
+          for (let k = 0; k < count; ++k) { newBars.push({ number: String(newBars.length + 1), lenBeats: barSix / 4 }); ++nw; }
+        }
+      } else {
+        const aBar = Math.floor((p.a + 1e-6) / barSix), bBar = Math.ceil((p.a + p.len - 1e-6) / barSix);
+        for (let ob = aBar; ob < bBar; ++ob) {
+          const nbIdx = Math.round(at / barSix) + (ob - aBar);
+          if (!oldToNewBar.has(ob)) oldToNewBar.set(ob, nbIdx);
+          nw = Math.max(nw, nbIdx + 1);
+        }
+      }
+      totalNewSix = at + p.len;
+    });
+  } else {
+    totalNewSix = list.reduce((s, p) => s + p.len, 0);
+    nw = oldMap?.writtenBars || oldBars.length || Math.round(totalNewSix / barSix);
+  }
+  const maxBars = Math.max(1, nw || (oldBars.length && !whole ? newBars.length : Math.round(totalNewSix / barSix)));
+  const mapBar = (/** @type {number} */ ob) => whole ? (ob >= 0 && ob < maxBars ? ob : -1) : (oldToNewBar.has(ob) ? /** @type {number} */ (oldToNewBar.get(ob)) : -1);
+  if (!whole) {
+    if (Array.isArray(score.bars)) out.bars = newBars;
+    if (Array.isArray(score.repeats)) {
+      out.repeats = score.repeats.map((/** @type {any} */ r) => {
+        const fromBar = mapBar(r.fromBar), toBar = mapBar(r.toBar);
+        if (fromBar < 0 || toBar < 0 || fromBar > toBar) return null;
+        const endings = Array.isArray(r.endings) ? r.endings.map((/** @type {any} */ e) => {
+          const ef = mapBar(e.fromBar), et = mapBar(e.toBar);
+          return ef >= 0 && et >= 0 && ef <= et ? { ...e, fromBar: ef, toBar: et } : null;
+        }).filter(Boolean) : undefined;
+        return { ...r, fromBar, toBar, ...(endings ? { endings } : {}) };
+      }).filter(Boolean);
+    }
+    if (Array.isArray(score.jumps)) {
+      out.jumps = score.jumps.map((/** @type {any} */ j) => {
+        const bar = mapBar(j.bar);
+        if (bar < 0) return null;
+        const targetBar = j.targetBar != null && j.targetBar >= 0 ? mapBar(j.targetBar) : j.targetBar;
+        return { ...j, bar, ...(targetBar != null ? { targetBar } : {}) };
+      }).filter(Boolean);
+    }
+    if (out.repeats?.length || out.jumps?.length) {
+      if (root.S88Score?.resolveRepeats) out.playMap = root.S88Score.resolveRepeats(maxBars, out.repeats || [], out.jumps || []);
+      else delete out.playMap;
+    } else {
+      delete out.playMap;
+    }
+    if (Array.isArray(score.marks)) {
+      out.marks = score.marks.map((/** @type {any} */ mk) => {
+        if (mk.bar != null) {
+          const b = mapBar(mk.bar);
+          return b >= 0 ? { ...mk, bar: b } : null;
+        }
+        if (mk.t != null) {
+          const ob = Math.floor((mk.t * 4 + 1e-6) / barSix), nb = mapBar(ob);
+          return nb >= 0 ? { ...mk, t: nb * (barSix / 4) + (mk.t - ob * (barSix / 4)) } : null;
+        }
+        return mk;
+      }).filter(Boolean);
+    }
+  }
+  if (Array.isArray(score.rests)) {
+    out.rests = score.rests.map((/** @type {any} */ r) => {
+      const bar = mapBar(r.bar);
+      if (bar < 0) return null;
+      if (!kept && r.part != null) {
+        const p2 = from.indexOf(r.part);
+        if (p2 < 0) return null;
+        return { ...r, bar, part: p2 };
+      }
+      return { ...r, bar };
+    }).filter(Boolean);
+  }
+  if (!kept && Array.isArray(score.groups)) {
+    out.groups = score.groups.map((/** @type {any} */ g) => {
+      const fp = from.indexOf(g.fromPart), tp = from.indexOf(g.toPart);
+      if (fp < 0 || tp < 0 || fp > tp) return null;
+      return { ...g, fromPart: fp, toPart: tp };
+    }).filter(Boolean);
+  }
+  return out;
 }
 root.S88ScoreFollow = X; if (root.S88Doc) root.S88Doc.rules.push((/** @type {any} */ was, /** @type {any} */ is, /** @type {any[]} */ ops) => ops ? X.follow(was, ops) : null);
 if (typeof module !== 'undefined' && module.exports) module.exports = X;

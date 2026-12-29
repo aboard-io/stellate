@@ -39,6 +39,15 @@ written in it (THE CONSOLE's writing and reading of notes).
 - `transpose`, `diatonic`, `invert`, `retro`, `harmonize`, `stepBy`, `scaleOf`, `name`: moves on a phrase.
 - `fugue(subject, o)`: a fugue from a figure, a voice each (exposition, episode, stretto, close).
 
+## Public API: `S88PhraseVary`
+
+Pure pitch and rhythm phrase variation transforms over notation note lists (`vary(notes, opts)`, `apply(notes, opts)`),
+reusing `S88Phrase` scale/diatonic helpers and enforcing `oneAtATime` voice separation:
+
+- `KINDS`, `list()`: catalog of variation transforms (`repeat`, `transpose`, `sequence`, `invert`, `retro`,
+  `diminution`, `augmentation`, `embellish`, `harmonize`, `arpeggiate`, `alberti`, `simplify`, `shape`, `ending`).
+- `vary(notes, o)` / `apply(notes, o)`: returns `{ notes, span }` with collision-safe offsets and durations.
+
 ## Public API: `S88Formula`
 
 Arithmetic in a line of notes: `t*3%8`, `prime(t)`. `starts(text, i)`: does one begin here; `read(text, i)`: `{ f(t, n), end }`; `FUNCS`.
@@ -159,6 +168,7 @@ The chords of the harmony lessons, and what a chord does where it stands.
   home and kind. Written by `node tools/chord_habits.mjs`; `--test` says how often the chord that came next is offered.
 - `theory.js`
 - `phrase.js`
+- `phrase-vary.js` (`S88PhraseVary`): pure phrase variation transforms (`vary`, `apply`, `KINDS`, `list`)
 - `counterpoint.js`
 - `harmony.js`
 - `bassline.js`

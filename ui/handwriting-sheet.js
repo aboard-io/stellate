@@ -559,7 +559,7 @@ function mount(el, host) {
   // ---------------------------------------------------------------- ghost notes from song clips
   const ghosts = new WeakMap();
   function ghost(s, t) {
-    const tr = s.tracks[t], key = [s.sections, s.scenes, s.progs, s.key, s.scale, s.tuning];
+    const tr = s.tracks[t], key = [s.sections, s.scenes, s.progs, s.key, s.scale, s.tuning, s.meter, tr.div];
     const was = ghosts.get(tr);
     if (was && was.key.every((x, i) => x === key[i])) return was.list;
     const list = [], rowsOf = tr.mode === 3 ? M.padsOf(tr) : 0, div = M._internal.DIV_STEPS[tr.div ?? 1];
@@ -2116,15 +2116,24 @@ function mount(el, host) {
     cancelAnimationFrame(own.frame);
     closePaper();
     hush();
-    const left = drawn().filter(t => !K.saved(M.song, t));
+    const list = root.S88Doc.listeners, i = list.indexOf(listen);
+    if (i >= 0) list.splice(i, 1);
+    const failed = [];
+    for (const t of drawn()) {
+      if (K.saved(M.song, t)) continue;
+      if (!C.can('chalk.save', { t }) || C.exec('chalk.save', { t }) === false) {
+        failed.push(t);
+      }
+    }
     A.audition.hold('chalk');
     M.flush?.();
     observer.disconnect();
     removeEventListener('blur', blurSheet);
-    const list = root.S88Doc.listeners, i = list.indexOf(listen);
-    if (i >= 0) list.splice(i, 1);
     pointers.clear();
-    if (left.length) host?.toast?.(msg('sheet-left', { tracks: left.map(nameOf).join(', ') }));
+    if (failed.length) {
+      const why = A.chalk.why?.() || C.whyNot('chalk.save', { t: failed[0] });
+      host?.toast?.(why || msg('sheet-left', { tracks: failed.map(nameOf).join(', ') }));
+    }
   }
   const own = page = { box, dispose, openPaper, closePaper, frame: 0 };
   root.S88Doc.listeners.push(listen);
