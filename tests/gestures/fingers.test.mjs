@@ -29,14 +29,18 @@ function machine(c) {
 }
 
 const calls = [], g = glass(['ui/kit/frames.js', 'ui/kit/plain.js', 'ui/kit/hold.js', 'ui/kit/pinch.js', 'ui/daw-note-space.js', 'ui/daw-note-hands.js', 'ui/daw-note-drums.js', 'ui/daw-notes.js'], {
-  S88: M, S88App: A, S88Doc: D, S88Lock: window.S88Lock, S88Piece: window.S88Piece, S88Edits: window.S88Edits,
-  S88L10n: window.S88L10n, S88C: { can: C.can, exec(id, ...a) { calls.push(id); return C.exec(id, ...a); } },
+  S88: M, S88App: A, S88Rhythm: window.S88Rhythm, S88Heard: window.S88Heard, S88Doc: D, S88Lock: window.S88Lock, S88Piece: window.S88Piece, S88Edits: window.S88Edits,
+  S88L10n: window.S88L10n, S88C: { get:C.get, can: C.can, exec(id, ...a) { calls.push(id); return C.exec(id, ...a); } },
   navigator: {}, matchMedia: () => ({ matches: true }), queueMicrotask, innerWidth: 600,
 });
 const { win, root, hand, wait } = g;
 function start(c) {
   root.replaceChildren();
   D.load(JSON.parse(song));
+  if(c.rhythm) {
+    C.exec('chalk.rhythm',{t,id:c.rhythm});
+    C.exec('roll.snap',{value:1,rhythm:true});
+  }
   const past = history(M, D, () => C.exec('note.add', { notes: [{ s: 14, n: 67, l: 1 }] }));
   C.exec('roll.' + tools[c.on]); C.exec('sel.set', { idxs: c.on === 'chosen' ? [0] : [] });
   Object.assign(A.U.roll, { snap: c.snap, fold: 0, xs: 0 });
@@ -128,3 +132,11 @@ function look(r, { from, by, to }) {
   r.past.finish(!!cmd);
 }
 await walk('fingers on the grid', rows, machine, start, does, look);
+
+// Nonuniform starts have to survive both a fast brush and the pattern's offsets.
+const swing=start({on:'brush',scale:1,snap:1,rhythm:'swing60'});
+does.down(swing);
+swing.a.move(54+32*12, swing.y); wait(16);
+does.up(swing); wait(500);
+assert.deepEqual(notes().slice(1).map(n=>n.s+(n.o||0)/100),[6.4,8,10.4,12]);
+assert(notes()[2].v>notes()[1].v);

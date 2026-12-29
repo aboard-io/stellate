@@ -81,6 +81,7 @@ swingDiv = The note that swings: 8 for eighths, 16 for sixteenths
 key = The key note, where 0 is C and 11 is B
 scale{one of 16 names: see [Scales](ref/ref-scales.md)} = The scale
 meter = The meter that rules the grid and the staff: see [Meter](#meter). A bar still has 16 sixteenths
+rhythms = Named rhythms saved in this song. Each uses the same fields as the [Lock](#lock) rhythm.
 theory = The IDs of the rhythm, scale, tuning and guide chosen from [Music of the world](theory.md)
 tuning = The tuning of the whole song: see [Tuning](#tuning)
 ref = The note that the tuning is measured from, and its frequency: `n`, a MIDI note, and `hz`. None is A at 440 Hz
@@ -464,7 +465,8 @@ The lines that notes are drawn to in the note editor and on the sheet. The engin
 @@ tracks.[].lock
 to = `key`, `chord`, `semi`, `free`, or the id of a scale or tuning
 pull = How strongly pitch goes to the lines
-grid = The grid for time, in sixteenths
+grid = The regular grid or average spacing, in sixteenths
+rhythm = A repeating cycle with an `id`, optional `name`, `period` in sixteenths, ascending `hits` from zero up to but excluding the period and a velocity multiplier in `weights` for each hit
 time = How strongly the starts of marks go to the grid
 name = The name of the scale or tuning
 steps = The steps of the scale or tuning, in cents above the key. They are kept here, so the song needs no list of scales
@@ -479,6 +481,8 @@ down = The steps used on the way down, from 1. Empty is all
 Each mark writes notes into clips using the track’s lock and the song’s chords. The engine plays those notes.
 
 @@ tracks.[].chalk
+active = Layer in hand, counted from 0
+layers = Visibility, mute and drawing mode for each layer
 lines = Original lines saved when strokes are sliced
 lock = Pitch and timing constraints for the sheet
 how = `slide` bends one note along a line, `keys` strikes a note for each line of the paper
@@ -487,13 +491,21 @@ strokes = The marks: see below
 put = Where it was saved: a bar, how many bars, and so on in pairs
 @@end
 
+@@ tracks.[].chalk.layers.[]
+hide = 1 hides the layer on Canvas
+mute = 1 leaves the notes out of playback and audio export
+mono = 1 replaces notes under a new line. If omitted, sliding instruments use one line and chords stay together
+@@end
+
 @@ tracks.[].chalk.strokes.[]
+layer = Layer of this mark, counted from 0
 id = The number of the line. Each note it made carries the same number as `ink`
 fragment = 1 for the part of a longer line that falls in one turn of a repeated clip
 fine = Fractional timing adjustment
 len = Duration of a sliced note in sixteenths
 sid = Identifier that links slices to the original line
 lock = Pitch and timing constraints for this stroke
+straight = 1 for an editable straight line with two endpoints
 k = What drew it: 0 line, 1 dots, 2 shade, 3 scribble
 m = Its points, three numbers for each: the time in 1/32 of a sixteenth from the start of the song, the pitch in cents (on drums 100 is a line of the kit), and how hard, 1 to 127
 q = How far it is straightened, 0 to 100
@@ -1157,6 +1169,8 @@ outputs = The last result, kept apart from the other notes in the pattern.
 ## Note
 
 @@ tracks.[].patterns.[].notes.[]
+layer = Canvas layer, counted from 0. Canvas assigns overlapping notes to layers when this is absent
+band = 1 groups simultaneous chord notes on one layer
 tup = Tuplet count, normal count and optional third value
 sp = Accidental used to spell the written pitch
 vc = Voice on the staff, from 1 to 4
@@ -1175,7 +1189,7 @@ w = The syllable that the note sings. `hal-` goes on in the next note, `-` holds
 ph = The sounds of the syllable, in ARPAbet
 cl = How long before the beat the consonants start, in milliseconds. -1 is as long as they are
 rv = The release velocity
-ink = 1 when the note came from the track's sheet, so that saving the sheet again replaces it
+ink = Number of the stroke that wrote the note in this pattern
 f = A flam: a light stroke on the step, and the note this many milliseconds after it. 0 is none
 j = On bowed strings, how the bow joins the note to the last one: 0 as it lies, 1 under one slur, 2 a stroke of its own, 3 a lifted stroke, a dot. Add 4 to pluck the string, and 8 to play with the mute on
 x = What the finger did during the note, from an MPE keyboard. `b` is the bend in semitones, `p` the pressure and `y` the slide, 0 to 127. Each is a list of times in steps from the start of the note, with the value after each time

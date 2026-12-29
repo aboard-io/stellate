@@ -20,6 +20,183 @@ module.exports = (H, assert) => {
   const written = t => Cells.clips(M.song, t).flatMap(c => Cells.notes(M.song, t, c)).map(h => ({ at: h.at + (h.note.o || 0) / 100, ...h.note }));
 
   return {
+    async 'chalk: every pictured rhythm writes its attacks, including short tuplets and opening rests'() {
+      const t=await sheet('drums',{time:100}), R=window.S88Rhythm;
+      for(const id of Object.values(R.grids).flat()) {
+        const g=R.cycle(id,16);
+        assert(g.hits.length && g.hits.length===g.weights.length,id);
+        assert(g.hits.every((x,i)=>x>=0&&x<g.period&&(!i||x>g.hits[i-1])),id);
+        assert.notEqual(C.exec('chalk.rhythm',{t,id}),false,id);
+        assert.notEqual(C.exec('chalk.line',{t,from:0,to:32,y:50}),false,id);
+        assert.deepEqual(written(t).map(z=>Math.round(z.at*100)),R.beats(g,0,32).map(z=>Math.round(z.at*100)),id);
+        doc.undo(); doc.undo();
+      }
+    },
+    async 'chalk: a longer line replaces only the stretch it takes on a mono layer'() {
+      const t=await sheet('melody');
+      const line=(from,to,y,index)=>assert.notEqual(C.exec('chalk.line',{t,from,to,y,...(index==null?{}:{index})}),false);
+      line(0,4,6000); line(8,16,6700);
+      const before=text();
+      line(0,12,6000,0);
+      assert.deepEqual(written(t).map(z=>[z.n,z.at,z.l]),[[60,0,12],[67,12,4]]);
+      doc.undo(); assert.equal(text(),before);
+    },
+    async 'chalk: recording markers follow warp and loops, and a clip starts at its own zero'() {
+      await sheet();
+      const takes=M.takes;
+      try {
+        M.takes=[{id:77,rate:48000,frames:48000}];
+        const clip={media:77,at:4,loops:2,marks:[[0,0],[24000,3],[48000,8]],hits:[0,24000]};
+        const s={...M.song,tracks:[{mode:4,name:'Drums',clips:[clip]}]};
+        assert.deepEqual(A.chalk.capture(s,0).hits,[4,7,12,15]);
+        const g=A.chalk.capture(s,0,0);
+        assert.deepEqual(g.hits,[0,3,8,11]);
+        assert.equal(g.period,16);
+        delete clip.hits;
+        assert.deepEqual(A.chalk.capture(s,0,0).hits,[0,8]);
+      } finally { M.takes=takes; }
+    },
+    async 'chalk: four bars of kick from a single line, in written meter, with one undo'() {
+      const t=await sheet('drums',{time:100});
+      for(const [num,den,bar] of [[4,4,16],[3,4,12],[7,8,14]]) {
+        assert.notEqual(C.exec('song.meter',{num,den}),false);
+        for(const id of ['1/4','son-32','rumba-23','swing60','shuffle']) {
+          assert.notEqual(C.exec('chalk.rhythm',{t,id}),false);
+          const was=text(), before=doc.history.length;
+          assert.notEqual(C.exec('chalk.line',{t,from:0,to:bar*4,y:50,end:745}),false);
+          const expected=[];
+          if(id==='son-32'||id==='rumba-23') {
+            const pulses=id==='son-32'?[0,3,6,10,12]:[2,4,8,11,15];
+            for(const a of [0,bar*2]) for(const i of pulses) expected.push(a+bar*i/8);
+          } else for(let a=0;a<4*bar;a+=bar) for(let x=0;x<bar;x+=4) {
+            expected.push(a+x);
+            const off=id==='swing60'?2.4:8/3;
+            if(id!=='1/4' && x+off<bar) expected.push(a+x+off);
+          }
+          const actual=written(t);
+          assert.deepEqual(actual.map(z=>[z.n,Math.round(z.at*100)]),expected.map(x=>[0,Math.round(x*100)]),id);
+          if(num===4&&id==='1/4') assert.deepEqual(actual.map(z=>z.at),[0,4,8,12,16,20,24,28,32,36,40,44,48,52,56,60]);
+          if(id!=='1/4') assert(actual.some(z=>z.v<actual[0].v));
+          assert(K.saved(M.song,t));
+          assert.equal(doc.history.length,before+1);
+          doc.undo(); assert.equal(text(),was);
+        }
+      }
+    },
+    async 'chalk: held line, scale run, end move, selected rhythm and captured clip survive SPL'() {
+      const t=await sheet('melody',{time:100});
+      const run=(id,args)=>assert.notEqual(C.exec('chalk.'+id,{t,...args}),false);
+      run('line',{from:0,to:16,y:6000,end:6020});
+      assert.deepEqual(written(t).map(z=>[z.n,z.l]),[[60,16]]);
+      run('rhythm',{id:'1/4',list:[0]});
+      assert.deepEqual(written(t).map(z=>z.n),[60,60,60,60]);
+      run('line',{index:0,from:0,to:32,y:6000,end:7200});
+      const keys=written(t).map(z=>z.n);
+      assert.equal(keys.length,8);
+      assert(keys.at(-1)>keys[0] && keys.every(n=>[0,2,4,5,7,9,11].includes(n%12)));
+      run('rhythm',{id:'euclid',k:3,n:8,turn:1});
+      assert.deepEqual(written(t).map(z=>z.n),keys);
+      run('rhythm',{source:t,clip:0,keep:'My line'});
+      assert.deepEqual(M.song.rhythms[0].hits,[0,4,8,12,16,20,24,28]);
+      run('rhythm',{saved:0});
+      const script=window.S88SongSpl.write(M.song);
+      const ran=await window.S88Spl.run(script,A.splHost);
+      assert(ran.ok,ran.error);
+      assert.equal(M.song.rhythms[0].name,'My line');
+      assert(K.saved(M.song,t));
+      assert.equal(M.song.tracks[t].chalk.strokes[0].straight,1);
+      assert.deepEqual(window.S88Schema.validate(M.song),[]);
+    },
+    async 'chalk: SPL makes a turned rhythm and partial snap pulls one line without changing earlier marks'() {
+      const t=await sheet('drums',{time:50});
+      const script='chalk.rhythm track='+t+' id="1/4"\nchalk.line track='+t+' from=1 to=16 y=50';
+      const ran=await window.S88Spl.run(script,A.splHost);
+      assert(ran.ok,ran.error);
+      assert.deepEqual(written(t).map(z=>z.at),[.5,4.5,8.5,12.5]);
+      C.exec('track.lock',{t,time:100});
+      const turned=await window.S88Spl.run('chalk.rhythm track='+t+' id="euclid" count=3 steps=8 turn=1',A.splHost);
+      assert(turned.ok,turned.error);
+      assert(K.saved(M.song,t));
+      C.exec('chalk.line',{t,from:16,to:32,y:150});
+      assert.deepEqual(written(t).filter(z=>z.n===1).map(z=>z.at),[20,26,30]);
+      assert(!C.can('chalk.rhythm',{t,id:'euclid',k:12,n:8}));
+      assert(!C.can('chalk.rhythm',{t,hits:[3,0],period:4}));
+      assert(!C.can('chalk.rhythm',{t,id:'unknown'}));
+    },
+    async 'chalk: private passes, one undo, overlapping voices and a band'() {
+      const t=await sheet(), tr=M.song.tracks[t], scene=E.sceneOf(M.song,0);
+      const notes=[{s:0,n:60,l:10,v:82},{s:0,n:72,l:12,v:96},
+        ...[60,64,67].map(n=>({s:12,n,l:4,v:84}))];
+      doc.dispatch([O.set(['tracks',t,'patterns',0],{...tr.patterns[0],len:16,notes}),
+        O.set(['scenes',M.song.scenes.indexOf(scene),'pats'],scene.pats.map((p,k)=>k===t?0:p)),
+        O.set(['sections'],[0,1].map(()=>({...M.song.sections[0],bars:2,repeat:1})))]);
+      const before=text(), board=()=>K.board(M.song,t);
+      assert.equal(board().layers.length,3);
+      assert.deepEqual(board().strokes.slice(0,5).map(q=>q.layer),[1,0,2,2,2]);
+      assert.equal(board().bands.size,1);
+      assert(C.can('chalk.remove',{t,from:16,to:32}));
+      C.exec('chalk.remove',{t,from:16,to:32});
+      assert.deepEqual(written(t).map(n=>n.at),[0,0,12,12,12,32,32,44,44,44,48,48,60,60,60]);
+      doc.undo();assert.equal(text(),before);
+      C.exec('chalk.rub',{t,path:[[5,7000],[5,7400]],wide:1,high:40});
+      assert.deepEqual(written(t).filter(n=>n.n===72).map(n=>[n.at,n.l]),[[0,4],[6,6],[16,12],[32,12],[48,12]]);
+      doc.undo();assert.equal(text(),before);
+      C.exec('chalk.change',{t,list:[1],by:1,up:100,copy:true});
+      assert.equal(written(t).filter(n=>n.n===73).length,1);
+      doc.undo();assert.equal(text(),before);
+      C.exec('chalk.change',{t,list:[1],by:1,up:100});
+      assert.equal(written(t).filter(n=>n.n===72).length,3);
+      assert.equal(written(t).filter(n=>n.n===73).length,1);
+      doc.undo();assert.equal(text(),before);
+    },
+    async 'chalk: redraw a repeated Arrange melody and clear bars 9 through 16'() {
+      const t=await sheet(), tr=M.song.tracks[t], sc=E.sceneOf(M.song,0);
+      const notes=[{s:0,n:60,l:12,v:80,w:'la'},{s:0,n:72,l:10,v:92}];
+      doc.dispatch([O.set(['tracks',t,'patterns',0],{...tr.patterns[0],len:16,notes}),
+        O.set(['scenes',M.song.scenes.indexOf(sc),'pats'],sc.pats.map((p,i)=>i===t?0:p)),
+        O.set(['sections'],[0,1,2].map(()=>({...M.song.sections[0],bars:8,repeat:1})))]);
+      const before=text();
+      draw(t,slope(132,6700,136,6700));
+      assert.deepEqual(written(t).filter(n=>n.at>=128 && n.at<144).map(n=>[n.at,n.n,n.l]),
+        [[128,60,12],[128,72,4],[132,67,4],[136,72,2]]);
+      assert(written(t).filter(n=>n.n===60).every(n=>n.w==='la'));
+      assert.equal(written(t).filter(n=>n.n===72 && n.l===10).length,23);
+      doc.undo();assert.equal(text(),before);
+      C.exec('chalk.remove',{t,from:128,to:256});
+      assert.equal(written(t).length,32);
+      assert(written(t).every(n=>n.at<128 || n.at>=256));
+      doc.undo();assert.equal(text(),before);
+    },
+    async 'chalk: mono replaces only its stretch, layers sound together and survive saving'() {
+      const t=await sheet();
+      draw(t,slope(0,6000,12,6000));
+      draw(t,slope(4,6700,8,6700));
+      assert.deepEqual(heard(t).map(z=>[z.at,z.len]),[[0,4],[4,4],[8,4]]);
+      C.exec('chalk.layer',{t,add:true});
+      draw(t,slope(0,7200,12,7200));
+      assert.equal(written(t).length,4);
+      assert.equal(written(t).find(n=>n.n===72).vc,2);
+      const before=text();
+      C.exec('chalk.layer',{t,mute:true,hide:true});
+      const s=JSON.parse(text());
+      assert.deepEqual(window.S88Schema.validate(s),[]);
+      assert.equal(K.board(s,t).layers[1].hide,1);
+      const out=window.S88Hosts.expand(s,false);
+      assert(!out.tracks[t].patterns.some(p=>p.notes.some(n=>n.n===72)));
+      doc.undo();assert.equal(text(),before);
+      C.exec('chalk.layer',{t,mono:false});
+      draw(t,slope(0,6500,12,6500));
+      assert.equal(written(t).length,5);
+      const script=window.S88SongSpl.write(M.song);
+      const voices=()=>written(t).map(n=>[n.at,n.n,n.l,n.layer,n.vc]);
+      const wanted=voices();
+      C.exec('chalk.remove',{t});
+      const ran=await window.S88Spl.run(script,A.splHost);
+      assert(ran.ok,ran.error);
+      assert.deepEqual(voices(),wanted);
+      assert.equal(M.song.tracks[t].chalk.active,1);
+      assert.equal(M.song.tracks[t].chalk.layers[1].mono,0);
+    },
     async 'chalk: notes from Arrange are erased and cleared like marks'() {
       H.reset?.(); await A.chalk.ready(); await A.worldReady();
       const count = t => M.song.tracks[t].patterns.reduce((n, p) => n + p.notes.length, 0);
@@ -30,8 +207,8 @@ module.exports = (H, assert) => {
         O.set(['tracks', drum, 'patterns', 0, 'notes'], [{ s: 0, n: 36, v: 100 }, { s: 4, n: 38, v: 100 }]),
         ...M.song.scenes.map((x, i) => O.set(['scenes', i, 'pats'], x.pats.map((q, k) => (k === t || k === drum ? 0 : q))))], { label: 'Notes' });
       const was = text(); assert.equal(K.of(M.song.tracks[t]).strokes.length, 0);
-      assert.notEqual(C.exec('chalk.rub', { t, path: [[4, 6000], [5, 6000]], wide: .5, high: 80 }), false);
-      assert.equal(count(t), 2); doc.undo(); assert.equal(text(), was);
+      assert.notEqual(C.exec('chalk.rub', { t, path: [[4, 6000], [5, 6000]], wide: .5, high: 80, whole: true }), false);
+      assert.deepEqual(written(t).filter(n=>n.at<12).map(n=>n.at),[0,8]); doc.undo(); assert.equal(text(), was);
       assert(C.can('chalk.remove', { t })); C.exec('chalk.remove', { t });
       assert.equal(count(t), 0); assert.equal(count(drum), 2); doc.undo(); assert.equal(text(), was);
       const pad = M.padOf(M.song.tracks[drum], 38);
@@ -255,6 +432,7 @@ module.exports = (H, assert) => {
 
       // Whole-stroke erase on pitched melody
       const m = await sheet('melody');
+      C.exec('chalk.layer', { t:m, mono:false });
       draw(m, slope(0, 6400, 16, 6400), K.stroke(2, [[0, 6700, 80], [8, 6700, 80]]));
       C.exec('chalk.rub', { t: m, path: [[4, 6700]], wide: .6, high: 80, whole: true });
       assert.equal(K.of(M.song.tracks[m]).strokes.length, 1, 'whole chord band removed');

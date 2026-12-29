@@ -67,6 +67,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `rhythms` | list, 0 to 64 objects | empty | Named rhythms saved in this song. Each uses the same fields as the [Lock](#lock) rhythm. |
 | `v` | whole number, 1 to 5 | 5 | The version of the format |
 | `name` | text, up to 24 characters | `UNTITLED` | The name of the song |
 | `note` | text, up to 2000 characters | empty | A note about the song, such as the credit for a score |
@@ -459,9 +460,10 @@ The lines that notes are drawn to in the note editor and on the sheet. The engin
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `rhythm` | object, or `null` | none | A repeating cycle with an `id`, optional `name`, `period` in sixteenths, ascending `hits` from zero up to but excluding the period and a velocity multiplier in `weights` for each hit |
 | `to` | text, up to 80 characters | `key` | `key`, `chord`, `semi`, `free`, or the id of a scale or tuning |
 | `pull` | number, 0 to 100 | 100 | How strongly pitch goes to the lines |
-| `grid` | number, 0.25 to 16 | 1 | The grid for time, in sixteenths |
+| `grid` | number, 0.25 to 16 | 1 | The regular grid or average spacing, in sixteenths |
 | `time` | number, 0 to 100 | 0 | How strongly the starts of marks go to the grid |
 | `name` | text, up to 60 characters | empty | The name of the scale or tuning |
 | `steps` | list, 0 to 128 of 0 to 12800 | empty | The steps of the scale or tuning, in cents above the key. They are kept here, so the song needs no list of scales |
@@ -476,6 +478,8 @@ Each mark writes notes into clips using the track’s lock and the song’s chor
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `active` | whole number, 0 to 4095 | 0 | Layer in hand, counted from 0 |
+| `layers` | list, 0 to 4096 objects | empty | Visibility, mute and drawing mode for each layer |
 | `lock` | object, or `null` | none | Pitch and timing constraints for the sheet |
 | `how` | slide, keys | `slide` | `slide` bends one note along a line, `keys` strikes a note for each line of the paper |
 | `hide` | 0 or 1 | 0 | 1 hides the sheet |
@@ -485,6 +489,14 @@ Each mark writes notes into clips using the track’s lock and the song’s chor
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `hide` | 0 or 1 | 0 | 1 hides the layer on Canvas |
+| `mute` | 0 or 1 | 0 | 1 leaves the notes out of playback and audio export |
+| `mono` | 0 or 1 | 0 | 1 replaces notes under a new line. If omitted, sliding instruments use one line and chords stay together |
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `straight` | 0 or 1 | 0 | 1 for an editable straight line with two endpoints |
+| `layer` | whole number, 0 to 4095 | 0 | Layer of this mark, counted from 0 |
 | `id` | whole number, 1 to 1,000,000,000 | 1 | The number of the line. Each note it made carries the same number as `ink` |
 | `lock` | object, or `null` | none | Pitch and timing constraints for this stroke |
 | `k` | whole number, 0 to 3 | required | What drew it: 0 line, 1 dots, 2 shade, 3 scribble |
@@ -1149,6 +1161,8 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `layer` | whole number, 0 to 4095 | 0 | Canvas layer, counted from 0. Canvas assigns overlapping notes to layers when this is absent |
+| `band` | 0 or 1 | 0 | 1 groups simultaneous chord notes on one layer |
 | `id` | whole number, 0 to 1024 | 0 | In a sub: the name that lines from this note use. 0 is none |
 | `lines` | list, 0 to 48 objects | empty | In a sub: the lines that end on this note. Each has `from`, the `id` of the note that decides, `when` (PLAYS or RESTS) and `then` (PLAY or STOP) |
 | `group` | whole number, 0 to 8 | 0 | In a sub: the group the note is in, from 1. 0 is none |
@@ -1173,7 +1187,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `f` | number, 0 to 60 | 0 | A flam: a light stroke on the step, and the note this many milliseconds after it. 0 is none |
 | `j` | whole number, 0 to 15 | 0 | On bowed strings, how the bow joins the note to the last one: 0 as it lies, 1 under one slur, 2 a stroke of its own, 3 a lifted stroke, a dot. Add 4 to pluck the string, and 8 to play with the mute on |
 | `fi` | whole number, 0 to 5 | 0 | The finger number printed in the score, from 1 to 5. 0 leaves it unspecified |
-| `ink` | whole number, 0 to 1,000,000,000 | 0 | 1 when the note came from the track's sheet, so that saving the sheet again replaces it |
+| `ink` | whole number, 0 to 1,000,000,000 | 0 | Number of the stroke that wrote the note in this pattern |
 | `x` | object | none | What the finger did during the note, from an MPE keyboard. `b` is the bend in semitones, `p` the pressure and `y` the slide, 0 to 127. Each is a list of times in steps from the start of the note, with the value after each time |
 
 This cell writes notes with these fields. A hat plays every second step, and one in the bar has a chance of 50 percent and three repeats.

@@ -3359,6 +3359,23 @@
       "strokes",
       "track"
     ],
+    "chalk.layer": [
+      "track",
+      "layer",
+      "add",
+      "mono",
+      "hide",
+      "mute"
+    ],
+    "chalk.line": [
+      "track",
+      "from",
+      "to",
+      "y",
+      "end",
+      "velocity",
+      "index"
+    ],
     "chalk.new": [
       "kind",
       "name",
@@ -3395,6 +3412,20 @@
       "pad",
       "all",
       "track"
+    ],
+    "chalk.rhythm": [
+      "track",
+      "id",
+      "count",
+      "steps",
+      "turn",
+      "source",
+      "clip",
+      "saved",
+      "hits",
+      "period",
+      "keep",
+      "list"
     ],
     "chalk.rub": [
       "path",
@@ -8217,7 +8248,8 @@
     "roll.scissors": [],
     "roll.select": [],
     "roll.snap": [
-      "value"
+      "value",
+      "rhythm"
     ],
     "roll.under": [
       "value"

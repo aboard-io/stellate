@@ -150,6 +150,11 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const rowOf = n => rows.indexOf(n), len = n => drum ? E.padLength(pat(), n) : pat().len, grid = E.gridLength(p, drum), snap = () => +R().snap || 0, RULE = 20, CHORDS = t2 >= 0 && baseOf ? baseOf().high() : 0, TOP = RULE + CHORDS;
   // the lock (ui/os/doc/lock.js): what a key is drawn to at a step, and the rows that are its lines, for as long as they are
   const L = window.S88Lock, lockOf = L.of(tr), of16 = pitch.step, lockAt = (q, n) => A.lock.row(S(), t, of16(clamp(Math.round(q), 0, grid - 1)), n);
+  // Convert once from song time to pattern steps, including the phase
+  // of this occurrence and the finest offset the pattern can store.
+  const rhythm = !sung && R().rhythm && lockOf.rhythm;
+  const attackGrid = rhythm ? window.S88Rhythm.beats(rhythm,of16(0),of16(grid))
+    .map(z=>({s:Math.round(inSteps(z.at-of16(0))*100)/100,weight:z.weight})).filter(z=>z.s<grid) : null;
   const keyboard = pitch.on ? { ...tr, follow: 'OFF' } : tr;
   const spansOf = () => drum || sung || ['free', 'semi', 'key'].includes(lockOf.to) ? [] : L.spans(S(), tr, lockOf, of16(0), of16(grid)).map(q => { const to16 = v => (v - of16(0)) * perBar(tr) / 16;
     return { from: to16(q.from), to: to16(q.to), on: new Set(q.lines.flatMap(z => { const w = L.write(S(), keyboard, q.from, z.c); return w && Math.abs(w.off) < 51 ? [w.n] : []; })) }; });
@@ -243,6 +248,11 @@ function notes(body, k0 = U.k, t0 = U.t) {
           }
         }
       }
+    }
+    if(attackGrid) for(const z of attackGrid) {
+      c.fillStyle=col; c.globalAlpha=z.weight>1?.75:.45;
+      c.fillRect(x(z.s),0,z.weight>1?2:1,HT);
+      c.globalAlpha=1;
     }
     if (w88) { w88.under(ctx, c); c.globalAlpha = w88.faint(ctx) ? 0.35 : 1; }
     if (sc && window.S88TheoryPhrases) {
@@ -414,7 +424,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   /** the other hand comes to the front, and the grid stays where it is */
   const toOther = () => { if (t2 < 0) return false; note(); if (other().length) seen[[k, t2, pi2].join('.')] = { ...seen[keyNow] }; /* (where nothing is written yet, it opens where that hand plays) */ front(); run0('track.hand', {}); U.t = t2; place = { k, t: t2, mark: U.mark, bar: pass.from / 16 }; paint(); return true; };
   g.toOther = toOther; // (the choice of a hand stands with whose the clip is: ui/daw-dock.js)
-  const hands = sung ? null : handsOf({ cv, drum, tr, pat, pitch, sel, grid, rows, rowOf, x, sw: () => sw(), RH: () => RH, len, snap, tool, run, hear: (n, v) => hear(n, v), bar: () => window.S88Piece.metre(S()).bar * perBar(tr) / 16, where: e => where(e), hit: w => hit(w), under: space.under, other: w => other().some(n => n.n === w.n && w.s >= at(n) && w.s < at(n) + n.l) && !!toOther(), lock: lockAt, drag: (...a) => drag(...a), lasso, louder, key: keyNow, pitches: (n, quiet) => w88 && tr.mode === 0 ? w88.pitches(n, quiet) : [n] });
+  const hands = sung ? null : handsOf({ cv, attackGrid, drum, tr, pat, pitch, sel, grid, rows, rowOf, x, sw: () => sw(), RH: () => RH, len, snap, tool, run, hear: (n, v) => hear(n, v), bar: () => window.S88Piece.metre(S()).bar * perBar(tr) / 16, where: e => where(e), hit: w => hit(w), under: space.under, other: w => other().some(n => n.n === w.n && w.s >= at(n) && w.s < at(n) + n.l) && !!toOther(), lock: lockAt, drag: (...a) => drag(...a), lasso, louder, key: keyNow, pitches: (n, quiet) => w88 && tr.mode === 0 ? w88.pitches(n, quiet) : [n] });
   const onNotes = ev => { if (ev.button || ev.ctrlKey && MAC) return; // (that is the right button)
     ev.preventDefault(); pressed(ev, stroke); };
   const stroke = ev => {
@@ -555,13 +565,25 @@ function notes(body, k0 = U.k, t0 = U.t) {
     ...lengths.map(q => ({ label: q.word, on: q.on, go: () => { if (!q.on) run(q.command, q.args); } })), '-', !drum && { label: msg('notes-twice-as-long-with-the-notes'), off: !can('pattern.double'), go: () => run('pattern.double') }, small && uses > 1 && { label: msg('notes-make-different'), go: apart }, ...(once ? once.bars() : [])]) }, h('span', null, barsNow), h('i', { class: 'chev' }));
   /** the lock to a scale, a chord or ratios stands here: whoever makes it gives the element (window.S88NoteLock) */
   const lock = sung ? null : window.S88NoteLock?.(ctx);
+  const pickRhythm=!sung && window.S88LockPick;
+  const snapChoice=e=>{
+    const item=grids[e.target.selectedIndex];
+    if(item) { run('roll.snap',{value:item[0]}); paint(); return; }
+    e.target.selectedIndex=rhythm?grids.length:grids.findIndex(([v])=>Math.abs(v-snap())<.01);
+    pickRhythm.rhythm(e.target,{roll:true,song:S,track:()=>t,choose:args=>{
+      run('chalk.rhythm',{t,...args});
+      run('roll.snap',{value:1,rhythm:args.id!=='hold'}); paint();
+    }});
+  };
   const seg = (label, cls, kids) => h('div', { class: cls, role: 'group', 'aria-label': label }, kids);
   const written = sung ? null : write0, offer = !sung && !written?.open ? baseOf?.().offer(front, writeOf && ((hand, bar) => writeOf().into(hand, bar)), t2 >= 0, heardAt) : null;
   const writeKey = () => writeOf && h('button', { type: 'button', class: 'pl-b', 'data-k': 'ne:write', 'aria-pressed': String(!!written?.open), title: msg('notes-write-about'), onclick: () => writeOf().press(ctx) }, icon('writeline', 18, 1.9), h('span', null, msg('notes-write')));
   const bar = h('div', { class: 'nebar' + (sung ? ' forsung' : '') },
     seg(msg('notes-tools'), 'pl-seg netools', T.map(x => h('button', { type: 'button', 'data-k': 'tool:' + x[0], 'aria-pressed': String(x === now), 'aria-label': toolName[x[0]](), title: msg('notes-tool-tip', { tool: toolName[x[0]](), key: x[5], tip: help(x) }), onclick: () => { run(x[1]); paint(); } }, icon('t' + (x[0] === 'Loudness' ? 'loud' : x[0].toLowerCase()), 20, 1.9)))),
     step && step.buttons(ctx), small && !sung && writeOf && seg(msg('notes-write'), 'negroup', [writeKey()]),
-    seg(msg('notes-grid'), 'negroup negrid', [h('label', null, h('span', { class: 'nesay' }, msg('notes-snap')), h('select', { class: 'pl-pick', 'data-k': 'snap', 'aria-label': msg('notes-snap'), onchange: e => { run('roll.snap', { value: grids[e.target.selectedIndex][0] }); paint(); } }, grids.map(([v, w]) => h('option', { selected: Math.abs(v - snap()) < 0.01 }, w)))),
+    seg(msg('notes-grid'), 'negroup negrid', [h('label', null, h('span', { class: 'nesay' }, msg('notes-snap')), h('select', { class: 'pl-pick', 'data-k': 'snap', 'aria-label': msg('notes-snap'), onchange:snapChoice }, grids.map(([v, w]) => h('option', { selected: !rhythm && Math.abs(v - snap()) < 0.01 }, w)),
+      pickRhythm && h('option',{selected:!!rhythm},rhythm?pickRhythm.title(rhythm):msg('lock-rhythm')+'…'),
+      rhythm && h('option',null,msg('lock-rhythm')+'…'))),
       lock && h('span', { class: 'nelock' }, lock), !sung && lengthKey(),
       (sung || !small) && h('div', { class: 'pl-seg nezoom', role: 'group', 'aria-label': msg('notes-zoom') }, zooms.map(([i, dk, w, a]) => h('button', { type: 'button', 'data-k': dk, 'aria-label': w, title: w, disabled: !can('roll.zoom', a), onclick: () => { run('roll.zoom', a); paint(); } }, icon(i, 16))), h('button', { type: 'button', 'data-k': 'zoomfit', title: msg('notes-fit-all'), onclick: whole }, msg('notes-fit')))]),
     sung ? sung.buttons() : seg(msg('notes-notes'), 'negroup nemenus', [!small && writeKey(), MENUS.slice(0, -1).map(menuKey), w88 && w88.toggles(ctx), menuKey(MENUS.at(-1)), !small && uses > 1 && different()]),

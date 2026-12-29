@@ -60,6 +60,7 @@ C.defs('track', [
       const t = tOf(c, a), tr = c.s.tracks[t], was = K.of(tr), { name, steps, period, names, up, down, ...rest } = was;
       const next = { ...(a.to != null ? { ...rest, ...made(c.s, String(a.to)) } : was) };
       for (const k of ['pull', 'grid', 'time']) if (a[k] != null) next[k] = a[k];
+      if (a.grid!=null) next.rhythm=window.S88Rhythm.regular(a.grid,window.S88Piece.metre(c.s).bar);
       const snap = next.to === 'free' ? 0 : 1; // (SNAP TO SCALE is the same thing, said shorter)
       return [O.set(['tracks', t, 'lock'], next), ...(tr.snap ?? 1) === snap ? [] : [O.set(['tracks', t, 'snap'], snap)]];
     } },

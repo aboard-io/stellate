@@ -269,9 +269,10 @@ test('Canvas isolates a repeated pass and moves across distinct cells in one ste
   assert.deepEqual(events(),was);
   fresh(); await note(); await go('section.add');
   await go('cell.newNotes',{t:1,k:1,len:16,open:false});
+  const previous = events();
   one(await go('chalk.noteMove',{...a,at:112,by:18,up:2}));
-  assert.deepEqual(tr().patterns[0].notes,[]);
-  assert.deepEqual(events()[0],[13000,62,1,80]);
+  assert.deepEqual(previous.pop(),[11200,60,1,80]);
+  assert.deepEqual(events(),[...previous,[13000,62,1,80]]);
 });
 
 test('Notation, Canvas, Arrange and Room share the same attacks before leaving', async () => {

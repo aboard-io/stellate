@@ -99,6 +99,106 @@ R.feel = (a, b, f, n) => { const A = FEEL[a] || FEEL.STRAIGHT, B = FEEL[b] || A,
 // a hit's timing and velocity under a feel: the offset rounded, the velocity from 100 (120 accented) by the weight
 R.feelNote = (feel, step, accent) => { const i = mod(step, feel.off.length);
   return { o: Math.max(-50, Math.min(50, Math.round(feel.off[i]))), v: Math.max(1, Math.min(127, Math.round((accent ? 120 : 100) * Math.pow(10, feel.db[i] / 20)))) }; };
+// Grids count in song sixteenths. A cycle is also the portable snapshot
+// stored with a stroke. A dot's weight multiplies the velocity of the pen.
+const groups = {
+  straight: ['','d','t','q'].flatMap(s=>['1','2','4','8','16','32'].map(d=>'1/'+d+s)).concat('offbeat','backbeat'),
+  swung: ['swing55','swing60','swing65','shuffle','swing70','shuffle16','gallop','reverse-gallop','charleston'],
+  world: ['son-32','son-23','rumba-32','rumba-23','tresillo','cinquillo','bossa','samba','cascara','bell-68','gahu','shiko','soukous'],
+  drums: ['dembow','boom-bap','two-step','break-kick','break-snare','half-time']
+};
+R.grids=groups;
+// Pulse positions, pulse count, number of written bars, accented pulses.
+// See docs/HANDWRITING.md for orientations and the chosen drum parts.
+/** @type {Record<string,[number[],number,number,number[]]>} */
+const patterns={
+  'son-32': [[0,3,6,10,12],16,2,[0,10]],
+  'rumba-32': [[0,3,7,10,12],16,2,[0,10]],
+  tresillo: [[0,3,6],8,1,[0]],
+  cinquillo: [[0,2,3,5,6],8,1,[0,5]],
+  bossa: [[0,3,6,10,13],16,1,[0,10]],
+  samba: [[0,3,4,7,8,11,12,15],16,1,[4,12]],
+  cascara: [[0,2,4,5,7,8,10,11,13,15],16,2,[0,4,7,11,13]],
+  'bell-68': [[0,2,4,5,7,9,11],12,2,[0,7]],
+  gahu: [[0,3,6,10,14],16,1,[0,10]],
+  shiko: [[0,4,6,10,12],16,1,[0,10]],
+  soukous: [[0,3,6,10,11],16,1,[0,10]],
+  dembow: [[3,6,11,14],16,1,[6,14]],
+  'boom-bap': [[0,6,8],16,1,[0,8]],
+  'two-step': [[0,10],16,1,[0]],
+  'break-kick': [[0,2,7,10],16,1,[0,10]],
+  'break-snare': [[4,9,12,15],16,1,[4,12]],
+  'half-time': [[8],16,1,[8]],
+  charleston: [[0,3],8,1,[0]]
+};
+for(const kind of ['son','rumba']) {
+  const turn=(/** @type {number[]} */ a)=>a.map(x=>(x+8)%16).sort((a,b)=>a-b);
+  const [h,n,b,w]=patterns[kind+'-32'];
+  patterns[kind+'-23']=[turn(h),n,b,turn(w)];
+}
+/** @param {string} id */
+function subdivision(id) {
+  const part=/^1\/(1|2|4|8|16|32)([dtq]?)$/.exec(id);
+  return part ? 16/+part[1]*(part[2]==='d'?1.5:part[2]==='t'?2/3:part[2]==='q'?4/5:1) : 0;
+}
+R.regular=(each,bar)=>{
+  const id=groups.straight.find(key=>Math.abs(subdivision(key)-each)<1e-7);
+  return id?R.cycle(id,bar):{id:'grid',period:each,hits:[0],weights:[1]};
+};
+R.cycle=(id,bar,k=3,n=8,turn=0)=>{
+  if (!(bar>0 && bar<=512)) return null;
+  let period=bar;
+  /** @type {number[]} */
+  const hits=[], weights=/** @type {number[]} */([]);
+  const hit=(/** @type {number} */ x,accent=false)=>{ if(x<period-1e-7) { hits.push(x); weights.push(accent?1.18:1); } };
+  const each=subdivision(id);
+  if (each) {
+    // Dotted and long values carry across the bar. Short values restart.
+    if (each>bar || /[dtq]$/.test(id) && Math.abs(bar/each-Math.round(bar/each))>1e-6) period=each*Math.ceil(bar/each);
+    for(let i=0;i*each<period-1e-7;++i) hit(i*each);
+  } else if(id==='euclid') {
+    if (![n,k,turn].every(Number.isInteger)||n<1||n>64||k<1||k>n) return null;
+    R.euclid(n,k,turn).forEach((x,i)=>hit(x*bar/n,!i));
+  } else if(Object.hasOwn(patterns,id)) {
+    const [on,count,bars,strong]=patterns[id];
+    period=bars*bar;
+    for(const x of on) hit(x*period/count,strong.includes(x));
+  } else if(id==='backbeat') {
+    period=16; hit(4); hit(12);
+  } else if(id==='offbeat') {
+    period=4; hit(2);
+  } else if(groups.swung.includes(id)) {
+    const unit=id==='shuffle16'?2:4;
+    for(let x=0;x<bar;x+=unit) {
+      hit(x,true);
+      if(id.endsWith('gallop')) { hit(x+(id==='gallop'?2:1)); hit(x+(id==='gallop'?3:2)); }
+      else hit(x+unit*(id.startsWith('swing')?+id.slice(5)/100:2/3));
+    }
+  } else return null;
+  return {id,period,hits,weights};
+};
+// First attack at or beyond a position, indexed across repeats.
+function lower(/** @type {BeatGrid} */ g, /** @type {number} */ at) {
+  const pass=Math.floor(at/g.period), x=at-pass*g.period;
+  let a=0,b=g.hits.length;
+  while(a<b) { const i=(a+b)>>>1; if(g.hits[i]<x-1e-7) a=i+1; else b=i; }
+  return pass*g.hits.length+a;
+}
+function beat(/** @type {BeatGrid} */ g, /** @type {number} */ i) {
+  const n=g.hits.length, j=mod(i,n);
+  return {at:Math.floor(i/n)*g.period+g.hits[j],weight:g.weights[j]};
+}
+R.nearBeat=(g,x,dir=0)=>{
+  const i=lower(g,x+(dir>0?1e-6:0)), b=beat(g,i);
+  if(dir>0||i<=0) return b;
+  const a=beat(g,i-1);
+  return dir<0||x-a.at<b.at-x?a:b;
+};
+R.beats=(g,from,to,limit=65536)=>{
+  const end=lower(g,to), out=[];
+  for(let i=lower(g,from);i<end && out.length<limit;++i) out.push(beat(g,i));
+  return out;
+};
 root.S88Rhythm = R;
 if (typeof module !== 'undefined' && module.exports) module.exports = R;
 })(typeof window !== 'undefined' ? window : globalThis);
