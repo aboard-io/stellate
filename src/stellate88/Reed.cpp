@@ -286,7 +286,8 @@ void control(Mem m, const Ctl& c, bool first) {
     // recorded clarinet's, note to note; which note is the brighter is a guess: docs/WIND.md 20)
     static constexpr float COLOUR[19] = { .1f, -.6f, .7f, -.2f, .9f, -.9f, .3f, .8f, -.7f, .2f, -.4f, 1.f, -.8f, .5f, -.1f, -1.f, .6f, -.5f, .9f };
     if (high) S.holdK = 0; // The throat selects a higher register.
-    if (!high && !S.cyl && !uilleann && !contra) {
+    const bool bag = uilleann || row == 10; // (its fingers fall alike on one steady pressure)
+    if (!high && !S.cyl && !bag && !contra) {
         const int hole = ((c.note - int(horn.low)) % 19 + 19) % 19;
         fc *= s88m::pow(2., .018 * COLOUR[hole]);
     }
@@ -344,7 +345,7 @@ void control(Mem m, const Ctl& c, bool first) {
     }
     // The blades open with the player's pressure, even at a soft attack.
     // Keep the low-register floor. Other chanters keep their own voicing.
-    const bool paired = S.paired && !uilleann && !contra;
+    const bool paired = S.paired && !bag && !contra;
     if (paired) S.gamT *= .98f + .025f * vel;
     S.pressureGain = paired;
     S.velT = paired ? float(s88m::pow(double(share), 3.7)) : vel;

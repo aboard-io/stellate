@@ -1080,11 +1080,6 @@ inline bool paraOn(const Track& tr) { return tr.mode == MODE_POLY && tr.para != 
 // track's mode. A note over a held one is a slur (the fingers move, the tongue stays), so trills and grace notes are
 // played as they are written. On a POLY track a chord struck together is that many players (Engine.cpp noteOn). A section (several blown operators) keeps the track's mode and plays chords.
 inline bool soloBlown(const Patch& P) {
-    // One chanter and its stock of drones share the bag.
-    const auto& ops = P.ops;
-    if (ops[0].type == OP_WIND && ops[0].wave == 16 &&
-        ops[1].type == OP_WIND && ops[1].wave == 18 &&
-        ops[2].type == OP_OFF && ops[3].type == OP_OFF) return true;
     int on = 0, blown = 0;
     for (const auto& o : P.ops) { if (o.type == OP_OFF) continue; ++on; if (o.type == OP_WIND || o.type == OP_BRASS) ++blown; }
     return on == 1 && blown == 1;

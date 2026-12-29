@@ -23,11 +23,10 @@ struct Tonguing {
 constexpr double GAP = .07;     // seconds of silence a player goes over without taking the breath away: longer, and it is a rest
 constexpr double LEFT = .05;    // and the least of the breath that must be left
 
-// by WIND's and BRASS's models (Kinds.cpp); null: no tongue goes on with a breath there (a drone, a row of pipes, a bottle)
+// by WIND's and BRASS's models (Kinds.cpp); null: no tongue goes on with a breath there (a bag, a drone, a row of pipes, a bottle)
 inline const Tonguing* tonguingOf(bool brass, int wave) {
     // Let the last wave die against the tongue before releasing a long bore.
     static constexpr Tonguing LONG_BORE { .94f, .016f, .006f, .18f, .25f };
-    static constexpr Tonguing BAG { .65f, .009f, .006f, .2f, 0, true };
     static constexpr Tonguing TRUMPET { .80f, .009f, .004f, .30f }, FLUGEL { .70f, .009f, .006f, .30f }, CORNETT { .80f, .008f, .004f, .35f }; // (the cornett's "te-re")
     static constexpr Tonguing SAX { .75f, .012f, .007f, .30f }, DOUBLE { .80f, .011f, .004f, .25f }, LOW { .80f, .018f, .005f, .25f };
     static constexpr Tonguing CLARINET { .78f, .009f, .004f, .25f }, FLUTE { .75f, .010f, .006f, .30f }, DUCT { .95f, .014f, .003f, .22f }, TIN { .95f, .014f, .003f, .12f };
@@ -43,7 +42,6 @@ inline const Tonguing* tonguingOf(bool brass, int wave) {
     case 12: case 15: return &DUCT;               // (recorder, ocarina: a duct is always aimed)
     case 24: return &TIN;
     case 14: return &BREATH;                      // (shakuhachi)
-    case 16: return &BAG;
     case 20: return &WHISTLED;
     case 21: case 22: case 23: return &NEY;       // (ney, kaval, quena)
     default: return nullptr;

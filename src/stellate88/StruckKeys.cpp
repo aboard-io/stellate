@@ -182,7 +182,7 @@ void start(Mem m, const Ctl& c, int model) {
     const double f0 = c.hz * s88m::pow(2., L(TUNE) / 1200);
     const double longer = s88m::pow(4., double(ring));
     // A key keeps its own colour. The player's stroke below changes each time.
-    const bool varied = model == TINES || (model >= CLAVINET && model <= UPRIGHT);
+    const bool varied = model == TINES || (model >= CLAVINET && model <= UPRIGHT && model != CHIMES);
     const float vary = varied ? std::max(.35f, L(VARY)) : L(VARY);
     v.plain = L(PLUCK) < 0.5f || L(EAR) > 0;
     // the blow
@@ -362,7 +362,6 @@ void start(Mem m, const Ctl& c, int model) {
     }
     v.damp = 0;
     v.dampGoal = 6.9078f / std::max(0.01f, L(DAMPT));
-    if (model == CHIMES) v.dampGoal = 6.9078f / .5f;
     if (nk > 90 && (model == UPRIGHT || model == STAGE_GRAND || model == GRAND))
         v.dampGoal = 0;
     turn(v, 1);
