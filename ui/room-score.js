@@ -1177,23 +1177,48 @@ window.S88Rooms.made.score = async (el, g) => {
     const attached = link || S().tracks[t]?.patterns[p]?.transform;
     const input = A.transforms.previewInput(S(), t, p, range);
     const baseSnapshot = input.notes;
-    Grid.mount(txHost, {
+    const isAttached = !!attached?.live;
+    /** @type {TransformGridHandle | null} */
+    let gridHandle = null;
+    gridHandle = Grid.mount(txHost, {
       program: attached?.program || A.transforms.current,
-      live: attached ? !!attached.live : true,
-      canWriteOut: !!attached?.live,
+      attached: isAttached,
+      hearOriginal: isAttached ? !!A.transforms.isOriginal(t, p, link?.id) : false,
       sourceNotes: baseSnapshot,
       context: input.context,
-      previewOnMount: baseSnapshot.length > 0,
+      previewOnMount: baseSnapshot.length > 0 && !isAttached,
       onPlay() {
         const isPlaying = typeof g.playing === 'function' ? g.playing() : false;
         if (C?.exec) C.exec(isPlaying ? 'transport.stop' : 'transport.play');
       },
-      onPreview(_result, prog, o) {
+      onHearOriginal(original) {
+        if (isAttached) {
+          run('transform.audition', { t, p, id: link?.id, original });
+          engrave();
+        } else if (baseSnapshot.length) {
+          if (original) {
+            if (Doc?.tried) Doc.tried();
+            engrave();
+          } else {
+            const built = A.transforms.preview({
+              program: gridHandle?.getProgram?.() || A.transforms.current,
+              t, p, ...range,
+              live: true,
+              separateVoices: true,
+            });
+            if (built.ops.length) {
+              if (built.multiVoice) keepAllStaves();
+              engrave();
+            }
+          }
+        }
+      },
+      onPreview(_result, prog) {
         if (!baseSnapshot.length) return;
         const built = A.transforms.preview({
           program: prog,
           t, p, ...range,
-          live: o.live,
+          live: true,
           separateVoices: true,
         });
         if (built.ops.length) {
@@ -1201,13 +1226,13 @@ window.S88Rooms.made.score = async (el, g) => {
           engrave();
         }
       },
-      onApply(prog, o) {
+      onApply(prog) {
         if (!baseSnapshot.length) return;
         if (Doc?.tried) Doc.tried();
         const res = run('transform.apply', {
           program: prog,
           t, p, ...range,
-          live: o.live,
+          live: true,
           separateVoices: true,
         });
         if (res !== false) {
@@ -1219,9 +1244,19 @@ window.S88Rooms.made.score = async (el, g) => {
       },
       onWriteOut() {
         if (Doc?.tried) Doc.tried();
-        run('transform.writeOut', { t, p, id: link?.id });
+        if (run('transform.writeOut', { t, p, id: link?.id }) !== false && typeof g.say === 'function') {
+          g.say(msg('tx-wrote-notes'));
+        }
         closeTransform(false);
         if (typeof g.paint === 'function') g.paint();
+      },
+      onRemove() {
+        if (Doc?.tried) Doc.tried();
+        const res = run('transform.remove', { t, p, id: link?.id });
+        if (res === true) {
+          closeTransform(false);
+          if (typeof g.paint === 'function') g.paint();
+        }
       },
       onClose() { closeTransform(true); },
     });

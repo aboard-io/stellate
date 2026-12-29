@@ -42,10 +42,10 @@ import { createRequire } from 'node:module';
  *   fromSpl(src: string): TProgram;
  *   checkVoices(notes: readonly NoteLike[], ctx?: CtxIn): CheckRes;
  * }} TApi
- * @typedef {{ name: string; len: number; notes: TNote[]; lanes?: { steps?: number; vals?: number[] }[]; transform?: { program: TProgram; sourceNotes: TNote[] } | null }} SongPattern
+ * @typedef {{ name: string; len: number; notes: TNote[]; lanes?: { steps?: number; vals?: number[] }[]; transform?: { program: TProgram; live?: boolean; sourceNotes: TNote[] } | null }} SongPattern
  * @typedef {{ name: string; mode: number; cur?: number; follow?: string; host?: unknown; freeze?: unknown; patterns: SongPattern[] }} SongTrack
  * @typedef {{ id: string; sourceTrack: number; targetTracks: number[] }} SongLink
- * @typedef {{ tracks: SongTrack[]; scenes: { pats: number[] }[]; transformLinks: SongLink[]; labs: { builder: { transform: TProgram } } }} SongState
+ * @typedef {{ tracks: SongTrack[]; sections: { scene: string }[]; scenes: { id?: string; pats: number[] }[]; transformLinks: SongLink[]; labs: { builder: { transform: TProgram } } }} SongState
  * @typedef {{
  *   S88C: { exec(id: string, args?: object, opts?: { confirmed?: boolean }): unknown };
  *   S88: { song: SongState; songJSON(): string; songForEngine(): string; newPattern(name: string, len: number): SongPattern };
@@ -1117,7 +1117,6 @@ test('no recomputation on idle refresh, a mix edit, or a repeated playback read'
  * @typedef {{ onclick?: () => void; 'data-k'?: string }} MockAttrs
  * @typedef {{
  *   S88TransformGrid: { mount(host: object, opts: object): { refresh(): void; destroy(): void } };
- *   S88DawTransforms: { mount(g: object, box: object): void };
  *   S88DawWriting: (g: object) => { W: { on: boolean }; panel(opts: object): void };
  * }} MockViewsWindow
  */
@@ -1137,14 +1136,14 @@ function mountViews() {
   const w = Object.create(win);
   w.S88Plain = { h, icon: h, range: h, choice: h, ICONS: {} };
   w.S88Icons = null;
-  for (const name of ['kit/transform-grid', 'daw-transforms', 'daw-writing']) {
+  for (const name of ['kit/transform-grid', 'daw-writing']) {
     const code = fs.readFileSync('ui/' + name + '.js', 'utf8');
     Function('window', 'document', code)(w, doc);
   }
   return { w, h, buttons };
 }
 
-test('Arrange and Notes apply the same selection as the Notation trial', () => {
+test('Notes side panel applies the same selection as the Notation trial', () => {
   reset();
   const program = mustPreset('canon');
   const before = M.songJSON();
@@ -1153,15 +1152,9 @@ test('Arrange and Notes apply the same selection as the Notation trial', () => {
   Doc.tried();
   assert.equal(M.songJSON(), before);
   const expected = trial.result.notes.map(A.transforms.schemaNote);
-  const { w, h, buttons } = mountViews();
+  const { w, buttons } = mountViews();
   const g = { U: { t: track, k: 0 }, patAt: () => 0, paint() {} };
   A.transforms.current = program;
-  w.S88DawTransforms.mount(g, h());
-  buttons.get('tx-apply')?.onclick?.();
-  assert.deepEqual(pattern().notes, expected);
-  Doc.undo();
-  assert.equal(M.songJSON(), before);
-  buttons.clear();
   const panel = w.S88DawWriting(g);
   panel.W.on = true;
   panel.panel({ t: track, k: 0, pi: 0, pat: pattern, sel: () => [0, 1, 2],
@@ -1170,6 +1163,161 @@ test('Arrange and Notes apply the same selection as the Notation trial', () => {
   assert.deepEqual(pattern().notes, expected);
   Doc.undo();
   assert.equal(M.songJSON(), before);
+});
+
+test('non-destructive one voice: audition switch hears original without mutating, Remove restores original in 1 undo, Write notes bakes in 1 undo', () => {
+  reset(triad);
+  const before = M.songJSON();
+  assert.ok(apply(grid('octave')));
+  assert.deepEqual(keys(pattern().notes), [72, 76, 79]);
+  const appliedJson = M.songJSON();
+
+  // Plain switch hears original without changing song or undo history
+  assert.deepEqual(C.exec('transform.audition', { t: track, p: 0, original: true }), { original: true });
+  assert.equal(M.songJSON(), appliedJson, 'audition switch must not mutate song');
+  assert.deepEqual(keys(JSON.parse(M.songForEngine()).tracks[track].patterns[0].notes), [60, 64, 67]);
+  assert.deepEqual(C.exec('transform.audition', { t: track, p: 0, original: false }), { original: false });
+  assert.deepEqual(keys(JSON.parse(M.songForEngine()).tracks[track].patterns[0].notes), [72, 76, 79]);
+
+  // Remove takes the program off and restores original notes in 1 undo
+  assert.equal(C.exec('transform.remove', { t: track, p: 0 }), true);
+  assert.equal(pattern().transform, null);
+  assert.deepEqual(keys(pattern().notes), [60, 64, 67]);
+  assert.deepEqual(Schema.validate(M.song), []);
+  Doc.undo();
+  assert.equal(M.songJSON(), appliedJson, '1 undo restores live transform after Remove');
+
+  // Write notes makes the result ordinary notes in 1 undo
+  assert.equal(C.exec('transform.writeOut', { t: track, p: 0 }), true);
+  assert.equal(pattern().transform, null);
+  assert.deepEqual(keys(pattern().notes), [72, 76, 79]);
+  Doc.undo();
+  assert.equal(M.songJSON(), appliedJson, '1 undo restores live transform after Write notes');
+  Doc.undo();
+  assert.equal(M.songJSON(), before);
+});
+
+test('non-destructive multi-voice: audition silences derived tracks, Remove removes created tracks, asks if edited by hand', () => {
+  reset(SUBJECT_C);
+  Doc.dispatch([O.set(['tracks', track, 'name'], 'KEYS')]);
+  const before = M.songJSON();
+  const trackCount0 = M.song.tracks.length;
+  assert.ok(apply(mustPreset('fugue-4')));
+  assert.equal(M.song.tracks.length, trackCount0 + 3);
+  assert.equal(trackAt(track).name, 'Soprano');
+  const lk = linkAt(0);
+  const altoT = lk.targetTracks[1];
+  assert.ok(altoT != null);
+
+  // Switch to Original: playback restores Soprano subject and silences derived voices without mutating song
+  const appliedJson = M.songJSON();
+  assert.deepEqual(C.exec('transform.audition', { t: track, p: 0, original: true }), { original: true });
+  assert.equal(M.songJSON(), appliedJson);
+  const engOrig = JSON.parse(M.songForEngine());
+  assert.deepEqual(keys(engOrig.tracks[track].patterns[0].notes), keys(SUBJECT_C));
+  assert.equal(engOrig.tracks[altoT].patterns[0].notes.length, 0);
+  C.exec('transform.audition', { t: track, p: 0, original: false });
+
+  // Remove when untouched: removes all 3 created voice tracks and restores track name & original notes in 1 undo
+  assert.equal(C.exec('transform.remove', { t: track, p: 0 }), true);
+  assert.equal(M.song.tracks.length, trackCount0);
+  assert.equal(trackAt(track).name, 'KEYS');
+  assert.deepEqual(keys(pattern().notes), keys(SUBJECT_C));
+  assert.equal(pattern().len, 32);
+  assert.deepEqual(Schema.validate(M.song), []);
+  Doc.undo();
+  assert.equal(M.song.tracks.length, trackCount0 + 3);
+
+  // Edit a created voice track by hand -> Remove must ask instead of silently deleting it
+  assert.ok(Doc.dispatch([O.set(['tracks', altoT, 'patterns', 0, 'notes', 0, 'v'], 42)]));
+  const editedJson = M.songJSON();
+  assert.equal(C.exec('transform.remove', { t: track, p: 0 }), 'asked');
+  assert.equal(M.songJSON(), editedJson, 'Remove paused for confirmation when derived track was hand-edited');
+
+  // keepTracks: true restores source and detaches link while keeping hand-edited tracks
+  assert.equal(C.exec('transform.remove', { t: track, p: 0, keepTracks: true }), true);
+  assert.equal(M.song.tracks.length, trackCount0 + 3);
+  assert.equal(M.song.transformLinks.length, 0);
+  assert.deepEqual(keys(pattern().notes), keys(SUBJECT_C));
+  Doc.undo();
+  assert.equal(M.songJSON(), editedJson);
+
+  // force: true removes link and all created voice tracks in 1 undo
+  assert.equal(C.exec('transform.remove', { t: track, p: 0, force: true }), true);
+  assert.equal(M.song.tracks.length, trackCount0);
+  assert.deepEqual(keys(pattern().notes), keys(SUBJECT_C));
+  Doc.undo();
+  assert.equal(M.songJSON(), editedJson);
+  Doc.undo();
+  Doc.undo();
+  assert.equal(M.songJSON(), before);
+});
+
+test('non-destructive selection of bars, two programs in one clip, and edits while linked', () => {
+  const t0 = triad[0];
+  assert.ok(t0);
+  const bar1Note = { ...t0, s: 16, n: 65 };
+  reset([...triad, bar1Note]);
+  // Two disjoint programs on one clip: bar 0 -> octave (pat.transform), bar 1 -> transpose +2 (link)
+  assert.ok(apply(grid('octave'), { fromBar: 0 }));
+  assert.ok(apply(grid('transpose', { mode: 'semitone', amount: 2 }), { fromBar: 1 }));
+  assert.deepEqual(keys(pattern().notes), [72, 76, 79, 67]);
+
+  // Edit source note in bar 0 while linked -> sourceNotes updates too
+  assert.ok(write(pattern().notes.map((x, i) => i === 1 ? { ...x, n: 65 } : x)));
+  assert.deepEqual(keys(pattern().notes), [72, 77, 79, 67]);
+
+  // Remove ONLY bar 0 program (id: 'pattern') -> bar 0 returns updated source (60, 65, 67), bar 1 stays transformed (67)!
+  assert.equal(C.exec('transform.remove', { t: track, p: 0, id: 'pattern' }), true);
+  assert.equal(pattern().transform, null);
+  assert.equal(M.song.transformLinks.length, 1);
+  assert.deepEqual(keys(pattern().notes), [60, 65, 67, 67]);
+
+  // Remove bar 1 program by link id -> bar 1 returns original 65!
+  const linkId = linkAt(0).id;
+  assert.equal(C.exec('transform.remove', { t: track, p: 0, id: linkId }), true);
+  assert.equal(M.song.transformLinks.length, 0);
+  assert.deepEqual(keys(pattern().notes), [60, 65, 67, 65]);
+  Doc.undo();
+  assert.equal(M.song.transformLinks.length, 1);
+  Doc.undo();
+  assert.deepEqual(keys(pattern().notes), [72, 77, 79, 67]);
+});
+
+test('non-destructive copy/paste of clip and save/reopen keep original notes and remove cleanly', () => {
+  reset(triad);
+  const s0Id = M.song.sections[0]?.scene;
+  const scIdx = M.song.scenes.findIndex(sc => sc.id === s0Id);
+  assert.ok(scIdx >= 0, 'need section 0 scene');
+  Doc.dispatch([O.set(['scenes', scIdx, 'pats', track], 0)], { label: 'Place clip at bar 0' });
+  assert.ok(apply(grid('octave')));
+  assert.deepEqual(keys(pattern().notes), [72, 76, 79]);
+
+  // Copy clip and paste onto another pitched track at bar 0
+  const otherTrack = M.song.tracks.findIndex((tr, i) => i !== track && tr.mode === 0 && !tr.host && !tr.freeze);
+  assert.ok(otherTrack >= 0, 'need a second pitched track');
+  assert.notEqual(C.exec('cell.copy', { t: track, at: 0 }), false);
+  assert.notEqual(C.exec('cell.paste', { t: otherTrack, at: 0 }), false);
+  const pastedSc = M.song.scenes.find(sc => sc.id === M.song.sections[0]?.scene);
+  const pastedPatIdx = pastedSc?.pats[otherTrack] ?? -1;
+  assert.ok(pastedPatIdx >= 0, 'pasted clip assigned to section 0');
+  const pastedPat = patAt(otherTrack, pastedPatIdx);
+  assert.ok(pastedPat.transform?.live, 'pasted clip keeps live transform');
+  assert.deepEqual(keys(pastedPat.transform.sourceNotes), [60, 64, 67]);
+  assert.deepEqual(Schema.validate(M.song), []);
+
+  // Save and reopen the song
+  const savedJson = M.songJSON();
+  Doc.load(JSON.parse(savedJson));
+  const reopenedSc = M.song.scenes.find(sc => sc.id === M.song.sections[0]?.scene);
+  const reopenedPatIdx = reopenedSc?.pats[otherTrack] ?? -1;
+  const reopenedPat = patAt(otherTrack, reopenedPatIdx);
+  assert.ok(reopenedPat.transform?.live, 'reopened pasted clip still has live transform');
+
+  // Remove on pasted clip restores its original notes without affecting source track
+  assert.equal(C.exec('transform.remove', { t: otherTrack, p: reopenedPatIdx }), true);
+  assert.deepEqual(keys(patAt(otherTrack, reopenedPatIdx).notes), [60, 64, 67]);
+  assert.deepEqual(keys(pattern().notes), [72, 76, 79]);
 });
 
 console.log('\ntransforms: ' + passed + ' tests passed');

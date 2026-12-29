@@ -981,11 +981,12 @@ function seek(address) {
 }
 /** an editor, or the song itself */
 function show(to) {
-  const { U } = g;
+  const { U, say } = g;
   offMap();
   leave();
   if (busOf(to.place)) { U.seek = to.control || ''; return g.TR.openBus(to.place); }
   U.bus = null;
+  const sameTrack = to.t == null || Math.min(to.t, S().tracks.length - 1) === U.t;
   if (to.t != null) A.U.track = U.t = Math.min(to.t, S().tracks.length - 1);
   if (to.k != null) U.k = Math.max(0, Math.min(to.k, S().sections.length - 1));
   if (to.pad != null) U.pad = to.pad;
@@ -993,7 +994,18 @@ function show(to) {
     A.U.audio ||= { clip: 0, sel: null, fx: 0, gain: -6, in: 2, out: 0, count: 1 };
     A.U.audio.clip = to.clip;
   }
-  if (to.song) { if (small() || to.alone) U.shut = true; } else { U.sel = []; U.tab = to.tab; U.shut = false; }
+  if (to.song) { if (small() || to.alone) U.shut = true; } else {
+    if (!sameTrack || !to.writing) U.sel = [];
+    U.tab = to.tab;
+    U.shut = false;
+    if (to.writing) {
+      const w = U.writing || (U.writing = { on: false, tab: 'transforms', op: 'trans', pad: -1, group: 'time', lane: -1, rule: 0, box: false });
+      w.on = true;
+      w.tab = to.writing;
+      w.box = false;
+      if (to.writing === 'transforms' && S().tracks[U.t]?.mode === 4) say(msg('tx-audio-clip'));
+    }
+  }
   if (to.more) U.open.add(to.card);
   // (on the map one thing is gone to where it is. Elsewhere the whole editor opens, at its card)
   if (to.place && mapped() && app.thing(to.place) && editing() !== to.place) open(to.place, editing());
@@ -1061,6 +1073,9 @@ const places = q => {
       look(c, c.name);
     }
   })(JSON.parse(shape), '');
+  if (words.length && words.every((/** @type {string} */ w) => (msg('writing-tabs-transforms') + ' ' + msg('tx-title') + ' ' + msg('track-clip')).toLowerCase().includes(w))) {
+    out.push({ id: 'transforms', name: msg('writing-tabs-transforms'), of: msg('track-clip') });
+  }
   return out;
 };
 /** the map itself, when the window has one */
@@ -1341,7 +1356,7 @@ function newPlugin() {
   for (const [name, q] of Object.entries(Places.OF_MIX)) editors[name] = kind(q.name(), q.color, q.sign, work, { height: 404 });
   for (const [name, [width, height]] of Object.entries(Places.PANELS)) Object.assign(editors[name].open, { width, height, panel: true });
   // (on the map a stage is only what is drawn on it)
-  for (const name of ['notes', 'lines', 'transforms', 'sound', 'mods', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'master']) editors[name].color = '#f4f3ee';
+  for (const name of ['notes', 'lines', 'sound', 'mods', 'effects', 'chords', 'video', 'mix', 'strip', 'bus', 'master']) editors[name].color = '#f4f3ee';
   for (const [name, draw] of Object.entries(drawn.pictures)) if (editors[name]) Object.assign(editors[name],
     { draw: { glance: draw }, bare: true });
   return {
@@ -1372,7 +1387,7 @@ function newPlugin() {
       // (each of these has a picture of its own)
       { kind: ['shelf', 'folder', 'entry', 'studios', 'studio', 'work', 'chapter'], set: { sign: null } },
       { kind: ['band', 'library'], set: { opensAt: 80, layout: 'stellate/studio:band', edgeWidth: 0, rule: 'none' } },
-      { kind: ['notes', 'lines', 'transforms', 'sound', 'mods', 'effects', 'strip', 'bus', 'master', 'mix', 'arrangement', 'chords', 'trans', 'feel', 'tempo', 'video', 'first'],
+      { kind: ['notes', 'lines', 'sound', 'mods', 'effects', 'strip', 'bus', 'master', 'mix', 'arrangement', 'chords', 'trans', 'feel', 'tempo', 'video', 'first'],
         set: { edgeWidth: 0, rule: 'none' } },
     ],
     views: { bar: { name: msg('studio-bar'), mount: box => top.view(box) }, dock: { name: msg('dock-name'), mount: box => dock.view(box) } },

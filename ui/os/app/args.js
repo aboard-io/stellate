@@ -67,6 +67,9 @@ C.about({
   'transform.fromBar': num('First bar, from 0', 0, 255, 'bars'), 'transform.toBar': num('Last bar, from 0', 0, 255, 'bars'),
   'transform.notes': say('Indices of selected notes to transform'),
   'transform.rows': num('Grid rows', 1, 8), 'transform.cols': num('Grid columns', 1, 16),
+  'transform.original': say('Hear the original notes (true) or the transformed notes (false) without changing the song'),
+  'transform.keepTracks': say('Keep created voice tracks when removing a multi-voice transform'),
+  'transform.force': say('Remove created voice tracks even if they were edited by hand since'),
 });
 const op = { ...pick('The operator', ['A', 'B', 'C', 'D']), of: 'operators' }, PLACES = 'The places, in order: each {x, y, z, time}, x, y and z 0 to 127, time in ms from the one before';
 const DRAWN = 'The places as the point moved: each {x, y, z, t}, x, y and z 0 to 127, t in ms';

@@ -44,15 +44,15 @@ const strP = (p, k, d) => (p[k] !== undefined ? String(p[k]) : d);
 /** @param {TransformParams} p @param {string} k @returns {boolean} */
 const boolP = (p, k) => Boolean(p[k]);
 
-/** Family palette (each >= 5:1 against white & warm-paper surfaces; never used as the only cue).
+/** Family palette (Labs colorway; each >= 4.5:1 against white; never used as the only cue).
  * @type {Record<TransformFamilyId, TransformFamily>} */
 const FAMILIES = {
-  pitch: { id: 'pitch', color: '#1448D6', order: 0 },
-  time: { id: 'time', color: '#A84400', order: 1 },
-  shape: { id: 'shape', color: '#00657D', order: 2 },
-  voices: { id: 'voices', color: '#7B2CBF', order: 3 },
-  choice: { id: 'choice', color: '#116638', order: 4 },
-  flow: { id: 'flow', color: '#3D454D', order: 5 },
+  pitch: { id: 'pitch', color: '#3A63CC', order: 0 },
+  time: { id: 'time', color: '#B95713', order: 1 },
+  shape: { id: 'shape', color: '#0F8193', order: 2 },
+  voices: { id: 'voices', color: '#784AC2', order: 3 },
+  choice: { id: 'choice', color: '#22875A', order: 4 },
+  flow: { id: 'flow', color: '#59626A', order: 5 },
 };
 
 /** Standard SATB vocal ranges (MIDI): Soprano C4-G5, Alto F3-D5, Tenor C3-G4, Bass E2-D4.

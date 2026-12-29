@@ -121,7 +121,10 @@ function composed(s, t, list, began, long, drops) {
       x = end;
     }
   }
-  return { len: long, notes: notes.sort((a, b) => a.s - b.s || a.n - b.n), mangles: O.clone(mangles), lanes: [...lanes.values()], spans: all.sort((a, b) => a.s - b.s), ...srcs.length ? { srcs } : {} };
+  const first = list[0];
+  const firstSrc = first && first.clip.src;
+  const singleTx = list.length === 1 && first && firstSrc && 'transform' in firstSrc && firstSrc.transform && first.from === began && first.to === began + long && first.clip.at === 0 && firstSrc.len === long ? O.clone(firstSrc.transform) : null;
+  return { len: long, notes: notes.sort((a, b) => a.s - b.s || a.n - b.n), mangles: O.clone(mangles), lanes: [...lanes.values()], spans: all.sort((a, b) => a.s - b.s), ...srcs.length ? { srcs } : {}, ...singleTx ? { transform: singleTx } : {} };
 }
 /** a name no other pattern of the track has */
 function fresh(/** @type {any} */ tr, /** @type {string} */ name) {

@@ -158,13 +158,6 @@ function mount(el, host) {
       left: '96px',
       top: '12px',
       'z-index': '14',
-      'min-height': '36px',
-      padding: '0 12px',
-      background: 'rgba(251,251,250,0.95)',
-      color: '#141619',
-      border: '1.5px solid #596066',
-      'border-radius': '8px',
-      'font-weight': '700',
     },
     onclick: () => hud?.openTransform?.(chosen()?.slot),
   }, msg('tx-title'));

@@ -158,7 +158,7 @@ mute = Silence the output to the right.
 ### Transform link
 
 @@ transformLinks.[]
-id = The link ID used by `transform.writeOut`.
+id = The link ID used by `transform.writeOut`, `transform.remove`, and `transform.audition`.
 sourceTrack = The track that holds the subject, counting from 0.
 sourcePattern = The pattern that holds the subject, counting from 0.
 sourceFrom = The first step to include.
@@ -167,6 +167,8 @@ targetTracks = The track numbers in voice order. The first holds the subject.
 program = The grid that writes the voices.
 live = Update the voices when the subject changes.
 baseNotes = The input notes from the source pattern.
+origLen = The pattern length in steps before the program was applied, restored by `transform.remove`.
+origName = The source track name before the program was applied, restored by `transform.remove`.
 seed = The random seed chosen when applying the grid.
 outputs = The notes the grid last wrote on each track.
 @@end
@@ -1144,6 +1146,7 @@ units{object: a machine's id to its own `notes`, `lanes` and other fields of a p
 program = The grid that writes the notes.
 live = Update the result when the source changes.
 sourceNotes = The notes the grid starts with.
+origLen = The pattern length in steps before the program was applied, restored by `transform.remove`.
 sourceFrom = The first step to include.
 sourceTo = The first step after the selection.
 seed = The random seed chosen when applying the grid.

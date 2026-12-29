@@ -272,6 +272,7 @@ function build(M) {
     id: str(64, ''), sourceTrack: int(0, 63, 0), sourcePattern: int(0, 63, 0),
     seed: int(-2147483648, 2147483647, 1), outputs: arr(arr(S.note, 0, 4096), 1, 4),
     sourceFrom: int(0, 4096, 0), sourceTo: int(1, 4096, 32),
+    origLen: int(1, 256, 16), origName: str(24, ''),
     targetTracks: arr(int(0, 63, 0), 1, 8), program: S.transformProgram,
     live: flagBool, baseNotes: arr(S.note, 0, 4096),
   }, { req: ['id', 'sourceTrack', 'targetTracks', 'program'] });
@@ -286,9 +287,11 @@ function build(M) {
     transform: nul(obj({
       program: S.transformProgram, live: flagBool, sourceNotes: arr(S.note, 0, 4096),
       sourceFrom: int(0, 4096, 0), sourceTo: int(1, 4096, 16),
+      origLen: int(1, 256, 16),
       seed: int(-2147483648, 2147483647, 1), outputs: arr(arr(S.note, 0, 4096), 1, 1),
     }, { open: true })),
   }, { req: ['name', 'len', 'notes'] });
+  S.source.fields.transform = S.pattern.fields.transform;
   { const f = S.pattern.fields, own = /** @type {Record<string, SchemaNode>} */ ({}); for (const k of ['notes', 'mangles', 'lanes', 'subs', 'padSteps', 'spans', 'srcs']) own[k] = f[k]; f.units = obj({}, { open: true, each: obj(own) }); } // (the beats of the machines in the track's rack, by id: os/core/rack-tracks.js)
   // two SUBs overlap when their steps and their rows both meet
   S.subsOverlap = (/** @type {any} */ a, /** @type {any} */ b) => a.s < b.s + b.len && b.s < a.s + a.len && a.lo <= b.hi && b.lo <= a.hi;

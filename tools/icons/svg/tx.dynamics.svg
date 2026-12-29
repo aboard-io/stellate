@@ -1,7 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>tx:dynamics</title>
-<path d="M4 13l16-5M4 13l16 5" stroke-width="1.5" opacity="0.5"/>
-  <line x1="6" y1="16" x2="6" y2="14" stroke-width="2" stroke="none" style="stroke:var(--accent,#00758f)"/>
-  <line x1="10" y1="17" x2="10" y2="11" stroke-width="2" stroke="none" style="stroke:var(--accent,#00758f)"/>
-  <line x1="14" y1="18" x2="14" y2="9" stroke-width="2" stroke="none" style="stroke:var(--accent,#00758f)"/>
-  <line x1="18" y1="19" x2="18" y2="6" stroke-width="2" stroke="none" style="stroke:var(--accent,#00758f)"/>
+  <polyline points="19,6 5,12 19,18"/>
 </svg>

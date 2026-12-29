@@ -1,5 +1,3 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>tx:filter</title>
-<line x1="3" y1="12" x2="21" y2="12" stroke-width="1.5"/>
-  <circle cx="6" cy="7" r="2" fill="none" stroke="none" style="fill:var(--accent,#157a43)"/><circle cx="14" cy="6" r="2" fill="none" stroke="none" style="fill:var(--accent,#157a43)"/><circle cx="19" cy="8" r="2" fill="none" stroke="none" style="fill:var(--accent,#157a43)"/>
-  <circle cx="9" cy="17" r="1.6" fill="currentColor" stroke="none" opacity="0.35"/><circle cx="16" cy="16" r="1.6" fill="currentColor" stroke="none" opacity="0.35"/>
+  <polygon points="4,5 20,5 14,12 14,19 10,17 10,12"/>
 </svg>

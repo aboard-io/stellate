@@ -207,7 +207,7 @@ function clipMenu(el, c, open) {
   choose(c);
   menu(el, [
     { label: msg('track-open-clip'), go: open },
-    ...c.i == null ? [{ label: msg('tx-title'), go: () => { open(); g.U.tab = 'transforms'; paint(); } }] : [],
+    ...c.i == null ? [{ label: msg('tx-title'), go: () => { open(); g.U.tab = 'notes'; const w = g.U.writing || (g.U.writing = { on: false, tab: 'transforms', op: 'trans', pad: -1, group: 'time', lane: -1, rule: 0, box: false }); w.on = true; w.tab = 'transforms'; w.box = false; paint(); } }] : [],
     { label: msg('daw-rename'), go: () => rename(el, c) },
     ...c.i == null ? [{ label: msg('daw-make-this-one-different'), go: () => { if (different(c)) open(); } }] : [],
     { label: msg('track-loop-clip'), go: () => C.exec('transport.loopBars', { from: Math.floor(c.from + 1e-6), to: Math.ceil(c.to - 1e-6) }) },
