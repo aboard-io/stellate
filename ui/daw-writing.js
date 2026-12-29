@@ -225,7 +225,7 @@ function transforms(x) {
   const p = x.pat(), t = x.t, pi = x.pi;
   const link = A.transforms?.activeLinkFor?.(S(), t);
   const selIdx = x.sel();
-  const host = h('div', { class: 'wm vast', style: { padding: '6px' } });
+  const host = h('div', { class: 'wm', style: { flex: '1 1 100%', width: '100%', 'max-width': '100%', padding: '6px' } });
   const initialProg = link?.program || p.transform?.program || A.transforms?.current;
   Grid.mount(host, {
     program: initialProg,

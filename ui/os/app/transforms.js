@@ -115,8 +115,18 @@ function readSourceNotes(/** @type {any} */ s, /** @type {number} */ t, /** @typ
   // Default: if pattern has live transform sourceNotes, use them so re-applying is non-compounding
   if (pat.transform && Array.isArray(pat.transform.sourceNotes) && !a.useCurrent) {
     const src = clone(pat.transform.sourceNotes);
-    const toStep = Math.max(pat.len || bar, bar);
-    return { notes: src, rest: [], fromStep: 0, toStep };
+    const det = TT.detectSubjectBars(src, bar);
+    const fromStep = det.bars ? det.fromBar * bar : 0;
+    const toStep = det.bars ? (det.toBar + 1) * bar : Math.max(pat.len || bar, bar);
+    return { notes: det.notes, rest: [], fromStep, toStep };
+  }
+  // Detect minimal repeating subject length (e.g. 2 bars repeated in a 4-bar pattern)
+  if (all.length && !a.wholePattern) {
+    const det = TT.detectSubjectBars(all, bar);
+    if (det.bars > 0) {
+      const fromStep = det.fromBar * bar, toStep = (det.toBar + 1) * bar;
+      return { notes: det.notes, rest: [], fromStep, toStep };
+    }
   }
   const toStep = Math.max(pat.len || bar, all.length ? Math.ceil(Math.max(...all.map((/** @type {any} */ x) => TT.startOf(x) + (x.l || 1))) / bar) * bar : bar);
   return { notes: all, rest: [], fromStep: 0, toStep };
@@ -177,6 +187,14 @@ function buildApplyOps(/** @type {any} */ s, /** @type {any} */ a = {}) {
   const prog = resolveProgram(s, a);
   const live = a.live !== undefined ? !!a.live : true;
   const { notes: srcNotes, rest, fromStep, toStep } = readSourceNotes(s, t, p, a);
+  if (!srcNotes.length) {
+    return {
+      ops: [],
+      result: { notes: [], rows: {}, trace: [], check: { ok: true, issues: [], stats: { voices: 0, parallel: 0, dissonance: 0, crossing: 0, range: 0 } }, program: prog, empty: true },
+      program: prog,
+      error: 'No notes chosen',
+    };
+  }
   const bar = barStepsOf(s);
   const relIn = srcNotes.map((/** @type {any} */ x) => ({ ...x, s: Math.max(0, (x.s || 0) - fromStep) }));
   const ctx = ctxOf(s, t, { bars: Math.max(1, Math.round((toStep - fromStep) / bar)), seed: a.seed ?? prog.seed });
@@ -193,35 +211,57 @@ function buildApplyOps(/** @type {any} */ s, /** @type {any} */ a = {}) {
   const ops = [];
 
   if (multiVoice) {
-    // Allocate one track/staff per voice (1..4), reusing or creating tracks cleanly
+    // Allocate one track/staff per voice (S, A, T, B in order), reusing or creating tracks cleanly
     const existingLink = (s.transformLinks || []).find((/** @type {any} */ lk) => lk && lk.sourceTrack === t && lk.sourceFrom === fromStep && lk.sourceTo === toStep);
     /** @type {number[]} */
     const targetTracks = [t];
     const tracksCopy = s.tracks.slice();
+    /** @type {number[]} */
+    const addedIndices = [];
     for (let vi = 1; vi < distinctVoices.length; ++vi) {
+      const vc = distinctVoices[vi];
       const reused = existingLink && existingLink.targetTracks[vi];
       if (reused != null && tracksCopy[reused] && reused !== t) {
         targetTracks.push(reused);
       } else {
         const newIdx = tracksCopy.length;
-        const newTr = makeVoiceTrack(s, t, vi, targetLen);
+        const newTr = makeVoiceTrack(s, t, Math.min(3, Math.max(0, vc - 1)), targetLen);
         tracksCopy.push(newTr);
         ops.push(O.splice(['tracks'], newIdx, 0, [newTr]));
-        // Add new track to every scene so it plays in arrangement & notation
-        (s.scenes || []).forEach((/** @type {any} */ sc, /** @type {number} */ si) => {
-          const pats = (sc.pats || []).slice();
-          while (pats.length < newIdx) pats.push(-1);
-          pats[newIdx] = 0;
-          ops.push(O.set(['scenes', si, 'pats'], pats));
-        });
+        addedIndices.push(newIdx);
         targetTracks.push(newIdx);
       }
     }
 
-    // Write each voice's notes into its track's current pattern
+    // Update every scene ONCE with ALL voice tracks active (never overwrite previously-added tracks with -1!)
+    if (addedIndices.length || targetTracks.length > 1) {
+      const maxTi = Math.max(...targetTracks);
+      (s.scenes || []).forEach((/** @type {any} */ sc, /** @type {number} */ si) => {
+        const pats = (sc.pats || []).slice();
+        while (pats.length <= maxTi) pats.push(-1);
+        for (const ti of addedIndices) pats[ti] = 0;
+        for (const ti of targetTracks) if (pats[ti] == null || pats[ti] < 0) pats[ti] = ti === t ? p : 0;
+        ops.push(O.set(['scenes', si, 'pats'], pats));
+      });
+    }
+
+    // Name voice tracks Soprano / Alto / Tenor / Bass and assign clear SATB clefs
+    const SATB_CLEFS = [
+      { staff: 1, sign: 'G', line: 2 },
+      { staff: 1, sign: 'G', line: 2 },
+      { staff: 1, sign: 'G', line: 2, octaveChange: -1 },
+      { staff: 1, sign: 'F', line: 4 },
+    ];
+    const nextClefs = { ...(s.score?.clefs || {}) };
     distinctVoices.forEach((vc, vi) => {
       const ti = targetTracks[vi];
       const pi = ti === t ? p : (tracksCopy[ti]?.cur || 0);
+      const voiceName = VOICE_TRACK_NAMES[Math.min(3, Math.max(0, vc - 1))];
+      if (voiceName && tracksCopy[ti]?.name !== voiceName) {
+        ops.push(O.set(['tracks', ti, 'name'], voiceName));
+      }
+      nextClefs['t' + ti] = [SATB_CLEFS[Math.min(3, Math.max(0, vc - 1))]];
+
       const voiceNotes = absOut.filter((/** @type {any} */ x) => (x.vc || 1) === vc);
       const merged = ti === t ? rest.map(schemaNote).concat(voiceNotes) : voiceNotes;
       const sorted = TT.sortNotes(merged).map(schemaNote);
@@ -235,6 +275,11 @@ function buildApplyOps(/** @type {any} */ s, /** @type {any} */ a = {}) {
         ops.push(O.set(['tracks', ti, 'follow'], 'OFF'));
       }
     });
+    if (s.score && typeof s.score === 'object') {
+      ops.push(O.set(['score', 'clefs'], nextClefs));
+    } else {
+      ops.push(O.set(['score'], { clefs: nextClefs }));
+    }
 
     // Ensure first section is long enough to cover the exposition
     const needBars = Math.ceil(targetLen / bar);
@@ -284,10 +329,11 @@ function buildApplyOps(/** @type {any} */ s, /** @type {any} */ a = {}) {
 }
 
 /** Recompute all derived voices for a live `transformLink` from the current subject notes on `sourceTrack`. */
-function recomputeLinkOps(/** @type {any} */ s, /** @type {any} */ link) {
+function recomputeLinkOps(/** @type {any} */ s, /** @type {any} */ link, /** @type {number | null} */ editedPatIdx = null) {
   const srcTr = s.tracks[link.sourceTrack];
   if (!srcTr) return [];
-  const pat = srcTr.patterns[srcTr.cur || 0] || srcTr.patterns[0];
+  const piSrc = editedPatIdx != null && srcTr.patterns[editedPatIdx] ? editedPatIdx : (srcTr.cur || 0);
+  const pat = srcTr.patterns[piSrc] || srcTr.patterns[0];
   if (!pat) return [];
   const from = link.sourceFrom || 0, to = link.sourceTo || barStepsOf(s) * 2;
   const bar = barStepsOf(s);
@@ -306,7 +352,7 @@ function recomputeLinkOps(/** @type {any} */ s, /** @type {any} */ link) {
   distinctVoices.forEach((vc, vi) => {
     const ti = link.targetTracks[vi];
     if (ti == null || !s.tracks[ti]) return;
-    const pi = s.tracks[ti].cur || 0;
+    const pi = ti === link.sourceTrack ? piSrc : (s.tracks[ti].cur || 0);
     const tPat = s.tracks[ti].patterns[pi];
     if (!tPat) return;
     let nextNotes = absOut.filter((/** @type {any} */ x) => (x.vc || 1) === vc);
@@ -340,10 +386,13 @@ A.transformSyncRule = (/** @type {any} */ was, /** @type {any} */ song, /** @typ
     const lk = links[li];
     if (!lk || !lk.live) continue;
     // Did this edit touch sourceTrack's notes?
-    const touched = ops.some(op => op.path && op.path[0] === 'tracks' && op.path[1] === lk.sourceTrack && op.path.includes('notes'));
-    if (!touched) continue;
-    const oldPat = was.tracks[lk.sourceTrack]?.patterns?.[was.tracks[lk.sourceTrack]?.cur || 0];
-    const newPat = song.tracks[lk.sourceTrack]?.patterns?.[song.tracks[lk.sourceTrack]?.cur || 0];
+    const noteOp = ops.find(op => op.path && op.path[0] === 'tracks' && op.path[1] === lk.sourceTrack && op.path.includes('notes'));
+    if (!noteOp) continue;
+    const editedPi = (noteOp.path[2] === 'patterns' && typeof noteOp.path[3] === 'number')
+      ? noteOp.path[3]
+      : (song.tracks[lk.sourceTrack]?.cur || 0);
+    const oldPat = was.tracks[lk.sourceTrack]?.patterns?.[editedPi] || was.tracks[lk.sourceTrack]?.patterns?.[was.tracks[lk.sourceTrack]?.cur || 0];
+    const newPat = song.tracks[lk.sourceTrack]?.patterns?.[editedPi];
     if (!oldPat || !newPat) continue;
     const from = lk.sourceFrom || 0, to = lk.sourceTo || barStepsOf(song) * 2;
     const subOf = (/** @type {any} */ pat) => (pat.notes || []).filter((/** @type {any} */ x) => {
@@ -351,7 +400,7 @@ A.transformSyncRule = (/** @type {any} */ was, /** @type {any} */ song, /** @typ
       return st >= from - 0.01 && st < to - 0.01 && (x.vc || 1) === 1;
     });
     if (O.equal(subOf(oldPat), subOf(newPat))) continue;
-    follow.push(...recomputeLinkOps(song, lk));
+    follow.push(...recomputeLinkOps(song, lk, editedPi));
     follow.push(O.set(['transformLinks', li, 'baseNotes'], subOf(newPat).map(schemaNote)));
   }
   return follow.length ? follow : null;

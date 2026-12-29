@@ -110,12 +110,14 @@ function mount(el, host = {}) {
       h('div', { class: 'fh-lock', title: F.SET.lock.about }, h('span', null, F.SET.lock.name), card.lock()),
       !plain && button(msg('builder-settings'), null, () => { const to = !open; choose(null); open = to; paintCard(); fresh(); }, { on: open, k: 'settings' }),
       root.S88TransformGrid && button(msg('tx-title'), null, at => {
-        const host = h('div', { style: { minWidth: 'min(520px, 88vw)' } });
-        P.menu(at, [host], { label: msg('tx-title') });
+        const host = h('div', { style: { width: 'min(500px, 88vw)', 'max-width': '100%' } });
+        const popEl = P.menu(at, [host], { label: msg('tx-title') });
+        if (popEl) popEl.style.maxWidth = 'min(540px, 94vw)';
         const boxPart = state.parts.find(p => p.kind === 'box') || state.parts.find(p => p.notes?.length);
         root.S88TransformGrid.mount(host, {
           program: state.transform || root.S88Transforms?.preset('canon'),
           live: true,
+          allowEmptyApply: true,
           previewOnMount: false,
           sourceNotes: () => boxPart?.notes || [],
           context: () => ({ key: M.song?.key || 0, scale: M.song?.scale || 'MAJOR', barSteps: 16, beatSteps: 4 }),

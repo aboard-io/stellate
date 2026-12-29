@@ -179,31 +179,52 @@ function mergeStreams(a, b) {
 
 /** Evaluate a transformation grid program deterministically on input notes.
  * @param {any} rawProgram @param {any[]} inputNotes @param {any} [rawCtx]
- * @returns {{ notes: any[], rows: Record<number, any[]>, trace: any[][][], check: any, program: TProgram }} */
+ * @returns {{ notes: any[], rows: Record<number, any[]>, trace: any[][][], check: any, program: TProgram, empty?: boolean, keyInfo?: { key: number, scale: string, inferred: boolean } }} */
 function run(rawProgram, inputNotes, rawCtx = {}) {
   const prog = normalize(rawProgram);
+  const srcNotes = Array.isArray(inputNotes) ? inputNotes : [];
+  /** @type {any[][][]} */
+  const trace = Array.from({ length: prog.rows }, () => Array.from({ length: prog.cols }, () => []));
+  if (!srcNotes.length) {
+    return {
+      notes: [],
+      rows: {},
+      trace,
+      check: { ok: true, issues: [], stats: { voices: 0, parallel: 0, dissonance: 0, crossing: 0, range: 0 } },
+      program: prog,
+      empty: true,
+    };
+  }
+
+  const keyInfo = rawCtx.drums
+    ? { key: Number(rawCtx.key || 0), scale: String(rawCtx.scale || 'MAJOR'), inferred: false }
+    : TT.inferSubjectKey(srcNotes, Number(rawCtx.key || 0), String(rawCtx.scale || 'MAJOR'));
+
   const baseCtx = {
-    key: Number(rawCtx.key || 0),
-    scale: String(rawCtx.scale || 'MAJOR'),
+    key: keyInfo.key,
+    scale: keyInfo.scale,
     chords: Array.isArray(rawCtx.chords) ? rawCtx.chords : [],
     barSteps: Number(rawCtx.barSteps || 16),
     beatSteps: Number(rawCtx.beatSteps || 4),
     bars: Number(rawCtx.bars || 4),
     drums: !!rawCtx.drums,
     seed: Number(rawCtx.seed ?? prog.seed ?? 1),
+    subject: TT.cloneNotes(srcNotes),
+    csTemplate: null,
     against: [],
     secondary: [],
     library: buildLibraryMap(rawCtx.library),
     depth: Number(rawCtx.depth || 0),
     runProgram: (/** @type {any} */ sub, /** @type {any[]} */ ns, /** @type {any} */ c) => run(sub, ns, c),
   };
+  if (!baseCtx.drums && prog.cells.some(cell => cell.tile === 'counterpoint' && !cell.bypass && !cell.mute)) {
+    baseCtx.csTemplate = TT.generateCountersubjectTemplate(srcNotes, baseCtx);
+  }
 
   /** @type {Map<string, TCell>} */
   const cellMap = new Map(prog.cells.map(cell => [cell.r + ':' + cell.c, cell]));
   /** @type {(any[] | null)[]} */
-  let h = Array.from({ length: prog.rows }, (_, r) => r === 0 ? TT.cloneNotes(inputNotes || []) : null);
-  /** @type {any[][][]} */
-  const trace = Array.from({ length: prog.rows }, () => Array.from({ length: prog.cols }, () => []));
+  let h = Array.from({ length: prog.rows }, (_, r) => r === 0 ? TT.cloneNotes(srcNotes) : null);
 
   for (let c = 0; c < prog.cols; ++c) {
     /** @type {(any[] | null)[]} */
@@ -300,7 +321,7 @@ function run(rawProgram, inputNotes, rawCtx = {}) {
   }
   const notes = TT.cleanVoiceNotes(combined);
   const check = TT.checkVoices(notes, baseCtx);
-  return { notes, rows: rowsOut, trace, check, program: prog };
+  return { notes, rows: rowsOut, trace, check, program: prog, keyInfo };
 }
 
 // ========================================================================= Built-in Presets (ordinary tiles only)
@@ -310,29 +331,34 @@ const PRESETS = [
   normalize({
     id: 'fugue-4',
     name: 'Fugue, four voices',
-    about: 'Four-voice exposition: Soprano subject, Alto tonal answer with countersubject, Tenor subject, Bass tonal answer',
+    about: 'Four-voice exposition: Soprano subject, Alto tonal answer with invertible countersubject, Tenor subject, Bass tonal answer, and authentic cadence',
     rows: 4,
     cols: 6,
     seed: 1,
     live: true,
     cells: [
-      // Row 0: Soprano (voice 1) - Subject bars 1-2, optional codetta, countersubject/free counterpoint bars 3-8
+      // Row 0: Soprano (voice 1) - Subject bars 1-2, Countersubject bars 3-4, Free counterpoint with rests bars 5-8, Cadence bars 9-10
       { r: 0, c: 0, tile: 'voice', params: { voice: 1, range: 'soprano' }, down: true },
-      { r: 0, c: 1, tile: 'codetta', params: { beats: 2, target: 'auto' } },
       { r: 0, c: 3, tile: 'counterpoint', params: { style: 'countersubject', voice: 1, range: 'soprano' } },
-      // Row 1: Alto (voice 2) - enters bar 3 with tonal answer at the fifth, then countersubject bars 5-8
+      { r: 0, c: 4, tile: 'counterpoint', params: { style: 'free', voice: 1, range: 'soprano' } },
+      { r: 0, c: 5, tile: 'codetta', params: { target: 'cadence' } },
+      // Row 1: Alto (voice 2) - enters bar 3 with tonal answer, same Countersubject bars 5-6, Free counterpoint bars 7-8, Cadence
       { r: 1, c: 0, tile: 'shift', params: { bars: 2 }, down: true },
-      { r: 1, c: 1, tile: 'answer', params: { mode: 'tonal', interval: 'fifth' } },
+      { r: 1, c: 1, tile: 'answer', params: { mode: 'tonal', interval: 'fourth' } },
       { r: 1, c: 2, tile: 'voice', params: { voice: 2, range: 'alto' } },
-      { r: 1, c: 4, tile: 'counterpoint', params: { style: 'countersubject', voice: 2, range: 'alto' } },
-      // Row 2: Tenor (voice 3) - enters bar 5 with subject in tonic, then countersubject bars 7-8
+      { r: 1, c: 3, tile: 'counterpoint', params: { style: 'countersubject', voice: 2, range: 'alto' } },
+      { r: 1, c: 4, tile: 'counterpoint', params: { style: 'free', voice: 2, range: 'alto' } },
+      { r: 1, c: 5, tile: 'codetta', params: { target: 'cadence' } },
+      // Row 2: Tenor (voice 3) - enters bar 5 with subject in tonic, same Countersubject bars 7-8, Cadence
       { r: 2, c: 0, tile: 'shift', params: { bars: 2 }, down: true },
       { r: 2, c: 1, tile: 'voice', params: { voice: 3, range: 'tenor' } },
-      { r: 2, c: 5, tile: 'counterpoint', params: { style: 'countersubject', voice: 3, range: 'tenor' } },
-      // Row 3: Bass (voice 4) - enters bar 7 with tonal answer in bass range
+      { r: 2, c: 3, tile: 'counterpoint', params: { style: 'countersubject', voice: 3, range: 'tenor' } },
+      { r: 2, c: 5, tile: 'codetta', params: { target: 'cadence' } },
+      // Row 3: Bass (voice 4) - enters bar 7 with tonal answer in bass range, Cadence
       { r: 3, c: 0, tile: 'shift', params: { bars: 2 } },
-      { r: 3, c: 1, tile: 'answer', params: { mode: 'tonal', interval: 'fifth' } },
+      { r: 3, c: 1, tile: 'answer', params: { mode: 'tonal', interval: 'fourth' } },
       { r: 3, c: 2, tile: 'voice', params: { voice: 4, range: 'bass' } },
+      { r: 3, c: 5, tile: 'codetta', params: { target: 'cadence' } },
     ],
   }),
   normalize({
@@ -347,7 +373,7 @@ const PRESETS = [
       { r: 0, c: 0, tile: 'voice', params: { voice: 1, range: 'soprano' }, down: true },
       { r: 1, c: 0, tile: 'shift', params: { bars: 1 } },
       { r: 1, c: 1, tile: 'transpose', params: { mode: 'step', amount: -4 } },
-      { r: 1, c: 2, tile: 'voice', params: { voice: 2, range: 'alto' } },
+      { r: 1, c: 2, tile: 'voice', params: { voice: 2, range: 'free' } },
     ],
   }),
   normalize({

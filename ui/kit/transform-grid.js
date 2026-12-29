@@ -8,97 +8,195 @@
 'use strict';
 const W = /** @type {any} */ (window);
 const SVG_NS = 'http://www.w3.org/2000/svg';
-let styled = false;
+const styledDocs = new WeakSet();
+let iconHooked = false;
+/** @type {Record<string, any> | null} */
+let cachedIcons = null;
+/** @type {Set<() => void>} */
+const iconListeners = new Set();
 
 function msg(/** @type {string} */ id, /** @type {any} */ args) {
   return W.S88L10n ? W.S88L10n.t(id, args) : id;
 }
 
-function ensureStyle() {
-  if (styled || typeof document === 'undefined') return;
-  styled = true;
-  const s = document.createElement('style');
+const KEY_NAMES = ['C', 'Db', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
+const VOICE_SHORT = ['S', 'A', 'T', 'B'];
+
+function pullIcons(/** @type {any} */ set) {
+  const map = (set && set.icons) || (W.S88IconSvgs && W.S88IconSvgs.icons) || null;
+  if (map) cachedIcons = map;
+}
+
+function ensureIconsReady(/** @type {() => void} */ onReady) {
+  iconListeners.add(onReady);
+  pullIcons(null);
+  const notify = () => {
+    for (const fn of [...iconListeners]) fn();
+  };
+  if (!iconHooked && typeof document !== 'undefined') {
+    iconHooked = true;
+    document.addEventListener('kit-icons', () => {
+      if (W.S88Icons?.set) W.S88Icons.set().then(s => { pullIcons(s); notify(); });
+      else { pullIcons(null); notify(); }
+    });
+  }
+  if (!cachedIcons && W.S88Icons?.set) {
+    W.S88Icons.set().then(s => { pullIcons(s); notify(); });
+  }
+}
+
+function ensureStyle(/** @type {Document | null | undefined} */ doc = null) {
+  const d = doc || (typeof document !== 'undefined' ? document : null);
+  if (!d || !d.head || styledDocs.has(d)) return;
+  styledDocs.add(d);
+  const s = d.createElement('style');
   s.textContent = `
-.txg { display: flex; flex-direction: column; gap: 10px; max-width: 100%; min-width: 0; box-sizing: border-box; color: var(--pl-ink, #1c1e21); font-size: 13px }
+.txg { container-type: inline-size; width: 100%; display: flex; flex-direction: column; gap: 7px; max-width: 100%; min-width: 0; box-sizing: border-box; color: #141619; font-size: 13px; font-family: system-ui, -apple-system, sans-serif }
 .txg * { box-sizing: border-box }
-.txg :focus-visible { outline: 3px solid #1d5bff; outline-offset: 2px }
-.txg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 8px 10px; background: #f4f3ee; border-radius: 10px; border: 1px solid #8a8d8f }
-.txg-title { font-weight: 700; font-size: 15px; margin-inline-end: auto; display: flex; align-items: center; gap: 8px; min-width: 0 }
-.txg-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1.5px solid currentColor; white-space: nowrap }
-.txg-badge.live { color: #116638; background: #e8f7ee }
-.txg-badge.live i { width: 8px; height: 8px; border-radius: 50%; background: #157a43; display: inline-block }
-.txg-badge.written { color: #1c1e21; background: #eceeee }
-.txg-badge.written i { width: 8px; height: 8px; border-radius: 2px; background: #1c1e21; display: inline-block }
-.txg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
-.txg-presets { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
-.txg-presets .pl-b { min-height: 32px; font-size: 12px; padding: 0 10px !important }
-.txg-presets .pl-b[aria-pressed=true] { background: #1c1e21; color: #fff; box-shadow: none }
-.txg-status { font-size: 12px; font-weight: 600; color: #3d454d; padding: 4px 8px; background: #fff; border-radius: 6px; border: 1px solid #b4b7b9; display: flex; align-items: center; gap: 6px }
-.txg-status.ok { color: #116638; border-color: #157a43 }
-.txg-status.warn { color: #9a2417; border-color: #b3261e }
-.txg-grid-wrap { background: #e8e6de; border-radius: 10px; padding: 10px; border: 1px solid #8a8d8f; max-width: 100% }
-.txg-grid { display: grid; gap: 14px 12px; width: 100%; align-items: stretch }
+.txg .pl-b { display: inline-flex; align-items: center; justify-content: center; gap: 4px; border-radius: 6px; font: inherit; font-weight: 600; line-height: 1.2; cursor: pointer; text-decoration: none }
+.txg :focus-visible { outline: 3px solid #1448d6; outline-offset: 2px }
+
+/* Single compact top bar: program menu, live/write-out choice, play, apply, close */
+.txg-head { display: flex; align-items: center; gap: 6px; min-width: 0; width: 100% }
+.txg.pl .txg-head .txg-prog-btn { flex: 1 1 0; min-width: 0; justify-content: space-between; padding: 0 9px !important; min-height: 38px; background: #fff; color: #141619; border: 1.5px solid #596066; box-shadow: none; font-weight: 700 !important }
+.txg.pl .txg-head .txg-prog-btn:hover { background: #f3f4f5 }
+.txg.pl .txg-head .txg-prog-btn[aria-expanded=true] { background: #141619; color: #fff; border-color: #141619; box-shadow: none }
+.txg-prog-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
+.txg-chev { flex: none; font-size: 11px; margin-inline-start: 4px }
+.txg.pl .txg-head .txg-mode-btn { flex: none; min-height: 38px; padding: 0 9px !important; border-radius: 6px; border: 1.5px solid #116638; background: #e8f6ee; color: #0c4d29; font-size: 12px; font-weight: 700 !important; box-shadow: none; gap: 5px }
+.txg.pl .txg-head .txg-mode-btn[data-mode=written] { border-color: #495057; background: #eceeee; color: #141619 }
+.txg-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; display: inline-block; flex: none }
+.txg-mode-btn[data-mode=written] .txg-dot { border-radius: 2px }
+.txg.pl .txg-head .txg-play { flex: none; min-height: 38px; min-width: 38px; padding: 0 9px !important; background: #fff; color: #141619; border: 1.5px solid #596066; box-shadow: none }
+.txg.pl .txg-head .txg-play:hover { background: #f3f4f5 }
+.txg.pl .txg-head .txg-go { flex: none; min-height: 38px; padding: 0 12px !important; background: #116638; color: #fff; border: 1.5px solid #0c4d29; box-shadow: none }
+.txg.pl .txg-head .txg-go:hover:not(:disabled) { background: #0d522d }
+.txg.pl .txg-head .txg-go:disabled, .txg.pl .txg-head .txg-play:disabled { opacity: 0.45; cursor: not-allowed }
+.txg.pl .txg-head .txg-close { flex: none; min-height: 38px; min-width: 36px; padding: 0 !important; background: #fff; color: #141619; border: 1.5px solid #596066; box-shadow: none }
+
+/* Inline program drawer behind the name button */
+.txg-drawer { display: flex; flex-direction: column; gap: 8px; padding: 8px 10px; background: #f4f3ee; border: 1.5px solid #596066; border-radius: 8px }
+.txg-presets { display: flex; flex-wrap: wrap; gap: 5px; align-items: center }
+.txg.pl .txg-presets .pl-b { min-height: 32px; font-size: 12px; padding: 0 9px !important; background: #fff; color: #141619; border: 1.5px solid #596066; box-shadow: none }
+.txg.pl .txg-presets .pl-b:hover { background: #eceeee }
+.txg.pl .txg-presets .pl-b[aria-pressed=true] { background: #141619; color: #fff; border-color: #141619; box-shadow: none }
+.txg-save-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
+.txg-save-row input { flex: 1 1 130px; min-width: 0; height: 34px; border: 1.5px solid #596066; background: #fff; color: #141619; box-shadow: none; padding: 0 8px; border-radius: 6px; font-size: 13px }
+.txg.pl .txg-save-row .pl-b { min-height: 34px; font-size: 12px; padding: 0 10px !important; background: #fff; color: #141619; border: 1.5px solid #596066; box-shadow: none }
+.txg.pl .txg-save-row .pl-b[aria-pressed=true] { background: #141619; color: #fff; border-color: #141619; box-shadow: none }
+
+/* Status line (compact, high contrast) */
+.txg-status { font-size: 12px; font-weight: 600; color: #2b3036; padding: 3px 8px; background: #fff; border-radius: 6px; border: 1px solid #6b7278; display: flex; align-items: center; gap: 6px; min-height: 26px }
+.txg-status.ok { color: #0c4d29; border-color: #116638; background: #f2fbf5 }
+.txg-status.warn { color: #8c1d18; border-color: #a8221b; background: #fdf3f2 }
+.txg-status.empty { color: #5c3a00; border-color: #8f5c00; background: #fff9eb }
+
+/* 2D Grid canvas: voices = rows, order/time = left to right, square tiles + crisp SVG branches */
+.txg-grid-wrap { background: #ebe9e1; border-radius: 9px; padding: 8px; border: 1.5px solid #596066; max-width: 100%; overflow-x: auto }
+.txg-stage { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; min-width: max-content }
+.txg-board { position: relative; display: grid; gap: var(--tx-rgap, 12px) var(--tx-cgap, 12px); align-items: center; justify-items: center; padding-inline-start: var(--tx-lbl, 0px) }
+.txg-wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible }
 .txg-row { display: contents }
-.txg-cell { position: relative; min-height: 86px; min-width: 0; border-radius: 8px; background: #fff; border: 1.5px solid #6b6f73; padding: 6px 7px; display: flex; flex-direction: column; gap: 4px; cursor: pointer; text-align: left }
-.txg-cell.empty { background: #f7f6f2; border-style: dashed; border-color: #7c8085; justify-content: center; align-items: center; color: #4a4a44 }
-.txg-cell.sel { border-color: #1d5bff; box-shadow: 0 0 0 2px #1d5bff }
-.txg-cell.has-tile { border-left-width: 5px; border-left-color: var(--fam, #3d454d) }
-.txg-cell.bypassed { border-style: dashed; background: repeating-linear-gradient(135deg, #fff, #fff 6px, #f0f0ec 6px, #f0f0ec 12px) }
-.txg-cell.muted { background: #e4e3dc; border-color: #1c1e21 }
-.txg-cell.muted .txg-name { text-decoration: line-through }
-.txg-state-tag { font-size: 10px; font-weight: 700; color: #1c1e21; background: #fff; border: 1px solid #555a60; border-radius: 4px; padding: 1px 4px; align-self: flex-start }
-.txg-cell.drop-over { outline: 3px dashed #1d5bff; outline-offset: 2px }
-.txg-cell-top { display: flex; align-items: center; gap: 5px; min-width: 0 }
-.txg-ico { flex: none; width: 24px; height: 24px; display: grid; place-items: center; color: #1c1e21 }
-.txg-ico svg { width: 24px; height: 24px; display: block }
-.txg-name { font-weight: 700; font-size: 12px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0 }
-.txg-mini { width: 100%; height: 28px; background: #f4f3ee; border-radius: 4px; border: 1px solid #c9cbc7; overflow: hidden; flex: none }
+.txg-rlbl { position: absolute; left: 0; width: 14px; text-align: center; font-size: 11px; font-weight: 800; color: #2b3036; pointer-events: none; line-height: 1 }
+
+.txg-cell { position: relative; z-index: 1; width: var(--tx-sz, 60px); height: var(--tx-sz, 60px); border-radius: 8px; background: #fff; border: 1.5px solid #596066; padding: 3px 3px 2px; display: flex; flex-direction: column; align-items: center; justify-content: space-between; cursor: pointer; text-align: center; user-select: none }
+.txg-cell.empty { background: rgba(255, 255, 255, 0.32); border: 1.5px dashed #6b7278; justify-content: center; color: #3d454d }
+.txg-cell.empty:hover { background: rgba(255, 255, 255, 0.85); border-color: #141619 }
+.txg-cell.sel { border-color: #1448d6; box-shadow: 0 0 0 2.5px #1448d6; z-index: 3 }
+.txg-cell.has-tile { border-top: 4px solid var(--fam, #3d454d); padding-top: 2px }
+.txg-cell.bypassed { border-style: dashed; background: repeating-linear-gradient(135deg, #fff, #fff 5px, #e6e5de 5px, #e6e5de 10px) }
+.txg-cell.muted { background: #dcdfd9; border-color: #141619 }
+.txg-cell.muted .txg-ico { opacity: 0.45 }
+.txg-cell.drop-over { outline: 3px dashed #1448d6; outline-offset: 2px }
+
+.txg-ico { flex: none; width: 26px; height: 26px; display: grid; place-items: center; color: #141619 }
+.txg-ico svg { width: 26px; height: 26px; display: block }
+.txg-short { font-size: 9.5px; font-weight: 700; line-height: 1.05; color: #141619; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.txg-cell.muted .txg-short { text-decoration: line-through }
+.txg-mini { width: 100%; height: 11px; background: #f4f3ee; border-radius: 3px; border: 1px solid #aeb3b8; overflow: hidden; flex: none }
 .txg-mini svg { width: 100%; height: 100%; display: block }
-.txg-cell-acts { display: flex; gap: 4px; align-items: center; justify-content: flex-end; margin-top: auto }
-.txg-act { min-width: 24px; min-height: 24px; padding: 0 5px; border-radius: 4px; border: 1px solid #8a8d8f; background: #f7f6f2; color: #1c1e21; font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; cursor: pointer }
-.txg-act[aria-pressed=true] { background: #1c1e21; color: #fff; border-color: #1c1e21 }
-.txg-conn-r { position: absolute; right: -13px; top: 50%; width: 12px; height: 2px; background: #3d454d; pointer-events: none }
-.txg-conn-r::after { content: ""; position: absolute; right: 0; top: -3px; border: 4px solid transparent; border-left-color: #3d454d; border-right: 0 }
-.txg-conn-d { position: absolute; left: 50%; bottom: -15px; width: 2px; height: 14px; background: #1d5bff; pointer-events: none }
-.txg-conn-d::after { content: ""; position: absolute; bottom: 0; left: -3px; border: 4px solid transparent; border-top-color: #1d5bff; border-bottom: 0 }
-.txg-conn-u { position: absolute; left: 50%; top: -15px; width: 2px; height: 14px; background: #157a43; pointer-events: none }
-.txg-conn-u::after { content: ""; position: absolute; top: 0; left: -3px; border: 4px solid transparent; border-bottom-color: #157a43; border-top: 0 }
-.txg-insp { background: #fff; border: 1px solid #8a8d8f; border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 8px }
-.txg-insp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
-.txg-insp-head h4 { margin: 0; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; margin-inline-end: auto }
-.txg-params { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; align-items: center }
-.txg-param-row { display: flex; flex-direction: column; gap: 4px; min-width: 0 }
-.txg-param-row label { font-size: 12px; font-weight: 600; color: #3d454d }
-.txg-tray { background: #f4f3ee; border: 1px solid #8a8d8f; border-radius: 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 8px }
-.txg-fams { display: flex; flex-wrap: wrap; gap: 6px }
-.txg-fam-btn { min-height: 32px; padding: 0 10px; border-radius: 6px; border: 1.5px solid #8a8d8f; background: #fff; font-weight: 700; font-size: 12px; display: inline-flex; align-items: center; gap: 6px; cursor: pointer }
-.txg-fam-btn i { width: 10px; height: 10px; border-radius: 3px; background: var(--fam); display: inline-block }
-.txg-fam-btn[aria-pressed=true] { background: #1c1e21; color: #fff; border-color: #1c1e21 }
-.txg-tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px }
-.txg-tile-btn { min-height: 44px; padding: 6px 8px; border-radius: 8px; border: 1.5px solid #7c8085; border-left: 4px solid var(--fam, #3d454d); background: #fff; display: flex; align-items: center; gap: 6px; cursor: grab; text-align: left; font-weight: 600; font-size: 12px; min-width: 0 }
-.txg-tile-btn:hover { background: #f0f2f5 }
-.txg-tile-btn span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
-.txg-spl { display: flex; flex-direction: column; gap: 6px; background: #fff; border: 1px solid #8a8d8f; border-radius: 10px; padding: 8px }
-.txg-spl textarea { width: 100%; min-height: 120px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 8px; border: 1px solid #8a8d8f; border-radius: 6px; background: #fbfbfa; color: #1c1e21; resize: vertical }
-.txg-spl-err { color: #9a2417; font-size: 12px; font-weight: 600 }
-.txg-grid-ctrl { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; align-items: center }
-.txg-grid-ctrl .rg { flex: 1 1 160px; max-width: 240px }
-.txg-primary { background: #1c1e21 !important; color: #fff !important; box-shadow: none !important }
-.txg-go { background: #157a43 !important; color: #fff !important; box-shadow: none !important }
-@media (max-width: 680px) {
-  .txg-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) !important }
-  .txg-conn-r, .txg-conn-d, .txg-conn-u { display: none }
+
+/* Tiny state icon badge when a tile is bypassed or muted */
+.txg-mark { position: absolute; top: -6px; right: -6px; width: 18px; height: 18px; border-radius: 50%; background: #141619; color: #fff; display: grid; place-items: center; pointer-events: none; z-index: 4; border: 1.5px solid #fff }
+.txg-mark svg { width: 11px; height: 11px }
+
+/* Compact + Row / + Col footer inside the grid canvas */
+.txg-grid-foot { display: flex; gap: 6px; width: 100% }
+.txg.pl .txg-grid-foot .txg-edge-btn { flex: 1; height: 26px; min-height: 26px; padding: 0 8px !important; background: #f7f6f2; color: #141619; border: 1.5px dashed #596066; box-shadow: none; font-size: 12px; border-radius: 6px }
+.txg.pl .txg-grid-foot .txg-edge-btn:hover { background: #fff; border-color: #141619 }
+
+/* Compact chosen-tile inspector */
+.txg-insp { background: #fff; border: 1.5px solid #596066; border-radius: 8px; padding: 7px 9px; display: flex; flex-direction: column; gap: 6px }
+.txg-insp-head { display: flex; flex-wrap: wrap; align-items: center; gap: 5px }
+.txg-insp-head h4 { margin: 0; font-size: 13px; font-weight: 700; color: #141619; display: flex; align-items: center; gap: 6px; margin-inline-end: auto }
+.txg-insp-head .txg-ico, .txg-insp-head .txg-ico svg { width: 22px; height: 22px }
+.txg.pl .txg-insp .txg-icobtn { min-width: 34px; min-height: 32px; padding: 0 7px !important; background: #f4f3ee; color: #141619; border: 1.5px solid #596066; box-shadow: none; font-size: 12px; gap: 4px }
+.txg.pl .txg-insp .txg-icobtn:hover { background: #e6e5de }
+.txg.pl .txg-insp .txg-icobtn[aria-pressed=true] { background: #141619; color: #fff; border-color: #141619; box-shadow: none }
+.txg.pl .txg-insp .txg-icobtn svg { width: 16px; height: 16px; display: block }
+.txg.pl .txg-insp .txg-icobtn.bad { color: #8c1d18; border-color: #a8221b }
+.txg-params { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px; align-items: center }
+.txg-param-row { display: flex; align-items: center; gap: 6px; min-width: 0 }
+.txg-param-row.wide { grid-column: 1 / -1 }
+.txg-param-row label { font-size: 12px; font-weight: 600; color: #2b3036; white-space: nowrap }
+.txg-param-row .pl-seg { flex: 1 1 auto; min-width: 0 }
+.txg.pl .txg-param-row .pl-seg button { min-height: 30px; padding: 0 7px; font-size: 12px }
+
+/* Compact tile tray */
+.txg-tray { background: #f4f3ee; border: 1.5px solid #596066; border-radius: 8px; padding: 6px 8px; display: flex; flex-direction: column; gap: 6px }
+.txg-fams { display: flex; flex-wrap: wrap; gap: 4px }
+.txg.pl .txg-fams .txg-fam-btn { min-height: 30px; padding: 0 8px !important; border-radius: 6px; border: 1.5px solid #596066; background: #fff; color: #141619; font-weight: 700 !important; font-size: 12px; display: inline-flex; align-items: center; gap: 5px; cursor: pointer; box-shadow: none }
+.txg-fam-btn i { width: 9px; height: 9px; border-radius: 2px; background: var(--fam); display: inline-block; flex: none }
+.txg.pl .txg-fams .txg-fam-btn[aria-pressed=true] { background: #141619; color: #fff; border-color: #141619; box-shadow: none }
+.txg-tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px }
+.txg.pl .txg-tiles .txg-tile-btn { min-height: 34px; padding: 3px 5px !important; border-radius: 7px; border: 1.5px solid #596066; border-left: 4px solid var(--fam, #3d454d); background: #fff; color: #141619; display: flex; align-items: center; gap: 4px; cursor: grab; text-align: left; font-weight: 600 !important; font-size: 11.5px; min-width: 0; box-shadow: none }
+.txg.pl .txg-tiles .txg-tile-btn:hover { background: #eceeee }
+.txg-tile-btn .txg-ico, .txg-tile-btn .txg-ico svg { width: 22px; height: 22px }
+.txg-tile-btn span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
+
+/* SPL editor */
+.txg-spl { display: flex; flex-direction: column; gap: 6px; background: #fff; border: 1.5px solid #596066; border-radius: 8px; padding: 8px }
+.txg-spl textarea { width: 100%; min-height: 110px; font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; padding: 7px; border: 1.5px solid #596066; border-radius: 6px; background: #fbfbfa; color: #141619; resize: vertical }
+.txg-spl-err { color: #8c1d18; font-size: 12px; font-weight: 600 }
+.txg-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px }
+
+@container (max-width: 440px) {
+  .txg-head { gap: 4px }
+  .txg.pl .txg-head .txg-play .txg-play-lbl { display: none }
+  .txg.pl .txg-head .txg-mode-btn { padding: 0 7px !important; font-size: 11px }
+  .txg.pl .txg-head .txg-go { padding: 0 10px !important }
+  .txg-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+@media (max-width: 540px) {
+  .txg-head { gap: 4px }
+  .txg.pl .txg-head .txg-play .txg-play-lbl { display: none }
+  .txg.pl .txg-head .txg-prog-btn, .txg.pl .txg-head .txg-mode-btn, .txg.pl .txg-head .txg-play, .txg.pl .txg-head .txg-go, .txg.pl .txg-head .txg-close { min-height: 44px }
+  .txg.pl .txg-head .txg-mode-btn { padding: 0 7px !important; font-size: 11px }
+  .txg.pl .txg-head .txg-go { padding: 0 10px !important }
+  .txg-grid-wrap { padding: 6px }
+  .txg-short { display: none }
+  .txg-mini { height: 10px }
+  .txg-ico, .txg-ico svg { width: 26px; height: 26px }
   .txg-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) }
   .txg-params { grid-template-columns: 1fr }
 }
 @media (pointer: coarse) {
-  .txg .pl-b, .txg-fam-btn, .txg-act, .txg-tile-btn { min-height: 44px; min-width: 44px }
+  .txg.pl .txg-fams .txg-fam-btn, .txg.pl .txg-tiles .txg-tile-btn, .txg.pl .txg-insp .txg-icobtn, .txg.pl .txg-presets .pl-b { min-height: 44px }
+  .txg.pl .txg-insp .txg-icobtn { min-width: 44px }
 }
 @media (prefers-reduced-motion: reduce) {
   .txg, .txg * { transition: none !important; animation: none !important }
 }
 `;
-  document.head.append(s);
+  d.head.append(s);
+}
+
+/** Look up icon definition from S88Icons (loaded via S88Icons.set()) or window.S88IconSvgs. */
+function iconDataOf(/** @type {string} */ name) {
+  if (cachedIcons && cachedIcons[name]) return cachedIcons[name];
+  const box = W.S88IconSvgs;
+  if (!box) return null;
+  return (box.icons && box.icons[name]) || box[name] || null;
 }
 
 /** Render a drawn SVG icon from S88IconSvgs (24x24) as an inline <svg> element. */
@@ -110,14 +208,17 @@ function makeIconSvg(/** @type {string} */ name, /** @type {string} */ accentCol
   el.setAttribute('stroke', 'currentColor');
   el.setAttribute('stroke-linecap', 'round');
   el.setAttribute('stroke-linejoin', 'round');
-  const data = W.S88IconSvgs && W.S88IconSvgs[name];
+  const data = iconDataOf(name);
   if (!data || !Array.isArray(data.p)) {
-    const r = document.createElementNS(SVG_NS, 'rect');
-    r.setAttribute('x', '5'); r.setAttribute('y', '5'); r.setAttribute('width', '14'); r.setAttribute('height', '14'); r.setAttribute('rx', '3');
-    el.append(r);
+    // Fallback crisp icon while kit/iconsvg.js is fetching (never an empty mystery box)
+    const p = document.createElementNS(SVG_NS, 'path');
+    p.setAttribute('d', 'M4 15L9 9L14 13L20 7');
+    p.setAttribute('stroke', accentColor || 'currentColor');
+    p.setAttribute('stroke-width', '2.2');
+    el.append(p);
     return el;
   }
-  const acc = accentColor || data.a || '#1d5bff';
+  const acc = accentColor || data.a || '#1448d6';
   const pal = data.c || [];
   const colorOf = (/** @type {number} */ code) => code === 0 ? 'none' : code === 1 ? 'currentColor' : code === 2 ? acc : (pal[code - 3] || acc);
   for (const op of data.p) {
@@ -126,7 +227,8 @@ function makeIconSvg(/** @type {string} */ name, /** @type {string} */ accentCol
     p.setAttribute('fill', colorOf(op[1]));
     p.setAttribute('stroke', colorOf(op[2]));
     p.setAttribute('stroke-width', String(op[3] || 2));
-    if (op[4] != null && op[4] < 1) p.setAttribute('opacity', String(op[4]));
+    // Ensure faint "before" traces still clear 3:1 contrast at arm's length
+    if (op[4] != null && op[4] < 1) p.setAttribute('opacity', String(Math.max(0.55, op[4])));
     if (op[5]) p.setAttribute('fill-rule', 'evenodd');
     el.append(p);
   }
@@ -136,13 +238,13 @@ function makeIconSvg(/** @type {string} */ name, /** @type {string} */ accentCol
 /** Render a mini piano-roll SVG of the notes after a tile, in its family color. */
 function makeMiniRoll(/** @type {any[]} */ notes, /** @type {string} */ color) {
   const svg = document.createElementNS(SVG_NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 100 28');
+  svg.setAttribute('viewBox', '0 0 60 12');
   svg.setAttribute('preserveAspectRatio', 'none');
   svg.setAttribute('aria-hidden', 'true');
   if (!notes || !notes.length) {
     const ln = document.createElementNS(SVG_NS, 'line');
-    ln.setAttribute('x1', '8'); ln.setAttribute('y1', '14'); ln.setAttribute('x2', '92'); ln.setAttribute('y2', '14');
-    ln.setAttribute('stroke', '#b4b7b9'); ln.setAttribute('stroke-width', '1.2'); ln.setAttribute('stroke-dasharray', '3 3');
+    ln.setAttribute('x1', '5'); ln.setAttribute('y1', '6'); ln.setAttribute('x2', '55'); ln.setAttribute('y2', '6');
+    ln.setAttribute('stroke', '#7c848a'); ln.setAttribute('stroke-width', '1'); ln.setAttribute('stroke-dasharray', '3 3');
     svg.append(ln);
     return svg;
   }
@@ -150,19 +252,19 @@ function makeMiniRoll(/** @type {any[]} */ notes, /** @type {string} */ color) {
   const maxE = Math.max(minS + 8, ...notes.map(x => (x.s || 0) + (x.o || 0) / 100 + (x.l || 1)));
   const span = Math.max(1, maxE - minS);
   let lo = Math.min(...notes.map(x => x.n)), hi = Math.max(...notes.map(x => x.n));
-  if (hi - lo < 12) { const mid = (lo + hi) / 2; lo = mid - 6; hi = mid + 6; }
+  if (hi - lo < 10) { const mid = (lo + hi) / 2; lo = mid - 5; hi = mid + 5; }
   const pSpan = Math.max(1, hi - lo);
-  for (const x of notes.slice(0, 64)) {
+  for (const x of notes.slice(0, 48)) {
     const t = (x.s || 0) + (x.o || 0) / 100;
-    const rx = ((t - minS) / span) * 96 + 2;
-    const rw = Math.max(2.5, ((x.l || 1) / span) * 96);
-    const ry = 23 - ((x.n - lo) / pSpan) * 19;
+    const rx = ((t - minS) / span) * 56 + 2;
+    const rw = Math.max(2, ((x.l || 1) / span) * 56);
+    const ry = 9.5 - ((x.n - lo) / pSpan) * 7.5;
     const rect = document.createElementNS(SVG_NS, 'rect');
     rect.setAttribute('x', rx.toFixed(1));
     rect.setAttribute('y', ry.toFixed(1));
     rect.setAttribute('width', rw.toFixed(1));
-    rect.setAttribute('height', '3.2');
-    rect.setAttribute('rx', '1');
+    rect.setAttribute('height', '2.2');
+    rect.setAttribute('rx', '0.8');
     rect.setAttribute('fill', color || '#3d454d');
     svg.append(rect);
   }
@@ -188,10 +290,118 @@ function defaultHear(/** @type {any[]} */ notes) {
   }
 }
 
+/** Compact short label for square tile face (full name is in inspector, title, aria-label, and tray). */
+function shortLabel(/** @type {string} */ tileId, /** @type {any} */ cell) {
+  if (tileId === 'codetta' && cell?.params?.target === 'cadence') return 'Cadence';
+  if (tileId === 'counterpoint' && cell?.params?.style === 'free') return 'Free CP';
+  if (tileId === 'counterpoint') return 'Counter';
+  if (tileId === 'voice' && cell?.params?.voice) return ['Voice', 'Soprano', 'Alto', 'Tenor', 'Bass'][cell.params.voice] || 'Voice';
+  const map = /** @type {Record<string, string>} */ ({
+    transpose: 'Shift', invert: 'Invert', mirror: 'Mirror', octave: 'Octave', fold: 'Fold',
+    answer: 'Answer', snap: 'Snap', widen: 'Widen', reverse: 'Reverse', augment: 'Slower',
+    diminish: 'Faster', rotate: 'Rotate', shift: 'Delay', repeat: 'Repeat', quantize: 'Grid',
+    swing: 'Swing', stretto: 'Stretto', humanize: 'Human', legato: 'Legato', euclid: 'Euclid',
+    slice: 'Slice', thin: 'Thin', fill: 'Fill', ornament: 'Ornam.', sequence: 'Seq.',
+    rhythmMap: 'Rhythm', arpeggiate: 'Arp', dynamics: 'Dynam.', codetta: 'Codetta',
+    copyVoice: 'Copy V', harmonize: 'Harm.', voicing: 'Voicing', bass: 'Bass',
+    every: 'Every', onBar: 'On bar', chance: 'Chance', filter: 'Filter', byVoice: 'Voice',
+    life: 'Life', split: 'Split', join: 'Join', loop: 'Loop', program: 'Prog.', sticky: 'Sticky',
+  });
+  return map[tileId] || msg('tx-tile-' + tileId);
+}
+
+/** Build the crisp SVG branch & flow connection overlay for the 2D grid. */
+function makeWiresSvg(/** @type {any} */ prog, /** @type {any} */ lastResult, /** @type {number} */ cellSz, /** @type {number} */ colGap, /** @type {number} */ rowGap, /** @type {number} */ lblW) {
+  const cols = prog.cols, rows = prog.rows;
+  const stepX = cellSz + colGap;
+  const stepY = cellSz + rowGap;
+  const totalW = lblW + cols * cellSz + Math.max(0, cols - 1) * colGap;
+  const totalH = rows * cellSz + Math.max(0, rows - 1) * rowGap;
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('class', 'txg-wires');
+  svg.setAttribute('viewBox', '0 0 ' + totalW + ' ' + totalH);
+  svg.setAttribute('aria-hidden', 'true');
+
+  const cx = (/** @type {number} */ c) => lblW + c * stepX + cellSz / 2;
+  const cy = (/** @type {number} */ r) => r * stepY + cellSz / 2;
+  const byPos = new Map((prog.cells || []).map((/** @type {any} */ x) => [x.r + ':' + x.c, x]));
+
+  const addLine = (/** @type {number} */ x1, /** @type {number} */ y1, /** @type {number} */ x2, /** @type {number} */ y2, /** @type {string} */ stroke, /** @type {boolean} */ arrow, /** @type {string} */ dir) => {
+    const ln = document.createElementNS(SVG_NS, 'line');
+    ln.setAttribute('x1', x1.toFixed(1)); ln.setAttribute('y1', y1.toFixed(1));
+    ln.setAttribute('x2', x2.toFixed(1)); ln.setAttribute('y2', y2.toFixed(1));
+    ln.setAttribute('stroke', stroke); ln.setAttribute('stroke-width', '2.5');
+    ln.setAttribute('stroke-linecap', 'round');
+    svg.append(ln);
+    if (arrow) {
+      const p = document.createElementNS(SVG_NS, 'path');
+      let d = '';
+      if (dir === 'r') d = `M${(x2 - 5).toFixed(1)} ${(y2 - 3.5).toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}L${(x2 - 5).toFixed(1)} ${(y2 + 3.5).toFixed(1)}`;
+      else if (dir === 'd') d = `M${(x2 - 4).toFixed(1)} ${(y2 - 5).toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}L${(x2 + 4).toFixed(1)} ${(y2 - 5).toFixed(1)}`;
+      else if (dir === 'u') d = `M${(x2 - 4).toFixed(1)} ${(y2 + 5).toFixed(1)}L${x2.toFixed(1)} ${y2.toFixed(1)}L${(x2 + 4).toFixed(1)} ${(y2 + 5).toFixed(1)}`;
+      p.setAttribute('d', d);
+      p.setAttribute('fill', 'none');
+      p.setAttribute('stroke', stroke);
+      p.setAttribute('stroke-width', '2.2');
+      p.setAttribute('stroke-linecap', 'round');
+      p.setAttribute('stroke-linejoin', 'round');
+      svg.append(p);
+    }
+  };
+
+  // Determine which rows are active (receive input from row 0 or a branch down) and up to which column
+  /** @type {boolean[][]} */
+  const active = Array.from({ length: rows }, () => Array(cols).fill(false));
+  for (let c = 0; c < cols; ++c) {
+    for (let r = 0; r < rows; ++r) {
+      const cell = byPos.get(r + ':' + c);
+      const fromLeft = c === 0 ? r === 0 : (active[r][c - 1] && !byPos.get(r + ':' + (c - 1))?.up);
+      const fromAbove = r > 0 && active[r - 1][c] && (byPos.get((r - 1) + ':' + c)?.down || byPos.get((r - 1) + ':' + c)?.tile === 'split');
+      const hasTrace = (lastResult?.trace?.[r]?.[c]?.length || 0) > 0;
+      active[r][c] = !!(fromLeft || fromAbove || hasTrace);
+    }
+  }
+
+  for (let r = 0; r < rows; ++r) {
+    // Find last occupied column on row r so horizontal flow lines reach cleanly across empty passthrough cells
+    let lastUsedC = -1;
+    for (let c = 0; c < cols; ++c) if (byPos.get(r + ':' + c)) lastUsedC = c;
+    for (let c = 0; c < cols; ++c) {
+      const cell = byPos.get(r + ':' + c);
+      // Horizontal flow right
+      if (c < cols - 1 && active[r][c] && !cell?.up && (c < lastUsedC || byPos.get(r + ':' + (c + 1)))) {
+        const nextCell = byPos.get(r + ':' + (c + 1));
+        const x1 = cx(c) + cellSz / 2 - 1;
+        const x2 = cx(c + 1) - cellSz / 2 + 1;
+        addLine(x1, cy(r), x2, cy(r), '#3d454d', !!nextCell, 'r');
+        // If current cell is empty passthrough, draw a continuous horizontal line straight through its center
+        if (!cell) {
+          addLine(cx(c) - cellSz / 2, cy(r), cx(c) + cellSz / 2, cy(r), '#596066', false, 'r');
+        }
+      } else if (!cell && active[r][c] && c < lastUsedC) {
+        addLine(cx(c) - cellSz / 2, cy(r), cx(c) + cellSz / 2, cy(r), '#596066', false, 'r');
+      }
+      // Downward branch fork
+      if ((cell?.down || cell?.tile === 'split') && r < rows - 1) {
+        const y1 = cy(r) + cellSz / 2 - 1;
+        const y2 = cy(r + 1) - cellSz / 2 + 1;
+        addLine(cx(c), y1, cx(c), y2, '#1448d6', true, 'd');
+      }
+      // Upward join
+      if (cell?.up && r > 0) {
+        const y1 = cy(r) - cellSz / 2 + 1;
+        const y2 = cy(r - 1) + cellSz / 2 - 1;
+        addLine(cx(c), y1, cx(c), y2, '#116638', true, 'u');
+      }
+    }
+  }
+  return svg;
+}
+
 /** Mount the shared Transform Grid editor inside `host`.
  * @param {HTMLElement} host @param {any} [opts] */
 function mount(host, opts = {}) {
-  ensureStyle();
+  ensureStyle(host?.ownerDocument);
   const T = W.S88Transforms;
   const TT = W.S88TransformTiles;
   const P = W.S88Plain;
@@ -204,29 +414,43 @@ function mount(host, opts = {}) {
   let live = opts.live !== undefined ? !!opts.live : (prog.live !== false);
   let selR = 0, selC = 0;
   let activeFam = isDrumCtx ? 'time' : 'pitch';
+  let menuOpen = false;
   let splOpen = false;
   let splErr = '';
+  let saveNameDraft = prog.name || '';
   /** @type {{ r: number, c: number } | null} */
   let dragFrom = null;
   let lastResult = /** @type {any} */ (null);
 
   const rootEl = h('div', { class: 'txg pl', 'data-k': 'transform-toolkit' });
   const headEl = h('div', { class: 'txg-head' });
-  const presetEl = h('div', { class: 'txg-presets', role: 'toolbar', 'aria-label': msg('tx-presets') });
+  const drawerEl = h('div', { class: 'txg-drawer', hidden: true });
   const statusEl = h('div', { class: 'txg-status', role: 'status', 'aria-live': 'polite' });
   const gridWrap = h('div', { class: 'txg-grid-wrap' });
   const inspEl = h('div', { class: 'txg-insp', 'aria-label': msg('tx-inspector') });
   const trayEl = h('div', { class: 'txg-tray', 'aria-label': msg('tx-tray') });
   const splEl = h('div', { class: 'txg-spl', hidden: true });
-  rootEl.append(headEl, presetEl, statusEl, gridWrap, inspEl, trayEl, splEl);
+  rootEl.append(headEl, drawerEl, statusEl, gridWrap, inspEl, trayEl, splEl);
   host.replaceChildren(rootEl);
+
+  const onIconsArrived = () => {
+    if (!rootEl.isConnected) { iconListeners.delete(onIconsArrived); return; }
+    renderGrid();
+    renderInspector();
+    renderTray();
+  };
+  ensureIconsReady(onIconsArrived);
+
+  function isEmptySource() {
+    return !opts.allowEmptyApply && getSource().length === 0;
+  }
 
   function evaluate(notifyPreview = true) {
     const src = getSource();
     const ctx = getCtx();
     lastResult = T.run(prog, src, ctx);
     if (W.S88App?.transforms) W.S88App.transforms.current = prog;
-    if (notifyPreview && typeof opts.onPreview === 'function') {
+    if (notifyPreview && src.length > 0 && typeof opts.onPreview === 'function') {
       opts.onPreview(lastResult, prog, { live });
     }
     return lastResult;
@@ -240,6 +464,7 @@ function mount(host, opts = {}) {
 
   function setProgram(/** @type {any} */ next, notify = true) {
     prog = T.normalize(next);
+    saveNameDraft = prog.name || '';
     selR = Math.min(selR, prog.rows - 1);
     selC = Math.min(selC, prog.cols - 1);
     evaluate(notify);
@@ -248,82 +473,96 @@ function mount(host, opts = {}) {
 
   function placeTileAtSelected(/** @type {string} */ tileId) {
     setProgram(T.addTile(prog, selR, selC, tileId));
-    // Advance selection right when placing into a non-branch cell so tapping a sequence feels effortless
     if (tileId !== 'split' && selC + 1 < prog.cols && !T.cellAt(prog, selR, selC + 1)) {
       selC += 1;
       render();
     }
   }
 
-  function renderHeader() {
-    const badge = h('span', { class: 'txg-badge ' + (live ? 'live' : 'written') },
-      h('i', { 'aria-hidden': 'true' }),
-      live ? msg('tx-following') : msg('tx-baked'));
-    const title = h('div', { class: 'txg-title' },
-      h('span', null, prog.name || msg('tx-title')),
-      badge);
+  function playAll() {
+    if (isEmptySource()) return;
+    if (typeof opts.onPlay === 'function') opts.onPlay(lastResult, prog);
+    else if (W.S88C?.exec) W.S88C.exec('transport.play');
+    else defaultHear(lastResult?.notes || []);
+  }
 
-    const modeChoice = P.choice(msg('tx-live'), [
-      ['live', msg('tx-live')],
-      ['written', msg('tx-written')],
-    ], live ? 'live' : 'written', (/** @type {string} */ v) => {
-      live = v === 'live';
-      prog = { ...prog, live };
-      evaluate(true);
-      render();
-    });
+  function renderHeader() {
+    const emptySrc = isEmptySource();
+    const progBtn = h('button', {
+      type: 'button',
+      class: 'pl-b txg-prog-btn',
+      'data-k': 'tx-menu',
+      'aria-expanded': String(menuOpen),
+      'aria-haspopup': 'true',
+      title: msg('tx-presets'),
+      onclick: () => { menuOpen = !menuOpen; renderHeader(); renderDrawer(); },
+    },
+      h('span', { class: 'txg-prog-name' }, prog.name || msg('tx-title')),
+      h('span', { class: 'txg-chev', 'aria-hidden': 'true' }, menuOpen ? '▴' : '▾'));
+
+    // Single unified Live / Write out choice (says in the picture which it is, and switches in one tap)
+    const modeBtn = h('button', {
+      type: 'button',
+      class: 'pl-b txg-mode-btn',
+      'data-k': 'tx-mode',
+      'data-mode': live ? 'live' : 'written',
+      'aria-pressed': String(live),
+      title: live ? msg('tx-live-tip') : msg('tx-written-tip'),
+      onclick: () => {
+        live = !live;
+        prog = { ...prog, live };
+        evaluate(true);
+        renderHeader();
+      },
+    },
+      h('span', { class: 'txg-dot', 'aria-hidden': 'true' }),
+      live ? msg('tx-live') : msg('tx-write-out'));
+
+    const playBtn = h('button', {
+      type: 'button',
+      class: 'pl-b txg-play',
+      'data-k': 'tx-play',
+      'aria-label': msg('tx-play'),
+      title: msg('tx-play'),
+      disabled: emptySrc,
+      onclick: playAll,
+    }, P.icon('play', 14), h('span', { class: 'txg-play-lbl' }, msg('tx-play')));
 
     const applyBtn = h('button', {
       type: 'button',
       class: 'pl-b txg-go',
       'data-k': 'tx-apply',
+      disabled: emptySrc,
       onclick: () => {
+        if (emptySrc) return;
         evaluate(false);
-        if (typeof opts.onApply === 'function') opts.onApply(prog, { live, result: lastResult });
+        if (!live && opts.canWriteOut && typeof opts.onWriteOut === 'function' && typeof opts.onApply !== 'function') {
+          opts.onWriteOut(prog);
+        } else if (typeof opts.onApply === 'function') {
+          opts.onApply(prog, { live, result: lastResult });
+        }
       },
     }, msg('tx-apply'));
 
-    const writeOutBtn = h('button', {
-      type: 'button',
-      class: 'pl-b',
-      'data-k': 'tx-write-out',
-      hidden: !opts.canWriteOut && !live,
-      onclick: () => {
-        live = false;
-        prog = { ...prog, live: false };
-        if (typeof opts.onWriteOut === 'function') opts.onWriteOut(prog);
-        render();
-      },
-    }, msg('tx-write-out'));
-
-    const saveBtn = h('button', {
-      type: 'button',
-      class: 'pl-b',
-      'data-k': 'tx-save',
-      onclick: () => {
-        if (W.S88C) W.S88C.exec('transform.save', { name: prog.name, program: prog });
-        renderPresets();
-      },
-    }, msg('tx-save'));
-
-    const splBtn = h('button', {
-      type: 'button',
-      class: 'pl-b',
-      'data-k': 'tx-spl',
-      'aria-pressed': String(splOpen),
-      onclick: () => { splOpen = !splOpen; splErr = ''; renderSpl(); renderHeader(); },
-    }, msg('tx-spl'));
-
-    const bar = h('div', { class: 'txg-bar' }, modeChoice, applyBtn, writeOutBtn, saveBtn, splBtn);
+    const items = [progBtn, modeBtn, playBtn, applyBtn];
     if (typeof opts.onClose === 'function') {
-      bar.append(h('button', { type: 'button', class: 'pl-b', 'data-k': 'tx-close', onclick: opts.onClose }, msg('tx-cancel')));
+      items.push(h('button', {
+        type: 'button',
+        class: 'pl-b txg-close',
+        'data-k': 'tx-close',
+        'aria-label': msg('tx-cancel'),
+        title: msg('tx-cancel'),
+        onclick: opts.onClose,
+      }, P.icon('close', 14)));
     }
-    headEl.replaceChildren(title, bar);
+    headEl.replaceChildren(...items);
   }
 
-  function renderPresets() {
+  function renderDrawer() {
+    drawerEl.hidden = !menuOpen;
+    if (!menuOpen) return;
     const all = W.S88App?.transforms?.allPrograms ? W.S88App.transforms.allPrograms(W.S88?.song) : T.PRESETS;
-    const btns = all.map((/** @type {any} */ p) => h('button', {
+    const presetBtns = all.map((/** @type {any} */ p) => h('button', {
       type: 'button',
       class: 'pl-b',
       'data-k': 'tx-preset-' + p.id,
@@ -331,53 +570,146 @@ function mount(host, opts = {}) {
       title: p.about || p.name,
       onclick: () => {
         selR = 0; selC = 0;
+        menuOpen = false;
         setProgram(p, true);
       },
     }, p.name));
-    btns.push(h('button', {
+    presetBtns.push(h('button', {
       type: 'button',
       class: 'pl-b',
       'data-k': 'tx-new',
       onclick: () => {
         selR = 0; selC = 0;
+        menuOpen = false;
         setProgram(T.empty(msg('tx-new'), 2, 4), true);
       },
     }, '+ ' + msg('tx-new')));
-    presetEl.replaceChildren(...btns);
+
+    const nameInput = h('input', {
+      type: 'text',
+      'data-k': 'tx-name-input',
+      'aria-label': msg('tx-name'),
+      placeholder: msg('tx-name'),
+      value: saveNameDraft,
+      oninput: (/** @type {any} */ e) => { saveNameDraft = e.target.value; },
+      onkeydown: (/** @type {KeyboardEvent} */ e) => {
+        e.stopPropagation();
+        if (e.key === 'Enter') { e.preventDefault(); doSave(); }
+      },
+    });
+    const doSave = () => {
+      const cleanName = (saveNameDraft || prog.name || 'Transform').trim();
+      const id = 'tx-' + cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+      const toSave = T.normalize({ ...prog, id: id || prog.id, name: cleanName });
+      prog = toSave;
+      saveNameDraft = cleanName;
+      if (W.S88C) W.S88C.exec('transform.save', { id: toSave.id, name: cleanName, program: toSave });
+      renderHeader();
+      renderDrawer();
+    };
+    const saveBtn = h('button', {
+      type: 'button',
+      class: 'pl-b',
+      'data-k': 'tx-save',
+      onclick: doSave,
+    }, msg('tx-save'));
+
+    const splBtn = h('button', {
+      type: 'button',
+      class: 'pl-b',
+      'data-k': 'tx-spl',
+      'aria-pressed': String(splOpen),
+      onclick: () => { splOpen = !splOpen; splErr = ''; renderSpl(); renderDrawer(); },
+    }, msg('tx-spl'));
+
+    const seedRange = P.range({
+      label: msg('tx-seed'),
+      min: 1,
+      max: 99,
+      step: 1,
+      def: 1,
+      value: prog.seed || 1,
+      color: '#3d454d',
+      set: (/** @type {number} */ v) => setProgram({ ...prog, seed: Math.round(v) }, true),
+    });
+
+    drawerEl.replaceChildren(
+      h('div', { class: 'txg-presets', role: 'toolbar', 'aria-label': msg('tx-presets') }, ...presetBtns),
+      h('div', { class: 'txg-save-row' }, nameInput, saveBtn, splBtn),
+      seedRange,
+    );
   }
 
   function renderStatus() {
+    if (isEmptySource()) {
+      statusEl.className = 'txg-status empty';
+      statusEl.textContent = msg('tx-no-notes');
+      return;
+    }
     const r = lastResult;
     if (!r) { statusEl.textContent = ''; return; }
     const ck = r.check || { ok: true, issues: [], stats: { voices: 1 } };
     const voices = ck.stats?.voices || 1;
     statusEl.className = 'txg-status ' + (voices > 1 ? (ck.ok ? 'ok' : 'warn') : '');
+    const keyTag = r.keyInfo?.inferred
+      ? (' · ' + KEY_NAMES[((r.keyInfo.key % 12) + 12) % 12] + (String(r.keyInfo.scale).toUpperCase().includes('MIN') ? ' minor' : ' major'))
+      : '';
     const noteText = msg('tx-cell-notes', { count: r.notes.length });
     if (voices > 1) {
-      statusEl.textContent = (ck.ok ? msg('tx-voices-ok', { voices }) : msg('tx-voices-issues', { voices, count: ck.issues.length })) + ' - ' + noteText;
+      statusEl.textContent = (ck.ok ? msg('tx-voices-ok', { voices }) : msg('tx-voices-issues', { voices, count: ck.issues.length })) + keyTag + ' · ' + noteText;
     } else {
-      statusEl.textContent = noteText;
+      statusEl.textContent = noteText + keyTag;
     }
   }
 
   function renderGrid() {
-    const grid = h('div', {
-      class: 'txg-grid',
+    const narrow = typeof window !== 'undefined' && window.innerWidth <= 540;
+    const cols = prog.cols, rows = prog.rows;
+    const hasVoices = rows > 1 && prog.cells.some(x => x.tile === 'voice');
+    const lblW = hasVoices ? (narrow ? 14 : 18) : 0;
+    const colGap = narrow ? 7 : 12;
+    const rowGap = narrow ? 12 : 10;
+    // Choose crisp square cell size so 6 columns fit 100% inside 390px phone (>= 44px touch target) and 1360x860 desktop with zero scrolling
+    const cellSz = narrow ? Math.max(44, Math.min(48, Math.floor((336 - lblW - (cols - 1) * colGap) / Math.max(4, cols)))) : 58;
+
+    const board = h('div', {
+      class: 'txg-board',
       role: 'grid',
       'aria-label': msg('tx-grid'),
-      'aria-rowcount': String(prog.rows),
-      'aria-colcount': String(prog.cols),
-      style: { gridTemplateColumns: 'repeat(' + prog.cols + ', minmax(0, 1fr))' },
+      'aria-rowcount': String(rows),
+      'aria-colcount': String(cols),
+      style: {
+        'grid-template-columns': 'repeat(' + cols + ', ' + cellSz + 'px)',
+        'grid-template-rows': 'repeat(' + rows + ', ' + cellSz + 'px)',
+        '--tx-sz': cellSz + 'px',
+        '--tx-cgap': colGap + 'px',
+        '--tx-rgap': rowGap + 'px',
+        '--tx-lbl': lblW + 'px',
+      },
     });
 
-    for (let r = 0; r < prog.rows; ++r) {
+    board.append(makeWiresSvg(prog, lastResult, cellSz, colGap, rowGap, lblW));
+
+    // Row voice labels (S, A, T, B or 1..4)
+    if (hasVoices) {
+      for (let r = 0; r < rows; ++r) {
+        const y = r * (cellSz + rowGap) + cellSz / 2 - 6;
+        board.append(h('span', {
+          class: 'txg-rlbl',
+          'aria-hidden': 'true',
+          style: { top: y + 'px' },
+        }, VOICE_SHORT[r] || String(r + 1)));
+      }
+    }
+
+    for (let r = 0; r < rows; ++r) {
       const rowEl = h('div', { class: 'txg-row', role: 'row', 'aria-rowindex': String(r + 1) });
-      for (let c = 0; c < prog.cols; ++c) {
+      for (let c = 0; c < cols; ++c) {
         const cell = T.cellAt(prog, r, c);
         const tile = cell && cell.tile ? TT.get(cell.tile) : null;
         const notesAfter = lastResult?.trace?.[r]?.[c] || [];
         const isSel = r === selR && c === selC;
-        const tileName = tile ? msg('tx-tile-' + tile.id) : '';
+        const tileName = tile ? (cell?.tile === 'codetta' && cell?.params?.target === 'cadence' ? 'Cadence' : msg('tx-tile-' + tile.id)) : '';
         const ariaParts = tile
           ? [msg('tx-cell-label', { name: tileName, row: r + 1, col: c + 1 }), msg('tx-cell-notes', { count: notesAfter.length })]
           : [msg('tx-empty-cell', { row: r + 1, col: c + 1 })];
@@ -394,6 +726,7 @@ function mount(host, opts = {}) {
           'aria-colindex': String(c + 1),
           'aria-selected': String(isSel),
           'aria-label': ariaParts.join(', '),
+          title: tile ? tileName : msg('tx-empty-cell', { row: r + 1, col: c + 1 }),
           'data-r': String(r),
           'data-c': String(c),
           draggable: tile ? 'true' : 'false',
@@ -438,57 +771,43 @@ function mount(host, opts = {}) {
         });
 
         if (tile) {
-          const ico = h('span', { class: 'txg-ico' }, makeIconSvg(tile.icon, tile.color));
-          const top = h('div', { class: 'txg-cell-top' }, ico, h('span', { class: 'txg-name', title: tileName }, tileName));
-          const mini = h('div', { class: 'txg-mini' }, makeMiniRoll(notesAfter, tile.color));
-          const acts = h('div', { class: 'txg-cell-acts' },
-            cell?.bypass ? h('span', { class: 'txg-state-tag' }, msg('tx-cell-bypassed')) : null,
-            cell?.mute ? h('span', { class: 'txg-state-tag' }, msg('tx-cell-muted')) : null,
-            h('button', {
-              type: 'button', class: 'txg-act', 'aria-label': msg('tx-bypass') + ' ' + tileName,
-              'aria-pressed': String(!!cell?.bypass), title: msg('tx-bypass'),
-              onclick: (/** @type {Event} */ e) => { e.stopPropagation(); setProgram(T.setTile(prog, r, c, { bypass: !cell?.bypass })); },
-            }, 'B'),
-            h('button', {
-              type: 'button', class: 'txg-act', 'aria-label': msg('tx-mute') + ' ' + tileName,
-              'aria-pressed': String(!!cell?.mute), title: msg('tx-mute'),
-              onclick: (/** @type {Event} */ e) => { e.stopPropagation(); setProgram(T.setTile(prog, r, c, { mute: !cell?.mute })); },
-            }, 'M'));
-          cellEl.append(top, mini, acts);
+          cellEl.append(
+            h('span', { class: 'txg-ico' }, makeIconSvg(tile.icon, tile.color)),
+            h('span', { class: 'txg-short' }, shortLabel(tile.id, cell)),
+            h('div', { class: 'txg-mini' }, makeMiniRoll(notesAfter, tile.color)),
+          );
+          if (cell?.mute) {
+            cellEl.append(h('span', { class: 'txg-mark', title: msg('tx-cell-muted') }, makeIconSvg('mixMute', '#ff8080')));
+          } else if (cell?.bypass) {
+            cellEl.append(h('span', { class: 'txg-mark', title: msg('tx-cell-bypassed') }, makeIconSvg('mixBypass', '#ffffff')));
+          }
         } else {
-          cellEl.append(h('span', { style: { fontSize: '11px', fontWeight: '600' } }, cell?.up ? msg('tx-join') : '+'));
+          cellEl.append(h('span', { style: { 'font-size': '13px', 'font-weight': '700' } }, cell?.up ? '↑' : '+'));
         }
-
-        // Visual neighbor flow connectors (no free wires)
-        if (c < prog.cols - 1 && notesAfter.length > 0 && !cell?.up) {
-          cellEl.append(h('span', { class: 'txg-conn-r', 'aria-hidden': 'true' }));
-        }
-        if ((cell?.down || cell?.tile === 'split') && r < prog.rows - 1) {
-          cellEl.append(h('span', { class: 'txg-conn-d', 'aria-hidden': 'true' }));
-        }
-        if (cell?.up && r > 0) {
-          cellEl.append(h('span', { class: 'txg-conn-u', 'aria-hidden': 'true' }));
-        }
-
         rowEl.append(cellEl);
       }
-      grid.append(rowEl);
+      board.append(rowEl);
     }
 
-    const ctrl = h('div', { class: 'txg-grid-ctrl' },
-      h('button', {
-        type: 'button', class: 'pl-b', disabled: prog.rows >= 8,
+    const footBtns = [];
+    if (prog.rows < 8) {
+      footBtns.push(h('button', {
+        type: 'button',
+        class: 'pl-b txg-edge-btn',
+        'aria-label': msg('tx-add-row'),
         onclick: () => setProgram({ ...prog, rows: Math.min(8, prog.rows + 1) }, false),
-      }, '+ ' + msg('tx-add-row')),
-      h('button', {
-        type: 'button', class: 'pl-b', disabled: prog.cols >= 16,
+      }, '+ ' + msg('tx-add-row')));
+    }
+    if (prog.cols < 16) {
+      footBtns.push(h('button', {
+        type: 'button',
+        class: 'pl-b txg-edge-btn',
+        'aria-label': msg('tx-add-col'),
         onclick: () => setProgram({ ...prog, cols: Math.min(16, prog.cols + 1) }, false),
-      }, '+ ' + msg('tx-add-col')),
-      P.range({
-        label: msg('tx-seed'), min: 1, max: 99, step: 1, def: 1, value: prog.seed || 1,
-        on: (/** @type {number} */ v) => setProgram({ ...prog, seed: Math.round(v) }, true),
-      }));
-    gridWrap.replaceChildren(grid, ctrl);
+      }, '+ ' + msg('tx-add-col')));
+    }
+    const stage = h('div', { class: 'txg-stage' }, board, footBtns.length ? h('div', { class: 'txg-grid-foot' }, ...footBtns) : null);
+    gridWrap.replaceChildren(stage);
   }
 
   function focusCell(/** @type {number} */ r, /** @type {number} */ c) {
@@ -500,39 +819,62 @@ function mount(host, opts = {}) {
     const cell = T.cellAt(prog, selR, selC);
     const tile = cell && cell.tile ? TT.get(cell.tile) : null;
     if (!tile) {
-      inspEl.replaceChildren(h('div', { style: { color: '#4a4a44', fontSize: '12px' } }, msg('tx-select-tile')));
+      const acts = h('div', { class: 'txg-insp-head' },
+        h('span', { style: { color: '#3d454d', 'font-size': '12px', 'margin-inline-end': 'auto' } }, msg('tx-select-tile')),
+        selR > 0 ? h('button', {
+          type: 'button', class: 'pl-b txg-icobtn', 'aria-pressed': String(!!cell?.up),
+          onclick: () => setProgram(T.toggleJoin(prog, selR, selC)),
+        }, makeIconSvg('tx:join', '#116638'), msg('tx-join')) : null,
+      );
+      inspEl.replaceChildren(acts);
       return;
     }
-    const tileName = msg('tx-tile-' + tile.id);
+    const tileName = cell?.tile === 'codetta' && cell?.params?.target === 'cadence' ? 'Cadence' : msg('tx-tile-' + tile.id);
+    // Bypass & Mute use drawn icons — shown ONLY on the chosen tile (never bare "B" or "M" letters!)
     const head = h('div', { class: 'txg-insp-head' },
       h('h4', null, h('span', { class: 'txg-ico' }, makeIconSvg(tile.icon, tile.color)), tileName),
-      h('button', { type: 'button', class: 'pl-b', onclick: () => hearCell(selR, selC) }, msg('tx-hear')),
       h('button', {
-        type: 'button', class: 'pl-b', 'aria-pressed': String(!!cell.bypass),
+        type: 'button', class: 'pl-b txg-icobtn', 'aria-label': msg('tx-hear'), title: msg('tx-hear'),
+        onclick: () => hearCell(selR, selC),
+      }, P.icon('play', 14)),
+      h('button', {
+        type: 'button', class: 'pl-b txg-icobtn', 'data-k': 'tx-bypass',
+        'aria-label': msg('tx-bypass'), title: msg('tx-bypass'), 'aria-pressed': String(!!cell.bypass),
         onclick: () => setProgram(T.setTile(prog, selR, selC, { bypass: !cell.bypass })),
-      }, msg('tx-bypass')),
+      }, makeIconSvg('mixBypass', cell.bypass ? '#ffffff' : '#141619')),
       h('button', {
-        type: 'button', class: 'pl-b', 'aria-pressed': String(!!cell.mute),
+        type: 'button', class: 'pl-b txg-icobtn', 'data-k': 'tx-mute',
+        'aria-label': msg('tx-mute'), title: msg('tx-mute'), 'aria-pressed': String(!!cell.mute),
         onclick: () => setProgram(T.setTile(prog, selR, selC, { mute: !cell.mute })),
-      }, msg('tx-mute')),
+      }, makeIconSvg('mixMute', cell.mute ? '#ff8080' : '#a8221b')),
       h('button', {
-        type: 'button', class: 'pl-b', 'aria-pressed': String(!!cell.down),
+        type: 'button', class: 'pl-b txg-icobtn', 'data-k': 'tx-branch',
+        'aria-label': msg('tx-branch'), title: msg('tx-branch'), 'aria-pressed': String(!!cell.down),
         onclick: () => setProgram(T.toggleBranch(prog, selR, selC)),
-      }, msg('tx-branch')),
+      }, makeIconSvg('tx:split', cell.down ? '#ffffff' : '#1448d6')),
       selR > 0 ? h('button', {
-        type: 'button', class: 'pl-b', 'aria-pressed': String(!!cell.up),
+        type: 'button', class: 'pl-b txg-icobtn', 'data-k': 'tx-join',
+        'aria-label': msg('tx-join'), title: msg('tx-join'), 'aria-pressed': String(!!cell.up),
         onclick: () => setProgram(T.toggleJoin(prog, selR, selC)),
-      }, msg('tx-join')) : null,
+      }, makeIconSvg('tx:join', cell.up ? '#ffffff' : '#116638')) : null,
       h('button', {
-        type: 'button', class: 'pl-b', style: { color: '#9a2417' },
+        type: 'button', class: 'pl-b txg-icobtn bad', 'data-k': 'tx-remove',
+        'aria-label': msg('tx-remove'), title: msg('tx-remove'),
         onclick: () => setProgram(T.removeTile(prog, selR, selC)),
-      }, msg('tx-remove')));
+      }, P.icon('bin', 14)));
 
     const paramsWrap = h('div', { class: 'txg-params' });
     const vals = TT.defaultsOf(tile.id, cell.params || {});
-    for (const pr of tile.params) {
+    // Render compact params first, wide (>= 4 choice) rows last so short params pack cleanly onto one row
+    const orderedParams = tile.params.slice().sort((a, b) => {
+      const aw = a.type === 'choice' && (a.choices || []).length >= 4 ? 1 : 0;
+      const bw = b.type === 'choice' && (b.choices || []).length >= 4 ? 1 : 0;
+      return aw - bw;
+    });
+    for (const pr of orderedParams) {
       const pLabel = msg('tx-param-' + pr.key);
       if (pr.type === 'int' || pr.type === 'num') {
+        const unit = pr.unit ? (' ' + pr.unit) : '';
         paramsWrap.append(P.range({
           label: pLabel,
           min: pr.min ?? 0,
@@ -540,9 +882,9 @@ function mount(host, opts = {}) {
           step: pr.step ?? 1,
           def: pr.def,
           value: vals[pr.key],
-          unit: pr.unit || '',
-          hue: tile.color,
-          on: (/** @type {number} */ v) => setProgram(T.setTile(prog, selR, selC, { key: pr.key, value: pr.type === 'int' ? Math.round(v) : v })),
+          color: tile.color,
+          format: (/** @type {number} */ v) => (pr.type === 'int' ? String(Math.round(v)) : String(Math.round(v * 100) / 100)) + unit,
+          set: (/** @type {number} */ v) => setProgram(T.setTile(prog, selR, selC, { key: pr.key, value: pr.type === 'int' ? Math.round(v) : v })),
         }));
       } else if (pr.type === 'choice') {
         const prettyChoice = (/** @type {any} */ ch) => {
@@ -558,7 +900,7 @@ function mount(host, opts = {}) {
             secondary: 'Branch', reverse: 'Reverse', rotate: 'Rotate',
             up: 'Up', down: 'Down', updown: 'Up and down', alberti: 'Alberti',
             cresc: 'Crescendo', dim: 'Diminuendo', arch: 'Arch', accent: 'Accent', flat: 'Flat',
-            auto: 'Auto', dominant: 'Dominant', tonic: 'Tonic',
+            auto: 'Auto', dominant: 'Dominant', tonic: 'Tonic', cadence: 'Cadence',
             soprano: 'Soprano', alto: 'Alto', tenor: 'Tenor', bass: 'Bass', free: 'Free',
             third: 'Third', sixth: 'Sixth', triad: 'Triad', custom: 'Custom',
             close: 'Close', open: 'Open', drop2: 'Drop 2', smooth: 'Smooth',
@@ -569,7 +911,7 @@ function mount(host, opts = {}) {
           return map[String(ch)] || String(ch);
         };
         const optsList = (pr.choices || []).map((/** @type {any} */ ch) => [ch, prettyChoice(ch)]);
-        paramsWrap.append(h('div', { class: 'txg-param-row' },
+        paramsWrap.append(h('div', { class: 'txg-param-row' + (optsList.length >= 4 ? ' wide' : '') },
           h('label', null, pLabel),
           P.choice(pLabel, optsList, vals[pr.key], (/** @type {any} */ v) => setProgram(T.setTile(prog, selR, selC, { key: pr.key, value: v })))));
       } else if (pr.type === 'bool') {
@@ -628,7 +970,7 @@ function mount(host, opts = {}) {
     const area = h('textarea', { 'aria-label': msg('tx-spl'), spellcheck: 'false' }, T.toSpl(prog));
     const errEl = h('div', { class: 'txg-spl-err' }, splErr);
     const loadBtn = h('button', {
-      type: 'button', class: 'pl-b txg-primary',
+      type: 'button', class: 'pl-b txg-go',
       onclick: () => {
         try {
           const parsed = T.fromSpl(area.value);
@@ -649,7 +991,7 @@ function mount(host, opts = {}) {
 
   function render() {
     renderHeader();
-    renderPresets();
+    renderDrawer();
     renderStatus();
     renderGrid();
     renderInspector();
@@ -666,7 +1008,7 @@ function mount(host, opts = {}) {
     getResult: () => lastResult,
     setProgram,
     refresh() { evaluate(false); render(); },
-    destroy() { host.replaceChildren(); },
+    destroy() { iconListeners.delete(onIconsArrived); host.replaceChildren(); },
   };
 }
 

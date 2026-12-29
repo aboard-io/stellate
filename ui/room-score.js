@@ -328,6 +328,18 @@ window.S88Rooms.made.score = async (el, g) => {
         doc.rests?.some(r => r.part === t));
       if (tryAll && written.length < 2) return false;
       if (written.length) selectedTracks = written;
+      // Keep linked multi-voice fugue/canon staves strictly in S -> A -> T -> B order
+      const satbOrder = new Map();
+      for (const lk of s.transformLinks || []) {
+        (lk?.targetTracks || []).forEach((ti, idx) => { if (!satbOrder.has(ti)) satbOrder.set(ti, idx); });
+      }
+      if (satbOrder.size) {
+        selectedTracks.sort((a, b) => {
+          const oa = satbOrder.has(a) ? satbOrder.get(a) : 100 + a;
+          const ob = satbOrder.has(b) ? satbOrder.get(b) : 100 + b;
+          return oa - ob;
+        });
+      }
     }
     const activeParts = selectedTracks.map(t => {
       const part = (doc.parts || []).find(p => p.trackIdx === t);
@@ -367,7 +379,9 @@ window.S88Rooms.made.score = async (el, g) => {
       const l = [head, ...window.S88Edits.handsOf(s, head)].filter(x => writes(x) && s.tracks[x].patterns.some(p => p.notes.length));
       return l.length ? l : [t];
     };
-    const keyed = p => KEYS.test(s.tracks[p.t].name + ' ' + (s.tracks[p.t].patch?.name || ''));
+    const isVocalPart = t => /^(soprano|alto|tenor|bass)$/i.test(String(s.tracks[t]?.name || '').trim()) ||
+      (s.transformLinks || []).some(lk => lk && (lk.sourceTrack === t || (lk.targetTracks || []).includes(t)));
+    const keyed = p => !isVocalPart(p.t) && KEYS.test(s.tracks[p.t].name + ' ' + (s.tracks[p.t].patch?.name || ''));
 
     const each = activeParts.flatMap(p => {
       const split = !p.isDrums && keyed(p) && together(p.t).length === 1 && Win.halves(p.notes);
@@ -1101,7 +1115,7 @@ window.S88Rooms.made.score = async (el, g) => {
   // ---- Transformation Toolkit Drawer (replaces legacy score-vary-* list; live engraved preview before accept)
   let txCtx = null;
   let txOpen = false;
-  const txHost = h('div', { class: 'rcard', 'data-k': 'score-tx-panel', hidden: true, style: { margin: '8px 12px', padding: '10px', maxWidth: '100%' } });
+  const txHost = h('div', { class: 'rcard sc-tx', 'data-k': 'score-tx-panel', hidden: true });
 
   function resolveTransformCtx() {
     if (st.phrase && st.phrase.fromBar <= st.phrase.toBar) {
@@ -1117,11 +1131,24 @@ window.S88Rooms.made.score = async (el, g) => {
     const bar = Math.max(4, Math.round((S().meter?.num || 4) * (16 / (S().meter?.den || 4))));
     const notes = pat?.notes || [];
     if (notes.length) {
+      const TT = window.S88TransformTiles;
+      if (TT?.detectSubjectBars) {
+        const det = TT.detectSubjectBars(notes, bar);
+        if (det.bars > 0) return { tracks: [trk], fromBar: det.fromBar, toBar: det.toBar };
+      }
       const maxS = Math.max(...notes.map(x => (x.s || 0) + (x.l || 1)));
       const toBar = Math.max(0, Math.min(3, Math.ceil(maxS / bar) - 1));
       return { tracks: [trk], fromBar: 0, toBar };
     }
-    return { tracks: [trk], fromBar: 0, toBar: 1 };
+    return { tracks: [trk], fromBar: 0, toBar: 0 };
+  }
+
+  function keepAllStaves() {
+    opening = false;
+    whose = JSON.stringify([S().id, S().name, S().tracks.map(tr => tr.name)]);
+    partChoice = { song: whose, t: -1 };
+    st.all = true;
+    st.on = new Set(players());
   }
 
   function closeTransform(restoreTrial = true) {
@@ -1154,8 +1181,12 @@ window.S88Rooms.made.score = async (el, g) => {
       canWriteOut: !!(link && link.live),
       sourceNotes: () => baseSnapshot,
       context: () => A.transforms.ctxOf(S(), t),
-      previewOnMount: true,
+      previewOnMount: baseSnapshot.length > 0,
+      onPlay() {
+        if (C?.exec) C.exec(g.playing() ? 'transport.stop' : 'transport.play');
+      },
       onPreview(result, prog, o) {
+        if (!baseSnapshot.length) return;
         const built = A.transforms.preview({
           program: prog,
           t,
@@ -1165,11 +1196,12 @@ window.S88Rooms.made.score = async (el, g) => {
           separateVoices: true,
         });
         if (built.ops.length) {
-          if (built.multiVoice) { st.all = true; st.on = new Set(players()); }
+          if (built.multiVoice) keepAllStaves();
           engrave();
         }
       },
       onApply(prog, o) {
+        if (!baseSnapshot.length) return;
         if (Doc?.tried) Doc.tried();
         const res = run('transform.apply', {
           program: prog,
@@ -1181,7 +1213,7 @@ window.S88Rooms.made.score = async (el, g) => {
         });
         if (res !== false) {
           const voices = res?.check?.stats?.voices || 1;
-          if (voices > 1) { st.all = true; st.on = new Set(players()); }
+          if (voices > 1) keepAllStaves();
           closeTransform(false);
           g.paint();
         }

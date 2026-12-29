@@ -6,7 +6,7 @@
 'use strict';
 /** @typedef {{ s: number, n: number, l: number, v?: number, o?: number, vc?: number, sp?: number, j?: number, a?: number, g?: number, r?: number, p?: number, track?: number, [k: string]: any }} TNote */
 /** @typedef {{ key: string, type: 'int'|'num'|'choice'|'bool'|'str', min?: number, max?: number, step?: number, unit?: string, choices?: (string|number)[], def: any }} TParam */
-/** @typedef {{ key: number, scale: string, chords: any[], barSteps: number, beatSteps: number, bars: number, drums: boolean, seed: number, against: TNote[], secondary: TNote[], library: Record<string, any>, depth: number, runProgram?: (prog: any, notes: TNote[], ctx: TCtx) => { notes: TNote[] } }} TCtx */
+/** @typedef {{ key: number, scale: string, chords: any[], barSteps: number, beatSteps: number, bars: number, drums: boolean, seed: number, against: TNote[], secondary: TNote[], library: Record<string, any>, depth: number, subject?: TNote[], csTemplate?: any, runProgram?: (prog: any, notes: TNote[], ctx: TCtx) => { notes: TNote[] } }} TCtx */
 /** @typedef {{ id: string, family: 'pitch'|'time'|'shape'|'voices'|'choice'|'flow', icon: string, color: string, in: string, out: string, params: TParam[], run: (notes: TNote[], params: Record<string, any>, ctx: TCtx) => TNote[] }} TTile */
 
 const P = root.S88Phrase || (typeof require === 'function' ? /** @type {any} */ (require)('./phrase.js') : null);
@@ -15,20 +15,20 @@ const HA = root.S88Harmony || (typeof require === 'function' ? /** @type {any} *
 const RH = root.S88Rhythm || (typeof require === 'function' ? /** @type {any} */ (require)('./rhythm.js') : null);
 const AU = root.S88Automata || (typeof require === 'function' ? /** @type {any} */ (require)('./automata.js') : null);
 
-/** Family palette (each >= 4.5:1 against white surface; never used as the only cue). */
+/** Family palette (each >= 5:1 against white & warm-paper surfaces; never used as the only cue). */
 const FAMILIES = /** @type {Record<string, { id: string, color: string, order: number }>} */ ({
-  pitch: { id: 'pitch', color: '#1D5BFF', order: 0 },
-  time: { id: 'time', color: '#C85A00', order: 1 },
-  shape: { id: 'shape', color: '#00758F', order: 2 },
+  pitch: { id: 'pitch', color: '#1448D6', order: 0 },
+  time: { id: 'time', color: '#A84400', order: 1 },
+  shape: { id: 'shape', color: '#00657D', order: 2 },
   voices: { id: 'voices', color: '#7B2CBF', order: 3 },
-  choice: { id: 'choice', color: '#157A43', order: 4 },
+  choice: { id: 'choice', color: '#116638', order: 4 },
   flow: { id: 'flow', color: '#3D454D', order: 5 },
 });
 
-/** Standard SATB vocal ranges (MIDI), matching S88Harmony.RANGE (Bass, Tenor, Alto, Soprano). */
+/** Standard SATB vocal ranges (MIDI): Soprano C4-G5, Alto F3-D5, Tenor C3-G4, Bass E2-D4. */
 const VOICE_RANGES = /** @type {Record<string, [number, number]>} */ ({
   soprano: [60, 79],
-  alto: [55, 74],
+  alto: [53, 74],
   tenor: [48, 67],
   bass: [40, 62],
 });
@@ -119,7 +119,7 @@ function cleanVoiceNotes(/** @type {TNote[]} */ notes) {
 }
 
 /** Scale pitch classes in [0..11] ascending from key. */
-function scalePcs(/** @type {TCtx} */ ctx) {
+function scalePcs(/** @type {{ key?: number, scale?: string }} */ ctx) {
   if (P && P.scaleOf) return /** @type {number[]} */ (P.scaleOf(ctx.key || 0, ctx.scale || 'MAJOR'));
   const st = minorish(ctx.scale) ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
   return st.map(i => pc((ctx.key || 0) + i));
@@ -156,6 +156,111 @@ function stepBy(/** @type {number} */ n, /** @type {number} */ by, /** @type {TC
   return fromScalePos(pos.deg + Math.round(by), pos.acc, ctx);
 }
 
+/** Infer the subject's true key/scale when the song's key does not fit the subject notes. */
+function inferSubjectKey(/** @type {TNote[]} */ notes, /** @type {number} */ songKey, /** @type {string} */ songScale) {
+  const sKey = pc(songKey || 0);
+  const sScale = String(songScale || 'MAJOR');
+  if (!notes || !notes.length) return { key: sKey, scale: sScale, inferred: false };
+  const sorted = sortNotes(notes);
+  const w = Array(12).fill(0);
+  let totalW = 0;
+  for (const x of sorted) {
+    const wt = Math.min(4, Math.max(0.5, x.l || 1));
+    w[pc(x.n)] += wt;
+    totalW += wt;
+  }
+  const songPcs = new Set(scalePcs({ key: sKey, scale: sScale }));
+  let inSong = 0;
+  for (let p = 0; p < 12; ++p) if (songPcs.has(p)) inSong += w[p];
+  const songIsMin = minorish(sScale);
+  const hasMin3 = w[pc(sKey + 3)] > 0;
+  const hasMaj3 = w[pc(sKey + 4)] > 0;
+  const thirdConflict = (!songIsMin && hasMin3 && !hasMaj3) || (songIsMin && hasMaj3 && !hasMin3);
+  if (!thirdConflict && totalW > 0 && inSong / totalW >= 0.92) {
+    return { key: sKey, scale: sScale, inferred: false };
+  }
+  const firstPc = pc(sorted[0].n);
+  const secondPc = sorted.length > 1 ? pc(sorted[1].n) : -1;
+  const lastPc = pc(sorted[sorted.length - 1].n);
+  const KS = [
+    [6.35, 2.23, 3.48, 2.33, 4.38, 4.09, 2.52, 5.19, 2.39, 3.66, 2.29, 2.88],
+    [6.33, 2.68, 3.52, 5.38, 2.60, 3.53, 2.54, 4.75, 3.98, 2.69, 3.34, 3.17],
+  ];
+  const mean = (/** @type {number[]} */ a) => a.reduce((x, y) => x + y, 0) / 12;
+  const wm = mean(w);
+  let best = { score: -1e9, key: sKey, scale: sScale };
+  for (let m = 0; m < 2; ++m) {
+    const isMin = m === 1;
+    const scaleName = isMin ? 'MINOR' : 'MAJOR';
+    const baseSteps = isMin ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11];
+    const pm = mean(KS[m]);
+    for (let k = 0; k < 12; ++k) {
+      const set = new Set(baseSteps.map(i => pc(k + i)));
+      let fit = 0;
+      for (let p = 0; p < 12; ++p) {
+        if (set.has(p)) fit += w[p];
+        else if (isMin && p === pc(k + 11)) fit += w[p] * 0.88; // harmonic minor leading tone
+        else if (isMin && p === pc(k + 9)) fit += w[p] * 0.65;  // melodic minor raised 6th
+      }
+      let score = totalW > 0 ? (fit / totalW) * 4.5 : 0;
+      if (lastPc === k) score += 2.4;
+      else if (lastPc === pc(k + 7)) score += 1.0;
+      else if (lastPc === pc(k + (isMin ? 3 : 4))) score += 0.5;
+      if (firstPc === k) score += 1.5;
+      else if (firstPc === pc(k + 7)) score += 1.25;
+      if ((firstPc === k && secondPc === pc(k + 7)) || (firstPc === pc(k + 7) && secondPc === k)) score += 1.6;
+      const own3 = w[pc(k + (isMin ? 3 : 4))];
+      const opp3 = w[pc(k + (isMin ? 4 : 3))];
+      if (own3 > 0 && opp3 === 0) score += 1.1;
+      else if (own3 === 0 && opp3 > 0) score -= 2.4;
+      let a = 0, b = 0, c = 0;
+      for (let i = 0; i < 12; ++i) {
+        const x = KS[m][i] - pm, y = w[(i + k) % 12] - wm;
+        a += x * y; b += x * x; c += y * y;
+      }
+      score += 1.2 * (a / Math.sqrt(b * c || 1));
+      if (k === sKey) score += 0.3;
+      if (score > best.score + 1e-9) best = { score, key: k, scale: scaleName };
+    }
+  }
+  const changed = best.key !== sKey || minorish(best.scale) !== songIsMin;
+  return { key: best.key, scale: best.scale, inferred: changed };
+}
+
+/** Detect the minimal repeating subject bar range inside a pattern/selection (e.g. 2 bars repeated across 4 or 8 bars). */
+function detectSubjectBars(/** @type {TNote[]} */ notes, /** @type {number} */ barSteps = 16) {
+  const bar = Math.max(4, barSteps || 16);
+  if (!notes || !notes.length) return { fromBar: 0, toBar: 0, bars: 0, notes: [] };
+  const sorted = sortNotes(notes);
+  const minS = Math.min(...sorted.map(startOf));
+  const maxE = Math.max(...sorted.map(x => startOf(x) + (x.l || 1)));
+  const b0 = Math.floor(minS / bar);
+  const b1 = Math.max(b0, Math.ceil((maxE - 0.01) / bar) - 1);
+  const totalBars = b1 - b0 + 1;
+  const sigOf = (/** @type {number} */ startBar, /** @type {number} */ lenBars) => {
+    const s0 = startBar * bar, s1 = (startBar + lenBars) * bar;
+    return sorted
+      .filter(x => startOf(x) >= s0 - 0.01 && startOf(x) < s1 - 0.01)
+      .map(x => Math.round((startOf(x) - s0) * 10) + ':' + x.n + ':' + Math.round((x.l || 1) * 10))
+      .join('|');
+  };
+  for (const L of [1, 2, 3, 4]) {
+    if (L >= totalBars || totalBars % L !== 0) continue;
+    const headSig = sigOf(b0, L);
+    if (!headSig) continue;
+    let repeats = true;
+    for (let k = 1; k < totalBars / L; ++k) {
+      if (sigOf(b0 + k * L, L) !== headSig) { repeats = false; break; }
+    }
+    if (repeats) {
+      const cut = (b0 + L) * bar;
+      const subNotes = sorted.filter(x => startOf(x) < cut - 0.01).map(x => ({ ...x }));
+      return { fromBar: b0, toBar: b0 + L - 1, bars: L, notes: subNotes };
+    }
+  }
+  return { fromBar: b0, toBar: b1, bars: totalBars, notes: sorted.map(x => ({ ...x })) };
+}
+
 /** Spell accidental `sp` (-1 flat, 0 natural/key-default, 1 sharp) according to key and harmonic context. */
 function spellFor(/** @type {number} */ n, /** @type {TCtx} */ ctx, /** @type {boolean} */ dominantContext) {
   const k = pc((ctx.key || 0) + (dominantContext ? 7 : 0));
@@ -165,9 +270,13 @@ function spellFor(/** @type {number} */ n, /** @type {TCtx} */ ctx, /** @type {b
   const useFlats = isMin ? FLAT_MINOR_KEYS.has(k) : FLAT_MAJOR_KEYS.has(k);
   const BLACK = new Set([1, 3, 6, 8, 10]);
   if (!BLACK.has(p)) return 0;
-  // Raised leading tone in minor (e.g. G# in A minor, C# in D minor) is always spelled sharp
+  // Raised leading tone in minor (e.g. G# in A minor, F# in G minor, C# in D minor) is always spelled sharp
   if (isMin && p === pc(k + 11)) return 1;
+  // Raised 4th (leading tone to dominant, e.g. D# in A minor, F# in C major, A# in E minor) is spelled sharp
+  if (p === pc(k + 6)) return 1;
   if (pcs.includes(p)) return useFlats ? -1 : 1;
+  // Lowered 2nd (Neapolitan) or minor 3rd/6th/7th borrowed from parallel minor: flat
+  if (p === pc(k + 1) || p === pc(k + 3) || p === pc(k + 8) || p === pc(k + 10)) return -1;
   return useFlats ? -1 : 1;
 }
 
@@ -215,10 +324,26 @@ function spanOf(/** @type {TNote[]} */ ns, /** @type {TCtx} */ ctx) {
   return { from, to, span: to - from };
 }
 
-/** Fit a line into `[lo, hi]` by whole-octave shift first, then gentle octave-folding of outliers. */
-function fitRange(/** @type {TNote[]} */ ns, /** @type {number} */ lo, /** @type {number} */ hi) {
+/** Fit a line into `[lo, hi]` by minimal whole-octave shift (0 if it already fits!).
+ * If `preferBelow` is finite, prefers the highest octave fitting inside `[lo, hi]` whose mean sits below `preferBelow`. */
+function fitRange(/** @type {TNote[]} */ ns, /** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ preferBelow = Infinity) {
   if (!ns.length) return [];
+  const minN = Math.min(...ns.map(x => x.n));
+  const maxN = Math.max(...ns.map(x => x.n));
   const avg = ns.reduce((a, x) => a + x.n, 0) / ns.length;
+  /** @type {number[]} */
+  const valid = [];
+  for (let k = -4; k <= 4; ++k) {
+    if (minN + k * 12 >= lo && maxN + k * 12 <= hi) valid.push(k);
+  }
+  if (valid.length) {
+    if (valid.includes(0) && avg <= preferBelow) return cloneNotes(ns);
+    const below = valid.filter(k => avg + k * 12 <= preferBelow);
+    const pickFrom = below.length ? below : valid;
+    pickFrom.sort((a, b) => Math.abs(a) - Math.abs(b) || b - a);
+    const sh = pickFrom[0] * 12;
+    return sh === 0 ? cloneNotes(ns) : ns.map(x => ({ ...x, n: clamp(x.n + sh, 0, 127) }));
+  }
   const mid = (lo + hi) / 2;
   const octShift = Math.round((mid - avg) / 12) * 12;
   return ns.map(x => {
@@ -344,9 +469,331 @@ function checkVoices(notes, ctx) {
   };
 }
 
+/** Compute a true tonal or real fugue answer of `notes` in the dominant key (`key + 7`). */
+function buildAnswerNotes(/** @type {TNote[]} */ notes, /** @type {{ mode?: string, interval?: string, octave?: number }} */ p, /** @type {TCtx} */ ctx) {
+  if (!notes.length || ctx.drums) return cloneNotes(notes);
+  const sorted = sortNotes(notes);
+  const tonicCtx = { ...ctx, key: pc(ctx.key || 0), scale: ctx.scale || 'MAJOR' };
+  const domKey = pc(tonicCtx.key + 7);
+  const domCtx = { ...tonicCtx, key: domKey, scale: tonicCtx.scale };
+  const N = scalePcs(tonicCtx).length;
+  const isTonal = p.mode !== 'real';
+  const downFourth = p.interval === 'fourth';
+  const octOffset = Math.round(p.octave || 0);
+
+  // Determine whether classical tonal mutation applies at the head of the subject:
+  // (a) starts on dominant (deg 4 -> answers to tonic deg 0 = deg 3 of domCtx), or
+  // (b) opens with tonic->dominant leap (deg 0 -> deg 4; deg 4 mutates to deg 3 of domCtx = tonic!)
+  const head = sorted.slice(0, Math.min(4, sorted.length));
+  const headDegs = head.map(x => ((toScalePos(x.n, tonicCtx).deg % N) + N) % N);
+  const startsOnDom = isTonal && headDegs[0] === 4;
+  const leaps1to5 = isTonal && (
+    (headDegs.length >= 2 && headDegs[0] === 0 && headDegs[1] === 4) ||
+    (headDegs.length >= 3 && headDegs[0] === 0 && headDegs[1] === 0 && headDegs[2] === 4)
+  );
+  const needsTonalMutation = startsOnDom || leaps1to5;
+  const headCut = startOf(sorted[0]) + (ctx.barSteps || 16);
+
+  // Anchor octave shift so real answer sits at +7 semitones (fifth up) or -5 semitones (fourth down)
+  const targetSemi = (downFourth ? -5 : 7) + octOffset * 12;
+  const mapNote = (/** @type {TNote} */ x, /** @type {number} */ i) => {
+    const pos = toScalePos(x.n, tonicCtx);
+    const modDeg = ((pos.deg % N) + N) % N;
+    // Real answer: same degree in dominant key, picking the octave closest to x.n + targetSemi
+    let targetDeg = modDeg;
+    let mutate = false;
+    if (needsTonalMutation && startOf(x) < headCut && pos.acc === 0) {
+      if (startsOnDom && i === 0 && modDeg === 4) { targetDeg = 3; mutate = true; }
+      else if (leaps1to5 && i <= 2 && i > 0 && modDeg === 4) { targetDeg = 3; mutate = true; }
+    }
+    const ideal = x.n + targetSemi + (mutate ? -2 : 0);
+    // Find nearest octave of (targetDeg, pos.acc) in domCtx
+    let bestMidi = clamp(ideal, 0, 127), bestDist = 999;
+    for (let oct = 0; oct <= 9; ++oct) {
+      const m = fromScalePos(oct * N + targetDeg, pos.acc, domCtx);
+      const d = Math.abs(m - ideal);
+      if (d < bestDist) { bestDist = d; bestMidi = m; }
+    }
+    // Preserve melodic direction on tonal mutation:
+    // If subject started 5->1 descending (e.g. G4->C4), answer C4->G3 must also descend (not leap up)!
+    if (startsOnDom && i === 0 && sorted.length > 1 && sorted[1].n < sorted[0].n) {
+      const nextIdeal = sorted[1].n + targetSemi;
+      if (bestMidi <= nextIdeal) bestMidi = clamp(bestMidi + 12, 0, 127);
+    }
+    // If subject leapt 1->5 ascending (e.g. G4->D5), mutated note (G4) must be ABOVE opening answer (D4)!
+    if (leaps1to5 && mutate && sorted[0].n < x.n) {
+      const openAns = sorted[0].n + targetSemi;
+      if (bestMidi <= openAns) bestMidi = clamp(bestMidi + 12, 0, 127);
+    }
+    const sp = spellFor(bestMidi, tonicCtx, true);
+    const out = { ...x, n: bestMidi };
+    if (sp) out.sp = sp; else delete out.sp;
+    return out;
+  };
+
+  return sorted.map(mapNote);
+}
+
+/** Deterministically synthesize ONE singable, octave-invertible Countersubject template for `(subject, ctx)`.
+ * Returns `{ leadRest, subjSpan, entries: { relT, l, degInDom, acc, v }[] }` where each note is valid BOTH
+ * in dominant key above the Answer AND in tonic key above the Subject (invertible counterpoint at the octave!). */
+function generateCountersubjectTemplate(/** @type {TNote[]} */ subjectNotes, /** @type {TCtx} */ ctx) {
+  const subj = sortNotes(subjectNotes || []);
+  if (!subj.length) return { leadRest: 0, subjSpan: ctx.barSteps || 16, entries: [] };
+  const bar = ctx.barSteps || 16;
+  const beat = ctx.beatSteps || 4;
+  const { from: sFrom, span: subjSpan } = spanOf(subj, ctx);
+  const relSubj = subj.map(x => ({ ...x, s: r2(startOf(x) - sFrom) }));
+  const tonicCtx = { ...ctx, key: pc(ctx.key || 0), scale: ctx.scale || 'MAJOR' };
+  const domCtx = { ...tonicCtx, key: pc(tonicCtx.key + 7), scale: tonicCtx.scale };
+  const N = scalePcs(tonicCtx).length;
+  const isMin = minorish(tonicCtx.scale);
+
+  // Build dominant-key Answer (down a 4th, like Alto) and tonic-key Subject (down an octave, like Tenor)
+  const relAns = buildAnswerNotes(relSubj, { mode: 'tonal', interval: 'fourth', octave: 0 }, tonicCtx);
+  const headDegs = relSubj.slice(0, 3).map(x => ((toScalePos(x.n, tonicCtx).deg % N) + N) % N);
+  const hasBeat2Mutation = headDegs.length >= 2 && headDegs[0] === 0 && (headDegs[1] === 4 || (headDegs[1] === 0 && headDegs[2] === 4));
+
+  // Expressive initial rest so the entering Subject/Answer head (and any tonal mutation!) is heard clearly
+  const leadRest = hasBeat2Mutation
+    ? Math.min(2 * beat, Math.max(beat, subjSpan - beat))
+    : beat;
+
+  const noteAt = (/** @type {TNote[]} */ list, /** @type {number} */ t) => {
+    for (let i = list.length - 1; i >= 0; --i) {
+      const x = list[i], s0 = startOf(x);
+      if (t >= s0 - 1e-4 && t < s0 + (x.l || 1) - 1e-4) return x;
+    }
+    return null;
+  };
+
+  // Build complementary, bar-aligned rhythm for the CS over [leadRest, subjSpan)
+  /** @type {{ relT: number, l: number }[]} */
+  const slots = [];
+  let cur = leadRest;
+  let slotIdx = 0;
+  while (cur < subjSpan - 1e-4) {
+    const barEnd = (Math.floor(cur / bar) + 1) * bar;
+    const remBar = barEnd - cur;
+    const remAll = subjSpan - cur;
+    const limit = Math.min(remBar, remAll);
+    const sNote = noteAt(relSubj, cur);
+    const subjFast = sNote && (sNote.l || beat) <= beat / 2 + 0.05;
+    let dur = beat;
+    if (remAll <= beat + 0.05) {
+      dur = remAll;
+    } else if (subjFast) {
+      // Subject runs in eighths -> CS holds steady quarters (or half on strong beat if bar allows)
+      dur = (Math.abs(cur % bar) < 0.05 && limit >= beat * 2 && slotIdx % 2 === 0) ? beat * 2 : Math.min(limit, beat);
+    } else {
+      // Subject has longer notes -> CS weaves complementary flowing eighths & quarters
+      const onBeat = Math.abs(cur % beat) < 0.05;
+      if (onBeat && limit >= beat && slotIdx % 3 === 1) dur = beat;
+      else dur = Math.min(limit, beat / 2);
+    }
+    slots.push({ relT: r2(cur), l: r2(dur) });
+    cur = r2(cur + dur);
+    slotIdx++;
+  }
+  if (!slots.length) return { leadRest, subjSpan, entries: [] };
+
+  // Candidate scale degrees in domCtx sitting cleanly above relAns (within Soprano [60, 79])
+  const ansLo = Math.min(...relAns.map(x => x.n));
+  const ansHi = Math.max(...relAns.map(x => x.n));
+  const domPcs = scalePcs(domCtx);
+  const domLtPc = pc(domCtx.key + 11);
+  const baseDomDeg = toScalePos(Math.max(62, ansLo + 5), domCtx).deg;
+  /** @type {{ deg: number, acc: number, domMidi: number }[]} */
+  const degPool = [];
+  for (let d = baseDomDeg - 2; d <= baseDomDeg + 11; ++d) {
+    const m = fromScalePos(d, 0, domCtx);
+    if (m >= 60 && m <= 78 && domPcs.includes(pc(m))) {
+      degPool.push({ deg: d, acc: 0, domMidi: m });
+    }
+  }
+  if (!degPool.length) degPool.push({ deg: baseDomDeg, acc: 0, domMidi: clamp(fromScalePos(baseDomDeg, 0, domCtx), 60, 78) });
+
+  // Reference anchor in tonicCtx (one octave below Soprano -> Alto over Tenor)
+  const tonicShift = -5; // domCtx -> tonicCtx down a 5th (or +7 up a 4th); we compare relative to relSubj shifted -12
+  const relSubjTenor = relSubj.map(x => ({ ...x, n: x.n - 12 }));
+  const tonicMidiOf = (/** @type {number} */ degInDom, /** @type {number} */ acc) => {
+    // Same scale degree in tonicCtx, placed one fifth below domMidi (so Alto sits above Tenor = relSubj - 12)
+    const dm = fromScalePos(degInDom, acc, domCtx);
+    const modD = ((degInDom % N) + N) % N;
+    const ideal = dm - 7;
+    let best = ideal, dist = 99;
+    for (let oct = 0; oct <= 9; ++oct) {
+      const cand = fromScalePos(oct * N + modD, acc, tonicCtx);
+      if (Math.abs(cand - ideal) < dist) { dist = Math.abs(cand - ideal); best = cand; }
+    }
+    return best;
+  };
+
+  /** Check legality of candidate against a target voice (Answer in domCtx or Subject in tonicCtx). */
+  const pairCheck = (/** @type {number} */ curM, /** @type {number | null} */ prevM, /** @type {TNote[]} */ voice, /** @type {number} */ t, /** @type {number} */ dur) => {
+    const oNow = noteAt(voice, t);
+    const oPrev = prevM != null && t > 0 ? noteAt(voice, t - 0.02) : null;
+    if (!oNow) return { ok: true, score: 0 };
+    const iv = curM - oNow.n;
+    // Must stay above the accompanying voice (at least unison, prefer 3rd..10th)
+    if (iv < 0 || iv > 19) return { ok: false, score: -1e9 };
+    const onBeat = Math.abs(t % beat) < 0.05;
+    const strongBeat = Math.abs(t % bar) < 0.05 || (bar === 16 && Math.abs((t % bar) - 2 * beat) < 0.05);
+    const k = ivKind(iv);
+    const ivPc = pc(iv);
+    let score = 0;
+    if (onBeat) {
+      if (k === 'dissonant') return { ok: false, score: -1e9 };
+      // Invertible counterpoint at the octave: avoid bare 5th on strong beat (inverts to 4th!)
+      if (strongBeat && ivPc === 7) return { ok: false, score: -1e9 };
+      if (k === 'imperfect') score += 22; // 3rds and 6ths are the gold standard!
+      else if (iv === 12) score += 6;
+      else if (iv === 0) score -= 12;
+      else score -= 4; // weak-beat 5th allowed sparingly
+    } else {
+      if (k === 'dissonant') {
+        if (prevM == null || Math.abs(curM - prevM) > 2 || curM === prevM) return { ok: false, score: -1e9 };
+        score -= 2; // stepwise passing/neighbor tone
+      } else if (k === 'imperfect') {
+        score += 12;
+      }
+    }
+    // Check mid-slot attacks of the other voice (no crossing, no parallel 5/8, avoid harsh beat dissonance)
+    for (const ev of voice) {
+      const es = startOf(ev);
+      if (es > t + 0.01 && es < t + dur - 0.01) {
+        if (curM < ev.n) return { ok: false, score: -1e9 };
+        if (Math.abs(es % beat) < 0.05 && ivKind(Math.abs(curM - ev.n)) === 'dissonant') {
+          score -= 18;
+        }
+      }
+    }
+    // Parallel 5ths / 8ves & direct 5ths / 8ves into beats
+    if (prevM != null && oPrev && prevM !== curM && oPrev.n !== oNow.n) {
+      const p1 = pc(Math.abs(prevM - oPrev.n));
+      const p2 = pc(Math.abs(curM - oNow.n));
+      if ((p2 === 0 || p2 === 7) && p1 === p2) return { ok: false, score: -1e9 };
+      const d1 = Math.sign(curM - prevM), d2 = Math.sign(oNow.n - oPrev.n);
+      if (d1 === -d2) score += 14; // contrary motion!
+      else if (d1 === d2 && onBeat && (p2 === 0 || p2 === 7)) return { ok: false, score: -1e9 }; // direct 5th/8ve
+    }
+    return { ok: true, score };
+  };
+
+  // Beam search (width 18) across slots to find a genuine, arching, invertible Countersubject melody!
+  const BEAM = 18;
+  /** @type {{ score: number, path: { deg: number, acc: number, domMidi: number, tonMidi: number }[] }[]} */
+  let beam = [{ score: 0, path: [] }];
+  const rand = rng((ctx.seed || 1) + 419);
+
+  for (let si = 0; si < slots.length; ++si) {
+    const sl = slots[si];
+    const isLast = si === slots.length - 1;
+    const isPenult = si === slots.length - 2;
+    const cands = degPool.slice();
+    // Allow raised leading tone in minor on penultimate note approaching dominant tonic
+    if (isMin && isPenult) {
+      for (const base of degPool) {
+        if (((base.deg % N) + N) % N === 6) {
+          const rm = fromScalePos(base.deg, 1, domCtx);
+          if (rm >= 60 && rm <= 78 && pc(rm) === domLtPc) cands.push({ deg: base.deg, acc: 1, domMidi: rm });
+        }
+      }
+    }
+    const nextBeam = [];
+    for (const state of beam) {
+      const prev = state.path.length ? state.path[state.path.length - 1] : null;
+      const prev2 = state.path.length >= 2 ? state.path[state.path.length - 2] : null;
+      for (const c of cands) {
+        const tonM = tonicMidiOf(c.deg, c.acc);
+        const ckDom = pairCheck(c.domMidi, prev ? prev.domMidi : null, relAns, sl.relT, sl.l);
+        if (!ckDom.ok) continue;
+        const ckTon = pairCheck(tonM, prev ? prev.tonMidi : null, relSubjTenor, sl.relT, sl.l);
+        if (!ckTon.ok) continue;
+
+        let sc = state.score + ckDom.score * 0.6 + ckTon.score * 0.6;
+        if (prev) {
+          const leap = Math.abs(c.domMidi - prev.domMidi);
+          // Forbid tritones and augmented 2nds (e.g. Eb <-> F# in G minor!)
+          if (leap === 6) continue;
+          if (isMin && leap === 3 && Math.abs(c.deg - prev.deg) === 1) continue;
+          // Raised leading tone MUST resolve UP by 1 semitone to the tonic!
+          if (isMin && prev.acc === 1 && ((prev.deg % N) + N) % N === 6 && c.domMidi !== prev.domMidi + 1) continue;
+          // If previous note was an off-beat dissonance, MUST resolve by step!
+          const prevSl = slots[si - 1];
+          const prevAns = noteAt(relAns, prevSl.relT);
+          if (prevAns && ivKind(Math.abs(prev.domMidi - prevAns.n)) === 'dissonant') {
+            if (leap < 1 || leap > 2) continue;
+          }
+          if (leap === 0) sc -= (sl.l <= beat / 2 ? 36 : 18);
+          else if (leap <= 2) sc += 20; // singable stepwise line
+          else if (leap <= 4) sc += 8;  // expressive 3rd
+          else if (leap <= 5) sc -= 2;  // 4th (sparingly)
+          else if (leap <= 7) sc -= 16; // discourage big 5th leaps in CS
+          else continue;
+          // Discourage two leaps in a row in the same direction or zigzag leaps
+          if (prev2 && Math.abs(prev.domMidi - prev2.domMidi) >= 4 && leap >= 4) sc -= 22;
+          // Discourage static back-and-forth A-B-A oscillation
+          if (prev2 && prev2.domMidi === c.domMidi) sc -= 14;
+          // Reward stepwise recovery after a leap >= 4
+          if (prev2 && Math.abs(prev.domMidi - prev2.domMidi) >= 4) {
+            const dPrev = Math.sign(prev.domMidi - prev2.domMidi);
+            const dNow = Math.sign(c.domMidi - prev.domMidi);
+            if (dNow === -dPrev && leap <= 2) sc += 14;
+          }
+        } else {
+          // Opening note of CS: start on a clear consonant 3rd, 6th, or tonic/dominant tone
+          const dMod = ((c.deg % N) + N) % N;
+          if (dMod === 0 || dMod === 2 || dMod === 4) sc += 8;
+        }
+        // Graceful melodic arch: gently rise toward middle, settle toward end
+        const frac = slots.length > 1 ? si / (slots.length - 1) : 0.5;
+        const archTarget = ansHi + 5 + Math.sin(frac * Math.PI) * 4;
+        sc -= Math.abs(c.domMidi - archTarget) * 0.6;
+        if (isLast) {
+          const dMod = ((c.deg % N) + N) % N;
+          if (dMod === 0 || dMod === 2 || dMod === 4) sc += 14;
+        }
+        sc += (rand() - 0.5) * 0.25;
+        nextBeam.push({ score: sc, path: state.path.concat([{ deg: c.deg, acc: c.acc, domMidi: c.domMidi, tonMidi: tonM }]) });
+      }
+    }
+    if (!nextBeam.length) {
+      // Relax slightly (allow weak-beat consonance without strict invertibility) so CS never drops a slot
+      for (const state of beam) {
+        const prev = state.path.length ? state.path[state.path.length - 1] : null;
+        for (const c of cands) {
+          const oAns = noteAt(relAns, sl.relT);
+          if (oAns && c.domMidi < oAns.n) continue;
+          if (oAns && Math.abs(sl.relT % beat) < 0.05 && ivKind(Math.abs(c.domMidi - oAns.n)) === 'dissonant') continue;
+          const tonM = tonicMidiOf(c.deg, c.acc);
+          const sc = state.score - (prev ? Math.abs(c.domMidi - prev.domMidi) : 0);
+          nextBeam.push({ score: sc, path: state.path.concat([{ deg: c.deg, acc: c.acc, domMidi: c.domMidi, tonMidi: tonM }]) });
+        }
+      }
+    }
+    nextBeam.sort((a, b) => b.score - a.score);
+    beam = nextBeam.slice(0, BEAM);
+  }
+
+  const best = beam[0];
+  if (!best || !best.path.length) return { leadRest, subjSpan, entries: [] };
+  const entries = best.path.map((pt, i) => ({
+    relT: slots[i].relT,
+    l: slots[i].l,
+    degInDom: pt.deg,
+    acc: pt.acc,
+    domMidi: pt.domMidi,
+    tonMidi: pt.tonMidi,
+    v: i === 0 ? 92 : (Math.abs(slots[i].relT % beat) < 0.05 ? 90 : 84),
+  }));
+  return { leadRest, subjSpan, entries };
+}
+
 /** Generate a rules-checked counterpoint / countersubject line against `against` voices.
  * Avoids parallel 5ths/8ves, unprepared strong-beat dissonances, voice crossings, and out-of-range pitches. */
 function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[]} */ againstNotes, /** @type {Record<string, any>} */ params, /** @type {TCtx} */ ctx) {
+  if (!ownNotes.length && !againstNotes.length) return [];
   const beat = ctx.beatSteps || 4;
   const bar = ctx.barSteps || 16;
   const style = String(params.style || 'countersubject');
@@ -354,17 +801,11 @@ function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
   const rangeKey = params.range && params.range !== 'auto' ? String(params.range) : VOICE_NAMES[ownVc];
   const [rLo, rHi] = VOICE_RANGES[rangeKey] || [48, 79];
 
-  // Determine the time window to fill with counterpoint
   const ownEnd = ownNotes.length ? Math.max(...ownNotes.map(x => startOf(x) + (x.l || 1))) : 0;
   const againstStart = againstNotes.length ? Math.min(...againstNotes.map(startOf)) : 0;
   const againstEnd = againstNotes.length ? Math.max(...againstNotes.map(x => startOf(x) + (x.l || 1))) : ownEnd + bar * 2;
-
-  let winFrom = style === 'countersubject' || style === 'free' ? Math.max(ownEnd, againstStart) : againstStart;
-  let winTo = params.span > 0 ? winFrom + params.span : Math.max(againstEnd, winFrom + bar * 2);
-  if (winTo <= winFrom) {
-    winFrom = ownEnd;
-    winTo = ownEnd + bar * 2;
-  }
+  const subjectRef = Array.isArray(ctx.subject) && ctx.subject.length ? ctx.subject : ownNotes;
+  const subjSpan = subjectRef.length ? spanOf(subjectRef, ctx).span : bar * 2;
 
   // Group other voices by vc
   /** @type {Map<number, TNote[]>} */
@@ -387,54 +828,97 @@ function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
     return out;
   };
 
-  // Build complementary rhythmic grid over [winFrom, winTo)
+  // ---- Mode A: Reusable invertible Countersubject (stays the same with each entry!)
+  if (style === 'countersubject' && subjectRef.length) {
+    const csWinFrom = Math.ceil(ownEnd / bar - 1e-6) * bar;
+    const csWinTo = params.span > 0 ? csWinFrom + params.span : csWinFrom + subjSpan;
+    const tpl = ctx.csTemplate || generateCountersubjectTemplate(subjectRef, ctx);
+    const useDom = ownVc === 1 || ownVc === 3; // Soprano over Alto (dom), Tenor over Bass (dom); Alto over Tenor (tonic)
+    const octAdj = ownVc === 3 ? -12 : 0;      // Tenor sings the exact CS an octave below Soprano
+    const lastOwn = ownNotes.length ? ownNotes[ownNotes.length - 1] : null;
+    /** @type {TNote[]} */
+    const csNotes = [];
+    for (const e of tpl.entries) {
+      const t = r2(csWinFrom + e.relT);
+      if (t >= csWinTo - 0.01) break;
+      let m = (useDom ? e.domMidi : e.tonMidi) + octAdj;
+      while (m < rLo) m += 12;
+      while (m > rHi) m -= 12;
+      const sp = spellFor(m, ctx, useDom);
+      const nt = /** @type {TNote} */ ({
+        s: Math.floor(t + 1e-6),
+        n: clamp(m, rLo, rHi),
+        l: r2(Math.min(e.l, csWinTo - t)),
+        v: e.v,
+        vc: ownVc,
+      });
+      if (sp) nt.sp = sp;
+      if (lastOwn?.track != null) nt.track = lastOwn.track;
+      csNotes.push(packTime(t, nt));
+    }
+    return cleanVoiceNotes(cloneNotes(ownNotes).concat(csNotes));
+  }
+
+  // ---- Mode B: Rules-checked free counterpoint (with expressive rests!) or species counterpoint
+  let winFrom = style === 'free' ? Math.ceil(ownEnd / bar - 1e-6) * bar : againstStart;
+  let winTo = params.span > 0 ? winFrom + params.span : Math.max(againstEnd, winFrom + bar * 2);
+  if (winTo <= winFrom + 0.05) return cloneNotes(ownNotes);
+
+  // Build bar-aligned rhythmic grid with expressive breathing rests at new entries!
   /** @type {{ t: number, l: number }[]} */
   const slots = [];
-  const stepUnit = style === 'first' ? beat : style === 'second' ? beat / 2 : style === 'fourth' ? beat : beat / 2;
+  const stepUnit = style === 'first' ? beat : style === 'second' ? beat / 2 : style === 'fourth' ? beat : beat;
   let cur = winFrom;
-  let idx = 0;
   while (cur < winTo - 1e-4) {
-    const rem = winTo - cur;
-    const active = otherAt(cur);
-    const otherMovingFast = active.some(a => (a.note.l || beat) <= beat / 2);
-    let dur = stepUnit;
-    if (style === 'countersubject' || style === 'free') {
-      // Rhythmic complementarity: move in quarters/eighths when subject holds, hold half/quarter when subject runs
-      const posInBar = Math.round(cur) % bar;
-      if (rem <= beat) dur = rem;
-      else if (otherMovingFast) dur = Math.min(rem, beat);
-      else if (posInBar === 0 || posInBar === beat * 2) dur = Math.min(rem, (idx % 3 === 0 ? beat : beat / 2));
-      else dur = Math.min(rem, beat / 2);
-    } else if (style === 'fourth') {
-      dur = Math.min(rem, beat);
-    } else {
-      dur = Math.min(rem, stepUnit);
+    const barEnd = (Math.floor(cur / bar) + 1) * bar;
+    const remBar = barEnd - cur;
+    const remAll = winTo - cur;
+    const limit = Math.min(remBar, remAll);
+
+    // Expressive breathing rest when a new lower entry begins (lets the entering voice shine!)
+    if (style === 'free' && Math.abs((cur - winFrom) % subjSpan) < 0.05) {
+      const restLen = Math.min(limit, bar >= 16 ? beat * 2 : beat);
+      cur = r2(cur + restLen);
+      continue;
     }
-    slots.push({ t: cur, l: r2(dur) });
+
+    const active = otherAt(cur);
+    const otherMovingFast = active.some(a => (a.note.l || beat) <= beat / 2 + 0.05);
+    let dur = stepUnit;
+    if (style === 'free') {
+      // Calm, breathable quarters and half notes so the Subject + CS duet remains transparent!
+      if (limit <= beat + 0.05) dur = limit;
+      else if (otherMovingFast && limit >= beat * 2 && Math.abs((cur % bar)) < 0.05) dur = beat * 2;
+      else dur = Math.min(limit, beat);
+    } else {
+      dur = Math.min(limit, stepUnit);
+    }
+    slots.push({ t: r2(cur), l: r2(dur) });
     cur = r2(cur + dur);
-    idx++;
   }
+  if (!slots.length) return cloneNotes(ownNotes);
 
-  // Allowed scale pitches inside [rLo, rHi] (plus raised leading tone in minor near cadence)
-  const pcs = scalePcs(ctx);
-  const ltPc = pc((ctx.key || 0) + 11);
+  // Allowed scale pitches inside [rLo, rHi] (in tonic or dominant key depending on which entry is sounding!)
+  const tonicPcs = scalePcs(ctx);
+  const domPcs = scalePcs({ ...ctx, key: pc((ctx.key || 0) + 7) });
   const isMin = minorish(ctx.scale);
-  /** @type {number[]} */
-  const pool = [];
-  for (let m = rLo; m <= rHi; ++m) {
-    if (pcs.includes(pc(m))) pool.push(m);
-  }
-  if (!pool.length) pool.push(Math.round((rLo + rHi) / 2));
+  const poolFor = (/** @type {number} */ t) => {
+    // Entries 2 & 4 (odd multiples of subjSpan: bars 3-4, 7-8) are in dominant key; entries 1 & 3 (bars 1-2, 5-6) in tonic!
+    const entryIdx = Math.floor((t + 0.01) / subjSpan);
+    const useDom = entryIdx % 2 === 1;
+    const pcs = useDom ? domPcs : tonicPcs;
+    /** @type {number[]} */
+    const p = [];
+    for (let m = rLo; m <= rHi; ++m) {
+      if (pcs.includes(pc(m))) p.push(m);
+    }
+    return { pool: p.length ? p : [Math.round((rLo + rHi) / 2)], useDom };
+  };
 
-  // Starting anchor from last note of ownNotes
   const lastOwn = ownNotes.length ? ownNotes[ownNotes.length - 1] : null;
-  let prevPitch = lastOwn ? clamp(lastOwn.n, rLo, rHi) : pool[Math.floor(pool.length / 2)];
-
+  const startPitch = lastOwn ? clamp(lastOwn.n, rLo, rHi) : Math.round((rLo + rHi) / 2);
   const rand = rng((ctx.seed || 1) + ownVc * 97);
-  /** @type {TNote[]} */
-  const generated = [];
 
-  /** All event times of other voices strictly inside (t0, t1). */
   const otherEventsIn = (/** @type {number} */ t0, /** @type {number} */ t1) => {
     /** @type {number[]} */
     const ts = [];
@@ -447,21 +931,18 @@ function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
     return [...new Set(ts)].sort((a, b) => a - b);
   };
 
-  /** Score a candidate pitch `n` at slot index `si` given `pPitch` (sounding just before `slot.t`). Returns -1e9 if illegal. */
-  const scorePitch = (/** @type {number} */ n, /** @type {number} */ si, /** @type {number} */ pPitch) => {
+  const scorePitch = (/** @type {number} */ n, /** @type {number} */ si, /** @type {number} */ pPitch, /** @type {number} */ p2Pitch, /** @type {boolean} */ afterRest) => {
     const slot = slots[si];
     const t = slot.t;
     const onBeat = Math.abs(t % beat) < 0.05;
     const othersNow = otherAt(t);
-    const othersBefore = t > 0 ? otherAt(t - 0.02) : [];
+    const othersBefore = (!afterRest && t > 0) ? otherAt(t - 0.02) : [];
     const midTimes = otherEventsIn(t, t + slot.l);
 
-    // Hard rule 1: range
     if (n < rLo || n > rHi) return -1e9;
-
     let score = 0;
 
-    // Hard rule 2: no voice crossing at onset or at any mid-slot attack of another voice
+    // Hard rule: no voice crossing at onset or mid-slot
     for (const o of othersNow) {
       if (ownVc < o.vc && n < o.note.n) return -1e9;
       if (ownVc > o.vc && n > o.note.n) return -1e9;
@@ -473,7 +954,7 @@ function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
       }
     }
 
-    // Hard rule 3: consonance & parallel 5ths/8ves against EVERY sounding voice
+    // Hard rule: consonance & no parallel 5ths/8ves against EVERY sounding voice
     const lowestNow = othersNow.length ? Math.min(n, ...othersNow.map(o => o.note.n)) : n;
     for (const o of othersNow) {
       const iv = Math.abs(n - o.note.n);
@@ -481,13 +962,12 @@ function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
       const isUpperFourth = pc(iv) === 5 && Math.min(n, o.note.n) > lowestNow;
       if (onBeat && k === 'dissonant' && !isUpperFourth) return -1e9;
       if (!onBeat && k === 'dissonant') {
-        if (Math.abs(n - pPitch) > 2 || n === pPitch) return -1e9;
+        if (afterRest || Math.abs(n - pPitch) > 2 || n === pPitch) return -1e9;
         score -= 4;
       }
       if (k === 'imperfect') score += 14;
-      else if (k === 'perfect') score += (iv === 0 ? -8 : 4);
+      else if (k === 'perfect') score += (iv === 0 ? -28 : 4);
 
-      // Check parallel 5ths / 8ves against what sounded immediately before `t`
       const po = othersBefore.find(q => q.vc === o.vc);
       if (po && po.note.n !== o.note.n && pPitch !== n) {
         const p1 = pc(Math.abs(pPitch - po.note.n));
@@ -495,117 +975,269 @@ function generateCounterpoint(/** @type {TNote[]} */ ownNotes, /** @type {TNote[
         if ((p2 === 0 || p2 === 7) && p1 === p2) return -1e9;
         const dOwn = Math.sign(n - pPitch), dOth = Math.sign(o.note.n - po.note.n);
         if (dOwn !== 0 && dOwn === -dOth) score += 10;
-        else if (dOwn === dOth && k === 'perfect' && Math.abs(n - pPitch) > 2) score -= 18;
+        else if (dOwn === dOth && onBeat && (p2 === 0 || p2 === 7)) score -= 24;
       }
       if (Math.abs(o.vc - ownVc) === 1 && iv > (ownVc === 4 || o.vc === 4 ? 19 : 14)) score -= 6;
     }
 
-    // Soft check: avoid harsh dissonance when another voice enters on a beat while we hold
+    // Penalize mid-slot unison or beat dissonance when another voice moves while we hold
     for (const mt of midTimes) {
-      if (Math.abs(mt % beat) < 0.05) {
-        const mOthers = otherAt(mt);
-        const lowM = Math.min(n, ...mOthers.map(q => q.note.n));
-        for (const o of mOthers) {
-          if (Math.abs(startOf(o.note) - mt) < 0.05) {
-            const iv = Math.abs(n - o.note.n);
-            if (ivKind(iv) === 'dissonant' && !(pc(iv) === 5 && Math.min(n, o.note.n) > lowM)) {
-              score -= 12;
-            }
+      const mOthers = otherAt(mt);
+      const lowM = Math.min(n, ...mOthers.map(q => q.note.n));
+      for (const o of mOthers) {
+        if (Math.abs(startOf(o.note) - mt) < 0.05) {
+          const iv = Math.abs(n - o.note.n);
+          if (iv === 0) score -= 18;
+          if (Math.abs(mt % beat) < 0.05 && ivKind(iv) === 'dissonant' && !(pc(iv) === 5 && Math.min(n, o.note.n) > lowM)) {
+            score -= 14;
           }
         }
       }
     }
 
-    // Melodic quality: prefer smooth stepwise motion, penalize static repeats & awkward leaps
     const stepDist = Math.abs(n - pPitch);
-    if (stepDist === 0) score -= 16;
-    else if (stepDist <= 2) score += 14;
-    else if (stepDist <= 4) score += 7;
-    else if (stepDist === 6) return -1e9;
-    else if (stepDist <= 7) score += 2;
-    else if (stepDist > 9) score -= 24;
+    if (!afterRest) {
+      if (stepDist === 0) score -= 18;
+      else if (stepDist <= 2) score += 16;
+      else if (stepDist <= 4) score += 7;
+      else if (stepDist === 6) return -1e9;
+      else if (stepDist === 5) score += 0;
+      else if (stepDist <= 7) score -= 12;
+      else score -= 34;
+      if (n === p2Pitch) score -= 18;
+    }
 
-    const cPcs = chordPcsAt(t, ctx);
-    if (onBeat && cPcs.includes(pc(n))) score += 6;
-    if (si === slots.length - 1 && (pc(n) === pc(ctx.key || 0) || pc(n) === pc((ctx.key || 0) + 7))) score += 10;
-
-    const center = (rLo + rHi) / 2;
+    const center = (rLo + rHi) / 2 + (ownVc === 1 ? 2 : 0);
     score -= Math.abs(n - center) * 0.25;
-    score += (rand() - 0.5) * 0.5;
+    score += (rand() - 0.5) * 0.3;
     return score;
   };
 
+  // Beam search (width 12) prevents local dead-ends / corner-squeezes in 4-part free counterpoint
+  const FBEAM = 12;
+  /** @type {{ score: number, path: { n: number, useDom: boolean }[] }[]} */
+  let fBeam = [{ score: 0, path: [] }];
   for (let si = 0; si < slots.length; ++si) {
     const slot = slots[si];
-    const cands = pool.slice();
-    if (isMin && si === slots.length - 2) {
-      for (let m = rLo; m <= rHi; ++m) if (pc(m) === ltPc && !cands.includes(m)) cands.push(m);
-    }
-
-    let bestPitch = -1, bestTotal = -1e12;
-    const othersNow = otherAt(slot.t);
-    for (const cand of cands) {
-      const s0 = scorePitch(cand, si, prevPitch);
-      if (s0 <= -1e8) continue;
-      let total = s0;
-      if (si + 1 < slots.length) {
-        let bestNext = -1e9;
-        for (const nxt of cands) {
-          const isDiss = othersNow.some(o => ivKind(Math.abs(cand - o.note.n)) === 'dissonant');
-          if (isDiss && (Math.abs(nxt - cand) < 1 || Math.abs(nxt - cand) > 2)) continue;
-          const s1 = scorePitch(nxt, si + 1, cand);
-          if (s1 > bestNext) bestNext = s1;
-        }
-        if (bestNext <= -1e8) continue;
-        total += bestNext * 0.45;
-      }
-      if (total > bestTotal) { bestTotal = total; bestPitch = cand; }
-    }
-
-    if (bestPitch < 0) {
-      // Fallback: avoid crossing, strong-beat dissonance, and parallels first, then minimize leap
-      let fb = prevPitch, fbScore = -1e12;
-      const othersBefore = slot.t > 0 ? otherAt(slot.t - 0.02) : [];
-      const onBeatFb = Math.abs(slot.t % beat) < 0.05;
+    const afterRest = si === 0 || (slot.t - (slots[si - 1].t + slots[si - 1].l)) > 0.25;
+    const { pool: cands, useDom } = poolFor(slot.t);
+    const nextBeam = [];
+    for (const st of fBeam) {
+      const pPitch = st.path.length ? st.path[st.path.length - 1].n : startPitch;
+      const p2Pitch = st.path.length >= 2 ? st.path[st.path.length - 2].n : pPitch;
       for (const cand of cands) {
-        const cross = othersNow.some(o => (ownVc < o.vc && cand < o.note.n) || (ownVc > o.vc && cand > o.note.n));
-        const lowFb = othersNow.length ? Math.min(cand, ...othersNow.map(o => o.note.n)) : cand;
-        const diss = onBeatFb && othersNow.some(o => {
-          const iv = Math.abs(cand - o.note.n);
-          return ivKind(iv) === 'dissonant' && !(pc(iv) === 5 && Math.min(cand, o.note.n) > lowFb);
-        });
-        const par = othersNow.some(o => {
-          const po = othersBefore.find(q => q.vc === o.vc);
-          if (!po || po.note.n === o.note.n || prevPitch === cand) return false;
-          const p1 = pc(Math.abs(prevPitch - po.note.n)), p2 = pc(Math.abs(cand - o.note.n));
-          return (p2 === 0 || p2 === 7) && p1 === p2;
-        });
-        const sc = (cross ? -100000 : 0) + (diss ? -20000 : 0) + (par ? -10000 : 0) - Math.abs(cand - prevPitch);
-        if (sc > fbScore) { fbScore = sc; fb = cand; }
+        const s0 = scorePitch(cand, si, pPitch, p2Pitch, afterRest);
+        if (s0 <= -1e8) continue;
+        nextBeam.push({ score: st.score + s0, path: st.path.concat([{ n: cand, useDom }]) });
       }
-      bestPitch = fb;
     }
+    if (!nextBeam.length) {
+      // Fallback: avoid crossing, strong-beat dissonance, and parallels first, then minimize leap
+      const othersNow = otherAt(slot.t);
+      const othersBefore = (!afterRest && slot.t > 0) ? otherAt(slot.t - 0.02) : [];
+      const onBeatFb = Math.abs(slot.t % beat) < 0.05;
+      for (const st of fBeam.slice(0, 4)) {
+        const pPitch = st.path.length ? st.path[st.path.length - 1].n : startPitch;
+        for (const cand of cands) {
+          const cross = othersNow.some(o => (ownVc < o.vc && cand < o.note.n) || (ownVc > o.vc && cand > o.note.n));
+          const lowFb = othersNow.length ? Math.min(cand, ...othersNow.map(o => o.note.n)) : cand;
+          const diss = onBeatFb && othersNow.some(o => {
+            const iv = Math.abs(cand - o.note.n);
+            return ivKind(iv) === 'dissonant' && !(pc(iv) === 5 && Math.min(cand, o.note.n) > lowFb);
+          });
+          const par = othersNow.some(o => {
+            const po = othersBefore.find(q => q.vc === o.vc);
+            if (!po || po.note.n === o.note.n || pPitch === cand) return false;
+            const p1 = pc(Math.abs(pPitch - po.note.n)), p2 = pc(Math.abs(cand - o.note.n));
+            return (p2 === 0 || p2 === 7) && p1 === p2;
+          });
+          const sc = st.score + (cross ? -100000 : 0) + (diss ? -20000 : 0) + (par ? -10000 : 0) - Math.abs(cand - pPitch);
+          nextBeam.push({ score: sc, path: st.path.concat([{ n: cand, useDom }]) });
+        }
+      }
+    }
+    nextBeam.sort((a, b) => b.score - a.score);
+    fBeam = nextBeam.slice(0, FBEAM);
+  }
 
-    const sp = spellFor(bestPitch, ctx, false);
+  /** @type {TNote[]} */
+  const generated = [];
+  const chosenPath = fBeam[0]?.path || [];
+  for (let si = 0; si < chosenPath.length; ++si) {
+    const slot = slots[si];
+    const { n: bestPitch, useDom } = chosenPath[si];
+    const sp = spellFor(bestPitch, ctx, useDom);
     const note = /** @type {TNote} */ ({
       s: Math.floor(slot.t + 1e-6),
       n: bestPitch,
       l: slot.l,
-      v: clamp(Math.round((lastOwn?.v ?? 92) - 4), 50, 115),
+      v: clamp(Math.round((lastOwn?.v ?? 90) - 6), 48, 110),
       vc: ownVc,
     });
     if (sp) note.sp = sp;
     if (lastOwn?.track != null) note.track = lastOwn.track;
-    const packed = packTime(slot.t, note);
-    generated.push(packed);
-    prevPitch = bestPitch;
+    generated.push(packTime(slot.t, note));
   }
 
-  // Countersubject / free modes append continuation after the voice's subject/answer; species replaces
-  if (style === 'countersubject' || style === 'free') {
+  if (style === 'free') {
     return cleanVoiceNotes(cloneNotes(ownNotes).concat(generated));
   }
   return cleanVoiceNotes(generated);
+}
+
+/** Solve a clean 4-voice authentic cadence (bar N: predominant -> V with raised leading tone, bar N+1: I)
+ * jointly across all present voices so there are ZERO parallels, ZERO crossings, and proper resolution. */
+function solveCadenceNoteList(/** @type {TNote[]} */ ownNotes, /** @type {TNote[]} */ againstNotes, /** @type {TCtx} */ ctx) {
+  if (!ownNotes.length) return [];
+  const bar = ctx.barSteps || 16;
+  const beat = ctx.beatSteps || 4;
+  const ownVc = clamp(Math.round(ownNotes[0]?.vc || 1), 1, 4);
+  const all = cloneNotes(ownNotes).concat(againstNotes || []);
+  // Cadence begins on the barline right after the exposition ends (before any earlier voice already added its cadence!)
+  const subjSpan = Array.isArray(ctx.subject) && ctx.subject.length ? spanOf(ctx.subject, ctx).span : bar * 2;
+  const voicesPresent = new Set(all.map(x => clamp(Math.round(x.vc || 1), 1, 4)));
+  const expectedExpoEnd = Math.max(bar * 2, voicesPresent.size * subjSpan);
+  // Find max end among notes strictly before any existing cadence bar (>= expectedExpoEnd)
+  const preCad = all.filter(x => startOf(x) < expectedExpoEnd - 0.01);
+  const rawEnd = preCad.length ? Math.max(...preCad.map(x => startOf(x) + (x.l || 1))) : Math.max(...ownNotes.map(x => startOf(x) + (x.l || 1)));
+  const cadStart = Math.ceil(rawEnd / bar - 1e-6) * bar;
+
+  const k = pc(ctx.key || 0);
+  const isMin = minorish(ctx.scale);
+  const thirdPc = pc(k + (isMin ? 3 : 4));
+  const subdomPc = pc(k + 5);
+  const sixthPc = pc(k + (isMin ? 8 : 9));
+  const domPc = pc(k + 7);
+  const leadPc = pc(k + 11);
+  const superPc = pc(k + 2);
+
+  // Determine the last pitch before cadStart for every voice (1..4)
+  /** @type {Record<number, number>} */
+  const lastByVc = {};
+  for (let v = 1; v <= 4; ++v) {
+    const vNotes = all.filter(x => clamp(Math.round(x.vc || 1), 1, 4) === v && startOf(x) < cadStart - 0.01).sort((a, b) => startOf(a) - startOf(b));
+    if (vNotes.length) lastByVc[v] = vNotes[vNotes.length - 1].n;
+  }
+
+  // Canonical SATB chord voicings for iv/IV -> V -> I inside [lo, hi]
+  // Pick a clean voice-led progression [predom, dom, tonic] per voice (S=1, A=2, T=3, B=4)
+  const fit = (/** @type {number} */ pClass, /** @type {number} */ target, /** @type {number} */ lo, /** @type {number} */ hi) => {
+    let best = clamp(target, lo, hi), dist = 999;
+    for (let m = lo; m <= hi; ++m) {
+      if (pc(m) === pClass && Math.abs(m - target) < dist) { dist = Math.abs(m - target); best = m; }
+    }
+    return best;
+  };
+
+  // Evaluate standard SATB authentic cadence patterns (IV/iv -> V -> I, ii6 -> V -> I, and V6/4 -> V -> I; ALL end on complete tonic triad!)
+  const patterns = [
+    // [S, A, T, B] pitch classes for [PreDom, Dom, Tonic] — every pattern has root, 3rd, and 5th in Tonic!
+    // Pattern 1: IV/iv -> V -> I (S: 1 -> 7 -> 1, A: 6 -> 5 -> 5, T: 4 -> 2 -> 3, B: 4 -> 5 -> 1)
+    [[k, sixthPc, subdomPc, subdomPc], [leadPc, domPc, superPc, domPc], [k, domPc, thirdPc, k]],
+    // Pattern 2: IV/iv -> V -> I (S: 6 -> 5 -> 5, A: 4 -> 2 -> 3, T: 1 -> 7 -> 1, B: 4 -> 5 -> 1)
+    [[sixthPc, subdomPc, k, subdomPc], [domPc, superPc, leadPc, domPc], [domPc, thirdPc, k, k]],
+    // Pattern 3: IV/iv -> V -> I (S: 4 -> 2 -> 3, A: 1 -> 7 -> 1, T: 6 -> 5 -> 5, B: 4 -> 5 -> 1)
+    [[subdomPc, k, sixthPc, subdomPc], [superPc, leadPc, domPc, domPc], [thirdPc, k, domPc, k]],
+    // Pattern 4: IV/iv -> V -> I (S: 4 -> 7 -> 1, A: 1 -> 2 -> 3, T: 6 -> 5 -> 5, B: 4 -> 5 -> 1)
+    [[subdomPc, k, sixthPc, subdomPc], [leadPc, superPc, domPc, domPc], [k, thirdPc, domPc, k]],
+    // Pattern 5: vi (doubled 3rd) -> V -> I (contrary motion against Bass 6 -> 5 -> 1)
+    [[k, thirdPc, k, sixthPc], [leadPc, domPc, superPc, domPc], [k, domPc, thirdPc, k]],
+    // Pattern 6: vi (doubled 3rd) -> V -> I (S: 3 -> 2 -> 3, A: 1 -> 7 -> 1, T: 6 -> 5 -> 5)
+    [[thirdPc, k, sixthPc, sixthPc], [superPc, leadPc, domPc, domPc], [thirdPc, k, domPc, k]],
+    // Pattern 7: ii6 -> V -> I (Bass 4 -> 5 -> 1, S: 2 -> 7 -> 1, A: 6 -> 5 -> 5, T: 4 -> 2 -> 3)
+    [[superPc, sixthPc, subdomPc, subdomPc], [leadPc, domPc, superPc, domPc], [k, domPc, thirdPc, k]],
+    // Pattern 8: I6 -> V -> I (Bass 3 -> 5 -> 1, S: 1 -> 7 -> 1, A: 5 -> 5 -> 5, T: 1 -> 2 -> 3)
+    [[k, domPc, k, thirdPc], [leadPc, domPc, superPc, domPc], [k, domPc, thirdPc, k]],
+    // Pattern 9: I6 -> V -> I (Bass 3 -> 5 -> 1, S: 5 -> 2 -> 3, A: 1 -> 7 -> 1, T: 5 -> 5 -> 5)
+    [[domPc, k, domPc, thirdPc], [superPc, leadPc, domPc, domPc], [thirdPc, k, domPc, k]],
+    // Pattern 10: I6 -> V -> I (Bass 3 -> 5 -> 1, S: 5 -> 5 -> 5, A: 3 -> 2 -> 3, T: 1 -> 7 -> 1)
+    [[domPc, thirdPc, k, thirdPc], [domPc, superPc, leadPc, domPc], [domPc, thirdPc, k, k]],
+  ];
+  if (!isMin) {
+    // Pattern 11 & 12: ii -> V -> I (major only; circle-of-fifths bass 2 -> 5 -> 1)
+    patterns.push([[subdomPc, sixthPc, superPc, superPc], [superPc, leadPc, domPc, domPc], [thirdPc, k, domPc, k]]);
+    patterns.push([[sixthPc, subdomPc, superPc, superPc], [leadPc, domPc, superPc, domPc], [k, domPc, thirdPc, k]]);
+  }
+
+  const vRanges = [VOICE_RANGES.soprano, VOICE_RANGES.alto, VOICE_RANGES.tenor, VOICE_RANGES.bass];
+  const defaultTargets = [71, 64, 57, 46];
+  const hasPar = (/** @type {number[]} */ c1, /** @type {number[]} */ c2) => {
+    for (let i = 0; i < 4; ++i) for (let j = i + 1; j < 4; ++j) {
+      if (c1[i] === c2[i] || c1[j] === c2[j]) continue;
+      const p1 = pc(Math.abs(c1[i] - c1[j])), p2 = pc(Math.abs(c2[i] - c2[j]));
+      if ((p2 === 0 || p2 === 7) && p1 === p2) return true;
+    }
+    return false;
+  };
+  const hasCross = (/** @type {number[]} */ ch) => ch[0] < ch[1] || ch[1] < ch[2] || ch[2] < ch[3];
+
+  const prevCh = [1, 2, 3, 4].map((v, i) => lastByVc[v] ?? defaultTargets[i]);
+  let bestChords = /** @type {number[][] | null} */ (null);
+  let bestSc = -1e12;
+
+  for (const pat of patterns) {
+    for (const sBias of [0, -12, 12]) {
+      for (const tBias of [0, -12]) {
+        for (const bBias of [0, -12, 12]) {
+          const bias = [sBias, 0, tBias, bBias];
+          const ch0 = pat[0].map((pClass, i) => fit(pClass, (lastByVc[i + 1] ?? defaultTargets[i]) + bias[i], vRanges[i][0], vRanges[i][1]));
+          const ch1 = pat[1].map((pClass, i) => fit(pClass, ch0[i], vRanges[i][0], vRanges[i][1]));
+          const ch2 = pat[2].map((pClass, i) => fit(pClass, ch1[i] + (i === 3 && ch1[i] > 50 ? -7 : 0), vRanges[i][0], vRanges[i][1]));
+          if (hasCross(ch0) || hasCross(ch1) || hasCross(ch2)) continue;
+          if (hasPar(prevCh, ch0) || hasPar(ch0, ch1) || hasPar(ch1, ch2)) continue;
+          // Forbid awkward melodic tritones in any voice entering or inside the cadence
+          let badMel = false;
+          for (let i = 0; i < 4; ++i) {
+            if (Math.abs(ch0[i] - prevCh[i]) === 6 || Math.abs(ch1[i] - ch0[i]) === 6 || Math.abs(ch2[i] - ch1[i]) === 6) badMel = true;
+            if (pc(ch1[i]) === leadPc && ch2[i] !== ch1[i] + 1) badMel = true;
+          }
+          if (badMel) continue;
+          let sc = 0;
+          for (let i = 0; i < 4; ++i) {
+            const d0 = Math.abs(ch0[i] - prevCh[i]);
+            const d1 = Math.abs(ch1[i] - ch0[i]);
+            const d2 = Math.abs(ch2[i] - ch1[i]);
+            sc -= d0 * 1.6 + d1 * 1.2 + d2 * 1.5;
+            if (i < 3 && d0 > 7) sc -= 30;
+            if (i < 3 && d1 > 7) sc -= 35;
+            if (i < 3 && d2 > 7) sc -= 45;
+            if (i < 2 && ch2[i] - ch2[i + 1] > 12) sc -= 18;
+            if (i < 2 && ch1[i] - ch1[i + 1] > 12) sc -= 12;
+            if (i < 3 && ch2[i] === ch2[i + 1]) sc -= 14; // avoid unison collapse in final chord
+          }
+          if (sc > bestSc) { bestSc = sc; bestChords = [ch0, ch1, ch2]; }
+        }
+      }
+    }
+  }
+
+  if (!bestChords) {
+    // Guaranteed-valid fallback in SATB center
+    const b1 = fit(subdomPc, 45, 40, 52), b2 = fit(domPc, b1 + 2, 40, 55), b3 = fit(k, 48, 40, 55);
+    const t1 = fit(subdomPc, 55, 48, 64), t2 = fit(superPc, t1 - 2, 48, 64), t3 = fit(thirdPc, t2 + 1, 48, 64);
+    const a1 = fit(sixthPc, 62, 55, 70), a2 = fit(domPc, a1 - 2, 55, 70), a3 = fit(domPc, a2, 55, 70);
+    const s1 = fit(k, 72, 62, 79), s2 = fit(leadPc, s1 - 1, 62, 79), s3 = fit(k, s2 + 1, 62, 79);
+    bestChords = [[s1, a1, t1, b1], [s2, a2, t2, b2], [s3, a3, t3, b3]];
+  }
+
+  const vi = ownVc - 1;
+  const lastNote = ownNotes[ownNotes.length - 1];
+  const preDur = bar >= 16 ? beat * 2 : beat;
+  const domDur = bar - preDur;
+  const tonDur = bar;
+  const mk = (/** @type {number} */ t, /** @type {number} */ n, /** @type {number} */ l, /** @type {number} */ v) => {
+    const sp = spellFor(n, ctx, false);
+    const nt = makeNote(lastNote, t, n, l, v);
+    nt.vc = ownVc;
+    if (sp) nt.sp = sp; else delete nt.sp;
+    return nt;
+  };
+  const cadNotes = [
+    mk(cadStart, bestChords[0][vi], preDur, 92),
+    mk(cadStart + preDur, bestChords[1][vi], domDur, 96),
+    mk(cadStart + bar, bestChords[2][vi], tonDur, 94),
+  ];
+  return cleanVoiceNotes(cloneNotes(ownNotes).concat(cadNotes));
 }
 
 // ========================================================================= Tile definitions (46 tiles, 6 families)
@@ -721,47 +1353,7 @@ const LIST = [
       { key: 'octave', type: 'int', min: -2, max: 2, step: 1, def: 0 },
     ],
     run(notes, p, ctx) {
-      if (!notes.length || ctx.drums) return cloneNotes(notes);
-      const sorted = sortNotes(notes);
-      const pcs = scalePcs(ctx), N = pcs.length;
-      const baseStep = p.interval === 'fourth' ? -3 : 4; // up a 5th (+4 steps) or down a 4th (-3 steps)
-      const octDelta = Math.round(p.octave || 0) * N;
-      const isTonal = p.mode !== 'real';
-
-      // Classical tonal answer rule: in the head of the subject (first 3 notes / first bar),
-      // a prominent dominant (degree 4) answers to tonic (degree 0, i.e. +3 instead of +4)
-      // when the subject starts on dominant or leaps tonic <-> dominant at the head.
-      const head = sorted.slice(0, Math.min(4, sorted.length));
-      const headDegs = head.map(x => ((toScalePos(x.n, ctx).deg % N) + N) % N);
-      const needsTonalMutation = isTonal && (
-        headDegs[0] === 4 ||
-        (headDegs.length >= 2 && ((headDegs[0] === 0 && headDegs[1] === 4) || (headDegs[0] === 4 && headDegs[1] === 0))) ||
-        (headDegs.length >= 3 && headDegs[0] === 0 && headDegs[2] === 4)
-      );
-      const headCut = sorted[0].s + (ctx.barSteps || 16);
-
-      return sorted.map((x, i) => {
-        const pos = toScalePos(x.n, ctx);
-        const modDeg = ((pos.deg % N) + N) % N;
-        let shift = baseStep + octDelta;
-        // Mutate dominant -> tonic in the head of a tonal answer (and leading-tone to dominant if chromatic)
-        if (needsTonalMutation && i < 4 && startOf(x) < headCut && modDeg === 4 && pos.acc === 0) {
-          shift = (p.interval === 'fourth' ? -4 : 3) + octDelta;
-        }
-        let nn = fromScalePos(pos.deg + shift, pos.acc, ctx);
-        // Dominant-key inflection: raised 4th of tonic (= leading tone of dominant) when approaching dominant tonic
-        const next = sorted[i + 1];
-        if (next && !minorish(ctx.scale) && modDeg === 6 && (((toScalePos(next.n, ctx).deg % N) + N) % N) === 0) {
-          // Leading tone of tonic -> leading tone of dominant (raised 4th = +1 semitone from diatonic 4th)
-          const domKey = pc((ctx.key || 0) + 7);
-          const domLt = pc(domKey + 11);
-          if (pc(nn) !== domLt && pc(nn + 1) === domLt) nn = clamp(nn + 1, 0, 127);
-        }
-        const sp = spellFor(nn, ctx, true);
-        const out = { ...x, n: nn };
-        if (sp) out.sp = sp; else delete out.sp;
-        return out;
-      });
+      return buildAnswerNotes(notes, p, ctx);
     },
   },
   {
@@ -1332,10 +1924,14 @@ const LIST = [
     id: 'codetta', family: 'shape', icon: 'tx:codetta', color: FAMILIES.shape.color, in: 'notes', out: 'notes',
     params: [
       { key: 'beats', type: 'int', min: 0, max: 8, step: 1, def: 2, unit: 'beats' },
-      { key: 'target', type: 'choice', choices: ['auto', 'dominant', 'tonic'], def: 'auto' },
+      { key: 'target', type: 'choice', choices: ['auto', 'dominant', 'tonic', 'cadence'], def: 'auto' },
     ],
     run(notes, p, ctx) {
       if (!notes.length || ctx.drums) return cloneNotes(notes);
+      if (p.target === 'cadence') {
+        const against = Array.isArray(ctx.against) ? ctx.against : [];
+        return solveCadenceNoteList(notes, against, ctx);
+      }
       const beats = clamp(Math.round(p.beats ?? 2), 0, 8);
       if (beats === 0) return cloneNotes(notes);
       const sorted = sortNotes(notes);
@@ -1398,15 +1994,33 @@ const LIST = [
       { key: 'spell', type: 'bool', def: 1 },
     ],
     run(notes, p, ctx) {
+      if (!notes.length) return [];
       const vc = clamp(Math.round(p.voice ?? 1), 1, 4);
       const rk = p.range === 'auto' ? VOICE_NAMES[vc] : String(p.range || 'free');
       const range = VOICE_RANGES[rk];
-      const fitted = (!ctx.drums && range) ? fitRange(notes, range[0], range[1]) : cloneNotes(notes);
-      return fitted.map(x => {
+      // Voice 1 (Subject) stays EXACTLY as written (pitch & explicit spelling); lower voices stay below higher voices!
+      let preferBelow = Infinity;
+      if (vc > 1 && Array.isArray(ctx.against) && ctx.against.length) {
+        const higher = ctx.against.filter(x => (x.vc || 1) < vc);
+        if (higher.length) {
+          const higherAvg = higher.reduce((a, x) => a + x.n, 0) / higher.length;
+          preferBelow = higherAvg - 3;
+        }
+      }
+      const fitted = (!ctx.drums && range)
+        ? (vc === 1 ? cloneNotes(notes) : fitRange(notes, range[0], range[1], preferBelow))
+        : cloneNotes(notes);
+      return fitted.map((x, idx) => {
+        const orig = notes[idx];
         const out = { ...x, vc, track: vc - 1 };
         if (p.spell !== 0 && !ctx.drums) {
-          const sp = spellFor(out.n, ctx, false);
-          if (sp) out.sp = sp; else delete out.sp;
+          // Preserve explicit spelling on input notes (e.g. subject); otherwise spell by (inferred) key
+          if (orig && orig.sp != null && orig.sp !== 0) {
+            out.sp = orig.sp;
+          } else {
+            const sp = spellFor(out.n, ctx, false);
+            if (sp) out.sp = sp; else delete out.sp;
+          }
         }
         return out;
       });
@@ -1772,6 +2386,9 @@ const api = {
   get: (/** @type {string} */ id) => BY_ID[id] || null,
   byFamily: (/** @type {string} */ fam) => LIST.filter(t => t.family === fam),
   defaultsOf,
+  inferSubjectKey,
+  detectSubjectBars,
+  generateCountersubjectTemplate,
   checkVoices,
   cleanVoiceNotes,
   sortNotes,

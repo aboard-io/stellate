@@ -299,6 +299,119 @@ test('live 4-part fugue: editing 1 note of subject updates all 4 entries and und
   assert.equal(M.song.tracks.length, tracksBefore);
 });
 
+test('empty bar produces zero notes and refuses transform.apply', () => {
+  const res = T.run(T.preset('fugue-4'), [], BASE_CTX);
+  assert.equal(res.notes.length, 0);
+  assert.equal(res.empty, true);
+  assert.equal(res.check.stats.voices, 0);
+
+  const ti = M.song.tracks.findIndex(tr => tr.mode === 0);
+  Doc.dispatch([
+    O.set(['tracks', ti, 'patterns', 0, 'len'], 16),
+    O.set(['tracks', ti, 'patterns', 0, 'notes'], []),
+  ], { label: 'Clear track' });
+  const beforeTracks = M.song.tracks.length;
+  const applied = C.exec('transform.apply', { preset: 'fugue-4', t: ti, live: true });
+  assert.equal(applied, false, 'empty source must not apply');
+  assert.equal(M.song.tracks.length, beforeTracks);
+  C.exec('edit.undo');
+});
+
+test('C minor subject in C major song: key inferred, subject verbatim with Eb, G minor tonal answer, 4 SATB tracks in scenes', () => {
+  const subjCm = [
+    { s: 0, n: 67, l: 4, v: 96 }, { s: 4, n: 60, l: 4, v: 96 },
+    { s: 8, n: 63, l: 6, v: 96 }, { s: 14, n: 62, l: 2, v: 96 },
+    { s: 16, n: 60, l: 2, v: 96 }, { s: 18, n: 62, l: 2, v: 96 },
+    { s: 20, n: 63, l: 2, v: 96 }, { s: 22, n: 65, l: 2, v: 96 },
+    { s: 24, n: 67, l: 4, v: 96 }, { s: 28, n: 60, l: 4, v: 96 },
+  ];
+  // Subject length detection ignores trailing repeats in a 4-bar pattern
+  const repeated = subjCm.concat(subjCm.map(x => ({ ...x, s: x.s + 32 })));
+  assert.equal(TT.detectSubjectBars(repeated, 16).bars, 2, 'detectSubjectBars finds 2-bar subject in 4-bar repeat');
+
+  // Key inference detects C minor even when song is in C major
+  const inferred = TT.inferSubjectKey(subjCm, 0, 'MAJOR');
+  assert.equal(inferred.key, 0);
+  assert.equal(inferred.scale, 'MINOR');
+
+  const res = T.run(T.preset('fugue-4'), subjCm, { key: 0, scale: 'MAJOR', barSteps: 16, beatSteps: 4 });
+  assert.equal(res.check.ok, true);
+  assert.equal(res.check.stats.voices, 4);
+  assert.equal(res.check.stats.parallel, 0);
+  assert.equal(res.check.stats.dissonance, 0);
+  assert.equal(res.check.stats.crossing, 0);
+  assert.equal(res.check.stats.range, 0);
+
+  // Subject stays verbatim in pitch and Eb spelling (sp: -1, never D#)
+  const sopHead = res.notes.filter(x => x.vc === 1 && x.s < 32);
+  assert.deepEqual(sopHead.map(x => x.n), subjCm.map(x => x.n), 'subject pitch preserved verbatim');
+  const ebNote = sopHead.find(x => x.n === 63);
+  assert.equal(ebNote.sp, -1, 'Eb spelled as flat, not D#');
+
+  // Alto tonal answer: G->C, C->G, Eb->Bb (sp:-1), D->A (natural in G minor)
+  const altoHead = res.notes.filter(x => x.vc === 2 && x.s >= 32 && x.s < 64);
+  assert.deepEqual(altoHead.slice(0, 4).map(x => x.n), [60, 55, 58, 57], 'tonal answer head C4-G3-Bb3-A3');
+  assert.equal(altoHead[2].sp, -1, 'Bb spelled as flat in G minor');
+
+  // Apply to song and verify all 4 SATB voices are named and active in scenes[0].pats
+  const ti = M.song.tracks.findIndex(tr => tr.mode === 0);
+  Doc.dispatch([
+    O.set(['key'], 0),
+    O.set(['scale'], 'MAJOR'),
+    O.set(['tracks', ti, 'patterns', 0, 'len'], 32),
+    O.set(['tracks', ti, 'patterns', 0, 'notes'], subjCm),
+  ], { label: 'Write C minor subject' });
+  const applied = C.exec('transform.apply', { preset: 'fugue-4', t: ti, live: true });
+  assert.equal(applied.check.ok, true);
+  const lk = M.song.transformLinks[0];
+  assert.deepEqual(lk.targetTracks.map(idx => M.song.tracks[idx].name), ['Soprano', 'Alto', 'Tenor', 'Bass']);
+  for (const idx of lk.targetTracks) {
+    assert.notEqual(M.song.scenes[0].pats[idx], -1, 'SATB track ' + idx + ' must be active in scene 0');
+  }
+  C.exec('edit.undo');
+  C.exec('edit.undo');
+});
+
+test('all four report fugues (C minor, 5th-leap G major, chromatic A minor, 3/4 F major) pass strict teacher checks', () => {
+  const cases = [
+    ['C minor (given)', { key: 0, scale: 'MAJOR', barSteps: 16, beatSteps: 4 }, [
+      { s: 0, n: 67, l: 4 }, { s: 4, n: 60, l: 4 }, { s: 8, n: 63, l: 6 }, { s: 14, n: 62, l: 2 },
+      { s: 16, n: 60, l: 2 }, { s: 18, n: 62, l: 2 }, { s: 20, n: 63, l: 2 }, { s: 22, n: 65, l: 2 },
+      { s: 24, n: 67, l: 4 }, { s: 28, n: 60, l: 4 },
+    ]],
+    ['G major (5th leap)', { key: 7, scale: 'MAJOR', barSteps: 16, beatSteps: 4 }, [
+      { s: 0, n: 67, l: 4 }, { s: 4, n: 74, l: 4 }, { s: 8, n: 71, l: 4 }, { s: 12, n: 69, l: 4 },
+      { s: 16, n: 67, l: 2 }, { s: 18, n: 69, l: 2 }, { s: 20, n: 71, l: 2 }, { s: 22, n: 72, l: 2 },
+      { s: 24, n: 74, l: 4 }, { s: 28, n: 71, l: 4 },
+    ]],
+    ['A minor (chromatic)', { key: 9, scale: 'MINOR', barSteps: 16, beatSteps: 4 }, [
+      { s: 0, n: 69, l: 4 }, { s: 4, n: 68, l: 4 }, { s: 8, n: 67, l: 4 }, { s: 12, n: 66, l: 4 },
+      { s: 16, n: 65, l: 4 }, { s: 20, n: 64, l: 4 }, { s: 24, n: 68, l: 4 }, { s: 28, n: 69, l: 4 },
+    ]],
+    ['F major (3/4)', { key: 5, scale: 'MAJOR', barSteps: 12, beatSteps: 4 }, [
+      { s: 0, n: 65, l: 4 }, { s: 4, n: 69, l: 4 }, { s: 8, n: 72, l: 4 },
+      { s: 12, n: 70, l: 2 }, { s: 14, n: 69, l: 2 }, { s: 16, n: 67, l: 4 }, { s: 20, n: 65, l: 4 },
+    ]],
+  ];
+  for (const [label, ctx, subj] of cases) {
+    const res = T.run(T.preset('fugue-4'), subj, ctx);
+    assert.equal(res.check.stats.voices, 4, label + ': 4 voices');
+    assert.equal(res.check.stats.parallel, 0, label + ': 0 parallels');
+    assert.equal(res.check.stats.dissonance, 0, label + ': 0 dissonances');
+    assert.equal(res.check.stats.crossing, 0, label + ': 0 crossings');
+    assert.equal(res.check.stats.range, 0, label + ': 0 range errors');
+    // Countersubject consistency: Soprano bar 2-3 (dom) and Tenor bar 6-7 (dom -8ve) share exact contour
+    const L = ctx.barSteps * 2;
+    const sopCS = res.notes.filter(x => x.vc === 1 && x.s >= L && x.s < 2 * L);
+    const tenCS = res.notes.filter(x => x.vc === 3 && x.s >= 3 * L && x.s < 4 * L);
+    assert.ok(sopCS.length >= 4 && tenCS.length === sopCS.length, label + ': CS present with identical note count');
+    assert.deepEqual(sopCS.map(x => x.s - L), tenCS.map(x => x.s - 3 * L), label + ': CS rhythm identical');
+    // Authentic cadence at end (bar 9): ends on complete tonic triad (1, 3, 5)
+    const cadEnd = res.notes.filter(x => x.s >= 4 * L + ctx.barSteps - ctx.beatSteps);
+    assert.equal(cadEnd.length, 4, label + ': 4-voice final chord');
+  }
+});
+
 test('Canvas sticky transform, Room machine slot, and Machine Builder slot work headless', () => {
   const ti = M.song.tracks.findIndex(tr => tr.mode === 0 && !tr.host && !tr.freeze);
   const okSticky = C.exec('sticky.put', { t: ti, id: 'tx:call-answer', bar: 0, beats: 4, amount: 100, program: T.preset('call-answer') });

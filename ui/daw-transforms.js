@@ -16,7 +16,7 @@ function mount(/** @type {any} */ g, /** @type {HTMLElement} */ box) {
   const pat = tr.patterns[p] || tr.patterns[0];
   const link = A.transforms?.activeLinkFor?.(M.song, t);
   const initialProg = link?.program || pat?.transform?.program || A.transforms?.current;
-  const wrap = W.S88Plain.h('div', { style: { padding: '8px', maxWidth: '100%' } });
+  const wrap = W.S88Plain.h('div', { style: { padding: '8px', width: '100%', flex: '1 1 100%', 'max-width': '620px' } });
   box.replaceChildren(wrap);
 
   Grid.mount(wrap, {

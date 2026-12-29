@@ -1936,11 +1936,13 @@ function mount(el, host) {
     if (root.S88TransformGrid) {
       const txBox = h('div', { class: 'hs-sticky-sec' });
       const openTxSticky = () => {
-        const host = h('div', { style: { minWidth: 'min(520px, 88vw)' } });
-        P.menu(pinned, [host], { label: msg('tx-sticky-title') });
+        const host = h('div', { style: { width: 'min(500px, 88vw)', 'max-width': '100%' } });
+        const popEl = P.menu(pinned, [host], { label: msg('tx-sticky-title') });
+        if (popEl) popEl.style.maxWidth = 'min(540px, 94vw)';
         root.S88TransformGrid.mount(host, {
           program: n?.program || root.S88Transforms?.preset('call-answer'),
           live: true,
+          allowEmptyApply: true,
           previewOnMount: false,
           sourceNotes: () => track()?.patterns?.[track().cur || 0]?.notes || [],
           context: () => A.transforms.ctxOf(song(), T()),
