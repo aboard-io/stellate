@@ -115,7 +115,7 @@ static void bach() {
     rendering=false;
     std::printf("Bach %zu notes, peak %.2f deg/s, excursion %.2f deg, %.2f ms / 60 s, body %zu bytes\n",
         ix,speed,angle,ms,r.bodySize());
-    assert(ix==p.notes.size() && speed<=40 && angle<=15);
+    assert(ix==p.notes.size() && speed<=14.33 && angle<=15);
 }
 
 int main() {

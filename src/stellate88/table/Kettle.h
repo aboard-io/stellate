@@ -18,7 +18,7 @@ class Kettle final : public Vessel<dials::kettle> {
     bool shed(World& w, uint8_t fault, const Blow& q, float force) override {
         if (fault != FAULT_CRACK) return false;
         b.lid = { .0001f, 24.f, 106*force, 0, 112*force };
-        b.crackTimer = b.gaspTimer = b.missTimer = 0;
+        b.crackTimer = 0;
         whistle = flow = 0;
         if (!w.unheard(int(q.when))) {
             floor.contact(.075f*force, .47f, .18f, .88f, q.n, int(q.when));

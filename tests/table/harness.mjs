@@ -44,7 +44,10 @@ export const table = (things, strings = [], more = {}) => T.state({ things: thin
 export function song(state, { note = null, bars = 8, bpm = 120, voice = 'SAW', notes = null, patch = null } = {}) {
   const s = M.initSong(1), len = 16 * bars, p = M.newPattern('A', Math.min(256, len));
   const list = notes || (note == null ? [] : [[0, note, len]]);
-  p.notes = list.map(([at, n, l, v]) => M.note({ s: at, n, l, v: v || 100 }));
+  p.notes = list.map(([at, n, l, v]) => {
+    const s = Math.round(at);
+    return M.note({ s, o: Math.round((at - s) * 100), n, l, v: v || 100 });
+  });
   const tr = M.newTrack(0, { name: 'T', mode: 0, patch: patch ? M.patch(patch) : M.patch({ name: 'T', filter: 0, cut: 127, res: 0, ops: [M.op({ type: 'OSC', wave: voice, level: 80, vel: 0, env: { a: 0, d: 100, s: 100, r: 20 } })] }), patterns: [ctx.S88Edits.pattern3(p)], out: 0, inserts: [] });
   Object.assign(tr, { level: 80, pan: 0, sends: [], host: { id: T.ID, v: 1, name: 'T', notes: 'KEYS', state } });
   s.sections = [Object.assign({}, s.sections[0], { bars: Math.max(bars, 8) })];

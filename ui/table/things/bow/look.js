@@ -13,7 +13,7 @@ S88TableLook('bow', {
   },
   more: W.more,
   draw(P, t) {
-    const at = W.place(t, 0) || [3, 54, -21], x = at[0] + (t.told.length && !t.still ? t.eased(8) : 0), h = at[1], l = Math.hypot(x, h - FOOT), a = Math.atan2(x, h - FOOT), z = -12.7 + 2*t.eased(11), ago = t.told[3] ?? 9;
+    const at = W.place(t, 0) || [3, 54, -21], x = at[0] + (t.told.length && !t.still ? t.eased(8) : 0), h = at[1], l = Math.hypot(x, h - FOOT), a = Math.atan2(x, h - FOOT), z = -12.7, ago = t.told[3] ?? 9;
     P.part('tower', 'springSteel'); P.part('frame', 'iron'); W.drive(P, t, [2.4, HUB]);
     // the wheel, its pin, the rod, and the rocker with a slot for the bow's pin: that goes straight, and the rocker in an arc
     const reach = 15, r = [Math.sin(a) * reach, FOOT + Math.cos(a) * reach], turn = Math.max(-1.4, Math.min(1.4, a * 1.9)), pin = [2.4 + Math.sin(turn) * WHEEL * 0.8, HUB - Math.cos(turn) * WHEEL * 0.8];

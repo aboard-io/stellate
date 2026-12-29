@@ -1075,7 +1075,7 @@ function singing(out, shapes, draw) {
       draw(P, {
         gape: (a[0] || 0)*Math.max(0, 1-1.25*lips), lips,
         tongue: a[2] || 0, nose: a[3] || 0, phone: a[9] | 0,
-        yaw: t.eased(7), shock: t.eased(8), bass: t.eased(10),
+        yaw: t.eased(7), bass: t.eased(10),
         swell: t.eased(4), sway: t.eased(11), split: broken & 2, leak: broken & 1,
       }, t);
     },

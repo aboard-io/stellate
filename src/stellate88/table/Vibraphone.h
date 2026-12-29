@@ -73,8 +73,6 @@ public:
     void turned(World&, float rev) override { b.belt = rev; }
     float turns() const override { return b.rev; }
     void step(World& w) override {
-        if (const auto& r=w.reflex(); r.tick && r.strength>.36f && r.strokes<=2 && w.running)
-            blow(w,MANY/2+(r.strokes==1?0:r.side>0?1:-1),.6f*r.shock);
         for (Due& q : due) if (q.at >= 0) q.at = std::max(0, q.at - lasted);
         lasted = w.span;
         const float dt = float(w.span / w.sr);
@@ -112,9 +110,7 @@ public:
     void key(World& w, int note, float how) override {
         int best = 0; float off = 1e9f;
         for (int k = 0; k < MANY; ++k) { const float d = std::fabs(noteOf(w, k) - float(note)), e = std::fmod(d, 12.f), f = std::min(e, 12 - e) * 100 + d; if (f < off) { off = f; best = k; } }
-        const auto& r=w.reflex();
-        if (std::fabs(r.aim)>.45f) best=std::clamp(best+(r.aim>0?1:-1),0,MANY-1);
-        blow(w, best, Nerves::unit(0.2f + 0.8f * how*r.push()));
+        blow(w, best, std::clamp(0.2f + 0.8f * how, 0.f, 1.f));
     }
     bool meets(World& w, Loose& q) override {
         if (q.at.z > HIGH - 3 && q.v.z < -25) blow(w, std::clamp(int(std::floor(w.me().local(q.at).y / APART + MANY / 2.f)), 0, MANY - 1), std::min(1.f, -q.v.z / 260 * std::sqrt(q.grams / 5)));

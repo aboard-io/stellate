@@ -22,11 +22,11 @@ S88TableLook('baritone', S88TableStand.singing([14,69,0], K => {
   P.part('cloth','yarn','cream',{x:16,y:36,size:[1+v.swell,1,1]});
   P.part('grille','brassTarnished');
   for (const sign of [-1,1]) P.in({x:18,y:36,z:-sign*25,
-    turn:-sign*(.03+.94*v.bass+.23*v.shock)},()=>{
+    turn:-sign*(.03+.94*v.bass)},()=>{
     P.part('door','walnut',null,{z:sign*12.5});
     P.part('latch','brassLacquered',null,{x:2,z:22*sign});
   });
-  P.in({y:69,turn:v.yaw,roll:.045*v.sway,tip:.16*v.shock},()=>{
+  P.in({y:69,turn:v.yaw,roll:.045*v.sway},()=>{
     P.part('head','blackLacquer');
     P.part('crown','brassTarnished',null,{roll:v.split?.22:0});
     P.part('slot','ebony',null,{x:12,y:-1});

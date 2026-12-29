@@ -41,5 +41,4 @@ Each body sets a small `SingingProfile`: up to six chest modes (`hz`, `decay`, `
 - **Mouth**: phones map to `{ jaw, lips, tongue, nose, breath }` in `0..1`, smoothed by critically damped muscle springs; diphthongs glide over `[t0, t1]`.
 - **Whole body**: unity direct path plus subtle parallel chest modes stays within 1.5 dB of the track's voice across nine bands.
 - **Damage**: four wear bits (`leak`, `crack`, `jaw`, `turned`) alter tone, mouth pose, and off-axis head radiation; `room.mend` restores them.
-- **Blows**: a hit rings the chest, cracks, catches breath, ducks one syllable while the track keeps time, and rejoins in place.
-- **Nerves**: one `NerveState` hook (`tense`, `gaze`, `flinch`) waits for the shared robot nerve layer.
+- A hit rings the chest. The singer keeps time.

@@ -274,7 +274,6 @@ C.defs('tabletop', [
   act('pour', { x: 'num', y: 'num', grams: 'num' }, () => ({ x: 0, y: 0, grams: 20 })),
   act('cloth', { value: 'bool?' }, () => ({})),
   act('bars', { value: 'int' }, (_c, r) => ({ value: [1, 2, 4, 8, 16, 32, 64][Math.floor(r() * 7)] }), { opts: () => [1, 2, 4, 8, 16, 32, 64].map(n => ({ label: String(n), value: n })) }),
-  act('nerves', { value: 'num' }, (_c, r) => ({ value: Math.floor(r() * 101) })),
   act('level', { value: 'num' }, (_c, r) => ({ value: Math.floor(r() * 120) })),
   act('room', { w: 'num?', d: 'num?', h: 'num?', walls: 'str?', mix: 'num?', off: 'bool?' }, (_c, r) => ({ mix: Math.floor(r() * 100) }), { id: 'room.size', label: () => msg('stand-room'), opts: () => T.WALLS.map((/** @type {string} */ w) => ({ label: msg('room-walls-' + w.toLowerCase()), value: w })), examples: [{ say: 'only what the pair of microphones hears', args: { mix: 100 } }, { say: 'a church', args: { w: 2400, d: 3000, h: 1200, walls: 'STONE' } }] }),
   act('light', { value: 'num' }, (_c, r) => ({ value: Math.floor(r() * 100) })),

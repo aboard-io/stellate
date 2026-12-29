@@ -29,8 +29,8 @@ class Automaton : public Thing {
         float cx = .9f, ca = 1, cx2 = .4f, ca2 = 1;
         float area[tract::NS] {}, lung = 1, pressure = 0, intake = 0, voice = 0, gap = 0;
         float vel = .75f, stroke = 1, wait = 0, pin = 0, length = 17.5f;
-        float gaze = 0, gulp = 0, age = 0, swing = 0, rock = 0, flutter = 0, puff = 0, jet = 0, tap = 0;
-        float kick = 0, recoil = 0, point = .5f, weight = 0, loadAt = .5f, scar = 0;
+        float gulp = 0, age = 0, swing = 0, rock = 0, flutter = 0, puff = 0, jet = 0, tap = 0;
+        float point = .5f, weight = 0, loadAt = .5f, scar = 0;
         Spring chest, load, impact;
         double extra = 0;
         int note = 48, ph = PH_AA, broken = 0;
@@ -169,10 +169,7 @@ class Automaton : public Thing {
             }
         };
         dent(b.loadAt,.91f*unit(b.load.move(b.weight,dt,95)));
-        // The pressure impulse runs ahead of the dent. First the yelp,
-        // then the wall buckles, then the creased leather springs back.
-        const float crush = b.kick*b.recoil*unit((.83f-b.recoil)*18);
-        dent(b.point,unit(b.impact.move(b.scar + 1.3f*crush,dt,140)));
+        dent(b.point,unit(b.impact.move(b.scar,dt,140)));
         b.nose.move(b.broken & Flap ? .65f : std::max(g.velum,w.dial(D::NOSE)*.0065f),dt);
         b.length = w.dial(D::SIZE);
         b.voice = g.av;
@@ -234,14 +231,8 @@ public:
         const float energy = q.joules(), wear = w.dial(D::WEAR)*.02f;
         if (!std::isfinite(energy)) return true;
         if (q.with != WRENCH && energy > .005f) {
-            const float shock = unit(std::sqrt(energy/2));
-            if (shock >= b.kick*b.recoil) {
-                b.point = unit(.5f+w.me().local(q.met.at).x/42);
-                b.kick = shock*(.6f+.4f*b.lung);
-                b.recoil = 1;
-                b.lung *= 1-.13f*shock;
-                b.scar = std::max(b.scar,.45f*unit(energy*wear));
-            }
+            b.point = unit(.5f+w.me().local(q.met.at).x/42);
+            b.scar = std::max(b.scar,.45f*unit(energy*wear));
         }
         if (!w.unheard(int(q.when)))
             casework.hit(Rung::force(q.grams,q.speed,520),height/198,Rung::softOf(q.with),q.when,q.n);
@@ -277,7 +268,7 @@ public:
     }
     void step(World& w) override {
         if (w.me().wearing != b.wearing) {
-            restore(w.me()); b.scar = b.recoil = 0;
+            restore(w.me()); b.scar = 0;
             Loose old;
             while (w.takeBack(old)) {}
         }
@@ -299,9 +290,6 @@ public:
                 b.weight = unit(r.grams/2400); b.loadAt = unit(.5f+r.x/42);
             }
         }
-        b.recoil = std::max(0.f,b.recoil-w.dt*2.35f);
-        const float hit = b.kick*b.recoil;
-        const float choke = hit*unit((.81f-b.recoil)*16);
         bool lead = false;
         mouth(w,read(w,lead,speed));
         const bool gulp = b.gulp>0;
@@ -325,19 +313,12 @@ public:
         b.flutter = s88m::sin(19*b.age)*.68f + s88m::sin(49*b.age)*.32f;
         b.rock = unit((b.age-.29f)*2.7f+pant)*s88m::sin(6.2831853f*b.swing);
         const float pulse = load*(.36f+.64f*b.vel)*b.stroke*(1+.06f*b.rock+(.035f+.23f*small*b.nose.x)*b.flutter);
-        b.pressure = ((sings ? unit(b.lung*4)*pulse : 0) + 1.65f*hit) * (1-unit(1.65f*choke))/(1+leak);
+        b.pressure = (sings ? unit(b.lung*4)*pulse : 0)/(1+leak);
         b.chest.move(b.pressure,w.dt,32-11*heavy);
         b.tap = w.running ? unit(1-std::fabs(float(std::remainder(w.pos16,4.)))*1.6f)*b.stroke : 0;
         const float bend = std::isfinite(w.bend) ? std::clamp(w.bend,-96.f,96.f) : 0;
         const float cents = (15+15*(1-b.lung)+32*pant)*b.rock + 2*b.flutter;
-        const auto& r=w.reflex();
-        b.gaze=r.look;
-        float pitch=float(b.note) + bend + cents*.01f - .65f*unit(1-4*b.lung) + (9+7*b.point)*hit-19*choke;
-        if (r.strength != 0) {
-            // The kick has already lifted the reed.
-            pitch += r.yelp()-(9+7*b.point)*hit+w.driftTo(b.note)*unit(1-4*b.age);
-            b.pressure*=r.push()*(1-r.swallow())*(1-.85f*r.hiccup);
-        }
+        const float pitch = float(b.note) + bend + cents*.01f - .65f*unit(1-4*b.lung);
         b.cam.move(pitch,w.dt,285);
         casework.step();
     }
@@ -360,11 +341,11 @@ public:
         const float brass = unit((17.5f-b.length)*3)*unit((b.length-15)/1.5f);
         sing::lfRow(1.34f - .64f*brass + .85f*small + .27f*heavy - .32f*b.pressure + give, row,mix);
         tube.shape(0,b.area,b.length,std::max(0.f,b.nose.x),b.gap,true);
-        const float dt = 1/float(w.sr), hit = b.kick*b.recoil;
+        const float dt = 1/float(w.sr);
         const float loose = (b.broken & Split) ? b.lung*unit(b.chest.x+b.intake) : 0;
         const float level = .042f*(1-.43f*small);
         for (int i=0; i<n; ++i) {
-            smooth += (b.pressure-smooth)*dt*(hit != 0 ? 210 : (b.pressure > smooth ? 86-36*heavy : 58));
+            smooth += (b.pressure-smooth)*dt*(b.pressure > smooth ? 86-36*heavy : 58);
             voice += (b.voice-voice)*dt*(b.voice > voice ? 205 : 540);
             const float a = sing::lfRead(t.table(row,mip),t.len[mip],phase);
             const float c = sing::lfRead(t.table(row+1,mip),t.len[mip],phase);
@@ -373,7 +354,7 @@ public:
             buzz += (noise-buzz)*dt*900;
             const float ring = b.broken & Ring ? .18f*(2*unit(8*(flow-.58f))-1) : 0;
             // Air escaping the split also radiates straight from the fold.
-            rasp += (1.6f*loose + 1.2f*hit - rasp)*std::min(1.f,dt*145);
+            rasp += (1.6f*loose - rasp)*std::min(1.f,dt*145);
             const float src = smooth*voice*(a+(c-a)*mix)*(1+ring+.03f*buzz);
             phase += hz*dt*(1+.003f*buzz);
             phase -= std::floor(phase);
@@ -396,7 +377,7 @@ public:
             for (float* x : {&smooth,&voice,&lip,&bodyTone,&wheeze,&buzz,&rasp,&slit}) if (std::fabs(*x)<1e-20f) *x=0;
             tube.flush();
         }
-        if (w.nerves == 0 || w.ends(n)) casework.settle();
+        if (w.ends(n)) casework.settle();
     }
     int tell(float* t) const override {
         b.shaft.tell(t);
@@ -409,12 +390,10 @@ public:
     int more(uint8_t* to,int most) const override {
         const int n = std::min(most,tract::NS);
         for (int j=0;j<n;++j) to[j] = uint8_t(std::min(255.f,std::round(64*std::sqrt(std::max(0.f,b.area[j])))));
-        if (most < n+7) return n;
-        const float works[] = { b.chest.x*.5f, b.intake, .5f+.5f*b.rock, b.tap, b.recoil*b.kick, b.scar, b.point };
-        for (int i=0;i<7;++i) to[n+i] = uint8_t(std::round(255*unit(works[i])));
-        if (b.gaze == 0 || most<n+8) return n+7;
-        to[n+7]=uint8_t(128+126*b.gaze);
-        return n+8;
+        if (most < n+6) return n;
+        const float works[] = { b.chest.x*.5f, b.intake, .5f+.5f*b.rock, b.tap, b.scar, b.point };
+        for (int i=0;i<6;++i) to[n+i] = uint8_t(std::round(255*unit(works[i])));
+        return n+6;
     }
 };
 } // namespace s88::tabletop

@@ -18952,10 +18952,6 @@
     "text": "room.move"
    },
    {
-    "id": "room-nerves",
-    "text": "room.nerves"
-   },
-   {
     "id": "room-off",
     "text": "room.off"
    },
