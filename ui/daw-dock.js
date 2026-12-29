@@ -94,6 +94,12 @@ function draw(el) {
   ]));
   if (had) el.querySelector(`[data-k="${CSS.escape(had)}"]`)?.focus({ preventScroll: true });
 }
+/** the chosen tab says which part of the page it opened, for a screen reader to go there */
+function tell(el) {
+  const tab = el.querySelector('.dktabs [aria-selected=true]');
+  const shown = [...document.querySelectorAll('.za-f[id]:not(.rest)')].find(e => e.dataset.in === (page.isPhone() ? 'main' : 'work') && e.checkVisibility());
+  if (tab && shown) tab.setAttribute('aria-controls', shown.id);
+}
 /** on a phone, whose they are is a line over the clip and over the devices */
 function said() {
   const tab = now(), it = page.isPhone() && ['clip', 'devices', 'mods', 'fx'].includes(tab) && whose(tab);
@@ -108,7 +114,11 @@ return {
     draw(el);
     return { show: () => draw(el), resize: () => draw(el), close: () => bars.delete(el) };
   },
-  paint() { for (const el of bars) draw(el); g.movers.paint(); },
+  paint() {
+    for (const el of bars) draw(el);
+    g.movers.paint();
+    requestAnimationFrame(() => { for (const el of bars) tell(el); });
+  },
 };
 };
 W.S88DawDock.OF = OF;
