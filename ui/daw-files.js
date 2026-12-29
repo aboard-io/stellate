@@ -204,6 +204,7 @@ const items = (g, el) => {
     { label: msg('song-menu-rename'), go: () => g.ask(el, msg('files-song-name'), g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG'), 20) },
     { label: msg('song-menu-earlier'), go: versions },
     '-',
+    { label: 'Bounce…', icon: 'export', go: () => window.S88Performance.bounce(g,g.U.t,'song') },
     { label: msg('song-menu-export'), go: () => g.enter('room:export') },
     { label: msg('song-menu-copy-link'), go: () => share(g) },
     '-',

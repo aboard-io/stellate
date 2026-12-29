@@ -141,6 +141,18 @@ async function edit(c, op, opts) {
   await M.refreshTakes();
   if (op === 'COPY') { Host.say('Copied ' + fmtSecs(to - from, rateOf(cl))); return []; }
   const n2 = takeFrames({ media: id }), T = ['tracks', c.t, 'clips', k], ops = [O.set(T.concat('media'), id)];
+  // Keep joins in source frames, including joins carried along by later edits.
+  const cuts = (cl.cuts || []).flatMap(f => {
+    if (op === 'CROP') return [f - from];
+    if (f < from) return [f];
+    if (f >= to) return [f + n2 - n];
+    if (op === 'REVERSE') return [from + to - f];
+    if (['CUT', 'PASTE', 'SILENCE', 'STRETCH'].includes(op)) return [];
+    return [f];
+  });
+  if (op !== 'CROP') cuts.push(from, to + n2 - n);
+  const joins = [...new Set(cuts.filter(f => f > 0 && f < n2))].sort((a,b) => a - b);
+  if (joins.length || cl.cuts) ops.push(O.set(T.concat('cuts'), joins));
   if (cl.sung?.notes) {
     const notes = A.sungMoved(cl.sung.notes, op, from, to, n2 - n);
     if (notes !== cl.sung.notes) ops.push(O.set(T.concat('sung'), { ...cl.sung, notes }));

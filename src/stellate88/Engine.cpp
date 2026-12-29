@@ -323,7 +323,8 @@ bool Engine::pdcSong(const Song& S) const {
     return false;
 }
 
-void Engine::setStems(float* buf, int stride) {
+void Engine::setStems(float* buf, int stride, bool raw) {
+    rawStems = raw && buf;
     stemBuf = nullptr;
     const Song* S = buf != nullptr && stride > 0 && cur != nullptr && pdcSong(cur->song) ? &cur->song : nullptr;
     const int delayRoom = S != nullptr ? PdcLine::room(pdcMost(*S)) : 0;

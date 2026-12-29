@@ -39,6 +39,10 @@ struct WarpPool {
 struct ClipWarp {
     // ---- as the song says (warpFromJson)
     int mode = WM_FULL, rev = 0, curve = 0;            // curve: the fades: 0 smooth (sin squared), 1 equal power, 2 straight
+    bool joinedIn = false, joinedOut = false, keep = false;
+    int seam = 0;
+    std::vector<long> cuts; // internal edit boundaries in the source recording
+    double envelope = 1;
     float semis = 0, grain = 100, flux = 25;            // semitones; a TEXTURE grain's ms, and how far it strays (% of a grain)
     std::vector<std::pair<double, double>> marks;      // (frame of the take, sixteenths from any origin), in order
     std::vector<double> hits;                          // the take's attacks (frames), in order

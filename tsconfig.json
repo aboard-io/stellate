@@ -102,6 +102,7 @@
     "ui/os/app/scores.js",
     "ui/os/app/band.js",
     "ui/os/app/audio.js",
+    "ui/os/app/bounce.js",
     "ui/os/app/sample.js",
     "ui/os/app/genres.js",
     "ui/os/app/slider.js",

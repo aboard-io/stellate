@@ -53,7 +53,7 @@ Table: The menu of a track
 | **Edit sound** | Opens the controls of the sound. |
 | **Replace instrument…** | Opens the Library at the sounds. On a drum track it is **Replace kit…**. |
 | **Find similar sounds** | Finds the sounds in the Library that are most like this one. |
-| **MIDI to…** | Sends the notes of the track to another track's instrument. |
+| **MIDI to** | Sends the notes of the track to another track's instrument. |
 | **Add automation…** | Draws [a line](automation.md) that moves a control during the song. |
 | **Microphone…** | Places a microphone in front of the sound. |
 | **Rename…** | Changes the name. |
@@ -61,8 +61,8 @@ Table: The menu of a track
 | **Move up**, **Move down** | Move the track one place. |
 | **Freeze** | Plays a take in place of the instrument and effects. |
 | **Unfreeze** | Brings back the original track. |
-| **Bounce in place** | Makes an audio track and mutes the original. |
-| **Bounce part** | Makes a copy of the chosen part as audio. |
+| **Bounce…** | Records a clip, selection, track, group or the song. |
+| **Unbounce** | Brings back the source of a recording made in place. |
 | **Delete** | Deletes the track and its notes. |
 
 ## Freezing a track
@@ -79,11 +79,22 @@ original. Editing its notes, sound or effects unfreezes it in the same step.
 
 ## Bouncing in place
 
-Choose **Bounce in place** in that menu. A new audio track appears beside
-the original, which is now muted. To take only one part, select the part
-first and choose **Bounce part**. The recording starts on
-that part and includes the sound that dies away after it, up to 30 seconds.
-**Undo** removes the copy and puts the old track back as it was.
+Choose **Bounce…** on a clip, in the track menu or in the song menu.
+The controls open in the drawer below the song.
+
+- **Bounce** selects the source. For **Selection**, enter the start and end in sixteenths from the start of the song.
+- **Sound** lets you choose **Dry**, **With effects**, **After fader** or **Master**. Turn on **Sends** to include returns.
+- For the **Tail**, choose **Auto** to let the sound die away, **Fixed** for an exact length or **None** to stop at the end. **Wrap loop** adds the tail to the start.
+
+Choose **In place** and click **Bounce**.
+A dry audio clip or selection takes the place of the original.
+Other prints appear on a new audio track. A clip print mutes the clip.
+Printing a selection with effects mutes the entire source track.
+Choose **New track** to keep the source playing.
+**Sampler** creates a mono sample. **File** saves a stereo WAV.
+
+Choose **Undo** to take the edit back. After reopening the song,
+choose **Unbounce** in the track menu to restore the original.
 
 ## Adding and removing a track
 

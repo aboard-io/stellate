@@ -74,10 +74,10 @@ const kept = new Set(), busy = new Map(); let known = null, trouble = '';
 const listKept = async () => { try { const l = await tx('readonly', t => t.getAll()); known = new Map(l.map(x => [x.id, x])); for (const x of l) kept.add(x.id); } catch (e) { known = known || new Map(); trouble = String(e && e.message || e); } return known; };
 /** the takes a song plays, its comps' lanes too */
 /** a song's tracks, and what each was as an audio track (ui/sound-kinds.js) */
-const sounding = s => (s && s.tracks || []).flatMap(t => (t.kindWas && t.kindWas.AUDIO ? [t, t.kindWas.AUDIO] : [t]));
+const sounding = s => (s && s.tracks || []).flatMap(t => [t, t.kindWas?.AUDIO, t.bounce].filter(Boolean));
 /** the Tape Table's recording, and its tape as it was worn when last saved */
 const tapeOf = s => { const t = s && s.tapeTable && s.tapeTable.tape; return t ? [t.media, t.worn].filter(id => id > 0) : []; };
-const idsOf = s => { const out = new Set(); for (const t of sounding(s)) { if (t.freeze) out.add(t.freeze.media); for (const c of t.clips || []) if (c.media > 0) out.add(c.media); for (const k of t.comps || []) for (const l of k.lanes || []) if (l.media > 0) out.add(l.media); } for (const id of tapeOf(s)) out.add(id); return out; };
+const idsOf = s => { const out = new Set(); for (const t of sounding(s)) { if (t.freeze) out.add(t.freeze.media); if (t.bounce) out.add(t.bounce.media); for (const c of t.clips || []) if (c.media > 0) out.add(c.media); for (const k of t.comps || []) for (const l of k.lanes || []) if (l.media > 0) out.add(l.media); } for (const id of tapeOf(s)) out.add(id); return out; };
 async function keepOne(id) {
   const t = info(id); if (!t || t.kind === 'CUBE') return;
   await read(id, async (x, at) => { await tx('readwrite', (_, p) => p.put(t.pack ? Int16Array.from(x, v => Math.max(-32768, Math.min(32767, Math.round(v * 32768)))) : x.slice(), [id, at / PART])); });
@@ -183,7 +183,7 @@ async function open(song) {
   if (!song || !Array.isArray(song.media)) return song;
   await first;
   const map = await M.audioIn(song.media), { media, ...s } = song; void media;
-  for (const t of sounding(s)) { if (t.freeze && map[t.freeze.media]) t.freeze.media = map[t.freeze.media]; for (const c of t.clips || []) if (map[c.media]) c.media = map[c.media]; for (const k of t.comps || []) for (const l of k.lanes || []) if (l.media > 0 && map[l.media]) l.media = map[l.media]; }
+  for (const t of sounding(s)) { if (t.bounce && map[t.bounce.media]) t.bounce.media = map[t.bounce.media]; if (t.freeze && map[t.freeze.media]) t.freeze.media = map[t.freeze.media]; for (const c of t.clips || []) if (map[c.media]) c.media = map[c.media]; for (const k of t.comps || []) for (const l of k.lanes || []) if (l.media > 0 && map[l.media]) l.media = map[l.media]; }
   for (const c of s.cubes || []) if (map[c.media]) c.media = map[c.media];
   for (const l of s.loops || []) for (const k of ['media', 'firstMedia', 'latestMedia']) if (map[l[k]]) l[k] = map[l[k]];
   const tape = s.tapeTable && s.tapeTable.tape; if (tape) for (const k of ['media', 'worn']) if (map[tape[k]]) tape[k] = map[tape[k]];

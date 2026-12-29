@@ -79,6 +79,8 @@ interface Track {
   lock?: any; chalk?: any;
   stickies?: { id: string; bar: number; beats: number; amount: number }[];
   freeze?: { media:number, stale?:number };
+  comps?: {id:string; name:string; at:number; len:number; lanes:{media:number}[]}[];
+  bounce?: {media:number; added?:number; moved?:number; mute?:number; solo?:number; clips?:Track['clips']; comps?:Track['comps']};
   /** a studio that is its instrument, or a rack's controllers (os/core/hosts.js) */
   host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;
   /** the synth on the Table that this track stands at (docs/ROOM-SYNTHS.md) */ stands?: number;

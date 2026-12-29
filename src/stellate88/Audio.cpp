@@ -272,6 +272,24 @@ void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools, SungStore* sun
             }
             resolveWarp(c);
         }
+        // A razor cut through a continuous take needs neither a ramp nor a dip.
+        for (auto& a : tr.clips) if (a.warp && !a.mute && !a.fadeOut) {
+            const auto& w = *a.warp;
+            const double end = a.at + clipSteps(a, 15 / s.bpm);
+            for (auto& b : tr.clips) {
+                if (!b.warp || b.mute || b.fadeIn || a.take != b.take || a.gain != b.gain ||
+                    a.lock != b.lock || w.rev != b.warp->rev || w.mode != b.warp->mode ||
+                    (a.lock && a.bpm != b.bpm) || w.pitch != b.warp->pitch || w.envelope != b.warp->envelope ||
+                    (w.mode != WM_REPITCH && (!w.even || !b.warp->even)) ||
+                    (w.rev ? b.from + b.playLen() != a.from : a.from + a.playLen() != b.from)) continue;
+                const double gap = w.freeRun && s.curve.on() ?
+                    (s.curve.at(b.at) - s.curve.at(a.at)) / (s.curve.perBpm() ? s.bpm : 1) - w.q1 * a.loops : b.at - end;
+                if (std::fabs(gap) > 1e-7 || w.marks != b.warp->marks) continue;
+                // resolveWarp just made private copies, not yet published.
+                std::const_pointer_cast<ClipWarp>(a.warp)->joinedOut = true;
+                std::const_pointer_cast<ClipWarp>(b.warp)->joinedIn = true;
+            }
+        }
         if (pools == nullptr) continue;
         auto& p = (*pools)[size_t(t)];
         warpPoolFor(p, tr.clips, pools->rate);

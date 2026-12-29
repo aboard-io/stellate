@@ -439,9 +439,11 @@ C.defs('track', [
   { id:'track.capture', args:{ t:'int?', tempo:'str?', bar:'int?' },
     gen:() => null, // (it keeps what a hand has played)
     label:'Keep what I just played', icon:'rec', writes:['tracks','sections','scenes','bpm'],
-    tip:'Keep recent notes. When stopped, choose the suggested tempo or keep the song tempo.',
+    tip:'Print an audio track or keep recent notes on an instrument. When stopped, choose the suggested tempo or keep the song tempo.',
     next: () => [{ command:'sel.all', args:{}, why:'Then Quantise puts them on the grid' }],
-    run:capture }
+    when:(c,a)=>c.s.tracks[a.t??c.t]?.mode===4 ? A.captureAudio.when(c,a) : !!recent(a.t??latest()),
+    whyNot:(c,a)=>c.s.tracks[a.t??c.t]?.mode===4 ? A.captureAudio.whyNot(c,a) : 'Play some notes to keep first',
+    run:(c,a)=>c.s.tracks[a.t??c.t]?.mode===4 ? A.captureAudio.run(c,a) : capture(c,a) }
 ]);
 C.defs('notes', [
   { id:'take.use', args:{ i:'int?', heardAt:'num?' }, label:'Take', noIcon:'a choice', writes:['tracks.*.patterns'],

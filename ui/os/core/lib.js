@@ -163,9 +163,10 @@ L.patchFrom = rec => rec && rec.patch ? M.patch(JSON.parse(JSON.stringify(rec.pa
 // ======================================================================= the PNG round trip
 /** @param {RawSong | null | undefined} song */
 function* recordings(song) {
-  for (const tr of song?.tracks || []) for (const t of [tr, tr.kindWas?.AUDIO]) {
+  for (const tr of song?.tracks || []) for (const t of [tr, tr.kindWas?.AUDIO, tr.bounce]) {
     if (!t) continue;
     if (t.freeze) yield t.freeze;
+    if (t.bounce) yield t.bounce;
     yield* t.clips || [];
     for (const c of t.comps || []) yield* c.lanes || [];
   }

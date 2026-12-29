@@ -53,6 +53,7 @@ const runFile = full => vm.runInContext(fs.readFileSync(full, 'utf8'), ctx, { fi
 // the commands' own words come first, as in ui/script.html
 for (const f of ['fluent.js', 'catalog.js', 'catalog-en.js', 'index.js']) runFile(path.join(UI, 'lib/l10n', f));
 runFile(path.join(UI, 'model.js'));
+runFile(path.join(UI, 'song-automation.js'));
 for (const p of pkg.packages) {
   if (p.bootstrap) continue;
   for (const f of p.files) {

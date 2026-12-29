@@ -128,6 +128,9 @@ const host = {
       return Object.fromEntries(names.flatMap((n, i) =>
         names.indexOf(n) === names.lastIndexOf(n) ? [[n, i]] : []));
     },
+    get detected() { return A.detected || {}; },
+    get takes() { return M.takes.map(({id,name,rate,frames})=>({id,name,rate,frames})); },
+    get comps() { return M.song.tracks.map(t=>(t.comps||[]).map(x=>x.id)); },
     get tapeTimes() {return {...A.tapeTimes};},
     get tools() {
       return Object.fromEntries(A.STUDIOS.flatMap(c=>c.tools.map(f=>[f.name,{knobs:f.knobs,defaults:f.defaults,controls:A.studioControlsOf(f)}])));

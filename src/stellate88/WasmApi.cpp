@@ -197,14 +197,14 @@ S88_API void s88_host_clock(int valid, int playing, double bpm, double pos16) {
 }
 /// Enable stem capture before offline export. After each render block, read
 /// the stereo pairs in order: tracks, buses, then the mix before the master.
-/// @param on Nonzero enables capture. Zero disables it and releases the view.
+/// @param on 1 captures after the faders. 2 captures before inserts and EQ. Zero releases the view.
 /// @return Borrowed float buffer, or null when disabled or uninitialized.
 /// Copy samples before rendering the next block. Reacquire the buffer after
 /// changing capture settings. Read channel spacing with `s88_stem_layout(3)`.
 S88_API float* s88_stems(int on) {
     if (!studio) return nullptr;
     stems.assign(on ? size_t(s88::Engine::stemCount) * 2 * size_t(maxBlock) : 0, 0.f);
-    studio->engine().setStems(on ? stems.data() : nullptr, maxBlock);
+    studio->engine().setStems(on ? stems.data() : nullptr, maxBlock, on == 2);
     return on ? stems.data() : nullptr;
 }
 /// Query the stem buffer layout.

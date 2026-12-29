@@ -56,7 +56,7 @@ To record a take:
 5. Press the button again to stop.
    The take appears as a clip at that bar.
 
-**Count in** sets how many bars the song counts. **Hear yourself** plays the microphone back to you.
+**Count in** sets how many bars the song counts. **Hear yourself** sends the microphone through the audio track. Choose **Off** for silence, **Auto** to listen on an armed track while stopped, or **In** to listen during playback too.
 
 ## Recording several takes and choosing from them
 

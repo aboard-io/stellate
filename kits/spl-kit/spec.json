@@ -3078,6 +3078,29 @@
     "beat.use": [
       "id"
     ],
+    "bounce.run": [
+      "track",
+      "clip",
+      "bus",
+      "what",
+      "tap",
+      "sends",
+      "tail",
+      "maxTail",
+      "seconds",
+      "bars",
+      "to",
+      "from",
+      "end",
+      "mute",
+      "name",
+      "format",
+      "rate",
+      "stems"
+    ],
+    "bounce.unbounce": [
+      "track"
+    ],
     "builder.add": [
       "kind",
       "teeth",
@@ -3679,79 +3702,107 @@
       "value"
     ],
     "clip.add": [
-      "clip"
+      "clip",
+      "track"
+    ],
+    "clip.consolidate": [
+      "track",
+      "from",
+      "end",
+      "name"
     ],
     "clip.crossfade": [
       "clip",
-      "length"
+      "length",
+      "track"
+    ],
+    "clip.detect": [
+      "clip",
+      "what",
+      "track"
     ],
     "clip.duplicate": [
       "clip",
-      "grid"
+      "grid",
+      "track"
     ],
     "clip.fit": [
       "clip",
       "bpm",
       "down",
-      "hits"
+      "hits",
+      "track"
     ],
     "clip.mark": [
       "clip",
       "frame",
-      "at"
+      "at",
+      "track"
     ],
     "clip.markMove": [
       "clip",
       "marker",
       "at",
-      "was"
+      "was",
+      "track"
     ],
     "clip.move": [
       "clip",
       "at",
-      "was"
+      "was",
+      "track"
     ],
     "clip.mute": [
-      "clip"
+      "clip",
+      "track"
     ],
     "clip.remove": [
-      "clip"
+      "clip",
+      "track"
     ],
     "clip.reverse": [
-      "clip"
+      "clip",
+      "track"
     ],
     "clip.set": [
       "clip",
-      "set"
+      "set",
+      "track"
     ],
     "clip.slip": [
       "clip",
       "by",
-      "was"
+      "was",
+      "track"
     ],
     "clip.speed": [
       "clip",
-      "value"
+      "value",
+      "track"
     ],
     "clip.split": [
       "clip",
-      "at"
+      "at",
+      "track"
     ],
     "clip.straighten": [
       "clip",
       "grid",
       "amount",
-      "hits"
+      "hits",
+      "track"
     ],
     "clip.trim": [
       "clip",
       "start",
       "end",
-      "was"
+      "was",
+      "track"
     ],
     "clip.unmark": [
       "clip",
-      "marker"
+      "marker",
+      "track"
     ],
     "colour.apart": [
       "part",
@@ -3800,25 +3851,29 @@
     ],
     "comp.audition": [
       "id",
-      "lane"
+      "lane",
+      "track"
     ],
     "comp.choose": [
       "id",
       "lane",
       "from",
-      "to"
+      "to",
+      "track"
     ],
     "comp.flatten": [
-      "id",
-      "media"
+      "track",
+      "id"
     ],
     "comp.make": [
       "clip",
       "length",
-      "name"
+      "name",
+      "track"
     ],
     "comp.remove": [
-      "id"
+      "id",
+      "track"
     ],
     "comp.set": [
       "id",
@@ -3826,7 +3881,8 @@
       "fade",
       "lane",
       "laneName",
-      "laneColour"
+      "laneColour",
+      "track"
     ],
     "controls.back": [],
     "controls.bar": [
@@ -8799,7 +8855,10 @@
     "sample.loopFind": [],
     "sample.loopNext": [],
     "sample.play": [],
-    "sample.resample": [],
+    "sample.resample": [
+      "from",
+      "end"
+    ],
     "sample.toKeys": [],
     "sample.toKit": [],
     "sample.use": [

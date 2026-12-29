@@ -33,6 +33,7 @@ Table: Commands on this page
 | [`bus.solo`](#bus-solo) | Solos a bus, or stops soloing it. |
 | [`bus.studio`](#bus-studio) | Adds three buses, DRUMS, BASS and MUSIC. |
 | [`bus.vca`](#bus-vca) | Sets the VCA fader of a bus. |
+| [`midi.byChannel`](#midi-bychannel) | Switch between routing keys to the selected track and routing each MIDI channel to its matching track. |
 | [`midi.clock`](#midi-clock) | Turns the MIDI clock on a port on or off. |
 | [`midi.clockIn`](#midi-clockin) | Chooses the MIDI input that the clock comes from, when the tempo follows MIDI. |
 | [`midi.learn`](#midi-learn) | Makes a knob or a fader of the song follow a knob on a MIDI controller. |
@@ -55,7 +56,7 @@ Table: Commands on this page
 | [`track.autoMode`](#track-automode) | Keeps a word for how the track's fader would write automation. |
 | [`track.auxOut`](#track-auxout) | Chooses where an aux output of a track's rack goes: with the rack's main output, or to a bus of its own. |
 | [`track.bounceInPlace`](#track-bounceinplace) | Put the sound on a new audio track beside the original. |
-| [`track.capture`](#track-capture) | Keep the notes played on this track in the last five minutes. |
+| [`track.capture`](#track-capture) | On an audio track, print a new track from the given bar. |
 | [`track.clock`](#track-clock) | Chooses what the patterns of the selected track do when a new section starts. |
 | [`track.dac`](#track-dac) | Chooses the output converter of the selected track, which colors its sound. |
 | [`track.div`](#track-div) | Sets how long each step of the selected track is. |
@@ -68,7 +69,7 @@ Table: Commands on this page
 | [`track.follow`](#track-follow) | Chooses how the notes of a track follow the chord track of the song. |
 | [`track.freeze`](#track-freeze) | Render a track with its inserts and EQ. |
 | [`track.groove`](#track-groove) | Makes the selected track play late or early against the others. |
-| [`track.hand`](#track-hand) | Write in the other hand of the same instrument: right or left, or whichever is not in front. |
+| [`track.hand`](#track-hand) | Select the other hand of the same instrument. |
 | [`track.human`](#track-human) | Sets how loosely the selected track plays: each note is a little off in time and in level. |
 | [`track.knob`](#track-knob) | Sets a knob of the instrument on a track, when the instrument is a studio or a rack. |
 | [`track.knobs`](#track-knobs) | Sets several knobs of the instrument of a track in one step, when the instrument is a studio or a rack. |
@@ -639,6 +640,18 @@ song.buses[0].vca: added 80
 ```
 
 See also: [`track.vca`](cmd-track.md#track-vca).
+
+## midi.byChannel
+
+```text
+midi.byChannel
+```
+
+Switch between routing keys to the selected track and routing each MIDI channel to its matching track.
+
+This command has no example here. In a plugin the host sends the MIDI.
+
+See also: [`midi.clock`](cmd-track.md#midi-clock), [`midi.clockIn`](cmd-track.md#midi-clockin).
 
 ## midi.clock
 
@@ -1229,7 +1242,7 @@ See also: [`track.freeze`](cmd-track.md#track-freeze), [`track.unfreeze`](cmd-tr
 track.capture [track=WHOLE] [tempo=TEXT] [bar=WHOLE]
 ```
 
-Keep the notes played on this track in the last five minutes. While stopped, leave out `tempo` to get the suggested beats per minute and the first beat in milliseconds.
+On an audio track, print a new track from the given bar. On an instrument, keep the notes played in the last five minutes. When stopped, leave out `tempo` to get the suggested tempo and first beat.
 
 Table: Arguments of track.capture
 
@@ -1557,13 +1570,15 @@ See also: [`track.human`](cmd-track.md#track-human), [`song.swing`](cmd-song.md#
 track.hand [hand=TEXT]
 ```
 
-Write in the other hand of the same instrument: right or left, or whichever is not in front.
+Select the other hand of the same instrument.
 
 Table: Arguments of track.hand
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `hand` | string | No |  |  |  |
+| `hand` | string | No |  |  | Choose "left" or "right". Leave it out to switch hands. |
+
+This command has no example here. Choose an instrument with two hands first.
 
 See also: [`track.freeze`](cmd-track.md#track-freeze), [`track.groove`](cmd-track.md#track-groove), [`track.human`](cmd-track.md#track-human), [`track.knob`](cmd-track.md#track-knob).
 

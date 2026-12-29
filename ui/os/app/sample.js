@@ -126,7 +126,6 @@ const slicesNow = () => { const s = M.samples[shownZone()]; return s && Array.is
 // what an operator stores for the chopped zone: an instrument's one recording by its name, a zone of several by its number
 const zoneValue = (/** @type {SampleGroup} */ g, /** @type {number} */ si) => g.idx.length > 1 ? si : D.sampleValue(g);
 C.defs('sample', [
-  { id: 'sample.resample', args: {}, label: 'RESAMPLE', short: 'RESAMPLE', icon: 'rec', tip: 'Record two bars of the master into a new sample, from the next bar', gen: () => ({}), run: () => { if (M.startResample) { M.startResample(-1, 2); Host.say('Resampling two bars from the next bar'); } else Host.say('Resampling is not available here'); } },
   { id: 'sample.audition', args: { group: 'str' }, label: 'LISTEN', icon: 'speaker', when: (c, a) => !!groupNamed(a.group), tip: (c, a) => { const g = groupNamed(a.group); return g ? 'Listen to ' + g.group : ''; },
     gen: pickGroup, run: (c, a) => { U.sample.sel = a.group; audition(/** @type {SampleGroup} */ (groupNamed(a.group))); } },
   { id: 'sample.use', args: { group: 'str?', t: 'int?', pad: 'int?', op: 'int?' }, label: 'USE', short: 'USE', icon: 'link', when: (c, a) => !!groupNamed(a.group || U.sample.sel) && !!place(a).tr && place(a).tr.mode !== 4, tip: (c, a) => 'Put ' + (a.group || U.sample.sel || 'it') + ' on ' + placeName(a), gen: pickGroup, run: (c, a) => use(groupNamed(a.group || U.sample.sel), a) },

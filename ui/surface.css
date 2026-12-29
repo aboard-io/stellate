@@ -374,3 +374,12 @@ body.notation-inside .pl-pop { z-index: 100 }
 .map-ticks { height: 24px; color: var(--pl-soft); font-size: 12px }
 .map-lanes :is(.map-parts, .map-ticks) > span { box-sizing: border-box; padding: 3px 6px; border-left: 1px solid #c6cdd0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 .map-parts > span { background: #e8eced; font-weight: 700; line-height: 28px }
+
+#daw .draw:has(> .bounce-form) { display:block; overflow:auto }
+.bounce-form { box-sizing:border-box; width:100%; display:grid; gap:12px; padding:12px;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr)); align-items:end }
+.bounce-form label { display:grid; gap:5px; font-weight:600; min-width:0 }
+.bounce-form :is(input,select,button) { box-sizing:border-box; min-width:0; min-height:44px; width:100%;
+  font:inherit; padding:6px; border:1px solid currentColor; border-radius:6px; background:white; color:inherit }
+.bounce-form button[type=submit] { background:#192c40; color:white }
+.bounce-form output { grid-column:1/-1; overflow-wrap:anywhere }

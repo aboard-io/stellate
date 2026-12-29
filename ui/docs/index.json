@@ -13802,7 +13802,7 @@
   "group": "Commands",
   "number": "7.122",
   "path": "ref/cmd-audio",
-  "cells": 58,
+  "cells": 60,
   "heads": [
    {
     "id": "aud-kind",
@@ -13921,12 +13921,28 @@
     "text": "audio.window"
    },
    {
+    "id": "bounce-run",
+    "text": "bounce.run"
+   },
+   {
+    "id": "bounce-unbounce",
+    "text": "bounce.unbounce"
+   },
+   {
     "id": "clip-add",
     "text": "clip.add"
    },
    {
+    "id": "clip-consolidate",
+    "text": "clip.consolidate"
+   },
+   {
     "id": "clip-crossfade",
     "text": "clip.crossfade"
+   },
+   {
+    "id": "clip-detect",
+    "text": "clip.detect"
    },
    {
     "id": "clip-duplicate",
@@ -20503,6 +20519,10 @@
    {
     "id": "bus-vca",
     "text": "bus.vca"
+   },
+   {
+    "id": "midi-bychannel",
+    "text": "midi.byChannel"
    },
    {
     "id": "midi-clock",

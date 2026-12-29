@@ -43,8 +43,12 @@ Table: Commands on this page
 | [`audio.untrim`](#audio-untrim) | Makes the clip play its whole take again. |
 | [`audio.value`](#audio-value) | Sets one value of the chosen clip. |
 | [`audio.window`](#audio-window) | Sets how smooth the edit STRETCH is. |
+| [`bounce.run`](#bounce-run) | Record a clip, selection, track, group or song. |
+| [`bounce.unbounce`](#bounce-unbounce) | Restore the source of an in-place print or freeze. |
 | [`clip.add`](#clip-add) | Puts a clip of a recording on the track. |
+| [`clip.consolidate`](#clip-consolidate) | Print a selection as one clip before effects. |
 | [`clip.crossfade`](#clip-crossfade) | Fades a clip into the one it meets or overlaps. |
+| [`clip.detect`](#clip-detect) | Find attacks and estimate a steady tempo. |
 | [`clip.duplicate`](#clip-duplicate) | Puts the same clip again after this one. |
 | [`clip.fit`](#clip-fit) | Says what tempo a recording is at and where its first downbeat is, so that it plays at the song's tempo. |
 | [`clip.mark`](#clip-mark) | Pins a moment of the recording to its place on the song. |
@@ -55,14 +59,14 @@ Table: Commands on this page
 | [`clip.reverse`](#clip-reverse) | Plays a clip backwards. |
 | [`clip.set`](#clip-set) | Sets what a clip is: its name, gain, pitch, loops, fades, tempo and the rest. |
 | [`clip.slip`](#clip-slip) | Moves the recording under a clip that stays where it is. |
-| [`clip.speed`](#clip-speed) | Play a clip slower or faster, as tape does: its pitch goes with it. 1 is as recorded, 0.5 half as fast and an octave down. |
+| [`clip.speed`](#clip-speed) | Change the speed and pitch together as on tape. |
 | [`clip.split`](#clip-split) | Cuts a clip in two at a place on the song. |
 | [`clip.straighten`](#clip-straighten) | Moves the attacks of a recording to a grid. |
 | [`clip.trim`](#clip-trim) | Moves the start or the end of a clip to a place on the song. |
 | [`clip.unmark`](#clip-unmark) | Takes a marker away, or all of them. |
 | [`comp.audition`](#comp-audition) | Plays one lane of a comp alone. |
 | [`comp.choose`](#comp-choose) | Plays a part of the comp from one lane. |
-| [`comp.flatten`](#comp-flatten) | Makes one clip of a recording from the comp, where the comp was. |
+| [`comp.flatten`](#comp-flatten) | Renders the comp with its crossfades as one recording. |
 | [`comp.make`](#comp-make) | Lays the passes of a recording made round a loop one under another, to choose the best of each. |
 | [`comp.remove`](#comp-remove) | Takes a comp, and the clips it plays, off the track. |
 | [`comp.set`](#comp-set) | Sets the name of a comp and how long one take fades into the next, or the name and colour of one of its lanes. |
@@ -840,10 +844,78 @@ song.tracks[7].clips[0].media: changed
 
 See also: [`audio.stretchBy`](cmd-audio.md#audio-stretchby), [`audio.edit`](cmd-audio.md#audio-edit).
 
+## bounce.run
+
+```text
+bounce.run [track=WHOLE] [clip=WHOLE] [bus=WHOLE] [what=TEXT] [tap=TEXT] [sends=TRUE] [tail=TEXT] [maxTail=NUMBER] [seconds=NUMBER] [bars=NUMBER] [to=TEXT] [from=NUMBER] [end=NUMBER] [mute=TRUE] [name=TEXT] [format=TEXT] [rate=WHOLE] [stems=TRUE]
+```
+
+Record a clip, selection, track, group or song. The recording includes the sound of edits and warping.
+
+Table: Arguments of bounce.run
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `bus` | whole number | No |  |  | Bus number from 0 for a group. |
+| `what` | string | No |  |  | Use "clip", "selection", "track", "group" or "song". |
+| `tap` | string | No |  |  | Choose "raw", "postFx", "postFader" or "master". |
+| `sends` | true or false | No |  |  | Include send returns. |
+| `tail` | string | No |  |  | Use "auto", "none", "fixed" or "wrap". |
+| `maxTail` | number | No |  |  | Limit an automatic or wrapped tail in seconds. |
+| `seconds` | number | No |  |  | Length of a fixed tail in seconds. |
+| `bars` | number | No |  |  | Length of a fixed tail in bars. |
+| `to` | string | No |  |  | Choose "inPlace", "newTrack", "file", "sampler" or "freeze". |
+| `from` | number | No |  |  | First sixteenth from 0. |
+| `end` | number | No |  |  | First sixteenth left out. |
+| `mute` | true or false | No |  |  | Mute the source when adding a track. |
+| `name` | string | No |  |  | Name of the recording. |
+| `format` | string | No |  |  | WAV depth of "16", "24" or "32f". |
+| `rate` | whole number | No |  |  | Sample rate in Hz. |
+| `stems` | true or false | No |  |  | Include stems in a song export. |
+
+```spl alone
+bounce.run what="track" track=2 tail="none" to="newTrack"
+```
+
+```result
+song.tracks length: was 8, now 9
+song.scenes[0].pats length: was 8, now 9
+```
+
+See also: [`bounce.unbounce`](cmd-audio.md#bounce-unbounce), [`track.freeze`](cmd-track.md#track-freeze), [`sample.resample`](cmd-sample.md#sample-resample).
+
+## bounce.unbounce
+
+```text
+bounce.unbounce [track=WHOLE]
+```
+
+Restore the source of an in-place print or freeze.
+
+Table: Arguments of bounce.unbounce
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+
+```spl alone
+bounce.run what="track" track=2 tail="none" to="inPlace"
+bounce.unbounce track=2
+```
+
+```result
+song.tracks length: was 9, now 8
+song.scenes[0].pats length: was 9, now 8
+```
+
+See also: [`bounce.run`](cmd-audio.md#bounce-run).
+
 ## clip.add
 
 ```text
-clip.add clip=MAP
+clip.add clip=MAP [track=WHOLE]
 ```
 
 Puts a clip of a recording on the track.
@@ -853,6 +925,7 @@ Table: Arguments of clip.add
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `clip` | map | Yes |  |  | The clip: a map with `media`, the recording by its id, and `at`, where it starts in sixteenths. It may also have `from`, `len`, `gain`, `bpm`, `lock` and the other settings of `clip.set`. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: an AUDIO track with fewer than 256 clips. Changes: the clips of the track.
 
@@ -872,10 +945,33 @@ say len(song.tracks[7].clips)
 
 See also: [`audio.sample`](cmd-audio.md#audio-sample), [`clip.duplicate`](cmd-audio.md#clip-duplicate).
 
+## clip.consolidate
+
+```text
+clip.consolidate [track=WHOLE] from=NUMBER end=NUMBER [name=TEXT]
+```
+
+Print a selection as one clip before effects.
+
+Table: Arguments of clip.consolidate
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+| `from` | number | Yes |  |  | First sixteenth from 0. |
+| `end` | number | Yes |  |  | First sixteenth left out. |
+| `name` | string | No |  |  | Name of the recording. |
+
+Needs: an audio track.
+
+This command has no example here. Choose an audio track with a recording first.
+
+See also: [`bounce.unbounce`](cmd-audio.md#bounce-unbounce).
+
 ## clip.crossfade
 
 ```text
-clip.crossfade [clip=WHOLE] [length=NUMBER]
+clip.crossfade [clip=WHOLE] [length=NUMBER] [track=WHOLE]
 ```
 
 Fades a clip into the one it meets or overlaps. The fade covers the join.
@@ -886,6 +982,7 @@ Table: Arguments of clip.crossfade
 | --- | --- | --- | --- | --- | --- |
 | `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `length` | number | No | 1 to 5000 |  | How long the fade is, in milliseconds. The default is 20. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: two clips that meet or overlap, with more sound past the join. Changes: the fades of the two clips.
 
@@ -910,10 +1007,32 @@ and 2 more changes
 
 See also: [`clip.set`](cmd-audio.md#clip-set), [`clip.trim`](cmd-audio.md#clip-trim).
 
+## clip.detect
+
+```text
+clip.detect [clip=WHOLE] [what=TEXT] [track=WHOLE]
+```
+
+Find attacks and estimate a steady tempo. Read `here.detected.bpm` and `here.detected.down` to fit the clip.
+
+Table: Arguments of clip.detect
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `what` | string | No |  |  | Use "transients", "beats" or "all". |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+
+Needs: a recording with attacks.
+
+This command has no example here. Choose a recording with attacks first.
+
+See also: [`clip.fit`](cmd-audio.md#clip-fit), [`clip.straighten`](cmd-audio.md#clip-straighten).
+
 ## clip.duplicate
 
 ```text
-clip.duplicate [clip=WHOLE] [grid=NUMBER]
+clip.duplicate [clip=WHOLE] [grid=NUMBER] [track=WHOLE]
 ```
 
 Puts the same clip again after this one. With a grid, the copy starts on the next line of the grid.
@@ -924,6 +1043,7 @@ Table: Arguments of clip.duplicate
 | --- | --- | --- | --- | --- | --- |
 | `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `grid` | number | No | 0 to 64 |  | The grid in sixteenths: the copy starts on the next line of it after the clip ends. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a clip. Changes: the clips of the track.
 
@@ -944,7 +1064,7 @@ See also: [`clip.split`](cmd-audio.md#clip-split), [`clip.remove`](cmd-audio.md#
 ## clip.fit
 
 ```text
-clip.fit [clip=WHOLE] bpm=NUMBER [down=NUMBER] [hits=LIST]
+clip.fit [clip=WHOLE] bpm=NUMBER [down=NUMBER] [hits=LIST] [track=WHOLE]
 ```
 
 Says what tempo a recording is at and where its first downbeat is, so that it plays at the song's tempo.
@@ -957,6 +1077,7 @@ Table: Arguments of clip.fit
 | `bpm` | number | Yes | 1 to 1000 |  | The tempo of the recording, in beats per minute. |
 | `down` | number | No |  |  | The frame of its first downbeat. Without it, the clip is locked to the song at that tempo and has no markers. |
 | `hits` | list | No |  |  | The attacks of the recording, as frames. They are kept for `clip.straighten`. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a clip whose recording is here. Changes: the clip.
 
@@ -979,7 +1100,7 @@ See also: [`clip.straighten`](cmd-audio.md#clip-straighten), [`clip.set`](cmd-au
 ## clip.mark
 
 ```text
-clip.mark [clip=WHOLE] [frame=NUMBER] [at=NUMBER]
+clip.mark [clip=WHOLE] [frame=NUMBER] [at=NUMBER] [track=WHOLE]
 ```
 
 Pins a moment of the recording to its place on the song. The recording is stretched to keep it there.
@@ -991,6 +1112,7 @@ Table: Arguments of clip.mark
 | `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `frame` | number | No |  |  | The frame of the recording to pin. |
 | `at` | number | No |  |  | Where it is heard, in sixteenths from the start of the song. It is inside the clip. Use it in place of `frame`. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a clip that plays forwards, whose recording is here. Changes: the markers of the clip.
 
@@ -1013,7 +1135,7 @@ See also: [`clip.markMove`](cmd-audio.md#clip-markmove), [`clip.unmark`](cmd-aud
 ## clip.markMove
 
 ```text
-clip.markMove [clip=WHOLE] marker=WHOLE at=NUMBER [was=MAP]
+clip.markMove [clip=WHOLE] marker=WHOLE at=NUMBER [was=MAP] [track=WHOLE]
 ```
 
 Drags a marker to another place on the song. The recording stretches to meet it.
@@ -1026,6 +1148,7 @@ Table: Arguments of clip.markMove
 | `marker` | whole number | Yes |  |  | The marker, counted from 0. |
 | `at` | number | Yes |  |  | Where it goes, in sixteenths from the start of the song. |
 | `was` | map | No |  |  | The clip as it was when a drag began, so that going in and out again loses nothing. A script leaves it out. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a clip with a marker. Changes: the markers of the clip, and how the recording is stretched.
 
@@ -1049,7 +1172,7 @@ See also: [`clip.mark`](cmd-audio.md#clip-mark), [`clip.unmark`](cmd-audio.md#cl
 ## clip.move
 
 ```text
-clip.move [clip=WHOLE] at=NUMBER [was=MAP]
+clip.move [clip=WHOLE] at=NUMBER [was=MAP] [track=WHOLE]
 ```
 
 Moves a clip to another place in the song.
@@ -1061,6 +1184,7 @@ Table: Arguments of clip.move
 | `clip` | whole number | No |  |  | The clip, counted from 0. |
 | `at` | number | Yes |  |  | The step where the clip starts, counted from 0. |
 | `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: an AUDIO track with a clip.
 
@@ -1081,7 +1205,7 @@ See also: [`audio.value`](cmd-audio.md#audio-value), [`audio.place`](cmd-audio.m
 ## clip.mute
 
 ```text
-clip.mute [clip=WHOLE]
+clip.mute [clip=WHOLE] [track=WHOLE]
 ```
 
 Silences one clip. Used again, it brings the sound back.
@@ -1091,6 +1215,7 @@ Table: Arguments of clip.mute
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a clip. Changes: the clip.
 
@@ -1111,7 +1236,7 @@ See also: [`clip.reverse`](cmd-audio.md#clip-reverse), [`clip.remove`](cmd-audio
 ## clip.remove
 
 ```text
-clip.remove [clip=WHOLE]
+clip.remove [clip=WHOLE] [track=WHOLE]
 ```
 
 Removes the chosen clip from the track. The take stays in the song for undo.
@@ -1121,6 +1246,7 @@ Table: Arguments of clip.remove
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: an AUDIO track with a clip.
 
@@ -1141,7 +1267,7 @@ See also: [`audio.clip`](cmd-audio.md#audio-clip), [`audio.place`](cmd-audio.md#
 ## clip.reverse
 
 ```text
-clip.reverse [clip=WHOLE]
+clip.reverse [clip=WHOLE] [track=WHOLE]
 ```
 
 Plays a clip backwards. The recording is not changed. Used again, it plays forwards.
@@ -1151,6 +1277,7 @@ Table: Arguments of clip.reverse
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a clip. Changes: the clip.
 
@@ -1171,7 +1298,7 @@ See also: [`clip.mute`](cmd-audio.md#clip-mute).
 ## clip.set
 
 ```text
-clip.set [clip=WHOLE] set=MAP
+clip.set [clip=WHOLE] set=MAP [track=WHOLE]
 ```
 
 Sets what a clip is: its name, gain, pitch, loops, fades, tempo and the rest. What it does not give stays.
@@ -1181,7 +1308,8 @@ Table: Arguments of clip.set
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
-| `set` | map | Yes | gain -60 to 24, pitch -48 to 48, loops 1 to 64, curve 0 to 2, grain 10 to 500, flux 0 to 100, bpm 1 to 1000, col 0 to 7 |  | The settings: `name`, `gain` in dB, `pitch` in semitones, `loops`, `fadeIn` and `fadeOut` in frames, `curve` of the fades, `mode` of the warp, `grain`, `flux`, `lock` and `bpm`, `mute`, `rev`, `col` for the colour, and `hits`. |
+| `set` | map | Yes | gain -60 to 24, pitch -48 to 48, loops 1 to 64, curve 0 to 2, grain 10 to 500, flux 0 to 100, bpm 1 to 1000, col 0 to 7 |  | Choose `name`, `gain` in dB, `pitch` in semitones, `formantKeep` and `formant` in FULL, `loops`, `loopXfade`, `fadeIn` and `fadeOut` in frames, `curve`, `mode`, `grain`, `flux`, `lock`, `bpm`, `mute`, `rev`, `col` or `hits`. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a clip that is not a part of a comp. Changes: the clip.
 
@@ -1204,7 +1332,7 @@ See also: [`clip.fit`](cmd-audio.md#clip-fit), [`clip.trim`](cmd-audio.md#clip-t
 ## clip.slip
 
 ```text
-clip.slip [clip=WHOLE] by=NUMBER [was=MAP]
+clip.slip [clip=WHOLE] by=NUMBER [was=MAP] [track=WHOLE]
 ```
 
 Moves the recording under a clip that stays where it is.
@@ -1216,6 +1344,7 @@ Table: Arguments of clip.slip
 | `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `by` | number | Yes |  |  | How far the recording moves, in frames. A negative number moves it the other way. |
 | `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a clip whose recording is here. Changes: the clip.
 
@@ -1236,24 +1365,27 @@ See also: [`clip.trim`](cmd-audio.md#clip-trim), [`clip.move`](cmd-audio.md#clip
 ## clip.speed
 
 ```text
-clip.speed [clip=WHOLE] value=NUMBER
+clip.speed [clip=WHOLE] value=NUMBER [track=WHOLE]
 ```
 
-Play a clip slower or faster, as tape does: its pitch goes with it. 1 is as recorded, 0.5 half as fast and an octave down.
+Change the speed and pitch together as on tape. Twice the speed halves the length.
 
 Table: Arguments of clip.speed
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
-| `value` | number | Yes |  |  | The value to set. |
+| `value` | number | Yes |  |  | Use 1 for the recorded speed, 0.5 for half speed or 2 for double. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
-See also: [`clip.set`](cmd-audio.md#clip-set), [`clip.slip`](cmd-audio.md#clip-slip), [`clip.split`](cmd-audio.md#clip-split), [`clip.straighten`](cmd-audio.md#clip-straighten).
+This command has no example here. Choose a recording first.
+
+See also: [`clip.set`](cmd-audio.md#clip-set).
 
 ## clip.split
 
 ```text
-clip.split [clip=WHOLE] at=NUMBER
+clip.split [clip=WHOLE] at=NUMBER [track=WHOLE]
 ```
 
 Cuts a clip in two at a place on the song.
@@ -1264,6 +1396,7 @@ Table: Arguments of clip.split
 | --- | --- | --- | --- | --- | --- |
 | `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `at` | number | Yes |  |  | The place, in sixteenths from the start of the song. It is inside the clip. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a clip whose recording is here. Changes: the clips of the track.
 
@@ -1286,7 +1419,7 @@ See also: [`clip.duplicate`](cmd-audio.md#clip-duplicate), [`clip.trim`](cmd-aud
 ## clip.straighten
 
 ```text
-clip.straighten [clip=WHOLE] [grid=NUMBER] [amount=NUMBER] [hits=LIST]
+clip.straighten [clip=WHOLE] [grid=NUMBER] [amount=NUMBER] [hits=LIST] [track=WHOLE]
 ```
 
 Moves the attacks of a recording to a grid. The recording is stretched to keep them there.
@@ -1299,6 +1432,7 @@ Table: Arguments of clip.straighten
 | `grid` | number | No | 0 to 64 |  | The grid in sixteenths. The default is 2. |
 | `amount` | number | No | 0 to 100 |  | How much of the way to the grid each attack goes, in percent. The default is 100. |
 | `hits` | list | No |  |  | The attacks of the recording, as frames. Without it, the ones the clip has. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a clip that plays forwards, whose recording is here. Changes: the clip.
 
@@ -1321,7 +1455,7 @@ See also: [`clip.fit`](cmd-audio.md#clip-fit), [`clip.mark`](cmd-audio.md#clip-m
 ## clip.trim
 
 ```text
-clip.trim [clip=WHOLE] [start=NUMBER] [end=NUMBER] [was=MAP]
+clip.trim [clip=WHOLE] [start=NUMBER] [end=NUMBER] [was=MAP] [track=WHOLE]
 ```
 
 Moves the start or the end of a clip to a place on the song. What it plays stays where it is.
@@ -1334,6 +1468,7 @@ Table: Arguments of clip.trim
 | `start` | number | No |  |  | Where the clip starts, in sixteenths from the start of the song. |
 | `end` | number | No |  |  | Where the clip ends, in sixteenths. |
 | `was` | map | No |  |  | The clip as it was when a drag began. A script leaves it out. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a clip whose recording is here. Changes: the clip.
 
@@ -1354,7 +1489,7 @@ See also: [`clip.slip`](cmd-audio.md#clip-slip), [`clip.split`](cmd-audio.md#cli
 ## clip.unmark
 
 ```text
-clip.unmark [clip=WHOLE] [marker=WHOLE]
+clip.unmark [clip=WHOLE] [marker=WHOLE] [track=WHOLE]
 ```
 
 Takes a marker away, or all of them.
@@ -1365,6 +1500,7 @@ Table: Arguments of clip.unmark
 | --- | --- | --- | --- | --- | --- |
 | `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `marker` | whole number | No |  |  | The marker, counted from 0. Without it, every marker goes. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a clip with a marker. Changes: the markers of the clip.
 
@@ -1386,7 +1522,7 @@ See also: [`clip.mark`](cmd-audio.md#clip-mark).
 ## comp.audition
 
 ```text
-comp.audition id=TEXT [lane=WHOLE]
+comp.audition id=TEXT [lane=WHOLE] [track=WHOLE]
 ```
 
 Plays one lane of a comp alone. With no lane, it plays the comp.
@@ -1397,6 +1533,7 @@ Table: Arguments of comp.audition
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | The comp, by its id. A comp keeps it in `song.tracks[t].comps[k].id`. |
 | `lane` | whole number | No |  |  | The lane, counted from 0. Each lane is a take. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a comp. Changes: what the track plays, without a step of undo.
 
@@ -1421,7 +1558,7 @@ See also: [`comp.choose`](cmd-audio.md#comp-choose).
 ## comp.choose
 
 ```text
-comp.choose id=TEXT lane=WHOLE [from=NUMBER] [to=NUMBER]
+comp.choose id=TEXT lane=WHOLE [from=NUMBER] [to=NUMBER] [track=WHOLE]
 ```
 
 Plays a part of the comp from one lane. Without a part, it plays all of the comp from that lane.
@@ -1434,6 +1571,7 @@ Table: Arguments of comp.choose
 | `lane` | whole number | Yes |  |  | The lane, counted from 0. |
 | `from` | number | No |  |  | Where the part starts, in sixteenths from the start of the comp. |
 | `to` | number | No |  |  | Where it ends. Without it, the end of the comp. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a comp. Changes: the parts of the comp, and the clips it plays.
 
@@ -1456,19 +1594,19 @@ See also: [`comp.audition`](cmd-audio.md#comp-audition), [`comp.set`](cmd-audio.
 ## comp.flatten
 
 ```text
-comp.flatten id=TEXT media=WHOLE
+comp.flatten [track=WHOLE] id=TEXT
 ```
 
-Makes one clip of a recording from the comp, where the comp was. The comp goes.
+Renders the comp with its crossfades as one recording. Use `bounce.unbounce` to restore the lanes.
 
 Table: Arguments of comp.flatten
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 | `id` | string | Yes |  |  | The comp, by its id. A comp keeps it in `song.tracks[t].comps[k].id`. |
-| `media` | whole number | Yes |  |  | The recording the comp is made into, by its id. |
 
-Needs: a comp, and a recording made from it. Changes: the clips and the comps of the track.
+Needs: a comp with its recordings available. Changes: the clips and the comps of the track.
 
 ```spl alone
 track.select track=7
@@ -1476,7 +1614,7 @@ track.mode mode=3
 audio.sample group="GRAND PIANO"
 clip.add clip={media: song.tracks[7].clips[0].media, at: 32, passes: [12000, 24000]}
 comp.make clip=1 length=2 name="RIFF"
-comp.flatten id=song.tracks[7].comps[0].id media=song.tracks[7].clips[0].media
+comp.flatten id=song.tracks[7].comps[0].id
 say len(song.tracks[7].comps)
 ```
 
@@ -1489,7 +1627,7 @@ See also: [`comp.remove`](cmd-audio.md#comp-remove), [`comp.make`](cmd-audio.md#
 ## comp.make
 
 ```text
-comp.make [clip=WHOLE] [length=NUMBER] [name=TEXT]
+comp.make [clip=WHOLE] [length=NUMBER] [name=TEXT] [track=WHOLE]
 ```
 
 Lays the passes of a recording made round a loop one under another, to choose the best of each.
@@ -1501,6 +1639,7 @@ Table: Arguments of comp.make
 | `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `length` | number | No |  |  | How long the comp is, in sixteenths. Without it, the length of the loop. |
 | `name` | string | No |  |  | Its name. Without it, Comp and a number. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a clip with the passes of a loop. Changes: the clips and the comps of the track.
 
@@ -1524,7 +1663,7 @@ See also: [`comp.choose`](cmd-audio.md#comp-choose), [`comp.flatten`](cmd-audio.
 ## comp.remove
 
 ```text
-comp.remove id=TEXT
+comp.remove id=TEXT [track=WHOLE]
 ```
 
 Takes a comp, and the clips it plays, off the track.
@@ -1534,6 +1673,7 @@ Table: Arguments of comp.remove
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `id` | string | Yes |  |  | The comp, by its id. A comp keeps it in `song.tracks[t].comps[k].id`. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a comp. Changes: the clips and the comps of the track.
 
@@ -1556,7 +1696,7 @@ See also: [`comp.flatten`](cmd-audio.md#comp-flatten).
 ## comp.set
 
 ```text
-comp.set id=TEXT [name=TEXT] [fade=NUMBER] [lane=WHOLE] [laneName=TEXT] [laneColour=WHOLE]
+comp.set id=TEXT [name=TEXT] [fade=NUMBER] [lane=WHOLE] [laneName=TEXT] [laneColour=WHOLE] [track=WHOLE]
 ```
 
 Sets the name of a comp and how long one take fades into the next, or the name and colour of one of its lanes.
@@ -1571,6 +1711,7 @@ Table: Arguments of comp.set
 | `lane` | whole number | No |  |  | The lane to rename or colour, counted from 0. |
 | `laneName` | string | No |  |  | What to call the lane. |
 | `laneColour` | whole number | No | 0 to 7 |  | The colour of the lane. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a comp. Changes: the comp, and the clips it plays.
 

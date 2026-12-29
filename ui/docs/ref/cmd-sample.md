@@ -22,7 +22,7 @@ Table: Commands on this page
 | [`sample.loopFind`](#sample-loopfind) | Looks for loop points in the chosen recording where the wave joins without a click, and sets the best pair. |
 | [`sample.loopNext`](#sample-loopnext) | Sets the next pair of loop points that `sample.loopFind` found. |
 | [`sample.play`](#sample-play) | Puts the chosen instrument on the selected operator or pad, and plays a note. |
-| [`sample.resample`](#sample-resample) | Records two bars of the song's output into a new sample, from the start of the next bar. |
+| [`sample.resample`](#sample-resample) | Print the master into a mono sample. |
 | [`sample.toKeys`](#sample-tokeys) | Puts the slices on the selected operator, one on each key from C4 up. |
 | [`sample.toKit`](#sample-tokit) | Makes the slices the drum kit of the selected track, one on each pad. |
 | [`sample.use`](#sample-use) | Puts an instrument on the selected operator, which becomes a SAMPLE operator, or on the selected pad. |
@@ -276,10 +276,17 @@ See also: [`sample.use`](cmd-sample.md#sample-use), [`sample.audition`](cmd-samp
 ## sample.resample
 
 ```text
-sample.resample
+sample.resample [from=NUMBER] [end=NUMBER]
 ```
 
-Records two bars of the song's output into a new sample, from the start of the next bar.
+Print the master into a mono sample. With no range, take the first two bars.
+
+Table: Arguments of sample.resample
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `from` | number | No |  |  | First sixteenth from 0. |
+| `end` | number | No |  |  | First sixteenth left out. |
 
 ```spl alone
 sample.resample

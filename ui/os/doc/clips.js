@@ -189,22 +189,6 @@ function compClips(comp, T, C, solo = -1) {
   });
   return out.filter(c => c.at >= 0);
 }
-/** a comp as one new sound: its clips added up as the engine plays them at the takes' own speed. read(media) -> interleaved stereo */
-function flatten(comp, T, C, read) {
-  const clips = compClips(comp, T, C), rate = T.rate(comp.lanes[0].media), base = comp.lock ? s => (s - comp.at) * rate * 15 / comp.bpm : s => (C.secs(s) - C.secs(comp.at)) * rate;
-  if (comp.lanes.some(l => T.rate(l.media) !== rate)) return null;
-  const n = Math.round(base(comp.at + comp.len)), out = new Float32Array(n * 2), H = Math.PI / 2;
-  for (const c of clips) {
-    const x = read(c.media), o = Math.round(base(c.at));
-    for (let i = 0; i < c.len; ++i) {
-      if (o + i < 0 || o + i >= n) continue;
-      const e = (i < c.fadeIn ? Math.sin(H * i / c.fadeIn) : 1) * (c.len - i < c.fadeOut ? Math.sin(H * (c.len - i) / c.fadeOut) : 1), f = (c.from + i) * 2;
-      out[(o + i) * 2] += e * x[f]; out[(o + i) * 2 + 1] += e * x[f + 1];
-    }
-  }
-  return { data: out, rate };
-}
-
 /** a WAV's sound at its own rate: { rate, data } interleaved stereo, or null: not one this reads @param {ArrayBuffer} buf */
 function readWav(buf) {
   if (buf.byteLength < 44) return null;
@@ -225,6 +209,6 @@ function readWav(buf) {
   }
   return null;
 }
-const api = { clock, geo, fades, split, trimStart, trimEnd, slip, move, speed, atSpeed, crossfade, addMark, moveMark, dropMark, withMarks, straighten, fit, compOf, choose, compClips, flatten, readWav, tidy };
+const api = { clock, geo, fades, split, trimStart, trimEnd, slip, move, speed, atSpeed, crossfade, addMark, moveMark, dropMark, withMarks, straighten, fit, compOf, choose, compClips, readWav, tidy };
 root.S88Clips = api; if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

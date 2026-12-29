@@ -32,6 +32,7 @@ function fill(box, list) {
 const ICONS = {
   play: { lines: 'M7 5l11 7-11 7z', solid: 'M7 5l11 7-11 7z' },
   back: 'M6 5v14M19 5l-9 7 9 7z', undo: 'M9 7L4 12l5 5M4 12h10a5 5 0 0 1 0 10h-2', redo: 'M15 7l5 5-5 5M20 12H10a5 5 0 0 0 0 10h2',
+  export: 'M4 15v5h16v-5M12 3v12M7 10l5 5 5-5',
   power: 'M12 3v9M7.200 6.600a7.500 7.500 0 1 0 9.600 0', left: 'M20 12H5M11 6l-6 6 6 6', right: 'M4 12h15M13 6l6 6-6 6', over: 'M12 20V5M6 11l6-6 6 6', under: 'M12 4v15M6 13l6 6 6-6',
   down: 'M6 9l6 6 6-6', up: 'M6 15l6-6 6 6', plus: 'M12 5v14M5 12h14', minus: 'M5 12h14', loop: 'M4 12a6 6 0 0 1 6-6h9M16 3l3 3-3 3M20 12a6 6 0 0 1-6 6H5M8 21l-3-3 3-3',
   flip: 'M3 12h18M6 8l6-5 6 5zM6 16l6 5 6-5z', paper: 'M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7',
@@ -325,14 +326,14 @@ function menu(at, items, o = {}) {
       const role = slider || i.check ? 'menuitemcheckbox' : 'menuitemradio';
       box.append(h('button', { type: 'button', role: i.on == null ? 'menuitem' : role,
         'aria-checked': i.on == null ? null : String(!!i.on),
-        class: i.bad ? 'bad' : '', disabled: !!i.off,
+        class: i.bad ? 'bad' : '', disabled: !!i.off, style: i.icon ? {'min-height':'44px'} : null,
         title: typeof i.off === 'string' ? i.off : null, // (why not)
         onclick: () => {
           closeMenu();
           if (slider) at.focus({ preventScroll: true });
           i.go();
         }
-      }, h('span', null, lfos(i.label)), i.keys && h('kbd', { 'aria-hidden': 'true' }, i.keys), i.sub && icon('fwd', 14)));
+      }, i.icon && icon(i.icon), h('span', null, lfos(i.label)), i.keys && h('kbd', { 'aria-hidden': 'true' }, i.keys), i.sub && icon('fwd', 14)));
     }
   }
   (document.querySelector('.pl') || document.body).append(box);

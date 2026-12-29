@@ -147,46 +147,104 @@ async function carry(job, signal = undefined) {
     zone: s.group && !/^U[0-9]+$/.test(s.group) ? { group: s.group, root: s.root, lo: s.lo, hi: s.hi, vel: s.vel, rr: s.rr, tune: s.tune, loop: s.loop != null && s.loop >= 0 ? [s.loop, s.loopEnd] : null } : null }));
 }
 
-// Render in the export worker and carry back float samples in take-sized parts.
-async function printTake(source,t,from,to) {
-  const rate = M.sampleRate();
-  const job = plan(source,{ range:'bars', from, to, format:'32f', tail:30,
+// Common transport for a file or a take. The node host supplies the
+// same worker entry point in-process.
+async function renderJob(job, io, handle) {
+  await root.S88Later?.sure();
+  await carry(job, root.S88Web?.takePart ? new AbortController().signal : undefined);
+  if (root.S88App?.renderOffline) return root.S88App.renderOffline(job);
+  if (!root.S88Web?.exportRoms) throw Error('Open the song in the browser to render its audio');
+  const roms = await root.S88Web.exportRoms(job.song);
+  if (handle.stopped) return null;
+  const worker = handle.worker = new Worker('export-worker.js');
+  try {
+    return await new Promise((ok,no) => {
+      worker.onmessage = e => {
+        const d = e.data;
+        if (d.progress != null) io.progress?.(d.progress);
+        else if (d.done) ok(d.done);
+        else if (d.stopped) ok(null);
+        else no(new Error(d.error));
+      };
+      worker.onerror = e => no(new Error(e.message || 'The export stopped'));
+      worker.postMessage({roms,job});
+    });
+  } finally { worker.terminate(); }
+}
+async function printTake(source,t,from,to,o = {}) {
+  const rate = o.rate || M.sampleRate();
+  const job = plan(source,{ format:o.format || '32f', tail:o.tail ?? 30, stems:o.stems,
     rate:[44100,48000,96000].includes(rate) ? rate : 48000 });
   if (job.error) throw new Error(job.error);
-  job.printTrack = t;
-  if (source.tracks[t].host && M.hosts) job.outputs = M.hosts.printOutputs(M.playFrozen(source),t);
-  await carry(job);
-  await root.S88Later?.sure();
-  const roms = await root.S88Web.exportRoms(job.song), w = new Worker('export-worker.js');
-  try {
-    const data = await new Promise((ok,no) => {
-      w.onmessage = e => {
-        if (e.data.error) no(new Error(e.data.error));
-        if (e.data.done) ok(e.data.done);
-      };
-      w.onerror = e => no(new Error(e.message));
-      w.postMessage({ roms, job });
-    });
-    if (M.song.tracks[t] == null) return false;
-    const size = 65536 * 8;
-    if (root.S88Takes) {
-      await root.S88Takes.ready();
-      const meta = { name:source.tracks[t].name, rate:job.rate, bpm:source.bpm };
-      return await root.S88Takes.put(0,meta,data.size/8,async k =>
-        new Float32Array(await data.slice(k*size,(k+1)*size).arrayBuffer()));
-    }
-    let id = 0;
-    for (let i = 0; i < data.size; i += size) {
-      const pcm = b64(new Uint8Array(await data.slice(i,i+size).arrayBuffer()));
-      id = await M.call('audioPut',id,{ name:source.tracks[t].name, rate:job.rate,
-        bpm:source.bpm, more:i ? 1 : 0, open:i+size < data.size ? 1 : 0 },pcm);
-      if (!(id > 0)) return false;
-    }
-    await M.refreshTakes();
-    return id;
-  } finally { w.terminate(); }
+  // Start at zero so notes, automation, sidechains and effects have their
+  // actual history. Skip only at the output after compensating latency.
+  const at = root.S88Clips.clock(source,M.tempoMap(source)).secs;
+  job.skipFrames = Math.round(at((from-1)*16)*job.rate);
+  job.stopFrame = Math.round(at(to*16)*job.rate);
+  if (job.stopFrame <= job.skipFrames) throw Error('Choose a longer range');
+  job.to = to*16;
+  job.name = o.name || source.tracks[t]?.name || source.name;
+  job.raw = o.raw;
+  job.preMaster = o.preMaster;
+  job.fixed = o.fixed;
+  job.wrap = o.wrap;
+  job.pcm = !o.file;
+  if (!o.master) {
+    job.printTrack = t;
+    if (o.bus != null) job.outputs = {bus:o.bus};
+    else if (source.tracks[t]?.host && M.hosts) job.outputs = M.hosts.printOutputs(M.playFrozen(source),t);
+  }
+  const data = await renderJob(job, {}, {});
+  if (!data) return false;
+  if (o.file) return deliver(data);
+  if (o.sampler) {
+    const x = new Float32Array(await data.arrayBuffer());
+    const mono = Float32Array.from({length:x.length/2},(_,i)=>(x[2*i]+x[2*i+1])*.5);
+    const sample = await M.call('importPcm',b64(new Uint8Array(mono.buffer)),job.rate,job.name);
+    if (!(sample >= 0)) throw Error('No room for the sample');
+    await M.refreshSamples();
+    return {sample};
+  }
+  const size = 65536 * 8, meta = { name:job.name, rate:job.rate, bpm:source.bpm };
+  if (root.S88Takes) {
+    await root.S88Takes.ready();
+    return root.S88Takes.put(0,meta,data.size/8,async k =>
+      new Float32Array(await data.slice(k*size,(k+1)*size).arrayBuffer()));
+  }
+  let id = 0;
+  for (let i = 0; i < data.size; i += size) {
+    const pcm = b64(new Uint8Array(await data.slice(i,i+size).arrayBuffer()));
+    id = await M.call('audioPut',id,{ ...meta, more:+!!i, open:+(i+size<data.size) },pcm);
+    if (!(id > 0)) return false;
+  }
+  await M.refreshTakes();
+  return id;
 }
 if (root.S88App) {
+  // The script page has the engine and the analysis worker, without the take library.
+  root.S88App.listenTake = async id => {
+    if (root.S88Takes) return root.S88Takes.heard(id);
+    const t = M.takes.find(t=>t.id===id);
+    const x = new Float32Array(Math.min(t.frames,t.rate*1200));
+    for (let i=0;i<x.length;i+=65536) {
+      const data = await M.call('audioPcm',id,i,Math.min(i+65536,x.length));
+      const pair = new Float32Array(Uint8Array.from(atob(data),c=>c.charCodeAt(0)).buffer);
+      for (let j=0;j<pair.length;j+=2) {
+        const v = (pair[j]+pair[j+1])*.5;
+        x[i+j/2] = Math.abs(v)>5e-8 ? v : pair[j];
+      }
+    }
+    if (root.S88ClipAnalysis) return root.S88ClipAnalysis.all(x,t.rate);
+    await root.S88Later?.sure();
+    const worker = new Worker('clip-analysis.js');
+    try {
+      return await new Promise((ok,no)=>{
+        worker.onmessage=e=>e.data.error?no(Error(e.data.error)):ok(e.data);
+        worker.onerror=e=>no(Error(e.message));
+        worker.postMessage({x,rate:t.rate},[x.buffer]);
+      });
+    } finally { worker.terminate(); }
+  };
   root.S88App.printTake = printTake;
   root.S88App.measureMix = (source, signal, progress) => {
     const job = plan(source, { format: '32f' });
@@ -195,6 +253,12 @@ if (root.S88App) {
   };
 }
 
+async function deliver({blob,name}) {
+  if (root.S88App?.renderOffline)
+    return root.S88Host.download(name,new Uint8Array(await blob.arrayBuffer()),blob.type);
+  save(blob,name);
+  return true;
+}
 function save(blob, name) {
   const url = URL.createObjectURL(blob), a = document.createElement('a');
   a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
@@ -223,9 +287,9 @@ async function run(o, io = {}) {
   const job = plan(songOut(), o);
   if (job.error) throw new Error(job.error);
   const sound = job.mix || job.stems || job.midi === 'played' || job.musicxml === 'played';
-  if (sound && !(root.S88Web && root.S88Web.exportRoms)) throw new Error('Only the notes as written can be exported here. In a plugin, the host records the sound.');
-  let given = false, worker = null, end = () => {};
-  busy = { stop: () => { given = true; if (worker) worker.postMessage({ stop: true }); else end(); } };
+  if (sound && !root.S88App?.renderOffline && !(root.S88Web && root.S88Web.exportRoms)) throw new Error('Only the notes as written can be exported here. In a plugin, the host records the sound.');
+  const handle = {};
+  busy = { stop: () => { handle.stopped = true; handle.worker?.postMessage({ stop: true }); } };
   try {
     let done;
     await root.S88Later?.sure(); // (the notes' scripts, or the worker, are read from the site now)
@@ -234,19 +298,11 @@ async function run(o, io = {}) {
       const X = root.S88Export, name = X.safe(job.name), notes = X.noteFiles(job);
       done = X.packed({ name, files: [], stems: null, notes: notes.files, left: notes.left, seconds: job.times[job.to] - job.times[job.from], took: 0, rate: job.rate, format: job.format }, job);
     } else {
-      await carry(job);
-      const roms = await root.S88Web.exportRoms(job.song);
-      if (given) return null;
-      worker = new Worker('export-worker.js');
-      done = await new Promise((ok, no) => {
-        worker.onmessage = e => { const d = e.data; if (d.progress != null) { if (io.progress) io.progress(d.progress); } else if (d.done) ok(d.done); else if (d.stopped) ok(null); else no(new Error(d.error)); };
-        worker.onerror = e => no(new Error(e.message || 'the export stopped'));
-        worker.postMessage({ roms, job });
-      });
+      done = await renderJob(job, io, handle);
     }
-    if (done && !io.keep) save(done.blob, done.name);
+    if (done && !io.keep) await deliver(done);
     return done;
-  } finally { if (worker) worker.terminate(); busy = null; }
+  } finally { busy = null; }
 }
 const size = b => b < 1e5 ? Math.max(1, Math.round(b / 1024)) + ' KB' : (b / 1048576).toFixed(1) + ' MB';
 const says = r => r ? r.name + ', ' + size(r.blob.size) + (r.took ? ', made in ' + r.took.toFixed(1) + ' s' : '') + (r.over ? '. ' + r.over + ' samples were past full scale: lower the master, or use 32-bit' : '') : 'Export stopped.';

@@ -23,6 +23,7 @@ A small edit touches several parts of Stellate. Trace one command from the page 
 
 A song stores instructions for a performance. Follow the data from notes and patterns to the samples the host receives. The section numbers in these chapters also appear in the implementation.
 
+- [One song in three views](../ONE-SONG.md)
 - [Patterns, tracks and song data](../machine/song.md)
 - [The band and the arrangement](../machine/composer.md)
 - [Voices, patches and modulation](../machine/voices.md)
@@ -142,6 +143,7 @@ Place a player, a microphone and a listener. Moving any one of the three can cha
 
 A picture can follow a performance or become a control. Start with a static frame, change one parameter and then decide how to drive it over time.
 
+- [Pictures in the song](../VIDEO.md)
 - [Make pictures with the video synth](../VIDEO-SYNTH.md)
 - [Combine glitches and wipes](../GLITCH.md)
 - [Build a film from a study](../video-studies/WORKSHOP.md)

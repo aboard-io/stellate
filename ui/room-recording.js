@@ -1,7 +1,7 @@
 // RECORDINGS, as a room: one row of recordings on the song's bars. Clips are moved, trimmed, slid, split, looped, faded and
 // turned round on the picture of their sound; the microphone or the line is recorded, once or round and round, and the best of
 // each take is swiped into one; a recording's own tempo is found and it keeps to the song's.
-// Every edit is a command (clip.*, comp.*, audio.*, loop.monitor), one step of undo. The arithmetic is ui/os/doc/clips.js, the
+// Every edit is a command (clip.*, comp.*, audio.*, io.track.monitor), one step of undo. The arithmetic is ui/os/doc/clips.js, the
 // sound itself ui/takes.js. Fills S88Rooms.made.recording.
 (function () {
 'use strict';
@@ -34,7 +34,7 @@ async function openInput(id) { await M.audioInput(false); if (M.start) M.start()
 
 async function room(el, g) {
   await Rooms.need('room-recording.css'); if (!window.S88Takes) await Rooms.need('takes.js'); TK = window.S88Takes; await TK.ready();
-  let gone = false, W = 0, HT = 0, drag = null, rec = null, inputs = [], heardSelf = false, asked = 0, was = false;
+  let gone = false, W = 0, HT = 0, drag = null, rec = null, inputs = [], asked = 0, was = false;
   const say = t => { status.textContent = t; };
   // ======================================================================= the row, and its commands
   const rows = () => song().tracks.map((t, i) => (t.mode === 4 ? i : -1)).filter(i => i >= 0), track = () => song().tracks[P.t], isRow = () => !!track() && track().mode === 4;
@@ -71,7 +71,7 @@ async function room(el, g) {
     make(len, label) { takes.quiet(); if (run('comp.make', { name: 'Takes ' + (comps().length + 1), ...(len ? { len } : {}) }, label ? { label } : {})) { const l = comps(); if (l.length) { P.comp = l[l.length - 1].id; P.lane = 0; P.laneY = 0; pickClip(-1); const c = l[l.length - 1]; if (W && c.len * P.px < W * 0.5) { P.px = W * 0.7 / c.len; P.x = Math.max(0, c.at - W * 0.15 / P.px); } } panel(); draw(); } },
     async one() {
       const c = comp(), t = P.t; if (!c) return; takes.quiet(); say(msg('recording-making-it-one-clip'));
-      try { const all = new Map(); for (const l of c.lanes) if (!all.has(l.media)) all.set(l.media, await TK.whole(l.media)); const f = K.flatten(c, T, clock(), m => all.get(m)); if (!f) return say(msg('recording-these-takes-were-recorded-at-different')); const id = await TK.add({ name: c.name, rate: f.rate, bpm: c.bpm }, f.data); if (!(id > 0)) return say(msg('recording-there-is-no-room-for-it')); if (gone || P.t !== t || !comp()) return; run('comp.flatten', { id: c.id, media: id }); P.comp = ''; panel(); say(msg('recording-one-clip-now-undo-brings-the')); } catch (e) { say(msg('recording-that-did-not-work', { error: String((e && e.message || e)) })); }
+      try { if (!await window.S88C.exec('comp.flatten', { id:c.id }, {at:{track:t}}) || gone || P.t !== t) return; P.comp = ''; panel(); say(msg('recording-one-clip-now-undo-brings-the')); } catch (e) { say(msg('recording-that-did-not-work', { error: String((e && e.message || e)) })); }
     },
     remove() { const c = comp(); if (!c) return; takes.quiet(); P.comp = ''; run('comp.remove', { id: c.id }); },
   };
@@ -86,8 +86,12 @@ async function room(el, g) {
   }
   /** what can be recorded from. Their names are only given once one has been allowed */
   async function look() { try { inputs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.label); } catch { inputs = []; } }
-  async function input(id) { P.input = id; if (id === 'off') { if (heardSelf) await self(); await M.audioInput(false); return panel(); } const ok = await openInput(id); if (!ok) { P.input = 'off'; say(msg('recording-there-is-no-microphone-here-or')); } else await look(); if (!gone) panel(); else M.audioInput(false); return ok; }
-  const self = () => Promise.resolve(C.exec('loop.monitor')).then(() => { heardSelf = !!M.looper.monitor; if (heardSelf && P.input === 'off') { P.input = 'any'; look(); } panel(); });
+  async function input(id) { P.input = id; if (id === 'off') { await M.audioInput(false); return panel(); } const ok = await openInput(id); if (!ok) { P.input = 'off'; say(msg('recording-there-is-no-microphone-here-or')); } else await look(); if (!gone) panel(); else M.audioInput(false); return ok; }
+  async function monitor(value) {
+    const t=P.t;
+    if (value==='IN' && P.input==='off' && !await input('any')) return;
+    if (!gone && t===P.t) run('io.track.monitor',{t,value});
+  }
   async function record() {
     if (rec) return stop(); if (!isRow() && !addRow()) return; const from = Math.floor(P.cur / 16), to = P.round ? from + P.round : -1, bars = g.bars();
     if (from >= bars) return say(msg('recording-the-song-ends-at-bar-start', { count: bars })); if (to > bars) return say(msg('recording-the-song-ends-before-that-start'));
@@ -243,7 +247,7 @@ async function room(el, g) {
   const lamp = (label, on, press, l = '#ffd023', about) => h('button', { type: 'button', class: 'lamp', 'data-k': 'rec.' + label, 'aria-pressed': String(!!on), style: { '--l': l }, title: about, onclick: press }, label), big = (label, press, o = {}) => h('button', { type: 'button', class: 'pl-b', 'data-k': 'rec.' + label, title: o.about, disabled: o.off, onclick: press }, o.icon && icon(o.icon, 16), label);
   const text = (label, v, done) => h('label', { class: 'fld' }, h('b', null, label), h('input', { class: 'pl-in', value: v, maxlength: 40, 'data-k': 'rec.' + label, onchange: e => done(e.target.value.trim()) }));
   const level = h('i'), meter = h('div', { class: 'rec-meter', role: 'meter', 'aria-label': msg('recording-how-loud-the-input-is'), 'aria-valuemin': -60, 'aria-valuemax': 0 }, level), time = h('b');
-  const recorder = () => { const bar1 = Math.floor(P.cur / 16) + 1; time.textContent = rec ? msg('recording-stop') : msg('recording-record-at-bar', { bar: bar1 }); return h('div', { class: 'rec-go' }, h('button', { type: 'button', class: 'rec-b', 'data-k': 'rec.go', 'aria-pressed': String(!!rec), 'aria-label': rec ? msg('recording-stop-recording') : msg('recording-record-from-bar', { value: bar1 }), onclick: record }, h('span')), h('div', null, time, meter, lamp(msg('recording-hear-yourself'), heardSelf, self, '#7fe08a', msg('recording-input-plays-the-input-back-to-you-wear-headphones')))); };
+  const recorder = () => { const bar1 = Math.floor(P.cur / 16) + 1; time.textContent = rec ? msg('recording-stop') : msg('recording-record-at-bar', { bar: bar1 }); return h('div', { class: 'rec-go' }, h('button', { type: 'button', class: 'rec-b', 'data-k': 'rec.go', 'aria-pressed': String(!!rec), 'aria-label': rec ? msg('recording-stop-recording') : msg('recording-record-from-bar', { value: bar1 }), onclick: record }, h('span')), h('div', null, time, meter, list(msg('recording-hear-yourself'), [['OFF','Off'],['AUTO','Auto'],['IN','In']], song().tracks[P.t]?.monitor || 'AUTO', monitor, msg('recording-input-plays-the-input-back-to-you-wear-headphones')))); };
   const ways = () => [['off', msg('recording-none')], ['any', msg('recording-computer-input')], ...inputs.map(d => [d.deviceId, d.label])];
   function modules() {
     const c = chosen(), k = comp(), out = [], set = (o, label) => (v, id) => run('clip.set', { set: o(v) }, { label, merge: 'rec' + id });
@@ -293,7 +297,7 @@ async function room(el, g) {
     else { const t = msg('recording-record-at-bar', { bar: Math.floor(P.cur / 16) + 1 }); if (time.textContent !== t) time.textContent = t; }
   };
   paint(); requestAnimationFrame(tick); const lost = TK.lost(song()); if (lost.length) say(msg('recording-restoring', { count: lost.length })); TK.sync(); look().then(() => { if (!gone) panel(); });
-  return { paint, keys, close: () => { if (rec) stop(); takes.quiet(); if (heardSelf) C.exec('loop.monitor'); if (P.input !== 'off') { M.audioInput(false); P.input = 'off'; } gone = true; Plain.dragging = false; size.disconnect(); unwatch(); if (M.onTakes === onTakes) M.onTakes = takesWere; } };
+  return { paint, keys, close: () => { if (rec) stop(); takes.quiet(); if (P.input !== 'off') { M.audioInput(false); P.input = 'off'; } gone = true; Plain.dragging = false; size.disconnect(); unwatch(); if (M.onTakes === onTakes) M.onTakes = takesWere; } };
 }
 Rooms.made.recording = room;
 })();

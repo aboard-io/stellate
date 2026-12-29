@@ -2619,6 +2619,13 @@ Song songFromJson(const Json& j0) {
     }
     if (j["io"].isObject()) s.io = ioMatrixFromJson(j["io"]);
     else s.io.ensureDefaults();
+    for (int t = 0; t < s.nTracks; ++t) {
+        const auto& track = s.tracks[size_t(t)];
+        auto& route = s.io.tracks[size_t(t)];
+        route.inputBus = track.inputBus;
+        route.monitor = MonitorMode(track.monitor);
+        route.arm = track.arm;
+    }
     for (const auto& tm : j["tempo"].items())
         if (tm.isObject()) s.tempo.emplace_back(std::max(0, tm["bar"].integer(0)), bpmIn(tm["bpm"].num(s.bpm)));
     std::stable_sort(s.tempo.begin(), s.tempo.end(), [](const auto& a, const auto& b) { return a.first < b.first; }); // (two at one bar are a step, in their order)

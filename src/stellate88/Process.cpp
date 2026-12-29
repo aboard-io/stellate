@@ -836,6 +836,11 @@ void Engine::renderSpan(int i0, int i1) {
             }
         } else if (tr.mode == MODE_AUDIO) {
             renderClips(t, i0, i1);
+            if (inL) {
+                const float* input[] = {inL + i0, (inR ? inR : inL) + i0};
+                float* left = trackBuf.data() + t * 2 * maxBlock + i0;
+                applyDirectMonitor(input, 2, cur->song.io, t, playing, tr.arm, left, left + maxBlock, i1 - i0, true);
+            }
         } else if (!playing || trk[size_t(t)].nShp == 0) {
             renderTrackVoices(t, i0, i1, doTail);
         } else { // a shaped lane moves through its step: its value worked out each control block, from the step's place in time
@@ -1627,6 +1632,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const TapPlace chanPl { TAP_PLACE_TRACK, int8_t(t), -1 };
         const bool chanWatch = tWatch && tapBank.placeWatched(chanPl);
         const bool chanNeedSink = chanWatch && tapBank.placeNeedsGr(chanPl);
+        if (rawStems) rawStem(t, aL[t], aR[t], n, pdc.padLat[t] + tr.netLate);
         if (chanWatch) tapBank.captureChanPre(chanPl, aL[t], aR[t], n);
         if (chanNeedSink) tapBank.chanSink().reset(clk.pos16, clk.inc16, false, false);
         int late = pdc.padLat[t] + tr.netLate; // (PDC: how late the insert's input is, for its KEY)
@@ -1887,7 +1893,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     for (int t = 0; t < numTracks; ++t) {
         float* oL = trackOuts != nullptr ? trackOuts[t * 2] : nullptr;
         float* oR = trackOuts != nullptr ? trackOuts[t * 2 + 1] : nullptr;
-        if (stemBuf != nullptr && !oL && !oR) { oL = stem(t, 0, n); oR = stem(t, 1, n); }
+        if (!rawStems && stemBuf != nullptr && !oL && !oR) { oL = stem(t, 0, n); oR = stem(t, 1, n); }
         if (t >= S.nTracks) { if (oL) std::fill_n(oL, n, 0.f); if (oR) std::fill_n(oR, n, 0.f); continue; }
         const Track& tr = S.tracks[size_t(t)];
         const TrackRt& rt = trk[size_t(t)];
@@ -1963,7 +1969,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         peaks[t] = strips[t].peak;
         mixAux(t, color, n);
         if (opRoute[t]) mixOps(t, color, n);
-        if (stemBuf != nullptr && oL == stem(t, 0, n)) stemInTime(t, pdc.trackFor[t], n);
+        if (!rawStems && stemBuf != nullptr && oL == stem(t, 0, n)) stemInTime(t, pdc.trackFor[t], n);
     }
     { const double t1 = prof.now(); prof.acc.strips += t1 - tp; tp = t1; }
     sendTable(n, sl, sr2);
@@ -1999,6 +2005,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const TapPlace gChanPl { TAP_PLACE_BUS, int8_t(g), -1 };
         const bool gChanWatch = gWatch && tapBank.placeWatched(gChanPl);
         const bool gChanNeedSink = gChanWatch && (tapBank.placeNeedsGr(gChanPl) || tapBank.placeNeedsHits(gChanPl));
+        if (rawStems) rawStem(numTracks + g, gL, gR, n, late);
         if (gChanWatch) tapBank.captureChanPre(gChanPl, gL, gR, n);
         if (gChanNeedSink) tapBank.chanSink().reset(clk.pos16, clk.inc16, false, tapBank.placeNeedsHits(gChanPl));
         // the first effect's first four parameters, moved by any track's routes and lanes on FX A P1 .. (their moves add; section 37)
@@ -2109,10 +2116,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             if (src->standing()) src->give(feed, G.mute != 0 || !lets(busThru[g], out) ? 0.f : clampf(G.level, 0, 200) / 100, roomL, roomR, n);
             if (onStage) pan = 0;
         }
-        run->strip.process(gL, gR, G.level, pan, G.mute != 0, gs, to.l, to.r, to.sl, to.sr, stem(numTracks + g, 0, n), stem(numTracks + g, 1, n), n, sr, G.sendPre, color, false, lets(busThru[g], out));
+        run->strip.process(gL, gR, G.level, pan, G.mute != 0, gs, to.l, to.r, to.sl, to.sr, rawStems ? nullptr : stem(numTracks + g, 0, n), rawStems ? nullptr : stem(numTracks + g, 1, n), n, sr, G.sendPre, color, false, lets(busThru[g], out));
         if (loops) buses[g + 1] = fader(G.level, pan, !G.mute && lets(busThru[g], out));
         busPeaks[g] = std::max(busPeaks[g], run->strip.peak);
-        stemInTime(numTracks + g, pdc.busFor[g], n);
+        if (!rawStems) stemInTime(numTracks + g, pdc.busFor[g], n);
         std::fill(run->in.begin(), run->in.end(), 0.f);
     }
     arrive(0, mainL, mainR, nullptr, nullptr, n);
@@ -2406,6 +2413,19 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             break;
         }
     }
+    // Let the ordinary block splitter handle a count ending between quanta.
+    // The first block arms the count. Even one beat is longer than a quantum.
+    auto countBeat = [&] {
+        const auto& song = cur->song;
+        const double own = song.curve.on() ? 15 / song.curve.length(0) * (song.curve.perBpm() ? song.bpm : 1) : song.bpm;
+        const double outside = outsideBpm();
+        return sr * 60.0 / std::max(BPM_MIN, outside > 0 ? outside : own);
+    };
+    const int regular = most;
+    if (cur && ar.state == 1 && !playing && ar.countLeft > 0) {
+        const double left = std::round(ar.countLeft * countBeat()) - ar.countPos;
+        if (left > 0 && left < most) most = int(left);
+    }
     while (n - done > most) {
         const int end = done + most;
         const int m0 = mi;
@@ -2420,6 +2440,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         inL = iL; inR = iR;
         done = end;
         if (host.valid) host.pos16 += most / s16();
+        most = regular;
     }
     if (done > 0) {
         float* to[2 * numTracks];
@@ -2503,8 +2524,9 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
 
     // ---- an AUDIO take counted in before the song's first bar (section 44): beats of clicks alone, then the song plays
     if (ar.state == 1 && !playing && ar.countLeft > 0) {
-        const double own = S.curve.on() ? 15 / S.curve.length(0) * (S.curve.perBpm() ? S.bpm : 1) : S.bpm, outside = outsideBpm();
-        const double beat = sr * 60.0 / std::max(BPM_MIN, outside > 0 ? outside : own);
+        const double beat = countBeat();
+        if (ar.countPos >= std::round(ar.countLeft * beat)) { ar.countLeft = 0; play(); }
+        else {
         const double b0 = ar.countPos / beat;
         ar.countPos += n;
         const double b1 = ar.countPos / beat;
@@ -2513,7 +2535,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
             clickAt = std::clamp(int(nb * beat - (ar.countPos - n)), 0, n - 1);
             click = std::lround(nb) % 4 == 0 ? 2 : 1;
         }
-        if (b1 >= ar.countLeft - 1e-9) { ar.countLeft = 0; play(); }
+        }
     }
     // the clock: the host's when it plays and we follow it, our own otherwise; the host's tempo whenever we have it
     const bool sync = host.valid && syncToHost.load(std::memory_order_relaxed);

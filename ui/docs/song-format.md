@@ -107,7 +107,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `mixWas` | object, open, or `null` | none | What the console set on the whole song, and what was there before it. The Studio writes it, and the engine does not read it |
 | `console` | object, or `null` | none | The console the song is mixed through, by name, and how far, 0 to 100: the Mix page chooses it |
 | `mix` | object | none | The master strip: see [Master strip](#master-strip) |
-| `optics` | object, open, or `null` | none | Each entry in `sways` gives the slot, dial, LFO and amount. The Glitch insert stores its inputs, settings and modulation in `raster` |
+| `optics` | object, open, or `null` | none | The Table's dial movements. Each entry in `sways` gives the slot, dial, LFO and amount, in that order |
 | `film` | any, or `null` | none | The film that the picture is made from. None is no film |
 | `video` | object, or `null` | none | The picture: see [Video](#video). None is no picture |
 | `zones` | list, 0 to 8 objects | empty | The key zones of the keyboard: see [Key zone](#key-zone) |
@@ -289,6 +289,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `lock` | object, or `null` | none | The lines that notes are drawn to: see [Lock](#lock) |
 | `chalk` | object, or `null` | none | What is drawn on the track's sheet in the Handwriting room: see [Chalk](#chalk) |
 | `stickies` | list, 0 to 256 objects | empty | The effects and movements on the track. Each entry has a recipe ID, a start in bars, a length in beats and an amount |
+| `bounce` | object | none | The printed take number and the clips, comp choices or mixer state to restore with Unbounce. An added track points to the same take. |
 | `freeze` | object | none | The rendered take. Its `media` is the take number. A `stale` value of 1 means the song has changed since it was made. |
 | `name` | text, up to 24 characters | required | The name of the track |
 | `color` | RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK | `RED` | The color of the track |
@@ -416,13 +417,12 @@ Each mark writes notes into clips using the track’s lock and the song’s chor
 | `how` | slide, keys | `slide` | `slide` bends one note along a line, `keys` strikes a note for each line of the paper |
 | `hide` | 0 or 1 | 0 | 1 hides the sheet |
 | `strokes` | list, 0 to 1200 objects | empty | The marks: see below |
-| `put` | list, 0 to 512 of 0 to 65536 | empty | Where it was saved: a bar, how many bars, and so on in pairs |
-| `sum` | whole number, 0 to 2,147,483,647 | 0 | A number made from the notes that were saved, to know when the drawing has changed since |
+| `put` | list, 0 to 512 of 0 to 8,388,608 | empty | Where it was saved: a bar, how many bars, and so on in pairs |
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
 | `k` | whole number, 0 to 3 | required | What drew it: 0 line, 1 dots, 2 shade, 3 scribble |
-| `m` | list, 3 to 1200 of 0 to 1,048,576 | required | Its points, three numbers for each: the time in 1/32 of a sixteenth from the start of the song, the pitch in cents (on drums 100 is a line of the kit), and how hard, 1 to 127 |
+| `m` | list, 3 to 1200 of 0 to 4,294,967,296 | required | Its points, three numbers for each: the time in 1/32 of a sixteenth from the start of the song, the pitch in cents (on drums 100 is a line of the kit), and how hard, 1 to 127 |
 | `q` | number, 0 to 100 | 0 | How far it is straightened, 0 to 100 |
 
 ### More than one voice
@@ -455,6 +455,10 @@ The engine does not read these. The commands that set them write what they mean 
 | `mute` | 0 or 1 | 0 | Silences the clip |
 | `rev` | 0 or 1 | 0 | Plays the clip backwards |
 | `pitch` | number, -48 to 48 | 0 | Transposes the clip, in semitones. Its length stays the same, except in the mode REPITCH |
+| `formantKeep` | 0 or 1 | 0 | Keeps the tone of the voice as pitch moves in FULL |
+| `formant` | number, -12 to 12 | 0 | Moves the spectral envelope in FULL, in semitones |
+| `loopXfade` | whole number, 0 to 48000 | 0 | Length in frames of the fades at a loop join |
+| `cuts` | list, 0 to 4096 of 1 to 1,000,000,000 | empty | Joins in an edited take, in frames. Playback softens these joins |
 | `curve` | whole number, 0 to 2 | 0 | The shape of the fades: 0 smooth, 1 equal power, 2 straight |
 | `mode` | BEATS, TONES, TEXTURE, FULL, REPITCH | `FULL` | How the clip follows the tempo: see [Recording audio](recording.md) |
 | `grain` | number, 10 to 500 | 100 | The length of a grain in the mode TEXTURE, in milliseconds |
@@ -803,7 +807,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `posZ` | number, 0 to 127 | 0 | The third main control, or the third axis of a wave cube |
 | `live` | 0 or 1 | 0 | Works the wave cube out as it plays, from the design that made it |
 | `voice` | object, or `null` | none | The singer's own voice, when it is not one of the types: see [Voice](#voice) |
-| `engine` | whole number, 0 to 6 | 3 | How the singer is made: 0 RESON, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG, 6 SINGER |
+| `engine` | whole number, 0 to 6 | 6 | How the singer is made: 0 RESON, 1 TUBE, 2 FOF, 3 CUBE, 4 VOX-ML, 5 SUNG, 6 SINGER |
 | `seng` | list, 0 to 4 of -1 to 5 | empty | The engine of each singer. -1 uses `engine` |
 | `glottis` | whole number, 0 to 1 | 0 | The source of the voice: 0 PULSE, 1 WAVE |
 | `len` | 0, or 13 to 19 | 0 | The length of the throat, in centimeters. 0 is the length of the type |
@@ -836,7 +840,6 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `singCoarse` | whole number, -48 to 48 | 0 | Transposes the singer, in semitones |
 | `singFine` | number, -50 to 50 | 0 | Tunes the singer, in cents |
 | `phrasing` | number, 0 to 100 | 80 | How much SINGER phrases as a person does |
-| `singer` | whole number, 0 to 5 | 0 | Learned voice for engine 6. Soprano 0, mezzo-soprano 1, contralto 2, tenor 3, baritone 4, bass 5 |
 | `phraseAs` | whole number, 0 to 3 | 1 | As whom SINGER phrases: 0 a concert singer, 1 a folk singer, 2 patter, 3 a popular singer |
 | `mixed` | 0 or 1 | 0 | Makes a group of singers men and women, half and half |
 | `mangles` | list, 0 to 2 objects | empty | Mangles of the operator's own notes: see [Mangle](#mangle) |
@@ -999,7 +1002,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `f` | number, 0 to 60 | 0 | A flam: a light stroke on the step, and the note this many milliseconds after it. 0 is none |
 | `j` | whole number, 0 to 15 | 0 | On bowed strings, how the bow joins the note to the last one: 0 as it lies, 1 under one slur, 2 a stroke of its own, 3 a lifted stroke, a dot. Add 4 to pluck the string, and 8 to play with the mute on |
 | `fi` | whole number, 0 to 5 | 0 | The finger number printed in the score, from 1 to 5. 0 leaves it unspecified |
-| `ink` | 0 or 1 | 0 | 1 when the note came from the track's sheet, so that saving the sheet again replaces it |
+| `ink` | whole number, 0 to 1,000,000,000 | 0 | 1 when the note came from the track's sheet, so that saving the sheet again replaces it |
 | `x` | object | none | What the finger did during the note, from an MPE keyboard. `b` is the bend in semitones, `p` the pressure and `y` the slide, 0 to 127. Each is a list of times in steps from the start of the note, with the value after each time |
 
 This cell writes notes with these fields. A hat plays every second step, and one in the bar has a chance of 50 percent and three repeats.
@@ -1264,7 +1267,7 @@ The video object holds the four layers of the picture and the events that cut th
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `v` | whole number, 1 to 2 | 2 | The order of the layers. In 2, layer 1 is on top |
+| `v` | 2 | 2 | The order of the layers. In 2, layer 1 is on top |
 | `fps` | 30, 25 | 30 | The frames in a second |
 | `wide` | 0 or 1 | 0 | Makes the picture 384 x 216 in place of 320 x 200 |
 | `channels` | list of 4 objects | 4 | The four layers: see [Layer](#layer) |

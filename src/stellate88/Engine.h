@@ -477,7 +477,8 @@ public:
     /// it alive until capture stops. Pass `nullptr` to stop.
     /// @param stride Frames reserved per channel. Use at least the maximum
     /// render block size. The two channels in each pair occupy separate planes.
-    void setStems(float* buf, int stride);
+    /// @param raw Capture track and bus signals before their inserts and EQ.
+    void setStems(float* buf, int stride, bool raw = false);
     void clearHostClock() { host.valid = false; }
     // ---- MIDI out (section 60, MidiOut.cpp): what the tracks play, as they play it (after the mangles, the chords and
     // the follow: track.midiPort, midiOutCh, midiLocal), and the clock. The block process() last made, its offsets in
@@ -1190,8 +1191,16 @@ private:
     float* stemBuf = nullptr; // (STEMS: the caller's)
     std::unique_ptr<PdcLine> stemLate[numTracks + numBuses]; // (one that leaves early for a bus with something late in it, in time with the rest)
     void stemInTime(int k, int from, int n) { if (stemBuf != nullptr && stemLate[k]) if (float* l = stem(k, 0, n)) stemLate[k]->run(l, stem(k, 1, n), n, pdc.total - pdc.wants[from]); }
+    bool rawStems = false;
+    void rawStem(int k, const float* l, const float* r, int n, int late) {
+        if (float* a = stem(k, 0, n)) {
+            float* b = stem(k, 1, n);
+            std::copy_n(l, n, a); std::copy_n(r, n, b);
+            if (stemLate[k]) stemLate[k]->run(a, b, n, std::max(0, pdc.total - late));
+        }
+    }
     int stemStride = 0;
-    float* stem(int k, int ch, int n) { return stemBuf != nullptr && n <= stemStride ? stemBuf + size_t(k * 2 + ch) * size_t(stemStride) : nullptr; }
+    float* stem(int k, int ch, int n) { return stemBuf != nullptr && n + outBase <= stemStride ? stemBuf + size_t(k * 2 + ch) * size_t(stemStride) + outBase : nullptr; }
     // ---- PDC (section 69): the delays that line the paths up, made off the audio thread when a song first has an
     // insert with latency (setSnapshot), then kept. Before each track's strip; what waits between two places (busLates); each keyed slot's KEY (InsertPlace::key); a DRUMS track's kit (its own voices at [t][maxPads], each split pad at [t][p]); the loops to the master
     PdcSlot lossTap[numTracks], lossPlayback;

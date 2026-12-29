@@ -16,6 +16,7 @@
 #include <mutex>
 #include <set>
 
+int (*s88DeviceLatency)() = nullptr;
 void (*s88AppOpened)() = nullptr; // set by AppInput.cpp, which only the app has
 #if JUCE_IOS
 #include "IosWebView.h"
@@ -543,6 +544,8 @@ private:
     void timerCallback() override {
         const std::lock_guard<std::mutex> lock(studioLock);
         for (int i = 0; i < s88::numParams; ++i) studio.paramFromHost(i, params[size_t(i)]->get());
+        if (s88DeviceLatency && wrapperType == wrapperType_Standalone)
+            studio.engine().ioLatency.store(s88DeviceLatency(), std::memory_order_relaxed);
         studio.idle();
         makeSung();
         // (section 69) the output's latency moves with the inserts (PDC): the host told when it does

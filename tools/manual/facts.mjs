@@ -32,7 +32,7 @@ export const COMMAND_PAGES = [
   ['voice', 'Voice commands', ['voice']],
   ['words', 'Lyric commands', ['words']],
   ['sample', 'Sample commands', ['sample']],
-  ['audio', 'Audio track commands', ['audio', 'aud', 'clip', 'comp', 'free']],
+  ['audio', 'Audio track commands', ['audio', 'aud', 'bounce', 'clip', 'comp', 'free']],
   ['sung', 'Sung note commands', ['sung']],
   ['theory', 'Music of the world commands', ['theory']],
   ['chord', 'Chord and progression commands', ['chord', 'chords', 'prog', 'pop']],

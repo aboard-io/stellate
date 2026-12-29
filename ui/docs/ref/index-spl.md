@@ -242,6 +242,8 @@ This index lists every function, library function, command and block word of SPL
 - [bolt](lib-parts.md#bolt), The parts library
 - [both](lib-room.md#both), The room library
 - [bounce_ball](lib-sdk.md#bounce-ball), The sdk library
+- [bounce.run](cmd-audio.md#bounce-run), Audio track commands
+- [bounce.unbounce](cmd-audio.md#bounce-unbounce), Audio track commands
 - [bow](lib-euro-units.md#bow), The euro-units library
 - [bow](lib-parts.md#bow), The parts library
 - [box](lib-neon.md#box), The neon library
@@ -451,7 +453,9 @@ This index lists every function, library function, command and block word of SPL
 - [clave_drums](lib-world.md#clave-drums), The world library
 - [CLIP](words-dsp.md#clip), Sound program nodes
 - [clip.add](cmd-audio.md#clip-add), Audio track commands
+- [clip.consolidate](cmd-audio.md#clip-consolidate), Audio track commands
 - [clip.crossfade](cmd-audio.md#clip-crossfade), Audio track commands
+- [clip.detect](cmd-audio.md#clip-detect), Audio track commands
 - [clip.duplicate](cmd-audio.md#clip-duplicate), Audio track commands
 - [clip.fit](cmd-audio.md#clip-fit), Audio track commands
 - [clip.mark](cmd-audio.md#clip-mark), Audio track commands
@@ -1715,6 +1719,7 @@ This index lists every function, library function, command and block word of SPL
 - [metal](lib-films.md#metal), The films library
 - [meter](lib-genres.md#meter), The genres library
 - [meter_words](lib-genre-room.md#meter-words), The genre-room library
+- [midi.byChannel](cmd-track.md#midi-bychannel), Track, bus and zone commands
 - [midi.clock](cmd-track.md#midi-clock), Track, bus and zone commands
 - [midi.clockIn](cmd-track.md#midi-clockin), Track, bus and zone commands
 - [midi.learn](cmd-track.md#midi-learn), Track, bus and zone commands
