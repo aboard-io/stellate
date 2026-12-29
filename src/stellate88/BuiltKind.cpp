@@ -5,6 +5,7 @@
 #include "Built.h"
 #include "Performer.h"
 #include "Struck.h"
+#include "Touch.h"
 #include "BuiltLib.h"
 #include "AcousticModels.h"
 #include "Drums.h"
@@ -434,10 +435,11 @@ struct St {
     uint32_t gen;
     double sr, hz0, ratio, ph, zoneRate;
     float o0, o1, peak, level;
+    float edge, edgeStep, last;
     bool airDriven, fixedSupply, flute;
     float ctl[inst::maxControls];
     int nctl, quiet, samples;
-    bool held, dead, drum;
+    bool held, dead, drum, skin;
 };
 static_assert(sizeof(St) <= stateBytes, "BUILT's note state fits a kind's state");
 
@@ -476,7 +478,45 @@ inst::Voice* voiceOf(St& S) { return S.slot != nullptr && !S.dead && S.slot->gen
 // the pitches its parts can be tuned to; past them the voice is run faster or slower
 double tunable(double hz) { return std::clamp(hz, 8., 8000.); }
 
-void begin(St& S, const Ctl& c, bool fresh) {
+void strike(St& S, float* buf, const Ctl& c, const inst::ZoneDesc& z) {
+    touch::Dice hand(c.gesture());
+    S.level *= 1 + .09f * z.player * hand.throw_();
+    S.skin = buf && z.skin >= 0 && z.skin < struck::skins();
+    if (!S.skin) {
+        S.zoneRate += .007 * z.player * hand.bi();
+        return;
+    }
+    struck::Play p;
+    p.sr = c.sr;
+    p.tune = z.tune;
+    p.damp = z.damp;
+    p.vel = clip(c.vel, .02f, 1);
+    p.hard = .1f + .8f * p.vel;
+    p.noise = .25f + .30f * p.vel;
+    p.loose = 1.6f * z.player;
+    p.hit = p.seed = c.gesture();
+    struck::start(buf, struck::skinOf(z.skin), p);
+    // A hard beater brings out the head's velocity at contact. Let the
+    // difference signal fall away over 80 ms, leaving the full low modes.
+    const float bite = z.skin == 8 ? 23 : z.skin == 9 ? 10 :
+        (z.skin == 10 || z.skin == 11) ? 1.6f : 0;
+    S.edge = bite * clip(2 * p.vel - .8f, 0, 1) * float(c.sr / 48000);
+    S.edgeStep = S.edge / float(.08 * c.sr);
+    S.last = 0;
+
+    // Only the audio thread uses these fields. A stolen slot starts clean.
+    S.slot->track = c.track;
+    S.slot->chokeGroup = z.chokeGroup;
+    if (z.chokeGroup <= 0) return;
+    const int n = S.pool->n.load(std::memory_order_acquire);
+    for (int i = 0; i < n; ++i) {
+        auto& other = S.pool->slot[i];
+        if (&other != S.slot && other.owner && other.track == c.track &&
+            other.chokeGroup == z.chokeGroup) other.choke = true;
+    }
+}
+
+void begin(St& S, float* buf, const Ctl& c, bool fresh) {
     inst::Voice* v = voiceOf(S);
     if (v == nullptr) return;
     if (fresh) v->reset();
@@ -499,16 +539,20 @@ void begin(St& S, const Ctl& c, bool fresh) {
     S.level = jet && v->I.soft != v->I.loud ? .22f + clip(c.vel, 0, 1) : 1.f;
     v->noteOn(S.hz0, clip(c.vel, 0, 1));
     S.zoneRate = 1;
-    if (v->activeZone >= 0 && c.rack) {
-        const int pair = v->I.zones[size_t(v->activeZone)].rackPair;
-        if (pair >= 0) {
+    S.skin = S.slot->choke = false;
+    S.slot->chokeGroup = 0;
+    if (v->activeZone >= 0) {
+        const auto& z = v->I.zones[size_t(v->activeZone)];
+        if (z.skin >= 0 || z.player > 0) strike(S, buf, c, z);
+        const int pair = z.rackPair;
+        if (pair >= 0 && c.rack) {
             S.level *= c.rack[2 * pair] / 50.f;
             // Tune the complete hit after key selection, including unpitched
             // cymbal modes. The center setting keeps the original sample path.
             const double pitch = c.rack[2 * pair + 1] - 50.;
-            if (pitch != 0) S.zoneRate = s88m::exp2(pitch / 150.);
-            S.ratio *= S.zoneRate;
+            if (pitch != 0) S.zoneRate *= s88m::exp2(pitch / 150.);
         }
+        S.ratio *= S.zoneRate;
     }
 }
 
@@ -522,7 +566,7 @@ void start(Mem m, const Ctl& c) {
     S.slot = pool->claim(m.st, c.now);
     if (S.slot == nullptr) { S.dead = true; return; }
     S.gen = S.slot->gen;
-    begin(S, c, true);
+    begin(S, m.buf, c, true);
 }
 
 void block(Mem m, const Ctl& c) {
@@ -547,7 +591,7 @@ void block(Mem m, const Ctl& c) {
     // samples); a new note far from the one it was tuned to (a slur on a MONO track) tunes it again
     // (measured against what it can be tuned to: a key above that began again at every block)
     const double r = c.hz / S.hz0, far = tunable(c.hz) / S.hz0;
-    if (far > 1.19 || far < 0.84) { Ctl q = c; q.vel = c.vel; begin(S, q, false); if (!c.held) v->noteOff(); }
+    if (far > 1.19 || far < 0.84) { Ctl q = c; q.vel = c.vel; begin(S, m.buf, q, false); if (!c.held) v->noteOff(); }
     else S.ratio = r * S.zoneRate;
     if (S.airDriven) {
         float pressure=S.fixedSupply ? c.supply : c.air;
@@ -565,9 +609,22 @@ float tickImpl(Mem m, float pm, float exc) {
     St& S = state<St>(m);
     inst::Voice* v = voiceOf(S);
     if (v == nullptr) { S.quiet = 1 << 30; return 0; }
+    if (S.skin && S.slot->choke) {
+        struck::choke(m.buf, 600);
+        S.slot->choke = false;
+    }
+    const auto next = [&]() -> double {
+        if (!S.skin) return v->tick(double(pm), double(exc));
+        const float hit = struck::tick(m.buf);
+        if (S.edge <= 0) return hit;
+        const float y = hit + S.edge * (hit - S.last);
+        S.last = hit;
+        S.edge -= S.edgeStep;
+        return y;
+    };
     float o = 0.f;
     if (std::fabs(S.ratio - 1.0) < 1e-6) {
-        const double raw = v->tick(double(pm), double(exc));
+        const double raw = next();
         if (!std::isfinite(raw) || std::fabs(raw) > 64) { v->reset(); S.dead = true; S.quiet = 1 << 30; return 0; }
         o = S.o1 = float(raw);
     } else {
@@ -575,7 +632,7 @@ float tickImpl(Mem m, float pm, float exc) {
         while (S.ph >= 1) {
             S.ph -= 1;
             S.o0 = S.o1;
-            const double raw = v->tick(double(pm), double(exc));
+            const double raw = next();
             if (!std::isfinite(raw) || std::fabs(raw) > 64) { v->reset(); S.dead = true; S.quiet = 1 << 30; return 0; }
             S.o1 = float(raw);
         }

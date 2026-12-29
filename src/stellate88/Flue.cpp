@@ -61,7 +61,17 @@ const Kin KIN[4] = {
 // square of the breath: as much at a note's start as in its middle, and little of it heard as a player's.) By the recorded
 // flute's measure, docs/WIND.md 20; the names are Kin's
 struct Blown { double gust; fitted::Line rise, air, bore, hush; };
-constexpr Blown FLUTE_BREATH { 6, { 1.5f, .4f }, { .0012f, .004f }, { .04f, .08f }, { .4f, .4f } };
+constexpr Blown FLUTE_BREATH[] = {
+    // Gust, rise, direct air, air into the resonator, hush.
+    { 6, { 1.5f, .4f }, { .0012f, .004f }, { .04f, .08f }, { .4f, .4f } },
+    { 2, { .8f, .6f }, { .003f, .004f }, { .016f, .02f }, { 1, 1 } }, // piccolo
+    { 1, { .8f, .8f }, { .001f, .002f }, { .006f, .009f }, { 1, 1 } }, // recorder
+    { 2, { .8f, .7f }, { .002f, .004f }, { .01f, .02f }, { 1, 1 } }, // pan pipes
+    { 3, { .7f, .8f }, { .003f, .004f }, { .006f, .008f }, { 1, 1 } }, // shakuhachi
+    { 2, { .7f, .7f }, { .002f, .003f }, { .01f, .01f }, { 1, 1 } }, // ocarina
+    { 3, { .7f, .7f }, { .004f, .006f }, { .02f, .02f }, { 1, 1 } }, // bottle
+    { 2, { .7f, .6f }, { .002f, .002f }, { .01f, .01f }, { 1, 1 } }, // whistle
+};
 constexpr radiation::Table KIN_RAD[4] = {
     { 4, 2.2f, { { 1, 420.f, .3f, .7f }, { 2, 5500.f, -1.8f, .7f }, { 0, 677.f, 7.8f, .9f }, { 0, 1623.f, 1.f, 1.1f } } },
     { 4, 3.7f, { { 1, 420.f, -4.2f, .7f }, { 2, 5500.f, -.5f, .7f }, { 0, 1077.f, 2.3f, .9f }, { 0, 2129.f, -.1f, 1.1f } } },
@@ -138,7 +148,7 @@ void control(Mem m, const Ctl& c, bool first) {
     S.played = c.played;
     if (wasHeld && !S.held && !first && TG >= STOP_TG) { S.stopped = true; S.tauT = 1; S.stopR = float(1 / (0.03 * rt)); }
     // ---- the fitted constants (FitTables.h FLUE_*)
-    const Blown* flute = S.model == 0 ? &FLUTE_BREATH : nullptr;
+    const Blown* flute = kin ? nullptr : &FLUTE_BREATH[row];
     const double fTJ = FITP("tj", own(&Kin::tj, fitted::FLUE_TJ)), fOff = FITP("off", own(&Kin::off, fitted::FLUE_OFF)), fFJ = FITP("fj", own(&Kin::fj, fitted::FLUE_FJ));
     const double fFC = FITP("fc", own(&Kin::fc, fitted::FLUE_FC)), fUV = FITP("uv", fit(fitted::FLUE_UV)), fLv = FITP("lvlv", fit(fitted::FLUE_LVLV));
     S.jgT = float(FITP("jg", own(&Kin::jg, fitted::FLUE_JG))); S.pipe.kd = float(FITP("kd", fit(fitted::FLUE_KD))); S.kvT = float(FITP("kv", own(&Kin::kv, fitted::FLUE_KV)));
@@ -155,6 +165,7 @@ void control(Mem m, const Ctl& c, bool first) {
     // (blown harder, the tone gains on its breath: in the recorded flutes the loud notes are never the noisier)
     const double hush = kin || flute ? s88m::pow(double(share), -fitted::at(kin ? kin->hush : flute->hush, fx)) : 1;
     S.bore = float(FITP("bore", kin ? fitted::at(kin->bore, fx) : flute ? fitted::at(flute->bore, fx) : 0) * hush); if (S.bore > 0) S.nd *= float(hush);
+    if (flute && row > 0) S.nj *= float(.24 * hush * hush);
     S.gust = float(FITP("gust", kin ? kin->gust : flute ? flute->gust : 0));
     S.flT = c.flutter > 0 ? c.flutter : c.growl > 0 ? c.growl : clip(o.snap / 100, 0, 1);
     S.vibT = clip(c.posZ * c.shakeDeep, 0, 1); S.vibWait = c.shakeWait;

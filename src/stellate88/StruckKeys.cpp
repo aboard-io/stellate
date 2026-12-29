@@ -181,13 +181,23 @@ void start(Mem m, const Ctl& c, int model) {
     const float ring = std::clamp(float(o.damp) / 50 - 1, -1.f, 1.f), noise = std::clamp(float(o.snap) / 50, 0.f, 2.f);
     const double f0 = c.hz * s88m::pow(2., L(TUNE) / 1200);
     const double longer = s88m::pow(4., double(ring));
-    const float vary = L(VARY);
+    // A key keeps its own colour. The player's stroke below changes each time.
+    const bool varied = model == TINES || (model >= CLAVINET && model <= UPRIGHT);
+    const float vary = varied ? std::max(.35f, L(VARY)) : L(VARY);
     v.plain = L(PLUCK) < 0.5f || L(EAR) > 0;
     // the blow
     const float touch = std::clamp(c.vel, 0.02f, 1.f);
     const double lo = std::max(1e-3f, L(VLO));
-    const double speed = s88m::pow(lo, double(1 - touch));
+    // Keep the middle blow at its measured speed. Short strings and tines
+    // still respond to a hammer. A jack or pin releases at a fixed height.
+    double speed = s88m::pow(lo, double(1 - touch));
+    const double upper = std::clamp((key - 68) / 16, 0., 1.);
+    if (model == TINES || model == STAGE_GRAND)
+        speed *= s88m::pow(.47, upper * (.7 - touch));
+    if (model == HARPSICHORD || model == MUSIC_BOX)
+        speed *= s88m::pow(.72 / lo, (.2 + .8 * upper) * (.62 - touch));
     v.p = std::max(1.05f, L(FELT));
+    if (model == GLOCKENSPIEL) v.p = std::min(4.f, v.p);
     v.mu = L(HYST);
     v.firm = std::max(0.f, L(FIRM));
     // (past the ends of the keyboard that was measured the whole instrument is stretched, its hammer with it)
@@ -223,7 +233,19 @@ void start(Mem m, const Ctl& c, int model) {
         for (int i = 0; i < modes; ++i) {
             double r = at(s.ratio[i], a), t = atLog(s.t60[i], a), g = at(s.gain[i], a);
             if (g < -90) continue;
-            if (i) { r *= 1 + 0.0012 * vary * scatter(model, nk, 3 * i); g += vary * scatter(model, nk, 3 * i + 1); }
+            // Split coincident high modes around the measured clusters.
+            if (model == GLOCKENSPIEL && i >= 9 && i < 14) {
+                constexpr double split[] = { -.045, 0, .043, -.023, .028 };
+                r += split[i - 9];
+            }
+            // Keep the discs' measured beats. On the bell bar retain the
+            // tail of the ninth mode as the higher cluster separates.
+            if (model == CROTALES) t *= 1.35;
+            if (model == GLOCKENSPIEL && i == 8) t *= 1.6;
+            if (i) {
+                if (model != CROTALES) r *= 1 + .0012 * vary * scatter(model, nk, 3 * i);
+                g += vary * scatter(model, nk, 3 * i + 1);
+            }
             t *= s88m::pow(1.12, double(vary) * scatter(model, nk, 3 * i + 2) * 0.6);
             t *= longer;
             if (c.deeds) { // (on the Table, Deeds.h: what lies on the bar comes along with it as far as that shape moves there; sawn under its middle, it bends there more easily)
@@ -324,6 +346,11 @@ void start(Mem m, const Ctl& c, int model) {
     v.dry = 6.9078f / std::max(0.02f, L(TUBET));
     v.fanDepth = std::clamp(float(o.cons) / 100, 0.f, 1.f);
     v.fan = 0.25f;
+    if ((model == VIBRAPHONE || model == TINES) && v.fanDepth > 0) {
+        const double hz = model == TINES ? 4.2 : .8 + 7.2 * v.fanDepth * v.fanDepth;
+        const double phase = double(c.now) * hz / c.sr;
+        v.fan = float(phase - std::floor(phase));
+    }
     v.mouth = c.mouth; v.mouthBy = 0; v.mouthFor = 0;
     if (clavinet) {
         v.pick = pickOf(o); v.tone = toneOf(o); v.mute = muteOf(o);
@@ -335,6 +362,9 @@ void start(Mem m, const Ctl& c, int model) {
     }
     v.damp = 0;
     v.dampGoal = 6.9078f / std::max(0.01f, L(DAMPT));
+    if (model == CHIMES) v.dampGoal = 6.9078f / .5f;
+    if (nk > 90 && (model == UPRIGHT || model == STAGE_GRAND || model == GRAND))
+        v.dampGoal = 0;
     turn(v, 1);
     // the knock
     for (int k = 0; k < 2; ++k) {
@@ -359,6 +389,7 @@ void start(Mem m, const Ctl& c, int model) {
         v.hA1 = float(w);
     }
     v.level = float(db(L(LOUD)));
+    if (model == GLOCKENSPIEL) v.level *= 1.f + .26f * touch;
     if (leant > 0) v.level *= float(s88m::pow(straight / leant, more > 0 ? 0.35 : 0.5)); // (a hard one keeps some of what it gained)
     if (v.shape == REED && key > s.hi) v.level *= float(db(1.4 * (key - s.hi))); // (past the last reed the plate is set closer, so the top still speaks)
     if (hard != 0) { // (a harder mallet is brighter, and not so much louder: what it adds up the spectrum is mostly taken back)
@@ -496,13 +527,22 @@ float tick(Mem m, float pm) {
         for (int j = 0; j < LANES; ++j) { sum[j] += v.out[i + j] * v.zr[i + j]; dis[j] += v.swing[i + j] * v.zi[i + j]; }
     float y = 0, x = 0;
     for (int j = 0; j < LANES; ++j) { y += sum[j]; x += dis[j]; }
+    float motor = 0;
+    if (v.fanStep > 0) {
+        v.fan += v.fanStep;
+        if (v.fan >= 1) v.fan -= 1;
+        const float z = 4 * std::abs(v.fan - .5f) - 1;
+        motor = z * (1.5f - .5f * z * z);
+    }
+    if (v.model == VIBRAPHONE && v.tOut == 0 && v.n > 0)
+        y += v.zr[0] * v.out[0] * (.23f * v.fanDepth * motor);
     if (v.tOut != 0) {
         const float in = v.zr[0] * v.out[0] * v.dry * 2 / float(v.sr);
         const float r = v.tr + in;
         v.tr = r * v.tcr - v.ti * v.tci;
         v.ti = r * v.tci + v.ti * v.tcr;
         float g = v.tOut;
-        if (v.fanStep > 0) { v.fan += v.fanStep; if (v.fan >= 1) v.fan -= 1; const float z = 4 * std::abs(v.fan - 0.5f) - 1; g *= 0.55f + 0.45f * z * (1.5f - 0.5f * z * z); }
+        if (v.fanStep > 0) g *= .55f + .45f * motor;
         if (v.mouthFor > 0) { --v.mouthFor; v.mouth += v.mouthBy; }
         if (v.mouth != 1) g *= v.mouth;
         y += g * v.tr;
@@ -528,7 +568,11 @@ float tick(Mem m, float pm) {
         v.l1 = kind::snap0(2 * v.lB0 * hp - v.lA1 * w + v.l2);
         v.l2 = kind::snap0(v.lB0 * hp - v.lA2 * w);
         y = w;
-        if (v.fanStep > 0) { v.fan += v.fanStep; if (v.fan >= 1) v.fan -= 1; const float z = 4 * std::abs(v.fan - 0.5f) - 1; y *= 1 - 0.35f * v.fanDepth * (1 - z * (1.5f - 0.5f * z * z)); }
+        if (v.fanStep > 0) {
+            if (v.model == TINES && m.side)
+                *m.side = y * v.level * (.35f * v.fanDepth * motor);
+            else y *= 1 - .35f * v.fanDepth * (1 - motor);
+        }
     }
     return y * v.level;
 }

@@ -1034,7 +1034,9 @@ void Engine::lift(int t, int note, int rvel, uint32_t own, bool left, bool wasPo
         if (v.note != note || !(its(v.own, v.by) || (left && v.left))) continue;
         v.relVel = float(std::clamp(rvel, 0, 127)) / 127.f; // (RELEASE VEL, section 57.3)
         if ((trk[size_t(t)].laneSustain || v.laneCaught) && tr.mode == MODE_POLY &&
-            std::any_of(patchOf(v).ops.begin(), patchOf(v).ops.end(), [](const Op& o) { return o.type == OP_PIANO; })) {
+            std::any_of(patchOf(v).ops.begin(), patchOf(v).ops.end(), [](const Op& o) {
+                return o.type == OP_PIANO || o.type == OP_STRUCK;
+            })) {
             v.pedalWaiting = true;
             continue;
         }

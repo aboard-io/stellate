@@ -89,6 +89,7 @@ struct Sax {
     float swell = 0, swellK = 0; // (what is still to open at a note's start)
     // the player's controls: targets a block, followed a sample
     float dynT = 1, dyn = 1, gamT = 0, gam = 0, embT = 0.5f, emb = 0.5f, trT = 0, tr = 0, nzT = 0, nz = 0, grT = 0, gr = 0;
+    bool pressureGain = false;
     float vel = 1, tongue = 0, accent = 0;
     // the reed: opening y (1 at rest, 0 shut on the lay), the last two samples; its constants
     float y = 1, y1 = 1, om2 = 0, qh = 0, zeta = 0, yRest = 1, lam = 0, inv = 0;
@@ -240,7 +241,7 @@ void control(Mem m, const Ctl& c, bool first) {
     const double fGamS = FITP("gams", fit(fitted::WIND_GAMS)), fGamV = FITP("gamv", fit(fitted::WIND_GAMV));
     const double fDynV = FITP("dynv", fit(fitted::WIND_DYNV)), fZDyn = FITP("zdyn", fit(fitted::WIND_ZDYN));
     S.leakK = float(0.02 * fLeak);
-    S.holdK = float(fLipHold);
+    S.holdK = uilleann ? 0.f : float(fLipHold);
     S.nzK = float(fNoise);
     const double fc0 = horn.fc * fFc, fbell = horn.bell;
     const double ang = horn.angle * PI / 180, x00 = horn.x0, fr = horn.fr * fReedF;
@@ -284,6 +285,11 @@ void control(Mem m, const Ctl& c, bool first) {
     // and down a little from key to key, the same each time. (All alike, it was synthetic. The spread is fitted to the
     // recorded clarinet's, note to note; which note is the brighter is a guess: docs/WIND.md 20)
     static constexpr float COLOUR[19] = { .1f, -.6f, .7f, -.2f, .9f, -.9f, .3f, .8f, -.7f, .2f, -.4f, 1.f, -.8f, .5f, -.1f, -1.f, .6f, -.5f, .9f };
+    if (high) S.holdK = 0; // The throat selects a higher register.
+    if (!high && !S.cyl && !uilleann && !contra) {
+        const int hole = ((c.note - int(horn.low)) % 19 + 19) % 19;
+        fc *= s88m::pow(2., .018 * COLOUR[hole]);
+    }
     if (S.cyl) fc *= s88m::pow(2.0, .45 * double(COLOUR[((c.note - int(horn.low)) % 19 + 19) % 19]));
     if (fc < 1.5 * hz) fc = 1.5 * hz;
     // ---- the player
@@ -336,9 +342,14 @@ void control(Mem m, const Ctl& c, bool first) {
         S.keyImpact=.009f*c.shift*(c.player>0 ? c.handling/c.player : 0);
         S.keyDecay=float(s88m::exp(-1/(.0035*rt)));
     }
-    S.velT = vel;
+    // The blades open with the player's pressure, even at a soft attack.
+    // Keep the low-register floor. Other chanters keep their own voicing.
+    const bool paired = S.paired && !uilleann && !contra;
+    if (paired) S.gamT *= .98f + .025f * vel;
+    S.pressureGain = paired;
+    S.velT = paired ? float(s88m::pow(double(share), 3.7)) : vel;
     if (first) {
-        S.vel = vel;
+        S.vel = S.velT;
         S.tongue = TG; S.seed = c.gesture();
         // (the lip opens as the breath builds: recorded, .15 to .35 s at pp, .02 to .05 s from mf up, the clarinet's the slower)
         S.swell = S.cyl ? .85f : S.paired ? .6f : .75f;
@@ -439,7 +450,7 @@ void control(Mem m, const Ctl& c, bool first) {
     // (the scoop: at a note's start the jaw is low and the lip loose on the reed, its give a longer horn; it settles
     // over about 100 ms. Fitted to the recorded saxophones' flat starts, docs/WIND.md 7)
     // (the ear: the note heard against the note meant, the bore's equivalent length moved against the error by the
-    // lip's give, holdK cents a cent, at most 100: FitTables.h WIND_LIPHOLD, 0 none, the shipped default)
+    // lip's give, holdK cents a cent, at most 100: FitTables.h WIND_LIPHOLD, 0 disables correction)
     double hold = 0;
     if (S.holdK > 0) {
         if (first || S.tn == 0) { S.ear.reset(); S.earErr = 0; }
@@ -724,7 +735,7 @@ float core(Sax& S, float* b, float pm) {
     S.swell = snap0(S.swell * S.swellK);
     if (S.paired) {
         S.outLp = snap0(S.outLp + (o - S.outLp) * S.outLpK);
-        o = S.outLp * (.18f+.94f*S.vel);
+        o = S.outLp * (S.pressureGain ? S.vel : .18f + .94f * S.vel);
     }
     o = S.radi.run(o);
     if (S.edge != 1) { S.edgeLp = snap0(S.edgeLp + (o - S.edgeLp) * S.edgeK); o = S.edgeLp + S.edge * (o - S.edgeLp); }

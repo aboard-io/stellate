@@ -45,6 +45,8 @@ const char* libraryJson(int i);
 const std::string& descOf(const std::string& inst, int wave);
 
 struct Slot {
+    int track = -1, chokeGroup = 0;
+    bool choke = false;
     inst::Voice* v = nullptr; // (the pool's: made by provision, deleted with the pool)
     uint32_t gen = 0;         // bumped at every claim: a note holding an older one has been stolen from
     const void* owner = nullptr;

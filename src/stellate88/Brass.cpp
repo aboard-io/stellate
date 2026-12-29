@@ -473,7 +473,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     static constexpr float SHAKES[6] = { .7f, .7f, .35f, .3f, .3f, .7f };
     if (S.own == 0) S.own = c.dice | 1;
     const float loose = model == CORNETT ? 0.f : c.touch; // (the cornett is as it was heard and approved)
-    S.alive = std::min(1.5f, loose);
+    S.alive = model == CORNETT ? .2f * c.touch : std::min(1.5f, loose);
     S.vibWait = loose > 0 ? double(c.shakeWait) : .22; S.vibRate = loose > 0 ? c.shakeRate : 1.f; S.vibDeep = 1 + std::min(1.f, loose) * (c.shakeDeep * SHAKES[S.model] - 1);
     wind::Touch touch;
     if (light || (slur && model == CORNETT)) {
@@ -596,8 +596,9 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.lipHzT = float((lr0 < 0.6 ? 0.6 : lr0 > 1.1 ? 1.1 : lr0) * fSlot * (nl < 0.6 ? 0.6 : nl) / size);
     // the ear: the note meant (the key's, as it is bent) heard
     // against the note sounding, and the lips' resonance moved against the error, holdK cents a cent, at most 150
-    // (FitTables.h BRASS_LIPHOLD: 0 none, the shipped default)
-    S.holdK = float(fLipHold);
+    // (FitTables.h BRASS_LIPHOLD: 0 disables correction)
+    // Let a deliberate lip bend choose another slot.
+    S.holdK = float(fLipHold) * clip(2 - 12 * std::abs(sOff), 0, 1);
     if (S.holdK > 0) {
         if (first || slur) S.ear.reset();
         S.ear.set(target / size, fsR, 0.15);
@@ -673,7 +674,8 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.leadK = float(s88m::exp(-1 / ((.05 + .06 * double(own)) * fsR)));
         // The last note is still going round in the horn, under the new one: the lips caught between the two burble at half the
         // note. So the tongue stops most of it too
-        S.lose = .88f; S.loseK = rate(2.4 / H.fOpen, fsR); S.lostK = rate(.003, fsR);
+        S.lose = model >= 2 && model <= 4 ? .97f : .88f;
+        S.loseK = rate(2.4 / H.fOpen, fsR); S.lostK = rate(.003, fsR);
         if (slur) { S.kick = c.note > was ? .08f : -.08f; S.kickK = rate(.02, fsR); } // (and the fingers have moved under it)
     } else if (slur) {
         S.tn = 0;
@@ -898,6 +900,9 @@ float core(Brass& S, float* b, float pmod) {
     float r = S.cut.run(lowRef);
     r = S.ap2.run(S.ap1.run(S.ap0.run(r)));
     r = -S.g * S.loss.run(r);
+    // The mute returns some of the high end that would escape at the bell.
+    if (S.model == 0 && S.mute > 0 && S.mute < 4)
+        r -= .012f * (float(xb) - lowRef);
     if (S.shut > 1e-4f) { // (water stands there: a wall, which does not turn the wave over. A slow push moves it, unless it is too deep for that)
         S.wall += (float(xb) - S.wall) * S.wallK;
         S.rough += (float(xb) - S.rough) * .16f; // (its face is never still, and scatters what is quick)
