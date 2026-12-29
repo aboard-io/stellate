@@ -289,6 +289,22 @@
     bottom: max(118px, calc(env(safe-area-inset-bottom, 0px) + 118px)); /* above Builder and Sheet */
   }
 }
+/* While locked, place status whispers in the top chrome band so they never cover the scribble bar or module meter. */
+.rh-root[data-locked="1"] .rh-status {
+  bottom: auto;
+  top: max(16px, calc(env(safe-area-inset-top, 0px) + 16px));
+  left: max(108px, calc(env(safe-area-inset-left, 0px) + 108px));
+  transform: none;
+}
+@media (max-width: 699px) {
+  .rh-root[data-locked="1"] .rh-status {
+    left: 50%;
+    transform: translateX(-50%);
+    max-width: calc(100vw - 210px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
 .rh-status:empty { display: none; }
 
 /* Edge pin slider for off-screen grips (e.g. clavinet mute) */

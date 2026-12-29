@@ -372,18 +372,34 @@ test('River wing follows the strip, frames the plate and reuses the glass',()=>{
   for (const [width,height] of [[390,844],[360,800],[1366,800]]) {
     state.w=width;
     state.h=height-60;
+    const phone=width<700;
+    const views=[];
     for (const pan of [wing.field,wing.module]) {
       const view=stand.lockFrame(t.slot,pan);
-      assert.equal(view.panX,pan);
+      views.push(view);
       assert.equal(frame.length,4);
+      if (phone) {
+        // Phone frames one plate (Patch or module) at a time.
+        assert.equal(view.panX,pan);
+        assert.equal(view.viewW,36);
+      } else {
+        // Wide windows frame Patch and the active module together, filling the width
+        // right to the console cheek so studio floor does not occupy the right third.
+        assert(view.viewW>=72);
+        assert(view.panX-view.viewW/2<=wing.field-18+1e-6);
+        assert(view.panX+view.viewW/2>=wing.module+18-1e-6);
+        assert(view.panX+view.viewW/2<=view.totalW/2+1e-6);
+      }
       // With pitch normal to the face, tape-room.holding reduces to the
       // smaller of the two spans after the lock controls and toolbar.
-      const scale=Math.min((width-8)/view.viewW,(state.h-120)/view.viewH);
+      const padH=phone?180:132;
+      const scale=Math.min((width-8)/view.viewW,(state.h-padH)/view.viewH);
       const target=Math.min(...wing.controls.flatMap(q=>q.hit))*2*scale;
-      assert(target>=44);
-      assert(1.5*scale>=13);
-      if (pan===wing.module) console.log(width,'px',scale,'px/cm',target,'px target');
+      assert(target>=44,width+'px target '+target);
+      assert(1.72*scale>=14,width+'px legend '+1.72*scale);
+      if (pan===wing.module) console.log(width,'px',scale.toFixed(2),'px/cm',target.toFixed(1),'px target',(1.72*scale).toFixed(1),'px legend');
     }
+    if (!phone) assert.equal(views[0].panX,views[1].panX);
   }
   const keep=desk.laid.get(t.slot), face=keep.panel.wing;
   const buffer=face.screen.buffer;

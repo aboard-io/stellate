@@ -329,6 +329,7 @@ function mount(el, host) {
   /** @type {unknown} */
   let lastStrips;
   let lastPan = NaN;
+  let lastSlot = -2;
   const syncScribble = () => {
     if (!locked || !room) { scribbleBar.hidden = true; return; }
     const s = table(), t = s && T.at(s, locked.slot);
@@ -338,12 +339,15 @@ function mount(el, host) {
     const strips = keep?.panel?.strips;
     if (!strips) return;
     const wing = keep?.panel.wing;
-    if (lastStrips === strips && lastPan === locked.panX) {
+    const selSlot = A.U.mix.slot;
+    const activeSlot = typeof selSlot === 'number' && wing?.labs?.some(q => q.slot === selSlot) ? selSlot : (wing?.active?.slot ?? -1);
+    if (lastStrips === strips && lastPan === locked.panX && lastSlot === activeSlot) {
       scribbleBar.hidden = false;
       return;
     }
     lastStrips = strips;
     lastPan = locked.panX;
+    lastSlot = activeSlot;
     /** @type {{x:number,label:string,aria:string,master:boolean,slot?:number,select?:()=>void}[]} */
     const items = [];
     for (const st of strips) {
@@ -385,15 +389,19 @@ function mount(el, host) {
     }
     scribbleBar.hidden = false;
     const halfView = (locked.viewW || 14) * 0.55;
+    /** @type {HTMLElement | null} */
+    let scrollTarget = null;
     for (const btn of scribbleBar.children) {
       const bx = Number(btn.getAttribute('data-x'));
       const slot = Number(btn.getAttribute('data-slot'));
       const inView = Math.abs(bx - locked.panX) <= halfView &&
-        (slot<0 || slot===wing?.active?.slot);
+        (slot<0 || slot===activeSlot);
       btn.setAttribute('aria-pressed', String(inView));
-      if (inView && bx===locked.panX && btn instanceof HTMLElement)
-        scribbleBar.scrollLeft = btn.offsetLeft-(scribbleBar.clientWidth-btn.offsetWidth)/2;
+      if (inView && btn instanceof HTMLElement && (bx===locked.panX || slot===activeSlot && activeSlot>=0))
+        scrollTarget = btn;
     }
+    if (scrollTarget)
+      scribbleBar.scrollLeft = scrollTarget.offsetLeft-(scribbleBar.clientWidth-scrollTarget.offsetWidth)/2;
   };
   /** @param {number} nx @param {number} ny */
   const panLockedTo = (nx, ny) => {

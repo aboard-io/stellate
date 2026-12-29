@@ -138,8 +138,8 @@ function wing(p,s,page) {
     menu(e,options);
   };
   p.plate(field,0,35.8,66,'#464e55');
-  p.plate(module,-9.8,35.8,46.4,'#596269');
-  p.plate(module,23.7,35.8,20.2,'#434b52');
+  p.plate(module,-9.4,35.8,47.2,'#596269');
+  p.plate(module,24.1,35.8,19.4,'#434b52');
   for (const q of cells) {
     const filled = q.slot>=0;
     const label = filled ? q.type.replace(/LAB$/,'') : 'Add a Lab';
@@ -186,7 +186,7 @@ function wing(p,s,page) {
       direction:pairs.filter(q=>q.edge)});
   }
   /** @param {number} x @param {string} label @param {Press} go */
-  const stripButton = (x,label,go) => action(x,31,label,go,
+  const stripButton = (x,label,go) => action(x,31.8,label,go,
     {strip:true,width:28,legend:label.slice(0,22),hit:[14,2.6]});
   stripButton(field,name+' / Patch',(run,_id,e)=>wing.menu(run,e,field));
   if (active && W.S88FxFace && W.S88Labs) {
@@ -226,7 +226,7 @@ function moduleFace(p,w,s,action) {
   const start=p.controls.length;
   for (let i=0;i<page.n;i++) {
     const k=page.k+i, f=field(k), label=f.label||f.id;
-    const cx=i===9 ? x+10 : x+10*(i%3-1), z=i===9 ? 19 : -15+7.55*(i/3|0);
+    const cx=i===9 ? x+10 : x+10*(i%3-1), z=i===9 ? 19.8 : -13.6+7.3*(i/3|0);
     p.knob(cx,z,1.93,cap,label,'insert.param',{...args,k},values[k],f.def,
       {legend:short(label),span:9.1,format:v=>value(k,v),step:.0001});
   }
@@ -237,21 +237,21 @@ function moduleFace(p,w,s,action) {
     const read=()=>fx.mix===recall.mix && recall.p.every((v,k)=>v===fx.p[k]) &&
       recall.labClock.every((v,k)=>v===(fx.labClock?.[k]||0)) &&
       (!recall.rows || M.rowsOf(fx).every((v,k)=>v===(recall.rows[k]||'')));
-    p.button(x+(i%2?7:-7),-13+(i>>1)*10,2,cap,preset.name,'insert.lab',recall,read(),
+    p.button(x+(i%2?7:-7),-11.5+(i>>1)*10,2,cap,preset.name,'insert.lab',recall,read(),
       {span:13,legend:recallName(preset.name),read,action:true});
   });
-  p.button(x-10,7.7,1.7,cap,'On','insert.bypass',args,fx.on!==0,{icon:'power',bare:true});
+  p.button(x-10,8.5,1.7,cap,'On','insert.bypass',args,fx.on!==0,{icon:'power',bare:true});
   const power=p.controls.at(-1);
-  p.knob(x,7.7,1.93,cap,'Mix','insert.mix',args,fx.mix,mix,{unit:'%',step:1,span:7});
-  action(x+10,7.7,'Page',()=>{w.page=(w.page+1)%pages.length;w.dirty=true;});
+  p.knob(x,8.5,1.93,cap,'Mix','insert.mix',args,fx.mix,mix,{unit:'%',step:1,span:7});
+  action(x+10,8.5,'Page',()=>{w.page=(w.page+1)%pages.length;w.dirty=true;});
   const master=at.g===-1, prefix=at.g!=null?'bus':at.pad!=null?'pad':'track';
-  p.fader(x-10,22.5,cap,master?'song.master':prefix+'.level',master?{}:at,
+  p.fader(x-10,22.8,cap,master?'song.master':prefix+'.level',master?{}:at,
     master?s.master:channel(s,at)?.level,master?85:at.g!=null?100:80);
   const fader=p.controls.at(-1);
   fader.hit=[2.63,7.7];
   if (prefix==='pad') fader.step=1;
-  p.bars.push({x:x-5,z:22.5,w:.85,h:13,hot:w.hot});
-  action(x+2,19.5,'Patch',run=>w.choose(run,null),{icon:'grid',bare:true});
+  p.bars.push({x:x-5,z:22.8,w:.85,h:13,hot:w.hot});
+  action(x+2,19.8,'Patch',run=>w.choose(run,null),{icon:'grid',bare:true});
   const controls=p.controls.slice(start);
   const place=F.meterPlace({at:args});
   const face={sheet,p:ctx.full,value,place,selected:()=>w.page<=count?Math.max(0,w.page-1):0,
@@ -304,7 +304,7 @@ function visible(P,x) {
   if (!v || !m) return true;
   let sides=31;
   for (let i=0;i<4;i++) {
-    const u=x+(i&1?14:-14), z=i&2?-20:-31;
+    const u=x+(i&1?14:-14), z=i&2?-17.3:-28.9;
     const h=79.6-.14944*z, d=.98877*z;
     const a=m[0]*u+m[4]*h+m[8]*d+m[12];
     const b=m[1]*u+m[5]*h+m[9]*d+m[13];
@@ -333,7 +333,7 @@ function screen(w,shape,kind,values,shapeSheet) {
       points[used]=x+u+(j&1 ? width : -width)/2;
       points[used+1]=height;
       points[used+4]=1;
-      points[used+2]=-22+v+(j&2 ? depth : -depth)/2;
+      points[used+2]=-19.8+v+(j&2 ? depth : -depth)/2;
       used+=8;
     }
   }
@@ -344,7 +344,7 @@ function screen(w,shape,kind,values,shapeSheet) {
     for (let k=0;k<4;k++) {
       const now=w.row && W.S88Labs.position(shapeSheet,w.row,k);
       if (now!=null && Math.abs(now-values[k])>.02)
-        light(24*(now*.01-.5),-7+k*1.5,.42,.42);
+        light(24*(now*.01-.5),-6.2+k*1.35,.42,.42);
     }
     const head=(W.S88Labs.position(shapeSheet,w.row,0)??values[0])*.01;
     if (kind==='delay' || kind==='pitch' || kind==='modulation') {
@@ -372,7 +372,7 @@ function screen(w,shape,kind,values,shapeSheet) {
     dirty:true,
     mesh() {
       const a=W.S88SynthParts.print();
-      for (let i=0;i<2048;i++) a.rect(x,-26,0,0,height);
+      for (let i=0;i<2048;i++) a.rect(x,-23.1,0,0,height);
       return Object.assign(a,{strokes:true,used:0});
     },
     plot() {
@@ -380,13 +380,13 @@ function screen(w,shape,kind,values,shapeSheet) {
       /** @param {number} v */
       const X=v=>x+27*(Math.min(1,Math.max(0,v/460))-.5);
       /** @param {number} v */
-      const Z=v=>-26.5+8*(Math.min(1,Math.max(0,v/230))-.5);
+      const Z=v=>-24.0+7.2*(Math.min(1,Math.max(0,v/230))-.5);
       const html=shape.look(460,230,'').html;
       for (const [,tag,attrs] of html.matchAll(/<(path|circle|rect)\b([^>]*)>/g)) {
         const q=Object.fromEntries([...attrs.matchAll(/([\w-]+)="([^"]*)"/g)].map(m=>m.slice(1)));
         if (+q.opacity<.35 || /fs-(grid|floor|note)/.test(q.class)) continue;
         if (tag==='rect') a.rect(X(+q.x+q.width/2),Z(+q.y+q.height/2),
-          +q.width*27/460,+q.height*8/230,height);
+          +q.width*27/460,+q.height*7.2/230,height);
         if (tag==='circle') a.rect(X(q.cx),Z(q.cy),.38,.38,height);
         if (!q.d) continue;
         let u=0,v=0;
@@ -442,11 +442,11 @@ function draw(w,P,print,block,pad,updates) {
     }
   }
   if (!trace) return;
-  block(P,black,x,.29,-25.4,29.4,.41,12.7,'rubber',true);
-  block(P,off,x,.51,-25.4,28.5,.16,11.9,'lacquer',true);
+  block(P,black,x,.29,-23.1,29.4,.41,11.6,'rubber',true);
+  block(P,off,x,.51,-23.1,28.5,.16,10.8,'lacquer',true);
   for (let i=0;i<w.pages.length;i++) {
     const step=25/w.pages.length;
-    pad(P,i===w.page?w.cap:rim,x+(i+.5)*step-12.5,.62,-20.4,step*.7,.42,i===w.page?.6:0);
+    pad(P,i===w.page?w.cap:rim,x+(i+.5)*step-12.5,.62,-18.5,step*.7,.42,i===w.page?.6:0);
   }
   print(trace,w.dim?rim:w.cap,{glow:w.dim?0:.4});
   const row=P.list?.at(-1);

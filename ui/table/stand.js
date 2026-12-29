@@ -1592,12 +1592,21 @@ function make(room, T, units = () => []) {
         // toolbar and strip have their own margins in tape-room.holding.
         if (panX >= totalW/2-74) {
           const field = totalW/2-56;
-          panX = panX < field+18 ? field : field+36;
-          viewW = 36;
-          viewH = 66.5;
+          viewH = 62.8;
           down = lean*180/Math.PI - 6;
           panY = 0;
-          at = [0, pose.y - Math.sin(pose.roll) * 0.3, Math.cos(pose.roll) * 0.3];
+          at = [0, pose.y - Math.sin(pose.roll) * 2.0, Math.cos(pose.roll) * 2.0];
+          if (phone) {
+            panX = panX < field+18 ? field : field+36;
+            viewW = 36;
+          } else {
+            // Wide windows frame Patch and the active module together, filling the width
+            // right to the console cheek so studio floor does not take the right third.
+            const usableW = Math.max(200, vw - 8);
+            const usableH = Math.max(200, vh - 132);
+            viewW = Math.min(totalW, Math.max(72, viewH * usableW / usableH));
+            panX = Math.min(field + 18, Math.max(0, (totalW - viewW) * 0.5));
+          }
         } else if (phone) {
           // ~3 strips at a time at >= 30 px/cm so all Mute/Solo/Pan/EQ/Fader targets are >= 44 px
           viewW = Math.min(totalW, Math.max(11.5, vw / 30));

@@ -290,8 +290,8 @@ function lettering(p) {
     }
     if (q.bare) continue;
 
-    const h = q.wing ? 1.6 : q.hit ? 1.02 : Math.min(r*.58, p.cabinet === 'desk' ? .5 : 1);
-    word(q.legend || q.label,x+(q.side ? .66 : 0),z+(q.side ? 0 : r*(q.wing ? 1.8 : q.part ? 1.71 : 1.5)),
+    const h = q.wing ? 1.72 : q.hit ? 1.02 : Math.min(r*.58, p.cabinet === 'desk' ? .5 : 1);
+    word(q.legend || q.label,x+(q.side ? .66 : 0),z+(q.side ? 0 : r*(q.wing ? 1.72 : q.part ? 1.71 : 1.5)),
       h,q.side ? .5 : q.span || Math.max(.95,2.11*r));
   }
   return a;
