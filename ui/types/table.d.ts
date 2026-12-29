@@ -1215,6 +1215,8 @@ interface S88TableStandInstance {
   close(slot: number, what: string, at: number | TableVec2 | null | undefined, wide: number): void;
   hasNear(slot: number): boolean;
   canLock(slot: number): boolean;
+  /** whether the page shows a lock over it: something to turn or play */
+  offersLock(slot: number): boolean;
   lockFrame(slot: number, panX?: number, panY?: number, slowly?: boolean, viewOpts?: { viewW?: number; viewH?: number } | null): {
     slot: number;
     panX: number;

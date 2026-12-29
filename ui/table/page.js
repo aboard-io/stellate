@@ -154,14 +154,8 @@ function mount(el, host) {
 
   const txRoomBtn = h('button', {
     type: 'button',
-    class: 'pl-b',
+    class: 'rh-sign',
     'data-k': 'room-transform',
-    style: {
-      position: 'absolute',
-      left: '96px',
-      top: '12px',
-      'z-index': '14',
-    },
     onclick: () => hud?.openTransform?.(chosen()?.slot),
   }, msg('tx-title'));
   const lockSvg = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
@@ -444,7 +438,7 @@ function mount(el, host) {
     const pickId = (overId[0] === 'g' ? overId : '') || (sel[0] === 'g' ? sel : '');
     const sl = pickId ? +pickId.slice(1) : -1;
     const t = sl >= 0 ? T.at(s, sl) : null;
-    if (!t || !stand.canLock(sl)) {
+    if (!t || !stand.offersLock(sl)) {
       lockChip.hidden = true;
       lockChipSlot = -1;
       return;
@@ -518,6 +512,7 @@ function mount(el, host) {
     if (!locked) return;
     const prev = locked.savedView;
     locked = null;
+    clearTimeout(lingers); long.hidden = true;
     nearTo = -1; inner = [];
     desk?.focus.clear();
     room?.setFocus?.('', false);
@@ -537,6 +532,7 @@ function mount(el, host) {
     if (!t || !stand.canLock(t.slot)) return;
     hud?.closeRing?.();
     hud?.setPan?.(false);
+    clearTimeout(lingers); long.hidden = true;
     desk?.focus.clear();
     const savedView = locked ? locked.savedView : { ...(room.state.goal || room.state.view) };
     choose('g' + t.slot, true);
