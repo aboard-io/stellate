@@ -14,8 +14,6 @@ constexpr double WET = 1.4; // (a send came back at 1.4 of its return)
 const char* const COLOURS[8] = { "TEAL", "SKY", "PURPLE", "PINK", "RED", "ORANGE", "YELLOW", "GREEN" };
 double held(double x, double a, double b) { return x < a ? a : x > b ? b : x; }
 double rounded(double x) { return std::floor(x * 1000 + 0.5) / 1000; }
-double dB(double x) { return 20 * s88m::log10(x); }
-
 
 struct Moves {
     std::array<int, SENDS> to {}; // the bus each send is now

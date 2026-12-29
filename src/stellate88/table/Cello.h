@@ -147,7 +147,7 @@ class Cello : public Thing {
             c.scored=1;
             c.brisk=.6f;
         }
-        if (const auto& r=w.reflex(); now && r.strength) {
+        if (const auto& r=w.reflex(); now && r.strength != 0) {
             const float slip=Nerves::unit(1-r.age/.63f)*r.strength;
             const float catchUp=r.haste*Nerves::unit(2.5f-4*r.age/r.bar);
             c.hz*=s88m::exp2(.5f*r.side*(slip-.57f*r.hiccup)/12);
@@ -208,7 +208,7 @@ class Cello : public Thing {
             d.slack = slack(w, s); d.air = 1 - std::min(0.97f, sand / 26); d.cut = std::min(1.f, cut / 40 + open);
             d.rough = (bow == HAIR ? 0.f : bow == STICK ? 1.f : 2.2f) + (b.leant ? 0.9f : 0.f);
             d.spots = 0;
-            const float hz = World::hertz(float(OPEN[s]) - d.slack);
+            const float hz = float(World::hertz(float(OPEN[s]) - d.slack));
             for (int i = 0; i < p.laid && d.spots < Deeds::MOST; ++i) if (p.lies[i].what == PENCIL) d.spot[d.spots++] = Deeds::mass(1 - p.lies[i].at, p.lies[i].key / 4, WEIGHS[s], LONG, hz, 0.02f);
         }
         cuts = std::min(1.f, cut / 40 + open);
@@ -342,7 +342,7 @@ public:
                 if (!w.silent && v.on) tell_(w,b.string,STEP);
             }
         }
-        if (b.lost > 0 && (b.lost -= w.dt) <= 0) { b.lost = 0; if (b.note >= 0) { b.scrape = w.reflex().strength ? .18f : 1; take(w, b.note, b.vel, false); } } // (he has it on the string again, and it bites)
+        if (b.lost > 0 && (b.lost -= w.dt) <= 0) { b.lost = 0; if (b.note >= 0) { b.scrape = w.reflex().strength != 0 ? .18f : 1; take(w, b.note, b.vel, false); } } // (he has it on the string again, and it bites)
         b.bend *= 1 - 18 * w.dt; b.scrape *= 1 - 9 * w.dt; World::settle(b.bend); World::settle(b.scrape);
         if ((w.now & 15) == 0) { b.leant = false; lying(w, 60, [&](const Moving& m, const Pose& me) { b.leant = b.leant || covers(*w.bodies, m, me, ALONG[0], ALONG[1]); }); }
         if (b.leant) for (Voice& v : pizz) if (v.on && v.held) v.held = false;
@@ -379,8 +379,8 @@ public:
             }
             const bool muted = w.dial(D::MUTE) > 0.5f;
             for (int s = 0; s < STRINGS; ++s) { // (what sounds near it: its open strings, but for the one that is bowed and what a finger lies on)
-                const bool gone = b.ruin.gone[s], held = gone || b.leant || rests[s] || (b.note >= 0 && s == b.string);
-                near.string(s, 440 * s88m::exp2(double(float(OPEN[s] - 69) - slack(w, s)) / 12), 1, 3.2f - 0.5f * float(s), (held ? near.STILL : 0.f) + (muted ? 14.f : 0.f), gone ? 0.f : muted ? 0.3f : 1.f, deeds[s]);
+                const bool gone = b.ruin.gone[s], isHeld = gone || b.leant || rests[s] || (b.note >= 0 && s == b.string);
+                near.string(s, 440 * s88m::exp2(double(float(OPEN[s] - 69) - slack(w, s)) / 12), 1, 3.2f - 0.5f * float(s), (isHeld ? near.STILL : 0.f) + (muted ? 14.f : 0.f), gone ? 0.f : muted ? 0.3f : 1.f, deeds[s]);
             }
             for (int s = 0; s < STRINGS; ++s) if (Voice& v = pizz[size_t(s)]; v.on) { if (kind::GUITAR_CELLO.done({ v.buf, v.st })) v.on = false; else kind::GUITAR_CELLO.block({ v.buf, v.st }, plucks(w, s, 4 * STEP)); }
         }
@@ -450,7 +450,7 @@ public:
         at = w.put[me].place(part == BOW ? Vec { -35, 15, 45 + 0.152f * w.put[me].dial[D::PLACE] } : Vec { (float(s) - 1.5f) * 0.9f, 4, 41 + 69 * s88m::exp2(-float(std::max(0, note - OPEN[s])) / 12) });
         return true;
     }
-    int pins(const World& w, int me, Vec near, float far, Pin* to, int most) const override { return b.ruin.pins(w.put[me], FRAME, OPEN, near, far, to, most); }
+    int pins(const World& w, int me, Vec nearby, float far, Pin* to, int most) const override { return b.ruin.pins(w.put[me], FRAME, OPEN, nearby, far, to, most); }
     void knocked(World& w, float how) override { hit(w, 30, 160 * how, 0, 0.7f, 0); }
 
     void play(World& w, const Sound& in, Sound& out, int n) override {

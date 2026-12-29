@@ -86,6 +86,7 @@ protected:
     }
 
     // ---- how worn it is, 0 as it was made, 1 a ruin
+    using Thing::worn;
     float worn(const World& w) const { return std::clamp(w.dial(WORN) * 0.01f + c().worn, 0.f, 1.f); }
     // a stroke has been made: so much less is left. It lasts some sixty of them on the fastest, and four thousand on the slowest
     void wears(const World& w, float hard) {

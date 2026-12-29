@@ -37,7 +37,7 @@ Need libNeed(int type, double sr) {
         if(type==INS_FREQLAB) n+=Need(2*sizeof(mc::Machine)+48*KB,2*sizeof(mc::Machine)+48*KB);
         if(lab::blockOf(type)==lab::Block::filter) {
             size_t line=2048;
-            while(line<sr/20+3) line*=2;
+            while(double(line)<sr/20+3) line*=2;
             n+=Need(4*line*sizeof(float)+16*KB,2*line*sizeof(float));
         }
         return n;

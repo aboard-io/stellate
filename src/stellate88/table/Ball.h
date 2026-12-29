@@ -92,23 +92,23 @@ public:
         b.lies = b.bat;
         if (b.rests && lets(w, 0, 0)) w.bodies->sleeps(b.ball);
     }
-    bool met(World& w, const Strike& s) override {
-        if (s.other == b.ball && b.ball >= 0) return true; // (the drum and the bat, which are told of it too)
-        if (s.body != b.ball || s.rub || s.other < 0 || (s.other != b.skin && s.other != b.blade)) return false;
-        const float when = s.when / float(w.sr);
+    bool met(World& w, const Strike& contact) override {
+        if (contact.other == b.ball && b.ball >= 0) return true; // (the drum and the bat, which are told of it too)
+        if (contact.body != b.ball || contact.rub || contact.other < 0 || (contact.other != b.skin && contact.other != b.blade)) return false;
+        const float when = contact.when / float(w.sr);
         if (!b.told) b.strokes = 0;
         b.told = 1;
-        if (s.other == b.blade) {
-            const float hit = s.v.z - b.batV;
+        if (contact.other == b.blade) {
+            const float hit = contact.v.z - b.batV;
             if (hit <= 0) return true;
-            w.bodies->sends(s, { s.v.x, s.v.y, b.batV - BOUNCE * hit });
+            w.bodies->sends(contact, { contact.v.x, contact.v.y, b.batV - BOUNCE * hit });
             stroke(w, when, hit, true);
             return true;
         }
-        if (s.v.z >= 0) return true;
-        b.z = 0; b.v = s.v.z;
+        if (contact.v.z >= 0) return true;
+        b.z = 0; b.v = contact.v.z;
         lands(w, when);
-        if (!b.rests && quick()) { back(w); b.z = 0; b.from = when; } else w.bodies->sends(s, { s.v.x, s.v.y, b.v });
+        if (!b.rests && quick()) { back(w); b.z = 0; b.from = when; } else w.bodies->sends(contact, { contact.v.x, contact.v.y, b.v });
         return true;
     }
 

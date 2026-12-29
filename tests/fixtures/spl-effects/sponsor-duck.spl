@@ -1,0 +1,37 @@
+# @title Sponsor Duck
+# @insert SPONSOR DUCK
+# @icon fx:SPONSOR DUCK
+# @about Listen for the dip at the end of bar eight. Switch Length to one beat, then raise Fade to soften the return.
+effect "SPONSOR DUCK"
+  about "Make room for a radio announcement at the end of a phrase. Stop playback to bring the sound back."
+  knob EVERY = 67
+  knob DEPTH = 60
+  knob LENGTH = 50
+  knob FADE = 30
+  faceplate "Sponsor Duck"
+  meter level
+  signal buzz 7 beats from beat 28
+  control EVERY "Every" choice 0 3 "" "Choose how many bars go by between dips."
+  mark EVERY 0 "1 bar"
+  mark EVERY 33 "2 bars"
+  mark EVERY 67 "4 bars"
+  mark EVERY 100 "8 bars"
+  control DEPTH "Depth" linear 0 30 "dB" "Turn up Depth to leave more space for a voice."
+  control LENGTH "Length" choice 0 2 "" "Lower the volume for the last part of the phrase."
+  mark LENGTH 0 "1 beat"
+  mark LENGTH 50 "2 beats"
+  mark LENGTH 100 "1 bar"
+  control FADE "Fade" linear 5 200 "ms" "Smooth the drop and the return."
+
+  let beats = [4, 8, 16, 32][scaled(EVERY)]
+  let length = [1, 2, 4][scaled(LENGTH)]
+  # A stopped clock reads -1 so even a full bar of ducking releases.
+  let amount = 0
+  if songPhase(beats) >= 1 - length / beats
+    amount = 1 - fromDb(-scaled(DEPTH))
+  end
+  let fade = scaled(FADE)
+  let cut = follow(amount, fade, fade)
+  left = left * (1 - cut)
+  right = right * (1 - cut)
+end

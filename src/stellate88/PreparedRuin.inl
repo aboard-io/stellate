@@ -217,9 +217,9 @@ void Ruin::resonate(float* l, float* r, int n) {
             const Four next = x * c - y * s;
             y = x * s + y * c;
             x = next;
-            const Four left = x * (1.f - pan), right = x * (1.f + pan);
+            const Four leftSamples = x * (1.f - pan), right = x * (1.f + pan);
             for (int j = 0; j < 4; ++j) {
-                l[k] += left[j];
+                l[k] += leftSamples[j];
                 r[k] += right[j];
             }
         }

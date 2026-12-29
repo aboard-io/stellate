@@ -45,6 +45,7 @@ class Chimes : public Thing {
         const double c = (std::cosh(b) - std::cos(b)) / (std::sinh(b) - std::sin(b));
         return float((std::cosh(x) + std::cos(x) - c * (std::sinh(x) + std::sin(x))) * 0.5);
     }
+    using Thing::face;
     void face(const World& w, int k) {
         const float side = 0.45f * s88m::sin((float(STANDS[k]) + 0.5f) / MANY * 6.2831853f); // (each is heard from where it hangs)
         const float a = 0.8f * w.drift(uint32_t(20000 + k * 700), double(w.now) * STEP / w.sr * (0.31 + 0.06 * k)), one = 1 - 0.5f * a, two = 1 + 0.8f * a;

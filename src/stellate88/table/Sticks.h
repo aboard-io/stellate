@@ -25,12 +25,12 @@ class Sticks : public Player {
     Clockwork& c() override { return b.c; }
     void clean() override { b = {}; }
     Figure figure(const World& w) const override {
-        static constexpr Hole BACK[] = { { 4, 1, 0.8f, 38 }, { 7, 1, 0.2f, 38 }, { 9, 1, 0.18f, 38 }, { 12, 1, 0.84f, 38 }, { 15, 1, 0.24f, 38 } };
+        static constexpr Hole BACKBEAT[] = { { 4, 1, 0.8f, 38 }, { 7, 1, 0.2f, 38 }, { 9, 1, 0.18f, 38 }, { 12, 1, 0.84f, 38 }, { 15, 1, 0.24f, 38 } };
         static constexpr Hole MARCH[] = { { 0, 1, 0.8f, 38 }, { 2, 1, 0.4f, 38 }, { 3, 1, 0.42f, 38 }, { 4, 1, 0.75f, 38 }, { 6, 1, 0.4f, 38 }, { 7, 1, 0.42f, 38 }, { 8, 1, 0.8f, 38 }, { 10, 1, 0.45f, 38 }, { 12, 3.5f, 0.5f, 38 } };
         static constexpr Hole ROLL[] = { { 0, 15, 0.45f, 38 }, { 16, 1, 0.9f, 38 }, { 20, 1, 0.5f, 38 }, { 24, 1, 0.6f, 38 }, { 28, 3.5f, 0.55f, 38 } };
         static constexpr Hole SWING[] = { { 0, 1, 0.5f, 38 }, { 4, 1, 0.6f, 37 }, { 6.67f, 1, 0.24f, 38 }, { 8, 1, 0.5f, 38 }, { 12, 1, 0.64f, 37 }, { 14.67f, 1, 0.3f, 38 } };
         const int n = int(w.dial(D::TUNE) + 0.5f);
-        if (n == 0) return { BACK, 5, 16 };
+        if (n == 0) return { BACKBEAT, 5, 16 };
         if (n == 1) return { MARCH, 9, 16 };
         if (n == 2) return { ROLL, 5, 32 };
         return { SWING, 6, 16 };

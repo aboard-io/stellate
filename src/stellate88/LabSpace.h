@@ -106,8 +106,8 @@ template<class Layout> struct Space {
     int place(const InsertSlot& s) const {
         int id=special(s.p[4]), mode=pick(s.p[53],5);
         for(int i=0;i<keep.load();i++) {
-            auto& a=asked[i];
-            if(a.id==id && (id!=10 || (a.mode==mode && (mode!=5 || a.recording==s.irData)))) return i;
+            auto& request=asked[i];
+            if(request.id==id && (id!=10 || (request.mode==mode && (mode!=5 || request.recording==s.irData)))) return i;
         }
         return -1;
     }
@@ -116,8 +116,8 @@ template<class Layout> struct Space {
     // The old long factory impulses contain shaped noise. Keep only
     // the two short speaker responses and make quiet captures here.
     std::vector<std::vector<float>> captureRoom(int kind) const {
-        const int n=int(mc::impulseSecs(kind)*sr);
-        std::vector<std::vector<float>> ir(2,std::vector<float>(n));
+        const int length=int(mc::impulseSecs(kind)*sr);
+        std::vector<std::vector<float>> ir(2,std::vector<float>(length));
         Reverb body;
         Spring coil;
         if(kind==2) coil.prepare(sr);
@@ -128,12 +128,12 @@ template<class Layout> struct Space {
         }
         float x[128]={.4f};
         const float spring[]={2,19,58,4};
-        for(int i=0;i<n;i+=128) {
-            int len=std::min(n-i,128);
-            float* l=ir[0].data()+i;
-            float* r=ir[1].data()+i;
-            if(kind==2) coil.process(spring,x,x,l,r,len,{});
-            else body.process(x,x,l,r,len);
+        for(int i=0;i<length;i+=128) {
+            int len=std::min(length-i,128);
+            float* leftOut=ir[0].data()+i;
+            float* rightOut=ir[1].data()+i;
+            if(kind==2) coil.process(spring,x,x,leftOut,rightOut,len,{});
+            else body.process(x,x,leftOut,rightOut,len);
             x[0]=0;
         }
         for(auto& y:ir) {
@@ -205,12 +205,12 @@ template<class Layout> struct Space {
             best->heard=true;
             current=best;
         }
-        for(auto at=&pool;*at;) {
-            auto f=*at;
+        for(auto link=&pool;*link;) {
+            auto f=*link;
             int newer=0;
             for(auto q=pool;q;q=q->older) newer+=q->turn.load()>f->turn.load();
-            if(f==current || newer<many) {at=&f->older; continue;}
-            *at=f->older;
+            if(f==current || newer<many) {link=&f->older; continue;}
+            *link=f->older;
             f->older=retired.load();
             while(!retired.compare_exchange_weak(f->older,f)) {}
         }
@@ -388,7 +388,7 @@ template<class Layout> struct Space {
             if(!frozen) loop.push(x);
             if(p.depth>=.5 && loop.valid>=sr*.36) frozen=true;
             capture=std::clamp(capture+(frozen && p.depth>=.5?1:-1)*50/sr,0.,1.);
-            if(!capture) frozen=false;
+            if(capture == 0) frozen=false;
             if(frozen) {
                 int w=int(sr*.18);
                 if(++cursor>=w) cursor=0;
@@ -405,7 +405,7 @@ template<class Layout> struct Space {
     }
     Stereo finish(Stereo x,Stereo input) {
         x=x+early[at++];
-        if(input.l || input.r) tail=int(sr*(model==10?9.1:2.1));
+        if(input.l != 0 || input.r != 0) tail=int(sr*(model==10?9.1:2.1));
         if(tail) --tail;
         double side=(x.l-x.r)*.5*(width-1);
         return {x.l+side,x.r-side};

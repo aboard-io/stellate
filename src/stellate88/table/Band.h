@@ -192,7 +192,7 @@ public:
                     const Vec leg = mic[m]-from[k], delta = q-from[k];
                     const float dn = k<2 ? leg.x : k<4 ? leg.y : leg.z;
                     const float sep = k<2 ? delta.x : k<4 ? delta.y : delta.z;
-                    const Vec hit = from[k]+leg*(dn ? .5f*sep/dn : 0);
+                    const Vec hit = from[k]+leg*(dn != 0 ? .5f*sep/dn : 0);
                     e.want *= w.pass(q,hit)*w.pass(hit,mic[m]);
                 }
             }
@@ -244,7 +244,7 @@ public:
         }
     }
     // Apply the shared crash-limiter gain and finite/ceiling guard to every active player strip.
-    void nearLimit(const World& w, int at, int n, const float* gain) const {
+    void nearLimit(const World& w, int at, int n, const float* gains) const {
         const auto guard = [](float v) {
             if (!std::isfinite(v)) return 0.f;
             const float a = std::fabs(v);
@@ -253,9 +253,9 @@ public:
         for (int k = 0; k < many; ++k) {
             const Stand& s = stand[k];
             if (!s.L || !w.air[s.slot].open) continue;
-            for (int x = 0; x < n; ++x) if (gain[x] < 1) { // (a sample the limit leaves alone stays as it is, whatever the block)
-                s.L[at + x] = guard(s.L[at + x] * gain[x]);
-                s.R[at + x] = guard(s.R[at + x] * gain[x]);
+            for (int x = 0; x < n; ++x) if (gains[x] < 1) { // (a sample the limit leaves alone stays as it is, whatever the block)
+                s.L[at + x] = guard(s.L[at + x] * gains[x]);
+                s.R[at + x] = guard(s.R[at + x] * gains[x]);
             }
         }
     }

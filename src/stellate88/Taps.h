@@ -390,7 +390,6 @@ private:
     double blockInc16 = 0;
     uint32_t blockTrackMask = 0;
         uint32_t blockBusMask = 0;
-    uint8_t blockFxMask = 0;
     bool blockMaster = false;
     int blockSlots[MAX_WATCHERS] = {};
     int nBlockSlots = 0;

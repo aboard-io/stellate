@@ -158,15 +158,15 @@ int Line::singsWith() const {
     for (int i = 0; i < nNotes; ++i) if (kept[size_t(i)].note.kind != BREATH && !mute(kept[size_t(i)])) return kept[size_t(i)].note.s.note;
     return with;
 }
-int Line::cues(uint64_t fromSample, int n, const Card* c, Cue* out, int most) const {
-    if (!awake || score.plan.empty() || most <= 0 || rate <= 0) return 0;
+int Line::cues(uint64_t fromSample, int n, const Card* c, Cue* out, int capacity) const {
+    if (!awake || score.plan.empty() || capacity <= 0 || rate <= 0) return 0;
     const double blockT0 = (double(fromSample) - origin) / rate;
     const double blockT1 = blockT0 + double(n) / rate;
     const int first = score.plan.first(), count = score.plan.size();
     if (first >= count) return 0;
     const int idx = score.plan.placeOf(blockT0, first);
     int k = 0;
-    for (int i = idx; i < count && k < most; ++i) {
+    for (int i = idx; i < count && k < capacity; ++i) {
         const Phone& p = score.plan.phone(i);
         if (p.t0 > blockT1) break;
         if (p.t1 <= blockT0 && i + 1 < count) continue;
@@ -183,11 +183,11 @@ int Line::cues(uint64_t fromSample, int n, const Card* c, Cue* out, int most) co
                 if (lasts > 0.01) { b0 = p.t1 - lasts; b1 = p.t1; }
             }
             if (b0 >= 0 && b1 > b0 && b1 > blockT0 && b0 < blockT1) {
-                if (b0 > blockT0 && b0 > s0 && k < most)
+                if (b0 > blockT0 && b0 > s0 && k < capacity)
                     out[k++] = { PAU, 0, float(s0 - blockT0), float(b0 - blockT0) };
-                if (k < most)
+                if (k < capacity)
                     out[k++] = { PAU, 1, float(b0 - blockT0), float(b1 - blockT0) };
-                if (b1 < blockT1 && b1 < s1 && k < most)
+                if (b1 < blockT1 && b1 < s1 && k < capacity)
                     out[k++] = { PAU, 0, float(b1 - blockT0), float(s1 - blockT0) };
                 continue;
             }

@@ -141,11 +141,11 @@ public:
     void prepare(double sr) {
         rate = float(sr);
         unsigned n = 1;
-        while (n < rate * 0.22f + 4) n *= 2;
+        while (float(n) < rate * 0.22f + 4) n *= 2;
         for (auto& a : p) a.line.assign(n, 0.f);
         mask = n - 1;
         unsigned en = 1;
-        while (en < rate * 0.183f + 4) en *= 2;
+        while (float(en) < rate * 0.183f + 4) en *= 2;
         er[0].assign(en, 0.f);
         er[1].assign(en, 0.f);
         erMask = en - 1;

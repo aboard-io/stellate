@@ -89,7 +89,7 @@ class Guitar : public Thing {
         if (best < 0) return;
         Body::String& q = b.s[best];
         const int fret = note - OPEN[best];
-        const bool shifts = q.fret > capo && fret > capo && std::abs(fret - q.fret) >= 2 && (q.note >= 0 || std::abs(w.now - q.left) * w.dt < 0.35f);
+        const bool shifts = q.fret > capo && fret > capo && std::abs(fret - q.fret) >= 2 && (q.note >= 0 || float(std::abs(w.now - q.left)) * w.dt < 0.35f);
         const int from = shifts ? OPEN[best] + q.fret : -1;
         q.fret = fret; q.note = note; q.asked = asked; q.by = false;
         sound(w, best, note, how, from);
@@ -141,7 +141,7 @@ class Guitar : public Thing {
                 d.spot[d.spots++] = { Deeds::Spot::MASS, .06f, 1e6f, .11f, 0 };
             for (int i = 0; i < p.laid && d.spots < Deeds::MOST; ++i) {
                 const auto& q = p.lies[i];
-                if (q.what == SCREW) { const int gap = GAPS[q.nth % 5]; if (s == gap || s == gap + 1) d.spot[d.spots++] = Deeds::mass(1 - q.at, q.key * 0.5f, WEIGHS[s], LONG, World::hertz(float(OPEN[s]) - slack(w, s)), 0.6f); }
+                if (q.what == SCREW) { const int gap = GAPS[q.nth % 5]; if (s == gap || s == gap + 1) d.spot[d.spots++] = Deeds::mass(1 - q.at, q.key * 0.5f, WEIGHS[s], LONG, float(World::hertz(float(OPEN[s]) - slack(w, s))), 0.6f); }
                 else if (q.what == CLOTH) d.spot[d.spots++] = { Deeds::Spot::MASS, 1 - q.at, 1e6f, 0.3f * q.key, 0 };
             }
         }
@@ -271,7 +271,7 @@ public:
         to = float(OPEN[s]); at = w.put[me].place({ (float(s) - 2.5f) * 1.1f, 5.8f, 23 + up });
         return true;
     }
-    int pins(const World& w, int me, Vec near, float far, Pin* to, int most) const override { return b.ruin.pins(w.put[me], FRAME, OPEN, near, far, to, most); }
+    int pins(const World& w, int me, Vec nearby, float far, Pin* to, int most) const override { return b.ruin.pins(w.put[me], FRAME, OPEN, nearby, far, to, most); }
     void knocked(World& w, float how) override { hit(w, 30, 160 * how, 0, 0.7f, 0); }
 
     void play(World& w, const Sound&, Sound& out, int n) override {

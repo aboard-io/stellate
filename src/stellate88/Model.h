@@ -579,10 +579,14 @@ struct PadStrip {
     int sendPre = 0;
     InsertRow inserts;
     EqSettings eq;
+#ifdef __clang__
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: knob values as stored, against their resting values
+#endif
     bool pass() const { return level == 100 && pan == 0 && depth < 0 && std::all_of(std::begin(sends), std::end(sends), [](float v) { return v == 0; }) && !inserts.working() && eq.flat(); }
+#ifdef __clang__
 #pragma clang diagnostic pop
+#endif
 };
 
 // Neural9 12-point inter-voice cross-patch matrix (4x4, diagonal unused)
@@ -1309,7 +1313,7 @@ struct Song {
     int singers = 0;          // the tracks THE SINGER sings (SingerTrack.cpp)
     bool noRing = false, noDelays = false; // (no memory for the transitions' ring, or the delays that line the tracks up: Parts.cpp)
     ScorePlay play;              // the score player (ScorePlayer.h)
-    double bpmAt(int bar) const { double b = bpm; for (const auto& t : tempo) { if (t.first <= bar) b = t.second; else break; } return b; }
+    double bpmAt(int barIndex) const { double b = bpm; for (const auto& t : tempo) { if (t.first <= barIndex) b = t.second; else break; } return b; }
     std::vector<WaveSet> tables; // song.tables: drawn wavetable sets
     std::deque<WaveSet> chipSets; // (docs/CUBE.md) each chip's wave RAM as a set, for an operator on CHIP RAM (made by resolveTables)
     MixSettings mix;             // ---- MXA-88

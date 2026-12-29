@@ -154,7 +154,7 @@ inline void Works::plan() {
     for (int i = 0; i < 40; ++i) { const double mid = (lo + hi) / 2; (mid + at(way, mid) < 0 ? lo : hi) = mid; }
     early = lo;
     float a[WAVE + 1], b[WAVE + 1];
-    for (int i = 0; i <= WAVE; ++i) { const double t = 2. * i / WAVE; a[i] = float(at(way, t + early) + early); b[i] = at(speed, t + early); }
+    for (int i = 0; i <= WAVE; ++i) { const double t = 2. * i / WAVE; a[i] = float(at(way, t + early) + early); b[i] = float(at(speed, t + early)); }
     std::copy(a, a + WAVE + 1, way);
     std::copy(b, b + WAVE + 1, speed);
 }
@@ -202,10 +202,10 @@ public:
     }
     // from an even turn at a step of the song
     void begin(const Works& w, long k) {
-        double next[ARBORS];
+        double nextAngle[ARBORS];
         lay(w, meant(w, k) / FIRST, angle);
-        lay(w, meant(w, k + 1) / FIRST, next);
-        for (int i = 0; i < ARBORS; ++i) speed[i] = (next[i] - angle[i]) / DT;
+        lay(w, meant(w, k + 1) / FIRST, nextAngle);
+        for (int i = 0; i < ARBORS; ++i) speed[i] = (nextAngle[i] - angle[i]) / DT;
         at = k;
         events = 0;
         owes = 0;
@@ -308,7 +308,7 @@ public:
             for (int c = 0; c < CAMS; ++c) {
                 const Cam& m = w.cam[c];
                 const int o = f.cam[c];
-                const Was x = o >= 0 ? old[o] : Was { 0, 0, 0, 0, 0, -1, false };
+                const Was x = o >= 0 ? old[o] : Was { 0, 0, 0, 0, 0, -1, false, false };
                 hammer[c] = x.hammer; hammerSpeed[c] = x.speed; thrownAt[c] = x.thrownAt; turn[c] = x.turn; step_[c] = x.step; thrown[c] = x.thrown; bounced[c] = x.bounced; loose[c] = x.loose;
                 bool alike = o >= 0 && f.goes[m.arbor] && f.arbor[m.arbor] == was.cam[o].arbor && m.falls == was.cam[o].falls && w.rate[m.arbor] == was.rate[was.cam[o].arbor];
                 for (int i = 0; i < m.falls && alike; ++i) alike = m.fall[i].turn == was.cam[o].fall[i].turn && m.fall[i].high == was.cam[o].fall[i].high;
@@ -630,10 +630,10 @@ private:
         if (slips[to]) rubbed[to] += std::fabs(push * rub) * DT;
     }
     // a hammer lands
-    void blow(const Works& w, int c, double at, double v) {
+    void blow(const Works& w, int c, double when, double v) {
         const int a = w.cam[c].arbor;
-        const uint32_t key = bounced[c] ? 0 : owed(w, -1, at + 1);
-        say(at, thrownAt[c], w, a, bounced[c] ? RATTLE : STRIKE, v, thrown[c], DRUM, c, key, float(lean(w, a, c + 0.25)));
+        const uint32_t key = bounced[c] ? 0 : owed(w, -1, when + 1);
+        say(when, thrownAt[c], w, a, bounced[c] ? RATTLE : STRIKE, v, thrown[c], DRUM, c, key, float(lean(w, a, c + 0.25)));
     }
     // where a step of a cam lets go, in its arbor's turns: before its moment by as long as the hammer falls
     static double edge(const Works& w, int c, long t, int i) {

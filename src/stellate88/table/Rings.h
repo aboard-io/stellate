@@ -27,7 +27,6 @@ class Rings {
     struct Due { int at = -1; Strike s; int who = -1; Vec size; float grams = 0; Of of = Of::OAK; bool lies = false; int what = 0; } due[DUE];
     Vec mic[2], half { 1800, 1800, 0 };
     float sr = 48000, board = 0;
-    uint32_t used = 0;
     int nextClick = 0, lasted = STEP;
     double cluster = -1;
     float strongest = 0;
@@ -76,7 +75,7 @@ class Rings {
                 // The face and the edge return different amounts.
                 const float rim = std::fabs(s88m::sin(disc.phase));
                 const float back = .19f + .29f * rim;
-                tap(-disc.up * back, span - sr * (disc.at.z - r) / disc.up);
+                tap(-disc.up * back, float(span) - sr * (disc.at.z - r) / disc.up);
                 disc.at.z = r;
                 disc.up *= -back;
                 disc.speed *= .91f + .08f * rim;
@@ -85,7 +84,7 @@ class Rings {
             }
             return;
         }
-        if (!disc.tilt) {
+        if (disc.tilt == 0) {
             // Rolling resistance. Below the balance speed it tips.
             disc.speed = std::max(0.f, disc.speed - (.017f + .013f * disc.wear) * g * dt);
             disc.at = disc.at + disc.way * (dt * disc.speed);
@@ -118,7 +117,7 @@ class Rings {
             // the louder the knock and the more momentum it takes.
             disc.wear = World::some(++disc.turn * 977u);
             const float rough = .15f + 1.45f * disc.wear;
-            tap(rough * (disc.tilt ? 9 * std::sqrt(disc.tilt) : .09f * disc.speed), 0);
+            tap(rough * (disc.tilt != 0 ? 9 * std::sqrt(disc.tilt) : .09f * disc.speed), 0);
             disc.speed *= 1 - .036f * rough;
             disc.phase += .65f * (disc.wear - .5f);
         }
@@ -140,10 +139,10 @@ class Rings {
     void shape(Voice& v, Vec size, const Stuff& m, Of of, float grams, bool lies) {
         float l = std::max({ size.x, size.y, size.z }), t = std::min({ size.x, size.y, size.z }), w = std::max(0.1f, size.x + size.y + size.z - l - t);
         t = std::max(0.05f, t);
-        const float speed = std::sqrt(m.stiff * 1e10f / m.dense), wide = speed * std::sqrt(m.across), bend = 1.028f * t;
+        const float speed = std::sqrt(m.stiff * 1e10f / m.dense), wide = speed * std::sqrt(m.across), bendScale = 1.028f * t;
         const float thick = 1 / std::sqrt(1 + 12 * t * t / (l * l)), stout = 1 / std::sqrt(1 + 12 * t * t / (w * w)); // (what is as thick as it is long does not bend like a bar, nor what is as thick as it is wide across that)
-        const float hz[MODES] = { bend * speed / (l * l) * thick, 2.757f * bend * speed / (l * l) * thick, bend * wide / (w * w) * stout, 5.404f * bend * speed / (l * l) * thick,
-            0.61f * t / (l * w) * std::sqrt(speed * wide) , 8.933f * bend * speed / (l * l) * thick, 2.757f * bend * wide / (w * w) * stout, 1.35f * t / (l * w) * std::sqrt(speed * wide) };
+        const float hz[MODES] = { bendScale * speed / (l * l) * thick, 2.757f * bendScale * speed / (l * l) * thick, bendScale * wide / (w * w) * stout, 5.404f * bendScale * speed / (l * l) * thick,
+            0.61f * t / (l * w) * std::sqrt(speed * wide) , 8.933f * bendScale * speed / (l * l) * thick, 2.757f * bendScale * wide / (w * w) * stout, 1.35f * t / (l * w) * std::sqrt(speed * wide) };
         v.many = 0;
         const float area = l * w;
         const bool isWood = m.across < 0.9f;

@@ -227,13 +227,13 @@ void start(Mem m, const Ctl& c, int model) {
             t *= s88m::pow(1.12, double(vary) * scatter(model, nk, 3 * i + 2) * 0.6);
             t *= longer;
             if (c.deeds) { // (on the Table, Deeds.h: what lies on the bar comes along with it as far as that shape moves there; sawn under its middle, it bends there more easily)
-                for (int q = 0; q < c.deeds->spots; ++q) if (c.deeds->spot[q].what == Deeds::Spot::MASS) {
-                    const Deeds::Spot& on = c.deeds->spot[q];
+                for (int spot = 0; spot < c.deeds->spots; ++spot) if (c.deeds->spot[spot].what == Deeds::Spot::MASS) {
+                    const Deeds::Spot& on = c.deeds->spot[spot];
                     const double there = s88m::cos(PI * ((i + 1.5) * (double(on.at) - .5) - .5 * i)), moves = 2 * there * there;
                     r /= std::sqrt(1 + double(on.share) * moves); t /= 1 + double(on.lost) * (.4 + moves);
                 }
                 r *= 1 - double(c.deeds->cut) * (i & 1 ? .08 : .4) / (1 + .3 * i); t /= 1 + 3 * double(c.deeds->cut);
-                if (c.deeds->other.is) { const Deeds::Other& o = c.deeds->other; t = o.rings(t, f0 * r); r *= double(o.pitch); g -= 20 * s88m::log10(double(o.weighs)); } // (the same bar, of something else)
+                if (c.deeds->other.is) { const Deeds::Other& other = c.deeds->other; t = other.rings(t, f0 * r); r *= double(other.pitch); g -= 20 * s88m::log10(double(other.weighs)); } // (the same bar, of something else)
             }
             // (moved along the bar, a mode's reach follows its shape; every blow lands a little elsewhere)
             const double shape = i ? 1 + 0.75 * place * (i % 2 ? -1 : 1) / (1 + 0.15 * i) : 1 - 0.25 * place * place;
@@ -293,10 +293,10 @@ void start(Mem m, const Ctl& c, int model) {
                 if (ear > 0) g *= s88m::sin(k * PI * ear);
                 const double t = 6.9078 / sig * longer;
                 if (slack > 0 && k <= 40) { // (one string holds the pitch; one has gone sharp and one flat of it, each a little weaker)
-                    const double up = s88m::pow(2., apart / 1200), lean = 0.03 * scatter(model, nk, 300 + k), own = g * (1 - two);
+                    const double up = s88m::pow(2., apart / 1200), tilt = 0.03 * scatter(model, nk, 300 + k), own = g * (1 - two);
                     add(v, f, t, own * 0.5, comb * blunt);
-                    add(v, f * up, t, own * (0.26 + lean), comb * blunt);
-                    add(v, f / (up * std::sqrt(up)), t, own * (0.24 - lean), comb * blunt);
+                    add(v, f * up, t, own * (0.26 + tilt), comb * blunt);
+                    add(v, f / (up * std::sqrt(up)), t, own * (0.24 - tilt), comb * blunt);
                 } else add(v, f, t, g * (1 - two), comb * blunt);
                 // (the string swinging along the board: it loses less there, and is heard less)
                 if (two > 0.01 && k <= (slack > 0 ? 24 : 40)) add(v, f * s88m::pow(2., cents * (1 + 0.5 * scatter(model, nk, 900 + k)) / 1200), t / ratio, g * two, comb * blunt);

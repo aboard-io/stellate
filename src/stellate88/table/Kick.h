@@ -145,8 +145,8 @@ public:
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
         // (one that comes soon after another finds the beater not yet all the way back)
-        const uint32_t n = b.blows * 977u + 13u; const float back = 1 - 0.45f * s88m::exp(-b.ago * 11), d = World::some(n) + World::some(n + 57u) - 1, e = World::some(n + 131u) + World::some(n + 191u) - 1;
-        b.note = note; b.ago = 0; ++b.hits; b.how = std::clamp(how * back * (1 + 0.09f * d), 0.04f, 1.f);
+        const uint32_t n = b.blows * 977u + 13u; const float recovery = 1 - 0.45f * s88m::exp(-b.ago * 11), d = World::some(n) + World::some(n + 57u) - 1, e = World::some(n + 131u) + World::some(n + 191u) - 1;
+        b.note = note; b.ago = 0; ++b.hits; b.how = std::clamp(how * recovery * (1 + 0.09f * d), 0.04f, 1.f);
         altered(w);
         b.how=Nerves::unit(b.how*w.reflex().push());
         blow(w, b.how, std::clamp(w.dial(D::BEATER) * 0.01f * 0.9f + 0.06f + 0.06f * e + 0.45f * (b.how - 0.62f), 0.f, 1.f), std::clamp(up(w) + 0.03f * d, 0.f, 1.f), 1, 0, true);

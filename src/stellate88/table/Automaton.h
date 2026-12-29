@@ -82,10 +82,10 @@ class Automaton : public Thing {
         if (pos + 1e-6 >= double(e.start) + e.dur) return plain;
         const float u = unit(float(pos - e.start) / std::max(.0001f, e.dur));
         const int pin = int(after - list.begin()) % 32;
-        b.pin = pin + u;
+        b.pin = float(pin) + u;
         float lift = 0;
         for (int i = 0; i < w.me().pins; ++i) if (int(w.me().pin[i][0]+.5f)%32 == pin) lift = w.me().pin[i][1];
-        if (!lift || e.ph >= PH_COUNT) return plain;
+        if (lift == 0 || e.ph >= PH_COUNT) return plain;
         // A faster drum may cross many pickups while the keyboard rests.
         // Only a pickup immediately before its own key can admit air.
         if ((e.flags & PF_ONSET) && w.running && (speed > .001f || w.dial(D::CRANK) > .01f)) {
@@ -99,7 +99,7 @@ class Automaton : public Thing {
         if (leading && !b.down) {
             const auto& upcoming = l.pattern->notes[size_t(e.note)];
             b.note = upcoming.n;
-            b.vel = upcoming.v / 127.f;
+            b.vel = float(upcoming.v) / 127.f;
         }
         b.ph = e.ph;
         Seg g = targets[e.ph].at(u);
@@ -142,13 +142,13 @@ class Automaton : public Thing {
         g.q2 = std::clamp(g.q2 + 3*back*e, tract::Q2_LO, tract::Q2_HI);
         if (b.first) { b.q1.x = g.q1; b.q2.x = g.q2; b.first = false; }
         tract::areaFromQ(b.q1.move(g.q1,dt,92), b.q2.move(g.q2,dt,92), b.area);
-        for (int i=37; i<44; ++i) b.area[i] *= 1 + .16f*(i-36)*flare;
+        for (int i=37; i<44; ++i) b.area[i] *= 1 + .16f*(float(i-36))*flare;
         // A new place gets a fresh spring. Never move a fully closed slit.
         auto pinch = [dt](Spring& spring,float& x,float& a,float& cx,float& ca,float& cw) {
-            if (cw && cx != x) spring = {};
-            if (cw) { x = cx; a = ca; }
+            if (cw != 0 && cx != x) spring = {};
+            if (cw != 0) { x = cx; a = ca; }
             cx = x; ca = a;
-            cw = unit(spring.move(cw,dt,cw ? 960 : 620));
+            cw = unit(spring.move(cw,dt,cw != 0 ? 960 : 620));
         };
         pinch(b.pinch,b.cx,b.ca,g.cx,g.ca,g.cw);
         pinch(b.second,b.cx2,b.ca2,g.cx2,g.ca2,g.cw2);
@@ -162,7 +162,7 @@ class Automaton : public Thing {
             for (int i = 27; i <= 30; ++i) b.area[i] *= .12f + .045f*b.flutter;
         // Dent where a load bears down, transiently or for as long as it stays.
         auto dent = [&](float where, float amount) {
-            if (!amount) return;
+            if (amount == 0) return;
             for (int i=0;i<44;++i) {
                 const float x = (float(i)/43-where)*6;
                 b.area[i] *= 1-amount*unit(1-x*x);
@@ -217,7 +217,7 @@ public:
         // next syllable to refill. A single held note cannot do this.
         if (b.length<17.5f && b.lung<.14f && !(b.broken & Split)) b.gulp=.09f;
         b.stroke = .95f + .1f*w.dice(++b.serial);
-        if (!b.pressure) b.cam = {float(note),0};
+        if (b.pressure == 0) b.cam = {float(note),0};
     }
     void held(World& w, bool down) override {
         if (!down) { b.down = false; return; }
@@ -246,7 +246,7 @@ public:
         if (!w.unheard(int(q.when)))
             casework.hit(Rung::force(q.grams,q.speed,520),height/198,Rung::softOf(q.with),q.when,q.n);
         // The catches yield in order of strength. A single brick can bounce.
-        if (energy * wear > 1.25f && !b.wait && q.with != WRENCH) {
+        if (energy * wear > 1.25f && b.wait == 0 && q.with != WRENCH) {
             const int first = height < 135 ? Split : b.point < .18f ? Ring : b.point < .28f ? Flap : Jaw;
             for (int part : {first,int(Jaw),int(Split),int(Flap),int(Ring)}) if (!(b.broken & part)) {
                 // The jaw and valve come away whole. The fold sheds a strip
@@ -311,13 +311,13 @@ public:
         const float leak = (b.broken & Split) ? .43f : 0;
         const float heavy = unit((b.length-17.5f)/1.5f);
         // A torn fold gulps air when empty, then loses pressure even at rest.
-        const float refill = gulp ? 5.8f : leak ? (2.2f+5*leak*unit((.9f-b.lung)*4))*unit((1-b.lung)*6) : 2.2f;
+        const float refill = gulp ? 5.8f : leak != 0 ? (2.2f+5*leak*unit((.9f-b.lung)*4))*unit((1-b.lung)*6) : 2.2f;
         // Small bellows spend their reserve on sustained vowels.
         const float small = unit((17.5f-b.length)/2);
         const float held = unit((b.age-.13f)*5);
         const float pant = small*held;
         b.lung = unit(b.lung + w.dt * (speed*.72f - leak + (sings ? -load*(.09f+.06f*b.vel+pant*.76f) : refill)/(1+.48f*heavy)));
-        b.intake += ((!sings && b.lung < (leak ? .93f : .999f) ? 1.f : 0.f)-b.intake)*w.dt*24;
+        b.intake += ((!sings && b.lung < (leak != 0 ? .93f : .999f) ? 1.f : 0.f)-b.intake)*w.dt*24;
         World::settle(b.intake);
         b.age = sings ? std::min(60.f,b.age+w.dt) : 0;
         b.swing += w.dt*(4.6f-.7f*heavy+.45f*(1-b.lung)+2*(b.stroke-1));
@@ -332,8 +332,8 @@ public:
         const float cents = (15+15*(1-b.lung)+32*pant)*b.rock + 2*b.flutter;
         const auto& r=w.reflex();
         b.gaze=r.look;
-        float pitch=b.note + bend + cents*.01f - .65f*unit(1-4*b.lung) + (9+7*b.point)*hit-19*choke;
-        if (r.strength) {
+        float pitch=float(b.note) + bend + cents*.01f - .65f*unit(1-4*b.lung) + (9+7*b.point)*hit-19*choke;
+        if (r.strength != 0) {
             // The kick has already lifted the reed.
             pitch += r.yelp()-(9+7*b.point)*hit+w.driftTo(b.note)*unit(1-4*b.age);
             b.pressure*=r.push()*(1-r.swallow())*(1-.85f*r.hiccup);
@@ -342,8 +342,8 @@ public:
         casework.step();
     }
     bool quiet() const override {
-        return !b.jaw.v && !b.back.v && !b.q1.v && !b.q2.v && !b.tip.v && !b.nose.v &&
-               !b.lips.v && !b.load.v && !b.impact.v && !b.chest.v && !b.down && !b.pressure &&
+        return b.jaw.v == 0 && b.back.v == 0 && b.q1.v == 0 && b.q2.v == 0 && b.tip.v == 0 && b.nose.v == 0 &&
+               b.lips.v == 0 && b.load.v == 0 && b.impact.v == 0 && b.chest.v == 0 && !b.down && b.pressure == 0 &&
                b.intake < .0001f && tail <= 0 && casework.quiet();
     }
     void play(World& w, const Sound&, Sound& out, int n) override {
@@ -364,7 +364,7 @@ public:
         const float loose = (b.broken & Split) ? b.lung*unit(b.chest.x+b.intake) : 0;
         const float level = .042f*(1-.43f*small);
         for (int i=0; i<n; ++i) {
-            smooth += (b.pressure-smooth)*dt*(hit ? 210 : (b.pressure > smooth ? 86-36*heavy : 58));
+            smooth += (b.pressure-smooth)*dt*(hit != 0 ? 210 : (b.pressure > smooth ? 86-36*heavy : 58));
             voice += (b.voice-voice)*dt*(b.voice > voice ? 205 : 540);
             const float a = sing::lfRead(t.table(row,mip),t.len[mip],phase);
             const float c = sing::lfRead(t.table(row+1,mip),t.len[mip],phase);
@@ -390,13 +390,13 @@ public:
             const float hiss = (wheeze-slit)*rasp*(.6f+flow);
             const float v = .039f*hiss + level*(lip+(.25f+.23f*heavy)*bodyTone) + .075f*casework.tick(w.into+i);
             out.l[0][i] = out.r[0][i] = v/std::sqrt(1+v*v);
-            tail = b.pressure || std::fabs(air[i]) > .00001f ? .23f : tail-dt;
+            tail = b.pressure != 0 || std::fabs(air[i]) > .00001f ? .23f : tail-dt;
         }
         if (w.into+n >= w.span) {
             for (float* x : {&smooth,&voice,&lip,&bodyTone,&wheeze,&buzz,&rasp,&slit}) if (std::fabs(*x)<1e-20f) *x=0;
             tube.flush();
         }
-        if (!w.nerves || w.ends(n)) casework.settle();
+        if (w.nerves == 0 || w.ends(n)) casework.settle();
     }
     int tell(float* t) const override {
         b.shaft.tell(t);
@@ -412,7 +412,7 @@ public:
         if (most < n+7) return n;
         const float works[] = { b.chest.x*.5f, b.intake, .5f+.5f*b.rock, b.tap, b.recoil*b.kick, b.scar, b.point };
         for (int i=0;i<7;++i) to[n+i] = uint8_t(std::round(255*unit(works[i])));
-        if (!b.gaze || most<n+8) return n+7;
+        if (b.gaze == 0 || most<n+8) return n+7;
         to[n+7]=uint8_t(128+126*b.gaze);
         return n+8;
     }

@@ -51,11 +51,11 @@ jobs:
         run: >
           cmake --build build-ci --target
           s88dspmatrix s88rtcontract s88stateroundtrip
-          s88filters s88fxlib s88fxpack s88eq s88dynamics s88test -j
+          s88filters s88fxchain s88fxpack s88eq s88dynamics s88test -j
       - name: Run CTest suites
         run: >
           ctest --test-dir build-ci --output-on-failure -j
-          -R '^(s88dspmatrix|s88rtcontract|s88stateroundtrip|s88filters|s88fxlib|s88fxpack|s88eq|s88dynamics|s88test)$'
+          -R '^(s88dspmatrix|s88rtcontract|s88stateroundtrip|s88filters|s88fxchain|s88fxpack|s88eq|s88dynamics|s88test)$'
 
   engine-sanitizers:
     name: ASan + UBSan Fuzz Smoke

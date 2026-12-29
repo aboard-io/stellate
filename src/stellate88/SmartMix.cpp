@@ -21,7 +21,7 @@ namespace smart {
 
 // ---- the effects pack (section 37): what each does to a level. The constants are measured (tests/s88fxpack.cpp prints
 // each against what the DSP does to a chord at -18 dBFS); the parameters' parts are the programs' own arithmetic.
-PackLevel packLevel(int type, const float* p) {
+PackLevel packLevel(int type, const float*) {
     PackLevel r;
     r.known = true;
     switch (type) {
@@ -135,7 +135,7 @@ Parts analyze(const Song& s, double maxSecs) {
             for (size_t b = b0; b < b1; ++b) pt.beats[b] = 1;
         };
         double gainDb = 0; // (the strip's inserts as a manual prints them; an AUDIO clip's own gain)
-        for (const InsertSlot& s : tr.inserts) if (s.on) gainDb += insertLevelDb(s);
+        for (const InsertSlot& slot : tr.inserts) if (slot.on) gainDb += insertLevelDb(slot);
         if (tr.mode == MODE_AUDIO) { // (section 44: no notes; it plays where its clips are)
             const double sps = B / 4;
             double g = 0, n = 0;

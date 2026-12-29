@@ -676,7 +676,7 @@ bool laneDstFrom(const Json& d, const std::vector<MangleDef>& mangles, LaneDef& 
     // any other destination (Dests.h): the lane writes its value across the range
     const auto& D = dests();
     for (size_t k = 1; k < D.size(); ++k) if (q == squash(D[k].id)) { l.dst = LD_DEST; l.dest = int(k); return true; }
-    if (const int d = destInsert(q); d > 0) { l.dst = LD_DEST; l.dest = d; return true; } // (INSERT 4 and on)
+    if (const int insertDest = destInsert(q); insertDest > 0) { l.dst = LD_DEST; l.dest = insertDest; return true; } // (INSERT 4 and on)
     return false;
 }
 
@@ -1012,7 +1012,7 @@ void prepareWords(Track& t, const Song& s) {
             // Budget the drum backwards from each beat. Leave room for the
             // next pickup and give even a short syllable a voiced centre.
             for (size_t i = times.size(); i-- > 0;) {
-                auto& t = times[i];
+                auto& timing = times[i];
                 auto& phones = events[i];
                 float onset = 0, other = 0;
                 bool sustain = false;
@@ -1021,19 +1021,19 @@ void prepareWords(Track& t, const Song& s) {
                     else if (e.flags & PF_SUSTAIN) sustain = true;
                     else other += e.dur;
                 }
-                if (t.lead < 0) {
-                    t.lead = std::min(150.f, onset);
-                    if (i) t.lead = std::min(t.lead, float(.36 * (t.start - times[i-1].start)));
+                if (timing.lead < 0) {
+                    timing.lead = std::min(150.f, onset);
+                    if (i) timing.lead = std::min(timing.lead, float(.36 * (timing.start - times[i-1].start)));
                 }
                 if (i + 1 < times.size())
-                    t.len = std::min(t.len, std::max(20., times[i+1].start - times[i+1].lead - t.start));
+                    timing.len = std::min(timing.len, std::max(20., times[i+1].start - times[i+1].lead - timing.start));
                 if (sustain && other > 0) {
-                    const float scale = std::min(1.f, float(.55 * t.len) / other);
+                    const float scale = std::min(1.f, float(.55 * timing.len) / other);
                     for (auto& e : phones) if (!(e.flags & (PF_ONSET | PF_SUSTAIN))) e.dur *= scale;
                 }
             }
             auto drum = std::make_shared<std::vector<SungEvent>>(timeStream(events, times));
-            for (auto& e : *drum) { e.start /= ms; e.dur /= ms; e.note = indices[size_t(e.note)]; }
+            for (auto& e : *drum) { e.start /= float(ms); e.dur /= float(ms); e.note = indices[size_t(e.note)]; }
             std::stable_sort(drum->begin(), drum->end(), [](auto& a, auto& b) { return a.start < b.start; });
             P.drum = drum;
         }

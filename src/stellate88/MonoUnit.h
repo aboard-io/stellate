@@ -16,7 +16,7 @@ struct MonoUnit : Unit {
     static bool on(const float* in, int i) { return in[i] >= .5f; }
     // a noise as loud in what can be heard whatever the rate: the faster it is thrown, the wider it is spread
     double root = 1; double white_() { return dice.draw() * root; }
-    void rest() { root = std::sqrt(sr / 48000); half.reset(); dc.set(0, analog::TAU * 7, sr); dc.s = 0; first = true; gate = false; quiet = 0; tick = stroll = 0; dice.r = 7; over = overTo = 0; }
+    void rest() { root = std::sqrt(sr / 48000); half.reset(); dc.set(0, analog::TAU * 7, sr); dc.s = 0; first = true; gate = false; quiet = 0; tick = 0; stroll = 0; dice.r = 7; over = overTo = 0; }
     // GLIDE 0 to 1: from nothing to five seconds
     void told(const Block& c, double semitones, double glide) {
         pitchTo = s88m::log2(std::max(1., c.hz)) + semitones / 12; overTo = c.over / 12; pitchK = glide <= 0 ? 1 : analog::step(2.5 * glide * glide * glide, sr / 4); half.calm();

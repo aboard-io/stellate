@@ -18,15 +18,9 @@ namespace fxl {
 namespace {
 constexpr double PI_D = 3.14159265358979323846;
 inline float u01(float p) { return clampf(p, 0, 100) / 100; }
-inline int pick(float p, int n) { return std::clamp(int(std::lround(p)), 0, n - 1); }
 // a one-pole low-pass's coefficient for a corner (Hz) by the bilinear transform: G = g / (1 + g)
 inline float onePoleG(double hz, double sr) { const double g = s88m::tan(PI_D * std::min(hz, 0.45 * sr) / sr); return float(g / (1 + g)); }
 inline float lp1(float& z, float x, float G) { const float v = (x - z) * G, y = v + z; z = y + v; return y; }
-inline float soft(float x) { // a soft limit, 1 at +-1.5 .. flat past 3
-    if (x > 3) return 1;
-    if (x < -3) return -1;
-    return x * (27 + x * x) / (27 + 9 * x * x);
-}
 // an allpass on a line: w = x + g d, y = d - g w, d the line's w from `len` ago (fractional)
 inline float apRun(DelayLine& l, float x, double len, float g) {
     const float d = l.tap(len);
@@ -42,7 +36,6 @@ struct Quad {
     void step() { const float c2 = c * cr - s * si; s = s * cr + c * si; c = c2; }
     void norm() { const float k = (3 - (c * c + s * s)) * 0.5f; c *= k; s *= k; }
 };
-const double DIVS[numEchoSync] = { 0.25, 1.0 / 3, 0.5, 0.75, 2.0 / 3, 1, 1.5, 2, 4 }; // (ECHO_SYNC_BEATS: 1/16 .. 1 BAR)
 } // namespace
 
 // ============================================================================ HALL 16

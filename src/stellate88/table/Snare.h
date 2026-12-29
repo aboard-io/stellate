@@ -155,13 +155,13 @@ class Snare : public Thing {
         on = true;
     }
     // vel 0..1; place 0 the middle, 1 the rim
-    void blow(World& w, float vel, float hard, float place, float force, float when = 0, float wires = 0.5f, float loose = 1.2f, bool heard = true) {
+    void blow(World& w, float vel, float hard, float place, float force, float when = 0, float wireLevel = 0.5f, float loose = 1.2f, bool heard = true) {
         ++b.blows; b.rung = 1; b.place = place;
         for (int i = 0; i < coins; ++i) if (b.coin[i].up < 0.5f) b.coin[i].way = std::max(b.coin[i].way, 260 * vel * std::sqrt(force) / std::sqrt(1 + lies[i].key / 12) * (0.35f + 0.65f * std::sqrt(std::min(1.f, 0.4f * moves(1, std::min(0.95f, lies[i].at))))) * (0.8f + 0.4f * World::some(b.blows * 31u + uint32_t(i))));
         if (w.silent || !heard) return;
         altered(w);
         struck::Play p = play(w, vel, hard, place);
-        p.noise = wires; p.loose = loose;
+        p.noise = wireLevel; p.loose = loose;
         falls(0, p, force, when);
     }
     // a stick: 0 the left, 1 the right. bounce: how many times it has come up already
@@ -279,11 +279,11 @@ public:
         const auto& r=w.reflex();
         if (r.waits(1.12f)) return;
         how = std::clamp(how, 0.05f, 1.f); b.note = note;
-        if (b.missed && r.strength) {
+        if (b.missed && r.strength != 0) {
             b.missed=false;
             b.returned=true;
             how=1;
-        } else if (b.returned && r.strength) {
+        } else if (b.returned && r.strength != 0) {
             b.returned=false;
             b.flam=.035f*r.surprise;
             how*=.6f;
@@ -295,7 +295,7 @@ public:
         const float dt = STEP / float(sr);
         counted(w); fresh = false;
         const auto& r=w.reflex();
-        if (!r.strength || !w.running) {
+        if (r.strength == 0 || !w.running) {
             b.missed=b.returned=false;
             b.flam=b.bounce=0;
         } else if (r.shaken()) {
@@ -309,12 +309,12 @@ public:
                 const int h=r.side>0;
                 if (r.strokes==1) strike(w,37,.98f,h);
                 else if (r.strokes==2) {
-                    if (!w.silent) sticks.hit(1.55f*r.strength,.12f,.04f,0,w.now);
+                    if (!w.silent) sticks.hit(1.55f*r.strength,.12f,.04f,0,uint32_t(w.now));
                     b.bounce=r.side*r.strength;
                 } else strike(w,37,.64f,1-h);
             }
             if (r.tick && r.strokes==4 && !w.silent) {
-                sticks.hit(.58f*r.strength,.4f,.14f,0,w.now);
+                sticks.hit(.58f*r.strength,.4f,.14f,0,uint32_t(w.now));
             }
             if (b.flam>0 && (b.flam-=dt)<=0) strike(w,38,.94f,1-b.last);
             b.bounce*=1-6*dt;
@@ -364,6 +364,7 @@ public:
     }
     static Vec rod(int i) { const float a = 3.14159265f * (float(i) + 0.5f) * 2 / LUGS; return { s88m::cos(a) * RODS, s88m::sin(a) * RODS, HIGH + 1.2f }; }
     // a wrench: on the lug that it says, or on the nearest
+    using Thing::turns;
     void turns(World& w, const Blow& q) {
         const Vec at = w.me().local(q.at);
         int i = q.key >= 0 && q.key < LUGS ? q.key : -1; float d = 2;
@@ -427,7 +428,7 @@ public:
             const int at = std::min(STEP - 1, w.into + i);
             for (Due& d : due) if (d.at >= 0 && d.at <= at) { starts(d); d.at = -1; }
             float sum = 0.16f * shell.tick(at) + 0.05f * change.tick(at);
-            if (w.reflex().strength) sum+=.65f*sticks.tick(at);
+            if (w.reflex().strength != 0) sum+=.65f*sticks.tick(at);
             if (rings) sum += struck::tick(head);
             if (sides) sum += struck::tick(over);
             const Wires::Out near = wires.tick(hears * std::clamp(0.5f * (in.l[0][i] + in.r[0][i]) + air[size_t(i)], -2.f, 2.f));

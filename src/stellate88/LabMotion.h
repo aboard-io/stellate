@@ -10,13 +10,13 @@ struct Motion {
     Stereo top, bottom;
     double hp=0,lp=1,left=1,right=1,stereo=1;
     void finish(Stereo& x) {
-        if(hp) { bottom=blend(bottom,x,hp).flush(); x=x-bottom; }
+        if(hp != 0) { bottom=blend(bottom,x,hp).flush(); x=x-bottom; }
         if(lp<1) x=top=blend(top,x,lp).flush();
         const double side=(x.l-x.r)*.5*(stereo-1);
         x={(x.l+side)*left,(x.r-side)*right};
     }
     Stereo correction(Stereo diff,double gain) {
-        if(!pole) return {};
+        if(pole == 0) return {};
         return Stereo{bridge(diff.l,pole,history[0]),bridge(diff.r,pole,history[1])}
             *(2*gain*(1-gain));
     }
@@ -38,9 +38,9 @@ struct Motion {
         Stereo state[poles],last,colour,env;
         Split split,dry;
         void reset() {
-            auto history=std::move(line);
+            auto oldLine=std::move(line);
             *this=Part{};
-            line=std::move(history);
+            line=std::move(oldLine);
         }
         void set(const double* p,double rate,bool fresh,double fade) {
             if(id!=pick(p[0],12)) {
@@ -91,7 +91,7 @@ struct Motion {
             // fixed pairs of taps. Only the moving copy bends the pitch.
             if(flange && alternate) {
                 centre+=5;
-                if(!tap) tap=nextTap=centre;
+                if(tap == 0) tap=nextTap=centre;
                 if(travel>=1 && std::abs(centre-tap)>1e-6) {
                     nextTap=centre;
                     travel=0;
@@ -181,7 +181,7 @@ struct Motion {
             for(int j=0;j<2;++j) {
                 double goal=std::min(10.,(j?y:x)*m.step*m.sr*8);
                 speed[j]+=(goal-speed[j])/((j?1.55:.44)*m.sr);
-                if(!goal && speed[j]<1e-6) speed[j]=0;
+                if(goal == 0 && speed[j]<1e-6) speed[j]=0;
                 angle[j]+=(j?-1:1)*speed[j]/m.sr;
                 angle[j]-=std::floor(angle[j]);
                 auto mic=[&](int ch) {
@@ -307,8 +307,8 @@ struct Motion {
         left=db((v[6]-50)*.24); right=db((v[7]-50)*.24); stereo=.02*v[8];
         double hz=motionCorner(p);
         double g=s88m::tan(.5*tau*hz/sr);
-        pole=hz?(1-g)/(1+g):0;
-        if(!pole) history[0]=history[1]=0;
+        pole=hz != 0?(1-g)/(1+g):0;
+        if(pole == 0) history[0]=history[1]=0;
         int sync=pick(p[209],8);
         step=scale(v[0],.02,20)/sr;
         if(sync) {

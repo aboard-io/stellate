@@ -10,7 +10,7 @@
 # No JUCE and no plugin here: only the engine.
 set(SAN -fsanitize=address,undefined -fno-sanitize-recover=undefined -fno-omit-frame-pointer -g -O1)
 add_library(s88_engine_san STATIC ${S88_ENGINE_SOURCES} ${S88_DSP_CORE_SOURCES} ${S88_MICRO_SOURCES})
-target_link_libraries(s88_engine_san PUBLIC s88_musl_math s88_pocketfft s88_yyjson)
+target_link_libraries(s88_engine_san PUBLIC s88_musl_math s88_pocketfft s88_yyjson s88_box3d)
 target_compile_features(s88_engine_san PUBLIC cxx_std_17)
 target_compile_options(s88_engine_san PUBLIC ${SAN} PRIVATE -fsanitize=fuzzer-no-link)
 target_link_options(s88_engine_san PUBLIC -fsanitize=address,undefined)

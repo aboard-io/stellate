@@ -29,7 +29,6 @@ inline float softSat(float x) { // a rational tanh: 1 at 3 and over
     return x * (27 + x * x) / (27 + 9 * x * x);
 }
 inline float lcg(uint32_t& s) { s = s * 1664525u + 1013904223u; return float(int32_t(s)) * (1.f / 2147483648.f); } // -1..1
-inline int16_t toRing(float x) { return int16_t(std::lround(clampf(std::isfinite(x) ? x : 0.f, -1.99f, 1.99f) * 16384)); }
 // a float biquad (transposed direct form II), mono, for the vocoder's bank
 struct Bqf {
     float b0 = 1, b1 = 0, b2 = 0, a1 = 0, a2 = 0, z1 = 0, z2 = 0;
@@ -41,20 +40,13 @@ struct Bqf {
     inline float run(float x) { const float y = b0 * x + z1; z1 = b1 * x - a1 * y + z2; z2 = b2 * x - a2 * y; return y; }
     void reset() { z1 = z2 = 0; }
 };
-// the DSP-88's synced rates (RATE_SYNC), or free
-inline double rateBeatsOf(int idx) { return RATE_SYNC_BEATS[std::clamp(idx, 0, numRateSync - 1)]; }
 } // namespace
 
-// a band-pass (0 dB at its centre) and a peaking EQ, for the pack (Biquad's others are in Fx.cpp)
+// a band-pass (0 dB at its centre), for the pack (Biquad's others are in Fx.cpp)
 static void bqBand(Biquad& b, double hz, double q, double sr) {
     hz = std::clamp(hz, 10.0, sr * 0.45);
     const double w = 2 * PI * hz / sr, al = s88m::sin(w) / (2 * q), c = s88m::cos(w), a0 = 1 + al;
     b.b0 = al / a0; b.b1 = 0; b.b2 = -al / a0; b.a1 = -2 * c / a0; b.a2 = (1 - al) / a0;
-}
-static void bqPeak(Biquad& b, double hz, double q, double db, double sr) {
-    hz = std::clamp(hz, 10.0, sr * 0.45);
-    const double A = s88m::pow(10.0, db / 40), w = 2 * PI * hz / sr, al = s88m::sin(w) / (2 * q), c = s88m::cos(w), a0 = 1 + al / A;
-    b.b0 = (1 + al * A) / a0; b.b1 = -2 * c / a0; b.b2 = (1 - al * A) / a0; b.a1 = -2 * c / a0; b.a2 = (1 - al / A) / a0;
 }
 
 void Svf::set(double hz, double q, double sr) {
