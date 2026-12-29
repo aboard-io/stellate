@@ -113,7 +113,7 @@ for (const [num, name] of engines.entries()) {
   rows.push({ ...rows.find(q => q.label === 'Cutoff'), label: 'Isolated cutoff', isolated: true });
   const routes = base.tracks[0].patch.mod;
   // Keep evidence for rejected controls too.
-  for (const key of ['cons', 'vowel', 'breath', 'ring', 'style', 'vib']) {
+  for (const key of ['cons', 'breath', 'ring', 'style', 'vib']) {
     const id = 'voice.' + key, args = { k: 0 };
     if (!rows.some(q => q.id === id)) rows.push({ label: key + ' (hidden)', id, args, hidden: true, ...C.range(id, args) });
   }
@@ -218,7 +218,7 @@ async function edits() {
   assert.deepEqual(words(), ['shine', '-', 'blue']);
   Doc.redo();
   assert.deepEqual(play().tracks[0].patterns[0].notes.map(n => n.w), ['lee', '-', 'loo']);
-  C.exec('voice.vowel', { k: 0, value: 100 });
+  C.exec('track.vowel', { value: 'OO' });
   C.exec('filter.type', { value: 1, which: 1 });
   const patch = () => M.song.tracks[0].patch, before = patch().cut;
   for (const value of [24, 55, 47]) C.exec('patch.value', { key: 'cut', value }, { merge: 'cut-drag' });
@@ -231,7 +231,7 @@ async function edits() {
   open(s);
   open(saved);
   assert.deepEqual(words(), ['lee', '-', 'loo']);
-  assert.equal(patch().ops[0].vowel, 100);
+  assert.equal(M.song.tracks[0].vowel, 'OO');
   assert.equal(patch().cut, 47);
   assert.equal(patch().mod.find(r => r.src === src && r.dst === 'CUTOFF').amt, -65);
   assert.deepEqual(await render(play()), take);

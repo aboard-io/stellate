@@ -22,9 +22,6 @@ const settings = (tr, k) => {
     if (!row.choices) row.value = clamp(row.value, row.min, row.max);
     rows.push(row);
   };
-  // Match the vowel bands in the singing line for older continuous values.
-  const vowel = o.vowel || 0;
-  const selected = vowel < -50 ? -100 : vowel < 0 ? -50 : vowel > 50 ? 100 : vowel > 0 ? 50 : 0;
   const rest = singer && M.singerRest(o.singer);
   const defaults = singer ? { cons: rest.cons, breath: rest.breath, ring: rest.singRing,
     vib: 0, vibDelay: rest.vibDelay } : {};
@@ -64,9 +61,6 @@ const settings = (tr, k) => {
       voice('Vibrato', 'Delay', 'vibDelay', { format: v => Units.ms(v) });
     }
   }
-  if (o.engine !== 4) voice(tone, 'Vowel', 'vowel', singer
-    ? { value: selected, choices: [[-100, word('Ee')], [-50, word('Eh')], [0, word('Words')], [50, word('Oh')], [100, word('Oo')]] }
-    : { min: -64, max: 64 });
   if (singer || o.engine !== 5) voice(tone, singer ? 'Air' : 'Ring', 'ring');
   // The command also serves sound design (four octaves). Keep the singing
   // slider within an octave, extending it to show an existing wider setting.
@@ -119,7 +113,7 @@ const argsFor = (row, v) => ({ ...row.args, [row.field || 'value']: v });
 
 let audition = 0;
 function phrase(g, t) {
-  const tr = S().tracks[t], sample = window.S88Audition.sung(), solo = sample.tracks[0];
+  const tr = (M.txPlayed?.(S()) || S()).tracks[t], sample = window.S88Audition.sung(), solo = sample.tracks[0];
   const section = window.S88DawLyrics.section(t) ?? g.U.k;
   const selected = tr.patterns[g.patAt(section, t)], pattern = selected?.notes.length ? selected : tr.patterns.find(p => p.notes.length);
   Object.assign(solo, { patch: tr.patch, lang: tr.lang, vowel: M.vowelAt(S(), t, section), mode: tr.mode });
@@ -159,11 +153,33 @@ async function listen(g, t) {
     if (turn !== audition) return;
     const s = phrase(g, t);
     if (!window.S88Web) {
-      // A host has one engine. Play preview keys without changing the transport.
+      // The host's preview keys sing the current pattern. Lend it the
+      // same phrase as the web player, without touching the document.
+      if (g.playing()) return;
+      const tr = S().tracks[t];
+      if (!tr) return;
+      const p = tr.cur || 0;
+      const phraseTrack = M.vowelPlayed(s).tracks[0];
+      A.audition.hold(id, { t, p, pat: tr.patterns[p], play(/** @type {Song} */ song) {
+        const tracks = song.tracks.slice(), patterns = tr.patterns.slice();
+        patterns[p] = phraseTrack.patterns[0];
+        tracks[t] = { ...tr, patterns, vowel: 'WORDS', wordsFrom: -1, lyric: '', word: 0 };
+        const sections = song.sections.map(sec => {
+          if (!sec.vowel?.[t]) return sec;
+          const vowel = sec.vowel.slice();
+          vowel[t] = 'WORDS';
+          return { ...sec, vowel };
+        });
+        return { ...song, tracks, sections };
+      } });
+      if (!A.audition.holds(id)) return;
+      M.flush?.();
       const solo = s.tracks[0], step = 15000 / s.bpm * (M._internal.DIV_STEPS[solo.div ?? 1] || 1);
       for (const n of solo.patterns[0].notes) setTimeout(() => {
-        if (turn === audition && !g.playing()) g.heard(t, n.n, n.v, Math.round(Math.min(n.l * step, 4000)));
+        if (turn === audition && A.audition.holds(id) && !g.playing()) g.heard(t, n.n, n.v, Math.round(Math.min(n.l * step, 4000)));
       }, n.s * step);
+      const end = Math.max(0, ...solo.patterns[0].notes.map((/** @type {Note} */ n) => (n.s + (n.l ?? 1)) * step));
+      setTimeout(() => A.audition.hold(id), end + 300);
       return;
     }
     const player = window.S88Audition.page;
@@ -228,18 +244,6 @@ const choiceIcon = (q, value) => {
   if (q.id === 'voice.harmony') return HARMONY_ICONS[value] ? path(HARMONY_ICONS[value]) : null;
   if (q.id === 'voice.mixed') return value ? svg('<path d="M5 7h6M13 17h6" stroke-width="2.4"/><path d="M5 17h6M13 7h6" opacity=".25" stroke-width="1.4"/>') : svg('<path d="M5 12h6M13 12h6" stroke-width="2.4"/>');
   if (q.id === 'voice.style') return STYLE_ICONS[value] ? path(STYLE_ICONS[value]) : null;
-  if (q.id === 'voice.vowel') {
-    /** @type {Record<number, string>} */
-    const shapes = {
-      [-100]: '<ellipse cx="12" cy="12" rx="7" ry="2.2"/>', // Ee
-      [-50]: '<ellipse cx="12" cy="12" rx="6.5" ry="4"/>', // Eh
-      0: '<path d="M4 7h16M4 12h12M4 17h15"/>', // Words
-      50: '<ellipse cx="12" cy="12" rx="4.5" ry="5.5"/>', // Oh
-      100: '<circle cx="12" cy="12" r="3"/>', // Oo
-    };
-    const sh = shapes[value];
-    return sh ? svg(sh) : null;
-  }
   return null;
 };
 
@@ -274,7 +278,7 @@ const panel = (g, t) => {
         h('div', { class: 'vp-pick vp-filters' }, q.choices.slice(7).filter(([v]) => v !== q.value).map(pick)))) :
       window.S88Controls.control({ ...q, label, id, k: q.args.key || q.id.split('.')[1], icon: ({
         Attack: 'attack', Decay: 'decay', Sustain: 'hold', Release: 'release', Resonance: 'edge', Cutoff: 'sweep',
-        Pan: 'sides', Touch: 'touch', Level: 'level', Vowel: 'mouth', Air: 'breath', Breath: 'breath', Width: 'wide',
+        Pan: 'sides', Touch: 'touch', Level: 'level', Air: 'breath', Breath: 'breath', Width: 'wide',
         Detune: 'apart', Depth: 'depth', Delay: 'clock', Timing: 'clock', Drive: 'drive', Age: 'grit', Glide: 'bend'
       })[q.label] || ({ Filter: 'edge', 'Cutoff modulation': 'wave', Tone: 'fork', Vibrato: 'sweep', Group: 'people' })[q.section] || 'person',
         up: false, mid: q.min < 0, about: q.help, set, done: g.paint });
@@ -294,5 +298,5 @@ const panel = (g, t) => {
   return [cards[0], words, many, ...cards.slice(1)].filter(Boolean);
 };
 
-window.S88DawSinger = { panel, settings, argsFor, phrase };
+window.S88DawSinger = { panel, settings, argsFor, phrase, listen };
 })();

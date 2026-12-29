@@ -21,7 +21,7 @@ interface VoiceValues {
 interface Operator {
   type: string; wave: number; pos: number; ratio: number; fine: number; fixed: number; hz: number; level: number; fb: number;
   unison: number; detune: number; chorus?: number; pan: number; pw: number; bend: number; sample: string | number; rrMode: number; slice: number;
-  start: number; rev: number; keytrack: number; vel: number; vowel: number; cons: number; breath: number; env: Env; table: string;
+  start: number; rev: number; keytrack: number; vel: number; cons: number; breath: number; env: Env; table: string;
   posY: number; posZ: number; morph: Morph; damp: number; snap: number; choir: number; harmony: number; voiceType: number; singer?: number;
   /** (52) a TABLE playing its set's voice design per voice, 1; the print, 0 */
   live?: number;
@@ -220,7 +220,7 @@ interface S88Model {
   LFO_PLACE_SHAPES: number[]; lfoPlace(shape: number): number; lfoPlacePos(i: number): number;
   lfoDivOfSync(sync: number): number;
   FILTERS: string[]; VOWELS: string[]; VOWEL_NAMES: string[]; VOWEL_PH: Record<string, string>; VOWEL_TEXT: Record<string, string>;
-  vowelNorm(v: unknown): string | null; vowelAt(song: Song | RawSong | null | undefined, t: number, k?: number): string; vowelNotes(notes: Note[], vowel: string): Note[]; vowelPlayed(song: Song): Song;
+  vowelNorm(v: unknown): string | null; vowelAt(song: any, t: number, k?: number): string; vowelNotes(notes: Note[], vowel: string): Note[]; vowelPlayed<T>(song: T, checkOnly?: boolean): T;
   TMODES: string[]; hosting: boolean; host: Record<string, (...a: any[]) => Promise<any>>; io: Record<string, (...a: any[]) => Promise<any>>; MAX_TRACKS: number; LEGACY_TRACKS: number; MAX_BUSES: number; FREE_KINDS: string[]; FREE_TIME_BASES: string[]; AUTO_MODES: string[]; FADE_CURVES: string[]; SMPTE_RATES: number[];
   /** the filter library (section 50): [name, group, slots, shape label, tip] for each type */
   FILTER_LIB: [string, string, number, string, string][];

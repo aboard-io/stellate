@@ -23614,7 +23614,7 @@
   "group": "Commands",
   "number": "7.170",
   "path": "ref/cmd-voice",
-  "cells": 85,
+  "cells": 84,
   "heads": [
    {
     "id": "voice-aim",
@@ -23935,10 +23935,6 @@
    {
     "id": "voice-vibreg",
     "text": "voice.vibReg"
-   },
-   {
-    "id": "voice-vowel",
-    "text": "voice.vowel"
    },
    {
     "id": "voice-wave",

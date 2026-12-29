@@ -1114,7 +1114,7 @@ test('no recomputation on idle refresh, a mix edit, or a repeated playback read'
 });
 
 /**
- * @typedef {{ onclick?: () => void; 'data-k'?: string }} MockAttrs
+ * @typedef {{ onclick?: () => void; 'data-k'?: string; class?: string }} MockAttrs
  * @typedef {{
  *   S88TransformGrid: { mount(host: object, opts: object): { refresh(): void; destroy(): void } };
  *   S88DawWriting: (g: object) => { W: { on: boolean }; panel(opts: object): void };
@@ -1126,8 +1126,14 @@ test('no recomputation on idle refresh, a mix edit, or a repeated playback read'
 function mountViews() {
   /** @type {Map<string, MockAttrs>} */
   const buttons = new Map();
-  /** @param {string} [_tag] @param {MockAttrs} [attrs] */
-  function h(_tag, attrs) {
+  /** @type {string[]} */
+  const labels = [];
+  /** @type {{textContent?: string}} */
+  const style = {};
+  /** @param {string} [_tag] @param {MockAttrs} [attrs] @param {unknown} [text] */
+  function h(_tag, attrs, text) {
+    if (_tag === 'style') return style;
+    if (attrs?.class === 'txg-short' && typeof text === 'string') labels.push(text);
     if (attrs?.['data-k']) buttons.set(attrs['data-k'], attrs);
     return { append() {}, setAttribute() {}, replaceChildren() {}, isConnected: true };
   }
@@ -1140,8 +1146,20 @@ function mountViews() {
     const code = fs.readFileSync('ui/' + name + '.js', 'utf8');
     Function('window', 'document', code)(w, doc);
   }
-  return { w, h, buttons };
+  return { w, h, buttons, labels, style };
 }
+
+test('phone Fugue shows compact labels through Bass at 12px or larger', () => {
+  const { w, h, labels, style } = mountViews();
+  Object.defineProperty(w, 'innerWidth', {value:360});
+  const view = w.S88TransformGrid.mount(h(), { program: mustPreset('fugue-4'), sourceNotes: SUBJECT_C });
+  assert.ok(labels.includes('Bass'));
+  assert.ok(labels.includes('Sop.'));
+  assert.ok(labels.every(label => label.length <= 5), labels.join(', '));
+  const sizes = Array.from((style.textContent || '').matchAll(/font-size:\s*([\d.]+)px/g), m => Number(m[1]));
+  assert.ok(sizes.length && Math.min(...sizes) >= 12);
+  view.destroy();
+});
 
 test('Notes side panel applies the same selection as the Notation trial', () => {
   reset();

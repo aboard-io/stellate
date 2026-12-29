@@ -108,9 +108,9 @@ test('switching singer changes air and selects a vowel', () => {
   C.exec('voice.singer',{k:0,value:0});
   assert.equal(M.song.tracks[0].patch.ops[0].singRing,100);
   C.exec('voice.engine',{k:0,value:0});
-  C.exec('voice.vowel',{k:0,value:-60});
+  C.exec('track.vowel',{value:'EE'});
   C.exec('voice.engine',{k:0,value:6});
-  assert.equal(M.song.tracks[0].patch.ops[0].vowel,0);
+  assert.equal(M.song.tracks[0].vowel,'EE');
 });
 test('a changed instrument uses its own automation limits', () => {
   use(bank.find(q => q.patch?.instrument?.id === 'electric-grand').patch);
@@ -165,16 +165,6 @@ test('panel strings resolve through the current language',()=>{
   for(const card of cards)card.sections[0].body();
   assert.ok(cards.slice(1).every(c=>c.name.startsWith('translated ')));
   assert.ok(bars.every(b=>b.label.startsWith('translated ')&&b.about.startsWith('translated ')));
-});
-test('an older Singer vowel highlights the vowel the engine uses',()=>{
-  sing();
-  const p=structuredClone(M.song.tracks[0].patch);
-  for(const [value,expected] of [[-60,-100],[-20,-50],[10,50],[64,100]]){
-    p.ops[0].vowel=value;
-    use(structuredClone(p));
-    const q=singer.settings(M.song.tracks[0],0).find(r=>r.id==='voice.vowel');
-    assert.equal(q.value,expected);
-  }
 });
 test('old knob values still produce valid SPL and finite drawings',()=>{
   for(const {patch} of bank){

@@ -126,7 +126,7 @@ if (!isScoreModule(Sc) || !isMusicXmlModule(MX) || !isEngraveModule(Eng)) throw 
   const tr = song.tracks[0];
   assert.ok(tr);
   tr.mode = 1;
-  tr.patch.ops[0] = { ...tr.patch.ops[0], type: 'VOICE', engine: 6, vowel: 30 };
+  tr.patch.ops[0] = { ...tr.patch.ops[0], type: 'VOICE', engine: 6 };
   tr.patterns[0] = {
     name: 'A', len: 16,
     notes: [
@@ -142,13 +142,12 @@ if (!isScoreModule(Sc) || !isMusicXmlModule(MX) || !isEngraveModule(Eng)) throw 
   const played = M.vowelPlayed(song);
   assert.notEqual(played, song);
   assert.deepEqual(tr.patterns[0].notes.map(x => x.w), ['Stop', 'six', '-', '_']);
-  const pn = played.tracks[0]?.patterns[0]?.notes;
-  assert.ok(pn);
-  assert.equal(pn[0]?.ph, 'AA1'); assert.equal(pn[0]?.w, undefined);
-  assert.equal(pn[1]?.ph, 'AA1'); assert.equal(pn[1]?.w, undefined);
-  assert.equal(pn[2]?.w, '-');    assert.equal(pn[2]?.ph, undefined);
-  assert.equal(pn[3]?.w, '_');
-  assert.equal(played.tracks[0]?.patch.ops[0]?.vowel, 0);
+  const pn = played.tracks[0].patterns[0].notes;
+  assert.equal(pn[0].ph, 'AA1'); assert.equal(pn[0].w, undefined);
+  assert.equal(pn[1].ph, 'AA1'); assert.equal(pn[1].w, undefined);
+  assert.equal(pn[2].w, '-');    assert.equal(pn[2].ph, undefined);
+  assert.equal(pn[3].w, '_');
+  assert.ok(!('vowel' in played.tracks[0].patch.ops[0]));
 
   // Per-section override on shared pattern & shared scene: Section 0 = AH, Section 1 = WORDS
   tr.vowel = 'WORDS';

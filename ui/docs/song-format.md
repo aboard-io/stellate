@@ -166,6 +166,10 @@ Notes enter the top row. The grid runs one column at a time, from left to right.
 | `sourceTo` | whole number, 1 to 4096 | 32 | The first step after the subject. |
 | `origLen` | whole number, 1 to 256 | 16 | The pattern length in steps before the program was applied, restored by `transform.remove`. |
 | `origName` | text, up to 24 characters | empty | The source track name before the program was applied, restored by `transform.remove`. |
+| `extension` | object | none | The section number and scene, its original bar count and the count needed by the voices. |
+| `placedIn` | text, up to 16 characters | empty | The scene where Apply placed a previously unassigned subject. |
+| `addedClef` | list, 0 to 8 objects | empty | The clef Apply added to the subject. |
+| `voicesMade` | list, 0 to 3 objects | empty | The initial settings of each new voice track. Remove checks for edits before deleting these tracks. |
 | `targetTracks` | list, 1 to 8 of 0 to 63 | required | The track numbers in voice order. The first holds the subject. |
 | `program` | object | required | The grid that writes the voices. |
 | `live` | 0 or 1, or true, false | 0 | Update the voices when the subject changes. |
@@ -956,7 +960,6 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `rev` | 0 or 1 | 0 | Plays the sample backwards |
 | `keytrack` | number, 0 to 100 | 1 | Lets the pitch of a sample follow the key |
 | `vel` | number, 0 to 127 | 50 | How much the velocity changes the level |
-| `vowel` | number, -100 to 100 | 0 | Moves every vowel of a singer along the line from EE to OO |
 | `cons` | number, 0 to 127 | 100 | The level of the consonants |
 | `breath` | number, 0 to 100 | 0 | The breath in the tone |
 | `env` | object | none | The amplitude envelope: see [Envelope](#envelope) |
@@ -1154,6 +1157,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `sourceFrom` | whole number, 0 to 4096 | 0 | The first step to include. |
 | `sourceTo` | whole number, 1 to 4096 | 16 | The first step after the selection. |
 | `origLen` | whole number, 1 to 256 | 16 | The pattern length in steps before the program was applied, restored by `transform.remove`. |
+| `fragment` | 0 or 1 | 0 | A copy or cut with its own input and output. Remove or write it before editing its notes. |
 | `seed` | whole number, -2,147,483,648 to 2,147,483,647 | 1 | The random seed chosen when applying the grid. |
 | `outputs` | list of 1 lists | 1 | The last result, kept apart from the other notes in the pattern. |
 

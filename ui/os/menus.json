@@ -305,7 +305,6 @@
 "voice.style": "Track > Sound > Layer > Phrasing > Style",
 "voice.glottis": "Track > Sound > Layer > Model > Throat pulse",
 "voice.wave": "Track > Sound > Layer > Voice > Glottis wave cube",
-"voice.vowel": "Track > Sound > Layer > Mouth > Vowel",
 "voice.cons": "Track > Sound > Layer > Words > Consonants",
 "voice.breath": "Track > Sound > Layer > Breath > Breath",
 "voice.rate": "Track > Sound > Speech > Rate",

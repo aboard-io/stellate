@@ -81,11 +81,13 @@ interface LiveTransform {
 interface Song {
   transforms?: TransformProgram[];
   transformLinks?: (LiveTransform & {
+    extension?: { k: number; scene: string; bars: number; to: number };
+    placedIn?: string; addedClef?: unknown; voicesMade?: unknown[];
     id: string; sourceTrack: number; sourcePattern?: number; targetTracks: number[]; baseNotes?: Note[];
   })[];
 }
 interface Pattern {
-  transform?: (LiveTransform & { sourceNotes: Note[] }) | null;
+  transform?: (LiveTransform & { sourceNotes: Note[]; fragment?: number }) | null;
   /** Marks held with this pattern while another loop plays. */
   chalk?: Track['chalk'];
   /** written for a clip; what its clips name it by; it only keeps a place (os/doc/cells.js) */ made?: number; id?: number; spare?: number; /** the notes as a hand drew them (os/doc/chord-move.js) */ drawn?: { sign: string; chords: Prog; len?: number; notes?: Note[] }[] | null; /** words with no note to sing them (os/app/words.js) */ wordsLeft?: string; padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[]; spans?: Span[]; srcs?: ClipMusic[] }
@@ -305,6 +307,7 @@ interface SubRect { s: number; len: number; lo: number; hi: number }
 /** ui/os/doc/edits.js: window.S88Edits. Each takes the song (never changes it) and returns the ops that make the edit;
  *  t a track, p a pattern, k a scene or section (as named), i a note or mangle, j a lane. */
 interface S88EditsApi {
+  boundPattern(s: Song, t: number, p: number): Pattern;
   roomBus(s: Song): number;
   away(s: Song, t: number): Op;
   disconnect(s: Song, t: number, g?: number): Op[];

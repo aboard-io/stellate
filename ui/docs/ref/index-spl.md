@@ -3974,7 +3974,6 @@ This index lists every function, library function, command and block word of SPL
 - [voice.vibDelay](cmd-voice.md#voice-vibdelay), Voice commands
 - [voice.vibRate](cmd-voice.md#voice-vibrate), Voice commands
 - [voice.vibReg](cmd-voice.md#voice-vibreg), Voice commands
-- [voice.vowel](cmd-voice.md#voice-vowel), Voice commands
 - [voice.wave](cmd-voice.md#voice-wave), Voice commands
 - [voice.wavePos](cmd-voice.md#voice-wavepos), Voice commands
 - [voice.wharm](cmd-voice.md#voice-wharm), Voice commands

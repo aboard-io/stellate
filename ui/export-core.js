@@ -179,7 +179,9 @@ const hands = (heard, list) => {
  * @param {ExportJob} job @param {{t:number, frame:number, b:number[]}[]} [evs] @param {number} [rate] */
 function noteFiles(job, evs = [], rate = 48000) {
   if (!need('S88Lock') || !need('S88Heard')) throw new Error('Missing pitch readers for note export');
-  const song=job.scoreMeta ? {...job.song,score:job.scoreMeta} : job.song;
+  const song = { ...job.song, ...(job.scoreMeta ? { score: job.scoreMeta } : {}) };
+  if (job.singing) song.sections = song.sections.map((/** @type {Section} */ sec, /** @type {number} */ k) =>
+    ({ ...sec, vowel: job.singing?.[k] }));
   const heard=job.heard ?? need('S88Heard').table(song);
   const S = need('S88Score'), MF = need('S88MidiFile'), MX = need('S88MusicXml'), name = safe(job.name || job.song.name), sc = S.fromSong(song, { from: job.from, to: job.to, grown: job.grown, heard }), files = /** @type {{name:string, bytes:Uint8Array, type:string}[]} */ ([]), left = sc.left.slice(), end = sc.end * PPQ; sc.name = name; sc.tempos = temposOf(job.times, job.from, job.to);
   const first = { name, events: MF.conductor(sc) }, tracks = job.midi === 'played' || job.musicxml === 'played' ? played(job.song, sc, evs, rate, job.times, job.from) : null, put = (/** @type {string} */ n, /** @type {Uint8Array} */ bytes) => files.push({ name: n, bytes, type: 'audio/midi' });
@@ -259,7 +261,7 @@ async function openEngine(factory, roms, rate) {
  * the bars. tail: seconds after the last bar at most, 0 for none (it ends sooner once 0.5 s is under -90 dB).
  * auto: the Studio's automation, [[step, command, ...arguments]] in order
  * @typedef {{song:any, name?:string, media?:any[], samples?:any[], rate:number, format:string, dither?:boolean, bext?:boolean|any, times:ArrayLike<number>, from:number, to:number,
- *   probe?:number[], printTrack?:number, outputs?:{parts?:number[],bus?:number}, tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written'|'mxl', mxl?:boolean, scoreMeta?:any, ink?:any, split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
+ *   probe?:number[], printTrack?:number, outputs?:{parts?:number[],bus?:number}, tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written'|'mxl', mxl?:boolean, scoreMeta?:any, singing?:string[][], ink?:any, split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
 
 /** a file being written: bytes gathered into Blobs as it goes, so a long one need not sit in memory */
 class Writer {
