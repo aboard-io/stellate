@@ -16,6 +16,11 @@ const HOWS = {
   TOGETHER: () => msg('voice-how-together'), DOUBLE: () => msg('voice-how-double'), ECHO: () => msg('voice-how-echo'), THIRD: () => msg('voice-how-third'),
   TOP: () => msg('voice-how-top'), HUM: () => msg('voice-how-hum'),
 };
+const VOWEL_LABELS = {
+  WORDS: () => msg('voice-vowel-words'), AH: () => msg('voice-vowel-ah'), EH: () => msg('voice-vowel-eh'),
+  EE: () => msg('voice-vowel-ee'), OH: () => msg('voice-vowel-oh'), OO: () => msg('voice-vowel-oo'),
+};
+const vowelWord = v => VOWEL_LABELS[v]?.() || v;
 /** the section that is open, by its track; and whether a whole lyric is being put in */
 const open = new Map(), whole = new Set();
 let typing = 0, pending = null;
@@ -85,13 +90,16 @@ function sheet() {
   const row = x => {
     const on = x.k === show, said = h('span', { class: 'ly-words' }), tag = h('small', { class: 'ly-tag' });
     const same = W.sharing(S(), t, x.p).filter(k => k !== x.k);
+    const secOwn = S().sections[x.k]?.vowel?.[t] || '', eff = M.vowelAt(S(), t, x.k);
+    const vtag = (secOwn || eff !== 'WORDS') && x.notes ? h('span', { class: 'ly-vtag' + (secOwn ? ' own' : '') }, vowelWord(eff)) : null;
     const head = h('button', { type: 'button', class: 'ly-row', 'data-k': 'vocal.sec.' + x.k, 'aria-expanded': String(on), onclick: () => {
       if (on) { open.delete(t); g.paint(); } else go(x.k);
-    } }, icon(on ? 'up' : 'down', 12), h('span', { class: 'ly-name' }, h('b', null, secName(x.k)), h('small', null, msg('voice-bar', { bar: secStart(x.k) + 1 }))), said, tag);
+    } }, icon(on ? 'up' : 'down', 12), h('span', { class: 'ly-name' }, h('b', null, secName(x.k)), h('small', null, msg('voice-bar', { bar: secStart(x.k) + 1 }))), said, vtag, tag);
     const more = on ? editor(x, same, told, () => { const k = next(x.k); if (k == null) { open.delete(t); g.paint(); } else go(k); }) : null;
     const tell = now => {
       said.textContent = on ? '' : plain(now.text) || msg(now.notes ? 'voice-no-words' : 'voice-no-notes-here');
       said.classList.toggle('bare', !now.text);
+      said.classList.toggle('dim', !!now.text && eff !== 'WORDS');
       tag.textContent = short(now) || (same.length && same[0] < x.k ? msg('voice-same-as', { name: name(same[0]) }) : '');
       tag.classList.toggle('left', !!now.left);
       more?.tell(now);
@@ -125,10 +133,21 @@ function editor(x, same, told, leave) {
   };
   /** it has no notes yet, or only the tune that was made for its words */
   const fresh = () => { const c = { s: S(), t, tr: S().tracks[t] }, now = W.sections(c.s, t)[x.k]; return !now.notes || W.tuned(c, x.k); };
-  const area = field({ rows: 2, 'data-k': 'vocal.words.' + x.k, 'aria-label': msg('voice-words-of', { name: name(x.k) }), placeholder: msg('voice-type-words'), maxlength: 2000 }, { write, leave });
+  const eff = M.vowelAt(S(), t, x.k), secOwn = S().sections[x.k]?.vowel?.[t] || '', trV = W.vowel(tr);
+  const area = field({ rows: 2, class: 'pl-in words' + (eff !== 'WORDS' ? ' dim' : ''), 'data-k': 'vocal.words.' + x.k, 'aria-label': msg('voice-words-of', { name: name(x.k) }), placeholder: msg('voice-type-words'), maxlength: 2000 }, { write, leave });
   area.value = x.text;
   // (a press here must not take the focus first: the page would be made again under it)
   const keep = { onmousedown: e => e.preventDefault() };
+  const secPick = h('div', { class: 'ly-vowel ly-secvowel', role: 'radiogroup', 'aria-label': msg('voice-sing-section') },
+    h('span', { class: 'ly-vlabel' }, msg('voice-sing-section')),
+    W.VOWELS.map(v => h('button', { type: 'button', role: 'radio', class: 'pl-b', 'data-k': 'vocal.secvowel.' + x.k + '.' + v,
+      'aria-checked': String(v === eff), ...keep, onclick: () => {
+        const want = v === trV ? '' : v;
+        if (want !== secOwn) { P.typing = null; area.blur(); act('section.vowel', { k: x.k, t, value: want }); g.paint(); }
+      } }, vowelWord(v))),
+    secOwn && h('small', { class: 'ly-vnote' }, msg('voice-sing-own')));
+  const vowelNote = eff !== 'WORDS' ? line(msg('voice-vowel-kept', { vowel: vowelWord(eff) }), { class: 'ly-say ly-vkept' })
+    : secOwn === 'WORDS' ? line(msg('voice-vowel-words-here'), { class: 'ly-say ly-vkept' }) : null;
   const tell = now => state.replaceChildren(...[
     now.notes > 0 && line(now.text ? msg('voice-notes-have-words', { count: now.notes, words: now.notes - now.over }) : msg('voice-notes-wait', { count: now.notes })),
     now.over > 0 && h('div', { class: 'ly-over' }, h('span', null, msg('voice-the-rest', { count: now.over })),
@@ -139,7 +158,7 @@ function editor(x, same, told, leave) {
   ].filter(Boolean));
   const own = same.length > 0 && h('div', { class: 'ly-same' }, line(msg('voice-same-notes', { names: listed(same) })),
     button('vocal.own', msg('voice-own-words'), () => { if (act('cell.copyNotes', { k: x.k, t, open: false })) { g.say(msg('voice-own-words-now', { name: name(x.k) })); g.paint(); } }, { title: msg('voice-own-words-about'), disabled: !C.can('cell.copyNotes', { k: x.k, t, open: false }) }));
-  const e = h('div', { class: 'ly-open' }, own, area, state, button('vocal.show', msg('voice-show-notes'), () => notes(x.k), { class: 'pl-b pl-q' }));
+  const e = h('div', { class: 'ly-open' }, secPick, vowelNote, own, area, state, button('vocal.show', msg('voice-show-notes'), () => notes(x.k), { class: 'pl-b pl-q' }));
   e.tell = tell;
   return e;
 }
@@ -177,10 +196,22 @@ function language() {
     W.LANGS.map(code => h('option', { value: code, selected: code === now }, LANGS[code]?.() || code)));
 }
 
+function vowelBar() {
+  const now = W.vowel(tr);
+  return h('div', { class: 'ly-vwrap' },
+    h('div', { class: 'ly-vowel', role: 'radiogroup', 'aria-label': msg('voice-sing-as') },
+      h('span', { class: 'ly-vlabel' }, msg('voice-sing-as')),
+      W.VOWELS.map(v => h('button', { type: 'button', role: 'radio', class: 'pl-b', 'data-k': 'vocal.vowel.' + v,
+        'aria-checked': String(v === now), onclick: () => {
+          if (v !== now) { act('track.vowel', { value: v }); g.paint(); }
+        } }, vowelWord(v)))),
+    now !== 'WORDS' && line(msg('voice-vowel-kept', { vowel: vowelWord(now) }), { class: 'ly-say ly-vkept' }));
+}
+
 const lyrics = () => ({
   id: 'lyrics' + t, first: 1, name: msg('voice-lyrics'), icon: window.S88SynthIcons.of(tr).id, cls: 'lyr', actsW: 296,
   acts: [language(), !whole.has(t) && button('vocal.whole', msg('voice-whole-lyric'), () => { whole.add(t); g.paint(); requestAnimationFrame(() => document.querySelector('[data-k="vocal.lyric"]')?.focus()); })],
-  sections: [{ w: [4, 5, 6], fits: true, body: () => h('div', { class: 'ly' }, whoSings(), whole.has(t) ? verses() : sheet()) }],
+  sections: [{ w: [4, 5, 6], fits: true, body: () => h('div', { class: 'ly' }, whoSings(), !whole.has(t) && vowelBar(), whole.has(t) ? verses() : sheet()) }],
 });
 
 // ======================================================================= more than one note at a time

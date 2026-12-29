@@ -165,7 +165,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   // what More has to know of the editor, and the lane it puts under the notes
   const w88 = sung ? null : writing(), ctx = { k, t, pi, pat, raw, pitch, heardAt, lock: lockAt, drum, spb, grid, names, col, tr, rows, sel, run, can, front, hear: n => hear(n), x: s => x(s), sw: () => sw(), RH: () => RH, rowOf, where: e => where(e), drag: (...a) => drag(...a), redraw: () => draw(), beat: cyc ? cyc.one : beatSteps, words: !!(!drum && window.S88DawWords), alive: () => cv.isConnected, focus: () => cv.focus({ preventScroll: true }), see: (q, n) => reach(q, n), preview: l => { hands.preview(l); draw(); } }, step = sung || !recordOf ? null : recordOf, low = w88 && w88.low(ctx), LOUD = sung ? 0 : low ? low.H : step?.open() ? 0 : 58, KW = drum ? namesWide(names) : hasMicro || sc ? 88 : low ? 76 : 54;
   // the words that are sung stand under the notes, on a line of their own (ui/daw-words.js)
-  const sings = drum || sung ? null : wordsUnder()?.({ t, pi, tr, pat, col, sel, run, KW, x: s => x(s), sw: () => sw(), redraw: () => draw(), get roll() { return roll; },
+  const sings = drum || sung ? null : wordsUnder()?.({ k, t, pi, tr, pat, col, sel, run, KW, x: s => x(s), sw: () => sw(), redraw: () => draw(), get roll() { return roll; },
     row: n => { const y = rows.indexOf(n) * RH, room = roll.clientHeight - TOP - FOOT; if (y >= 0 && (y < roll.scrollTop || y + RH > roll.scrollTop + room)) roll.scrollTop = y + RH / 2 - room / 2; } }), FOOT = LOUD + (sings ? sings.H : 0);
   // the lane under the notes shows one value of each: its heading says which, and what the chosen note has, and changes it. So a
   // note that is chosen needs no box of its own, and nothing moves or is covered when one is

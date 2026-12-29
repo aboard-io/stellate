@@ -290,8 +290,8 @@ interface WordPron { word: string; ph: string; src: string; alts: string[]; rule
 interface WordLine { text: string; left: string; notes: number; over: number; silent: boolean }
 /** WORDS, the lyrics over the notes (A.W: os/app/words.js) */
 interface WordsApi {
-  LANGS: string[]; LANG_NAMES: string[]; SRC: Record<string, string>;
-  ver(): number; lang(tr: Track | null | undefined): string; sings(tr: Track | null | undefined): boolean;
+  LANGS: string[]; LANG_NAMES: string[]; VOWELS: string[]; VOWEL_NAMES: string[]; SRC: Record<string, string>;
+  ver(): number; lang(tr: Track | null | undefined): string; vowel(tr: Track | null | undefined): string; vowelAt(s: Song, t: number, k?: number): string; sings(tr: Track | null | undefined): boolean;
   text(n: Partial<Note> | null | undefined): string; kindOf(n: Partial<Note>): number;
   notes(t: number, p: number): WordInfo[];
   split(text: string, lang: string): WordSyl[]; splitNow(text: string, lang: string): Promise<WordSyl[]>;

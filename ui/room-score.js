@@ -456,7 +456,7 @@ window.S88Rooms.made.score = async (el, g) => {
     for (const sf of staves) for (const n of sf.notes) {
       const col = columns[n.bar];
       if (!col) continue;
-      if (n.w || n.l < 4 || n.vc > 1 || n.fi || n.sp) plain[n.bar] = false;
+      if (n.w || n.extender || n.l < 4 || n.vc > 1 || n.fi || n.sp) plain[n.bar] = false;
       const tick = Math.round(n.s * 6);
       col.set(tick, Math.max(col.get(tick) || 28, (n.w?.length || 0) * 7 + 10));
     }

@@ -12,7 +12,7 @@ const { h, icon } = root.S88Plain, P = root.S88Plain, msg = root.S88L10n ? root.
 const doc = root.document;
 
 const kindButton = o => h('button', { type: 'button', class: 'sb-kind', 'data-k': o.id, 'aria-haspopup': 'dialog', 'aria-label': o.label, title: o.label, onclick: e => o.open(e.currentTarget) },
-  h('span', null, o.word), icon('down', 11));
+  o.art, h('span', null, o.word), icon('down', 11));
 function headed(strip, o) {
   const name = strip.querySelector('.rg-name'), head = h('span', { class: 'sb-head' });
   name.replaceWith(head);

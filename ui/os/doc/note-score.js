@@ -22,6 +22,13 @@ const X = /** @type {any} */ ({}), clamp = (/** @type {number} */ v, /** @type {
 const r2 = (/** @type {number} */ x) => Math.round(x * 100) / 100, r4 = (/** @type {number} */ x) => Math.round(x * 1e4) / 1e4, clone = (/** @type {any} */ x) => JSON.parse(JSON.stringify(x));
 const many = (/** @type {number} */ n, /** @type {string} */ one, /** @type {string} */ more = one + 's') => n + ' ' + (n === 1 ? one : more);
 const DIVS = [2, 1, 0.5, 4 / 3, 2 / 3], MAX = 16, COLORS = ['ORANGE', 'SKY', 'YELLOW', 'GREEN', 'PINK', 'TEAL', 'PURPLE', 'RED'];
+const VOWEL_LABEL = { AH: 'Ah', EH: 'Eh', EE: 'Ee', OH: 'Oh', OO: 'Oo' };
+const vowelAt = (/** @type {any} */ song, /** @type {number} */ t, /** @type {number} */ k) => {
+  const tr = (song.tracks || [])[t], sec = (song.sections || [])[k];
+  const ov = sec && Array.isArray(sec.vowel) ? sec.vowel[t] : '';
+  const v = ov === 'WORDS' || VOWEL_LABEL[ov] ? ov : (tr && tr.vowel) || 'WORDS';
+  return VOWEL_LABEL[v] ? v : 'WORDS';
+};
 
 // ======================================================================= sounds: General MIDI's 128 programs, from the single table (gm-table.js)
 const Tune = root.S88TuningLine || require('../music/tuning-line.js');
@@ -1199,6 +1206,56 @@ X.fromSong = (song, o = {}) => {
         if (m.kind === 'wedge') n.wedge = { type: m.value, number: 1 };
       }
       if (arts.size) n.articulations = [...arts];
+    }
+    if (!drums && tidied.length) {
+      // Singing on a pure vowel: notation prints the vowel ("Ah") with an extender line across each phrase.
+      const onsets = /** @type {{ t: number, end: number, k: number, vowel: string, breath: boolean, items: any[] }[]} */ ([]);
+      for (const n of tidied) {
+        const k = n.sectionIdx ?? 0, v = vowelAt(song, t, k);
+        const last = onsets[onsets.length - 1];
+        if (last && Math.abs(last.t - n.t) < 0.02 && last.k === k) {
+          last.items.push(n);
+          if (n.t + n.d > last.end) last.end = n.t + n.d;
+          if (n.w === '_') last.breath = true;
+        } else {
+          onsets.push({ t: n.t, end: n.t + n.d, k, vowel: v, breath: n.w === '_', items: [n] });
+        }
+      }
+      let run = /** @type {typeof onsets} */ ([]), runVowel = 'WORDS';
+      const flush = () => {
+        if (!run.length) return;
+        const lbl = VOWEL_LABEL[runVowel];
+        run.forEach((on, idx) => {
+          on.items.sort((a, b) => b.n - a.n);
+          on.items.forEach((q, qi) => {
+            if (qi > 0) { delete q.w; delete q.extender; return; }
+            if (idx === 0) {
+              q.w = lbl;
+              if (run.length > 1) q.extender = 'start';
+            } else {
+              delete q.w;
+              q.extender = idx === run.length - 1 ? 'stop' : 'continue';
+            }
+          });
+        });
+        run = [];
+        runVowel = 'WORDS';
+      };
+      for (const on of onsets) {
+        if (on.vowel === 'WORDS') { flush(); continue; }
+        const prev = run[run.length - 1];
+        const gap = prev ? on.t - prev.end : 0;
+        if (on.breath || (prev && (on.vowel !== runVowel || gap >= 0.99))) {
+          flush();
+          if (on.breath) {
+            on.items.forEach(q => { delete q.extender; q.w = '_'; });
+            continue;
+          }
+        }
+        runVowel = on.vowel;
+        run.push(on);
+      }
+      flush();
     }
     const clefMeta = scMeta?.clefs?.['t' + t] || scMeta?.clefs?.[t] || null;
     const meanN = tidied.length ? tidied.reduce((/** @type {number} */ a, /** @type {any} */ x) => a + x.n, 0) / tidied.length : 60;

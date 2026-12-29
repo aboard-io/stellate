@@ -321,7 +321,7 @@ function build(M) {
     role: oneOf(M.ROLES || ['AUTO', 'DRUMS', 'BASS', 'LEAD', 'VOICE', 'PAD', 'KEYS', 'OTHER'], 'AUTO'), // MXA-88 (an old song's arbiter is ignored)
     // sounds (section 22): other sounds the track switches to at a section's sound change (sound 0 is its own)
     sounds: arr(obj({ name: str(24, 'SOUND'), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)) }, { req: ['name'] }), 0, M.MAX_SOUNDS || 15),
-    lang: oneOf(['EN', 'LA', 'JA', 'ES', 'KO', 'FR', 'DE', 'IT', 'PT', 'IPA'], 'EN'), wordsFrom: int(-1, maxT - 1, -1), // the words' language; a track whose words it sings, by time (-1: its own)
+    lang: oneOf(['EN', 'LA', 'JA', 'ES', 'KO', 'FR', 'DE', 'IT', 'PT', 'IPA'], 'EN'), vowel: oneOf(['WORDS', 'AH', 'EH', 'EE', 'OH', 'OO'], 'WORDS'), wordsFrom: int(-1, maxT - 1, -1), // the words' language; singing on one vowel while keeping the words; a track whose words it sings, by time (-1: its own)
     // more than one note at a time on a track that sings (os/app/singers.js); the track whose echo or hum this one is (-1: nobody's)
     manyVoices: nul(obj({ how: oneOf(['TOGETHER', 'DOUBLE', 'ECHO', 'THIRD', 'TOP', 'HUM'], 'TOGETHER'), beats: num(0.25, 32, 2), apart: oneOf(['SAME', 'OCTAVE'], 'SAME'), hum: oneOf(['OO', 'AH'], 'OO'), third: oneOf(['ABOVE', 'BELOW'], 'BELOW'),
       was: nul(obj({ choir: int(1, 8, 1), harmony: int(0, 4, 0), mixed: bit(0) })) }, { req: ['how'] })),
@@ -404,7 +404,7 @@ function build(M) {
     length: oneOf(M.REMIX_LENGTHS || ['1 BAR'], '1 BAR'), mix: num(0, 100, 100), seed: int(0, 0xFFFFFF, 1),
     slice: oneOf(M.REMIX_SLICES || ['SHRINK'], 'SHRINK'), edit: oneOf(M.REMIX_EDITS || ['RANDOM'], 'RANDOM'), amount: num(0, 100, 50) }, { req: ['mode'] });
   // on: it was cut from the section before it, that had so many bars; grown: it was put after the end, for a clip (cells.js)
-  S.section = obj({ on: int(1, 256, 1), grown: bit(0), picture: nul(any(null)), entrance: nul(any(null)), scene: str(16, 's1'), bars: int(1, 256, 4), repeat: int(1, 64, 1), pc: arr(int(-1, 15, -1), 0, maxT), transition: nul(S.transition) }, { req: ['scene', 'bars'] });
+  S.section = obj({ on: int(1, 256, 1), grown: bit(0), picture: nul(any(null)), entrance: nul(any(null)), scene: str(16, 's1'), bars: int(1, 256, 4), repeat: int(1, 64, 1), pc: arr(int(-1, 15, -1), 0, maxT), vowel: arr(oneOf(['', 'WORDS', 'AH', 'EH', 'EE', 'OH', 'OO'], ''), 0, maxT), transition: nul(S.transition) }, { req: ['scene', 'bars'] });
   const table = obj({ name: str(24, 'USER 1'), frames: arr(str(400, ''), 1, 64), dims: arr(int(1, 64, 1), 3, 3),
     design: int(-1, 63, -1) }); // (section 49, VOICE DESIGN: the voice design it was printed from, song.micro's; -1 none, drawn)
   // the VSE-88's video (docs/STELLATE88.md 43.5; missing: no picture): four channels, each a voice of the video chip
@@ -729,6 +729,9 @@ function build(M) {
       if (t >= nT) errs.push(`sections.${k}.pc: longer than the tracks`);
       else if (v > ((s.tracks[t] && s.tracks[t].sounds) || []).length) errs.push(`sections.${k}.pc.${t}: sound ${v} of ${((s.tracks[t] && s.tracks[t].sounds) || []).length}`);
     }));
+    (s.sections || []).forEach((/** @type {any} */ x, /** @type {any} */ k) => {
+      if (Array.isArray(x?.vowel) && x.vowel.length > nT) errs.push(`sections.${k}.vowel: longer than the tracks`);
+    });
     if (s.curScene != null && s.curScene >= (s.scenes || []).length) errs.push(`curScene: ${s.curScene} of ${(s.scenes || []).length}`);
     const pids = new Set((s.progs || []).map((/** @type {any} */ x) => x.id));
     if (pids.size !== (s.progs || []).length) errs.push('progs: an id twice');

@@ -758,7 +758,7 @@ function toGrid(/** @type {any[]} */ notes, /** @type {number[]} */ starts, /** 
     if (!whole) return 3;
     let best = 6, cost = Infinity; for (const g of list) { const c = on[i].reduce((a, q) => a + Math.abs((q - s) / g - Math.round((q - s) / g)) * g, 0) / on[i].length + ({ 6: 0, 8: 0.5, 4: 0.7, 3: 0.6, 2: 1.2 })[/** @type {6} */ (g)]; if (c < cost) { best = g; cost = c; } } return best; });
   const snap = (/** @type {number} */ q) => { const i = beatOf(q), s = beats[i], g = grid[i]; return Math.min(beats[i + 1], s + Math.round((q - s) / g) * g); };
-  const out = /** @type {any[]} */ (notes.map(x => { let a = snap(x.t * DIV); if (a >= end) a = end - 3; const i = beatOf(a), least = grid[i]; let b = snap(Math.min(end, (x.t + x.d) * DIV)); if (b < a + least) b = Math.min(beats[i + 1], a + least); if (Math.abs(a - x.t * DIV) > 0.3) ++told.moved; return { a, b, orig:x, n: x.n, v: x.v, w: x.w, how: x.how || 0, ...(x.vc != null || x.voice != null ? { vc: clamp(x.vc || x.voice || 1, 1, 4) } : {}), ...(x.fi ? { fi: x.fi } : {}), ...(x.dy ? { dy: x.dy } : {}), ...(x.over ? { over: true } : {}), ...(x.on ? { on: true } : {}) }; }).filter(x => x.b > x.a));
+  const out = /** @type {any[]} */ (notes.map(x => { let a = snap(x.t * DIV); if (a >= end) a = end - 3; const i = beatOf(a), least = grid[i]; let b = snap(Math.min(end, (x.t + x.d) * DIV)); if (b < a + least) b = Math.min(beats[i + 1], a + least); if (Math.abs(a - x.t * DIV) > 0.3) ++told.moved; return { a, b, orig:x, n: x.n, v: x.v, w: x.w, ...(x.extender ? { extender: x.extender } : {}), how: x.how || 0, ...(x.vc != null || x.voice != null ? { vc: clamp(x.vc || x.voice || 1, 1, 4) } : {}), ...(x.fi ? { fi: x.fi } : {}), ...(x.dy ? { dy: x.dy } : {}), ...(x.over ? { over: true } : {}), ...(x.on ? { on: true } : {}) }; }).filter(x => x.b > x.a));
   return { notes: out, beats, trip: grid.map(g => g === 8 || g === 4 || g === 2), beatOf };
 }
 /** chords into voices, none of which sounds two things at once: four to a staff */
@@ -1044,7 +1044,11 @@ X.write = sc => {
               const artXml = x && !stopT && x.articulations?.length ? `<articulations>${x.articulations.map((/** @type {string} */ a0) => `<${a0}/>`).join('')}</articulations>` : '';
               const notations = (x ? (stopT ? '<tied type="stop"/>' : '') + (startT ? '<tied type="start"/>' : '') : '') + slurXml + (tup && !i ? `<tuplet type="${tup}" number="1"/>` : '') + ornXml + techXml + artXml;
               const w = x && !stopT && x.w && x.w !== '-' && x.w !== '_' ? String(x.w) : '', go = /-$/.test(w), into = w && s.said && /-$/.test(s.said); if (w) s.said = w;
-              out.push(`<note${x ? ` dynamics="${+(x.v / 0.9).toFixed(2)}"` : ''}>${i ? '<chord/>' : ''}${head}<duration>${d}</duration>${ties}${x && drums ? `<instrument id="${id}-I${x.n}"/>` : ''}<voice>${voice}</voice><type>${type}</type>${dot ? '<dot/>' : ''}${alter}${tm}${nh}${tail}${notations ? `<notations>${notations}</notations>` : ''}${w ? `<lyric number="1"><syllabic>${into ? go ? 'middle' : 'end' : go ? 'begin' : 'single'}</syllabic><text>${esc(w.replace(/-$/, ''))}</text></lyric>` : ''}</note>`);
+              const ext = x && !stopT && !i ? (x.extender || '') : '';
+              const lyricXml = w
+                ? `<lyric number="1"><syllabic>${into ? go ? 'middle' : 'end' : go ? 'begin' : 'single'}</syllabic><text>${esc(w.replace(/-$/, ''))}</text>${ext === 'start' ? '<extend type="start"/>' : ''}</lyric>`
+                : (ext === 'continue' || ext === 'stop' ? `<lyric number="1"><extend type="${ext}"/></lyric>` : '');
+              out.push(`<note${x ? ` dynamics="${+(x.v / 0.9).toFixed(2)}"` : ''}>${i ? '<chord/>' : ''}${head}<duration>${d}</duration>${ties}${x && drums ? `<instrument id="${id}-I${x.n}"/>` : ''}<voice>${voice}</voice><type>${type}</type>${dot ? '<dot/>' : ''}${alter}${tm}${nh}${tail}${notations ? `<notations>${notations}</notations>` : ''}${lyricXml}</note>`);
             });
           }
         };

@@ -823,6 +823,22 @@
     "track.wordsFrom"
    ]
   },
+  "track.vowel": {
+   "about": "Sets the selected singing track to sing its notes on a vowel while keeping its written words intact. Choosing `\"WORDS\"` sings the written words again.",
+   "args": {
+    "value": "`\"WORDS\"` sings the written words, or `\"AH\"`, `\"EH\"`, `\"EE\"`, `\"OH\"`, or `\"OO\"` sings on that vowel."
+   },
+   "needs": "a melodic track",
+   "example": "track.select track=6\ntrack.vowel value=\"AH\"",
+   "see": [
+    "section.vowel",
+    "track.lang",
+    "words.set"
+   ],
+   "ranges": {
+    "value": "WORDS, AH, EH, EE, OH, OO"
+   }
+  },
   "track.wordsFrom": {
    "about": "Makes the selected track sing the words of another track. Each note sings the syllable that sounds in the other track when the note starts.",
    "args": {

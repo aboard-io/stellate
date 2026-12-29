@@ -380,6 +380,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `role` | AUTO, DRUMS, BASS, LEAD, VOICE, PAD, KEYS, OTHER | `AUTO` | What the automatic mixer takes the track for |
 | `sounds` | list, 0 to 15 objects | empty | More sounds that a section can choose: see [Track sound](#track-sound) |
 | `lang` | EN, LA, JA, ES, KO, FR, DE, IT, PT, IPA | `EN` | The language of the words: English, Latin or Japanese |
+| `vowel` | WORDS, AH, EH, EE, OH, OO | `WORDS` | Sing on a vowel instead of the written words (`WORDS` sings the words, or `AH`, `EH`, `EE`, `OH`, `OO`). Written words are kept |
 | `wordsFrom` | whole number, -1 to 31 | -1 | The track whose words this track sings. -1 is its own |
 | `manyVoices` | object, or `null` | none | What the track makes of more than one note at a time, when it sings: see [More than one voice](#more-than-one-voice) |
 | `voiceOf` | whole number, -1 to 31 | -1 | The track whose echo or hum this one is. Its notes are made from the notes of that track. -1 is nobody's |
@@ -1262,6 +1263,7 @@ A scene says which pattern each track plays. The arrangement is a list of sectio
 | `bars` | whole number, 1 to 256 | required | The length of one pass, in bars |
 | `repeat` | whole number, 1 to 64 | 1 | How many times the section plays |
 | `pc` | list, 0 to 32 of -1 to 15 | empty | The sound that each track changes to at the start. 0 is its own, 1 to 15 the others, -1 no change |
+| `vowel` | list, 0 to 32 of , WORDS, AH, EH, EE, OH, OO | empty | Per-section vowel override for each track: empty inherits the track, `WORDS` sings the words here, or `AH`, `EH`, `EE`, `OH`, `OO` |
 | `transition` | object, or `null` | none | What happens at the end: see [Transition](#transition) |
 
 ### Transition

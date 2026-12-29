@@ -29,12 +29,64 @@ return ctx => {
   const labels = () => W.labels({ s: M.song, t, p: pi, tr: M.song.tracks[t], pat: pat() }).filter(l => l.top);
 
   // ---- drawing
-  const font = (c, on) => { c.font = (on ? '700 ' : '600 ') + size + 'px "Avenir Next", system-ui, sans-serif'; c.textBaseline = 'middle'; };
+  const vowelOf = () => (M.vowelAt ? M.vowelAt(M.song, t, ctx.k) : 'WORDS');
+  const font = (c, on, sz = size) => { c.font = (on ? '700 ' : '600 ') + sz + 'px "Avenir Next", system-ui, sans-serif'; c.textBaseline = 'middle'; };
   const draw = (c, wide) => {
-    const list = labels(), ns = pat().notes, on = new Set(ctx.sel());
+    const list = labels(), ns = pat().notes, on = new Set(ctx.sel()), vowel = vowelOf(), sungText = vowel !== 'WORDS' ? (M.VOWEL_TEXT?.[vowel] || vowel) : '';
     c.fillStyle = '#fff'; c.fillRect(0, 0, wide, H); c.fillStyle = '#c3c9c9'; c.fillRect(0, 0, wide, 1);
-    if (!list.some(l => l.txt)) {
+    if (!sungText && !list.some(l => l.txt)) {
       if (list.length) { font(c); c.fillStyle = '#555a60'; c.fillText(msg('voice-press-for-words'), x(at(ns[list[0].i])) + 3, H / 2); }
+      return;
+    }
+    if (sungText) {
+      const hasWords = list.some(l => l.txt && l.txt !== '-');
+      let started = false, afterBreath = false;
+      const ends = [-1, -1];
+      list.forEach((l, j) => {
+        const n = ns[l.i], X = x(at(n)) + 3, next = list[j + 1] ? x(at(ns[list[j + 1].i])) : wide, chosen = l.g.some(i => on.has(i));
+        c.fillStyle = ctx.col; c.fillRect(X - 1.5, 1, 1, 5);
+        if (l.txt === '_') {
+          afterBreath = true;
+          font(c, chosen);
+          c.fillStyle = '#1c1e21';
+          c.fillText('\u2019', X, H * 0.34);
+          return;
+        }
+        const explicitSlur = l.txt === '-'
+          || (hasWords && !l.txt && started && !afterBreath)
+          || (!l.txt && started && (((n.j || 0) & 4) || !!(n.slur && n.slur.some && n.slur.some(q => q.type === 'stop'))));
+        if (explicitSlur) {
+          c.fillStyle = '#8b9294';
+          c.fillRect(Math.max(X, ends[0] + 3), H * 0.34, Math.max(4, x(at(n) + n.l) - X - 3), 1.5);
+          return;
+        }
+        started = true; afterBreath = false;
+        const written = l.txt && l.txt !== '-' && l.txt !== '_' ? l.txt : '';
+        font(c, chosen);
+        const w = c.measureText(sungText).width;
+        if (written) {
+          const yTop = H * 0.32, yBot = H * 0.76;
+          if (chosen) { c.fillStyle = `color-mix(in srgb, ${ctx.col} 22%, #fff)`; c.beginPath(); c.roundRect(X - 2, yTop - size * 0.62, w + 4, size * 1.24, 3); c.fill(); }
+          c.fillStyle = '#1c1e21';
+          c.fillText(sungText, X, yTop);
+          ends[0] = X + w + 4;
+          font(c, false, Math.max(10, size - 2));
+          const ww = c.measureText(written).width;
+          if (X >= ends[1]) {
+            c.fillStyle = '#737a80';
+            c.fillText(written, X, yBot);
+            ends[1] = X + ww + 4;
+          }
+        } else {
+          const row = X >= ends[0] ? 0 : X >= ends[1] ? 1 : ends[0] <= ends[1] ? 0 : 1;
+          const alone = X + w + 4 <= next && X >= ends[0] && X >= ends[1], y = alone ? H / 2 : H * (row ? 0.75 : 0.32);
+          if (chosen) { c.fillStyle = `color-mix(in srgb, ${ctx.col} 22%, #fff)`; c.beginPath(); c.roundRect(X - 2, y - size * 0.72, w + 4, size * 1.44, 3); c.fill(); }
+          c.fillStyle = '#1c1e21';
+          c.fillText(sungText, X, y);
+          ends[row] = X + w + 4;
+          if (alone) ends[1 - row] = X + w + 4;
+        }
+      });
       return;
     }
     // (a word that the one before it reaches into goes on a second line)
@@ -147,7 +199,8 @@ return ctx => {
     const l = list.findLast(q => at(ns[q.i]) <= s + 0.2) || list[0];
     type(l ? l.i : -1);
   });
-  const head = h('span', { class: 'nec newh' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'typewords', title: msg('voice-word-tip'), onclick: () => type(ctx.sel()[0] ?? -1) }, msg('voice-words')));
+  const vNow = vowelOf(), vLbl = vNow !== 'WORDS' ? (M.VOWEL_TEXT?.[vNow] || vNow) : '';
+  const head = h('span', { class: 'nec newh' }, h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'typewords', title: msg('voice-word-tip'), 'aria-label': vLbl ? msg('voice-words') + ' (' + vLbl + ')' : msg('voice-words'), onclick: () => type(ctx.sel()[0] ?? -1) }, vLbl ? [h('b', null, msg('voice-words')), h('small', null, vLbl)] : msg('voice-words')));
   const lane = { H, el, head, draw, type };
   if (g.U.t === t || !front?.el.isConnected) front = lane;
   if (wanted >= 0) { const i = wanted; wanted = -1; requestAnimationFrame(() => { if (el.isConnected) type(i); }); }

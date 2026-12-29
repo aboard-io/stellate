@@ -122,7 +122,7 @@ function phrase(g, t) {
   const tr = S().tracks[t], sample = window.S88Audition.sung(), solo = sample.tracks[0];
   const section = window.S88DawLyrics.section(t) ?? g.U.k;
   const selected = tr.patterns[g.patAt(section, t)], pattern = selected?.notes.length ? selected : tr.patterns.find(p => p.notes.length);
-  Object.assign(solo, { patch: tr.patch, lang: tr.lang, mode: tr.mode });
+  Object.assign(solo, { patch: tr.patch, lang: tr.lang, vowel: M.vowelAt(S(), t, section), mode: tr.mode });
   sample.pron = S().pron;
   sample.tuning = S().tuning;
   if (pattern) {
@@ -173,6 +173,70 @@ async function listen(g, t) {
 }
 
 const openTips = new Set();
+const svg = (body, w = 18, h0 = 18, vb = '0 0 24 24') => h('span', { class: 'vp-ico', 'aria-hidden': 'true',
+  html: `<svg width="${w}" height="${h0}" viewBox="${vb}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${body}</svg>` });
+const path = d => svg(`<path d="${d}"/>`);
+// Register bar on a 3-line stave: high (Soprano) at top, low (Bass) at bottom.
+const rangeIcon = (y, len = 5) => svg(
+  `<path d="M4 6h16M4 12h16M4 18h16" opacity=".28" stroke-width="1.2"/>` +
+  `<rect x="6" y="${y}" width="12" height="${len}" rx="2" fill="currentColor" stroke="none"/>`, 18, 18);
+const ENGINE_ICONS = [
+  'M7 7h10v10H7zM9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4', // Chip
+  'M3 9c5-3 13-3 18 0M3 15c5 3 13 3 18 0M3 9v6M21 9v6', // Tube
+  'M5 10v4M9 6v12M13 9v6M17 5v14M20 10v4', // Grains
+  'M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12l-8-4.5M12 12v9', // Cube
+  'M6 7a2 2 0 1 0 0 .01M6 17a2 2 0 1 0 0 .01M18 12a2 2 0 1 0 0 .01M8 8l8 3M8 16l8-3', // Neural
+  'M9 17a2.5 2.5 0 1 1 0-.01V6l9-2v10a2.5 2.5 0 1 1 0-.01', // Sung
+  'M12 3a3.5 3.5 0 0 0-3.5 3.5v5a3.5 3.5 0 0 0 7 0v-5A3.5 3.5 0 0 0 12 3zM5 11a7 7 0 0 0 14 0M12 18v3', // Singer
+];
+const HARMONY_ICONS = [
+  'M5 12h14', // Unison
+  'M5 6h14M5 18h14', // Octaves
+  'M5 8h14M5 15h14', // Fifths
+  'M5 7h14M5 12h14M5 17h14', // Triad
+  'M5 5h14M5 12h14M5 19h14', // Spread
+];
+const STYLE_ICONS = [
+  'M4 17c4-11 12-11 16 0', // Classical
+  'M12 4v16M4 12h16M7 7l10 10M17 7L7 17', // Pop
+  'M5 12c2-3 5-3 7 0s5 3 7 0', // Intimate
+  'M4 16l6-9 4 5 6-8', // Belt
+  'M4 15c3 0 4-8 8-8s5 10 8 3', // Soul
+  'M13 3L5 14h6l-1 7 9-11h-6z', // Rock
+  'M4 16h5V9h6v7h5', // Tuned
+  'M4 15l5-5 4 3 7-7', // Country
+  'M4 12h16', // Flat
+  'M4 6h16v10H9l-5 4z', // Spoken
+];
+const choiceIcon = (q, value) => {
+  if (q.id === 'filter.type') {
+    const D = window.S88D;
+    return D?.filterIconSvg ? h('span', { class: 'vp-ico fb-ico', 'aria-hidden': 'true', html: D.filterIconSvg(value, 22, 16) }) : null;
+  }
+  if (q.id === 'voice.engine') return ENGINE_ICONS[value] ? path(ENGINE_ICONS[value]) : null;
+  if (q.id === 'voice.singer') return rangeIcon([3.5, 6, 8.5, 11.5, 14, 16.5][value] ?? 10);
+  if (q.id === 'voice.type') {
+    if (value < 4) return rangeIcon([16, 12, 8, 4][value]);
+    if (value === 4) return path('M5 6h14v12H5zM9 11h.01M15 11h.01M9 15h6'); // Robot
+    if (value === 5) return path('M4 9q4-3 8 0t8 0M4 15q4-3 8 0t8 0'); // Whisper
+    return null;
+  }
+  if (q.id === 'voice.harmony') return HARMONY_ICONS[value] ? path(HARMONY_ICONS[value]) : null;
+  if (q.id === 'voice.mixed') return value ? svg('<path d="M5 7h6M13 17h6" stroke-width="2.4"/><path d="M5 17h6M13 7h6" opacity=".25" stroke-width="1.4"/>') : svg('<path d="M5 12h6M13 12h6" stroke-width="2.4"/>');
+  if (q.id === 'voice.style') return STYLE_ICONS[value] ? path(STYLE_ICONS[value]) : null;
+  if (q.id === 'voice.vowel') {
+    const shapes = {
+      [-100]: '<ellipse cx="12" cy="12" rx="7" ry="2.2"/>', // Ee
+      [-50]: '<ellipse cx="12" cy="12" rx="6.5" ry="4"/>', // Eh
+      0: '<path d="M4 7h16M4 12h12M4 17h15"/>', // Words
+      50: '<ellipse cx="12" cy="12" rx="4.5" ry="5.5"/>', // Oh
+      100: '<circle cx="12" cy="12" r="3"/>', // Oo
+    };
+    return shapes[value] ? svg(shapes[value]) : null;
+  }
+  return null;
+};
+
 const panel = (g, t) => {
   const tr = S().tracks[t], p = tr.patch, ops = M.layers(p), k = ops.indexOf(M.singerOf(p) || ops.find(x => x?.type === 'VOICE'));
   const act = (id, a, merge) => { A.U.track = t; return g.act(id, a || {}, merge); };
@@ -191,14 +255,17 @@ const panel = (g, t) => {
       if (tip.hidden) openTips.delete(id); else openTips.add(id);
       e.currentTarget.setAttribute('aria-expanded', String(!tip.hidden));
     }, { class: 'vp-info', 'aria-label': label + '. ' + q.help, 'aria-expanded': String(!tip.hidden) });
-    const pick = ([value, text]) => button(id + '.' + value, text, q.help, () => {
-      if (value !== q.value) { set(value); g.paint(); }
-    }, { 'aria-pressed': String(value === q.value) });
+    const pick = ([value, text]) => {
+      const pic = choiceIcon(q, value);
+      return button(id + '.' + value, pic ? [pic, h('span', null, text)] : text, q.help, () => {
+        if (value !== q.value) { set(value); g.paint(); }
+      }, { 'aria-pressed': String(value === q.value) });
+    };
     const more = q.id === 'filter.type';
-    const field = q.choices ? h('div', { class: 'vp-pick', role: 'group', 'aria-label': label }, h('b', null, label),
+    const field = q.choices ? h('div', { class: 'vp-pick' + (more ? ' vp-filters' : ''), role: 'group', 'aria-label': label }, h('b', null, label),
       q.choices.filter(([v]) => !more || v < 7 || v === q.value).map(pick),
       more && h('details', null, h('summary', null, msg('vocal-more-filters')),
-        h('div', { class: 'vp-pick' }, q.choices.slice(7).filter(([v]) => v !== q.value).map(pick)))) :
+        h('div', { class: 'vp-pick vp-filters' }, q.choices.slice(7).filter(([v]) => v !== q.value).map(pick)))) :
       window.S88Controls.control({ ...q, label, id, k: q.args.key || q.id.split('.')[1], icon: ({
         Attack: 'attack', Decay: 'decay', Sustain: 'hold', Release: 'release', Resonance: 'edge', Cutoff: 'sweep',
         Pan: 'sides', Touch: 'touch', Level: 'level', Vowel: 'mouth', Air: 'breath', Breath: 'breath', Width: 'wide',

@@ -398,6 +398,7 @@ const playedSong = (/** @type {any} */ whole, live = false) => {
   }
   if (M.playFrozen) whole = M.playFrozen(whole);
   if (/** @type {any} */ (M).envPlayed) whole = /** @type {any} */ (M).envPlayed(whole); // (an envelope in beats: os/core/envelope-kinds.js)
+  if (M.vowelPlayed) whole = M.vowelPlayed(whole);
   const H = /** @type {any} */ (M).hosts;
   const tempo = window.S88Automation?.tempoLine(whole);
   if (tempo) whole = { ...whole, tempo };

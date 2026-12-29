@@ -9156,6 +9156,11 @@
     "section.unlink": [
       "section"
     ],
+    "section.vowel": [
+      "section",
+      "track",
+      "value"
+    ],
     "sel.all": [],
     "sel.arp": [
       "every",
@@ -10376,6 +10381,9 @@
     ],
     "track.vca": [
       "track",
+      "value"
+    ],
+    "track.vowel": [
       "value"
     ],
     "track.width": [

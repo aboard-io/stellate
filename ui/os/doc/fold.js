@@ -66,7 +66,10 @@ function fold(song, most = MAX) {
   const remove = b => {
     s.tracks.splice(b, 1);
     s.scenes.forEach(sc => { if (Array.isArray(sc.pats)) sc.pats.splice(b, 1); });
-    s.sections.forEach(x => { if (Array.isArray(x.pc)) { x.pc.splice(b, 1); while (x.pc.length && x.pc[x.pc.length - 1] < 0) x.pc.pop(); if (!x.pc.length) delete x.pc; } });
+    s.sections.forEach(x => {
+      if (Array.isArray(x.pc)) { x.pc.splice(b, 1); while (x.pc.length && x.pc[x.pc.length - 1] < 0) x.pc.pop(); if (!x.pc.length) delete x.pc; }
+      if (Array.isArray(x.vowel)) { x.vowel.splice(b, 1); while (x.vowel.length && !x.vowel[x.vowel.length - 1]) x.vowel.pop(); if (!x.vowel.length) delete x.vowel; }
+    });
     if (s.remix && s.remix.target != null) { if (s.remix.target === b) s.remix.target = -1; else if (s.remix.target > b) s.remix.target--; }
     if (s.band) {
       if (Array.isArray(s.band.members)) s.band.members = s.band.members.map((/** @type {number} */ t) => t === b ? -1 : t > b ? t - 1 : t);
