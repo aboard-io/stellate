@@ -276,7 +276,13 @@ body.canvas-inside #daw .za-f[data-place="lab:handwriting"] > .za-in { position:
   #daw .bar.small .fb { margin-inline-start: 3px }
   #daw .bar.small .lcd { margin-inline-end: 0 }
 }
-@media (max-width: 370px) { #daw .bar.small .lcd .pos { font-size: 12px; padding: 0 !important } }
+/* a phone has room for the bar, with the beat under it */
+@media (max-width: 425px) {
+  #daw .bar.small .lcd .pos { font-size: 0; line-height: 0; padding: 0 !important; flex-direction: column; align-items: center; justify-content: center }
+  #daw .bar.small .lcd .pos::before { content: attr(data-bar); font-size: 13px; line-height: 17px }
+  #daw .bar.small .lcd .pos::after { content: attr(data-beat); font-size: 11px; line-height: 13px }
+}
+@media (max-width: 370px) { #daw .bar.small .lcd .pos::before { font-size: 11px } }
 /* the narrowest phones: the bar that plays is on the ruler */
 @media (max-width: 345px) { #daw .bar.small [data-k=view] { font-size: 12px; padding-inline: 0 !important } #daw .bar { padding: 0; gap: 0 } #daw .bar .lcd { width: 0; flex: none; overflow: hidden; visibility: hidden } }
 

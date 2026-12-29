@@ -46,7 +46,7 @@ struct Vespers final : Unit {
     void start(const NoteOn&) override {}
     // which keys are down in this block
     void look(const Block& b, int count) {
-        bool was = false; for (int i = 0; i < 4; ++i) was = was || last[i] != 0; uint32_t d[4] = {}; const double exact = 69 + 12 * s88m::log2(std::max(1., b.hz) / 440); if (b.held) note = std::clamp(int(std::lround(exact)), 0, 127); pulled = exact - std::lround(exact);
+        bool was = false; for (int i = 0; i < 4; ++i) was = was || last[i] != 0; uint32_t d[4] = {}; const double exact = 69 + 12 * s88m::log2(std::max(1., b.hz) / 440); if (b.held) note = std::clamp(int(std::lround(exact)), 0, 127); pulled = exact - double(std::lround(exact));
         if (b.song.struck != nullptr) {
             for (int i = 0; i < 4; ++i) d[i] = b.song.struck->down[i];
             for (int q = 0; q < b.song.struck->n; ++q) { const auto& s = b.song.struck->now[q]; if (s.at >= b.song.at + count && s.note >= 0) d[s.note >> 5 & 3] &= ~(1u << (s.note & 31)); }
@@ -65,10 +65,10 @@ struct Vespers final : Unit {
         float strings[BLOCK] = {}, mid[BLOCK] = {}, high[BLOCK] = {};
         // (a slider goes to where it is in some five milliseconds, and in a line from sample to sample)
         const float target[LEVELS] = { in[Strings16], in[Strings8], in[Strings4], in[Men], in[Women], in[Through], in[Ensemble], in[Volume], in[Speak] }; float go[LEVELS]; const float ease_ = fresh ? 1.f : float(1 - s88m::exp(-count / (.0025 * sr)));
-        for (int i = 0; i < LEVELS; ++i) { float to = level[i] + (target[i] - level[i]) * ease_; if (std::fabs(to - target[i]) < 1e-5f) to = target[i]; if (fresh) level[i] = to; go[i] = (to - level[i]) / count; }
-        const auto up_ = [&](int i) { return std::max(level[i], level[i] + go[i] * count); }; const bool sung = up_(3) > 0 || up_(4) > 0 || up_(5) > 0;
+        for (int i = 0; i < LEVELS; ++i) { float to = level[i] + (target[i] - level[i]) * ease_; if (std::fabs(to - target[i]) < 1e-5f) to = target[i]; if (fresh) level[i] = to; go[i] = (to - level[i]) / float(count); }
+        const auto up_ = [&](int i) { return std::max(level[i], level[i] + go[i] * float(count)); }; const bool sung = up_(3) > 0 || up_(4) > 0 || up_(5) > 0;
         for (int q = 0; q < lives;) {
-            const int k = live[q], pc = k % 12, oct = k / 12; const float from = key[k], to = down[k] ? 1.f : 0.f; float next = from + (to - from) * (down[k] ? std::min(1.f, up * eager[k]) : off); if (!down[k] && next < 3e-5f) next = 0; const float by = (next - from) / count; key[k] = next;
+            const int k = live[q], pc = k % 12, oct = k / 12; const float from = key[k], to = down[k] ? 1.f : 0.f; float next = from + (to - from) * (down[k] ? std::min(1.f, up * eager[k]) : off); if (!down[k] && next < 3e-5f) next = 0; const float by = (next - from) / float(count); key[k] = next;
             // (key 12 is the clock's own C. An octave up is one bit further along the same counter)
             const float one = float(1 / (double(step_[pc]) / Lanes::WHOLE));
             // (above its 32 bits the counter goes on counting its own turns, and those are the octaves under it)
@@ -77,7 +77,7 @@ struct Vespers final : Unit {
              float e = from; const bool want4 = up_(2) > 0 || sung, want16 = up_(0) > 0;
             for (int i = 0; i < count; ++i) {
                 p8 += s8; p4 += s4; p16 += s16_; e += by; const float a = thin8 > 0 ? thin8 * saw(p8, v8) * e : 0, c = want4 && thin > 0 ? thin * saw(p4, v4) * e : 0, d = want16 && thin16 > 0 ? thin16 * saw(p16, v16) * e : 0;
-                strings[i] += (level[1] + go[1] * i) * a + (level[2] + go[2] * i) * c + (level[0] + go[0] * i) * d; mid[i] += a; high[i] += c;
+                strings[i] += (level[1] + go[1] * float(i)) * a + (level[2] + go[2] * float(i)) * c + (level[0] + go[0] * float(i)) * d; mid[i] += a; high[i] += c;
             }
             if (next <= 0 && !down[k]) live[q] = live[--lives]; else ++q;
         }
@@ -89,13 +89,13 @@ struct Vespers final : Unit {
         const double cutTo = step(1 / (TWO_PI * in[Tone]), sr); if (fresh) cut_ = cutTo; const double cutBy = (cut_ + (cutTo - cut_) * ease_ - cut_) / count, bass = step(1 / (TWO_PI * 120), sr), band = step(1 / (TWO_PI * 9000), sr), hissing = step(1 / (TWO_PI * 5200), sr), rate = in[EnsembleRate]; double by[3]; for (int q = 0; q < 3; ++q) { const double ph = q / 3., ms = 5.2 + 1.55 * round_(t * .63 * rate + ph) + .24 * round_(t * 5.9 * rate + ph), to = ms * .001 * sr; if (fresh) now[q] = to; by[q] = std::clamp((to - now[q]) / count, -.2, .2); } fresh = false;
         float feed[Bands::N] = {}, got[Bands::N], got2[Bands::N]; for (Bands* q : { &ring, &ears, &ears2, &slats, &slats2 }) q->calm(); loudest = 0;
         for (int i = 0; i < count; ++i) {
-            cut_ += cutBy; const double cut = cut_; const float speak = said ? level[8] + go[8] * i : 0.f, men = level[3] + go[3] * i, women = level[4] + go[4] * i, through = level[5] + go[5] * i, wet = level[6] + go[6] * i; const double volume = .42 * (level[7] + go[7] * i);
+            cut_ += cutBy; const double cut = cut_; const float speak = said ? level[8] + go[8] * float(i) : 0.f, men = level[3] + go[3] * float(i), women = level[4] + go[4] * float(i), through = level[5] + go[5] * float(i), wet = level[6] + go[6] * float(i); const double volume = .42 * (level[7] + go[7] * float(i));
             bright1 += (strings[i] - bright1) * cut; bright2 += (bright1 - bright2) * cut; low += (bright2 - low) * bass; double x = bright2 - low;
             if (men > 0 || women > 0) { const float a = mid[i] * men * 4.2f, c = high[i] * women * 4.2f; for (int q = 0; q < 4; ++q) { feed[q] = a * RING[q]; feed[4 + q] = c * RING[q]; } for (int q = 8; q < Bands::N; ++q) feed[q] = 0; ring.run(feed, got); for (int q = 0; q < 8; ++q) x += (q & 1 ? -1 : 1) * got[q]; }
             if (said) { const float m = micIn[i]; for (float& q : feed) q = m; ears.run(feed, got); ears2.run(got, got2); for (int q = 0; q < SHUTTERS; ++q) { const float a = std::fabs(got2[q]); heard[q] += (a - heard[q]) * (a > heard[q] ? fast : slow); } }
             if (through > 0 || said) {
-                const float air = float(draw()) * breath * std::min(1.f, .4f + .2f * keys) * (held ? 1.f : 0.f), c = (mid[i] + .6f * high[i]) * .8f + air; for (float& q : feed) q = c; slats.run(feed, got); slats2.run(got, got2); float s = 0;
-                for (int q = 0; q < SHUTTERS; ++q) { const float to = stand[q] * (1 - speak) + speak * std::min(2.5f, 9 * heard[q]); open[q] += (to - open[q]) * slow; s += (q & 1 ? -3.4f : 3.4f) * got2[q] * open[q] * (1 + .12f * q); } x += through * s;
+                const float air = float(draw()) * breath * std::min(1.f, .4f + .2f * float(keys)) * (held ? 1.f : 0.f), c = (mid[i] + .6f * high[i]) * .8f + air; for (float& q : feed) q = c; slats.run(feed, got); slats2.run(got, got2); float s = 0;
+                for (int q = 0; q < SHUTTERS; ++q) { const float to = stand[q] * (1 - speak) + speak * std::min(2.5f, 9 * heard[q]); open[q] += (to - open[q]) * slow; s += (q & 1 ? -3.4f : 3.4f) * got2[q] * open[q] * (1 + .12f * float(q)); } x += through * s;
                 // what is too high for the shutters goes straight through while a key is down: an S, a T
                 if (said) { const double m = micIn[i]; keyed += ((held ? 1. : 0.) - keyed) * slow; hiss1 += (m - hiss1) * hissing; const double a = m - hiss1; hiss2 += (a - hiss2) * hissing; x += 1.6 * keyed * through * speak * (a - hiss2); }
             }
@@ -104,7 +104,7 @@ struct Vespers final : Unit {
             L[i] = float(1.4 * soft(volume * l / 1.4)); R[i] = float(1.4 * soft(volume * r / 1.4)); loudest = std::max(loudest, std::fabs(L[i]));
         }
         for (double* q : { &bright1, &bright2, &low, &darkS, &darkS2 }) if (std::fabs(*q) < 1e-18) *q = 0; for (int q = 0; q < SHUTTERS; ++q) shown[q] = up_(5) > 0 || said ? open[q] : stand[q];
-        for (int i = 0; i < LEVELS; ++i) level[i] += go[i] * count; fresh = false; for (double* q : { &hiss1, &hiss2, &keyed }) if (std::fabs(*q) < 1e-18) *q = 0;
+        for (int i = 0; i < LEVELS; ++i) level[i] += go[i] * float(count); fresh = false; for (double* q : { &hiss1, &hiss2, &keyed }) if (std::fabs(*q) < 1e-18) *q = 0;
         for (float& x : micIn) x = 0; // (heard once: a short block does not leave its end for the next)
         at = 0; ready = count; quiet = lives == 0 ? quiet + count / sr : 0;
     }

@@ -3245,14 +3245,26 @@
       "name",
       "lock"
     ],
+    "chalk.paste": [
+      "strokes",
+      "at",
+      "up",
+      "track"
+    ],
     "chalk.remove": [
       "list",
+      "from",
+      "to",
+      "pad",
+      "all",
       "track"
     ],
     "chalk.rub": [
       "path",
       "wide",
       "high",
+      "whole",
+      "all",
       "track"
     ],
     "chalk.save": [
@@ -5479,6 +5491,12 @@
     "groove.save": [
       "value"
     ],
+    "hand.duplicate": [
+      "track",
+      "at",
+      "y",
+      "name"
+    ],
     "hand.lane": [
       "target",
       "what",
@@ -5492,6 +5510,16 @@
       "pattern",
       "track"
     ],
+    "hand.place": [
+      "at",
+      "y",
+      "track"
+    ],
+    "hand.rub": [
+      "path",
+      "radius",
+      "track"
+    ],
     "hand.set": [
       "key",
       "value",
@@ -5500,7 +5528,8 @@
     "hand.use": [
       "preset",
       "track",
-      "fresh"
+      "fresh",
+      "name"
     ],
     "hand.wipe": [
       "track"
@@ -5509,7 +5538,8 @@
       "strokes",
       "beats",
       "fresh",
-      "track"
+      "track",
+      "name"
     ],
     "hear.add": [
       "made"
@@ -9373,6 +9403,37 @@
     "step.velocity": [
       "step",
       "velocity"
+    ],
+    "sticky.amount": [
+      "track",
+      "i",
+      "amount"
+    ],
+    "sticky.change": [
+      "track",
+      "i",
+      "id"
+    ],
+    "sticky.move": [
+      "track",
+      "i",
+      "bar"
+    ],
+    "sticky.put": [
+      "track",
+      "id",
+      "bar",
+      "beats",
+      "amount"
+    ],
+    "sticky.remove": [
+      "track",
+      "i"
+    ],
+    "sticky.size": [
+      "track",
+      "i",
+      "beats"
     ],
     "stoats.keep": [
       "scene"

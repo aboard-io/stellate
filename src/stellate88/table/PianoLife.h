@@ -130,7 +130,7 @@ public:
         }
         for (int i = 0; i <= many; ++i) {
             const auto k = uint8_t((first - LOW + i * 17) % KEYS);
-            waits(b, { k, k, k, 10, 1.5f / std::max(.01f, often(w)), .4f, .33f, .21f + 4.55f * i * i / (many * many) });
+            waits(b, { k, k, k, 10, 1.5f / std::max(.01f, often(w)), .4f, .33f, .21f + 4.55f * float(i) * float(i) / (float(many * many)) });
         }
     }
     // Work reaching each plate falls with distance across the case.

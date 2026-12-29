@@ -19,7 +19,8 @@ void require(bool ok, const char* message) {
 Scale scaleOf(const Json& j) {
     Scale s;
     for (const auto& c : j["scale"].items()) {
-        Tone t;
+        Tone t{};
+        t.lineno = -1;
         t.cents = c.num(-1);
         t.floatValue = 1 + t.cents / 1200;
         t.type = Tone::kToneCents;

@@ -391,16 +391,16 @@ static bool triplet(double D) { return std::fabs(D * 4 - std::round(D * 4)) > 1e
 // Where a written place falls, in sixteenths from its track's start: the song's swing, and the track's own shuffle, which holds
 // back every second sixteenth. One rule for a note's start, its end and the lanes, and no place overtakes another: with both the
 // second sixteenth is held back no further than half way to the next. A triplet is played as it is written
-bool Engine::even(const Track& tr) const { return tr.seq.swing ? tr.seq.swing == .5 : (cur->song.swing == 50 && tr.shuffle == 0) || triplet(tr.stepSize()); }
+bool Engine::even(const Track& tr) const { return tr.seq.swing != 0 ? tr.seq.swing == .5 : (cur->song.swing == 50 && tr.shuffle == 0) || triplet(tr.stepSize()); }
 double Engine::swayed(const Track& tr, double at) const {
-    if (tr.seq.swing) {
+    if (tr.seq.swing != 0) {
         const double pair = 2 * tr.stepSize();
         const double u = at - pair * std::floor(at / pair);
         return at + (tr.seq.swing * 2 - 1) * std::min(u, pair - u);
     }
     return swayedAt(at, cur->song.swing, cur->song.swingDiv, tr.shuffle);
 }
-double Engine::place(const Track& tr, double at) const { return even(tr) || (!tr.seq.swing && onThird(at)) ? at : swayed(tr, at); }
+double Engine::place(const Track& tr, double at) const { return even(tr) || (tr.seq.swing == 0 && onThird(at)) ? at : swayed(tr, at); }
 
 // the other way: what was written, for it to fall here (a note played live, as it is recorded)
 double Engine::writtenAt(int t, double pos) const {
@@ -408,7 +408,7 @@ double Engine::writtenAt(int t, double pos) const {
     const double at = pos - trk[size_t(t)].origin - tr.groove / 100 * 0.5;
     if (even(tr)) return at;
     // The ends of a clock pair (or a song beat) stay where they are.
-    const double span = tr.seq.swing ? 2 * tr.stepSize() : 4;
+    const double span = tr.seq.swing != 0 ? 2 * tr.stepSize() : 4;
     double lo = std::floor(at / span) * span, hi = lo + span;
     for (int i = 0; i < 48; ++i) { const double mid = (lo + hi) / 2; (swayed(tr, mid) <= at ? lo : hi) = mid; }
     return hi;
@@ -593,8 +593,8 @@ void Engine::scheduleStep(int t, long k) {
     // a lane on the sound itself is what this step's notes are struck with: a player a little early (HUMAN, or as written) has
     // changed his hand by then, so the step lands with its first note
     if (step < 0 || !plays) return;
-    const auto& lanes = tr.patterns[size_t(pat)].lanes;
-    if (std::none_of(lanes.begin(), lanes.end(), [](const LaneDef& l) { return l.on && l.dst == LD_DEST && padMutePad(l.dest) < 0; })) return;
+    const auto& patternLanes = tr.patterns[size_t(pat)].lanes;
+    if (std::none_of(patternLanes.begin(), patternLanes.end(), [](const LaneDef& l) { return l.on && l.dst == LD_DEST && padMutePad(l.dest) < 0; })) return;
     double first = pend[step].pos;
     for (int i = step + 1; i < numPending; ++i) if ((pend[i].type & 7) == ev::ON && pend[i].t == t) first = std::min(first, pend[i].pos);
     pend[step].len += float(pend[step].pos - first);

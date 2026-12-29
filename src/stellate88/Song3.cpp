@@ -60,13 +60,13 @@ int laneValue(const LaneDef& l, int local, int pass, int len) {
     return l.vals[size_t(local)];
 }
 
-int Song::sectionAt(long bar, long& into) const {
+int Song::sectionAt(long barIndex, long& into) const {
     into = 0;
     if (sections.empty() || sectionStart.size() != sections.size() + 1) return -1;
     const long total = std::max(1, sectionStart.back());
-    bar = ((bar % total) + total) % total;
+    barIndex = ((barIndex % total) + total) % total;
     for (size_t i = 0; i < sections.size(); ++i)
-        if (bar < sectionStart[i + 1]) { into = bar - sectionStart[i]; return int(i); }
+        if (barIndex < sectionStart[i + 1]) { into = barIndex - sectionStart[i]; return int(i); }
     return int(sections.size()) - 1;
 }
 

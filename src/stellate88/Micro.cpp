@@ -1319,15 +1319,15 @@ void Machine::decode() {
         case DCUBIC: case DTAP: x.p = &L[in.b]; break;
         case DWRITE: x.p = &L[in.d]; break;
         case NATIVE: x.p = N[int(in.imm)].get(); x.x[0] = R[in.a + 1]; x.x[1] = R[in.d + 1]; x.k = &K[in.b]; break;
-        case BVCO: for (const Ins* p = whole; p < whole + idx; ++p) x.n += p->op == BVCO; x.p = &edges[x.n]; x.x[0] = R[(q >> 4) & 15]; x.x[1] = R[(q >> 8) & 15]; x.x[2] = R[(q >> 12) & 15]; break;
-        case BCLEAN: for (const Ins* p = whole; p < whole + idx; ++p) x.n += p->op == BCLEAN; x.p = &clean[x.n]; break;
+        case BVCO: for (const Ins* p = whole; p < whole + idx; ++p) if (p->op == BVCO) ++x.n; x.p = &edges[x.n]; x.x[0] = R[(q >> 4) & 15]; x.x[1] = R[(q >> 8) & 15]; x.x[2] = R[(q >> 12) & 15]; break;
+        case BCLEAN: for (const Ins* p = whole; p < whole + idx; ++p) if (p->op == BCLEAN) ++x.n; x.p = &clean[x.n]; break;
         case BSTEP: x.x[0] = R[q & 15]; x.x[1] = R[(q >> 4) & 15]; break;
         case BFOLD: case BSH: case BLPG: x.x[0] = R[q & 15]; break;
         case DLOOP: case BCOMB: x.p = &L[q & 3]; x.x[0] = R[(q >> 4) & 15]; break;
         case BPOLES: x.x[2] = R[(q >> 8) & 15]; [[fallthrough]];
         case BLADDER: for (const Ins* p = whole; p < whole + idx; ++p) x.n += p->op == BLADDER || p->op == BPOLES; x.p = &ends[x.n]; [[fallthrough]];
         case BPHASER: case BRING: case BSVF: case BDIODE: x.x[0] = R[q & 15]; x.x[1] = R[(q >> 4) & 15];
-            if (in.op == BRING) for (const Ins* p = whole; p < whole + idx; ++p) x.n += p->op == BRING;
+            if (in.op == BRING) for (const Ins* p = whole; p < whole + idx; ++p) if (p->op == BRING) ++x.n;
             break;
         case TREAD: x.p = &pr.tables[size_t(q & 3)]; break;
         case BUP: case BDOWN: { // (spec 74) a rate but x2: its memory
@@ -3522,8 +3522,10 @@ bool Machine::process(const float* inL, const float* inR, float* outL, float* ou
     return false;
 }
 
+#ifdef __clang__
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: what it is told, and what stands still, bit for bit
+#endif
 // what the machine is told, kept: whether it is as it was
 bool Machine::tell(const float (&p)[NKNOB], double bpm, double pos16, double inc16) {
     Nap::Told t {};
@@ -3536,10 +3538,14 @@ bool Machine::tell(const float (&p)[NKNOB], double bpm, double pos16, double inc
     nap->told = t;
     return same;
 }
+#ifdef __clang__
 #pragma clang diagnostic pop
+#endif
 
+#ifdef __clang__
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: what it is told, and what stands still, bit for bit
+#endif
 // N samples asleep: what goes on by itself, unless it stands still and nothing it is told has changed
 void Machine::restFor(int n, const float (&p)[NKNOB], double bpm, double pos16, double inc16) {
     Nap& a = *nap;
@@ -3567,7 +3573,9 @@ void Machine::restFor(int n, const float (&p)[NKNOB], double bpm, double pos16, 
     for (int i = 0; i < NBQ && a.still; ++i) for (int c = 0; c < 2; ++c) a.still = a.still && Q[i].z1[c] == a.q[i].z1[c] && Q[i].z2[c] == a.q[i].z2[c] && Q[i].b0 == a.q[i].b0 && Q[i].a1 == a.q[i].a1 && Q[i].a2 == a.q[i].a2;
     for (size_t i = 0; i < a.v.size() && a.still; ++i) a.still = vst[i] == a.v[i];
 }
+#ifdef __clang__
 #pragma clang diagnostic pop
+#endif
 
 void MachineQuad::reserveLive() {
     for (int v = 0; v < 4; ++v) {

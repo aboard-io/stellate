@@ -317,8 +317,7 @@ void inRun(Brass& S, const Ctl& c, int was, const wind::Touch& u) {
 // WHAT HANDS HAVE DONE TO IT (Deeds.h). The player has tuned the horn to the note, above; now the tubing is as the hand has it. The
 // trip round is longer or shorter by what the slide, the water and a part taken off make of it. The lips keep hold of a resonance while the
 // slide moves under them, as a player does who smears; a new note takes the resonance nearest to what is written.
-void handled(Brass& S, const Deeds& d, bool first, double boreHz, double lr0, double size, double target, bool fresh) {
-    const HornDef& H = *S.h;
+void handled(Brass& S, const Deeds& d, bool first, double, double lr0, double size, double target, bool fresh) {
     const double whole = S.dT + NSEC * NLD, keep = std::clamp(double(d.keep), .12, 1.);
     double trip = whole;
     if (d.slide >= 0) trip *= s88m::pow(2.0, (double(d.slide) - S.vSemis) / 12);

@@ -44,7 +44,7 @@ struct Pails {
     /** N pails now: what is in the line stays, spread over them */
     void count(int m) {
         m = std::clamp(m, 4, MOST); if (m == n) return; float old[MOST]; for (int i = 0; i < n; ++i) old[i] = pail[(at + i) % n];
-        for (int i = 0; i < m; ++i) { const double x = double(i) * n / m; const int k = int(x); const float f = float(x - k); pail[i] = old[k] + (old[std::min(n - 1, k + 1)] - old[k]) * f; }
+        for (int i = 0; i < m; ++i) { const double position = double(i) * n / m; const int k = int(position); const float f = float(position - k); pail[i] = old[k] + (old[std::min(n - 1, k + 1)] - old[k]) * f; }
         n = m; at = 0;
     }
     /** a tick every PERIOD samples from here */
@@ -112,7 +112,7 @@ struct Brigade : Unit {
         // the two meters, each a little slower to fall than to rise, and alike: but the second hears what the first did a time round later
         auto gain = [](double m, double k) { return s88m::exp(k * s88m::log(m + .01)); }; const double nI = gain(meterIn, -squeeze.v), nO = gain(meterOut, squeeze.v); dIn = (nI - cIn) / c.n; dOut = (nO - cOut) / c.n; if (f) { cIn = nI; cOut = nO; dIn = dOut = 0; }
         // the second line: so much of a period behind, and so many milliseconds, swaying
-        sway += in[SwayHz] * c.n / sr; sway -= std::floor(sway); place.set(in[Place], f); apart.set(in[Apart], f); const double far = place.run(by(.12)) * T + apart.run(by(.12)) * .001 * sr, moved = far * (1 + .5 * in[Sway] * std::min(1., 1.1 / (1 + .01 * far)) * sine(sway));
+        sway += in[SwayHz] * float(c.n) / sr; sway -= std::floor(sway); place.set(in[Place], f); apart.set(in[Apart], f); const double far = place.run(by(.12)) * T + apart.run(by(.12)) * .001 * sr, moved = far * (1 + .5 * in[Sway] * std::min(1., 1.1 / (1 + .01 * far)) * sine(sway));
         const double top = std::min(.2 * TAU, std::max(3 * W, 2.2 / std::max(1., .18 * moved))); b.filters(top); const double runs = std::max(2., moved - 2 * b.late(W) / W);
         const int nb = std::clamp(int(runs * 2.5), 6, 512); if (f || b.n > 4 * runs || b.n < 1.4 * runs) b.count(nb); b.clock(runs / (b.n + .5)); second.set(in[Second], f);
         a.calm(); b.calm(); for (Lead* q : { &dc, &dcB }) if (!(std::fabs(q->s) < 1e4) || std::fabs(q->s) < 1e-18) q->s = 0;

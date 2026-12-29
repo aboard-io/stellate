@@ -36,7 +36,7 @@ struct Walk {
     bool written[NK + NBQ] = {};
     std::vector<uint8_t> down;  // it runs at a rate down: some chunks have no sample for it
 
-    Walk(const Prog& prog, bool heard) : p(prog), keyHeard(heard), out(prog.code.size(), 0), region(prog.code.size(), -1), wrote(prog.code.size(), 0), down(prog.code.size(), 0), scalars(prog.code.size()), blocks(prog.code.size()) {
+    Walk(const Prog& prog, bool heard) : p(prog), keyHeard(heard), out(prog.code.size(), 0), region(prog.code.size(), -1), wrote(prog.code.size(), 0), scalars(prog.code.size()), blocks(prog.code.size()), down(prog.code.size(), 0) {
         int at = -1, rd[48], wr[24], nr = 0, nw = 0, brd[8], bwr[2];
         bool slow = false;
         for (size_t i = 0; i < p.code.size(); ++i) {
@@ -414,7 +414,7 @@ Rest plan(const Prog& p, bool keyHeard) {
     for (int x = 0; x < NBQ * 2; ++x) if (usedQ[x] && !(head.q[x] & goes)) r.q.push_back(uint8_t(x));
     for (int x = 0; x < NLINE; ++x) if (usedL[x] && !(head.l[x] & goes)) r.lines.push_back(uint8_t(x));
     // (the spectra are all put to sleep or none: one that goes on by itself keeps the program awake)
-    if (r.frames) for (size_t i = 0; i < n; ++i) if (isFrameOp(p.code[i].op) && p.code[i].op != CONV && keep[i]) { r.can = false; r.why = t.own[i] ? t.own[i] : W_CONST; }
+    if (r.frames) for (size_t i = 0; i < n; ++i) if (isFrameOp(p.code[i].op) && p.code[i].op != CONV && keep[i]) { r.can = false; r.why = t.own[i] ? t.own[i] : uint8_t(W_CONST); }
     return r;
 }
 } // namespace

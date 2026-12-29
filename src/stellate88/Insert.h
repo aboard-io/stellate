@@ -210,7 +210,7 @@ private:
     AdvanceNotice* noticeMade = nullptr; // (the same one, as the thread that made it knows it)
     double sr = 48000;
     int type = INS_OFF;
-    float wet = 0, gateEnv = 1;
+    float wet = 0;
     lab::Dry labDry;
     float labGain=0, labCut=0;
     int labClock[4]{};

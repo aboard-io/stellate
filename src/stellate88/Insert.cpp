@@ -16,16 +16,6 @@
 
 namespace s88 {
 
-namespace {
-inline float softClip(float x) {
-    if (x > 3) return 1;
-    if (x < -3) return -1;
-    return x * (27 + x * x) / (27 + 9 * x * x);
-}
-inline double rateBeats(float idx) { return RATE_SYNC_BEATS[std::clamp(int(std::lround(idx)), 0, numRateSync - 1)]; }
-inline int16_t toRing(float x) { return int16_t(std::lround(clampf(std::isfinite(x) ? x : 0.f, -1.99f, 1.99f) * 16384)); } // +-2 full scale
-} // namespace
-
 void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPack) {
     sr = rate;
     ringOk = withRing; ringLazy = lazyRing; packLazy = lazyPack;
@@ -486,7 +476,7 @@ void InsertProc::pack(const InsertSlot& s, float* L, float* R, int n, const Cloc
 }
 void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink) {
     const float* p = s.p;
-    PackSet* const pks = this->pks && this->pks->has(PackSet::programOf(type)) ? this->pks.get() : nullptr; // (null: not made yet, and it is dry)
+    PackSet* const activePack = this->pks && this->pks->has(PackSet::programOf(type)) ? this->pks.get() : nullptr; // (null: not made yet, and it is dry)
     switch (type) {
     case INS_USER: user(s, L, R, n, clk, target, wk, c, tapSink); return;
 #define LAB(id,name,n,price,matrix,block) case INS_##id:
@@ -494,7 +484,7 @@ void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Cl
 #undef LAB
         lib(s, L, R, n, c, target, wk, tapSink); return;
     case INS_LAUGH:
-        if (pks) pks->doom.process(type, p, L, R, n, c, target, wet);
+        if (activePack) activePack->doom.process(type, p, L, R, n, c, target, wet);
         return;
     default: return;
     }
@@ -548,7 +538,7 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
         const auto* offset=isLab(s.type) ? libs[i]->mixOffset() : nullptr;
         const float *dl = libs[i]->lateDry(0), *dr = libs[i]->lateDry(1);
         const float gain=retiring?labGain:s.gain;
-        if (!asleep && std::fabs(gain) > 1e-6f) { const float g = float(s88m::pow(10.0, double(gain) / 20)); for (int j = 0; j < m; ++j) { tw[0][j] *= g; tw[1][j] *= g; } } // (spec 74: the preset's trim)
+        if (!asleep && std::fabs(gain) > 1e-6f) { const float scale = float(s88m::pow(10.0, double(gain) / 20)); for (int j = 0; j < m; ++j) { tw[0][j] *= scale; tw[1][j] *= scale; } } // (spec 74: the preset's trim)
         for (int j = 0; j < m; ++j) {
             const float goal=offset && !asleep ? clampf(target+offset[j],0,1) : target;
             wet += (goal - wet) * wk;
@@ -805,7 +795,7 @@ struct InsertNative final : mc::Native {
         s.mode = mode;
         for (int q = 0; q < std::max(16, insertKnobs(t)); ++q) s.p[q] = insertUnset(t, q);
         // Studio studies expose the four front controls of one lab.
-        if (t == INS_VERBLAB) s.p[4] = mode * 100.f / 11;
+        if (t == INS_VERBLAB) s.p[4] = float(mode) * 100.f / 11;
         ip.prepare(rate, true, true, true); // (what its own type runs on, and no more)
         ip.provisionRing(t);
         ip.provisionPack(t);

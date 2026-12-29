@@ -100,7 +100,7 @@ public:
         for (int i = 0; i < MOST; ++i) {
             slide(b.pin[i], std::clamp(b.home[i] + b.pull[i], 22.f, 100.f), swift, w.dt);
             if (b.waiting[i]>0) {
-                if (w.running && w.reflex().strength) {
+                if (w.running && w.reflex().strength != 0) {
                     if (std::fabs(b.pin[i].is-b.home[i]-b.pull[i])<=.38f) {
                         if (!w.silent) pluck(i,b.waiting[i],w.dial(D::HARD)*.01f);
                         b.waiting[i]=0;
@@ -539,6 +539,7 @@ private:
 
     // a place d samples up from the bridge: how fast the string moves there, and a push on it
     struct Spot { float *up, *down; size_t a, b; float f, g; };
+    using Thing::spot;
     Spot spot(float* m, const String& q, float d) const {
         const bool low = d < q.near;
         const float far = low ? q.near - d : q.whole - d, here = std::max(0.f, low ? d : d - q.near), f = std::floor(std::max(0.f, far)), g = std::floor(here);

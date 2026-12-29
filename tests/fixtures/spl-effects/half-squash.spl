@@ -1,0 +1,37 @@
+# @title Half Squash
+# @factory 19
+# @icon fx:COMPRESSOR
+# @about Lower Threshold on a bass. Only the top half of the wave folds down, which adds an octave's worth of bite.
+effect "HALF SQUASH"
+  about "A compressor with no memory. It squeezes one half of the wave and leaves the other alone."
+  knob THRESHOLD = 50
+  knob RATIO = 60
+  knob FLIP = 0
+  knob LEVEL = 50
+  knob MIX = 100
+  faceplate "Half Squash"
+  meter level
+  signal buzz
+  scope wave 16 ms
+  control THRESHOLD "Threshold" linear -48 0 "dB" "Choose where the squeeze begins."
+  control RATIO "Ratio" exp 1 20 "x" "Squeeze harder above the threshold."
+  switch FLIP "Flip" "Squeeze the bottom half of the wave."
+  control LEVEL "Level" linear -12 12 "dB" "Match the loudness."
+  control MIX "Mix" linear 0 100 "%" "Blend with the original."
+  picture transfer
+  handle THRESHOLD across
+  let edge = fromDb(scaled(THRESHOLD))
+  let way = 1 - 2 * floor(FLIP + 0.5)
+  let slope = 1 / scaled(RATIO)
+  let gain = fromDb(scaled(LEVEL))
+  let drain = 1 - exp(-75 / sr)
+  for x in stereo
+    state offset = 0
+    let up = x * way
+    let folded = min(up, edge) + max(0, up - edge) * slope
+    # The lopsided wave has a steady offset. Take it out.
+    offset = offset + (folded - offset) * drain
+    let wet = (folded - offset) * way * gain
+    x = x + (wet - x) * MIX
+  end
+end

@@ -1,0 +1,70 @@
+# @title Pitch Ring
+# @factory 17
+# @icon fx:RING MOD
+# @about Play one note at a time. The sine follows your pitch, so the clang stays in tune up and down the keyboard.
+effect "PITCH RING"
+  about "Listens for the note, then rings it against a sine tuned from what it heard."
+  knob PITCH = 75
+  knob RING = 100
+  knob GATE = 25
+  knob SPEED = 60
+  knob FOCUS = 40
+  knob WIDTH = 0
+  knob MIX = 60
+  faceplate "Pitch Ring"
+  meter level
+  signal buzz
+  scope wave 24 ms
+  control PITCH "Pitch" linear -24 24 "st" "Tune the sine from the note it hears."
+  control RING "Ring" linear 0 100 "%" "At 0% you hear the sine alone. At 100% it multiplies the input."
+  control GATE "Gate" linear -70 -10 "dB" "Hold the last pitch below this level."
+  control SPEED "Speed" exp 1 200 "Hz" "Set how fast the sine slides to a new note."
+  control FOCUS "Focus" exp 200 4000 "Hz" "Ignore overtones above this frequency while listening."
+  control WIDTH "Width" linear 0 100 "%" "Turn the two sides' sines apart."
+  control MIX "Mix" linear 0 100 "%" "Blend with the original."
+  mark PITCH 50 "Same"
+  mark PITCH 75 "Octave"
+  state low1 = 0
+  state low2 = 0
+  state low3 = 0
+  state floor1 = 0
+  state before = 0
+  state armed = 0
+  state count = 0
+  state heard = 220
+  state hz = 220
+  state level = 0
+  state phase = 0
+
+  # Keep the fundamental, then time the gap between one rise through zero and the next.
+  let input = (left + right) * 0.5
+  let soft = 1 - exp(0 - 6.283185307179586 * scaled(FOCUS) / sr)
+  low1 = low1 + (input - low1) * soft
+  low2 = low2 + (low1 - low2) * soft
+  low3 = low3 + (low2 - low3) * soft
+  floor1 = floor1 + (low3 - floor1) * (180 / sr)
+  let x = low3 - floor1
+  level = max(abs(x), level * exp(-1 / (0.05 * sr)))
+  count = count + 1
+  if x < 0 - level * 0.3
+    armed = 1
+  end
+  if x >= 0 and before < 0 and armed > 0.5
+    let gap = count - 1 + before / (before - x)
+    if level > fromDb(scaled(GATE)) and gap > sr / 3000 and gap < sr / 35
+      heard = sr / gap
+    end
+    count = x / (x - before)
+    armed = 0
+  end
+  before = x
+  hz = hz + (heard - hz) * (1 - exp(0 - 6.283185307179586 * scaled(SPEED) / sr))
+  phase = phase + hz * pow(2, scaled(PITCH) / 12) / sr
+  phase = phase - floor(phase)
+  let carrierL = sinTurns(phase)
+  let carrierR = sinTurns(phase + 0.25 * WIDTH)
+  let wetL = carrierL * (level + (left * 1.4 - level) * RING)
+  let wetR = carrierR * (level + (right * 1.4 - level) * RING)
+  left = left + (wetL - left) * MIX
+  right = right + (wetR - right) * MIX
+end

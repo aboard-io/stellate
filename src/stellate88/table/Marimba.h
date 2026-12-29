@@ -257,7 +257,7 @@ public:
         std::fill_n(b.dent, BARS, uint8_t(0));
     }
     static constexpr float BLANK_FRACTION = .75f, BRASS_WALL = .049375f;
-    void fails(World& w, const Blow&, int level) override {
+    void fails(World&, const Blow&, int level) override {
         if (!b.rack) {
             b.fall[0] = DOWN;
             if (level == CRUSHED) b.strain = .24f;
@@ -285,7 +285,7 @@ public:
         if (sung(w)) return; // (played beside it, not on it)
         const auto& r=w.reflex();
         note = home(note);
-        if (r.strength) {
+        if (r.strength != 0) {
             if (r.waits(.82f)) return;
             how*=r.returnStroke();
             if (std::fabs(r.aim)>.46f && r.age>.5f*r.bar)
@@ -454,7 +454,7 @@ public:
             const float x = hears * std::clamp(0.5f * (in.l[0][i] + in.r[0][i]) + near[size_t(i)], -2.f, 2.f);
             float hum[1] = { 0 };
             if (hums || std::fabs(x) > 1e-6f) { hums = true; wood.free(nullptr, 0); const unit::Real e = x; wood.step(&e, 1, hum, 1, false); }
-            const float f = (w.reflex().strength ? .85f*shafts.tick(at) : 0) + 0.2f * frame.tick(at) + 0.3f * air.tick(at, 0.8f * x) + 0.3f * hum[0] + 0.12f * (brass[0].tick(at) + brass[1].tick(at));
+            const float f = (w.reflex().strength != 0 ? .85f*shafts.tick(at) : 0) + 0.2f * frame.tick(at) + 0.3f * air.tick(at, 0.8f * x) + 0.3f * hum[0] + 0.12f * (brass[0].tick(at) + brass[1].tick(at));
             const bool flown = w.flying();
             const auto held = [flown](float z) { if (flown) return z; const float a = std::fabs(z); return a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z); };
             out.l[0][i] = held((l + f) * gain); out.r[0][i] = held((r + f) * gain);

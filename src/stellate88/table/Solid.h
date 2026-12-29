@@ -40,7 +40,7 @@ struct Solid {
 
     // A hollow member has less stock than its collision envelope.
     float grams = 0;
-    Solid weighed(float g) const { Solid s = *this; s.grams = g; return s; }
+    Solid weighed(float g) const { Solid heavy = *this; heavy.grams = g; return heavy; }
     float mass(Of of) const { return grams > 0 ? grams : volume() * made(of).dense; }
 
     // cubic cm
