@@ -7343,6 +7343,10 @@
       "to"
     ],
     "pattern.duplicate": [],
+    "pattern.key": [
+      "pattern",
+      "copy"
+    ],
     "pattern.launch": [
       "pattern"
     ],
@@ -8018,6 +8022,7 @@
       "face",
       "horn",
       "insert",
+      "lab",
       "track"
     ],
     "room.adjust": [

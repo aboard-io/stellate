@@ -55,7 +55,12 @@ async function machineShot(p,type) {
     return A.tabletop().things.at(-1).slot;
   },type);
   await p.waitForFunction(slot => window.S88RoomDesk?.laid.get(slot)?.panel?.trace,slot);
-  await p.evaluate(slot => window.S88C.exec('room.look',{ at:'near',slot }),slot);
+  // (from in front and a little to the side: the whole of it, with what moves on its top)
+  await p.evaluate(() => {
+    const { state } = window.S88Table.page.room;
+    Object.assign(state,{ follow:false,goal:null });
+    state.view = { ...state.view,x:0,y:0,h:95,d:130,yaw:.35,pitch:.3,lens:1.6 };
+  });
 }
 const one = async () => {
   let p = null; for (let x; (x = todo.shift());) try {
