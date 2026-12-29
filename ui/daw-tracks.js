@@ -9,9 +9,8 @@ const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 // ======================================================================= how loud a fader is, and what it says
 /** a fader goes finely near the top and quickly at the bottom, as one of a desk does. up: 0 to 100, level: as the song keeps it */
-// Unity (100) leaves the same headroom on the desk and in Arrange.
-const LAW = 2.2, TOP = 127;
-const toLevel = up => Math.round(TOP * (up / 100) ** LAW * 100) / 100, toUp = level => 100 * (clamp(level, 0, TOP) / TOP) ** (1 / LAW);
+const LAW = 2.2;
+const toLevel = up => Math.round(100 * (up / 100) ** LAW * 100) / 100, toUp = level => 100 * (clamp(level, 0, 100) / 100) ** (1 / LAW);
 /** is it a loudness, whose fader goes by toUp? A drum's in its kit is one too */
 const isLevel = at => /^((tracks|buses)\.\d+(\.kit\.\d+\.strip)?\.level|master)$/.test(at);
 const dbText = level => level > 0.02 ? Units.db(20 * Math.log10(level / 100), { places: 1 }).replace('-', '−') : msg('track-silent');

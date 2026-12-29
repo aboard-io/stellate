@@ -815,7 +815,13 @@ A.standSyncRule = (was, song, ops) => {
   let next = song.tracks[rt].host.state, changedTable = false;
   // Direct placement already chose the bindings. Deletion still has to
   // clean up after cable and sequencer indices have been remapped.
-  if (next !== wasTable && !removed.length && !fromWas.includes(-1)) return null;
+  if (next !== wasTable && !removed.length && !fromWas.includes(-1)) {
+    return song.tracks.flatMap((/** @type {any} */ tr, /** @type {number} */ t) => {
+      const x = tr.stands >= 0 && T.at(next,tr.stands), prev = x && T.at(wasTable,x.slot);
+      if (!prev || prev.kind !== x.kind || ![SPEAKER,SYNTH].includes(x.kind) || T.value(prev,'LEVEL') === T.value(x,'LEVEL')) return [];
+      return [O.set(['tracks',t,'level'],Math.min(100,T.value(x,'LEVEL') * 2))];
+    });
+  }
   const counts = new Map(), occupied = new Set();
   for (let i = 0; i < was.tracks.length; ++i) {
     const slot = slotAt(was,i);
@@ -939,6 +945,9 @@ A.standSyncRule = (was, song, ops) => {
         changedTable = true;
       }
       if (detached || tr.host?.id === ID) extraOps.push(...seatTrack(song,t,wasSlot,next));
+    } else if ([SPEAKER,SYNTH].includes(curThing.kind) && wasTr.level !== tr.level && tr.stands === wasSlot) {
+      next = T.acts.set(next,{slot:wasSlot,key:'LEVEL',value:tr.level / 2},T.loop(song));
+      changedTable = true;
     }
   }
   if (!changedTable && !extraOps.length) return null;

@@ -115,7 +115,14 @@ function cards(tab) {
   if (!id) {
     const t = U.t, tr = s.tracks[t];
     if (tab === 'mods' && moves(t)) return mover(t);
-    if (tab !== 'effects') return [...instrument(t), tab === 'sound' && W.S88DawLoops(g)].filter(Boolean);
+    if (tab !== 'effects') {
+      const body = tr.stands >= 0 && A.standOf(t);
+      const list = body && W.S88Hosts.params(s,t).filter(p => p.roomSlot === body.slot).map(p =>
+        K(nice(p.name), ['room',body.slot,p.key], { value:p.value, def:p.def,
+          format:v => W.S88Tabletop.shown(p.dial,v),
+          set:(value,id) => act('room.set',{slot:body.slot,key:p.key,value},id) }));
+      return [...instrument(t), list?.length && { id:'roombody'+t, name:body.name, sections:[{ list }] }, tab === 'sound' && W.S88DawLoops(g)].filter(Boolean);
+    }
     return [labs({ t }), ...effects({ t }, tr.inserts), Z.eq(t), channel('t' + t, nice(tr.name), { t }, ['tracks', t], tr, color(t)), ...tr.mode === 3 ? g.padEffects(t, U.pad) : []];
   }
   if (id === 'master') {

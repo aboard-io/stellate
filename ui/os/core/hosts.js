@@ -133,7 +133,11 @@ const main = (song, t) => {
   }));
 };
 const params = (/** @type {any} */ s, /** @type {number} */ t) =>
-  main(s, t).concat(panelParams(s, t));
+  main(s, t).concat(panelParams(s, t), roomParams(s, t));
+const roomParams = (/** @type {any} */ s, /** @type {number} */ t) => {
+  const slot = s.tracks[t]?.stands;
+  return slot >= 0 && s.tracks[t].host?.id !== 'builder' ? get('stand')?.params({ slot, patch:true }, s) || [] : [];
+};
 
 // Resolve a typed name at the command boundary. Stored bindings use only the id.
 const knob = (/** @type {any} */ song, /** @type {number} */ t, /** @type {string} */ key) =>
@@ -373,6 +377,8 @@ const releaseOps = (song, t, key) => {
 };
 /** knob KEY to VALUE (in its own units) @param {any} song @param {number} t @param {string} key @param {number} value */
 const setOps = (song, t, key, value) => {
+  if (roomParams(song,t).some((/** @type {any} */ p) => p.key === key))
+    return get('stand').setOps(song,t,key,value);
   const a = at(song, t); if (!a) return { ops: [], error: 'No instrument' };
   if (a.kind === 'studio') {
     if (a.def.setOps) return a.def.setOps(song, t, key, value);
@@ -576,7 +582,7 @@ const studios = (song, current = song === (M() || {}).song, map = new Map()) => 
         return { ...pat, ...(own ? { mangles: [], subs: [] } : {}), ...(mine || {}), notes, lanes: lanesFor(pat.lanes, d).concat((mine && mine.lanes) || []) };
       });
       const x = { ...q, patterns, cur: tr.cur, div: own ? 1 : tr.div, groove: own ? 0 : tr.groove, human: own ? 0 : tr.human, clock: tr.clock, snap: tr.snap, follow: own ? 'OFF' : tr.follow, solo: tr.solo, mute: tr.mute || q.mute ? 1 : 0, out: out0,
-        level: bus ? q.level : clamp(q.level * scale, 0, h.id === 'tabletop' || h.id === 'stand' ? 127 : 100), pan: bus ? q.pan : clamp(q.pan + tr.pan, -100, 100), midiCh: tr.midiCh, vid: k ? 0 : tr.vid };
+        level: bus ? q.level : clamp(q.level * scale, 0, 100), pan: bus ? q.pan : clamp(q.pan + tr.pan, -100, 100), midiCh: tr.midiCh, vid: k ? 0 : tr.vid };
       if (bus) x.sends = []; else if (!own) { x.sends = tr.sends; x.eq = tr.eq; }
       x.inserts = ins(q.inserts && q.inserts.length ? q.inserts : b.group ? [] : tr.inserts);
       if (q.patch && q.patch.n9Input) x.patch = { ...q.patch, n9Input: q.patch.n9Input.flatMap((/** @type {any[]} */ r) => (r[0] < idx.length ? [[idx[r[0]], ...r.slice(1)]] : [])) };

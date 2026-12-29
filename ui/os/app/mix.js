@@ -10,7 +10,7 @@ const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.flo
 const HS = () => /** @type {any} */ (window).S88Hosts;
 const noStudio = (/** @type {any} */ a) => { const d = HS().get(a.id); return !d || !d.build ? 'No studio called ' + a.id : a.preset && !d.presets().some((/** @type {any} */ p) => p.name === a.preset) ? 'No sound called ' + a.preset : ''; };
 const noKnob = (/** @type {any} */ song, /** @type {any} */ a) => {
-  if (!HS().at(song, a.t)) return 'This track has no studio or rack as its instrument';
+  if (!HS().at(song, a.t) && !(song.tracks[a.t]?.stands >= 0)) return 'This track has no studio or rack as its instrument';
   return a.key && !HS().knob(song, a.t, a.key) ? 'No knob called ' + a.key : '';
 };
 const T = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => c.s.tracks[a.t];

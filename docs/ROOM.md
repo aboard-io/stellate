@@ -91,7 +91,7 @@ The top bar offers Arrange, Room, Canvas and Map. Switching views keeps the sele
   other track stands at a loudspeaker on a stand (kind `speaker`) and keeps its own sound, untouched.
 - Like stands with like, in this order: drums, mallets, brass, winds, keys, guitars, strings, voices, machines. Up to six metres of them
   stand in one shallow arc. More stand in staggered rows, the machines in front.
-- The desk uses the song's faders. Unity is 100 with headroom up to 127. A seated instrument starts at 50% LOUD or LEVEL. The pair follows each player's fader and returns on the Room channel.
+- The desk uses the song's faders. Unity is at the top (100). A seated instrument starts at 50% LOUD or LEVEL. The pair follows each player's fader and returns on the Room channel.
 
 The Room holds 64 things. Run `S88_ENGINE_DIR=build/engine node tools/room-steady.mjs` to check loudness, peaks and Direct playback across the GM programs and shipped songs.
 

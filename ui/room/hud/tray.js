@@ -705,7 +705,7 @@ function mixStrips(tableState, song, A) {
         const tr = tracks[t];
         if (seen.has(t) || !tr) continue;
         seen.add(t);
-        const lv = clamp(tr.level ?? 80, 0, 127);
+        const lv = clamp(tr.level ?? 80, 0, 100);
         strips.push({
           id: 'tr:' + t, label: tr.name || ('Track ' + (t + 1)), track: t,
           level: lv, mute: Boolean(tr.mute), solo: Boolean(tr.solo),
@@ -717,7 +717,7 @@ function mixStrips(tableState, song, A) {
   const hostTrack = tracks.findIndex(tr => tr?.host?.id === 'tabletop');
   const hostTr = hostTrack >= 0 ? tracks[hostTrack] : undefined;
   if (hostTrack >= 0 && hostTr && !seen.has(hostTrack)) {
-    const lv = clamp(hostTr.level ?? 80, 0, 127);
+    const lv = clamp(hostTr.level ?? 80, 0, 100);
     strips.push({
       id: 'tr:' + hostTrack, label: hostTr.name || 'Room track', track: hostTrack,
       level: lv, mute: Boolean(hostTr.mute), solo: Boolean(hostTr.solo),
@@ -1110,7 +1110,7 @@ function layout(state, viewport, T, C, starts, extras = {}) {
       const slideW = hasTrackBtns ? innerW - btnW * 2 - gap * 2 : innerW;
       return {
         ...st, x: pad, y, w: innerW, h: rowH,
-        slide: { id: st.id, name: st.label, shown: st.shown, value: st.level, min: 0, max: st.track < 0 ? 200 : 127, def: st.track < 0 ? 100 : 80, x: pad, y, w: slideW, h: rowH },
+        slide: { id: st.id, name: st.label, shown: st.shown, value: st.level, min: 0, max: st.track < 0 ? 200 : 100, def: st.track < 0 ? 100 : 80, x: pad, y, w: slideW, h: rowH },
         muteBtn: hasTrackBtns ? { id: 'mute:' + st.track, label: 'Mute', on: st.mute, x: pad + slideW + gap, y: y + 5, w: btnW, h: MIN_TARGET } : null,
         soloBtn: hasTrackBtns ? { id: 'solo:' + st.track, label: 'Solo', on: st.solo, x: pad + slideW + gap * 2 + btnW, y: y + 5, w: btnW, h: MIN_TARGET } : null,
       };

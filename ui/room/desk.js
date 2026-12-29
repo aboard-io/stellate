@@ -32,7 +32,7 @@ function board(cabinet, wide, pose) {
     },
     fader(x, z, cap, command, args, value, def) {
       add('slider', x, z, .82, cap, 'Level', command, args, value, def,
-        { travel: 13, max: 127, up: mixer.toUp, down: mixer.toLevel, format: mixer.dbText });
+        { travel: 13, up: mixer.toUp, down: mixer.toLevel, format: mixer.dbText });
     }
   };
 }
