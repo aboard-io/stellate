@@ -14,9 +14,9 @@ const loadDrums = () => {
   return FitDrums({ wasmBinary: drumsWasm });
 };
 /** a worker without a thread (lazy-loads s88fit-drums.wasm only when a drum job is opened) */
-export const port = (onDrums = null) => {
-  const ready = Fit({ wasmBinary: wasm }).then(m => answers(m, () => { onDrums?.(); return loadDrums(); }));
-  return { ask: async (what, m = {}) => (await ready)[what](m), close() {} };
+export const port = ({ onDrums, onFit } = {}) => {
+  const worker = answers(() => { onFit?.(); return Fit({ wasmBinary: wasm }); }, () => { onDrums?.(); return loadDrums(); });
+  return { ask: async (what, m = {}) => worker[what](m), close() {} };
 };
 export const catalog = J.catalog(JSON.parse(readFileSync(ui + 'presets/patches.json', 'utf8')));
 export function named(name) {

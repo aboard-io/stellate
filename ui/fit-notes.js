@@ -68,7 +68,7 @@ function segmentNotes(x, sr, { range = 45, minS = 0.25 } = {}) {
 
 // ---- pitch: YIN (de Cheveigne and Kawahara 2002), its difference function by FFT
 /** f0 of x[at .. at + 2W) by YIN: { f0, ap } (ap the aperiodicity, 0 a pure tone, near 1 noise), f0 0 when none. */
-function yin(x, at, W, sr, fmin = 40, fmax = 2000, thresh = 0.15) {
+function yin(x, at, W, sr, fmin = 40, fmax = 2000, thresh = 0.15, struck = false) {
   const N = 2 * W, M = pow2(2 * N);
   const ar = new Float64Array(M), ai = new Float64Array(M), br = new Float64Array(M), bi = new Float64Array(M);
   for (let j = 0; j < N; ++j) { const s = x[at + j] || 0; br[j] = s; if (j < W) ar[j] = s; }
@@ -92,7 +92,7 @@ function yin(x, at, W, sr, fmin = 40, fmax = 2000, thresh = 0.15) {
   for (let t = lo; t <= hi; ++t) if (c[t] < thresh) { while (t + 1 <= hi && c[t + 1] < c[t]) ++t; best = t; break; }
   if (best < 0) { best = lo; for (let t = lo; t <= hi; ++t) if (c[t] < c[best]) best = t; }
   // Beating modes on a struck skin can lift c[T] slightly past thresh so the search locks onto 2T or 3T.
-  for (const div of [3, 2]) {
+  if (struck) for (const div of [3, 2]) {
     const t0 = Math.round(best / div);
     if (t0 < lo + 2) continue;
     let m = t0;
@@ -157,12 +157,20 @@ function flats(x, from, to) {
 function judge(x, sr, note) {
   const { start, end } = note, len = end - start, dt = Math.max(1, Math.round(sr * 0.01)) / sr, lv = levels(x, sr, start, end);
   const top = maxOf(lv, -200), peak = lv.indexOf(top), said = { ...note, key: note.key ?? null, cents: 0, level: top, sustained: false, why: '' };
+  // Held, or dying away: what is struck or plucked is loudest at once and has fallen half a second on; what is blown or
+  // bowed takes its time to begin, or stays.
+  const riseIdx = lv.findIndex(v => v > top - 3), rise = riseIdx < 0 ? 0 : riseIdx * dt;
+  const from = Math.min(0.6, len * 0.4), tail = lv.slice(Math.floor(from / dt), Math.floor(Math.min(1.1, len * 0.7) / dt));
+  const late = tail.length ? median(tail) - top : -100;
+  said.rise = rise;
+  said.drop = Math.max(0, -late);
+  said.sustained = len > 0.3 && (late > -3 || rise > 0.25);
   // The pitch: six looks through the body of the note, the surest first.
   const W = Math.round(0.05 * sr), looks = [];
   for (let i = 0; i < 6; ++i) {
     const at = Math.round((start + 0.06 + Math.min(1.2, len * 0.7) * i / 6) * sr);
     if (at + 2 * W > x.length || at + 2 * W > (end + 0.05) * sr) break;
-    const r = yin(x, at, W, sr, 26, 4400);
+    const r = yin(x, at, W, sr, 26, 4400, 0.15, !said.sustained && rise < 0.08);
     if (r.f0 > 25) looks.push(r);
   }
   const sure = looks.filter(r => r.ap < 0.25), midis = (sure.length ? sure : looks).map(r => 69 + 12 * Math.log2(r.f0 / 440));
@@ -174,14 +182,6 @@ function judge(x, sr, note) {
   said.sure = sure.length / Math.max(1, looks.length);
   if (midis.length && note.key == null) said.key = Math.round(m);
   if (said.key != null && midis.length) said.cents = Math.round(100 * (m - said.key));
-  // Held, or dying away: what is struck or plucked is loudest at once and has fallen half a second on; what is blown or
-  // bowed takes its time to begin, or stays.
-  const riseIdx = lv.findIndex(v => v > top - 3), rise = riseIdx < 0 ? 0 : riseIdx * dt;
-  const from = Math.min(0.6, len * 0.4), tail = lv.slice(Math.floor(from / dt), Math.floor(Math.min(1.1, len * 0.7) / dt));
-  const late = tail.length ? median(tail) - top : -100;
-  said.rise = rise;
-  said.drop = Math.max(0, -late);
-  said.sustained = len > 0.3 && (late > -3 || rise > 0.25);
   // A struck drumhead drops monotonically from sharp to its resting pitch: one hit, not two notes.
   const falling = !said.sustained && rise < 0.08 && settled && diffs.length >= 3
     && diffs.every(d => d > -0.9 && d < 5.5) && diffs[0] > 0.5 && diffs[0] >= diffs[diffs.length - 1] + 0.4;

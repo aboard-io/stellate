@@ -110,7 +110,7 @@ void harmonics(const std::vector<double>& P, int N, double sr, double f0, int ma
     const int span = f0 / bin < 10 ? std::max(1, int(f0 / bin / 2) - 1) : 4;
     sc.amp.clear();
     for (int h = 1; h <= maxH && h * f0 / bin < top; ++h) {
-        const int k0 = int(std::lround(h * f0 / bin));
+        const int k0 = std::max(1, int(std::lround(h * f0 / bin)));
         int pk = k0;
         for (int k = std::max(1, k0 - 2); k <= k0 + 2; ++k) if (P[size_t(k)] > P[size_t(pk)]) pk = k;
         const double l = s88m::log(P[size_t(pk - 1)] + 1e-30);
@@ -417,8 +417,9 @@ Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, 
         const size_t pEnd = std::min(len, size_t(std::lround((ta + 0.36) * sr)));
         const size_t wStart = pEnd > pStart + size_t(0.06 * sr) ? pStart : std::min(len, size_t(std::lround((ta + 0.06) * sr)));
         const size_t wLen = len > wStart ? std::min(len - wStart, size_t(std::lround(0.22 * sr))) : 0;
-        const int NL = cheap ? 16384 : 32768;
         if (wLen < 256) return F;
+        // At 96/192 kHz the 220 ms window outgrows the cheap/full FFT respectively.
+        const int NL = std::max(cheap ? 16384 : 32768, pow2(double(wLen)));
         {
             Scratch::Plan& pl = getPlan(sc, NL, sr);
             sc.fftBuf.assign(size_t(NL), 0.0);
@@ -440,6 +441,7 @@ Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, 
         const auto peakHz = [&](const std::vector<double>& P, int N, double fLo, double fHi) {
             const int kLo = std::max(1, int(std::floor(fLo * N / sr)));
             const int kHi = std::min(N / 2 - 2, int(std::ceil(fHi * N / sr)));
+            if (kLo > kHi) return 0.0;
             int pk = kLo;
             for (int k = kLo + 1; k <= kHi; ++k) if (P[size_t(k)] > P[size_t(pk)]) pk = k;
             const double l = s88m::log(P[size_t(std::max(0, pk - 1))] + 1e-30);
@@ -450,6 +452,7 @@ Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, 
             return (pk + off) * sr / N;
         };
         const double fBody = peakHz(PL, NL, f0nom * s88m::pow(2.0, -180.0 / 1200.0), std::min(sr * 0.45, f0nom * s88m::pow(2.0, 280.0 / 1200.0)));
+        if (fBody <= 0) return F;
         F.cents = 1200.0 * s88m::log2(std::max(20.0, fBody) / f0nom);
         F.f0 = f0nom * s88m::pow(2.0, F.cents / 1200.0);
         F.wideCents = F.cents;

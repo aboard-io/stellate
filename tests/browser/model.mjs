@@ -14,11 +14,11 @@ if (shots) await mkdir(shots, { recursive: true });
 const { x } = await record(named('Nylon guitar'), [45, 50, 55, 59, 64], { pos: 104, posY: 34, damp: 66, snap: 30 });
 const file = { name: 'Attic secret.wav', mimeType: 'audio/wav', buffer: Buffer.from(writeWav(48000, x)) };
 // (the browser's own throttling reaches the page and not its workers: they are made to wait as long again, three times over)
-const line = 'const value = (await ready)[ask](rest);';
+const line = 'const value = await worker[ask](rest);';
 const there = slow ? await serve(join(root, 'ui'), (path, data) => {
   if (!/fit-worker\.js$/.test(path)) return data;
   assert.ok(String(data).includes(line));
-  return Buffer.from(String(data).replace(line, `await ready; const t0 = performance.now(); ${line} for (const end = performance.now() + ${slow - 1} * (performance.now() - t0); performance.now() < end;);`));
+  return Buffer.from(String(data).replace(line, `const t0 = performance.now(); ${line} for (const end = performance.now() + ${slow - 1} * (performance.now() - t0); performance.now() < end;);`));
 }) : null;
 const safari = process.env.BROWSER === 'webkit';
 const browser = await (safari ? webkit.launch() : chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }));

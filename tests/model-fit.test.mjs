@@ -88,6 +88,11 @@ const kept = N.held(notes);
 assert.equal(kept.length, 1);
 assert.ok(notes[kept[0]].key > 45 && notes[kept[0]].key < 64);
 assert.deepEqual(N.held(notes.slice(0, 2)), []);
+// A strong second harmonic on a sustained reed is not a beating drumhead.
+for (const [name, keys] of [['Shehnai', [84, 85, 86]], ['Melodic tom', [45, 50, 55, 60]]]) {
+  const rec = await recordEngine(named(name).patch, keys, { dur: 1, gap: 2 });
+  assert.deepEqual(N.find(rec.x, R).filter(n => !n.why).map(n => n.key), keys, name);
+}
 ok('five notes are found where they begin, at their pitch; hiss and clipping are named, one note is kept back');
 
 // which instrument it is: the models themselves (rendered by the shipped engine), and wrong-instrument confidence guard
@@ -114,6 +119,9 @@ ok('five notes are found where they begin, at their pitch; hiss and clipping are
       assert.equal(said[0].name, name, name + ' first guess (got ' + said[0].name + ')');
     assert.ok(Math.abs(said.reduce((s, q) => s + q.p, 0) - 1) < 1e-6);
   }
+  const high = await recordEngine(named('Cornett').patch, [79, 83, 86], { dur: 1.1, gap: 1.6, vels: [76, 76, 76] });
+  const [first] = await guess(high.x, N.find(high.x, R).filter(n => !n.why));
+  assert.ok(first.name === 'Cornett' || first.p < J.SURE, 'high cornett was confidently misidentified');
   // Wrong / removed instruments (including Fretless bass against Finger bass) must never exceed 70% confidence.
   for (const [name, keys] of [['Fretless bass', [36, 41, 45]], ['Fretless bass', [36, 40, 43, 47]], ['Taiko', [41, 45, 48, 52]], ['Slap bass', [36, 41, 45]], ['Muted guitar', [50, 55, 60, 64]]]) {
     const rec = await recordEngine(patchOf(name), keys, { dur: 1.1, gap: 1.6 });
@@ -171,7 +179,7 @@ ok('the search finds a known guitar again, guards held-out notes, and stops when
 // for all five newly qualified models, plus lazy drum module loading and wrong-instrument refusal
 {
   let drumLoads = 0;
-  const gp = port(() => { ++drumLoads; }), names = catalog.map(m => m.name);
+  const gp = port({ onDrums: () => { ++drumLoads; } }), names = catalog.map(m => m.name);
   globalThis.window = globalThis;
   require('../ui/model.js');
   const patchWith = (model, set) => {
@@ -188,6 +196,11 @@ ok('the search finds a known guitar again, guards held-out notes, and stops when
   const cor = named('Cornett');
   await gp.ask('open', { job: J.job(cor, [{ key: 64, level: -10, start: 0, end: 1.1 }], []), recordings: [new Float32Array(R)] });
   assert.equal(drumLoads, 0, 'non-drum job must not load s88fit-drums.wasm');
+  let mainLoads = 0;
+  const drumsOnly = port({ onFit: () => { ++mainLoads; } });
+  await drumsOnly.ask('open', { job: J.job(named('Melodic tom'), [{ key: 50, level: -10, start: 0, end: 1 }]), recordings: [new Float32Array(R)] });
+  assert.equal(mainLoads, 0, 'drum job must not load s88fit.wasm');
+  drumsOnly.close();
 
   // Strict shipped-engine parity (<= 0.5 dB) and unseen-note recovery (<= 1.5 dB per band, <= 5 cents) on all 5 new models.
   // The two unseen keys never enter the recording, guess, or search.
@@ -288,6 +301,9 @@ try {
     assert.notEqual(cold.features[0].ref.cents, nd.features[0].ref.cents, 'drum flag selects drum features');
     const sw = native('score-wav', cJob, [], tmp);
     assert.ok(sw.fit < 1e-9, `score-wav on identical tom WAVs should be 0, got ${sw.fit}`);
+    // A 220 ms body window is 42240 samples at 192 kHz, larger than a 32768-point FFT.
+    const high = native('features', { ...cJob, sr: 192000, notes: [{ ...cJob.notes[0], ref: undefined }] }, [], tmp);
+    assert.ok(high[0].model.ok && Math.abs(high[0].model.cents) < 50);
   }
 } finally { rmSync(tmp, { recursive: true }); }
 ok('the browser and the native fitter agree to the six figures printed, and native drum cache + score-wav are exact');

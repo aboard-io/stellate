@@ -120,7 +120,7 @@ function guess(heard, allowed = null, net = (ready ||= unpack(root.S88FitGuessNe
   const raw = softmax(can.map(q => sums[q.c] * scale));
   let p = raw;
   if (allowed && can.length < net.names.length) {
-    // Out-of-catalog classes (e.g. Fretless bass) keep their mass in the full network so a rejected instrument never claims >70% certainty.
+    // Out-of-catalog classes (e.g. Fretless bass) keep their mass in the full network to reduce confidence in the remaining choices.
     const full = softmax(Array.from(sums, s => s * scale));
     const mass = can.reduce((s, q) => s + full[q.c], 0);
     if (mass < 1) p = raw.map(v => mass * v + (1 - mass) / can.length);

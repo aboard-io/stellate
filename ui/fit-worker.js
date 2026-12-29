@@ -14,9 +14,6 @@ function single(fit) {
   const text = p => JSON.parse(fit.UTF8ToString(p));
   const put = (values, at = room(values.length * 8)) => { fit.HEAPF64.set(values, at >> 3); return at; };
   return {
-    /** the notes of a whole recording (ui/fit-notes.js) */
-    find: ({ samples, rate }) => globalThis.S88FitNotes.find(samples, rate),
-    guess,
     open({ job, recordings }) {
       const json = JSON.stringify(job), n = fit.lengthBytesUTF8(json) + 1, at = fit._malloc(n);
       fit.stringToUTF8(json, at, n);
@@ -75,16 +72,15 @@ function single(fit) {
     }
   };
 }
-/** Route non-drum jobs to the main module and drum jobs to the lazy drum module when provided. */
-function answers(fit, getDrums = null) {
-  const base = single(fit);
-  let drums = null, active = base;
-  const loadDrums = () => (drums ||= Promise.resolve(getDrums()).then(single));
+/** A drum-only search needs no main module. Only the worker that guesses needs the network. */
+function answers(getFit, getDrums) {
+  let base, drums, active;
   return {
-    find: base.find,
-    guess: base.guess,
+    find: ({ samples, rate }) => globalThis.S88FitNotes.find(samples, rate),
+    guess,
     async open(msg) {
-      active = msg?.job?.drum && getDrums ? await loadDrums() : base;
+      const ready = msg.job.drum ? (drums ||= getDrums().then(single)) : (base ||= getFit().then(single));
+      active = await ready;
       return active.open(msg);
     },
     features: msg => active.features(msg),
@@ -99,13 +95,15 @@ function answers(fit, getDrums = null) {
 if (typeof module !== 'undefined') { require('./fit-notes.js'); require('./fit-guess-net.js'); require('./fit-guess.js'); module.exports = answers; return; }
 const w = /** @type {any} */ (self);
 try { w.importScripts('faults.js'); } catch { /* it works without it */ }
-w.importScripts('s88fit.js?5', 'fit-notes.js?3', 'fit-guess-net.js?1', 'fit-guess.js?1');
-let ready = null, drumsMod = null;
-const initDrums = () => (drumsMod ||= (w.importScripts('s88fit-drums.js'), w.S88FitDrums({ locateFile: () => 's88fit-drums.wasm' })));
-const init = () => (ready ||= w.S88Fit({ locateFile: () => 's88fit.wasm?6' }).then(m => answers(m, initDrums)));
+w.importScripts('fit-notes.js?3');
+const worker = answers(
+  () => { w.importScripts('s88fit.js?5'); return w.S88Fit({ locateFile: () => 's88fit.wasm?6' }); },
+  () => { w.importScripts('s88fit-drums.js'); return w.S88FitDrums({ locateFile: () => 's88fit-drums.wasm' }); }
+);
 w.onmessage = async ({ data: { id, ask, ...rest } }) => {
   try {
-    const value = ask === 'find' ? globalThis.S88FitNotes.find(rest.samples, rest.rate) : ask === 'guess' ? guess(rest) : await (await init())[ask](rest);
+    if (ask === 'guess' && !w.S88FitGuess) w.importScripts('fit-guess-net.js?1', 'fit-guess.js?1');
+    const value = await worker[ask](rest);
     const xfer = [];
     if (value?.audio) xfer.push(value.audio.buffer);
     if (value?.parts) xfer.push(value.parts.buffer);

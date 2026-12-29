@@ -196,9 +196,9 @@ const ANCHORS = [
   'Marimba', 'Vibraphone', 'Xylophone', 'Grand piano', 'Tine piano', 'Cello', 'Violin', 'Pipe organ', 'Accordion'
 ];
 const EXT_RANGES = {
-  'Cornett': [58, 78], 'Melodic tom': [42, 62], 'Taiko': [38, 56], 'Muted guitar': [46, 70],
+  'Cornett': [57, 86], 'Melodic tom': [42, 62], 'Taiko': [38, 56], 'Muted guitar': [46, 70],
   'Guitar harmonics': [46, 72], 'Shamisen': [50, 74], 'Fretless bass': [33, 52], 'Slap bass': [33, 52],
-  'Popped bass': [33, 52], 'Blown bottle': [58, 79], 'Whistle': [69, 88], 'Shehnai': [58, 78],
+  'Popped bass': [33, 52], 'Blown bottle': [38, 76], 'Whistle': [67, 105], 'Shehnai': [57, 86],
   'Trumpet': [55, 79], 'Finger bass': [33, 52], 'Picked bass': [33, 52], 'Upright bass': [33, 52]
 };
 
