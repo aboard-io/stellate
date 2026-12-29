@@ -4,11 +4,11 @@ To put a singing track in the Room, give it a body with `track.stands`. The trac
 
 ## The figure and the saved song
 
-Songs still use the version 1 bodies `singer`, `baritone` and `choristers`. The first serves Soprano, Mezzo-soprano and Alto (the Contralto card), the second Tenor, Baritone and Bass. The choir shows three people sharing the track's articulation. Its number of sounding voices still comes from the patch. Each body keeps its old slot, dials and wear bits.
+Songs still use the version 1 bodies `singer`, `baritone` and `choristers`. The first serves Soprano, Mezzo-soprano and Alto (the Contralto card), the second Tenor, Baritone and Bass. A choir has three pipes on one bellows, with longer throats for a lower section. Its number of sounding voices still comes from the patch. Each body keeps its old slot, dials and wear bits.
 
-The acoustic origin in each `page.json` stays at the original microphone reference. Moving it up to the face would change the stereo pair, the reflections and the sound of saved rooms. Physical contacts use the new solids and jaw height. The effective mass and height used to colour a knock remain those of the resonator.
+Each body radiates from the opening specified in its `page.json`, 19 cm forward at a height of 150 cm for the upper voices, 156 cm for the lower voices and 151 cm for the centre of the choir. These origins change the microphone paths in saved rooms. Direct keeps the Arrange sound.
 
-[The carvings](../ui/table/figures.js) read the engine's smoothed muscles directly. Jaw travel sets the opening. Lip rounding narrows it and pushes it forward, the tongue spreads the corners and the nose advances the seal. A separate eased breath raises the shoulders. Blinks, glances and hand gestures taper out with the breath. The shelf draws the same meshes in a held vowel.
+[The shared meshes](../ui/table/figures.js) follow the smoothed phone cues. Jaw travel opens the felt rim, lip rounding narrows it and pushes it forward, and tongue position spreads it. Breath and voice level move the leather folds and their brass links. The coloured collar slides along the pipe with the held key and its pitch bend. A sampled choir uses straight pipes with brass rings. The vocoder has a square opening. In the absence of phone cues these mouths follow the voice envelope.
 
 ## Three ways
 
@@ -17,7 +17,8 @@ A singer inside the body would duplicate sequencing and require synchronisation 
 - `Engine::renderTrackVoices()` already renders every singing track into `trackBuf` before `Engine::mix()` runs the Room track first.
 - `SE_SINGER` already reads phrasing off-thread (`provisionSingers`) and steps frames incrementally with zero allocation; `SE_SUNG`, `M.VOICES`, choirs, and live keys render into the exact same `trackBuf`.
 - Extending `Band::sit()` with `Thing::voices()` (generalising `Synth`'s `sized` check) gives any singing body the track's dry block (`World::Player::l, r`) and its block-relative `VoiceCues` (up to 8 `PhoneSpan`s with `sound`, `flags`, `t0`, `t1`) in the same block — zero copies, zero allocation, zero added latency.
-- `Band::near()` clears the dry `trackBuf` after the figure sings into `Air` and replaces it with the near-microphone mix. Distance, walls, microphones, and sympathetic strings stay the Room's business; mute, solo, fader, pan, and inserts stay on the track.
+- `Band::radiate()` keeps the stereo close signal on the song strip. It sends the body through `Air` to the pair and feeds the room reflections in stereo. When the pair moves close, the two pickup angles colour the strip directly. Mute, solo, fader, pan and inserts stay on the track.
+
 The bridge uses a fixed-size structure and a virtual method. It adds no buffer copies, allocation on the audio thread or block delay.
 
 ## Jumps, loop seams, word changes, and stops

@@ -26,7 +26,7 @@ export async function engine(N = 128, libraries) {
     }
     return { peak: bad ? Infinity : peak, rms: Math.sqrt(sum / (2 * n * N)), first, ms: Number(process.hrtime.bigint() - t) / 1e6, L, R };
   };
-  return { call, render, status: () => JSON.parse(e.UTF8ToString(e._s88_status(0))) };
+  return { call, render, wasm:e, status: () => JSON.parse(e.UTF8ToString(e._s88_status(0))) };
 }
 export const db = x => 20 * Math.log10(Math.max(1e-9, x));
 

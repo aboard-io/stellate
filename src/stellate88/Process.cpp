@@ -1593,10 +1593,14 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         q.slot = S.tracks[size_t(t)].stands; q.notes = &rt.struck; q.mute = handMuted(t);
         q.pedal = std::max(rt.lane[LD_SUSTAIN] / 127.f, rt.pedal); q.soft = std::max(rt.lane[LD_SOFT] / 127.f, rt.soft); q.sostenuto = rt.sostenuto;
         q.bend = newestNote(t).bend; q.breath = rt.lane[LD_BREATH] >= 0 ? rt.lane[LD_BREATH] / 127.f : -1.f;
-        q.fader = q.mute ? 0 : clampf(stripLevel(t), 0, 200) / 100;
+        // The send is upstream of TrackTrim. Follow its gliding gain at the
+        // start of this block, including the very first attack of a patch.
+        q.fader = q.mute ? 0 : clampf(stripLevel(t), 0, 200) / 100 * trim.currentGain(t);
         q.L = &trackBuf[size_t(t * 2 * maxBlock)]; q.R = q.L + maxBlock;
         pads(t);
     }
+    // A smaller song may never visit the previous Room track again.
+    st.tabletopTrack = -1;
     for (int o = 0; o < S.nTracks; ++o) {
         const int t = room < 0 || o > room ? o : o == 0 ? room : o - 1;
         const double tq = prof.now(); // (MEMORY's CPU: the track's pads, inserts and EQ)
@@ -1804,7 +1808,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             st.fourth[t].on = false;
             for (const InsertSlot& s : tr.inserts) if (s.fourth)
                 if (const fourth::Unit* u = procOf(s) ? procOf(s)->fourthUnit() : nullptr) u->report(st.fourth[t]);
-            if (st.tabletopTrack == t) st.tabletopTrack = -1;
             if (st.tabletopTrack < 0) for (const InsertSlot& s : tr.inserts) if (s.tabletop) if (const tabletop::Unit* u = procOf(s) ? procOf(s)->tabletopUnit() : nullptr) { u->report(st.tabletop); st.tabletopTrack = t; }
             for (const InsertSlot& s : tr.inserts) if (const InsertProc* p = procOf(s); s.on && p != nullptr) gr = std::max(gr, p->reduction());
             st.mix.dynGr[t] = gr;
@@ -2982,7 +2985,12 @@ void Engine::tapeEnvelope(float* out, int cols) const { // peaks of the tape, ol
 uint32_t Engine::tabletopThrow(int track, int insert, int what, tabletop::Pose at, tabletop::Vec v, tabletop::Vec spin, int one) {
     InsertProc* p = insertOf(track, insert);
     tabletop::Unit* u = p ? p->tabletopHand() : nullptr;
-    if (!u || (!u->moves() && !tabletop::bodiesNeed().fits())) return 0; // (the first that is thrown on a table brings the bodies' engine with it, if there is room for that)
+    if (!u) return 0;
+    if (!u->moves()) {
+        // First throw in a previously static room, on the command thread.
+        const Need need = tabletop::bodiesNeed();
+        if (!heap::more(need.most(), need.piece)) return 0;
+    }
     return u->toss(what, at, v, spin, one);
 }
 tabletop::Unit::Lain Engine::tabletopLies(int track, int insert, uint32_t toss) {

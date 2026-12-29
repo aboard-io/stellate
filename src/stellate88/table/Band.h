@@ -41,6 +41,7 @@ public:
         }
         for (auto& a : ear) for (Ear& e : a) e.fresh = true;
         clearWalls(); scatter.reset();
+        ambience = 0;
         std::fill_n(top, MOST_THINGS, 0.f); fresh = true;
     }
 
@@ -179,14 +180,19 @@ public:
     }
     // Keep the stereo close feed on its own strip, with no round trip
     // through a delay line. Only the acoustic copy sees the player's fader.
-    void radiate(World& w, int i, Sound& out, int n, float nearGain, float air, float target) {
+    void radiate(World& w, int i, Sound& out, int n, const RoomIs& room, float air, float target) {
         Seat& a = seat[i];
         if (!a.strip) return;
         const Stand& s = *a.strip;
         if (a.releasing && !a.blend && w.thing[i]->quiet()) a.releasing = false;
         const float trim = a.dial < 0 ? 1 : w.dial(a.dial) / a.unity;
+        // Song strips keep their stereo image even at full room. Allow
+        // headroom for the diffuse return without fading out the player.
+        const float mix = room.on ? room.mix * .01f : 0;
+        const float nearGain = 1 - .035f * mix * mix;
+        const float direction = room.on ? a.spot * mix : 0;
         const float want = a.model ? 1.f : 0.f;
-        if (!a.ready) { a.ready = true; a.blend = want; a.trim = trim; a.close = nearGain; a.fader = s.fader; }
+        if (!a.ready) { a.ready = true; a.blend = want; a.trim = trim; a.close = nearGain; a.direction = direction; a.fader = s.fader; }
         const float step = float(1 / (.035 * sr));
         for (int x = 0; x < n; ++x) {
             float& l = s.L[w.block + x];
@@ -220,6 +226,20 @@ public:
             }
             bodyL = a.fader * (a.cabinet ? bodyL : left);
             bodyR = a.fader * (a.cabinet ? bodyR : right);
+            if (room.on && w.air[i].open) {
+                // Feed the room's diffuse field in stereo. The directional
+                // paths below use the mono radiator and its actual position.
+                send[0][x] += bodyL * (1 - a.spot);
+                send[1][x] += bodyR * (1 - a.spot);
+            }
+            // When the pair is close enough to be the strip microphones,
+            // move its two pickup angles onto the strip itself. Mixing a
+            // second delayed copy here would comb-filter a held vowel.
+            a.direction += (direction - a.direction) * .002f;
+            if (a.direction > .00001f) {
+                left += a.direction * (a.pickup[0].filter(left) - left);
+                right += a.direction * (a.pickup[1].filter(right) - right);
+            }
             if (air > 0) {
                 l += air * (left - l);
                 r += air * (right - r);
@@ -228,13 +248,10 @@ public:
         }
     }
 
-    // With the close signal present the pair supplies ambience. Turning
-    // toward the pair alone restores the full pickup at 30 cm, allowing
-    // for the song fader at its normal 80 percent.
     float pairGain(const RoomIs& room, int i, float cm) const {
         if (!seat[i].strip) return Air::level(cm);
-        const float near = room.on ? room.near() : 1;
-        return near * .18f * Air::level(cm,150) + (1 - near) * 1.25f * Air::level(cm);
+        const float spot = seat[i].spot;
+        return (1 - spot) * (room.on ? room.mix * .005f : .18f) * Air::level(cm,150);
     }
 
     // ---- the sound. At the beginning of a step: what can be heard where
@@ -275,6 +292,16 @@ public:
         for (int i = 0; i < w.things; ++i) {
             reach[i] = audible & ~some(i); aloud[i] = (audible >> i) & 1;
             if (!w.player[i].on || !w.put[i].kind) continue;
+            // Bringing both microphones right up to a source turns the
+            // pair into its close microphones, including off-axis colour.
+            const Vec source = w.source(i);
+            const float farthest = std::max(length(source-mic[0]), length(source-mic[1]));
+            for (int m = 0; m < 2; ++m) {
+                Radiation& r = seat[i].pickup[m];
+                r.aim(w.put[i], w.ray(i, mic[m]-source), length(mic[m]-source), sr);
+                if (!seat[i].ready) r.reset();
+            }
+            seat[i].spot = room.on ? std::clamp((90 - farthest) / 55, 0.f, 1.f) : 0;
             const Put& p = w.put[i];
             const Vec spot = p.place(p.mouth().on ? p.mouth().at : Vec { 0, 0, p.high() * .6f });
             const bool away = !hasHolder(*p.kind) && w.bodies && (w.bodies->waiting(i) || w.bodies->flying(i));
@@ -390,7 +417,8 @@ public:
     // impL, impR: the blows as they are, which the same room answers
     void walls(const World& w, const RoomIs& room, float* l, float* r, int n, const float* impL = nullptr, const float* impR = nullptr) {
         const float want = room.pair();
-        if (fresh) pairNow = want;
+        const float field = room.mix * .004f;
+        if (fresh) { pairNow = want; ambience = field; }
         float to[2][STEP] = {}, floor[2][STEP] = {};
         for (int j = 0; j < w.things; ++j) if (echoes[j])
             for (int k = split[j] ? 5 : 0; k < SIDES; ++k) for (int m = 0; m < 2; ++m)
@@ -403,7 +431,10 @@ public:
             low[0] += (to[0][x] - low[0]) * open; low[1] += (to[1][x] - low[1]) * open;
             for (int m=0; m<2; ++m) floorLow[m] += (floor[m][x]-floorLow[m])*floorOpen;
             float left = low[0], right = low[1];
-            scatter.add(left, right, impL ? impL[x] : 0.f, impR ? impR[x] : 0.f);
+            ambience += (field - ambience) * .002f;
+            scatter.add(left, right, (impL ? impL[x] : 0.f) + ambience * send[0][x],
+                                     (impR ? impR[x] : 0.f) + ambience * send[1][x]);
+            send[0][x] = send[1][x] = 0;
             l[x] = (l[x] + left + floorLow[0] + (impL ? impL[x] : 0.f)) * pairNow;
             r[x] = (r[x] + right + floorLow[1] + (impR ? impR[x] : 0.f)) * pairNow;
         }
@@ -464,13 +495,15 @@ private:
         const Stand* strip = nullptr;
         bool ready = false, model = false, cabinet = false, speaker = false, releasing = false;
         int dial = -1;
-        float unity = 1, trim = 1, fader = 1, blend = 0, dry = 0, wet = 0, match = 1, close = 1;
+        Radiation pickup[2];
+        float direction = 0, spot = 0, unity = 1, trim = 1, fader = 1, blend = 0, dry = 0, wet = 0, match = 1, close = 1;
     } seat[MOST_THINGS];
     bool split[MOST_THINGS] = {};
     RoomIs box, enclosure;
     uint64_t paths = 0;
     Some heard = 0, reflected = 0, seated = 0;
     Scatter scatter;
+    float send[2][STEP] = {}, ambience = 0;
     double sr = 48000;
     float fall = 0.9996f, low[2] = {}, floorLow[2] = {}, nearNow = 1, pairNow = 1;
     bool fresh = true;

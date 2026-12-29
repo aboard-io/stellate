@@ -166,7 +166,7 @@ function mount(el, host) {
 
     hand = next;
     sel = [];
-    if (next.t != null) { M.select?.(next.t); host?.changed?.(next.t); }
+    if (next.t != null) { A.selectTrack(next.t); host?.changed?.(next.t); }
     if (!quiet) { listenIn(); look(); }
     changed();
   }
@@ -242,10 +242,16 @@ function mount(el, host) {
 
   const viewRange = () => [clamp(Math.floor(Math.max(0, view.x) / measure()) * measure(), 0, long()), clamp(Math.ceil(Math.min(long(), Math.max(0, view.x) + across()) / measure()) * measure(), measure(), long())];
   // One chalk in hand. The song, the sound and the layers live behind it.
-  start();
-  const lock = Pick.row({ song, anchor:()=>boardBtn,
+  const opening = A.chalk.go;
+  delete A.chalk.go;
+  start(opening?.t);
+  if (opening && opening.t === T()) {
+    A.selectTrack(opening.t);
+    if (host?.selectedTrack?.() !== opening.t) host?.changed?.(opening.t);
+  }
+  const lock = Pick.row({ song,
     choose:args=>run('chalk.rhythm',{...args,...(sel.length?{list:sel}:{})}), track: () => T(), set: (args, merge) => run('track.lock', args, merge && 'lock' + merge) });
-  const [scale, pull, grid, snap] = lock.el?.children || [];
+  const [scale, pull, grid] = lock.el?.children || [];
   const swatch = (t, i = 0) => h('i', { class: 'hs-stub', style: { '--c': colorOf(t), opacity: shade(i) } });
   const shade = i => 1 - (i % 5) * .14;
   const action = (key,label,go,attrs={}) => button(key,label,() => { P.closeMenu(); go(); },attrs);
@@ -254,7 +260,6 @@ function mount(el, host) {
   const boardBtn = button('board', [P.icon('more',20),h('span',null,msg('sheet-board'))],()=>{
     layLoops();
     pop(boardBtn,msg('sheet-board'),[
-      h('div',{class:'hs-options'},grid,snap),
       zoomGrp, h('div',{class:'hs-options'},loop,paperBtn,redo),
       {head:msg('sheet-loops')},loopsBar,
     ]);
@@ -308,7 +313,7 @@ function mount(el, host) {
         .filter(([k])=>k!=='mono'||!drums()).map(([k,key,on])=>action('layer-'+k,msg(key),()=>setLayer({[k]:!on}),{'aria-pressed':String(!!on)}))),
       {label:msg('sheet-clear-track',{name:nameOf(t)}),bad:true,off:!c.strokes.length && !tr.patterns.some(p=>p.notes.length),go:()=>{sel=[];run('chalk.remove');}},
       h('div',{class:'hs-bars'},clear,from,'–',to),
-      !hand.fresh && {label:msg('sheet-sound')+' · '+(tr.patch?.name||tr.name),go:()=>changeSound(at,t)},
+      !hand.fresh && {label:msg('sheet-sound')+' · '+(drums()?nameOf(t):tr.patch?.name||tr.name),go:()=>changeSound(at,t)},
       !drums() && h('div',{class:'hs-options'},scale,pull),
       !drums() && group(['slide','keys'].map(how=>action('how-'+how,msg('sheet-'+how),()=>run('chalk.set',{how}),{'aria-pressed':String(c.how===how)}))),
       {head:msg('sheet-new')},
@@ -420,7 +425,7 @@ function mount(el, host) {
       const toggle = q.ariaPressed != null;
       return { label:q.textContent, ...(toggle ? { check:true, on:q.ariaPressed === 'true' } : {}),
         go:() => q.click() };
-    }),{ label:msg('sheet-loop-more') }),{ title:msg('sheet-loop-more'), 'aria-haspopup':'menu' });
+    }),{ label:msg('sheet-loop-more') }),{ title:msg('sheet-loop-more'), 'aria-label':msg('sheet-loop-more'), 'aria-haspopup':'menu' });
     return [...of('instrument'),...fold('sections',sections,msg('sheet-loop-sections')),
       ...fold('patterns',patterns,msg('sheet-loop-patterns')),more];
   }
@@ -470,7 +475,12 @@ function mount(el, host) {
   }
 
   // ---------------------------------------------------------------- tools & contextual action strips
-  const TOOLS = ['line', 'dots', 'shade', 'scribble', 'slice', 'rubber', 'select', 'straight'];
+  // The first four numbers are stroke kinds in saved drawings. Only the
+  // presentation order changes, including the keys and the phone picker.
+  const TOOL_IDS = [...K.KINDS, 'slice', 'rubber', 'select', 'straight'];
+  const TOOLS = [0, T_LINE, 1, 2, 3, T_SLICE, T_RUB, T_SEL];
+  const shortcut = new Map([['l',T_LINE],['x',T_SLICE],['e',T_RUB],['v',T_SEL]]);
+  /** @type {Record<string,string>} */
   const SIGNS = {
     straight: '<path d="M4 19 18 6"/><circle cx="19" cy="5" r="2"/>',
     line: '<path d="M3 17c4-12 7 4 11-5s5-7 7-7"/>', dots: '<g fill="currentColor" stroke="none"><circle cx="5" cy="16" r="2.200"/><circle cx="12" cy="8" r="2.200"/><circle cx="19" cy="13" r="2.200"/></g>',
@@ -506,9 +516,14 @@ function mount(el, host) {
     changed();
     return true;
   }
-  const tools = h('div', { class: 'hs-tools', role: 'group', 'aria-label': msg('sheet-tools') }, TOOLS.map((id, i) =>
-    h('button', { type: 'button', 'data-k': 'tool-' + id, 'aria-pressed': 'false', title: msg('sheet-' + id + '-tip'), 'aria-haspopup':'menu',onclick() { if (tool===i) toolOptions(this); else chooseTool(i); } },
-      h('span', { html: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SIGNS[id]}</svg>` }), msg('sheet-' + id))));
+  const toolButtons = TOOLS.map((i, index) => {
+    const id=TOOL_IDS[i];
+    return h('button', { type: 'button', 'data-k': 'tool-' + id, 'aria-pressed': 'false', title: msg('sheet-' + id + '-tip')+' ('+(index+1)+')', 'aria-keyshortcuts':String(index+1), onclick() { if (tool===i) toolOptions(this); else chooseTool(i); } },
+      h('span', { html: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SIGNS[id]}</svg>` }), msg('sheet-' + id));
+  });
+  const moreTools = button('tools',[P.icon('more',20),msg('notes-tools')],()=>toolOptions(moreTools),{'aria-haspopup':'menu'});
+  const tools = h('div', { class: 'hs-tools', role: 'group', 'aria-label': msg('sheet-tools') },
+    toolButtons.slice(0,-2), moreTools, toolButtons.slice(-2));
 
   // Clipboard actions (Cut / Copy / Paste / Duplicate / Select All)
   function doCopy(cut = false) {
@@ -625,7 +640,7 @@ function mount(el, host) {
     show(); stale=true;
   }
   function toolOptions(at) {
-    const choices=TOOLS.map((id,i)=>action('choose-'+id,msg('sheet-'+id),()=>chooseTool(i),{'aria-pressed':String(tool===i)}));
+    const choices=TOOLS.map(i=>action('choose-'+TOOL_IDS[i],msg('sheet-'+TOOL_IDS[i]),()=>chooseTool(i),{'aria-pressed':String(tool===i)}));
     const acts=tool===T_RUB?rubActs:tool===T_SEL?selectActs:tool===T_SLICE?sliceActs:null;
     pop(at,msg('sheet-options'),[acts,h('div',{class:'hs-picks'},choices)]);
   }
@@ -634,7 +649,7 @@ function mount(el, host) {
   });
   const box = h('section', { class: 'pl hw hs', 'data-paper': 0 }, P.defs(),
     sheet,
-    h('div', { class: 'hw-tray hs-foot' }, chalk, tools, undo, boardBtn),
+    h('div', { class: 'hw-tray hs-foot' }, chalk, grid, tools, undo, boardBtn),
     paperLayer);
   el.replaceChildren(box);
 
@@ -1159,10 +1174,15 @@ function mount(el, host) {
 
   function show() {
     const s = song(), c = ink(), chosenOnes = sel.map(i => c.strokes[i]).filter(Boolean), some = chosenOnes.length ? chosenOnes : c.strokes;
-    box.dataset.track = T(); box.dataset.strokes = c.strokes.length; box.dataset.tool = TOOLS[tool]; box.dataset.chosen = sel.length;
+    box.dataset.track = T(); box.dataset.strokes = c.strokes.length; box.dataset.tool = TOOL_IDS[tool]; box.dataset.chosen = sel.length;
     layChalks();
     lock.show();
-    [...tools.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === tool)));
+    toolButtons.forEach((b, index) => {
+      const active = TOOLS[index] === tool;
+      b.setAttribute('aria-pressed', String(active));
+      if (active) b.setAttribute('aria-haspopup','menu');
+      else b.removeAttribute('aria-haspopup');
+    });
     selectActs.hidden = tool !== T_SEL;
     sliceActs.hidden = tool !== T_SLICE;
     rubActs.hidden = tool !== T_RUB;
@@ -1411,7 +1431,7 @@ function mount(el, host) {
         rubEnd();
         return;
       }
-      const tickAt=(at,v)=>K.exactHit(at,padY,k.rhythm?Math.min(127,Math.round(v*root.S88Rhythm.nearBeat(k.rhythm,at).weight)):v,1,true);
+      const tickAt=(at,v)=>K.exactHit(at,padY,k.rhythm?Math.min(127,Math.round(v*root.S88Rhythm.nearBeat(k.rhythm,at).weight)):v,K.drumLength(k.rhythm),true);
       if (q.drumMode === 'paint') {
         const strokes = [...q.painted].sort((a, b) => a - b).map(s100 => tickAt(s100/100,92));
         if (strokes.length) run('chalk.draw', { strokes });
@@ -2229,11 +2249,8 @@ function mount(el, host) {
       if (key === 'y') { e.preventDefault(); e.stopPropagation(); C.exec('edit.redo'); return; }
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (/^[1-8]$/.test(e.key)) {
-      tool = Number(e.key) - 1; if (tool !== T_SEL) { sel = [];  } show(); draw();
-    } else if (e.key.toLowerCase() === 'x') { tool = T_SLICE; sel = [];  show(); draw(); }
-    else if (e.key.toLowerCase() === 'e') { tool = T_RUB; sel = [];  show(); draw(); }
-    else if (e.key.toLowerCase() === 'v') { tool = T_SEL; show(); draw(); }
+    const picked = /^[1-8]$/.test(e.key) ? TOOLS[Number(e.key)-1] : shortcut.get(e.key.toLowerCase());
+    if (picked != null) { chooseTool(picked); draw(); }
     else if (e.key === '-' || e.key === '_') zoomBy(1 / 1.45);
     else if (e.key === '=' || e.key === '+') zoomBy(1.45);
     else if (e.key === '0') fitAll();
@@ -2476,14 +2493,13 @@ function mount(el, host) {
     ({ width, height } = entry.contentRect);
     dpr = Math.min(2, root.devicePixelRatio || 1);
     if (first) {
-      const startBar = A.chalk.go?.bar ?? host?.viewBar?.() ?? 0;
+      const startBar = opening?.bar ?? host?.viewBar?.() ?? 0;
       // Show the whole song from start to end when it fits, or stay locked to Arrange's bar.
       view.px = (width - LEFT()) / (16 * Math.min(bars(), width < 700 ? 4 : Math.max(8, Math.min(bars(), 32))));
       view.py = clamp(paperHigh() / (width < 700 ? 2600 : 3200), .035, 1.2);
       look();
       view.x = startBar * 16;
       keepIn();
-      if (A.chalk.go) delete A.chalk.go;
     }
     layChalks();
     draw();
@@ -2549,10 +2565,10 @@ function mount(el, host) {
     settle(fresh);
     refreshTracks();
   }
-  function start() {
+  function start(at = host?.selectedTrack?.() ?? C.ctx().t) {
     notePick = null;
 
-    const allP = allSongTracks(), go = A.chalk.go, at = go?.t ?? host?.selectedTrack?.() ?? C.ctx().t;
+    const allP = allSongTracks();
     const pickedT = playable(at) ? at : (allP[0] ?? -1);
     hand = pickedT >= 0 ? { t: pickedT } : C.can('chalk.new', { kind: 'melody' }) ? { fresh: 'melody' } : { t: 0 };
   }

@@ -32,19 +32,22 @@ const span = (points, axis) => {
   return Math.max(...values) - Math.min(...values);
 };
 
-test('each carving fits the body, stands on the floor and has controls at mouth and chest', () => {
+test('each singing machine fits the body, stands on the floor and has controls at mouth and chest', () => {
   for (const [singer,kind] of [...solos,'choristers'].entries()) {
     const list = drawn(kind,{singer});
     const solids = T.solidsOf({kind,set:{}});
-    assert.equal(Math.min(...part(list,'shoes').map(p=>p[1])),0);
-    assert.equal(list.filter(p=>p.name.endsWith('face')).length, singer===6 ? 3 : 1);
+    assert.equal(Math.min(...part(list,'foot').map(p=>p[1])),0);
+    assert.equal(list.filter(p=>p.name.endsWith('mouth')).length, singer===6 ? 3 : 1);
     for (const {points,name} of list) for (const p of points)
-      assert(solids.some((/** @type {unknown} */ q)=>outside(q,p)<.7),name);
+      assert(solids.some(q=>outside(q,p)<.7),name);
+    assert.equal(list.filter(p=>p.name.endsWith('folds')).length,1);
+    assert.equal(list.filter(p=>p.name==='foot').length,2);
+    assert(list.every(p=>['walnut','brassLacquered','brassTarnished','springSteel','leather','redFelt'].includes(p.material)));
     const grips = Stand.LOOKS[kind].grips({singer});
     for (const g of grips) {
       if (g.dial==='LEVEL') assert(list.some(p=>p.name.endsWith('mouth') &&
         p.points.some(q=>Math.hypot(...q.map((v,i)=>v-g.at[i])) < 4)));
-      else assert(g.dial==='CHEST' && g.part===0 && g.at[1]>110 && g.at[1]<140);
+      else assert(g.dial==='CHEST' && g.part===0 && g.at[1]>55 && g.at[1]<90);
     }
   }
 });
@@ -63,12 +66,15 @@ test('the lips show five distinct vowels, M closes, and reduced motion leaves on
   const air=[.17,.08,.05,.15,.92,0,0,.25,0,0,0,.6];
   const fixed=pose(air), live=pose(air,false), quiet=pose([],false);
   assert.deepEqual(quiet,pose([],false,3));
-  for (const key of ['hand','coat','face','eyes','iris']) assert.deepEqual(part(fixed,key),part(quiet,key));
-  assert.notDeepEqual(part(fixed,'chin'),part(quiet,'chin'));
-  assert.notDeepEqual(part(live,'face'),part(pose(air,false,3),'face'));
-  const liveCoat = part(live,'coat')[0], quietCoat = part(quiet,'coat')[0];
-  assert.ok(liveCoat && quietCoat);
-  assert(liveCoat[1]>quietCoat[1]+2);
+  for (const key of ['folds','link','bend']) assert.deepEqual(part(fixed,key),part(quiet,key));
+  assert.notDeepEqual(part(fixed,'lip'),part(quiet,'lip'));
+  assert.deepEqual(live,pose(air,false,3));
+  assert(span(part(live,'folds'),1)>span(part(quiet,'folds'),1)+8);
+  const high=pose([...air.slice(0,8),.92],false);
+  const collar=list=>list.filter(p=>p.name.endsWith('plate') && p.material==='leather')[0].points;
+  assert(collar(high)[0][1]>collar(live)[0][1]+10);
+  assert(span(part(pose([.9,0,0,0,0,.6],false),'mouth'),1)>span(part(pose([.9],false),'mouth'),1));
+
 });
 
 test('six soloists fit one grand, including actual batch padding and a change of distance', () => {
@@ -82,8 +88,8 @@ test('six soloists fit one grand, including actual batch padding and a change of
   const batch = Batch.make(gl);
   const room = {state:{unit:900,view:{d:200}}, eye:()=>[0,40,300], mesh:batch.mesh, guests:(/** @type {GuestsHandle} */ g)=>{guests=g;}};
   const stand = Stand.make(room,T);
-  const state = T.state({things:[...solos,'piano'].map((kind,slot)=>({kind,slot,x:slot*250,y:0,turn:90,set:{}}))});
-  T.stands.figure = (/** @type {number} */ slot) => slot;
+  const state = T.state({things:[...solos,'choristers','piano'].map((kind,slot)=>({kind,slot,x:slot*250,y:0,turn:90,set:{}}))});
+  T.stands.figure = slot => slot;
   try {
     stand.table(state);
     stand.now({things:state.things.map(()=>[0,0,0,...vowels[0]])},1,.016,false);
@@ -96,7 +102,8 @@ test('six soloists fit one grand, including actual batch padding and a change of
       return {calls,triangles};
     };
     for (let i=0;i<4;i++) frame(); // Progressive first builds.
-    const rows = frame();
+    const all = frame();
+    const rows = all.filter(r=>r[6]?.kind!=='choristers');
     const grand = measure(rows.filter(r=>r[6]?.kind==='piano'));
     /** @param {BatchRow[]} list */
     const cast = list => list.filter(r=>r[6]?.batch==='figures');
@@ -105,13 +112,15 @@ test('six soloists fit one grand, including actual batch padding and a change of
     assert(near.calls===1 && near.calls<=grand.calls && near.triangles<=grand.triangles);
     assert.equal(near.triangles,cast(rows).reduce((n,r)=>n+r[0].i.length/3,0));
     room.state.view.d=1400;
-    const far = measure(cast(frame()));
+    const far = measure(cast(frame().filter(r=>r[6].kind!=='choristers')));
     assert(far.triangles>0 && far.triangles<near.triangles/2);
     room.state.view.d=200;
-    assert.deepEqual(measure(cast(frame())),near);
-    const group = T.state({things:state.things.map((/** @type {{ slot: number; kind: string }} */ t)=>t.slot===1?{...t,kind:'choristers'}:t)});
-    stand.table(group);
-    const choir = measure(cast(frame()));
+    assert.deepEqual(measure(cast(frame().filter(r=>r[6].kind!=='choristers'))),near);
+    const choir = measure(cast(all));
+    assert.equal(new Set(cast(all).map(r=>r[0])).size,new Set(cast(rows).map(r=>r[0])).size);
+    const contacts=guests.feet(0,0).floor.filter(f=>f[9]<7);
+    assert.equal(contacts.length,14);
+    assert(contacts.every(f=>f[6]>0 && f[7]>0));
     assert(choir.triangles>near.triangles && choir.triangles<=grand.triangles && choir.calls===1);
     console.log({grand,near,far,choir});
   } finally {

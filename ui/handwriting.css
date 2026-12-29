@@ -325,7 +325,7 @@ body.room-inside .hw { height: 100% }
   .hw.hs-paper-card, body.room-inside .hw.hs-paper-card { height: 100% }
 }
 /* (at a desk the bar of the program has Undo/Redo, and it is the same one) */
-@media (min-width: 900px) { .hs [data-k=undo], .hs [data-k=redo] { display: none } }
+@media (min-width: 821px) { .hs .hs-foot [data-k=undo], .hs .hs-pop [data-k=redo] { display: none } }
 
 /* One rail below the chords. The small + has a full touch target in the margin. */
 .hs-note-rail { position: absolute; inset-inline: 0; background: #141d1c50; cursor: pointer }
@@ -365,24 +365,26 @@ body.room-inside .hw { height: 100% }
 .hw.hs .hs-foot {
   --tap: 44px;
   display: grid;
-  grid-template-columns: minmax(80px, 180px) minmax(364px, 570px) 44px auto;
+  grid-template-columns: minmax(132px, 180px) minmax(120px, 170px) minmax(424px, 570px) auto;
   gap: 10px;
   justify-content: center;
   padding: 4px 8px max(4px, env(safe-area-inset-bottom));
 }
 .hs-foot .hs-tools { width: 100%; box-sizing: border-box; gap: 1px; padding: 2px }
 .hs .hs-foot .hs-tools button { width: auto; flex: 1 1 0; min-width: 44px; height: 44px; padding: 0; position: relative }
-.hs-foot .hs-tools [data-k=tool-line] { order:-2 }
-.hs-foot .hs-tools [data-k=tool-straight] { order:-1 }
+.hs .hs-foot .hs-tools [data-k=tools] { display: none }
+.hs .hs-foot .rg-choice { display: grid; grid-template-columns: minmax(0,1fr); align-content: center; gap: 1px; line-height: 17px }
+.hs-foot .rg-choice span { overflow: hidden; text-overflow: ellipsis }
+.hs-foot .rg-choice small { color: #ffe0ac; font-size: 12px }
 .hs-foot .hs-tools [aria-pressed=true]::after {
   content: ''; position: absolute; right: 4px; bottom: 4px; border: 3px solid transparent;
   border-right-color: currentColor; border-bottom-color: currentColor; opacity: .64;
 }
 .hs .hs-foot .hs-chalk { min-width: 0; height: 44px; border-radius: 5px; background: #35200f; font-weight: 700 }
-.hs-foot .hs-chalk span { flex: 1; text-align: left; min-width: 0 }
+.hs-foot .hs-chalk span:not([aria-hidden]) { flex: 1; text-align: left; min-width: 0 }
 .hs-foot .hs-chalk b { font: 700 12px/20px system-ui; background: #fff1ce; color: #412b1a; padding-inline: 5px }
 .hs .hs-foot .pl-b { min-width: 44px; min-height: 44px; color: #fff5e2; box-shadow: none; background: #38231280 }
-.hs .hs-foot [data-k=undo] { display: inline-flex; background: none; border-radius: 50% }
+.hs .hs-foot [data-k=undo] { background: none; border-radius: 50% }
 .hs .hs-foot .pl-b:hover, .hs .hs-foot .hs-chalk:hover { background: #301c0f }
 .hs .hs-corner {
   position: absolute; inset: 0 auto auto 0; width: 44px; height: 44px; padding: 0;
@@ -408,21 +410,24 @@ body.room-inside .hw { height: 100% }
 .hs-pop .hs-bars input { min-width: 0; height: 44px; box-sizing: border-box; font: inherit; text-align: center;
   border: 1px solid var(--pl-line); border-radius: 5px; background: #fff; color: #243730 }
 .hs-pop .hs-bars .pl-b { background: transparent; box-shadow: none; justify-content: start }
-@media (max-width: 710px) {
-  .hw.hs .hs-foot { grid-template-columns: 1fr minmax(183px, 46vw) 44px 44px; gap: 2px; padding-inline: 4px }
+@media (max-width: 820px) {
+  .hw.hs .hs-foot { grid-template-columns: 1fr minmax(102px, 17vw) minmax(424px, 54vw) 44px 44px; gap: 3px; padding-inline: 4px }
   .hs .hs-foot .hs-chalk { gap: 4px; padding-inline: 4px }
-  .hs .hs-foot .hs-chalk svg { display: none }
-  .hs .hs-foot .hs-chalk > span:empty { display: none }
+  .hs .hs-foot .hs-chalk span[aria-hidden], .hs-foot [data-k=board] span:last-child { display: none }
   .hs .hs-foot [data-k=board] { padding: 0 !important }
-  .hs-foot [data-k=board] span:last-child,
-  .hs .hs-foot .hs-tools button:nth-child(n+2):nth-child(-n+5):not([aria-pressed=true]),
-  .hs .hs-foot .hs-tools:has(:nth-child(n+2):nth-child(-n+5)[aria-pressed=true]) [data-k=tool-line] { display:none }
-  .hs .hs-foot .hs-tools button { font-size:11px }
+  .hs-foot .rg-choice .rg-label { display: none }
+  .hs .hs-foot .hs-tools button { font-size: 11px }
 }
-@media (max-width:365px) {
-  .hw.hs .hs-foot { grid-template-columns:1fr 138px 44px 44px }
-  .hs .hs-foot .hs-tools button:not([aria-pressed=true]):nth-child(7),
-  .hs .hs-foot .hs-tools:has(:nth-child(7)[aria-pressed=true]) [data-k=tool-rubber] { display:none }
+@media (max-width: 759px) {
+  .hw.hs .hs-foot { grid-template-columns: 1fr minmax(102px, 17vw) minmax(273px, 46vw) 44px 44px }
+  .hs .hs-foot .hs-tools [data-k=tools] { display: grid }
+  .hs .hs-foot .hs-tools :is([data-k=tool-dots],[data-k=tool-shade],[data-k=tool-scribble],[data-k=tool-slice]):not([aria-pressed=true]) { display: none }
+}
+@media (max-width: 599px) {
+  .hw.hs .hs-foot { grid-template-columns: 1fr minmax(96px, 36vw) 44px 44px; padding-top: 2px; row-gap: 1px }
+  .hs-foot .hs-tools { grid-row: 2; grid-column: 1/-1 }
+  .hs .hs-foot .rg-choice { max-width: none }
+  .hs .hs-foot .hs-chalk > span:not([aria-hidden]) { max-width: none }
 }
 @media (max-height:380px) {
   .hw.hs .hs-foot { padding-block:0 }

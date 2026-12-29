@@ -231,6 +231,7 @@ interface TableThing {
 }
 
 interface TableState {
+  direct?: boolean;
   things: TableThing[];
   strings: TableString[];
   mics: TableMic[];
@@ -341,6 +342,8 @@ interface TableWornInfo {
 }
 
 interface TableStandsApi {
+  figure(slot: number): number | undefined;
+  chorus(slot: number): number[];
   PLAYED: readonly string[];
   SYNTH: string;
   SPEAKER: string;
@@ -524,6 +527,7 @@ interface RoomFilmHandle {
 }
 
 interface StandPartOwner {
+  batch?: string;
   kind: string;
   one: number;
   id: number;
@@ -660,6 +664,7 @@ interface StandThingBodyPose {
 }
 
 interface StandThingArg {
+  singer?: number | null | undefined;
   flight?: boolean;
   bare?: boolean;
   v(id: string): number;
@@ -726,6 +731,7 @@ interface StandTouchHit {
 }
 
 interface StandGripRaw {
+  showDrag?: boolean;
   at: TableVec3;
   by?: readonly [number, number, number] | undefined;
   dial?: string;
@@ -963,6 +969,7 @@ interface TableLookDescription {
 }
 
 interface TableLookSpec {
+  batch?: string;
   shapes(K: StandShapeKit): Record<string, RoomMeshData>;
   draw(P: StandDrawPen, t: StandThingArg): void;
   ends?: { in?: ReadonlyArray<readonly number[] | undefined>; out?: ReadonlyArray<readonly number[] | undefined>; wheel?: readonly [number, number, number, number] };
@@ -1079,6 +1086,7 @@ interface S88TableStandInstance {
 }
 
 interface S88TableStandApi {
+  figure(fallback: number): TableLookSpec;
   make(room: TapeRoomInstance, T: S88TabletopApi, units?: (t: TableThing) => TableRackUnit[]): S88TableStandInstance;
   boards(form: TableBodyForm, parts: number): Array<[number, number, number, number, number, number]>;
   LOOKS: Record<string, TableLookSpec>;

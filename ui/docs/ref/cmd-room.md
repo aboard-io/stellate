@@ -1387,7 +1387,7 @@ Table: Arguments of room.size
 | `by` | number | No |  |  | How deep it is, in centimeters. |
 | `height` | number | No |  |  | How high it is, in centimeters. |
 | `walls` | string | No |  |  | Choose from CURTAIN, WOOD, PLASTER, STONE, FELT, GLASS. |
-| `mix` | number | No |  |  | From the near microphones to the pair. |
+| `mix` | number | No |  |  | How much of the room microphones to hear with the song. |
 | `off` | true or false | No |  |  | True: no room, as a table of its own. |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 

@@ -1,7 +1,7 @@
 'use strict';
 // The sheet of the Handwriting room: marks to notes, the locks they are drawn to, straightening, copies, and the grid.
 module.exports = (H, assert) => {
-  const { S88C: C, S88Doc: doc, S88App: A, S88: M, S88Chalk: K, S88Lock: L, S88Cells: Cells, S88Ops: O, S88Edits: E } = window;
+  const { S88Schema: Schema, S88C: C, S88Doc: doc, S88App: A, S88: M, S88Chalk: K, S88Lock: L, S88Cells: Cells, S88Ops: O, S88Edits: E } = window;
   const text = () => JSON.stringify(M.song), near = (a, b, by, why) => assert(Math.abs(a - b) <= by, (why || '') + ' ' + a + ' is not ' + b);
   /** a song in C major with a C chord for a bar and an F chord for a bar, and a chalk on its last track */
   async function sheet(kind = 'melody', set = {}) {
@@ -76,6 +76,12 @@ module.exports = (H, assert) => {
           const actual=written(t);
           assert.deepEqual(actual.map(z=>[z.n,Math.round(z.at*100)]),expected.map(x=>[0,Math.round(x*100)]),id);
           if(num===4&&id==='1/4') assert.deepEqual(actual.map(z=>z.at),[0,4,8,12,16,20,24,28,32,36,40,44,48,52,56,60]);
+          if(num===4 && id==='1/4') {
+            const score=window.S88Score.fromSong(M.song,{preserveRepeats:true});
+            const kicks=score.parts.find((/** @type {{trackIdx:number}} */ part)=>part.trackIdx===t).notes;
+            assert.deepEqual(kicks.map((/** @type {{t:number,d:number}} */ n)=>[n.t,n.d]),Array.from({length:16},(_,i)=>[i,1]));
+            assert(actual.every((/** @type {{l:number}} */ z)=>z.l===4));
+          }
           if(id!=='1/4') assert(actual.some(z=>z.v<actual[0].v));
           assert(K.saved(M.song,t));
           assert.equal(doc.history.length,before+1);
@@ -105,7 +111,7 @@ module.exports = (H, assert) => {
       assert.equal(M.song.rhythms[0].name,'My line');
       assert(K.saved(M.song,t));
       assert.equal(M.song.tracks[t].chalk.strokes[0].straight,1);
-      assert.deepEqual(window.S88Schema.validate(M.song),[]);
+      assert.deepEqual(Schema.validate(M.song),[]);
     },
     async 'chalk: SPL makes a turned rhythm and partial snap pulls one line without changing earlier marks'() {
       const t=await sheet('drums',{time:50});
@@ -179,7 +185,7 @@ module.exports = (H, assert) => {
       const before=text();
       C.exec('chalk.layer',{t,mute:true,hide:true});
       const s=JSON.parse(text());
-      assert.deepEqual(window.S88Schema.validate(s),[]);
+      assert.deepEqual(Schema.validate(s),[]);
       assert.equal(K.board(s,t).layers[1].hide,1);
       const out=window.S88Hosts.expand(s,false);
       assert(!out.tracks[t].patterns.some(p=>p.notes.some(n=>n.n===72)));

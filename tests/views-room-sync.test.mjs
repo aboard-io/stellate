@@ -201,7 +201,7 @@ test('a track that sings stands in the Room as a person, not a loudspeaker', asy
     const seat = A.standOf(t);
     assert.equal(T.at(m.table(), seat.slot).kind, 'baritone');
     assert.equal(seat.name, M.SINGERS[[5,3][at.indexOf(t)] ?? 0].name);
-    assert.equal(T.at(m.table(), seat.slot).turn, 90, 'and looks at the listener');
+    assert(Math.abs(T.at(m.table(), seat.slot).turn - 90) <= 20, 'and is turned to the listener from where it stands');
     assert.equal(M.song.tracks[t].stands, seat.slot, 'the person is this track');
     assert.equal(M.singerOf(M.song.tracks[t].patch).singer, [5, 3][at.indexOf(t)], 'and keeps its voice');
   }

@@ -1,38 +1,25 @@
 # @title Choir
-# @about Three carved singers share the words. Each takes the breath and marks the beat in their own way.
+# @about Three brass throats sing through felt lips on a single leather bellows.
 thing choristers v1
   native choristers
   faces 90
   stands 82 196 183
   weighs 63500
-  solid box 4 -59 0 31 36 15
-  solid box 0 -59 14 34 53 49
-  solid box 0 -59 63 31 46 35
-  solid box 1 -59 94 35 45 45
-  solid box 4 -82 94 28 22 55
-  solid box 4 -36 94 28 22 55
-  solid box 27 -83 100 28 30 46
-  solid box 25 -48 101 28 38 27
-  solid box 0 -59 134 36 28 38
-  solid box -2 0 0 31 36 15
-  solid box -6 -10 14 21 19 66
-  solid box -6 10 14 21 19 66
-  solid box -6 0 59 28 43 39
-  solid box -5 0 94 35 45 45
-  solid box -2 -23 94 28 22 55
-  solid box -2 23 94 28 22 55
-  solid box 21 -24 100 28 30 46
-  solid box 19 11 101 28 38 27
-  solid box -6 0 134 36 28 49
-  solid box 4 59 0 31 36 15
-  solid box 0 59 14 34 53 49
-  solid box 0 59 63 31 46 35
-  solid box 1 59 94 35 45 45
-  solid box 4 36 94 28 22 55
-  solid box 4 82 94 28 22 55
-  solid box 27 35 100 28 30 46
-  solid box 25 70 101 28 38 27
-  solid box 0 59 134 36 28 38
+  of walnut
+  solid box 0 -61 0 34 12 8
+  solid box 0 -61 7 11 12 48 of brass
+  solid box 0 61 0 34 12 8
+  solid box 0 61 7 11 12 48 of brass
+  solid box 0 0 25 46 154 60
+  solid box 0 0 84 46 154 7
+  solid box 0 78 26 12 30 64 of brass
+  solid box 0 -78 26 12 30 64 of brass
+  solid box -5 -53 78 20 36 73 of brass
+  solid box 6 -53 123 46 52 54 of brass
+  solid box -5 0 78 20 36 73 of brass
+  solid box 6 0 123 46 52 54 of brass
+  solid box -5 53 78 20 36 73 of brass
+  solid box 6 53 123 46 52 54 of brass
   price 0.5
   wears
   knob LEVEL = 50

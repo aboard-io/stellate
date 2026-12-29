@@ -400,7 +400,7 @@ tablething-banjo-dial-loud-hint = The level in the Room.
 
 # Baritone
 tablething-baritone-title = Baritone
-tablething-baritone-about = A carved singer in a concert coat. Pull the jaw for voice level or slide across the chest for resonance.
+tablething-baritone-about = A long brass throat sings through felt lips. Pull the mouth for level or slide across the bellows for resonance.
 tablething-baritone-when-knocked = The chest rings. A hard blow can break a part.
 tablething-baritone-when-blown = Nothing.
 tablething-baritone-when-wet = Nothing.
@@ -879,7 +879,7 @@ tablething-chimes-dial-level-hint = How loud it is on the table.
 
 # Choir
 tablething-choristers-title = Choir
-tablething-choristers-about = Three carved singers share the words. Each takes the breath and marks the beat in their own way.
+tablething-choristers-about = Three brass throats sing through felt lips on a single leather bellows.
 tablething-choristers-when-knocked = The chest rings. A hard blow can break a part.
 tablething-choristers-when-blown = Nothing.
 tablething-choristers-when-wet = Nothing.
@@ -3941,7 +3941,7 @@ tablething-shehnai-dial-loud-hint = The level in the Room.
 
 # Soprano
 tablething-singer-title = Soprano
-tablething-singer-about = A carved singer with a bound score. Pull the jaw for voice level or slide across the chest for resonance.
+tablething-singer-about = A short brass throat sings through felt lips. Pull the mouth for level or slide across the bellows for resonance.
 tablething-singer-when-knocked = The chest rings. A hard blow can break a part.
 tablething-singer-when-blown = Nothing.
 tablething-singer-when-wet = Nothing.

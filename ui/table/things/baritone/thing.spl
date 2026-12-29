@@ -1,20 +1,21 @@
 # @title Baritone
-# @about A carved singer in a concert coat. Pull the jaw for voice level or slide across the chest for resonance.
+# @about A long brass throat sings through felt lips. Pull the mouth for level or slide across the bellows for resonance.
 thing baritone v1
   native baritone
   faces 90
   stands 82 78 183
   weighs 24500
-  solid box 4 0 0 31 36 15
-  solid box 0 -10 14 21 19 66
-  solid box 0 10 14 21 19 66
-  solid box 0 0 59 28 43 39
-  solid box 1 0 94 35 45 45
-  solid box 4 -25 94 28 22 55
-  solid box 4 25 94 28 22 55
-  solid box 27 -24 100 28 30 46
-  solid box 25 11 101 28 38 27
-  solid box 0 0 134 36 28 49
+  of walnut
+  solid box 0 -19 0 34 12 8
+  solid box 0 -15.2 7 11 20 62 of brass
+  solid box 0 19 0 34 12 8
+  solid box 0 15.2 7 11 20 62 of brass
+  solid box 0 0 21 46 52 88
+  solid box 0 0 109 46 52 6
+  solid box 0 26 26 12 24 86 of brass
+  solid box 0 -26 26 12 24 86 of brass
+  solid box -5 0 78 20 36 78 of brass
+  solid box 6 0 132 46 52 46 of brass
   price 0.5
   wears
   knob LEVEL = 50

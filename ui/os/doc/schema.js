@@ -305,7 +305,7 @@ function build(M) {
     first: int(0, 127, 0), last: int(0, 127, 127), root: int(0, 127, 60), keyed: bit(0), ref: int(-1, 127, -1), hz: num(0, 20000, 0) });
   // the lock (lock.js) that a pitch is drawn to, on the sheet and in the note editor; and what is drawn on the track's own sheet
   // (chalk.js). The engine is sent neither
-  const beatGrid = obj({ id:str(40,''), name:str(80,''), period:num(.01,2**27,16),
+  const beatGrid = obj({ id:str(40,''), name:str(80,''), n:int(1,64,8), turn:int(0,63,0), period:num(.01,2**27,16),
     hits:arr(num(0,2**27,0),1,65536), weights:arr(num(0,2,1),1,65536) },{ req:['id','period','hits','weights'] });
   S.lock = obj({ rhythm:nul(beatGrid), to: str(80, 'key'), pull: num(0, 100, 100), grid: num(0.25, 16, 1), time: num(0, 100, 0), name: str(60, ''), steps: arr(num(0, 12800, 0), 0, 128), period: num(1, 12800, 1200), names: arr(str(16, ''), 0, 128),
     up: arr(int(-64, 128, 1), 0, 64), down: arr(int(-64, 128, 1), 0, 64) });
@@ -1160,7 +1160,6 @@ function build(M) {
     // Old seats hid a real patch behind a stand. Players written for
     // a Room piece have only keys and an empty patch. Keep those hosts.
     const table = s.tracks.find((/** @type {Track} */ tr) => tr.host?.id === 'tabletop')?.host?.state;
-    let upgraded = false;
     if (table?.things) for (const tr of s.tracks) {
       const seat = tr.host?.id === 'stand' && tr.host.state;
       if (!seat || seat.body || seat.start || !(tr.mode === 3 || tr.patch?.instrument ||
@@ -1168,14 +1167,22 @@ function build(M) {
       const thing = table.things.find((/** @type {{ slot: number; kind: string; set?: Record<string, number> }} */ x) => x.slot === seat.slot);
       if (!thing || ['robot','automaton','pane','prism','lens','mirror','glasswheel','kaleidoscope'].includes(thing.kind) ||
           table.strings?.some((/** @type {readonly number[]} */ cord) => cord[0] === seat.slot || cord[2] === seat.slot)) continue;
-      upgraded = true;
       tr.stands = seat.slot;
       delete tr.host;
-      if (thing.kind === 'piano' && thing.set?.LOUD == null) thing.set = { ...thing.set, LOUD:50 };
+    }
+    if (table?.things) for (const tr of s.tracks) {
+      if (!(tr.stands >= 0)) continue;
+      const thing = table.things.find((/** @type {any} */ x) => x.slot === tr.stands);
+      if (!thing) continue;
+      // A missing trim used to pick up the body's concert preset. Keep
+      // explicit edits and use the same unity point as a new seat.
+      const dials = root.S88Tabletop?.kind(thing.kind)?.dials || [];
+      for (const { id, rest } of dials) if ((id === 'LOUD' || id === 'LEVEL') && rest !== 50 && thing.set?.[id] == null)
+        thing.set = { ...thing.set, [id]:50 };
     }
     // A legacy stand.all also cabled each drum panel to its own player.
     // Keep edited clocks, destinations and machines on the cable scheduler.
-    if (upgraded) for (const panel of table.things) {
+    if (table?.things) for (const panel of table.things) {
       const t = panel.seq?.track;
       if (!(t >= 0) || panel.seq.auto || panel.transform) continue;
       const wires = table.cables?.filter((/** @type {unknown[]} */ c) => c[0] === panel.slot || c[2] === panel.slot);
