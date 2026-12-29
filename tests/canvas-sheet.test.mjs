@@ -9,6 +9,7 @@ await H.ready;
 const {S88:M,S88App:A,S88Chalk:K,S88C:C}=window;
 await A.chalk.ready(); await A.worldReady();
 await C.exec('song.init',{},{confirmed:true});
+/** @param {string} id @param {object} [args] */
 const run=(id,args)=>assert.notEqual(C.exec(id,args),false,id);
 run('chalk.new',{kind:'bass'});
 run('track.move',{from:M.song.tracks.length-1,to:0});
@@ -19,8 +20,11 @@ const strokes=Array.from({length:500},(_,i)=>K.stroke(0,[[i%80,4000+i*8,80],[i%8
 run('chalk.layer',{t:0,mono:false});
 run('chalk.draw',{t:0,strokes});
 assert(K.saved(M.song,0),'drawing already wrote the pattern');
-let frame, playing=false, step=0, counts={}, menu;
+let frame, playing=false, step=0, menu;
+/** @type {Record<string, number>} */
+let counts={};
 let resize=()=>{};
+/** @param {string} k */
 const count=k=>counts[k]=(counts[k]||0)+1;
 const noop=()=>{};
 class El extends EventTarget {

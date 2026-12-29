@@ -26,6 +26,7 @@ const FEET = [[-16, 0, -58], [-16, 0, 58], [16, 0, -58], [16, 0, 58]];
 const LETS = [-9, 14.9, 45.2], leans = t => (t.at('YARN') > 50 ? -0.5 : 0.5);
 const slide = t => SLIDE[0] + RUN * t.at('MUTE') / 100;
 
+/** @type {TablePlayMapSpec} */
 const CLAV_PLAY = {
   kind: 'keys', player: 'keys', axis: 'z', manuals: 1, wide: WHITE, range: [LOW, HIGH],
   front: [-1, 0, 0], up: [0, 1, 0],

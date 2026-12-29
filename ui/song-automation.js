@@ -154,15 +154,18 @@ function goes(s, lane, was = path => path.reduce((x, k) => x?.[k], s)) {
     const [,field,a,b]=pid.split(':');
     const home=mod==='master'?['mix']:mod==='bus'?['buses',k]:
       g.pad>=0?['tracks',t,'kit',g.pad,'strip']:['tracks',t];
-    const owner=home.reduce((/** @type {any} */ x,i)=>x?.[i],s);
+    /** @type {{ inserts?: Insert[]; joins?: LabJoin[] } | undefined} */
+    const owner=mod==='master'?s.mix:mod==='bus'?s.buses?.[k]:
+      g.pad>=0?tr?.kit?.[g.pad]?.strip:tr;
     if (!owner) return null;
     const strip=root.S88.gridOf(owner);
     if (field==='send') {
-      const i=strip?.inserts?.findIndex((/** @type {any} */ x)=>x.cell===+a);
-      return i>=0 && ['DELAYLAB','VERBLAB'].includes(strip.inserts[i].type)
+      const i=strip?.inserts?.findIndex((/** @type {Insert} */ x)=>x.cell===+Number(a));
+      const ins = i >= 0 ? strip.inserts[i] : undefined;
+      return ins && ['DELAYLAB','VERBLAB'].includes(ins.type)
         ? {lo:0,hi:3,half:1,path:[...home,'inserts',i,'send']} : null;
     }
-    const i=strip?.joins?.findIndex((/** @type {any} */ j)=>j.from===+a && j.to===+b);
+    const i=strip?.joins?.findIndex((/** @type {LabJoin} */ j)=>j.from===+Number(a) && j.to===+Number(b));
     return i>=0 && (field==='level' || field==='split')
       ? {lo:0,hi:100,half:1,path:[...home,'joins',i,field]} : null;
   }

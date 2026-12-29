@@ -19,9 +19,22 @@ function title(g) {
   }
   return g.id==='grid'?String(g.period):msg('rh-'+g.id);
 }
+/**
+ * @typedef {{
+ *   song: () => Song;
+ *   track: () => number;
+ *   set: (args: object, gesture?: string) => void;
+ *   choose: (args: object) => void;
+ *   roll?: boolean;
+ *   snap?: HTMLElement;
+ * }} RhythmOpts
+ * @typedef {{ id?: string; k?: number; n?: number; turn?: number; source?: number; clip?: number; saved?: number; keep?: string }} RhythmArgs
+ */
+/** @param {Element} at @param {RhythmOpts} o */
 function rhythm(at,o) {
   const {S88Plain:P,S88Rhythm:R,S88:M,S88App:A,S88Ops:O}=root,{h}=P;
   const s=o.song(), t=o.track(), tr=s.tracks[t];
+  if(!tr) return null;
   const {bar,num,den}=root.S88Piece.metre(s);
   const current=root.S88Lock.of(tr).rhythm ?? (tr.mode===3 ? R.cycle('1/16',bar) : null);
   /** @type {BeatGrid[]} */
@@ -32,6 +45,7 @@ function rhythm(at,o) {
     R.grids[group]?.includes(current.id) && O.equal(R.cycle(current.id,bar),current));
   const groupAtOpen=!current?'straight':preset||'yours';
   const tabs=h('div',{class:'rg-tabs'}), list=h('div',{class:'rg-list'});
+  /** @param {string} key @param {unknown} text @param {() => void} go @param {Record<string, string>} [attrs] */
   const btn=(key,text,go,attrs={})=>h('button',{type:'button','data-k':'rh-'+key,onclick:go,...attrs},text);
   /** @type {ReturnType<typeof setTimeout>[]} */
   let timers=[];
@@ -47,9 +61,12 @@ function rhythm(at,o) {
       },at*ms));
     }
   }
+  /** @param {unknown} el @returns {el is HTMLInputElement | HTMLSelectElement} */
+  const hasValue = el => !!el && typeof el === 'object' && 'value' in el;
   const keep=h('input',{type:'text',maxlength:80,placeholder:msg('rh-keep'),'aria-label':msg('rh-keep')});
+  /** @param {RhythmArgs} args */
   const choose=args=>{
-    const name=keep.value.trim();
+    const name=hasValue(keep) ? String(keep.value || '').trim() : '';
     P.closeMenu();
     o.choose({...args,...(name&&args.id!=='hold'?{keep:name}:{})});
   };
@@ -86,6 +103,9 @@ function rhythm(at,o) {
     let turn=euclid?.turn??0;
     /** @type {[number,number]} */
     let start=[0,0];
+    /** @param {HTMLElement} el */
+    const readVal=el=>hasValue(el)?String(el.value ?? ''):'';
+    /** @param {string} name @param {number} value */
     const number=(name,value)=>h('input',{type:'number',min:1,max:64,value,'aria-label':msg('rh-'+name),oninput:update});
     const k=number('hits',euclid?.hits.length??3), n=number('slots',euclid?.n??8);
     // Keep a snapshot visible if a capture's source changes, a meter
@@ -97,12 +117,12 @@ function rhythm(at,o) {
       pinned.replaceChildren(...(snapshot && !wheelChosen && !sourceChosen?[snapshot]:[]));
     }
     function update() {
-      const count=Math.max(1,Math.min(64,Math.floor(+n.value)));
+      const count=Math.max(1,Math.min(64,Math.floor(+readVal(n))));
       turn=((turn%count)+count)%count;
       wheel.style.setProperty('--turn',turn*360/count+'deg');
-      wheel.setAttribute('aria-valuenow',turn); wheel.setAttribute('aria-valuemax',count-1);
-      wheel.textContent=turn;
-      const args={id:'euclid',k:+k.value,n:+n.value,turn},g=A.chalk.rhythm(s,args);
+      wheel.setAttribute('aria-valuenow',String(turn)); wheel.setAttribute('aria-valuemax',String(count-1));
+      wheel.textContent=String(turn);
+      const args={id:'euclid',k:+readVal(k),n:+readVal(n),turn},g=A.chalk.rhythm(s,args);
       wheelChosen=!!g && selected<0 && O.equal(g,current);
       custom.replaceChildren(g?row(g,args,'euclid',wheelChosen):msg('chalk-bad-rhythm'));
       pin();
@@ -117,28 +137,32 @@ function rhythm(at,o) {
     };
     update();
     const source=h('select',{'aria-label':msg('rh-from')},s.tracks.map((q,i)=>h('option',{value:i,selected:i===t},q.name)));
-    source.value=String(t);
+    if(hasValue(source)) source.value=String(t);
     const clip=h('select',{'aria-label':msg('rh-clip')});
     function showSource() {
-      const args={source:+source.value,...(clip.value?{clip:+clip.value}:{})}, g=A.chalk.rhythm(s,args);
+      const clipVal=readVal(clip);
+      const args={source:+readVal(source),...(clipVal?{clip:+clipVal}:{})}, g=A.chalk.rhythm(s,args);
       sourceChosen=!!g && selected<0 && O.equal(g,current);
       capture.replaceChildren(g?row(g,args,'source',sourceChosen):msg('rh-empty'));
       pin();
     }
-    source.onchange=()=>{
-      clip.replaceChildren(h('option',{value:''},msg('rh-track')),...A.chalk.sources(s,+source.value).map((c,i)=>
+    function onSource() {
+      clip.replaceChildren(h('option',{value:''},msg('rh-track')),...A.chalk.sources(s,+readVal(source)).map((_c,i)=>
         h('option',{value:i},msg('rh-clip-n',{n:i+1}))));
       showSource();
-    };
+    }
+    source.onchange=onSource;
     for(const el of [k,n,source,clip]) el.onkeydown=e=>{ if(e.key.startsWith('Arrow')) e.stopPropagation(); };
-    clip.onchange=showSource; source.onchange();
+    clip.onchange=showSource; onSource();
     return [pinned,h('div',{class:'rg-fields'},k,msg('rh-in'),n,msg('rh-turn'),wheel),custom,
       h('h4',null,msg('rh-from')),h('div',{class:'rg-fields'},source,clip),capture,
       ...saved.map((g,i)=>row(g,{saved:i},'saved-'+i,i===selected))];
   }
   function page(/** @type {string} */ group) {
     stop();
-    for(const b of tabs.children) b.setAttribute('aria-pressed',String(b.dataset.k==='rh-'+group));
+    /** @param {Element} el @returns {el is HTMLElement} */
+    const hasDataset = el => 'dataset' in el;
+    for(const b of tabs.children) b.setAttribute('aria-pressed',String(hasDataset(b) && b.dataset.k==='rh-'+group));
     const items=group==='yours'?yours():(R.grids[group]||[]).flatMap(id=>{
       const g=R.cycle(id,bar);
       return g?[row(g,{id},id,group===preset && id===current?.id)]:[];

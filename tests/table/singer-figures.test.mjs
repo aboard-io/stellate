@@ -8,7 +8,8 @@ import { T, Stand, Batch, clearMaterials, drawn as rawDrawn, outside } from './d
  * @typedef {{ singer?: number; told?: readonly number[]; still?: boolean; secs?: number }} DrawnOpts
  * @typedef {(kind: string, opts?: DrawnOpts) => DrawnPart[]} DrawnFn
  * @typedef {[{ i: { length: number } }, unknown, unknown, unknown, unknown, unknown, ({ kind?: string; batch?: string; id?: number } | undefined)?]} BatchRow
- * @typedef {{ solids(a: number, b: number, fn: () => boolean): BatchRow[] }} GuestsHandle
+ * @typedef {readonly [number, number, number, number, number, number, number, number, number, number]} FootContact
+ * @typedef {{ solids(a: number, b: number, fn: () => boolean): BatchRow[]; feet(a: number, b: number): { floor: readonly FootContact[] } }} GuestsHandle
  */
 
 /** @param {unknown} fn @returns {fn is DrawnFn} */
@@ -39,7 +40,7 @@ test('each singing machine fits the body, stands on the floor and has controls a
     assert.equal(Math.min(...part(list,'foot').map(p=>p[1])),0);
     assert.equal(list.filter(p=>p.name.endsWith('mouth')).length, singer===6 ? 3 : 1);
     for (const {points,name} of list) for (const p of points)
-      assert(solids.some(q=>outside(q,p)<.7),name);
+      assert(solids.some((/** @type {unknown} */ q)=>outside(q,p)<.7),name);
     assert.equal(list.filter(p=>p.name.endsWith('folds')).length,1);
     assert.equal(list.filter(p=>p.name==='foot').length,2);
     assert(list.every(p=>['walnut','brassLacquered','brassTarnished','springSteel','leather','redFelt'].includes(p.material)));
@@ -71,8 +72,15 @@ test('the lips show five distinct vowels, M closes, and reduced motion leaves on
   assert.deepEqual(live,pose(air,false,3));
   assert(span(part(live,'folds'),1)>span(part(quiet,'folds'),1)+8);
   const high=pose([...air.slice(0,8),.92],false);
-  const collar=list=>list.filter(p=>p.name.endsWith('plate') && p.material==='leather')[0].points;
-  assert(collar(high)[0][1]>collar(live)[0][1]+10);
+  /** @param {DrawnPart[]} list @returns {Vec3[]} */
+  const collar=list=>{
+    const hit=list.filter(p=>p.name.endsWith('plate') && p.material==='leather')[0];
+    assert.ok(hit);
+    return hit.points;
+  };
+  const hiCollar=collar(high)[0], liveCollar=collar(live)[0];
+  assert.ok(hiCollar && liveCollar);
+  assert(hiCollar[1]>liveCollar[1]+10);
   assert(span(part(pose([.9,0,0,0,0,.6],false),'mouth'),1)>span(part(pose([.9],false),'mouth'),1));
 
 });
@@ -89,7 +97,7 @@ test('six soloists fit one grand, including actual batch padding and a change of
   const room = {state:{unit:900,view:{d:200}}, eye:()=>[0,40,300], mesh:batch.mesh, guests:(/** @type {GuestsHandle} */ g)=>{guests=g;}};
   const stand = Stand.make(room,T);
   const state = T.state({things:[...solos,'choristers','piano'].map((kind,slot)=>({kind,slot,x:slot*250,y:0,turn:90,set:{}}))});
-  T.stands.figure = slot => slot;
+  T.stands.figure = (/** @type {number} */ slot) => slot;
   try {
     stand.table(state);
     stand.now({things:state.things.map(()=>[0,0,0,...vowels[0]])},1,.016,false);
@@ -112,12 +120,13 @@ test('six soloists fit one grand, including actual batch padding and a change of
     assert(near.calls===1 && near.calls<=grand.calls && near.triangles<=grand.triangles);
     assert.equal(near.triangles,cast(rows).reduce((n,r)=>n+r[0].i.length/3,0));
     room.state.view.d=1400;
-    const far = measure(cast(frame().filter(r=>r[6].kind!=='choristers')));
+    const far = measure(cast(frame().filter(r=>r[6]?.kind!=='choristers')));
     assert(far.triangles>0 && far.triangles<near.triangles/2);
     room.state.view.d=200;
-    assert.deepEqual(measure(cast(frame().filter(r=>r[6].kind!=='choristers'))),near);
+    assert.deepEqual(measure(cast(frame().filter(r=>r[6]?.kind!=='choristers'))),near);
     const choir = measure(cast(all));
     assert.equal(new Set(cast(all).map(r=>r[0])).size,new Set(cast(rows).map(r=>r[0])).size);
+    assert.ok(guests);
     const contacts=guests.feet(0,0).floor.filter(f=>f[9]<7);
     assert.equal(contacts.length,14);
     assert(contacts.every(f=>f[6]>0 && f[7]>0));

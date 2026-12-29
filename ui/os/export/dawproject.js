@@ -357,8 +357,12 @@ ${markersXml.length ? '      <Markers>\n' + markersXml.join('\n') + '\n      </M
 // Keep the grid alongside the standard arrangement. Other hosts can
 // ignore this entry. Only restore strips that survived the conversion.
 const gridFile='stellate/grids.json';
+/** @param {Song} song */
 function gridEntries(song) {
-  const M=root.S88 || require('../../model.js'), grids=[];
+  const M=root.S88 || require('../../model.js');
+  /** @type {Array<{ t?: number; g?: number; pad?: number } & LabGrid>} */
+  const grids=[];
+  /** @param {{ inserts?: Insert[]; joins?: LabJoin[] } | null | undefined} strip @param {{ t?: number; g?: number; pad?: number }} at */
   const save=(strip,at)=>{
     if (strip?.inserts?.length) grids.push({...at,...M.gridOf(strip)});
   };
@@ -370,6 +374,7 @@ function gridEntries(song) {
   });
   return grids.length ? [{name:gridFile,data:JSON.stringify(grids)}] : [];
 }
+/** @param {Song | SongData | RawSong} song @param {unknown} grids */
 function restoreGrids(song,grids) {
   const M=root.S88 || require('../../model.js');
   if (!Array.isArray(grids)) return;
@@ -377,10 +382,10 @@ function restoreGrids(song,grids) {
     if (M.gridError(entry)) continue;
     const {t,g,pad,inserts,joins}=entry;
     if (![t,g,pad].every(v=>v==null || Number.isInteger(v))) continue;
-    const track=song.tracks[t];
-    const strip=g===-1 ? (song.mix ||= {}) : g!=null ? song.buses[g] :
+    const track=t != null ? song.tracks?.[t] : undefined;
+    const strip=g===-1 ? (song.mix ||= {}) : g!=null ? song.buses?.[g] :
       pad==null ? track : track?.kit?.[pad] && (track.kit[pad].strip ||= {});
-    if (strip) Object.assign(strip,{inserts:inserts.map(x=>M.insert(x)),joins});
+    if (strip) Object.assign(strip,{inserts:inserts.map((/** @type {Insert} */ x)=>M.insert(x)),joins});
   }
 }
 

@@ -1690,11 +1690,14 @@ function board({ctx,sheet,control,shown,status}) {
   // Rebuild only when the mode changes. Sliders keep pointer capture.
   function sendPanel() {
     const x=ctx.x(), mode=x.send||0;
+    /** @param {string} k */
     const word=k=>W.S88L10n.t('labgrid-'+k);
+    /** @param {object} args @param {string} [m] */
     const put=(args,m)=>{
       ctx.change('insert.send',args,m||'send'+(++gesture));
       ctx.refresh();
     };
+    /** @param {string} id @param {string | Node} sign @param {unknown} on @param {() => void} go @param {string} [label] */
     const key=(id,sign,on,go,label=word(id))=>help(h('button',{type:'button',
       'aria-pressed':String(!!on),onclick:go},sign),label,'send-'+id);
     const panel=h('div',{class:'lg-send',role:'group','aria-label':word('send')},
@@ -1729,12 +1732,15 @@ function board({ctx,sheet,control,shown,status}) {
       }));
       // Draw locally until release, so the face keeps the pointer and
       // the entire stroke takes one undo. A tap uses the normal click.
+      /** @param {unknown} x @returns {x is Element} */
+      const isEl = x => !!x && typeof x === 'object' && 'closest' in x;
       pads.addEventListener('pointerdown',e=>{
-        const first=e.target.closest('button');
+        const first = isEl(e.target) ? e.target.closest('button') : null;
         if (!first || first.disabled || e.button) return;
         const bit=1<<Number(first.dataset.step);
         let value=pattern, moved=false;
         first.setPointerCapture(e.pointerId);
+        /** @param {HTMLButtonElement} b */
         const mark=b=>{
           const step=1<<Number(b.dataset.step);
           value=pattern&bit ? value&~step : value|step;
@@ -1742,7 +1748,7 @@ function board({ctx,sheet,control,shown,status}) {
         };
         first.onpointermove=ev=>{
           const b=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('button');
-          if (!pads.contains(b) || b.disabled || (!moved && b===first)) return;
+          if (!b || !pads.contains(b) || b.disabled || (!moved && b===first)) return;
           if (!moved) mark(first);
           moved=true;
           mark(b);
@@ -1760,13 +1766,14 @@ function board({ctx,sheet,control,shown,status}) {
     const k=steps?'length':'threshold', def=steps?16:-24;
     panel.append(help(W.S88Plain.range({id:host.id+'.'+k,label:word(k),
       value:x[k]??def,def,min:steps?1:-60,max:steps?16:0,step:1,
-      format:v=>Math.round(v)+(steps?'':' dB'),
-      set:(v,m)=>ctx.change('insert.send',{[k]:Math.round(v)},m),done:ctx.refresh}),word(k),'send-'+k));
+      format:(/** @type {number} */ v)=>Math.round(v)+(steps?'':' dB'),
+      set:(/** @type {number} */ v,/** @type {string} */ m)=>ctx.change('insert.send',{[k]:Math.round(v)},m),done:ctx.refresh}),word(k),'send-'+k));
     return panel;
   }
   const canSend=(space||taps) && !host.single && !host.rack && !host.whole && host.at.loss==null;
   if (canSend) {
-    let was;
+    /** @type {number | null} */
+    let was=null;
     const release=()=>{
       if (was==null) return;
       const send=was;
@@ -1775,7 +1782,9 @@ function board({ctx,sheet,control,shown,status}) {
       ctx.refresh();
     };
     el.addEventListener('keydown',e=>{
-      if (e.code!=='KeyH' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea')) return;
+      /** @param {unknown} x @returns {x is Element} */
+      const isEl = x => !!x && typeof x === 'object' && 'closest' in x;
+      if (e.code!=='KeyH' || e.ctrlKey || e.metaKey || e.altKey || (isEl(e.target) && e.target.closest('input,textarea'))) return;
       e.preventDefault(); e.stopPropagation();
       if (e.repeat) return;
       was=ctx.x().send||0;
@@ -1809,7 +1818,7 @@ function board({ctx,sheet,control,shown,status}) {
     if(beat) ctx.cut=Math.min(Math.round(p[5]*.31),ctx.cut??1);
     const now=[selected,lane,ctx.cut,ctx.x().send,ctx.x().hears,ctx.x().pattern,ctx.x().length,ctx.x().key,ctx.x().keyPad,!!ctx.drafts,ctx.x().ir,
       group && JSON.stringify(list),beat&&Math.round(p[5]*.31),
-      beat&&W.S88.rowsOf(ctx.x()).join('|'),...(loop?[]:p.filter((_,k)=>!(beat && k===6) && sheet.lab.fields[k][3]))].join('|');
+      beat&&W.S88.rowsOf(ctx.x()).join('|'),...(loop?[]:p.filter((/** @type {number} */ _,/** @type {number} */ k)=>!(beat && k===6) && sheet.lab.fields[k][3]))].join('|');
     const editor=[src,...clocks(),!group && JSON.stringify(list)].join('|');
     const active=document.activeElement;
     const focusId=node=>node.dataset.k || node.getAttribute('aria-label');

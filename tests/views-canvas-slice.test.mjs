@@ -10,6 +10,7 @@ const K = w.S88Chalk;
 const Cells = w.S88Cells;
 const Schema = w.S88Schema;
 
+/** @param {number} x0 @param {number} y0 @param {number} x1 @param {number} y1 */
 const slope = (x0, y0, x1, y1, p = 96, k = 0) =>
   K.stroke(k, Array.from({ length: 32 }, (_, i) => [x0 + (x1 - x0) * i / 31, y0 + (y1 - y0) * i / 31, p]));
 
@@ -99,7 +100,7 @@ test('chalk.slice cuts a line into grid notes by key and scale, supports triplet
 
   // Verify every sliced note pitch belongs to C major scale (0,2,4,5,7,9,11)
   const cMajor = new Set([0, 2, 4, 5, 7, 9, 11]);
-  const arrNotes = clipNotes(t).filter(q => sliced.some(piece=>piece.id===q.ink));
+  const arrNotes = clipNotes(t).filter(q => sliced.some((/** @type {{ id: number }} */ piece)=>piece.id===q.ink));
   assert(arrNotes.length >= 8, 'sliced notes synced straight to Arrange');
   for (const q of sliced) {
     const midi = Math.round(q.m[1] / 100);
@@ -122,7 +123,7 @@ test('chalk.slice cuts a line into grid notes by key and scale, supports triplet
   assert.deepEqual(Schema.validate(M.song), []);
 
   // Triplet slicing: 1 bar (16 sixteenths) sliced on 1/8 triplets (4/3 sixteenths) -> 12 triplet notes!
-  const restored = K.of(M.song.tracks[t]).strokes.findIndex(q=>q.m.at(-3)===16*K.FINE);
+  const restored = K.of(M.song.tracks[t]).strokes.findIndex((/** @type {{ m: number[] }} */ q)=>q.m.at(-3)===16*K.FINE);
   assert(restored>=0);
   const rTrip = await m.did('chalk.slice', { t, list: [restored], triplets: true });
   assert(rTrip.ok, rTrip.why);

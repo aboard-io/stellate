@@ -34,7 +34,7 @@ S88TableLook('tongues', {
     for (let f = 0; f < t.v('ARMS'); ++f) P.in({ turn: turn + SET[f] / MANY * T }, () => { P.part('arm', 'brass'); P.part('finger', 'damperFelt', 'red', { x: 10.2, y: 8.7 }); });
     // the hand's own mallet, over the tongue it struck last
     let which = Math.min(MANY - 1, t.v('SWEEP') / 100 * MANY), strength = 0;
-    for (let i = 0; i < MANY; ++i) if (t.told[i] > strength) { which = i; strength = t.told[i]; }
+    for (let i = 0; i < MANY; ++i) { const v = t.told[i] ?? 0; if (v > strength) { which = i; strength = v; } }
     P.in({ turn: which / MANY * T }, () => P.in({ x: 8.5, y: dome(8.5) + .9 + (strength > .01 ? 0 : 2) }, () => { P.part('head', 'damperFelt', 'blue'); P.part('mallet', 'beech'); }));
   },
 });

@@ -134,9 +134,9 @@ const main = (song, t) => {
 };
 const params = (/** @type {any} */ s, /** @type {number} */ t) =>
   main(s, t).concat(panelParams(s, t), roomParams(s, t));
-const roomParams = (/** @type {any} */ s, /** @type {number} */ t) => {
+const roomParams = (/** @type {Song} */ s, /** @type {number} */ t) => {
   const slot = s.tracks[t]?.stands;
-  return slot >= 0 && s.tracks[t].host?.id !== 'builder' ? get('stand')?.params({ slot, patch:true }, s) || [] : [];
+  return slot != null && slot >= 0 && s.tracks[t]?.host?.id !== 'builder' ? get('stand')?.params({ slot, patch:true }, s) || [] : [];
 };
 
 // Resolve a typed name at the command boundary. Stored bindings use only the id.
@@ -377,7 +377,7 @@ const releaseOps = (song, t, key) => {
 };
 /** knob KEY to VALUE (in its own units) @param {any} song @param {number} t @param {string} key @param {number} value */
 const setOps = (song, t, key, value) => {
-  if (roomParams(song,t).some((/** @type {any} */ p) => p.key === key))
+  if (roomParams(song,t).some((/** @type {{ key: string }} */ p) => p.key === key))
     return get('stand').setOps(song,t,key,value);
   const a = at(song, t); if (!a) return { ops: [], error: 'No instrument' };
   if (a.kind === 'studio') {
@@ -541,7 +541,7 @@ const asRacks = (/** @type {any} */ got, /** @type {any} */ song) => {
 };
 /** @param {any} song @returns {any} what the engine plays: the same object when it can play the song as it is */
 const expand = (song, current = song === (M() || {}).song) => {
-  if (song.tracks.some((/** @type {any} */ tr) => tr.chalk?.layers?.some((/** @type {any} */ l) => l.mute)))
+  if (song.tracks.some((/** @type {Track} */ tr) => tr.chalk?.layers?.some((/** @type {{ mute?: number | boolean }} */ l) => l.mute)))
     song = root.S88Chalk.played(song);
   rods = turning(song); const out = asNets(TR().expand(studios(song, current), current, song));
   return song.tracks.some((/** @type {any} */ t)=>t.host?.id==='tabletop') ? root.S88Tabletop?.seq?.expand(song,out) || out : out; };

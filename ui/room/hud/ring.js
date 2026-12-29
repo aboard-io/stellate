@@ -123,7 +123,8 @@ function actionsFor(thing, T, C, A, stand) {
 
   if (out.length > 6) {
     const takeIdx = out.findIndex(a => a.id === 'take');
-    if (takeIdx >= 6) return [...out.slice(0, 5), out[takeIdx]];
+    const takeAction = takeIdx >= 6 ? out[takeIdx] : undefined;
+    if (takeAction) return [...out.slice(0, 5), takeAction];
     return out.slice(0, 6);
   }
   return out;

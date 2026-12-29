@@ -226,7 +226,7 @@ interface S88Model {
   LFO_PLACE_SHAPES: number[]; lfoPlace(shape: number): number; lfoPlacePos(i: number): number;
   lfoDivOfSync(sync: number): number;
   FILTERS: string[]; VOWELS: string[]; VOWEL_NAMES: string[]; VOWEL_PH: Record<string, string>; VOWEL_TEXT: Record<string, string>;
-  vowelNorm(v: unknown): string | null; vowelAt(song: any, t: number, k?: number): string; vowelNotes(notes: Note[], vowel: string): Note[]; vowelPlayed<T>(song: T, checkOnly?: boolean): T;
+  vowelNorm(v: unknown): string | null; vowelAt(song: Song | SongData | RawSong | null | undefined, t: number, k?: number): string; vowelNotes(notes: Note[], vowel: string): Note[]; vowelPlayed(song: Song, checkOnly?: boolean): Song;
   TMODES: string[]; hosting: boolean; host: Record<string, (...a: any[]) => Promise<any>>; io: Record<string, (...a: any[]) => Promise<any>>; MAX_TRACKS: number; LEGACY_TRACKS: number; MAX_BUSES: number; FREE_KINDS: string[]; FREE_TIME_BASES: string[]; AUTO_MODES: string[]; FADE_CURVES: string[]; SMPTE_RATES: number[];
   /** the filter library (section 50): [name, group, slots, shape label, tip] for each type */
   FILTER_LIB: [string, string, number, string, string][];
@@ -323,7 +323,7 @@ interface S88Model {
   padStripPass(s: PadStrip | null | undefined): boolean;
   eqFlat(e: EqSettings | null | undefined): boolean;
   newBus(k: number, o?: any): Bus & { name: string; color: string; level: number; pan: number; sends: number[]; sendPre: number[]; mute: number; solo: number; inserts: Insert[] };
-  gridOf(strip: any, list?: Insert[]): LabGrid;
+  gridOf(strip: { inserts?: Insert[]; joins?: LabJoin[] } | null | undefined, list?: Insert[]): LabGrid;
   gridOrder(grid: LabGrid): number[];
   gridError(grid: LabGrid): string;
   insert(o?: Init): Insert;

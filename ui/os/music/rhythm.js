@@ -133,13 +133,15 @@ const patterns={
 };
 for(const kind of ['son','rumba']) {
   const turn=(/** @type {number[]} */ a)=>a.map(x=>(x+8)%16).sort((a,b)=>a-b);
-  const [h,n,b,w]=patterns[kind+'-32'];
+  const p = patterns[kind+'-32'];
+  if (!p) continue;
+  const [h,n,b,w]=p;
   patterns[kind+'-23']=[turn(h),n,b,turn(w)];
 }
 /** @param {string} id */
 function subdivision(id) {
   const part=/^1\/(1|2|4|8|16|32)([dtq]?)$/.exec(id);
-  return part ? 16/+part[1]*(part[2]==='d'?1.5:part[2]==='t'?2/3:part[2]==='q'?4/5:1) : 0;
+  return part ? 16/+(part[1] || 1)*(part[2]==='d'?1.5:part[2]==='t'?2/3:part[2]==='q'?4/5:1) : 0;
 }
 R.regular=(each,bar)=>{
   const id=groups.straight.find(key=>Math.abs(subdivision(key)-each)<1e-7);
@@ -149,7 +151,9 @@ R.cycle=(id,bar,k=3,n=8,turn=0)=>{
   if (!(bar>0 && bar<=512)) return null;
   let period=bar;
   /** @type {number[]} */
-  const hits=[], weights=/** @type {number[]} */([]);
+  const hits=[];
+  /** @type {number[]} */
+  const weights=[];
   const hit=(/** @type {number} */ x,accent=false)=>{ if(x<period-1e-7) { hits.push(x); weights.push(accent?1.18:1); } };
   const each=subdivision(id);
   if (each) {
@@ -160,7 +164,9 @@ R.cycle=(id,bar,k=3,n=8,turn=0)=>{
     if (![n,k,turn].every(Number.isInteger)||n<1||n>64||k<1||k>n) return null;
     R.euclid(n,k,turn).forEach((x,i)=>hit(x*bar/n,!i));
   } else if(Object.hasOwn(patterns,id)) {
-    const [on,count,bars,strong]=patterns[id];
+    const pat = patterns[id];
+    if (!pat) return null;
+    const [on,count,bars,strong]=pat;
     period=bars*bar;
     for(const x of on) hit(x*period/count,strong.includes(x));
   } else if(id==='backbeat') {
@@ -182,12 +188,12 @@ R.cycle=(id,bar,k=3,n=8,turn=0)=>{
 function lower(/** @type {BeatGrid} */ g, /** @type {number} */ at) {
   const pass=Math.floor(at/g.period), x=at-pass*g.period;
   let a=0,b=g.hits.length;
-  while(a<b) { const i=(a+b)>>>1; if(g.hits[i]<x-1e-7) a=i+1; else b=i; }
+  while(a<b) { const i=(a+b)>>>1; if((g.hits[i] ?? 0)<x-1e-7) a=i+1; else b=i; }
   return pass*g.hits.length+a;
 }
 function beat(/** @type {BeatGrid} */ g, /** @type {number} */ i) {
   const n=g.hits.length, j=mod(i,n);
-  return {at:Math.floor(i/n)*g.period+g.hits[j],weight:g.weights[j]};
+  return {at:Math.floor(i/n)*g.period+(g.hits[j] ?? 0),weight:g.weights[j] ?? 1};
 }
 R.nearBeat=(g,x,dir=0)=>{
   const i=lower(g,x+(dir>0?1e-6:0)), b=beat(g,i);

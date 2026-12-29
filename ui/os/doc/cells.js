@@ -135,11 +135,12 @@ function composed(s, t, list, began, long, drops) {
   // Run the same windows, offsets, repeats and cuts on both sides of
   // the binding. Keep each whole source too for a subsequent clip edit.
   let transform;
-  if (tx) {
+  const restore = root.S88App?.transforms?.restoredNotes;
+  if (tx && restore) {
     const before = list.map(bit => {
       const { transform: state, ...src } = bit.clip.src;
       if (!state?.live) return bit;
-      src.notes = root.S88App.transforms.restoredNotes(src.notes, state);
+      src.notes = restore(src.notes, state);
       if (state.origLen) src.len = state.origLen;
       return { ...bit, clip: { ...bit.clip, src } };
     });
@@ -437,7 +438,8 @@ function write(s, tracks, keep) {
       let p = one ? itself(g, k, t, one, began) : -1;
       const home = one?.home;
       if (p >= 0 && home && one?.src.transform?.fragment) {
-        g.run(root.S88App.transforms.moveBinding(g.w, home, t, p));
+        const moveBinding = root.S88App?.transforms?.moveBinding;
+        if (moveBinding) g.run(moveBinding(g.w, home, t, p));
       }
       if (list.length && p < 0) {
         if (long > MOST) {

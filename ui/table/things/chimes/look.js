@@ -11,7 +11,7 @@ S88TableLook('chimes', {
   ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
     kind: 'bars', player: 'self', selfWhy: 'Wind-driven wooden clapper strikes the hanging brass tubes',
     wide: 3.5, range: [48, 67], front: [0, 0, 1], up: [0, 0, 1],
-    items: [0, 4, 7, 12, 16, 19].map((s, k) => { const a = (STANDS[k] + .5) / 6 * T; return [48 + s, Math.cos(a) * RING, HUNG - MEETS, Math.sin(a) * RING, 2.2, 22, 2.2, 2, 0]; }),
+    items: [0, 4, 7, 12, 16, 19].map((s, k) => { const a = ((STANDS[k] ?? 0) + .5) / 6 * T; return [48 + s, Math.cos(a) * RING, HUNG - MEETS, Math.sin(a) * RING, 2.2, 22, 2.2, 2, 0]; }),
   }) : {}),
   ends: { out: [[13, 1, 0]] },
   shapes(K) {

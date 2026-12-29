@@ -313,6 +313,7 @@ function mount(el, host) {
         .filter(([k])=>k!=='mono'||!drums()).map(([k,key,on])=>action('layer-'+k,msg(key),()=>setLayer({[k]:!on}),{'aria-pressed':String(!!on)}))),
       {label:msg('sheet-clear-track',{name:nameOf(t)}),bad:true,off:!c.strokes.length && !tr.patterns.some(p=>p.notes.length),go:()=>{sel=[];run('chalk.remove');}},
       h('div',{class:'hs-bars'},clear,from,'–',to),
+      {label:msg('sheet-clear-all'),bad:true,off:!C.can('chalk.remove',{all:true}),go:()=>C.exec('chalk.remove',{all:true})},
       !hand.fresh && {label:msg('sheet-sound')+' · '+(drums()?nameOf(t):tr.patch?.name||tr.name),go:()=>changeSound(at,t)},
       !drums() && h('div',{class:'hs-options'},scale,pull),
       !drums() && group(['slide','keys'].map(how=>action('how-'+how,msg('sheet-'+how),()=>run('chalk.set',{how}),{'aria-pressed':String(c.how===how)}))),
@@ -323,7 +324,6 @@ function mount(el, host) {
       !hand.fresh && {label:msg('sheet-dup-chalk'),go:()=>duplicateChalk(t)},
       ...['mute','solo'].map(k=>!hand.fresh && {label:msg('sheet-'+k),check:true,on:!!tr[k],go:()=>C.exec('track.'+k,{t})}),
       {label:msg('sheet-hide'),check:true,on:!!c.hide,go:()=>run('chalk.set',{hide:!c.hide})},
-      {label:msg('sheet-clear-all'),bad:true,off:!C.can('chalk.remove',{all:true}),go:()=>C.exec('chalk.remove',{all:true})},
     ]);
   }
 

@@ -231,7 +231,6 @@ interface TableThing {
 }
 
 interface TableState {
-  direct?: boolean;
   things: TableThing[];
   strings: TableString[];
   mics: TableMic[];
@@ -352,7 +351,6 @@ interface TableStandsApi {
   slotAt(song: Song, k: number): number;
   deskWidth?(song: Song): number;
   labs?(song: Song): ReadonlyArray<{ x: { type: string }; insert: string; name: string; args: { slot: number } }>;
-  figure?(slot: number): number | undefined;
   at(song: Song, slot: number): number[];
   named(name: string): string;
 }
@@ -527,7 +525,6 @@ interface RoomFilmHandle {
 }
 
 interface StandPartOwner {
-  batch?: string;
   kind: string;
   one: number;
   id: number;
@@ -663,8 +660,167 @@ interface StandThingBodyPose {
   fast: number;
 }
 
+interface TablePlayMapGrip {
+  at: readonly [number, number, number];
+  vector?: number;
+  channel?: number;
+  basis?: ReadonlyArray<readonly [number, number, number]>;
+}
+
+interface TablePlayMapBow {
+  at: readonly [number, number, number];
+  dir: readonly [number, number, number];
+  len: number;
+  frog: readonly [number, number, number];
+  tip: readonly [number, number, number];
+  travel: number;
+  vector?: number;
+  basis?: ReadonlyArray<readonly [number, number, number]>;
+  offset?: readonly [number, number, number];
+}
+
+interface TablePlayMapSlide {
+  at: readonly [number, number, number];
+  dir: readonly [number, number, number];
+  span: number;
+}
+
+interface TablePlayMapSpec {
+  kind: string;
+  player?: string;
+  selfWhy?: string;
+  axis?: string;
+  up?: readonly [number, number, number];
+  front?: readonly [number, number, number];
+  range?: readonly [number, number];
+  wide?: number;
+  frets?: number;
+  fretless?: boolean;
+  manuals?: number;
+  bass?: readonly [number, number, number] | boolean;
+  hold?: readonly [number, number, number];
+  mouth?: readonly [number, number, number];
+  bell?: readonly [number, number, number];
+  bag?: readonly [number, number, number];
+  pedal?: readonly [number, number, number];
+  bow?: TablePlayMapBow;
+  grips?: readonly TablePlayMapGrip[];
+  items?: ReadonlyArray<readonly number[]>;
+  strings?: ReadonlyArray<readonly number[]>;
+  holes?: ReadonlyArray<readonly (number | null)[]>;
+  valves?: ReadonlyArray<readonly number[]>;
+  valveTold?: readonly (number | undefined)[];
+  slide?: TablePlayMapSlide;
+  heads?: ReadonlyArray<readonly number[]>;
+}
+
+interface TablePlayMapHandHit {
+  note?: number;
+  at: TableVec3;
+  manual?: number;
+  finger?: number;
+  string?: number;
+  semi?: number;
+  frac?: number;
+  hole?: number;
+  down?: boolean;
+  valve?: number;
+  travel?: number;
+}
+
+interface TablePlayMapAssign {
+  left: TablePlayMapHandHit[];
+  right: TablePlayMapHandHit[];
+  bow: { string: number; contact: TableVec3; active: boolean } | null;
+  breath: boolean;
+  pedal: boolean;
+}
+
+interface TablePlayMapBounds {
+  lo: TableVec3;
+  hi: TableVec3;
+  c: TableVec3;
+  s: TableVec3;
+}
+
+interface S88TablePlayMapApi {
+  touch(
+    play: TablePlayMapSpec | null | undefined,
+    up: (h: number) => TableVec2 | null,
+    t: StandTouchContext | null | undefined,
+    only?: string,
+    ray?: { from: TableVec3; dir: TableVec3 } | null
+  ): StandTouchHit | null;
+  spot(play: TablePlayMapSpec | null | undefined, what: string, k?: number | string, manual?: number): TableVec3;
+  close(play: TablePlayMapSpec, what: string, at: number | TableVec2 | null | undefined, wide: number): StandCloseView;
+  assign(play: TablePlayMapSpec, activeNotes?: readonly number[], opts?: { channels?: ArrayLike<number>; alt?: number }): TablePlayMapAssign;
+  notes(play: TablePlayMapSpec | null | undefined): number[];
+  bounds(play: TablePlayMapSpec): TablePlayMapBounds;
+  pickString(play: TablePlayMapSpec, k: number): { index: number; s: readonly number[]; semi: number; frac: number } | null;
+  bind(play: TablePlayMapSpec, extra?: Partial<Pick<TableLookSpec, 'wide' | 'spot' | 'close' | 'touch'>>): {
+    play: TablePlayMapSpec;
+    wide: number;
+    spot: (what: string, which: number | string) => TableVec3;
+    close: (what: string, at: number | TableVec2 | null | undefined, wide: number) => StandCloseView;
+    touch: (up: (h: number) => TableVec2 | null, t: StandTouchContext, only?: string, ray?: { from: TableVec3; dir: TableVec3 } | null) => StandTouchHit | null;
+  };
+}
+
+interface RobotPlayerPen {
+  meshes: Record<string, RoomMeshHandle | null>;
+  begin(): void;
+  in(o: Pick<StandTransformOpts, 'x' | 'y' | 'z' | 'turn' | 'tip' | 'roll'>, fn: () => void): void;
+  part(name: string, material: string, colour?: string | TableRgb | null, o?: StandTransformOpts): void;
+  submit(list: RoomDrawRow[], pose: TableMat4): void;
+}
+
+interface TableRobotAction {
+  channels: Float32Array;
+  read(i: number): number;
+  notes: number[];
+  next: number[];
+  seen: Map<number, number>;
+  pending: Uint8Array;
+  down: Uint8Array;
+  version: number;
+  pose: number;
+  alt: number;
+  tracks?: number[];
+  state?: TableState;
+  song?: Song;
+  slot?: number;
+  chosen?: number;
+  touching?: boolean;
+  pen?: RobotPlayerPen;
+}
+
+interface TableRobotCtx {
+  userTouching?: (slot: number) => boolean;
+  liveNotes?: (slot: number) => Iterable<number> | null;
+}
+
+interface S88TableRobotApi {
+  shapes(K: StandShapeKit): Record<string, RoomMeshData>;
+  wantsRobot(t: TableThing, look: TableLookSpec | null | undefined, state: TableState): boolean;
+  prepare(
+    t: TableThing,
+    g: StandThingArg,
+    look: TableLookSpec | null | undefined,
+    state: TableState,
+    status: EngineStatus | null | undefined,
+    ctx?: TableRobotCtx
+  ): boolean;
+  draw(
+    P: Pick<StandDrawPen, 'part' | 'in'>,
+    t: TableThing,
+    g: StandThingArg,
+    look: TableLookSpec | null | undefined,
+    state: TableState,
+    ctx?: TableRobotCtx
+  ): boolean | void;
+}
+
 interface StandThingArg {
-  singer?: number | null | undefined;
   flight?: boolean;
   bare?: boolean;
   v(id: string): number;
@@ -701,6 +857,8 @@ interface StandThingArg {
   keep: Record<string, unknown>;
   dt: number;
   more(i: number): number;
+  action?: TableRobotAction | null;
+  channels?: Float32Array | number[] | null;
   units?: TableRackUnit[];
   floor?: TableMat4;
   world?(p: TableVec3): TableVec3;
@@ -716,6 +874,7 @@ interface StandTouchContext {
 
 interface StandTouchHit {
   is: string;
+  mode?: string;
   key?: number | string;
   along?: number;
   at?: number;
@@ -725,13 +884,17 @@ interface StandTouchHit {
   deep?: number;
   what?: string;
   one?: number;
+  manual?: number;
+  string?: number;
+  fret?: number;
+  head?: number;
+  zone?: string;
   x?: number;
   y?: number;
   z?: number;
 }
 
 interface StandGripRaw {
-  showDrag?: boolean;
   at: TableVec3;
   by?: readonly [number, number, number] | undefined;
   dial?: string;
@@ -966,10 +1129,12 @@ interface TableLookDescription {
   wear?: Readonly<Record<string, TableLookWear>>;
   outlets: ReadonlyArray<readonly number[] | undefined>;
   frames?: ReadonlyArray<readonly number[]>;
+  play?: TablePlayMapSpec | null;
 }
 
 interface TableLookSpec {
-  batch?: string;
+  play?: TablePlayMapSpec | null | undefined;
+  frames?: ReadonlyArray<readonly number[]> | undefined;
   shapes(K: StandShapeKit): Record<string, RoomMeshData>;
   draw(P: StandDrawPen, t: StandThingArg): void;
   ends?: { in?: ReadonlyArray<readonly number[] | undefined>; out?: ReadonlyArray<readonly number[] | undefined>; wheel?: readonly [number, number, number, number] };
@@ -982,7 +1147,7 @@ interface TableLookSpec {
   optical?: boolean;
   members?: boolean;
   view?: [number, number];
-  wide?: number;
+  wide?: number | undefined;
   hull?(set: (id: string) => number): TableVec3[];
   near?(t: TableThing, room: TapeRoomInstance): TableNearSpec | null | undefined;
   lift?(t: StandThingArg): number;
@@ -997,10 +1162,10 @@ interface TableLookSpec {
   grips?(t: StandThingArg): StandGripRaw[];
   wires?(t: StandThingArg): StandWireRaw[];
   parts?(t: StandThingArg): StandRemadeRaw[];
-  touch?(up: (h: number) => TableVec2 | null, t: StandTouchContext, only?: string): StandTouchHit | null;
+  touch?: ((up: (h: number) => TableVec2 | null, t: StandTouchContext, only?: string, ray?: { from: TableVec3; dir: TableVec3 } | null) => StandTouchHit | null) | undefined;
   faceAt?(up: (h: number) => TableVec2 | null, t: StandTouchContext, only?: string): StandTouchHit | null;
-  close?(what: string, at: number | TableVec2, wide: number): StandCloseView;
-  spot?(what: string, which: number | string): TableVec3;
+  close?: ((what: string, at: number | TableVec2 | null | undefined, wide: number) => StandCloseView) | undefined;
+  spot?: ((what: string, which: number | string) => TableVec3) | undefined;
   works?(set: (id: string) => number, at: number): StandWorksView | null;
   ring?(r: number): [number, number];
   drum?: number;
@@ -1047,10 +1212,12 @@ interface S88TableStandInstance {
   loud(slot: number): number;
   holes(slot: number): StandHoleInfo | null;
   touch(slot: number, px: number, py: number, only?: string): StandTouchHit | null;
-  close(slot: number, what: string, at: number | TableVec2, wide: number): void;
+  close(slot: number, what: string, at: number | TableVec2 | null | undefined, wide: number): void;
   hasNear(slot: number): boolean;
   canLock(slot: number): boolean;
-  lockFrame(slot: number, panX?: number, panY?: number, slowly?: boolean): {
+  /** whether the page shows a lock over it: something to turn or play */
+  offersLock(slot: number): boolean;
+  lockFrame(slot: number, panX?: number, panY?: number, slowly?: boolean, viewOpts?: { viewW?: number; viewH?: number } | null): {
     slot: number;
     panX: number;
     panY: number;
@@ -1062,6 +1229,8 @@ interface S88TableStandInstance {
     totalH: number;
   } | null;
   goNear(slot: number, slowly?: boolean): boolean;
+  userTouch?(slot: number, active: boolean): void;
+  liveNote?(slot: number, note: number, on: boolean): void;
   sees(slot: number, x: number, y: number): boolean;
   take(slot: number, dial: string | null): void;
   works(slot: number, at: number, wide: number, rect: [number, number, number, number] | null): boolean;
@@ -1086,7 +1255,7 @@ interface S88TableStandInstance {
 }
 
 interface S88TableStandApi {
-  figure(fallback: number): TableLookSpec;
+  figure?(fallback: number): TableLookSpec;
   make(room: TapeRoomInstance, T: S88TabletopApi, units?: (t: TableThing) => TableRackUnit[]): S88TableStandInstance;
   boards(form: TableBodyForm, parts: number): Array<[number, number, number, number, number, number]>;
   LOOKS: Record<string, TableLookSpec>;
@@ -1098,7 +1267,6 @@ interface S88TableStandApi {
     shapes: (K: StandShapeKit) => Record<string, RoomMeshData>,
     draw: (P: StandDrawPen, state: StandSingingState, t: StandThingArg) => void
   ): TableLookSpec;
-  figure?(fallback: number): TableLookSpec;
 }
 
 // ======================================================================= works (ui/table/works.js)
@@ -1615,6 +1783,7 @@ interface TapeRoomState {
   shown: boolean;
   over: string;
   bpm: number;
+  locked?: boolean;
   guests: TapeRoomGuest | null;
 }
 
@@ -2025,6 +2194,8 @@ declare var S88TableHands: S88TableHandsApi;
 declare var S88TableThrow: S88TableThrowApi;
 declare var S88TableLook: (name: string, look: TableLookSpec) => void;
 declare var S88TableStand: S88TableStandApi;
+declare var S88TablePlayMap: S88TablePlayMapApi;
+declare var S88TableRobot: S88TableRobotApi;
 declare var S88TableGrip: S88TableGripApi;
 declare var S88TablePiano: S88TablePianoApi;
 declare var S88PianoRoll: S88PianoRollApi;

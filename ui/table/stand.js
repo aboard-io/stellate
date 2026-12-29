@@ -509,65 +509,92 @@ const COLOUR = { white: [1, 1, 1], cream: [0.78, 0.71, 0.56], teal: [0.022, 0.14
 
 // A player keeps its display rows between notes. P.part's ordinary
 // translate, turn, tip, roll, scale order, written into an existing matrix.
+/** @param {TableMat4} m @param {TableMat4} parent @param {StandTransformOpts} o */
 function playerMatrix(m, parent, o) {
   const x = o.x || 0, y = o.y || 0, z = o.z || 0;
   const a = Math.cos(o.turn || 0), b = Math.sin(o.turn || 0);
   const c = Math.cos(o.tip || 0), d = Math.sin(o.tip || 0);
   const e = Math.cos(o.roll || 0), f = Math.sin(o.roll || 0);
-  const s = o.size ?? 1, u = s[0] ?? s, v = s[1] ?? s, w = s[2] ?? s;
+  const s = o.size ?? 1, u = Array.isArray(s) ? (s[0] ?? 1) : s, v = Array.isArray(s) ? (s[1] ?? u) : s, w = Array.isArray(s) ? (s[2] ?? u) : s;
   for (let i = 0; i < 3; ++i) {
-    const X = parent[i], Y = parent[i+4], Z = parent[i+8];
-    const across = a*X + b*Z, near = a*Z - b*X, high = c*Y - d*across;
-    m[i] = u*(c*across + d*Y);
-    m[i+4] = v*(e*high + f*near);
-    m[i+8] = w*(e*near - f*high);
-    m[i+12] = x*X + y*Y + z*Z + parent[i+12];
+    const X = parent[i] ?? 0, Y = parent[i + 4] ?? 0, Z = parent[i + 8] ?? 0;
+    const across = a * X + b * Z, near = a * Z - b * X, high = c * Y - d * across;
+    m[i] = u * (c * across + d * Y);
+    m[i + 4] = v * (e * high + f * near);
+    m[i + 8] = w * (e * near - f * high);
+    m[i + 12] = x * X + y * Y + z * Z + (parent[i + 12] ?? 0);
   }
 }
+/** @typedef {RoomDrawRow & { fixed?: boolean, spare?: TableMat4, batch?: unknown }} PlayerDrawRow */
+/** @param {Record<string, RoomMeshHandle | null>} meshes @param {number} slot */
 function playerPen(meshes, slot) {
+  /** @type {StandPartOwner} */
   const owner = { kind: 'room-player', one: slot, id: slot };
-  const local = [], world = [], stack = [at()];
-  let depth = 0, used = 0, base = null, layout = false;
+  /** @type {TableMat4[]} */
+  const local = [];
+  /** @type {PlayerDrawRow[]} */
+  const world = [];
+  /** @type {TableMat4[]} */
+  const stack = [at()];
+  let depth = 0, used = 0, layout = false;
+  /** @type {TableMat4 | null} */
+  let base = null;
   return {
     meshes,
     begin() { used = 0; base = null; layout = false; },
+    /** @param {Pick<StandTransformOpts, 'x' | 'y' | 'z' | 'turn' | 'tip' | 'roll'>} o @param {() => void} fn */
     in(o, fn) {
-      playerMatrix(stack[depth+1] ||= at(), stack[depth], o);
+      const parent = stack[depth] || at();
+      const next = stack[depth + 1] ||= at();
+      playerMatrix(next, parent, o);
       ++depth; fn(); --depth;
     },
-    part(name, material, colour, o) {
+    /** @param {string} name @param {string} material @param {string | TableRgb | null} [colour] @param {StandTransformOpts} [o] */
+    part(name, material, colour, o = {}) {
       const i = used++, mesh = meshes[name];
+      if (!mesh) return;
       let row = world[i];
       if (!row) {
         local[i] = at();
-        row = world[i] = [mesh, at(), 0, null, 0, null, owner];
-        row.fixed = true;
-        row.spare = at();
+        /** @type {PlayerDrawRow} */
+        const fresh = [mesh, at(), 0, COLOUR.white || [1, 1, 1], 0, null, owner];
+        fresh.fixed = true;
+        fresh.spare = at();
+        row = world[i] = fresh;
       }
       // Inserting or removing a short link changes the instance numbers
       // of subsequent meshes in TapeBatch.
       if (row[0] !== mesh) layout = true;
       row[0] = mesh;
       row[2] = MATERIAL[material] ?? 21;
-      row[3] = colour || REAL.COLOUR[material] || COLOUR.white;
-      playerMatrix(local[i], stack[depth], o);
+      row[3] = (Array.isArray(colour) ? colour : colour ? COLOUR[colour] : undefined) || REAL.COLOUR[material] || COLOUR.white || [1, 1, 1];
+      const loc = local[i];
+      const cur = stack[depth];
+      if (loc && cur) playerMatrix(loc, cur, o);
     },
+    /** @param {RoomDrawRow[]} list @param {TableMat4} pose */
     submit(list, pose) {
       if (layout) {
-        for (let i = 0; i < world.length; ++i) world[i].batch = null;
+        for (let i = 0; i < world.length; ++i) {
+          const wRow = world[i];
+          if (wRow) wRow.batch = null;
+        }
         layout = false;
       }
       let moved = !base;
-      for (let j = 0; !moved && j < 16; ++j) moved = pose[j] !== base[j];
+      for (let j = 0; !moved && j < 16; ++j) moved = pose[j] !== base?.[j];
       base = pose;
       for (let i = 0; i < used; ++i) {
         const out = world[i];
+        if (!out) continue;
         if (moved) {
           // TapeBatch checks matrix identity, including on camera rebase.
           const p = local[i], m = out.spare;
-          out.spare = out[1]; out[1] = m;
-          for (let j = 0; j < 16; j += 4) for (let l = 0; l < 3; ++l)
-            m[j+l] = pose[l]*p[j] + pose[4+l]*p[j+1] + pose[8+l]*p[j+2] + (j === 12 ? pose[12+l] : 0);
+          if (p && m) {
+            out.spare = out[1]; out[1] = m;
+            for (let j = 0; j < 16; j += 4) for (let l = 0; l < 3; ++l)
+              m[j + l] = (pose[l] ?? 0) * (p[j] ?? 0) + (pose[4 + l] ?? 0) * (p[j + 1] ?? 0) + (pose[8 + l] ?? 0) * (p[j + 2] ?? 0) + (j === 12 ? (pose[12 + l] ?? 0) : 0);
+          }
         }
         list.push(out);
       }
@@ -608,11 +635,15 @@ function make(room, T, units = () => []) {
   let taken = null;
   /** @type {((slot: number) => number) | null} */
   let liftFn = null;
-  const userTouched = new Set(), liveNoteMap = new Map();
+  /** @type {Set<number>} */
+  const userTouched = new Set();
+  /** @type {Map<number, Set<number>>} */
+  const liveNoteMap = new Map();
+  /** @type {Record<string, RoomMeshHandle | null> | null} */
   let robotMeshes = null;
   const robotCtx = {
-    userTouching: sl => userTouched.has(sl),
-    liveNotes: sl => liveNoteMap.get(sl) || null,
+    userTouching: (/** @type {number} */ sl) => userTouched.has(sl),
+    liveNotes: (/** @type {number} */ sl) => liveNoteMap.get(sl) || null,
   };
   /** @type {Set<() => void>} */
   const loadListeners = new Set();
@@ -716,8 +747,11 @@ function make(room, T, units = () => []) {
     }
     const [x, y, z, w] = p.q; return new Float32Array([1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y), 0, 2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x), 0, 2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y), 0, p.x - X, lift + p.z, p.y - Z, 1]);
   };
+  /** @type {TableBody[] | null} */
   let obsCacheBodies = null;
+  /** @type {RoomSafeObstacle[] | null} */
   let obsCacheList = null;
+  /** @type {RoomSafeObstacle[]} */
   const obsScratch = [];
   /** what stands there as solids (ui/table/solid.js), made again when anything has moved @returns {TableBody[]} */
   const bodies = () => {
@@ -1118,9 +1152,11 @@ function make(room, T, units = () => []) {
       if (!hasDynamic && cur === state) {
         const all = bodies();
         if (obsCacheBodies === all && obsCacheList) return obsCacheList;
+        /** @type {RoomSafeObstacle[]} */
         const fresh = [];
         for (let i = 0; i < all.length; ++i) {
           const b = all[i];
+          if (!b) continue;
           if (b.id[0] === 'g') {
             const sl = +b.id.slice(1);
             if (waiting(sl)) continue;
@@ -1152,6 +1188,7 @@ function make(room, T, units = () => []) {
       const all = cur === state ? bodies() : T.bodies(cur);
       for (let i = 0; i < all.length; ++i) {
         const b = all[i];
+        if (!b) continue;
         if (b.id[0] === 'g') {
           const sl = +b.id.slice(1);
           const row = carried(sl);
@@ -1163,13 +1200,16 @@ function make(room, T, units = () => []) {
             const [px, pz, py] = location(row);
             const qx = row[6] ?? 0, qy = row[7] ?? 0, qz = row[8] ?? 0, qw = row[9] ?? 1;
             const rBound = Math.max(row[13] || 10, Math.hypot(z[0], z[1]) * 0.5);
+            /** @type {TableFlat[]} */
             let flats;
             if (qx * qx + qz * qz < 0.02) {
               const yawDeg = Math.atan2(2 * (qy * qw), 1 - 2 * qy * qy) * 180 / Math.PI;
               flats = Solid.flats({ id: b.id, x: px, y: py, turn: yawDeg, solids: T.solidsOf(t) });
               for (let j = 0; j < flats.length; ++j) {
-                flats[j].lo = Math.max(0, flats[j].lo + pz);
-                flats[j].hi = flats[j].hi + pz;
+                const f = flats[j];
+                if (!f) continue;
+                f.lo = Math.max(0, f.lo + pz);
+                f.hi = f.hi + pz;
               }
             } else {
               flats = [{ p: [[px, py]], r: rBound, lo: Math.max(0, pz - rBound), hi: pz + Math.max(z[2], rBound), x: px, y: py, far: rBound }];
@@ -1349,14 +1389,16 @@ function make(room, T, units = () => []) {
               robotMeshes = Object.fromEntries(Object.entries(root.S88TableRobot.shapes(K)).map(([n, s]) => [n, room.mesh(s)]));
             }
             const action = g.action;
-            if (action.pen?.meshes !== robotMeshes) action.pen = playerPen(robotMeshes, t.slot);
-            const pen = action.pen;
-            if (action.pose !== action.version) {
-              pen.begin();
-              robot.draw(pen, t, g, look, state, robotCtx);
-              action.pose = action.version;
+            if (action) {
+              if (action.pen?.meshes !== robotMeshes) action.pen = playerPen(robotMeshes, t.slot);
+              const pen = action.pen;
+              if (action.pose !== action.version) {
+                pen.begin();
+                robot.draw(pen, t, g, look, state, robotCtx);
+                action.pose = action.version;
+              }
+              pen.submit(list, P.M);
             }
-            pen.submit(list, P.M);
           }
         }
         if (root.S88RoomCables && !row) {
@@ -1524,6 +1566,11 @@ function make(room, T, units = () => []) {
       return Boolean(['desk', 'machine', 'synth', 'stepseq', 'drumgrid', 'looper', 'glitch', 'screen'].includes(t.kind)
         || t.seq || k?.dials?.length > 0 || k?.near || nearOf(t));
     },
+    /** A loudspeaker or a singer can be come near to, but has nothing to turn: no lock is offered over it. */
+    offersLock(slot) {
+      const t = state && thing(slot);
+      return Boolean(t && this.canLock(slot) && !['speaker', 'singer', 'baritone', 'choristers', 'mic'].includes(t.kind));
+    },
     /** Compute square-on locked framing + pan bounds for any controllable device, and frame it. */
     lockFrame(slot, panX = 0, panY = 0, slowly = false, viewOpts = null) {
       const t = state && thing(slot);
@@ -1631,8 +1678,9 @@ function make(room, T, units = () => []) {
     },
     /** the near view of a thing: the place that is touched in the middle, and `wide` by `high` cm about it on the picture. slowly: carried there, not fetched */
     goNear(slot, slowly) {
-      const t = state && thing(slot), l = t && lookOf(t.kind), near = t && nearOf(t);
+      const t = state && thing(slot);
       if (!t) return false;
+      const l = lookOf(t.kind), near = nearOf(t);
       if (l?.close && (t.kind === 'marimba' || t.kind === 'pipe-organ')) {
         api.close(slot, 'keys', null, t.kind === 'marimba' ? 132 : 39);
         return true;

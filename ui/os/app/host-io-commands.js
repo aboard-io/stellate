@@ -46,28 +46,29 @@ const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {num
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 const pickDir = (/** @type {any} */ c, /** @type {() => number} */ r) => { const dir = rnd(r, 2) ? 'in' : 'out'; return { dir, list: ioOf(c.s)[dir === 'in' ? 'inputBuses' : 'outputBuses'] }; };
 // Effect descriptors live on their insert. Instruments have no incoming audio.
-const plugins = (/** @type {any} */ tr) => [
+/** @param {Track} tr @returns {ExtPlugin[]} */
+const plugins = tr => [
   ...clone(tr.extPlugins || []),
   ...(tr.inserts || []).flatMap((/** @type {Insert} */ x, /** @type {number} */ slot) =>
     x?.ext ? [{...x.ext,slot,bypass:x.on===0?1:0}] : [])
 ];
 /** A native slot can hold an instrument or an effect, never both.
- * @param {any} tr @param {CommandArgs} a */
+ * @param {Track} tr @param {CommandArgs} a */
 function pluginSlot(tr,a) {
   if (a.slot!=null) return a.slot;
-  const used=new Set((tr.extPlugins||[]).map((/** @type {any} */ p)=>p.slot));
+  const used=new Set((tr.extPlugins||[]).map((/** @type {ExtPlugin} */ p)=>p.slot));
   for (let i=0;i<(a.plugin.isInstrument?4:15);i++) {
     const x=tr.inserts?.[i];
     if (!used.has(i) && (!x || x.type==='OFF')) return i;
   }
   return -1;
 }
-/** @param {any} tr @param {number} t @param {any} item @param {number} [cell] */
+/** @param {Track} tr @param {number} t @param {ExtPlugin} item @param {number} [cell] */
 function savePlugin(tr,t,item,cell) {
   const {slot,bypass,...ext}=item;
   const M=window.S88;
   if (item.isInstrument) {
-    const list=(tr.extPlugins||[]).filter((/** @type {any} */ x)=>x.slot!==slot);
+    const list=(tr.extPlugins||[]).filter((/** @type {ExtPlugin} */ x)=>x.slot!==slot);
     return [O.set(['tracks',t,'extPlugins'],[...list,item])];
   }
   const grid=M.gridOf(tr);
@@ -82,9 +83,9 @@ function savePlugin(tr,t,item,cell) {
   if (M.gridError(placed)) return [];
   return [O.set(['tracks',t,'inserts'],placed.inserts),O.set(['tracks',t,'joins'],placed.joins)];
 }
-const pickPlugin = (/** @type {any} */ c, /** @type {() => number} */ r) => {
-  const l = c.s.tracks.flatMap((/** @type {any} */ tr, /** @type {number} */ t) => plugins(tr).map((/** @type {any} */ p) => ({ t, slot: p.slot })));
-  return l.length ? l[rnd(r, l.length)] : null;
+const pickPlugin = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => {
+  const l = c.s.tracks.flatMap((/** @type {Track} */ tr, /** @type {number} */ t) => plugins(tr).map((/** @type {ExtPlugin} */ p) => ({ t, slot: p.slot })));
+  return l.length ? (l[rnd(r, l.length)] ?? null) : null;
 };
 
 C.defs('global', [
@@ -301,7 +302,7 @@ C.defs('global', [
       const x=tr.inserts?.[slot];
       if (a.plugin.isInstrument)
         return a.cell==null && slot>=0 && slot<4 && (!x || x.type==='OFF');
-      if (tr.extPlugins?.some((/** @type {any} */ p)=>p.slot===slot)) return false;
+      if (tr.extPlugins?.some((/** @type {ExtPlugin} */ p)=>p.slot===slot)) return false;
       return slot>=0 && slot<15 && (!x || x.type==='OFF' || !!x.ext) &&
         (a.cell==null || a.cell>=0 && a.cell<15 && !tr.inserts?.some((/** @type {Insert} */ y)=>y.cell===a.cell));
     },
@@ -309,6 +310,7 @@ C.defs('global', [
     gen: (c, r) => ({ t: rnd(r, c.s.tracks.length), slot: rnd(r, 4), plugin: { id: 'walk.' + rnd(r, 9), name: 'WALK' } }),
     run: (c, a) => {
       const tr = c.s.tracks[a.t];
+      if (!tr) return [];
       const slot=pluginSlot(tr,a);
       const p = a.plugin;
       const entry = {
@@ -341,14 +343,17 @@ C.defs('global', [
     when: (c, a) => trackOk(c.s, a.t) && a.index >= 0 && a.index < 8 && Number.isFinite(a.value),
     gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, index: rnd(r, 8), value: rnd(r, 11) / 10 }; },
     run: (c, a) => {
-      const list=plugins(c.s.tracks[a.t]);
+      const tr = c.s.tracks[a.t];
+      if (!tr) return [];
+      const list=plugins(tr);
       const idx = list.findIndex(x => x.slot === a.slot);
-      if (idx < 0) return [];
-      const macros = Array.isArray(list[idx].macros) ? list[idx].macros.slice(0, 8) : [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
+      const item = idx >= 0 ? list[idx] : undefined;
+      if (!item) return [];
+      const macros = Array.isArray(item.macros) ? item.macros.slice(0, 8) : [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5];
       while (macros.length < 8) macros.push(0.5);
       macros[a.index] = clamp(Number(a.value), 0, 1);
-      list[idx].macros = macros;
-      return savePlugin(c.s.tracks[a.t],a.t,list[idx]);
+      item.macros = macros;
+      return savePlugin(tr,a.t,item);
     },
   },
   {
@@ -361,14 +366,17 @@ C.defs('global', [
     when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
     gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, frozen: rnd(r, 2) }; },
     run: (c, a) => {
-      const list=plugins(c.s.tracks[a.t]);
+      const tr = c.s.tracks[a.t];
+      if (!tr) return [];
+      const list=plugins(tr);
       const idx = list.findIndex(x => x.slot === a.slot);
-      if (idx < 0) return [];
+      const item = idx >= 0 ? list[idx] : undefined;
+      if (!item) return [];
       const on = !!a.frozen;
-      list[idx].preferFreeze = on ? 1 : 0;
-      if (a.frozenMediaId != null) list[idx].frozenMediaId = clamp(Math.round(a.frozenMediaId), 0, 0x7FFFFFFF);
-      list[idx].state = on ? 'Frozen' : 'Live';
-      return savePlugin(c.s.tracks[a.t],a.t,list[idx]);
+      item.preferFreeze = on ? 1 : 0;
+      if (a.frozenMediaId != null) item.frozenMediaId = clamp(Math.round(a.frozenMediaId), 0, 0x7FFFFFFF);
+      item.state = on ? 'Frozen' : 'Live';
+      return savePlugin(tr,a.t,item);
     },
   },
   {
@@ -381,11 +389,14 @@ C.defs('global', [
     when: (c, a) => trackOk(c.s, a.t) && Number.isInteger(a.slot),
     gen: (c, r) => pickPlugin(c, r),
     run: (c, a) => {
-      const list=plugins(c.s.tracks[a.t]);
+      const tr = c.s.tracks[a.t];
+      if (!tr) return [];
+      const list=plugins(tr);
       const idx = list.findIndex(x => x.slot === a.slot);
-      if (idx < 0) return [];
-      list[idx].bypass = list[idx].bypass ? 0 : 1;
-      return savePlugin(c.s.tracks[a.t],a.t,list[idx]);
+      const item = idx >= 0 ? list[idx] : undefined;
+      if (!item) return [];
+      item.bypass = item.bypass ? 0 : 1;
+      return savePlugin(tr,a.t,item);
     },
   },
   {
@@ -396,13 +407,16 @@ C.defs('global', [
     noIcon: 'status',
     tip: 'Update hosted plugin health state (Live, Frozen, Crashed, Missing)',
     when: (c, a) => trackOk(c.s, a.t) && ['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'].includes(String(a.state)),
-    gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, state: ['Live', 'Frozen', 'Missing'][rnd(r, 3)] }; },
+    gen: (c, r) => { const a = pickPlugin(c, r); return a && { ...a, state: ['Live', 'Frozen', 'Missing'][rnd(r, 3)] ?? 'Live' }; },
     run: (c, a) => {
-      const list=plugins(c.s.tracks[a.t]);
+      const tr = c.s.tracks[a.t];
+      if (!tr) return [];
+      const list=plugins(tr);
       const idx = list.findIndex(x => x.slot === a.slot);
-      if (idx < 0) return [];
-      list[idx].state = String(a.state);
-      return savePlugin(c.s.tracks[a.t],a.t,list[idx]);
+      const item = idx >= 0 ? list[idx] : undefined;
+      if (!item) return [];
+      item.state = String(a.state);
+      return savePlugin(tr,a.t,item);
     },
   },
   {
@@ -416,10 +430,12 @@ C.defs('global', [
     gen: (c, r) => pickPlugin(c, r),
     run: (c, a) => {
       const tr=c.s.tracks[a.t];
-      if (tr.inserts?.[a.slot]?.ext)
-        return /** @type {RunnableCommand} */ (C.get('insert.remove')).run(c,a);
-      const list=tr.extPlugins||[];
-      const next = list.filter((/** @type {any} */ x) => x.slot !== a.slot);
+      if (tr?.inserts?.[a.slot]?.ext) {
+        const rm = C.get('insert.remove');
+        return rm?.run ? rm.run(c, a) : [];
+      }
+      const list=tr?.extPlugins||[];
+      const next = list.filter((/** @type {ExtPlugin} */ x) => x.slot !== a.slot);
       return next.length === list.length ? [] : [O.set(['tracks', a.t, 'extPlugins'], next)];
     },
   },

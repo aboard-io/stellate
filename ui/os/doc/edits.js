@@ -269,10 +269,11 @@ const follows = (s, map) => {
       if (sourceTrack < 0) return [];
       const kept = l.targetTracks.map((ti, i) => [map(ti), i]).filter(([ti, i]) => i === 0 || ti >= 0);
       if (kept.length === l.targetTracks.length) return [{ ...l, sourceTrack, targetTracks: kept.map(([ti]) => ti) }];
+      const { outputs, voicesMade } = l;
       return [{
         ...l, sourceTrack, targetTracks: kept.map(([ti]) => ti),
-        ...(l.outputs ? { outputs: kept.map(([, i]) => l.outputs[i] || []) } : {}),
-        ...(l.voicesMade ? { voicesMade: kept.slice(1).map(([, i]) => l.voicesMade[i - 1]) } : {}),
+        ...(outputs ? { outputs: kept.map(([, i]) => outputs[i] || []) } : {}),
+        ...(voicesMade ? { voicesMade: kept.slice(1).map(([, i]) => voicesMade[i - 1]) } : {}),
       }];
     });
     keys.push(O.set(['transformLinks'], links));
@@ -469,10 +470,11 @@ const remapPatterns = (s, t, map) => {
       if (l.sourceTrack !== t) {
         if (!l.targetTracks.includes(t) || map(0) === 0) return [l];
         const kept = l.targetTracks.map((ti, i) => [ti, i]).filter(([ti, i]) => i === 0 || ti !== t);
+        const { outputs, voicesMade } = l;
         return [{
           ...l, targetTracks: kept.map(([ti]) => ti),
-          ...(l.outputs ? { outputs: kept.map(([, i]) => l.outputs[i] || []) } : {}),
-          ...(l.voicesMade ? { voicesMade: kept.slice(1).map(([, i]) => l.voicesMade[i - 1]) } : {}),
+          ...(outputs ? { outputs: kept.map(([, i]) => outputs[i] || []) } : {}),
+          ...(voicesMade ? { voicesMade: kept.slice(1).map(([, i]) => voicesMade[i - 1]) } : {}),
         }];
       }
       const sourcePattern = map(l.sourcePattern ?? 0);

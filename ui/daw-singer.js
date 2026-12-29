@@ -162,7 +162,7 @@ async function listen(g, t) {
       const phraseTrack = M.vowelPlayed(s).tracks[0];
       A.audition.hold(id, { t, p, pat: tr.patterns[p], play(/** @type {Song} */ song) {
         const tracks = song.tracks.slice(), patterns = tr.patterns.slice();
-        patterns[p] = phraseTrack.patterns[0];
+        if (phraseTrack?.patterns[0]) patterns[p] = phraseTrack.patterns[0];
         tracks[t] = { ...tr, patterns, vowel: 'WORDS', wordsFrom: -1, lyric: '', word: 0 };
         const sections = song.sections.map(sec => {
           if (!sec.vowel?.[t]) return sec;

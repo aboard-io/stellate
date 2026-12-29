@@ -105,7 +105,7 @@ test('cut, copy and move carry sticky spans, saved ranges and strokes',async()=>
 });
 test('tempo leaves line and roll saved',async()=>{
   await bass(); run('song.bpm',{value:120});
-  const line=k=>K.stroke(k,Array.from({length:40},(_,i)=>[i*.35,6400+(i%2?45:-35),90]));
+  const line=(/** @type {number} */ k)=>K.stroke(k,Array.from({length:40},(_,i)=>[i*.35,6400+(i%2?45:-35),90]));
   draw(0,line(0));
   run('chalk.layer',{t:0,add:true});
   draw(0,line(3));

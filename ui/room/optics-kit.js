@@ -46,6 +46,7 @@ function train(P,t) {
   P.part('gear','brass',null,{turn}); P.part('nut','brassTarnished',null,{turn});
 }
 // Deflection of glass in its mount while it rings (cm).
+/** @param {StandThingArg} t */
 function shake(t) { return t.still ? 0 : .12 * t.loud * Math.sin(95 * t.secs); }
 root.S88OpticsKit = { shake, dial, drive, runs, STEADY, grip, corners, mount, foot, wheel, train };
 })(window);

@@ -9,7 +9,7 @@
 (function () {
 'use strict';
 const LOW = 21, KEYS = 88, LAST_DAMPER = 89, WHITE = 2.35, FRONT = -133, BACK = -118, HINGE = -108, LAP = 74, STRIKE = -81.3, OVER = 89.2, BOARD = 84.6;
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), all = Array.from({ length: KEYS }, (_, i) => LOW + i);
+const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v)), all = Array.from({ length: KEYS }, (_, i) => LOW + i);
 const isBlack = k => [1, 3, 6, 8, 10].includes(k % 12), OBJECTS = ['bolt', 'screw', 'eraser', 'felt', 'coin', 'paper', 'chain', 'ball'];
 
 // ---------------------------------------------------------------- the strings
@@ -155,6 +155,7 @@ const more = {
   ])),
 };
 
+/** @type {TablePlayMapSpec} */
 const PIANO_PLAY = {
   kind: 'keys', player: 'keys', axis: 'z', manuals: 1, wide: 2.35, range: [LOW, LOW + KEYS - 1],
   front: [-1, 0, 0], up: [0, 1, 0],
@@ -241,7 +242,7 @@ S88TableLook('piano', {
     const cover = t.made('HAMMERS');
     for (let i = 0; i < KEYS; ++i) {
       const k = LOW + i, bad = life.key(k), raw = t.more(i), act = t.more(ACTION + i) || 0, swing = raw & 63, s = STRINGS[i], a = struck(k), dark = isBlack(k);
-      const dip = bad.off ? 0 : t.action?.down[k] ? 1 : ease('k' + i, (act & 15) / 15, 40), wide_ = ease('w' + i, swing / 63, swing / 63 > (q['w' + i] || 0) ? 40 : 14), hit = t.more(KEYS + 15 + (i >> 3)) >> (i & 7) & 1;
+      const dip = bad.off ? 0 : ('action' in t && t.action?.down[k]) ? 1 : ease('k' + i, (act & 15) / 15, 40), wide_ = ease('w' + i, swing / 63, swing / 63 > (q['w' + i] || 0) ? 40 : 14), hit = t.more(KEYS + 15 + (i >> 3)) >> (i & 7) & 1;
       if (!bad.off) P.part(dark ? 'black' : k === LOW ? 'wLow' : k === LOW + KEYS - 1 ? 'wTop' : 'w' + k % 12, dark ? 'ebony' : 'ivorySubstitute', null, { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });
       if (mid && !dark && !bad.off) P.part(k === LOW ? 'uLow' : k === LOW + KEYS - 1 ? 'uTop' : 'u' + k % 12, 'spruce', null, { x: HINGE, y: LAP, z: keyAt(k) + over_, tip: dip * 0.041 });
       if (q['b' + i] === undefined) q['b' + i] = hit; if (q['b' + i] !== hit) { q['b' + i] = hit; q['h' + i] = 1; } // (a hammer goes up when the engine says that it struck, and no other time)
@@ -343,8 +344,8 @@ S88TableLook('piano', {
       const b = up(SHELF[1]); if (b && Math.abs(b[0] - SHELF[0]) < 5.6 && Math.abs(b[1]) < 38) return { is: 'tray', what: OBJECTS[clamp(Math.floor((b[1] + 37.6) / 9.4), 0, BAYS - 1)] };
     }
     const f = up(8), wide = clamp(slack, 3.5, 12); if (f && f[0] > -137 && f[0] < PEDAL_X + 3 && Math.abs(f[1]) < 7 + wide) { const near = PEDALS.map(p => [Math.abs(f[1] - p[1]), p[0]]).sort((a, b) => a[0] - b[0])[0], under = up(66); if (!under || under[0] < -136.5 || Math.abs(under[1]) > 78) return { is: 'pedal', key: near[1] }; }
-    const keyHit = window.S88TablePlayMap && window.S88TablePlayMap.touch(PIANO_PLAY, h => { const p = up(h); return p && [p[0], p[1] - aside]; }, t, only);
-    if (keyHit) return { ...keyHit, z: keyHit.z + aside };
+    const keyHit = window.S88TablePlayMap && window.S88TablePlayMap.touch(PIANO_PLAY, h => { const p = up(h); return p ? [p[0], p[1] - aside] : null; }, t, only);
+    if (keyHit) return { ...keyHit, z: (keyHit.z ?? 0) + aside };
     const hit = on(); if (hit) return hit;
     const w = up(99); return w && inside(w[0], w[1]) ? { is: 'wood' } : null;
   },

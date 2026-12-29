@@ -570,11 +570,16 @@ function notes(body, k0 = U.k, t0 = U.t) {
   /** the lock to a scale, a chord or ratios stands here: whoever makes it gives the element (window.S88NoteLock) */
   const lock = sung ? null : window.S88NoteLock?.(ctx);
   const pickRhythm=!sung && window.S88LockPick;
+  /** @param {unknown} x @returns {x is HTMLSelectElement} */
+  const isSelect = x => !!x && typeof x === 'object' && 'selectedIndex' in x;
+  /** @param {Event} e */
   const snapChoice=e=>{
-    const item=grids[e.target.selectedIndex];
+    const sel=e.target;
+    if(!isSelect(sel)) return;
+    const item=grids[sel.selectedIndex];
     if(item) { run('roll.snap',{value:item[0]}); paint(); return; }
-    e.target.selectedIndex=rhythm?grids.length:grids.findIndex(([v])=>Math.abs(v-snap())<.01);
-    pickRhythm.rhythm(e.target,{roll:true,song:S,track:()=>t,choose:args=>{
+    sel.selectedIndex=rhythm?grids.length:grids.findIndex(([v])=>typeof v==='number' && Math.abs(v-snap())<.01);
+    if(pickRhythm) pickRhythm.rhythm(sel,{roll:true,song:S,track:()=>t,choose:(/** @type {{id?:string; k?:number; n?:number; turn?:number; source?:number; clip?:number; saved?:number; keep?:string}} */ args)=>{
       run('chalk.rhythm',{t,...args});
       run('roll.snap',{value:1,rhythm:args.id!=='hold'}); paint();
     }});

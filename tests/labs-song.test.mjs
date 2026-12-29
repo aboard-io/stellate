@@ -2,78 +2,126 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { song } from '../tools/turns.mjs';
 const require = createRequire(import.meta.url);
-const H = require('./headless.js').boot();
+/** @type {unknown} */
+const headless = require('./headless.js');
+assert.ok(typeof headless === 'object' && headless !== null && 'boot' in headless && typeof headless.boot === 'function');
+/** @type {unknown} */
+const H = headless.boot();
+assert.ok(typeof H === 'object' && H !== null && 'ready' in H);
 await H.ready;
 // Only the DOM operations used by the real controls. Keep painting and timers out of this test.
 class Node {
+  /** @param {string} tag */
   constructor(tag) {
     this.tag=tag;
+    /** @type {Record<string, string | number>} */
     this.attrs={};
+    /** @type {(Node | string)[]} */
     this.children=[];
+    /** @type {Record<string, string | number>} */
     this.dataset={};
-    this.style={setProperty(k,v){this[k]=v;}};
+    /** @type {Node | null} */
+    this.parentElement=null;
+    this.style={
+      /** @param {string} k @param {string} v */
+      setProperty(k,v){Object.assign(this,{[k]:v});}
+    };
     this.classList={
+      /** @param {string} c */
       contains:c=>this.className.split(' ').includes(c),
+      /** @param {string} c @param {boolean} on */
       toggle:(c,on)=>{
         const rest=this.className.split(' ').filter(x=>x && x!==c);
         this.className=(on?[...rest,c]:rest).join(' ');
       },
+      /** @param {string} c */
       add:c=>this.classList.toggle(c,true),
+      /** @param {string} c */
       remove:c=>this.classList.toggle(c,false)
     };
   }
-  get className(){return this.attrs.class||'';}
+  get className(){return String(this.attrs.class||'');}
   set className(v){this.attrs.class=v;}
   get childNodes(){return this.children;}
   get nextSibling(){
-    const kids=this.parentElement.children;
+    const kids=this.parentElement?.children||[];
     return kids[kids.indexOf(this)+1];
   }
+  /** @param {Node} n @param {Node | string | null | undefined} before */
   insertBefore(n,before){
     n.remove();
     this.children.splice(before?this.children.indexOf(before):this.children.length,0,n);
     n.parentElement=this;
   }
-  after(n){this.parentElement.insertBefore(n,this.nextSibling);}
-  replaceWith(n){this.parentElement.insertBefore(n,this);this.remove();}
+  /** @param {Node} n */
+  after(n){this.parentElement?.insertBefore(n,this.nextSibling);}
+  /** @param {Node} n */
+  replaceWith(n){this.parentElement?.insertBefore(n,this);this.remove();}
   get firstChild(){return this.children[0];}
   get lastChild(){return this.children.at(-1);}
-  get textContent(){return this.children.map(e=>e.textContent??e).join('');}
+  get textContent(){return this.children.map(e=>e instanceof Node?e.textContent:e).join('');}
   set textContent(v){this.children=[String(v)];}
+  /** @param {string} k @param {string | number} v */
   setAttribute(k,v){
     this.attrs[k]=v;
-    if(k.startsWith('data-')) this.dataset[k.slice(5).replace(/-(.)/g,(_,c)=>c.toUpperCase())]=v;
+    if(k.startsWith('data-')) this.dataset[k.slice(5).replace(/-(.)/g,(_,/** @type {string} */ c)=>c.toUpperCase())]=v;
   }
+  /** @param {string} k @param {boolean} on */
   toggleAttribute(k,on){if(on)this.setAttribute(k,'');else this.removeAttribute(k);}
+  /** @param {string} k */
   hasAttribute(k){return k in this.attrs;}
+  /** @param {string} k */
   getAttribute(k){return this.attrs[k];}
+  /** @param {string} k */
   removeAttribute(k){delete this.attrs[k];}
-  addEventListener(k,v){this['on'+k]=v;}
+  /** @param {string} k @param {unknown} v */
+  addEventListener(k,v){Object.assign(this,{['on'+k]:v});}
+  /** @param {...(Node | string)} c */
   append(...c){
     this.children.push(...c);
     for(const n of c) if(n instanceof Node) n.parentElement=this;
   }
+  /** @param {...(Node | string)} c */
   prepend(...c){this.children.unshift(...c);}
+  /** @param {...(Node | string)} c */
   replaceChildren(...c){this.children=[];this.append(...c);}
   remove(){
     if(this.parentElement) this.parentElement.children=this.parentElement.children.filter(n=>n!==this);
   }
-  contains(n){return this===n||this.children.some(e=>e?.contains?.(n));}
-  focus(){document.activeElement=this;}
+  /** @param {Node} n @returns {boolean} */
+  contains(n){return this===n||this.children.some(e=>e instanceof Node && e.contains(n));}
+  focus(){doc.activeElement=this;}
+  /** @param {string} q @returns {Node[]} */
   querySelectorAll(q){
+    /** @param {Node} c */
     const matches=c=>q.split(',').some(s=>s==='*'||s===c.tag||
       s.startsWith('.')&&c.classList.contains(s.slice(1))||s==='[role=slider]'&&c.attrs.role==='slider');
     return this.children.flatMap(c=>c instanceof Node?[...(matches(c)?[c]:[]),...c.querySelectorAll(q)]:[]);
   }
+  /** @param {string} q */
   querySelector(q){return this.querySelectorAll(q)[0];}
 }
-global.ResizeObserver=class { observe(){} };
-global.document={addEventListener(){},createElement:t=>new Node(t),createElementNS:(_,t)=>new Node(t)};
-global.S88Hold={rests(){},over(){}};
-global.S88Frames={alone:e=>e,pen:()=>()=>{}};
-global.S88ModLive={each(){}};
-const drag={grab(el,n,open,local){el.open=open;el.drag=local;}};
-global.S88Surface={page:{g:{movers:{drag},color:i=>['#333','#b70','#079'][i]}}};
+const doc={
+  addEventListener(){},
+  /** @param {string} t */
+  createElement:t=>new Node(t),
+  /** @param {string} _ @param {string} t */
+  createElementNS:(_,t)=>new Node(t),
+  /** @type {Node | null} */
+  activeElement:null,
+};
+const drag={
+  /** @param {{ open?: unknown; drag?: unknown }} el @param {unknown} n @param {unknown} open @param {unknown} local */
+  grab(el,n,open,local){void n;el.open=open;el.drag=local;}
+};
+Object.assign(global,{
+  ResizeObserver:class { observe(){} },
+  document:doc,
+  S88Hold:{rests(){},over(){}},
+  S88Frames:{alone:(/** @type {unknown} */ e)=>e,pen:()=>()=>{}},
+  S88ModLive:{each(){}},
+  S88Surface:{page:{g:{movers:{drag},color:(/** @type {number} */ i)=>['#333','#b70','#079'][i]}}},
+});
 for(const f of ['music-labels','kit/plain','kit/drum-icons','kit/synth-icons','kit/lfo-shape','mod-bar']) require('../ui/'+f+'.js');
 for (const file of ['fx-shapes','fx-labs','fx-face']) require('../ui/kit/'+file+'.js');
 require('../ui/mod-table.js');

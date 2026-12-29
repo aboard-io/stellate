@@ -8,6 +8,7 @@ import { room } from './room.mjs';
 const shots = process.env.SHOTS || join(root, 'build/shots');
 await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+/** @type {string[]} */
 const errors = [];
 
 for (const [width, height] of [[390, 844], [1440, 900]]) {
@@ -15,7 +16,9 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   const p = await room(browser, 'lab:handwriting', { errors, viewport: { width, height }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 2 });
   await p.waitForFunction(() => S88C.can('chalk.new', { kind: 'melody' }));
   await p.waitForTimeout(300);
+  /** @param {string} name */
   const shot = name => p.screenshot({ path: join(shots, `sheet-${name}-${width}.png`) });
+  /** @param {string} id */
   const part = id => p.locator(`[data-k="${id}"]`).first();
   const cdp = phone ? await p.page.context().newCDPSession(p.page) : null;
   // Fractions within the drawing surface, below the rail and right of the labels.
@@ -26,12 +29,16 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     return {x,width:sheet.x+sheet.width-x,y,height:sheet.y+sheet.height-y};
   }
   let b = await surface();
+  /** @param {number} pad */
   async function drum(pad) {
     b = await surface();
     const row = await part('pad-' + pad).boundingBox();
-    return fraction => (row.y + row.height * fraction - b.y) / b.height;
+    return (/** @type {number} */ fraction) => (row.y + row.height * fraction - b.y) / b.height;
   }
-  const X = x => b.x + x * b.width, Y = y => b.y + y * b.height;
+  /** @param {number} x */
+  const X = x => b.x + x * b.width;
+  /** @param {number} y */
+  const Y = y => b.y + y * b.height;
   /** fingers, or the mouse, along a list of places */
   const touch = (type, l) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: l.map(([x, y], id) => ({ x: X(x), y: Y(y), id })) });
   async function draw(l, ms = 10) {
