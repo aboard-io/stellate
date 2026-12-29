@@ -14,6 +14,10 @@ struct Page {
                 v.push(double(p->get()));
             return v;
         };
+        if (cmd == "listen" && proc.lab) {
+            proc.lab->listen = std::clamp(int(num(1,0)),0,9);
+            return true;
+        }
         if (cmd == "look") { // (30 times a second: where the knobs stand is said when one of them has moved)
             auto o = Json::object();
             bool moved = seen.size() != proc.params.size();
@@ -29,6 +33,10 @@ struct Page {
             o.set("changes", proc.changes.load());
             o.set("loud", double(proc.loud.load()));
             o.set("hold", proc.holding.load());
+            if (proc.lab) {
+                proc.lab->look(o);
+                o.set("rate",proc.getSampleRate());
+            }
             return o;
         }
         if (cmd == "open") {
@@ -73,7 +81,7 @@ struct Page {
             return (proc.status());
         if (cmd == "tapWatch") {
             auto o = Json::object();
-            if (!proc.studio) {
+            if (!proc.taps()) {
                 o.set("id", -1);
                 o.set("error", "This plug-in has no audio engine taps.");
                 return o;
@@ -82,21 +90,21 @@ struct Page {
                                    int8_t(num(3, -1))};
             const s88::TapKind kd = s88::TapKind(std::clamp(int(num(4, 0)), 0, s88::TAP_KINDS - 1));
             std::string err;
-            const int id = proc.studio->engine().taps().watch(pl, kd, &err);
+            const int id = proc.taps()->watch(pl, kd, &err);
             o.set("id", id);
             if (!err.empty())
                 o.set("error", (err));
             return o;
         }
         if (cmd == "tapStop") {
-            if (!proc.studio)
+            if (!proc.taps())
                 return false;
-            return proc.studio->engine().taps().stop(int(num(1, -1)));
+            return proc.taps()->stop(int(num(1, -1)));
         }
         if (cmd == "tapPoll") {
-            if (!proc.studio)
+            if (!proc.taps())
                 return std::string();
-            proc.studio->engine().taps().packAll(tapPackBuf);
+            proc.taps()->packAll(tapPackBuf);
             return tapPackBuf.empty() ? std::string() : native::encode(tapPackBuf.data(), tapPackBuf.size());
         }
         if (cmd == "heard") { // (the last N samples of each side, as bytes)

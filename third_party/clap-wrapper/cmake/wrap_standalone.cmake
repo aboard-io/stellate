@@ -333,6 +333,7 @@ function(target_add_standalone_wrapper)
                     "\t</array>")
         endif()
         file(READ "${MAIN_PLIST}" sa_plist)
+        string(REPLACE "</dict>\n</plist>" "${S88_MICROPHONE}\n</dict>\n</plist>" sa_plist "${sa_plist}")
         string(REPLACE "<!-- clap-wrapper: url types -->" "${sa_url_types}" sa_plist "${sa_plist}")
         string(REPLACE "<!-- clap-wrapper: app category -->" "${sa_app_category}" sa_plist "${sa_plist}")
         # written only when it changed, so that the bundle is not remade on every configure

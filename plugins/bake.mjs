@@ -5,7 +5,7 @@
 //                                          OUT/ID/settings.txt (every setting it has, and what each parameter covers: the test's)
 // A parameter: { id, since (plugins/param-ids.json), name, short, group, unit, min, max, curve, names?, sets }: plugins/ui/moves.js says what each is.
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
-import { idOf, meaning, table } from './param-ids.mjs';
+import { idOf, meaning, table, proposed } from './param-ids.mjs';
 import { RACKS, PATCH, LFO, LOGS, DRONE_FIRST, FIRST, ON, west as WEST, leaves, covers } from './settings.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.dirname(HERE), UI = path.join(ROOT, 'ui');
 const [out, ...only] = process.argv.slice(2); if (!out) { console.error('node plugins/bake.mjs OUT [ID ...]'); process.exit(2); }
@@ -43,6 +43,89 @@ const order = params => { for (const p of params) if (!p.group) p.group = first;
 const bank = (params, songs) => order(params) && songs.map(({ name, song, doc, map }) => { fill(song, params); return { name, line: { song, ...(doc ? { doc } : {}), ...(map ? { map } : {}), p: params.map(q => { const x = V.stands(q, song, ((map && map[q.key]) || q.sets)[0]); return x < 0 ? V.norm(q, q.sets[0].or ?? q.min) : Math.round(x * 1e6) / 1e6; }) } }; });
 
 const KINDS = {
+  effect(e) {
+    // Use the same preset expander as the board, including the Loop palettes
+    // and the additional Library folder. No user presets enter the bundle.
+    const require = createRequire(import.meta.url);
+    require('../ui/kit/fx-face.js');
+    require('../ui/kit/fx-labs.js');
+    const type = e.insert, x = M.insert({ type }), sheet = W.S88FxFace.sheetOf(x, M.initSong(1));
+    const defs = W.S88D.insertParams(x), path = ['tracks', 0, 'inserts', 0];
+    const loop = type === 'LOOPLAB', used = new Set(['Mix','On']);
+    const params = defs.map((d,k) => {
+      const q = sheet.params[k], min = d.min ?? 0, max = d.max ?? 100;
+      const group = loop ? 'Deck ' + 'ABCD'[Math.floor(k/12)] : q.out ? first : q.group || first;
+      let name = loop ? group + ' ' + q.label.replace(/^.[ ]· /, '') : q.label;
+      if (/^Part /.test(group) && name !== group) name = name==='Part' ? group : group + ' ' + name.replace(/ \d+$/, '');
+      const n = d.id.match(/\d+$/)?.[0];
+      if (n && !loop && !/\d/.test(name)) name += ' ' + n;
+      if (used.has(name)) name = group + ' ' + name;
+      if (used.has(name)) name += ' ' + d.id;
+      used.add(name);
+      const scaled = ['linear','exp'].includes(q.scale) && q.high > q.low && !loop;
+      const marks = q.scale==='switch' ? {0:'Off',100:'On'} : q.marks;
+      return { name, group, key:'control.' + d.id, slot:k, ...(marks ? {marks} : {}),
+        min:scaled?q.low:min, max:scaled?q.high:max, unit:scaled?q.unit:loop?q.unit:q.list?'':'%',
+        ...(scaled && q.scale==='exp' && q.low>0 ? {curve:'log'} : {}),
+        ...(q.list ? {names:q.list} : {}), sets:[{path:[...path,'p',k],t:[min,max]}] };
+    });
+    // Matrix codes are sparse. In the second bank 1.25 and 1 address
+    // different controls. Never pass arbitrary fractions to the face.
+    if (!loop) {
+      const {matrix,fields,kind} = sheet.lab;
+      const targets = new Map([[99,'Mix']]);
+      for (const q of params) {
+        const k = q.slot;
+        if (k && fields[k][3]) continue;
+        if (k < matrix) targets.set(k < 64 ? k : k-64+.25,q.name);
+        else if (k < matrix+96) {
+          if ((k-matrix)%3===2) targets.set(64+(k-matrix-2)/3,q.name);
+        } else if (kind==='delay' && k>=matrix+98) targets.set(k-98-64+.25,q.name);
+        else if (!['pitch','beat','delay'].includes(kind) && k>=matrix+97) targets.set(k-97,q.name);
+      }
+      const source = ['Off','Wave 1','Wave 2','Wave 3','Wave 4','Envelope 1','Envelope 2','Follower'];
+      const sources = new Map([[0,'Off']]);
+      for (let via=0;via<8;++via) for (let from=1;from<8;++from)
+        sources.set(from+8*via,source[from]+(via?' via '+source[via]:''));
+      for (let r=matrix;r<matrix+96;r+=3) for (const [j,list] of [sources,targets].entries()) {
+        const q=params[r+j], codes=[...list.keys()].sort((a,b)=>a-b);
+        q.names=codes.map(code=>list.get(code));
+        q.min=0; q.max=codes.length-1;
+        q.sets[0].t=codes;
+      }
+    }
+    for (const key of ['mix','on']) {
+      const max = key==='mix'?100:1;
+      params.push({name:nice(key),key,min:0,max,unit:max===1?'':'%',...(max===1?{names:ON}:{}),sets:[{path:[...path,key],t:[0,max]}]});
+    }
+    // The face packs three independent settings into each wave clock.
+    // Expose those settings separately, leaving the track-owner bits alone.
+    if (!loop) for (let wave=0;wave<4;++wave) {
+      for (const [field,shift] of [['Clock',0],['Turns',6],['Beats',10]]) {
+        const key = 'wave'+(wave+1)+'.'+field.toLowerCase(), max = shift ? 15 : 4;
+        params.push({name:'Wave '+(wave+1)+' '+field.toLowerCase(),group:'Timing',key,wave,shift,
+          unit:'', min:shift?1:0, max:shift?16:4, ...(shift ? {steps:16} :
+            {names:['Free','Division','Follow','Multiply','Restart']}),
+          sets:[{path:['timing',key],t:[0,max]}]});
+      }
+    }
+    const before = W.S88L;
+    W.S88L = {presets:{inserts:require('../ui/presets/inserts.json')}};
+    const sounds = W.S88Labs.library({sheet,x:()=>x,full:()=>x.p.slice()}).filter(p=>p.p);
+    W.S88L = before;
+    const names = new Set();
+    const songs = sounds.map(p => {
+      let name = p.label.replace(/leveller/g,'leveler');
+      if (names.has(name)) name += ' (library)';
+      names.add(name);
+      const insert = {...x, p:p.p, mix:p.mix??x.mix, on:p.on??1, rows:p.rows||[], labClock:p.labClock||[0,0,0,0], gain:p.gain||0, ir:p.ir||''};
+      const timing = Object.fromEntries(params.filter(q=>q.wave!=null).map(q=>
+        [q.key,(insert.labClock[q.wave]>>q.shift)&(q.shift?15:7)]));
+      return { name, song:{bpm:120,key:0,scale:'MAJOR',timing,tracks:[{mode:4,inserts:[insert]}]} };
+    });
+    return {params, sheet, all:params.map(p=>p.key), presets:bank(params,songs), keyed:!!W.S88D.insertDef(type).keyed};
+  },
+
   west(e) {
     const D = W.S88WestDistributorDsp || (createRequire(import.meta.url)('../ui/west-distributor-dsp.js'), globalThis.S88WestDistributorDsp || W.S88WestDistributorDsp);
     const list = Object.values(D.PRESETS), P = [['Master', ['master']], ['Spring', ['spring']], ...[0, 1, 2, 3].map(c => ['Channel ' + (c + 1) + ' level', ['distLevel', c]]), ...[0, 1, 2, 3].map(c => ['Dial ' + (c + 1) + ' rate', ['rates', c]]), ['Fold', ['mixer', 0, 1]], ['FM', ['mixer', 0, 2]]];
@@ -151,8 +234,8 @@ for (const e of catalog.plugins) {
   if (only.length && !only.includes(e.id)) continue; const b = await KINDS[e.kind](e), dir = path.join(out, e.id); fs.mkdirSync(dir, { recursive: true });
   const names = new Set(); for (const p of b.params) { if (names.has(p.name)) throw new Error(e.id + ': two knobs called ' + p.name); names.add(p.name); } const { presets: _p, racks: _r, rackPrefix: _x, kits: _k, drones: _d, assign: _a, names: _n, without: _o, ...about } = e;
   for (const p of b.params) delete p.field; shorts(b.params);
-  if (!process.env.S88_NEW_IDS) b.params = b.params.map(p => { const known = idOf(IDS, e.id, p); if (!known) throw new Error(`${e.id}: ${p.name} has no id (${meaning(p)}). node plugins/param-ids.mjs gives it one`); return { ...known, ...p }; });
-  const meta = JSON.stringify({ ...about, version: catalog.version, ...(b.sheet && { sheet: b.sheet }), ...(b.root == null ? {} : { root: b.root }), ...(b.ids ? { ids: b.ids } : {}), params: b.params, presets: b.presets.map(p => p.name) }), lines = b.presets.map(p => JSON.stringify(p.line)).join('\n') + '\n';
+  if (!process.env.S88_NEW_IDS) b.params = b.params.map(p => { const known = idOf(IDS, e.id, p) || (e.kind==='effect' && proposed(IDS,e.id,p)); if (!known) throw new Error(`${e.id}: ${p.name} has no id (${meaning(p)}). node plugins/param-ids.mjs gives it one`); return { ...known, ...p }; });
+  const meta = JSON.stringify({ ...about, version: catalog.version, ...(b.sheet && { sheet: b.sheet, keyed:b.keyed }), ...(b.root == null ? {} : { root: b.root }), ...(b.ids ? { ids: b.ids } : {}), params: b.params, presets: b.presets.map(p => p.name) }), lines = b.presets.map(p => JSON.stringify(p.line)).join('\n') + '\n';
   const tell = JSON.stringify({ kind: e.kind, all: b.all, covers: Object.fromEntries(b.params.map(p => [p.name, covers(p)])), reads: b.params.map(p => [0, .25, .5, .8, 1].map(x => V.text(p, x))) }); // (for tests/plugin-settings.test.mjs and plugins/settings-check.cpp: not built in)
   for (const [f, t] of [['plugin.json', meta], ['bank.txt', lines], ['settings.txt', tell]]) { const to = path.join(dir, f); if (!fs.existsSync(to) || fs.readFileSync(to, 'utf8') !== t) fs.writeFileSync(to, t); }
   console.log(e.id.padEnd(18), String(b.params.length).padStart(3), 'knobs', String(b.presets.length).padStart(3), 'presets', String(Math.round(lines.length / 1024)).padStart(5), 'KB');

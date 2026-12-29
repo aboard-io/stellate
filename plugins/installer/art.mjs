@@ -16,13 +16,13 @@ function draw(file, w, h, body, scale = 2) {
       width="${w*scale}" height="${h*scale}" viewBox="0 0 ${w} ${h}">${body}</svg>`;
   execFileSync('rsvg-convert', ['-o', path.join(here, 'art', file + '.png')], {input});
 }
-const strip = grid(8, 83, 8, 15);
-draw('welcome', 420, 168, grid(8, 52, 2, 32));
+const strip = grid(9, 62, 61, 5);
+draw('welcome', 420, 168, grid(9, 46, 3, 15));
 draw('top', 680, 196, strip);
-for (const tone of ['light', 'dark']) draw('steps-' + tone, 170, 206, grid(4, 37, 11, 46));
+for (const tone of ['light', 'dark']) draw('steps-' + tone, 170, 206, grid(5, 30, 10, 13));
 for (const scale of [1, 2]) draw(scale === 1 ? 'disk' : 'disk@2x', 680, 440,
   `<rect width="680" height="440" fill="#eceeee"/>${strip}
    <g text-anchor="middle" font-family="sans-serif" fill="#1c1e21">
      <text x="340" y="212" font-size="23" font-weight="bold">Stellate plug-ins</text>
-     <text x="340" y="236" font-size="14">${plugins.length} instruments for your music program</text>
+     <text x="340" y="236" font-size="14">${plugins.length} plug-ins for your music program</text>
    </g>`, scale);

@@ -325,6 +325,7 @@ void ProcessAdapter::process(ProcessData &data)
       }
       else
       {
+        if (i > 0) this->_input_ports[i].channel_count = 0; // disconnected Hears
         for (uint32_t j = 0; j < this->_input_ports[i].channel_count; ++j)
         {
           this->_input_ports[i].data32[j] = _silent_input;

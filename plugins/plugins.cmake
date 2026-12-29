@@ -9,7 +9,7 @@ file(STRINGS "${S88_PLUGIN_BAKED}/page-inputs.txt" page_inputs)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${page_inputs})
 file(READ "${CMAKE_SOURCE_DIR}/plugins/catalog.json" S88_CATALOG)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/plugins/catalog.json" "${CMAKE_SOURCE_DIR}/plugins/param-ids.json"
-  "${CMAKE_SOURCE_DIR}/plugins/model-patches.json" "${CMAKE_SOURCE_DIR}/plugins/bake.mjs"
+  "${CMAKE_SOURCE_DIR}/ui/presets/inserts.json" "${CMAKE_SOURCE_DIR}/plugins/model-patches.json" "${CMAKE_SOURCE_DIR}/plugins/bake.mjs"
   "${CMAKE_SOURCE_DIR}/plugins/settings.mjs" "${CMAKE_SOURCE_DIR}/plugins/resources.mjs"
   "${CMAKE_SOURCE_DIR}/plugins/page.mjs" "${CMAKE_SOURCE_DIR}/plugins/shared.mjs"
   "${CMAKE_SOURCE_DIR}/plugins/ui/plugin.html" "${CMAKE_SOURCE_DIR}/plugins/ui/shell.css"
@@ -56,7 +56,11 @@ foreach(I RANGE ${S88_PLUGIN_LAST})
   set(args OUTPUT_NAME "${P_name}" BUNDLE_VERSION "${S88_PLUGIN_VERSION}"
       BUNDLE_IDENTIFIER "${S88_PLUGIN_PREFIX}.${P_id}")
   set(data "${S88_PLUGIN_BAKED}/${P_id}")
-  file(GLOB files CONFIGURE_DEPENDS "${data}/native/*" "${data}/plugin.json" "${data}/bank.txt")
+  set(meta "${data}/plugin.json")
+  if(P_kind STREQUAL "effect")
+    set(meta "${data}/host/plugin.json")
+  endif()
+  file(GLOB files CONFIGURE_DEPENDS "${data}/native/*" "${meta}" "${data}/bank.txt")
   set(art "${CMAKE_SOURCE_DIR}/plugins/icons/${P_id}.png")
   set(icon_file "")
   if(EXISTS "${art}")
@@ -74,6 +78,11 @@ foreach(I RANGE ${S88_PLUGIN_LAST})
     set(out "${CMAKE_BINARY_DIR}/${P_target}_artefacts/${CMAKE_BUILD_TYPE}/${format}")
     if(format STREQUAL Standalone)
       add_executable(${t} MACOSX_BUNDLE)
+      set(S88_MICROPHONE "")
+      if(P_kind STREQUAL "effect")
+        set(S88_MICROPHONE "<key>NSMicrophoneUsageDescription</key><string>Process sound from your audio input.</string>")
+        target_compile_definitions(${t} PRIVATE S88_EFFECT_INPUT=1)
+      endif()
       target_add_standalone_wrapper(TARGET ${t} ${args} STATICALLY_LINKED_CLAP_ENTRY TRUE PLUGIN_INDEX 0)
     else()
       add_library(${t} MODULE)

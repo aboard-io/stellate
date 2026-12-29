@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 // One CLAP entry for all bundles. Product data lives next to the binary.
 #include <clap/clap.h>
+#include <clap/ext/audio-ports-activation.h>
 #include <clap/ext/configurable-audio-ports.h>
 #include <sstream>
 #include <utility>
@@ -41,9 +42,16 @@ struct Plugin {
     void *view = nullptr;
     uint32_t width = core.is.width, height = core.is.height;
     std::atomic<int> latency{0};
+    std::atomic<bool> keyActive{true};
     std::atomic<bool> active{false}, inAU{false}, restart{false};
     const clap_host_latency_t *hostLatency = nullptr;
     bool destroyed = false;
+    std::atomic<bool> vst{false};
+    // The device app has no parallel path to compensate. It must never
+    // restart its device in response to an insert latency change.
+    const bool device;
+    const clap_host_tail_t *hostTail = nullptr;
+    std::atomic<bool> tailPending{false};
     // Keep storage alive across synchronous callbacks into the host.
     std::shared_ptr<Plugin> lifetime;
     std::array<uint32_t, 2> inputs{2, 2};
@@ -56,7 +64,8 @@ struct Plugin {
     std::array<Change, 8192> queue{};
     std::atomic<unsigned> read{0}, write{0};
     bool reporting = false;
-    explicit Plugin(const clap_host_t *h) : host(h) {
+    explicit Plugin(const clap_host_t *h)
+        : host(h), device(core.lab && h->name && same(h->name,"CLAP-Wrapper-As-Standalone")) {
         for (auto &k : core.is.knobs) {
             // The installed formats have always used this hash of the stable ASCII key.
             uint32_t id = 0;
@@ -72,6 +81,7 @@ struct Plugin {
     }
     int scale(int i) const { return ids[i] == byps ? 1 : std::max(1, core.is.knobs[i].steps - 1); }
     void init() {
+        hostTail = static_cast<const clap_host_tail_t *>(host->get_extension(host, CLAP_EXT_TAIL));
         hostLatency = static_cast<const clap_host_latency_t *>(host->get_extension(host, CLAP_EXT_LATENCY));
         params = static_cast<const clap_host_params_t *>(host->get_extension(host, CLAP_EXT_PARAMS));
         state = static_cast<const clap_host_state_t *>(host->get_extension(host, CLAP_EXT_STATE));
@@ -98,8 +108,16 @@ struct Plugin {
             s.reporting = true;
             s.core.timerCallback();
             s.reporting = false;
-            if (!s.destroyed && !s.inAU && s.active && s.latency != s.core.getLatencySamples() &&
-                !s.restart.exchange(true))
+            if (!s.destroyed && s.device) s.latency = s.core.getLatencySamples();
+            else if (!s.destroyed && s.vst && s.core.lab) {
+                // The linked VST3 wrapper can invalidate PDC on the main
+                // thread without tearing down buses or resetting the DSP.
+                bool tail = s.tailPending.exchange(false);
+                const int samples = s.core.getLatencySamples();
+                if ((s.latency.exchange(samples) != samples || tail)
+                    && s.hostLatency) s.hostLatency->changed(s.host);
+            } else if (!s.destroyed && !s.inAU && s.active && s.latency != s.core.getLatencySamples() &&
+                       !s.restart.exchange(true))
                 s.host->request_restart(s.host);
             return s.active || s.view;
         });
@@ -116,8 +134,8 @@ struct Plugin {
         for (size_t i = 0; i < core.params.size(); ++i)
             core.grip(i, false);
         reporting = false;
-        if (core.studio)
-            core.studio->engine().taps().stopAll();
+        if (core.lab) core.lab->listen = 0;
+        if (core.taps()) core.taps()->stopAll();
     }
     void destroy() {
         auto keep = std::move(lifetime);
@@ -195,16 +213,30 @@ struct Plugin {
         };
         audio.left = channel(0, 0);
         audio.right = channel(0, 1);
-        audio.key = channel(1, 0);
-        audio.keyR = channel(1, 1);
+        if (keyActive) {
+            audio.key = channel(1, 0);
+            audio.keyR = channel(1, 1);
+        }
+        audio.rolls = core.is.effect() && !b.transport; // free-running device clock
         if (auto t = b.transport) {
             audio.rolls = t->flags & CLAP_TRANSPORT_IS_PLAYING;
             if (t->flags & CLAP_TRANSPORT_HAS_TEMPO)
                 audio.bpm = t->tempo;
-            if (t->flags & CLAP_TRANSPORT_HAS_BEATS_TIMELINE)
+            if ((t->flags & CLAP_TRANSPORT_HAS_TIME_SIGNATURE) && t->tsig_denom && t->tsig_num)
+                audio.bar = 16. * t->tsig_num / t->tsig_denom;
+            audio.located = t->flags & CLAP_TRANSPORT_HAS_BEATS_TIMELINE;
+            if (audio.located)
                 audio.sixteenth = 4. * t->song_pos_beats / CLAP_BEATTIME_FACTOR;
         }
+        // While a CLAP restart is pending, the dry path still owes the
+        // exact latency currently visible through the host extension.
+        if (core.lab && !inAU && !device) audio.reported = latency;
+        const auto before = core.tailSamples();
         core.play(audio, Notes::Stream{voices, b.in_events, b.out_events, core.is.poly()}, core.bypass.load());
+        if (core.tailSamples() != before) {
+            if (vst) tailPending = true;
+            else if (!inAU && hostTail) hostTail->changed(host);
+        }
         return CLAP_PROCESS_CONTINUE;
     }
 };
@@ -265,7 +297,7 @@ const clap_plugin_params_t params{
 const clap_plugin_audio_ports_t ports{
     [](P p, bool in) -> uint32_t {
         auto &d = self(p).core.is;
-        return in ? (d.effect() ? 1 : 0) : 1;
+        return in ? (d.effect() ? (d.keyed ? 2 : 1) : 0) : 1;
     },
     [](P p, uint32_t i, bool in, clap_audio_port_info_t *q) {
         if (i >= ports.count(p, in))
@@ -521,7 +553,7 @@ const clap_preset_discovery_factory_t presets{
 const clap_plugin_latency_t latency{[](P p) { return uint32_t(self(p).latency); }};
 const clap_plugin_tail_t tail{[](P p) {
     auto &c = self(p).core;
-    return uint32_t(c.getTailLengthSeconds() * c.getSampleRate());
+    return c.tailSamples();
 }};
 const clap_plugin_render_t render{[](P) { return false; },
                                   [](P p, int mode) {
@@ -529,6 +561,10 @@ const clap_plugin_render_t render{[](P) { return false; },
                                       return true;
                                   }};
 const void *extension(P p, const char *id) {
+    if (same(id, "com.stellate.vst3-notify/1")) {
+        self(p).vst = true;
+        return &latency;
+    }
     if (same(id, InstrumentAU::id)) {
         static const InstrumentAU bridge{
             [](P p, const clap_output_events_t *out) { self(p).drain(out); },
@@ -542,6 +578,18 @@ const void *extension(P p, const char *id) {
         return &params;
     if (same(id, CLAP_EXT_CONFIGURABLE_AUDIO_PORTS) || same(id, CLAP_EXT_CONFIGURABLE_AUDIO_PORTS_COMPAT))
         return &routing;
+    if (self(p).core.is.keyed && (same(id, CLAP_EXT_AUDIO_PORTS_ACTIVATION) ||
+                                  same(id, CLAP_EXT_AUDIO_PORTS_ACTIVATION_COMPAT))) {
+        static const clap_plugin_audio_ports_activation_t activation{
+            [](P) { return true; },
+            [](P p, bool in, uint32_t i, bool active, uint32_t bits) {
+                if (i >= ports.count(p,in) || (bits && bits != 32)) return false;
+                if (in && i == 1) self(p).keyActive = active;
+                else if (!active) return false;
+                return true;
+            }};
+        return &activation;
+    }
     if (same(id, CLAP_EXT_AUDIO_PORTS))
         return &ports;
     if (same(id, CLAP_EXT_NOTE_PORTS) && !self(p).core.is.effect())
@@ -576,7 +624,8 @@ const clap_plugin_factory_t factory{
                   [](P p) { native::onMain(p->plugin_data, [](void *v) { static_cast<Plugin *>(v)->destroy(); }); },
                   [](P p, double rate, uint32_t, uint32_t max) {
                       auto &s = self(p);
-                      s.core.prepareToPlay(rate, int(std::min(8192u, max)));
+                      if (!s.restart || !s.core.lab || rate != s.core.getSampleRate())
+                          s.core.prepareToPlay(rate, int(std::min(8192u, max)));
                       s.active = true;
                       s.restart = false;
                       auto samples = s.core.getLatencySamples();
@@ -584,9 +633,9 @@ const clap_plugin_factory_t factory{
                           s.hostLatency->changed(s.host);
                       return true;
                   },
-                  [](P p) { self(p).active = false; self(p).core.releaseResources(); },
+                  [](P p) { self(p).active = false; if (!self(p).restart || !self(p).core.lab) self(p).core.releaseResources(); },
                   [](P) { return true; },
-                  [](P p) { self(p).voices = {}; self(p).core.reset(); },
+                  [](P p) { self(p).voices = {}; if (!self(p).restart || !self(p).core.lab) self(p).core.reset(); },
                   [](P p) { self(p).voices = {}; self(p).core.reset(); },
                   [](P p, const clap_process_t *b) { return self(p).process(*b); },
                   extension,

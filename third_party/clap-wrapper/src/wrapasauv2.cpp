@@ -1347,7 +1347,7 @@ OSStatus WrapAsAUV2::SetProperty(AudioUnitPropertyID inID, AudioUnitScope inScop
         // we're changing the state of bypass
         if (tempNewSetting != IsBypassEffect())
         {
-          if (!tempNewSetting && IsBypassEffect() && IsInitialized())
+          if (!_instrument && !tempNewSetting && IsBypassEffect() && IsInitialized())
           {  // turning bypass off and we're initialized
             // Reset the CLAP processor's audio history before resuming from bypass.
             Reset(kAudioUnitScope_Global, 0);
@@ -2154,6 +2154,10 @@ void WrapAsAUV2::onIdle()
   if (_instrument)
   {
     // Never borrow the render adapter, including across a stopped transport.
+    if (_plugin->_ext._tail) {
+      const auto samples = _plugin->_ext._tail->get(_plugin->_plugin);
+      if (samples != _lastTail) { _lastTail = samples; tail_changed(); }
+    }
     const unsigned samples = _instrument->latency(_plugin->_plugin);
     if (samples != _lastLatency)
     {

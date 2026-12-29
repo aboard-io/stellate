@@ -397,6 +397,11 @@ void ProcessAdapter::process(Steinberg::Vst::ProcessData &data)
       {
         _input_ports[i].data32 = _vstdata->inputs[i].channelBuffers32;
       }
+      else if (i > 0)
+      {
+        // Optional side input absent or disabled. Never reuse a host buffer.
+        _input_ports[i].data32 = nullptr;
+      }
       else
       {
         doProcess = false;

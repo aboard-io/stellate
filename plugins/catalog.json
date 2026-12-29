@@ -1181,6 +1181,183 @@
           "Rumble club machine kit"
         ]
       ]
+    },
+    {
+      "id": "fuzz-lab",
+      "target": "FuzzLab",
+      "name": "Fuzz Lab",
+      "code": "StFz",
+      "kind": "effect",
+      "insert": "FUZZLAB",
+      "category": "Effects",
+      "accent": "#B94722",
+      "size": [
+        1060,
+        800
+      ],
+      "tail": 4,
+      "tagline": "Add grit without losing the bass",
+      "about": "Leave the low notes clean and push the upper band through four stages of drive."
+    },
+    {
+      "id": "filter-lab",
+      "target": "FilterLab",
+      "name": "Filter Lab",
+      "code": "StFl",
+      "kind": "effect",
+      "insert": "FILTERLAB",
+      "category": "Effects",
+      "accent": "#197467",
+      "size": [
+        1060,
+        800
+      ],
+      "tail": 6,
+      "tagline": "Shape a sweep with the attack of each note",
+      "about": "Combine two filters and move their cutoffs with a wave or the level of another track."
+    },
+    {
+      "id": "limit-lab",
+      "target": "LimitLab",
+      "name": "Limit Lab",
+      "code": "StLm",
+      "kind": "effect",
+      "insert": "LIMITLAB",
+      "category": "Effects",
+      "accent": "#BA3829",
+      "size": [
+        1060,
+        800
+      ],
+      "tail": 4,
+      "tagline": "Make room for a kick or even out a vocal",
+      "about": "Set the attack and release by ear. Watch the gain drop with each hit."
+    },
+    {
+      "id": "freq-lab",
+      "target": "FreqLab",
+      "name": "Freq Lab",
+      "code": "StFq",
+      "kind": "effect",
+      "insert": "FREQLAB",
+      "category": "Effects",
+      "accent": "#385CB7",
+      "size": [
+        1060,
+        800
+      ],
+      "tail": 6,
+      "tagline": "Cut a ringing note when it gets loud",
+      "about": "Shape eight bands and listen to the sound you take out."
+    },
+    {
+      "id": "delay-lab",
+      "target": "DelayLab",
+      "name": "Delay Lab",
+      "code": "StDl",
+      "kind": "effect",
+      "insert": "DELAYLAB",
+      "category": "Effects",
+      "accent": "#116C83",
+      "size": [
+        1060,
+        800
+      ],
+      "tail": 60,
+      "tagline": "Place sixteen echoes across the beat",
+      "about": "Pan the taps, reverse a reply or scatter it into grains."
+    },
+    {
+      "id": "verb-lab",
+      "target": "VerbLab",
+      "name": "Verb Lab",
+      "code": "StVb",
+      "kind": "effect",
+      "insert": "VERBLAB",
+      "category": "Effects",
+      "accent": "#6347AB",
+      "size": [
+        1060,
+        800
+      ],
+      "tail": 60,
+      "tagline": "Build a room around the dry sound",
+      "about": "Shape the early reflections and the tail separately. Freeze a chord and play over it."
+    },
+    {
+      "id": "mod-lab",
+      "target": "ModLab",
+      "name": "Mod Lab",
+      "code": "StMd",
+      "kind": "effect",
+      "insert": "MODLAB",
+      "category": "Effects",
+      "accent": "#8E3772",
+      "size": [
+        1060,
+        800
+      ],
+      "tail": 16,
+      "tagline": "Set a chorus or a phaser in motion",
+      "about": "Stack moving voices, shift their timing and spread them across the stereo field."
+    },
+    {
+      "id": "pitch-lab",
+      "target": "PitchLab",
+      "name": "Pitch Lab",
+      "code": "StPt",
+      "kind": "effect",
+      "insert": "PITCHLAB",
+      "category": "Effects",
+      "accent": "#375EB4",
+      "size": [
+        1060,
+        800
+      ],
+      "tail": 20,
+      "tagline": "Tune a line or add a harmony",
+      "about": "Choose the allowed notes and blend the lead with shifted voices or ringing strings."
+    },
+    {
+      "id": "beat-lab",
+      "target": "BeatLab",
+      "name": "Beat Lab",
+      "code": "StBt",
+      "kind": "effect",
+      "insert": "BEATLAB",
+      "category": "Effects",
+      "accent": "#AC4C16",
+      "size": [
+        1060,
+        800
+      ],
+      "tail": 30,
+      "tagline": "Repeat and rearrange slices of a beat",
+      "about": "Draw steps to gate, reverse and pitch the last phrase. Set the chance of a repeat."
+    },
+    {
+      "id": "loop-lab",
+      "target": "LoopLab",
+      "name": "Loop Lab",
+      "code": "StLp",
+      "kind": "effect",
+      "insert": "LOOPLAB",
+      "category": "Effects",
+      "accent": "#167564",
+      "size": [
+        1060,
+        800
+      ],
+      "tail": 0,
+      "tagline": "Layer four loops of different lengths",
+      "about": "Record, reverse and overdub four decks. Recordings last only for this session."
     }
+  ],
+  "retiredCodes": [
+    "StBu",
+    "StWt",
+    "StSp",
+    "StGr",
+    "StSq"
   ]
 }

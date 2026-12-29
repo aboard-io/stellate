@@ -34,6 +34,12 @@ const rack = e => ({ css: [...PARTS.css, 'rack-studio.css', 'rack-matrix.css', '
     ...PARTS.js, 'kit/picker.js', 'kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/keep.js', 'kit/classic-drums.js', ...(e.id === 'hundred' ? [] : ['kit/classics/' + e.id.replace('-', '') + '.js']), 'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/rack-panel.js', 'rack-whole.js', 'rack-matrix.js', 'rack-case.js', 'rack-cube.js', 'rack-studio.js', '@rack.js'],
   data: () => { const d = JSON.parse(read('spl/racks.json')); return { 'spl/racks.json': JSON.stringify({ ...d, racks: d.racks.filter(r => e.racks.includes(r.id) || r.id.startsWith(e.rackPrefix)), modules: [], libs: {} }) }; }, files: parts(e.id) });
 const PAGES = {
+  effect: () => ({
+    css: ['kit/hint.css','kit/fx-face.css','kit/fx-pictures.css','kit/lfo-shape.css','mod-bar.css'],
+    js: [...SONG,'os/core/defs.js','os/core/micro-note.js','kit/icons.js','kit/hold.js','kit/hint.js',
+      'kit/fx-shapes.js','kit/fx-pictures.js','kit/fx-labs.js','kit/fx-face.js','@lab.js'],
+    after: ['kit/lfo-shape.js','mod-bar.js','mod-drag.js']
+  }),
   west: () => ({ css: ['room.css', 'west-distributor.css'], js: ['model.js', 'kit/true-lamps.js', 'kit/sketch-paper.js', 'west-distributor-dsp.js', 'os/core/lab-store.js', 'os/core/lab-west.js', 'west-distributor.js', '@west.js'] }),
   drone: () => ({ css: ['room.css', 'kit/kit.css', 'kit/parts.css', 'hw-controls.css', 'kit/labs.css', 'drone-machine.css'], js: [...SONG, 'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/parts.js', 'kit/cube.js', 'hw-controls.js', 'scope-engine.js', 'kit/labs.js', 'drone-tunings.js', 'drone-kinds.js', 'drone-voices.js', 'os/core/lab-store.js', 'os/core/drone-player.js', 'os/core/lab-drone.js', 'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'drone-lab.js', '@drone.js'], files: parts('drone-lab') }),
   model: () => ({ css: ['kit/model-pictures.css'], js: [...SONG, 'kit/model-shapes.js', 'kit/model-pictures.js', '@model.js'] }),
@@ -46,7 +52,7 @@ const PAGES = {
 // and their scripts have halves that only the app comes to. SPARE is what is called on ways that no plug-in takes: other instruments' faces, a mixer's EQ, a song given whole to an engine.
 const SPARE = { 'os/core/hosts.js': ['S88.editsBetween', 'S88.songForEngine', 'S88SongSpl', 'S88Spl'], 'rack-whole.js': ['S88WestLab', 'S88Sheet', 'S88SynthbookLab', 'S88WestDistributor'],
   'os/core/rack-whole.js': ['S88Library.waveGroup'], 'kit/classic-drums.js': ['S88DrumBench.steps'],
-  'kit/controls.js': ['S88D.filterCurve', 'S88Library.waveGroup', 'S88ShapeBox.headed', 'S88Cube', 'S88.eqDb', 'S88.eqCurve'], 'rack-studio.js': ['S88SynthbookLab', 'S88FxFace.open', 'S88RackLabFace'], 'os/core/rack-tracks.js': ['S88Lab85'], 'kit/fx-face.js': ['S88.call', 'S88.insertUses', 'S88.mediaPuts', 'S88.songForEngine'] };
+  'kit/controls.js': ['S88D.filterCurve', 'S88Library.waveGroup', 'S88ShapeBox.headed', 'S88Cube', 'S88.eqDb', 'S88.eqCurve'], 'rack-studio.js': ['S88SynthbookLab', 'S88FxFace.open', 'S88RackLabFace'], 'os/core/rack-tracks.js': ['S88Lab85'], 'kit/fx-face.js': ['S88App.destFor', 'S88App.routesTo', 'S88App.reachOf', 'S88App.keyChoices', 'S88App.keyIndex', 'S88App.insOps', 'S88App.editBy', 'S88Icons.getAttribute', 'S88.call', 'S88.insertUses', 'S88.mediaPuts', 'S88.songForEngine'] };
 const bare = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
 function wants(js) {
   const files = new Map([...LANG, ...js].map(f => [f, bare(read(f))])), made = new Map(), all = [...files.values()].join('\n'), bad = new Set(), word = (w, t) => w === 'push' || new RegExp('(?<![.\\w$])' + w + '\\b').test(t);
@@ -68,10 +74,28 @@ function compact(name, text) {
   compacted.set(name, result.code);
   return result.code;
 }
+// The 32 rows use the very same source and destination menus. Store each
+// table once per product. Keep the full bake for the settings and ID checks.
+function compactLab(out, id, about) {
+  const data = JSON.parse(about), tables = new Map();
+  data.params.forEach((q,i) => {
+    if (!q.names || q.sets[0].t.length<=2) return;
+    const key=JSON.stringify([q.names,q.sets[0].t]);
+    if (!tables.has(key)) return tables.set(key,i);
+    q.choices = tables.get(key);
+    delete q.names;
+    delete q.sets[0].t;
+  });
+  const {sheet, ...native} = data;
+  const dir=path.join(out,id,'host'), file=path.join(dir,'plugin.json'), text=JSON.stringify(native);
+  fs.mkdirSync(dir,{recursive:true});
+  if (!fs.existsSync(file) || fs.readFileSync(file,'utf8')!==text) fs.writeFileSync(file,text);
+  return JSON.stringify(data);
+}
 let short = 0;
 for (const e of catalog.plugins) {
   if (only.length && !only.includes(e.id)) continue; const p = PAGES[e.kind](e), dir = path.join(out, e.id, 'page'), about = fs.readFileSync(path.join(out, e.id, 'plugin.json'), 'utf8');
-  const css = [...p.css, ...PLAIN.css], js = ['faults.js', 'kit/sizes.js', '@moves.js', ...p.js.filter(f => f.startsWith('@') === false || f === '@song.js'), ...PLAIN.js, ...p.js.filter(f => f.startsWith('@') && f !== '@song.js')], files = new Map(), flat = f => f.replace('@', '').replaceAll('/', '__');
+  const css = [...p.css, ...PLAIN.css], js = ['faults.js', 'kit/sizes.js', '@moves.js', ...p.js.filter(f => f.startsWith('@') === false || f === '@song.js'), ...PLAIN.js, ...(p.after || []), ...p.js.filter(f => f.startsWith('@') && f !== '@song.js')], files = new Map(), flat = f => f.replace('@', '').replaceAll('/', '__');
   const later = js.indexOf('os/app/modular.js'); if (later >= 0) { js.splice(later, 1); js.splice(js.indexOf('@song.js') + 1, 0, 'os/app/modular.js'); }
   // (a script with a sheet of its own name is drawn by it)
   const sheets = js.map(f => f.replace(/\.js$/, '.css')).filter(f => !css.includes(f) && f !== 'kit/picker.css' /* (nothing is picked in a plug-in's window) */ && fs.existsSync(f.startsWith('@') ? path.join(HERE, 'ui', f.slice(1)) : path.join(UI, f))).map(f => `${f} is not among its sheets`);
@@ -81,13 +105,19 @@ for (const e of catalog.plugins) {
   const script = f => f === 'kit/icons.js' ? read(f).replace("if (t) new Function('window', t)(box);",
     () => '(function(window){\n' + read('kit/iconsvg.js') + '\n})(box);') : read(f);
   const scripts = js.map(f => '// ' + f + '\n' + script(f)).join('\n;\n'), talk = LANG.map(read);
-  files.set('page.js', `window.S88Catalog=${JSON.stringify({ en: { ...english, words: true } })};window.S88Words={en:[${JSON.stringify(said(talk.slice(2) + scripts + (e.face ? [...words.keys()].filter(k => k.startsWith('fxface-')).map(k => JSON.stringify(k)).join(' ') : '')))}]};\nwindow.S88Plugin=${about.trim()};window.S88PluginFiles=${JSON.stringify({ ...(js.includes('kit/icons.js') ? { 'kit/iconsvg.js': '' } : {}), ...(js.includes('model.js') ? { 'tables.json': '[]', 'tables.wav': '' } : {}), ...(p.data ? p.data() : {}) })};\n`);
+  files.set('page.js', `window.S88Catalog=${JSON.stringify({ en: { ...english, words: true } })};window.S88Words={en:[${JSON.stringify(said(talk.slice(2) + scripts + (e.kind === 'effect' ? [...words.keys()].filter(k => /^(fxface|labs|looplab|\w+lab-title|fx-time)/.test(k)).map(k => JSON.stringify(k)).join(' ') : '')))}]};\nwindow.S88Plugin=${e.kind==='effect' ? compactLab(out,e.id,about) : about.trim()};window.S88PluginFiles=${JSON.stringify({ ...(js.includes('kit/icons.js') ? { 'kit/iconsvg.js': '' } : {}), ...(js.includes('model.js') ? { 'tables.json': '[]', 'tables.wav': '' } : {}), ...(p.data ? p.data() : {}) })};\n`);
   if (scripts.includes("new Function(")) throw Error(e.id + ': dynamic page code');
+  if (e.kind === 'effect') {
+    // All ten use the same help and localized marks. Ship that table once.
+    const [language, data] = files.get('page.js').split('window.S88Plugin=');
+    files.set('lab-words.js', compact('lab-words.js',language));
+    files.set('page.js','window.S88Plugin='+data);
+  }
   files.set('page.js', compact('page.js', files.get('page.js')));
   const modules = [...LANG, ...js];
   for (const f of modules) files.set(flat(f), compact(flat(f), script(f)));
   const tags = modules.map(f => `<script src="${flat(f)}"></script>`).join('');
-  files.set('plugin.html', read('@plugin.html').replace('</body>', tags + '</body>').replace('<!--css-->', css.map(f => `<link rel="stylesheet" href="${f.replace('@', '')}">`).join('')).replaceAll('{{kind}}', e.kind).replaceAll('{{name}}', e.name));
+  files.set('plugin.html', read('@plugin.html').replace('<script src="page.js">', e.kind==='effect' ? '<script src="lab-words.js"></script><script src="page.js">' : '<script src="page.js">').replace('</body>', tags + '</body>').replace('<!--css-->', css.map(f => `<link rel="stylesheet" href="${f.replace('@', '')}">`).join('')).replaceAll('{{kind}}', e.kind).replaceAll('{{name}}', e.name));
   for (const f of p.files || []) {
     dependencies.add(path.join(UI, f));
     files.set(flat(f), fs.readFileSync(path.join(UI, f)));

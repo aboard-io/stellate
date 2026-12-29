@@ -38,6 +38,10 @@ const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 /** a parameter as it reads at X: "12 ms", "Low 12", "L 30" */
 function text(q, x) {
   x = snap(q, x); const v = real(q, x), a = Math.floor(Math.abs(v) * 1e4 + 0.5) / 1e4, u = q.unit, plus = q.min < 0 && Number(fixed(v, 2)) > 0 ? '+' : '';
+  if (q.marks) {
+    const keys = Object.keys(q.marks);
+    if (keys.length) return q.marks[keys.reduce((a,b)=>Math.abs(a-v)<=Math.abs(b-v)?a:b)];
+  }
   if (q.names) return q.names[clamp(Math.round(v - q.min), 0, q.names.length - 1)];
   if (q.none && Math.round(v) === 0) return q.none;
   if (u === 'keys') { const k = Math.round(v); return NOTES[k % 12] + (Math.floor(k / 12) - 1); }

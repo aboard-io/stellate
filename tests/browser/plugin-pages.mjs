@@ -40,7 +40,7 @@ const pages = {
   async drag(p, at, up = -40) { const e = p.locator(at).first(), b = await e.boundingBox(); assert(b, 'nothing at ' + at); assert(b.y + b.height / 2 < p.viewportSize().height, at + ' is below the window'); const x = b.x + b.width / 2, y = b.y + b.height / 2, [dx, dy] = b.width > 3 * b.height ? [-up, 0] : [0, up]; /* (a line lies on its side) */ await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx, y + dy, {steps: 6}); await p.mouse.up(); },
 };
 /** where each kind has a control to drag, and a key or a pad to press */
-const CONTROL = {west: '[data-wd-knob="dist:0"]', model: '.sets [role=slider]', drums: '.panel [role=slider]', rack: '.panel [role=slider]', drone: '.lab [role=slider]:visible'}, KEY = {west: '[data-wd-plate]', drums: '.pad', drone: '#head .play', model: '.board [data-n]', rack: '[data-rk-key], [data-mx-key], .board [data-n]'};
+const CONTROL = {effect: '.ff-lab [role=slider]:visible', west: '[data-wd-knob="dist:0"]', model: '.sets [role=slider]', drums: '.panel [role=slider]', rack: '.panel [role=slider]', drone: '.lab [role=slider]:visible'}, KEY = {west: '[data-wd-plate]', drums: '.pad', drone: '#head .play', model: '.board [data-n]', rack: '[data-rk-key], [data-mx-key], .board [data-n]'};
 /** what is dragged in a plug-in: one with a face of its own has its points */
 const control = plug => CONTROL[plug.kind];
 for (const plug of list) {
@@ -82,7 +82,7 @@ for (const plug of list) {
     await clear(); await p.evaluate(() => { const S = window.shell, V = window.S88PluginMoves; S.p = window.S88Plugin.params.map((q, i) => V.snap(q, (i * 0.37 + 0.13) % 1)); }); await p.waitForFunction(() => window.S88Page.p.every((x, i) => Math.abs(x - window.shell.p[i]) < 1e-6)); await p.waitForTimeout(150);
     assert.deepEqual(await told('turn', 'change', 'wdSetState'), [], 'what the host moves is sent back to it');
     const off = await p.evaluate(kind => { const V = window.S88PluginMoves, P = window.S88Page, O = window.S88Ops; const put = kind === 'drone' ? V.put(P.song, ...window.S88DroneVoices.told(P.doc)[0]) : kind === 'west' ? window.S88WestDistributor.runtime.state : ['rack', 'drums'].includes(kind) ? V.played(window.S88Hosts, O, window.S88.song) : P.song;
-      return P.turned(put, 0.5).map(x => [].concat(x)).map(([i, x]) => `${window.S88Plugin.params[i].name}: ${x} for ${window.shell.p[i]}`); }, plug.kind); if (plug.kind !== 'effect') assert.deepEqual(off, [], 'the page has not followed the host');
+      return P.turned(put, 0.5).map(x => [].concat(x)).map(([i, x]) => `${window.S88Plugin.params[i].name}: ${x} for ${window.shell.p[i]}`); }, plug.kind); assert.deepEqual(off, [], 'the page has not followed the host');
     // a key, or a pad
     if (KEY[plug.kind]) {
       const e = p.locator(KEY[plug.kind]), n = await e.count(); let b = null; for (let i = 0; i < n && !b; ++i) b = await e.nth(i).boundingBox();

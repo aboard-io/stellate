@@ -11,14 +11,18 @@ const {plugins} = JSON.parse(read('plugins/catalog.json'));
 const wrapper = name => read('third_party/clap-wrapper/src/' + name);
 
 test('each installer selects one shared file for every chosen format', () => {
-  assert.equal(plugins.length, 16);
-  assert.ok(plugins.every(p => p.kind !== 'effect'));
+  assert.equal(plugins.length, 26);
+  const labs = plugins.filter(p => p.kind === 'effect');
+  assert.equal(labs.length,10);
+  const retired = ['StBu','StWt','StSp','StGr','StSq'];
+  for (const k of ['code','id','target','name']) assert.equal(new Set(plugins.map(p=>p[k])).size,26);
+  for (const p of labs) assert(!retired.includes(p.code) && /^St[A-Za-z]{2}$/.test(p.code));
   const parts = {};
   for (const p of [...plugins, {id:'runtime'}]) for (const f of FORMATS) {
     const id = p.id + '.' + f.id;
     parts[id] = { id, kb: 10, file: id + '.pkg' };
   }
-  for (const list of [plugins, plugins.slice(0, 1)]) {
+  for (const list of [plugins, plugins.slice(0, 1), labs, labs.slice(-1)]) {
     const xml = distribution(list, '1', 'Test', parts, list.length === 1);
     const disk = {file:'test.dmg', bytes:500};
     const page = downloadPage({disk, version:'1', plugins:list.map(p => ({...p, pkg:disk}))});
@@ -92,7 +96,7 @@ test('native view, keyboard, lifecycle and standalone guards', () => {
   const menu = wrapper('detail/standalone/macos/MainMenu.xib');
   for (const action of ['cut','copy','paste','undo','redo','selectAll'])
     assert.ok(menu.includes(action + ':'));
-  assert.doesNotMatch(wrapper('detail/standalone/macos/AppDelegate.mm'), /requestAccessForMediaType/);
+  assert.match(wrapper('detail/standalone/macos/AppDelegate.mm'), /#ifdef S88_EFFECT_INPUT[^]*?requestAccessForMediaType[^]*?#endif/);
   assert.doesNotMatch(wrapper('detail/standalone/standalone_host.cpp'), /std::terminate\(/);
   assert.match(wrapper('detail/vst3/aravst3.h'), /Celemony[^]*?Apache/);
 });
@@ -105,7 +109,7 @@ test('device chunks, suspended workers and scope publication', () => {
   const core = read('plugins/Core.h'), clap = read('plugins/Clap.cpp');
   assert.match(core, /awake\.wait\(false\)/);
   assert.doesNotMatch(core, /sleep_for/);
-  assert.match(clap, /active = false; self\(p\)\.core\.releaseResources/);
+  assert.match(clap, /active = false; if \(!self\(p\).restart \|\| !self\(p\).core.lab\) self\(p\)\.core\.releaseResources/);
   assert.match(core, /releaseResources\(\) \{ reset\(\);/);
   assert.match(core, /heard\[0\][^]*?memory_order_relaxed[^]*?heard\[1\][^]*?memory_order_relaxed[^]*?heardAt.store\(at, std::memory_order_release\)/);
   assert.match(read('plugins/ui/shell.js'), /devicePixelRatio[^]*?dispatchEvent\(new Event\('resize'\)\)/);

@@ -1268,6 +1268,7 @@ void ClapAsVst3::setupWrapperSpecifics(const clap_plugin_t *plugin)
     _expressionmap = AS_VST3_NOTE_EXPRESSION_PRESSURE | AS_VST3_NOTE_EXPRESSION_TUNING |
                      AS_VST3_NOTE_EXPRESSION_BRIGHTNESS;
 
+  plugin->get_extension(plugin, "com.stellate.vst3-notify/1");
   _vst3specifics = (clap_plugin_as_vst3_t *)plugin->get_extension(plugin, CLAP_PLUGIN_AS_VST3);
   if (_vst3specifics)
   {

@@ -33,7 +33,7 @@ export const FORMATS = [
   { id: 'clap', name: 'CLAP', built: 'CLAP', ext: 'clap', to: 'Library/Audio/Plug-Ins/CLAP', on: true, about: 'For music programs that load CLAP plug-ins.' },
   { id: 'vst3', name: 'VST3', built: 'VST3', ext: 'vst3', to: 'Library/Audio/Plug-Ins/VST3', on: true, about: 'For music programs that load VST3 plug-ins.' },
   { id: 'au', name: 'Audio Unit', built: 'AU', ext: 'component', to: 'Library/Audio/Plug-Ins/Components', on: true, about: 'For music programs that load Audio Units.' },
-  { id: 'app', name: 'App', built: 'Standalone', ext: 'app', to: 'Applications/Stellate', on: false, about: 'Runs on its own, without a music program. Play it from the screen or a MIDI keyboard.' },
+  { id: 'app', name: 'App', built: 'Standalone', ext: 'app', to: 'Applications/Stellate', on: false, about: 'Runs on its own, without a music program. Choose an audio input for effects or a MIDI keyboard for instruments.' },
 ];
 const SOURCE = 'Stellate plug-ins source.zip', HAND = 'Stellate plug-ins, no installer.zip', MARK = '.made-by-package-mac-vsts.json';
 
@@ -44,6 +44,7 @@ export function notices() {
   const credits = read(path.join(ROOT, 'ui/CREDITS.txt')), at = credits.search(/^\d+\. .*(CMU|Pronouncing)/m); if (at < 0) throw new Error('ui/CREDITS.txt no longer has the CMU dictionary'); parts.push(['CMU Pronouncing Dictionary', credits.slice(at).split(/\n(?=\d+\. )/)[0]]);
   const tabla = credits.split(/\n(?=\d+\. )/).find(s => /^\d+\. The tabla/.test(s)); if (!tabla) throw new Error('ui/CREDITS.txt no longer has the tabla\'s dataset'); parts.push(['Tabla strokes dataset', tabla]);
   const bodies = credits.split(/\n(?=\d+\. )/).find(s => /^\d+\. .*Box3D/.test(s)); if (!bodies) throw new Error('ui/CREDITS.txt no longer has Box3D'); parts.push(['Box3D, with Verstable and a sort', bodies]);
+  parts.push(['Fluent for JavaScript, @fluent/bundle 0.19.1', read(path.join(ROOT, 'ui/lib/l10n/LICENSE'))]);
   const third = f => read(path.join(ROOT, 'third_party', f));
   for (const [name, file] of [
     ['CLAP', 'clap/LICENSE'], ['clap-wrapper', 'clap-wrapper/LICENSE'],
@@ -81,7 +82,7 @@ function pages(dir, list, version, lic, small) {
   const about = `<p class="soft">For macOS 11 or later. Works without the internet. Version ${esc(version)}.</p>`;
   fs.writeFileSync(path.join(dir, 'welcome.html'), page('Introduction', one
     ? `<div class="one"><img src="${picture(small)}" alt=""><div><h1>${esc(one.name)}</h1><p>${esc(one.tagline)}</p></div></div>\n<p style="margin-top:14px">${esc(one.about)}</p>\n<p>You can choose the formats in a later step.</p>\n${about}`
-    : `<img src="${picture(path.join(PARTS, 'art/welcome.png'))}" alt="Instrument icons">\n<h1>${list.length} instruments</h1>\n<p>You can choose which to install in a later step, and in which format.</p>\n${about}`));
+    : `<img src="${picture(path.join(PARTS, 'art/welcome.png'))}" alt="Plug-in icons">\n<h1>${list.length} plug-ins</h1>\n<p>You can choose which to install in a later step, and in which format.</p>\n${about}`));
   fs.writeFileSync(path.join(dir, 'license.html'), page('License', `<h1 style="margin-top:0">In short</h1>
 <p>You can use ${one ? 'this plug-in' : 'these plug-ins'} for anything, sell the music you make, and pass copies on.</p>
 <p>Our code uses the MIT license. The other components keep their own licenses.</p>
@@ -93,8 +94,8 @@ ${lic.parts.map(([n, t]) => `<h2>${esc(n)}</h2><pre>${esc(t.trim())}</pre>`).joi
 <h2>Where the files are</h2>${dirs}
 <p class="soft">A newer version that was there already is left as it is, and so is another maker’s plug-in of the same name.</p>
 <p class="soft">If you installed for yourself only, the same folders are in your home folder.</p>
-<p>Each folder also contains a shared file whose name starts with Stellate- and ends in .dylib. Keep it beside the instruments. You can remove it once all the instruments in that folder are gone.</p>
-<h2>To remove ${one ? 'it' : 'them'}</h2><p>${one ? 'Move this instrument’s bundles to the Trash.' : 'Open “Remove Stellate plug-ins” on the disk this came on, or move individual instruments to the Trash.'}</p>`));
+<p>Each folder also contains a shared file whose name starts with Stellate- and ends in .dylib. Keep it beside the plug-ins. You can remove it once all the plug-ins in that folder are gone.</p>
+<h2>To remove ${one ? 'it' : 'them'}</h2><p>${one ? 'Move this plug-in’s bundles to the Trash.' : 'Open “Remove Stellate plug-ins” on the disk this came on, or move individual plug-ins to the Trash.'}</p>`));
 }
 
 /**
@@ -114,12 +115,12 @@ export function distribution(list, version, title, pkgs, small) {
     for (const p of list) for (const f of formats) { const id = `${word(p.id)}_${f.id}`; lines.push(`    <line choice="${id}"/>`); choices.push(`  <choice id="${id}" title="${esc(`${p.name}, ${f.name}`)}" visible="false" start_selected="${f.on}" selected="choices.${word(p.id)}.selected &amp;&amp; choices.${f.id}.selected">${part(p, f)}</choice>`); }
   }
   // One independent receipt per format and runtime revision. Removing
-  // an instrument must never take a sibling's library with it.
+  // a plug-in must never take a sibling's library with it.
   for (const f of formats) {
     const key = 'runtime_' + f.id;
     const needed = one ? '' : ' &amp;&amp; (' + list.map(p => 'choices.' + word(p.id) + '.selected').join(' || ') + ')';
     lines.push(`    <line choice="${key}"/>`);
-    choices.push(`  <choice id="${key}" title="Shared instrument files" visible="false" start_selected="${f.on}" selected="choices.${f.id}.selected${needed}">${part({id: 'runtime'}, f)}</choice>`);
+    choices.push(`  <choice id="${key}" title="Shared plug-in files" visible="false" start_selected="${f.on}" selected="choices.${f.id}.selected${needed}">${part({id: 'runtime'}, f)}</choice>`);
   }
   return `<?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
@@ -164,7 +165,7 @@ export async function pack({ build = 'build/clap', out = 'dist/plugins', only = 
   const catalog = JSON.parse(read(path.join(ROOT, 'plugins/catalog.json'))), version = catalog.version, want = only ? only.split(',') : null, list = catalog.plugins.filter(p => !want || want.includes(p.id));
   if (!/^S88_NATIVE_PLUGINS:BOOL=ON$/m.test(read(path.join(build, 'CMakeCache.txt'))))
     throw new Error('Only native plug-ins can use these license pages');
-  if (!list.length || (want && list.length !== new Set(want).size)) throw Error('Unknown instrument in ' + only);
+  if (!list.length || (want && list.length !== new Set(want).size)) throw Error('Unknown plug-in in ' + only);
   const runtime = read(path.join(build, 'runtime.txt')).trim();
   if (!/^Stellate-[a-f0-9]{16}\.dylib$/.test(runtime)) throw Error('Invalid runtime name');
   const lic = notices();
@@ -182,7 +183,7 @@ export async function pack({ build = 'build/clap', out = 'dist/plugins', only = 
     const library = f => path.join(root({id: 'runtime'}, f), f.to, runtime);
     const original = path.join(build, runtime);
     if (sig.installer && run('lipo', ['-archs', original]).split(' ').sort().join(' ') !== 'arm64 x86_64')
-      throw Error('The shared instrument library must be universal');
+      throw Error('The shared plug-in library must be universal');
     for (const f of FORMATS) {
       fs.mkdirSync(path.dirname(library(f)), {recursive: true});
       fs.copyFileSync(original, library(f));
@@ -195,7 +196,7 @@ export async function pack({ build = 'build/clap', out = 'dist/plugins', only = 
         throw Error('Rebuild with the current runtime: ' + p.name);
       fs.mkdirSync(path.dirname(at), { recursive: true });
       run('ditto', ['--noextattr', '--norsrc', from, at]);
-      sig.bundle(at);
+      sig.bundle(at, p.kind === 'effect' && f.id === 'app' ? path.join(PARTS, 'input.plist') : undefined);
     }
     if (sig.notary) { const zip = path.join(work, NAME + '.zip'), all = list.flatMap(p => FORMATS.map(f => placed(p, f))); run('ditto', ['-c', '-k', path.join(work, 'root'), zip]); sig.notarize(zip, all); fs.rmSync(zip); all.forEach(sig.assess); }
     if (!sig.installer) { byHand(path.join(out, HAND), list, placed, work, lic, library); const x = path.join(out, HAND); fs.rmSync(singles, { recursive: true }); fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ version, vendor: catalog.vendor, bundlePrefix: catalog.bundlePrefix, signed: sig.word, source: from, files: { [HAND]: { bytes: fs.statSync(x).size, sha256: sha(x) }, ...(src ? { [SOURCE]: { bytes: fs.statSync(src).size, sha256: sha(src) } } : {}) } }, null, 1) + '\n'); settle(out, place); return { version, files: [HAND, ...archives] }; }
@@ -244,7 +245,7 @@ export async function pack({ build = 'build/clap', out = 'dist/plugins', only = 
 function byHand(file, list, placed, work, lic, library) {
   const dir = path.join(work, 'hand', NAME), goes = FORMATS.map(f => `${f.name}: put what you want from “${f.name}” in ${'/' + f.to}`);
   for (const f of FORMATS) { fs.mkdirSync(path.join(dir, f.name), { recursive: true }); fs.copyFileSync(library(f), path.join(dir, f.name, path.basename(library(f)))); for (const p of list) fs.renameSync(placed(p, f), path.join(dir, f.name, `${p.name}.${f.ext}`)); }
-  fs.writeFileSync(path.join(dir, 'Where they go.txt'), `${goes.join('\n')}\n\nCopy the matching ${path.basename(library(FORMATS[0]))} beside the instruments in each folder.
+  fs.writeFileSync(path.join(dir, 'Where they go.txt'), `${goes.join('\n')}\n\nCopy the matching ${path.basename(library(FORMATS[0]))} beside the plug-ins in each folder.
 Keep that file beside them if you move them. Leave other versions in place.
 Then open your music program again.\n\nSee Licenses.txt for the terms.\n`);
   fs.writeFileSync(path.join(dir, 'Licenses.txt'), [['Our own code', lic.mit], ...lic.parts].map(([n, t]) => `${n}\n\n${t}`).join('\n\n----------\n\n') + '\n'); run('ditto', ['-c', '-k', '--norsrc', '--noextattr', '--keepParent', dir, file]); console.log(HAND, mb(fs.statSync(file).size));

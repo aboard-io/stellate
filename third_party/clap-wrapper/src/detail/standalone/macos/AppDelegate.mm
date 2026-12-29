@@ -544,6 +544,15 @@ static bool showingAudioError{false};
     [self showWindow];
     return;
   }
+#ifdef S88_EFFECT_INPUT
+  if ([AVCaptureDevice authorizationStatusForMediaType:AVMediaTypeAudio] == AVAuthorizationStatusNotDetermined)
+  {
+    [AVCaptureDevice requestAccessForMediaType:AVMediaTypeAudio completionHandler:^(BOOL) {
+      dispatch_async(dispatch_get_main_queue(), ^{ [self doSetup]; });
+    }];
+    return;
+  }
+#endif
   self.requestCallbackTimer = [NSTimer timerWithTimeInterval:0.08
                                                       target:self
                                                     selector:@selector(timerCallback:)

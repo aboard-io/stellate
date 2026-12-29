@@ -12,7 +12,6 @@ for (const file of binaries) {
   const resources = path.join(contents, 'Resources');
   const plist = JSON.parse(execFileSync('plutil', ['-convert', 'json', '-o', '-',
     path.join(contents, 'Info.plist')], { encoding: 'utf8' }));
-  if (plist.NSMicrophoneUsageDescription) throw new Error('Instrument requests input in ' + file);
   const runtime = fs.readFileSync('runtime.txt', 'utf8').trim();
   const links = execFileSync('otool', ['-L', file], {encoding: 'utf8'});
   if (!links.includes('@loader_path/../../../' + runtime + ' (') ||
@@ -20,6 +19,8 @@ for (const file of binaries) {
     throw new Error('Wrong shared library in ' + file);
   const data = JSON.parse(fs.readFileSync(path.join(resources, 'plugin.json'), 'utf8'));
   const product = catalog.plugins.find((/** @type {any} */ p) => p.id === data.id);
+  const input = data.kind === 'effect' && path.extname(path.dirname(contents)) === '.app';
+  if (Boolean(plist.NSMicrophoneUsageDescription) !== input) throw new Error('Wrong input permission in ' + file);
   if (!product || path.basename(file) !== product.name || plist.CFBundleExecutable !== product.name ||
       plist.CFBundleIdentifier !== catalog.bundlePrefix + '.' + product.id ||
       plist.CFBundleShortVersionString !== catalog.version)

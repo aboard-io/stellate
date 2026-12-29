@@ -261,7 +261,7 @@ void StandaloneHost::process(const float *const *inputs, uint32_t inputChannels,
   for (auto inp = 0U; inp < numAudioInputs; ++inp)
   {
     auto busChans = inputChannelByBus[inp];
-    buffers[bufIdx].channel_count = busChans;
+    buffers[bufIdx].channel_count = inp == mainInput ? busChans : 0;
     buffers[bufIdx].data32 = &(bufferChanPtr[ptrIdx]);
 
     if (mainInIdx < 0 && inp == mainInput && busChans > 0)

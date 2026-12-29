@@ -1022,7 +1022,7 @@ class WrapAsAUV2 : public ausdk::AUBase,
   std::atomic_bool _requestedFlush = false;
   ClapWrapper::detail::shared::SpinLock _processLock;
   const InstrumentAU *_instrument = nullptr;
-  unsigned _lastLatency = 0;
+  unsigned _lastLatency = 0, _lastTail = 0;
   std::atomic<uint64_t> _epoch{0};
   uint64_t _renderEpoch = 0;
   std::atomic<unsigned> _callbacks{0};

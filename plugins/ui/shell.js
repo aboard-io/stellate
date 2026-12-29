@@ -66,7 +66,7 @@ root.addEventListener('blur', () => { for (const key of gestures.keys()) end(key
 function focus() {
   const target = doc.activeElement;
   if (bridge) ask('focus', !!target?.matches('input,textarea,select,[contenteditable=true]'),
-    about.kind !== 'drums' ? ROW : '');
+    !['drums','effect'].includes(about.kind) ? ROW : '');
 }
 for (const name of ['focusin', 'focusout']) doc.addEventListener(name, () => queueMicrotask(focus));
 root.addEventListener('load', focus);
