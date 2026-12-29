@@ -174,7 +174,7 @@ void Engine::prepare(double rate, int block) {
     insertDry.assign(size_t(2 * maxBlock), 0.f);
     pdcKeyBuf.assign(size_t(2 * maxBlock), 0.f); // ---- PDC (section 69)
     nClickQ = 0;
-    deckReturn.assign(size_t(2 * maxBlock), 0.f);
+    deckReturn.fill(0.f);
     deckAt = 0;
     lossBuf.assign(size_t(2 * (numLoops + 1) * maxBlock), 0.f);
     loopBuf.assign(size_t(2 * maxBlock), 0.f); // ---- THE LOOPER (section 60): its loops' buffers are the studio's
@@ -447,7 +447,7 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
         for (int t = 0; t < S.nTracks; ++t) {
             const int words = S.tracks[size_t(t)].wordsFrom;
             const auto edited = [&](int u) { return u >= 0 && u < S.nTracks && sang[u] != 0 && S.tracks[size_t(u)].herNotes != sang[u]; };
-            if (edited(t) || edited(words)) singAgain(t, pos16 + before16(pos16, 0.06));
+            if (edited(t) || edited(words) || edited(playsOn[t])) singAgain(t, pos16 + before16(pos16, 0.06));
         }
     return true;
 }

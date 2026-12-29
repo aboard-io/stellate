@@ -158,7 +158,13 @@ class Cello : public Thing {
         c.loose = 0.5f; c.player = 0.8f; c.handling = 0.3f; c.muted = w.dial(D::MUTE) > 0.5f || b.leant;
         c.seed = c.dice = c.who = v.who | 1u; c.clock = double(w.now) * double(w.dt);
         if (firm(w)) {
-            if (now && v.held) c.vel += b.crossing * std::clamp(2 - 16 * b.held, 0.f, 1.f);
+            if (now && v.held && b.crossing > 0) {
+                const float catchUp = b.crossing * std::clamp(2 - 16 * b.held, 0.f, 1.f);
+                // A firm stop takes more than the old weight to catch. A soft
+                // one keeps half of the difference, so it stays soft.
+                const float will = std::clamp((v.vel - 0.3f) / 0.2f, 0.f, 1.f);
+                c.vel = std::min(1.f, c.vel + (0.5f + 2 * will) * catchUp);
+            }
             c.handling=.06f;
             c.loose=0;
             if (!v.held && !now) c.lifts=0;
@@ -487,7 +493,7 @@ public:
                 // The edge of a finger damps the abandoned stop on a crossing.
                 if (v.held) v.down=1;
                 else if (firm(w)) {
-                    v.down *= 1 - 160.f / float(sr);
+                    v.down *= 1 - (b.string == s ? 18.f : 500.f) / float(sr);
                     y*=v.down;
                 }
                 if (v.anew) { v.left=v.last-y; v.anew=false; }

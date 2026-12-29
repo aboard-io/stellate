@@ -1,6 +1,7 @@
+import {readFileSync} from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {room} from './room/machine.mjs';
+import {room,dice} from './room/machine.mjs';
 
 const m = await room();
 const {M,A,T,H,w,Doc,did,table} = m;
@@ -105,7 +106,8 @@ test('V14 drag to a distant cell',async()=>{
   await go('cell.newNotes',{t:1,k:2,len:16,open:false});
   const by=M.song.sections.slice(0,2).reduce((n,q)=>n+q.bars*(q.repeat||1)*16,0);
   await go('chalk.noteMove',{t:1,at:0,n:60,by:by+15.7});
-  assert.equal(tr().patterns.at(-1).notes[0].o,70);
+  const {s,o}=tr().patterns.at(-1).notes[0];
+  assert.deepEqual([s,o],[15,50]);
 });
 test('23 copied slice has its own life',async()=>{
   fresh(); await draw(); await slice(2); await go('chalk.change',{t:1,list:[0],copy:true,by:10});
@@ -131,9 +133,9 @@ test('16 second hand frees the old body',async()=>{
   const sl=slot(); await go('track.playsInto',{t:1,value:4});
   assert(!T.at(table(),sl)); assert.equal(slot(),-1);
 });
-async function freeze(){
+async function freeze(t=1){
   const print=A.printTake; A.printTake=async()=>99;
-  try {await go('track.freeze',{t:1});} finally {A.printTake=print;}
+  try {await go('track.freeze',{t});} finally {A.printTake=print;}
 }
 test('16 thaw seats a player',async()=>{
   fresh(); await freeze(); await go('stand.all'); await go('track.unfreeze',{t:1}); assert(slot()>=0);
@@ -219,4 +221,306 @@ test('V2 rejected input cannot schedule a commit',()=>{
     assert.equal(calls,0);
     assert.equal(M.song,was);
   } finally { M.commit=commit; }
+});
+
+const E=w.S88Edits, Cells=w.S88Cells;
+const switchTo=(p,k=0)=>go('session.switch',{t:1,k,p});
+test('new notes and removed sections park the entire drawing',async()=>{
+  fresh(); await draw(); await slice(4);
+  const line=ink();
+  await go('cell.newNotes',{k:0,t:1,open:false});
+  assert.deepEqual(tr().patterns[1].chalk,line);
+  await go('chalk.draw',{t:1,strokes:[K.stroke(0,[[0,7200,80]])]});
+  await go('section.add',{blank:true});
+  await switchTo(1,1);
+  assert.deepEqual(ink().strokes.map(q=>q.m[0]/32),[0,128,132]);
+  assert.equal(ink().lines[0].orig.m[0],128*32);
+  await go('chalk.draw',{t:1,strokes:[K.stroke(0,[[128,6700,80]])]});
+  const other=E.sceneOf(M.song,0).pats[1];
+  assert.deepEqual(tr().patterns[other].notes.map(n=>n.n),[72]);
+  await go('section.remove',{k:0});
+  assert.equal(tr().patterns[other].chalk.strokes[0].m[1],7200);
+  assert(K.saved(M.song,1));
+  await switchTo(other);
+  assert.deepEqual(K.notes(M.song,1).map(z=>z.c),[7200]);
+});
+test('a grid cut uses the lock that wrote the surviving note',async()=>{
+  fresh(); await go('track.lock',{t:1,grid:1,time:0});
+  const strokes=[1.6,6.6].map((x,i)=>K.stroke(0,[[x,6000+200*i,90]]));
+  await go('chalk.draw',{t:1,strokes});
+  await switchTo(1);
+  await go('track.lock',{t:1,grid:4,time:100});
+  set(['tracks',1,'patterns',1,'notes'],tr().patterns[1].notes.slice(1));
+  assert.equal(tr().patterns[1].notes[0].ink,1);
+  await go('chalk.draw',{t:1,strokes:[K.stroke(0,[[12,6400,90]])]});
+  assert.deepEqual(tr().patterns[1].notes.map(n=>[n.s,n.n]),[[8,62],[12,63]]);
+});
+
+// Compare every sounding attack, including any orphan no longer marked as ink.
+// The current lock is a preview until the next pen edit.
+function agree(where) {
+  const s=M.song;
+  const key=n=>[n.s,n.o,n.n,n.v,n.l].join('/');
+  const written=K.written(s,1).flatMap(r=>r.notes).map(z=>key(K.kept(s,tr(),z,0))).sort();
+  const heard=Cells.clips(s,1).flatMap(c=>Cells.notes(s,1,c)).map(h=>key({...h.note,s:h.at})).sort();
+  assert.deepEqual(heard,written,where);
+  assert.equal(new Set(heard).size,heard.length,where);
+  const playing=new Set(s.sections.map((_,k)=>E.sceneOf(s,k).pats[1]));
+  for (const [p,pat] of tr().patterns.entries()) {
+    if(!playing.has(p) && pat.notes.length) assert(pat.chalk,where+' missing parked drawing '+p);
+    if(!pat.chalk) continue;
+    const local=O.apply(s,O.set(['tracks',1,'chalk'],pat.chalk));
+    const marks=K.written(local,1).flatMap(r=>r.notes).map(z=>key(K.kept(local,tr(),z,0)));
+    assert.deepEqual(pat.notes.map(key).sort(),marks.sort(),where+' parked');
+  }
+  assert.equal(new Set(ink().lines.map(l=>l.id)).size,ink().lines.length,where);
+  for (const q of ink().strokes) if(q.sid) assert(ink().lines.some(l=>l.id===q.sid),where);
+}
+test('300 repeatable walks between grid, sheet and sections',()=>{
+  for(let seed=1;seed<=300;seed++){
+    fresh();
+    const random=dice(seed), pick=n=>Math.floor(random()*n);
+    for(let i=0;i<20;i++){
+      const s=M.song, n=s.sections.length, k=pick(n), p=pick(tr().patterns.length);
+      const x=16*E.sectionStart(s,k)+pick(24)+.6, y=4000+i*200;
+      const list=ink().strokes, lines=list.flatMap((q,j)=>q.sid?[]:[j]);
+      const choices=[
+        ['chalk.draw',{t:1,strokes:[K.stroke(0,[[x,y,80],[x+6,y,80]])]}],
+        ['cell.newNotes',{t:1,k,open:false}],
+        ['session.switch',{t:1,k,p}],
+        ['cell.set',{t:1,k,p:pick(2)?p:-1}],
+        ['track.lock',{t:1,time:pick(2)*100,grid:[1,2,3,4,8][pick(5)]}],
+      ];
+      if(n<4) choices.push(['section.add',{at:pick(n+1),bars:[4,8][pick(2)],blank:!!pick(2)}]);
+      if(n>1) choices.push(['section.remove',{k}]);
+      if(E.sceneOf(s,k).pats[1]>=0) choices.push(['cell.copyNotes',{t:1,k}]);
+      if(lines.length) choices.push(['chalk.slice',{t:1,list:[lines[pick(lines.length)]],grid:2}]);
+      if(list.length) choices.push(['chalk.remove',{t:1,list:[pick(list.length)]}]);
+      const grid=tr().patterns[p].notes;
+      if(grid.length) choices.push(['song.edit',{ops:[O.remove(['tracks',1,'patterns',p,'notes'],pick(grid.length))]}]);
+      const [id,args]=choices[i===0?0:pick(choices.length)];
+      const where=[seed,i,id,JSON.stringify(args)].join(' ');
+      Doc.seal();
+      const count=Doc.history.length;
+      assert.notEqual(w.S88C.exec(id,args),false,where);
+      agree(where);
+      if(Doc.history.length===count){assert.deepEqual(M.song,s,where);continue;}
+      const after=M.song;
+      Doc.undo(); assert.deepEqual(M.song,s,where);
+      if(pick(6)) {Doc.redo();assert.deepEqual(M.song,after,where);}
+      agree(where);
+    }
+  }
+});
+
+for(const id of ['chalk.noteRemove','chalk.noteMove']) test(id+' retires the sliced line',async()=>{
+  fresh(); await draw(); await slice(4);
+  await go(id,{t:1,at:0,n:60,...(id==='chalk.noteMove'?{by:1}:{})});
+  assert(!w.S88C.when('chalk.unslice',{t:1}));
+  assert(!ink().strokes.some(q=>q.sid));
+  assert(!K.notes(M.song,1).some(z=>z.at===0));
+  Doc.undo(); assert(w.S88C.when('chalk.unslice',{t:1}));
+});
+for(const mode of ['SONG','PATTERN']) test('live undo restores '+mode,async()=>{
+  fresh(); await go('pattern.new');
+  await go('cell.set',{t:1,k:0,p:mode==='SONG'?-1:1});
+  set(['tracks',1,'cur'],0);
+  await go('transport.play'); H.frames(3);
+  const {queuePattern,locate}=M, calls=[];
+  M.transport.mode=mode;
+  M.queuePattern=(...a)=>calls.push(a);
+  M.locate=a=>calls.push(a);
+  try {
+    await switchTo(1); Doc.undo();
+    assert.deepEqual(calls,[[1,1],mode==='SONG'?{bar:1}:[1,0]]);
+  } finally {Object.assign(M,{queuePattern,locate}); await did('transport.stop');}
+});
+test('freezing keeps the sequencer plugged in',async()=>{
+  fresh(); await go('stand.all');
+  const before=table().cables;
+  await freeze(0);
+  assert.deepEqual(table().cables,before);
+  await go('track.unfreeze',{t:0});
+  assert.deepEqual(table().cables,before);
+  assert.equal(table().things.find(x=>x.kind==='drumgrid').seq.track,0);
+});
+test('a tied bow and another hand change the print',async()=>{
+  fresh(); await go('stand.all');
+  await go('stand.put',{t:1,kind:'cello',x:0,y:0}); await add('bow');
+  const bow=table().things.find(x=>x.kind==='bow').slot;
+  await go('room.tie',{from:bow,to:slot()}); await freeze();
+  await go('room.set',{slot:bow,key:'SPEED',value:90});
+  assert(!tr().freeze);
+  await go('track.duplicate',{t:1});
+  const s=structuredClone(M.song);
+  s.tracks[2].host.state.slot=slot(); m.load(JSON.stringify(s));
+  await freeze(); await go('cell.set',{k:0,t:2,p:-1});
+  assert(!tr().freeze);
+});
+
+test('singer guards, real modulation paths and body presets',async()=>{
+  fresh();
+  const bad={kind:'singer',singer:99};
+  assert(!w.S88C.when('room.add',bad));
+  assert(w.S88C.whyNot('room.add',bad));
+  await go('room.add',{kind:'singer',singer:2});
+  await go('room.preset',{slot:0,name:'Folk'});
+  assert.equal(M.singerOf(tr(3).patch).singer,2);
+  A.selectTrack(3); set(['tracks',3,'patch','filter'],1);
+  w.S88Plain||={}; w.S88Units||={};
+  await import('../ui/daw-singer.js');
+  const rows=()=>w.S88DawSinger.settings(tr(3),0).filter(q=>q.id==='mod.wire');
+  assert.equal(rows().length,4);
+  assert(rows().every(q=>!q.song));
+  await go('mod.wire',{src:rows()[0].args.src,dst:'CUTOFF',amt:10});
+  assert.deepEqual(rows().filter(q=>q.song).map(q=>q.song),['tracks.3.patch.mod.0.amt']);
+});
+test('automatic thaw seats a player and master lanes bypass the second hand',async()=>{
+  fresh(); await freeze(); await go('stand.all'); A.selectTrack(1);
+  await go('note.add',{notes:[{s:0,n:60,l:1,v:80}]});
+  assert(!tr().freeze); assert(slot()>=0);
+  fresh(); await go('track.add',{mode:3}); await go('track.playsInto',{t:0,value:3});
+  assert.equal(E.playsInto(M.song,0),2);
+  assert(!w.S88C.when('auto.add',{track:0,param:'cutoff'}));
+  await go('auto.add',{track:0,param:'vid.glitch.bend'});
+  const {module,lo,hi}=M.song.automation.at(-1).target;
+  assert.deepEqual([module,lo,hi],['master',0,100]);
+});
+
+test('room.add leaves a hand of space, including under overhangs',async()=>{
+  fresh();
+  await go('room.add',{kind:'piano',x:0,y:0,turn:90});
+  for (const kind of ['bow','baffle','piano','singer']) {
+    const before=table().things;
+    await add(kind);
+    const all=T.bodies(table(),T.loop(M.song)), solid=w.S88TableSolid;
+    const last=all.find(b=>b.id==='g'+table().things.at(-1).slot);
+    for (const b of all) if (b!==last) {
+      for (const p of solid.flats(last)) for (const q of solid.flats(b))
+        assert(solid.apart({...p,lo:-Infinity,hi:Infinity},q)>=12,kind+' near '+b.id);
+    }
+    for (const x of before) {
+      const y=T.at(table(),x.slot);
+      assert.deepEqual([y.x,y.y],[x.x,x.y]);
+    }
+    assert(Math.hypot(last.x,last.y)<300);
+  }
+});
+
+test('track names follow instruments unless a name was supplied',async()=>{
+  fresh();
+  for (const [args,name] of [[{mode:0},'Synth'],[{mode:1},'Bass'],[{kind:'KEYS'},'Grand piano'],
+    [{kind:'VOICE'},'Singer'],[{mode:4},'Audio'],[{mode:0,name:'Answer'},'Answer']]) {
+    await go('track.add',args);
+    assert.equal(M.song.tracks.at(-1).name,name);
+  }
+  await A.chalk.ready();
+  await go('track.addPreset',{kind:'patch',name:'Grand piano, sampled'});
+  assert.equal(M.song.tracks.at(-1).name,'Grand piano');
+  await go('track.addPreset',{kind:'patch',name:'Grand piano, sampled',as:'Lead'});
+  assert.equal(M.song.tracks.at(-1).name,'Lead');
+});
+
+test('drawing in a shorter section keeps the original pattern tail',async()=>{
+  fresh(); await draw();
+  await go('chalk.draw',{t:1,strokes:[K.stroke(0,[[96,7200,80]])]});
+  const original=tr().patterns[1].notes;
+  await switchTo(0); await go('section.add',{blank:true,bars:4});
+  await switchTo(1,1);
+  await go('chalk.draw',{t:1,strokes:[K.stroke(0,[[136,6700,80]])]});
+  assert.deepEqual(tr().patterns[1].notes,original);
+  await switchTo(1);
+  assert.deepEqual(K.notes(M.song,1).map(z=>z.at),[0,96,128,136]);
+  agree('short section');
+});
+
+test('print clamps an early attack at the start of the destination',async()=>{
+  fresh(); await go('stand.all'); A.selectTrack(1);
+  await go('note.add',{notes:[{s:0,o:-40,n:60,l:1,v:80}]});
+  await go('seq.add',{kind:'stepseq',track:1});
+  for(const key of ['divDen','end']) await go('seq.set',{slot:4,key,value:4});
+  await go('track.add',{mode:0}); set(['tracks',3,'div'],2);
+  await go('seq.print',{slot:4,t:3});
+  const {s,o}=tr(3).patterns.at(-1).notes[0];
+  assert.deepEqual([s,o],[0,-50]);
+});
+
+// Exercise page closures without a decoder, network, worklet or display.
+function block(file,start,end) {
+  const s=readFileSync(new URL('../ui/'+file+'.js',import.meta.url),'utf8');
+  const a=s.indexOf(start), b=s.indexOf(end,a);
+  assert(a>=0 && b>a,file);
+  return s.slice(a,b);
+}
+test('filmed screens carry feedback forward and reset on rewind',()=>{
+  const frame=Function('sec','a',`
+    const W={S88RoomCamera:{taking:{still:true}}},documentId=1,stopped=false,reset=false;
+    ${block('video-synth/vision','const first=','a.pending=pending')}
+    return first;
+  `);
+  assert(frame(0,{}));
+  const last={documentId:1,n:2,sec:.08};
+  assert(!frame(.12,last)); assert(frame(0,last));
+});
+test('preview and export cannot dismiss the live singer retry',async()=>{
+  const engine={SINGERS:[{}],singerCards:[{state:'missing'}],singerFile:()=> 'cards/singer-0.bin',
+    trackSingers:()=>[0],song:{tracks:[{}]}};
+  const node={port:{postMessage(){}}};
+  const api=Function('M','node','fetch',`
+    const window={},phone=false,booted=true,banked=null,program={},roms={},ownCards=()=>[];
+    ${block('web-backend','const nets =','// LISTEN ON')}
+    ${block('web-backend','async function exportRoms','async function offline')}
+    return {give,exportRoms};
+  `)(engine,node,async()=>new Response('card'));
+  const list=[[0,engine.singerFile(),0,4]];
+  const retry=engine.singerCards[0];
+  assert.equal((await api.exportRoms()).cards.length,1);
+  assert.equal(engine.singerCards[0],retry);
+  await api.give({postMessage(){}},list);
+  assert.equal(engine.singerCards[0],retry);
+  await api.give(node.port,list);
+  assert.equal(engine.singerCards[0].state,'in');
+});
+test('opening words is navigation and loop changes retire the selected note',async()=>{
+  fresh(); await draw(); assert.equal(tr().cur,0);
+  const count=Doc.history.length;
+  const open=Function('up','O','song','page','g',`
+    return ({${block('room-host','openCard(t,card,at,k)','openPattern:')}}).openCard;
+  `)(w,O,()=>M.song,{leave(){}},{U:{},TR:{openAt(){}}});
+  open(1,'words',0,0);
+  assert.equal(tr().cur,1);
+  assert.equal(Doc.history.length,count);
+  Doc.undo(); assert.equal(ink().strokes.length,0);
+  const selection=Function('ops',`
+    let selNote=1,why='edit';
+    ${block('handwriting-sheet',"if (why === 'undo' || why === 'redo' || ops?",'const next = root.S88Doc.whos')}
+    return selNote;
+  `);
+  for (const path of [['scenes',0,'pats'],['sections',0,'scene'],['tracks',1,'patterns']])
+    assert.equal(selection([{path}]),null);
+  assert.equal(selection([{path:['tracks',1,'level']}]),1);
+});
+test('restarting a flat lane refreshes its slider during playback',()=>{
+  const slider={isConnected:true,sees(v){this.value=v;}};
+  const state={lanesPlayed:[['hardness',40]]};
+  const frame=Function('M','document',`
+    const g={playing:()=>true,X:{played:()=>M.lanesPlayed}},W={S88Plain:{}},turn=()=>{},isLevel=()=>false;
+    let carried=0;
+    ${block('daw-tracks','let ran = false;', 'Object.assign(g, { record')}
+    return frame;
+  `)(state,{getElementsByClassName:()=>[],querySelectorAll:()=>[slider]});
+  frame(); assert.equal(slider.value,40);
+  slider.value=75; state.lanesPlayed=[]; frame(); assert.equal(slider.value,75);
+  state.lanesPlayed=[['hardness',40]]; frame(); assert.equal(slider.value,40);
+});
+
+test('a variation and the original own independent sliced lines',async()=>{
+  fresh(); await draw(); await slice(4);
+  await go('section.copy',{k:0,vary:1});
+  assert.equal(ink().lines.length,2);
+  assert.deepEqual(ink().lines.map(l=>l.orig.m[0]),[0,4096]);
+  agree('variation');
+  await go('chalk.unslice',{t:1,id:ink().lines[1].id});
+  assert.deepEqual(K.notes(M.song,1).map(z=>z.at),[0,4,128]);
+  agree('one line restored');
 });

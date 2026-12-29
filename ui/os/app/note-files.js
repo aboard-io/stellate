@@ -9,17 +9,22 @@ const bytesOf = (/** @type {any} */ a) => a.data ? Uint8Array.from(atob(a.data),
 /** a file as a score @param {Uint8Array} b @param {string} [name] @returns {Promise<any>} */
 const read = async (b, name = '') => { if (MF.is(b)) return MF.read(b, name); if (MX.is(b)) return MX.open(b, name); throw new Error((name || 'That file') + ' has no notes that can be read: it is not MIDI or MusicXML'); };
 const library = async () => { await Promise.all(['patches', 'kits'].map(k => L.presetsReady(k))); const patches = L.loadPresets('patches') || [], kits = L.loadPresets('kits') || []; if (!patches.length || !kits.length) throw new Error('The library’s sounds are not here yet'); return { patches, kits }; };
-const plain = (/** @type {any} */ a) => (a.midi || a.musicxml) && !a.mix && !a.stems && a.midi !== 'played' && a.musicxml !== 'played' && a.range !== 'loop';
+const plain = (/** @type {any} */ a) => (a.midi || a.musicxml || a.mxl) && !a.mix && !a.stems && a.midi !== 'played' && a.musicxml !== 'played' && a.range !== 'loop' && !a.als && !a.abl && !a.dawproject && !a.disk && !a.project && !a.score;
 A.noteFile = {
   names: NAMES, read,
   can: (/** @type {any} */ a) => !!plain(a),
   /** the notes as written, handed over @param {any} a */
   save: a => {
     const yard = /** @type {any} */ (A).yardStand, wait = yard?.sure(); if (wait) return wait.then(() => A.noteFile.save(a)); // (the yard where it stands on a track: ui/os/app/yard-stand.js)
-    const own = /** @type {any} */ (A).audition?.exportSong() ?? window.S88Doc.own(); // (with what is drawn on the Canvas and not in the grid yet)
-    const sc = S.fromSong(yard?.out(own) ?? own, a.range === 'bars' && a.from && a.to ? { from: (a.from - 1) * 16, to: a.to * 16 } : {}), name = String(sc.name).replace(/[^\p{L}\p{N} _.-]+/gu, ' ').trim() || 'Untitled', out = /** @type {string[]} */ ([]), put = (/** @type {string} */ n, /** @type {Uint8Array} */ b, /** @type {string} */ mime) => { Host.download(n, b, mime); out.push(n); };
-    if (a.midi) { put(name + '.mid', MF.write(sc), 'audio/midi'); if (a.split) for (const f of MF.split(sc)) put(name + ' ' + f.name.replace(/[\\/:*?"<>|]+/g, ' ') + '.mid', f.bytes, 'audio/midi'); }
-    if (a.musicxml) put(name + '.musicxml', new TextEncoder().encode(MX.write(sc).text), 'application/vnd.recordare.musicxml+xml'); return { files: out };
+    const own = /** @type {any} */ (A).audition?.exportSong() ?? window.S88Doc.own();
+    const src = yard?.out(own) ?? own, range = a.range === 'bars' && a.from && a.to ? { from: (a.from - 1) * 16, to: a.to * 16 } : {};
+    const preserveRepeats = a.musicxml === 'written' || a.musicxml === 'mxl' || !!a.mxl;
+    const sc = S.fromSong(src, { ...range, preserveRepeats }), scMidi = preserveRepeats && a.midi ? S.fromSong(src, range) : sc;
+    const name = String(sc.name).replace(/[^\p{L}\p{N} _.-]+/gu, ' ').trim() || 'Untitled', out = /** @type {string[]} */ ([]), put = (/** @type {string} */ n, /** @type {Uint8Array} */ b, /** @type {string} */ mime) => { Host.download(n, b, mime); out.push(n); };
+    if (a.midi) { put(name + '.mid', MF.write(scMidi), 'audio/midi'); if (a.split) for (const f of MF.split(scMidi)) put(name + ' ' + f.name.replace(/[\\/:*?"<>|]+/g, ' ') + '.mid', f.bytes, 'audio/midi'); }
+    if (a.musicxml === 'mxl' || a.mxl) put(name + '.mxl', MX.writeMxlSync(sc), 'application/vnd.recordare.musicxml');
+    if (a.musicxml && a.musicxml !== 'mxl') put(name + '.musicxml', new TextEncoder().encode(MX.write(sc).text), 'application/vnd.recordare.musicxml+xml');
+    return { files: out };
   },
 };
 C.defs('files', [

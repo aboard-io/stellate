@@ -14,34 +14,6 @@ const O = () => root.S88Ops, round = (/** @type {number} */ x) => Math.round(x *
 const passOf = (/** @type {any} */ s) => (s.bars || 4) * 16, longOf = (/** @type {any} */ s) => passOf(s) * (s.repeat || 1);
 const total = (/** @type {Piece[]} */ l) => l.reduce((n, p) => n + p.len, 0);
 
-// Clip in the original integer units (32 per sixteenth). Interpolate pressure
-// and pitch at a cut, and start another mark if a scribble doubles back.
-/** @param {any} q @param {number} a @param {number} b @param {number} by @param {any[]} out */
-function cutStroke(q, a, b, by, out) {
-  const m = q.m, inside = (/** @type {number} */ x) => a <= x && x < b;
-  let run = /** @type {number[]} */ ([]);
-  // Samples on the boundary alone belong to the line that reaches it.
-  // A dot or a vertical stroke drawn on the boundary starts the new piece.
-  const flush = () => {
-    if (run.length && (run.some((x, i) => i % 3 === 0 && x > a + by) || !m.some((x, i) => i % 3 === 0 && x < a))) out.push({ ...q, m: run });
-    run = [];
-  };
-  if (inside(m[0])) run.push(m[0] + by, m[1], m[2]);
-  for (let i = 3; i < m.length; i += 3) {
-    const x = m[i - 3], y = m[i];
-    if (x !== y && Math.min(x,y) < b && Math.max(x,y) > a) {
-      for (const edge of x < y ? [a,b] : [b,a]) {
-        if (edge <= Math.min(x,y) || edge > Math.max(x,y) || edge === a && edge === Math.max(x,y)) continue;
-        const f = (edge - x) / (y - x);
-        const sample = (/** @type {number} */ j) => Math.round(m[i+j-3] + f * (m[i+j] - m[i+j-3]));
-        run.push(edge + by, sample(1), sample(2));
-      }
-    }
-    if (inside(y)) run.push(y + by, m[i+1], m[i+2]); else flush();
-  }
-  flush();
-}
-
 /** the first `len` sixteenths of some pieces @param {Piece[]} list @param {number} len @returns {Piece[]} */
 function head(list, len) {
   const out = /** @type {Piece[]} */ ([]);
@@ -113,7 +85,8 @@ function tracks(from, song, op) {
 X.follow = (before, ops) => {
   const play = before?.play?.phrases?.length ? before.play : null, lanes = (before?.automation || []).some((/** @type {any} */ l) => l?.points?.length);
   const canvas = before?.tracks?.some((/** @type {any} */ t) => t.chalk || t.stickies?.length);
-  if (!play && !lanes && !canvas) return [];
+  const score = before?.score && typeof before.score === 'object' ? before.score : null;
+  if (!play && !lanes && !canvas && !score) return [];
   const root0 = (/** @type {any} */ op) => op.path[0], mine = ops.filter(op => root0(op) === 'sections' || root0(op) === 'tracks' && op.path.length === 1);
   if (!mine.length || ops.some(op => !op.path.length || root0(op) === 'play')) return [];
   let at = 0, song = before, from = before.tracks.map((/** @type {any} */ _, /** @type {number} */ i) => i);
@@ -126,41 +99,28 @@ X.follow = (before, ops) => {
   const list = joined(pieces.flat()), whole = list.length === 1 && !list[0].blank && list[0].a === 0 && list[0].len === at, kept = from.length === before.tracks.length && from.every((/** @type {number} */ x, /** @type {number} */ i) => x === i);
   if (!list.length || (whole && kept)) return [];
   const out = whole || ops.some(op => root0(op) === 'automation') ? [] : movements(before.automation || [], joined(drawn(pieces.flat())), at);
-  const saved = /** @type {number[]} */ ([]);
+  // Only resizing cuts the geometry. Changes of pattern or section order
+  // are handled together by Chalk.gridEdit, including removed sections.
+  const resizeInk = ops.some(op => root0(op) === 'sections' &&
+    (op.path[2] === 'bars' || op.path[2] === 'repeat'));
   if (canvas && !whole) song.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
-    const ink = tr.chalk && { strokes: [], put: [], ...tr.chalk };
-    if (!ink && !tr.stickies?.length) return;
-    const notes = /** @type {any[]} */ ([]), strokes = /** @type {any[]} */ ([]), put = /** @type {number[]} */ ([]);
+    if (resizeInk && tr.chalk)
+      out.push(...root.S88Chalk.resize(before,O().applyAll(song,out),t,list));
+    if (!tr.stickies?.length) return;
+    const notes = /** @type {any[]} */ ([]);
     each(list, (p, at) => {
       if (p.blank) return;
       const a = p.a / 16, b = a + p.len / 16, by = at / 16 - a;
-      for (const n of tr.stickies || []) {
+      for (const n of tr.stickies) {
         const left = Math.max(a, n.bar), right = Math.min(b, n.bar + n.beats / 4);
         if (left < right) notes.push({ ...n, bar: left + by, beats: (right - left) * 4 });
       }
-      if (!ink) return;
-      for (let i = 0; i < ink.put.length; i += 2) {
-        const left = Math.max(a, ink.put[i]), right = Math.min(b, ink.put[i] + ink.put[i + 1]);
-        if (left < right) put.push(left + by, right - left);
-      }
-      for (const q of ink.strokes) cutStroke(q, a * 512, b * 512, by * 512, strokes);
     });
-    if (tr.stickies?.length) out.push(O().set(['tracks', t, 'stickies'], notes.length ? notes : undefined));
-    if (ink) {
-      out.push(O().set(['tracks', t, 'chalk'], { ...ink, strokes, put }));
-      const old = from[t] < -1 ? -2 - from[t] : from[t];
-      if (old >= 0 && ink.put.length && tr.mode !== 4 && root.S88Chalk.saved(before, old)) saved.push(t);
-    }
+    out.push(O().set(['tracks', t, 'stickies'], notes.length ? notes : undefined));
   });
-  // A section cut can leave a held grid note spanning the new boundary.
-  // Re-encode only drawings already saved, in this same undo step.
-  if (saved.length) {
-    let next = O().applyAll(song, out);
-    for (const t of saved) {
-      if (root.S88Chalk.saved(next, t)) continue;
-      const r = root.S88Chalk.write(next, t);
-      if (r.ops) { out.push(...r.ops); next = O().applyAll(next, r.ops); }
-    }
+  if (score && !ops.some(op => root0(op) === 'score')) {
+    const nextScore = remapScore(before, score, list, from, whole, kept);
+    if (JSON.stringify(nextScore) !== JSON.stringify(score)) out.push(O().set(['score'], nextScore));
   }
   if (!play) return out;
   const now = { ...play };
@@ -291,6 +251,142 @@ function line(points, list, end) {
     if (y.cut && Math.abs(x.val + (z.val - x.val) * (y.bar - x.bar) / (z.bar - x.bar) - y.val) < FLAT) out.splice(i, 1);
   }
   return out.slice(0, 256).map(({ cut, ...q }) => q);
+}
+/** Remap/invalidate bar- and track-indexed metadata on `song.score` across Arrange section and track edits.
+ * @param {any} before @param {any} score @param {Piece[]} list @param {number[]} from @param {boolean} whole @param {boolean} kept */
+function remapScore(before, score, list, from, whole, kept) {
+  const out = { ...score };
+  const m0 = before.meter || { num: 4, den: 4 }, barSix = Math.max(1, Math.round((m0.num || 4) * 16 / (m0.den || 4)));
+  const moved = /** @type {Map<number, number>} */ (new Map());
+  const mapBar = (/** @type {number} */ i) => whole ? i : moved.get(i) ?? -1;
+  if (!whole) {
+    // score.bars can contain just the changes. Lay out all the old
+    // measures first, then visit them in the new section order.
+    const changes = new Map();
+    (score.bars || []).forEach((/** @type {any} */ b, /** @type {number} */ i) => {
+      if (b) changes.set(b.barIndex ?? i, b);
+    });
+    const end = before.sections.reduce((/** @type {number} */ a, /** @type {any} */ q) =>
+      a + longOf(q), 0);
+    const lengths = /** @type {number[]} */ ([]);
+    let length = barSix;
+    const spanOf = (/** @type {number} */ i) => {
+      while (lengths.length <= i) {
+        const b = changes.get(lengths.length);
+        if (b?.num > 0 && b.den > 0) length = Math.max(1, b.num * 16 / b.den);
+        lengths.push(length);
+      }
+      return lengths[i] || barSix;
+    };
+    // A saved map may describe an earlier arrangement. Only use it
+    // when its played measures fit, allowing a partial final section.
+    let order = /** @type {number[] | undefined} */ (score.playMap?.playedToBar);
+    if (!Array.isArray(order) || order.some(i => !Number.isInteger(i) || i < 0 || i > 4095))
+      order = undefined;
+    if (order) {
+      const size = order.reduce((a, i) => a + spanOf(i), 0);
+      if (size > end || size <= end - 16) order = undefined;
+    }
+    const positions = [];
+    for (let i = 0, at = 0; order ? i < order.length : at < end; ++i) {
+      const old = order?.[i] ?? i, span = spanOf(old);
+      positions.push({ old, mid: at + span / 2 });
+      at += span;
+    }
+    const bars = /** @type {any[]} */ ([]);
+    let maxBars = 0;
+    each(list, p => {
+      if (p.blank) {
+        maxBars += Math.max(1, Math.round(p.len / barSix));
+        return;
+      }
+      for (const { old, mid } of positions) {
+        if (mid < p.a) continue;
+        if (mid >= p.a + p.len) break;
+        if (order && moved.has(old)) continue;
+        if (!moved.has(old)) moved.set(old, maxBars);
+        const b = changes.get(old);
+        if (b) bars.push({ ...b, barIndex: maxBars, number: String(maxBars + 1) });
+        ++maxBars;
+      }
+    });
+    if (score.bars) out.bars = bars;
+    if (Array.isArray(score.repeats)) {
+      out.repeats = score.repeats.map((/** @type {any} */ r) => {
+        const fromBar = mapBar(r.fromBar), toBar = mapBar(r.toBar);
+        if (fromBar < 0 || toBar < 0 || fromBar > toBar) return null;
+        const endings = Array.isArray(r.endings) ? r.endings.map((/** @type {any} */ e) => {
+          const ef = mapBar(e.fromBar), et = mapBar(e.toBar);
+          return ef >= 0 && et >= 0 && ef <= et ? { ...e, fromBar: ef, toBar: et } : null;
+        }).filter(Boolean) : undefined;
+        return { ...r, fromBar, toBar, ...(endings ? { endings } : {}) };
+      }).filter(Boolean);
+    }
+    if (Array.isArray(score.jumps)) {
+      out.jumps = score.jumps.map((/** @type {any} */ j) => {
+        const bar = mapBar(j.bar);
+        if (bar < 0) return null;
+        const targetBar = j.targetBar != null && j.targetBar >= 0 ? mapBar(j.targetBar) : j.targetBar;
+        return { ...j, bar, ...(targetBar != null ? { targetBar } : {}) };
+      }).filter(Boolean);
+    }
+    if (out.repeats?.length || out.jumps?.length) {
+      if (root.S88Score?.resolveRepeats) out.playMap = root.S88Score.resolveRepeats(maxBars, out.repeats || [], out.jumps || []);
+      else delete out.playMap;
+    } else {
+      delete out.playMap;
+    }
+    if (Array.isArray(score.marks)) {
+      out.marks = score.marks.map((/** @type {any} */ mk) => {
+        if (mk.bar != null) {
+          const b = mapBar(mk.bar);
+          return b >= 0 ? { ...mk, bar: b } : null;
+        }
+        if (mk.t != null) {
+          const ob = Math.floor((mk.t * 4 + 1e-6) / barSix), nb = mapBar(ob);
+          return nb >= 0 ? { ...mk, t: nb * (barSix / 4) + (mk.t - ob * (barSix / 4)) } : null;
+        }
+        return mk;
+      }).filter(Boolean);
+    }
+  }
+  if (Array.isArray(score.rests)) {
+    out.rests = score.rests.map((/** @type {any} */ r) => {
+      const bar = mapBar(r.bar);
+      if (bar < 0) return null;
+      if (!kept && r.part != null) {
+        const p2 = from.indexOf(r.part);
+        if (p2 < 0) return null;
+        return { ...r, bar, part: p2 };
+      }
+      return { ...r, bar };
+    }).filter(Boolean);
+  }
+  if (!kept) {
+    for (const field of ['clefs', 'transpose']) {
+      if (!score[field]) continue;
+      out[field] = {};
+      from.forEach((old, t) => {
+        const key = old < -1 ? -2 - old : old;
+        const value = score[field]['t' + key] ?? score[field][key];
+        if (value) out[field]['t' + t] = value;
+      });
+    }
+    // Direction times use t too. Only bar-relative marks name a player.
+    if (out.marks) out.marks = out.marks.flatMap((/** @type {any} */ m) => {
+      if (m.bar == null || m.t == null) return [m];
+      return from.flatMap((old, t) =>
+        (old < -1 ? -2 - old : old) === m.t ? [{ ...m, t }] : []);
+    });
+  }
+  if (!kept && Array.isArray(score.groups)) {
+    out.groups = score.groups.map((/** @type {any} */ g) => {
+      const fp = from.indexOf(g.fromPart), tp = from.indexOf(g.toPart);
+      if (fp < 0 || tp < 0 || fp > tp) return null;
+      return { ...g, fromPart: fp, toPart: tp };
+    }).filter(Boolean);
+  }
+  return out;
 }
 root.S88ScoreFollow = X; if (root.S88Doc) root.S88Doc.rules.push((/** @type {any} */ was, /** @type {any} */ is, /** @type {any[]} */ ops) => ops ? X.follow(was, ops) : null);
 if (typeof module !== 'undefined' && module.exports) module.exports = X;

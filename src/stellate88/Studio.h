@@ -245,6 +245,7 @@ private:
     bool songFits(const SongNeed& n);
     bool opened(const Json& song);
     void handsAt(const Json& edits);
+    std::vector<TurnKey> turns;
     std::vector<LanePlace> hands; // (for the next song that is handed over)
     void handOver(std::unique_ptr<Snapshot> s); // to the engine; what it has no more use for, given back
     int tries = 0;                 // how often what was left out is still asked for again (idle), since a person changed the song

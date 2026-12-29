@@ -264,7 +264,7 @@ function tidy(g, tracks, keep) {
   }
   if (!keep) for (const t of tracks) for (let p = g.w.tracks[t].patterns.length - 1; p >= 0; --p) {
     const l = g.w.tracks[t].patterns, played = (/** @type {Song} */ s, i = p) => s.scenes.some(x => x.pats[t] === i), { spans: written, made, spare } = /** @type {any} */ (l[p]);
-    if (!written && !made && !spare || played(g.w) || !spare && !played(g.s) && p < g.s.tracks[t].patterns.length) continue;
+    if (l[p].chalk || !written && !made && !spare || played(g.w) || !spare && !played(g.s) && p < g.s.tracks[t].patterns.length) continue;
     // (the dice of a pattern go by its place in the list: none that is thrown for moves up)
     if (!l.some((q, i) => i > p && chancy(q))) g.run(E.deletePattern(g.w, t, p));
     else if (!spare) g.run([O.set(['tracks', t, 'patterns', p], { ...M().pattern('SPARE', 16, []), spare: 1 })]);
@@ -377,7 +377,10 @@ function lay(g, k, t, pat, name) {
   if (same >= 0) return same;
   // (a pattern written for clips, and played nowhere else now, is written over; or one that is only there to keep the place of others.
   // Never one that REMOVE CLIP has kept)
-  const over = now >= 0 && tr.patterns[now].spans && uses(now) === 1 && E.sceneSections(w, k).length === 1 ? now : tr.patterns.findIndex(q => /** @type {any} */ (q).spare);
+  // A short part may only show the beginning of a longer drawing.
+  const current = tr.patterns[now];
+  const over = current?.spans && !current.chalk && uses(now) === 1 && E.sceneSections(w,k).length === 1
+    ? now : tr.patterns.findIndex(q => /** @type {any} */ (q).spare);
   if (over < 0 && tr.patterns.length >= E.PATTERNS_MAX) return -1;
   const p = over < 0 ? tr.patterns.length : over, called = pat.spans && over === now && over >= 0 ? tr.patterns[now].name : fresh({ patterns: tr.patterns.filter((_, i) => i !== over) }, name);
   const put = O.clone({ mangles: [], lanes: [], ...pat, name: called });

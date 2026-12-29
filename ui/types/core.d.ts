@@ -1133,10 +1133,148 @@ interface NetUnit { name: string; tip: string; life: string; heard: boolean; slo
 declare var S88NetUnits: { get(name: string): NetUnit | null; all(): NetUnit[]; library: { v: number; name: string; slots: any[]; [more: string]: any }[] };
 declare var S88SongSpl: { write(song: any): string; build(data: any): any; alone(src: string): boolean; [more: string]: any };
 declare var S88GmTable: any;
-declare var S88Score: any;
+
+interface Note {
+  vc?: number;
+  sp?: number;
+  tup?: number[];
+}
+interface SongScoreMeta {
+  repeats?: { fromBar: number; toBar: number; times?: number; endings?: { fromBar: number; toBar: number; passes: number[] }[] }[];
+  jumps?: { kind: 'segno' | 'coda' | 'dacapo' | 'dalsegno' | 'tocoda' | 'fine'; bar: number; targetBar?: number; afterRepeat?: number }[];
+  clefs?: Record<string, { staff?: number; sign: string; line: number; octaveChange?: number }[]>;
+  transpose?: Record<string, { diatonic: number; chromatic: number; octaveChange?: number }>;
+  bars?: any[];
+  rests?: any[];
+  marks?: any[];
+  playMap?: { playOrder: number[]; writtenBars: number; barToPlayed: number[][]; playedToBar: number[] } | null;
+}
+interface Song {
+  score?: SongScoreMeta | null;
+}
+
+interface ScoreEvent {
+  id?: string; t: number; d: number; n: number; rest?: boolean; v: number; rv?: number;
+  voice?: number; staff?: number; barIndex?: number; step?: number; noteIdx?: number; patternIdx?: number; trackIdx?: number;
+  spell?: { step: 'C'|'D'|'E'|'F'|'G'|'A'|'B'; alter: number; octave: number; accidental?: string; cautionary?: boolean; courtesy?: boolean };
+  type?: string; dots?: number;
+  tuplet?: { actual: number; normal: number; bracket?: string; number?: number };
+  tie?: { start?: boolean; stop?: boolean };
+  slur?: { number: number; type: string; placement?: string }[];
+  grace?: { slash?: boolean };
+  articulations?: string[]; ornaments?: string[];
+  technical?: { fingering?: number; bow?: string; harmonic?: boolean };
+  dynamics?: string[]; wedge?: { type: string; number?: number }; words?: string[];
+  harmony?: { root: string; kind: string; bass?: string };
+  [k: string]: any;
+}
+interface ScorePart {
+  id: string; t?: number; trackIdx?: number; into?: string; name: string; abbr?: string;
+  program: number; channel?: number; drums: boolean; staves?: number;
+  clefs?: { staff: number; sign: string; line: number; octaveChange?: number }[];
+  transpose?: { diatonic: number; chromatic: number; octaveChange?: number };
+  events?: ScoreEvent[]; notes: ScoreEvent[];
+  [k: string]: any;
+}
+interface ScoreDoc {
+  version?: string; name: string; meta?: Record<string, string | undefined>;
+  bars?: any[]; playOrder?: number[]; groups?: any[]; repeats?: any[]; jumps?: any[];
+  tempos: { t: number; bpm: number }[]; meters: { t: number; num: number; den: number }[];
+  keys: { t: number; fifths: number; minor: boolean; mode?: string; scale?: string; key?: number }[];
+  marks: any[]; rests?: any[]; parts: ScorePart[]; end?: number; left?: string[];
+  [k: string]: any;
+}
+
+interface S88ZipApi {
+  crc32(b: Uint8Array): number;
+  isZip(b: Uint8Array | ArrayBuffer): boolean;
+  read(b: Uint8Array | ArrayBuffer, o?: { maxBytes?: number; maxEntries?: number; skipZeroCrc?: boolean }): Map<string, Uint8Array>;
+  readAsync(b: Uint8Array | ArrayBuffer, o?: { maxBytes?: number; maxEntries?: number; skipZeroCrc?: boolean }): Promise<Map<string, Uint8Array>>;
+  write(entries: { name: string; data: Uint8Array | string; store?: boolean }[]): Uint8Array;
+  writeAsync(entries: { name: string; data: Uint8Array | string; store?: boolean }[]): Promise<Uint8Array>;
+}
+declare var S88Zip: S88ZipApi;
+
+interface S88ScoreApi {
+  GM: any[];
+  guess(name: string): number;
+  linkHands(parts: any[], midi?: boolean): void;
+  programOf(tr: any): number;
+  soundOf(p: number, light?: boolean): string;
+  drumName(k: number): string;
+  drumKeys(tr: any): number[];
+  kitFor(keys: number[], pad: any, set?: number): { kit: any[]; at: Map<number, number>; joined: number[][] };
+  keyOf(fifths: number, minor: boolean, mode?: string): { key: number; scale: string };
+  fifthsOf(key: number, scale: string): number;
+  minorish(scale: string): boolean;
+  findKey(parts: any[]): { key: number; scale: string };
+  resolveRepeats(writtenBars: number, repeats?: any[], jumps?: any[]): { playOrder: number[]; writtenBars: number; barToPlayed: number[][]; playedToBar: number[] };
+  syncRepeats(song: any, o?: { writtenBars?: number; repeats?: any[]; jumps?: any[]; sources?: number[]; nextScore?: SongScoreMeta }): { ok: boolean; why?: string; ops?: Op[]; playMap?: any };
+  toSong(score: ScoreDoc, o: { patches: any[]; kits: any[]; into?: any }): { song: any; report: any };
+  fromSong(song: any, o?: { from?: number; to?: number; grown?: any; preserveRepeats?: boolean }): ScoreDoc;
+  [k: string]: any;
+}
+declare var S88Score: S88ScoreApi;
 declare var S88MidiFile: any;
 declare var S88ScoreFollow: any;
-declare var S88MusicXml: any;
+interface S88MusicXmlApi {
+  DIV: number;
+  is(b: Uint8Array): boolean;
+  open(b: Uint8Array, name?: string, opt?: { maxBytes?: number; structured?: boolean }): Promise<ScoreDoc>;
+  read(text: string, name?: string, opt?: { structured?: boolean }): ScoreDoc;
+  write(score: ScoreDoc, opt?: any): { text: string; left: string[] };
+  writeMxlSync(score: ScoreDoc, opt?: any): Uint8Array;
+  writeMxl(score: ScoreDoc, opt?: any): Promise<Uint8Array>;
+  spell(n: number, fifths: number, minor: boolean): { step: 'C'|'D'|'E'|'F'|'G'|'A'|'B'; alter: number; octave: number };
+  toGrid(notes: any[], barStarts: number[], endTicks: number, told?: any): any;
+  voices(notes: any[], told?: any): any[][];
+  lengths(grid: any, a: number, z: number, sounding: boolean, opts: any): any[];
+  [k: string]: any;
+}
+declare var S88MusicXml: S88MusicXmlApi;
+interface S88ScoreEngraveApi {
+  measureWindow(staves: any[], bars: any): {
+    height: number; gapAfter: number; tops: number[];
+  } | null;
+  engrave(input: any, opts?: any): { svg: string; sig: string; sigWidth: number; width: number; height: number; staves: number[]; staffBoxes: any[]; bars: any[]; marks: [number, number][]; ties: any[]; hits: any[]; geom: any } | null;
+  engraveWindow(staves: any[], bars: any): any;
+  renderPattern(song: any, t: number, p: number, opts?: any): any;
+  svgFile(scoreDoc: any, opts?: any): string;
+  spellPitch(midi: number, fifths: number, minor: boolean, spOverride?: any, octShift?: number): any;
+  clefRange(cl: any): { topD: number; midD: number; botD: number };
+  keySigPositions(fifths: number, cl: any): any[];
+  normClef(c: any): { sign: string; line: number; octaveChange: number };
+}
+declare var S88ScoreEngrave: S88ScoreEngraveApi;
+interface S88ScoreWindowApi {
+  engrave(staves: any[], bars: any): any;
+  weigh(staves: any[], bars: any): number;
+  fingers(notes: any[], left?: boolean): number[];
+  plain(notes: any[], all: number[], barSteps: number, left?: boolean): number[];
+  halves(notes: any[]): boolean[] | null;
+  loud(notes: any[], barSteps: number): string[];
+  full(notes: any[], beat: number): any[];
+  LETTERS: string;
+  readonly made: number;
+}
+declare var S88ScoreWindow: S88ScoreWindowApi;
+interface S88PhraseVaryApi {
+  KINDS: { id: string; label: string; group: string; tip: string }[];
+  list(): { id: string; label: string; group: string; tip: string }[];
+  apply(notes: any[], opts?: any): { notes: any[]; span: number; kind: string; label: string };
+  vary(notes: any[], opts?: any): any[];
+  collisionSafe(notes: any[]): any[];
+  packTime(t: number, base?: any): any;
+}
+declare var S88PhraseVary: S88PhraseVaryApi;
+interface S88NotationApi {
+  getSelection(): { track: number; tracks: number[]; fromBar: number; toBar: number; fromStep: number; toStep: number; notes: any[] };
+  setSelection(s: any): any;
+  clearSelection(): void;
+  varyCatalog(): { id: string; label: string; group: string; tip: string }[];
+  writtenBarCount(s: any): number;
+}
+declare var S88Notation: S88NotationApi;
 declare var S88NoteFiles: { is(file: File): boolean; open(g: any, file: File): Promise<void> };
 /** MANGLER DESIGN's note microcode in the core (ui/os/core/micro-note.js, docs 49) */
 interface S88NoteApi {

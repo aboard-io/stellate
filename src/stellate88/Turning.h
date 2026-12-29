@@ -46,7 +46,7 @@ public:
     bool turn(Song& s, const TurnKey& k, float to, uint64_t now, double sr);
     // the same, where the song has it at its new place already, and it stood at FROM
     void from(Song& s, const TurnKey& k, float was, uint64_t now, double sr);
-    void step(Song& s, int n, uint64_t now, double sr); // a block of N on
+    bool step(Song& s, int n, uint64_t now, double sr); // a block of N on
     // another copy of the song plays now: what is on its way goes on in it (but NEXT, which from() takes further)
     void follow(Song& s, const TurnKey* next, int nexts);
     void clear() { many = 0; }

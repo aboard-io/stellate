@@ -33,13 +33,13 @@ function panelAt(table, stand, room, xy, touch) {
   let best = null;
   for (const t of table?.things || []) {
     const synth = root.S88RoomSynth?.laid?.get(t.slot);
-    const desk = root.S88RoomDesk?.laid?.get(t.slot);
+    const desk = root.S88RoomDesk?.entryOf(t,room);
     const body = synth?.kind === t.kind ? synth : desk?.kind === t.kind ? desk : null;
     if (!body) continue;
     const line = stand.line(t.slot, ...xy);
     const unit = room.state.unit;
     const q = body === synth ? root.S88RoomSynth.under(t.slot,line,touch,unit,room.state.w)
-      : root.S88RoomDesk.under(t,line,touch,unit);
+      : root.S88RoomDesk.under(t,line,touch,unit,false,room);
     if (!q) continue;
     const distance = q.far * (body.fit || 1);
     if (!best || distance < best.distance) best = { t, q, distance };
@@ -71,7 +71,7 @@ function make(o) {
       A.auto.recordPoint({track:root.S88VideoPatch.table(M.song),param:'vid.glitch.'+key.toLowerCase(),
         label:'Glitch '+key},v/p.max);
     } else if (p.bank != null) {
-      root.S88RoomSeq.banks.set(g.slot,p.bank);
+      (p.banks || root.S88RoomSeq.banks).set(g.slot,p.bank);
       stand.goNear(g.slot,true);
     } else if (p.edit) {
       const [id,args] = p.edit(v);

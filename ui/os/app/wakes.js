@@ -35,6 +35,10 @@ Doc.rules.push((was,s,ops) => {
     return /** @type {any} */ (window).S88Chalk.gridEdit(was,s,t);
   });
 });
+// The print and its dependencies are only needed for a frozen track.
+const frozen = (/** @type {Song} */ s) => s?.tracks?.some(tr => tr.freeze);
+M.playFrozen = (/** @type {Song} */ s) => frozen(s) ? A.frozenPlayback(s) : s;
+Doc.rules.push((was,s) => was && frozen(s) ? A.freezeRule(was,s) : null);
 // Tracks <-> Room bidirectional sync: zero cost when the song has never opened the Room.
 Doc.rules.push((was, song, ops) => {
   if (!was || (was.tracks === song.tracks && was.micro === song.micro)) return null;
@@ -54,10 +58,6 @@ Doc.rules.push((was, song) => {
   const room = song.tracks.find(t => t.host?.id === 'tabletop')?.host?.state;
   return room?.things?.some((/** @type {any} */ o) => o.seq) ? A.roomSeqRule(was,song,room) : null;
 });
-// The print and its dependencies are only needed for a frozen track.
-const frozen = (/** @type {Song} */ s) => s?.tracks?.some(tr => tr.freeze);
-M.playFrozen = (/** @type {Song} */ s) => frozen(s) ? A.frozenPlayback(s) : s;
-Doc.rules.push((was,s) => was && frozen(s) ? A.freezeRule(was,s) : null);
 // ---- racks and the machines in them (os/app/modular.js): their beats, their room, their faces, their presets
 const racked = (/** @type {any} */ s) => !!s && ((s.micro || []).some((/** @type {any} */ e) => e && e.graph) || (s.tracks || []).some((/** @type {any} */ t) => t && t.units));
 for (let i = 0; i < 4; ++i) Doc.rules.push((was, song) => (racked(song) ? A.rackRules[i](was, song) : null));

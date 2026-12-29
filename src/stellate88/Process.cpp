@@ -1475,30 +1475,31 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         for (int i = 0; i < n; ++i) reel.peak = std::max(reel.peak, std::max(std::fabs(reel.l[i]), std::fabs(reel.r[i])));
         songCtx.reel = &reel;
     }
-    // The pair hears unassigned loops like any other source. Post-fader
-    // captures finish after the Room, so delay their return by maxBlock
-    // samples even when the host splits a block at a transport boundary.
-    int deckTrack = -1;
-    if (loopMix) for (int t = 0; t < S.nTracks && deckTrack < 0; ++t)
-        for (const auto& q : S.tracks[size_t(t)].inserts)
-            if (q.on && q.tabletop && q.tabletop->deck >= 0) { deckTrack = t; break; }
+    bool deckUsed = false, delayReturn = false;
     // Loss Studio can listen to the returns with the song turned down.
     // Keep its separate monitor path when it would also turn down the Room.
     bool lossSolo = false;
     if (S.lossActive)
         for (const auto& r : S.loss) lossSolo |= r.on && r.solo && !r.bypass;
-    const bool delayReturn = deckTrack >= 0 && S.lossActive && !lossSolo && S.lossDry == 1;
-    if (delayReturn) {
-        for (int i = 0; i < n; ++i) {
-            const int j = (deckAt + i) % maxBlock;
-            loopBuf[i] += deckReturn[j];
-            loopBuf[i + maxBlock] += deckReturn[j + maxBlock];
-            deckReturn[j] = deckReturn[j + maxBlock] = 0;
+    // Only the first Room that actually runs can take the loops.
+    const auto feedDeck = [&](FxCtx& ctx) {
+        ctx.loopsTaken = &deckUsed;
+        delayReturn = S.lossActive && !lossSolo && S.lossDry == 1;
+        if (!delayReturn) {
+            ctx.loopsL = loopMix ? loopBuf.data() : nullptr;
+            ctx.loopsR = loopMix ? loopBuf.data() + maxBlock : nullptr;
+            return;
         }
-    } else if (deckAt) {
-        std::fill(deckReturn.begin(), deckReturn.end(), 0.f);
-        deckAt = 0;
-    }
+        // The send scratch is free until the strips run. Keep the master
+        // copy dry in case the Room is still catching up after a seek.
+        ctx.loopsL = lossBuf.data();
+        ctx.loopsR = ctx.loopsL + maxBlock;
+        for (int i = 0; i < n; ++i) {
+            const int j = (deckAt + i) % deckDelay;
+            lossBuf[i] = deckReturn[j] + (loopMix ? loopBuf[i] : 0.f);
+            lossBuf[i + maxBlock] = deckReturn[j + deckDelay] + (loopMix ? loopBuf[i + maxBlock] : 0.f);
+        }
+    };
     songCtx.tracks=strikes;
     songCtx.trackCount=S.nTracks;
     songCtx.pos16 = clk.pos16; songCtx.inc16 = clk.inc16; songCtx.bpm = bpmSong; songCtx.running = playing;
@@ -1617,10 +1618,6 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (poison == -2 - t) { aL[t][0] = std::numeric_limits<float>::quiet_NaN(); poison = -1; } // (tests: testPoison)
         if (tr.phase) for (int i = 0; i < n; ++i) { aL[t][i] = -aL[t][i]; aR[t][i] = -aR[t][i]; } // (the polarity, at the input)
         FxCtx tctx = songCtx; // (the track's: its newest note, its tuning)
-        if (t == deckTrack) {
-            tctx.loopsL = loopBuf.data();
-            tctx.loopsR = tctx.loopsL + maxBlock;
-        }
         tctx.struck = &rt.struck;
         if (!tr.words.empty() && std::any_of(tr.inserts.begin(), tr.inserts.end(), [](const auto& i) { return bool(i.tabletop); }))
             tctx.lyrics = lyrics(t);
@@ -1705,7 +1702,11 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                     const bool hostKey = inputKey && !t && !k && isLab(slot.type);
                     const float* keyPtr = hostKey ? inputKey + outBase
                         : keyOf(slot, aL[t], aR[t], kl, kd);
+                    if (!deckUsed && (loopMix || S.lossActive) && slot.on && slot.mix > 0 &&
+                        slot.tabletop && slot.tabletop->deck >= 0 && ip->tabletopUnit()) feedDeck(tctx);
                     ip->routed(insertDry.data(), insertLatency(slot, S, sr), slot, aL[t], aR[t], n, clk, dice, &tctx, keyPtr, sink);
+                    tctx.loopsL = tctx.loopsR = nullptr;
+                    tctx.loopsTaken = nullptr;
                     if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, keyPtr != nullptr ? keyPtr : tctx.side, sink);
                     if (chanNeedSink && sink) tapBank.chanSink().mergeFrom(*sink);
                     if (slot.type == INS_WEATHER && st.weather[t].slot < 0) {
@@ -2143,7 +2144,9 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         else ++q;
     }
     if (!tableOn) for (int i = 0; i < n; ++i) { mainL[i] += tableOut[size_t(i)]; mainR[i] += tableOut[size_t(maxBlock + i)]; }
-    if (deckTrack >= 0) loopMix = false;
+    if (deckUsed) loopMix = false;
+    delayReturn &= deckUsed;
+    if (!delayReturn && deckAt) { deckReturn.fill(0.f); deckAt = 0; }
     if (loopMix && pdc.on) if (PdcLine* l = pdcLoop.get()) l->run(loopBuf.data(), loopBuf.data() + maxBlock, n, pdc.total); // (PDC: the loops in time with the tracks)
     if (loopMix) { const float* lL = loopBuf.data(); const float* lR = lL + maxBlock; for (int i = 0; i < n; ++i) { mainL[i] += lL[i]; mainR[i] += lR[i]; } } // (the loops through no track)
     if (S.lossActive) {
@@ -2178,10 +2181,14 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             if (S.loss[k].on && S.loss[k].inserts.size() > 0)
                 lossChain[k].run(looper.memory(k), looper.loop(k), S.loss[k].inserts, S, songCtx, sr, hash32(S.seed, uint32_t(200 + k), 0x1A5u));
         if (delayReturn) {
-            const int at = deckAt % maxBlock, first = std::min(n, maxBlock - at);
+            const int at = deckAt % deckDelay, first = std::min(n, deckDelay - at);
             float* l = deckReturn.data();
-            lossReturn.mix(tap, tap + maxBlock, l + at, l + maxBlock + at, first, sr);
-            if (first < n) lossReturn.mix(tap + first, tap + maxBlock + first, l, l + maxBlock, n - first, sr);
+            for (int i = 0; i < n; ++i) {
+                const int j = (at + i) % deckDelay;
+                l[j] = l[j + deckDelay] = 0;
+            }
+            lossReturn.mix(tap, tap + maxBlock, l + at, l + deckDelay + at, first, sr);
+            if (first < n) lossReturn.mix(tap + first, tap + maxBlock + first, l, l + deckDelay, n - first, sr);
             deckAt = at + n;
         } else lossReturn.mix(tap, tap + maxBlock, mainL, mainR, n, sr);
     } else lossReturn.reset();
@@ -2356,6 +2363,15 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     }
     int most = lanes.any() ? std::min(maxBlock, LANE_PIECE) : maxBlock;
     if (movingLab) most = std::min(maxBlock, 16);
+    // Read each return before overwriting it, including on a song change.
+    const auto hasReturn = [](const Snapshot* snap) {
+        if (snap && snap->song.lossActive)
+            for (const auto& tr : snap->song.tracks)
+                for (const auto& slot : tr.inserts)
+                    if (slot.tabletop && slot.tabletop->deck >= 0) return true;
+        return false;
+    };
+    if (most > deckDelay && n > deckDelay && (hasReturn(cur) || hasReturn(waiting))) most = deckDelay;
     // Keep Room sends and their control changes inside one control interval.
     if (cur && n > eng::CTL && most > eng::CTL) {
         for (int t = 0; t < cur->song.nTracks; ++t) {
@@ -2441,7 +2457,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     Command c;
     if (hushWanted.exchange(false, std::memory_order_acquire)) runCommand({ Command::AllOff });
     while (commands.pop(c)) runCommand(c);
-    turning.step(cur->song, n, sampleClock, sr); // (what a hand turns, a block nearer to where the hand is)
+    const bool turned = turning.step(cur->song, n, sampleClock, sr); // (what a hand turns, a block nearer to where the hand is)
     if (loopWantPlay) { loopWantPlay = false; if (!playing && !(host.valid && syncToHost.load(std::memory_order_relaxed))) play(); }
 
     // ---- an AUDIO take counted in before the song's first bar (section 44): beats of clicks alone, then the song plays
@@ -2538,7 +2554,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     outClock(p0, p1, sps, n); // ---- MIDI out (section 60): the clock; the tracks' controllers where they moved
     for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].midiPort > 0) outControls(t);
     spanP0 = p0; spanSps = sps;
-    lanes.step(cur->song, playing, playing ? laneBar(p1) : -1, n, sr);
+    lanes.step(cur->song, playing, playing ? laneBar(p1) : -1, n, sr, turned);
     if (lanes.begins) lanesBegin();
     runRamps(n);
     runMotions(n);

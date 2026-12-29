@@ -161,7 +161,7 @@ test('in a score of many parts those who pluck are players who can, and the mark
   const pizz = [attrs() + say('pizz.') + nt('C5', 24) + say('arco') + nt('D5', 24)], plain = [attrs() + nt('C4', 48)];
   const names = ['Violin', 'Violin 2', 'Viola', 'Violoncello', 'Contrabass', 'Flute', 'Oboe', 'Clarinet', 'Bassoon'];
   const made = S.toSong(MX.read(score(...names.map((name, i) => ({ name, bars: i === 0 || i === 5 ? pizz : plain }))), 'x.xml'), lib).song;
-  const hands = t => t.patterns.flatMap(p => p.notes.map(x => (x.j || 0) & 12)), model = t => t.patch.ops.some(o => o.type === 'PHYS');
+  const hands = t => t.patterns.flatMap(p => p.notes.map(x => (x.j || 0) & 12)), model = t => t.patch?.instrument?.family === 'model' || !!t.patch?.ops?.some(o => o.type === 'PHYS');
   assert.deepEqual(hands(made.tracks[0]), [4, 0]); assert.ok(model(made.tracks[0]), made.tracks[0].patch.name);
   assert.ok(!model(made.tracks[1]), 'a light sound for one who only bows: ' + made.tracks[1].patch.name);
   assert.deepEqual(hands(made.tracks[5]), [4, 0]);

@@ -502,7 +502,7 @@ float tick(Mem m, float pm) {
     const float br = s.br;
     if (s.deeds) s.walls.run([&](int k) -> float& { return neck[(s.w - k) & (HALF - 1)]; }, -1);
     // At a mobile end part of the wave follows the common bridge (StringBody.h).
-    float bridgeRefl = m.bridge ? m.bridge->back : -s.gain * s.lp;
+    float bridgeRefl = m.bridge ? finiteSample(m.bridge->back) : -s.gain * s.lp;
     if (m.incident) {
         *m.incident = s.lp;
         s.bridgeLoad = snap0(s.bridgeLoad + s.bridgeRate * (m.returning - s.bridgeLoad));
@@ -523,7 +523,7 @@ float tick(Mem m, float pm) {
     const float pull = grip > 0 || (s.pressure <= 0 && s.force > 0 && s.envT <= 0) ? s.rub.pull(want, grip, s.sliding) : 0.f;
     // The Room player can deliberately overload the bow. Do not
     // have the ear relieve that pressure as soon as a slip is missed.
-    if (!(s.deeds && s.normal > 1) && s.envT > 0 && s.force > 0 && std::abs(drawn) > .02f && s.ear.hear(s.sliding && !slid, s.sliding, s.neck + 3, s.own) == bow::Listener::Fast) s.caught = false;
+    if (!(s.deeds && s.normal > 1.05f) && s.envT > 0 && s.force > 0 && std::abs(drawn) > .02f && s.ear.hear(s.sliding && !slid, s.sliding, s.neck + 3, s.own) == bow::Listener::Fast) s.caught = false;
     // Sliding warms the rosin, which holds less until it cools (Smith and Woodhouse).
     const float work = clip(4 * std::abs((want - pull) * pull), 0, 1);
     s.heat = snap0(s.heat + (work - s.heat) * s.smoothing * (work > s.heat ? 1.6f : .19f));

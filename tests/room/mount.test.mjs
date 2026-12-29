@@ -119,6 +119,7 @@ class StubEl {
   get clientWidth() { return this._w; }
   get clientHeight() { return this._h; }
   getBoundingClientRect() { return { left: 0, top: 0, width: this._w, height: this._h, right: this._w, bottom: this._h }; }
+  removeAttribute(k) { this.attrs.delete(k); }
   setAttribute(k, v) { this.attrs.set(k, String(v)); if (k === 'class') this.className = String(v); if (k.startsWith('data-')) this.dataset[k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = String(v); }
   removeAttribute(k) { this.attrs.delete(k); }
   getAttribute(k) { return this.attrs.get(k) ?? null; }
@@ -229,6 +230,8 @@ Object.assign(w, {
 
 const LOAD_ORDER = [
   'ui/kit/plain.js',
+  'ui/kit/lettering.js',
+  'ui/kit/display.js',
   'ui/music-labels.js',
   'ui/tape-studio.js',
   'ui/tape-stuffs.js',
@@ -336,6 +339,65 @@ const Tray = w.S88HudTray;
 const Panel = w.S88HudPanel;
 const Choice = w.S88HudChoice;
 const Hud = w.S88RoomHud;
+
+// Step frames until the room truly rests (no room.draw() / gl.clear() across 3 consecutive frames)
+function restLoop() {
+  let stillFrames = 0;
+  for (let i = 0; i < 240 && stillFrames < 3; ++i) {
+    const before = gl._clears;
+    nowMs += 40;
+    const fns = rafQueue.splice(0);
+    for (const fn of fns) fn(nowMs);
+    if (gl._clears === before) stillFrames++;
+    else stillFrames = 0;
+  }
+  assert(stillFrames >= 3, 'loop failed to come to rest (room.draw kept running)');
+}
+
+function stepOneDrawCheck(label, action) {
+  restLoop();
+  const before = gl._clears;
+  action();
+  nowMs += 17;
+  const fns = rafQueue.splice(0);
+  for (const fn of fns) fn(nowMs);
+  assert(gl._clears > before, `Round 9 loop test (${label}): no WebGL draw followed interaction after rest!`);
+}
+
+// Use --looper to isolate the two camera paths and the stopped transport.
+if (process.argv.includes('--looper')) {
+  for (const file of ['room/synth-look-panel','room/synth-look-parts','room/synth-look',
+    'room/synth-look-console','room/desk','table/things/looper/look']) {
+    vm.runInThisContext(readFileSync('ui/'+file+'.js','utf8'),{filename:file});
+  }
+  const {room,stand} = w.S88Table.page;
+  resizeRoot(stageEl,844,390);
+  stepFrames(4);
+  for (const kind of ['looper','in']) {
+    assert(C.exec('room.add',{kind}));
+    const t = A.tabletop().things.at(-1);
+    assert(C.exec('room.look',{slot:t.slot,at:'near'}));
+    const g = room.state.goal;
+    assert(g && [g.x,g.y,g.h,g.d].every(Number.isFinite),kind+' has a finite camera goal');
+    assert(room.state.guests.all().some(q=>q.id==='g'+t.slot));
+    stepFrames(65);
+    if (kind==='looper') {
+      const panel = w.S88RoomDesk.entryOf(t,room).panel;
+      for (const q of panel.controls) {
+        const xy = room.at(stand.spot(t.slot,w.S88RoomSeq.point(q.x,q.z,.5)));
+        assert(xy[0]>0 && xy[0]<844 && xy[1]>56 && xy[1]<390,q.label);
+        const hit = w.S88RoomHand.panelAt(A.tabletop(),stand,room,xy,true);
+        assert.equal(hit?.q.p,q,q.label);
+      }
+      const loop = M.looper.loops[0];
+      stepOneDrawCheck('loop level with transport stopped',()=>{ loop.level -= 1; });
+    }
+  }
+  w.S88Table.stop();
+  console.log('Same-frame look, landscape controls and stopped redraw passed');
+  process.exit(0);
+}
+
 
 {
   // Open 6-token ring on the piano and verify 6 DISTINCT badge textures are bound & drawn!
@@ -974,30 +1036,6 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   resizeRoot(stageEl, 1440, 900);
   C.exec('room.use', { preset: 'piano-prepared' });
   stepFrames(35); // finish assembly & camera settle
-
-  // Step frames until the room truly rests (no room.draw() / gl.clear() across 3 consecutive frames)
-  function restLoop() {
-    let stillFrames = 0;
-    for (let i = 0; i < 240 && stillFrames < 3; ++i) {
-      const before = gl._clears;
-      nowMs += 40;
-      const fns = rafQueue.splice(0);
-      for (const fn of fns) fn(nowMs);
-      if (gl._clears === before) stillFrames++;
-      else stillFrames = 0;
-    }
-    assert(stillFrames >= 3, 'loop failed to come to rest (room.draw kept running)');
-  }
-
-  function stepOneDrawCheck(label, action) {
-    restLoop();
-    const before = gl._clears;
-    action();
-    nowMs += 17;
-    const fns = rafQueue.splice(0);
-    for (const fn of fns) fn(nowMs);
-    assert(gl._clears > before, `Round 9 loop test (${label}): no WebGL draw followed interaction after rest!`);
-  }
 
   // Focus, pointer picking and drawing must share one placement check per
   // visible cell. Checking off-screen synths and machines can stall the room.

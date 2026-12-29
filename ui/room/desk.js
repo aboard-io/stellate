@@ -225,6 +225,13 @@ function paths(p) {
 
 // Only changes to the arrangement of the controls need a new face.
 const laid = new Map(), focus = new Map();
+// A phone and a desktop can show different strips of the same cabinet.
+const decks = new WeakMap();
+function deck(room) {
+  if (!decks.has(room)) decks.set(room,{laid:new Map(),banks:new Map()});
+  return decks.get(room);
+}
+const entryOf = (t,room) => (room && t.kind==='looper' ? deck(room).laid : laid).get(t.slot);
 function layout(s) {
   const row = q => [q.name,mixer.records?.(q),q.playsInto,q.mode,q.inserts?.map(x => x?.type)];
   return JSON.stringify([s.tracks.map(row),s.buses?.map(b =>
@@ -321,8 +328,8 @@ function look(kind) {
     }
   };
 }
-function under(t,line,touch,unit,aim = false) {
-  const entry = laid.get(t.slot);
+function under(t,line,touch,unit,aim = false,room = null) {
+  const entry = entryOf(t,room);
   if (!line || !entry || (!t.seq && entry.song !== M.song)) return null;
   const l = entry.body.lies, c = Math.cos(l.roll), s = Math.sin(l.roll);
   const { from:f, dir:d } = line, fall = d[1]*c+d[2]*s;
@@ -337,6 +344,7 @@ function under(t,line,touch,unit,aim = false) {
     const pad = touch ? 22*distance/unit : 0;
     if (u>0 && Math.abs(f[0]+u*d[0])<=Math.max(7.5,pad) &&
         Math.abs(f[2]+u*d[2]-42)<=Math.max(11,pad)) {
+      if (unit/distance + 1e-6 < (touch ? 9 : 4)) return {far:distance,px:unit/distance,zoom:true};
       const q = l.controls.find(q=>q.pedal);
       return {part:q,p:q,far:distance,px:unit/distance};
     }
@@ -344,14 +352,21 @@ function under(t,line,touch,unit,aim = false) {
   if (far < 0 || Math.abs(x) > l.wide/2) return null;
   if (t.kind === 'looper') {
     if (z < -25 || z > 29) return null;
+    // The near view fits a 55 cm plate between the HUD and the bottom
+    // margin. Allow for perspective at its far corners on a short screen.
+    const height = room?.state.h || Infinity;
+    const minimum = touch ? Math.min(9,Math.max(3,(height-72)/65)) : 4;
+    const pad = touch ? (22+1e-6)/Math.max(minimum,px) : 0;
+    let best = null, least = Infinity;
     for (const q of l.controls) {
-      const pad = touch ? (22+1e-6)/Math.max(9,px) : 0;
-      if (Math.abs(x-q.x)>Math.max(pad,q.width/2 || q.r) ||
-          Math.abs(z-q.z)>Math.max(pad,q.r+(q.travel || 0)/2)) continue;
-      if (px + 1e-6 < (touch ? 9 : 4)) return {far,px,zoom:true};
-      return {part:q,p:q,far,px};
+      const w = q.width/2 || q.r, h = q.r+(q.travel || 0)/2;
+      const dx = x-q.x, dz = z-q.z;
+      if (Math.abs(dx)>Math.max(pad,w) || Math.abs(dz)>Math.max(pad,h)) continue;
+      if (px + 1e-6 < minimum) return {far,px,zoom:true};
+      const dist = W.S88RoomHand.score(dx,dz,w,h,px,touch);
+      if (dist < least) { least = dist; best = {part:q,p:q,far,px}; }
     }
-    return null;
+    return best;
   }
   const desk = !!entry.strips;
   if (Math.abs(z) > (t.seq ? 25 : desk ? 35 : 73)) return null;
@@ -385,5 +400,5 @@ function under(t,line,touch,unit,aim = false) {
   }
   return best;
 }
-W.S88RoomDesk = { laid, focus, paths, look, under, board, panel, level, colours, red, gold, green, milk };
+W.S88RoomDesk = { laid, deck, entryOf, focus, paths, look, under, board, panel, level, colours, red, gold, green, milk };
 })(window);

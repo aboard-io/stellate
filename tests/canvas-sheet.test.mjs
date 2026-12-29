@@ -69,6 +69,11 @@ window.S88HandSheet.mount(el,{selectedTrack:()=>0});
 await new Promise(resolve=>setImmediate(resolve)); resize();
 const byClass=cls=>el.find(x=>x.class===cls), byKey=k=>el.find(x=>x.dataset.k===k);
 const sheet=byClass('hs-sheet');
+test('the sheet writes directly to clips',()=>{
+  assert(!byKey('save'));
+  assert(!C.get('chalk.save'));
+  assert(K.saved(M.song,0));
+});
 const fire=(node,type,props={})=>node.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{pointerId:5,clientX:80,clientY:78,pointerType:'mouse',button:0,...props}));
 test('500 marks, Paper and ten stationary-view frames',()=>{
   playing=true; frame(0); counts={};

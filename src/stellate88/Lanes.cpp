@@ -126,9 +126,17 @@ void laneWrite(Song& s, const LanePlace& p, float v) {
     case LK_PARAM: paramToSong(s, p.f, v); return;
     case LK_MIX: applyMixField(s, p.f, p.a, p.b, p.c, v); return;
     case LK_SOUND: turnPut(s, keyOf(p), v); return;
-    case LK_NOTE: if (Patch* q = soundOf(s, p)) q->note = std::clamp(int(std::lround(v)), 0, 127); return;
-    case LK_GRIT: if (Patch* q = soundOf(s, p)) q->grit = std::clamp(int(std::lround(v)), 0, 127); return;
-    default: if (float* q = placeOf(s, p)) *q = v;
+    case LK_NOTE: case LK_GRIT:
+        if (Patch* q = soundOf(s, p)) {
+            (p.kind == LK_NOTE ? q->note : q->grit) = std::clamp(int(std::lround(v)), 0, 127);
+            ++q->turns;
+        }
+        return;
+    default:
+        if (float* q = placeOf(s, p)) {
+            *q = v;
+            if (p.kind == LK_GLIDE || p.kind == LK_OP_DECAY) ++soundOf(s, p)->turns;
+        }
     }
 }
 
@@ -227,7 +235,7 @@ void LaneRun::adopt(Song& s, const std::vector<LanePlace>& hands, bool another) 
         r = {};
         r.id = l.id;
         for (size_t k = 0; k < l.ways.size(); ++k) { laneRead(s, l.ways[k].to, r.rest[k]); r.now[k] = r.rest[k]; }
-        if (!another) for (int o = 0; o < had; ++o) if (was[o].id == l.id) { r.taken = was[o].taken; if (on >> o & 1) going |= 1ull << i; }
+        if (!another && !l.ways.empty()) for (int o = 0; o < had; ++o) if (was[o].id == l.id) { r.taken = was[o].taken; if (on >> o & 1) going |= 1ull << i; }
     }
     on = going;
     left = 0;
@@ -248,7 +256,7 @@ void LaneRun::hand(Song& s, const LanePlace& p, float v) {
     }
 }
 
-void LaneRun::step(Song& s, bool playing, double bar, int n, double sr) {
+void LaneRun::step(Song& s, bool playing, double bar, int n, double sr, bool turned) {
     begins = false;
     if (many == 0) return;
     const bool here = playing && bar >= 0;
@@ -270,7 +278,8 @@ void LaneRun::step(Song& s, bool playing, double bar, int n, double sr) {
             const bool first = !(on >> i & 1);
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: what stands is not written again
-            if (!first && r.said && x == value[i]) continue;
+            // A hand ramp can still write after a quick Stop/Play.
+            if (!turned && !first && r.said && x == value[i]) continue;
 #pragma clang diagnostic pop
             on |= 1ull << i;
             value[i] = x;
@@ -295,6 +304,6 @@ void LaneRun::step(Song& s, bool playing, double bar, int n, double sr) {
     }
     if (here && !went) begins = moved == 0 && on != 0;
     went = here;
-    if (!playing) for (int i = 0; i < many; ++i) runs[i].taken = false; // (a hand has it until it stops)
+    if (!playing) releaseHands(); // (a hand has it until it stops)
 }
 } // namespace s88

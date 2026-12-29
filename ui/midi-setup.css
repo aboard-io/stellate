@@ -27,7 +27,8 @@
 .midi-setup .ms-body { overflow-y: auto; padding: 16px; overscroll-behavior: contain }
 .midi-setup section { padding: 12px; border-radius: 8px; background: var(--pl-face) }
 .midi-setup p { margin: 0; color: var(--pl-soft) }
-.midi-setup p:empty { display: none }
+.midi-setup .ms-controls { display: contents }
+.midi-setup [role=status]:empty { position: absolute }
 .midi-setup .ms-row > b { flex: 1 1 100px }
 .midi-setup .pl-seg { flex-wrap: wrap }
 .midi-setup .pl-seg button { flex: 1 1 auto; padding-inline: 9px }

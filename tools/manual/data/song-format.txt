@@ -413,7 +413,7 @@ down = The steps used on the way down, from 1. Empty is all
 
 ### Chalk
 
-What a hand drew. The notes are worked out from it, the lock, the chords and the tempo, and **Save to grid** writes them in clips. The engine does not read it.
+Each mark writes notes into clips using the track’s lock and the song’s chords. The engine plays those notes.
 
 @@ tracks.[].chalk
 how = `slide` bends one note along a line, `keys` strikes a note for each line of the paper

@@ -15,10 +15,12 @@ const BLACK = [1, 3, 6, 8, 10];
 const newNote = (/** @type {number} */ s, /** @type {number} */ n, /** @type {Partial<Note>} */ o = {}) => Object.assign({ s, n, l: 1, v: 100, p: 100, c: 0, r: 1, o: 0, g: 0, a: 0 }, o);
 // (a drawn note's own fields, where a script or a paste gives them, kept to the schema's ranges: its length and level,
 // chance, condition, ratchet, offset, slide, accent, release and flam; the rest at newNote's)
-const NOTE_RANGE = /** @type {Record<string, [number, number, boolean]>} */ ({ l: [0.01, 256, false], v: [1, 127, true], p: [0, 100, true], c: [0, 5, true], r: [1, 8, true], o: [-100, 100, false], g: [0, 1, true], a: [0, 1, true], rv: [0, 127, true], f: [0, 60, true], j: [0, 15, true] });
+const NOTE_RANGE = /** @type {Record<string, [number, number, boolean]>} */ ({ l: [0.01, 256, false], v: [1, 127, true], p: [0, 100, true], c: [0, 5, true], r: [1, 8, true], o: [-100, 100, false], g: [0, 1, true], a: [0, 1, true], rv: [0, 127, true], f: [0, 60, true], j: [0, 15, true], vc: [1, 4, true], sp: [-2, 2, true], fi: [0, 5, true] });
 const noteFields = (/** @type {Partial<Note>} */ n) => {
   /** @type {Record<string, any>} */ const o = {}; for (const [k, [lo, hi, whole]] of Object.entries(NOTE_RANGE)) { const x = /** @type {any} */ (n)[k];
   if (typeof x === 'number' && isFinite(x)) o[k] = Math.max(lo, Math.min(hi, whole ? Math.round(x) : x)); }
+  const tup = /** @type {any} */ (n).tup;
+  if (Array.isArray(tup) && tup.length >= 2 && tup.length <= 3 && tup.every((/** @type {any} */ x) => Number.isFinite(x))) o.tup = tup.map((/** @type {number} */ x) => Math.max(1, Math.min(16, Math.round(x))));
   // (and its words, where it has them: the syllable, its own sounds, how early its consonants start; the schema's lengths)
   if (typeof n.w === 'string' && n.w) o.w = n.w.slice(0, 24);
   if (typeof n.ph === 'string' && n.ph) o.ph = n.ph.slice(0, 64);
@@ -562,10 +564,17 @@ A.noteDefs([
     } },
   { id: 'notes.svg', args: {}, label: 'SAVE SVG', short: 'SVG', icon: 'dup', requires: ['!drum'], tip: 'Save this pattern as a drawn score, an SVG file', gen: () => null,
     run: c => {
+      const Eng = /** @type {any} */ (window).S88ScoreEngrave;
       const Abc = /** @type {any} */ (window).S88Abc;
-      if (!Abc || !Host.exportFile) return;
-      const text = Abc.patternToAbc(c.pat, { bpm: c.s.bpm || 120, key: c.s.key || 0, minor: String(c.s.scale || '').toLowerCase().includes('min') || Number(c.s.scale) === 1 });
-      const svg = Abc.svgFile(text, { width: 900 });
+      if ((!Eng && !Abc) || !Host.exportFile) return;
+      let svg = '';
+      if (Eng && Eng.renderPattern) {
+        const res = Eng.renderPattern(c.s, c.t, c.p, { width: 900 });
+        svg = res ? res.svg : '';
+      } else if (Abc) {
+        const text = Abc.patternToAbc(c.pat, { bpm: c.s.bpm || 120, key: c.s.key || 0, minor: String(c.s.scale || '').toLowerCase().includes('min') || Number(c.s.scale) === 1 });
+        svg = Abc.svgFile(text, { width: 900 });
+      }
       if (!svg) return;
       let bin = ''; for (const b of new TextEncoder().encode(svg)) bin += String.fromCharCode(b);
       Host.exportFile((c.pat.name || 'score').replace(/[^a-z0-9_-]/gi, '_') + '.svg', btoa(bin), 'image/svg+xml');

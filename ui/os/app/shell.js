@@ -42,11 +42,11 @@ A.padMix = (tr,k) => {
 const drumTracks = (/** @type {Song} */ s) => s.tracks.map((t, i) => t.mode === 3 ? i : -1).filter(i => i >= 0);
 // ---- the kinds of track there are to add, each with the sound it starts from
 const startLfos = () => [{}, { shape: 7 }, {}].map(o => M.lfo(Object.assign({ div: M.LFO_DIVS.indexOf('1/4') }, o)));
-/** @type {Record<string, { tip: string, make: (s: Song, n: number) => any }>} */
+/** @type {Record<string, { tip: string, make: (s: Song) => any }>} */
 const KINDS = {
-  KEYS: { tip: 'a grand piano', make: (s, n) => ({ name: 'TRACK ' + n, mode: 0, level: 80, patch: M.patch({ name: 'GRAND PIANO', algo: 0, lfo: startLfos() }) }) },
-  DRUMS: { tip: 'the drum kit the song has, or eight pads', make: (s, n) => { const has = s.tracks.find(t => t.mode === 3 && t.kit); return Object.assign({ name: 'DRUMS ' + n, mode: 3, level: 90 }, has ? { kit: A.clone(has.kit) } : {}); } },
-  VOICE: { tip: 'a singer, and words to sing', make: (s, n) => ({ name: 'VOX-ML ' + n, mode: 0, level: 84, patch: M.patch({ name: 'VOX-ML ' + n, algo: 11, filter: 0, cut: 127, width: 40, lfo: startLfos(),
+  KEYS: { tip: 'a grand piano', make: s => ({ name: 'Grand piano', mode: 0, level: 80, patch: M.patch({ name: 'GRAND PIANO', algo: 0, lfo: startLfos() }) }) },
+  DRUMS: { tip: 'the drum kit the song has, or eight pads', make: s => { const has = s.tracks.find(t => t.mode === 3 && t.kit); return Object.assign({ name: 'Drums', mode: 3, level: 90 }, has ? { kit: A.clone(has.kit) } : {}); } },
+  VOICE: { tip: 'a singer, and words to sing', make: s => ({ name: 'Singer', mode: 0, level: 84, patch: M.patch({ name: 'Singer', algo: 11, filter: 0, cut: 127, width: 40, lfo: startLfos(),
     ops: [M.op({ type: 'VOICE', engine: 4, voiceType: 1, style: 1, choir: 1, level: 100, diction: 78, effort: 60, singRing: 24, env: { a: 10, d: 400, s: 88, r: 280 } })] }) }) },
 };
 // Physical placement needs floor space. Arrange only needs a free track.
@@ -150,7 +150,7 @@ C.defs('global', [
   { id: 'transport.fill', args: { on: 'bool' }, label: 'FILL', icon: 'fill', on: () => !!M.fill, tip: 'Hold to play the fill steps', gen: (c, r) => ({ on: r() < 0.5 }), run: (c, a) => { M.fill = !!a.on; } },
   { id: 'file.rename', args: {}, label: 'RENAME…', icon: 'rename', tip: 'Rename the song', prompt: { title: 'RENAME SONG', text: "The song's name:", value: c => c.s.name || 'SONG', max: 20 }, gen: (c, r) => ({ value: 'NAME ' + Math.floor(r() * 9) }), run: (c, a) => [O.set(['name'], a.value)] },
   // files made from the song: one command, whatever asks (a dialog, the REPL's words, a script). The page that can render lends its hands (A.exporter)
-  { id: 'song.export', args: { mix: 'bool?', stems: 'bool?', stemsThroughMaster: 'bool?', bext: 'bool?', als: 'bool?', abl: 'bool?', dawproject: 'bool?', midi: 'str?', musicxml: 'str?', split: 'bool?', disk: 'bool?', project: 'bool?', score: 'bool?', format: 'str?', rate: 'int?', range: 'str?', from: 'int?', to: 'int?', tail: 'num?' }, label: 'EXPORT', icon: 'export', tip: 'Make files of the song: the mix, a stem for each track, the notes as MIDI or MusicXML (played or written; split: a MIDI file for each track too), a floppy (disk: a picture with the song in it), the open score (score: a drawing), or the song itself (project)',
+  { id: 'song.export', args: { mix: 'bool?', stems: 'bool?', stemsThroughMaster: 'bool?', bext: 'bool?', als: 'bool?', abl: 'bool?', dawproject: 'bool?', midi: 'str?', musicxml: 'str?', mxl: 'bool?', split: 'bool?', disk: 'bool?', project: 'bool?', score: 'bool?', format: 'str?', rate: 'int?', range: 'str?', from: 'int?', to: 'int?', tail: 'num?' }, label: 'EXPORT', icon: 'export', tip: 'Make files of the song: the mix, a stem for each track, the notes as MIDI or MusicXML (played or written; split: a MIDI file for each track too), a floppy (disk: a picture with the song in it), the open score (score: a drawing), or the song itself (project)',
     screen: 'The sound is rendered beside a page and saved by it; the MIDI and the floppy too', when: (c, a) => a.score ? !!A.songFile : a.disk || a.project ? true : !A.exporter && A.noteFile && A.noteFile.can(a) ? true : !!A.exporter && !A.exporter.plan(a).error, whyNot: (c, a) => A.exporter ? String(A.exporter.plan(a).error || '') : 'Nothing here can render a song', gen: () => ({ disk: true }),
     run: (c, a) => { if (a.disk || a.project || a.score) return A.songFile ? A.songFile(a.disk ? 'disk' : a.score ? 'score' : 'project').then(f => { if (f) Host.download(f.name, f.bytes, f.mime); return !!f; }) : A.exportSong(); return A.exporter ? A.exporter.run(a) : A.noteFile && A.noteFile.can(a) ? A.noteFile.save(a) : false; } },
   { id: 'song.exportStop', args: {}, label: 'STOP THE EXPORT', icon: 'stop', tip: 'Give up the export under way', when: () => !!(A.exporter && A.exporter.busy()), whyNot: 'Nothing is being exported', gen: () => null, walk: 'an export under way, on a page', run: () => { if (A.exporter) A.exporter.stop(); } },
@@ -204,12 +204,20 @@ C.defs('global', [
   { id: 'track.add', args: { mode: 'int?', kind: 'str?', apart: 'bool?', name: 'str?' }, whyNot: (c, a) => (a.kind && !KINDS[a.kind] ? 'A track is one of ' + Object.keys(KINDS).join(', ') : 'The song has all ' + A.maxTracks() + ' tracks. Remove one first'),
     label: (c, a) => (a.kind ? 'ADD ' + a.kind : ['POLY', 'MONO', '', 'DRUM', 'AUDIO'][a.mode || 0]) + ' TRACK', icon: (c, a) => ['mPOLY', 'mMONO', 'mMONO', 'mDRUMS', 'mAUDIO'][a.kind === 'DRUMS' ? 3 : a.mode || 0], requires: ['tracks.room'], when: (c, a) => (!a.kind || !!KINDS[a.kind]),
     tip: (c, a) => a.kind ? 'A new track: ' + KINDS[a.kind]?.tip : ['Chords and pads, up to eight voices', 'One note at a time, with glide', '', 'Eight drum pads', 'Recordings, as clips on the bars'][a.mode || 0], gen: (c, r) => ({ mode: [0, 1, 3, 4][Math.floor(r() * 4)] }),
-    run: (c, a) => { const n = c.s.tracks.length + 1; A.addTrack({ ...(a.kind ? KINDS[a.kind].make(c.s, n) : { name: ['POLY ', 'MONO ', '', 'DRUMS ', 'AUDIO '][a.mode || 0] + n, mode: a.mode || 0, ...(a.mode === 4 ? { clips: [] } : {}) }), ...(a.name ? { name: String(a.name).slice(0, 24) } : {}) }, { label: C.labelOf('track.add', a), apart: a.apart }); } },
+    run: (c, a) => {
+      const mode = a.mode || 0;
+      const track = a.kind ? KINDS[a.kind].make(c.s) : {
+        name: ['Synth', 'Bass', 'Synth', 'Drums', 'Audio'][mode], mode,
+        ...(mode === 4 ? { clips: [] } : {})
+      };
+      if (a.name) track.name = String(a.name).slice(0,24);
+      A.addTrack(track, { label:C.labelOf('track.add',a), apart:a.apart });
+    } },
   { id: 'track.addPreset', args: { kind: 'str', name: 'str', as: 'str?' }, whyNot: 'The song has all ' + A.maxTracks() + ' tracks. Remove one first', label: (c, a) => a.name || 'FROM A PRESET', icon: (c, a) => a.kind === 'kit' ? 'mDRUMS' : 'mPOLY', requires: ['tracks.room'], tip: (c, a) => 'A track playing ' + (a.name || 'a preset'),
     gen: (c, r) => { const k = (L.presets.kits || []).filter(p => p.kit); return k.length ? { kind: 'kit', name: k[Math.floor(r() * k.length)].name } : null; },
     run: (c, a) => {
       const all = a.kind === 'kit' ? (L.presets.kits || []) : (L.presets.patches || []), p = window.S88Library.named(all, a.name); if (!p) return;
-      const name = (a.as || p.name).slice(0, 24); // (as: what the track is called)
+      const name = (a.as || p.name.replace(/, (sampled|model|sung)$/i,'')).slice(0,24); // (as: what the track is called)
       if (a.kind === 'kit') A.addTrack({ name, mode: 3, kit: /** @type {Init[]} */ (p.kit).map((q, k) => M.patch(Object.assign({ note: 36 + k }, A.clone(q)))) });
       else { const mono = /^(Bass|Woodwind)$/i.test(String(p.cat)) || /^Lead$/i.test(String(p.group || p.cat)); A.addTrack({ name, mode: mono ? 1 : 0, patch: L.patchFrom(p) }); }
     } },

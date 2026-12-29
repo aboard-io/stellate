@@ -50,7 +50,9 @@ A.printSource = (s,t) => {
   tracks[t] = { ...tr, ...(tr.place && !around(s,t) ? { place:undefined } : {}), freeze:undefined, mute:0, solo:0, level:100, pan:0, vca:0, out:0,
     patterns:lanes(tr,false) };
   const buses = s.buses?.map(g => g.solo ? { ...g, solo:0 } : g);
-  return { ...s, stage:undefined, tracks:tracks.map(x => x.solo ? { ...x, solo:0 } : x),
+  // The cabinet plays the song's live loops, even after the Room is frozen.
+  const room = tr.host?.id === 'tabletop';
+  return { ...s, ...(room ? { loops:undefined, loss:undefined } : {}), stage:undefined, tracks:tracks.map(x => x.solo ? { ...x, solo:0 } : x),
     ...(buses ? { buses } : {}),
     automation:(s.automation || []).filter(l => !belongs(l,t) || !mixer(l)) };
 };
@@ -119,10 +121,16 @@ function body(s,tr) {
   const {mics,walk,room,cloth,gestures,strings,cables} =
     s.tracks.find(x => x.host?.id === 'tabletop').host.state;
   const touches = q => q[0] === slot || q[2] === slot;
-  const hands = s.tracks.filter(x => x !== tr && (x.stands === slot ||
-    (x.host?.id === 'stand' && x.host.state.slot === slot))).map(x => x.patterns);
-  return {thing,mics,walk,room,cloth,hands,gestures:gestures?.filter(q => q[0] === slot) || [],
-    strings:strings?.filter(touches) || [],cables:cables?.filter(touches) || []};
+  const ties = strings?.filter(touches) || [], leads = cables?.filter(touches) || [];
+  const linked = new Set([...ties,...leads].map(q => q[0] === slot ? q[2] : q[0]));
+  const sources = [...linked].map(k => bodies.get(s).get(k));
+  const hands = s.tracks.flatMap((x,t) => {
+    if (x === tr || (x.stands !== slot &&
+        !(x.host?.id === 'stand' && x.host.state.slot === slot))) return [];
+    return [{patterns:x.patterns,mix:mixOf(x),timeline:timelineOf(s,t),lanes:allAuto(s,t)}];
+  });
+  return {thing,mics,walk,room,cloth,hands,sources,strings:ties,cables:leads,
+    gestures:gestures?.filter(q => q[0] === slot || linked.has(q[0])) || []};
 }
 function sourceChanged(before,s,t,prev = t) {
   const tr = s.tracks[t], was = before.tracks[prev];

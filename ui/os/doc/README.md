@@ -57,7 +57,9 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
 - **`S88ChordMove`**: a hand changes a chord and the notes that are written by hand go along, in the note editor; those that fit it already stay.
 - **`S88ScoreFollow`**: a score's phrases, tune, swells and tempo go with its sections and tracks, whatever moves them.
 - **`S88MidiFile`**: that score as a Standard MIDI File: `read(bytes, name)`, `write(score)`, `split(score)`.
-- **`S88MusicXml`**: that score as MusicXML: `open(bytes, name)` (an .mxl too), `read(text)`, `write(score)`.
+- **`S88Zip`**: zero-dependency pure-JS ZIP reader/writer (stored sync + deflate-raw async, CRC32 verified) used by `.mxl` and `.dawproject`.
+- **`S88MusicXml`**: that score as MusicXML: `open(bytes, name)` (an .mxl too), `read(text)`, `write(score)`, `writeMxl(score)`, `writeMxlSync(score)`.
+- **`S88ScoreEngrave`**: pure vector MusicXML-aligned SVG score engraver (zero ABC / zero `abc2svg`): `engrave(scoreDoc, opts)` (returning `{ svg, sig, sigWidth, width, height, staves, staffBoxes, bars, marks, ties, hits, geom }`), `engraveWindow(staves, bars)`, `renderPattern(song, t, p, opts)`, `svgFile(scoreDoc, opts)`.
 - **`S88ScoreWindow`**: some bars of a score engraved alone, for a page that draws only what is seen: `engrave(staves, bars)`, `weigh(staves, bars)`; `halves(notes)` for a piano's two hands, `fingers(notes, left)` worked out.
 
 ## Files
@@ -81,7 +83,10 @@ engine as values. Nothing else edits the song. `src/stellate88/Fold.cpp` mirrors
 - `score-marks.js`
 - `score-follow.js`
 - `chord-move.js`
+- `zip.js`
 - `musicxml.js`
+- `score-engrave.js`
+- `score-window.js`
 
 Uses: engine (its tables) and music. The kernel calls up to no page: where a page's logic is needed, it offers a hook.
 It is strictly type-checked (`tsconfig.json`). Its shapes are in `ui/types/kernel.d.ts`.
