@@ -548,6 +548,21 @@ const Spec& specOf(int model) { return override_ ? *override_ : SPECS[model]; }
 const Spec& specOf(int model) { return SPECS[std::clamp(model, 0, NSPEC - 1)]; }
 #endif
 
+void freeModes(kind::Mem m, int n, float* cr, float* ci, float* gain) {
+    const auto& v = voiceOf(m);
+    float peak = 1.e-9f;
+    for (int k = 0; k < n; ++k) {
+        cr[k] = ci[k] = gain[k] = 0;
+        if (k == n-1 && v.tOut != 0) {
+            cr[k] = v.tcr; ci[k] = v.tci; gain[k] = v.tOut;
+        } else if (k < v.n) {
+            cr[k] = v.cr[k]; ci[k] = v.ci[k];
+            gain[k] = v.out[k]*v.w[k]/float(v.sr);
+        }
+        peak = std::max(peak,std::fabs(gain[k]));
+    }
+    for (int k = 0; k < n; ++k) gain[k] /= peak;
+}
 } // namespace struckkeys
 
 namespace kind {

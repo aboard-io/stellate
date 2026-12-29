@@ -51,8 +51,8 @@ class Marimba : public Thing {
             return im;
         }
     } slabs[BARS];
-    struct Due { int wait = -1; int8_t bar = 0; float c = 0, s = 0, kick = 0; } due[24]; // slabs to be struck later in this step
-    int clatter = 0;
+    struct Due { int wait = -1; int8_t bar = 0; float c = 0, s = 0, kick = 0; } due[BARS]; // slabs to be struck later in this step
+    int clatter = 0, finger = -1;
     void ring(int bar, float c, float s, float kick) { auto& q = slabs[bar]; q.c = c; q.s = s; q.re += kick; clatter = std::max(clatter, int(sr * .6)); }
     void ringAt(int wait, int bar, float c, float s, float kick) {
         if (wait > 0) for (Due& d : due) if (d.wait < 0) { d = { wait, int8_t(bar), c, s, kick }; return; }
@@ -120,6 +120,15 @@ class Marimba : public Thing {
         for (int k = 0; k < BARS; ++k) {
             Deeds& d = deeds[size_t(k)];
             float held = 0;
+            if ((clatter || !bars.still()) && w.thrown() && !bare(k) && !b.rack) {
+                const Vec centre {lies(k).x,middle(k),high(sharp(k))};
+                if (finger == k || padded(w,centre,{broad(k)*.5f,long_(k)*.5f,2})) {
+                    held = 1;
+                    slabs[k].re *= .88f;
+                    slabs[k].im *= .88f;
+                    for (Played::Slot& s : bars.slots) if (s.model && s.what == k) s.goes = true;
+                }
+            }
             d.spots = 0; d.cut = 0; d.shorter = water;
             d.other = {};
             if (const int m = p.of(BAR, k); m >= 0) { // (cut to the same shape, and not tuned again: its tube is still the old bar's)
@@ -243,7 +252,7 @@ public:
     size_t bodySize() const override { return sizeof b; }
     void provision(double rate) override { sr = rate; bars.prepare(rate, 8); deeds.assign(BARS, Deeds {}); std::fill_n(lows, BARS, 1.f); frame.provision(rate, SHAPE, 8); air.provision(rate); wood.prepare(BARS, rate); for (int k = 0; k < BARS; ++k) wood.op[0][k] = 1; wood.count(BARS); for (Rung& q : brass) q.provision(rate, SHEET, 5, true); }
     void reset() override {
-        clatter = 0; turn = 0;
+        clatter = 0; turn = 0; finger = -1;
         for (auto& q : slabs) q = {};
         for (Due& d : due) d = {};
         std::fill_n(lows, BARS, 1.f); std::fill_n(cloth, BARS, 0.f); bars.rest(); frame.rest(); air.rest(); wood.rest(); hums = false; std::fill_n(hung, BARS, -1.f); for (Rung& q : brass) q.rest(); }
@@ -344,6 +353,7 @@ public:
     }
     // part 0 a bar, 1 the frame
     void hand(World& w, Touch what, int part, float at, float how) override {
+        if (what == FINGER) finger = how > 0 ? std::clamp(int(at*BARS),0,BARS-1) : -1;
         if (what != HIT) return;
         if (part == 1) { const uint32_t n = ++b.blows; if (!w.silent) frame.hit(0.2f + 0.7f * how, at, 0.5f, 0, n * 7919u + w.seed); return; }
         strike(w, std::clamp(int(at * BARS), 0, BARS - 1), 0.2f + 0.7f * how, 0.6f, 0.5f);
@@ -386,6 +396,8 @@ public:
             for (int i = 0; i < BARS; ++i) if (!(gone >> i & 1)) {
                 const float share = 1 / (1 + std::fabs(at.x - lies(i).x) / 8);
                 shaken(w, i, q.joules() * share / BARS);
+                if (share <= .35f && heard && w.thrown())
+                    slab(i, .055f * eForce * share);
                 if (share > 0.35f) {
                     if (share > s1) { s2 = s1; best2 = best1; s1 = share; best1 = i; }
                     else if (share > s2) { s2 = share; best2 = i; }
@@ -469,6 +481,7 @@ public:
             float hum[1] = { 0 };
             if (hums || std::fabs(x) > 1e-6f) { hums = true; wood.free(nullptr, 0); const unit::Real e = x; wood.step(&e, 1, hum, 1, false); }
             const float f = 0.2f * frame.tick(at) + 0.3f * air.tick(at, 0.8f * x) + 0.3f * hum[0] + 0.12f * (brass[0].tick(at) + brass[1].tick(at));
+            if (w.thrown()) w.conduct(i,.95f*(l+r) + .36f*f);
             const bool flown = w.flying();
             const auto held = [flown](float z) { if (flown) return z; const float a = std::fabs(z); return a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z); };
             out.l[0][i] = held((l + f) * gain); out.r[0][i] = held((r + f) * gain);

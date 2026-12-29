@@ -101,6 +101,7 @@ test('the two grands break open and the undamped wires die away through the long
     assert(cents.filter(x => x > 50).length > 10);
     assert([...pins].filter(([k, x]) => k % 3 && Math.abs(x - pins.get(k - 1)) > 120).length > 40);
   }
+  assert(!state(e).bodies.some(b => b[2] === 9), 'the castings are still mounted at two seconds');
   const initial = wear(e, 0, 'string').length;
   assert(initial > 0 && wear(e, 1, 'string').length > 0, 'both rails release wires on failure');
   const b = e.render(12);
@@ -109,10 +110,10 @@ test('the two grands break open and the undamped wires die away through the long
     const forms = t.bodies.filter(row => row[1] === i).map(row => row[2]);
     assert.equal(t.damage[i][0], i ? 3 : 4);
     assert(i ? t.things[i][5] && t.things[i][5] !== 7 : t.things[i][5] === 7);
-    // The crushed casting and its wooden case separate. The broken
-    // visitor keeps its plate and drops with the stand below it.
+    // On both frames the timber separates from the casting after
+    // the surviving wires have worked the cracked rail loose.
     const tail = t.bodies.filter(row => row[1] === i && row[2] === 9);
-    assert.deepEqual(tail.map(row => row[14]).sort(), i ? [] : [3, 4]);
+    assert.deepEqual(tail.map(row => row[14]).sort(), [3, 4]);
     const frame = t.bodies.find(row => row[1] === i && row[2] <= -2);
     assert(frame[5] < (i ? 95 : -15), 'the frame came down');
     assert(t.things[i][15] & 0x3ffff);

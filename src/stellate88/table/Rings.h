@@ -349,7 +349,8 @@ public:
         const float amp = 0.72f * std::sqrt(energy) * (energy < 2.f ? jitter : (0.88f + 0.24f * World::some(grain + 17u)));
         const float damp = 1.f + std::min(2.5f, bend * 0.35f);
         const auto strikeFloor = [&](auto& floor) { floor.contact(amp / damp, high, 0.16f, std::min(1.f, 0.4f + 0.08f * std::sqrt(energy)), grain, int(s.when)); };
-        if (thrown) strikeFloor(slab); else strikeFloor(joists);
+        if (thrown) slab.contact(.03f * amp / (damp + amp), high, .16f, 1.f, grain, int(s.when));
+        else strikeFloor(joists);
         bend = std::min(8.f, bend + std::min(2.f, 0.12f * std::sqrt(energy)));
     }
     void loosen(const Strike& s, const Moving& m) {

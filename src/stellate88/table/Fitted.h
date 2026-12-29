@@ -1,6 +1,11 @@
 // SPL supplies the measures. Drive the engine's fitted operators at the Room clock.
 #pragma once
 #include "PartsPlayer.h"
+#include "Strung.h"
+#include "Under.h"
+#include "../StruckKeys.h"
+#include "../Guitar.h"
+#include "../Piano.h"
 #include "../Kinds.h"
 #include "../Built.h"
 #include "../Net.h"
@@ -11,6 +16,8 @@
 namespace s88::tabletop {
 template<class P, class = void> struct HasMutePull : std::false_type {};
 template<class P> struct HasMutePull<P, std::void_t<decltype(P::mutePull)>> : std::true_type {};
+template<class P, class = void> struct Courses : std::false_type {};
+template<class P> struct Courses<P, std::void_t<decltype(P::gauges)>> : std::true_type {};
 template<class P, class = void> struct IsLayer : std::false_type {};
 template<class P> struct IsLayer<P, std::void_t<decltype(P::multiple)>> : std::true_type {};
 template<class P, class = void> struct HasSub : std::false_type {};
@@ -43,6 +50,11 @@ class Fitted<P, std::tuple<>> : public PartsPlayer<std::size(P::voices)> {
     const kind::Model& model = kind::defOf(P::type)->models[P::model];
     struct Box { wood::Voicing wood; wood::State rings; };
     struct Bare {};
+    static constexpr bool strings = Courses<P>::value || P::type == OP_PIANO;
+    static constexpr bool bars = P::type == OP_STRUCK;
+    static constexpr int modes = bars ? 8 : count > 12 ? 4 : 12;
+    std::conditional_t<strings || bars, Strung<count, modes>, Bare> sympathetic;
+    int finger = -1;
     std::conditional_t<bowed, Box, Bare> box;
     int next = 0;
     // Continuous angular travel for a pair of driven rotors and their arm.
@@ -92,6 +104,7 @@ class Fitted<P, std::tuple<>> : public PartsPlayer<std::size(P::voices)> {
     }
 public:
     void provision(double sr) override {
+        if constexpr (strings || bars) sympathetic.provision(sr);
         if constexpr (bowed) wood::make(box.wood, kind::bowedOf(P::model), sr);
         if constexpr (P::type == OP_NET)
             network.use = graph::roomUse(P::net, P::model, sr, int(std::size(voices)));
@@ -104,9 +117,29 @@ public:
             }
             v.op.env = Env(float(P::env[0]), float(P::env[1]), float(P::env[2]), float(P::env[3]));
         }
+        if constexpr (bars) {
+            // Ask the playing model for the modes of every bar and its
+            // resonator. No hammer, envelope or voice allocation on impact.
+            auto& v = voices[0];
+            for (int i = 0; i < count; ++i) {
+                const auto& p = P::voices[i];
+                v.op.damp = float(p.damp); v.op.snap = float(p.snap);
+                kind::Ctl c {};
+                c.op = &v.op; c.sr = sr; c.wave = P::model; c.note = p.note;
+                c.hz = c.key = World::hertz(float(p.note))*p.ratio;
+                c.pos = float(p.x/127); c.posY = float(p.y/127); c.posZ = float(p.z/127);
+                c.held = true; c.vel = .5f;
+                model.start(v.mem(),c);
+                const int j = i*modes;
+                struckkeys::freeModes(v.mem(),modes,sympathetic.cr+j,sympathetic.ci+j,sympathetic.in+j);
+                sympathetic.line[i].hz = -1;
+            }
+        }
         reset();
     }
     void reset() override {
+        finger = -1;
+        if constexpr (strings || bars) sympathetic.rest();
         next = 0;
         if constexpr (rotating) rotation = {};
         if constexpr (P::type == OP_NET)
@@ -177,12 +210,69 @@ public:
         model.block(v.mem(), c);
     }
     void hand(World& w, Touch what, int, float at, float force) override {
+        if constexpr (strings || bars) if (what == FINGER) {
+            finger = force > 0 ? std::clamp(int(count*at),0,count-1) : -1;
+            return;
+        }
         if (what != HIT && what != PLUCK) return;
         const int i = std::clamp(int(at * count), 0, count-1);
         key(w, P::voices[i].note ? P::voices[i].note : 64, force);
         keyUp(b.note, 0);
     }
+    void transmitted(World& w, const Blow& q, float dv) override {
+        if constexpr (strings || bars) {
+            const float at = .5f + w.me().local(q.at).x / w.me().kind->w;
+            for (int i = 0; i < count; ++i) {
+                const auto& p = P::voices[i];
+                if constexpr (bars) {
+                    sympathetic.line[i].reach = .65f*(1-b.wear[i]);
+                    continue;
+                }
+                const double hz = World::hertz(float(p.note))*p.ratio;
+                auto& line = sympathetic.line[i];
+                line.reach = 1-b.wear[i];
+                if constexpr (P::type == OP_GUITAR || P::type == OP_PIANO) {
+                    if (line.hz == hz) continue;
+                    line.hz = hz;
+                    for (int k = 1; k <= modes; ++k) {
+                        double f, loss;
+                        if constexpr (P::type == OP_GUITAR) {
+                            const auto& fit = guitar::profOf(P::model);
+                            const auto course = guitar::courseOf(fit,guitar::placeOf(fit,p.note,0),p.note);
+                            f = hz*guitar::ratioOf(fit,p.note,k);
+                            loss = guitar::openLoss(fit,course,f);
+                        } else {
+                            const auto mode = piano::stringMode(p.note,k,P::model);
+                            f = hz*mode.ratio;
+                            loss = mode.loss;
+                        }
+                        sympathetic.one(i*modes+k-1,f,float(loss),float(loss),0);
+                    }
+                } else if constexpr (Courses<P>::value) {
+                    const float secs = 6*std::sqrt(float(P::gauges[i])*1000)/(1+float(hz)/500);
+                    sympathetic.string(i,hz,1,secs,0,line.reach,{});
+                }
+            }
+            sympathetic.jar(q,dv,at,0);
+        }
+    }
+    void contacts(World& w) {
+        const auto& kind = *w.me().kind;
+        int n = 0;
+        for (int j = 0; j < kind.parts && n < count; ++j) {
+            const auto& solid = kind.solids[j];
+            const auto of = kind.madeOf(j);
+            if (solid.shape != Solid::BOX ||
+                (of != Of::GUT && of != Of::NYLON && of != Of::SPRING_STEEL && of != Of::ALUMINIUM)) continue;
+            const Vec p = solid.centre, size = solid.half + Vec{.7f,.7f,.7f};
+            const bool held = padded(w,p,size,1.5f);
+            sympathetic.contact(n,finger == n ? 100.f : held ? 2.f : 0.f);
+            ++n;
+        }
+        for (; n < count; ++n) sympathetic.contact(n,finger == n ? 100.f : 0.f);
+    }
     bool struck(World& w, const Blow& q) override {
+        if constexpr (strings || bars) if (w.thrown()) return true;
         if (q.with == WRENCH) return false;
         const float at = .5f + w.me().local(q.met.at).x / w.me().kind->w;
         hand(w, HIT, 0, at, std::min(1.f, q.pushes() / 9000));
@@ -192,6 +282,8 @@ public:
         if (w.silent) return;
         bool lifted = false;
         if constexpr (HasHook<P>::value) lifted = w.dial(P::hookDial) > 0.05f;
+        if constexpr (strings || bars)
+            if (sympathetic.driven && ((w.now+w.self)&31) == 0) contacts(w);
         bool held = false;
         for (auto& v : voices) if (v.on) {
             auto& c = v.c;
@@ -228,6 +320,14 @@ public:
     void play(World& w, const Sound&, Sound& out, int n) override {
         static constexpr bool wildHeld = P::type == OP_WILD && (P::model == 3 || P::model == 13 || P::model == 14);
         float dry[STEP] {};
+        if constexpr (strings || bars) if (!sympathetic.quiet()) {
+            float silence[STEP] {}, reply[STEP] {};
+            sympathetic.run(silence,reply,n);
+            for (int i = 0; i < n; ++i) {
+                w.conduct(i,reply[i]);
+                if constexpr (bowed) dry[i] = reply[i];
+            }
+        }
         for (auto& v : voices) if (v.on) {
             // A released bow stops driving. A struck head keeps ringing.
             const bool fade = (bowed || wildHeld) ? !v.c.held : v.age > 5;
@@ -266,6 +366,7 @@ public:
         }
     }
     bool quiet() const override {
+        if constexpr (strings || bars) if (!sympathetic.quiet()) return false;
         for (const auto& v : voices) if (v.on) return false;
         if constexpr (P::type == OP_NET)
             if (auto* side = network.shared()) return !side->sounding();

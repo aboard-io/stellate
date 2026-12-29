@@ -67,6 +67,18 @@ public:
             if (q.tries == 10)
                 for (auto& near : b.more) if (near.tries == 10 && near.joules > 0 && near.key != q.key)
                     near.sharp += .19f / (1 + std::abs(float(near.key) - float(q.key)));
+            // The bridge relaxes locally as each overstressed pin
+            // slides out. Nearby taut courses take up some of its load.
+            if (q.tries == 10 && much > 0) {
+                for (int i = std::max(0,int(q.key)-5); i <= std::min(KEYS-1,int(q.key)+5); ++i) {
+                    auto& k = b.wear.key[i];
+                    for (int j = 0; j < Wear::strings(i+LOW); ++j) {
+                        if ((k.gone >> j & 1) || std::abs(k.cents[j]) < 35) continue;
+                        const int slip = 165 - 14 * std::abs(i - q.key);
+                        k.cents[j] = int16_t(std::clamp(k.cents[j] + (k.cents[j] < -480 ? slip : -slip), -900, 400));
+                    }
+                }
+            }
             const Next a = q; q.joules = 0;
             b.wear.met = a.at; yields(b, a.key, a.lo, a.hi, a.joules, a.tries == 10 ? .4f : a.sharp, a.at, much, ++b.lashes * 7919u, w.silent ? nullptr : &s, a.tries); b.wear.met = -1;
         }
@@ -75,7 +87,7 @@ public:
             const float how = std::sqrt(h.joules);
             const Pose pose = w.bodies->stood(w, w.self);
             const Vec bridge = point(pose, { q.x1, q.y1, 93 });
-            w.knockAt(bridge.x, bridge.y, p.original ? 0.12f : std::min(0.2f, 0.09f * how), w.self);
+            w.knockAt(bridge.x, bridge.y, p.original ? 0.12f : std::min(0.2f, 0.09f * how), w.self, 0, !w.bodies->thrownFrame(w.self));
             // (and what lies on it or near it is thrown up: a coin far, a brick not at all)
             if (!p.original) for (const float u : { 0.2f, 0.5f, 0.8f }) w.bodies->wake(point(pose, { q.x0 + (q.x1 - q.x0) * u, q.y0 + (q.y1 - q.y0) * u, 93 }), 26, 130 * how);
             if (!w.silent) { // (the ends are only seen and heard: they push nothing)
@@ -103,7 +115,9 @@ public:
             [&](float how) { if (!w.silent) s.ruin.tap(s, how); });
         if (!w.silent) s.ruin.cracked(s, b.wear.crack);
         rested(w, p, b);
-        if (((w.now + w.self) & 15) == 0) weighs(w, b);
+        // After plate failure only a loose wire can respond to a
+        // change in resting load. Track those at the pin creep rate.
+        if (((w.now + w.self) & (b.burst ? 127 : 15)) == 0) weighs(w, b);
         for (int i = 0; i < KEYS; ++i) if (b.under[i >> 5] >> (i & 31) & 1) pressed[(LOW + i) >> 5] |= 1u << ((LOW + i) & 31);
     }
     void resume(World& w, const Body& b, prepared::Strings& s) {
@@ -177,7 +191,7 @@ public:
         const float much = often(w), joules = q.joules();
         const uint32_t n = ++b.blows * 7919u + q.n;
         if (q.with == WRENCH) { if (what == PIN || what == STRING) tightens(b, from, q.string, q.twist, std::min(1.f, much), n, heard); return; }
-        w.knockAt(q.at.x, q.at.y, std::min(0.45f, joules / (what == LEG ? 30 : 60)), w.self);
+        w.knockAt(q.at.x, q.at.y, std::min(0.45f, joules / (what == LEG ? 30 : 60)), w.self, 0, !w.bodies->thrownFrame(w.self));
         const int many = std::max(1, to - from + 1);
         const float each = joules / float(many);
         if (what == STRING) for (int k = from; k <= to; ++k) {

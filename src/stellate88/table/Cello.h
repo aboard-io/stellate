@@ -258,11 +258,15 @@ public:
     // The bridge stands on the front: without that the strings hang loose. And the box holds
     // what they pull at: with half of it gone, or its neck off, there is nothing to play.
     void gives(World& w) {
+        // The collision hull sheds boards in groups. Loss of a panel
+        // opens the cavity, but only a local blow can unseat the bridge.
+        if (w.thrown()) return;
         const Form& f = forms::cello::LIST[0];
         if (b.box.off(f, [](Vec at) { return at.y > 0 && std::fabs(at.x) < 7 && at.z > 30 && at.z < 56; }) > .5f) b.fell = true;
         if (b.box.off(f, [](Vec) { return true; }) > .5f) fails(w, {}, BROKEN);
     }
     void fails(World& w, const Blow& q, int) override {
+        if (w.thrown()) return;
         unsigned left = 0;
         for (int s = 0; s < STRINGS; ++s) if (!b.ruin.gone[s]) { b.ruin.gone[s] = 1; left |= 1u << s; }
         b.fell = true;
@@ -321,7 +325,14 @@ public:
         }
         if (b.lost > 0 && (b.lost -= w.dt) <= 0) { b.lost = 0; if (b.note >= 0) { b.scrape = 1; take(w, b.note, b.vel, false); } } // (he has it on the string again, and it bites)
         b.bend *= 1 - 18 * w.dt; b.scrape *= 1 - 9 * w.dt; World::settle(b.bend); World::settle(b.scrape);
-        if ((w.now & 15) == 0) { b.leant = false; lying(w, 60, [&](const Moving& m, const Pose& me) { b.leant = b.leant || covers(*w.bodies, m, me, ALONG[0], ALONG[1]); }); }
+        if ((w.now & 15) == 0) {
+            const Vec bridge {0,ALONG[1].y,FRAME.bridge};
+            b.leant = w.thrown() && point(w.pose(),bridge).z < .8f;
+            lying(w, 60, [&](const Moving& m, const Pose& me) {
+                if (w.thrown() && m.slot == w.self) return;
+                b.leant = b.leant || covers(*w.bodies,m,me,ALONG[0],ALONG[1]);
+            });
+        }
         if (b.leant) for (Voice& v : pizz) if (v.on && v.held) v.held = false;
         if (b.note >= 0 && !b.ruin.gone[b.string] && !(b.lost > 0) && !w.silent && !voice[size_t(b.string)].held) { // (a song that begins in the middle of his note)
             Voice& v = voice[size_t(b.string)];
@@ -357,7 +368,9 @@ public:
             const bool muted = w.dial(D::MUTE) > 0.5f;
             for (int s = 0; s < STRINGS; ++s) { // (what sounds near it: its open strings, but for the one that is bowed and what a finger lies on)
                 const bool gone = b.ruin.gone[s], isHeld = gone || b.leant || rests[s] || (b.note >= 0 && s == b.string);
-                near.string(s, 440 * s88m::exp2(double(float(OPEN[s] - 69) - slack(w, s)) / 12), 1, 3.2f - 0.5f * float(s), (isHeld ? near.STILL : 0.f) + (muted ? 14.f : 0.f), gone ? 0.f : muted ? 0.3f : 1.f, deeds[s]);
+                const float stop = !isHeld ? 0.f :
+                    near.driven && b.leant && !gone && !rests[s] && b.note < 0 ? 1.9f : near.STILL;
+                near.string(s, 440 * s88m::exp2(double(float(OPEN[s] - 69) - slack(w, s)) / 12), 1, 3.2f - 0.5f * float(s), stop + (muted ? (near.driven ? .7f : 14.f) : 0.f), gone ? 0.f : muted ? (near.driven ? .66f : 0.3f) : 1.f, deeds[s]);
             }
             for (int s = 0; s < STRINGS; ++s) if (Voice& v = pizz[size_t(s)]; v.on) { if (kind::GUITAR_CELLO.done({ v.buf, v.st })) v.on = false; else kind::GUITAR_CELLO.block({ v.buf, v.st }, plucks(w, s, 4 * STEP)); }
         }
@@ -395,6 +408,11 @@ public:
             if (!w.unheard(int(when))) splits.contact(0.14f, 2.8f, 0.9f, 0.25f, n + uint32_t(s) * 97u, int(when));
             if (b.note >= 0 && b.string == s) take(w, b.note, b.vel, true);
         }
+    }
+    void transmitted(World& w, const Blow& q, float dv) override {
+        const Vec p = w.me().local(q.at);
+        const float place = std::clamp(.5f + p.x / (2*FRAME.wide),0.f,1.f);
+        near.jar(q, dv * (b.fell ? .16f : 1.f), place, 1 - b.box.open);
     }
     bool struck(World& w, const Blow& q) override {
         if (q.with == WRENCH) { for (int s = 0; s < STRINGS; ++s) if (q.key == OPEN[s] && b.ruin.turned(s, q.twist, -slack(w, s) - b.ruin.off[s])) snapped(w, 1u << s, q.n, q.when); return true; }
@@ -491,8 +509,11 @@ public:
         float reply[STEP] = {};
         // After an impact the quiet tests must see the same boundaries
         // even when the host cuts a Table step in the middle of a ring.
+        const bool driven = near.driven;
         if (b.collided) for (int i = 0; i < n; ++i) near.run(&air[i], reply + i, 1);
         else near.run(air.data(), reply, n);
+        if (driven) for (int i = 0; i < n; ++i)
+            w.conduct(i, reply[i] * (1.45f - .32f*b.box.open));
         for (int i = 0; i < n; ++i) { const float z = reply[i] * w.dial(D::LOUD) / 1.6f; out.l[0][i] += z; out.r[0][i] += z; }
         if (w.ends(n)) { wood.settle(); belly.settle(); }
     }

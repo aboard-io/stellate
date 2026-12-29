@@ -134,9 +134,14 @@ public:
     Pose mount(int body) const { return now->lead[body].was; }
     const Foot& foot(int slot) const { return now->foot[slot]; }
     void damage(const World& w, int slot, float* row) const;
+    float panelLoad(int slot) const {
+        const auto& d = now->stress[slot];
+        return d.peak + 6 * d.ground;
+    }
     int level(int slot) const { return now->stress[slot].level; }
     bool settled(int slot) const { return flying(slot) && !of(now->hung[slot]).awake; }
-    bool projectiles() const { return now->projectiles; }
+    // Upward reaction on the solids belonging to a mounting, in dynes.
+    float bearing(int slot, int form) const;
     bool thrownFrame(int slot) const { return slot >= 0 && (now->thrownFrames >> slot & 1); }
     bool heavy() const { return now->heavy; }
     Some movingSlots() const { return now->airborne; }
@@ -145,7 +150,7 @@ public:
     bool waiting(int slot) const { return slot >= 0 && (now->hidden >> slot & 1); }
     bool flying(int slot) const { return slot >= 0 && of(now->hung[slot]).launched; }
     void scheduled(int body, int order, bool clearing = false);
-    void thrown(int body, int what, float most = 0, bool launched = true);          // Thrown.h. most: it does not bounce better than so, whatever it lands on
+    void thrown(int body, int what, float most = 0);          // Thrown.h. most: it does not bounce better than so, whatever it lands on
     int under(int body, int deep = 0) const;                  // the slot of what it lies on, -1 where that is the table
     void leaves(int body);                                    // it is out of the thing it came from, whose solids now stop it like anyone's
     void faces(int body);                                     // STILL or LED: everyone meets it, in the place of a solid that thing.spl says `moves` of
@@ -248,11 +253,12 @@ private:
         struct Restore { Pose at; uint32_t state = 0; float grams = 0; } restore[MOST_THINGS];
         uint64_t off[MOST_THINGS] = {};                                // the solids that each thing has lost
         Some hidden = 0, airborne = 0, thrownFrames = 0;
-        bool projectiles = false;
+        float bearing[MOST_THINGS][64] = {};
+        double interval = DT;
         bool heavy = false, walls = false, packed = false;
         struct Stress {
             int level = 0;
-            float peak = 0;
+            float peak = 0, ground = 0;
             double landing = -1;
             struct Load { int other = -1; double time = -1; float joules = 0, push = 0; } load[4];
         } stress[MOST_THINGS];

@@ -43,12 +43,12 @@ inline Hits hits(int what, int part, Of material = Of::BEECH) {
 }
 
 // puts one there. It is nobody's
-inline int put(const World& w, Bodies& to, int what, Pose at, Vec v = {}, Vec spin = {}, float late = 0, bool launched = true) {
+inline int put(const World& w, Bodies& to, int what, Pose at, Vec v = {}, Vec spin = {}, float late = 0) {
     const int body = to.put(w, LIST[what], at, Held::FREE, v, spin, late);
     if (body < 0) return body;
     to.weighs(body, GRAMS[what]);
     to.drags(body, what == BALL ? 0.16f : 0, what == BALL ? SPRINGS[what] : -1);
-    to.thrown(body, what, what == BALL ? 0 : SPRINGS[what], launched);
+    to.thrown(body, what, what == BALL ? 0 : SPRINGS[what]);
     return body;
 }
 
