@@ -14,6 +14,47 @@
 const PORTS = 4;
 // A piano lesson can monitor one port without also triggering the open song.
 const practiceInputs = new Set();
+// WHO THE KEYBOARD PLAYS. Another track is chosen while a pedal is down or the wheel is bent: the old one gets both at rest,
+// the new one gets them as they are. A key that is down stays with the track it was struck on: the engine sees to that.
+/** controllers and their rest: the wheel, the volume pedal, sustain, sostenuto, soft */
+const REST = new Map([[1, 0], [11, 127], [64, 0], [66, 0], [67, 0]]);
+/** @param {(status: number, d1: number, d2: number) => void} midi @param {(t: number, byChannel: boolean) => void} choose */
+function handOver(midi, choose) {
+  /** what is not at rest, by the message that says it @type {Map<string, { now: number[], rest: number[] }>} */
+  const held = new Map();
+  /** @type {Map<number, number[]>} */ const keys = new Map();
+  let who = '';
+  return {
+    /** a message as it goes to the engine */
+    heard(/** @type {number} */ st, /** @type {number} */ d1, /** @type {number} */ d2) {
+      const kind = st & 0xf0, id = (st & 15) * 128 + d1;
+      if (kind === 0x90 && d2) keys.set(id, [0x80 | st & 15, d1, 64]);
+      else if (kind === 0x90 || kind === 0x80) keys.delete(id);
+      const rest = kind === 0xe0 ? [st, 0, 64] : kind === 0xd0 ? [st, 0, 0]
+        : kind === 0xb0 && REST.has(d1) ? [st, d1, /** @type {number} */ (REST.get(d1))] : null;
+      if (!rest) return;
+      const name = st + (kind === 0xb0 ? ' ' + d1 : ''), now = [st, d1, d2];
+      if (now.every((v, i) => v === rest[i])) held.delete(name); else held.set(name, { now, rest });
+    },
+    to(/** @type {number} */ t, byChannel = false) {
+      const next = t + (byChannel ? ' by channel' : '');
+      if (next === who) return;
+      if (who) for (const x of held.values()) midi(x.rest[0], x.rest[1], x.rest[2]);
+      choose(t, byChannel);
+      who = next;
+      for (const x of held.values()) midi(x.now[0], x.now[1], x.now[2]);
+    },
+    /** the engine is a new one, or was told by another: it is told again */
+    forget() { who = ''; },
+    /** every key and pedal let go */
+    off() {
+      for (const k of keys.values()) midi(k[0], k[1], k[2]);
+      for (const x of held.values()) midi(x.rest[0], x.rest[1], x.rest[2]);
+      keys.clear();
+      held.clear();
+    },
+  };
+}
 /** @param {any} o */
 function create(o) {
   /** @type {any} */ let access = null;
@@ -81,7 +122,7 @@ function create(o) {
     config: () => cfg,
   };
 }
-const api = { create, PORTS, practiceInputs };
+const api = { create, handOver, PORTS, practiceInputs };
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 root.S88MidiIO = api;
 })(/** @type {any} */ (typeof globalThis !== 'undefined' ? globalThis : this));

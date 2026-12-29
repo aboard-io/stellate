@@ -148,6 +148,7 @@ function mount(el, host) {
     return s ? ['', ...s.things.map(t => 'g' + t.slot), ...(parts ? parts.ids() : []), ...s.strings.map((_, i) => 's' + i), 'm0', 'm1'] : [''];
   };
   const choose = (id, quiet, merge) => {
+    if (id[0] === 'g') handTo(+id.slice(1));
     if (id === sel) return;
     sel = id;
     if (room) { room.select(id[0] === 's' ? '' : (parts ? parts.at(id) : id)); stand.string(id[0] === 's' ? +id.slice(1) : -1); }
@@ -158,6 +159,14 @@ function mount(el, host) {
     if (!quiet && id) say(called(id));
     paint();
   };
+  /** a MIDI keyboard plays what is in hand here: whoever stands at the thing, or the Room's own track */
+  const handTo = slot => {
+    const thing = T.at(table(), slot), alone = thing && T.stands.PLAYED.includes(thing.kind);
+    const t = A.standBy(slot)[0] ?? (alone ? track() : -1);
+    if (t < 0 || t === host?.selectedTrack?.()) return;
+    A.selectTrack(t);
+    host?.changed?.(t);
+  };
 
   // ---- Camera views, near view, and flying to piano keys & pedals
   const kept = () => { if (!room) return; trail.push({ ...room.state.view }); if (trail.length > 20) trail.shift(); };
@@ -167,6 +176,7 @@ function mount(el, host) {
   const nearer = (sl, slowly) => {
     if (!room || !stand.hasNear(sl)) return false;
     desk?.focus.clear();
+    handTo(sl);
     nearTo = sl; inner = [null];
     nearAt = sized(); stand.goNear(sl, slowly); nearD = room.state.goal.d; soon(); return true;
   };
@@ -332,7 +342,7 @@ function mount(el, host) {
   const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging || grip) follow(); else paint(); } }); };
   const hands_ = room && {
     run, say, keep: () => {}, worn, says, stand, room, table, choose: id => choose(id, true), press,
-    kept: () => kept(), deeper, mine: sl => !hud || nearTo === sl || sel === 'g' + sl,
+    takes: sl => handTo(sl), kept: () => kept(), deeper, mine: sl => !hud || nearTo === sl || sel === 'g' + sl,
     chosen: sl => { choose('g' + sl); hud?.openRing(sl); }, twice: sl => { if (nearTo !== sl && stand.hasNear(sl)) goTo('g' + sl); },
     // A monitoring or selection button can change a lamp without editing the song.
     paint: () => { last = ''; soon(); }, hush: () => { long.hidden = true; },
@@ -359,15 +369,16 @@ function mount(el, host) {
     canvas.focus({ preventScroll: true });
     // Camera gestures own their pointer before a key, handle or part can
     // start a note or move a body. Ordinary play still supports chords.
-    const navigate = hud?.panning() || ev.button === 1 || ev.button === 2 || ev.altKey || (ev.shiftKey && ev.button === 0);
+    const right = ev.button === 2 || (ev.button === 0 && ev.ctrlKey);
+    const navigate = hud?.panning() || ev.button === 1 || right || ev.altKey || (ev.shiftKey && ev.button === 0);
     if (navigate && !grip && !hud?.isModal()) {
       ev.preventDefault();
       tapped = 0; tappedPick = ''; opens = false;
       canvas.setPointerCapture(ev.pointerId);
       fingers.set(ev.pointerId, xy);
       if (fingers.size === 2) hand = { what: 'pinch', was: [...fingers.values()] };
-      else if (fingers.size === 1) hand = ev.button === 2 || ev.altKey
-        ? { what: 'view', from: xy, yaw: room.state.view.yaw, pitch: room.state.view.pitch }
+      else if (fingers.size === 1) hand = right || ev.altKey
+        ? { what: 'view', menu: right, from: xy, yaw: room.state.view.yaw, pitch: room.state.view.pitch }
         : { what: 'pan', from: xy, last: xy, camera: true };
       return;
     }
@@ -432,7 +443,8 @@ function mount(el, host) {
       let w = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.atan2(d[1] - c[1], d[0] - c[0]); w -= Math.round(w / 6.2832) * 6.2832;
       hand.was = [a, b]; room.pan(mid(c, d), m); room.pinch(m[0], m[1], l1 / l0, l0 > 60 ? w : 0); return;
     }
-    if (hand.what === 'view') { room.turn(hand.yaw - (xy[0] - hand.from[0]) * 0.006, hand.pitch + (xy[1] - hand.from[1]) * 0.005); return; }
+    if (hand.menu && far < 5) return; // (a right click trembles)
+    if (hand.what === 'view') { hand.menu = false; room.turn(hand.yaw - (xy[0] - hand.from[0]) * 0.006, hand.pitch + (xy[1] - hand.from[1]) * 0.005); return; }
     if (!hand.moved && far < 5) return;
     if (!hand.moved) {
       hand.moved = true;
@@ -480,6 +492,13 @@ function mount(el, host) {
 
   const let_go = () => { if (grip) grip.let_go(); if (calm.matches) settle(); P.dragging = false; long.hidden = true; room.held(false); soon(); };
 
+  // A right click: what is under it opens its menu, and the open floor or a wall offers what can stand there.
+  const offer = xy => {
+    const got = room.pick(xy[0], xy[1], 6), slot = got?.id[0] === 'g' ? +got.id.slice(1) : -1;
+    if (slot < 0) { hud?.addAt(xy); return; }
+    choose(got.id);
+    hud?.openRing(slot);
+  };
   const end = ev => {
     if (hud?.onPointerUp(ev)) return;
     if (tray && tray.end(ev)) return;
@@ -493,6 +512,7 @@ function mount(el, host) {
     if (!g) return;
     if (g.part) { parts.end(g.part, ev, g.id); if (!g.moved && g.part.held) return; }
     if (g.camera) return;
+    if (g.menu && ev.type === 'pointerup') { offer(g.from); return; }
     if (g.moved) { if (g.what !== 'pan' && g.what !== 'view') let_go(); return; }
     if (ev.type !== 'pointerup' || g.what === 'pinch' || g.what === 'view') return;
     const t = performance.now(), pickId = g.pick || '', twice = tapped > 0 && t - tapped < 330 && tappedPick === pickId;

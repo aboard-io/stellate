@@ -17,17 +17,24 @@ async function ask(at) { wait = at; lit(); await ready(); if (wait === at && (M.
 function learned(cc) { const at = wait; stop(); if (!A.knobAt(at)) return; if (C.exec('midi.learn', { at, cc }) !== false) { g.say(msg('midi-knobs-follows',{knob:nameOf(at),index:cc})); g.paint(); } }
 /** the newest place of each controller, once a frame: a knob sends far more than can be drawn */
 const news = new Map(); let due = 0; const flush = () => { due = 0; for (const [cc, v] of news) A.midiKnob(cc, v); news.clear(); g.paint(); };
+/** keys that are down in an instrument of several parts, each with its track @type {Map<number, number>} */ const down = new Map();
+/** an instrument of several parts takes the key in each of them. One of a single part is the engine's to play, with its pedal and wheel */
+function parts(ch, key, v) {
+  const id = ch * 128 + key, was = down.get(id), t = g.U.t;
+  if (was != null) { down.delete(id); M.keyIn(was, key, 0, true); if (!v) return true; }
+  if (!v || A.keysByChannel() || A.zones().length || A.mpe.lower || A.mpe.upper || !M.song.tracks[t]) return false;
+  const l = window.S88Hosts ? window.S88Hosts.keysOf(t, key, v) : [];
+  if (!l.length || l.length === 1 && l[0][0] === t && l[0][1] === key) return false;
+  down.set(id, t);
+  M.keyIn(t, key, v, true);
+  return true;
+}
 function heard(st, d1, d2) {
   const kind = st & 0xf0, s = M.song; if (!s) return false;
+  M.keysPlay(g.U.t, A.keysByChannel());
   if (A.capture.midi(st,d1,d2,g.U.t)) { g.paint(); return true; }
   if (kind === 0xb0 && d1 < 120) { if (wait) { learned(d1); return true; } if (!A.knobsLearned().some(x => x.cc === d1)) return false; news.set(d1, d2); if (!due) due = requestAnimationFrame(flush); return true; }
-  // (a studio on the chosen track takes the key in every part of it)
-  if (kind === 0x90 || kind === 0x80) {
-    const t = g.U.t, H = window.S88Hosts;
-    if (!s.tracks[t] || !H || H.at(s,t)?.kind !== 'studio') return false;
-    M.keyIn(t,d1,kind === 0x90 ? d2 : 0,true);
-    return true;
-  }
+  if (kind === 0x90 || kind === 0x80) return parts(st & 15, d1, kind === 0x90 ? d2 : 0);
   return false;
 }
 /** everything that can move the control at AT (ui/mod-table.js), each ticked where it does. Chosen, it starts to move it, or lets it go */

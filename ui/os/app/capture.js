@@ -67,13 +67,16 @@ function key(t, key, v, zones, ch = 0, route = ch, rv = 64) {
     } else finish(n, rv);
   }
   if (!v) return;
-  let targets = [{ t }];
+  let targets = [{ t }], zoned = false;
   const studio = ch && window.S88Hosts?.at(song,t)?.kind === 'studio';
   if (!studio && zones && song.zones?.length) {
-    targets = song.zones.filter(z => (!z.ch || z.ch === (route || 1)) &&
+    const taken = song.zones.filter(z => (!z.ch || z.ch === (route || 1)) &&
       key >= (z.lo ?? 0) && key <= (z.hi ?? 127) &&
       v >= (z.vlo ?? 1) && v <= (z.vhi ?? 127));
-  } else if (!studio && ch) {
+    zoned = taken.length > 0;
+    if (zoned) targets = taken; // (a key that no zone takes goes where it would without them)
+  }
+  if (!studio && ch && !zoned && A.keysByChannel()) {
     const matches = song.tracks.flatMap((tr,i) => tr.midiCh === route ? [{ t:i }] : []);
     if (matches.length) targets = matches;
   }

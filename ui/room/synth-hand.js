@@ -117,6 +117,7 @@ function make(o) {
         if (g.p) say(xy, g.p, g.value); else if (g.press.name) o.says(xy, g.press.name);
       }
       hands.set(ev.pointerId, g);
+      o.takes?.(t.slot);
       ev.preventDefault();
       if (!g.q.key) { room.held(true); root.S88Plain.dragging = true; }
       if (g.p?.command) o.choose('g' + g.slot);

@@ -1261,6 +1261,7 @@
 "zone.thru": "Keyboards > Zone > Thru",
 "track.midiCh": "Track > MIDI > MIDI in",
 "midi.web": "Keyboards > MIDI > Web midi",
+"midi.byChannel": "Keyboards > MIDI > Keys by channel",
 "midi.port": "Keyboards > MIDI > Device",
 "midi.offset": "Keyboards > MIDI > Offset",
 "midi.clock": "Keyboards > MIDI > Clock out",
