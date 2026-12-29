@@ -146,20 +146,15 @@ The double bass was tried and left as it was: a listener who did not know which 
 
 ## The measurements
 
-The starts of notes follow curves measured from recordings of single notes in the Philharmonia's sample library: violin, viola, cello, double bass, saxophone, oboe, French horn, flute, clarinet and guitar, soft and loud. Measured on 19 December 2026 from 2,399 notes and tried on 610 others:
+The onset curves cover violin, viola, cello, double bass, saxophone, oboe, French horn, flute, clarinet and guitar. They use Iowa MIS chromatic runs and the unretuned strings of TinySOL, Ircam. The [inventory](../tools/playernet_train/sources.json) identifies the recordings and terms.
 
-| The curve used | Average error in level over the first 350 ms |
-| --- | ---: |
-| One curve for everything | 0.178 |
-| One for each instrument, soft and loud | 0.130 |
+[fit_gestures.py](../tools/model_lab/fit_gestures.py) takes the median normalized RMS at eight times from 0 to 350 ms for pp and for mf/ff. It trained on 2,528 notes and reserved every fifth note per row. Mean absolute level error on the 641 reserved notes fell from 0.178 to 0.135. These notes can share performers with the fit. The [three neural players](../tools/playernet_train/README.md) have separate whole-instrument splits.
 
-This says how well the curves describe the recordings. It does not say how real the engine sounds. The 610 may include the same players as the 2,399.
-
-[fit_gestures.py](../tools/model_lab/fit_gestures.py) makes `GestureFit.h` again. It needs the recordings, which are not in the project, and Python with NumPy and SoundFile. It was not run for this guide.
+With NumPy, SoundFile and the study folder beside the checkout, reproduce the header with
 
 ```sh
-python tools/model_lab/fit_gestures.py ~/Library/Caches/Stellate/Philharmonia > /tmp/GestureFit.h
-cmp /tmp/GestureFit.h src/stellate88/GestureFit.h
+python3 tools/model_lab/fit_gestures.py > build/GestureFit.h
+cmp build/GestureFit.h src/stellate88/GestureFit.h
 ```
 
 ## What it leaves out

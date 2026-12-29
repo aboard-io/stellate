@@ -1,22 +1,21 @@
 #!/usr/bin/env node
 // STELLATE 88: PlayerNet Offline Trainer & S88PNET1 int8 ROM Card Packer
 // Trains compact 100 Hz GRU+Linear neural controller models for:
-//   0: vox-ml.bin       — Melodic singing & speech coarticulation (continuous enunciation 0..1)
 //   1: player-brass.bin — Brass lip tension, breath surge, & legato slur articulation
 //   2: player-wind.bin  — Woodwind embouchure, air jet/reed pressure, & tongue release
 //   3: player-bow.bin   — Bowed string pressure, velocity, & rosin transient phrasing
 //   4: ddsp-gm.bin      — Lightweight Neural-DDSP spectral/noise trajectories for expressive GM voices
 //
-// Zero external dependencies (pure JS float64 training -> symmetric per-matrix int8 quantization ->
-// S88PNET1 binary pack + quantization RMSE verification). Deterministic seed for reproducible ROM cards.
-//
-// Usage: node tools/playernet_train/train_cards.mjs [--out ui/cards]
-
+// Usage: PYTHON=... node tools/playernet_train/train_cards.mjs [--out build/cards] [--compare]
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadWavDirectory } from './wav_features.mjs';
-import { extractGmRealTrajectories, extractVocalSetRealData } from './rom_extractor.mjs';
+import { parseArgs } from 'node:util';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { extractGmRealTrajectories } from './rom_extractor.mjs';
+import { ddspSequence, playerSequence } from './targets.mjs';
+import { score } from './score.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 
@@ -33,7 +32,7 @@ function mulberry32(seed) {
 const sigmoid = x => 1 / (1 + Math.exp(-Math.max(-12, Math.min(12, x))));
 const tanh = x => Math.tanh(Math.max(-10, Math.min(10, x)));
 const invSigmoid = u => {
-  const c = Math.max(1e-4, Math.min(1 - 1e-4, u));
+  const c = Math.max(.02, Math.min(.98, u));
   return Math.log(c / (1 - c));
 };
 
@@ -113,7 +112,7 @@ function solveRidge(H, Y, hidDim, outDim, lambda = 1e-3) {
  * with Adam optimizer + Straight-Through Estimator (STE) quantization-aware fine-tuning,
  * then pack to S88PNET1 int8 binary format.
  */
-function trainAndPack({ role, name, inDim, hidDim, outDim, outMin, outMax, seed, makeSequences, epochs = 24, lr = 0.012, extraSeqs = [] }) {
+function trainAndPack({ role, name, inDim, hidDim, outDim, outMin, outMax, seed, seqs, epochs, lr = 0.012 }) {
   const rand = mulberry32(seed);
   const randn = () => (rand() + rand() + rand() + rand() - 2) * 0.866;
 
@@ -139,7 +138,7 @@ function trainAndPack({ role, name, inDim, hidDim, outDim, outMin, outMax, seed,
     }
   }
 
-  const seqs = makeSequences(rand).concat(extraSeqs);
+
   const normSeqs = seqs.map(seq => seq.map(({ x, y }) => {
     const u = new Float64Array(outDim);
     const logit = new Float64Array(outDim);
@@ -189,7 +188,7 @@ function trainAndPack({ role, name, inDim, hidDim, outDim, outMin, outMax, seed,
 
   // Warm-start linear readout with gentle regularization so sigmoids stay unsaturated for BPTT
   const initFwd = runForward(wih, whh, bh, null, null);
-  let { wout, bout } = solveRidge(initFwd.H, initFwd.L, hidDim, outDim, 0.8);
+  let { wout, bout } = solveRidge(initFwd.H, initFwd.L, hidDim, outDim, .8);
   const initRidge = solveRidge(initFwd.H, initFwd.L, hidDim, outDim, 2e-2);
   const initRmse = runForward(wih.map(fakeQuant), whh.map(fakeQuant), bh, fakeQuant(initRidge.wout), initRidge.bout).rmse;
   let bestRmse = initRmse;
@@ -277,7 +276,10 @@ function trainAndPack({ role, name, inDim, hidDim, outDim, outMin, outMax, seed,
         for (let t = T - 1; t >= 0; --t) {
           const x = seq[t].x, hp = hs[t], hn = hs[t + 1], z = zs[t], r = rs[t], rh = rhs[t], nt = ns[t], pr = preds[t], tgt = seq[t].u;
           for (let o = 0; o < outDim; ++o) {
-            const gOut = pr[o] - tgt[o];
+            // One level channel competes with 24 spectral channels. For
+            // attack-sensitive families give that curve a separate weight.
+            const weight = o === 24 && [13,14,16].includes(role) ? (t < 10 ? 8 : 4) : 1;
+            const gOut = weight * (pr[o] - tgt[o]);
             dOut[o] = gOut;
             grads[10][o] += gOut;
             const oo = o * hidDim;
@@ -407,258 +409,6 @@ function trainAndPack({ role, name, inDim, hidDim, outDim, outMin, outMax, seed,
 }
 
 // =========================================================================
-// Domain 0: VOX-ML v2 (Real VocalSet SUNG VOWEL CUBE + Choir Breath + Coarticulation)
-// Inputs (12):
-//   [0..2]  target F1/1000, F2/3000, F3/4000
-//   [3]     target voicing (0..1)
-//   [4]     target frication/burst (0..1)
-//   [5]     target aspiration/breath (0..1)
-//   [6]     isConsonant (0 or 1)
-//   [7]     segProgress (0..1)
-//   [8]     noteMidiNorm ((midi-48)/36)
-//   [9]     vocalEffort (0..1)
-//   [10]    enunciation (0=dreamy melodic vocalize, 1.0=crisp sung lyrics)
-//   [11]    legato (0..1)
-// Outputs (28):
-//   [0..15] 16 Bark harmonic envelope bands (-56..+2 dB) from real VocalSet singers
-//   [16..23] 8 Bark vocal breath / aspiration / fricative noise bands (-64..-6 dB)
-//   [24]    voicedAmp (0.05..1.15)
-//   [25]    aperiodicity (0.08..0.72)
-//   [26]    pitchMicroSt (-0.5..+0.5 semitones)
-//   [27]    warmth (0..1)
-// =========================================================================
-const VOCAL_REAL = extractVocalSetRealData(ROOT);
-const GM_REAL = extractGmRealTrajectories(ROOT);
-
-function makeVoxSequences(rand) {
-  const { vowelSpectra, choirNoise } = VOCAL_REAL;
-  // Index VocalSet by [reg][vow][effIdx]
-  const lookup = (reg, vow, effIdx) => vowelSpectra.find(s => s.reg === reg && s.vow === vow && Math.round(s.eff * 4) === effIdx) || vowelSpectra[0];
-
-  // Realistic consonant noise profiles across 8 Bark bands (220..10200 Hz)
-  const CONS = [
-    { f: [220, 900, 2100], av: 0.12, af: 0.85, ah: 0.20, nDb: [-54, -50, -44, -36, -24, -14, -10, -14] }, // S/T sibilant
-    { f: [250, 1650, 2550], av: 0.42, af: 0.55, ah: 0.18, nDb: [-48, -44, -36, -22, -14, -18, -26, -34] }, // SH/D/Z
-    { f: [210, 1050, 2200], av: 0.80, af: 0.08, ah: 0.10, nDb: [-32, -36, -42, -46, -48, -52, -56, -60] }, // M/N nasal hum
-    { f: [350, 1500, 2500], av: 0.05, af: 0.78, ah: 0.62, nDb: [-44, -36, -28, -20, -18, -20, -26, -34] }, // P/K/H aspiration
-  ];
-
-  const seqs = [];
-  for (let s = 0; s < 80; ++s) {
-    const reg = s % 8;
-    const enun = (s % 5) / 4;
-    const leg = rand();
-    const effIdx = Math.floor(rand() * 5);
-    const eff = effIdx / 4;
-    const seq = [];
-    let curH = new Float64Array(lookup(reg, 2, effIdx).hBandDb);
-    let curN = new Float64Array(choirNoise);
-
-    for (let syl = 0; syl < 2; ++syl) {
-      const c = CONS[Math.floor(rand() * CONS.length)];
-      const vow = Math.floor(rand() * 5);
-      const vs = lookup(reg, vow, effIdx);
-      const neutral = lookup(reg, 2, Math.max(1, effIdx - 1)); // warm open AH-like base at very low enunciation
-      const cFrames = Math.round(3 + 5 * enun);
-      const vFrames = 20;
-
-      for (let t = 0; t < cFrames + vFrames; ++t) {
-        const isC = t < cFrames;
-        const prog = isC ? t / Math.max(1, cFrames) : (t - cFrames) / vFrames;
-        const alpha = Math.min(0.85, 0.24 + 0.45 * enun - 0.12 * leg);
-        const vMix = 0.42 + 0.58 * enun;
-
-        for (let b = 0; b < 16; ++b) {
-          const vTgt = neutral.hBandDb[b] * (1 - vMix) + vs.hBandDb[b] * vMix;
-          // Consonants attenuate upper harmonics softly unless nasal/voiced
-          const cDrop = isC ? (b < 4 ? -4 : -14 * (1 - c.av)) * (0.35 + 0.65 * enun) : 0;
-          const tgtH = Math.max(-56, Math.min(0, vTgt + cDrop));
-          curH[b] += (tgtH - curH[b]) * alpha;
-        }
-        for (let b = 0; b < 8; ++b) {
-          // Real choir breath residual during vowels, shaped fricative/aspiration during consonants
-          const breathLift = (1 - eff) * 4.5 + (1 - enun) * 2.0;
-          const vNoise = Math.max(-62, Math.min(-12, choirNoise[b] + breathLift));
-          const cNoise = vNoise * (1 - (0.35 + 0.65 * enun)) + c.nDb[b] * (0.35 + 0.65 * enun);
-          const tgtN = isC ? cNoise : vNoise;
-          curN[b] += (tgtN - curN[b]) * Math.min(0.9, alpha * 1.25);
-        }
-
-        const avRaw = isC ? Math.max(c.av, 0.48 * (1 - enun)) : Math.min(1, (t - cFrames + 1) / (2.4 - 1.1 * enun));
-        const voicedAmp = Math.max(0.06, Math.min(1.12, avRaw * (0.58 + 0.45 * eff)));
-        const aperiod = Math.max(0.08, Math.min(0.70, 0.16 + 0.22 * (1 - eff) + (isC ? 0.24 * c.af : 0)));
-        const microSt = isC ? -0.16 * (1 - prog) * enun : -0.14 * Math.exp(-prog * 5.5) * (0.45 + 0.55 * leg);
-
-        const x = [
-          (isC ? c.f[0] : vs.f[0]) / 1000,
-          (isC ? c.f[1] : vs.f[1]) / 3000,
-          (isC ? c.f[2] : vs.f[2]) / 4000,
-          isC ? c.av : 1.0,
-          isC ? c.af : 0.0,
-          isC ? c.ah : 0.08 + 0.15 * (1 - eff),
-          isC ? 1.0 : 0.0,
-          prog,
-          (vs.midi - 48) / 36,
-          eff,
-          enun,
-          leg,
-        ];
-        const y = [
-          ...curH,
-          ...curN,
-          voicedAmp,
-          aperiod,
-          Math.max(-0.45, Math.min(0.45, microSt)),
-          0.35 + 0.5 * (1 - eff),
-        ];
-        seq.push({ x, y });
-      }
-    }
-    seqs.push(seq);
-  }
-  return seqs;
-}
-
-// =========================================================================
-// Domain 1/2/3: Instrumental Coarticulation Players (BRASS, WIND, BOW)
-// Inputs (8): [gate, legato, pitchStepNorm, noteMidiNorm, vel, breath/expr, ageSec, releaseAgeSec]
-// Outputs (6): [pressure/force, embouchure/lipOffset, brightness/tilt, noiseBurst, pitchScoopSt, vibEnv]
-// =========================================================================
-function makeInstrumentPlayerSequences(kind) {
-  return rand => {
-    const seqs = [];
-    for (let s = 0; s < 40; ++s) {
-      const vel = 0.3 + 0.7 * rand();
-      const expr = 0.25 + 0.75 * rand();
-      const leg = s % 2;
-      const stepSt = (rand() * 14 - 7) / 12;
-      const midi = (48 + rand() * 36 - 48) / 36;
-      const seq = [];
-      for (let t = 0; t < 45; ++t) {
-        const age = t * 0.01;
-        const gate = t < 35 ? 1 : 0;
-        const relAge = gate ? 0 : (t - 35) * 0.01;
-        const atk = kind === 'brass' ? (leg ? 0.025 : 0.045) : kind === 'wind' ? (leg ? 0.018 : 0.032) : (leg ? 0.04 : 0.065);
-        const env = gate ? (1 - Math.exp(-age / atk)) : Math.exp(-relAge / 0.055);
-        const pressure = env * (0.4 + 0.6 * vel) * (0.7 + 0.3 * expr) * (kind === 'brass' ? (1 + 0.12 * Math.exp(-age * 12)) : 1);
-        const embouchure = kind === 'brass' ? (0.5 + 0.3 * vel - 0.18 * Math.exp(-age / 0.04) * (leg ? 1.2 : 0.6))
-          : kind === 'wind' ? (0.5 + 0.2 * expr + 0.15 * Math.exp(-age / 0.02))
-          : (0.45 + 0.35 * vel + 0.2 * Math.exp(-age / 0.05));
-        const bright = Math.max(0.05, Math.min(0.95, 0.25 + 0.65 * vel * env));
-        const burst = gate ? Math.exp(-age / (kind === 'wind' ? 0.018 : 0.03)) * (leg ? 0.25 : 0.85) * vel : 0.02;
-        const scoop = gate ? (kind === 'brass' ? -0.35 * stepSt * Math.exp(-age / 0.045) : kind === 'bow' ? -0.25 * stepSt * Math.exp(-age / 0.06) : -0.1 * stepSt * Math.exp(-age / 0.025)) : 0;
-        const vib = gate ? Math.max(0, Math.min(1, (age - 0.18) / 0.15)) * (0.4 + 0.6 * expr) : 0;
-
-        seq.push({
-          x: [gate, leg, stepSt, midi, vel, expr, Math.min(1, age), Math.min(1, relAge * 5)],
-          y: [
-            Math.max(0.01, Math.min(0.99, pressure)),
-            Math.max(0.05, Math.min(0.95, embouchure)),
-            bright,
-            Math.max(0.01, Math.min(0.95, burst)),
-            Math.max(-0.45, Math.min(0.45, scoop)),
-            Math.max(0.0, Math.min(0.99, vib)),
-          ],
-        });
-      }
-      seqs.push(seq);
-    }
-    return seqs;
-  };
-}
-
-// =========================================================================
-// Domain 4: Neural-DDSP v2 GM Timbre Pack (Trained directly on ui/samples.wav!)
-// EXACT alignment with SynthParts.h DdspExciter::stepControl:
-// Inputs (10):  [progNorm, famNorm, midiNorm, drive, ageNorm, held, bright, breath, warmth, vibrato]
-// Outputs (28): [hBandDb[16] (-56..+2), nBandDb[8] (-64..-4), amp (0.05..1.25), oddEven (0.05..0.95), aperiod (0.04..0.80), bodyMix (0.08..0.50)]
-// =========================================================================
-function makeDdspGmSequences(rand) {
-  const seqs = [];
-  for (const traj of GM_REAL) {
-    const progNorm = traj.prog / 127;
-    const famNorm = traj.fam / 15;
-    const midiNorm = Math.max(0, Math.min(1, (traj.midi - 24) / 72));
-    // Include each real recording cleanly (neutral knobs) + 1 varied-dynamics pass for expressive control
-    const passes = [
-      { drive: 0.85, bright: 0.50, breath: 0.25, warmth: 0.50, vib: 0.25 },
-      { drive: 0.45 + 0.65 * rand(), bright: 0.25 + 0.55 * rand(), breath: 0.12 + 0.45 * rand(), warmth: 0.30 + 0.45 * rand(), vib: 0.15 + 0.45 * rand() },
-    ];
-    for (const c of passes) {
-      const seq = [];
-      const T = traj.frames.length;
-      for (let t = 0; t < T; ++t) {
-        const fr = traj.frames[t];
-        const ageNorm = Math.min(1, (t * 0.01) / 1.5);
-        const held = t < T - 4 ? 1 : 0;
-        const hDb = new Array(16);
-        for (let b = 0; b < 16; ++b) {
-          // Natural acoustic velocity/brightness spectral slope response around 1 kHz (band ~7)
-          const slope = (b - 7) * 0.35 * ((c.drive - 0.8) * 1.4 + (c.bright - 0.5) * 1.2);
-          hDb[b] = Math.max(-56, Math.min(1, fr.hBandDb[b] + slope));
-        }
-        const nDb = new Array(8);
-        for (let b = 0; b < 8; ++b) {
-          const nShift = (c.breath - 0.25) * 7.0;
-          nDb[b] = Math.max(-64, Math.min(-5, fr.nBandDb[b] + nShift));
-        }
-        const famHot = new Array(16).fill(0);
-        famHot[traj.fam] = 1;
-        const sub = traj.prog % 8;
-        const a1 = 2 * Math.PI * sub / 8, a2 = 4 * Math.PI * sub / 8;
-        seq.push({
-          x: [
-            progNorm, famNorm, midiNorm, c.drive, ageNorm, held, c.bright, c.breath, c.warmth, c.vib,
-            ...famHot, Math.sin(a1), Math.cos(a1), Math.sin(a2), Math.cos(a2),
-          ],
-          y: [
-            ...hDb,
-            ...nDb,
-            Math.max(0.05, Math.min(1.25, fr.amp * (0.65 + 0.45 * c.drive))),
-            fr.oddEven,
-            Math.max(0.04, Math.min(0.80, fr.aperiodicity)),
-            traj.body,
-          ],
-        });
-      }
-      seqs.push(seq);
-    }
-  }
-  return seqs;
-}
-
-const outArgIdx = process.argv.indexOf('--out');
-const OUT_DIR = path.resolve(ROOT, outArgIdx >= 0 ? process.argv[outArgIdx + 1] : 'ui/cards');
-const epArgIdx = process.argv.indexOf('--epochs');
-const EPOCHS = epArgIdx >= 0 ? Math.max(1, parseInt(process.argv[epArgIdx + 1], 10) || 28) : 28;
-const dsArgIdx = process.argv.indexOf('--dataset-dir');
-const DS_DIR = dsArgIdx >= 0 ? path.resolve(process.argv[dsArgIdx + 1]) : '';
-fs.mkdirSync(OUT_DIR, { recursive: true });
-
-/** Convert extracted 100 Hz WAV frames into optional 28-output VOX-ML sequences when --dataset-dir is provided. */
-function wavCorpusToVoxSeqs(dir) {
-  const clips = loadWavDirectory(dir, 48);
-  const { choirNoise } = VOCAL_REAL;
-  return clips.map(({ frames }) => {
-    const peakRms = Math.max(1e-4, ...frames.map(f => f.rms));
-    return frames.slice(0, 100).map((f, idx) => {
-      const amp = Math.min(1, f.rms / peakRms);
-      const fric = Math.min(1, f.zcr * 4.5) * (1 - f.voicing * 0.7);
-      const isCons = f.voicing < 0.45 ? 1 : 0;
-      const hDb = Array.from({ length: 16 }, (_, b) => Math.max(-56, Math.min(0, -b * f.tilt * 1.4)));
-      const nDb = Array.from({ length: 8 }, (_, b) => Math.max(-64, Math.min(-6, choirNoise[b] + fric * 12)));
-      return {
-        x: [f.f1 / 1000, f.f2 / 3000, f.f3 / 4000, f.voicing, fric, (1 - f.voicing) * 0.4, isCons, idx / Math.max(1, frames.length - 1), (f.midi - 48) / 36, amp, 0.72, 0.5],
-        y: [...hDb, ...nDb, Math.max(0.05, amp * f.voicing), Math.max(0.08, Math.min(0.7, 0.15 + fric * 0.4)), 0, 0.5],
-      };
-    });
-  });
-}
-
-const extraVox = DS_DIR ? wavCorpusToVoxSeqs(DS_DIR) : [];
-if (extraVox.length) console.log(`Loaded ${extraVox.length} WAV corpus sequences from ${DS_DIR}`);
-console.log(`Real ROM audio loaded: ${GM_REAL.length} instrument trajectories (${GM_REAL.reduce((a, b) => a + b.frames.length, 0)} frames) + ${VOCAL_REAL.vowelSpectra.length} VocalSet sung vowel frames`);
-
 const DDSP_OUT_MIN = [
   ...new Array(16).fill(-56),
   ...new Array(8).fill(-64),
@@ -669,125 +419,64 @@ const DDSP_OUT_MAX = [
   ...new Array(8).fill(-4),
   1.25, 0.95, 0.80, 0.50,
 ];
-const VOX_OUT_MIN = [
-  ...new Array(16).fill(-56),
-  ...new Array(8).fill(-64),
-  0.05, 0.08, -0.50, 0.0,
-];
-const VOX_OUT_MAX = [
-  ...new Array(16).fill(2),
-  ...new Array(8).fill(-6),
-  1.15, 0.72, 0.50, 1.0,
-];
-
-function makeDdspFamilySequences(famIdx) {
-  const famTrajs = GM_REAL.filter(tr => tr.fam === famIdx);
-  return rand => {
-    const seqs = [];
-    for (const traj of famTrajs) {
-      const progNorm = traj.prog / 127;
-      const sub = traj.prog % 8;
-      const subNorm = sub / 7;
-      const a1 = 2 * Math.PI * sub / 8, a2 = 4 * Math.PI * sub / 8;
-      const midiNorm = Math.max(0, Math.min(1, (traj.midi - 24) / 72));
-      const passes = [
-        { drive: 0.85, bright: 0.50, breath: 0.25, warmth: 0.50, vib: 0.25 },
-        { drive: 0.45 + 0.65 * rand(), bright: 0.25 + 0.55 * rand(), breath: 0.12 + 0.45 * rand(), warmth: 0.30 + 0.45 * rand(), vib: 0.15 + 0.45 * rand() },
-      ];
-      for (const c of passes) {
-        const seq = [];
-        const T = traj.frames.length;
-        for (let t = 0; t < T; ++t) {
-          const fr = traj.frames[t];
-          const ageNorm = Math.min(1, (t * 0.01) / 1.5);
-          const held = t < T - 4 ? 1 : 0;
-          const hDb = new Array(16);
-          for (let b = 0; b < 16; ++b) {
-            const slope = (b - 7) * 0.35 * ((c.drive - 0.8) * 1.4 + (c.bright - 0.5) * 1.2);
-            hDb[b] = Math.max(-56, Math.min(1, fr.hBandDb[b] + slope));
-          }
-          const nDb = new Array(8);
-          for (let b = 0; b < 8; ++b) {
-            const nShift = (c.breath - 0.25) * 7.0;
-            nDb[b] = Math.max(-64, Math.min(-5, fr.nBandDb[b] + nShift));
-          }
-          seq.push({
-            x: [
-              progNorm, subNorm, midiNorm, c.drive, ageNorm, held, c.bright, c.breath, c.warmth, c.vib,
-              Math.sin(a1), Math.cos(a1), Math.sin(a2), Math.cos(a2),
-            ],
-            y: [
-              ...hDb,
-              ...nDb,
-              Math.max(0.05, Math.min(1.25, fr.amp * (0.65 + 0.45 * c.drive))),
-              fr.oddEven,
-              Math.max(0.04, Math.min(0.80, fr.aperiodicity)),
-              traj.body,
-            ],
-          });
-        }
-        seqs.push(seq);
-      }
-    }
-    return seqs;
-  };
+const {values:opts} = parseArgs({options:{
+  out:{type:'string', default:'ui/cards'}, compare:{type:'boolean'},
+  seed:{type:'string', default:'8801'}, epochs:{type:'string'},
+}});
+const seed = Number(opts.seed), override = Number(opts.epochs);
+if (!Number.isSafeInteger(seed) || seed < 0 || seed > 0xffffffff ||
+    (opts.epochs !== undefined && (!Number.isSafeInteger(override) || override < 1))) throw Error('Invalid seed or epoch count');
+const here = path.dirname(fileURLToPath(import.meta.url)), out = path.resolve(ROOT, opts.out);
+const sha = data => createHash('sha256').update(data).digest('hex');
+const manifest = fs.readFileSync(path.join(here, 'sources.json'));
+const sources = Object.fromEntries(JSON.parse(manifest).sources.map(s => [s.id, s]));
+// This subprocess verifies the complete inventory before either extractor runs.
+const notes = JSON.parse(execFileSync(process.env.PYTHON || 'python3', [path.join(here, 'notes.py')],
+  {maxBuffer: 32*1024*1024}));
+const zones = extractGmRealTrajectories(ROOT, sources);
+fs.mkdirSync(out, {recursive:true});
+const players = ['', 'brass', 'wind', 'bow'];
+for (let role = 1; role <= 20; ++role) {
+  const player = players[role], family = role-5;
+  const name = player ? 'player-'+player : role === 4 ? 'ddsp-gm' : 'ddsp-fam-'+family;
+  const seqs = [], test = [], training = new Set(), held = new Set();
+  for (const row of player ? notes : zones) {
+    const s = sources[row.source];
+    if (player ? s.player !== player : role !== 4 && row.fam !== family) continue;
+    if (role === 4 && row.augmented) continue;
+    const isTest = player ? s.playerSplit === 'test' : row.test;
+    (isTest ? held : training).add(row.source);
+    if (!isTest && [52,53].includes(row.prog)) training.add('vocalset');
+    const seq = player ? playerSequence(row, role === 3) : ddspSequence(row, role === 4);
+    (isTest ? test : seqs).push(seq);
+  }
+  if (!test.length || !seqs.length) throw Error('Empty split: '+name);
+  const shape = player ? {
+    inDim:8, hidDim:24, outDim:6, outMin:[0,role===3 ? 0 : -.5,0,0,-.5,0],
+    outMax:[1,role===3 ? 1 : .5,1,1,.5,1],
+  } : {inDim:role===4 ? 30 : 14, hidDim:role===4 ? 64 : 48, outDim:28,
+    outMin:DDSP_OUT_MIN, outMax:DDSP_OUT_MAX};
+  // Family 5 needed a restart. Reeds converged more slowly than the other families.
+  const offset = family === 5 ? 500 : 0;
+  const epochs = override || (family === 8 ? 36 : [9,11,12,15].includes(family) ? 24 : 12);
+  const cfg = {name, role, seqs, ...shape, seed:(seed+role+offset)>>>0, epochs};
+  const {buf, frames, rmse} = trainAndPack(cfg);
+  const card = {name, sha256:sha(buf), manifest:sha(manifest), training:[...training],
+    held:[...held], baseSeed:seed, seed:cfg.seed, epochs, frames, normalizedTrainRMSE:rmse,
+    programs:player ? [...training].map(id => sources[id].program).filter((p,i,a) => a.indexOf(p) === i)
+      : role === 4 ? '0-127' : [8*family,8*family+7],
+    units:'MAE: dB per band, peak-normalized level (attack 0-100 ms, level all frames)',
+    bands:player ? ['fundamental','partials 2-5','upper'] : 'harmonic 0-15 then noise 0-7',
+    errors:score(buf, role, test)};
+  if (opts.compare) {
+    const old = fs.readFileSync(path.join(ROOT,'build/before',name+'.bin'));
+    if (old.length !== buf.length) throw Error('Changed card size');
+    card.baseline = {sha256:sha(old), ...score(old, role, test)};
+  }
+  const brief = e => [e.spectral,e.attack,e.level].map(v => v.toFixed(4)).join(' ');
+  console.log(name, card.baseline ? brief(card.baseline)+' ->' : '', brief(card.errors));
+  if (card.baseline && ['spectral','attack','level'].some(k => card.errors[k] > card.baseline[k]))
+    throw Error('Held-out regression: '+name);
+  fs.writeFileSync(path.join(out, name+'.bin'), buf);
+  fs.writeFileSync(path.join(out, name+'.card.json'), JSON.stringify(card, null, 2)+'\n');
 }
-
-const onlyFamFlag = process.argv.includes('--families-only');
-const skipCore = onlyFamFlag;
-
-const CARDS = skipCore ? [] : [
-  {
-    role: 0, name: 'vox-ml.bin', inDim: 12, hidDim: 64, outDim: 28, seed: 8801,
-    outMin: VOX_OUT_MIN, outMax: VOX_OUT_MAX,
-    makeSequences: makeVoxSequences,
-    extraSeqs: extraVox,
-  },
-  {
-    role: 1, name: 'player-brass.bin', inDim: 8, hidDim: 24, outDim: 6, seed: 8802,
-    outMin: [0, 0, 0, 0, -0.5, 0],
-    outMax: [1, 1, 1, 1, 0.5, 1],
-    makeSequences: makeInstrumentPlayerSequences('brass'),
-  },
-  {
-    role: 2, name: 'player-wind.bin', inDim: 8, hidDim: 24, outDim: 6, seed: 8803,
-    outMin: [0, 0, 0, 0, -0.5, 0],
-    outMax: [1, 1, 1, 1, 0.5, 1],
-    makeSequences: makeInstrumentPlayerSequences('wind'),
-  },
-  {
-    role: 3, name: 'player-bow.bin', inDim: 8, hidDim: 24, outDim: 6, seed: 8804,
-    outMin: [0, 0, 0, 0, -0.5, 0],
-    outMax: [1, 1, 1, 1, 0.5, 1],
-    makeSequences: makeInstrumentPlayerSequences('bow'),
-  },
-  {
-    role: 4, name: 'ddsp-gm.bin', inDim: 30, hidDim: 64, outDim: 28, seed: 8805,
-    outMin: DDSP_OUT_MIN, outMax: DDSP_OUT_MAX,
-    makeSequences: makeDdspGmSequences,
-  },
-];
-
-for (let fam = 0; fam < 16; ++fam) {
-  CARDS.push({
-    role: 5 + fam,
-    name: `ddsp-fam-${fam}.bin`,
-    inDim: 14,
-    hidDim: 48,
-    outDim: 28,
-    seed: 8900 + fam,
-    outMin: DDSP_OUT_MIN,
-    outMax: DDSP_OUT_MAX,
-    makeSequences: makeDdspFamilySequences(fam),
-  });
-}
-
-let totalBytes = 0;
-for (const cfg of CARDS) {
-  const res = trainAndPack({ ...cfg, epochs: EPOCHS });
-  const outPath = path.join(OUT_DIR, res.name);
-  fs.writeFileSync(outPath, res.buf);
-  totalBytes += res.buf.length;
-  console.log(`trained ${res.name.padEnd(18)} role=${res.role} size=${(res.buf.length / 1024).toFixed(1).padStart(5)} KB  frames=${res.frames}  qRMSE=${res.initRmse.toFixed(4)} -> ${res.rmse.toFixed(4)}`);
-}
-console.log(`Total PlayerNet ROM pack: ${(totalBytes / 1024).toFixed(1)} KB (${CARDS.length} cards in ${path.relative(ROOT, OUT_DIR)})`);

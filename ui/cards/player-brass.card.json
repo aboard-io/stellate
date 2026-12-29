@@ -1,0 +1,54 @@
+{
+  "name": "player-brass",
+  "sha256": "aaf47182fba1ffd421f8cd8479217a31378a26befcd6917a34764b9e92b4cf84",
+  "manifest": "33956ae80fa0488a027dae788045ba1fd34278cb51cf6ff53119e18dcb40f9bf",
+  "training": [
+    "iowa-56",
+    "iowa-57",
+    "iowa-58"
+  ],
+  "held": [
+    "iowa-60"
+  ],
+  "baseSeed": 8801,
+  "seed": 8802,
+  "epochs": 12,
+  "frames": 7120,
+  "normalizedTrainRMSE": 0.11050475604582388,
+  "programs": [
+    56,
+    57,
+    58
+  ],
+  "units": "MAE: dB per band, peak-normalized level (attack 0-100 ms, level all frames)",
+  "bands": [
+    "fundamental",
+    "partials 2-5",
+    "upper"
+  ],
+  "errors": {
+    "notes": 30,
+    "frames": 2400,
+    "spectral": 7.2613182538365875,
+    "attack": 0.22081481430637187,
+    "level": 0.10834967841233246,
+    "bandMAE": [
+      2.8001131413423335,
+      3.054449394356321,
+      15.92939222581111
+    ]
+  },
+  "baseline": {
+    "sha256": "aa21950b3b0e9baa4be5c711e34ff83fe03b3e9e1db362fb0760a506ad109f7e",
+    "notes": 30,
+    "frames": 2400,
+    "spectral": 12.443807471845103,
+    "attack": 0.6264028654207371,
+    "level": 0.773364001638656,
+    "bandMAE": [
+      8.801957203802585,
+      8.558215447281887,
+      19.971249764450835
+    ]
+  }
+}

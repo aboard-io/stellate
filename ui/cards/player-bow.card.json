@@ -1,0 +1,58 @@
+{
+  "name": "player-bow",
+  "sha256": "94c6a865228306c3b22bd9e43d9846f630fd4203467c6aaae1a8646cb29f29d0",
+  "manifest": "33956ae80fa0488a027dae788045ba1fd34278cb51cf6ff53119e18dcb40f9bf",
+  "training": [
+    "iowa-40",
+    "tinysol-40",
+    "iowa-42",
+    "tinysol-42",
+    "iowa-43",
+    "tinysol-43"
+  ],
+  "held": [
+    "iowa-41",
+    "tinysol-41"
+  ],
+  "baseSeed": 8801,
+  "seed": 8804,
+  "epochs": 12,
+  "frames": 14320,
+  "normalizedTrainRMSE": 0.20021044502968874,
+  "programs": [
+    40,
+    42,
+    43
+  ],
+  "units": "MAE: dB per band, peak-normalized level (attack 0-100 ms, level all frames)",
+  "bands": [
+    "fundamental",
+    "partials 2-5",
+    "upper"
+  ],
+  "errors": {
+    "notes": 56,
+    "frames": 4480,
+    "spectral": 4.464678974815634,
+    "attack": 0.1283731173230206,
+    "level": 0.144141061817311,
+    "bandMAE": [
+      2.2712115424907897,
+      5.399138944071865,
+      5.723686437884248
+    ]
+  },
+  "baseline": {
+    "sha256": "3fbcaf2ccc614c298d67675390db578cebfc826b5499fa3c6928eeeefdab2ecb",
+    "notes": 56,
+    "frames": 4480,
+    "spectral": 5.489921979519538,
+    "attack": 0.16276358621287831,
+    "level": 0.19264536715370026,
+    "bandMAE": [
+      2.55865846995318,
+      8.516414655399757,
+      5.394692813205679
+    ]
+  }
+}
