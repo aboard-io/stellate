@@ -349,33 +349,33 @@ python3 listen.py harp    # Open build/listen/index.html after generation.
 
 To update the stored fit, run `python3 ship.py harp` in that directory. The candidate must improve the held-out notes. `python3 even.py --fix harp` adjusts levels across keys. `python3 table.py` regenerates `GuitarTables.h` and `StruckTables.h` from the fitted data.
 
-**Measured, straight from the recordings**: tuning, each string's stiffness, each partial's loss (two rates where there are
-two), the pluck's place, and the body as up to 80 modes read from what is left and from the partials' sizes.
-**Searched** (CMA-ES over renders, then one number at a time): the pluck's corners and noise, the body's damping and tilt,
-the losses' scale, the second polarisation, the wrapped bridge, sympathy, the pluck's place within 15 %. **Judged** by
+**Estimated from the recordings.** The solver measures partials, estimates stiffness and loss, fits the pluck and response
+and constructs up to 80 modes. Priors, loss floors and fixed settings survive some fits. A derived instrument can inherit a donor's losses.
+**Searched.** Depending on the writer revision, the search adjusts corners, noise, damping, tilt, loss scales, polarization,
+contact, sympathy and pluck position. **Judged** by
 `lab.compare`: the mean |dB| between two notes in ear-wide bands and moments (E), their levels taken out, and its parts:
 the attack, the middle, the tail, the envelope, the balance. Two recorded notes a key apart differ by 5.3 to 5.5 dB (the
 harp's 4.2), so a model near 5 is as far from its recording as the next key is. Every fifth note is held out.
 
 **New in the model**, each a part any of them can use: courses (two or three strings a key, a few cents apart, or an octave), a
-string a key (harp, koto, dulcimer: no frets, and the strings an octave, a twelfth and a fifth away answer), a **wrapped bridge**
-(`feed`: the sitar's flat bridge hands the low partials' energy up while the string swings wide), a hammer instead of a pluck
+string a key (harp, koto, dulcimer: no frets, and the strings an octave, a twelfth and a fifth away answer), an earlier **wrapped bridge**
+(`feed`: disabled in all retained profiles, superseded on sitar by the contact in section 10), a hammer instead of a pluck
 (`struck`), tension glide, a string's own level up its neck (`gainUp`), a pluck's blur over a finger's width.
 
 **No string rings for ever.** Where the recordings hold nothing (a wound string over 4 kHz) the measured loss could come out
-as nothing; `fit.floor` gives every string at least what air and the metal take.
+as nothing. `fit.floor` applies design minima to the constant and linear terms in each string’s loss.
 
-MANDOLIN, OUD, KOTO and DULCIMER have **no recording of their own here**. Their strings are worked out (length, gauge and
-metal give the tension and stiffness), their box and losses come from the nearest relative (STEEL, NYLON, and for the
-last two a dan tranh, a zither, fitted to recordings), and six numbers are set against the machine's own short samples (the oud has none).
+MANDOLIN, OUD, KOTO and DULCIMER started as estimates using relatives. Only mandolin retains that design here.
+It uses calculated stiffness, a scaled steel guitar body and a six-parameter adjustment against two FluidR3 zones.
+The current reader excludes installed libraries. The following comparisons describe historical fits.
 
-**OUD and KOTO since have.** On 22 December 2026 the owner said the oud had lost its depth and the koto had a little too much attack; both were then
+**OUD and KOTO.** On 22 December 2026 the owner said the oud had lost its depth and the koto had a little too much attack; both were then
 fitted by `fit.py` to the sampler library that comes with GarageBand, where it is installed (`model_lab/heard.py`; read where it lies, never copied). On
 notes held out: the oud 7.6 to 5.6, the koto 8.7 to 5.0. The oud has its low bowl back (under 200 Hz 1 dB under the whole, recorded 2, before 6) and rings
 0.69 s to 20 dB down (recorded 0.65, before 0.52); 400 to 800 Hz is still 7 dB short. The koto's pluck stands 2.7 dB over its ring (recorded 4.3, before 6.8), and
-it now rings longer than the recordings, 0.96 s against 0.59. `derive.py oud koto` would put the worked-out ones back. MANDOLIN is as below.
+it now rings longer than the recordings, 0.96 s against 0.59. `derive.py oud koto` would put the worked-out ones back. The later fit superseded the derived version.
 
-**So has the DULCIMER**, the same day: 80 notes of a hammered dulcimer in that library, 14 pitches at three strengths, most twice, at their own levels and
+**DULCIMER.** The same day the lab used 80 notes of a hammered dulcimer in that library, 14 pitches at three strengths, most twice, at their own levels and
 rung out. `struck=1` in `instruments.py` has the solver take the partials as a hammer leaves them (no 1 / k, as `Guitar.cpp` plays them), and `tilts=True` lets
 the losses lean from the low strings to the high in the search. On notes held out: 11.0 to 5.3. It rings 0.77 s to 20 dB down (recorded 1.21, before
 0.44). Still wrong: above key 78 the strings that answer below the note are missing (150 to 400 Hz, some 40 dB under after half a second), and the top strings
@@ -412,7 +412,7 @@ that suited it best). The held-out notes also chose between one fit and the next
 | HARP | 36 / 9 | new | 6.01 |
 | UKULELE | 10 / 3 | new | 4.93 |
 | BANJO | 47 / 12 | new | 5.92 |
-| SITAR | 21 / 5 | new | 5.03 |
+| SITAR (early open fit, before the mixed 57 / 14 fit) | 21 / 5 | new | 5.03 |
 
 | struck | fitted / held | before | now |
 |---|---|---|---|
@@ -443,12 +443,12 @@ that suited it best). The held-out notes also chose between one fit and the next
 | RIDE | 6 / 0 (judged on the fitted ones) | 8.83 | 4.04 |
 | CRASH | 6 / 0 (judged on the fitted ones) | 12.41 | 4.79 |
 
-Against the machine's own short samples: MANDOLIN 5.3 (2 notes), KOTO 5.5 (1 note, its first 0.35 s), DULCIMER 8.9 (3 notes).
+The original study also compared the models against short ROM samples before the koto and dulcimer refits. MANDOLIN 5.3 (2 notes), KOTO 5.5 (1 note, its first 0.35 s), DULCIMER 8.9 (3 notes).
 
 ## 10. What a string touches, and seven more instruments (December 2026)
 
 MUTED, HARMONICS, FRETLESS, SLAP, POP and SHAMISEN are models 14 to 19; SITAR was fitted again. The first five were measured from
-recordings by `fit.py`, the last worked out by `derive.py`. Every fifth note was held out.
+GarageBand recordings. SITAR combined GarageBand and Discord GM. The direct fits held out every fifth note. SHAMISEN used donors and three ROM zones.
 
 **The one-sided contact** (`src/stellate88/OneSided.h`, `tests/one-sided.cpp`) is one small part: a thing that swings, and something
 near it that can push it but never hold it. It keeps the root of twice the energy it holds, so it cannot add any, at any stiffness,
@@ -471,13 +471,13 @@ A string that touches keeps its modes as true swing in mm; once nothing is in re
 | SITAR | 6.1 | 5.7 (the bridge as it was before: 6.3) | with |
 | FRETLESS | 4.2 | 4.3 | without |
 | SLAP | 7.4 | 6.9 | without |
-| POP | 6.1 | 5.8 | without |
+| POP | 6.1 | 5.8 | without in this trial, with a later hand-set fret obstacle in the shipped table |
 
 (E in dB on the held-out notes, as section 8; nearer 0 is better.) The sitar keeps it for what the average does not show. In the recordings the share
 of the sound over 1 kHz climbs by 4 to 6 dB for half a second after the pluck. With the contact it climbs by 3 to 4 dB; without, it falls.
 Left to itself the search lifts the string clear of the bridge, so `touch='held'` keeps the five numbers near where they were set.
 On the basses the recorded share only falls, softly played or hard, and the pluck's measured corners already hold the frets' clack.
-There the contact cost two to three times as much and came no nearer.
+In those trials contact cost two to three times as much and came no nearer. The later setup also raises the hard corner 12% on SLAP and POP and sets DULCIMER’s to 2,200 Hz.
 
 **Past the last fret** there is nothing to measure. A note up there is now the last fret's on an instrument so much smaller,
 its string, pluck, pickup and losses with it. Before, the hand and the pickup fell off the string's end: FINGER BASS was silent at key 108.
@@ -489,27 +489,27 @@ its string, pluck, pickup and losses with it. Before, the hand and the pickup fe
 - HARMONICS: 17 notes only, keys 50 to 77, three held out: 6.7. The strings are half as long and an octave up.
 - FRETLESS 4.4, SLAP 6.9, POP 6.0. The recordings of POP, FRETLESS and MUTED grow no brighter from soft to hard, POP's darker: the players
   or the makers levelled them. The models' corners were set to rise with the velocity all the same (costs 0.0 to 0.2 dB).
-- SHAMISEN has no recording. Its strings are silk by gauge and length, tuned C3 F3 C4, its box a banjo's made smaller, its lowest string
+- SHAMISEN has nylon guitar losses and a smaller banjo body. Its silk strings are tuned C3 F3 C4. Its lowest string
   passes the edge at the nut (the sawari). Eight numbers were set against the machine's own three short samples: 8.2.
 
 **The electric through the amplifier.** `Overdriven guitar, model` and `Distortion guitar, model` are one patch each: a NET of
 `GUITAR:ELECTRIC` into `fx:AMP`. The amplifier stands once for the track, so the strings of a chord drive it together. Their tone was set so
-that a riff's long spectrum, in third octaves from 125 Hz to 8 kHz, lies on that of produced guitars of the kind (8 and 11 loops, measured where they
+that a riff's long spectrum, in third octaves from 125 Hz to 8 kHz, lies on that of produced guitars of the kind with untraced sources (8 and 11 loops, measured where they
 lie): 3.5 and 2.0 dB off, where one such loop is 5.5 to 5.7 dB from their mean. Valves driven so hard play every touch
 alike; `note.vel` into the amplifier's level gives some of the loudness back to the hand. (For that a thing the track has once now hears
 the last note's velocity: `Graph.cpp`.)
 
 ## Sources
 
-- Bilbao, S., Ducceschi, M., Zama, F. (2023). Explicit exactly energy-conserving methods for Hamiltonian systems. J. Comput. Phys.
-- van Walstijn, M., Bridges, J. (2016). Simulation of distributed contact in string instruments: a modal expansion approach. EUSIPCO.
+- Bilbao, S., Ducceschi, M., Zama, F. (2023). Explicit exactly energy-conserving methods for Hamiltonian systems. J. Comput. Phys. [Page 6, equations 27a–c](https://www.sciencedirect.com/science/article/pii/S0021999122007604/pdf#page=6).
+- van Walstijn, M., Bridges, J. (2016). Simulation of distributed contact in string instruments: a modal expansion approach. EUSIPCO. [Page 1024](https://www.eurasip.org/Proceedings/Eusipco/Eusipco2016/papers/1570254783.pdf#page=2).
 - J. Woodhouse, "On the synthesis of guitar plucks", Acta Acustica united with Acustica 90 (2004) 928-944; and
   "Plucked guitar transients: comparison of measurements and synthesis", the same, 945-965. The model: string modes
   through the body's admittance, two polarisations.
 - G. Weinreich, "Coupled piano strings", J. Acoust. Soc. Am. 62 (1977) 1474-1484. The double decay.
 - N. H. Fletcher and T. D. Rossing, The Physics of Musical Instruments, 2nd ed., Springer 1998, chapters 2 and 9.
   The plucked string's spectrum, the guitar's body.
-- H. Fletcher, "Normal vibration frequencies of a stiff piano string", J. Acoust. Soc. Am. 36 (1964) 203-209. B.
+- H. Fletcher, "Normal vibration frequencies of a stiff piano string", J. Acoust. Soc. Am. 36 (1964) 203-209. [Page 204, equation 2](https://physics.byu.edu/docs/publication/1501#page=2) gives the stiffness relation.
 - C. Valette and C. Cuesta, Mécanique de la corde vibrante, Hermès 1993. The string's losses by frequency.
 - O. Christensen and B. B. Vistisen, "Simple model for low-frequency guitar function", J. Acoust. Soc. Am. 68 (1980)
   758-766. The air and the top's first modes.

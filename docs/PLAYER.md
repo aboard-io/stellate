@@ -61,7 +61,7 @@ How far it goes was read off recordings with `tools/listen/spread.py`. Median di
 | Upright piano | .5, 2.9, 3.1 | .2, 1.2, 1.8 | 1.3, 1.6, 2.2 |
 | Grand piano | the upright's | 0, 0, 0 | 1.2, 2.1, 2.6 |
 | Electric guitar | .7, 2.0, 2.4 | .2, .8, 1.2 | 1.7, 3.4, 4.3 |
-| Finger bass | .9, 2.7, 2.5 | .3, .7, 1.0 | 1.6, 2.5, 3.1 |
+| Finger bass model, plucked upright reference | .9, 2.7, 2.5 | .3, .7, 1.0 | 1.6, 2.5, 3.1 |
 | Steel pan | .8, 3.2, 3.3 | .1, .6, .3 | 1.4, 1.2, 1.7 |
 | Hand drums | 1.4, 3.5, 3.0 | .1, .4, .3 | 1.7, 3.1, 2.5 |
 
@@ -155,7 +155,7 @@ The starts of notes follow curves measured from recordings of single notes in th
 
 This says how well the curves describe the recordings. It does not say how real the engine sounds. The 610 may include the same players as the 2,399.
 
-[fit_gestures.py](../tools/model_lab/fit_gestures.py) makes `GestureFit.h` again. It needs the recordings, which are not in the project, and Python with NumPy and SoundFile. It was not run for this guide.
+[fit_gestures.py](../tools/model_lab/fit_gestures.py) makes `GestureFit.h` again. It needs the recordings, which are not in the project, and Python with NumPy and SoundFile. The [guitar replay](../tools/pluck/pluck_round3.md#why-the-16-onset-values-are-separate) reproduced all 16 measured levels from 27 soft and 29 firm notes, with seven and eight held out. The eight time points are design choices.
 
 ```sh
 python tools/model_lab/fit_gestures.py ~/Library/Caches/Stellate/Philharmonia > /tmp/GestureFit.h

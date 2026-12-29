@@ -36,7 +36,15 @@ def check_trunk():
              'SlideHand.h','OneSided.h')]
     if table.guitar_rows() != (ROOT/paths[1]).read_text().split('#ifdef GUITAR_FIT')[0]:
         raise ValueError('Generated rows differ from GuitarTables.h')
-    paths.extend(f'tools/pluck/fitted/{n}.json' for n in table.GUITARS)
+    paths.extend(f'tools/pluck/fitted/{n}.json' for n in [*table.GUITARS,'dantranh'])
+    paths.extend(['tools/pluck/derive.py','tools/model_lab/fit_gestures.py',
+                  'tools/listen/spread.py','tools/model_lab/heard.py'])
+    # The shared callers have unrelated changes since the historical fit.
+    callers = ['src/stellate88/'+f+'.cpp' for f in ('Engine','Synth','Model')]
+    callers.extend(['ui/presets/patches.json','ui/fit-job.js','tools/levels.json',
+                    'ui/samples.json','tools/model_lab/guitar_references.json'])
+    subprocess.run(['git', 'diff', '--exit-code', '--quiet', '38196519b', '--', *callers],
+                   cwd=ROOT, check=True)
     subprocess.run(['git', 'diff', '--exit-code', '--quiet', TRUNK, '--', *paths], cwd=ROOT, check=True)
 
 

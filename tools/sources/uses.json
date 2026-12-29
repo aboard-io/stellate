@@ -13,7 +13,7 @@
     "sitar",
     "vcsl"
    ],
-   "needed": "All nine trunk fits retain installed-library inputs. The open sets listed include relatives and diagnostic comparisons. Collect independent, technique-matched sessions before reconsidering these fits. See tools/pluck/pluck_round3.md."
+   "needed": "All nine trunk fits retain installed inputs across 3,400 active values. Start with independent slap and pop sessions on the same fretted bass (723). The listed open sets include relatives and diagnostics. See tools/pluck/pluck_round3.md."
   },
   {
    "id": "Reeds and brass",
@@ -1472,7 +1472,7 @@
    "id": "gestures",
    "group": "Shared",
    "name": "Gesture onsets",
-   "learned": "Soft and firm profiles, eight points through 350 ms for violin, viola, cello, double bass, sax, oboe, horn, flute, clarinet and guitar. 2,399 training notes and 610 validation notes.",
+   "learned": "Soft and firm profiles, eight points through 350 ms for violin, viola, cello, double bass, sax, oboe, horn, flute, clarinet and guitar. 2,399 training notes and 610 validation notes. The 16 guitar values use 27 soft and 29 firm training notes, with seven and eight held out.",
    "tool": "tools/model_lab/fit_gestures.py",
    "output": [
     "src/stellate88/GestureFit.h",
@@ -2155,7 +2155,7 @@
    "id": "pluck-biwa",
    "group": "Plucked strings",
    "name": "Plucked biwa",
-   "learned": "worked out from its strings and STEEL's box and losses, no recording",
+   "learned": "Calculated string stiffness, scaled steel guitar body and nylon guitar string losses.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/biwa.json",
@@ -2194,7 +2194,7 @@
    "id": "pluck-bouzouki",
    "group": "Plucked strings",
    "name": "Plucked bouzouki",
-   "learned": "worked out from its strings and STEEL's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from steel. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/bouzouki.json",
@@ -2232,7 +2232,7 @@
    "id": "pluck-cavaquinho",
    "group": "Plucked strings",
    "name": "Plucked cavaquinho",
-   "learned": "worked out from its strings and UKULELE's box and losses, no recording",
+   "learned": "Calculated string stiffness, ukulele body and steel guitar string losses.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/cavaquinho.json",
@@ -2252,7 +2252,7 @@
    "id": "pluck-cello",
    "group": "Plucked strings",
    "name": "Plucked cello",
-   "learned": "worked out from its strings and UPRIGHT's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from upright. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/cello.json",
@@ -2271,7 +2271,7 @@
    "id": "pluck-charango",
    "group": "Plucked strings",
    "name": "Plucked charango",
-   "learned": "worked out from its strings and UKULELE's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from ukulele. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/charango.json",
@@ -2478,7 +2478,7 @@
    "id": "pluck-dobro",
    "group": "Plucked strings",
    "name": "Plucked dobro",
-   "learned": "worked out from its strings and BANJO's box and losses, no recording",
+   "learned": "Calculated string stiffness, a designed cone and steel guitar losses with other parameters from banjo.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/dobro.json",
@@ -2511,7 +2511,7 @@
     "tools/pluck/fitted/dulcimer.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:97"
    ],
    "verdict": "must be redone",
@@ -2597,7 +2597,7 @@
     "tools/pluck/fitted/fretless.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:102"
    ],
    "verdict": "must be redone",
@@ -2647,7 +2647,7 @@
    "id": "pluck-guqin",
    "group": "Plucked strings",
    "name": "Plucked guqin",
-   "learned": "worked out from its strings and DANTRANH's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from dantranh. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/guqin.json",
@@ -2666,7 +2666,7 @@
    "id": "pluck-guzheng",
    "group": "Plucked strings",
    "name": "Plucked guzheng",
-   "learned": "worked out from its strings and DANTRANH's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from dantranh. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/guzheng.json",
@@ -2698,7 +2698,7 @@
     "tools/pluck/fitted/harmonics.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:99"
    ],
    "verdict": "must be redone",
@@ -2854,7 +2854,7 @@
     "tools/pluck/fitted/koto.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:96"
    ],
    "verdict": "must be redone",
@@ -2870,7 +2870,7 @@
    "id": "pluck-mandolin",
    "group": "Plucked strings",
    "name": "Plucked mandolin",
-   "learned": "worked out from its strings and STEEL's box and losses, six numbers set by the machine's own sample",
+   "learned": "Calculated string stiffness and a scaled steel body, adjusted against two FluidR3 zones with six controls.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/mandolin.json",
@@ -2922,7 +2922,7 @@
    "id": "pluck-muted",
    "group": "Plucked strings",
    "name": "Plucked muted",
-   "learned": "String loss, stiffness, body, contact and noise. Sets muted. 81 fitted, 20 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "learned": "String loss, stiffness, body, contact and noise. Sets muted. Six nonzero raw gains remain untraced. 81 fitted, 20 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
    "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/muted.json",
@@ -2935,7 +2935,7 @@
     "tools/pluck/fitted/muted.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:98"
    ],
    "verdict": "must be redone",
@@ -3009,7 +3009,7 @@
     "tools/pluck/fitted/oud.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:95"
    ],
    "verdict": "must be redone",
@@ -3057,7 +3057,7 @@
    "id": "pluck-pedalsteel",
    "group": "Plucked strings",
    "name": "Plucked pedalsteel",
-   "learned": "worked out from its strings and ELECTRIC's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from electric. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/pedalsteel.json",
@@ -3096,7 +3096,7 @@
    "id": "pluck-pipa",
    "group": "Plucked strings",
    "name": "Plucked pipa",
-   "learned": "worked out from its strings and STEEL's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from steel. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/pipa.json",
@@ -3128,7 +3128,7 @@
     "tools/pluck/fitted/pop.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:101"
    ],
    "verdict": "must be redone",
@@ -3143,7 +3143,7 @@
    "id": "pluck-qanun",
    "group": "Plucked strings",
    "name": "Plucked qanun",
-   "learned": "worked out from its strings and DANTRANH's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from dantranh. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/qanun.json",
@@ -3235,7 +3235,7 @@
    "id": "pluck-saz",
    "group": "Plucked strings",
    "name": "Plucked saz",
-   "learned": "worked out from its strings and STEEL's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from steel. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/saz.json",
@@ -3328,7 +3328,7 @@
     "tools/pluck/fitted/sitar.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:106"
    ],
    "verdict": "must be redone",
@@ -3356,7 +3356,7 @@
     "tools/pluck/fitted/slap.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:100"
    ],
    "verdict": "must be redone",
@@ -3613,7 +3613,7 @@
    "id": "pluck-theorbo",
    "group": "Plucked strings",
    "name": "Plucked theorbo",
-   "learned": "worked out from its strings and NYLON's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from nylon. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/theorbo.json",
@@ -3702,7 +3702,7 @@
    "id": "pluck-tres",
    "group": "Plucked strings",
    "name": "Plucked tres",
-   "learned": "worked out from its strings and STEEL's box and losses, no recording",
+   "learned": "Calculated string stiffness, response and losses transferred from steel. No direct recording of this instrument in the retained fit.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/tres.json",
@@ -3740,7 +3740,7 @@
    "id": "pluck-tumbi",
    "group": "Plucked strings",
    "name": "Plucked tumbi",
-   "learned": "worked out from its strings and BANJO's box and losses, no recording",
+   "learned": "Calculated string stiffness, scaled banjo body and losses.",
    "tool": "tools/pluck/derive.py, table.py",
    "output": [
     "tools/pluck/fitted/tumbi.json",
@@ -6638,7 +6638,7 @@
     "tools/pluck/fitted/dulcimer.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:97"
    ],
    "verdict": "must be redone",
@@ -6888,7 +6888,7 @@
     "tools/pluck/fitted/fretless.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:102"
    ],
    "verdict": "must be redone",
@@ -6993,7 +6993,7 @@
     "tools/pluck/fitted/harmonics.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:99"
    ],
    "verdict": "must be redone",
@@ -7323,7 +7323,7 @@
     "tools/pluck/fitted/koto.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:96"
    ],
    "verdict": "must be redone",
@@ -7408,7 +7408,7 @@
    "id": "spl-muted-guitar",
    "group": "SPL",
    "name": "muted-guitar",
-   "learned": "String loss, stiffness, body, contact and noise. Sets muted. 81 fitted, 20 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "learned": "String loss, stiffness, body, contact and noise. Sets muted. Six nonzero raw gains remain untraced. 81 fitted, 20 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
    "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/muted.json",
@@ -7422,7 +7422,7 @@
     "tools/pluck/fitted/muted.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:98"
    ],
    "verdict": "must be redone",
@@ -7765,7 +7765,7 @@
     "tools/pluck/fitted/pop.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:101"
    ],
    "verdict": "must be redone",
@@ -8002,7 +8002,7 @@
     "tools/pluck/fitted/sitar.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:106"
    ],
    "verdict": "must be redone",
@@ -8033,7 +8033,7 @@
     "tools/pluck/fitted/slap.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:100"
    ],
    "verdict": "must be redone",
@@ -10578,7 +10578,7 @@
     "tools/pluck/fitted/dulcimer.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:97"
    ],
    "verdict": "must be redone",
@@ -10870,7 +10870,7 @@
    "id": "gm-28",
    "group": "General MIDI",
    "name": "28 Electric Guitar (muted)",
-   "learned": "String loss, stiffness, body, contact and noise. Sets muted. 81 fitted, 20 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "learned": "String loss, stiffness, body, contact and noise. Sets muted. Six nonzero raw gains remain untraced. 81 fitted, 20 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
    "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/muted.json",
@@ -10884,7 +10884,7 @@
     "tools/pluck/fitted/muted.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:98"
    ],
    "verdict": "must be redone",
@@ -10969,7 +10969,7 @@
     "tools/pluck/fitted/harmonics.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:99"
    ],
    "verdict": "must be redone",
@@ -11069,7 +11069,7 @@
     "tools/pluck/fitted/fretless.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:102"
    ],
    "verdict": "must be redone",
@@ -11100,7 +11100,7 @@
     "tools/pluck/fitted/slap.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:100"
    ],
    "verdict": "must be redone",
@@ -11131,7 +11131,7 @@
     "tools/pluck/fitted/pop.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:101"
    ],
    "verdict": "must be redone",
@@ -12749,7 +12749,7 @@
     "tools/pluck/fitted/sitar.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:106"
    ],
    "verdict": "must be redone",
@@ -12828,7 +12828,7 @@
     "tools/pluck/fitted/koto.json:1",
     "tools/pluck/fit.py:461",
     "d58028439",
-    "tools/pluck/pluck_constants.py:67",
+    "tools/pluck/pluck_writers.py:66",
     "tools/model_lab/heard.py:96"
    ],
    "verdict": "must be redone",
