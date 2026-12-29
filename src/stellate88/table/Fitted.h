@@ -9,6 +9,8 @@
 #include "../Wood.h"
 
 namespace s88::tabletop {
+template<class P, class = void> struct HasMutePull : std::false_type {};
+template<class P> struct HasMutePull<P, std::void_t<decltype(P::mutePull)>> : std::true_type {};
 template<class P, class = void> struct IsLayer : std::false_type {};
 template<class P> struct IsLayer<P, std::void_t<decltype(P::multiple)>> : std::true_type {};
 template<class P, class = void> struct Layers { using type = std::tuple<>; };
@@ -132,6 +134,7 @@ public:
         }
         c.damping = float(p.damp/100); c.vel = force; c.env = 1;
         c.seed = c.who = c.dice = (w.seed + b.hits * 7919u) | 1u;
+        if constexpr (HasMutePull<P>::value) c.brassMute = w.dial(int(P::mutePull[0])) >= .8f ? 0.f : -1.f;
         model.start(v.mem(), c);
         c.n = STEP;
         model.block(v.mem(), c);
@@ -158,6 +161,7 @@ public:
             if ((model.done && model.done(v.mem())) || v.gain < .00001f) { v.on = false; continue; }
             c.clock += w.dt; c.now += STEP; c.struck = false;
             if constexpr (P::type == OP_NET) c.now = w.next;
+            if constexpr (HasMutePull<P>::value) c.brassMute = w.dial(int(P::mutePull[0])) >= .8f ? 0.f : -1.f;
             model.block(v.mem(), c);
         }
         if (!held || P::type == OP_BUILT || P::type == OP_STRUCK || (P::type == OP_PHYS && !bowed))

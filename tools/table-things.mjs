@@ -7,7 +7,8 @@
 //   node tools/table-things.mjs --check fan
 // When two people have each added a thing, take either side of a conflict in the generated files and run it again.
 import { catalog, files as materialFiles } from './materials.mjs';
-import { roomFiles, instruments, readParts, assembleRoom, header, lookSource } from './instrument.mjs';
+import gm from '../ui/os/doc/gm-table.js';
+import { roomFiles, instruments, readParts, assembleRoom, header, lookSource, performance as perform } from './instrument.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -140,6 +141,7 @@ export function parse(text, name = '') {
 }
 
 const read = p => (fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null);
+const gmRoom = JSON.parse(read(path.join(root, 'ui/table/gm-room.json'))).things;
 export const names = () => fs.readdirSync(FOLDER).filter(n => fs.existsSync(path.join(FOLDER, n, 'thing.spl'))).sort();
 export const load = name => {
   const source = id => read(path.join(FOLDER, id, 'thing.spl'));
@@ -168,6 +170,16 @@ export const load = name => {
     if (spec.stand) q.thing.holder = spec.holder;
     // (a track's notes play it; and the unchanged one is the body of that model, wherever a track has its sound)
     if (spec.voices && !spec.stroke) { q.thing.keys = true; if (spec.type !== 'BUILT' && spec.type !== 'NET' && spec.name === name) q.thing.sounds = (spec.type || 'BRASS') + ':' + spec.model; }
+    // A program can share its first operator with another instrument or have several layers.
+    // Only match the designated Room body when its fit names the actual GM preset.
+    if (spec.voices && !spec.stroke) {
+      const program = gm.entries.find(e => gmRoom[e.prog] === name &&
+        e.modelPreset?.toLowerCase() === spec.name.replaceAll('-', ' ') + ', model');
+      if (program) {
+        const active = perform(spec, 64).patch.ops.filter(o => o.type !== 'OFF' && o.level > 0);
+        q.thing.gm = [program.prog, active.map(o => o.type + ':' + o.wave).join('+')];
+      }
+    }
     q.thing.wear = spec.voices ? { joint: { slot: 2 }, fray: { indexed: spec.voices.length, depth: 50 } } : spec.wear;
   }
   try { const near = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').near; if (near) q.thing.near = near; } catch { /* (check says that it does not read) */ }

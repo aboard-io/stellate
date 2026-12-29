@@ -47,6 +47,7 @@ const OF = {
  shellac: { number: 74, is: 'wood', colour: [0.36, 0.125, 0.03], density: 1150, along: 4, across: 4, loss: 0.05, slope: 0, hard: 150, wet: 0.6, swell: 1, stiffens: 1.5, ruin: 'cracks' },
  card: { number: 75, is: 'paper', colour: [0.5, 0.37, 0.225], density: 750, along: 4, across: 2, loss: 0.03, slope: 0, hard: 5, wet: 0.1, swell: 15, stiffens: 1.5, ruin: 'tears' },
  tissue: { number: 76, is: 'paper', colour: [0.8, 0.77, 0.69], density: 500, along: 2, across: 1, loss: 0.04, slope: 0, hard: 2, wet: 0.05, swell: 15, stiffens: 1.5, ruin: 'tears' },
+ firedClay: { number: 77, is: 'plain', colour: [0.48, 0.17, 0.084], density: 2100, along: 30, across: 30, loss: 0.006, slope: 0, hard: 950, wet: 1, swell: 0, stiffens: 1.5, ruin: 'cracks' },
 };
 const all = f => Object.fromEntries(Object.entries(OF).map(([name, m]) => [name, f(m)]));
 /** four vec4 each, for materials 34 and on (tools/materials.mjs says which is which) */
@@ -94,6 +95,7 @@ const DRAWN = [
  [[0, 0.36, 0, 0], [0.4722, 0.4, 0.4, 0.14], [1, 0.05, 0, 0], [0.4, 5.18, 0, 0]], // shellac
  [[11, 1, 0, 0], [0.72, 0.6757, 0.6222, 0.05], [0, 0.2, 0.03, 0.08], [0.4, 0, 0, 0]], // card
  [[11, 1, 0, 0], [0.85, 0.8312, 0.7971, 0.08], [0, 0.2, 0.65, 0.05], [0.45, 0, 0, 0]], // tissue
+ [[9, 0.54, 0, 0], [1, 1, 1, 0.1], [0.28, 0.19, 0, 0], [0, 0, 0, 0]], // firedClay
 ];
 root.S88TableMaterials = { FIRST: 34, KINDS: ['wood', 'ply', 'cast', 'metal', 'wound', 'felt', 'yarn', 'leather', 'cork', 'plain', 'skin', 'paper', 'glass'], OF, NUMBER: all(m => m.number), COLOUR: all(m => m.colour), DRAWN };
 })(window);

@@ -1,0 +1,13 @@
+fit guitar shamisen
+frame body of=walnut width=.200 depth=.185 height=.090 wall=.017
+skin face after body wall=.00045
+skin back after body wall=.00045
+anchor neck after body of=rosewood width=.636 height=.028 depth=.029 x=-.418 y=.074
+anchor nut after neck of=bone width=.004 height=.007 depth=.028 x=-.736 y=.0915
+headstock head after nut of=ebony length=.148 width=.038 height=.026
+anchor bridge after face of=maple width=.006 height=.012 depth=.055 x=.054 y=.096
+anchor tail after body of=ebony width=.006 height=.010 depth=.032 x=.103 y=.088
+string low from nut over bridge to tail of=gut diameter=.00105 note=48
+string middle from nut over bridge to tail of=gut diameter=.00074 note=55
+string high from nut over bridge to tail of=gut diameter=.00052 note=60
+pick bachi of=maple at=.095 width=.110 height=.1925 wall=.0225
