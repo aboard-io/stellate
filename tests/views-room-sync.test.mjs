@@ -198,10 +198,17 @@ test('a track that sings stands in the Room as a person, not a loudspeaker', asy
   for (const t of at) {
     const seat = A.standOf(t);
     assert.equal(T.at(m.table(), seat.slot).kind, 'baritone');
+    assert.equal(seat.name, M.SINGERS[[5,3][at.indexOf(t)]].name);
     assert.equal(T.at(m.table(), seat.slot).turn, 90, 'and looks at the listener');
     assert.equal(M.song.tracks[t].stands, seat.slot, 'the person is this track');
     assert.equal(M.singerOf(M.song.tracks[t].patch).singer, [5, 3][at.indexOf(t)], 'and keeps its voice');
   }
+  // Changing card inside the same acoustic body also changes the figure and label.
+  const slot = A.standOf(at[0]).slot;
+  Doc.dispatch([Op.set(['tracks', at[0], 'patch'], sings(M.singerRest(4)))]);
+  assert.equal(A.standOf(at[0]).slot, slot);
+  assert.equal(A.standOf(at[0]).name, 'Baritone');
+  assert.equal(T.stands.figure(slot), 4);
   // Another voice on the same track: another person in the same place.
   Doc.dispatch([Op.set(['tracks', at[0], 'patch'], sings(M.singerRest(0)))]);
   assert.equal(T.at(m.table(), A.standOf(at[0]).slot).kind, 'singer');

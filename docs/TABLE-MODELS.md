@@ -2,6 +2,12 @@
 
 Use this chapter to check model dimensions and asset licenses before changing a 3D instrument. Most Table instruments generate their shapes the first time they appear. Each `look.js` turns, sweeps and bends curves using dimensions shared with the engine. That keeps the drawing code to a few kilobytes. The [piano case](#the-pianos-case) uses an imported mesh.
 
+## Singing figures
+
+The six solo carvings and the three-person choir are original procedural models under the repository's MIT license. [figures.js](../ui/table/figures.js) builds the bodies, cloth, books and facial parts from cross sections, tubes and boxes. No scans, traced shapes or external textures were used. Heights range from about 167 to 180 cm. The shared collision shapes allow for breathing and changes of voice. The upper and lower bodies weigh 20.5 and 24.5 kg respectively, and the choir weighs 63.5 kg.
+
+The room batches the cast in one opaque draw. Below 0.89 pixels per centimetre it uses fewer sections around curves and omits details such as individual fingers and printed staves. Run `node tests/table/singer-figures.test.mjs` to compare the submitted triangles and draws with the grand and check poses and contact points.
+
 ## What was looked for
 
 **Research record, 27 December 2026.** The search targeted CC0, public-domain and CC BY instrument scans and models. Network restrictions on the build machine prevented direct inspection of the collections below.

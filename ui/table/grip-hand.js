@@ -75,7 +75,7 @@ function make(o) {
         stand.take(g.slot,g.moved?'finger'+q.remove:null);
         o.says(xy,msg(g.moved?'tabletop-take-out':'tabletop-worn-finger')+' '+(q.remove+1));
       } else if (q.dial && !q.tap) {
-        if (!g.moved) { room.held(true); P.dragging = true; } g.moved = true;
+        if (!g.moved) { room.held(true); P.dragging = true; if (q.showDrag) stand.take(g.slot, q.dial); } g.moved = true;
         const v = [q.to[0] - q.xy[0], q.to[1] - q.xy[1]], l = Math.hypot(...v) || 1, long = Math.max(l, 90), by = ((xy[0] - g.from[0]) * v[0] + (xy[1] - g.from[1]) * v[1]) / l / long * 100 * (ev.shiftKey ? 0.2 : 1);
         run('room.set', { slot: g.slot, key: q.dial, value: T.clamp(g.value + by, 0, 100) }, g.id); o.says(xy, shown(it(g.slot), q.dial));
       } else if (q.lies != null && t.lies[q.lies]) {

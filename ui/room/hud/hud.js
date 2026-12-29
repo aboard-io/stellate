@@ -2519,7 +2519,7 @@ function make(o) {
         const slopeMat = K.mul(caseMat, K.mul(K.mul(K.at(0, bh * 0.94, 0), K.roll(-Math.PI * 0.5 + 0.24)), K.size(bw - cheek * 2.1, bd * 0.94, 1)));
         world.push([M.quad, slopeMat, 100, [1, 1, 1], 0.15, frontPic.tex, { kind: 'hud.place.face', one: 3, id: -1 }]);
       } else if (stand?.miniature) {
-        stand.miniature(p.kind, ghostMat, 1, world,{ insert:p.insert || p.lab });
+        stand.miniature(p.kind, ghostMat, 1, world,{ insert:p.insert || p.lab, singer:p.singer });
       }
       // Carry the synth's loudspeaker (`t.horn`) together with the case — exact same size & look as ui/room/synth.js!
       if (isSynth) {
@@ -2691,9 +2691,9 @@ function make(o) {
         Tray.paintKeyOverlay(ctx, w, h, pal, trayLay);
       }, hc) : null;
       const emit = makeEmitter(front, caseM, 'hud.tray', 0);
-      const emitMini = stand?.miniature ? (kind, mx, my, mz, sc, angle, tilt = 0.24, crop = null, insert = null) => {
+      const emitMini = stand?.miniature ? (kind, mx, my, mz, sc, angle, tilt = 0.24, crop = null, insert = null, singer = null) => {
         const localM = K.mul(K.mul(K.at(mx, my, mz), K.roll(tilt)), K.turn(angle));
-        stand.miniature(kind, K.mul(caseM, localM), sc, front, { crop,insert });
+        stand.miniature(kind, K.mul(caseM, localM), sc, front, { crop,insert,singer });
       } : null;
       const onThumb = () => { ui.dirtyThumb = true; wake(); };
       const thumbFor = id => (String(id || '').startsWith('kit/')

@@ -393,7 +393,7 @@ test('chest ring, all four damage faults, mending, and blows (chest impact, retu
   const eHit = await startSong(makeSingerSong({ notes, set: { WEAR: 0 } })); // WEAR=0 so blow tests transient response cleanly without permanent fault changing recovery
   eHit.render(2.0);
   // A mallet is thrown at the chest right as the second syllable starts
-  assert(tosses(eHit, 'mallet', [0, 24, 48], [0, -230, 40]));
+  assert(tosses(eHit, 'mallet', [0, 52, 117], [0, -230, 65]));
   const post = eHit.render(5.5);
   const level = (take, t) => db(rms(take, Math.round(t * SR), Math.round((t + .15) * SR)));
   assert(Math.abs(level(post, .16) - level(refA, 2.16)) < 3, 'the syllable stays audible');
@@ -543,18 +543,19 @@ test('cast: each singer brings a singing track, with its own presets and mouth',
     for (const p of drawn(kind)) for (const a of p.points)
       assert(Math.min(...solids.map(q=>outside(q,a)))<.7, kind+' '+p.name);
     const parts = drawn(kind, { told: [.74, 0, .88, 0, .35, .5, 0, .12, 0, 1, .8, .5] });
-    assert(new Set(parts.map(p => p.name)).size <= 10);
+    if (kind === 'giant' || kind === 'kettle') assert(new Set(parts.map(p => p.name)).size <= 10);
+    else assert(parts.length <= (kind === 'choristers' ? 96 : 32));
     assert(parts.every(p => p.points.every(a => a.every(Number.isFinite))));
   }
 });
 
 test('cast: M, B and P shut every mouth, OW purses and AA opens it', () => {
   for (const [kind,name,count] of [
-    ['singer','petal',12], ['baritone','flap',1], ['choristers','labium',16],
+    ['singer','mouth',1], ['baritone','mouth',1], ['choristers','mouth',3],
     ['giant','rim',1], ['kettle','lid',1], ['kettle','whistle',1],
   ]) {
     const pose = (jaw,lips,phone) => drawn(kind, { told: [jaw,lips,0,0,0,0,0,0,0,phone] })
-      .filter(p => p.name===name).map(p => p.points);
+      .filter(p => p.name.endsWith(name)).map(p => p.points);
     const shut = pose(.04,1,33);
     assert.equal(shut.length,count);
     for (const ph of [16,19]) assert.deepEqual(pose(.04,1,ph),shut);

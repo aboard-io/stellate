@@ -613,11 +613,17 @@ const labels = new WeakMap();
 /** @param {any} t */
 const titleOf = t => {
   const k = kind(t.kind), d = k.pins && dial(k,'STRIKES');
+  if ((t.kind === 'singer' || t.kind === 'baritone') && root.S88Tabletop.stands?.figure) {
+    const { figure, calledAs } = root.S88Tabletop.stands;
+    return calledAs(t.kind, figure(t.slot));
+  }
   return d ? shown(d,value(t,'STRIKES')) : k.title;
 };
 /** @param {any} s @returns {Map<number,string>} */
 const namesOf = s => {
-  if (labels.has(s.things)) return labels.get(s.things);
+  // A voice card can change on its track without replacing the room.
+  const tracks = root.S88?.song?.tracks, cached = labels.get(s.things);
+  if (cached && cached.tracks === tracks) return cached.names;
   const names = new Map(), groups = new Map();
   for (const t of s.things) {
     const title = titleOf(t), key = t.kind + ':' + title;
@@ -626,7 +632,7 @@ const namesOf = s => {
     names.set(t.slot,group.count > 1 ? title + ' ' + group.count : title);
     groups.set(key,group);
   }
-  labels.set(s.things,names);
+  labels.set(s.things,{tracks,names});
   return names;
 };
 /** @param {any} s @param {any} t @returns {string} */

@@ -2,15 +2,15 @@
   "id": "table/singer",
   "shelf": "singers",
   "plain": true,
-  "sentence": "A brass flower on a long stem. It sings through folded silk.",
+  "sentence": "A carved singer with a bound score. Pull the jaw for voice level or slide across the chest for resonance.",
   "near": {
     "at": [
-      11,
-      68,
+      9,
+      138,
       0
     ],
-    "wide": 40,
-    "high": 52,
+    "wide": 82,
+    "high": 91,
     "from": 90,
     "down": 8
   },
