@@ -25,3 +25,7 @@
 .pl .rec-b[aria-pressed=true] { box-shadow: 0 0 0 4px #ff9d86, 0 0 18px #ff6a55 } .rec-b[aria-pressed=true] span { border-radius: 6px; width: 30px; height: 30px }
 .pl .rec-go .lamp { margin-top: 12px; min-height: var(--unit); padding-inline: 12px } .rec-meter { height: 12px; border-radius: 6px; overflow: hidden; background: #d5dada; box-shadow: var(--pl-sunk) } .rec-meter i { display: block; height: 100%; transform-origin: left; transform: scaleX(0); background: #3aa35c } .rec-meter i.hot { background: #d2330f }
 .rec-go label { display:flex; flex-wrap:wrap; align-items:center; gap:6px 10px; margin-top:8px }
+/* Eight 44 px tools stay on one row of the narrowest phones: they take the room's side margins. */
+@media (max-width: 380px) {
+  .r-recording .wave-top, .r-recording .wave-modes { margin-inline: -8px; gap: 0; grid-template-columns: repeat(8, minmax(44px, 1fr)) }
+}
