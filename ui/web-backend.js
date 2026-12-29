@@ -492,7 +492,7 @@ function releaseSingers() {
   const keep = singerFiles();
   for (const f of nets.keys()) if (f.startsWith('cards/singer-') && !keep.has(f)) nets.delete(f);
 }
-/** what the page says of a SINGER's card: without it SUNG sings the notes, so it says so, and offers it again (ui/daw-lyrics.js)
+/** what the page says of a SINGER's card: offer a retry if the download failed (ui/daw-lyrics.js)
  *  @param {string} file @param {'loading' | 'in' | 'missing'} state */
 function singerCard(file, state, why = '') {
   const who = M.SINGERS.findIndex((_, id) => M.singerFile(id) === file); if (who < 0) return;
@@ -520,13 +520,34 @@ async function loadSinger(who = 0) {
 }
 /** the cards' files that an engine here has been given the list of @type {Map<string, Blob>} */
 const cardFiles = new Map();
+/** Audio time can be stopped (notably before an offline render). Bound the
+ * page wait too, including reading the response body. @param {string} file @param {number} wait */
+async function cardBytes(file, wait) {
+  const loading = net(file);
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let timer;
+  try {
+    const timeout = new Promise((_, reject) => {
+      timer = setTimeout(() => reject(new Error('Timed out')), wait);
+    });
+    return await Promise.race([loading.then(b => b.arrayBuffer()), timeout]);
+  } catch (e) {
+    if (nets.get(file) === loading) nets.delete(file);
+    throw e;
+  } finally { clearTimeout(timer); }
+}
+/** @param {{file:string, why:string}} status */
+function cardStatus({file, why}) {
+  singerCard(file, why ? 'missing' : 'in', why);
+  if (why) window.S88Host?.say(window.S88L10n.t('voice-card-failed', {file, why}));
+}
 /** a piece of a file, as an engine asked for it @param {string} file @param {number} at @param {number} bytes */
-async function piece(file, at, bytes) {
+async function piece(file, at, bytes, wait = 2000) {
   if (file.startsWith('take/')) { // (a part of a long recording, as ui/takes.js keeps it: a part is 65536 frames)
     const x = await /** @type {any} */ (window).S88Takes.stored(+file.slice(5), at);
     return x.byteLength === x.buffer.byteLength ? x.buffer : x.slice().buffer;
   }
-  if (file.startsWith('cards/')) return (await net(file)).arrayBuffer();
+  if (file.startsWith('cards/')) return cardBytes(file, wait);
   const card = cardFiles.get(file); if (card) return card.slice(at, at + bytes).arrayBuffer();
   return (await M.bank(/** @type {'samples' | 'tables'} */ (file))).read(at, bytes);
 }
@@ -537,17 +558,27 @@ async function give(port, list) {
   // (the page says how much of it has come, if it takes long: ui/kit/loading.js)
   const L = port === node?.port ? window.S88Loading?.after : null, named = (/** @type {typeof list[number]} */ [id, file]) => /^cards\//.test(file) ? file : 'piece ' + id;
   for (const x of list) L?.need(named(x), x[3] / 1024, x[3]);
-  const send = async (/** @type {typeof list} */ l) => {
+  const send = async (/** @type {typeof list} */ l, wait = 2000) => {
     if (!l.length) return;
     if (port === node?.port) for (const [,file] of l) singerCard(file,'loading');
-    const got = await Promise.all(l.map(x => { const [id, ...what] = x; return piece(...what).then(b => /** @type {const} */ ([id, b]), () => /** @type {const} */ ([id, null])).finally(() => L?.done(named(x))); }));
+    const got = await Promise.all(l.map(async x => {
+      const [id, ...what] = x;
+      try { return /** @type {const} */ ([id, await piece(...what, wait)]); }
+      catch (e) { return /** @type {const} */ ([id, null, String(e)]); }
+      finally { L?.done(named(x)); }
+    }));
     port.postMessage({ type: 'pieces', list: got }, /** @type {ArrayBuffer[]} */ (got.map(x => x[1]).filter(Boolean)));
-    if (port === node?.port) l.forEach(([,file],k) => singerCard(file,got[k][1] ? 'in' : 'missing'));
   };
   // Stream recordings in parallel. Bound the extra buffers for phone cards.
   const cards = alone.filter(x => phone && x[1].startsWith('cards/'));
   const groups = alone.filter(x => !cards.includes(x)).map(x => [x]);
-  const serial = async () => { for (const card of cards) await send([card]); };
+  // Share the deadline on phones. A stalled first download must leave
+  // time for the other players, without buffering every card at once.
+  const serial = async () => {
+    const until = performance.now() + 2000;
+    for (const [i, card] of cards.entries())
+      await send([card], Math.max(0, until - performance.now()) / (cards.length - i));
+  };
   await Promise.all([send(rest),serial(),...groups.map(send)]);
   if (node && port === node.port && list.some(x => x[1].startsWith('take/')) && /"sung":/.test(JSON.stringify(M.song?.tracks.map((/** @type {any} */ t) => t.clips)))) void sungJobs(node); // (a sung clip waited for all of its take)
 }
@@ -700,6 +731,7 @@ function plug(ac) {
       }
       if (d.type === 'need') return void give(n.port, d.list);
       if (n !== node) { if (d.type === 'tap') n.port.postMessage({ ...d, type: 'tapReturn' }, [d.buf]); return; } // (one not yet heard, or no more)
+      if (d.type === 'cardStatus') return cardStatus(d);
       if (d.type === 'asleep') { asleep = true; return; }
       if (n === bare) return;
       if (d.type === 'status') {

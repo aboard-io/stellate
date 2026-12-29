@@ -13,16 +13,16 @@ namespace s88 {
 
 namespace {
 // each sound of a song: its tracks', their kits', programs' and layers'
-template <class F> void eachPatch(const Song& s, F&& fn) {
+template <class F> void eachPatch(Song& s, F&& fn) {
     for (int t = 0; t < s.nTracks; ++t) {
-        const Track& tr = s.tracks[size_t(t)];
+        Track& tr = s.tracks[size_t(t)];
         fn(tr.patch);
-        for (const Patch& p : tr.kit) fn(p);
-        for (const auto& l : tr.layers) fn(l.patch);
-        for (const auto& sd : tr.sounds) {
+        for (Patch& p : tr.kit) fn(p);
+        for (auto& l : tr.layers) fn(l.patch);
+        for (auto& sd : tr.sounds) {
             fn(sd.patch);
-            for (const Patch& p : sd.kit) fn(p);
-            for (const auto& l : sd.layers) fn(l.patch);
+            for (Patch& p : sd.kit) fn(p);
+            for (auto& l : sd.layers) fn(l.patch);
         }
     }
 }
@@ -107,8 +107,11 @@ void Studio::lookUp(Snapshot& s) {
         tr.singerCard = take(tr.singerId);
         if (o->mixed) tr.partner = take(singer::ranges[tr.singerId].partner);
     }
-    const auto graph = [&](const auto& self, const inst::Instrument& inst, bool vox) -> void {
-        for (const auto& zone : inst.zones) if (zone.inst) self(self, *zone.inst, vox);
+    // Silence only the dependent operator in this playback snapshot. The
+    // document still has the original patch for a retry or a new session.
+    const auto missing = [&](int k) { return pieces.on && pieces.nets[k].refused; };
+    const auto graph = [&](const auto& self, const inst::Instrument& inst, bool vox, Op& op) -> void {
+        for (const auto& zone : inst.zones) if (zone.inst) self(self, *zone.inst, vox, op);
         for (const auto& part : inst.parts) if (part.kind == "ddsp") {
             int a = 0, b = 0, pa = 0, pb = 56;
             for (const auto& kv : part.set) {
@@ -118,23 +121,33 @@ void Studio::lookUp(Snapshot& s) {
                 if (kv.first == "program") pa = v;
                 if (kv.first == "morphTarget") pb = v;
             }
-            if (vox && (a == 7 || b == 7)) net(Pieces::VOX);
-            if (port::DdspExciter::learned(a, pa) || port::DdspExciter::learned(b, pb)) net(Pieces::MORPH);
+            if (vox && (a == 7 || b == 7)) {
+                net(Pieces::VOX);
+                if (missing(Pieces::VOX)) op.type = OP_OFF;
+            }
+            if (port::DdspExciter::learned(a, pa) || port::DdspExciter::learned(b, pb)) {
+                net(Pieces::MORPH);
+                if (missing(Pieces::MORPH)) op.type = OP_OFF;
+            }
         }
     };
-    eachPatch(s.song, [&](const Patch& p) {
+    eachPatch(s.song, [&](Patch& p) {
         if (p.sampler) {
             for (int i : regions::recordings(*p.sampler))
                 if (size_t(i) < own.size()) own[size_t(i)].used = now;
             return; // the display operator would request its entire group
         }
-        for (const Op& o : p.ops) {
+        for (Op& o : p.ops) {
             if (o.type == OP_SAMPLE || o.type == OP_ADD || o.type == OP_SPECTRA || o.type == OP_SPLICE || o.type == OP_FORMANT) use(o.sample);
             const bool vox = o.engine == SE_VOX_ML || std::count(std::begin(o.seng), std::end(o.seng), int(SE_VOX_ML)) > 0;
-            if (o.type == OP_VOICE && vox) net(Pieces::VOX);
+            if (o.type == OP_VOICE && vox) {
+                net(Pieces::VOX);
+                if (missing(Pieces::VOX)) o.type = OP_OFF;
+            }
+            if (isSinger(o) && missing(upperSinger(o))) o.type = OP_OFF;
             if (o.type != OP_BUILT) continue;
             const auto& made = built::check(built::descOf(o.inst, o.wave)); // (Neural 9: a core that plays a recording, or a cube, by its number)
-            if (made.inst) graph(graph, *made.inst, vox);
+            if (made.inst) graph(graph, *made.inst, vox, o);
             if (made.inst) for (const auto& part : made.inst->parts) if (part.kind == "ddsp") {
                 int cube = 0; bool cubes = false; // (the first cube, when it says none; a number past them all is the last)
                 for (const auto& kv : part.set) {
@@ -244,7 +257,9 @@ uint8_t* Studio::pieceRoom(int id, size_t bytes) {
         Piece& p = pieces.out[i];
         if (p.id != id) continue;
         const bool net = p.file.compare(0, 6, "cards/") == 0;
-        if (bytes == 0 && net) for (auto& n : pieces.nets) if (p.file == n.file) n.refused = true; // (once is enough)
+        // Complete a failed card through piecesDone too, so the snapshot
+        // changes even if no other pieces arrive.
+        if (bytes == 0 && net) { p.in = true; return nullptr; }
         const bool take = p.file.compare(0, 5, "take/") == 0;
         if (take && (bytes != p.bytes || !partRoom(p))) partCame(p, true), bytes = 0;
         if ((bytes != p.bytes && !net) || bytes == 0) { pieces.out.erase(pieces.out.begin() + long(i)); return nullptr; }
@@ -268,7 +283,8 @@ bool Studio::piecesDone() {
         if (p.part || p.part16) { any |= partCame(p, false); continue; } // (the song has the take already)
         any = true;
         for (int k = 0; k <= Pieces::MORPH; ++k) if (p.file == pieces.nets[k].file) {
-            if (k >= Pieces::VOX) pieces.nets[k].in = pnet::registry().loadCard(p.data.data(), p.data.size());
+            if (p.data.empty()) pieces.nets[k].in = false;
+            else if (k >= Pieces::VOX) pieces.nets[k].in = pnet::registry().loadCard(p.data.data(), p.data.size());
             else {
                 pieces.cards[k] = singer::loadCard(p.data.data(), p.data.size(), k);
                 pieces.nets[k].in = bool(pieces.cards[k]);
