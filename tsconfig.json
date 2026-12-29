@@ -62,6 +62,7 @@
     "ui/stellate.js",
     "ui/genre-slider.js",
     "ui/kit/keybed.js",
+    "ui/kit/wave-view.js",
     "ui/kit/model-shapes.js",
     "ui/os/app/spl-panel.js",
     "ui/os/app/notes.js",

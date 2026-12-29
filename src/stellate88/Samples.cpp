@@ -342,43 +342,52 @@ std::string Bank::labelFor(const std::string& base, int n) {
     return s.substr(0, 14);
 }
 
-int Bank::addSample(const float* src, size_t n, double rate, const std::string& name, size_t maxLen) {
+int Bank::addSample(const float* src, size_t n, double rate, const std::string& name, size_t maxLen, const float* right) {
     // up to 48 kHz a sound is kept as it came, frame for frame; above that a windowed sinc brings it down to 48, its
     // passband to 0.45 of the new rate
     const double kept = storedRate(rate), step = sourceRate(rate) / kept;
     size_t len = size_t(double(n) / step + 1e-9);
     if (maxLen > 0) len = std::min(len, maxLen);
-    std::vector<float> out(len);
     float pk = 0;
-    const double cut = 0.95 / step; // (of the source's Nyquist)
-    const int half = int(std::ceil(32 * step));
-    for (size_t i = 0; i < len; ++i) {
-        if (step == 1) out[i] = src[i];
-        else {
-            const double p = double(i) * step;
-            const long at = long(p);
-            double sum = 0, norm = 0;
-            for (long k = at - half + 1; k <= at + half; ++k) {
-                const double d = double(k) - p, w = d / half;
-                if (std::fabs(w) >= 1) continue;
-                const double x = 3.14159265358979323846 * d * cut;
-                const double h = (std::fabs(x) < 1e-9 ? 1 : s88m::sin(x) / x) * (0.42 + 0.5 * s88m::cos(3.14159265358979323846 * w) + 0.08 * s88m::cos(2 * 3.14159265358979323846 * w));
-                norm += h;
-                if (k >= 0 && k < long(n)) sum += h * src[k];
+    auto convert = [&](const float* input) {
+        std::vector<float> out(len);
+        const double cut = 0.95 / step; // (of the source's Nyquist)
+        const int half = int(std::ceil(32 * step));
+        for (size_t i = 0; i < len; ++i) {
+            if (step == 1) out[i] = input[i];
+            else {
+                const double p = double(i) * step;
+                const long at = long(p);
+                double sum = 0, norm = 0;
+                for (long k = at - half + 1; k <= at + half; ++k) {
+                    const double d = double(k) - p, w = d / half;
+                    if (std::fabs(w) >= 1) continue;
+                    const double x = 3.14159265358979323846 * d * cut;
+                    const double h = (std::fabs(x) < 1e-9 ? 1 : s88m::sin(x) / x) * (0.42 + 0.5 * s88m::cos(3.14159265358979323846 * w) + 0.08 * s88m::cos(2 * 3.14159265358979323846 * w));
+                    norm += h;
+                    if (k >= 0 && k < long(n)) sum += h * input[k];
+                }
+                out[i] = float(sum / norm);
             }
-            out[i] = float(sum / norm);
+            pk = std::max(pk, std::fabs(out[i]));
         }
-        pk = std::max(pk, std::fabs(out[i]));
-    }
-    std::vector<int16_t> pcm(len); // 16-bit, as the chip stores it
-    for (size_t i = 0; i < len; ++i) pcm[i] = int16_t(std::round((std::isfinite(out[i]) ? out[i] : 0) / (pk > 0 ? pk : 1) * 0.95f * 32767));
+        return out;
+    };
+    const auto left = convert(src);
+    const auto other = right ? convert(right) : std::vector<float>();
+    auto encode = [&](const std::vector<float>& out) {
+        std::vector<int16_t> pcm(len); // both channels use one scale
+        for (size_t i = 0; i < len; ++i) pcm[i] = int16_t(std::round((std::isfinite(out[i]) ? out[i] : 0) / (pk > 0 ? pk : 1) * 0.95f * 32767));
+        return std::make_shared<Frames>(std::move(pcm), FrameRef::MADE16);
+    };
     Sample s;
     s.name = name;
     s.group = "U" + std::to_string(samples.size());
     s.cat = "USER";
     s.user = true;
     s.rate = int(std::lround(kept));
-    s.data = std::make_shared<Frames>(std::move(pcm), FrameRef::MADE16);
+    s.data = encode(left);
+    if (right) s.right = encode(other);
     samples.push_back(std::move(s));
     index();
     return int(samples.size()) - 1;

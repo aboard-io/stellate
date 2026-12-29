@@ -118,6 +118,10 @@ function notes(body, k0 = U.k, t0 = U.t) {
   const k = k0, t = t0, tr = S().tracks[t], pi = patAt(k, t), host = !!U.host;
   /** a command, on this pattern. On a page with several open it comes to the front first */
   const front = () => { U.k = k; U.t = t; }, run = (id, args, merge, label, trial) => { front(); return run0(id, args, merge, label, trial, heardAt); }, can = (id, args) => { const was = [U.k, U.t]; front(); aim(); const r = C.can(id, argsAt(id, args, heardAt)); if (host) { [U.k, U.t] = was; aim(); } return r; };
+  if(tr.mode===4 && !tr.free && tr.clips?.length) {
+    if(g.U.tuneClip!==t) { window.S88DawClips.editor(body,g,t); return; }
+    body.append(h('button',{class:'pl-b',onclick:()=>{delete g.U.tuneClip;g.paint();}},'Wave'));
+  }
   const sung = tr.mode === 4 && sungs() ? sungs().part(body, t) : null; // (what is different about the notes of a recording; null, and there is something to read there)
   if (tr.mode === 4 && !sung) return;
   if (pi < 0 && !sung) return body.append(h('div', { class: 'none' }, msg('notes-doesn-t-play-in', { name: nice(tr.name), part: secName(k) }), h('br'), h('button', { type: 'button', class: 'pl-b', onclick: e => g.addHere(e.currentTarget, k, t) }, icon('plus', 15), msg('notes-add-notes-here'))));

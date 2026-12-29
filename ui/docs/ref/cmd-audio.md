@@ -52,17 +52,22 @@ Table: Commands on this page
 | [`clip.detect`](#clip-detect) | Find attacks and estimate a steady tempo. |
 | [`clip.duplicate`](#clip-duplicate) | Puts the same clip again after this one. |
 | [`clip.fit`](#clip-fit) | Says what tempo a recording is at and where its first downbeat is, so that it plays at the song's tempo. |
+| [`clip.gainEnv`](#clip-gainenv) | Draw a gain line on a clip. |
 | [`clip.mark`](#clip-mark) | Pins a moment of the recording to its place on the song. |
 | [`clip.markMove`](#clip-markmove) | Drags a marker to another place on the song. |
 | [`clip.move`](#clip-move) | Moves a clip to another place in the song. |
 | [`clip.mute`](#clip-mute) | Silences one clip. |
+| [`clip.normalize`](#clip-normalize) | Measure the rendered clip and set its gain to reach a target. |
+| [`clip.range`](#clip-range) | Edit a selection in playback order. |
 | [`clip.remove`](#clip-remove) | Removes the chosen clip from the track. |
 | [`clip.reverse`](#clip-reverse) | Plays a clip backwards. |
 | [`clip.set`](#clip-set) | Sets what a clip is: its name, gain, pitch, loops, fades, tempo and the rest. |
+| [`clip.slice`](#clip-slice) | Cut the clip at attacks, a grid or chosen frames. |
 | [`clip.slip`](#clip-slip) | Moves the recording under a clip that stays where it is. |
 | [`clip.speed`](#clip-speed) | Change the speed and pitch together as on tape. |
 | [`clip.split`](#clip-split) | Cuts a clip in two at a place on the song. |
 | [`clip.straighten`](#clip-straighten) | Moves the attacks of a recording to a grid. |
+| [`clip.transfer`](#clip-transfer) | Move or copy a recording to another audio track. |
 | [`clip.trim`](#clip-trim) | Moves the start or the end of a clip to a place on the song. |
 | [`clip.unmark`](#clip-unmark) | Takes a marker away, or all of them. |
 | [`comp.audition`](#comp-audition) | Plays one lane of a comp alone. |
@@ -862,12 +867,12 @@ Table: Arguments of bounce.run
 | `bus` | whole number | No |  |  | Bus number from 0 for a group. |
 | `what` | string | No |  |  | Use "clip", "selection", "track", "group" or "song". |
 | `tap` | string | No |  |  | Choose "raw", "postFx", "postFader" or "master". |
-| `sends` | true or false | No |  |  | Include send returns. |
+| `sends` | true or false | No |  |  | Include send returns. Use postFader or master for a single track with sends. |
 | `tail` | string | No |  |  | Use "auto", "none", "fixed" or "wrap". |
 | `maxTail` | number | No |  |  | Limit an automatic or wrapped tail in seconds. |
 | `seconds` | number | No |  |  | Length of a fixed tail in seconds. |
 | `bars` | number | No |  |  | Length of a fixed tail in bars. |
-| `to` | string | No |  |  | Choose "inPlace", "newTrack", "file", "sampler" or "freeze". |
+| `to` | string | No |  |  | Use inPlace, newTrack, file, sampler or freeze. A wet selection in place replaces only its time range. Sampler keeps both channels. |
 | `from` | number | No |  |  | First sixteenth from 0. |
 | `end` | number | No |  |  | First sixteenth left out. |
 | `mute` | true or false | No |  |  | Mute the source when adding a track. |
@@ -1011,7 +1016,7 @@ See also: [`clip.set`](cmd-audio.md#clip-set), [`clip.trim`](cmd-audio.md#clip-t
 ## clip.detect
 
 ```text
-clip.detect [clip=WHOLE] [what=TEXT] [track=WHOLE]
+clip.detect [clip=WHOLE] [what=TEXT] [sensitivity=NUMBER] [track=WHOLE]
 ```
 
 Find attacks and estimate a steady tempo. Read `here.detected.bpm` and `here.detected.down` to fit the clip.
@@ -1022,6 +1027,7 @@ Table: Arguments of clip.detect
 | --- | --- | --- | --- | --- | --- |
 | `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `what` | string | No |  |  | Use "transients", "beats" or "all". |
+| `sensitivity` | number | No |  |  | From 0 to 100. Higher values pick up quieter attacks. |
 | `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a recording with attacks.
@@ -1098,10 +1104,30 @@ say song.tracks[7].clips[0].bpm
 
 See also: [`clip.straighten`](cmd-audio.md#clip-straighten), [`clip.set`](cmd-audio.md#clip-set).
 
+## clip.gainEnv
+
+```text
+clip.gainEnv [clip=WHOLE] points=LIST [track=WHOLE]
+```
+
+Draw a gain line on a clip. Levels change linearly in dB.
+
+Table: Arguments of clip.gainEnv
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `points` | list | Yes |  |  | Ordered pairs of take frame and level from −96 to 24 dB. An empty list clears the line. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+
+This command has no example here. Choose a recording first.
+
+See also: [`clip.set`](cmd-audio.md#clip-set), [`clip.normalize`](cmd-audio.md#clip-normalize).
+
 ## clip.mark
 
 ```text
-clip.mark [clip=WHOLE] [frame=NUMBER] [at=NUMBER] [track=WHOLE]
+clip.mark [clip=WHOLE] [frame=NUMBER] [at=NUMBER] [anchor=TRUE] [track=WHOLE]
 ```
 
 Pins a moment of the recording to its place on the song. The recording is stretched to keep it there.
@@ -1113,6 +1139,7 @@ Table: Arguments of clip.mark
 | `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
 | `frame` | number | No |  |  | The frame of the recording to pin. |
 | `at` | number | No |  |  | Where it is heard, in sixteenths from the start of the song. It is inside the clip. Use it in place of `frame`. |
+| `anchor` | true or false | No |  |  | Pin the start and end too, so stretching leaves both ends in place. |
 | `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a clip that plays forwards, whose recording is here. Changes: the markers of the clip.
@@ -1234,6 +1261,50 @@ say song.tracks[7].clips[0].mute
 
 See also: [`clip.reverse`](cmd-audio.md#clip-reverse), [`clip.remove`](cmd-audio.md#clip-remove).
 
+## clip.normalize
+
+```text
+clip.normalize [clip=WHOLE] [mode=TEXT] [target=NUMBER] [truePeak=NUMBER] [track=WHOLE]
+```
+
+Measure the rendered clip and set its gain to reach a target.
+
+Table: Arguments of clip.normalize
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `mode` | string | No |  |  | Use peak or LUFS. |
+| `target` | number | No |  |  | Target from −60 to 0. Defaults to −1 dB peak or −14 LUFS. |
+| `truePeak` | number | No |  |  | Optional ceiling in dB true peak. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+
+This command has no example here. Choose a recording first.
+
+See also: [`clip.set`](cmd-audio.md#clip-set), [`clip.gainEnv`](cmd-audio.md#clip-gainenv).
+
+## clip.range
+
+```text
+clip.range [clip=WHOLE] action=TEXT from=WHOLE [end=WHOLE] [track=WHOLE]
+```
+
+Edit a selection in playback order. The source recording stays unchanged.
+
+Table: Arguments of clip.range
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `action` | string | Yes |  |  | Use copy, cut, paste, trim, silence, reverse or ripple. Paste inserts at the first frame. Ripple closes a gap. |
+| `from` | whole number | Yes |  |  | First frame from the start of the clip. |
+| `end` | whole number | No |  |  | First frame left out. Omit for paste. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+
+This command has no example here. Choose a recording first.
+
+See also: [`clip.split`](cmd-audio.md#clip-split), [`clip.trim`](cmd-audio.md#clip-trim).
+
 ## clip.remove
 
 ```text
@@ -1309,7 +1380,7 @@ Table: Arguments of clip.set
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
-| `set` | map | Yes | gain -60 to 24, pitch -48 to 48, loops 1 to 64, curve 0 to 2, grain 10 to 500, flux 0 to 100, bpm 1 to 1000, col 0 to 7 |  | Choose `name`, `gain` in dB, `pitch` in semitones, `formantKeep` and `formant` in FULL, `loops`, `loopXfade`, `fadeIn` and `fadeOut` in frames, `curve`, `mode`, `grain`, `flux`, `lock`, `bpm`, `mute`, `rev`, `col` or `hits`. |
+| `set` | map | Yes | gain -60 to 24, pitch -48 to 48, loops 1 to 64, curve 0 to 2, grain 10 to 500, flux 0 to 100, bpm 1 to 1000, col 0 to 7 |  | Choose `name`, `gain` in dB, `pitch` in semitones, `formantKeep` and `formant` in FULL, `loops`, `loopXfade`, `fadeIn` and `fadeOut` in frames, `curve`, `curveIn` and `curveOut` from −1 to 1, `mode`, `grain`, `flux`, `lock`, `bpm`, `mute`, `rev`, `col` or `hits`. |
 | `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
 
 Needs: a clip that is not a part of a comp. Changes: the clip.
@@ -1329,6 +1400,31 @@ say song.tracks[7].clips[0].gain
 ```
 
 See also: [`clip.fit`](cmd-audio.md#clip-fit), [`clip.trim`](cmd-audio.md#clip-trim).
+
+## clip.slice
+
+```text
+clip.slice [clip=WHOLE] [by=TEXT] [to=TEXT] [name=TEXT] [grid=NUMBER] [points=LIST] [sensitivity=NUMBER] [track=WHOLE]
+```
+
+Cut the clip at attacks, a grid or chosen frames. The new pattern keeps the timing.
+
+Table: Arguments of clip.slice
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `by` | string | No |  |  | Use markers, transients or grid. |
+| `to` | string | No |  |  | Use markers, clips, sampler, kit or groove. Groove makes a muted drum pattern. |
+| `name` | string | No |  |  | Name for the new instrument or groove. |
+| `grid` | number | No |  |  | Length in sixteenths. A beat is 4. |
+| `points` | list | No |  |  | Cut frames in ascending order in the recording. Leave out both ends. |
+| `sensitivity` | number | No |  |  | From 0 to 100. Raise it to find quieter hits. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+
+This command has no example here. Choose a recording first.
+
+See also: [`sample.chop`](cmd-sample.md#sample-chop), [`clip.detect`](cmd-audio.md#clip-detect).
 
 ## clip.slip
 
@@ -1452,6 +1548,28 @@ say song.tracks[7].clips[0].hits
 ```
 
 See also: [`clip.fit`](cmd-audio.md#clip-fit), [`clip.mark`](cmd-audio.md#clip-mark).
+
+## clip.transfer
+
+```text
+clip.transfer [clip=WHOLE] dest=WHOLE at=NUMBER [copy=TRUE] [track=WHOLE]
+```
+
+Move or copy a recording to another audio track.
+
+Table: Arguments of clip.transfer
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `clip` | whole number | No |  |  | The clip, counted from 0. Without it, the chosen clip. |
+| `dest` | whole number | Yes |  |  | Destination track from 0. |
+| `at` | number | Yes |  |  | Song position in sixteenths. |
+| `copy` | true or false | No |  |  | Keep the original clip too. |
+| `track` | whole number | No |  |  | The track, counted from 0. Without it, the selected track. |
+
+This command has no example here. Choose a recording first.
+
+See also: [`clip.move`](cmd-audio.md#clip-move), [`clip.duplicate`](cmd-audio.md#clip-duplicate).
 
 ## clip.trim
 

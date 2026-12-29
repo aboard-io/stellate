@@ -173,5 +173,5 @@ const whyNot = (c,a) => {
   if (to < 0) return apart(c.s,t) ? msg('print-drums-apart',{ name:c.s.tracks[t].name }) : '';
   return msg('print-plays-into',{ name:c.s.tracks[t].name, to:c.s.tracks[to].name });
 };
-A.printRules = { whyNot, sourceChanged, mixOf, mixer, belongs, lanes, generation:() => gen };
+A.printRules = { keys, whyNot, sourceChanged, mixOf, mixer, belongs, lanes, generation:() => gen };
 })();

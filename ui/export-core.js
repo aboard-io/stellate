@@ -281,7 +281,7 @@ class Writer {
 function carryIn(eng, job) {
   for (const part of job.parts || []) eng.takePart(part);
   for (const { id, pcm, ...meta } of job.media || []) for (let k = 0, l = Array.isArray(pcm) ? pcm : [pcm]; k < l.length; ++k) if (eng.call('audioPut', id, { ...meta, ...(k ? { more: 1 } : {}), ...(k + 1 < l.length ? { open: 1 } : {}) }, l[k]) !== id) throw new Error('could not load the take ' + (meta.name || id));
-  for (const s of job.samples || []) { const i = eng.call('importPcm', s.pcm, s.rate, s.name); if (i >= 0 && s.zone) eng.call('sampleZone', i, s.zone); }
+  for (const s of job.samples || []) { const i = eng.call('importPcm', s.pcm, s.rate, s.name, s.channels||1, +!!s.wrap); if (i >= 0 && s.zone) eng.call('sampleZone', i, s.zone); }
 }
 /** the song ready in an engine: its takes and its own samples in it, a second of silence run (an engine new to a song
  * glides to its tempo) @param {any} eng @param {ExportJob} job */
@@ -423,18 +423,26 @@ async function render(eng, job, io = {}) {
     const body = stopAt - skip, source = await mixW.end(false, end);
     if (body < 1) throw Error('The loop has no samples');
     const pcm = new Blob(source.parts.slice(1)), dest = new Writer(mixW.name, rate, job.format, dither, 1, mixW.bext);
-    const fade = Math.min(Math.floor(body/2), Math.round(.002 * rate));
+
+    // Match the wrap endpoints without cutting a hole in the loop.
+    const fade = Math.min(Math.floor(body/2), Math.round(.002*rate));
+    const delta = [0,0];
+    for (let i=0; i<end; i+=body) {
+      const first = new Float32Array(await pcm.slice(i*8,i*8+8).arrayBuffer());
+      const last = new Float32Array(await pcm.slice((i+body-1)*8,(i+body)*8).arrayBuffer());
+      for(let c=0;c<2;c++) delta[c] += ((last[c]||0)-(first[c]||0))/2;
+    }
     for (let i = 0; i < body; i += 65536) {
       const n = Math.min(65536, body - i), l = new Float32Array(n), r = new Float32Array(n);
       for (let j = i; j < end; j += body) {
         const x = new Float32Array(await pcm.slice(j*8, (j+n)*8).arrayBuffer());
         for (let k=0; k<x.length/2; ++k) { l[k] += x[2*k]; r[k] += x[2*k+1]; }
       }
-      for (let k=0; k<n; ++k) {
-        const d = Math.min(i+k,body-i-k-1);
-        if (d >= fade) continue;
-        const g = .5-.5*Math.cos(Math.PI*d/fade);
-        l[k] *= g; r[k] *= g;
+      for(let k=0;k<n;k++) {
+        const d=Math.min(i+k,body-1-i-k);
+        if(d>=fade) continue;
+        const a=(i+k<fade?1:-1)*(.5+.5*Math.cos(Math.PI*d/fade));
+        l[k]+=a*delta[0]; r[k]+=a*delta[1];
       }
       dest.add(l,r);
     }
@@ -453,6 +461,8 @@ async function render(eng, job, io = {}) {
     const kept = [];
     for (let idx = 0; idx < active.length; ++idx) {
       if (io.stopped && io.stopped()) return null;
+      await io.rest?.();
+      if (io.stopped?.()) return null;
       const { tr, t } = active[idx];
       const stemName = 'Stems/Through master/' + String(t + 1).padStart(2, '0') + ' ' + safe(tr.name, 'Track') + '.wav';
       const sw = new Writer(stemName, rate, job.format, dither, 100 + t, bextFor(name + ' - ' + safe(tr.name, 'Track') + ' (through master)'));
@@ -465,6 +475,10 @@ async function render(eng, job, io = {}) {
       let sd = 0, sStop = false, sSkip = late, sQuiet = 0, sai = 0;
       const bufL = new Float32Array(SIZE), bufR = new Float32Array(SIZE); let bn = 0;
       while (true) {
+        if (!(sd % (BLOCK * 64))) {
+          await io.rest?.();
+          if (io.stopped?.()) return null;
+        }
         if (!sStop && sd >= stopAt) { eng.call('stop'); sStop = true; }
         if (sStop) { if (!tail) { if (sd >= stopAt + late) break; } else if (sd >= most + late) break; }
         if (sai < auto.length) { const pos = stepAt(times, times[job.from] + sd / rate); while (sai < auto.length && auto[sai][0] <= pos + 1e-6) tell(auto[sai++]); }

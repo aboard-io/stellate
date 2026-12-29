@@ -467,9 +467,13 @@ The engine does not read these. The commands that set them write what they mean 
 | `mute` | 0 or 1 | 0 | Silences the clip |
 | `rev` | 0 or 1 | 0 | Plays the clip backwards |
 | `pitch` | number, -48 to 48 | 0 | Transposes the clip, in semitones. Its length stays the same, except in the mode REPITCH |
+| `gainEnv` | list, 0 to 4096 lists | empty | Pairs of take frame and gain in dB, in ascending frame order |
+| `slices` | list, 0 to 256 of 0 to 1,000,000,000 | empty | Cuts inside the clip, in frames of the recording |
+| `curveIn` | number, -1 to 1 | 0 | Bend of the fade in. Zero follows the selected fade shape |
+| `curveOut` | number, -1 to 1 | 0 | Bend of the fade out. Zero follows the selected fade shape |
 | `formantKeep` | 0 or 1 | 0 | Keeps the tone of the voice as pitch moves in FULL |
 | `formant` | number, -12 to 12 | 0 | Moves the spectral envelope in FULL, in semitones |
-| `loopXfade` | whole number, 0 to 48000 | 0 | Length in frames of the fades at a loop join |
+| `loopXfade` | whole number, 0 to 48000 | 0 | Length in frames of the blend at a loop join |
 | `cuts` | list, 0 to 4096 of 1 to 1,000,000,000 | empty | Joins in an edited take, in frames. Playback softens these joins |
 | `curve` | whole number, 0 to 2 | 0 | The shape of the fades: 0 smooth, 1 equal power, 2 straight |
 | `mode` | BEATS, TONES, TEXTURE, FULL, REPITCH | `FULL` | How the clip follows the tempo: see [Recording audio](recording.md) |

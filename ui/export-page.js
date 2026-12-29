@@ -131,7 +131,7 @@ async function listenWorker(request, signal = undefined, progress = undefined) {
 
 const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 32768) s += String.fromCharCode.apply(null, u8.subarray(i, i + 32768)); return btoa(s); };
 /** the takes the song plays and the samples of its own, from the engine and the page */
-async function carry(job, signal = undefined) {
+async function carry(job, signal = undefined, progress = undefined) {
   if (M.tableSnapshot) await M.tableSnapshot(job.song); // (the Tape Table's tape as worn as it is now)
   const ids = new Set(), tape = job.song.tapeTable && job.song.tapeTable.tape;
   if (tape) for (const id of [tape.media, tape.worn]) if (id > 0) ids.add(id);
@@ -140,14 +140,19 @@ async function carry(job, signal = undefined) {
   for (const x of job.song.loops || []) if (x) for (const id of [x.media, x.firstMedia, x.latestMedia]) if (id > 0) ids.add(id);
   // Never ask the playing worklet to encode long takes as JSON for the meter.
   const binary = new Set();
-  if (signal && root.S88Web.takePart && root.S88Takes) {
+  if (signal && root.S88Web?.takePart && root.S88Takes) {
     await root.S88Takes.have(ids);
+    const total=[...ids].reduce((n,id)=>n+(root.S88Takes.info(id)?.frames||0),0);
+    let frames=0;
     job.parts = [];
     for (const id of ids) {
+      signal.throwIfAborted();
       const t = root.S88Takes.info(id);
       if (t?.kind !== 'AUDIO') continue;
       await root.S88Takes.read(id, (data, at) => {
         signal.throwIfAborted();
+        frames+=data.length/2;
+        if(total) progress?.(Math.min(1,frames/total));
         job.parts.push({ id, data, meta: { name: t.name, rate: t.rate, bpm: t.bpm,
           pack: t.pack, more: +!!at, open: +(at + data.length / 2 < t.frames) } });
       });
@@ -158,7 +163,9 @@ async function carry(job, signal = undefined) {
   job.media = remaining.length && M.audioOut ? await M.audioOut(remaining) : [];
   const got = new Set(job.media.map(x => x.id)), lost = remaining.filter(id => !got.has(id));
   if (lost.length) throw new Error('A recording this song plays is not here (take ' + lost.join(', ') + ').');
-  job.samples = (M.samples || []).filter(s => s && s.user && s.data).map(s => ({ name: s.name, rate: s.rate || 44100, pcm: b64(new Uint8Array(s.data.buffer, s.data.byteOffset, s.data.byteLength)),
+  job.samples = (M.samples || []).filter(s => s && s.user && s.data).map(s => ({ name: s.name, rate: s.rate || 44100, channels:s.right?2:1, wrap:s.loop===0,
+    pcm: b64(s.right ? new Uint8Array(Float32Array.from({length:s.data.length*2},(_,i)=>(i%2?s.right:s.data)[i>>1]).buffer)
+      : new Uint8Array(s.data.buffer,s.data.byteOffset,s.data.byteLength)),
     zone: s.group && !/^U[0-9]+$/.test(s.group) ? { group: s.group, root: s.root, lo: s.lo, hi: s.hi, vel: s.vel, rr: s.rr, tune: s.tune, loop: s.loop != null && s.loop >= 0 ? [s.loop, s.loopEnd] : null } : null }));
 }
 
@@ -166,12 +173,18 @@ async function carry(job, signal = undefined) {
 // same worker entry point in-process.
 async function renderJob(job, io, handle) {
   await root.S88Later?.sure();
-  await carry(job, root.S88Web?.takePart ? new AbortController().signal : undefined);
-  if (root.S88App?.renderOffline) return root.S88App.renderOffline(job);
+  const signal=handle.signal;
+  if(signal.aborted) return null;
+  const report=io.progress;
+  try { await carry(job,signal,p=>report?.(.05*p)); }
+  catch(e) { if(signal.aborted) return null; throw e; }
+  if(signal.aborted) return null;
+  io={...io,progress:p=>report?.(.05+.95*p)};
+  if (root.S88App?.renderOffline) return root.S88App.renderOffline(job,io,signal);
   if (!root.S88Web?.exportRoms) throw Error('Open the song in the browser to render its audio');
   const roms = await root.S88Web.exportRoms(job.song);
-  if (handle.stopped) return null;
-  const worker = handle.worker = new Worker('export-worker.js');
+  if (signal.aborted) return null;
+  const worker = new Worker('export-worker.js');
   try {
     return await new Promise((ok,no) => {
       worker.onmessage = e => {
@@ -182,7 +195,8 @@ async function renderJob(job, io, handle) {
         else no(new Error(d.error));
       };
       worker.onerror = e => no(new Error(e.message || 'The export stopped'));
-      worker.postMessage({roms,job});
+      signal.addEventListener('abort',()=>ok(null),{once:true});
+      worker.postMessage({roms,job},[...new Set((job.parts||[]).map(p=>p.data.buffer))]);
     });
   } finally { worker.terminate(); }
 }
@@ -209,13 +223,29 @@ async function printTake(source,t,from,to,o = {}) {
     if (o.bus != null) job.outputs = {bus:o.bus};
     else if (source.tracks[t]?.host && M.hosts) job.outputs = M.hosts.printOutputs(M.playFrozen(source),t);
   }
-  const data = await renderJob(job, {}, {});
-  if (!data) return false;
+  const signal=o.io?.signal||new AbortController().signal;
+  const progress=p=>o.io?.progress?.(p);
+  const data = await renderJob(job, {progress:p=>progress(.94*p)}, {signal});
+  if (!data || signal.aborted) return false;
   if (o.file) return deliver(data);
+  if (o.measure) {
+    const meter=root.S88App.referenceMath.meter(job.rate);
+    let peak=0;
+    for(let i=0;i<data.size;i+=524288) {
+      const x=new Float32Array(await data.slice(i,i+524288).arrayBuffer());
+      const l=new Float32Array(x.length/2),r=new Float32Array(l.length);
+      for(let j=0;j<l.length;j++) {
+        l[j]=x[j*2]; r[j]=x[j*2+1];
+        peak=Math.max(peak,Math.abs(l[j]),Math.abs(r[j]));
+      }
+      meter.push(l,r);
+    }
+    return {...meter.finish(),peak:20*Math.log10(peak)};
+  }
   if (o.sampler) {
     const x = new Float32Array(await data.arrayBuffer());
-    const mono = Float32Array.from({length:x.length/2},(_,i)=>(x[2*i]+x[2*i+1])*.5);
-    const sample = await M.call('importPcm',b64(new Uint8Array(mono.buffer)),job.rate,job.name);
+    signal.throwIfAborted();
+    const sample = await M.call('importPcm',b64(new Uint8Array(x.buffer)),job.rate,job.name,2,+!!job.wrap);
     if (!(sample >= 0)) throw Error('No room for the sample');
     await M.refreshSamples();
     return {sample};
@@ -223,11 +253,15 @@ async function printTake(source,t,from,to,o = {}) {
   const size = 65536 * 8, meta = { name:job.name, rate:job.rate, bpm:source.bpm };
   if (root.S88Takes) {
     await root.S88Takes.ready();
-    return root.S88Takes.put(0,meta,data.size/8,async k =>
-      new Float32Array(await data.slice(k*size,(k+1)*size).arrayBuffer()));
+    return root.S88Takes.put(0,meta,data.size/8,async k => {
+      signal.throwIfAborted();
+      progress(.94+.06*k*size/data.size);
+      return new Float32Array(await data.slice(k*size,(k+1)*size).arrayBuffer());
+    });
   }
   let id = 0;
   for (let i = 0; i < data.size; i += size) {
+    signal.throwIfAborted();
     const pcm = b64(new Uint8Array(await data.slice(i,i+size).arrayBuffer()));
     id = await M.call('audioPut',id,{ ...meta, more:+!!i, open:+(i+size<data.size) },pcm);
     if (!(id > 0)) return false;
@@ -237,8 +271,8 @@ async function printTake(source,t,from,to,o = {}) {
 }
 if (root.S88App) {
   // The script page has the engine and the analysis worker, without the take library.
-  root.S88App.listenTake = async id => {
-    if (root.S88Takes) return root.S88Takes.heard(id);
+  root.S88App.listenTake = async (id,sensitivity=50) => {
+    if (root.S88Takes) return root.S88Takes.heard(id,sensitivity);
     const t = M.takes.find(t=>t.id===id);
     const x = new Float32Array(Math.min(t.frames,t.rate*1200));
     for (let i=0;i<x.length;i+=65536) {
@@ -249,14 +283,14 @@ if (root.S88App) {
         x[i+j/2] = Math.abs(v)>5e-8 ? v : pair[j];
       }
     }
-    if (root.S88ClipAnalysis) return root.S88ClipAnalysis.all(x,t.rate);
+    if (root.S88ClipAnalysis) return root.S88ClipAnalysis.all(x,t.rate,sensitivity);
     await root.S88Later?.sure();
     const worker = new Worker('clip-analysis.js');
     try {
       return await new Promise((ok,no)=>{
         worker.onmessage=e=>e.data.error?no(Error(e.data.error)):ok(e.data);
         worker.onerror=e=>no(Error(e.message));
-        worker.postMessage({x,rate:t.rate},[x.buffer]);
+        worker.postMessage({x,rate:t.rate,sensitivity},[x.buffer]);
       });
     } finally { worker.terminate(); }
   };
@@ -269,6 +303,7 @@ if (root.S88App) {
 }
 
 async function deliver({blob,name}) {
+  if (M.plugin || root.__JUCE__) return (await root.S88L.exportFile(name,new Uint8Array(await blob.arrayBuffer()),blob.type)).ok;
   if (root.S88App?.renderOffline)
     return root.S88Host.download(name,new Uint8Array(await blob.arrayBuffer()),blob.type);
   save(blob,name);
@@ -299,23 +334,24 @@ const stop = () => { if (busy) busy.stop(); };
  * @param {any} o @param {{progress?:(p:number)=>void, keep?:boolean}} [io] keep: the file is returned, not saved */
 async function run(o, io = {}) {
   if (busy) throw new Error('An export is already running.');
-  const handle = /** @type {{ stopped?: boolean, worker?: Worker }} */ ({});
-  busy = { stop: () => { handle.stopped = true; handle.worker?.postMessage({ stop: true }); } };
+  const handle = new AbortController();
+  busy = { stop: () => handle.abort() };
   try {
     const job = await plan(songOut(),o);
-    if (handle.stopped) return null;
+    if (handle.signal.aborted) return null;
     if (job.error) throw new Error(job.error);
     const sound = job.mix || job.stems || job.midi === 'played' || job.musicxml === 'played';
     if (sound && !root.S88App?.renderOffline && !(root.S88Web && root.S88Web.exportRoms)) throw new Error('Only the notes as written can be exported here. In a plugin, the host records the sound.');
     let done;
     if (!job.midi && !job.musicxml && !job.mxl) await root.S88Later?.sure();
     if (!sound) {
-      for (const f of ['gm-table', 'note-score', 'midi-file', 'zip', 'musicxml']) if (!root[/** @type {any} */ ({ 'gm-table': 'S88GmTable', 'note-score': 'S88Score', 'midi-file': 'S88MidiFile', zip: 'S88Zip', musicxml: 'S88MusicXml' })[f]]) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'os/doc/' + f + '.js'; s.onload = ok; s.onerror = () => no(new Error('The page could not load what writes notes')); document.head.append(s); });
+      for (const f of ['gm-table', 'note-score', 'midi-file', 'zip', 'score-marks', 'musicxml']) if (!root[/** @type {any} */ ({ 'gm-table': 'S88GmTable', 'note-score': 'S88Score', 'midi-file': 'S88MidiFile', zip: 'S88Zip', 'score-marks':'S88ScoreMarks', musicxml: 'S88MusicXml' })[f]]) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'os/doc/' + f + '.js'; s.onload = ok; s.onerror = () => no(new Error('The page could not load what writes notes')); document.head.append(s); });
       const X = root.S88Export, name = X.safe(job.name), notes = X.noteFiles(job);
       done = X.packed({ name, files: [], stems: null, notes: notes.files, left: notes.left, seconds: job.times[job.to] - job.times[job.from], took: 0, rate: job.rate, format: job.format }, job);
     } else {
       done = await renderJob(job, io, handle);
     }
+    if(handle.signal.aborted) return null;
     if (done && !io.keep) await deliver(done);
     return done;
   } finally { busy = null; }

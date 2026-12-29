@@ -216,6 +216,12 @@ inline float cubic(float y0, float y1, float y2, float y3, float f) {
 std::set<int> mediaOfSong(const Json& song) {
     std::set<int> ids;
     const auto takes = [&ids](const Json& t) {
+        auto add = [&](const Json& x) { if (int id = x["media"].integer(0); id > 0) ids.insert(id); };
+        add(t["freeze"]); add(t["bounce"]);
+        for (const auto& c : t["bounce"]["clips"].items()) add(c);
+        for (const Json* source : { &t, &t["bounce"] })
+            for (const auto& comp : (*source)["comps"].items())
+                for (const auto& lane : comp["lanes"].items()) add(lane);
         if (t["mode"].integer(0) == MODE_AUDIO)
             for (const auto& c : t["clips"].items()) if (c["media"].isNumber()) ids.insert(int(c["media"].integer(-1)));
         if (t["freeClips"].isArray())
@@ -254,6 +260,7 @@ void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools, SungStore* sun
     SungStore local;
     if (!sung) sung=&local;
     sung->begin(room);
+    int warpTracks = 0;
     for (int t = 0; t < s.nTracks; ++t) {
         Track& tr = s.tracks[size_t(t)];
         if (tr.free && tr.freeKind == FREE_AUDIO) {
@@ -263,6 +270,16 @@ void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools, SungStore* sun
             }
         }
         if (tr.mode != MODE_AUDIO) { tr.clips.clear(); if (pools) (*pools)[size_t(t)] = nullptr; continue; }
+        std::shared_ptr<std::vector<ClipWarp::Tempo>> tempo;
+        if (!s.tempo.empty() && !s.curve.on()) {
+            tempo = std::make_shared<std::vector<ClipWarp::Tempo>>();
+            tempo->push_back({0, 0, 15 / s.bpm});
+            for (auto [bar, bpm] : s.tempo) {
+                const auto prev = tempo->back();
+                const double at = 16. * bar;
+                tempo->push_back({at, prev.seconds + (at - prev.at) * prev.speed, 15 / bpm});
+            }
+        }
         for (Clip& c : tr.clips) {
             const Media* md = m.find(c.media);
             c.take = md != nullptr ? md->take : nullptr;
@@ -271,6 +288,11 @@ void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools, SungStore* sun
                 sung->resolve(c,*md,slot);
             }
             resolveWarp(c);
+            if (c.warp) {
+                auto w = std::const_pointer_cast<ClipWarp>(c.warp);
+                w->tempo = tempo;
+
+            }
         }
         // A razor cut through a continuous take needs neither a ramp nor a dip.
         for (auto& a : tr.clips) if (a.warp && !a.mute && !a.fadeOut) {
@@ -282,7 +304,7 @@ void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools, SungStore* sun
                     (a.lock && a.bpm != b.bpm) || w.pitch != b.warp->pitch || w.envelope != b.warp->envelope ||
                     (w.mode != WM_REPITCH && (!w.even || !b.warp->even)) ||
                     (w.rev ? b.from + b.playLen() != a.from : a.from + a.playLen() != b.from)) continue;
-                const double gap = w.freeRun && s.curve.on() ?
+                const double gap = w.freeRun && tempo ? w.seconds(b.at) - w.seconds(a.at) - w.q1 * a.loops : w.freeRun && s.curve.on() ?
                     (s.curve.at(b.at) - s.curve.at(a.at)) / (s.curve.perBpm() ? s.bpm : 1) - w.q1 * a.loops : b.at - end;
                 if (std::fabs(gap) > 1e-7 || w.marks != b.warp->marks) continue;
                 // resolveWarp just made private copies, not yet published.
@@ -290,12 +312,24 @@ void resolveAudio(Song& s, const MediaStore& m, WarpPools* pools, SungStore* sun
                 std::const_pointer_cast<ClipWarp>(b.warp)->joinedIn = true;
             }
         }
+        if (std::any_of(tr.clips.begin(), tr.clips.end(), warpNeedsPool)) ++warpTracks;
         if (pools == nullptr) continue;
         auto& p = (*pools)[size_t(t)];
         warpPoolFor(p, tr.clips, pools->rate);
         for (Clip& c : tr.clips) if (warpNeedsPool(c)) { auto w = std::make_shared<ClipWarp>(*c.warp); w->pool = p; c.warp = std::move(w); }
     }
     if (pools) for (size_t t = size_t(s.nTracks); t < numTracks; ++t) (*pools)[t] = nullptr;
+    // A single vocoder can afford its original full seek history. Spread
+    // simultaneous starts by voice number, including sparse track layouts.
+    if (warpTracks > 1) {
+        int phase = 0;
+        for (int t = 0; t < s.nTracks; ++t) {
+            auto& clips = s.tracks[size_t(t)].clips;
+            if (!std::any_of(clips.begin(), clips.end(), warpNeedsPool)) continue;
+            for (auto& c : clips) if (c.warp) std::const_pointer_cast<ClipWarp>(c.warp)->phase = phase % 8;
+            ++phase;
+        }
+    }
     sung->finish();
 }
 

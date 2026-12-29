@@ -86,7 +86,10 @@ async function room(el, g) {
   }
   /** what can be recorded from. Their names are only given once one has been allowed */
   async function look() { try { inputs = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.deviceId && d.deviceId !== 'default' && d.label); } catch { inputs = []; } }
-  async function input(id) { P.input = id; if (id === 'off') { await M.audioInput(false); return panel(); } const ok = await openInput(id); if (!ok) { P.input = 'off'; say(msg('recording-there-is-no-microphone-here-or')); } else await look(); if (!gone) panel(); else M.audioInput(false); return ok; }
+  async function input(id) { P.input = id; if (id === 'off') { await M.audioInput(false); return panel(); } const ok = await openInput(id); if (!ok) { P.input = 'off'; say(msg('recording-there-is-no-microphone-here-or')); } else {
+    if (!gone && isRow() && !song().tracks[P.t].arm) run('io.track.arm',{t:P.t,value:true});
+    await look();
+  } if (!gone) panel(); else M.audioInput(false); return ok; }
   async function monitor(value) {
     const t=P.t;
     if (value==='IN' && P.input==='off' && !await input('any')) return;
@@ -272,7 +275,16 @@ async function room(el, g) {
     } else out.push({ el: h('p', { class: 'none' }, clips().length ? msg('recording-choose-a-clip-drag-it-to') : ''), w: [2, 4, 99] });
     return out;
   }
-  function panel() { if (gone || Plain.dragging) return; g.keep(() => { mods.replaceChildren(); mods.classList.remove('grid-lay', 'phone', 'beyond', 'rows'); g.D.lay(mods, modules(), { wraps: true }); }); }
+  const detail=h('div',{style:{'flex':'none'}});
+  let shown;
+  function showEditor() {
+    const clip=chosen();
+    if(shown===clip && (!clip||detail.querySelector('canvas'))) return;
+    shown=clip;
+    if(!clip||clip.comp) detail.replaceChildren();
+    else window.S88DawClips.editor(detail,g,P.t,true);
+  }
+  function panel() { if (gone || Plain.dragging) return; showEditor(); g.keep(() => { mods.replaceChildren(); mods.classList.remove('grid-lay', 'phone', 'beyond', 'rows'); g.D.lay(mods, modules(), { wraps: true }); }); }
   const file = h('input', { type: 'file', accept: 'audio/*,.wav,.aif,.aiff,.flac', multiple: true, hidden: true, onchange: e => { files(e.target.files, snapped(P.cur)); e.target.value = ''; } });
   function top() {
     const l = rows(), nm = i => g.nice(song().tracks[i].name); bar.replaceChildren(h('h2', null, isRow() ? nm(P.t) : msg('recording-title')), status,
@@ -287,7 +299,7 @@ async function room(el, g) {
     none.replaceChildren(...(isRow() ? [h('p', null, msg('recording-press-record-or-drop-a-sound'))] : [h('p', null, l.length ? msg('recording-plays-notes-not-recordings', { name: g.nice(track().name) }) : msg('recording-no-row-of-this-song-plays')), ...l.map(i => h('button', { type: 'button', class: 'pl-b', onclick: () => { go(i); g.paint(); } }, msg('recording-open', { name: g.nice(song().tracks[i].name) }))), h('button', { type: 'button', class: 'pl-b', 'data-k': 'rec.new', disabled: song().tracks.length >= A.maxTracks(), onclick: addRow }, icon('plus', 16), msg('recording-add-a-row-for-recordings'))]));
   }
   // ======================================================================= in, round and out
-  el.append(bar, view, mods); { const l = rows(), t = g.U.t; if (song().tracks[t] && song().tracks[t].mode === 4) go(t); else if (l.length) go(l.includes(P.t) ? P.t : l[0]); else P.t = t; } P.cur = clamp(P.cur, 0, end());
+  el.append(bar, view, mods, detail); { const l = rows(), t = g.U.t; if (song().tracks[t] && song().tracks[t].mode === 4) go(t); else if (l.length) go(l.includes(P.t) ? P.t : l[0]); else P.t = t; } P.cur = clamp(P.cur, 0, end());
   const size = new ResizeObserver(() => { draw(); panel(); }); size.observe(view); const takesWere = M.onTakes; const onTakes = M.onTakes = () => { if (takesWere) takesWere(); if (!gone) { draw(); if (!drag) panel(); } };
   const paint = () => { if (drag) return draw(); if (g.U.t !== P.t && song().tracks[g.U.t]) { if (song().tracks[g.U.t].mode === 4) go(g.U.t); else { takes.quiet(); P.t = g.U.t; P.comp = ''; } } if (P.t >= song().tracks.length) P.t = song().tracks.length - 1; if (sel() >= clips().length) pickClip(clips().length - 1); if (P.comp && !comp()) P.comp = ''; if (!P.comp && comps().length) P.comp = comps()[0].id; if (P.lane >= 0 && !comp()) P.lane = -1; top(); empty(); panel(); draw(); };
   const tick = () => {

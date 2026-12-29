@@ -224,4 +224,156 @@ assert.ok(sample.user && sample.data.length===24000 && Math.max(...sample.data)>
 assert.equal(sample.data[0],sample.data.at(-1));
 await spl('sample.chop how="8 PARTS"');
 assert.equal(sample.slices.length,8);
+// Regression cases with a steady, asymmetric stereo signal. A zero seam
+// or a fold to mono cannot pass just because the source crosses zero.
+{
+  const hold=Float32Array.from({length:2*rate},(_,i)=>i%2?-.17:.43);
+  const id=await M.call('audioPut',0,{rate,name:'Stereo'},Buffer.from(hold.buffer).toString('base64'));
+  await M.refreshTakes();
+  const clip={media:id,at:0,lock:0};
+  H.write(s=>{
+    s.tracks=[M.newTrack(0,{mode:4,patch:M.patch({filter:0}),level:80,clips:[clip]})];
+    s.tempo=[{bar:1,bpm:150}];
+    s.sections[0].bars=2;
+  });
+  await spl('bounce.run what="clip" track=0 clip=0 tap="raw" tail="wrap" maxTail=1 to="sampler"');
+  const sample=M.samples.at(-1);
+  assert.equal(sample.loop,0);
+  assert.equal(sample.loopEnd,rate);
+  assert.ok(sample.data[0]>.3&&sample.data.at(-1)>.3&&sample.right[0]<-.1&&sample.right.at(-1)<-.1);
+  await spl('sample.chop how="8 PARTS"');
+  assert.ok(D.load(O.clone(M.song)));
+  const source=M.song;
+  await spl('sample.toKit');
+  assert.equal(M.song.tracks[0].kit[7].ops[0].slice,7);
+  assert.ok(D.undo());assert.deepEqual(M.song,source);
+  const expect=await live(M.song,'master');
+  await spl('bounce.run what="selection" track=0 from=1 end=4 tap="postFx" to="inPlace"');
+  assert.equal(!!M.song.tracks[0].mute,false);
+  assert.equal(M.takes.find(x=>x.id===M.song.tracks[1].clips[0].media).frames,18000);
+  nulls(expect,await live(M.song,'master'),'only selected frames replaced');
+  await go('track.remove',{t:0});
+  assert.equal(C.when('bounce.unbounce',{t:0}),false);
+  assert.equal(M.song.tracks.length,1);
+  assert.ok(D.load(O.clone(source)));
+  assert.match(C.whyNot('bounce.run',{t:0,tap:'postFx',sends:true}),/After fader/);
+  H.write(s=>{
+    s.tracks[0].out=1;
+    s.buses=[{name:'Voices',level:65,pan:30,out:0,inserts:[M.insert({type:'FUZZLAB',mix:70})]}];
+  });
+  const group=await live(M.song,'master');
+  await spl('bounce.run what="group" bus=0 tap="postFx" sends=false tail="none" to="inPlace"');
+  nulls(group,await live(M.song,'master'),'group level and pan');
+  assert.ok(D.undo());
+  H.write(s=>{
+    s.tracks.push(M.newTrack(1,{mode:4,clips:[clip]}));
+    s.scenes.forEach(x=>x.pats.push(0));
+    s.tracks[0].inserts=[M.insert({type:'FREQLAB',key:1})];
+  });
+  const print=A.printTake;
+  let key;
+  A.printTake=async s=>{key=s.tracks[1];return true;};
+  try {
+    await go('bounce.run',{t:0,tap:'master',sends:true,to:'file'});
+    assert.equal(key.level,0);assert.deepEqual(key.sends,[]);assert.ok(!key.mute);
+  } finally {A.printTake=print;}
+  assert.ok(D.load(O.clone(before)));
+}
+// Stop an export during transfer, before a worker can start.
+{
+  const carry=M.audioOut, render=A.renderOffline, abort=new AbortController(), was=M.song;
+  let started=false;
+  M.audioOut=async ids=>{abort.abort();return carry(ids);};
+  A.renderOffline=async()=>{started=true;};
+  A.printRules.watch=()=>({signal:abort.signal,progress(){}});
+  try {
+    assert.equal(await C.exec('bounce.run',{t:0}),false);
+    assert.equal(M.song,was);assert.ok(abort.signal.aborted&&!started);
+  } finally {M.audioOut=carry;A.renderOffline=render;delete A.printRules.watch;}
+}
+// The native surface uses the host file picker for a WAV, including its
+// requested extension. The test host records the actual file arguments.
+{
+  const native=globalThis.S88L.exportFile, plugin=M.plugin;
+  let name;
+  globalThis.S88L.exportFile=async(file,bytes)=>{
+    name=file;
+    assert.equal(Buffer.from(bytes).toString('ascii',0,4),'RIFF');
+    return {ok:true};
+  };
+  try {
+    M.plugin=true;
+    await go('bounce.run',{t:0,to:'file',tail:'none'});
+    assert.match(name,/\.wav$/i);
+    const source=readFileSync(new URL('../src/stellate88/Plugin.cpp',import.meta.url),'utf8');
+    const picker=source.slice(source.indexOf('if (cmd == "exportFile")'),source.indexOf('if (cmd == "importFile")'));
+    assert.match(picker,/withFileExtension\(ext\)/);
+    assert.doesNotMatch(picker,/withFileExtension\("png"\)/);
+  } finally {M.plugin=plugin;globalThis.S88L.exportFile=native;}
+}
+// Interrupt specifically during the per-track through-master render.
+{
+  const eng=await H.offlineEngine(rate), send=eng.call.bind(eng);
+  let plays=0,stopped=false;
+  eng.call=(cmd,...args)=>{if(cmd==='play') plays++;return send(cmd,...args);};
+  const job=globalThis.S88ExportPage.plan(M.song,{rate,tail:0,stems:true,stemsThroughMaster:true});
+  job.media=await M.audioOut(H.L.mediaOf(M.song));
+  const result=await X.render(eng,job,{rest:async()=>{if(plays===2) stopped=true;},stopped:()=>stopped});
+  assert.equal(result,null);assert.equal(plays,2);
+}
+// Editing the level during printing is an independent undo step and
+// the post-effect print inherits the new fader when it lands.
+{
+  let release;
+  const ready=new Promise(resolve=>{release=resolve;});
+  const render=A.renderOffline;
+  A.renderOffline=async job=>{await ready;return render(job);};
+  try {
+    const running=C.exec('bounce.run',{t:0,to:'inPlace',tail:'none'});
+    assert.ok(D.dispatch([O.set(['tracks',0,'level'],67)],{label:'Fader'}));
+    const edited=M.song;
+    release();
+    assert.ok(await running);
+    assert.equal(M.song.tracks[1].level,67);
+    assert.ok(D.undo());assert.deepEqual(M.song,edited);
+    assert.ok(D.undo());
+  } finally {A.renderOffline=render;}
+}
+// The instrument keeps sounding through the cut, including its release.
+// Another active instrument shares the voice allocator during the print.
+{
+  H.write(s=>{
+    const patterns=[{name:'Held',len:16,notes:[M.note({s:0,n:55,l:13,v:108})]}];
+    const patch=M.patch({filter:0,ops:[M.op({type:'OSC',level:65,env:{a:5,d:100,s:100,r:110}})]});
+    s.tracks=[M.newTrack(0,{patterns,patch,inserts:[M.insert({type:'FUZZLAB',mix:40})]}),
+      M.newTrack(1,{patterns,patch,level:0})];
+    s.scenes.forEach(x=>x.pats=[0,0]);
+  });
+  const expect=await live(M.song,'master');
+  await go('bounce.run',{t:0,what:'selection',from:2,end:9,to:'inPlace',tap:'postFx'});
+  nulls(expect,await live(M.song,'master'),'sustained instrument across both boundaries');
+  assert.ok(D.undo());
+  assert.ok(D.load(O.clone(before)));
+}
+// Cancel after progress, with an independent edit already in the document.
+{
+  const render=A.renderOffline, abort=new AbortController(), ticks=[];
+  const original=M.song, count=D.history.length;
+  A.printRules.watch=()=>({signal:abort.signal,progress:p=>ticks.push(p)});
+  A.renderOffline=async(job,io,signal)=>{
+    io.progress(.5);
+    D.dispatch([O.set(['tracks',0,'level'],56)],{label:'Fader'});
+    abort.abort();
+    assert.ok(signal.aborted);
+    return new Blob([data]);
+  };
+  try {
+    assert.equal(await C.exec('bounce.run',{t:0,to:'inPlace'}),false);
+    assert.ok(ticks.some(p=>p>0&&p<1));
+    assert.equal(D.history.length,count+1);
+    assert.equal(M.song.tracks[0].level,56);
+    assert.ok(D.undo());
+    assert.deepEqual(M.song,original);
+  } finally {A.renderOffline=render;delete A.printRules.watch;}
+}
 console.log('Bounce tests passed');

@@ -373,7 +373,43 @@ function mount(el, host) {
   const held_ = room ? [cables, panels, piano, grips].filter(Boolean) : [];
   const tray = room && root.S88TableThrow.make({ run, room, table, says, stage: box, chosen: () => chosen()?.slot, paint: soon, hush: () => { long.hidden = true; } });
   if (tray) box.append(tray.box);
-  parts = root.S88TableTape.make({ run, btn: () => null, set: () => null, say, says, room, table, taped, choose: id => choose(id), sel: () => sel, paint: soon, canvas, stage: box, hush: () => { long.hidden = true; } });
+  // Tape controls are local to the selected reel or head. Keep the room
+  // canvas live behind them. Close the sheet to reach the floor again.
+  const tapeButton=(label,sign,go,o={})=>h('button',{type:'button',class:'pl-b '+(o.cls||''),
+    title:o.tip,disabled:o.off,'data-k':'tape.'+o.k,'aria-label':o.name||label,
+    'aria-pressed':o.on==null?null:String(!!o.on),onclick:e=>go(e.currentTarget)},label,sign&&P.icon(sign,16));
+  const tapeSection=(label,...items)=>h('section',{},h('h3',{},label),...items.filter(Boolean));
+  const sheet=h('div',{class:'rh-tape-panel pl',hidden:true});
+  const toggle=h('button',{type:'button',class:'rh-tape-open',hidden:true,
+    onclick:()=>{sheet.hidden=!sheet.hidden;tapeView();}},'Tape');
+  box.append(toggle,sheet);
+  let overview, seenTape;
+  function tapeView() {
+    const on=taped(), id=parts.mine(sel)?sel:'';
+    toggle.hidden=!on;
+    if(!on) sheet.hidden=true;
+    toggle.setAttribute('aria-expanded',String(!sheet.hidden));
+    if(sheet.hidden) {seenTape=null;return;}
+    const key=[id,parts.stamp(),M.song.tapeTable];
+    if(seenTape&&key.every((x,i)=>x===seenTape[i])) return;
+    seenTape=key;
+    const buttons=h('div',{class:'rh-tape-actions'},
+      tapeButton('Loop',null,()=>choose('g'+on.slot),{k:'loop'}),
+      tapeButton('Add','plus',el=>P.menu(el,parts.shelf(),{label:'Add to tape'}),{k:'add'}));
+    const at=sheet.scrollTop;
+    sheet.replaceChildren(buttons,...parts.sets(id));
+    sheet.scrollTop=at;
+    const media=M.song.tapeTable?.tape?.media, info=M.takes?.find(t=>t.id===media);
+    if(!info?.frames || !root.S88WaveView) return;
+    const wave=h('canvas',{width:700,height:128,'aria-label':'Stereo tape',role:'img'});
+    buttons.after(wave);
+    if(overview?.media!==media) overview={media,job:root.S88WaveView.overview(info.frames,
+      (a,b)=>M.call('audioPcm',media,a,b),()=>live&&M.song.tapeTable?.tape?.media===media)};
+    overview.job.then(view=>{
+      if(wave.isConnected) view?.draw(wave.getContext('2d'),{first:0,last:info.frames,reverse:false,ink:'#16806a'},700,128);
+    }).catch(()=>{wave.remove();overview=null;});
+  }
+  parts = root.S88TableTape.make({ run, btn:tapeButton, set:tapeSection, say, says, room, table, taped, choose: id => choose(id), sel: () => sel, paint: soon, canvas, stage: box, hush: () => { long.hidden = true; } });
 
   const at = ev => { const r = canvas.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
   const drivesAll = sl => { const s = table(), t = sl == null ? null : T.at(s, sl); return !!t && !!T.kind(t.kind).gear?.drives && Object.values(T.trains(s)).filter(q => q.root === sl).length > 1; };
@@ -640,6 +676,7 @@ function mount(el, host) {
     const s = table();
     if (s && !all().includes(sel)) { sel = ''; if (room) room.select(''); hud?.closeRing(); }
     if (nearTo >= 0 && !(s && T.at(s, nearTo))) { nearTo = -1; inner = []; if (room) room.all(true); }
+    if(parts) tapeView();
     tray?.paint(s, Boolean(hud?.isModal?.()));
     session?.paint();
     if (room) {
@@ -704,6 +741,7 @@ function mount(el, host) {
     shove(dt); tapeNow(ms); room.still(calm.matches);
     stand.now(s ? n : null, secs, dt, calm.matches);
     pins(s); piano?.follow(); parts.frame(ms);
+    if(!sheet.hidden&&!P.dragging) tapeView();
     const hudBusy = hud ? hud.step(dt, ms) : false;
     if (session?.isOpen()) session.paint();
     if (!stirs(n, ms, hudBusy)) return;

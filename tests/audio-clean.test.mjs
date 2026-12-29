@@ -8,10 +8,10 @@ const base=resolve(process.env.ENGINE||'ui','s88engine'), factory=createRequire(
 const program=await WebAssembly.compile(readFileSync(base+'.wasm')), X=globalThis.S88Export;
 const rate=48000;
 function check(ok,...msg){ console.log(ok?'ok':'FAIL',...msg); if(!ok)process.exitCode=1; }
-async function rig(tr,pcm,bpm=120,count=1){
+async function rig(tr,pcm,bpm=120,count=1,tempo=[]){
   let m;
   const eng=await X.openEngine({pieces:factory.pieces,of:async(...a)=>m=await factory.of(...a)},{program},rate);
-  const song={v:5,name:'test',bpm,master:80,seed:7,tracks:Array.from({length:count},()=>({
+  const song={v:5,name:'test',bpm,tempo,master:80,seed:7,tracks:Array.from({length:count},()=>({
     name:'test',mode:4,level:100,pan:0,patch:{filter:0},patterns:[{name:'A',len:16,notes:[]}],...tr})),
     scenes:[{id:'a',name:'A',pats:Array(count).fill(0)}],sections:[{scene:'a',bars:8}]};
   if(pcm)eng.takePart({id:1,data:pcm,meta:{rate,name:'test'}});
@@ -113,4 +113,51 @@ for(const pitch of [-5,5,12]){
   const times=[];run(60000,null,times);
   const start=times.shift();times.sort((a,b)=>a-b);
   console.log('8 tracks (ms), start, p90, p99, max',start,...[.90,.99,1].map(p=>times[Math.ceil(times.length*p)-1]));
+}
+for(const arm of [0,1]) {
+  const {eng,run}=await rig({monitor:'AUTO',arm});
+  eng.call('audioRecord',0,0,-1,0);
+  check(Math.max(...run(4096,i=>tone(i)*.25))>.2,'Auto during recording',arm);
+}
+async function play(clips,sound,n,bpm=120) {
+  const {eng,run}=await rig({clips},sound,bpm);
+  eng.call('play');
+  return run(n);
+}
+const whole={media:1,at:0,lock:0};
+{
+  const impulse=stereo(i=>+(i===0));
+  const hit=await play([{...whole,at:2}],impulse,13000);
+  check(hit[12000]===1,'whole take keeps its first sample on beat',hit[12000]);
+  const held=stereo(()=>.4);
+  const blend=await play([{...whole,len:12000,loops:2,loopXfade:240}],held,24000);
+  check(Math.min(...blend.slice(11760,12240))>.39&&blend[12000]>.55,'equal-power overlap',blend[12000]);
+  const bass=await play([{...whole,from:400}],stereo(i=>tone(i,30)),1024);
+  check(bass[0]===0&&bass[120]<.5&&bass[240]>.5,'5 ms ramp on trimmed bass',bass[120]);
+  const env=await play([{...whole,gainEnv:[[0,0],[12000,-12]]}],held,20000);
+  check([0,6000,12000,16000].every(i=>Math.abs(20*Math.log10(env[i]/.4)+Math.min(12,i/1000))<.05),'linear dB between breakpoints');
+  for(const mode of ['BEATS','TONES','TEXTURE','FULL','REPITCH']) {
+    const half={...whole,mode,bpm:120,lock:1,len:24000};
+    const join=await play([half,{...half,at:4,from:24000}],held,22000,144);
+    check(Math.max(...join.slice(19984,20016))>.18,'warped split keeps its level',mode,join[20000]);
+  }
+  const texture=await play([{...whole,mode:'TEXTURE',pitch:5,len:11936,loops:3}],sine,36000);
+  let slope=0;
+  for(let i=1;i<texture.length;i++) slope=Math.max(slope,Math.abs(texture[i]-texture[i-1]));
+  check(slope<.04,'texture slope through grains and loops',slope);
+}
+for(const extra of [{hits:[6000,18000,30000,42000]},{len:24000,loops:2}]) {
+  const {eng,run}=await rig({clips:[{...whole,mode:'FULL',lock:1,bpm:120,...extra}]},voice,90,8);
+  eng.call('play');
+  const times=[], out=run(60000,null,times);
+  const start=times[0], p95=times.sort((a,b)=>a-b)[Math.floor(times.length*.95)];
+  check(out.every(Number.isFinite)&&p95<128000/rate,'8 FULL, start/p95/max ms',extra,start,p95,times.at(-1));
+}
+{
+  // A tempo step changes the clock, never the play rate of a free take.
+  const pcm=Float32Array.from({length:rate*8},(_,i)=>tone(i>>1)*.4);
+  const {eng,run}=await rig({clips:[whole]},pcm,100,1,[{bar:1,bpm:150}]);
+  eng.call('play',32,false);
+  const out=run(4*rate);
+  check(out.every((v,i)=>Math.abs(v-pcm[2*i])<1e-6),'free take is sample-exact across 100 to 150 BPM');
 }

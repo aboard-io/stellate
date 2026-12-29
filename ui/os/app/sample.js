@@ -149,7 +149,20 @@ C.defs('sample', [
       return [O.set(base, Object.assign(A.clone(op), { type: 'SAMPLE', sample: zoneValue(g, si), slices: sl.slice(0, 33), slice: -2, keytrack: 0, rrMode: 0, root: 60, start: 0, rev: 0 }))];
     } },
   { id: 'sample.toKit', args: {}, label: 'TO PADS', short: 'TO PADS', icon: 'mDRUMS', when: () => !!slicesNow(), needs: () => ['sample.chop', { how: '8 PARTS' }], tip: "Make the slices this track's kit, a slice a pad", gen: () => ({}),
-    run: c => { if (!M.slicesToKit) return Host.say('Not available here'); const si = shownZone(); return Promise.resolve(M.slicesToKit(c.t, si)).then(ok => { if (ok) Host.say('The slices are now the kit of ' + A.tr().name); return null; }); } },
+    writes:['tracks.*.mode','tracks.*.kit','tracks.*.patterns'],
+    whyNot:'Chop the sample first',
+    run:c=>{
+      const si=shownZone(), slices=slicesNow();
+      if(!slices) return [];
+      const count=Math.min(16,slices.length), name=M.samples[si].name;
+      const kit=Array.from({length:Math.max(8,count)},(_,i)=>M.patch({name:name.slice(0,12)+' '+(i+1),filter:0,
+        ops:[M.op({type:'SAMPLE',sample:si,slices:slices.slice(0,33),slice:i%count,keytrack:0,rrMode:0,
+          env:{a:0,d:4000,s:100,r:60}})]}));
+      const step=Math.max(1,Math.floor(16/count));
+      const notes=Array.from({length:count},(_,n)=>M.note({s:n*step,n,l:step,v:110}));
+      return [O.set(['tracks',c.t,'mode'],3),O.set(['tracks',c.t,'kit'],kit),
+        O.set(['tracks',c.t,'patterns',c.p],{...c.pat,len:16,notes})];
+    } },
   { id: 'tape.grab', args: { back: 'num', len: 'num' }, label: 'KEEP A PIECE OF THE TAPE', icon: 'rec', tip: 'The last 30 seconds of the mix. Drag across to keep a piece as a sample', when: (c, a) => a.len > 0.05 && a.back > 0, gen: (c, r) => ({ back: 2 + rnd(r, 20), len: 1 + rnd(r, 2) }),
     run: (c, a) => Promise.resolve(M.grabTape ? M.grabTape(a.back, a.len) : -1).then(i => { if (i >= 0 && M.samples[i]) { U.sample.cat = 'USER'; U.sample.sel = M.samples[i].name; Host.say('Kept ' + a.len.toFixed(1) + ' s as ' + M.samples[i].name); } return null; }) },
 ]);

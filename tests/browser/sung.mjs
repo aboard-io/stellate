@@ -29,6 +29,13 @@ const fake = () => {
   };
 };
 /** the page, at the song, with the ear in it */
+async function tune(p) {
+  await p.locator('.wave-editor:visible,.sung:visible,.sung-none:visible').first().waitFor();
+  if(await p.locator('.wave-editor:visible').count()) {
+    await p.getByRole('button',{name:'Warp',exact:true}).click();
+    await p.getByRole('button',{name:'Tune notes'}).click();
+  }
+}
 async function open(width, height, more = {}) {
   const p = await (await browser.newContext({ viewport: { width, height }, ...more })).newPage(); p.on('pageerror', e => errors.push(String(e.stack || e).slice(0, 500)));
   await p.goto(home()); await p.waitForFunction(() => window.S88Surface?.whole && window.S88.takes.some(t => t.frames > 0), null, { timeout: 90000 }); await p.evaluate(fake);
@@ -190,7 +197,7 @@ async function previewOnRelease(p, q) {
 async function desktop() {
   const p = await open(1280, 820), { id } = await which(p), word = p.locator('.draw .sung-word'), at0 = await steps(p);
   // an engine that has no ear yet: it is said, the page goes on, and the waveform is a press away
-  await p.evaluate(() => { window.ear.say = 'nothing at all'; }); await p.evaluate(i => window.S88Surface.visit(i), id); await p.getByText('can’t listen for notes yet').waitFor(); assert.equal(await p.locator('[data-k=sungfind]').count(), 0); assert.equal(await p.locator('[data-k=sungwave]').count(), 1); await shot(p, 'cannot-1280');
+  await p.evaluate(() => { window.ear.say = 'nothing at all'; }); await p.evaluate(i => window.S88Surface.visit(i), id); await tune(p); await p.getByText('can’t listen for notes yet').waitFor(); assert.equal(await p.locator('[data-k=sungfind]').count(), 0); assert.equal(await p.locator('[data-k=sungwave]').count(), 1); await shot(p, 'cannot-1280');
   // chords, silence, a listen that is stopped, and then one that is not
   const ask = async say => { await p.evaluate(s => { window.ear.say = s; window.S88App.sung.of(window.S88.song.tracks.find(q => q.clips?.length).clips[0].media).why = ''; window.S88Surface.page.g.paint(); }, say); await p.locator('[data-k=sungfind]').click(); };
   await ask('chords'); await p.getByText('This sounds like chords').waitFor(); await shot(p, 'chords-1280'); await ask('none'); await p.getByText('No notes were found').waitFor();
@@ -198,7 +205,7 @@ async function desktop() {
   await p.evaluate(() => { window.ear.wait = 0; }); await p.locator('[data-k=sungfind]').click(); await p.locator('.sung .neg').waitFor(); assert.equal((await notes(p)).length, 18); assert.equal(await steps(p), at0 + 1); await wait(p, 500); await shot(p, 'drawer-1280'); assert(await p.locator('.sung .neg').isVisible(), 'in the drawer, under the song');
 
   // the whole window: the same editor
-  await p.evaluate(i => window.S88Surface.visit(i), id); await p.waitForFunction(() => document.querySelector('.draw .sung')); await wait(p, 700); await shot(p, 'room-1280'); assert.deepEqual(await reach(p, 24), []); assert.match(await word.textContent(), /18 notes/);
+  await p.evaluate(i => window.S88Surface.visit(i), id); await tune(p); await p.waitForFunction(() => document.querySelector('.draw .sung')); await wait(p, 700); await shot(p, 'room-1280'); assert.deepEqual(await reach(p, 24), []); assert.match(await word.textContent(), /18 notes/);
   await listenAgain(p);
   const found = await notes(p);
   const point = await show(p, 3);
@@ -238,12 +245,12 @@ async function desktop() {
   await p.locator('.draw [data-k="tool:Loudness"]').click(); q = await show(p, 2); await p.mouse.move(q.x, q.y); await p.mouse.down(); await p.mouse.move(q.x, q.y + 40, { steps: 4 }); await p.mouse.up(); await wait(p); assert.equal((await notes(p))[2].gain, -10); await p.locator('.draw [data-k="tool:Pointer"]').click();
   await p.locator('.draw [data-k=sungmore]').click(); await shot(p, 'more-1280'); const tracks = await p.evaluate(() => window.S88.song.tracks.length); await p.getByRole('menuitem', { name: 'Add a harmony' }).click(); await p.getByRole('menuitem', { name: 'A third above' }).click(); await wait(p, 500); assert.equal(await p.evaluate(() => window.S88.song.tracks.length), tracks + 1); await p.evaluate(() => window.S88C.exec('edit.undo')); await wait(p, 500);
   // the waveform is still one press away
-  await p.evaluate(i => window.S88Surface.visit(i), id); await p.waitForFunction(() => document.querySelector('.draw .sung')); await wait(p, 500); await p.locator('.draw [data-k=sungwave]').click(); await p.waitForFunction(() => document.querySelector('.r-recording')); await p.context().close();
+  await p.evaluate(i => window.S88Surface.visit(i), id); await tune(p); await p.waitForFunction(() => document.querySelector('.draw .sung')); await wait(p, 500); await p.locator('.draw [data-k=sungwave]').click(); await p.waitForFunction(() => document.querySelector('.r-recording')); await p.context().close();
 }
 
 async function phone() {
   const p = await open(390, 844, { isMobile: true, hasTouch: true, deviceScaleFactor: 2, reducedMotion: 'reduce' }), { id } = await which(p), cdp = await p.context().newCDPSession(p), send = (type, ...pts) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map(([x, y], i) => ({ x, y, id: i })) });
-  await p.evaluate(i => window.S88Surface.visit(i), id); await p.locator('.draw [data-k=sungfind]').waitFor(); await wait(p, 600); await shot(p, 'start-390'); await p.locator('.draw [data-k=sungfind]').tap(); await p.waitForFunction(() => document.querySelector('.draw .sung')); await wait(p, 700); await shot(p, 'room-390');
+  await p.evaluate(i => window.S88Surface.visit(i), id); await tune(p); await p.locator('.draw [data-k=sungfind]').waitFor(); await wait(p, 600); await shot(p, 'start-390'); await p.locator('.draw [data-k=sungfind]').tap(); await p.waitForFunction(() => document.querySelector('.draw .sung')); await wait(p, 700); await shot(p, 'room-390');
   assert(await sideways(p), 'the page does not go sideways'); assert.deepEqual(await reach(p, 44), []);
   const room = p.locator('.draw'), word = room.locator('.sung-word');
   const original = await notes(p);

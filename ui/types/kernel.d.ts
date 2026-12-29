@@ -81,7 +81,7 @@ interface Track {
   stickies?: { id: string; bar: number; beats: number; amount: number }[];
   freeze?: { media:number, stale?:number };
   comps?: {id:string; name:string; at:number; len:number; lanes:{media:number}[]}[];
-  bounce?: {media:number; added?:number; moved?:number; mute?:number; solo?:number; clips?:Track['clips']; comps?:Track['comps']};
+  bounce?: {media:number; from?:number; end?:number; added?:number; moved?:number; mute?:number; solo?:number; clips?:Track['clips']; comps?:Track['comps']};
   /** a studio that is its instrument, or a rack's controllers (os/core/hosts.js) */
   host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;
   /** the synth on the Table that this track stands at (docs/ROOM-SYNTHS.md) */ stands?: number;
@@ -151,7 +151,7 @@ interface SongData {
 /** KEY ZONES (section 59): keys lo..hi on channel ch (0 any), struck vlo..vhi, to track t moved tr; pedal: the sustain pedal reaches it */
 interface KeyZone { t: number; lo: number; hi: number; ch?: number; tr?: number; vlo?: number; vhi?: number; pedal?: number; thru?: number }
 interface SongLoop { firstMedia?:number; latestMedia?:number; passCount?:number; passPhase?:number; k: number; media: number; steps: number; at?: number; level?: number; fade?: number; track?: number; stop?: number }
-interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: any; automation?: {id?: string; on?: number | boolean; target: { track?:number; module?:string; param:string }}[]; io?: any; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
+interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: any; automation?: {id?: string; on?: number | boolean; target: { track?:number; module?:string; k?:number; param:string }}[]; io?: any; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
 
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {

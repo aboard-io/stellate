@@ -860,12 +860,18 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
       const r = await post({ type: 'call', cmd: 'settings', args: [o || null] });
       return Object.assign(r || {}, { plugin: false, wrapper: 'Web', sampleRate: ctx ? ctx.sampleRate : 48000 });
     },
-    async importSample(/** @type {string} */ b64, /** @type {string | undefined} */ name) { // any audio file the browser can decode, mono, to the engine
+    async importSample(/** @type {string} */ b64, /** @type {string | undefined} */ name) { // any audio file the browser can decode, to the engine
       const at = await post({ type: 'call', cmd: 'importWav', args: [b64, name || 'SAMPLE'] }); // (a WAV or AIFF, read by the engine, keeps its own rate)
       if (typeof at === 'number' && at >= 0) return at;
       const buf = await /** @type {AudioContext} */ (ctx).decodeAudioData(fromBase64(b64).buffer).catch(() => null); // (after boot: there is one)
       if (!buf) return -1;
       const n = Math.min(buf.length, Math.floor(buf.sampleRate * 600)), mono = new Float32Array(n);
+      if (buf.numberOfChannels === 2) {
+        const left = buf.getChannelData(0), right = buf.getChannelData(1);
+        const pair = new Float32Array(n*2);
+        for (let i=0;i<n;i++) { pair[2*i]=left[i]; pair[2*i+1]=right[i]; }
+        return post({type:'call',cmd:'importPcm',args:[toBase64(pair),buf.sampleRate,name||'SAMPLE',2]});
+      }
       for (let c = 0; c < buf.numberOfChannels; ++c) { const d = buf.getChannelData(c); for (let i = 0; i < n; ++i) mono[i] += d[i] / buf.numberOfChannels; }
       return post({ type: 'call', cmd: 'importPcm', args: [toBase64(mono), buf.sampleRate, name || 'SAMPLE'] });
     },

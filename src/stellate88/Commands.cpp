@@ -68,6 +68,7 @@ Json Studio::sampleMeta(int i) const {
     o.set("root", s.root);
     o.set("loop", s.loop >= 0 ? Json(s.loop) : Json());
     o.set("len", int(s.length()));
+    if (s.right) o.set("channels", 2);
     o.set("user", s.user);
     o.set("lo", s.lo);
     o.set("hi", s.hi);
@@ -252,11 +253,20 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         return out;
     }
     if (cmd == "slicesToKit") return slicesToKit(I(0), I(1));
-    if (cmd == "importPcm") { // base64 of float32 little-endian mono, its rate, a name
+    if (cmd == "importPcm") { // base64 of float32, rate, name, channels (interleaved), wrap
         const std::vector<uint8_t> b = base64Decode(a[0].str(""));
         std::vector<float> mono(b.size() / 4);
         if (!mono.empty()) std::memcpy(mono.data(), b.data(), mono.size() * 4);
         if (mono.empty()) return -1;
+        if (I(3, 1) == 2) {
+            if (b.size() % 8) return -1;
+            std::vector<float> right(mono.size()/2);
+            for (size_t i = 0; i < right.size(); ++i) {
+                mono[i] = mono[i*2];
+                right[i] = mono[i*2+1];
+            }
+            return importSample(mono.data(), right.size(), D(1, 44100), a[2].str("SAMPLE"), right.data(), I(4) != 0);
+        }
         return importSample(mono.data(), mono.size(), D(1, 44100), a[2].str("SAMPLE"));
     }
     if (cmd == "importWav") { // base64 of a WAV or AIFF, a name: read here, so it keeps its own rate (a browser's decoder does not); -1: not one
@@ -265,6 +275,11 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         int ch = 0;
         double hz = 0;
         if (!decodeAudioFile(b.data(), b.size(), x, ch, hz) || ch < 1 || hz <= 0) return -1;
+        if (ch == 2) {
+            std::vector<float> right(x.size()/2);
+            for (size_t i = 0; i < right.size(); ++i) { x[i] = x[i*2]; right[i] = x[i*2+1]; }
+            return importSample(x.data(), right.size(), hz, a[1].str("SAMPLE"), right.data());
+        }
         std::vector<float> mono(x.size() / size_t(ch));
         for (size_t i = 0; i < mono.size(); ++i) { for (int c = 0; c < ch; ++c) mono[i] += x[i * size_t(ch) + size_t(c)]; mono[i] /= float(ch); }
         return importSample(mono.data(), mono.size(), hz, a[1].str("SAMPLE"));
@@ -624,6 +639,10 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         std::vector<int16_t> pcm(s.length());
         for (size_t k = 0; k < pcm.size(); ++k) pcm[k] = int16_t(std::lround(std::clamp((*s.data)[k], -1.f, 1.f) * 32767));
         meta.set("pcm", base64Encode(reinterpret_cast<const uint8_t*>(pcm.data()), pcm.size() * 2));
+        if (s.right) {
+            for (size_t k = 0; k < pcm.size(); ++k) pcm[k] = int16_t(std::lround((*s.right)[k] * 32767));
+            meta.set("right", base64Encode(reinterpret_cast<const uint8_t*>(pcm.data()), pcm.size() * 2));
+        }
         return meta;
     }
     if (cmd == "launchScene") { // by id or index

@@ -98,7 +98,7 @@ public:
     // how: 0 at the transients, else so many even parts; with bpm > 0, a slice every `sixteenths` at that tempo (section 31)
     std::vector<int> chop(int si, int how, double bpm = 0, double sixteenths = 0);
     bool slicesToKit(int t, int si);
-    int importSample(const float* mono, size_t n, double rate, const std::string& name);
+    int importSample(const float* mono, size_t n, double rate, const std::string& name, const float* right = nullptr, bool wrap = false);
     // ---- the budget's memory (section 22), tallied in one place: ROM holds the library and the table sets; RAM the
     // samples made on the machine (2 bytes a frame), the song's drawn tables (256 bytes a frame) and its cubes
     MemoryTally memory() const;

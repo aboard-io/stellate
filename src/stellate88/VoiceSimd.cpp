@@ -46,7 +46,7 @@ bool Engine::laneable(const Voice& v) const {
         if (o.type != OP_SAMPLE) continue;
         const OpState& s = v.ops[k];
         const Sample* sm = s.smp >= 0 && size_t(s.smp) < bank.samples.size() ? &bank.samples[size_t(s.smp)] : nullptr;
-        if (sm == nullptr || sm->length() < 2 || o.rev) return false;
+        if (sm == nullptr || sm->length() < 2 || sm->right || o.rev) return false;
         const double end = std::min(s.end, double(sm->length()));
         if (!(sm->loop >= 0 && o.slice == -1 && sm->loop < int(end) - 1)) return false;
     }

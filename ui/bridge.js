@@ -1190,7 +1190,7 @@ M.toBase64 = toBase64; M.fromBase64 = fromBase64;
 M.getSample = async i => {
   const r = await call('getSample', i); if (!r) return null;
   const pcm = new Int16Array(fromBase64(r.pcm));
-  return { ...r, data: Float32Array.from(pcm, v => v / 32767) };
+  return { ...r, ...(r.right ? { right:Float32Array.from(new Int16Array(fromBase64(r.right)), v=>v/32767) } : {}), data: Float32Array.from(pcm, v => v / 32767) };
 };
 let lastSampleCount = 0;
 // a card's sample from the bytes the browser fetched (mu-law, a byte a frame: tools/make_gm_card.py): the k-th of the
@@ -1212,7 +1212,7 @@ async function refreshSamples() { // the library comes from samples.json/wav; sa
       const cd = m.card ? cardSample(m.card, k, m.len) : null; // (a card's, from the file the page has: no copy through the engine)
       if (cd) { M.samples[m.index] = M.recording({ len: m.len, name: m.name, group: m.group, vel: m.vel, rr: m.rr, cat: m.cat, rate: m.rate, root: m.root, loop: m.loop, slices: m.slices, user: false, lo: m.lo, hi: m.hi, tune: m.tune, loopEnd: m.loopEnd, card: m.card, cardIn: m.card }, cd); continue; }
       const s = await M.getSample(m.index);
-      M.samples[m.index] = { name: s.name, group: s.group, vel: s.vel, rr: s.rr, cat: s.cat, len: s.data.length, data: s.data, rate: s.rate, root: s.root, loop: s.loop, slices: s.slices, user: s.user,
+      M.samples[m.index] = { name: s.name, group: s.group, vel: s.vel, rr: s.rr, cat: s.cat, len: s.data.length, data: s.data, ...(s.right ? {right:s.right} : {}), rate: s.rate, root: s.root, loop: s.loop, slices: s.slices, user: s.user,
         lo: s.lo, hi: s.hi, tune: s.tune, loopEnd: s.loopEnd, card: s.card, cardIn: s.card };
     } else have.slices = m.slices;
   }

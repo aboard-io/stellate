@@ -412,7 +412,7 @@ function openAt(tab, t) {
 function openBus(id) { Object.assign(U, { bus: id, tab: 'sound', shut: false }); paint(); }
 /** a clip opened: its notes, or its wave. An empty place gets a clip first */
 function openCell(k, t) {
-  if (S().tracks[t].mode === 4) return openAt('sound', t);
+  if (S().tracks[t].mode === 4) return openAt(S().tracks[t].clips?.length?'notes':'sound', t);
   if (g.patAt(k, t) < 0 && !act('cell.newNotes', { k, t })) return;
   chooseCell(k, t);
   openAt('notes', t);
@@ -420,7 +420,7 @@ function openCell(k, t) {
 /** a clip opened, whichever it is */
 function openClip(c) {
   hand.choose(c, c.i == null ? Math.max(c.from, U.mark?.at ?? c.from) : c.from);
-  openAt(c.i == null ? 'notes' : 'sound', c.t);
+  openAt('notes', c.t);
 }
 const again = k => S().sections.filter(y => y.scene === S().sections[k].scene).length > 1;
 /** An empty place pressed: a new clip stands there at once, for that place alone. The list beside it has the track's other clips,

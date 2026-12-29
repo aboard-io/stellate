@@ -636,7 +636,7 @@ void Engine::renderClips(int t, int i0, int i1) {
         const double s0 = songSteps(t, spanP0 + double(i) / spanSps, wrap);
         int m = i1 - i;
         if (wrap < 1e17) m = std::clamp(int(std::ceil(wrap / ds - 1e-6)), 1, m); // (up to where the place jumps back)
-        if (s0 >= 0) for (const Clip& c : tr.clips) renderClip(c, s0, ds, m, sr, secPerStep, L + i, R + i);
+        if (s0 >= 0) for (const Clip& c : tr.clips) renderClip(c, s0, ds, m, sr, secPerStep, L + i, R + i, nullptr, tempoSteps);
         i += m;
     }
 }
@@ -815,6 +815,9 @@ void Engine::renderSpan(int i0, int i1) {
         const double tq = prof.now(); // (MEMORY's CPU: each track's voices)
         trackAny[t] = false;
         const Track& tr = cur->song.tracks[size_t(t)];
+        // All synth voices share the allocator. Even an unheard note must
+        // run its envelope and release its slots at the original sample.
+        if (stemBuf && tr.skipStem && tr.mode == MODE_AUDIO) return;
         const int nSpan = i1 - i0;
         if (auto extInst = instrumentOf(t)) {
             // A host slot may arrive independently of a song edit.
@@ -841,7 +844,8 @@ void Engine::renderSpan(int i0, int i1) {
             if (inL) {
                 const float* input[] = {inL + i0, (inR ? inR : inL) + i0};
                 float* left = trackBuf.data() + t * 2 * maxBlock + i0;
-                applyDirectMonitor(input, 2, cur->song.io, t, playing, tr.arm, left, left + maxBlock, i1 - i0, true);
+                const bool recording = ar.state != 0 && ar.track == t;
+                applyDirectMonitor(input, 2, cur->song.io, t, playing && !recording, tr.arm || recording, left, left + maxBlock, i1 - i0, true);
             }
         } else if (!playing || trk[size_t(t)].nShp == 0) {
             renderTrackVoices(t, i0, i1, doTail);
@@ -875,6 +879,7 @@ void Engine::renderSpan(int i0, int i1) {
         for (int t = 0; t < cur->song.nTracks; ++t) {
             const Track& tr = cur->song.tracks[size_t(t)];
             if (tr.lent) continue;
+            if (stemBuf && tr.skipStem && tr.mode == MODE_AUDIO) continue;
             const bool hasMat = tr.patch.n9MatAny;
             if (trackSings(tr, trk[size_t(t)].snd) || hasMat || tr.free || tr.mode == MODE_AUDIO || instrumentOf(t) || lends(t) || tr.hears) {
                 serialTracks[size_t(nSerial++)] = t;
@@ -1567,6 +1572,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             page.following=&tr.patterns[size_t(next)];
         return page;
     };
+    bool directStem = false;
     tabletop::Stand stands[numTracks];
     int standing = 0;
     if (room >= 0) for (int t = 0; t < S.nTracks; ++t) {
@@ -1589,6 +1595,12 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         aL[t] = &trackBuf[size_t(t * 2 * maxBlock)];
         aR[t] = aL[t] + maxBlock;
         aMuted[t] = quiet(t);
+        if (stemBuf && tr.skipStem) {
+            directStem = true;
+            aMuted[t] = true;
+            aGain[t] = aDrive[t] = aRes[t] = 0;
+            continue;
+        }
         clk.grid.shuffle = tr.shuffle;
         if (!padded[t]) pads(t);
         if (poison == -2 - t) { aL[t][0] = std::numeric_limits<float>::quiet_NaN(); poison = -1; } // (tests: testPoison)
@@ -1744,6 +1756,15 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 if (insWatch) tapBank.capturePost(insPl, aL[t], aR[t], n, nullptr, nullptr);
             } else if (insWatch) {
                 tapBank.capturePair(insPl, aL[t], aR[t], aL[t], aR[t], n, nullptr, nullptr);
+            }
+        }
+        // Print just this interval. Keep feeding the instrument and effects
+        // so sustained notes and delay lines resume with their full history.
+        if (playing && tr.printedEnd > tr.printedFrom) {
+            for (int i = 0; i < n; ++i) {
+                double wrap = 0;
+                const double at = songSteps(t, clk.pos16 + (i - late) * clk.inc16, wrap);
+                if (at >= tr.printedFrom - 1e-9 && at < tr.printedEnd - 1e-9) aL[t][i] = aR[t][i] = 0;
             }
         }
         if (tWatch) {
@@ -1974,6 +1995,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (!rawStems && stemBuf != nullptr && oL == stem(t, 0, n)) stemInTime(t, pdc.trackFor[t], n);
     }
     { const double t1 = prof.now(); prof.acc.strips += t1 - tp; tp = t1; }
+    // A direct offline print reads only the compensated track stems.
+    if (directStem) return;
     sendTable(n, sl, sr2);
     { const double t1 = prof.now(); prof.acc.sends += t1 - tp; tp = t1; }
     // ---- the buses, each after all that goes into it: what is played into it and what is sent to it, together through its

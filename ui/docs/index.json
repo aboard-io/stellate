@@ -15278,6 +15278,10 @@
     "text": "clip.fit"
    },
    {
+    "id": "clip-gainenv",
+    "text": "clip.gainEnv"
+   },
+   {
     "id": "clip-mark",
     "text": "clip.mark"
    },
@@ -15294,6 +15298,14 @@
     "text": "clip.mute"
    },
    {
+    "id": "clip-normalize",
+    "text": "clip.normalize"
+   },
+   {
+    "id": "clip-range",
+    "text": "clip.range"
+   },
+   {
     "id": "clip-remove",
     "text": "clip.remove"
    },
@@ -15304,6 +15316,10 @@
    {
     "id": "clip-set",
     "text": "clip.set"
+   },
+   {
+    "id": "clip-slice",
+    "text": "clip.slice"
    },
    {
     "id": "clip-slip",
@@ -15320,6 +15336,10 @@
    {
     "id": "clip-straighten",
     "text": "clip.straighten"
+   },
+   {
+    "id": "clip-transfer",
+    "text": "clip.transfer"
    },
    {
     "id": "clip-trim",

@@ -34,7 +34,7 @@ const WHY = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { con
 const one = { k: 'int?' }, gen = () => ({}), needs = (/** @type {CommandCtx} */ c) => (c.tr.mode !== 4 ? /** @type {[string, CommandArgs]} */ (['track.mode', { v: 3 }]) : clips(c).length ? null : /** @type {[string, CommandArgs]} */ (['audio.import', {}]));
 const base = { writes: ['tracks.*.clips', 'scenes', 'sections'], needs, whyNot: WHY, gen };
 /** the settings of a clip that clip.set takes: their range, or how they are kept @type {Record<string, [number, number] | 'text' | 'word' | 'list'>} */
-const SETTINGS = { name: 'text', gain: [-60, 24], pitch: [-48, 48], formantKeep: [0, 1], formant: [-12, 12], loopXfade: [0, 48000], loops: [1, 64], fadeIn: [0, 1e9], fadeOut: [0, 1e9], curve: [0, 2], mode: 'word', grain: [10, 500], flux: [0, 100], lock: [0, 1], bpm: [M.BPM_MIN, M.BPM_MAX], mute: [0, 1], rev: [0, 1], col: [0, 7], hits: 'list' };
+const SETTINGS = { curveIn:[-1,1], curveOut:[-1,1], name: 'text', gain: [-60, 24], pitch: [-48, 48], formantKeep: [0, 1], formant: [-12, 12], loopXfade: [0, 48000], loops: [1, 64], fadeIn: [0, 1e9], fadeOut: [0, 1e9], curve: [0, 2], mode: 'word', grain: [10, 500], flux: [0, 100], lock: [0, 1], bpm: [M.BPM_MIN, M.BPM_MAX], mute: [0, 1], rev: [0, 1], col: [0, 7], hits: 'list' };
 A.CLIP_SETTINGS = SETTINGS;
 /** @param {any} clip @param {Record<string, any>} set @param {boolean} real its recording is here, so its length is known */
 const settled = (clip, set, real) => {
@@ -119,16 +119,26 @@ const edits = [
       return put(c, l.map(y => (y === p ? r[0] : y === q ? r[1] : y)), x === p ? r[0] : r[1]);
     } },
   // its warp: the recording's own time against the song's
-  { ...base, id: 'clip.mark', args: { ...one, frame: 'num?', at: 'num?' }, label: 'ADD MARKER', icon: 'pin', when: (c,a) => known(c,a) && !clipAt(c,a).rev && (a.frame!=null ? a.frame>=0 && a.frame<T.len(clipAt(c,a).media) : a.at>clipAt(c,a).at && a.at<K.geo(clipAt(c,a),T,clock(c.s)).end), whyNot: (c, a) => free(c, a) && clipAt(c, a).rev ? 'Markers are set with the clip forwards. Reverse it after' : known(c,a) ? 'Put the marker inside the clip' : WHY(c, a), tip: 'Pin a moment of the recording to its place on the song: a frame of it, or where it is heard (at)', gen: c => { const x = clips(c)[st().clip]; return { at: x ? x.at + 1 : 1 }; },
-    run: (c, a) => { const x = clipAt(c, a), g = K.geo(x, T, clock(c.s)); let f = a.frame; if (f == null) { if (a.at == null || a.at <= x.at || a.at >= g.end) { Host.say('Put the marker inside the clip'); return []; } f = g.from + g.at(a.at) % g.len; } return change(c, a, K.addMark(x, f, T, clock(c.s))); } },
+  { ...base, id: 'clip.mark', args: { ...one, frame: 'num?', at: 'num?', anchor: 'bool?' }, label: 'ADD MARKER', icon: 'pin', when: (c,a) => known(c,a) && !clipAt(c,a).rev && (a.frame!=null ? a.frame>=0 && a.frame<T.len(clipAt(c,a).media) : a.at>clipAt(c,a).at && a.at<K.geo(clipAt(c,a),T,clock(c.s)).end), whyNot: (c, a) => free(c, a) && clipAt(c, a).rev ? 'Markers are set with the clip forwards. Reverse it after' : known(c,a) ? 'Put the marker inside the clip' : WHY(c, a), tip: 'Pin a moment of the recording to its place on the song: a frame of it, or where it is heard (at)', gen: c => { const x = clips(c)[st().clip]; return { at: x ? x.at + 1 : 1 }; },
+    run: (c, a) => { const x = clipAt(c, a), g = K.geo(x, T, clock(c.s)); let f = a.frame; if (f == null) { if (a.at == null || a.at <= x.at || a.at >= g.end) { Host.say('Put the marker inside the clip'); return []; } f = g.from + g.at(a.at) % g.len; } const ck=clock(c.s);
+      if(a.anchor && !g.lock) {
+        // A free take has no source tempo. Use its position on this song's
+        // grid for each pin, including both edges, before enabling warp.
+        const pins=[g.from,g.from+g.len];
+        f=Math.round(f);
+        if(f>g.from && f<g.from+g.len) pins.splice(1,0,f);
+        return change(c,a,{...x,lock:1,marks:pins.map(frame=>[frame,g.place(frame-g.from)-x.at])});
+      }
+      const pinned=a.anchor?K.addMark(K.addMark(x,g.from,T,ck),g.from+g.len,T,ck):x;
+      return change(c, a, K.addMark(pinned, f, T, ck)); } },
   { ...base, id: 'clip.markMove', args: { ...one, i: 'int', at: 'num', was: 'obj?' }, label: 'MOVE MARKER', icon: 'hand', when: (c, a) => known(c, a) && !!(clipAt(c, a).marks || [])[a.i], needs: () => ['clip.mark', { at: 1 }], tip: 'Drag a marker: the recording stretches to meet it', gen: () => ({ i: 0, at: 2 }), run: (c, a) => change(c, a, K.moveMark(from(c, a), a.i, a.at, T, clock(c.s))) },
   { ...base, id: 'clip.unmark', args: { ...one, i: 'int?' }, label: (c, a) => a.i == null ? 'CLEAR MARKERS' : 'REMOVE MARKER', icon: 'eraser', when: (c, a) => known(c, a) && !!(clipAt(c, a).marks || []).length && (a.i == null || !!clipAt(c, a).marks[a.i]), needs: () => ['clip.mark', { at: 1 }], tip: 'Take a marker away, or all of them', run: (c, a) => { const x = clipAt(c, a); return change(c, a, a.i == null ? K.tidy({ ...x, marks: [] }) : K.dropMark(x, a.i, T, clock(c.s))); } },
-  { ...base, id:'clip.detect', label:'Find attacks', icon:'ear', args:{...one,what:'str?'},
+  { ...base, id:'clip.detect', label:'Find attacks', icon:'ear', args:{...one,what:'str?',sensitivity:'num?'},
     tip:'Find attacks and steady tempo. Read here.detected for bpm, down and hits.',
     when:(c,a)=>known(c,a) && (!a.what || ['transients','beats','all'].includes(a.what)),
     whyNot:(c,a)=>known(c,a)?'Choose transients, beats or all':WHY(c,a), gen:()=>null,
     run:async(c,a)=>{
-      const clip=clipAt(c,a), g=K.geo(clip,T,clock(c.s)), result=await A.listenTake(clip.media);
+      const clip=clipAt(c,a), g=K.geo(clip,T,clock(c.s)), result=await A.listenTake(clip.media,a.sensitivity);
       if (M.song!==c.s) throw Error('The song changed while listening. Try again');
       const hits=result.hits.filter(f=>f>=g.from && f<g.from+g.len).slice(0,20000);
       A.detected={...result.tempo,hits};
@@ -154,6 +164,177 @@ const edits = [
     run: (c, a, opts) => { if (opts) opts.history=false; const x = compAt(c, a), l = clips(c).filter(y => y.comp !== x.id).concat(K.compClips(x, T, clock(c.s), a.lane == null ? -1 : a.lane)).sort(by); return [O.set(['tracks', c.t, 'clips'], l)]; } },
   { ...comped, id: 'comp.remove', args: { id: 'str' }, label: 'DELETE COMP', icon: 'trash', walk: 'a comp first (comp.make)', gen: () => null, tip: 'Take a comp and what it plays off the track', run: (c, a) => put(c, clips(c).filter(y => y.comp !== a.id), null, [O.set(['tracks', c.t, 'comps'], comps(c).filter(y => y.id !== a.id))]) },
 ];
+// Range arguments count frames in playback order within a single pass.
+// The clipboard holds a reference to a take, never a second copy of the PCM.
+const ranges=['copy','cut','paste','trim','silence','reverse','ripple'];
+function rangeIssue(c,a) {
+  if(!known(c,a)) return WHY(c,a);
+  const x=clipAt(c,a), g=K.geo(x,T,clock(c.s));
+  if(g.loops!==1) return 'Split the loop into passes first';
+  if(!ranges.includes(a.action)) return 'Choose a range edit';
+  if(a.from<0 || a.from>g.len || (a.action!=='paste' && !(a.from<a.end && a.end<=g.len))) return 'Select frames inside the clip';
+  if(a.action==='paste' && !take(A.clipboardAudio?.media)) return 'Copy some audio first';
+  if(clips(c).length>254 && !['copy','trim'].includes(a.action)) return 'Make room for the split clips';
+  return '';
+}
+function rangeEdit(c,a) {
+  const x=clipAt(c,a), ck=clock(c.s), g=K.geo(x,T,ck);
+  const left=g.place(a.from),right=a.action==='paste'?left:g.place(a.end);
+  const before=a.from?K.trimEnd(x,left,T,ck):null;
+  const after=right<g.end-1e-8?K.trimStart(x,right,T,ck):null;
+  const others=clips(c).filter(y=>y!==x);
+  if(a.action==='paste') {
+    const pasted={...A.clipboardAudio,at:left};
+    const shift=K.geo(pasted,T,ck).end-left;
+    if(after) after.at+=shift;
+    for(let i=0;i<others.length;i++) if(others[i].at>=left && !others[i].comp)
+      others[i]={...others[i],at:others[i].at+shift};
+    return put(c,others.concat([before,pasted,after].filter(Boolean)),pasted);
+  }
+  const selected=K.trimEnd(K.trimStart(x,left,T,ck),right,T,ck);
+  if(a.action==='trim') return change(c,a,selected);
+  if(a.action==='copy'||a.action==='cut') A.clipboardAudio=selected;
+  if(a.action==='copy') return true;
+  if(before) before.fadeOut=0;
+  if(after) after.fadeIn=0;
+  if(a.action==='ripple') {
+    if(after) after.at=left;
+    for(let i=0;i<others.length;i++) if(others[i].at>=right && !others[i].comp)
+      others[i]={...others[i],at:others[i].at-(right-left)};
+  }
+  const middle=a.action==='silence'?{...selected,mute:1}:a.action==='reverse'?{...selected,rev:+!x.rev}:null;
+  return put(c,others.concat([before,middle,after].filter(Boolean)),middle||after||before);
+}
+function badPoints(c,a) {
+  if(!known(c,a)) return WHY(c,a);
+  const size=T.len(clipAt(c,a).media);
+  return !Array.isArray(a.points)||a.points.length>4096||a.points.some((p,i,list)=>
+    !Array.isArray(p)||p.length!==2||!Number.isInteger(p[0])||p[0]<0||p[0]>size||
+    (i>0&&p[0]<=list[i-1][0])||!Number.isFinite(p[1])||p[1]<-96||p[1]>24)
+    ? 'Give ordered pairs of frame and gain from −96 to +24 dB':'';
+}
+async function renderClip(c,a,options) {
+  const x=clipAt(c,a), g=K.geo(x,T,clock(c.s));
+  const s={...c.s,tracks:c.s.tracks.map((tr,i)=>i===c.t?{...tr,clips:[{...x,mute:0}]}:tr)};
+  const out=await A.printTake(s,c.t,1+x.at/16,g.end/16,{raw:true,tail:0,name:x.name||'Slices',...options});
+  if(c.s!==M.song) throw Error('The song changed. Try again');
+  return out;
+}
+async function normalize(c,a) {
+  const x=clipAt(c,a), loud=a.mode==='LUFS';
+  const m=await renderClip(c,a,{measure:true});
+  if(!m || typeof m!=='object'||!('peak' in m)) throw Error('Could not measure this clip');
+  const level=loud?m.lufsI:m.peak;
+  if(!Number.isFinite(level)) throw Error(loud?'Choose at least 400 ms of sound':'There is no sound here');
+  let gain=(a.target??(loud?-14:-1))-level;
+  if(a.truePeak!=null) gain=Math.min(gain,a.truePeak-m.truePeak);
+  gain+=x.gain||0;
+  if(gain < -60 || gain > 24) throw Error('The target is outside the clip gain range');
+  return change(c,a,{...x,gain});
+}
+const destinations=['markers','clips','kit','sampler','groove'];
+function sliceIssue(c,a) {
+  if(!known(c,a)) return WHY(c,a);
+  const x=clipAt(c,a), g=K.geo(x,T,clock(c.s));
+  if(x.rev || g.loops>1) return 'Consolidate the reversed or repeated clip first';
+  if(!destinations.includes(a.to||'markers')) return 'Choose markers, clips, kit, sampler or groove';
+  if(!['markers','transients','grid'].includes(a.by||'markers')) return 'Choose markers, transients or grid';
+  if(a.grid!=null && !(a.grid>=.0625 && a.grid<=256)) return 'Choose a grid between 1/64 beat and 16 bars';
+  if(a.sensitivity!=null && !(a.sensitivity>=0&&a.sensitivity<=100)) return 'Choose sensitivity from 0 to 100';
+  if(a.points && (a.points.length>255 || a.points.some((f,i,l)=>!Number.isInteger(f)||f<=g.from||f>=g.from+g.len||(i&&f<=l[i-1]))))
+    return 'Give up to 255 ordered cut frames inside the clip';
+  if(['sampler','kit','groove'].includes(a.to) && c.s.tracks.length>=A.maxTracks()) return 'Make room for another track';
+  if(!a.points && (!a.by||a.by==='markers') && !x.slices?.some(f=>f>g.from&&f<g.from+g.len)) return 'Add a cut or find attacks first';
+  return '';
+}
+async function slice(c,a) {
+  const x=clipAt(c,a), ck=clock(c.s), g=K.geo(x,T,ck);
+  let points=a.points||x.slices?.filter(f=>f>g.from&&f<g.from+g.len)||[], hits=x.hits;
+  if(a.by==='grid') {
+    const q=a.grid??4;
+    points=[];
+    for(let i=1;i*q<g.steps-1e-7 && points.length<256;i++) points.push(g.from+Math.round(g.at(x.at+i*q)));
+  } else if(a.by==='transients') {
+    const result=await A.listenTake(x.media,a.sensitivity??50);
+    if(c.s!==M.song) throw Error('The clip changed. Try again');
+    hits=result.hits.filter(f=>f>=g.from&&f<g.from+g.len);
+    points=hits.filter(f=>f>g.from+g.rate*.005);
+    if(!points.length) throw Error('No more attacks found. Try a grid');
+  }
+  if(points.length>255) throw Error('Use a wider grid or lower sensitivity');
+  const marked={...x,slices:points,...(hits?{hits}:{})};
+  if(!a.to||a.to==='markers') return change(c,a,marked);
+  const frames=[g.from,...points], ends=frames.slice(1).concat(g.from+g.len);
+  const times=frames.map(f=>g.place(f-g.from));
+  if(a.to==='clips') {
+    if(clips(c).length+points.length>MOST) throw Error('A track holds 256 clips');
+    const parts=frames.map((from,i)=>K.tidy({...marked,at:times[i],from,len:ends[i]-from,slices:[],
+      fadeIn:i?0:x.fadeIn||0,fadeOut:i===points.length?x.fadeOut||0:0}));
+    return put(c,clips(c).filter(y=>y!==x).concat(parts),parts[0]);
+  }
+  const groove=a.to==='groove', kit=a.to==='kit';
+  if(!groove && frames.length>(kit?16:32)) throw Error(kit?'Choose up to 16 pads':'Choose up to 32 keys');
+  if(g.steps>256) throw Error('Choose up to 16 bars for a pattern');
+  const name=(a.name||x.name||'Slices').slice(0,24);
+  const notes=times.map((at,i)=>{
+    const q=at-x.at, s=Math.min(255,Math.round(q));
+    return M.note({s,o:(q-s)*100,n:groove?0:kit?i:60+i,v:110,l:Math.max(.01,(times[i+1]??g.end)-at)});
+  });
+  const patterns=[{name,len:Math.ceil(g.steps-1e-7),notes}];
+  if(groove) {
+    // A muted drum row can be copied to any pattern or saved as a groove.
+    return window.S88Edits.addTrack(c.s,{mode:3,name,patterns,mute:1,follow:'OFF'});
+  }
+  const rate=Math.min(48000,M.sampleRate()||48000);
+  const slices=times.map(t=>Math.round((ck.secs(t)-ck.secs(x.at))*rate));
+  const out=await renderClip(c,a,{sampler:true,rate,name});
+  if(!out||typeof out!=='object'||!('sample' in out)) throw Error('Could not render the slices');
+  const {sample}=out;
+  if(!(sample>=0)) throw Error('No room for the sample');
+  const patch=i=>M.patch({name:kit?'Slice '+(i+1):name,filter:0,slop:0,ops:[M.op({
+    type:'SAMPLE',sample,slices,slice:kit?i:-2,keytrack:0,root:60,rrMode:0,
+    env:{a:0,d:4000,s:100,r:5}
+  })]});
+  return window.S88Edits.addTrack(c.s,{mode:kit?3:0,name,patterns,follow:'OFF',patch:patch(0),
+    ...(kit?{kit:frames.map((_,i)=>patch(i))}:{})});
+}
+function transferIssue(c,a) {
+  if(!known(c,a)) return WHY(c,a);
+  const dest=c.s.tracks[a.dest];
+  if(!dest || dest===c.tr || dest.mode!==4 || dest.free) return 'Choose another audio track';
+  if(dest.freeze) return 'Unfreeze the other track first';
+  if(dest.clips?.length>=MOST) return 'Make room on the other track';
+  if(a.at<0) return 'Choose a place inside the song';
+  return '';
+}
+const manual={...base,gen:()=>null};
+edits.push(
+  {...manual,id:'clip.transfer',label:'Move recording',icon:'hand',
+    args:{...one,dest:'int',at:'num',copy:'bool?'},tip:'Move or copy this clip to another audio track at a song step.',
+    when:(c,a)=>!transferIssue(c,a),whyNot:transferIssue,
+    run:(c,a)=>{
+      const dest=c.s.tracks[a.dest],x=clipAt(c,a);
+      const added={...x,at:a.at}, next=[...dest.clips||[],added].sort(by);
+      const ops=[O.set(['tracks',a.dest,'clips'],next)];
+      if(!a.copy) ops.push(O.set(['tracks',c.t,'clips'],clips(c).filter(y=>y!==x)));
+      return window.S88Cells.fitted(c.s,ops,Host.say);
+    }},
+  {...manual,id:'clip.range',label:'Edit range',icon:'audio',args:{...one,action:'str',from:'int',end:'int?'},
+    tip:'Edit a selection in frames from the start of the clip. Paste inserts at from.',
+    when:(c,a)=>!rangeIssue(c,a),whyNot:rangeIssue,run:rangeEdit},
+  {...manual,id:'clip.gainEnv',label:'Draw gain',icon:'curve',args:{...one,points:'list'},
+    tip:'Draw gain in dB between take frames. An empty list clears the line.',
+    when:(c,a)=>!badPoints(c,a),whyNot:badPoints,run:(c,a)=>change(c,a,{...clipAt(c,a),gainEnv:a.points.map(p=>p.slice())})},
+  {...manual,id:'clip.normalize',label:'Normalize',icon:'speaker',args:{...one,mode:'str?',target:'num?',truePeak:'num?'},
+    tip:'Set clip gain for a sample peak or integrated loudness. Optionally limit true peak in dB.',
+    when:(c,a)=>known(c,a)&&['peak','LUFS'].includes(a.mode??'peak')&&(a.target==null||a.target>=-60&&a.target<=0),
+    whyNot:(c,a)=>known(c,a)?'Choose peak or LUFS with a target from −60 to 0':WHY(c,a),run:normalize},
+  {...manual,id:'clip.slice',label:'Chop',icon:'drum',writes:['tracks','scenes','sections'],
+    args:{...one,by:'str?',to:'str?',name:'str?',grid:'num?',points:'list?',sensitivity:'num?'},
+    tip:'Chop at attacks, ordered take frames or a grid. Keep the markers or play the slices as clips, pads or keys.',
+    when:(c,a)=>!sliceIssue(c,a),whyNot:sliceIssue,run:slice}
+);
+
 // Addressing a track in a script leaves the user's track in front.
 C.defs('audio', edits.map(spec => {
   const {when,whyNot,run,on} = spec;

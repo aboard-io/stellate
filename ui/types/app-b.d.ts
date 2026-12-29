@@ -766,11 +766,14 @@ interface S88AppApi {
   printedLane(lane:{ target?:{ track?:number } }): boolean;
   frozenPlayback(s:Song): Song;
   freezeRule(before:Song, s:Song): Op[];
-  listenTake(id:number):Promise<{hits:number[];tempo?:{bpm:number;down:number}}>;
+  clipboardAudio?: {media:number};
+  listenTake(id:number,sensitivity?:number):Promise<{hits:number[];tempo?:{bpm:number;down:number}}>;
   detected?: {bpm?:number;down?:number;hits:number[]};
-  capturePart(s:Song,t:number,bar:number,bars:number):Promise<number|boolean|{sample:number}>;
+  capturePart(s:Song,t:number,bar:number,bars:number):Promise<number|boolean|{sample:number}|{peak:number,lufsI:number,truePeak:number}>;
   captureAudio: { when(c:CommandCtx,a:CommandArgs):boolean; whyNot(c:CommandCtx,a:CommandArgs):string; run(c:CommandCtx,a:CommandArgs):CommandResult };
   printRules: {
+    keys(tr:Track,s:Song,t:number):number[];
+    watch?:(t:number)=>{signal:AbortSignal;progress:(p:number)=>void;error?:(msg:string)=>void}|undefined;
     whyNot(c:CommandCtx,a:CommandArgs):string;
     sourceChanged(before:Song,after:Song,t:number):string;
     mixOf(tr:Track):Partial<Track>;
@@ -779,7 +782,7 @@ interface S88AppApi {
     lanes(tr:Track, keep:boolean):Pattern[];
     generation():number;
   };
-  printTake(s:Song,t:number,from:number,to:number,options:Record<string,unknown>):Promise<number|boolean|{sample:number}>;
+  printTake(s:Song,t:number,from:number,to:number,options:Record<string,unknown>):Promise<number|boolean|{sample:number}|{peak:number,lufsI:number,truePeak:number}>;
   printSource(s:Song, t:number): Song;
   printTake(s:Song, t:number, from:number, to:number): Promise<number | false>;
 }

@@ -28,6 +28,15 @@ const axis = (/** @type {string} */ k) => num('Where along ' + k, 0, 127);
 const firsts = (/** @type {any[]} */ l) => l.map(x => x[0]);
 const patchAt = (/** @type {CommandCtx} */ c) => (c.drum ? (c.tr.kit || [])[W.S88State.U.pad | 0] : c.tr.patch) || {};
 C.about({
+  'clip.transfer.dest':num('Destination track',0), 'clip.mark.anchor':say('Pin both ends too'),
+  'clip.range.action':word('Edit',()=>['copy','cut','paste','trim','silence','reverse','ripple']),
+  'clip.range.from':num('First frame',0), 'clip.range.end':num('First frame after the selection',1),
+  'clip.normalize.mode':word('Measure',()=>['peak','LUFS']), 'clip.normalize.target':num('Target',-60,0),
+  'clip.normalize.truePeak':num('True peak ceiling',-60,0,'dB'),
+  'clip.slice.by':word('Cuts',()=>['markers','transients','grid']),
+  'clip.slice.to':word('Destination',()=>['markers','clips','kit','sampler','groove']),
+  'clip.slice.points':say('Cut frames in the recording'), 'clip.gainEnv.points':say('Pairs of frame and gain in dB'),
+  'clip.sensitivity':num('Sensitivity',0,100,'%'),
   'clip.detect.what':word('Find',()=>['transients','beats','all']),
   'bounce.what':word('Source',()=>['clip','selection','track','group','song']),
   'bounce.tap':word('Signal',()=>['raw','postFx','postFader','master']),

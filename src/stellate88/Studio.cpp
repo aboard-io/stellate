@@ -1227,7 +1227,7 @@ bool Studio::slicesToKit(int t, int si) { // a chopped sample becomes a drum tra
     return true;
 }
 
-int Studio::importSample(const float* mono, size_t n, double rate, const std::string& name) {
+int Studio::importSample(const float* mono, size_t n, double rate, const std::string& name, const float* right, bool wrap) {
     // mono, at its own rate (Bank::addSample), as long as there is room for (sampleRoom), named after the file
     std::string nm;
     for (char c : name) nm += char(std::toupper((unsigned char)c));
@@ -1235,9 +1235,14 @@ int Studio::importSample(const float* mono, size_t n, double rate, const std::st
     if (dot != std::string::npos && dot > 0) nm = nm.substr(0, dot);
     nm = nm.substr(0, 14);
     if (nm.empty()) nm = "SAMPLE";
-    const size_t room = sampleRoom(Bank::storedRate(rate));
+    const size_t room = std::min(sampleRoom(Bank::storedRate(rate)), ramRoom() / (right ? 2 : 1));
     if (room == 0 || n == 0) return -1; // (no room)
-    const int i = bnk.addSample(mono, n, rate, nm, room);
+    const int i = bnk.addSample(mono, n, rate, nm, room, right);
+    if (wrap && i >= 0) {
+        auto& sample = bnk.samples[size_t(i)];
+        sample.loop = 0;
+        sample.loopEnd = int(sample.length());
+    }
     samplesChanged();
     return i;
 }
@@ -1246,7 +1251,7 @@ MemoryTally Studio::memory() const {
     MemoryTally m;
     m.size[MEM_ROM] = romBytes;
     m.size[MEM_RAM] = memoryPool(doc);
-    for (const auto& s : bnk.samples) if (s.user) m.add(MK_USER_SAMPLES, long(s.length()) * 2);
+    for (const auto& s : bnk.samples) if (s.user) m.add(MK_USER_SAMPLES, long(s.length()) * (s.right ? 4 : 2));
     m.add(MK_LIBRARY, long(bnk.romSampleBytes));
     if (bnk.tables) for (const auto& w : bnk.tables->sets) if (w.card.empty()) m.add(MK_TABLES_ROM, long(w.frames) * long(w.pts) * 2); // (a card is its own memory)
     for (const auto& t : doc["tables"].items()) m.add(MK_TABLES_DRAWN, long(t["frames"].size()) * 256);

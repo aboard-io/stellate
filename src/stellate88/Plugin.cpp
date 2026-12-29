@@ -364,6 +364,13 @@ public:
                 auto* d = static_cast<int16_t*>(pcm.getData());
                 for (size_t k = 0; k < s.length(); ++k) d[k] = int16_t(juce::roundToInt(juce::jlimit(-1.f, 1.f, (*s.data)[k]) * 32767));
                 v.setProperty("pcm", pcm, nullptr);
+                if (s.right) {
+                    juce::MemoryBlock right(s.length()*2);
+                    auto* out = static_cast<int16_t*>(right.getData());
+                    for (size_t k = 0; k < s.length(); ++k) out[k] = int16_t(juce::roundToInt((*s.right)[k] * 32767));
+                    v.setProperty("right", right, nullptr);
+                    v.setProperty("loopEnd", s.loopEnd, nullptr);
+                }
             }
             samples.appendChild(v, nullptr);
         }
@@ -424,6 +431,12 @@ public:
             std::vector<int16_t> d(pcm != nullptr ? pcm->getSize() / 2 : 0);
             if (pcm != nullptr) std::memcpy(d.data(), pcm->getData(), d.size() * 2);
             s.data = std::make_shared<s88::Frames>(std::move(d), s88::FrameRef::MADE16);
+            if (auto* right = v.getProperty("right").getBinaryData(); right && right->getSize() == s.length()*2) {
+                std::vector<int16_t> other(s.length());
+                std::memcpy(other.data(), right->getData(), right->getSize());
+                s.right = std::make_shared<s88::Frames>(std::move(other), s88::FrameRef::MADE16);
+                s.loopEnd = v.getProperty("loopEnd", -1);
+            }
             s.slices = slices;
             bank.samples.push_back(std::move(s));
         }
@@ -668,6 +681,8 @@ private:
         const int len = int(std::min<juce::int64>(r->lengthInSamples, juce::int64(r->sampleRate * 12) + 16));
         juce::AudioBuffer<float> buf(int(r->numChannels), len);
         r->read(&buf, 0, len, 0, true, true);
+        if (buf.getNumChannels() == 2)
+            return proc.studio.importSample(buf.getReadPointer(0), size_t(len), r->sampleRate, name.toStdString(), buf.getReadPointer(1));
         std::vector<float> mono(size_t(len), 0.f);
         for (int c = 0; c < buf.getNumChannels(); ++c)
             for (int i = 0; i < len; ++i) mono[size_t(i)] += buf.getSample(c, i) / float(buf.getNumChannels());
@@ -768,10 +783,11 @@ private:
 #else
             chooser = std::make_unique<juce::FileChooser>("Export", userFolder("Exports").getChildFile(name), "*." + name.fromLastOccurrenceOf(".", false, false), true, false, this);
             chooser->launchAsync(juce::FileBrowserComponent::saveMode | juce::FileBrowserComponent::canSelectFiles | juce::FileBrowserComponent::warnAboutOverwriting,
-                                 [this, b64, done](const juce::FileChooser& fc) {
+                                 [this, name, b64, done](const juce::FileChooser& fc) {
                                      dialogOpen = false;
                                      auto f = fc.getResult();
-                                     if (f != juce::File() && !f.hasFileExtension("png")) f = f.withFileExtension("png");
+                                     const auto ext = name.fromLastOccurrenceOf(".", false, false);
+                                     if (f != juce::File() && ext.isNotEmpty() && !f.hasFileExtension(ext)) f = f.withFileExtension(ext);
                                      done(f != juce::File() && s88::writeBase64File(f.getFullPathName().toStdString(), b64) ? juce::var(f.getFullPathName()) : juce::var(""));
                                  });
 #endif

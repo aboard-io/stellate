@@ -45,6 +45,7 @@ function plan(c,a,part=false) {
     const no=A.printRules.whyNot(c,a);
     if(no) throw Error(no);
   }
+  if(single && sends && (tap==='postFx'||raw)) throw Error('Choose After fader or Master to include sends');
   if(freeze && (what!=='track'||from||end!==total||tap!=='postFx'||sends)) throw Error('Freeze the whole track after effects without sends');
   if(a.comp!=null && !comp) throw Error('Choose a comp first');
   if(comp) { from=comp.at; end=from+comp.len; }
@@ -54,7 +55,7 @@ function plan(c,a,part=false) {
     if(!takes.len(clip.media)) throw Error('The recording is missing');
     from=clip.at; end=K.geo(clip,takes,clock).end;
   }
-  if(!(from>=0 && from<end && end<=total+1e-6)) throw Error('Choose a range inside the song in sixteenths');
+  if(!(from>=0 && from<end && end<=total+1e-6)) throw Error('Choose a range inside the song');
   if(tail!=='fixed' && (a.seconds!=null || a.bars!=null)) throw Error('Choose a fixed tail to specify seconds or bars');
   if(tail==='fixed' && (a.seconds==null)===(a.bars==null)) throw Error('Give a fixed tail in seconds or bars');
   const seconds=tail==='none'?0:tail!=='fixed'?a.maxTail ?? 30:
@@ -69,7 +70,7 @@ function plan(c,a,part=false) {
   if(replace && what==='selection' && !comp && tr.clips?.some(x=>x.comp && x.at<end && K.geo(x,takes,clock).end>from))
     throw Error('Flatten the comp before replacing a selection');
   const live=single && (tap==='postFx'||raw);
-  const moveLanes=live && mute && what!=='clip';
+  const moveLanes=live && mute && what!=='clip' && what!=='selection';
   if(add && live && !moveLanes && s.automation) {
     const rules=A.printRules, n=s.automation.filter(l=>rules.belongs(l,t)&&rules.mixer(l)).length;
     if(s.automation.length+n>64) throw Error('Make room for the mixer automation');
@@ -87,8 +88,30 @@ function source(p) {
   const src=single && (tap==='postFx'||(p.raw && sends)) ? A.printSource(s,t) : s;
   const isolate=!p.song && (sends||p.master);
   const keep=new Set(ids.flatMap(i=>[i,...E.handsOf(s,i)]));
+  const needed=new Set(keep);
+  for(const i of needed) for(const key of A.printRules.keys(s.tracks[i],s,i)) needed.add(key);
+  // Preserve slot indices, which also seed voices. A direct stem can
+  // skip unrelated strips, recordings, returns and the master chain.
+  // Warp scheduling is shared between active audio tracks. Leave that
+  // set intact when printing a recording against other recordings.
+  const stem=single && !sends && !p.master && !p.tr.host && !s.stage &&
+    !(p.tr.mode===4 && s.tracks.some((x,i)=>i!==t && x.mode===4 && x.clips?.length));
+  const busLive=group && !sends && (tap==='postFx'||p.raw);
+  const automation=src.automation?.filter(({target:x})=>{
+    if(busLive && x.module==='bus' && x.k===bus && /^(level|pan|send[A-H]?)$/.test(x.param)) return false;
+    return x.track==null || keep.has(x.track) || !isolate ||
+      (needed.has(x.track) && !/^(level|send[A-H]?)$/.test(x.param));
+  });
   const tracks=src.tracks.map((tr,i)=>{
-    if(isolate && !keep.has(i)) return {...tr,mute:1,solo:0,sends:[]};
+    if(stem && !needed.has(i)) {
+      // A note on another track still divides a block. Keep the sequencer
+      // and plugin latency graph unchanged, skipping only the unused DSP.
+      return {...tr,skipStem:1,solo:0,sends:[],clips:[]};
+    }
+    if(isolate && !keep.has(i)) {
+      if(needed.has(i)) return {...tr,solo:0,level:0,sends:[],out:0,patterns:A.printRules.lanes(tr,false)};
+      return {...tr,mute:1,solo:0,sends:[]};
+    }
     if(!keep.has(i)) return tr.solo ? {...tr,solo:0} : tr;
     const x={...tr};
     if(!p.song) { x.solo=0; if(single) x.mute=0; }
@@ -97,7 +120,7 @@ function source(p) {
       else if(p.what==='clip') x.clips=[{...p.tr.clips?.[p.k],mute:0}];
       if(p.comp || p.what==='clip') delete x.freeze;
     }
-    if(!sends && (p.song||p.master)) x.sends=[];
+    if(!sends && (p.song||p.master||stem)) x.sends=[];
     if(tap==='raw' && !group && (sends||p.song)) { x.inserts=[]; delete x.insert; delete x.eq; }
     return x;
   });
@@ -110,10 +133,10 @@ function source(p) {
       if(tap==='postFx'||p.raw) { x.level=100; x.pan=0; }
       if(p.raw) { x.inserts=[]; delete x.eq; }
     }
-    if(!sends && (p.song||p.master)) x.sends=[];
+    if(!sends && (p.song||p.master||stem)) x.sends=[];
     return x;
   });
-  return {...src,tracks,buses,...(isolate?{loops:[],loss:undefined,tapeTable:undefined}:{})};
+  return {...src,tracks,buses,automation,...(isolate||stem?{loops:[],loss:undefined,tapeTable:undefined}:{})};
 }
 /** @param {Plan} p @param {number} media @returns {Op[]} */
 function install(p,media) {
@@ -144,20 +167,34 @@ function install(p,media) {
   const {live,moveLanes}=p;
   const n=s.tracks.length;
   const mix=live ? rules.mixOf(tr) : {level:100,pan:0,out:p.single && !p.master ? tr.out : 0};
+  const busLive=p.group && !p.sends && (p.tap==='postFx'||p.raw);
+  const bus=s.buses?.[p.bus];
+  if(busLive) Object.assign(mix,{level:bus.level??100,pan:bus.pan??0,out:bus.out??0,sends:bus.sends||[],sendPre:bus.sendPre||[]});
   const added=E.addTrack(s,{patch:M.patch({filter:0}),...mix,
     ...(live ? { clock:tr.clock } : {}),
-    ...(p.sends || !p.single ? {sends:[],out:0}:{}),
+    ...(p.sends || (!p.single && !busLive) ? {sends:[],out:0}:{}),
     ...(live ? {patterns:rules.lanes(tr,true).map(x=>({...x,notes:[]})),cur:tr.cur,div:tr.div,shuffle:tr.shuffle,groove:tr.groove}:{}),
     mode:4,mute:0,solo:p.single && p.mute && tr.solo ? 1 : 0,name,clips:[clip],...(p.mute?{bounce:{media,added:1}}:{})});
   if(!added.length) throw Error('No room for another track');
   ops.push(...added);
   if(p.mute) for(const i of new Set(ids.flatMap(j=>[j,...E.handsOf(s,j)]))) {
     const x=s.tracks[i], path=['tracks',i];
-    if(what==='clip' && i===t) {
+    if(what==='selection') {
+      if(i===t) ops.push(O.set([...path,'bounce'],{media,from,end}));
+    } else if(what==='clip' && i===t) {
       ops.push(O.set([...path,'bounce'],{media,clips:x.clips}),O.set([...path,'clips',k,'mute'],1));
     } else {
       ops.push(O.set([...path,'bounce'],{media,mute:x.mute,solo:x.solo,...(moveLanes && i===t ? {moved:1} : {})}),
         O.set([...path,'mute'],1),O.set([...path,'solo'],0));
+    }
+  }
+  if(busLive) {
+    let count=s.automation?.length||0;
+    for(const l of s.automation||[]) {
+      const x=l.target;
+      if(x.module!=='bus'||x.k!==p.bus||!/^(level|pan|send[A-H]?)$/.test(x.param)) continue;
+      if(count>=64) throw Error('Make room for the group automation');
+      ops.push(O.insert(['automation'],count++,{...l,id:M.newId(),target:{track:n,param:x.param}}));
     }
   }
   if(live) {
@@ -171,11 +208,11 @@ function install(p,media) {
   return p.single && t+1<n ? ops.concat(E.moveTrack(O.applyAll(s,ops),n,t+1)) : ops;
 }
 /** @param {Plan} p */
-function render(p) {
+function render(p,io=A.printRules.watch?.(p.t)) {
   const {t,from,end}=p;
   return A.printTake(source(p),t,1+from/16,end/16,{
-      raw:p.raw&&!p.sends&&!p.song, master:p.master, preMaster:!p.master&&(p.song||p.sends),
-      bus:p.group?p.bus:undefined,tail:p.seconds,fixed:p.tail==='fixed',wrap:p.tail==='wrap',
+      io,raw:p.raw&&!p.sends&&!p.song, master:p.master, preMaster:!p.master&&(p.song||p.sends),
+      bus:p.group?p.bus:undefined,tail:p.mute&&p.what==='selection'&&p.tail!=='wrap'?0:p.seconds,fixed:p.tail==='fixed',wrap:p.tail==='wrap',
       file:p.file,sampler:p.sampler,name:p.name,format:p.format,rate:p.rate,stems:p.stems
     });
 }
@@ -183,25 +220,41 @@ A.capturePart=(s,t,bar,bars)=>render(plan({...C.ctx(),s,t},{t,what:'selection',f
 /** @param {CommandCtx} c @param {CommandArgs} a */
 async function run(c,a) {
   const p=plan(c,a), {s,t}=p, gen=A.printRules.generation();
+  const io=A.printRules.watch?.(t);
   busy.add(t);
   try {
-    const out=await render(p);
+    const out=await render(p,io);
+    if(io?.signal.aborted) return false;
     if(!out) throw Error('The render made no sound file');
     if(p.file) return true;
-    if(typeof out==='object') {
+    if(typeof out==='object' && 'sample' in out) {
       U.sample.sel=M.samples[out.sample].name;
       U.sample.cat='USER';
       return out;
     }
     if(typeof out!=='number' || out<1) throw Error('No room for the recording');
-    if(gen!==A.printRules.generation() || s!==M.song && (!p.freeze || A.printRules.sourceChanged(s,M.song,t)))
+    if(gen!==A.printRules.generation() || s!==M.song && (!p.single || !M.song.tracks[t] ||
+       A.printRules.sourceChanged(s,M.song,t) || (!p.live && !O.equal(s.tracks[t],M.song.tracks[t]))))
       throw Error('The source changed while bouncing. Try again');
-    return install(p,out);
-  } catch(e) { H.say(e instanceof Error?e.message:String(e)); return false; }
+    return install({...p,s:M.song,tr:M.song.tracks[t]},out);
+  } catch(e) {
+    if(!io?.signal.aborted) {
+      const reason=e instanceof Error?e.message:String(e);
+      io?.error?.(reason);
+      H.say(reason);
+    }
+    return false;
+  }
   finally { busy.delete(t); }
 }
 /** @param {CommandCtx} c @param {CommandArgs} a */
+function restorable(c,a) {
+  const tr=c.s.tracks[a.t??c.t], b=tr?.bounce;
+  return b ? c.s.tracks.some(x=>x.bounce?.media===b.media && !x.bounce.added) : !!tr?.freeze;
+}
+/** @param {CommandCtx} c @param {CommandArgs} a */
 function restore(c,a) {
+  if(!restorable(c,a)) return false;
   const t=a.t??c.t, s=c.s, media=s.tracks[t].bounce?.media;
   if(!media) return [O.set(['tracks',t,'freeze'],undefined)];
   const ops=/** @type {Op[]} */ ([]);
@@ -214,7 +267,7 @@ function restore(c,a) {
     const path=['tracks',i];
     ops.push(O.set([...path,'bounce'],undefined));
     if(b.clips) ops.push(O.set([...path,'clips'],b.clips));
-    else ops.push(O.set([...path,'mute'],b.mute),O.set([...path,'solo'],b.solo));
+    else if(b.from==null) ops.push(O.set([...path,'mute'],b.mute),O.set([...path,'solo'],b.solo));
     if(b.comps) ops.push(O.set([...path,'comps'],b.comps));
   });
   if(added>=0 && moved>=0) s.automation?.forEach((l,i)=>{
@@ -242,7 +295,7 @@ C.defs('audio',[
     args:{...track,k:'int?',bus:'int?',what:'str?',tap:'str?',sends:'bool?',tail:'str?',maxTail:'num?',seconds:'num?',bars:'num?',
       to:'str?',from:'num?',end:'num?',mute:'bool?',name:'str?',format:'str?',rate:'int?',stems:'bool?'},...action((c,a)=>a)},
   {id:'bounce.unbounce',label:'Unbounce',icon:'undo',tip:'Restore the source of this print.',args:track,writes:['tracks','scenes','automation'],
-    when:(c,a)=>!!(c.s.tracks[a.t??c.t]?.bounce||c.s.tracks[a.t??c.t]?.freeze),whyNot:'Choose a bounced or frozen track',run:restore,gen:()=>null},
+    when:restorable,whyNot:'Choose a frozen track or a bounce with its source',run:restore,gen:()=>null},
   {id:'clip.consolidate',label:'Consolidate',icon:'bake',args:{...track,from:'num',end:'num',name:'str?'},
     tip:'Join the clips in this range before effects. Keep the originals for Unbounce.',
     ...action((c,a)=>({...a,what:'selection',tap:'raw',tail:'none',audioOnly:true}))},

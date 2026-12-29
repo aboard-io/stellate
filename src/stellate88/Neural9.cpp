@@ -352,7 +352,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i) {
             } else if (!PLAIN && kernel == K::Model && nu == 1) { // (section 57: a kind's model, a sample at a time)
                 mono = tickModel(k, j, reaction, (ring ? 0.f : pm + fbk) + pressure, ring ? ringIn : 1.f, rsign, wide);
             } else for (int u = 0; u < nu; ++u) {
-                float w = 0;
+                float w = 0, side = 0;
                 if (!PLAIN && master_ > 0) {
                     const double step = std::min(master_ * blk.umul[k][u], 0.5);
                     double& sampleAt = s.sm[u];
@@ -362,7 +362,8 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i) {
                     sync.every = 1 / step;
                 }
                 if (kernel == K::PCM) {
-                    w = pcm[k].tick(s, u, blk.srate[k][u], pm);
+                    w = pcm[k].tick(s, u, blk.srate[k][u], pm, &side);
+                    if (nu == 1) wide = side;
                 } else if (!PLAIN && kernel == K::Model && stringKind[k] && s.kind.tick != nullptr) {
                     kind::Mem mem = kind::copyMem(s.kind, s.pl.buf, u);
                     float incident = 0;
@@ -383,8 +384,8 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i) {
                 mono += w;
                 if (nu > 1) {
                     const float pp = clampf(opPan[k] + blk.side[k][u], -1, 1);
-                    sumL += w * (1 - pp);
-                    sumR += w * (1 + pp);
+                    sumL += (w - side) * (1 - pp);
+                    sumR += (w + side) * (1 + pp);
                 }
             }
             if (ring && (kernel == K::Choir || kernel == K::String || kernel == K::Drum)) mono *= ringIn;
@@ -432,6 +433,10 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i) {
                 float ol = 0.f, or_ = 0.f;
                 if (sings[k]) { const float pp = opPan[k]; if (ring) { sumL *= ringIn; sumR *= ringIn; } ol = sumL * lv2 * (1 - pp); or_ = sumR * lv2 * (1 + pp); }
                 else if (nu > 1) { ol = sumL * blk.uni[k] * lv2; or_ = sumR * blk.uni[k] * lv2; }
+                else if (kernel == K::PCM && pcm[k].right) {
+                    const float d = wide * lv2 * (ring ? ringIn : 1.f) * rsign;
+                    ol = (outm - d) * (1 - opPan[k]); or_ = (outm + d) * (1 + opPan[k]);
+                }
                 else if constexpr (PLAIN) { ol = outm * (1 - opPan[k]); or_ = outm * (1 + opPan[k]); }
                 else panSource(k, j, mono, lv2, wide, ring, ringIn, rsign, ol, or_);
                 if (!PLAIN && woodSend && o.type == OP_PHYS && o.out == 0 && kind::woodOf(o.wave) >= 0) { // (one sound among others: to its own body, Engine::renderWood)

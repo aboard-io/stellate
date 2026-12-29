@@ -62,6 +62,7 @@ A.audioGc = () => {
   if (!M.audioGc) return;
   pending = false;
   const Doc = window.S88Doc, ids = new Set(L.mediaOf(M.song));
+  if (A.clipboardAudio) ids.add(A.clipboardAudio.media);
   const re = /"(?:media|firstMedia|latestMedia|worn)":(\d+)/g;
   for (const e of Doc.history.concat(Doc.future)) {
     const s = JSON.stringify(e);
@@ -75,6 +76,7 @@ A.audioGc = () => {
   return M.audioGc([...ids]);
 };
 window.S88Doc?.listeners.push((why, ops) => {
+  if (why === 'load') delete A.clipboardAudio;
   if (why === 'load' || M.takes?.length && ops.some(op => !op.path.length)) setTimeout(A.audioGc, 0);
 });
 

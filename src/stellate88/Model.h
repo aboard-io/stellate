@@ -915,6 +915,8 @@ struct Clip {
 
 constexpr int auxOuts = 4; // a rack's AUX OUTs, each a stereo pair (RackOuts.h)
 struct Track {
+    bool skipStem = false; // private offline copy, keep sequencing but omit DSP
+    double printedFrom = 0, printedEnd = 0; // post-insert interval replaced by a bounce
     std::vector<std::shared_ptr<graph::Use>> nets; // (the engine's: its NET operators that have an instrument's shared units)
     int netLate = 0, netHeavy = 0; // (graph::look: how late all it plays is, and the heavy effects its inserts' racks have)
     std::string name;

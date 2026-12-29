@@ -117,7 +117,7 @@ The commands a script or a button uses are `audio.*`. List them with `node tools
 
 ### 44.8 Bounce
 
-Choose **Bounce** on a clip, in the track menu or in the song menu. The controls use the Sound drawer, leaving the timeline visible. Each choice runs [the same command](../../ui/os/app/bounce.js). The track and clip numbers start at zero. A selection starts at `from` and stops just before `end`, in sixteenths from the beginning of the song.
+**Bounce** prints the clip or selection in front of you. In the track menu it prints the track. **Bounce song** saves the master. Open **Bounce options** to change the destination or sound. Enter positions as bar.beat, starting at 1.1. Keep working while the progress bar runs. **Cancel** leaves the song alone. Each choice runs [the same command](../../ui/os/app/bounce.js). The track and clip numbers start at zero. A selection starts at `from` and stops just before `end`, in sixteenths from the beginning of the song.
 
 ```spl
 bounce.run what="selection" track=2 from=128 end=256 tap="postFx" sends=false tail="auto" to="inPlace"
@@ -133,13 +133,39 @@ bounce.run what="song" tap="master" tail="fixed" seconds=2 to="file" format="24"
 | `what` | `clip` plays just that clip. `selection` takes part of a track. `track`, `group` and `song` default to the whole song. A group is a bus and the tracks routed to it. |
 | `tap` | `raw` takes the input of the track or bus effects. `postFx` includes the effects and EQ. `postFader` includes level and pan. `master` includes master processing. Turn on `sends` to include returns. For a song the default is the master with returns. |
 | `tail` | `none` crops continuing playback. `fixed` adds `seconds` or `bars`. `auto` waits for half a second below −90 dBFS, longer for effects with long gaps. `wrap` adds the tail to the beginning, repeating as needed, and softens the seam. The automatic limit is 30 seconds. Set `maxTail` to change it. |
-| `to` | `inPlace` keeps a way back. `newTrack` adds an audio track and leaves the source playing unless `mute=true`. `sampler` selects a new mono sample. `file` saves stereo WAV at `16`, `24` or `32f`. Set `stems=true` on a song master for a ZIP with stems. |
+| `to` | `inPlace` keeps a way back. `newTrack` adds an audio track and leaves the source playing unless `mute=true`. `sampler` selects a new stereo sample and sets loop points on a wrapped render. `file` saves stereo WAV at `16`, `24` or `32f`. Set `stems=true` on a song master for a ZIP with stems. |
 
-A dry clip or audio selection bounced in place replaces the selected material. Its recording stays in the song. Other in-place jobs add a track and mute the source clip or tracks. **When printing a range with effects this mutes the whole source track.** Choose **New track** to keep it playing. A post-effects track print keeps its level, pan, mixer automation and unprinted sends live. A master print played in the song goes through the master again.
+A dry clip or audio selection bounced in place replaces the selected material. Its recording stays in the song. An in-place selection with effects replaces only that interval. The instrument and effects keep running, so a held note continues after the end. The printed selection ends there too. Choose **New track** to let a tail ring past the selection. For a single track with sends, choose **After fader** or **Master**. Other in-place jobs add a track and mute the source clip or tracks. A post-effects track print keeps its level, pan, mixer automation and unprinted sends live. A master print played in the song goes through the master again.
 
 Undo the change once or use **Unbounce** on either track after reopening. The song keeps the source clips, comp choices and mixer links. Keep the source track in the song. Files and sampler imports are separate assets.
 
 `track.freeze` keeps the instrument editable behind the recording. `track.bounceInPlace` takes an optional pair of inclusive bar numbers starting at 1. `track.capture` on an audio track prints a new track, starting at the given zero-based bar. On an instrument it keeps the recent notes. `sample.resample` defaults to the first two bars. `clip.consolidate` joins an audio selection before track effects. `comp.flatten` plays the chosen lanes through the clip engine and replaces them with one recording.
+
+### Editing a recording
+
+Select the recording and open **Clip**. On a phone tap the chosen clip again. In **Recording**, the same editor is under the recording controls. A tap in the small overview jumps to another clip or centers the zoom. Drag across the stereo wave to select. Tap once to place the cursor. **Fit** fills the view with the selection, or with the entire clip when nothing is selected. **Samples** goes straight to individual frames. Use **Pan** to scroll by touch. **Spectrum** shows the frequencies under the wave.
+
+- **Edit** snaps to beats, a nearby zero crossing or the nearest attack. Use the arrow keys for individual frames, Shift to extend, S to split and the usual select all, cut, copy and paste keys. Space previews up to 30 seconds of the original stereo recording. Escape stops the preview. Hold Alt while dragging to slip the source under a stationary clip.
+- **Fade** responds to both directions. Drag inward to lengthen a fade and vertically to bend it. Use **Crossfade** on two clips that meet or overlap. **Gain** draws a line in dB. Tap for a point, then drag it. Normalize the clip to a peak or to integrated loudness.
+- **Warp** adds a pin where you tap. Drag the pin to change its beat. The grid follows. In FULL, pitch and formant can move separately. **Tune notes** opens the sung notes. **Wave** returns to the recording.
+- **Chop** finds attacks or cuts on the grid. Drag sensitivity, tap to add a cut, drag it to move it, or select it and press Delete. Tap pads or play A S D F and the keys to their right with the wave in focus. **Clips** splits in time. **Sampler** maps up to 32 slices from C4. **Drum pads** maps up to 16. Both create a track with the rhythm of the recording. **Groove** makes a muted drum pattern with the same timing. Copy the pattern or use `groove.save` on that track to keep it.
+
+All these edits leave the original take intact. A selection in `clip.range` counts playback frames from the start of one pass. The end is exclusive. Gain points, pins and slice markers use absolute frames of the take. Marker numbers start at zero. Each example below is a separate edit.
+
+```spl
+clip.range track=2 clip=0 action="copy" from=1000 end=4800
+clip.range track=2 clip=0 action="paste" from=9600
+clip.range track=2 clip=0 action="silence" from=240 end=960
+clip.set track=2 clip=0 set={fadeIn:720,curveIn:0.3,pitch:2,formant:-1}
+clip.gainEnv track=2 clip=0 points=[[0,0],[2400,-6],[4800,0]]
+clip.normalize track=2 clip=0 mode="LUFS" target=-14 truePeak=-1
+clip.mark track=2 clip=0 frame=6000 anchor=true
+clip.markMove track=2 clip=0 marker=1 at=4
+clip.transfer track=2 clip=0 dest=3 at=16 copy=true
+clip.slice track=2 clip=0 by="transients" sensitivity=65
+clip.slice track=2 clip=0 points=[6000,12000] to="kit"
+clip.slice track=2 clip=0 by="grid" grid=2 to="sampler"
+```
 
 ### 44.9 The Studio's clip page, and warping
 
