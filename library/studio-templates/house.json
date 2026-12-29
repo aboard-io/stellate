@@ -1,0 +1,37 @@
+{
+  "id": "house",
+  "name": "Chicago House Studio",
+  "genre": "HOUSE",
+  "about": "Machines recorded dry through an eight-track desk with a punchy kit, acid bassline, and piano stabs in a tight treated room.",
+  "console": "Eight-track house",
+  "room": {
+    "width": 7,
+    "depth": 6,
+    "height": 3,
+    "material": "FELT",
+    "rt60": 0.35,
+    "dryRoom": 20,
+    "micPair": [0, 1.0, 2.0]
+  },
+  "instruments": [
+    { "id": "drums", "name": "Club Machine", "kind": "SAMPLE", "ref": "kits:club-kit", "preset": "Club kit", "mic": "Direct", "seat": [0, 2.5, 1.0], "role": "DRUMS" },
+    { "id": "bass", "name": "Acid Box Bass", "kind": "STUDIO", "ref": "racks:acid-box", "preset": "Acid box", "mic": "Direct", "seat": [-1.2, 2.8, 1.0], "role": "BASS" },
+    { "id": "keys", "name": "House Piano", "kind": "MODEL", "ref": "patches:grand-piano-model", "preset": "Grand piano, model", "mic": "Large condenser", "seat": [1.5, 2.8, 1.1], "role": "KEYS" },
+    { "id": "pad", "name": "Chord Stabs", "kind": "CUBE", "ref": "patches:rave-chord-stab", "preset": "Rave chord stab", "mic": "Direct", "seat": [0.8, 4.0, 1.1], "role": "PAD" },
+    { "id": "vocal", "name": "Alto Trio", "kind": "VOICE", "ref": "patches:alto-trio-sung", "preset": "Alto trio, sung", "mic": "Stage dynamic", "seat": [0, 1.8, 1.5], "role": "VOICE" }
+  ],
+  "effects": ["limitlab", "verblab", "delaylab"],
+  "arrangement": {
+    "bpm": 124,
+    "key": 9,
+    "scale": "MINOR",
+    "meter": { "num": 4, "den": 4 },
+    "sections": [
+      { "name": "Intro", "bars": 8 },
+      { "name": "Groove", "bars": 16 },
+      { "name": "Break", "bars": 8 },
+      { "name": "Drop", "bars": 16 },
+      { "name": "Outro", "bars": 8 }
+    ]
+  }
+}

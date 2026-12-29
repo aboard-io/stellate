@@ -1,0 +1,35 @@
+{
+  "id": "tape-lab",
+  "name": "Tape & Chalk Lab",
+  "genre": "EXPERIMENTAL",
+  "about": "Intimate wood workshop built around worn tape racks, tuned kalimba, radio whistlers, and tape percussion through a four-track cassette console.",
+  "console": "Four-track cassette",
+  "room": {
+    "width": 6,
+    "depth": 5,
+    "height": 3,
+    "material": "WOOD",
+    "rt60": 0.45,
+    "dryRoom": 35,
+    "micPair": [0, 1.2, 1.9]
+  },
+  "instruments": [
+    { "id": "tape", "name": "Brigade Old Tape", "kind": "STUDIO", "ref": "racks:brigade-old-tape", "preset": "Brigade Old Tape", "mic": "Direct", "seat": [-1.2, 2.0, 0.9], "role": "PAD" },
+    { "id": "kalimba", "name": "Kalimba Desk", "kind": "MODEL", "ref": "patches:kalimba-model", "preset": "Kalimba, model", "mic": "Large condenser", "seat": [1.3, 2.2, 1.3], "role": "LEAD" },
+    { "id": "radio", "name": "Radio Whistlers", "kind": "CUBE", "ref": "patches:radio-whistlers", "preset": "Radio whistlers", "mic": "Direct", "seat": [0, 3.0, 0.9], "role": "KEYS" },
+    { "id": "perc", "name": "Tape Sideboard", "kind": "SAMPLE", "ref": "kits:tape-sideboard-kit", "preset": "Tape sideboard kit", "mic": "Ribbon", "seat": [0.5, 1.8, 1.1], "role": "DRUMS" }
+  ],
+  "effects": ["delaylab", "verblab", "fuzzlab", "modlab"],
+  "arrangement": {
+    "bpm": 92,
+    "key": 4,
+    "scale": "DORIAN",
+    "meter": { "num": 4, "den": 4 },
+    "sections": [
+      { "name": "Leader", "bars": 4 },
+      { "name": "Loop A", "bars": 8 },
+      { "name": "Splice", "bars": 8 },
+      { "name": "Runout", "bars": 4 }
+    ]
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "id": "drone-cathedral",
+  "name": "Drone Cathedral",
+  "genre": "DRONE",
+  "about": "Long sustained voices, bowed strings, and the Drone Lab inside a resonant stone church where the building plays alongside the ensemble.",
+  "console": "Stone church",
+  "room": {
+    "width": 18,
+    "depth": 28,
+    "height": 14,
+    "material": "STONE",
+    "rt60": 3.4,
+    "dryRoom": 78,
+    "micPair": [0, 5.0, 4.0]
+  },
+  "instruments": [
+    { "id": "drone", "name": "Glass Cathedral", "kind": "STUDIO", "ref": "drones:glass-cathedral-drone", "preset": "Glass cathedral drone", "mic": "Small omni", "seat": [0, 12.0, 1.5], "role": "PAD" },
+    {
+      "id": "quartet",
+      "name": "Harmonic Quartet",
+      "kind": "QUARTET",
+      "ref": "patches:pipe-organ-model",
+      "preset": "Pipe organ, model",
+      "mic": "Large condenser",
+      "seat": [-3.0, 14.0, 2.0],
+      "role": "KEYS",
+      "quartet": {
+        "blend": { "x": 0.5, "y": 0.5 },
+        "slots": [
+          { "kind": "MODEL", "ref": "patches:pipe-organ-model" },
+          { "kind": "MODEL", "ref": "patches:cello-model" },
+          { "kind": "STUDIO", "ref": "drones:bowed-cymbal-drone" },
+          { "kind": "VOICE", "ref": "patches:tenor-duet-sung" }
+        ]
+      }
+    },
+    { "id": "bow", "name": "Sustained Cello", "kind": "MODEL", "ref": "patches:cello-model", "preset": "Cello, model", "mic": "Ribbon", "seat": [3.0, 11.0, 1.2], "role": "BASS" },
+    { "id": "choir", "name": "Spectral Choir", "kind": "STUDIO", "ref": "drones:spectral-choir-drone", "preset": "Spectral choir drone", "mic": "Small omni", "seat": [0, 18.0, 2.5], "role": "VOICE" }
+  ],
+  "effects": ["verblab", "modlab", "delaylab"],
+  "arrangement": {
+    "bpm": 60,
+    "key": 7,
+    "scale": "LYDIAN",
+    "meter": { "num": 4, "den": 4 },
+    "sections": [
+      { "name": "Breath", "bars": 8 },
+      { "name": "Overtone Drift", "bars": 16 },
+      { "name": "Resonance", "bars": 16 },
+      { "name": "Decay", "bars": 8 }
+    ]
+  }
+}

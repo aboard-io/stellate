@@ -1,0 +1,50 @@
+[
+  {
+    "id": "classical-orchestra",
+    "name": "Concert Hall Orchestra",
+    "genre": "CLASSICAL",
+    "console": "Concert hall",
+    "about": "Orchestral sections seated across a spacious plaster concert hall, heard from a Decca-style stereo tree above the conductor.",
+    "file": "classical-orchestra.json"
+  },
+  {
+    "id": "drone-cathedral",
+    "name": "Drone Cathedral",
+    "genre": "DRONE",
+    "console": "Stone church",
+    "about": "Long sustained voices, bowed strings, and the Drone Lab inside a resonant stone church where the building plays alongside the ensemble.",
+    "file": "drone-cathedral.json"
+  },
+  {
+    "id": "house",
+    "name": "Chicago House Studio",
+    "genre": "HOUSE",
+    "console": "Eight-track house",
+    "about": "Machines recorded dry through an eight-track desk with a punchy kit, acid bassline, and piano stabs in a tight treated room.",
+    "file": "house.json"
+  },
+  {
+    "id": "string-quartet",
+    "name": "String Quartet Chamber",
+    "genre": "CHAMBER",
+    "console": "Chamber",
+    "about": "Violin I, Violin II, Viola, and Cello seated in a warm wooden chamber, close enough to hear the bow and wood together.",
+    "file": "string-quartet.json"
+  },
+  {
+    "id": "tape-lab",
+    "name": "Tape & Chalk Lab",
+    "genre": "EXPERIMENTAL",
+    "console": "Four-track cassette",
+    "about": "Intimate wood workshop built around worn tape racks, tuned kalimba, radio whistlers, and tape percussion through a four-track cassette console.",
+    "file": "tape-lab.json"
+  },
+  {
+    "id": "techno",
+    "name": "Detroit Techno Desk",
+    "genre": "TECHNO",
+    "console": "Small desk",
+    "about": "Hardware machines pushed hot through a small desk into one shared echo and plate in a compact, dark room.",
+    "file": "techno.json"
+  }
+]
