@@ -1,5 +1,5 @@
 # @title Whistle
-# @about Follow the wind through the narrow channel. Aim it at the blade, then just past it.
+# @about Whistle more firmly. Change the angle of the air between the lips.
 
 let instrument_spec = {
   family: "model",
@@ -7,8 +7,8 @@ let instrument_spec = {
   title: "fitted-lab-name-whistle",
   preview: 79,
   groups: [
-    {label: "fitted-lab-pair-panel-duct",
-     about: "fitted-lab-pair-panel-duct-about"},
+    {label: "fitted-lab-pair-panel-whistle",
+     about: "fitted-lab-pair-panel-whistle-about"},
     {label: "fitted-lab-pair-panel-length",
      about: "fitted-lab-pair-panel-length-about"},
     {label: "fitted-lab-pair-panel-vibrato",
@@ -21,8 +21,8 @@ let instrument_spec = {
      label: "fitted-lab-panel-air", low: "fitted-lab-panel-air-low",
      high: "fitted-lab-panel-air-high"},
     {key: "aim", min: 8, max: 118, def: 64, icon: "mouth", hue: "tone",
-     label: "fitted-lab-panel-aim", low: "fitted-lab-panel-aim-low",
-     high: "fitted-lab-panel-aim-high"},
+     label: "fitted-lab-panel-lip-angle", low: "fitted-lab-panel-lip-angle-low",
+     high: "fitted-lab-panel-lip-angle-high"},
     {key: "jet", min: 15, max: 85, def: 50, icon: "x", hue: "pitch",
      label: "fitted-lab-panel-jet", low: "fitted-lab-panel-jet-low",
      high: "fitted-lab-panel-jet-high"},

@@ -248,7 +248,7 @@
   .model-lab .ml-frame { display: flex; flex-direction: column }
   .model-lab .ff-head { padding: 4px 8px; flex-wrap: wrap }
   .model-lab .ff-head .ff-seg { width: 100% }
-  .model-lab .ml-listen { border-top: 1px solid var(--pl-line); padding: 8px 10px; flex: none }
+  .model-lab .ml-listen { order: 1; border-top: 1px solid var(--pl-line); padding: 8px 10px; flex: none }
   .model-lab .ml-listen .ff-seg { flex: 1 }
   .pl .model-lab .ff-seg button { flex: 1 1 0; padding-inline: 6px !important }
   .model-lab .ml-message:not(:empty) { bottom: 70px }
