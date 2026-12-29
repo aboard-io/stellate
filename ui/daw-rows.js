@@ -382,12 +382,16 @@ const lanes = () => S().automation || [], own = l => l && l.target && !l.target.
 /** the bus or the master that a line moves (U.bus), or null: it is a track's */
 const overOf = l => !l?.target?.module ? null : l.target.module === 'bus' ? 'bus' + (l.target.k | 0) : 'master';
 /** what can be moved on a bus: as the song says it, its name, and its ends */
+/** @param {{ inserts?: Insert[]; joins?: LabJoin[] } | null | undefined} strip */
 function gridSettings(strip) {
+  /** @type {[string, string, number, number][]} */
   const out=[];
   const {inserts,joins}=M.gridOf(strip);
+  /** @param {number} c */
   const name=c=>g.fxName(inserts.find(x=>x?.type!=='OFF' && x?.cell===c));
   for (const j of joins) {
     const route=j.to<0?msg('labgrid-dry'):(j.from<0?msg('labgrid-in'):name(j.from))+' → '+name(j.to);
+    /** @param {string} id @param {string} label */
     const add=(id,label)=>out.push(['grid:'+id+':'+j.from+':'+j.to,route+' · '+label,0,100]);
     add('level',msg('daw-level'));
     if (['lows','highs','loud','quiet'].includes(j.kind)) add('split',msg('labgrid-split'));
@@ -396,9 +400,11 @@ function gridSettings(strip) {
     out.push(['grid:send:'+x.cell,g.fxName(x)+' · '+msg('labgrid-send'),0,3]);
   return out;
 }
+/** @param {{ inserts?: Insert[]; joins?: LabJoin[] } | null | undefined} strip @param {string} param */
 const gridLabel=(strip,param)=>gridSettings(strip).find(q=>q[0]===param)?.[1] || msg('labgrid-none');
+/** @param {number} t @param {number} [pad] */
 function gridLanes(t,pad=-1) {
-  const tr=S().tracks[t], strip=pad<0?tr:tr.kit[pad]?.strip;
+  const tr=S().tracks[t], strip=pad<0?tr:tr?.kit?.[pad]?.strip;
   return gridSettings(strip).filter(([param])=>!api.own(t,pad).some(l=>l.target.param===param))
     .map(([param,label,lo,hi])=>({label,go:()=>{
       if (act('auto.add',{track:t,pad,param,label:label.slice(0,24),lo,hi,points:[]})) opened(t,pad);
@@ -434,7 +440,9 @@ function standsAt(l) {
   const { lo = 0, hi = 127 } = param.startsWith('model:') ? AU.goes(S(), l) || {} : l.target;
   if (param.startsWith('grid:')) {
     const place=AU.goes(S(),l);
-    return place ? (O.get(S(),place.path)??0)/place.hi : 0;
+    if (!place || !place.path || typeof place.hi !== 'number') return 0;
+    const v=O.get(S(),place.path);
+    return (typeof v === 'number' ? v : 0)/place.hi;
   }
   if (pad >= 0) return drumNow(t, pad, param);
   const host = param.startsWith('host:') && A.knobAt('tracks.' + t + '.' + param);

@@ -127,6 +127,7 @@ interface TableLookDescription {
   wear?: Readonly<Record<string, TableLookWear>>;
   outlets: ReadonlyArray<readonly number[] | undefined>;
   frames?: ReadonlyArray<readonly number[]>;
+  play?: { kind: string; player?: string } | null;
 }
 
 type TableVec3 = [number, number, number];
@@ -156,6 +157,8 @@ interface StandThingArg {
   eased(i: number): number;
   more(i: number): number;
   detached?(form: number): number;
+  action?: { notes: number[]; touching: boolean } | null;
+  channels?: number[] | null;
 }
 interface StandGripRaw {
   at: TableVec3;
@@ -169,8 +172,13 @@ interface StandGripRaw {
 }
 
 declare const DESCRIPTION: TableLookDescription;
+declare const S88TablePlayMap: {
+  bind(play: { kind: string; player?: string }): { play: { kind: string; player?: string } };
+} | undefined;
 declare function S88TableLook(name: string, look: {
   ends: { out: ReadonlyArray<readonly number[] | undefined> };
+  frames?: ReadonlyArray<readonly number[]> | undefined;
+  play?: { kind: string; player?: string } | null | undefined;
   members: boolean;
   shapes(K: StandShapeKit): Record<string, RoomMeshData>;
   more(K: StandShapeKit, name: string): RoomMeshData | null;

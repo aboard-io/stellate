@@ -13,8 +13,9 @@ const JOINT = [LOW, 14.4, 34.9, 56.1, 62.7];
 const TH = 1, L1 = 2, L2 = 4, L3 = 8, R1 = 16, R2 = 32, R3 = 64, REG = 128, A = 256, GIS = 512, SIDE = 1024, CIS = 2048, E = 4096, F = 8192, FIS = 16384, DIS = 32768,
   SLIVER = 1 << 16, FORK = 1 << 17, SIDE2 = 1 << 18, SIDE3 = 1 << 19, SIDE4 = 1 << 20;
 const wide = y => (y < 14.4 ? 1.62 + 1.95 * Math.pow((14.4 - y) / 10.4, 2.3) : y < 34.9 ? 1.5 : y < 56.1 ? 1.38 : 1.45);
-const place = (a, r, y) => [Math.sin(a) * r, y, Math.cos(a) * r], along = f => [0, LOW + LONG * (1 - f), 0], minus = (p, q) => p.map((v, i) => v - q[i]);
+const place = (a, r, y) => [Math.sin(a) * r, y, Math.cos(a) * r], along = (/** @type {number} */ f) => [0, LOW + LONG * (1 - f), 0], minus = (p, q) => p.map((v, i) => v - q[i]);
 // the seven holes that a finger closes itself, with how wide
+/** @type {Record<number, number[]>} */
 const HOLES = { [TH]: [PI, 46, 0.40], [L1]: [0, 44.8, 0.40], [L2]: [0, 41.8, 0.38], [L3]: [0, 39, 0.42], [R1]: [0, 32.5, 0.42], [R2]: [0, 30.2, 0.42], [R3]: [0, 27.5, 0.46] };
 // the keys that turn on a rod beside the pipe: where the rod stands and how long it is; pads [angle, height, size]; rings; plates [angle, height, width, height of it, how far out]
 // up: it stands open until it is pressed. down: which of what the fingers do presses it
@@ -62,7 +63,7 @@ S88TableLook('clarinet', {
   ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
     kind: 'winds', player: 'builtin', selfWhy: 'Built-in rubber lips, bellows, and nine hinged key fingers',
     wide: 2.4, range: [50, 91], front: [0, 0, 1], mouth: [0, TOP, 0],
-    holes: [L1, L2, L3, R1, R2, R3].map((bit, i) => { const [a, y, r] = HOLES[bit]; const p = place(a, wide(y) + 0.3, y); return [p[0], p[1], p[2], Math.max(0.8, r * 2), i < 3 ? 0 : 1, (i % 3) + 1, i + 1]; }),
+    holes: [L1, L2, L3, R1, R2, R3].map((bit, i) => { const [a, y, r] = HOLES[bit] ?? [0, 0, 0]; const p = place(a, wide(y) + 0.3, y); return [p[0], p[1], p[2], Math.max(0.8, r * 2), i < 3 ? 0 : 1, (i % 3) + 1, i + 1]; }),
   }) : {}),
   ends: { in: [[-6, 84, 0], [10.5, 1, -4]], out: [[10.5, 1, 4]] }, front: true,
   shapes(K) {

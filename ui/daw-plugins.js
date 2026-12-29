@@ -104,6 +104,12 @@ const renderCard = (g, t, p) => {
       h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.remove', { t, slot: p.slot }) }, msg('app-remove'))));
 };
 
+/**
+ * @param {Element | null} el
+ * @param {{ act: (id: string, args?: object) => void; say: (text: string) => void }} g
+ * @param {number} t
+ * @param {number} [cell]
+ */
 const openPicker = async (el, g, t, cell) => {
   const listed = M.host ? await M.host.listPlugins() : [];
   const items = Array.isArray(listed) && listed.length

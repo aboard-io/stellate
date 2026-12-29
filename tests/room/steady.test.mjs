@@ -8,6 +8,13 @@ import { measure, seat } from './steady.mjs';
 /** @typedef {import('./steady.mjs').SongData} SongData */
 /** @typedef {Awaited<ReturnType<typeof playing>>} PlayingEngine */
 /** @typedef {{ L: Float32Array<ArrayBuffer>, R: Float32Array<ArrayBuffer> }} StereoAudio */
+/** @typedef {{ slot?: number; things?: Array<{ slot?: number; seq?: { follow?: unknown } }>; room?: { mix: number }; direct?: boolean }} TabletopHostState */
+/** @typedef {{ notes?: Array<{ s: number; n: number; l: number; v: number; w?: string }> }} PatternWithNotes */
+
+/** @param {unknown} v @returns {v is TabletopHostState} */
+function isTabletopState(v) { return typeof v === 'object' && v !== null; }
+/** @param {unknown} v @returns {v is PatternWithNotes} */
+function hasPattern(v) { return typeof v === 'object' && v !== null; }
 
 const EARS = /** @type {const} */ (['L','R']);
 const m = await room();
@@ -132,17 +139,22 @@ test('A single seat starts at unity and follows the same pan, insert, lane, mute
 test('legacy seats open at unity and legacy drum panels follow even without acoustic players',async()=>{
   for (const id of [60,58,80,14,11]) {
     const q = await seat(m,id), song = q.seated, tr = song.tracks[1];
-    const table = song.tracks.find(t=>t.host?.id==='tabletop').host.state;
-    const thing = m.T.at(table,tr.stands);
+    assert(tr);
+    const table = song.tracks.find(t=>t.host?.id==='tabletop')?.host?.state;
+    assert(table?.things);
+    const slot = tr.stands;
+    assert(slot !== undefined);
+    const thing = m.T.at(table,slot);
     if (id !== 80 && id !== 14) {
-      tr.host = {id:'stand',v:1,notes:'KEYS',state:{slot:tr.stands}};
+      tr.host = {id:'stand',v:1,notes:'KEYS',state:{slot}};
       delete tr.stands;
     }
     thing.set = {};
     const panel = table.things.find(o=>o.seq);
+    assert(panel?.seq);
     delete panel.seq.follow;
     m.load(JSON.stringify(song));
-    const dial = m.T.kind(thing.kind).dials.find(d=>['LEVEL','LOUD'].includes(d.id));
+    const dial = m.T.kind(thing.kind).dials.find((/** @type {{ id: string }} */ d)=>['LEVEL','LOUD'].includes(d.id));
     if (dial) assert.equal(m.T.value(m.T.at(m.table(),thing.slot),dial.id),50,thing.kind);
     assert.equal(m.T.at(m.table(),panel.slot).seq.follow,true);
     const once = m.song();
@@ -157,18 +169,23 @@ test('the pair adds audible room and the mix stays within 1.5 LU through full tr
   for (const id of [0,11,40,56,80,115,'six-in-a-room.json']) {
     const q = await seat(m,id);
     q.seconds = 1.6;
-    if (id===11 || id===115) q.arrange.tracks[1].level=q.seated.tracks[1].level=40;
+    if (id===11 || id===115) {
+      assert(q.arrange.tracks[1] && q.seated.tracks[1]);
+      q.arrange.tracks[1].level=q.seated.tracks[1].level=40;
+    }
     const a = await measure(m,q.arrange,q);
-    const state = q.seated.tracks.find(t=>t.host?.id==='tabletop').host.state;
+    const state = q.seated.tracks.find(t=>t.host?.id==='tabletop')?.host?.state;
+    assert(isTabletopState(state) && state.room);
     for (const mix of [0,25,50,75,100]) {
       state.room.mix = mix;
       const b = await measure(m,q.seated,q);
       assert(Math.abs(b.lufs-a.lufs)<1.5,id+' at '+mix+' delta '+(b.lufs-a.lufs));
       if (mix===50) {
         let energy=0,wet=0;
-        for (const k of ['L','R']) for (let i=0;i<a[k].length;i++) {
-          energy+=a[k][i]**2;
-          wet+=(b[k][i]-a[k][i])**2;
+        for (const k of EARS) for (let i=0;i<a[k].length;i++) {
+          const av = a[k][i] ?? 0, bv = b[k][i] ?? 0;
+          energy+=av**2;
+          wet+=(bv-av)**2;
         }
         assert(wet>energy*.003,id+' wet '+10*Math.log10(wet/energy)+' dB');
       }
@@ -176,12 +193,13 @@ test('the pair adds audible room and the mix stays within 1.5 LU through full tr
   }
 });
 
+/** @param {readonly string[]} names @returns {SongData} */
 function castSong(names) {
-  const patches = JSON.parse(readFileSync(new URL('../../ui/presets/patches.json',import.meta.url)));
+  const patches = JSON.parse(readFileSync(new URL('../../ui/presets/patches.json',import.meta.url),'utf8'));
   const song = JSON.parse(m.blank);
   song.tracks = names.map((name,i)=>{
     const tr = structuredClone(song.tracks[1]);
-    tr.patch = patches.find(p=>p.name===name).patch;
+    tr.patch = patches.find((/** @type {{ name: string }} */ p)=>p.name===name).patch;
     tr.name = name.split(',')[0];
     tr.mode = 1;
     tr.patterns[0].notes = [{s:0,n:72-i*3,l:12,v:90,w:'la'}];
@@ -205,7 +223,7 @@ test('after River all six voices, choir and grand sound in the initial heap and 
   const river = await seat(m,'river.json');
   const plain = castSong(['Soprano','Mezzo-soprano','Contralto','Tenor','Baritone','Bass','Chorus'].map(n=>n+', sung').concat('Grand piano, model'));
   const song = await edit('stand.all');
-  const slots = song.tracks.slice(0,8).map(t=>t.stands);
+  const slots = song.tracks.slice(0,8).map(t=>{ assert(t.stands !== undefined); return t.stands; });
   const singers = slots.slice(0,7).map(i=>m.T.at(m.table(),i));
   for (let i=0;i<6;i++) {
     assert.equal(m.T.stands.figure(slots[i]),i);
@@ -236,23 +254,28 @@ test('after River all six voices, choir and grand sound in the initial heap and 
 
 test('the microphone control and Direct can move to either stop during a sustained note',async()=>{
   const q = await seat(m,40);
-  const song = q.seated, s = song.tracks.find(t=>t.host?.id==='tabletop').host.state;
-  q.arrange.tracks[1].patterns[0].notes = song.tracks[1].patterns[0].notes = [{s:0,n:64,l:16,v:100}];
+  const song = q.seated, s = song.tracks.find(t=>t.host?.id==='tabletop')?.host?.state;
+  assert(isTabletopState(s) && s.room);
+  const aPat = q.arrange.tracks[1]?.patterns?.[0], sPat = song.tracks[1]?.patterns?.[0];
+  assert(hasPattern(aPat) && hasPattern(sPat));
+  aPat.notes = sPat.notes = [{s:0,n:64,l:16,v:100}];
   s.room.mix = 0;
   const e = await playing(m,{song}), ref = await playing(m,{song:q.arrange});
   ref.render(.32);
   let before = e.render(.32,true);
-  for (const [mix,direct] of [[100,false],[0,false],[100,false],[100,true],[100,false]]) {
+  for (const [mix,direct] of /** @type {const} */ ([[100,false],[0,false],[100,false],[100,true],[100,false]])) {
     s.room.mix = mix;
     s.direct = direct;
     set(e,song);
     const after = e.render(.12,true);
     // Compare the same part of the attack and sustain.
     assert(Math.abs(20*Math.log10(after.rms/ref.render(.12).rms))<1.5);
-    for (const ear of ['L','R']) {
-      const a=before[ear].slice(-2048), b=after[ear];
-      const step = a.reduce((m,x,i)=>i ? Math.max(m,Math.abs(x-a[i-1])) : 0,0);
-      assert(Math.abs(b[0]-a.at(-1))<=step*1.1,'jump at switch');
+    for (const ear of EARS) {
+      const beforeEar = before[ear], afterEar = after[ear];
+      assert(beforeEar && afterEar);
+      const a=beforeEar.slice(-2048), b=afterEar;
+      const step = a.reduce((m,x,i)=>i ? Math.max(m,Math.abs(x-(a[i-1]??0))) : 0,0);
+      assert(Math.abs((b[0]??0)-(a.at(-1)??0))<=step*1.1,'jump at switch');
       for(let i=0;i<4096;i+=128) assert(b.subarray(i,i+128).some(x=>Math.abs(x)>.0001),'gap');
     }
     before=after;

@@ -33,7 +33,7 @@ S88TableLook('vibraphone', {
     };
   },
   draw(P, t) {
-    const told = t.told.length > 11, turn = (told ? t.goes(0, 1) : 0) * T + (t.v('SHAFT') / 100) * T, shake = told && !t.still ? t.eased(11) : 0, hits = Array.from({ length: MANY }, (_, k) => (told ? Math.max(t.told[4 + k], t.eased(4 + k)) : 0));
+    const told = t.told.length > 11, turn = (told ? t.goes(0, 1) : 0) * T + (t.v('SHAFT') / 100) * T, shake = told && !t.still ? t.eased(11) : 0, hits = Array.from({ length: MANY }, (_, k) => (told ? Math.max(t.told[4 + k] ?? 0, t.eased(4 + k)) : 0));
     P.part('frame', 'walnut'); P.part('pegs', 'brass'); P.part('motor', 'enamel', 'teal', { x: 21.6 }); P.part('pulley', 'brass', null, { turn: told ? t.goes(2, 3) * T : 0, x: 21.6 });
     P.in({ y: SHAFT }, () => { P.part('shaft', 'springSteel', null, { tip: turn }); P.part('drive', 'springSteel', null, { roll: turn }); P.part('wheel', 'enamel', 'blue', { z: 18.9, tip: turn }); });
     const first = bar(hertz(t, 0)), last = bar(hertz(t, MANY - 1));

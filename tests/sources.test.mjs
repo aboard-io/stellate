@@ -30,11 +30,14 @@ const installed = ['sitar', 'oud', 'koto', 'dulcimer', 'muted', 'harmonics', 'fr
 const inherited = data.uses.filter(u => installed.some(n => u.via === 'pluck-' + n));
 assert.equal(inherited.length, 16);
 for (const use of [...installed.map(n => data.uses.find(u => u.id === 'pluck-' + n)), ...inherited]) {
+  assert.ok(use);
   assert.ok(use.sources.includes('gb'), use.id);
   assert.equal(use.verdict, 'must be redone', use.id);
   assert.ok(!use.allowCommercial, use.id);
 }
-assert.ok(data.uses.find(u => u.id === 'pluck-sitar').sources.includes('sitar'));
+const sitar = data.uses.find(u => u.id === 'pluck-sitar');
+assert.ok(sitar);
+assert.ok(sitar.sources.includes('sitar'));
 assert.ok(scan('tools/pluck/refs.py', "heard.library_load(path)", data.uses).length);
 const winds = new Set(['soprano-sax', 'alto-sax', 'tenor-sax', 'baritone-sax', 'oboe',
   'english-horn', 'bassoon', 'contrabassoon', 'trumpet', 'trombone', 'french-horn',

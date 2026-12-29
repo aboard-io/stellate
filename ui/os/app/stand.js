@@ -150,10 +150,11 @@ const cannot = (s, t) => {
 /** the models that have a body in the room which sounds as they do, by the operator's kind and its wave */
 const BODY = /** @type {Record<string, string>} */ ({ ...Object.fromEntries(T.THINGS.filter((/** @type {any} */ k) => k.sounds).map((/** @type {any} */ k) => [k.sounds, k.id])),
   'PIANO:0': 'piano', 'STRUCK:3': 'clavinet', 'STRUCK:6': 'marimba', 'BRASS:0': 'trumpet', 'BRASS:1': 'flugelhorn', 'BRASS:2': 'trombone', 'BRASS:3': 'horn', 'BRASS:4': 'tuba', 'BRASS:5': 'cornett', 'WIND:1': 'saxophone', 'WIND:8': 'clarinet', 'GUITAR:0': 'guitar', 'PHYS:11': 'cello' }); // (the harp of the Room is a wind harp, its chimes hang in the wind, and its vibraphone has six bars)
-const FAMILIES = /** @type {[string, RegExp][]} */ ([ // from the back to the front, and what a track in it is called. The machines are low, and in front their knobs are at hand
+/** @type {[string, RegExp][]} */
+const FAMILIES = [ // from the back to the front, and what a track in it is called. The machines are low, and in front their knobs are at hand
   ['drums', /DRUM|KIT|BEAT|PERC|SNARE|KICK|HAT|CYMB|CLAP|TOM\b|CONGA|BONGO|TABLA|SHAK|TAMB|TIMP/], ['mallets', /VIB|MARIM|XYLO|GLOCK|CELEST|BELL|CHIME|KALIM|GONG|MUSIC BOX/],
   ['brass', /BRASS|TRUMP|TROMB|HORN|TUBA|CORNET|FLUGEL/], ['winds', /FLUTE|OBOE|CLARI|SAX|BASSO|REED|WIND|PIPE|RECORDER|WHISTL/], ['keys', /PIANO|KEYS|ORGAN|CLAV|HARPSI|RHODES|TINE|ACCORD/],
-  ['guitars', /GUIT|LUTE|BANJO|UKU|SITAR|OUD|KOTO|HARP|BASS|MANDO/], ['strings', /VIOL|CELLO|STRING|ARCO|FIDDLE|PIZZ/], ['voices', /VOICE|VOX|SING|CHOIR|SOPRAN|TENOR|ALTO|BARITONE|MEZZO|CONTRALTO|CHORUS/], ['machines', /$^/] ]);
+  ['guitars', /GUIT|LUTE|BANJO|UKU|SITAR|OUD|KOTO|HARP|BASS|MANDO/], ['strings', /VIOL|CELLO|STRING|ARCO|FIDDLE|PIZZ/], ['voices', /VOICE|VOX|SING|CHOIR|SOPRAN|TENOR|ALTO|BARITONE|MEZZO|CONTRALTO|CHORUS/], ['machines', /$^/] ];
 const KIN = /** @type {Record<string, string>} */ ({ PIANO: 'keys', BRASS: 'brass', WIND: 'winds', GUITAR: 'guitars', VOICE: 'voices', DRUM: 'drums', HAND: 'drums' }), GAP = 45, DEEPER = 60;
 /** the one modelled sound a track plays, as KIND:WAVE, or '' @param {any} tr */
 const modelOf = tr => { const on = M.layers(tr?.patch).filter((/** @type {any} */ o) => o && o.type !== 'OFF' && o.level > 0); return tr && tr.mode !== 3 && (!tr.host || tr.host.id === ID) && on.length === 1 ? on[0].type + ':' + (on[0].wave | 0) : ''; };
@@ -176,7 +177,7 @@ const figure = slot => {
 };
 /** @param {number} slot */
 const chorus = slot => {
-  const tr = M.song?.tracks.find((/** @type {any} */ t) => t.stands === slot);
+  const tr = M.song?.tracks.find((/** @type {Track} */ t) => t.stands === slot);
   const o = tr && lead(tr);
   if (o?.type === 'SAMPLE') return [7,7,7];
   if (!o || o.type !== 'VOICE' || o.mixed) return [2,3,0];
@@ -186,7 +187,7 @@ const chorus = slot => {
   const section = id >= 3 ? [3,4,5] : [0,1,2];
   return [section[(id+2)%3],id,section[(id+1)%3]];
 };
-/** A singing track keeps its acoustic shell when the range changes. @param {any} tr */
+/** A singing track keeps its acoustic shell when the range changes. @param {Track | null | undefined} tr */
 const singerBody = tr => {
   if (!tr?.patch || tr.mode === 3 || (tr.host && tr.host.id !== ID)) return;
   const o = lead(tr);
@@ -220,7 +221,7 @@ const seats = s => {
   let far = 0; for (const q of all) { rows[Math.min(many - 1, Math.floor((far + q.w / 2) / long * many))].push(q); far += q.w + GAP; }
   // Keep a vocal section together across the stage. In particular, a
   // wide choir in front can hide a soloist in the next row.
-  const voices = all.filter((/** @type {any} */ q) => PIPES.has(q.kind));
+  const voices = all.filter((/** @type {{ kind: string; w: number }} */ q) => PIPES.has(q.kind));
   if (many > 1 && voices.length && voices.reduce((/** @type {number} */ n, /** @type {{w:number}} */ q) => n+q.w+GAP,0) <= 1120) {
     const others = rows.map(row => row.filter(q => !PIPES.has(q.kind))).filter(row => row.length);
     rows.splice(0, rows.length, ...others, voices);
@@ -336,12 +337,12 @@ function compareKeys(a, b) {
 }
 /** Place newly added Lab machines in a tidy console-height rack/desk beside the console
  *  in signal-flow chain order without ever moving existing hand-placed Labs.
- *  @param {any} s @param {any} table @param {Set<number> | number[] | null} [onlySlots] */
+ *  @param {Song} s @param {TableState | null | undefined} table @param {Set<number> | number[] | null} [onlySlots] */
 function arrangeLabs(s, table, onlySlots = null) {
   if (!table?.things) return table;
   const allow = onlySlots ? (onlySlots instanceof Set ? onlySlots : new Set(onlySlots)) : null;
   if (allow && !allow.size) return table;
-  const machines = table.things.filter((/** @type {any} */ q) => q.kind === 'machine' && (!allow || allow.has(q.slot)));
+  const machines = table.things.filter((/** @type {TableThing} */ q) => q.kind === 'machine' && (!allow || allow.has(q.slot)));
   if (!machines.length) return table;
   const rank = new Map(busOrder(s).map((g, i) => [g, i]));
   const ordered = machines.slice().sort((/** @type {TableThing} */ a, /** @type {TableThing} */ b) =>
@@ -353,18 +354,19 @@ function arrangeLabs(s, table, onlySlots = null) {
   // Sit beside the console on its left (clear of stereo mics at x=-34..+34, y=230), flowing left-to-right into the desk.
   const rightEdge = desk ? Math.min(desk.x - deskWidth(s) / 2 - 14, -76) : Math.round(ordered.length * pitch / 2);
   const perRow = Math.min(ordered.length, ordered.length <= 5 ? ordered.length : Math.ceil(ordered.length / 2));
-  const moveIds = new Set(ordered.map((/** @type {any} */ m) => 'g' + m.slot));
-  const occupied = T.bodies(table, T.loop(s)).filter((/** @type {any} */ b) => !moveIds.has(b.id));
-  const Solid = /** @type {any} */ (window).S88TableSolid;
+  const moveIds = new Set(ordered.map((/** @type {TableThing} */ m) => 'g' + m.slot));
+  const occupied = T.bodies(table, T.loop(s)).filter((/** @type {TableBody} */ b) => !moveIds.has(b.id));
+  const Solid = typeof S88TableSolid !== 'undefined' ? S88TableSolid : undefined;
+  /** @type {Map<number, { x: number; y: number; turn: number }>} */
   const spots = new Map();
   let minX = Infinity, maxY = -Infinity;
 
   // Build candidate slots in signal-flow left-to-right order; skip any slot occupied by existing/hand-placed things.
-  const freeSlots = [];
   const rowsToTry = Math.max(4, Math.ceil(ordered.length / Math.max(1, perRow)) + 2);
   const colsToTry = Math.max(perRow, 8);
   const tryCols = ordered.length <= 5 ? ordered.length : perRow;
   // First try the canonical compact block (same coordinates as fresh stand.all)
+  /** @type {Array<[number, number]>} */
   const canonical = [];
   for (let idx = 0; idx < ordered.length; ++idx) {
     const r = Math.floor(idx / tryCols);
@@ -372,20 +374,25 @@ function arrangeLabs(s, table, onlySlots = null) {
     const col = idx - r * tryCols;
     canonical.push([Math.round(rightEdge - 33 - (inRow - 1 - col) * pitch), Math.round(bankY - r * rowDepth)]);
   }
-  const candFits = (/** @type {any} */ m, /** @type {number} */ x, /** @type {number} */ y, /** @type {any[]} */ against) =>
+  const candFits = (/** @type {TableThing} */ m, /** @type {number} */ x, /** @type {number} */ y, /** @type {TableBody[]} */ against) =>
     !Solid || Solid.clear({ id: 'g' + m.slot, x, y, turn: bankTurn, solids: T.solidsOf(m) }, against);
-  const canUseCanonical = ordered.every((/** @type {any} */ m, idx) =>
-    candFits(m, canonical[idx][0], canonical[idx][1], occupied));
+  const canUseCanonical = ordered.every((/** @type {TableThing} */ m, idx) => {
+    const pt = canonical[idx];
+    return pt ? candFits(m, pt[0], pt[1], occupied) : false;
+  });
 
   if (canUseCanonical) {
-    ordered.forEach((/** @type {any} */ m, idx) => {
-      const [x, y] = canonical[idx];
+    ordered.forEach((/** @type {TableThing} */ m, idx) => {
+      const pt = canonical[idx];
+      if (!pt) return;
+      const [x, y] = pt;
       minX = Math.min(minX, x - 35);
       maxY = Math.max(maxY, y);
       spots.set(m.slot, { x, y, turn: bankTurn });
     });
   } else {
     // Expand outward row by row from the console's left edge, picking the first free spot for each new Lab.
+    /** @type {Array<[number, number]>} */
     const grid = [];
     for (let r = 0; r < rowsToTry; ++r) {
       const y = Math.round(bankY - r * rowDepth);
@@ -393,8 +400,10 @@ function arrangeLabs(s, table, onlySlots = null) {
         grid.push([Math.round(rightEdge - 33 - col * pitch), y]);
       }
     }
+    /** @type {TableBody[]} */
     const taken = occupied.slice();
     for (const m of ordered) {
+      /** @type {[number, number] | null} */
       let chosen = null;
       for (const [x, y] of grid) {
         if (candFits(m, x, y, taken)) { chosen = [x, y]; break; }
@@ -426,26 +435,27 @@ function arrangeLabs(s, table, onlySlots = null) {
   return changed ? T.state({ ...table, room: roomBox, things }, T.loop(s)) : table;
 }
 /** Reorder only the Labs already standing in the console bank row when insert order changes;
- *  hand-placed Labs elsewhere in the room stay exactly where they were put. @param {any} s @param {any} table */
+ *  hand-placed Labs elsewhere in the room stay exactly where they were put. @param {Song} s @param {TableState | null | undefined} table */
 function reorderBankLabs(s, table) {
   if (!table?.things) return table;
-  const desk = table.things.find((/** @type {any} */ q) => q.kind === 'desk');
+  const desk = table.things.find((/** @type {TableThing} */ q) => q.kind === 'desk');
   const bankY = desk ? desk.y : 186;
   const bankTurn = desk ? desk.turn : 0;
   const rightEdge = desk ? Math.min(desk.x - deskWidth(s) / 2 - 14, -76) : 350;
-  const bankLabs = table.things.filter((/** @type {any} */ q) =>
+  const bankLabs = table.things.filter((/** @type {TableThing} */ q) =>
     q.kind === 'machine' && q.turn === bankTurn && q.x <= rightEdge &&
     q.y <= bankY + 1 && Math.abs(((bankY - q.y) % 82 + 82) % 82) < 1.5);
   if (bankLabs.length < 2) return table;
   const rank = new Map(busOrder(s).map((g, i) => [g, i]));
-  const ordered = bankLabs.slice().sort((/** @type {any} */ a, /** @type {any} */ b) =>
-    compareKeys(chainKey(s, a.insert, rank), chainKey(s, b.insert, rank)) || a.slot - b.slot);
-  const coords = bankLabs.map((/** @type {any} */ m) => ({ x: m.x, y: m.y, turn: m.turn }))
+  const ordered = bankLabs.slice().sort((/** @type {TableThing} */ a, /** @type {TableThing} */ b) =>
+    compareKeys(chainKey(s, typeof a.insert === 'string' ? a.insert : '', rank), chainKey(s, typeof b.insert === 'string' ? b.insert : '', rank)) || a.slot - b.slot);
+  const coords = bankLabs.map((/** @type {TableThing} */ m) => ({ x: m.x, y: m.y, turn: m.turn }))
     .sort((a, b) => (b.y - a.y) || (a.x - b.x));
+  /** @type {Map<number, { x: number; y: number; turn: number }>} */
   const spots = new Map();
-  ordered.forEach((/** @type {any} */ m, i) => spots.set(m.slot, coords[i]));
+  ordered.forEach((/** @type {TableThing} */ m, i) => { const c = coords[i]; if (c) spots.set(m.slot, c); });
   let changed = false;
-  const things = table.things.map((/** @type {any} */ q) => {
+  const things = table.things.map((/** @type {TableThing} */ q) => {
     const at_ = spots.get(q.slot);
     if (!at_ || (q.x === at_.x && q.y === at_.y)) return q;
     changed = true;
@@ -926,8 +936,8 @@ A.standSyncRule = (was, song, ops) => {
   // Direct placement already chose the bindings. Deletion still has to
   // clean up after cable and sequencer indices have been remapped.
   if (next !== wasTable && !removed.length && !fromWas.includes(-1)) {
-    return song.tracks.flatMap((/** @type {any} */ tr, /** @type {number} */ t) => {
-      const x = tr.stands >= 0 && T.at(next,tr.stands), prev = x && T.at(wasTable,x.slot);
+    return song.tracks.flatMap((/** @type {Track} */ tr, /** @type {number} */ t) => {
+      const x = (tr.stands ?? -1) >= 0 && T.at(next, tr.stands ?? -1), prev = x && T.at(wasTable, x.slot);
       if (!prev || prev.kind !== x.kind || ![SPEAKER,SYNTH].includes(x.kind) || T.value(prev,'LEVEL') === T.value(x,'LEVEL')) return [];
       return [O.set(['tracks',t,'level'],Math.min(100,T.value(x,'LEVEL') * 2))];
     });

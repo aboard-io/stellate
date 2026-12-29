@@ -95,9 +95,9 @@ const act = (name, args, gen, more = {}) => ({
     // insert.remove follows the other sockets, removes this case and
     // remaps learned knobs, all using the addresses before the edit.
     if (d.remove) return C.get('insert.remove').run(c,d.remove.args);
-    const beforeSlots = new Set((d.first || d.t < 0 ? [] : read(c.s, d.t)?.things || []).map((/** @type {any} */ q) => q.slot));
-    const addedMachines = (/** @type {any} */ tbl) =>
-      new Set((tbl?.things || []).filter((/** @type {any} */ q) => q.kind === 'machine' && !beforeSlots.has(q.slot)).map((/** @type {any} */ q) => q.slot));
+    const beforeSlots = new Set((d.first || d.t < 0 ? [] : read(c.s, d.t)?.things || []).map((/** @type {TableThing} */ q) => q.slot));
+    const addedMachines = (/** @type {TableState | null | undefined} */ tbl) =>
+      new Set((tbl?.things || []).filter((/** @type {TableThing} */ q) => q.kind === 'machine' && !beforeSlots.has(q.slot)).map((/** @type {TableThing} */ q) => q.slot));
     if (d.patch) {
       const place = d.first ? T.stands.kept(c.s, d.next)
         : [O.set(['tracks', d.t, 'host', 'state'], d.next)];
@@ -406,23 +406,23 @@ C.defs('tabletop', [
   act('carry', { slot: 'int|str', one: 'int', key: 'num?', along: 'num?' }, (c, r) => { const t = wheelOf(c, undefined, laid_), n = some_(c, r); return t && n ? { slot: t.slot, one: 0, along: n.along } : null; }, pianos),
   act('lift', { slot: 'int|str', one: 'int?' }, c => { const slot = slotOf(c, laid_); return slot == null ? null : { slot, one: 0 }; }, pianos),
   { id: 'room.play', args: { slot: 'int|str?', note: 'int', how: 'num?', held: 'num?', t: 'int?' }, writes: [], icon,
-    needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
+    needs: (/** @type {CommandCtx} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
     label: () => msg('tabletop-play'), tip: () => msg('tabletop-play-tip'),
-    when: (/** @type {any} */ c, /** @type {any} */ a) => {
+    when: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
       const tr = trackOf(c.s, a.t); if (tr < 0) return false;
       const s = read(c.s, tr);
       const sl = a.slot == null ? s.chosen : (typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot);
       const x = sl != null ? T.at(s, sl) : null;
       return !!x && T.playable(x.kind) && a.note >= 0 && a.note <= 127;
     },
-    whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : msg('tabletop-why-unplayable')),
-    gen: (/** @type {any} */ c) => {
+    whyNot: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : msg('tabletop-why-unplayable')),
+    gen: (/** @type {CommandCtx} */ c) => {
       const tr = trackOf(c.s); if (tr < 0) return null;
-      const x = read(c.s, tr).things.find((/** @type {any} */ q) => T.playable(q.kind));
+      const x = read(c.s, tr).things.find((/** @type {TableThing} */ q) => T.playable(q.kind));
       return x ? { slot: x.slot, note: 60, how: 92, held: 220 } : null;
     },
     examples: [{ say: 'play middle C on the harpsichord', args: { slot: 'Harpsichord', note: 60, how: 90, held: 300 } }],
-    run: (/** @type {any} */ c, /** @type {any} */ a) => {
+    run: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => {
       const own = trackOf(c.s, a.t), s = read(c.s, own);
       const sl = a.slot == null ? s.chosen : (typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot);
       const tr = (sl != null ? A.standBy(sl)[0] : null) ?? own;

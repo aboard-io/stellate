@@ -8,6 +8,7 @@ import { room } from './room.mjs';
 const shots = process.env.SHOTS || join(root, 'build/shots');
 await mkdir(shots, { recursive: true });
 const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
+/** @type {string[]} */
 const errors = [];
 const LETTER = Array.from({ length: 34 }, (_, i) => {
   const a = i / 33 * Math.PI * 5;
@@ -41,6 +42,7 @@ async function rail(width) {
     assert(await p.locator('.hs-note-rail').isHidden());
     const coverage=await p.evaluate(()=>{
       const canvas=document.querySelector('.hs-sheet'), ledge=document.querySelector('.hs-foot');
+      if (!canvas || !canvas.parentElement || !ledge) throw new Error('missing sheet');
       return {height:canvas.clientHeight/canvas.parentElement.clientHeight,overflow:ledge.scrollWidth-ledge.clientWidth};
     });
     assert(coverage.height>=.85 && coverage.overflow<=1,JSON.stringify(coverage));

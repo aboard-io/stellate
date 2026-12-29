@@ -13,7 +13,9 @@ C.exec('note.add', { notes: [{ s: 2, n: 60, l: 2, v: 80 }] });
 const song = JSON.stringify(M.song), notes = () => M.song.tracks[t].patterns[patAt(0, t)].notes;
 const tools = { empty: 'draw', note: 'select', chosen: 'select', brush: 'brush', erase: 'eraser', loud: 'draw' };
 const rows = pairs({ on: Object.keys(tools), snap: [1, 2], lift: ['first', 'last'], scale: [1, 1.5] });
+/** @param {{ on: string }} c */
 const waits = c => ['empty', 'note'].includes(c.on);
+/** @param {{ on: string }} c */
 function machine(c) {
   const stop = { up: 'rest', cancel: 'rest', second: 'two' };
   return { start: 'rest', states: {
@@ -30,7 +32,7 @@ function machine(c) {
 
 const calls = [], g = glass(['ui/kit/frames.js', 'ui/kit/plain.js', 'ui/kit/hold.js', 'ui/kit/pinch.js', 'ui/daw-note-space.js', 'ui/daw-note-hands.js', 'ui/daw-note-drums.js', 'ui/daw-notes.js'], {
   S88: M, S88App: A, S88Rhythm: window.S88Rhythm, S88Heard: window.S88Heard, S88Doc: D, S88Lock: window.S88Lock, S88Piece: window.S88Piece, S88Edits: window.S88Edits,
-  S88L10n: window.S88L10n, S88C: { get:C.get, can: C.can, exec(id, ...a) { calls.push(id); return C.exec(id, ...a); } },
+  S88L10n: window.S88L10n, S88C: { get:C.get, can: C.can, exec(/** @type {string} */ id, /** @type {unknown[]} */ ...a) { calls.push(id); return C.exec(id, ...a); } },
   navigator: {}, matchMedia: () => ({ matches: true }), queueMicrotask, innerWidth: 600,
 });
 const { win, root, hand, wait } = g;

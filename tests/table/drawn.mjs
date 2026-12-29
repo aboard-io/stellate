@@ -12,11 +12,11 @@ for (const f of ['tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-
 export const Robot = w.S88TableRobot, Play = w.S88TablePlayMap;
 export const Batch = Reflect.get(w, 'S88TapeBatch'), clearMaterials = Reflect.get(w, 'S88TapeMaterials').CLEAR;
 export const T = w.S88Tabletop, Solid = w.S88TableSolid, Stand = w.S88TableStand, Throw = w.S88TableThrow;
-w.S88DawTracks ||= { toUp: v => v, toLevel: v => v, dbText: v => String(v), meterOf: () => 0, peak: () => 0 }; run('kit/lettering.js'); run('kit/display.js'); w.S88App = { U: { mix: {} }, playing: () => false }; // (the desk's faders ask the mixer)
+w.S88DawTracks ||= { toUp: (/** @type {number} */ v) => v, toLevel: (/** @type {number} */ v) => v, dbText: (/** @type {number} */ v) => String(v), meterOf: () => 0, peak: () => 0 }; run('kit/lettering.js'); run('kit/display.js'); w.S88App = { U: { mix: {} }, playing: () => false }; // (the desk's faders ask the mixer)
 w.TextDecoder = TextDecoder; w.DataView = DataView; w.Uint8Array = Uint8Array;
 w.S88 = { song: { tracks: [] } }; vm.runInContext(ui('model.js'), w, { filename: 'model.js' }); w.S88.song = { tracks: [] };
 const loop = { state: 'EMPTY', pend: '', frames: 0, steps: 0, pos: 0, level: 100, fade: 100, track: -1 }; // (four empty loops, for the looper's face)
-w.S88L10n ||= { t: key => key }; w.S88C ||= { can: () => true, whyNot: () => '', find: () => null };
+w.S88L10n ||= { t: (/** @type {string} */ key) => key }; w.S88C ||= { can: () => true, whyNot: () => '', find: () => null };
 w.S88.looper = { sel: 0, loops: [loop, loop, loop, loop] }; w.S88App.loopOf = () => loop;
 w.S88Tabletop.stands ||= { at: () => [], labs: () => [], deskWidth: () => 120 }; // (an empty song: nobody stands at anything)
 for (const f of ['camera', 'synth-look-panel', 'synth-look-parts', 'synth-look', 'synth-look-console', 'synth-panel', 'synth-live', 'synth', 'desk', 'machine', 'seq']) run(`room/${f}.js`);
@@ -66,9 +66,14 @@ export function display() {
   const room = { state: { unit: 1000, view: { d: 130 } }, eye: () => [0, 40, 300],
     guests: g => { guests = g; }, mesh: m => ({ ...m, drop() { this.dropped = true; } }) };
   const stand = Stand.make(room, T);
+  /**
+   * @param {unknown} state
+   * @param {unknown} now
+   * @param {{ held?: unknown; secs?: number; tracks?: Record<number, number[]>; observe?: (stand: unknown, room: unknown, guests: { solids(a: number, b: number, fn: () => boolean): unknown[] }) => void }} [opts]
+   */
   return (state, now, { held, secs = 0, tracks, observe } = {}) => {
     w.S88.status = { tabletop: now, heldNotes: held };
-    w.S88App.standBy = slot => tracks?.[slot] ?? (held ? [slot] : []);
+    w.S88App.standBy = (/** @type {number} */ slot) => tracks?.[slot] ?? (held ? [slot] : []);
     if (observe) observe(stand, room, guests);
     stand.table(state); stand.now(now, secs, 1 / 60, !held);
     return guests.solids(0, 0, () => false);

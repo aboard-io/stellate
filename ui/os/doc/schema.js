@@ -170,18 +170,18 @@ function build(M) {
   // input after an edit.
   // @endhandbook
   S.forEachInsertChain = (song, visit) => {
-    song.tracks.forEach((track, t) => {
+    (song.tracks || []).forEach((/** @type {Track} */ track, /** @type {number} */ t) => {
       visit(['tracks', t, 'inserts'], track.inserts || []);
       [track, ...(track.sounds || [])].forEach((sound, i) => {
         const path = i ? ['tracks', t, 'sounds', i - 1] : ['tracks', t];
-        sound.kit?.forEach((pad, p) => {
+        sound.kit?.forEach((/** @type {{ strip?: PadStrip | null } | null | undefined} */ pad, /** @type {number} */ p) => {
           if (pad?.strip?.inserts) visit([...path, 'kit', p, 'strip', 'inserts'], pad.strip.inserts);
         });
       });
     });
-    song.buses?.forEach((bus, b) => visit(['buses', b, 'inserts'], bus.inserts || []));
+    song.buses?.forEach((/** @type {Bus} */ bus, /** @type {number} */ b) => visit(['buses', b, 'inserts'], bus.inserts || []));
     if (song.mix?.inserts) visit(['mix', 'inserts'], song.mix.inserts);
-    song.loss?.forEach((loop, i) => {
+    song.loss?.forEach((/** @type {LossRoute} */ loop, /** @type {number} */ i) => {
       if (loop?.inserts) visit(['loss', i, 'inserts'], loop.inserts);
     });
   };
@@ -776,13 +776,24 @@ function build(M) {
     }
     return '';
   };
-  function gridsHold(/** @type {any} */ s, /** @type {string[]} */ errs) {
+  /** @param {SongData | RawSong} s @param {Path} path @returns {{ inserts?: Insert[]; joins?: LabJoin[] } | undefined} */
+  function insertOwner(s, path) {
+    if (path[0] === 'mix') return s.mix;
+    if (path[0] === 'buses' && typeof path[1] === 'number') return s.buses?.[path[1]];
+    if (path[0] === 'tracks' && typeof path[1] === 'number') {
+      const tr = s.tracks?.[path[1]];
+      if (path[2] === 'kit' && typeof path[3] === 'number') return tr?.kit?.[path[3]]?.strip;
+      return tr;
+    }
+    return undefined;
+  }
+  function gridsHold(/** @type {SongData | RawSong} */ s, /** @type {string[]} */ errs) {
     if (errs.length) return;
     S.forEachInsertChain(s,(path,list)=>{
       if (path[0]==='loss' || !list.length) return;
-      const owner=path.slice(0,-1).reduce((/** @type {any} */ o,k)=>o[k],s);
-      if (!owner.joins) return;
-      const why=M.gridError(owner);
+      const owner=insertOwner(s, path);
+      if (!owner?.joins) return;
+      const why=M.gridError({ inserts: owner.inserts || [], joins: owner.joins });
       if (why) errs.push(path.join('.')+' '+why);
     });
   }
@@ -1097,17 +1108,17 @@ function build(M) {
     const pids = new Set(s.progs.map((/** @type {any} */ x) => x.id));
     s.scenes.forEach((/** @type {any} */ sc) => { if (sc.prog && !pids.has(sc.prog)) delete sc.prog; });
     for (const tr of s.tracks) if (tr.extPlugins?.length) {
-      tr.extPlugins=tr.extPlugins.filter((/** @type {any} */ p)=>{
+      tr.extPlugins=tr.extPlugins.filter((/** @type {ExtPlugin} */ p)=>{
         if (p.isInstrument || (tr.inserts?.length||0)>=15) return true;
-        const {slot,bypass,...ext}=p;
+        const {slot,bypass,...ext}=p; void slot;
         (tr.inserts ||= []).push({...M.insert({type:'EXT HW'}),ext,on:bypass?0:1});
         return false;
       });
     }
     S.forEachInsertChain(s, (path, list) => {
       if (path[0] === 'loss' || !list.length) return;
-      const owner = path.slice(0,-1).reduce((/** @type {any} */ o,k) => o[k], s);
-      Object.assign(owner, M.gridOf(owner));
+      const owner = insertOwner(s, path);
+      if (owner) Object.assign(owner, M.gridOf(owner));
     });
     return s;
   };
@@ -1211,7 +1222,7 @@ function build(M) {
     }
     if (table?.things) for (const tr of s.tracks) {
       if (!(tr.stands >= 0)) continue;
-      const thing = table.things.find((/** @type {any} */ x) => x.slot === tr.stands);
+      const thing = table.things.find((/** @type {{ slot: number; kind: string; set?: Record<string, number> }} */ x) => x.slot === tr.stands);
       if (!thing) continue;
       // A missing trim used to pick up the body's concert preset. Keep
       // explicit edits and use the same unity point as a new seat.

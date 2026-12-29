@@ -590,14 +590,19 @@ function make(canvas) {
   /** what the view was brought up to, until something else is chosen: that never fades, whatever was chosen before */
   const focused = () => (S.locked || S.focusSel === S.sel ? S.focusId : '') || S.sel || '';
   /** Smoothly ease occluders standing between the camera eye and the chosen/locked thing out of sight. */
+  /** @type {Map<string, { who: number; goal: number }>} */
   const _fadeTargets = new Map();
+  /** @type {TableVec3} */
   const _fadeEyeW = [0, 0, 0];
+  /** @type {TableVec3[]} */
   const _fadeSample = [];
+  /** @param {number} dt */
   const updateFades = dt => {
     const Safe = root.S88RoomSafe;
     const targets = _fadeTargets;
     targets.clear();
     const obstacles = S._obs || (S.guests?.obstacles ? S.guests.obstacles() : []);
+    /** @param {string} id */
     const whoOf = id => {
       if (id[0] === 'g') return +id.slice(1);
       if (id[0] === 'm') return 100 + +id.slice(1);

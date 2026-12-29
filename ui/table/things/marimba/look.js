@@ -20,6 +20,12 @@ const falls = (i, u, chance) => {
   return { x: barX(i) + 9 * a * v, y: top + (0.9 - top) * v * v + hop, z: barZ(i) + (s * (45 + 14 * b) - barZ(i)) * Math.pow(v, 0.8), turn: 1.9 * a * v, roll: s * (0.25 * Math.min(1, u / 0.1) + 1.1 * Math.sin(PI * v)) * (v < 1 ? 1 : 0) };
 };
 const beam = (P, name, material, colour, a, b) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1; P.in({ x: a[0], y: a[1], z: a[2], tip: Math.atan2(-d[0], d[1]) }, () => P.part(name, material, colour, { roll: Math.atan2(d[2], Math.hypot(d[0], d[1])), size: [1, l, 1] })); };
+/** @type {TablePlayMapSpec} */
+const MARIMBA_PLAY = {
+  kind: 'bars', player: 'builtin', selfWhy: 'Built-in four-mallet rail carriage',
+  wide: 5.2, range: [LOW, LOW + BARS - 1], front: [0, 0, 1], up: [0, 1, 0],
+  items: Array.from({ length: BARS }, (_, i) => [LOW + i, barX(i), barY(i), barZ(i), broad(i), 1.8, long(i), sharp(i) ? 1 : 0, 0]),
+};
 S88TableLook('marimba', {
   ends: { out: [[64, 6, 10]] }, front: true, overview: true,
   hull: () => S88OpticsKit.corners(71,98,39),
@@ -96,20 +102,16 @@ S88TableLook('marimba', {
     P.light(0, HIGH + 10, 10, 60, 'sound', told ? Math.min(0.4, sum * 0.2) : 0);
   },
   wide: 5.2, // (cm: a white bar)
-  play: {
-    kind: 'bars', player: 'builtin', selfWhy: 'Built-in four-mallet rail carriage',
-    wide: 5.2, range: [LOW, LOW + BARS - 1], front: [0, 0, 1], up: [0, 1, 0],
-    items: Array.from({ length: BARS }, (_, i) => [LOW + i, barX(i), barY(i), barZ(i), broad(i), 1.8, long(i), sharp(i) ? 1 : 0, 0]),
-  },
+  play: MARIMBA_PLAY,
   /** where a finger goes for a note: [along, high, toward the player] */
-  spot(what, n) { return window.S88TablePlayMap ? window.S88TablePlayMap.spot(this.play, what, n) : [barX(clamp(n - LOW, 0, BARS - 1)), barY(clamp(n - LOW, 0, BARS - 1)) + 1, barZ(clamp(n - LOW, 0, BARS - 1))]; },
+  spot(what, n) { const k = typeof n === 'number' ? n : LOW; return window.S88TablePlayMap ? window.S88TablePlayMap.spot(MARIMBA_PLAY, what, n) : [barX(clamp(k - LOW, 0, BARS - 1)), barY(clamp(k - LOW, 0, BARS - 1)) + 1, barZ(clamp(k - LOW, 0, BARS - 1))]; },
   /** close to some of its bars, seen from where one stands to play them */
-  close(what, at, wide) { return window.S88TablePlayMap ? window.S88TablePlayMap.close(this.play, what, at, wide) : { pts: [[-60, HIGH, 34], [60, HIGH, 34], [-60, HIGH + 3, -30], [60, HIGH + 3, -30]], pitch: 0.98, turn: -PI / 2 }; },
+  close(what, at, wide) { return window.S88TablePlayMap ? window.S88TablePlayMap.close(MARIMBA_PLAY, what, at, wide) : { pts: [[-60, HIGH, 34], [60, HIGH, 34], [-60, HIGH + 3, -30], [60, HIGH + 3, -30]], pitch: 0.98, turn: -PI / 2 }; },
   /** which bar is under a finger: up(h) is where it is, h over the floor. The black ones lie higher, so they are asked first */
   touch(up, t, only, ray) {
     const px = Math.max(0.5, t.px), near = (p, a, r) => p && Math.hypot(p[0] - a[0], p[1] - a[2]) < r;
     for (const [what, , where] of t.lies) if (what !== 'lifted') { const o = what === 'water' ? [over(where)[0], 84, 18.6] : over(where); if (near(up(o[1]), o, Math.max(1.6, 12 / px))) return null; } // (what lies there is carried)
-    return window.S88TablePlayMap ? window.S88TablePlayMap.touch(this.play, up, t, only, ray) : null;
+    return window.S88TablePlayMap ? window.S88TablePlayMap.touch(MARIMBA_PLAY, up, t, only, ray) : null;
   },
   lid, rackAt, COG, broad, long, barX, barY, barZ, railZ: (row, end, x) => { const a = ROWS[row][0], b = ROWS[row].at(-1); return cord(a, end) + (cord(b, end) - cord(a, end)) / (barX(b) - barX(a)) * (x - barX(a)); }, // (what the engine has too: tests/table/marimba.test.mjs)
   /** what a hand can take hold of: the carriages' knob, the slide that shuts the tubes, the frame, which is hit, and what lies on the bars */

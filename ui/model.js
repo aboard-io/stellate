@@ -888,7 +888,7 @@ M.insert = o => { const t = M.INSERT_TYPES.find(x => x.name === ((o && o.type) |
 // A cell is row * 5 + column. Wrap a long chain back along the next row
 // so even the turn between rows is a seam. Slot indices still name lanes.
 M.gridOf = (strip, list = strip?.inserts || []) => {
-  const used = new Set(), fresh = new Set(), serial = !Array.isArray(strip?.joins);
+  const used = new Set(), fresh = new Set(), rawJoins = Array.isArray(strip?.joins) ? strip.joins : null, serial = !rawJoins;
   const inserts = list.map(x => {
     if (!x || x.type === 'OFF') return x;
     let cell = x.cell;
@@ -902,8 +902,8 @@ M.gridOf = (strip, list = strip?.inserts || []) => {
     used.add(cell);
     return { ...x, cell };
   });
-  const joins = serial ? [] : strip.joins.filter((/** @type {LabJoin} */ j) =>
-    (j.from===-1 || used.has(j.from)) && (j.to===-1 ? used.size>0 : used.has(j.to)) && !fresh.has(j.from) && !fresh.has(j.to));
+  const joins = rawJoins ? rawJoins.filter((/** @type {LabJoin} */ j) =>
+    (j.from===-1 || used.has(j.from)) && (j.to===-1 ? used.size>0 : used.has(j.to)) && !fresh.has(j.from) && !fresh.has(j.to)) : [];
   let last = -1;
   for (const x of inserts) if (x && x.type !== 'OFF') {
     const to = x.cell;
@@ -1974,23 +1974,22 @@ M.vowelNotes = (notes, vowel) => {
   }
   return out;
 };
-/** Playback-only rewrite of a song for tracks/sections singing on a vowel. Returns `song` untouched when none do.
- * @param {any} song @returns {any} */
-M.vowelPlayed = (/** @type {any} */ song, checkOnly = false) => {
+/** Playback-only rewrite of a song for tracks/sections singing on a vowel. Returns `song` untouched when none do. */
+M.vowelPlayed = (song, checkOnly = false) => {
   if (!song || !Array.isArray(song.tracks)) return song;
   const s = song;
   const active = s.tracks.some((/** @type {Track} */ tr) => tr && tr.vowel && tr.vowel !== 'WORDS')
     || (s.sections || []).some((/** @type {Section} */ sec) => Array.isArray(sec?.vowel) && sec.vowel.some((/** @type {string} */ v) => v && v !== 'WORDS'));
   if (!active) return song;
-  /** @type {any[]} */ const sections = song.sections || [];
-  /** @type {any[] | null} */ let tracks = null;
-  /** @type {any[] | null} */ let scenes = null;
-  /** @type {any[] | null} */ let outSections = null;
-  const needTracks = () => (tracks ||= song.tracks.slice());
-  const needScenes = () => (scenes ||= (song.scenes || []).map((/** @type {any} */ sc) => ({ ...sc, pats: (sc.pats || []).slice() })));
-  const needSections = () => (outSections ||= sections.map((/** @type {any} */ sec) => ({ ...sec })));
-  const sceneById = (/** @type {string} */ id) => (scenes || song.scenes || []).findIndex((/** @type {any} */ sc) => sc && sc.id === id);
-  const rewritePat = (/** @type {any} */ p, /** @type {string} */ v) => {
+  /** @type {Section[]} */ const sections = s.sections || [];
+  /** @type {Track[] | null} */ let tracks = null;
+  /** @type {Scene[] | null} */ let scenes = null;
+  /** @type {Section[] | null} */ let outSections = null;
+  const needTracks = () => (tracks ||= s.tracks.slice());
+  const needScenes = () => (scenes ||= (s.scenes || []).map((/** @type {Scene} */ sc) => ({ ...sc, pats: (sc.pats || []).slice() })));
+  const needSections = () => (outSections ||= sections.map((/** @type {Section} */ sec) => ({ ...sec })));
+  const sceneById = (/** @type {string} */ id) => (scenes || s.scenes || []).findIndex((/** @type {Scene} */ sc) => sc && sc.id === id);
+  const rewritePat = (/** @type {Pattern} */ p, /** @type {string} */ v) => {
     if (checkOnly) return p;
     const next = { ...p, notes: M.vowelNotes(p.notes || [], v) };
     delete next.wordsLeft;
@@ -2028,8 +2027,8 @@ M.vowelPlayed = (/** @type {any} */ song, checkOnly = false) => {
     }
     // Map each pattern index to the distinct vowel modes used by sections playing it.
     /** @type {Map<number, Set<string>>} */ const uses = new Map();
-    (outSections || sections).forEach((/** @type {any} */ sec, /** @type {number} */ k) => {
-      const sc = (scenes || song.scenes || [])[sceneById(sec.scene)];
+    (outSections || sections).forEach((/** @type {Section} */ sec, /** @type {number} */ k) => {
+      const sc = (scenes || s.scenes || [])[sceneById(sec.scene)];
       const p = sc?.pats?.[t] ?? -1;
       if (p < 0 || !nextTr.patterns[p]) return;
       let set = uses.get(p);
@@ -2051,7 +2050,7 @@ M.vowelPlayed = (/** @type {any} */ song, checkOnly = false) => {
       }
       // Shared pattern with mixed vowel modes across sections: keep original for WORDS (or trackDef), clone for others.
       const keep = set.has('WORDS') ? 'WORDS' : set.has(trackDef) ? trackDef : [...set][0];
-      if (keep !== 'WORDS') nextTr.patterns[pi] = rewritePat(p, keep);
+      if (keep && keep !== 'WORDS') nextTr.patterns[pi] = rewritePat(p, keep);
       for (const v of set) {
         if (v === keep) continue;
         if (nextTr.patterns.length >= 64) throw new Error('Sing needs another pattern on this track. It already has 64.');
@@ -2079,7 +2078,7 @@ M.vowelPlayed = (/** @type {any} */ song, checkOnly = false) => {
           if (scList.length >= 64) throw new Error('Sing needs another scene. The song already has 64.');
           let serial = scList.length;
           do { id = 'sing' + serial++; } while (sceneById(id) >= 0);
-          const copy = { ...scList[si], id, pats: scList[si].pats.slice() };
+          const copy = { ...scAt, id, pats: scAt.pats.slice() };
           copy.pats[t] = target;
           scList.push(copy);
           sceneFor.set(key, id);
@@ -2113,7 +2112,7 @@ M.migrateSong = song => {
   if (!song || !song.tracks) return song;
   song.tracks.forEach(t => { if (t.perfDecay != null) { if (t.decay == null) t.decay = t.perfDecay; delete t.perfDecay; } }); // (the screen's old name)
   song.tracks.forEach(M.migrateInserts); // one insert, before there could be more
-  const place = (/** @type {any} */ strip) => {
+  const place = (/** @type {{ inserts?: Insert[]; joins?: LabJoin[] } | null | undefined} */ strip) => {
     if (strip?.inserts?.length) Object.assign(strip,M.gridOf(strip));
   };
   for (const track of song.tracks) {

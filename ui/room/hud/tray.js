@@ -216,7 +216,7 @@ function bestTurn(kindDef) {
  * feet strictly ABOVE the engraved ivory nameplate. The box is the thing's true hull,
  * open lid and all (or cropped working end for tall thin rods), so nothing reaches over
  * tabs or nameplates.
- * @param {{ id?: string; repKind?: string; faces?: number | undefined; size?: readonly [number, number, number]; args?: Record<string,unknown> } | null | undefined} kindDef
+ * @param {{ id?: string; repKind?: string; faces?: number | undefined; size?: readonly [number, number, number]; args?: { lab?: string; insert?: string; singer?: number } } | null | undefined} kindDef
  * @param {HudRect} cell
  * @param {Pick<HudTrayLayout, 'w' | 'h'>} lay
  * @param {number} scale

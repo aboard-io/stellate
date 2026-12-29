@@ -311,7 +311,7 @@ const followed = (s, a, map) => a.g == null ? [] : E.followKnobs(['midiKnobs'], 
 // Slot maps are zero-based, including for pad, bus and master inserts.
 /** @param {Song} s @param {InsWhere} a @param {(i:number)=>number} map */
 function cabinets(s,a,map) {
-  return /** @type {any} */ (window).S88Tabletop?.stands?.followLabs(s,(/** @type {any} */ b) =>
+  return window.S88Tabletop?.stands?.followLabs?.(s, b =>
     a.loss == null && b.g === a.g && b.pad === a.pad && (a.g != null || b.t === a.t)
       ? { ...b, slot:map(b.slot) } : b) || [];
 }
@@ -320,11 +320,11 @@ function cabinets(s,a,map) {
 function moveInsert(c, a, copy) {
   // (a group's, the master's and a pad's have no lanes that would have to go with them, but controllers may move them)
   if (!trackOnly(a)) { U.mix.slot = a.to; const order = A.insList(c.s, a).map((_, i) => i); order.splice(a.to, 0, ...order.splice(a.slot, 1));
-    return A.insOps(c.s, a, l => order.map((i,k) => ({...l[i],cell:l[k].cell}))).concat(followed(c.s, a, i => order.indexOf(i)), cabinets(c.s,a,i => order.indexOf(i))); }
+    return A.insOps(c.s, a, l => order.map((i,k) => ({...(l[i] || M.insert()),cell:l[k]?.cell}))).concat(followed(c.s, a, i => order.indexOf(i)), cabinets(c.s,a,i => order.indexOf(i))); }
   const from = a.t, to = a.toT != null ? a.toT : a.t, src = A.inserts(c.s.tracks[from]), x = Object.assign({}, src[a.slot]);
   if (to === from && !copy) { // within the track: the order, and every reference renumbered
-    const order = src.map((_, i) => i); const [mv] = order.splice(a.slot, 1); order.splice(a.to, 0, mv);
-    U.mix.slot = a.to; return A.insertOps(from, l => order.map((i,k) => ({...l[i],cell:l[k].cell}))).concat(remapRefs(c.s, from, n => order.indexOf(n - 1) + 1).ops,cabinets(c.s,a,i => order.indexOf(i)));
+    const order = src.map((_, i) => i); const [mv] = order.splice(a.slot, 1); if (mv != null) order.splice(a.to, 0, mv);
+    U.mix.slot = a.to; return A.insertOps(from, l => order.map((i,k) => ({...(l[i] || M.insert()),cell:l[k]?.cell}))).concat(remapRefs(c.s, from, n => order.indexOf(n - 1) + 1).ops,cabinets(c.s,a,i => order.indexOf(i)));
   }
   delete x.cell;
   const at = clamp(a.to != null ? a.to : A.inserts(c.s.tracks[to]).length, 0, A.inserts(c.s.tracks[to]).length);
@@ -339,7 +339,7 @@ function moveInsert(c, a, copy) {
   if (r) { const { gone } = r, on = carryRefs(s, from, to, at + 1, gone); then(on.ops);
     const said = (/** @type {number} */ n, /** @type {number} */ all, /** @type {string} */ what) => all && some(all, what) + (n === all ? ' moved' : ', ' + n + ' moved');
     msg = [said(on.lanes, gone.lanes.length, 'lane'), said(on.routes, gone.routes.length, 'route')].filter(Boolean).join('; '); }
-  ops.push(...(/** @type {any} */ (window).S88Tabletop?.stands?.followLabs(c.s,(/** @type {any} */ b) => {
+  ops.push(...(window.S88Tabletop?.stands?.followLabs?.(c.s, b => {
     if (!trackOnly(b)) return b;
     if (!copy && b.t === from) {
       if (b.slot === a.slot) return { t:to,slot:at };
@@ -355,13 +355,17 @@ function moveInsert(c, a, copy) {
 const ownerArgs = { t:'int?', g:'int?', pad:'int?' };
 /** @param {CommandCtx} c @param {CommandArgs} a @param {string} action */
 function gridEdit(c,a,action) {
-  const fail = (/** @type {string} */ why) => ({ why, ops:/** @type {Op[]} */ ([]) });
+  /** @param {string} why @returns {{ why: string, ops: Op[] }} */
+  const fail = why => ({ why, ops: [] });
   if (!A.insOwner(c,a)) return fail('Choose a track, bus or drum.');
   const path = a.g === -1 ? ['mix'] : a.g != null ? ['buses',a.g] :
     a.pad != null ? ['tracks',a.t,'kit',a.pad,'strip'] : ['tracks',a.t];
-  const owner = path.reduce((o,k)=>o?.[k],c.s);
+  /** @type {{ inserts?: Insert[]; joins?: LabJoin[] } | undefined} */
+  const owner = a.g === -1 ? c.s.mix : a.g != null ? c.s.buses?.[a.g] :
+    a.pad != null ? c.s.tracks[a.t]?.kit?.[a.pad]?.strip : c.s.tracks[a.t];
   let grid = M.gridOf(owner);
-  const extra=/** @type {Op[]} */ ([]);
+  /** @type {Op[]} */
+  const extra = [];
   let proposed=c.s;
   const {inserts} = grid;
   // Retarget in the same undo step as the graph. The slot order stays put.
@@ -439,12 +443,19 @@ function gridEdit(c,a,action) {
       if (k<0) return fail('These effects are already apart.');
       grid.joins.splice(k,1);
     } else {
-      if (k>=0 && grid.joins[k].from!==from)
+      if (k>=0 && grid.joins[k]?.from!==from)
         for (const field of ['level','split'])
           follow('grid:'+field+':'+to+':'+from,'grid:'+field+':'+from+':'+to);
-      const edge = /** @type {any} */ ({...(k<0 ? {level:100,split:50} : grid.joins[k]),from,to,kind});
-      for (const field of ['level','split','rate','levels','splits','levelDepth','splitDepth'])
-        if (a[field]!=null) edge[field]=O.clone(a[field]);
+      const prev = k < 0 ? undefined : grid.joins[k];
+      /** @type {LabJoin} */
+      const edge = { ...(prev ?? { level: 100, split: 50 }), from, to, kind };
+      if (a.level != null) edge.level = O.clone(a.level);
+      if (a.split != null) edge.split = O.clone(a.split);
+      if (a.rate != null) edge.rate = O.clone(a.rate);
+      if (a.levels != null) edge.levels = O.clone(a.levels);
+      if (a.splits != null) edge.splits = O.clone(a.splits);
+      if (a.levelDepth != null) edge.levelDepth = O.clone(a.levelDepth);
+      if (a.splitDepth != null) edge.splitDepth = O.clone(a.splitDepth);
       grid.joins[k<0?grid.joins.length:k]=edge;
     }
   } else if (action==='send') {
@@ -463,9 +474,10 @@ function gridEdit(c,a,action) {
   for (const x of grid.inserts) {
     if (x.type==='LOOPLAB' && !trackOnly(a)) return fail('Looplab needs a track.');
     if (x.ext && !trackOnly(a)) return fail('Hosted effects need a track.');
-    if (action==='load' && (!Array.isArray(x.p) || (M.LABS[x.type] && x.p.length!==M.LABS[x.type].fields.length)))
+    const labDef = M.LABS[x.type];
+    if (action==='load' && (!Array.isArray(x.p) || (labDef && x.p.length!==labDef.fields.length)))
       return fail('Check the settings for '+x.type+'.');
-    if (M.LABS[x.type] && M.labCost(x.type,x.p)>1536) return fail(labWhy());
+    if (labDef && M.labCost(x.type,x.p)>1536) return fail(labWhy());
   }
   if (action==='load' || action==='put') {
     const change=cost(grid.inserts)-cost(owner?.inserts || []);

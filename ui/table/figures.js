@@ -8,8 +8,13 @@ const /** @type {TableRgb} */ red=[.65,.022,.036];
 const /** @type {TableRgb} */ dark=[.054,.008,.009];
 const half=Math.PI/2, sides=[-1,1], unit=(/** @type {number} */ x)=>Math.max(0,Math.min(1,x));
 // Same order as Arrange. The sliding ferrule carries the strip colour.
-const colours=['a66808','c64e1c','27855a','1b7d90','3566bf','7350bd','b83e80','a93a38']
-  .map(hex=>/** @type {TableRgb} */ ([0,2,4].map(i=>(parseInt(hex.slice(i,i+2),16)/255)**2)));
+/** @param {string} hex @returns {TableRgb} */
+const hexRgb = hex => [
+  (parseInt(hex.slice(0,2),16)/255)**2,
+  (parseInt(hex.slice(2,4),16)/255)**2,
+  (parseInt(hex.slice(4,6),16)/255)**2,
+];
+const colours=['a66808','c64e1c','27855a','1b7d90','3566bf','7350bd','b83e80','a93a38'].map(hexRgb);
 // Upper bellows plate, half-width, bore radius, mouth scale. Last two are
 // the vocoder and the sampled section.
 const sizes=/** @type {const} */ ([

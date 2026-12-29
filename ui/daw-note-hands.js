@@ -38,11 +38,13 @@ return x => {
   /** Alt on the empty grid: the very key that is pressed, whatever the track is locked to */ let alt = false;
   const place = p => { const s = clamp(Math.round(p), 0, x.grid - 1); return { s, o: clamp(Math.round((p - s) * 100), -100, 100) }; };
   const beats=x.attackGrid;
+  /** @param {number} s */
   function nearestIndex(s) {
     let lo=0,hi=beats.length;
     while(lo<hi) { const mid=(lo+hi)>>>1; if(beats[mid].s<s) lo=mid+1; else hi=mid; }
     return lo && (lo===beats.length || s-beats[lo-1].s<=beats[lo].s-s)?lo-1:lo;
   }
+  /** @param {number} s */
   const nearest=s=>beats[nearestIndex(s)];
   const cell = s => { if(beats) return beats.length?nearest(s).s:x.grid; const k = x.snap() || 1; return round2(Math.floor(s / k + 1e-6) * k); };
   // Keep the requested key for the command (it reports a miss), preview the reachable one.

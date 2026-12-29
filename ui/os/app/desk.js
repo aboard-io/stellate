@@ -40,7 +40,7 @@ A.insOps = (s, a, fn) => {
     if (!next.length) delete list[k].inserts;
     return [O.set(['loss'], list)];
   }
-  const change = (/** @type {any} */ x) => M.gridOf(x, fn((x.inserts || []).map((/** @type {Insert} */ q) => ({...q}))));
+  const change = (/** @type {{ inserts?: Insert[]; joins?: LabJoin[] }} */ x) => M.gridOf(x, fn((x.inserts || []).map((/** @type {Insert} */ q) => ({...q}))));
   if (a.g === -1) return [O.set(['mix'], { ...s.mix, ...change(s.mix || {}) })];
   if (a.g != null) return busOps(s, a.g, x => { Object.assign(x, change(x)); });
   const t = /** @type {number} */ (a.t); // (a pad's or a track's)
@@ -110,8 +110,8 @@ A.remapInserts = (s, change) => {
   });
   return ops;
 };
-const machines = (/** @type {Song} */ s, /** @type {(a:any)=>any} */ move) =>
-  /** @type {any} */ (window).S88Tabletop?.stands?.followLabs(s,move) || [];
+const machines = (/** @type {Song} */ s, /** @type {(a: LabSocketRef) => LabSocketRef | null} */ move) =>
+  window.S88Tabletop?.stands?.followLabs?.(s, move) || [];
 A.remapKeys = (s, map) => A.remapInserts(s, x => {
   if (!(x.key >= 0)) return x;
   const k = map(x.key);
@@ -288,14 +288,14 @@ A.sentTo = (s, t, o, level) => {
   const type = o.type || (o.preset && o.preset.type), list = buses(s), had = list.findIndex(b => ((b.inserts || [])[0] || {}).type === type), k = had >= 0 ? had : list.length;
   if (k >= M.MAX_BUSES) return [];
   const sends = Array.from({ length: Math.max(k + 1, (s.tracks[t].sends || []).length) }, (_, i) => (s.tracks[t].sends || [])[i] || 0); if (!sends[k]) sends[k] = level;
-  return [...(had >= 0 ? o.preset ? [O.set(['buses', k, 'inserts', 0], A.busWith(s, o).inserts[0])] : [] : [O.set(['buses'], list.concat([A.busWith(s, o)]))]), O.set(['tracks', t, 'sends'], sends)];
+  return [...(had >= 0 ? o.preset ? [O.set(['buses', k, 'inserts', 0], A.busWith(s, o).inserts?.[0])] : [] : [O.set(['buses'], list.concat([A.busWith(s, o)]))]), O.set(['tracks', t, 'sends'], sends)];
 };
 /** ops for buses in a new order, or fewer: what plays into one, sends to it, moves its settings or a send to it goes with it. map: where
  * each bus is now (-1: gone) @param {Song} s @param {any[]} next @param {(g: number) => number} map @returns {Op[]} */
 A.busesWent = (s, next, map) => { const at = (/** @type {number} */ g) => g < buses(s).length ? map(g) : -1;
   const ops = window.S88SendsToBuses.follow(s, next, map).concat(knobsWent(['midiKnobs'], /** @type {any} */ (s).midiKnobs, at), s.tracks.flatMap((tr, t) => knobsWent(['tracks', t, 'midiKnobs'], /** @type {any} */ (tr).midiKnobs, at)));
   ops.push(...machines(s,a => {
-    if (!(a.g >= 0)) return a;
+    if (a.g == null || !(a.g >= 0)) return a;
     const g = map(a.g);
     return g < 0 ? null : { ...a,g };
   }));

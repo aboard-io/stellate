@@ -104,6 +104,21 @@ interface LossRoute {
   medium?:number; stock?:number; playback?:number; speed?:number; bias?:number; wear?:number; drive?:number;
   hiss?:number; wow?:number; flutter?:number; dropout?:number; seed?:number;
   copy?:number; listen?:number; hz?:number; bits?:number; linear?:number; on?:number; monitor?:number; solo?:number; bypass?:number; grid?:number; length?:number; inputSteps?:number; inserts?: any[] }
+interface ExtPlugin {
+  slot: number;
+  id?: string;
+  name?: string;
+  format?: string;
+  vendor?: string;
+  isInstrument?: number | boolean;
+  bypass?: number;
+  macros?: number[];
+  macroNames?: string[];
+  stateB64?: string;
+  preferFreeze?: number;
+  frozenMediaId?: number;
+  state?: string;
+}
 interface Track {
   layers?: { patch: Patch | null | undefined }[];
   /** the lock, and what is drawn on the track's sheet (os/doc/lock.js, chalk.js) */
@@ -132,7 +147,7 @@ interface Track {
   manyVoices?: ManyVoices; voiceOf?: number;
   eq?: any; out?: number; vca?: number; free?: number; freeKind?: string; timeBase?: string; fps?: number; freeClips?: any[]; sendPre?: number[]; phase?: number; vid?: number; clips?: any[]; clock?: any;
   /** the inputs and outputs, and the plug-ins the track keeps (os/app/host-io-commands.js) */
-  arm?: number; monitor?: string; inputBus?: number; outputBus?: number; cueSend?: number[]; extPlugins?: any[];
+  arm?: number; monitor?: string; inputBus?: number; outputBus?: number; cueSend?: number[]; extPlugins?: ExtPlugin[]; joins?: LabJoin[];
 }
 /** beats: how much later an echo is; was: the singer's own settings, to go back to */
 interface ManyVoices { how: 'TOGETHER' | 'DOUBLE' | 'ECHO' | 'THIRD' | 'TOP' | 'HUM'; beats?: number; apart?: string; hum?: string; third?: string; was?: { choir: number; harmony: number; mixed: number } | null }
@@ -146,7 +161,7 @@ interface Chord { deg?: string; root?: string; q: string; inv?: number; bass?: s
 interface ChordPedal { note: string; span: number }
 interface Prog { /** rotation in beats made for a clip */ clipAt?: number; id: string; name?: string; chords: Chord[]; home?: Chord | null }
 /** a bus (song.buses; docs/machine/mix.md): what tracks play into (out) and send to */
-interface Bus { name?: string; color?: string; level?: number; pan?: number; sends?: number[]; sendPre?: number[]; [k: string]: any }
+interface Bus { name?: string; color?: string; level?: number; pan?: number; sends?: number[]; sendPre?: number[]; inserts?: Insert[]; joins?: LabJoin[]; [k: string]: any }
 /** a send effect as the genres are written with it (version 4: ui/os/doc/sends-to-buses.js makes a bus of each) */
 interface SongFx { type: string; p: number[]; ret?: number; sync?: number; div?: number; feed?: number; [k: string]: unknown }
 /** a table set of the song's own (song.tables): its frames as text, its cube's sides, the design it was printed from */
@@ -179,7 +194,18 @@ interface SongData {
 /** KEY ZONES (section 59): keys lo..hi on channel ch (0 any), struck vlo..vhi, to track t moved tr; pedal: the sustain pedal reaches it */
 interface KeyZone { t: number; lo: number; hi: number; ch?: number; tr?: number; vlo?: number; vhi?: number; pedal?: number; thru?: number }
 interface SongLoop { firstMedia?:number; latestMedia?:number; passCount?:number; passPhase?:number; k: number; media: number; steps: number; at?: number; level?: number; fade?: number; track?: number; stop?: number }
-interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: Record<string, unknown> | null; tapeTable?: { media?: number; [k: string]: unknown } | null; automation?: {id?: string; name?: string; on?: number | boolean; target: { track?:number; pad?:number; module?:string; k?:number; param:string }}[]; io?: Record<string, unknown>; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
+interface SongIoHwInsert { sendBus?: number; returnBus?: number; latencySamples?: number; calibrated?: number }
+interface SongIo {
+  deviceName?: string; sampleRate?: number; bufferSize?: number;
+  inputChannels?: number; outputChannels?: number;
+  lowLatencyLimitMs?: number; lowLatencyActive?: number;
+  inputBuses?: { id: string; name: string; firstCh: number; width: number; enabled: number }[];
+  outputBuses?: { id: string; name: string; firstCh: number; width: number; enabled: number }[];
+  cues?: { name: string; outBus: number; level: number; preFader: number }[];
+  midiPorts?: unknown[];
+  hwInsert?: SongIoHwInsert;
+}
+interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: Record<string, unknown> | null; tapeTable?: { media?: number; [k: string]: unknown } | null; automation?: {id?: string; name?: string; on?: number | boolean; target: { track?:number; pad?:number; module?:string; k?:number; param:string }}[]; io?: SongIo; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
 
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {
@@ -463,7 +489,7 @@ interface S88SchemaApi {
   checkOp(doc: SongData, op: Op): string[];
   migrate(input: unknown): Song;
   /** Visit the live insert chains with paths suitable for document edits. */
-  forEachInsertChain(song: Song, visit: (path: Path, inserts: Insert[]) => void): void;
+  forEachInsertChain(song: Song | SongData | RawSong, visit: (path: Path, inserts: Insert[]) => void): void;
   migrateRaw(input: unknown): RawSong;
   fold<T extends RawSong | null | undefined>(s: T): T;
   fillInPlace(s: RawSong): RawSong;

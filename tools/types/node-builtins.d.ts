@@ -23,7 +23,7 @@ declare namespace NodeJS {
   interface Process {
     readonly argv: string[];
     readonly execPath: string;
-    readonly env: Readonly<Record<string, string | undefined>>;
+    readonly env: Record<string, string | undefined>;
     readonly versions: Readonly<Record<string, string | undefined>>;
     readonly stdout: WritableStream;
     readonly stderr: WritableStream;
@@ -36,6 +36,7 @@ declare namespace NodeJS {
 }
 
 declare const process: NodeJS.Process;
+declare const global: typeof globalThis;
 declare function setImmediate(callback: (...args: unknown[]) => void, ...args: unknown[]): unknown;
 interface ImportMeta {
   readonly dirname: string;
@@ -228,6 +229,7 @@ declare module 'node:vm' {
   export function createContext(sandbox?: Record<string, unknown>): Context;
   export function runInContext(code: string, context: Context, opts?: { filename?: string } | string): unknown;
   export function runInNewContext(code: string, sandbox?: Record<string, unknown>, opts?: { filename?: string } | string): unknown;
+  export function runInThisContext(code: string, opts?: { filename?: string } | string): unknown;
   export class Script {
     constructor(code: string, opts?: { filename?: string });
     runInContext(context: Context): unknown;
@@ -352,6 +354,7 @@ declare module 'node:test' {
   export interface TestContext {
     after(fn: () => void | Promise<unknown>): void;
     diagnostic(message: string): void;
+    skip(message?: string): void;
     readonly mock: {
       timers: { enable(o?: object): void; tick(ms: number): void; reset(): void };
       method(obj: object, name: string, fn: (...args: unknown[]) => unknown): void;
@@ -359,4 +362,15 @@ declare module 'node:test' {
   }
   export function test(name: string, fn: (t: TestContext) => void | Promise<void>): void;
   export default test;
+}
+
+declare module 'node:timers' {
+  export const setTimeout: typeof globalThis.setTimeout;
+  export const clearTimeout: typeof globalThis.clearTimeout;
+  export const setInterval: typeof globalThis.setInterval;
+  export const clearInterval: typeof globalThis.clearInterval;
+}
+
+declare module 'node:perf_hooks' {
+  export const performance: typeof globalThis.performance;
 }

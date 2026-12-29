@@ -82,7 +82,7 @@ function mount(el, host) {
   /** @type {TableRunFn} */
   const run = (id, args = {}, merge, at) => {
     if (id === 'room.use') {
-      if (args.preset) { begun = args.preset; begunIn = M.song.id; }
+      if (typeof args.preset === 'string' && args.preset) { begun = args.preset; begunIn = M.song.id; }
       releaseKeys();
       if (host?.playing?.() || M.status?.playing) {
         if (M.stop) M.stop();
@@ -320,7 +320,7 @@ function mount(el, host) {
   };
   const leaveClose = () => { opens = false; nearTo = -1; inner = []; };
   // ---- Lock in: square-on device view that holds the room still while moving controls
-  /** @type {{ slot: number; panX: number; panY: number; maxPanX: number; maxPanY: number; viewW: number; viewH: number; totalW: number; totalH: number; savedView: TapeRoomView } | null} */
+  /** @type {{ slot: number; panX: number; panY: number; maxPanX: number; maxPanY: number; viewW: number; viewH: number; totalW: number; totalH: number; savedView: TapeRoomView; sectionId?: string; viewOpts?: { viewW?: number; viewH?: number } | null } | null} */
   let locked = null;
   let wheelMerge = '', wheelAt = 0;
   /** @param {TableThing | null | undefined} t */
@@ -364,7 +364,7 @@ function mount(el, host) {
       }
       scribbleBar.hidden = false;
       for (const btn of scribbleBar.children) {
-        btn.setAttribute('aria-pressed', String(btn.dataset.sec === curId));
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-sec') === curId));
       }
       return;
     }
@@ -650,10 +650,14 @@ function mount(el, host) {
   }) : null;
 
   // ---- Live note playing on instruments directly in the room (finger, keyboard & screen readers)
-  const down = new Map(), keyDown = new Map();
+  /** @type {Map<number, { t: number, slot: number, n: number, count: number }>} */
+  const down = new Map();
+  /** @type {Map<string, { note: number, slot: number }>} */
+  const keyDown = new Map();
   let keyOct = 0, lastPlayedSlot = -1;
+  /** @param {number} n @param {boolean} on @param {unknown} [slotOverride] @param {number} [how] */
   const press = (n, on, slotOverride, how = 104) => {
-    const targetSlot = typeof slotOverride === 'number' ? slotOverride : (chosen()?.slot ?? (nearTo >= 0 ? nearTo : (lastPlayedSlot >= 0 ? lastPlayedSlot : table()?.chosen)));
+    const targetSlot = typeof slotOverride === 'number' ? slotOverride : (chosen()?.slot ?? (nearTo >= 0 ? nearTo : (lastPlayedSlot >= 0 ? lastPlayedSlot : (table()?.chosen ?? -1))));
     const id = targetSlot * 128 + n, prev = down.get(id);
     if (on) {
       if (prev) { ++prev.count; return; }
@@ -664,20 +668,20 @@ function mount(el, host) {
       M.liveNoteOn(t, n, how);
       last = '';
       down.set(id, { t, slot: targetSlot, n, count: 1 });
-      stand.liveNote?.(targetSlot, n, true);
+      stand?.liveNote?.(targetSlot, n, true);
     } else if (prev && --prev.count === 0) {
       M.liveNoteOff(prev.t, n);
       last = '';
       down.delete(id);
-      stand.liveNote?.(prev.slot, n, false);
+      stand?.liveNote?.(prev.slot, n, false);
     }
   };
   const releaseKeys = () => {
-    for (const key of down.values()) { key.count = 1; press(key.n, false, key.slot); stand.userTouch?.(key.slot, false); }
+    for (const key of down.values()) { key.count = 1; press(key.n, false, key.slot); stand?.userTouch?.(key.slot, false); }
     keyDown.clear();
   };
   const playTarget = () => {
-    const s = table(); if (!s) return null;
+    const s = table(); if (!s || !stand) return null;
     for (const sl of [nearTo, chosen()?.slot, lastPlayedSlot, s.chosen]) {
       if (sl == null || sl < 0) continue;
       const t = T.at(s, sl), l = t && stand.look(t.kind);
@@ -685,6 +689,7 @@ function mount(el, host) {
     }
     return null;
   };
+  /** @type {Record<string, number>} */
   const KEY_SEMI = { a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12, o: 13, l: 14, p: 15, z: -12, x: -10, c: -8, v: -7, n: -5 };
 
   // ---- Physics shove & throw belt & instrument hands
@@ -757,7 +762,7 @@ function mount(el, host) {
     return { d: n0[0], hand: { what: 'peg', pick, slot: x.slot, step: j, q, id, from: xy, along: [(t[0] - lj[0]) / w, (t[1] - lj[1]) / w], a: f ? Math.atan2(f[1] - o.y, f[0] - o.x) : 0 } };
   };
   const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging || grip) follow(); else paint(); } }); };
-  /** @type {TableHandsContext | null} */
+  /** @type {(TableHandsContext & { quietClose?: () => void }) | null} */
   const hands_ = room && stand ? {
     run, say, keep: () => {}, worn, says, stand, room, table, choose: id => choose(id, true), press,
     takes: sl => take(sl), quietClose: () => hud?.closeRing?.(), kept: () => kept(), deeper, mine: sl => !hud || nearTo === sl || sel === 'g' + sl,
@@ -1131,16 +1136,18 @@ function mount(el, host) {
     const pt = playTarget();
     const kLow = ev.key.length === 1 ? ev.key.toLowerCase() : '';
     if (keyDown.has(kLow)) { ev.preventDefault(); ev.stopPropagation(); return; }
-    if (pt && !ev.repeat && Object.hasOwn(KEY_SEMI, kLow) && (nearTo >= 0 || kLow !== 's')) {
+    const semi = Object.hasOwn(KEY_SEMI, kLow) ? KEY_SEMI[kLow] : undefined;
+    if (pt && !ev.repeat && semi !== undefined && (nearTo >= 0 || kLow !== 's')) {
       const notes = pt.l.play && root.S88TablePlayMap ? root.S88TablePlayMap.notes(pt.l.play) : null;
       const base = pt.l.play?.range ? Math.round((pt.l.play.range[0] + pt.l.play.range[1]) / 2 / 12) * 12 : 60;
-      let note = clamp(base + keyOct * 12 + KEY_SEMI[kLow], pt.l.play?.range?.[0] ?? 21, pt.l.play?.range?.[1] ?? 108);
-      if (notes && notes.length && !notes.includes(note)) {
-        note = notes.reduce((a, b) => (Math.abs(b - note) < Math.abs(a - note) ? b : a), notes[0]);
+      let note = clamp(base + keyOct * 12 + semi, pt.l.play?.range?.[0] ?? 21, pt.l.play?.range?.[1] ?? 108);
+      const firstNote = notes?.[0];
+      if (notes && firstNote !== undefined && !notes.includes(note)) {
+        note = notes.reduce((a, b) => (Math.abs(b - note) < Math.abs(a - note) ? b : a), firstNote);
       }
       take(pt.t.slot);
       if (s.chosen !== pt.t.slot) run('room.choose', { slot: pt.t.slot });
-      stand.userTouch?.(pt.t.slot, true);
+      stand?.userTouch?.(pt.t.slot, true);
       press(note, true, pt.t.slot, 96);
       keyDown.set(kLow, { note, slot: pt.t.slot });
       say(msg('tabletop-played-note', { name: name(pt.t), note: M.noteName(note) }));
@@ -1184,16 +1191,17 @@ function mount(el, host) {
     if (ev.key === 'Escape' && locked) { run('room.lock', { on: false }); ev.preventDefault(); ev.stopPropagation(); return; }
     if (ev.key === 'Escape' && hud?.panning()) { hud.setPan(false); ev.preventDefault(); ev.stopPropagation(); return; }
     if (ev.key === 'Escape' && hud?.onKeyDown(ev)) { ev.preventDefault(); ev.stopPropagation(); return; }
-    const tag = ev.target?.tagName;
+    const tag = ev.target instanceof Element ? ev.target.tagName : undefined;
     if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && tag !== 'BUTTON') onKey(ev);
   };
+  /** @param {KeyboardEvent} ev */
   const onKeyUp = ev => {
     const kLow = ev.key.length === 1 ? ev.key.toLowerCase() : '';
     const heldKey = keyDown.get(kLow);
     if (!heldKey) return;
     keyDown.delete(kLow);
     press(heldKey.note, false, heldKey.slot);
-    if (![...keyDown.values()].some(x => x.slot === heldKey.slot)) stand.userTouch?.(heldKey.slot, false);
+    if (![...keyDown.values()].some(x => x.slot === heldKey.slot)) stand?.userTouch?.(heldKey.slot, false);
   };
   canvas.addEventListener('keydown', onKey);
   canvas.addEventListener('keyup', onKeyUp);
@@ -1247,18 +1255,24 @@ function mount(el, host) {
   /** @type {string | null | undefined} */
   let told = null;
   const turns = () => { const n = A.tapeNow(); return !!taped() && (n?.state === 'REC' || (n?.state === 'PLAY' && Math.abs(n.speed || 0) > 1e-3)); };
+  /** @type {unknown} */
   let lastHeld = null;
   // Don't serialize every track's attack history on every status tick.
+  /** @param {unknown} a @param {unknown} b */
   const different = (a, b) => {
     if (a === b) return false;
-    if (a?.length !== b?.length) return true;
-    for (let i = 0; i < (a?.length || 0); ++i) {
+    if (!Array.isArray(a) && !Array.isArray(b)) return false;
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return true;
+    for (let i = 0; i < a.length; ++i) {
       const x = a[i], y = b[i];
-      if (x?.length !== y?.length) return true;
-      for (let j = 0; j < (x?.length || 0); ++j) if (x[j] !== y[j]) return true;
+      if (x === y) continue;
+      if (!Array.isArray(x) && !Array.isArray(y)) continue;
+      if (!Array.isArray(x) || !Array.isArray(y) || x.length !== y.length) return true;
+      for (let j = 0; j < x.length; ++j) if (x[j] !== y[j]) return true;
     }
     return false;
   };
+  /** @param {TableStatus | null | undefined} n @param {number} ms @param {boolean} hudBusy */
   const stirs = (n, ms, hudBusy) => {
     if (!room || !stand) return false;
     const v = room.state.view, g = room.state.goal, w = canvas.clientWidth + ' ' + canvas.clientHeight + ' ' + root.devicePixelRatio;

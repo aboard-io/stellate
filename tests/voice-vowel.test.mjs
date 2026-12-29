@@ -142,12 +142,16 @@ if (!isScoreModule(Sc) || !isMusicXmlModule(MX) || !isEngraveModule(Eng)) throw 
   const played = M.vowelPlayed(song);
   assert.notEqual(played, song);
   assert.deepEqual(tr.patterns[0].notes.map(x => x.w), ['Stop', 'six', '-', '_']);
-  const pn = played.tracks[0].patterns[0].notes;
-  assert.equal(pn[0].ph, 'AA1'); assert.equal(pn[0].w, undefined);
-  assert.equal(pn[1].ph, 'AA1'); assert.equal(pn[1].w, undefined);
-  assert.equal(pn[2].w, '-');    assert.equal(pn[2].ph, undefined);
-  assert.equal(pn[3].w, '_');
-  assert.ok(!('vowel' in played.tracks[0].patch.ops[0]));
+  const tr0 = played.tracks[0];
+  const pn = tr0?.patterns[0]?.notes;
+  assert.ok(tr0 && pn);
+  assert.equal(pn[0]?.ph, 'AA1'); assert.equal(pn[0]?.w, undefined);
+  assert.equal(pn[1]?.ph, 'AA1'); assert.equal(pn[1]?.w, undefined);
+  assert.equal(pn[2]?.w, '-');    assert.equal(pn[2]?.ph, undefined);
+  assert.equal(pn[3]?.w, '_');
+  const op0 = tr0.patch.ops[0];
+  assert.ok(op0);
+  assert.ok(!('vowel' in op0));
 
   // Per-section override on shared pattern & shared scene: Section 0 = AH, Section 1 = WORDS
   tr.vowel = 'WORDS';
