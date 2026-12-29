@@ -1,6 +1,5 @@
-// S88App.audition: what a room tries on a pattern before it is kept, for
-// Handwriting, Stoats and the unruly sequencers. There is one place to try something, so two
-// rooms can never both hold it. ui/bridge.js asks here what to play.
+// S88App.audition: what a room tries on a pattern before it is kept. There is one place to try
+// something, so two rooms never both hold it. ui/bridge.js asks here what to play.
 (function () {
 'use strict';
 const { S88: M, S88App: A } = window;
@@ -14,21 +13,22 @@ const scaleOf = (song,tr) =>
 function grid(song,div) {
   const { num = 4,den = 4 } = song.meter || {};
   const beat = 16/(den || 4)/(M._internal.DIV_STEPS[div] || 1);
-  // On a coarse grid a bar can end between steps. Wait for a whole step.
+  // (on a coarse grid a bar can end between steps)
   let span = beat*(num || 4);
   while (!Number.isInteger(span)) span *= 2;
   return { beat,span };
 }
 
 // ------------------------------------------------------- heard, not written
-// Only the open room can audition. An edit or Undo replaces the source
+// Only the open room can. An edit or Undo replaces the source
 // object and retires it, even if the new pattern has the same name.
 let preview;
 function tuning(song,t) {
   const { key,scale,meter } = song;
   return [key,scale,meter?.num,meter?.den,song.tracks[t]?.div,song.tracks[t]?.mode,JSON.stringify(song.tracks[t]?.tuning || song.tuning)].join('/');
 }
-const recording = () => M.transport?.rec || M.rec || M.audioRec?.state || M.audioRec?.armed
+// (UNHEARD: the last notes of a take are still on their way from the engine)
+const recording = () => M.transport?.rec || M.unheard?.() || M.rec || M.audioRec?.state || M.audioRec?.armed
   || window.S88Ops.get(M.song,['tapeTable','arm']) >= 0
   || ['ARMED','REC'].includes(M.tapeTable?.state) || M.tapeTable?.dub
   || M.looper?.loops.some(l => ['ARMED','REC','DUB'].includes(l.state) || ['REC','DUB'].includes(l.pend));
