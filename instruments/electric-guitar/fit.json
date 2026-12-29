@@ -1,0 +1,47 @@
+{
+  "player": "celluloid",
+  "at": 0.14,
+  "bridge": {
+    "of": "chrome",
+    "width": 0.024,
+    "height": 0.01,
+    "depth": 0.076
+  },
+  "pickupDist": 0.041999999999999996,
+  "bodyOf": "walnut",
+  "bodyWall": 0.044,
+  "bodyMass": 3.98284128,
+  "strings": [
+    {
+      "of": "springSteel",
+      "diameter": 0.00117,
+      "length": 0.648
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00091,
+      "length": 0.648
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00066,
+      "length": 0.648
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00043,
+      "length": 0.648
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00033,
+      "length": 0.648
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00025,
+      "length": 0.648
+    }
+  ],
+  "stringLoss": 0.0006
+}

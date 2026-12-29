@@ -73,7 +73,7 @@ export function parseParts(text, seen = new Set(), owner) {
       const model = familySpec.patchless ? 0 : familySpec.models?.[name] ?? op?.wave;
       const ref = fields(set);
       if (!Number.isInteger(model) || !Object.values(ref).every(v => Number.isFinite(v) && v > 0)) throw Error(line);
-      const data = readFit(owner) ?? readFit(name);
+      const data = owner ? (readFit(owner) ?? readFit(name)) : null;
       parts[fit] = { ...ref, model, type: op?.type, family, name, owner, data };
       continue;
     }
@@ -234,7 +234,8 @@ let patches, pads;
 function preset(name) {
   const title = name.replaceAll('-', ' ');
   patches ??= JSON.parse(read('ui/presets/patches.json'));
-  const patch = library.named(patches, title + ', model')?.patch;
+  const patch = library.named(patches, title + ', model')?.patch ??
+    patches.find(q => q?.name?.toLowerCase().replaceAll('-', ' ') === title + ', model')?.patch;
   if (patch) return patch;
   pads ??= JSON.parse(read('ui/presets/kits.json'))
     .filter(k => k.name.endsWith(', model')).flatMap(k => k.kit);

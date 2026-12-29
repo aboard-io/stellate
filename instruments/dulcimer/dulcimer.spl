@@ -1,0 +1,22 @@
+fit guitar dulcimer
+plate top of=spruce length=0.430 width=1.020 wall=0.0045 rise=0.002 outline=0.45,0.505,0.56,0.615,0.67,0.725,0.78,0.835,0.89,0.945,1.0
+rib sides after top of=walnut height=0.078 wall=0.018
+plate back after sides of=walnut length=0.430 width=1.020 wall=0.008 rise=0.001
+anchor hitch after top of=maple x=-0.470 y=0.132 width=0.036 height=0.018 depth=0.410
+anchor treble after top of=maple x=-0.055 y=0.150 width=0.016 height=0.026 depth=0.360
+anchor bass after top of=maple x=0.225 y=0.150 width=0.016 height=0.026 depth=0.360
+anchor pinblock after top of=maple x=0.470 y=0.132 width=0.036 height=0.018 depth=0.410
+string c0 from hitch over bass to pinblock note=43 of=bronze diameter=0.00076
+string c1 from hitch over bass to pinblock note=47 of=bronze diameter=0.00071
+string c2 from hitch over bass to pinblock note=52 of=bronze diameter=0.00066
+string c3 from hitch over bass to pinblock note=55 of=bronze diameter=0.00061
+string c4 from hitch over treble to pinblock note=60 of=springSteel diameter=0.00051
+string c5 from hitch over treble to pinblock note=64 of=springSteel diameter=0.00048
+string c6 from hitch over treble to pinblock note=67 of=springSteel diameter=0.00045
+string c7 from hitch over treble to pinblock note=71 of=springSteel diameter=0.00043
+string c8 from hitch over treble to pinblock note=74 of=springSteel diameter=0.00041
+string c9 from hitch over treble to pinblock note=79 of=springSteel diameter=0.00038
+string c10 from hitch over treble to pinblock note=83 of=springSteel diameter=0.00036
+string c11 from hitch over treble to pinblock note=90 of=springSteel diameter=0.00033
+mallet left of=maple stick=maple x=-0.16 z=0.28 length=0.24 radius=0.011
+mallet right of=maple stick=maple x=0.16 z=0.28 length=0.24 radius=0.011

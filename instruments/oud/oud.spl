@@ -1,0 +1,17 @@
+fit guitar oud
+plate top of=spruce length=0.495 width=0.365 wall=0.0024 rise=0.001 outline=0.02,0.16,0.26,0.36,0.47,0.58,0.69,0.79,0.88,0.94,0.99,1.0,1.0,0.98,0.93,0.85,0.74,0.58,0.35,0.02
+soundhole mouth after top x=-0.055 length=0.088 width=0.088
+plate back after top of=walnut length=0.495 width=0.365 wall=0.0024 rise=0.180
+anchor neck after top of=walnut x=-0.345 y=0.172 width=0.195 height=0.022 depth=0.058
+anchor board after neck of=ebony x=-0.341 y=0.184 width=0.203 height=0.004 depth=0.058
+anchor nut after neck of=bone x=-0.4425 y=0.189 width=0.004 height=0.006 depth=0.039
+headstock head after nut of=walnut length=0.165 width=0.052 height=0.020
+anchor bridge after top seat=1 of=rosewood x=0.1425 y=0.191 width=0.020 height=0.010 depth=0.145
+anchor tail after top seat=1 of=rosewood x=0.151 y=0.189 width=0.008 height=0.007 depth=0.095
+string sixth from nut over bridge to tail note=36 of=copper diameter=0.00110
+string fifth from nut over bridge to tail note=41 of=copper diameter=0.00090
+string fourth from nut over bridge to tail note=45 of=copper diameter=0.00074
+string third from nut over bridge to tail note=50 of=nylon diameter=0.00092
+string second from nut over bridge to tail note=55 of=nylon diameter=0.00076
+string first from nut over bridge to tail note=60 of=nylon diameter=0.00064
+pick player of=bone at=0.14 width=0.010 height=0.030 wall=0.0012

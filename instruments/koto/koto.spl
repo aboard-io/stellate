@@ -1,0 +1,9 @@
+fit guitar koto
+plate top of=cedar length=1.820 width=0.250 wall=0.012 rise=0.028 outline=0.72,0.92,0.95,0.96,0.97,0.98,0.99,1.0,1.0,1.0,1.0,1.0,0.99,0.98,0.97,0.95,0.78
+rib sides after top of=cedar height=0.042 wall=0.011
+plate back after sides of=cedar length=1.820 width=0.250 wall=0.009 rise=0.002
+anchor unkaku after top of=rosewood x=-0.780 y=0.140 width=0.024 height=0.014 depth=0.228
+anchor ryukaku after top of=rosewood x=0.760 y=0.142 width=0.024 height=0.016 depth=0.232
+bank anchor ji after top of=ivorySubstitute count=13 x=-0.490 endX=0.500 y=0.156 width=0.016 height=0.052 depth=0.046
+bank string strings from ryukaku over ji to unkaku count=13 note=50 endNote=86 of=nylon diameter=0.00125 endDiameter=0.00095
+pick player of=ivorySubstitute at=0.05 width=0.016 height=0.024 wall=0.002
