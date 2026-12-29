@@ -1574,8 +1574,11 @@ window.S88Rooms.made.score = async (el, g) => {
   }
 
   const watch = new ResizeObserver(() => paint());
+  // One part opens where it begins to play, a full score where one was.
+  const stood = U.k;
   open();
   paint();
+  if (st.all) U.k = stood;
   if (U.k) go(clamp(U.k, 0, Math.max(0, S().sections.length - 1)));
   watch.observe(paper);
   raf = requestAnimationFrame(tick);

@@ -95,7 +95,7 @@ late: [
 ["room-reference-audio.js","1iqqtf0q4wq"],
 ["room-reference.js","bx59c5q3tr"],
 ["room-remix.js","1b33q09tzs7"],
-["room-score.js","1qnptiy3xwm"],
+["room-score.js","1it9jdl9j2o"],
 ["room-scores.js","bre6hdzh4h"],
 ["room-script.js","1gcqeo3mm0g"],
 ["room-theory.js","102853uydwr"],
