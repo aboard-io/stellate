@@ -1198,6 +1198,37 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   assert.equal(hud.placing(), null, 'Set down must complete placement');
   assert(A.tabletop().things.some(t => t.kind === 'synth'), 'Set down must place the drawn synth in the room');
 
+  // The phone drawer keeps the selected lab through pickup and Set down.
+  for (const file of ['mod-bar','kit/lettering','kit/display','kit/fx-shapes',
+    'kit/fx-face','kit/fx-labs']) {
+    const path = 'ui/'+file+'.js';
+    vm.runInThisContext(readFileSync(path,'utf8'),{filename:path});
+  }
+  hud.closeRing();
+  C.exec('room.menu',{open:true,section:'add',shelf:'machines'});
+  stepFrames(4);
+  const row = Tray.layout({section:'add',shelf:'machines',page:0},{w:390,h:844},T,C);
+  const cell = row.cells.find(c=>c.args.lab);
+  assert(cell?.imgPath);
+  const press = (pointerId,x,y) => {
+    const e = {pointerId,pointerType:'touch',button:0};
+    hud.onPointerDown(e,[x+10,y+10]);
+    hud.onPointerUp(e);
+    stepFrames(3);
+  };
+  press(54,row.x+cell.x,row.y+cell.y);
+  assert.equal(hud.placing()?.lab,cell.args.lab);
+  const set = hud.placing().buttons.find(b=>b.id==='place:set');
+  press(55,set.x,set.y);
+  const added = A.tabletop().things.at(-1);
+  assert.equal(added.kind,'machine');
+  assert(added.insert.endsWith('.'+cell.args.lab));
+  const bus = M.song.buses.find(b=>b.name==='Room');
+  assert.equal(bus.inserts.at(-1).type,cell.args.lab);
+  hud.closeRing();
+  w.S88Doc.undo();
+  stepFrames(3);
+
   // (b) Uniform first-press chooses & opens ring across hands: cello (wires), marimba (touch), pegwheel (holes), harp (page), tape (heads)
   resizeRoot(stageEl, 1440, 900);
   const roomObj = w.S88Table.page.room;

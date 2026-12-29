@@ -268,7 +268,7 @@ function mount(el, host) {
         moduleAt(sl,q,true);
         says(xy,q.label+' '+root.S88RoomHand.shown(q));
         hands_.linger();
-      } else held_[0].adjust(q,delta,xy);
+      } else panelHand.adjust(q,delta,xy);
     },
     onLook: flyLook, zoom,
     onModal: modal => tray?.paint(table(), modal),
@@ -351,7 +351,8 @@ function mount(el, host) {
   const piano = room && root.S88TablePiano.make(hands_);
   const grips = room && root.S88TableGrip.make(hands_);
   const cables = room && root.S88RoomCables?.make({...hands_,reveal:()=>{ if (nearTo<0) return false; outer(); return true; }});
-  const held_ = room ? [cables,root.S88RoomHand.make(hands_), piano, grips].filter(Boolean) : [];
+  const panelHand = room && root.S88RoomHand.make(hands_);
+  const held_ = room ? [cables,panelHand,piano,grips].filter(Boolean) : [];
   const tray = room && root.S88TableThrow.make({ run, room, table, says, stage: box, chosen: () => chosen()?.slot, paint: soon, hush: () => { long.hidden = true; } });
   if (tray) box.append(tray.box);
   parts = root.S88TableTape.make({ run, btn: () => null, set: () => null, say, says, room, table, taped, choose: id => choose(id), sel: () => sel, paint: soon, canvas, stage: box, hush: () => { long.hidden = true; } });
