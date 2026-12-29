@@ -1,0 +1,33 @@
+{
+  "shell": {
+    "of": "rosewood",
+    "radius": 0.088,
+    "leftRadius": 0.108,
+    "height": 0.58,
+    "wall": 0.014,
+    "belly": 0.155
+  },
+  "hoop": {
+    "of": "leather",
+    "wall": 0.0045,
+    "height": 0.018
+  },
+  "toppi": {
+    "of": "calfskin",
+    "radius": 0.108,
+    "wall": 0.001,
+    "tension": 1
+  },
+  "valantalai": {
+    "of": "calfskin",
+    "radius": 0.088,
+    "wall": 0.0007,
+    "tension": 1
+  },
+  "soru": {
+    "of": "blackLacquer",
+    "radius": 0.044,
+    "wall": 0.0022
+  },
+  "hand": "leather"
+}

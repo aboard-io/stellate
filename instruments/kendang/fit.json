@@ -1,0 +1,28 @@
+{
+  "shell": {
+    "of": "walnut",
+    "radius": 0.105,
+    "bigRadius": 0.165,
+    "height": 0.66,
+    "wall": 0.013,
+    "belly": 0.178
+  },
+  "hoop": {
+    "of": "leather",
+    "wall": 0.004,
+    "height": 0.016
+  },
+  "big": {
+    "of": "calfskin",
+    "radius": 0.165,
+    "wall": 0.001,
+    "tension": 1
+  },
+  "small": {
+    "of": "calfskin",
+    "radius": 0.105,
+    "wall": 0.0007,
+    "tension": 1
+  },
+  "hand": "leather"
+}
