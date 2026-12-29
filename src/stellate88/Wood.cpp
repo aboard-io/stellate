@@ -108,7 +108,8 @@ void State::run(const Voicing& v, const float* x, float* l, float* r, int n, flo
         x += 16; l += 16; r += 16; n -= 16;
     }
     float clean[16];
-    for (int i = 0; i < n; ++i) clean[i] = kind::finiteSample(x[i]);
+    // Leave headroom for resonant buildup in both the modes and the biquad.
+    for (int i = 0; i < n; ++i) clean[i] = std::fabs(x[i]) < 1e20f ? x[i] : 0.f;
     x = clean;
     const auto sound = [&](const float* x, float* l, float* r, int n) {
         float L[16] = {}, R[16] = {}, zero[16] = {};

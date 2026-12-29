@@ -1,4 +1,5 @@
 #include "AudioGraph.h"
+#include "Antialias.h"
 #include <algorithm>
 #include <chrono>
 
@@ -240,6 +241,7 @@ void AudioGraph::workerLoop(int workerIndex) {
 #ifdef __EMSCRIPTEN__
     (void)workerIndex;
 #else
+    const isd::FlushDenormals ftz;
     WorkerState& state = workerStates[size_t(workerIndex)];
     state.realtimeConfigured.store(applyAppleWorkerRealtimePolicy(useTimeConstraint.load(std::memory_order_relaxed)),
                                    std::memory_order_release);

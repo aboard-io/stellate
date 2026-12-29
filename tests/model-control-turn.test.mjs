@@ -64,3 +64,85 @@ test('an additive Tune lane counts the program tuning once', async () => {
   const h = JSON.parse(e.m.UTF8ToString(e.m._s88_status(0))).transport.autos[0];
   assert(h != null && Math.abs(h - 10) < .001);
 });
+
+const energy = x => x.reduce((sum, v) => sum + v * v, 0);
+const model = id => bank.find(p => p.patch.instrument?.id === id).patch;
+for (const [id, key, value] of [
+  ['steel-guitar', 'decay', 65], ['violin', 'expression', 0], ['melodic-tom', 'velocity', 100],
+]) test(`a ${id} ${key} drag agrees with rebuilding the track`, async () => {
+  async function take(command) {
+    const e = await start({ cards: [] });
+    const patch = { ...model(id), ...(id === 'melodic-tom' && { modelVelocity: 20 }) };
+    const notes = [{ s: 1, n: 60, l: 6, v: 55, j: id === 'violin' ? 4 : 0 }];
+    assert(e.call('setSong', JSON.stringify({ v: 5, bpm: 120, tracks: [
+      { mode: 0, level: 80, patch, decay: 80, patterns: [{ name: 'A', len: 32, notes }] }] })));
+    e.process(4800);
+    assert(e.call(command, [[hand(key), value]]));
+    e.process(4800);
+    e.call('play');
+    return e.process(48000)[0];
+  }
+  const x = await take('setValues'), y = await take('editSong');
+  assert(energy(y) > 1e-6 && energy(x.map((v, i) => v - y[i])) < 1e-9 * energy(y));
+});
+
+const flat = key => [{ id: key, at: hand(key).join('.'), lo: 0, hi: 100, pts: [0, .45, 0], to: [{ p: hand(key) }] }];
+const height = e => JSON.parse(e.m.UTF8ToString(e.m._s88_status(0))).transport.autos[0];
+
+test('Tune follows a change of tuningCents', async () => {
+  const e = await organ([{ ...flat('tune')[0], add: 1, lo: -50, hi: 50, pts: [0, .6, 0] }]);
+  assert(e.call('setValues', [[[...path, 'tuningCents'], 40]]));
+  e.process(4800);
+  assert(Math.abs(height(e) - 10) < .001, String(height(e)));
+});
+
+test('replacing an organ drops its Bars binding', async () => {
+  const e = await organ(flat('bars'));
+  assert.equal(height(e), 45);
+  assert(e.call('editSong', [[path, model('violin')]]));
+  e.process(4800);
+  assert.equal(height(e), null);
+});
+
+test('editSong takes a flat lane with the same ramp as setValues', async () => {
+  async function take(command) {
+    const e = await organ(flat('level'));
+    assert(e.call(command, [[hand('level'), 100]]));
+    return e.process(960)[0];
+  }
+  const x = await take('editSong'), y = await take('setValues');
+  assert(energy(x.map((v, i) => v - y[i])) < 1e-9 * energy(y));
+});
+
+test('quick replay restores a flat lane during a hand ramp', async () => {
+  async function take(value) {
+    const e = await organ(flat('level'));
+    assert(e.call('setValues', [[hand('level'), value]]));
+    e.process(128);
+    e.call('stop');
+    e.process(128);
+    e.call('play');
+    e.process(24000);
+    return energy(e.process(4800)[0]);
+  }
+  const ratio = await take(100) / await take(45);
+  assert(Math.abs(ratio - 1) < .01, String(ratio));
+});
+
+test('a cutoff lane reaches a held flugelhorn with its own modulation copy', async () => {
+  async function take(cut) {
+    const e = await start({ cards: [] });
+    const patch = { ...model('flugelhorn'), filter: 1, cut: 110, keytrack: 0 };
+    const autos = [{ id: 'cut', at: 'tracks.0.patch.cut', lo: 0, hi: 127,
+      pts: [0, 110 / 127, 4, .15, cut / 127, 0], to: [{ p: [...path, 'cut'] }] }];
+    const notes = [{ s: 0, n: 60, l: 24, v: 95 }];
+    assert(e.call('setSong', JSON.stringify({ v: 5, bpm: 120, autos, tracks: [
+      { mode: 0, level: 80, patch, patterns: [{ name: 'A', len: 32, notes }] }] })));
+    e.process(4800);
+    e.call('transport', { mode: 'SONG' });
+    e.call('play');
+    e.process(24000);
+    return energy(e.process(4800)[0]);
+  }
+  assert(await take(15) < .1 * await take(110));
+});

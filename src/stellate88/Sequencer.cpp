@@ -298,6 +298,7 @@ void Engine::stop() {
     autoTxSec = -1; autoTxAt = -1;
     if (!playing) return;
     playing = false;
+    lanes.releaseHands(); // Stop and Play may arrive in one block.
     playUntil = 0;
     allOffSoft();
     endTake();

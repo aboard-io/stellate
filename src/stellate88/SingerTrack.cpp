@@ -334,7 +334,7 @@ void Engine::provisionSingers(Song& s) {
         const auto markSinger = [&](const Patch& patch) {
             const Op* o = singerOf(patch);
             m.num(o != nullptr);
-            if (o) m.all(o->vowel, o->harmony, o->choir > 1, o->singCoarse == 0);
+            if (o) m.all(o->vowel, o->harmony, o->choir, o->singCoarse == 0);
         };
         markSinger(tr.patch);
         for (const auto& sound : tr.sounds) markSinger(sound.patch);
@@ -569,6 +569,12 @@ void Engine::singAgain(int t, double from) {
     rt.k = k;
     rt.barK0 = -1;
     rt.sungEnd = std::min(rt.sungEnd, edge);
+    // Only syllables still scheduled before the rewind can be carried.
+    const auto rewind = [edge](auto& part) {
+        for (double& pos : part.lastFollow) if (pos >= edge - 1e-6) pos = -1;
+    };
+    rewind(rt);
+    for (auto& layer : rt.lays()) rewind(layer);
     for (auto& h : rt.sungAt) if (h.pos >= edge - 1e-6) h.end = h.pos; // (no longer sung there)
 }
 // PLAY from inside a song, for a file: it is as if the song had come here
@@ -663,7 +669,7 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
     if (path.until != sampleClock + uint64_t(i0)) path.clear();
     const auto rest = [&](auto& stage, int type, float cut, float res, float shape) {
         stage.set({ type, std::min(20 * s88m::pow(2.0, double(cut) / 127 * 9.8), sr * 0.45),
-                    res / 127, shape / 127 }, sr, P.grit, 0);
+                    res / 127, shape / 127 }, sr, P.grit, stage.filter.mode == type ? i1 - i0 : 0);
     };
     if (!tr.line || tr.line->steps[size_t(i0)].at != sampleClock + uint64_t(i0)) {
         rest(path.first, P.filter, P.cut, P.res, P.fshape);

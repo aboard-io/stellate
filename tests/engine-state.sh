@@ -1,5 +1,5 @@
 # Focused native DSP checks. Run from the root after the private WASM build.
-# sh tests/engine-state.sh carry|strings|impact
+# sh tests/engine-state.sh carry|strings|impact|worker
 set -eu
 dir=build/engine-state
 src=src/stellate88
@@ -19,6 +19,7 @@ esac
 case "$1" in
     carry) sources="tests/singer-carry.cpp $src/SingerPlan.cpp $src/SingerPhrase.cpp" ;;
     strings) sources="tests/string-state.cpp tests/section-state.cpp $src/Wood.cpp" ;;
+    worker) sources="tests/worker-state.cpp $src/AudioGraph.cpp" ;;
     impact) sources="tests/table/impact-state.cpp $src/PreparedStrings.cpp $src/Piano.cpp" ;;
     *) exit 2 ;;
 esac

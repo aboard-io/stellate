@@ -61,7 +61,8 @@ public:
     void hand(const LanePlace& p);
     void hand(Song& s, const LanePlace& p, float v); // (one that may only say again where it is, as a host does)
     // N samples on, to BAR of the song (below 0: nowhere in it)
-    void step(Song& s, bool playing, double bar, int n, double sr);
+    void step(Song& s, bool playing, double bar, int n, double sr, bool turned);
+    void releaseHands() { for (int i = 0; i < many; ++i) runs[i].taken = false; }
     bool any() const { return many > 0; }
     bool moving() const { return left > 0; }
     bool begins = false;            // this step was the first since the song stood

@@ -2441,7 +2441,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     Command c;
     if (hushWanted.exchange(false, std::memory_order_acquire)) runCommand({ Command::AllOff });
     while (commands.pop(c)) runCommand(c);
-    turning.step(cur->song, n, sampleClock, sr); // (what a hand turns, a block nearer to where the hand is)
+    const bool turned = turning.step(cur->song, n, sampleClock, sr); // (what a hand turns, a block nearer to where the hand is)
     if (loopWantPlay) { loopWantPlay = false; if (!playing && !(host.valid && syncToHost.load(std::memory_order_relaxed))) play(); }
 
     // ---- an AUDIO take counted in before the song's first bar (section 44): beats of clicks alone, then the song plays
@@ -2538,7 +2538,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     outClock(p0, p1, sps, n); // ---- MIDI out (section 60): the clock; the tracks' controllers where they moved
     for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].midiPort > 0) outControls(t);
     spanP0 = p0; spanSps = sps;
-    lanes.step(cur->song, playing, playing ? laneBar(p1) : -1, n, sr);
+    lanes.step(cur->song, playing, playing ? laneBar(p1) : -1, n, sr, turned);
     if (lanes.begins) lanesBegin();
     runRamps(n);
     runMotions(n);
