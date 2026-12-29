@@ -91,7 +91,7 @@ interface CommandHelp {
   about(id: string, args?: CommandArgs): any;
   way(id: string, args?: CommandArgs): [string, CommandArgs][] | null;
   next(o?: { most?: number }): CommandHint[];
-  friction(asked?: CommandAsked[]): any;
+  friction(asked?: CommandAsked[]): import('../lib/command-graph/index.js').Friction;
   asked: CommandAsked[]; hush(hint: CommandHint): void; clear(): void; close(): void;
 }
 /** what a hand did, once: on what, at which place of it, and the commands that came of it */
@@ -103,7 +103,7 @@ interface CommandHand {
   drag(on: string, from: unknown, to: unknown, keys?: unknown, via?: readonly unknown[]): HandDone; scroll(on: string, by: { x?: number; y?: number }): HandDone; pinch(on: string, by: number, at?: unknown): HandDone;
   reach(on: string, at: unknown, edge?: number): HandDone | null; saw<T>(m: HandMotion & { travel?: number }, f: () => T): T;
   begin(m: HandMotion): { end(more?: Partial<HandMotion> & { travel?: number }): HandDone | null; drop(): void } | null;
-  play(l: readonly HandMotion[]): HandDone[]; friction(l?: readonly HandDone[]): unknown;
+  play(l: readonly HandMotion[]): HandDone[]; friction(l?: readonly HandDone[]): import('../lib/command-graph/index.js').HandFriction;
 }
 /** how a command is run (C.exec) */
 interface ExecOpts { confirmed?: boolean; merge?: string | null; at?: FrontPlace | null; label?: string; history?: boolean;

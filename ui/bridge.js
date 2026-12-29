@@ -1204,15 +1204,17 @@ const cardSample = (card, k, len) => {
 };
 // The song and offline export expect synchronous access to user audio.
 // Keep the shorts, expanding only the recordings currently on screen.
+/** @type {Map<Int16Array, Float32Array>} */
 const displayedPcm=new Map();
-/** @param {any} meta @param {Int16Array} pcm */
+/** @param {Sample} meta @param {Int16Array} pcm @returns {Sample} */
 function compactRecording(meta,pcm) {
   return {...meta,get data() {
     if (!displayedPcm.has(pcm)) {
-      if (displayedPcm.size>=4) displayedPcm.delete(displayedPcm.keys().next().value);
+      const oldest = displayedPcm.keys().next().value;
+      if (displayedPcm.size>=4 && oldest) displayedPcm.delete(oldest);
       displayedPcm.set(pcm,Float32Array.from(pcm,x=>x/32767));
     }
-    return displayedPcm.get(pcm);
+    return displayedPcm.get(pcm) ?? null;
   }};
 }
 async function refreshSamples() { // the library comes from samples.json/wav; samples made on the machine from getSample

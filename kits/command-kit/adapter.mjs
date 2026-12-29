@@ -182,6 +182,18 @@ export function createS88CommandAdapter(S88C, opts = {}) {
 
   /** @type {Set<(event: Asked) => void>} */
   const listeners = new Set();
+  /** @param {unknown} raw @returns {import('./adapter.d.ts').S88CommandArgs} */
+  function asArgsRecord(raw) {
+    if (!isRecord(raw)) return {};
+    const fields = readFields(raw, 'args', 'Command arguments');
+    /** @type {Record<string, Json | undefined>} */
+    const out = {};
+    for (const [k, v] of fields.entries()) {
+      out[k] = v === undefined ? undefined : jsonValue(v, 'args.' + k);
+    }
+    return out;
+  }
+
   /**
    * S88C calls watchers with (id, args). An external command-graph source
    * supplies an Asked record. S88C signals dispatch, before any state change.
@@ -191,7 +203,7 @@ export function createS88CommandAdapter(S88C, opts = {}) {
   function watcher(event, args) {
     /** @type {Asked} */
     const asked = typeof event === 'string'
-      ? { command: event, args, ok: true, changed: false }
+      ? { command: event, ...(args !== undefined ? { args } : {}), ok: true, changed: false }
       : event;
     for (const fn of listeners) fn(asked);
   }
@@ -206,9 +218,10 @@ export function createS88CommandAdapter(S88C, opts = {}) {
     can(id, args = {}) {
       ensureOpen();
       if (!commands.has(id)) return `No command "${id}"`;
-      if (typeof S88C.can === 'function' && S88C.can(id, args)) return true;
+      const recordArgs = asArgsRecord(args);
+      if (typeof S88C.can === 'function' && S88C.can(id, recordArgs)) return true;
       if (typeof S88C.whyNot === 'function') {
-        const why = S88C.whyNot(id, args);
+        const why = S88C.whyNot(id, recordArgs);
         if (why) return String(why);
       }
       return `Cannot run "${id}" right now`;

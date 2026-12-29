@@ -6,11 +6,12 @@ import { definePart } from '../command-kit/index.mjs';
 import { FxMeasure, FxPictures } from '../../ui/lib/audio-visuals/index.mjs';
 import { readJson, optionalAsset } from '../shared/assets.mjs';
 import { KitRangeError, KitTypeError } from '../shared/errors.mjs';
-import { assertDenseArray, assertNonEmptyString, assertObject, deepFreeze, readFields, readOptionalFields } from '../shared/validate.mjs';
+import { assertDenseArray, assertNonEmptyString, assertObject, deepFreeze, isRecord, ownProp, readFields, readOptionalFields } from '../shared/validate.mjs';
 
 /**
- * @typedef {import('../command-kit/index.js').Command} Command
+ * @typedef {import('../command-kit/index.js').Command<import('./index.d.ts').EffectLabState>} EffectLabCommand
  * @typedef {import('../command-kit/index.js').Json} Json
+ * @typedef {import('./index.d.ts').EffectLabState} EffectLabState
  * @typedef {import('./index.d.ts').EffectLabSummary} EffectLabSummary
  * @typedef {import('./index.d.ts').EffectLabParamSpec} EffectLabParamSpec
  * @typedef {import('./index.d.ts').EffectLabChoiceSpec} EffectLabChoiceSpec
@@ -159,7 +160,7 @@ export function defineEffectLab(spec) {
   const params = {};
   /** @type {Record<string, EffectLabChoiceSpec>} */
   const choices = {};
-  /** @type {Record<string, Command>} */
+  /** @type {Record<string, EffectLabCommand>} */
   const acts = spec.acts ? { ...spec.acts } : {};
 
   /** @type {Array<{ key: string; command: string; input: { type?: 'integer' | 'number'; minimum?: number; maximum?: number; enum?: (string | number)[] }; label: string; doc: string }>} */
@@ -221,18 +222,30 @@ export function defineEffectLab(spec) {
   const frozenDefaults = Object.freeze({ ...initialState });
 
   function toCommandPart() {
-    /** @type {Record<string, Command>} */
+    /** @type {Record<string, EffectLabCommand>} */
     const commands = { ...acts };
+    /** @param {unknown} raw @returns {Json | undefined} */
+    const argValue = raw => {
+      if (!isRecord(raw)) return undefined;
+      const v = ownProp(raw, 'value');
+      return typeof v === 'number' || typeof v === 'string' || typeof v === 'boolean' || v === null ? v : undefined;
+    };
     for (const { key, command, input, label, doc } of controls) {
       commands[command] = {
         doc,
         label,
         input: { type: 'object', properties: { value: input }, required: ['value'] },
-        can: (c, a) => c.state[key] !== a.value || `${label} is already ${a.value}`,
-        does: (c, a) => ({
-          set: { [key]: a.value },
-          back: [[command, { value: c.state[key] }]],
-        }),
+        can: (c, /** @type {unknown} */ a) => {
+          const val = argValue(a);
+          return c.state[key] !== val || `${label} is already ${String(val)}`;
+        },
+        does: (c, /** @type {unknown} */ a) => {
+          const val = argValue(a);
+          return {
+            set: val !== undefined ? { [key]: val } : {},
+            back: [[command, { value: c.state[key] }]],
+          };
+        },
       };
     }
     commands['reset'] = {

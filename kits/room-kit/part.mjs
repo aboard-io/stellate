@@ -2,7 +2,7 @@
 import { definePart } from '../command-kit/index.mjs';
 import { ROOM_MATERIALS } from './acoustics.mjs';
 import { KitRangeError } from '../shared/errors.mjs';
-import { assertDenseArray, assertFiniteNumber, assertNonEmptyString, readOptionalFields } from '../shared/validate.mjs';
+import { assertDenseArray, assertFiniteNumber, assertNonEmptyString, isRecord, ownProp, readOptionalFields } from '../shared/validate.mjs';
 
 /**
  * @typedef {import('./part.d.ts').RoomPartOptions} RoomPartOptions
@@ -48,32 +48,51 @@ export function createRoomPart(initial = {}) {
     depth: Math.max(4, Math.min(20, Math.round(rawDepth))),
     height: Math.max(2, Math.min(12, Math.round(rawHeight))),
   };
+  /** @param {unknown} raw @param {string} key @returns {string} */
+  const argStr = (raw, key) => {
+    const v = isRecord(raw) ? ownProp(raw, key) : undefined;
+    return typeof v === 'string' ? v : '';
+  };
+  /** @param {unknown} raw @param {string} key @param {number} fallback @returns {number} */
+  const argNum = (raw, key, fallback) => {
+    const v = isRecord(raw) ? ownProp(raw, key) : undefined;
+    return typeof v === 'number' ? v : fallback;
+  };
   /** @type {Record<string, import('../command-kit/index.js').Command<import('./part.d.ts').RoomPartState>>} */
   const commands = {
     setMaterial: {
       doc: 'Change the acoustic wall finish of the 3D Room',
       input: { type: 'object', properties: { material: { enum: MATERIALS } }, required: ['material'] },
-      can: (c, a) => c.state.material !== a.material || `Room walls are already ${a.material}`,
-      does: (c, a) => ({
-        set: { material: a.material },
+      can: (c, /** @type {unknown} */ a) => {
+        const material = argStr(a, 'material');
+        return c.state.material !== material || `Room walls are already ${material}`;
+      },
+      does: (c, /** @type {unknown} */ a) => ({
+        set: { material: argStr(a, 'material') },
         back: [['setMaterial', { material: c.state.material }]],
       }),
     },
     setDryRoom: {
       doc: 'Adjust the DRY · ROOM blend between near mics and room stereo pair (0..4)',
       input: { type: 'object', properties: { level: { type: 'integer', minimum: 0, maximum: 4 } }, required: ['level'] },
-      can: (c, a) => c.state.dryRoom !== a.level || `DRY · ROOM is already ${a.level}`,
-      does: (c, a) => ({
-        set: { dryRoom: a.level },
+      can: (c, /** @type {unknown} */ a) => {
+        const level = argNum(a, 'level', c.state.dryRoom);
+        return c.state.dryRoom !== level || `DRY · ROOM is already ${level}`;
+      },
+      does: (c, /** @type {unknown} */ a) => ({
+        set: { dryRoom: argNum(a, 'level', c.state.dryRoom) },
         back: [['setDryRoom', { level: c.state.dryRoom }]],
       }),
     },
     applyConsole: {
       doc: 'Apply a historical mixing console setup to the Room',
       input: { type: 'object', properties: { console: { enum: consoles } }, required: ['console'] },
-      can: (c, a) => c.state.console !== a.console || `Already using console "${a.console}"`,
-      does: (c, a) => ({
-        set: { console: a.console },
+      can: (c, /** @type {unknown} */ a) => {
+        const name = argStr(a, 'console');
+        return c.state.console !== name || `Already using console "${name}"`;
+      },
+      does: (c, /** @type {unknown} */ a) => ({
+        set: { console: argStr(a, 'console') },
         back: [['applyConsole', { console: c.state.console }]],
       }),
     },
@@ -88,10 +107,18 @@ export function createRoomPart(initial = {}) {
         },
         required: ['width', 'depth', 'height'],
       },
-      can: (c, a) =>
-        c.state.width !== a.width || c.state.depth !== a.depth || c.state.height !== a.height || 'Room already has those dimensions',
-      does: (c, a) => ({
-        set: { width: a.width, depth: a.depth, height: a.height },
+      can: (c, /** @type {unknown} */ a) => {
+        const width = argNum(a, 'width', c.state.width);
+        const depth = argNum(a, 'depth', c.state.depth);
+        const height = argNum(a, 'height', c.state.height);
+        return c.state.width !== width || c.state.depth !== depth || c.state.height !== height || 'Room already has those dimensions';
+      },
+      does: (c, /** @type {unknown} */ a) => ({
+        set: {
+          width: argNum(a, 'width', c.state.width),
+          depth: argNum(a, 'depth', c.state.depth),
+          height: argNum(a, 'height', c.state.height),
+        },
         back: [['setDimensions', { width: c.state.width, depth: c.state.depth, height: c.state.height }]],
       }),
     },

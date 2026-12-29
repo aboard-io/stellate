@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
+import { createRequire } from 'node:module';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { analyze as analyzeSpl } from '../tools/spl/analyzer.mjs';
@@ -608,9 +609,43 @@ test('17. VerifyKit verifies commands, theme, real 48 kHz WASM audio with deltaR
   }
 });
 
+/**
+ * Load Playwright Chromium, preferring whichever installed package has its browser binary present.
+ * @returns {Promise<{ chromium: { launch(opts?: { executablePath?: string; args?: string[] }): Promise<{ newPage(opts?: { viewport?: { width: number; height: number } }): Promise<{ on(event: string, fn: (...args: unknown[]) => void): void; goto(url: string): Promise<unknown>; waitForFunction(fn: () => unknown, arg?: unknown, opts?: { timeout?: number }): Promise<unknown>; evaluate<R>(fn: () => R): Promise<R> }>; close(): Promise<void> }> }; executablePath: string | undefined }>}
+ */
+async function loadChromium() {
+  const req = createRequire(import.meta.url);
+  for (const pkg of ['playwright', 'playwright-core']) {
+    try {
+      /** @type {unknown} */
+      const mod = req(pkg);
+      const chromium = typeof mod === 'object' && mod !== null ? Reflect.get(mod, 'chromium') : undefined;
+      if (
+        typeof chromium === 'object'
+        && chromium !== null
+        && typeof Reflect.get(chromium, 'launch') === 'function'
+        && typeof Reflect.get(chromium, 'executablePath') === 'function'
+      ) {
+        const execPath = Reflect.get(chromium, 'executablePath').call(chromium);
+        if (typeof execPath === 'string' && fs.existsSync(execPath)) {
+          return { chromium, executablePath: undefined };
+        }
+      }
+    } catch { /* try next package */ }
+  }
+  const { chromium } = await import('playwright-core');
+  const executablePath = process.env.CHROMIUM || [
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  ].find(p => fs.existsSync(p));
+  return { chromium, executablePath };
+}
+
 // 18. Real headless Chromium zero-build browser ESM verification
 test('18. real headless Chromium imports /kits/index.mjs with zero errors and working fetch/DOM bindings', async t => {
-  const { chromium } = await import('playwright-core');
+  const { chromium, executablePath } = await loadChromium();
   const mime = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',
@@ -697,6 +732,7 @@ test('18. real headless Chromium imports /kits/index.mjs with zero errors and wo
           window.__KIT_RES = { ok: false, error: String(e && e.stack || e) };
         }
       </script></body>`);
+      return;
     }
     const target = path.resolve(ROOT, '.' + pathname);
     if (!target.startsWith(ROOT + path.sep) || !fs.existsSync(target) || fs.statSync(target).isDirectory()) {
@@ -718,8 +754,7 @@ test('18. real headless Chromium imports /kits/index.mjs with zero errors and wo
   const address = srv.address();
   assert.ok(address && typeof address !== 'string');
   const { port } = address;
-  const executablePath = process.env.CHROMIUM || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => fs.existsSync(p));
-  const browser = await chromium.launch({ ...(executablePath ? { executablePath } : {}), args: ['--no-sandbox'] });
+  const browser = await chromium.launch({ ...(executablePath ? { executablePath } : {}), args: ['--no-sandbox', '--disable-audio-output'] });
   /** @type {string[]} */
   const pageErrors = [];
   /** @type {string[]} */
@@ -727,7 +762,12 @@ test('18. real headless Chromium imports /kits/index.mjs with zero errors and wo
   try {
     const page = await browser.newPage();
     page.on('pageerror', err => pageErrors.push(String(err)));
-    page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
+    page.on('console', msg => {
+      if (typeof msg === 'object' && msg !== null && typeof Reflect.get(msg, 'type') === 'function' && Reflect.get(msg, 'type').call(msg) === 'error') {
+        const textFn = Reflect.get(msg, 'text');
+        consoleErrors.push(typeof textFn === 'function' ? String(textFn.call(msg)) : String(msg));
+      }
+    });
     await page.goto(`http://127.0.0.1:${port}/__kits_browser_test.html`);
     await page.waitForFunction(() => window.__KIT_RES, undefined, { timeout: 15000 });
     const res = await page.evaluate(() => window.__KIT_RES);
@@ -751,6 +791,276 @@ test('18. real headless Chromium imports /kits/index.mjs with zero errors and wo
     assert.equal(res.lockedTitle, 'Locked');
     assert.equal(res.unlockedAttr, 'false');
     assert.equal(res.afterUndo, 40);
+    assert.deepEqual(pageErrors, [], `page errors: ${pageErrors.join('; ')}`);
+    assert.deepEqual(consoleErrors, [], `console errors: ${consoleErrors.join('; ')}`);
+  } finally {
+    await browser.close();
+  }
+});
+
+// 19. Real headless Chromium proof for ControlKit.loadPlain(), AudioKit web-worklet, and AtlasKit WebGL/canvas
+test('19. real headless Chromium proves ControlKit.loadPlain(), AudioKit web-worklet, and AtlasKit WebGL/canvas', async t => {
+  const { chromium, executablePath } = await loadChromium();
+  /** @type {Record<string, string>} */
+  const mime = {
+    '.html': 'text/html; charset=utf-8',
+    '.js': 'text/javascript; charset=utf-8',
+    '.mjs': 'text/javascript; charset=utf-8',
+    '.json': 'application/json; charset=utf-8',
+    '.css': 'text/css; charset=utf-8',
+    '.svg': 'image/svg+xml',
+    '.wasm': 'application/wasm',
+  };
+  const srv = http.createServer((req, res) => {
+    const pathname = decodeURIComponent(new URL(req.url || '/', 'http://127.0.0.1').pathname);
+    const headers = {
+      'Cross-Origin-Opener-Policy': 'same-origin',
+      'Cross-Origin-Embedder-Policy': 'require-corp',
+      'Cache-Control': 'no-cache',
+    };
+    if (pathname === '/__kits_runtime_proof.html') {
+      res.writeHead(200, { ...headers, 'content-type': 'text/html; charset=utf-8' });
+      res.end(`<!doctype html><head><link rel="icon" href="data:,"><style>html,body{margin:0;padding:0}#atlas-box{width:960px;height:540px;position:relative}</style></head><body><div id="plain-box"></div><div id="atlas-box"></div><script type="module">
+        try {
+          const SDK = await import('/kits/index.mjs');
+
+          // A. ControlKit.loadPlain() — icons, accessible knob/slider/choice widgets, live interaction
+          const plain = await SDK.ControlKit.loadPlain();
+          const plainBox = document.getElementById('plain-box');
+          const iconEl = plain.icon('play', 16);
+          const iconCount = Object.keys(plain.ICONS).length;
+          const drawnIconSvg = plain.Icons.svg('fx:DELAYLAB', 16);
+          let driveVal = 25;
+          const knobEl = plain.knob({ label: 'Drive', min: 0, max: 100, step: 5, value: driveVal, set: v => { driveVal = v; } });
+          let mixVal = 50;
+          const sliderEl = plain.slider({ label: 'Mix', min: 0, max: 100, step: 1, value: mixVal, set: v => { mixVal = v; } });
+          let modeVal = 'tape';
+          const choiceEl = plain.choice('Mode', [['tape', 'Tape'], ['valve', 'Valve']], modeVal, v => { modeVal = v; });
+          plainBox.append(iconEl, knobEl, sliderEl, choiceEl);
+          const knobAriaBefore = knobEl.getAttribute('aria-valuenow');
+          knobEl.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowUp', bubbles: true }));
+          const knobAriaAfter = knobEl.getAttribute('aria-valuenow');
+          const buttons = [...choiceEl.querySelectorAll('button')];
+          const valveBtn = buttons.find(b => b.textContent?.includes('Valve'));
+          valveBtn?.click();
+
+          // B. AudioKit + real ui/worklet.js + ui/s88engine.wasm via OfflineAudioContext
+          const ac = new OfflineAudioContext(2, 128 * 32, 48000);
+          await ac.audioWorklet.addModule('/ui/s88engine.js');
+          await ac.audioWorklet.addModule('/ui/clockin.js');
+          await ac.audioWorklet.addModule('/ui/status.js');
+          await ac.audioWorklet.addModule('/ui/worklet.js');
+          const program = await WebAssembly.compileStreaming(fetch('/ui/s88engine.wasm'));
+          const node = new AudioWorkletNode(ac, 's88', {
+            numberOfInputs: 0,
+            numberOfOutputs: 1,
+            outputChannelCount: [2],
+            processorOptions: { program, memory: 64 },
+          });
+          let nextId = 1;
+          const pending = new Map();
+          const statusListeners = new Set();
+          const ready = new Promise((resolve, reject) => {
+            const timer = setTimeout(() => reject(new Error('AudioWorklet ready timeout')), 10000);
+            node.onprocessorerror = e => { clearTimeout(timer); reject(new Error('AudioWorklet processorerror: ' + e)); };
+            node.port.onmessage = ({ data }) => {
+              if (data.type === 'ready') { clearTimeout(timer); resolve(undefined); }
+              else if (data.type === 'result') {
+                const done = pending.get(data.id);
+                pending.delete(data.id);
+                if (done) done(JSON.parse(data.json));
+              } else if (data.type === 'status') {
+                for (const fn of statusListeners) fn(data.text);
+              }
+            };
+          });
+          await ready;
+          const backend = {
+            call(cmd, ...args) {
+              return new Promise(done => {
+                const id = nextId++;
+                pending.set(id, done);
+                node.port.postMessage({ type: 'call', id, cmd, args });
+              });
+            },
+            midi(status, d1, d2) {
+              node.port.postMessage({ type: 'midi', status, d1, d2 });
+            },
+            addEventListener(name, fn) { if (name === 's88status') statusListeners.add(fn); },
+            removeEventListener(name, fn) { if (name === 's88status') statusListeners.delete(fn); },
+          };
+          const host = SDK.AudioKit.createBrowserHost(backend, { kind: 'web-worklet', sampleRate: 48000, blockSize: 128 });
+          const audio = SDK.AudioKit.createAudioEngine(host);
+          const unsub = host.subscribeStatus(() => {});
+          const riverJson = await fetch('/ui/songs/river.json').then(r => r.text());
+          await audio.call('setSong', riverJson);
+          await audio.start();
+          node.connect(ac.destination);
+          const rendered = await ac.startRendering();
+          const metrics = SDK.AudioKit.analyzeBuffer(rendered.getChannelData(0), rendered.getChannelData(1));
+          unsub();
+          node.port.postMessage({ type: 'dispose' });
+          node.disconnect();
+          node.port.close();
+          audio.dispose();
+          let disposedCode = '';
+          try { await audio.call('stop'); } catch (err) { disposedCode = SDK.isKitError(err) ? err.code : ''; }
+
+          // C. Canvas / WebGL kit — AtlasKit.createAtlas() + ControlKit.drawEffectPicture()
+          const atlasBox = document.getElementById('atlas-box');
+          const studioPlugin = SDK.StudioKit.createStudioPlugin({ kinds: ['quartet', 'effect_lab'] });
+          const atlas = SDK.AtlasKit.createAtlas(atlasBox, {
+            data: SDK.AtlasKit.fromTree({
+              id: 'studio',
+              name: 'Studio',
+              children: [
+                { id: 'osc', name: 'Oscillator', kind: 'quartet', data: { to: ['flt'] } },
+                { id: 'flt', name: 'Filter', kind: 'effect_lab' },
+              ],
+            }),
+            shell: SDK.AtlasKit.MUSIC_SHELLS.daw,
+            use: [SDK.AtlasKit.flowPlugin, studioPlugin],
+          });
+          await atlas.ready;
+          for (let f = 0; f < 30 && atlas.shown().length < 2; f++) {
+            await new Promise(r => requestAnimationFrame(r));
+          }
+          const atlasCanvas = atlasBox.querySelector('canvas');
+          const shownIds = atlas.shown().map(s => s.id);
+          const shownCount = shownIds.length;
+          const svgOut = atlas.toSVG();
+          let atlasDistinctColors = 0;
+          if (atlasCanvas && atlasCanvas.width > 0 && atlasCanvas.height > 0) {
+            const probe = document.createElement('canvas');
+            probe.width = Math.min(240, atlasCanvas.width);
+            probe.height = Math.min(135, atlasCanvas.height);
+            const pctx = probe.getContext('2d');
+            pctx.drawImage(atlasCanvas, 0, 0, probe.width, probe.height);
+            const px = pctx.getImageData(0, 0, probe.width, probe.height).data;
+            const seen = new Set();
+            for (let i = 0; i < px.length; i += 16) {
+              seen.add((px[i] << 16) | (px[i + 1] << 8) | px[i + 2]);
+              if (seen.size > 32) break;
+            }
+            atlasDistinctColors = seen.size;
+          }
+          const atlasCanvasSize = atlasCanvas ? [atlasCanvas.width, atlasCanvas.height] : [0, 0];
+          const atlasRenderer = atlasCanvas ? (atlasCanvas.getContext('webgl2') ? 'webgl2' : '2d') : 'none';
+          atlas.destroy();
+
+          const fxPic = SDK.ControlKit.drawEffectPicture(
+            { kind: 'response', hz: [80, 400, 2000, 8000], curves: [[0, 1.5, -3, -12]] },
+            240,
+            120,
+          );
+
+          window.__KIT_RUNTIME_RES = {
+            ok: true,
+            plain: {
+              iconCount,
+              hasSvgChild: Boolean(iconEl.querySelector('svg')),
+              drawnIconPrefix: drawnIconSvg.slice(0, 4),
+              knobAriaBefore,
+              knobAriaAfter,
+              driveVal,
+              sliderAria: sliderEl.getAttribute('aria-valuenow'),
+              modeVal,
+            },
+            worklet: {
+              kind: host.kind,
+              frames: metrics.frames,
+              peak: metrics.peak,
+              hasNaN: metrics.hasNaN,
+              clipped: metrics.clipped,
+              disposedCode,
+            },
+            canvas: {
+              atlasCanvasSize,
+              atlasRenderer,
+              shownIds,
+              shownCount,
+              atlasDistinctColors,
+              svgPrefix: svgOut.slice(0, 4),
+              fxHasPath: fxPic.html.includes('<path'),
+            },
+          };
+        } catch (e) {
+          window.__KIT_RUNTIME_RES = { ok: false, error: String(e && e.stack || e) };
+        }
+      </script></body>`);
+      return;
+    }
+    const target = path.resolve(ROOT, '.' + pathname);
+    if (!target.startsWith(ROOT + path.sep) || !fs.existsSync(target) || fs.statSync(target).isDirectory()) {
+      res.writeHead(404);
+      res.end('Not found');
+      return;
+    }
+    res.writeHead(200, { ...headers, 'content-type': mime[path.extname(target)] || 'application/octet-stream' });
+    fs.createReadStream(target).pipe(res);
+  });
+
+  t.after(() => new Promise(resolve => {
+    srv.close(() => resolve(undefined));
+    srv.closeAllConnections();
+  }));
+  await new Promise((resolve, reject) => {
+    srv.once('error', reject);
+    srv.listen(0, '127.0.0.1', () => resolve(undefined));
+  });
+  const address = srv.address();
+  assert.ok(address && typeof address !== 'string');
+  const { port } = address;
+  const browser = await chromium.launch({ ...(executablePath ? { executablePath } : {}), args: ['--no-sandbox', '--disable-audio-output'] });
+  /** @type {string[]} */
+  const pageErrors = [];
+  /** @type {string[]} */
+  const consoleErrors = [];
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
+    page.on('pageerror', err => pageErrors.push(String(err)));
+    page.on('console', msg => {
+      if (typeof msg === 'object' && msg !== null && typeof Reflect.get(msg, 'type') === 'function' && Reflect.get(msg, 'type').call(msg) === 'error') {
+        const textFn = Reflect.get(msg, 'text');
+        consoleErrors.push(typeof textFn === 'function' ? String(textFn.call(msg)) : String(msg));
+      }
+    });
+    await page.goto(`http://127.0.0.1:${port}/__kits_runtime_proof.html`);
+    await page.waitForFunction(() => Boolean(Reflect.get(window, '__KIT_RUNTIME_RES')), undefined, { timeout: 25000 });
+    /** @type {unknown} */
+    const raw = await page.evaluate(() => Reflect.get(window, '__KIT_RUNTIME_RES'));
+    assert.ok(raw && typeof raw === 'object');
+    assert.equal(Reflect.get(raw, 'ok'), true, String(Reflect.get(raw, 'error') || 'runtime proof failed'));
+    const plain = Reflect.get(raw, 'plain');
+    assert.ok(plain && typeof plain === 'object');
+    assert.ok(Number(Reflect.get(plain, 'iconCount')) >= 30);
+    assert.equal(Reflect.get(plain, 'hasSvgChild'), true);
+    assert.equal(Reflect.get(plain, 'drawnIconPrefix'), '<svg');
+    assert.equal(Reflect.get(plain, 'knobAriaBefore'), '25');
+    assert.equal(Reflect.get(plain, 'knobAriaAfter'), '30');
+    assert.equal(Reflect.get(plain, 'driveVal'), 30);
+    assert.equal(Reflect.get(plain, 'sliderAria'), '50');
+    assert.equal(Reflect.get(plain, 'modeVal'), 'valve');
+
+    const worklet = Reflect.get(raw, 'worklet');
+    assert.ok(worklet && typeof worklet === 'object');
+    assert.equal(Reflect.get(worklet, 'kind'), 'web-worklet');
+    assert.equal(Reflect.get(worklet, 'frames'), 4096);
+    assert.equal(Reflect.get(worklet, 'hasNaN'), false);
+    assert.equal(Reflect.get(worklet, 'clipped'), false);
+    assert.ok(Number(Reflect.get(worklet, 'peak')) > 0.01, `expected audible worklet peak, got ${String(Reflect.get(worklet, 'peak'))}`);
+    assert.equal(Reflect.get(worklet, 'disposedCode'), 'DISPOSED');
+
+    const canvas = Reflect.get(raw, 'canvas');
+    assert.ok(canvas && typeof canvas === 'object');
+    const size = Reflect.get(canvas, 'atlasCanvasSize');
+    assert.ok(Array.isArray(size) && Number(size[0]) > 0 && Number(size[1]) > 0);
+    assert.ok(Number(Reflect.get(canvas, 'shownCount')) >= 1, `expected shown items, got ${JSON.stringify(Reflect.get(canvas, 'shownIds'))}`);
+    assert.ok(Number(Reflect.get(canvas, 'atlasDistinctColors')) > 1, 'Atlas canvas should render multiple distinct colors');
+    assert.equal(Reflect.get(canvas, 'svgPrefix'), '<svg');
+    assert.equal(Reflect.get(canvas, 'fxHasPath'), true);
+    t.diagnostic(JSON.stringify({ plain, worklet, canvas }));
+
     assert.deepEqual(pageErrors, [], `page errors: ${pageErrors.join('; ')}`);
     assert.deepEqual(consoleErrors, [], `console errors: ${consoleErrors.join('; ')}`);
   } finally {

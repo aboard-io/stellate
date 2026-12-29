@@ -232,6 +232,7 @@ export async function runTypecheck({ root = ROOT, ledgerPath = LEDGER_PATH, writ
   const byScope = new Map(results.map(r => [r.label, r]));
 
   for (const rel of policy.files) {
+    if (isExcludedUi(rel)) continue;
     const scope = scopeOf(rel);
     const changed = !policy.changed || policy.changed.has(rel);
     // Pre-existing third-party sources and unowned scripts are outside the

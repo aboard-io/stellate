@@ -1,5 +1,4 @@
-import type { Plugin, Kind } from '../../types/plugin.js';
-import type { MUSIC_SHELLS } from '../atlas-kit/index.js';
+import type { Kind, MUSIC_SHELLS, Plugin } from '../atlas-kit/index.js';
 
 /** One available Atlas view, including a short spoken description. */
 export interface StudioKindDescriptor {

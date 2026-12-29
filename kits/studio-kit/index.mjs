@@ -6,8 +6,8 @@ import { KitError, KitTypeError } from '../shared/errors.mjs';
 import { assertDenseArray, assertNonEmptyString, assertObject, deepFreeze, isRecord, ownProp } from '../shared/validate.mjs';
 
 /**
- * @typedef {import('../../types/plugin.js').Plugin} Plugin
- * @typedef {import('../../types/plugin.js').Kind} Kind
+ * @typedef {import('../atlas-kit/index.js').Plugin} Plugin
+ * @typedef {import('../atlas-kit/index.js').Kind} Kind
  * @typedef {import('./index.d.ts').StudioKindDescriptor} StudioKindDescriptor
  * @typedef {import('./index.d.ts').StudioPluginOptions} StudioPluginOptions
  * @typedef {import('./index.d.ts').StudioPlugin} StudioPlugin

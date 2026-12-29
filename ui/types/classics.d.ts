@@ -803,6 +803,7 @@ interface S88MachineBuilderPageInstance {
 
 interface S88MusicLabelsApi {
   sentence(t: string): string;
+  noteName(pc: number, withOct?: boolean, tr?: unknown): string;
 }
 
 interface S88LabStoreApi {

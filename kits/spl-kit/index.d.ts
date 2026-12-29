@@ -122,9 +122,20 @@ export interface SplVerifyResult {
   readonly audio: { readonly frames?: number; readonly peak?: number; readonly rms?: number; readonly hasNaN?: boolean; readonly clipped?: boolean } | null;
 }
 
-/** Bind a CommandKit graph. Exact IDs win, followed by dotted and colon-separated aliases. */
-export declare function createSplHost<State = Slices, Library = unknown>(
-  opts: SplHostOptions<State, Library>
+/** Bind a CommandKit graph using its slices as state. Exact IDs win, followed by dotted and colon-separated aliases. */
+export declare function createSplHost<
+  State extends Slices = Slices,
+  Library = unknown,
+>(
+  opts: Omit<SplHostOptions<State, Library>, 'readState'> & (
+    (<T>() => T extends State ? 1 : 2) extends (<T>() => T extends Slices ? 1 : 2)
+      ? { readonly readState?: undefined }
+      : { readonly readState: () => State }
+  )
+): SplHost<State, Library>;
+/** Bind a CommandKit graph with an explicit state reader. Exact IDs win, followed by dotted and colon-separated aliases. */
+export declare function createSplHost<State, Library = unknown>(
+  opts: SplHostOptions<State, Library> & { readonly readState: () => State }
 ): SplHost<State, Library>;
 
 /** Compile a declarative studio into fresh Atlas definitions. A cycle in the layout throws KitTypeError. */

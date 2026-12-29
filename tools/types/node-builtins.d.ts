@@ -13,9 +13,12 @@ declare namespace NodeJS {
     on(event: 'end' | 'close', listener: () => void): this;
     on(event: 'error', listener: (err: Error) => void): this;
     pipe<T>(dest: T): T;
+    [Symbol.asyncIterator](): AsyncIterableIterator<Buffer>;
   }
   interface WritableStream {
     write(chunk: string | Uint8Array): boolean;
+    end(chunk?: string | Uint8Array): void;
+    on(event: 'error', listener: (err: Error) => void): this;
   }
   interface Process {
     readonly argv: string[];
@@ -41,12 +44,21 @@ interface Buffer extends Uint8Array {
   toString(encoding?: string, start?: number, end?: number): string;
   write(str: string, offset?: number, encoding?: string): number;
   writeUInt32LE(value: number, offset?: number): number;
+  writeUInt32BE(value: number, offset?: number): number;
   writeUInt16LE(value: number, offset?: number): number;
+  writeUInt16BE(value: number, offset?: number): number;
   writeInt16LE(value: number, offset?: number): number;
+  writeInt16BE(value: number, offset?: number): number;
+  readInt32LE(offset?: number): number;
+  readInt16LE(offset?: number): number;
+  copy(target: Uint8Array, targetStart?: number, sourceStart?: number, sourceEnd?: number): number;
+  equals(otherBuffer: Uint8Array): boolean;
+  subarray(start?: number, end?: number): Buffer;
 }
 declare const Buffer: {
   from(input: string | ArrayLike<number> | ArrayBufferView | ArrayBuffer, encoding?: string): Buffer;
   alloc(size: number, fill?: number | string): Buffer;
+  allocUnsafe(size: number): Buffer;
   byteLength(str: string | ArrayBufferView | ArrayBuffer, encoding?: string): number;
   isBuffer(obj: unknown): obj is Buffer;
   concat(list: readonly Uint8Array[], totalLength?: number): Buffer;
@@ -69,8 +81,8 @@ declare module 'node:fs' {
   export function realpathSync(p: PathLike): string;
   export function existsSync(p: PathLike): boolean;
   export function statSync(p: PathLike): Stats;
-  export function readFileSync(p: PathLike, encoding: 'utf8' | 'utf-8'): string;
-  export function readFileSync(p: PathLike): Buffer;
+  export function readFileSync(p: PathLike | number, encoding: 'utf8' | 'utf-8'): string;
+  export function readFileSync(p: PathLike | number): Buffer;
   export function writeFileSync(p: PathLike, data: string | Uint8Array, encoding?: string): void;
   export function mkdirSync(p: PathLike, opts?: { recursive?: boolean }): string | undefined;
   export function mkdtempSync(prefix: string): string;
@@ -169,8 +181,10 @@ declare module 'node:child_process' {
     error?: Error;
   }
   export interface ChildProcess {
+    readonly stdin: NodeJS.WritableStream;
     readonly stdout: NodeJS.ReadableStream;
     readonly stderr: NodeJS.ReadableStream;
+    kill(signal?: string | number): boolean;
     on(event: 'error', listener: (err: Error) => void): this;
     on(event: 'close', listener: (code: number | null) => void): this;
   }
@@ -268,6 +282,7 @@ declare module 'node:assert/strict' {
   export function deepEqual<T>(actual: unknown, expected: T, message?: string | Error): asserts actual is T;
   export function notDeepEqual(actual: unknown, expected: unknown, message?: string | Error): void;
   export function match(str: string, regexp: RegExp, message?: string | Error): void;
+  export function doesNotMatch(str: string, regexp: RegExp, message?: string | Error): void;
   export type ErrorMatcher = RegExp | (abstract new (...args: never[]) => Error) | Record<string, unknown> | ((err: unknown) => boolean);
   export function throws(fn: () => unknown, error?: ErrorMatcher, message?: string): void;
   export function rejects(fn: Promise<unknown> | (() => Promise<unknown>), error?: ErrorMatcher, message?: string): Promise<void>;
@@ -280,6 +295,7 @@ declare module 'node:assert/strict' {
     deepEqual: typeof deepEqual;
     notDeepEqual: typeof notDeepEqual;
     match: typeof match;
+    doesNotMatch: typeof doesNotMatch;
     throws: typeof throws;
     rejects: typeof rejects;
     fail: typeof fail;
@@ -290,6 +306,12 @@ declare module 'node:assert/strict' {
 declare module 'node:test' {
   export interface TestContext {
     after(fn: () => void | Promise<unknown>): void;
+    diagnostic(message: string): void;
+    readonly mock: {
+      timers: { enable(o?: object): void; tick(ms: number): void; reset(): void };
+      method(obj: object, name: string, fn: (...args: unknown[]) => unknown): void;
+    };
   }
-  export default function test(name: string, fn: (t: TestContext) => void | Promise<void>): void;
+  export function test(name: string, fn: (t: TestContext) => void | Promise<void>): void;
+  export default test;
 }

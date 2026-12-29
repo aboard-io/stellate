@@ -665,16 +665,20 @@ function unpackNotesCompact(arr) {
 
 // Place repeated values next to one another in the deflate window. Store
 // sparse columns as index/value pairs, so missing fields stay absent.
+/** @param {{ regions?: Record<string, string | number | undefined>[]; __rows?: [number, [string, number, string | (string | number | undefined)[]][]] } | undefined} map */
 function packRegions(map) {
   const rows=map?.regions;
-  if (!Array.isArray(rows) || rows.length<128) return;
+  if (!map || !Array.isArray(rows) || rows.length<128) return;
+  /** @type {Map<string, (string | number | undefined)[]>} */
   const fields=new Map();
   rows.forEach((r,i)=>{
     for (const [key,v] of Object.entries(r)) {
-      if (!fields.has(key)) fields.set(key,[]);
-      fields.get(key).push(i,v);
+      let list = fields.get(key);
+      if (!list) { list = []; fields.set(key, list); }
+      list.push(i,v);
     }
   });
+  /** @type {[string, number, string | (string | number | undefined)[]][]} */
   const columns=[];
   for (const [key,data] of fields) {
     const dense=data.length===2*rows.length;
@@ -687,21 +691,25 @@ function packRegions(map) {
   map.__rows=[rows.length,columns];
   delete map.regions;
 }
+/** @param {{ regions?: Record<string, string | number | undefined>[]; __rows?: [number, [string, number, string | (string | number | undefined)[]][]] } | undefined} map */
 function unpackRegions(map) {
   if (!map?.__rows) return;
   const [n,columns]=map.__rows;
   if (!Number.isInteger(n) || n<1 || n>12338 || !Array.isArray(columns)) throw Error('Invalid sampler map');
+  /** @type {Record<string, string | number | undefined>[]} */
   const rows=Array.from({length:n},()=>({}));
   let count=0;
   for (const [key,kind,data] of columns) {
     if (!/^\w+$/.test(key) || key==='__proto__' || (count+=kind?n:data.length/2)>1000000)
       throw Error('Invalid sampler column');
-    if (kind===2 && typeof data==='string' && data.length<1024) rows.forEach((r,i)=>r[key]=data+i);
-    else if (kind===1 && Array.isArray(data) && data.length===n) rows.forEach((r,i)=>r[key]=data[i]);
+    if (kind===2 && typeof data==='string' && data.length<1024) rows.forEach((r,i)=>{ r[key]=data+i; });
+    else if (kind===1 && Array.isArray(data) && data.length===n) rows.forEach((r,i)=>{ r[key]=data[i]; });
     else if (kind===0 && Array.isArray(data) && data.length%2===0) {
       for (let i=0;i<data.length;i+=2) {
-        if (!Number.isInteger(data[i]) || data[i]<0 || data[i]>=n) throw Error('Invalid region');
-        rows[data[i]][key]=data[i+1];
+        const idx = data[i];
+        if (typeof idx !== 'number' || !Number.isInteger(idx) || idx<0 || idx>=n) throw Error('Invalid region');
+        const target = rows[idx];
+        if (target) target[key]=data[i+1];
       }
     } else throw Error('Invalid sampler data');
   }

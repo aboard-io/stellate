@@ -42,22 +42,26 @@ function resolveCmdId(registry, id) {
 }
 
 /**
- * Runtime contract check that graph slices satisfy the default State when no custom readState is provided.
- * @template State
- * @param {unknown} slices
- * @returns {slices is State}
+ * Create a host-agnostic SPL runtime host bound to a CommandKit engine using its slices as state.
+ * @template {Slices} [State=Slices]
+ * @template [Library=unknown]
+ * @overload
+ * @param {Omit<import('./index.d.ts').SplHostOptions<State, Library>, 'readState'> & ((<T>() => T extends State ? 1 : 2) extends (<T>() => T extends Slices ? 1 : 2) ? { readonly readState?: undefined } : { readonly readState: () => State })} opts
+ * @returns {import('./index.d.ts').SplHost<State, Library>}
  */
-function isDefaultState(slices) {
-  return typeof slices === 'object' && slices !== null;
-}
-
+/**
+ * Create a host-agnostic SPL runtime host with an explicit state reader.
+ * @template State
+ * @template [Library=unknown]
+ * @overload
+ * @param {import('./index.d.ts').SplHostOptions<State, Library> & { readonly readState: () => State }} opts
+ * @returns {import('./index.d.ts').SplHost<State, Library>}
+ */
 /**
  * Create a host-agnostic SPL runtime host bound to any CommandKit (command-graph) engine.
  * Works for experimental apps with tiny state slices as well as the full DAW.
- * @template [State=Slices]
- * @template [Library=unknown]
- * @param {import('./index.d.ts').SplHostOptions<State, Library>} opts
- * @returns {import('./index.d.ts').SplHost<State, Library>}
+ * @param {import('./index.d.ts').SplHostOptions<unknown, unknown>} opts
+ * @returns {import('./index.d.ts').SplHost<unknown, unknown>}
  */
 export function createSplHost(opts) {
   assertObject(opts, 'opts', 'SPL host options');
@@ -69,7 +73,7 @@ export function createSplHost(opts) {
   if (readState !== undefined && typeof readState !== 'function') {
     throw new KitTypeError('INVALID_TYPE', 'opts.readState', 'opts.readState must be a function.');
   }
-  /** @type {Map<string, Library>} */
+  /** @type {Map<string, unknown>} */
   const libraries = new Map();
   if (opts.libraries !== undefined) {
     assertObject(opts.libraries, 'opts.libraries', 'SPL libraries');
@@ -104,17 +108,16 @@ export function createSplHost(opts) {
     if (!resolved) return { ok: false, why: `Unknown command "${id}"` };
     return graph.run(resolved, args);
   };
-  /** @param {string} name @returns {Library | null} */
+  /** @param {string} name @returns {unknown} */
   const lib = name => {
     if (typeof name !== 'string' || !name) return null;
     return libraries.has(name) ? (libraries.get(name) ?? null) : null;
   };
-  /** @returns {State} */
+  /** @returns {unknown} */
   const getState = () => {
     if (readState) return readState();
-    /** @type {unknown} */
     const slices = graph.slices;
-    if (!isDefaultState(slices)) {
+    if (!slices || typeof slices !== 'object') {
       throw new KitTypeError('INVALID_TYPE', 'graph.slices', 'CommandKit engine slices must be an object.');
     }
     return slices;

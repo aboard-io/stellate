@@ -46,6 +46,6 @@ interface S88LaterApi {
   hash(s: string): string; old: boolean; onNewer: null | (() => void); newer(what?: string): Error; same(): Promise<boolean>; sure(): Promise<void>; joins(of?: string): Promise<void>; guard(w: Window): void;
 }
 interface S88OfflineEngine { rate: number; call(cmd: string, ...args: unknown[]): unknown; process(n: number): Float32Array[]; status(): Record<string, unknown>; free(): void; }
-interface S88WebApi { exportRoms?(song?: Song): Promise<{ program: WebAssembly.Module | ArrayBuffer | null; lib: unknown; tables: unknown; cards: unknown[] }>; offline?(rate: number, song?: Song): Promise<S88OfflineEngine>; }
+interface S88WebApi { exportRoms?(song?: Song): Promise<{ program: WebAssembly.Module | ArrayBuffer | null; lib: unknown; tables: unknown; cards: unknown[] }>; offline?(rate: number, song?: Song | RawSong): Promise<S88OfflineEngine>; }
 interface VidApi { typeset(font: number, size: number, words: string): { w: number; h: number; mask: Uint8Array; width: number } | null; canType(): boolean; restart(): void; notesOf(t: number, p: number): Note[] | null; snapshot?(): boolean; }
 interface S88Model { offline?(rate: number, song?: Song): Promise<S88OfflineEngine>; }

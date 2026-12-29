@@ -93,11 +93,27 @@ export { createS88CommandAdapter } from './adapter.js';
 export type { S88Registry, S88CommandAdapter, S88CommandAdapterOptions } from './adapter.js';
 import type { Part } from '../../ui/lib/command-graph/index.js';
 
-/** Create a part with empty defaults and return a fresh copy. A blank or missing name throws KitTypeError. */
-export declare function definePart<S extends object = Record<string, never>>(
-  spec: Part<S> & { readonly checks?: Readonly<Record<string, (state: S) => string | boolean | void>> }
-): Part<S> & {
+/** Invariant check callbacks attached to a part definition. */
+export type PartChecks<S extends object> = Readonly<Record<string, (state: S) => string | boolean | void>>;
+
+/** A part definition with state and commands guaranteed present. */
+export type DefinedPart<S extends object> = Part<S> & {
   state: S;
   commands: NonNullable<Part<S>['commands']>;
-  readonly checks?: Readonly<Record<string, (state: S) => string | boolean | void>>;
+  readonly checks?: PartChecks<S>;
 };
+
+/** Create a stateless part with an empty state object and commands map. A blank or missing name throws KitTypeError. */
+export declare function definePart(
+  spec: Omit<Part<Record<string, never>>, 'state'> & {
+    readonly state?: undefined;
+    readonly checks?: PartChecks<Record<string, never>>;
+  }
+): DefinedPart<Record<string, never>>;
+/** Create a stateful part with verified initial state and commands map. A blank or missing name throws KitTypeError. */
+export declare function definePart<S extends object>(
+  spec: Part<S> & {
+    readonly state: S;
+    readonly checks?: PartChecks<S>;
+  }
+): DefinedPart<S>;

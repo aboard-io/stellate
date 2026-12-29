@@ -107,7 +107,8 @@ export function pluginCredits(root = ROOT) {
     });
 }
 
-/** Group key for an entry in the manual chapter. */
+/** Group key for an entry in the manual chapter.
+ * @param {{ recording?: boolean; group?: string; in: string[] }} entry */
 function groupOf(entry) {
   if (entry.recording) return 'recordings';
   if (entry.group && VALID_GROUPS.has(entry.group)) return entry.group;
@@ -126,6 +127,7 @@ const MANUAL_GROUPS = [
 ];
 
 const CC_BY_4 = 'https://creativecommons.org/licenses/by/4.0/';
+/** @param {string} license */
 const licenseLink = license => license === 'CC BY 4.0' ? `[${license}](${CC_BY_4})` : license;
 
 /** Render ui/docs/credits.md according to the manual standard. */
@@ -333,7 +335,7 @@ export function renderHandbookBlock(entries) {
     table('Engine and plug-ins', engine),
     'The optional [plug-in build](../../CMakeLists.txt) fetches JUCE 9.0.6. The plug-ins are open source too. They ship under JUCE’s open source license, AGPL 3.0, which then covers each built plug-in as a whole. Stellate’s own code in them stays MIT.',
     '',
-    table('Wind measurements', entries.filter(e => e.recording)),
+    table('Wind measurements', entries.filter((/** @type {{ recording?: boolean }} */ e) => e.recording)),
     table('Build, documentation and training', build),
     table('Algorithms and references', ideas),
     END_MARK,
@@ -342,6 +344,10 @@ export function renderHandbookBlock(entries) {
 
 // The score importer owns the tail of CREDITS.txt. Keep the recording
 // notices in their own marked section above it.
+/**
+ * @param {string} existing
+ * @param {{ recording?: boolean; name: string; author: string; license: string; does: string; home: string }[]} entries
+ */
 function updateRecordingCredits(existing, entries) {
   const start = '23. Wind measurements';
   const end = '24. The scores (';

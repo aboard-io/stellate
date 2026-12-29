@@ -3,7 +3,7 @@
 // with per-slot gain/transpose/pan/mute, optional coupling routes, and up to 4 macros.
 import { definePart } from '../command-kit/index.mjs';
 import { KitRangeError, KitTypeError } from '../shared/errors.mjs';
-import { assertDenseArray, assertFiniteNumber, readFields, readOptionalFields, zeroPos } from '../shared/validate.mjs';
+import { assertDenseArray, assertFiniteNumber, isRecord, ownProp, readFields, readOptionalFields, zeroPos } from '../shared/validate.mjs';
 
 /**
  * @typedef {import('./quartet.d.ts').SoundKind} SoundKind
@@ -217,6 +217,18 @@ export function createQuartetPart(initial) {
     blendY: Math.round(base.blend.y * 4),
     macros: base.macros.map(m => Math.round(m.value * 4)),
   };
+  /** @param {unknown} raw @param {string} key @returns {number} */
+  const argInt = (raw, key) => {
+    const v = isRecord(raw) ? ownProp(raw, key) : undefined;
+    return typeof v === 'number' ? v : 0;
+  };
+  /** @param {unknown} raw @param {string} key @returns {boolean} */
+  const argBool = (raw, key) => isRecord(raw) && ownProp(raw, key) === true;
+  /** @param {unknown} raw @returns {QuartetSlotKind} */
+  const argKind = raw => {
+    const v = isRecord(raw) ? ownProp(raw, 'kind') : undefined;
+    return v === 'MODEL' || v === 'CUBE' || v === 'SAMPLE' || v === 'STUDIO' || v === 'VOICE' ? v : 'MODEL';
+  };
   /** @typedef {{ readonly state: import('./quartet.d.ts').QuartetPartState }} QuartetCtx */
   /** @type {Record<string, import('../command-kit/index.js').Command<import('./quartet.d.ts').QuartetPartState>>} */
   const commands = {
@@ -230,15 +242,19 @@ export function createQuartetPart(initial) {
         },
         required: ['slot', 'kind'],
       },
-      can: (/** @type {QuartetCtx} */ c, /** @type {{ slot: number; kind: QuartetSlotKind }} */ a) => {
-        const slot = c.state.slots[a.slot];
-        if (!slot) return `Slot ${a.slot + 1} is unavailable`;
-        return slot.kind !== a.kind || `Slot ${a.slot + 1} is already ${a.kind}`;
+      can: (/** @type {QuartetCtx} */ c, /** @type {unknown} */ a) => {
+        const idx = argInt(a, 'slot');
+        const kind = argKind(a);
+        const slot = c.state.slots[idx];
+        if (!slot) return `Slot ${idx + 1} is unavailable`;
+        return slot.kind !== kind || `Slot ${idx + 1} is already ${kind}`;
       },
-      does: (/** @type {QuartetCtx} */ c, /** @type {{ slot: number; kind: QuartetSlotKind }} */ a) => {
-        const prev = c.state.slots[a.slot]?.kind ?? 'MODEL';
-        const next = c.state.slots.map((s, i) => (i === a.slot ? { ...s, kind: a.kind } : s));
-        return { set: { slots: next }, back: [['setSlotKind', { slot: a.slot, kind: prev }]] };
+      does: (/** @type {QuartetCtx} */ c, /** @type {unknown} */ a) => {
+        const idx = argInt(a, 'slot');
+        const kind = argKind(a);
+        const prev = c.state.slots[idx]?.kind ?? 'MODEL';
+        const next = c.state.slots.map((s, i) => (i === idx ? { ...s, kind } : s));
+        return { set: { slots: next }, back: [['setSlotKind', { slot: idx, kind: prev }]] };
       },
     },
     muteSlot: {
@@ -251,15 +267,19 @@ export function createQuartetPart(initial) {
         },
         required: ['slot', 'mute'],
       },
-      can: (/** @type {QuartetCtx} */ c, /** @type {{ slot: number; mute: boolean }} */ a) => {
-        const slot = c.state.slots[a.slot];
-        if (!slot) return `Slot ${a.slot + 1} is unavailable`;
-        return slot.mute !== a.mute || `Slot ${a.slot + 1} is already ${a.mute ? 'muted' : 'unmuted'}`;
+      can: (/** @type {QuartetCtx} */ c, /** @type {unknown} */ a) => {
+        const idx = argInt(a, 'slot');
+        const mute = argBool(a, 'mute');
+        const slot = c.state.slots[idx];
+        if (!slot) return `Slot ${idx + 1} is unavailable`;
+        return slot.mute !== mute || `Slot ${idx + 1} is already ${mute ? 'muted' : 'unmuted'}`;
       },
-      does: (/** @type {QuartetCtx} */ c, /** @type {{ slot: number; mute: boolean }} */ a) => {
-        const prev = c.state.slots[a.slot]?.mute ?? false;
-        const next = c.state.slots.map((s, i) => (i === a.slot ? { ...s, mute: a.mute } : s));
-        return { set: { slots: next }, back: [['muteSlot', { slot: a.slot, mute: prev }]] };
+      does: (/** @type {QuartetCtx} */ c, /** @type {unknown} */ a) => {
+        const idx = argInt(a, 'slot');
+        const mute = argBool(a, 'mute');
+        const prev = c.state.slots[idx]?.mute ?? false;
+        const next = c.state.slots.map((s, i) => (i === idx ? { ...s, mute } : s));
+        return { set: { slots: next }, back: [['muteSlot', { slot: idx, mute: prev }]] };
       },
     },
     setBlend: {
@@ -272,10 +292,13 @@ export function createQuartetPart(initial) {
         },
         required: ['x', 'y'],
       },
-      can: (/** @type {QuartetCtx} */ c, /** @type {{ x: number; y: number }} */ a) =>
-        c.state.blendX !== a.x || c.state.blendY !== a.y || 'Already at that blend position',
-      does: (/** @type {QuartetCtx} */ c, /** @type {{ x: number; y: number }} */ a) => ({
-        set: { blendX: a.x, blendY: a.y },
+      can: (/** @type {QuartetCtx} */ c, /** @type {unknown} */ a) => {
+        const x = argInt(a, 'x');
+        const y = argInt(a, 'y');
+        return c.state.blendX !== x || c.state.blendY !== y || 'Already at that blend position';
+      },
+      does: (/** @type {QuartetCtx} */ c, /** @type {unknown} */ a) => ({
+        set: { blendX: argInt(a, 'x'), blendY: argInt(a, 'y') },
         back: [['setBlend', { x: c.state.blendX, y: c.state.blendY }]],
       }),
     },
@@ -289,14 +312,18 @@ export function createQuartetPart(initial) {
         },
         required: ['index', 'value'],
       },
-      can: (/** @type {QuartetCtx} */ c, /** @type {{ index: number; value: number }} */ a) => {
-        if (a.index >= c.state.macros.length) return `Macro ${a.index + 1} is unavailable`;
-        return c.state.macros[a.index] !== a.value || `Macro ${a.index + 1} is already ${a.value}`;
+      can: (/** @type {QuartetCtx} */ c, /** @type {unknown} */ a) => {
+        const index = argInt(a, 'index');
+        const value = argInt(a, 'value');
+        if (index >= c.state.macros.length) return `Macro ${index + 1} is unavailable`;
+        return c.state.macros[index] !== value || `Macro ${index + 1} is already ${value}`;
       },
-      does: (/** @type {QuartetCtx} */ c, /** @type {{ index: number; value: number }} */ a) => {
-        const prev = c.state.macros[a.index] ?? 0;
-        const next = c.state.macros.map((v, i) => (i === a.index ? a.value : v));
-        return { set: { macros: next }, back: [['setMacro', { index: a.index, value: prev }]] };
+      does: (/** @type {QuartetCtx} */ c, /** @type {unknown} */ a) => {
+        const index = argInt(a, 'index');
+        const value = argInt(a, 'value');
+        const prev = c.state.macros[index] ?? 0;
+        const next = c.state.macros.map((v, i) => (i === index ? value : v));
+        return { set: { macros: next }, back: [['setMacro', { index, value: prev }]] };
       },
     },
   };

@@ -225,8 +225,8 @@ interface S88LibApi {
   saveSong(o?: { as?: boolean }): Promise<string>;
   songWithMedia(json:string): Promise<{song:RawSong; media:TakeFile[]}>;
   hasMappedSamples(part:unknown):boolean;
-  linkSong(song:Song):Song;
-  songFromLink(song:any):Promise<any>;
+  linkSong(song: Song): Song & { recordings?: { index: number; name: string; rate: number; pcm: string }[] };
+  songFromLink(song: RawSong): Promise<RawSong>;
   songPNG(name?: string): Promise<Uint8Array>;
   /** a song with its own films put in, and with them taken out (ui/os/video/footage.js) */
   filmsIn?(song: any): Promise<any>;
@@ -418,49 +418,80 @@ declare var S88Transport: S88TransportApi;
 // ======================================================================= instrument.js: window.S88Inst, instruments from files
 
 /** a dropped file */
-interface InstFile { name: string; bytes: Uint8Array; path?: string }
+interface InstFile { name: string; bytes?: Uint8Array | undefined; path?: string | undefined; size?: number | undefined; read?(): Promise<Uint8Array> }
+/** a lazy or materialized SFZ file entry */
+interface SfzFile { name: string; path: string; size: number; bytes?: Uint8Array | undefined; read(): Promise<Uint8Array> }
+/** input file accepted by S88SFZ.files */
+interface SfzInputFile { name: string; size: number; webkitRelativePath?: string; relativePath?: string; arrayBuffer(): Promise<ArrayBuffer> }
+/** decoded or probed metadata for an SFZ audio asset */
+interface InstAssetMeta { rate?: number; frames?: number; count?: number; root?: number; peak?: number | null; loop: number[] | null; data?: Float32Array; channels?: Float32Array[] | null }
+/** cached audio asset shared across regions */
+interface InstAsset { wav?: Uint8Array; meta?: InstAssetMeta | null; peak?: number | null; path?: string; bad?: boolean; name?: string; size?: number; bytes?: Uint8Array; read?(): Promise<Uint8Array> }
+/** an SFZ region before sample index resolution */
+interface SfzRawRegion { sample?: string; [field: string]: string | number | undefined }
+/** one resolved SFZ region paired with its source file */
+interface SfzPart { region: SfzRawRegion; file?: SfzFile }
+/** layer filter predicate with metadata flags */
+interface SfzKeep { (part: SfzPart): boolean; take?: boolean; velocity?: boolean; label?: string; warning?: string }
+/** one selectable layer choice from S88SFZ.layers */
+interface SfzLayerChoice { label: string; keep: SfzKeep }
+/** an evaluated layer option populated by S88SFZ.prepare */
+interface SfzLayerOption extends SfzLayerChoice { ok: boolean; summary: string }
+/** parsed SFZ document */
+interface SfzParsed {
+  failure?: string; notes: string; control: Record<string, string | number>; curves: Record<string, number>[];
+  effects: SfzRawRegion[]; midi: SfzRawRegion[]; samples: SfzRawRegion[];
+  parts: SfzPart[]; seen: Set<string>; includes: Set<string>; count: number; warnings: string[]; lazy?: boolean;
+}
+/** lookup function returned by S88SFZ.index */
+interface SfzFileLookup { (path: string): SfzFile | undefined; flat?: boolean }
+/** bank sample entry accepted by S88SFZ.write */
+interface SfzBankEntry { name?: string; rate: number; data?: Float32Array | null; user?: boolean }
+/** offline engine handle accepted by S88SFZ.capture */
+interface SfzCaptureEngine { call(cmd: string, ...args: unknown[]): unknown; process(n: number): Float32Array[]; free?(): void }
 /** a WAV read here: mono, its loop [start, end) when it has one */
-interface WavRead { channels?:Float32Array[]|null; peak?:number; frames?:number; count?:number; root?:number; rate: number; data: Float32Array; loop: number[] | null }
+interface WavRead { channels?: Float32Array[] | null; peak?: number; frames?: number; count?: number; root?: number; rate: number; data: Float32Array; loop: number[] | null }
 /** a part of an instrument: a sample, its keys lo..hi around root, its layer vel (1..), round robin, tune (cents above
  *  its root), loop (frames at 32 kHz), peak (its level over the loudest's; null unknown); dyn the dynamic it was read as */
 interface InstPart {
-  region?:Record<string,number|string>; asset?:any;
-  name: string; wav: Uint8Array; root: number; lo: number; hi: number; vel: number; dyn: number; rr: number; tune: number;
-  loop: number[] | null; peak: number | null;
+  region?: Record<string, number | string | undefined>; asset?: InstAsset;
+  name?: string; wav?: Uint8Array; root: number; lo: number; hi: number; vel: number; dyn: number; rr?: number; tune?: number;
+  loop?: number[] | null; peak?: number | null;
 }
-interface InstPlan { source?:string; failure?:string; lazy?:boolean; total?:number; notes?:string; name:string; parts:InstPart[]; warnings?:string[]; control?:SamplerMap['control']; curves?:SamplerMap['curves'] }
+interface InstPlan { source?: string; failure?: string; lazy?: boolean; total?: number; notes?: string; name: string; parts: InstPart[]; warnings?: string[]; control?: SamplerMap['control']; curves?: SamplerMap['curves'] }
+interface Navigator { readonly deviceMemory?: number }
 declare var S88SFZ: {
-  layers(parts:any[]):{label:string;keep:(part:any)=>boolean}[];
-  selected(parts:any[],keep:(part:any)=>boolean):any[];
-  collecting(busy:boolean):void;
-  collect():Promise<void>;
-  status(op:string):string;
-  path(base:string,name:string):string;
-  wave(left:Float32Array,right:Float32Array|null,rate:number,region:any):Uint8Array;
-  sourceLimit():number;
-  maxRegions:number; tooLarge(bytes:number):string; note(s:string):number;
-  parse(text:string,lookup:(path:string)=>InstFile|undefined,entry?:string):any;
-  index(files:InstFile[]):(path:string)=>InstFile|undefined;
-  files(input:File[],lazy?:boolean):Promise<InstFile[]>;
-  prepare(files:InstFile[],entry:InstFile):Promise<InstPlan|null>;
-  operator(op:Operator):SamplerMap;
-  write(name:string,map:SamplerMap):Promise<Uint8Array>;
-  capture(track:Track,keys:number[],velocities:number[]):Promise<Uint8Array>;
+  layers(parts: SfzPart[]): SfzLayerChoice[];
+  selected(parts: SfzPart[], keep: SfzKeep): SfzPart[];
+  collecting(busy: boolean): void;
+  collect(): Promise<void>;
+  status(op: string): string;
+  path(base: string, name: string): string;
+  wave(left: Float32Array, right: Float32Array | null, rate: number, region: SampleRegion | SfzRawRegion): Uint8Array;
+  sourceLimit(): number;
+  maxRegions: number; tooLarge(bytes: number): string; note(s: string): number;
+  parse(text: string, lookup: SfzFileLookup, entry?: string, pending?: Set<SfzFile>): SfzParsed;
+  index(files: InstFile[]): SfzFileLookup;
+  files(input: SfzInputFile[], lazy?: boolean): Promise<SfzFile[]>;
+  prepare(files: SfzFile[], entry: SfzFile, keep?: SfzKeep | null, options?: SfzLayerOption[]): Promise<InstPlan | null>;
+  operator(op: Operator): SamplerMap;
+  write(name: string, map: SamplerMap, bank?: Record<number, SfzBankEntry | undefined>): Promise<Uint8Array>;
+  capture(track: Track, keys: number[], velocities: number[], engine?: SfzCaptureEngine): Promise<Uint8Array>;
 };
 /** what loading made: zones, layers, parts imported (got < of for an explicit layer selection), the first sample's index */
-interface InstLoaded { sampler:SamplerMap; warnings:string[]; name: string; zones: number; layers: number; got: number; first: number; of: number }
+interface InstLoaded { sampler: SamplerMap; warnings: string[]; name: string; zones: number; layers: number; got: number; first: number; of: number }
 interface S88InstApi {
   /** a note (MIDI) in a file name, null for none */
   noteIn(name: string | null | undefined): number | null;
   /** a dynamic (1 soft .. 8 loud, or a layer's number) in a file name, null for none */
   velIn(name: string | null | undefined): number | null;
-  readWav(bytes: Uint8Array | null | undefined, compact?:boolean): WavRead | null;
+  readWav(bytes: Uint8Array | null | undefined, compact?: boolean): WavRead | null;
   fromNamed(files: InstFile[]): InstPlan | null;
-  fromSFZ(text: string, files: InstFile[], name?: string, entry?:string, parsed?:any): InstPlan | null;
+  fromSFZ(text: string, files: InstFile[], name?: string, entry?: string, parsed?: Partial<SfzParsed> & { parts: SfzPart[]; warnings?: string[] }): InstPlan | null;
   fromSF2(bytes: Uint8Array, name?: string): InstPlan | null;
   /** which of these, for dropped files */
   plan(files: InstFile[]): InstPlan | null;
-  load(plan: InstPlan, managed?:boolean): Promise<InstLoaded>;
+  load(plan: InstPlan, managed?: boolean): Promise<InstLoaded>;
 }
 declare var S88Inst: S88InstApi;
 

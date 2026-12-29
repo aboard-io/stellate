@@ -40,7 +40,14 @@ void original;
 const pitchLabel: string = LocaleKit.formatPitchName(60, 'solfege');
 
 const part = CommandKit.definePart({ name: 'example', state: { volume: 1 } });
+const statelessPart = CommandKit.definePart({ name: 'stateless' });
 const volume: number = part.state.volume;
+const customSplHost = SPLKit.createSplHost<{ readonly bpm: number }>({
+  graph: CommandKit.createEngine({ parts: [statelessPart] }),
+  readState: () => ({ bpm: 120 }),
+});
+const customBpm: number = customSplHost.state.bpm;
+void customBpm;
 const engine: AudioKit.AudioEngine = createAudioEngine(createMockHost());
 const quartet = SongKit.createQuartet({ name: 'Warm' });
 const mix = SongKit.evaluateQuartetMix(quartet);
@@ -67,7 +74,10 @@ const cmdEngine = CommandKit.createEngine({ parts: [lab.toCommandPart()] });
 const splHost = SPLKit.createSplHost({ graph: cmdEngine });
 const bound = ControlKit.bindControl(cmdEngine, 'mini:set_drive', {
   el: { value: '', setAttribute() {}, addEventListener() {}, removeEventListener() {} },
-  get: s => s['mini']?.drive,
+  get: s => {
+    const mini = s['mini'];
+    return typeof mini === 'object' && mini !== null && 'drive' in mini ? mini.drive : undefined;
+  },
 });
 
 const instSpec = {
@@ -149,6 +159,8 @@ quantizeNotes(notes, '1/16');
 // CommandKit
 // @ts-expect-error definePart requires a name field.
 CommandKit.definePart({ state: { a: 1 } });
+// @ts-expect-error definePart<S> with a custom state type requires state.
+CommandKit.definePart<{ count: number }>({ name: 'counter' });
 // @ts-expect-error createS88CommandAdapter requires an object with .all().
 CommandKit.createS88CommandAdapter({});
 
@@ -169,6 +181,10 @@ AudioKit.CPP_TARGETS.push({ id: 'x', about: 'y' });
 // SPLKit
 // @ts-expect-error createSplHost requires { graph }.
 SPLKit.createSplHost({});
+// @ts-expect-error createSplHost<State> with custom state requires readState.
+SPLKit.createSplHost<{ bpm: number }>({ graph: cmdEngine });
+// @ts-expect-error createSplHost<State> with optional-only custom state still requires readState.
+SPLKit.createSplHost<{ bpm?: number }>({ graph: cmdEngine });
 
 // InstrumentKit
 // @ts-expect-error Unknown control key on const spec must be rejected.

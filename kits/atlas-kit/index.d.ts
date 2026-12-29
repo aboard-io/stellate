@@ -1,5 +1,5 @@
-import type { Shell } from '../../types/shell.js';
-import type { Plugin } from '../../types/plugin.js';
+import type { Kind, Plugin, Shell } from '../../types/index.js';
+export type { Kind, Plugin, Shell };
 
 export {
   AtlasError,

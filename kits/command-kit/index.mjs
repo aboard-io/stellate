@@ -1,7 +1,6 @@
 // Stellate 88 CommandKit — Layer 0 (MIT)
 // Unified command-graph runtime (ftrain/command-graph), JSON-path Ops/DocumentStore (ui/lib/ops),
 // and explicit adapter for legacy S88C registries.
-import { KitTypeError } from '../shared/errors.mjs';
 import { assertNonEmptyString, assertObject } from '../shared/validate.mjs';
 
 export {
@@ -52,28 +51,48 @@ export {
 export { createS88CommandAdapter } from './adapter.mjs';
 
 /**
+ * Narrow a definePart input to the stateful branch when initial state is provided.
+ * @template {object} S
+ * @param {(Omit<import('../../ui/lib/command-graph/index.js').Part<Record<string, never>>, 'state'> & { readonly state?: undefined; readonly checks?: import('./index.d.ts').PartChecks<Record<string, never>> }) | (import('../../ui/lib/command-graph/index.js').Part<S> & { readonly state: S; readonly checks?: import('./index.d.ts').PartChecks<S> })} spec
+ * @returns {spec is import('../../ui/lib/command-graph/index.js').Part<S> & { readonly state: S; readonly checks?: import('./index.d.ts').PartChecks<S> }}
+ */
+function hasPartState(spec) {
+  return spec.state !== undefined;
+}
+
+/**
+ * Create a stateless part with an empty state object and commands map.
+ * @overload
+ * @param {Omit<import('../../ui/lib/command-graph/index.js').Part<Record<string, never>>, 'state'> & { readonly state?: undefined; readonly checks?: import('./index.d.ts').PartChecks<Record<string, never>> }} spec
+ * @returns {import('./index.d.ts').DefinedPart<Record<string, never>>}
+ */
+/**
+ * Create a stateful part with verified initial state and commands map.
+ * @template {object} S
+ * @overload
+ * @param {import('../../ui/lib/command-graph/index.js').Part<S> & { readonly state: S; readonly checks?: import('./index.d.ts').PartChecks<S> }} spec
+ * @returns {import('./index.d.ts').DefinedPart<S>}
+ */
+/**
  * Supply empty state and commands for a named command-graph part. Keep host settings and effects.
  * Returns a fresh part specification copy without mutating the input.
  * @template {object} [S=Record<string, never>]
- * @param {import('../../ui/lib/command-graph/index.js').Part<S> & { readonly checks?: Readonly<Record<string, (state: S) => string | boolean | void>> }} spec
- * @returns {import('../../ui/lib/command-graph/index.js').Part<S> & { state: S; commands: NonNullable<import('../../ui/lib/command-graph/index.js').Part<S>['commands']>; readonly checks?: Readonly<Record<string, (state: S) => string | boolean | void>> }}
+ * @param {(Omit<import('../../ui/lib/command-graph/index.js').Part<Record<string, never>>, 'state'> & { readonly state?: undefined; readonly checks?: import('./index.d.ts').PartChecks<Record<string, never>> }) | (import('../../ui/lib/command-graph/index.js').Part<S> & { readonly state: S; readonly checks?: import('./index.d.ts').PartChecks<S> })} spec
+ * @returns {import('./index.d.ts').DefinedPart<S> | import('./index.d.ts').DefinedPart<Record<string, never>>}
  */
 export function definePart(spec) {
   assertObject(spec, 'spec', 'Part specification');
   assertNonEmptyString(spec.name, 'spec.name', 'Part name');
-  if (spec.state !== undefined) assertObject(spec.state, 'spec.state', 'Part state');
   if (spec.commands !== undefined) assertObject(spec.commands, 'spec.commands', 'Part commands');
-  /** @type {NonNullable<import('../../ui/lib/command-graph/index.js').Part<S>['commands']>} */
-  const commands = spec.commands ?? {};
-  if (spec.state !== undefined) {
+  if (hasPartState(spec)) {
+    assertObject(spec.state, 'spec.state', 'Part state');
+    /** @type {NonNullable<import('../../ui/lib/command-graph/index.js').Part<S>['commands']>} */
+    const commands = spec.commands ?? {};
     return { ...spec, state: spec.state, commands };
   }
-  /** @param {unknown} value @returns {value is S} */
-  const isPartState = value => typeof value === 'object' && value !== null && !Array.isArray(value);
-  /** @type {unknown} */
-  const blank = {};
-  if (!isPartState(blank)) {
-    throw new KitTypeError('INVALID_TYPE', 'spec.state', 'Part state must be an object.');
-  }
-  return { ...spec, state: blank, commands };
+  /** @type {Record<string, never>} */
+  const empty = {};
+  /** @type {NonNullable<import('../../ui/lib/command-graph/index.js').Part<Record<string, never>>['commands']>} */
+  const commands = spec.commands ?? {};
+  return { ...spec, state: empty, commands };
 }

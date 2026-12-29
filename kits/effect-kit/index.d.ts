@@ -36,13 +36,16 @@ export interface EffectLabFace {
   readonly front: readonly unknown[];
 }
 
+/** Parameter and choice state map managed by an EffectLab part. */
+export type EffectLabState = Record<string, Json>;
+
 /** Input specification passed to defineEffectLab. */
 export interface EffectLabSpec {
   readonly id: string;
   readonly title?: string;
   readonly params?: Readonly<Record<string, EffectLabParamSpec>>;
   readonly choices?: Readonly<Record<string, EffectLabChoiceSpec>>;
-  readonly acts?: Readonly<Record<string, Command>>;
+  readonly acts?: Readonly<Record<string, Command<EffectLabState>>>;
   readonly initial?: Readonly<Record<string, Json>>;
 }
 
@@ -53,7 +56,7 @@ export interface EffectLabDefinition {
   readonly params: Readonly<Record<string, EffectLabParamSpec>>;
   readonly choices: Readonly<Record<string, EffectLabChoiceSpec>>;
   readonly initialState: Readonly<Record<string, Json>>;
-  toCommandPart(): { name: string; state: Record<string, Json>; commands: Record<string, Command> };
+  toCommandPart(): { name: string; state: EffectLabState; commands: Record<string, Command<EffectLabState>> };
 }
 
 /** Engine limits for a DSP-88 effect (frozen). */
