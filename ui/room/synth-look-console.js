@@ -121,6 +121,13 @@ function control(P,q,px) {
   if (q.kind === 'knob') return knob(P,q,px);
   if (q.kind === 'switch') {
     const on = q.read ? q.read() : q.live ?? q.value;
+    if (q.round && !q.width) {
+      part(P,'bottle','rubber',ink,x,.18,z,[r,.45,r]);
+      const d = .86*r;
+      part(P,'bottle','lacquer',on ? colour : q.off,x,.54,z,
+        [d,q.down ? .24 : .58,d],on ? .85 : 0);
+      return;
+    }
     if (q.icon) {
       block(P,ink,x,.35,z,11.9,.5,4.5,'rubber',true);
       block(P,on ? [.45,.15,.015] : steel,x,.63,z,11.4,.32,4.1,'lacquer',true,on ? .4 : 0);
@@ -192,6 +199,11 @@ function lettering(p) {
     const { x,z,r,kind } = q;
     if (q.strip) continue;
     if (kind === 'slider') {
+      if (q.linear) {
+        for (let j=-4;j<=4;j++)
+          a.rect(x-1.1,z+j*q.travel/8,j%4 ? .46 : .82,.08,.195);
+        continue;
+      }
       if (q.command === 'optics.set') {
         for (let v=0; v<=100; v+=10) {
           const u=z+(.5-v/100)*q.travel;
@@ -302,8 +314,28 @@ function make(p) {
       P.part(face.id,opts ? 'lacquer' : 'enamel',colour,opts || {how:[0,0,-1]});
     }
     if (seq) sequencer(P); else if (machine) tower(P); else frame(P,w);
+    const pedal = p.controls.find(q=>q.pedal);
+    if (pedal) {
+      // The same switch is reachable on the lip when framed close.
+      const h = pedal.down ? 2.4 : 3.3;
+      block(P,ink,0,.55,14,.8,1,34,'rubber',true);
+      block(P,steel,0,1.1,42,15,2.2,22,'metal',true);
+      block(P,ink,0,h-1,44,13,2,16,'rubber',true);
+      for (let j=-3;j<=3;j++) block(P,dark,0,h,44+j*2,11,.28,.62,'rubber',true);
+      pad(P,pedal.down ? amber : mint,0,2.25,34,8,.75,.65);
+      if (px>2) {
+        const a = A.print();
+        a.word(pedal.label.toUpperCase(),0,35.6,1.1,2.26,'guide',13);
+        print({id:'pedal'+pedal.label,mesh:()=>a},ivory);
+      }
+    }
     P.in(p.pose, () => {
       if (!machine && !seq) block(P,ink,0,-.65,1,w-4,1.4,66.4);
+      if (pedal) {
+        const {x,z} = pedal;
+        block(P,steel,x,-1.4,z-1,17,3,7,'metal',true);
+        for (const s of [-1,1]) block(P,ink,x+s*7.4,.1,z,1,1,5,'rubber',true);
+      }
       for (const plate of p.plates) {
         const [x,z,width,d,c] = plate, colour = paint(c);
         moving(() => plate.strip?.dim, dim =>

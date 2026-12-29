@@ -10,6 +10,7 @@ const LONG = 170, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v)), far = (a
 const reading = p => p.read ? Number(p.read()) || 0 : p.live ?? p.value;
 function shown(p,v = reading(p)) {
   const places = Math.abs(v) < 10 ? 100 : 10;
+  if (p.round) return '';
   return p.format?.(v) || p.names?.[Math.round(v-p.min)] ||
     String(Math.round(v*places)/places)+(p.unit ? ' '+p.unit : '');
 }
@@ -62,6 +63,8 @@ function make(o) {
     else if (p.names || p.step && p.step >= 1) v = Math.round(v);
     if (p.choices) v = p.choices.reduce((a,b) => Math.abs(b-v) < Math.abs(a-v) ? b : a);
     if (v === g.value || p.action && g.value && !p.after) return;
+    if (p.reason) { o.say?.(p.reason); return; }
+    if (p.perform) { p.perform(run,g.id); return; }
     if (p.open) { p.open(); return; }
     if (p.command==='optics.set' && (A.auto.state.rec || M.transport?.rec) && A.playing()) {
       const key=p.args.key;
@@ -108,7 +111,7 @@ function make(o) {
   return {
     adjust(p,delta,xy) {
       const value = reading(p), tap = p.kind === 'switch';
-      const g = { p,tap,value,id:'key'+(++count) };
+      const g = { p,tap,value,slot:p.args?.slot,id:'key'+(++count) };
       let next = value ? p.min : p.max;
       if (!tap) {
         const step = p.step || 1;
@@ -142,6 +145,7 @@ function make(o) {
         g.p = q.part && !q.part.flat ? q.p : null;
         if (g.p) {
           if (g.p.disabled) { o.say?.(root.S88L10n.t(t.seq?.track<0?'seq-empty':'macro-hit-outside')); return true; }
+          if (g.p.round) { g.p.down = true; o.paint(); }
           g.e = q.part;
           g.when = performance.now();
           g.value = reading(g.p);
@@ -158,7 +162,12 @@ function make(o) {
       o.choose('g' + g.slot);
       return true;
     },
-    has: id => hands.has(id), over: xy => { const h = under(xy, false); return !!h && !!(h.q.key || h.q.part); },
+    has: id => hands.has(id),
+    over(xy,kind) {
+      const h = under(xy,false);
+      if (!h || kind && (h.t.kind!==kind || hidden(xy,h.t.slot,h.distance))) return false;
+      return !!(h.q.key || h.q.part || kind && h.q.zoom);
+    },
     move(ev, xy) {
       const g = hands.get(ev.pointerId); if (!g) return false; g.at = xy; if (far(xy, g.from) > 4) g.moved = true;
       if (g.q.key) { const h = under(xy, false), k = h && h.t.slot === g.slot && h.q.key; if (k && k.note !== g.note?.n) { strike(g, k.note, hard(h.q)); o.says(xy, k.name); } else if (!k) quiet(g); return true; }
@@ -200,6 +209,7 @@ function make(o) {
     },
     end(ev) {
       const g = hands.get(ev.pointerId); if (!g) return false; hands.delete(ev.pointerId); const up = ev.type === 'pointerup'; quiet(g);
+      if (g.p?.round) { g.p.down = false; g.value = reading(g.p); }
       if (g.press) { if (up) g.press.end(); else g.press.cancel(); }
       else if (up && g.p?.rowKey && !g.moved && performance.now()-g.when>420)
         run('pad.solo',g.p.args,g.id,g.p.at);
@@ -227,7 +237,7 @@ function make(o) {
       }
       return true;
     },
-    off() { for (const g of hands.values()) { quiet(g); g.press?.cancel(); } hands.clear(); L.stop(); },
+    off() { for (const g of hands.values()) { quiet(g); if (g.p?.round) g.p.down = false; g.press?.cancel(); } hands.clear(); L.stop(); },
   };
 }
 root.S88RoomHand = { make, shown, reading, panelAt, score };

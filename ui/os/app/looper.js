@@ -12,6 +12,7 @@
 const Host = window.S88Host;
 const M = window.S88, A = window.S88App, C = window.S88C;
 const U = window.S88State.U;
+const msg = /** @type {any} */ (window).S88L10n.t;
 const N = 4;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
 
@@ -25,10 +26,22 @@ const gk = (/** @type {CommandCtx} */ c, /** @type {() => number} */ r) => ({ k:
 
 // the input on (the browser asks for the microphone the first time), then the act
 /** @param {number} k @param {string} act */
-const withInput = (k, act) => Promise.resolve(!M.song.loss?.[k]?.on && M.audioInput ? M.audioInput(true) : true).then(ok => {
-  if (!ok) { Host.say('No audio input here'); return null; }
-  return Promise.resolve(M.loop(k, act)).then(r => { if (!r) Host.say('No loop here'); return null; });
-});
+const withInput = async (k, act) => {
+  const internal = M.song.loss?.[k]?.on;
+  let ok = true;
+  if (!internal && M.audioInput) {
+    try { ok = !!(await M.audioInput(true)); }
+    catch { ok = false; }
+  }
+  if (!ok) {
+    if (!M.looper.inputMissing) Host.say(msg('deck-missing'));
+    M.looper.inputMissing = true;
+    return null;
+  }
+  if (!internal) M.looper.inputMissing = false;
+  if (!await M.loop(k, act)) Host.say(msg('deck-empty'));
+  return null;
+};
 /** @param {number} k @param {string} act */
 const act = (k, act) => { M.loop(k, act); return null; };
 const STATES_PLAY = ['PLAY', 'DUB', 'STOP'];
@@ -53,7 +66,11 @@ A.loopsWanted = () => {
   if (!M.song || !M.onEngineOps) return;
   const want = A.loopsWanted(), have = M.song.loops || [];
   if (want.length === have.length && want.every((e, i) => norm(e) === norm(have[i]))) return;
-  M.onEngineOps([{ op: 'set', path: ['loops'], value: want.length ? want : undefined }]);
+  // A take appearing or disappearing is an edit. Position, playback and
+  // the progress of a copy are status updates, never undo steps.
+  const label = want.length===have.length ? undefined :
+    msg(want.length>have.length ? 'deck-rec' : 'deck-clear');
+  M.onEngineOps([O.set(['loops'],want.length ? want : undefined)],label);
 };
 // the trim is this machine's (a browser keeps it; the plugin's state, the engine's)
 const KEY = 's88.looper';
@@ -63,6 +80,17 @@ const store = (() => { try { return typeof localStorage !== 'undefined' ? localS
 // The send belongs to the track so it follows reordering. A zeroed column
 // stays internal until explicitly disconnected. Never fall back to the mic.
 const O=window.S88Ops;
+// Before recording these are live settings. Once the loop has a take,
+// keep the command's normal gesture history with the song as well.
+/** @param {CommandArgs} a @param {'level'|'fade'|'track'} key @param {number} v */
+function setLoop(a,key,v) {
+  const k = K(a), list = M.song.loops;
+  const i = list?.findIndex(l=>l.k===k) ?? -1;
+  L(a)[key] = v;
+  M.loopSet(k,key,v);
+  return i<0 || list?.[i][key]===v ? [] : [O.set(['loops',i,key],v)];
+}
+
 /** @param {SongData} song @param {number} k @param {LossRoute} patch */
 function route(song,k,patch) {
   const list=Array.from({length:N},(_,i)=>song.loss?.[i] || {});
@@ -287,7 +315,7 @@ C.defs('looper', [
     when: (c, a) => a.k >= 0 && a.k < N, tip: 'The loop the footswitch works', gen: gk, run: (c, a) => { M.looper.sel = a.k | 0; M.loopSelect(a.k | 0); } },
   { id: 'loop.cycle', args: {}, label: 'FOOTSWITCH', short: 'SWITCH', icon: 'loop', keys: ['f2'],
     tip: () => { const s = A.loopOf(M.looper.sel | 0).state; return s === 'EMPTY' ? 'Record the selected loop' : s === 'PLAY' ? 'Overdub the selected loop' : 'Play the selected loop'; },
-    gen: () => ({}), run: () => { const k = M.looper.sel | 0, s = A.loopOf(k).state; return s === 'EMPTY' || s === 'ARMED' ? withInput(k, 'CYCLE') : act(k, 'CYCLE'); } },
+    gen: () => ({}), run: () => { const k = M.looper.sel | 0, s = A.loopOf(k).state; return s === 'EMPTY' || s === 'PLAY' ? withInput(k, 'CYCLE') : act(k, 'CYCLE'); } },
   { id: 'loop.rec', args: { k: 'int?' }, label: 'RECORD LOOP', short: 'REC', icon: 'rec', when: (c, a) => L(a).state === 'EMPTY',
     whyNot: 'CLEAR the loop first', tip: (c,a) => c.s.loss?.[K(a)]?.on ? 'Capture the track blend from the next '+(c.s.loss[K(a)].grid===4?'beat':'bar') :
       c.s.loss?.[K(a)]?.inputSteps ? 'Record '+c.s.loss[K(a)].inputSteps+' steps at song tempo' :
@@ -305,13 +333,13 @@ C.defs('looper', [
   { id: 'loop.half', args: { k: 'int?' }, label: 'HALF', icon: 'ruler', when: (c, a) => has(a) && (L(a).steps | 0) >= 8 && L(a).state !== 'REC', whyNot: 'Half a beat is too short', tip: 'Keep its first half', gen: gk, run: (c, a) => act(K(a), 'HALF') },
   { id: 'loop.double', args: { k: 'int?' }, label: 'DOUBLE', icon: 'dup', when: (c, a) => has(a) && L(a).state !== 'REC', tip: 'Twice as long, played twice: overdub the second half', gen: gk, run: (c, a) => act(K(a), 'DOUBLE') },
   { id: 'loop.reverse', args: { k: 'int?' }, label: 'REVERSE', icon: 'flip', on: (c, a) => !!L(a).rev, when: (c, a) => has(a), tip: (c, a) => (L(a).rev ? 'Play it forwards' : 'Play it backwards'), gen: gk, run: (c, a) => act(K(a), 'REVERSE') },
-  { id: 'loop.level', writes: [], args: { k: 'int', value: 'num' }, label: 'LEVEL', noIcon: 'a number', tip: 'How loud it plays, in %', get: (c, a) => L(a).level, range: { min: 0, max: 200, step: 1, def: 100 },
-    gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, 201) }), run: (c, a) => { const v = Math.max(0, Math.min(200, Math.round(+a.value || 0))); L(a).level = v; M.loopSet(K(a), 'level', v); } },
-  { id: 'loop.fade', writes: [], args: { k: 'int', value: 'num' }, label: 'FADE', noIcon: 'a number', tip: 'What an overdub keeps of the layers under it, in %', get: (c, a) => L(a).fade, range: { min: 0, max: 100, step: 1, def: 100 },
-    gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, 101) }), run: (c, a) => { const v = Math.max(0, Math.min(100, Math.round(+a.value || 0))); L(a).fade = v; M.loopSet(K(a), 'fade', v); } },
-  { id: 'loop.track', writes: [], args: { k: 'int', value: 'int' }, label: 'THROUGH', when:(c,a)=>!c.s.loss?.[K(a)]?.on, whyNot:'Track blends return directly to master', noIcon: 'a choice', tip: "The track whose inserts it plays through (OFF: the master's)", get: (c, a) => L(a).track,
+  { id: 'loop.level', writes: ['loops'], args: { k: 'int', value: 'num' }, label: 'LEVEL', noIcon: 'a number', tip: 'How loud it plays, in %', get: (c, a) => L(a).level, range: { min: 0, max: 200, step: 1, def: 100 },
+    gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, 201) }), run: (c, a) => { const v = Math.max(0, Math.min(200, Math.round(+a.value || 0))); return setLoop(a, 'level', v); } },
+  { id: 'loop.fade', writes: ['loops'], args: { k: 'int', value: 'num' }, label: 'FADE', noIcon: 'a number', tip: 'What an overdub keeps of the layers under it, in %', get: (c, a) => L(a).fade, range: { min: 0, max: 100, step: 1, def: 100 },
+    gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, 101) }), run: (c, a) => { const v = Math.max(0, Math.min(100, Math.round(+a.value || 0))); return setLoop(a, 'fade', v); } },
+  { id: 'loop.track', writes: ['loops'], args: { k: 'int', value: 'int' }, label: 'THROUGH', when:(c,a)=>!c.s.loss?.[K(a)]?.on, whyNot:'Track blends return directly to master', noIcon: 'a choice', tip: "The track whose inserts it plays through (OFF: the master's)", get: (c, a) => L(a).track,
     opts: c => [{ label: 'OFF', value: -1 }].concat(c.s.tracks.map((t, i) => ({ label: (i + 1) + ' ' + t.name, value: i }))),
-    gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, c.s.tracks.length + 1) - 1 }), run: (c, a) => { const v = Math.max(-1, Math.min(c.s.tracks.length - 1, a.value | 0)); L(a).track = v; M.loopSet(K(a), 'track', v); } },
+    gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, c.s.tracks.length + 1) - 1 }), run: (c, a) => { const v = Math.max(-1, Math.min(c.s.tracks.length - 1, a.value | 0)); return setLoop(a, 'track', v); } },
   { id: 'loop.cc', writes: [], args: { value: 'int' }, label: 'FOOT CC', short: 'CC', noIcon: 'a number', tip: 'The MIDI CC that works the footswitch (-1: none)', get: () => M.looper.cc, range: { min: -1, max: 119, step: 1, def: 80 },
     gen: (c, r) => ({ value: rnd(r, 120) }), run: (c, a) => { const v = Math.max(-1, Math.min(119, a.value | 0)); M.looper.cc = v; M.loopCc(v); } },
   { id: 'loop.monitor', writes: [], args: {}, label: 'MONITOR', when:c=>!!M.looper.monitor || !c.s.loss?.[M.looper.sel]?.on, whyNot:'Use Monitor in Loss Studio', noIcon: 'a toggle: its word', on: () => !!M.looper.monitor,
@@ -327,6 +355,6 @@ C.defs('looper', [
     gen: (c, r) => ({ value: 1 + rnd(r, 16) }), run: (c, a) => { U.looper.bar = Math.max(1, Math.min(999, a.value | 0)); } },
   { id: 'loop.keep', args: { k: 'int?' }, label: 'KEEP LOOP', short: 'KEEP', icon: 'check', needs: c => (c.tr.mode === 4 ? null : ['track.mode', { v: 3 }]),
     when: (c, a) => c.tr.mode === 4 && has(a) && L(a).state !== 'REC', whyNot: 'Choose an AUDIO track first', tip: (c) => 'Put the loop on ' + c.tr.name + ' as a clip, saved with the song', gen: gk,
-    run: (c, a) => Promise.resolve(M.loopKeep(K(a), c.t, (U.looper.bar | 0) - 1)).then(id => { Host.say(id >= 0 ? 'Kept on ' + c.tr.name : 'Not kept'); return null; }) },
+    run: (c, a) => Promise.resolve(M.loopKeep(K(a), c.t, (U.looper.bar | 0) - 1)).then(id => { Host.say(id >= 0 ? msg('deck-kept',{name:c.tr.name}) : msg('deck-failed')); return null; }) },
 ]);
 })();

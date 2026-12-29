@@ -38,7 +38,7 @@ const strung = (/** @type {any} */ c, /** @type {any} */ s) => (!c.s.tapeTable &
 const doing = (/** @type {any} */ c, /** @type {string} */ name, /** @type {any} */ a) => {
   const there = trackOf(c.s, a.t), first = there < 0 && a.t == null && ['add', 'bring'].includes(name), t = first ? c.t : there; if (t < 0 || !c.s.tracks[t]) return { why: NONE() };
   const solo = name === 'add' && (T.kind(a.kind)?.shelf === 'singers' || T.stands.makesSound(a.kind));
-  const cabinet = name === 'add' && ['machine', 'desk'].includes(a.kind);
+  const cabinet = name === 'add' && ['machine', 'desk', 'looper'].includes(a.kind);
   if (c.s.tracks.length + Number(first) + Number(solo) > A.maxTracks()) return { why: msg('tabletop-why-tracks') };
   const s = first ? (solo || cabinet ? T.stands.empty() : bare()) : read(c.s, t), by = { ...a };
   let patch;

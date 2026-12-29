@@ -199,6 +199,7 @@ std::shared_ptr<const Spec> read(const std::string& text) {
             pushed[i] = t["push"][1].str("");
         }
         s.things = std::max(s.things, i + 1);
+        if (std::strcmp(p.kind->id, "looper") == 0) s.deck = i;
         if (std::strcmp(p.kind->id, "tape") == 0) s.tape = i;
     }
     const auto there = [&](int i) { return i >= 0 && i < s.things && s.put[i].kind; };
@@ -1049,6 +1050,12 @@ struct Unit::State {
             }
             if (dozes >> i & 1) {} // (it is still, and nothing comes to it: its ends are silent, as they were cleared)
             else if (Thing* t = w.thing[i]) t->play(w, in[i], out[i], n);
+            else if (i == s.deck) {
+                if (ctx.loopsL) {
+                    std::copy_n(ctx.loopsL + block, n, out[i].l[0]);
+                    std::copy_n(ctx.loopsR + block, n, out[i].r[0]);
+                }
+            }
             else if (k.out && !k.in) { std::copy_n(L, n, out[i].l[0]); std::copy_n(R, n, out[i].r[0]); } // the way in: what the track plays
             else if (k.in && !k.out) for (int x = 0; x < n; ++x) { wireL[x] += in[i].l[0][x]; wireR[x] += in[i].r[0][x]; } // the way out
             float pk = 0;
@@ -1336,6 +1343,7 @@ struct Unit::State {
                 const int at = i + x;
                 const auto* r = w.reel;
                 if (!(audible && band.sounds(at, 1)) && std::fabs(L[at]) + std::fabs(R[at]) < 1e-6f &&
+                    (s.deck < 0 || !c.loopsL || std::fabs(c.loopsL[at]) + std::fabs(c.loopsR[at]) < 1e-6f) &&
                     (!r || std::fabs(r->l[at]) + std::fabs(r->r[at]) < 1e-6f)) continue;
                 if (asleep() && x > 0) m = x;
                 else idle = 0;
