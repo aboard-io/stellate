@@ -452,7 +452,7 @@ interface SfzParsed {
 /** lookup function returned by S88SFZ.index */
 interface SfzFileLookup { (path: string): SfzFile | undefined; flat?: boolean }
 /** bank sample entry accepted by S88SFZ.write */
-interface SfzBankEntry { right?: Float32Array; name?: string; rate: number; data?: Float32Array | null; user?: boolean }
+interface SfzBankEntry { right?: Float32Array | undefined; name?: string; rate: number; data?: Float32Array | null; user?: boolean }
 /** offline engine handle accepted by S88SFZ.capture */
 interface SfzCaptureEngine { call(cmd: string, ...args: unknown[]): unknown; process(n: number): Float32Array[]; free?(): void }
 /** a WAV read here: mono, its loop [start, end) when it has one */

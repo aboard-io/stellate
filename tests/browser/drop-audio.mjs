@@ -14,15 +14,17 @@ try {
   // Notices share one display with the engine's memory and take updates.
   // Observe each actual notice, even if another arrives before the next paint.
   await ev(() => {
-    window.dropNotices = [];
+    /** @type {string[]} */
+    const list = [];
+    Reflect.set(window, 'dropNotices', list);
     new MutationObserver(changes => {
       for (const change of changes) for (const el of change.addedNodes)
-        if (el.matches?.('.say:not(.newer)')) window.dropNotices.push(el.textContent);
+        if (el instanceof Element && el.matches('.say:not(.newer)')) list.push(el.textContent || '');
     }).observe(document.body, { childList:true });
   });
   /** files held over a point, and let go when `go`. The mark's words */
-  const drag = (files, x, y, go = true) => ev(([l, x, y, go]) => { if (go) window.dropNotices.length = 0; const d = new DataTransfer(); for (const [name, type, b] of l) d.items.add(new File([Uint8Array.from(atob(b), c => c.charCodeAt(0))], name, { type })); const el = document.elementFromPoint(x, y), at = { bubbles: true, cancelable: true, clientX: x, clientY: y, dataTransfer: d }; el.dispatchEvent(new DragEvent('dragover', at)); const m = document.querySelector('.dropmark b'), says = m && m.textContent; if (go) el.dispatchEvent(new DragEvent('drop', at)); return says; }, [files.map(([a, t, b]) => [a, t, b.toString('base64')]), x, y, go]);
-  const TONE = ['My tone.wav', 'audio/wav', wav], BAD = ['Broken.mp3', 'audio/mpeg', Buffer.from('no sound at all')], said = re => p.waitForFunction(s => window.dropNotices.some(text => new RegExp(s).test(text)), re, { timeout: 15000 });
+  const drag = (files, x, y, go = true) => ev(([l, x, y, go]) => { const list = Reflect.get(window, 'dropNotices'); if (go && Array.isArray(list)) list.length = 0; const d = new DataTransfer(); for (const [name, type, b] of l) d.items.add(new File([Uint8Array.from(atob(b), c => c.charCodeAt(0))], name, { type })); const el = document.elementFromPoint(x, y), at = { bubbles: true, cancelable: true, clientX: x, clientY: y, dataTransfer: d }; el.dispatchEvent(new DragEvent('dragover', at)); const m = document.querySelector('.dropmark b'), says = m && m.textContent; if (go) el.dispatchEvent(new DragEvent('drop', at)); return says; }, [files.map(([a, t, b]) => [a, t, b.toString('base64')]), x, y, go]);
+  const TONE = ['My tone.wav', 'audio/wav', wav], BAD = ['Broken.mp3', 'audio/mpeg', Buffer.from('no sound at all')], said = re => p.waitForFunction((/** @type {string} */ s) => { const list = Reflect.get(window, 'dropNotices'); return Array.isArray(list) && list.some((/** @type {string} */ text) => new RegExp(s).test(text)); }, re, { timeout: 15000 });
   /** a place of the page: by its row and bar, or the middle of a card of the sound that is open */
   const spot = (t, bar) => ev(([t, bar]) => { const e = document.querySelector(`.surface .track[data-t="${t}"]`); e.scrollIntoView({ block: 'nearest' }); const r = e.getBoundingClientRect(), one = (r.width - 52) / window.S88Surface.page.g.bars(); return [r.left + (bar - 0.5) * one, r.top + r.height / 2]; }, [t, bar]);
   const card = async id => { await ev(i => window.S88Surface.visit(i), id); await p.waitForTimeout(500); return ev(i => {

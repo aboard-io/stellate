@@ -28,15 +28,18 @@ self.onmessage = async e => {
         self.postMessage({ progress: p });
       }
     };
+    /** @type {IDBDatabase | undefined} */
     let db;
-    const readPart = async (id,k) => {
+    const readPart = async (/** @type {number} */ id, /** @type {number} */ k) => {
       db ||= await new Promise((ok,no)=>{
         const r=indexedDB.open('stellate88_takes',1);
         r.onsuccess=()=>ok(r.result);
         r.onerror=()=>no(r.error);
       });
+      const store = db;
+      if (!store) throw Error('Takes database unavailable');
       return new Promise((ok,no)=>{
-        const r=db.transaction('parts').objectStore('parts').get([id,k]);
+        const r=store.transaction('parts').objectStore('parts').get([id,k]);
         r.onsuccess=()=>ok(r.result);
         r.onerror=()=>no(r.error);
       });

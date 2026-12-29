@@ -32,7 +32,7 @@ interface S88AheadHandle {
 interface S88AheadApi {
   SIZE: number; MOST: number;
   wanted(ac: AudioContext, asked: unknown, safari: boolean): boolean;
-  node(ac: AudioContext, o: { files: string[]; program: WebAssembly.Module | null; memory: number; inputs: number; blocks?: number; status?: SharedArrayBuffer }): AudioWorkletNode & { ahead: S88AheadHandle };
+  node(ac: AudioContext, o: { files: string[]; program: WebAssembly.Module | null; memory: number; inputs: number; blocks?: number | undefined; status?: SharedArrayBuffer | undefined }): AudioWorkletNode & { ahead: S88AheadHandle };
 }
 interface S88StatusReader {
   take(words: Int32Array, from?: number): void;
@@ -156,6 +156,78 @@ interface S88TabletopApi {
   kind(id: string): S88BenchKind;
   stands: TableStandsApi;
 }
+interface S88ClipAnalysisResult {
+  hits: number[];
+  tempo?: { bpm: number; down: number; beat?: number; sure?: number } | null;
+}
+interface S88ClipAnalysisApi {
+  onsets(x: Float32Array, rate: number, nov?: unknown, sensitivity?: number): number[];
+  hits(x: Float32Array, rate: number): { at: number; loud: number }[];
+  tempo(x: Float32Array, rate: number, hits: number[], nov?: unknown): { bpm: number; beat: number; down: number; sure: number } | null;
+  novelty(x: Float32Array, rate: number): { all: Float32Array; low: Float32Array; n: number; E: Float32Array[] };
+  all(x: Float32Array, rate: number, sensitivity?: number): S88ClipAnalysisResult;
+}
+interface S88TakesApi {
+  ready(): Promise<void>;
+  picture(id: number): Float32Array | null;
+  PEAK: number;
+  outlined(x: Float32Array, at: number, to: Float32Array): void;
+  read(id: number, fn: (x: Float32Array, at: number) => void | Promise<void>): Promise<void>;
+  part(id: number, k: number): Promise<Float32Array | null>;
+  localPart(id: number, k: number): Promise<Float32Array | null>;
+  stored(id: number): Promise<boolean>;
+  whole(id: number): Promise<Float32Array>;
+  heard(id: number, sensitivity?: number): Promise<{ hits: number[]; tempo?: { bpm: number; down: number; sure: number } }>;
+  inside(G: ClipGeo, hits: number[]): number[];
+  put(id: number, meta: { name?: string; rate?: number; bpm?: number; pack?: number; mono?: number }, frames: number, part: (k: number) => Float32Array | Promise<Float32Array>): Promise<number>;
+  add(meta: { name?: string; rate?: number; bpm?: number; pack?: number; mono?: number }, x: Float32Array): Promise<number>;
+  sync(): Promise<void>;
+  have(ids: number[]): Promise<void>;
+  lost(s: SongData): number[];
+  file(f: File): Promise<number>;
+  open(id: number): Promise<void>;
+  fromFile(f: File): Promise<number>;
+  idsOf(s: SongData): number[];
+  info(id: number): Take | undefined;
+  kept(): Promise<Set<number>>;
+  forget(id: number): Promise<void>;
+  trouble(): string;
+}
+interface S88DawClipsPicture {
+  wave(
+    ctx: CanvasRenderingContext2D,
+    clip: { media: number; gain?: number; fadeIn?: number; fadeOut?: number; curve?: number; rev?: number; from?: number; len?: number; loops?: number },
+    geo: { from: number; len: number; loops: number; at(s: number): number },
+    x0: number,
+    w: number,
+    y0: number,
+    h: number,
+    stepAt: (x: number) => number,
+    px: number,
+    color: string
+  ): void;
+  ready(clip: { media: number }): boolean;
+  watch(fn: () => void): () => void;
+}
+interface S88DawClipsApi {
+  picture: S88DawClipsPicture;
+  draw(...args: unknown[]): void;
+  trimPreview(...args: unknown[]): void;
+  editor(body: HTMLElement, g: object, t: number): void;
+}
+interface S88PerformanceApi {
+  keep(g: object, el: HTMLElement): void;
+  tempoItems(): unknown[];
+  trackItems(g: object, t: number): unknown[];
+  frozen(tr: Track): string;
+  bounce(g: object, t: number, what?: string, k?: number, range?: object | null): void;
+  drawBounce(g: object, box: HTMLElement): void;
+  quick(g: object, t: number, what?: string, k?: number, range?: object | null): Promise<void>;
+}
 interface Window {
   S88Tabletop?: S88TabletopApi;
+  S88Takes: S88TakesApi;
+  S88ClipAnalysis?: S88ClipAnalysisApi;
+  S88DawClips: S88DawClipsApi;
+  S88Performance: S88PerformanceApi;
 }

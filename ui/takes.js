@@ -238,7 +238,7 @@ async function fromFile(f) {
     const header = root.S88Clips.wavSource(await f.slice(0,65536).arrayBuffer(), f.size);
     if (header && header.frames > LONG) {
       const { rate, frames, start, align, decode } = header;
-      return put(0, { name, rate }, frames, async k => {
+      return put(0, { name, rate }, frames, async (/** @type {number} */ k) => {
         const at = start + k * PART * align;
         const bytes = await f.slice(at, at + Math.min(PART, frames - k * PART) * align).arrayBuffer();
         return decode(new DataView(bytes), 0, bytes.byteLength / align);
@@ -259,9 +259,11 @@ async function fromFile(f) {
 
 if (M) {
   const out = M.audioOut; if (out) M.audioOut = async ids => { await have(ids); const l = []; for (const id of ids) { const t = info(id); l.push(...(t && (t.away || web() && t.kind !== 'CUBE') ? [await carried(t)] : await out([id]))); } return l; }; // (a file, an export and a deck are given them too)
-  const decodePcm = (s, bits) => { const u = bytes(s); return bits === 16 ? Float32Array.from(new Int16Array(u.buffer, u.byteOffset, u.byteLength >> 1), v => v / 32768) : new Float32Array(u.buffer, u.byteOffset, u.byteLength >> 2); };
+  const decodePcm = (/** @type {string} */ s, /** @type {number | undefined} */ bits) => { const u = bytes(s); return bits === 16 ? Float32Array.from(new Int16Array(u.buffer, u.byteOffset, u.byteLength >> 1), v => v / 32768) : new Float32Array(u.buffer, u.byteOffset, u.byteLength >> 2); };
   const load = M.audioIn; if (load) M.audioIn = async list => {
-    if (!web()) return load(list);
+    const w = web();
+    if (!w) return load(list);
+    /** @type {Record<number, number>} */
     const map = {};
     for (const m of list || []) {
       if (!m || !m.pcm) continue;
@@ -270,8 +272,8 @@ if (M) {
       const lens = parts.map(s => ((s.length * 3 >> 2) - (s.endsWith('==') ? 2 : s.endsWith('=') ? 1 : 0)) / each);
       const total = lens.reduce((a, n) => a + n, 0);
       let id = 0;
-      if (total > LONG && lens.slice(0, -1).every(n => n === PART)) id = await put(0, { name: m.name, bpm: m.bpm, rate: m.rate, ...(m.pack ? { pack: 1 } : {}), ...(m.mono ? { mono: 1 } : {}) }, total, k => decodePcm(parts[k], m.bits));
-      else for (const [meta, pcm] of M.mediaPuts(m)) if (id >= 0) id = await web().takePut(id, meta, decodePcm(pcm, m.bits));
+      if (total > LONG && lens.slice(0, -1).every(n => n === PART)) id = await put(0, { name: m.name, bpm: m.bpm, rate: m.rate, ...(m.pack ? { pack: 1 } : {}), ...(m.mono ? { mono: 1 } : {}) }, total, (/** @type {number} */ k) => decodePcm(parts[k] || '', m.bits));
+      else for (const [meta, pcm] of M.mediaPuts(m)) if (id >= 0 && w.takePut) id = await w.takePut(id, meta, decodePcm(pcm, m.bits));
       if (id > 0) map[m.id] = id;
     }
     await M.refreshTakes();

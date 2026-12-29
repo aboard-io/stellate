@@ -138,7 +138,7 @@ interface DspLoad { load: number; cap: number; bypassed: number; fits: boolean[]
 
 /** a sample of the library (samples.json, with its audio) */
 interface Sample {
-  right?: Float32Array;
+  right?: Float32Array | undefined;
   name: string; group: string; vel: number; rr: number; cat: string; /** null: not read yet (M.sampleData) */ data: Float32Array | null; rate: number; root: number;
   loop: any; slices: number[] | null; user?: boolean; offset?: number; len?: number; [k: string]: any;
 }

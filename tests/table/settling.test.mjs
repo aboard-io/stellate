@@ -31,10 +31,14 @@ test('a tennis ball rebounds at shorter intervals and comes to rest', async () =
   // attacks through at least the first six flights (> 180 ms apart).
   const untilRest = Math.ceil(Math.log(8 / (981 * fall)) / Math.log(.78));
   assert(hits.length >= 7 && hits.length <= untilRest, 'impacts at ' + hits);
-  near(hits[0], .125 + fall, .01, 'first contact');
+  const firstHit = hits[0];
+  assert.ok(firstHit !== undefined);
+  near(firstHit, .125 + fall, .01, 'first contact');
   let previous = 2 * fall;
   for (let i = 1; i < hits.length; ++i) {
-    const gap = hits[i] - hits[i - 1];
+    const curHit = hits[i], prevHit = hits[i - 1];
+    assert.ok(curHit !== undefined && prevHit !== undefined);
+    const gap = curHit - prevHit;
     assert(gap < previous);
     // Allow for drag and the 5 ms attack windows at both ends.
     near(gap, .78 * previous, .012 + .02 * previous, 'flight ' + i);
@@ -78,7 +82,7 @@ test('two broken grands settle and their wires fade without another landing', as
   assert(pile.bodies.length > 10);
   const torn = () => {
     const w = e.call('tabletopWorn', 0, 0, 0);
-    return w.filter((v, i) => i % 3 === 0 && T.WORN[v] === 'string').length;
+    return w.filter((/** @type {number} */ v, /** @type {number} */ i) => i % 3 === 0 && T.WORN[v] === 'string').length;
   };
   // The frames are asleep, but wires still break in runs. Check the
   // bodies throughout that run, then listen after the last breaks.
@@ -94,8 +98,11 @@ test('two broken grands settle and their wires fade without another landing', as
   assert.deepEqual(impacts(tail, lead), []);
   assert(click(tail) < 0.15, 'tail click');
   const levels = Array.from({ length: 4 }, (_, i) => db(rms(tail, lead * SR + i * SR, lead * SR + (i + 1) * SR)));
-  assert(levels[0] > -60 && levels.at(-1) > -78 && levels[0] - levels.at(-1) > 6, 'decay ' + levels);
-  for (let i = 1; i < levels.length; ++i)
-    assert(levels[i] < levels[i - 1] + 3 && levels[i] > levels[i - 1] - 9, 'decay ' + levels);
+  const l0 = levels[0] ?? -Infinity, lLast = levels.at(-1) ?? -Infinity;
+  assert(l0 > -60 && lLast > -78 && l0 - lLast > 6, 'decay ' + levels);
+  for (let i = 1; i < levels.length; ++i) {
+    const cur = levels[i] ?? -Infinity, prev = levels[i - 1] ?? -Infinity;
+    assert(cur < prev + 3 && cur > prev - 9, 'decay ' + levels);
+  }
   assert.deepEqual(e.status().tabletop.bodies, pile.bodies);
 });

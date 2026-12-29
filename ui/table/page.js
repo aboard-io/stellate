@@ -790,7 +790,7 @@ function mount(el, host) {
   /** @type {TablePanelBtnFn} */
   const tapeButton=(label,sign,go,o={})=>h('button',{type:'button',class:'pl-b '+(o.cls||''),
     title:o.tip,disabled:o.off,'data-k':'tape.'+o.k,'aria-label':o.name||label,
-    'aria-pressed':o.on==null?null:String(!!o.on),onclick:(/** @type {MouseEvent} */ e)=>go(/** @type {HTMLElement} */ (e.currentTarget))},label,sign&&P.icon(sign,16));
+    'aria-pressed':o.on==null?null:String(!!o.on),onclick:(/** @type {MouseEvent} */ e)=>{ if (e.currentTarget instanceof HTMLElement) go(e.currentTarget); }},label,sign&&P.icon(sign,16));
   /** @type {TablePanelSetFn} */
   const tapeSection=(label,...items)=>h('section',{},h('h3',{},label),...items.filter(Boolean));
   const sheet=h('div',{class:'rh-tape-panel pl',hidden:true});
@@ -818,7 +818,8 @@ function mount(el, host) {
     sheet.scrollTop=at;
     const media=M.song.tapeTable?.tape?.media, info=M.takes?.find(t=>t.id===media);
     if(!media || !info?.frames || !root.S88WaveView) return;
-    const wave=/** @type {HTMLCanvasElement} */ (h('canvas',{width:700,height:128,'aria-label':'Stereo tape',role:'img'}));
+    const wave=document.createElement('canvas');
+    wave.width=700; wave.height=128; wave.setAttribute('aria-label','Stereo tape'); wave.setAttribute('role','img');
     buttons.after(wave);
     if(overview?.media!==media) overview={media,job:root.S88WaveView.overview(info.frames,
       (a,b)=>M.call('audioPcm',media,a,b),()=>live&&M.song.tapeTable?.tape?.media===media)};

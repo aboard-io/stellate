@@ -6,8 +6,20 @@
 const fs = require('fs'), path = require('path');
 const R = path.join(__dirname, '../ui/');
 
+/** @param {HeadlessBootOptions} [opts] @returns {HeadlessHarness} */
 function boot(opts = {}) {
-  const errors = [], calls = [], listeners = {}, songsSent = [], winH = {}, elements = [];
+  /** @type {string[]} */
+  const errors = [];
+  /** @type {unknown[][]} */
+  const calls = [];
+  /** @type {Record<string, ((data: unknown) => void)[]>} */
+  const listeners = {};
+  /** @type {unknown[][]} */
+  const songsSent = [];
+  /** @type {Record<string, (e: unknown) => void>} */
+  const winH = {};
+  /** @type {unknown[]} */
+  const elements = [];
   global.location = { hash: opts.hash || '', search: opts.search || '' };
   global.history = { replaceState() {} };
   let rafQ = [], now = 0;
@@ -30,6 +42,7 @@ function boot(opts = {}) {
     }
   };
   // ---------------------------------------------------------------- the fake plugin
+  /** @type {HeadlessSaved} */
   const saved = { songs: new Map(), presets: {} };
   const meta = JSON.parse(fs.readFileSync(R + 'samples.json'));
   // the words (spec 21.x) come from the real engine, as WebAssembly: the dictionary, the rules, the syllables, on the
@@ -62,7 +75,7 @@ function boot(opts = {}) {
       case 'settings': return { follow: true, syncToHost: true, selected: 0, mode: 'PATTERN', rec: false, metro: false, quant: 100, plugin: true, songVersion: 5 };
       case 'getPageSong': return 'null'; // (the host kept no song of the page's)
       case 'getSong': return fs.readFileSync(R + 'songs/river.json', 'utf8');
-      case 'getSamples': return eng && engCall(cmd,[]).some(s=>s.user) ? engCall(cmd,[]) : meta.map((m, i) => ({ index: i, name: m.name, group: m.group, cat: m.cat, vel: m.vel, rr: m.rr, rate: m.rate, root: m.root, loop: m.loop, len: m.len, user: false, slices: null }));
+      case 'getSamples': return eng && engCall(cmd,[]).some((/** @type {{ user?: boolean }} */ s)=>s.user) ? engCall(cmd,[]) : meta.map((m, i) => ({ index: i, name: m.name, group: m.group, cat: m.cat, vel: m.vel, rr: m.rr, rate: m.rate, root: m.root, loop: m.loop, len: m.len, user: false, slices: null }));
       case 'setSong': JSON.parse(args[0]); return true;
       case 'transport': Object.assign(T, args[0] || {}); return true;
       case 'play': T.playing = true; return true;
@@ -106,6 +119,7 @@ function boot(opts = {}) {
       default: if (/^audio|^sungState$|^budget$|^loop|^table/.test(cmd)) return engWords(cmd, args); return true; // (the AUDIO track's takes: the engine's own store, section 44; THE LOOPER's loops, 60)
     }
   };
+  /** @type {HeadlessTransport} */
   const T = { playing: false };
   global.window = global; global.S88_KEEP_CALLS = true;
   global.S88_FROZEN = true; // (a write in a song throws: ui/os/doc/store.js)
@@ -138,6 +152,7 @@ function boot(opts = {}) {
     speechNow: { k: 'AA', word: 'river', f1: 700, f2: 1100, t: 6 }, resample: 0, samplesVersion: 0, songVersion: 0, params: null, tape: Array(256).fill(0.2), tapeSecs: 30 }, H.statusPatch || {}));
 
   const { loadList: OS } = require('../tools/os_files.mjs');
+  /** @type {HeadlessHarness} */
   const H = { errors, calls, saved, T, elements, winH, listeners, origErr };
   H.eng = (cmd, args = []) => engWords(cmd, args);
   H.engAudio = (secs, amp = 0.5, hz = 220, receive = null) => {
@@ -181,22 +196,23 @@ function boot(opts = {}) {
     require(R+'clip-analysis.js');
     require(R+'export-core.js');
     require(R+'export-page.js');
+    /** @type {{ program: WebAssembly.Module; lib: { json: string; buf: Buffer }; tables: { json: string; buf: Buffer }; cards: { name: string; buf: Buffer }[] } | undefined} */
     let roms;
-    const bank = name => ({json:fs.readFileSync(R+name+'.json','utf8'),buf:fs.readFileSync(R+name+'.wav')});
-    H.offlineEngine = async rate => {
+    const bank = (/** @type {string} */ name) => ({json:fs.readFileSync(R+name+'.json','utf8'),buf:fs.readFileSync(R+name+'.wav')});
+    H.offlineEngine = async (/** @type {number} */ rate) => {
       roms ||= {
         program:await WebAssembly.compile(fs.readFileSync(path.resolve(process.env.S88_ENGINE_DIR || R,'s88engine.wasm'))),
         lib:bank('samples'), tables:bank('tables'),
-        cards:fs.readdirSync(R+'cards').filter(f=>/^(vox-ml|singer|player-|ddsp-).*\.bin$/.test(f))
-          .map(f=>({name:f.slice(0,-4),buf:fs.readFileSync(R+'cards/'+f)}))
+        cards:fs.readdirSync(R+'cards').filter((/** @type {string} */ f)=>/^(vox-ml|singer|player-|ddsp-).*\.bin$/.test(f))
+          .map((/** @type {string} */ f)=>({name:f.slice(0,-4),buf:fs.readFileSync(R+'cards/'+f)}))
       };
       return global.S88Export.openEngine(global.S88Engine,roms,rate);
     };
-    A.renderOffline = async job => {
+    A.renderOffline = async (/** @type {{ rate: number; stems?: boolean }} */ job) => {
       const X = global.S88Export;
       return X.result(await X.render(await H.offlineEngine(job.rate),job,{sum:!!job.stems}),job);
     };
-    window.S88Host.use({download(name,bytes,mime) {
+    window.S88Host.use({download(/** @type {string} */ name, /** @type {Uint8Array} */ bytes, /** @type {string} */ mime) {
       saved.exported = { name, base64:Buffer.from(bytes).toString('base64'), mime };
       return true;
     }});

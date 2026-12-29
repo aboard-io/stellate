@@ -163,7 +163,7 @@ const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehear
 const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|pitchBend|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
 let handAt = -Infinity;
 /** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) */
-const ENGINE = ['s88engine.js?v=1178', 'clockin.js?3', 'status.js?1', 'worklet.js?30'];
+const ENGINE = ['s88engine.js?v=1178', 'clockin.js?3', 'status.js?1', 'worklet.js?31'];
 /** @type {WeakSet<BaseAudioContext>} */
 const thin = new WeakSet(); // (the sounds opened whose worklet only copies)
 const aheadOf = (/** @type {any} */ n) => (n ? n.ahead : null);
@@ -765,7 +765,8 @@ function plug(ac) {
     if (started && n === node) void revive();
   };
   n.onprocessorerror = () => stopped(new Error('The engine stopped'));
-  const ready = /** @type {Promise<void>} */ (new Promise(resolve => {
+  /** @type {Promise<void>} */
+  const ready = new Promise(resolve => {
     n.port.onmessage = e => {
       const d = e.data;
       if (d.type === 'result') { const p = pending.get(d.id); if (p) { pending.delete(d.id); const r = d.data || JSON.parse(d.json); if (r?.error && Object.keys(r).length === 1) refused(p.what, r.error); p.done(r); } return; }
@@ -801,7 +802,7 @@ function plug(ac) {
         }
       } else if (d.type === 'midiout' || d.type === 'clockin') { if (midiIO) midiIO.fromWorklet(d); }
     };
-  }));
+  });
   return { node: n, ready: Promise.race([ready, failed]), failed };
 }
 // The worklet failed (an exception out of its process(): the browser stops that node for good, and before this the
@@ -983,17 +984,19 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
       // without padding. Only the last block can be short.
       const channels = buf.numberOfChannels === 2 ? 2 : 1;
       const source = Array.from({length:buf.numberOfChannels}, (_,c)=>buf.getChannelData(c));
+      const ch0 = source[0], ch1 = source[1];
       const block = new Float32Array(8190 * channels);
       const parts = [];
       for (let at=0; at<buf.length; at+=8190) {
         const count = Math.min(8190,buf.length-at);
         for (let i=0; i<count; i++) {
-          if (channels===2) {
-            block[2*i]=source[0][at+i];
-            block[2*i+1]=source[1][at+i];
+          if (channels===2 && ch0 && ch1) {
+            block[2*i]=ch0[at+i]??0;
+            block[2*i+1]=ch1[at+i]??0;
           } else {
-            block[i]=0;
-            for (const data of source) block[i]+=data[at+i]/source.length;
+            let sum = 0;
+            for (const data of source) sum += (data[at+i]??0)/source.length;
+            block[i]=sum;
           }
         }
         parts.push(toBase64(block.subarray(0,count*channels)));
@@ -1376,7 +1379,7 @@ window.S88Web = {
       cardFiles.set(name, c.blob);
       await ask({ type: 'card', name, json: c.json, bytes: c.blob.size });
     };
-    const takePut = (/** @type {number} */ take, /** @type {any} */ meta, /** @type {Float32Array} */ x) => {
+    const takePut = (/** @type {number} */ take, /** @type {object} */ meta, /** @type {Float32Array} */ x) => {
       const data = x.slice();
       return ask({ type: 'takePut', take, meta, data }, [data.buffer]);
     };

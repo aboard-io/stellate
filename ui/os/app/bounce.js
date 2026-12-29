@@ -75,9 +75,9 @@ function plan(c,a,part=false) {
     const rules=A.printRules, n=s.automation.filter(l=>rules.belongs(l,t)&&rules.mixer(l)).length;
     if(s.automation.length+n>64) throw Error('Make room for the mixer automation');
   }
-  if(mute && ids.some(i=>s.tracks[i].bounce)) throw Error('Unbounce the source first');
+  if(mute && ids.some(i=>s.tracks[i]?.bounce)) throw Error('Unbounce the source first');
   if(busy.has(t)) throw Error('This track is already bouncing');
-  const name=String(a.name || comp?.name || (song?s.name:group?s.buses[bus].name:what==='clip'&&clip.name||tr.name.slice(0,17)+' audio') || 'Audio').slice(0,24);
+  const name=String(a.name || comp?.name || (song?s.name:group?s.buses[bus]?.name:what==='clip'&&clip?.name||tr.name.slice(0,17)+' audio') || 'Audio').slice(0,24);
   return {s,t,tr,k,comp,what,to,tap,raw,master,sends,freeze,file,sampler,tail,seconds,from,end,
     group,bus,song,single,ids,mute,replace,add,live,moveLanes,name,clock,format:a.format,rate:a.rate,stems:a.stems};
 }
@@ -89,7 +89,10 @@ function source(p) {
   const isolate=!p.song && (sends||p.master);
   const keep=new Set(ids.flatMap(i=>[i,...E.handsOf(s,i)]));
   const needed=new Set(keep);
-  for(const i of needed) for(const key of A.printRules.keys(s.tracks[i],s,i)) needed.add(key);
+  for(const i of needed) {
+    const dep=s.tracks[i];
+    if(dep) for(const key of A.printRules.keys(dep,s,i)) needed.add(key);
+  }
   // Preserve slot indices, which also seed voices. A direct stem can
   // skip unrelated strips, recordings, returns and the master chain.
   // Warp scheduling is shared between active audio tracks. Leave that
@@ -169,7 +172,7 @@ function install(p,media,delay=0) {
   const mix=live ? rules.mixOf(tr) : {level:100,pan:0,out:p.single && !p.master ? tr.out : 0};
   const busLive=p.group && !p.sends && (p.tap==='postFx'||p.raw);
   const bus=s.buses?.[p.bus];
-  if(busLive) Object.assign(mix,{level:bus.level??100,pan:bus.pan??0,out:bus.out??0,sends:bus.sends||[],sendPre:bus.sendPre||[]});
+  if(busLive && bus) Object.assign(mix,{level:bus.level??100,pan:bus.pan??0,out:bus.out??0,sends:bus.sends||[],sendPre:bus.sendPre||[]});
   const added=E.addTrack(s,{patch:M.patch({filter:0}),...mix,
     ...(live ? { clock:tr.clock } : {}),
     ...(p.sends || (!p.single && !busLive) ? {sends:[],out:0}:{}),
@@ -179,6 +182,7 @@ function install(p,media,delay=0) {
   ops.push(...added);
   if(p.mute) for(const i of new Set(ids.flatMap(j=>[j,...E.handsOf(s,j)]))) {
     const x=s.tracks[i], path=['tracks',i];
+    if(!x) continue;
     if(what==='selection') {
       if(i===t) ops.push(O.set([...path,'bounce'],{media,from,end}));
     } else if(what==='clip' && i===t) {
@@ -207,7 +211,7 @@ function install(p,media,delay=0) {
   }
   return p.single && t+1<n ? ops.concat(E.moveTrack(O.applyAll(s,ops),n,t+1)) : ops;
 }
-/** @param {Plan} p @param {any} [io] @param {(n:number)=>void} [delay] */
+/** @param {Plan} p @param {PrintTakeIo} [io] @param {(n:number)=>void} [delay] */
 function render(p,io=A.printRules.watch?.(p.t),delay=undefined) {
   const {t,from,end}=p;
   return A.printTake(source(p),t,1+from/16,end/16,{
@@ -229,15 +233,18 @@ async function run(c,a) {
     if(!out) throw Error('The render made no sound file');
     if(p.file) return true;
     if(typeof out==='object' && 'sample' in out) {
-      U.sample.sel=M.samples[out.sample].name;
+      const samp=M.samples[out.sample];
+      if(samp) U.sample.sel=samp.name;
       U.sample.cat='USER';
       return out;
     }
     if(typeof out!=='number' || out<1) throw Error('No room for the recording');
-    if(gen!==A.printRules.generation() || s!==M.song && (!p.single || !M.song.tracks[t] ||
-       A.printRules.sourceChanged(s,M.song,t) || (!p.live && !O.equal(s.tracks[t],M.song.tracks[t]))))
+    const nowTrack=M.song.tracks[t];
+    if(gen!==A.printRules.generation() || s!==M.song && (!p.single || !nowTrack ||
+       A.printRules.sourceChanged(s,M.song,t) || (!p.live && !O.equal(s.tracks[t],nowTrack))))
       throw Error('The source changed while bouncing. Try again');
-    return install({...p,s:M.song,tr:M.song.tracks[t]},out,delay);
+    if(!nowTrack) throw Error('The source changed while bouncing. Try again');
+    return install({...p,s:M.song,tr:nowTrack},out,delay);
   } catch(e) {
     if(!io?.signal.aborted) {
       const reason=e instanceof Error?e.message:String(e);
@@ -256,9 +263,10 @@ function restorable(c,a) {
 /** @param {CommandCtx} c @param {CommandArgs} a */
 function restore(c,a) {
   if(!restorable(c,a)) return false;
-  const t=a.t??c.t, s=c.s, media=s.tracks[t].bounce?.media;
+  const t=a.t??c.t, s=c.s, media=s.tracks[t]?.bounce?.media;
   if(!media) return [O.set(['tracks',t,'freeze'],undefined)];
-  const ops=/** @type {Op[]} */ ([]);
+  /** @type {Op[]} */
+  const ops=[];
   let added=-1, moved=-1;
   s.tracks.forEach((tr,i)=>{
     const b=tr.bounce;
@@ -289,25 +297,25 @@ function action(preset) {
     run:(/** @type {CommandCtx} */ c,/** @type {CommandArgs} */ a)=>run(c,preset(c,a)),gen:()=>null,
     writes:['tracks','scenes','sections','automation']};
 }
-A.captureAudio=action((c,a)=>({t:a.t,what:'track',from:(a.bar??0)*16,to:'newTrack'}));
+A.captureAudio=action((_c,a)=>({t:a.t,what:'track',from:(a.bar??0)*16,to:'newTrack'}));
 const track={t:'int?'};
 C.defs('audio',[
   {id:'bounce.run',label:'Bounce',icon:'bake',tip:'Print a clip, selection, track, bus or song. From and end count sixteenths.',
     args:{...track,k:'int?',bus:'int?',what:'str?',tap:'str?',sends:'bool?',tail:'str?',maxTail:'num?',seconds:'num?',bars:'num?',
-      to:'str?',from:'num?',end:'num?',mute:'bool?',name:'str?',format:'str?',rate:'int?',stems:'bool?'},...action((c,a)=>a)},
+      to:'str?',from:'num?',end:'num?',mute:'bool?',name:'str?',format:'str?',rate:'int?',stems:'bool?'},...action((_c,a)=>a)},
   {id:'bounce.unbounce',label:'Unbounce',icon:'undo',tip:'Restore the source of this print.',args:track,writes:['tracks','scenes','automation'],
     when:restorable,whyNot:'Choose a frozen track or a bounce with its source',run:restore,gen:()=>null},
   {id:'clip.consolidate',label:'Consolidate',icon:'bake',args:{...track,from:'num',end:'num',name:'str?'},
     tip:'Join the clips in this range before effects. Keep the originals for Unbounce.',
-    ...action((c,a)=>({...a,what:'selection',tap:'raw',tail:'none',audioOnly:true}))},
+    ...action((_c,a)=>({...a,what:'selection',tap:'raw',tail:'none',audioOnly:true}))},
   {id:'comp.flatten',label:'Flatten comp',icon:'bake',args:{...track,id:'str'},tip:'Render the chosen takes as one clip.',
-    ...action((c,a)=>({...a,comp:a.id,what:'selection',tap:'raw',tail:'none'}))},
+    ...action((_c,a)=>({...a,comp:a.id,what:'selection',tap:'raw',tail:'none'}))},
   {id:'sample.resample',label:'Resample',icon:'rec',args:{from:'num?',end:'num?'},tip:'Keep the mix as a sample. Defaults to the first two bars.',
     ...action((c,a)=>({what:'song',to:'sampler',tail:'none',from:a.from,end:a.end??Math.min(E.songBars(c.s),2)*16}))}
 ]);
 C.defs('track',[
   {id:'track.freeze',label:'Freeze track',icon:'mAUDIO',args:track,tip:'Render the instrument and effects. Keep level, pan and sends live.',
-    ...action((c,a)=>({...a,what:'track',to:'freeze'}))},
+    ...action((_c,a)=>({...a,what:'track',to:'freeze'}))},
   {id:'track.unfreeze',label:'Unfreeze track',icon:'mAUDIO',args:track,tip:'Play the original instrument and effects again.',writes:['tracks'],
     when:(c,a)=>!!c.s.tracks[a.t??c.t]?.freeze,whyNot:'Freeze this track first.',run:(c,a)=>[O.set(['tracks',a.t??c.t,'freeze'],undefined)],gen:()=>({})},
   {id:'track.bounceInPlace',label:'Bounce in place',icon:'mAUDIO',args:{...track,from:'int?',to:'int?'},

@@ -29,6 +29,7 @@ const fake = () => {
   };
 };
 /** the page, at the song, with the ear in it */
+/** @param {import('playwright-core').Page} p */
 async function openTuneEditor(p) {
   await p.locator('.wave-editor:visible,.sung:visible,.sung-none:visible').first().waitFor();
   if(await p.locator('.wave-editor:visible').count()) {

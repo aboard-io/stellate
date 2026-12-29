@@ -60,6 +60,7 @@ interface Buffer extends Uint8Array {
   readFloatLE(offset?: number): number;
   copy(target: Uint8Array, targetStart?: number, sourceStart?: number, sourceEnd?: number): number;
   equals(otherBuffer: Uint8Array): boolean;
+  indexOf(value: string | number | Uint8Array, byteOffset?: number, encoding?: string): number;
   subarray(start?: number, end?: number): Buffer;
 }
 declare const Buffer: {

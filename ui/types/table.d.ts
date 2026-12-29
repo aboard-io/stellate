@@ -1501,11 +1501,35 @@ interface TapePartDrag {
   trail?: Array<[number, number, number]>;
 }
 
+interface WaveSource {
+  readonly frames: number;
+  readonly read: (part: number) => Promise<Float32Array>;
+}
+interface WaveRange {
+  readonly first: number;
+  readonly last: number;
+  readonly reverse: boolean;
+  readonly ink: string;
+  readonly spectrum?: boolean;
+}
 interface WaveOverview {
-  draw(ctx: CanvasRenderingContext2D, range: { first:number; last:number; reverse:boolean; ink:string }, width:number, height:number): void;
+  readonly source: WaveSource;
+  readonly parts: Map<number, Float32Array>;
+  readonly pending: Map<number, Promise<void>>;
+  readonly peaks: Map<number, Int8Array[]>;
+  readonly bands: Map<number, HTMLCanvasElement>;
+  overview: HTMLCanvasElement | null;
+  readonly summarized: Set<number>;
+  remember(k: number, levels: Uint8Array): void;
+  load(k: number, detail: boolean): Promise<void>;
+  sample(f: number, ch?: number): number;
+  crossing(f: number, radius: number): Promise<number>;
+  draw(ctx: CanvasRenderingContext2D, range: WaveRange, width: number, height: number): void;
 }
 interface Window {
   S88WaveView: {
+    new (source: WaveSource): WaveOverview;
+    outline(pair: Float32Array, size: number): Int8Array;
     overview(frames:number, pcm:(start:number,end:number)=>Promise<string>, current:()=>boolean): Promise<WaveOverview | null>;
   };
 }
