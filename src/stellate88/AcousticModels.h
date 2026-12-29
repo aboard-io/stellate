@@ -410,6 +410,7 @@ struct AcousticOrganVoice {
     float gate = 0.f, relEnv = 1.f;
     bool held = true, done = false;
     MiniSvf swellF, chiffF;
+    float contact;
     uint32_t rng = 0x31415927u;
 
     void configureParams(const port::PhysParams& pp) {
@@ -432,7 +433,13 @@ struct AcousticOrganVoice {
         std::memset(this, 0, sizeof(*this));
         id = pp.id;
         vel = std::clamp(pp.vel, 0.05f, 1.f);
-        rng = uint32_t(id * 6133 + int(pp.hz) * 53) | 1u;
+        rng = pp.seed ? pp.seed : uint32_t(id * 6133 + int(pp.hz) * 53) | 1u;
+        if (pp.variation > 0) {
+            contact = pp.variation;
+            // The tonewheels and rotary speaker are already turning at key down.
+            for (double& p : ph) p = .5 + .5 * nextNoise(rng);
+            lesliePh = .5 + .5 * nextNoise(rng);
+        }
         configureParams(pp);
         age = 0.0; gate = 0.f; relEnv = 1.f; done = false;
     }
@@ -507,7 +514,7 @@ struct AcousticOrganVoice {
             // Classic 2nd/3rd harmonic percussion decay + key click
             const float perc = s88m::sin(float(TAU_2PI * ph[id == 48 ? 4 : 3])) * s88m::exp(-float(age) / 0.19f) * (0.25f + 0.75f * p3) * (id == 47 ? 0.58f : 0.38f);
             const float click = nextNoise(rng) * s88m::exp(-float(age) / 0.0022f) * f.p[0] * (0.3f + 1.2f * p4);
-            sum = (sum * 0.28f + perc * 0.42f + click * 0.32f);
+            sum = (sum * 0.28f + perc * 0.42f + click * (.32f + 2.6f * contact));
             const float drv = 1.f + f.p[3] * p2 * 3.2f;
             sum = s88m::tanh(sum * drv) / s88m::tanh(drv);
         }
@@ -515,7 +522,7 @@ struct AcousticOrganVoice {
         // Rotary horn and drum modulation (tonewheel, combo) or gentle cathedral air shimmer
         lesliePh += ((id == 46 ? 0.85 : (1.1 + 5.6 * p6))) * dt;
         if (lesliePh >= 1.0) lesliePh -= 1.0;
-        const float mod = 1.f + f.p[6] * p6 * 0.22f * s88m::sin(float(TAU_2PI * lesliePh));
+        const float mod = 1.f + f.p[6] * p6 * (0.22f + .4f * contact) * s88m::sin(float(TAU_2PI * lesliePh));
 
         float lp, bp, hp;
         swellF.step(sum * gate * relEnv * mod, lp, bp, hp);

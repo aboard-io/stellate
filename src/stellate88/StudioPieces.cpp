@@ -67,7 +67,7 @@ void Studio::lookUp(Snapshot& s) {
         n.used = now;
         if (k >= Pieces::VOX) {
             const auto& registry = pnet::registry();
-            if (n.refused || (k == Pieces::VOX ? registry.vox4.loaded : bool(registry.get(pnet::ROLE_MORPH)))) return;
+            if (n.refused || (k == Pieces::VOX ? registry.vox4().loaded : bool(registry.get(pnet::ROLE_MORPH)))) return;
             if (readAsset) {
                 std::vector<uint8_t> bytes;
                 n.in = readAsset(n.file, bytes) && pnet::registry().loadCard(bytes.data(), bytes.size());
@@ -140,15 +140,17 @@ void Studio::lookUp(Snapshot& s) {
             }
         }
     });
-    // Forget outstanding downloads the new song no longer needs. A late
-    // delivery cannot satisfy (or refuse) a later request for the same file.
-    pieces.out.erase(std::remove_if(pieces.out.begin(), pieces.out.end(), [&](const Piece& p) {
-        if (!p.in && !p.bytes) for (const auto& n : pieces.nets)
-            if (p.file == n.file) return n.used != now;
-        return false;
-    }), pieces.out.end());
+    // A failed ROM stays quiet until it leaves the song. Reselecting
+    // it starts a fresh request, without a retry loop on each publish.
+    for (int k : { Pieces::VOX, Pieces::MORPH })
+        if (pieces.nets[k].used != now) pieces.nets[k].refused = false;
     for (const Sample& m : own) if (m.used >= now && m.lacks()) pieces.want(m.file(), size_t(m.at), m.storedBytes(), now);
     for (const WaveSet& w : bnk.tables->sets) if (w.used >= now && w.lacks()) pieces.want("tables", size_t(w.place), w.storedBytes(), now);
+    // want() has renewed shared requests. Leave explicit command reads
+    // and streaming parts (turn zero) alone. Late IDs no longer match.
+    pieces.out.erase(std::remove_if(pieces.out.begin(), pieces.out.end(), [&](const Piece& p) {
+        return !p.in && p.used && p.used != now;
+    }), pieces.out.end());
     pieces.refused.erase(std::remove_if(pieces.refused.begin(), pieces.refused.end(), [&](const auto& r) { return r.turn != now; }), pieces.refused.end()); // (the song reads it no more)
     for (const Piece& p : pieces.out) if (!p.in) coming += pieceNeed(p); // (their room is kept for them, from the song's effects)
     s.coming = coming;
@@ -191,7 +193,13 @@ void Studio::letGo() {
         Pieces::Net& n = pieces.nets[k];
         if (!n.in || n.used >= oldest) continue;
         n.in = false;
-        if (k == Pieces::VOX) { pnet::registry().vox4 = {}; continue; }
+        if (k == Pieces::VOX) {
+#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
+            pnet::registry().speech.evict();
+#endif
+            continue;
+        }
+        if (readAsset) continue; // native singer cards are decoded lazily and reused
         pieces.cards[k].reset();
     }
 }
@@ -212,11 +220,11 @@ bool Studio::netAgain(const std::string& card) {
     return false;
 }
 
-std::string Studio::need(bool includeCards) {
+std::string Studio::need(bool includePending) {
     if (!streams.empty()) stream();
     std::string s;
     for (Piece& p : pieces.out) {
-        if (p.told && !(includeCards && !p.bytes && p.file.compare(0, 6, "cards/") == 0)) continue;
+        if (p.told && !includePending) continue;
         p.told = true;
         s += (s.empty() ? "[" : ",") + ("[" + std::to_string(p.id) + ",\"" + p.file + "\"," + std::to_string(p.at) + "," + std::to_string(p.bytes) + "]");
     }

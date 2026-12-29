@@ -36,6 +36,13 @@ phrase[0][0] = 10;
 const capped = guess(phrase);
 phrase[0][0] = 10000;
 assert.deepEqual(guess(phrase), capped);
+// Two of three pitches used to launch a fit even when the third
+// disagreed. Repeating the same favourable key cannot break that tie.
+for (const n of [1, 5]) {
+  const split = [...Array(n).fill(note(72,1)), note(48,-2), note(60,-2/3)];
+  assert.equal(guess(split)[0].name, 'rising');
+  assert.equal(guess(split)[0].p, 0);
+}
 const profiles = read('ui/fit-references.js');
 assert.ok(profiles.length < 40000);
 const catalog = {};
@@ -46,9 +53,32 @@ for (const name of ['Recorder', 'Tenor sax', 'Alto sax', 'Banjo']) {
   for (const source of sources) assert.equal(Buffer.from(source, 'base64').length, 129);
 }
 
+const { manifest, LEARN, verifyStudy } = await import('../tools/fit/guess-study.mjs');
+const credits = read('ui/CREDITS.txt');
+assert.deepEqual(manifest.profiles.map(p => [p.name,p.path]), LEARN.map(([n,,p]) => [n,p]));
+const curves = new Set();
+for (const {name,source,index} of manifest.profiles) {
+  const s = manifest.sources.find(s => s.id === source);
+  assert.ok(s?.url && s.license && !/NC/.test(s.license));
+  if (s.license.startsWith('CC BY')) assert.ok(credits.includes(s.credit + ' (' + s.license + ')'));
+  if (index == null) continue;
+  assert.ok(index > 0 && catalog.S88FitReferences[name][index]);
+  curves.add(name + '/' + index);
+}
+assert.equal(curves.size, Object.values(catalog.S88FitReferences).reduce((n,v) => n + v.length - 1, 0));
+for (const id of ['jrhodes3d','saxes-mtg']) {
+  const s = manifest.sources.find(s => s.id === id);
+  assert.equal(s.license, 'CC BY 4.0');
+  assert.match(s.sha256, /^[a-f0-9]{64}$/);
+}
+
 // Reference-only drift must trip the cache check, even with identical worker bytes.
 const scratch = mkdtempSync(join(tmpdir(), 's88-fit-'));
 try {
+  const license = manifest.sources.find(s => s.file).file;
+  mkdirSync(join(scratch,license,'..'), {recursive:true});
+  writeFileSync(join(scratch,license), 'a different edition');
+  assert.throws(() => verifyStudy(scratch), /changed study license/);
   for (const dir of ['tools', 'ui']) mkdirSync(join(scratch, dir));
   const check = join(scratch, 'tools/cache_tags.mjs');
   writeFileSync(check, read('tools/cache_tags.mjs'));

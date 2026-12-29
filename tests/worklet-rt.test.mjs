@@ -171,3 +171,28 @@ test('two fast taps each have a sounding interval after a delayed card', async (
   assert.deepEqual(events[3], [144,64,0]);
   w.tell({ type:'dispose' });
 });
+
+test('restore and GM changes reject the old performance even with the same pending ID', async () => {
+  for (const cmd of ['restoreSong','gmProgram']) {
+    const engine = {...silent(), _s88_call:()=>1, UTF8ToString:()=>'true', _free() {}};
+    const card = [1,'cards/neural9-morph.bin',0,0];
+    let first = true;
+    const w = await worklet({engine, pieces: () => ({
+      need(refresh) {
+        const list = first || refresh ? [card] : [];
+        first = false;
+        return list;
+      },
+      lacked: () => false,
+    })});
+    w.p.str = () => 0;
+    w.p.want();
+    const play = w.ask({type:'call',cmd:'play'});
+    assert.equal(await w.ask({type:'call',cmd,args:[0,12]}),true);
+    assert.equal(w.p.held.length,0);
+    assert.equal(await play,false);
+    assert.equal(w.p.cards.size,1);
+    assert.equal(w.said.filter(m=>m.type==='need').length,1);
+    w.tell({type:'dispose'});
+  }
+});

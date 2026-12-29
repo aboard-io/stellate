@@ -1207,3 +1207,27 @@ The editions that ask for a credit:
   https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/032-1-W-001.krn
 - Nocturne in A flat major, Op. 32 No. 2 (Frédéric Chopin). Andrzej Kubiczek. CC BY 4.0 (The Fryderyk Chopin Institute).
   https://github.com/pl-wnifc/humdrum-chopin-first-editions/blob/95dfb105c1669c72d10b04088566154f12d3dc1c/kern/032-1-W-002.krn
+
+Recording picker
+
+The picker uses averaged measurements of study notes from these collections.
+The measurements are interpolated and quantized. No audio is included in the profiles.
+
+Salamander Grand Piano V3, Alexander Holm (CC BY 3.0)
+  https://github.com/sfzinstruments/SalamanderGrandPiano
+Greg Sullivan, CP80, Wurlitzer EP200 and Pianet T, converted by kinwie (CC BY 3.0)
+  https://github.com/sfzinstruments/GregSullivan.E-Pianos
+jRhodes3d, Jeffrey Learman (CC BY 4.0)
+  https://github.com/sfzinstruments/jlearman.jRhodes3d
+TinySOL, Ircam (CC BY 4.0)
+  https://zenodo.org/records/3685367
+EGFxSet, Hegel Pedroza, Gerardo Meza and Iran R. Roman (CC BY 4.0)
+  https://zenodo.org/records/7044411
+MTG Solo Saxophones, Music Technology Group, converted by kinwie (CC BY 4.0)
+  https://github.com/sfzinstruments/MTG.SoloSax
+D. Smolken, Double Bass (CC0 1.0)
+  https://github.com/sfzinstruments/dsmolken.double-bass
+MTG source packs at https://freesound.org/people/MTG/packs/ include 20251, 20239, 20247 and 20253.
+CC BY 3.0    https://creativecommons.org/licenses/by/3.0/
+CC BY 4.0    https://creativecommons.org/licenses/by/4.0/
+CC0 1.0      https://creativecommons.org/publicdomain/zero/1.0/

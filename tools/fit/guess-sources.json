@@ -1,0 +1,212 @@
+{
+  "notes": "Paths relative to STELLATE_REF. Local collection README.txt files document the source licenses. Index in fit-references.js per instrument, 0 is factory, null means fewer than eight usable notes. MTG uses the Freesound packs 20251, 20239, 20247 and 20253 in the kinwie release.",
+  "sources": [
+    {
+      "id": "salamander",
+      "credit": "Salamander Grand Piano V3, Alexander Holm",
+      "url": "https://github.com/sfzinstruments/SalamanderGrandPiano",
+      "license": "CC BY 3.0"
+    },
+    {
+      "id": "gregsullivan",
+      "credit": "Greg Sullivan, CP80, Wurlitzer EP200 and Pianet T, converted by kinwie",
+      "url": "https://github.com/sfzinstruments/GregSullivan.E-Pianos",
+      "license": "CC BY 3.0"
+    },
+    {
+      "id": "jrhodes3d",
+      "credit": "jRhodes3d, Jeffrey Learman",
+      "url": "https://github.com/sfzinstruments/jlearman.jRhodes3d",
+      "license": "CC BY 4.0",
+      "file": "epianos/rhodes-jrhodes3d/LICENSE",
+      "sha256": "1e17d56c235f74a26f62cbde4383b4d6fecc25dd6e7e52fc890b940482298517"
+    },
+    {
+      "id": "tinysol",
+      "credit": "TinySOL, Ircam",
+      "url": "https://zenodo.org/records/3685367",
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "egfxset",
+      "credit": "EGFxSet, Hegel Pedroza, Gerardo Meza and Iran R. Roman",
+      "url": "https://zenodo.org/records/7044411",
+      "license": "CC BY 4.0"
+    },
+    {
+      "id": "saxes-mtg",
+      "credit": "MTG Solo Saxophones, Music Technology Group, converted by kinwie",
+      "url": "https://github.com/sfzinstruments/MTG.SoloSax",
+      "license": "CC BY 4.0",
+      "file": "flutes-reeds/saxes-mtg/LICENSE",
+      "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+    },
+    {
+      "id": "upright-dsmolken",
+      "credit": "D. Smolken, Double Bass",
+      "url": "https://github.com/sfzinstruments/dsmolken.double-bass",
+      "license": "CC0 1.0",
+      "file": "guitars/upright-dsmolken/LICENSE",
+      "sha256": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
+    },
+    {
+      "id": "steelpan",
+      "credit": "Jeffrey Learman, Steel Drum",
+      "url": "https://github.com/sfzinstruments/jlearman.SteelDrum",
+      "license": "Unlicense"
+    },
+    {
+      "id": "iowa",
+      "credit": "University of Iowa Electronic Music Studios",
+      "url": "https://theremin.music.uiowa.edu/MIS.html",
+      "license": "Iowa MIS, unrestricted use"
+    },
+    {
+      "id": "vcsl",
+      "credit": "Versilian Community Sample Library",
+      "url": "https://github.com/sgossner/VCSL",
+      "license": "CC0 1.0"
+    },
+    {
+      "id": "vsco2",
+      "credit": "Versilian Studios Chamber Orchestra CE",
+      "url": "https://github.com/sgossner/VSCO-2-CE",
+      "license": "CC0 1.0"
+    },
+    {
+      "id": "freepats",
+      "credit": "FreePats",
+      "url": "https://freepats.zenvoid.org/",
+      "license": "CC0 1.0"
+    },
+    {
+      "id": "karoryfer",
+      "credit": "Karoryfer Samples",
+      "url": "https://github.com/sfzinstruments",
+      "license": "CC0 1.0"
+    },
+    {
+      "id": "discordgm",
+      "credit": "Discord SFZ GM Bank",
+      "url": "https://github.com/sfzinstruments/Discord-SFZ-GM-Bank",
+      "license": "CC0 1.0"
+    },
+    {
+      "id": "ganjo",
+      "credit": "Ganjo",
+      "url": "https://github.com/sfzinstruments/ganjo",
+      "license": "CC0 1.0"
+    },
+    {
+      "id": "euterpea",
+      "credit": "Euterpea Studio, Harmonium",
+      "url": "https://github.com/evanyerburgh/euterpea-harmonium",
+      "license": "CC0 1.0"
+    },
+    {
+      "id": "bickford",
+      "credit": "A Sampled Celesta",
+      "url": "https://gitlab.com/echoparallax/a-sampled-celesta",
+      "license": "CC0 1.0"
+    }
+  ],
+  "profiles": [
+    {"name":"Grand piano","path":"keys/grand-salamander/Samples","source":"salamander","index":1},
+    {"name":"Grand piano","path":"keys/grand-vcsl-kawai/Sustains","source":"vcsl","index":2},
+    {"name":"Grand piano","path":"piano-iowa","source":"iowa","index":3},
+    {"name":"Electric grand","path":"epianos/gregsullivan/CP80/Samples","source":"gregsullivan","index":1},
+    {"name":"Upright piano","path":"keys/upright-freepats-kw","source":"freepats","index":1},
+    {"name":"Upright piano","path":"keys/upright-vcsl-knight/Sustains","source":"vcsl","index":2},
+    {"name":"Upright piano","path":"keys/upright-vcsl-yamaha/Sustains","source":"vcsl","index":3},
+    {"name":"Upright piano","path":"keys/upright-vsco2-nr1","source":"vsco2","index":4},
+    {"name":"Upright piano","path":"keys/upright-vsco2-player","source":"vsco2","index":5},
+    {"name":"Tine piano","path":"epianos/rhodes-jrhodes3d","source":"jrhodes3d","index":1},
+    {"name":"Reed piano","path":"epianos/gregsullivan/Wurlitzer EP200/Samples","source":"gregsullivan","index":1},
+    {"name":"Pluck-reed piano","path":"epianos/gregsullivan/Pianet T/Samples","source":"gregsullivan","index":1},
+    {"name":"Harpsichord","path":"keys/harpsichord-vcsl-english/Sustains","source":"vcsl","index":1},
+    {"name":"Harpsichord","path":"keys/harpsichord-vcsl-flemish/Sustains","source":"vcsl","index":2},
+    {"name":"Harpsichord","path":"keys/harpsichord-vcsl-french/Sustains","source":"vcsl","index":3},
+    {"name":"Harpsichord","path":"keys/harpsichord-vcsl-italian/Sustains","source":"vcsl","index":4},
+    {"name":"Harpsichord","path":"keys/harpsichord-vcsl-unk/Sustains","source":"vcsl","index":5},
+    {"name":"Pipe organ","path":"organs/pipeorgan-vcsl","source":"vcsl","index":1},
+    {"name":"Pipe organ","path":"organs/renaissance-organ-vcsl","source":"vcsl","index":2},
+    {"name":"Accordion","path":"organs/accordion-tinysol","source":"tinysol","index":1},
+    {"name":"Accordion","path":"organs/accordion-freepats-hn","source":"freepats","index":2},
+    {"name":"Harmonica","path":"organs/harmonica-hohner-special20-c-vcsl/Sustains","source":"vcsl","index":1},
+    {"name":"Harmonica","path":"organs/harmonica-hohner-special20-f-vcsl/Sustains","source":"vcsl","index":2},
+    {"name":"Harmonica","path":"organs/harmonica-hohner-super64-vcsl/Sustains","source":"vcsl","index":3},
+    {"name":"Harmonium","path":"organs/harmonium-euterpea","source":"euterpea","index":1},
+    {"name":"Nylon guitar","path":"guitars/classical-iowa/dynamics","source":"iowa","index":1},
+    {"name":"Nylon guitar","path":"guitars/classical-freepats","source":"freepats","index":2},
+    {"name":"Steel guitar","path":"guitars/steel-discordgm-martin","source":"discordgm","index":1},
+    {"name":"Electric guitar","path":"guitars/electric-egfxset-clean","source":"egfxset","index":1},
+    {"name":"Electric guitar","path":"guitars/electric-freepats-fsbs-direct","source":"freepats","index":2},
+    {"name":"Electric guitar","path":"guitars/electric-karoryfer-emily/notes","source":"karoryfer","index":3},
+    {"name":"Electric guitar","path":"guitars/electric-karoryfer-black-green/Samples","source":"karoryfer","index":4},
+    {"name":"Electric guitar","path":"guitars/archtop-karoryfer-shiny/Samples/electric","source":"karoryfer","index":5},
+    {"name":"Ukulele","path":"guitars/ukulele-freepats","source":"freepats","index":1},
+    {"name":"Banjo","path":"guitars/ganjo/Common","source":"ganjo","index":1},
+    {"name":"Sitar","path":"guitars/sitar-discordgm","source":"discordgm","index":1},
+    {"name":"Koto","path":"guitars/dantranh-vcsl","source":"vcsl","index":1},
+    {"name":"Harp","path":"guitars/harp-vcsl-concert","source":"vcsl","index":1},
+    {"name":"Harp","path":"guitars/harp-vcsl-folk","source":"vcsl","index":2},
+    {"name":"Upright bass","path":"guitars/upright-dsmolken/pizz","source":"upright-dsmolken","index":1},
+    {"name":"Upright bass","path":"guitars/upright-karoryfer-meatbass/Samples/pizz","source":"karoryfer","index":2},
+    {"name":"Upright bass","path":"strings/doublebass-iowa","source":"iowa","index":3},
+    {"name":"Upright bass","path":"strings/doublebass-vsco2/Pizz","source":"vsco2","index":4},
+    {"name":"Finger bass","path":"guitars/bass-freepats-yr-finger","source":"freepats","index":1},
+    {"name":"Finger bass","path":"guitars/bass-karoryfer-darkblack/Samples/darkblack/reg","source":"karoryfer","index":2},
+    {"name":"Picked bass","path":"guitars/bass-freepats-yr-picked","source":"freepats","index":1},
+    {"name":"Violin","path":"strings/violin-iowa","source":"iowa","index":1},
+    {"name":"Violin","path":"strings/tinysol/Strings/Violin/ordinario","source":"tinysol","index":2},
+    {"name":"Viola","path":"strings/viola-iowa","source":"iowa","index":1},
+    {"name":"Viola","path":"strings/tinysol/Strings/Viola/ordinario","source":"tinysol","index":2},
+    {"name":"Cello","path":"strings/cello-iowa","source":"iowa","index":1},
+    {"name":"Cello","path":"strings/tinysol/Strings/Violoncello/ordinario","source":"tinysol","index":2},
+    {"name":"Cello","path":"strings/cello-karoryfer-bigcat/Samples/sus","source":"karoryfer","index":3},
+    {"name":"Double bass","path":"strings/doublebass-iowa","source":"iowa","index":1},
+    {"name":"Double bass","path":"strings/tinysol/Strings/Contrabass/ordinario","source":"tinysol","index":2},
+    {"name":"Double bass","path":"strings/doublebass-vsco2","source":"vsco2","index":3},
+    {"name":"Double bass","path":"strings/doublebass-karoryfer-meatbass/Samples/arco","source":"karoryfer","index":4},
+    {"name":"Trumpet","path":"winds-iowa","source":"iowa","index":1},
+    {"name":"Trombone","path":"winds-iowa","source":"iowa","index":1},
+    {"name":"French horn","path":"winds-iowa","source":"iowa","index":1},
+    {"name":"Tuba","path":"winds-iowa","source":"iowa","index":1},
+    {"name":"Flute","path":"flutes-reeds/flute-iowa","source":"iowa","index":1},
+    {"name":"Flute","path":"flutes-reeds/altoflute-iowa","source":"iowa","index":2},
+    {"name":"Flute","path":"flutes-reeds/bassflute-iowa","source":"iowa","index":3},
+    {"name":"Piccolo","path":"flutes-reeds/piccolo-vsco2","source":"vsco2","index":null},
+    {"name":"Recorder","path":"flutes-reeds/baroque-alto-recorder-vcsl","source":"vcsl","index":1},
+    {"name":"Recorder","path":"flutes-reeds/baroque-bass-recorder-vcsl","source":"vcsl","index":2},
+    {"name":"Recorder","path":"flutes-reeds/baroque-soprano-recorder-vcsl","source":"vcsl","index":3},
+    {"name":"Recorder","path":"flutes-reeds/baroque-tenor-recorder-vcsl","source":"vcsl","index":4},
+    {"name":"Ocarina","path":"flutes-reeds/ocarina-small-vcsl","source":"vcsl","index":1},
+    {"name":"Ocarina","path":"flutes-reeds/ocarina-typical-vcsl/Sustains","source":"vcsl","index":2},
+    {"name":"Clarinet","path":"flutes-reeds/clarinet-bb-iowa","source":"iowa","index":1},
+    {"name":"Clarinet","path":"flutes-reeds/clarinet-eb-iowa","source":"iowa","index":2},
+    {"name":"Bass clarinet","path":"flutes-reeds/clarinet-bass-iowa","source":"iowa","index":1},
+    {"name":"Oboe","path":"flutes-reeds/oboe-iowa","source":"iowa","index":1},
+    {"name":"Bassoon","path":"flutes-reeds/bassoon-iowa","source":"iowa","index":1},
+    {"name":"Soprano sax","path":"winds-iowa","source":"iowa","index":1},
+    {"name":"Alto sax","path":"winds-iowa","source":"iowa","index":1},
+    {"name":"Tenor sax","path":"flutes-reeds/tenorsax-vcsl","source":"vcsl","index":1},
+    {"name":"Tenor sax","path":"flutes-reeds/saxes-mtg","source":"saxes-mtg","index":2},
+    {"name":"Baritone sax","path":"flutes-reeds/saxes-mtg","source":"saxes-mtg","index":1},
+    {"name":"Marimba","path":"mallets/marimba-iowa","source":"iowa","index":1},
+    {"name":"Marimba","path":"mallets/marimba-vcsl","source":"vcsl","index":2},
+    {"name":"Vibraphone","path":"mallets/vibraphone-iowa","source":"iowa","index":1},
+    {"name":"Vibraphone","path":"mallets/vibraphone-vcsl","source":"vcsl","index":2},
+    {"name":"Xylophone","path":"mallets/xylophone-iowa","source":"iowa","index":1},
+    {"name":"Xylophone","path":"mallets/xylophone-vcsl","source":"vcsl","index":2},
+    {"name":"Glockenspiel","path":"mallets/bells-iowa","source":"iowa","index":null},
+    {"name":"Glockenspiel","path":"mallets/glockenspiel-vcsl","source":"vcsl","index":1},
+    {"name":"Steel pan","path":"drums/steelpan-jlearman","source":"steelpan","index":1},
+    {"name":"Crotales","path":"mallets/crotales-iowa","source":"iowa","index":1},
+    {"name":"Tubular bells","path":"mallets/tubular-bells-1-vcsl","source":"vcsl","index":1},
+    {"name":"Tubular bells","path":"mallets/tubular-bells-2-vcsl","source":"vcsl","index":2},
+    {"name":"Celesta","path":"mallets/celesta-bickford","source":"bickford","index":null},
+    {"name":"Kalimba","path":"drums/kalimba-freepats","source":"freepats","index":1},
+    {"name":"Kalimba","path":"drums/vcsl/kalimba-kenya","source":"vcsl","index":2},
+    {"name":"Kalimba","path":"drums/vcsl/kalimba-tanzania","source":"vcsl","index":3}
+  ]
+}

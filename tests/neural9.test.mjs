@@ -173,38 +173,39 @@ for (const id of ['violin','viola','cello','arcoBass','oboe','englishHorn','bass
 }
 console.log('Model kit voices and acoustic pads survive sharing and produce finite output');
 
-// Exercise the same patch conversion as the browser. The attack is free to
-// move. Find the strongest partial over the following half second, then
-// measure its pitch with a Hann window and a one-cent Goertzel scan.
-function tuning(x, key) {
-  const windowed = Float64Array.from(x.subarray(5760, 29760), (a, i) => a * (1 - Math.cos(2 * Math.PI * i / 24000)));
-  const step = 2 * Math.PI * 440 * 2 ** ((key - 69) / 12) / 48000;
-  function power(h, cents) {
-    const c = 2 * Math.cos(step * h * 2 ** (cents / 1200));
-    let p = 0, q = 0;
-    for (let i = 0; i < windowed.length; ++i) {
-      const f = windowed[i] + c * p - q;
-      q = p;
-      p = f;
-    }
-    return p*p + q*q - c*p*q;
-  }
-  const levels = [1,2,3,4,5].map(h => power(h, 0));
-  const harmonic = levels.indexOf(Math.max(...levels)) + 1;
-  let best = 0, watts = 0;
-  for (let cents = -60; cents <= 60; ++cents) {
-    const v = power(harmonic, cents);
-    if (v > watts) { watts = v; best = cents; }
-  }
-  assert.ok(watts > 1);
-  return best;
+// Find the global maximum before asking which partial it is. A search
+// around expected harmonics alone missed the horn jumping to 691 Hz.
+const {fft} = createRequire(import.meta.url)('../ui/fit-notes.js');
+function dominant(x, key, drawbars) {
+  const n = 65536, re = new Float64Array(n), im = new Float64Array(n);
+  for (let i = 0; i < 24000; i++)
+    re[i] = x[5760+i] * (.5 - .5 * Math.cos(2*Math.PI*i/24000)); // 120–620 ms
+  fft(re, im);
+  const power = i => re[i] ** 2 + im[i] ** 2;
+  let k = 48; // 35 Hz through 12 kHz
+  for (let i = k+1; i < n/4; ++i) if (power(i) > power(k)) k = i;
+  const [a,b,c] = [k-1,k,k+1].map(i => Math.log(power(i)));
+  const hz = (k + .5 * (a-c)/(a-2*b+c)) * 48000/n;
+  const f0 = 440 * 2 ** ((key-69)/12);
+  const unit = drawbars ? .5 : 1; // 16-foot rank
+  const h = Math.round(hz/f0/unit) * unit;
+  return {hz, cents:1200 * Math.log2(hz/(h*f0))};
 }
 const browse = read('browse.js').toString();
 const cook = Function('root', 'M', 'O', browse.slice(browse.indexOf('async function recipeOp'),
   browse.indexOf('async function partHeard')) + ';return recipeOp')(window, window.S88, {clone:structuredClone});
-const models = new Map([['Breathy Concert Flute',180], ['French Horn Section',141],
-  ['Pizzicato Chamber',189], ['Warm Tenor Sax',145], ['Nylon Acoustic Guitar',132]]);
-for (const name of [...models.keys(), 'Pure Shimmer Grain Cloud', 'Tubular Chimes', 'Upright Acoustic Bass', 'Solo Jazz Trumpet']) {
+const models = new Map([
+  ['Tonewheel Drawbars',175], ['Solo Violin Bowed',177], ['Deep Cello Ensemble',178],
+  ['Lush String Section',179], ['French Horn Section',141], ['Steel 12-String Guitar',133],
+  ['Rosewood Marimba',181], ['Motor Vibraphone',182], ['Tubular Chimes',184],
+  ['Pizzicato Chamber',189], ['Warm Tenor Sax',145],
+]);
+const chromatic = new Set([...models.keys(), 'Harpsichord Wire', 'Concert Harp Pluck',
+  'Solo Jazz Trumpet', 'Thumb Kalimba']);
+models.set('Breathy Concert Flute',180);
+models.set('Nylon Acoustic Guitar',132);
+const silence = JSON.stringify({v:5, tracks:[{mode:1, level:0, patch:{algo:11,ops:[]}}]});
+for (const name of new Set([...models.keys(), ...chromatic, 'Pure Shimmer Grain Cloud', 'Upright Acoustic Bass'])) {
   const r = n9Recipes.find(q => q.name === name);
   const op = await cook(r);
   if (models.has(name)) {
@@ -213,13 +214,16 @@ for (const name of [...models.keys(), 'Pure Shimmer Grain Cloud', 'Tubular Chime
     assert.ok(r.morph <= 12);
   }
   const patch = window.S88.patch({ name, algo:11, cut:127, ops:[op] });
-  const song = JSON.stringify({ v:5, tracks:[{patch, midiCh:1, sends:[0,0,0]}] });
+  const song = JSON.stringify({v:5, mix:{monoBass:0,comp:0,tape:0,limiter:0,dither:0},
+    tracks:[{mode:1,level:100,patch}]});
   function render(key, vel) {
     call('allOff');
+    call('setSong', silence);
+    for (let i = 0; i < 4; ++i) e._s88_process(128);
     assert.equal(call('setSong', song), true);
     for (let i = 0; i < 16; ++i) e._s88_process(128);
     call('noteOn', 0, key, vel);
-    const x = new Float32Array(256 * 128);
+    const x = new Float32Array(270 * 128);
     let sum = 0, peak = 0;
     for (let i = 0; i < x.length; i += 128) {
       e._s88_process(128);
@@ -231,15 +235,50 @@ for (const name of [...models.keys(), 'Pure Shimmer Grain Cloud', 'Tubular Chime
     assert.ok(peak > .005 && peak < .95, name + ' peak ' + peak);
     return { x, sum };
   }
-  if (r.variation || name === 'Tubular Chimes') {
-    for (const key of [36, 48, 60, 72, 84]) {
-      const cents = tuning(render(key, 84).x, key);
-      assert.ok(Math.abs(cents) <= 5, name + ' key ' + key + ' cents ' + cents);
+  const horn = name === 'French Horn Section';
+  function checkPitch(key, vel) {
+    const {x,sum} = render(key, vel);
+    const {hz,cents} = dominant(x,key,r.pa === 175);
+    assert.ok(Math.abs(cents) <= 5, name+' '+key+' v'+vel+' '+hz+' Hz '+cents+' cents');
+    if (horn && key === 76) assert.ok(Math.abs(hz-659.255) < 1.91, 'E5 '+hz);
+    return 10 * Math.log10(sum / x.length);
+  }
+  if (chromatic.has(name)) {
+    for (const vel of [84,44,118]) {
+      const levels = Array.from({length:49}, (_,i) => checkPitch(i+36,vel));
+      const spread = Math.max(...levels) - Math.min(...levels);
+      assert.ok(spread <= 3, name+' v'+vel+' spread '+spread+' dB');
+      if (horn) for (let i = 0; i < 6; ++i) checkPitch(76,vel);
     }
+  } else if (r.variation) {
+    for (const key of [36,48,60,72,84]) checkPitch(key,84);
   }
   if (r.variation) {
-    const onset = () => render(60, 84).x.slice(0, 4800);
-    assert.notDeepEqual(onset(), onset(), name + ' repeated attack');
+    const x = render(60,84).x;
+    assert.notDeepEqual(x.slice(0,2880), render(60,84).x.slice(0,2880), name+' repeated first 60 ms');
+    const level = (at, ms) => 10*Math.log10(x.subarray(at*48,(at+ms)*48).reduce((a,v)=>a+v*v,0)/(ms*48));
+    const attack = level(0,60) - level(300,60);
+    if ([178,179,141].includes(r.pa)) assert.ok(attack < -1, name+' section entrance '+attack);
+    if ([133,181,182,184].includes(r.pa)) assert.ok(attack > 1, name+' contact '+attack);
+    if ([175,177,178,179,141].includes(r.pa)) {
+      const held = Array.from({length:12}, (_,i) => level(200+i*40,40));
+      assert.ok(Math.max(...held)-Math.min(...held) > .25, name+' static sustain');
+    }
+    // The mallet's high modes die away first. A uniform fade of a
+    // fixed waveform would have the same decay in both bands.
+    if (r.pa === 181 || r.pa === 182) {
+      function partial(h, ms) {
+        let a = 0, b = 0;
+        for (let i=0; i<4800; ++i) {
+          const w = x[ms*48+i] * (1-Math.cos(2*Math.PI*i/4800));
+          const phase = 2*Math.PI*h*261.626*i/48000;
+          a += w*Math.cos(phase); b += w*Math.sin(phase);
+        }
+        return 10*Math.log10(a*a+b*b);
+      }
+      const decay = h => partial(h,520)-partial(h,40);
+      assert.ok(decay(4) < decay(1)-3, name+' high partial decay');
+    }
   }
   const soft = render(60, 44), loud = render(60, 118);
   const dB = 10 * Math.log10(loud.sum / soft.sum);

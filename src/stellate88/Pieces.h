@@ -26,6 +26,7 @@ struct Piece {
     int id = 0;
     std::string file;
     size_t at = 0, bytes = 0;
+    uint32_t used = 0;
     bool told = false, in = false;  // (asked for; and come)
     std::vector<int16_t> pcm;       // the library's and the wavetables': 16 bits a frame
     std::vector<uint8_t> data;      // a card's
@@ -55,8 +56,11 @@ struct Pieces {
     bool isRefused(const std::string& file, size_t at, uint32_t turn = 0) { for (auto& r : refused) if (r.at == at && r.file == file) { r.turn = std::max(r.turn, turn); return true; } return false; }
     void want(const std::string& file, size_t at, size_t bytes, uint32_t turn = 0) {
         if (isRefused(file, at, turn)) return;
-        for (const Piece& p : out) if (p.at == at && p.bytes == bytes && p.file == file) return;
-        out.emplace_back(); out.back().id = ++ids; out.back().file = file; out.back().at = at; out.back().bytes = bytes;
+        for (Piece& p : out) if (p.at == at && p.bytes == bytes && p.file == file) {
+            p.used = turn;
+            return;
+        }
+        out.emplace_back(); out.back().id = ++ids; out.back().file = file; out.back().at = at; out.back().bytes = bytes; out.back().used = turn;
     }
 };
 

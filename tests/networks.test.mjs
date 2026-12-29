@@ -192,7 +192,7 @@ console.log('Cold start, card inventory, GM, kits, factory instruments, saved fa
 
 // Run the real worklet before either bank has been listed. A slow card
 // cannot time out like an optional sample or let a release pass its attack.
-async function firstNote(delay) {
+async function coldWorklet() {
   const engine = await factory.of(program, {});
   const {worklet} = await import('./worklet-scope.mjs');
   let w;
@@ -200,6 +200,10 @@ async function firstNote(delay) {
   try { w = await worklet({engine,pieces:factory.pieces}); }
   finally { delete globalThis.AudioWorkletProcessor; }
   const send = (cmd,...args) => w.ask({type:'call',cmd,args});
+  return {w, send};
+}
+async function firstNote(delay) {
+  const {w,send} = await coldWorklet();
   assert.equal(await send('setSong',JSON.stringify({v:5,tracks:built(inst)})),true);
   const need = w.said.find(x=>x.type==='need')?.list;
   assert.equal(need?.[0][1],morph);
@@ -277,13 +281,7 @@ for (const core of [9,11]) {
 }
 
 for (const switchAway of [true, false]) {
-  const engine = await factory.of(program, {});
-  const {worklet} = await import('./worklet-scope.mjs');
-  let w;
-  globalThis.AudioWorkletProcessor = class {};
-  try { w = await worklet({engine,pieces:factory.pieces}); }
-  finally { delete globalThis.AudioWorkletProcessor; }
-  const send = (cmd,...args) => w.ask({type:'call',cmd,args});
+  const {w,send} = await coldWorklet();
   const song = JSON.stringify({v:5,tracks:built(inst)});
   await send('setSong',song);
   const [id] = w.said.find(x=>x.type==='need').list[0];
@@ -312,6 +310,75 @@ for (const switchAway of [true, false]) {
   w.tell({type:'dispose'});
 }
 console.log('Card selection, abandoned requests and short taps passed');
+
+const osc = {type:'OSC', level:100};
+const trackOf = op => ({patch:{algo:11, ops:[op]}});
+const songOf = (...tracks) => JSON.stringify({v:5, tracks});
+const plainSong = songOf(trackOf(osc));
+const neural = built(inst)[0], vox = trackOf({type:'VOICE', engine:4, text:'hello', level:100});
+const opPath = ['tracks',0,'patch','ops',0];
+for (const [cmd,tracks,args,retained] of [
+  ['editSong',[neural],[[[opPath,osc]]],0],
+  ['editSong',[neural,neural],[[[opPath,osc]]],1],
+  ['setValues',[vox],[[[[...opPath,'engine'],0]]],0],
+  ['backToOwn',[neural],[],0],
+  ['setSong',[neural],[songOf(neural)],1],
+  ['replaceSong',[neural,vox],[songOf(neural)],1],
+  ['setSong',[neural,trackOf({type:'SAMPLE',sample:0,level:100})],[plainSong],0],
+]) {
+  const {w,send} = await coldWorklet();
+  const sample = tracks[1]?.patch.ops[0].type === 'SAMPLE';
+  if (sample) await w.ask({type:'library', json:banks.lib.json, bytes:banks.lib.buf.length-44});
+  await send('setSong', plainSong);
+  await send('ownSong', plainSong);
+  await send('setSong', songOf(...tracks));
+  assert.equal(w.p.cards.size,tracks.includes(vox) && tracks.includes(neural) ? 2 : 1);
+  if (sample) assert.ok(w.p.due.size > w.p.cards.size);
+  const down = send('noteOn',0,60,100), start = send('play');
+  assert.equal(await send(cmd,...args),true,cmd);
+  assert.equal(w.p.held.length,0,cmd);
+  assert.deepEqual(await Promise.all([down,start]),[false,false]);
+  assert.equal(w.p.due.size,retained,cmd);
+  if (!retained) await w.ask({type:'settled'});
+  w.tell({type:'dispose'});
+}
+for (const [track,file] of [[neural,morph],[vox,voice]]) {
+  const {w,send} = await coldWorklet();
+  const select = async () => {
+    await send('setSong',songOf(track));
+    const [id,path] = w.said.filter(x=>x.type==='need').at(-1).list[0];
+    assert.equal(path,file);
+    return id;
+  };
+  const id = await select();
+  w.tell({type:'pieces',list:[[id,null]]});
+  assert.equal(w.p.due.size,0);
+  await send('setSong',plainSong);
+  assert.notEqual(await select(),id);
+  w.tell({type:'dispose'});
+}
+for (const stop of [true,false]) {
+  const {w,send} = await coldWorklet();
+  await send('setSong',songOf(neural));
+  const [id] = w.p.cards;
+  const taps = [send('noteOn',0,60,100),send('noteOff',0,60),
+    send('noteOn',0,65,100),send('noteOff',0,65)];
+  const done = stop ? send('stop') : w.ask({type:'settled'});
+  w.tell({type:'pieces',list:[[id,Uint8Array.from(readFileSync(join(ui,morph))).buffer]]});
+  await Promise.all(taps);
+  if (stop) assert.equal(w.p.replay.length,0);
+  else {
+    let settled = false;
+    done.then(()=>{ settled = true; });
+    await Promise.resolve();
+    assert.equal(settled,false);
+    w.turn(40);
+  }
+  await done;
+  assert.equal(w.p.replay.length,0);
+  w.tell({type:'dispose'});
+}
+console.log('Patch changes, shared cards, retried cards, sample retirement and transport ordering passed');
 
 // Render through the song tool itself so a deleted card or a case mismatch
 // in its startup list fails before the take can be written.

@@ -22,6 +22,8 @@
 #include "FmVoice.h"
 #include <algorithm>
 #include <array>
+#include <atomic>
+#include <memory>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -643,27 +645,50 @@ struct Vox4Model {
     }
 };
 
-// Shared card registry (loaded once off-audio-thread, read-only from voices)
+// A ROM has one immutable edition per process. Concurrent first loads can
+// race to publish it. Only the winner stays resident until module teardown.
+// Voices need just an acquire load, with no lock or last-owner disposal.
+template<class T> class Rom {
+    std::atomic<const T*> value { nullptr };
+public:
+    ~Rom() { delete get(); }
+    const T* get() const { return value.load(std::memory_order_acquire); }
+    void publish(std::unique_ptr<T> model) {
+        const T* empty = nullptr;
+        if (value.compare_exchange_strong(empty, model.get(), std::memory_order_release))
+            model.release();
+    }
+#if defined(__EMSCRIPTEN__) && !defined(__EMSCRIPTEN_PTHREADS__)
+    // The single worklet owns its own heap and has no concurrent readers.
+    void evict() { delete value.exchange(nullptr); }
+#endif
+};
+
 struct Registry {
-    std::array<Model, ROLE_COUNT> models;
-    Vox4Model vox4;
+    std::array<Rom<Model>, ROLE_COUNT> models;
+    Rom<Vox4Model> speech;
+    const Vox4Model empty{};
 
     bool loadCard(const uint8_t* data, size_t size) {
         if (size >= 40 && std::memcmp(data, "S88VOX4", 7) == 0) {
-            Vox4Model v;
-            if (!v.loadBinary(data, size)) return false;
-            vox4 = std::move(v);
+            auto v = std::make_unique<Vox4Model>();
+            if (!v->loadBinary(data, size)) return false;
+            speech.publish(std::move(v));
             return true;
         }
-        Model m;
-        if (!m.loadBinary(data, size)) return false;
-        if (m.role != 0 && m.role != 4) return false;
-        models[m.role == 4 ? ROLE_MORPH : ROLE_VOX] = std::move(m);
+        auto m = std::make_unique<Model>();
+        if (!m->loadBinary(data, size) || (m->role != 0 && m->role != 4)) return false;
+        const Role role = m->role == 4 ? ROLE_MORPH : ROLE_VOX;
+        models[role].publish(std::move(m));
         return true;
     }
 
+    const Vox4Model& vox4() const {
+        const auto* v = speech.get();
+        return v ? *v : empty;
+    }
     const Model* get(Role r) const {
-        return (r < ROLE_COUNT && models[r].loaded) ? &models[r] : nullptr;
+        return r < ROLE_COUNT ? models[r].get() : nullptr;
     }
 };
 
@@ -799,6 +824,7 @@ struct DdspVoice {
     // Physical Pluck / Stiff-String & Bowed/Flared-Bore Waveguide (Core 5)
     float wgBuf[WG_MASK + 1] = {};
     int wgIdx = 0;
+    double wgLag = 0; // positive for a passively decaying, compensated string
     float wgLp = 0.f, wgApX = 0.f, wgApY = 0.f, wgDcX = 0.f, wgDcY = 0.f;
     // West Coast Vactrol Low-Pass Gate state (Core 8)
     float lpgEnv = 0.f, lpgDecay = 0.9994f, lpgLp1 = 0.f, lpgLp2 = 0.f;
@@ -997,6 +1023,13 @@ struct DdspVoice {
                 const float n = float(int32_t(rng)) / 2147483648.f;
                 lp += (n - lp) * lpK;
                 const int idx = (wgIdx - i) & WG_MASK;
+                if (wgLag > 0) {
+                    // Release a displaced string. A defined corner at the
+                    // pick gives the same initial energy on every key.
+                    const float corner = i < pickOff ? float(i) / float(pickOff) : float(per - i) / float(per - pickOff);
+                    wgBuf[idx] = (.22f + .31f * vel) * (2 * corner - 1 + .19f * lp);
+                    continue;
+                }
                 wgBuf[idx] = std::max(-1.5f, std::min(1.5f, wgBuf[idx] * 0.25f + lp * (0.55f + 0.65f * vel)));
             }
             // Apply pick-position comb notch (authentic acoustic guitar / harp / clav pluck!)
@@ -1621,7 +1654,7 @@ struct DdspVoice {
                 return gSum * 0.78f;
             }
             case 5: { // PLUCK / BOW (Real Fractional-Delay Waveguide String & Bowed Bore)
-                const double delaySamps = std::max(4.0, std::min(double(WG_MASK - 4), sr / std::max(28.0, effF0) - 0.5));
+                const double delaySamps = std::max(4.0, std::min(double(WG_MASK - 4), sr / std::max(28.0, effF0) - (wgLag > 0 ? wgLag : .5)));
                 const int dInt = int(delaySamps);
                 const float frac = float(delaySamps - double(dInt));
                 const float y0 = wgBuf[(wgIdx - dInt) & WG_MASK];
@@ -1645,7 +1678,10 @@ struct DdspVoice {
                     bowExc += bowWave + mu * 0.08f * bowAmt;
                 }
                 const float loss = std::min(0.9992f, 0.9945f + 0.0046f * (1.f - 0.4f * mVal) + 0.0036f * bowAmt);
-                const float next = fastTanh((disp * loss + bowExc) * 1.08f);
+                // A released string cannot supply energy. The driven
+                // loop's 1.08 gain made individual modes grow at random.
+                const float next = wgLag > 0 && bowAmt == 0.f ? disp * loss + bowExc :
+                    fastTanh((disp * loss + bowExc) * 1.08f);
                 wgBuf[wgIdx] = std::isfinite(next) ? next : 0.f;
                 wgIdx = (wgIdx + 1) & WG_MASK;
                 const float dc = next - wgDcX + 0.996f * wgDcY;

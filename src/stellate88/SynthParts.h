@@ -17,6 +17,7 @@
 #include <memory>
 
 namespace s88 {
+namespace kind { struct Model; }
 namespace port {
 
 // ---------------------------------------------------------------- lightweight ADSR helper
@@ -368,6 +369,7 @@ struct OscNoise : Exciter {
 struct PhysSlot {
     float buf[4096];
     alignas(16) unsigned char st[2048];
+    const kind::Model* model = nullptr; // fixed at note-on, including family extensions
     int activeId = -1;
     bool alive = false;
 };
@@ -375,6 +377,7 @@ struct PhysParams {
     int id = -1; // 0..3 Piano, 4..9 Guitar, 10..14 Brass, 15..18 Wind/Sax, 19..30 Drum Circuits
     double hz = 261.63, sr = 48000;
     uint32_t seed = 0;
+    double age = 0;
     float variation = 0;
     float vel = 0.8f;
     bool held = true;
@@ -484,6 +487,7 @@ struct DdspExciter : Exciter {
     // A and B can both be ADD. Keep separate phases and control-rate weights.
     struct PartialBank {
         int program = -1, left = 0;
+        double drive = 0, divisor = 1;
         double phase[32] = {}, ratio[32] = {}, gain[32] = {}, decay[32] = {};
 
         void refresh(int pr, double matter, double width, double brightness, double elapsed, double rateHz) {
@@ -522,7 +526,7 @@ struct DdspExciter : Exciter {
                 // sin((n+1)x+p) = 2 cos(x) sin(nx+p) - sin((n-1)x+p).
                 const double x = phase[0] * pnet::FastLut::TWO_PI;
                 const double twice = 2 * s88m::cos(x);
-                double prev = s88m::sin(pm), cur = s88m::sin(x + pm);
+                double prev = pm == 0 ? 0 : s88m::sin(pm), cur = s88m::sin(x + pm);
                 for (int h = 0; h < 32 && step * (h + 1) < 0.44; ++h) {
                     y += cur * gain[h];
                     const double next = twice * cur - prev;
@@ -628,7 +632,14 @@ struct DdspExciter : Exciter {
                 bank.refresh(pr, mCtrl, uCtrl, brCtrl, age, sr);
             sum = bank.tick(f0 * invSr, extPm * 0.5);
             sum *= 0.42 * (0.65 + 0.45 * (1.0 + dCtrl * 0.5));
-            if (dCtrl > 0.02) sum = s88m::tanh(sum * (1.0 + dCtrl * 1.8)) / s88m::tanh(1.0 + dCtrl * 1.8);
+            if (dCtrl > 0.02) {
+                const double drv = 1.0 + dCtrl * 1.8;
+                if (drv != bank.drive) {
+                    bank.drive = drv;
+                    bank.divisor = s88m::tanh(drv);
+                }
+                sum = s88m::tanh(sum * drv) / bank.divisor;
+            }
         }
         // Rotary / Chamber shimmer
         addLfoPh += (pr <= 2 ? 0.8 : (1.1 + 5.2 * spCtrl)) * invSr;
@@ -668,6 +679,7 @@ struct DdspExciter : Exciter {
         pp.p5 = float(std::clamp(bright, 0.0, 1.0));
         pp.p6 = float(std::clamp(breath, 0.0, 1.0));
         if (variation > 0) {
+            pp.age = age;
             pp.seed = hit;
             pp.variation = float(variation);
             const double swell = s88m::sin(2 * PI * (1.2 + 0.4 * touch) * age)
@@ -729,10 +741,17 @@ struct DdspExciter : Exciter {
         return true;
     }
 
+    // Legacy blends (notably nylon + ADD) hand the release to the
+    // oscillator when the physical model finishes before the envelope.
+    // A physical lead with its shade shut has no such tail.
+    bool physicalLeadOnly() const { return variation > 0 && morph == 0; }
+
     void stepControl(bool snap) {
         const int idA = physIdFor(coreA, program);
         const int idB = physIdFor(coreB, morphTarget);
-        if (idA >= 0 && idB >= 0) return; // pure dual physical models — skip DDSP frame synthesis
+        if (idA >= 0 && idB >= 0) return;
+        if (busIn < .5 && (coreA >= 9.5 || (idA >= 0 && physicalLeadOnly())) &&
+            (idB >= 0 || coreB >= 9.5)) return;
 
         const float midiNorm = float(std::clamp((69.0 + 12.0 * s88m::log2(std::max(20.0, hz) / 440.0) - 24.0) / 72.0, 0.0, 1.0));
         const float ageNorm = float(std::min(1.0, age / 1.5));
@@ -901,6 +920,13 @@ struct DdspExciter : Exciter {
             p.noiseAmp = float(breath * (0.25 + 0.6 * s88m::exp(-age * 10.0)));
             p.noiseHz = float(1800.0 + 4000.0 * bright);
         }
+        // The fractional delay assumed half a sample of filter lag. For
+        // wire and harp measure it from the low-pass and dispersion sections.
+        if ((idA == 55 && cB == 5) || (idB == 58 && cA == 5)) {
+            const double matter = coreParam(5, mCtrlA, mCtrlB);
+            const double low = .22 + .68 * (1 - .55 * matter), ap = .15 + .52 * matter;
+            voice.wgLag = (1 - low) / low + (1 - ap) / (1 + ap);
+        } else voice.wgLag = 0;
         voice.setFrame(p, snap);
         if (snap) {
             if (finalStrike > 0.02f || cA == 4 || cB == 4 || cA == 5 || cB == 5 || cA == 6 || cB == 6 || cA == 8 || cB == 8) {
@@ -1083,12 +1109,12 @@ struct DdspExciter : Exciter {
         if (cB == 10 || cB == 11) {
             const double e = env.tick();
             if (e <= 0) return 0;
-            const double sB = (cB == 10)
+            const double sB = mFrac == 0 ? 0 : (cB == 10)
                 ? tickCoreAdd(addB, morphTarget, matterB, driveB, unisonCtrl, strikeCtrl, bright, breath, extPm)
                 : tickCoreCube(matterB, driveB, unisonCtrl, strikeCtrl, extPm);
             const double sA = (idA >= 0 && physA && br.tick && (!br.done || !br.done(*physA)))
                 ? double(br.tick(*physA)) * physGain(idA)
-                : double(voice.tick(-1.f, excF, hasExtE, pmF)) * drive;
+                : (idA >= 0 && physicalLeadOnly() ? 0.0 : double(voice.tick(-1.f, excF, hasExtE, pmF)) * drive);
             return ((1.0 - mFrac) * sA + mFrac * sB * drive) * e * level;
         }
         const bool voxA = (cA == 7);
@@ -1119,7 +1145,7 @@ struct DdspExciter : Exciter {
 
         if (idA >= 0 && idB >= 0) {
             const bool doneA = !physA || !br.done || br.done(*physA);
-            const bool doneB = !physB || !br.done || br.done(*physB);
+            const bool doneB = mFrac == 0 || !physB || !br.done || br.done(*physB);
             if (doneA && doneB && !hasExtE) return 0;
             const double sA = (!doneA && br.tick) ? double(br.tick(*physA)) * physGain(idA) : 0.0;
             const double sB = (!doneB && br.tick) ? double(br.tick(*physB)) * physGain(idB) : 0.0;

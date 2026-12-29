@@ -32,6 +32,8 @@ if (typeof globalThis.performance === 'undefined') globalThis.performance = /** 
 // Short waits for streaming samples. Cards must finish before the first
 // attack, even on a slow connection. Keep releases behind their attacks.
 const STARTS = /^(play|launchScene|settled)$/, AFTER = /^(stop|locate|transport|queuePattern)$/, WAITS = 2;
+const SONG = /^(setSong|replaceSong|backToOwn|restoreSong)$/;
+const EDIT = /^(editSong|setValues|gmProgram)$/;
 const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|midi|say|allOff|allOffSoft)$/;
 const SWEEPS = 16; // (blocks: how long the engine takes to go, 45 ms)
 // REST (docs/REST.md): after so many seconds of silence with nothing told, the engine is asked whether it would do anything by itself. If not
@@ -434,7 +436,7 @@ class S88Processor extends AudioWorkletProcessor {
     const what = d.type === 'call' ? d.cmd : d.type;
     // A sample can still be in flight after the last card arrives. Keep
     // releases in order with attacks already waiting for that sample.
-    if (((this.cards.size || this.held.length) && HANDS.test(what)) ||
+    if (((this.cards.size || this.held.some(h => HANDS.test(h.cmd || h.type))) && HANDS.test(what)) ||
         (this.due.size && STARTS.test(what)) || (this.held.length && AFTER.test(what))) {
       d.atFrame = currentFrame;
       this.held.push(d);
@@ -442,25 +444,61 @@ class S88Processor extends AudioWorkletProcessor {
     }
     // New live input supersedes the delay. Finish the older events first
     // so an early release cannot strand a scheduled attack.
-    if (this.replay.length && (HANDS.test(what) || what === 'setSong' || what === 'replaceSong')) this.dispatch(Infinity);
+    if (this.replay.length) {
+      if (what === 'stop') this.cancelReplay();
+      else if (HANDS.test(what)) this.dispatch(Infinity);
+      else if (STARTS.test(what) || AFTER.test(what)) {
+        d.atFrame = this.replay[this.replay.length - 1].atFrame;
+        this.replay.push(d);
+        return;
+      }
+    }
     this.handle(d);
     this.want();
   }
 
-  /** what the engine lacks, asked for */
-  want(abandon = false) {
-    const refresh = this.cards.size > 0;
+  // Drop future attacks. Dispatch releases for notes already sounding.
+  cancelReplay() {
+    for (const d of this.replay) {
+      if (d.scheduled && (d.release || /^(allOff|allOffSoft)$/.test(d.cmd))) this.handle(d);
+      if (!d.scheduled && d.id != null) this.port.postMessage({type:'result', id:d.id, json:'false'});
+    }
+    this.replay.length = 0;
+  }
+
+  /** Reconcile by request ID before allowing any deferred commands to run.
+   * @param {string} change
+   * @param {any[]} edits */
+  want(change = '', edits = []) {
+    const refresh = !!change && this.due.size > 0;
     const list = this.pieces && !this.rehearsal ? this.pieces.need(refresh) : [];
+    // Another track can retain this request after the instrument changes.
+    // Parameter edits such as a level slider keep the performance.
+    let abandoned = SONG.test(change) || change === 'gmProgram';
+    if (!abandoned && EDIT.test(change)) abandoned = edits.some(([path]) => {
+      if (path[0] !== 'tracks') return false;
+      if (path.length <= 2) return true;
+      if (path[2] !== 'patch') return false;
+      if (path.length === 3) return true;
+      return path[3] === 'ops' && (path.length <= 5 || ['engine','inst','type'].includes(path[5]));
+    });
     if (refresh) {
-      // The engine reports retained requests with their original IDs.
-      for (const id of this.cards) if (!list.some(p => p[0] === id)) {
-        this.cards.delete(id);
+      const pending = new Set(list.map(p => p[0]));
+      for (const id of this.due) if (!pending.has(id)) {
         this.due.delete(id);
+        this.cards.delete(id);
+        abandoned = true;
       }
     }
-    const fresh = refresh ? list.filter(p => !this.cards.has(p[0])) : list;
+    if (abandoned) {
+      this.cancelReplay();
+      for (const old of this.held) if (old.id != null)
+        this.port.postMessage({ type:'result', id:old.id, json:'false' });
+      this.held.length = 0;
+    }
+    const fresh = refresh ? list.filter(p => !this.due.has(p[0])) : list;
     if (!fresh.length) {
-      if (refresh && !abandon && !this.due.size && this.held.length) this.goOn();
+      if (refresh && !this.due.size && this.again.length) this.goOn();
       return;
     }
     if (!this.due.size) this.until = currentTime + WAITS;
@@ -509,6 +547,7 @@ class S88Processor extends AudioWorkletProcessor {
         if (delay) {
           d.atFrame = currentFrame + delay;
           d.scheduled = true;
+          d.release = up;
           this.replay.push(d);
           if (d.id != null) this.port.postMessage({ type: 'result', id: d.id, json: 'true' });
           continue;
@@ -532,17 +571,7 @@ class S88Processor extends AudioWorkletProcessor {
       const c0 = globalThis.__s88now();
       try { a = this.str(d.cmd); b = this.str(JSON.stringify(d.args || [])); json = m.UTF8ToString(m._s88_call(a, b)); } catch (e) { /** @type {any} */ (globalThis).S88Faults?.post(this.port, e, 'the engine\'s ' + d.cmd); json = JSON.stringify({ told: true, error: d.cmd + ': ' + String(e && /** @type {any} */ (e).message || e) }); }
       m._free(a); m._free(b);
-      if (this.cards.size && json === 'true' && /^(setSong|replaceSong)$/.test(d.cmd)) {
-        const previous = [...this.cards];
-        this.want(true);
-        if (!previous.some(id => this.cards.has(id))) {
-          // An abandoned song must not strike keys or start the new one.
-          for (const old of this.held) if (old.id != null)
-            this.port.postMessage({ type: 'result', id: old.id, json: 'false' });
-          this.held.length = 0;
-          if (!this.due.size && this.again.length) this.goOn();
-        }
-      }
+      if (json === 'true' && (SONG.test(d.cmd) || EDIT.test(d.cmd))) this.want(d.cmd, d.args?.[0]);
       if (this.pieces && this.pieces.lacked() && (d.tries = (d.tries || 0) + 1) < 3) { // (it reads a sound that is not here: given again when that is)
         this.want();
         if (this.due.size) { this.again.push(d); return; }

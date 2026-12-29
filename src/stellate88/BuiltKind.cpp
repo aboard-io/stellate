@@ -3,6 +3,7 @@
 #define S88_BUILT_LIB_TEXT
 #include "Maths.h"
 #include "Built.h"
+#include "BowPlayer.h"
 #include "Performer.h"
 #include "Struck.h"
 #include "Touch.h"
@@ -83,7 +84,26 @@ void fillPhysCtl(const port::PhysParams& pp, Op& op, kind::Ctl& c, int n) {
     c.vel = std::clamp(pp.vel, 0.05f, 1.0f);
     c.held = pp.held;
     c.seed = pp.seed ? pp.seed : (uint32_t(note) * 2654435761u | 1u);
-    if (pp.id >= 0 && pp.id <= 3) {
+    if (pp.variation > 0 && pp.id >= 49 && pp.id <= 51) {
+        op.type = OP_PHYS;
+        c.dice = c.seed;
+        c.clock = pp.age;
+        c.loose = c.player = pp.variation;
+        if (pp.id == 49) {
+            op.wave = 9;
+            c.pos = pp.p1; c.posY = pp.p2; c.posZ = pp.p5;
+            c.handling = pp.p4;
+            c.bowMotion = 1 + .12f * bow::restless(c.seed, 3 * pp.age);
+            c.hz *= s88m::exp2(.45 * bow::rocking(0, c.vel, c.seed, pp.age, float(pp.age), pp.p3, 0) / 1200);
+        } else {
+            op.wave = kind::PHYS_SECTIONS + (pp.id == 50 ? 2 : 0);
+            // Keep the seating and tuning of a desk between strokes.
+            c.dice = uint32_t(note) * 2654435761u | 1u;
+            c.pos = pp.p1; c.posY = pp.p2; c.posZ = pp.p5;
+            op.cons = 100; op.detune = 2; op.damp = pp.p3 * 100;
+            c.grip = .7f + pp.p4;
+        }
+    } else if (pp.id >= 0 && pp.id <= 3) {
         op.type = OP_PIANO; op.wave = 0; c.soft = pp.id == 1 ? 1.f : 0.f; op.vel = 0; op.dens = 50; op.detune = 12;
         c.pos = pp.p1; c.posY = pp.p2; c.posZ = pp.p5;
         op.damp = pp.p3 * 100.f; op.snap = pp.p4 * 100.f; op.sub = (1.f - pp.p6) * 100.f;
@@ -91,8 +111,18 @@ void fillPhysCtl(const port::PhysParams& pp, Op& op, kind::Ctl& c, int n) {
         op.type = OP_PHYS; op.wave = pp.id == 61 ? kind::PHYS_PIZZ : pp.id == 62 ? 3 : 17;
         c.pos = pp.p1; c.posY = pp.p2; c.posZ = pp.p5;
         op.damp = pp.p3 * 100.f; op.snap = pp.p4 * 100.f; op.cons = 100;
+        if (pp.id == 61 && pp.variation > 0) {
+            c.seed = uint32_t(note) * 2654435761u | 1u;
+            // A small change in bite, keeping the pluck point clear of
+            // the phase reversal where the other strings cancel it.
+            c.pos += .024f * bow::restless(pp.seed, 0);
+        }
         op.dens = 50; op.detune = 12 - 8 * pp.variation; op.breath = pp.p6 * 100.f;
     } else if ((pp.id >= 4 && pp.id <= 9) || (pp.id >= 58 && pp.id <= 60)) {
+        c.doubleCourse = pp.id == 5 && pp.variation > 0;
+        c.player = c.loose = pp.variation;
+        c.dice = c.seed;
+        if (c.doubleCourse) c.seed = uint32_t(note) * 2654435761u | 1u;
         static constexpr int plucks[] = {6, 12, 9};
         op.type = OP_GUITAR; op.wave = pp.id >= 58 ? plucks[pp.id - 58] : pp.id - 4; op.vel = 0; op.dens = 50;
         c.pos = pp.p1; c.posY = pp.p2; c.posZ = pp.p5;
@@ -100,6 +130,19 @@ void fillPhysCtl(const port::PhysParams& pp, Op& op, kind::Ctl& c, int n) {
     } else if (pp.id >= 10 && pp.id <= 14) {
         op.type = OP_BRASS; op.wave = pp.id - 10;
         c.pos = 0.44f + 0.56f * pp.p1; c.posY = pp.p2;
+        if (pp.id == 13 && pp.variation > 0) {
+            c.touch = pp.variation;
+            // Keep the upper slots centred, without a half valve or lip bend.
+            c.posY = .5f;
+            c.dice = c.seed;
+            c.sectionRate = true;
+            op.sub = 67; // lead and two other horns
+            c.seed = uint32_t(note) * 2654435761u | 1u;
+        }
+        if (pp.id == 10 && pp.variation > 0 && note >= 72) {
+            c.posY = .5f;
+            c.pos = std::min(.72f, c.pos);
+        }
         // Half-valve mixes the adjacent fingering into every note.
         c.posZ = pp.variation > 0 ? 0.f : 0.5f;
         op.damp = pp.p3 * 100.f; op.cons = pp.p4 * 100.f; op.snap = pp.p5 * 100.f; op.breath = pp.p6 * 100.f;
@@ -108,12 +151,24 @@ void fillPhysCtl(const port::PhysParams& pp, Op& op, kind::Ctl& c, int n) {
         c.pos = pp.p1; c.posZ = pp.p2; c.posY = pp.p5;
         op.damp = pp.p3 * 100.f; op.snap = pp.p4 * 100.f; op.cons = pp.id == 45 ? 0.f : pp.p6 * 100.f;
     } else if (pp.id >= 53 && pp.id <= 57) {
+        if (pp.variation > 0) {
+            c.tunedBars = true;
+            c.touch = c.loose = pp.variation;
+            c.dice = c.seed;
+            if (pp.id == 56) {
+                c.seed = uint32_t(note) * 2654435761u | 1u;
+                c.loose *= .3f;
+                c.pairs = .08f; // slightly split bending modes
+            }
+        }
         static constexpr int struckKeys[] = {6, 7, 4, 12, 14};
         op.type = OP_STRUCK; op.vel = 0; op.wave = struckKeys[pp.id - 53];
         c.pos = pp.p5; c.posY = pp.p1; c.posZ = pp.p2;
         op.damp = pp.p3 * 100.f; op.snap = pp.p4 * 100.f; op.cons = pp.id == 54 ? pp.p6 * 100.f : 0.f;
     } else {
         op.type = OP_WIND; op.wave = pp.id - 15;
+        // Below the tenor's bottom Bb use the next bore in the family.
+        if (pp.id == 17 && pp.variation > 0 && note < 44) op.wave = 3;
         c.pos = 0.44f + 0.54f * pp.p1; c.posY = pp.p2; c.posZ = pp.p5;
         op.damp = pp.p3 * 100.f; op.cons = pp.p4 * 100.f; op.breath = pp.p6 * 45.f; op.snap = pp.p6 * 25.f;
     }
@@ -146,6 +201,18 @@ struck::Play kitPlay(const port::PhysParams& pp) {
     return p;
 }
 void physStart(port::PhysSlot& slot, const port::PhysParams& pp) {
+    slot.model = physModelOf(pp.id);
+    if (pp.variation > 0) {
+        // Keep legacy oscillator programs intact on saved patches.
+        switch (pp.id) {
+        case 49: slot.model = &kind::VIOLIN; break;
+        case 50: slot.model = &kind::SECTION_MODELS[2]; break;
+        case 51: slot.model = &kind::SECTION_MODELS[0]; break;
+        case 17:
+            if (pp.hz < 440 * s88m::exp2((43.5 - 69) / 12)) slot.model = &kind::SAX_BARITONE;
+            break;
+        }
+    }
     if (const struck::Skin* s = kitSkin(pp.id)) {
         struck::start(slot.buf, *s, kitPlay(pp));
         slot.activeId = pp.id;
@@ -166,7 +233,7 @@ void physStart(port::PhysSlot& slot, const port::PhysParams& pp) {
         slot.alive = true;
         return;
     }
-    if (pp.id >= 49 && pp.id <= 51) {
+    if (!slot.model && pp.id >= 49 && pp.id <= 51) {
         std::memset(slot.st, 0, sizeof slot.st);
         reinterpret_cast<acoustic::AcousticBowedVoice*>(slot.st)->start(pp);
         slot.activeId = pp.id;
@@ -191,7 +258,7 @@ void physStart(port::PhysSlot& slot, const port::PhysParams& pp) {
         slot.alive = true;
         return;
     }
-    const kind::Model* m = physModelOf(pp.id);
+    const kind::Model* m = slot.model;
     if (!m) { slot.alive = false; slot.activeId = -1; return; }
     std::memset(slot.buf, 0, sizeof slot.buf);
     std::memset(slot.st, 0, sizeof slot.st);
@@ -206,14 +273,14 @@ void physBlock(port::PhysSlot& slot, const port::PhysParams& pp, int n) {
     if (const struck::Skin* s = kitSkin(slot.activeId)) { struck::control(slot.buf, *s, kitPlay(pp)); return; }
     if (slot.activeId >= 31 && slot.activeId <= 42) { reinterpret_cast<acoustic::AcousticDrumVoice*>(slot.st)->block(pp, n); return; }
     if (slot.activeId >= 46 && slot.activeId <= 48) { reinterpret_cast<acoustic::AcousticOrganVoice*>(slot.st)->block(pp, n); return; }
-    if (slot.activeId >= 49 && slot.activeId <= 51) { reinterpret_cast<acoustic::AcousticBowedVoice*>(slot.st)->block(pp, n); return; }
+    if (!slot.model && slot.activeId >= 49 && slot.activeId <= 51) { reinterpret_cast<acoustic::AcousticBowedVoice*>(slot.st)->block(pp, n); return; }
     if (slot.activeId == 52) { reinterpret_cast<acoustic::AcousticFluteMalletVoice*>(slot.st)->block(pp, n); return; }
     if (slot.activeId >= 19 && slot.activeId <= 30) {
         DrumWrap* w = reinterpret_cast<DrumWrap*>(slot.st);
         fillDrumParams(pp, w->dp);
         return;
     }
-    const kind::Model* m = physModelOf(slot.activeId);
+    const kind::Model* m = slot.model;
     if (!m || !m->block) return;
     Op op; kind::Ctl c;
     fillPhysCtl(pp, op, c, n);
@@ -224,14 +291,14 @@ float physTick(port::PhysSlot& slot) {
     if (kitSkin(slot.activeId)) return struck::tick(slot.buf);
     if (slot.activeId >= 31 && slot.activeId <= 42) { const float y = reinterpret_cast<acoustic::AcousticDrumVoice*>(slot.st)->tick(); return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f; }
     if (slot.activeId >= 46 && slot.activeId <= 48) { const float y = reinterpret_cast<acoustic::AcousticOrganVoice*>(slot.st)->tick(); return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f; }
-    if (slot.activeId >= 49 && slot.activeId <= 51) { const float y = reinterpret_cast<acoustic::AcousticBowedVoice*>(slot.st)->tick(); return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f; }
+    if (!slot.model && slot.activeId >= 49 && slot.activeId <= 51) { const float y = reinterpret_cast<acoustic::AcousticBowedVoice*>(slot.st)->tick(); return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f; }
     if (slot.activeId == 52) { const float y = reinterpret_cast<acoustic::AcousticFluteMalletVoice*>(slot.st)->tick(); return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f; }
     if (slot.activeId >= 19 && slot.activeId <= 30) {
         DrumWrap* w = reinterpret_cast<DrumWrap*>(slot.st);
         const float y = drumSample(w->st, w->dp, 0.f);
         return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f;
     }
-    const kind::Model* m = physModelOf(slot.activeId);
+    const kind::Model* m = slot.model;
     if (!m || !m->tick) return 0.f;
     const float y = m->tick({ slot.buf, slot.st }, 0.f);
     return std::isfinite(y) ? kind::clip(y, -4.f, 4.f) : 0.f;
@@ -241,13 +308,13 @@ bool physDone(port::PhysSlot& slot) {
     if (kitSkin(slot.activeId)) return struck::done(slot.buf);
     if (slot.activeId >= 31 && slot.activeId <= 42) return reinterpret_cast<const acoustic::AcousticDrumVoice*>(slot.st)->done;
     if (slot.activeId >= 46 && slot.activeId <= 48) return reinterpret_cast<const acoustic::AcousticOrganVoice*>(slot.st)->done;
-    if (slot.activeId >= 49 && slot.activeId <= 51) return reinterpret_cast<const acoustic::AcousticBowedVoice*>(slot.st)->done;
+    if (!slot.model && slot.activeId >= 49 && slot.activeId <= 51) return reinterpret_cast<const acoustic::AcousticBowedVoice*>(slot.st)->done;
     if (slot.activeId == 52) return reinterpret_cast<const acoustic::AcousticFluteMalletVoice*>(slot.st)->done;
     if (slot.activeId >= 19 && slot.activeId <= 30) {
         const DrumWrap* w = reinterpret_cast<const DrumWrap*>(slot.st);
         return w->st.done;
     }
-    const kind::Model* m = physModelOf(slot.activeId);
+    const kind::Model* m = slot.model;
     if (!m) return true;
     return m->done ? m->done({ slot.buf, slot.st }) : false;
 }

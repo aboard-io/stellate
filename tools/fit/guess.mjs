@@ -5,12 +5,13 @@ import { catalog, port } from '../../tests/model-recording.mjs';
 import job from '../../ui/fit-job.js';
 import notes from '../../ui/fit-notes.js';
 import features from '../../ui/fit-guess.js';
-import { LEARN, measure } from './guess-study.mjs';
+import { LEARN, measure, verifyStudy, manifest } from './guess-study.mjs';
 
 globalThis.window = globalThis;
 await import('../../ui/kit/keybed.js');
 await import('../../ui/kit/model-shapes.js');
 
+verifyStudy();
 const worker = port();
 async function factory(model) {
   const [lo, hi] = S88ModelShapes.of(model.op)?.k || [33, 88];
@@ -49,8 +50,10 @@ function pack(rows) {
 
 const refs = {};
 for (const model of catalog) refs[model.name] = [pack(await factory(model))];
-for (const source of LEARN) {
+for (const [i, source] of LEARN.entries()) {
   const rows = measure(source);
+  if (manifest.profiles[i].index !== (rows.length >= 8 ? refs[source[0]].length : null))
+    throw Error('Update guess-sources.json for ' + source[2]);
   if (rows.length >= 8) refs[source[0]].push(pack(rows));
 }
 writeFileSync(new URL('../../ui/fit-references.js', import.meta.url),

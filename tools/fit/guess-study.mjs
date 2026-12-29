@@ -1,6 +1,7 @@
 // Study notes read in place. Only averaged measurements enter the picker.
 import { execFileSync } from 'node:child_process';
-import { readdirSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import notes from '../../ui/fit-notes.js';
 import features from '../../ui/fit-guess.js';
@@ -40,6 +41,21 @@ export const LEARN = [
 ];
 
 const root = process.env.STELLATE_REF || new URL('../../../stellate-ref/', import.meta.url).pathname;
+export const manifest = JSON.parse(readFileSync(new URL('./guess-sources.json', import.meta.url), 'utf8'));
+
+// Check the actual local editions before measuring. Some older copies
+// of the same instruments have different redistribution terms.
+export function verifyStudy(dir = root) {
+  for (const { file, sha256 } of manifest.sources) {
+    if (file && createHash('sha256').update(readFileSync(join(dir, file))).digest('hex') !== sha256)
+      throw Error('Review changed study license in ' + file);
+  }
+  for (const [i, [name,, path]] of LEARN.entries()) {
+    const p = manifest.profiles[i];
+    if (p?.name !== name || p.path !== path || !manifest.sources.some(s => s.id === p.source))
+      throw Error('Missing study provenance for ' + path);
+  }
+}
 function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap(e => {
     const path = join(dir, e.name);

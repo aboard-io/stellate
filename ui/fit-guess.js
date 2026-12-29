@@ -160,9 +160,15 @@ function guess(heard, allowed = null) {
     return { name, error, p: 0 };
   }).sort((a,b) => a.error - b.error);
   const [first, next] = scores;
-  const keys = new Set(notes.map(note => Math.round(note[86] * 18)));
+  // Repeated pitches aren't independent evidence. Require agreement
+  // across registers even if one easy note was played many times.
+  const keys = new Map();
+  notes.forEach((note, i) => {
+    const k = Math.round(note[86] * 18);
+    keys.set(k, (keys.get(k) || 0) + (votes[i].name === first.name ? 1 : -1));
+  });
   if (keys.size >= 3 && next?.error > 0 && first.error <= 72 && first.error <= 0.85 * next.error &&
-      votes.filter(q => q.name === first.name).length >= notes.length / 2) first.p = 0.8;
+      [...keys.values()].filter(n => n > 0).length >= .75 * keys.size) first.p = 0.8;
   return allowed ? scores.filter(q => allowed.includes(q.name)) : scores;
 }
 const api = { hear, guess };

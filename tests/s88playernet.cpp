@@ -11,6 +11,7 @@
 #include <cmath>
 #include <cstdio>
 #include <fstream>
+#include <thread>
 #include <string>
 #include <vector>
 
@@ -28,16 +29,38 @@ int main() {
         studio.prepare(48000, 128);
         int reads = 0;
         studio.readAsset = [&](const std::string& path, std::vector<uint8_t>& bytes) {
-            assert(path == "cards/vox-ml.bin");
+            assert(path == "cards/vox-ml.bin" || path == "cards/neural9-morph.bin");
             ++reads;
             bytes = readFile("ui/" + path);
             return true;
         };
         const std::string song = R"({"v":5,"tracks":[{"patch":{"algo":11,"ops":[{"type":"VOICE","engine":4,"level":100}]}}]})";
-        assert(!pnet::registry().vox4.loaded);
+        assert(!pnet::registry().vox4().loaded);
         assert(studio.setSong(song));
-        assert(pnet::registry().vox4.loaded && reads == 1);
+        assert(pnet::registry().vox4().loaded && reads == 1);
+        const auto* loaded = &pnet::registry().vox4();
+        const std::string bare = R"({"v":5,"tracks":[{"patch":{"algo":11,"ops":[{"type":"OSC"}]}}]})";
+        const std::string morph = R"({"v":5,"tracks":[{"patch":{"algo":11,"ops":[{"type":"BUILT","inst":{"parts":[{"id":"o","kind":"ddsp","set":{"program":40}},{"id":"b","kind":"bus"}],"joins":[{"excite":"o","on":"b"}],"play":{"exciters":["o"]}}}]}}]})";
+        assert(studio.setSong(bare));
         assert(studio.setSong(song) && reads == 1);
+        assert(studio.setSong(morph) && reads == 2);
+        const auto* model = pnet::registry().get(pnet::ROLE_MORPH);
+        assert(model);
+        // A second host loading both ROMs while a voice retains the originals.
+        std::thread writer([] {
+            for (const char* path : {"ui/cards/vox-ml.bin", "ui/cards/neural9-morph.bin"}) {
+                auto bytes = readFile(path);
+                assert(pnet::registry().loadCard(bytes.data(), bytes.size()));
+            }
+        });
+        for (int i = 0; i < 4; ++i) {
+            assert(studio.setSong(bare) && studio.setSong(song) && studio.setSong(morph));
+            assert(loaded->loaded && loaded == &pnet::registry().vox4());
+            assert(model == pnet::registry().get(pnet::ROLE_MORPH));
+        }
+        writer.join();
+        assert(reads == 2 && model == pnet::registry().get(pnet::ROLE_MORPH));
+        assert(loaded == &pnet::registry().vox4() && loaded->loaded);
     }
     // 1. Load every S88PNET1 int8 ROM cards and verify headers + zero-NaN deterministic 100 Hz inference
     std::vector<std::string> files = {
@@ -50,7 +73,7 @@ int main() {
         const bool ok = pnet::registry().loadCard(bytes.data(), bytes.size());
         assert(ok && "failed to load PlayerNet card");
         if (r == pnet::ROLE_VOX) { // (the voice's card is an S88VOX4: a phrase encoder and a decoder of its own)
-            const auto& v = pnet::registry().vox4;
+            const auto& v = pnet::registry().vox4();
             assert(v.loaded && v.rateHz == 100 && v.nHBands == 36 && v.nNBands == 12 && v.outDim <= pnet::MAX_OUT);
             std::printf("ok  card %-24s (%4.1f KB, bands=%d+%d speakers=%d)\n", files[size_t(r)].c_str(), double(bytes.size()) / 1024.0, v.nHBands, v.nNBands, v.nSpk);
             continue;

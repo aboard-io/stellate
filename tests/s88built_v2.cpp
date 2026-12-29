@@ -79,6 +79,31 @@ int main(int argc, char** argv) {
         bank.refresh(9, .5, 0, .5, 0, 48000);
         assert(bank.ratio[31] == 32);
         assert(ddsp->addB.left == 0);
+        // A horn with the second slot shut must never run either the
+        // oscillator frame synthesis or the additive recurrence.
+        ddsp->coreA = 0; ddsp->program = 141;
+        ddsp->coreB = 10; ddsp->morphTarget = 7;
+        ddsp->morph = 0; ddsp->variation = .62;
+        ddsp->prepare(48000);
+        ddsp->tune(659.26);
+        ddsp->voice.f0Tgt = -1.f;
+        ddsp->on(.8);
+        for (int i = 0; i < 2048; ++i) ddsp->effortNow();
+        assert(ddsp->voice.f0Tgt == -1.f && ddsp->addB.left == 0);
+        ddsp->morph = .1;
+        ddsp->effortNow();
+        assert(ddsp->addB.left == 127);
+
+        // Nylon hands its release to the oscillator once the string dies.
+        // Skipping its control frames changes only the long tail.
+        ddsp->program = 132;
+        ddsp->variation = 0;
+        ddsp->morph = 7. / 127;
+        ddsp->prepare(48000);
+        ddsp->tune(261.63);
+        ddsp->voice.f0Tgt = -1.f;
+        ddsp->on(.8);
+        assert(ddsp->voice.f0Tgt > 0);
     }
     loadPnetCards();
 
