@@ -2800,6 +2800,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     if (!notesOnly) lagMeters(n);
     hush(n);
     sampleClock += uint64_t(n);
+    publishedClock.store(sampleClock, std::memory_order_relaxed);
 
     // status
     const float decay = s88m::pow(0.85f, float(n) / 2048);

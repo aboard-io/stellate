@@ -244,7 +244,7 @@ void registerPhysBridge() {
 
 double estimateNs(const inst::Instrument& I) { return inst::estimateNs(I); }
 
-const Checked& check(const std::string& json) {
+Checked check(const std::string& json) {
     static std::mutex mu;
     static std::map<std::string, Checked> seen;
     const std::lock_guard<std::mutex> lock(mu);

@@ -233,9 +233,17 @@ void refreshLayers(Track& tr) {
         if (Ls.empty()) continue;
         const Patch& P = tr.sound(g);
         for (OpLayer& L : Ls) {
+            // The lifted operator is OFF in P. Only its layer was provisioned.
+            auto& op = L.patch.ops[size_t(L.op)];
+            auto pool = std::move(op.built);
+            const int mask = op.builtVoxMask;
             L.patch = P; // (the same strings each time: no allocation once built)
             for (int k = 0; k < numOps; ++k) L.patch.ops[size_t(k)].type = k == L.op ? L.type : OP_OFF;
-            L.patch.ops[size_t(L.op)].sync = L.patch.ops[size_t(L.op)].ring = 0; // (alone: nothing to sync to or ring from)
+            if (pool) {
+                op.built = std::move(pool);
+                op.builtVoxMask = mask;
+            }
+            op.sync = op.ring = 0; // (alone: nothing to sync to or ring from)
             L.patch.algo = ALGO_LAYER; // lifted out of the algorithm: a carrier, alone
             L.patch.cost = patchCost(L.patch);
         }
@@ -1422,17 +1430,7 @@ bool readModelVoice(const Json& patch, Json& settings, Patch& p) {
     voice.vel = clampf(num(patch, "modelVelocity", voice.vel), 0, 100);
     // GM tuning offsets belong to the program, independent of the eight performance controls.
     voice.fine += float(std::clamp(inum(patch, "tuningCents", 0), -100, 100));
-    if (std::string_view(def->id) == "brass-section") {
-        // The trumpets share the section controls. Each horn has its
-        // own operator, hence its own lip, bore, clock and breath.
-        Op& bone = p.ops[1];
-        Op& other = p.ops[2];
-        other = voice;
-        voice.brassSeat = 1; other.brassSeat = 2; bone.brassSeat = 3;
-        bone.posY += 4;
-        other.pan = 14;
-        p.followTrumpet();
-    }
+    voice.tinkleBell = std::string_view(def->id) == "crotales" && inum(patch, "tinkleBell", 0);
     return true;
 }
 } // namespace

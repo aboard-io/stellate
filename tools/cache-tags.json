@@ -25,15 +25,15 @@
   },
   "fit-worker.js": {
     "tag": "5",
-    "hash": "48c333f26f665f68"
+    "hash": "cd093adc23a5cf6b"
   },
   "s88fit.js": {
-    "tag": "4",
-    "hash": "151bf6b342a11623"
+    "tag": "5",
+    "hash": "c1379482e3046e58"
   },
   "s88fit.wasm": {
-    "tag": "5",
-    "hash": "f31155c30ddd7c51"
+    "tag": "6",
+    "hash": "148ecc44199a567b"
   },
   "sound-ahead.js": {
     "tag": "4",

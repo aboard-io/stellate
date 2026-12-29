@@ -191,7 +191,8 @@ bool Engine::forget() {
         for (int k = 0; k < numLoops; ++k) if (rows.loop[k].empty()) lossChain[k].drop(looper.memory(k));
         tablesFor(cur->song.nTracks);
     }
-    const bool built = builtPools.others(sampleClock), net = netPools.others(sampleClock);
+    const auto now = publishedClock.load(std::memory_order_relaxed);
+    const bool built = builtPools.others(now), net = netPools.others(now);
     return sounding == 0 && !built && !net;
 }
 

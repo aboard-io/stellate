@@ -1277,11 +1277,6 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     b.hr = 1;
     for (const Op& o : P.ops) if (isSingingOp(o)) { b.hr = std::max(1.f, VOICE_HEADROOM / drive); break; }
     bool rackReady = false;
-    if (P.ops[0].brassSeat == 1 && P.ops[2].brassSeat == 2) {
-        // Apply the two-player balance once, after all dial and route changes.
-        ol[0] *= .65f;
-        ol[2] *= ol[0];
-    }
     bool alive = singingTail; // keep the newest key's control clock through the coda
     const float leak = age * 0.004f;
     for (int k = 0; k < 4; ++k) {

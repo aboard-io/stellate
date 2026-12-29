@@ -160,7 +160,7 @@ static void struckBy(kind::Ctl& c, const Op& o, const touch::Stroke& s) {
     c.pos = kind::clip(c.pos + k * (w->hard * s.hard + w->weakHard * weak), 0, 1);
     // A ten percent shift of the strike point on a string. Mallets
     // already span more of the bar. A clockwork pin stays on its track.
-    const float place = o.type == OP_STRUCK && o.wave != struckkeys::CHIMES && o.wave != struckkeys::MUSIC_BOX
+    const float place = struckkeys::carries(o)
         ? std::max(.085f, w->place) : w->place;
     c.posY = kind::clip(c.posY + k * (place * s.place + w->weakPlace * weak), 0, 1);
     c.loose = k * w->loose * (1 + .8f * s.wet);

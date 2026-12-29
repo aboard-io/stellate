@@ -34,7 +34,7 @@ struct Checked {
     int slots = 0;                                // its estimated cost a voice
     double ns = 0;                                //   ... in ns a sample (the estimate the slots come from)
 };
-const Checked& check(const std::string& json);
+Checked check(const std::string& json);
 // the estimate of a description's cost a voice, ns a sample (natively; docs/INSTRUMENT.md 11.4 has the table)
 double estimateNs(const inst::Instrument& I);
 

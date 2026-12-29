@@ -236,8 +236,9 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
         leftBrief_ = 0;
     }
     // ---- BUILT (Built.h): each modelled instrument the song plays, its pool of voices made here
-    if (s) builtPools.provision(s->song, sr, sampleClock);
-    if (s) netPools.provision(s->song, sr, sampleClock); // (Net.h)
+    const auto now = publishedClock.load(std::memory_order_relaxed);
+    if (s) builtPools.provision(s->song, sr, now);
+    if (s) netPools.provision(s->song, sr, now); // (Net.h)
     if (s) provisionSingers(s->song);       // (SingerTrack.cpp)
     if (s) {
         Song& S = s->song;
@@ -304,8 +305,9 @@ void Engine::setStems(float* buf, int stride) {
 }
 
 bool Engine::alone() {
+    const auto now = publishedClock.load(std::memory_order_relaxed);
     return pending.load() == nullptr && waiting == nullptr && retired.available() == 0 && spent.available() == 0
-        && (cur == nullptr || partsDone == cur->serial) && !builtPools.others(sampleClock) && !netPools.others(sampleClock);
+        && (cur == nullptr || partsDone == cur->serial) && !builtPools.others(now) && !netPools.others(now);
 }
 
 void Engine::collectGarbage() {
@@ -568,39 +570,48 @@ uint32_t Engine::glides(int t) const { return t >= 0 && t < int(trk.size()) ? tr
 // A key still moving takes the next blow on the same circuit. Do not
 // merge two hands playing simultaneously or a different sound or layer.
 int Engine::ringing(int t, int layer, int pg, int note, const Patch& p) {
-    const auto it = std::find_if(p.ops.begin(), p.ops.end(), [](const Op& o) {
-        return o.type == OP_STRUCK && o.wave != struckkeys::CHIMES;
-    });
-    if (it == p.ops.end()) return -1;
+    // Only a single instrument can take over the whole voice chain.
+    const auto it = std::find_if(p.ops.begin(), p.ops.end(), [](const Op& o) { return o.type != OP_OFF; });
+    if (it == p.ops.end() || !struckkeys::carries(*it) || it->env.over || it->env.m.n ||
+        std::any_of(it + 1, p.ops.end(), [](const Op& o) { return o.type != OP_OFF; })) return -1;
     const auto k = it - p.ops.begin();
     for (int i = 0; i < numVoices; ++i) {
         const Voice& v = voiceAt(t, i + (layer < 0 ? 0 : numVoices));
         if (!v.on || v.fadeStep > 0 || v.pad >= 0 || v.note != note || v.layer != layer || v.snd != pg) continue;
         if (v.held && !v.pedalWaiting && v.own != striking.own) continue;
         const auto& op = v.ops[k];
-        if (!op.done && op.kind.opType == OP_STRUCK && op.kind.model == it->wave) return i;
+        if (!op.done && !op.fast && op.env == 1 && op.gain == 1 && op.kind.opType == OP_STRUCK && op.kind.model == it->wave) return i;
     }
     return -1;
 }
 
-static void carryStrike(Engine::Voice& v, Engine::Voice* old) {
+void Engine::carryStrike(Voice& v, Voice* old) {
     if (!old || !old->on) return;
-    bool residual = false;
     for (int k = 0; k < numOps; ++k) {
         auto& a = v.ops[k];
         auto& b = old->ops[k];
-        if (!a.done && !b.done && a.mem && b.mem && a.kind.opType == OP_STRUCK &&
-            b.kind.opType == OP_STRUCK && a.kind.model == b.kind.model && a.kind.model != struckkeys::CHIMES) {
-            struckkeys::inherit(a.pl.buf, b.pl.buf);
-            a.lv = b.lv;
-            a.kind.low = b.kind.low;
-            a.kind.more = b.kind.more;
-            a.kind.loud = b.kind.loud;
-            b.done = true;
-            b.lv = 0;
-        } else residual |= !b.done;
+        if (a.done || b.done || !a.mem || !b.mem || a.kind.opType != OP_STRUCK || b.kind.opType != OP_STRUCK) continue;
+        if (!struckkeys::inherit(a.pl.buf, b.pl.buf)) return; // leave the old pitch fading
+        a.lv = b.lv;
+        a.kind.low = b.kind.low;
+        a.kind.more = b.kind.more;
+        a.kind.loud = b.kind.loud;
+        // The old signal passes through the same chain on the next sample.
+        // Return the loans with their histories, including the comb delays.
+        v.panOff = old->panOff;
+        v.stereo = old->stereo;
+        v.flt = old->flt;
+        v.flt2 = old->flt2;
+        for (int i = 0; i < 2; ++i) {
+            v.sat[i] = old->sat[i];
+            lent->mems.move(old->combs[i], v.combs[i], v.on);
+        }
+        old->flt.xf.lend(nullptr);
+        old->flt2.xf.lend(nullptr);
+        lent->mics.move(b.mic, a.mic, v.on);
+        old->stop();
+        return;
     }
-    if (!residual) old->stop();
 }
 
 int Engine::press(int t, int note, int vel, int flags, int snd, int u, int ut, int lead) {

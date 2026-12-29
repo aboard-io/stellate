@@ -951,6 +951,7 @@ private:
     void voicesUp(bool any);     // fours of voices at rest go back to the pool: those of the song before, or any
     void tidy();
     void spareMems();            // a few strings and models kept free, the quietest notes let go in good time (Room.cpp)
+    void carryStrike(Voice& v, Voice* old);
     int ringing(int t, int layer, int pg, int note, const Patch& p);
     void giveWay(Voice& v, double ms); // it fades out where it is
     void cutShort(Voice& v);     // it stops here and now: only its last sample dies away
@@ -1227,7 +1228,8 @@ private:
     static constexpr int maxLive = 2048;
     LiveEv liveQ[maxLive];
     int numLive = 0;
-    uint64_t sampleClock = 0;
+    uint64_t sampleClock = 0; // audio thread
+    std::atomic<uint64_t> publishedClock { 0 }; // last completed block for pool retirement
     uint32_t diceAt(int t, uint32_t count, uint32_t salt) const; // (Synth.cpp: a gesture's, by its place in the song)
     void freshTake(); // (Sequencer.cpp: a performance begins, here or in a host)
     void endTake();   // and one ends: nothing that begins goes on from it (Sequencer.cpp)

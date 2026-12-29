@@ -113,7 +113,6 @@ constexpr Own OWN_START[5] = { {}, {}, {}, { 1.2f, -.6f, .5f }, { .8f, -.8f, 0 }
 // a recorded trombone ends 5 cents up, a tuba 4 down, a horn 10 up. How much shorter the bore is by the time the note is let go
 constexpr float ENDS[5] = { 0, 0, .012f, .016f, .019f };
 struct Brass {
-    int waiting = 0;
     const HornDef* h = nullptr;
     // K: samples of the engine's to one of the model's (a long bore at a high rate); N: of the model's to one of its
     int model = 0, K = 1, sub = 0, N = 1;
@@ -438,7 +437,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     if (!wasHeld && S.held && !first) { S.stopped = false; S.tauT = 0; }
     // (tongued again on the same breath. By the engine's count, not by the key having been seen to come up: a note's end and
     // the next one's start can fall on one sample, and then the two were one long note)
-    const wind::Tonguing* how = wind::tonguingOf(true, model);
+    const wind::Tonguing* how = o.sub > 0 && model == 2 ? nullptr : wind::tonguingOf(true, model);
     const bool light = !first && c.struck && c.played != S.played && how != nullptr;
     S.played = c.played;
     // (a tongued player, TONGUE 50 and over (Bore.h STOP_TG), stops the note with the tongue: it closes the lips' opening over its travel, 25 ms, not at
@@ -476,10 +475,6 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     const float loose = model == CORNETT ? 0.f : c.touch; // (the cornett is as it was heard and approved)
     S.alive = model == CORNETT ? .2f * c.touch : std::min(1.5f, loose);
     S.vibWait = loose > 0 ? double(c.shakeWait) : .22; S.vibRate = loose > 0 ? c.shakeRate : 1.f; S.vibDeep = 1 + std::min(1.f, loose) * (c.shakeDeep * SHAKES[S.model] - 1);
-    if (c.op->brassSeat) {
-        constexpr float rates[] = {4.8f, 5.4f, 6.1f};
-        S.vibRate = rates[c.op->brassSeat - 1] / 5.15f;
-    }
     wind::Touch touch;
     if (light || (slur && model == CORNETT)) {
         touch = wind::touchOf(c, *how, S.tn, S.seed, S.notes + 1);
@@ -603,7 +598,8 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     // against the note sounding, and the lips' resonance moved against the error, holdK cents a cent, at most 150
     // (FitTables.h BRASS_LIPHOLD: 0 disables correction)
     // Let a deliberate lip bend choose another slot.
-    S.holdK = float(fLipHold) * clip(2 - 12 * std::abs(sOff), 0, 1);
+    // The section's players beat against one another without pitch correction.
+    S.holdK = o.sub > 0 ? 0.f : float(fLipHold) * clip(2 - 12 * std::abs(sOff), 0, 1);
     if (S.holdK > 0) {
         if (first || slur) S.ear.reset();
         S.ear.set(target / size, fsR, 0.15);
@@ -679,7 +675,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.leadK = float(s88m::exp(-1 / ((.05 + .06 * double(own)) * fsR)));
         // The last note is still going round in the horn, under the new one: the lips caught between the two burble at half the
         // note. So the tongue stops most of it too
-        S.lose = model >= 2 && model <= 4 ? .97f : .88f;
+        S.lose = o.sub == 0 && model >= 2 && model <= 4 ? .97f : .88f;
         S.loseK = rate(2.4 / H.fOpen, fsR); S.lostK = rate(.003, fsR);
         if (slur) { S.kick = c.note > was ? .08f : -.08f; S.kickK = rate(.02, fsR); } // (and the fingers have moved under it)
     } else if (slur) {
@@ -787,13 +783,6 @@ void start(Mem m, const Ctl& c, int model) {
     for (float& d : S.nlD) d = float(NLD);
     for (float& s : S.sway) s = 1;
     control(m, c, true, model);
-    if (c.op->brassSeat) {
-        constexpr int lag[] = {0, 9, 17};
-        const int seat = c.op->brassSeat - 1;
-        touch::Dice hand(c.gesture() + 97u * unsigned(seat));
-        S.waiting = seat ? int((lag[seat] + 4. * hand.bi()) * .001 * c.sr) : 0;
-        S.vibPh = hand.uni();
-    }
     S.section.start(1 + int(clip(c.op->sub / 100, 0, 1) * Players::MOST + .5f), S.rng, S.fs, HALL.mask);
 }
 void startT(Mem m, const Ctl& c) { start(m, c, 0); }
@@ -1034,7 +1023,6 @@ float core(Brass& S, float* b, float pmod) {
 
 float tick(Mem m, float pm) {
     Brass& S = state<Brass>(m);
-    if (S.waiting > 0) { --S.waiting; return 0; }
     if (S.deeds) { S.shook = S.deeds->clock ? *S.deeds->clock : 0; }
     if (S.sub == 0) { S.o0 = S.o1; S.o1 = core(S, m.buf, pm); if (S.N == 2) S.o1 = 0.5f * (S.o1 + core(S, m.buf, pm)); }
     const float f = float(S.sub + 1) / float(S.K);

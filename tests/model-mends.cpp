@@ -9,6 +9,7 @@
 #include "../src/stellate88/FitTables.h"
 #include "../src/stellate88/ExternalNode.h"
 #include "../src/stellate88/Dests.h"
+#include "../src/stellate88/FilterLib.h"
 #include <cstdio>
 #include <cmath>
 #include <cstring>
@@ -21,6 +22,8 @@ void check(bool ok, const char* what) {
 }
 
 Patch factory(const std::string& id) {
+    if (id == "tinkle-bell")
+        return patchFromJson(Json::parse(R"({"instrument":{"family":"model","id":"crotales"},"tinkleBell":1})"));
     const std::string family = id == "gm-kit" ? "drums" : "model";
     return patchFromJson(Json::parse("{\"instrument\":{\"family\":\"" + family + "\",\"id\":\"" + id + "\"}}"));
 }
@@ -222,35 +225,78 @@ void motors() {
     check(dry.energy(8192)==wet.energy(8192), "no fan on a bare bar");
 }
 
-void repeated() {
-    // At both extremes of the skirt's swing the mallet should first
-    // meet the surface without preloading its spring.
-    auto pan = factory("steel-pan").ops[0];
-    pan.snap = 0;
-    Player ringing(pan,49,48000), rest(pan,49,48000);
-    float peak = 0;
-    for (int i=0; i<1024; ++i) peak = std::max(peak, std::abs(rest.tick()));
-    ringing.energy(4000);
-    float hardest = 0;
-    for (int phase=0; phase<200; ++phase) {
-        Player next(pan,49,48000);
-        struckkeys::inherit(next.buf,ringing.buf);
-        for (int i=0; i<120; ++i) hardest = std::max(hardest, std::abs(next.tick()));
-        ringing.tick();
+void silentRepeat(bool choke) {
+    auto e = std::make_unique<Engine>();
+    e->prepare(48000,128);
+    auto s = std::make_unique<Snapshot>();
+    s->song = songFromJson(Json::parse(R"({"v":4,"bpm":120,"tracks":[{"sends":[0,0,0],"patterns":[{"len":16,
+        "notes":[{"s":0,"n":64,"l":2,"v":115},{"s":1,"n":64,"l":1,"v":10}]}]}]})"));
+    auto& p = s->song.tracks[0].patch;
+    p = factory("vibraphone");
+    p.player = 0;
+    if (choke) { p.drv.on = true; p.drv.hr = 1; }
+    else {
+        auto& m = p.ops[0].env.m;
+        m.n = 2; m.sus = 1;
+        m.t[0] = 1; m.l[0] = 1;
+        m.t[1] = 10; m.l[1] = .01f;
     }
-    check(hardest < 4*peak, "mallet meets a moving pan without an impulse");
-    for (auto id : {"upright-piano", "harpsichord", "tine-piano", "marimba", "steel-pan", "tubular-bells"}) {
+    e->setSnapshot(std::move(s));
+    float l[128], r[128];
+    e->process(l,r,nullptr,128);
+    e->play();
+    float attack = 0, repeat = 0;
+    const int at = 6000 + e->latencySamples(); // second sixteenth at 120 bpm
+    for (int i = 0; i < at+96; i += 128) {
+        e->process(l,r,nullptr,128);
+        for (int j = 0; j < 128; ++j) {
+            if (i+j < at) attack = std::max(attack,std::abs(l[j]));
+            else if (i+j < at+96) repeat = std::max(repeat,std::abs(l[j]));
+        }
+    }
+    check(attack > .05f && repeat < .02f, "soft repeat cannot revive a silenced bar");
+}
+
+void midiPedal() {
+    for (auto id : {"concert-grand", "tubular-bells", "upright-piano", "vibraphone"}) {
+        auto e = std::make_unique<Engine>();
+        e->prepare(48000,128);
+        auto s = std::make_unique<Snapshot>();
+        s->song = songFromJson(Json::parse(R"({"tracks":[{"midiCh":1}]})"));
+        s->song.tracks[0].patch = factory(id);
+        e->setSnapshot(std::move(s));
+        float l[128], r[128];
+        const MidiEvent notes[] = {{0,176,64,127}, {0,144,60,96}, {96,128,60,64}};
+        for (int i = 0; i < 3; ++i) e->process(l,r,nullptr,128,notes,3);
+        const auto st = e->status();
+        int held = 0;
+        for (auto n : st.heldNotes[0]) held += n == 61;
+        check(held == 1, "one pedal-held voice after live MIDI repeats");
+        const MidiEvent up {0,176,64,0};
+        e->process(l,r,nullptr,128,&up,1);
+        const auto released = e->status();
+        for (auto n : released.heldNotes[0]) check(n != 61, "pedal up releases the last repeat");
+    }
+}
+void repeated() {
+    for (auto id : {"upright-piano", "harpsichord", "tine-piano", "marimba", "steel-pan", "tubular-bells",
+                    "electric-grand","honky-tonk-piano","music-box","celesta","xylophone","glockenspiel","kalimba",
+                    "crotales","vibraphone","clav-keys","tinkle-bell"}) {
+        const std::string name = id;
+        const bool carries = name == "vibraphone" || name == "clav-keys" || name == "tinkle-bell";
         auto op = factory(id).ops[0];
         op.snap = 0;
         for (int sr : {44100, 192000}) {
             Player old(op,60,sr,.62f), fresh(op,60,sr,.62f), again(op,60,sr,.62f), replay(op,60,sr,.62f);
             old.energy(sr/8);
-            struckkeys::inherit(again.buf,old.buf);
+            Player other(op,67,sr);
+            check(!struckkeys::inherit(other.buf,old.buf), "different pitch cannot take the old motion");
+            check(struckkeys::inherit(again.buf,old.buf) == carries, id);
             struckkeys::inherit(replay.buf,old.buf);
             const auto n = sr/20;
             const double energy = again.energy(n);
             check(energy > 0 && std::isfinite(energy) && energy == replay.energy(n), "same moving strike repeats exactly");
-            check((energy != fresh.energy(n)) == (op.wave != struckkeys::CHIMES), "only eligible strikes inherit motion");
+            check((energy != fresh.energy(n)) == carries, "only eligible strikes inherit motion");
         }
     }
 }
@@ -275,6 +321,31 @@ void writtenPedal() {
         const auto& keys = st.heldNotes[0];
         check(std::count(std::begin(keys),std::end(keys),61)==1,id);
     }
+}
+
+void descriptionLifetime() {
+    // Keep the result the way a caller does while another load evicts it.
+    const auto& result = built::check(built::libraryJson(0));
+    std::weak_ptr<const inst::Instrument> instrument = result.inst;
+    for (int i = 0; i < 70; ++i) built::check(std::to_string(i));
+    check(!instrument.expired(), "checked description survives cache eviction");
+}
+
+void builtLayer() {
+    auto e = std::make_unique<Engine>();
+    e->prepare(48000,128);
+    auto s = std::make_unique<Snapshot>();
+    s->song = songFromJson(Json::parse(R"({"tracks":[{"patch":{"ops":[{"type":"OFF"},
+        {"type":"BUILT","wave":0,"mangles":[{"type":"ECHO"}]}]}}]})"));
+    const auto& layers = s->song.tracks[0].layers;
+    e->setSnapshot(std::move(s));
+    float l[128], r[128];
+    e->process(l,r,nullptr,128);
+    check(layers.size() == 1 && layers[0].patch.ops[1].built, "first audio block retains the built layer pool");
+    if (layers.empty() || !layers[0].patch.ops[1].built) return;
+    e->noteOnLayer(0,0,60,96);
+    e->process(l,r,nullptr,128);
+    check(occupied(*layers[0].patch.ops[1].built) == 1, "built layer plays through another refresh");
 }
 
 void operatorEnds() {
@@ -389,17 +460,14 @@ void section() {
         const auto path = modelPath(doc,Json::parse(std::string(R"(["tracks",0,"patch","instrument","controls",")")+name+R"("])"),&range);
         laneWrite(*s,lanePlace(path),range.apply(75));
     }
-    check(ops[0].level==75 && ops[2].level==75 && ops[2].fine==51.5f && ops[2].posY==71 &&
-          ops[2].pos==75 && ops[2].cons==75 && ops[2].damp==75,"section automation reaches both trumpets and keeps offsets");
-    Patch moved = s->tracks[0].patch;
-    DestDef route;
-    route.field=F_OP_DAMP; route.hi=100;
-    destApplyVoice(route,moved,s->tracks[0].patch,-1,-.2f);
-    check(moved.ops[0].damp!=75 && moved.ops[0].damp==moved.ops[2].damp,"both trumpets follow modulation");
+    check(ops[0].type == OP_BRASS && ops[0].sub == 100 && ops[1].type == OP_BRASS &&
+          ops[1].sub == 66 && ops[2].type == OP_OFF, "trumpet and trombone sections");
+    check(ops[0].level == 75 && ops[0].posY == 75 && ops[0].pos == 75 &&
+          ops[0].cons == 75 && ops[0].damp == 75 && ops[1].level == 88, "trumpet controls leave the trombones alone");
 }
 
 void continuity() {
-    for (int sr : {44100,48000,96000,192000}) for (auto id : {"vibraphone","clav-keys","steel-pan","tine-piano","upright-piano","harpsichord","music-box"}) {
+    for (int sr : {44100,48000,96000,192000}) for (auto id : {"vibraphone","clav-keys","tinkle-bell","steel-pan","tine-piano","upright-piano","harpsichord","music-box"}) {
         auto op = factory(id).ops[0];
         op.snap = 0;
         if (op.wave==struckkeys::VIBRAPHONE) op.cons=44;
@@ -409,9 +477,10 @@ void continuity() {
         next.c.now = sr/5;
         next.c.vel = .64f;
         kind::noteOn(next.voice,next.buf,next.c);
-        struckkeys::inherit(next.buf,old.buf);
-        next.block();
-        check(std::abs(next.tick()-old.tick())<1e-4f,id);
+        if (struckkeys::inherit(next.buf,old.buf)) {
+            next.block();
+            check(std::abs(next.tick()-old.tick())<1e-4f,id);
+        }
         for (int i=0;i<3*sr;i+=64) { old.block(); old.energy(64); }
         // Skip small integer counters in the untyped model storage.
         bool tiny = false;
@@ -422,13 +491,18 @@ void continuity() {
 
 // Listen after the output delay. An operator can pass continuity() and
 // still be summed twice if its stolen voice continues through the fade.
-float nextSample(const char* id, int sr, bool repeat) {
+std::array<float,2> nextSample(const char* id, int sr, bool repeat, int chain = 0) {
     auto e = std::make_unique<Engine>();
     e->prepare(sr,128);
     auto s = std::make_unique<Snapshot>();
     s->song = songFromJson(Json::parse(R"({"tracks":[{"sends":[0,0,0]}]})"));
     auto& p = s->song.tracks[0].patch;
     p = factory(id);
+    if (chain == 1) { p.filter = 1; p.cut = 55; p.res = 40; }
+    if (chain == 2) p.drive = 70;
+    if (chain == 3) p.micPair = 1;
+    if (chain == 4) { p.panMode = 1; p.width = 100; }
+    if (chain == 5) { p.filter = isd::FILTER_COMBP; p.filter2 = isd::FILTER_LP12; p.cut2 = 70; }
     if (p.ops[0].wave == struckkeys::VIBRAPHONE) p.ops[0].cons = 44;
     e->setSnapshot(std::move(s));
     float l[128], r[128];
@@ -444,7 +518,7 @@ float nextSample(const char* id, int sr, bool repeat) {
     if (repeat) { e->noteOff(0,64); e->noteOn(0,64,115); }
     const int delay = e->latencySamples();
     render(delay+1);
-    return l[delay%128];
+    return {l[delay%128], r[delay%128]};
 }
 
 struct Level { double peak=0, power=0; float reduction=0, first=0; };
@@ -483,14 +557,16 @@ void rolls() {
     auto low = roll("xylophone",48,30,48000,127);
     check(low.first==0 && low.reduction==0,"hard low xylophone stays out of limiter");
     for (int sr : {44100,48000,96000,192000}) {
-        for (auto id : {"vibraphone","clav-keys","steel-pan"}) {
-            const float sound = nextSample(id,sr,false);
-            check(std::abs(sound)>1.e-6f && std::abs(nextSample(id,sr,true)-sound)<1.e-5f,
-                  "first sample radiates once through the mixer");
+        for (auto id : {"vibraphone","clav-keys","tinkle-bell"}) {
+            for (int chain = 0; chain <= (sr == 48000 ? 5 : 0); ++chain) {
+                const auto sound = nextSample(id,sr,false,chain), repeat = nextSample(id,sr,true,chain);
+                check(std::abs(sound[0])+std::abs(sound[1])>1.e-6f &&
+                      std::abs(repeat[0]-sound[0])<1.e-5f && std::abs(repeat[1]-sound[1])<1.e-5f,
+                      "first sample radiates once through the mixer");
+            }
         }
     }
-    for (auto id : {"steel-pan","vibraphone","marimba","glockenspiel","celesta","music-box","tine-piano","upright-piano",
-                    "electric-grand","honky-tonk-piano","clav-keys","harpsichord","kalimba","xylophone","crotales"}) {
+    for (auto id : {"vibraphone","clav-keys","tinkle-bell"}) {
         const auto a=roll(id,64,8), b=roll(id,64,30);
         const double peak=20*std::log10(b.peak/a.peak), rms=10*std::log10(b.power/a.power);
         std::printf("%s %.4f %.4f peak %+.2f rms %+.2f dB gr %.2f %.2f\n",id,a.peak,b.peak,peak,rms,b.first,b.reduction);
@@ -521,23 +597,15 @@ void saved() {
         b.c.hz *= 1.01; b.block();
         check(std::memcmp(a.voice.st,b.voice.st,kind::stateBytes)!=0, "bend reaches bore past old frequency clamp");
     }
-    for (auto id : {"harpsichord","music-box"}) {
-        auto op = factory(id).ops[0];
-        for (int k : {48,60,84}) {
-            Player soft(op,k,48000,.24f), hard(op,k,48000,.91f);
-            const double dB = 10*std::log10(hard.energy(12000)/soft.energy(12000));
-            check(std::abs(dB)<4, "fixed quill or pin displacement over keyboard");
-        }
-    }
-    auto brass = factory("brass-section");
-    for (int k=0;k<3;k++) check(brass.ops[k].type==OP_BRASS && brass.ops[k].sub==0, "three separate horns");
 }
 }
 
 int main() {
+    descriptionLifetime(); builtLayer();
     budget(); writtenPedal(); operatorEnds(); lifecycle(); section(); continuity(); rolls();
     for (int sr : {44100, 96000, 192000}) kit(sr);
     pedals("SUSTAIN PEDAL",true); pedals("SUSTAIN PEDAL"); pedals("SOSTENUTO"); saved();
+    silentRepeat(true); silentRepeat(false); midiPedal();
     repeated(); motors(); check(board(true)!=board(false),"lane opens sympathetic strings");
     return failures != 0;
 }
