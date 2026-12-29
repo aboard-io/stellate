@@ -114,7 +114,7 @@ function strikes(x, sr, run) {
   const dt = Math.max(1, Math.round(sr * 0.01)) / sr, lv = levels(x, sr, run.start, run.end), top = maxOf(lv, -200), cuts = [run.start];
   for (let i = 25; i < lv.length - 12; ++i) {
     const after = maxOf(lv.slice(i, i + 5), -200);
-    if (after < top - 16 || after < maxOf(lv.slice(i - 8, i), -200) + 9 || run.start + i * dt - cuts[cuts.length - 1] < 0.3) continue;
+    if (after < top - 24 || after < maxOf(lv.slice(i - 8, i), -200) + 9 || run.start + i * dt - cuts[cuts.length - 1] < 0.3) continue;
     cuts.push(run.start + i * dt - dt);
   }
   return cuts.map((start, i) => ({ start, end: cuts[i + 1] ?? run.end }));
@@ -157,9 +157,11 @@ function judge(x, sr, note) {
     if (r.f0 > 25) looks.push(r);
   }
   const sure = looks.filter(r => r.ap < 0.25), midis = (sure.length ? sure : looks).map(r => 69 + 12 * Math.log2(r.f0 / 440));
-  // (a struck bar's upper partial rings first and loudest: what is left when it has gone is the note)
-  const last = midis.slice(-3), m = median(last.length === 3 && Math.max(...last) - Math.min(...last) < 0.4 ? last : midis);
-  const strays = sure.filter(r => Math.abs(12 * Math.log2(r.f0 / 440) + 69 - m) > 0.9 && Math.abs(12 * Math.log2(r.f0 / 440) + 69 - m) < 11).length;
+  // (a struck bar's upper partial rings first and loudest, and a drumhead falls in pitch: what is left when it settles is the note)
+  const last = midis.slice(-3), settled = last.length === 3 && Math.max(...last) - Math.min(...last) < 0.45;
+  const m = median(settled ? last : midis);
+  const diffs = sure.map(r => 12 * Math.log2(r.f0 / 440) + 69 - m);
+  const strays = diffs.filter(d => Math.abs(d) > 0.9 && Math.abs(d) < 11).length;
   said.sure = sure.length / Math.max(1, looks.length);
   if (midis.length && note.key == null) said.key = Math.round(m);
   if (said.key != null && midis.length) said.cents = Math.round(100 * (m - said.key));
@@ -171,9 +173,13 @@ function judge(x, sr, note) {
   said.rise = rise;
   said.drop = Math.max(0, -late);
   said.sustained = len > 0.3 && (late > -3 || rise > 0.25);
+  // A struck drumhead drops monotonically from sharp to its resting pitch: one hit, not two notes.
+  const falling = !said.sustained && rise < 0.08 && settled && diffs.length >= 3
+    && diffs.every(d => d > -0.9 && d < 5.5) && diffs[0] > 0.5 && diffs[0] >= diffs[diffs.length - 1] + 0.4;
+  const minLen = !said.sustained && rise < 0.06 && said.key != null && said.sure >= 0.5 ? 0.2 : 0.4;
   const clipped = flats(x, Math.round(start * sr), Math.min(x.length, Math.round(end * sr)));
-  said.why = len < 0.4 ? 'short' : top < -52 ? 'quiet' : clipped > 3 ? 'clipped'
-    : note.byHand ? '' : said.key == null || said.sure < 0.5 ? 'unpitched' : strays > 1 ? 'moves' : '';
+  said.why = len < minLen ? 'short' : top < -52 ? 'quiet' : clipped > 3 ? 'clipped'
+    : note.byHand ? '' : said.key == null || said.sure < 0.5 ? 'unpitched' : strays > 1 && !falling ? 'moves' : '';
   said.attack = Math.max(0, peak) * dt;
   return said;
 }
@@ -189,7 +195,8 @@ function find(x, sr) {
 }
 /** About every fifth usable note, from inside the range, kept back from the search: null under three notes. */
 function held(notes) {
-  const at = notes.map((n, i) => [n.key, i]).filter(([, i]) => !notes[i].why && !notes[i].dropped).sort((a, b) => a[0] - b[0]).map(p => p[1]);
+  const at = notes.map((n, i) => [n.key, n.level, i]).filter(([, , i]) => !notes[i].why && !notes[i].dropped)
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(p => p[2]);
   if (at.length < 3) return [];
   const n = Math.max(1, Math.round(at.length / 5));
   return Array.from({ length: n }, (_, k) => at[Math.floor((k + 0.5) * at.length / n)]);

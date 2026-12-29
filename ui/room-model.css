@@ -6,7 +6,7 @@
 .r-model .mf-page :is(p, h3, figure) { margin: 0 }
 .r-model .mf-page p { overflow-wrap: anywhere }
 .r-model .mf-page p:empty { display: none }
-.r-model .mf-page :is(.pl-b, .pl-seg button, .pl-in) { min-height: var(--tap); min-width: var(--tap); white-space: normal }
+.r-model .mf-page :is(.pl-b, .pl-seg button, .pl-in) { min-height: max(44px, var(--tap)); min-width: max(44px, var(--tap)); white-space: normal }
 .r-model .mf-page h3 { font-size: 18px }
 .r-model .mf-controls, .r-model .mf-job, .r-model .mf-head, .r-model .mf-edit, .r-model .mf-edit > div, .r-model .mf-edit label, .r-model .mf-keys, .r-model .mf-key { display: flex; align-items: center; flex-wrap: wrap; gap: 12px }
 .r-model .mf-controls .sp { flex: 1 }

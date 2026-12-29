@@ -32,7 +32,7 @@ struct Audio {
 struct Feat {
     double wideCents = 0; // wide-range pitch error (cents off f0nom) for retune slot-jump detection
     bool ok = false;
-    double f0 = 0, cents = 0, level = -200, nhr = 0, centroid = 0;
+    double f0 = 0, cents = 0, level = -200, nhr = 0, centroid = 0, glide = 0;
     std::vector<double> harm;         // steady harmonics, dB against steady harmonics' power (floor -60)
     double early[NEARLY][NEH] = {};   // early frames' harmonics, dB against steady power (floor -60)
     double att[NATT] = {};            // attack envelope, dB against steady level (floor -40)
@@ -82,6 +82,7 @@ struct Job {
     double pull = 0;  // what a dimension's distance from its start costs (0: nothing)
     int stale = 1;    // restarts that find nothing before the search gives up
     bool fast = true; // cheap-first + skip-good + early-stop during CMA-ES search
+    bool drum = false; // struck drums: early attack bands, peak-referenced envelope, absolute pitch & pitch fall
     std::string cache;
     std::map<std::string, double> w { { "H", 1 }, { "T", 0.3 }, { "A", 0.3 }, { "N", 0.3 }, { "B", 0.5 }, { "C", 1 }, { "L", 0.2 } };
     std::vector<Dim> dims;
@@ -131,7 +132,7 @@ Audio decodeAudio(const uint8_t* bytes, size_t len);
 std::vector<uint8_t> encodeWav(const std::vector<float>& x, double sr);
 bool parseJobJson(const std::string& jsonText, Job& out, std::string* err = nullptr);
 
-Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, bool cheap = false, bool wantEarly = true);
+Feat features(const float* x, size_t len, double sr, double f0nom, Scratch& sc, bool cheap = false, bool wantEarly = true, bool drum = false);
 void paramsFor(const Job& j, const Vals& v, size_t noteIdx, ParamList& out);
 void renderModel(const Job& j, size_t noteIdx, const ParamList& P, Scratch& sc, std::vector<float>& out, double maxDur = 0);
 

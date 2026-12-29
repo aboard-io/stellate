@@ -105,7 +105,7 @@ void loadRefs(Job& j) {
             const size_t a = size_t(std::max(0.0, n.a * A.sr));
             const size_t b = std::min(A.x.size(), size_t(n.b * A.sr));
             const size_t lo = std::min(a, b);
-            n.ref = features(A.x.data() + lo, b - lo, A.sr, n.f0, sc, false, true);
+            n.ref = features(A.x.data() + lo, b - lo, A.sr, n.f0, sc, false, true, j.drum);
             if (!cp.empty() && n.ref.ok) saveFeat(cp, n.ref);
         }
     };

@@ -53,8 +53,9 @@ export const JUDGE = [
 /** what a person would call the same kind of thing: a guess in the right family is a place to begin */
 export const FAMILIES = {
   pianos: ['Grand piano', 'Electric grand', 'Upright piano', 'Tine piano', 'Reed piano', 'Pluck-reed piano', 'Clav', 'Harpsichord'], organs: ['Tonewheel organ', 'Pipe organ', 'Accordion', 'Harmonica', 'Harmonium', 'Melodica'],
-  plucked: ['Nylon guitar', 'Steel guitar', 'Electric guitar', 'Ukulele', 'Banjo', 'Sitar', 'Mandolin', 'Oud', 'Harp', 'Koto', 'Dulcimer', 'Upright bass', 'Finger bass', 'Picked bass'], bowed: ['Violin', 'Viola', 'Cello', 'Double bass'],
-  brass: ['Trumpet', 'Flugelhorn', 'Muted trumpet', 'Trombone', 'French horn', 'Tuba'], flutes: ['Flute', 'Piccolo', 'Recorder', 'Pan pipes', 'Shakuhachi', 'Ocarina'],
-  reeds: ['Clarinet', 'Bass clarinet', 'Oboe', 'English horn', 'Bassoon', 'Contrabassoon', 'Soprano sax', 'Alto sax', 'Tenor sax', 'Baritone sax'],
-  struck: ['Marimba', 'Vibraphone', 'Xylophone', 'Glockenspiel', 'Steel pan', 'Bell plate', 'Crotales', 'Tubular bells', 'Celesta', 'Music box', 'Kalimba']
+  plucked: ['Nylon guitar', 'Steel guitar', 'Electric guitar', 'Muted guitar', 'Guitar harmonics', 'Ukulele', 'Banjo', 'Sitar', 'Shamisen', 'Mandolin', 'Oud', 'Harp', 'Koto', 'Dulcimer', 'Upright bass', 'Finger bass', 'Picked bass', 'Fretless bass', 'Slap bass', 'Popped bass'], bowed: ['Violin', 'Viola', 'Cello', 'Double bass'],
+  brass: ['Trumpet', 'Flugelhorn', 'Muted trumpet', 'Cornett', 'Trombone', 'French horn', 'Tuba'], flutes: ['Flute', 'Piccolo', 'Recorder', 'Pan pipes', 'Shakuhachi', 'Ocarina', 'Blown bottle', 'Whistle'],
+  reeds: ['Clarinet', 'Bass clarinet', 'Oboe', 'English horn', 'Shehnai', 'Bassoon', 'Contrabassoon', 'Soprano sax', 'Alto sax', 'Tenor sax', 'Baritone sax'],
+  struck: ['Marimba', 'Vibraphone', 'Xylophone', 'Glockenspiel', 'Steel pan', 'Bell plate', 'Crotales', 'Tubular bells', 'Celesta', 'Music box', 'Kalimba'],
+  drums: ['Melodic tom', 'Taiko']
 };

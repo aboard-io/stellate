@@ -323,7 +323,7 @@ mfr-record-stop = Stop · { $s } s
 mfr-recording-now = Recording. Play one note at a time.
 mfr-how = Drop a recording of single notes here, or record some.
 mfr-how-more = Three to ten notes from low to high work best. Let each one ring for a second or more, and leave a short gap before the next.
-mfr-cannot = Drums, voices and chords can’t be modeled from a recording yet. Put those on a track as a recording.
+mfr-cannot = Drum kits, voices and chords can’t be modeled from a recording yet. Put those on a track as a recording.
 mfr-winds = Winds
 mfr-brass = Brass
 mfr-bowed = Bowed strings
@@ -368,7 +368,7 @@ mfr-note-used = Used
 mfr-note-held = Held back
 mfr-note-out = Left out
 mfr-note-bad = Not usable
-mfr-why-short = Too short. A note needs at least 0.4 seconds.
+mfr-why-short = Too short to measure. Let each note ring a little longer.
 mfr-why-quiet = Too quiet to hear its tone. Record it closer or louder.
 mfr-why-clipped = Clipped. Record it again at a lower level.
 mfr-why-unpitched = No clear pitch. If you can hear one, set it here.
@@ -410,7 +410,12 @@ mfr-result = { $better ->
         [like] Closer, and you can still tell them apart. The model is { $now } dB from the recording. The library’s { $name } was { $was }.
        *[far] Closer, but still a different sound: { $now } dB from the recording. The library’s { $name } was { $was }. Try another instrument.
       }
-    [same] No closer than the library’s { $name }: { $now } dB from the recording.
+    [same] { $near ->
+       *[far] Still a different sound: { $now } dB from the recording. Try another instrument.
+        [very] No closer than the library’s { $name }: { $now } dB from the recording.
+        [close] No closer than the library’s { $name }: { $now } dB from the recording.
+        [like] No closer than the library’s { $name }: { $now } dB from the recording.
+      }
    *[no] Worse than the library’s { $name }: { $now } dB from the recording, and it was { $was }. Use the library’s, or try another instrument.
   }
 mfr-judged = { $count ->

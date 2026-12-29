@@ -12,22 +12,34 @@ const RATE = 48000, PARTS = 15;
 // a score's numbers, in fit_wasm.cpp's order
 const PART = { H: 0, T: 1, A: 2, N: 3, B: 4, C: 5, L: 6, D: 7, total: 8, dCents: 9, level: 10 };
 const TILT = 11, PEAK = 10; // (ui/model.js FILTERS)
+const DRUMS = new Set([44, 45]); // Struck.cpp tuned drums (TAIKO, TOM); AGOGO/WOODBLOCK tested next
 // Every setting that is part of the instrument and not of one performance: [setting, least, most, for these models]
 const SETTINGS = {
-  WIND: [['pos', 62, 126], ['posY', 8, 118], ['damp', 8, 92], ['posZ', 0, 110, w => w < 10], ['cons', 0, 100], ['breath', 0, 90]],
-  BRASS: [['pos', 62, 126], ['posY', 48, 80], ['damp', 4, 98], ['cons', 0, 100]],
+  WIND: [['pos', 62, 126], ['posY', 8, 118], ['damp', 8, 92], ['posZ', 0, 110, w => w < 10 || w === 17], ['cons', 0, 100], ['breath', 0, 90]],
+  BRASS: [
+    ['pos', 62, 126, w => w < 5], ['posY', 48, 80, w => w < 5], ['damp', 4, 98, w => w < 5], ['cons', 0, 100, w => w < 5],
+    // Cornett (wave 5): wooden finger-holed horn with a small acorn cup, softer breath, tighter lip window, and bore veiling.
+    ['pos', 48, 124, w => w === 5], ['posY', 50, 76, w => w === 5], ['posZ', 0, 85, w => w === 5], ['damp', 0, 88, w => w === 5], ['cons', 0, 90, w => w === 5]
+  ],
   GUITAR: [['pos', 4, 124], ['posY', 4, 124], ['damp', 12, 90], ['snap', 2, 98], ['cons', 0, 100], ['posZ', 0, 118, w => ![6, 12, 13].includes(w)]],
   STRUCK: [['pos', 4, 124], ['posY', 6, 122], ['damp', 10, 90], ['snap', 0, 100], ['posZ', 4, 122, w => [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 16, 17].includes(w)]],
   PIANO: [['pos', 4, 124], ['posY', 10, 118], ['posZ', 20, 108], ['damp', 14, 90], ['snap', 4, 98], ['sub', 0, 100]],
-  PHYS: [['pos', 18, 124], ['posY', 8, 120], ['posZ', 12, 124, w => w >= 9 && w <= 12], ['damp', 0, 90], ['dens', 4, 120, w => w >= 9 && w <= 12], ['breath', 0, 100, w => w >= 9 && w <= 12]]
+  PHYS: [
+    ['pos', 18, 124, w => !DRUMS.has(w)], ['posY', 8, 120, w => !DRUMS.has(w)], ['posZ', 12, 124, w => w >= 9 && w <= 12],
+    ['damp', 0, 90, w => !DRUMS.has(w)], ['dens', 4, 120, w => w >= 9 && w <= 12], ['breath', 0, 100, w => w >= 9 && w <= 12],
+    // Tuned drums (Struck.cpp): strike hardness, stroke place (where multi-stroke), head pressure, fine tuning, velocity depth.
+    ['pos', 10, 124, w => DRUMS.has(w)], ['posY', 0, 127, w => w === 44], ['posZ', 0, 110, w => DRUMS.has(w)],
+    ['fine', -180, 100, w => DRUMS.has(w)], ['vel', 0, 100, w => w === 45]
+  ]
 };
 // The browser fitter has a smaller repertoire than the playback engine.
 // Check this list against wasm/build_fit.sh and tools/fit/fit_absent.cpp.
-const FITTED = { WIND: w => w < 16, BRASS: w => w < 5, GUITAR: w => w < 14, STRUCK: w => w < 18, PIANO: w => w === 0,
-  PHYS: w => w === 3 || w >= 9 && w <= 15 || w >= 32 && w <= 34 };
+const FITTED = { WIND: w => w < 16 || w === 17 || w === 19 || w === 20, BRASS: w => w < 6, GUITAR: w => w < 20, STRUCK: w => w < 18, PIANO: w => w === 0,
+  PHYS: w => w === 3 || w >= 9 && w <= 15 || w >= 32 && w <= 34 || DRUMS.has(w) };
 const BARS = new Set([6, 7, 8, 9, 10, 11, 12, 13, 14, 15]); // STRUCK's, whose partials are not harmonics
 const sounding = patch => (patch?.ops || []).filter(o => o && o.type && o.type !== 'OFF');
-const inharmonic = op => op.type === 'STRUCK' && BARS.has(op.wave) || op.type === 'PHYS' && op.wave === 3;
+const isDrum = op => op?.type === 'PHYS' && DRUMS.has(op.wave);
+const inharmonic = op => op.type === 'STRUCK' && BARS.has(op.wave) || op.type === 'PHYS' && (op.wave === 3 || DRUMS.has(op.wave));
 /** The fitter can render this operator. */
 const fits = op => !!FITTED[op?.type]?.(op.wave);
 // BEGIN FIT VOICES
@@ -156,6 +168,7 @@ const catalog = presets => (presets || []).flatMap(p => {
 });
 /** what each part of the difference weighs: a bar's harmonics say little, its bands and its ringing much */
 function weights(op) {
+  if (isDrum(op)) return { H: 0.05, T: 1, A: 0.6, N: 0.05, B: 1, C: 0.8, L: 0.4, D: 0.9 };
   return inharmonic(op) ? { H: 0.25, T: 0.1, A: 0.3, N: 0.1, B: 1, C: 0.2, L: 0.1, D: 0.8 }
     : { H: 1, T: 0.25, A: 0.25, N: 0.2, B: 0.8, C: 0.3, L: 0.15, D: 0.5 };
 }
@@ -164,35 +177,42 @@ function distance(parts, w, at = 0) {
   if (!parts[at + 14]) return 60;
   let sum = 0, all = 0;
   for (const k of COUNTED) { sum += w[k] * parts[at + PART[k]]; all += w[k]; }
+  if (w.C >= 0.7) { sum += w.C * parts[at + PART.C]; all += w.C; }
   return sum / all;
 }
 /** the operator's settings and envelope, and the player's hand, by the fitter's names */
 function fixed({ op, patch }) {
   const set = { 'play.player': patch.player || 0, 'play.handling': patch.handling ?? 50 };
-  for (const k of ['pos', 'posY', 'posZ', 'damp', 'snap', 'cons', 'breath', 'dens', 'detune', 'sub', 'vel', 'level']) if (Number.isFinite(op[k])) set['op.' + k] = op[k];
+  for (const k of ['pos', 'posY', 'posZ', 'damp', 'snap', 'cons', 'breath', 'dens', 'detune', 'sub', 'vel', 'level', 'fine', 'coarse', 'ratio']) if (Number.isFinite(op[k])) set['op.' + k] = op[k];
   for (const k of ['a', 'd', 's', 'r']) if (Number.isFinite(op.env?.[k])) set['env.' + k] = op.env[k];
   return set;
 }
 /** How hard each note was played, from how loud it is among the others: nobody wrote it down. */
-function touch(notes) {
+function touch(notes, op = null) {
   const by = notes.map(n => n.level).sort((a, b) => a - b), mid = by[by.length >> 1] ?? 0;
+  if (op && isDrum(op)) return notes.map(n => Math.round(Math.max(24, Math.min(124, 80 + 3.2 * (n.level - mid)))));
   return notes.map(n => Math.round(Math.max(56, Math.min(122, 96 + 1.6 * (n.level - mid)))));
 }
-const seconds = n => Math.round(Math.max(0.45, Math.min(n.sustained ? 1.6 : 2.4, n.end - n.start)) * 1000) / 1000;
+const seconds = (n, drum = false) => Math.round(Math.max(drum ? 0.22 : 0.36, Math.min(n.sustained ? 1.6 : 2.4, n.end - n.start)) * 1000) / 1000;
 /** one note's samples out of a recording at RATE, with a breath of what was before it */
 function cut(x, note) {
   const a = Math.max(0, Math.round((note.start - 0.02) * RATE));
-  return x.slice(a, a + Math.round(Math.max(0.6, seconds(note)) * RATE));
+  return x.slice(a, a + Math.round(Math.max(0.36, seconds(note)) * RATE));
 }
-function lines(notes, held) {
-  const vel = touch(notes);
-  return notes.map((n, i) => ({ id: String(i), group: held.includes(i) ? 'held' : 'fit', key: n.key, dur: seconds(n), gesture: { vel: vel[i] } }));
+function lines(notes, held, op = null) {
+  const vel = touch(notes, op), drum = !!(op && isDrum(op));
+  return notes.map((n, i) => ({ id: String(i), group: held.includes(i) ? 'held' : 'fit', key: n.key, dur: seconds(n, drum), gesture: { vel: vel[i] } }));
 }
 /** Where a search may go: [setting, least, most, start], the start always inside. */
 function dims(op) {
-  const out = SETTINGS[op.type].filter(d => !d[3] || d[3](op.wave)).map(([k, lo, hi]) => ({ param: 'op.' + k, lo, hi, x0: op[k] ?? (/^pos/.test(k) ? 64 : 50) }));
-  if (op.type === 'PHYS') out.push({ param: 'env.a', lo: 1, hi: 260, x0: Math.max(1, op.env?.a || 1), log: 1 });
+  const out = SETTINGS[op.type].filter(d => !d[3] || d[3](op.wave)).map(([k, lo, hi]) => ({ param: 'op.' + k, lo, hi, x0: op[k] ?? (/^pos/.test(k) ? 64 : k === 'fine' || k === 'vel' ? 0 : 50) }));
+  if (op.type === 'BRASS' && op.wave === 5) out.push({ param: 'env.a', lo: 8, hi: 160, x0: Math.max(8, op.env?.a || 34), log: 1 });
+  if (op.type === 'PHYS' && !isDrum(op)) out.push({ param: 'env.a', lo: 1, hi: 260, x0: Math.max(1, op.env?.a || 1), log: 1 });
   if (op.type === 'PHYS' && op.wave === 3) out.push({ param: 'env.d', lo: 300, hi: 9000, x0: op.env?.d || 3000, log: 1 });
+  if (isDrum(op)) {
+    out.push({ param: 'env.d', lo: 120, hi: 9000, x0: Math.max(120, op.env?.d || 6000), log: 1 });
+    out.push({ param: 'play.vel', lo: -55, hi: 45, x0: 0 });
+  }
   // The colour of the instrument that was recorded, its room and its microphone: a tilt, and one broad rise or dip.
   out.push({ param: 'tone.tilt', lo: 14, hi: 114, x0: 64.5 }, { param: 'tone.pivot', lo: 44, hi: 96, x0: 68 },
     { param: 'tone.peak', lo: 20, hi: 108, x0: 64.5 }, { param: 'tone.at', lo: 46, hi: 118, x0: 84 }, { param: 'tone.wide', lo: 0, hi: 60, x0: 14 });
@@ -200,10 +220,11 @@ function dims(op) {
   return out;
 }
 function job(model, notes, held = [], { evals = 3000, seed = 1, stale = 3, pull = 2 } = {}) {
-  const w = weights(model.op);
+  const w = weights(model.op), drum = isDrum(model.op);
   // threads is fixed: the search's first step depends on it, and the same recording is to give the same model anywhere
-  return { kind: 'op', type: model.op.type, sr: RATE, threads: 12, seed, sigma0: 0.22, budget: 1, gens: 60, maxEvals: evals, stale, pull, cDead: 15,
-    weights: w, dims: dims(model.op), set: fixed(model), notes: lines(notes, held).map(n => ({ ...n, model: model.op.wave })) };
+  return { kind: 'op', type: model.op.type, sr: RATE, threads: 12, seed, sigma0: 0.22, budget: 1, gens: 60, maxEvals: evals, stale, pull,
+    cDead: drum ? 10 : 15, ...(drum ? { drum: 1 } : {}),
+    weights: w, dims: dims(model.op), set: fixed(model), notes: lines(notes, held, model.op).map(n => ({ ...n, model: model.op.wave })) };
 }
 /** The four likeliest to choose from, of what S88FitGuess.guess gives: [{ model, p }]. One plain preset stands for each. */
 function choices(guessed, models) {
@@ -219,7 +240,7 @@ function preset(model, values, { name = model.name, from = '' } = {}) {
     const [where, k] = d.param.split('.'), v = round(values[i]);
     if (where === 'op') op[k] = v;
     else if (where === 'env') op.env = { ...op.env, [k]: v };
-    else tone[k] = v;
+    else if (where === 'tone') tone[k] = v;
   });
   if (values) Object.assign(patch, { filter: TILT, cut: tone.pivot, res: 0, fshape: tone.tilt, fenv: 0, keytrack: 0,
     filter2: PEAK, cut2: tone.at, res2: tone.wide, fshape2: tone.peak, fenv2: 0 });

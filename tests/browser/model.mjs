@@ -25,7 +25,7 @@ const browser = await (safari ? webkit.launch() : chromium.launch({ args: ['--au
 // what the microphone hears: a cello, three notes
 const spoken = Buffer.from(writeWav(48000, (await record(named('Cello'), [43, 50, 57], {}, 0.4)).x)).toString('base64');
 try {
-  for (const width of [390, 1280]) {
+  for (const width of [390, 1366]) {
     const height = width === 390 ? 844 : 800;
     const page = await browser.newPage({ viewport: { width, height }, deviceScaleFactor: shots ? 2 : 1, hasTouch: width === 390, reducedMotion: width === 390 ? 'reduce' : 'no-preference' });
     const errors = [], sent = [];
@@ -47,7 +47,7 @@ try {
       const taps = [];
       AudioNode.prototype.connect = function (to, ...rest) {
         const r = connect.call(this, to, ...rest);
-        if (to === this.context.destination) { const a = this.context.createAnalyser(); a.fftSize = 8192; a.smoothingTimeConstant = 0; connect.call(this, a); taps.push(a); }
+        if (to === this.context.destination && !(this.context instanceof OfflineAudioContext)) { const a = this.context.createAnalyser(); a.fftSize = 8192; a.smoothingTimeConstant = 0; connect.call(this, a); taps.push(a); }
         return r;
       };
       /** the first eight harmonics of A2 at the speakers, dB against the strongest */
@@ -69,7 +69,7 @@ try {
     };
 
     await room.locator('.mf-kinds svg').nth(5).waitFor();
-    assert.match(await room.innerText(), /Drums, voices and chords can’t/);
+    assert.match(await room.innerText(), /Drum kits, voices and chords can’t/);
     await fits();
     await shot('empty');
     const before = await song();
@@ -102,7 +102,7 @@ try {
         l.push(await page.evaluate(() => window.harmonics()));
       }
       await page.evaluate(() => window.S88C.exec('model.play', { on: false }));
-      await page.waitForTimeout(300);
+      await page.waitForTimeout(450);
       return l[0].reduce((s, v, i) => s + Math.abs(v - l[1][i]), 0) / 8;
     };
     const first = await apart();
@@ -187,6 +187,67 @@ try {
     await third.click();
     await state(`!s.busy && s.start && s.model.name === ${JSON.stringify(name3)}`);
     assert.doesNotMatch(await says.innerText(), /Hard to tell/);
+    // Cornett and Melodic tom: end-to-end guess, fit, keep, reopen after reload, play in song, undo, and wrong-instrument refusal
+    if (width === 1366) {
+      const corRec = await record(named('Cornett'), [60, 64, 67, 72], { pos: 64, posY: 56, posZ: 50, damp: 20, cons: 18 });
+      const tomRec = await record(named('Melodic tom'), [45, 50, 55, 60], { pos: 108, posZ: 40, fine: -20, env: { a: 0, d: 380, s: 0, r: 900 } });
+      const corFile = { name: 'cornett.wav', mimeType: 'audio/wav', buffer: Buffer.from(writeWav(48000, corRec.x)) };
+      const tomFile = { name: 'tom.wav', mimeType: 'audio/wav', buffer: Buffer.from(writeWav(48000, tomRec.x)) };
+      for (const [label, f, key, savedName] of [['Cornett', corFile, 64, 'Saved cornett'], ['Melodic tom', tomFile, 50, 'Saved tom']]) {
+        await room.locator('input[type=file]').setInputFiles(f);
+        await state(`s.start && !s.busy && s.model?.name === ${JSON.stringify(label)}`);
+        assert.equal(await page.evaluate(() => window.S88App.modelFrom.model.name), label);
+        await fits();
+        await at('make').click();
+        await state('s.made');
+        const nr = await page.evaluate(() => window.S88App.modelFrom.nearness());
+        console.log(`1366 ${label}: held ${nr.was.toFixed(1)} dB -> ${nr.now.toFixed(1)} dB`);
+        assert.ok(nr.now < nr.was * 0.5 && nr.now < 2.5, `${label}: ${nr.was} -> ${nr.now}`);
+        await at('keep').click();
+        const nm = page.locator('.pl-pop input');
+        await nm.fill(savedName);
+        await nm.press('Enter');
+        await room.getByText(new RegExp(`Kept as ${savedName}`)).waitFor();
+        const trIdx = await page.evaluate(n => window.S88.song.tracks.findIndex(t => t.patch?.name === n), savedName);
+        assert.ok(trIdx >= 0, savedName + ' on track');
+        await page.evaluate(({ t, k }) => window.S88.liveNoteOn(t, k, 100), { t: trIdx, k: key });
+        await page.waitForTimeout(350);
+        assert.ok(await page.evaluate(() => window.speakers()) > -50, savedName + ' plays in song');
+        await page.evaluate(({ t, k }) => window.S88.liveNoteOff(t, k), { t: trIdx, k: key });
+        await page.waitForTimeout(250);
+        await page.evaluate(() => window.S88C.exec('edit.undo'));
+        assert.equal(await page.evaluate(n => window.S88.song.tracks.some(t => t.patch?.name === n), savedName), false, savedName + ' undone');
+      }
+      // Reopen after full page reload: both saved user presets persist in IndexedDB and play in the song by their own sound.
+      await page.reload();
+      await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 60000 });
+      await page.evaluate(() => window.S88L.presetsReady('patches'));
+      const reopened = await page.evaluate(() => window.S88L.user.patches.filter(p => p.name === 'Saved cornett' || p.name === 'Saved tom').map(p => ({ name: p.name, type: p.json?.patch?.ops?.[0]?.type, wave: p.json?.patch?.ops?.[0]?.wave, patch: p.json?.patch })));
+      assert.equal(reopened.length, 2, 'both kept presets persist after reopen: ' + JSON.stringify(reopened));
+      assert.ok(reopened.some(p => p.name === 'Saved cornett' && p.type === 'BRASS' && p.wave === 5));
+      assert.ok(reopened.some(p => p.name === 'Saved tom' && p.type === 'PHYS' && p.wave === 45));
+      for (const [savedName, key] of [['Saved cornett', 64], ['Saved tom', 50]]) {
+        const idx = await page.evaluate(n => {
+          const item = window.S88L.user.patches.find(p => p.name === n);
+          window.S88App.addTrack({ name: n, mode: 0, patch: item.json.patch });
+          return window.S88.song.tracks.findIndex(t => t.patch?.name === n);
+        }, savedName);
+        assert.ok(idx >= 0, savedName + ' reopened onto track');
+        await page.evaluate(({ t, k }) => window.S88.liveNoteOn(t, k, 100), { t: idx, k: key });
+        await page.waitForTimeout(350);
+        assert.ok(await page.evaluate(() => window.speakers()) > -50, savedName + ' plays after reopen');
+        await page.evaluate(({ t, k }) => window.S88.liveNoteOff(t, k), { t: idx, k: key });
+        await page.waitForTimeout(250);
+      }
+      // Wrong instrument: Cornett recording forced into Melodic tom reports a different sound.
+      await room.locator('input[type=file]').setInputFiles(corFile);
+      await state('s.start && !s.busy');
+      await page.evaluate(() => window.S88C.exec('model.begin', { name: 'Melodic tom' }));
+      await state("s.start && !s.busy && s.model?.name === 'Melodic tom'");
+      await at('make').click();
+      await state('s.made');
+      assert.match(await says.innerText(), /different sound.*Try another instrument/);
+    }
     // leaving ends everything
     await page.evaluate(() => window.S88Surface.page.enter('room:reference'));
     await page.waitForFunction(() => !window.S88App.modelFrom.room && window.workers === 0);

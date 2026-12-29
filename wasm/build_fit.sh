@@ -9,7 +9,7 @@ SRC=src/stellate88
 EMCC=${EMCC:-em++}
 OBJ=build-fit
 OUT=${S88_FIT_DIR:-ui}/s88fit
-SRCS="Bowed Section Brass Reed Flue Drones FreeReed Guitar StruckKeys Piano Organ Tonewheel Modal Wood Kinds Model Json FilterLib"
+SRCS="Bowed Section Brass Reed Flue Drones FreeReed Guitar StruckKeys Piano Organ Tonewheel Modal Wood Struck HandPercussion Kinds Model Json FilterLib"
 FLAGS="-I$OBJ -I$SRC -Itools/fit -Ithird_party/pocketfft -DS88_FIT -std=c++17 -O3 -msimd128 -fno-exceptions -fno-rtti -DNDEBUG -ffp-contract=off -w"
 MUSL=third_party/musl-math
 MFLAGS="-std=gnu99 -O2 -ffp-contract=off -fno-builtin -U__FP_FAST_FMA -U__FP_FAST_FMAF -I$MUSL -include $MUSL/s88m_prefix.h -w"
@@ -30,12 +30,26 @@ stale() {
 object() { # compiler and flags, source, object
   if stale "$2" "$3"; then $1 -MMD -MF "$3.d" -c "$2" -o "$3.part" && mv "$3.part" "$3"; fi
 }
-for n in $SRCS; do object "$EMCC $FLAGS" $SRC/$n.cpp $OBJ/$n.o & done
-for n in fit_core fit_wasm fit_absent; do object "$EMCC $FLAGS" tools/fit/$n.cpp $OBJ/$n.o & done
-for f in $MUSL/*.c; do object "$CC $MFLAGS" $f $OBJ/musl/$(basename $f .c).o & done
-object "$CC -std=c99 -O3 -ffp-contract=off -w" third_party/pocketfft/pocketfft.c $OBJ/pocketfft.o &
-object "$CC $YFLAGS" third_party/yyjson/yyjson.c $OBJ/yyjson.o &
-wait
+JOBS=${JOBS:-4}
+PIDS=""
+NJOBS=0
+wait_all() {
+  for pid in $PIDS; do wait "$pid" || exit 1; done
+  PIDS=""
+  NJOBS=0
+}
+spawn() {
+  object "$@" &
+  PIDS="$PIDS $!"
+  NJOBS=$((NJOBS + 1))
+  if [ "$NJOBS" -ge "$JOBS" ]; then wait_all; fi
+}
+for n in $SRCS; do spawn "$EMCC $FLAGS" $SRC/$n.cpp $OBJ/$n.o; done
+for n in fit_core fit_wasm fit_absent; do spawn "$EMCC $FLAGS" tools/fit/$n.cpp $OBJ/$n.o; done
+for f in $MUSL/*.c; do spawn "$CC $MFLAGS" $f $OBJ/musl/$(basename $f .c).o; done
+spawn "$CC -std=c99 -O3 -ffp-contract=off -w" third_party/pocketfft/pocketfft.c $OBJ/pocketfft.o
+spawn "$CC $YFLAGS" third_party/yyjson/yyjson.c $OBJ/yyjson.o
+wait_all
 
 OBJS=""; for n in $SRCS fit_core fit_wasm fit_absent pocketfft yyjson; do OBJS="$OBJS $OBJ/$n.o"; done
 NAMES=$(grep -o 's88fit_[a-z_]*(' tools/fit/fit_wasm.cpp | tr -d '(' | sort -u | sed 's/^/_/' | tr '\n' ',')

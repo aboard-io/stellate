@@ -53,10 +53,8 @@ const ok = words => console.log('ok ' + words);
     assert.deepEqual(patch, before, name);
   }
   assert.deepEqual(unsupported.sort(), [
-    'agogo', 'bagpipe', 'bandoneon', 'blown-bottle', 'brass-section', 'cornett',
-    'distortion-guitar', 'fretless-bass', 'gm-kit', 'guitar-harmonics', 'kettle-drum',
-    'melodic-tom', 'muted-guitar', 'overdriven-guitar', 'popped-bass', 'rock-organ',
-    'shamisen', 'shehnai', 'slap-bass', 'taiko', 'whistle', 'woodblock'
+    'agogo', 'bagpipe', 'bandoneon', 'brass-section', 'distortion-guitar',
+    'gm-kit', 'kettle-drum', 'overdriven-guitar', 'rock-organ', 'woodblock'
   ]);
   ok('all family voices expose a raw resonator and supported models reach the recording room');
 }
@@ -94,9 +92,15 @@ ok('five notes are found where they begin, at their pitch; hiss and clipping are
 {
   const p = port(), names = catalog.map(m => m.name), guess = async (samples, notes) => p.ask('guess', { samples, rate: R, notes, names });
   assert.equal((await guess(x, notes))[0].name, 'Nylon guitar');
-  for (const [name, keys] of [['Cello', [43, 50, 57]], ['Alto sax', [55, 62, 69]], ['Trumpet', [60, 67, 74]], ['Marimba', [48, 58, 67]], ['Grand piano', [40, 55, 70]], ['Flute', [64, 72, 80]], ['Pipe organ', [48, 60, 72]]]) {
+  for (const [name, keys] of [
+    ['Cello', [43, 50, 57]], ['Alto sax', [55, 62, 69]], ['Trumpet', [60, 67, 74]], ['Marimba', [48, 58, 67]],
+    ['Grand piano', [40, 55, 70]], ['Flute', [64, 72, 80]], ['Pipe organ', [48, 60, 72]],
+    ['Cornett', [60, 64, 67, 72]], ['Melodic tom', [45, 50, 55, 60]],
+    ['Taiko', [43, 48, 53]], ['Shehnai', [60, 65, 70]], ['Shamisen', [55, 62, 69]], ['Whistle', [72, 79, 86]]
+  ]) {
     const rec = await record(named(name), keys, {}), said = await guess(rec.x, N.find(rec.x, R));
     assert.ok(said.slice(0, 4).some(q => q.name === name), name + ': ' + said.slice(0, 4).map(q => q.name));
+    if (name === 'Cornett' || name === 'Melodic tom') assert.equal(said[0].name, name, name + ' first guess');
     assert.ok(Math.abs(said.reduce((s, q) => s + q.p, 0) - 1) < 1e-6);
   }
   assert.deepEqual((await p.ask('guess', { samples: x, rate: R, notes, names: ['Harp', 'Oboe'] })).map(q => q.name), ['Harp', 'Oboe']);
@@ -145,11 +149,83 @@ assert.ok(part.best.away.fit < part.start.away.fit && part.evals < 100, 'Stop ke
 }
 ok('the search finds a known guitar again, guards held-out notes, and stops when told');
 
+// 2b. Cornett, Melodic tom (multi-hit, single hit, multi-strength), and wrong-instrument refusal
+{
+  const gp = port(), names = catalog.map(m => m.name);
+  globalThis.window = globalThis;
+  require('../ui/model.js');
+  const synth = async (model, keys, set, { vels = null, dur = 1.0, gap = 1.5 } = {}) => {
+    const base = structuredClone(model.patch), { env, ...rest } = set;
+    Object.assign(base.ops[0], rest);
+    if (env) base.ops[0].env = { ...base.ops[0].env, ...env };
+    const patch = globalThis.S88.patch(base), out = new Float32Array(Math.round((keys.length * gap + 1.2) * R));
+    for (let i = 0; i < keys.length; ++i) {
+      const start = Math.round((0.25 + i * gap) * R);
+      const { data } = await render({ patch, key: keys[i], vel: vels ? vels[i] : 96, dur, tail: 0.3, sr: R });
+      for (let j = 0; j < Math.min(data.length, out.length - start); ++j) out[start + j] += data[j];
+    }
+    return out;
+  };
+  // Cornett recovery + held-out
+  const cor = named('Cornett'), corSet = { pos: 64, posY: 56, posZ: 50, damp: 20, cons: 18 };
+  const cx = await synth(cor, [60, 64, 67, 72], corSet, { dur: 1.3, gap: 1.8 });
+  const cn = N.find(cx, R).filter(n => !n.why), ck = N.held(cn), cr = cn.map(n => J.cut(cx, n));
+  assert.equal(cn.length, 4);
+  assert.equal((await gp.ask('guess', { samples: cx, rate: R, notes: cn, names }))[0].name, 'Cornett');
+  const cGot = await s1.fit(cor, cn, ck, cr, { evals: 700 });
+  const cFound = Object.fromEntries(J.dims(cor.op).map((d, i) => [d.param, cGot.best.values[i]]));
+  assert.ok(cGot.best.away.held < cGot.start.away.held * 0.25 && cGot.best.away.held < 1.5, 'Cornett held: ' + cGot.best.away.held);
+  assert.ok(Math.abs(cFound['op.pos'] - corSet.pos) < 18 && Math.abs(cFound['op.posY'] - corSet.posY) < 6 && Math.abs(cFound['op.posZ'] - corSet.posZ) < 12);
+
+  // Melodic tom: multi-hit + held-out, single hit, and multi-strength
+  const tom = named('Melodic tom'), tomSet = { pos: 108, posZ: 40, fine: -20, env: { a: 0, d: 380, s: 0, r: 900 } };
+  const tx = await synth(tom, [45, 50, 55, 60], tomSet);
+  const tn = N.find(tx, R).filter(n => !n.why), tk = N.held(tn), tr = tn.map(n => J.cut(tx, n));
+  assert.equal(tn.length, 4);
+  assert.equal((await gp.ask('guess', { samples: tx, rate: R, notes: tn, names }))[0].name, 'Melodic tom');
+  const tGot = await s1.fit(tom, tn, tk, tr, { evals: 700 });
+  assert.ok(tGot.best.away.held < tGot.start.away.held * 0.3 && tGot.best.away.held < 1.8, 'Tom held: ' + tGot.best.away.held);
+
+  // Melodic tom single soft hit
+  const tx1 = await synth(tom, [50], { pos: 34, posZ: 15, fine: 18, env: { a: 0, d: 1500, s: 0, r: 900 } }, { vels: [54] });
+  const tn1 = N.find(tx1, R).filter(n => !n.why);
+  assert.equal(tn1.length, 1);
+  assert.equal((await gp.ask('guess', { samples: tx1, rate: R, notes: tn1, names }))[0].name, 'Melodic tom');
+  const tGot1 = await s1.fit(tom, tn1, [], [J.cut(tx1, tn1[0])], { evals: 600 });
+  assert.ok(tGot1.best.away.fit < 1.6, 'Tom 1-hit fit: ' + tGot1.best.away.fit);
+
+  // Melodic tom multi-strength across pitches
+  const txM = await synth(tom, [43, 48, 53, 58], { pos: 60, posZ: 50, fine: -30, vel: 25, env: { a: 0, d: 520, s: 0, r: 900 } }, { vels: [62, 114, 84, 122] });
+  const tnM = N.find(txM, R).filter(n => !n.why), tkM = N.held(tnM);
+  assert.equal(tnM.length, 4);
+  const tGotM = await s1.fit(tom, tnM, tkM, tnM.map(n => J.cut(txM, n)), { evals: 700 });
+  assert.ok(tGotM.best.away.held < tGotM.start.away.held * 0.3 && tGotM.best.away.held < 2.0, 'Tom multi-strength held: ' + tGotM.best.away.held);
+
+  // Wrong instrument: Marimba forced into Cornett, and Cornett forced into Melodic tom stay far (>= 9 dB)
+  const mx = await synth(named('Marimba'), [48, 55, 62], {});
+  const mn = N.find(mx, R).filter(n => !n.why), mk = N.held(mn);
+  const mGuess = await gp.ask('guess', { samples: mx, rate: R, notes: mn, names });
+  assert.ok((mGuess.find(q => q.name === 'Cornett')?.p || 0) < 0.05, 'Marimba is not guessed as Cornett');
+  const badCor = await s1.fit(cor, mn, mk, mn.map(n => J.cut(mx, n)), { evals: 350 });
+  assert.ok((badCor.best.away.held ?? badCor.best.away.fit) >= 9, 'Marimba forced into Cornett stays far');
+
+  const cGuess = await gp.ask('guess', { samples: cx, rate: R, notes: cn, names });
+  assert.ok((cGuess.find(q => q.name === 'Melodic tom')?.p || 0) < 0.05, 'Cornett is not guessed as Melodic tom');
+  const badTom = await s1.fit(tom, cn, ck, cr, { evals: 350 });
+  assert.ok((badTom.best.away.held ?? badTom.best.away.fit) >= 9, 'Cornett forced into Melodic tom stays far');
+  gp.close();
+}
+ok('Cornett and Melodic tom recover known settings (1 hit, multi-hit, multi-strength) and wrong instruments stay far');
+
 // 3. the browser's and the native fitter
 buildNative();
 const tmp = mkdtempSync(join(tmpdir(), 's88model-'));
 try {
-  for (const [name, keys, set] of [['Nylon guitar', KEYS, truth], ['Oboe', [62, 67, 72], { pos: 96, damp: 44 }], ['Marimba', [48, 55, 60], { pos: 90, damp: 60 }], ['Cello', [48, 55, 62], { posY: 60 }], ['Grand piano', [48, 60, 67], { pos: 92 }], ['Trumpet', [60, 65, 70], { damp: 74 }]]) {
+  for (const [name, keys, set] of [
+    ['Nylon guitar', KEYS, truth], ['Oboe', [62, 67, 72], { pos: 96, damp: 44 }], ['Marimba', [48, 55, 60], { pos: 90, damp: 60 }],
+    ['Cello', [48, 55, 62], { posY: 60 }], ['Grand piano', [48, 60, 67], { pos: 92 }], ['Trumpet', [60, 65, 70], { damp: 74 }],
+    ['Cornett', [60, 64, 67], { pos: 70, posZ: 40, damp: 30 }], ['Melodic tom', [45, 50, 55], { pos: 96, posZ: 25, fine: -15 }]
+  ]) {
     const model = named(name), rec = await record(model, keys, set), list = rec.at.map((start, i) => ({ key: keys[i], level: -20, sustained: false, start, end: start + 2 }));
     const mine = list.map(n => J.cut(rec.x, n)), web = await s1.fit(model, list, [], mine, { evals: 100, stale: 1 });
     const job = J.job(model, list, [], { evals: 100, stale: 1 });
@@ -167,7 +243,7 @@ ok('the browser and the native fitter agree to the six figures printed, for six 
 // 4. the preset, played by the engine as it ships
 globalThis.window = globalThis;
 require('../ui/model.js');
-for (const [name, key, values] of [['Nylon guitar', 55, got.best.values], ['Oboe', 67], ['Marimba', 55], ['Violin', 69], ['Trumpet', 65], ['Grand piano', 60]]) {
+for (const [name, key, values] of [['Nylon guitar', 55, got.best.values], ['Oboe', 67], ['Marimba', 55], ['Violin', 69], ['Trumpet', 65], ['Grand piano', 60], ['Cornett', 64], ['Melodic tom', 50]]) {
   const model = named(name), dims = J.dims(model.op), v = values ?? dims.map(d => d.param === 'tone.tilt' ? 84 : d.param === 'tone.peak' ? 44 : d.x0);
   const patch = globalThis.S88.patch(J.preset(model, v, { name: 'Mine', from: 'A recording of 5 notes' }));
   assert.equal(patch.from, 'A recording of 5 notes');
