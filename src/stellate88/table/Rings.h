@@ -10,12 +10,11 @@
 #pragma once
 #include "World.h"
 #include "Rough.h"
-#include "Crash.h"
 
 namespace s88 {
 namespace tabletop {
 
-class Rings : public Crash {
+class Rings {
     static constexpr int VOICES = 32, MODES = 8, BOARD = 48, DUE = 96, CLICKS = 24;
     static constexpr float AIR = 0.0012f, SOUND = 34300; // grams a cubic centimetre; cm a second
     static constexpr float LOUD = 0.012f;                // what a pressure of one dyn a square centimetre, 30 cm off, is on the way out
@@ -42,7 +41,7 @@ class Rings : public Crash {
         float wear = 0;
         uint32_t turn = 0;
     } disc;
-    Some lost = 0;
+    uint32_t lost = 0;
     // The long spans between joists give under the load (32..150 Hz). The short
     // contact on the oak still goes through the board modes above.
     Rough<11, 32, 150> joists;
@@ -284,8 +283,8 @@ class Rings : public Crash {
         }
     }
 public:
-    void provision(double sampleRate) {
-        sr = float(sampleRate);
+    void provision(double rate) {
+        sr = float(rate);
         joists.provision(sr, .32f);
         statBody.provision(sr);
         statFloor.provision(sr);
@@ -302,9 +301,9 @@ public:
         }
         reset();
     }
-    void reset() { Crash::reset(sr); cluster = -1; joists.reset(); statBody.reset(); statFloor.reset(); bend = 0; bearCount = 0; disc = {}; lost = 0; nextClick = 0; for (Voice& v : voice) v = {}; for (Click& c : click) c.at = -1; for (Due& d : due) d.at = -1; std::fill_n(bre, BOARD, 0.f); std::fill_n(bim, BOARD, 0.f); board = 0; lasted = STEP; }
+    void reset() { cluster = -1; joists.reset(); statBody.reset(); statFloor.reset(); bend = 0; bearCount = 0; disc = {}; lost = 0; nextClick = 0; for (Voice& v : voice) v = {}; for (Click& c : click) c.at = -1; for (Due& d : due) d.at = -1; std::fill_n(bre, BOARD, 0.f); std::fill_n(bim, BOARD, 0.f); board = 0; lasted = STEP; }
     void listens(const Vec* m, float width, float depth) {
-        listen(m); mic[0] = m[0]; mic[1] = m[1];
+        mic[0] = m[0]; mic[1] = m[1];
         half = { width / 2, depth / 2, 0 };
     }
     void seam() { lost = 0; bearCount = 0; }
@@ -354,7 +353,7 @@ public:
         if (!m.launched || m.slot < 0 || m.grams < 20000 || s.rub ||
             s.speed < 90 || s.push < 9 * m.grams || (lost >> m.slot & 1) || disc.speed > 0) return;
         if (m.grams < 300000 && s.at.z > 4) return;
-        lost |= Some(1) << m.slot;
+        lost |= 1u << m.slot;
         const float angle = 6.2831853f * World::some(31u * uint32_t(m.slot) + uint32_t(std::fabs(s.at.x)));
         disc.turn = uint32_t(std::fabs(s.at.x * 19 + s.at.y)) + uint32_t(m.slot);
         disc.at = s.at;
@@ -382,10 +381,7 @@ public:
         }
         for (int i = 0; i < n; ++i) { outL[i] += l[i]; outR[i] += r[i]; }
     }
-    void frames(float* l, float* r, int n, int into) {
-        Crash::play(l, r, n, into + n >= lasted, resonate);
-    }
-    bool quiet() const { if (!Crash::quiet() || !joists.quiet() || !statBody.quiet() || !statFloor.quiet() || disc.speed > 0 || board > 0) return false; for (const Due& d : due) if (d.at >= 0) return false; for (const Voice& v : voice) if (v.who >= 0) return false; for (const Click& c : click) if (c.at >= 0) return false; return true; }
+    bool quiet() const { if (!joists.quiet() || !statBody.quiet() || !statFloor.quiet() || disc.speed > 0 || board > 0) return false; for (const Due& d : due) if (d.at >= 0) return false; for (const Voice& v : voice) if (v.who >= 0) return false; for (const Click& c : click) if (c.at >= 0) return false; return true; }
 };
 
 } // namespace tabletop
