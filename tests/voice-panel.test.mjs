@@ -170,7 +170,7 @@ for (const [num, name] of engines.entries()) {
       }
       const sent = JSON.parse(JSON.stringify(track().patch));
       if (q.direct) (a.k === 0 ? sent.ops[0] : sent)[a.key] = v;
-      const cards = sent.ops[0].engine === 6 ? ['singer', 'singer-man'] : sent.ops[0].engine === 4 ? ['vox-ml'] : [];
+      const cards = sent.ops[0].engine === 6 ? M.trackSingers({ patch: sent }).map(id => M.singerFile(id).slice(6, -4)) : sent.ops[0].engine === 4 ? ['vox-ml'] : [];
       const test = song(sent);
       if (q.lyric) test.tracks = M.song.tracks.map(tr => ({ ...test.tracks[0], lang: tr.lang, patterns: tr.patterns, patch: tr.patch, level: tr.level }));
       takes.push(measure(await render(test, cards)));
@@ -241,9 +241,9 @@ async function edits() {
   assert(play().tracks[0].patterns[0].notes.some(n => n.w), 'empty section gets a phrase');
 }
 
-async function held(voiceType, key, r) {
-  const e = await start({ cards: ['singer', 'singer-man'] });
-  const patch = { ...patchOf({ voiceType, phrasing: 0 }), filter: 1, cut: 25, fenv: 90, menv: { a: 1, d: 10, s: 100, r } };
+async function held(singer, key, r) {
+  const e = await start({ cards: [M.singerFile(singer).slice(6, -4)] });
+  const patch = { ...patchOf({ ...M.singerRest(singer), phrasing: 0 }), filter: 1, cut: 25, fenv: 90, menv: { a: 1, d: 10, s: 100, r } };
   const s = song(patch);
   s.tracks[0].patterns[0].notes = [];
   s.tracks[0].midiCh = 1;
@@ -263,8 +263,8 @@ async function held(voiceType, key, r) {
 if (!process.env.ONLY || process.env.ONLY.split(',').includes('6')) {
   await edits();
   for (const key of [38, 56, 55, 76]) {
-    const type = key === 38 || key === 56 ? 1 : 3;
-    const change = await held(type, key, 1000) - await held(type, key, 1);
+    const singer = key === 38 || key === 56 ? 5 : 0;
+    const change = await held(singer, key, 1000) - await held(singer, key, 1);
     assert(change > 8, key + ' filter release changed the first 100 ms by only ' + change + ' dB');
     console.log('Held key', key, 'release difference', change.toFixed(1), 'dB');
   }

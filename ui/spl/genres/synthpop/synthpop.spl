@@ -44,7 +44,7 @@ let genre = {
     player: "HOOK",
   },
   voice: {
-    sound: "Alto, sung", plays: "thirds", player: "SECOND VOICE", level: -12,
+    sound: "Contralto, sung", plays: "thirds", player: "SECOND VOICE", level: -12,
   },
   style: {air: true},
 }

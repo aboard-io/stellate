@@ -31,7 +31,7 @@ public:
     // A held vowel brought `much` of the way to the card's own shape of it, so that he is one man on all his notes
     static void home(const Card& c, int sound, float opens, float much, Frame& f);
 private:
-    void colours(int frame, Frame& f);
+    void colours(int frame, Frame& f, float amount);
     void inhales(const Card& c, const Planner& plan, int near, double t, double start, double end, double loud, Frame& f) const;
     static constexpr int WIDE = 2 * SOON + 1;
     std::array<std::array<float, KEYS>, WIDE> shares {}; // how much of each sound a frame is, SOON either side of now

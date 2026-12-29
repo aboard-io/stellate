@@ -36,7 +36,7 @@ let genre = {
     shape: {falls: 3, arch: 1}, leaps: 26, chromatic: 5,
   },
   counter: {sound: "Violin, model", plays: "varied", player: "VIOLIN", level: 1},
-  voice: {sound: "Alto, sung", plays: "thirds", player: "SECOND VOICE", level: -3},
+  voice: {sound: "Contralto, sung", plays: "thirds", player: "SECOND VOICE", level: -3},
   style: {air: true, glue: 4},
 }
 

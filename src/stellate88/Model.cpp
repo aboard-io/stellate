@@ -524,6 +524,9 @@ Op opFrom(const Json& j) {
     o.singCoarse = std::round(clampf(num(j, "singCoarse", 0), -48, 48));
     o.singFine = clampf(num(j, "singFine", 0), -50, 50);
     o.phrasing = clampf(num(j, "phrasing", 80), 0, 100);
+    // Songs saved before numbered cards chose by voice type.
+    const int previous = voiceTypeLen(o.voiceType) >= 16 ? singer::BARITONE : singer::SOPRANO;
+    o.singerId = singer::Who(std::clamp(inum(j, "singer", previous), 0, singer::SINGERS - 1));
     o.phraseAs = std::clamp(inum(j, "phraseAs", 1), 0, 3);
     o.mixed = o.choir > 1 && inum(j, "mixed", 0) != 0;
     o.sync = std::clamp(inum(j, "sync", 0), 0, numOps);

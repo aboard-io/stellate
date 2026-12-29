@@ -21,7 +21,7 @@ const engineDir = resolve(process.env.S88_ENGINE_DIR || join(root, 'ui'));
 const require = createRequire(import.meta.url);
 const S88Engine = require(join(engineDir, 's88engine.js'));
 const wasmBinary = readFileSync(join(engineDir, 's88engine.wasm'));
-const cards = ['singer', 'singer-man'].map(id => [id, readFileSync(join(root, 'ui/cards', id+'.bin'))]);
+const cards = ['singer-soprano'].map(id => [id, readFileSync(join(root, 'ui/cards', id+'.bin'))]);
 const SINGER_ENGINE = 6;
 const SUNG_ENGINE = 5;
 

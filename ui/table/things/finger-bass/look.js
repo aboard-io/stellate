@@ -557,7 +557,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [16.28826,0,-2.20302],
+   "at": [18.13097,0,-2.20302],
    "rings": [
     [0.01,0],
     [14,0],
@@ -573,7 +573,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [16.28826,0,-2.20302],
+   "at": [18.13097,0,-2.20302],
    "rod": [1,11.52],
    "axis": "y",
    "holder": true,
@@ -581,7 +581,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [16.28826,11.52,-2.20302],
+   "at": [18.13097,11.52,-2.20302],
    "rod": [0.8,12.48],
    "axis": "y",
    "holder": true,
@@ -589,7 +589,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [16.28826,10.52,-2.20302],
+   "at": [18.13097,10.52,-2.20302],
    "rod": [1.24,2],
    "axis": "y",
    "holder": true,
@@ -598,13 +598,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "springSteel",
    "at": [0,0,0],
-   "rod": [1,24.409752107360696],
+   "rod": [1,22.567975575857485],
    "axis": "x",
    "mount": {
-    "x": 16.28826,
+    "x": 18.13097,
     "y": 24,
     "z": -2.20302,
-    "turn": -0.03060648189099555
+    "turn": -0.03310516077377538
    },
    "holder": true,
    "piece": 2
@@ -1099,7 +1099,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "roll": 1.5707963267948966
   },
   "centre": [0,78.69279,0],
-  "span": [116.31623,44.22382,10.3]
+  "span": [116.31624,44.22382,10.3]
  }
 };
 const half = Math.PI / 2;

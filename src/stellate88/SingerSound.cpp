@@ -125,7 +125,7 @@ void Sound::next(const Studio& s, const Frame& f) {
     for (int i = 0; i < BANDS; ++i) quiet = quiet && a.level[i] <= -100 && b.level[i] <= -100;
 }
 
-void Sound::add(const Studio& s, const Card& card, float* out, int n, double into) {
+void Sound::add(const Studio& s, const Pulse& card, float* out, int n, double into) {
     for (int i = 0; i < BANDS; ++i) spun[i] += uint64_t(n);
     heard = heard || n > 0;
     if (quiet || n <= 0) return;

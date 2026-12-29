@@ -97,7 +97,7 @@ function rubPatternNotes(s, t, path, wide, high) {
 // ---------------------------------------------------------------- the chalks of the box: a sound, and how its hand goes
 const BOX = {
   melody: { sound: 'Violin, model', how: 'slide', to: 'key', pull: 80, mode: 0 },
-  voice: { sound: 'Alto, sung', how: 'slide', to: 'key', pull: 80, mode: 0 },
+  voice: { sound: 'Contralto, sung', how: 'slide', to: 'key', pull: 80, mode: 0 },
   flute: { sound: 'Flute, model', how: 'slide', to: 'key', pull: 80, mode: 0 },
   keys: { sound: 'Tine piano, model', how: 'keys', to: 'key', pull: 100, mode: 0 },
   bells: { sound: 'Vibraphone, model', how: 'keys', to: 'chord', pull: 100, mode: 0 },

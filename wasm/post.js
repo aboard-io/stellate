@@ -16,7 +16,7 @@ S88Engine.of = (program, o) => program instanceof WebAssembly.Module
 //   open({ lib, tables, cards })     an engine given all a page has, where files can be read at once (a worker, node, the bytes in
 //                                    hand): its read. Each file: { json, buf or blob, at?, bytes? }, a card's name too
 S88Engine.pieces = m => {
-  const NETS = /^(singer|singer-man|vox-ml)$/;
+  const NETS = /^(singer-[a-z-]+|vox-ml)$/;
   const source = (r, wav) => {
     const all = r.buf && new Uint8Array(r.buf), size = all ? all.length : r.blob.size;
     const bytes = (at, n) => all ? all.subarray(at, at + n) : new Uint8Array(new FileReaderSync().readAsArrayBuffer(r.blob.slice(at, at + n)));

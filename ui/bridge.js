@@ -152,7 +152,7 @@
 //   card(name, on) -> {in, name, samples, bytes, programs: [{p, name, group, family, mode, env}], drums: {group, name,
 //                     notes, env}} | {error}       cards() -> {NAME: that}     gmProgram(t, p) -> bool (p 128: the drum kit)
 //   (a MIDI program change on a track's channel puts that program on it, the card in: the song comes back changed)
-//   singer() -> {card, man, tracks, men, read}   are her voice and his in, which tracks sing with either, and which are his
+//   singer() -> {cards, tracks, singers, read}   loaded numbers and the singers requested on each singing track
 //   sungFind({media, from, len}) -> {ok, notes: [{a, b, was}], curve, sure, chords} | {error}   what is sung in a take
 //   sungState() -> {ready, making: [media, ...]}   whether the retuned takes are made
 // The Table and the racks
@@ -1679,7 +1679,7 @@ M.ready = (async () => {
     // the sound chips answered (the engine's settings): how many ISD-88s it holds, the DSP-88's effects, the MXA-88
     B.note('isd', 'ISD-88 x' + (settings.maxTracks || M.MAX_TRACKS), (M.OPTYPES.length - 1) + ' OPERATOR KINDS');
     // (a browser loads THE SINGERs' cards itself, and says how it went: web-backend.js)
-    if (juce || native) call('singer').then(r => { if (r && r.card === false) M.herCard = { state: 'missing', why: '' }; }, () => {});
+    if (juce || native) call('singer').then(r => { for (const id of r?.singers?.flat() || []) if (!r.cards.includes(id)) M.singerCards[id] = { state: 'missing', why: '' }; }, () => {});
     B.note('dsp', 'EFFECTS', (M.FX_TYPES.length - 1) + ' EFFECTS, ' + (M.INSERT_TYPES.length - 1) + ' INSERTS');
     B.note('mxa', 'MXA-88', 'MIX AND MASTER');
     T.mode = settings.mode; T.rec = settings.rec; T.metro = settings.metro; T.quant = settings.quant;

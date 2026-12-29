@@ -11,7 +11,7 @@ let example = {
   who: "Speakers of Yoruba, at home and far from it",
   bpm: 100,
   parts: [
-    {name: "VOICE", sound: "Alto, sung", text: "e4@4 e4@6 -@6 | e4@4 d4@6 -@6 | e4@4 c4@6 -@6", words: "ó bẹ́ ó bẹ ó bẹ̀", tones: "H H H M H L", say: {"ó": "OW1", "bẹ́": "B EH1", "bẹ": "B EH1", "bẹ̀": "B EH1"}, rows: ["c4", "d4", "e4"], labels: ["low", "mid", "high"], lang: "IPA"},
+    {name: "VOICE", sound: "Contralto, sung", text: "e4@4 e4@6 -@6 | e4@4 d4@6 -@6 | e4@4 c4@6 -@6", words: "ó bẹ́ ó bẹ ó bẹ̀", tones: "H H H M H L", say: {"ó": "OW1", "bẹ́": "B EH1", "bẹ": "B EH1", "bẹ̀": "B EH1"}, rows: ["c4", "d4", "e4"], labels: ["low", "mid", "high"], lang: "IPA"},
   ],
   marks: [{at: 0, len: 10, says: "High, high: he jumped"}, {at: 16, len: 10, says: "High, mid: he is forward"}, {at: 32, len: 10, says: "High, low: he asks for pardon"}],
   use: "The sounds of the mouth are the same three times. Only the height of the last syllable tells you what was said.",

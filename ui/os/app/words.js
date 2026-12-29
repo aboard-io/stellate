@@ -198,7 +198,8 @@ const tune = (s, k, t, lines, seed) => {
   const r = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
   const tr = s.tracks[t], div = [2, 1, 0.5, 4 / 3, 2 / 3][tr.div ?? 1], bars = s.sections[k].bars, all = Math.min(256, bars * 16 / div), beat = 4 / div;
   const sung = tr.patterns.flatMap(p => p.notes.map(n => n.n)).sort((a, b) => a - b), her = M.singerOf(tr.patch);
-  const home = sung[sung.length >> 1] ?? (her && M.singsLow(her) ? 55 : 67), room = all / lines.length;
+  const voice = her && M.SINGERS[M.singerId(her)];
+  const home = sung[sung.length >> 1] ?? (voice ? Math.round((voice.low + voice.high) / 2) : 67), room = all / lines.length;
   r(); r();
   let n = home, dir = r() < 0.5 ? 1 : -1;
   /** @type {Note[]} */ const out = [];

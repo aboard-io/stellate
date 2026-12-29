@@ -34,7 +34,7 @@ let genre = {
     sound: "String quartet, model", player: "STRINGS", level: -2, pan: -8, reverb: 24,
   },
   lead: {
-    sound: "Alto, sung", player: "SINGER", phrases: "pairs", sings: "ENKA", level: 5, pan: 0,
+    sound: "Contralto, sung", player: "SINGER", phrases: "pairs", sings: "ENKA", level: 5, pan: 0,
     echo: 10, reverb: 28, moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "two beat", rhythms: [[0, 8], [0, 6, 8], [0, 8, 12, 14]]},

@@ -22,7 +22,7 @@ let genre = {
     level: 15, pan: 12,
   },
   chords: {level: 0, pan: -20, reverb: 16},
-  lead: {sound: "Alto, sung", phrases: "pairs", level: 4, pan: 2, reverb: 30},
+  lead: {sound: "Contralto, sung", phrases: "pairs", level: 4, pan: 2, reverb: 30},
   bassline: {rhythms: [[0, 6, 10]]},
   comping: {style: "plucked drone"},
   melody: {

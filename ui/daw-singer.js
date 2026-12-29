@@ -9,7 +9,6 @@ const msg = window.S88L10n.t, Units = window.S88Units;
 const M = window.S88, A = window.S88App, P = window.S88Plain, { h, icon } = P;
 const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 // Commands and their audible ranges. Both the drawer and the render test walk this list.
-// A choice carries its stored number (the two singer cards each cover several old voice types).
 const settings = (tr, k) => {
   const p = tr.patch, o = p.ops[k], singer = M.singerOf(p) === o, group = o.choir > 1;
   const C = window.S88C, rows = [];
@@ -23,9 +22,8 @@ const settings = (tr, k) => {
   const options = names => names.map((name, i) => [i, name]);
   const who = 'Singer', how = 'Delivery', tone = 'Tone', level = 'Level';
   voice(who, 'Sound', 'engine', { choices: options(['Chip', 'Tube', 'Grains', 'Cube', 'Neural', 'Sung', 'Singer']) });
-  if (!(singer && group && o.mixed)) voice(who, 'Voice', 'type', singer
-    ? { value: M.singsLow(o) ? 1 : 3, choices: [[1, 'Man'], [3, 'Woman']] }
-    : { choices: options(['Bass', 'Tenor', 'Alto', 'Soprano', 'Robot']) });
+  if (singer) voice(who, 'Voice', 'singer', { choices: options(M.SINGERS.map(s => s.name)) });
+  else voice(who, 'Voice', 'type', { choices: options(['Bass', 'Tenor', 'Alto', 'Soprano', 'Robot']) });
   if (tr.manyVoices?.how !== 'DOUBLE') voice(who, 'Singers', 'singers', { max: singer ? 8 : 4 });
   if (group) {
     if (tr.manyVoices?.how !== 'DOUBLE') {
@@ -130,8 +128,10 @@ function phrase(g, t) {
       sample.tracks.push(part);
       sample.scenes[0].pats[1] = 0;
     }
-  } else if (M.hasMan(tr)) {
-    for (const n of solo.patterns[0].notes) n.n -= 12;
+  } else {
+    // the example lies in this singer's own range
+    const who = M.SINGERS[M.trackSingers(tr)[0]];
+    if (who) for (const n of solo.patterns[0].notes) n.n += who.low - M.SINGERS[0].low;
   }
   return sample;
 }

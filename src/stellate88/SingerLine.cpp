@@ -14,9 +14,9 @@ constexpr int WINDOW = 40;                  // frames at each end of a rest wher
 constexpr double MADE_UP = 7520;            // Hz: her recordings end here
 constexpr double HEARD = 7200;              // and the last level under this is still hers
 
-Syllable ah() {
+Syllable resting(const Card& card) {
     Syllable s;
-    s.core[0] = { AA, 1, NUCLEUS };
+    s.core[0] = { card.vowel, 1, NUCLEUS };
     s.nCore = 1;
     return s;
 }
@@ -212,7 +212,7 @@ void Line::hush() {
     tailAt = tailEnd = 0;
 }
 // What is left of this frame and one more, going down to nothing
-void Line::fade(const Card& c, const Studio& s) {
+void Line::fade(const Pulse& c, const Studio& s) {
     ending = false;
     tailAt = tailEnd = 0;
     if (frame < 0 || leader.last.gain <= 0) return;
@@ -224,6 +224,14 @@ void Line::fade(const Card& c, const Studio& s) {
     sings(c, s, wide, to, more, std::max(0.0, std::ceil(start - 1e-6) - start));
     tailEnd += more;
     for (int i = 0; i < tailEnd; ++i) for (auto& side : tail) side[size_t(i)] *= 1 - float(i + 1) / float(tailEnd);
+}
+void Line::release(const Studio& s, float* left, float* right, int n, float l, float r) {
+    if (!ending) stop();
+    if (ending) fade(pulse, s);
+    for (int i = 0; i < n && tailAt < tailEnd; ++i, ++tailAt) {
+        left[i] += tail[0][size_t(tailAt)] * l;
+        right[i] += tail[1][size_t(tailAt)] * r;
+    }
 }
 void Line::press(int key, float midi, float loud, Kind kind, const Syllable& s) {
     down.set(size_t(key & 127));
@@ -372,7 +380,7 @@ void Line::add(const Card& c, const Studio& s, const Manners& m, float* left, fl
                 const Kept& start = kept[size_t(k)];
                 Planner first;
                 first.set(&c.habits, m.lead, Vibrato());
-                Syllable x = start.note.kind == WORD ? start.note.s : ah();
+                Syllable x = start.note.kind == WORD ? start.note.s : resting(*ear.card);
                 chooseVowel(x, vowel);
                 x.start = 10; x.end = 11;
                 first.push(x);
@@ -421,10 +429,11 @@ void Line::tick(const Card& c, const Studio& s, const Manners& m, double clock) 
     held = std::min(end - first, int(samples[0].size()));
     played = std::clamp(int(clock - std::ceil(start - 1e-6)), 0, held); // (0, but for a line that should have begun before)
     float* const to[2] = { samples[0].data(), samples[1].data() };
+    pulse = c;
     sings(c, s, m.wide, to, held, std::max(0.0, std::ceil(start - 1e-6) - start));
 }
 // n samples of the frame that sounds, everybody's. One alone is the same on both sides
-void Line::sings(const Card& c, const Studio& s, float stand, float* const* to, int n, double into) {
+void Line::sings(const Pulse& c, const Studio& s, float stand, float* const* to, int n, double into) {
     std::fill_n(to[0], n, 0.f);
     leader.sound.add(s, c, to[0], n, into);
     if (group == 1) { std::copy_n(to[0], n, to[1]); return; }
@@ -456,9 +465,9 @@ void Line::give(Score& to, const Kept& k) const {
     // (a tune with no words: each phrase of it, and each pattern, is an ah of its own)
     const bool anew = n.s.read.begins() && plan.singing() && plan.current().wordless;
     if (n.kind == CARRY && !anew && plan.singing() && beat - plan.current().end <= GAP) { plan.carry(start, end, n.midi, &n.s); return; }
-    Syllable x = n.kind == WORD ? n.s : to.haveVowel ? to.vowel : ah();
+    Syllable x = n.kind == WORD ? n.s : to.haveVowel ? to.vowel : resting(*ear.card);
     x.start = start; x.late = start - beat; x.read = n.s.read; x.end = end; x.midi = n.midi; x.level = n.level; x.note = n.s.note; x.wordless = n.kind != WORD;
-    to.vowel = ah();
+    to.vowel = resting(*ear.card);
     to.vowel.core[0] = x.core[size_t(x.nCore - 1)];
     to.haveVowel = true;
     chooseVowel(x, vowel);
@@ -562,7 +571,7 @@ void Line::byHand(double now, const Manners& m) {
         }
         if (d.kind == BREATH) { score.plan.released(t, true); continue; }
         if (d.kind == CARRY && score.plan.singing() && score.plan.current().end >= NEVER) { score.plan.moved(d.midi, now + HOP); continue; }
-        Syllable x = d.kind == WORD ? d.s : score.haveVowel ? score.vowel : ah();
+        Syllable x = d.kind == WORD ? d.s : score.haveVowel ? score.vowel : resting(*ear.card);
         x.midi = d.midi; x.level = d.level;
         x.under = {};
         if (group > 1) x.midi = chordOf(x.under);
@@ -575,7 +584,7 @@ void Line::byHand(double now, const Manners& m) {
             tune += (d.midi - tune) * 0.15f;
             lastSaid = x;
         }
-        score.vowel = ah();
+        score.vowel = resting(*ear.card);
         score.vowel.core[0] = x.core[size_t(x.nCore - 1)];
         score.haveVowel = true;
         chooseVowel(x, vowel);
@@ -692,11 +701,12 @@ Frame Line::frameAt(const Card& c, const Manners& m, int heard, int who) {
         Life::home(c, p.sound, m.opens, m.one * float(std::min(1.0, std::max(0.0, edge / 0.06))), f);
     }
     life.climbs(c, later.env, then.sound, f);
-    if (who > 0) {
+    if (who > 0 || c.throat != 1) {
         float as[BINS];
         std::copy_n(f.env, BINS, as);
         for (int i = 0; i < BINS; ++i) {
-            const float x = float(i) + (one.from[size_t(i)] - float(i)) * m.unlike;
+            const float base = c.throat == 1 ? float(i) : c.warp[size_t(i)];
+            const float x = who == 0 ? base : base + (one.from[size_t(i)] - float(i)) * m.unlike;
             const int k = std::clamp(int(x), 0, BINS - 2);
             f.env[i] = as[k] + (as[k + 1] - as[k]) * std::min(1.f, std::max(0.f, x - float(k)));
         }

@@ -12,11 +12,11 @@ import { patchOf } from '../tools/sing/engine/hear.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url)), ui = f => join(root, 'ui', f), only = process.argv.slice(2).join(' ');
 const engine = resolve(process.env.ENGINE ?? join(root, 'ui')), factory = createRequire(import.meta.url)(join(engine, 's88engine.js'));
-for (const f of ['os/doc/gm-table.js', 'os/doc/note-score.js', 'os/doc/midi-file.js', 'os/doc/score-marks.js', 'os/doc/musicxml.js', 'export-core.js']) runInThisContext(readFileSync(ui(f), 'utf8'));
+for (const f of ['os/doc/gm-table.js', 'os/music/tuning-line.js', 'os/doc/note-score.js', 'os/doc/midi-file.js', 'os/doc/score-marks.js', 'os/doc/musicxml.js', 'export-core.js']) runInThisContext(readFileSync(ui(f), 'utf8'));
 const X = globalThis.S88Export, model = {};
 new Function('window', 'fetch', readFileSync(ui('model.js'), 'utf8'))(model, () => Promise.reject(new Error('none')));
 const bytes = f => { const b = readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
-const roms = { wasm: bytes(join(engine, 's88engine.wasm')), cards: [{ name: 'singer', buf: bytes(ui('cards/singer.bin')) }] };
+const roms = { wasm: bytes(join(engine, 's88engine.wasm')), cards: [{ name: 'singer-soprano', buf: bytes(ui('cards/singer-soprano.bin')) }] };
 
 const RATE = 48000, BLOCK = 128, LOW = 60, HIGH = 67, HOP = 96, WIDE = 1440; // (2 ms, 30 ms)
 const tone = { name: 'TONE', algo: 11, filter: 0, level: 80, ops: [{ type: 'OSC', wave: 0, level: 100, env: { a: 1, d: 0, s: 100, r: 10 } }, { type: 'OFF' }, { type: 'OFF' }, { type: 'OFF' }] };

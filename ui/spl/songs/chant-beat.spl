@@ -172,7 +172,7 @@ let cantor = {
       steps: 65535, mix: 100, on: 1,
     },
   ],
-  role: "VOICE", sound: "Alto, sung",
+  role: "VOICE", sound: "Contralto, sung",
   eq: {on: 1, low: 64, lowF: 64, mid: 68.2, midF: 93, midQ: 51, high: 76.6, highF: 101.9}, lang: "LA",
 }
 cantor.patterns = [
@@ -393,10 +393,10 @@ schola.patch = {
 
 # CANTOR
 cantor.patch = {
-  name: "Alto, sung", "filter": 0, cut: 127, width: 70, gain: -6.5, speech: {vib: 0, glide: 0},
+  name: "Contralto, sung", "filter": 0, cut: 127, width: 70, gain: -6.5, speech: {vib: 0, glide: 0},
   ops: [
     {
-      "type": "VOICE", cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, voiceType: 2, singRing: 0,
+      "type": "VOICE", singer: 2, cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, voiceType: 2, singRing: 0,
       vibDelay: 500, phrasing: 80, phraseAs: 0,
     },
   ],

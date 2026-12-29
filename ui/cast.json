@@ -224,7 +224,7 @@
   "CHIP": "chip", "POP": "pop", "CITY POP": "dance-pop", "DOO-WOP": "soul", "BARBERSHOP": "choral"
 },
 "him": {
-  "about": "Where the man of THE SINGERs leads. He leads where he has been heard and marked good, so every other genre that would cast him gives his part to an instrument (`instead`), or to a woman (`hers`). A genre comes back to him when its name is added to `leads`. No group of men sings but in `groups`: eight copies of one man are a chant. Read by stellate.js, withoutHim. A track that asks for 'Man, sung' by name always has him.",
+  "about": "Where the man of THE SINGERs leads. He leads where he has been heard and marked good, so every other genre that would cast him gives his part to an instrument (`instead`), or to a woman (`hers`). A genre comes back to him when its name is added to `leads`. No group of men sings but in `groups`: eight copies of one man are a chant. Read by stellate.js, withoutHim. A track that asks for 'Baritone, sung' by name always has him.",
   "leads": ["OUTLAW CTRY", "QAWWALI", "HONKY-TONK", "ALT COUNTRY", "NASHVILLE", "SOFT FOLK", "FIELD HOLLER", "LUTE SONG", "SOUL", "FOLK ROCK", "FUNK", "SAMBA", "DHRUPAD"],
   "groups": ["QAWWALI"],
   "hers": ["BARBERSHOP", "JUBILEE QT", "MBUBE", "SEA SHANTY"],

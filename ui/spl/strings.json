@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10657,
+ "count": 10660,
  "strings": [
   {
    "id": "001698d357",
@@ -1402,7 +1402,7 @@
    "id": "050ac389c8",
    "text": "A voice turning through its vowels, with an echo.",
    "at": [
-    "presets/voice:74 map:about"
+    "presets/voice:54 map:about"
    ]
   },
   {
@@ -2074,7 +2074,7 @@
    "id": "0739e47a0e",
    "text": "Six men on one tune, as a crew sings; from two notes on they share the chord.",
    "at": [
-    "presets/voice:286 map:about"
+    "presets/voice:266 map:about"
    ]
   },
   {
@@ -5269,13 +5269,6 @@
    ]
   },
   {
-   "id": "118b145495",
-   "text": "The same woman in her high notes; type the words.",
-   "at": [
-    "presets/voice:63 map:about"
-   ]
-  },
-  {
    "id": "118de3988f",
    "text": "Cutoff",
    "at": [
@@ -5703,7 +5696,7 @@
    "id": "1323c16f90",
    "text": "Reads the words on one flat note.",
    "at": [
-    "presets/voice:495 map:about"
+    "presets/voice:475 map:about"
    ]
   },
   {
@@ -6412,7 +6405,7 @@
    "id": "1587cc48cd",
    "text": "One man, free and close, before the others answer.",
    "at": [
-    "presets/voice:432 map:about"
+    "presets/voice:412 map:about"
    ]
   },
   {
@@ -7565,6 +7558,13 @@
    ]
   },
   {
+   "id": "19c0305219",
+   "text": "A deep voice from D2 to C4. Type words or hold an oo.",
+   "at": [
+    "presets/voice:50 solo(about)"
+   ]
+  },
+  {
    "id": "19c38a260d",
    "text": "Leave only 3, 4, 5 and 6.",
    "at": [
@@ -8455,7 +8455,7 @@
    "text": "A choir's spectrum laid over a saw.",
    "at": [
     "presets/kinds:136 map:about",
-    "presets/voice:367 map:about"
+    "presets/voice:347 map:about"
    ]
   },
   {
@@ -18582,7 +18582,7 @@
    "id": "3b2f89a39a",
    "text": "Six men who add a fifth over every note and a fourth under it; type the words.",
    "at": [
-    "presets/voice:245 map:about"
+    "presets/voice:225 map:about"
    ]
   },
   {
@@ -18943,7 +18943,7 @@
    "id": "3c472472d5",
    "text": "Eight singers on aah, each a little off the others; men low on the keyboard, women high.",
    "at": [
-    "presets/voice:257 map:about"
+    "presets/voice:237 map:about"
    ]
   },
   {
@@ -19507,7 +19507,7 @@
    "id": "3e7ce00666",
    "text": "A choir on ooh as a cube of waves, dark and round.",
    "at": [
-    "presets/voice:139 map:about"
+    "presets/voice:119 map:about"
    ]
   },
   {
@@ -21448,7 +21448,7 @@
    "id": "44e64c406c",
    "text": "A voice squeezed through a speech coder, buzzing.",
    "at": [
-    "presets/voice:472 map:about"
+    "presets/voice:452 map:about"
    ]
   },
   {
@@ -23949,13 +23949,6 @@
    ]
   },
   {
-   "id": "4d49e2e637",
-   "text": "A woman, learned from a real voice, in her low notes; type the words.",
-   "at": [
-    "presets/voice:52 map:about"
-   ]
-  },
-  {
    "id": "4d5dd2cdc7",
    "text": "Four fifths up gave this third. Slide it down until it is still.",
    "at": [
@@ -25833,7 +25826,7 @@
    "id": "535e21bba5",
    "text": "Five men on one low held line.",
    "at": [
-    "presets/voice:385 map:about"
+    "presets/voice:365 map:about"
    ]
   },
   {
@@ -27679,6 +27672,13 @@
    ]
   },
   {
+   "id": "5963899aff",
+   "text": "A dark low voice from D3 to B4. Type words or hold an oo.",
+   "at": [
+    "presets/voice:47 solo(about)"
+   ]
+  },
+  {
    "id": "5965634bc4",
    "text": "The missing kick now lands halfway between two and three. Keep your foot steady.",
    "at": [
@@ -28060,7 +28060,7 @@
    "id": "5ab17a0ec9",
    "text": "A recorded choir on aah and ooh.",
    "at": [
-    "presets/voice:330 map:about"
+    "presets/voice:310 map:about"
    ]
   },
   {
@@ -29050,7 +29050,7 @@
    "id": "5d7c24d6f1",
    "text": "Several synthesised singers on one vowel.",
    "at": [
-    "presets/voice:350 map:about"
+    "presets/voice:330 map:about"
    ]
   },
   {
@@ -29180,7 +29180,7 @@
    "id": "5de671d341",
    "text": "A recorded choir cut into small grains and scattered.",
    "at": [
-    "presets/voice:195 map:about"
+    "presets/voice:175 map:about"
    ]
   },
   {
@@ -29354,7 +29354,7 @@
    "id": "5eaa9dba0f",
    "text": "A recorded choir taken apart into sine waves and put together again.",
    "at": [
-    "presets/voice:162 map:about"
+    "presets/voice:142 map:about"
    ]
   },
   {
@@ -31046,7 +31046,7 @@
    "id": "6355badd82",
    "text": "A held low voice over a recorded church organ.",
    "at": [
-    "presets/voice:396 map:about"
+    "presets/voice:376 map:about"
    ]
   },
   {
@@ -31229,7 +31229,7 @@
    "id": "63f5d31a64",
    "text": "A choir on aah as a cube of waves.",
    "at": [
-    "presets/voice:116 map:about"
+    "presets/voice:96 map:about"
    ]
   },
   {
@@ -31560,7 +31560,7 @@
    "id": "64f7456024",
    "text": "One man, who sings the words you type; a genre whose singer is a woman gives the part to her.",
    "at": [
-    "presets/voice:28 map:about"
+    "presets/voice:19 map:about"
    ]
   },
   {
@@ -34104,7 +34104,7 @@
    "id": "6d22587110",
    "text": "Eight men and women on one tune, the men an octave under; from two notes on they share the chord.",
    "at": [
-    "presets/voice:308 map:about"
+    "presets/voice:288 map:about"
    ]
   },
   {
@@ -36944,7 +36944,7 @@
    "id": "765c269bf7",
    "text": "A vowel from trains of short pulses, near an old speech chip.",
    "at": [
-    "presets/voice:104 map:about"
+    "presets/voice:84 map:about"
    ]
   },
   {
@@ -39170,7 +39170,7 @@
    "id": "7d89cc70e1",
    "text": "Two men for the slow second line of organum.",
    "at": [
-    "presets/voice:421 map:about"
+    "presets/voice:401 map:about"
    ]
   },
   {
@@ -41124,6 +41124,13 @@
    "text": "Johann Sebastian Bach wrote it around 1720, and one player holds a bass and a tune. Players in Uganda do it with two on one xylophone.",
    "at": [
     "studios/sound-streams:17 comparing(recap)"
+   ]
+  },
+  {
+   "id": "84719245f1",
+   "text": "A clear high voice from G3 to E5. Type words or hold an ah.",
+   "at": [
+    "presets/voice:45 solo(about)"
    ]
   },
   {
@@ -50175,7 +50182,7 @@
    "id": "a0c3914ac4",
    "text": "Reads the words in a thin, synthetic voice.",
    "at": [
-    "presets/voice:484 map:about"
+    "presets/voice:464 map:about"
    ]
   },
   {
@@ -50741,6 +50748,13 @@
    ]
   },
   {
+   "id": "a2756e82a0",
+   "text": "A warm middle voice from F3 to D5. Type words or hold an aw.",
+   "at": [
+    "presets/voice:46 solo(about)"
+   ]
+  },
+  {
    "id": "a27fc68ecb",
    "text": "fitted-lab-panel-handslevel",
    "at": [
@@ -50904,6 +50918,13 @@
    "text": "Em D Em B Em D",
    "at": [
     "scores/what-child-is-this:14 map:text"
+   ]
+  },
+  {
+   "id": "a3375f9971",
+   "text": "A full middle voice from G2 to E4. Type words or hold an aw.",
+   "at": [
+    "presets/voice:49 solo(about)"
    ]
   },
   {
@@ -53549,7 +53570,7 @@
    "id": "ab9b7ebb3e",
    "text": "Eight men and women in open harmony, spread across the room.",
    "at": [
-    "presets/voice:275 map:about"
+    "presets/voice:255 map:about"
    ]
   },
   {
@@ -56837,7 +56858,7 @@
    "id": "b68095324a",
    "text": "One moment of a recorded choir held still.",
    "at": [
-    "presets/voice:178 map:about"
+    "presets/voice:158 map:about"
    ]
   },
   {
@@ -61685,7 +61706,7 @@
    "id": "c5da5383d1",
    "text": "Six women on one tune; from two notes on they share the chord.",
    "at": [
-    "presets/voice:297 map:about"
+    "presets/voice:277 map:about"
    ]
   },
   {
@@ -61781,7 +61802,7 @@
    "id": "c625c6b2ec",
    "text": "Four singers on ooh, close and soft.",
    "at": [
-    "presets/voice:266 map:about"
+    "presets/voice:246 map:about"
    ]
   },
   {
@@ -63091,7 +63112,7 @@
    "id": "c9f2ceaaa8",
    "text": "Six men in unison, as in plainchant.",
    "at": [
-    "presets/voice:410 map:about"
+    "presets/voice:390 map:about"
    ]
   },
   {
@@ -67141,7 +67162,7 @@
    "id": "d6f9d41fb3",
    "text": "Four men, low and together; type the words.",
    "at": [
-    "presets/voice:319 map:about"
+    "presets/voice:299 map:about"
    ]
   },
   {
@@ -68600,7 +68621,7 @@
    "id": "dbd68b8f8a",
    "text": "A soprano's vowel made from bursts of sine, held as long as the key.",
    "at": [
-    "presets/voice:92 map:about"
+    "presets/voice:72 map:about"
    ]
   },
   {
@@ -71221,7 +71242,7 @@
    "id": "e4248efe5a",
    "text": "Three women in harmony; type the words.",
    "at": [
-    "presets/voice:223 map:about"
+    "presets/voice:203 map:about"
    ]
   },
   {
@@ -72178,7 +72199,7 @@
    "id": "e70aa03961",
    "text": "Four women in harmony; type the words.",
    "at": [
-    "presets/voice:234 map:about"
+    "presets/voice:214 map:about"
    ]
   },
   {
@@ -72192,7 +72213,7 @@
    "id": "e7107c31a9",
    "text": "Voices in harmony on a flat, buzzing pitch.",
    "at": [
-    "presets/voice:446 map:about"
+    "presets/voice:426 map:about"
    ]
   },
   {
@@ -74066,6 +74087,13 @@
    ]
   },
   {
+   "id": "ec054ec3af",
+   "text": "A ringing high voice from C3 to A4. Type words or hold an ah.",
+   "at": [
+    "presets/voice:48 solo(about)"
+   ]
+  },
+  {
    "id": "ec05f35026",
    "text": "Write I, V, I, IV, V, I. Put one third in the bass to smooth a leap.",
    "at": [
@@ -74115,7 +74143,7 @@
    "id": "ec36acb613",
    "text": "Two men, the second in harmony; type the words.",
    "at": [
-    "presets/voice:212 map:about"
+    "presets/voice:192 map:about"
    ]
   },
   {
@@ -77724,7 +77752,7 @@
    "id": "f81d0eef99",
    "text": "Words carried by a saw instead of a throat.",
    "at": [
-    "presets/voice:457 map:about"
+    "presets/voice:437 map:about"
    ]
   },
   {
@@ -79493,13 +79521,6 @@
    "text": "Follow one",
    "at": [
     "studios/sound-streams:13 pulsing(goal)"
-   ]
-  },
-  {
-   "id": "fd8b5dc8a1",
-   "text": "One man, learned from a real voice; type the words.",
-   "at": [
-    "presets/voice:41 map:about"
    ]
   },
   {

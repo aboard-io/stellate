@@ -42,9 +42,9 @@ const ENGINES = ['RESON', 'TUBE', 'FOF', 'CUBE', 'VOX-ML', 'SUNG', 'SINGER'], CH
 const STYLES = ['CLASSICAL', 'POP', 'INTIMATE', 'BELT', 'SOUL', 'ROCK', 'TUNED', 'COUNTRY', 'FLAT', 'SPOKEN'];
 // as whom she phrases: the way of the genre the song was written in, or as folk singers do
 const herStyle = (/** @type {CommandCtx} */ c) => { const B = /** @type {any} */ (M.band), cast = /** @type {any} */ ((c.s && c.s.band) || {}).cast; return B && B.phrasingOf ? B.phrasingOf(cast && cast.voice) : 1; };
-// SINGER is one woman or one man, as VOICE says: chosen, they start as they were recorded, whatever the singer before was set to
+// Start at the selected singer’s resting settings.
 /** @param {CommandCtx} c @param {CommandArgs} a @returns {Op[]} */
-const asSinger = (c, a) => [O.set(opPath(c, a).concat('phraseAs'), herStyle(c))].concat(Object.entries(M.singerRest(M.singsLow(vo(c, a) || {}))).filter(([k]) => k !== 'engine' && k !== 'voiceType').map(([k, x]) => O.set(opPath(c, a).concat(k), x)), [O.set(PP(c).concat('speech', 'vib'), 0)]);
+const asSinger = (c, a) => [O.set(opPath(c, a).concat('phraseAs'), herStyle(c))].concat(Object.entries(M.singerRest(M.singerId(vo(c, a) || {}))).filter(([k]) => k !== 'engine' && k !== 'voiceType').map(([k, x]) => O.set(opPath(c, a).concat(k), x)), [O.set(PP(c).concat('speech', 'vib'), 0)]);
 const typeLen = (/** @type {Partial<Operator> | null | undefined} */ o) => M.VOICE_LEN[o && o.voiceType != null ? o.voiceType : 1];
 const cm = (/** @type {number} */ v) => (+v).toFixed(1), hz = (/** @type {number} */ v) => (+v).toFixed(1) + 'Hz', dec2 = (/** @type {number} */ v) => (+v).toFixed(2);
 // the singer's and the choir's numbers: id, key, label, short, tip, fmt, step
@@ -171,15 +171,22 @@ C.defs('sound', [
   { id: 'voice.harmony', args: { k: 'int?' }, label: 'SING', short: 'SING', noIcon: 'a choice', requires: ['voice.op'], needs: needsV, tip: 'What the choir sings: unison, octaves, fifths, a triad or spread', value: opV('harmony', { choices: () => D.HARMONY }), gen: (c, r) => ({ value: rnd(r, 5) }) },
   { id: 'voice.type', args: { k: 'int?' }, label: 'VOICE', short: 'VOICE', noIcon: 'a choice', requires: ['voice.op'], needs: needsV, tip: 'Who sings: bass to soprano, robot, whisper, or a character with its own range', value: opV('voiceType', { choices: () => D.VOICE_TYPES, also: (c, a, v) => ((vo(c, a) || /** @type {Partial<Operator>} */ ({})).len ? [O.set(opPath(c, a).concat('len'), 0)] : []).concat([O.set(voicePath(c, a), factoryVoice(v))]) }), /* (its values written in: THE VOICE edits them) */ gen: (c, r) => ({ value: rnd(r, D.VOICE_TYPES.length) }) },
   { id: 'voice.engine', args: { k: 'int?' }, label: 'ENGINE', short: 'ENGINE', noIcon: 'a choice', requires: ['voice.op'], needs: needsV, tip: 'Choose how to make the voice, from a wave cube to a trained singer', value: opV('engine', { choices: () => ENGINES, also: (c, a, v) => (((vo(c, a) || /** @type {Partial<Operator>} */ ({})).seng || []).some((/** @type {number} */ x) => x >= 0) ? [O.set(opPath(c, a).concat('seng'), [])] : []).concat(v === 6 ? asSinger(c, a) : []) }), gen: (c, r) => ({ value: rnd(r, ENGINES.length) }) },
-  { id: 'voice.sung', args: { t: 'int', as: 'str?', most: 'int?' }, writes: ['tracks.*.patch', 'tracks.*.patterns'], label: 'SUNG', noIcon: 'for scripts', when: (c, a) => !!c.s.tracks[a.t]?.patch?.ops?.some((/** @type {any} */ o) => o && o.type === 'VOICE'), tip: 'A track sung by whoever SUNG is now: THE SINGER, once she has the old voice\'s place, or the man for a low part. Notes over MOST are an octave lower',
+  { id: 'voice.singer', args: { k: 'int?' }, label: 'SINGER', short: 'SINGER', noIcon: 'a choice', requires: ['voice.op'], needs: needsV,
+    tip: 'Choose the singing voice and its natural range', value: opV('singer', { choices: () => M.SINGERS.map(s => s.name),
+      also: (c, a, v) => {
+        const path = opPath(c, a), { voiceType, breath, singRing } = M.SINGERS[v];
+        return Object.entries({ engine: 6, seng: [], voiceType, breath, singRing }).map(([k, x]) => O.set(path.concat(k), x))
+          .concat([O.set(PP(c).concat('speech', 'vib'), 0)]);
+      } }), gen: (c, r) => ({ value: rnd(r, M.SINGERS.length) }) },
+  { id: 'voice.sung', args: { t: 'int', as: 'str?', most: 'int?' }, writes: ['tracks.*.patch', 'tracks.*.patterns'], label: 'SUNG', noIcon: 'for scripts', when: (c, a) => !!c.s.tracks[a.t]?.patch?.ops?.some((/** @type {any} */ o) => o && o.type === 'VOICE'), tip: 'Sing this track in the chosen style. Notes over MOST are an octave lower',
     gen: (/** @type {any} */ c) => { const t = c.s.tracks.findIndex((/** @type {any} */ x) => x.patch?.ops?.some((/** @type {any} */ o) => o && o.type === 'VOICE')); return t < 0 ? null : { t }; },
     run: (c, a) => {
       const track = c.s.tracks[a.t], as = /** @type {any} */ (M.band).PHRASINGS.indexOf(String(a.as || '').toUpperCase()), most = /** @type {number} */ (a.most);
       const pats = O.clone(track.patterns), patch = O.clone(track.patch), type = patch.ops.find((/** @type {any} */ o) => o && o.type === 'VOICE').voiceType;
       if (most > 0) for (const p of pats) for (const n of p.notes) if (n.n > most) n.n -= 12;
       const his = M.isHis(type, pats.flatMap((/** @type {any} */ p) => p.notes.map((/** @type {any} */ n) => n.n)));
-      if (!M.sungIsNew(his)) return [];
-      return [O.set(['tracks', a.t, 'patch'], M.patch(M.giveHer(patch, as < 0 ? 1 : as, his))), ...(most > 0 ? [O.set(['tracks', a.t, 'patterns'], pats)] : [])];
+      if (!M.sungIsNew()) return [];
+      return [O.set(['tracks', a.t, 'patch'], M.patch(M.castSinger(patch, as < 0 ? 1 : as, patch.name === 'Lead singer, sung' ? (his ? 4 : 0) : M.singerOf(patch)?.singer ?? (his ? 4 : 0)))), ...(most > 0 ? [O.set(['tracks', a.t, 'patterns'], pats)] : [])];
     } },
   { id: 'voice.singerEngine', args: { s: 'int', value: 'int' }, label: (c, a) => 'SINGER ' + ((a.s | 0) + 1) + ' ENGINE', noIcon: 'a choice', when: (c, a) => hasV(c) && (a.s | 0) >= 0 && (a.s | 0) < 4, needs: needsV, tip: (c, a) => 'How singer ' + ((a.s | 0) + 1) + ' is made, apart from the rest',
     gen: (c, r) => ({ s: rnd(r, 4), value: rnd(r, CHOIR_ENGINES.length) }), get: (c, a) => { const o = vo(c) || /** @type {Partial<Operator>} */ ({}); const e = (o.seng || [])[a.s | 0]; return e != null && e >= 0 ? e : (o.engine | 0); },

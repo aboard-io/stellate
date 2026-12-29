@@ -33,7 +33,7 @@ let genre = {
   counter: {
     sound: "Alto trio, sung", plays: "running", player: "MOTETUS", level: -2,
   },
-  voice: {sound: "Alto, sung", plays: "own", player: "CANTUS 2", level: 0},
+  voice: {sound: "Contralto, sung", plays: "own", player: "CANTUS 2", level: 0},
 }
 
 let reading = {

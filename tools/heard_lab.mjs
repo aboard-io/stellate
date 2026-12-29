@@ -30,7 +30,7 @@ async function hear() {
   const { start } = await import('./sing/engine/hear.mjs'), H = need('../tests/headless.js').boot();
   await H.ready;
   const w = globalThis.window, seed = +opt('--seed', 88), had = new Set(rows(files[0]).map(r => r.genre + r.seed));
-  const cards = ['singer', 'singer-man', 'vox-ml', 'GM', 'ARCHIVE', 'ddsp-gm', 'player-brass', 'player-wind', 'player-bow', ...Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i)];
+  const cards = ['singer-soprano', 'singer-mezzo-soprano', 'singer-contralto', 'singer-tenor', 'singer-baritone', 'singer-bass', 'vox-ml', 'GM', 'ARCHIVE', 'ddsp-gm', 'player-brass', 'player-wind', 'player-bow', ...Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i)];
   let e = await start({ cards }), n = 0;
   H.replyOverride = (cmd, a) => cmd === 'smartMix' && a[0]?.song ? e.call('smartMix', a[0]) : undefined;
   for (const [i, genre] of list.entries()) {
@@ -38,7 +38,7 @@ async function hear() {
     try {
       if (n++ % 6 === 5) e = await start({ cards }); // (the engine keeps what every song brought)
       const sung = args.includes('--sung') || (i + seed) % 3 ? 6 : 5;
-      w.S88.SUNG = { woman: sung, man: sung }; // (whoever sings, their loudness is their own)
+      w.S88.SUNG = sung; // (whoever sings, their loudness is their own)
       await w.S88C.exec('song.init', {}, { confirmed: true });
       const made = await w.S88Spl.run(`band.seed value=${seed}\nband.newSong genre="${genre}"\n`, w.S88App.splHost);
       if (!made.ok) throw new Error(made.error);

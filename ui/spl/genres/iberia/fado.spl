@@ -25,7 +25,7 @@ let genre = {
     sound: "Nylon guitar, model", player: "VIOLA", level: 3, pan: -18, reverb: 18,
   },
   lead: {
-    sound: "Alto, sung", player: "FADISTA", phrases: "long", sings: "FADO", level: 3,
+    sound: "Contralto, sung", player: "FADISTA", phrases: "long", sings: "FADO", level: 3,
     reverb: 26,
   },
   bassline: {style: "two beat"},

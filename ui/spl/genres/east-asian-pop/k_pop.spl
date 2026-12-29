@@ -38,7 +38,7 @@ let genre = {
     sound: "Supersaw", player: "WIDE SYNTH", level: -4, pan: 0, chorus: 20, echo: 12, reverb: 20,
   },
   lead: {
-    sound: "Alto, sung", player: "SINGER", sings: "TUNED", level: 4, pan: 0, echo: 14, reverb: 16,
+    sound: "Contralto, sung", player: "SINGER", sings: "TUNED", level: 4, pan: 0, echo: 14, reverb: 16,
   },
   bassline: {style: "electro"},
   comping: {style: "big chords"},

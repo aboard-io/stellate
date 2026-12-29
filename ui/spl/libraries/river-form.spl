@@ -7,7 +7,7 @@
 def players()
   return [
     {name: "BELLS", role: "LEAD", sound: "FM bell", theme: "....3-..5-..2---"},
-    {name: "CHOIR", role: "KEYS", sound: "Alto, sung", theme: "1---------------"}
+    {name: "CHOIR", role: "KEYS", sound: "Contralto, sung", theme: "1---------------"}
   ]
 end
 

@@ -45,7 +45,7 @@ let genre = {
     sound: "Swelled guitar", plays: "counter", player: "GLIDE GTR", level: -4,
   },
   voice: {
-    sound: "Alto, sung", plays: "unison", player: "SECOND VOICE", level: -14,
+    sound: "Contralto, sung", plays: "unison", player: "SECOND VOICE", level: -14,
   },
   style: {sound: "shoegaze", mix: "SHOEGAZE"},
 }

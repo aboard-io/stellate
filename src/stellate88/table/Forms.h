@@ -795,7 +795,7 @@ inline const Solid electric_grand_parts[] = {
 };
 inline const Of electric_guitar_of[] = { Of::WALNUT, Of::IVORY_SUBSTITUTE, Of::IRON, Of::MAPLE, Of::ROSEWOOD, Of::BONE, Of::MAPLE, Of::CHROME, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::CELLULOID, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::RUBBER, Of::BEECH };
 inline const Solid electric_guitar_parts[] = {
-    Solid{ Solid::BOX, 22.99971f, -2.85f, 57.77409f, 49.36701f, 4.4f, 36.25002f }.weighed(2467.84811f),
+    Solid{ Solid::BOX, 24.36306f, -2.85f, 57.7741f, 46.6403f, 4.4f, 33.80959f }.weighed(2467.84811f),
     Solid{ Solid::BOX, 25.35903f, 0.2f, 60.63045f, 33.00516f, 2.2f, 25.61643f }.weighed(174.346f),
     Solid{ Solid::BOX, 24.89238f, 0.03598f, 71.07952f, 13.97567f, 1.22713f, 9.5083f }.weighed(45.36f),
     Solid{ Solid::BOX, -10.94389f, -2.55f, 76.92152f, 37.12073f, 3.2f, 12.50399f }.weighed(342.97173f),
@@ -810,9 +810,9 @@ inline const Solid electric_guitar_parts[] = {
     Solid{ Solid::BOX, 3.53586f, 0.5f, 71.59826f, 67.3f, 0.533f, 0.8474f, 0.f, -12.f }.weighed(0.44781f),
     Solid{ Solid::BOX, 3.3509f, 0.5f, 70.53169f, 67.3f, 0.525f, 1.249f, 0.f, -12.f }.weighed(0.25704f),
     Solid{ Solid::BOX, 26.00564f, 2.25f, 72.95683f, 4.4f, 5.6f, 9.48f, 0.f, -12.f }.weighed(4.55158f),
-    Solid{ Solid::CYLINDER, 13.96397f, -2.19881f, 0.f, 14.f, 1.45f }.weighed(1064.8587f),
-    Solid{ Solid::CYLINDER, 13.96397f, -2.19881f, 0.f, 1.f, 24.f }.weighed(111.74017f),
-    Solid{ Solid::BOX, 22.70851f, -2.5244f, 23.f, 19.48909f, 2.65119f, 2.f }.weighed(81.48283f),
+    Solid{ Solid::CYLINDER, 14.88113f, -2.19881f, 0.f, 14.f, 1.45f }.weighed(1064.8587f),
+    Solid{ Solid::CYLINDER, 14.88113f, -2.19881f, 0.f, 1.f, 24.f }.weighed(111.74017f),
+    Solid{ Solid::BOX, 23.16709f, -2.5244f, 23.f, 18.57193f, 2.65119f, 2.f }.weighed(77.2158f),
     Solid{ Solid::CYLINDER, 31.45306f, -2.85f, 24.f, 1.f, 31.77409f }.weighed(147.93509f),
     Solid{ Solid::BOX, 31.45306f, -2.85f, 55.77409f, 2.6f, 6.84f, 4.36f }.weighed(155.45042f),
 };
@@ -882,7 +882,7 @@ inline const Solid fiddle_parts[] = {
 };
 inline const Of finger_bass_of[] = { Of::WALNUT, Of::CELLULOID, Of::IRON, Of::MAPLE, Of::ROSEWOOD, Of::BONE, Of::MAPLE, Of::CHROME, Of::NICKEL_SILVER, Of::NICKEL_SILVER, Of::NICKEL_SILVER, Of::NICKEL_SILVER, Of::LEATHER, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::RUBBER, Of::BEECH };
 inline const Solid finger_bass_parts[] = {
-    Solid{ Solid::BOX, 29.92407f, -2.95f, 56.58088f, 56.46809f, 4.4f, 39.06572f }.weighed(2814.87882f),
+    Solid{ Solid::BOX, 32.87949f, -2.95f, 56.58088f, 50.55726f, 4.4f, 35.70987f }.weighed(2814.87882f),
     Solid{ Solid::BOX, 32.10869f, 0.2f, 59.9575f, 34.00358f, 2.4f, 27.68335f }.weighed(214.0656f),
     Solid{ Solid::BOX, 33.80224f, -0.00086f, 71.65266f, 5.42014f, 1.5f, 8.1957f }.weighed(27.86918f),
     Solid{ Solid::BOX, -11.23776f, -2.75f, 77.11974f, 49.99164f, 3.4f, 15.49662f }.weighed(512.29843f),
@@ -895,9 +895,9 @@ inline const Solid finger_bass_parts[] = {
     Solid{ Solid::BOX, 7.67404f, 0.525f, 70.84369f, 89.3f, 0.815f, 0.81477f, 0.f, -12.f }.weighed(16.58237f),
     Solid{ Solid::BOX, 7.35727f, 0.525f, 68.93842f, 89.3f, 0.764f, 1.6633f, 0.f, -12.f }.weighed(7.91683f),
     Solid{ Solid::BOX, 34.07553f, 2.35f, 73.03952f, 4.f, 5.6f, 9.8f, 0.f, -12.f }.weighed(6.9587f),
-    Solid{ Solid::CYLINDER, 16.28826f, -2.20302f, 0.f, 14.f, 1.45f }.weighed(1064.8587f),
-    Solid{ Solid::CYLINDER, 16.28826f, -2.20302f, 0.f, 1.f, 24.f }.weighed(111.74017f),
-    Solid{ Solid::BOX, 28.48742f, -2.57651f, 23.f, 26.39832f, 2.74698f, 2.f }.weighed(113.64791f),
+    Solid{ Solid::CYLINDER, 18.13097f, -2.20302f, 0.f, 14.f, 1.45f }.weighed(1064.8587f),
+    Solid{ Solid::CYLINDER, 18.13097f, -2.20302f, 0.f, 1.f, 24.f }.weighed(111.74017f),
+    Solid{ Solid::BOX, 29.40877f, -2.57651f, 23.f, 24.55561f, 2.74698f, 2.f }.weighed(105.07289f),
     Solid{ Solid::CYLINDER, 40.68658f, -2.95f, 24.f, 1.f, 30.58088f }.weighed(142.37969f),
     Solid{ Solid::BOX, 40.68658f, -2.95f, 54.58088f, 2.6f, 6.84f, 4.36f }.weighed(155.45042f),
 };
@@ -988,7 +988,7 @@ inline const Solid fret_hand_parts[] = {
 };
 inline const Of fretless_bass_of[] = { Of::WALNUT, Of::CELLULOID, Of::IRON, Of::MAPLE, Of::ROSEWOOD, Of::BONE, Of::MAPLE, Of::CHROME, Of::NICKEL_SILVER, Of::NICKEL_SILVER, Of::NICKEL_SILVER, Of::NICKEL_SILVER, Of::LEATHER, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::RUBBER, Of::BEECH };
 inline const Solid fretless_bass_parts[] = {
-    Solid{ Solid::BOX, 29.92407f, -2.77f, 56.58088f, 56.46809f, 4.4f, 39.06572f }.weighed(2814.87882f),
+    Solid{ Solid::BOX, 32.87949f, -2.77f, 56.58088f, 50.55726f, 4.4f, 35.70987f }.weighed(2814.87882f),
     Solid{ Solid::BOX, 32.10869f, 0.38f, 59.9575f, 34.00358f, 2.4f, 27.68335f }.weighed(214.0656f),
     Solid{ Solid::BOX, 33.80224f, 0.17914f, 71.65266f, 5.42014f, 1.5f, 8.1957f }.weighed(27.86918f),
     Solid{ Solid::BOX, -11.23776f, -2.57f, 77.11974f, 49.99164f, 3.4f, 15.49662f }.weighed(512.29843f),
@@ -1001,9 +1001,9 @@ inline const Solid fretless_bass_parts[] = {
     Solid{ Solid::BOX, 7.67404f, 0.705f, 70.84369f, 89.3f, 0.815f, 0.81477f, 0.f, -12.f }.weighed(16.58237f),
     Solid{ Solid::BOX, 7.35727f, 0.705f, 68.93842f, 89.3f, 0.764f, 1.6633f, 0.f, -12.f }.weighed(7.91683f),
     Solid{ Solid::BOX, 33.9092f, 2.03f, 72.00542f, 2.28f, 5.88f, 10.68f, 0.f, -12.f }.weighed(34.92622f),
-    Solid{ Solid::CYLINDER, 16.49788f, -2.00572f, 0.f, 14.f, 1.45f }.weighed(1064.8587f),
-    Solid{ Solid::CYLINDER, 16.49788f, -2.00572f, 0.f, 1.f, 24.f }.weighed(111.74017f),
-    Solid{ Solid::BOX, 28.59223f, -2.38786f, 23.f, 26.1887f, 2.76428f, 2.f }.weighed(112.67493f),
+    Solid{ Solid::CYLINDER, 18.3375f, -2.00572f, 0.f, 14.f, 1.45f }.weighed(1064.8587f),
+    Solid{ Solid::CYLINDER, 18.3375f, -2.00572f, 0.f, 1.f, 24.f }.weighed(111.74017f),
+    Solid{ Solid::BOX, 29.51204f, -2.38786f, 23.f, 24.34908f, 2.76428f, 2.f }.weighed(104.11457f),
     Solid{ Solid::CYLINDER, 40.68658f, -2.77f, 24.f, 1.f, 30.58088f }.weighed(142.37969f),
     Solid{ Solid::BOX, 40.68658f, -2.77f, 54.58088f, 2.6f, 6.84f, 4.36f }.weighed(155.45042f),
 };
@@ -3936,9 +3936,9 @@ namespace electric_guitar {
         { Solid{ Solid::BOX, 26.00564f, 2.25f, 72.95683f, 4.4f, 5.6f, 9.48f, 0.f, -12.f }.weighed(4.55158f), Of::CELLULOID },
     };
     inline const Part holder[] = {
-        { Solid{ Solid::CYLINDER, 13.96397f, -2.19881f, 0.f, 14.f, 1.45f }.weighed(1064.8587f), Of::SPRING_STEEL },
-        { Solid{ Solid::CYLINDER, 13.96397f, -2.19881f, 0.f, 1.f, 24.f }.weighed(111.74017f), Of::SPRING_STEEL },
-        { Solid{ Solid::BOX, 22.70851f, -2.5244f, 23.f, 19.48909f, 2.65119f, 2.f }.weighed(81.48283f), Of::SPRING_STEEL },
+        { Solid{ Solid::CYLINDER, 14.88113f, -2.19881f, 0.f, 14.f, 1.45f }.weighed(1064.8587f), Of::SPRING_STEEL },
+        { Solid{ Solid::CYLINDER, 14.88113f, -2.19881f, 0.f, 1.f, 24.f }.weighed(111.74017f), Of::SPRING_STEEL },
+        { Solid{ Solid::BOX, 23.16709f, -2.5244f, 23.f, 18.57193f, 2.65119f, 2.f }.weighed(77.2158f), Of::SPRING_STEEL },
         { Solid{ Solid::CYLINDER, 31.45306f, -2.85f, 24.f, 1.f, 31.77409f }.weighed(147.93509f), Of::SPRING_STEEL },
         { Solid{ Solid::BOX, 31.45306f, -2.85f, 55.77409f, 2.6f, 6.84f, 4.36f }.weighed(155.45042f), Of::RUBBER },
     };
@@ -4060,9 +4060,9 @@ namespace finger_bass {
         { Solid{ Solid::BOX, 34.07553f, 2.35f, 73.03952f, 4.f, 5.6f, 9.8f, 0.f, -12.f }.weighed(6.9587f), Of::LEATHER },
     };
     inline const Part holder[] = {
-        { Solid{ Solid::CYLINDER, 16.28826f, -2.20302f, 0.f, 14.f, 1.45f }.weighed(1064.8587f), Of::SPRING_STEEL },
-        { Solid{ Solid::CYLINDER, 16.28826f, -2.20302f, 0.f, 1.f, 24.f }.weighed(111.74017f), Of::SPRING_STEEL },
-        { Solid{ Solid::BOX, 28.48742f, -2.57651f, 23.f, 26.39832f, 2.74698f, 2.f }.weighed(113.64791f), Of::SPRING_STEEL },
+        { Solid{ Solid::CYLINDER, 18.13097f, -2.20302f, 0.f, 14.f, 1.45f }.weighed(1064.8587f), Of::SPRING_STEEL },
+        { Solid{ Solid::CYLINDER, 18.13097f, -2.20302f, 0.f, 1.f, 24.f }.weighed(111.74017f), Of::SPRING_STEEL },
+        { Solid{ Solid::BOX, 29.40877f, -2.57651f, 23.f, 24.55561f, 2.74698f, 2.f }.weighed(105.07289f), Of::SPRING_STEEL },
         { Solid{ Solid::CYLINDER, 40.68658f, -2.95f, 24.f, 1.f, 30.58088f }.weighed(142.37969f), Of::SPRING_STEEL },
         { Solid{ Solid::BOX, 40.68658f, -2.95f, 54.58088f, 2.6f, 6.84f, 4.36f }.weighed(155.45042f), Of::RUBBER },
     };
@@ -4221,9 +4221,9 @@ namespace fretless_bass {
         { Solid{ Solid::BOX, 33.9092f, 2.03f, 72.00542f, 2.28f, 5.88f, 10.68f, 0.f, -12.f }.weighed(34.92622f), Of::LEATHER },
     };
     inline const Part holder[] = {
-        { Solid{ Solid::CYLINDER, 16.49788f, -2.00572f, 0.f, 14.f, 1.45f }.weighed(1064.8587f), Of::SPRING_STEEL },
-        { Solid{ Solid::CYLINDER, 16.49788f, -2.00572f, 0.f, 1.f, 24.f }.weighed(111.74017f), Of::SPRING_STEEL },
-        { Solid{ Solid::BOX, 28.59223f, -2.38786f, 23.f, 26.1887f, 2.76428f, 2.f }.weighed(112.67493f), Of::SPRING_STEEL },
+        { Solid{ Solid::CYLINDER, 18.3375f, -2.00572f, 0.f, 14.f, 1.45f }.weighed(1064.8587f), Of::SPRING_STEEL },
+        { Solid{ Solid::CYLINDER, 18.3375f, -2.00572f, 0.f, 1.f, 24.f }.weighed(111.74017f), Of::SPRING_STEEL },
+        { Solid{ Solid::BOX, 29.51204f, -2.38786f, 23.f, 24.34908f, 2.76428f, 2.f }.weighed(104.11457f), Of::SPRING_STEEL },
         { Solid{ Solid::CYLINDER, 40.68658f, -2.77f, 24.f, 1.f, 30.58088f }.weighed(142.37969f), Of::SPRING_STEEL },
         { Solid{ Solid::BOX, 40.68658f, -2.77f, 54.58088f, 2.6f, 6.84f, 4.36f }.weighed(155.45042f), Of::RUBBER },
     };

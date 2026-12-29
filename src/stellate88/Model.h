@@ -3,6 +3,7 @@
 #pragma once
 #include "Lanes.h"
 #include "SingerPhrase.h"
+#include "SingerList.h"
 #include "ScorePlayer.h"
 #include "BowedModels.h"
 #include "Tracks.h"
@@ -360,6 +361,7 @@ struct Op {
     // THE SINGER's phrasing (SingerPhrase.h): how much, 0..100, and as whom: 0 SONG, 1 FOLK, 2 PATTER, 3 POPULAR
     float phrasing = 80;
     int phraseAs = 1;
+    singer::Who singerId = singer::SOPRANO;
     bool mixed = false; // a group of them is men and women, half and half
     // STYLE (JSON "style", Speech.h SingStyle): how the singer sings, CLASSICAL, POP or one of POP's sub-styles
     // (docs/VOICE-POP.md); missing, an older song's singer sings CLASSICAL, as the first fits had it
@@ -932,7 +934,8 @@ struct Track {
     uint64_t herNotes = 0;    // all that a note is given to a singer with: another, and what she has heard of is given again
     int herOctaves = 0;       // THE SINGER: the octaves that bring its tune to her (SingerTrack.cpp)
     int hisOctaves = 0;       // (and, in a group of men and women, to the men)
-    bool byMan = false;       // and whether it is the man who sings it
+    singer::Who singerId = singer::SOPRANO;
+    std::shared_ptr<const singer::Card> singerCard, partner;
     bool mixed = false;       // or men and women together: the women as she is, and the men beside them
     std::vector<int16_t> lyricSung; // the lyric's words (or ah), a word a note: what live notes sing when the pattern has no words
     std::vector<Seg> allSegs; // the whole lyric, for SAY
@@ -1474,8 +1477,16 @@ std::string voiceTypesJson();
 VoiceTypeInfo voiceFromJson(const Json& j, int voiceType);
 // the tract length (cm) a voice type sings with (BASS 19 .. SOPRANO 14.6; ROBOT, WHISPER a tenor's; GIANT 26)
 float voiceTypeLen(int voiceType);
-// Is this a man's voice? A tenor's throat is 17.5 cm long, an alto's 15.6 (M.singsLow in ui/model.js is the same)
-inline bool singsLow(const Op& o) { return voiceTypeLen(o.voiceType) >= 16; }
+// A mixed group takes the upper and lower lines of a pair.
+inline singer::Who upperSinger(const Op& o) {
+    return o.mixed ? std::min(o.singerId, singer::ranges[o.singerId].partner) : o.singerId;
+}
+inline const Op* trackSinger(const Track& tr) {
+    if (tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO) return nullptr;
+    if (const Op* o = singerOf(tr.patch)) return o;
+    for (const auto& s : tr.sounds) if (const Op* o = singerOf(s.patch)) return o;
+    return nullptr;
+}
 
 // small helpers
 void applyDecay(Track& t);                  // the DECAY macro onto the envelopes
