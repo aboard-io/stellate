@@ -47,8 +47,13 @@ for (const file of files) {
   g.n++;
   groups.set(label, g);
   if (result.kind !== 'table') continue;
-  const rows = Object.values(/** @type {Record<string, object>} */ (
-    result.path.reduce((v, k) => /** @type {Record<string, unknown>} */ (v)[k], value)));
+  /** @type {unknown} */ let target = value;
+  for (const k of result.path) {
+    assert(target && typeof target === 'object', file);
+    target = Reflect.get(target, k);
+  }
+  assert(target && typeof target === 'object', file);
+  const rows = Object.values(target);
   assert.equal(rows.length, result.count, file);
   const keys = new Set(rows.flatMap(Object.keys));
   assert.deepEqual(new Set(result.columns.map(c => c.key)), keys, file);
@@ -154,7 +159,7 @@ for (let step = 0; step < 600; step++) {
   const start = sizes.slice(0, j).reduce((a, b) => a + b, 0);
   assert.equal(actual.offset(j), start);
   assert.equal(actual.at(start), j);
-  assert.equal(actual.at(start + /** @type {number} */ (sizes[j]) - .25), j);
+  assert.equal(actual.at(start + (sizes[j] ?? 0) - .25), j);
 }
 for (const text of ['https://example.test/a', 'a/b.csv', 'x'.repeat(90), 'x => x + 1']) {
   assert(codeLike(text));

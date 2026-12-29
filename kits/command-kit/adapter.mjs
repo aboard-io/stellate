@@ -228,7 +228,14 @@ export function createS88CommandAdapter(S88C, opts = {}) {
     },
     context() {
       ensureOpen();
-      return typeof S88C.ctx === 'function' ? S88C.ctx() : {};
+      const raw = typeof S88C.ctx === 'function' ? S88C.ctx() : {};
+      const state = raw ?? {};
+      return {
+        state,
+        now: Date.now(),
+        setting: () => undefined,
+        world: state,
+      };
     },
     heard(fn) {
       ensureOpen();

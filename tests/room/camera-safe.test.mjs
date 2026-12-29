@@ -11,7 +11,34 @@ import '../hosts-kit.mjs';
 const need = createRequire(import.meta.url);
 need('../../ui/room/camera-safe.js');
 
-const { S88Tabletop: T, S88TableSolid: Solid, S88RoomSafe: Safe } = window;
+/** @typedef {readonly [number, number, number]} Vec3 */
+/** @typedef {{ p: [number, number][], r: number, lo: number, hi: number, x: number, y: number, far: number }} TableFlat */
+/** @typedef {{ id: string, who: number, kind: string, x: number, y: number, size: Vec3, span: number, flats: TableFlat[], dynamic: boolean }} Obstacle */
+/** @typedef {{ minX: number, maxX: number, minZ: number, maxZ: number, floorY: number, maxY: number }} RoomBounds */
+/** @typedef {{ slot: number, kind: string, x: number, y: number, turn?: number, set?: object, box?: Vec3, horn?: Vec3 }} ThingSpec */
+/** @typedef {{ THINGS: ReadonlyArray<{ id: string }>, solidsOf: (t: ThingSpec) => unknown, sizeOf: (t: ThingSpec) => Vec3 }} TabletopApi */
+/** @typedef {{ flats: (o: { id: string, x: number, y: number, turn: number, solids: unknown }) => TableFlat[] }} TableSolidApi */
+/** @typedef {{ focusId?: string | null, locked?: boolean, motion?: string | null }} SafeOpts */
+/** @typedef {{
+ *   PHYSICAL_MIN: number,
+ *   clearance: (obs: Obstacle, opts?: SafeOpts) => number,
+ *   resolveEye: (prev: Vec3, target: Vec3, obs: readonly Obstacle[], bounds: RoomBounds, opts?: SafeOpts) => { eye: Vec3, collided: boolean, slid: boolean, blockedBy: string | null },
+ *   minDistance: (eye: Vec3, obs: readonly Obstacle[]) => { distance: number, id: string | null },
+ *   occludersBetween: (eye: Vec3, targetPts: readonly Vec3[], targetId: string, obs: readonly Obstacle[]) => Array<{ id: string, who: number, fraction: number }>,
+ * }} RoomSafeApi */
+
+/** @param {unknown} w @returns {asserts w is { S88Tabletop: TabletopApi, S88TableSolid: TableSolidApi, S88RoomSafe: RoomSafeApi }} */
+function assertRoomGlobals(w) {
+  assert(typeof w === 'object' && w !== null
+    && 'S88Tabletop' in w && typeof w.S88Tabletop === 'object' && w.S88Tabletop !== null
+    && 'S88TableSolid' in w && typeof w.S88TableSolid === 'object' && w.S88TableSolid !== null
+    && 'S88RoomSafe' in w && typeof w.S88RoomSafe === 'object' && w.S88RoomSafe !== null,
+    'Room globals loaded');
+}
+/** @type {unknown} */
+const win = window;
+assertRoomGlobals(win);
+const { S88Tabletop: T, S88TableSolid: Solid, S88RoomSafe: Safe } = win;
 
 // Deterministic PRNG for reproducible property tests
 function prng(seed = 88088) {
@@ -22,6 +49,7 @@ function prng(seed = 88088) {
   };
 }
 
+/** @param {ThingSpec} t @param {number} [who] @returns {Obstacle} */
 function obstacleForThing(t, who = t.slot) {
   const solids = T.solidsOf(t);
   const size = T.sizeOf(t);
@@ -42,9 +70,10 @@ test('Property test: camera NEVER enters or passes through ANY kind in S88Tablet
   let checkedKinds = 0;
   let checkedSteps = 0;
   for (const k of allKinds) {
+    /** @type {ThingSpec} */
     const t = {
       slot: 1, kind: k.id, x: 0, y: 0, turn: Math.floor(rand() * 360), set: {},
-      ...(k.id === 'synth' ? { box: [66, 44, 18], horn: [54, -8, 0] } : {}),
+      ...(k.id === 'synth' ? { box: /** @type {const} */ ([66, 44, 18]), horn: /** @type {const} */ ([54, -8, 0]) } : {}),
     };
     const obs = obstacleForThing(t, 1);
     if (!obs.flats.length) continue;
@@ -62,7 +91,9 @@ test('Property test: camera NEVER enters or passes through ANY kind in S88Tablet
     //    must stop outside at understanding distance, never inside.
     for (let dir = 0; dir < 4; ++dir) {
       const a = rand() * Math.PI * 2;
+      /** @type {Vec3} */
       const start = [Math.cos(a) * (span + 160), 25 + rand() * Math.min(140, obs.size[2] + 40), Math.sin(a) * (span + 160)];
+      /** @type {Vec3} */
       const center = [0, Math.max(20, Math.min(bounds.maxY - 10, obs.size[2] * 0.5)), 0];
       const res = Safe.resolveEye(start, center, [obs], bounds, { motion: 'zoom' });
       const md = Safe.minDistance(res.eye, [obs]);
@@ -75,8 +106,10 @@ test('Property test: camera NEVER enters or passes through ANY kind in S88Tablet
     }
 
     // 2. Random swept walk (pan/orbit/fly/keys/pinch) trying to cut right through the thing and walls.
+    /** @type {Vec3} */
     let cur = [span + 120, 90, span + 120];
     for (let step = 0; step < 8; ++step) {
+      /** @type {Vec3} */
       const target = [
         (rand() * 2 - 1) * (bounds.maxX + 120),
         (rand() * 2 - 0.3) * (bounds.maxY + 60),
@@ -104,7 +137,9 @@ test('Camera stops at understanding distance scaled by size and slides around on
 
   // Grazing path moving horizontally at chest/head height across a singer slides around instead of freezing or entering.
   const person = obstacleForThing({ slot: 3, kind: 'singer', x: 0, y: 0, turn: 0, set: {} }, 3);
+  /** @type {Vec3} */
   const start = [-90, 65, 10];
+  /** @type {Vec3} */
   const goal = [90, 65, 10];
   const res = Safe.resolveEye(start, goal, [person], BOUNDS);
   assert(res.collided && res.slid, 'grazing path collides and slides around');
@@ -112,10 +147,13 @@ test('Camera stops at understanding distance scaled by size and slides around on
 });
 
 test('Dynamic / moved / thrown object flying straight at the camera never enters the eye', () => {
+  /** @type {Vec3} */
   const eye0 = [0, 110, 160];
-  let eye = eye0.slice();
+  /** @type {Vec3} */
+  let eye = [eye0[0], eye0[1], eye0[2]];
   // Simulate a thrown ball flying directly from (0, 110, 0) through the eye at (0, 110, 160).
   for (let z = 0; z <= 220; z += 10) {
+    /** @type {Obstacle} */
     const ball = {
       id: 'thrown:0', who: -1, kind: 'thrown', x: 0, y: z,
       size: [20, 20, 20], span: 20, dynamic: true,
@@ -133,9 +171,11 @@ test('Soft occluder detection finds bodies standing between the eye and the chos
   const target = obstacleForThing({ slot: 1, kind: 'desk', x: 0, y: -120, turn: 0, set: {} }, 1);
   const blocker = obstacleForThing({ slot: 2, kind: 'singer', x: 0, y: 0, turn: 0, set: {} }, 2);
   const aside = obstacleForThing({ slot: 3, kind: 'guitar', x: 180, y: 0, turn: 0, set: {} }, 3);
+  /** @type {Vec3} */
   const eye = [0, 70, 140];
+  /** @type {Vec3[]} */
   const targetPts = [[0, 70, -120], [-20, 72, -120], [20, 72, -120], [0, 82, -120]];
   const occ = Safe.occludersBetween(eye, targetPts, 'g1', [target, blocker, aside]);
   assert.deepEqual(occ.map(o => o.id), ['g2'], 'only the singer between camera and desk fades out');
-  assert(occ[0].fraction > 0);
+  assert(occ[0] && occ[0].fraction > 0);
 });

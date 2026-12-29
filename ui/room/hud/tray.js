@@ -216,12 +216,12 @@ function bestTurn(kindDef) {
  * feet strictly ABOVE the engraved ivory nameplate. The box is the thing's true hull,
  * open lid and all (or cropped working end for tall thin rods), so nothing reaches over
  * tabs or nameplates.
- * @param {{ id?: string; repKind?: string; faces?: number | undefined; size?: readonly [number, number, number] } | null | undefined} kindDef
+ * @param {{ id?: string; repKind?: string; faces?: number | undefined; size?: readonly [number, number, number]; args?: { singer?: number | null } } | null | undefined} kindDef
  * @param {HudRect} cell
  * @param {Pick<HudTrayLayout, 'w' | 'h'>} lay
  * @param {number} scale
  * @param {number} [hudDepth]
- * @param {((kind: string, crop?: StandMiniCrop | null) => TableVec3[] | null) | null} [boundsFn]
+ * @param {((kind: string, crop?: StandMiniCrop | null, singer?: number | null) => TableVec3[] | null) | null} [boundsFn]
  * @returns {HudMiniFit}
  */
 function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5, boundsFn = null) {
@@ -234,7 +234,7 @@ function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5, boundsFn = null) {
   const tilt = focus ? focus.tilt : 0.24;
   const mz = -1.45;
 
-  const exactPts = boundsFn ? boundsFn(kindId, focus ? focus.crop : null, kindDef.args?.singer) : null;
+  const exactPts = boundsFn ? boundsFn(kindId, focus ? focus.crop : null, kindDef?.args?.singer) : null;
   /** @type {TableVec3[]} */
   let hullPts = [];
   if (Array.isArray(exactPts) && exactPts.length) {
@@ -540,7 +540,8 @@ function roomFolders(T, starts) {
  */
 function roomControls(tableState, extras = {}) {
   const r = tableState?.room;
-  const listen = [[0,root.S88L10n?.t('room-direct')],[100,root.S88L10n?.t('room-microphones')]];
+  /** @type {HudMark[]} */
+  const listen = [[0, root.S88L10n?.t('room-direct') || 'Direct'], [100, root.S88L10n?.t('room-microphones') || 'Microphones']];
   const w = r?.w ?? 800, d = r?.d ?? 600, mix = r?.mix ?? 50;
   const wallIdx = Math.max(0, WALL_IDS.indexOf(String(r?.walls || 'WOOD').toUpperCase()));
   const presetIdx = !r
@@ -565,9 +566,9 @@ function roomControls(tableState, extras = {}) {
   /** @type {HudTrayControl[]} */
   const out = [
     {
-      id: 'listen', name: root.S88L10n?.t('tabletop-listen'), type: 'choice', marks: listen,
+      id: 'listen', name: root.S88L10n?.t('tabletop-listen') || 'Listen', type: 'choice', marks: listen,
       value: tableState?.direct ? 0 : 100, def: 100, min: 0, max: 100,
-      shown: listen[tableState?.direct ? 0 : 1][1], command: 'room.listen',
+      shown: listen[tableState?.direct ? 0 : 1]?.[1] ?? '', command: 'room.listen',
     },
     {
       id: 'style', name: root.S88L10n?.t('tabletop-style') || 'Look', type: 'choice', marks: STYLE_MARKS,
@@ -2104,7 +2105,8 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
           }, 1.02, frontPic.tex);
         } else if (emitMini) {
           const ins = typeof c.args?.insert === 'string' ? c.args.insert : (typeof c.args?.lab === 'string' ? c.args.lab : null);
-          emitMini(c.repKind || 'synth', fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, ins, c.args?.singer);
+          const singer = typeof c.args?.singer === 'number' ? c.args.singer : null;
+          emitMini(c.repKind || 'synth', fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, ins, singer);
         }
         continue;
       }
@@ -2114,7 +2116,8 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
       }, 0);
       if (emitMini) {
         const ins = typeof c.args?.insert === 'string' ? c.args.insert : (typeof c.args?.lab === 'string' ? c.args.lab : null);
-        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, ins, c.args?.singer);
+        const singer = typeof c.args?.singer === 'number' ? c.args.singer : null;
+        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, ins, singer);
       }
     }
 

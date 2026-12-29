@@ -343,7 +343,7 @@ E.duplicateTrack = (s, i) => {
   const pcs = (s.sections || []).flatMap((x, k) => {
     /** @type {Op[]} */ const out = [];
     if (Array.isArray(x.pc) && x.pc.length > i) { const v = x.pc.slice(); v.splice(i + 1, 0, x.pc[i]); out.push(O.set(['sections', k, 'pc'], v)); }
-    if (Array.isArray(x.vowel) && x.vowel.length > i) { const v = x.vowel.slice(); v.splice(i + 1, 0, x.vowel[i]); out.push(O.set(['sections', k, 'vowel'], v)); }
+    if (Array.isArray(x.vowel) && x.vowel.length > i) { const v = x.vowel.slice(); v.splice(i + 1, 0, x.vowel[i] ?? ''); out.push(O.set(['sections', k, 'vowel'], v)); }
     return out;
   });
   const zones = Array.isArray(s.zones) && s.zones.some(x => x.t > i) ? [O.set(['zones'], s.zones.map(x => x.t > i ? Object.assign({}, x, { t: x.t + 1 }) : x))] : []; // (the KEY ZONES follow their tracks)

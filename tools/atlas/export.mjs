@@ -42,13 +42,9 @@ function derivedName(id) {
 /** Run async work over `items` with bounded concurrency so large exports stay fast without FD exhaustion.
  * @template T @param {readonly T[]} items @param {number} concurrency @param {(item: T, i: number) => Promise<void>} fn */
 async function pool(items, concurrency, fn) {
-  let next = 0;
+  const it = items.entries();
   const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
-    while (true) {
-      const i = next++;
-      if (i >= items.length) return;
-      await fn(/** @type {T} */ (items[i]), i);
-    }
+    for (const [i, item] of it) await fn(item, i);
   });
   await Promise.all(workers);
 }

@@ -52,8 +52,11 @@ export function take(a) {
       [k, v] = cells;
     if (cells.length === 2 && k && v) box.push([text(k).slice(0, 60), text(v).slice(0, 200)]);
   }
-  const inBox = (/** @type {El} */ e) =>
-    { for (let q = /** @type {El | null} */ (e); q; q = q.up) if (q.tag === 'table' || q.tag === 'figure') return true; return false; };
+  const inBox = (/** @type {El} */ e) => {
+    /** @type {El | null} */ let q = e;
+    for (; q; q = q.up) if (q.tag === 'table' || q.tag === 'figure') return true;
+    return false;
+  };
   const paras = all(top, e => e.tag === 'p' && !inBox(e)), first = paras.findIndex(p => text(p).length > 40),
     said = paras[first], lead = said ? text(said) : '';
   const links = [...new Set(paras.slice(Math.max(0, first))
@@ -173,13 +176,13 @@ function share(file, part, parts) {
 /** @param {string} file @param {string} out */
 export async function gather(file, out) {
   const t0 = performance.now(), parts = Math.max(1, Math.min(10, os.availableParallelism() - 2));
-  const got = await Promise.all(
-    Array.from({ length: parts },
-    (/** @type {undefined} */ _, part) => /** @type {Promise<Share>} */ (new Promise((done, fail) => {
+  /** @param {number} part @returns {Promise<Share>} */
+  const runPart = part => new Promise((done, fail) => {
     const w = new Worker(fileURLToPath(import.meta.url), { workerData: { file, part, parts } });
     w.on('message', (/** @type {Share | { done: number }} */ m) => { if ('articles' in m) done(m); });
     w.on('error', fail);
-  }))));
+  });
+  const got = await Promise.all(Array.from({ length: parts }, (_, part) => runPart(part)));
   const zim = openZim(file), names = zim.names();
   for (const g of got) for (const [from, to] of g.sent) names.set(from, names.get(to.replace(/ /g, '_')) ||
     '');
@@ -210,8 +213,8 @@ export async function gather(file, out) {
 export const readLines = (dir, name) => fs.readFileSync(path.join(dir, name), 'utf8').split('\n')
   .filter(Boolean).map(l => JSON.parse(l));
 
-/** a reader's own share, as gather hands it over */
-const mine = /** @type {{ workerData: { file: string, part: number, parts: number } | null }} */ (threads).workerData;
+/** a reader's own share, as gather hands it over @type {{ file: string, part: number, parts: number } | null} */
+const mine = threads.workerData;
 if (!isMainThread && mine && parentPort) parentPort.postMessage(share(mine.file, mine.part, mine.parts));
 else if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const arg = (/** @type {string} */ k) => process.argv[process.argv.indexOf('--' + k) + 1],

@@ -59,8 +59,12 @@ import { named } from '../../ui/lib/command-graph/json.js';
  *   assetPath(id: string): { abs: string, ext: string, rev: string } | null,
  *   picture(id: string): Promise<import('./media.mjs').Picture | null>, resolveLiveId(ev: unknown): string }} Index */
 
-/** what a loop inside a list reads of it, which is there @template T @param {ArrayLike<T>} l @param {number} i */
-const nth = (l, i) => /** @type {T} */ (l[i]);
+/** what a loop inside a list reads of it, which is there @template T @param {ArrayLike<T>} l @param {number} i @returns {T} */
+const nth = (l, i) => {
+  const v = l[i];
+  if (v === undefined) throw new RangeError(`index ${i} out of range`);
+  return v;
+};
 /** forgets what was put in a map the longest ago @param {Map<string, unknown>} m */
 const shed = m => { for (const k of m.keys()) { m.delete(k); return; } };
 
@@ -88,14 +92,14 @@ const TEXT_EXTS = new Set([
 ]);
 
 /** The kinds of file in a repository that has no custom layout adapter. They are told from the file's own path, as
- * tests and documents sit beside the code they are for in most of them. */
-export const PLAIN_ROLES = /** @type {FileRole[]} */ ([
+ * tests and documents sit beside the code they are for in most of them. @type {FileRole[]} */
+export const PLAIN_ROLES = [
   { id: 'code', name: 'Code', color: '#7fa6d6', main: true, dirs: [] },
   { id: 'vendor', name: 'Third party', color: '#e29a72', main: true, dirs: [] },
   { id: 'data', name: 'Settings and data', color: '#cdb565', main: false, dirs: [] },
   { id: 'tests', name: 'Tests', color: '#86bf98', main: false, dirs: [] },
   { id: 'docs', name: 'Docs', color: '#b59dcf', main: false, dirs: [] },
-]);
+];
 const VENDORED = /(^|\/)(vendor|third_party|thirdparty|node_modules)\//i;
 const TESTING = /(^|\/)(tests?|testdata|__tests__|specs?|e2e|fixtures|testing)\/|[._-](test|spec)s?\.[a-z]+$/i;
 const PROSE = /(^|\/)(docs?|documentation|licenses)\/|\.(md|mdx|rst|adoc|txt)$|(^|\/)(licen[cs]e|notice|readme|authors|copying|changelog|contributing)[^/]*$/i;
@@ -103,7 +107,7 @@ const SETTINGS = /\.(json|ya?ml|toml|ini|cfg|conf|lock|sum|mod|work|xml|csv|tsv|
 /** @param {string} rel */
 export function plainRole(rel) {
   const id = VENDORED.test(rel) ? 'vendor' : TESTING.test(rel) ? 'tests' : PROSE.test(rel) ? 'docs' : SETTINGS.test(rel) ? 'data' : 'code';
-  return /** @type {FileRole} */ (PLAIN_ROLES.find(q => q.id === id));
+  return PLAIN_ROLES.find(q => q.id === id) ?? nth(PLAIN_ROLES, 0);
 }
 const LOOSE = 'Top files';
 const MOST_GROUPS = 24;
@@ -130,7 +134,11 @@ export function folderGroups(files) {
   };
   for (let n = 0; n < 6; ++n) {
     const next = [...groups].filter(([k, l]) => k !== LOOSE && l.length > files.length * 0.34).sort((a, b) => b[1].length - a[1].length)
-      .map(([k]) => /** @type {[string, Map<string, string[]>]} */ ([k, split(k)])).find(([, l]) => l.size > 1);
+      .map(([k]) => {
+        /** @type {[string, Map<string, string[]>]} */
+        const pair = [k, split(k)];
+        return pair;
+      }).find(([, l]) => l.size > 1);
     if (!next) break;
     const [dir, parts] = next, room = MOST_GROUPS - groups.size;
     // (where there are too many to stand on the first level, the largest do, and the rest stay together under the folder's own name)
@@ -362,11 +370,12 @@ function scanMarkdown(lines) {
 
 /** how a thing is declared in the languages that are read a line at a time: its name, and what it is @type {Record<string, Array<[RegExp, string]>>} */
 const DECLARED = (() => {
-  const java = /** @type {Array<[RegExp, string]>} */ ([
+  /** @type {Array<[RegExp, string]>} */
+  const java = [
     [/^ {0,4}(?:(?:public|private|protected|internal|abstract|final|static|sealed|open|data|partial)\s+)*(?:class|interface|enum|record|struct|object|protocol|extension|actor)\s+(\w+)/, 'class'],
     [/^\s{0,8}(?:@\w+\s+)*(?:(?:public|private|protected|internal|override|static|final|suspend|open|async|virtual|mutating)\s+)*(?:fun|func)\s+(?:<[^>]*>\s*)?(\w+)/, 'function'],
     [/^\s{2,8}(?:(?:public|private|protected|internal|static|final|override|async|virtual|abstract|synchronized)\s+)+[\w<>[\],.? ]+\s(\w+)\s*\([^;]*$/, 'function'],
-  ]);
+  ];
   return {
     go: [[/^func\s+(?:\([^)]*\)\s*)?(\w+)/, 'function'], [/^type\s+(\w+)/, 'class'], [/^(?:var|const)\s+(\w+)/, 'const']],
     rs: [[/^\s{0,8}(?:pub(?:\([^)]*\))?\s+)?(?:(?:async|const|unsafe|extern(?:\s+"[^"]*")?)\s+)*fn\s+(\w+)/, 'function'], [/^(?:pub(?:\([^)]*\))?\s+)?(?:struct|enum|trait|union|type|mod)\s+(\w+)[^;]*$/, 'class']],
@@ -738,7 +747,8 @@ export class ChunkMap {
     if (!b) return undefined;
     const was = this.last.get(id);
     if (was && was.rev === b.rev) return was.chunk;
-    const chunk = /** @type {Chunk} */ (JSON.parse(b.raw.toString('utf8')));
+    /** @type {Chunk} */
+    const chunk = JSON.parse(b.raw.toString('utf8'));
     this.last.set(id, { rev: b.rev, chunk });
     if (this.last.size > 32) shed(this.last);
     return chunk;
@@ -755,7 +765,7 @@ export class ChunkMap {
     return this.bufs.delete(id);
   }
   /** @returns {Generator<[id: string, chunk: Chunk], void, undefined>} */
-  * [Symbol.iterator]() { for (const id of this.bufs.keys()) yield [id, /** @type {Chunk} */ (this.get(id))]; }
+  * [Symbol.iterator]() { for (const id of this.bufs.keys()) { const c = this.get(id); if (c) yield [id, c]; } }
   /** @returns {Generator<Chunk, void, undefined>} */
   * values() { for (const [, c] of this) yield c; }
   entries() { return this[Symbol.iterator](); }
@@ -794,7 +804,7 @@ function encodeChunk(rootNode, list, cutSet) {
     if (posMap.has(n.id)) throw Error(`Chunk ${rootNode.id} has the id "${n.id}" twice`);
     posMap.set(n.id, i);
     ids[i] = n.id;
-    up[i] = i === 0 ? -1 : /** @type {number} */ (posMap.get(/** @type {TreeNode} */ (n.parent).id));
+    up[i] = i === 0 ? -1 : (n.parent ? posMap.get(n.parent.id) ?? -1 : -1);
     if (i === 0) {
       rects[0] = 0; rects[1] = 0; rects[2] = 1; rects[3] = 1;
     } else {
@@ -1014,7 +1024,19 @@ export function layViews(sysNode, roles, { chunks, chunkBufs, chunkParent }) {
         g.kids = [];
       }
     }
-    for (const g of groups) if (g.kids.length) { for (const q of g.kids) { const c = /** @type {TreeNode} */ ({ ...q.k, name: q.name, parent: g.n, children: [] }); g.n.children.push(c); if (q.k.children.length) cut.add(c.id); } g.n.size = g.kids.reduce((x, q) => x + q.k.size, 0); g.n.weight = g.kids.reduce((x, q) => x + q.k.weight, 0); g.n.note = turned ? 'in ' + g.kids.length + ' places' : g.n.note; rootV.children.push(g.n); }
+    for (const g of groups) {
+      if (!g.kids.length) continue;
+      for (const q of g.kids) {
+        /** @type {TreeNode} */
+        const c = { ...q.k, name: q.name, parent: g.n, children: [] };
+        g.n.children.push(c);
+        if (q.k.children.length) cut.add(c.id);
+      }
+      g.n.size = g.kids.reduce((x, q) => x + q.k.size, 0);
+      g.n.weight = g.kids.reduce((x, q) => x + q.k.weight, 0);
+      g.n.note = turned ? 'in ' + g.kids.length + ' places' : g.n.note;
+      rootV.children.push(g.n);
+    }
     rootV.size = sysNode.size;
     if (!turned && id.endsWith('~tall')) { // a phone: products in two even columns, or a few of them one under another, the largest first, each with room for its heading, so that all of them are open at once
       const l = rootV.children.sort((x, y) => Number(x.aside) - Number(y.aside) || y.weight - x.weight || (x.name < y.name ? -1 : 1)), few = l.length <= 6, rows = few ? l.length : Math.ceil(l.length / 2), b = rootV.rect, m = 0.012 * b.w, H = (b.h - 2 * m) / rows, W = few ? b.w - 2 * m : b.w / 2 - m;
@@ -1042,8 +1064,8 @@ export function layViews(sysNode, roles, { chunks, chunkBufs, chunkParent }) {
   return changed;
 }
 
-/** What a kind of thing is worth when several have the name that is looked for */
-const kindRank = /** @type {Record<string, number>} */ ({ system: 5, product: 4, part: 4, folder: 3, code: 2, doc: 2, image: 2, data: 2, class: 1, command: 1, function: 1, def: 1, heading: 1 });
+/** What a kind of thing is worth when several have the name that is looked for @type {Record<string, number>} */
+const kindRank = { system: 5, product: 4, part: 4, folder: 3, code: 2, doc: 2, image: 2, data: 2, class: 1, command: 1, function: 1, def: 1, heading: 1 };
 
 /** The things whose name or path has the words, the best first
  * @param {TreeNode[]} searchList @param {Map<string, string>} lowPaths @param {string} query @param {number} limit @param {(id: string) => string[]} way @returns {Hit[]} */
@@ -1097,12 +1119,14 @@ export function buildIndex(rootDir) {
 
   // 1. Discover tracked files and git history in one git ls-files + one git log pass.
   const { files, fromGit } = discoverFiles(root, realRoot);
-  const history = fromGit ? readGitHistory(root) : { lastTs: /** @type {Map<string, number>} */ (new Map()), commits: /** @type {Map<string, number>} */ (new Map()), ok: false };
+  /** @type {Map<string, number>} */ const emptyLastTs = new Map();
+  /** @type {Map<string, number>} */ const emptyCommits = new Map();
+  const history = fromGit ? readGitHistory(root) : { lastTs: emptyLastTs, commits: emptyCommits, ok: false };
 
   // 2. Ask optional repository adapters for a custom top-level layout, else use generic folder groups.
   const custom = layoutFor(root, files, { globToRegex });
   const roles = custom ? custom.roles : PLAIN_ROLES, groups = custom ? null : folderGroups(files);
-  const productOf = (/** @type {string} */ rel) => (groups ? /** @type {string} */ (groups.get(rel)) : custom ? custom.productOf(rel) : '');
+  const productOf = (/** @type {string} */ rel) => (groups ? groups.get(rel) ?? '' : custom ? custom.productOf(rel) : '');
   const roleFor = custom ? custom.roleOf : plainRole;
 
   // 3. Scan files once: stats, line counts, symbols, test references.
@@ -1414,9 +1438,14 @@ export function buildIndex(rootDir) {
   function pathOf(id) {
     const n = nodes.get(id);
     if (!n) { // (in a JSON file: the way to the file, and then the way in it)
-      const st = partsOf(id), m = st?.nodes.get(id); if (!st || !m) return null; const way = /** @type {string[]} */ ([]); for (let c = /** @type {string | null | undefined} */ (m.chunkId || m.ownChunkId); c; c = st.chunkParent.get(c)) way.unshift(c); return [...(pathOf('f:' + relOf(id)) || []), ...way];
+      const st = partsOf(id), m = st?.nodes.get(id); if (!st || !m) return null;
+      /** @type {string[]} */ const way = [];
+      /** @type {string | null | undefined} */ let c = m.chunkId || m.ownChunkId;
+      for (; c; c = st.chunkParent.get(c)) way.unshift(c);
+      return [...(pathOf('f:' + relOf(id)) || []), ...way];
     }
-    let cur = /** @type {string | null} */ (n.ownChunkId || n.chunkId);
+    /** @type {string | null} */
+    let cur = n.ownChunkId || n.chunkId;
     if (!cur || !chunks.has(cur)) return null;
     /** @type {string[]} */ const chain = [];
     /** @type {Set<string>} */ const guard = new Set();
@@ -1535,7 +1564,8 @@ export function buildIndex(rootDir) {
       // File lost its last symbol: recut its enclosing parent chunk so its `more` bit clears.
       rebuiltChunkId = fileNode.chunkId;
     }
-    const ownerNode = /** @type {TreeNode} */ (nodes.get(rebuiltChunkId));
+    const ownerNode = nodes.get(rebuiltChunkId);
+    if (!ownerNode) return null;
     const ownerLevel = chunkLevelOf(rebuiltChunkId);
     const ownerParent = chunkParent.get(rebuiltChunkId) ?? null;
 
@@ -1718,7 +1748,9 @@ export function buildIndex(rootDir) {
 
   /** Resolve a live event target ({ id | file | command }) to an indexed node id when possible. @param {unknown} ev */
   function resolveLiveId(ev) {
-    const { id, file, command } = /** @type {{ id?: unknown, file?: unknown, command?: unknown }} */ (named(ev) ? ev : {});
+    /** @type {{ id?: unknown, file?: unknown, command?: unknown }} */
+    const raw = named(ev) ? ev : {};
+    const { id, file, command } = raw;
     if (typeof id === 'string' && id) return id;
     if (typeof file === 'string' && file) {
       const clean = file.replace(/^\/+/, '').split(path.sep).join('/');

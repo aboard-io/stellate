@@ -38,12 +38,17 @@ const kind = (/** @type {Model.Model} */ m) => [m.only ? 'only' : m.set.scope ? 
 /** @type {Map<string, number>} */ const reached = new Map();
 /** @type {Set<string>} */ const edges = new Set();
 let told = false;
+/** @param {Json | undefined} v @returns {v is Record<string, Json>} */
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v);
 /** @param {number} seed @param {number} steps @param {Size} win @param {boolean} still */
 async function walk(seed, steps, win, still) {
   const R = random(seed), k = make({ still: () => still }), { m } = k; await k.rest(win); const list = [...m.commands.values()].filter(c => c.owner === 'map'), word = (/** @type {string} */ h) => h === 'who' ? 'someone' : h === 'words' ? String(1 + Math.floor(R() * 9)) : 'r' + Array.from({ length: Math.floor(R() * (DEEP + 1)) }, () => '.' + Math.floor(R() * (KID + 0.3))).join(''), /** @type {string[]} */ trail = [];
   for (let i = 0; i < steps; ++i) {
     const c = list[Math.floor(R() * list.length)]; if (!c) throw Error('no commands');
-    const a = /** @type {Record<string, Json>} */ (made(c.command.input, R, word)); if (c.name === 'eye.look') { a['x'] = R(); a['y'] = R(); a['z'] = Math.exp(R() * 14); } if ('x' in a && c.name !== 'eye.look') { a['x'] = R() * win.w; a['y'] = R() * win.h; }
+    const raw = made(c.command.input, R, word);
+    /** @type {Record<string, Json>} */
+    const a = isObj(raw) ? { ...raw } : {};
+    if (c.name === 'eye.look') { a['x'] = R(); a['y'] = R(); a['z'] = Math.exp(R() * 14); } if ('x' in a && c.name !== 'eye.look') { a['x'] = R() * win.w; a['y'] = R() * win.h; }
     const before = JSON.stringify(m.save()), was = kind(m), r = m.run(c.id, a); trail.push(c.id); if (r === false) { ok(m.why.length > 3, c.id + ' does not say why not'); ok(JSON.stringify(m.save()) === before, `${c.id} was refused and changed something`); } else edges.add(was + ' > ' + c.id); if (c.name === 'where') ok(JSON.stringify(m.save()) === before, c.id + ' reads and changed something');
     const last = trail.slice(-6).join(', '); await k.tick(win, 1 + Math.floor(R() * 12)); reached.set(kind(m), (reached.get(kind(m)) || 0) + 1);
     const v = m.view; ok([v.x, v.y, v.z].every(Number.isFinite) && v.z > 0, 'the view is ' + JSON.stringify(v) + ' after ' + last); ok(m.lock.state === 'free' || m.lock.state === 'approach' || !!m.L, `locked with nothing, ${m.lock.state} after ${last}`); ok(!m.L || m.L.id === m.lock.id || m.L.going === 'out', 'two things are locked after ' + last); ok(m.set.type >= 1 && m.set.type <= 4, 'type');
@@ -51,16 +56,21 @@ async function walk(seed, steps, win, still) {
       for (let q = 0; q < 3 && kind(m) !== 'all free map none'; ++q) { m.run('eye.home'); await k.rest(win); if (m.set.scope) m.run('see.all'); await k.rest(win); } ok(/^all (free|approach) map none$/.test(kind(m)), 'no way home from ' + kind(m) + ' after ' + last); }
   }
   // (the log again, with no map: what looked at one has in its line what it came to)
-  const e = /** @type {ReturnType<typeof Engine.createEngine>} */ (m.engine);
-  const r = Engine.replay({ ...Places.rules, parts: [Places.places({ shells: () => Shells, settings: () => e.registry.settings, up: () => null, shell: 'map' }), Commands.part()], thing: id => ({ id }), setting: (q, n1) => /** @type {Record<string, Json>} */ (q?.['settings'])[n1] ?? 1 }, e.log, e.base);
+  /** @param {unknown} v @returns {v is ReturnType<typeof Engine.createEngine>} */
+  const isFullEngine = v => !!v && typeof v === 'object' && 'log' in v && 'base' in v;
+  const e = m.engine; if (!isFullEngine(e)) throw Error('no engine log');
+  const r = Engine.replay({ ...Places.rules, parts: [Places.places({ shells: () => Shells, settings: () => e.registry.settings, up: () => null, shell: 'map' }), Commands.part()], thing: id => ({ id }), setting: (q, n1) => { const s = q?.['settings']; return isObj(s) ? (s[n1] ?? 1) : 1; } }, e.log, e.base);
   ok(r.slices['map'] && r.slices['']?.['look'] && JSON.stringify(r.slices['map']) === JSON.stringify(e.slices['map']) && JSON.stringify(r.slices['']['look']) === JSON.stringify(e.slices['']?.['look']), 'the log gives another state');
   m.close();
 }
 const t0 = performance.now(), runs = long ? 60 : 8; for (let i = 0; i < runs; ++i) await walk(100 + i, long ? 1500 : 400, i % 4 === 3 ? WIDE : PHONE, i % 5 === 4);
 
 // ---- the same commands give the same state, and undo gives it back
-{ const run = async () => { const k = make(), R = random(9), L = ['eye.closer', 'choose.right', 'choose.in', 'choose.down', 'eye.farther', 'type.larger', 'see.links', 'choose.enter', 'back']; await k.rest(PHONE); for (let i = 0; i < 60; ++i) { k.m.run(/** @type {string} */ (L[Math.floor(R() * L.length)])); await k.rest(PHONE); } const s = JSON.stringify(k.m.save()); k.m.close(); return s; }; ok(await run() === await run(), 'the same commands gave another state'); }
-{ const k = make(); await k.rest(PHONE); const s0 = JSON.stringify(k.m.set); for (const [c, a] of /** @type {import('../ui/lib/command-graph/index.js').Call[]} */ ([['see.layer', { name: 'age' }], ['type.larger'], ['see.scope', { scope: { words: '3' }, calm: 'only' }], ['type.ground'], ['see.quiet']])) { ok(k.m.run(c, a) !== false, c + ': ' + k.m.why); await k.rest(PHONE); } ok(k.m.set.calm === 'only' && k.m.only, 'only what was found'); for (let i = 0; i < 5; ++i) { ok(k.m.run('undo') !== false, 'undo'); await k.rest(PHONE); } ok(JSON.stringify(k.m.set) === s0 && !k.m.only, 'undo did not give it back'); ok(k.m.run('undo') === false, 'undo of nothing'); k.m.close(); }
+{ const run = async () => { const k = make(), R = random(9), L = ['eye.closer', 'choose.right', 'choose.in', 'choose.down', 'eye.farther', 'type.larger', 'see.links', 'choose.enter', 'back']; await k.rest(PHONE); for (let i = 0; i < 60; ++i) { const cmd = L[Math.floor(R() * L.length)]; if (cmd) k.m.run(cmd); await k.rest(PHONE); } const s = JSON.stringify(k.m.save()); k.m.close(); return s; }; ok(await run() === await run(), 'the same commands gave another state'); }
+{ const k = make(); await k.rest(PHONE); const s0 = JSON.stringify(k.m.set);
+  /** @type {[string, Json?][]} */
+  const calls = [['see.layer', { name: 'age' }], ['type.larger'], ['see.scope', { scope: { words: '3' }, calm: 'only' }], ['type.ground'], ['see.quiet']];
+  for (const [c, a] of calls) { ok(k.m.run(c, a) !== false, c + ': ' + k.m.why); await k.rest(PHONE); } ok(k.m.set.calm === 'only' && k.m.only, 'only what was found'); for (let i = 0; i < 5; ++i) { ok(k.m.run('undo') !== false, 'undo'); await k.rest(PHONE); } ok(JSON.stringify(k.m.set) === s0 && !k.m.only, 'undo did not give it back'); ok(k.m.run('undo') === false, 'undo of nothing'); k.m.close(); }
 // ---- by keys alone to a locked thing and back; and by thumb alone
 { const k = make(); await k.rest(PHONE); let steps = 0; while (k.m.lock.state !== 'locked' && steps < 20) { k.m.run('choose.in'); await k.rest(PHONE); if (k.m.chosen !== null && k.m.scene.of(k.m.chosen)?.kind === 'text' || steps % 2) k.m.run('choose.enter'); await k.rest(PHONE); ++steps; } ok(k.m.lock.state === 'locked', 'keys do not get to a thing that opens'); console.log('by keys: open after', steps, 'steps;', k.said.slice(-2).join(' / ')); k.m.run('back'); await k.rest(PHONE); ok(k.m.lock.state === 'free', 'Escape does not close'); k.m.close(); }
 for (const type of [1, 2.5]) { const k = make(); await k.rest(PHONE); if (type > 1) { k.m.run('type.size', { times: type }); await k.rest(PHONE); } let taps = 0; while (k.m.lock.state !== 'locked' && taps < 24) { const s = k.m.facing(), l = k.m.scene.shown.filter(q => !q.near && q.w >= 28 && q.h >= 14 && q.x + q.w / 2 > 0 && q.x + q.w / 2 < 390 && q.y + q.h / 2 > 0 && q.y + q.h / 2 < 844 && !k.m.scene.bar(q.x + q.w / 2, q.y + q.h / 2)).sort((a, b) => b.w * b.h - a.w * a.h)[0]; void s; if (!l) break; if (taps > 18) console.log(taps, l.id, l.kind, l.name, Math.round(l.w) + 'x' + Math.round(l.h), k.m.scene.shown.length, k.m.scene.shown.slice(0, 5).map(q => q.id + ' ' + Math.round(q.w) + 'x' + Math.round(q.h) + (q.near ? ' open' : '')).join('; ')); k.m.run('choose.at', { x: l.x + l.w / 2, y: l.y + l.h / 2 }); await k.rest(PHONE); ++taps; } ok(k.m.lock.state === 'locked', `taps do not get to a thing that opens at type ${type}: ${taps}`); console.log(`by thumb at type ${type}: open after`, taps, 'taps'); k.m.close(); }

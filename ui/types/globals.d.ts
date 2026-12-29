@@ -145,3 +145,4 @@ declare var __s88: S88Natives;
 /** claude.ai's page API, only inside an artifact */
 declare var claude: ClaudeHost | undefined;
 declare var webkitAudioContext: typeof AudioContext;
+declare var S88FitReferences: Record<string, string[]> | undefined;

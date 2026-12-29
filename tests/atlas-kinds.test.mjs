@@ -51,7 +51,7 @@ const ys = yardstick(), fileLimit = ys.limit(250), brokenLimit = ys.limit(1000);
 let read = 0, views = 0;
 /** a sheet stays in its box, and no two of its texts are on one another @param {Said} s @param {string} what */
 function set(s, what) {
-  for (const [w, h] of /** @type {[number, number][]} */ ([[88, 40], [240, 160], [390, 1200], [720, 480], [1500, 1000]])) {
+  for (const [w, h] of /** @type {const} */ ([[88, 40], [240, 160], [390, 1200], [720, 480], [1500, 1000]])) {
     const l = Sheet.lay(s, w, h, wide);
     ++views;
     /** @type {typeof l.marks} */ const texts = [];
@@ -69,7 +69,9 @@ function set(s, what) {
 }
 const slow = /** @type {string[]} */ ([]);
 for (const k of list) {
-  const file = path.join(here, k.id + '.mjs'), src = fs.readFileSync(file, 'utf8'), mod = /** @type {{ read(file: { text: string, name: string, path: string }): Said | null | Promise<Said | null> }} */ (await import(file)), l = of.get(k.id) || [];
+  const file = path.join(here, k.id + '.mjs'), src = fs.readFileSync(file, 'utf8'), l = of.get(k.id) || [];
+  /** @type {{ read(file: { text: string, name: string, path: string }): Said | null | Promise<Said | null> }} */
+  const mod = await import(file);
   assert(!/\b(eval|Function)\s*\(|node:(fs|child_process|net|http)|\bfetch\s*\(|\bdocument\b\s*\./.test(src), k.id + ' only reads what it is given');
   assert(l.length, k.id + ': there is no file to try it on. Put one at tests/fixtures/kinds/' + k.id + '.EXT');
   let got = 0;
@@ -117,10 +119,10 @@ if (!only) {
       return { name: 'A', facts: [['Ref', 'Target', 'missing/file.txt'], ['Count', '2']], parts: [{ name: 'Body', list: ['one'] }] };
     }\n`);
     const custom = createKinds({ dirs: [tmp] });
-    const stripped = /** @type {Said | null} */ (await custom.read({ path: 'a.note', text: 'title: A' }, () => false));
+    const stripped = await custom.read({ path: 'a.note', text: 'title: A' }, () => false);
     assert(stripped);
     assert.deepEqual([stripped.kind, stripped.facts], ['Note', [['Ref', 'Target'], ['Count', '2']]], 'what is not there is no link');
-    const kept = /** @type {Said | null} */ (await custom.read({ path: 'b.note', text: 'title: B' }, p => p === 'missing/file.txt'));
+    const kept = await custom.read({ path: 'b.note', text: 'title: B' }, p => p === 'missing/file.txt');
     assert.deepEqual(kept?.facts?.[0], ['Ref', 'Target', 'missing/file.txt'], 'what is there stays a link');
     // a program's own kinds are found where its adapter says, in a copy of the tools that has an adapter
     const copy = path.join(tmp, 'copy'), own = path.join(tmp, 'own');
@@ -133,7 +135,8 @@ if (!only) {
     fs.writeFileSync(path.join(copy, 'package.json'), '{"type":"module"}');
     fs.mkdirSync(path.join(copy, 'tools/atlas/adapters'), { recursive: true });
     fs.writeFileSync(path.join(copy, 'tools/atlas/adapters/a.mjs'), `export default { kinds: [${JSON.stringify(own)}] };`);
-    const told = /** @type {typeof import('../tools/atlas/kinds.mjs')} */ (await import(pathToFileURL(path.join(copy, 'tools/atlas/kinds.mjs')).href));
+    /** @type {typeof import('../tools/atlas/kinds.mjs')} */
+    const told = await import(pathToFileURL(path.join(copy, 'tools/atlas/kinds.mjs')).href);
     const ids = told.createKinds().list.map(k => k.id);
     assert.ok(ids.includes('demo/note') && ids.includes('data/yaml'), 'the kinds of an adapter are added to the library\'s own');
   } finally {

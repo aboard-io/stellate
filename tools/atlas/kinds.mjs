@@ -25,7 +25,7 @@ const WORD = /^[a-z][a-z0-9-]*$/;
 
 /** @param {unknown} v */ const isWord = v => v === undefined || typeof v === 'string';
 /** @param {unknown} v */ const areWords = v => v === undefined || list(v) && v.every(q => typeof q === 'string');
-/** whether what a kinds.json says of a kind can be used @param {{ readonly [key: string]: unknown }} v @returns {v is Rule} */
+/** whether what a kinds.json says of a kind can be used @param {import('../../ui/lib/atlas/peers.js').Raw<Rule>} v @returns {v is Rule} */
 const isRule = v => {
   const { id, name, ends, names, path, has } = v;
   return typeof id === 'string' && WORD.test(id) && !!name && typeof name === 'string' && !!(ends || names || path || has)
@@ -43,7 +43,11 @@ export function createKinds(o = {}) {
     const at = path.join(dir, ns, 'kinds.json');
     if (!fs.existsSync(at)) continue;
     /** @type {unknown} */ let l;
-    try { l = /** @type {{ kinds: unknown }} */ (JSON.parse(fs.readFileSync(at, 'utf8'))).kinds; } catch (e) { tell(`${at}: ${e}`); continue; }
+    try {
+      /** @type {{ kinds?: unknown }} */
+      const parsed = JSON.parse(fs.readFileSync(at, 'utf8'));
+      l = parsed.kinds;
+    } catch (e) { tell(`${at}: ${e}`); continue; }
     if (!list(l)) { tell(at + ' has no list of kinds'); continue; }
     for (const q of l) {
       const rule = named(q) ? q : {}, id = ns + '/' + rule['id'];
@@ -79,13 +83,20 @@ export function createKinds(o = {}) {
     /** @type {Said | null} */ let out = null;
     for (const k of of(file.path, file.text)) {
       try {
-        k.made ||= /** @type {Promise<KindModule>} */ (import(pathToFileURL(k.file).href));
+        if (!k.made) {
+          /** @type {Promise<KindModule>} */
+          const mod = import(pathToFileURL(k.file).href);
+          k.made = mod;
+        }
         const got = await (await k.made).read({ text: file.text, name: file.path.slice(file.path.lastIndexOf('/') + 1), path: file.path });
         if (!got) continue; // (it is not of this kind after all)
         const bad = Sheet.wrong(got);
         if (bad === 'nothing is in it') continue;
         if (bad) { tell(`${k.id} on ${file.path}: ${bad}`); continue; }
-        const s = Sheet.short({ .../** @type {Said} */ (got), kind: k.name });
+        /** @param {unknown} v @returns {v is Said} */
+        const isSaid = v => named(v);
+        if (!isSaid(got)) continue;
+        const s = Sheet.short({ ...got, kind: k.name });
         /** @param {readonly Fact[]} l @returns {Fact[]} */
         const only = l => l.map(f => f[2] && !(there && there(f[2])) ? [f[0], f[1]] : f);
         if (s.facts) s.facts = only(s.facts);

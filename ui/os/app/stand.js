@@ -63,19 +63,20 @@ const leave = (s,k) => [away(s,k),...disconnect(s,k),O.set(['tracks',k,'detached
 /** the tracks that play what is at a slot @param {any} s @param {number} slot @returns {number[]} */
 const at = (s, slot) => s.tracks.map((/** @type {any} */ _, /** @type {number} */ k) => k).filter((/** @type {number} */ k) => slotAt(s, k) === slot);
 const stands = (/** @type {number} */ slot, /** @type {any} */ name, start = '') => ({ id: ID, v: 1, name: String(name).slice(0, 24), notes: 'KEYS', state: { slot, body: true, ...(start ? { start } : {}) } });
-/** @param {any} s @param {number} t @param {number} slot @param {any} table */
+/** @param {Song} s @param {number} t @param {number} slot @param {TableState | null} table */
 function seatTrack(s,t,slot,table) {
   const path = ['tracks',t], tr = s.tracks[t];
   const x = table && T.at(table,slot);
   if (x && (['robot','automaton'].includes(x.kind) || OPTICAL.has(x.kind) ||
-      table.strings.some((/** @type {any} */ cord) => (cord[0] === slot && T.at(table,cord[2])?.kind !== 'out') || cord[2] === slot)))
-    return [...(tr.stands >= 0 ? [away(s,t)] : []), O.set([...path,'host'], stands(slot,T.called(table,x)))];
-  return [...(tr.host?.id === ID ? [O.set([...path,'host'], null)] : []),
+      table.strings.some((/** @type {TableString} */ cord) => (cord[0] === slot && T.at(table,cord[2])?.kind !== 'out') || cord[2] === slot)))
+    return [...((tr?.stands ?? -1) >= 0 ? [away(s,t)] : []), O.set([...path,'host'], stands(slot,T.called(table,x)))];
+  return [...(tr?.host?.id === ID ? [O.set([...path,'host'], null)] : []),
     O.set([...path,'stands'], slot)];
 }
 /** @param {string} kind */
 function unity(kind) {
-  const set = /** @type {Record<string,number>} */ ({});
+  /** @type {Record<string,number>} */
+  const set = {};
   for (const d of T.kind(kind).dials)
     if (['LOUD','LEVEL'].includes(d.id) && d.rest !== 50) set[d.id] = 50;
   return set;
@@ -156,7 +157,7 @@ const KIN = /** @type {Record<string, string>} */ ({ PIANO: 'keys', BRASS: 'bras
 const modelOf = tr => { const on = M.layers(tr?.patch).filter((/** @type {any} */ o) => o && o.type !== 'OFF' && o.level > 0); return tr && tr.mode !== 3 && (!tr.host || tr.host.id === ID) && on.length === 1 ? on[0].type + ':' + (on[0].wave | 0) : ''; };
 // The suggested seat and stand.all use the same match, including hand-built bodies.
 /** The loudest layer decides who stands here. A soft tone can sit under a choir.
- * @param {any} tr */
+ * @param {Track} tr */
 const lead = tr => {
   let best;
   for (const o of M.layers(tr.patch))
@@ -165,12 +166,12 @@ const lead = tr => {
 };
 /** @param {number} slot */
 const figure = slot => {
-  const track = M.song?.tracks.find((/** @type {any} */ tr) => tr.stands === slot);
+  const track = M.song?.tracks.find((/** @type {Track} */ tr) => tr.stands === slot);
   const o = track && lead(track);
   if (o?.type !== 'VOICE') return;
   return o.engine === 6 && M.SINGERS[o.singer] ? o.singer : [5,3,2,0][o.voiceType];
 };
-/** A singing track keeps its acoustic shell when the carving changes. @param {any} tr */
+/** A singing track keeps its acoustic shell when the carving changes. @param {Track} tr */
 const singerBody = tr => {
   if (!A.W?.sings(tr) || (tr.host && tr.host.id !== ID)) return;
   const o = lead(tr);
@@ -251,16 +252,19 @@ const roomFor = (plan, was) => {
 // A machine follows a mixer socket, including the lab type so a replacement
 // of a different kind cannot inherit the old face.
 // Signal-flow bus ordering: a bus feeding another bus (via out or sends) comes before it.
-/** @param {any} s @returns {number[]} */
+/** @param {Song} s @returns {number[]} */
 function busOrder(s) {
   const buses = s.buses || [], n = buses.length;
-  const order = /** @type {number[]} */ ([]), done = new Set(), seen = new Set();
+  /** @type {number[]} */
+  const order = [];
+  const done = new Set(), seen = new Set();
   const visit = (/** @type {number} */ g) => {
     if (done.has(g) || seen.has(g) || g < 0 || g >= n) return;
     seen.add(g);
     for (let k = 0; k < n; ++k) {
       if (k === g || done.has(k)) continue;
       const b = buses[k];
+      if (!b) continue;
       if ((b.out || 0) === g + 1 || (b.sends?.[g] || 0) > 0) visit(k);
     }
     seen.delete(g);
@@ -290,31 +294,33 @@ const labs = s => {
   row(s.mix, { g: -1 }, 'master');
   return found;
 };
-/** Sort key for an insert address string (`t0p1.0.FUZZLAB`, `t0.1.DELAYLAB`, `g0.0.VERBLAB`, `master.0.LIMITLAB`) in signal-flow order. */
-function chainKey(s, insert, busRank) {
+/** Sort key for an insert address string (`t0p1.0.FUZZLAB`, `t0.1.DELAYLAB`, `g0.0.VERBLAB`, `master.0.LIMITLAB`) in signal-flow order.
+ * @param {Song} _s @param {string | undefined} insert @param {Map<number, number>} busRank @returns {[number, number, number, number]} */
+function chainKey(_s, insert, busRank) {
   const m = /^(?:t(\d+)(?:p(\d+))?|g(\d+)|(master))\.(\d+)\./.exec(String(insert || ''));
   if (!m) return [9, 0, 0, 0];
-  const slot = +m[5];
+  const slot = +(m[5] ?? 0);
   if (m[4]) return [3, 0, 0, slot]; // master last
   if (m[3] != null) return [2, busRank.get(+m[3]) ?? +m[3], 0, slot]; // buses in flow order
-  const t = +m[1];
+  const t = +(m[1] ?? 0);
   if (m[2] != null) return [0, t, +m[2], slot]; // pads before track
   return [1, t, 0, slot];
 }
+/** @param {[number, number, number, number]} a @param {[number, number, number, number]} b */
 function compareKeys(a, b) {
-  for (let i = 0; i < 4; ++i) if (a[i] !== b[i]) return a[i] - b[i];
+  for (let i = 0; i < 4; ++i) if (a[i] !== b[i]) return (a[i] ?? 0) - (b[i] ?? 0);
   return 0;
 }
 /** Arrange all Lab machines in a tidy console-height rack/desk beside the console,
- *  laid out left-to-right in exact signal-flow chain order. @param {any} s @param {any} table */
+ *  laid out left-to-right in exact signal-flow chain order. @param {Song} s @param {TableState | null} table */
 function arrangeLabs(s, table) {
   if (!table?.things) return table;
-  const machines = table.things.filter((/** @type {any} */ q) => q.kind === 'machine');
+  const machines = table.things.filter((/** @type {TableThing} */ q) => q.kind === 'machine');
   if (!machines.length) return table;
   const rank = new Map(busOrder(s).map((g, i) => [g, i]));
-  const ordered = machines.slice().sort((/** @type {any} */ a, /** @type {any} */ b) =>
-    compareKeys(chainKey(s, a.insert, rank), chainKey(s, b.insert, rank)) || a.slot - b.slot);
-  const desk = table.things.find((/** @type {any} */ q) => q.kind === 'desk');
+  const ordered = machines.slice().sort((/** @type {TableThing} */ a, /** @type {TableThing} */ b) =>
+    compareKeys(chainKey(s, typeof a.insert === 'string' ? a.insert : '', rank), chainKey(s, typeof b.insert === 'string' ? b.insert : '', rank)) || a.slot - b.slot);
+  const desk = table.things.find((/** @type {TableThing} */ q) => q.kind === 'desk');
   const pitch = 70, rowDepth = 82; // 66 cm panel + 4 cm walnut seam
   const bankY = desk ? desk.y : 186;
   const bankTurn = desk ? desk.turn : 0;
@@ -323,7 +329,7 @@ function arrangeLabs(s, table) {
   const perRow = Math.min(ordered.length, ordered.length <= 5 ? ordered.length : Math.ceil(ordered.length / 2));
   const spots = new Map();
   let minX = Infinity;
-  ordered.forEach((/** @type {any} */ m, idx) => {
+  ordered.forEach((/** @type {TableThing} */ m, /** @type {number} */ idx) => {
     const r = Math.floor(idx / perRow);
     const inRow = Math.min(perRow, ordered.length - r * perRow);
     const col = idx - r * perRow;
@@ -333,7 +339,7 @@ function arrangeLabs(s, table) {
     spots.set(m.slot, { x, y, turn: bankTurn });
   });
   let changed = false;
-  const things = table.things.map((/** @type {any} */ q) => {
+  const things = table.things.map((/** @type {TableThing} */ q) => {
     const at_ = spots.get(q.slot);
     if (!at_) return q;
     if (q.x === at_.x && q.y === at_.y && q.turn === at_.turn) return q;
@@ -547,8 +553,8 @@ const DOES = {
   by(/** @type {any} */ c, /** @type {any} */ a) {
     if (a.fresh) { // (a track is made, and then it is as any other)
       const no = full(c.s, 1), q = read(c.s), x = q && T.at(q, NAMES(c.s, a.slot)); if (no) return { why: no };
-      const made = E.addTrack(c.s, { name: String(x ? T.called(q, x) : '').slice(0, 24), mode: 0, patterns: [E.newPattern('A', 16)] }), s = O.applyAll(c.s, made), r = /** @type {any} */ (DOES.by({ ...c, s }, { slot: a.slot, track: c.s.tracks.length, body:true }));
-      return r.why ? r : { ops: [...made, ...r.ops] };
+      const made = E.addTrack(c.s, { name: String(x ? T.called(q, x) : '').slice(0, 24), mode: 0, patterns: [E.newPattern('A', 16)] }), s = O.applyAll(c.s, made), r = DOES.by({ ...c, s }, { slot: a.slot, track: c.s.tracks.length, body:true });
+      return 'why' in r && r.why ? r : { ops: [...made, ...('ops' in r && r.ops ? r.ops : [])] };
     }
     const s = c.s, q = read(s), slot = NAMES(s, a.slot), x = q && T.at(q, slot); if (!q) return { why: msg('tabletop-why-no-table') };
     if (x?.kind === SYNTH) return DOES.at(s, q, x, a);
@@ -626,7 +632,7 @@ const cast = /** @type {Record<string, number[]>} */ ({
   singer: [6, 2, 60], baritone: [6, 1, 48], choristers: [6, 2, 60],
   giant: [5, 9, 36], kettle: [5, 10, 72],
 });
-/** the new body looks where the old one looked @param {any} was @param {string} kind */
+/** the new body looks where the old one looked @param {TableThing} was @param {string} kind */
 const faceOn = (was, kind) => {
   const front = was.kind === SPEAKER ? toEars(was.x, was.y) : T.kind(was.kind).faces ?? 0;
   const next = kind === SPEAKER ? toEars(was.x, was.y) : T.kind(kind).faces ?? 0;
@@ -636,10 +642,10 @@ const PEOPLE = new Set(['singer', 'baritone', 'choristers']);
 /** A singer's track is called by the voice that sings, any other by its thing.
  * @param {string} kind @param {number} [singer] */
 const calledAs = (kind, singer = kind === 'baritone' ? 4 : 0) => (cast[kind]?.[0] === 6 && kind !== 'choristers'
-  ? msg(singer === 2 ? 'vocal-character-2' : 'vocal-' + M.SINGERS[singer].name.toLowerCase()) : T.kind(kind).title).slice(0, 24);
-/** @param {string} kind @param {string} [choice] */
+  ? msg(singer === 2 ? 'vocal-character-2' : 'vocal-' + (M.SINGERS[singer]?.name ?? '').toLowerCase()) : T.kind(kind).title).slice(0, 24);
+/** @param {string} kind @param {string} [choice] @param {number} [singer] */
 const voice = (kind, choice = '', singer = kind === 'baritone' ? 4 : 0) => {
-  const [engine, type] = cast[kind], low = choice === 'Low voices';
+  const [engine = 6, type = 2] = cast[kind] || [], low = choice === 'Low voices';
   return M.patch({
     name: calledAs(kind, singer), filter: 0, cut: 127, res: 0, level: 80,
     speech: { rate: 100, size: choice === 'Deeper' ? 115 : 100, vib: 0, glide: 0 },

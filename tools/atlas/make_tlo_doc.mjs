@@ -9,12 +9,17 @@ import { fileURLToPath } from 'node:url';
  * @typedef {{ rolldown(o: { input: string, platform: string, treeshake: { moduleSideEffects: boolean },
  *   plugins: Array<{ name: string, resolveId(id: string, by?: string): string | { id: string, external: true } | null, load(id: string): string | null }> }):
  *   Promise<{ generate(o: { format: string, name: string, minify: boolean }): Promise<{ output: [{ code: string }] }> }> }} Rolldown */
-const { rolldown } = /** @type {Rolldown} */ (await import(/** @type {string} */ ('rolldown')));
+/** @type {string} */
+const rolldownPkg = 'rolldown';
+/** @type {Rolldown} */
+const { rolldown } = await import(rolldownPkg);
 
 const from = process.argv[2];
 if (!from) throw Error('which checkout? node tools/atlas/make_tlo_doc.mjs PATH');
 const T = path.resolve(from), root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const { version } = /** @type {{ version: string }} */ (JSON.parse(fs.readFileSync(path.join(T, 'package.json'), 'utf8')));
+/** @type {{ version: string }} */
+const pkg = JSON.parse(fs.readFileSync(path.join(T, 'package.json'), 'utf8'));
+const { version } = pkg;
 
 /** What the reader's modules import and the reader never uses: other languages, zip files, one kind of chart
  * @type {Record<string, string>} */

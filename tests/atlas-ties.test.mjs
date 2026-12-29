@@ -17,11 +17,11 @@ const measure = (/** @type {string} */ t) => t.length * 0.56;
 let n = 0, seed = 3;
 const R = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
 for (let i = 0; i < 4000; ++i) {
-  const unit = /** @type {number} */ ([1, 1.5, 2.5, 4][i % 4]), win = i % 2 ? { w: 390, h: 740 } : { w: 1440, h: 800 };
+  const unit = [1, 1.5, 2.5, 4][i % 4] ?? 1, win = i % 2 ? { w: 390, h: 740 } : { w: 1440, h: 800 };
   const boxes = near.map(t => shown({ id: t.id, x: R() * win.w * 1.2 - 80, y: R() * win.h * 1.2 - 80, w: 4 + R() * 400, h: 4 + R() * 300 }));
   for (const q of T.draw(boxes, win, near, { unit, measure, ground: ['paper', 'white', 'black'][i % 3] })) {
-    const { id } = /** @type {{ id?: string }} */ (q);
-    assert(id);
+    assert('id' in q && q.id);
+    const { id } = q;
     const b = boxes.find(s => id.startsWith(s.id));
     assert(b);
     ++n;

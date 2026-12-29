@@ -105,7 +105,7 @@ try {
   assert.equal(await page.locator('#map').getAttribute('data-view'), 'map');
   await key('Escape');
   await page.waitForFunction(() => map.lock.state === 'free' &&
-    /** @type {HTMLElement} */ (document.querySelector('#map')).dataset['view'] === 'browser');
+    document.querySelector('#map')?.getAttribute('data-view') === 'browser');
   await rest();
   await page.evaluate(() => map.go('f:places.json', { now: true }));
   const tree = preview.locator('.dv [role=tree]');
@@ -115,7 +115,7 @@ try {
   await rest();
   // (the columns follow the map a frame later)
   await page.waitForFunction(id =>
-    /** @type {HTMLElement | null} */ (document.querySelector('.browser-lists [tabindex="0"]'))?.dataset['id'] === id, documentId);
+    document.querySelector('.browser-lists [tabindex="0"]')?.getAttribute('data-id') === id, documentId);
   await page.setViewportSize({ width: 320, height: 720 });
   await rest();
   await page.waitForFunction(() => document.querySelectorAll('[role=listbox]').length === 1);
@@ -133,7 +133,7 @@ try {
   assert.equal(await page.evaluate(() => map.model.set.type), 4);
   assert(await page.locator('.atlas-access').evaluate(e => e.scrollWidth <= e.clientWidth));
   // (found and measured at once: the list may be drawn anew between the two)
-  assert(await page.evaluate(() => { const e = /** @type {HTMLElement} */ (document.querySelector('.browser-lists [role=option][tabindex="0"]')); return e.offsetHeight >= 44 && e.scrollWidth <= e.clientWidth; }));
+  assert(await page.evaluate(() => { const e = document.querySelector('.browser-lists [role=option][tabindex="0"]'); return e instanceof HTMLElement && e.offsetHeight >= 44 && e.scrollWidth <= e.clientWidth; }));
   assert.deepEqual(errors, []);
   console.log('Browser passed navigation, preview, address, touch and large type');
 } finally {

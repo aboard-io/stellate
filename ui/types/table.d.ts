@@ -242,6 +242,7 @@ interface TableState {
   cloth?: boolean;
   light?: number;
   style?: string;
+  direct?: boolean | number;
   seed: number;
   from?: string;
 }
@@ -347,6 +348,8 @@ interface TableStandsApi {
   rackAt(song: Song, k: number): unknown;
   slotAt(song: Song, k: number): number;
   deskWidth?(song: Song): number;
+  labs?(song: Song): ReadonlyArray<{ x: { type: string }; insert: string; name: string; args: { slot: number } }>;
+  figure?(slot: number): number | undefined;
   at(song: Song, slot: number): number[];
   named(name: string): string;
 }
@@ -524,6 +527,7 @@ interface StandPartOwner {
   kind: string;
   one: number;
   id: number;
+  batch?: string;
 }
 
 type RoomDrawRow = [
@@ -679,6 +683,7 @@ interface StandThingArg {
   px: number;
   eye: TableVec3;
   slot: number;
+  singer?: number | null | undefined;
   wire?: Record<string, string> | undefined;
   insert?: unknown;
   seq?: unknown;
@@ -724,6 +729,7 @@ interface StandGripRaw {
   at: TableVec3;
   by?: readonly [number, number, number] | undefined;
   dial?: string;
+  showDrag?: boolean;
   tap?: boolean;
   spring?: boolean;
   part?: number;
@@ -963,6 +969,7 @@ interface TableLookSpec {
   moving?: ((t: StandThingArg) => boolean) | undefined;
   steep?: number;
   front?: boolean;
+  batch?: string;
   sits?: boolean;
   overview?: boolean;
   optical?: boolean;
@@ -1035,6 +1042,18 @@ interface S88TableStandInstance {
   touch(slot: number, px: number, py: number, only?: string): StandTouchHit | null;
   close(slot: number, what: string, at: number | TableVec2, wide: number): void;
   hasNear(slot: number): boolean;
+  canLock(slot: number): boolean;
+  lockFrame(slot: number, panX?: number, panY?: number, slowly?: boolean): {
+    slot: number;
+    panX: number;
+    panY: number;
+    maxPanX: number;
+    maxPanY: number;
+    viewW: number;
+    viewH: number;
+    totalW: number;
+    totalH: number;
+  } | null;
   goNear(slot: number, slowly?: boolean): boolean;
   sees(slot: number, x: number, y: number): boolean;
   take(slot: number, dial: string | null): void;
@@ -1043,8 +1062,8 @@ interface S88TableStandInstance {
   assemble(reduced?: boolean): void;
   assembling(): boolean;
   onLoad(fn: () => void): () => void;
-  miniature(kind: string, rootMatrix: TableMat4, sc: number, outList: RoomDrawRow[], opts?: { crop?: StandMiniCrop | null; insert?: unknown }): void;
-  miniatureBounds(kind: string, crop?: StandMiniCrop | null): TableVec3[] | null;
+  miniature(kind: string, rootMatrix: TableMat4, sc: number, outList: RoomDrawRow[], opts?: { crop?: StandMiniCrop | null; insert?: unknown; singer?: number | null | undefined }): void;
+  miniatureBounds(kind: string, crop?: StandMiniCrop | null, singer?: number | null): TableVec3[] | null;
   readonly waits: boolean;
   grips(slot: number): StandGripItem[];
   wires(slot: number): StandWireItem[];
@@ -1071,6 +1090,7 @@ interface S88TableStandApi {
     shapes: (K: StandShapeKit) => Record<string, RoomMeshData>,
     draw: (P: StandDrawPen, state: StandSingingState, t: StandThingArg) => void
   ): TableLookSpec;
+  figure?(fallback: number): TableLookSpec;
 }
 
 // ======================================================================= works (ui/table/works.js)
@@ -1361,6 +1381,18 @@ interface TablePageInstance {
   choose(id: string, quiet?: boolean, merge?: string): void;
   readonly sel: string;
   readonly grip: TableHandGrip | null;
+  readonly locked?: {
+    slot: number;
+    panX: number;
+    panY: number;
+    maxPanX: number;
+    maxPanY: number;
+    viewW: number;
+    viewH: number;
+    totalW: number;
+    totalH: number;
+    savedView: TapeRoomView;
+  } | null;
   off(): void;
 }
 
@@ -1549,6 +1581,7 @@ interface TapeRoomGuest {
   enclosure(): TableRoomBox | null | undefined;
   all(): unknown[];
   spots(X: number, Z: number): number[];
+  obstacles?(): RoomSafeObstacle[];
   feet(X: number, Z: number): { floor: number[][]; near: number[][] };
   solids(X: number, Z: number, small: (x: number, y: number, r: number, h: number) => boolean): RoomDrawRow[];
   take?(q: { table: TableState; told: TableStatus | null; secs: number }): void;
@@ -1578,6 +1611,7 @@ interface TapeRoomInstance {
   table(t: Record<string, unknown>): void;
   now(n: TapeNowState | null): void;
   select(id: string): void;
+  setFocus?(id: string, locked?: boolean): void;
   hover(id: string): void;
   held(on: boolean): void;
   still(on: boolean): void;
@@ -1675,8 +1709,9 @@ interface S88RoomHudApi {
 }
 
 interface RoomHandController extends TableHandSubController {
-  adjust(q: RoomHudControl, delta: number, xy: TableVec2): void;
+  adjust(q: RoomHudControl, delta: number, xy: TableVec2, merge?: string): void;
   tap(xy: TableVec2, touch: boolean, slot?: number): boolean;
+  hitAt?(xy: TableVec2, touch?: boolean): { t: TableThing; q: { zoom?: boolean; p?: RoomHudControl } } | null;
 }
 
 interface S88RoomHandApi {
@@ -1706,6 +1741,8 @@ interface S88RoomCablesApi {
 interface S88RoomDeskApi {
   laid: Map<unknown, unknown>;
   focus: Map<number, unknown>;
+  panel?(song: Song, bank?: number): { strips?: ReadonlyArray<{ x: number; at: { t: number; g?: number | null }; controls: readonly HudDeskControl[] }>; controls: readonly HudDeskControl[] };
+  under?(t: TableThing, line: { from: TableVec3; dir: TableVec3 } | null, touch: boolean, unit: number, scribble?: boolean, room?: TapeRoomInstance): { z: number } | null;
 }
 
 interface RoomSessionController {
@@ -1840,7 +1877,8 @@ interface S88AppApi {
     menu?: { open?: boolean; section?: string; shelf?: string; folder?: string };
     plates?: number[];
     look?: { at: string; slot: number | null };
-    emit?: ((kind: string, data: { open?: boolean; section?: string; shelf?: string; folder?: string; plates?: number[]; at?: string; slot?: number | null }) => void) | null;
+    lock?: { on: boolean; slot: number | null; pan?: number };
+    emit?: ((kind: string, data: { open?: boolean; section?: string; shelf?: string; folder?: string; plates?: number[]; at?: string; slot?: number | null; on?: boolean; pan?: number }) => void) | null;
   };
   tapeNow(): TapeNowState | null;
   tapeKit: {
@@ -1991,6 +2029,57 @@ declare var S88RoomHud: S88RoomHudApi;
 declare var S88RoomHand: S88RoomHandApi;
 declare var S88RoomCables: S88RoomCablesApi | undefined;
 declare var S88RoomDesk: S88RoomDeskApi;
+interface RoomSafeObstacle {
+  id: string;
+  who: number;
+  kind: string;
+  x: number;
+  y: number;
+  size?: readonly [number, number, number];
+  span?: number;
+  person?: boolean;
+  dynamic?: boolean;
+  flats?: readonly TableFlat[];
+}
+interface RoomSafeBounds {
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  floorY: number;
+  maxY: number;
+}
+interface RoomSafeOpts {
+  focusId?: string | null;
+  locked?: boolean;
+  motion?: string;
+}
+interface S88RoomSafeApi {
+  PHYSICAL_MIN: number;
+  PERSON_KINDS: Set<string>;
+  obstacleSpan(obs: RoomSafeObstacle): number;
+  clearance(obs: RoomSafeObstacle, opts?: RoomSafeOpts): number;
+  dist2DFlat(px: number, pz: number, flat: TableFlat): { d: number; nx: number; nz: number };
+  dist3DFlat(eye: TableVec3, flat: TableFlat): number;
+  escapeFlat(eye: TableVec3, flat: TableFlat, pad: number, maxY?: number): TableVec3 | null;
+  isClear(eye: TableVec3, obstacles: readonly RoomSafeObstacle[], bounds: RoomSafeBounds | null | undefined, padFn: (obs: RoomSafeObstacle) => number): boolean;
+  clampBounds(eye: TableVec3, bounds: RoomSafeBounds | null | undefined): TableVec3;
+  projectClear(eye: TableVec3, obstacles: readonly RoomSafeObstacle[], bounds: RoomSafeBounds | null | undefined, padFn: (obs: RoomSafeObstacle) => number, fallbackEye?: TableVec3 | null): { eye: TableVec3; collided: boolean; blockedBy: string | null };
+  resolveEye(prevEye: TableVec3 | null | undefined, targetEye: TableVec3, obstacles: readonly RoomSafeObstacle[] | null | undefined, bounds: RoomSafeBounds | null | undefined, opts?: RoomSafeOpts): { eye: TableVec3; collided: boolean; slid: boolean; blockedBy: string | null };
+  rayHitsFlat(E: TableVec3, P: TableVec3, f: TableFlat): boolean;
+  occludersBetween(eye: TableVec3 | null | undefined, targetPts: readonly TableVec3[] | null | undefined, targetId: string | null | undefined, obstacles: readonly RoomSafeObstacle[] | null | undefined): Array<{ id: string; who: number; fraction: number }>;
+  minDistance(eye: TableVec3, obstacles: readonly RoomSafeObstacle[] | null | undefined): { distance: number; id: string | null };
+}
+interface S88RoomMachineApi {
+  LAB_POSE: { y: number; z: number; roll: number };
+  FACE_W: number;
+  FACE_H: number;
+  FAMILY_COLOR: Record<string, string>;
+  panel(song: Song, lab: unknown): unknown;
+  icon(type: string): string;
+}
+declare var S88RoomSafe: S88RoomSafeApi;
+declare var S88RoomMachine: S88RoomMachineApi | undefined;
 declare var S88RoomSession: S88RoomSessionApi | undefined;
 declare var S88RoomOptics: S88RoomOpticsApi;
 declare var S88RoomParts: S88RoomPartsApi;

@@ -180,9 +180,9 @@ const rubError = (c, a) => {
   const tr = c.s.tracks[tOf(c, a)];
   return strokesOf(c, a).length || tr.patterns?.some(p => p.notes?.length) ? '' : msg('chalk-none');
 };
-/** Notes from Arrange are chalk here too. */
-const hasNotes = tr => tr.mode !== 4 && !!tr.patterns?.some(p => p.notes?.length);
-/** Clear what the patterns of these tracks still hold after their marks are gone. @param {number} [pad] one drum only */
+/** Notes from Arrange are chalk here too. @param {Track | null | undefined} tr */
+const hasNotes = tr => Boolean(tr && tr.mode !== 4 && tr.patterns?.some(p => p.notes?.length));
+/** Clear what the patterns of these tracks still hold after their marks are gone. @param {Song} s @param {number[]} ts @param {Op[]} ops @param {number} [pad] one drum only */
 function clearNotes(s, ts, ops, pad) {
   if (!ops) return ops;
   const now = ops.length ? O.applyAll(s, ops) : s, out = ops.slice();
@@ -252,7 +252,7 @@ C.defs('chalk', [
     run(c, a) {
       if (a.all) {
         const ts = K.drawn(c.s).filter(t => K.of(c.s.tracks[t]).strokes.length);
-        const all = c.s.tracks.map((_, t) => t);
+        const all = c.s.tracks.map((/** @type {Track} */ _, /** @type {number} */ t) => t);
         return clearNotes(c.s, all, withSync(c.s, ts, ts.map(t => erased(t,inkOf(c.s.tracks[t]),[]))));
       }
       const t = tOf(c, a), tr = c.s.tracks[t], ink = inkOf(tr);

@@ -27,9 +27,11 @@ declare namespace NodeJS {
     readonly versions: Readonly<Record<string, string | undefined>>;
     readonly stdout: WritableStream;
     readonly stderr: WritableStream;
+    readonly platform: string;
     exitCode?: number | string | null | undefined;
     cwd(): string;
     exit(code?: number): never;
+    memoryUsage(): { rss: number; heapTotal: number; heapUsed: number; external: number; arrayBuffers: number };
   }
 }
 
@@ -50,7 +52,11 @@ interface Buffer extends Uint8Array {
   writeInt16LE(value: number, offset?: number): number;
   writeInt16BE(value: number, offset?: number): number;
   readInt32LE(offset?: number): number;
+  readUInt32LE(offset?: number): number;
+  readUInt16LE(offset?: number): number;
   readInt16LE(offset?: number): number;
+  readInt8(offset?: number): number;
+  readFloatLE(offset?: number): number;
   copy(target: Uint8Array, targetStart?: number, sourceStart?: number, sourceEnd?: number): number;
   equals(otherBuffer: Uint8Array): boolean;
   subarray(start?: number, end?: number): Buffer;
@@ -76,11 +82,13 @@ declare module 'node:fs' {
     readonly mtimeMs: number;
     isDirectory(): boolean;
     isFile(): boolean;
+    isSymbolicLink(): boolean;
   }
   export type PathLike = string | URL;
   export function realpathSync(p: PathLike): string;
   export function existsSync(p: PathLike): boolean;
   export function statSync(p: PathLike): Stats;
+  export function lstatSync(p: PathLike): Stats;
   export function readFileSync(p: PathLike | number, encoding: 'utf8' | 'utf-8'): string;
   export function readFileSync(p: PathLike | number): Buffer;
   export function writeFileSync(p: PathLike, data: string | Uint8Array, encoding?: string): void;
@@ -96,6 +104,7 @@ declare module 'node:fs' {
     realpathSync: typeof realpathSync;
     existsSync: typeof existsSync;
     statSync: typeof statSync;
+    lstatSync: typeof lstatSync;
     readFileSync: typeof readFileSync;
     writeFileSync: typeof writeFileSync;
     mkdirSync: typeof mkdirSync;
@@ -200,7 +209,8 @@ declare module 'node:child_process' {
     opts?: SpawnSyncOptions | ((err: Error | null, stdout: string, stderr: string) => void),
     cb?: (err: Error | null, stdout: string, stderr: string) => void
   ): ChildProcess;
-  export function execFileSync(command: string, args?: readonly string[], opts?: SpawnSyncOptions): string;
+  export function execFileSync(command: string, args: readonly string[] | undefined, opts: SpawnSyncOptions & { encoding: 'utf8' | 'utf-8' }): string;
+  export function execFileSync(command: string, args?: readonly string[], opts?: SpawnSyncOptions): Buffer;
   export function execSync(command: string, opts?: SpawnSyncOptions): string;
 }
 
@@ -238,14 +248,27 @@ declare module 'node:http' {
     write(chunk: string | Uint8Array): boolean;
     end(data?: string | Uint8Array): this;
   }
+  export interface ClientRequest extends NodeJS.WritableStream {
+    on(event: 'error', listener: (err: Error) => void): this;
+    on(event: 'response', listener: (res: IncomingMessage) => void): this;
+    on(event: 'upgrade', listener: (res: IncomingMessage, socket: unknown, head: Buffer) => void): this;
+    destroy(err?: Error): this;
+  }
   export interface Server {
     listen(port?: number, host?: string, cb?: () => void): this;
     address(): { port: number; address: string; family: string } | string | null;
     close(cb?: () => void): this;
     closeAllConnections(): void;
     once(event: 'error', listener: (error: Error) => void): this;
+    on(event: 'upgrade', listener: (req: IncomingMessage, socket: import('node:stream').Duplex, head: Buffer) => void): this;
+    on(event: 'connection', listener: (socket: import('node:stream').Duplex) => void): this;
+    on(event: 'request', listener: (req: IncomingMessage, res: ServerResponse) => void): this;
+    on(event: 'error', listener: (error: Error) => void): this;
+    on(event: 'close', listener: () => void): this;
   }
   export function createServer(handler?: (req: IncomingMessage, res: ServerResponse) => void): Server;
+  export function get(url: string | URL, cb?: (res: IncomingMessage) => void): ClientRequest;
+  export function request(url: string | URL | { hostname?: string; host?: string; port?: number; path?: string; method?: string; headers?: Record<string, string | number | readonly string[]> }, cb?: (res: IncomingMessage) => void): ClientRequest;
 }
 
 declare module 'node:crypto' {
@@ -261,7 +284,29 @@ declare module 'node:crypto' {
 declare module 'node:stream' {
   export class Readable {}
   export class Writable {}
+  export class Duplex {
+    destroyed?: boolean;
+    writableEnded?: boolean;
+    on(event: 'data', listener: (chunk: Buffer) => void): this;
+    on(event: 'end' | 'close', listener: () => void): this;
+    on(event: 'error', listener: (err: Error) => void): this;
+    once(event: 'end' | 'close' | 'drain', listener: () => void): this;
+    once(event: 'error', listener: (err: Error) => void): this;
+    write(chunk: string | Uint8Array): boolean;
+    end(chunk?: string | Uint8Array): this;
+    destroy(err?: Error): this;
+    resume(): this;
+  }
   export class PassThrough {}
+}
+
+declare module 'node:net' {
+  export interface Socket extends NodeJS.ReadableStream {
+    write(chunk: string | Uint8Array): boolean;
+    end(chunk?: string | Uint8Array): void;
+    destroy(err?: Error): this;
+    destroyed?: boolean;
+  }
 }
 
 declare module 'node:util' {

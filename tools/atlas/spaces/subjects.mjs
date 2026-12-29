@@ -65,7 +65,7 @@ const SAYS = {
     municipalit\\w* capital suburb population building\\w* tower skyscraper\\w* stadium\\w* hotel\\w* park agricultur\\w*
     farm\\w* domesticat\\w* settle\\w* harvest\\w* island\\w* mountain\\w* river\\w* lake\\w* ocean sea desert region food drink dish beer wine socialite billionaire chef`),
 };
-const IDS = /** @type {Subject[]} */ (Object.keys(SAYS));
+const IDS = SUBJECTS.map(s => s.id);
 
 /** what an article is of: by the first word that tells, in what it says it is @param {{ lead?: string }} a an article
  * @returns {Subject | ''} */
@@ -81,7 +81,10 @@ export function ofArticle(a) {
   }
   if (best) return best;
   const n = count(lead);
-  return IDS.reduce((x, id) => n[id] > (x ? n[x] : 0) ? id : x, /** @type {Subject | ''} */ (''));
+  /** @type {Subject | ''} */
+  let found = '';
+  for (const id of IDS) if (n[id] > (found ? n[found] : 0)) found = id;
+  return found;
 }
 /** @param {string} s @returns {Record<Subject, number>} */
 function count(s) {

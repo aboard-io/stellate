@@ -81,6 +81,7 @@ function sequencer(P) {
     for (let j=0;j<4;j++) pad(P,nickel,16*j-24,.175,-15.3,14.8,.09);
   });
 }
+/** @param {{ in: (pose: { y: number, z: number, roll: number }, fn: () => void) => void }} P */
 function tower(P, w = 66, pose = { y: 89, z: 0, roll: 0.38 }, accent = steel) {
   // Console-height sloped Lab desk stand (y = 74..106 cm, matching console height & walnut cheeks)
   block(P,dark,0,67,-1,w-4,7,70);
@@ -120,7 +121,8 @@ function head(P,p,moving,revision) {
     }
   });
 }
-function knob(P,q,px,flatLight = false) {
+/** @param {number} _px */
+function knob(P,q,_px,flatLight = false) {
   const { x,z,r } = q, turn = (q.max === q.min ? 0 : fraction(q) - .5)*4.85;
   if (flatLight) {
     part(P,'screw','rubber',[.72,.74,.75],x,.16,z,[r*1.04,.07,r*1.04]);
@@ -280,9 +282,12 @@ function make(p) {
   const names = p.controls.filter(q => q.strip);
   const type = 'type' + JSON.stringify([p.words,p.controls.map(q =>
     [q.x,q.z,q.r,q.legend || q.label,q.kind])]);
-  let cache, revision, facePic = null, faceStamp = '', faceTier = 0;
+  let cache, revision = 0, faceStamp = '', faceTier = 0;
+  /** @type {{ tex: WebGLTexture | null, again: (c: HTMLCanvasElement) => void, drop?: () => void, canvas?: HTMLCanvasElement } | null} */
+  let facePic = null;
   const accentCol = p.accentHex ? paint(p.accentHex, steel) : steel;
   if (p.head) for (const q of [...p.head.fixed,...p.head.live]) q.colour = paint(q.c);
+  /** @param {{ room?: { picture?: (c: HTMLCanvasElement) => { tex: WebGLTexture | null, again: (c: HTMLCanvasElement) => void, canvas?: HTMLCanvasElement } } }} P @param {number} px */
   function syncFacePic(P, px) {
     if (!machine || !p.paintFace || !P.room?.picture || typeof W.document?.createElement !== 'function') return null;
     const tier = px >= 7 ? 2 : 1;
@@ -308,7 +313,7 @@ function make(p) {
     if (p.head) revision = p.tick(secs,still);
     const faceTex = syncFacePic(P, px);
     const printedFace = Boolean(faceTex);
-    const detail = +(px > (machine ? 1 : 4)) + 2*(px > 3) + (printedFace ? 4 * faceTier : 0);
+    const detail = +(px > (machine ? 1 : 4)) + 2*+(px > 3) + (printedFace ? 4 * faceTier : 0);
     if (!seq && P.retain && cache && cache.meshes === P.meshes && detail === cache.detail &&
         cache.pose.every((v,i) => v === P.M[i]) && P.retain(p.kind || p.cabinet,cache.names)) {
       for (const update of cache.updates) update(still);

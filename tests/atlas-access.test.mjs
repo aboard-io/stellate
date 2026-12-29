@@ -76,19 +76,22 @@ assert.deepEqual(c.where.map(n => n.name), ['Studio', 'Verse']);
 assert.deepEqual(c.beside.map(n => n.name), ['Lead']);
 assert.deepEqual(c.inside.map(n => n.name), ['C4']);
 assert.equal(c.usedBy.length, 1);
-for (const [event, expected] of /** @type {[Parameters<typeof say>[1], string][]} */ ([
+const point = { id:'Verse', x:.5, y:.5 };
+/** @type {[Parameters<typeof say>[1], string][]} */
+const spoken = [
   [{ name: 'Studio', facts: '412 files', working: 3 }, 'Studio, 412 files, 3 being worked on.'],
   [{ type: 'find', total: 0, space: 'Studio' }, 'No matches in Studio.'],
   [{ type: 'find', total: 1, space: 'Studio' }, '1 match in Studio.'],
   [{ type: 'lock' }, 'Opened Bass.'], [{ type: 'unlock' }, 'Back to Bass.'],
   [{ type: 'person', who: 'Guest', locked: 'Bass' }, 'Guest has Bass open.'],
-  [{ who: 'Guest', point: { id:'Verse', x:.5, y:.5 } }, 'Guest is at Verse.'],
+  [{ who: 'Guest', point }, 'Guest is at Verse.'],
   [{ type: 'quiet', on: false, missed: 5 }, 'Quiet off, 5 updates missed.'],
   [{ type: 'only', name: 'My things', total: 7 }, 'Only My things, 7 matches.'],
   [{ type: 'follow', who: 'Guest', on: false }, 'Stopped following Guest.'],
   [news[0], 'Agent A is editing Bass, take.'], [{ type: 'news', total: 3 }, '3 updates.'],
   [{ reason: 'Read only.' }, 'Read only.']
-])) assert.equal(say({ node: r }, event), expected);
+];
+for (const [event, expected] of spoken) assert.equal(say({ node: r }, event), expected);
 console.log('tree rows', lengths.join(' → '), 'levels', Math.max(...rows.map(n => n.level)));
 
 // Read what the stylesheet names, and what the look has for it. Use the scene's luminance calculation.
@@ -97,9 +100,8 @@ const names = [...there(there(css.split('.atlas[data-ground] {')[1]).split('}')[
 /** @type {number[]} */
 const ratios = [];
 for (const [ground, bg] of Object.entries(Marks.grounds)) {
-  /** @type {Readonly<Record<string, unknown>>} */
   const all = variables(lookNamed(ground));
-  /** @type {Record<string, unknown>} */
+  /** @type {Record<string, string | undefined>} */
   const pairs = Object.fromEntries(names.map(m => [there(m[1]), all[there(m[2])]]));
   assert.equal(pairs['paper'], bg);
   const check = (/** @type {unknown} */ ink, /** @type {number} */ min) => {

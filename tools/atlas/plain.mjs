@@ -13,7 +13,10 @@ export const BRIDGE = path.join(LIB, 'bridge.js');
  * @returns {string} */
 export function plain(from, to = path.join(LIB, 'plain.js')) {
   /** the parts so far, each after those that it needs @type {Map<string, string>} */ const parts = new Map();
-  const names = (/** @type {string} */ list) => list.split(',').map(s => s.trim()).filter(Boolean).map(s => /** @type {[string, string?]} */ (s.split(' as ')));
+  const names = (/** @type {string} */ list) => list.split(',').map(s => s.trim()).filter(Boolean).map(s => {
+    const [a = '', b] = s.split(' as ');
+    return /** @type {const} */ ([a, b]);
+  });
   /** @param {string} file @param {string[]} way */
   const add = (file, way) => {
     if (way.includes(file)) throw Error('a circle: ' + [...way, file].map(f => path.basename(f)).join(' > '));

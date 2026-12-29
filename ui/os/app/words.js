@@ -423,10 +423,12 @@ W.shows = tr => !!tr && tr.mode !== 3 && (W.sings(tr) || tr.patterns.some(q => q
 // ======================================================================= the menus: WORDS (LYRIC, SAY IT, the language, the words of another track) and SAY IT AS
 W.menuItems = c => {
   const lang = W.lang(c.tr), vowel = W.vowel(c.tr), from = c.tr.wordsFrom;
-  return /** @type {MenuItem[]} */ ([{ cmd: 'words.open', label: 'LYRIC…' }, { cmd: 'voice.say', label: 'SAY IT' }, { sep: true, label: 'SING' }])
-    .concat(W.VOWELS.map((v, k) => ({ cmd: 'track.vowel', args: { value: v }, label: W.VOWEL_NAMES[k], on: vowel === v, icon: vowel === v ? 'check' : null })))
+  /** @type {MenuItem[]} */
+  const head = [{ cmd: 'words.open', label: 'LYRIC…' }, { cmd: 'voice.say', label: 'SAY IT' }, { sep: true, label: 'SING' }];
+  return head
+    .concat(W.VOWELS.map((v, k) => ({ cmd: 'track.vowel', args: { value: v }, label: W.VOWEL_NAMES[k] ?? v, on: vowel === v, icon: vowel === v ? 'check' : null })))
     .concat([{ sep: true, label: 'LANGUAGE' }])
-    .concat(W.LANGS.map((l, k) => ({ cmd: 'track.lang', args: { value: l }, label: W.LANG_NAMES[k], on: lang === l, icon: lang === l ? 'check' : null })))
+    .concat(W.LANGS.map((l, k) => ({ cmd: 'track.lang', args: { value: l }, label: W.LANG_NAMES[k] ?? l, on: lang === l, icon: lang === l ? 'check' : null })))
     .concat([{ sep: true, label: 'SAME WORDS AS' }, { cmd: 'track.wordsFrom', args: { value: 0 }, label: 'ITS OWN', icon: !(/** @type {number} */ (from) >= 0) ? 'check' : null }])
     .concat(/** @type {MenuItem[]} */ (M.song.tracks.map((x, k) => k === c.t || x.mode === 3 ? null : { cmd: 'track.wordsFrom', args: { value: k + 1 }, label: x.name, icon: from === k ? 'check' : null }).filter(Boolean)));
 };

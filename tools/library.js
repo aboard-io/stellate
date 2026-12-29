@@ -117,8 +117,9 @@ const text = lib => '{"files":' + JSON.stringify(lib.files) + ',\n"tree":' + JSO
   + ',\n"items":[\n' + lib.items.map(i => JSON.stringify(i)).join(',\n') + '\n]}\n';
 
 // ---------------------------------------------------------------- the survey's facts
+/** @param {string} file */
 function facts(file) {
-  const out = {}, rows = fs.readFileSync(file, 'utf8').trim().split('\n').map(l => JSON.parse(l)), r = (x, n) => Math.round(x * n) / n;
+  const out = {}, rows = fs.readFileSync(file, 'utf8').trim().split('\n').map(l => JSON.parse(l)), r = (/** @type {number} */ x, /** @type {number} */ n) => Math.round(x * n) / n;
   for (const kind of new Set(rows.map(x => x.kind))) {
     const of = rows.filter(x => x.kind === kind); out[kind] = {};
     for (const x of of) {

@@ -15,6 +15,7 @@ const require = createRequire(import.meta.url);
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 
+/** @param {string} f */
 const engineFile = f => process.env.ENGINE ? join(process.env.ENGINE, f) : ui(f);
 const S88Engine = require(engineFile('s88engine.js'));
 const wasmBinary = readFileSync(engineFile('s88engine.wasm'));

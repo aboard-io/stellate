@@ -8,8 +8,15 @@ import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
 import { Duplex } from 'node:stream';
-import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
+
+import * as A from '../ui/lib/atlas/math.js';
+import * as LinksLib from '../ui/lib/atlas/links.js';
+import * as ScopeLib from '../ui/lib/atlas/scope.js';
+import * as SourceHttp from '../ui/lib/atlas/source-http.js';
+import * as Space from '../ui/lib/atlas/space.js';
+import * as Scene from '../ui/lib/atlas/scene.js';
+import * as Term from '../ui/lib/atlas/term.js';
 
 import { buildIndex, MAX_CHUNK_NODES, MAX_CHUNK_BYTES } from '../tools/atlas/index.mjs';
 import { buildLinks, CERTAINTY, MIN_CERTAINTY } from '../tools/atlas/links.mjs';
@@ -23,19 +30,9 @@ import { yardstick } from './atlas/yardstick.mjs';
 /** @typedef {import('../ui/lib/atlas/index.js').Rect} Rect */
 /** @typedef {import('../ui/lib/atlas/index.js').View} View */
 /** @typedef {import('../ui/lib/atlas/index.js').Op} Op */
-/** @typedef {import('../ui/lib/atlas/links.js').Point} Point */
 /** @typedef {import('../ui/lib/atlas/links.js').Routed} Routed */
 /** a server that a test asks @typedef {{ port: number, server: http.Server }} Srv */
 /** @typedef {{ method?: string | undefined, headers?: http.OutgoingHttpHeaders | undefined, body?: string | undefined }} Asking */
-
-const need = createRequire(import.meta.url);
-const A = /** @type {typeof import('../ui/lib/atlas/math.js')} */ (need('../ui/lib/atlas/math.js'));
-const LinksLib = /** @type {typeof import('../ui/lib/atlas/links.js')} */ (need('../ui/lib/atlas/links.js'));
-const ScopeLib = /** @type {typeof import('../ui/lib/atlas/scope.js')} */ (need('../ui/lib/atlas/scope.js'));
-const SourceHttp = /** @type {typeof import('../ui/lib/atlas/source-http.js')} */ (need('../ui/lib/atlas/source-http.js'));
-const Space = /** @type {typeof import('../ui/lib/atlas/space.js')} */ (need('../ui/lib/atlas/space.js'));
-const Scene = /** @type {typeof import('../ui/lib/atlas/scene.js')} */ (need('../ui/lib/atlas/scene.js'));
-const Term = /** @type {typeof import('../ui/lib/atlas/term.js')} */ (need('../ui/lib/atlas/term.js'));
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FIXTURE_ROOT = path.join(ROOT, 'tests/fixtures/atlas');
@@ -53,8 +50,8 @@ function ok(cond, msg) {
   }
 }
 
-/** what a loop inside a list reads of it, which is there @template T @param {ArrayLike<T>} l @param {number} i */
-const nth = (l, i) => /** @type {T} */ (l[i]);
+/** what a loop inside a list reads of it, which is there @template T @param {ArrayLike<T>} l @param {number} i @returns {T} */
+const nth = (l, i) => { const v = l[i]; if (v === undefined) throw new Error('missing index ' + i); return v; };
 
 /** @param {string} name @param {number} t0 */
 function logPart(name, t0, extra = '') {
@@ -83,16 +80,16 @@ function percentile(arr, p) {
 // =========================================================================
 // HTTP / DUPLEX TRANSPORT HELPERS (never hangs if sandbox blocks sockets)
 // =========================================================================
-const portOf = (/** @type {http.Server} */ s) => /** @type {import('node:net').AddressInfo} */ (s.address()).port;
-const codeOf = (/** @type {unknown} */ e) => /** @type {NodeJS.ErrnoException | null} */ (e)?.code;
+const portOf = (/** @type {http.Server} */ s) => { const a = s.address(); if (!a || typeof a === 'string') throw new Error('no port'); return a.port; };
+const codeOf = (/** @type {unknown} */ e) => (e && typeof e === 'object' && 'code' in e && typeof e.code === 'string' ? e.code : undefined);
 
 async function probeTcpLoopback() {
   const s = http.createServer((_q, r) => r.end('ok'));
   try {
-    await /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
+    await new Promise((resolve, reject) => {
       s.once('error', reject);
-      s.listen(0, '127.0.0.1', () => { s.off('error', reject); resolve(); });
-    }));
+      s.listen(0, '127.0.0.1', () => { s.off('error', reject); resolve(undefined); });
+    });
   } catch (e) {
     return { canBind: false, canTcp: false, reason: codeOf(e) || String(e) };
   }
@@ -108,7 +105,7 @@ async function probeTcpLoopback() {
     if (code === 'EPERM' || code === 'EACCES') return { canBind: true, canTcp: false, reason: code };
     return { canBind: true, canTcp: false, reason: String(e) };
   } finally {
-    await /** @type {Promise<void>} */ (new Promise(r => { s.close(() => r()); if (s.closeAllConnections) s.closeAllConnections(); }));
+    await new Promise(r => { s.close(() => r(undefined)); if (s.closeAllConnections) s.closeAllConnections(); });
   }
 }
 
@@ -176,7 +173,7 @@ function rawRequest(srv, reqPath, opts = {}) {
 
 /** fetch, as far as source-http.js reads what it gives @param {Srv} srv */
 function makeFetchFor(srv) {
-  return /** @type {typeof fetch} */ (/** @type {unknown} */ (async (/** @type {string} */ urlStr, /** @type {Asking} */ init = {}) => {
+  return async (/** @type {string} */ urlStr, /** @type {Asking} */ init = {}) => {
     const u = new URL(urlStr);
     const res = await rawRequest(srv, u.pathname + u.search, {
       method: init.method || 'GET',
@@ -186,10 +183,10 @@ function makeFetchFor(srv) {
     return {
       ok: Number(res.status) >= 200 && Number(res.status) < 300,
       status: res.status,
-      async json() { return /** @type {unknown} */ (JSON.parse(res.body.toString('utf8'))); },
+      async json() { return JSON.parse(res.body.toString('utf8')); },
       async text() { return res.body.toString('utf8'); },
     };
-  }));
+  };
 }
 
 /** @param {string} dir @returns {Promise<Srv & { url: string, close(): Promise<void> }>} */
@@ -516,8 +513,8 @@ const p2T0 = performance.now();
   ok(hr3a[0]?.morphing === true && hr3b[0]?.morphing === false, 'route switches via smooth morph across frames and settles');
 
   // Direct morph() interpolation test
-  const mA = [...Array(25).keys()].map(i => /** @type {Point} */ ([i * 10, 100]));
-  const mB = [...Array(25).keys()].map(i => /** @type {Point} */ ([i * 10, 200]));
+  const mA = [...Array(25).keys()].map(i => /** @type {const} */ ([i * 10, 100]));
+  const mB = [...Array(25).keys()].map(i => /** @type {const} */ ([i * 10, 200]));
   const mMid = LinksLib.morph(mA, mB, 0.5);
   ok(mMid.length === 25 && Math.abs(nth(mMid, 12)[1] - 150) < 1e-9, 'morph() interpolates same-length curves smoothly at t=0.5');
 }
@@ -597,13 +594,14 @@ const p3T0 = performance.now();
   // End-to-end headless render check in Node: Space + Scene + Links.over + Term (no DOM!)
   const realRootChunk = repoIdx.chunk('system');
   assert(realRootChunk);
-  const memSource = /** @type {import('../ui/lib/atlas/index.js').Source} */ ({
+  /** @type {import('../ui/lib/atlas/index.js').Source} */
+  const memSource = {
     root: 'system',
-    chunk: async (/** @type {string} */ id) => repoIdx.chunk(id),
-    content: async (/** @type {string} */ id) => repoIdx.readContent(id, 0),
+    chunk: async (/** @type {string} */ id) => { const c = repoIdx.chunk(id); if (!c) throw new Error('no chunk ' + id); return c; },
+    content: async (/** @type {string} */ id) => { const c = await repoIdx.readContent(id, 0); if (!c) throw new Error('no content ' + id); return c; },
     search: async (/** @type {string} */ q) => repoIdx.search(q),
     path: async (/** @type {string} */ id) => repoIdx.path(id),
-  });
+  };
   const space = Space.create(memSource);
   try {
     const term = Term.create(100, 30);
@@ -840,9 +838,8 @@ const p5T0 = performance.now();
   const notesScope = matchScope(repoIdx, { notes: true }, { notes: [{ on: 'f:docs/GUIDE.md' }] });
   ok(notesScope.total === 1 && notesScope.ids[0] === 'f:docs/GUIDE.md', 'notes:true scope filters by noted ids');
 
-  const parsedQ = /** @type {Required<import('../ui/lib/atlas/index.js').Scope>} */ (
-    parseScopeQuery(new URLSearchParams('within=p:lib&kinds=code,doc&words=clamp&layer=churn:0.4&doing=1&since=1700000000')));
-  ok(parsedQ.within[0] === 'p:lib' && parsedQ.kinds.length === 2 && parsedQ.layer.name === 'churn' && parsedQ.layer.min === 0.4 && parsedQ.doing === true && parsedQ.since === 1700000000, 'parseScopeQuery parses all query params');
+  const parsedQ = parseScopeQuery(new URLSearchParams('within=p:lib&kinds=code,doc&words=clamp&layer=churn:0.4&doing=1&since=1700000000'));
+  ok(parsedQ.within?.[0] === 'p:lib' && parsedQ.kinds?.length === 2 && parsedQ.layer?.name === 'churn' && parsedQ.layer?.min === 0.4 && parsedQ.doing === true && parsedQ.since === 1700000000, 'parseScopeQuery parses all query params');
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-links-fx-'));
   try {
@@ -1051,7 +1048,8 @@ for (let i = 4420; i < SCALE_N; ++i) {
   scaleIds[i] = id;
   const file = nth(scaleIds, fi);
   scaleParent.set(id, file);
-  scaleModOf.set(id, /** @type {string} */ (scaleModOf.get(file)));
+  const mod = scaleModOf.get(file);
+  if (mod) scaleModOf.set(id, mod);
 }
 
 const scaleFrom = new Int32Array(SCALE_E);
@@ -1068,7 +1066,7 @@ for (let e = 0; e < SCALE_E; ++e) {
   scaleKind[e] = e & 3;
 }
 // (its columns are typed arrays, which are read as lists are)
-const scaleGraph = /** @type {Links} */ (/** @type {unknown} */ ({
+const scaleGraph = {
   v: 1,
   rev: 'scale40k',
   ids: scaleIds,
@@ -1077,7 +1075,7 @@ const scaleGraph = /** @type {Links} */ (/** @type {unknown} */ ({
   n: scaleN,
   kind: scaleKind,
   kinds: ['import', 'global', 'command', 'test'],
-}));
+};
 const scaleBuildMs = performance.now() - scaleBuildT0;
 
 /** @type {Set<string>} */ const scaleDrawn = new Set();

@@ -29,20 +29,24 @@ export async function sqlite(file) {
 /** Values are variables of psql, which quotes them itself. A query may take 15 s @param {string} url */
 export function postgres(url) {
   // (the list of what runs shows a command to everyone on the machine, and so no password goes there)
-  const to = new URL(url), pass = decodeURIComponent(to.password), wait = /** @type {Array<() => void>} */ ([]); let going = 0;
+  const to = new URL(url), pass = decodeURIComponent(to.password);
+  /** @type {Array<() => void>} */ const wait = [];
+  let going = 0;
   to.password = '';
   return async (/** @type {string} */ sql, /** @type {string[]} */ values) => {
     if (going >= 6) await new Promise(r => wait.push(() => r(null)));
     ++going;
     try {
-      return await /** @type {Promise<Row[]>} */ (new Promise((done, fail) => {
+      /** @type {Promise<Row[]>} */
+      const result = new Promise((done, fail) => {
         const p = spawn('psql', ['-XqAt', '-v', 'ON_ERROR_STOP=1', ...values.flatMap((v, i) => ['-v', `p${i + 1}=${v}`]), to.href],
           { env: { ...process.env, ...(pass && { PGPASSWORD: pass }), PGOPTIONS: '-c default_transaction_read_only=on -c statement_timeout=15000', PGCLIENTENCODING: 'UTF8' } });
         let out = '', why = '';
         p.stdout.setEncoding('utf8').on('data', (/** @type {string} */ d) => { out += d; }); p.stderr.setEncoding('utf8').on('data', (/** @type {string} */ d) => { why += d; });
-        p.on('error', fail).on('close', code => code ? fail(Error(why.trim() || `psql ended with ${code}`)) : done(/** @type {Row[]} */ (JSON.parse(out || '[]'))));
+        p.on('error', fail).on('close', code => code ? fail(Error(why.trim() || `psql ended with ${code}`)) : done(JSON.parse(out || '[]')));
         p.stdin.on('error', () => {}).end(`SELECT coalesce(json_agg(q), '[]') FROM (${sql.replace(/"(?:[^"]|"")*"|\$(\d+)/g, (all, /** @type {string | undefined} */ n) => n ? `:'p${n}'` : all)}) q;`);
-      }));
+      });
+      return await result;
     } finally { --going; wait.shift()?.(); }
   };
 }
@@ -64,9 +68,11 @@ export async function serveDatabase(at, o = {}) {
     }
     const gone = new AbortController(); res.on('close', () => gone.abort());
     try {
-      const r = await answer(new Request(to, { method: req.method || 'GET', headers: /** @type {Record<string, string>} */ (req.headers), signal: gone.signal, ...(req.method === 'POST' && { body: /** @type {ReadableStream<Uint8Array<ArrayBuffer>>} */ (Readable.toWeb(req)), duplex: /** @type {const} */ ('half') }) }));
+      const headers = new Headers();
+      for (const [k, v] of Object.entries(req.headers)) if (v !== undefined) headers.set(k, Array.isArray(v) ? v.join(', ') : v);
+      const r = await answer(new Request(to, { method: req.method || 'GET', headers, signal: gone.signal, ...(req.method === 'POST' && { body: Readable.toWeb(req), duplex: /** @type {const} */ ('half') }) }));
       res.writeHead(r.status, Object.fromEntries(r.headers)); res.flushHeaders();
-      const body = Readable.fromWeb(/** @type {import('node:stream/web').ReadableStream<Uint8Array>} */ (r.body)).on('error', () => {});
+      const body = Readable.fromWeb(r.body).on('error', () => {});
       res.on('close', () => body.destroy()); body.pipe(res);
     } catch { if (!res.headersSent) res.writeHead(400); res.end(); }
   });

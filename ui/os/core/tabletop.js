@@ -93,9 +93,9 @@ function projected(t) {
 }
 /** a synth (ui/table/things/synth): its case, as large as its rack is, and its loudspeaker, which stands where it was put. World.h, Put, has it too @param {any} t */
 const HORN = [34, 26, 48], TRAY = 70;
-/** how high the stand under a case is: its middle at 95 cm, so a keyboard is at the hands and a tall cabinet lower @param {number[]} box */
+/** how high the stand under a case is: its middle at 95 cm, so a keyboard is at the hands and a tall cabinet lower @param {readonly [number, number, number]} box */
 const lift = box => clamp(95 - box[2] / 2, 40, 76);
-/** the two frames under a case: how far from its middle, and how long their feet are @param {number[]} box */
+/** the two frames under a case: how far from its middle, and how long their feet are @param {readonly [number, number, ...number[]]} box */
 const frame = ([w, d]) => ({ leg: Math.max(2, w / 2 - Math.min(12, w * 0.15)), foot: Math.max(44, d * 0.9) });
 const cased = t => {
   const up = lift(t.box), { leg, foot } = frame(t.box), [x, y, turn] = t.horn;
@@ -930,7 +930,7 @@ const ACTS = {
     state({ ...s, pour: [a.x, a.y, a.grams] }, loop),
   cloth: (/** @type {any} */ s, /** @type {any} */ a) => state({ ...s, cloth: a.value == null ? !s.cloth : a.value }),
   bars: (/** @type {any} */ s, /** @type {any} */ a) => state({ ...s, bars: a.value }),
-  listen: (/** @type {any} */ s, /** @type {any} */ a) => state({ ...s, direct: a.direct ?? !s.direct }),
+  listen: (/** @type {TableState} */ s, /** @type {{ direct?: boolean }} */ a) => state({ ...s, direct: a.direct ?? !s.direct }),
   level: (/** @type {any} */ s, /** @type {any} */ a) => state({ ...s, level: a.value }),
   /** the room: any of w, d, h, walls and mix; off: none */
   room: (/** @type {any} */ s, /** @type {any} */ a) => state({ ...s, room: a.off ? null : { ...(s.room || {}), ...Object.fromEntries(['w', 'd', 'h', 'walls', 'mix'].filter(k => a[k] != null).map(k => [k, a[k]])) } }),
@@ -969,13 +969,14 @@ const spec = (s, song) => {
     return k.main ? [k.main, ...(k.mod || [])].map(id => [t.slot, id]) : [];
   }).slice(0, HANDS);
   const train = trains(s);
-  const tracks = song?.tracks?.flatMap((/** @type {any} */ tr) => {
-    if (!(tr.stands >= 0) || tr.host?.id === 'builder') return [];
+  const tracks = song?.tracks?.flatMap((/** @type {Track} */ tr) => {
+    const standsSlot = tr.stands;
+    if (standsSlot == null || standsSlot < 0 || tr.host?.id === 'builder') return [];
     // Cabinets wired into a Room machine still use its microphone path.
     // A panel placed by stand.all just follows the song.
-    const o = at(s,tr.stands);
+    const o = at(s, standsSlot);
     const wired = o?.patched?.some((/** @type {number} */ slot) => !at(s,slot)?.seq?.follow);
-    return !s.direct && wired && ['speaker','synth'].includes(o.kind) ? [] : [tr.stands];
+    return !s.direct && wired && ['speaker','synth'].includes(o.kind) ? [] : [standsSlot];
   });
   return JSON.stringify({ ...(s.direct && { direct:1 }), ...(tracks?.length && { tracks }), things: s.things.map((/** @type {any} */ o) => { const { video, insert, ...body } = o; const t = { ...body, ...(o.kind === 'desk' && { deskWidth: deskWidth(song) }), ...(o.made ? { made: Object.entries(o.made).map(([id, of]) => { const [part, one] = id.split('.'); return [kind(o.kind).made.findIndex((/** @type {any} */ q) => q.part === part), one == null ? -1 : +one, of]; }) } : {}), ...(o.lies ? { lies: o.lies.map((/** @type {any} */ q) => [kind(o.kind).lays.indexOf(q[0]), q[1], q[2], ...q.slice(3)]) } : {}), ...(o.kind === 'in' && s.from === 'TRACK' ? { lies: [[0, 1, 0]] } : {}), ...(o.worn ? { worn: o.worn.map((/** @type {any} */ q) => [WORN.indexOf(q[0]), q[1], q[2]]) } : {}), ...(o.roll ? { roll: holes(o.roll) } : {}), ...((kind(o.kind).lays || o.kind === 'automaton' || o.kind === 'robot') && s.thrown ? { rests: rests(s, o.slot) } : {}) }, on = leans(s, o); return train[t.slot] ? { ...t, train: [train[t.slot].root, train[t.slot].ratio, train[t.slot].sign], ...(on && on.slot >= 0 ? { push: [on.slot, on.knob ? '*' : on.key] } : {}) } : t; }), ...(s.cables && { cables:s.cables }), strings: s.strings, chosen: s.chosen, mics: s.mics, pour: s.pour, bars: s.bars, level: s.level, knocks: s.knocks, cloth: s.cloth, seed: s.seed, ...(s.room ? { room: s.room } : {}), ...(s.thrown ? { thrown: lain(s) } : {}), ...(s.flingVersion === 1 ? { flingVersion: 1 } : {}), ...(s.flings ? { flings: s.flings } : {}), ...(s.walk ? { walk: s.walk } : {}),
     hands: hands.map((/** @type {any[]} */ pair, /** @type {number} */ i) => [i, ...pair]), gestures: s.gestures || [], key: song ? song.key | 0 : 0, scale: scale ? scale.reduce((/** @type {number} */ b, /** @type {number} */ n) => b | (1 << (n % 12)), 0) : 0xFFF });

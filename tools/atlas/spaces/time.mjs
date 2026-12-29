@@ -78,7 +78,7 @@ export function stepsOf(all) {
     let a = 0, b = from.length;
     while (a < b) {
       const mid = (a + b) >> 1;
-      if (/** @type {number} */ (from[mid]) < t) a = mid + 1;
+      if ((from[mid] ?? 0) < t) a = mid + 1;
       else b = mid;
     }
     return a;
@@ -160,8 +160,8 @@ export function stepsOf(all) {
     if (!u) return null;
     /** @type {Map<string, { from: number, to: number, n: number, some: Moment[] }>} */ const by = new Map();
     for (let i = first(q.at - longest - 1); i < all.length; ++i) {
-      const m = /** @type {Moment} */ (all[i]);
-      if (m.from > q.at) break;
+      const m = all[i];
+      if (!m || m.from > q.at) break;
       if (m.to <= q.at || m.to - m.from <= u.years * 1.03 || q.like && m.about !== q.like) continue;
       const k = m.from + '|' + m.to, g = by.get(k);
       if (g) g.some.push(m);
@@ -184,9 +184,9 @@ export function stepsOf(all) {
 /** @param {{ from: string, zim: { article: (name: string) => { title: string, path: string, html: string }
  * | null } }} o */
 export function time(o) {
-  const about = /** @type {import('./gather.mjs').About} */ (
-      JSON.parse(fs.readFileSync(path.join(o.from, 'about.json'), 'utf8'))),
-    articles = new Map(readLines(o.from, 'articles.jsonl').map(a => [a.path, a]));
+  /** @type {import('./gather.mjs').About} */
+  const about = JSON.parse(fs.readFileSync(path.join(o.from, 'about.json'), 'utf8'));
+  const articles = new Map(readLines(o.from, 'articles.jsonl').map(a => [a.path, a]));
   const all = moments(readLines(o.from, 'events.jsonl'), articles), ask = stepsOf(all),
     credit = `Text from Wikipedia, CC BY-SA 4.0. ${about.name}, ${about.date}`;
   const idOf = (/** @type {Moment} */ m) => `f:when/${String(m.id).padStart(6, '0')}.md`,
@@ -234,11 +234,10 @@ export function time(o) {
       const no = NO.get(m.about) ?? 0;
       n[no] = (n[no] ?? 0) + 1;
     }
-    return /** @type {typeof SUBJECTS[number]} */ (SUBJECTS[n.indexOf(Math.max(...n))]).id;
+    return SUBJECTS[n.indexOf(Math.max(...n))]?.id ?? 'sky';
   };
-  const leaf = (/** @type {Moment} */ m) =>
-    /** @type {Thing} */ (
-    { id: idOf(m), name: m.text.length > 90 ? m.text.slice(0, 88).replace(/\s+\S*$/, '') + '\u2026' : m.text,
+  /** @param {Moment} m @returns {Thing} */
+  const leaf = m => ({ id: idOf(m), name: m.text.length > 90 ? m.text.slice(0, 88).replace(/\s+\S*$/, '') + '\u2026' : m.text,
     kind: 'event', like: m.about, size: 1, words: true, note: W.said(m.from, m.to), when: [m.from, m.to] });
   /** the ages a person looks for first, each with what is in it */
   const AGES = /** @type {Array<[string, number, number]>} */ (

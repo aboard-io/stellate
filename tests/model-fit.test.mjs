@@ -97,8 +97,8 @@ ok('five notes are found where they begin, at their pitch; hiss and clipping are
   for (const [name, keys] of [['Cello', [43, 50, 57]], ['Alto sax', [55, 62, 69]], ['Trumpet', [60, 67, 74]], ['Marimba', [48, 58, 67]], ['Grand piano', [40, 55, 70]], ['Flute', [64, 72, 80]], ['Pipe organ', [48, 60, 72]]]) {
     const rec = await record(named(name), keys, {}), said = await guess(rec.x, N.find(rec.x, R));
     assert.ok(said.slice(0, 4).some(q => q.name === name), name + ': ' + said.slice(0, 4).map(q => q.name));
-    assert.ok(said.every((q,i) => q.p === 0 || (i === 0 && q.p === 0.8)));
-    assert.ok(said.every((q,i) => !i || q.error >= said[i-1].error));
+    assert.ok(said.every(/** @param {{ p: number }} q @param {number} i */ (q,i) => q.p === 0 || (i === 0 && q.p === 0.8)));
+    assert.ok(said.every(/** @param {{ error: number }} q @param {number} i */ (q,i) => !i || q.error >= said[i-1].error));
   }
   const single = await p.ask('guess', { samples: x, rate: R, notes: [notes[0], notes[0], notes[0]], names: ['Nylon guitar'] });
   assert.equal(single[0].p, 0);

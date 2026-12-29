@@ -42,7 +42,9 @@ const server = createServer((q, r) => {
 });
 server.on('upgrade', (q, socket, head) => inst.live.handleUpgrade(q, socket, head));
 await new Promise(ok => server.listen(0, '127.0.0.1', () => ok(null)));
-const base = `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}`;
+const addr = server.address();
+assert(addr && typeof addr === 'object');
+const base = `http://127.0.0.1:${addr.port}`;
 const invite = (/** @type {string} */ id, /** @type {string} */ name) => {
   const made = inst.live.createInvite('owner', { id, name, role: 'guest' });
   assert('token' in made);
@@ -63,9 +65,12 @@ async function person(/** @type {import('./site.mjs').Browser} */ browser, /** @
     window.asked = { mic: 0, screen: 0 };
     window.streams = [];
     const Real = window.RTCPeerConnection;
-    if (Real) window.RTCPeerConnection = /** @type {typeof Real} */ (class extends Real {
-      /** @param {[RTCConfiguration?]} a */ constructor(...a) { super(...a); window.pcs.push(this); window.config = a[0]; }
-    });
+    if (Real) {
+      class TrackedPeerConnection extends Real {
+        /** @param {ConstructorParameters<typeof RTCPeerConnection>} a */ constructor(...a) { super(...a); window.pcs.push(this); window.config = a[0]; }
+      }
+      window.RTCPeerConnection = TrackedPeerConnection;
+    }
     const m = navigator.mediaDevices;
     for (const [fn, name] of /** @type {const} */ ([['getUserMedia', 'mic'], ['getDisplayMedia', 'screen']])) {
       if (!m || !m[fn]) continue;
@@ -98,7 +103,7 @@ const lines = (/** @type {Page} */ p, /** @type {number} */ n) => p.waitForFunct
 const sound = (/** @type {Page} */ p) => p.evaluate(async () => {
   const sum = { packets: 0, energy: 0 };
   for (const pc of window.pcs) {
-    for (const s of /** @type {Iterable<RTCInboundRtpStreamStats>} */ ((await pc.getStats()).values())) {
+    for (const s of (await pc.getStats()).values()) {
       if (s.type === 'inbound-rtp' && s.kind === 'audio') {
         sum.packets += s.packetsReceived ?? NaN;
         sum.energy += s.totalAudioEnergy || 0;
@@ -117,8 +122,8 @@ async function hears(/** @type {Page} */ p, /** @type {string} */ what) {
   assert.fail('no sound came: ' + what);
 }
 const picture = (/** @type {Page} */ p) => p.waitForFunction(() => {
-  const v = /** @type {HTMLVideoElement | null} */ (document.querySelector('.pp-view video'));
-  return v && v.videoWidth > 0 && v.videoHeight > 0 && v.currentTime > 0;
+  const v = document.querySelector('.pp-view video');
+  return v instanceof HTMLVideoElement && v.videoWidth > 0 && v.videoHeight > 0 && v.currentTime > 0;
 });
 const live = (/** @type {Page} */ p) => p.evaluate(() => window.streams.flatMap(s => s.getTracks())
   .filter(t => t.readyState === 'live').length);
@@ -183,7 +188,10 @@ async function inChromium() {
   await shot(ada, '4-desk-sharing');
   await shot(ben, '4-phone-screen');
   await ben.locator('.pp-view').click();
-  await ben.waitForFunction(() => Number(/** @type {HTMLVideoElement | null} */ (document.querySelector('.pp-large video'))?.videoWidth) > 0);
+  await ben.waitForFunction(() => {
+    const v = document.querySelector('.pp-large video');
+    return v instanceof HTMLVideoElement && v.videoWidth > 0;
+  });
   await shot(ben, '5-phone-large');
   await ben.getByRole('button', { name: 'Actual size' }).click();
   await shot(ben, '5-phone-actual');
@@ -213,7 +221,7 @@ async function inChromium() {
     window.map.run('type.ground', { name: n });
   }, { times, name });
   await look(2.5, 'black');
-  await ben.waitForFunction(() => /** @type {HTMLElement | null} */ (document.querySelector('.people-panel'))?.dataset['ground'] === 'black');
+  await ben.waitForFunction(() => document.querySelector('.people-panel')?.getAttribute('data-ground') === 'black');
   assert.equal(await ben.evaluate(() => document.querySelector('.people-panel')?.scrollWidth), 390);
   await shot(ben, '5-phone-large-type');
   await look(1, 'paper');
@@ -228,12 +236,15 @@ async function inChromium() {
   await row(cleo, 'Ben').waitFor();
   await picture(cleo);
   await hears(cleo, 'both, by the one who came late');
-  const each = await cleo.evaluate(async () => Promise.all(window.pcs.map(async pc => [.../** @type {Iterable<RTCInboundRtpStreamStats>} */ ((await pc.getStats()).values())]
+  const each = await cleo.evaluate(async () => Promise.all(window.pcs.map(async pc => [...(await pc.getStats()).values()]
     .filter(s => s.type === 'inbound-rtp' && s.kind === 'audio').reduce((n, s) => n + (s.packetsReceived ?? NaN), 0))));
   assert(each.length === 2 && each.every(n => n > 5), 'not heard from both: ' + each);
   await shot(cleo, '6-desk-late');
   await cleo.locator('.pp-view').click();
-  await cleo.waitForFunction(() => Number(/** @type {HTMLVideoElement | null} */ (document.querySelector('.pp-large video'))?.videoWidth) > 0);
+  await cleo.waitForFunction(() => {
+    const v = document.querySelector('.pp-large video');
+    return v instanceof HTMLVideoElement && v.videoWidth > 0;
+  });
   await shot(cleo, '6-desk-large');
   await cleo.keyboard.press('Escape');
 
@@ -295,9 +306,9 @@ async function inChromium() {
       const peer = await window.S88AtlasPeerLink.peerName('ada', key);
       await new Promise(ok => {
         ws.onmessage = (/** @type {MessageEvent<string>} */ e) => {
-          const { type } = /** @type {{ type: string }} */ (JSON.parse(e.data));
-          if (type === 'hello') ws.send(JSON.stringify({ type: 'rtc.join', room_id: 'all', peer, key }));
-          if (type === 'rtc.peers') ok(null);
+          /** @type {{ type?: string }} */ const msg = JSON.parse(e.data);
+          if (msg.type === 'hello') ws.send(JSON.stringify({ type: 'rtc.join', room_id: 'all', peer, key }));
+          if (msg.type === 'rtc.peers') ok(null);
         };
       });
       return ws;
@@ -342,7 +353,8 @@ async function inWebkit() {
     m.getDisplayMedia = async () => {
       const c = document.createElement('canvas');
       Object.assign(c, { width: 640, height: 400 });
-      const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d'));
+      const g = c.getContext('2d');
+      if (!g) throw new Error('no 2d context');
       setInterval(() => { g.fillStyle = `hsl(${Date.now() / 20 % 360} 60% 50%)`; g.fillRect(0, 0, 640, 400); }, 60);
       const s = c.captureStream(15);
       window.streams.push(s);
@@ -385,7 +397,7 @@ try {
     console.log(await p.evaluate(() => JSON.stringify({
       button: document.querySelector('.people-button')?.getAttribute('aria-label'),
       said: document.querySelector('.people-button')?.getAttribute('aria-description'),
-      strip: /** @type {HTMLElement | null} */ (document.querySelector('.pp-talk'))?.innerText,
+      strip: (() => { const el = document.querySelector('.pp-talk'); return el instanceof HTMLElement ? el.innerText : undefined; })(),
       lines: window.pcs.map(c => c.connectionState),
       asked: window.asked,
     })).catch(() => 'closed'));

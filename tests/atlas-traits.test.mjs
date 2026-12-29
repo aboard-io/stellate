@@ -6,7 +6,9 @@ import * as Lock from '../ui/lib/atlas/lock.js';
 import T from '../ui/lib/atlas/traits.js';
 /** @typedef {keyof typeof T} Kind */
 const read = (/** @type {string} */ path) => fs.readFileSync(new URL('../' + path, import.meta.url), 'utf8');
-const kinds = /** @type {Kind[]} */ (Object.keys(T));
+/** @param {string} k @returns {k is Kind} */
+const isKind = k => Object.hasOwn(T, k);
+const kinds = Object.keys(T).filter(isKind);
 /** @type {Set<string>} */ const marks = new Set();
 for (const [kind, t] of Object.entries(T)) {
   assert.deepEqual(Object.keys(t).sort(), ['far', 'lock', 'near'], kind);
@@ -57,7 +59,7 @@ for (const [fg, backgrounds, min] of /** @type {const} */ ([['ink', ['surf', 'bg
 
 // Stress the boundary with the actual lock machine. These are gesture traces, not user timing measurements.
 // `component` has zoom:'none' (desk), `asset` has zoom:'both' (grid).
-const create = () => Lock.create({ traits: id => T[/** @type {Kind} */ (id)].lock });
+const create = () => Lock.create({ traits: id => isKind(id) ? T[id].lock : null });
 /** @param {number} factor @param {number} cover @param {boolean} ended @param {Kind} facing @param {boolean} [edge] @returns {import('../ui/lib/atlas/index.js').LockEvent} */
 const zoom = (factor, cover, ended, facing, edge) => ({ type: 'zoom', factor, cover, ended, facing, ...(edge === undefined ? {} : { edge }) });
 function enter(/** @type {Kind} */ id) {

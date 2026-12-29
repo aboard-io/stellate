@@ -63,7 +63,7 @@ async function work(busy, run, { workers, notes } = /** @type {Any} */ ({})) {
     const bad = /^note (\d+)$/.exec(/** @type {Error} */ (e)?.message || '');
     if (!mine()) return false;
     // (the fitter found nothing at that pitch: the note says so, and the person can correct it)
-    if (bad) { const n = (notes || usable())[+bad[1]]; if (n) n.why = 'unpitched'; state.error = 'note'; }
+    if (bad && bad[1] !== undefined) { const n = (notes || usable())[+bad[1]]; if (n) n.why = 'unpitched'; state.error = 'note'; }
     else state.error = 'failed';
     return false;
   } finally {
@@ -125,7 +125,7 @@ async function guess() {
   return begin(likely[0].model);
 }
 /** it is not plain which instrument this is, and nobody has said */
-state.unsure = () => !state.chosen && state.guesses.length > 0 && !(state.guesses[0].p >= state.tools.job.SURE);
+state.unsure = () => !state.chosen && state.guesses.length > 0 && !((state.guesses[0]?.p ?? 0) >= state.tools.job.SURE);
 /** Begin from this instrument: heard and measured as the library has it. @param {Any} model */
 async function begin(model) {
   state.model = model;

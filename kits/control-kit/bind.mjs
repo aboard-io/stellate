@@ -115,9 +115,10 @@ function createControl(create, kind, label, prop) {
  * Bind a DOM element (real browser element or lightweight mock implementing setAttribute/addEventListener)
  * to a CommandKit command. Automatically keeps value, aria-disabled, refusal tooltip, and undo in sync.
  * @template {ControlElement} [El=HTMLElement]
- * @param {Engine} graph
+ * @template {readonly import('../command-kit/index.js').Part[]} [P=readonly import('../command-kit/index.js').Part[]]
+ * @param {import('../command-kit/index.js').Engine<P>} graph
  * @param {string} commandId
- * @param {import('./bind.d.ts').BindControlOptions<El>} [opts={}]
+ * @param {import('./bind.d.ts').BindControlOptions<El, P>} [opts={}]
  * @returns {import('./bind.d.ts').BoundControl<El>}
  */
 export function bindControl(graph, commandId, opts = {}) {

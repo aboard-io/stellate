@@ -19,14 +19,15 @@ if (!real) {
   writeZim(zim, { ...PAGES, ...chronicles(60) }, LEADS);
   await gather(zim, from);
 }
-const SIZES = /** @type {Array<{ name: string, viewport: { width: number, height: number }, hasTouch?:
- * boolean, deviceScaleFactor?: number }>} */ ([{ name: 'desk', viewport: { width: 1440, height: 900 } },
- { name: 'phone', viewport: { width: 390, height: 844 }, hasTouch: true, deviceScaleFactor: 2 }]);
+/** @type {Array<{ name: string, viewport: { width: number, height: number }, hasTouch?: boolean, deviceScaleFactor?: number }>} */
+const SIZES = [{ name: 'desk', viewport: { width: 1440, height: 900 } },
+ { name: 'phone', viewport: { width: 390, height: 844 }, hasTouch: true, deviceScaleFactor: 2 }];
 const browser = await chromium.launch({ args: process.env['CI'] ? [] : ['--use-angle=metal', '--enable-gpu'] });
 /** @type {string[]} */ const errors = [];
 /** @type {Awaited<ReturnType<typeof serveSpace>>[]} */ const open = [];
 
-/** @param {string} space @param {(p: import('./site.mjs').Page, name: string, shot: (n: string) => Promise<void>, url: string) =>
+/** @typedef {Awaited<ReturnType<typeof browser.newPage>>} Page */
+/** @param {string} space @param {(p: Page, name: string, shot: (n: string) => Promise<void>, url: string) =>
  * Promise<void>} does */
 async function on(space, does) {
   const made = SPACES[space];
@@ -36,10 +37,10 @@ async function on(space, does) {
   for (const { name, ...o } of SIZES) {
     const p = await browser.newPage(o);
     p.setDefaultTimeout(9000);
-    p.on('response', r =>
+    p.on('response', (/** @type {{ status(): number, url(): string }} */ r) =>
       { if (r.status() >= 400) errors.push(r.status() + ' ' + decodeURIComponent(r.url())); });
-    p.on('pageerror', e => errors.push(String(e.stack).slice(0, 400)));
-    p.on('console', m =>
+    p.on('pageerror', (/** @type {Error} */ e) => errors.push(String(e.stack).slice(0, 400)));
+    p.on('console', (/** @type {{ type(): string, text(): string }} */ m) =>
       { if (m.type() === 'error') errors.push(m.text().slice(0, 300)); });
     await does(p, name, async n => {
       await p.waitForTimeout(300);
@@ -68,13 +69,15 @@ try {
     await p.waitForFunction(() => window.timeReady);
     await shot('all');
     const show = async (/** @type {number} */ a, /** @type {number} */ b) =>
-      { await p.evaluate(async q => { await time.run('time.show', q);
+      { await p.evaluate(async (/** @type {{ from: number, to: number }} */ q) => { await time.run('time.show', q);
       await time.ready(); }, { from: a, to: b }); await p.waitForTimeout(350); };
     /** what must hold wherever one is: every box is named, no name is stretched, and no two labels of the
      * axis or names are over each other */
     const holds = async (/** @type {string} */ where) => {
       const bad = await p.evaluate(() => {
-        /** @type {string[]} */ const out = [], main = /** @type {Element} */ (document.querySelector('#time')).getBoundingClientRect(),
+        const el = document.querySelector('#time');
+        if (!el) throw new Error('missing #time');
+        /** @type {string[]} */ const out = [], main = el.getBoundingClientRect(),
           seen = (/** @type {DOMRect} */ r) => r.height > 1 && r.bottom > main.top && r.top < main.bottom;
         for (const b of document.querySelectorAll('.tb')) if (!b.textContent?.trim()) out.push(
           'a box with no name');
@@ -97,9 +100,10 @@ try {
       assert.deepEqual(bad, [], `${name}, ${where}`);
     };
     await holds('all of time');
-    for (const [a, b, n] of /** @type {Array<[number, number, string]>} */ (
-      [[-3000, 2027, 'writing'], [1700, 1850, 'century'], [1789, 1790, 'year'],
-      [1969.53, 1969.57, 'days']])) {
+    /** @type {Array<[number, number, string]>} */
+    const spans = [[-3000, 2027, 'writing'], [1700, 1850, 'century'], [1789, 1790, 'year'],
+      [1969.53, 1969.57, 'days']];
+    for (const [a, b, n] of spans) {
       await show(a, b);
       await holds(n);
       await shot(n);
@@ -119,7 +123,7 @@ try {
       await p.keyboard.down('Control');
       await p.mouse.wheel(0, turn);
       await p.keyboard.up('Control');
-      await p.waitForFunction(({ was, way }) => (time.view.to - time.view.from - was) * way > 0, { was, way });
+      await p.waitForFunction((/** @type {{ was: number, way: number }} */ { was, way }) => (time.view.to - time.view.from - was) * way > 0, { was, way });
       assert(await p.locator('#time .tx span').count() > 0, 'and there is always an axis');
     }
     await p.evaluate(() => time.run('time.home'));
@@ -148,7 +152,7 @@ try {
       }
       await p.evaluate(() => time.ready());
       await p.waitForTimeout(300);
-      assert(await p.locator('#time .te:visible').count() > 0, `${name}: going in at ${y} comes to an event, ${await p.evaluate(() => { const q = time.picture(90); return JSON.stringify([time.view, q.whole, q.unit, q.boxes.map(b => ({ ...b, rows: b.rows.length, step: { ...b.step, some: b.step.some.length } }))]); })}`);
+      assert(await p.locator('#time .te:visible').count() > 0, `${name}: going in at ${y} comes to an event, ${await p.evaluate(() => { const q = time.picture(90); return JSON.stringify([time.view, q.whole, q.unit, q.boxes.map((/** @type {{ rows: unknown[], step: { some: unknown[] } }} */ b) => ({ ...b, rows: b.rows.length, step: { ...b.step, some: b.step.some.length } }))]); })}`);
     }
     await show(1700, 1850);
     await p.keyboard.press('j');

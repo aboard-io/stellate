@@ -245,11 +245,11 @@ function expand(s,out) {
   // An unedited panel driving only its own track follows the song.
   // Enabling the cable scheduler would split every track into shorter
   // audio blocks, changing the sound of unrelated voices and effects.
-  tracks.forEach((tr,t) => {
+  tracks.forEach((/** @type {Track & { roomSeq?: { slot: number; outputs: number; dir?: number; start?: number; end?: number; stop?: number; swing?: number; period?: number } }} */ tr, /** @type {number} */ t) => {
     const r = tr.roomSeq;
     if (r && T.at(q,r.slot)?.seq?.follow && r.outputs === (1 << t) && !r.dir && !r.start && r.end === 256 &&
         !r.stop && !r.swing && r.period === M._internal.DIV_STEPS[tr.div ?? 1] &&
-        !leads(q).some(c => c[4] !== 'note' && (c[0] === r.slot || c[2] === r.slot))) {
+        !leads(q).some((/** @type {readonly unknown[]} */ c) => c[4] !== 'note' && (c[0] === r.slot || c[2] === r.slot))) {
       delete tr.roomSeq;
     }
   });

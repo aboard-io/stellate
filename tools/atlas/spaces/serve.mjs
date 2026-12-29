@@ -63,7 +63,19 @@ function need(o, k) {
 /** A server of a page and a space. page: the page a visitor to / is sent to
  * @param {Space} index @param {{ port?: number | undefined, data?: string | undefined, page?: string | undefined }} [o] */
 export async function serveSpace(index, o = {}) {
-  const own = createAtlas({ index, links: /** @type {ReturnType<typeof buildLinks> | undefined} */ (index.links), watch: false, watchWorktrees: false, memory: !o.data,
+  const rawLinks = index.links;
+  /** @type {ReturnType<typeof buildLinks> | undefined} */
+  const links = rawLinks ? {
+    rev: rawLinks.rev,
+    buildMs: 0,
+    minCertainty: 1,
+    all: rawLinks.all,
+    forNode: rawLinks.forNode,
+    between: rawLinks.between,
+    updateFile: () => ({ changed: false, ms: 0, rev: rawLinks.rev }),
+    stats: () => ({ nodes: 0, edges: rawLinks.count, dropped: 0, byKind: {} }),
+  } : undefined;
+  const own = createAtlas({ index, links, watch: false, watchWorktrees: false, memory: !o.data,
     persist: !!o.data, dataDir: o.data });
   const server = http.createServer((q, r) => {
     const { pathname, searchParams } = new URL(q.url || '/', 'http://x');

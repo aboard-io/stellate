@@ -7,9 +7,69 @@ import { runInNewContext } from 'node:vm';
 import { installAsset } from '../tools/targets/web-bundle.mjs';
 import { createInstrument, INSTRUMENT_FAMILIES } from '../kits/instrument-kit/index.mjs';
 
+/**
+ * @typedef {{ json: string, buf: Buffer }} BankFile
+ * @typedef {{ lib?: BankFile, tables?: BankFile }} BankMap
+ * @typedef {(file: string, at: number, n: number) => Uint8Array | Buffer | null | undefined} PieceReader
+ * @typedef {{ open: (files: BankMap) => PieceReader, run: <T>(readPiece: PieceReader, fn: () => T) => T }} EnginePieces
+ * @typedef {{
+ *   _s88_init: (sr: number, block: number) => void,
+ *   _s88_call: (cmd: number, args: number) => number,
+ *   _s88_process: (n: number) => void,
+ *   _s88_out_left: () => number,
+ *   _malloc: (n: number) => number,
+ *   _free: (p: number) => void,
+ *   lengthBytesUTF8: (s: string) => number,
+ *   stringToUTF8: (s: string, p: number, n: number) => void,
+ *   UTF8ToString: (p: number) => string,
+ *   HEAPF32: Float32Array,
+ * }} EngineModule
+ * @typedef {{ of: (program: WebAssembly.Module, opts: object) => Promise<EngineModule>, pieces: (m: EngineModule) => EnginePieces }} EngineFactory
+ * @typedef {{ id: string, family?: string }} ModelEntry
+ * @typedef {{ name: string, ca: number, cb: number, pa: number, pb: number }} N9Recipe
+ * @typedef {{ name: string, pa: number, pb: number }} N9DrumPad
+ * @typedef {{ name: string, prog: number }} N9CoreVoice
+ * @typedef {{ name: string }} N9SoundPreset
+ * @typedef {{ kind?: string, set?: { couple?: number, coreA?: number, coreB?: number, program?: number, morphTarget?: number } }} SynthPart
+ * @typedef {{ instrument?: string, parts?: SynthPart[] }} BuiltInst
+ * @typedef {{
+ *   ensureReady: () => Promise<void>,
+ *   meta: {
+ *     n9DrumKit: N9DrumPad[],
+ *     n9Recipes: N9Recipe[],
+ *     n9SoundPresets: N9SoundPreset[],
+ *     n9CoreVoices: N9CoreVoice[][],
+ *   },
+ *   neural9Instrument: (ca: number, cb: number, pa: number, pb: number) => Promise<BuiltInst>,
+ *   neural9Of: (a: { core: number, prog: number, name?: string }, b: { core: number, prog: number }) => Promise<BuiltInst>,
+ *   programPatch: (preset: N9SoundPreset, opts: object) => Promise<unknown>,
+ * }} SplBridgeApi
+ * @typedef {{
+ *   kits: Array<{ name: string }>,
+ *   build: (meta: SplBridgeApi['meta'], n9: SplBridgeApi['neural9Instrument']) => {
+ *     models: ModelEntry[],
+ *     preset: (nameOrId: string) => Promise<object>,
+ *   },
+ * }} ModelKitApi
+ * @typedef {{
+ *   run: (src: string, host: {
+ *     song: () => { tracks: unknown[] },
+ *     has: (id: string) => boolean,
+ *     check: () => unknown[],
+ *     exec: (cmd: string, args: { instrument?: string | BuiltInst }) => boolean,
+ *     lib: (name: string) => string,
+ *   }) => Promise<{ ok: boolean, error?: string }>,
+ * }} SplRunnerApi
+ * @typedef {import('../kits/instrument-kit/index.mjs').InstrumentSpec} InstrumentSpec
+ * @typedef {{ type: string, inst?: BuiltInst, level: number, pos?: number, engine?: number, fb?: number, text?: string, sample?: number }} TrackOp
+ * @typedef {{ patch: { algo: number, filter?: number, ops: [TrackOp, ...TrackOp[]] } }} SynthTrack
+ */
+
 const require = createRequire(import.meta.url);
 const ui = resolve(import.meta.dirname, '../ui');
+/** @param {string} f */
 const read = f => readFileSync(join(ui, f), 'utf8');
+/** @param {string} f */
 const json = f => JSON.parse(read(f));
 const inventory = read('../docs/NETWORKS.md');
 const cards = readdirSync(join(ui,'cards')).filter(f => f.endsWith('.bin') && !['gm.bin','archive.bin'].includes(f));
@@ -21,43 +81,72 @@ for (const f of cards) {
   const size = statSync(join(ui,'cards',f)).size;
   assert.ok(inventory.includes(`| ${f} | ${size} |`), 'Unlisted card or wrong size: ' + f);
 }
-assert.equal(cards.length, inventory.match(/\.bin \| \d+ \|/g).length);
+assert.equal(cards.length, inventory.match(/\.bin \| \d+ \|/g)?.length);
 
 // Both offline packs and individual worker requests use the install list.
 const paths = cards.map(f => 'cards/' + f);
-const start = runInNewContext(/  start: (.*),/.exec(read('../tools/targets/web-bundle.mjs'))[1]);
+/** @param {unknown} v @returns {v is { test: (s: string) => boolean }} */
+function isTester(v) {
+  return typeof v === 'object' && v !== null && 'test' in v && typeof v.test === 'function';
+}
+const startExpr = /  start: (.*),/.exec(read('../tools/targets/web-bundle.mjs'))?.[1];
+assert.ok(startExpr);
+const start = runInNewContext(startExpr);
+assert.ok(isTester(start));
 assert.deepEqual(paths.filter(f => start.test(f)), []);
 assert.deepEqual(paths.filter(installAsset), []);
 assert.match(read('../tools/targets/web.mjs'), /files\.filter\(installAsset\)/);
+/** @type {string[]} */
 const loads = [];
-const loader = read('web-backend.js').match(/async function loadBanks\(\) \{[\s\S]*?\n\}/)[0];
+const loader = read('web-backend.js').match(/async function loadBanks\(\) \{[\s\S]*?\n\}/)?.[0];
+assert.ok(loader);
 await runInNewContext(loader + '\nloadBanks()', {
   window:{ S88Boot:{begin(){},done(){}} }, roms:{}, post: async () => {},
-  fetch: async f => loads.push(f), M:{ bank: async f => { loads.push(f); return {}; } }
+  fetch: async (/** @type {string} */ f) => loads.push(f), M:{ bank: async (/** @type {string} */ f) => { loads.push(f); return {}; } }
 });
 assert.deepEqual(loads, ['samples','tables']);
 
-const engine = resolve(process.env.S88_ENGINE_DIR || ui, 's88engine');
-const factory = require(engine + '.js');
-const program = new WebAssembly.Module(readFileSync(engine + '.wasm'));
-const bank = f => ({json:read(f+'.json'),buf:readFileSync(join(ui,f+'.wav'))});
-const banks = {lib:bank('samples'),tables:bank('tables')};
-let m, pieces, piece;
-async function cold(files = banks) {
-  m = await factory.of(program, {});
-  m._s88_init(48000,128);
-  pieces = factory.pieces(m);
-  piece = pieces.open(files);
+/** @param {unknown} v @returns {v is EngineFactory} */
+function isEngineFactory(v) {
+  return (typeof v === 'function' || (typeof v === 'object' && v !== null))
+    && 'of' in v && typeof v.of === 'function'
+    && 'pieces' in v && typeof v.pieces === 'function';
 }
-await cold();
+/** @param {unknown} v @returns {EngineFactory} */
+function asEngineFactory(v) {
+  if (!isEngineFactory(v)) assert.fail('invalid engine factory');
+  return v;
+}
+const engine = resolve(process.env.S88_ENGINE_DIR || ui, 's88engine');
+const factory = asEngineFactory(require(engine + '.js'));
+const program = new WebAssembly.Module(readFileSync(engine + '.wasm'));
+/** @param {string} f @returns {BankFile} */
+const bank = f => ({json:read(f+'.json'),buf:readFileSync(join(ui,f+'.wav'))});
+/** @type {BankMap} */
+const banks = {lib:bank('samples'),tables:bank('tables')};
+/** @param {BankMap} [files] */
+async function openEngine(files = banks) {
+  const m = await factory.of(program, {});
+  m._s88_init(48000,128);
+  const pieces = factory.pieces(m);
+  const piece = pieces.open(files);
+  return { m, pieces, piece };
+}
+let { m, pieces, piece } = await openEngine();
+/** @param {BankMap} [files] */
+async function cold(files = banks) {
+  ({ m, pieces, piece } = await openEngine(files));
+}
 const morph = 'cards/neural9-morph.bin', voice = 'cards/vox-ml.bin';
 const singers = cards.filter(f=>f.startsWith('singer-')).map(f=>'cards/'+f);
 const vocal = [voice,...singers];
+/** @param {string} s */
 function str(s) {
   const n = m.lengthBytesUTF8(s)+1, p = m._malloc(n);
   m.stringToUTF8(s,p,n);
   return p;
 }
+/** @param {string} command @param {unknown[]} data @param {PieceReader} [readPiece] @returns {unknown} */
 function call(command, data, readPiece = piece) {
   const cmd = str(command), args = str(JSON.stringify(data));
   const result = pieces.run(readPiece, () => m._s88_call(cmd,args));
@@ -65,7 +154,9 @@ function call(command, data, readPiece = piece) {
   m._free(args);
   return JSON.parse(m.UTF8ToString(result));
 }
+/** @param {string} name @param {unknown[]} tracks @param {string[]} [expected] @param {string[]} [optional] */
 function check(name, tracks, expected = [], optional = []) {
+  /** @type {Set<string>} */
   const asked = new Set();
   const result = call('setSong',[JSON.stringify({v:5,tracks})],(file,at,n) => {
     if (!file.startsWith('cards/')) return piece(file,at,n);
@@ -93,11 +184,20 @@ for (const {name,kit} of json('presets/kits.json')) check(name,[{mode:3,kit}]);
 for (const {name,patch,cat} of patches) check(name,[{patch}],[],cat === 'Voice' ? vocal : []);
 for (const {name,op} of json('presets/ops.json')) check(name,[{patch:{ops:[op]}}]);
 
+/** @type {{
+ *   S88SplBridge?: SplBridgeApi,
+ *   S88ModelKit?: ModelKitApi,
+ *   S88InstrumentSpecs?: Record<string, InstrumentSpec>,
+ *   S88Spl?: SplRunnerApi,
+ * }} */
 const window = {};
+/** @param {string} f */
 const fetch = async f => ({ok:true,text:async () => read(f)});
 for (const f of ['os/core/spl.js','spl-bridge.js','model.js','model-tuning.js','model-kit.js','kit/instrument-specs.js'])
   runInNewContext(read(f),{window,fetch,performance,structuredClone,TextEncoder,TextDecoder,console});
+assert.ok(window.S88SplBridge && window.S88ModelKit && window.S88InstrumentSpecs && window.S88Spl);
 const spl = window.S88SplBridge;
+const splRunner = window.S88Spl;
 await spl.ensureReady();
 const kit = window.S88ModelKit, library = kit.build(spl.meta,spl.neural9Instrument);
 for (const {name} of kit.kits) check(name,[{mode:3,...await library.preset(name)}]);
@@ -107,11 +207,18 @@ for (const spec of Object.values(window.S88InstrumentSpecs)) {
   check(spec.id,[{patch:{instrument:createInstrument(spec)}}],[],spec.family==='voice' ? vocal : []);
 }
 // Look inside saved racks, layers and program changes, including inactive slots.
+/** @type {readonly string[]} */
 const families = INSTRUMENT_FAMILIES;
+/** @param {unknown} x @param {string} file */
 function visit(x,file) {
   if (!x || typeof x!=='object') return;
-  if (families.includes(x.instrument?.family)) check(file+' '+x.instrument.id,[{patch:x}],[],x.instrument.family==='voice' ? vocal : []);
-  if (Array.isArray(x.kit) && x.kit.length) check(file,[{mode:3,kit:x.kit}]);
+  if ('instrument' in x && x.instrument && typeof x.instrument === 'object'
+      && 'family' in x.instrument && typeof x.instrument.family === 'string'
+      && 'id' in x.instrument && typeof x.instrument.id === 'string'
+      && families.includes(x.instrument.family)) {
+    check(file+' '+x.instrument.id,[{patch:x}],[],x.instrument.family==='voice' ? vocal : []);
+  }
+  if ('kit' in x && Array.isArray(x.kit) && x.kit.length) check(file,[{mode:3,kit:x.kit}]);
   for (const value of Object.values(x)) visit(value,file);
 }
 visit(json('genres.json'),'genres');
@@ -119,17 +226,25 @@ for (const folder of ['songs','presets']) {
   for (const f of readdirSync(join(ui,folder),{recursive:true})) if (f.endsWith('.json')) visit(json(folder+'/'+f),f);
 }
 // SPL builds the second set of GM patches out of parts. Exercise those descriptions too.
+/** @param {string} src @returns {Promise<BuiltInst>} */
 async function instrument(src) {
+  /** @type {string | BuiltInst | undefined} */
   let inst;
-  const result = await window.S88Spl.run(src,{
+  const result = await splRunner.run(src,{
     song: () => ({tracks:[]}), has: id => id==='design.instrument', check: () => [],
     exec: (_,args) => { inst = args.instrument; return true; },
     lib: name => read('spl/libraries/'+name+'.spl')
   });
   assert.ok(result.ok,result.error);
   assert.ok(inst);
-  return typeof inst==='string' ? JSON.parse(inst) : inst;
+  if (typeof inst === 'string') {
+    /** @type {BuiltInst} */
+    const parsed = JSON.parse(inst);
+    return parsed;
+  }
+  return inst;
 }
+/** @param {BuiltInst} inst @param {number} [pos] @returns {[SynthTrack]} */
 const built = (inst,pos=0) => [{patch:{algo:11,filter:0,ops:[{type:'BUILT',inst,level:100,pos}]}}];
 for (const {prog,name} of gm.entries) {
   const inst = await instrument(`use "gm-bank"\ndesign.instrument instrument=gm_program(${prog})`);
@@ -139,7 +254,9 @@ check('SPL drum kit',built(await instrument(read('spl/instruments/gm-drums.spl')
 for (const pad of spl.meta.n9DrumKit) check(pad.name,built(await spl.neural9Instrument(0,0,pad.pa,pad.pb)));
 // Keep the registry cold for every negative check. A loaded card would
 // mask an unexpected request. Positive checks each start a new engine.
+/** @type {Array<[string, unknown[], string[]]>} */
 const positive = [];
+/** @param {string} name @param {unknown[]} tracks */
 function sound(name, tracks) {
   const expected = [];
   if (/neural/i.test(name)) expected.push(morph);
@@ -157,6 +274,7 @@ for (const [c, voices] of spl.meta.n9CoreVoices.entries()) {
 }
 for (const f of readdirSync(join(ui,'spl/instruments/hybrids')).filter(f=>f.endsWith('.spl'))) {
   const graph = await instrument(read('spl/instruments/hybrids/'+f));
+  assert.ok(typeof graph.instrument === 'string');
   sound(graph.instrument,built(graph));
 }
 // Core 7 uses the selected singing engine. SUNG needs no card.
@@ -171,10 +289,12 @@ await cold();
 // A positive control also catches an engine with the card request path disabled.
 check('River',json('songs/river.json').tracks,['cards/singer-contralto.bin','cards/singer-soprano.bin']);
 const inst = await instrument(read('spl/instruments/neural-morph.spl'));
+/** @param {string} name @param {unknown[]} tracks @param {string[]} expected */
 function play(name, tracks, expected) {
   check(name,tracks,expected);
   for (let i=0;i<64;i++) m._s88_process(128);
   call('noteOn',[0,60,100]);
+  /** @type {number[]} */
   const audio = [];
   for (let i=0;i<80;i++) {
     m._s88_process(128);
@@ -192,16 +312,24 @@ console.log('Cold start, card inventory, GM, kits, factory instruments, saved fa
 
 // Run the real worklet before either bank has been listed. A slow card
 // cannot time out like an optional sample or let a release pass its attack.
+/** @param {{ out: Float32Array[][] }} w */
+const leftOut = w => {
+  const ch = w.out[0]?.[0];
+  assert.ok(ch);
+  return ch;
+};
 async function coldWorklet() {
   const engine = await factory.of(program, {});
   const {worklet} = await import('./worklet-scope.mjs');
   let w;
-  globalThis.AudioWorkletProcessor = class {};
+  Reflect.set(globalThis, 'AudioWorkletProcessor', class {});
   try { w = await worklet({engine,pieces:factory.pieces}); }
-  finally { delete globalThis.AudioWorkletProcessor; }
+  finally { Reflect.deleteProperty(globalThis, 'AudioWorkletProcessor'); }
+  /** @param {string} cmd @param {...unknown} args */
   const send = (cmd,...args) => w.ask({type:'call',cmd,args});
   return {w, send};
 }
+/** @param {boolean} delay */
 async function firstNote(delay) {
   const {w,send} = await coldWorklet();
   assert.equal(await send('setSong',JSON.stringify({v:5,tracks:built(inst)})),true);
@@ -214,12 +342,13 @@ async function firstNote(delay) {
   if (delay) {
     w.turn(850);
     assert.equal(w.said.filter(x=>x.type==='result').length,1);
-    assert.ok(w.out[0][0].every(x=>x===0));
+    assert.ok(leftOut(w).every(x=>x===0));
     deliver();
   }
   await Promise.all([hit,ready]);
+  /** @type {number[]} */
   const samples = [];
-  for(let i=0;i<90;i++){ w.turn(1); samples.push(...w.out[0][0]); }
+  for(let i=0;i<90;i++){ w.turn(1); samples.push(...leftOut(w)); }
   assert.ok(samples.some(x=>Math.abs(x)>.001));
   await send('noteOff',0,60);
   w.tell({type:'dispose'});
@@ -230,6 +359,7 @@ console.log('A delayed first note renders with the complete card');
 
 // A render with no preceding live engine resolves the same card by name.
 await cold({});
+/** @type {string[]} */
 const fromDisk = [];
 assert.equal(call('setSong',[JSON.stringify({v:5,tracks:built(inst)})],(file,at,n) => {
   fromDisk.push(file);
@@ -239,14 +369,18 @@ assert.deepEqual(fromDisk,[morph]);
 
 // Listen well past the seeded buffer. At full EXCITE the output is only
 // grains, so changing the source has to change the signal in the ring.
+/** @param {{ core: number, prog: number, name?: string }} source */
 async function grains(source) {
   await cold();
   const graph = await spl.neural9Of(source,{core:4,prog:88});
-  graph.parts.find(p=>p.kind==='ddsp').set.couple = 1;
+  const ddsp = graph.parts?.find(p=>p.kind==='ddsp');
+  assert.ok(ddsp?.set);
+  ddsp.set.couple = 1;
   const tracks = built(graph,127);
   tracks[0].patch.ops[0].fb = 30;
   check('grain excitation',tracks);
   call('noteOn',[0,60,100]);
+  /** @type {number[]} */
   const samples=[];
   for(let i=0;i<160;i++) {
     m._s88_process(128);
@@ -259,9 +393,11 @@ async function grains(source) {
   return samples;
 }
 for (const core of [9,11]) {
-  const [a,b] = spl.meta.n9CoreVoices[core];
+  const voices = spl.meta.n9CoreVoices[core];
+  assert.ok(voices?.[0] && voices[1]);
+  const [a,b] = voices;
   const x = await grains({core,...a}), y = await grains({core,...b});
-  assert.ok(x.some((v,i)=>Math.abs(v-y[i])>.001),'grains hear core '+core);
+  assert.ok(x.some((v,i)=>Math.abs(v-(y[i] ?? 0))>.001),'grains hear core '+core);
 }
 
 // Isolate one slot at a time. The default second slot itself needs MORPH.
@@ -269,9 +405,11 @@ for (const core of [9,11]) {
   const source = read('web-backend.js');
   const files = Function('M', source.slice(source.indexOf('const nets ='), source.indexOf('function releaseSingers')) +
     'return cardFilesFor;')({trackSingers: () => [], singerFile: String});
-  for (const [core, prog, expected] of [[.2, 200, [morph]], [.49, 127.49, [morph]], [.5, 56, []],
-    [0, 127.5, []], [0, 191.49, []], [0, 191.5, [morph]], [6.6, 60, [voice]]]) {
-    for (const side of ['A','B']) {
+  /** @type {ReadonlyArray<[number, number, string[]]>} */
+  const slotCases = [[.2, 200, [morph]], [.49, 127.49, [morph]], [.5, 56, []],
+    [0, 127.5, []], [0, 191.49, []], [0, 191.5, [morph]], [6.6, 60, [voice]]];
+  for (const [core, prog, expected] of slotCases) {
+    for (const side of /** @type {const} */ (['A','B'])) {
       const set = {coreA:1,coreB:1,['core'+side]:core,[side==='A'?'program':'morphTarget']:prog};
       const tracks = built({parts:[{kind:'ddsp',set}]});
       tracks[0].patch.ops[0].engine = 4;
@@ -293,7 +431,7 @@ for (const switchAway of [true, false]) {
     assert.equal(await down,false);
     assert.equal(await send('noteOn',0,64,100),true);
     w.turn(12);
-    assert.ok(w.out[0][0].some(x=>Math.abs(x)>.001));
+    assert.ok(leftOut(w).some(x=>Math.abs(x)>.001));
     await send('setSong',song);
     w.tell({type:'pieces',list:[[id,null]]});
     assert.equal(w.p.cards.size,1,'late failure belongs to abandoned request');
@@ -303,21 +441,24 @@ for (const switchAway of [true, false]) {
     w.tell({type:'pieces',list:[[id,Uint8Array.from(readFileSync(join(ui,morph))).buffer]]});
     await Promise.all([down,up]);
     w.turn(45);
-    assert.ok(w.out[0][0].some(x=>Math.abs(x)>.001),'short tap has a sounding interval');
+    assert.ok(leftOut(w).some(x=>Math.abs(x)>.001),'short tap has a sounding interval');
     w.turn(800);
-    assert.ok(w.out[0][0].every(x=>Math.abs(x)<.001),'tap released');
+    assert.ok(leftOut(w).every(x=>Math.abs(x)<.001),'tap released');
   }
   w.tell({type:'dispose'});
 }
 console.log('Card selection, abandoned requests and short taps passed');
 
 const osc = {type:'OSC', level:100};
+/** @param {TrackOp} op @returns {SynthTrack} */
 const trackOf = op => ({patch:{algo:11, ops:[op]}});
+/** @param {...SynthTrack} tracks */
 const songOf = (...tracks) => JSON.stringify({v:5, tracks});
 const plainSong = songOf(trackOf(osc));
 const neural = built(inst)[0], vox = trackOf({type:'VOICE', engine:4, text:'hello', level:100});
 const opPath = ['tracks',0,'patch','ops',0];
-for (const [cmd,tracks,args,retained] of [
+/** @type {ReadonlyArray<[string, SynthTrack[], unknown[], number]>} */
+const patchCases = [
   ['editSong',[neural],[[[opPath,osc]]],0],
   ['editSong',[neural,neural],[[[opPath,osc]]],1],
   ['setValues',[vox],[[[[...opPath,'engine'],0]]],0],
@@ -325,10 +466,11 @@ for (const [cmd,tracks,args,retained] of [
   ['setSong',[neural],[songOf(neural)],1],
   ['replaceSong',[neural,vox],[songOf(neural)],1],
   ['setSong',[neural,trackOf({type:'SAMPLE',sample:0,level:100})],[plainSong],0],
-]) {
+];
+for (const [cmd,tracks,args,retained] of patchCases) {
   const {w,send} = await coldWorklet();
   const sample = tracks[1]?.patch.ops[0].type === 'SAMPLE';
-  if (sample) await w.ask({type:'library', json:banks.lib.json, bytes:banks.lib.buf.length-44});
+  if (sample) await w.ask({type:'library', json:banks.lib?.json, bytes:(banks.lib?.buf.length ?? 0)-44});
   await send('setSong', plainSong);
   await send('ownSong', plainSong);
   await send('setSong', songOf(...tracks));
@@ -342,7 +484,9 @@ for (const [cmd,tracks,args,retained] of [
   if (!retained) await w.ask({type:'settled'});
   w.tell({type:'dispose'});
 }
-for (const [track,file] of [[neural,morph],[vox,voice]]) {
+/** @type {ReadonlyArray<[SynthTrack, string]>} */
+const retryCases = [[neural,morph],[vox,voice]];
+for (const [track,file] of retryCases) {
   const {w,send} = await coldWorklet();
   const select = async () => {
     await send('setSong',songOf(track));
@@ -389,10 +533,9 @@ console.log('Patch changes, shared cards, retried cards, sample retirement and t
   const dir = mkdtempSync(join(tmpdir(), 's88-whole-'));
   try {
     const out = join(dir, 'take.wav');
+    const runOpts = { cwd: process.cwd(), env: { ...process.env, ENGINE: resolve(engine, '..') } };
     execFileSync(process.execPath, [join(ui, '../tools/sing/engine/whole.mjs'), 'take',
-      join(ui, 'songs/river.json'), out, '0', '.25'], {
-      env: { ...process.env, ENGINE: resolve(engine, '..') }
-    });
+      join(ui, 'songs/river.json'), out, '0', '.25'], runOpts);
     const wav = readFileSync(out);
     assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
     assert.ok(wav.subarray(44).some(x => x !== 0));
@@ -402,5 +545,5 @@ console.log('Patch changes, shared cards, retried cards, sample retirement and t
 }
 assert.doesNotMatch(read('spl/next.json'), /NEURON (JAZZ TOM|OPEN HAT|SIDE STICK)/);
 assert.doesNotMatch(inventory, /move a control/i);
-assert.match(read('../tools/playernet_train/RESULTS.md').split('\n')[0], /neural9-morph/i);
+assert.match(read('../tools/playernet_train/RESULTS.md').split('\n')[0] ?? '', /neural9-morph/i);
 console.log('Whole-song take and network names passed');

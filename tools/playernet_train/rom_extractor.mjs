@@ -238,52 +238,57 @@ function extractZoneFrames(pcm, startOff, endOff, sr, f0, maxFrames = 32) {
 }
 
 // Use the actual loop for short cycles (some GM synth zones are under 100 samples).
+/** @typedef {{ group: string; root: number; rate: number; offset: number; len: number; loop?: readonly [number, number] | number[] }} RomZone */
+/** @param {string} source @param {number} prog @param {RomZone} z @param {Int16Array} pcm @param {boolean} test */
 function trajectory(source, prog, z, pcm, test) {
   const len = Math.max(z.len, 32 * z.rate / 100 + FFT_N);
   if (z.loop && z.len < len) {
-    const [a, b] = z.loop;
+    const [a = 0, b = 0] = z.loop;
     if (!(0 <= a && a < b && b <= z.len)) throw Error(z.group);
     const looped = new Int16Array(len);
-    for (let i = 0; i < len; i++) looped[i] = pcm[i < b ? i : a + (i - a) % (b - a)];
+    for (let i = 0; i < len; i++) looped[i] = pcm[i < b ? i : a + (i - a) % (b - a)] ?? 0;
     pcm = looped;
   }
   const fam = prog >> 3;
   const f0 = 440 * 2 ** ((z.root - 69) / 12);
   const frames = extractZoneFrames(pcm, 0, pcm.length, z.rate, f0);
   if (!frames) throw Error('Silent zone: ' + z.group);
-  return { source, prog, fam, midi: z.root, body: FAMILY_BODY[fam], frames, test };
+  return { source, prog, fam, midi: z.root, body: FAMILY_BODY[fam] ?? 0, frames, test };
 }
 
+/** @param {string} rootDir @param {{ gm: { testOffsets: readonly number[]; effectTestSemitones: readonly number[] }; pcm: { groups: Record<number, string> } }} sources */
 export function extractGmRealTrajectories(rootDir, sources) {
+  /** @param {string} file */
   const ui = file => path.join(rootDir, 'ui', file);
-  const json = file => JSON.parse(fs.readFileSync(ui(file)));
+  /** @param {string} file */
+  const json = file => JSON.parse(fs.readFileSync(ui(file), 'utf8'));
   const gm = json('cards/gm.json'), bytes = fs.readFileSync(ui('cards/gm.bin'));
   const samples = json('samples.json'), pcm = readPcm16(ui('samples.wav'));
   const out = [];
   for (const {p, group} of gm.programs) {
     const held = new Set();
-    for (const z of gm.samples.filter(z => z.group === group)) {
+    for (const z of gm.samples.filter((/** @type {RomZone} */ z) => z.group === group)) {
       const test = sources.gm.testOffsets.includes(z.offset);
       if (test) held.add(z.root);
       const raw = bytes.subarray(z.offset, z.offset + z.len);
-      const decoded = Int16Array.from(raw, b => MULAW_I16[b]);
+      const decoded = Int16Array.from(raw, b => MULAW_I16[b] ?? 0);
       out.push(trajectory('gm', p, z, decoded, test));
       // The effects have a single take. Reserve shifted copies for evaluation.
       if (!test && p >= 120) {
         for (const shift of sources.gm.effectTestSemitones) {
-          if (gm.samples.some(other => other.group === group && other.root === z.root+shift)) continue;
+          if (gm.samples.some((/** @type {RomZone} */ other) => other.group === group && other.root === z.root+shift)) continue;
           const ratio = 2 ** (shift/12);
           const pitched = Int16Array.from({length:Math.floor((z.len-1)/ratio)}, (_,i) => {
             const j = Math.floor(i*ratio);
-            return decoded[j]+(i*ratio-j)*(decoded[j+1]-decoded[j]);
+            return (decoded[j] ?? 0)+(i*ratio-j)*((decoded[j+1] ?? 0)-(decoded[j] ?? 0));
           });
           const shifted = trajectory('gm', p, {...z, root:z.root+shift, len:pitched.length,
-            loop:z.loop?.map(x => Math.min(pitched.length, Math.floor(x/ratio)))}, pitched, true);
+            loop:z.loop?.map((/** @type {number} */ x) => Math.min(pitched.length, Math.floor(x/ratio)))}, pitched, true);
           out.push(shifted);
         }
       }
     }
-    for (const z of samples.filter(z => z.group === sources.pcm.groups[p])) {
+    for (const z of samples.filter((/** @type {RomZone} */ z) => z.group === sources.pcm.groups[p])) {
       if (!held.has(z.root))
         out.push(trajectory('pcm', p, z, pcm.subarray(z.offset, z.offset + z.len), false));
     }
@@ -293,23 +298,25 @@ export function extractGmRealTrajectories(rootDir, sources) {
   const vowels = extractVocalSetRealData(rootDir);
   for (const note of out) {
     if (note.test || ![52, 53].includes(note.prog)) continue;
-    const choices = vowels.filter(v => v.vow === (note.prog === 52 ? 2 : 4));
+    const choices = vowels.filter((/** @type {{ vow: number; midi: number; hBandDb: Float64Array }} */ v) => v.vow === (note.prog === 52 ? 2 : 4));
+    /** @param {{ midi: number }} v */
     const distance = v => Math.abs(v.midi - note.midi);
     const nearest = choices.sort((a,b) => distance(a)-distance(b)).slice(0, 5);
     note.frames.forEach((fr, t) => {
       for (let b = 0; b < 16; b++) {
-        const mean = nearest.reduce((s,v) => s + v.hBandDb[b], 0) / nearest.length;
-        fr.hBandDb[b] += .25 * Math.min(1, t/10) * (mean - fr.hBandDb[b]);
+        const mean = nearest.reduce((s,v) => s + (v.hBandDb[b] ?? 0), 0) / nearest.length;
+        fr.hBandDb[b] = (fr.hBandDb[b] ?? 0) + .25 * Math.min(1, t/10) * (mean - (fr.hBandDb[b] ?? 0));
       }
     });
   }
   return out;
 }
 
+/** @param {string} rootDir */
 function extractVocalSetRealData(rootDir) {
   const tablesJson = JSON.parse(fs.readFileSync(path.join(rootDir, 'ui/tables.json'), 'utf8'));
   const tPcm = readPcm16(path.join(rootDir, 'ui/tables.wav'));
-  const sung = tablesJson.find(x => x.name === 'SUNG VOWEL CUBE');
+  const sung = tablesJson.find((/** @type {{ name?: string }} */ x) => x.name === 'SUNG VOWEL CUBE');
   if (!sung) throw new Error('SUNG VOWEL CUBE not found in ui/tables.json');
 
   // Exact SUNG VOWEL CUBE axes from Speech.cpp & Phonemes.cpp:

@@ -137,15 +137,19 @@ test('3. CommandKit native engine, explore, help, rehearse, and S88C adapter', a
       { id: 'transport.play', label: 'Play', tip: 'Start playback', keys: ['Space'], words: ['start'] },
       { id: 'transport.stop', label: 'Stop', tip: 'Stop playback', needs: () => ['transport.play', {}] },
     ],
+    /** @param {string} id */
     info: id => ({
       family: 'transport',
       label: id === 'transport.play' ? 'Play' : 'Stop',
       tip: id === 'transport.play' ? 'Start playback' : 'Stop playback',
       args: [],
     }),
+    /** @param {string} id */
     can: id => (id === 'transport.play' ? !mockState.playing : mockState.playing),
+    /** @param {string} id */
     whyNot: id => (id === 'transport.stop' ? 'Nothing is playing' : 'Already playing'),
     ctx: () => ({ playing: mockState.playing }),
+    /** @param {string} id */
     needsOf: id => (id === 'transport.stop' ? [['transport.play', {}]] : []),
   };
   const adapted = CommandKit.createS88CommandAdapter(mockS88C);
@@ -286,6 +290,7 @@ test('8. EffectKit catalogs 10 labs, async loads faces, and proves defineEffectL
 test('9. ModKit evaluates LFOs/lanes and passes bounded explore() on createModPart', () => {
   assert.equal(ModKit.evaluateLfo({ shape: 0, uni: false }, 0.25), 1);
   assert.ok(Math.abs(ModKit.evaluateLfo({ shape: 0, uni: true }, 0.75)) < 1e-12);
+  /** @type {readonly import('../kits/mod-kit/index.mjs').LanePoint[]} */
   const lanePts = [
     { bar: 0, val: 0, to: 'LINEAR' },
     { bar: 4, val: 100, to: 'HOLD' },
@@ -350,6 +355,7 @@ test('10. SPLKit createSplHost, compileSplStudioToAtlas, and async loadSplSpec',
 // 11. VideoKit
 test('11. VideoKit exports 10 VIDEO_MODES and createVideoEngine facade', async () => {
   assert.equal(VideoKit.VIDEO_MODES.length, 10);
+  /** @type {unknown[][]} */
   const calls = [];
   const ve = VideoKit.createVideoEngine({
     call: async (cmd, ...args) => {
@@ -448,6 +454,7 @@ test('13. ControlKit bindControl syncs value, dispatches, shows refusal tooltip,
 
 // 14. RoomKit (real library.json refs, Quartet slots, zero-warning executable SPL)
 test('14. RoomKit acoustics, consoles/mics/library, 6 verified studio templates, zero-warning SPL, and explore()', async () => {
+  /** @type {import('../kits/room-kit/index.mjs').HallAcousticsInput} */
   const hall = { width: 12, depth: 18, height: 8, material: 'WOOD', mic: [0, 2, 3], near: 6 };
   const ac = RoomKit.seatAcoustics(hall, [2, 6, 1.2]);
   assert.ok(ac.r > 0 && Number.isFinite(ac.wet) && ac.pan >= -100 && ac.pan <= 100);
@@ -583,7 +590,7 @@ test('17. VerifyKit verifies commands, theme, real 48 kHz WASM audio with deltaR
       },
     );
     assert.equal(audioRes.ok, true, JSON.stringify(audioRes.issues));
-    assert.ok(audioRes.deltaRms > 0, `expected non-zero deltaRms after mutation, got ${audioRes.deltaRms}`);
+    assert.ok(audioRes.deltaRms !== null && audioRes.deltaRms > 0, `expected non-zero deltaRms after mutation, got ${audioRes.deltaRms}`);
   } finally {
     host.dispose();
   }
@@ -646,6 +653,7 @@ async function loadChromium() {
 // 18. Real headless Chromium zero-build browser ESM verification
 test('18. real headless Chromium imports /kits/index.mjs with zero errors and working fetch/DOM bindings', async t => {
   const { chromium, executablePath } = await loadChromium();
+  /** @type {Record<string, string>} */
   const mime = {
     '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8',

@@ -982,7 +982,7 @@ interface HudDeskControl extends RoomHudControl {
 interface HudDeskPanel {
   pose?: { y: number; z: number; roll: number };
   words: ReadonlyArray<readonly [string, ...unknown[]]>;
-  strips?: ReadonlyArray<{ controls: readonly HudDeskControl[] }>;
+  strips?: ReadonlyArray<{ x: number; at: { t: number; g?: number | null }; controls: readonly HudDeskControl[] }>;
   controls: readonly HudDeskControl[];
 }
 
@@ -1176,6 +1176,7 @@ interface HudMakeOptions {
   where?: () => string;
   onBack?: () => void;
   onLook?: (data: { at?: string; slot?: number | null }) => void;
+  onLock?: (data: { on?: boolean; slot?: number | null; pan?: number }) => void;
   onModal?: (modal: boolean) => void;
   isPlaying?: () => boolean;
   isRecording?: () => boolean;

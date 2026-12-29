@@ -97,23 +97,23 @@ import type { Part } from '../../ui/lib/command-graph/index.js';
 export type PartChecks<S extends object> = Readonly<Record<string, (state: S) => string | boolean | void>>;
 
 /** A part definition with state and commands guaranteed present. */
-export type DefinedPart<S extends object> = Part<S> & {
+export type DefinedPart<S extends object, N extends string = string> = Part<S, N> & {
   state: S;
-  commands: NonNullable<Part<S>['commands']>;
+  commands: NonNullable<Part<S, N>['commands']>;
   readonly checks?: PartChecks<S>;
 };
 
 /** Create a stateless part with an empty state object and commands map. A blank or missing name throws KitTypeError. */
-export declare function definePart(
-  spec: Omit<Part<Record<string, never>>, 'state'> & {
+export declare function definePart<const N extends string = string>(
+  spec: Omit<Part<Record<string, never>, N>, 'state'> & {
     readonly state?: undefined;
     readonly checks?: PartChecks<Record<string, never>>;
   }
-): DefinedPart<Record<string, never>>;
+): DefinedPart<Record<string, never>, N>;
 /** Create a stateful part with verified initial state and commands map. A blank or missing name throws KitTypeError. */
-export declare function definePart<S extends object>(
-  spec: Part<S> & {
+export declare function definePart<S extends object, const N extends string = string>(
+  spec: Part<S, N> & {
     readonly state: S;
     readonly checks?: PartChecks<S>;
   }
-): DefinedPart<S>;
+): DefinedPart<S, N>;

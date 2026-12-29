@@ -43,6 +43,7 @@ const pitches = o => {
   return carry((o.cents ?? []).map((c, i) => [names ? (names[i] ?? String(i)) : Math.round(c) + 'ct', cents(c)]), o.period);
 };
 
+/** @type {Record<string, RawDroneTuning>} */
 // <spl tunings> made by tools/content.mjs from ui/spl/rooms/tunings.spl: change it there
 const TUNINGS = {
   just: { name: 'JUST', get about() { return msg('tuning-about-just'); }, group: 'Whole-number ratios', whole: '1/4 1/2 3/4 7/8 1 16/15 9/8 6/5 5/4 4/3 45/32 3/2 8/5 5/3 7/4 15/8 2 9/4 5/2 3 7/2 4 5 6 7 8', tries: [['ROOT AND FIFTH', '1 3/2 1/2 2', 'The oldest drone there is'], ['MAJOR', '1 5/4 3/2 1/2', '4:5:6. Every note is a harmonic of one low note'], ['MINOR', '1 6/5 3/2 1/2', '10:12:15'], ['SEVENTH', '1 5/4 3/2 7/4', '4:5:6:7. The seventh sits still, 31 cents under the piano\'s']] },

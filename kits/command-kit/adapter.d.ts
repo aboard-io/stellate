@@ -1,4 +1,4 @@
-import type { Asked, HelpSource, Json } from '../../ui/lib/command-graph/index.js';
+import type { Asked, Context, HelpSource, Json } from '../../ui/lib/command-graph/index.js';
 
 /** Callback invoked when a command runs through the adapted registry. */
 export type CommandHeardListener = (event: Asked) => void;
@@ -57,7 +57,7 @@ export interface S88CommandAdapterOptions {
 /** HelpSource backed by a live S88C registry. Call close() to release listeners. */
 export interface S88CommandAdapter extends HelpSource {
   refresh(): void;
-  context(): unknown;
+  context(part?: string): Context;
   heard(fn: CommandHeardListener): () => void;
   close(): void;
 }

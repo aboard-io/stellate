@@ -45,6 +45,7 @@ const patches = jobs.filter(j => /^patches:/.test(j.id) && j.sort === 'note').fi
 const changes = {
   'softer by half': p => { p.level = (p.level ?? 100) * 0.5; },
   'its filter a little lower': p => { p.cut = Math.max(20, (p.cut ?? 127) - 8); },
+  /** @param {{ instrument?: unknown, ops: { env?: { r: number } }[] }} p @param {{ song: { tracks: [{ patterns: [{ notes: [{ l: number }] }] }] } }} j */
   'longer release or hold': (p, j) => {
     // Native instruments own their decay. Delay key-up instead.
     if (p.instrument) {

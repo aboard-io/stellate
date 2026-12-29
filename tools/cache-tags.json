@@ -4,8 +4,8 @@
     "hash": "ac9f409cd39f51c4"
   },
   "fit-guess.js": {
-    "tag": "3",
-    "hash": "750b879f26c2cf11"
+    "tag": "4",
+    "hash": "eb4f03bf996264e9"
   },
   "fit-notes.js": {
     "tag": "3",
@@ -17,11 +17,11 @@
   },
   "fit-search.js": {
     "tag": "6",
-    "hash": "622e942bd901fb2b"
+    "hash": "508b07c006bd6396"
   },
   "fit-worker.js": {
-    "tag": "8",
-    "hash": "58daa4946652200f",
+    "tag": "9",
+    "hash": "c75e37a85606f1af",
     "references": "9f031626eb97504e"
   },
   "s88fit.js": {
@@ -41,7 +41,7 @@
     "hash": "f38b7697a6e6466f"
   },
   "worklet.js": {
-    "tag": "29",
-    "hash": "51ddc62299c4e707"
+    "tag": "30",
+    "hash": "d2e555cf8c38a941"
   }
 }

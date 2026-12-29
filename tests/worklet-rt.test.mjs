@@ -135,8 +135,9 @@ for (const numbers of [false, true]) test(`a late turn cannot send waking status
 });
 
 test('a release cannot overtake a held MIDI attack while the last sample loads', async () => {
-  const engine = silent(), events = [];
-  engine._s88_midi = (_, status) => events.push(status);
+  /** @type {number[]} */
+  const events = [];
+  const engine = { ...silent(), _s88_midi: /** @param {number} _ @param {number} status */ (_, status) => events.push(status) };
   let wanted = [[1, 'cards/neural9-morph.bin', 0, 0], [2, 'samples', 0, 4]];
   const w = await worklet({ engine, pieces: () => ({
     need: () => wanted.splice(0), put: () => true, done: () => true,
@@ -154,8 +155,9 @@ test('a release cannot overtake a held MIDI attack while the last sample loads',
 });
 
 test('two fast taps each have a sounding interval after a delayed card', async () => {
-  const engine = silent(), events = [];
-  engine._s88_midi = (_, status, key, vel) => events.push([status, key, vel]);
+  /** @type {[number, number, number][]} */
+  const events = [];
+  const engine = { ...silent(), _s88_midi: /** @param {number} _ @param {number} status @param {number} key @param {number} vel */ (_, status, key, vel) => events.push([status, key, vel]) };
   const wanted = [[1, 'cards/neural9-morph.bin', 0, 0]];
   const w = await worklet({ engine, pieces: () => ({
     need: () => wanted.splice(0), put: () => true, done: () => true
@@ -178,6 +180,7 @@ test('restore and GM changes reject the old performance even with the same pendi
     const card = [1,'cards/neural9-morph.bin',0,0];
     let first = true;
     const w = await worklet({engine, pieces: () => ({
+      /** @param {boolean} [refresh] */
       need(refresh) {
         const list = first || refresh ? [card] : [];
         first = false;

@@ -19,26 +19,30 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ys = yardstick();
 
 let checks = 0, failed = 0;
+/** @param {unknown} cond @param {string} msg */
 function ok(cond, msg) {
   ++checks;
   if (!cond) { ++failed; console.error('FAIL:', msg); }
 }
 
+/** @param {ReturnType<typeof repoLinks.all>} linksObj @param {string} fromId @param {string} toId @param {string} [kind] */
 function hasEdge(linksObj, fromId, toId, kind) {
   const fi = linksObj.ids.indexOf(fromId);
   const ti = linksObj.ids.indexOf(toId);
   if (fi < 0 || ti < 0) return false;
   for (let e = 0; e < linksObj.from.length; ++e) {
-    if (linksObj.from[e] === fi && linksObj.to[e] === ti && (!kind || linksObj.kinds[linksObj.kind[e]] === kind)) return true;
+    if (linksObj.from[e] === fi && linksObj.to[e] === ti && (!kind || linksObj.kinds[linksObj.kind[e] ?? -1] === kind)) return true;
   }
   return false;
 }
 
+/** @param {Array<{ points: Array<[number, number]> }>} routes @param {Array<{ x: number, y: number, w: number, h: number }>} nameRects */
 function countNameCrossings(routes, nameRects) {
   let hits = 0;
   for (const r of routes) {
     for (let j = 0; j + 1 < r.points.length; ++j) {
       const a = r.points[j], b = r.points[j + 1];
+      if (!a || !b) continue;
       for (const nr of nameRects) if (LinksLib.segHitsRect(a[0], a[1], b[0], b[1], nr, 0)) ++hits;
     }
   }
@@ -58,9 +62,9 @@ for (const k of ['import', 'script', 'package', 'global', 'include', 'cmake', 'c
 }
 
 let badId = 0, selfLoop = 0, symbolTargets = 0;
-for (let i = 0; i < repoAll.ids.length; ++i) {
-  if (!repoIdx.nodes.has(repoAll.ids[i])) ++badId;
-  if (repoAll.ids[i].startsWith('s:')) ++symbolTargets;
+for (const id of repoAll.ids) {
+  if (!repoIdx.nodes.has(id)) ++badId;
+  if (id.startsWith('s:')) ++symbolTargets;
 }
 for (let e = 0; e < repoAll.from.length; ++e) if (repoAll.from[e] === repoAll.to[e]) ++selfLoop;
 ok(badId === 0 && selfLoop === 0, `all endpoints valid and zero self-loops (bad=${badId}, self=${selfLoop})`);
@@ -89,7 +93,7 @@ for (const rel of ['ui/lib/atlas/math.js', 'ui/os/core/commands.js', 'ui/model.j
 const prodNodes = [...repoIdx.nodes.values()].filter(n => n.kind === 'product');
 const prodModules = prodNodes.map(n => ({ id: n.id, size: n.size }));
 const prodLinks = repoLinks.between();
-const realBetween = LinksLib.between(prodLinks, prodModules);
+LinksLib.between(prodLinks, prodModules);
 const realMatrix = LinksLib.matrix(prodLinks, prodModules);
 ok(realMatrix.order.length === prodModules.length, 'matrix covers all Stellate products');
 ok(realMatrix.belowWeight + realMatrix.aboveWeight === realMatrix.totalWeight, 'matrix weight accounting exact');
@@ -97,14 +101,15 @@ ok(realMatrix.belowWeight > realMatrix.aboveWeight, 'matrix puts majority of Ste
 
 {
   const rootChunk = repoIdx.chunk('system');
+  if (!rootChunk) throw new Error('missing system chunk');
   const win = { w: 1280, h: 720 };
   const view = A.hold({ x: 0, y: 0, w: 1, h: 1 / rootChunk.aspect }, win, { share: 0.94 });
   const prodRects = new Map();
   const prodNameRects = [];
   for (let i = 1; i < rootChunk.ids.length; ++i) {
     const id = rootChunk.ids[i];
-    if (!id.startsWith('p:')) continue;
-    const r = { x: rootChunk.rects[4 * i], y: rootChunk.rects[4 * i + 1] / rootChunk.aspect, w: rootChunk.rects[4 * i + 2], h: rootChunk.rects[4 * i + 3] / rootChunk.aspect };
+    if (!id || !id.startsWith('p:')) continue;
+    const r = { x: rootChunk.rects[4 * i] ?? 0, y: (rootChunk.rects[4 * i + 1] ?? 0) / rootChunk.aspect, w: rootChunk.rects[4 * i + 2] ?? 0, h: (rootChunk.rects[4 * i + 3] ?? 0) / rootChunk.aspect };
     const sr = A.place(view, r);
     const nr = { x: sr.x + 0.08 * sr.w, y: sr.y + 0.14 * sr.h, w: 0.84 * sr.w, h: 0.72 * sr.h };
     prodRects.set(id, { ...sr, nameRect: nr });
@@ -112,7 +117,9 @@ ok(realMatrix.belowWeight > realMatrix.aboveWeight, 'matrix puts majority of Ste
   }
   const parentMap = new Map();
   for (const n of repoIdx.nodes.values()) if (n.parent) parentMap.set(n.id, n.parent.id);
-  const rolled = LinksLib.roll(repoLinks.forNode('p:studio'), prodRects, 'p:studio', { parentOf: parentMap });
+  const studioLinks = repoLinks.forNode('p:studio');
+  if (!studioLinks) throw new Error('missing studio links');
+  const rolled = LinksLib.roll(studioLinks, prodRects, 'p:studio', { parentOf: parentMap });
   const routed = LinksLib.route(rolled, prodRects, win, { chosen: 'p:studio', names: prodNameRects, view });
   ok(routed.length > 0 && countNameCrossings(routed, prodNameRects) === 0, 'zero name crossings on Stellate product map');
 }

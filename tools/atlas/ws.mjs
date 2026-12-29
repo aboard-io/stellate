@@ -112,7 +112,7 @@ export function encodeFrame(opcode, payloadBuf, opts = {}) {
     key.copy(out, off, 0, 4);
     off += 4;
     for (let i = 0; i < len; ++i) {
-      out[off + i] = /** @type {number} */ (data[i]) ^ /** @type {number} */ (key[i & 3]);
+      out[off + i] = (data[i] ?? 0) ^ (key[i & 3] ?? 0);
     }
   } else {
     data.copy(out, off);
@@ -391,7 +391,7 @@ export function attachWebSocket(socket, head, opts = {}) {
       const payload = Buffer.allocUnsafe(len);
       const dataStart = off + 4;
       for (let i = 0; i < len; ++i) {
-        payload[i] = /** @type {number} */ (buf[dataStart + i]) ^ /** @type {number} */ (mask[i & 3]);
+        payload[i] = (buf[dataStart + i] ?? 0) ^ (mask[i & 3] ?? 0);
       }
       buf = buf.subarray(dataStart + len);
 

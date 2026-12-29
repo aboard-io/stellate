@@ -244,7 +244,7 @@ function mount(el, host) {
 
   const viewRange = () => [clamp(Math.floor(Math.max(0, view.x) / 16) * 16, 0, long()), clamp(Math.ceil(Math.min(long(), Math.max(0, view.x) + across()) / 16) * 16, 16, long())];
   function clearMenu(at) {
-    const hasInk = ink().strokes.length > 0, can = a => C.can('chalk.remove', a);
+    const hasInk = ink().strokes.length > 0, can = (/** @type {CommandArgs} */ a) => C.can('chalk.remove', a);
     const [va, vb] = viewRange();
     const items = [];
     if (paperOverlay && paperOverlay.t >= 0) {

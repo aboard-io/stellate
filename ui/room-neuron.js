@@ -76,7 +76,7 @@ window.S88Rooms.made.neuron = async (el, g) => {
       return g.nice(model ? model.name.replace(/^Model /, '') : msg('neuron-physical-model'));
     }
     const voice = meta && (meta.n9CoreVoices[c] || []).find(x => x.prog === prog);
-    return g.nice(voice ? voice.name : ENGINE[c].replace(/s$/, ''));
+    return g.nice(voice ? voice.name : (ENGINE[c] || '').replace(/s$/, ''));
   };
   /** what a neural voice's two sounds are called: a recording and a wave cube by their own names */
   const its = n => [[n.coreA, n.program, n.pcmA], [n.coreB, n.morphTarget, n.pcmB]].map(([c, prog, pcm]) => pcm >= 0 ? g.nice(((M.samples || [])[pcm] || { name: msg('neuron-a-recording') }).name) : c === 11 ? g.nice(M.TABLE_ROM[n.cubeIdx || 0].name) : core(c, prog));
@@ -272,15 +272,16 @@ window.S88Rooms.made.neuron = async (el, g) => {
         group: msg('wave-family-' + Lib.waveGroup(s.name, s.cat).toLowerCase()) })), s => s.group), layers: by(all.filter(i => i.kind === 'ops').map(i => { const x = Lib.named(ops, i.name); return x && x.op ? { name: i.name, group: i.group, about: i.about, op: x.op } : null; }).filter(Boolean), i => i.group) };
   }
   const cook = r => window.S88Browse.recipeOp(r);
+  let putNow = 0;
   async function put(x) {
-    const T = t(), i = slot, had = i >= 0 && on(i) ? op(i) : null, cubed = had && had.type === 'TABLE', now = performance.now(); let o; put.now = now;
+    const T = t(), i = slot, had = i >= 0 && on(i) ? op(i) : null, cubed = had && had.type === 'TABLE', now = performance.now(); let o; putNow = now;
     try { if (part && had) { const n = neural(had), its = { core: x.r.ca, prog: x.r.pa, cube: x.r.cube, pcm: x.r.pcm }, A9 = { core: n.pcmA >= 0 ? 9 : n.coreA, prog: n.program, cube: n.cubeIdx, pcm: n.pcmA }, B9 = { core: n.pcmB >= 0 ? 9 : n.coreB, prog: n.morphTarget, cube: n.cubeIdx, pcm: n.pcmB }; o = { ...had, inst: part === 'first' ? await window.S88SplBridge.neural9Of(its, B9) : await window.S88SplBridge.neural9Of(A9, its), pos: part === 'second' && !(had.pos > 0) ? 64 : had.pos }; } else o = x.r ? await cook(x.r) : x.table ? M.op({ ...(cubed ? had : { type: 'TABLE', level: 100, pos: 64, posY: 64, posZ: 64, env: had && had.env || { a: 8, d: 900, s: 80, r: 350 } }), table: x.table }) : M.op(O.clone(x.op)); } catch (e) { return g.say(msg('neuron-that-did-not-load', { error: e.message })); }
-    if (gone || t() !== T || put.now !== now) return; // (another was pressed while this one was made)
+    if (gone || t() !== T || putNow !== now) return; // (another was pressed while this one was made)
     if (i < 0) { k = 0; if (!act('sound.put', { sound: { patch: M.patch({ name: x.name.slice(0, 24), algo: 11, cut: 127, ops: [o] }) } })) return; } else { o.level = had ? had.level : Math.min(o.level, 80); k = i; if (!act('sound.voice', { k: i, op: o })) return; }
     if (!g.playing()) {
       if (M.flush) await M.flush();
       await window.S88Web?.settled?.();
-      if (!gone && t() === T && put.now === now && !g.playing()) g.heard(T, drum() ? pad() : g.homeNote(tr()), 100, 800);
+      if (!gone && t() === T && putNow === now && !g.playing()) g.heard(T, drum() ? pad() : g.homeNote(tr()), 100, 800);
     }
   }
   const tile = (label, is, go, about) => h('button', { type: 'button', class: 'pl-b', 'aria-pressed': String(!!is), title: about || null, onclick: go }, h('span', null, label)), set = (name, l) => h('section', { class: 'nv-set', role: 'group', 'aria-label': name }, h('h4', null, name), h('div', null, l)), done = () => h('button', { type: 'button', class: 'pl-b', 'data-k': 'done', onclick: close }, msg('app-done'));

@@ -95,7 +95,9 @@ test('15 Undo drops the selected pattern note before repainting',()=>{
 });
 test('a cold export gathers cards from both slots, nested pads and program changes', async () => {
   const b=backend();
+  /** @param {{ coreA: number, coreB: number, program?: number, morphTarget?: number }} set */
   const graph=set=>({parts:[{kind:'ddsp',set}]});
+  /** @param {object} inst */
   const built=inst=>({type:'BUILT',inst});
   const song={tracks:[{
     ids:[3],
@@ -104,9 +106,9 @@ test('a cold export gathers cards from both slots, nested pads and program chang
     sounds:[{patch:{ops:[{...built(graph({coreA:7,coreB:7})),engine:4}]}}]
   }]};
   const {cards}=await b.exportRoms(song);
-  assert.deepEqual(cards.map(c=>c.name).sort(),['neural9-morph','singer-3','vox-ml']);
-  assert.ok(cards.every(c=>c.blob.size===4));
+  assert.deepEqual(cards.map(/** @param {{ name: string }} c */ c=>c.name).sort(),['neural9-morph','singer-3','vox-ml']);
+  assert.ok(cards.every(/** @param {{ blob: { size: number } }} c */ c=>c.blob.size===4));
   assert.equal(b.count(),3);
-  const {cards:plain}=await b.exportRoms({tracks:[{ids:[],patch:song.tracks[0].patch}]});
+  const {cards:plain}=await b.exportRoms({tracks:[{ids:[],patch:song.tracks[0]?.patch}]});
   assert.deepEqual(plain,[]);
 });

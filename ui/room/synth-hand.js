@@ -109,7 +109,14 @@ function make(o) {
     return cmd;
   }
   return {
+    /** @param {TableVec2} xy */
     hitAt: (xy, touch = false) => under(xy, touch),
+    /**
+     * @param {{ kind?: string, min: number, max: number, def: number, step?: number, choices?: number[], args?: { slot?: number } }} p
+     * @param {number} delta
+     * @param {TableVec2} xy
+     * @param {string} [mergeId]
+     */
     adjust(p,delta,xy,mergeId) {
       const value = reading(p), tap = p.kind === 'switch';
       const g = { p,tap,value,slot:p.args?.slot,id:mergeId || ('key'+(++count)) };
@@ -117,7 +124,7 @@ function make(o) {
       if (!tap) {
         const step = p.step || 1;
         next = !delta ? p.def : delta === 100 ? p.max : delta === -100 ? p.min :
-          p.choices ? p.choices[clamp(p.choices.indexOf(value)+Math.sign(delta),0,p.choices.length-1)] :
+          p.choices ? (p.choices[clamp(p.choices.indexOf(value)+Math.sign(delta),0,p.choices.length-1)] ?? value) :
           value + (Math.abs(delta) === 1 ? step*delta : Math.sign(delta)*Math.max(step,(p.max-p.min)*Math.abs(delta)/100));
       }
       put(g,next);

@@ -13,7 +13,7 @@ const files = execFileSync('git', ['ls-files', '-z', '--recurse-submodules'], { 
 /** @type {Count} */ const told = new Map();
 for (const f of files) {
   const at = path.join(root, f);
-  /** @type {fs.Stats} */ let s;
+  /** @type {import('node:fs').Stats} */ let s;
   try { s = fs.lstatSync(at); } catch { continue; }
   if (!s.isFile() || !s.size || s.size > 2e6) continue;
   const text = fs.readFileSync(at, 'utf8');

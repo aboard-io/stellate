@@ -63,13 +63,13 @@ function candidates(output, uid, now, self) {
   const list = [];
   const row = /^\s*(\d+)\s+(\d+)\s+(\w{3} \w{3} +\d+ \d\d:\d\d:\d\d \d{4})\s+(\S+)\s+(\S+)\s+(.+)$/;
   for (const line of output.split('\n')) {
-    const m = /** @type {[all: string, uid: string, pid: string, start: string, state: string, comm: string, args: string] | null} */ (row.exec(line));
-    if (!m || +m[1] !== uid || +m[2] === self || m[4].startsWith('Z')) continue;
-    const at = Date.parse(m[3] + ' GMT');
+    const [, mUid, mPid, mStart, mState, mComm, mArgs] = row.exec(line) || [];
+    if (!mUid || !mPid || !mStart || !mState || !mComm || !mArgs || +mUid !== uid || +mPid === self || mState.startsWith('Z')) continue;
+    const at = Date.parse(mStart + ' GMT');
     // lstart rounds down to a second. Even the latest possible start must qualify.
     if (!(now - at >= 4000)) continue;
-    const item = entry(m[5], m[6]);
-    if (item) list.push({ ...item, pid: +m[2], at, key: m[2] + '/' + at });
+    const item = entry(mComm, mArgs);
+    if (item) list.push({ ...item, pid: +mPid, at, key: mPid + '/' + at });
   }
   return list;
 }

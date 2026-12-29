@@ -96,7 +96,9 @@ export function indexTree(spec) {
   const pathOf = (/** @type {string} */ id) => {
     const n = nodes.get(id);
     /** @type {string[]} */ const way = [];
-    for (let c = /** @type {string | null | undefined} */ (n && (n.ownChunkId || n.chunkId)); c; c = chunkParent.get(c)) way.unshift(c);
+    /** @type {string | null | undefined} */
+    let c = n && (n.ownChunkId || n.chunkId);
+    for (; c; c = chunkParent.get(c)) way.unshift(c);
     return way.length ? way : null;
   };
 
@@ -158,7 +160,7 @@ function joined(nodes, joins) {
       : a.to > b.to ? 1 : 0);
     const ids = [...new Set(sorted.flatMap(j => [j.from, j.to]))],
       kinds = [...new Set(sorted.map(j => j.kind))], place = new Map(ids.map((id, i) => [id, i]));
-    const at = (/** @type {string} */ id) => /** @type {number} */ (place.get(id));
+    const at = (/** @type {string} */ id) => place.get(id) ?? 0;
     return {
       v: 1, rev, ids, kinds, from: sorted.map(j => at(j.from)), to: sorted.map(j => at(j.to)),
         n: sorted.map(j => j.n || 1),

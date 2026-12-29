@@ -55,7 +55,9 @@ export function parseAnswers(input, target) {
       /** @type {unknown} */
       const value = JSON.parse(row);
       const said = named(value) ? value : {};
-      const { id, action, text, diff } = /** @type {Raw<{ id: string, action: string, text: string, diff: string }>} */ (said);
+      /** @type {Raw<{ id: string, action: string, text: string, diff: string }>} */
+      const fields = said;
+      const { id, action, text, diff } = fields;
       if (typeof id !== 'string' || !id) throw Error('Missing note id');
       const on = target(id);
       if (!on) throw Error('Unknown note or missing place');

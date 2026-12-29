@@ -282,7 +282,7 @@ function make(canvas) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(m.i), gl.STATIC_DRAW); gl.bindVertexArray(null); return { vao, n: m.i.length, drop() { gl.deleteVertexArray(vao); gl.deleteBuffer(b); gl.deleteBuffer(e); } }; };
   const texture = (w, h, fmt, type, inner, data, wrap, filter = gl.LINEAR) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, fmt, type, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
   const BINS = 1024, whole = new Uint8Array(BINS * 8);
-  /** @type {TapeRoomInternalState} */
+  /** @type {TapeRoomInternalState & { focusId: string, locked: boolean, fades: Map<string, { who: number, alpha: number }>, hideList: Float32Array, hideN: number }} */
   const S = { focusId: '', locked: false, fades: new Map(), hideList: new Float32Array(16), hideN: 0, table: null, path: null, now: null, at: 0, pos: 0, have: 0, sel: '', over: '', pads: [0, 0, 0, 0], straight: 0, view: { x: 0, y: 0, h: 0, d: 200, yaw: 0, pitch: 0.36 }, goal: null, follow: true, held: false, close: [0, 0, 0], slice: 0, turnAsk: 0, w: 0, h: 0, vp: null, eye: [0, 0, 0], spots: [], dust: [], lamp: [0, 0, 0, 0], turns: [], swings: [], still: false, tapeKey: '', sides: {}, moves: null, moved: null, movedAt: 0, movedIn: 50, hidden: new Set() };
   const barks = {}, logs = new Map(), pictures = new Set();
   /** a canvas as a picture that lies on a solid thing (material PRINT, solids[5]): { tex (null when the room was made anew: ask again), again(canvas), drop() } */
@@ -481,7 +481,10 @@ function make(canvas) {
     }
     return Number.isFinite(minX) ? { minX, maxX, minY, maxY, w: maxX - minX, h: maxY - minY } : null;
   };
-  /** keep the camera eye strictly inside the room's sealed walls & ceiling (no floor edge, no blue outside) */
+  /**
+   * keep the camera eye strictly inside the room's sealed walls & ceiling (no floor edge, no blue outside)
+   * @param {string | null} [motion]
+   */
   const insideRoom = (raw, extra = null, motion = null) => {
     if (!S.guests || !S.studio) return raw;
     syncBounds(extra);
@@ -497,6 +500,7 @@ function make(canvas) {
     const tallOff = tall() ? 0.1 : 0;
 
     const v = { ...raw, h: Math.max(0, raw.h || 0), d: Math.max(LEAST, raw.d) };
+    /** @returns {[number, number, number]} */
     const eyeOf = q => {
       const st = standing(q);
       return [q.x + st.eye[0], st.eye[1], q.y + st.eye[2]];
@@ -527,12 +531,13 @@ function make(canvas) {
         // If the look target lies inside the room, pull distance `d` in along the ray so E lands on the inner boundary
         if (v.x >= minX && v.x <= maxX && v.y >= minZ && v.y <= maxZ) {
           const f = frameOf(v);
+          const dx = f.dir[0] ?? 0, dy = f.dir[1] ?? 0, dz = f.dir[2] ?? 0;
           let lim = v.d;
-          if (f.dir[0] > 1e-4) lim = Math.min(lim, (maxX - v.x) / f.dir[0]);
-          else if (f.dir[0] < -1e-4) lim = Math.min(lim, (minX - v.x) / f.dir[0]);
-          if (f.dir[2] > 1e-4) lim = Math.min(lim, (maxZ - v.y) / f.dir[2]);
-          else if (f.dir[2] < -1e-4) lim = Math.min(lim, (minZ - v.y) / f.dir[2]);
-          if (f.dir[1] > 1e-4) lim = Math.min(lim, (maxY - EYE - v.h) / f.dir[1]);
+          if (dx > 1e-4) lim = Math.min(lim, (maxX - v.x) / dx);
+          else if (dx < -1e-4) lim = Math.min(lim, (minX - v.x) / dx);
+          if (dz > 1e-4) lim = Math.min(lim, (maxZ - v.y) / dz);
+          else if (dz < -1e-4) lim = Math.min(lim, (minZ - v.y) / dz);
+          if (dy > 1e-4) lim = Math.min(lim, (maxY - EYE - v.h) / dy);
           v.d = clamp(v.d, LEAST, Math.max(LEAST, lim));
           E = eyeOf(v);
         }
@@ -546,7 +551,7 @@ function make(canvas) {
     if (Safe && obstacles.length) {
       const prevE = S.shown && motion !== 'fly' ? eyeOf(S.view) : E;
       const res = Safe.resolveEye(prevE, E, obstacles, bounds, {
-        motion, focusId: S.focusId || S.sel || '', locked: S.locked,
+        ...(motion ? { motion } : {}), focusId: S.focusId || S.sel || '', locked: S.locked,
       });
       if (res.eye[0] !== E[0] || res.eye[1] !== E[1] || res.eye[2] !== E[2]) {
         if (motion === 'zoom' && !res.slid) {
@@ -577,11 +582,14 @@ function make(canvas) {
     }
     return v;
   };
-  /** Smoothly ease occluders standing between the camera eye and the chosen/locked thing out of sight. */
+  /** Smoothly ease occluders standing between the camera eye and the chosen/locked thing out of sight.
+   * @param {number} dt
+   */
   const updateFades = dt => {
     const Safe = root.S88RoomSafe;
     const targets = new Map();
     const obstacles = S.guests?.obstacles ? S.guests.obstacles() : [];
+    /** @param {string} id */
     const whoOf = id => {
       if (id[0] === 'g') return +id.slice(1);
       if (id[0] === 'm') return 100 + +id.slice(1);
@@ -600,10 +608,12 @@ function make(canvas) {
         for (const p of pts) { cx += p[0]; cy += p[1]; ch += p[2]; }
         cx /= pts.length; cy /= pts.length; ch /= pts.length;
         // Sample center + representative corners in world [x, height, y]
+        /** @type {[number, number, number][]} */
         const sample = [[cx, ch, cy]];
         const step = Math.max(1, Math.floor(pts.length / 8));
         for (let i = 0; i < pts.length && sample.length < 9; i += step) sample.push([pts[i][0], pts[i][2], pts[i][1]]);
         const st = standing(S.view);
+        /** @type {[number, number, number]} */
         const eyeW = [S.view.x + st.eye[0], st.eye[1], S.view.y + st.eye[2]];
         const occ = Safe.occludersBetween(eyeW, sample, chosenId, obstacles);
         for (const o of occ) {
@@ -646,8 +656,8 @@ function make(canvas) {
     const f = frameOf({ ...v, pitch: Math.max(v.pitch, 0.2) }), t = Math.tan(baseFov() / 2) * room, a = S.w / S.h, [pl, pt, pr, pb] = padsOverride || S.pads, free = (p, size) => Math.max(0.12, 1 - 2 * p / size);
     const fit = (axis, lo, hi) => { let A = -Infinity, B = -Infinity; for (const p of pts) { const q = [p[0], p[2], p[1]], r = dot(q, axis), z = dot(q, f.dir); A = Math.max(A, r + hi * z); B = Math.max(B, -r + lo * z); } return { A, B, lo, hi, z: (A + B) / (lo + hi) }; };
     const X = fit(f.right, t * a * free(pl, S.w), t * a * free(pr, S.w)), Y = fit(f.up, t * free(pb, S.h), t * free(pt, S.h)), z = Math.max(X.z, Y.z), mid = q => (q.A - q.hi * z + q.lo * z - q.B) / 2, r = mid(X), u = mid(Y);
-    const eye = [0, 1, 2].map(i => f.right[i] * r + f.up[i] * u + f.dir[i] * z), low = Math.min(...pts.map(p => p[2])), h = low > 6 ? low + 4 : 0, d = Math.max(LEAST, (eye[1] - EYE - h) / f.dir[1]); // (what is up in the air is looked at there)
-    return insideRoom({ ...v, lens: 1, pitch: Math.max(v.pitch, 0.2), h, x: eye[0] - f.dir[0] * d, y: eye[2] - f.dir[2] * d, d: clamp(d, LEAST, MOST) }, null, 'fly');
+    const eye = [0, 1, 2].map(i => (f.right[i] ?? 0) * r + (f.up[i] ?? 0) * u + (f.dir[i] ?? 0) * z), low = Math.min(...pts.map(p => p[2])), h = low > 6 ? low + 4 : 0, d = Math.max(LEAST, ((eye[1] ?? 0) - EYE - h) / (f.dir[1] ?? 0)); // (what is up in the air is looked at there)
+    return insideRoom({ ...v, lens: 1, pitch: Math.max(v.pitch, 0.2), h, x: (eye[0] ?? 0) - (f.dir[0] ?? 0) * d, y: (eye[2] ?? 0) - (f.dir[2] ?? 0) * d, d: clamp(d, LEAST, MOST) }, null, 'fly');
   };
   const LEAST = 9, MOST = 400000;
   /** what is chosen or under the pointer, if it is up in the air: a line down from it to the floor */
@@ -661,7 +671,10 @@ function make(canvas) {
   const allOf = () => { syncBounds(); return holding(everything(), S.goal || S.view); };
   /** the whole, from the side that shows it largest */
   const best = () => { syncBounds(); const pts = everything(), k = clamp((S.path.length - 700) / 5000, 0, 1), v = { ...S.view, pitch: Math.max(0.42 + 0.4 * k, guests().some(g => g.pts) ? 0.8 : 0, ...guests().map(g => g.steep || 0)) }; /* (a long loop is seen more from above, and wheels that lie flat) */ const sits = guests().find(g => g.sits != null), front = guests().some(g => g.front); if (sits && sits.down != null) v.pitch = sits.down; let b = holding(pts, { ...v, yaw: (sits ? sits.sits : 0) - (tall() && (sits || front) ? Math.PI / 2 : 0) }); if (!sits && !front && (tall() || !S.table?.heads?.length)) for (const yaw of [Math.PI / 2, -Math.PI / 2]) { const g = holding(pts, { ...v, yaw }); if (g.d < b.d * 0.85) b = g; } /* (a loop of tape on a wide picture is seen from its heads' side) */ S.sunYaw = b.yaw; return insideRoom(b); };
-  /** no nearer than the log it looks at, no farther than twice the whole, and strictly inside the room */
+  /**
+   * no nearer than the log it looks at, no farther than twice the whole, and strictly inside the room
+   * @param {string | null} [motion]
+   */
   const within = (v, motion = null) => { let least = LEAST; if (S.table) for (const t of S.table.things) if (Path.wraps(t)) least = Math.max(least, LEAST + Path.radius(t) + 1 - Math.hypot(t.x - v.x, t.y - v.y)); return insideRoom({ ...v, d: clamp(v.d, least, S.most || MOST), pitch: clamp(v.pitch, -1.35, 1.5) }, null, motion); };
   /**
    * Frame one thing (`g` + slot) inside a screen free rectangle (`{ left, top, right, bottom }`)
@@ -1256,8 +1269,10 @@ function make(canvas) {
     frameSlot,
     clearFraming: () => { S.hidden.clear(); },
     hidden: () => [...S.hidden],
+    /** @param {string} id */
     isHidden: id => S.hidden.has(id) || (S.fades.get(id)?.alpha ?? 1) < 0.02,
     fading: () => [...S.fades.entries()].map(([id, q]) => ({ id, alpha: q.alpha })),
+    /** @param {string} id */
     setFocus: (id, locked = false) => { S.focusId = id || ''; S.locked = !!locked; },
     projectBox: (slot, v) => projectBox(corners(typeof slot === 'string' ? slot : 'g' + slot), v || S.goal || S.view),
     visibleOcclusion: (slot, v) => {

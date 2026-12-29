@@ -945,7 +945,8 @@ function expandWorld(world, opts) {
   if (world.scenario === 'hostile3') {
     // (what it gives need not be what an op may have: that is the attack)
     const signHostile = (/** @type {number} */ seq, /** @type {Partial<Record<keyof PeerOp, unknown>>} */ more) => {
-      const op = /** @type {PeerOp} */ ({
+      /** @type {PeerOp} */
+      const op = JSON.parse(JSON.stringify({
         id: `p0:${seq}`,
         author: 'p0',
         seq,
@@ -956,7 +957,7 @@ function expandWorld(world, opts) {
         room: 'r',
         text: 'ok',
         ...more,
-      });
+      }));
       return { ...op, sig: Peers.defaultSign(op, 'p0') };
     };
     // Attack 3: future clock years ahead

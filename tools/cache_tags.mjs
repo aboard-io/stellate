@@ -40,6 +40,7 @@ const snapshot = (/** @type {string} */ file, /** @type {string} */ tag) => ({
   tag, hash: hashOf(file),
   ...(file === 'fit-worker.js' ? { references: hashOf('fit-references.js') } : {})
 });
+/** @param {{ hash?: string; references?: string }} a @param {{ hash?: string; references?: string }} b */
 const changed = (a, b) => a.hash !== b.hash || a.references !== b.references;
 const recorded = existsSync(LIST) ? JSON.parse(readFileSync(LIST, 'utf8')) : {};
 if (process.argv.includes('--bump')) {

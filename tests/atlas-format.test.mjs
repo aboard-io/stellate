@@ -76,7 +76,8 @@ try {
   // Unsupported extensions return null.
   assert.equal(format('# Hello\n', 'md'), null);
   assert.equal(format('int main() {}', 'cpp'), null);
-  assert.equal(format(/** @type {string} */ (/** @type {unknown} */ (null)), 'js'), null);
+  const nil = JSON.parse('null');
+  assert.equal(format(nil, 'js'), null);
 
   // 2. Hand-made nasty cases.
   /** @type {[name: string, ext: string, code: string][]} */ const nastyCases = [
@@ -258,7 +259,11 @@ try {
     return seed / 0x100000000;
   };
   /** one of a list that is not empty @template T @param {readonly T[]} arr */
-  const pick = arr => /** @type {T} */ (arr[Math.floor(rand() * arr.length)]);
+  const pick = arr => {
+    const item = arr[Math.floor(rand() * arr.length)];
+    assert(item !== undefined);
+    return item;
+  };
 
   /** @type {[ext: string, text: string][]} */ const seeds = [
     ['js', fs.readFileSync('ui/atlas-page.js', 'utf8').slice(0, 6000)],

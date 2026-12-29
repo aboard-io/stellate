@@ -65,8 +65,12 @@ function ts() {
   return mods;
 }
 /** what a loop inside a list reads of it, which is there
- * @template T @param {ArrayLike<T>} l @param {number} i */
-const nth = (l, i) => /** @type {T} */ (l[i]);
+ * @template T @param {ArrayLike<T>} l @param {number} i @returns {T} */
+const nth = (l, i) => {
+  const v = l[i];
+  if (v === undefined) throw new RangeError(`index ${i} out of range`);
+  return v;
+};
 
 const CODE_EXTS = new Set(['js', 'mjs', 'cjs', 'jsx', 'ts', 'mts', 'cts', 'tsx']);
 const JSX_EXTS = new Set(['jsx', 'tsx']);
@@ -98,7 +102,7 @@ function lineOfOffset(starts, pos) {
   let hi = starts.length - 1;
   while (lo < hi) {
     const mid = (lo + hi + 1) >> 1;
-    if (/** @type {number} */ (starts[mid]) <= pos) lo = mid;
+    if ((starts[mid] ?? 0) <= pos) lo = mid;
     else hi = mid - 1;
   }
   return lo;
@@ -628,7 +632,7 @@ function wrapBlockComment(text, indentStr, startCol) {
 function emitJS(text, tree, tokens, starts, meta) {
   const { ast } = ts(), K = ast.SyntaxKind;
   const N = tokens.length;
-  const tok = (/** @type {number} */ i) => /** @type {Tok} */ (tokens[i]);
+  const tok = (/** @type {number} */ i) => nth(tokens, i);
   const srcLineCount = starts.length;
 
   // Precompute default spacing, prefix flat widths, and forced-break counts in O(N).
@@ -644,9 +648,9 @@ function emitJS(text, tree, tokens, starts, meta) {
       t.kind === K.SingleLineCommentTrivia ||
       t.text.includes('\n') ||
       t.kind === -1;
-    const before = /** @type {number} */ (prefixW[i]), space = /** @type {number} */ (spBefore[i]);
+    const before = prefixW[i] ?? 0, space = spBefore[i] ?? 0;
     prefixW[i + 1] = before + space + t.text.length;
-    prefixForce[i + 1] = /** @type {number} */ (prefixForce[i]) + (forced ? 1 : 0);
+    prefixForce[i + 1] = (prefixForce[i] ?? 0) + (forced ? 1 : 0);
   }
 
   // Binary search helpers mapping source offsets to token indices.
@@ -702,7 +706,7 @@ function emitJS(text, tree, tokens, starts, meta) {
   if (blockOpenTok.size) {
     for (let i = 0; i < N; i++) {
       prefixForce[i + 1] =
-        /** @type {number} */ (prefixForce[i]) +
+        (prefixForce[i] ?? 0) +
         (tok(i).kind === K.SingleLineCommentTrivia ||
         tok(i).text.includes('\n') ||
         tok(i).kind === -1 ||
@@ -714,12 +718,12 @@ function emitJS(text, tree, tokens, starts, meta) {
 
   const flatWidth = (/** @type {number} */ lo, /** @type {number} */ hi) => {
     if (lo > hi || lo < 0 || hi >= N) return 0;
-    const upTo = /** @type {number} */ (prefixW[hi + 1]), before = /** @type {number} */ (prefixW[lo]);
-    return upTo - before - /** @type {number} */ (spBefore[lo]);
+    const upTo = prefixW[hi + 1] ?? 0, before = prefixW[lo] ?? 0;
+    return upTo - before - (spBefore[lo] ?? 0);
   };
   const hasForced = (/** @type {number} */ lo, /** @type {number} */ hi) => {
     if (lo > hi || lo < 0 || hi >= N) return false;
-    return /** @type {number} */ (prefixForce[hi + 1]) - /** @type {number} */ (prefixForce[lo]) > 0;
+    return (prefixForce[hi + 1] ?? 0) - (prefixForce[lo] ?? 0) > 0;
   };
 
   // Output state.
@@ -732,8 +736,10 @@ function emitJS(text, tree, tokens, starts, meta) {
   let lastFrom = 0;
   let indent = 0;
   let cur = 0;
-  let lastEmitted = /** @type {Tok | null} */ (null);
-  let lastCodeEmitted = /** @type {Tok | null} */ (null);
+  /** @type {Tok | null} */
+  let lastEmitted = null;
+  /** @type {Tok | null} */
+  let lastCodeEmitted = null;
   let lineHasCode = false;
 
   const indentStr = () => INDENT.repeat(indent);
@@ -1271,9 +1277,8 @@ function emitJS(text, tree, tokens, starts, meta) {
       return;
     }
     const k = n.kind;
-    if (k === K.SourceFile) {
-      const node = /** @type {Ast.SourceFile} */ (n);
-      emitStatementList(node.statements || [], N);
+    if (ast.isSourceFile(n)) {
+      emitStatementList(n.statements || [], N);
       return;
     }
     const lo = codeStart(n);
@@ -1281,13 +1286,13 @@ function emitJS(text, tree, tokens, starts, meta) {
     if (lo > hi || lo >= N) return;
     if (cur < lo) emitUntil(lo);
 
-    if (k === K.Block) {
-      visitBlock(/** @type {Ast.Block} */ (n));
+    if (ast.isBlock(n)) {
+      visitBlock(n);
       return;
     }
 
-    if (k === K.SwitchStatement) {
-      const node = /** @type {Ast.SwitchStatement} */ (n);
+    if (ast.isSwitchStatement(n)) {
+      const node = n;
       const exprStart = codeStart(node.expression);
       const exprEnd = codeEnd(node.expression);
       emitUntil(exprStart);
@@ -1324,8 +1329,8 @@ function emitJS(text, tree, tokens, starts, meta) {
       return;
     }
 
-    if (k === K.IfStatement) {
-      const node = /** @type {Ast.IfStatement} */ (n);
+    if (ast.isIfStatement(n)) {
+      const node = n;
       const condStart = codeStart(node.expression);
       const condEnd = codeEnd(node.expression);
       let openP = condStart - 1;
@@ -1414,12 +1419,12 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
 
     if (
-      k === K.ForStatement ||
-      k === K.ForInStatement ||
-      k === K.ForOfStatement ||
-      k === K.WhileStatement
+      ast.isForStatement(n) ||
+      ast.isForInStatement(n) ||
+      ast.isForOfStatement(n) ||
+      ast.isWhileStatement(n)
     ) {
-      const node = /** @type {Ast.ForStatement | Ast.ForInOrOfStatement | Ast.WhileStatement} */ (n);
+      const node = n;
       const body = node.statement;
       const bodyStart = codeStart(body);
       const bodyEnd = codeEnd(body);
@@ -1464,15 +1469,15 @@ function emitJS(text, tree, tokens, starts, meta) {
       return;
     }
 
-    if (k === K.DoStatement) {
-      const node = /** @type {Ast.DoStatement} */ (n);
+    if (ast.isDoStatement(n)) {
+      const node = n;
       visit(node.statement);
       emitThrough(hi);
       return;
     }
 
-    if (k === K.TryStatement) {
-      const node = /** @type {Ast.TryStatement} */ (n);
+    if (ast.isTryStatement(n)) {
+      const node = n;
       visit(node.tryBlock);
       if (node.catchClause) {
         const cs = codeStart(node.catchClause);
@@ -1487,23 +1492,23 @@ function emitJS(text, tree, tokens, starts, meta) {
       return;
     }
 
-    if (k === K.LabeledStatement) {
-      const node = /** @type {Ast.LabeledStatement} */ (n);
+    if (ast.isLabeledStatement(n)) {
+      const node = n;
       const stStart = codeStart(node.statement);
       emitUntil(stStart);
       visit(node.statement);
       return;
     }
 
-    if (k === K.VariableStatement) {
-      const node = /** @type {Ast.VariableStatement} */ (n);
+    if (ast.isVariableStatement(n)) {
+      const node = n;
       visit(node.declarationList);
       emitThrough(hi);
       return;
     }
 
-    if (k === K.VariableDeclarationList) {
-      const node = /** @type {Ast.VariableDeclarationList} */ (n);
+    if (ast.isVariableDeclarationList(n)) {
+      const node = n;
       const decls = node.declarations || [];
       if (decls.length <= 1) {
         if (decls.length === 1) visit(decls[0]);
@@ -1530,8 +1535,8 @@ function emitJS(text, tree, tokens, starts, meta) {
       return;
     }
 
-    if (k === K.VariableDeclaration) {
-      const node = /** @type {Ast.VariableDeclaration} */ (n);
+    if (ast.isVariableDeclaration(n)) {
+      const node = n;
       if (node.name) visit(node.name);
       if (!node.initializer) {
         emitThrough(hi);
@@ -1572,14 +1577,14 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
 
     if (
-      k === K.FunctionDeclaration ||
-      k === K.FunctionExpression ||
-      k === K.MethodDeclaration ||
-      k === K.Constructor ||
-      k === K.GetAccessor ||
-      k === K.SetAccessor
+      ast.isFunctionDeclaration(n) ||
+      ast.isFunctionExpression(n) ||
+      ast.isMethodDeclaration(n) ||
+      ast.isConstructorDeclaration(n) ||
+      ast.isGetAccessorDeclaration(n) ||
+      ast.isSetAccessorDeclaration(n)
     ) {
-      const node = /** @type {Ast.FunctionLikeDeclaration} */ (n);
+      const node = n;
       const params = node.parameters || [];
       if (params.length > 0) {
         let openP = codeStart(nth(params, 0)) - 1;
@@ -1599,8 +1604,8 @@ function emitJS(text, tree, tokens, starts, meta) {
       return;
     }
 
-    if (k === K.ArrowFunction) {
-      const node = /** @type {Ast.ArrowFunction} */ (n);
+    if (ast.isArrowFunction(n)) {
+      const node = n;
       const params = node.parameters || [];
       const arrowIdx = codeStart(node.equalsGreaterThanToken);
       if (params.length > 0) {
@@ -1647,14 +1652,12 @@ function emitJS(text, tree, tokens, starts, meta) {
     }
 
     if (
-      k === K.ClassDeclaration ||
-      k === K.ClassExpression ||
-      k === K.InterfaceDeclaration ||
-      k === K.EnumDeclaration
+      ast.isClassDeclaration(n) ||
+      ast.isClassExpression(n) ||
+      ast.isInterfaceDeclaration(n) ||
+      ast.isEnumDeclaration(n)
     ) {
-      const node = /** @type {Ast.ClassLikeDeclaration | Ast.InterfaceDeclaration | Ast.EnumDeclaration} */ (
-        n
-      );
+      const node = n;
       /** @type {readonly Node[]} */ const members = node.members || [];
       let openB = lo;
       while (openB <= hi && tok(openB).kind !== K.OpenBraceToken) openB++;
@@ -1698,8 +1701,8 @@ function emitJS(text, tree, tokens, starts, meta) {
       return;
     }
 
-    if (k === K.ModuleDeclaration) {
-      const { body } = /** @type {Ast.ModuleDeclaration} */ (n);
+    if (ast.isModuleDeclaration(n)) {
+      const { body } = n;
       if (body) {
         emitUntil(codeStart(body));
         visit(body);
@@ -1707,13 +1710,13 @@ function emitJS(text, tree, tokens, starts, meta) {
       }
     }
 
-    if (k === K.ModuleBlock) {
-      visitBlock(/** @type {Ast.ModuleBlock} */ (n));
+    if (ast.isModuleBlock(n)) {
+      visitBlock(n);
       return;
     }
 
-    if (k === K.ObjectLiteralExpression) {
-      const node = /** @type {Ast.ObjectLiteralExpression} */ (n);
+    if (ast.isObjectLiteralExpression(n)) {
+      const node = n;
       /** @type {readonly Read[]} */ const props = node.properties || [];
       const hasMultiProp = props.some(
         p =>
@@ -1733,8 +1736,8 @@ function emitJS(text, tree, tokens, starts, meta) {
       return;
     }
 
-    if (k === K.PropertyAssignment) {
-      const node = /** @type {Ast.PropertyAssignment} */ (n);
+    if (ast.isPropertyAssignment(n)) {
+      const node = n;
       if (!node.initializer) {
         emitThrough(hi);
         return;
@@ -1745,8 +1748,8 @@ function emitJS(text, tree, tokens, starts, meta) {
       return;
     }
 
-    if (k === K.ArrayLiteralExpression) {
-      const node = /** @type {Ast.ArrayLiteralExpression} */ (n);
+    if (ast.isArrayLiteralExpression(n)) {
+      const node = n;
       const elems = node.elements || [];
       const allSimple =
         elems.length > 6 &&
@@ -1769,22 +1772,22 @@ function emitJS(text, tree, tokens, starts, meta) {
       return;
     }
 
-    if (k === K.ObjectBindingPattern || k === K.NamedImports || k === K.NamedExports) {
-      const node = /** @type {Ast.ObjectBindingPattern | Ast.NamedImportsOrExports} */ (n);
+    if (ast.isObjectBindingPattern(n) || ast.isNamedImports(n) || ast.isNamedExports(n)) {
+      const node = n;
       const elems = node.elements || [];
       emitDelimitedList(elems, lo, hi, false, false);
       return;
     }
 
-    if (k === K.ArrayBindingPattern) {
-      const node = /** @type {Ast.ArrayBindingPattern} */ (n);
+    if (ast.isArrayBindingPattern(n)) {
+      const node = n;
       const elems = node.elements || [];
       emitDelimitedList(elems, lo, hi, false, false);
       return;
     }
 
-    if (k === K.CallExpression || k === K.NewExpression) {
-      const node = /** @type {Ast.CallOrNewExpression} */ (n);
+    if (ast.isCallExpression(n) || ast.isNewExpression(n)) {
+      const node = n;
       if (!hasForced(lo, hi) && curCol() + flatWidth(lo, hi) + 1 <= WIDTH) {
         emitThrough(hi);
         return;
@@ -1810,8 +1813,8 @@ function emitJS(text, tree, tokens, starts, meta) {
       return;
     }
 
-    if (k === K.ConditionalExpression) {
-      const node = /** @type {Ast.ConditionalExpression} */ (n);
+    if (ast.isConditionalExpression(n)) {
+      const node = n;
       if (!hasForced(lo, hi) && curCol() + flatWidth(lo, hi) + 1 <= WIDTH) {
         emitThrough(hi);
         return;
@@ -1848,8 +1851,8 @@ function emitJS(text, tree, tokens, starts, meta) {
       return;
     }
 
-    if (k === K.BinaryExpression) {
-      const node = /** @type {Ast.BinaryExpression} */ (n);
+    if (ast.isBinaryExpression(n)) {
+      const node = n;
       if (!hasForced(lo, hi) && curCol() + flatWidth(lo, hi) + 1 <= WIDTH) {
         emitThrough(hi);
         return;
@@ -1906,8 +1909,8 @@ function emitJS(text, tree, tokens, starts, meta) {
       return;
     }
 
-    if (k === K.ParenthesizedExpression) {
-      const node = /** @type {Ast.ParenthesizedExpression} */ (n);
+    if (ast.isParenthesizedExpression(n)) {
+      const node = n;
       if (!hasForced(lo, hi) && curCol() + flatWidth(lo, hi) + 1 <= WIDTH) {
         emitThrough(hi);
         return;
@@ -1936,8 +1939,8 @@ function emitJS(text, tree, tokens, starts, meta) {
       return;
     }
 
-    if (k === K.ReturnStatement || k === K.ThrowStatement) {
-      const node = /** @type {Ast.ReturnStatement | Ast.ThrowStatement} */ (n);
+    if (ast.isReturnStatement(n) || ast.isThrowStatement(n)) {
+      const node = n;
       if (node.expression) {
         emitUntil(codeStart(node.expression));
         visit(node.expression);
@@ -1946,15 +1949,15 @@ function emitJS(text, tree, tokens, starts, meta) {
       return;
     }
 
-    if (k === K.ExpressionStatement) {
-      const node = /** @type {Ast.ExpressionStatement} */ (n);
+    if (ast.isExpressionStatement(n)) {
+      const node = n;
       visit(node.expression);
       emitThrough(hi);
       return;
     }
 
-    if (k === K.ExportAssignment) {
-      const node = /** @type {Ast.ExportAssignment} */ (n);
+    if (ast.isExportAssignment(n)) {
+      const node = n;
       emitUntil(codeStart(node.expression));
       visit(node.expression);
       emitThrough(hi);
@@ -2489,7 +2492,8 @@ function formatCSS(text) {
   let lastFrom = 0;
   let depth = 0;
   let parenDepth = 0;
-  let prev = /** @type {CssTok | null} */ (null);
+  /** @type {CssTok | null} */
+  let prev = null;
 
   // Record whether source had whitespace between consecutive tokens for exact selector/func spacing.
   const hadSpace = new Uint8Array(N);
@@ -2924,10 +2928,10 @@ function formatJSON(text) {
       flatLen[open] = isPrim ? total : -1;
     } else if (sumStack.length) {
       const top = sumStack.length - 1;
-      const sum = /** @type {number} */ (sumStack[top]);
+      const sum = sumStack[top] ?? 0;
       if (k === J_COMMA) sumStack[top] = sum + 2;
       else if (k === J_COLON) sumStack[top] = sum + 2;
-      else sumStack[top] = sum + /** @type {number} */ (ends[i]) - /** @type {number} */ (starts[i]);
+      else sumStack[top] = sum + (ends[i] ?? 0) - (starts[i] ?? 0);
     }
   }
   if (stack.length !== 0) return fail('Unclosed JSON bracket');
@@ -2956,7 +2960,7 @@ function formatJSON(text) {
   for (let i = 0; i < count; i++) {
     const k = kinds[i];
     const tok = text.slice(starts[i], ends[i]);
-    const sl = /** @type {number} */ (tLines[i]);
+    const sl = tLines[i] ?? 0;
 
     if (k === J_COMMENT) {
       if (curLine.length > 0) flush();
@@ -2982,7 +2986,7 @@ function formatJSON(text) {
     }
 
     if (k === J_LBRACE || k === J_LBRACK) {
-      const close = /** @type {number} */ (match[i]), flat = /** @type {number} */ (flatLen[i]);
+      const close = match[i] ?? 0, flat = flatLen[i] ?? 0;
       if (curLine.length === 0) {
         curLine = INDENT.repeat(depth);
         curFrom = sl;
@@ -3045,8 +3049,8 @@ function formatJSON(text) {
     if (outSc.count !== count) return fail('JSON token count mismatch');
     for (let i = 0; i < count; i++) {
       if (outSc.kinds[i] !== kinds[i]) return fail('JSON token kind mismatch at #' + i);
-      const aLen = /** @type {number} */ (ends[i]) - /** @type {number} */ (starts[i]);
-      const bLen = /** @type {number} */ (outSc.ends[i]) - /** @type {number} */ (outSc.starts[i]);
+      const aLen = (ends[i] ?? 0) - (starts[i] ?? 0);
+      const bLen = (outSc.ends[i] ?? 0) - (outSc.starts[i] ?? 0);
       if (
         aLen !== bLen ||
         text.slice(starts[i], ends[i]) !== outText.slice(outSc.starts[i], outSc.ends[i])
@@ -3059,7 +3063,7 @@ function formatJSON(text) {
       /** @type {Array<[number, string]>} */ const out = [];
       let i = 0;
       while (i < s.count) {
-        const k = /** @type {number} */ (s.kinds[i]);
+        const k = s.kinds[i] ?? 0;
         const txt = src.slice(s.starts[i], s.ends[i]);
         if (k === J_COMMENT && txt.startsWith('//')) {
           /** @type {string[]} */ const chunks = [];
@@ -3255,7 +3259,8 @@ export function dataOf(text, ext) {
 
       // Measure non-comment code span across statements.
       let totalSpan = 0;
-      let bestLit = /** @type {Read | undefined} */ (undefined);
+      /** @type {Read | undefined} */
+      let bestLit = undefined;
       let bestSpan = 0;
       /** @type {Map<string | undefined, Read>} */ const declMap = new Map();
       /** @type {Set<string | undefined>} */ const exportedNames = new Set();
