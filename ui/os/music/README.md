@@ -187,5 +187,7 @@ The chords of the harmony lessons, and what a chord does where it stands.
 - `scales.js` (`S88Scale`): every scale by name or by its notes, however it is written, and its name from its notes
 - `accompany.js` (`S88Accompany`): chords for a tune, ways to play them under it, and quicker notes between long ones
 - `chance.js`
+- `transform-tiles.js` (`S88TransformTiles`): pure musical transformation tiles across six families (`pitch`, `time`, `shape`, `voices`, `choice`, `flow`) and multi-voice counterpoint verification (`checkVoices`)
+- `transforms.js` (`S88Transforms`): visual transformation grid evaluator (`run`), pure grid editors, lossless SPL round-trip (`toSpl`, `fromSpl`), and built-in presets (`PRESETS`, `fugue-4`, `canon`, `round`, `variations`, `call-answer`, `drum-fill`, `walking-bass`)
 
 Uses: engine.

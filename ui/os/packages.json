@@ -77,7 +77,9 @@
     "S88TuningLine",
     "S88Octave",
     "S88Scale",
-    "S88PhraseVary"
+    "S88PhraseVary",
+    "S88TransformTiles",
+    "S88Transforms"
    ],
    "uses": [
     "engine"
@@ -109,7 +111,9 @@
     "find-chords.js",
     "tuning-line.js",
     "octave.js",
-    "accompany.js"
+    "accompany.js",
+    "transform-tiles.js",
+    "transforms.js"
    ]
   },
   {
@@ -298,6 +302,7 @@
     "S88App",
     "S88PNG",
     "S88Inst",
+    "S88SFZ",
     "S88L",
     "S88Micro",
     "S88MicroWasm",
@@ -433,6 +438,7 @@
     "lab-visuals.js",
     "png.js",
     "fm.js",
+    "sfz.js",
     "instrument.js",
     "lib.js",
     "phonemes-i18n.js"
@@ -498,6 +504,7 @@
     "remix.js",
     "live.js",
     "sample.js",
+    "regions.js",
     "audio.js",
     "clips.js",
     "sung.js",
@@ -602,6 +609,7 @@
     "console-compose.js",
     "score.js",
     "notation.js",
+    "transforms.js",
     "drums.js",
     "pointer.js",
     "console-teach.js",

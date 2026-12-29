@@ -6,6 +6,8 @@
 #include "Kinds.h"
 #include "Built.h"
 #include "Studio.h"
+#include "SampleImport.h"
+#include "Heap.h"
 #include "SingerNet.h"
 #include <set>
 #include "Words.h"
@@ -134,7 +136,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "stop") { command({ C::Stop }); return true; }
     if (cmd == "allOff") { command({ C::AllOff }); return true; }
     if (cmd == "allOffSoft") { command({ C::AllOffSoft }); return true; }
-    if (cmd == "noteOn" || cmd == "liveNoteOn") { command({ cmd == "noteOn" ? C::NoteOn : C::LiveNoteOn, I(0), I(1, 60), I(2, 100) }); return true; }
+    if (cmd == "noteOn" || cmd == "liveNoteOn") { command({ cmd == "noteOn" ? C::NoteOn : C::LiveNoteOn, I(0), I(1, 60), I(2, 100), std::clamp(I(3,-1),-1,regions::maxRegions-1)+1 }); return true; }
     if (cmd == "noteOff" || cmd == "liveNoteOff") { command({ cmd == "noteOff" ? C::NoteOff : C::LiveNoteOff, I(0), I(1, 60), I(2, 64) }); return true; } // (2: the release velocity)
     if (cmd == "keyIn") { command({ C::KeyIn, I(0), I(1, 60), I(2, 100), I(3, 64) }); return true; } // (the screen's keys through the KEY ZONES: t, key, velocity (0 up), release velocity)
     if (cmd == "queuePattern") { command({ C::Queue, I(0), I(1) }); return true; }
@@ -252,23 +254,8 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         return out;
     }
     if (cmd == "slicesToKit") return slicesToKit(I(0), I(1));
-    if (cmd == "importPcm") { // base64 of float32 little-endian mono, its rate, a name
-        const std::vector<uint8_t> b = base64Decode(a[0].str(""));
-        std::vector<float> mono(b.size() / 4);
-        if (!mono.empty()) std::memcpy(mono.data(), b.data(), mono.size() * 4);
-        if (mono.empty()) return -1;
-        return importSample(mono.data(), mono.size(), D(1, 44100), a[2].str("SAMPLE"));
-    }
-    if (cmd == "importWav") { // base64 of a WAV or AIFF, a name: read here, so it keeps its own rate (a browser's decoder does not); -1: not one
-        const std::vector<uint8_t> b = base64Decode(a[0].str(""));
-        std::vector<float> x;
-        int ch = 0;
-        double hz = 0;
-        if (!decodeAudioFile(b.data(), b.size(), x, ch, hz) || ch < 1 || hz <= 0) return -1;
-        std::vector<float> mono(x.size() / size_t(ch));
-        for (size_t i = 0; i < mono.size(); ++i) { for (int c = 0; c < ch; ++c) mono[i] += x[i * size_t(ch) + size_t(c)]; mono[i] /= float(ch); }
-        return importSample(mono.data(), mono.size(), hz, a[1].str("SAMPLE"));
-    }
+    if (cmd == "importPcm" || cmd == "importWav")
+        return importEncoded(*this, a[0].str(), cmd == "importPcm", a);
     // ---- the AUDIO track and the hard-disk recorder (section 44)
     if (cmd == "audioImport") { // base64 of a WAV or AIFF, a name -> the take's id; -1 (not one: the platform decodes it, audioImportPcm)
         const std::vector<uint8_t> b = base64Decode(a[0].str(""));
@@ -545,6 +532,35 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         return double(n0 - media().items.size());
     }
     if (cmd == "audioHash") { const Media* m = media().find(I(0, -1)); return m ? double(mediaHash(*m)) : -1.0; }
+    if (cmd == "sampleFit") {
+        const int bytes = I(0,-1), scratch = I(1,-1);
+        return bytes>=0 && scratch>=0 && size_t(bytes)<=ramRoom()*2 &&
+            heap::more(size_t(bytes)+size_t(scratch), std::max(65536,I(2)));
+    }
+    if (cmd == "sampleGc") {
+        // Only the editor's imports. Leave indices stable for history, the
+        // playing bank, and subsequent user recordings, even across a gap.
+        int freed=0;
+        for (const auto& x:a[0].items()) {
+            const int i=x.integer(-1);
+            if (size_t(i)>=bnk.samples.size()) continue;
+            auto& s=bnk.samples[i];
+            if (!s.user || s.cat!="SFZ") continue;
+            s=Sample{};
+            s.user=true;
+            s.name=s.group="Unused "+std::to_string(i);
+            s.cat="EMPTY";
+            s.data=std::make_shared<Frames>(std::vector<int16_t>(1),FrameRef::MADE16);
+            ++freed;
+        }
+        if (freed) {
+            while (!bnk.samples.empty() && bnk.samples.back().user && bnk.samples.back().cat=="EMPTY")
+                bnk.samples.pop_back();
+            bnk.index();
+            samplesChanged();
+        }
+        return freed;
+    }
     if (cmd == "sampleZone") {
         // sampleZone(i, {group, root, lo, hi, vel, rr, tune, loop: [start, end], peak}): an imported sample made a zone
         // of an instrument (the instrument importer, section 42: a folder of WAVs, an SFZ, a SoundFont). Its own
@@ -553,6 +569,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         if (i < 0 || size_t(i) >= bnk.samples.size() || !bnk.samples[size_t(i)].user) return false;
         Sample& s = bnk.samples[size_t(i)];
         const Json& o = a[1];
+        if (o["sfz"].integer()==1) s.cat="SFZ";
         if (o["group"].isString() && !o["group"].str().empty()) s.group = o["group"].str().substr(0, 24);
         s.root = std::clamp(o["root"].integer(s.root), 0, 127);
         s.lo = std::clamp(o["lo"].integer(s.lo), 0, 127);
@@ -571,6 +588,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
             for (float v : *s.data) pk = std::max(pk, std::fabs(v));
             const float want = float(std::clamp(o["peak"].num(1), 0.0, 1.0));
             if (pk > 0 && std::fabs(want - pk) > 1e-6f) {
+                if (!heap::more(2*s.length(), 2*s.length())) return false;
                 std::vector<int16_t> d(s.length());
                 for (size_t k = 0; k < d.size(); ++k) d[k] = int16_t(std::round((*s.data)[k] * want / pk * 32767));
                 s.data = std::make_shared<Frames>(std::move(d), FrameRef::MADE16);
@@ -621,8 +639,10 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         if (!have(i) || i < 0 || size_t(i) >= bnk.samples.size()) return Json();
         Json meta = sampleMeta(i);
         const Sample& s = bnk.samples[size_t(i)];
-        std::vector<int16_t> pcm(s.length());
-        for (size_t k = 0; k < pcm.size(); ++k) pcm[k] = int16_t(std::lround(std::clamp((*s.data)[k], -1.f, 1.f) * 32767));
+        const size_t start = std::min(s.length(), size_t(std::max(0, I(1))));
+        const size_t count = std::min(s.length()-start, size_t(std::max(0, I(2, int(s.length())))));
+        std::vector<int16_t> pcm(count);
+        for (size_t k = 0; k < pcm.size(); ++k) pcm[k] = int16_t(std::lround(std::clamp((*s.data)[start+k], -1.f, 1.f) * 32767));
         meta.set("pcm", base64Encode(reinterpret_cast<const uint8_t*>(pcm.data()), pcm.size() * 2));
         return meta;
     }

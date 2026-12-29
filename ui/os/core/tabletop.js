@@ -514,12 +514,13 @@ function cableError(at, cables, row) {
   return cables.some(c => c[4] === kind && c[2] === to && (kind === 'clock' || c[0] === from)) ? 'duplicate' : '';
 }
 const fittingOf = (k, t) => {
-  if (seqKinds.includes(k.id)) return { seq:sequence(t.seq || {}) };
+  const txSlot = t && t.transform && typeof t.transform === 'object' && root.S88Transforms ? { transform: root.S88Transforms.normalize(t.transform) } : {};
+  if (seqKinds.includes(k.id)) return { seq:sequence(t.seq || {}), ...txSlot };
   if (k.id === 'machine' && typeof t.insert === 'string')
-    return { insert: t.insert.slice(0, 80) };
-  if (k.id !== 'synth') return {}; const n = (/** @type {any} */ q, /** @type {number} */ i, /** @type {number} */ d, /** @type {number} */ lo, /** @type {number} */ hi) => r1(clamp(num(q?.[i], d), lo, hi));
+    return { insert: t.insert.slice(0, 80), ...txSlot };
+  if (k.id !== 'synth') return txSlot; const n = (/** @type {any} */ q, /** @type {number} */ i, /** @type {number} */ d, /** @type {number} */ lo, /** @type {number} */ hi) => r1(clamp(num(q?.[i], d), lo, hi));
   const box = [n(t.box, 0, k.size[0], 5, 600), n(t.box, 1, k.size[1], 5, 300), n(t.box, 2, k.size[2], 2, 300)], h = t.horn;
-  return { box, horn: [n(h, 0, box[0] / 2 + HORN[0] / 2 + 6, -FAR, FAR), n(h, 1, -box[1] / 2 + HORN[1] / 2, -FAR, FAR), n(h, 2, 0, -180, 180)], ...(typeof t.knob === 'string' && t.knob ? { knob: t.knob.slice(0, 80) } : {}), ...(t.hears ? { hears: 1 } : {}) };
+  return { box, horn: [n(h, 0, box[0] / 2 + HORN[0] / 2 + 6, -FAR, FAR), n(h, 1, -box[1] / 2 + HORN[1] / 2, -FAR, FAR), n(h, 2, 0, -180, 180)], ...(typeof t.knob === 'string' && t.knob ? { knob: t.knob.slice(0, 80) } : {}), ...(t.hears ? { hears: 1 } : {}), ...txSlot };
 };
 const state = (s, loop) => {
   s = s || {};
@@ -1013,6 +1014,20 @@ if (H) H.define({ id: 'stand', v: 1, title: 'IN THE ROOM', about: msg('room-abou
     return { tracks: [{ ...tr, level: 80, pan: 0, ...(first < o.t ? { playsInto: first } : { stands: slot }), inserts: own.length ? own : tr.inserts }], keys: [was.mode === 3 ? (/** @type {number} */ n) => (one && !head.test(was.kit[n]?.name) ? null : 36 + n) : (/** @type {number} */ n) => n] };
   } });
 
+const setTransform = (/** @type {any} */ s, /** @type {number} */ slot, /** @type {any} */ prog) => {
+  const things = (s.things || []).map((/** @type {any} */ x) => {
+    if (x.slot !== slot) return x;
+    const next = { ...x };
+    if (prog && root.S88Transforms) next.transform = root.S88Transforms.normalize(prog);
+    else delete next.transform;
+    return next;
+  });
+  return { ...s, things };
+};
+const runTransform = (/** @type {any} */ thing, /** @type {any[]} */ notes, /** @type {any} */ ctx) => {
+  if (!thing?.transform || !root.S88Transforms) return notes;
+  return root.S88Transforms.run(thing.transform, notes, ctx).notes;
+};
 // loop(song): the solids of the song's tape about its machine; ui/os/app/tabletop.js, which can lay a tape, gives it
-root.S88Tabletop = { STYLES, seqKinds, seqLimits, cableError, shards, hurts, carried, lying: lyingAt, finishes: root.S88RoomFinishes, loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, namesOf, value, reach, steps, rim, rims, leans, rods, noteAt, arm, onCastors, solidsOf, sizeOf, cased, lift, frame, TRAY, trains, sided, pegs, clamp, LAID, LAY, KEYS, WORN, BREAKS, SINGER_BREAKS, LEGS, HOLES, THROWS, rests, paper, holes, punched, more, asWorn, WANTS, fits, plain, playable, called, slotFor, material, acts: ACTS, WALLS, fresh, spec, insert, price, clone };
+root.S88Tabletop = { STYLES, seqKinds, seqLimits, cableError, shards, hurts, carried, lying: lyingAt, finishes: root.S88RoomFinishes, loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, namesOf, value, reach, steps, rim, rims, leans, rods, noteAt, arm, onCastors, solidsOf, sizeOf, cased, lift, frame, TRAY, trains, sided, pegs, clamp, LAID, LAY, KEYS, WORN, BREAKS, SINGER_BREAKS, LEGS, HOLES, THROWS, rests, paper, holes, punched, more, asWorn, WANTS, fits, plain, playable, called, slotFor, material, acts: ACTS, WALLS, fresh, spec, insert, price, clone, setTransform, runTransform };
 })();

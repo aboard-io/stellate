@@ -1,0 +1,89 @@
+{
+ "about": "Build a grid of tiles and apply it to notes in a pattern.",
+ "guide": [
+  "transforms"
+ ],
+ "args": {
+  "id": "The saved program ID.",
+  "name": "The program name.",
+  "rows": "The number of rows, from 1 to 8.",
+  "cols": "The number of columns, from 1 to 16.",
+  "preset": "The built-in program ID.",
+  "program": "The grid to run.",
+  "spl": "The text of a grid in SPL.",
+  "r": "The row, counting from 0.",
+  "c": "The column, counting from 0.",
+  "toR": "The new row, counting from 0.",
+  "toC": "The new column, counting from 0.",
+  "params": "The settings for this tile.",
+  "tile": "The tile ID.",
+  "key": "The setting to change.",
+  "value": "The new value.",
+  "down": "Send a copy to the next row.",
+  "up": "Join the row above.",
+  "on": "Turn the connection on or off. Omit it to switch states.",
+  "bypass": "Pass the notes through unchanged.",
+  "mute": "Silence the output.",
+  "track": "The track number, counting from 0.",
+  "pattern": "The pattern number, counting from 0.",
+  "fromBar": "The first bar, counting from 0.",
+  "toBar": "The last bar to include, counting from 0.",
+  "notes": "The positions of the selected notes, counting from 0.",
+  "live": "Keep the program linked to its source.",
+  "separateVoices": "Put each voice on its own track.",
+  "seed": "The number that sets the sequence of random choices."
+ },
+ "commands": {
+  "transform.make": {
+   "about": "Start a grid from scratch or copy a preset.",
+   "example": "transform.make name=\"Mirror\""
+  },
+  "transform.open": {
+   "about": "Open a grid from the song, a preset or SPL text.",
+   "example": "transform.open preset=\"canon\""
+  },
+  "transform.save": {
+   "about": "Save the grid in this song and return its SPL text.",
+   "example": "transform.make name=\"Mirror\"\ntransform.tile.add r=0 c=0 tile=\"invert\"\ntransform.save"
+  },
+  "transform.tile.add": {
+   "about": "Place a tile in a cell.",
+   "example": "transform.make name=\"Mirror\"\ntransform.tile.add r=0 c=0 tile=\"invert\""
+  },
+  "transform.tile.move": {
+   "about": "Move a tile. Two occupied cells trade places.",
+   "example": "transform.make name=\"Mirror\"\ntransform.tile.add r=0 c=0 tile=\"invert\"\ntransform.tile.move r=0 c=0 toR=0 toC=1"
+  },
+  "transform.tile.remove": {
+   "about": "Remove a tile from the grid.",
+   "example": "transform.make name=\"Mirror\"\ntransform.tile.add r=0 c=0 tile=\"invert\"\ntransform.tile.remove r=0 c=0"
+  },
+  "transform.tile.set": {
+   "about": "Change a tile or its connections.",
+   "example": "transform.make name=\"Mirror\"\ntransform.tile.add r=0 c=0 tile=\"invert\"\ntransform.tile.set r=0 c=0 key=\"mode\" value=\"chromatic\""
+  },
+  "transform.branch": {
+   "about": "Send a copy of the notes to the row below.",
+   "example": "transform.make name=\"Mirror\"\ntransform.tile.add r=0 c=0 tile=\"invert\"\ntransform.branch r=0 c=0 on=true"
+  },
+  "transform.join": {
+   "about": "Merge the notes into the row above.",
+   "example": "transform.make name=\"Mirror\"\ntransform.tile.add r=0 c=0 tile=\"invert\"\ntransform.branch r=0 c=0\ntransform.join r=1 c=1"
+  },
+  "transform.apply": {
+   "about": "Run the grid on the pattern or the selected notes.",
+   "example": "track.select track=2\nnote.add notes=[[0,60,2],[4,64,2]]\ntransform.apply preset=\"canon\" live=false"
+  },
+  "transform.writeOut": {
+   "about": "Keep the notes and remove the live link.",
+   "example": "track.select track=2\nnote.add notes=[[0,60,2],[4,64,2]]\ntransform.apply preset=\"canon\" live=true\ntransform.writeOut",
+   "args": {
+    "id": "The link ID to detach."
+   }
+  },
+  "transform.check": {
+   "about": "Check the voices for parallel fifths and octaves, crossing, range and dissonance.",
+   "example": "track.select track=2\nnote.add notes=[[0,60,2],[4,64,2]]\ntransform.check preset=\"canon\""
+  }
+ }
+}

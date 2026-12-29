@@ -1,0 +1,7 @@
+<control> default_path=audio/
+#define $ROOT C4
+<global> pitch_keycenter=$ROOT amp_veltrack=0
+<master> lovel=40 hivel=90
+#include "layers.inc"
+<master> key=D4
+<region> sample=tone two.wav loop_mode=one_shot

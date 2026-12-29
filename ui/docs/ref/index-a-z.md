@@ -52,6 +52,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A pattern longer than one bar](../spl-cookbook.md#a-pattern-longer-than-one-bar), Recipes
 - [A piano is three tracks](../genres.md#a-piano-is-three-tracks), Genres and the composer
 - [A picture of the notes](../grand-tour.md#a-picture-of-the-notes), The grand tour
+- [A region](../song-format.md#a-region), The song format
 - [A report on the song](../spl-song.md#a-report-on-the-song), The song in a script
 - [A round](../counterpoint.md#a-round), Counterpoint
 - [A route that controls a route](../modulation.md#a-route-that-controls-a-route), Modulation
@@ -176,6 +177,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Broken heads](../studios.md#broken-heads), Studios and rooms
 - [Build on it](../libraries.md#build-on-it), Writing a library
 - [Build your own](../cubes.md#build-your-own), Wave cubes
+- [Building a four-part fugue in Notation](../transforms.md#building-a-four-part-fugue-in-notation), Transformation toolkit
 - [Building a library](../libraries.md#building-a-library), Writing a library
 - [Building a patch of units](../models.md#building-a-patch-of-units), Models of instruments
 - [Building an instrument from parts](../models.md#building-an-instrument-from-parts), Models of instruments
@@ -377,6 +379,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 - [ECHO](ref-mangles.md#echo), Mangles
 - [Editing a clip](../recording.md#editing-a-clip), Recording audio
+- [Editing regions](../samples.md#editing-regions), Samples
 - [Editing the curve](../freqlab.md#editing-the-curve), Freqlab
 - [Effects](ref-controls.md#effects), Controls
 - [EFFECTS](ref-destinations.md#effects), Modulation destinations
@@ -430,6 +433,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Filters](ref-filters.md)
 - [Filters of computer sound chips](../filters.md#filters-of-computer-sound-chips), Filters
 - [Filters with distortion](../filters.md#filters-with-distortion), Filters
+- [Filters, envelopes and movement](../song-format.md#filters-envelopes-and-movement), The song format
 - [Find the highest and the lowest note](../spl-cookbook.md#find-the-highest-and-the-lowest-note), Recipes
 - [Find the tube](../scope.md#find-the-tube), Oscilloscope
 - [Finding a command of SPL](../commands.md#finding-a-command-of-spl), Commands and the console
@@ -551,6 +555,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## I
 
 - [If](../spl-statements.md#if), Statements
+- [Importing an SFZ or SoundFont](../samples.md#importing-an-sfz-or-soundfont), Samples
 - [In a script](../synth-book.md#in-a-script), Synth Book
 - [In another music program](../files.md#in-another-music-program), Songs and files
 - [Insert](../song-format.md#insert), The song format
@@ -612,6 +617,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Lessons and listening](../lessons.md)
 - [Let](../spl-statements.md#let), Statements
 - [Letting notes decide](../notes.md#letting-notes-decide), Notes and the note editor
+- [Level and fades](../song-format.md#level-and-fades), The song format
 - [Levels](../effects.md#levels), The effect block
 - [Lexical structure](../spl-lexical.md)
 - [LFO](../song-format.md#lfo), The song format
@@ -646,6 +652,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Lists](../spl.md#lists), SPL, a tour
 - [Lists of notes](../spl-style.md#lists-of-notes), Script style
 - [Lists that are drawn](../spl.md#lists-that-are-drawn), SPL, a tour
+- [Live or written](../transforms.md#live-or-written), Transformation toolkit
 - [Loading a thing](../library.md#loading-a-thing), The Library
 - [Lock](../song-format.md#lock), The song format
 - [Logic](../spl-expressions.md#logic), Expressions
@@ -879,6 +886,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Pattern](../song-format.md#pattern), The song format
 - [Pattern and note commands](cmd-pattern.md)
 - [Pattern lanes](../automation.md#pattern-lanes), Automation
+- [Pattern transform](../song-format.md#pattern-transform), The song format
 - [Patterns and notes](../limits.md#patterns-and-notes), Limits
 - [Patterns of different lengths](../rhythm.md#patterns-of-different-lengths), Rhythm from numbers
 - [Patterns of different lengths](../spl-time.md#patterns-of-different-lengths), Time in a script
@@ -912,6 +920,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Playing a chord with one voice](../chips.md#playing-a-chord-with-one-voice), Chip sounds and the music driver
 - [Playing a studio from a track](../studios.md#playing-a-studio-from-a-track), Studios and rooms
 - [Playing a synth or a rack on a track](../racks.md#playing-a-synth-or-a-rack-on-a-track), Modular racks
+- [Playing and stopping notes](../song-format.md#playing-and-stopping-notes), The song format
 - [Playing four chords](../chords.md#playing-four-chords), Chords and voices
 - [Playing four operators as layers](../sound.md#playing-four-operators-as-layers), The sound of a track
 - [Playing from the keys](../midi.md#playing-from-the-keys), MIDI
@@ -936,6 +945,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Preset folders](../verblab.md#preset-folders), Verblab
 - [Presets](../racks.md#presets), Modular racks
 - [Processing for effects](../memory.md#processing-for-effects), Memory and the budget
+- [Programs as SPL](../transforms.md#programs-as-spl), Transformation toolkit
 - [Programs inside a song](../spl.md#programs-inside-a-song), SPL, a tour
 - [PROGRESSION](ref-mangles.md#progression), Mangles
 - [Put an effect on several tracks](../spl-cookbook.md#put-an-effect-on-several-tracks), Recipes
@@ -965,6 +975,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Reading an example](../theory.md#reading-an-example), Music of the world
 - [Reading and changing a script](../library.md#reading-and-changing-a-script), The Library
 - [Reading the answers](../feedback.md#reading-the-answers), Commenting on the page
+- [Reading the grid](../transforms.md#reading-the-grid), Transformation toolkit
 - [Reading the manual by keyboard](../access.md#reading-the-manual-by-keyboard), Using STELLATE by keyboard
 - [Reading the picture](../effects-rack.md#reading-the-picture), The effects rack
 - [Reading the pictures](../walnut.md#reading-the-pictures), Walnut
@@ -1014,12 +1025,14 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [S to U](../glossary.md#s-to-u), Glossary
 - [SAMPLE](ref-operators.md#sample), Operators
 - [Sample commands](cmd-sample.md)
+- [Sampler](../song-format.md#sampler), The song format
 - [Samples](../samples.md)
 - [Samples that do not load](../troubleshooting.md#samples-that-do-not-load), Troubleshooting
 - [Saving](../files.md#saving), Songs and files
 - [Saving a disk and opening it](../files.md#saving-a-disk-and-opening-it), Songs and files
 - [Saving a pattern](../delaylab.md#saving-a-pattern), Delaylab
 - [Saving a score](../score.md#saving-a-score), Notation
+- [Saving SFZ](../samples.md#saving-sfz), Samples
 - [Saving the notes as a MIDI file](../midi.md#saving-the-notes-as-a-midi-file), MIDI
 - [Saving your own sound](../tracks.md#saving-your-own-sound), Tracks
 - [Say](../spl-statements.md#say), Statements
@@ -1134,6 +1147,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Step N needs a check](../spl-errors.md#step-n-needs-a-check), Error messages
 - [Step N needs its X](../spl-errors.md#step-n-needs-its-x), Error messages
 - [Step N needs where it happens](../spl-errors.md#step-n-needs-where-it-happens), Error messages
+- [Sticky](../song-format.md#sticky), The song format
 - [Stoats](../studios.md#stoats), Studios and rooms
 - [Storage that is full](../troubleshooting.md#storage-that-is-full), Troubleshooting
 - [Strange states](../synth-book.md#strange-states), Synth Book
@@ -1406,6 +1420,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The track menu](ref-controls.md#the-track-menu), Controls
 - [The transform lanes](../mangles.md#the-transform-lanes), Mangles and transform lanes
 - [The transform-lanes library](lib-transform-lanes.md)
+- [The transforms library](lib-transforms.md)
 - [The tune library](lib-tune.md)
 - [The Tuning room](../tunings.md#the-tuning-room), Tunings and scales
 - [The Tuning room](ref-controls.md#the-tuning-room), Controls
@@ -1434,6 +1449,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [THIN](ref-mangles.md#thin), Mangles
 - [Third Copy](../studios.md#third-copy), Studios and rooms
 - [Three bands](../freqlab.md#three-bands), Freqlab
+- [Tile families](../transforms.md#tile-families), Transformation toolkit
 - [Time in a script](../spl-time.md)
 - [Titles](../spl-pictures.md#titles), Picture programs
 - [Tools](../spl-tools.md)
@@ -1444,6 +1460,11 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Tracker rows](../spl-notation.md#tracker-rows), Notation in strings
 - [Tracks](../tracks.md)
 - [Train the ear](../lessons.md#train-the-ear), Lessons and listening
+- [Transform cell](../song-format.md#transform-cell), The song format
+- [Transform link](../song-format.md#transform-link), The song format
+- [Transform program](../song-format.md#transform-program), The song format
+- [Transformation commands](cmd-transform.md)
+- [Transformation toolkit](../transforms.md)
 - [Transition](../song-format.md#transition), The song format
 - [Transport and performance commands](cmd-transport.md)
 - [trombone](ref-articulations.md#trombone), Articulations

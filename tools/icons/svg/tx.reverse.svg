@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>tx:reverse</title>
+<polyline points="4,16 9,12 14,9" stroke-width="1.5" opacity="0.35"/>
+  <polyline points="20,16 15,12 10,9" stroke-width="2" stroke="none" style="stroke:var(--accent,#c85a00)"/>
+  <circle cx="20" cy="16" r="1.7" fill="none" stroke="none" style="fill:var(--accent,#c85a00)"/><circle cx="15" cy="12" r="1.7" fill="none" stroke="none" style="fill:var(--accent,#c85a00)"/><circle cx="10" cy="9" r="1.7" fill="none" stroke="none" style="fill:var(--accent,#c85a00)"/>
+  <path d="M17 19H7M9 17l-2 2 2 2" stroke-width="1.5"/>
+</svg>

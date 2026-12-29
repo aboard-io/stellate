@@ -121,6 +121,52 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `remix` | object | none | The transition that is played by hand: see [Hand transition](#hand-transition) |
 | `automation` | list, 0 to 64 objects | empty | Curves as long as the arrangement: see [Automation curve](#automation-curve) |
 | `io` | object, open | none | The inputs, outputs, headphone mixes and MIDI ports of the song, and its low latency mode |
+| `transforms` | list, 0 to 128 objects | empty | The grids saved in the song. See [Transform program](#transform-program). |
+| `transformLinks` | list, 0 to 64 objects | empty | The live connections between patterns. See [Transform link](#transform-link). |
+
+### Transform program
+
+Notes enter the top row. The grid runs one column at a time, from left to right.
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `id` | text, up to 64 characters | `custom` | The name other grids use to call this program. |
+| `name` | text, up to 64 characters | required | The name shown in the editor. |
+| `about` | text, up to 240 characters | empty | A short description of the result. |
+| `rows` | whole number, 1 to 8 | 2 | The number of rows. |
+| `cols` | whole number, 1 to 16 | 4 | The number of columns. |
+| `seed` | whole number, -2,147,483,648 to 2,147,483,647 | 1 | The number that repeats the same random choices. |
+| `live` | 0 or 1, or true, false | 0 | Keep the result linked to the source. |
+| `cells` | list, 0 to 128 objects | required | The tiles and connections in the grid. |
+
+### Transform cell
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `r` | whole number, 0 to 7 | required | The row, counting from 0 at the top. |
+| `c` | whole number, 0 to 15 | required | The column, counting from 0 at the left. |
+| `tile` | text, up to 32 characters | empty | The tile ID. An empty name carries notes through. |
+| `params` | object, open | none | The settings that replace the tile defaults. |
+| `down` | 0 or 1, or true, false | 0 | Send a copy to the row below. |
+| `up` | 0 or 1, or true, false | 0 | Join the row above and end this branch. |
+| `bypass` | 0 or 1, or true, false | 0 | Pass the notes through unchanged. |
+| `mute` | 0 or 1, or true, false | 0 | Silence the output to the right. |
+
+### Transform link
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `id` | text, up to 64 characters | required | The link ID used by `transform.writeOut`. |
+| `sourceTrack` | whole number, 0 to 63 | required | The track that holds the subject, counting from 0. |
+| `sourcePattern` | whole number, 0 to 63 | 0 | The pattern that holds the subject, counting from 0. |
+| `seed` | whole number, -2,147,483,648 to 2,147,483,647 | 1 | The random seed chosen when applying the grid. |
+| `outputs` | list, 1 to 4 lists | 1 | The notes the grid last wrote on each track. |
+| `sourceFrom` | whole number, 0 to 4096 | 0 | The first step to include. |
+| `sourceTo` | whole number, 1 to 4096 | 32 | The first step after the subject. |
+| `targetTracks` | list, 1 to 8 of 0 to 63 | required | The track numbers in voice order. The first holds the subject. |
+| `program` | object | required | The grid that writes the voices. |
+| `live` | 0 or 1, or true, false | 0 | Update the voices when the subject changes. |
+| `baseNotes` | list, 0 to 4096 objects | empty | The input notes from the source pattern. |
 
 ### Meter
 
@@ -290,7 +336,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | --- | --- | --- | --- |
 | `lock` | object, or `null` | none | The lines that notes are drawn to: see [Lock](#lock) |
 | `chalk` | object, or `null` | none | What is drawn on the track's sheet in the Handwriting room: see [Chalk](#chalk) |
-| `stickies` | list, 0 to 256 objects | empty | The effects and movements on the track. Each entry has a recipe ID, a start in bars, a length in beats and an amount |
+| `stickies` | list, 0 to 256 objects | empty | The effects, movements and grids on the track. See [Sticky](#sticky). |
 | `freeze` | object | none | The rendered take. Its `media` is the take number. A `stale` value of 1 means the song has changed since it was made. |
 | `name` | text, up to 24 characters | required | The name of the track |
 | `color` | RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK | `RED` | The color of the track |
@@ -374,6 +420,16 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `outputBus` | whole number, 0 to 15 | 0 | The output that the track plays to, in the list of `io`. Kept, and not used yet |
 | `cueSend` | list, 0 to 2 of 0 to 1 | empty | How much goes to each headphone mix. Kept, and not used yet |
 | `extPlugins` | list, 0 to 4 objects | empty | The plug-ins on the track. Kept, and not heard yet |
+
+### Sticky
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `id` | text, up to 48 characters | required | The recipe ID. A grid ID starts with `tx:`. |
+| `bar` | number, 0 to 9999 | required | The start in bars, counting from 0. |
+| `beats` | whole number, 1 to 128 | required | The length in beats. |
+| `amount` | number, 0 to 100 | required | The strength of the effect. Zero turns it off. |
+| `program` | object, or `null` | none | The grid to run on the notes under this sticky. |
 
 ### Track sound
 
@@ -532,6 +588,7 @@ A patch is a sound: up to four operators, an algorithm that joins them, a filter
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `sampler` | object | none | This map chooses recordings for the notes on the track in place of the operators. |
 | `instrument` | object | none | Instrument declaration ID and panel settings |
 | `tinkleBell` | 0 or 1 | 0 | Crotales only. 1 uses the harder mallet and longer ring of the Tinkle Bell |
 | `modelVelocity` | whole number, 0 to 100 | 50 | Velocity for previewing a model |
@@ -775,6 +832,87 @@ A macro has these fields.
 - `rel` is the value that it goes to when the key is let go. -1 is none.
 - `mode` is 0 to add to the note, and 1 to set the pitch.
 
+## Sampler
+
+A region tells the sampler which recording to start and how to play it. Regions can overlap. The sampler plays every matching region in file order. A song without a map uses the operators as usual.
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `regions` | list, 1 to 12338 objects | 1 | Each entry maps one recording or silent action to a set of notes and events. |
+| `notes` | text, up to 262144 characters | empty | The instrument keeps its source and license comments here for the next SFZ export. |
+| `control` | object, open | none | The instrument starts with these controller values and names. |
+| `curves` | list, 0 to 128 objects | empty | These curves change how controller movements affect the sound. |
+
+In `control`, replace N with the controller number from 0 to 1023. `set_ccN` sets its initial value from 0 to 127. `set_hdccN` sets it from 0 to 1 and takes precedence. `label_ccN` gives it a name.
+
+Each entry in `curves` has a `curve_index` from 0 to 127. A point such as `v064` sets the output from 0 to 1 at input 64. Use `v000` through `v127`. Straight lines join the points.
+
+### A region
+
+Keys and velocities include both ends of the range. Frame numbers start at zero. A missing end means the last frame of the recording.
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `sample` | whole number, -1 to 99999 | required | This is the recording number in the bank. Use -1 to perform an action such as stopping a group in silence. |
+| `right` | whole number, 0 to 99999 | 0 | This recording plays on the right when sample supplies the left channel. |
+| `lokey` | whole number, -1 to 127 | 0 | This is the lowest note that plays the region. Set both key limits to -1 for a pedal event. |
+| `hikey` | whole number, -1 to 127 | 127 | This is the highest note that plays the region. |
+| `lovel` | whole number, 0 to 127 | 0 | This is the softest strike that starts the region. |
+| `hivel` | whole number, 0 to 127 | 127 | This is the hardest strike that starts the region. |
+| `pitch_keycenter` | whole number, 0 to 127 | 60 | This note plays the recording at its original speed before tuning. |
+| `pitch_keytrack` | number, -1200 to 1200 | 100 | Each semitone above the center raises the pitch by this many cents. |
+| `tune` | number, -12000 to 12000 | 0 | This many cents are added to the pitch. The name pitch also works. |
+| `loop_start` | whole number, 0 to 100,000,000 | 0 | Playback returns to this frame at the start of each repeat. |
+| `loop_end` | whole number, 0 to 100,000,000 | 0 | This is the last frame heard before playback returns to the loop start. |
+| `loop_crossfade` | number, 0 to 60 | 0 | This many seconds of sound before the loop blend into its end. |
+| `loop_mode` | no_loop, one_shot, loop_continuous, loop_sustain | `no_loop` | The sound can stop on release, play once to the end, repeat through release or repeat only while held. |
+| `trigger` | attack, release, release_key, legato, first | `attack` | The region starts on a strike, damper release, key release, overlapping note or first note of a phrase. |
+| `offset` | whole number, 0 to 100,000,000 | 0 | Playback skips this many frames at the start of the recording. |
+| `end` | whole number, -1 to 100,000,000 | 0 | This is the last playable frame, including the frame itself. |
+
+The following SFZ fields can also appear in a region. Replace N with the number indicated for each group.
+
+### Playing and stopping notes
+
+- `transpose` shifts pitch in semitones. `bend_up` and `bend_down` give the two ends of the pitch wheel in cents. They start at 200 and -200.
+- `offset_random` sets the most extra frames a strike can skip. `delay` waits this many seconds before playback.
+- `seq_length` counts the strikes in a repeating sequence. `seq_position` chooses the strike that plays this region, starting at 1.
+- `lorand` and `hirand` select a random value drawn for the strike from 0 to 1. The low end counts and the high end does not.
+- `rt_decay` cuts the level of a release sound by this many dB for each second the note lasted.
+- `sustain_sw` turns pedal hold on or off. `sustain_cc` chooses the hold controller. Only CC64 holds notes. Entering the range from `on_locc64` to `on_hicc64` starts a pedal sound.
+- `group` numbers a group of sounds. When a new sound starts in the group named by `off_by`, this region stops.
+- `off_mode` chooses a fast fade of 6 ms, a normal envelope release or a timed fade. `off_time` sets the timed fade in seconds. `off_shape` bends the fade curve.
+- `polyphony` limits the number of sounds playing in the group. `note_polyphony` limits them on one key. Zero leaves either limit open.
+- `sw_lokey` and `sw_hikey` bound the keys that select an articulation. `sw_default` chooses the initial key. `sw_last` requires the most recent switch to match one key. `sw_lolast` and `sw_hilast` accept a range instead.
+- `sw_down` requires a held key. `sw_up` requires a released key. `sw_previous` matches the last played note.
+- `region_label`, `group_label`, `master_label` and `sw_label` name the region, its group, its larger section and its articulation.
+
+### Level and fades
+
+- `volume` or `gain` adjusts the level in dB. The sampler adds `group_volume`, `master_volume` and `global_volume` to it. `amp_random` sets the largest random boost or cut in dB.
+- `amplitude` sets the level as a percentage. When present, `amplitude_onccN` adds to that level. Otherwise the controller scales the level.
+- `amp_veltrack` sets how much harder strikes raise the level. Negative values reverse the response. `amp_velcurve_N` sets a level from 0 to 1 at velocity N from 0 to 127.
+- `pan` runs from -100 at the left to 100 at the right. `width` sets stereo width as a percentage. `position` moves the center of the stereo sound.
+- `xfin_lokey` and `xfin_hikey` mark the start and end of the fade in across keys. `xfout_lokey` and `xfout_hikey` mark the fade out.
+- `xfin_lovel` and `xfin_hivel` bound the fade in across velocities. `xfout_lovel` and `xfout_hivel` bound the fade out.
+- `loccN` and `hiccN` require controller N to be within those limits. `xfin_loccN` and `xfin_hiccN` bound its fade in. `xfout_loccN` and `xfout_hiccN` bound its fade out.
+- `xf_keycurve`, `xf_velcurve` and `xf_cccurve` choose equal power (`power`) or linear level (`gain`) for key, velocity and controller fades.
+
+### Filters, envelopes and movement
+
+- `fil_type` and `fil2_type` choose low-pass, high-pass, band-pass or band-reject filters and their slopes. `cutoff` and `cutoff2` set their frequencies in Hz. Zero turns the filter off. `resonance` and `resonance2` set the peaks in dB.
+- `fil_keytrack` and `fil2_keytrack` move the cutoff in cents per semitone from `fil_keycenter`. `fil_veltrack` shifts the first cutoff in cents with strike strength.
+- For EQ band N from 1 to 3, `eqN_type` chooses a peak or a low or high shelf. `eqN_freq` sets the frequency in Hz, `eqN_bw` sets the width in octaves and `eqN_gain` sets the boost or cut in dB.
+- The prefixes `ampeg_`, `pitcheg_` and `fileg_` name the level, pitch and filter envelopes. Add `delay`, `attack`, `hold`, `decay` or `release` for the length of that stage in seconds. For example, `ampeg_release` sets how long the sound fades after release.
+- `start` and `sustain` set the starting and held percentages. Sustain starts at 100 for level and zero for pitch and filter. `depth` sets pitch or filter movement in cents. The level envelope already controls the whole level.
+- `attack_shape`, `decay_shape` and `release_shape` bend each stage. Zero gives a straight line. With `ampeg_decay_zero` on, decay follows a curve toward zero until it reaches sustain.
+- Put `vel2` before a stage, level or depth name to add a change with velocity. For example, `fileg_vel2depth` changes the filter sweep with strike strength.
+- For oscillator N from 1 to 6, `lfoN_freq` sets the speed in Hz. `lfoN_delay` and `lfoN_fade` set the wait and fade in seconds. `lfoN_phase` chooses the starting point in a cycle from 0 to 1.
+- `lfoN_wave` selects triangle (0), sine (1), pulses of decreasing width (2 to 5), rising or falling ramps (6 and 7) or a random value held for each cycle (12).
+- `lfoN_pitch` and `lfoN_cutoff` set movement in cents. `lfoN_volume` sets movement in dB. `lfoN_pan` moves the sound left and right.
+- Add `_onccN` or `_ccN` to a destination such as `volume`, `pan`, `pitch`, `offset`, `delay`, a filter, EQ, envelope or oscillator setting. The value sets how far controller N moves it. Use 0 to 127 for MIDI, 131 for velocity, 133 for key, 135 or 136 for random values and 150 to 1023 for bank controls.
+- Add `_curveccN` to the same destination to choose its response curve. Without a custom curve, 1 gives a bipolar response, 2 reverses the response, 3 reverses a bipolar response and 4 squares the input.
+
 ## Operator
 
 An operator is one source of sound in a patch. Its type decides which of the fields it reads. [Operators](ref/ref-operators.md) lists the types.
@@ -987,8 +1125,21 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `spare` | 0 or 1 | 0 | 1 for an empty pattern that only keeps the place of a deleted one, so that the chances of the patterns after it stay as they are |
 | `wordsLeft` | text, up to 2000 characters | empty | Words that no note is left to sing. The lyrics editor shows them as left over. The engine does not read them |
 | `shaped` | object, open, or `null` | none | What the page of shaped rhythms made the notes from, so that it can go on. The engine does not read it |
+| `transform` | object, open, or `null` | none | The live grid on this pattern. See [Pattern transform](#pattern-transform). |
 | `units` | object: a machine's id to its own `notes`, `lanes` and other fields of a pattern | none | What the drum machines in the track's rack play in this pattern. |
 | `chalk` | object | none | Drawing attached to this pattern |
+
+### Pattern transform
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `program` | object | none | The grid that writes the notes. |
+| `live` | 0 or 1, or true, false | 0 | Update the result when the source changes. |
+| `sourceNotes` | list, 0 to 4096 objects | empty | The notes the grid starts with. |
+| `sourceFrom` | whole number, 0 to 4096 | 0 | The first step to include. |
+| `sourceTo` | whole number, 1 to 4096 | 16 | The first step after the selection. |
+| `seed` | whole number, -2,147,483,648 to 2,147,483,647 | 1 | The random seed chosen when applying the grid. |
+| `outputs` | list of 1 lists | 1 | The last result, kept apart from the other notes in the pattern. |
 
 ## Note
 

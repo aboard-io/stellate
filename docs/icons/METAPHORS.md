@@ -449,3 +449,55 @@ The rule: every icon is a **thing**, not a squiggle. Before drawing, answer "wha
 | `clipAdvance` | step forward from the start mark |
 | `clipRetreat` | step back from the end mark |
 | `clipTrade` | arrows trading sides |
+
+
+## Transformation tiles
+
+| Icon | The thing |
+| --- | --- |
+| `tx:transpose` | three rising notes shifted upward with a vertical lift arrow |
+| `tx:invert` | a rising three-note melody mirrored upside down across a center line |
+| `tx:mirror` | notes reflected symmetrically across a horizontal scale axis with twin pointers |
+| `tx:octave` | three notes echoed an octave above inside double brackets |
+| `tx:fold` | an outlier high note folded back down between two range rails |
+| `tx:answer` | a fugue subject answered a fifth higher with a tonal step adjustment |
+| `tx:snap` | off-line notes pulled onto three clean scale rungs |
+| `tx:widen` | close intervals stretched apart upward and downward from the center |
+| `tx:reverse` | three notes flipped left to right with a backward arrow |
+| `tx:augment` | short notes stretched into twice-as-long bars |
+| `tx:diminish` | long notes compressed into fast short bars |
+| `tx:rotate` | notes wrapped cyclically from the end back to the start |
+| `tx:shift` | a short melody pushed later in time with a right arrow |
+| `tx:repeat` | two notes stamped three times across the bar |
+| `tx:quantize` | loose notes pulled straight onto vertical beat lines |
+| `tx:swing` | off-beat notes nudged late into a swung groove |
+| `tx:stretto` | two overlapping entries stacked closely before the first finishes |
+| `tx:humanize` | rigid notes loosened in timing and height |
+| `tx:legato` | short separated notes extended to touch under a slur arc |
+| `tx:euclid` | five evenly spaced beats around a circular rhythm ring |
+| `tx:slice` | a phrase cut cleanly in half to keep its head |
+| `tx:thin` | a busy row of six notes pared down to three strong beats |
+| `tx:fill` | a steady beat building into a fast rising four-hit fill at the end |
+| `tx:ornament` | two plain notes decorated with a quick passing turn between them |
+| `tx:sequence` | a three-note figure stepping down twice like a staircase |
+| `tx:rhythmMap` | pitches from a top melody projected onto a bottom rhythm grid |
+| `tx:arpeggiate` | a stacked chord broken into four rising arpeggio notes |
+| `tx:dynamics` | four notes growing in strength inside a crescendo hairpin |
+| `tx:codetta` | a short stepping bridge linking the end of a subject to the next bar |
+| `tx:voice` | a single vocal staff band highlighted among four voice lanes |
+| `tx:copyVoice` | a melody duplicated onto a second voice line below |
+| `tx:harmonize` | a melody paired with a parallel harmony line a third below |
+| `tx:voicing` | four stacked chord voices smoothly led across two beats |
+| `tx:counterpoint` | two independent lines moving in contrary motion against each other |
+| `tx:bass` | four steady quarter notes walking along the low bass line |
+| `tx:every` | four notes in a row with every second one lit |
+| `tx:onBar` | four bar boxes with only the chosen bar active |
+| `tx:chance` | a die face with five pips representing seeded probability |
+| `tx:filter` | a threshold line keeping only the high notes above it |
+| `tx:byVoice` | a voice bracket selecting one line out of three |
+| `tx:life` | a cellular glider pattern of lit and unlit squares |
+| `tx:split` | one horizontal note stream forking straight right and straight down |
+| `tx:join` | a lower branch turning upward to merge into the top stream |
+| `tx:loop` | a repeating return arrow around a short note phrase |
+| `tx:program` | a mini 2x2 transformation grid with a branch inside one tile |
+| `tx:sticky` | a folded sticky note with three notes written across it |

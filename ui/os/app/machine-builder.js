@@ -192,6 +192,19 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
   { id: 'builder.step', act: 'step', args: { part: 'int', step: 'int', v: 'int?', l: 'num?' }, ...words('step'), noIcon: 'a step', gen: (/** @type {any} */ _c, /** @type {Rnd} */ r) => some(r, pick(r, ['hammer', 'bellows']), w => ({ part: w.id, step: n(r, w.len), v: n(r, 128) })) },
   { id: 'builder.bare', act: 'bare', args: { part: 'int?' }, ...words('bare'), icon: 'trash' },
   { id: 'builder.back', act: 'back', args: {}, ...words('back'), icon: 'undo' },
+  { id: 'builder.transform', args: { program: 'obj?', preset: 'str?', t: 'int?' }, icon: 'tx:program', label: () => msg('tx-title'), tip: () => 'Assign a transformation program to this machine',
+    writes: ['labs.builder', 'tracks.*.host.state'],
+    run: (/** @type {any} */ _c, /** @type {any} */ a) => {
+      const s = Store.clone(st(a.t));
+      const prog = a.program || a.preset ? A.transforms.resolve(M.song, a) : null;
+      if ((a.program || a.preset) && (!prog || !A.transforms.valid(M.song, prog))) return false;
+      if (prog) s.transform = prog; else delete s.transform;
+      return a.t != null && M.song.tracks[a.t]?.host?.id === 'builder'
+        ? [O.set(['tracks', a.t, 'host', 'state'], s)]
+        : (/** @type {any} */ (M.song)).labs
+          ? [O.set(['labs', 'builder'], s)]
+          : [O.set(['labs'], { builder: s })];
+    } },
   { id: 'builder.play', args: {}, ...words('play'), noIcon: 'a word', when: () => P.able(), whyNot: () => msg('builder-why-browser'), on: () => !!P.run, writes: [], gen: () => ({}), run: () => P.start() },
   { id: 'builder.stop', args: {}, ...words('stop'), noIcon: 'a word', when: () => !!(P.run || P.busy), whyNot: () => msg('builder-why-still'), writes: [], gen: () => ({}), run: () => { P.stop(); return null; } },
   { id: 'builder.keep', args: {}, ...words('keep'), icon: 'down', writes: ['tracks', 'scenes'], when: () => !F.keep(st(), M.song, O, E).error, whyNot: () => msg('builder-why-tracks'), gen: () => ({}), run: () => F.keep(st(), M.song, O, E).ops },
@@ -215,7 +228,19 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
           else for (const key of chord(p, stands)) put(key, lasts, 127 * (0.25 + 0.6 * e.how));
         }
         if (!lists.some(l => l.length)) throw new Error(msg('builder-why-silent'));
-        /** @type {any[]} */ let ops = []; const patterns = (/** @type {any[]} */ notes) => [{ ...E.newPattern('A', len), notes }];
+        if (s.transform && W.S88Transforms) {
+          const txCtx = A.transforms.ctxOf(song, 0);
+          for (const i of [0, 1, 2]) {
+            if (!lists[i].length) continue;
+            const ctx = { ...txCtx, drums: i === 1 };
+            const res = W.S88Transforms.run(s.transform, lists[i], ctx);
+            lists[i] = res.notes.map(A.transforms.schemaNote);
+          }
+        }
+        /** @type {any[]} */ let ops = []; const patterns = (/** @type {any[]} */ notes) => {
+          const size = s.transform ? A.transforms.lengthFor(notes, len, A.transforms.ctxOf(song, 0).barSteps) : len;
+          return [{ ...E.newPattern('A', size), notes }];
+        };
         const add = (/** @type {any} */ o) => { ops = ops.concat(E.addTrack(ops.length ? O.applyAll(song, ops) : song, o)); };
         if (lists[0].length) add({ name: msg('builder-track'), mode: 0, patterns: patterns(lists[0]) });
         if (lists[1].length) add({ name: msg('builder-track-drum'), mode: 3, kit: printKit(struck), patterns: patterns(lists[1]) });

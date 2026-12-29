@@ -1,0 +1,2 @@
+<control> set_cc9=0
+<region> sample=high.wav key=60 amp_veltrack=0 eq2_freq=900 eq2_freq_oncc9=100 eq2_gain_oncc9=-12 eq2_bw_oncc9=1

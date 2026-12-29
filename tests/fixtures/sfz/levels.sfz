@@ -1,0 +1,10 @@
+<control> set_cc1=127
+<global> amp_veltrack=0 sample=high.wav
+<region> key=60 xfin_lovel=0 xfin_hivel=0 xfout_lovel=127 xfout_hivel=127
+<region> key=61 xfin_lovel=60 xfin_hivel=100 xf_velcurve=gain
+<region> key=62 xfin_lovel=60 xfin_hivel=100 xf_velcurve=power
+<region> key=63 amplitude=0 amplitude_oncc1=100
+<region> key=64 amplitude=25 amplitude_oncc1=50
+<region> key=65
+<region> key=127 xfout_lokey=127 xfout_hikey=127 xfout_locc1=127 xfout_hicc1=127
+<region> key=0 xfin_lokey=0 xfin_hikey=0 xfin_locc2=0 xfin_hicc2=0

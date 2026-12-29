@@ -30,6 +30,7 @@ Table: Commands on this page
 | [`builder.stop`](#builder-stop) | Stop the wheels and let the last notes ring out. |
 | [`builder.take`](#builder-take) | The parts it drives stay on the plate but stop turning. |
 | [`builder.toRoom`](#builder-toroom) | Place or update this machine in the Room so it stands and plays with the song. |
+| [`builder.transform`](#builder-transform) | Run a grid on the notes of this machine. |
 | [`builder.use`](#builder-use) | Open a built-in mechanism, a Room clockwork machine, or a saved machine. |
 
 ## builder.add
@@ -538,7 +539,7 @@ builder.take part=2
 song.labs.builder.parts length: was 6, now 5
 ```
 
-See also: [`builder.step`](cmd-builder.md#builder-step), [`builder.stop`](cmd-builder.md#builder-stop), [`builder.toRoom`](cmd-builder.md#builder-toroom), [`builder.use`](cmd-builder.md#builder-use).
+See also: [`builder.step`](cmd-builder.md#builder-step), [`builder.stop`](cmd-builder.md#builder-stop), [`builder.toRoom`](cmd-builder.md#builder-toroom), [`builder.transform`](cmd-builder.md#builder-transform).
 
 ## builder.toRoom
 
@@ -569,7 +570,34 @@ song.scenes[0].pats length: was 8, now 10
 song.labs.builder.roomSlot: added 0
 ```
 
-See also: [`builder.stop`](cmd-builder.md#builder-stop), [`builder.take`](cmd-builder.md#builder-take), [`builder.use`](cmd-builder.md#builder-use).
+See also: [`builder.stop`](cmd-builder.md#builder-stop), [`builder.take`](cmd-builder.md#builder-take), [`builder.transform`](cmd-builder.md#builder-transform), [`builder.use`](cmd-builder.md#builder-use).
+
+## builder.transform
+
+```text
+builder.transform [program=MAP] [preset=TEXT] [track=WHOLE]
+```
+
+Run a grid on the notes of this machine.
+
+Table: Arguments of builder.transform
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `program` | map | No |  |  | The grid to run. |
+| `preset` | string | No |  |  | The name of a built-in grid, such as `canon`. |
+| `track` | whole number | No |  |  | Track index from zero. |
+
+```spl alone
+builder.use value="tune"
+builder.transform preset="canon"
+```
+
+```result
+song.labs.builder.transform: added a map
+```
+
+See also: [`builder.take`](cmd-builder.md#builder-take), [`builder.toRoom`](cmd-builder.md#builder-toroom), [`builder.use`](cmd-builder.md#builder-use).
 
 ## builder.use
 
@@ -594,7 +622,7 @@ builder.use value="beat"
 song.labs: added a map
 ```
 
-See also: [`builder.take`](cmd-builder.md#builder-take), [`builder.toRoom`](cmd-builder.md#builder-toroom).
+See also: [`builder.toRoom`](cmd-builder.md#builder-toroom), [`builder.transform`](cmd-builder.md#builder-transform).
 
 ## Related topics
 

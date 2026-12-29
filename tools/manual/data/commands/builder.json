@@ -119,6 +119,14 @@
   "builder.print": {
    "about": "Write editable notes to new tracks, keeping the timing and velocity of each note.",
    "why": "It asks the sound engine for its result, and the machine that makes this page has none."
+  },
+  "builder.transform": {
+   "about": "Run a grid on the notes of this machine.",
+   "args": {
+    "program": "The grid to run.",
+    "preset": "The name of a built-in grid, such as `canon`."
+   },
+   "example": "builder.use value=\"tune\"\nbuilder.transform preset=\"canon\""
   }
  }
 }
