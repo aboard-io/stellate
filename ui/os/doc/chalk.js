@@ -298,7 +298,10 @@ function saved(s, t) {
   if (c.sum !== sig.sum && c.sum !== (sig.legacy ??= sum(sig.heard))) return false;
   if (sig.patterns !== tr.patterns) {
     const keys = l => l.map(q => M().note({ ...Music().bare(q), s: q.s })).sort((a, b) => a.s - b.s || a.n - b.n);
-    const ink = Cells().clips(s, t).flatMap(c => Cells().notes(s, t, c).filter(h => h.note.ink).map(h => ({ ...h.note, s: h.at })));
+    const spb = Cells().steps(tr), ours = at => c.put.some((from, i) => !(i % 2) && at >= from * spb && at < (from + c.put[i + 1]) * spb);
+    const ink = [];
+    // (a copy put in other bars is an ordinary part by now; a drawn note that chance leaves out is missing)
+    for (const l of Cells().clips(s, t)) for (const h of Cells().notes(s, t, l)) if (h.note.ink && !h.quiet && ours(h.at)) ink.push({ ...h.note, s: h.at });
     sig.matches = O.equal(keys(sig.written), keys(ink));
     sig.patterns = tr.patterns;
   }

@@ -40,9 +40,7 @@ check(M.backend === 'web' && M.song.name === 'RIVER' && M.song.v >= 2 && M.song.
 // the song's commands (M.standing among them) can load while the engine's first song is on its way: it is not dropped for that
 {
   let fault=0, sent=0, refused=0;
-  const full=[];
   const late = { S88Web: { ...window.S88Web, call: async (cmd, ...args) => {
-    if (cmd==='setSong') full.push(args[1]);
     if (cmd==='setSong' && fault) {
       sent++;
       if (fault===1) throw Error('Unable to load a worklet module');
@@ -56,15 +54,6 @@ check(M.backend === 'web' && M.song.name === 'RIVER' && M.song.v >= 2 && M.song.
   for (const f of ['model.js', 'bridge.js']) vm.runInContext(readFileSync(ui(f), 'utf8'), box, { filename: f });
   await late.S88.ready;
   check(late.S88.song?.name === 'RIVER' && late.S88.song.tracks.length === 9, 'the first song is kept when the commands load while it is on its way');
-  const doc = { song: 10, look: 0 };
-  late.S88.standing = () => doc;
-  full.length = 0;
-  late.S88.resendSong(); late.S88.flush();
-  late.S88.resendSong(); late.S88.flush();
-  doc.song++;
-  late.S88.commit(); late.S88.flush();
-  await new Promise(ok=>setTimeout(ok,10));
-  check(full.length === 3 && !full[0] && full[1] === 'edit' && !full[2], 'a full resend is an edit until the document changes');
   late.S88.onLeft = () => refused++;
   for (fault of [1,2]) {
     late.S88.standing=()=>({song:fault,look:0});

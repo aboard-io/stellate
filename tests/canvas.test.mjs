@@ -232,3 +232,22 @@ test('a dot at the boundary belongs to the next section',async()=>{
   assert.equal(q.length,2);
   assert.deepEqual(K.points(q[1]),[[32,7000,90]]);
 });
+
+test('a copy in other bars is a part of its own, and a silenced note is missing from the drawing', async () => {
+  await bass(); draw(0, K.stroke(0, [[4, 6000, 90]])); run('chalk.save', { t: 0 }); assert(K.saved(M.song, 0));
+  const p = M.song.tracks[0].patterns.findIndex(q => q.notes.some(n => n.ink));
+  D.dispatch([O.set(['tracks', 0, 'patterns', p, 'notes', 0, 'p'], 0)]); assert(!K.saved(M.song, 0), 'silenced');
+  D.undo(); assert(K.saved(M.song, 0));
+  const kept = Cells.kept(M.song, 0, 0), r = Cells.paste(M.song, 0, 2, kept);
+  D.dispatch(r.ops);
+  const at = s => Cells.clips(s, 0).flatMap(c => Cells.notes(s, 0, c)).filter(h => h.note.ink).map(h => h.at);
+  assert.deepEqual(at(M.song), [4, 36]); assert(K.saved(M.song, 0), 'copied');
+  assert.deepEqual(at(K.played(M.song)), [4, 36]);
+});
+test('a file of notes has the drawing that is not in the grid', async () => {
+  await bass(); draw(0, K.stroke(0, [[4, 6000, 90]])); assert(!K.saved(M.song, 0));
+  const tr = M.song.tracks[0];
+  A.audition.hold('chalk', { t: 0, p: 0, pat: tr.patterns[0], stays: true, always: true, play: K.played, exportSong: K.played });
+  assert.notEqual(JSON.stringify(A.audition.exportSong()), M.songJSON());
+  A.audition.hold('chalk', null);
+});

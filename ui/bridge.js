@@ -12,7 +12,7 @@
 //
 // The song and the transport
 //   setModelFit(physId, values) -> {ok, id}  override up to eight physical model values, or pass "reset" alone to restore defaults
-//   setSong(json, "edit"?) -> bool             the whole song (JSON text); version 1 songs are migrated
+//   setSong(json) -> bool             the whole song (JSON text); version 1 songs are migrated
 //   replaceSong(json) -> bool         the whole song, taken at the next bar while playing (the arrangement's place kept)
 //   editSong([[path, value] or [path], ...]) -> bool  any change to the song, put in or taken out where it is
 //   knobSteps(type) -> [knob, ...]           which knobs of an effect, by its number, go to a new place at once; the others glide (Turning.h)
@@ -536,10 +536,10 @@ let sentRevision = 0, receivedRevision = 0, wholeRevision = 0;
 /** the first status after the engine has an edit may have been made before it: its values are not the engine's own changes */
 let early = false, answeredAt = 0;
 /** @param {string} cmd @param {unknown} data */
-async function sendEdit(cmd, data, edit = false) {
+async function sendEdit(cmd, data) {
   const revision = ++sentRevision;
   if (cmd === 'setSong' || cmd === 'replaceSong') wholeRevision = revision;
-  try { return edit ? await call(cmd, data, 'edit') : await call(cmd, data); }
+  try { return await call(cmd, data); }
   finally { receivedRevision = Math.max(receivedRevision, revision); early = true; answeredAt = performance.now(); statusOf()?.answered(); lookAgain(); }
 }
 // Keep reads closed until the engine acknowledges the restoration, even
@@ -652,8 +652,7 @@ const sendPlayed = () => {
   }
   // (another document goes whole, and never as a difference: what was recorded into the last one is not to stay in it)
   const of = M.standing?.().song;
-  const newDocument = of !== sentDoc;
-  if (newDocument) sent = null;
+  if (of !== sentDoc) sent = null;
   sentDoc = of;
   /** @type {[(string | number)[], any][]} */ const curs = [];
   const song = playedSong(source), edits = atBar ? null : patchEdits(sent, song, curs);
@@ -672,7 +671,7 @@ const sendPlayed = () => {
     return;
   }
   const text = M.songForEngine(source);
-  const sentFull = sendEdit(atBar ? 'replaceSong' : 'setSong', text, !atBar && !newDocument);
+  const sentFull = sendEdit(atBar ? 'replaceSong' : 'setSong', text);
   // (too large for the engine's memory: what is there is the song before, so the next change is not sent as a place in this one)
   const refused = () => { sent = null; M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true); };
   void sentFull.then(ok => { if (/** @type {any} */ (ok)?.error) refused(); else if (ok === false || ok === 'false') sent = null; }, () => {

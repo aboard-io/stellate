@@ -2071,6 +2071,8 @@ function mount(el, host) {
   let tracks = root.S88Doc.whos();
   function listen(why, ops, recorded, news) {
     if (news?.played || why === 'played') return;
+    // (New, Open and their Undo put a whole song in place of this one)
+    if (ops?.some(op => !op.path.length)) why = 'load';
     if (why === 'load') hush();
     const next = root.S88Doc.whos();
     if (next !== tracks && why !== 'load') {
@@ -2095,6 +2097,7 @@ function mount(el, host) {
     if (why === 'load') { shapes = new Map(); mids.clear(); closePaper(); start(); listenIn(); }
     if (hand.t != null && !playable(hand.t)) { sel = []; start(); look(); }
     trial = null;
+    if (!A.audition.holds('chalk')) listenIn();
     const n = ink().strokes.length; sel = sel.filter(i => i < n);
     settle(fresh);
     changed();

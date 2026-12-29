@@ -249,12 +249,11 @@ void Engine::runCommand(const Command& c) {
     case Command::SetFill: fill = c.a != 0; break;
     case Command::Mpe: mpeSetup(c.a, c.b, float(c.c), float(c.d)); break;
     case Command::SetModWheel: modWheelUi = clampf(c.x, 0, 1); break;
-    case Command::CenterBends: if (!c.a || !playing) for (auto& rt : trk) rt.bend = 0; break;
     case Command::SetBend:
-        if (cur == nullptr || c.a < 0 || c.a >= cur->song.nTracks || !std::isfinite(c.x)) break;
+        if (cur == nullptr || c.a < 0 || c.a >= cur->song.nTracks) break;
         if (!c.b) trk[size_t(playsOn[c.a])].bend = clampf(c.x, -96.f, 96.f);
         else for (auto& v : voices) if (v.on && v.held && v.own == HAND && v.by == c.a && v.note == c.b - 1) {
-            // Only the preview key follows the slide. exprStep keeps its value on release.
+            // Only that key follows the slide. exprStep keeps its value on release.
             keyExprs.put(v.t, 0, v.note).v[XD_BEND] = c.x;
             v.x.mode = VoiceExpr::LIVE;
         }
@@ -2405,10 +2404,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     for (int t = 0; t < numTracks; ++t) trk[size_t(t)].struck.settle();
     Command c;
     if (hushWanted.exchange(false, std::memory_order_acquire)) runCommand({ Command::AllOff });
-    while (commands.pop(c)) {
-        if (beforeBar) { --beforeBar; if (c.type == Command::SetBend) continue; }
-        runCommand(c);
-    }
+    while (commands.pop(c)) runCommand(c);
     turning.step(cur->song, n, sampleClock, sr); // (what a hand turns, a block nearer to where the hand is)
     if (loopWantPlay) { loopWantPlay = false; if (!playing && !(host.valid && syncToHost.load(std::memory_order_relaxed))) play(); }
 

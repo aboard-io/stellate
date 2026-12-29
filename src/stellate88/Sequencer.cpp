@@ -293,7 +293,6 @@ void Engine::play() {
 }
 
 void Engine::stop() {
-    for (auto& rt : trk) rt.bend = 0;
     queuedPreview = arrivingPreview = {};
     remixer.leaveSection();
     autoTxSec = -1; autoTxAt = -1;

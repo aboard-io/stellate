@@ -251,7 +251,6 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
     }
     // (one the engine has not taken up yet goes, and what a hand was moving in it is moving still)
     std::unique_ptr<Snapshot> passed(pending.exchange(nullptr));
-    if (passed && passed->atBar && s) s->atBar = true;
     if (passed && s) for (const TurnKey& k : passed->turned) if (std::find(s->turned.begin(), s->turned.end(), k) == s->turned.end()) s->turned.push_back(k);
     delete pending.exchange(s.release());
 }
@@ -403,10 +402,6 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     }
     if (another && !playing) endTake();
     if (another) voices.leave();
-    if (p->atBar && playing) {
-        beforeBar = commands.available();
-        for (auto& rt : trk) rt.bend = 0;
-    }
     for (int i = 0; i < numParams; ++i) if (paramSet[i]) paramToSong(S, i, params[i]);
     for (int i = 0; i < numPerformTargets; ++i) if (ramps[i].on) paramToSong(S, i, paramOut[i].load(std::memory_order_relaxed));
     lanes.adopt(S, p->hands, another);
@@ -1143,7 +1138,6 @@ void Engine::allOff() {
     outNotesOff();
     for (auto& v : voices) v.on = false;
     for (auto& v : ghosts) v.on = false;
-    for (auto& rt : trk) rt.bend = 0;
 }
 void Engine::hushInserts() {
     for (int t = 0; t < numTracks; ++t) insHush[t] = true;

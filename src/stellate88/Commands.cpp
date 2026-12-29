@@ -99,10 +99,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     auto B = [&](size_t k) { return a[k].isNumber() ? a[k].num() != 0 : false; };
     using C = Command;
     if (cmd == "scala") return scala(a[0]);
-    if (cmd == "setSong") {
-        const bool edit = a[1].str("") == "edit";
-        return a[0].isString() ? setSong(a[0].str(), edit) : setSong(Json(a[0]), edit);
-    }
+    if (cmd == "setSong") return a[0].isString() ? setSong(a[0].str()) : setSong(Json(a[0]));
     if (cmd == "replaceSong") { // (at the next bar while playing: docs/STELLATE88.md 34)
         bool ok = true;
         Json j = a[0].isString() ? Json::parse(a[0].str(), &ok) : Json(a[0]);
@@ -134,11 +131,11 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "net.library") { Json r = Json::array(); for (int i = 0; i < graph::libraryCount(); ++i) { bool g = false; r.push(Json::parse(graph::libraryText(i), &g)); } return r; }
     if (cmd == "status") return statusJson(true);
     if (cmd == "play") { command({ C::Play, I(0), int(B(1)) }); return true; } // (a render says how many sixteenths it is: nothing written after them is played, however early; and true: for a file, Engine::sungIn)
-    if (cmd == "stop") return command({ C::Stop });
+    if (cmd == "stop") { command({ C::Stop }); return true; }
     if (cmd == "allOff") { command({ C::AllOff }); return true; }
     if (cmd == "allOffSoft") { command({ C::AllOffSoft }); return true; }
-    if (cmd == "noteOn" || cmd == "liveNoteOn") { return command({ cmd == "noteOn" ? C::NoteOn : C::LiveNoteOn, I(0), I(1, 60), I(2, 100) }); }
-    if (cmd == "noteOff" || cmd == "liveNoteOff") { return command({ cmd == "noteOff" ? C::NoteOff : C::LiveNoteOff, I(0), I(1, 60), I(2, 64) }); } // (2: the release velocity)
+    if (cmd == "noteOn" || cmd == "liveNoteOn") { command({ cmd == "noteOn" ? C::NoteOn : C::LiveNoteOn, I(0), I(1, 60), I(2, 100) }); return true; }
+    if (cmd == "noteOff" || cmd == "liveNoteOff") { command({ cmd == "noteOff" ? C::NoteOff : C::LiveNoteOff, I(0), I(1, 60), I(2, 64) }); return true; } // (2: the release velocity)
     if (cmd == "keyIn") { command({ C::KeyIn, I(0), I(1, 60), I(2, 100), I(3, 64) }); return true; } // (the screen's keys through the KEY ZONES: t, key, velocity (0 up), release velocity)
     if (cmd == "queuePattern") { command({ C::Queue, I(0), I(1) }); return true; }
     if (cmd == "say") { command({ C::Say, I(0) }); return true; }
@@ -152,7 +149,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "fill") { command({ C::SetFill, int(B(0)) }); return true; }
     if (cmd == "monitor") { const Json& o = a[0]; monitorMono = o.isObject() && o.has("mono") ? o["mono"].num() != 0 : B(0); command({ C::SetMonitor, monitorMono ? 1 : 0 }); Json r = Json::object(); r.set("mono", monitorMono); return r; } // (section 35: a listen, not the song's)
     if (cmd == "modWheel") { C c { C::SetModWheel }; c.x = float(D(0)); command(c); return true; }
-    if (cmd == "pitchBend") {
+    if (cmd == "pitchBend") { // (t, semitones, key?: of that held key alone, or of the whole track)
         if (!a[1].isNumber() || !std::isfinite(D(1))) return false;
         C c { C::SetBend, I(0), std::clamp(I(2, -1), -1, 127) + 1 };
         c.x = float(std::clamp(D(1), -96., 96.));
