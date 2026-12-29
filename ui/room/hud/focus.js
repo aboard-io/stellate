@@ -135,13 +135,13 @@ function order(snapshot) {
 
 // Keep the tab order short. Enter a cabinet, then a strip or the
 // centre section. The actual panel objects also drive the pointer hand.
-function cabinets(things,active,rect) {
+function cabinets(things,active,rect,room) {
   const D = root.S88RoomDesk, hand = root.S88RoomHand;
   if (!D || !hand) return [];
   const out = [];
   for (const t of things) {
     if (t.kind !== 'desk' && t.kind !== 'machine' && t.kind !== 'glitch' && t.kind !== 'looper') continue;
-    const keep = D.laid.get(t.slot), id = 'face:'+t.slot;
+    const keep = D.entryOf(t,room), id = 'face:'+t.slot;
     const p = keep?.insert === t.insert ? keep?.panel : null;
     if (!p) {
       // It may be outside the current frustum. Near will bring it into view.

@@ -11,7 +11,7 @@ const after = t => {
   const list = [-1,...tracks()];
   return list[(list.indexOf(t)+1)%list.length];
 };
-const name = t => (t+1)+' '+M.song.tracks[t].name;
+const name = t => (t+1)+' '+W.S88Settings.nice(M.song.tracks[t].name);
 
 function source(k,run,id) {
   const on = M.song.loss?.[k]?.on, was = sends(k);
@@ -22,7 +22,14 @@ function source(k,run,id) {
   else run('loss.send',{k,t,value:100},id);
 }
 
+let keeping = false;
 async function keep(k,run) {
+  if (keeping) return;
+  keeping = true;
+  try { await keepOnce(k,run); }
+  finally { keeping = false; }
+}
+async function keepOnce(k,run) {
   const doc = W.S88Doc, from = doc.history.length;
   const t = A.U.track;
   if (M.song.tracks[t]?.mode===4) {
@@ -33,30 +40,36 @@ async function keep(k,run) {
   // Add an audio lane without converting the player's instrument.
   // Group only adjacent steps in the same song.
   const track = M.song.tracks.length;
+  const redo = doc.future.slice();
   doc.seal();
   doc.begin();
+  let added;
   try {
     if (!run('track.add',{mode:4}) || M.song.tracks[track]?.mode!==4) return;
-    const added = doc.history[from];
+    added = doc.history[from];
     await run('loop.keep',{k},null,{track});
     await M.recorded?.();
-    if (!added || doc.history[from]!==added) return;
-    if (M.song.tracks[track]?.clips?.length) {
-      if (doc.history.length===from+2) doc.collapse(from,msg('keep'));
-    } else if (doc.history.at(-1)===added) run('edit.undo');
-  } finally { doc.end(); }
+  } finally {
+    if (added && doc.history[from]===added) {
+      if (M.song.tracks[track]?.clips?.length) {
+        if (doc.history.length===from+2) doc.collapse(from,msg('keep'));
+      } else if (doc.history.at(-1)===added) doc.cancelRun(from,redo);
+    }
+    doc.end();
+  }
 }
 
 function status(l,k) {
   const route = M.song.loss?.[k];
   const wait = l.state==='ARMED' || !!l.pend;
   const steps = l.steps || (route?.on ? route.length || 16 : route?.inputSteps);
-  const bars = steps ? msg(steps===16?'bar':'bars',{n:steps/16}) : msg('free');
+  const bars = !steps ? msg('free') : steps%16 ? msg(steps===1?'step':'steps',{n:steps}) :
+    msg(steps===16?'bar':'bars',{n:steps/16});
   const state = wait ? (route?.on && route.grid===4 && !l.armBar ? 'beat':'wait') : l.state;
   return bars+' / '+msg(state);
 }
 
-function panel(o,bank) {
+function panel(o,bank,banks) {
   const p = D.board('looper',74,{y:94,z:0,roll:.32});
   const center = bank<0 ? 0 : bank ? 16 : -16;
   const sel = M.looper.sel, slot = o.slot;
@@ -117,9 +130,9 @@ function panel(o,bank) {
   const pedal = msg('pedal',{n:sel+1,action:msg(next(A.loopOf(sel)))});
   button(center,26.25,1.4,pedal,'loop.cycle',null,{width:14,strip:true,legend:pedal,pedal:true});
   if (bank>=0) {
-    const other = bank?'1–2':'3–4';
+    const other = msg(bank?'first-pair':'last-pair');
     button(center+11.6,25.95,1.45,other,'room.look',null,
-      {args:{slot,at:'near'},strip:true,width:6,legend:other,bank:1-bank});
+      {args:{slot,at:'near'},strip:true,width:6,legend:other,banks,bank:1-bank});
   }
   if (M.looper.inputMissing) p.word(msg('missing'),center,-21.65,1,25);
   return p;
@@ -127,10 +140,10 @@ function panel(o,bank) {
 const look = S.look('looper');
 S88TableLook('looper',{
   ...look,
-  near(o) {
+  near(o,room) {
     const q = look.near(o);
     q.at = S.point(0,2);
-    q.phone.at = S.point(q.phone.at[0],2,.55);
+    q.phone.at = S.point(room && D.deck(room).banks.get(o.slot) ? 16 : -16,2,.55);
     q.high = q.phone.high = 55;
     return q;
   },
@@ -138,18 +151,19 @@ S88TableLook('looper',{
   draw(P,o) {
     const keep = o.keep || {}, size = P.room?.state;
     const phone = size && size.w/size.h<.95 && o.px>7;
-    const bank = phone ? S.banks.get(o.slot) || 0 : -1;
+    const deck = P.room && D.deck(P.room);
+    const bank = phone ? deck.banks.get(o.slot) || 0 : -1;
     const key = [bank,M.looper.sel,M.looper.inputMissing,...M.looper.loops.flatMap(l=>
-      [l.state,l.pend,l.steps,l.track,l.level,l.fade,!!l.frames])].join();
+      [l.state,l.pend,l.armBar,l.steps,l.track,l.level,l.fade,!!l.frames])].join();
     if (keep.key!==key || keep.song!==M.song) {
       keep.kind = 'looper';
-      keep.panel = panel(o,bank);
+      keep.panel = panel(o,bank,deck?.banks);
       keep.body = W.S88SynthLook.make('looper',keep.panel);
       keep.song = M.song;
       keep.key = key;
       keep.bank = bank;
     }
-    if (o.slot>=0 && !W.S88RoomCamera?.taking) D.laid.set(o.slot,keep);
+    if (o.slot>=0 && !W.S88RoomCamera?.taking) deck?.laid.set(o.slot,keep);
     keep.body.draw(P,o);
   }
 });

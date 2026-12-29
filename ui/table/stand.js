@@ -474,7 +474,7 @@ function make(room, T, units = () => []) {
   const thing = slot => state.things.find(t => t.slot === slot);
   const kindOf = t => T.kind(t.kind);
   /** how it is seen near: page.json's `near`, or by its look, if not all of its kind are as large */
-  const nearOf = t => (lookOf(t.kind).near ? lookOf(t.kind).near(t) : kindOf(t).near);
+  const nearOf = t => (lookOf(t.kind).near ? lookOf(t.kind).near(t, room) : kindOf(t).near);
   const carried = slot => now?.bodies?.find(b => b[1] === slot && b[2] <= -2);
   // A single clock for the frame, its player and boards already loose.
   const location = row => {

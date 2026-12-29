@@ -15,7 +15,9 @@ function open(g,anchor) {
   const row = (title,control) => h('div',{class:'ms-row'},h('b',null,title),control);
   const done = button(W.S88L10n.t('app-done'),()=>dialog.close());
   const body = h('div',{class:'ms-body'});
+  const top = h('div',{class:'ms-controls'}), content = h('div',{class:'ms-controls'});
   const status = h('p',{role:'status'});
+  body.append(top,status,content);
   const enabled = () => !!A.U.zones.midi;
   const ports = () => enabled() ? M.midiPorts() : {inputs:[],outputs:[]};
   const read = (id,args) => C.describe('midi.'+id,args);
@@ -27,7 +29,7 @@ function open(g,anchor) {
   };
   function choose(label,list,value,pick) {
     if (list.length<6) return P.choice(label,list.map((s,i)=>[i,s]),value,pick);
-    const select = h('select',{'aria-label':label,onchange:()=>pick(select.selectedIndex)},
+    const select = h('select',{'data-k':label,'aria-label':label,onchange:()=>pick(select.selectedIndex)},
       list.map((s,i)=>h('option',{value:i,selected:i===value},s)));
     return select;
   }
@@ -51,7 +53,7 @@ function open(g,anchor) {
         cancel();
       }
       paint();
-    },{'aria-label':msg(key),'aria-pressed':String(d.on)}));
+    },{'data-k':id,'aria-label':msg(key),'aria-pressed':String(d.on)}));
   }
   function number(label,id,args,format) {
     const d = C.describe(id,args);
@@ -100,13 +102,14 @@ function open(g,anchor) {
     const at = 'tracks.'+t+'.'+(field?'pan':'level');
     const forget = ({cc,at}) => {
       const m = /^tracks\.(\d+)\./.exec(at);
-      const field = at.split('.').at(-1);
-      const name = ['pan','level'].includes(field) ? msg(field) : A.knobAt(at)?.name;
+      const field = at.slice(m?.[0].length || 0);
+      const name = m && ['pan','level'].includes(field) ? msg(field) :
+        /\.(level|pan)$/.test(field) ? field : A.knobAt(at)?.name;
       const setting = (m ? names[+m[1]]+' · ' : '') + (name || at);
       return row(msg('cc',{cc,setting}),button(msg('forget'),()=>{
         C.exec('midi.learn',{at,cc:-1});
         paint();
-      },{'aria-label':msg('forget-cc',{cc})}));
+      },{'data-k':'forget-'+cc,'aria-label':msg('forget-cc',{cc})}));
     };
     return [
       row(msg('track'),choose(msg('track'),names,t,i=>{cancel(); t=i; paint();})),
@@ -116,13 +119,13 @@ function open(g,anchor) {
         if (waiting) cancel();
         else { waiting = at; knobs.ask(at); }
         paint();
-      },{disabled:!connected}),
+      },{'data-k':'learn',disabled:!connected}),
       button(msg(knobs.teaching?'stop':'teach'),()=>{
         cancel();
         knobs.teach(!knobs.teaching);
         if (knobs.teaching) dialog.close();
         else paint();
-      },{disabled:!connected && !knobs.teaching}),
+      },{'data-k':'teach',disabled:!connected && !knobs.teaching}),
       note(msg('help')),
       h('section',null,h('b',null,msg('learned')),
         learned.length ? learned.map(forget) : note(msg('nothing')))
@@ -135,17 +138,19 @@ function open(g,anchor) {
     const focused = document.activeElement, index = controls().indexOf(focused);
     const key = focused?.dataset?.k;
     if (waiting!==knobs.waiting) waiting = '';
-    seen = revision();
     const io = ports(), connected = M.plugin || !!io.inputs.length;
+    if (!connected) cancel();
+    seen = revision();
     const why = M.plugin ? 'host' : unavailable ? 'unavailable' : failed ? 'denied' :
       !enabled() ? 'enable' : !connected && tab!==1 ? 'empty' : '';
-    status.textContent = waiting ? msg('move') : why ? msg(why) : '';
+    const notice = waiting ? msg('move') : why ? msg(why) : '';
+    if (status.textContent!==notice) status.textContent = notice;
     const tabs = choose(msg('tabs'),['keys','clock','learn'].map(k=>msg(k)),tab,i=>{
       cancel(); tab=i; paint(); body.scrollTop=0;
     });
     const section = tab===0 ? keys(io.inputs) : tab===1 ? clock(io) : controllers(connected);
-    body.replaceChildren(tabs,!M.plugin && !unavailable ? toggle('web','web') : '',status,
-      ...section.filter(Boolean));
+    top.replaceChildren(tabs,!M.plugin && !unavailable ? toggle('web','web') : '');
+    content.replaceChildren(...section.filter(Boolean));
     if (index>=0) {
       const next = controls(), same = key && next.find(e=>e.dataset.k===key);
       (same || next[index] || done).focus();
@@ -165,7 +170,7 @@ function open(g,anchor) {
   document.body.append(dialog);
   dialog.showModal();
   const timer = setInterval(()=>{
-    if (!P.dragging && revision()!==seen) paint();
+    if (!P.dragging && !P.typing && revision()!==seen) paint();
   },350);
 }
 W.S88MidiSetup = {open};

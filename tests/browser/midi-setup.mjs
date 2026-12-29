@@ -58,6 +58,10 @@ try {
     return [m.src,m.out[1],m.clock[1],m.offset[1]];
   }),[1,'2',1,1]);
   await check();
+  await sheet.getByRole('slider').press('Enter');
+  await sheet.locator('input').press('Escape');
+  assert(await sheet.isVisible());
+  assert.equal(await sheet.locator('input').count(),0);
   await press('Controllers');
   await press('Learn a controller');
   await page.evaluate(()=>S88.onMidiIn(0xb0,21,80));
