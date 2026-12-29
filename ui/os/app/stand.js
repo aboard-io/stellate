@@ -77,6 +77,8 @@ const stands = (/** @type {number} */ slot, /** @type {any} */ name, start = '')
 /** the tracks that stand where there is nothing any more play their own sound again. next: the Table as it will be, or null @param {any} s @param {any} next @returns {any[]} */
 const left = (s, next) => s.tracks.flatMap((/** @type {any} */ _, /** @type {number} */ k) => { const q = slotAt(s, k); return q >= 0 && !(next && T.at(next, q)) ? leave(s,k) : []; });
 
+/** how a loudspeaker is turned to look at the microphones @param {number} x @param {number} y */
+const toEars = (x, y) => Math.round(Math.atan2(230 - y, -x) * 180 / Math.PI);
 // ---- a synth: how large its rack is, so that a song says the same with a page or without one. The body is ui/room/synth-look.js's, and fitted to it
 /** an instrument in one piece: its case in cm, as its body is made. `node tests/table/synth-size.test.mjs --write` writes it; one that is not here yet goes by its page */
 const WIDE = /** @type {Record<string, number>} */ ({ cabinet: 134, hundred: 145 });
@@ -113,7 +115,7 @@ const answers = (q, slot) => { const x = T.at(q, slot), d = T.kind(x.kind).dials
 const knobOf = (s, t) => (rackAt(s, t)?.graph && HO().params(s, t).find((/** @type {any} */ p) => !p.main && p.node && /CUTOFF/i.test(p.name))?.key) || '';
 /** kind stood in the room: { next, slot } or { why } @param {any} s @param {string} kind @param {any} a @param {any} [more] what a synth has of its own: its case, a knob */
 const stood = (s, kind, a, more) => {
-  const spot = SPOTS[kind] || [0, 60], was = s || empty(), next = T.acts.add(was.room ? was : { ...was, room: ROOM }, { kind, x: a.x ?? spot[0], y: a.y ?? spot[1], turn: a.turn, ...more }, []);
+  const spot = SPOTS[kind] || [0, 60], was = s || empty(), next = T.acts.add(was.room ? was : { ...was, room: ROOM }, { kind, x: a.x ?? spot[0], y: a.y ?? spot[1], turn: a.turn ?? (kind === SPEAKER ? toEars(a.x ?? spot[0], a.y ?? spot[1]) : undefined), ...more }, []);
   if (typeof next === 'string') return { why: next };
   const slot = next.things.at(-1).slot;
   // (untied: what a string leads to the song no microphone hears. And what the Table's own track plays, it still plays)
@@ -397,7 +399,7 @@ const DOES = {
       const kdef = T.kind(p.kind), keysDial = kdef.dials.find((/** @type {any} */ o) => o.id === 'KEYS' && o.curve === 'switch');
       if (keysDial) set.KEYS = 100;
       const item = {
-        slot, kind: p.kind, x: p.x, y: p.y, turn: 0, set,
+        slot, kind: p.kind, x: p.x, y: p.y, turn: isSpeaker ? toEars(p.x, p.y) : 0, set,
         ...(isSynth ? { box: caseOf(c.s, p.t), knob: knobOf(c.s, p.t) } : {}),
       };
       things.push(item);

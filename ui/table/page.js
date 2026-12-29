@@ -684,7 +684,10 @@ function mount(el, host) {
     if (!room || !inView || root.S88VideoPanel?.shown() || root.S88BenchPanel?.shown()) return;
     const secs = ms / 1000, dt = clamp(secs - t0, 0, 0.1); t0 = secs;
     const s = table(), n = M.status?.tabletop;
-    if (opens && s) {
+    if (opens?.players && s) {
+      // (the song's players fill the picture, and the desk is one press of Whole room away)
+      if (room.state.shown && !stand.assembling?.()) { const { players } = opens; opens = false; if (!hud?.isModal?.() && players.length > 1) room.go(players); }
+    } else if (opens && s) {
       const sl = opens.nearSlot ?? onlyOne();
       if (s.things.some(t => stand.look(t.kind)?.overview) && opens.nearSlot == null) {
         if (room.state.shown && !stand.assembling?.()) { opens = false; if (!hud?.isModal?.()) room.overview(); }
@@ -740,6 +743,7 @@ function mount(el, host) {
   };
 
   root.S88Rooms?.stand({
+    bare: true, // (opened by its name alone it has work to do: the song's players take their places)
     view: () => {
       const preset = (table() && (pieceHere(begun) ? begun : T.START.find(p => p.id === begun && like(p))?.id)) || '';
       const plateSlot = hud?.openPlates?.().at(-1);
@@ -770,7 +774,7 @@ function mount(el, host) {
       } else if (C.when('stand.all', {})) {
         // Seat every unseated playable track of the song when entering the Room.
         run('stand.all', {});
-        if (room) { follow(); room.state.shown = false; room.all(true); opens = true; }
+        if (room) { follow(); room.state.shown = false; room.all(true); opens = { players: M.song.tracks.map((_, t) => A.standOf(t)).filter(Boolean).map(q => 'g' + q.slot) }; }
       } else if (!table() && hud && !A.roomUi?.menu?.open) {
         // Only a room with no playable tracks opens the flight case.
         run('room.menu', { open: true, section: 'rooms' });

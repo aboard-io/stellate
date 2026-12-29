@@ -219,12 +219,10 @@
 .rs-pad.is-next { border: 2px dashed #9dd4a8; color: #9dd4a8; }
 .rs-pad.rs-add-loop { min-width: 44px; font-size: 18px; font-weight: 700; }
 @media (max-width: 699px) {
-  .rs-sheet { left: 8px; right: 8px; width: auto; bottom: 60px; max-height: 76vh; padding: 10px; }
-  .rs-toggle { right: 10px; bottom: 10px; }
-  .rs-builder { right: 94px; bottom: 10px; }
-}
-@media (max-width: 520px) {
-  .rs-builder { right: 10px; bottom: 60px; }
+  .rs-sheet { left: 8px; right: 8px; width: auto; bottom: 118px; max-height: 70vh; padding: 10px; }
+  /* (the tray of tools has the lowest row) */
+  .rs-toggle { right: 10px; bottom: 66px; }
+  .rs-builder { right: 94px; bottom: 66px; }
 }
 .rh-root[data-idle="1"] .tb-tray { opacity: 0.34; }
 .rh-root[data-idle="1"] .tb-tray:focus-within { opacity: 1; }
