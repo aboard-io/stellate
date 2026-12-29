@@ -1697,6 +1697,8 @@ function divide(rows, spacing) {
   return out;
 }
 
+// A wide part shows its corners first: its sides go by its radius in cm.
+const round = (r, least) => Math.max(least, r > 12 ? 36 : r > 5 ? 28 : r > 2 ? 16 : 0);
 function shape(K, q, fine, damaged = false, tiny = false) {
   if (q.undercut) {
     // Extrude the milled side profile across the bar. Keep flat ends for
@@ -1785,7 +1787,8 @@ function shape(K, q, fine, damaged = false, tiny = false) {
       if (n < 20) return !tiny || i % 3 === 2;
       return i % (tiny ? 8 : 6) === 0 || Math.abs(i - (n-1)/2) < 3;
     });
-    const mesh = K.lathe(damaged ? divide(rings, .7) : rings, fine ? 40 : tiny ? 8 : q.holder ? 6 : 12);
+    const mesh = K.lathe(damaged ? divide(rings, .7) : rings, fine ? 40 :
+      round(Math.max(...rings.map(p => p[0])), tiny ? 8 : q.holder ? 6 : 12));
     // A raised field follows the same paraboloid as its backing sheet.
     if (q.curvature) {
       const [x,,z] = q.at, v = mesh.v;
@@ -1804,10 +1807,11 @@ function shape(K, q, fine, damaged = false, tiny = false) {
   if (!fine) {
     const wall = [[r, 0], [r, h]];
     if (q.colour || r > 1) wall.push([.001, h]);
-    return K.lathe(wall, tiny ? 5 : 6);
+    if (r > 2) wall.unshift([.001, 0]);
+    return K.lathe(wall, round(r, tiny ? 5 : 6));
   }
   return K.lathe([[.001, 0], [r-e, 0], [r, e],
-    [r, h-e], [r-e, h], [.001, h]], r < .6 ? 10 : 18);
+    [r, h-e], [r-e, h], [.001, h]], round(r, r < .6 ? 10 : 18));
 }
 
 // The same outer transform carries the action and each detached member.
@@ -1834,7 +1838,7 @@ function pieces(P, t, bits, holder) {
     if (!!q.holder !== holder) return;
     // Below 150 pixels, omit the narrow collars, stops and washers.
     if (holder && !fine && q.rod?.[1] === 2) return;
-    if (!holder && tiny && q.rod && !q.colour && q.rod[1] < 1.3) return;
+    if (!holder && tiny && q.rod && !q.colour && q.rod[1] < 1.3 && q.rod[0] < 2) return;
     if (bits === 0 ? q.piece >= 0 : bits != null && (q.piece < 0 || !(bits >> q.piece & 1))) return;
     const m = motion(q.motion);
     const [x, y, z] = pose(t, q.at, m), pos = { x, y, z };
