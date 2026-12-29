@@ -1273,6 +1273,7 @@ A chord names a degree of the scale or a root, a quality and a length. The chapt
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
+| `clipAt` | number, 0 to 65536 | 0 | Where in the original sequence this one begins, in beats, when a clip was cut from it |
 | `id` | text, up to 16 characters | required | The identifier that scenes use |
 | `name` | text, up to 24 characters | `CHORDS` | The name of the sequence |
 | `chords` | list, 0 to 512 objects | required | The chords, in order |

@@ -10,11 +10,18 @@
   },
   "notation.note.put": {
    "about": "Insert a note, chord, or rest at a bar and step in the score",
-   "example": "notation.note.put track=1 bar=0 step=0 pitch=60 length=4"
+   "example": "notation.note.put track=1 bar=0 step=0 pitch=60 length=4",
+   "args": {
+    "heard": "True takes the pitch as it should sound, and writes the note that gives it under the chord there."
+   }
   },
   "notation.note.edit": {
    "about": "Edit pitch, rhythm, voice, spelling, tuplet, tie, slur, articulation, ornament, fingering, dynamic, lyric, or rest toggle",
-   "example": "notation.note.put track=1 bar=0 step=0 pitch=60 length=4\nnotation.note.edit track=1 note=0 pitch=62"
+   "example": "notation.note.put track=1 bar=0 step=0 pitch=60 length=4\nnotation.note.edit track=1 note=0 pitch=62",
+   "args": {
+    "unit": "What the amount counts: the key’s steps or semitones.",
+    "heard": "True takes the pitch and its change as they sound. Left out, they are as written."
+   }
   },
   "notation.erase": {
    "about": "Erase selected notes, rests, or markings in the score",
@@ -46,6 +53,9 @@
   },
   "notation.vary": {
    "about": "Repeat and vary the selected phrase into subsequent bars, in place, or as a 2nd ending",
+   "args": {
+    "heard": "True varies the pitches as they sound, after the chords have moved them. Left out, it varies them as written."
+   },
    "example": "notation.note.put track=1 bar=0 step=0 pitch=60 length=4\nnotation.vary kind=\"transpose\" track=1 fromBar=0 toBar=1 semitones=5"
   }
  },

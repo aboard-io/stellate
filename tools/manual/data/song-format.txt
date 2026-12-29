@@ -1282,6 +1282,7 @@ pedal = A bass note held under this chord and the ones after it: `note`, and `sp
 
 @@ progs.[]
 id = The identifier that scenes use
+clipAt = Where in the original sequence this one begins, in beats, when a clip was cut from it
 name = The name of the sequence
 chords = The chords, in order
 home = The chord that the patterns were written against. None is the first one

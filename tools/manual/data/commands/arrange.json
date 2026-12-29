@@ -168,6 +168,18 @@
     "form.wander"
    ]
   },
+  "section.split": {
+   "about": "Cuts a section in two at a bar. The song sounds the same: the notes, chords, clips and automation of the second part go on from where the first stops.",
+   "args": {
+    "k": "The section, from 0",
+    "at": "The bar inside the section where the second part begins, counted from 0"
+   },
+   "example": "section.bars section=0 bars=8\nsection.split section=0 at=4",
+   "see": [
+    "section.bars",
+    "section.add"
+   ]
+  },
   "section.select": {
    "about": "Selects a section. Commands such as `section.add` put new sections after it.",
    "args": {

@@ -14911,7 +14911,7 @@
   "group": "Commands",
   "number": "7.124",
   "path": "ref/cmd-arrange",
-  "cells": 49,
+  "cells": 50,
   "heads": [
    {
     "id": "arrange-locate",
@@ -15088,6 +15088,10 @@
    {
     "id": "section-select",
     "text": "section.select"
+   },
+   {
+    "id": "section-split",
+    "text": "section.split"
    },
    {
     "id": "section-transition",

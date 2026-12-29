@@ -59,6 +59,7 @@ Table: Commands on this page
 | [`section.remove`](#section-remove) | Takes a section out of the song. |
 | [`section.scene`](#section-scene) | Changes the scene that a section plays, or adds a section for the scene. |
 | [`section.select`](#section-select) | Selects a section. |
+| [`section.split`](#section-split) | Cuts a section in two at a bar. |
 | [`section.transition`](#section-transition) | Puts a transition at the end of a section: an effect on the whole mix that leads into the next one. |
 | [`section.txAmount`](#section-txamount) | Sets how strong the transition of a section is. |
 | [`section.txLength`](#section-txlength) | Sets the length of a transition, and where in the section it starts. |
@@ -1171,6 +1172,32 @@ section.select section=1 show=true
 The song does not change.
 
 See also: [`section.launch`](cmd-arrange.md#section-launch).
+
+## section.split
+
+```text
+section.split section=WHOLE at=WHOLE
+```
+
+Cuts a section in two at a bar. The song sounds the same: the notes, chords, clips and automation of the second part go on from where the first stops.
+
+Table: Arguments of section.split
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `section` | whole number | Yes |  |  | The section, from 0. |
+| `at` | whole number | Yes |  |  | The bar inside the section where the second part begins, counted from 0. |
+
+```spl alone
+section.bars section=0 bars=8
+section.split section=0 at=4
+```
+
+```result
+song.sections length: was 1, now 2
+```
+
+See also: [`section.bars`](cmd-arrange.md#section-bars), [`section.add`](cmd-arrange.md#section-add).
 
 ## section.transition
 
