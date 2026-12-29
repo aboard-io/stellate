@@ -23,17 +23,11 @@ Doc.onRefused = (/** @type {string} */ why) => Host.say(why);
 Doc.rules.push((was, is) => (/** @type {any} */ (is).tapeTable ? A.tapeRule(was, is) : null));
 Doc.rules.push((was, is) => (/** @type {any} */ (is).tapeTable && A.tabletopRule ? A.tabletopRule(was, is) : null)); // (and the tape in the room stays where it is)
 M.onTapeTable = () => { if (M.song?.tapeTable) A.tapeHeard(); };
-// Pen and section operations that already wrote chalk own their edits.
+// Pattern drawings follow the notes, even in an inactive slot.
 Doc.rules.push((was,s,ops) => {
-  if (!was || !ops || ops.some(op => !op.path.length ||
-      (op.path[0] === 'tracks' && op.path.length === 1))) return null;
-  if (was.tracks === s.tracks && was.scenes === s.scenes && was.sections === s.sections) return null;
-  return s.tracks.flatMap((tr,t) => {
-    const old = was.tracks[t];
-    if (!tr.chalk || old?.chalk !== tr.chalk || tr.mode === 4 ||
-        (old.patterns === tr.patterns && was.scenes === s.scenes && was.sections === s.sections)) return [];
-    return /** @type {any} */ (window).S88Chalk.gridEdit(was,s,t);
-  });
+  if (!was || !ops || ops.some(o => !o.path.length) ||
+      !was.tracks.some(tr => tr.chalk) && !s.tracks.some(tr => tr.chalk)) return null;
+  return window.S88Chalk.gridEdit(was,s,ops);
 });
 // The print and its dependencies are only needed for a frozen track.
 const frozen = (/** @type {Song} */ s) => s?.tracks?.some(tr => tr.freeze);

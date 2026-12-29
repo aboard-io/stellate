@@ -107,6 +107,17 @@ window.S88Rooms.made.score = async (el, g) => {
     A.U.track = o.t;
     if (o.p != null && o.p >= 0) A.U.roll.editCell = { k: o.k ?? U.k, t: o.t, p: o.p, existing: true };
   };
+  let gesture=0;
+  Not.restore = sel => {
+    const notes=sel.notes.map(x=>{
+      const map=Not.timeline(S()), b=map.bar(x.bar);
+      const hit=map.hits(x.t,x.bar).find(h=>h.i===x.i && h.p===x.p);
+      return {...x,k:hit?.k,patS:x.s,s:b.start+(hit?.step??b.at)-b.at};
+    });
+    st.phrase=notes.length?{...sel,notes}:null;
+    st.at=notes.length?{...notes[0],off:notes[0].s}:null;
+    if (st.at) aim(st.at);
+  };
   const run = (id, args, merge) => C.exec(id, args || {}, merge ? { merge } : {});
   const chosen = () => {
     const a = st.at, sel = A.U.roll.sel || [], p = a && S().tracks[a.t] && S().tracks[a.t].patterns[a.p];
@@ -137,7 +148,8 @@ window.S88Rooms.made.score = async (el, g) => {
       st.at = { t: first.t, k: first.k ?? 0, p: first.p, off: first.s ?? 0, bar: first.bar ?? fromBar ?? 0 };
       aim(st.at);
       const idxs = [...new Set(selNotes.filter(x => x.t === first.t && x.p === first.p && x.i != null).map(x => x.i))];
-      if (idxs.length) run('sel.set', { idxs });
+      A.U.roll.sel = idxs;
+      A.U.roll.selKey = first.t + ':' + first.p;
     } else {
       st.at = null;
       A.U.roll.sel = [];
@@ -203,7 +215,7 @@ window.S88Rooms.made.score = async (el, g) => {
     const tr = S().tracks[o.t], q = 16 / g.perBar(tr), bar = barOfNote(o);
     const args = { t: o.t, p: o.p, idxs: o.idxs, ...(bar != null ? { bar } : {}), ...(ds ? { ds } : {}), ...(dn ? { dn } : {}) };
     if (C.can('notation.note.edit', args)) {
-      noteEdit(o, args);
+      if (noteEdit(o, args)===false) return;
       if (st.at) {
         st.at.off += ds * q;
         if (ds) st.at.bar = barIndexAtStep(st.at.off);
@@ -214,16 +226,6 @@ window.S88Rooms.made.score = async (el, g) => {
       g.paint();
       return;
     }
-    if (!C.can('sel.move', { ds, dn, exact: true })) return;
-    run('sel.move', { ds, dn, exact: true });
-    if (st.at) {
-      st.at.off += ds * q;
-      if (ds) st.at.bar = barIndexAtStep(st.at.off);
-      aim(st.at);
-    }
-    const nowC = chosen();
-    if (nowC && dn) hear(nowC.t, nowC.note.n, nowC.note.v);
-    g.paint();
   }
 
   const diatonicStep = d => {
@@ -303,14 +305,10 @@ window.S88Rooms.made.score = async (el, g) => {
       doc.bars = [{ beatOffset: 0, lenBeats: m.steps / 4, number: '1', sectionIdx: 0 }];
     }
     const docBars = doc.bars || [];
-    let curStep = 0;
-    for (let bi = 0; bi < docBars.length; ++bi) {
-      const b = docBars[bi], lenS = Math.max(1, Math.round((b.lenBeats ?? b.len ?? (m.num * 4 / m.den)) * 4));
-      barStartSteps.push(curStep);
-      barLenSteps.push(lenS);
-      curStep += lenS;
-    }
-    total = curStep;
+    const map=Not.timeline(s);
+    barStartSteps=docBars.map((_,i)=>map.bar(i).start);
+    barLenSteps=docBars.map((_,i)=>map.bar(i).len);
+    total=map.bar(docBars.length).start;
 
     // Map selected tracks to staves (respecting two-hand playsInto or automatic piano split)
     let selectedTracks = [...st.on].filter(writes).sort((a, b) => a - b);
@@ -324,7 +322,7 @@ window.S88Rooms.made.score = async (el, g) => {
     const activeParts = selectedTracks.map(t => {
       const part = (doc.parts || []).find(p => p.trackIdx === t);
       const tr = s.tracks[t];
-      const pm = s.score?.playMap;
+      const pm = map.pm;
       const notes = (part?.notes || []).map(x => {
         const bi = x.barIndex ?? Math.floor(x.t * 4 / m.steps);
         const s0 = barStartSteps[bi] != null ? barStartSteps[bi] + (x.t * 4 - (docBars[bi]?.beatOffset ?? bi * (m.num * 4 / m.den)) * 4) : x.t * 4;
@@ -502,16 +500,11 @@ window.S88Rooms.made.score = async (el, g) => {
     }
     roll.style.height = Math.ceil(y) + 'px';
 
-    // The transport counts groups of sixteen steps even in other meters.
-    // Keep a cumulative clock so repeats, seeks and meter changes agree.
-    let step = 0;
-    const passes = new Map();
-    clock = (doc.playOrder?.length ? doc.playOrder : meta.map((_, i) => i)).map(b => {
-      const pass = (passes.get(b) || 0) + 1;
-      passes.set(b, pass);
-      const at = step;
-      step += barLenSteps[b];
-      return { b, pass, at };
+    const passes=new Map();
+    clock=map.pm.playOrder.map((b,i)=>{
+      const pass=(passes.get(b)||0)+1;
+      passes.set(b,pass);
+      return {b,pass,at:map.starts[i]};
     });
     for (const q of clock) if (passes.get(q.b) === 1) q.pass = 0;
   }
@@ -755,6 +748,7 @@ window.S88Rooms.made.score = async (el, g) => {
       localBi,
       staffIdx: staffBox.staffIdx,
       staffBox,
+      staff: sf.staffNum,
       t: sf.t,
       drums: sf.drums,
       stepInBar: beatInBar * 4,
@@ -830,16 +824,17 @@ window.S88Rooms.made.score = async (el, g) => {
       const nextMidi = dragOp.tgt.drums ? clamp(dragOp.baseMidi - Math.round(dy / 6), 0, M.padsOf(S().tracks[dragOp.t]) - 1) : np.midi;
       if (nextMidi !== dragOp.curMidi) {
         if (dragOp.sounding != null) M.noteOff(dragOp.t, dragOp.sounding);
-        dragOp.curMidi = nextMidi;
+        const dn=nextMidi-dragOp.curMidi;
         dragOp.sounding = nextMidi;
         M.noteOn(dragOp.t, nextMidi, 96);
-        noteEdit(dragOp, { n: nextMidi, ...(st.acc != null ? { sp: st.acc } : {}) }, dragOp.mergeId);
+        if (noteEdit(dragOp,{dn,...(st.acc!=null?{sp:st.acc}:{})},dragOp.mergeId)!==false)
+          dragOp.curMidi=nextMidi;
       }
       const dSteps = Math.round(dx / Math.max(12, 18 * scale())) * (st.tuplet ? 2 / 3 : 1);
       if (Math.abs(dSteps - dragOp.curDs) > .01) {
         const delta = dSteps - dragOp.curDs;
+        if (noteEdit(dragOp,{ds:delta},dragOp.mergeId)===false) return;
         dragOp.curDs = dSteps;
-        noteEdit(dragOp, { ds: delta }, dragOp.mergeId);
         if (st.at) {
           st.at.off += delta / rateOf(S().tracks[dragOp.t]);
           dragOp.bar = st.at.bar = barIndexAtStep(st.at.off);
@@ -888,14 +883,13 @@ window.S88Rooms.made.score = async (el, g) => {
       if (noteHit?.o) {
         const o = noteHit.o;
         if (o.p >= 0 && o.i != null) {
-          run('notation.erase', { t: o.t, p: o.p, bar: o.bar, idxs: [o.i] });
-          clearSel();
+          if (run('notation.erase',{t:o.t,p:o.p,bar:o.bar,idxs:[o.i]})!==false) clearSel();
         }
       } else if (restEl?.dataset.explicit && hit) {
         const b = +restEl.dataset.bar;
         const sf = staves[+restEl.dataset.staff];
         const box = hit.c.got.bars[b - hit.c.barOffset];
-        if (sf && box) run('notation.erase', { t: sf.t, fromBar: b,
+        if (sf && box) run('notation.erase', { t: sf.t, staff:sf.staffNum, fromBar: b,
           step: (+restEl.dataset.beat - box.beat0) * 4,
           vc: +restEl.dataset.voice, rests: true, marks: false });
       }
@@ -906,7 +900,7 @@ window.S88Rooms.made.score = async (el, g) => {
       const tgt = staffTargetAt(ev.clientX, ev.clientY);
       if (!tgt) return;
       const tr = S().tracks[tgt.t], l = inputDurationSixteenths() * rateOf(tr);
-      run('notation.note.put', { t: tgt.t, bar: tgt.barIdx, step: tgt.stepInBar, l, vc: st.voice, rest: true });
+      run('notation.note.put', { t: tgt.t, staff:tgt.staff, bar: tgt.barIdx, step: tgt.stepInBar, l, vc: st.voice, rest: true });
       return;
     }
 
@@ -916,7 +910,7 @@ window.S88Rooms.made.score = async (el, g) => {
       paper.focus({ preventScroll: true });
       const tr = S().tracks[tgt.t], l = inputDurationSixteenths() * rateOf(tr);
       const putArgs = {
-        t: tgt.t,
+        t: tgt.t, staff:tgt.staff,
         bar: tgt.barIdx,
         step: tgt.stepInBar,
         n: tgt.midi,
@@ -926,13 +920,13 @@ window.S88Rooms.made.score = async (el, g) => {
         ...(st.tuplet ? { tup: [3, 2] } : {}),
       };
       M.noteOn(tgt.t, tgt.midi, 100);
-      const mergeId = 'score.put.' + performance.now();
+      const mergeId = 'score.put.' + ++gesture;
       const res = run('notation.note.put', putArgs, mergeId);
       if (res !== false) {
         const curSel = Not?.getSelection?.();
         const first = curSel?.notes?.[0];
         if (first) {
-          syncSelection([{ ...first, k: doc.bars[tgt.barIdx]?.sectionIdx ?? 0, s: barStartSteps[tgt.barIdx] + tgt.stepInBar, bar: tgt.barIdx }], tgt.barIdx, tgt.barIdx, [tgt.t]);
+          syncSelection([{ ...first, patS:first.s, k: doc.bars[tgt.barIdx]?.sectionIdx ?? 0, s: barStartSteps[tgt.barIdx] + tgt.stepInBar, bar: tgt.barIdx }], tgt.barIdx, tgt.barIdx, [tgt.t]);
           dragOp = {
             kind: 'pitch',
             t: first.t,
@@ -962,7 +956,10 @@ window.S88Rooms.made.score = async (el, g) => {
     if (noteHit?.o) {
       const o = noteHit.o;
       paper.focus({ preventScroll: true });
-        take(o, ev.shiftKey);
+        const group=st.phrase?.notes;
+        const held=group?.length>1 && group.some(n=>
+          n.t===o.t && n.p===o.p && n.i===o.i && n.bar===o.bar);
+        if (!held || ev.shiftKey) take(o, ev.shiftKey);
         if (!ev.shiftKey) {
           const tgt = staffTargetAt(ev.clientX, ev.clientY);
           dragOp = {
@@ -972,14 +969,14 @@ window.S88Rooms.made.score = async (el, g) => {
             bar: o.bar ?? st.at?.bar ?? tgt?.barIdx,
             idxs: chosen()?.idxs || [o.i],
             tgt,
-            baseMidi: chosen()?.note.n ?? o.n,
-            curMidi: chosen()?.note.n ?? o.n,
+            baseMidi: o.n,
+            curMidi: o.n,
             curDs: 0,
             startX: ev.clientX,
             startY: ev.clientY,
             moved: false,
             sounding: null,
-            mergeId: 'score.drag.' + performance.now(),
+            mergeId: 'score.drag.' + ++gesture,
           };
         }
         return;
@@ -1088,7 +1085,7 @@ window.S88Rooms.made.score = async (el, g) => {
     if (res !== false) {
       const nextSel = Not?.getSelection?.();
       if (nextSel) {
-        syncSelection(nextSel.notes.map(n => ({ ...n, k: 0 })), nextSel.fromBar, nextSel.toBar, nextSel.tracks);
+        Not.restore(nextSel);
       }
       g.paint();
     }
@@ -1128,8 +1125,8 @@ window.S88Rooms.made.score = async (el, g) => {
       { label: msg('score-vary-repeat'), go: () => varyPhrase(ctx, 'repeat') },
       { label: msg('score-vary-transpose'), sub: true, go: () => openTransposeMenu(paper, ctx) },
       { label: msg('score-vary-sequence'), sub: true, go: () => openSequenceMenu(paper, ctx) },
-      { label: msg('score-vary-invert'), go: () => varyPhrase(ctx, 'invert', { mode: 'diatonic' }) },
-      { label: msg('score-vary-invert-chr'), go: () => varyPhrase(ctx, 'invert', { mode: 'chromatic' }) },
+      { label: msg('score-vary-invert'), go: () => varyPhrase(ctx, 'invert', { invertMode: 'diatonic' }) },
+      { label: msg('score-vary-invert-chr'), go: () => varyPhrase(ctx, 'invert', { invertMode: 'chromatic' }) },
       { label: msg('score-vary-retro'), go: () => varyPhrase(ctx, 'retro') },
       { label: msg('score-vary-diminution'), go: () => varyPhrase(ctx, 'diminution', { tile: true }) },
       { label: msg('score-vary-augmentation'), go: () => varyPhrase(ctx, 'augmentation') },
@@ -1186,7 +1183,9 @@ window.S88Rooms.made.score = async (el, g) => {
     const t = activeTrackIndex(), b = activeBarIndex(), s = S(), tr = s.tracks[t];
     if (!tr) return;
     const fNow = Score.fifthsOf(s.key || 0, s.scale || 'MAJOR');
-    const paired = window.S88Edits.playsInto(s, t) >= 0;
+    const mate = window.S88Edits.playsInto(s,t)>=0 ? t :
+      s.tracks.findIndex((_,i)=>window.S88Edits.playsInto(s,i)===t);
+    const paired=mate>=0;
     const otherPitched = s.tracks.findIndex((x, i) =>
       i !== t && x.mode !== 3 && x.mode !== 4 && window.S88Edits.playsInto(s, i) < 0);
     P.menu(at, [
@@ -1224,7 +1223,7 @@ window.S88Rooms.made.score = async (el, g) => {
       '-',
       { head: msg('score-staff-setup') },
       paired
-        ? { label: msg('score-unpair-hands'), go: () => run('notation.attr.set', { t, playsInto: -1 }) }
+        ? { label: msg('score-unpair-hands'), go: () => run('notation.attr.set', { t:mate, playsInto: -1 }) }
         : { label: msg('score-two-hand'), off: otherPitched < 0 || !C.when('notation.attr.set', { t, playsInto: otherPitched }), go: () => run('notation.attr.set', { t, playsInto: otherPitched }) },
       { label: msg('score-rehearsal'), go: () => {
         const inp = h('input', { class: 'pl-in', value: doc?.bars?.[b]?.rehearsal || '', maxlength: 16, 'aria-label': msg('score-rehearsal') });
@@ -1296,7 +1295,7 @@ window.S88Rooms.made.score = async (el, g) => {
         go: () => run('notation.jump.set', { kind, bar: b0 }),
       })),
       { label: msg('score-nav-clear'), go: () => {
-        for (const j of S().score?.jumps || []) if (j.bar === b0) run('notation.jump.set', { kind: j.kind, bar: b0, clear: true });
+        run('notation.jump.set', {kind:'all',bar:b0,clear:true});
       } },
     ], { label: msg('score-repeats') });
   }
@@ -1591,6 +1590,7 @@ window.S88Rooms.made.score = async (el, g) => {
       watch.disconnect();
       window.removeEventListener('pointerup', onPointerUp);
       window.removeEventListener('pointercancel', onPointerUp);
+      delete Not.restore;
       for (const stop of hands) stop();
       P.closeMenu();
     },
@@ -1667,9 +1667,7 @@ window.S88Rooms.made.score = async (el, g) => {
       if (ev.key === 'Delete' || ev.key === 'Backspace') {
         ev.preventDefault();
         aim(o);
-        if (C.can('notation.erase', { t: o.t, p: o.p, idxs: o.idxs })) run('notation.erase', { t: o.t, p: o.p, bar: o.bar, idxs: o.idxs });
-        else run('sel.remove');
-        clearSel();
+        if (run('notation.erase',{})!==false) clearSel();
         g.paint();
         return true;
       }

@@ -81,31 +81,31 @@ function tracks(from, song, op) {
   return op.value.map((/** @type {any} */ t, /** @type {number} */ i) => song.tracks.length === op.value.length ? from[i] : from[find(t)] ?? -1);
 }
 
+X.pieces = new WeakMap();
 /** @param {any} before @param {any[]} ops @returns {any[]} */
 X.follow = (before, ops) => {
   const play = before?.play?.phrases?.length ? before.play : null, lanes = (before?.automation || []).some((/** @type {any} */ l) => l?.points?.length);
   const canvas = before?.tracks?.some((/** @type {any} */ t) => t.chalk || t.stickies?.length);
   const score = before?.score && typeof before.score === 'object' ? before.score : null;
-  if (!play && !lanes && !canvas && !score) return [];
+  if (!before?.tempo?.length && !play && !lanes && !canvas && !score) return [];
   const root0 = (/** @type {any} */ op) => op.path[0], mine = ops.filter(op => root0(op) === 'sections' || root0(op) === 'tracks' && op.path.length === 1);
   if (!mine.length || ops.some(op => !op.path.length || root0(op) === 'play')) return [];
   let at = 0, song = before, from = before.tracks.map((/** @type {any} */ _, /** @type {number} */ i) => i);
   let pieces = before.sections.map((/** @type {any} */ s) => { const p = { a: at, len: longOf(s) }; at += p.len; return [p]; });
   for (const op of ops) {
     const next = O().apply(song, op);
-    if (root0(op) === 'sections') pieces = sections(song, next, pieces, op); else if (root0(op) === 'tracks') from = tracks(from, song, op);
+    if (X.pieces.has(op)) pieces = X.pieces.get(op);
+    else if (root0(op) === 'sections') pieces = sections(song, next, pieces, op); else if (root0(op) === 'tracks') from = tracks(from, song, op);
     song = next;
   }
   const list = joined(pieces.flat()), whole = list.length === 1 && !list[0].blank && list[0].a === 0 && list[0].len === at, kept = from.length === before.tracks.length && from.every((/** @type {number} */ x, /** @type {number} */ i) => x === i);
+  if (!list.length && at && score && !ops.some(op=>root0(op)==='score')) {
+    const {playMap,repeats,jumps,marks,bars,rests,...meta}=score;
+    return [O().set(['score'],meta)];
+  }
   if (!list.length || (whole && kept)) return [];
   const out = whole || ops.some(op => root0(op) === 'automation') ? [] : movements(before.automation || [], joined(drawn(pieces.flat())), at);
-  // Only resizing cuts the geometry. Changes of pattern or section order
-  // are handled together by Chalk.gridEdit, including removed sections.
-  const resizeInk = ops.some(op => root0(op) === 'sections' &&
-    (op.path[2] === 'bars' || op.path[2] === 'repeat'));
   if (canvas && !whole) song.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => {
-    if (resizeInk && tr.chalk)
-      out.push(...root.S88Chalk.resize(before,O().applyAll(song,out),t,list));
     if (!tr.stickies?.length) return;
     const notes = /** @type {any[]} */ ([]);
     each(list, (p, at) => {
@@ -122,14 +122,15 @@ X.follow = (before, ops) => {
     const nextScore = remapScore(before, score, list, from, whole, kept);
     if (JSON.stringify(nextScore) !== JSON.stringify(score)) out.push(O().set(['score'], nextScore));
   }
+  if (!whole && before.tempo?.length && !ops.some(op=>root0(op)==='tempo')) {
+    const tempo=tempos(before,list);
+    if (!O().equal(tempo,before.tempo)) out.push(O().set(['tempo'],tempo));
+  }
   if (!play) return out;
   const now = { ...play };
   if (!whole) {
     now.phrases = phrases(play.phrases, list); now.tune = steps(play.tune || [], list, 1024);
     if (play.loud) now.loud = play.loud.map((/** @type {number[]} */ l) => swells(l, list));
-    if ((before.tempo || []).length && !ops.some(op => root0(op) === 'tempo')) {
-      const tempo = tempos(before, list); if (tempo.length <= 256 && JSON.stringify(tempo) !== JSON.stringify(before.tempo)) out.push(O().set(['tempo'], tempo));
-    }
   }
   if (!kept) {
     now.tune = (now.tune || []).map(([t, k]) => [t, from.indexOf(k)]).filter((/** @type {number[]} */ q) => q[1] >= 0).filter((/** @type {number[]} */ q, /** @type {number} */ i, /** @type {number[][]} */ l) => !i || q[1] !== l[i - 1][1]);
@@ -266,44 +267,33 @@ function remapScore(before, score, list, from, whole, kept) {
     (score.bars || []).forEach((/** @type {any} */ b, /** @type {number} */ i) => {
       if (b) changes.set(b.barIndex ?? i, b);
     });
-    const end = before.sections.reduce((/** @type {number} */ a, /** @type {any} */ q) =>
-      a + longOf(q), 0);
-    const lengths = /** @type {number[]} */ ([]);
-    let length = barSix;
-    const spanOf = (/** @type {number} */ i) => {
-      while (lengths.length <= i) {
-        const b = changes.get(lengths.length);
-        if (b?.num > 0 && b.den > 0) length = Math.max(1, b.num * 16 / b.den);
-        lengths.push(length);
-      }
-      return lengths[i] || barSix;
-    };
-    // A saved map may describe an earlier arrangement. Only use it
-    // when its played measures fit, allowing a partial final section.
-    let order = /** @type {number[] | undefined} */ (score.playMap?.playedToBar);
-    if (!Array.isArray(order) || order.some(i => !Number.isInteger(i) || i < 0 || i > 4095))
-      order = undefined;
-    if (order) {
-      const size = order.reduce((a, i) => a + spanOf(i), 0);
-      if (size > end || size <= end - 16) order = undefined;
-    }
-    const positions = [];
-    for (let i = 0, at = 0; order ? i < order.length : at < end; ++i) {
-      const old = order?.[i] ?? i, span = spanOf(old);
-      positions.push({ old, mid: at + span / 2 });
-      at += span;
-    }
+    const reader=/** @type {any} */ (root.S88Score);
+    let map=reader.timeline(before);
+    const end=map.sections.at(-1)?.b||0;
+    if (map.total>end+map.bar(map.count-1).len-1 || map.total<=end-16)
+      map=reader.timeline({...before,score:{...score,playMap:null}});
+    const positions=map.starts.map((/** @type {number} */ start,/** @type {number} */ i)=>{
+      const old=map.pm.playOrder[i];
+      return {old,mid:start+map.bar(old).len/2};
+    });
+    const seen=new Set(), order=/** @type {number[]} */ ([]);
     const bars = /** @type {any[]} */ ([]);
     let maxBars = 0;
     each(list, p => {
       if (p.blank) {
-        maxBars += Math.max(1, Math.round(p.len / barSix));
+        for (let i=0;i<Math.max(1,Math.round(p.len/barSix));++i) order.push(maxBars++);
         return;
       }
       for (const { old, mid } of positions) {
         if (mid < p.a) continue;
         if (mid >= p.a + p.len) break;
-        if (order && moved.has(old)) continue;
+        if (!seen.has(mid) && moved.has(old)) {
+          order.push(/** @type {number} */ (moved.get(old)));
+          seen.add(mid);
+          continue;
+        }
+        seen.add(mid);
+        order.push(maxBars);
         if (!moved.has(old)) moved.set(old, maxBars);
         const b = changes.get(old);
         if (b) bars.push({ ...b, barIndex: maxBars, number: String(maxBars + 1) });
@@ -331,8 +321,20 @@ function remapScore(before, score, list, from, whole, kept) {
       }).filter(Boolean);
     }
     if (out.repeats?.length || out.jumps?.length) {
-      if (root.S88Score?.resolveRepeats) out.playMap = root.S88Score.resolveRepeats(maxBars, out.repeats || [], out.jumps || []);
-      else delete out.playMap;
+      // Arrange has already decided the playback order. A copied
+      // occurrence is new music. A second pass is the same written bar.
+      const last=list.at(-1);
+      const pad=last && !last.blank && last.a+last.len===end
+        ? Math.max(0,end-map.total) : 0;
+      const n=Math.ceil((total(list)-pad)/barSix);
+      if (!bars.some(b=>b.num) && order.length!==n) {
+        order.length=Math.min(n,order.length);
+        maxBars=order.reduce((m,w)=>Math.max(m,w+1),0);
+        while (order.length<n) order.push(maxBars++);
+      }
+      const barToPlayed=Array.from({length:maxBars},()=>/** @type {number[]} */ ([]));
+      order.forEach((w,i)=>barToPlayed[w].push(i));
+      out.playMap={playOrder:order,playedToBar:order,barToPlayed,writtenBars:maxBars};
     } else {
       delete out.playMap;
     }
