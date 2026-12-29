@@ -81,6 +81,7 @@ for (const [name, path] of instruments) {
     assert(spec.voices.every(v => v.ratio === 1));
     const title = spec.name.replaceAll('-', ' ');
     const patch = library.named(presets, title + ', model')?.patch ??
+      presets.find(q => q?.name?.toLowerCase().replaceAll('-', ' ') === title + ', model')?.patch ??
       library.named(pads, title);
     const mapped = performance(spec, 64).patch;
     for (const v of spec.voices) assert.deepEqual(performance(spec, v.note).patch, patch);

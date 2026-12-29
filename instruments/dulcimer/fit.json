@@ -1,0 +1,87 @@
+{
+  "mallet": "maple",
+  "bridge": {
+    "of": "maple",
+    "width": 0.016,
+    "height": 0.026,
+    "depth": 0.36
+  },
+  "plates": [
+    {
+      "of": "spruce",
+      "wall": 0.0045,
+      "length": 0.43,
+      "width": 1.02
+    },
+    {
+      "of": "walnut",
+      "wall": 0.008,
+      "length": 0.43,
+      "width": 1.02
+    }
+  ],
+  "strings": [
+    {
+      "of": "bronze",
+      "diameter": 0.00076,
+      "length": 0.6591450000000001
+    },
+    {
+      "of": "bronze",
+      "diameter": 0.00071,
+      "length": 0.639255
+    },
+    {
+      "of": "bronze",
+      "diameter": 0.00066,
+      "length": 0.619365
+    },
+    {
+      "of": "bronze",
+      "diameter": 0.00061,
+      "length": 0.599475
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00051,
+      "length": 0.40958500000000003
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00048,
+      "length": 0.389695
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00045,
+      "length": 0.36980500000000005
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00043,
+      "length": 0.34991500000000003
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00041,
+      "length": 0.330025
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00038,
+      "length": 0.31013500000000005
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00036,
+      "length": 0.29024500000000003
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00033,
+      "length": 0.270355
+    }
+  ],
+  "stringLoss": 0.0007333333333333332,
+  "bodyOf": "spruce"
+}

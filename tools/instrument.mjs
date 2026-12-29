@@ -248,7 +248,8 @@ let patches, pads;
 function preset(name) {
   const title = name.replaceAll('-', ' ');
   patches ??= JSON.parse(read('ui/presets/patches.json'));
-  const patch = library.named(patches, title + ', model')?.patch;
+  const patch = library.named(patches, title + ', model')?.patch ??
+    patches.find(q => q?.name?.toLowerCase().replaceAll('-', ' ') === title + ', model')?.patch;
   if (patch) return patch;
   pads ??= JSON.parse(read('ui/presets/kits.json'))
     .filter(k => k.name.endsWith(', model')).flatMap(k => k.kit);

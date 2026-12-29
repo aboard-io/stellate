@@ -1,0 +1,58 @@
+{
+  "player": "leather",
+  "at": 0.18,
+  "bridge": {
+    "of": "rosewood",
+    "width": 0.028,
+    "height": 0.012,
+    "depth": 0.186
+  },
+  "plates": [
+    {
+      "of": "cedar",
+      "wall": 0.0025,
+      "length": 0.484,
+      "width": 0.37
+    },
+    {
+      "of": "rosewood",
+      "wall": 0.003,
+      "length": 0.484,
+      "width": 0.37
+    }
+  ],
+  "strings": [
+    {
+      "of": "copper",
+      "diameter": 0.00112,
+      "length": 0.6499999999999999
+    },
+    {
+      "of": "copper",
+      "diameter": 0.00091,
+      "length": 0.6499999999999999
+    },
+    {
+      "of": "copper",
+      "diameter": 0.00076,
+      "length": 0.6499999999999999
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.00102,
+      "length": 0.6499999999999999
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.00081,
+      "length": 0.6499999999999999
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.00071,
+      "length": 0.6499999999999999
+    }
+  ],
+  "stringLoss": 0.011000000000000001,
+  "bodyOf": "cedar"
+}

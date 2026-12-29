@@ -1,0 +1,13 @@
+fit guitar sitar
+plate top of=spruce length=0.350 width=0.350 wall=0.004 rise=0.006 outline=0.02,0.42,0.62,0.77,0.88,0.95,0.99,1.0,0.99,0.95,0.88,0.77,0.62,0.42,0.02
+shell gourd after top of=cedar radius=0.175 height=0.175 wall=0.006
+anchor neck after top of=cedar x=-0.560 y=0.165 width=0.780 height=0.042 depth=0.084
+anchor nut after neck of=bone x=-0.815 y=0.205 width=0.008 height=0.012 depth=0.072
+anchor bridge after top seat=1 of=bone x=0.065 y=0.208 width=0.028 height=0.030 depth=0.076
+anchor tail after top of=bone x=0.178 y=0.188 width=0.014 height=0.012 depth=0.060
+string fifth from nut over bridge to tail note=36 of=bronze diameter=0.00072
+string fourth from nut over bridge to tail note=43 of=bronze diameter=0.00058
+string third from nut over bridge to tail note=48 of=bronze diameter=0.00046
+string second from nut over bridge to tail note=55 of=springSteel diameter=0.00033
+string first from nut over bridge to tail note=60 of=springSteel diameter=0.00028
+pick player of=springSteel at=0.14 width=0.014 height=0.020 wall=0.0012
