@@ -642,6 +642,41 @@ int Line::timeOf(const Manners& m, int j, int who) {
     return std::clamp(j - one.behind, 0, net.done() - 1);
 }
 
+// The tenor loses much of his first two formants between short vowels.
+// Carry some energy across the voiced constriction, including its edges.
+// Only use frames available in the net's ring. Leave the noise and stops alone.
+static void linkVowels(const Planner& plan, int near, const Net& net, int j, Frame& f) {
+    const Phone& p = plan.phone(near);
+    const double t = (j + 0.5) * HOP;
+    if (p.sound == AH && !p.stress) {
+        const float edge = float(std::clamp(std::min(t - p.t0, p.t1 - t) / 0.06, 0.0, 1.0));
+        for (int i = 0; i < BINS; ++i)
+            f.env[i] += 5 * edge * std::max(0.f, 1 - std::fabs(float(i) - 22) / 17);
+    }
+    if (!isNasal(p.sound) && !isVowel(p.sound) && p.sound != DH) return;
+    float amount = 0;
+    for (int k = std::max(near - 1, plan.first()); k <= std::min(near + 1, plan.size() - 1); ++k) {
+        const Phone& q = plan.phone(k);
+        if ((!isNasal(q.sound) && q.sound != DH) || q.t1 - q.t0 > 0.18) continue;
+        // Only between vowels, with at most two consonants between them.
+        const int a = plan.around(k - 1).sound, b = plan.around(k + 1).sound;
+        if (!(isVowel(a) || (isNasal(a) && isVowel(plan.around(k - 2).sound)))) continue;
+        if (!(isVowel(b) || (b == DH && isVowel(plan.around(k + 2).sound)))) continue;
+        const double distance = std::max(q.t0 - t, t - q.t1);
+        const float weight = float(std::clamp(0.85 - distance / 0.06, 0.0, 1.0));
+        amount = std::max(amount, weight * (q.sound == DH ? 1.15f : b == DH ? 0.85f : 0.55f));
+    }
+    const int radius = std::min({ 14, j, j + Net::FRAMES - net.done(), net.done() - j - 1 });
+    if (amount <= 0 || radius <= 0) return;
+    const float* before = net.frame(j - radius);
+    const float* after = net.frame(j + radius);
+    const float* now = net.frame(j);
+    for (int i = 0; i < BINS; ++i) {
+        const float carry = std::clamp((before[i] + after[i]) * 0.5f - now[i], 0.f, 18.f);
+        f.env[i] += std::clamp((float(i) - 8) / 6, 0.f, 1.f) * amount * carry;
+    }
+}
+
 Frame Line::frameAt(const Card& c, const Manners& m, int heard, int who) {
     Throat& one = throat(who);
     Frame& last = one.last;
@@ -672,6 +707,13 @@ Frame Line::frameAt(const Card& c, const Manners& m, int heard, int who) {
     if (m.one > 0) own.effort += life.leans(c); // (he presses more, and less, along a held note: it is not one tone)
     dress(c, net.frame(j), own, f);
     f.spread = m.spread;
+    if (c.who != SOPRANO) {
+        const float low = std::clamp((350.f - f.hz) / 150.f, 0.f, 1.f);
+        f.spread += low * (c.who == BASS ? 0.06f : 0.12f);
+        // Small timing differences between closures. The oscillator still
+        // integrates one continuous pitch for every partial.
+        f.hz *= 1 + low * 0.003f * chanceOf(chance, 110 + uint32_t(who), uint32_t(heard));
+    }
     if (isVowel(p.sound) || isNasal(p.sound)) f.voiced = 1;
     else {
         const bool rests = to - begins > 2 * WINDOW;          // a long rest: its two ends are judged apart
@@ -701,6 +743,7 @@ Frame Line::frameAt(const Card& c, const Manners& m, int heard, int who) {
         Life::home(c, p.sound, m.opens, m.one * float(std::min(1.0, std::max(0.0, edge / 0.06))), f);
     }
     life.climbs(c, later.env, then.sound, f);
+    if (c.who == TENOR && f.voiced > 0) linkVowels(score.plan, near, net, j, f);
     if (who > 0 || c.throat != 1) {
         float as[BINS];
         std::copy_n(f.env, BINS, as);

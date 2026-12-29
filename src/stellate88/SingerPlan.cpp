@@ -567,6 +567,17 @@ void Planner::shake(double start, double end, const Reading& r) {
     w.depth = depth * (0.25 + 0.75 * strength) * habits->depth;
     w.turn = c.even();
     w.much = draw(c, h.ripple) * std::min(1.0, depth / 0.4) * strength;
+    // The measured ripple includes the harmonics moving across the formants.
+    // Leave room for that on the cards with their own swell and effort curves.
+    if (habits->swell > 0) w.much = 0.72 * s88m::tanh(w.much);
+    if (habits->swell > 0 && w.longOne) {
+        // On a sustained tone favour the register's width. A small draw and
+        // a late start otherwise leave a long vowel almost straight.
+        const double hold = clip((r.holds - 0.8) / 1.2);
+        w.delay += 0.75 * hold * (0.14 * habits->onset - w.delay);
+        w.depth += 0.65 * hold * (0.86 * habits->depth * strength - w.depth);
+        w.rate *= 1 - 0.05 * hold;
+    }
     w.skew = c.even() - 0.5;
 }
 // The syllable's own curves, of pitch and of level: every note has a shape, and they run into one another
@@ -643,6 +654,8 @@ double Planner::swings(const Wave& w, double t, const Swing* alive, double& size
     static const double ALONG[] = { 0.05, 0.25, 0.6, 0.85, 1 }, WIDE[] = { 0.55, 0.75, 1.0, 1.1, 1.0 };
     const double done = clip(at / lasts), quick = w.longOne ? clip((done - 0.7) / 0.3) : 0;
     size = clip((at - w.delay) / 0.2) * clip((lasts - w.stops - at) / 0.08);
+    if (habits->swell > 0 && w.longOne)
+        size = smooth((at - w.delay) / 0.35) * smooth((lasts - w.stops - at) / 0.15);
     const double made = at + (quick > 0 ? 0.15 * 0.08 * lasts * quick * quick : 0);
     if (w.longOne) wide = along(done, ALONG, WIDE, 5);
     return 2 * PI * (w.turn + w.rate * (made + (alive ? alive->strays : 0)));
