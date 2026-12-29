@@ -400,7 +400,12 @@ void Engine::keyDown(int src, int key, int vel, int fallback) {
     for (int i = 0; i < r.n; ++i) {
         TrackRt& rt = trk[size_t(r.t[i])];
         const int n = r.note[i];
-        rt.sustained[n] &= ~(1u << src);
+        // Finish the deferred key-up before liveIn reuses its output list.
+        // This also retires pedal repeats on instruments with independent strikes.
+        if (rt.sustained[n] & (1u << src)) {
+            rt.sustained[n] &= ~(1u << src);
+            liveUp(r.t[i], n, sampleClock + uint64_t(blockPos), rt.keyRel[n], src);
+        }
         KeyExpr& own = keyExprs.put(r.t[i], src, n);
         own.on = rs_ != src;
         std::copy(mpe.ch[src], mpe.ch[src] + XD_COUNT, own.v); // (what its channel said before it: the note starts there)

@@ -282,6 +282,7 @@ struct Name {
 };
 struct Op {
     int type = OP_OFF, wave = 0;
+    bool tinkleBell = false; // GM 112 uses a different crotales mallet
     float pos = 0;
     int ratio = 3;
     float fine = 0;

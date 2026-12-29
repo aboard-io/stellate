@@ -677,6 +677,11 @@ target_link_libraries(s88chip PRIVATE s88_engine)
 target_compile_definitions(s88chip PRIVATE S88_SRC="${CMAKE_SOURCE_DIR}")
 add_test(NAME s88chip COMMAND s88chip WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
+# Track workers, kit slots and the physical models across strikes and pedal changes.
+add_executable(s88modelmends tests/model-mends.cpp)
+target_link_libraries(s88modelmends PRIVATE s88_engine)
+add_test(NAME s88modelmends COMMAND s88modelmends WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+
 # The words (spec 21.x): the CMU dictionary, the NRL rules, syllables, melismas, Latin and kana, the stream's timing,
 # and the engine singing the syllables on the notes (a SUB's variants, a choir part by time, an ARP)
 add_executable(s88singer tests/s88singer.cpp) # (THE SINGER against tools/sing, her other half in Python)

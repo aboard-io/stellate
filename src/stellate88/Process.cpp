@@ -815,6 +815,12 @@ void Engine::renderSpan(int i0, int i1) {
         const Track& tr = cur->song.tracks[size_t(t)];
         const int nSpan = i1 - i0;
         if (auto extInst = externalInstrumentSlot(t)) {
+            // A host slot may arrive independently of a song edit.
+            for (int i = 0; i < 2 * numVoices; ++i) {
+                Voice& v = voiceAt(t, i);
+                if (v.on) v.stop();
+            }
+            for (int g = 0; g < numGhosts; ++g) ghosts[size_t(t * numGhosts + g)].stop();
             float* tL = &trackBuf[size_t(t * 2 * maxBlock)] + i0;
             float* tR = tL + maxBlock;
             extInst->processBlock(tL, tR, nSpan, extPlayFrame + i0);
@@ -958,8 +964,8 @@ inline bool caught(float* L, float* R, int n) {
 
 void Engine::healVoices(int t) { // the track's voices and what follows them, stopped and clean
     TrackRt& rt = trk[size_t(t)];
-    for (auto& v : voices) if (v.t == t) v.on = false;
-    for (auto& v : ghosts) if (v.t == t) v.on = false;
+    for (auto& v : voices) if (v.t == t) v.stop();
+    for (auto& v : ghosts) if (v.t == t) v.stop();
     if (rt.board) rt.board->silence();
     if (rt.piano) rt.piano->reset();
     rt.stringBody = {};
@@ -2830,6 +2836,7 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     if (!notesOnly) lagMeters(n);
     hush(n);
     sampleClock += uint64_t(n);
+    publishedClock.store(sampleClock, std::memory_order_relaxed);
 
     // status
     const float decay = s88m::pow(0.85f, float(n) / 2048);

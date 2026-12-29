@@ -437,7 +437,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     if (!wasHeld && S.held && !first) { S.stopped = false; S.tauT = 0; }
     // (tongued again on the same breath. By the engine's count, not by the key having been seen to come up: a note's end and
     // the next one's start can fall on one sample, and then the two were one long note)
-    const wind::Tonguing* how = wind::tonguingOf(true, model);
+    const wind::Tonguing* how = o.sub > 0 && model == 2 ? nullptr : wind::tonguingOf(true, model);
     const bool light = !first && c.struck && c.played != S.played && how != nullptr;
     S.played = c.played;
     // (a tongued player, TONGUE 50 and over (Bore.h STOP_TG), stops the note with the tongue: it closes the lips' opening over its travel, 25 ms, not at
@@ -473,7 +473,7 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     static constexpr float SHAKES[6] = { .7f, .7f, .35f, .3f, .3f, .7f };
     if (S.own == 0) S.own = c.dice | 1;
     const float loose = model == CORNETT ? 0.f : c.touch; // (the cornett is as it was heard and approved)
-    S.alive = std::min(1.5f, loose);
+    S.alive = model == CORNETT ? .2f * c.touch : std::min(1.5f, loose);
     S.vibWait = loose > 0 ? double(c.shakeWait) : .22; S.vibRate = loose > 0 ? c.shakeRate : 1.f; S.vibDeep = 1 + std::min(1.f, loose) * (c.shakeDeep * SHAKES[S.model] - 1);
     wind::Touch touch;
     if (light || (slur && model == CORNETT)) {
@@ -596,8 +596,10 @@ void control(Mem m, const Ctl& c, bool first, int model) {
     S.lipHzT = float((lr0 < 0.6 ? 0.6 : lr0 > 1.1 ? 1.1 : lr0) * fSlot * (nl < 0.6 ? 0.6 : nl) / size);
     // the ear: the note meant (the key's, as it is bent) heard
     // against the note sounding, and the lips' resonance moved against the error, holdK cents a cent, at most 150
-    // (FitTables.h BRASS_LIPHOLD: 0 none, the shipped default)
-    S.holdK = float(fLipHold);
+    // (FitTables.h BRASS_LIPHOLD: 0 disables correction)
+    // Let a deliberate lip bend choose another slot.
+    // The section's players beat against one another without pitch correction.
+    S.holdK = o.sub > 0 ? 0.f : float(fLipHold) * clip(2 - 12 * std::abs(sOff), 0, 1);
     if (S.holdK > 0) {
         if (first || slur) S.ear.reset();
         S.ear.set(target / size, fsR, 0.15);
@@ -673,7 +675,8 @@ void control(Mem m, const Ctl& c, bool first, int model) {
         S.leadK = float(s88m::exp(-1 / ((.05 + .06 * double(own)) * fsR)));
         // The last note is still going round in the horn, under the new one: the lips caught between the two burble at half the
         // note. So the tongue stops most of it too
-        S.lose = .88f; S.loseK = rate(2.4 / H.fOpen, fsR); S.lostK = rate(.003, fsR);
+        S.lose = o.sub == 0 && model >= 2 && model <= 4 ? .97f : .88f;
+        S.loseK = rate(2.4 / H.fOpen, fsR); S.lostK = rate(.003, fsR);
         if (slur) { S.kick = c.note > was ? .08f : -.08f; S.kickK = rate(.02, fsR); } // (and the fingers have moved under it)
     } else if (slur) {
         S.tn = 0;

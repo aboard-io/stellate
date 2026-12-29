@@ -46,6 +46,15 @@ class Fitted<P, std::tuple<>> : public PartsPlayer<std::size(P::voices)> {
         float gain = 0, age = 0;
         bool on = false;
         kind::Mem mem() { return { line, state }; }
+        void stop() {
+            if constexpr (P::type == OP_BUILT) if (on) {
+                kind::Play play;
+                play.st = state;
+                play.opType = OP_BUILT;
+                kind::dropBuilt(play);
+            }
+            on = false;
+        }
     } voices[6];
     const kind::Model& model = kind::defOf(P::type)->models[P::model];
     struct Box { wood::Voicing wood; wood::State rings; };
@@ -112,6 +121,7 @@ public:
             if constexpr (P::type == OP_NET) v.op.netUse = network.use;
             v.op.type = P::type; v.op.wave = P::model;
             if constexpr (P::type == OP_BUILT) {
+                v.stop();
                 v.op.inst = P::inst;
                 v.op.built = built::roomVoice(built::descOf(v.op.inst, P::model), sr);
             }
@@ -144,7 +154,7 @@ public:
         if constexpr (rotating) rotation = {};
         if constexpr (P::type == OP_NET)
             network.reset();
-        for (auto& v : voices) v.on = false;
+        for (auto& v : voices) v.stop();
         if constexpr (bowed) { box.rings.rest(); box.rings.model = kind::bowedOf(P::model); }
     }
     int tell(float* to) const override {
@@ -179,6 +189,7 @@ public:
         if (w.silent || b.travel == 0) return;
         auto& v = voices[next];
         next = int((next + 1) % std::size(voices));
+        v.stop();
         v.on = true; v.part = i; v.age = 0; v.gain = left(i);
         std::memset(v.state, 0, sizeof v.state);
         std::fill_n(v.line, kind::memLen, 0.f);
@@ -296,7 +307,7 @@ public:
             }
             held |= c.held && c.note == b.note;
             v.age += w.dt;
-            if ((model.done && model.done(v.mem())) || v.gain < .00001f) { v.on = false; continue; }
+            if ((model.done && model.done(v.mem())) || v.gain < .00001f) { v.stop(); continue; }
             c.clock += w.dt; c.now += STEP; c.struck = false;
             if constexpr (P::type == OP_NET) c.now = w.next;
             if constexpr (HasMutePull<P>::value) c.brassMute = w.dial(int(P::mutePull[0])) >= .8f ? 0.f : -1.f;
