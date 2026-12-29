@@ -67,6 +67,7 @@ for (const file of songs) {
 // Verify Free-Form clips + 16-pad drum kit + automation + tempo curve
 {
   const kit16 = Array.from({ length: 16 }, (_, i) => ({ name: ['KICK','RIM','SNARE','CLAP','SNARE 2','TOM LO','HAT','TOM MID','PEDAL HAT','TOM HI','OPEN HAT','CONGA','BONGO','CRASH','COWBELL','RIDE'][i] }));
+  const modPhase = []; modPhase[9] = 400 / 12; // the Mod Lab's first part set to Phase
   const synthSong = {
     name: 'FREEFORM TEST',
     bpm: 120,
@@ -78,7 +79,7 @@ for (const file of songs) {
     fx: [{ type: 'DELAYLAB', ret: 60 }, { type: 'MODLAB', ret: 50 }, { type: 'VERBLAB', ret: 70 }],
     tracks: [
       { name: 'DRUMS', mode: 3, level: 82, pan: 0, sends: [0, 0, 10], kit: kit16, patterns: [{ name: 'A', len: 16, notes: Array.from({ length: 16 }, (_, i) => ({ s: i, n: i, l: 1, v: 95 })) }] },
-      { name: 'ACID BASS', mode: 1, level: 78, pan: -10, sends: [15, 0, 10], patch: { cut: 58, res: 72, menv: { a: 4, d: 220, s: 25, r: 180 }, glide: 24 }, inserts: [{ type: 'MODLAB', on: 1 }, { type: 'FUZZLAB', on: 1 }],
+      { name: 'ACID BASS', mode: 1, level: 78, pan: -10, sends: [15, 0, 10], patch: { cut: 58, res: 72, menv: { a: 4, d: 220, s: 25, r: 180 }, glide: 24 }, inserts: [{ type: 'MODLAB', on: 1, p: modPhase }, { type: 'FUZZLAB', on: 1 }],
         patterns: [{ name: 'B', len: 16, notes: [{ s: 0, n: 36, l: 2, v: 110 }, { s: 4, n: 39, l: 2, v: 100 }], lanes: [{ dst: 'CUTOFF', on: 1, vals: Array.from({ length: 16 }, (_, i) => 40 + i * 5) }] }],
         freeClips: [{ name: 'Solo', at: 64, len: 16, notes: [{ s: 0, n: 48, l: 4, v: 118 }, { s: 8, n: 51, l: 4, v: 112 }] }] },
     ],
@@ -86,6 +87,12 @@ for (const file of songs) {
     sections: [{ scene: 's1', bars: 2, repeat: 1 }, { scene: 's2', bars: 2, repeat: 1 }],
     automation: [{ on: 1, target: { module: 'track', track: 1, param: 'cutoff' }, points: [{ bar: 0, val: 0.2 }, { bar: 4, val: 0.9 }] }],
   };
+  // Every kind of part in a Mod Lab goes out as the Live device nearest to it, and a Verb Lab on a bus is the reverb the sends reach
+  const lab = (type, p) => ({ buses: [], tracks: [{ inserts: [{ on: 1, type, p }] }] }), kind = k => { const p = []; p[9] = k * 100 / 12; return p; };
+  const chipsOf = (type, p) => S88ToAls.chipsFromInsertsAndSends(lab(type, p)).join();
+  assert.deepEqual([1, 3, 4, 5, 7, 8, 12].map(k => chipsOf('MODLAB', kind(k))), ['chorus', 'flanger', 'phaser', 'tremolo', 'leslie', 'ringmod', 'sweep']);
+  assert.deepEqual(['MODLAB', 'DELAYLAB', 'FUZZLAB', 'FILTERLAB'].map(t => chipsOf(t)), ['chorus', 'echo', 'crunch', 'sweep']);
+  assert.deepEqual(S88ToAls.returnsOf({ buses: [{ inserts: [{ on: 1, type: 'DELAYLAB' }] }, { inserts: [{ on: 1, type: 'VERBLAB' }] }] }), { rev: 1, del: 0 });
   const dmap = S88ToAls.drumRackMapOf(synthSong.tracks[0]);
   assert.equal(new Set(dmap.slice(0, 16)).size, 16, '16 distinct Drum Rack pitches');
   assert(dmap.slice(0, 16).every(p => p >= 36 && p <= 51), 'all 16 pads inside C1..D#2 (36..51)');

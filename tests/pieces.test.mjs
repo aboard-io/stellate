@@ -109,9 +109,8 @@ test('singer numbers follow the patch through a change of song, including a mixe
   assert.deepEqual(e.raw('singer').cards, [1, 3]);
   assert.deepEqual(e.raw('singer').singers, [[1, 3]]);
 });
-test('singer card in the wrong slot is refused and an older Alto selects contralto', async () => {
-  const e = await engine(), s = song({ type: 'VOICE', engine: 6, voiceType: 2 });
-  s.tracks[0].patch.name = 'Alto, sung';
+test('a singer card in the wrong slot is refused, and the right one is taken after', async () => {
+  const e = await engine(), s = song({ type: 'VOICE', engine: 6, singer: 2 });
   e.raw('setSong', JSON.stringify(s));
   const [[id, file]] = e.P.need();
   assert.equal(file, 'cards/singer-contralto.bin');

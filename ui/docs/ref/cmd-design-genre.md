@@ -73,7 +73,6 @@ Table: Commands on this page
 | [`design.genre.rows`](#design-genre-rows) | Moves the grid of the open theme to show higher or lower degrees. |
 | [`design.genre.rule`](#design-genre-rule) | Sets one of the four rules by which the band plays. |
 | [`design.genre.save`](#design-genre-save) | Saves the genre on this computer, so that the band can play it in any song. |
-| [`design.genre.score`](#design-genre-score) | Makes the genre play a printed score of dice music and not its own themes. |
 | [`design.genre.script`](#design-genre-script) | Writes the genre as an SPL script and opens the script editor on it. |
 | [`design.genre.search`](#design-genre-search) | Shows only the genres whose names contain some text, in the list on the design page. |
 | [`design.genre.sec.add`](#design-genre-sec-add) | Adds a section to the end of the form. |
@@ -1659,29 +1658,6 @@ design.genre.save value="HARBOR HOUSE"
 The song does not change.
 
 See also: [`design.genre.remove`](cmd-design-genre.md#design-genre-remove), [`design.genre.name`](cmd-design-genre.md#design-genre-name), [`design.genre.make`](cmd-design-genre.md#design-genre-make).
-
-## design.genre.score
-
-```text
-design.genre.score value=TEXT
-```
-
-Makes the genre play a printed score of dice music and not its own themes.
-
-Table: Arguments of design.genre.score
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | string | Yes |  |  | "waltz-1793", or an empty string to go back to the themes. |
-
-```spl alone
-design.genre.open name="WALTZ"
-design.genre.score value="waltz-1793"
-```
-
-The song does not change.
-
-See also: [`design.genre.make`](cmd-design-genre.md#design-genre-make), [`design.genre.seed`](cmd-design-genre.md#design-genre-seed).
 
 ## design.genre.script
 

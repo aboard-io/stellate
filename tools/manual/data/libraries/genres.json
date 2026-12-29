@@ -63,19 +63,6 @@
     "design.genre.motion"
    ]
   },
-  "dice_score": {
-   "about": "Lets the genre play a printed dice game of 1793 in place of its own writing.",
-   "params": {
-    "id": "(string) The name of the score, such as `\"waltz-1793\"`."
-   },
-   "returns": "`none`",
-   "errors": "design.genre.score REFUSED: CHOOSE A SCORE FROM THE SCORES FOLDER",
-   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nmeter(\"3/4\")\ndice_score(\"waltz-1793\")",
-   "see": [
-    "design.genre.score",
-    "scores"
-   ]
-  },
   "temperament": {
    "about": "Sets the tuning of the songs by its name.",
    "params": {

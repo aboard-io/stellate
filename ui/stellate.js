@@ -3635,55 +3635,6 @@ B.formOf = (g0, seed, rules, curve) => {
   setSectionLevels(form,curve ?? g.contour);
   return { bpm: B.bpmOf(g, sd), total: form.total, lift, secs: form.secs.map(s => ({ role: s.role, start: s.start, bars: s.bars, level: s.level, roots: s.roots, parts: s.parts, gi: s.gi, prog: s.cyc, pt: s.gx.pt ? s.gx.pt.slice() : [0, 0, 0, 0], vars: s.vars ? (s.vars[3] ? s.vars.slice() : s.vars.slice(0, 3)) : [0, 0, 0], ...(s.label && !s.gx.chant ? { label: s.label } : {}), ...(s.with ? { with: s.with } : {}), vb: s.vb ? s.vb.map(l => l.slice()) : null })) };
 };
-// A score game lives inside a genre. Select complete bars for both hands
-// together. Each part uses independent dice so either can be held across seeds.
-// The order, bar choices and alternative endings all come from the edition.
-B.rollScore = (g, score, seed, hold) => {
-  if (!g.score || !score || score.id !== g.score) throw Error('Check the score for ' + g.name);
-  const patch = named(PRESETS.patches, score.patch);
-  if (!patch) throw Error('Missing ' + score.patch);
-  const N = B.pulse(score.meter).steps, L = score.columns;
-  if (!Number.isInteger(L) || L < 1 || N * L % 16 || N * L > 1024 ||
-      score.table.length !== 11 || !score.table.every(row => row.length === 2 * L)) throw Error('Check the dice table');
-  const song = B.initSong(0), seeds = [seed, seed];
-  if (hold) seeds[hold.part] = hold.seed;
-  const picks = seeds.map((sd, part) => {
-    const r = rng(hash(sd, part));
-    return Array.from({ length: L }, (_, i) => {
-      const sum = Math.floor(r() * 6) + Math.floor(r() * 6);
-      return score.table[sum][part * L + i];
-    });
-  });
-  song.name = (g.name + ' ' + seed).slice(0, 16);
-  song.key = score.key; song.scale = score.scale; song.bpm = score.bpm;
-  song.band = { genre: g.name, seed, meter: score.meter, members: [-1, 0, -1, 1], bars: score.order.length * L,
-    score: { id: score.id, source: score.source, seeds, picks },
-    units: score.order.map((_, i) => ({ start: i * L, bars: L, si: i })) };
-  for (const [hand, name] of ['LEFT HAND', 'RIGHT HAND'].entries()) {
-    newTrack(song, { name, mode: 0, patch: clone(patch.patch), sound: score.patch, level: 74, follow: 'OFF', playsInto: 2, // (one piano, two hands)
-      patterns: score.order.map(section => {
-        const notes = /** @type {BandPatternNote[]} */ ([]);
-        picks[section.part].forEach((id, i) => {
-          const bar = section.second && score.endings[id] || score.bars[id - 1];
-          if (!bar || !bar[hand]) throw Error('Missing score measure ' + id);
-          for (const [step, n, l] of bar[hand]) {
-            if (![step, n, l].every(Number.isInteger) || n < 0 || n > 127 || step < 0 || l <= 0 || step + l > N)
-              throw Error('Check score measure ' + id);
-            notes.push({ s: i * N + step, n, l, v: hand ? 86 : 74, p: 100, c: 0, r: 1, o: 0 });
-          }
-        });
-        return { name: section.name, len: N * L, notes, mangles: [], lanes: [] };
-      }) });
-  }
-  pianoUnder(song);
-  song.scenes = score.order.map((section, i) => ({ id: 's' + (i + 1), name: section.name,
-    color: section.part ? 'SKY' : 'ORANGE', pats: [i, i, -1] }));
-  song.sections = song.scenes.map(scene => ({ scene: scene.id, bars: N * L / 16 }));
-  finishV3(song);
-  B.moveSlots(song, B.BAND_SLOTS);
-  B.chainFx(song);
-  return song;
-};
 // the instrument two written hands play into: a track after them, with the sound and no notes
 /** @param {BandSong} song */
 function pianoUnder(song) { const its = clone(song.tracks[0]); delete its.playsInto; newTrack(song, { ...its, name: 'PIANO', patterns: its.patterns.slice(0, 1).map(p => ({ ...p, notes: [] })) }); }

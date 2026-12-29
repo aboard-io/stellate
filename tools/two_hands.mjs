@@ -104,8 +104,7 @@ for (const study of B.studies) inspect('repertoire', study.name, B.openStudy(stu
 for (const x of library.repertoire) if (!counts.get('repertoire').has(x.name)) throw Error('Missing study ' + x.path);
 for (const g of B.genres()) {
   for (const seed of [1, 2]) inspect('genre', g.name, B.build(null, { genre: g.name, seed }), ' seed ' + seed);
-  const genre = B.genre(g.name);
-  if (genre.score) inspect('dice', genre.score, B.rollScore(genre, json('ui/scores/' + genre.score + '.json'), 1));
+
 }
 
 const begun = await C.run('score.begin', { bars: 4 });

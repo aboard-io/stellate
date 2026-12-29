@@ -36,7 +36,6 @@ function aboutOf(rec) {
   return (rec.bpm || '?') + ' BPM · ' + (M.NOTE_NAMES[rec.key || 0] || '') + ' ' + (scale || rec.scale || rec.mode || '') + (rec.swing ? ' · SWUNG' : '');
 }
 function select(/** @type {string} */ name) {
-  if (name !== U.band.genre) { delete U.band.dice; delete U.band.hold; }
   U.band.genre = name;
 }
 const amount = () => AMOUNTS.includes(U.band.amount) ? U.band.amount : 50;
@@ -199,12 +198,6 @@ function undo() {
   const restored = M.song.band;
   if (NEW_RX.test(st) && restored?.genre === U.band.genre && restored?.seed >= 1 && restored.seed <= 9999) {
     U.band.seed = restored.seed;
-    U.band.dice = !!restored.score;
-    delete U.band.hold;
-    if (restored.score?.seeds) {
-      const part = restored.score.seeds.findIndex((/** @type {number} */ n) => n !== restored.seed);
-      if (part === 0 || part === 1) U.band.hold = { part, seed: restored.score.seeds[part] };
-    }
   }
   if (M.flush) M.flush();
   tell('Undone: ' + st + '.');

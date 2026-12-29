@@ -2,10 +2,7 @@
 
 ## The Virtuoso Pianist
 
-Charles-Louis Hanon, Le Pianiste virtuose (1873), Part I, exercises 1–20.
-The [PPP catalogue](https://github.com/kimyir111/PPP/tree/main/catalog/method/hanon)
-provides public domain MusicXML files 001.mxl through 020.mxl.
-Each MIDI file contains the two original staves on separate tracks.
+Charles-Louis Hanon, Le Pianiste virtuose (1873), exercises 21–60.
 
 Exercises 21–60 use the written notes of G. Schirmer, New York, 1900,
 plate 15538. [RANOTE (ZZXXCCVV)](https://ranote.zzxxccvv.com/en/book/hanon)
@@ -85,14 +82,8 @@ CC0 transcriptions of Bach keyboard works. Numbers in parentheses are source IDs
   the two different manuscript fragments separately.
 - [C. P. E. Bach, Polonaise, BWV Anh. 123](https://raw.githubusercontent.com/NAKJIKING/free-sheets-2/main/mids/pdmx2/piano/4_Pieces_for_Anna_Magdalena_Bach_H.1-QmTtZwS1ZYQB.mid) (5841484), CC0 via free-sheets-2.
 
-### Chorale
-
-[BWV 299](https://github.com/cuthbertLab/music21/blob/master/music21/corpus/bach/bwv299.mxl)
-from the music21 Bach corpus. The soprano and alto share the right-hand
-track, tenor and bass the left. Ties are joined and untimed grace notes omitted.
-
 ### Coverage
 
-The library has 50 files under 32 notebook numbers. Entries 6, 21, 27, 28,
-35, 37, 38, 40, 41 and 42 have no separate files. Entries 8 and 20 each
+The library has 49 files under 31 notebook numbers. Entries 6, 21, 27, 28,
+35, 37, 38, 39, 40, 41 and 42 have no separate files. Entries 8 and 20 each
 have one version. Complete-work versions and excerpts are identified above.

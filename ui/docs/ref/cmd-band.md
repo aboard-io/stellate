@@ -16,9 +16,7 @@ Table: Commands on this page
 | Command | What it does |
 | --- | --- |
 | [`band.another`](#band-another) | Adds 1 to the seed and makes a new song in the genre that is picked. |
-| [`band.dice`](#band-dice) | Turns the dice game on or off. |
 | [`band.hand`](#band-hand) | Makes a song from one hand of a piano score, so that you can edit that hand alone. |
-| [`band.hold`](#band-hold) | Keeps one part of a dice piece for the next roll, or lets it change again. |
 | [`band.length`](#band-length) | Sets how long the next song is. |
 | [`band.lyric`](#band-lyric) | Sets the words that the singer sings in the next song, with one syllable on each note. |
 | [`band.member`](#band-member) | Takes a player out of the band for the next song, or brings the player back. |
@@ -64,27 +62,6 @@ HOUSE 6
 
 See also: [`band.seed`](cmd-band.md#band-seed), [`band.newSong`](cmd-band.md#band-newsong), [`band.undo`](cmd-band.md#band-undo).
 
-## band.dice
-
-```text
-band.dice
-```
-
-Turns the dice game on or off. In the game, the band builds a piece from the bars of an old keyboard score, chosen by dice.
-
-Needs: a genre with a dice score, such as WALTZ, from `band.pick`. Changes: the band, not the song.
-
-```spl alone
-band.pick name="WALTZ"
-band.dice
-band.newSong genre="WALTZ"
-band.dice
-```
-
-The song does not change.
-
-See also: [`band.hold`](cmd-band.md#band-hold), [`band.newSong`](cmd-band.md#band-newsong), [Generative music](../generative.md).
-
 ## band.hand
 
 ```text
@@ -114,35 +91,7 @@ song.sections length: was 1, now 5
 and 6 more changes
 ```
 
-See also: [`band.pick`](cmd-band.md#band-pick), [`band.dice`](cmd-band.md#band-dice), [Taking scores apart](../scores.md).
-
-## band.hold
-
-```text
-band.hold part=WHOLE
-```
-
-Keeps one part of a dice piece for the next roll, or lets it change again. The other part gets new bars.
-
-Table: Arguments of band.hold
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `part` | whole number | Yes |  |  | The part of the piece: 0 is the first and 1 is the second. |
-
-Needs: a dice piece from `band.dice`. Changes: the band, not the song.
-
-```spl alone
-band.pick name="WALTZ"
-band.dice
-band.newSong genre="WALTZ"
-band.hold part=0
-band.dice
-```
-
-The song does not change.
-
-See also: [`band.dice`](cmd-band.md#band-dice), [`band.another`](cmd-band.md#band-another).
+See also: [`band.pick`](cmd-band.md#band-pick), [Taking scores apart](../scores.md).
 
 ## band.length
 

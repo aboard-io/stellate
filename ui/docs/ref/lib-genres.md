@@ -26,7 +26,6 @@ Table: Functions of genres
 | [`tempo`](#tempo) | Sets the tempo and the swing. |
 | [`feel`](#feel) | Sets the swing that the whole band plays. |
 | [`motion_insert`](#motion-insert) | Puts an insert effect on a player and lets its mix follow the filter sweep or the level of the part. |
-| [`dice_score`](#dice-score) | Lets the genre play a printed dice game of 1793 in place of its own writing. |
 | [`temperament`](#temperament) | Sets the tuning of the songs by its name. |
 | [`practice`](#practice) | Says how the players share the space between them. |
 | [`meter`](#meter) | Sets the meter. |
@@ -285,35 +284,6 @@ motion_insert(3, "FUZZLAB", 5, 16)
 The song does not change.
 
 See also: [`colour`](lib-genres.md#colour), [`design.genre.motion`](cmd-design-genre.md#design-genre-motion).
-
-## dice_score
-
-```text
-dice_score(id)
-```
-
-Lets the genre play a printed dice game of 1793 in place of its own writing.
-
-Table: Parameters of dice_score
-
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `id` | string | The name of the score, such as `"waltz-1793"`. |
-
-Returns: `none`.
-
-Errors: design.genre.score REFUSED: CHOOSE A SCORE FROM THE SCORES FOLDER.
-
-```spl alone
-use "genres"
-genre("MINE", "")
-meter("3/4")
-dice_score("waltz-1793")
-```
-
-The song does not change.
-
-See also: [`design.genre.score`](cmd-design-genre.md#design-genre-score), [Taking scores apart](../scores.md).
 
 ## temperament
 

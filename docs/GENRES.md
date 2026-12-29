@@ -285,12 +285,6 @@ Seven printed dances come with the notes worked out by bar, in [repertoire](../u
 
 These are studies with cues. The Library's [scores](../ui/spl/scores) are whole pieces in the public domain, a folder for each composer and one for beginners, brought in by [another tool](#import-a-score).
 
-## A score you can roll
-
-In a script, `dice_score("waltz-1793")` rolls a waltz. Each half can be rolled again on its own.
-
-The [176 bars](../ui/scores/waltz-1793.json) are from the [Simrock print of the dice waltz, Bonn, 1793](https://s9.imslp.org/files/imglnks/usimg/b/bc/IMSLP20432-PMLP47543-mozart_-_dice_waltz.pdf), which names Mozart, though that is not certain. Two dice choose each bar. The [Humdrum encoding](https://github.com/craigsapp/Musikalisches-Wuerfelspiel) by Craig Stuart Sapp, Daniel Shanahan and Mauricio Rodriguez helped with the copying. Trills are left out.
-
 ## Import a score
 
 For a whole piece from MIDI, MusicXML or LilyPond, add it to [tools/repertoire.json](../tools/repertoire.json) with its source, licence and hash. Then `node tools/import_midi.mjs --fetch ID` gets the file, `--inspect FILE` says what is in it, and `node tools/import_midi.mjs ID` writes `ui/spl/scores/ID.spl` and checks it note by note. These use the network and write files, and we did not run them for this guide.

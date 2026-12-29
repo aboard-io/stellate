@@ -32,7 +32,7 @@ Stellate is distributed under the [MIT license](../../LICENSE). Each dependency 
 | CLAP | Plug-in interface | [MIT](../../third_party/clap/LICENSE) |
 | Box3D, Verstable and the bundled sort | Motion and collisions in the Room | [Box3D](../../third_party/box3d/LICENSE) and [all three notices](../../ui/CREDITS.txt), MIT |
 
-The optional [plug-in build](../../CMakeLists.txt) fetches JUCE 9.0.6. The checkout does not establish which license applies to a particular plug-in release.
+The optional [plug-in build](../../CMakeLists.txt) fetches JUCE 9.0.6. The plug-ins are open source too. They ship under JUCE’s open source license, AGPL 3.0, which then covers each built plug-in as a whole. Stellate’s own code in them stays MIT.
 
 ## Instruments, voices and training data
 
@@ -40,7 +40,7 @@ The [sound and media notices](../../ui/CREDITS.txt) identify the source of each 
 
 - The GM card, sample library and wave tables draw on Frank Wen’s FluidR3 GM Release 3 (MIT), FreePats (CC0 1.0) and the Versilian Community Sample Library (CC0 1.0). The edited samples keep their source terms.
 - The sung vowel cube comes from VocalSet 1.2 by Julia Wilkins, Prem Seetharaman, Alison Wahl and Bryan Pardo (CC BY 4.0). The [six singers](../../ui/docs/singers.md) use pooled VocalSet measurements and the CMU ARCTIC speech databases by John Kominek and Alan W. Black. Soprano and contralto use `slt`, mezzo-soprano uses `clb`, tenor uses `bdl`, and baritone and bass use `rms`. The cards contain weights and measurements. Section 15 of the [notices](../../ui/CREDITS.txt) reproduces the CMU permission grant, credit conditions and disclaimer.
-- The [card trainer](../../tools/playernet_train/train_cards.mjs) builds the bow, brass and wind players, VOX-ML, DDSP GM and 16 DDSP family cards. Its [extractor](../../tools/playernet_train/rom_extractor.mjs) uses the sample library, GM card and VocalSet tables alongside synthetic examples. The trainer accepts outside data. The binaries have no separate weight license or record of which optional inputs were used.
+- The [card trainer](../../tools/playernet_train/train_cards.mjs) builds the bow, brass and wind players, VOX-ML, DDSP GM and 16 DDSP family cards. Its [extractor](../../tools/playernet_train/rom_extractor.mjs) uses the sample library, GM card and VocalSet tables alongside synthetic examples. No record was kept of the other sound they learned from, so they are being trained again from open sources that can be named. The files hold weights and no recordings.
 - [Instrument recognition](../../ui/fit-guess-net.js) uses the weights written by [the fitting tool](../../tools/fit/guess.mjs). Its [source list](../../tools/fit/guess_sources.mjs) separates training folders (`LEARN`) from evaluation material (`JUDGE`). Only the weights ship. The list gives no license for the weights or complete set of recording rights.
 - The singer reads the [CMU Pronouncing Dictionary](../../tools/cmudict/LICENSE) under its two-condition BSD-style notice. Stellate implements the letter-to-sound rules described by Elovitz, Johnson, McHugh and Shore in 1976.
 - The tabla model uses measurements from Subodh Deolekar’s [Tabla strokes dataset](https://doi.org/10.5281/zenodo.4327350) (CC BY 4.0). The source recordings stay outside the program.
@@ -50,13 +50,13 @@ The [sound and media notices](../../ui/CREDITS.txt) identify the source of each 
 
 Look up a title in [Score credits](../SCORE-CREDITS.md) for its edition, transcriber, source and terms. The collection includes the Mutopia Project, OpenScore, PDMX, Learn To Play, Snortum Editions, the Fryderyk Chopin Institute, the Internet Archive and transcriptions from printed editions. The [score notices](../../ui/CREDITS.txt) describe the conversions. A share-alike arrangement keeps the license of its edition.
 
-The [piano practice sources](../../ui/notebook/SOURCES.md) list each conversion. Hanon exercises 1–20 use public domain PPP files. Exercises 21–60 use RANOTE transcriptions via Opuslin (CC BY 4.0). The Bach notebook uses public domain Mutopia and Keyframe editions and CC0 PDMX data via pd-score-corpus and free-sheets-2. The file names the music21 corpus for BWV 299 but gives no terms for that transcription.
+The [piano practice sources](../../ui/notebook/SOURCES.md) list each conversion. Hanon exercises 21–60 use RANOTE transcriptions via Opuslin (CC BY 4.0). The Bach notebook uses public domain Mutopia and Keyframe editions and CC0 PDMX data via pd-score-corpus and free-sheets-2.
 
-The [dice waltz](../../ui/scores/waltz-1793.json) cites the 1793 Simrock edition and a Humdrum transcription by Craig Stuart Sapp, Daniel Shanahan and Mauricio Rodriguez. The file gives no separate license for the digital aid.
+A score is included only when its source states the terms.
 
 ## Export templates
 
-The [export inventory](../../ui/os/export/README.md) identifies the base set, three effect chains, the drum rack and the portable set embedded in six JavaScript modules. The module headers identify their source files. They give no separate redistribution terms for the embedded project data.
+The [export inventory](../../ui/os/export/README.md) identifies the base set, three effect chains, the drum rack and the portable set embedded in six JavaScript modules. The module headers identify their source files. The base set, effect chains and drum rack come from sets Paul Ford saved. The portable set came through another project’s test files and will be replaced. None holds a recording.
 
 ## Recordings, pictures and type
 

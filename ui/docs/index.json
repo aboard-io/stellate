@@ -8775,7 +8775,7 @@
   "group": "Libraries",
   "number": "7.51",
   "path": "ref/lib-genres",
-  "cells": 66,
+  "cells": 65,
   "heads": [
    {
     "id": "genre",
@@ -8804,10 +8804,6 @@
    {
     "id": "motion-insert",
     "text": "motion_insert"
-   },
-   {
-    "id": "dice-score",
-    "text": "dice_score"
    },
    {
     "id": "temperament",
@@ -15527,23 +15523,15 @@
   "group": "Commands",
   "number": "7.127",
   "path": "ref/cmd-band",
-  "cells": 25,
+  "cells": 23,
   "heads": [
    {
     "id": "band-another",
     "text": "band.another"
    },
    {
-    "id": "band-dice",
-    "text": "band.dice"
-   },
-   {
     "id": "band-hand",
     "text": "band.hand"
-   },
-   {
-    "id": "band-hold",
-    "text": "band.hold"
    },
    {
     "id": "band-length",
@@ -16499,7 +16487,7 @@
   "group": "Commands",
   "number": "7.135",
   "path": "ref/cmd-design-genre",
-  "cells": 109,
+  "cells": 108,
   "heads": [
    {
     "id": "design-genre-bars",
@@ -16748,10 +16736,6 @@
    {
     "id": "design-genre-save",
     "text": "design.genre.save"
-   },
-   {
-    "id": "design-genre-score",
-    "text": "design.genre.score"
    },
    {
     "id": "design-genre-script",

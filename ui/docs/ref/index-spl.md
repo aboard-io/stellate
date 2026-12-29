@@ -166,9 +166,7 @@ This index lists every function, library function, command and block word of SPL
 - [balanced](lib-west.md#balanced), The west library
 - [BAND](words-dsp.md#band), Sound program nodes
 - [band.another](cmd-band.md#band-another), Band and composer commands
-- [band.dice](cmd-band.md#band-dice), Band and composer commands
 - [band.hand](cmd-band.md#band-hand), Band and composer commands
-- [band.hold](cmd-band.md#band-hold), Band and composer commands
 - [band.length](cmd-band.md#band-length), Band and composer commands
 - [band.lyric](cmd-band.md#band-lyric), Band and composer commands
 - [band.member](cmd-band.md#band-member), Band and composer commands
@@ -751,7 +749,6 @@ This index lists every function, library function, command and block word of SPL
 - [design.genre.rows](cmd-design-genre.md#design-genre-rows), Genre design commands
 - [design.genre.rule](cmd-design-genre.md#design-genre-rule), Genre design commands
 - [design.genre.save](cmd-design-genre.md#design-genre-save), Genre design commands
-- [design.genre.score](cmd-design-genre.md#design-genre-score), Genre design commands
 - [design.genre.script](cmd-design-genre.md#design-genre-script), Genre design commands
 - [design.genre.search](cmd-design-genre.md#design-genre-search), Genre design commands
 - [design.genre.sec.add](cmd-design-genre.md#design-genre-sec-add), Genre design commands
@@ -846,7 +843,6 @@ This index lists every function, library function, command and block word of SPL
 - [detectors230](lib-west200-generators.md#detectors230), The west200-generators library
 - [dialed](lib-euro.md#dialed), The euro library
 - [DICE](words-note.md#dice), Note program nodes
-- [dice_score](lib-genres.md#dice-score), The genres library
 - [DIGIT](words-note.md#digit), Note program nodes
 - [digitalnoise](lib-euro-sound.md#digitalnoise), The euro-sound library
 - [diode](lib-east.md#diode), The east library

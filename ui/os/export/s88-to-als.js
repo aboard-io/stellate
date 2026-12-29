@@ -163,8 +163,12 @@ const FX_CHIP_MAP = [
 /** the first bus holding a reverb, and the first holding an echo (-1: none) */
 function returnsOf(song) {
   const at = re => (song.buses || []).findIndex(b => (b.inserts || []).some(x => x && x.on !== 0 && re.test(x.type)));
-  return { rev: at(/HALL|PLATE|ROOM|GATED|SHIMMER|SPRING|REVERB|CHAMBER|CATHEDRAL/i), del: at(/ECHO|PING-PONG|DELAY/i) };
+  return { rev: at(/HALL|PLATE|ROOM|GATED|SHIMMER|SPRING|VERB|CHAMBER|CATHEDRAL/i), del: at(/ECHO|PING-PONG|DELAY/i) };
 }
+// The parts of a Mod Lab in the order of its Part control (ui/spl/libraries/labs/modlab.spl), as the chips nearest to them
+const MOD_CHIPS = ['', 'chorus', 'chorus', 'flanger', 'phaser', 'tremolo', 'tremolo', 'leslie', 'ringmod', '', '', 'leslie', 'sweep'];
+/** the chips of a Mod Lab: eight parts of ten values each, from the tenth on @param {{ p?: number[] }} ins */
+const modChips = ins => Array.from({ length: 8 }, (_, i) => MOD_CHIPS[Math.round((ins.p?.[9 + i * 10] ?? (i ? 0 : 8)) * 12 / 100)]).filter(Boolean);
 function chipsFromInsertsAndSends(song) {
   const chips = [];
   const add = nm => {
@@ -172,7 +176,9 @@ function chipsFromInsertsAndSends(song) {
       if (re.test(String(nm || '')) && !chips.includes(chip)) chips.push(chip);
     }
   };
-  for (const x of [...(song.buses || []), ...(song.tracks || [])]) for (const ins of x.inserts || []) if (ins && ins.on !== 0 && ins.type && ins.type !== 'OFF') add(ins.type);
+  for (const x of [...(song.buses || []), ...(song.tracks || [])]) for (const ins of x.inserts || []) if (ins && ins.on !== 0 && ins.type && ins.type !== 'OFF') {
+    if (ins.type === 'MODLAB') { for (const chip of modChips(ins)) if (!chips.includes(chip)) chips.push(chip); } else add(ins.type);
+  }
   return chips.slice(0, 6); // keep chains musical & snappy
 }
 
@@ -557,6 +563,8 @@ const api = {
   toAlsScore,
   exportAls,
   drumRackMapOf,
+  chipsFromInsertsAndSends,
+  returnsOf,
   cutToHz,
   gzipBytes,
   gunzipBytes,

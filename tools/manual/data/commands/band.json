@@ -142,32 +142,7 @@
    "example": "band.pick name=\"MAZURKA\"\nband.hand staff=1",
    "see": [
     "band.pick",
-    "band.dice",
     "scores"
-   ]
-  },
-  "band.dice": {
-   "about": "Turns the dice game on or off. In the game, the band builds a piece from the bars of an old keyboard score, chosen by dice.",
-   "needs": "a genre with a dice score, such as WALTZ, from `band.pick`",
-   "changes": "the band, not the song",
-   "example": "band.pick name=\"WALTZ\"\nband.dice\nband.newSong genre=\"WALTZ\"\nband.dice",
-   "see": [
-    "band.hold",
-    "band.newSong",
-    "generative"
-   ]
-  },
-  "band.hold": {
-   "about": "Keeps one part of a dice piece for the next roll, or lets it change again. The other part gets new bars.",
-   "args": {
-    "part": "The part of the piece: 0 is the first and 1 is the second."
-   },
-   "needs": "a dice piece from `band.dice`",
-   "changes": "the band, not the song",
-   "example": "band.pick name=\"WALTZ\"\nband.dice\nband.newSong genre=\"WALTZ\"\nband.hold part=0\nband.dice",
-   "see": [
-    "band.dice",
-    "band.another"
    ]
   },
   "band.sliderTarget": {

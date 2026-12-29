@@ -47,8 +47,7 @@ add(33,'BWV-516','Warum betrübst du dich','516');
 add(34,'Bach-82-2','Ich habe genug · voice and bass','82/2');
 add(34,'Bach-82-3','Schlummert ein · voice and bass','82/3');
 add(36,'Anh-132','Minuet in D minor','Anh. 132');
-add(39,'Bach-299','Dir, dir, Jehova, will ich singen · chorale','299');
-for(let i=1;i<=60;i++)hanon.push(['Hanon-'+String(i).padStart(2,'0'),'Exercise '+i,'C. L. Hanon · The Virtuoso Pianist · Part '+(i<=20?'I':i<=43?'II':'III')]);
+for(let i=21;i<=60;i++)hanon.push(['Hanon-'+String(i).padStart(2,'0'),'Exercise '+i,'C. L. Hanon · The Virtuoso Pianist · Part '+(i<=43?'II':'III')]);
 
 const path=file=>'notebook/midi/'+file+'.mid';
 async function load(file){
@@ -65,7 +64,7 @@ async function load(file){
 
   // The input clock is always in quarter notes. Preserve eighth-note
   // signatures and give pickups space before the first full measure.
-  const pickup=upbeat?next.t:{'Bach-299':1,'Bach-812-1':.25,'Bach-812-2':.5,'Anh-122':1,'Anh-131':1,'BWV-127':1,'BWV-120':1,'BWV-511':.5,'BWV-512':.5,'BWV-691':1.5,'BWV-830-2':1.25,'BWV-830-4':2}[file];
+  const pickup=upbeat?next.t:{'Bach-812-1':.25,'Bach-812-2':.5,'Anh-122':1,'Anh-131':1,'BWV-127':1,'BWV-120':1,'BWV-511':.5,'BWV-512':.5,'BWV-691':1.5,'BWV-830-2':1.25,'BWV-830-4':2}[file];
   if(music.parts.length!==2)throw Error('This score needs two piano parts.');
   const changes=file.startsWith('Hanon-')?[...music.meters,...music.keys]:[];
   const starts=[...new Set([0,...changes.map(m=>m.t)])].sort((a,b)=>a-b);
