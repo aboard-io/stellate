@@ -40,7 +40,7 @@ const keep = e => W.S88Performance.keep(g, e.currentTarget);
 const loud = () => { const { toUp, toLevel, dbText } = W.S88DawTracks;
   return P.range({ id: 'bar-master', song: 'master', label: msg('daw-master'), about: msg('track-volume-of', { name: msg('daw-master') }), max: 100, step: 0.1, def: toUp(85), value: toUp(M.song.master ?? 85), color: '#555a60', disabled: !!g.inHand?.(),
     format: up => dbText(toLevel(up)), set: (up, drag) => g.set(['master'], 'SONG LEVEL')(toLevel(up), drag), done: g.paint }); };
-const VIEWS = () => [['classic', msg('app-arrange')], ['notation', msg('app-notation')], ['canvas', msg('app-canvas')], ['room', msg('app-room')], ['map', msg('app-map')]];
+const VIEWS = () => [['classic', msg('app-arrange')], ['notation', msg('app-notation')], ['room', msg('app-room')], ['canvas', msg('app-canvas')], ['map', msg('app-map')]];
 const meters = () => ['left', 'right'].map(m => h('i', { class: 'lvl', 'data-m': m, 'aria-hidden': 'true' }));
 const loudMenu = e => P.menu(e.currentTarget, [h('div', { class: 'loud' }, loud(), meters())], { label: msg('daw-master') });
 

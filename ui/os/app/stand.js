@@ -519,6 +519,10 @@ const cast = /** @type {Record<string, number[]>} */ ({
   singer: [6, 2, 60], baritone: [6, 1, 48], choristers: [6, 2, 60],
   giant: [5, 9, 36], kettle: [5, 10, 72],
 });
+/** A singer's track is called by the voice that sings, any other by its thing.
+ * @param {string} kind @param {number} [singer] */
+const calledAs = (kind, singer = kind === 'baritone' ? 4 : 0) => (cast[kind]?.[0] === 6 && kind !== 'choristers'
+  ? msg('vocal-' + M.SINGERS[singer].name.toLowerCase()) : T.kind(kind).title).slice(0, 24);
 /** @param {string} kind @param {string} [choice] */
 const voice = (kind, choice = '', singer = kind === 'baritone' ? 4 : 0) => {
   const [engine, type] = cast[kind], low = choice === 'Low pipes';
@@ -587,7 +591,8 @@ const cleared = s => {
 const players = (s, p, alone = false) => {
   let now = s; const ops = /** @type {any[]} */ ([]);
   for (const q of p.players || []) {
-    const x = p.things.find((/** @type {any} */ o) => o.slot === q.slot), title = T.kind(x.kind).title.slice(0, 24), long = steps(p);
+    const x = p.things.find((/** @type {any} */ o) => o.slot === q.slot), long = steps(p);
+    const title = calledAs(x.kind, q.singer);
     const lanes = (q.lanes || []).map((/** @type {any} */ l) => ({ play: 'LOOP', on: 1, shape: 'GLIDE', ...l }));
     // (a long one is in parts, a scene for each: a pattern holds sixteen bars at most)
     const parts = partsOf(p, q);
