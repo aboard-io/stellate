@@ -1,6 +1,15 @@
 // app-b's members of the app (S88App), for TypeScript's checker. Not loaded by the page.
 // The members its files define: app/words.js, app/mod.js, app/driver.js, app/sound.js, app/vid.js, app/remix.js, app/shell.js, app/voice.js, app/files.js, app/band.js, app/audio.js, app/sample.js, app/genres.js, app/cube.js, app/budget.js, app/gm.js.
 interface EffectTarget {where: InsWhere & {slot:number}; item: Insert; label:string}
+interface ScorePiece {
+  id: string; shelf: string; title: string; seconds: number;
+  composer?: string; composerRaw?: string; arranger?: string; encoder?: string; licence?: string; licenceUrl?: string;
+  subtitle?: string; catalogue?: string; movement?: number; instruments?: string; key?: string;
+}
+interface ScoreSummary {
+  counts: { available: number };
+  shelves: { name: string; count: number; works?: number }[];
+}
 interface S88AppApi {
   /** the lessons of each part of Learn, in the order they are taught (ui/kit/shelf.js) */
   lessonOrder?: Record<string, string[]> | null;
@@ -98,15 +107,14 @@ interface S88AppApi {
   hasVoice(c: CommandCtx): boolean; // (voice.js: the VOICES menu)
   clearOfWords(s: Song, k: number, mode: string, length: string): { mode: string; length: string } | null; // (arrange.js: a transition that cuts no sung word)
   hasVoiceRoom(song: SongData, key: number): boolean; // (mix.js: whether something makes room for the voice on track `key`)
-  /** the server's searchable score library, if served (os/app/scores.js) */
+  /** the server's score library, if served (os/app/scores.js) */
   scores: {
     available(): boolean;
     missing(): boolean;
     check(): Promise<boolean>;
-    search(a: any): Promise<any>;
     /** everything on a shelf, asked for once and kept */
-    shelf(name: string): Promise<any[]>;
-    summary(): any;
+    shelf(name: string): Promise<ScorePiece[]>;
+    summary(): ScoreSummary | null;
     reset(): void;
   };
   /** a song saved since the disk box last asked */

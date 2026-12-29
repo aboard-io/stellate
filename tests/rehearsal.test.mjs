@@ -7,10 +7,12 @@ import { worklet } from './worklet-scope.mjs';
 const require = createRequire(import.meta.url), R = require('../ui/rehearsal.js'), ui = f => new URL('../ui/' + f, import.meta.url), wait = ms => new Promise(r => setTimeout(r, ms));
 const song = JSON.parse(readFileSync(ui('songs/river.json'), 'utf8')), text = JSON.stringify(song);
 /** an offline context's engine that never was one: it answers, and is told what to do next by hand */
-const actor = (o = {}) => { const started = Promise.withResolvers(); const a = { started: started.promise, let: 0, asked: [], heard(tracks) { n.port.onmessage?.({ data: { type: 'heard', tracks } }); } }; let end = () => {};
+const actor = (o = {}) => { let signal = () => {};
+  const started = new Promise(resolve => { signal = () => resolve(undefined); });
+  const a = { started, let: 0, asked: [], heard(tracks) { n.port.onmessage?.({ data: { type: 'heard', tracks } }); } }; let end = () => {};
   const n = { port: { postMessage(m) { if (m.type === 'dispose') return void ++a.let; a.asked.push(m.cmd); setTimeout(() => n.port.onmessage?.({ data: { type: 'result', id: m.id, json: String(m.cmd !== 'setSong' || o.takes !== false) } }), 0); }, close() { a.closed = true; } } };
   a.fall = () => n.onprocessorerror?.(); a.end = () => end();
-  a.stage = async x => { a.with = x; setTimeout(() => n.port.onmessage?.({ data: { type: o.wakes === false ? 'error' : 'ready' } }), 0); return { node: n, render: () => new Promise(ok => { a.on = true; end = ok; started.resolve(); }) }; }; return a; };
+  a.stage = async x => { a.with = x; setTimeout(() => n.port.onmessage?.({ data: { type: o.wakes === false ? 'error' : 'ready' } }), 0); return { node: n, render: () => new Promise(ok => { a.on = true; end = ok; signal(); }) }; }; return a; };
 
 { // the engine as shipped: every sound struck at once, then the song, nothing of it told but what has sounded; and it ends by its own clock
   const wasmBinary = readFileSync(ui('s88engine.wasm')), engine = await require('../ui/s88engine.js')({ wasmBinary, print() {}, printErr() {} }), strikes = R.strikes(song);

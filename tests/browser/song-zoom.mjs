@@ -4,7 +4,9 @@
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
 import { chromium, home } from './site.mjs';
-const browser = await chromium.launch(), errors = [];
+const browser = await chromium.launch();
+/** @type {string[]} */
+const errors = [];
 const near = (a, b, by, why) => assert.ok(Math.abs(a - b) <= by, `${why}: ${a}, not ${b}`);
 const picture = (p, name) => process.env.PICTURES && p.screenshot({ path: join(process.env.PICTURES, name + '.png') });
 const open = async (hash, options) => {
@@ -31,8 +33,11 @@ try {
   await p.keyboard.up('Control');
   // The wheel changes zoom immediately. The lane and scroll follow on the next frame.
   await p.waitForFunction(() => {
-    const g = S88Surface.page.g, pane = document.querySelector('.arr .lane').closest('.pane');
-    return g.U.zoom > 2.5 && g.U.ppb === g.barWide(pane);
+    /** @param {Window} w @returns {w is Window & { S88Surface: {page:{g:{U:{zoom:number, ppb:number}, barWide(pane:Element):number}}} }} */
+    const ready = w => 'S88Surface' in w && !!w.S88Surface && typeof w.S88Surface === 'object' && 'page' in w.S88Surface;
+    if (!ready(window)) return false;
+    const g = window.S88Surface.page.g, pane = document.querySelector('.arr .lane')?.closest('.pane');
+    return !!pane && g.U.zoom > 2.5 && g.U.ppb === g.barWide(pane);
   });
   near(await bar(p, x), was, 0.05, 'the bar under the pointer stays');
   assert.equal(await p.evaluate(() => devicePixelRatio), 1, 'the window itself is not zoomed');

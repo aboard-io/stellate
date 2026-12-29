@@ -2,7 +2,7 @@
 // SQLite schema, indexes, musical-identity deduplication and summary builder for the PDMX score database.
 import { DatabaseSync } from 'node:sqlite';
 import { SHELVES } from './clean-rules.mjs';
-import { ftsFold, ftsIndexText, isDistinctiveTune, isSameMusic, parseIntervals } from './text.mjs';
+import { ftsFold, isDistinctiveTune, isSameMusic, parseIntervals } from './text.mjs';
 
 export const SCHEMA_VERSION = 3;
 
@@ -28,6 +28,9 @@ const CLEAN_COLUMNS = /** @type {[string, string][]} */ ([
 
 /** Ensure cleaning columns exist on an existing database (idempotent upgrade). @param {DatabaseSync} db */
 export function ensureCleanColumns(db) {
+  // Rebuilding an older library must not leave obsolete copies of private metadata.
+  db.exec(`DROP TABLE IF EXISTS scores_fts; DROP TABLE IF EXISTS scores_tune_fts;
+    DROP TABLE IF EXISTS score_people; DROP TABLE IF EXISTS score_hits;`);
   const existing = new Set(/** @type {any[]} */ (db.prepare('PRAGMA table_info(scores)').all()).map(c => c.name));
   for (const [col, def] of CLEAN_COLUMNS) {
     if (!existing.has(col)) db.exec(`ALTER TABLE scores ADD COLUMN ${col} ${def};`);
@@ -35,7 +38,7 @@ export function ensureCleanColumns(db) {
   db.prepare('INSERT OR REPLACE INTO meta(key, value) VALUES (?, ?)').run('version', String(SCHEMA_VERSION));
 }
 
-/** Open a score database. Creates tables and FTS5 indexes when writable.
+/** Open a score database. Creates tables when writable.
  * @param {string} file @param {{ readOnly?: boolean }} [o] */
 export function openDb(file, o = {}) {
   const db = new DatabaseSync(file, o.readOnly ? { readOnly: true } : {});
@@ -95,7 +98,6 @@ export function openDb(file, o = {}) {
       csv_group TEXT,
       duplicate_of TEXT,
       tune TEXT NOT NULL DEFAULT '',
-      tune_toks TEXT NOT NULL DEFAULT '',
       tune_open TEXT NOT NULL DEFAULT '',
       tune_mid TEXT NOT NULL DEFAULT '',
       source_path TEXT NOT NULL DEFAULT '',
@@ -118,62 +120,24 @@ export function openDb(file, o = {}) {
       spl BLOB NOT NULL
     );
 
-    CREATE VIRTUAL TABLE IF NOT EXISTS scores_fts USING fts5(
-      title, subtitle, composer, composer_raw, arranger, genres, tags, instruments, conflict,
-      tokenize='unicode61 remove_diacritics 2', prefix='1 2 3'
-    );
-
-    CREATE VIRTUAL TABLE IF NOT EXISTS scores_tune_fts USING fts5(
-      tune_toks,
-      tokenize='ascii'
-    );
   `);
   ensureCleanColumns(db);
   return db;
 }
 
-/** Create covering secondary B-tree indexes for all fast filtered/sorted queries (< 30 ms).
+/** Index shelf pages and duplicate lookups.
  * @param {DatabaseSync} db */
 export function ensureIndexes(db) {
   db.exec(`
     CREATE INDEX IF NOT EXISTS idx_scores_shelf_rating ON scores(shelf, rating DESC, views DESC, rowid)
       WHERE status='ok' AND hidden=0 AND duplicate_of IS NULL AND licence_conflict=0;
-    CREATE INDEX IF NOT EXISTS idx_scores_parts_rating ON scores(parts, rating DESC, views DESC, rowid)
-      WHERE status='ok' AND hidden=0 AND duplicate_of IS NULL AND licence_conflict=0;
-    CREATE INDEX IF NOT EXISTS idx_scores_quality ON scores(work, quality DESC, rating DESC, views DESC, notes DESC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_people ON scores(shelf, composer, work, living)
-      WHERE status='ok' AND hidden=0 AND duplicate_of IS NULL AND licence_conflict=0;
-    CREATE INDEX IF NOT EXISTS idx_scores_browse ON scores(status, licence_conflict, duplicate_of, hidden, work_best, rating DESC, views DESC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_browse_pub ON scores(status, licence_conflict, duplicate_of, hidden, living, work_best_pub, rating DESC, views DESC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_shelf ON scores(status, licence_conflict, duplicate_of, hidden, shelf, work_best, rating DESC, views DESC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_shelf_pub ON scores(status, licence_conflict, duplicate_of, hidden, living, shelf, work_best_pub, rating DESC, views DESC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_shelf_comp ON scores(status, licence_conflict, duplicate_of, hidden, living, shelf, composer);
-    CREATE INDEX IF NOT EXISTS idx_scores_comp_cat ON scores(status, licence_conflict, duplicate_of, hidden, composer_fold, cat_sort ASC, rating DESC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_comp_cat_pub ON scores(status, licence_conflict, duplicate_of, hidden, living, composer_fold, cat_sort ASC, rating DESC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_work ON scores(status, licence_conflict, duplicate_of, hidden, work, rating DESC, views DESC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_views ON scores(status, licence_conflict, duplicate_of, hidden, views DESC, rating DESC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_title ON scores(status, licence_conflict, duplicate_of, hidden, title COLLATE NOCASE ASC, rating DESC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_comp_sort ON scores(status, licence_conflict, duplicate_of, hidden, composer COLLATE NOCASE ASC, title COLLATE NOCASE ASC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_bars ON scores(status, licence_conflict, duplicate_of, hidden, bars ASC, rating DESC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_secs ON scores(status, licence_conflict, duplicate_of, hidden, seconds ASC, rating DESC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_parts_sort ON scores(status, licence_conflict, duplicate_of, hidden, parts ASC, rating DESC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_notes_sort ON scores(status, licence_conflict, duplicate_of, hidden, notes ASC, rating DESC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_composer ON scores(composer_fold, status, licence_conflict, duplicate_of, rating DESC, views DESC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_key ON scores(status, licence_conflict, duplicate_of, hidden, key_pc, key_mode, rating DESC, views DESC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_key_pc ON scores(status, licence_conflict, duplicate_of, hidden, key_pc, rating DESC, views DESC, rowid);
-    CREATE INDEX IF NOT EXISTS idx_scores_parts ON scores(parts, status, licence_conflict, duplicate_of, rating DESC, views DESC, rowid);
     CREATE INDEX IF NOT EXISTS idx_scores_dup ON scores(duplicate_of) WHERE duplicate_of IS NOT NULL;
   `);
 }
 
 /** Upsert a converted (or failed) score row into scores & score_spl.
- * FTS5 indexes and duplicate folding are finalised together in resolveDuplicates(db).
  * @param {DatabaseSync} db */
 export function makeWriter(db) {
-  db.exec('DROP TABLE IF EXISTS score_hits; DROP TABLE IF EXISTS score_people');
-  const findRow = db.prepare('SELECT rowid FROM scores WHERE id = ?');
-  const delFts = db.prepare('DELETE FROM scores_fts WHERE rowid = ?');
-  const delTune = db.prepare('DELETE FROM scores_tune_fts WHERE rowid = ?');
   const delScore = db.prepare('DELETE FROM scores WHERE id = ?');
   const delSpl = db.prepare('DELETE FROM score_spl WHERE id = ?');
   const insScore = db.prepare(`
@@ -182,27 +146,22 @@ export function makeWriter(db) {
       arranger_raw, arranger, encoder, genres, tags, key_sig, key_pc, key_mode, metre,
       tempo, bars, seconds, parts, raw_parts, notes, raw_notes, matched_notes, notes_kept,
       loss_reason, instruments, rating, n_ratings, views, licence, licence_url,
-      licence_conflict, csv_group, duplicate_of, tune, tune_toks, tune_open, tune_mid,
+      licence_conflict, csv_group, duplicate_of, tune, tune_open, tune_mid,
       source_path, ms, work, cat_sort, living
     ) VALUES (
       ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
       ?, ?, ?, ?, ?, ?, ?, ?, ?,
       ?, ?, ?, ?, ?, ?, ?, ?, ?,
       ?, ?, ?, ?, ?, ?, ?,
-      ?, ?, ?, ?, ?, ?, ?,
+      ?, ?, ?, ?, ?, ?,
       ?, ?, ?, ?, 1
     )
   `);
   const insSpl = db.prepare('INSERT OR REPLACE INTO score_spl(id, spl) VALUES (?, ?)');
 
   return (/** @type {any} */ r) => {
-    const old = /** @type {any} */ (findRow.get(r.id));
-    if (old) {
-      delFts.run(old.rowid);
-      delTune.run(old.rowid);
-      delScore.run(r.id);
-      delSpl.run(r.id);
-    }
+    delScore.run(r.id);
+    delSpl.run(r.id);
     const title = r.title || '';
     const subtitle = r.subtitle || '';
     const catSort = '1:' + ftsFold(title).replace(/\d+/g, d => d.padStart(6, '0'));
@@ -216,7 +175,7 @@ export function makeWriter(db) {
       r.matchedNotes || 0, r.notesKept ? 1 : 0, r.lossReason || '', r.instruments || '',
       r.rating || 0, r.nRatings || 0, r.views || 0,
       r.licence || '', r.licenceUrl || '', r.licenceConflict ? 1 : 0,
-      r.csvGroup || null, null, r.tune || '', r.tuneToks || '',
+      r.csvGroup || null, null, r.tune || '',
       r.tuneOpen || '', r.tuneMid || '', r.sourcePath || '', r.ms || 0,
       'id:' + r.id, catSort
     );
@@ -224,17 +183,21 @@ export function makeWriter(db) {
   };
 }
 
-/** Musical-identity deduplication + clean-first canonical election + FTS5 rebuild.
+/** Musical-identity deduplication + clean-first canonical election.
  * @param {DatabaseSync} db */
 export function resolveDuplicates(db) {
-  db.exec('DROP TABLE IF EXISTS score_hits; DROP TABLE IF EXISTS score_people');
-  const rows = /** @type {any[]} */ (db.prepare(`
-    SELECT rowid, id, title, subtitle, composer, composer_raw, arranger, genres, tags, instruments,
+  /** @type {{
+   *   rowid:number, id:string, title:string, metre:string, bars:number, raw_notes:number, matched_notes:number,
+   *   notes_kept:number, loss_reason:string, rating:number, views:number, licence_conflict:number,
+   *   csv_group:string|null, tune_open:string, tune_mid:string
+   * }[]} */
+  const rows = db.prepare(`
+    SELECT rowid, id, title,
       metre, bars, raw_notes, matched_notes, notes_kept, loss_reason, rating, views,
-      licence_conflict, csv_group, tune_toks, tune_open, tune_mid, hidden, living, work_best, work_best_pub
+      licence_conflict, csv_group, tune_open, tune_mid
     FROM scores
     WHERE status = 'ok'
-  `).all());
+  `).all();
 
   const groupSizes = new Map();
   for (const r of rows) {
@@ -327,32 +290,10 @@ export function resolveDuplicates(db) {
   }
 
   const updDup = db.prepare('UPDATE scores SET duplicate_of = ? WHERE rowid = ?');
-  const insFts = db.prepare('INSERT INTO scores_fts(rowid, title, subtitle, composer, composer_raw, arranger, genres, tags, instruments, conflict) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)');
-  const insTune = db.prepare('INSERT INTO scores_tune_fts(rowid, tune_toks) VALUES (?, ?)');
 
   db.exec('BEGIN');
   try {
-    db.exec('DELETE FROM scores_fts; DELETE FROM scores_tune_fts;');
-    for (const it of items) {
-      updDup.run(it.dupOf, it.r.rowid);
-      if (!it.dupOf) {
-        const r = it.r;
-        const flags = [
-          r.licence_conflict ? 'c1' : 'c0',
-          r.hidden ? 'h1' : 'h0',
-          r.living ? 'l1' : 'l0',
-          r.work_best ? 'w1' : 'w0',
-          r.work_best_pub ? 'p1' : 'p0',
-        ].join(' ');
-        insFts.run(
-          r.rowid,
-          ftsIndexText(r.title), ftsIndexText(r.subtitle), ftsIndexText(r.composer),
-          ftsIndexText(r.composer_raw), ftsIndexText(r.arranger), ftsIndexText(r.genres),
-          ftsIndexText(r.tags), ftsIndexText(r.instruments), flags
-        );
-        if (r.tune_toks) insTune.run(r.rowid, r.tune_toks);
-      }
-    }
+    for (const it of items) updDup.run(it.dupOf, it.r.rowid);
     db.exec('COMMIT');
   } catch (e) {
     db.exec('ROLLBACK');

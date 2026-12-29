@@ -14,3 +14,10 @@
 .sc .sc-row:hover { background: #e4e8e8 }
 .sc .sc-row[aria-expanded=true] { background: #f1e3c8 }
 .sc .sc-row.on { box-shadow: 0 0 0 3px var(--sc) inset }
+.sc .sc-columns { min-width: 0; grid-template-rows: minmax(0, 1fr) }
+.sc button:focus-visible { outline: 2px solid var(--sc); outline-offset: 1px }
+.sc button.sc-head { margin: 3px; max-height: 30%; overflow: auto }
+.sc .sc-head > span { flex: none }
+@media (max-width: 420px) {
+  .sc .sc-row { gap: 6px; padding-inline: 6px }
+}

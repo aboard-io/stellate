@@ -5,7 +5,7 @@
 'use strict';
 const W = window, msg = W.S88L10n.t, { h, icon } = W.S88Plain, SI = W.S88SynthIcons;
 
-/** which of the tabs an editor of the page is in */
+/** @type {Record<string, string>} */
 const SIGNS = { tracks: 'rows', clip: 'newnotes', devices: 'keys', mods: 'curve', fx: 'fx', mixer: 'mixer', browser: 'side' };
 const OF = { notes: 'clip', lines: 'clip', chords: 'clip', sound: 'devices', mods: 'mods', effects: 'fx', mix: 'mixer' }, EDITOR = { clip: 'notes', devices: 'sound', mods: 'mods', fx: 'effects', mixer: 'mix' };
 

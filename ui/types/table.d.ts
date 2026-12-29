@@ -2023,7 +2023,18 @@ interface PlainMenuItem {
   go?: () => void;
 }
 
+interface PlainButtonProps {
+  class?: string; title?: string; disabled?: boolean; onclick?: (event: MouseEvent) => void;
+  'data-k'?: string; 'aria-label'?: string; 'aria-pressed'?: string | null;
+}
+interface PlainActionOptions {
+  variant?: 'standard' | 'primary' | 'quiet' | 'toggle' | 'danger';
+  command?: string; symbol?: string; compact?: boolean;
+}
 interface S88PlainApi {
+  grid(style: CSSStyleDeclaration): { mod: number; unit: number; cell: number; six: number };
+  sign(name?: string): HTMLElement | null;
+  action(label: string, props?: PlainButtonProps, options?: PlainActionOptions): HTMLButtonElement;
   h<K extends keyof HTMLElementTagNameMap>(tag: K, props?: Record<string, unknown> | null, ...children: unknown[]): HTMLElementTagNameMap[K];
   fill(el: HTMLElement, ...children: unknown[]): HTMLElement;
   icon(name: string, size?: number): HTMLElement;
@@ -2037,7 +2048,7 @@ interface S88PlainApi {
   fader(o: Record<string, unknown>): HTMLElement;
   tools(o: Record<string, unknown>): HTMLElement;
   menu(anchor: Element | null | undefined, items: ReadonlyArray<PlainMenuItem | Node | '-' | null | undefined | false>, opts?: { label?: string; closed?: () => void }): HTMLElement | void;
-  choice(label: string, items: ReadonlyArray<readonly [string, string]>, current: string, onChange: (value: string) => void): HTMLElement;
+  choice(label: string, items: ReadonlyArray<readonly [string, string]>, current: string, onChange: (value: string) => void, signs?: Record<string, string>): HTMLElement;
   closeMenu(): void;
   dismissed(e: Event): boolean;
   defs(): HTMLElement;

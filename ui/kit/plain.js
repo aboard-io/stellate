@@ -7,7 +7,7 @@ const msg = root.S88L10n ? root.S88L10n.t : id => id[8].toUpperCase() + id.slice
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 let drags = 0;
 
-/** Layout beside CSS grid rows, using the same measures as plain.css. */
+/** Layout beside CSS grid rows, using the same measures as plain.css. @param {CSSStyleDeclaration} style */
 function grid(style) {
   const mod = parseFloat(style.getPropertyValue('--mod')) || 6;
   const unit = parseFloat(style.getPropertyValue('--unit')) || 6 * mod;
@@ -297,7 +297,7 @@ function strip(o) {
 const knob = o => range(o), slider = o => range({ thin: true, bare: true, ...o }), fader = o => range({ up: true, bare: true, meter: true, ...o });
 
 /** one of a few, side by side. items: [[value, words]] */
-/** Decorative artwork stays separate from the localized accessible name. */
+/** Decorative artwork stays separate from the localized accessible name. @param {string} [name] */
 function sign(name) {
   if (!name) return null;
   const el = h('span', { class: 'pl-sign', 'aria-hidden': 'true' });
@@ -307,7 +307,8 @@ function sign(name) {
   return el;
 }
 
-/** Buttons may take their drawing from a command without running it. */
+/** Buttons may take their drawing from a command without running it.
+ * @param {string} label @param {PlainButtonProps} [props] @param {PlainActionOptions} [options] */
 function action(label, props = {}, { variant = 'standard', command, symbol, compact = false } = {}) {
   const art = symbol || (command && root.S88C?.get?.(command)?.icon);
   const kind = { standard: '', primary: ' pl-primary', quiet: ' pl-q', toggle: ' pl-toggle', danger: ' pl-danger' }[variant];
@@ -315,6 +316,8 @@ function action(label, props = {}, { variant = 'standard', command, symbol, comp
     typeof art === 'string' && sign(art), label);
 }
 
+/** @param {string} label @param {readonly (readonly [string, string])[]} items
+ * @param {string} now @param {(value: string) => void} pick @param {Record<string, string>} [signs] */
 const choice = (label, items, now, pick, signs = {}) => h('div', { class: 'pl-seg', role: 'group', 'aria-label': label }, items.map(([v, t]) => h('button', { type: 'button', 'aria-pressed': String(v === now), 'data-k': label + ':' + v, onclick: () => pick(v) }, sign(signs[v]), t)));
 
 /** WHAT A MODULE CAN HAVE DONE TO IT, always in sight and in the same order: on or off, earlier, later, taken out. o: { id, name, on,

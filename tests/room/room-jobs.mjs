@@ -45,7 +45,9 @@ await job('Find what makes the rattle, and take it away', async () => {
   await say('stand.add', { kind: 'trombone', x: -60, y: 0 }); const t = M.song.tracks.length - 1; await say('track.select', { t }); await say('note.add', { notes: tune([[0, 46, 6], [8, 50, 6]]) });
   for (const [kind, x] of [['cello', 220], ['snare', 70], ['harp', -260]]) await say('room.add', { kind, x, y: 20 }); await say('room.set', { slot: at('snare'), key: 'WIRES', value: 10 }); await say('room.set', { slot: at('snare'), key: 'LOUD', value: 100 });
   // (one at a time out of the room, listened to, and put back: whose going reduces the high-frequency rattle most?)
-  const whole = await secs(0, 1), heard = []; for (const kind of ['cello', 'snare', 'harp']) { await say('room.take', { slot: at(kind) }); heard.push([kind, hiss(whole) - hiss(await secs(0, 1))]); Doc.undo(); } heard.sort((a, b) => b[1] - a[1]);
+  const whole = await secs(0, 1);
+  /** @type {[string, number][]} */
+  const heard = []; for (const kind of ['cello', 'snare', 'harp']) { await say('room.take', { slot: at(kind) }); heard.push([kind, hiss(whole) - hiss(await secs(0, 1))]); Doc.undo(); } heard.sort((a, b) => b[1] - a[1]);
   await say('room.set', { slot: at('snare'), key: 'LEVER', value: 0 }); const quiet = await secs(0, 1);
   return [`hiss reduction without each instrument: ${heard.map(([k, v]) => `${k} ${v.toFixed(2)} dB`).join(', ')}`, `with the snare wires off the hiss goes from ${hiss(whole).toFixed(1)} to ${hiss(quiet).toFixed(1)} dB`];
 });
@@ -55,4 +57,4 @@ await job('Three players in a room of stone, and then one of them farther off', 
   return `three play; the trombone stands at ${Math.round(t.x)}, ${Math.round(t.y)}, and the sound differs by ${apart(near, far)} dB`;
 });
 w('Waiting: film the band through a kaleidoscope and cut to the snare (the camera); put two synths in and have a machine turn a filter (the synths)');
-process.exit(process.exitCode || 0);
+process.exit(Number(process.exitCode || 0));

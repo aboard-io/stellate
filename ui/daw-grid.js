@@ -36,7 +36,7 @@ const across = lines => {
  *  two cells wide, down and then across, in the order they came. What stands: three to six of one kind, to be compared side by side; a
  *  pair, or a crowd on a phone, lies down with the rest. tall: how many lines a column holds. first: what stands goes before the lines */
 const isLine = e => e.matches('.rg, .rg-strip, .fld, label, .pl-b, .lfo-to') && !e.querySelector('.pc-cube');
-const pile = (list, tall, phone, line) => {
+const pile = (list, /** @type {number} */ tall, /** @type {boolean} */ phone, /** @type {number} */ line) => {
   if (list.some(e => e.matches('.rg-pile, .rg-ups'))) return list;
   let ups = list.filter(e => e.matches('.rg.up:not(.many)')); const many = list.filter(e => e.matches('.rg.many')), out = [];
   if (ups.length < 3 || ups.length > 6 || tall < 4) { ups.forEach(e => e.stand(false)); ups = []; }

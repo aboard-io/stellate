@@ -4,10 +4,11 @@ import assert from 'node:assert';
 import { chromium, home } from './site.mjs';
 
 const browser = await chromium.launch();
+/** @type {string[]} */
 const errors = [];
 const opened = async (options, place = 't6.effects') => {
   const page = await (await browser.newContext(options)).newPage();
-  page.on('pageerror', e => errors.push(e.message));
+  page.on('pageerror', (/** @type {Error} */ e) => errors.push(e.message));
   await page.goto(home('#song'));
   await page.waitForFunction(() => window.S88Surface?.whole, null, { timeout: 90000 });
   await page.evaluate(id => window.S88Surface.visit(id, 0), place);
@@ -70,8 +71,17 @@ await desk.keyboard.press('Escape');
 assert.equal(await menu.count(), 0);
 
 // A search for duck sets up the kick as the key, including on a phone.
+/**
+ * @typedef {{ first(): DuckControl, click(): Promise<void>, fill(value:string):Promise<void>,
+ * innerText():Promise<string>, tap():Promise<void>, press(key:string):Promise<void> }} DuckControl
+ * @param {{ evaluate<T>(read:()=>T):Promise<T>, locator(selector:string):DuckControl }} page
+ */
 async function duck(page, tap = false) {
-  await page.evaluate(() => window.S88Surface.visit('t1.effects', 0));
+  await page.evaluate(() => {
+    if (!('S88Surface' in window) || !window.S88Surface || typeof window.S88Surface !== 'object' ||
+        !('visit' in window.S88Surface) || typeof window.S88Surface.visit !== 'function') throw Error('Missing surface');
+    window.S88Surface.visit('t1.effects', 0);
+  });
   await page.locator('[data-k=addfx]').first().click();
   const field = page.locator('.fxm input');
   await field.fill('duck');
@@ -79,8 +89,12 @@ async function duck(page, tap = false) {
   assert.match(await top.innerText(), /make room for the kick/i);
   if (tap) await top.tap();
   else await field.press('Enter');
-  assert.ok(await page.evaluate(() => window.S88.song.tracks[1].inserts.some(x =>
-    x.type === 'LIMITLAB' && x.key === 0 && x.keyPad === 0)));
+  assert.ok(await page.evaluate(() => {
+    /** @param {Window} w @returns {w is Window & { S88: {song:{tracks:{inserts:{type:string,key?:number,keyPad?:number}[]}[]}} }} */
+    const hasSong = w => 'S88' in w && !!w.S88 && typeof w.S88 === 'object' && 'song' in w.S88;
+    return hasSong(window) && window.S88.song.tracks[1]?.inserts.some(x =>
+      x.type === 'LIMITLAB' && x.key === 0 && x.keyPad === 0);
+  }));
 }
 await duck(desk);
 

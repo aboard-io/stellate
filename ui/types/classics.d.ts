@@ -824,6 +824,7 @@ interface S88ControlsApi {
 }
 
 interface S88IconsApi {
+  draw(el: HTMLElement, name: string, size?: number, label?: string): void;
   FAMILIES: Record<string, { word: string }>;
   effect(e: string): { family?: string } | undefined;
   set?(): Promise<{ icons?: Record<string, S88IconSvgDef> } | null>;
