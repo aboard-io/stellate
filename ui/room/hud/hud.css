@@ -43,7 +43,7 @@
 
 .rh-top-gap { flex: 1 1 auto; }
 
-.rh-sign {
+.rh-root .rh-sign {
   pointer-events: auto;
   display: inline-flex;
   align-items: center;
@@ -63,10 +63,10 @@
   cursor: pointer;
   touch-action: manipulation;
 }
-.rh-sign:hover { background: rgba(20, 22, 28, 0.94); }
+.rh-root .rh-sign:hover { background: rgba(20, 22, 28, 0.94); }
 .rh-sign:active { transform: translateY(1px); }
 .rh-sign:disabled { color: #bdb6a8; opacity: 1; cursor: default; }
-.rh-sign:focus-visible { outline: 3px solid #0b1018; outline-offset: 2px; box-shadow: 0 0 0 5px #fff9e2; background: rgba(12, 14, 18, 0.96); }
+.rh-root .rh-sign:focus-visible { outline: 3px solid #0b1018; outline-offset: 2px; box-shadow: 0 0 0 5px #fff9e2; background: rgba(12, 14, 18, 0.96); }
 
 .rh-sign[data-on="1"] { color: #ffb661; }
 .rh-sign svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
@@ -286,7 +286,7 @@
 }
 @media (max-width: 699px) {
   .rh-status {
-    bottom: max(66px, calc(env(safe-area-inset-bottom, 0px) + 58px));
+    bottom: max(118px, calc(env(safe-area-inset-bottom, 0px) + 118px)); /* above Builder and Sheet */
   }
 }
 .rh-status:empty { display: none; }
@@ -365,7 +365,7 @@
 
 /* High contrast mode */
 @media (prefers-contrast: more) {
-  .rh-sign { background: rgba(0, 0, 0, 0.92); border: 1px solid #fff; color: #fff; text-shadow: none; }
+  .rh-root .rh-sign { background: rgba(0, 0, 0, 0.92); border: 1px solid #fff; color: #fff; text-shadow: none; }
   .rh-bar { background: rgba(0, 0, 0, 0.92); border: 1px solid #fff; color: #fff; text-shadow: none; }
   .rh-root[data-idle="1"] .rh-top { opacity: 0.92; }
   .rh-proxy:focus-visible, .rh-sign:focus-visible, .rh-root .tb-tray button:focus-visible {
@@ -467,28 +467,12 @@
   }
 }
 
-/* Transform button in the Room HUD: always high-contrast ink, never white-on-white when pressed/chosen */
-.pl.rh-root [data-k="room-transform"] {
-  min-height: 44px;
-  background: rgba(251, 251, 250, 0.96);
-  color: #141619;
-  box-shadow: 0 4px 14px rgba(24, 30, 34, 0.24), 0 1px 2px rgba(24, 30, 34, 0.12);
-}
-.pl.rh-root [data-k="room-transform"]:hover {
-  background: #ffffff;
-  color: #141619;
-}
-.pl.rh-root [data-k="room-transform"]:active,
-.pl.rh-root [data-k="room-transform"][aria-pressed="true"],
-.pl.rh-root [data-k="room-transform"].on {
-  background: #141619;
-  color: #ffffff;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
-}
-.pl.rh-root [data-k="room-transform"]:focus-visible {
-  outline: 3px solid #0b1018;
-  outline-offset: 2px;
-  box-shadow: 0 0 0 5px #fff9e2;
+/* Transform stands beside Menu and looks like it. */
+.rh-root [data-k="room-transform"] {
+  position: absolute;
+  left: max(108px, calc(env(safe-area-inset-left, 0px) + 108px));
+  top: max(8px, env(safe-area-inset-top, 0px));
+  z-index: 14;
 }
 
 /* While locked in, tuck away room navigation & throw tray so controls fill the screen cleanly. */

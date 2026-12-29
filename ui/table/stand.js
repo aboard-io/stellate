@@ -1524,6 +1524,11 @@ function make(room, T, units = () => []) {
       return Boolean(['desk', 'machine', 'synth', 'stepseq', 'drumgrid', 'looper', 'glitch', 'screen'].includes(t.kind)
         || t.seq || k?.dials?.length > 0 || k?.near || nearOf(t));
     },
+    /** A loudspeaker or a singer can be come near to, but has nothing to turn: no lock is offered over it. */
+    offersLock(slot) {
+      const t = state && thing(slot);
+      return Boolean(t && this.canLock(slot) && !['speaker', 'singer', 'baritone', 'choristers', 'mic'].includes(t.kind));
+    },
     /** Compute square-on locked framing + pan bounds for any controllable device, and frame it. */
     lockFrame(slot, panX = 0, panY = 0, slowly = false, viewOpts = null) {
       const t = state && thing(slot);

@@ -435,7 +435,11 @@ function geometry(id, spec, parts) {
     const mouthB = mouthQ && itemBounds(mouthQ, stand);
     const c = stand?.centre || [0, 120, 0];
     const sp = stand?.span || [12, 40, 12];
-    const mouth = mouthB ? mouthB.c : [c[0], c[1] + sp[1] * 0.45, c[2]];
+    // A flute held across the lips is blown near one end, not in the middle.
+    const across = id === 'flute' || id === 'piccolo';
+    const mouth = mouthB ? mouthB.c
+      : across ? [c[0] - sp[0] * 0.425, c[1] + 0.6, c[2] + 0.8]
+      : [c[0], c[1] + sp[1] * 0.45, c[2]];
     // Collect unique tone holes / pads (channel >= 1)
     const byChannel = new Map();
     for (const q of nonHolder) {

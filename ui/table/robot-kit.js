@@ -282,7 +282,7 @@ function drawKeyboardRobot(P, t, g, play, notes, retreat) {
       const kn = add3(W, add3(mul3(palmFwd, 5.2), mul3(rightDir, fOffset * 0.72)));
       const active = handNotes.find(x => x.finger === f);
       const outer = handNotes.length && !active ? (h ? handNotes.at(-1) : handNotes[0]) : null;
-      const restTip = add3(outer ? outer.at : target, add3(mul3(rightDir, outer ? (f - outer.finger) * keyW : fOffset), add3(mul3(playerDir, retreat * 18 + (f === 0 || f === 4 ? 1.8 : 0)), [0, 1.9 + retreat * 5, 0])));
+      const restTip = add3(outer ? outer.at : target, add3(mul3(rightDir, outer ? (f - outer.finger) * keyW : fOffset), add3(mul3(playerDir, retreat * 18 + (twoMan && h === 1 ? 2.8 : 0) + (f === 0 || f === 4 ? 1.8 : 0)), [0, 1.9 + retreat * 5, 0])));
       // Link the outer knuckles too, including when the wrist turns.
       const root = add3(W, mul3(palmFwd, 3.4));
       link(P, root, kn, .52, AGED, 'rod');
@@ -321,25 +321,32 @@ function drawBowedRobot(P, t, g, play, notes, retreat) {
   const sNut = [activeS[1], activeS[2], activeS[3]], sBridge = [activeS[4], activeS[5], activeS[6]];
   const stopPt = lerp3(sNut, sBridge, stopFrac);
 
-  // Left hand approaches cleanly from the player's left side of the neck (never crossing the front of the body)
-  const leftSide = 1;
-  const lWristWant = add3(stopPt, add3(mul3(sideDir, leftSide * (8.5 + retreat * 14)), add3(mul3(front, (upright ? 1.5 : -2.5) - retreat * 6), mul3(neckDir, -3.0))));
+  // Left hand approaches cleanly without piercing the neck:
+  // on upright cello/bass from the fingerboard side (+sideDir); on horizontal violin/viola/fiddle from the player-facing side (-sideDir).
+  const leftSide = upright ? 1 : -1;
+  const lWristWant = add3(stopPt, add3(
+    mul3(sideDir, leftSide * ((upright ? 8.5 : 7.2) + retreat * 14)),
+    add3(mul3(front, (upright ? 1.5 : -0.6) - retreat * 6), mul3(neckDir, upright ? -3.0 : -1.5))
+  ));
 
   const lW = lWristWant;
-  const lShoulder = add3(nut, add3(mul3(sideDir, leftSide * 26), add3(mul3(front, -14), [0, upright ? -28 : -22, 0])));
+  const lShoulder = add3(nut, add3(mul3(sideDir, leftSide * (upright ? 26 : 22)), add3(mul3(front, upright ? -14 : -22), [0, upright ? -28 : 0, 0])));
   drawArm(P, lShoulder, lW, add3(mul3(sideDir, leftSide * 0.6), [0, -0.8, 0]), 26, 24, 1.05);
   // Subtle brass floor post supporting left shoulder
   link(P, [lShoulder[0], 0, lShoulder[2]], lShoulder, 0.9, STEEL, 'steel');
   P.part('collar', AGED, null, { x: lShoulder[0], y: 0, z: lShoulder[2], size: 0.75 });
   drawPalm(P, lW, norm3(sub3(stopPt, lW)), front, [0.85, 0.85, 0.85]);
 
-  // Thumb behind neck + 4 arched stopping fingers over the fingerboard!
-  const thumbTip = add3(stopPt, add3(mul3(front, -2.4), mul3(neckDir, -1.8)));
-  drawFinger(P, add3(lW, mul3(front, -1.2)), thumbTip, mul3(front, -1), false, 0.42);
+  // Thumb cradling underside of neck + 4 arched stopping fingers over the fingerboard!
+  const thumbTip = add3(stopPt, add3(mul3(front, -2.2), add3(mul3(sideDir, leftSide * 0.8), mul3(neckDir, -1.6))));
+  drawFinger(P, add3(lW, mul3(front, -1.0)), thumbTip, mul3(front, -1), false, 0.42);
   const activeFinger = leftHit ? leftHit.finger : 1;
+  const palmDir = norm3(sub3(stopPt, lW));
   for (let f = 1; f <= 4; ++f) {
     const fAlong = (f - activeFinger) * 2.1;
-    const kn = add3(lW, add3(mul3(norm3(sub3(stopPt, lW)), 4.2), mul3(neckDir, fAlong * 0.7)));
+    const kn = upright
+      ? add3(lW, add3(mul3(palmDir, 4.2), mul3(neckDir, fAlong * 0.7)))
+      : add3(lW, add3(mul3(palmDir, 3.8), add3(mul3(front, 2.2), mul3(neckDir, fAlong * 0.7))));
     const isDown = isPlaying && leftHit && leftHit.semi > 0 && f === activeFinger;
     const tipWant = add3(
       add3(stopPt, mul3(neckDir, fAlong)),
@@ -480,9 +487,20 @@ function drawWindRobot(P, t, g, play, notes, retreat) {
   const holes = play.holes || [];
   if (holes.length) {
     const assigned = PM.assign(play, notes, g.action);
+    const stateByHole = new Map();
+    for (let h = 0; h < 2; ++h) {
+      const src = holes.filter(x => x[4] === h);
+      const act = h ? assigned.right : assigned.left;
+      src.forEach((hl, i) => stateByHole.set(hl, !!act[i]?.down));
+    }
+    // Partition holes spatially along the tube's longest span so left and right hands never cross.
+    const axis = b.s[0] >= b.s[1] ? 0 : 1;
+    const ordered = holes.slice().sort((a, c) => (axis === 0 ? a[0] - c[0] : c[1] - a[1]));
+    const split = Math.ceil(ordered.length / 2);
+    const hands = [ordered.slice(0, split), ordered.slice(split)];
     for (let h = 0; h < 2; ++h) {
       const side = h ? 1 : -1;
-      const myHoles = holes.filter(x => x[4] === h);
+      const myHoles = hands[h];
       if (!myHoles.length) continue;
       const avg = [0, 0, 0];
       for (const x of myHoles) { avg[0] += x[0]; avg[1] += x[1]; avg[2] += x[2]; }
@@ -491,10 +509,9 @@ function drawWindRobot(P, t, g, play, notes, retreat) {
       const S = add3(avg, [side * 24, -18, -10]);
       drawArm(P, S, W, [side * 0.6, -0.8, 0], 22, 20, 0.95);
       drawPalm(P, W, norm3(sub3(avg, W)), [0, 1, 0], [0.8, 0.8, 0.8]);
-      const activeList = h ? assigned.right : assigned.left;
       const shown = myHoles;
       shown.forEach((hl, idx) => {
-        const down = isPlaying && activeList[idx]?.down;
+        const down = isPlaying && stateByHole.get(hl);
         const tip = [hl[0], hl[1], hl[2] + (down ? 0.3 : 1.9) + retreat * 8];
         if (down && hl.length >= 11) {
           for (let i = 0; i < 3; ++i) tip[i] += hl[i+8] * g.more(hl[6]);

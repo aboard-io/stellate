@@ -122,7 +122,7 @@ late: [
 ["table/figures.js","1vgjxzuidqa"],
 ["table/piano-life.js","12drkw2lxc3"],
 ["table/piano-roll.js","19cfy8k7w19"],
-["table/stand.js","1qfru951o6d"],
+["table/stand.js","17dp06r7lbn"],
 ["table/throw-hand.js","26sy7al7smj"],
 ["table/works.js","2aiq2umbepv"],
 ["tape-batch.js","1n30vh00ab6"],
