@@ -24,7 +24,7 @@ test('saved DEGREE part under an edited chord', () => {
   draw(t,K.stroke(0,[[20,6000,90]]));
   assert(K.saved(M.song,t),'pen writes immediately');
   run('chord.root',{p:0,i:1,value:7});
-  assert(!K.saved(M.song,t));assert(C.can('chalk.save',{t}));
+  assert(!K.saved(M.song,t));assert.equal(K.of(M.song.tracks[t]).strokes.length,1);
   D.undo();assert(K.saved(M.song,t));
   // Pre-upgrade songs identified a drawing by its sounding pitches.
   let hash=2166136261;
@@ -36,7 +36,7 @@ test('saved DEGREE part under an edited chord', () => {
   const hit = Cells.clips(w,t).flatMap(c=>Cells.notes(w,t,c)).find(h=>h.note.ink);
   assert.equal(w,M.song,'the chord change plays the pattern until an explicit rewrite');
   assert(hit);
-  assert(!K.saved(M.song,t)); run('chalk.save',{t}); assert(K.saved(M.song,t));
+  assert(!K.saved(M.song,t)); run('chalk.set',{t,how:K.of(M.song.tracks[t]).how}); assert(K.saved(M.song,t));
 });
 for (const [id,param,mode,lo,hi,want] of [['swell','level','offset',0,100,0],['warm-drive','drive','offset',0,100,100],['swell','level','override',50,90,0]]) {
   test(id+' on '+mode,async()=>{
@@ -235,7 +235,7 @@ test('a dot at the boundary belongs to the next section',async()=>{
 });
 
 test('a copy in other bars is a part of its own, and a silenced note is missing from the drawing', async () => {
-  await bass(); draw(0, K.stroke(0, [[4, 6000, 90]])); assert(!C.can('chalk.save',{t:0})); assert(K.saved(M.song, 0));
+  await bass(); draw(0, K.stroke(0, [[4, 6000, 90]])); assert.equal(K.of(M.song.tracks[0]).strokes.length,1); assert(K.saved(M.song, 0));
   const p = M.song.tracks[0].patterns.findIndex(q => q.notes.some(n => n.ink));
   D.dispatch([O.set(['tracks', 0, 'patterns', p, 'notes', 0, 'p'], 0)]); assert.equal(K.of(M.song.tracks[0]).strokes.length,0,'silenced');
   D.undo(); assert(K.saved(M.song, 0));
@@ -247,7 +247,7 @@ test('a copy in other bars is a part of its own, and a silenced note is missing 
   draw(0, K.stroke(0, [[40, 6700, 90]]));
   const every = s => Cells.clips(s, 0).flatMap(c => Cells.notes(s, 0, c)).map(h => h.at);
   assert.deepEqual(every(K.played(M.song)), [4, 36, 40]);
-  assert(!C.can('chalk.save',{t:0})); assert.deepEqual(every(M.song), [4, 36, 40]); assert(K.saved(M.song, 0));
+  assert.equal(K.of(M.song.tracks[0]).strokes.length,2); assert.deepEqual(every(M.song), [4, 36, 40]); assert(K.saved(M.song, 0));
 });
 test('a file of notes uses the pattern already written by Canvas', async () => {
   await bass(); draw(0, K.stroke(0, [[4, 6000, 90]])); assert(K.saved(M.song, 0));

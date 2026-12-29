@@ -28,10 +28,9 @@ Table: Commands on this page
 | --- | --- |
 | [`chalk.change`](#chalk-change) | Moves, stretches, turns over or copies marks. |
 | [`chalk.draw`](#chalk-draw) | Adds marks to the sheet of a track. |
-| [`chalk.new`](#chalk-new) | Adds a track to draw on, with a sound, a colour and a lock of its own. |
+| [`chalk.new`](#chalk-new) | Adds a track to draw on, with a sound, a color and a lock of its own. |
 | [`chalk.remove`](#chalk-remove) | Takes whole marks off the sheet. |
 | [`chalk.rub`](#chalk-rub) | Rubs out what is under a path. |
-| [`chalk.save`](#chalk-save) | Writes the drawing as notes in clips of its track. |
 | [`chalk.set`](#chalk-set) | Says how a chalk plays a line, and hides or shows its sheet. |
 | [`chalk.straighten`](#chalk-straighten) | Eases marks to the lines and the grid. |
 | [`chordHarp.choose`](#chordharp-choose) | Gives one control of the Chord Harp one of its kinds. |
@@ -247,7 +246,7 @@ chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]
 song.tracks[0].chalk: added a map
 ```
 
-See also: [`chalk.save`](cmd-labs.md#chalk-save), [`chalk.rub`](cmd-labs.md#chalk-rub).
+See also: [`chalk.rub`](cmd-labs.md#chalk-rub).
 
 ## chalk.new
 
@@ -255,7 +254,7 @@ See also: [`chalk.save`](cmd-labs.md#chalk-save), [`chalk.rub`](cmd-labs.md#chal
 chalk.new kind=TEXT [name=TEXT] [lock=TEXT]
 ```
 
-Adds a track to draw on, with a sound, a colour and a lock of its own. It plays nowhere until it is saved to the grid.
+Adds a track to draw on, with a sound, a color and a lock of its own.
 
 Table: Arguments of chalk.new
 
@@ -335,36 +334,6 @@ song.tracks[0].chalk.strokes length: was 1, now 2
 ```
 
 See also: [`chalk.remove`](cmd-labs.md#chalk-remove).
-
-## chalk.save
-
-```text
-chalk.save [track=WHOLE]
-```
-
-Writes the drawing as notes in clips of its track. The drawing stays, and saving again replaces only the notes that came from it.
-
-Table: Arguments of chalk.save
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `track` | whole number | No |  |  | The track, counted from 0. Without it, every track with a drawing. |
-
-Needs: a drawing that is not saved yet. Changes: the clips of the track.
-
-```spl alone
-chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]
-chalk.save
-```
-
-```result
-song.tracks[0].patterns length: was 1, now 2
-song.tracks[0].chalk.put length: was 0, now 2
-song.tracks[0].chalk.sum: was 0, now 528043444
-song.scenes[0].pats[0]: was 0, now 1
-```
-
-See also: [`chalk.draw`](cmd-labs.md#chalk-draw).
 
 ## chalk.set
 

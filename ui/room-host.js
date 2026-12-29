@@ -44,7 +44,7 @@ async function open(id, el, up) {
       if (card === 'words') {
         const p = up.S88Edits.sceneOf(song(),k)?.pats[t];
         if (p >= 0 && p !== song().tracks[t].cur)
-          write([O.set(['tracks',t,'cur'],p)],{label:up.S88C.labelOf('words.open',{})});
+          up.S88Doc.dispatch([O.set(['tracks',t,'cur'],p)],{history:false});
         up.S88C.exec('words.open',{});
       }
     },

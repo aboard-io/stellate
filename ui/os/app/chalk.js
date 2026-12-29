@@ -14,7 +14,7 @@ function withSync(s, targets, baseOps) {
   const ops = baseOps.slice();
   for (const t of targets) {
     if (!w.tracks[t] || w.tracks[t].mode === 4) continue;
-    const r = K.write(w, t);
+    const r = K.write(w, t, s);
     if ('why' in r) {
       whyNot = r.why === 'full' ? msg('chalk-too-many') : r.why;
       window.S88Host.say(whyNot);
@@ -151,10 +151,6 @@ const picked = (c, a) => some(c, a) || (a.list && !a.list.every(i => Number.isIn
 const tooMany = l => { const w = K.wrong(l); return w === 'full' ? msg('chalk-full', { marks: K.MOST, points: K.POINTS }) : w ? msg('chalk-bad') : ''; };
 const drawError = (c, a) => onTrack(c, a) || (!a.strokes?.length ? msg('chalk-bad') : K.wrong(a.strokes) === 'bad' ? msg('chalk-bad') : tooMany(strokesOf(c, a).concat(a.strokes)));
 const boxError = (c, a) => !BOX[a.kind] ? msg('chalk-no-such') : c.s.tracks.length >= A.maxTracks() ? msg('hand-no-tracks') : !recordOf(BOX[a.kind]) ? msg('chalk-waits') : A.seatError(c.s);
-const saveError = (c, a) => {
-  if (a.t != null) return some(c, a) && !(c.s.tracks[a.t] && K.of(c.s.tracks[a.t]).put.length) ? some(c, a) : K.saved(c.s, a.t) ? msg('chalk-is-saved') : '';
-  const l = K.drawn(c.s); return !l.length ? msg('chalk-none') : l.every(t => K.saved(c.s, t)) ? msg('chalk-is-saved') : '';
-};
 let whyNot = '';
 const tick = r => ({ k: 0, m: [Math.floor(r() * 64) * 32, 4800 + Math.floor(r() * 24) * 100, 90, Math.floor(r() * 8 + 66) * 32, 6000, 100] });
 const needsInk = c => (K.drawn(c.s).length ? null : ['chalk.draw', { t: 0, strokes: [{ k: 0, m: [0, 50, 90] }] }]);
@@ -359,7 +355,7 @@ C.defs('chalk', [
         if (si < 0) return [];
         const ink = inkOf(tr);
         const moved = K.change([ink.strokes[si]], { by: a.by || 0, up: (a.up || 0) * 100 })[0];
-        return withSync(c.s, [t], [set(t, { ...ink, strokes: ink.strokes.map((q, i) => (i === si ? moved : q)) })]);
+        return withSync(c.s, [t], [erased(t,ink,ink.strokes.map((q,i) => i === si ? moved : q))]);
       }
       const { p, pat, idx, div } = hit, orig = pat.notes[idx];
       const to = destination(c.s,t,hit,a.by || 0);
@@ -369,7 +365,7 @@ C.defs('chalk', [
       }
       const rawStep = to.step;
       const newS = Math.max(0, Math.min(to.pat.len - 1, Math.round(rawStep)));
-      const newO = Math.max(-100, Math.min(100, Math.round((rawStep - newS) * 100)));
+      const newO = Math.max(-50, Math.min(50, Math.round((rawStep - newS) * 100)));
       const maxN = tr.mode === 3 ? Math.max(0, M.padsOf(tr) - 1) : 127;
       const newN = Math.max(0, Math.min(maxN, orig.n + (a.up || 0)));
       const newL = a.len != null ? Math.max(0.05, Math.min(256, Math.round((a.len / div) * 1000) / 1000)) : orig.l;
@@ -391,7 +387,7 @@ C.defs('chalk', [
         const si = findStrokeNote(c.s, t, a.at, a.n);
         if (si < 0) return [];
         const ink = inkOf(c.s.tracks[t]);
-        return withSync(c.s, [t], [set(t, { ...ink, strokes: ink.strokes.filter((_, i) => i !== si) })]);
+        return withSync(c.s, [t], [erased(t,ink,ink.strokes.filter((_,i) => i !== si))]);
       }
       const next = hit.pat.notes.filter((_, i) => i !== hit.idx);
       return [O.set(['tracks', t, 'patterns', hit.p, 'notes'], next)];
@@ -403,19 +399,6 @@ C.defs('chalk', [
       const t = tOf(c, a), ink = inkOf(c.s.tracks[t]);
       const base = [set(t, { ...ink, ...a.how ? { how: a.how } : {}, ...a.hide != null ? { hide: a.hide ? 1 : 0 } : {} })];
       return ink.strokes.length ? withSync(c.s, [t], base) : base;
-    } },
-  { id: 'chalk.save', args: { t: 'int?' }, writes: ['tracks', 'scenes', 'sections'], icon: 'pPattern', needs: needsInk,
-    label: () => msg('chalk-save'), tip: () => msg('chalk-save-tip'), when: (c, a) => !saveError(c, a), whyNot: saveError, gen: () => ({}),
-    run(c, a) {
-      let w = c.s; const ops = [];
-      whyNot = '';
-      for (const t of a.t != null ? [a.t] : K.drawn(c.s)) {
-        if (K.saved(w, t)) continue;
-        const r = K.write(w, t);
-        if ('why' in r) { whyNot = r.why === 'full' ? msg('chalk-too-many') : r.why; window.S88Host.say(whyNot); return false; }
-        ops.push(...r.ops); w = O.applyAll(w, r.ops);
-      }
-      return ops;
     } },
 ]);
 

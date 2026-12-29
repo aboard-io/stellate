@@ -469,16 +469,16 @@ function singerCard(file, state, why = '') {
 /** @param {string} file */
 function net(file) {
   let p = nets.get(file); if (p) return p;
-  singerCard(file, 'loading');
   p = fetch(file, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(file + ': ' + r.status); return (window.S88Loading?.after.count(file, r) || r).blob(); });
   nets.set(file, p);
-  p.catch(e => { if (nets.get(file) !== p) return; nets.delete(file); singerCard(file, 'missing', String(e && e.message || e)); log.warn('a singer\'s file', e); });
+  p.catch(e => { if (nets.get(file) !== p) return; nets.delete(file); log.warn('a singer\'s file', e); });
   return p;
 }
 /** Try a singer again @param {number} [who] */
 async function loadSinger(who = 0) {
   const file = M.singerFile(who);
   try {
+    singerCard(file,'loading');
     const b = await net(file);
     const result = await post({ type: 'card', name: file.slice(6,-4), json:'{}', bytes:b.size });
     if (!result || result.error || result.in === false) throw new Error(result?.error || file);
@@ -507,9 +507,10 @@ async function give(port, list) {
   for (const x of list) L?.need(named(x), x[3] / 1024, x[3]);
   const send = async (/** @type {typeof list} */ l) => {
     if (!l.length) return;
+    if (port === node?.port) for (const [,file] of l) singerCard(file,'loading');
     const got = await Promise.all(l.map(x => { const [id, ...what] = x; return piece(...what).then(b => /** @type {const} */ ([id, b]), () => /** @type {const} */ ([id, null])).finally(() => L?.done(named(x))); }));
     port.postMessage({ type: 'pieces', list: got }, /** @type {ArrayBuffer[]} */ (got.map(x => x[1]).filter(Boolean)));
-    l.forEach(([, file], k) => { if (got[k][1] !== null) singerCard(file, 'in'); }); // (whatever the engine is asked from here on, it has the card)
+    if (port === node?.port) l.forEach(([,file],k) => singerCard(file,got[k][1] ? 'in' : 'missing'));
   };
   // Stream recordings in parallel. Bound the extra buffers for phone cards.
   const cards = alone.filter(x => phone && x[1].startsWith('cards/'));
@@ -1082,7 +1083,7 @@ async function exportRoms(song = M.song) {
   const need = async (/** @type {string} */ f) => { const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); };
   const active = new Map([...nets].filter(([file]) => !file.startsWith('cards/singer-')));
   for (const file of singerFiles(song)) active.set(file,net(file));
-  const had = await Promise.all([...active].map(async ([f, p]) => { const blob = await p.catch(() => null); if (blob) singerCard(f,'in'); return blob ? [{ name: f.slice(6, -4), blob }] : []; }));
+  const had = await Promise.all([...active].map(async ([f, p]) => { const blob = await p.catch(() => null); return blob ? [{ name: f.slice(6, -4), blob }] : []; }));
   return { program: program || await need('s88engine.wasm?v=1162').then(b => WebAssembly.compile(b)), lib: await roms.lib?.whole(), tables: await roms.tables?.whole(), cards: [...(roms.pnet || []), ...had.flat(), ...ownCards()] };
 }
 async function offline(/** @type {number} */ rate, song = M.song) {

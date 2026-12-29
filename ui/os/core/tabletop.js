@@ -656,7 +656,8 @@ const carried = (s, m, pos) => {
 };
 // ======================================================================= placing
 /** the place nearest to where a body of the table is to go, clear of all the others: [x, y] @param {any} s @param {any} b @param {any[]} loop */
-const free = (s, b, loop) => Solid.near(b, bodies(s, loop).filter(q => q.id !== b.id), belts(s));
+const free = (s, b, loop, automatic = false) =>
+  Solid.near(b, bodies(s, loop).filter(q => q.id !== b.id), belts(s), automatic ? 12 : undefined);
 /** a thing or a microphone put somewhere, as near as there is room @param {any} s @param {string} id @param {number} x @param {number} y @param {any[]} loop */
 const to = (s, id, x, y, loop) => free(s, { ...bodies(s, loop).find(b => b.id === id), x: clamp(x, -FAR, FAR), y: clamp(y, -FAR, FAR) }, loop);
 /** the ends a string from here may go to: [[slot, end]] @param {any} s @param {number} slot @param {boolean} belt */
@@ -704,15 +705,17 @@ const ACTS = {
     const grand = k.id === 'robot' && s.things.find((/** @type {any} */ t) => t.kind === 'piano');
     const turn = facing(k.id, a.turn ?? grand?.turn ?? k.faces);
     const angle = grand ? grand.turn * Math.PI / 180 : 0;
+    const automatic = a.x == null && a.y == null;
     const [x, y] = free(s, {
       id: 'g' + slot, turn,
       x: clamp(num(a.x, grand ? grand.x - 184 * Math.cos(angle) : 0), -FAR, FAR),
       y: clamp(num(a.y, grand ? grand.y - 184 * Math.sin(angle) : 0), -FAR, FAR),
       solids: k.id === 'tape' ? [...k.solids, ...loop] : solidsOf({ kind: k.id, set: {}, ...fittingOf(k, a) }),
-    }, loop);
+    }, loop, automatic);
     const out = s.things.find((/** @type {any} */ t) => t.kind === 'out');
     const strings = out && k.id !== 'looper' && k.outs.length && !k.plain && k.shelf !== 'singers' ? [...s.strings, [slot, 0, out.slot, 0, 100, 0]] : s.strings;
-    return tooth(state({ ...s, things: [...s.things, { slot, kind: k.id, x, y, turn, set: {}, ...fittingOf(k, a) }], strings, chosen: plain(k.id) || ['tape','rack','baffle','desk','machine','looper',...seqKinds,'screen','projector','cloth','glitch','monitor','videosynth','scope'].includes(k.id) ? s.chosen : slot }, loop), [slot], loop);
+    const placed = state({ ...s, things: [...s.things, { slot, kind: k.id, x, y, turn, set: {}, ...fittingOf(k, a) }], strings, chosen: plain(k.id) || ['tape','rack','baffle','desk','machine','looper',...seqKinds,'screen','projector','cloth','glitch','monitor','videosynth','scope'].includes(k.id) ? s.chosen : slot }, loop);
+    return automatic ? placed : tooth(placed, [slot], loop);
   },
   /** all the things of a whole table to start from, put beside what is here: a machine added at one go */
   bring(/** @type {any} */ s, /** @type {any} */ a, /** @type {any[]} */ loop = []) {

@@ -103,11 +103,10 @@ const settings = (tr, k) => {
       const src = M.MOD_SRCS.indexOf('LFO ' + i);
       const route = p.mod.find(r => r.src === src && M.destId(r.dst) === 'CUTOFF');
       if (route?.via || !C.can('mod.wire', { src, dst: 'CUTOFF', amt: 1 })) continue;
-      const slot = route ? p.mod.indexOf(route) : A.freeModSlot(C.ctx());
       rows.push({ section: 'Cutoff modulation', id: 'mod.wire', label,
         args: { src, dst: 'CUTOFF', clear: true, lfo: {} }, field: 'amt', value: route?.amt || 0,
         min: -100, max: 100, def: 0, step: 1, help: msg('vocal-help-lfo', { name: label }),
-        song: ['tracks', C.ctx().t, 'patch', 'mod', slot, 'amt'].join('.') });
+        ...(route && { song: ['tracks', C.ctx().t, 'patch', 'mod', p.mod.indexOf(route), 'amt'].join('.') }) });
     }
   }
   if (!singer && !o.env?.pts?.length) envelope('Volume envelope', 'op');

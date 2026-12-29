@@ -26,7 +26,7 @@ const state = {
 };
 
 /** the track whose instrument the track of a new lane plays: a lane there would move nothing. -1: the lane works @param {any} a */
-const playedOn = a => a.module ? -1 : window.S88Edits.playsInto(M.song, a.track ?? (U.track | 0));
+const playedOn = a => binding(a).module ? -1 : window.S88Edits.playsInto(M.song, a.track ?? (U.track | 0));
 
 /** Total arrangement length in bars across song.sections @param {any} [song] */
 function totalBars(song = M.song) {

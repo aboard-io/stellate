@@ -8,11 +8,13 @@ const track = (s,k) => H.at(s,k)[0];
 const kit = o => o.kind === 'drumgrid';
 const has = (q,t) => q.things.some(o => o.seq?.track === t);
 const leads = q => q?.cables || [];
-const matches = (s,o,t) => s.tracks[t] && !H.cannot(s,t) && kit(o) === (s.tracks[t].mode === 3);
+const fits = (s,o,t) => s.tracks[t] && kit(o) === (s.tracks[t].mode === 3);
+const matches = (s,o,t) => fits(s,o,t) && !H.cannot(s,t);
 
 function destination(s,q,from,to) {
   const o = T.at(q,from), t = track(s,to);
-  return o?.seq && T.at(q,to) && matches(s,o,t) ? t : -1;
+  return o?.seq && T.at(q,to) && fits(s,o,t) &&
+    (s.tracks[t].freeze || !H.cannot(s,t)) ? t : -1;
 }
 function outputsOf(s,q,slot) {
   let outputs = 0;
@@ -85,7 +87,7 @@ function traversal(s,o,p,rate) {
       if (note.s!==(pad ? (lo+k)%pad : lo+k)) continue;
       const at = (i + (note.o || 0)/100)*rate;
       const step = Math.max(0,Math.min(len-1,Math.round(at)));
-      const offset = Math.max(-100,Math.min(100,Math.round((at-step)*100)));
+      const offset = Math.max(-50,Math.min(50,Math.round((at-step)*100)));
       notes.push({...note,s:step,l:Math.max(.01,Math.min(256,note.l*rate)),o:offset});
     }
   }

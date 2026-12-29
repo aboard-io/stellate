@@ -1731,7 +1731,7 @@
    ]
   },
   "chalk.new": {
-   "about": "Adds a track to draw on, with a sound, a colour and a lock of its own. It plays nowhere until it is saved to the grid.",
+   "about": "Adds a track to draw on, with a sound, a color and a lock of its own.",
    "args": {
     "kind": "`melody`, `voice`, `flute`, `keys`, `bells`, `chords`, `bass` or `drums`.",
     "name": "The name of the track. Without it, the name of the chalk.",
@@ -1754,7 +1754,6 @@
    "changes": "the drawing of the track",
    "example": "chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]",
    "see": [
-    "chalk.save",
     "chalk.rub"
    ]
   },
@@ -1828,18 +1827,6 @@
    },
    "changes": "the drawing of the track",
    "example": "chalk.set how=\"keys\"",
-   "see": [
-    "chalk.draw"
-   ]
-  },
-  "chalk.save": {
-   "about": "Writes the drawing as notes in clips of its track. The drawing stays, and saving again replaces only the notes that came from it.",
-   "args": {
-    "t": "The track, counted from 0. Without it, every track with a drawing."
-   },
-   "needs": "a drawing that is not saved yet",
-   "changes": "the clips of the track",
-   "example": "chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]\nchalk.save",
    "see": [
     "chalk.draw"
    ]

@@ -172,11 +172,8 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await press('undo');
   assert.equal((await state()).strokes.length, 2, 'clear is one Undo');
 
-  // ---- to the grid: real clips, said where, and the drawing stays
-  await press('save');
-  const all = p.locator('.pl-pop button', { hasText: 'Whole sheet' }); if (await all.count()) await all.click();
-  await p.waitForTimeout(150);
-  assert.match(await p.locator('.hs-line').textContent(), /bars \d+ to \d+/);
+  // The clips already contain both marks, even before leaving the sheet.
+  assert.equal(await p.locator('.hs [data-k=save]').count(),0);
   now = await state(); assert(now.saved && now.strokes.length === 2);
   assert(await p.evaluate(t => S88.song.tracks[t].patterns.some(q => q.notes.some(n => n.ink)), drums));
   await shot('saved');
