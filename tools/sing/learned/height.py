@@ -60,6 +60,8 @@ class Height:
     """`usual` is {sound: her own held envelope at FROM}. All that is needed later is `table`, dB for each of KEYS at
     each pitch and level, and `hers`, the shapes that say which vowel a frame is."""
 
+    start = FROM
+
     def __init__(self, usual, chest=None):
         chest = np.broadcast_to(CHEST if chest is None else chest, STEPS)[:, None]
         told = json.loads(TABLE.read_text())
@@ -95,8 +97,8 @@ class Height:
         return gaussian_filter1d(out, BLUR, axis=0, mode='nearest')
 
     def __call__(self, env, f0, phones):
-        up = np.clip(np.log2(np.asarray(f0, float) / FROM) * 6, 0, STEPS - 1)
-        k = np.minimum(up.astype(int), STEPS - 2)
+        up = np.clip(np.log2(np.asarray(f0, float) / self.start) * 6, 0, self.table.shape[1] - 1)
+        k = np.minimum(up.astype(int), self.table.shape[1] - 2)
         w = (up - k)[:, None, None]
         rows = self.table.transpose(1, 0, 2)
         return env + np.einsum('fs,fsl->fl', self.shares(env, phones), rows[k] * (1 - w) + rows[k + 1] * w)

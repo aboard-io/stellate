@@ -1,0 +1,12 @@
+fit guitar harp
+frame foot of=maple width=.57 height=.16 depth=.46 wall=.012
+frame column after foot of=maple width=.114 height=1.89 depth=.114 wall=.017
+plate table after foot length=1.5 width=.55 wall=.009 rise=.015
+plate shell after table of=maple length=1.5 width=.55 wall=.007 rise=.215
+bar neck after column of=maple length=.9 width=.081 height=.13
+anchor pins after neck of=brass width=.009 depth=.112 height=.023
+bank key pedals after foot count=7 of=brass width=.027 length=.168 height=.008
+bank string bass from table to pins count=12 of=springSteel diameter=.0022 endDiameter=.00115
+bank string middle from table to pins count=23 diameter=.00195 endDiameter=.00073
+bank string treble from table to pins count=12 of=nylon diameter=.00071 endDiameter=.00045
+pick player of=leather at=.36 width=.009 height=.023 wall=.005

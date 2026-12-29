@@ -20,7 +20,7 @@ let genre = {
   },
   chords: {sound: "Lute, synth", player: "LUTE", level: 5, pan: -16, reverb: 18},
   lead: {
-    sound: "Alto, sung", player: "SINGER", phrases: "long", sings: "FOLK", level: 3, reverb: 20,
+    sound: "Contralto, sung", player: "SINGER", phrases: "long", sings: "FOLK", level: 3, reverb: 20,
   },
   bassline: {style: "waltz"},
   comping: {style: "fingerpicked"},

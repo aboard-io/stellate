@@ -11,7 +11,7 @@ import { start, wav } from './hear.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '../../..'), read = f => JSON.parse(readFileSync(f, 'utf8'));
 const [what, name, out, ...rest] = process.argv.slice(2);
 const players = ['brass', 'wind', 'bow'].map(x => 'player-' + x), families = Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i);
-const cards = ['singer', 'singer-man', 'vox-ml', 'GM', 'ARCHIVE', 'ddsp-gm', ...players, ...families];
+const cards = ['singer-soprano', 'singer-mezzo-soprano', 'singer-contralto', 'singer-tenor', 'singer-baritone', 'singer-bass', 'vox-ml', 'GM', 'ARCHIVE', 'ddsp-gm', ...players, ...families];
 
 /** a song's script, or a genre at seed 88, with SUNG switched to her (ui/model.js M.SUNG) and SMART MIX at work */
 async function make(of, before) {
@@ -19,7 +19,7 @@ async function make(of, before) {
   await H.ready;
   const w = globalThis.window, script = join(root, `ui/spl/songs/${of}.spl`);
   const sung = before ? w.S88.SING_DEFAULTS.engine : w.S88.SINGER_DEFAULTS.engine;
-  w.S88.SUNG = { woman: sung, man: sung };
+  w.S88.SUNG = sung;
   const song = existsSync(script);
   if (!song) { // (a song's levels are in its script, and tools/make_songs.js has no engine either)
     const engine = await start({ cards });

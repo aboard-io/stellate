@@ -1,0 +1,17 @@
+fit string cello via=bowedneck
+plate belly length=.750 width=.432 rise=.029 wall=.0041 outline=.014,.42,.57,.66,.73,.77,.79,.79,.78,.75,.71,.68,.68,.735,.63,.58,.56,.55,.55,.56,.58,.62,.7,.80,.76,.81,.87,.92,.96,.99,1,1,.98,.944,.90,.84,.76,.67,.56,.40,.014
+soundhole eyes after belly x=.030 offset=.061 length=.130 width=.009
+rib sides after belly height=.120 wall=.0017
+plate back after sides of=maple length=.750 width=.432 rise=.028 wall=.0042
+bowedneck neck after belly height=.031 depth=.042 heel=.065
+anchor board after neck width=.580 depth=.063 height=.012
+anchor nut after board x=-.665 y=.134 width=.010 depth=.032 height=.008
+scroll head after nut length=.204 radius=.032
+anchor bridge after belly of=maple x=.030 height=.092 width=.011 depth=.090
+anchor tail after belly x=.155 width=.207 depth=.068 height=.015
+anchor spike after sides of=springSteel width=.158 depth=.010
+string c from nut over bridge to tail note=36 diameter=.0021
+string g from nut over bridge to tail note=43 diameter=.0017
+string d from nut over bridge to tail note=50 diameter=.0012
+string a from nut over bridge to tail note=57 diameter=.00068 of=springSteel
+bow player length=.715 diameter=.0089

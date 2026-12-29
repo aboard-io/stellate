@@ -9,7 +9,7 @@ let example = {
   who: "Singers who want the words heard",
   bpm: 80,
   parts: [
-    {name: "VOICE", sound: "Alto, sung", text: "c4@4 d4@2 e4@2 g4@8 e4@12 -@4", words: "'O- ver the 'wa- ter"},
+    {name: "VOICE", sound: "Contralto, sung", text: "c4@4 d4@2 e4@2 g4@8 e4@12 -@4", words: "'O- ver the 'wa- ter"},
   ],
   marks: [{at: 0, len: 4, says: "One syllable, one note"}],
   use: "Five syllables and five notes. The strong ones are the long ones.",

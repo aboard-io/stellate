@@ -213,8 +213,12 @@ const items = (g, el) => {
     { label: msg('song-menu-language'), go: langMenu },
     { label: msg('song-menu-note-naming'), go: noteMenu },
     { label: msg('song-menu-shortcuts'), go: keymapMenu },
-    C.when('midi.web') && { label: msg('playing-midi-keyboard'), check: true, on: !!A.U.zones.midi, go: () => C.exec('midi.web') },
-    { label: msg('playing-teach-knobs'), check: true, on: window.S88MidiKnobs.teaching, go: () => window.S88MidiKnobs.teach(!window.S88MidiKnobs.teaching) },
+    { label:msg('msetup-menu'), async go() {
+      try {
+        await need('midi-setup.css','midi-setup.js');
+        window.S88MidiSetup.open(g,el);
+      } catch (e) { g.say(e.message); }
+    } },
   ];
 };
 const page = () => { const V = window.S88Surface; return V && V.ready ? V.page.g : null; };

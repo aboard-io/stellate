@@ -32,7 +32,7 @@ let genre = {
     leaps: 30, repeats: 18, chromatic: 6, phrases: {abac: 2, abcd: 1}, chorus: "same",
   },
   counter: {
-    sound: "Alto, sung", plays: "answers", player: "OTHER FARM", octave: 1, level: -6,
+    sound: "Contralto, sung", plays: "answers", player: "OTHER FARM", octave: 1, level: -6,
   },
   voice: {
     sound: "French horn, model", plays: "refrain", player: "BIRCH HORN", level: 0,

@@ -180,6 +180,12 @@ function resolveText(raw) {
  * @param {any} target @returns {{ value: number, display: string, label: string }} */
 function paramGet(target) {
   if (!target || typeof target !== 'object') return { value: 0.5, display: '50%', label: 'PARAM' };
+  const glitch = /^vid\.glitch\.(\w+)$/i.exec(target.param);
+  if (glitch) {
+    const r = /** @type {any} */ (window).S88PictureBus, key = glitch[1].toUpperCase();
+    const v = r.read(M.song).set?.[key] ?? r.defaults[key] ?? 0;
+    return { value:v/100, display:Math.round(v)+'%', label:target.label || key };
+  }
   const video = /^vid\.synth\.(\d+)\.(\w+)$/i.exec(target.param);
   if (video) {
     const patch = /** @type {any} */ (window).S88VideoPatch, desk = patch.find(M.song, +video[1]);
@@ -250,6 +256,7 @@ const PLAYED = { label: 'AUTOMATION', history: false, played: true };
 function paramApply(target, norm, how = PLAYED) {
   if (!target || typeof target !== 'object' || !M.song) return;
   if (AA.sheets?.knob(target)) return; // (read when a sheet is printed: ui/os/app/sheets.js)
+  if (/^vid\.(synth|glitch)\./i.test(target.param)) return;
   const u = clamp(Number(norm) || 0, 0, 1);
   const p = String(target.param || 'level').toLowerCase();
   const ti = target.track != null ? clamp(target.track | 0, 0, Math.max(0, (M.song.tracks || []).length - 1)) : (U.track | 0);

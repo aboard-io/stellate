@@ -33,7 +33,7 @@ class Marimba : public Thing {
         float ago[HANDS] = { 9, 9, 9, 9 };      // s since each struck
         struct { int8_t bar; float how; } waits[6] = {}; int waiting = 0;
         uint32_t blows = 0; float how = 0;
-        bool rack = false, pipes = false; float strain = 0;
+        bool rack = false, pipes = false; float strain = 0, flex = 0;
         uint8_t dent[BARS] = {};                // how far its tube is dented shut, per cent
         float loose[BARS] = {}, fall[BARS] = {}; // how far its cords have given, 1 all the way; s since it went, 0 while it hangs
     } b;
@@ -51,8 +51,8 @@ class Marimba : public Thing {
             return im;
         }
     } slabs[BARS];
-    struct Due { int wait = -1; int8_t bar = 0; float c = 0, s = 0, kick = 0; } due[24]; // slabs to be struck later in this step
-    int clatter = 0;
+    struct Due { int wait = -1; int8_t bar = 0; float c = 0, s = 0, kick = 0; } due[BARS]; // slabs to be struck later in this step
+    int clatter = 0, finger = -1;
     void ring(int bar, float c, float s, float kick) { auto& q = slabs[bar]; q.c = c; q.s = s; q.re += kick; clatter = std::max(clatter, int(sr * .6)); }
     void ringAt(int wait, int bar, float c, float s, float kick) {
         if (wait > 0) for (Due& d : due) if (d.wait < 0) { d = { wait, int8_t(bar), c, s, kick }; return; }
@@ -120,6 +120,15 @@ class Marimba : public Thing {
         for (int k = 0; k < BARS; ++k) {
             Deeds& d = deeds[size_t(k)];
             float held = 0;
+            if ((clatter || !bars.still()) && w.thrown() && !bare(k) && !b.rack) {
+                const Vec centre {lies(k).x,middle(k),high(sharp(k))};
+                if (finger == k || padded(w,centre,{broad(k)*.5f,long_(k)*.5f,2})) {
+                    held = 1;
+                    slabs[k].re *= .88f;
+                    slabs[k].im *= .88f;
+                    for (Played::Slot& s : bars.slots) if (s.model && s.what == k) s.goes = true;
+                }
+            }
             d.spots = 0; d.cut = 0; d.shorter = water;
             d.other = {};
             if (const int m = p.of(BAR, k); m >= 0) { // (cut to the same shape, and not tuned again: its tube is still the old bar's)
@@ -243,19 +252,19 @@ public:
     size_t bodySize() const override { return sizeof b; }
     void provision(double rate) override { sr = rate; bars.prepare(rate, 8); deeds.assign(BARS, Deeds {}); std::fill_n(lows, BARS, 1.f); frame.provision(rate, SHAPE, 8); air.provision(rate); wood.prepare(BARS, rate); for (int k = 0; k < BARS; ++k) wood.op[0][k] = 1; wood.count(BARS); for (Rung& q : brass) q.provision(rate, SHEET, 5, true); }
     void reset() override {
-        clatter = 0; turn = 0;
+        clatter = 0; turn = 0; finger = -1;
         for (auto& q : slabs) q = {};
         for (Due& d : due) d = {};
         std::fill_n(lows, BARS, 1.f); std::fill_n(cloth, BARS, 0.f); bars.rest(); frame.rest(); air.rest(); wood.rest(); hums = false; std::fill_n(hung, BARS, -1.f); for (Rung& q : brass) q.rest(); }
     void begin(World&) override { b = {}; }
     void seam(World&) override {
         b.rack = b.pipes = false;
-        b.strain = 0;
+        b.strain = b.flex = 0;
         std::fill_n(b.loose, BARS, 0.f);
         std::fill_n(b.fall, BARS, 0.f);
         std::fill_n(b.dent, BARS, uint8_t(0));
     }
-    static constexpr float BLANK_FRACTION = .75f, BRASS_WALL = .049375f;
+    static constexpr float BLANK_FRACTION = .75f, TUBE_WALL = .0975f;
     void fails(World&, const Blow&, int level) override {
         if (!b.rack) {
             b.fall[0] = DOWN;
@@ -273,7 +282,7 @@ public:
         for (int i = 0; i < MOST_BODIES; ++i) {
             const auto& piece = w.bodies->of(i);
             if (!piece.on || !piece.piece || piece.slot != w.self || piece.form > forms::marimba::PIPES1) continue;
-            w.bodies->weighs(i, piece.grams * (piece.form < forms::marimba::PIPES0 ? BLANK_FRACTION : BRASS_WALL));
+            w.bodies->weighs(i, piece.grams * (piece.form < forms::marimba::PIPES0 ? BLANK_FRACTION : TUBE_WALL));
             grams -= piece.grams;
         }
         w.bodies->restoreMass(w.self, grams);
@@ -310,9 +319,33 @@ public:
                 b.rack = w.bodies->spill(w, forms::marimba::BARS0, 2, group, BLANK_FRACTION);
                 if (b.rack) std::fill_n(b.fall, BARS, DOWN);
             }
-            // The tube straps hang in groups of five. Brass wall 0.5 mm
-            // on a 20 mm radius. Lose the brackets with the cord rail.
-            if (b.rack && !b.pipes) b.pipes = w.bodies->spill(w, forms::marimba::PIPES0, 2, 5, BRASS_WALL);
+            // Aluminum wall 1 mm on a 20 mm outside radius. Keep the
+            // middle pipes strapped in a crowded pile, freeing both
+            // ends individually and leaving space for the next fracture.
+            if (b.rack && !b.pipes) {
+                const int group = w.bodies->many() > MOST_BODIES / 2 ? 12 : 1;
+                b.pipes = w.bodies->spill(w, forms::marimba::PIPES0, 2, group, TUBE_WALL);
+                if (b.pipes && b.flex > 0) {
+                    const auto each = [&](auto visit) {
+                        for (int id = 0; id < MOST_BODIES; ++id) {
+                            const Moving& tube = w.bodies->of(id);
+                            if (tube.on && tube.slot == w.self && tube.piece && tube.rim > 0 &&
+                                (tube.form == forms::marimba::PIPES0 || tube.form == forms::marimba::PIPES1))
+                                visit(id, tube);
+                        }
+                    };
+                    float grams = 0;
+                    each([&](int, const Moving& tube) { grams += tube.grams; });
+                    // Six percent of the blow stored in flexure. Solve
+                    // the speed increment including motion at release.
+                    each([&](int id, const Moving& tube) {
+                        const Vec axis = along(tube.is.turn, {0,tube.form == forms::marimba::PIPES0 ? 1.f : -1.f,0});
+                        const float u = dot(axis,tube.v);
+                        const float speed = std::sqrt(u*u + 1.2e6f*b.flex/grams) - std::fabs(u);
+                        w.bodies->sends(id,tube.v + axis*speed,tube.spin);
+                    });
+                }
+            }
         } else for (int bar = 0; bar < BARS; ++bar) if (b.fall[bar] > 0 && b.fall[bar] < DOWN) falling(w, bar);
         if (w.silent) return;
         if (++turn >= 8) { turn = 0; done(w); for (int k = 0; k < BARS; ++k) bars.open(k, mouth(w, k)); } // (the slide is one for all the tubes)
@@ -320,6 +353,7 @@ public:
     }
     // part 0 a bar, 1 the frame
     void hand(World& w, Touch what, int part, float at, float how) override {
+        if (what == FINGER) finger = how > 0 ? std::clamp(int(at*BARS),0,BARS-1) : -1;
         if (what != HIT) return;
         if (part == 1) { const uint32_t n = ++b.blows; if (!w.silent) frame.hit(0.2f + 0.7f * how, at, 0.5f, 0, n * 7919u + w.seed); return; }
         strike(w, std::clamp(int(at * BARS), 0, BARS - 1), 0.2f + 0.7f * how, 0.6f, 0.5f);
@@ -330,6 +364,16 @@ public:
         // (what it met, as it was found on its way (face): or what lies under it, where whoever hits did not look)
         int bar = q.met.which, part = q.met.part; float roof;
         if (part < 0) part = w.me().direction(q.way).z < -0.7f || at.z > 70 ? beneath(at, 1e4f, missing(w.me()), bar, roof) : int(FRAME);
+        if (w.flying() && !b.rack) {
+            // A worn rack can lose its cords before the frame fails.
+            // Each cord takes 14 J at yield. The end brackets spring
+            // outward, spending a share of the work in the loose tubes.
+            b.flex = std::max(b.flex, q.joules() * w.dial(D::CORDS) * .01f);
+            if (b.flex > 28) {
+                b.fall[0] = DOWN;
+                b.strain = .24f;
+            }
+        }
         const float eForce = w.me().moving ? std::min(6.f, 0.28f * std::sqrt(std::max(0.01f, q.joules()))) : force;
         const bool heard = !w.unheard(int(q.when));
         auto slab = [&](int k, float amp) {
@@ -352,6 +396,8 @@ public:
             for (int i = 0; i < BARS; ++i) if (!(gone >> i & 1)) {
                 const float share = 1 / (1 + std::fabs(at.x - lies(i).x) / 8);
                 shaken(w, i, q.joules() * share / BARS);
+                if (share <= .35f && heard && w.thrown())
+                    slab(i, .055f * eForce * share);
                 if (share > 0.35f) {
                     if (share > s1) { s2 = s1; best2 = best1; s1 = share; best1 = i; }
                     else if (share > s2) { s2 = share; best2 = i; }
@@ -435,6 +481,7 @@ public:
             float hum[1] = { 0 };
             if (hums || std::fabs(x) > 1e-6f) { hums = true; wood.free(nullptr, 0); const unit::Real e = x; wood.step(&e, 1, hum, 1, false); }
             const float f = 0.2f * frame.tick(at) + 0.3f * air.tick(at, 0.8f * x) + 0.3f * hum[0] + 0.12f * (brass[0].tick(at) + brass[1].tick(at));
+            if (w.thrown()) w.conduct(i,.95f*(l+r) + .36f*f);
             const bool flown = w.flying();
             const auto held = [flown](float z) { if (flown) return z; const float a = std::fabs(z); return a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z); };
             out.l[0][i] = held((l + f) * gain); out.r[0][i] = held((r + f) * gain);

@@ -16,6 +16,7 @@
 // of it. A real one is heard with an ear to the box.
 #pragma once
 #include "World.h"
+#include "Under.h"
 #include "../ModeBank.h"
 #include "../StringContact.h"
 #include <vector>
@@ -60,7 +61,12 @@ public:
         plate();
         reset();
     }
+    int finger = -1;
+    void hand(World&, Touch what, int, float at, float how) override {
+        if (what == FINGER) finger = how > 0 ? std::clamp(int(at*strung()),0,strung()-1) : -1;
+    }
     void reset() override {
+        finger = -1;
         std::fill(mem.begin(), mem.end(), 0.f);
         box.rest();
         active = shaped = false;
@@ -140,6 +146,16 @@ public:
     }
 
     // ---------------------------------------------------------------- played
+    void transmitted(World& w, const Blow& q, float dv) override {
+        thump += .4f*dv;
+        const float where = .5f + w.me().local(q.at).x/11;
+        const int count = strung();
+        for (int i = 0; i < count; ++i) {
+            const float distance = std::fabs(where - (float(i)+.5f)/float(count));
+            const float u = World::some(q.n + uint32_t(i)*977u);
+            answer[i].y += dv*(.23f+.5f*u)*(.6f+.6f/(1+distance*6))*(u>.5f ? 1 : -1);
+        }
+    }
     void key(World& w, int note, float how) override {
         const int way = int(w.dial(D::KEYS)), n = int(w.dial(D::COUNT));
         if (float(b.since) * w.dt > 0.05f) { b.used = 0; b.chord = 0; }
@@ -194,6 +210,7 @@ public:
             for (int i = 0; i < MOST; ++i)
                 sum += b.there[i] * answer[i].tick(hears * air[k]);
             const float reply = float(sum * (0.75 / MOST));
+            if (w.thrown()) w.conduct(k,3*reply);
             out.l[0][k] = softTop(out.l[0][k] + reply);
             out.r[0][k] = softTop(out.r[0][k] + reply);
         }
@@ -219,6 +236,13 @@ private:
         const double keep = s88m::exp(-loss * (1 + 6 * b.wet) / sr);
         for (int i = 0; i < MOST; ++i) {
             Response& a = answer[i];
+            if (!(w.now & 15) && a.x*a.x+a.y*a.y > 1e-12 && w.thrown() && i < strung()) {
+                const float x = 11*((float(i)+.5f)/strung()-.5f);
+                if (finger == i || padded(w,{x,0,OVER},{.85f,LONG*.5f,1})) {
+                    const double pad = s88m::exp(-16*w.dt*(finger == i ? 90 : 14));
+                    a.x *= pad; a.y *= pad;
+                }
+            }
             const float note = b.pin[i].is + b.press * b.bar.is - 1.4f * b.wet;
             const double angle = 6.283185307 * 440 * s88m::exp2((note - 69) / 12) / sr;
             a.c = keep * s88m::cos(angle);

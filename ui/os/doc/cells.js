@@ -508,8 +508,8 @@ function fitted(s, ops, say) {
  * the start of the song; note: the note; sub: which SUB of its pattern made it, -1 none; time: on which time round of the
  * pattern; quiet: it does not come up there (its chance, or the notes that it is linked to). For a picture of a clip: ask again
  * only when the song has changed @param {Song} s @param {number} t @param {Seen} c */
-const notes = (s, t, c) => c.list.flatMap(q => heard(s, t, music(q.pat), q.go, q.go + q.to - q.from, { plays: q.span < 0 ? q.plays : 0, die: [s.seed ?? 1, t, q.p, q.from - q.go] })
-  .map((/** @type {any} */ h) => ({ at: h.x - q.go + q.from, note: h.q, sub: h.u, time: h.n, quiet: h.quiet }))).sort((a, b) => a.at - b.at || a.note.n - b.note.n);
+const notes = (s, t, c, source = false) => c.list.flatMap(q => heard(s, t, music(q.pat), q.go, q.go + q.to - q.from, { plays: q.span < 0 ? q.plays : 0, die: [s.seed ?? 1, t, q.p, q.from - q.go] })
+  .map((/** @type {any} */ h) => ({ at: h.x - q.go + q.from, note: source ? q.pat.notes[h.id] || h.q : h.q, sub: h.u, time: h.n, quiet: h.quiet }))).sort((a, b) => a.at - b.at || a.note.n - b.note.n);
 
 // ======================================================================= the edits
 const step = (/** @type {number} */ v) => Math.round(v);
@@ -606,6 +606,23 @@ function paste(s, t, where, q, other) {
   const from = Math.max(0, step(where * steps(s.tracks[t]))), was = clips(s, t), { home, of, ...c } = q.notes, pat = home && s.tracks[home[0]]?.patterns[home[1]];
   return write(s, [{ t, was, next: [...cleared(s, t, was, from, from + q.long), put(s, { ...c, ...!other && of ? { of } : {}, ...!other && pat && sameMusic(pat, c.src) ? { home } : {} }, from)] }]);
 }
-root.S88Cells = { of, clips, at, inPart, spans, steps, move, trim, split, clear, kept, paste, around, fitted, notes, fits, reaches, cuts, takes };
+// Give one pass of a repeating clip its own notes. As with Split,
+// keep the music sounding across both boundaries.
+function local(/** @type {Song} */ s, /** @type {number} */ t, /** @type {Piece} */ part, /** @type {number} */ at) {
+  const {all,c} = pick(s,t,at / steps(s.tracks[t]));
+  if (!c) return PICK;
+  const len = part.pat.len, start = at - mod(part.go + at - part.from,len);
+  const cuts = [start,start+len].filter(x => x > c.from && x < c.to);
+  if (!cuts.length) return {ops:E.copyCell(s,part.k,t)};
+  const q = known(s,t,c), edges = [c.from,...cuts,c.to];
+  const pieces = edges.slice(0,-1).map((from,i) => {
+    const next = reach(s,t,q,from,c.to);
+    if (edges[i+1] === c.to) return next;
+    const {nat,rest,...first} = next;
+    return {...first,to:edges[i+1]};
+  });
+  return write(s,[{t,was:all,next:[...all.filter(x => x !== c),...pieces]}]);
+}
+root.S88Cells = { local, of, clips, at, inPart, spans, steps, move, trim, split, clear, kept, paste, around, fitted, notes, fits, reaches, cuts, takes };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Cells;
 })(typeof window !== 'undefined' ? window : globalThis);

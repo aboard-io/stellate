@@ -354,7 +354,7 @@ test('the score room lists arrangements side by side and opens a version',async 
     ['c','Forest Sonata Op. 32','Bach',{...opening,subtitle:'Movement II',instruments:'Violin',bars:48}],
   ]);
   const h=(tag,attrs,...children)=>({tag,attrs,children,classList:{add(){}},
-    replaceChildren(...nodes){this.children=nodes;}});
+    replaceChildren(...nodes){this.children=nodes;},append(...nodes){this.children.push(...nodes);}});
   const root=h('main'), clicked=[];
   let room;
   const window={

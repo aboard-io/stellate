@@ -140,21 +140,21 @@ module.exports = (H, assert) => {
       near(l[0].at + l[0].len, 7, .3); near(l[1].at, 9, .3);
       const was = text(); C.exec('chalk.rub', { t, path: [[8, 9000]], wide: 1, high: 100 }); assert.equal(text(), was);
     },
-    async 'chalk: saved to the grid it is notes in clips, once, and the drawing stays'() {
+    async 'chalk: drawn strokes land in clips at once, and the drawing stays'() {
       const t = await sheet('melody', { to: 'chord' }), others = () => JSON.stringify(M.song.tracks.slice(0, t).map(tr => tr.patterns.map(p => p.notes)));
+      const rest = others(), bars = E.songBars(M.song), was = text();
       draw(t, slope(2, 6400, 30, 6400), K.stroke(0, [[40, 6000, 100]]));
-      const l = heard(t), rest = others(), bars = E.songBars(M.song), was = text();
-      assert(!K.saved(M.song, t));
-      assert.notEqual(C.exec('chalk.save', {}), false);
+      const l = heard(t);
+      assert(K.saved(M.song, t), 'drawn strokes sync immediately to the song grid');
       const w = written(t);
       assert.equal(w.length, l.length);
       w.forEach((q, i) => { near(q.at, l[i].at, .02); near(q.l, l[i].len, .02); near(q.n * 100, l[i].c, 60); assert.equal(q.ink, 1); });
-      assert(K.saved(M.song, t)); assert(!C.can('chalk.save', {})); assert.equal(others(), rest); assert.equal(E.songBars(M.song), bars);
+      assert(!C.can('chalk.save', {})); assert.equal(others(), rest); assert.equal(E.songBars(M.song), bars);
       assert.equal(K.of(M.song.tracks[t]).strokes.length, 2);
-      // a note a person adds in the grid is theirs, and is there after the drawing is changed and saved again
+      // a note a person adds in the grid is theirs, and is there after the drawing is changed
       const [p, at] = [Cells.inPart(M.song, t, 0)[0].p, 6];
       C.exec('song.edit', { ops: E.addNotes(M.song, t, p, [M.note({ s: at, n: 80 })]) });
-      C.exec('chalk.remove', { t, list: [1] }); C.exec('chalk.save', { t });
+      C.exec('chalk.remove', { t, list: [1] });
       assert.deepEqual(written(t).map(q => q.n).sort(), [64, 80]);
       while (text() !== was && doc.undo() !== false);
       assert.equal(text(), was);
@@ -212,9 +212,8 @@ module.exports = (H, assert) => {
       assert(Math.min(...gaps) >= 39 && l.length > 9, l.length + ' strokes, ' + Math.min(...gaps)); near(l.at(-1).at, 4, .07, 'the last stroke is there');
     },
     async 'chalk: a clip knows that it was drawn, for as long as the drawing is there'() {
-      const t = await sheet('melody'); draw(t, slope(18, 6000, 26, 6700)); assert(!K.inked(M.song, t, 0, 64));
-      assert.equal(Cells.clips(M.song, t).length, 0, 'no empty clips in the song');
-      C.exec('chalk.save', { t }); assert(K.inked(M.song, t, 16, 32)); assert(!K.inked(M.song, t, 32, 64));
+      const t = await sheet('melody'); draw(t, slope(18, 6000, 26, 6700));
+      assert(K.inked(M.song, t, 16, 32)); assert(!K.inked(M.song, t, 32, 64));
       C.exec('chalk.remove', { t }); assert(!K.inked(M.song, t, 0, 64));
     },
     async 'chalk: what is wrong is refused with a reason'() {

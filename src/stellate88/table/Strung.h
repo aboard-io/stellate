@@ -8,8 +8,8 @@
 namespace s88 {
 namespace tabletop {
 
-template <int STRINGS> struct Strung {
-    static constexpr int PARTS = 12, WOOD = 8, MANY = STRINGS * PARTS + WOOD, FOURS = MANY / 4;
+template <int STRINGS, int PARTS = 12> struct Strung {
+    static constexpr int WOOD = 8, MANY = STRINGS * PARTS + WOOD, FOURS = MANY / 4;
     static_assert(MANY % 4 == 0);
     static constexpr float PEAK = 0.3f, BROAD = 0.12f, GIVES = 0.9f; // (one partial, one shape of the body, and the most of what comes that goes out again: several fall together)
     static constexpr float STILL = 400;                             // what a finger takes, a second
@@ -17,10 +17,70 @@ template <int STRINGS> struct Strung {
     struct Line { double hz = 0; float secs = 0, damp = 0, reach = 0, sum = 0; int waits = 0; } line[STRINGS]; // (sum: how far it swings)
     float bodyDamp = -1, bodyLow = -1;
     double sr = 48000;
-    bool rings = false;
+    bool rings = false, driven = false;
+    float loud = 0;
+    struct Due { int after = -1; float velocity = 0; uint32_t seed = 0; } due[STRINGS+1];
+    int pending = 0;
+    float pad[STRINGS] {};
+    float freeR[STRINGS*PARTS] {}, freeI[STRINGS*PARTS] {};
+    void contact(int s, float loss) {
+        if (pad[s] == loss) return;
+        const float scale = float(s88m::exp(-loss/sr));
+        for (int k = s*PARTS; k < (s+1)*PARTS; ++k) {
+            if (!pad[s]) { freeR[k] = cr[k]; freeI[k] = ci[k]; }
+            cr[k] = freeR[k]*scale;
+            ci[k] = freeI[k]*scale;
+        }
+        pad[s] = loss;
+    }
+
+    // A velocity discontinuity at the bridge. The initial displacement
+    // stays continuous, including when a second blow reverses the motion.
+    void jar(const Blow& q, float dv, float across, float cavity) {
+        const float a = .26f * dv / std::sqrt(float(STRINGS));
+        for (int s = 0; s <= STRINGS; ++s) {
+            const bool box = s == STRINGS;
+            const uint32_t seed = q.n + 977u * uint32_t(s);
+            const float u = World::some(seed + 37);
+            const float d = std::fabs((float(s)+.5f)/STRINGS - across);
+            const float v = box ? .145f * dv * cavity :
+                a * (.52f + 1.2f*u) * (.65f + .85f/(1 + 12*d*d));
+            Due& p = due[s];
+            if (p.after >= 0 && v < p.velocity) continue;
+            if (p.after < 0) ++pending;
+            p = {int(q.when + (box ? 0 : sr * (.002 + .021 * World::some(seed+79)))),v,seed};
+        }
+        driven = rings = true;
+    }
+    void arrive() {
+        for (int s = 0; s <= STRINGS; ++s) {
+            Due& p = due[s];
+            if (p.after < 0 || p.after-- > 0) continue;
+            --pending;
+            const bool box = s == STRINGS;
+            for (int k = 0; k < (box ? WOOD : PARTS); ++k) {
+                const int j = s*PARTS+k;
+                const float u = World::some(p.seed + uint32_t(k)*131u);
+                const float gain = box ? std::min(1.f, 4000*in[j]) :
+                    line[s].hz < 0 ? line[s].reach*in[j] :
+                    line[s].reach * (.75f + .5f*u) / (1 + .52f*float(k));
+                im[j] += (u < .5f ? -1.f : 1.f) * gain * p.velocity;
+            }
+        }
+    }
 
     void provision(double rate) { sr = rate; rest(); }
-    void rest() { std::fill_n(re, MANY, 0.f); std::fill_n(im, MANY, 0.f); for (Line& l : line) { l.sum = 0; l.waits = 0; } rings = false; }
+    void rest() {
+        driven = rings = false;
+        loud = 0;
+        pending = 0;
+        for (auto& p : due) p = {};
+        std::fill_n(re, MANY, 0.f); std::fill_n(im, MANY, 0.f);
+        for (int s = 0; s < STRINGS; ++s) {
+            line[s].sum = 0; line[s].waits = 0;
+            contact(s,0);
+        }
+    }
     void body(const Rung::Shape* shape, float damp, float low) {
         if (damp == bodyDamp && low == bodyLow) return;
         bodyDamp = damp; bodyLow = low;
@@ -28,6 +88,7 @@ template <int STRINGS> struct Strung {
     }
     // hz: as it is stopped now, over `length` of the whole. damp: what takes its ring, a second. reach: 0..1, how much gets to it
     void string(int s, double hz, float length, float secs, float damp, float reach, const Deeds& d) {
+        pad[s] = 0;
         Line& l = line[s];
         if (l.hz > 0 && l.sum > 1e-6f && std::fabs(hz / l.hz - 1) > 0.02 && l.waits < 15) { ++l.waits; hz = l.hz; damp = STILL; } // (a finger comes down or leaves: what was there is over first)
         else l.waits = 0;
@@ -47,13 +108,27 @@ template <int STRINGS> struct Strung {
         const float r = s88m::exp2(-rate * 1.4426950f / float(sr)), a = 6.2831853f * float(hz / sr);
         cr[j] = r * s88m::cos(a); ci[j] = r * s88m::sin(a); in[j] = 2 * peak * (1 - s88m::exp2(-free * 1.4426950f / float(sr)));
     }
+    void listen(World& w, Vec at, float level, const float* bridge, float* reply, int n) {
+        const bool flying = w.bodies->flying(w.self);
+        auto air = w.heard(at,GIVES*level/1.6f);
+        if (!rings && !flying) {
+            for (float x : air) if (std::fabs(x) >= 1e-7f) rings = true;
+            if (!rings) return;
+        }
+        if (flying) for (int i = 0; i < n; ++i) air[i] += .4f*bridge[i];
+        run(air.data(),reply,n,w.ends(n));
+    }
     // adds what they give back to `out`
-    void run(const float* x, float* out, int n) {
-        float loud = 0;
-        for (int i = 0; i < n; ++i) loud = std::max(loud, std::fabs(x[i]));
-        if (loud < 1e-7f && !rings) return;
-        rings = true;
-        for (int i = 0; i < n; ++i) {
+    void run(const float* x, float* out, int n, bool end) {
+        int start = 0;
+        if (!rings) {
+            while (start < n && std::fabs(x[start]) < 1e-7f) ++start;
+            if (start == n) return;
+            rings = true;
+        }
+        for (int i = start; i < n; ++i) {
+            loud = std::max(loud,std::fabs(x[i]));
+            if (pending) arrive();
             float sum[4] = {};
             for (int g = 0; g < MANY; g += 4) for (int q = 0; q < 4; ++q) {
                 const int j = g + q; const float a = cr[j] * re[j] - ci[j] * im[j] + in[j] * x[i], b = cr[j] * im[j] + ci[j] * re[j];
@@ -61,10 +136,12 @@ template <int STRINGS> struct Strung {
             }
             out[i] += sum[0] + sum[1] + sum[2] + sum[3];
         }
+        if (!end) return;
         float most = 0;
         for (int s = 0; s < STRINGS; ++s) { float e = 0; for (int j = s * PARTS; j < (s + 1) * PARTS; ++j) e += re[j] * re[j] + im[j] * im[j]; line[s].sum = std::sqrt(e); most = std::max(most, e); }
         for (int j = STRINGS * PARTS; j < MANY; ++j) most = std::max(most, re[j] * re[j] + im[j] * im[j]);
-        if (loud < 1e-7f && most < 1e-12f) rest();
+        if (!pending && loud < 1e-7f && most < 1e-12f) rest();
+        loud = 0;
     }
     bool quiet() const { return !rings; }
     float swings(int s) const { return std::min(1.f, 4 * line[s].sum); }

@@ -1,0 +1,58 @@
+{
+  "player": "celluloid",
+  "at": 0.16,
+  "bridge": {
+    "of": "rosewood",
+    "width": 0.036,
+    "height": 0.012,
+    "depth": 0.168
+  },
+  "plates": [
+    {
+      "of": "spruce",
+      "wall": 0.0032,
+      "length": 0.512,
+      "width": 0.432
+    },
+    {
+      "of": "rosewood",
+      "wall": 0.004,
+      "length": 0.512,
+      "width": 0.432
+    }
+  ],
+  "strings": [
+    {
+      "of": "bronze",
+      "diameter": 0.00119,
+      "length": 0.645
+    },
+    {
+      "of": "bronze",
+      "diameter": 0.00099,
+      "length": 0.645
+    },
+    {
+      "of": "bronze",
+      "diameter": 0.00076,
+      "length": 0.645
+    },
+    {
+      "of": "bronze",
+      "diameter": 0.00058,
+      "length": 0.645
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00036,
+      "length": 0.645
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00025,
+      "length": 0.645
+    }
+  ],
+  "stringLoss": 0.0008666666666666666,
+  "bodyOf": "spruce"
+}

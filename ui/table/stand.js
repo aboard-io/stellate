@@ -8,6 +8,7 @@
 //                 material: one of ui/table/materials.json (docs/MATERIALS.md), which has its own colour if none is given, or an older name
 //                 how: up to three numbers that say how it sounds, never made up (ui/tape-materials.js says what they do), or how its grain lies
 //                 P.picture(name, film, { x, y, z, size }): a moving picture on a shape of its own, which the look has as name(K); film is { canvas, stamp }
+//   moving(t)    a motor needs another frame between notes, even while the transport is stopped
 //   steep         from how high it is best seen, if not as all the others are: an angle
 //   grips(t)      what a hand can take hold of on it, for ui/table/grip-hand.js (which says what a grip is)
 //   parts(t)      what of it can be of another material (thing.spl's `made`), and where: [{ part, at, r }]; t.made(part, which) is what it is of now
@@ -447,7 +448,7 @@ function make(room, T, units = () => []) {
     cloth: room.mesh(box(1, 0.2, 1, 0.09)),
   }), own = made['.'] = plain_();
   /** the picture's context was lost and has come back: all that was made in it is made again, as it is asked for */
-  const again = () => { for (const k of Object.keys(made)) if (k !== '.') delete made[k]; cords.clear(); asked.clear(); transient.clear(); films.clear(); Object.assign(own, plain_()); waits = true; };
+  const again = () => { for (const k of Object.keys(made)) if (k !== '.') delete made[k]; cords.clear(); asked.clear(); transient.clear(); if (G.video) root.S88Host?.pictures()?.release(room.gl); films.clear(); Object.assign(own, plain_()); waits = true; };
   room.renewed?.(again);
   /** the table as it stands this moment: as it is kept, but for what a hand is shoving (ui/table/hands.js) */
   const posed = () => {
@@ -629,7 +630,7 @@ function make(room, T, units = () => []) {
   let miniSkip = null;
   const P = { cut, list: null, room: null, spots: null, M: null, meshes: null, woke() { waits = true; notifyLoad(); }, // (what was on its way is there: one more picture)
     optic(kind, w, h, depth, ...settings) {
-      const o = { kind, model: P.M, w, h, depth, settings, keep: gave[P.own.one]?.keep }; G.optics.push(o); return o;
+      const o = { kind, wake: P.woke, model: P.M, w, h, depth, settings, keep: gave[P.own.one]?.keep }; G.optics.push(o); return o;
     },
     // A retained display list still counts as a use of its lettering.
     retain(kind, names) {
@@ -649,8 +650,14 @@ function make(room, T, units = () => []) {
     },
     /** a picture on a part of its own (the look's shape of that name, made whole): film { canvas, stamp }, looked at again when the stamp is another */
     picture(name, film, o = {}) {
-      const key = P.own.id + ' ' + name, f = films.get(key) || films.set(key, { mesh: room.mesh(LOOKS[P.own.kind][name](K)), picture: room.film(), stamp: null }).get(key); f.at = seen; if (film) f.none = 0; else if ((f.none = (f.none || 0) + 1) < 900) waits = true; /* (it is still coming; but not for ever) */ if (film && film.stamp !== f.stamp) { f.picture.put(film.canvas); f.stamp = film.stamp; }
-      let M = mul(P.M, at(o.x || 0, o.y || 0, o.z || 0)); if (o.size) M = mul(M, size(...o.size)); P.list.push([f.mesh, M, R.PICTURE, COLOUR.white, film ? 1 : 0, f.picture.tex, null]);
+      const key = P.own.kind + ' ' + P.own.id + ' ' + name;
+      const f = films.get(key) || films.set(key, {
+        kind:P.own.kind, slot:P.own.id, mesh:room.mesh(LOOKS[P.own.kind][name](K)),
+        picture:room.film(), stamp:null
+      }).get(key);
+      if (film) f.none = 0;
+      else if (f.slot >= 0 && (f.none = (f.none || 0) + 1) < 900) waits = true; /* (it is still coming; but not for ever) */ if (film?.pending) waits = true; if (film?.canvas && film.stamp !== f.stamp) { f.picture.put(film.canvas); f.stamp = film.stamp; }
+      let M = mul(P.M, at(o.x || 0, o.y || 0, o.z || 0)); if (o.size) M = mul(M, size(...o.size)); P.list.push([f.mesh, M, R.PICTURE, COLOUR.white, film ? 1 : 0, film?.tex || f.picture.tex, null, film?.tex ? [1,0,0] : undefined]);
     },
     in(o, fn) { const was = P.M; let M = mul(was, at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = mul(M, turn(o.turn)); if (o.tip) M = mul(M, tip(o.tip)); if (o.roll) M = mul(M, roll(o.roll)); P.M = M; fn(); P.M = was; },
     light(x, y, z, r, colour, strength) { if (!(strength > 0.004)) return; const M = P.M, c = Array.isArray(colour) ? colour : COLOUR[colour] || COLOUR.sound; P.spots.push(M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13], M[2] * x + M[6] * y + M[10] * z + M[14], r, c[0], c[1], c[2], strength); } };
@@ -717,13 +724,27 @@ function make(room, T, units = () => []) {
   /** a wheel with something at its rim: the corners of all of it on the table */
   const footprint = (t, z) => { const a = t.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), far = z[0] / 2, r = T.rim(t), w = z[1] / 2; return [[-r, -r], [-r, r], [far, -w * 0.9], [far, w * 0.9]].map(([x, y]) => [t.x + x * c - y * s, t.y + x * s + y * c]); };
   const beyond = t => { const a = t.turn * Math.PI / 180, d = T.arm(t) + 8.2; return kindOf(t).gear.rim.length ? [3, 7, 11].map(h => [t.x + Math.cos(a) * d, h, t.y + Math.sin(a) * d]) : []; };
+  function dropFilms(things) {
+    for (const [key,f] of films) {
+      if (things && (f.slot < 0 || things.some(t=>t.slot===f.slot && t.kind===f.kind))) continue;
+      f.mesh.drop(); f.picture.end();
+      films.delete(key);
+    }
+  }
   const G = {
+    end() {
+      lookHooks.delete(onLookRegistered);
+      loadListeners.clear();
+      dropFilms();
+    },
+    // Use standing dimensions so throws never pump the ceiling.
+    headroom: () => Math.max(0,...(state?.things || []).map(t => T.sizeOf(t)[2])),
     key: '', optics: null, enclosure: () => grip && state?.room ? { ...state.room, dragging: true } : state?.room,
     all: () => (!state ? [] : [...state.things.filter(t => !waiting(t.slot) || carried(t.slot)).map(t => {
       const k = kindOf(t), z = T.sizeOf(t), row = carried(t.slot);
       if (row) return { id: 'g' + t.slot, x: row[3], y: row[4], r: Math.max(...z) / 2,
         h: Math.max(0, row[5]) + z[2], loud: loud(t.slot) };
-      return { id: 'g' + t.slot, x: t.x, y: t.y, r: k.gear && !k.gear.arbors.length ? T.rim(t) + 1.2 : Math.max(z[0], z[1]) / 2, h: t.box ? z[2] : k.size[2], steep: lookOf(t.kind).steep || 0, front: !!lookOf(t.kind).front, sits: lookOf(t.kind).sits ? Math.atan2(-Math.cos(t.turn * Math.PI / 180), -Math.sin(t.turn * Math.PI / 180)) - (lookOf(t.kind).view?.[0] || 0) : null, down: lookOf(t.kind).view?.[1], hull: lookOf(t.kind).hull ? lookOf(t.kind).hull(id => T.value(t, id)).map(p => out(t, p)).map(p => [p[0], p[2], p[1]]) : null, more: k.gear ? beyond(t) : null, loud: loud(t.slot), pts: k.gear && k.gear.rim.length ? footprint(t, z) : lookOf(t.kind).sits ? [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, y]) => out(t, [x * z[0] / 2, 0, y * z[1] / 2])).map(p => [p[0], p[2]]) : null }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
+      return { id: 'g' + t.slot, x: t.x, y: t.y, r: k.gear && !k.gear.arbors.length ? T.rim(t) + 1.2 : Math.max(z[0], z[1]) / 2, h: t.box || ['projector','cloth','screen'].includes(t.kind) ? z[2] : k.size[2], steep: lookOf(t.kind).steep || 0, front: !!lookOf(t.kind).front, sits: lookOf(t.kind).sits ? Math.atan2(-Math.cos(t.turn * Math.PI / 180), -Math.sin(t.turn * Math.PI / 180)) - (lookOf(t.kind).view?.[0] || 0) : null, down: lookOf(t.kind).view?.[1], hull: lookOf(t.kind).hull ? lookOf(t.kind).hull(id => T.value(t, id)).map(p => out(t, p)).map(p => [p[0], p[2], p[1]]) : null, more: k.gear ? beyond(t) : null, loud: loud(t.slot), pts: k.gear && k.gear.rim.length ? footprint(t, z) : lookOf(t.kind).sits ? [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, y]) => out(t, [x * z[0] / 2, 0, y * z[1] / 2])).map(p => [p[0], p[2]]) : null }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
     spots: (X, Z) => { void X; void Z; const s = spots; return s; },
     /** the floor under what stands there, and where two things nearly meet: [x, y, cos, sin, w / 2, d / 2, r, low, high, whose] */
     feet(X, Z) {
@@ -741,6 +762,8 @@ function make(room, T, units = () => []) {
       if (state.cloth) { let b = [1e9, 1e9, -1e9, -1e9]; for (const t of state.things) { const r = T.reach(kindOf(t), t) + 14; b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } if (b[0] < b[2]) list.push([own.cloth, mul(at((b[0] + b[2]) / 2 - X, 0.1, (b[1] + b[3]) / 2 - Z), size(b[2] - b[0], 1, b[3] - b[1])), 23, [0.36, 0.42, 0.40], 0]); }
       const asmElapsed = assembleAt >= 0 && !still ? (secs - assembleAt) : ASSEMBLE_DUR;
       if (assembleAt >= 0 && asmElapsed >= ASSEMBLE_DUR) assembleAt = -1;
+      const frameStart = root.performance ? root.performance.now() : 0;
+      let builtThisFrame = 0;
       for (let ti = 0; ti < state.things.length; ++ti) {
         const t = state.things[ti], row = carried(t.slot);
         if (!row && waiting(t.slot)) continue;
@@ -756,6 +779,12 @@ function make(room, T, units = () => []) {
           }
           continue;
         }
+        // Progressive body meshing: spread heavy WebGL mesh builds across frames so a 24-track Room never stalls.
+        if (!made[t.kind] && builtThisFrame > 0 && root.performance && root.performance.now() - frameStart > 10) {
+          waits = true;
+          continue;
+        }
+        const wasMade = !!made[t.kind];
         if (t.kind === 'rack') g.units = units(t);
         const up = liftFn ? liftFn(t.slot) : 0;
         let asmDrop = 0, asmSc = 1;
@@ -767,7 +796,7 @@ function make(room, T, units = () => []) {
           asmDrop = -(1 - easeOut) * Math.min(28, Math.max(12, z[2] * 0.45));
           asmSc = 0.86 + 0.14 * easeOut;
         }
-        P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: t.slot, id: t.slot };
+        P.meshes = meshes(t.kind); if (!wasMade && made[t.kind]) ++builtThisFrame; P.own = { kind: t.kind, one: t.slot, id: t.slot };
         if (row) {
           const [x, h, y] = location(row);
           P.M = mul(at(x - X, lift + h, y - Z), lies(...row.slice(6, 10)));
@@ -781,7 +810,11 @@ function make(room, T, units = () => []) {
         if (k.shoe && k.bodies.some(([name], i) => name.startsWith('wreck') && g.detached(i))) {
           if (carved.has(t.kind)) wreck(t, g);
           else section(...k.shoe);
-        } else lookOf(t.kind).draw(P, g);
+        } else {
+          const look = lookOf(t.kind);
+          look.draw(P, g);
+          if (look.moving?.(g)) waits = true;
+        }
         if (root.S88RoomCables && !row) {
           P.meshes = own;
           root.S88RoomCables.draw(P,t,state,patch);
@@ -859,8 +892,14 @@ function make(room, T, units = () => []) {
   const api = {
     /** the table as it is; what the engine says of it (M.status.tabletop, or null) and when */
     table(s) {
+      if (kept !== s) dropFilms(s?.things || []);
       if (s?.things.some(t => lookOf(t.kind).optical)) G.optics ||= [];
       else if (G.optics) { G.optics = null; root.S88RoomOptics.release(room.gl); }
+      if (G.video && kept && kept!==s) for (const t of kept.things) {
+        const prefix = {projector:'beam',screen:'tv',glitch:'desk'}[t.kind];
+        if (prefix && !s?.things.some(x=>x.kind===t.kind && x.slot===t.slot)) root.S88Host?.pictures()?.release(room.gl,prefix+t.slot);
+      }
+      G.video=s?.things.some(t=>['screen','glitch','projector'].includes(t.kind));
       kept = s; state = posed(); G.key = s ? s.things.map(t => t.slot + t.kind).join() : '';
     },
     now(n, t, dt, calm) { if (n !== now) heard = t; now = n; step = dt; secs = t; still = calm; },

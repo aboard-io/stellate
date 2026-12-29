@@ -10,7 +10,7 @@
   ["^sheets-|/sheets", "Sheets"],
   ["^alike", "Sounds that are alike"],
   ["^controls-(panel|screen)|/control-surface|app/controls", "Controls"],
-  ["^fourth-hand|/(fourth-player|lab-fourth)|fourthhand", "the Fourth Hand"],
+  ["^machine-builder|/(machine-player|machine-builder)|machinebuilder", "Machine Builder"],
   ["^drone-|/(drone-player|lab-drone)|dronelab", "Drone Lab"],
   ["^stellate-85|/lab-s85|eightyfive", "STELLATE 85"],
   ["^west-distributor|/lab-west", "the West Distributor"],

@@ -1,0 +1,8 @@
+fit telephone telephone
+frame chassis of=blackLacquer width=0.180 height=0.095 depth=0.150 wall=0.005
+keyboardpickup coil after chassis of=copper radius=0.011 length=0.038 offset=0.004 gap=0.002
+bell left after chassis of=brass finish=brassLacquered rim=0.032
+bell right after chassis of=brass finish=brassLacquered rim=0.030
+mallet clapper after coil of=brass stick=springSteel x=0 z=0 length=0.044 radius=0.0055
+bar handset after chassis of=blackLacquer length=0.225 width=0.026 height=0.024
+tube cord after handset of=rubber finish=rubber bore=0.004 wall=0.0015 length=0.18

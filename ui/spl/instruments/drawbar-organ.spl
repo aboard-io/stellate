@@ -1,0 +1,50 @@
+# @title Drawbar organ
+# @about Pull the drawbars out. Add a short burst of upper harmonics at the start of each note.
+
+let instrument_spec = {
+  family: "model",
+  id: "drawbar-organ",
+  title: "fitted-lab-name-drawbar-organ",
+  preview: 60,
+  groups: [
+    {label: "fitted-lab-pair-panel-wheel",
+     about: "fitted-lab-pair-panel-wheel-about"},
+    {label: "fitted-lab-pair-panel-contact",
+     about: "fitted-lab-pair-panel-contact-about"},
+    {label: "fitted-lab-pair-panel-speaker",
+     about: "fitted-lab-pair-panel-speaker-about"},
+    {label: "fitted-lab-pair-panel-output",
+     about: "fitted-lab-pair-panel-output-about"}
+  ],
+  controls: [
+    {key: "bars", min: 0, max: 127, def: 58, icon: "keys", hue: "grit",
+     label: "fitted-lab-panel-bars", low: "fitted-lab-panel-bars-low",
+     high: "fitted-lab-panel-bars-high"},
+    {key: "perc", min: 0, max: 127, def: 0, icon: "hammer", hue: "tone",
+     label: "fitted-lab-panel-perc", low: "fitted-lab-panel-perc-low",
+     high: "fitted-lab-panel-perc-high"},
+    {key: "click", min: 0, max: 100, def: 45, icon: "touch", hue: "pitch",
+     label: "fitted-lab-panel-click", low: "fitted-lab-panel-click-low",
+     high: "fitted-lab-panel-click-high"},
+    {key: "drive", min: 0, max: 100, def: 20, icon: "drive", hue: "time",
+     label: "fitted-lab-panel-drive", low: "fitted-lab-panel-drive-low",
+     high: "fitted-lab-panel-drive-high"},
+    {key: "rotor", min: 0, max: 127, def: 40, icon: "clock", hue: "space",
+     label: "fitted-lab-panel-rotor", low: "fitted-lab-panel-rotor-low",
+     high: "fitted-lab-panel-rotor-high"},
+    {key: "scanner", min: 0, max: 100, def: 30, icon: "wave", hue: "move",
+     label: "fitted-lab-panel-scanner", low: "fitted-lab-panel-scanner-low",
+     high: "fitted-lab-panel-scanner-high"},
+    {key: "level", min: 45, max: 110, def: 90, icon: "room", hue: "voice",
+     label: "fitted-lab-panel-level", low: "fitted-lab-panel-level-low",
+     high: "fitted-lab-panel-level-high"},
+    {key: "tune", min: -50, max: 50, def: 0, icon: "fork", hue: "plain",
+     label: "fitted-lab-panel-tune", low: "fitted-lab-panel-tune-low",
+     high: "fitted-lab-panel-tune-high"}
+  ]
+}
+
+let instrument_state = {family: instrument_spec.family, id: instrument_spec.id, controls: {}}
+for c in instrument_spec.controls
+  instrument_state.controls[c.key] = c.def
+end

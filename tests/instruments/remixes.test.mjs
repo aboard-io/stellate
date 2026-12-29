@@ -132,7 +132,7 @@ test('bridge and tail meet the crown, changing bridge stiffness reaches BODY', (
 test('a solid guitar, a layered disc and a non-tube piano', () => {
   assert.match(header('Disc',assemble(readParts('paired-disc'))),/model = 7/);
   const g = assemble(readParts('overdriven-guitar'));
-  assert.equal(g.draw.filter(p => p.arch).length,1);
+  assert.equal(g.draw.filter(p => p.arch).length,2);
   assert.match(header('Guitar',g),/FUZZLAB/);
   const piano = parseParts(`fit keys grand-piano low=60
 frame base clearance=.25

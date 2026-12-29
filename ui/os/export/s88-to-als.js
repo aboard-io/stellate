@@ -92,7 +92,7 @@ function chairAndInstrOf(tr) {
 
 function toneAndSynOf(tr) {
   const p = tr.patch || {};
-  const op0 = (p.ops && p.ops[0]) || {};
+  const op0 = (root.S88?.layers?.(p) || p.ops || [])[0] || {};
   const env = (p.menv && (p.menv.a > 0 || p.menv.r > 0)) ? p.menv : (op0.env || p.menv || {});
   const cut = cutToHz(p.cut);
   const q = resToQ(p.res);

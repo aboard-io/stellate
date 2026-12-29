@@ -1,0 +1,4 @@
+fit struck saron low=60
+frame trough of=walnut width=0.70 height=0.21 depth=0.20 wall=0.015
+bank bar keys after trough count=7 of=bronze length=0.26 endLength=0.19 width=0.056 endWidth=0.048 height=0.0085 endHeight=0.0095
+mallet tabuh of=beech stick=beech x=0 z=0.14 length=0.24 radius=0.020

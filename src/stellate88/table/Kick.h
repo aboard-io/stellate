@@ -11,6 +11,7 @@
 //   it hears     what is led into it moves both skins, as far as their lowest shapes will go
 #pragma once
 #include "Rung.h"
+#include "Under.h"
 #include "Rough.h"
 #include "../Struck.h"
 
@@ -37,6 +38,7 @@ private:
     } b;
     std::vector<struck::Skin> skin;                 // the two, as they are now
     alignas(16) float head[kind::memLen], back[kind::memLen];
+    bool finger = false;
     bool rings = false, answers = false;
     struct Due { int at = -1; float vel = 0, hard = 0, place = 0, force = 0; uint32_t n = 0; } due[6];
     Rung shell;
@@ -135,7 +137,7 @@ public:
     void provision(double rate) override {
         sr = rate; skin.assign(2, struck::skinOf(NEAR)); skin[1] = struck::skinOf(FAR); shell.provision(rate, SHAPE, 9); coins.provision(rate, 0.05f); reset();
     }
-    void reset() override { rings = answers = false; shell.rest(); coins.reset(); wet.rest(); for (Due& d : due) d.at = -1; was[0] = -1; shakes = 0; }
+    void reset() override { finger = false; rings = answers = false; shell.rest(); coins.reset(); wet.rest(); for (Due& d : due) d.at = -1; was[0] = -1; shakes = 0; }
     void begin(World&) override { b = {}; }
     void fails(World&, const Blow&, int level) override {
         b.torn = level == CRUSHED ? 17.f : 9.f;
@@ -173,6 +175,11 @@ public:
         if (w.silent) return;
         if (++since >= 8) {
             since = 0; altered(w);
+            if (w.thrown()) {
+                const Vec pad {WIDE,2,WIDE};
+                if (rings) struck::choke(head,finger || padded(w,{0,-HALF,HIGH},pad) ? 26 : 0);
+                if (answers) struck::choke(back,padded(w,{0,HALF,HIGH},pad) ? 26 : 0);
+            }
             const struck::Play p = play(w, b.how, 0.5f, up(w), 1);
             if (rings) { if (struck::done(head)) rings = false; else struck::control(head, skin[0], p); }
             if (answers) { if (struck::done(back)) answers = false; else struck::control(back, skin[1], p); }
@@ -207,6 +214,16 @@ public:
         at = { p.x + x * c - y * s, p.y + x * s + y * c, HIGH };
         return true;
     }
+    void detached(int, uint32_t, float impulse) override {
+        const float energy = impulse/(impulse+2);
+        shell.hit(.55f*energy,.43f,.7f,0,++turned);
+        if (b.torn && energy > .1f) {
+            for (Due& d : due) if (d.at < 0) {
+                d = {0,.56f,.18f,.84f,.5f*energy,turned};
+                break;
+            }
+        }
+    }
     void hit(World& w, const Blow& q) {
         const bool heard = !w.unheard(int(q.when)); const float soft = Rung::softOf(q.with);
         altered(w);
@@ -238,7 +255,9 @@ public:
     }
     bool struck(World& w, const Blow& q) override { if (q.with != WRENCH) hit(w, q); return true; }
     bool grip(const World& w, int me, Limb part, int, Vec& at, float&) const override { if (part != DRUMHEAD) return false; at = w.put[me].place({ 0, HALF, HIGH }); return true; }
-    void hand(World& w, Touch what, int, float at, float how) override { if (what == HIT) { altered(w); blow(w, 0.2f + 0.75f * how, 0.25f, std::clamp(at, 0.f, 1.f), 1, 0, true); } }
+    void hand(World& w, Touch what, int, float at, float how) override {
+        if (what == FINGER) finger = how > 0;
+        if (what == HIT) { altered(w); blow(w, 0.2f + 0.75f * how, 0.25f, std::clamp(at, 0.f, 1.f), 1, 0, true); } }
     void knocked(World& w, float how) override { for (int i = 0; i < many; ++i) if (b.coin[i].up <= 0) b.coin[i].way = 80 * how; ++b.blows; if (!w.silent) shell.hit(0.2f * how, 0, 0.7f, 0, b.blows); }
 
     void play(World& w, const Sound& in, Sound& out, int n) override {
@@ -257,6 +276,7 @@ public:
             float sum = 0.30f * shell.tick(at) + rough[0][i] + 0.6f * wet.tick();
             if (rings) sum += 1.15f * struck::tick(head, 0.0007f * sung);
             if (answers) sum += 1.15f * struck::tick(back, 0.0007f * sung);
+            if (w.thrown()) w.conduct(i,.22f*sum);
             const float z = sum * gain, a = std::fabs(z);
             const bool flown = w.flying();
             out.l[0][i] = out.r[0][i] = flown ? z : (a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z));

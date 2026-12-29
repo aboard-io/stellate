@@ -4,7 +4,7 @@
 thing screen v1
   knob SHOWS = 0
   knob HEAD = 0
-  knob SIZE = 17
+  knob SIZE = 11
   knob RISE = 12
   knob LEAN = 50
   stands 48 20 49
@@ -13,16 +13,25 @@ thing screen v1
   solid cylinder 0 0 1.6 1.6 18
   solid box 0 0.5 19.6 48 19.5 29
   price 0
-  control SHOWS "Shows" choice 0 64 "" "0: the song's picture. Else a camera, by its place in the room."
+  control SHOWS "Channel" choice 0 64 "" "0: the song's picture. Else a camera, by its place in the room."
   control HEAD "From the tape" choice 0 4 "" "Which head it is read by. What is worn off the tape is gone from the picture too."
   mark HEAD 0 "Straight"
   mark HEAD 25 "Head 1"
   mark HEAD 50 "Head 2"
   mark HEAD 75 "Head 3"
   mark HEAD 100 "Head 4"
-  control SIZE "Wide" linear 20 160 "cm" "How wide the picture is."
+  control SIZE "Wide" linear 10 340 "cm" "How wide the picture is."
   control RISE "Height" linear 14 180 "cm" "How high its middle is."
   control LEAN "Lean" linear -45 45 "°" "Back or forward."
+  knob BRIGHT = 50
+  control BRIGHT "Brightness" linear 0 100 "%" "Brightness of the picture tube."
+  knob CONTRAST = 50
+  control CONTRAST "Contrast" linear 0 100 "%" "Contrast of the picture tube."
+  knob COLOR = 50
+  control COLOR "Color" linear 0 100 "%" "Color of the picture tube."
+  knob HOLD = 50
+  control HOLD "Vertical hold" linear 0 100 "%" "Vertical hold of the picture tube."
+  group "Tube" BRIGHT CONTRAST COLOR HOLD
   main SIZE
   group "Picture" SHOWS HEAD
   group "Stand" SIZE RISE LEAN
@@ -30,8 +39,8 @@ thing screen v1
   handle SIZE across
   preset "The song" HEAD 0 SHOWS 0
   preset "Off the tape" HEAD 25
-  preset "Small" SIZE 4 RISE 5
-  preset "Wall" SIZE 85 RISE 36
+  preset "Small" SIZE 1 RISE 5
+  preset "Wall" SIZE 85 RISE 53
   when knocked "Nothing."
   when blown "Nothing."
   when wet "Nothing."

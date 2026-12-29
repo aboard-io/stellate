@@ -3,6 +3,7 @@
 // has the string and the friction; UnitsPlay.cpp's bow has the same ear.
 #pragma once
 #include "Maths.h"
+#include "InstrumentMath.h"
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -23,9 +24,8 @@ struct BowHand {
     bool moving(int m, uint64_t now, double sr) const { return model == m && now >= when && double(now - when) < LIFTED * sr && up > .25f; }
 };
 
-// How a bow leaves the string: its weight comes off in so many seconds, and then the string rings, for so many milliseconds. Measured on 270
-// short strokes of a cello and the ends of a violin's long notes: 10 dB down in a tenth of a second, 20 in a quarter.
-constexpr float LEAVES = .0025f, RING = 2000, FREE = .15f;
+// Leave room for the free vibration. The nut and bridge set the decay.
+constexpr float RING = 1850;
 
 // The player hears two slips a cycle and leans in, or a string held fast and lets up, before a listener would.
 struct Listener {
@@ -43,7 +43,7 @@ struct Listener {
         cycle = slips = 0;
         if (fast) { lean = std::max(.1f, lean * .8f); return Fast; }
         // At its heaviest and the string still slips twice a cycle, which is thin and scratched: a player leans past it until it speaks.
-        beyond = many && lean >= .97f * most ? std::min(.6f, beyond + .06f) : beyond * .985f;
+        beyond = many && lean >= .97f * most ? std::min(.6f, beyond + .06f) : kind::snap0(beyond * .985f);
         if (free) lean = std::clamp(lean * (many ? more : lean > 1 ? .985f : 1.004f), .1f, most);
         return Fine;
     }
@@ -52,6 +52,7 @@ struct Listener {
 // A held note is never still. tools/model_lab/unsteady.py on 400 recorded notes: the level drifts .2 to .4 dB under 3 Hz
 // and trembles .1 dB over it, the pitch 1 to 1.8 cents and .5. Two slow noises off the note's seed and the clock.
 inline float restless(uint32_t seed, double at) {
+    if (!(at >= 0 && at < 0x1p64)) at = 0;
     const uint64_t n = uint64_t(at);
     const auto dice = [seed](uint64_t i) {
         uint32_t x = seed ^ uint32_t(i) * 0x9E3779B9u;
@@ -85,16 +86,17 @@ inline float even(int model, int note) {
 // The finger rocks on a held note. Measured on 243 single notes of a violin, a viola and a cello (tools/model_lab/alive.py): it is there
 // early, half as wide, and grows for most of a second; one note's is half again as wide as another's; and each turn differs from the last
 // by an eighth to a fifth, slowly, a hand's unevenness and not a die's. A hand that rocks and goes on to the next note under one bow goes
-// on rocking. Half the way from lowest to highest they are 7, 11 and 13 cents wide. A violin's 7 was tried in a tune and lost to a wider
-// one in every hearing ("dead straight and piercing"), so ours keeps nearly the width it had.
+// on rocking. Wait for a finger to settle before it starts.
 // Cents, from where the finger stands. slurred: how closely the note goes on from the last, 0..1
 inline float rocking(int model, float vel, uint32_t seed, double seconds, float time, float sings, float slurred) {
-    static constexpr float WIDE[] = { 17, 14.5f, 15.5f, 12 }, RATE[] = { 5.25f, 5.4f, 5.15f, 5.1f };
+    static constexpr float WIDE[] = { 9, 10, 11, 8 }, RATE[] = { 5.25f, 5.4f, 5.15f, 5.1f };
     const auto one = [seed](uint32_t salt) { return restless(seed ^ salt, 0); }; // (a number of this note's own, -1 .. 1)
-    const float from = .25f + .35f * slurred, begins = std::clamp((time - .05f * (1 - slurred)) * 9, 0.f, 1.f);
+    const float from = .22f + .32f * slurred;
+    const float wait = .26f + .08f * one(0x722u) - .06f * sings;
+    const float begins = std::clamp((time - wait * (1 - slurred)) * 5, 0.f, 1.f);
     const float grown = from + (1 - from) * (1 - float(s88m::exp(-double(time) / (.5 - .2 * double(sings)))));
-    const float width = WIDE[model] * float(s88m::exp2(.55 * double(one(0x51edu)))) * (.6f + .5f * vel) * (1 + .5f * sings);
-    const float uneven = 1 + .45f * restless(seed ^ 0x2c9u, 2.3 * seconds);
+    const float width = WIDE[model] * float(s88m::exp2(.32 * double(one(0x51edu)))) * (.6f + .5f * vel) * (1 + .5f * sings);
+    const float uneven = 1 + .28f * restless(seed ^ 0x2c9u, 2.3 * seconds);
     const float turns = RATE[model] * (1 + .06f * one(0x9d3u)) * time + .5f * restless(seed ^ 0x3c1u, .9 * seconds) + .07f * restless(seed ^ 0x6f1u, 3 * seconds);
     return width * uneven * grown * begins * s88m::sin(6.2831853f * turns);
 }
@@ -109,7 +111,11 @@ inline Hands hold(int who, int model, int note, float vel, uint32_t seed, double
     Hands h;
     h.speed = 1 + in * (.16f * restless(seed, 1.3 * seconds) + .05f * restless(seed ^ 0x5bd1u, 7 * seconds));
     h.pitch = s88m::exp2(in * .0024f * (restless(seed ^ 0x77u, 1.4 * seconds) + .5f * restless(seed ^ 0xa11u, 8 * seconds)));
-    if (note > low[model] && who < 4) h.pitch *= s88m::exp2(amount * rocking(model, vel, seed, seconds, time, sings, slurred) / 1200);
+    if (who < 4) {
+        const int step = model == 3 ? 5 : 7, key = note - low[model];
+        if (key > 0 && (key > 3 * step || key % step))
+            h.pitch *= s88m::exp2(amount * rocking(model, vel, seed, seconds, time, sings, slurred) / 1200);
+    }
     else if (note > low[model]) {
         const float rock = amount * ramp((time - .22f + .12f * sings) * 2.6f) * (.55f + .45f * vel) * (1 + .9f * sings);
         h.pitch *= s88m::exp2((model == 3 ? .011f : .0155f) * rock * s88m::sin(6.2831853f * (5.4f * time + .4f * restless(seed ^ 0x3c1u, .8 * seconds))));

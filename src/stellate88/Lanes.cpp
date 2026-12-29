@@ -30,9 +30,6 @@ float* placeOf(Song& s, const LanePlace& p) {
     case LK_STRIP_SEND: return p.c >= 0 && p.c < numBuses ? &q->strip.sends[p.c] : nullptr;
     case LK_GLIDE: return &q->glide;
     case LK_OP_DECAY: return o ? &o->env.d : nullptr;
-    case LK_OP_DAMP: return o ? &o->damp : nullptr;
-    case LK_OP_SNAP: return o ? &o->snap : nullptr;
-    case LK_OP_CONS: return o ? &o->cons : nullptr;
     default: return nullptr;
     }
 }
@@ -68,15 +65,17 @@ LanePlace lanePlace(const Json& path) {
             if (k == "note" && more == 1) { p.kind = LK_NOTE; return p; }
             if (k == "grit" && more == 1) { p.kind = LK_GRIT; return p; }
             if (k == "glide" && more == 1) { p.kind = LK_GLIDE; return p; }
+            if (k == "rack" && more == 2) {
+                p.kind = LK_SOUND; p.f = TURN_RACK;
+                p.c = path[at + 1].integer(-1);
+                return p.c >= 0 && p.c < 12 ? p : LanePlace {};
+            }
             const bool op = k == "ops" && more >= 3;
             if (op) {
                 p.c = path[at + 1].integer(-1);
                 if (p.c < 0 || p.c >= numOps) return {};
                 const std::string q = word(at + 2);
                 if (more == 4 && q == "env" && word(at + 3) == "d") { p.kind = LK_OP_DECAY; return p; }
-                if (more == 3 && q == "damp") { p.kind = LK_OP_DAMP; return p; }
-                if (more == 3 && q == "snap") { p.kind = LK_OP_SNAP; return p; }
-                if (more == 3 && q == "cons") { p.kind = LK_OP_CONS; return p; }
             }
             if (more == (op ? 3u : 1u) && (p.f = soundField(word(op ? at + 2 : at), op)) >= 0) { p.kind = LK_SOUND; return p; }
             p = {};
@@ -156,6 +155,10 @@ void readLanes(Song& s, const Json& j) {
     s.labLane=false;
     for (const Json& l : j["autos"].items()) {
         if (int(s.autos.size()) >= LANES_MOST) break;
+        // Model Lab controls, like insert controls, follow the voice control
+        // interval. A note must see the same setting at any host block size.
+        if (l["at"].str("").find(".patch.instrument.controls.") != std::string::npos)
+            s.labLane = true;
         SongLane x;
         // (every lane that was sent has its number, so that the page finds the value of each: one that goes nowhere has no way)
         x.id = 2166136261u;
@@ -169,7 +172,11 @@ void readLanes(Song& s, const Json& j) {
         std::stable_sort(x.points.begin(), x.points.end(), [](const SongLane::Point& a, const SongLane::Point& b) { return a.bar < b.bar; });
         for (const Json& w : l["to"].items()) {
             SongLane::Way way;
-            way.to = lanePlace(w["p"]);
+            // Page lanes usually arrive bound already. Resolve a public
+            // address once here, just as for a hand on the same control.
+            const Json bound = modelPath(j, w["p"], &way.control);
+            way.to = lanePlace(bound.isArray() ? bound : w["p"]);
+            if (bound.isArray()) s.labLane = true;
             float v = 0;
             if (int(x.ways.size()) >= LANE_PLACES || !laneRead(s, way.to, v)) continue;
             for (const Json& m : w["m"].items()) if (way.map.size() < 256) way.map.push_back(float(m.num(0)));
@@ -258,7 +265,8 @@ void LaneRun::step(Song& s, bool playing, double bar, int n, double sr) {
             Run& r = runs[i];
             if (r.taken || l.ways.empty()) continue;
             const float h = l.height(bar), range = l.hi - l.lo;
-            const float x = l.adds ? std::clamp((l.based ? l.base : r.rest[0]) + (h - 0.5f) * range, std::min(l.lo, l.hi), std::max(l.lo, l.hi)) : l.lo + h * range;
+            const float base = l.based ? l.base : r.rest[0] - l.ways[0].control.offset;
+            const float x = l.adds ? std::clamp(base + (h - 0.5f) * range, std::min(l.lo, l.hi), std::max(l.lo, l.hi)) : l.lo + h * range;
             const bool first = !(on >> i & 1);
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wfloat-equal" // exact on purpose: what stands is not written again
@@ -274,7 +282,7 @@ void LaneRun::step(Song& s, bool playing, double bar, int n, double sr) {
                     const size_t q = std::min(size_t(at), m.size() - 2);
                     v = m[q] + (m[q + 1] - m[q]) * (at - float(q));
                 }
-                laneWrite(s, l.ways[k].to, v);
+                laneWrite(s, l.ways[k].to, l.ways[k].control.apply(v));
             }
             r.said = true;
         }

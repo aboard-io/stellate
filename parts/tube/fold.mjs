@@ -16,13 +16,13 @@ export function folded(shop, { t, back, flare, valves, feed, slide }) {
   const open = +(t.lead + a - b + flare.span).toFixed(9);
   const left = feed ? origin - .08 - feed.length : origin - .0675;
   const right = mid + .1475;
-  plank('walnut', [(left + right) / 2, .009, 0], [right - left, .018, .196]);
+  if (!shop.support) plank('walnut', [(left + right) / 2, .009, 0], [right - left, .018, .196]);
   const joint = shop.player(high);
   const half = shop.valves(mid, y, t, [...valves].reverse());
   const inlet = mid + half, outlet = mid - half;
   if (valves.length) {
     const low = y - valves[0].height / 2;
-    plank('walnut', [mid, low - .007, -.025], [2 * half + .032, .014, .08]);
+    if (!shop.support) plank('walnut', [mid, low - .007, -.025], [2 * half + .032, .014, .08]);
   } else shop.post(mid, 0, y);
 
   const sleeve = Math.min(a - inlet - .002, Math.max(slide?.slide || t.slide, open * .032));

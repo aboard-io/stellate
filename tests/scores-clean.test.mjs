@@ -10,7 +10,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import zlib from 'node:zlib';
 import { server } from '../tools/feedback/serve.mjs';
-import { cleanDatabase, extractCatalogue, extractTuneCodes, formatTitle, isBrokenText, repairText } from '../tools/scores/clean.mjs';
+import { classifyShelf, cleanDatabase, extractCatalogue, extractTuneCodes, formatTitle, isBrokenText, repairText } from '../tools/scores/clean.mjs';
 import { makeWriter, openDb, resolveDuplicates } from '../tools/scores/db.mjs';
 import { openScores } from '../tools/scores/store.mjs';
 import { extractPieceNum } from '../tools/scores/works.mjs';
@@ -443,4 +443,68 @@ test('collection splitting: Op. 25 in order with Cello+No. 7 joined, Winterreise
 
   const sum = store.summary();
   assert.equal(sum.counts.works, 18, '/scores works count matches split works (8 Chopin + 4 Winterreise + 3 BWV988 + 1 Elise + 1 Flowers + 1 Arcadelt)');
+});
+
+test('Hymns and Carols need song evidence, and larger forms take precedence', () => {
+  const shelf = (title, composer = '', extra = {}) => classifyShelf({
+    title, composer, parts: 4, bars: 24, genres: 'Religious', instruments: 'Grand piano', ...extra,
+  }, { hasTuneCode: false, collection: '', deathYear: null });
+  for (const [title, composer, subtitle = ''] of [
+    ['Kyrie from Mass in B Minor', 'Johann Sebastian Bach', 'Kyrie I from BWV 232'],
+    ['Petite Messe Solennelle', 'Gioachino Rossini', 'Kyrie'],
+    ['Marseilles Hymn', 'Claude Joseph Rouget de Lisle', 'La Marseillaise'],
+    ['The Battle Cry of Freedom', 'George Frederick Root'],
+    ['Choral Fantasy Op. 80', 'Ludwig van Beethoven'],
+    ['Chandos Anthem No. 4', 'George Frideric Handel', 'O worship the Lord'],
+    ['Chester', 'William Billings'],
+    ['Sweet and low', 'Joseph Barnby'],
+    ['Agnus Dei', 'John Stainer'],
+    ['10 Sanctus', 'Wolfgang Amadeus Mozart', 'Requiem'],
+    ['The Lord Is My Shepherd', 'John Stainer', 'Motet on Psalm 23'],
+    ['Ein feste Burg ist unser Gott BWV 80', 'Johann Sebastian Bach'],
+    ['Come Thou Fount of Every Blessing', 'Robert Lowry', 'Cantata'],
+    ['Chorale Prelude on Nicaea', 'John Bacchus Dykes'],
+    ['Variations on a hymn', 'Lowell Mason', 'New Britain'],
+    ['Silent Night', 'Franz Gruber', 'Christmas Oratorio'],
+    ['O Come All Ye Faithful', 'John Francis Wade', 'Concert fantasia'],
+  ]) {
+    assert.ok(!['Hymns', 'Carols'].includes(shelf(title, composer, { subtitle, tags: 'religious, choral' })), title);
+  }
+  assert.equal(shelf('Ein feste Burg (3vv-2CLIV)', 'Michael Praetorius', {
+    metre: '4/2', instruments: 'Soprano, Alto, Viola',
+  }), 'Early music');
+  assert.equal(shelf('Chorale from Jupiter', 'Gustav Holst'), 'Keyboard');
+  assert.equal(shelf('Christmas Oratorio', '', { tags: 'christmas, aria', instruments: 'Soprano' }), 'Songs and voices');
+  assert.equal(shelf('Chorale Prelude', '', { instruments: 'Pipe organ' }), 'Keyboard');
+  assert.equal(shelf('New Britain'), 'Hymns');
+  assert.equal(shelf('A new song', '', { subtitle: 'Tune: Nicaea', genres: '' }), 'Hymns');
+  assert.equal(shelf('Psalm Tune', '', { genres: 'Classical' }), 'Hymns');
+  assert.equal(shelf('Jesus Lover of My Soul', 'Charles Wesley', { genres: 'Classical' }), 'Hymns');
+  assert.equal(shelf('Ach lieben Christen seid getrost', 'Johann Sebastian Bach', { subtitle: 'BWV 256' }), 'Hymns');
+  assert.equal(shelf('Away in a manger (Gabriel)', 'Charles Hutchinson Gabriel'), 'Carols');
+  assert.equal(shelf('Stille Nacht heilige Nacht H.145', 'Franz Gruber'), 'Carols');
+});
+
+test('shelf browse promotes one setting per familiar song before paging and respects explicit sorts', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scores-songs-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, 'songs.sqlite');
+  const db = openDb(file);
+  const add = db.prepare("INSERT INTO scores(id,status,shelf,title,subtitle,rating,work) VALUES (?,'ok',?,?,?,?,?)");
+  for (let i = 0; i < 32; i++) add.run('h'+i, 'Hymns', 'Hymn '+i, '', 5, 'w'+i);
+  add.run('a', 'Hymns', 'Amazing Grace', '', 1, 'a');
+  add.run('b', 'Hymns', 'Amazing Grace (Other)', '', 0, 'b');
+  add.run('c', 'Hymns', 'Evening Hymn', 'Tune: Eventide', 0, 'c');
+  add.run('d', 'Carols', 'Another Carol', '', 5, 'd');
+  add.run('e', 'Carols', 'Silent Night', '', 1, 'e');
+  db.close();
+  const store = openScores(file);
+  t.after(() => store.close());
+  const first = store.find({ shelf: 'Hymns' });
+  assert.deepEqual(first.items.slice(0, 3).map(r => r.id), ['a', 'c', 'h0']);
+  const second = store.find({ shelf: 'Hymns', cursor: first.next });
+  assert.equal(new Set([...first.items, ...second.items].map(r => r.id)).size, 35);
+  assert.equal(second.items.at(-1).id, 'b');
+  assert.equal(store.find({ shelf: 'Carols' }).items[0].id, 'e');
+  assert.equal(store.find({ shelf: 'Carols', sort: 'rating' }).items[0].id, 'd');
 });

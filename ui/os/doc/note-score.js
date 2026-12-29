@@ -215,8 +215,8 @@ function shortest(/** @type {any[]} */ notes, /** @type {number} */ len, /** @ty
 const LANES = ['LEVEL', 'PAN', 'CUTOFF', 'RESONANCE', 'DECAY', 'SEND A', 'SEND B', 'SEND C'];
 const STRINGS = [40, 41, 42, 43, 44, 45, 48, 49]; // (General MIDI's violin to its string sections)
 // Who has a part with words, by its middle key. No man: he is good in a few genres only (ui/cast.json, `him`), so strings have his
-// parts. The words stay on the notes, and a person who gives such a track the sound "Man, sung" hears him sing them.
-const sungBy = (/** @type {number} */ mean) => mean > 68 ? 'Soprano, sung' : mean > 60 ? 'Alto, sung' : mean > 51 ? 'Viola, model' : 'Cello, model';
+// parts. The words stay on the notes, and a person who gives such a track the sound "Baritone, sung" hears him sing them.
+const sungBy = (/** @type {number} */ mean) => mean > 68 ? 'Soprano, sung' : mean > 60 ? 'Contralto, sung' : mean > 51 ? 'Viola, model' : 'Cello, model';
 const valueAt = (/** @type {number[][]} */ list, /** @type {number} */ t) => { let v = list[0][1]; for (const [a, b] of list) if (a <= t + 1e-6) v = b; else break; return v; };
 
 /** @param {any} score @param {{patches:any[], kits:any[], into?:any}} o */
@@ -284,7 +284,7 @@ X.toSong = (score, o) => {
     // (a string player asked to pluck, or to put the mute on, is one who can: the light sounds are recordings of the bow)
     const hands = STRINGS.includes(prog) && p.notes.some((/** @type {any} */ x) => x.how);
     p.patch = p.drums ? null : sung || !GMTable ? clone(rec.patch) : GMTable.patch(prog, { patches: o.patches, light: heavy && !hands }); p.sound = p.patch && (sung ? rec.name : p.patch.name);
-    if (sung && !/sung$/.test(sound)) left.push(p.name + ' is low, so ' + rec.name.split(',')[0].toLowerCase() + ' plays it. The words are kept: choose "Man, sung" to hear them');
+    if (sung && !/sung$/.test(sound)) left.push(p.name + ' is low, so ' + rec.name.split(',')[0].toLowerCase() + ' plays it. The words are kept: choose "Baritone, sung" to hear them');
     p.joins = Marks ? Marks.asked(p.notes, p.patch) : [];
   }
 

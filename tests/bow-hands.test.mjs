@@ -12,7 +12,7 @@ const RATE = 48000, PLUCKED = 4, MUTED = 8, say = (...a) => console.log('ok  ', 
 
 /** notes [step, key, length, how] on a track each @param {any[][]} parts @param {string} [sound] @param {any} [more] */
 const song = (parts, sound = 'Violin, model', more = {}) => ({
-  v: 4, name: 'T', bpm: 60, seed: 7,
+  v: 5, name: 'T', bpm: 60, seed: 7,
   tracks: parts.map(notes => ({
     name: 'V', mode: 0, level: 80, patch: named(sound), ...more,
     patterns: [{ name: 'A', len: 64, notes: notes.map(([s, n, l, j = 0, v = 80]) => ({ s, n, l, v, ...(j ? { j } : {}) })) }],

@@ -880,7 +880,8 @@ private:
     void sendTable(int n, float* const* sl, float* const* sr2);
     void recordTable(int n, const float* mainL, const float* mainR);
     LossReturn lossReturn;
-    std::vector<float> loopBuf, lossBuf;
+    std::vector<float> loopBuf, lossBuf, deckReturn;
+    int deckAt = 0;
     double lossStart = 0, lossSps = 1;
     bool loopMix = false, loopWantPlay = false;
     double bpmHold = 0;
@@ -1099,6 +1100,7 @@ private:
     void singersStop();
     void singersLetGo(); // lines that no song needs any more (with collectGarbage: not on the audio thread)
     void singersHeed();
+    bool singerFilter(const Voice& v, int i, const VoiceBlock& b);
     bool renderSinger(int t, int i0, int i1);
     bool renderSingers(int t, bool men, int i0, int i1);
     tabletop::VoiceCues singerCues(int t, int n) const;

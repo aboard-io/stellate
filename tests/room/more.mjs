@@ -17,7 +17,7 @@ const loud = async (m, secs = 1.5) => db((await playing(m)).render(secs).rms);
 
 // ---------------------------------------------------------------- what must be refused, with a reason, and nothing changed
 const NOT = [
-  ['a kind there is none of', T_('add'), { kind: 'ocarina' }], ['a thing nobody has', T_('take'), { slot: 23 }], ['the way out chosen', T_('choose'), { slot: 'Way out' }],
+  ['a kind there is none of', T_('add'), { kind: 'theremin-of-glass' }], ['a thing nobody has', T_('take'), { slot: 23 }], ['the way out chosen', T_('choose'), { slot: 'Way out' }],
   ['tied to itself', T_('tie'), { from: 1, to: 1 }], ['tied to nothing', T_('tie'), { from: 1, to: 23 }], ['out of the way out', T_('tie'), { from: 'Way out', to: 1 }], ['a belt round a piano', T_('tie'), { from: 1, to: 2, belt: true }],
   ['a string that is not there', T_('untie'), { string: 99 }], ['a dial it has not', T_('set'), { slot: 1, key: 'NOPE', value: 5 }], ['played by a machine’s own arm', 'stand.by', { slot: 2, fresh: true }], ['played by no track', 'stand.by', { slot: 1, track: 99 }],
   ['laid on what takes nothing', T_('lay'), { slot: 2, what: 'bolt', key: 60, along: 40 }], ['made of what it is not', T_('make'), { slot: 1, part: 'BELL', of: 'cheese' }], ['a start nobody made', T_('use'), { preset: 'no-such-table', t: 0 }], ['a string plucked on a wheel', T_('pluck'), { slot: 2, key: 60, along: 30 }],
@@ -46,8 +46,8 @@ const again = (one, two) => ({ what: `again: ${two} where ${one} was`, async run
   m.fresh(); const s = at(m); await s.go(T_('add'), { kind: 'gong', x: -260, y: 0 }); await s.go(T_('add'), { kind: one, x: 0, y: 0 }); const slot = m.table().things.at(-1).slot, k = KINDS.find(q => q.id === one), gong = m.table().things.find(t => t.kind === 'gong').slot;
   if (k.outs.length) await s.go(T_('tie'), { from: slot, to: 'Way out' }, false); if (k.lays?.length) await s.go(T_('lay'), { slot, what: k.lays[0], key: 60, along: 40 }, false); if (k.wears) await s.go(T_('wear'), { slot, what: breaks(one), which: 60, how: 1 }, false);
   if (k.made?.length) await s.go(T_('make'), { slot, part: k.made[0].part, of: k.made[0].of[1] }, false); if (k.dials[0]) await s.go(T_('set'), { slot, key: k.dials[0].id, value: 3 }); await s.go('stand.by', { slot, fresh: true }, false);
-  const e = await playing(m); e.render(0.5); await s.go(T_('take'), { slot }); await s.go(T_('add'), { kind: two, x: 0, y: 0 }); const t = m.table().things.at(-1); if (t.slot !== slot) return s;
-  const table = m.table(), left = [t.lies?.length && 'what was laid', t.worn?.length && 'its wear', Object.keys(t.made || {}).length && 'its material', table.strings.some(q => q[0] === slot && q[2] !== gong) && m.T.at(table, slot).kind !== two && 'its strings', m.A.standBy(slot).length && 'its player'].filter(Boolean);
+  const e = await playing(m); e.render(0.5); await s.go(T_('take'), { slot }); const stayed = m.A.standBy(slot).length > 0; await s.go(T_('add'), { kind: two, x: 0, y: 0 }); const t = m.table().things.at(-1); if (t.slot !== slot) return s;
+  const table = m.table(), left = [t.lies?.length && 'what was laid', t.worn?.length && 'its wear', Object.keys(t.made || {}).length && 'its material', table.strings.some(q => q[0] === slot && q[2] !== gong) && m.T.at(table, slot).kind !== two && 'its strings', stayed && 'its player'].filter(Boolean);
   if (left.length) s.no('ends', `${two} has ${left.join(', ')} of ${one}`);
   // (the engine that had the first has the second as an engine that never saw the first)
   await s.go(T_('choose'), { slot }, false); e.call('stop'); e.call('setSong', JSON.stringify(m.w.S88Hosts.expand(m.M.song, false))); e.render(12); const f = await playing(m); f.call('stop'); f.render(12); const a = told(e, table, slot), b = told(f, table, slot);

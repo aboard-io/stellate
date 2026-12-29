@@ -174,6 +174,8 @@ void Engine::prepare(double rate, int block) {
     insertDry.assign(size_t(2 * maxBlock), 0.f);
     pdcKeyBuf.assign(size_t(2 * maxBlock), 0.f); // ---- PDC (section 69)
     nClickQ = 0;
+    deckReturn.assign(size_t(2 * maxBlock), 0.f);
+    deckAt = 0;
     lossBuf.assign(size_t(2 * (numLoops + 1) * maxBlock), 0.f);
     loopBuf.assign(size_t(2 * maxBlock), 0.f); // ---- THE LOOPER (section 60): its loops' buffers are the studio's
     looper.reset();
@@ -1038,6 +1040,10 @@ void Engine::lift(int t, int note, int rvel, uint32_t own, bool left, bool wasPo
         }
         // a sung word on a MONO track waits up to 60 ms for the next note: one that comes is sung legato
         if (tr.mode != MODE_POLY && v.spOn && !v.spDone && !v.released) {
+            // The continuous singer already lets go at key-up. Start her filter
+            // release there too, or the whole audible tail can fall inside grace.
+            // strikeAgain returns it to sustain if the next note joins.
+            if (v.byHer && (v.filtOn || patchOf(v).filter2)) v.mst = 3;
             v.graceAt = sampleClock + uint64_t(blockPos) + uint64_t(0.06 * sr);
             v.nstack = 0;
             continue;
@@ -1126,6 +1132,14 @@ void Engine::allOff() {
         std::memset(rt.keys, 0, sizeof rt.keys), rt.struck.none();
         if (rt.board) rt.board->silence();
         if (rt.piano) rt.piano->reset();
+        for (auto& h : rt.bowHand) h = {};
+        for (auto& body : rt.wood) if (body.ringing()) body.rest();
+        const int t = int(&rt - &trk[0]);
+        if (cur && t < cur->song.nTracks) {
+            const Track& track = cur->song.tracks[size_t(t)];
+            if (track.mode != MODE_DRUMS && stringPatch(track.sound(track.soundOk(rt.snd))))
+                trim.resetGain(t);
+        }
         rt.stringBody = {};
         rt.performer = {};
         for (auto& l : rt.laid) l.clear();
@@ -1530,6 +1544,9 @@ void Engine::trackTail(int t, int i0, int i1, bool any) {
         if (conv) cv.process(bL, bL + maxBlock, i0, i1, false);
         return;
     }
+    const Track& track = cur->song.tracks[size_t(t)];
+    const bool strings = track.mode != MODE_DRUMS &&
+        stringPatch(track.sound(track.soundOk(rt.snd)));
     const float R = 1 - float(2 * PI * 5 / sr);
     for (int c = 0; c < 2; ++c) {
         float* b = &trackBuf[size_t((t * 2 + c) * maxBlock)];
@@ -1539,6 +1556,12 @@ void Engine::trackTail(int t, int i0, int i1, bool any) {
             y1 = x - x1 + R * y1;
             x1 = x;
             b[i] = y1;
+            // A ringing string can cross the silence threshold
+            // mid-buffer. Snap its DC history on that sample.
+            if (strings) {
+                if (std::abs(y1) < 1e-15f) y1 = 0;
+                if (std::abs(x1) < 1e-15f) x1 = 0;
+            }
         }
         if (std::fabs(y1) < 1e-15f) y1 = 0;
         if (std::fabs(x1) < 1e-15f) x1 = 0;

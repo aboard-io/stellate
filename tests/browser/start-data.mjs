@@ -9,7 +9,7 @@ const browser = await chromium.launch({ args: ['--autoplay-policy=no-user-gestur
 const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' }), errors = [];
 page.on('pageerror', e => errors.push(String(e.stack || e)));
 const got = /** @type {Map<string, number>} */ (new Map()), wait = [];
-page.on('response', r => { const f = new URL(r.url()).pathname.slice(1); if (/\.(json|bin|mp3|spl|md|txt)$/.test(f) && f !== 'cards/singer.bin') wait.push(r.body().then(b => got.set(f, (got.get(f) || 0) + b.length), () => {})); });
+page.on('response', r => { const f = new URL(r.url()).pathname.slice(1); if (/\.(json|bin|mp3|spl|md|txt)$/.test(f) && !f.startsWith('cards/singer-')) wait.push(r.body().then(b => got.set(f, (got.get(f) || 0) + b.length), () => {})); });
 await page.addInitScript(() => {
   window.__data = { parsed: 0, back: 0 }; const seen = new Set(), count = s => { if (!seen.has(s)) { seen.add(s); window.__data.parsed += s.length; } }, parse = JSON.parse, json = Response.prototype.json;
   JSON.parse = function (s, ...a) { count(String(s)); return parse.call(this, s, ...a); };

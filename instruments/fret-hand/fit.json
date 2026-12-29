@@ -1,0 +1,22 @@
+{
+  "neckOf": "maple",
+  "neckLen": 0.38,
+  "fingerOf": "hammerFelt",
+  "strings": [
+    {
+      "of": "copper",
+      "diameter": 0.00135,
+      "length": 0.36
+    },
+    {
+      "of": "copper",
+      "diameter": 0.00107,
+      "length": 0.36
+    },
+    {
+      "of": "copper",
+      "diameter": 0.00081,
+      "length": 0.36
+    }
+  ]
+}

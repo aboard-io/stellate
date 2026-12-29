@@ -155,7 +155,14 @@ let shared = false; // (somebody else has changed this song: see clear)
 // a song in: migrated, the history cleared (or, with undo, one step that puts the old song back)
 Doc.load = (song, o = {}) => {
   if (away && o.source === 'remote') { late.push(() => { Doc.load(song, o); }); return true; }
-  let s = S.migrate(song);
+  let s;
+  try { s = S.migrate(song); }
+  catch (e) {
+    const why = /** @type {Error} */ (e).message;
+    Doc.errors.push(why);
+    Doc.onRefused?.(why);
+    return false;
+  }
   // Reject an unknown processor before replacing the song or clearing undo.
   const unsupported = /** @type {string[]} */ ([]);
   S.forEachInsertChain(s, (path, list) => {

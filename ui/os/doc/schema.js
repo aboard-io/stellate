@@ -69,7 +69,7 @@ function build(M) {
     vibReg: num(0, 100, 60), scoop: num(0, 100, 15), overshoot: num(0, 100, 40), diction: num(0, 100, 50), legato: num(0, 100, 50), just: num(0, 100, 0),
     scatter: num(0, 100, 40), spread: num(0, 100, 20), blend: num(0, 100, 50), stage: num(0, 100, 40), inhale: num(0, 100, 0), whistle: num(0, 100, 0),
     wharm: num(2, 16, 8), shape: num(0, 100, 50), vsq: num(0, 100, 0), singCoarse: int(-48, 48, 0), singFine: num(-50, 50, 0),
-    phrasing: num(0, 100, 80), phraseAs: int(0, 3, 1), mixed: bit(0), // (THE SINGERs: how much, and as whom: SONG, FOLK, PATTER, POPULAR; a group of men and women)
+    singer: int(0, M.SINGERS.length - 1, 0), phrasing: num(0, 100, 80), phraseAs: int(0, 3, 1), mixed: bit(0), // (THE SINGERs: how much, and as whom: SONG, FOLK, PATTER, POPULAR; a group of men and women)
     mangles: arr(S.mangle, 0, 2), // (its MANGLE chain, section 30: with one, the operator plays the chain's notes as a layer)
     sync: int(0, 4, 0), ring: int(0, 4, 0), // the chip tricks (section 24): hard sync, STELLATE 84 ring from operator 1..4 (A..D), 0 none
     // section 31: SUB (an octave under), a noise's DENSITY, PITCH MOD (how far the voice's pitch routes move it), ADDITIVE's partials
@@ -186,7 +186,7 @@ function build(M) {
     controls: obj({}, { each: int(-100, 200, 0) })
   }, { req: ['family', 'id', 'controls'] });
   S.patch = obj({
-    instrument, tuningCents: int(-100, 100, 0),
+    instrument, modelVelocity: int(0, 100, 50), tuningCents: int(-100, 100, 0),
     name: str(24, 'INIT'), algo: int(0, 11, 11), filter: int(0, M.FILTERS.length - 1, 1), fshape: num(0, 127, 64), rack: arr(num(0, 100, 50), 0, 12), rackCube: bit(0), cut: num(0, 127, 110), res: num(0, 127, 10), drive: num(0, 127, 0), grit: num(0, 127, 0),
     filter2: int(0, M.FILTERS.length - 1, 0), cut2: num(0, 127, 127), res2: num(0, 127, 0), fenv2: num(-127, 127, 0), fshape2: num(0, 127, 64), push: num(-24, 24, 0), // (the second filter, after the drive; push: dB into the drive)
     keytrack: num(0, 100, 30), fenv: num(-127, 127, 0), menv: env, glide: num(0, 5000, 0), glideMode: int(0, 2, 0), keep: int(0, 1, 0), priority: int(0, 2, 0), again: int(0, 1, 0), voices: int(0, 32, 0), accent: num(0, 100, 50), panMode: int(0, 3, 0),
@@ -260,7 +260,8 @@ function build(M) {
   // (chalk.js). The engine is sent neither
   S.lock = obj({ to: str(80, 'key'), pull: num(0, 100, 100), grid: num(0.25, 16, 1), time: num(0, 100, 0), name: str(60, ''), steps: arr(num(0, 12800, 0), 0, 128), period: num(1, 12800, 1200), names: arr(str(16, ''), 0, 128),
     up: arr(int(-64, 128, 1), 0, 64), down: arr(int(-64, 128, 1), 0, 64) });
-  S.chalk = obj({ how: oneOf(['slide', 'keys'], 'slide'), hide: bit(0), strokes: arr(obj({ k: int(0, 3, 0), m: arr(int(0, 1 << 20, 0), 3, 1200), q: num(0, 100, 0) }, { req: ['k', 'm'] }), 0, 1200), put: arr(int(0, 65536, 0), 0, 512), sum: int(0, 0x7FFFFFFF, 0) });
+  const chalkStroke = obj({ k: int(0, 3, 0), m: arr(int(0, 1 << 20, 0), 3, 1200), q: num(0, 100, 0), sid: int(0, 1e9, 0), len: num(0, 256, 0), fine: num(-.5, .5, 0) }, { req: ['k', 'm'] });
+  S.chalk = obj({ how: oneOf(['slide', 'keys'], 'slide'), hide: bit(0), strokes: arr(chalkStroke, 0, 1200), put: arr(int(0, 65536, 0), 0, 512), sum: int(0, 0x7FFFFFFF, 0), lines: arr(obj({ id: int(1, 1e9, 1), orig: chalkStroke }, { req: ['id', 'orig'] }), 0, 256) });
   S.track = obj({
     lock: nul(S.lock), chalk: nul(S.chalk),
     stickies: arr(obj({ id: str(48), bar: num(0, 9999, 0), beats: int(1, 128, 4), amount: num(0, 100, 50) },
@@ -280,12 +281,14 @@ function build(M) {
     manyVoices: nul(obj({ how: oneOf(['TOGETHER', 'DOUBLE', 'ECHO', 'THIRD', 'TOP', 'HUM'], 'TOGETHER'), beats: num(0.25, 32, 2), apart: oneOf(['SAME', 'OCTAVE'], 'SAME'), hum: oneOf(['OO', 'AH'], 'OO'), third: oneOf(['ABOVE', 'BELOW'], 'BELOW'),
       was: nul(obj({ choir: int(1, 8, 1), harmony: int(0, 4, 0), mixed: bit(0) })) }, { req: ['how'] })),
     voiceOf: int(-1, maxT - 1, -1),
+    detached: bit(0), // explicitly left the Room
     stands: int(-1, 63, -1), // the synth in the room that shows its rack or its drum machine, and is heard for it (-1: none; docs/ROOM-SYNTHS.md)
     playsInto: int(-1, maxT - 1, -1), // the track whose instrument its notes play (-1: its own; src/stellate88/Hands.cpp)
     eq: eqS, // the strip EQ (14.1; missing: flat)
     // ---- the MXA-88 desk (section 35): where the strip goes (0 the master, n bus n), the sends taken before the fader,
     // the polarity inverted
     lossSends: arr(num(0, 100, 0), 4, 4),
+    roomOut: int(0, maxB, 0), // output before seating
     auxOut: arr(int(0, maxB, 0), 4, 4), // a rack's AUX OUTs: the bus each goes to, 0 its main output (docs/RACKS.md)
     out: int(0, maxB, 0), vca: int(0, maxB, 0), sendPre: arr(bit(0), 0, maxB), phase: bit(0),
     // free-form linear track metadata & continuous clips (run alongside session/pattern tracks)
@@ -330,7 +333,7 @@ function build(M) {
   }, { req: ['name', 'mode', 'patterns'] });
   { const f = S.track.fields, u = /** @type {any} */ (f.units).each.fields; for (const k of ['mode', 'patch', 'kit', 'sounds', 'shuffle', 'groove', 'human', 'dynamics', 'padMute', 'padSolo', 'div', 'lyric']) u[k] = f[k]; }
   // ---- a bus (docs/machine/mixer.md): what tracks play into and send to, a strip of its own: effects, EQ, level, pan, sends, mute, solo
-  S.bus = obj({ name: str(24, 'Bus'), color: str(12, 'TEAL'), level: num(0, 100, 100), vca: num(0, 200, 100), pan: num(-100, 100, 0), depth: nul(num(0, 100, 25)), out: int(0, maxB, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 0, maxB), sendPre: arr(bit(0), 0, maxB),
+  S.bus = obj({ room: bit(0), name: str(24, 'Bus'), color: str(12, 'TEAL'), level: num(0, 100, 100), vca: num(0, 200, 100), pan: num(-100, 100, 0), depth: nul(num(0, 100, 25)), out: int(0, maxB, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 0, maxB), sendPre: arr(bit(0), 0, maxB),
     mute: bit(0), solo: bit(0), inserts: arr(insert, 0, WIDE), eq: eqS }, { req: ['name'] });
   // a track's padMute, padSolo: a DRUMS track's pads muted and soloed live (bit n: pad n; a solo plays only its pads)
   // a scene: which pattern each track plays (-1: it rests), and the pads it drops on each drum track (padMute); a section: a scene placed in the song for some bars
@@ -460,7 +463,7 @@ function build(M) {
       copier: obj({ size: num(25, 400, 100), contrast: num(0, 100, 30), crooked: num(0, 12, 0.2), wear: num(0, 100, 25), dirt: num(0, 100, 0),
         line: num(400, 9000, 2349), jam: num(0, 100, 0), jamAt: num(0, 100, 50), seed: num(0, 65535, 7) }),
       notice: obj({ early: num(1 / 16, 4, 0.5), damage: num(0, 100, 55), water: num(0, 100, 35), tone: num(0, 100, 50), soft: num(0, 100, 40), level: num(0, 100, 50) }),
-      modelD: any(null), drone: any(null), fourth: any(null), west: any(null), visualLab: any(null), synthbook: any(null), radiophonic: any(null), chordHarp: any(null), life: any(null), yard: any(null) }),
+      modelD: any(null), drone: any(null), builder: any(null), west: any(null), visualLab: any(null), synthbook: any(null), radiophonic: any(null), chordHarp: any(null), life: any(null), yard: any(null) }),
     midiKnobs: obj({}, { open: true }), // the song's settings that are no track's and follow a MIDI controller, as a track's midiKnobs
     s85: nul(any(null)), // the STELLATE 85's piece (ui/stellate-85-voices.js checks it: D.clean)
     fold: nul(any(null)), // what the fold-down did to a song of more tracks than there are (section 22; ui/os/doc/fold.js)
@@ -681,8 +684,26 @@ function build(M) {
     const mids = new Set();
     (s.markers || []).forEach((/** @type {any} */ mk, /** @type {any} */ k) => { if (!mk) return; if (mids.has(mk.id)) errs.push(`markers.${k}: the id ${mk.id} twice`); mids.add(mk.id); });
   };
+  // Check before fold or fill can shorten an incoming list.
+  S.inputError = s => {
+    if (!Array.isArray(s?.tracks)) return '';
+    if (s.tracks.length > maxT) return 'The song holds ' + maxT + ' tracks at most';
+    let room = false;
+    for (const tr of s.tracks) {
+      const host = tr?.host;
+      if (!host) continue;
+      if (M.hosts && !M.hosts.known(host.id)) return 'Unknown instrument host ' + host.id;
+      if (host.id !== 'tabletop') continue;
+      if (room) return 'A song has only one Room';
+      if (host.state?.things?.length > 64) return 'The Room holds 64 things at most';
+      room = true;
+    }
+    return '';
+  };
   S.invariants = (s, errs = []) => {
     if (!s || !Array.isArray(s.tracks)) return errs;
+    const problem = S.inputError(s);
+    if (problem) errs.push(problem);
     ownTheory(s, errs);
     s.tracks.forEach((/** @type {any} */ t, /** @type {number} */ i) => {
       if (!t || !Array.isArray(t.patterns)) return;
@@ -705,6 +726,8 @@ function build(M) {
   S.holds = s => {
     const errs = /** @type {string[]} */ ([]);
     if (!s || !Array.isArray(s.tracks)) return errs;
+    const problem = S.inputError(s);
+    if (problem) errs.push(problem);
     ownTheory(s, errs);
     s.tracks.forEach((/** @type {any} */ t, /** @type {number} */ i) => {
       if (!t || !Array.isArray(t.patterns)) return;
@@ -1012,6 +1035,8 @@ function build(M) {
   // Convert incoming clip arrangements before filling document defaults.
   S.migrateRaw = input => {
     let s = clone(typeof input === 'string' ? JSON.parse(input) : input);
+    const problem = S.inputError(s);
+    if (problem) throw new Error(problem);
     for (const m of S.MIGRATIONS) if (!(s.v >= m.to)) { s = m.run(s); s.v = m.to; }
     return s;
   };

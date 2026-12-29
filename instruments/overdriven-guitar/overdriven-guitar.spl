@@ -1,5 +1,5 @@
 fit guitar overdriven-guitar
-plate top of=maple length=.46 width=.32 rise=.002 wall=.045
+plate top of=maple length=.46 width=.32 rise=.002 wall=.045 contour=1 outline=.02,.50,.70,.76,.74,.68,.63,.62,.68,.78,.90,.97,1,1,.97,.90,.78,.60,.34,.02
 anchor neck after top x=-.375 y=.031 width=.32 height=.028 depth=.05 of=maple
 anchor nut after neck x=-.53 y=.049 width=.005 height=.008 depth=.05 of=bone
 headstock head after nut length=.18

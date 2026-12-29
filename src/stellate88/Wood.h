@@ -20,6 +20,7 @@ struct Table { const Mode* m; int wood, strings; float gain; }; // (gain: as lou
 struct Voicing {
     int n = 0, woodN = 0; // modes in whole lanes: all of them, and the wood's
     alignas(32) float cr[maxModes] = {}, ci[maxModes] = {}, gl[maxModes] = {}, gr[maxModes] = {};
+    bool bowed = false;
     float gain = 1, b0 = 0, b1 = 0, a1 = 0, a2 = 0; // above the modes: straight through a high-pass
 };
 // model: as Kinds.h bowedOf numbers them; the first four fitted (WoodTables.h), the rest worked out (FiddleTables.h)

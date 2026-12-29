@@ -1375,8 +1375,8 @@
         "drone_lab",
         "eighty_five",
         "fieldcase",
-        "fourth_hand",
         "keys_play",
+        "machine_builder",
         "orrery",
         "orrery_moved",
         "orrery_movers",
@@ -3083,6 +3083,114 @@
     "beat.use": [
       "id"
     ],
+    "builder.add": [
+      "kind",
+      "teeth",
+      "what",
+      "by",
+      "at",
+      "on",
+      "x",
+      "y",
+      "to",
+      "far",
+      "mesh",
+      "track"
+    ],
+    "builder.back": [
+      "track"
+    ],
+    "builder.bare": [
+      "part",
+      "track"
+    ],
+    "builder.chain": [
+      "part",
+      "from",
+      "track"
+    ],
+    "builder.choose": [
+      "control",
+      "value",
+      "track"
+    ],
+    "builder.clear": [],
+    "builder.keep": [],
+    "builder.notes": [
+      "part",
+      "value",
+      "length",
+      "track"
+    ],
+    "builder.open": [
+      "slot",
+      "track",
+      "id"
+    ],
+    "builder.place": [
+      "part",
+      "by",
+      "at",
+      "on",
+      "x",
+      "y",
+      "to",
+      "far",
+      "mesh",
+      "track"
+    ],
+    "builder.play": [],
+    "builder.plays": [
+      "part",
+      "plays",
+      "note",
+      "track"
+    ],
+    "builder.print": [
+      "track"
+    ],
+    "builder.put": [
+      "value",
+      "track"
+    ],
+    "builder.save": [
+      "name",
+      "id",
+      "track"
+    ],
+    "builder.set": [
+      "control",
+      "track",
+      "value"
+    ],
+    "builder.sound": [
+      "part",
+      "value",
+      "track"
+    ],
+    "builder.step": [
+      "part",
+      "step",
+      "velocity",
+      "length",
+      "track"
+    ],
+    "builder.stop": [],
+    "builder.take": [
+      "part",
+      "track"
+    ],
+    "builder.toRoom": [
+      "slot",
+      "track",
+      "x",
+      "y",
+      "turn"
+    ],
+    "builder.use": [
+      "value",
+      "track"
+    ],
     "bus.add": [
       "type",
       "name",
@@ -3251,6 +3359,24 @@
       "name",
       "lock"
     ],
+    "chalk.noteLocal": [
+      "at",
+      "pitch",
+      "track"
+    ],
+    "chalk.noteMove": [
+      "at",
+      "pitch",
+      "by",
+      "up",
+      "length",
+      "track"
+    ],
+    "chalk.noteRemove": [
+      "at",
+      "pitch",
+      "track"
+    ],
     "chalk.paste": [
       "strokes",
       "at",
@@ -3281,8 +3407,21 @@
       "hide",
       "track"
     ],
+    "chalk.slice": [
+      "list",
+      "cut",
+      "grid",
+      "triplets",
+      "to",
+      "track"
+    ],
     "chalk.straighten": [
       "value",
+      "list",
+      "track"
+    ],
+    "chalk.unslice": [
+      "id",
       "list",
       "track"
     ],
@@ -5262,97 +5401,6 @@
     "form.wander": [
       "seed"
     ],
-    "fourth.add": [
-      "kind",
-      "teeth",
-      "what",
-      "by",
-      "at",
-      "on",
-      "x",
-      "y",
-      "to",
-      "far",
-      "mesh",
-      "track"
-    ],
-    "fourth.back": [
-      "track"
-    ],
-    "fourth.bare": [
-      "part",
-      "track"
-    ],
-    "fourth.chain": [
-      "part",
-      "from",
-      "track"
-    ],
-    "fourth.choose": [
-      "control",
-      "value",
-      "track"
-    ],
-    "fourth.clear": [],
-    "fourth.keep": [],
-    "fourth.notes": [
-      "part",
-      "value",
-      "length",
-      "track"
-    ],
-    "fourth.place": [
-      "part",
-      "by",
-      "at",
-      "on",
-      "x",
-      "y",
-      "to",
-      "far",
-      "mesh",
-      "track"
-    ],
-    "fourth.play": [],
-    "fourth.plays": [
-      "part",
-      "plays",
-      "note",
-      "track"
-    ],
-    "fourth.print": [
-      "track"
-    ],
-    "fourth.put": [
-      "value",
-      "track"
-    ],
-    "fourth.set": [
-      "control",
-      "track",
-      "value"
-    ],
-    "fourth.sound": [
-      "part",
-      "value",
-      "track"
-    ],
-    "fourth.step": [
-      "part",
-      "step",
-      "velocity",
-      "length",
-      "track"
-    ],
-    "fourth.stop": [],
-    "fourth.take": [
-      "part",
-      "track"
-    ],
-    "fourth.use": [
-      "value",
-      "track"
-    ],
     "free.clipAdd": [
       "track",
       "clip"
@@ -6963,12 +7011,37 @@
       "at",
       "through"
     ],
+    "optics.cable": [
+      "slot",
+      "port",
+      "from"
+    ],
     "optics.film": [
       "slot",
       "i",
       "at",
       "length",
       "layer"
+    ],
+    "optics.flashes": [
+      "on"
+    ],
+    "optics.move": [
+      "key",
+      "by",
+      "track",
+      "deep",
+      "lfo"
+    ],
+    "optics.power": [
+      "on"
+    ],
+    "optics.preset": [
+      "name"
+    ],
+    "optics.set": [
+      "key",
+      "value"
     ],
     "optics.sway": [
       "slot",
@@ -8028,6 +8101,7 @@
       "face",
       "horn",
       "insert",
+      "lab",
       "track"
     ],
     "room.adjust": [
@@ -8300,6 +8374,10 @@
     ],
     "room.string": [
       "string",
+      "value",
+      "track"
+    ],
+    "room.style": [
       "value",
       "track"
     ],
@@ -9040,6 +9118,11 @@
       "key",
       "value"
     ],
+    "seq.togglePin": [
+      "slot",
+      "step",
+      "high"
+    ],
     "seq.track": [
       "slot",
       "track",
@@ -9050,6 +9133,23 @@
       "to",
       "kind",
       "cable"
+    ],
+    "session.name": [
+      "k",
+      "value"
+    ],
+    "session.open": [
+      "open"
+    ],
+    "session.record": [
+      "track",
+      "name",
+      "bars"
+    ],
+    "session.switch": [
+      "track",
+      "progression",
+      "k"
     ],
     "signs.across": [
       "sign",
@@ -10838,21 +10938,27 @@
       "y"
     ],
     "voice.blend": [
+      "operator",
       "value"
     ],
     "voice.breath": [
+      "operator",
       "value"
     ],
     "voice.coarse": [
+      "operator",
       "value"
     ],
     "voice.cons": [
+      "operator",
       "value"
     ],
     "voice.diction": [
+      "operator",
       "value"
     ],
     "voice.effort": [
+      "operator",
       "value"
     ],
     "voice.engine": [
@@ -10860,24 +10966,30 @@
       "value"
     ],
     "voice.fine": [
+      "operator",
       "value"
     ],
     "voice.fry": [
+      "operator",
       "value"
     ],
     "voice.glottis": [
       "value"
     ],
     "voice.growl": [
+      "operator",
       "value"
     ],
     "voice.harmony": [
+      "operator",
       "value"
     ],
     "voice.inhale": [
+      "operator",
       "value"
     ],
     "voice.just": [
+      "operator",
       "value"
     ],
     "voice.keep": [
@@ -10888,21 +11000,27 @@
       "steps"
     ],
     "voice.legato": [
+      "operator",
       "value"
     ],
     "voice.length": [
+      "operator",
       "value"
     ],
     "voice.mixed": [
+      "operator",
       "value"
     ],
     "voice.nasal": [
+      "operator",
       "value"
     ],
     "voice.open": [
+      "operator",
       "value"
     ],
     "voice.overshoot": [
+      "operator",
       "value"
     ],
     "voice.own.apart": [
@@ -11001,28 +11119,39 @@
     ],
     "voice.pathOn": [],
     "voice.phrasing": [
+      "operator",
       "value"
     ],
     "voice.pull": [
+      "operator",
       "value"
     ],
     "voice.rate": [
       "value"
     ],
     "voice.rd": [
+      "operator",
       "value"
     ],
     "voice.ring": [
+      "operator",
       "value"
     ],
     "voice.say": [],
     "voice.scatter": [
+      "operator",
       "value"
     ],
     "voice.scoop": [
+      "operator",
       "value"
     ],
     "voice.shape": [
+      "operator",
+      "value"
+    ],
+    "voice.singer": [
+      "operator",
       "value"
     ],
     "voice.singerEngine": [
@@ -11034,6 +11163,7 @@
       "value"
     ],
     "voice.spread": [
+      "operator",
       "value"
     ],
     "voice.square": [
@@ -11041,6 +11171,7 @@
       "y"
     ],
     "voice.stage": [
+      "operator",
       "value"
     ],
     "voice.style": [
@@ -11053,6 +11184,7 @@
       "most"
     ],
     "voice.tongue": [
+      "operator",
       "value"
     ],
     "voice.type": [
@@ -11060,30 +11192,38 @@
       "value"
     ],
     "voice.vib": [
+      "operator",
       "value"
     ],
     "voice.vibDelay": [
+      "operator",
       "value"
     ],
     "voice.vibRate": [
+      "operator",
       "value"
     ],
     "voice.vibReg": [
+      "operator",
       "value"
     ],
     "voice.vowel": [
+      "operator",
       "value"
     ],
     "voice.wave": [
       "value"
     ],
     "voice.wavePos": [
+      "operator",
       "value"
     ],
     "voice.wharm": [
+      "operator",
       "value"
     ],
     "voice.whistle": [
+      "operator",
       "value"
     ],
     "voices.enter": [

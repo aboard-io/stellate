@@ -1,0 +1,50 @@
+# @title GM drums
+# @about Balance kicks, snares, claps and toms. Tune the heads together without moving their keys.
+
+let instrument_spec = {
+  family: "drums",
+  id: "gm-kit",
+  title: "fitted-lab-name-gm-kit",
+  preview: 38,
+  groups: [
+    {label: "fitted-lab-pair-panel-kitskins",
+     about: "fitted-lab-pair-panel-kitskins-about"},
+    {label: "fitted-lab-pair-panel-kitmetal",
+     about: "fitted-lab-pair-panel-kitmetal-about"},
+    {label: "fitted-lab-pair-panel-kithands",
+     about: "fitted-lab-pair-panel-kithands-about"},
+    {label: "fitted-lab-pair-panel-kitsmall",
+     about: "fitted-lab-pair-panel-kitsmall-about"}
+  ],
+  controls: [
+    {key: "skinslevel", min: 15, max: 75, def: 50, icon: "level", hue: "grit",
+     label: "fitted-lab-panel-skinslevel", low: "fitted-lab-panel-skinslevel-low",
+     high: "fitted-lab-panel-skinslevel-high"},
+    {key: "skinspitch", min: 18, max: 82, def: 50, icon: "fork", hue: "tone",
+     label: "fitted-lab-panel-skinspitch", low: "fitted-lab-panel-skinspitch-low",
+     high: "fitted-lab-panel-skinspitch-high"},
+    {key: "metallevel", min: 15, max: 75, def: 50, icon: "level", hue: "pitch",
+     label: "fitted-lab-panel-metallevel", low: "fitted-lab-panel-metallevel-low",
+     high: "fitted-lab-panel-metallevel-high"},
+    {key: "metalpitch", min: 18, max: 82, def: 50, icon: "fork", hue: "time",
+     label: "fitted-lab-panel-metalpitch", low: "fitted-lab-panel-metalpitch-low",
+     high: "fitted-lab-panel-metalpitch-high"},
+    {key: "handslevel", min: 15, max: 75, def: 50, icon: "level", hue: "space",
+     label: "fitted-lab-panel-handslevel", low: "fitted-lab-panel-handslevel-low",
+     high: "fitted-lab-panel-handslevel-high"},
+    {key: "handspitch", min: 18, max: 82, def: 50, icon: "fork", hue: "move",
+     label: "fitted-lab-panel-handspitch", low: "fitted-lab-panel-handspitch-low",
+     high: "fitted-lab-panel-handspitch-high"},
+    {key: "smalllevel", min: 15, max: 75, def: 50, icon: "level", hue: "voice",
+     label: "fitted-lab-panel-smalllevel", low: "fitted-lab-panel-smalllevel-low",
+     high: "fitted-lab-panel-smalllevel-high"},
+    {key: "smallpitch", min: 18, max: 82, def: 50, icon: "fork", hue: "plain",
+     label: "fitted-lab-panel-smallpitch", low: "fitted-lab-panel-smallpitch-low",
+     high: "fitted-lab-panel-smallpitch-high"}
+  ]
+}
+
+let instrument_state = {family: instrument_spec.family, id: instrument_spec.id, controls: {}}
+for c in instrument_spec.controls
+  instrument_state.controls[c.key] = c.def
+end

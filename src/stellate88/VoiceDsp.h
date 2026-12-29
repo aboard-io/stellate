@@ -13,6 +13,7 @@ namespace s88 {
 struct VoiceBlock {
     n9::Kernel program[numOps] {};
     int n = 0;
+    bool bowStep = false; // resume the control interval after a host split
     int filt = 0, filt2 = 0, ramp = 0, crush = 0, law = 0;
     bool grit = false;
     double fc = 0, rr = 0, baseHz = 0, dacInc = 0;

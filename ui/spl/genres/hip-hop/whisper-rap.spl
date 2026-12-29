@@ -44,7 +44,7 @@ let genre = {
     line: [[8, 5, 4], [12, 6, 2], [14, 5, 14], [40, 3, 4], [44, 2, 12]],
     player: "FAR TRUMPET", level: 0,
   },
-  voice: {sound: "Alto, sung", plays: "refrain", player: "SHE", level: 0},
+  voice: {sound: "Contralto, sung", plays: "refrain", player: "SHE", level: 0},
   style: {sound: "hip-hop", mix: "HIP HOP", air: true},
 }
 

@@ -1,0 +1,32 @@
+{
+  "hembra": {
+    "of": "maple",
+    "radius": 0.108,
+    "height": 0.178,
+    "wall": 0.011
+  },
+  "macho": {
+    "of": "maple",
+    "radius": 0.089,
+    "height": 0.178,
+    "wall": 0.011
+  },
+  "hoop": {
+    "of": "chrome",
+    "wall": 0.002,
+    "height": 0.016
+  },
+  "hhead": {
+    "of": "calfskin",
+    "radius": 0.108,
+    "wall": 0.001,
+    "tension": 1
+  },
+  "mhead": {
+    "of": "calfskin",
+    "radius": 0.089,
+    "wall": 0.001,
+    "tension": 1
+  },
+  "hand": "leather"
+}

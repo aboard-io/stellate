@@ -1,0 +1,42 @@
+{
+  "player": "nickelSilver",
+  "at": 0.12,
+  "bridge": {
+    "of": "maple",
+    "width": 0.008,
+    "height": 0.016,
+    "depth": 0.058
+  },
+  "radius": 0.1397,
+  "skinOf": "calfskin",
+  "skinWall": 0.00035,
+  "tension": 1,
+  "strings": [
+    {
+      "of": "bronze",
+      "diameter": 0.00056,
+      "length": 0.667
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00038,
+      "length": 0.667
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.0003,
+      "length": 0.667
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00025,
+      "length": 0.667
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00025,
+      "length": 0.5
+    }
+  ],
+  "stringLoss": 0.0006799999999999998
+}

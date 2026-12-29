@@ -1,0 +1,10 @@
+# MACHINE BUILDER
+# Run from an empty machine: node tools/spl.js ui/spl/racks/machine-builder.spl
+# @icon T_OSC
+# @title Machine Builder
+# @about Build clockwork machines from joined parts: gears, music boxes, hammers, bellows, step wheels, and Room mechanisms.
+use "classics"
+
+track.select track=1
+machine_builder(rack("MACHINE BUILDER"), "lullaby", {})
+pattern.length value=32

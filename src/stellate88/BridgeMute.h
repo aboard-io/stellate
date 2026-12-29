@@ -1,5 +1,6 @@
 #pragma once
 #include "Maths.h"
+#include "InstrumentMath.h"
 #include <cmath>
 // CON SORDINO: a weight on the bridge of a bowed instrument. The bridge rocks to pass the strings' shaking to the box, and a
 // weight on it holds it back, more the faster it is shaken: under the corner nearly all goes through, over it a third. The
@@ -16,7 +17,7 @@ struct BridgeMute {
         if (begins) { on = to; low = 0; }
     }
     float run(float x) {
-        low += rate * (x - low);
+        low = kind::snap0(low + rate * (x - low));
         if (on == to && on == 0) return x;
         on += near_ * (to - on);
         if (std::fabs(to - on) < 1e-4f) on = to;

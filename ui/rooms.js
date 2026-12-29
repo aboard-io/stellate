@@ -11,7 +11,7 @@
 const msg = window.S88L10n.t;
 
 root.S88App.reference.open = () => root.S88Surface.page.enter('room:reference');
-root.S88App.modelFrom.open = () => root.S88Surface.page.enter('room:model');
+root.S88App.openModel = () => root.S88Surface.page.enter('room:model');
 const LIST = {
   reference: {
     get name() { return msg('ref-title'); },
@@ -60,10 +60,10 @@ for (const [tab, l] of Object.entries(doors)) root.S88Daw.plug(tab, g => (g.ente
 let standing = null, wanted = '';
 const quiet = f => { try { return f() || ''; } catch (e) { window.S88Faults.warn('', e); return ''; } };
 const at = {
-  stand(q) { standing = q; const to = wanted; wanted = ''; if (to) at.go(to); },
+  stand(q) { standing = q; const to = wanted; wanted = ''; if (to || q.bare) at.go(to); },
   /** a room is opened, with this view asked for; or it has gone */
   opened(view) { standing = null; wanted = view; },
-  go(view) { if (!view) return; if (standing?.go) quiet(() => { standing.go(view); }); else wanted = view; },
+  go(view) { if (!view && !standing?.bare) return; if (standing?.go) quiet(() => { standing.go(view); }); else wanted = view; },
   view: () => standing?.view ? quiet(standing.view) : '',
   shows: () => standing?.shows ? quiet(standing.shows) : '',
 };

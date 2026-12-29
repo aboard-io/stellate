@@ -27,7 +27,7 @@ if (process.argv[2] === '--player') {
   const card = name => ({ name, json: existsSync(new URL('cards/' + name + '.json', ui)) ? read('cards/' + name + '.json').toString() : '{}', buf: bytes(read('cards/' + name + '.bin')) });
   const roms = { wasm: readFileSync(built + '.wasm'), lib: { json: read('samples.json').toString(), buf: bytes(read('samples.wav')) },
     tables: { json: read('tables.json').toString(), buf: bytes(read('tables.wav')) },
-    cards: ['vox-ml', 'singer', 'singer-man', 'player-brass', 'player-wind', 'player-bow', 'ddsp-gm',
+    cards: ['vox-ml', 'singer-soprano', 'singer-mezzo-soprano', 'singer-contralto', 'singer-tenor', 'singer-baritone', 'singer-bass', 'player-brass', 'player-wind', 'player-bow', 'ddsp-gm',
       ...Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i)].map(card) };
   const gm = card('gm'), factory = require(built + '.js');
   process.on('message', async job => {

@@ -99,6 +99,8 @@ function lanes() {
 // Resolve typed names once, including lanes created by the recorder or a room.
 /** @param {any} target */
 function binding(target) {
+  if (/^vid\.glitch\./i.test(target?.param))
+    return { ...target, module: 'master', lo: 0, hi: 100 };
   if (!String(target?.param).startsWith('host:')) return target;
   const p = window.S88Hosts.knob(M.song, target.track ?? 0, target.param.slice(5));
   return p?.main ? { ...target, param: 'host:' + p.key } : target;
@@ -247,7 +249,7 @@ function recordPoint(target, norm) {
 
 /** The lanes of the video, which the page draws and the engine knows nothing of. The song's others are the engine's */
 function tick() {
-  const list = lanes().filter(l => l && l.on && /^vid\.(?!synth\.)/.test(String(l.target?.param)));
+  const list = lanes().filter(l => l && l.on && /^vid\.(?:hue|bright)$/i.test(String(l.target?.param)));
   if (!list.length || !AA.sdk) return;
   const bar = currentBar();
   if (bar < 0) { state.lastTickBar = -1; return; }

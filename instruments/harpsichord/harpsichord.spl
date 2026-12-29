@@ -1,0 +1,63 @@
+fit keyboard harpsichord low=31
+frame case of=walnut width=.80 depth=1.97 height=.22 wall=.013
+frame stand after case of=beech width=.694 depth=1.48 height=.612 wall=.026
+plate board after case width=.77 length=1.61 wall=.004
+soundhole rose after board x=-.178 z=.357 length=.085 width=.085
+keyboardmanual manual after case y=.69 z=.811 spacing=.022
+bank key keys after manual count=56 width=.0215 length=.14
+bank pick jacks after keys count=56 of=celluloid width=.009 height=.004 wall=.0006
+bank string wires after jacks count=56 of=brass length=1.48 endLength=.079 diameter=.00055 endDiameter=.00022
+set wires1 length=1.4032
+set wires2 length=1.3303
+set wires3 length=1.2612
+set wires4 length=1.1957
+set wires5 length=1.1337
+set wires6 length=1.0748
+set wires7 length=1.0190
+set wires8 length=0.9661
+set wires9 length=0.9159
+set wires10 length=0.8684
+set wires11 length=0.8233
+set wires12 length=0.7805
+set wires13 length=0.7400
+set wires14 length=0.7016
+set wires15 length=0.6651
+set wires16 length=0.6306
+set wires17 length=0.5979
+set wires18 length=0.5668
+set wires19 length=0.5374
+set wires20 length=0.5095
+set wires21 length=0.4830
+set wires22 length=0.4580
+set wires23 length=0.4342
+set wires24 length=0.4116
+set wires25 length=0.3903
+set wires26 length=0.3700
+set wires27 length=0.3508
+set wires28 length=0.3326
+set wires29 length=0.3153
+set wires30 length=0.2989
+set wires31 length=0.2834
+set wires32 length=0.2687
+set wires33 length=0.2547
+set wires34 length=0.2415
+set wires35 length=0.2290
+set wires36 length=0.2171
+set wires37 length=0.2058
+set wires38 length=0.1951
+set wires39 length=0.1850
+set wires40 length=0.1754
+set wires41 length=0.1663
+set wires42 length=0.1577
+set wires43 length=0.1495
+set wires44 length=0.1417
+set wires45 length=0.1343
+set wires46 length=0.1274
+set wires47 length=0.1208
+set wires48 length=0.1145
+set wires49 length=0.1085
+set wires50 length=0.1029
+set wires51 length=0.0976
+set wires52 length=0.0925
+set wires53 length=0.0877
+set wires54 length=0.0831

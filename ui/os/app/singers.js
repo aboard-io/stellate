@@ -21,7 +21,7 @@ const T = (/** @type {number} */ t, /** @type {(string | number)[]} */ ...more) 
 
 /** the operator of a track that sings, and where it is @param {Track | undefined} tr @returns {{ o: any, i: number, one: boolean } | null} */
 const singer = tr => {
-  const ops = tr?.patch?.ops || [], her = M.singerOf(tr?.patch), i = her ? ops.indexOf(her) : ops.findIndex((/** @type {any} */ o) => o?.type === 'VOICE');
+  const ops = M.layers(tr?.patch), her = M.singerOf(tr?.patch), i = her ? ops.indexOf(her) : ops.findIndex((/** @type {any} */ o) => o?.type === 'VOICE');
   return i < 0 ? null : { o: ops[i], i, one: !!her }; // (one: THE SINGER, whose group shares the notes of a chord)
 };
 const chords = (/** @type {Track} */ tr) => tr.patterns.reduce((n, p) => Math.max(n, ...W.onsets(p).map(g => g.length)), 0);

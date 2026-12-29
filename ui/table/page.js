@@ -272,7 +272,7 @@ function mount(el, host) {
         moduleAt(sl,q,true);
         says(xy,q.label+' '+root.S88RoomHand.shown(q));
         hands_.linger();
-      } else held_[0].adjust(q,delta,xy);
+      } else panels.adjust(q,delta,xy);
     },
     onLook: flyLook, zoom,
     onModal: modal => tray?.paint(table(), modal),
@@ -283,6 +283,11 @@ function mount(el, host) {
     deselect: () => choose('', true),
   }) : null;
   if (stand && hud) stand.lift(sl => hud.liftOf(sl));
+  const session = root.S88RoomSession ? root.S88RoomSession.make({
+    stage: box, run, host,
+    onFocusSlot: sl => { choose('g' + sl); flyLook({ slot: sl }); },
+    chosenSlot: () => chosen()?.slot ?? -1,
+  }) : null;
 
   // ---- Live note playing on instruments directly in the room
   const down = new Map();
@@ -509,6 +514,7 @@ function mount(el, host) {
   const offer = xy => {
     const got = room.pick(xy[0], xy[1], 6), tape = got && parts.mine(got.id) ? taped()?.slot : null;
     const slot = tape ?? (got?.id[0] === 'g' ? +got.id.slice(1) : -1);
+    if (panels?.over(xy,'looper')) return;
     if (slot < 0) { hud?.addAt(xy); return; }
     choose('g' + slot);
     hud?.openRing(slot);
@@ -585,6 +591,7 @@ function mount(el, host) {
     let did = true;
     if (parts.key(ev)) { ev.preventDefault(); ev.stopPropagation(); return; }
     if (ev.key === '0' || ev.key === 'Home') whole();
+    else if (ev.key === 's' && !ev.ctrlKey && !ev.metaKey) session?.toggle();
     else if (ev.key === 'b') back();
     else if (ev.key === '+' || ev.key === '=' || ev.key === '-') room.zoom(room.state.w / 2, room.state.h / 2, ev.key === '-' ? 1 / 1.4 : 1.4);
     else if (ev.key === ',' || ev.key === '.') { const next = l[(l.indexOf(sel) + (ev.key === '.' ? 1 : -1) + l.length) % l.length]; choose(next); if (next[0] === 'g') hud?.openRing(+next.slice(1)); }
@@ -607,7 +614,8 @@ function mount(el, host) {
 
   // ---- Paint & frame loop (sleeps when nothing moves)
   const PREVIEW = T.state(T.START[0]);
-  const bare = s => { const t = s && taped(); return t ? { ...t.tape, light: s.light } : { things: [], heads: [], way: [], light: s ? s.light : 80 }; };
+  const bare = s => { const t = s && taped(); const looks = { light: s ? s.light : 80, style: s?.style };
+    return t ? { ...t.tape, ...looks } : { things: [], heads: [], way: [], ...looks }; };
   const key = () => JSON.stringify([track(), M.song.tracks[track()]?.host?.state || 0, M.song.tracks.map(t => [t.name, t.stands, t.host?.id === 'stand' && t.host]), M.song.key, M.song.scale, taped() ? { ...M.song.tapeTable, tape: 0 } : 0, parts.stamp()]);
   const follow = () => { const s = table(); if (room && s) { stand.table(s); room.table(bare(s)); } };
 
@@ -630,6 +638,7 @@ function mount(el, host) {
     if (s && !all().includes(sel)) { sel = ''; if (room) room.select(''); hud?.closeRing(); }
     if (nearTo >= 0 && !(s && T.at(s, nearTo))) { nearTo = -1; inner = []; if (room) room.all(true); }
     tray?.paint(s, Boolean(hud?.isModal?.()));
+    session?.paint();
     if (room) {
       room.pads(16, 56, 16, 16);
       room.table(bare(s));
@@ -643,11 +652,11 @@ function mount(el, host) {
   const turns = () => { const n = A.tapeNow(); return !!taped() && (n?.state === 'REC' || (n?.state === 'PLAY' && Math.abs(n.speed || 0) > 1e-3)); };
   const stirs = (n, ms, hudBusy) => {
     const v = room.state.view, g = room.state.goal, w = canvas.clientWidth + ' ' + canvas.clientHeight + ' ' + root.devicePixelRatio;
-    const is = [A.U?.track,A.U?.mix?.sel?.g,A.U?.mix?.sel?.pad,A.U?.mix?.ab?.cur,M.monoMonitor,M.pdc,v.x, v.y, v.d, v.h, v.lens, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
+    const is = [M.looper?.inputMissing,M.looper?.sel,A.U?.track,A.U?.mix?.sel?.g,A.U?.mix?.sel?.pad,A.U?.mix?.ab?.cur,M.monoMonitor,M.pdc,v.x, v.y, v.d, v.h, v.lens, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
     let moves = is !== last || !!grip || tray.busy() || !!hand || stand.waits || stand.assembling?.() || A.playing() || turns() || hudBusy;
     last = is;
     if (n !== heard) { const now = n && JSON.stringify([Object.values(n.things || {}).map(l => l.map(q => Math.round(q * 200))), n.loose, n.bodies]); if (now !== told) moves = true; told = now; heard = n; }
-    if (stand && room.state.guests?.optics?.some(o => o.kind === 'monitor')) { const v = root.S88VideoPlay.revision; if (arrived !== v) { arrived = v; moves = true; } }
+    if (stand && (room.state.guests?.video || room.state.guests?.optics?.some(o => o.kind === 'monitor'))) { const v = root.S88VideoPlay?.revision; if (arrived !== v) { arrived = v; moves = true; } }
     if (moves) stirred = ms;
     return ms - stirred < 2000;
   };
@@ -672,11 +681,14 @@ function mount(el, host) {
     if (!box.isConnected) { stop(); return; }
     wants = root.requestAnimationFrame(frame);
     if (document.hidden) return;
-    if (M.song !== was) { if (table()?.things.some(t=>t.seq)) last=''; was = M.song; stirred = ms; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } }
+    if (M.song !== was) { if (table()?.things.some(t=>t.seq || t.kind==='looper')) last=''; was = M.song; stirred = ms; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } }
     if (!room || !inView || root.S88VideoPanel?.shown() || root.S88BenchPanel?.shown()) return;
     const secs = ms / 1000, dt = clamp(secs - t0, 0, 0.1); t0 = secs;
     const s = table(), n = M.status?.tabletop;
-    if (opens && s) {
+    if (opens?.players && s) {
+      // (the song's players fill the picture, and the desk is one press of Whole room away)
+      if (room.state.shown && !stand.assembling?.()) { const { players } = opens; opens = false; if (!hud?.isModal?.() && players.length > 1) room.go(players); }
+    } else if (opens && s) {
       const sl = opens.nearSlot ?? onlyOne();
       if (s.things.some(t => stand.look(t.kind)?.overview) && opens.nearSlot == null) {
         if (room.state.shown && !stand.assembling?.()) { opens = false; if (!hud?.isModal?.()) room.overview(); }
@@ -689,6 +701,7 @@ function mount(el, host) {
     stand.now(s ? n : null, secs, dt, calm.matches);
     pins(s); piano?.follow(); parts.frame(ms);
     const hudBusy = hud ? hud.step(dt, ms) : false;
+    if (session?.isOpen()) session.paint();
     if (!stirs(n, ms, hudBusy)) return;
     room.draw(secs);
   };
@@ -698,11 +711,12 @@ function mount(el, host) {
     off() {
       root.removeEventListener?.('keydown', onWindowKey);
       watching.disconnect();
+      root.S88PictureBay?.close();
       root.S88VideoPanel?.close(); root.S88BenchPanel?.close();
       desk?.laid.clear(); desk?.focus.clear();
       live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked);
       clearTimeout(said); clearTimeout(lingers);
-      hud?.off(); tray?.off();
+      hud?.off(); tray?.off(); session?.off();
       if (room) held_.forEach(q => q.off());
       for (const [n] of down) press(n, false);
       P.closeMenu(); P.dragging = false; parts.off();
@@ -731,6 +745,7 @@ function mount(el, host) {
   };
 
   root.S88Rooms?.stand({
+    bare: true, // (opened by its name alone it has work to do: the song's players take their places)
     view: () => {
       const preset = (table() && (pieceHere(begun) ? begun : T.START.find(p => p.id === begun && like(p))?.id)) || '';
       const plateSlot = hud?.openPlates?.().at(-1);
@@ -758,11 +773,22 @@ function mount(el, host) {
             }
           }
         }
+      } else if (wantPlate == null && C.when('stand.all', {})) {
+        // Seat every unseated playable track of the song when entering the Room.
+        run('stand.all', {});
+        if (room) { follow(); room.state.shown = false; room.all(true); opens = { players: M.song.tracks.map((_, t) => A.standOf(t)).filter(Boolean).map(q => 'g' + q.slot) }; }
       } else if (!table() && hud && !A.roomUi?.menu?.open) {
-        // Only an empty room with nothing named in the address opens the flight case.
+        // Nobody can be seated: say why if the song has players, and open the flight case either way.
+        if (M.song.tracks.some(tr => tr.patterns.some(p => p.notes.length))) host?.toast?.(C.whyNot('stand.all', {}));
         run('room.menu', { open: true, section: 'rooms' });
       }
       if (wantPlate != null && table() && T.at(table(), wantPlate)) hud?.openPlate(wantPlate);
+      else if (!v && table()) {
+        // Preserve the selected track's standing thing when switching into the Room.
+        const st = host?.selectedTrack?.() ?? A.U?.track;
+        const sl = st != null ? A.standOf?.(st)?.slot : null;
+        if (sl != null && T.at(table(), sl)) choose('g' + sl, true);
+      }
     },
   });
 }

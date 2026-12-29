@@ -157,7 +157,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i) {
     int slots[4] = { 0, 1, 2, 3 }, nSlots = 4;
     for (int j = 0; j < n; ++j) {
         if (!PLAIN) s88SetBlockSampleIdx(i + j);
-        const float at = float(j + 1) / float(n);
+        const float at = float(v.bowAt + j + 1) / float(blk.bowStep ? CTL : n);
         float L = 0, R = 0;
         int auxed = 0;          // (this sample: the outputs with something of their own)
         float ax[2 * auxOuts];

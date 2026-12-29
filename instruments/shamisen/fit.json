@@ -1,0 +1,25 @@
+{
+  "strings": [
+    {
+      "of": "gut",
+      "diameter": 0.00105,
+      "length": 0.79
+    },
+    {
+      "of": "gut",
+      "diameter": 0.00074,
+      "length": 0.79
+    },
+    {
+      "of": "gut",
+      "diameter": 0.00052,
+      "length": 0.79
+    }
+  ],
+  "player": "maple",
+  "at": 0.095,
+  "skinOf": "calfskin",
+  "skinWall": 0.00045,
+  "tension": 1,
+  "radius": 0.0925
+}

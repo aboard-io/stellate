@@ -1,4 +1,5 @@
 #include "Mix.h"
+#include "Kinds.h"
 #include "FilterLib.h"
 #include <algorithm>
 #include <cmath>
@@ -123,9 +124,20 @@ void TrackTrim::reset() {
     }
 }
 
+bool stringPatch(const Patch& p) {
+    bool any = false;
+    for (const Op& o : p.ops) {
+        if (o.type == OP_OFF) continue;
+        if (o.type != OP_PHYS || kind::woodOf(o.wave) < 0) return false;
+        any = true;
+    }
+    return any;
+}
+
 void TrackTrim::process(const Song& S, float* const* L, float* const* R, const float* gain, const float* drive, const float* res, int n, MixStatus& st,
                         const int* snd) {
     const int nt = std::clamp(S.nTracks, 0, numTracks);
+    bool strings[numTracks] = {};
     // the tracks' roles, their compensation and whether they sound at all this block
     for (int t = 0; t < nt; ++t) {
         const Track& tr = S.tracks[size_t(t)];
@@ -134,6 +146,7 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
         // the preset's trim (patch.gain, the leveller's) and the drive/resonance compensation
         float cdb = 0;
         const int pg = snd != nullptr ? snd[t] : 0;
+        strings[t] = tr.mode != MODE_DRUMS && stringPatch(tr.sound(pg));
         if (tr.mode == MODE_DRUMS) {
             const auto& kit = tr.kitOf(pg);
             for (const Patch& P : kit) cdb += P.gain + (S.mix.comp ? loudnessCompDb(P.filter, P.drive, P.res, P.filter2, P.res2) : 0.f);
@@ -188,6 +201,18 @@ void TrackTrim::process(const Song& S, float* const* L, float* const* R, const f
                 if (s.slow[b] < 1e-12f) s.slow[b] = 0;
             }
             // the trim and compensation, glided
+            // A quiet release can share a block with a landing. Never
+            // let the length or peak of that block set the string trim.
+            if (strings[t]) {
+                for (int i = i0; i < i0 + m; ++i) {
+                    const float d = s.compTarget - s.comp;
+                    const float next = s.comp + d * (compK / PIECE);
+                    s.comp = next == s.comp ? s.compTarget : next;
+                    L[t][i] *= s.comp;
+                    R[t][i] *= s.comp;
+                }
+                continue;
+            }
             const float c0 = s.comp;
             if (s.quiet) s.comp = s.compTarget; // nothing sounds: it can jump
             else s.comp += (s.compTarget - s.comp) * compK * scale;

@@ -40,7 +40,7 @@ const ask = (key, keep, call, ok, local) => {
 };
 W.ver = () => ver;
 W.lang = tr => tr && tr.lang && W.LANGS.includes(tr.lang) ? tr.lang : 'EN';
-W.sings = tr => !!tr && tr.mode !== 3 && !!tr.patch && (tr.patch.ops || []).some((/** @type {Operator} */ o) => o && o.type === 'VOICE');
+W.sings = tr => !!tr && tr.mode !== 3 && !!tr.patch && M.layers(tr.patch).some((/** @type {Operator} */ o) => o && o.type === 'VOICE');
 W.text = n => n && n.ph ? '/' + n.ph + '/' : (n && n.w) || '';
 // the kind a note's text is: 0 sings, 1 carries the vowel on, 2 a breath
 W.kindOf = n => n.ph ? 0 : n.w === '_' ? 2 : !n.w || n.w === '-' ? 1 : 0;
@@ -198,7 +198,8 @@ const tune = (s, k, t, lines, seed) => {
   const r = () => (q = (q * 1664525 + 1013904223) >>> 0) / 4294967296;
   const tr = s.tracks[t], div = [2, 1, 0.5, 4 / 3, 2 / 3][tr.div ?? 1], bars = s.sections[k].bars, all = Math.min(256, bars * 16 / div), beat = 4 / div;
   const sung = tr.patterns.flatMap(p => p.notes.map(n => n.n)).sort((a, b) => a - b), her = M.singerOf(tr.patch);
-  const home = sung[sung.length >> 1] ?? (her && M.singsLow(her) ? 55 : 67), room = all / lines.length;
+  const voice = her && M.SINGERS[M.singerId(her)];
+  const home = sung[sung.length >> 1] ?? (voice ? Math.round((voice.low + voice.high) / 2) : 67), room = all / lines.length;
   r(); r();
   let n = home, dir = r() < 0.5 ? 1 : -1;
   /** @type {Note[]} */ const out = [];
@@ -358,7 +359,7 @@ C.defs('notes', [
   { id: 'words.unpron', args: { word: 'str' }, label: 'AS THE DICTIONARY HAS IT', icon: 'init', when: (c, a) => !!(c.s.pron && c.s.pron[a.word] != null), tip: 'This word goes back to how the dictionary says it',
     gen: c => { const k = Object.keys(c.s.pron || {}); return k.length ? { word: k[0] } : null; }, needs: () => ['words.pron', { word: 'read', value: 'R IY1 D' }],
     run: (c, a) => Object.keys(/** @type {Record<string, string>} */ (c.s.pron)).length === 1 ? [O.set(['pron'], undefined)] : [O.set(['pron', a.word], undefined)] },
-  { id: 'track.lang', args: {}, label: 'LANGUAGE', short: 'LANGUAGE', noIcon: 'a choice', requires: ['!drum'], tip: 'The language its words are in: English, church Latin or Japanese',
+  { id: 'track.lang', args: {}, label: 'LANGUAGE', short: 'LANGUAGE', noIcon: 'a choice', requires: ['!drum'], tip: 'Choose the language used to pronounce the words',
     value: { path: c => ['tracks', c.t, 'lang'], show: v => Math.max(0, W.LANGS.indexOf(v || 'EN')), unshow: i => W.LANGS[i] || 'EN', choices: () => W.LANG_NAMES }, gen: (c, r) => ({ value: W.LANGS[rnd(r, W.LANGS.length)] }) },
   { id: 'track.wordsFrom', args: {}, label: 'SAME WORDS AS', short: 'WORDS', noIcon: 'a choice', requires: ['!drum'], tip: "Sing another track's words, each note the syllable sounding as it starts",
     // (its value is the choice's place, as vid.from's and vid.karaFrom's: 0 its own, then track + 1; a choice of itself

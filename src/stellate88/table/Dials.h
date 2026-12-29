@@ -5,6 +5,18 @@
 namespace s88 {
 namespace tabletop {
 namespace dials {
+struct accordion {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct agogo {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct airbed {
     enum { TAUT, LOAD, PUMP, STROKE, HOLD, VOICE, GULP, BEND, JOIN, LEAK, MARBLES, PLUG, NOISE };
     static constexpr Dial LIST[] = {
@@ -23,6 +35,12 @@ struct airbed {
         { "NOISE", LINEAR, 0.f, 100.f, 25.f },
     };
 };
+struct alto_sax {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct anvil {
     enum { EVERY, AT, HIGH, WEIGHT, REACH, LOOSE, NOISE, THREES, WAITS };
     static constexpr Dial LIST[] = {
@@ -35,6 +53,12 @@ struct anvil {
         { "NOISE", LINEAR, 0.f, 100.f, 55.f },
         { "THREES", SWITCH, 0.f, 1.f, 0.f },
         { "WAITS", SWITCH, 0.f, 1.f, 0.f },
+    };
+};
+struct applause_hands {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct automaton {
@@ -74,6 +98,12 @@ struct baffle {
         { "LOSS", LINEAR, 0.f, 100.f, 80.f },
     };
 };
+struct bagpipe {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct bagpipe_trumpet {
     enum { BREATH, LIPS, FIRST, SECOND, THIRD, LENGTH, LOUD };
     static constexpr Dial LIST[] = {
@@ -98,6 +128,18 @@ struct ball {
         { "HARD", LINEAR, 0.f, 100.f, 45.f },
     };
 };
+struct bandoneon {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct banjo {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct baritone {
     enum { LEVEL, CHEST, WEAR };
     static constexpr Dial LIST[] = {
@@ -106,7 +148,49 @@ struct baritone {
         { "WEAR", LINEAR, 0.f, 100.f, 50.f },
     };
 };
+struct baritone_sax {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct bass_clarinet {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct bass_viol {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct bassoon {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct bird {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct blast_barrel {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct blown_bottle {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct bongo {
     enum { LOUD };
     static constexpr Dial LIST[] = {
         { "LOUD", EXP, 0.25f, 4.f, 50.f },
@@ -136,6 +220,18 @@ struct bow {
         { "TUNE", CHOICE, 0.f, 3.f, 0.f },
         { "SPEED", LINEAR, 10.f, 100.f, 50.f },
         { "PRESS", LINEAR, 0.f, 100.f, 50.f },
+    };
+};
+struct bowed_cello {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct breath_mouth {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct cam {
@@ -224,6 +320,12 @@ struct clarinet {
         { "HEARS", LINEAR, 0.f, 100.f, 50.f },
     };
 };
+struct clav {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct clavinet {
     enum { SOFT, MEDIUM, TREBLE, BRILLIANT, BOTH, OTHER, MUTE, TIP, YARN, HEARS, KNOCK, LOUD };
     static constexpr Dial LIST[] = {
@@ -248,6 +350,14 @@ struct closed_hat {
         { "HARD", LINEAR, 0.f, 2.f, 50.f },
     };
 };
+struct cloth {
+    enum { SIZE, RISE, LEAN };
+    static constexpr Dial LIST[] = {
+        { "SIZE", LINEAR, 10.f, 340.f, 42.f },
+        { "RISE", LINEAR, 14.f, 220.f, 40.f },
+        { "LEAN", LINEAR, -45.f, 45.f, 50.f },
+    };
+};
 struct cog {
     enum { COUNT };
     static constexpr Dial LIST[] = {
@@ -270,6 +380,31 @@ struct comb {
         { "HAMMER", SWITCH, 0.f, 1.f, 100.f },
     };
 };
+struct concert_vibraphone {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct conch {
+    enum { LOUD, TURN };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+        { "TURN", LINEAR, -180.f, 180.f, 50.f },
+    };
+};
+struct conga {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct contrabassoon {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct cornett {
     enum { BREATH, LIPS, LOUD };
     static constexpr Dial LIST[] = {
@@ -278,11 +413,66 @@ struct cornett {
         { "LOUD", EXP, 0.4f, 3.6f, 50.f },
     };
 };
+struct cowbell {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct crash {
     enum { LOUD, HARD };
     static constexpr Dial LIST[] = {
         { "LOUD", EXP, 0.25f, 4.f, 50.f },
         { "HARD", LINEAR, 0.f, 2.f, 50.f },
+    };
+};
+struct crotales {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct dhol {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct double_bass {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct dulcimer {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct electric_grand {
+    enum { LOUD, LATCH };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+        { "LATCH", LINEAR, 0.f, 1.f, 0.f },
+    };
+};
+struct electric_guitar {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct english_horn {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct erhu {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct fan {
@@ -296,6 +486,18 @@ struct fan {
         { "WEIGHT", EXP, 0.05f, 8.f, 40.f },
         { "AIR", LINEAR, 0.f, 100.f, 15.f },
         { "KEYS", SWITCH, 0.f, 1.f, 0.f },
+    };
+};
+struct fiddle {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct finger_bass {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct fingers {
@@ -356,6 +558,18 @@ struct foot {
         { "HEAD", CHOICE, 0.f, 100.f, 0.f },
     };
 };
+struct fret_hand {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct fretless_bass {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct geneva {
     enum { COUNT, PINS, ONE, TWO, THREE, FOUR, FIVE, SIX, OCTAVE, MADE, HARD, RING, LEVEL, HAMMER };
     static constexpr Dial LIST[] = {
@@ -393,6 +607,12 @@ struct glasswheel {
         { "THICK", LINEAR, 0.3f, 2.f, 45.f },
     };
 };
+struct glockenspiel {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct gong {
     enum { UP, HAND, STROKES, DEGREE, OCTAVE, PLACE, HARD, RING, LEVEL };
     static constexpr Dial LIST[] = {
@@ -405,6 +625,12 @@ struct gong {
         { "HARD", LINEAR, 0.f, 100.f, 48.f },
         { "RING", LINEAR, 0.f, 100.f, 60.f },
         { "LEVEL", LINEAR, 0.f, 100.f, 80.f },
+    };
+};
+struct gong_ageng {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct guitar {
@@ -421,6 +647,18 @@ struct guitar {
         { "PEG5", LINEAR, -12.f, 2.f, 85.71f },
         { "PEG6", LINEAR, -12.f, 2.f, 85.71f },
         { "LOUD", EXP, 0.4f, 6.4f, 50.f },
+    };
+};
+struct harmonica {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct harmonium {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct harp {
@@ -443,6 +681,18 @@ struct harp {
         { "TAPE", LINEAR, 0.f, 60.f, 40.f },
         { "WOOD", LINEAR, 0.f, 100.f, 65.f },
         { "HEARS", LINEAR, 0.f, 100.f, 50.f },
+    };
+};
+struct harpsichord {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct helicopter {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct horn {
@@ -491,6 +741,18 @@ struct kaleidoscope {
         { "LENGTH", LINEAR, 17.f, 30.f, 62.f },
     };
 };
+struct kalimba {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct kendang {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct kettle {
     enum { LEVEL, CHEST, WEAR };
     static constexpr Dial LIST[] = {
@@ -511,6 +773,12 @@ struct kick {
         { "LUG", LINEAR, 0.f, 100.f, 0.f },
         { "RING", LINEAR, 0.f, 100.f, 50.f },
         { "LOUD", EXP, 0.2f, 3.2f, 50.f },
+    };
+};
+struct koto {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct lens {
@@ -546,6 +814,12 @@ struct mallets {
         { "WORN", LINEAR, 0.f, 100.f, 10.f },
         { "NOISE", LINEAR, 0.f, 100.f, 30.f },
         { "HAMMER", SWITCH, 0.f, 1.f, 100.f },
+    };
+};
+struct mandolin {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct marbles {
@@ -603,6 +877,25 @@ struct monitor {
         { "HOLD", LINEAR, 0.f, 100.f, 50.f },
     };
 };
+struct mridangam {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct music_box {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct muted_trumpet {
+    enum { LOUD, PULL };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+        { "PULL", LINEAR, 0.f, 1.f, 0.f },
+    };
+};
 struct needleplate {
     enum { COUNT, TIMES, SECOND, SLIP, WIDE, DEEP, LEVEL };
     static constexpr Dial LIST[] = {
@@ -615,7 +908,19 @@ struct needleplate {
         { "LEVEL", LINEAR, 0.f, 100.f, 80.f },
     };
 };
+struct nylon_guitar {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct oboe {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct ocarina {
     enum { LOUD };
     static constexpr Dial LIST[] = {
         { "LOUD", EXP, 0.25f, 4.f, 50.f },
@@ -634,6 +939,18 @@ struct open_piano {
         { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
+struct orchestra_box {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct oud {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct overdriven_guitar {
     enum { LOUD };
     static constexpr Dial LIST[] = {
@@ -644,6 +961,12 @@ struct paired_disc {
     enum { LOUD };
     static constexpr Dial LIST[] = {
         { "LOUD", EXP, 0.25f, 4.f, 0.f },
+    };
+};
+struct pan_pipes {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct pane {
@@ -665,6 +988,12 @@ struct paper {
         { "FAR", EXP, 1.f, 60.f, 25.f },
         { "TEARS", LINEAR, 0.f, 100.f, 20.f },
         { "HEARS", LINEAR, 0.f, 100.f, 60.f },
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct pedal_harp {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
         { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
@@ -713,6 +1042,12 @@ struct piano {
         { "CASTORS", LINEAR, 0.f, 8.f, 0.f },
     };
 };
+struct piccolo {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct picks {
     enum { WEAR, WORN, NOISE, TUNE, HARD };
     static constexpr Dial LIST[] = {
@@ -721,6 +1056,12 @@ struct picks {
         { "NOISE", LINEAR, 0.f, 100.f, 35.f },
         { "TUNE", CHOICE, 0.f, 2.f, 0.f },
         { "HARD", LINEAR, 5.f, 100.f, 50.f },
+    };
+};
+struct pipe_organ {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct pipes {
@@ -765,6 +1106,17 @@ struct prism {
         { "SPREAD", LINEAR, 0.f, 100.f, 48.f },
     };
 };
+struct projector {
+    enum { HIGH, PAN, TILT, SIZE, FOCUS, POWER };
+    static constexpr Dial LIST[] = {
+        { "HIGH", LINEAR, 15.f, 215.f, 40.f },
+        { "PAN", LINEAR, -180.f, 180.f, 50.f },
+        { "TILT", LINEAR, -80.f, 80.f, 50.f },
+        { "SIZE", LINEAR, 10.f, 105.f, 35.f },
+        { "FOCUS", LINEAR, 10.f, 1000.f, 24.f },
+        { "POWER", LINEAR, 0.f, 100.f, 73.f },
+    };
+};
 struct quills {
     enum { DOWN, PLACE, SPEED, GEAR, QUILLS, FIRST, SECOND, OCTAVE, KEYS, HARD, RING, LEVEL };
     static constexpr Dial LIST[] = {
@@ -786,6 +1138,18 @@ struct rack {
     enum { STRIP };
     static constexpr Dial LIST[] = {
         { "STRIP", LINEAR, 0.f, 24.f, 0.f },
+    };
+};
+struct recorder {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct reed_piano {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct robot {
@@ -812,6 +1176,18 @@ struct room_snare {
     static constexpr Dial LIST[] = {
         { "LOUD", EXP, 0.25f, 4.f, 50.f },
         { "HARD", LINEAR, 0.f, 2.f, 50.f },
+    };
+};
+struct sarangi {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct saron {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct saxophone {
@@ -844,13 +1220,35 @@ struct scope {
     };
 };
 struct screen {
-    enum { SHOWS, HEAD, SIZE, RISE, LEAN };
+    enum { SHOWS, HEAD, SIZE, RISE, LEAN, BRIGHT, CONTRAST, COLOR, HOLD };
     static constexpr Dial LIST[] = {
         { "SHOWS", CHOICE, 0.f, 64.f, 0.f },
         { "HEAD", CHOICE, 0.f, 4.f, 0.f },
-        { "SIZE", LINEAR, 20.f, 160.f, 17.f },
+        { "SIZE", LINEAR, 10.f, 340.f, 11.f },
         { "RISE", LINEAR, 14.f, 180.f, 12.f },
         { "LEAN", LINEAR, -45.f, 45.f, 50.f },
+        { "BRIGHT", LINEAR, 0.f, 100.f, 50.f },
+        { "CONTRAST", LINEAR, 0.f, 100.f, 50.f },
+        { "COLOR", LINEAR, 0.f, 100.f, 50.f },
+        { "HOLD", LINEAR, 0.f, 100.f, 50.f },
+    };
+};
+struct shakuhachi {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct shamisen {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct shehnai {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct singer {
@@ -874,6 +1272,12 @@ struct singwheel {
         { "RING", LINEAR, 0.f, 100.f, 50.f },
         { "LEVEL", LINEAR, 0.f, 100.f, 74.f },
         { "TOUCHES", SWITCH, 0.f, 1.f, 100.f },
+    };
+};
+struct sitar {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct slide {
@@ -901,6 +1305,12 @@ struct snare {
         { "RING", LINEAR, 0.f, 100.f, 50.f },
         { "HEARS", LINEAR, 0.f, 100.f, 100.f },
         { "LOUD", EXP, 0.2f, 3.2f, 50.f },
+    };
+};
+struct soprano_sax {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct speaker {
@@ -933,6 +1343,12 @@ struct steel_marimba {
         { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
+struct steel_pan {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct sticks {
     enum { WEAR, WORN, NOISE, TUNE, HEIGHT, PRESS, PLACE, LEVER };
     static constexpr Dial LIST[] = {
@@ -946,16 +1362,59 @@ struct sticks {
         { "LEVER", CHOICE, 0.f, 8.f, 0.f },
     };
 };
+struct surdo {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct synth {
     enum { LEVEL };
     static constexpr Dial LIST[] = {
         { "LEVEL", LINEAR, 0.f, 100.f, 50.f },
     };
 };
+struct tabla {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct taiko {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct tambourine {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct tapper {
     enum { SPEED };
     static constexpr Dial LIST[] = {
         { "SPEED", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct telephone {
+    enum { LOUD, HANDSET };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+        { "HANDSET", LINEAR, 0.f, 1.f, 0.f },
+    };
+};
+struct tenor_sax {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct tenor_trombone {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct the_drop {
@@ -970,6 +1429,24 @@ struct the_drop {
         { "RING", EXP, 0.5f, 20.f, 72.f },
         { "DRY", LINEAR, 0.f, 100.f, 100.f },
         { "CRASH", LINEAR, 0.f, 100.f, 70.f },
+    };
+};
+struct timbales {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct tine_piano {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct tonewheel_organ {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct tongues {
@@ -1026,6 +1503,12 @@ struct tuba {
         { "LOUD", EXP, 0.4f, 3.6f, 79.f },
     };
 };
+struct tubular_bells {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct tuner {
     enum { EVERY, TWIST, EACH, REACH, LOOSE, NOISE, THREES, WAITS };
     static constexpr Dial LIST[] = {
@@ -1037,6 +1520,30 @@ struct tuner {
         { "NOISE", LINEAR, 0.f, 100.f, 35.f },
         { "THREES", SWITCH, 0.f, 1.f, 0.f },
         { "WAITS", SWITCH, 0.f, 1.f, 0.f },
+    };
+};
+struct twelve_string {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct ukulele {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct upright_bass {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct upright_piano {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 struct vibraphone {
@@ -1073,7 +1580,19 @@ struct videosynth {
         { "BLEED", LINEAR, 0.f, 100.f, 0.f },
     };
 };
+struct viola {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
 struct violin {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct whistle {
     enum { LOUD };
     static constexpr Dial LIST[] = {
         { "LOUD", EXP, 0.25f, 4.f, 50.f },
@@ -1084,6 +1603,18 @@ struct wood_hoop_snare {
     static constexpr Dial LIST[] = {
         { "LOUD", EXP, 0.25f, 4.f, 50.f },
         { "HARD", LINEAR, 0.f, 2.f, 50.f },
+    };
+};
+struct woodblock {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
+    };
+};
+struct xylophone {
+    enum { LOUD };
+    static constexpr Dial LIST[] = {
+        { "LOUD", EXP, 0.25f, 4.f, 50.f },
     };
 };
 } // namespace dials

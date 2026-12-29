@@ -76,3 +76,34 @@ test('seat: the first cabinet leaves the instrument alone and uses the requested
   assert(!twice.ok);
   assert.equal(m.table().things.length,1);
 });
+
+const patches = JSON.parse(fs.readFileSync('ui/presets/patches.json'));
+const gmPatch = prog => m.w.S88GmTable.patch(prog, { patches });
+const seat = patch => T.stands.seats({ ...M.song, tracks:[M.newTrack(0, { mode:1, patch })] })[0].kind;
+
+test('seat: GM keeps the six original players and the other new matches', () => {
+  const { things } = JSON.parse(fs.readFileSync('ui/table/gm-room.json'));
+  const song = JSON.parse(m.blank);
+  for (const [prog,kind] of [
+    [42,'cello'], [57,'trombone'], [65,'saxophone'], [71,'clarinet'], [12,'marimba'], [40,'violin'],
+    [7,'clav'], [11,'concert-vibraphone'], [24,'nylon-guitar'], [25,'steel-guitar'],
+    [29,'overdriven-guitar'], [46,'pedal-harp'], [110,'fiddle'],
+    [35,'fretless-bass'], [2,'electric-grand'], [22,'harmonica'], [23,'bandoneon'],
+    [109,'bagpipe'], [106,'shamisen'], [79,'ocarina']
+  ]) {
+    const patch = gmPatch(prog);
+    assert.equal(things[prog],kind);
+    assert.equal(seat(patch),kind);
+    // A familiar word in the track name must not override the sounding patch.
+    song.tracks[0] = M.newTrack(0, { mode:1, name:'Flute', patch });
+    m.load(JSON.stringify(song));
+    assert.equal(m.A.standLike(0),kind);
+  }
+});
+
+test('seat: a layered program cannot claim a single sounding operator', () => {
+  assert.equal(seat(gmPatch(21)),'accordion');
+  assert.equal(seat({...gmPatch(21), name:'Custom'}),'accordion');
+  assert.equal(seat({...gmPatch(23), name:'Custom'}),'bandoneon'); // (it is known by its instrument, whatever it is called)
+  for (const k of T.THINGS) if (k.gm?.[1].includes('+')) assert(!k.sounds,k.id);
+});

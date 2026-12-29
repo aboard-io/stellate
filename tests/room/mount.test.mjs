@@ -222,7 +222,7 @@ Object.assign(w, {
   S88TableHands: { load() {}, ready: () => false, make: () => null, push: () => null },
   S88VideoPlay: { revision: 0, release() {} },
   S88VideoPanel: { shown: () => false, close() {} },
-  S88BenchPanel: { shown: () => false, close() {} },
+  S88BenchPanel: { open() {}, shown: () => false, close() {} },
   S88Hold: { start: () => true },
 });
 
@@ -1198,6 +1198,37 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   assert.equal(hud.placing(), null, 'Set down must complete placement');
   assert(A.tabletop().things.some(t => t.kind === 'synth'), 'Set down must place the drawn synth in the room');
 
+  // The phone drawer keeps the selected lab through pickup and Set down.
+  for (const file of ['mod-bar','kit/lettering','kit/display','kit/fx-shapes',
+    'kit/fx-face','kit/fx-labs']) {
+    const path = 'ui/'+file+'.js';
+    vm.runInThisContext(readFileSync(path,'utf8'),{filename:path});
+  }
+  hud.closeRing();
+  C.exec('room.menu',{open:true,section:'add',shelf:'machines'});
+  stepFrames(4);
+  const row = Tray.layout({section:'add',shelf:'machines',page:0},{w:390,h:844},T,C);
+  const cell = row.cells.find(c=>c.args.lab);
+  assert(cell?.imgPath);
+  const press = (pointerId,x,y) => {
+    const e = {pointerId,pointerType:'touch',button:0};
+    hud.onPointerDown(e,[x+10,y+10]);
+    hud.onPointerUp(e);
+    stepFrames(3);
+  };
+  press(54,row.x+cell.x,row.y+cell.y);
+  assert.equal(hud.placing()?.lab,cell.args.lab);
+  const set = hud.placing().buttons.find(b=>b.id==='place:set');
+  press(55,set.x,set.y);
+  const added = A.tabletop().things.at(-1);
+  assert.equal(added.kind,'machine');
+  assert(added.insert.endsWith('.'+cell.args.lab));
+  const bus = M.song.buses.find(b=>b.name==='Room');
+  assert.equal(bus.inserts.at(-1).type,cell.args.lab);
+  hud.closeRing();
+  w.S88Doc.undo();
+  stepFrames(3);
+
   // (b) Uniform first-press chooses & opens ring across hands: cello (wires), marimba (touch), pegwheel (holes), harp (page), tape (heads)
   resizeRoot(stageEl, 1440, 900);
   const roomObj = w.S88Table.page.room;
@@ -1205,12 +1236,16 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
 
   // Cello string pluck from afar (grip-hand.js wire): plays AND opens ring on first press!
   C.exec('room.use', { preset: 'cello-bricks' });
+  // Leave the close-up from the preceding placement before testing a far press.
+  stepFrames(2);
+  roomObj.all(true);
   stepFrames(35);
   const cello = A.tabletop().things.find(t => t.kind === 'cello');
   assert(cello, 'cello-bricks must contain a cello');
   const wires = standObj.wires(cello.slot);
   assert(wires.length > 0, 'cello must expose pluckable wires');
   const midWire = [(wires[0].xy[0] + wires[0].to[0]) * 0.5, (wires[0].xy[1] + wires[0].to[1]) * 0.5];
+  assert(midWire[0] >= 0 && midWire[0] < 1440 && midWire[1] >= 0 && midWire[1] < 900, 'cello string is in view');
   w.S88Table.page.choose('', true);
   hud.closeRing();
   canvas.dispatchEvent({ type: 'pointerdown', pointerId: 60, button: 0, pointerType: 'mouse', clientX: midWire[0], clientY: midWire[1], preventDefault() {}, stopPropagation() {} });
@@ -1448,4 +1483,4 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
 
 // Tear down cleanly
 w.S88Table.stop();
-console.log(`mount.test.mjs: OK (mounted page.js + real GL2 stub, exercised all ${thingsExercised} things & ${controlsPressed} control presses, rest->draw loop, 71/71 miniatures & Round 10-12 checks verified, 0 exceptions)`);
+console.log(`mount.test.mjs: OK (mounted page.js + real GL2 stub, exercised all ${thingsExercised} things & ${controlsPressed} control presses, rest->draw loop, all miniatures & Round 10-12 checks verified, 0 exceptions)`);

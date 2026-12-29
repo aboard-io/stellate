@@ -1475,6 +1475,30 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         for (int i = 0; i < n; ++i) reel.peak = std::max(reel.peak, std::max(std::fabs(reel.l[i]), std::fabs(reel.r[i])));
         songCtx.reel = &reel;
     }
+    // The pair hears unassigned loops like any other source. Post-fader
+    // captures finish after the Room, so delay their return by maxBlock
+    // samples even when the host splits a block at a transport boundary.
+    int deckTrack = -1;
+    if (loopMix) for (int t = 0; t < S.nTracks && deckTrack < 0; ++t)
+        for (const auto& q : S.tracks[size_t(t)].inserts)
+            if (q.on && q.tabletop && q.tabletop->deck >= 0) { deckTrack = t; break; }
+    // Loss Studio can listen to the returns with the song turned down.
+    // Keep its separate monitor path when it would also turn down the Room.
+    bool lossSolo = false;
+    if (S.lossActive)
+        for (const auto& r : S.loss) lossSolo |= r.on && r.solo && !r.bypass;
+    const bool delayReturn = deckTrack >= 0 && S.lossActive && !lossSolo && S.lossDry == 1;
+    if (delayReturn) {
+        for (int i = 0; i < n; ++i) {
+            const int j = (deckAt + i) % maxBlock;
+            loopBuf[i] += deckReturn[j];
+            loopBuf[i + maxBlock] += deckReturn[j + maxBlock];
+            deckReturn[j] = deckReturn[j + maxBlock] = 0;
+        }
+    } else if (deckAt) {
+        std::fill(deckReturn.begin(), deckReturn.end(), 0.f);
+        deckAt = 0;
+    }
     songCtx.tracks=strikes;
     songCtx.trackCount=S.nTracks;
     songCtx.pos16 = clk.pos16; songCtx.inc16 = clk.inc16; songCtx.bpm = bpmSong; songCtx.running = playing;
@@ -1593,6 +1617,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         if (poison == -2 - t) { aL[t][0] = std::numeric_limits<float>::quiet_NaN(); poison = -1; } // (tests: testPoison)
         if (tr.phase) for (int i = 0; i < n; ++i) { aL[t][i] = -aL[t][i]; aR[t][i] = -aR[t][i]; } // (the polarity, at the input)
         FxCtx tctx = songCtx; // (the track's: its newest note, its tuning)
+        if (t == deckTrack) {
+            tctx.loopsL = loopBuf.data();
+            tctx.loopsR = tctx.loopsL + maxBlock;
+        }
         tctx.struck = &rt.struck;
         if (!tr.words.empty() && std::any_of(tr.inserts.begin(), tr.inserts.end(), [](const auto& i) { return bool(i.tabletop); }))
             tctx.lyrics = lyrics(t);
@@ -2115,6 +2143,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         else ++q;
     }
     if (!tableOn) for (int i = 0; i < n; ++i) { mainL[i] += tableOut[size_t(i)]; mainR[i] += tableOut[size_t(maxBlock + i)]; }
+    if (deckTrack >= 0) loopMix = false;
     if (loopMix && pdc.on) if (PdcLine* l = pdcLoop.get()) l->run(loopBuf.data(), loopBuf.data() + maxBlock, n, pdc.total); // (PDC: the loops in time with the tracks)
     if (loopMix) { const float* lL = loopBuf.data(); const float* lR = lL + maxBlock; for (int i = 0; i < n; ++i) { mainL[i] += lL[i]; mainR[i] += lR[i]; } } // (the loops through no track)
     if (S.lossActive) {
@@ -2126,14 +2155,13 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         // Track taps are finished. Reuse their scratch space for the wet sum.
         std::fill_n(tap, n, 0.f);
         std::fill_n(tap + maxBlock, n, 0.f);
-        bool solo = false, audible = false;
-        for (const auto& r : S.loss) solo |= r.on && r.solo && !r.bypass;
-        lossReturn.monitor(mainL, mainR, n, sr, solo ? 0.f : S.lossDry);
+        bool audible = false;
+        lossReturn.monitor(mainL, mainR, n, sr, lossSolo ? 0.f : S.lossDry);
         for (int k = 0; k < numLoops; ++k) {
             const auto& r = S.loss[k];
             auto& bus = c.bus[k];
             bus.active = r.on; bus.monitor = r.monitor;
-            bus.silent = r.bypass || (solo && !r.solo);
+            bus.silent = r.bypass || (lossSolo && !r.solo);
             bus.copy = { r.copyMode, r.hz, r.bits, r.linear, r.medium, r.tape, r.room, r.listen, r.motion, r.film, r.disc };
             bus.grid = r.grid; bus.length = r.length;
             bus.left = lossBuf.data() + 2 * k * maxBlock;
@@ -2149,7 +2177,13 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         for (int k = 0; k < numLoops; ++k) // (the generation copied in this block, through the loop's inserts)
             if (S.loss[k].on && S.loss[k].inserts.size() > 0)
                 lossChain[k].run(looper.memory(k), looper.loop(k), S.loss[k].inserts, S, songCtx, sr, hash32(S.seed, uint32_t(200 + k), 0x1A5u));
-        lossReturn.mix(tap, tap + maxBlock, mainL, mainR, n, sr);
+        if (delayReturn) {
+            const int at = deckAt % maxBlock, first = std::min(n, maxBlock - at);
+            float* l = deckReturn.data();
+            lossReturn.mix(tap, tap + maxBlock, l + at, l + maxBlock + at, first, sr);
+            if (first < n) lossReturn.mix(tap + first, tap + maxBlock + first, l, l + maxBlock, n - first, sr);
+            deckAt = at + n;
+        } else lossReturn.mix(tap, tap + maxBlock, mainL, mainR, n, sr);
     } else lossReturn.reset();
     recordTable(n, mainL, mainR);
     if (float* o = stem(stemCount - 1, 0, n)) { std::copy_n(mainL, n, o); std::copy_n(mainR, n, stem(stemCount - 1, 1, n)); } // (STEMS: the mix, before the master)

@@ -1,0 +1,106 @@
+{
+  "tines": [
+    {
+      "of": "springSteel",
+      "length": 0.094,
+      "height": 0.001,
+      "head": "bone"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.090375,
+      "height": 0.001,
+      "head": "bone"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.08675,
+      "height": 0.001,
+      "head": "bone"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.083125,
+      "height": 0.001,
+      "head": "bone"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.0795,
+      "height": 0.001,
+      "head": "bone"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.075875,
+      "height": 0.001,
+      "head": "bone"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.07225,
+      "height": 0.001,
+      "head": "bone"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.06862499999999999,
+      "height": 0.001,
+      "head": "bone"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.065,
+      "height": 0.001,
+      "head": "bone"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.061375,
+      "height": 0.001,
+      "head": "bone"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.057749999999999996,
+      "height": 0.001,
+      "head": "bone"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.054125,
+      "height": 0.001,
+      "head": "bone"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.050499999999999996,
+      "height": 0.001,
+      "head": "bone"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.046875,
+      "height": 0.001,
+      "head": "bone"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.04325,
+      "height": 0.001,
+      "head": "bone"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.039625,
+      "height": 0.001,
+      "head": "bone"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.036,
+      "height": 0.001,
+      "head": "bone"
+    }
+  ]
+}

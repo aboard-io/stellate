@@ -1,0 +1,18 @@
+# @title Pipe organ
+# @about Each key opens a pallet as the rear bellows compress.
+thing pipe-organ v1
+  instrument pipe-organ
+  native fitted
+  wears
+  price 3
+  knob LOUD = 50
+  control LOUD "Loudness" exp 0.25 4 "x" "The level in the Room."
+  main LOUD
+
+  group "Player" LOUD
+  out "Body"
+  when knocked "The pipe rows and pump separate from the wind chest."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The cord carries the sound."
+  when alone "The player waits for a key."

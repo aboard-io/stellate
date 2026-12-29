@@ -202,7 +202,7 @@ let host = null, looked = 0, drag = null, pressed = null, tapped = { at: -1e9 };
 const said = new WeakMap(), middles = new WeakMap(), stood = new WeakMap() /* (where the capsules of a picture are) */;
 const trackOf = t => { const s = host && host.song(); return s && s.tracks && s.tracks[t]; };
 const patchOf = t => { const tr = trackOf(t); return tr && tr.mode !== 3 && tr.patch; };
-const opOf = t => { const p = patchOf(t); return p && Array.isArray(p.ops) ? p.ops[0] : null; };
+const opOf = t => { const p = patchOf(t); return (root.S88?.layers?.(p) || p?.ops || [])[0] || null; };
 /** the note in the middle of what the track plays: the picture shows its string, bar or pipe */
 function keyOf(t) {
   const tr = trackOf(t), p = tr && Array.isArray(tr.patterns) && tr.patterns.find(q => q && q.notes && q.notes.length);
@@ -222,7 +222,7 @@ function put(t, set, label, quiet) {
   if (set.micPair) { const from = ready(opOf(t), p); set = { ...Object.fromEntries(SPOTS.map(k => [k, mic(from, k)])), ...set }; }
   for (const [k, v] of Object.entries(set)) {
     const own = k in MIC;
-    if ((own ? p[k] : opOf(t)[k]) !== v) fields.push([own ? k : ['ops', 0, k], v]);
+    if ((own || !p.instrument) && (own ? p[k] : opOf(t)[k]) !== v) fields.push([own ? k : ['ops', 0, k], v]);
   }
   if (fields.length) host.command('patch.set', { fields }, { at: { track: t }, label, merge: ['mp', t, label, turn].join(':'), quiet });
   looked = 0;

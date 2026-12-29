@@ -1,0 +1,17 @@
+# @title Kendang
+# @about An asymmetric Javanese double-headed barrel drum on a wooden X-cradle with rawhide lacing.
+thing kendang v1
+  instrument kendang
+  native fitted
+  wears
+  price 3
+  knob LOUD = 50
+  control LOUD "Loudness" exp 0.25 4 "x" "The level in the Room."
+  main LOUD
+  group "Player" LOUD
+  out "Body"
+  when knocked "A hard blow breaks the X-cradle and scatters the tapered barrel, lacing, heads, and strikers."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The cord carries the sound."
+  when alone "Both blue hands wait at the large and small heads."

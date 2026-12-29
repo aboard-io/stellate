@@ -1,0 +1,5 @@
+fit blast-barrel gunshot
+frame carriage of=walnut width=0.38 height=0.14 depth=0.22 wall=0.026
+tube barrel after carriage of=springSteel finish=iron bore=0.036 wall=0.024 length=0.34
+bar wad after barrel of=tissue length=0.028 width=0.024 height=0.024
+keyboardgear wheel after carriage of=beech radius=0.043 wall=0.024 gap=0.002

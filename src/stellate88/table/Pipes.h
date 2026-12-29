@@ -116,6 +116,7 @@ public:
         b.down[best] = 0.45f + 0.55f * how;
     }
     void held(World&, bool down) override { if (!down) for (float& d : b.down) d = 0; }
+    void transmitted(World& w, const Blow&, float dv) override { knocked(w,dv); }
     void knocked(World&, float how) override { b.shake = std::min(1.f, b.shake + how); }
     void wetted(World&, float grams) override { b.wet = std::min(1.f, b.wet + grams * 0.04f); }
 

@@ -1,0 +1,13 @@
+fit ensemble orchestra-hit
+frame rack of=walnut width=.910 depth=.400 height=.024
+shell kettle after rack of=copper radius=.116 height=.166 wall=.0012
+skin head after kettle of=calfskin wall=.0007
+cymbal splash after rack radius=.097 wall=.0009 rise=.013
+bank tube horns after rack count=3 bore=.008 wall=.0005 length=.168 endLength=.108
+bank bell bells after horns count=3 span=.085 rim=.031 bead=.001
+bank valve pistons after horns count=3 casing=.014 travel=.008 height=.058
+bank string chord after rack count=3 of=springSteel diameter=.0008 length=.303 endLength=.204
+anchor lever after rack of=maple width=.852 height=.021 depth=.025
+stick drum after lever of=hammerFelt length=.213 radius=.013
+stick metal after lever of=maple length=.213 radius=.009
+bank hammer taps after lever count=6 length=.213 radius=.007

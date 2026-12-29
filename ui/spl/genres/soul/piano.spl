@@ -40,7 +40,7 @@ let genre = {
     sound: "Steel guitar, model", plays: "strum", player: "STEEL GUITAR", level: 0,
   },
   counter: {sound: "Cello, model", plays: "counter", player: "CELLO", level: 4},
-  voice: {sound: "Alto, sung", plays: "thirds", player: "A FRIEND", level: 0},
+  voice: {sound: "Contralto, sung", plays: "thirds", player: "A FRIEND", level: 0},
   style: {sound: "soul", mix: "SOUL"},
 }
 

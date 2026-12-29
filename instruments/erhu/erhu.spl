@@ -1,0 +1,12 @@
+fit string erhu
+shell box of=ebony radius=.044 height=.130 wall=.005
+skin face after box wall=.0004
+stick shaft after box of=ebony length=.78 radius=.009
+bank stick pegs after shaft of=ebony count=2 length=.135 radius=.006
+anchor foot after box of=rosewood width=.022 height=.142 depth=.073
+anchor loop after shaft of=yarn x=-.400 y=.116
+anchor bridge after face of=maple width=.008 height=.009 depth=.012
+anchor tail after foot of=bone x=.051
+string d from loop over bridge to tail note=62 diameter=.00043 of=springSteel
+string a from loop over bridge to tail note=69 diameter=.00028 of=springSteel
+bow player stick=cane length=.76 diameter=.008

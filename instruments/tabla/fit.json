@@ -1,0 +1,44 @@
+{
+  "bayan": {
+    "of": "copper",
+    "radius": 0.116,
+    "height": 0.275,
+    "wall": 0.0012,
+    "belly": 0.142
+  },
+  "dayan": {
+    "of": "rosewood",
+    "radius": 0.068,
+    "height": 0.265,
+    "wall": 0.019,
+    "belly": 0.098
+  },
+  "hoop": {
+    "of": "leather",
+    "wall": 0.003,
+    "height": 0.012
+  },
+  "bhead": {
+    "of": "calfskin",
+    "radius": 0.116,
+    "wall": 0.0007,
+    "tension": 1
+  },
+  "bsyahi": {
+    "of": "blackLacquer",
+    "radius": 0.044,
+    "wall": 0.002
+  },
+  "dhead": {
+    "of": "calfskin",
+    "radius": 0.068,
+    "wall": 0.0006,
+    "tension": 1
+  },
+  "dsyahi": {
+    "of": "blackLacquer",
+    "radius": 0.032,
+    "wall": 0.0022
+  },
+  "hand": "leather"
+}

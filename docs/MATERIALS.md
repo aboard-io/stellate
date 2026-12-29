@@ -60,7 +60,7 @@ out through the whole part, so a cut end shows the ends of the rings. `how` says
 | brassLacquered | 8500 | 104 | 104 | 0.001 | 1080? | 1? | dents, tarnishes | nptel, cremer, asm |
 | brassTarnished | 8500 | 104 | 104 | 0.001 | 1080? | 1? | dents, tarnishes | nptel, cremer, asm |
 | nickelSilver | 8700? | 128 | 128 | 0.001? | 1200? | 1? | dents, tarnishes | calculla, asm, estimated |
-| silver | 8700? | 128 | 128 | 0.001? | 1200? | 1? | dents, tarnishes | calculla, asm, estimated |
+| silver | 10490? | 83? | 83? | 0.001? | 250? | 1? | tarnishes | estimated |
 | bronze | 8800 | 116 | 116 | 0.001? | 1500? | 1? | cracks, tarnishes | moduli, modalys, asm, estimated |
 | aluminium | 2700 | 69 | 69 | 0.0001 | 590? | 1? | dents | modalys, moduli, cremer, asm |
 | chrome | 7800 | 210 | 210 | 0.0006 | 8500? | 1? | rusts | nptel, cremer, asm |
@@ -84,6 +84,7 @@ out through the whole part, so a cut end shows the ends of the rings. `how` says
 | shellac | 1150? | 4? | 4? | 0.05? | 150? | 0.6? | cracks | estimated |
 | card | 750? | 4? | 2? | 0.03? | 5? | 0.1? | tears | ashby, estimated |
 | tissue | 500? | 2? | 1? | 0.04? | 2? | 0.05? | tears | estimated |
+| firedClay | 2100? | 30? | 30? | 0.006? | 950? | 1? | cracks | estimated |
 
 **The sources.** `?` in the table marks a number whose source was not opened while the table was made.
 

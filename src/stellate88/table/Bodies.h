@@ -65,6 +65,7 @@ struct Moving {
     const Form* like = nullptr;
     float big = 1;                                            // so much larger than its form says
     bool supported = false;
+    float rim = 0, travel = 0; // rolling radius and distance to the next rim strike
     unsigned scheduled = 0; // order in the song, 0 for live throws and saved objects
     bool flung = false;                                       // somebody threw it (Thrown.h): `form` says which of those it is
     bool tile = false; int part = 0;                          // Bodies::tile, and in whose surface
@@ -83,7 +84,7 @@ constexpr int MOST_PIECES = 96;    // that lie or fly about on one table, those 
 constexpr int FEW = 12;            // of those are kept for what is large: keys and hammers may not take a leg's place
 constexpr int MOST_WOUNDS = MOST_PIECES + 24; // broken forms that are remembered: a piece may break again, and so may what still stands
 constexpr int MOST_SHARDS = MOST_WOUNDS + MOST_PIECES + 24; // that a song has of all its things together
-struct Shard { int slot = -1, form = -1; uint32_t parts = 0; uint64_t bonds = 0; bool free = false; Pose at; float grams = 0, peak = 0; }; // (form -1: the thing itself, that has lost those solids, `bonds`, and hangs so)
+struct Shard { int slot = -1, form = -1; uint32_t parts = 0; uint64_t bonds = 0; bool free = false; Pose at; float grams = 0, peak = 0, ground = 0; }; // (form -1: the thing itself, that has lost those solids, `bonds`, and hangs so)
 
 // Two that met. As whoever is told sees it: `body` is its own (or, where one of its solids was hit, `other` is)
 struct Strike {
@@ -133,8 +134,15 @@ public:
     Pose mount(int body) const { return now->lead[body].was; }
     const Foot& foot(int slot) const { return now->foot[slot]; }
     void damage(const World& w, int slot, float* row) const;
+    float panelLoad(int slot) const {
+        const auto& d = now->stress[slot];
+        return d.peak + 6 * d.ground;
+    }
     int level(int slot) const { return now->stress[slot].level; }
     bool settled(int slot) const { return flying(slot) && !of(now->hung[slot]).awake; }
+    // Upward reaction on the solids belonging to a mounting, in dynes.
+    float bearing(int slot, int form) const;
+    bool thrownFrame(int slot) const { return slot >= 0 && (now->thrownFrames >> slot & 1); }
     bool heavy() const { return now->heavy; }
     Some movingSlots() const { return now->airborne; }
     void wings(Some slots, float width, float depth);
@@ -244,11 +252,13 @@ private:
         // enter the same collision body as they did at launch.
         struct Restore { Pose at; uint32_t state = 0; float grams = 0; } restore[MOST_THINGS];
         uint64_t off[MOST_THINGS] = {};                                // the solids that each thing has lost
-        Some hidden = 0, airborne = 0;
+        Some hidden = 0, airborne = 0, thrownFrames = 0;
+        float bearing[MOST_THINGS][64] = {};
+        double interval = DT;
         bool heavy = false, walls = false, packed = false;
         struct Stress {
             int level = 0;
-            float peak = 0;
+            float peak = 0, ground = 0;
             double landing = -1;
             struct Load { int other = -1; double time = -1; float joules = 0, push = 0; } load[4];
         } stress[MOST_THINGS];

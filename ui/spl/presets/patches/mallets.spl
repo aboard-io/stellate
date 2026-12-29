@@ -115,60 +115,73 @@ push(presets, entry({
 }))
 
 # A xylophone modelled: short hard bars tuned to the twelfth, hard rubber mallets.
-push(presets, patch({
-  name: "Xylophone, model", cat: "Mallets", group: "Mallets", home: 72, tags: ["mallet"],
+push(presets, entry({
+  name: "Xylophone, model",
+  cat: "Mallets",
+  group: "Mallets",
+  home: 72,
+  tags: ["mallet"],
   about: "Short hard bars under hard rubber mallets.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "STRUCK", wave: 8, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  patch: model_voice("xylophone"),
 }))
 
 # A glockenspiel modelled: steel bars, plastic mallets, no tubes.
-push(presets, patch({
-  name: "Glockenspiel, model", cat: "Mallets", group: "Mallets", home: 84,
+push(presets, entry({
+  name: "Glockenspiel, model",
+  cat: "Mallets",
+  group: "Mallets",
+  home: 84,
   tags: ["mallet"],
   about: "Steel bars under plastic mallets, with no tubes. Play it from C5 up.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "STRUCK", wave: 9, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  patch: model_voice("glockenspiel"),
 }))
 
 # A steel pan modelled: a dented note whose octave and twelfth swell in after the strike.
-push(presets, patch({
-  name: "Steel pan, model", cat: "Mallets", group: "Mallets", home: 60, tags: ["mallet"],
+push(presets, entry({
+  name: "Steel pan, model",
+  cat: "Mallets",
+  group: "Mallets",
+  home: 60,
+  tags: ["mallet"],
   about: "A dented note whose octave and twelfth swell in after the strike.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "STRUCK", wave: 15, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  patch: model_voice("steel-pan"),
 }))
 
 # The small struck things of General MIDI, each a real stroke's modes and its noise on the key (src/stellate88/Struck.h).
 # No two strokes land on quite the same place, so a repeated note is never a machine gun.
-def struck(name, cat, group, home, tags, about, model, knobs, mod)
-  return patch({name: name, cat: cat, group: group, home: home, tags: tags, about: about,
-    patch: {filter: 0, slop: 0, player: 50, handling: 20, mod: mod,
-      ops: [fill({type: "PHYS", wave: model, vel: 0, pos: 70, posY: 110, posZ: 0, damp: 50, snap: 0, cons: 0,
-        env: {a: 0, d: 6000, s: 0, r: 900}}, knobs), {type: "OFF"}, {type: "OFF"}, {type: "OFF"}]},
-    flat: {env: "the model shapes its own decay: each partial dies at its own rate", vel: "a harder stroke is brighter as well as louder"}})
-end
-push(presets, struck("Agogo, model", "Mallets", "Bells", 65, ["strike", "short"],
-  "A folded iron bell and a stick: a dry clank that rings on one note. Play it high and low, a third or a fourth apart.",
-  43, {pos: 66, ratio: 5}, [{src: 7, dst: "OP A DAMP", amt: 45}]))
-push(presets, struck("Woodblock, model", "Mallets", "Mallets", 72, ["strike", "short"],
-  "A hollowed block of hard wood under a stick, tuned to the key.",
-  29, {pos: 66, ratio: 2, fine: -29}, [{src: 7, dst: "OP A DAMP", amt: 45}]))
-push(presets, struck("Taiko, model", "Drums", "Tuned drum", 36, ["strike", "low"],
-  "A barrel of wood with a hide on each end and a thick stick. The mod wheel moves from the middle out to the wooden rim.",
-  44, {pos: 80, posY: 127}, [{src: 7, dst: "OP A TABLE Y", amt: -100}]))
+push(presets, entry({
+  name: "Agogo, model",
+  cat: "Mallets",
+  group: "Bells",
+  home: 65,
+  tags: ["strike","short"],
+  about: "A folded iron bell and a stick: a dry clank that rings on one note. Play it high and low, a third or a fourth apart.",
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate","vel":"a harder stroke is brighter as well as louder"},
+  patch: model_voice("agogo"),
+}))
+push(presets, entry({
+  name: "Woodblock, model",
+  cat: "Mallets",
+  group: "Mallets",
+  home: 72,
+  tags: ["strike","short"],
+  about: "A hollowed block of hard wood under a stick, tuned to the key.",
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate","vel":"a harder stroke is brighter as well as louder"},
+  patch: model_voice("woodblock"),
+}))
+push(presets, entry({
+  name: "Taiko, model",
+  cat: "Drums",
+  group: "Tuned drum",
+  home: 36,
+  tags: ["strike","low"],
+  about: "A barrel of wood with a hide on each end and a thick stick. The mod wheel moves from the middle out to the wooden rim.",
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate","vel":"a harder stroke is brighter as well as louder"},
+  patch: model_voice("taiko"),
+}))
 push(presets, entry({
   name: "Melodic tom, model", cat: "Drums", group: "Tuned drum", home: 48, tags: ["strike", "fall"],
   about: "A tom on every key, exactly tuned, whose note drops a little as the skin settles.",
@@ -296,27 +309,27 @@ push(presets, patch({
 }))
 
 # Crotales modelled: small thick bronze discs that ring for many seconds.
-push(presets, patch({
-  name: "Crotales, model", cat: "Mallets", group: "Bells", home: 84, tags: ["strike"],
+push(presets, entry({
+  name: "Crotales, model",
+  cat: "Mallets",
+  group: "Bells",
+  home: 84,
+  tags: ["strike"],
   about: "Small thick bronze discs that ring for many seconds.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "STRUCK", wave: 11, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  patch: model_voice("crotales"),
 }))
 
 # Orchestral chimes modelled: hanging tubes, the note heard an octave under what they sound.
-push(presets, patch({
-  name: "Tubular bells, model", cat: "Mallets", group: "Bells", home: 60, tags: ["strike"],
+push(presets, entry({
+  name: "Tubular bells, model",
+  cat: "Mallets",
+  group: "Bells",
+  home: 60,
+  tags: ["strike"],
   about: "Hanging tubes; the note heard is an octave under what they sound.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "STRUCK", wave: 12, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  patch: model_voice("tubular-bells"),
 }))
 
 # ---- glass and metal
@@ -461,25 +474,25 @@ push(presets, entry({
 }))
 
 # A music box modelled: pins plucking a steel comb on a thin wooden lid.
-push(presets, patch({
-  name: "Music box, model", cat: "Mallets", group: "Music box", home: 72, tags: ["pluck"],
+push(presets, entry({
+  name: "Music box, model",
+  cat: "Mallets",
+  group: "Music box",
+  home: 72,
+  tags: ["pluck"],
   about: "Pins plucking a steel comb on a thin wooden lid.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "STRUCK", wave: 13, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  patch: model_voice("music-box"),
 }))
 
 # A kalimba modelled: steel tongues plucked by the thumbs over a box.
-push(presets, patch({
-  name: "Kalimba, model", cat: "Mallets", group: "Music box", home: 60, tags: ["pluck"],
+push(presets, entry({
+  name: "Kalimba, model",
+  cat: "Mallets",
+  group: "Music box",
+  home: 60,
+  tags: ["pluck"],
   about: "Steel tongues plucked by the thumbs over a box.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "STRUCK", wave: 14, vel: 0, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 0}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: each partial dies at its own rate"},
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate"},
+  patch: model_voice("kalimba"),
 }))

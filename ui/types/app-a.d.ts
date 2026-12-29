@@ -794,6 +794,7 @@ interface S88AppApi {
   followEngine(): void;
   keyName(): string;
   maxTracks(): number;
+  seatError(s: Song, mode?: number): string;
   mono(): boolean;
   moveTrack(from: number, to: number): void;
   noteName(n: number): string;

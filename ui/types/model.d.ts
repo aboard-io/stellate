@@ -22,7 +22,7 @@ interface Operator {
   type: string; wave: number; pos: number; ratio: number; fine: number; fixed: number; hz: number; level: number; fb: number;
   unison: number; detune: number; chorus?: number; pan: number; pw: number; bend: number; sample: string | number; rrMode: number; slice: number;
   start: number; rev: number; keytrack: number; vel: number; vowel: number; cons: number; breath: number; env: Env; table: string;
-  posY: number; posZ: number; morph: Morph; damp: number; snap: number; choir: number; harmony: number; voiceType: number;
+  posY: number; posZ: number; morph: Morph; damp: number; snap: number; choir: number; harmony: number; voiceType: number; singer?: number;
   /** (52) a TABLE playing its set's voice design per voice, 1; the print, 0 */
   live?: number;
   /** its voice's own values (missing: its voiceType's from the factory) */
@@ -67,6 +67,7 @@ type Patch = PatchSettings & (
 );
 interface PatchSettings {
   tuningCents?: number;
+  modelVelocity?: number;
   material?: number[];
   materialMode?: number;
   materialOrigin?: number[];
@@ -183,20 +184,19 @@ interface TempoMap { secs: number; at(step: number): number; step(secs: number):
 interface S88Model {
   /** the cast, which the page reads before its composer (ui/stellate.js) is used */
   castRead?: any;
-  /** who SUNG is, for a woman's part and a man's: 5 the old voice, 6 THE SINGER */
-  SUNG: { woman: number, man: number };
-  /** is a woman's part of a new song THE SINGER's, or, with his, a man's? */
-  sungIsNew(his?: boolean): boolean;
-  singerRest(his?: boolean): Record<string, number>;
-  /** a sound's VOICE operators sung by her; as: whose way of phrasing (band.PHRASINGS) */
-  giveHer(patch: any, as?: number, his?: boolean): any;
-  /** a tenor's throat or a longer one: the man sings it */
+  SUNG: number;
+  sungIsNew(): boolean;
+  SINGERS: { name: string, low: number, high: number, partner: number, voiceType: number, breath: number, singRing: number }[];
+  singerRest(singer?: number): Record<string, number>;
+  singerId(o: any, name?: string): number;
+  singerFile(id: number): string;
+  castSinger(patch: any, as: number, singer: number): any;
   singsLow(o: { voiceType?: number }): boolean;
   /** the operator THE SINGER sings, of a patch's */
   singerOf(patch: any): any;
   /** who sings a track */
-  singerOn(tr: any): '' | 'man' | 'woman';
-  hasMan(tr: any): boolean;
+  singerOn(tr: any): string;
+  trackSingers(tr: any): number[];
   /** is a part his, by its voice type and its notes? */
   isHis(voiceType: number | undefined, notes: number[]): boolean;
   clamp(v: number, a: number, b: number): number;
@@ -225,6 +225,8 @@ interface S88Model {
   OP_COST: Record<string, number>; MAX_OP_MANGLES: number;
   KINDS: Record<string, { tip: string; cost: number; models: string[]; uni: number; fields: [string, string, string, number][] }>; filterUses(type: number, id: string): boolean; insertUses(x: any, id: string): boolean; kindFields(op: Partial<Operator> | null | undefined): [string, string, string, number][]; // (spec 55)
   kindUnison(op: Partial<Operator> | null | undefined): boolean; unisonOf(o: Partial<Operator> | null | undefined): number; // (spec 57.1, 57.2)
+  /** what a patch plays, to be read and not written: its layers, or the one model behind an instrument */
+  layers(patch: Partial<Patch> | null | undefined): any[];
   opLayers(p: Patch | null | undefined, mode: number): { op: number }[];
   opChainsV4<P extends { ops?: any } | null | undefined>(p: P, drums: boolean): P;
   BUDGET: { pool: number; effects: number; rom: number; ram: number };
@@ -254,7 +256,12 @@ interface S88Model {
   filtPos: (number[] | null)[];
   postNow?: (object | null)[] | null;
   onLibrary?: (() => void) | null;
-  INSTRUMENTS: Record<string, {family: string; type: string; wave: number; limits: Record<string, [number, number]>}>;
+  INSTRUMENTS: Record<string, {
+    family: string; type: string; wave: number; second?: string; slots?: number;
+    defaults: number[];
+    limits: Record<string, [number, number]>; bindings: Record<string, string>;
+  }>;
+  instrumentCost(def?: S88Model['INSTRUMENTS'][string]): number;
   patchCost(p: Partial<Patch> | null | undefined): number;
   /** CHIP (section 63): the engine's chip arithmetic (Chip.cpp) */
   chip: { VOL: number[]; DUTY: number[]; step(m: any, s: { pos: number }, held: boolean): number; release(m: any, s: { pos: number }): void; run(m: any, n: number, relAt: number): number[];

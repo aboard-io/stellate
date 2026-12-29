@@ -95,7 +95,7 @@ function follow(s, next, map) {
   const at = (/** @type {number} */ g) => g >= 0 && g < was.length ? map(g) : -1, out = (/** @type {any} */ o, /** @type {any} */ k) => { if (o && o[k] > 0) o[k] = at(o[k] - 1) + 1; };
   const sends = (/** @type {any} */ o) => { if (!isObj(o)) return; for (const key of ['sends', 'sendPre']) if (Array.isArray(o[key]) && o[key].length) { const l = Array(next.length).fill(0); o[key].forEach((/** @type {number} */ v, /** @type {number} */ k) => { if (at(k) >= 0) l[at(k)] = v; }); o[key] = l; } };
   const sound = (/** @type {any} */ x) => { if (!isObj(x)) return; for (const p of [x.patch, ...(Array.isArray(x.kit) ? x.kit : [])]) if (isObj(p)) { sends(p.strip); for (const op of p.ops || []) out(op, 'out'); } };
-  for (const t of now.tracks || []) { out(t, 'out'); out(t, 'vca'); if (Array.isArray(t.auxOut)) t.auxOut.forEach((/** @type {any} */ _, /** @type {number} */ i) => out(t.auxOut, i)); sends(t); for (const x of [t, ...(t.sounds || [])]) sound(x); }
+  for (const t of now.tracks || []) { out(t, 'out'); out(t, 'roomOut'); out(t, 'vca'); if (Array.isArray(t.auxOut)) t.auxOut.forEach((/** @type {any} */ _, /** @type {number} */ i) => out(t.auxOut, i)); sends(t); for (const x of [t, ...(t.sounds || [])]) sound(x); }
   for (const b of now.buses) { out(b, 'out'); sends(b); }
   sends(now.tapeTable); out(now.stage, 'bus');
   const word = (/** @type {string} */ v) => v.replace(/^(SEND |PAD \d+ SEND |FX |BUS )([A-P])((?: P[1-4]| PAN| DEPTH)?)$/, (_, a, l, p) => { const g = at(LETTERS.indexOf(l)); return g < 0 ? 'OFF' : a + LETTERS[g] + p; });

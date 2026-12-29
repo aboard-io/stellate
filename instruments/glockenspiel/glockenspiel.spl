@@ -1,0 +1,4 @@
+fit struck glockenspiel low=79
+frame case of=walnut width=0.76 height=0.082 depth=0.52 wall=0.012
+bank bar notes after case count=30 of=springSteel length=0.228 endLength=0.092 width=0.030 endWidth=0.030 height=0.008 endHeight=0.008 scale=geometric
+bank mallet heads count=2 of=brass stick=birch x=-0.16 endX=0.16 z=0.10 length=0.31 radius=0.011

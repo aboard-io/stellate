@@ -153,10 +153,10 @@ bass_2.patterns = [
 # ---- the sounds
 # TENOR 1
 tenor_1.patch = {
-  name: "Man, sung", "filter": 0, cut: 127, width: 70, gain: -8, speech: {vib: 0},
+  name: "Baritone, sung", "filter": 0, cut: 127, width: 70, gain: -8, speech: {vib: 0},
   ops: [
     {
-      "type": "VOICE", cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, table: "", morph: {stages: []},
+      "type": "VOICE", singer: 4, cons: 50, breath: 50, env: {a: 1, d: 0, s: 100, r: 50}, table: "", morph: {stages: []},
       damp: 50, snap: 0, singRing: 0, vibDelay: 500,
     },
     {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},

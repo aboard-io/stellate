@@ -43,7 +43,7 @@ export function section(shop, p, at, stations, cap = false, axis = 'y') {
   return outer;
 }
 
-function straight(shop, b, h) {
+function straight(shop, b, h, cut) {
   const { lathe, weigh, box } = shop;
   const top = h + b.length, outlet = b.outlet ?? b.bore;
   const bell = b.bell ?? 0, flare = b.flare ?? outlet;
@@ -51,23 +51,25 @@ function straight(shop, b, h) {
   const inside = y => y < bell ? flare + (outlet-flare)*y/bell :
     outlet + (b.bore-outlet)*(y-bell)/(b.length-bell);
   const radius = y => inside(y)/2 + b.wall;
-  const stations = bell ? [0, bell, b.length] : [0, b.length];
+  const end = b.length-cut;
+  const stations = bell ? [0, bell, end] : [0, end];
   const outer = section(shop,b,[0,h,0],stations.map(y => [y,inside(y)]));
   for (const f of [b.rings ?? []].flat()) {
     if (f > 1) throw Error('Ring outside bore');
     const y = f*b.length, r = radius(y);
+    if (y+.003>end) continue;
     lathe(b.sleeve, [0, h+y, 0], [[r,0],[r+.001,0],[r+.001,.003],[r,.003]], null, null, 'y');
     weigh(b.sleeve, shell(2*r,.001,.003));
   }
   const width = 2 * Math.max(...outer.map(([r]) => r)) + .002;
-  box(b.of, [0, h + b.length/2, 0], [width, b.length, width]);
+  box(b.of, [0, h + end/2, 0], [width, end, width]);
 
 
   return { top, radius: radius(b.length), end: [0,h,0], port: at => ({ x: 0, y: top-at, r: radius(b.length-at) }) };
 }
 
 export function woodwind(shop,b,player,h) {
-  return b.fold ? folded(shop,b,player,h) : straight(shop,b,h);
+  return b.fold ? folded(shop,b,player,h) : straight(shop,b,h,player.blades===1 ? player.length : 0);
 }
 
 export function windFit(b,ref,vent) {

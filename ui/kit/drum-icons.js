@@ -79,7 +79,7 @@ const CALLED = [
 const kind = (/** @type {any} */ name) => (CALLED.find(([like]) => like.test(String(name || '').toLowerCase())) || ['', ''])[1];
 /** the model that makes most of a pad's sound */
 function model(/** @type {any} */ pad) {
-  const ops = (pad && pad.ops) || [], k = root.S88SoundKinds ? root.S88SoundKinds.mainOp(pad) : ops.findIndex((/** @type {any} */ o) => o.type !== 'OFF');
+  const ops = root.S88?.layers?.(pad) || pad?.ops || [], k = root.S88SoundKinds ? root.S88SoundKinds.mainOp(pad) : ops.findIndex((/** @type {any} */ o) => o.type !== 'OFF');
   return k >= 0 && root.S88.KINDS?.[ops[k].type]?.models?.[ops[k].wave || 0];
 }
 /** @param {any} pad */

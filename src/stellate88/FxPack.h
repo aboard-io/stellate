@@ -71,6 +71,7 @@ struct FxCtx {
     bool waveOwner=false;
     class TapBank* probes = nullptr;
     int probeTrack = -1;
+    const float *loopsL = nullptr, *loopsR = nullptr;
     const tabletop::Reel* reel = nullptr;   // the song's tape, for a Table that has it standing on it
     const StruckNotes* const* tracks = nullptr;
     int trackCount = 0;

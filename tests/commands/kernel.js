@@ -76,7 +76,7 @@ module.exports = (H, assert) => {
     for (const [k, v] of Object.entries(M.patch({}))) { const n = S.patch.fields[k]; if (n && n.def !== undefined && typeof v !== 'object') assert.strictEqual(n.def, v, 'patch.' + k + ' default'); }
     for (const [k, v] of Object.entries(M.op({}))) { const n = S.op.fields[k]; if (n && n.def !== undefined && typeof v !== 'object' && k !== 'sample' && k !== 'engine') assert.strictEqual(n.def, v, 'op.' + k + ' default'); }
     // (a new voice is SUNG; a song saved with no engine named is from before SUNG and keeps the CUBE it was written on)
-    assert.strictEqual(M.op({}).engine, M.SUNG.woman, 'a new operator sings SUNG'); assert.strictEqual(S.op.fields.engine.def, 3, 'an old song\'s, the CUBE');
+    assert.strictEqual(M.op({}).engine, M.SUNG, 'a new operator sings SUNG'); assert.strictEqual(S.op.fields.engine.def, 3, 'an old song\'s, the CUBE');
   };
   T['schema: factory songs use current document and insert types'] = async () => {
     for (const f of SONGS) {

@@ -1,0 +1,18 @@
+# @title Shamisen
+# @about A broad wooden pick comes down on three strings over a calfskin face.
+thing shamisen v1
+  instrument shamisen
+  native fitted
+  wears
+  price 3
+  knob LOUD = 50
+  control LOUD "Loudness" exp 0.25 4 "x" "The level in the Room."
+  main LOUD
+
+  group "Player" LOUD
+  out "Body"
+  when knocked "A hard blow can break the frame."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The cord carries the sound."
+  when alone "The player waits for a key."

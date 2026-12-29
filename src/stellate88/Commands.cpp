@@ -596,20 +596,18 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         Json r = Json::object(); r.set("in", false); return r;
     }
     if (cmd == "cards") return cardsJson();
-    // THE SINGER, and the man: {card: is hers in, man: is his, tracks: the ones either sings, or would with a card, men: those that
-    // are his, read: how often a track's phrases were worked out}
     if (cmd == "singer") {
-        Json r = Json::object(), on = Json::array(), men = Json::array();
-        for (int t = 0; last != nullptr && t < last->nTracks; ++t) { // (asked before there is a song)
-            const Track& tr = last->tracks[size_t(t)];
-            const Op* o = singerOf(tr.patch);
-            for (const auto& sound : tr.sounds) if (o == nullptr) o = singerOf(sound.patch);
-            if (o == nullptr || tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO) continue;
+        Json r = Json::object(), on = Json::array(), ids = Json::array(), loaded = Json::array();
+        for (int k = 0; k < singer::SINGERS; ++k) if (pieces.cards[k]) loaded.push(k);
+        for (int t = 0; last && t < last->nTracks; ++t) if (const Op* o = trackSinger(last->tracks[size_t(t)])) {
+            Json group = Json::array();
+            group.push(int(upperSinger(*o)));
+            if (o->mixed) group.push(int(singer::ranges[upperSinger(*o)].partner));
             on.push(t);
-            if (o->mixed || singsLow(*o)) men.push(t);
+            ids.push(std::move(group));
         }
-        r.set("card", singer::card(singer::WOMAN) != nullptr); r.set("man", singer::card(singer::MAN) != nullptr);
-        r.set("tracks", std::move(on)); r.set("men", std::move(men)); r.set("read", eng->singerReadings());
+        r.set("cards", std::move(loaded)); r.set("singers", std::move(ids));
+        r.set("tracks", std::move(on)); r.set("read", eng->singerReadings());
         return r;
     }
     if (cmd == "gmProgram") return gmProgram(I(0, -1), I(1, -1)); // (t, p 0..127, 128 the drum kit) -> bool: the song changed (fetch it)

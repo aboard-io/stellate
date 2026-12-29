@@ -4,7 +4,7 @@
 //
 //   need()             the pieces that it lacks and has not asked for before: [id, file, at, bytes] each, AT in the file's
 //                      data ("samples" and "tables": the WAV's data chunk; a card's name: its .bin; "take/<id>": the number of its part). A voice's net is a whole
-//                      file, "cards/singer.bin" and the like, its bytes said as 0
+//                      file, "cards/singer-soprano.bin" and the like, its bytes said as 0
 //   room(id, bytes)    where a piece's bytes go; null: it is not wanted (or 0 bytes: it cannot come; it is asked for again later)
 //   done()             what was put in is taken up, and the song is handed to the audio thread with it
 //
@@ -12,6 +12,7 @@
 // latest up to IDLE bytes of it, so that an undo or a sound tried and put back is there at once; the rest is let go.
 // The app and the plug-ins read the whole files, as they always did (Sample::at and WaveSet::place are -1), and all this is idle.
 #pragma once
+#include "SingerList.h"
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
@@ -39,8 +40,13 @@ struct Pieces {
     int ids = 0;
     bool on = false; // (a list alone has been given: the page has the files)
     // the nets that sing and speak, megabytes each, that most songs have no use for
-    struct Net { const char* file; uint32_t used; bool in, refused; } nets[3] = {
-        { "cards/singer.bin", 0, false, false }, { "cards/singer-man.bin", 0, false, false }, { "cards/vox-ml.bin", 0, false, false } };
+    static constexpr int VOX = singer::SINGERS;
+    struct Net { const char* file = nullptr; uint32_t used = 0; bool in = false, refused = false; } nets[VOX + 1];
+    std::shared_ptr<const singer::Card> cards[VOX];
+    Pieces() {
+        for (int i = 0; i < VOX; ++i) nets[i].file = singer::ranges[i].file;
+        nets[VOX].file = "cards/vox-ml.bin";
+    }
     // what there was no memory for: not asked for again until there may be (Studio::idle)
     struct Refused { std::string file; size_t at, bytes, need; std::string name; uint32_t turn; };
     std::vector<Refused> refused;

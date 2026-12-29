@@ -8,6 +8,7 @@ and loops describe them (`S88C.describe`) and work them (`S88C.act`). A script n
 
 - `video-synth.js` registers the `videosynth.*` commands.
   `S88VideoPatch` reads the patch on a Table thing and checks connections.
+- `picture-bus.js` defines `S88PictureBus` and the `optics.*` commands for display cables and the video insert.
 - `scope.js` registers the `scope.*` commands. `S88Bench` says where a probe is, what the scope is set to, and holds the temporary one of the mixer.
 - `notation.js` registers the `notation.*` commands (`notation.note.put`, `notation.note.edit`, `notation.erase`,
   `notation.bar.insert`, `notation.bar.remove`, `notation.attr.set`, `notation.repeat.set`, `notation.ending.set`,

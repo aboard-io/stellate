@@ -8,7 +8,7 @@ import { M, C, Doc, A, O, Hosts, engine, init, clone, peak } from '../hosts-kit.
 
 const need = createRequire(import.meta.url);
 window.S88Plain ||= {};
-for (const name of ['music-labels', 'daw-tracks', 'kit/fx-shapes', 'kit/fx-face', 'kit/fx-labs',
+for (const name of ['music-labels', 'daw-tracks', 'mod-bar', 'kit/fx-shapes', 'kit/fx-face', 'kit/fx-labs',
   'room/synth-look-console', 'room/desk', 'room/machine', 'room/synth-panel',
   'room/synth-hand', 'room/synth', 'table/things/desk/look', 'table/things/machine/look'])
   need('../../ui/' + name + '.js');
@@ -56,7 +56,7 @@ test('Desk grows in eights and the nine SPL faces have working scales and traces
     const p = machine.panel(dense,lab), { v } = p.trace.mesh();
     assert(v.length && v.every(Number.isFinite),lab.x.type);
     const { count,stride } = M.LABS[lab.x.type];
-    assert.equal(p.controls.filter(q => q.command === 'insert.param').length,9+count*stride);
+    assert.equal(p.controls.filter(q => q.command === 'insert.param').length,9+count*stride+12);
     check(p);
   }
 });
@@ -69,6 +69,7 @@ function handAt(kind,command) {
   const c = Math.cos(l.roll), s = Math.sin(l.roll), said = [], calls = [];
   const line = () => ({ from:[p.x,l.y+20*c-p.z*s,l.z+20*s+p.z*c], dir:[0,-c,-s] });
   const hand = S88RoomHand.make({ table:() => ({ things:[thing] }), stand:{ line },
+    mine:()=>false, chosen() { assert.fail('A control opened the case menu'); },
     room:{ pick() {}, state:{ unit:800 }, held() {} }, choose() {}, paint() {}, linger() {},
     says(xy,text) { said.push(text); },
     run(id,args,merge) {
@@ -184,7 +185,8 @@ test('48 strips and nine machines use at most 25 more draws per pass', () => {
   const stand = S88TableStand.make({ guests(g) { guests = g; }, mesh:batch.mesh,
     state:{ w:390, h:844, view:{ d:100,yaw:0 }, unit:1100 }, eye:() => [0,110,100],
     near(points) { frame = points; } }, T);
-  stand.table(T.state({ things, mics:[] }));
+  const placed = T.state({ things,mics:[] });
+  stand.table(placed);
   const solids = guests.solids(0,0,() => false);
   assert.equal(desk.laid.get(0).strips.length,48);
   assert.equal(desk.laid.get(9).insert,things[9].insert);
@@ -198,7 +200,40 @@ test('48 strips and nine machines use at most 25 more draws per pass', () => {
   batch.each(true,{ u:() => 0 }, go => go());
   console.log(cabinets.length,'parts in',calls,'draw calls per pass');
   assert(calls > 0 && calls <= 25);
+  // Desk, machine, shared knobs and the glass pass. The previous
+  // machine used two opaque batches (case and shared spindles).
+  assert(calls <= 3+5);
+  // Compare front silhouettes in the actual mesh transforms. Project
+  // each triangle onto vertical scan lines at 1 cm intervals.
+  const outlines = new Set();
+  for (const t of placed.things.filter(t=>t.kind==='machine')) {
+    const top = Array(65).fill(0);
+    for (const [mesh,m,,,,,owner] of cabinets) {
+      if (owner.kind!=='machine' || owner.id!==t.slot) continue;
+      if (m[13]<110) continue;
+      const {v,i} = mesh;
+      const point = k => [0,1].map(j=>m[j]*v[k]+m[j+4]*v[k+1]+m[j+8]*v[k+2]+m[j+12]-(j ? 0 : t.x));
+      for (let j=0;j<i.length;j+=3) {
+        const a = point(8*i[j]), b = point(8*i[j+1]), c = point(8*i[j+2]);
+        for (const [u,w] of [[a,b],[b,c],[c,a]]) {
+          if (u[0]>=w[0]) continue;
+          for (let x=Math.ceil(u[0]);x<w[0];x++) {
+            const y = u[1]+(w[1]-u[1])*(x-u[0])/(w[0]-u[0]);
+            if (Math.abs(x)<=32) top[x+32] = Math.max(top[x+32],Math.round(y));
+          }
+        }
+      }
+    }
+    assert(Math.max(...top)>127 && Math.max(...top)<=155,t.insert);
+    outlines.add(top.join());
+  }
+  assert.equal(outlines.size,types.length);
   const full = bytes, meshes = stand.parts();
+  bytes = uploads = strokes = 0;
+  const idle = guests.solids(0,0,() => false).filter(s =>
+    ['desk','machine','console.knob'].includes(s[6]?.kind));
+  batch.set(idle,m => S88TapeMaterials.CLEAR.includes(m) || m === 101);
+  assert.equal(bytes+uploads+strokes,0,'no mesh or transform uploads at rest');
   bytes = uploads = 0;
   const lab = T.stands.labs(M.song).find(l => l.x.type === 'DELAYLAB');
   for (let value = 20; value < 23; value++) {
@@ -301,4 +336,66 @@ test('The desk keeps A before the first edit and a lit preset adds no undo', () 
   const count = Doc.history.length;
   handAt('machine','insert.lab').gesture();
   assert.equal(Doc.history.length,count);
+});
+
+test('Every machine key has a clear 44 px touch target and a labeled command', () => {
+  Doc.load(dense);
+  const look = desk.look('machine');
+  for (const lab of T.stands.labs(M.song)) {
+    const t = {slot:19,kind:'machine',insert:lab.insert,keep:{}};
+    look.draw({in(o,f){f();},part(){}},t);
+    const p = t.keep.panel, list = p.controls;
+    assert.equal(p.chips.length,4);
+    const icons = list.filter(q=>q.icon);
+    assert.equal(icons.length,4);
+    for (const q of icons) {
+      const a = window.S88SynthParts.print();
+      machine.icon(a,q);
+      assert(a.v.length && a.v.every(Number.isFinite),lab.insert+' '+q.label);
+    }
+    for (const [i,q] of list.entries()) {
+      const [w,h] = q.hit;
+      assert(q.command && q.label && q.args);
+      assert(w*22>=44 && h*22>=44);
+      for (const r of list.slice(i+1))
+        assert(Math.abs(q.x-r.x)>=w+r.hit[0] || Math.abs(q.z-r.z)>=h+r.hit[1],
+          lab.insert+' '+q.label+' and '+r.label);
+      for (const dx of [-2,0,2]) for (const dz of [-2,0,2]) {
+        const line = {from:[q.x+dx,p.pose.y-q.z-dz,p.pose.z+100.5],dir:[0,0,-1]};
+        assert.equal(desk.under(t,line,true,1100)?.p,q,q.label);
+      }
+    }
+    const cheek = {from:[30,p.pose.y,p.pose.z+100.5],dir:[0,0,-1]};
+    assert.equal(desk.under(t,cheek,true,1100,true).far,100);
+    assert(!desk.under(t,cheek,true,1100));
+  }
+  Doc.load(song);
+});
+test('The apparatus responds to channel signal and stops in silence and bypass', () => {
+  const prior = desk.level;
+  let peak = 0;
+  desk.level = () => peak;
+  try {
+    for (const lab of T.stands.labs(dense)) {
+      const p = machine.panel(dense,lab);
+      const body = window.S88SynthLook.make('machine',p);
+      function headAt(secs) {
+        const rows = [];
+        body.draw({in(o,f){f();},part(shape,mat,c,o) {
+          if (o?.z < -42) rows.push([shape,o.x,o.z,o.turn,o.glow]);
+        }},{secs});
+        return JSON.stringify(rows);
+      }
+      const before = headAt(0);
+      assert.equal(headAt(1),before);
+      peak = .85;
+      headAt(2);
+      assert(headAt(2.06)!==before,lab.insert);
+      p.controls[0].live = 0;
+      assert.equal(headAt(3),headAt(4));
+      peak = 0;
+      p.controls[0].live = 1;
+      assert.equal(headAt(5),headAt(6));
+    }
+  } finally { desk.level = prior; }
 });
