@@ -68,12 +68,22 @@ async function songDesk({ wide = +(process.env.WIDE || 1440), high = wide < 640 
     const end = lay(pop, top + 6);
     return e === pop ? at(left, top, Math.min(400, wide - 16), Math.min(high - 16, end - top + 6)) : rows.find(([x]) => x === e || x.contains(e))?.[1] || at(left, top, 100, 36);
   }
+  // The arranger positions cells in bars so zoom can resize them without repainting.
+  // Resolve its two CSS lengths here, including the gap and minimum hit width.
+  function length(e, value) {
+    if (!String(value).includes('var(--bar)')) return px(value);
+    const m = /^(?:max\(([\d.]+)px, )?calc\(var\(--bar\) \* ([\d.e+-]+)(?: - ([\d.]+)px)?\)\)?$/i.exec(value);
+    if (!m) throw Error('Unknown bar length: ' + value);
+    const bar = px(e.closest('.lane').style.getPropertyValue('--bar'));
+    const n = bar * Number(m[2]) - px(m[3]);
+    return m[1] ? Math.max(px(m[1]), n) : n;
+  }
   function rect(e) {
     if (e.closest('.pl-pop')) return menuAt(e);
     const up = () => (e.parentElement ? rect(e.parentElement) : at(0, 0, wide, high));
     if (e === box || e.matches('.surface')) return at(BOX.x, BOX.y, BOX.w, BOX.h);
     if (!e.closest('.surface')) return up();
-    const { style } = e, left = px(style.left ?? style.getPropertyValue('left')), w = px(style.width ?? style.getPropertyValue('width'));
+    const { style } = e, left = length(e, style.left ?? style.getPropertyValue('left')), w = length(e, style.width ?? style.getPropertyValue('width'));
     if (e.matches('.left')) return at(BOX.x, BOX.y, heads(), BOX.h);
     if (e.matches('.lane')) return at(barsLeft(), BOX.y, w, BOX.h);
     if (e.parentElement.matches('.lane')) return at(barsLeft(), rowAt(e), w || px(e.parentElement.style.getPropertyValue('width')), rowHigh(e));

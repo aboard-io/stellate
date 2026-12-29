@@ -8,7 +8,7 @@ const BEAT = { [K.kick]: [0, 8], [K.snare]: [4, 12], [K.hat]: EVEN };
 
 /** the beat is there before the job begins, in so many bars */
 const given = (d, bars) => {
-  d.run('pattern.len', { value: 16 * bars });
+  d.run('pattern.length', { value: 16 * bars });
   d.run('note.add', { notes: RUN(bars).flatMap(b => Object.entries(BEAT).flatMap(([n, l]) => l.map(s => ({ s: b * 16 + s, n: +n, l: 1, v: 100 })))) });
   d.run('sel.set', { idxs: [] }); d.hand.clear();
 };

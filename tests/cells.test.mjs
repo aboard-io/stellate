@@ -136,6 +136,13 @@ test('several clips: moved, copied, put down and taken away together, each one s
   const s = song(), n = O.clone(s.tracks[0]); n.name = 'TWO';
   w.S88Doc.dispatch([O.set(['tracks'], [s.tracks[0], n, ...s.tracks.slice(1)]), O.set(['scenes'], s.scenes.map(x => ({ ...x, pats: [x.pats[0], x.pats[0], ...x.pats.slice(1)] }))), O.set(['sections'], s.sections)], { label: 'A SONG' });
   const first = O.clone(M.song), at0 = where(M.song, 0), steps = w.S88Doc.history.length;
+  for (const id of ['cell.clearAll', 'cell.moveAll', 'cell.copyAll']) {
+    assert.match(C.whyNot(id, { list: [[0, 0], [1, 99]], by: 1 }), /No clip at \[1, 99\]/);
+    for (const list of [[{ t: 0, at: 0 }], [[0.5, 0]]]) {
+      assert.equal(C.when(id, { list, by: 1 }), false);
+      assert.match(C.whyNot(id, { list, by: 1 }), /\[track, bar\]/);
+    }
+  }
   assert.deepEqual(at0.slice(0, 2), [[0, 4], [4, 8]]);
   C.exec('cell.moveAll', { list: [[0, 0], [0, 4], [1, 4]], by: 4 });
   assert.equal(w.S88Doc.history.length, steps + 1);
