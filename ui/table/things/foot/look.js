@@ -25,7 +25,7 @@ S88TableLook('foot', {
     // the crank, which has the leg by its thigh
     const turn = press * Math.PI, pin = [HIP[0] + Math.sin(turn) * 1.6, HIP[1] - 1.6 * Math.cos(turn) * -1, 0]; P.part('disc', 'brass', null, { x: HIP[0], y: HIP[1], z: -1, size: [3.4, 3.4, 1] }); P.part('pin', 'springSteel', null, { x: pin[0], y: pin[1] });
     W.chain(P, [2.4, 38], [HIP[0], HIP[1]], -3.9, turn);
-    const tilt = 0.4 - 0.27 * press, on = d => [HEEL + d * Math.cos(tilt), 2.2 + d * Math.sin(tilt)], s = on(8.6), ankle = [s[0] - 0.6, s[1] + 4.2, 1.6*t.eased(11)], knee = W.limb(P, pin, ankle, 44, [1, 0.25, 0], 1.5);
+    const tilt = 0.4 - 0.27 * press, on = d => [HEEL + d * Math.cos(tilt), 2.2 + d * Math.sin(tilt)], s = on(8.6), ankle = [s[0] - 0.6, s[1] + 4.2, 0], knee = W.limb(P, pin, ankle, 44, [1, 0.25, 0], 1.5);
     W.ball(P, 'brass', null, ankle, 0.9); void knee;
     P.in({ x: s[0], y: s[1] + 0.7, tip: tilt }, () => P.part('last', 'beech', null, {}));
     P.in({ x: HEEL, y: 2.2, tip: tilt }, () => P.part('board', 'aluminium'));

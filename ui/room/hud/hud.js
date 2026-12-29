@@ -1414,8 +1414,6 @@ function make(o) {
     } else if (item.id === 'mic1') {
       const z = Math.round(20 + (val / 100) * 200);
       run('room.mic', { k: 1, z }, merge);
-    } else if (item.id === 'nerves' && C?.get?.('room.nerves')) {
-      run('room.nerves', { value: Math.round(clamp(val, 0, 100)) }, merge);
     } else if (item.id === 'frailty' && C?.get?.('room.frailty')) {
       run('room.frailty', { value: Math.round(clamp(val, 0, 100)) }, merge);
     }

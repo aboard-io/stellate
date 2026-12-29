@@ -40,7 +40,6 @@ Table: Commands on this page
 | [`room.menu`](#room-menu) | Open or close the flight-case menu inside the Room. |
 | [`room.mic`](#room-mic) | Moves one of the two microphones. |
 | [`room.move`](#room-move) | Moves a thing. |
-| [`room.nerves`](#room-nerves) | How easily a blow startles the players. At the top they lose their footing. |
 | [`room.off`](#room-off) | Takes the Table off its track, with everything on it. |
 | [`room.pattern`](#room-pattern) | Puts the drum pattern of a kind of music on the peg wheels. |
 | [`room.pegs`](#room-pegs) | Sets the pegs of several wheels at once, and how many steps each has. |
@@ -747,23 +746,6 @@ song.tracks[0].host.state.things[1].y: was 0, now -10
 ```
 
 See also: [`room.turn`](cmd-room.md#room-turn).
-
-## room.nerves
-
-```text
-room.nerves value=NUMBER [track=WHOLE]
-```
-
-How easily a blow startles the players. At the top they lose their footing.
-
-Table: Arguments of room.nerves
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  | The value to set. |
-| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
-
-See also: [`room.mic`](cmd-room.md#room-mic), [`room.move`](cmd-room.md#room-move), [`room.off`](cmd-room.md#room-off), [`room.pattern`](cmd-room.md#room-pattern).
 
 ## room.off
 

@@ -19,7 +19,6 @@ class Mallets : public Thing {
     static constexpr float UP = 0.45f, SOON = 0.25f; // how far one is lifted; and how long before, in seconds, it is known which pin comes
     static constexpr float GRAMS[5] = { 9, 11, 10, 16, 20 }, WIDE[5] = { 2.4f, 1.8f, 1.6f, 1.4f, 1.2f };
     struct Body { machine::Works works; Swing arm[MOST]; Due due[MOST][WAIT]; int note[MOST] = {}; double seen = 0; bool fresh = true; int many = 0, with = 0, slot = -1; } b;
-    float glance=0;
     machine::Clatter iron;
 
     static float note(const World& w, int k) { return w.degree(int(w.dial(D::DEGREE)) - 1 + k, int(w.dial(D::OCTAVE))); }
@@ -61,7 +60,6 @@ public:
     void drive(World& w, double& from, double& to) override { b.works.drive(w, from, to); }
     void knocked(World& w, float how) override { b.works.jarred(w, how, w.dial(D::WORN) * 0.01f); }
     void step(World& w) override {
-        glance=w.reflex().look;
         iron.step(w);
         b.works.shaft.step(w);
         const World::Rim real = w.rim[w.self];
@@ -100,11 +98,9 @@ public:
             if (next) {
                 bool found = false;
                 const bool was = b.arm[k].flies();
-                b.arm[k].comes(w, next->n, double(next->when) / pace, next->speed*w.reflex().push(), [&] {
-                    const float away=w.reflex().aim;
-                    const int reach=std::clamp(k+(away>.4f?1:away<-.4f?-1:0),0,b.many-1);
-                    Vec at = place(w, reach, &found);
-                    b.note[k] = found ? int(note(w, reach) + 0.5f) : -1;
+                b.arm[k].comes(w, next->n, double(next->when) / pace, next->speed, [&] {
+                    Vec at = place(w, k, &found);
+                    b.note[k] = found ? int(note(w, k) + 0.5f) : -1;
                     // (no two strokes land quite alike)
                     at.x += 0.5f * (World::some(next->n + 1) - 0.5f); at.y += 0.35f * (World::some(next->n + 2) - 0.5f);
                     return aim(w, k, at);
@@ -120,7 +116,7 @@ public:
     void play(World& w, const Sound&, Sound& out, int n) override { iron.play(w, out, n, w.dial(D::NOISE) * 0.01f); }
     bool quiet() const override { return b.works.still() && iron.quiet(); }
     // the rim, and how fast; and for each mallet where its joint is, over the table. The mallets themselves are bodies
-    int tell(float* to) const override { to[11]=glance; b.works.shaft.tell(to); for (int k = 0; k < MOST; ++k) to[2 + k] = k < b.many ? b.arm[k].at.z : 0; return 2 + MOST; }
+    int tell(float* to) const override { b.works.shaft.tell(to); for (int k = 0; k < MOST; ++k) to[2 + k] = k < b.many ? b.arm[k].at.z : 0; return 2 + MOST; }
 };
 
 } // namespace tabletop

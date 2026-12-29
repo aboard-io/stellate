@@ -2585,7 +2585,6 @@ This index lists every function, library function, command and block word of SPL
 - [room.menu](cmd-room.md#room-menu), Room commands
 - [room.mic](cmd-room.md#room-mic), Room commands
 - [room.move](cmd-room.md#room-move), Room commands
-- [room.nerves](cmd-room.md#room-nerves), Room commands
 - [room.off](cmd-room.md#room-off), Room commands
 - [room.pattern](cmd-room.md#room-pattern), Room commands
 - [room.pegs](cmd-room.md#room-pegs), Room commands

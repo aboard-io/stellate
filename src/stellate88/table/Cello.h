@@ -147,14 +147,6 @@ class Cello : public Thing {
             c.scored=1;
             c.brisk=.6f;
         }
-        if (const auto& r=w.reflex(); now && r.strength) {
-            const float slip=Nerves::unit(1-r.age/.63f)*r.strength;
-            const float catchUp=r.haste*Nerves::unit(2.5f-4*r.age/r.bar);
-            c.hz*=s88m::exp2(.5f*r.side*(slip-.57f*r.hiccup)/12);
-            c.posY*=1-.73f*slip;
-            c.pos*=1+.18f*catchUp;
-            c.posZ=.504f+(c.posZ-.504f)*(1+.82f*catchUp);
-        }
         c.pos = std::min(1.f, c.pos + 0.5f * b.scrape);
         c.vel = v.vel; c.held = v.held; c.touch = 1; c.bowMotion = b.way; c.connection = joined; c.lifts = 0.8f;
         c.loose = 0.5f; c.player = 0.8f; c.handling = 0.3f; c.muted = w.dial(D::MUTE) > 0.5f || b.leant;
@@ -282,7 +274,6 @@ public:
         w.down[note >> 5] |= 1u << (note & 31);
         const bool legato = b.note >= 0 && b.note != note;
         b.note = note;
-        if (w.reflex().shaken() && b.lost>0) { b.vel=how; return; }
         if (Hold h; w.held(BOW, h)) { // (a machine draws it: a new stroke is where that turns)
             const float way = h.how < 0 ? -1.f : 1.f; const bool on = legato && way == b.way;
             b.way = on ? way : -way; take(w, note, std::clamp(how, 0.05f, 1.f), on); return;
@@ -328,21 +319,7 @@ public:
             if (next >= 0) take(w, next, b.vel, true);
             else if (!w.silent) { Voice& v = voice[size_t(b.string)]; v.held = false; tell_(w, b.string, STEP); }
         }
-        const auto& r=w.reflex();
-        if (r.shaken() && w.running && b.note>=0) {
-            // A snag catches the next string before the arm lifts clear.
-            if (r.tick && r.strokes==1) {
-                const int other=b.string==0 ? 1 : b.string-1;
-                if (!b.ruin.gone[other]) across(w,other,9,.64f*r.strength);
-            }
-            if (r.tick && r.strokes==4) {
-                b.lost=std::max(b.lost,.13f*r.bar);
-                Voice& v=voice[size_t(b.string)];
-                v.held=false;
-                if (!w.silent && v.on) tell_(w,b.string,STEP);
-            }
-        }
-        if (b.lost > 0 && (b.lost -= w.dt) <= 0) { b.lost = 0; if (b.note >= 0) { b.scrape = w.reflex().strength ? .18f : 1; take(w, b.note, b.vel, false); } } // (he has it on the string again, and it bites)
+        if (b.lost > 0 && (b.lost -= w.dt) <= 0) { b.lost = 0; if (b.note >= 0) { b.scrape = 1; take(w, b.note, b.vel, false); } } // (he has it on the string again, and it bites)
         b.bend *= 1 - 18 * w.dt; b.scrape *= 1 - 9 * w.dt; World::settle(b.bend); World::settle(b.scrape);
         if ((w.now & 15) == 0) { b.leant = false; lying(w, 60, [&](const Moving& m, const Pose& me) { b.leant = b.leant || covers(*w.bodies, m, me, ALONG[0], ALONG[1]); }); }
         if (b.leant) for (Voice& v : pizz) if (v.on && v.held) v.held = false;
@@ -352,7 +329,7 @@ public:
             if (!v.on) starts(w, b.string); else tell_(w, b.string, STEP);
         }
         // ---- the arm
-        const bool draws = b.note>=0 && !b.ruin.gone[b.string] && !(r.shaken() && b.lost>0); // (there is a string to draw it over)
+        const bool draws = b.note>=0 && !b.ruin.gone[b.string]; // (there is a string to draw it over)
         b.down += ((draws ? 1.f : 0.f) - b.down) * std::min(1.f, (draws ? 40 : 14) * w.dt);
         bowWas = b.bow;
         Hold h; const bool finger_ = w.held(STOPS, h); aside = finger_ ? h.to : 0;

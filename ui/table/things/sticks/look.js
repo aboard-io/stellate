@@ -47,7 +47,7 @@ S88TableLook('sticks', {
     for (const h of [0, 1]) {
       // its bead is a body of the engine's, and the stick lies between that and the hand
       const s = h ? 1 : -1, ago = t.still ? 9 : t.told[8 + h] ?? 9, how = W.far(t, h * 8 + 6), bead = t.body(h), tip = bead ? [bead.x, bead.y, bead.z] : [36, 75.8 + H, s * 3];
-      const hold = [6.5, HIGH + 2, s * APART + 2*t.eased(11)];
+      const hold = [6.5, HIGH + 2, s * APART];
       if (bead) stopAtHead(tip, hold, head);
       const d = tip.map((v, i) => v - hold[i]), n = Math.hypot(...d), dir = d.map(v => v / n), butt = tip.map((v, i) => v - dir[i] * LONG), at = tip.map((v, i) => v - dir[i] * Math.min(LONG - 2, Math.max(LONG - HELD, 1))), lift = clamp(tip[1] - 75.8, 0, 22);
       W.beam(P, 'stick', 'beech', null, butt, butt.map((v, i) => v + dir[i])); P.in({ x: at[0], y: at[1], z: at[2], tip: Math.atan2(dir[1], Math.hypot(dir[0], dir[2])) }, () => P.part('grip', 'rubber', null));

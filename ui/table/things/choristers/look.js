@@ -19,7 +19,7 @@ S88TableLook('choristers', S88TableStand.singing([6,51,0], K => {
   for (let i=0;i<8;++i) {
     const z = 11.5*(i-3.5), y = 67-i*3.8+v.swell*2;
     P.part('pipe',i%2?'brassTarnished':'brassLacquered',null,{y:20,z,size:[1,(y-24),1]});
-    P.in({y,z,turn:v.yaw+(i===7?-.38*v.bass:0),tip:v.shock*(.09+i*.03)},()=>{
+    P.in({y,z,turn:v.yaw+(i===7?-.38*v.bass:0)},()=>{
       P.part('cap','nickelSilver',null,{roll:v.split&&i===3?.45:0});
       const lift = i===7 ? k.late : v.gape;
       P.part('bung','walnut',null,{y:4*lift+v.leak+.5*v.nose});

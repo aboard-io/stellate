@@ -26,7 +26,7 @@ S88TableLook('giant', S88TableStand.singing([22,87,0], K => {
   P.part('boots','castIron');
   P.part('breast','leather',null,{size:[1+.045*v.swell,1,v.leak?.91:1]});
   P.part('harness','brassTarnished');
-  P.in({y:87,turn:v.yaw,tip:.12*v.shock,roll:v.sway*.03},()=>{
+  P.in({y:87,turn:v.yaw,roll:v.sway*.03},()=>{
     P.part('helmet','copper');
     P.part('bezel','brassLacquered',null,{tip:v.split?.19:0});
     P.part('glass','ebony',null,{x:20.75});

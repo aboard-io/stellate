@@ -106,7 +106,7 @@ struct Fingering {
             if (!last) { start[q.next]=start[i]; theme[q.next]=theme[i]; }
         }
     }
-    Choice fit(int h,const Hand& hand,const int* seq,int size,float radius,int lost,float nerve,float pace,bool release) const {
+    Choice fit(int h,const Hand& hand,const int* seq,int size,float radius,int lost,float strength,float pace,bool release) const {
         if (!size) return {0,hand.centre,0};
         if (lost & (1024<<h)) return {};
         const auto& first=notes[seq[0]];
@@ -160,9 +160,9 @@ struct Fingering {
             const float centre=std::clamp(aim/size,low+margin,high-margin);
             const float distance=std::fabs(centre-hand.centre);
             const float time=(first.at-hand.at)/pace;
-            const float accel=1200+1200*nerve, speed=80+40*nerve;
+            const float accel=1200+1200*strength, speed=80+40*strength;
             const float possible=time<2*speed/accel ? accel*time*time*.25f : speed*(time-speed/accel);
-            cost+=distance*(1.25f-.65f*nerve)+4*std::max(0.f,distance-possible);
+            cost+=distance*(1.25f-.65f*strength)+4*std::max(0.f,distance-possible);
             cost+=.48f*std::fabs(centre-(h?9:-15));
             if (cost<best.cost) best={cost,centre,mask};
         }
@@ -275,7 +275,7 @@ struct Fingering {
             }
         }
     }
-    void plan(float radius,int lost,float nerve,float pace=8) {
+    void plan(float radius,int lost,float strength,float pace=8) {
         std::sort(notes,notes+count,[](const Note& a,const Note& b){
             return a.at!=b.at ? a.at<b.at : a.key<b.key;
         });
@@ -294,9 +294,9 @@ struct Fingering {
                     for (int split=std::max(0,size-5);split<=std::min(5,size);++split)
                         for (int cross=0;cross<2;++cross) {
                             if (cross && (!split || split==size)) continue;
-                            auto l=fit(cross,hand[cross],seq,split,radius,lost,nerve,pace,release);
+                            auto l=fit(cross,hand[cross],seq,split,radius,lost,strength,pace,release);
                             if (l.cost>=best) continue;
-                            auto r=fit(1-cross,hand[1-cross],seq+split,size-split,radius,lost,nerve,pace,release);
+                            auto r=fit(1-cross,hand[1-cross],seq+split,size-split,radius,lost,strength,pace,release);
                             const float cost=l.cost+r.cost+(cross?6:0);
                             if (cost>=best) continue;
                             best=cost; winner[cross]=l; winner[1-cross]=r;

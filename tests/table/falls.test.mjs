@@ -170,7 +170,7 @@ test('a late throw lands on the same sample in blocks of 1 and 128', async () =>
   same(a, await play(1));
 });
 
-// Stereo float32 samples from the pre-falls WASM build, 48 kHz, 128 frames.
+// Stereo float32 samples with timed key lifts, 48 kHz, 128 frames.
 // Include the near-silent decay and the response to another instrument.
 const sound = async s => {
   const e = await engine();
@@ -183,13 +183,13 @@ const sound = async s => {
 
 test('unhit Room instruments retain their original sound, alone and beside the grand', async () => {
   const room = {
-    piano: 'cf69da1f77f25af42c0c151a724baf2c8623ebaeb96d340015e4832799427a4d',
+    piano: '723bac0487ceaf2692980b313995d95a56113e9b1988aa0ed9bb302faf2d4991',
     marimba: '27ec0814e49942984554420e46ee50bcf58d6e698913376658579d27b3cb5643',
-    'piano+marimba': '79e23c53f55aafcb9fe90ddc484776cd21fd18c727147e0f77c5ae91f6aae178',
-    cello: '5ec7bf86a34cb7d928134e94475d8d0437c6a904ef634eeaae8d4722a51ceff2',
-    'piano+cello': '18ece0b5eb376a50f6e88f3423110ffc802016bdeb1bf37a77af5d5272303ad5',
-    guitar: '66ea88dc9260c341bdd7e8e2867ae10f07f3de287ce75bf5743c5f2642e525b6',
-    'piano+guitar': 'd2f6f0df3ee5facd1c9e2a85cdbde11b91d9debce7c5788ef1ff28a2d699f221'
+    'piano+marimba': '1307dc0efb1cdfda181ae85b9b5258e28af3a049cbd9b69288bfbbd9c0dab6c5',
+    cello: '58edb14290e2b28128a453295b88b4c580bd2644b2a117bf7465c6c66ed98b21',
+    'piano+cello': 'fbf3d991a050a949eff73c23b7e3ab381d3dce7c37e15a998f17c2e1da5a6835',
+    guitar: '3f2c345f9642f417e3356fe3c99854cdf6bbe50c1f5faea6a923e6e4a8de6ec0',
+    'piano+guitar': '53706583370525b9c77dbb6f29dee07c88935e7e9f7390f152d8c5e6b3534ec0'
   };
   for (const kind of ['piano', 'marimba', 'cello', 'guitar']) {
     const played = table([[kind], ['out', 80]], [[0, 0, 1, 0]], { chosen: 0 });

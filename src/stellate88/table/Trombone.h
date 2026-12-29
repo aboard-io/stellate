@@ -267,8 +267,6 @@ private:
         const float from = b.slide;
         if (Hold h; w.held(SLIDE, h)) d.slide = b.slide = std::clamp(h.to, 0.f, 6.f); // (a machine has it by the brace)
         else b.slide += ((d.slide >= 0 ? d.slide : position(b.he.note)) - b.slide) * std::min(1.f, 26 * w.dt);
-        if (w.reflex().strength && !w.holds(w.self,SLIDE))
-            b.slide=std::clamp(b.slide+w.dt*25*w.reflex().aim,0.f,6.f);
         rattle = std::min(1.f, rattle + (std::fabs(b.slide - from) * 0.06f + std::fabs(b.joltV) * 0.0006f) * std::min(1.f, marbles / 6));
     }
     float marbles = 0;
@@ -404,7 +402,7 @@ public:
             out.l[0][i] = out.r[0][i] = Blown::top(z * gain);
         }
         // Settle the last vibration on the movement clock, even in a split step.
-        if (rings && (!w.nerves || w.ends(n)) && press.left<=0 && brass.energy()<1e-9) {
+        if (rings && w.ends(n) && press.left<=0 && brass.energy()<1e-9) {
             rings=false;
             brass.rest();
         }

@@ -18,9 +18,9 @@ const corner = (b, from, to) => { let d = 0; for (const x of [b.L, b.R]) for (le
 const level = (b, from, to) => db(rms(b, Math.round(from * SR), Math.round(to * SR)));
 const PLAIN = { WEIGHT: 0, RING: 0 };
 
-test('after the rake a moving pin comes within 60 cents before the hand plucks', async () => {
+test('a ball on the harp does not change the next written pitch', async () => {
   const s = table([['harp', 0, 0, { WEAR: 0 }]], [], {
-    from: 'KEYS', chosen: 0, nerves: 96, knocks: 19,
+    from: 'KEYS', chosen: 0, knocks: 19,
     flings: [[32, 1, -34.7, 1, 77, 170, 0, -240]],
     mics: [[-32, 73, 121], [42, 85, 124]],
     room: { w: 580, d: 510, h: 340, walls: 'WOOD', mix: 100 }
@@ -32,10 +32,11 @@ test('after the rake a moving pin comes within 60 cents before the hand plucks',
   const a = (await start(s, { notes })).render(5.4);
   const back = much(a, hz(62), 5.07, .1);
   assert(back > .005);
-  // No audible slide from the old stop two semitones above.
-  assert(much(a, hz(63.5), 5.01, .06) < back * .25);
+  const quiet = (await start({ ...s, flings: [] }, { notes })).render(5.4);
   for (const t of [5.05, 5.07, 5.09, 5.13]) {
-    assert(Math.abs(off(a, 62, t, .06, 200)) < 60);
+    const cents = off(a, 62, t, .06, 200);
+    assert(Math.abs(cents) < 60);
+    assert(Math.abs(cents - off(quiet, 62, t, .06, 200)) < 15);
   }
 });
 

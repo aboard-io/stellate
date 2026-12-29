@@ -524,16 +524,7 @@ function roomControls(tableState, extras = {}) {
       shown: soundOn ? 'ON' : 'OFF', command: 'room.menu',
     },
   ];
-  // Players' nerves (`room.nerves` when that command exists) beside Frailty (`frailty` when state has it)
   const Ccmd = extras.C || root.S88C;
-  if (Ccmd?.get?.('room.nerves')) {
-    const nv = clamp(Number(tableState?.nerves ?? 50), 0, 100);
-    out.push({
-      id: 'nerves', name: 'Nerves', type: 'slide',
-      value: nv, def: 50, min: 0, max: 100,
-      shown: Math.round(nv) + '%', command: 'room.nerves',
-    });
-  }
   if (tableState && tableState.frailty != null) {
     const fv = clamp(Number(tableState.frailty), 0, 100);
     out.push({

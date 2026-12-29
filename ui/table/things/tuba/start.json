@@ -2,7 +2,6 @@
   "id": "tuba",
   "name": "Tuba",
   "folder": "first",
-  "nerves": 55,
   "bars": 4,
   "from": "KEYS",
   "brings": {

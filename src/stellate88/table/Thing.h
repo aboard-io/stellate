@@ -140,7 +140,6 @@ public:
 
     // ---- the five questions (thing.spl says them in words)
     virtual int playing() const { return -1; } // instrument held by this player
-    virtual void startled(World&, int, const Blow&) {} // the instrument under its hands was hit
     virtual void fails(World&, const Blow&, int) {}
     virtual void pressed(World&, const Blow&) {}
     virtual void borne(World& w, float how) { knocked(w, how); } // through something lying on it

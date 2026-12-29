@@ -628,8 +628,6 @@ public:
         if (!inside(p.x, p.y, -3)) return false;
         // A glancing blow turns the case. Angular impulse in g cm²/s.
         if (q.with != WRENCH && q.joules() > .08f) {
-            for (int i=0;i<w.things;++i) if (w.thing[i] && i!=w.self)
-                w.thing[i]->startled(w,w.self,q);
             const Vec v = w.me().local(q.at + q.way) - w.me().local(q.at);
             const float kick = (p.x * v.y - p.y * v.x) * q.grams * q.speed / 3.98e9f;
             if (q.body >= 0 && !w.me().original && !w.flying() && std::isfinite(kick)) b.spin += std::clamp(kick, -.25f, .25f);

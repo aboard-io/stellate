@@ -5,8 +5,9 @@ const brass='brassLacquered', aged='brassTarnished', hide=[.32,.054,.023], half=
 // Robot::more gives the stops and contacts in bench centimetres, z up.
 // Before the first report the hands wait at their home positions.
 function pose(t) {
-  const [left=-15,right=9,lean=0,breath=0,gaze=0,shock=0,lost=0,l=1,r=1]=t.told;
+  const [left=-15,right=9,lean=0,breath=0,gaze=0,,lost=0,l=1,r=1]=t.told;
   const hands=[], grips=[];
+  const pads=t.keep && (t.keep.pads ||= []);
   const cm=i=>((t.more(i)|t.more(i+1)<<8)<<16>>16)/16;
   const point=i=>[cm(i),cm(i+4),cm(i+2)];
   const live=cm(69)||cm(71)||cm(73);
@@ -16,7 +17,7 @@ function pose(t) {
   const middle=live?point(165):[54,73,0];
   const bench=cm(171),rock=cm(173);
   const stretch=cm(75)/100, shift=cm(77), twist=cm(79)/100;
-  const leanX=4*((t.more(68)||128)-128)/127+6*lean+2*breath-10*shock;
+  const leanX=4*((t.more(68)||128)-128)/127+6*lean+2*breath;
   for(let h=0;h<2;h++) {
     if(lost & (1024<<h)) continue;
     const s=h?1:-1, centre=h?right:left, lift=h?r:l, start=81+h*42;
@@ -25,7 +26,7 @@ function pose(t) {
     const cross=h?0:(12+5*(r-l))*close;
     const back=h?10*close*r:0;
     const front=live?point(start+6):[54,73,centre];
-    const wrist=local(front,-15-15*sweep-back,8.5+5*lift+cross+18*shock-5*sweep,0);
+    const wrist=local(front,-15-15*sweep-back,8.5+5*lift+cross-5*sweep,0);
     const read=i=>((t.more(177+3*h+i)||128)-128)*Math.PI/720;
     const turn=angle+read(0), tip=read(1), roll=read(2);
     const C=Math.cos(turn), D=Math.sin(turn), F=Math.cos(tip), G=Math.sin(tip);
@@ -39,7 +40,7 @@ function pose(t) {
     grips.push({dial,spring:true,at:hand(5,2,0),by:[-120*d,0,120*c]});
     const shoulder=live?point(start):[3,105,centre*.69+s*11];
     const straight=Math.max(0,Math.min(1,(Math.hypot(...wrist.map((x,i)=>x-shoulder[i]))-39)/34));
-    const elbow=wrist.map((x,i)=>(x+shoulder[i])*.5+[-5,-20+lift*2+8*shock+cross*1.1,12*s][i]*(1-straight));
+    const elbow=wrist.map((x,i)=>(x+shoulder[i])*.5+[-5,-20+lift*2+cross*1.1,12*s][i]*(1-straight));
     const fingers=[];
     const across=p=>(p[2]-front[2])*c-(p[0]-front[0])*d;
     const shiftBy=(p,x)=>{p[0]-=d*x; p[2]+=c*x;};
@@ -73,7 +74,7 @@ function pose(t) {
         for(const g of long) if(g.j>f.j && g.down)
           high=Math.min(high,across(g.tip)-1.55*(g.j-f.j));
         const x=across(f.tip);
-        shiftBy(f.tip,Math.min(high,Math.max(x,last+1.55))-x);
+        shiftBy(f.tip,(1-f.cam)*(Math.min(high,Math.max(x,last+1.55))-x));
       }
       last=across(f.tip);
     }
@@ -86,8 +87,16 @@ function pose(t) {
       const gap=2.8-Math.abs(across(f.tip)-across(thumb.tip));
       if(gap<=0) continue;
       const move=Math.max(0,depth(thumb.tip)-depth(f.tip)+2.7)*Math.min(1,gap);
-      if(!thumb.down) advance(thumb.tip,-move);
-      else if(!f.down) advance(f.tip,move);
+      // Release the guide as the cam takes the pad down to its key.
+      if(!thumb.down) advance(thumb.tip,-move*(1-thumb.cam));
+      if(!f.down) advance(f.tip,move*thumb.cam*(1-f.cam));
+    }
+    // Leave room for the last link when the free thumb passes under
+    // a finger. Without this stop the pad can pass through its hinge.
+    if(thumb && !thumb.down) {
+      const drop=thumb.bend[1]-thumb.tip[1]-1.45;
+      const reach=depth(thumb.tip)-depth(thumb.bend);
+      advance(thumb.tip,Math.max(0,2.5-Math.max(0,drop)-reach));
     }
     // A raised pad must not fold back across its neighbour's hinge.
     for(const f of long) if(!f.down) {
@@ -95,11 +104,26 @@ function pose(t) {
       f.tip[1]=Math.min(f.tip[1],Math.max(front[1]+1.6,f.bend[1]-Math.min(10.5,1.2*span)));
     }
     for(const f of fingers) {
+      // When a key lets go, the guides change lanes. Let the free pad
+      // travel there at motor speed. A planted pad always follows its key.
+      if(pads) {
+        const was=pads[f.j];
+        const offset=f.tip.map((x,i)=>x-wrist[i]);
+        if(was && !f.down && !t.still) {
+          const step=345*t.dt, d=offset.map((x,i)=>x-was[i]);
+          const scale=Math.min(1,step/Math.max(.001,Math.hypot(...d)));
+          for(let i=0;i<3;i++) {
+            offset[i]=was[i]+scale*d[i];
+            f.tip[i]=wrist[i]+offset[i];
+          }
+        }
+        pads[f.j]=offset;
+      }
       shiftBy(f.bend,.36*(across(f.tip)-across(f.bend)));
     }
     hands.push({hand,turn,tip,roll,wrist,elbow,shoulder,fingers,dial,s});
   }
-  return {hands,grips,leanX,breath,lean,shock,gaze,middle,local,stretch,shift,twist,angle,bench,rock};
+  return {hands,grips,leanX,breath,lean,gaze,middle,local,stretch,shift,twist,angle,bench,rock};
 }
 S88TableLook('robot',{
   sits:true, ends:{out:[[2,105,-49]]}, grips:t=>pose(t).grips,
@@ -149,7 +173,7 @@ S88TableLook('robot',{
     });
   },
   draw(P,t) {
-    const {hands,leanX,lean,shock,gaze,breath,middle,local,stretch,shift,twist,angle,bench,rock}=pose(t);
+    const {hands,leanX,lean,gaze,breath,middle,local,stretch,shift,twist,angle,bench,rock}=pose(t);
     const put=(name,m,[x=0,y=0,z=0]=[],size=1,c=null,o={})=>P.part(name,m,c,{x,y,z,size,...o});
     const link=(a,b,r,m=brass,name='shaft')=>{
       const x=b[0]-a[0],y=b[1]-a[1],z=b[2]-a[2];
@@ -166,9 +190,9 @@ S88TableLook('robot',{
     P.in({x:rail[0],y:rail[1],z:rail[2],turn:Math.atan(twist)},()=>{
       put('rails',brass,[-3,-105,0],[1,1,Math.hypot(1,twist)]);
     });
-    const head=[bench+6+leanX+dx,126+2*breath-3*lean+4*shock+rise,shift-4*gaze];
+    const head=[bench+6+leanX+dx,126+2*breath-3*lean+rise,shift-4*gaze];
     link(rail,head,1,brass,'neck');
-    P.in({x:head[0],y:head[1],z:head[2],tip:-.35-.26*lean+.55*shock,turn:-.78*gaze},()=>{
+    P.in({x:head[0],y:head[1],z:head[2],tip:-.35-.26*lean,turn:-.78*gaze},()=>{
       put('crown',brass); put('band','leather',[],1,hide);
       put('disc',aged,[9,0,0],[5,6,5],null,{tip:half});
       put('disc','ebony',[12,0,0],[3.8,1,3.8],null,{tip:half});
