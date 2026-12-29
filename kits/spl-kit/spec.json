@@ -11145,6 +11145,10 @@
       "operator",
       "value"
     ],
+    "voice.singer": [
+      "operator",
+      "value"
+    ],
     "voice.singerEngine": [
       "singer",
       "value"
