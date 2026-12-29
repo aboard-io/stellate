@@ -5546,7 +5546,7 @@
     ],
     "grid.join": [
       "track",
-      "g",
+      "bus",
       "pad",
       "from",
       "to",
@@ -5561,23 +5561,24 @@
     ],
     "grid.load": [
       "track",
-      "g",
+      "bus",
       "pad",
       "data"
     ],
     "grid.move": [
       "track",
-      "g",
+      "bus",
       "pad",
       "slot",
       "cell"
     ],
     "grid.put": [
       "track",
-      "g",
+      "bus",
       "pad",
       "cell",
-      "type"
+      "type",
+      "program"
     ],
     "groove.save": [
       "value"
@@ -7745,6 +7746,7 @@
     "plugin.load": [
       "track",
       "slot",
+      "cell",
       "plugin"
     ],
     "plugin.macro": [
