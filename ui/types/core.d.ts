@@ -94,7 +94,6 @@ interface S88DefsApi {
   /** a wave's picture: its value at phase p (0..1), by the song's number, at SHAPE (0..1) */
   waveFn(w: number, shape?: number, partials?: number[]): (p: number) => number;
   /** pictures of sound (docs/HIG.md 9), each a function to plot */
-  FILTER_FAMILIES: [string, string[]][];
   FILTER_LAB_SOLVER: number[];
   filterFamily(type: number): string | null;
   filterStart(type: number): { cut: number; shape: number; res: number };

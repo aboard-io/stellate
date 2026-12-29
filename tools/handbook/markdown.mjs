@@ -63,8 +63,8 @@ function route(href, page, files, sourceLink) {
   const source = path.posix.normalize(file?.startsWith('/') ? file.slice(1) : path.posix.join(path.posix.dirname(page.source), file));
   const id = file ? files.get(source) : page.id;
   if (id?.startsWith('manual-') && fragment) return manualLink(id, fragment);
-  if (id && fragment && /^L\d+$/.test(fragment)) return sourceLink(source + '#' + fragment);
-  if (id) return '#/' + id + (fragment ? '/' + fragment : '');
+  // A page has headings, not line numbers: a link to a line opens the page.
+  if (id) return '#/' + id + (fragment && !/^L\d+$/.test(fragment) ? '/' + fragment : '');
   return repository + source + (fragment ? '#' + fragment : '');
 }
 
