@@ -26,15 +26,25 @@ const FEET = [[-16, 0, -58], [-16, 0, 58], [16, 0, -58], [16, 0, 58]];
 const LETS = [-9, 14.9, 45.2], leans = t => (t.at('YARN') > 50 ? -0.5 : 0.5);
 const slide = t => SLIDE[0] + RUN * t.at('MUTE') / 100;
 
+const CLAV_PLAY = {
+  kind: 'keys', player: 'keys', axis: 'z', manuals: 1, wide: WHITE, range: [LOW, HIGH],
+  front: [-1, 0, 0], up: [0, 1, 0],
+  items: all.map(k => isBlack(k)
+    ? [k, BACK - 4.5, LEGS + TOP + 1.1, keyAt(k), 9, 1.5, 1.35, 1, 0]
+    : [k, (FRONT + BACK) / 2, LEGS + TOP, keyAt(k), BACK - FRONT, 1.4, WHITE, 0, 0]),
+};
+
 S88TableLook('clavinet', {
+  play: CLAV_PLAY, wide: WHITE,
   ends: { out: [[16, LEGS + 9, -60.2]] }, LEGS,
   sits: true, steep: 0.98, // (seen from so far above, one looks in)
   long, across, on, keyAt, isBlack, slant, KEYS_AT: [FRONT, BACK, LEGS + TOP],
   /** of key k: how high its tip hangs over the middle of its string, how far it comes down, how far under that the anvil is, and how thick the string is */ tip: k => [hangs(k), DIP * (HINGE - ANVIL), SEAT, 2 * thick(k)],
-  /** where a finger goes for a key: [along, high, across] */ spot: (what, k) => { if (what === 'string') { const p = on(k, long(k) * 0.35); return [p[0], LEGS + OVER, p[1]]; } return [isBlack(k) ? BACK - 5 : FRONT + 3, LEGS + TOP + (isBlack(k) ? 1.1 : 0), keyAt(k)]; },
+  /** where a finger goes for a key: [along, high, across] */ spot: (what, k) => { if (what === 'string') { const p = on(k, long(k) * 0.35); return [p[0], LEGS + OVER, p[1]]; } return window.S88TablePlayMap ? window.S88TablePlayMap.spot(CLAV_PLAY, what, k) : [isBlack(k) ? BACK - 5 : FRONT + 3, LEGS + TOP + (isBlack(k) ? 1.1 : 0), keyAt(k)]; },
   /** some of it close to: so wide a piece of the keys about there, or of the strings */
   close(what, at, wide) {
-    const w = wide / 2, mid = (z, most) => clamp(z, -most + Math.min(w, most), most - Math.min(w, most)); if (what === 'keys') { const z = mid(at, 44); return { pts: [FRONT, ANVIL].flatMap(x => [[x, LEGS + TOP, z - w], [x, LEGS + TOP, z + w]]), pitch: 0.98 }; }
+    if (what === 'keys' && window.S88TablePlayMap) return window.S88TablePlayMap.close(CLAV_PLAY, what, at, wide);
+    const w = wide / 2, mid = (z, most) => clamp(z, -most + Math.min(w, most), most - Math.min(w, most));
     const z = mid(at[1], 54), x = clamp(at[0], ANVIL + 4, 12); return { pts: [x - 8, x + 8].flatMap(q => [[q, LEGS + OVER, z - w], [q, LEGS + OVER, z + w]]), pitch: 1.12 };
   },
   shapes(K) {
@@ -88,7 +98,7 @@ S88TableLook('clavinet', {
       P.part('seat', 'springSteel', null, { x: LETS[0], y: LETS[1], z: LETS[2] }); P.in({ x: LETS[0], y: LETS[1] + 0.1, z: LETS[2], tip: -ease('lets', leans(t), 14) }, () => { P.part('lets', 'springSteel'); P.part('letgo', 'rubber', 'blue'); }); P.part('pickup', 'enamel', 'black'); P.part('brackets', 'springSteel'); P.part('screws', 'brass'); P.part('poles', 'springSteel');
       const tips = t.at('TIP') / 100, rubber = [0.05 + 0.20 * tips, 0.05 + 0.11 * tips, 0.052 + 0.03 * tips]; // (black when new, brown and shining when it is old)
       for (let i = 0; i < KEYS; ++i) {
-        const k = LOW + i, raw = t.more(i), down = !!(raw & 64), dip = ease('k' + i, down ? 1 : 0, down ? 60 : 24 - 12 * tips), wide = ease('w' + i, (raw & 63) / 63, (raw & 63) / 63 > (q['w' + i] || 0) ? 40 : 14), bk = isBlack(k), z = across(k), o = { x: HINGE, y: TOP, tip: dip * DIP };
+        const k = LOW + i, raw = t.more(i), down = !!(raw & 64), dip = t.action?.down[k] ? 1 : ease('k' + i, down ? 1 : 0, down ? 60 : 24 - 12 * tips), wide = ease('w' + i, (raw & 63) / 63, (raw & 63) / 63 > (q['w' + i] || 0) ? 40 : 14), bk = isBlack(k), z = across(k), o = { x: HINGE, y: TOP, tip: dip * DIP };
         P.part(bk ? 'black' : 'white' + k % 12, 'ivorySubstitute', bk ? [0.02, 0.02, 0.023] : ivory, { ...o, z: keyAt(k) });
         P.part('channel', 'aluminium', [0.46, 0.47, 0.50], { ...o, z }); if (!((t.more(KEYS + (i >> 3)) || 0) >> (i & 7) & 1)) P.part('tip', 'rubber', rubber, { ...o, y: TOP + hangs(k) - 0.06 - GAP, z });
         // its string, from the rail to the bridge: straight, until the tip has it down on the anvil
@@ -109,15 +119,12 @@ S88TableLook('clavinet', {
     });
   },
   /** what is under a finger: up(h) is where it is, h over the floor */
-  touch(high_, _t, only) {
+  touch(high_, t, only, ray) {
     const up = h => high_(LEGS + h);
     const string = () => { const s = up(OVER); if (!s) return null; let best = null, d = 0.8; for (const k of all) { const a = slant(k), x = s[0] - ANVIL, z = s[1] - across(k), along = (x * Math.cos(a) + z * Math.sin(a)) / long(k) * 100, off = Math.abs(z * Math.cos(a) - x * Math.sin(a)); if (off < d && along > 1 && along < 100.5) { d = off; best = { is: 'string', key: k, near: k, along: Math.min(100, along), x: s[0], z: s[1] }; } } return best; };
-    // (toward the player it is struck harder: from a ghost of a note to as hard as there is. deep: how far inside the key's edge)
-    const press = (key, how, deep) => ({ is: 'key', key, how: clamp(how, 0, 1), vel: Math.round(25 + 102 * clamp(how, 0, 1)), deep, x: (up(TOP) || [0, 0])[0], z: (up(TOP) || [0, 0])[1] });
     if (only === 'strings') return string();
-    const high = up(TOP + 1.1), low = up(TOP); // (a black key is higher than a white one)
-    if (high && high[0] > BACK - 9 && high[0] < BACK) for (const k of all) if (isBlack(k) && Math.abs(high[1] - keyAt(k)) < 0.72) return press(k, (BACK - high[0]) / 9, 0.62 - Math.abs(high[1] - keyAt(k)));
-    if (low && low[0] > FRONT - 1 && low[0] < BACK) { let best = LOW, d = 9; for (const k of all) if (!isBlack(k) && Math.abs(low[1] - keyAt(k)) < d) { d = Math.abs(low[1] - keyAt(k)); best = k; } if (d < 1.6) return press(best, (BACK - low[0]) / 13, WHITE / 2 - d); }
+    const keyHit = window.S88TablePlayMap && window.S88TablePlayMap.touch(CLAV_PLAY, high_, t, only, ray);
+    if (keyHit) return keyHit;
     return string();
   },
   /** and what a hand can take hold of: the switches, how loud, the mute, and the case, which is hit */

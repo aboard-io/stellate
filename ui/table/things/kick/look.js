@@ -12,6 +12,11 @@ const floor = x => HIGH - Math.sqrt(Math.max(0, 24.2 ** 2 - x * x)); // the shel
 const deep = /* litres */ cl => { let h = 0; const want = cl * 1000 / (2 * HALF); for (let i = 0; i < 40; ++i) { const m = 0.5 * 2 ** -i * 40, u = h + m; if (u < 24 && 24.2 ** 2 * Math.acos(1 - u / 24.2) - (24.2 - u) * Math.sqrt(2 * 24.2 * u - u * u) < want) h = u; } return h; };
 const lie = (q, i, f) => (q[0] === 'coin' ? (x => [x, floor(x) + 0.2, (f / 100 - 0.5) * 28])([-5, 4, -1, 8, -9, 2][i % 6]) : q[0] === 'water' ? [-9, HIGH + 24.6, (f / 100 - 0.5) * 26] : (a => [Math.cos(a) * f * 0.2, HIGH + Math.sin(a) * f * 0.2, HALF + 0.1])(2.3 + i * 1.3));
 S88TableLook('kick', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'drums', player: 'builtin', selfWhy: 'Built-in kick beater on axle',
+    wide: WIDE, range: [36, 38], front: [0, 0, 1],
+    heads: [[36, 0, HIGH, HALF, WIDE, 0, 0, 1]],
+  }) : {}),
   ends: { in: [[-14, 4, -20]], out: [[16, 4, 20]] }, front: true,
   shapes(K) {
     const ring = (r, a, b, t) => K.lathe([[r - t, a], [r, a], [r, b], [r - t, b], [r - t, a]], 88), flat = (l, n = 88) => K.lathe(l, n), rod = (r, l, n = 12) => K.lathe([[0.001, 0], [r, 0], [r, l], [0.001, l]], n);
@@ -42,7 +47,7 @@ S88TableLook('kick', {
   },
   draw(P, t) {
     const told = t.told.length > 11 && !t.still, k = t.keep, hits = t.told[0] || 0, front = Math.round(t.v('FRONT')), soft = t.v('PILLOW') / 100, place = t.v('PLACE') / 100;
-    if (told && k.hits != null && hits !== k.hits) { k.since = 0; k.high = t.told[2]; } else k.since = Math.min(9, (k.since ?? 9) + t.dt); k.hits = hits;
+    if (told && hits !== (k.hits ?? 0)) { k.since = 0; k.high = t.told[2]; } else k.since = Math.min(9, (k.since ?? 9) + t.dt); k.hits = hits;
     const much = told ? Math.min(1, t.told[1]) * Math.min(1, 0.3 + t.loud) : 0, held = told ? t.told[4] : 0, torn = told ? t.told[11] : 0, more = i => (told && t.more ? t.more(i) : 0);
     P.part('spur', 'metal', CHROME);
     P.in({ y: HIGH, roll: PI / 2 }, () => { // (in here y goes to the player and z down)

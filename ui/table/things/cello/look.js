@@ -27,9 +27,9 @@ const lies = f => on(1.5, f), front = f => { const y = LOW + TALL * (1 - f); ret
 /** its pegs in their box, as they stand: C and G on the left, D and A on the right, C and A the lower ones */
 const pegAt = i => [i < 2 ? -1 : 1, 112.8 + [0, 3.8, 5.6, 1.9][i], 3];
 const beam = (P, name, material, colour, a, b, how, thick = 1) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], l = Math.hypot(...d) || 1, flat = Math.hypot(d[0], d[1]); P.in({ x: a[0], y: a[1], z: a[2], tip: Math.atan2(-d[0], d[1]) }, () => P.part(name, material, colour, { roll: Math.atan2(d[2], flat), size: [thick, l, thick], how })); };
-const place = t => 0.03 + 0.0022 * t.v('PLACE'), string = t => (t.told.length ? t.eased(0) : 1), lean = t => -(string(t) - 1.5) * 0.27, kind = t => Math.round(t.at('BOW') / 50);
+const place = t => 0.03 + 0.0022 * t.v('PLACE'), string = t => (t.told.length ? t.told[0] : 1), lean = t => -(string(t) - 1.5) * 0.27, kind = t => Math.round(t.at('BOW') / 50);
 /** the string that is bowed, as it lies now: from the bridge to the nut, or to the finger that holds it down */
-const heldAt = (s, f) => { const p = on(s, f); return [p[0], p[1], p[2] - 0.55 * (1 - f) - 0.2]; }, endOf = t => { const s = string(t), stop = t.told.length && !t.still ? t.eased(1) : 0; return stop > 0.5 ? heldAt(s, 1 - Math.pow(2, -stop / 12)) : atNut(s); };
+const heldAt = (s, f) => { const p = on(s, f); return [p[0], p[1], p[2] - 0.55 * (1 - f) - 0.2]; }, endOf = t => { const s = string(t), stop = t.told.length && !t.still ? t.told[1] : 0; return stop > 0.5 ? heldAt(s, 1 - Math.pow(2, -stop / 12)) : atNut(s); };
 /** as Bowed.cpp has it: a share of what is left of the string from the bridge to the finger, so the bow comes nearer the bridge as the hand goes up. Where the hair (or the wood, or the saw's teeth) then meets it: on it, by the string's own radius and its own */
 const meets = t => { const b = atBridge(string(t)), e = endOf(t), f = Math.max(place(t), 1.3 / (e[1] - b[1])), r = THICK[Math.round(string(t))] / 2 + (kind(t) ? 0 : HAIR); return [b[0] + (e[0] - b[0]) * f - r * Math.sin(lean(t)), b[1] + (e[1] - b[1]) * f, b[2] + (e[2] - b[2]) * f + r * Math.cos(lean(t))]; };
 const LEANT = way => ({ roll: -way * LEANS, y: -way * 0.55 * Math.cos(LEANS), z: 0.55 * Math.sin(LEANS) }); // (about the edge of the hair. way -1: in the bow's own place, which is turned over)
@@ -79,6 +79,11 @@ function opened(P, parts) {
   if (parts >> 9 & 1) P.part('stem', 'spruce', RAW, parts & 2 ? { x: STEM[0], y: STEM[1], z: BACK - 2 } : { x: STEM[0] + 3, y: 22, z: BACK - 1.1, tip: 0.35, roll: -PI / 2 });
 }
 S88TableLook('cello', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'strings', player: 'builtin', selfWhy: 'Built-in mechanical bow arm and four-finger left-hand sled',
+    frets: 24, fretless: true, wide: 2.6, range: [36, 81], front: [0, 0, 1],
+    strings: [36, 43, 50, 57].map((n, i) => [...[n], ...atNut(i), ...atBridge(i), ...on(i, 0.88)]),
+  }) : {}),
   ends: { in: [[-10, 116, -3]], out: [[6, 14, 0]] }, front: true,
   shapes(K) {
     // the back and the sides go by MARKS. The front has the f-holes cut out of it: a piece under them, one over them, and three beside them
@@ -155,7 +160,7 @@ S88TableLook('cello', {
     return list?.length ? { ...K.join(...list), transient: true } : null;
   },
   draw(P, t) {
-    const told = t.told.length > 9 && !t.still, s = t.told.length ? t.told[0] : 1, stop = told ? t.eased(1) : 0, low = told ? t.told[3] : 0, shake = told ? t.eased(8) : 0, bow = kind(t), broke = told ? Math.round(t.told[10] || 0) : 0, gone = i => (broke >> i & 1) > 0, split = told ? Math.round(t.told[11] || 0) : 0, sings = i => (told ? Math.min(1, t.eased(4 + i)) : 0), lost = Math.round(t.told[12] || 0) | (t.detached?.(0) || 0), has = i => !(lost / 2 ** i & 1), frontAt = (x, y) => { const k = BOX().findIndex(([a, , z, w, , h], i) => i < 9 && y >= z && y < z + h && Math.abs(x - a) <= w / 2); return k < 0 || has(k); };
+    const told = t.told.length > 9 && !t.still, s = t.told.length ? t.told[0] : 1, stop = told ? t.told[1] : 0, low = told ? t.told[3] : 0, shake = told ? t.eased(8) : 0, bow = kind(t), broke = told ? Math.round(t.told[10] || 0) : 0, gone = i => (broke >> i & 1) > 0, split = told ? Math.round(t.told[11] || 0) : 0, sings = i => (told ? Math.min(1, t.eased(4 + i)) : 0), lost = Math.round(t.told[12] || 0) | (t.detached?.(0) || 0), has = i => !(lost / 2 ** i & 1), frontAt = (x, y) => { const k = BOX().findIndex(([a, , z, w, , h], i) => i < 9 && y >= z && y < z + h && Math.abs(x - a) <= w / 2); return k < 0 || has(k); };
     P.part('foot', 'walnut'); P.part('post', 'springSteel'); P.part('pillar', 'springSteel');
     P.in({ y: shake * 0.35 }, () => {
       const hum = [Math.min(0.5, sings(s) * 0.5)];
@@ -176,7 +181,7 @@ S88TableLook('cello', {
       }
       // ---- the hand
       // It hangs from two rods on the post. Which of its fingers comes down goes with the note: each is a semitone from the next, and the hand moves along for them
-      const y = stop > 0.5 ? down(at) : on(1.5, 0.1), k = t.keep, which = stop > 0.5 && low ? (Math.max(1, Math.round(t.told[1])) - 1) % 4 : -1, quick = k.f ? Math.min(1, t.dt * 30) : 1; k.f ||= [1, 1, 1, 1]; k.n ??= 0;
+      const y = stop > 0.5 ? down(at) : on(1.5, 0.1), k = t.keep, which = stop > 0.5 && low ? (Math.max(1, Math.round(t.told[1])) - 1) % 4 : -1, quick = k.f && which < 0 ? Math.min(1, t.dt * 30) : 1; k.f ||= [1, 1, 1, 1]; k.n ??= 0;
       if (which >= 0) k.n += (which - k.n) * quick;
       // Pivot around the stopped finger as the wrist clears the neck.
       const turn = ease(0, 1, (98 - y[1]) / 5);

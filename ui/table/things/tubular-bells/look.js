@@ -1,8 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('tubular-bells', (() => {
 'use strict';
-/** @type {TableLookDescription} */
-const desc = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "iron",
@@ -1262,9 +1261,48 @@ const desc = {
   [17,1,18,36,20,-3.8,21,1,22,1,24,36,26,3.8],
   [17,1,18,36,20,-3.8,21,1,22,1,24,36,26,3.8],
   [17,1,18,36,20,-3.8,21,1,22,1,24,36,26,3.8]
- ]
+ ],
+ "play": {
+  "kind": "bars",
+  "player": "mallets",
+  "wide": 3.5,
+  "range": [60,77],
+  "front": [0,0,1],
+  "up": [0,0,1],
+  "items": [
+   [60,-36,92,4.4,3.8,154,3.8,2,0],
+   [61,-32.4,94.59,-4.4,3.8,148.81,3.8,3,0],
+   [62,-28.8,97.1,4.4,3.8,143.8,3.8,2,0],
+   [63,-25.2,99.52,-4.4,3.8,138.95,3.8,3,0],
+   [64,-21.6,101.86,4.4,3.8,134.27,3.8,2,0],
+   [65,-14.4,104.13,4.4,3.8,129.75,3.8,2,0],
+   [66,-10.8,106.31,-4.4,3.8,125.38,3.8,3,0],
+   [67,-7.2,108.42,4.4,3.8,121.15,3.8,2,0],
+   [68,-3.6,110.46,-4.4,3.8,117.07,3.8,3,0],
+   [69,0,112.44,4.4,3.8,113.13,3.8,2,0],
+   [70,3.6,114.34,-4.4,3.8,109.32,3.8,3,0],
+   [71,7.2,116.18,4.4,3.8,105.63,3.8,2,0],
+   [72,14.4,117.96,4.4,3.8,102.07,3.8,2,0],
+   [73,18,119.68,-4.4,3.8,98.64,3.8,3,0],
+   [74,21.6,121.34,4.4,3.8,95.31,3.8,2,0],
+   [75,25.2,122.95,-4.4,3.8,92.1,3.8,3,0],
+   [76,28.8,124.5,4.4,3.8,89,3.8,2,0],
+   [77,36,126,4.4,3.8,86,3.8,2,0]
+  ],
+  "grips": [
+   {
+    "at": [0,137.4,-14],
+    "vector": 24,
+    "channel": 23
+   },
+   {
+    "at": [0,137.4,14],
+    "vector": 18,
+    "channel": 22
+   }
+  ]
+ }
 };
-const { stand, path, draw, motions, handles, wear, outlets, frames } = desc;
 const half = Math.PI / 2;
 const pinch = Object.values(wear || {}).find(q => q.count);
 const bellLast = path?.at(-1);
@@ -1286,12 +1324,12 @@ const running = t => !t.still && !t.detached?.(0) && !((t.told[2] ?? 0) >= 3);
 function value(t, m) {
   if (m.rpm) return !running(t) ? 0 : (t.secs * m.rpm / 60) % 1;
   if (m.centre) {
-    if (t.told.length) return t.eased(m.told ?? 0) || 0;
-    const v = m.dial ? t.v(m.dial) : 0;
+    if (t.told.length) return (t.action ? t.told[m.told] : t.eased(m.told)) || 0;
+    const v = t.v(m.dial);
     return Math.min(1, 8 * Math.abs(v)) * (.5 + .5 * v);
   }
   const live = m.channel != null ? t.more(m.channel) :
-    m.raw && m.told != null ? (t.told[m.told] ?? 0) : m.told != null ? t.eased(m.told) : 0;
+    m.raw || (t.action && m.threshold != null) ? t.told[m.told] : m.told != null ? t.eased(m.told) : 0;
   if (m.osc) {
     const dial = m.dial ? (t.v(m.dial) - (m.rest || 0)) * (m.factor ?? 0) : 0;
     if (m.min != null && live < m.min) return (m.bias || 0) + dial;
@@ -1306,7 +1344,7 @@ function value(t, m) {
     const w = m.wave === 'pulse' ? .5 + .5 * Math.cos(ph) : Math.cos(ph);
     return (m.bias || 0) + live * (m.gain ?? 1) * w + dial;
   }
-  if (m.threshold != null) return +(live >= m.threshold);
+  if (m.threshold != null) return (m.bias || 0) + (live >= m.threshold ? 1 : 0);
   return (m.bias || 0) + (live || 0) * (m.gain ?? 1) +
     (m.dial ? (t.v(m.dial) - (m.rest || 0)) * (m.factor ?? 0) : 0);
 }
@@ -1492,10 +1530,8 @@ function shape(K, q, fine, damaged = false, tiny = false) {
   if (q.holder && q.size && !fine) return K.box(q.size[0], q.size[1], q.size[2]);
   if (q.size) return K.box(q.size[0], q.size[1], q.size[2], Math.min(.15, ...q.size.map(v => v / 4)));
   if (q.line) {
-    const lineSrc = q.line;
-    /** @param {unknown} _ @param {number} i */
-    const keep = (_, i) => fine || !i || i % (tiny ? 4 : 2) === 1 || i === lineSrc.length - 1;
-    const points = lineSrc.filter(keep), radii = q.radii?.filter(keep);
+    const keep = (_, i) => q.depth || fine || !i || i % (tiny ? 4 : 2) === 1 || i === q.line.length - 1;
+    const points = q.line.filter(keep), radii = q.radii?.filter(keep);
     // Sweep the outboard loop in its own plane. The fixed normal in
     // K.tube would otherwise be parallel to both of its straight legs.
     const firstX = points[0]?.[0];
@@ -1610,14 +1646,9 @@ function render(P, t, bits, holder = false) {
  */
 function pieces(P, t, bits, holder) {
   if (holder && bits == null && t.detached?.(1)) return;
-  if (frames && t.told.length) {
-    const row = frames[t.told[0] ?? 0] || [];
-    /** @type {number[]} */
-    const channels = [];
-    for (let i = 0; i < row.length; i += 2) {
-      const ch = row[i];
-      if (ch !== undefined) channels[ch] = (row[i + 1] ?? 0) * (t.told[1] ?? 0);
-    }
+  if (frames && !t.channels && t.told.length) {
+    const row = frames[t.told[0]] || [], channels = [];
+    for (let i = 0; i < row.length; i += 2) channels[row[i]] = row[i+1] * t.told[1];
     t = { ...t, more: i => channels[i] || 0 };
   }
   let fine = t.px > 7;
@@ -1713,6 +1744,8 @@ const anyMotion = (ref, fn) => {
 
 return {
   ends: { out: outlets },
+  frames,
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     /** @type {Record<string, RoomMeshData>} */

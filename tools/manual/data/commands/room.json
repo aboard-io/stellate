@@ -529,6 +529,23 @@
     "room.carry"
    ]
   },
+  "room.play": {
+   "about": "Plays a note on a playable instrument in the Room through its own track, patch, and effects. It is heard live and does not change the song unless recording.",
+   "args": {
+    "slot": "Which instrument, by slot or name. Leave it out for the chosen instrument.",
+    "note": "Which MIDI note, 0 to 127.",
+    "how": "How hard, 1 to 127.",
+    "held": "How long to hold the note in milliseconds. Zero releases at once.",
+    "t": "The track, counted from 0. Leave it out for the track the Room is on."
+   },
+   "needs": "a Room with a playable instrument",
+   "changes": "nothing",
+   "example": "room.use track=0 preset=\"first\"\nstand.add kind=\"harpsichord\"\nroom.play slot=\"Harpsichord\" note=60 how=90 held=250",
+   "see": [
+    "room.pluck",
+    "room.choose"
+   ]
+  },
   "room.pluck": {
    "about": "Plucks a string of a piano with a finger. It is heard, and the song does not change.",
    "args": {

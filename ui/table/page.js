@@ -82,8 +82,8 @@ function mount(el, host) {
   /** @type {TableRunFn} */
   const run = (id, args = {}, merge, at) => {
     if (id === 'room.use') {
-      if (typeof args.preset === 'string') { begun = args.preset; begunIn = M.song.id; }
-      for (const [n] of down) press(n, false);
+      if (args.preset) { begun = args.preset; begunIn = M.song.id; }
+      releaseKeys();
       if (host?.playing?.() || M.status?.playing) {
         if (M.stop) M.stop();
         else host?.play?.();
@@ -649,16 +649,43 @@ function mount(el, host) {
     chosenSlot: () => chosen()?.slot ?? -1,
   }) : null;
 
-  // ---- Live note playing on instruments directly in the room
-  /** @type {Map<number, number>} */
-  const down = new Map();
-  /** @param {number} n @param {boolean} on @param {unknown} [_e] @param {number} [how] */
-  const press = (n, on, _e, how = 104) => {
-    const own = track(), targetSlot = chosen()?.slot ?? (nearTo >= 0 ? nearTo : (table()?.chosen ?? -1)), t = own < 0 ? own : crew.hand(targetSlot, own);
-    if (t < 0) return;
-    if (on) { if (M.start) M.start(); M.liveNoteOn(t, n, how); down.set(n, t); }
-    else { const prevTrack = down.get(n); if (prevTrack != null) { M.liveNoteOff(prevTrack, n); down.delete(n); } }
+  // ---- Live note playing on instruments directly in the room (finger, keyboard & screen readers)
+  const down = new Map(), keyDown = new Map();
+  let keyOct = 0, lastPlayedSlot = -1;
+  const press = (n, on, slotOverride, how = 104) => {
+    const targetSlot = typeof slotOverride === 'number' ? slotOverride : (chosen()?.slot ?? (nearTo >= 0 ? nearTo : (lastPlayedSlot >= 0 ? lastPlayedSlot : table()?.chosen)));
+    const id = targetSlot * 128 + n, prev = down.get(id);
+    if (on) {
+      if (prev) { ++prev.count; return; }
+      const own = track(), t = own < 0 ? own : crew.hand(targetSlot, own);
+      if (t < 0) return;
+      if (targetSlot >= 0) lastPlayedSlot = targetSlot;
+      if (M.start) M.start();
+      M.liveNoteOn(t, n, how);
+      last = '';
+      down.set(id, { t, slot: targetSlot, n, count: 1 });
+      stand.liveNote?.(targetSlot, n, true);
+    } else if (prev && --prev.count === 0) {
+      M.liveNoteOff(prev.t, n);
+      last = '';
+      down.delete(id);
+      stand.liveNote?.(prev.slot, n, false);
+    }
   };
+  const releaseKeys = () => {
+    for (const key of down.values()) { key.count = 1; press(key.n, false, key.slot); stand.userTouch?.(key.slot, false); }
+    keyDown.clear();
+  };
+  const playTarget = () => {
+    const s = table(); if (!s) return null;
+    for (const sl of [nearTo, chosen()?.slot, lastPlayedSlot, s.chosen]) {
+      if (sl == null || sl < 0) continue;
+      const t = T.at(s, sl), l = t && stand.look(t.kind);
+      if (t && (l?.play || l?.touch)) return { t, l };
+    }
+    return null;
+  };
+  const KEY_SEMI = { a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12, o: 13, l: 14, p: 15, z: -12, x: -10, c: -8, v: -7, n: -5 };
 
   // ---- Physics shove & throw belt & instrument hands
   /** @type {TableHandGrip | null} */
@@ -733,7 +760,7 @@ function mount(el, host) {
   /** @type {TableHandsContext | null} */
   const hands_ = room && stand ? {
     run, say, keep: () => {}, worn, says, stand, room, table, choose: id => choose(id, true), press,
-    takes: sl => take(sl), kept: () => kept(), deeper, mine: sl => !hud || nearTo === sl || sel === 'g' + sl,
+    takes: sl => take(sl), quietClose: () => hud?.closeRing?.(), kept: () => kept(), deeper, mine: sl => !hud || nearTo === sl || sel === 'g' + sl,
     chosen: sl => { choose('g' + sl); hud?.openRing(sl); }, twice: sl => { if (nearTo !== sl && stand.hasNear(sl)) goTo('g' + sl); },
     // A monitoring or selection button can change a lamp without editing the song.
     paint: () => { last = ''; soon(); }, hush: () => { long.hidden = true; },
@@ -1100,6 +1127,32 @@ function mount(el, host) {
     if (ev.key === 'Escape' && hud?.panning()) { hud.setPan(false); ev.preventDefault(); ev.stopPropagation(); return; }
     if (hud?.onKeyDown(ev)) { ev.preventDefault(); ev.stopPropagation(); return; }
     const s = table(); if (!s || !room || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    // Musical keyboard play for screen readers and keyboard users on any playable instrument
+    const pt = playTarget();
+    const kLow = ev.key.length === 1 ? ev.key.toLowerCase() : '';
+    if (keyDown.has(kLow)) { ev.preventDefault(); ev.stopPropagation(); return; }
+    if (pt && !ev.repeat && Object.hasOwn(KEY_SEMI, kLow) && (nearTo >= 0 || kLow !== 's')) {
+      const notes = pt.l.play && root.S88TablePlayMap ? root.S88TablePlayMap.notes(pt.l.play) : null;
+      const base = pt.l.play?.range ? Math.round((pt.l.play.range[0] + pt.l.play.range[1]) / 2 / 12) * 12 : 60;
+      let note = clamp(base + keyOct * 12 + KEY_SEMI[kLow], pt.l.play?.range?.[0] ?? 21, pt.l.play?.range?.[1] ?? 108);
+      if (notes && notes.length && !notes.includes(note)) {
+        note = notes.reduce((a, b) => (Math.abs(b - note) < Math.abs(a - note) ? b : a), notes[0]);
+      }
+      take(pt.t.slot);
+      if (s.chosen !== pt.t.slot) run('room.choose', { slot: pt.t.slot });
+      stand.userTouch?.(pt.t.slot, true);
+      press(note, true, pt.t.slot, 96);
+      keyDown.set(kLow, { note, slot: pt.t.slot });
+      say(msg('tabletop-played-note', { name: name(pt.t), note: M.noteName(note) }));
+      ev.preventDefault(); ev.stopPropagation();
+      return;
+    }
+    if (pt && (ev.key === 'PageUp' || ev.key === 'PageDown')) {
+      keyOct = clamp(keyOct + (ev.key === 'PageUp' ? 1 : -1), -2, 2);
+      say(name(pt.t) + ' ' + (keyOct >= 0 ? '+' : '') + keyOct);
+      ev.preventDefault(); ev.stopPropagation();
+      return;
+    }
     const l = all(), t = chosen(), big = ev.shiftKey ? 10 : 2;
     /** @type {Record<string, TableVec2>} */
     const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -1130,10 +1183,23 @@ function mount(el, host) {
     if (ev.defaultPrevented || ev.target === canvas) return;
     if (ev.key === 'Escape' && locked) { run('room.lock', { on: false }); ev.preventDefault(); ev.stopPropagation(); return; }
     if (ev.key === 'Escape' && hud?.panning()) { hud.setPan(false); ev.preventDefault(); ev.stopPropagation(); return; }
-    if (ev.key === 'Escape' && hud?.onKeyDown(ev)) { ev.preventDefault(); ev.stopPropagation(); }
+    if (ev.key === 'Escape' && hud?.onKeyDown(ev)) { ev.preventDefault(); ev.stopPropagation(); return; }
+    const tag = ev.target?.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && tag !== 'BUTTON') onKey(ev);
+  };
+  const onKeyUp = ev => {
+    const kLow = ev.key.length === 1 ? ev.key.toLowerCase() : '';
+    const heldKey = keyDown.get(kLow);
+    if (!heldKey) return;
+    keyDown.delete(kLow);
+    press(heldKey.note, false, heldKey.slot);
+    if (![...keyDown.values()].some(x => x.slot === heldKey.slot)) stand.userTouch?.(heldKey.slot, false);
   };
   canvas.addEventListener('keydown', onKey);
+  canvas.addEventListener('keyup', onKeyUp);
   root.addEventListener?.('keydown', onWindowKey);
+  root.addEventListener?.('keyup', onKeyUp);
+  root.addEventListener?.('blur', releaseKeys);
 
   // ---- Paint & frame loop (sleeps when nothing moves)
   const firstStart = T.START[0];
@@ -1181,7 +1247,18 @@ function mount(el, host) {
   /** @type {string | null | undefined} */
   let told = null;
   const turns = () => { const n = A.tapeNow(); return !!taped() && (n?.state === 'REC' || (n?.state === 'PLAY' && Math.abs(n.speed || 0) > 1e-3)); };
-  /** @param {TableStatus | null | undefined} n @param {number} ms @param {boolean} hudBusy */
+  let lastHeld = null;
+  // Don't serialize every track's attack history on every status tick.
+  const different = (a, b) => {
+    if (a === b) return false;
+    if (a?.length !== b?.length) return true;
+    for (let i = 0; i < (a?.length || 0); ++i) {
+      const x = a[i], y = b[i];
+      if (x?.length !== y?.length) return true;
+      for (let j = 0; j < (x?.length || 0); ++j) if (x[j] !== y[j]) return true;
+    }
+    return false;
+  };
   const stirs = (n, ms, hudBusy) => {
     if (!room || !stand) return false;
     const v = room.state.view, g = room.state.goal, w = canvas.clientWidth + ' ' + canvas.clientHeight + ' ' + root.devicePixelRatio;
@@ -1189,8 +1266,10 @@ function mount(el, host) {
     const is = [loops, M.looper?.inputMissing, M.looper?.sel, A.U?.track, A.U?.mix?.sel?.g, A.U?.mix?.sel?.pad, A.U?.mix?.ab?.cur, M.monoMonitor, M.pdc, v.x, v.y, v.d, v.h, v.lens, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
     let moves = is !== last || !!grip || !!tray?.busy() || !!hand || stand.waits || stand.assembling?.() || A.playing() || turns() || hudBusy;
     last = is;
-    if (n !== heard) { const nowStr = n && JSON.stringify([Object.values(n.things || {}).map(l => l.map(q => Math.round(q * 200))), n.loose, n.bodies]); if (nowStr !== told) moves = true; told = nowStr; heard = n; }
-    if (stand && (room.state.guests?.video || room.state.guests?.optics?.some(o => o.kind === 'monitor'))) { const rev = root.S88VideoPlay?.revision; if (arrived !== rev) { arrived = rev; moves = true; } }
+    if (different(lastHeld, M.status?.heldNotes) || different(heard?.attacks, n?.attacks)) moves = true;
+    lastHeld = M.status?.heldNotes;
+    if (n !== heard) { const now = n && JSON.stringify([Object.values(n.things || {}).map(l => l.map(q => Math.round(q * 200))), n.loose, n.bodies]); if (now !== told) moves = true; told = now; heard = n; }
+    if (stand && (room.state.guests?.video || room.state.guests?.optics?.some(o => o.kind === 'monitor'))) { const v = root.S88VideoPlay?.revision; if (arrived !== v) { arrived = v; moves = true; } }
     if (moves) stirred = ms;
     return ms - stirred < 2000;
   };
@@ -1252,6 +1331,8 @@ function mount(el, host) {
     box, room, stand, hud, choose, get sel() { return sel; }, get grip() { return grip; }, get locked() { return locked; },
     off() {
       root.removeEventListener?.('keydown', onWindowKey);
+      root.removeEventListener?.('keyup', onKeyUp);
+      root.removeEventListener?.('blur', releaseKeys);
       watching.disconnect();
       root.S88PictureBay?.close();
       root.S88VideoPanel?.close(); root.S88BenchPanel?.close();
@@ -1260,7 +1341,7 @@ function mount(el, host) {
       clearTimeout(said); clearTimeout(lingers);
       hud?.off(); tray?.off(); session?.off();
       if (room) held_.forEach(q => q.off());
-      for (const [n] of down) press(n, false);
+      releaseKeys();
       P.closeMenu(); P.dragging = false; parts.off();
       if (room && tape) {
         if (room.state.guests?.optics?.some(o => o.kind === 'monitor')) root.S88VideoPlay.release();

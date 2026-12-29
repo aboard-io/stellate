@@ -6,6 +6,11 @@
 const DRUM = 12, R = 2, BAT = 7.6;
 const SKIN = [['calfskin', null], ['tin', 'steel'], ['wood', 'beech'], ['glass', 'white']];
 S88TableLook('ball', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'drums', player: 'self', selfWhy: 'Trapped ball bounces on its drum under the bat',
+    wide: 8, range: [60, 62], front: [0, 0, 1],
+    heads: [[60, 0, 6, 0, 8, 0, 1, 0]],
+  }) : {}),
   ends: { out: [[0, 2.2, 9.6]] },
   shapes(K) {
     const lug = K.join([K.box(0.9, 2.6, 0.7, 0.2), K.at(8.9, 8.4, 0)], [K.lathe([[0.2, 5.4], [0.2, 11.6]], 10), K.at(9, 0, 0)], [K.lathe([[0.42, 11.2], [0.42, 12], [0.001, 12.05]], 6), K.at(9, 0, 0)]);

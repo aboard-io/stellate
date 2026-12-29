@@ -507,6 +507,74 @@ const MATERIAL = { steel: 1, dark: 3, lamp: 6, flat: 8, marble: 9, lacquer: 21, 
 const COLOUR = { white: [1, 1, 1], cream: [0.78, 0.71, 0.56], teal: [0.022, 0.145, 0.15], red: [0.30, 0.022, 0.014], green: [0.07, 0.19, 0.12], blue: [0.07, 0.13, 0.26], black: [0.03, 0.03, 0.034], grey: [0.21, 0.22, 0.23],
   brass: [0.83, 0.60, 0.26], copper: [0.80, 0.42, 0.26], steel: [0.60, 0.61, 0.64], walnut: [0.20, 0.10, 0.055], beech: [0.55, 0.36, 0.20], paper: [0.80, 0.77, 0.69], sound: [1, 0.55, 0.18] };
 
+// A player keeps its display rows between notes. P.part's ordinary
+// translate, turn, tip, roll, scale order, written into an existing matrix.
+function playerMatrix(m, parent, o) {
+  const x = o.x || 0, y = o.y || 0, z = o.z || 0;
+  const a = Math.cos(o.turn || 0), b = Math.sin(o.turn || 0);
+  const c = Math.cos(o.tip || 0), d = Math.sin(o.tip || 0);
+  const e = Math.cos(o.roll || 0), f = Math.sin(o.roll || 0);
+  const s = o.size ?? 1, u = s[0] ?? s, v = s[1] ?? s, w = s[2] ?? s;
+  for (let i = 0; i < 3; ++i) {
+    const X = parent[i], Y = parent[i+4], Z = parent[i+8];
+    const across = a*X + b*Z, near = a*Z - b*X, high = c*Y - d*across;
+    m[i] = u*(c*across + d*Y);
+    m[i+4] = v*(e*high + f*near);
+    m[i+8] = w*(e*near - f*high);
+    m[i+12] = x*X + y*Y + z*Z + parent[i+12];
+  }
+}
+function playerPen(meshes, slot) {
+  const owner = { kind: 'room-player', one: slot, id: slot };
+  const local = [], world = [], stack = [at()];
+  let depth = 0, used = 0, base = null, layout = false;
+  return {
+    meshes,
+    begin() { used = 0; base = null; layout = false; },
+    in(o, fn) {
+      playerMatrix(stack[depth+1] ||= at(), stack[depth], o);
+      ++depth; fn(); --depth;
+    },
+    part(name, material, colour, o) {
+      const i = used++, mesh = meshes[name];
+      let row = world[i];
+      if (!row) {
+        local[i] = at();
+        row = world[i] = [mesh, at(), 0, null, 0, null, owner];
+        row.fixed = true;
+        row.spare = at();
+      }
+      // Inserting or removing a short link changes the instance numbers
+      // of subsequent meshes in TapeBatch.
+      if (row[0] !== mesh) layout = true;
+      row[0] = mesh;
+      row[2] = MATERIAL[material] ?? 21;
+      row[3] = colour || REAL.COLOUR[material] || COLOUR.white;
+      playerMatrix(local[i], stack[depth], o);
+    },
+    submit(list, pose) {
+      if (layout) {
+        for (let i = 0; i < world.length; ++i) world[i].batch = null;
+        layout = false;
+      }
+      let moved = !base;
+      for (let j = 0; !moved && j < 16; ++j) moved = pose[j] !== base[j];
+      base = pose;
+      for (let i = 0; i < used; ++i) {
+        const out = world[i];
+        if (moved) {
+          // TapeBatch checks matrix identity, including on camera rebase.
+          const p = local[i], m = out.spare;
+          out.spare = out[1]; out[1] = m;
+          for (let j = 0; j < 16; j += 4) for (let l = 0; l < 3; ++l)
+            m[j+l] = pose[l]*p[j] + pose[4+l]*p[j+1] + pose[8+l]*p[j+2] + (j === 12 ? pose[12+l] : 0);
+        }
+        list.push(out);
+      }
+    }
+  };
+}
+
 // ---------------------------------------------------------------- the things of one table, for one picture
 /** @type {TableLookSpec} */
 const PLAIN = { shapes: k => ({ body: k.lathe([[0.001, 0], [5, 0], [5, 8], [4.6, 8.4], [0.001, 8.4]].reverse().map(([a, b]) => /** @type {TableVec2} */ ([a, b])), 40) }), draw: P => P.part('body', 'wood', 'walnut') };
@@ -540,6 +608,12 @@ function make(room, T, units = () => []) {
   let taken = null;
   /** @type {((slot: number) => number) | null} */
   let liftFn = null;
+  const userTouched = new Set(), liveNoteMap = new Map();
+  let robotMeshes = null;
+  const robotCtx = {
+    userTouching: sl => userTouched.has(sl),
+    liveNotes: sl => liveNoteMap.get(sl) || null,
+  };
   /** @type {Set<() => void>} */
   const loadListeners = new Set();
   /** @type {Map<string, { look: TableLookSpec, pts: TableVec3[] | null }>} */
@@ -615,7 +689,7 @@ function make(room, T, units = () => []) {
   const own = plain_();
   made['.'] = own;
   /** the picture's context was lost and has come back: all that was made in it is made again, as it is asked for */
-  const again = () => { for (const k of Object.keys(made)) if (k !== '.') delete made[k]; cords.clear(); asked.clear(); transient.clear(); if (G.video) root.S88Host?.pictures()?.release(room.gl); films.clear(); Object.assign(own, plain_()); waits = true; };
+  const again = () => { for (const k of Object.keys(made)) if (k !== '.') delete made[k]; robotMeshes = null; cords.clear(); asked.clear(); transient.clear(); if (G.video) root.S88Host?.pictures()?.release(room.gl); films.clear(); Object.assign(own, plain_()); waits = true; };
   room.renewed?.(again);
   /** the table as it stands this moment: as it is kept, but for what a hand is shoving (ui/table/hands.js) @returns {TableState | null} */
   const posed = () => {
@@ -1181,7 +1255,12 @@ function make(room, T, units = () => []) {
           continue;
         }
         const up = lifts(b);
-        for (const f of Solid.flats(b)) { const low = f.lo > 2.5 ? f.lo + up : f.lo; if (low < 16) floor.push(one({ ...f, lo: 0 }, b, low)); }
+        for (const f of Solid.flats(b)) { const low = f.lo > 2.5 ? f.lo + up : f.lo; if (low < 16) {
+          const foot = one({ ...f, lo: 0 }, b, Math.max(0, low));
+          // Wide collision envelopes are not solid plinths. Keep contact
+          // shadows for actual feet and let the light cast the body shadow.
+          if ((foot[4] ?? 0) + (foot[6] ?? 0) < 18 && (foot[5] ?? 0) + (foot[6] ?? 0) < 18) floor.push(foot);
+        } }
       }
       /** @type {Array<[number, TableFlat, TableBody, TableFlat, TableBody]>} */
       const pair = [];
@@ -1261,10 +1340,26 @@ function make(room, T, units = () => []) {
           if (carved.has(t.kind)) wreck(t, g);
           else section(k.shoe[0], k.shoe[1]);
         } else {
-          const l = lookOf(t.kind);
-          if (l.batch) P.own.batch = l.batch;
-          l.draw(P, g);
-          if (l.moving?.(g)) waits = true;
+          const look = lookOf(t.kind);
+          const robot = root.S88TableRobot;
+          if (!row && look.play && robot?.prepare(t, g, look, state, root.S88?.status, robotCtx)) waits = true;
+          if (look.batch) P.own.batch = look.batch;
+          look.draw(P, g);
+          if (look.moving?.(g)) waits = true;
+          if (!row && root.S88TableRobot && root.S88TableRobot.wantsRobot(t, look, state)) {
+            if (!robotMeshes) {
+              robotMeshes = Object.fromEntries(Object.entries(root.S88TableRobot.shapes(K)).map(([n, s]) => [n, room.mesh(s)]));
+            }
+            const action = g.action;
+            if (action.pen?.meshes !== robotMeshes) action.pen = playerPen(robotMeshes, t.slot);
+            const pen = action.pen;
+            if (action.pose !== action.version) {
+              pen.begin();
+              robot.draw(pen, t, g, look, state, robotCtx);
+              action.pose = action.version;
+            }
+            pen.submit(list, P.M);
+          }
         }
         if (root.S88RoomCables && !row) {
           P.meshes = own;
@@ -1408,20 +1503,21 @@ function make(room, T, units = () => []) {
       const n = l.radius && teethDial ? T.meant(teethDial, t.set.TEETH ?? teethDial.rest) : 0;
       return { n: q.steps, tracks: Array.from({ length: n }, (_, i) => Math.round((i + 0.5) / n * 100)), r, h, sign: q.sign, a, x: t.x, y: t.y, spot, at: Array.from({ length: q.steps }, (_, i) => spot(i)), pace: q.pace };
     },
-    /** what of a thing is under a point of the canvas, by its own look: look.touch(up, t, only), where up(h) is the place on the thing h cm over the floor, [x, z] */
+    /** what of a thing is under a point of the canvas, by its own look: look.touch(up, t, only, ray), where up(h) is the place on the thing h cm over the floor, [x, z], and ray is { from, dir } in local space */
     touch(slot, px, py, only) {
       const t = state && thing(slot), l = t && lookOf(t.kind), locate = only === 'face' ? l?.faceAt : l?.touch; if (!t || !l || !locate) return null; const a = t.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
       const up = (/** @type {number} */ h) => { const f = room.floor(px, py, h); return f ? /** @type {TableVec2} */ ([(f[0] - t.x) * c + (f[1] - t.y) * s, (f[1] - t.y) * c - (f[0] - t.x) * s]) : null; };
       const whole = (/** @type {StandTouchHit | null} */ q) => { if (q && (q.x == null || q.z == null)) { const p = up(q.y ?? kindOf(t).size[2]); if (p) [q.x, q.z] = p; } return q; }; // (where on the thing, whoever's look did not say so)
-      return whole(locate.call(l, up, { slot: t.slot, roll: t.roll || null, lies: t.lies || [], at: id => T.value(t, id), px: room.state.unit / Math.max(1, room.state.view.d) }, only));
+      const ray = only === 'face' ? null : api.line(slot, px, py);
+      return whole(locate.call(l, up, { slot: t.slot, roll: t.roll || null, lies: t.lies || [], at: id => T.value(t, id), px: room.state.unit / Math.max(1, room.state.view.d) }, only, ray));
     },
     /** a part of a thing close to, by its own look: look.close(what, at, wide), so wide a piece of it. Quickly there */
     close(slot, what, atArg, wide) {
       const t = state && thing(slot), l = t && lookOf(t.kind); if (!t || !l?.close) return; const q = l.close(what, atArg, wide), a = t.turn * Math.PI / 180;
       const b = a + (q.turn || 0); room.near(q.pts.map(p => out(t, p)).map(p => /** @type {TableVec3} */ ([p[0], p[2], p[1]])), Math.atan2(-Math.cos(b), -Math.sin(b)), q.pitch); // (turn: from which side one looks at it)
     },
-    /** whether a thing has a near view: page.json's `near`, where a player touches it and how much is seen there */
-    hasNear: slot => { const t = state && thing(slot); return !!(t && nearOf(t)); },
+    /** whether a thing has a near view: page.json's `near`, or its shared play map close-up */
+    hasNear: slot => { const t = state && thing(slot); return !!(t && (nearOf(t) || lookOf(t.kind)?.close)); },
     /** whether a thing has controls to lock in to */
     canLock(slot) {
       const t = state && thing(slot);
@@ -1537,8 +1633,20 @@ function make(room, T, units = () => []) {
     },
     /** the near view of a thing: the place that is touched in the middle, and `wide` by `high` cm about it on the picture. slowly: carried there, not fetched */
     goNear(slot, slowly) {
-      const t = state && thing(slot), near = t && nearOf(t); if (!t || !near) return false; const v = room.state.view, narrow = room.state.w / room.state.h < 0.95, n = narrow ? { ...near, ...near.phone } : near;
-      const l = lookOf(t.kind), a = t.turn * Math.PI / 180, face = n.from ?? (l.front ? 0 : l.sits ? -90 : null), now_ = v.yaw + (narrow ? Math.PI / 2 : 0); let yaw = face == null ? now_ : face * Math.PI / 180 - a; yaw -= Math.round((yaw - now_) / TAU) * TAU; // (the short way round)
+      const t = state && thing(slot), l = t && lookOf(t.kind), near = t && nearOf(t);
+      if (!t) return false;
+      if (l?.close && (t.kind === 'marimba' || t.kind === 'pipe-organ')) {
+        api.close(slot, 'keys', null, t.kind === 'marimba' ? 132 : 39);
+        return true;
+      }
+      if (!near && l?.close) {
+        const span = room.state.w < 500 ? Math.min(48, room.state.w / 38 * (l.wide || 2.35)) : Math.min(110, room.state.w / 42 * (l.wide || 2.35));
+        api.close(slot, 'keys', null, span);
+        return true;
+      }
+      if (!near) return false;
+      const v = room.state.view, narrow = room.state.w / room.state.h < 0.95, n = narrow ? { ...near, ...near.phone } : near;
+      const a = t.turn * Math.PI / 180, face = n.from ?? (l.front ? 0 : l.sits ? -90 : null), now_ = v.yaw + (narrow ? Math.PI / 2 : 0); let yaw = face == null ? now_ : face * Math.PI / 180 - a; yaw -= Math.round((yaw - now_) / TAU) * TAU; // (the short way round)
       const c = Math.cos(yaw), s = Math.sin(yaw), [x, h, y] = out(t, n.at);
       // Frame the corners of a sloping plate in its own plane.
       const pts = [-1, 1].flatMap(i => [-1, 1].map(j => {
@@ -1547,6 +1655,15 @@ function make(room, T, units = () => []) {
         return /** @type {TableVec3} */ ([x + across * c - back * s, y - across * s - back * c, h + up * Math.cos(n.lean || 0)]);
       }));
       room.near(pts, yaw, (n.down ?? 14) * Math.PI / 180, slowly); return true;
+    },
+    /** mark when the user's fingers are playing a slot so its robot smoothly makes way */
+    userTouch(slot, active) { if (active) userTouched.add(slot); else userTouched.delete(slot); },
+    /** track live played notes on a slot so its robot stays in sync */
+    liveNote(slot, note, on) {
+      if (slot == null || slot < 0) return;
+      let set = liveNoteMap.get(slot);
+      if (!set) { set = new Set(); liveNoteMap.set(slot, set); }
+      if (on) set.add(note); else set.delete(note);
     },
     /** whether a point of the canvas is on the thing itself, by its solids: what looks past its waist is not */
     sees(slot, x, y) {

@@ -1526,21 +1526,15 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   }
   assert(strPt, 'must find a tappable piano string point outside ring tokens on 390x844 phone');
   const farD = (roomObj.state.goal || roomObj.state.view).d;
-  // First press on far piano strings: chooses piano & opens ring, camera stays far
+  // The first press on far strings plays them and brings them near. It never opens the options.
   canvas.dispatchEvent({ type: 'pointerdown', pointerId: 80, button: 0, pointerType: 'touch', clientX: strPt[0], clientY: strPt[1], preventDefault() {}, stopPropagation() {} });
   canvas.dispatchEvent({ type: 'pointerup', pointerId: 80, button: 0, pointerType: 'touch', clientX: strPt[0], clientY: strPt[1], preventDefault() {}, stopPropagation() {} });
+  await H.tick(16); // (the hand waits this long to know a tap from a pinch)
   stepFrames(3);
-  assert.equal(hud.ringSlot(), piano.slot, 'first press on far piano strings must open action ring');
-  assert.equal(w.S88Table.page.sel, 'g' + piano.slot, 'first press must choose the piano');
-  assert((roomObj.state.goal || roomObj.state.view).d > farD * 0.85, 'first press must NOT fly close yet');
-
-  // Second press on piano strings while ring is STILL open (outside ring buttons): closes ring AND flies straight close in ONE press!
-  canvas.dispatchEvent({ type: 'pointerdown', pointerId: 81, button: 0, pointerType: 'touch', clientX: strPt[0], clientY: strPt[1], preventDefault() {}, stopPropagation() {} });
-  canvas.dispatchEvent({ type: 'pointerup', pointerId: 81, button: 0, pointerType: 'touch', clientX: strPt[0], clientY: strPt[1], preventDefault() {}, stopPropagation() {} });
-  stepFrames(3);
-  assert.equal(hud.ringSlot(), -1, 'press on chosen piano strings must close ring');
+  assert.equal(w.S88Table.page.sel, 'g' + piano.slot, 'the first press chooses the piano');
+  assert.equal(hud.ringSlot(), -1, 'the first press on far strings must play, not open the options');
   const closeD = (roomObj.state.goal || roomObj.state.view).d;
-  assert(closeD < farD * 0.65, `press on chosen piano strings with ring open must go straight close in 1 press (d=${closeD.toFixed(1)} vs far=${farD.toFixed(1)})`);
+  assert(closeD < farD * 0.65, `the first press on far strings must bring them close (d=${closeD.toFixed(1)} vs far=${farD.toFixed(1)})`);
   console.log(`Round 12 sweep: ${checkedSpots - failedRooms.length}/${checkedSpots} passed (172/172 synth+horn, ${flippedHornCount} flipped-horn, ${failedRooms.length} compact-walled phone grand failures: ${failedRooms.map(f => f.room).join(', ') || 'none'})`);
 }
 

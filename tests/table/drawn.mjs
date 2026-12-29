@@ -8,7 +8,8 @@ const w = { console, performance, setTimeout: /** @param {() => void} f */ f => 
 w.window = w; w.globalThis = w; vm.createContext(w);
 /** @param {string} f */
 const run = f => vm.runInContext(ui(f), w, { filename: f });
-for (const f of ['tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'table/things.js', 'table/solid.js', 'table/throw.js', 'os/core/tabletop.js', 'table/stand.js']) run(f);
+for (const f of ['tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'table/things.js', 'table/solid.js', 'table/throw.js', 'os/core/tabletop.js', 'table/play-map.js', 'table/robot-kit.js', 'table/stand.js']) run(f);
+export const Robot = w.S88TableRobot, Play = w.S88TablePlayMap;
 export const Batch = Reflect.get(w, 'S88TapeBatch'), clearMaterials = Reflect.get(w, 'S88TapeMaterials').CLEAR;
 export const T = w.S88Tabletop, Solid = w.S88TableSolid, Stand = w.S88TableStand, Throw = w.S88TableThrow;
 w.S88DawTracks ||= { toUp: v => v, toLevel: v => v, dbText: v => String(v), meterOf: () => 0, peak: () => 0 }; run('kit/lettering.js'); run('kit/display.js'); w.S88App = { U: { mix: {} }, playing: () => false }; // (the desk's faders ask the mixer)
@@ -65,9 +66,11 @@ export function display() {
   const room = { state: { unit: 1000, view: { d: 130 } }, eye: () => [0, 40, 300],
     guests: g => { guests = g; }, mesh: m => ({ ...m, drop() { this.dropped = true; } }) };
   const stand = Stand.make(room, T);
-  return (state, now) => {
-    w.S88 = { status: { tabletop: now } };
-    stand.table(state); stand.now(now, 0, 1 / 60, true);
+  return (state, now, { held, secs = 0, tracks, observe } = {}) => {
+    w.S88.status = { tabletop: now, heldNotes: held };
+    w.S88App.standBy = slot => tracks?.[slot] ?? (held ? [slot] : []);
+    if (observe) observe(stand, room, guests);
+    stand.table(state); stand.now(now, secs, 1 / 60, !held);
     return guests.solids(0, 0, () => false);
   };
 }

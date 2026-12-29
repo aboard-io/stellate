@@ -285,6 +285,7 @@ public:
         bool held() const { return (keys[0] | keys[1] | keys[2] | keys[3]) != 0; }
     } player[MOST_THINGS + 1];           // (the last: nobody)
     bool band = false;
+    Some standing = 0; // explicit stands, excluding the Table input at an unclaimed thing
     float knob[MOST_THINGS] = {};        // how far rods have turned the knob of a rack that stands there, in hundredths of its way (Synth.h)
     int block = 0;                       // how far into the block this is
     // What is crushed plays no more: no key reaches it, and those that were down are let go.
