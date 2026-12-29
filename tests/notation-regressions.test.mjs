@@ -365,7 +365,7 @@ await check('two voices share an accidental until the barline', () => {
   ] }], { steps: 32, barSteps: 16, num: 4, den: 4 });
   const heads = [...out.svg.matchAll(/<g class="score-note" data-s0="([\d.]+)"[^>]*>(.*?)<\/g>/g)];
   heads.sort((a,b) => +a[1] - +b[1]);
-  assert.deepEqual(heads.map(m => m[2].includes('<line')), [true,false,true]);
+  assert.deepEqual(heads.map(m => m[2].includes('accidentalSharp')), [true,false,true]);
 });
 await check('marking follows the edited attack', async () => {
   await initBars(1);
@@ -457,7 +457,7 @@ await check('show a changed meter only once within the system', () => {
     start: 0, steps: 40, barSteps: 16, num: 4, den: 4, systemWidth: 960,
     barMeta: [4,3,3].map(num => ({ num, den: 4, lenBeats: num })),
   });
-  assert.equal((out.svg.match(/>3<\/text>/g) || []).length, 1);
+  assert.equal((out.svg.match(/<use href="#[^"]*-timeSig3"/g) || []).length, 1);
 });
 await check('a clef change moves only later notes and hit targets', () => {
   const out = window.S88ScoreWindow.engrave([{ clef: 'treble', notes: [
