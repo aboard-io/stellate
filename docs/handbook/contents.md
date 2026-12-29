@@ -218,6 +218,7 @@ These findings belong to the recordings, builds and listeners named in each stud
 - [Trace recordings to their sources](../STUDY-SOURCES.md)
 - [Read the physical modeling report](../MODELING_REPORT.md)
 - [Review General MIDI model coverage](../GM-MODELS.md)
+- [See where each sound comes from](../SOUND-SOURCES.md)
 - [Compare the voice with recorded singers](../VOICE-MEASURED.md)
 - [Measure a pop vocal style](../VOICE-POP.md)
 - [Test a listener model against songs](../GOOD-SONG.md)

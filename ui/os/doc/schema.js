@@ -310,7 +310,7 @@ function build(M) {
       { req: ['id', 'bar', 'beats', 'amount'] }), 0, 256),
     freeze: obj({ media: int(1, 0x7FFFFFFF, 1), stale: bit(0) }, { req: ['media'] }),
     name: str(24, 'TRACK'), color: str(12, 'RED'), mode: oneOf([0, 1, 3, 4], 0), patch: nul(S.patch), kit: nul(arr(S.patch, 1, 16)), lyric: str(2000, ''), word: int(0, 99999, 0),
-    level: num(0, 100, 80), pan: num(-100, 100, 0), depth: nul(num(0, 100, 25)), width: num(0, 200, 100), sends: arr(num(0, 100, 0), 0, maxB), mute: bit(0), solo: bit(0), padMute: int(0, 0xFFFF, 0), padSolo: int(0, 0xFFFF, 0), patterns: arr(S.pattern, 1, 64), cur: int(0, 63, 0),
+    level: num(0, 127, 80), pan: num(-100, 100, 0), depth: nul(num(0, 100, 25)), width: num(0, 200, 100), sends: arr(num(0, 100, 0), 0, maxB), mute: bit(0), solo: bit(0), padMute: int(0, 0xFFFF, 0), padSolo: int(0, 0xFFFF, 0), patterns: arr(S.pattern, 1, 64), cur: int(0, 63, 0),
     div: int(0, 4, 1), groove: num(-100, 100, 0), human: num(0, 100, 0), shuffle: num(0, 100, 0), dynamics: num(0, 200, 100), clock: oneOf(['RESET', 'FREE'], 'RESET'), snap: bit(1), midiCh: int(0, 16, 1), midiPort: int(0, 4, 0), midiOutCh: int(1, 16, 1), midiLocal: bit(1), console: bit(0), follow: oneOf(['OFF', 'DEGREE', 'SEMITONE', 'CHORD TONES'], 'DEGREE'), still: bit(0), insert, inserts: arr(insert, 0, WIDE), decay: num(0, 100, 50), dac: oneOf(['SONG', 'LADDER', 'CLEAN', '8-BIT'], 'SONG'), tuning: nul(S.tuning),
     // PARAPHONIC (section 65) on a POLY track; PLACE (67): where the track sits around the listener
     para: oneOf(['OFF', 'PARA', 'DIVIDE'], 'OFF'), paraTrig: oneOf(['ANY', 'FIRST'], 'ANY'),
@@ -324,7 +324,7 @@ function build(M) {
       was: nul(obj({ choir: int(1, 8, 1), harmony: int(0, 4, 0), mixed: bit(0) })) }, { req: ['how'] })),
     voiceOf: int(-1, maxT - 1, -1),
     detached: bit(0), // explicitly left the Room
-    stands: int(-1, 63, -1), // the synth in the room that shows its rack or its drum machine, and is heard for it (-1: none; docs/ROOM-SYNTHS.md)
+    stands: int(-1, 63, -1), // the body that plays this track in the Room (-1: none; docs/ROOM-SYNTHS.md)
     playsInto: int(-1, maxT - 1, -1), // the track whose instrument its notes play (-1: its own; src/stellate88/Hands.cpp)
     eq: eqS, // the strip EQ (14.1; missing: flat)
     // ---- the MXA-88 desk (section 35): where the strip goes (0 the master, n bus n), the sends taken before the fader,
@@ -375,7 +375,7 @@ function build(M) {
   }, { req: ['name', 'mode', 'patterns'] });
   { const f = S.track.fields, u = /** @type {any} */ (f.units).each.fields; for (const k of ['mode', 'patch', 'kit', 'sounds', 'shuffle', 'groove', 'human', 'dynamics', 'padMute', 'padSolo', 'div', 'lyric']) u[k] = f[k]; }
   // ---- a bus (docs/machine/mixer.md): what tracks play into and send to, a strip of its own: effects, EQ, level, pan, sends, mute, solo
-  S.bus = obj({ room: bit(0), name: str(24, 'Bus'), color: str(12, 'TEAL'), level: num(0, 100, 100), vca: num(0, 200, 100), pan: num(-100, 100, 0), depth: nul(num(0, 100, 25)), out: int(0, maxB, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 0, maxB), sendPre: arr(bit(0), 0, maxB),
+  S.bus = obj({ room: bit(0), name: str(24, 'Bus'), color: str(12, 'TEAL'), level: num(0, 127, 100), vca: num(0, 200, 100), pan: num(-100, 100, 0), depth: nul(num(0, 100, 25)), out: int(0, maxB, 0), fbLoop: int(0, 100, 0), sends: arr(num(0, 100, 0), 0, maxB), sendPre: arr(bit(0), 0, maxB),
     mute: bit(0), solo: bit(0), inserts: arr(insert, 0, WIDE), eq: eqS }, { req: ['name'] });
   // a track's padMute, padSolo: a DRUMS track's pads muted and soloed live (bit n: pad n; a solo plays only its pads)
   // a scene: which pattern each track plays (-1: it rests), and the pads it drops on each drum track (padMute); a section: a scene placed in the song for some bars
@@ -478,7 +478,7 @@ function build(M) {
   }));
   S.song = obj({
     v: int(1, 5, 5), name: str(24, 'UNTITLED'), note: str(2000, ''), id: str(64, ''), bpm: num(M.BPM_MIN, M.BPM_MAX, 120), swing: num(50, 75, 50), swingDiv: oneOf([8, 16], 16), key: int(0, 11, 0),
-    scale: { t: 'kind', list: M.SCALE_NAMES, def: 'MINOR', ok: (/** @type {any} */ v) => typeof v === 'string' && !!M.scaleSteps(v) }, meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4), groups: arr(int(1, 16, 1), 0, 16), unmetered: bit(0), cycleName: str(24, ''), step: int(0, 8, 0), turned: bit(0) })), theory, tuning: nul(S.tuning), ref: nul(obj({ n: int(0, 127, 69), hz: num(8, 12600, 440) })), master: num(0, 100, 85), tracks: arr(S.track, 1, maxT), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(M.BPM_MIN, M.BPM_MAX, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
+    scale: { t: 'kind', list: M.SCALE_NAMES, def: 'MINOR', ok: (/** @type {any} */ v) => typeof v === 'string' && !!M.scaleSteps(v) }, meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4), groups: arr(int(1, 16, 1), 0, 16), unmetered: bit(0), cycleName: str(24, ''), step: int(0, 8, 0), turned: bit(0) })), theory, tuning: nul(S.tuning), ref: nul(obj({ n: int(0, 127, 69), hz: num(8, 12600, 440) })), master: num(0, 127, 85), tracks: arr(S.track, 1, maxT), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(M.BPM_MIN, M.BPM_MAX, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
     // the score player (docs/SCORE-PLAYER.md): how much, where the phrases begin, who has the tune from where, and a part's printed swells
     play: nul(obj({ amount: num(0, 100, 50), phrases: arr(num(0, 160000, 0), 0, 1024), tune: arr(arr(num(0, 160000, 0), 2, 2), 0, 1024), loud: arr(arr(num(0, 160000, 0), 0, 4096), 0, maxT) })),
     score: nul(obj({
@@ -1138,6 +1138,31 @@ function build(M) {
   S.migrate = input => {
     const s = S.chordWords(S.flowLyrics(S.fold(S.migrateRaw(input))));
     s.tracks = (s.tracks || []).map(M.normalizeTrack);
+    // Old seats hid a real patch behind a stand. Players written for
+    // a Room piece have only keys and an empty patch. Keep those hosts.
+    const table = s.tracks.find((/** @type {any} */ tr) => tr.host?.id === 'tabletop')?.host.state;
+    let upgraded = false;
+    if (table?.things) for (const tr of s.tracks) {
+      const seat = tr.host?.id === 'stand' && tr.host.state;
+      if (!seat || seat.body || seat.start || !(tr.mode === 3 || tr.patch?.instrument ||
+          tr.patch?.ops?.some((/** @type {any} */ op) => op.type && op.type !== 'OFF'))) continue;
+      const thing = table.things.find((/** @type {any} */ x) => x.slot === seat.slot);
+      if (!thing || ['robot','automaton','pane','prism','lens','mirror','glasswheel','kaleidoscope'].includes(thing.kind) ||
+          table.strings?.some((/** @type {any} */ cord) => cord[0] === seat.slot || cord[2] === seat.slot)) continue;
+      upgraded = true;
+      tr.stands = seat.slot;
+      delete tr.host;
+      if (thing.kind === 'piano' && thing.set?.LOUD == null) thing.set = { ...thing.set, LOUD:50 };
+    }
+    // A legacy stand.all also cabled each drum panel to its own player.
+    // Keep edited clocks, destinations and machines on the cable scheduler.
+    if (upgraded) for (const panel of table.things) {
+      const t = panel.seq?.track;
+      if (!(t >= 0) || panel.seq.auto || panel.transform) continue;
+      const wires = table.cables?.filter((/** @type {any} */ c) => c[0] === panel.slot || c[2] === panel.slot);
+      if (wires?.length === 1 && wires[0][0] === panel.slot && wires[0][4] === 'note' && wires[0][2] === s.tracks[t]?.stands)
+        panel.seq.follow = true;
+    }
     return fill(s);
   };
   S.fillInPlace = s => fill(s);

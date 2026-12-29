@@ -465,6 +465,7 @@ function roomFolders(T, starts) {
 /** Build Walls & air console controls (room size presets, walls, mics, cloth, bars, from, gestures, sounds). */
 function roomControls(tableState, extras = {}) {
   const r = tableState?.room;
+  const listen = [[0,root.S88L10n?.t('room-direct')],[100,root.S88L10n?.t('room-microphones')]];
   const w = r?.w ?? 800, d = r?.d ?? 600, mix = r?.mix ?? 50;
   const wallIdx = Math.max(0, WALL_IDS.indexOf(String(r?.walls || 'WOOD').toUpperCase()));
   const presetIdx = !r
@@ -482,6 +483,11 @@ function roomControls(tableState, extras = {}) {
   const STYLE_MARKS = styleMarks();
   const styleIdx = Math.max(0, STYLE_IDS.indexOf(tableState?.style));
   const out = [
+    {
+      id: 'listen', name: root.S88L10n?.t('tabletop-listen'), type: 'choice', marks: listen,
+      value: tableState?.direct ? 0 : 100, def: 100, min: 0, max: 100,
+      shown: listen[tableState?.direct ? 0 : 1][1], command: 'room.listen',
+    },
     {
       id: 'style', name: root.S88L10n?.t('tabletop-style') || 'Look', type: 'choice', marks: STYLE_MARKS,
       value: STYLE_MARKS[styleIdx][0], def: 0, min: 0, max: 100,
@@ -595,7 +601,7 @@ function mixStrips(tableState, song, A) {
   const roomLevel = tableState?.level ?? 100;
   strips.push({
     id: 'master', label: 'Room', track: -1,
-    level: clamp(roomLevel, 0, 100), mute: false, solo: false,
+    level: clamp(roomLevel, 0, 200), mute: false, solo: false,
     shown: Math.round(roomLevel) + '%', command: 'room.level',
   });
   const tracks = song?.tracks || [];
@@ -606,7 +612,7 @@ function mixStrips(tableState, song, A) {
         if (seen.has(t) || !tracks[t]) continue;
         seen.add(t);
         const tr = tracks[t];
-        const lv = clamp(tr.level ?? 80, 0, 100);
+        const lv = clamp(tr.level ?? 80, 0, 127);
         strips.push({
           id: 'tr:' + t, label: tr.name || ('Track ' + (t + 1)), track: t,
           level: lv, mute: Boolean(tr.mute), solo: Boolean(tr.solo),
@@ -618,7 +624,7 @@ function mixStrips(tableState, song, A) {
   const hostTrack = tracks.findIndex(tr => tr?.host?.id === 'tabletop');
   if (hostTrack >= 0 && !seen.has(hostTrack)) {
     const tr = tracks[hostTrack];
-    const lv = clamp(tr.level ?? 80, 0, 100);
+    const lv = clamp(tr.level ?? 80, 0, 127);
     strips.push({
       id: 'tr:' + hostTrack, label: tr.name || 'Room track', track: hostTrack,
       level: lv, mute: Boolean(tr.mute), solo: Boolean(tr.solo),
@@ -967,7 +973,7 @@ function layout(state, viewport, T, C, starts, extras = {}) {
       const slideW = hasTrackBtns ? innerW - btnW * 2 - gap * 2 : innerW;
       return {
         ...st, x: pad, y, w: innerW, h: rowH,
-        slide: { id: st.id, name: st.label, shown: st.shown, value: st.level, min: 0, max: 100, def: 80, x: pad, y, w: slideW, h: rowH },
+        slide: { id: st.id, name: st.label, shown: st.shown, value: st.level, min: 0, max: st.track < 0 ? 200 : 127, def: st.track < 0 ? 100 : 80, x: pad, y, w: slideW, h: rowH },
         muteBtn: hasTrackBtns ? { id: 'mute:' + st.track, label: 'Mute', on: st.mute, x: pad + slideW + gap, y: y + 5, w: btnW, h: MIN_TARGET } : null,
         soloBtn: hasTrackBtns ? { id: 'solo:' + st.track, label: 'Solo', on: st.solo, x: pad + slideW + gap * 2 + btnW, y: y + 5, w: btnW, h: MIN_TARGET } : null,
       };
@@ -1937,7 +1943,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
     for (const st of lay.strips) {
       if (Slide) {
         Slide.emit3d(emit, st.slide, lay.w, lay.h, scale, {
-          value: st.level, def: 80, hover: uiState.hoverId === st.id, active: uiState.dragId === st.id, sound: false,
+          value: st.level, max: st.slide.max, def: st.slide.def, hover: uiState.hoverId === st.id, active: uiState.dragId === st.id, sound: false,
         });
       }
       const lx = (st.slide.x + st.slide.w - 8 - lay.w * 0.5) * scale;

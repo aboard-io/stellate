@@ -1244,6 +1244,7 @@
  "5ef44639f687": "song.tracks[2].vecOn: added 1\nsong.tracks[2].vecX: added 30\nsong.tracks[2].vecY: added 60",
  "5f286bf4395e": "4",
  "5f6bff8d5df1": "{goal: \"Balance\", ask: \"Listen to the attack.\", track: 1, move: [], view: \"mix\", show: [{do: \"bypass\"}], check: {pr_ab: 2}, recap: \"Compare the levels.\"}",
+ "5f73fa6cfd10": "song.tracks[8].host.state.direct: added 1",
  "5f74d362406e": "song.video: added a map",
  "5fa17bc8d07f": "806",
  "5fa2a738ea79": "[60, 64, 67, 71]\n[57, 60, 64]",

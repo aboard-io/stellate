@@ -1573,6 +1573,15 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             page.following=&tr.patterns[size_t(next)];
         return page;
     };
+    const auto stripLevel = [&](int t) {
+        const Track& tr = S.tracks[size_t(t)];
+        const TrackRt& rt = trk[size_t(t)];
+        float level = rt.lane[LD_LEVEL] >= 0 ? rt.lane[LD_LEVEL] / 127 * 100 + tr.level - tr.baseLevel : tr.level;
+        if (tr.genT) level = tmove(t, dLevel, level);
+        if (tr.vca >= 1 && tr.vca <= S.nBuses)
+            level = clampf(level * (S.buses[size_t(tr.vca - 1)].vca / 100.0f), 0.f, 200.f);
+        return level;
+    };
     tabletop::Stand stands[numTracks];
     int standing = 0;
     if (room >= 0) for (int t = 0; t < S.nTracks; ++t) {
@@ -1584,6 +1593,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         q.slot = S.tracks[size_t(t)].stands; q.notes = &rt.struck; q.mute = handMuted(t);
         q.pedal = std::max(rt.lane[LD_SUSTAIN] / 127.f, rt.pedal); q.soft = std::max(rt.lane[LD_SOFT] / 127.f, rt.soft); q.sostenuto = rt.sostenuto;
         q.bend = newestNote(t).bend; q.breath = rt.lane[LD_BREATH] >= 0 ? rt.lane[LD_BREATH] / 127.f : -1.f;
+        q.fader = q.mute ? 0 : clampf(stripLevel(t), 0, 200) / 100;
         q.L = &trackBuf[size_t(t * 2 * maxBlock)]; q.R = q.L + maxBlock;
         pads(t);
     }
@@ -1913,14 +1923,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             const float lv = k < 3 ? rt.lane[LD_SENDA + k] : -1.f;
             sends[k] = clampf(lv >= 0 ? lv / 127 * 100 + tr.sends[k] - tr.baseSends[k] : tr.sends[k], 0, 100) / 100;
         }
-        float level = rt.lane[LD_LEVEL] >= 0 ? rt.lane[LD_LEVEL] / 127 * 100 + tr.level - tr.baseLevel : tr.level;
+        const float level = stripLevel(t);
         float pan = panOf(t);
-        if (tr.genT) { // routes to the strip (LEVEL, PAN, the sends)
-            level = tmove(t, dLevel, level);
+        if (tr.genT) {
             for (int k = 0; k < S.nBuses; ++k) if ((tr.sendMoves >> k) & 1) sends[k] = tmove(t, sendDest(k), sends[k] * 100) / 100;
-        }
-        if (tr.vca >= 1 && tr.vca <= S.nBuses) {
-            level = clampf(level * (S.buses[size_t(tr.vca - 1)].vca / 100.0f), 0.f, 200.f);
         }
         const int og = S.outOf(tr); // (section 35: into a bus, or the master)
         StageSource* const src = stage != nullptr && og == S.stage.bus ? stagers[t].get() : nullptr;
@@ -2771,7 +2777,10 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
                 }
             };
             const auto& seq = S.tracks[size_t(e.t)].seq;
-            if (!seq.patched) play(e.t);
+            if (!seq.patched) {
+                play(e.t);
+                if (type == ev::ON && S.tracks[size_t(e.t)].stands >= 0) rt.stepHits |= 1 << (e.note & 15);
+            }
             else if (!seq.stopped && (type == ev::OFF || !handMuted(e.t))) {
                 for (int t = 0; t < S.nTracks; ++t) {
                     if (!((seq.outputs >> t) & 1u)) continue;

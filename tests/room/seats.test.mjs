@@ -28,14 +28,14 @@ test('seat: nobody stands in anybody, and all are inside the walls', async () =>
     const l = seated(); for (const a of l) for (const b of l) if (a.i < b.i) assert(Math.hypot(a.o.x - b.o.x, a.o.y - b.o.y) > 25, `${f}: ${a.t.name} in ${b.t.name}`);
   }
 });
-test('seat: a track without a body of its own keeps its sound, at a loudspeaker as loud as its fader is up', async () => {
+test('seat: a track without a body of its own keeps its sound, at a loudspeaker set to unity', async () => {
   m.load(fs.readFileSync('ui/songs/karaoke-mall.json', 'utf8')); const was = JSON.parse(m.song()); await m.did('stand.all');
   for (const { i, t, o } of seated()) {
     const sings = m.A.W.sings(t);
     if (!sings) assert.equal(o.kind, 'speaker', t.name);
     else assert(['singer', 'baritone', 'choristers'].includes(o.kind), t.name);
     assert.deepEqual(t.patch, was.tracks[i].patch, t.name); assert.equal(t.level, was.tracks[i].level);
-    if (!sings) assert.equal(o.set.LEVEL ?? 50, Math.round(Math.min(100, t.level / 2)), t.name);
+    if (!sings) assert.equal(o.set.LEVEL ?? 50, 50, t.name);
   }
 });
 test('seat: asked twice, it says that all stand there', async () => {

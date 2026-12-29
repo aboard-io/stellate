@@ -32,6 +32,13 @@ public:
         for (auto& a : wall) for (auto& b : a) for (Ear& e : b) e.fresh = true;
     }
     void rest() {
+        // A seek can follow sit() in the same block. Keep those bindings
+        // through the downbeat, reset only the history of the crossfade.
+        for (auto& a : seat) {
+            a.ready = a.model = a.releasing = false;
+            a.blend = a.dry = a.wet = 0;
+            a.match = 1;
+        }
         for (auto& a : ear) for (Ear& e : a) e.fresh = true;
         clearWalls(); scatter.reset();
         std::fill_n(top, MOST_THINGS, 0.f); fresh = true;
@@ -41,6 +48,7 @@ public:
     // body's bearing, or let the old filtered sample into the new attack.
     void forget(int i) {
         top[i] = 0;
+        seat[i] = {};
         for (int j = 0; j < MOST_THINGS; ++j) ear[i][j].fresh = ear[j][i].fresh = true;
         for (auto& side : wall[i]) for (Ear& e : side) e.fresh = true;
     }
@@ -50,6 +58,7 @@ public:
         many = std::min(n, int(MOST_THINGS));
         w.band = many > 0;
         for (auto& p : w.player) p.on = false;
+        for (auto& a : seat) a.strip = nullptr;
         for (int k = 0; k < many; ++k) {
             const Stand& s = stand[k] = list[k];
             World::Player& p = w.player[s.slot];
@@ -58,6 +67,24 @@ public:
             p.mute = s.mute; p.l = p.r = nullptr; p.cues = s.cues;
             voiced[k] = (w.put[s.slot].sized || (w.thing[s.slot] && w.thing[s.slot]->voices())) && s.L;
             if (voiced[k]) { p.l = s.L; p.r = s.R; }
+            if (s.track && s.L) {
+                Seat& a = seat[s.slot];
+                a.strip = &s;
+                a.cabinet = voiced[k];
+                const Put& p = w.put[s.slot];
+                if (!a.ready) {
+                    a.speaker = p.sized || !std::strcmp(p.kind->id, "speaker");
+                    for (int d = 0; d < p.kind->many; ++d) {
+                        const Dial& dial = p.kind->dials[d];
+                        if (!std::strcmp(dial.id,"LOUD") || !std::strcmp(dial.id,"LEVEL")) {
+                            a.dial = d;
+                            a.unity = meant(dial, 50);
+                            break;
+                        }
+                    }
+                    a.fader = s.fader;
+                }
+            }
             if (s.mute) for (uint32_t& d : p.keys) d = 0;
             on[k] = up[k] = 0;
         }
@@ -83,7 +110,14 @@ public:
                 if (lifts) { if (Thing* t = w.thing[s.slot]) t->keyUp(note, q.up[up[k] - 1].speed); p.keys[note >> 5] &= ~(1u << (note & 31)); moved = true; continue; }
                 p.note = note; p.keys[note >> 5] |= 1u << (note & 31); moved = true;
                 w.turn(s.slot); whom |= tabletop::some(s.slot);
+                // The silent catch-up path moves the mechanism without
+                // starting a second voice. Physical blows use the normal path.
+                const bool silent = w.silent;
+                w.picture = !silent && picture(s.slot);
+                w.silent |= w.picture;
                 w.plays(s.slot, note, q.now[on[k] - 1].vel);
+                w.picture = false;
+                w.silent = silent;
             }
             if (moved) tell(w, s.slot);
         }
@@ -106,12 +140,101 @@ public:
     // the synths and singing bodies whose tracks sound somewhere in these samples of the block
     Some sounds(int at, int n) const {
         Some who = 0;
-        for (int k = 0; k < many; ++k) if (voiced[k]) {
+        for (int k = 0; k < many; ++k) if (voiced[k] || stand[k].track) {
             const VoiceCues& c = stand[k].cues;
             if (c.active && c.n > 0 && (c.n > 1 || c.span[0].sound != 0 || (c.span[0].flags & 1))) { who |= tabletop::some(stand[k].slot); continue; }
             for (int x = at; x < at + n; ++x) if (std::fabs(stand[k].L[x]) + std::fabs(stand[k].R[x]) >= 1e-6f) { who |= tabletop::some(stand[k].slot); break; }
         }
         return who;
+    }
+
+    // A seat has just one source for its notes. Changing the material or
+    // loading the strings gives the notes to the body until it is restored.
+    void source(World& w, int i) {
+        Seat& a = seat[i];
+        if (!a.strip || a.cabinet) return;
+        const Put& p = w.put[i];
+        const bool model = p.laid || p.mades || p.wears || p.rested || p.roll.many ||
+            (w.bodies && (w.bodies->thrownFrame(i) || w.bodies->level(i) >= BROKEN));
+        if (model && !a.model && a.ready) {
+            // Give the new action any keys that were already held.
+            const auto& player = w.player[i];
+            for (int key = 0; key < 128; ++key)
+                if (player.keys[key >> 5] >> (key & 31) & 1) w.plays(i, key, .65f);
+        }
+        if (model != a.model) {
+            a.releasing = !model;
+            a.dry = a.wet = 0;
+        }
+        a.model = model;
+    }
+    bool picture(int i) const {
+        const Seat& a = seat[i];
+        return a.strip && !a.cabinet && !a.model;
+    }
+    Some pictures() const {
+        Some mask = 0;
+        for (int k = 0; k < many; ++k) if (picture(stand[k].slot)) mask |= some(stand[k].slot);
+        return mask;
+    }
+    // Keep the stereo close feed on its own strip, with no round trip
+    // through a delay line. Only the acoustic copy sees the player's fader.
+    void radiate(World& w, int i, Sound& out, int n, float nearGain, float air, float target) {
+        Seat& a = seat[i];
+        if (!a.strip) return;
+        const Stand& s = *a.strip;
+        if (a.releasing && !a.blend && w.thing[i]->quiet()) a.releasing = false;
+        const float trim = a.dial < 0 ? 1 : w.dial(a.dial) / a.unity;
+        const float want = a.model ? 1.f : 0.f;
+        if (!a.ready) { a.ready = true; a.blend = want; a.trim = trim; a.close = nearGain; a.fader = s.fader; }
+        const float step = float(1 / (.035 * sr));
+        for (int x = 0; x < n; ++x) {
+            float& l = s.L[w.block + x];
+            float& r = s.R[w.block + x];
+            float& bodyL = out.l[0][x];
+            float& bodyR = out.r[0][x];
+            a.trim += (trim - a.trim) * .002f;
+            a.fader += (s.fader - a.fader) * .002f;
+            a.blend += std::clamp(want - a.blend, -step, step);
+            if (a.blend > 0) {
+                // Match sustained energy, retaining the model's attack
+                // and its decay after the track has gone quiet.
+                a.dry += (l*l + r*r - a.dry) * .0005f;
+                a.wet += (bodyL*bodyL + bodyR*bodyR - a.wet) * .0005f;
+                if (a.dry > 1e-7f && a.wet > 1e-7f && !((w.next + x) & 7))
+                    a.match += (std::clamp(std::sqrt(a.dry/a.wet)*trim, .08f, 6.f) - a.match)*.025f;
+            }
+            a.close += (nearGain - a.close) * .002f;
+            air += std::clamp(target - air, -.001f, .001f);
+            const float close = 1 + air * (a.close - 1);
+            const float dry = a.trim * (1 - a.blend);
+            const float gain = (a.model || a.releasing) ? a.match*a.blend : 1;
+            float left = dry*l + gain*bodyL, right = dry*r + gain*bodyR;
+            if (a.cabinet) {
+                // The cabinet already contains the patch. Keep the speaker's
+                // close preamp, or put the stereo sides back around a singer.
+                const float preamp = a.speaker ? 1 / std::max(a.trim, .1f) : 1;
+                const float side = a.speaker ? 0 : .5f * (l - r) * a.trim;
+                left = bodyL * preamp + side;
+                right = bodyR * preamp - side;
+            }
+            bodyL = a.fader * (a.cabinet ? bodyL : left);
+            bodyR = a.fader * (a.cabinet ? bodyR : right);
+            if (air > 0) {
+                l += air * (left - l);
+                r += air * (right - r);
+                l *= close; r *= close;
+            }
+        }
+    }
+
+    // With the close signal present the pair supplies ambience. Turning
+    // toward the pair alone restores the full pickup at 30 cm, allowing
+    // for the song fader at its normal 80 percent.
+    float pairGain(const RoomIs& room, int i, float cm) const {
+        if (!seat[i].strip) return Air::level(cm);
+        const float near = room.on ? room.near() : 1;
+        return near * .18f * Air::level(cm,150) + (1 - near) * 1.25f * Air::level(cm);
     }
 
     // ---- the sound. At the beginning of a step: what can be heard where
@@ -189,7 +312,7 @@ public:
                 else if (k < 4) ray.y = -ray.y;
                 else ray.z = -ray.z;
                 e.radiation.aim(w.put[j], w.ray(j, ray), cm, sr);
-                e.to = w.air[j].delay(cm, sr); e.want = Air::level(cm) * (k == 5 ? .58f-.4f*w.cloth : WALLS[room.walls].back);
+                e.to = w.air[j].delay(cm, sr); e.want = pairGain(room,j,cm) * (k == 5 ? .58f-.4f*w.cloth : WALLS[room.walls].back);
                 if (w.screenCount) {
                     // Fold the image path at the reflecting plane before testing each leg.
                     const Vec leg = mic[m]-from[k], delta = q-from[k];
@@ -219,6 +342,7 @@ public:
         World::settle(nearNow);
         for (int k = 0; k < many; ++k) {
             const Stand& s = stand[k];
+            if (s.track) continue; // its close sound is already on the strip
             if (voiced[k]) { std::fill_n(s.L + at, n, 0.f); std::fill_n(s.R + at, n, 0.f); } // (it has been through its loudspeaker by now)
             if (!s.L || !w.air[s.slot].open) continue;
             float sum[STEP] = {};
@@ -336,6 +460,12 @@ private:
     }
     static void tell(World& w, int slot) { w.turn(slot); if (Thing* t = w.thing[slot]) t->held(w, w.player[slot].held()); }
 
+    struct Seat {
+        const Stand* strip = nullptr;
+        bool ready = false, model = false, cabinet = false, speaker = false, releasing = false;
+        int dial = -1;
+        float unity = 1, trim = 1, fader = 1, blend = 0, dry = 0, wet = 0, match = 1, close = 1;
+    } seat[MOST_THINGS];
     bool split[MOST_THINGS] = {};
     RoomIs box, enclosure;
     uint64_t paths = 0;

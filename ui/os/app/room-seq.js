@@ -178,7 +178,7 @@ function seat(s,q) {
     if (t == null || has(q,t) || o.patched || H.cannot(s,t)) continue;
     if (o.kind !== 'synth' && s.tracks[t].mode !== 3) continue;
     const kind = s.tracks[t].mode === 3 ? 'drumgrid' : 'stepseq';
-    const p = H.stood(q,kind,{x:o.x+8,y:o.y+T.sizeOf(o)[1]/2+37},{seq:{track:t}});
+    const p = H.stood(q,kind,{x:o.x+8,y:o.y+T.sizeOf(o)[1]/2+37},{seq:{track:t,follow:true}});
     if (p.next) q = plug(s,p.next,[p.slot,0,o.slot,0,'note']).next || q;
   }
   return q;
@@ -238,6 +238,17 @@ function expand(s,out) {
     const t = track(s,o.slot);
     if (tracks[t] && !tracks[t].roomSeq) tracks[t] = {...tracks[t],roomSeq:{outputs:0}};
   }
+  // An unedited panel driving only its own track follows the song.
+  // Enabling the cable scheduler would split every track into shorter
+  // audio blocks, changing the sound of unrelated voices and effects.
+  tracks.forEach((tr,t) => {
+    const r = tr.roomSeq;
+    if (r && T.at(q,r.slot)?.seq?.follow && r.outputs === (1 << t) && !r.dir && !r.start && r.end === 256 &&
+        !r.stop && !r.swing && r.period === M._internal.DIV_STEPS[tr.div ?? 1] &&
+        !leads(q).some(c => c[4] !== 'note' && (c[0] === r.slot || c[2] === r.slot))) {
+      delete tr.roomSeq;
+    }
+  });
   return {...out,tracks};
 }
 // Only an extra hand belongs to the box that is being taken away.

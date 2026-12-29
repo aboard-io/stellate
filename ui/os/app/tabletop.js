@@ -151,15 +151,6 @@ const act = (name, args, gen, more = {}) => ({
         ops.push(...more, ...T.stands.connect(O.applyAll(cur, more), cur.tracks.length));
       }
     }
-    if (name === 'set' && a.key === 'LEVEL') {
-      const sl = d.slot, thing = sl != null && T.at(nextTable, sl);
-      if (thing && (thing.kind === T.stands.SPEAKER || thing.kind === T.stands.SYNTH)) {
-        const lv = Math.min(100, Math.max(0, Math.round(Number(a.value) * 2)));
-        for (const k of T.stands.at(c.s, sl)) {
-          if (c.s.tracks[k] && c.s.tracks[k].level !== lv) ops.push(O.set(['tracks', k, 'level'], lv));
-        }
-      }
-    }
     if (name === 'preset')
       ops.push(...T.stands.changeVoice(c.s, T.at(nextTable, T.slotFor(nextTable, a.slot)), a.name));
     return ops;
@@ -351,6 +342,7 @@ C.defs('tabletop', [
   act('pour', { x: 'num', y: 'num', grams: 'num' }, () => ({ x: 0, y: 0, grams: 20 })),
   act('cloth', { value: 'bool?' }, () => ({})),
   act('bars', { value: 'int' }, (_c, r) => ({ value: [1, 2, 4, 8, 16, 32, 64][Math.floor(r() * 7)] }), { opts: () => [1, 2, 4, 8, 16, 32, 64].map(n => ({ label: String(n), value: n })) }),
+  act('listen', { direct: 'bool?' }, () => ({})),
   act('level', { value: 'num' }, (_c, r) => ({ value: Math.floor(r() * 120) })),
   act('room', { w: 'num?', d: 'num?', h: 'num?', walls: 'str?', mix: 'num?', off: 'bool?' }, (_c, r) => ({ mix: Math.floor(r() * 100) }), { id: 'room.size', label: () => msg('stand-room'), opts: () => T.WALLS.map((/** @type {string} */ w) => ({ label: msg('room-walls-' + w.toLowerCase()), value: w })), examples: [{ say: 'only what the pair of microphones hears', args: { mix: 100 } }, { say: 'a church', args: { w: 2400, d: 3000, h: 1200, walls: 'STONE' } }] }),
   act('light', { value: 'num' }, (_c, r) => ({ value: Math.floor(r() * 100) })),

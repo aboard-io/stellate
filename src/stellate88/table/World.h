@@ -261,6 +261,7 @@ public:
     double pos16 = 0, inc16 = 0;         // the song's place at this step, and how far it goes in a sample. With the song
                                          // stopped it goes on by itself: what keeps to bars reads this
     bool running = false;                // the song is
+    bool picture = false;                // moving the keys of a sounding track, without starting another voice
     bool silent = false;                 // catching up: movement only, nobody is listening
 
     int span = STEP;                     // the samples this step is to last: fewer at the end of a round

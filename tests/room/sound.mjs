@@ -1,15 +1,17 @@
 // WHAT IS HEARD of the room: the song as it is now, in an engine of its own, with no page. An engine is ready in 50 ms and a second of sound
 // takes about 20, so each case has a fresh one: nothing rings on from the last.
 //   sounds(m, { secs, still, jump })   what is wrong, as holds() says it, and what was measured: { wrong, peak, rms, first, things, ms }
+import { banks } from '../banks.mjs';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url), SR = 48000, base = resolve(process.env.S88_ENGINE_DIR || fileURLToPath(new URL('../../ui/', import.meta.url)), 's88engine');
 let compiled = null;
-export async function engine(N = 128) {
+export async function engine(N = 128, libraries) {
   compiled ||= WebAssembly.compile(readFileSync(base + '.wasm')); const mod = await compiled;
   const e = await require(base + '.js')({ instantiateWasm: (i, ok) => { WebAssembly.instantiate(mod, i).then(x => ok(x, mod)); return {}; }, print() {}, printErr() {} }); e._s88_init(SR, 512);
+  if (libraries) banks(e, require(base + '.js'), libraries);
   const text = s => { const n = e.lengthBytesUTF8(s) + 1, p = e._malloc(n); e.stringToUTF8(s, p, n); return p; };
   const call = (cmd, ...args) => { const a = text(cmd), b = text(JSON.stringify(args)), r = e.UTF8ToString(e._s88_call(a, b)); e._free(a); e._free(b); return JSON.parse(r); };
   /** so many seconds: { peak, rms, first: when it is first heard, ms, L, R } */
@@ -28,8 +30,8 @@ export async function engine(N = 128) {
 export const db = x => 20 * Math.log10(Math.max(1e-9, x));
 
 /** an engine that has the song, from a bar of it */
-export async function playing(m, { from = 0, song = m.M.song } = {}) {
-  const e = await engine(); if (e.call('setSong', JSON.stringify(m.w.S88Hosts.expand(song, false))) !== true) throw new Error('the engine did not take the song');
+export async function playing(m, { from = 0, song = m.M.song, libraries } = {}) {
+  const e = await engine(128, libraries); if (e.call('setSong', JSON.stringify(m.w.S88Hosts.expand(song, false))) !== true) throw new Error('the engine did not take the song');
   e.call('transport', { mode: 'SONG' }); if (from) e.call('locate', { bar: from }); e.call('play'); return e;
 }
 const LIMIT = 16; // (24 dB over full: the room's own limit, before the song's mix. tests/table/room.test.mjs holds it to that with every ear open)

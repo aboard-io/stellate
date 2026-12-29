@@ -302,7 +302,7 @@ Table: Arguments of bus.level
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `bus` | whole number | Yes |  |  | The bus, counted from 0. |
-| `value` | number | Yes | 0 to 100 |  | The level: 100 is 0 dB, 80 is -1.9 dB, 50 is -6 dB and 0 is silence. |
+| `value` | number | Yes | 0 to 127 |  | The level: 100 is 0 dB, 80 is -1.9 dB, 50 is -6 dB and 0 is silence. |
 
 ```spl alone
 bus.add
@@ -1697,7 +1697,7 @@ Table: Arguments of track.level
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | Yes |  |  | The track, counted from 0. |
-| `value` | number | Yes | 0 to 100 |  | The level: 100 is 0 dB, 80 is -1.9 dB, 50 is -6 dB and 0 is silence. |
+| `value` | number | Yes | 0 to 127 |  | The level: 100 is 0 dB, 80 is -1.9 dB, 50 is -6 dB and 0 is silence. |
 
 ```spl alone
 track.level track=2 value=65

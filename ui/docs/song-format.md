@@ -80,7 +80,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `theory` | object, or `null` | none | The IDs of the rhythm, scale, tuning and guide chosen from [Music of the world](theory.md) |
 | `tuning` | object, or `null` | none | The tuning of the whole song: see [Tuning](#tuning) |
 | `ref` | object, or `null` | none | The note that the tuning is set by: `n`, its number, and `hz`, its frequency. `null` is A4 at 440 Hz |
-| `master` | number, 0 to 100 | 85 | The main level |
+| `master` | number, 0 to 127 | 85 | The main level |
 | `tracks` | list, 1 to 32 objects | required | The tracks: see [Track](#track) |
 | `tempo` | list, 0 to 256 objects | empty | The points of the tempo curve: see [Tempo point](#tempo-point) |
 | `swell` | number, -50 to 50 | 0 | Leans the time inside every bar, in percent. The bar keeps its length |
@@ -345,7 +345,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `kit` | list, 1 to 16 objects, or `null` | none | The pads of a drum track, one patch for each. Pads 0 to 7 play |
 | `lyric` | text, up to 2000 characters | empty | The words that the track sings |
 | `word` | whole number, 0 to 99999 | 0 | The word in hand |
-| `level` | number, 0 to 100 | 80 | The level of the fader |
+| `level` | number, 0 to 127 | 80 | The level of the fader |
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
 | `depth` | number, 0 to 100, or `null` | none | Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage |
 | `width` | number, 0 to 200 | 100 | The stereo width, in percent |
@@ -1292,7 +1292,7 @@ A bus is a strip of the mixer that takes other strips. A track plays into it wit
 | `room` | 0 or 1 | 0 | Whether this bus carries the Room mix |
 | `name` | text, up to 24 characters | required | The name of the bus |
 | `color` | text, up to 12 characters | `TEAL` | The color of its strip: RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK |
-| `level` | number, 0 to 100 | 100 | The level of the fader |
+| `level` | number, 0 to 127 | 100 | The level of the fader |
 | `vca` | number, 0 to 200 | 100 | The VCA fader of the bus, in percent. 100 leaves the tracks that follow it as they are |
 | `pan` | number, -100 to 100 | 0 | The place between left and right |
 | `depth` | number, 0 to 100, or `null` | none | Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage |
