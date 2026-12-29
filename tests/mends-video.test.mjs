@@ -8,7 +8,7 @@ function vision() {
   const calls = [], first = [], images = [];
   let count = 0;
   const canvas = () => ({ addEventListener:noop, getContext: () => ({
-    fillRect:noop, drawImage:img=>images.push(img)
+    save:noop,restore:noop,scale:noop,fillRect:noop, drawImage:img=>images.push(img)
   }) });
   const gl = new Proxy({
     canvas:canvas(), isContextLost:()=>false, getParameter:()=>[0,0,32,18],
@@ -135,4 +135,31 @@ test('stopped video drawer rests between edits',()=>{
 test('projectors request depth, not a shaded copy of the instruments',()=>{
   assert.match(read('room/optics'),/scene\(q.eye,q.to,q.lens,shadow, *true\)/);
   assert.match(read('tape-room').split('function scene(eye')[1].slice(0,1300),/P.depth/);
+});
+
+test('still camera discovery never fades up from black',()=>{
+  const {W,frame,first}=vision();
+  W.S88RoomCamera.taking={still:true};
+  frame('camera:2');W.shot={image:'other'};frame('camera:2');
+  assert.deepEqual(first,[1,1]);
+});
+test('transition buffers follow the output shape',()=>{
+  const {W,gl}=vision(),sizes=[];
+  W.S88NewSchool={clock:()=>({level:()=>0})};
+  W.S88VideoEngine={filmProject:()=>({scenes:[{}]}),setShape:noop,still:noop,
+    resolveAtBar:()=>({inTrans:true}),change:(a,b)=>sizes.push([a.width,b.height])};
+  const out=gl.canvas;
+  for(const [width,height] of [[32,18],[18,32]]){
+    Object.assign(out,{width,height});
+    W.S88Vision.source(W.S88.song,'dry',1,out,noop);
+  }
+  assert.deepEqual(sizes,[[32,18],[18,32]]);
+});
+test('Glitch lanes belong to the master and survive track deletion',async()=>{
+  await C.exec('song.init',{},{confirmed:true});
+  await C.exec('auto.add',{track:0,param:'vid.glitch.bend',label:'Glitch Bend'});
+  const {target}=M.song.automation[0];
+  assert.deepEqual([target.module,target.lo,target.hi],['master',0,100]);
+  await C.exec('track.remove',{t:0},{confirmed:true});
+  assert.deepEqual(M.song.automation[0].target,target);
 });

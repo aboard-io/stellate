@@ -1017,7 +1017,6 @@ function make(o) {
         const wasOpen = ui.tray.open;
         const prevSection = ui.tray.section;
         ui.tray.open = Boolean(data.open);
-        topBar.inert = ui.tray.open;
         if (!data.open) ui.addSpot = null;
         ui.tray.section = data.section || '';
         if (data.shelf) ui.tray.shelf = data.shelf;
@@ -1316,7 +1315,7 @@ function make(o) {
     ui.placing = {
       kind,
       synthFace,
-      insert: item.args?.insert, lab: item.args?.lab,
+      singer:item.args?.singer, insert: item.args?.insert, lab: item.args?.lab,
       imgPath: item.imgPath || '',
       title: item.title,
       x: picked.x, y: picked.y, turn: picked.turn || 0,
@@ -1343,7 +1342,7 @@ function make(o) {
     const args = p.synthFace
       ? { kind: 'synth', face: p.synthFace, x, y, turn, ...hornArg }
       : { kind: p.kind, x, y, turn, ...hornArg, ...(p.lab && { lab:p.lab }),
-          ...(p.insert && { insert:p.insert }) };
+          ...(p.singer != null && {singer:p.singer}), ...(p.insert && { insert:p.insert }) };
     const res = run('room.add', args);
     if (res === false) return;
     const finish = ok => {

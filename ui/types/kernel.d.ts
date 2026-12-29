@@ -56,9 +56,12 @@ interface SubTypeDef { id: SubTypeId; name: string; tip: string; own?: boolean; 
 interface S88SubTypesApi { LIST: SubTypeDef[]; ids: SubTypeId[]; get(id: string): SubTypeDef | undefined; of(u: any): any; fields(b: any): { [k: string]: any }; grown(s: any, t: number, pat: any, sec: number, n?: number): Note[][] | null }
 type SubTypeId = 'NOTES' | 'LINKS' | 'LIFE';
 interface Sub { type?: SubTypeId; life?: SubLifeData; panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
-interface Pattern { /** written for a clip; what its clips name it by; it only keeps a place (os/doc/cells.js) */ made?: number; id?: number; spare?: number; /** the notes as a hand drew them (os/doc/chord-move.js) */ drawn?: { sign: string; chords: Prog; len?: number; notes?: Note[] }[] | null; /** words with no note to sing them (os/app/words.js) */ wordsLeft?: string; padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[]; spans?: Span[]; srcs?: ClipMusic[] }
+interface Pattern {
+  /** Marks held with this pattern while another loop plays. */
+  chalk?: Track['chalk'];
+  /** written for a clip; what its clips name it by; it only keeps a place (os/doc/cells.js) */ made?: number; id?: number; spare?: number; /** the notes as a hand drew them (os/doc/chord-move.js) */ drawn?: { sign: string; chords: Prog; len?: number; notes?: Note[] }[] | null; /** words with no note to sing them (os/app/words.js) */ wordsLeft?: string; padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[]; spans?: Span[]; srcs?: ClipMusic[] }
 /** the music of a clip, as a pattern keeps it beside its notes. hand: steps that were changed on one time round only (os/doc/cell-music.js) */
-interface ClipMusic extends Omit<Pattern, 'name' | 'spans' | 'srcs' | 'mangles' | 'lanes' | 'made' | 'id' | 'spare' | 'drawn'> { mangles?: Mangle[]; lanes?: Lane[]; hand?: { at: number; notes?: Omit<Note, 's'>[]; lanes?: Record<string, number> }[] }
+interface ClipMusic extends Omit<Pattern, 'name' | 'spans' | 'srcs' | 'mangles' | 'lanes' | 'made' | 'id' | 'spare' | 'drawn' | 'chalk'> { mangles?: Mangle[]; lanes?: Lane[]; hand?: { at: number; notes?: Omit<Note, 's'>[]; lanes?: Record<string, number> }[] }
 /** a clip in a pattern that was written for one part, and where it is in its own music (os/doc/cells.js) */
 interface Span { s: number; len: number; name?: string; on?: number; more?: number; at?: number; loop?: number; src?: number; plays?: number; stop?: number; nat?: number; rest?: number; of?: number; die?: number[]; mute?: number[] }
 interface Sound { name: string; patch?: any; kit?: any[] | null }
@@ -144,7 +147,7 @@ interface SongData {
 /** KEY ZONES (section 59): keys lo..hi on channel ch (0 any), struck vlo..vhi, to track t moved tr; pedal: the sustain pedal reaches it */
 interface KeyZone { t: number; lo: number; hi: number; ch?: number; tr?: number; vlo?: number; vhi?: number; pedal?: number; thru?: number }
 interface SongLoop { firstMedia?:number; latestMedia?:number; passCount?:number; passPhase?:number; k: number; media: number; steps: number; at?: number; level?: number; fade?: number; track?: number; stop?: number }
-interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: any; automation?: {target: { track?:number; module?:string; param:string }}[]; io?: any; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
+interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: any; automation?: {id?: string; on?: number | boolean; target: { track?:number; module?:string; param:string }}[]; io?: any; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
 
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {

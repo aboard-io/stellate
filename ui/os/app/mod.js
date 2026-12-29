@@ -57,7 +57,7 @@ const groupDests = (/** @type {number} */ g) => (GROUPS()[g] || { dsts: [] }).ds
 /** @type {Record<string, string>} */
 const GSHORT = { 'OP A': 'OP A', 'OP B': 'OP B', 'OP C': 'OP C', 'OP D': 'OP D', VOICE: 'VOICE', FILTER: 'FILTER', AMP: 'AMP', ENVELOPES: 'ENVS', LFOS: 'LFOS', DAC: 'DAC', SPEECH: 'SING', 'TRACK/MIX': 'MIX', INSERTS: 'INS', EFFECTS: 'FX', VIDEO: 'VID' };
 // where a new route goes: the first free slot, else a new one (twelve at most)
-const freeSlot = (/** @type {CommandCtx} */ c) => { const mod = patchOf(c).mod || []; const k = mod.findIndex(m => !assigned(m)); return k >= 0 ? k : mod.length < NR() ? mod.length : -1; };
+const freeSlot = A.freeModSlot = (/** @type {CommandCtx} */ c) => { const mod = patchOf(c).mod || []; const k = mod.findIndex(m => !assigned(m)); return k >= 0 ? k : mod.length < NR() ? mod.length : -1; };
 
 // the four LFOs as sources, the note length one runs at until it is told (1/4), and the axes of a cube
 const LFO_SRC = [2, 3, 12, 13], LFO_DIV = 9, AXES3 = ['X', 'Y', 'Z'];
@@ -186,17 +186,18 @@ C.defs('mod', [
     } },
   // a route from a script (the SPL library cube's drive): a source to a destination by an amount; the route already
   // joining the two takes the amount, else the first free one. One op, one undo step
+  // CLEAR: a zero removes only this pair.
   // ONE: the only route to that destination, whatever moved it before, and an amount of 0 takes it out. LFO: what its LFO is to be
   // where it has none, or was not used; it is turned up if it was at 0. A route to the VECTOR turns the VECTOR on
   // (an envelope stage of a sound that shapes its own notes moves nothing until the envelope is laid over it: os/core/envelope-kinds.js)
-  { id: 'mod.wire', args: { src: 'int|str', dst: 'str', amt: 'num', one: 'bool?', lfo: 'obj?', key: 'str?' }, writes: ['tracks', 'micro', 'tables'], label: 'WIRE A ROUTE', noIcon: 'a script', when: (c, a) => !wireIssue(c, a), whyNot: (c, a) => wireIssue(c, a),
+  { id: 'mod.wire', args: { src: 'int|str', dst: 'str', amt: 'num', one: 'bool?', clear: 'bool?', lfo: 'obj?', key: 'str?' }, writes: ['tracks', 'micro', 'tables'], label: 'WIRE A ROUTE', noIcon: 'a script', when: (c, a) => !wireIssue(c, a), whyNot: (c, a) => wireIssue(c, a),
     tip: 'A route from a script: a source, a destination and an amount, in a free slot',
     gen: (c, r) => ({ src: 'LFO ' + (1 + rnd(r, 2)), dst: M.DESTS[1 + rnd(r, M.DESTS.length - 1)].id, amt: rnd(r, 201) - 100 }),
     run: (c, a) => {
       // (KEY: a knob of the track's rack that has none of the twelve places yet. It takes one in the same step)
       if (a.key) { const r = /** @type {any} */ (window).S88Hosts.assignOps(c.s, c.t, a.key); if (r.error) return []; const next = O.applyAll(c.s, r.ops), dst = 'RACK ' + (r.slot + 1); return r.ops.concat(/** @type {any} */ (C.get('mod.wire')).run({ ...c, s: next, tr: next.tracks[c.t] }, { ...a, dst, key: undefined })); }
       const src = wireSrc(a.src), mod = patchOf(c).mod || [], have = mod.findIndex(m => !!m && (a.one || m.src === src) && dstId(m) === a.dst), k = have >= 0 ? have : freeSlot(c), P = PP(c).concat('mod');
-      if (a.one && !+a.amt) return have >= 0 ? [O.remove(P, have)] : [];
+      if ((a.one || a.clear) && !+a.amt) return have >= 0 ? [O.remove(P, have)] : [];
       const more = lfoReady(c, src, a.lfo).concat(!c.drum && (a.dst === 'VEC X' || a.dst === 'VEC Y') && +a.amt && !c.tr.vecOn ? [O.set(['tracks', c.t, 'vecOn'], 1)] : []).concat(+a.amt ? envReady(c, String(a.dst)) : []);
       const r = Object.assign({ via: 0 }, mod[k] || {}, { src, dst: a.dst, amt: Math.max(-100, Math.min(100, +a.amt)) });
       if (!patchOf(c).mod) return [O.set(P, /** @type {any} */ ([r])), ...more];
@@ -285,6 +286,13 @@ const routeName = (own, p, tr, t) => {
   /** @type {(re: RegExp) => string[]} */
   const has = re => re.exec(own)?.slice(1) || [];
   const [op, opKey] = has(/^patch\.ops\.(\d)\.(\w+)$/), [env, step] = has(/^patch\.ops\.(\d)\.env\.([adsr])$/), [free] = has(/^patch\.menv\.([adsr])$/);
+  const [speech] = has(/^patch\.speech\.(\w+)$/);
+  if (speech) return SPEECHKEY['voice.' + speech];
+  if (opKey && p?.ops?.[op]?.type === 'VOICE') {
+    const key = ({len:'length',singRing:'ring',vsq:'pull'})[opKey] || opKey;
+    const dst = SINGKEY['voice.' + key];
+    if (dst) return dst;
+  }
   if (opKey === 'coarse') return p?.ops?.[op]?.type === 'SAMPLE' && `OP ${OPN[+op]} COARSE`;
   if (opKey) return OPKEY[opKey] && `OP ${OPN[+op]} ${OPKEY[opKey]}`;
   if (step) return `OP ${OPN[+env]} ENV ${step.toUpperCase()}`;

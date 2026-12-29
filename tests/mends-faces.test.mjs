@@ -55,12 +55,21 @@ test('repainting an instrument preserves its scroll container', () => {
   use(bank.find(q => q.patch?.instrument?.id === 'flute').patch);
   const box = h('dock');
   const source = read('daw-devices').split('function modelLab')[1].split('/** ID:')[0];
+  let target = -1;
+  const tracks = { midiInto:()=>target, midiTo:()=>h('banner') };
   const paint = Function('W','M','S','U','TR','msg','paint',
-    'const labViews = new Map();return function modelLab'+source)(window,M,()=>M.song,{t:0},{midiInto:()=>-1},msg,()=>{});
+    'const labViews = new Map();return function modelLab'+source)(window,M,()=>M.song,{t:0},tracks,msg,()=>{});
   paint(box);
   const before = box.children[0];
   paint(box);
   assert.ok(before === box.children[0]);
+  target = 0;
+  paint(box);
+  assert.equal(box.children[0].tag,'banner');
+  const forwarded = box.children[1];
+  assert.ok(forwarded);
+  paint(box);
+  assert.ok(forwarded === box.children[1]);
 });
 test('all faces receive phone rules and keep their header layout', () => {
   const css = readFileSync('ui/kit/model-lab.css','utf8');

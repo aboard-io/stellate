@@ -177,7 +177,7 @@ function make({ stage, run, host, onFocusSlot, chosenSlot }) {
               host?.changed?.(pl.t);
               if (pl.slot >= 0 && onFocusSlot) onFocusSlot(pl.slot);
             },
-          }, h('strong', null, pl.name), h('small', null, pl.slot < 0 ? 'Unseated' : pl.body)),
+          }, h('strong', null, pl.name), h('small', null, pl.slot < 0 ? msg('session-unseated') : pl.body)),
           h('div', { class: 'rs-pmix' },
             h('button', {
               type: 'button', class: 'rs-mini' + (pl.mute ? ' is-on' : ''),

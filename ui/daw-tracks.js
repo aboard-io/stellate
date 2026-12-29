@@ -863,6 +863,7 @@ function frame() {
   turn();
   const on = g.playing(), fresh = on && !ran, now = performance.now();
   let falling = false;
+  if (fresh) gone = new WeakMap();
   ran = on;
   for (const e of meters) {
     const loud = peak(e.dataset.m);
@@ -882,7 +883,7 @@ function frame() {
   return falling;
 }
 /** The faders and the pans go where their lines go. It is only seen: what a hand set is in the song, and is shown again when it stops */
-const gone = new WeakMap();
+let gone = new WeakMap();
 /** what shows each setting that a line moves. The whole page is gone over for it four times a second, and
  *  when one of them is made anew, and not each frame @type {Map<string, any[]>} */
 const showing = new Map(), AGAIN = 250;

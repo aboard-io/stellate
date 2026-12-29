@@ -58,9 +58,8 @@ function destination(s,t,hit,by) {
   const raw = h.note.s + (h.note.o || 0) / 100 + by / div;
   if (!by || (raw >= 0 && raw < pat.len && at >= part.from && at < part.to))
     return { p:part.p, pat, step:raw };
-  const k = part.k + Math.sign(by);
-  const to = s.sections[k] && Cells.inPart(s,t,k).find(q => at >= q.from && at < q.to);
-  if (!to || to.p === part.p) return null;
+  const to = Cells.of(s,t).find(q => at >= q.from && at < q.to);
+  if (!to || (to.p === part.p && (to.span === part.span || to.k !== part.k))) return null;
   return { p:to.p, pat:to.pat, step:(to.go + at - to.from) % to.pat.len };
 }
 /** Find the chalk stroke index matching a timeline note (at in sixteenths, n MIDI/pad) on track t. */
@@ -99,14 +98,14 @@ function rubPatternNotes(s, t, path, wide, high) {
         const p = part?.p ?? -1;
         if (p < 0) continue;
         if (!byPat.has(p)) byPat.set(p, new Set());
-        byPat.get(p).add(h.note.s + ':' + h.note.n);
+        byPat.get(p).add(h.note);
       }
     }
   }
   const ops = [];
   for (const [p, dead] of byPat) {
     const pat = tr.patterns[p];
-    const left = pat.notes.filter(q => q.ink || !dead.has(q.s + ':' + q.n));
+    const left = pat.notes.filter(q => !dead.has(q));
     if (left.length !== pat.notes.length) ops.push(O.set(['tracks', t, 'patterns', p, 'notes'], left));
   }
   return ops;
@@ -140,6 +139,9 @@ function howOf(tr) {
 }
 const inkOf = tr => ({ ...K.of(tr), ...tr.chalk ? {} : { how: howOf(tr) } });
 const set = (t, ink) => O.set(['tracks', t, 'chalk'], ink);
+function erased(t, ink, strokes) {
+  return set(t,K.afterErase(ink,strokes));
+}
 
 // ---------------------------------------------------------------- what can be wrong
 const onTrack = (c, a) => { const tr = c.s.tracks[tOf(c, a)]; return !tr ? msg('hand-no-track') : tr.mode === 4 ? msg('chalk-audio') : ''; };
@@ -220,10 +222,10 @@ C.defs('chalk', [
       const targets = a.all ? c.s.tracks.map((_, i) => i).filter(i => c.s.tracks[i].mode !== 4 && !K.of(c.s.tracks[i]).hide) : [tOf(c, a)], ops = [], synced = [];
       for (const t of targets) {
         const ink = inkOf(c.s.tracks[t]), drum = c.s.tracks[t].mode === 3;
-        if (ink.strokes.length) {
+        if (ink.strokes.length && K.saved(c.s,t)) {
           const readAll = K.all(c.s, t);
           const left = K.rub(ink.strokes, a.path, a.wide, a.high, seen(c.s, t), { whole: !!a.whole, drum, all: readAll });
-          if (left.length !== ink.strokes.length || !left.every((q, i) => q === ink.strokes[i])) { ops.push(set(t, { ...ink, strokes: left })); synced.push(t); }
+          if (left.length !== ink.strokes.length || !left.every((q, i) => q === ink.strokes[i])) { ops.push(erased(t,ink,left)); synced.push(t); }
         }
         ops.push(...rubPatternNotes(c.s, t, a.path, a.wide, a.high));
       }
@@ -234,18 +236,18 @@ C.defs('chalk', [
     run(c, a) {
       if (a.all) {
         const ts = K.drawn(c.s).filter(t => K.of(c.s.tracks[t]).strokes.length);
-        return withSync(c.s, ts, ts.map(t => set(t, { ...inkOf(c.s.tracks[t]), strokes: [] })));
+        return withSync(c.s, ts, ts.map(t => erased(t,inkOf(c.s.tracks[t]),[])));
       }
       const t = tOf(c, a), tr = c.s.tracks[t], ink = inkOf(tr);
       if (a.from != null && a.to != null) {
         const left = K.clearRange(ink.strokes, a.from, a.to, tr.mode === 3, K.all(c.s, t));
-        return left.length === ink.strokes.length && left.every((q, i) => q === ink.strokes[i]) ? [] : withSync(c.s, [t], [set(t, { ...ink, strokes: left })]);
+        return left.length === ink.strokes.length && left.every((q, i) => q === ink.strokes[i]) ? [] : withSync(c.s, [t], [erased(t,ink,left)]);
       }
       if (a.pad != null) {
         const left = K.clearPad(ink.strokes, a.pad, K.all(c.s, t));
-        return left.length === ink.strokes.length && left.every((q, i) => q === ink.strokes[i]) ? [] : withSync(c.s, [t], [set(t, { ...ink, strokes: left })]);
+        return left.length === ink.strokes.length && left.every((q, i) => q === ink.strokes[i]) ? [] : withSync(c.s, [t], [erased(t,ink,left)]);
       }
-      return withSync(c.s, [t], [set(t, { ...ink, strokes: a.list ? ink.strokes.filter((_, i) => !a.list.includes(i)) : [] })]);
+      return withSync(c.s, [t], [erased(t,ink,a.list ? ink.strokes.filter((_,i) => !a.list.includes(i)) : [])]);
     } },
   { id: 'chalk.paste', args: { strokes: 'list', at: 'num?', up: 'num?', t: 'int?' }, writes: WRITES, icon: 'copy', needs: needsInk,
     label: () => msg('chalk-paste'), tip: () => msg('chalk-paste-tip'),
@@ -253,7 +255,7 @@ C.defs('chalk', [
     gen: (c, r) => ({ strokes: [tick(r)], at: Math.floor(r() * 32) }),
     run(c, a) {
       const t = tOf(c, a), ink = inkOf(c.s.tracks[t]), b = K.box(a.strokes), by = a.at != null ? a.at - b.x0 / K.FINE : 0;
-      const made = K.change(a.strokes, { by, up: a.up || 0 });
+      const made = K.change(a.strokes.map(({sid,...q}) => q), { by, up: a.up || 0 });
       return withSync(c.s, [t], [set(t, { ...ink, strokes: ink.strokes.concat(made) })]);
     } },
   { id: 'chalk.change', args: { list: 'list?', by: 'num?', up: 'num?', wide: 'num?', flip: 'bool?', back: 'bool?', copy: 'bool?', t: 'int?' }, writes: WRITES, icon: 'hand', needs: needsInk,
@@ -263,7 +265,9 @@ C.defs('chalk', [
     gen: (c, r) => ({ by: Math.floor(r() * 16), up: Math.floor(r() * 12) * 100, copy: r() < .5 }),
     run(c, a) {
       const t = tOf(c, a), ink = inkOf(c.s.tracks[t]), list = a.list || ink.strokes.map((_, i) => i), made = K.change(list.map(i => ink.strokes[i]), a);
-      return withSync(c.s, [t], [set(t, { ...ink, strokes: a.copy ? ink.strokes.concat(made) : ink.strokes.map((q, i) => { const j = list.indexOf(i); return j < 0 ? q : made[j]; }) })]);
+      const strokes = a.copy ? ink.strokes.concat(made.map(({sid,...q}) => q))
+        : ink.strokes.map((q,i) => made[list.indexOf(i)] || q);
+      return withSync(c.s,[t],[set(t,{ ...ink,strokes })]);
     } },
   { id: 'chalk.straighten', args: { value: 'num', list: 'list?', t: 'int?' }, writes: WRITES, icon: 'scale', needs: needsInk,
     label: () => msg('chalk-straighten'), tip: () => msg('chalk-straighten-tip'), when: (c, a) => !picked(c, a) && a.value >= 0 && a.value <= 100, whyNot: (c, a) => picked(c, a) || msg('hand-bad-value', { low: 0, high: 100 }),
@@ -281,7 +285,9 @@ C.defs('chalk', [
         : (a.list || ink.strokes.map((_, i) => i));
       if (!targets.length) return [];
       const lines = (ink.lines || []).slice();
-      let nextId = Math.max(0, ...lines.map(x => x.id), ...ink.strokes.map(q => q.sid || 0)) + 1;
+      const parked = c.s.tracks[t].patterns.flatMap(p => p.chalk?.lines || []);
+      let nextId = Math.max(0, ...parked.map(l => l.id), ...lines.map(l => l.id),
+        ...ink.strokes.map(q => q.sid || 0)) + 1;
       const out = [];
       let changed = false, error = '', count = 0;
       ink.strokes.forEach((q, i) => {
@@ -298,7 +304,8 @@ C.defs('chalk', [
       });
       if (error) { window.S88Host.say(whyNot = error); return false; }
       if (!changed) return [];
-      if (tooMany(out)) return false;
+      const over = tooMany(out);
+      if (over) { window.S88Host.say(whyNot = over); return false; }
       return withSync(c.s, [t], [set(t, { ...ink, strokes: out, lines })]);
     } },
   { id: 'chalk.unslice', args: { id: 'int?', list: 'list?', t: 'int?' }, writes: WRITES, icon: 'undo', needs: needsInk,
@@ -362,7 +369,7 @@ C.defs('chalk', [
       }
       const rawStep = to.step;
       const newS = Math.max(0, Math.min(to.pat.len - 1, Math.round(rawStep)));
-      const newO = Math.max(-50, Math.min(50, Math.round((rawStep - newS) * 100)));
+      const newO = Math.max(-100, Math.min(100, Math.round((rawStep - newS) * 100)));
       const maxN = tr.mode === 3 ? Math.max(0, M.padsOf(tr) - 1) : 127;
       const newN = Math.max(0, Math.min(maxN, orig.n + (a.up || 0)));
       const newL = a.len != null ? Math.max(0.05, Math.min(256, Math.round((a.len / div) * 1000) / 1000)) : orig.l;

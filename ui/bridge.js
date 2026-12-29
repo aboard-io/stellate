@@ -366,7 +366,21 @@ const withGrooves = (k, v) => {
 // (a track whose instrument is a studio of several parts, as the tracks that play it: os/core/hosts.js)
 // The engine sees the operator bindings of a fitted control. A hand edits
 // its public address, so withdraw that lane from live playback until stop.
-const heldModels = new Set();
+const heldModels = new Map();
+M.modelEdits = ops => {
+  if (!T.playing) return;
+  const lanes = M.song.automation || [];
+  for (const op of ops) {
+    const [root,t,patch,inst,controls,key] = op.path;
+    if (root !== 'tracks' || patch !== 'patch' || inst !== 'instrument' || controls !== 'controls') continue;
+    for (const lane of lanes) {
+      const target = lane.target;
+      if (!lane.id || lane.on === 0 || lane.on === false || target.track !== t || !target.param.startsWith('model:')) continue;
+      if (key == null || target.param === 'model:' + key) heldModels.set(lane.id,lane);
+    }
+  }
+  for (const [id,lane] of heldModels) if (!lanes.includes(lane)) heldModels.delete(id);
+};
 function releaseModels() {
   if (!heldModels.size) return;
   heldModels.clear();
@@ -387,19 +401,9 @@ const playedSong = (/** @type {any} */ whole, live = false) => {
   const plan = M.stickyPlan?.(whole);
   let autos = window.S88Automation?.forEngine(whole, H && ((/** @type {any} */ x) => H.expand(x, false)), plan) || [];
   if (plan) whole = { ...whole, tracks: plan.tracks };
-  if (current && live) {
-    if (T.playing) {
-      for (const row of autos) {
-        const path = /^tracks\.(\d+)\.patch\.instrument\.controls\.(.+)$/.exec(row.at);
-        if (!path) continue;
-        const [,t,key] = path;
-        const old = sent?.tracks[t]?.patch?.instrument;
-        const now = whole.tracks[t]?.patch?.instrument;
-        if (old && old.id === now?.id && old.controls[key] !== now.controls[key])
-          heldModels.add(row.id);
-      }
-      if (heldModels.size) autos = autos.filter((/** @type {{id:string}} */ row) => !heldModels.has(row.id));
-    }
+  if (live) {
+    if (current && T.playing && heldModels.size)
+      autos = autos.filter((/** @type {{id:string}} */ row) => !heldModels.has(row.id));
     M.lanesPlayed = autos;
   }
   const withLanes = (/** @type {any} */ x) => autos.length ? { ...x, autos } : x;
@@ -736,7 +740,11 @@ M.commit = () => {
   commitTimer = setTimeout(sendSong, wait);
 };
 const loadSong = M.loadSong, newSong = M.newSong;
-M.loadSong = json => { loadSong(json); M.commit(); };
+M.loadSong = json => {
+  if (loadSong(json) === false) return false;
+  M.commit();
+  return true;
+};
 M.newSong = () => { newSong(); M.commit(); return M.song; };
 M.songJSON = () => JSON.stringify(M.song);
 // the engine's song (recorded notes, slices to a kit): what the engine has done to the song it was sent is done to the song that
@@ -1702,7 +1710,13 @@ M.ready = (async () => {
     // the sound chips answered (the engine's settings): how many ISD-88s it holds, the DSP-88's effects, the MXA-88
     B.note('isd', 'ISD-88 x' + (settings.maxTracks || M.MAX_TRACKS), (M.OPTYPES.length - 1) + ' OPERATOR KINDS');
     // (a browser loads THE SINGERs' cards itself, and says how it went: web-backend.js)
-    if (juce || native) call('singer').then(r => { for (const id of r?.singers?.flat() || []) if (!r.cards.includes(id)) M.singerCards[id] = { state: 'missing', why: '' }; }, () => {});
+    if (juce || native) call('singer').then(r => {
+      if (!r?.cards) return;
+      M.SINGERS.forEach((_,id) => {
+        M.singerCards[id] = { state:r.cards.includes(id) ? 'in' : 'missing', why:'' };
+      });
+      M.onSingerCard?.('in');
+    }, () => {});
     B.note('dsp', 'EFFECTS', (M.FX_TYPES.length - 1) + ' EFFECTS, ' + (M.INSERT_TYPES.length - 1) + ' INSERTS');
     B.note('mxa', 'MXA-88', 'MIX AND MASTER');
     T.mode = settings.mode; T.rec = settings.rec; T.metro = settings.metro; T.quant = settings.quant;

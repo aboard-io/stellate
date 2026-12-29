@@ -40,8 +40,8 @@ function set() {
 /** what is being drawn now: { was: the pictures before it, asked: whose were asked for } */
 let taking = null;
 /** one picture of one camera onto the stage's canvas, w by h at its foot. Which cameras were seen on a monitor in it */
-function draw(S, slot, frame, w, h, fine) {
-  const q = S.on.snapshot(frame), eye = q.cameras[slot], was = [taking, C.taking]; taking = { was: S.rolls.get(frame - 1), asked: new Set() }; C.taking = { on: S.on, pos: q.pos, by: slot };
+function draw(S, slot, frame, w, h, fine, live = false) {
+  const q = S.on.snapshot(Math.max(0,frame)), eye = q.cameras[slot], was = [taking, C.taking]; taking = { was: S.rolls.get(frame - 1), asked: new Set() }; C.taking = { on: S.on, pos: q.pos, by: slot, still:!live };
   try { S.lens.take(S.room, q, eye, w, h, fine); return taking.asked; } finally { [taking, C.taking] = was; }
 }
 /** picture `frame` of all that a monitor shows, kept small: all are drawn from the ones before, then all are exchanged. How many cameras that has come to be */
@@ -71,7 +71,7 @@ function shot(slot, beat, w = 1280, h = 720, playing = false) {
       S.liveFrame=frame; S.live=new Map();
     }
     S.last="";
-    const asked=draw(S,slot,frame,w,h,1);
+    const asked=draw(S,slot,frame,w,h,1,true);
     const c=S.spare?.get(slot)||doc.createElement('canvas');
     if(c.width!==w || c.height!==h) {c.width=w;c.height=h;}
     c.getContext('2d').drawImage(S.canvas,0,0);
@@ -82,7 +82,14 @@ function shot(slot, beat, w = 1280, h = 720, playing = false) {
     return c;
   }
   for (;;) {
-    const n = S.shown.size; if (n) { S.rolls.clear(); for (let f = Math.max(0, frame - DEEP); f < frame; ++f) if (roll(S, f) > n) break; if (S.shown.size > n) continue; }
+    const n = S.shown.size;
+    if (n) {
+      S.rolls.clear();
+      // At the head of the film use a still of frame zero for the prior field.
+      for (let f = Math.max(-1,frame-DEEP); f < frame; ++f)
+        if (roll(S,f) > n) break;
+      if (S.shown.size > n) continue;
+    }
     for (const a of draw(S, slot, frame, w, h)) S.shown.add(a); if (S.shown.size === n) break; // (one more is seen on a monitor: they are made again with it)
   }
   S.last = S.stand.waits ? '' : is; return S.canvas;

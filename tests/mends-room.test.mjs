@@ -87,12 +87,16 @@ test('menu owns focus, labels radio groups and restores the opener',()=>{
   Function('window',read('room/hud/focus.js'))(w);
   const container=Object.assign(doc.createElement(),{ownerDocument:doc});
   const f=w.S88HudFocus.mount(container,{});
+  const background={set inert(v){this.disabled=v;if(v)doc.activeElement=null;}};
+  container.append(background);
   f.sync({tray:{...r,closeBtn:r,controls:[{...r,id:'style',type:'choice',name:'Look'}]}});
   const [layer]=container.children;
+  assert(background.disabled);
   assert.equal(layer.role,'dialog');
   assert.equal(layer.children[1].role,'radiogroup');
   assert.equal(doc.activeElement,layer.children[0]);
   f.sync({});
+  assert.equal(background.disabled,false);
   assert.equal(doc.activeElement,opener);
 });
 test('menu can rest and responds to contrast changes',()=>{
@@ -110,4 +114,38 @@ test('projector solid follows pan and tilt',async()=>{
       assert.ok(outside(solid,p)<.7, q.name+' at '+PAN+'/'+TILT+' outside by '+outside(solid,p));
     }
   }
+});
+
+test('frame zero includes the other camera',async()=>{
+  let other,seen;
+  const state={things:[]},noop=()=>{};
+  const w={document:{head:{append:s=>s.onload()},createElement:()=>({getContext:()=>({drawImage:noop})})},
+    S88:{song:{tracks:[{host:{id:'tabletop',state}}]}},S88Tabletop:{state:s=>s},
+    S88RoomCamera:{at:()=>({state,thing:()=>({kind:'camera'}),snapshot:()=>({cameras:[0,1,2]})}),
+      frameAt:x=>x,gl:()=>({take(room,q,eye){if(eye===1)seen=other.shot(0);},end:noop})},
+    S88TapeRoom:{make:()=>({gl:{isContextLost:()=>false},table:noop,end:noop})},
+    S88TableStand:{make:()=>({})}};
+  Function('window','setTimeout','clearTimeout',read('room/camera-film.js'))(w,noop,noop);
+  const f=w.S88RoomFilm.film('camera:1');other=w.S88RoomFilm.film('camera:2');
+  await Promise.all([f.opened,other.opened]);f.shot(0);assert(seen);
+});
+test('drawn prints encode their texture and protect lettering',()=>{
+  assert.match(room,/vec4\(tone\(p.rgb \* col\), 0\.\)/);
+  assert.doesNotMatch(read('room/synth-look.js'),/lettering,text,'paper'/);
+  assert.doesNotMatch(read('table/things/screen/look.js'),/'labels','paper'/);
+});
+test('more contrast makes orange darker',()=>{
+  const w={};Function('window',read('room/hud/label.js'))(w);
+  const {palette}=w.S88HudLabel;
+  const red=hc=>parseInt(palette(hc).plateOrange.slice(1,3),16);
+  assert(red(true)<red(false));
+});
+test('drawn horizon follows the ground',()=>{
+  assert.doesNotMatch(read('tape-studio.js'),/clear: toned\(BACK\)/);
+});
+test('camera AIM reads a name',()=>{
+  const code=block(read('room/hud/panel.js'),'function controlOf','\n}');
+  const control=Function('root',code+'\n} return controlOf')({S88L10n:{t:id=>id}});
+  const q=control({id:'AIM'},3.125,()=> '2',[{slot:1,name:'Snare'}]);
+  assert.equal(q.shown,'Snare');
 });

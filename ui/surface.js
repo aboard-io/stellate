@@ -314,6 +314,8 @@ function work(region, thing) {
     if (t != null && tab !== 'notes' && g.TR.midiInto(t) >= 0) return g.DV.draw(box, null, tab);
     // (a bus is a chain of devices, on the Map as in the song)
     if (/^bus/.test(thing.id)) return g.DV.draw(box, thing.id);
+    if (tab === 'sound' && t != null && S().tracks[t]?.patch?.instrument)
+      return g.DV.draw(box,null,tab);
     if (mapped() && !(tab === 'mix' && !card && small()) || !/^(sound|mods|effects|mix)$/.test(tab)) return g.work(tab, box, card);
     if (tab !== 'mix' || busOf(thing.id)) return g.DV.draw(box, null, tab);
     // (which rows have room is known when the strips are drawn, and the head of the dock says it)

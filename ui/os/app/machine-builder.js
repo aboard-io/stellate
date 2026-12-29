@@ -97,7 +97,7 @@ const openState = (/** @type {any} */ song, /** @type {any} */ a) => {
 const toRoomOps = (/** @type {any} */ song, /** @type {any} */ a) => {
   const T = W.S88Tabletop;
   if (!T || !T.stands) return { error: msg('builder-why-no-engine'), ops: [] };
-  const s = st(a.t);
+  const s = Store.raw('builder') ? st() : st(a.t);
   const cleanState = Store.clone(s);
   delete cleanState.saved;
   const targetSlot = a.slot ?? s.roomSlot;
@@ -107,9 +107,12 @@ const toRoomOps = (/** @type {any} */ song, /** @type {any} */ a) => {
     existingT = song.tracks.findIndex((/** @type {any} */ tr) => tr.host?.id === 'builder' && tr.stands === targetSlot);
   }
   if (existingT >= 0) {
+    const seat = song.tracks[existingT].stands;
+    if (seat >= 0) cleanState.roomSlot = seat;
     const mounted = F.mounts(cleanState, song.tracks[existingT], existingT);
     const ops = [O.set(['tracks', existingT, 'host', 'state'], mounted.state), ...mounted.ops];
     if (s.name) ops.push(O.set(['tracks', existingT, 'name'], s.name.slice(0, 24)));
+    ops.push(...T.stands.connect(song,existingT));
     // Ensure it stands in the Room
     const after = O.applyAll(song, ops);
     if (!(after.tracks[existingT].stands >= 0)) {
@@ -150,6 +153,7 @@ const toRoomOps = (/** @type {any} */ song, /** @type {any} */ a) => {
   const cleanNext = T.state({ ...added, strings: added.strings.filter((/** @type {any} */ q) => q[0] !== slot && q[2] !== slot) });
   if (rt >= 0) ops.push(O.set(['tracks', rt, 'host', 'state'], cleanNext));
   else ops.push(...E.addTrack(after, { name: msg('stand-room').slice(0, 24), mode: 0, patterns: [E.newPattern('A', 16)], host: { id: T.ID, v: cleanNext.v, name: msg('stand-room').slice(0, 24), notes: 'KEYS', state: cleanNext } }));
+  ops.push(...T.stands.connect(after,newT));
   ops.push(O.set(['tracks', newT, 'stands'], slot));
   ops.push(O.set(['tracks', newT, 'host', 'state', 'roomSlot'], slot));
   if (Store.raw('builder')) ops.push(O.set(['labs', 'builder', 'roomSlot'], slot));
@@ -216,7 +220,8 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
         if (lists[0].length) add({ name: msg('builder-track'), mode: 0, patterns: patterns(lists[0]) });
         if (lists[1].length) add({ name: msg('builder-track-drum'), mode: 3, kit: printKit(struck), patterns: patterns(lists[1]) });
         if (lists[2].length) add({ name: msg('builder-track-air'), mode: 0, patterns: patterns(lists[2]) });
-        window.S88Doc.dispatch(ops, { label: msg('builder-do-print') }); A.selectTrack(M.song.tracks.length - 1);
+        if (!window.S88Doc.dispatch(ops, { label: msg('builder-do-print') })) return false;
+        A.selectTrack(M.song.tracks.length - 1);
         const count = lists.reduce((q, l) => q + l.length, 0); Host.say(msg(whole > LONGEST ? 'builder-printed-part' : 'builder-printed', { count, bars: len / 16, whole })); return { notes: count, bars: len / 16 };
       });
     } },

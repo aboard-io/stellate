@@ -35,10 +35,10 @@ A.knobAt = at => {
   const { t, own } = split(String(at)), s = S(); if (t >= 0 && !s.tracks[t]) return null;
   if (own.startsWith('patch.instrument.controls.')) {
     const key = own.slice('patch.instrument.controls.'.length);
-    const inst = s.tracks[t]?.patch.instrument, def = inst && M.INSTRUMENTS[inst.id];
+    const inst = s.tracks[t]?.patch?.instrument, def = inst && M.INSTRUMENTS[inst.id];
     if (!def || !Object.hasOwn(def.limits, key)) return null;
     const [lo, hi] = def.limits[key];
-    return { name: T.word(key), value: (inst.controls[key] - lo) / (hi - lo),
+    return { name: T.word(key), value: clamp((inst.controls[key] - lo) / (hi - lo || 1)),
       ops: (/** @type {number} */ u) => [O.set(parts(at), Math.round(lo + clamp(u) * (hi - lo)))] };
   }
   if (own.startsWith('env:')) {
@@ -53,6 +53,13 @@ A.knobAt = at => {
   }
   const path = parts(at), n = /** @type {Any} */ (Sch.at(path)), k = String(path[path.length - 1]); if (!n || (n.t !== 'num' && n.t !== 'int')) return null;
   const parent = O.get(s, path.slice(0, -1)); if (!parent || typeof parent !== 'object' || (Array.isArray(parent) && !(+k in parent))) return null;
+  if (k === 'singer') return {
+    name: T.word(k), value: (parent.singer || 0)/n.max,
+    ops: (/** @type {number} */ u) => {
+      const id = Math.round(clamp(u)*n.max);
+      return [O.set(path,id),...A.singerOps(path.slice(0,-1),id)];
+    }
+  };
   const d = T.how(n, k, { owner: parent }), v = O.get(s, path) ?? n.def ?? n.min, step = d.step || (n.t === 'int' ? 1 : (n.max - n.min) / 1000);
   return { name: T.word(k), value: clamp(d.curve ? T.placeAt(d, v) : (v - n.min) / ((n.max - n.min) || 1)),
     ops: (/** @type {number} */ u) => { const to = d.curve ? T.valueAt(d, clamp(u)) : +Math.max(n.min, Math.min(n.max, Math.round((n.min + clamp(u) * (n.max - n.min)) / step) * step)).toFixed(4); return to === v ? [] : A.lfoMoved([O.set(path, to)]); } };

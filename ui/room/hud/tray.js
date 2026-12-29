@@ -371,6 +371,18 @@ function addShelves(T) {
       by.get(shelfOf(k)).unshift(...machines);
       continue;
     }
+    if (root.S88?.SINGERS && ['singer','baritone'].includes(k.id)) {
+      root.S88.SINGERS.forEach(({name},singer) => {
+        if ((singer < 3) !== (k.id === 'singer')) return;
+        by.get('singers').push({
+          id:'singer:' + singer, repKind:k.id,
+          title:root.S88L10n.t('vocal-' + name.toLowerCase()),
+          about:k.about, size:k.size, faces:k.faces, playable:true,
+          command:'room.add', args:{kind:k.id,singer}
+        });
+      });
+      continue;
+    }
     by.get(shelfOf(k)).push({
       id: k.id, title: niceName(k.title), about: k.about || '', size: k.size || [20, 20, 20], faces: k.faces,
       playable: Boolean(T?.playable?.(k.id)), command: 'room.add', args: { kind: k.id },
@@ -1190,7 +1202,7 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
   } else if (isConsole) {
     const topY = lay.headH + 4;
     const g = ctx.createLinearGradient(0, topY, w * 0.2, h - 6);
-    g.addColorStop(0, '#eee4cf');
+    g.addColorStop(0, pal.plateBg);
     g.addColorStop(0.5, pal.plateBg);
     g.addColorStop(1, pal.plateBg);
     ctx.fillStyle = g;

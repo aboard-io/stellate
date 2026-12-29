@@ -171,10 +171,11 @@ function modelLab(box) {
   if (!instrument || track.mode >= 3 || track.host) return false;
   const { id, controls } = instrument, spec = W.S88InstrumentSpecs[id];
   if (!spec) return false;
-  const key = [M.standing?.().song ?? S().id, t, id].join('/');
+  const key = [M.standing?.().song ?? S().id, U.t, t, id].join('/');
   if (!labViews.has(key)) labViews.set(key, {});
-  if (box.firstElementChild?.labKey === key) {
-    box.firstElementChild.sync(controls);
+  const mounted = box.children[into < 0 ? 0 : 1];
+  if (mounted?.labKey === key && box.children.length === (into < 0 ? 1 : 2)) {
+    mounted.sync(controls);
     return true;
   }
   const path = ['tracks', t, 'patch', 'instrument', 'controls'];
@@ -200,7 +201,7 @@ function modelLab(box) {
     source: values => W.S88InstrumentKit.instrumentToSpl({ ...instrument, controls: values }, spec)
   });
   view.labKey = key;
-  box.replaceChildren(view);
+  box.replaceChildren(...(into < 0 ? [] : [TR.midiTo(U.t,'dv'+U.t)]),view);
   return true;
 }
 

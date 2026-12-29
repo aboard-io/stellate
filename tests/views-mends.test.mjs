@@ -198,9 +198,9 @@ test('capacity and singleton checks run before either half of an edit',async()=>
   assert.throws(()=>S.migrate(many(33)),/32/);
   fresh(); await go('stand.all');
   while (table().things.length < T.MOST) await add('baffle');
-  await refused('track.add',{mode:0},/64|full/i);
+  one(await go('track.add',{mode:0})); assert.equal(slot(3),-1);
   await refused('chalk.new',{kind:'flute'},/64|full/i);
-  await refused('track.duplicate',{t:1},/64|full/i);
+  one(await go('track.duplicate',{t:1})); assert.equal(slot(2),-1);
   await refused('room.add',{kind:'marimba'},/64|full/i);
 });
 

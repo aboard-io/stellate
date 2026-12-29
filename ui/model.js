@@ -1235,8 +1235,6 @@ M.SINGERS = [
 ];
 M.singerCards = {};
 M.singerFile = id => 'cards/singer-' + M.SINGERS[id].name.toLowerCase() + '.bin';
-// Older songs chose by throat length. The old named solos have direct successors.
-M.singerId = (o, name) => M.SINGERS[o.singer] ? o.singer : name === 'Alto, sung' ? 2 : name === 'Man, sung' ? 4 : M.singsLow(o) ? 4 : 0;
 M.singsLow = o => (M.VOICE_LEN[o.voiceType ?? 1] || 17.5) >= 16;
 M.singerRest = (singer = 0) => {
   const { voiceType, breath, singRing } = M.SINGERS[singer];
@@ -1246,13 +1244,14 @@ M.singerRest = (singer = 0) => {
 M.singerOf = patch => M.layers(patch).find((/** @type {any} */ o) => o?.type === 'VOICE' && o.engine === M.SINGER_DEFAULTS.engine && !((o.seng?.[0] ?? -1) >= 0));
 M.trackSingers = tr => {
   if (tr?.mode === 3 || tr?.mode === 4) return [];
+  const ids = new Set();
   for (const s of [tr, ...(tr?.sounds || [])]) {
     const o = M.singerOf(s?.patch);
     if (!o) continue;
-    const id = M.singerId(o, s.patch.name);
-    return o.mixed && o.choir > 1 ? [id, M.SINGERS[id].partner].sort((a, b) => a - b) : [id];
+    ids.add(o.singer);
+    if (o.mixed && o.choir > 1) ids.add(M.SINGERS[o.singer].partner);
   }
-  return [];
+  return [...ids].sort((a,b) => a-b);
 };
 M.singerOn = tr => M.SINGERS[M.trackSingers(tr)[0]]?.name || '';
 /** is a part his, by its voice type and its notes? A tenor's or a bass's is, unless most of it lies outside D2 to E4, where
@@ -1274,7 +1273,8 @@ M.castSinger = (patch, as, singer) => {
 M.op = o => Object.assign({ type: 'OFF', wave: 0, pos: 0, ratio: 3, fine: 0, fixed: 0, hz: 440, level: 100, fb: 0, unison: 1, detune: 12, pan: 0, pw: 50,
   bend: 0, sample: '', rrMode: 1, slice: -1, start: 0, rev: 0, keytrack: 1, vel: 50, vowel: 0, cons: 100, breath: 0, env: env(2, 400, 80, 300),
   table: 'SAW', posY: 0, posZ: 0, morph: M.morph(), damp: 40, snap: 50, choir: 1, harmony: 0, voiceType: 1, ...M.SING_DEFAULTS,
-  sub: 0, dens: 50, pmod: 100, partials: [100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }, o && o.type ? M.opTypeDefaults(o.type) : {}, o,
+  sub: 0, dens: 50, pmod: 100, partials: [100, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] }, o && o.type ? M.opTypeDefaults(o.type) : {},
+  o?.type === 'VOICE' && (o.engine ?? 6) === 6 ? M.singerRest(o.singer) : {}, o,
   o && o.morph ? { morph: M.morph(o.morph) } : {});
 // (docs/CUBE.md) the one oscillator. An OSC on SINE, TRIANGLE, SAW, PULSE or a combined wave, and a PD operator, become a
 // TABLE on the generated set that holds that shape: X on the shape, Y the width or the DCW. Left as they are: an operator
@@ -1989,14 +1989,22 @@ function demo() {
 M.newSong = () => { M.song = demo(); return M.song; };
 M.songJSON = () => JSON.stringify(M.song);
 // a song in (JSON text or an object): M.migrateSong, then filled with defaults
+M.normalizeTrack = tr => {
+  const sound = (/** @type {any} */ q) => ({
+    ...q, ...(q.patch && { patch:M.patch(q.patch) }),
+    ...(Array.isArray(q.kit) && { kit:q.kit.map(M.patch) })
+  });
+  return { ...sound(tr), ...(Array.isArray(tr.sounds) && { sounds:tr.sounds.map(sound) }) };
+};
 M.loadSong = json => {
   const next = typeof json === 'string' ? JSON.parse(json) : json;
   const problem = window.S88Schema?.inputError(next);
   if (problem) { window.S88Host?.say(problem); return false; }
   M.song = next;
   M.migrateSong(M.song);
-  M.song.tracks.forEach(t => { if (t.patch) t.patch = M.patch(t.patch); if (t.kit) t.kit = t.kit.map(M.patch); });
+  M.song.tracks = M.song.tracks.map(M.normalizeTrack);
   if (!M.song.tables) M.song.tables = [];
+  return true;
 };
 
 // ======================================================================= LFO shapes (pure; the engine uses them too)

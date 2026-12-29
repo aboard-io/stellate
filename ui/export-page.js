@@ -71,7 +71,7 @@ async function listen(opts = {}, signal = undefined) {
 
 async function listenWorker(request, signal = undefined, progress = undefined) {
   const job = request.job || request.smart;
-  const [, roms] = await Promise.all([carry(job, signal), root.S88Web.exportRoms()]);
+  const [, roms] = await Promise.all([carry(job, signal), root.S88Web.exportRoms(job.song)]);
   await root.S88Later?.sure();
   if (signal?.aborted) return null;
   const w = new Worker('export-worker.js');
@@ -154,7 +154,7 @@ async function printTake(source,t,from,to) {
   if (source.tracks[t].host && M.hosts) job.outputs = M.hosts.printOutputs(M.playFrozen(source),t);
   await carry(job);
   await root.S88Later?.sure();
-  const roms = await root.S88Web.exportRoms(), w = new Worker('export-worker.js');
+  const roms = await root.S88Web.exportRoms(job.song), w = new Worker('export-worker.js');
   try {
     const data = await new Promise((ok,no) => {
       w.onmessage = e => {
@@ -232,7 +232,7 @@ async function run(o, io = {}) {
       done = X.packed({ name, files: [], stems: null, notes: notes.files, left: notes.left, seconds: job.times[job.to] - job.times[job.from], took: 0, rate: job.rate, format: job.format }, job);
     } else {
       await carry(job);
-      const roms = await root.S88Web.exportRoms();
+      const roms = await root.S88Web.exportRoms(job.song);
       if (given) return null;
       worker = new Worker('export-worker.js');
       done = await new Promise((ok, no) => {

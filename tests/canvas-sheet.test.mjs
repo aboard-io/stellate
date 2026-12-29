@@ -38,6 +38,8 @@ class El extends EventTarget {
   prepend(...kids){this.children.unshift(...kids);}
   append(...kids){ this.children.push(...kids.flat(Infinity).filter(Boolean)); }
   replaceChildren(...kids){this.children=[]; this.append(...kids);}
+  get textContent(){return this.children.map(c=>c.textContent??c).join('');}
+  set textContent(t){this.replaceChildren(t);}
   get lastChild(){return this.children.at(-1);}
   get firstChild(){return this.children[0];}
   setAttribute(k,v){ if(k==='style')Object.assign(this.style,v);else if(k.startsWith('data-'))this.dataset[k.slice(5)]=v;else this[k]=v; }
@@ -380,6 +382,14 @@ test('Canvas assigns an unused loop, changes the instrument and jumps to the exa
   window.S88HandSheet.mount(el,{selectedTrack:()=>1,viewBar:()=>bar,setViewBar:v=>bar=v,
     enter:q=>entered=q,openCard:(...args)=>card=args});
   await new Promise(resolve=>setImmediate(resolve));resize();
+  globalThis.innerWidth=390;resize();
+  assert.ok(byKey('sec-0'));
+  assert.ok(!byKey('sections'));
+  assert.ok(!byKey('sec-add'));
+  byKey('loop-more').onclick({currentTarget:byKey('loop-more')});
+  const add=menu[1].find(q=>q.label===window.S88L10n.t('sheet-loop-add'));
+  assert(add && !add.check);
+  globalThis.innerWidth=1440;resize();
   byKey('pat-1').onclick();
   assert.equal(M.song.scenes[0].pats[1],1);
   byKey('sec-add').onclick();byKey('sec-1').onclick();

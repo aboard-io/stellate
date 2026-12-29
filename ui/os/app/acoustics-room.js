@@ -57,15 +57,22 @@ function address(/** @type {any} */ patch, /** @type {string} */ k) {
 }
 const fields = (patch = M.song.tracks[0]?.patch) => M.kindFields(M.layers(patch)[0])
   .filter((/** @type {any[]} */ f) => PARAMS[f[0]] && address(patch, f[0]));
+function limits(/** @type {any} */ patch, /** @type {string} */ k) {
+  if (!patch.instrument) return PARAMS[k];
+  const path = address(patch,k);
+  if (!path) return null;
+  const [lo,hi] = M.INSTRUMENTS[patch.instrument.id].limits[path[2]];
+  return { ...PARAMS[k],lo,hi };
+}
 /** one control as the instrument calls it */
 const param = (/** @type {string} */ k) => {
   const f = fields().find((/** @type {any[]} */ x) => x[0] === k), name = f ? String(f[1]) : k;
   const word = name.toLowerCase(), whose = word === 'lip' && /Flute/.test(st.model) ? 'flute' : st.family;
-  return PARAMS[k] && f ? { ...PARAMS[k], label: msg('lesson-acoustics-k-' + word), hint: msg(`lesson-acoustics-h-${whose}-${word}`) } : null;
+  return PARAMS[k] && f ? { ...limits(M.song.tracks[0].patch,k), label: msg('lesson-acoustics-k-' + word), hint: msg(`lesson-acoustics-h-${whose}-${word}`) } : null;
 };
 
 const toPct = (/** @type {string} */ k, /** @type {number} */ v) => {
-  const p = PARAMS[k];
+  const p = param(k);
   return p ? Math.round(((v - p.lo) / (p.hi - p.lo || 1)) * 100) : Math.round(v);
 };
 
@@ -85,8 +92,9 @@ function applyModel(/** @type {string} */ modelName, /** @type {Record<string, n
     const path = address(patch, k);
     if (!path) continue;
     const [group, i] = path, target = patch[group][i], key = path[2];
-    const v = overrides[k] ?? target[key] ?? PARAMS[k].hi / 2;
-    st.vals[k] = target[key] = clamp(Math.round(v), PARAMS[k].lo, PARAMS[k].hi);
+    const {lo,hi} = limits(patch,k);
+    const v = overrides[k] ?? target[key] ?? (lo+hi)/2;
+    st.vals[k] = target[key] = clamp(Math.round(v), lo, hi);
   }
   // (mode 0: a track that plays notes. The new song's first track is drums, which would play its pads)
   A.roomDispatch([O.set(['tracks', 0, 'mode'], 0), O.set(['tracks', 0, 'patch'], patch),
@@ -94,7 +102,7 @@ function applyModel(/** @type {string} */ modelName, /** @type {Record<string, n
 }
 
 function applyParam(/** @type {string} */ k, /** @type {number} */ v) {
-  const p = PARAMS[k];
+  const p = param(k);
   if (!p || !(k in st.vals)) return;
   const val = clamp(Math.round(v), p.lo, p.hi);
   st.vals[k] = val;

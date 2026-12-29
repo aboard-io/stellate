@@ -472,8 +472,8 @@ function mechanism(kind, spec, t, change, done, section = 0) {
         rect(44, 77, 48, 20, ink), dot(68, 87, 6, wood),
         path(`M85 89Q205 88 322 ${y}v8Q195 96 85 97Z`, wood));
       moving(line(`M104 97Q238 102 324 ${108 + 47 * a}`, tone, 3),
-        ...series(4, i => line(`M${125 + i * 36} ${55 - 33 * a}q0 26 14 33`, tone, 3)));
-      pin(0, 179, 55 - 33 * a); pin(1, 322, y);
+        ...series(4, i => line(`M${125 + i * 36} ${69 - 33 * a}q0 26 14 33`, tone, 3)));
+      pin(0, 179, 69 - 33 * a); pin(1, 322, y);
     } else if (kind === 'flue') {
       base(...series(6, i => rect(20 + i * 31, 20 + i * 14, 26, 134 - i * 14,
         i <= a * 5 ? steel : '#d6dfe6', 4)), rect(19, 145, 183, 15, wood),

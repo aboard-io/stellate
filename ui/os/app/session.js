@@ -9,8 +9,20 @@ const icon = 'pSong';
 
 // The transport owns the queue. Ignore its previous snapshot after
 // remapping, undo or load until a fresh status arrives.
-let obsolete;
+let obsolete, previous = M.song;
 window.S88Doc.listeners.push((why,ops) => {
+  const before = previous, s = previous = M.song;
+  if ((why === 'undo' || why === 'redo') && before && A.playing() &&
+      before.tracks.length === s.tracks.length && !ops.some(op => !op.path.length)) {
+    const k = sectionAt(s);
+    const old = E.sceneOf(before,k)?.pats, now = E.sceneOf(s,k)?.pats;
+    s.tracks.forEach((tr,t) => {
+      if (old?.[t] !== now?.[t] || tr.cur !== before.tracks[t].cur) {
+        const p = now?.[t] ?? tr.cur;
+        if (tr.patterns[p]) M.queuePattern(t,p);
+      }
+    });
+  }
   if (why === 'undo' || why === 'load' || why === 'redo' ||
       ops.some(op => !op.path.length || (op.path[0] === 'tracks' && op.path.length === 1)))
     obsolete = M.status;

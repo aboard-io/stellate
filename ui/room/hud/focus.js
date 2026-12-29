@@ -226,6 +226,11 @@ function mount(container, actions) {
   }
 
   /** Sync DOM backing controls to current projected 3D HUD rectangles. */
+  const background = new Set();
+  function restore() {
+    for (const node of background) node.inert = false;
+    background.clear();
+  }
   let restoring = false, previous = [], proxies = [], modal = false, opener;
   // Keep focus on the same DOM node during a camera move or a playing lane.
   const position = r => `left:${Math.round(r.x)}px;top:${Math.round(r.y)}px;width:${Math.round(r.w)}px;height:${Math.round(r.h)}px`;
@@ -236,10 +241,19 @@ function mount(container, actions) {
       Math.round(it.rect?.x || 0), Math.round(it.rect?.y || 0),
       Math.round(it.rect?.w || 0), Math.round(it.rect?.h || 0),
     ].join(':')).join('|');
-    if (sig === lastSig) return;
+    const opening = !modal && !!snapshot.tray;
+    const closing = modal && !snapshot.tray;
+    if (opening) opener = doc.activeElement;
+    if (snapshot.tray) for (const node of container.children) {
+      if (node === layer || node === live || node.inert) continue;
+      background.add(node);
+      node.inert = true;
+    }
+    if (closing) restore();
+    if (!opening && !closing && sig === lastSig) return;
     lastSig = sig;
 
-    if (previous.length === items.length && items.every((it,i) => it.rect &&
+    if (!opening && !closing && previous.length === items.length && items.every((it,i) => it.rect &&
         it.id === previous[i].id && it.role === previous[i].role && it.label === previous[i].label &&
         it.min === previous[i].min && it.max === previous[i].max && it.pressed === previous[i].pressed)) {
       for (let i = 0; i < items.length; i++) {
@@ -258,9 +272,6 @@ function mount(container, actions) {
     }
     previous = items.filter(it => it.rect);
     const prevFocus = doc.activeElement?.dataset?.rhId || '';
-    const opening = !modal && !!snapshot.tray;
-    const closing = modal && !snapshot.tray;
-    if (opening) opener = doc.activeElement;
     modal = !!snapshot.tray;
     layer.setAttribute('role', modal ? 'dialog' : 'group');
     if (modal) layer.setAttribute('aria-modal','true');
@@ -370,6 +381,7 @@ function mount(container, actions) {
   }
 
   function off() {
+    restore();
     layer.remove();
     live.remove();
   }

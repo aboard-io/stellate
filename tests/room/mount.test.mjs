@@ -120,6 +120,7 @@ class StubEl {
   get clientHeight() { return this._h; }
   getBoundingClientRect() { return { left: 0, top: 0, width: this._w, height: this._h, right: this._w, bottom: this._h }; }
   setAttribute(k, v) { this.attrs.set(k, String(v)); if (k === 'class') this.className = String(v); if (k.startsWith('data-')) this.dataset[k.slice(5).replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = String(v); }
+  removeAttribute(k) { this.attrs.delete(k); }
   getAttribute(k) { return this.attrs.get(k) ?? null; }
   append(...kids) {
     for (const k of kids.flat()) {
@@ -239,6 +240,7 @@ const LOAD_ORDER = [
   'ui/table/piano-roll.js',
   'ui/table/piano-hand.js',
   'ui/table/grip-hand.js',
+  'ui/kit/lettering.js', 'ui/kit/display.js',
   'ui/table/players.js',
   'ui/table/throw-hand.js',
   'ui/room/synth-hand.js',
@@ -261,7 +263,7 @@ const LOAD_ORDER = [
 // Stub S88RoomSynth/S88RoomLive/S88RoomOptics for headless WebGL2 stub rooms (e.g. mirrors)
 w.S88RoomSynth ||= { look: { shapes: () => ({}), draw() {} }, laid: new Map(), under: () => null };
 w.S88RoomLive ||= { stop() {}, has: () => false, touch: () => false };
-w.S88RoomOptics ||= { draw() {}, release() {} };
+w.S88RoomOptics ||= { draw() {}, release() {}, depthOf: () => null };
 for (const f of LOAD_ORDER) {
   if (f === 'ui/kit/plain.js' && w.S88Plain?.h) continue;
   if (f === 'ui/music-labels.js' && w.S88Units) continue;
