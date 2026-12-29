@@ -1,23 +1,12 @@
-# Guitar fret hand
+# Fret hand
 
-A 380 mm section of maple-and-rosewood guitar neck with twelve equal-tempered
-nickel-silver frets, bone nut and saddle, and three wound copper bass strings on
-a walnut lab stand, paired with a felt fingertip on a chrome guide rail that
-slides across the string windings.
+The [light acoustic set](https://americanstring.com/find-your-gauges/)
+uses .053, .042 and .032 inch wound bass strings. Rounded diameters
+are 1.35, 1.07 and 0.81 mm. On a 648 mm scale the nth fret is
+648 × (1 − 2^(−n/12)) mm from the nut. The twelfth sits at 324 mm.
 
-## Measured
-
-- Guitar neck section: 648 mm (25.5 in) acoustic scale length; 12 frets spaced
-  by $d_n = 648(1 - 2^{-n/12})$ mm from the bone nut; 54 mm fingerboard width,
-  22 mm neck thickness
-  ([Wikipedia, Guitar](https://en.wikipedia.org/wiki/Guitar)).
-- Wound bass string gauges: E2 1.35 mm (.053 in), A2 1.07 mm (.042 in),
-  D3 0.81 mm (.032 in) phosphor-bronze/copper wound steel-string gauges.
-- Bare jig weight: ~1.8 kg (walnut bench base, maple/rosewood neck section,
-  three tuners, chrome guide rail, and brass sliding carriage).
-
-## Estimated
-
-- Walnut bench cradle (460 × 140 × 24 mm), dual chrome/steel linear guide rail
-  stanchions, 20 mm diameter felt fingertip, and 105 mm slide stroke along the
-  windings are drawing estimates.
+The neck section is 380 × 54 × 22 mm with 360 mm between anchors.
+A 20 mm felt finger travels 105 mm and drops 5 mm onto the chosen
+course. The 460 × 140 × 24 mm hollow bench, twin guide rails and
+complete 1.86 kg assembly are estimates. Slide time approximates
+the variable stroke in `src/stellate88/Indoors.cpp`.

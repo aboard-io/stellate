@@ -1,21 +1,14 @@
-# Conch shell
+# Queen conch
 
-A large logarithmic-spiral Queen Conch shell mounted on a turning brass cradle
-over a walnut pedestal, with a small brass condenser microphone aimed into its
-smooth pink flared aperture lip. Turn the blue wheel on the cradle to rotate the
-mouth away from the microphone and hear the sea grow distant and muffled.
+The [species profile, figure 1](https://extension.rwfm.tamu.edu/wp-content/uploads/sites/8/2013/09/SRAC-Publication-No.-7203-Species-Profile-Queen-Conch.pdf)
+gives 18–23 cm and shows the adult lip. [FAO](https://www.fao.org/4/y5261e/y5261e07.htm)
+gives about 2 kg at 30 cm. Similar proportions at 23 cm suggest about 0.9 kg.
 
-## Measured
+The 230 mm shell weighs an estimated 1.04 kg. The shop uses bone stock,
+8 mm effective wall, exterior area and half a cylinder of internal partitions.
+The 60 mm spire, 140 mm body, 30 mm canal, 22 mm slit and 60 mm flare
+are estimates from the silhouette. The inner lip has a polished finish.
 
-- Queen Conch (*Lobatus gigas*) shell: ~230 mm overall length, ~160 mm across
-  the flared pink aperture lip, ~3.2 visible logarithmic whorls with expansion
-  rate $b = 0.22$ rad$^{-1}$ (Raup's coiled shell model, $W = e^{2\pi b} \approx 4.0$),
-  shell wall ~5 mm, bare shell weight ~1.0–1.5 kg
-  ([Wikipedia, Aliger gigas](https://en.wikipedia.org/wiki/Aliger_gigas)).
-- Small-diaphragm studio microphone capsule: 24 mm diameter, 44 mm body length,
-  mounted on a brass gooseneck arm facing the aperture at ~15 mm gap.
-
-## Estimated
-
-- Walnut pedestal (220 × 220 × 36 mm), brass turntable ring, three cork-tipped
-  cradle fingers, and blue knurled turning wheel are drawing estimates.
+Two cork saddles on a brass turntable support the shell. The microphone
+sits 15 mm beyond its swept radius. The 220 mm square walnut base,
+turntable and microphone add about 2.13 kg.

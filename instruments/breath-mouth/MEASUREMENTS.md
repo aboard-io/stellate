@@ -1,24 +1,12 @@
-# Breath mouth (leather lungs and wooden mouth)
+# Breath mouth
 
-A pair of stitched leather lungs in brass rib cradles feeding a brass bronchial
-Y-manifold and a turned beechwood vocal chamber with articulated wooden lips.
-As a note plays, the paired leather lungs inflate and deflate while the wooden
-lips part and close with the airflow.
+An [adult trachea](https://pmc.ncbi.nlm.nih.gov/articles/PMC7125950/)
+has an inner diameter of 21–27 mm and length of 100–160 mm.
+The brass stock has a 22 mm bore. Part of its 110 mm length
+is in the junction and neck. The wooden mouth is 82 mm long.
 
-## Measured
-
-- Paired leather lungs: two vertical ovoid bladders, 104 mm diameter × 185 mm
-  height each (~2.6 L combined volume, matching adult human breathing/vital
-  volume scale), stitched 2.2 mm leather.
-- Brass trachea and beechwood vocal chamber: 22 mm bore trachea (human trachea
-  ~18–22 mm diameter), 82 mm long × 56 mm outer diameter turned wooden mouth
-  chamber with 52 mm wide articulated wooden lips (human oral cavity length
-  ~80 mm; [Wikipedia, Vocal tract](https://en.wikipedia.org/wiki/Vocal_tract)).
-- Bare weight: ~2.1 kg (walnut lab base, brass manifold/ribs, leather bladders,
-  and beechwood vocal chamber).
-
-## Estimated
-
-- Walnut laboratory plinth (300 × 200 × 32 mm), twin brass lung cup seats,
-  brass rib bands, and 22% radial lung expansion during breathing are drawing
-  estimates.
+Two 104 × 185 mm leather bags grow to 127 mm across. The ends
+stay seated while the bands follow the sides. The lips each
+travel 6.5 mm. The bags, 300 × 200 × 32 mm hollow walnut base
+and complete 2.16 kg mechanism are estimates. The key draws
+air in and release lets it out, as in `src/stellate88/Indoors.cpp`.

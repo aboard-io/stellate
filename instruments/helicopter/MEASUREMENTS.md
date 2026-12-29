@@ -1,24 +1,16 @@
-# Tethered model helicopter
+# Tethered helicopter
 
-Table-sized metal-and-spruce model helicopter tethered by a taut nylon cord to
-the swivel cap of a weighted floor post. When played, it orbits the post,
-pitches forward and banks outward, while its two-blade main rotor and tail rotor
-spin at the exact blade-pass rates heard in the model.
+The [reference side view](https://www.sabusa.com/pdf/RAW_420_MANUAL_RELEASE_1.0.pdf#page=3)
+shows a 935 mm rotor on an 870 mm model. This tabletop mechanism
+has a 420 mm rotor and a 438 mm body including the fin and nose.
+The 290 mm arm carries it above two rubber landing rings.
+The outer hoop marks a 1,007 mm flight circle.
 
-## Measured
+The 1.23 kg aircraft is a heavy display model. The aluminum frame,
+rings and swivel add 1.59 kg. Both masses are estimates from stock
+densities and dimensions, including a 45 cubic centimeter motor allowance.
 
-- Model scale (1:18 table-size tethered model): 420 mm main rotor diameter,
-  100 mm tail rotor diameter, 430 mm nose-to-tail length, 290 mm tether radius
-  (clearance between rotor tips and center post is 80 mm; flight sweep ~1.0 m,
-  table-sized).
-- Rotor speed mapping: `Outdoors.cpp` runs 24 beats of the note per blade pass
-  (5.45 rev/s main rotor, 16.35 rev/s tail rotor at Middle C, scaling by octave
-  with the MIDI note).
-- Bare model + swivel mass: ~1.1 kg (typical metal/wood tabletop tethered model
-  helicopter with electric/turbine motor housing weighs 800–1500 g).
-
-## Estimated
-
-- Swivel counterbalance stub (85 mm steel arm with brass counterweight), 44 mm
-  fuselage radius, glass canopy profile, and 9° forward pitch / 8° bank angles
-  during flight are drawing estimates.
+At middle C the main shaft turns at 261.63 / 48, or 5.45 turns per
+second. Two blades per shaft and six tail passes per main pass give
+32.7 turns per second at the tail. See `src/stellate88/Outdoors.cpp`.
+The drawing follows nominal speed with a short spin-up and coast.

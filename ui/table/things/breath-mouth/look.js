@@ -33,8 +33,20 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,2.2,0],
-   "size": [30,3.2,20],
+   "at": [0,3.1,0],
+   "size": [30,1.4,20],
+   "piece": -1
+  },
+  {
+   "of": "walnut",
+   "at": [-12.8,1.5,0],
+   "size": [3.6,1.8,20],
+   "piece": -1
+  },
+  {
+   "of": "walnut",
+   "at": [12.8,1.5,0],
+   "size": [3.6,1.8,20],
    "piece": -1
   },
   {
@@ -67,9 +79,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [-6.8,5.2,0],
+   "at": [-6.8,5.4,0],
    "rings": [
-    [0.4,0],
+    [2.5,0],
     [3.536,1.4],
     [5.096,4.07],
     [5.2,7.77],
@@ -81,70 +93,77 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "axis": "y",
    "motion": {
     "channel": 0,
-    "osc": 0.38,
-    "wave": "pulse",
-    "scale": [0.22,0.07,0.22]
+    "stroke": [
+     [0,0],
+     [0.24,0.46],
+     [1.15,1]
+    ],
+    "pressure": true,
+    "scale": [0.22,0,0.22]
    },
    "colour": null,
-   "piece": 0
-  },
-  {
-   "of": "brass",
-   "at": [-6.8,5.2,0],
-   "rod": [3.2,1],
-   "axis": "y",
    "piece": 0
   },
   {
    "of": "brassLacquered",
-   "at": [-6.8,23.1,0],
-   "rod": [1.8,1.4],
+   "at": [-6.8,23.9,0],
+   "rod": [2,0.8],
    "axis": "y",
    "piece": 0
   },
   {
    "of": "brass",
-   "at": [-6.8,10.75,0],
+   "at": [-6.8,10.95,0],
    "rings": [
-    [5.356,0],
-    [5.606,0],
-    [5.606,0.5],
-    [5.356,0.5]
+    [5.1476,0],
+    [5.3976,0],
+    [5.41165,0.5],
+    [5.16165,0.5],
+    [5.1476,0]
    ],
    "axis": "y",
    "motion": {
     "channel": 0,
-    "osc": 0.38,
-    "wave": "pulse",
-    "scale": [0.22,0.07,0.22]
+    "stroke": [
+     [0,0],
+     [0.24,0.46],
+     [1.15,1]
+    ],
+    "pressure": true,
+    "scale": [0.22,0,0.22]
    },
    "colour": null,
    "piece": 0
   },
   {
    "of": "brass",
-   "at": [-6.8,16.67,0],
+   "at": [-6.8,16.87,0],
    "rings": [
-    [4.992,0],
-    [5.242,0],
-    [5.242,0.5],
-    [4.992,0.5]
+    [4.89,0],
+    [5.14,0],
+    [5.09676,0.5],
+    [4.84676,0.5],
+    [4.89,0]
    ],
    "axis": "y",
    "motion": {
     "channel": 0,
-    "osc": 0.38,
-    "wave": "pulse",
-    "scale": [0.22,0.07,0.22]
+    "stroke": [
+     [0,0],
+     [0.24,0.46],
+     [1.15,1]
+    ],
+    "pressure": true,
+    "scale": [0.22,0,0.22]
    },
    "colour": null,
    "piece": 0
   },
   {
    "of": "leather",
-   "at": [6.8,5.2,0],
+   "at": [6.8,5.4,0],
    "rings": [
-    [0.4,0],
+    [2.5,0],
     [3.536,1.4],
     [5.096,4.07],
     [5.2,7.77],
@@ -156,61 +175,68 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "axis": "y",
    "motion": {
     "channel": 0,
-    "osc": 0.38,
-    "wave": "pulse",
-    "scale": [0.22,0.07,0.22]
+    "stroke": [
+     [0,0],
+     [0.24,0.46],
+     [1.15,1]
+    ],
+    "pressure": true,
+    "scale": [0.22,0,0.22]
    },
    "colour": null,
-   "piece": 1
-  },
-  {
-   "of": "brass",
-   "at": [6.8,5.2,0],
-   "rod": [3.2,1],
-   "axis": "y",
    "piece": 1
   },
   {
    "of": "brassLacquered",
-   "at": [6.8,23.1,0],
-   "rod": [1.8,1.4],
+   "at": [6.8,23.9,0],
+   "rod": [2,0.8],
    "axis": "y",
    "piece": 1
   },
   {
    "of": "brass",
-   "at": [6.8,10.75,0],
+   "at": [6.8,10.95,0],
    "rings": [
-    [5.356,0],
-    [5.606,0],
-    [5.606,0.5],
-    [5.356,0.5]
+    [5.1476,0],
+    [5.3976,0],
+    [5.41165,0.5],
+    [5.16165,0.5],
+    [5.1476,0]
    ],
    "axis": "y",
    "motion": {
     "channel": 0,
-    "osc": 0.38,
-    "wave": "pulse",
-    "scale": [0.22,0.07,0.22]
+    "stroke": [
+     [0,0],
+     [0.24,0.46],
+     [1.15,1]
+    ],
+    "pressure": true,
+    "scale": [0.22,0,0.22]
    },
    "colour": null,
    "piece": 1
   },
   {
    "of": "brass",
-   "at": [6.8,16.67,0],
+   "at": [6.8,16.87,0],
    "rings": [
-    [4.992,0],
-    [5.242,0],
-    [5.242,0.5],
-    [4.992,0.5]
+    [4.89,0],
+    [5.14,0],
+    [5.09676,0.5],
+    [4.84676,0.5],
+    [4.89,0]
    ],
    "axis": "y",
    "motion": {
     "channel": 0,
-    "osc": 0.38,
-    "wave": "pulse",
-    "scale": [0.22,0.07,0.22]
+    "stroke": [
+     [0,0],
+     [0.24,0.46],
+     [1.15,1]
+    ],
+    "pressure": true,
+    "scale": [0.22,0,0.22]
    },
    "colour": null,
    "piece": 1
@@ -218,13 +244,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "brass",
    "at": [0,3.8,-4.4],
-   "rod": [0.6,28.5],
+   "rod": [0.6,28.9],
    "axis": "y",
    "piece": 2
   },
   {
    "of": "brass",
-   "at": [0,31.1,-2.2],
+   "at": [0,31.5,-2.2],
    "size": [2.4,1.8,5.2],
    "piece": 2
   },
@@ -232,10 +258,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "brassLacquered",
    "at": [0,0,0],
    "line": [
-    [-6.8,23.9,0],
-    [-5.576,26.9,0],
-    [-2.448,29.3,0],
-    [0,30.3,0]
+    [-6.8,24.7,0],
+    [-6.8,25.9,0],
+    [-5.576,27.3,0],
+    [-2.448,29.7,0],
+    [-1.4,30.3,0]
    ],
    "radius": 0.978,
    "piece": 2
@@ -244,21 +271,22 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "brassLacquered",
    "at": [0,0,0],
    "line": [
-    [6.8,23.9,0],
-    [5.576,26.9,0],
-    [2.448,29.3,0],
-    [0,30.3,0]
+    [6.8,24.7,0],
+    [6.8,25.9,0],
+    [5.576,27.3,0],
+    [2.448,29.7,0],
+    [1.4,30.3,0]
    ],
    "radius": 0.978,
    "piece": 2
   },
   {
    "of": "brassLacquered",
-   "at": [0,29.9,0],
+   "at": [0,31.5,0],
    "rings": [
     [1.22,0],
-    [1.22,6.82],
-    [1.1,6.82],
+    [1.22,5.62],
+    [1.1,5.62],
     [1.1,0],
     [1.22,0]
    ],
@@ -269,14 +297,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,29.3,0],
+   "at": [0,29.7,0],
    "rod": [1.716,1.8],
    "axis": "y",
    "piece": 2
   },
   {
    "of": "beech",
-   "at": [0,40.12,-3.6],
+   "at": [0,40.52,-3.6],
    "rings": [
     [0.4,0],
     [2.184,1],
@@ -296,66 +324,55 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brassLacquered",
-   "at": [0,36.32,0],
+   "at": [0,36.72,0],
    "rod": [1.54,1.6],
    "axis": "y",
    "piece": 3
   },
   {
    "of": "brass",
-   "at": [0,40.12,3.4],
-   "size": [3.08,2.38,0.5],
+   "at": [0,40.52,3.4],
+   "rod": [1.9656,0.2],
+   "axis": "z",
    "motion": null,
    "colour": [0.95,0.44,0.08],
    "piece": 3,
    "glow": {
-    "channel": 0,
-    "osc": 0.38,
-    "wave": "pulse"
+    "channel": 0
    }
   },
   {
    "of": "beech",
-   "at": [-2.6,40.87,5],
+   "at": [-2.6,39.84,5.3],
    "rod": [0.68,5.2],
    "axis": "x",
    "motion": {
     "channel": 0,
-    "osc": 0.38,
-    "wave": "pulse",
-    "move": [0,0.65,0],
-    "pivot": [0,40.62,4],
-    "roll": -0.18
+    "move": [0,-0.65,0]
    },
+   "piece": 3
+  },
+  {
+   "of": "brass",
+   "at": [-2.8,40.52,5.2],
+   "size": [0.4,3.6,1.2],
    "piece": 3
   },
   {
    "of": "beech",
-   "at": [-2.6,39.37,5],
+   "at": [-2.6,41.2,5.3],
    "rod": [0.68,5.2],
    "axis": "x",
    "motion": {
     "channel": 0,
-    "osc": 0.38,
-    "wave": "pulse",
-    "move": [0,-0.65,0],
-    "pivot": [0,39.62,4],
-    "roll": 0.18
+    "move": [0,0.65,0]
    },
    "piece": 3
   },
   {
    "of": "brass",
-   "at": [-2.8,40.12,4.4],
-   "rod": [0.45,0.6],
-   "axis": "x",
-   "piece": 3
-  },
-  {
-   "of": "brass",
-   "at": [2.8,40.12,4.4],
-   "rod": [0.45,0.6],
-   "axis": "x",
+   "at": [2.8,40.52,5.2],
+   "size": [0.4,3.6,1.2],
    "piece": 3
   },
   {
@@ -423,7 +440,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   }
  },
  "outlets": [
-  [0,124.12,5.4]
+  [0,124.52,5.4]
  ],
  "frames": [
   [0,1],
@@ -564,8 +581,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "tip": 0,
    "roll": 0
   },
-  "centre": [0,105.656,0],
-  "span": [30,43.312,20]
+  "centre": [0,106.22,0],
+  "span": [30,44.44,20]
  }
 };
 const half = Math.PI / 2;
@@ -583,7 +600,20 @@ function value(t, m) {
   }
   const live = m.channel != null ? t.more(m.channel) :
     m.raw ? t.told[m.told] : m.told != null ? t.eased(m.told) : 0;
+  if (m.unit) return live / (t.told[1] || 1);
+  if (m.feedback != null && t.told.length > m.feedback) return t.told[m.feedback];
+  if (m.stroke) {
+    if (!live && !(m.oneShot && t.told[3] > 0 && t.told[2] < 3)) return 0;
+    const scale = m.pressure ? live : 1;
+    const age = t.told[3] ?? m.stroke[1][0];
+    for (let i=1; i<m.stroke.length; i++) {
+      const [a,x] = m.stroke[i-1], [b,y] = m.stroke[i];
+      if (age <= b) return scale*(x+(y-x)*(age-a)/(b-a));
+    }
+    return scale*m.stroke.at(-1)[1];
+  }
   if (m.osc) {
+    if (m.period && (t.secs % m.period >= m.on || t.told[4] === 0)) return 0;
     const dial = m.dial ? (t.v(m.dial) - (m.rest || 0)) * m.factor : 0;
     if (m.min != null && live < m.min) return (m.bias || 0) + dial;
     const hz = m.osc * (m.pitch && t.told[0] ? 2 ** ((t.told[0] - 60) / 12) : 1);
@@ -595,6 +625,7 @@ function value(t, m) {
     if (!(live > 0)) return (m.bias || 0) + dial;
     const ph = (t.still ? 0 : t.secs * 2 * Math.PI * hz) + (m.phase || 0);
     const w = m.wave === 'pulse' ? .5 + .5 * Math.cos(ph) : Math.cos(ph);
+    if (m.full) return w;
     return (m.bias || 0) + live * (m.gain ?? 1) * w + dial;
   }
   if (m.threshold != null) return +(live >= m.threshold);
@@ -792,9 +823,11 @@ function pieces(P, t, bits, holder) {
   if (frames && t.told.length) {
     const row = frames[t.told[0]] || [], channels = [];
     for (let i = 0; i < row.length; i += 2) channels[row[i]] = row[i+1] * t.told[1];
+    if (t.told.length > 3) t = { ...t, secs:t.told[3] };
     t = { ...t, more: i => channels[i] || 0 };
   }
-  const fine = t.px > 7, tiny = t.px < 2.5;
+  // Small feet, bearings and the bends in a lead keep these mechanisms joined.
+  const fine = t.px > 7, tiny = false;
   const damage = dents(t);
   draw.forEach((q, i) => {
     if (!!q.holder !== holder) return;
@@ -814,6 +847,9 @@ function pieces(P, t, bits, holder) {
       if (m.scale) pos.size = m.scale.map(v => 1 + v * u);
       if (q.stretch) pos.size = [1, 1 - m.move[1] * u / q.rod[1], 1];
     }
+    if (q.bloom) pos.size = Math.max(.0001, 1.5 * value(t, q.bloom));
+    if (q.until && t.told[3] >= q.until) pos.size = .0001;
+    if (q.flat) pos.size = q.flat;
     if (q.glow) {
       const g = Math.max(0, Math.min(1, value(t, motion(q.glow))));
       if (g > .005) pos.glow = g;
@@ -894,6 +930,8 @@ return {
     return mesh;
   },
   moving: draw.some(q => [q.motion].flat().some(m => motion(m)?.rpm)) ? running :
+    draw.some(q => [q.motion].flat().some(m => motion(m)?.stroke || motion(m)?.feedback != null)) ?
+      (t => running(t) && (t.told[1] > .001 || t.told[7] > 0)) :
     draw.some(q => [q.motion].flat().some(m => motion(m)?.osc)) ? (t => running(t) && t.told[1] > .001) : undefined,
   draw: (P, t) => render(P, t),
   piece: (P, b, t) => render(P, t, b.parts, b.form === 'holder'),

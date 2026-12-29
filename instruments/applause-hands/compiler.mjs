@@ -38,7 +38,7 @@ export function compile(parts, fit, g, shop) {
   for (const sz of [-1, 1]) block(frameMat, [0, floorY + .022, sz * (D / 2 - wall / 2)], [W - 2 * wall, .044, wall]);
   // Center divider rail & orange sound-slot indicator
   block(frameMat, [0, topY - .014, 0], [W - 2 * wall, .016, .018]);
-  add('brass', [0, topY - .005, 0], { size: point([W * .65, .004, .008]) }, null, [0.95, 0.42, 0.08]);
+  add('brass', [0, topY - .004, 0], { size: point([W * .65, .004, .008]) }, null, [0.95, 0.42, 0.08]);
   draw.at(-1).glow = { channel: 0, osc: 6.5, wave: 'pulse' };
   box(frameMat, [0, topY / 2, 0], [W, topY, D]);
 
@@ -48,14 +48,15 @@ export function compile(parts, fit, g, shop) {
   const spinMot = z => ({ channel: 0, osc: 3.4, wave: 'spin', pivot: point([0, camY, z]), roll: 2 * Math.PI });
   for (const rz of rowZ) {
     const mot = spinMot(rz);
-    shaft('iron', [-W / 2 - .006, camY, rz], .006, shaftSpan, 'x', mot);
+    shaft('iron', [-W / 2 - .006, camY, rz], .004, shaftSpan, 'x', mot);
     // Brass coupling gear on right outside wall
     rod(drive.of, [W / 2 + .004, camY, rz], drive.radius, drive.wall, 'x', mot);
     weigh(drive.of, Math.PI * drive.radius * drive.radius * drive.wall);
   }
   // Center idler brass gear coupling the two camshafts
-  const midMot = { channel: 0, osc: 3.4, wave: 'spin', pivot: point([0, camY, 0]), roll: -2 * Math.PI };
-  rod(drive.of, [W / 2 + .004, camY, 0], drive.radius * 1.15, drive.wall, 'x', midMot);
+  const midMot = { channel: 0, osc: 3.4, wave: 'spin', pivot: point([0, camY, 0]), roll: -2 * Math.PI * drive.radius/(rowZ[1]-drive.radius) };
+  rod(drive.of, [W / 2 + .004, camY, 0], rowZ[1]-drive.radius, drive.wall, 'x', midMot);
+  shaft('iron',[W/2,camY,0],.004,.004,'x');
   // Hand crank extending from the front camshaft on the right side
   const crankX = W / 2 + .018, frontZ = rowZ[1];
   const crankMot = spinMot(frontZ);
@@ -66,6 +67,8 @@ export function compile(parts, fit, g, shop) {
   // Place staggered eccentric brass cam lobes along the two shafts, one per pair of hands
   const perRow = Math.ceil(hands.length / 2);
   const cols = [];
+  for (const z of rowZ)
+    block(frameMat,[0,topY-.012,z],[W-2*wall,.012,.021]);
   for (let i = 0; i < hands.length; i++) {
     const row = i < perRow ? 0 : 1;
     const col = i < perRow ? i : i - perRow;
@@ -73,44 +76,37 @@ export function compile(parts, fit, g, shop) {
     const x = ((col + .5) / countInRow - .5) * (W - .095);
     const z = rowZ[row];
     const phase = (i * 2.39996) % (2 * Math.PI);
-    const lx = Math.cos(phase) * .009, ly = Math.sin(phase) * .009;
-    add('brassLacquered', [x, camY + ly, z + lx], { size: point([.014, .022, .022]) }, spinMot(z));
+    const lx = Math.sin(phase) * .005, ly = Math.cos(phase) * .005;
+    shaft('brassLacquered',[x-.003,camY+ly,z+lx],.012,.006,'x',spinMot(z));
     cols.push({ b: hands[i], i, x, z, phase });
   }
-  box('iron', [.032, camY + .012, 0], [W + .076, .106, D * .66]);
+  box('iron',[.032,camY,0],[W+.076,.122,D]);
 
-  // Solids 2..11: Each pair of carved wooden hands pivoted at its wrists, clapping at its own moment!
+  // Sliding wrists keep opposing palms parallel through contact.
   // Louder notes activate more pairs via per-pair velocity thresholds (m.min).
   const wristY = topY + .004;
   const thresholds = [0.05, 0.05, 0.24, 0.24, 0.44, 0.44, 0.64, 0.64, 0.80, 0.80];
   for (const { b, i, x, z, phase } of cols) {
     const hL = b.length, hW = b.width, hT = b.height;
     const min = thresholds[Math.min(i, thresholds.length - 1)];
-    const rate = 3.1 + (i % 5) * .36;
+    const rate = 3.4;
     const openGap = .024;
-    // Brass wrist hinge block
-    block('brass', [x, wristY - .004, z], [.054, .010, .016]);
-    // Pushrod follower from cam up to the wrist rocker
-    const pushMot = { channel: 0, osc: rate, phase, wave: 'pulse', min, move: [0, 1.0, 0] };
-    shaft('springSteel', [x, camY + .014, z], .0022, wristY - camY - .016, 'y', pushMot);
-    // Left and right wooden hands facing each other, snapping together at peak of pulse
-    for (const side of [-1, 1]) {
-      const px = x + side * openGap;
-      const handMot = {
-        channel: 0, osc: rate, phase, wave: 'pulse', min,
-        pivot: point([px, wristY, z]),
-        tip: side * .25
-      };
-      // Palm block + tapered upper fingers + articulated thumb notch
-      block(b.of, [px, wristY + hL * .34, z], [hT, hL * .58, hW * .88], handMot);
-      block(b.of, [px, wristY + hL * .78, z - .003], [hT * .82, hL * .38, hW * .72], handMot);
-      block(b.of, [px, wristY + hL * .42, z + hW * .48], [hT * .85, hL * .32, .014], handMot);
-      // Thin leather pad on the inside palm where the wooden hands meet
-      add('leather', [px - side * (hT / 2 + .0008), wristY + hL * .42, z],
-        { size: point([.0016, hL * .46, hW * .72]) }, handMot);
+    block('brass',[x,wristY-.005,z],[.060,.010,.016]);
+    // A follower slides in its bushing even when this pair is disengaged.
+    const pushMot = {channel:0,osc:rate,phase,wave:'pulse',full:true,move:[0,1,0]};
+    shaft('springSteel',[x,camY+.007,z],.0022,wristY-camY-.024,'y',pushMot);
+    for (const side of [-1,1]) {
+      const px = x+side*openGap;
+      const handMot = {channel:0,osc:rate,phase,wave:'pulse',full:true,min,
+        move:[-side*shop.cm(openGap-hT/2-.0016),0,0]};
+      block(b.of,[px,wristY+hL*.30,z],[hT,hL*.60,hW*.88],handMot);
+      block(b.of,[px,wristY+hL*.80,z-.003],[hT*.82,hL*.40,hW*.72],handMot);
+      block(b.of,[px,wristY+hL*.42,z+hW*.44+.006],[hT*.85,hL*.32,.012],handMot);
+      block('leather',[px-side*(hT/2+.0008),wristY+hL*.37,z],
+        [.0016,hL*.45,hW*.72],handMot);
     }
     bounds(b.of, [
-      [x - openGap - hT, camY + .014, z - hW * .60],
+      [x - openGap - hT, camY + .007, z - hW * .60],
       [x + openGap + hT, wristY + hL + .004, z + hW * .62]
     ], .002);
   }

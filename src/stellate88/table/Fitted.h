@@ -43,6 +43,10 @@ class Fitted<P, std::tuple<>> : public PartsPlayer<std::size(P::voices)> {
     struct Bare {};
     std::conditional_t<bowed, Box, Bare> box;
     int next = 0;
+    // Continuous angular travel for a pair of driven rotors and their arm.
+    struct Rotation { double arm = 0, rotor = 0, speed = 0; };
+    static constexpr bool rotating = P::type == OP_WILD && P::model == 14;
+    std::conditional_t<rotating, Rotation, Bare> rotation;
     // Graph effects consume the voices' bus in whole control blocks.
     // A host callback can split a Room step at any sample.
     struct Network {
@@ -102,10 +106,28 @@ public:
     }
     void reset() override {
         next = 0;
+        if constexpr (rotating) rotation = {};
         if constexpr (P::type == OP_NET)
             network.reset();
         for (auto& v : voices) v.on = false;
         if constexpr (bowed) { box.rings.rest(); box.rings.model = kind::bowedOf(P::model); }
+    }
+    int tell(float* to) const override {
+        const int n = Base::tell(to);
+        if constexpr (P::type == OP_WILD) {
+            // Time the mechanism from its attack, independent of camera time.
+            const auto& last = voices[(next + std::size(voices) - 1) % std::size(voices)];
+            to[n] = last.on ? last.age : 0;
+            to[n+1] = last.on && last.c.held ? 1.f : 0.f;
+            if constexpr (rotating) {
+                to[n+2] = float(rotation.arm);
+                to[n+3] = float(rotation.rotor);
+                to[n+4] = float(rotation.speed);
+                return n + 5;
+            }
+            return n + 2;
+        }
+        return n;
     }
     bool timedLifts() const override { return true; }
     void keyUp(int note, int) override {
@@ -183,8 +205,21 @@ public:
             if constexpr (P::type == OP_NET) c.now = w.next;
             model.block(v.mem(), c);
         }
+        if constexpr (rotating) {
+            auto& r = rotation;
+            const auto& v = voices[(next + std::size(voices) - 1) % std::size(voices)];
+            const double target = held && left(0) > 0 ? 1 : 0;
+            r.speed += (target-r.speed) * std::min(1., w.dt * 6.);
+            if (!target && r.speed < .001) r.speed = 0;
+            if (r.speed > 0) {
+                r.arm += w.dt * r.speed * (.05 + .13 * v.c.posZ);
+                r.rotor += w.dt * r.speed * std::clamp(double(v.c.hz), 8., 6000.) / 48.;
+                r.arm -= std::floor(r.arm);
+                r.rotor -= std::floor(r.rotor);
+            }
+        }
         if (!held || P::type == OP_BUILT || P::type == OP_STRUCK || (P::type == OP_PHYS && !bowed))
-            b.travel = std::max(0.f, b.travel - 6*w.dt);
+            b.travel = std::max(0.f, b.travel - (P::type == OP_WILD && P::model == 19 ? 1.f : 6.f)*w.dt);
     }
     void play(World& w, const Sound&, Sound& out, int n) override {
         static constexpr bool wildHeld = P::type == OP_WILD && (P::model == 3 || P::model == 13 || P::model == 14);

@@ -1,3 +1,4 @@
+import { spiralMesh } from '../parts/spiral/part.mjs';
 import * as windbow from '../parts/windbow/part.mjs';
 import * as bowedneck from '../parts/bowedneck/part.mjs';
 import { pluckedSupport } from '../parts/plucked/shapes.mjs';
@@ -254,7 +255,12 @@ export function lookSource(id, spec) {
   // out of the byte channels, and share the offline fingering exactly.
   const frames = spec.frame && Array.from({ length: 128 }, (_, n) =>
     spec.frame(n, 1).flatMap((v, i) => v ? [i, +v.toFixed(5)] : []));
+  // Emit optional drawing code only for fits using those features.
+  const timed = spec.type === 'WILD';
+  const features = { timed, standard: !timed, spiral: draw.some(q => q.spiral != null) };
   return read('parts/look.js').replace('INSTRUMENT', id)
+    .replace(/^\/\/ @if (\w+)\n([\s\S]*?)^\/\/ @end\n/gm, (_, key, body) => features[key] ? body : '')
+    .replace('/* spiral surface */', () => spiralMesh.toString() + '\nconst spirals = new Map();')
     .replace('DESCRIPTION', JSON.stringify({ path, draw, motions, handles, wear, outlets, frames, stand: spec.stand }, null, 1)
       .replace(/\[[\d.,\s-]+\]/g, row => JSON.stringify(JSON.parse(row))));
 }

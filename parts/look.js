@@ -17,7 +17,24 @@ function value(t, m) {
   }
   const live = m.channel != null ? t.more(m.channel) :
     m.raw ? t.told[m.told] : m.told != null ? t.eased(m.told) : 0;
+// @if timed
+  if (m.unit) return live / (t.told[1] || 1);
+  if (m.feedback != null && t.told.length > m.feedback) return t.told[m.feedback];
+  if (m.stroke) {
+    if (!live && !(m.oneShot && t.told[3] > 0 && t.told[2] < 3)) return 0;
+    const scale = m.pressure ? live : 1;
+    const age = t.told[3] ?? m.stroke[1][0];
+    for (let i=1; i<m.stroke.length; i++) {
+      const [a,x] = m.stroke[i-1], [b,y] = m.stroke[i];
+      if (age <= b) return scale*(x+(y-x)*(age-a)/(b-a));
+    }
+    return scale*m.stroke.at(-1)[1];
+  }
+// @end
   if (m.osc) {
+// @if timed
+    if (m.period && (t.secs % m.period >= m.on || t.told[4] === 0)) return 0;
+// @end
     const dial = m.dial ? (t.v(m.dial) - (m.rest || 0)) * m.factor : 0;
     if (m.min != null && live < m.min) return (m.bias || 0) + dial;
     const hz = m.osc * (m.pitch && t.told[0] ? 2 ** ((t.told[0] - 60) / 12) : 1);
@@ -29,6 +46,9 @@ function value(t, m) {
     if (!(live > 0)) return (m.bias || 0) + dial;
     const ph = (t.still ? 0 : t.secs * 2 * Math.PI * hz) + (m.phase || 0);
     const w = m.wave === 'pulse' ? .5 + .5 * Math.cos(ph) : Math.cos(ph);
+// @if timed
+    if (m.full) return w;
+// @end
     return (m.bias || 0) + live * (m.gain ?? 1) * w + dial;
   }
   if (m.threshold != null) return +(live >= m.threshold);
@@ -86,7 +106,18 @@ function divide(rows, spacing) {
 
 // A wide part shows its corners first: its sides go by its radius in cm.
 const round = (r, least) => Math.max(least, r > 12 ? 36 : r > 5 ? 28 : r > 2 ? 16 : 0);
+// @if spiral
+/* spiral surface */
+// @end
 function shape(K, q, fine, damaged = false, tiny = false) {
+// @if spiral
+  if (q.spiral != null) {
+    const source = q.group ? draw[q.spiral] : q;
+    if (!spirals.has(source)) spirals.set(source, []);
+    const mesh = spirals.get(source)[+fine] ??= spiralMesh(source.spiral, fine);
+    return { v: mesh.v, i: mesh.groups[q.group] };
+  }
+// @end
   if (q.undercut) {
     // Extrude the milled side profile across the bar. Keep flat ends for
     // the suspension cord and a level striking face along the whole length.
@@ -226,9 +257,18 @@ function pieces(P, t, bits, holder) {
   if (frames && t.told.length) {
     const row = frames[t.told[0]] || [], channels = [];
     for (let i = 0; i < row.length; i += 2) channels[row[i]] = row[i+1] * t.told[1];
+// @if timed
+    if (t.told.length > 3) t = { ...t, secs:t.told[3] };
+// @end
     t = { ...t, more: i => channels[i] || 0 };
   }
+// @if timed
+  // Small feet, bearings and the bends in a lead keep these mechanisms joined.
+  const fine = t.px > 7, tiny = false;
+// @end
+// @if standard
   const fine = t.px > 7, tiny = t.px < 2.5;
+// @end
   const damage = dents(t);
   draw.forEach((q, i) => {
     if (!!q.holder !== holder) return;
@@ -248,6 +288,11 @@ function pieces(P, t, bits, holder) {
       if (m.scale) pos.size = m.scale.map(v => 1 + v * u);
       if (q.stretch) pos.size = [1, 1 - m.move[1] * u / q.rod[1], 1];
     }
+// @if timed
+    if (q.bloom) pos.size = Math.max(.0001, 1.5 * value(t, q.bloom));
+    if (q.until && t.told[3] >= q.until) pos.size = .0001;
+    if (q.flat) pos.size = q.flat;
+// @end
     if (q.glow) {
       const g = Math.max(0, Math.min(1, value(t, motion(q.glow))));
       if (g > .005) pos.glow = g;
@@ -328,6 +373,10 @@ return {
     return mesh;
   },
   moving: draw.some(q => [q.motion].flat().some(m => motion(m)?.rpm)) ? running :
+// @if timed
+    draw.some(q => [q.motion].flat().some(m => motion(m)?.stroke || motion(m)?.feedback != null)) ?
+      (t => running(t) && (t.told[1] > .001 || t.told[7] > 0)) :
+// @end
     draw.some(q => [q.motion].flat().some(m => motion(m)?.osc)) ? (t => running(t) && t.told[1] > .001) : undefined,
   draw: (P, t) => render(P, t),
   piece: (P, b, t) => render(P, t, b.parts, b.form === 'holder'),

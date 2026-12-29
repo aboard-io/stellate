@@ -1,22 +1,10 @@
-# Mechanical singing bird
+# Singing bird
 
-Tabletop clockwork singing bird automaton on an open brass perch over a walnut
-and brass plinth, with a visible brass cam wheel, pleated air bellows, sliding
-brass piston whistle, and an enamel-and-brass bird whose head, beak, wings, and
-tail move with each phrase.
+A [boxed clockwork bird](https://www.fontainesauction.com/auction-lot/20th-c.-musical-singing-bird-automaton-music-box_5964F4C9B5/)
+measures about 102 × 89 × 57 mm and weighs 748 g. This open mechanism
+is larger. The 156 × 120 × 52 mm walnut box carries a 2.5 mm brass deck
+and a 102 mm upright perch. Estimated total with bird is 1.12 kg.
 
-## Measured
-
-- Automaton dimensions: 156 mm × 120 mm × 52 mm walnut plinth with brass deck,
-  68 mm × 7 mm bore brass sliding-piston whistle (typical 19th-century Swiss
-  singing-bird whistle span is 60–75 mm), and ~110 mm beak-to-tail songbird on
-  a 102 mm brass perch
-  ([Wikipedia, Singing bird box](https://en.wikipedia.org/wiki/Singing_bird_box)).
-- Weight: ~1.1 kg bare (typical tabletop brass clockwork singing bird automaton
-  without glass dome weighs 900–1400 g).
-
-## Estimated
-
-- Five-fold pleated card-and-leather bellows (48 × 34 × 42 mm, 11 mm stroke),
-  19 mm brass cam wheel, and enamel/brass body shell thickness (2 mm) are
-  drawing estimates scaled to match the whistle and plinth proportions.
+The 68 mm piston whistle has a 7 mm bore and 18.4 mm stroke. The
+five folds of the 48 × 34 × 42 mm pump close by 11 mm. The cam and
+bellows run at 5.5 Hz. These are design estimates.

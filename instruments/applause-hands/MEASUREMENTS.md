@@ -1,22 +1,12 @@
 # Applause hands
 
-Two staggered rows of ten articulated beech-wood hand pairs driven by twin
-geared iron camshafts and a side hand-crank in an open walnut trestle box. Each
-pair sits on its own eccentric cam phase and claps at its own rhythm; louder
-notes wake more pairs at once.
+[Adult hand dimensions, table 1](https://www.etsi.org/deliver/etsi_eg/202100_202199/202116/01.02.01_60/eg_202116v010201p.pdf#page=25)
+include a median length of 174 mm and breadth of 78 mm without the
+thumb for women. The beech paddles are scaled to 135 × 68 × 11 mm.
+Each wrist slides 16.9 mm until the leather pads meet.
 
-## Measured
-
-- Wooden hand paddles: 135 mm tall × 68 mm wide × 11 mm thick beech wood with
-  palm leather pads (real adult palm ~180 × 80 mm; scaled compactly to fit ten
-  pairs on a 580 mm mechanical clapper trestle).
-- Clapping pace: 3.1–4.6 claps/s staggered across pairs, matching human applause
-  rates in `Indoors.cpp` (Repp 1987; Néda et al. 2000).
-- Trestle box and camshafts: 580 mm × 240 mm × 120 mm walnut box with twin iron
-  camshafts, brass coupling gears, and crank; bare weight ~4.5–5.5 kg.
-
-## Estimated
-
-- Ten staggered cam lobes (golden-angle phase offset), brass coupling gears
-  (24 mm radius), pushrod followers, and five velocity-threshold tiers waking
-  2, 4, 6, 8, or 10 pairs are drawing estimates.
+Two rows of five pairs fit a 580 × 240 × 120 mm walnut frame.
+The 12 mm floor, 8 mm steel shafts and complete 5.20 kg mechanism
+are estimates. A common 3.4 Hz drive approximates the individual
+paces in `src/stellate88/Indoors.cpp`. The cams are staggered by
+137.5 degrees. Five velocity bands engage two to ten pairs.
