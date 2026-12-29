@@ -20,6 +20,26 @@ module.exports = (H, assert) => {
   const written = t => Cells.clips(M.song, t).flatMap(c => Cells.notes(M.song, t, c)).map(h => ({ at: h.at + (h.note.o || 0) / 100, ...h.note }));
 
   return {
+    async 'chalk: notes from Arrange are erased and cleared like marks'() {
+      H.reset?.(); await A.chalk.ready(); await A.worldReady();
+      const count = t => M.song.tracks[t].patterns.reduce((n, p) => n + p.notes.length, 0);
+      const t = M.song.tracks.findIndex(tr => tr.mode < 3), drum = M.song.tracks.findIndex(tr => tr.mode === 3);
+      const notes = [0, 4, 8].map(s => ({ s, n: 60, l: 2, v: 100 }));
+      doc.dispatch([...[t, drum].flatMap(k => M.song.tracks[k].patterns.map((_, p) => O.set(['tracks', k, 'patterns', p, 'notes'], []))),
+        O.set(['tracks', t, 'patterns', 0, 'notes'], notes),
+        O.set(['tracks', drum, 'patterns', 0, 'notes'], [{ s: 0, n: 36, v: 100 }, { s: 4, n: 38, v: 100 }]),
+        ...M.song.scenes.map((x, i) => O.set(['scenes', i, 'pats'], x.pats.map((q, k) => (k === t || k === drum ? 0 : q))))], { label: 'Notes' });
+      const was = text(); assert.equal(K.of(M.song.tracks[t]).strokes.length, 0);
+      assert.notEqual(C.exec('chalk.rub', { t, path: [[4, 6000], [5, 6000]], wide: .5, high: 80 }), false);
+      assert.equal(count(t), 2); doc.undo(); assert.equal(text(), was);
+      assert(C.can('chalk.remove', { t })); C.exec('chalk.remove', { t });
+      assert.equal(count(t), 0); assert.equal(count(drum), 2); doc.undo(); assert.equal(text(), was);
+      const pad = M.padOf(M.song.tracks[drum], 38);
+      C.exec('chalk.remove', { t: drum, pad }); assert.equal(count(drum), 1); doc.undo();
+      C.exec('chalk.remove', { all: true });
+      assert.equal(M.song.tracks.reduce((n, tr, k) => n + (tr.mode === 4 ? 0 : count(k)), 0), 0);
+      doc.undo(); assert.equal(text(), was);
+    },
     async 'chalk: on a chalk that slides one line is one note, and on keys it is a note for each line'() {
       const t = await sheet('melody');
       draw(t, slope(0, 6000, 16, 7200));

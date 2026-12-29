@@ -244,7 +244,7 @@ function mount(el, host) {
 
   const viewRange = () => [clamp(Math.floor(Math.max(0, view.x) / 16) * 16, 0, long()), clamp(Math.ceil(Math.min(long(), Math.max(0, view.x) + across()) / 16) * 16, 16, long())];
   function clearMenu(at) {
-    const hasInk = ink().strokes.length > 0, anyInk = drawn().some(t => K.of(M.song.tracks[t]).strokes.length);
+    const hasInk = ink().strokes.length > 0, can = a => C.can('chalk.remove', a);
     const [va, vb] = viewRange();
     const items = [];
     if (paperOverlay && paperOverlay.t >= 0) {
@@ -258,12 +258,12 @@ function mount(el, host) {
     );
     if (drums()) {
       const pad = clamp(Math.floor((spotNow.y ?? 50) / 100), 0, rows() - 1), pn = padName(pad);
-      items.push({ label: msg('sheet-clear-pad', { pad: pn }), off: !hasInk, go: () => { if (run('chalk.remove', { pad })) { sel = []; say(msg('sheet-cleared')); changed(); } } });
+      items.push({ label: msg('sheet-clear-pad', { pad: pn }), off: !can({ t: T(), pad }), go: () => { if (run('chalk.remove', { pad })) { sel = []; say(msg('sheet-cleared')); changed(); } } });
     }
     items.push(
       '-',
-      { label: msg('sheet-clear-track', { name: nameOf(T()) }), bad: true, off: !hasInk, go: () => { if (run('chalk.remove')) { sel = []; say(msg('sheet-cleared')); changed(); } } },
-      { label: msg('sheet-clear-all'), bad: true, off: !anyInk, go: () => { if (C.can('chalk.remove', { all: true })) { C.exec('chalk.remove', { all: true }); sel = []; say(msg('sheet-cleared')); changed(); } } },
+      { label: msg('sheet-clear-track', { name: nameOf(T()) }), bad: true, off: !C.can('chalk.remove', { t: T() }), go: () => { if (run('chalk.remove')) { sel = []; say(msg('sheet-cleared')); changed(); } } },
+      { label: msg('sheet-clear-all'), bad: true, off: !can({ all: true }), go: () => { if (C.can('chalk.remove', { all: true })) { C.exec('chalk.remove', { all: true }); sel = []; say(msg('sheet-cleared')); changed(); } } },
     );
     P.menu(at, items, { label: msg('sheet-clear') });
   }
@@ -1462,7 +1462,8 @@ function mount(el, host) {
     rubbed.path.push([a, b]); rubbed.x = x; rubbed.y = y;
     const base = trial || song(), size = rubRadius();
     const args = { path: [from, [a, b]], ...size, whole: forceWhole || rubMode === 'whole', ...(rubAll ? { all: true } : { t: T() }) };
-    if (!rubAll && !K.of(base.tracks[T()]).strokes.length) return;
+    // The notes that came from Arrange are rubbed out too.
+    if (!C.can('chalk.rub', args)) return;
     const ops = C.get('chalk.rub').run({ ...C.ctx(), s: base }, args);
     if (ops.length) {
       trial = O.applyAll(base, ops);
@@ -2220,8 +2221,8 @@ function mount(el, host) {
       { label: msg('sheet-back'), off: !hasInk, go: () => change({ back: true }, msg('sheet-backed')) },
       '-',
       { label: msg('sheet-clear-view', { from: va / 16 + 1, to: Math.max(va / 16 + 1, vb / 16) }), off: !hasInk, go: () => { run('chalk.remove', { from: va, to: vb }); sel = []; changed(); } },
-      { label: msg('sheet-clear-track', { name: nameOf(T()) }), bad: true, off: !hasInk, go: () => { run('chalk.remove'); sel = []; changed(); } },
-      { label: msg('sheet-clear-all'), bad: true, off: !drawn().some(t => K.of(M.song.tracks[t]).strokes.length), go: () => { C.exec('chalk.remove', { all: true }); sel = []; changed(); } },
+      { label: msg('sheet-clear-track', { name: nameOf(T()) }), bad: true, off: !C.can('chalk.remove', { t: T() }), go: () => { run('chalk.remove'); sel = []; changed(); } },
+      { label: msg('sheet-clear-all'), bad: true, off: !C.can('chalk.remove', { all: true }), go: () => { C.exec('chalk.remove', { all: true }); sel = []; changed(); } },
     ], { label: msg('sheet-title') });
   });
 
