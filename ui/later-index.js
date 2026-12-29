@@ -648,7 +648,7 @@ files: [
 {"file":"daw-transforms.js","lines":52,"hash":"c0qnilb7km","names":{"S88DawTransforms":"o"}},
 {"file":"daw-writing.js","lines":363,"hash":"925mn1k1zu","names":{"S88DawWriting":"f"}},
 {"file":"daw-lfo.js","lines":88,"hash":"hkujryfe4p","names":{"S88DawLfo":"f"}},
-{"file":"daw-lyrics.js","lines":226,"hash":"6uem2z0sa9","names":{"S88DawLyrics":"f"}},
+{"file":"daw-lyrics.js","lines":226,"hash":"1nl1jn7nr5","names":{"S88DawLyrics":"f"}},
 {"file":"daw-singer.js","lines":226,"hash":"1kp4w7m1wde","names":{"S88DawSinger":"o"}},
 {"file":"daw-keys.js","lines":38,"hash":"1l1fr7pibk3","names":{"S88DawKeys":"f"}},
 {"file":"daw-loop-edit.js","lines":73,"hash":"f992hfqzcv","names":{"S88DawLoopEdit":"f"}},
