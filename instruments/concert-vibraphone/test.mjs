@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readParts, assemble, performance } from '../../tools/instrument.mjs';
+import { geometry } from '../../tests/instruments/clearance.mjs';
 import { engine } from '../../tests/table/harness.mjs';
 
-test('concert vibraphone has 37 level aluminium bars, turning fans and damper pedal', () => {
+test('concert vibraphone has 37 level aluminum bars, turning fans and damper pedal', () => {
   const s = assemble(readParts('concert-vibraphone'));
   assert.equal(s.voices.length, 37);
   // All bars sit at one level; blue fan discs and pedal move on play.
@@ -12,7 +13,11 @@ test('concert vibraphone has 37 level aluminium bars, turning fans and damper pe
   const fans = s.draw.filter(q => q.rings && q.motion?.rpm);
   assert.equal(fans.length,37);
   assert(fans.every(q => q.motion.rpm === 90 && q.motion.channel == null));
-  assert(s.draw.some(q => q.colour === 'blue' && q.motion?.roll === .24));
+  const {pose}=geometry('concert-vibraphone');
+  const heel=force=>pose({told:[65,force,0]}).find(a=>
+    a.q.of==='rubber' && a.q.motion?.pivot && a.hi[1]<10).lo[1];
+  const travel=heel(0)-heel(1);
+  assert(travel>1.5 && travel<2.5,'pedal travel in cm '+travel);
   assert(s.grams > 25000 && s.grams < 65000, 'weight ' + s.grams);
 });
 

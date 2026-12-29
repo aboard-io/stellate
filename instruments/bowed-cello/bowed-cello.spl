@@ -1,4 +1,4 @@
-fit string cello
+fit string cello via=bowedneck
 plate belly length=.750 width=.432 rise=.029 wall=.0041 outline=.014,.42,.57,.66,.73,.77,.79,.79,.78,.75,.71,.68,.68,.735,.63,.58,.56,.55,.55,.56,.58,.62,.7,.80,.76,.81,.87,.92,.96,.99,1,1,.98,.944,.90,.84,.76,.67,.56,.40,.014
 soundhole eyes after belly x=.030 offset=.061 length=.130 width=.009
 rib sides after belly height=.120 wall=.0017
@@ -14,4 +14,4 @@ string c from nut over bridge to tail note=36 diameter=.0021
 string g from nut over bridge to tail note=43 diameter=.0017
 string d from nut over bridge to tail note=50 diameter=.0012
 string a from nut over bridge to tail note=57 diameter=.00068 of=springSteel
-bow player length=.715 diameter=.010
+bow player length=.715 diameter=.0089

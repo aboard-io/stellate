@@ -1,21 +1,12 @@
 import { fitted, groups, point } from '../../tools/instruments/core.mjs';
-import { bar, reference } from '../../parts/bar/part.mjs';
+import { suspend, bar, reference } from '../../parts/bar/part.mjs';
 import { resonator } from '../../parts/resonator/part.mjs';
-import { degreeAt, keyFrame } from '../../parts/key/part.mjs';
+import { chromaticX, keyFrame } from '../../parts/key/part.mjs';
 import { hardness } from '../../parts/hammer/part.mjs';
 import { travel } from '../../parts/mallet/part.mjs';
 
 export { reference };
 
-function chromaticX(low, i, count, span) {
-  const base = degreeAt(low);
-  const top = degreeAt(low + count - 1) - base;
-  const deg = degreeAt(low + i) - base;
-  return {
-    sharp: !Number.isInteger(degreeAt(low + i)),
-    x: (deg / top - .5) * span
-  };
-}
 
 export function compile(parts, fit, g, shop) {
   const [stand] = g.all('frame'), mallets = g.all('mallet');
@@ -65,14 +56,9 @@ export function compile(parts, fit, g, shop) {
     const um = (s + .5) / segs, x = (um - .5) * (width - 2 * wall);
     const segW = (width - 2 * wall) / segs + .004, d = depthAt(x);
     for (const sz of [-1, 1])
-      block('walnut', [x, height + .01, sz * (d / 2 - .014)], [segW, .064, .018]);
+      block('walnut', [x, height - .005, sz * (d / 2 - .014)], [segW, .064, .018]);
   }
-  // Natural rail (front) and raised accidental rail (back) with felt cushions
-  for (const [z, lift] of [[.046, 0], [-.046, .032]]) {
-    block('walnut', [0, height + .02 + lift, z], [width - .06, .024, .018]);
-    block('redFelt', [0, height + .035 + lift, z], [width - .06, .006, .018]);
-  }
-  box('walnut', [0, height + .02, 0], [width - .05, .10, bassD]);
+  box('walnut', [0, height - .005, 0], [width - .05, .064, bassD]);
 
   // 44 graduated rosewood bars in raised-accidental concert layout + brass resonators.
   const notes = bars.map((b, i) => {
@@ -83,6 +69,7 @@ export function compile(parts, fit, g, shop) {
     return { b, i, sharp, x, y, z, at: [x, y, z], mouth: [x, y - .024, z], floor: footH };
   });
 
+  suspend(shop,notes,width,wall,'walnut');
   const outlets = [], voices = [], resonators = [];
   groups(notes, 4, group => {
     const corners = [];

@@ -51,9 +51,9 @@ export function compile(parts,fit,g,shop) {
     grip:bow ? [x-4*(neck.fold||0)-neck.length-p.length,top+neck.rise,0] : [0,top+b.bocal,0] });
   if (!mounted) plank(stand.of,[0,h/2,0],[stand.width,h,stand.depth]);
   else if (shop.support.type === 'peg') {
-    shop.support.seat = [0,bottom-R-diameter(split)/2-bow.wall,0];
+    shop.support.seat = [0,bottom-R-diameter(split-curve/2)/2-bow.wall,0];
   } else {
-    const at = b.bocal+.43*(top-bottom);
+    const at = b.bocal+.33*(top-bottom);
     Object.assign(shop.support,{ seat:[x,y(at),0], radius:radius(at), offset:f.rim+.015 });
   }
   if (bow) {
@@ -160,7 +160,7 @@ export function compile(parts,fit,g,shop) {
     const bass=g.all('pad').filter(p=>['bottom','bell'].includes(p.bank));
     for (let i=0;i<4;i++) {
       const u=x+(i-1.5)*.007;
-      shaft(metal,[u,lo,z],.0026,hi-lo);
+      shaft(metal,[u,lo,z],.00135,hi-lo);
       const motion={channel:g.all('pad').indexOf(bass[i])+1,move:[0,0,.32]};
       shop.block(metal,[u,hi-.008,z-.004],[.006,.019,.003],motion);
       shaft('rubber',[u-.003,hi-.014,z-.006],.002,.006,'x',motion);

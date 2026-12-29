@@ -93,43 +93,43 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-6.8,1.9,-1.8],
+   "at": [-6.8,1.9,-3.1],
    "rod": [1.4,2],
    "axis": "y",
    "piece": 2
   },
   {
    "of": "brass",
-   "at": [-5.9,3.4,-1.8],
+   "at": [-5.9,3.4,-3.1],
    "size": [0.5,2.4,1.6],
    "piece": 2
   },
   {
    "of": "brass",
-   "at": [4.7,3.4,-1.8],
+   "at": [4.7,3.4,-3.1],
    "size": [0.5,2.4,1.6],
    "piece": 2
   },
   {
    "of": "brassLacquered",
-   "at": [-5.5,4.7,-1.8],
+   "at": [-5.5,4.7,-3.1],
    "rod": [1.4,9.8],
    "axis": "x",
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "piece": 3
   },
   {
    "of": "springSteel",
-   "at": [-7.1,4.7,-1.8],
+   "at": [-7.1,4.7,-3.1],
    "rod": [0.28,14.4],
    "axis": "x",
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -137,12 +137,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-5.6,4.7,-1.8],
+   "at": [-5.6,4.7,-3.1],
    "rod": [1.55,0.4],
    "axis": "x",
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -150,12 +150,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [4,4.7,-1.8],
+   "at": [4,4.7,-3.1],
    "rod": [1.55,0.4],
    "axis": "x",
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -163,11 +163,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-5.1,6.24,-1.8],
+   "at": [-5.1,6.24,-3.1],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -175,11 +175,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-4.78966,3.56446,-0.75974],
+   "at": [-4.78966,3.56446,-2.05974],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -187,11 +187,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-4.47931,4.83463,-3.3341],
+   "at": [-4.47931,4.83463,-4.6341],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -199,11 +199,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-4.16897,5.63701,-0.57786],
+   "at": [-4.16897,5.63701,-1.87786],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -211,11 +211,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-3.85862,3.18354,-2.06822],
+   "at": [-3.85862,3.18354,-3.36822],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -223,11 +223,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-3.54828,5.99937,-2.62658],
+   "at": [-3.54828,5.99937,-3.92658],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -235,11 +235,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-3.23793,4.30024,-0.31279],
+   "at": [-3.23793,4.30024,-1.61279],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -247,11 +247,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-2.92759,3.99017,-3.16665],
+   "at": [-2.92759,3.99017,-4.46665],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -259,11 +259,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-2.61724,6.14657,-1.27176],
+   "at": [-2.61724,6.14657,-2.57176],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -271,11 +271,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-2.3069,3.27652,-1.21236],
+   "at": [-2.3069,3.27652,-2.51236],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -283,11 +283,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-1.99655,5.35268,-3.19485],
+   "at": [-1.99655,5.35268,-4.49485],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -295,11 +295,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-1.68621,5.16095,-0.3306],
+   "at": [-1.68621,5.16095,-1.6306],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -307,11 +307,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-1.37586,3.36754,-2.57212],
+   "at": [-1.37586,3.36754,-3.87212],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -319,11 +319,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-1.06552,6.20407,-2.13073],
+   "at": [-1.06552,6.20407,-3.43073],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -331,11 +331,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-0.75517,3.81436,-0.54014],
+   "at": [-0.75517,3.81436,-1.84014],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -343,11 +343,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-0.44483,4.50202,-3.32722],
+   "at": [-0.44483,4.50202,-4.62722],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -355,11 +355,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-0.13448,5.87761,-0.80761],
+   "at": [-0.13448,5.87761,-2.10761],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -367,11 +367,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [0.17586,3.16132,-1.73629],
+   "at": [0.17586,3.16132,-3.03629],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -379,11 +379,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [0.48621,5.79153,-2.88635],
+   "at": [0.48621,5.79153,-4.18635],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -391,11 +391,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [0.79655,4.62896,-0.26164],
+   "at": [0.79655,4.62896,-1.56164],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -403,11 +403,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [1.1069,3.71323,-2.98232],
+   "at": [1.1069,3.71323,-4.28232],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -415,11 +415,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [1.41724,6.22626,-1.59475],
+   "at": [1.41724,6.22626,-2.89475],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -427,11 +427,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [1.72759,3.43594,-0.92037],
+   "at": [1.72759,3.43594,-2.22037],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -439,11 +439,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [2.03793,5.03789,-3.30247],
+   "at": [2.03793,5.03789,-4.60247],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -451,11 +451,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [2.34828,5.46576,-0.46388],
+   "at": [2.34828,5.46576,-1.76388],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -463,11 +463,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [2.65862,3.23282,-2.26794],
+   "at": [2.65862,3.23282,-3.56794],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -475,11 +475,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [2.96897,6.09794,-2.44603],
+   "at": [2.96897,6.09794,-3.74603],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -487,11 +487,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [3.27931,4.10559,-0.37934],
+   "at": [3.27931,4.10559,-1.67934],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -499,11 +499,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [3.58966,4.17865,-3.24907],
+   "at": [3.58966,4.17865,-4.54907],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -511,11 +511,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [3.9,6.06326,-1.08367],
+   "at": [3.9,6.06326,-2.38367],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -523,11 +523,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-5.1,3.2109,-1.40732],
+   "at": [-5.1,3.2109,-2.70732],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -535,11 +535,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-4.78966,5.53276,-3.09542],
+   "at": [-4.78966,5.53276,-4.39542],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -547,11 +547,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-4.47931,4.961,-0.28228],
+   "at": [-4.47931,4.961,-1.58228],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -559,11 +559,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-4.16897,3.48234,-2.74282],
+   "at": [-4.16897,3.48234,-4.04282],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -571,11 +571,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-3.85862,6.23473,-1.92732],
+   "at": [-3.85862,6.23473,-3.22732],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -583,11 +583,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-3.54828,3.65435,-0.66942],
+   "at": [-3.54828,3.65435,-1.96942],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -595,11 +595,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-3.23793,4.70733,-3.33998],
+   "at": [-3.23793,4.70733,-4.63998],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -607,11 +607,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-2.92759,5.73484,-0.65951],
+   "at": [-2.92759,5.73484,-1.95951],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -619,11 +619,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-2.61724,3.16655,-1.94193],
+   "at": [-2.61724,3.16655,-3.24193],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -631,11 +631,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-2.3069,5.92658,-2.73118],
+   "at": [-2.3069,5.92658,-4.03118],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -643,11 +643,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-1.99655,4.42456,-0.28483],
+   "at": [-1.99655,4.42456,-1.58483],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -655,11 +655,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-1.68621,3.87961,-3.10329],
+   "at": [-1.68621,3.87961,-4.40329],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -667,11 +667,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-1.37586,6.18529,-1.39316],
+   "at": [-1.37586,6.18529,-2.69316],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -679,11 +679,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-1.06552,3.32998,-1.09669],
+   "at": [-1.06552,3.32998,-2.39669],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -691,11 +691,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-0.75517,5.23512,-3.24404],
+   "at": [-0.75517,5.23512,-4.54404],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -703,11 +703,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-0.44483,5.28085,-0.37374],
+   "at": [-0.44483,5.28085,-1.67374],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -715,11 +715,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-0.13448,3.30827,-2.45931],
+   "at": [-0.13448,3.30827,-3.75931],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -727,11 +727,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [0.17586,6.17157,-2.25395],
+   "at": [0.17586,6.17157,-3.55395],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -739,11 +739,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [0.48621,3.92155,-0.47124],
+   "at": [0.48621,3.92155,-1.77124],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -751,11 +751,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [0.79655,4.37644,-3.30562],
+   "at": [0.79655,4.37644,-4.60562],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -763,11 +763,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [1.1069,5.95562,-0.90837],
+   "at": [1.1069,5.95562,-2.20837],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -775,11 +775,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [1.41724,3.17185,-1.60929],
+   "at": [1.41724,3.17185,-2.90929],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -787,11 +787,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [1.72759,5.69798,-2.97287],
+   "at": [1.72759,5.69798,-4.27287],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -799,11 +799,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [2.03793,4.75639,-0.26103],
+   "at": [2.03793,4.75639,-1.56103],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -811,11 +811,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [2.34828,3.61886,-2.89669],
+   "at": [2.34828,3.61886,-4.19669],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -823,11 +823,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [2.65862,6.238,-1.72163],
+   "at": [2.65862,6.238,-3.02163],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -835,11 +835,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [2.96897,3.51299,-0.81887],
+   "at": [2.96897,3.51299,-2.11887],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -847,11 +847,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [3.27931,4.91252,-3.32527],
+   "at": [3.27931,4.91252,-4.62527],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -859,11 +859,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [3.58966,5.5736,-0.53177],
+   "at": [3.58966,5.5736,-1.83177],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -871,11 +871,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [3.9,3.19915,-2.14504],
+   "at": [3.9,3.19915,-3.44504],
    "size": [0.14,0.24,0.24],
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "colour": "blue",
@@ -883,12 +883,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [6.1,4.7,-1.8],
+   "at": [6.1,4.7,-3.1],
    "rod": [1.4,0.4],
    "axis": "x",
    "motion": {
     "rpm": 3,
-    "pivot": [0,4.7,-1.8],
+    "pivot": [0,4.7,-3.1],
     "roll": 6.283185307179586
    },
    "piece": 4
@@ -919,14 +919,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "chrome",
-   "at": [9.35,4.7,-1.8],
+   "at": [9.35,4.7,-3.1],
    "rod": [0.28,1.6],
    "axis": "x",
    "piece": 4
   },
   {
    "of": "chrome",
-   "at": [10.95,5.7,-1.8],
+   "at": [10.95,5.7,-3.1],
    "size": [0.4,2.4,0.6],
    "motion": null,
    "colour": "blue",
@@ -934,7 +934,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [11.15,6.7,-1.8],
+   "at": [11.15,6.7,-3.1],
    "rod": [0.45,1.6],
    "axis": "x",
    "motion": null,
@@ -943,648 +943,648 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-0.6,4.55,5.9],
+   "at": [-0.6,4.55,4.6],
    "size": [10.2,0.5,1.2],
    "piece": 5
   },
   {
    "of": "brass",
-   "at": [-4.2,4.9,5.9],
+   "at": [-4.2,4.9,4.6],
    "rod": [0.3,0.3],
    "axis": "y",
    "piece": 5
   },
   {
    "of": "brass",
-   "at": [-0.6,4.9,5.9],
+   "at": [-0.6,4.9,4.6],
    "rod": [0.3,0.3],
    "axis": "y",
    "piece": 5
   },
   {
    "of": "brass",
-   "at": [3,4.9,5.9],
+   "at": [3,4.9,4.6],
    "rod": [0.3,0.3],
    "axis": "y",
    "piece": 5
   },
   {
    "of": "springSteel",
-   "at": [-5.1,4.8,2.6],
+   "at": [-5.1,4.8,1.3],
    "size": [0.24,0.12,5.6],
    "motion": {
     "channel": 0,
-    "pivot": [-5.1,4.8,5.4],
+    "pivot": [-5.1,4.8,4.1],
     "roll": 0.09
    },
    "piece": 6
   },
   {
    "of": "brass",
-   "at": [-5.1,4.58,0.3],
+   "at": [-5.1,4.58,-1],
    "size": [0.228,0.32,0.8],
    "motion": {
     "channel": 0,
-    "pivot": [-5.1,4.8,5.4],
+    "pivot": [-5.1,4.8,4.1],
     "roll": 0.09
    },
    "piece": 6
   },
   {
    "of": "springSteel",
-   "at": [-4.78966,4.7,5.34138],
-   "size": [0.26172,0.24,0.11724],
+   "at": [-4.78966,4.7,4.01123],
+   "size": [0.26172,0.24,0.17754],
    "piece": 6
   },
   {
    "of": "springSteel",
-   "at": [-4.78966,4.8,2.54138],
-   "size": [0.23793,0.11862,5.48276],
+   "at": [-4.78966,4.8,1.21123],
+   "size": [0.23793,0.11862,5.42246],
    "motion": {
     "channel": 1,
-    "pivot": [-4.78966,4.8,5.28276],
+    "pivot": [-4.78966,4.8,3.92246],
     "roll": 0.09
    },
    "piece": 6
   },
   {
    "of": "brass",
-   "at": [-4.78966,4.58,0.3],
+   "at": [-4.78966,4.58,-1],
    "size": [0.22603,0.32,0.8],
    "motion": {
     "channel": 1,
-    "pivot": [-4.78966,4.8,5.28276],
+    "pivot": [-4.78966,4.8,3.92246],
     "roll": 0.09
    },
    "piece": 6
   },
   {
    "of": "springSteel",
-   "at": [-4.47931,4.7,5.28276],
-   "size": [0.25945,0.24,0.23448],
+   "at": [-4.47931,4.7,3.92527],
+   "size": [0.25945,0.24,0.34946],
    "piece": 6
   },
   {
    "of": "springSteel",
-   "at": [-4.47931,4.8,2.48276],
-   "size": [0.23586,0.11724,5.36552],
+   "at": [-4.47931,4.8,1.12527],
+   "size": [0.23586,0.11724,5.25054],
    "motion": {
     "channel": 2,
-    "pivot": [-4.47931,4.8,5.16552],
+    "pivot": [-4.47931,4.8,3.75054],
     "roll": 0.09
    },
    "piece": 6
   },
   {
    "of": "brass",
-   "at": [-4.47931,4.58,0.3],
+   "at": [-4.47931,4.58,-1],
    "size": [0.22407,0.32,0.8],
    "motion": {
     "channel": 2,
-    "pivot": [-4.47931,4.8,5.16552],
+    "pivot": [-4.47931,4.8,3.75054],
     "roll": 0.09
    },
    "piece": 6
   },
   {
    "of": "springSteel",
-   "at": [-4.16897,4.7,5.22414],
-   "size": [0.25717,0.24,0.35172],
+   "at": [-4.16897,4.7,3.84204],
+   "size": [0.25717,0.24,0.51592],
    "piece": 7
   },
   {
    "of": "springSteel",
-   "at": [-4.16897,4.8,2.42414],
-   "size": [0.23379,0.11586,5.24828],
+   "at": [-4.16897,4.8,1.04204],
+   "size": [0.23379,0.11586,5.08408],
    "motion": {
     "channel": 3,
-    "pivot": [-4.16897,4.8,5.04828],
+    "pivot": [-4.16897,4.8,3.58408],
     "roll": 0.09
    },
    "piece": 7
   },
   {
    "of": "brass",
-   "at": [-4.16897,4.58,0.3],
+   "at": [-4.16897,4.58,-1],
    "size": [0.2221,0.32,0.8],
    "motion": {
     "channel": 3,
-    "pivot": [-4.16897,4.8,5.04828],
+    "pivot": [-4.16897,4.8,3.58408],
     "roll": 0.09
    },
    "piece": 7
   },
   {
    "of": "springSteel",
-   "at": [-3.85862,4.7,5.16552],
-   "size": [0.2549,0.24,0.46897],
+   "at": [-3.85862,4.7,3.76145],
+   "size": [0.2549,0.24,0.67711],
    "piece": 7
   },
   {
    "of": "springSteel",
-   "at": [-3.85862,4.8,2.36552],
-   "size": [0.23172,0.11448,5.13103],
+   "at": [-3.85862,4.8,0.96145],
+   "size": [0.23172,0.11448,4.92289],
    "motion": {
     "channel": 4,
-    "pivot": [-3.85862,4.8,4.93103],
+    "pivot": [-3.85862,4.8,3.42289],
     "roll": 0.09
    },
    "piece": 7
   },
   {
    "of": "brass",
-   "at": [-3.85862,4.58,0.3],
+   "at": [-3.85862,4.58,-1],
    "size": [0.22014,0.32,0.8],
    "motion": {
     "channel": 4,
-    "pivot": [-3.85862,4.8,4.93103],
+    "pivot": [-3.85862,4.8,3.42289],
     "roll": 0.09
    },
    "piece": 7
   },
   {
    "of": "springSteel",
-   "at": [-3.54828,4.7,5.1069],
-   "size": [0.25262,0.24,0.58621],
+   "at": [-3.54828,4.7,3.68341],
+   "size": [0.25262,0.24,0.83318],
    "piece": 7
   },
   {
    "of": "springSteel",
-   "at": [-3.54828,4.8,2.3069],
-   "size": [0.22966,0.1131,5.01379],
+   "at": [-3.54828,4.8,0.88341],
+   "size": [0.22966,0.1131,4.76682],
    "motion": {
     "channel": 5,
-    "pivot": [-3.54828,4.8,4.81379],
+    "pivot": [-3.54828,4.8,3.26682],
     "roll": 0.09
    },
    "piece": 7
   },
   {
    "of": "brass",
-   "at": [-3.54828,4.58,0.3],
+   "at": [-3.54828,4.58,-1],
    "size": [0.21817,0.32,0.8],
    "motion": {
     "channel": 5,
-    "pivot": [-3.54828,4.8,4.81379],
+    "pivot": [-3.54828,4.8,3.26682],
     "roll": 0.09
    },
    "piece": 7
   },
   {
    "of": "springSteel",
-   "at": [-3.23793,4.7,5.04828],
-   "size": [0.25034,0.24,0.70345],
+   "at": [-3.23793,4.7,3.60784],
+   "size": [0.25034,0.24,0.98431],
    "piece": 8
   },
   {
    "of": "springSteel",
-   "at": [-3.23793,4.8,2.24828],
-   "size": [0.22759,0.11172,4.89655],
+   "at": [-3.23793,4.8,0.80784],
+   "size": [0.22759,0.11172,4.61569],
    "motion": {
     "channel": 6,
-    "pivot": [-3.23793,4.8,4.69655],
+    "pivot": [-3.23793,4.8,3.11569],
     "roll": 0.09
    },
    "piece": 8
   },
   {
    "of": "brass",
-   "at": [-3.23793,4.58,0.3],
+   "at": [-3.23793,4.58,-1],
    "size": [0.21621,0.32,0.8],
    "motion": {
     "channel": 6,
-    "pivot": [-3.23793,4.8,4.69655],
+    "pivot": [-3.23793,4.8,3.11569],
     "roll": 0.09
    },
    "piece": 8
   },
   {
    "of": "springSteel",
-   "at": [-2.92759,4.7,4.98966],
-   "size": [0.24807,0.24,0.82069],
+   "at": [-2.92759,4.7,3.53468],
+   "size": [0.24807,0.24,1.13065],
    "piece": 8
   },
   {
    "of": "springSteel",
-   "at": [-2.92759,4.8,2.18966],
-   "size": [0.22552,0.11034,4.77931],
+   "at": [-2.92759,4.8,0.73468],
+   "size": [0.22552,0.11034,4.46935],
    "motion": {
     "channel": 7,
-    "pivot": [-2.92759,4.8,4.57931],
+    "pivot": [-2.92759,4.8,2.96935],
     "roll": 0.09
    },
    "piece": 8
   },
   {
    "of": "brass",
-   "at": [-2.92759,4.58,0.3],
+   "at": [-2.92759,4.58,-1],
    "size": [0.21424,0.32,0.8],
    "motion": {
     "channel": 7,
-    "pivot": [-2.92759,4.8,4.57931],
+    "pivot": [-2.92759,4.8,2.96935],
     "roll": 0.09
    },
    "piece": 8
   },
   {
    "of": "springSteel",
-   "at": [-2.61724,4.7,4.93103],
-   "size": [0.24579,0.24,0.93793],
+   "at": [-2.61724,4.7,3.46383],
+   "size": [0.24579,0.24,1.27234],
    "piece": 8
   },
   {
    "of": "springSteel",
-   "at": [-2.61724,4.8,2.13103],
-   "size": [0.22345,0.10897,4.66207],
+   "at": [-2.61724,4.8,0.66383],
+   "size": [0.22345,0.10897,4.32766],
    "motion": {
     "channel": 8,
-    "pivot": [-2.61724,4.8,4.46207],
+    "pivot": [-2.61724,4.8,2.82766],
     "roll": 0.09
    },
    "piece": 8
   },
   {
    "of": "brass",
-   "at": [-2.61724,4.58,0.3],
+   "at": [-2.61724,4.58,-1],
    "size": [0.21228,0.32,0.8],
    "motion": {
     "channel": 8,
-    "pivot": [-2.61724,4.8,4.46207],
+    "pivot": [-2.61724,4.8,2.82766],
     "roll": 0.09
    },
    "piece": 8
   },
   {
    "of": "springSteel",
-   "at": [-2.3069,4.7,4.87241],
-   "size": [0.24352,0.24,1.05517],
+   "at": [-2.3069,4.7,3.39523],
+   "size": [0.24352,0.24,1.40955],
    "piece": 9
   },
   {
    "of": "springSteel",
-   "at": [-2.3069,4.8,2.07241],
-   "size": [0.22138,0.10759,4.54483],
+   "at": [-2.3069,4.8,0.59523],
+   "size": [0.22138,0.10759,4.19045],
    "motion": {
     "channel": 9,
-    "pivot": [-2.3069,4.8,4.34483],
+    "pivot": [-2.3069,4.8,2.69045],
     "roll": 0.09
    },
    "piece": 9
   },
   {
    "of": "brass",
-   "at": [-2.3069,4.58,0.3],
+   "at": [-2.3069,4.58,-1],
    "size": [0.21031,0.32,0.8],
    "motion": {
     "channel": 9,
-    "pivot": [-2.3069,4.8,4.34483],
+    "pivot": [-2.3069,4.8,2.69045],
     "roll": 0.09
    },
    "piece": 9
   },
   {
    "of": "springSteel",
-   "at": [-1.99655,4.7,4.81379],
-   "size": [0.24124,0.24,1.17241],
+   "at": [-1.99655,4.7,3.3288],
+   "size": [0.24124,0.24,1.5424],
    "piece": 9
   },
   {
    "of": "springSteel",
-   "at": [-1.99655,4.8,2.01379],
-   "size": [0.21931,0.10621,4.42759],
+   "at": [-1.99655,4.8,0.5288],
+   "size": [0.21931,0.10621,4.0576],
    "motion": {
     "channel": 10,
-    "pivot": [-1.99655,4.8,4.22759],
+    "pivot": [-1.99655,4.8,2.5576],
     "roll": 0.09
    },
    "piece": 9
   },
   {
    "of": "springSteel",
-   "at": [-1.68621,4.7,4.75517],
-   "size": [0.23897,0.24,1.28966],
+   "at": [-1.68621,4.7,3.26448],
+   "size": [0.23897,0.24,1.67105],
    "piece": 9
   },
   {
    "of": "springSteel",
-   "at": [-1.68621,4.8,1.95517],
-   "size": [0.21724,0.10483,4.31034],
+   "at": [-1.68621,4.8,0.46448],
+   "size": [0.21724,0.10483,3.92895],
    "motion": {
     "channel": 11,
-    "pivot": [-1.68621,4.8,4.11034],
+    "pivot": [-1.68621,4.8,2.42895],
     "roll": 0.09
    },
    "piece": 9
   },
   {
    "of": "springSteel",
-   "at": [-1.37586,4.7,4.69655],
-   "size": [0.23669,0.24,1.4069],
+   "at": [-1.37586,4.7,3.2022],
+   "size": [0.23669,0.24,1.79561],
    "piece": 10
   },
   {
    "of": "springSteel",
-   "at": [-1.37586,4.8,1.89655],
-   "size": [0.21517,0.10345,4.1931],
+   "at": [-1.37586,4.8,0.4022],
+   "size": [0.21517,0.10345,3.80439],
    "motion": {
     "channel": 12,
-    "pivot": [-1.37586,4.8,3.9931],
+    "pivot": [-1.37586,4.8,2.30439],
     "roll": 0.09
    },
    "piece": 10
   },
   {
    "of": "springSteel",
-   "at": [-1.06552,4.7,4.63793],
-   "size": [0.23441,0.24,1.52414],
+   "at": [-1.06552,4.7,3.14189],
+   "size": [0.23441,0.24,1.91622],
    "piece": 10
   },
   {
    "of": "springSteel",
-   "at": [-1.06552,4.8,1.83793],
-   "size": [0.2131,0.10207,4.07586],
+   "at": [-1.06552,4.8,0.34189],
+   "size": [0.2131,0.10207,3.68378],
    "motion": {
     "channel": 13,
-    "pivot": [-1.06552,4.8,3.87586],
+    "pivot": [-1.06552,4.8,2.18378],
     "roll": 0.09
    },
    "piece": 10
   },
   {
    "of": "springSteel",
-   "at": [-0.75517,4.7,4.57931],
-   "size": [0.23214,0.24,1.64138],
+   "at": [-0.75517,4.7,3.08349],
+   "size": [0.23214,0.24,2.03301],
    "piece": 10
   },
   {
    "of": "springSteel",
-   "at": [-0.75517,4.8,1.77931],
-   "size": [0.21103,0.10069,3.95862],
+   "at": [-0.75517,4.8,0.28349],
+   "size": [0.21103,0.10069,3.56699],
    "motion": {
     "channel": 14,
-    "pivot": [-0.75517,4.8,3.75862],
+    "pivot": [-0.75517,4.8,2.06699],
     "roll": 0.09
    },
    "piece": 10
   },
   {
    "of": "springSteel",
-   "at": [-0.44483,4.7,4.52069],
-   "size": [0.22986,0.24,1.75862],
+   "at": [-0.44483,4.7,3.02695],
+   "size": [0.22986,0.24,2.1461],
    "piece": 11
   },
   {
    "of": "springSteel",
-   "at": [-0.44483,4.8,1.72069],
-   "size": [0.20897,0.09931,3.84138],
+   "at": [-0.44483,4.8,0.22695],
+   "size": [0.20897,0.09931,3.4539],
    "motion": {
     "channel": 15,
-    "pivot": [-0.44483,4.8,3.64138],
+    "pivot": [-0.44483,4.8,1.9539],
     "roll": 0.09
    },
    "piece": 11
   },
   {
    "of": "springSteel",
-   "at": [-0.13448,4.7,4.46207],
-   "size": [0.22759,0.24,1.87586],
+   "at": [-0.13448,4.7,2.9722],
+   "size": [0.22759,0.24,2.25561],
    "piece": 11
   },
   {
    "of": "springSteel",
-   "at": [-0.13448,4.8,1.66207],
-   "size": [0.2069,0.09793,3.72414],
+   "at": [-0.13448,4.8,0.1722],
+   "size": [0.2069,0.09793,3.34439],
    "motion": {
     "channel": 16,
-    "pivot": [-0.13448,4.8,3.52414],
+    "pivot": [-0.13448,4.8,1.84439],
     "roll": 0.09
    },
    "piece": 11
   },
   {
    "of": "springSteel",
-   "at": [0.17586,4.7,4.40345],
-   "size": [0.22531,0.24,1.9931],
+   "at": [0.17586,4.7,2.91918],
+   "size": [0.22531,0.24,2.36164],
    "piece": 11
   },
   {
    "of": "springSteel",
-   "at": [0.17586,4.8,1.60345],
-   "size": [0.20483,0.09655,3.6069],
+   "at": [0.17586,4.8,0.11918],
+   "size": [0.20483,0.09655,3.23836],
    "motion": {
     "channel": 17,
-    "pivot": [0.17586,4.8,3.4069],
+    "pivot": [0.17586,4.8,1.73836],
     "roll": 0.09
    },
    "piece": 11
   },
   {
    "of": "springSteel",
-   "at": [0.48621,4.7,4.34483],
-   "size": [0.22303,0.24,2.11034],
+   "at": [0.48621,4.7,2.86785],
+   "size": [0.22303,0.24,2.46431],
    "piece": 12
   },
   {
    "of": "springSteel",
-   "at": [0.48621,4.8,1.54483],
-   "size": [0.20276,0.09517,3.48966],
+   "at": [0.48621,4.8,0.06785],
+   "size": [0.20276,0.09517,3.13569],
    "motion": {
     "channel": 18,
-    "pivot": [0.48621,4.8,3.28966],
+    "pivot": [0.48621,4.8,1.63569],
     "roll": 0.09
    },
    "piece": 12
   },
   {
    "of": "springSteel",
-   "at": [0.79655,4.7,4.28621],
-   "size": [0.22076,0.24,2.22759],
+   "at": [0.79655,4.7,2.81814],
+   "size": [0.22076,0.24,2.56372],
    "piece": 12
   },
   {
    "of": "springSteel",
-   "at": [0.79655,4.8,1.48621],
-   "size": [0.20069,0.09379,3.37241],
+   "at": [0.79655,4.8,0.01814],
+   "size": [0.20069,0.09379,3.03628],
    "motion": {
     "channel": 19,
-    "pivot": [0.79655,4.8,3.17241],
+    "pivot": [0.79655,4.8,1.53628],
     "roll": 0.09
    },
    "piece": 12
   },
   {
    "of": "springSteel",
-   "at": [1.1069,4.7,4.22759],
-   "size": [0.21848,0.24,2.34483],
+   "at": [1.1069,4.7,2.77001],
+   "size": [0.21848,0.24,2.65998],
    "piece": 12
   },
   {
    "of": "springSteel",
-   "at": [1.1069,4.8,1.42759],
-   "size": [0.19862,0.09241,3.25517],
+   "at": [1.1069,4.8,-0.02999],
+   "size": [0.19862,0.09241,2.94002],
    "motion": {
     "channel": 20,
-    "pivot": [1.1069,4.8,3.05517],
+    "pivot": [1.1069,4.8,1.44002],
     "roll": 0.09
    },
    "piece": 12
   },
   {
    "of": "springSteel",
-   "at": [1.41724,4.7,4.16897],
-   "size": [0.21621,0.24,2.46207],
+   "at": [1.41724,4.7,2.7234],
+   "size": [0.21621,0.24,2.75319],
    "piece": 13
   },
   {
    "of": "springSteel",
-   "at": [1.41724,4.8,1.36897],
-   "size": [0.19655,0.09103,3.13793],
+   "at": [1.41724,4.8,-0.0766],
+   "size": [0.19655,0.09103,2.84681],
    "motion": {
     "channel": 21,
-    "pivot": [1.41724,4.8,2.93793],
+    "pivot": [1.41724,4.8,1.34681],
     "roll": 0.09
    },
    "piece": 13
   },
   {
    "of": "springSteel",
-   "at": [1.72759,4.7,4.11034],
-   "size": [0.21393,0.24,2.57931],
+   "at": [1.72759,4.7,2.67828],
+   "size": [0.21393,0.24,2.84345],
    "piece": 13
   },
   {
    "of": "springSteel",
-   "at": [1.72759,4.8,1.31034],
-   "size": [0.19448,0.08966,3.02069],
+   "at": [1.72759,4.8,-0.12172],
+   "size": [0.19448,0.08966,2.75655],
    "motion": {
     "channel": 22,
-    "pivot": [1.72759,4.8,2.82069],
+    "pivot": [1.72759,4.8,1.25655],
     "roll": 0.09
    },
    "piece": 13
   },
   {
    "of": "springSteel",
-   "at": [2.03793,4.7,4.05172],
-   "size": [0.21166,0.24,2.69655],
+   "at": [2.03793,4.7,2.63458],
+   "size": [0.21166,0.24,2.93084],
    "piece": 13
   },
   {
    "of": "springSteel",
-   "at": [2.03793,4.8,1.25172],
-   "size": [0.19241,0.08828,2.90345],
+   "at": [2.03793,4.8,-0.16542],
+   "size": [0.19241,0.08828,2.66916],
    "motion": {
     "channel": 23,
-    "pivot": [2.03793,4.8,2.70345],
+    "pivot": [2.03793,4.8,1.16916],
     "roll": 0.09
    },
    "piece": 13
   },
   {
    "of": "springSteel",
-   "at": [2.34828,4.7,3.9931],
-   "size": [0.20938,0.24,2.81379],
+   "at": [2.34828,4.7,2.59227],
+   "size": [0.20938,0.24,3.01547],
    "piece": 14
   },
   {
    "of": "springSteel",
-   "at": [2.34828,4.8,1.1931],
-   "size": [0.19034,0.0869,2.78621],
+   "at": [2.34828,4.8,-0.20773],
+   "size": [0.19034,0.0869,2.58453],
    "motion": {
     "channel": 24,
-    "pivot": [2.34828,4.8,2.58621],
+    "pivot": [2.34828,4.8,1.08453],
     "roll": 0.09
    },
    "piece": 14
   },
   {
    "of": "springSteel",
-   "at": [2.65862,4.7,3.93448],
-   "size": [0.2071,0.24,2.93103],
+   "at": [2.65862,4.7,2.5513],
+   "size": [0.2071,0.24,3.09741],
    "piece": 14
   },
   {
    "of": "springSteel",
-   "at": [2.65862,4.8,1.13448],
-   "size": [0.18828,0.08552,2.66897],
+   "at": [2.65862,4.8,-0.2487],
+   "size": [0.18828,0.08552,2.50259],
    "motion": {
     "channel": 25,
-    "pivot": [2.65862,4.8,2.46897],
+    "pivot": [2.65862,4.8,1.00259],
     "roll": 0.09
    },
    "piece": 14
   },
   {
    "of": "springSteel",
-   "at": [2.96897,4.7,3.87586],
-   "size": [0.20483,0.24,3.04828],
+   "at": [2.96897,4.7,2.51163],
+   "size": [0.20483,0.24,3.17675],
    "piece": 14
   },
   {
    "of": "springSteel",
-   "at": [2.96897,4.8,1.07586],
-   "size": [0.18621,0.08414,2.55172],
+   "at": [2.96897,4.8,-0.28837],
+   "size": [0.18621,0.08414,2.42325],
    "motion": {
     "channel": 26,
-    "pivot": [2.96897,4.8,2.35172],
+    "pivot": [2.96897,4.8,0.92325],
     "roll": 0.09
    },
    "piece": 14
   },
   {
    "of": "springSteel",
-   "at": [3.27931,4.7,3.81724],
-   "size": [0.20255,0.24,3.16552],
+   "at": [3.27931,4.7,2.47321],
+   "size": [0.20255,0.24,3.25358],
    "piece": 15
   },
   {
    "of": "springSteel",
-   "at": [3.27931,4.8,1.01724],
-   "size": [0.18414,0.08276,2.43448],
+   "at": [3.27931,4.8,-0.32679],
+   "size": [0.18414,0.08276,2.34642],
    "motion": {
     "channel": 27,
-    "pivot": [3.27931,4.8,2.23448],
+    "pivot": [3.27931,4.8,0.84642],
     "roll": 0.09
    },
    "piece": 15
   },
   {
    "of": "springSteel",
-   "at": [3.58966,4.7,3.75862],
-   "size": [0.20028,0.24,3.28276],
+   "at": [3.58966,4.7,2.43602],
+   "size": [0.20028,0.24,3.32797],
    "piece": 15
   },
   {
    "of": "springSteel",
-   "at": [3.58966,4.8,0.95862],
-   "size": [0.18207,0.08138,2.31724],
+   "at": [3.58966,4.8,-0.36398],
+   "size": [0.18207,0.08138,2.27203],
    "motion": {
     "channel": 28,
-    "pivot": [3.58966,4.8,2.11724],
+    "pivot": [3.58966,4.8,0.77203],
     "roll": 0.09
    },
    "piece": 15
   },
   {
    "of": "springSteel",
-   "at": [3.9,4.7,3.7],
+   "at": [3.9,4.7,2.4],
    "size": [0.198,0.24,3.4],
    "piece": 15
   },
   {
    "of": "springSteel",
-   "at": [3.9,4.8,0.9],
+   "at": [3.9,4.8,-0.4],
    "size": [0.18,0.08,2.2],
    "motion": {
     "channel": 29,
-    "pivot": [3.9,4.8,2],
+    "pivot": [3.9,4.8,0.7],
     "roll": 0.09
    },
    "piece": 15
   },
   {
    "of": "springSteel",
-   "at": [-1.4,0,0.075],
+   "at": [-1.4,0,0.175],
    "rings": [
     [0.01,0],
     [14,0],
@@ -1600,23 +1600,23 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-1.4,0,0.075],
-   "rod": [1,36.5088],
+   "at": [-1.4,0,0.175],
+   "rod": [1,36.48],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "springSteel",
-   "at": [-1.4,36.5088,0.075],
-   "rod": [0.8,39.5512],
+   "at": [-1.4,36.48,0.175],
+   "rod": [0.8,39.52],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "rubber",
-   "at": [-1.4,35.5088,0.075],
+   "at": [-1.4,35.48,0.175],
    "rod": [1.24,2],
    "axis": "y",
    "holder": true,
@@ -1624,15 +1624,15 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-1.4,76.56,0.075],
-   "size": [17,1,12.1],
+   "at": [-1.4,76.5,0.175],
+   "size": [19.5,1,12.8],
    "holder": true,
    "piece": 2
   },
   {
    "of": "rubber",
-   "at": [-1.4,77.56,0.075],
-   "size": [17,1,12.1],
+   "at": [-1.4,77.5,0.175],
+   "size": [19.5,1,12.8],
    "holder": true,
    "piece": 2
   }
@@ -1792,36 +1792,36 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   }
  },
  "outlets": [
-  [-6.5,82.8,-0.125],
-  [-6.18966,82.8,-0.125],
-  [-5.87931,82.8,-0.125],
-  [-5.56897,82.8,-0.125],
-  [-5.25862,82.8,-0.125],
-  [-4.94828,82.8,-0.125],
-  [-4.63793,82.8,-0.125],
-  [-4.32759,82.8,-0.125],
-  [-4.01724,82.8,-0.125],
-  [-3.7069,82.8,-0.125],
-  [-3.39655,82.8,-0.125],
-  [-3.08621,82.8,-0.125],
-  [-2.77586,82.8,-0.125],
-  [-2.46552,82.8,-0.125],
-  [-2.15517,82.8,-0.125],
-  [-1.84483,82.8,-0.125],
-  [-1.53448,82.8,-0.125],
-  [-1.22414,82.8,-0.125],
-  [-0.91379,82.8,-0.125],
-  [-0.60345,82.8,-0.125],
-  [-0.2931,82.8,-0.125],
-  [0.01724,82.8,-0.125],
-  [0.32759,82.8,-0.125],
-  [0.63793,82.8,-0.125],
-  [0.94828,82.8,-0.125],
-  [1.25862,82.8,-0.125],
-  [1.56897,82.8,-0.125],
-  [1.87931,82.8,-0.125],
-  [2.18966,82.8,-0.125],
-  [2.5,82.8,-0.125]
+  [-6.5,82.8,-1.325],
+  [-6.18966,82.8,-1.325],
+  [-5.87931,82.8,-1.325],
+  [-5.56897,82.8,-1.325],
+  [-5.25862,82.8,-1.325],
+  [-4.94828,82.8,-1.325],
+  [-4.63793,82.8,-1.325],
+  [-4.32759,82.8,-1.325],
+  [-4.01724,82.8,-1.325],
+  [-3.7069,82.8,-1.325],
+  [-3.39655,82.8,-1.325],
+  [-3.08621,82.8,-1.325],
+  [-2.77586,82.8,-1.325],
+  [-2.46552,82.8,-1.325],
+  [-2.15517,82.8,-1.325],
+  [-1.84483,82.8,-1.325],
+  [-1.53448,82.8,-1.325],
+  [-1.22414,82.8,-1.325],
+  [-0.91379,82.8,-1.325],
+  [-0.60345,82.8,-1.325],
+  [-0.2931,82.8,-1.325],
+  [0.01724,82.8,-1.325],
+  [0.32759,82.8,-1.325],
+  [0.63793,82.8,-1.325],
+  [0.94828,82.8,-1.325],
+  [1.25862,82.8,-1.325],
+  [1.56897,82.8,-1.325],
+  [1.87931,82.8,-1.325],
+  [2.18966,82.8,-1.325],
+  [2.5,82.8,-1.325]
  ],
  "frames": [
   [0,1],
@@ -1958,12 +1958,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   "pose": {
    "x": -1.4000000000000004,
    "y": 78,
-   "z": 0.07499999999999973,
+   "z": 0.17499999999999982,
    "tip": 0,
    "roll": 0
   },
   "centre": [0,86.988,0],
-  "span": [22.3,17.976,13.35]
+  "span": [22.3,17.976,13.15]
  }
 };
 const half = Math.PI / 2;

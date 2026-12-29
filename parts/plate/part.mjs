@@ -41,7 +41,7 @@ export function soundboard(shop, plates, refs, rib, belly, hole, dx) {
     if (!top && cut) add('blackLacquer', [dx,base+.0001,0], {
       arch: rows.map(([x,w,h]) => [x,w,-h]), side: 1
     });
-    if (rib) weigh(p.of, (p.length*p.width*.7 - (top && cut ? cut.area : 0)) * p.wall);
+    if (rib) (shop.weighPlate ?? weigh)(p.of, (p.length*p.width*.7 - (top && cut ? cut.area : 0)) * p.wall);
   }
   if (!rib) {
     shop.block(belly.of, [dx,rim/2,0], [length,rim,width]);

@@ -49,14 +49,16 @@ export function compile(parts, fit, g, shop) {
     // Gold/brass decorative bead along upper trough side
     block('brass', [0, height - .022, sz * (depth / 2 + .002)], [innerW, .008, .005]);
     // Red felt cushion rails under the bar nodal points
-    block('redFelt', [0, height - .005, sz * .068], [innerW, .010, .016]);
+    const inner = Math.min(...keys.map(k=>k.length))*.28-.008;
+    block(of,[0,height-.016,sz*(depth/2-wall+inner)/2],[innerW,.012,depth/2-wall-inner]);
+    block('redFelt',[0,height-.005,sz*(depth/2+inner)/2],[innerW,.010,depth/2-inner]);
   }
   // Dark resonance chamber floor inside the trough
   add('blackLacquer', [0, baseH + .004, 0], { size: point([innerW - .01, .004, depth - 2 * wall - .01]) });
   box(of, [0, wallY, 0], [innerW, wallH + .01, depth]);
 
   // Solids 4..10: 7 thick forged, arched-top bronze wilah bars (each breaks away individually!).
-  const barY = height + .008;
+  const barY = height + .003;
   const span = innerW - .08;
   const notes = keys.map((b, i) => {
     if (parts[b.after] !== trough) throw Error('Key without trough');

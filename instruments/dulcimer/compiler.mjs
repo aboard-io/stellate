@@ -95,7 +95,7 @@ export function compile(parts, fit, g, shop) {
   for (const [fx, fz] of [[-0.36, 0.16], [0.36, 0.16], [-0.18, -0.16], [0.18, -0.16]]) {
     shop.rod('walnut', [fx, 0, fz], 0.018, footH, 'y');
   }
-  shop.box(rib.of, [0, (rim + top.rise) / 2, 0], [frontW, rim + top.rise, top.length]);
+  shop.box(rib.of, [0, (rim + top.rise) / 2, 0], [frontW + .015, rim + top.rise, top.length + .015]);
 
   // Breakaway 1: twin decorative circular rosettes carved into the spruce soundboard
   const rosCorners = [];

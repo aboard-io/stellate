@@ -1,0 +1,17 @@
+# @title Bongo
+# @about Paired 8.5-inch hembra and 7-inch macho maple bongos joined by a bridge block on a tripod stand.
+thing bongo v1
+  instrument bongo
+  native fitted
+  wears
+  price 3
+  knob LOUD = 50
+  control LOUD "Loudness" exp 0.25 4 "x" "The level in the Room."
+  main LOUD
+  group "Player" LOUD
+  out "Body"
+  when knocked "A hard blow snaps the bridge block and scatters both shells, hoops, rawhide heads, and strikers."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The cord carries the sound."
+  when alone "Both blue hands wait over the hembra and macho."

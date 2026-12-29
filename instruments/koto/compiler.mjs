@@ -64,7 +64,7 @@ export function compile(parts, fit, g, shop) {
     }
     shop.block('rosewood', [fx, footH - 0.010, 0], [fw, 0.018, 0.210]);
   }
-  shop.box(top.of, [0, (rim + top.rise) / 2, 0], [top.length, rim + top.rise, top.width]);
+  shop.box(top.of, [0, (rim + top.rise) / 2, 0], [top.length, rim + top.rise, top.width + 2*rib.wall]);
 
   // Breakaway 1: fixed playing-end bridge (ryukaku) with ivory-substitute crest
   const ryFoot = surfaceAt(ryukaku.x, 0) - 0.004;

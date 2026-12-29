@@ -4,4 +4,4 @@ frame bass after treble of=birchPly width=.423 height=.19 depth=.094 wall=.006
 keyboardbellows wind after bass width=.414 depth=.173 length=.156 folds=14 travel=.038
 keyboardmanual manual after treble spacing=.0188 y=.162 z=.099 height=.012
 bank key keys after manual count=41 width=.018 length=.116 height=.01
-bank reed tongues after keys count=41 of=springSteel wall=.00034 width=.0036 length=.039 endLength=.013
+bank reed tongues after keys count=41 of=springSteel wall=.00034 width=.0036 length=.039 endLength=.013 scale=geometric

@@ -26,7 +26,7 @@ export function compile(parts, fit, g, shop) {
 
   // 1. Stationary base: weighted cast-iron tabletop disc + vertical chrome mounting post
   const baseR = stand.width / 2;
-  shop.shaft(stand.of, [0, 0, z0 - 0.02], baseR, stand.wall, 'y');
+  shop.shaft(stand.of, [0, .004, z0 - 0.02], baseR, stand.wall, 'y');
   shop.shaft('rubber', [0, 0, z0 - 0.02], baseR + 0.004, 0.004, 'y');
   shop.shaft('chrome', [0, stand.wall, z0 - 0.02], 0.007, bellY - stand.wall + 0.018, 'y');
   shop.box(stand.of, [0, (bellY + 0.02) / 2, z0 - 0.02], [2 * (baseR + 0.004), bellY + 0.02, 2 * (baseR + 0.004)]);

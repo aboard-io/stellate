@@ -66,6 +66,12 @@ export function keys(shop,g,parts,port) {
       weigh(row.of,Math.PI*(2*d+.001)*.001*.003);
       shaft(p.of,[0,y,seat+lift],d+.0008,.002,'z',motion);
       shaft(row.of,[0,y,seat+lift+.002],d+.0015,.0016,'z',motion);
+      if (row.of === 'brass') {
+        const outer=d+.003, h=.0045;
+        lathe(row.of,[0,y,seat+lift],[[d+.0015,0],[outer,0],[outer,h],[d+.0015,h]],motion,null,'z');
+        weigh(row.of,Math.PI*(outer**2-(d+.0015)**2)*h);
+        shaft(row.of,[0,y,seat+lift+.0036],d+.0015,.0016,'z',motion);
+      }
       const h = seat+lift+.004;
       if (d>.01) {
         lathe(row.of,[0,y,seat+lift],[[d+.0008,0],[d+.0015,0],[d+.0015,.002],[d+.0008,.002]],motion,null,'z');

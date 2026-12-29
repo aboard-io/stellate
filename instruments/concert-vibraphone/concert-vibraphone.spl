@@ -1,5 +1,5 @@
 fit struck vibraphone low=53
-frame stand of=iron width=1.46 height=0.84 depth=0.75 wall=0.032
-bank bar notes after stand count=37 of=aluminium length=0.37 endLength=0.148 width=0.058 endWidth=0.038 height=0.013 endHeight=0.010
+frame stand of=iron width=1.46 height=0.84 depth=0.84 wall=0.032
+bank bar notes after stand count=37 of=aluminium length=0.37 endLength=0.148 width=0.058 endWidth=0.038 height=0.013 endHeight=0.010 scale=geometric
 bank resonator pipes after notes count=37 of=aluminium radius=0.022 wall=0.0018 length=0.58
 bank mallet heads count=4 of=yarn stick=birch x=-0.46 endX=0.46 z=0.14 length=0.36 radius=0.020

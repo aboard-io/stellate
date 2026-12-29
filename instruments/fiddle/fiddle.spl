@@ -1,4 +1,4 @@
-fit string fiddle
+fit string fiddle via=bowedneck
 plate belly length=.355 width=.206 rise=.015 wall=.0028 outline=.012,.445,.61,.708,.77,.802,.816,.812,.799,.768,.726,.692,.697,.786,.64,.58,.55,.544,.55,.575,.63,.712,.85,.78,.825,.888,.942,.975,.994,1,.995,.971,.94,.885,.824,.748,.65,.54,.387,.012
 soundhole eyes after belly x=.0175 length=.075 width=.005 offset=.033
 rib sides after belly height=.031 wall=.0011
@@ -14,4 +14,4 @@ string g from nut over bridge to tail note=55 diameter=.00083 of=springSteel
 string d from nut over bridge to tail note=62 diameter=.00068 of=springSteel
 string a from nut over bridge to tail note=69 diameter=.00051 of=springSteel
 string e from nut over bridge to tail note=76 diameter=.00026 of=springSteel
-bow player length=.74 diameter=.008
+bow player length=.74 diameter=.0069

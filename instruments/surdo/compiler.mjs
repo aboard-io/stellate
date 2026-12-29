@@ -43,7 +43,7 @@ export function compile(parts, fit, g, shop) {
     // Rubber foot on studio floor (y = 0)
     shop.shaft('rubber', [legSpread * ca, 0, legSpread * sa], footR, footR * 1.5, 'y');
   }
-  shop.box(legs.of, [0, (baseY + 0.145) / 2, 0], [2 * (legSpread + footR), baseY + 0.145, 2 * (legSpread + footR)]);
+  shop.box(legs.of, [0, (baseY + 0.145) / 2, -legSpread / 4], [Math.sqrt(3) * legSpread + 2 * footR, baseY + 0.145, 1.5 * legSpread + 2 * footR]);
 
   // 2. Spun aluminium cylinder shell with 3 rolled reinforcing beads
   const stations = [

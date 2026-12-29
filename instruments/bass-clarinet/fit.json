@@ -2,7 +2,7 @@
   "of": "grenadilla",
   "bore": 0.023,
   "outlet": 0.023,
-  "wall": 0.0076,
+  "wall": 0.01,
   "span": 1.505,
   "player": "cane",
   "length": 0.08,

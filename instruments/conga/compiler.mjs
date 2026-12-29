@@ -3,7 +3,7 @@
 // thick rawhide head, and paired alternating blue hand strikers.
 import { fitted } from '../../tools/instruments/core.mjs';
 import {
-  profileShell, barrelStations, drumHead, headPitchRatio, drawHoopRing,
+  profileShell, radiusAtHeight, barrelStations, drumHead, headPitchRatio, drawHoopRing,
   shellLoss, hoopLoss, strikeControls, topBeater, tubeLine
 } from '../../parts/wdrum/helpers.mjs';
 
@@ -29,7 +29,7 @@ export function compile(parts, fit, g, shop) {
   const topY = baseY + h;
 
   // 1. Stationary base: low chrome studio basket stand lifting the open bass port 4 cm off floor
-  const ringR = rBot + 0.042;
+  const ringR = rBot + .057;
   const cradleY = baseY + 0.16;
   const footR = 0.013;
   // Lower floor ring
@@ -38,7 +38,8 @@ export function compile(parts, fit, g, shop) {
   ], null, null, 'y');
   shop.weigh(basket.of, 2 * Math.PI * ringR * 0.008 * 0.010);
   // Upper padded cradle ring gripping lower taper
-  const upperR = rBot + 0.036;
+  const stations = barrelStations(h,rBot,belly,r,18,.62);
+  const upperR = radiusAtHeight(stations,cradleY+.010-baseY)+.004;
   shop.lathe('rubber', [0, cradleY - 0.010, 0], [
     [upperR - 0.004, 0], [upperR + 0.008, 0], [upperR + 0.008, 0.020], [upperR - 0.004, 0.020], [upperR - 0.004, 0]
   ], null, null, 'y');
@@ -55,10 +56,10 @@ export function compile(parts, fit, g, shop) {
     // Floor rubber foot sitting at y = 0
     shop.shaft('rubber', [(ringR + 0.012) * ca, 0, (ringR + 0.012) * sa], footR, 0.018, 'y');
   }
-  shop.box(basket.of, [0, (cradleY + 0.012) / 2, 0], [2 * (ringR + 0.026), cradleY + 0.012, 2 * (ringR + 0.026)]);
+  shop.box(basket.of, [0, (cradleY + 0.012) / 2, 0], [2 * (ringR + 0.018), cradleY + 0.012, 2 * (ringR + 0.018)]);
 
   // 2. Tall graceful stave barrel shell (high shoulder belly at 62%, narrow base with rubber boot)
-  const stations = barrelStations(h, rBot, belly, r, 18, 0.62);
+
   profileShell(shop, body.of, [0, baseY, 0], stations, body.wall, { axis: 'y' });
   // Protective rubber base ring glued to bottom rim of shell
   shop.lathe('rubber', [0, baseY - 0.006, 0], [
@@ -95,7 +96,7 @@ export function compile(parts, fit, g, shop) {
     const a = 2 * Math.PI * i / rim.lugs + Math.PI / rim.lugs;
     shop.shaft(rim.of, [(rLug + 0.004) * Math.cos(a), lugY - 0.025, (rLug + 0.004) * Math.sin(a)], 0.014, 0.052, 'y');
   }
-  shop.box(rim.of, [0, topY - 0.085, 0], [2 * (belly + 0.016), 0.195, 2 * (belly + 0.016)]);
+  shop.box(rim.of, [0, topY - 0.085, 0], [2 * (belly + 0.004), 0.195, 2 * (belly + 0.004)]);
 
   // 5. Thick natural rawhide head (calfskin)
   drumHead(shop, head, [0, topY, 0], r, 'y', { channel: 0, move: [0, -0.12, 0] }, { dir: 1, collar: 0.014 });

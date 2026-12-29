@@ -15,7 +15,7 @@ const OF = {
  birchPly: { number: 43, is: 'ply', colour: [0.6, 0.43, 0.25], density: 680, along: 10.5, across: 7, loss: 0.02, slope: 0.1, hard: 50, wet: 0.6, swell: 9, stiffens: 1.5, ruin: 'dents cracks' },
  maplePly: { number: 44, is: 'ply', colour: [0.56, 0.37, 0.195], density: 720, along: 12.6, across: 1.7, loss: 0.014, slope: 0.2, hard: 64, wet: 0.7, swell: 14.7, stiffens: 1.5, ruin: 'dents cracks' },
  cane: { number: 45, is: 'wood', colour: [0.62, 0.44, 0.155], density: 700, along: 5, across: 0.5, loss: 0.02, slope: 0.1, hard: 25, wet: 0.6, swell: 10, stiffens: 1.5, ruin: 'cracks' },
- castIron: { number: 46, is: 'cast', colour: [0.52, 0.335, 0.125], density: 7300, along: 110, across: 110, loss: 0.01, slope: 0, hard: 1960, wet: 1, swell: 0, stiffens: 1.5, ruin: 'cracks rusts' },
+ castIron: { number: 46, is: 'cast', colour: [0.21, 0.205, 0.195], density: 7300, along: 110, across: 110, loss: 0.01, slope: 0, hard: 1960, wet: 1, swell: 0, stiffens: 1.5, ruin: 'cracks rusts' },
  springSteel: { number: 47, is: 'metal', colour: [0.6, 0.61, 0.635], density: 7800, along: 210, across: 210, loss: 0.0006, slope: 0, hard: 5900, wet: 1, swell: 0, stiffens: 1.5, ruin: 'rusts' },
  iron: { number: 48, is: 'metal', colour: [0.3, 0.295, 0.3], density: 7800, along: 200, across: 200, loss: 0.0006, slope: 0, hard: 1200, wet: 1, swell: 0, stiffens: 1.5, ruin: 'dents rusts' },
  copper: { number: 49, is: 'wound', colour: [0.7, 0.345, 0.2], density: 8940, along: 117, across: 117, loss: 0.002, slope: 0, hard: 490, wet: 1, swell: 0, stiffens: 1.5, ruin: 'dents tarnishes' },
@@ -23,7 +23,7 @@ const OF = {
  brassLacquered: { number: 51, is: 'metal', colour: [0.86, 0.6, 0.215], density: 8500, along: 104, across: 104, loss: 0.001, slope: 0, hard: 1080, wet: 1, swell: 0, stiffens: 1.5, ruin: 'dents tarnishes' },
  brassTarnished: { number: 52, is: 'metal', colour: [0.36, 0.225, 0.095], density: 8500, along: 104, across: 104, loss: 0.001, slope: 0, hard: 1080, wet: 1, swell: 0, stiffens: 1.5, ruin: 'dents tarnishes' },
  nickelSilver: { number: 53, is: 'metal', colour: [0.66, 0.62, 0.53], density: 8700, along: 128, across: 128, loss: 0.001, slope: 0, hard: 1200, wet: 1, swell: 0, stiffens: 1.5, ruin: 'dents tarnishes' },
- silver: { number: 54, is: 'metal', colour: [0.88, 0.86, 0.81], density: 8700, along: 128, across: 128, loss: 0.001, slope: 0, hard: 1200, wet: 1, swell: 0, stiffens: 1.5, ruin: 'dents tarnishes' },
+ silver: { number: 54, is: 'metal', colour: [0.88, 0.86, 0.81], density: 10490, along: 83, across: 83, loss: 0.001, slope: 0, hard: 250, wet: 1, swell: 0, stiffens: 1.5, ruin: 'tarnishes' },
  bronze: { number: 55, is: 'metal', colour: [0.62, 0.375, 0.175], density: 8800, along: 116, across: 116, loss: 0.001, slope: 0, hard: 1500, wet: 1, swell: 0, stiffens: 1.5, ruin: 'cracks tarnishes' },
  aluminium: { number: 56, is: 'metal', colour: [0.76, 0.77, 0.785], density: 2700, along: 69, across: 69, loss: 0.0001, slope: 0, hard: 590, wet: 1, swell: 0, stiffens: 1.5, ruin: 'dents' },
  chrome: { number: 57, is: 'metal', colour: [0.6, 0.605, 0.62], density: 7800, along: 210, across: 210, loss: 0.0006, slope: 0, hard: 8500, wet: 1, swell: 0, stiffens: 1.5, ruin: 'rusts' },
@@ -42,7 +42,7 @@ const OF = {
  celluloid: { number: 69, is: 'plain', colour: [0.24, 0.085, 0.022], density: 1380, along: 2.1, across: 2.1, loss: 0.03, slope: 0, hard: 100, wet: 1, swell: 1, stiffens: 1.5, ruin: 'cracks' },
  ivorySubstitute: { number: 70, is: 'plain', colour: [0.57, 0.53, 0.43], density: 1190, along: 3.1, across: 3.1, loss: 0.05, slope: 0, hard: 190, wet: 1, swell: 0.4, stiffens: 1.5, ruin: 'cracks' },
  bone: { number: 71, is: 'plain', colour: [0.66, 0.6, 0.455], density: 1900, along: 18, across: 11, loss: 0.015, slope: 0, hard: 400, wet: 0.8, swell: 2, stiffens: 1.5, ruin: 'cracks' },
- horsehair: { number: 72, is: 'metal', colour: [0.62, 0.56, 0.42], density: 1300, along: 6, across: 2, loss: 0.05, slope: 0, hard: 40, wet: 0.5, swell: 10, stiffens: 1.5, ruin: 'tears' },
+ horsehair: { number: 72, is: 'yarn', colour: [0.62, 0.56, 0.42], density: 1300, along: 6, across: 2, loss: 0.05, slope: 0, hard: 40, wet: 0.5, swell: 10, stiffens: 1.5, ruin: 'tears' },
  blackLacquer: { number: 73, is: 'plain', colour: [0.0045, 0.0045, 0.005], density: 1200, along: 3.5, across: 3.5, loss: 0.04, slope: 0, hard: 180, wet: 1, swell: 0.3, stiffens: 1.5, ruin: 'cracks dents' },
  shellac: { number: 74, is: 'wood', colour: [0.36, 0.125, 0.03], density: 1150, along: 4, across: 4, loss: 0.05, slope: 0, hard: 150, wet: 0.6, swell: 1, stiffens: 1.5, ruin: 'cracks' },
  card: { number: 75, is: 'paper', colour: [0.5, 0.37, 0.225], density: 750, along: 4, across: 2, loss: 0.03, slope: 0, hard: 5, wet: 0.1, swell: 15, stiffens: 1.5, ruin: 'tears' },
@@ -63,7 +63,7 @@ const DRAWN = [
  [[1, 0.5, 0, 0], [0.6, 0.5, 0.42, 0.14], [0.35, 0.26, 0, 0], [0.24, 2, 0, 0]], // birchPly
  [[1, 0.44, 0, 0], [0.6071, 0.5135, 0.4359, 0.16], [0.5, 0.18, 0, 0], [0.18, 2, 0, 0]], // maplePly
  [[0, 0.42, 0, 0], [0.5806, 0.4886, 0.3871, 0.045], [0.25, 0.3, 0.1, 0], [0.8, 0, 0.25, 0]], // cane
- [[2, 0.54, 0, 0.72], [0.4231, 0.3582, 0.32, 0.16], [0.35, 0.42, 0, 0], [0.5, 0, 0, 0.15]], // castIron
+ [[2, 0.54, 0, 0.72], [0.3095, 0.2927, 0.2821, 0.16], [0.35, 0.42, 0, 0], [0.5, 0, 0, 0.15]], // castIron
  [[3, 0.24, 0.85, 1], [0.5667, 0.541, 0.5197, 0.05], [0, 0.2, 0, 0], [0.05, 0, 0, 0.04]], // springSteel
  [[3, 0.44, 0.3, 1], [0.3333, 0.2881, 0.2667, 0.2], [0, 0.2, 0, 0], [0.55, 0, 0, 0.3]], // iron
  [[4, 0.3, 0.7, 1], [0.3429, 0.2464, 0.225, 0.11], [0, 0.2, 0, 0], [0.35, 0, 0, 0.8]], // copper
@@ -89,7 +89,7 @@ const DRAWN = [
  [[9, 0.3, 0, 0], [0.125, 0.1176, 0.2727, 0.55], [0.8, 0.07, 0.4, 0], [1, 0, 0, 0]], // celluloid
  [[9, 0.42, 0, 0], [0.8947, 0.8774, 0.8372, 0.16], [0.7, 0.09, 0.1, 0], [0.35, 0, 0, 0]], // ivorySubstitute
  [[9, 0.42, 0, 0], [0.7879, 0.7333, 0.6593, 0.05], [0.4, 0.18, 0.1, 0], [0.5, 0, 0, 0]], // bone
- [[3, 0.42, 1, 0.05], [0.6452, 0.6071, 0.5238, 0.02], [0, 0.2, 0, 0.3], [0.4, 0, 0, 0.8]], // horsehair
+ [[6, 0.42, 1, 0.05], [0.6452, 0.6071, 0.5238, 0.02], [0, 0.2, 0, 0.3], [0.4, 0, 0, 0.8]], // horsehair
  [[9, 0.5, 0, 0], [1, 1, 1, 1], [1, 0.012, 0, 0], [0, 0, 0, 0]], // blackLacquer
  [[0, 0.36, 0, 0], [0.4722, 0.4, 0.4, 0.14], [1, 0.05, 0, 0], [0.4, 5.18, 0, 0]], // shellac
  [[11, 1, 0, 0], [0.72, 0.6757, 0.6222, 0.05], [0, 0.2, 0.03, 0.08], [0.4, 0, 0, 0]], // card

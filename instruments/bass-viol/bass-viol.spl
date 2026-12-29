@@ -16,4 +16,4 @@ string c from nut over bridge to tail note=48 diameter=.0014
 string e from nut over bridge to tail note=52 diameter=.0011
 string a from nut over bridge to tail note=57 diameter=.00083
 string high from nut over bridge to tail note=62 diameter=.00063
-bow player length=.706 diameter=.0094
+bow player length=.706 diameter=.0078 arch=.047

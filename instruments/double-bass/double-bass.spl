@@ -1,4 +1,4 @@
-fit string double-bass
+fit string double-bass via=bowedneck
 plate belly length=1.110 width=.672 rise=.045 wall=.007 outline=.025,.258,.4,.52,.61,.68,.73,.76,.768,.758,.727,.697,.695,.73,.635,.58,.55,.535,.532,.54,.558,.60,.668,.795,.765,.815,.873,.93,.968,.99,1,.997,.982,.955,.91,.852,.783,.69,.579,.42,.018
 soundhole eyes after belly x=.040 offset=.104 length=.205 width=.016
 rib sides after belly height=.207 wall=.003

@@ -58,7 +58,7 @@ export function compile(parts, fit, g, shop) {
   }
   // C-clamp saddle holding the center bridge block
   shop.block(stand.of, [0, baseY + 0.05, 0], [0.044, 0.024, 0.048]);
-  shop.box(stand.of, [0, (baseY + 0.065) / 2, 0], [2 * (spread + footR), baseY + 0.065, 2 * (spread + footR)]);
+  shop.box(stand.of, [0, (baseY + 0.065) / 2, -spread / 4], [Math.sqrt(3) * spread + 2 * footR, baseY + 0.065, 1.5 * spread + 2 * footR]);
 
   // 2. Center hardwood bridge block joining hembra and macho
   shop.block(hembra.of, [0, baseY + hH * 0.55, 0], [gap + 0.026, 0.068, 0.048]);
@@ -78,7 +78,7 @@ export function compile(parts, fit, g, shop) {
     [hBot + 0.001, 0], [hBot + 0.004, 0], [hBot + 0.004, 0.014], [hBot + 0.001, 0.014], [hBot + 0.001, 0]
   ], null, null, 'y');
   shop.weigh(rims.of, 2 * Math.PI * hBot * 0.003 * 0.014);
-  shop.box(rims.of, [hx, baseY + hH * 0.52, 0], [2 * (hR + rims.wall + 0.012), hH * 0.94, 2 * (hR + rims.wall + 0.012)]);
+  shop.box(rims.of, [hx, baseY + hH * 0.52, 0], [2 * (hR + rims.wall + 0.010), hH * 0.94, 2 * (hR + rims.wall + 0.010)]);
 
   // 5. Hembra rawhide head (calfskin, channel 0)
   drumHead(shop, hhead, [hx, hTopY, 0], hR, 'y', { channel: 0, move: [0, -0.10, 0] }, { dir: 1, collar: 0.010 });
@@ -97,7 +97,7 @@ export function compile(parts, fit, g, shop) {
     [mBot + 0.001, 0], [mBot + 0.004, 0], [mBot + 0.004, 0.014], [mBot + 0.001, 0.014], [mBot + 0.001, 0]
   ], null, null, 'y');
   shop.weigh(rims.of, 2 * Math.PI * mBot * 0.003 * 0.014);
-  shop.box(rims.of, [mx, baseY + mH * 0.52, 0], [2 * (mR + rims.wall + 0.012), mH * 0.94, 2 * (mR + rims.wall + 0.012)]);
+  shop.box(rims.of, [mx, baseY + mH * 0.52, 0], [2 * (mR + rims.wall + 0.010), mH * 0.94, 2 * (mR + rims.wall + 0.010)]);
 
   // 8. Macho rawhide head (calfskin, channel 1)
   drumHead(shop, mhead, [mx, mTopY, 0], mR, 'y', { channel: 1, move: [0, -0.08, 0] }, { dir: 1, collar: 0.010 });

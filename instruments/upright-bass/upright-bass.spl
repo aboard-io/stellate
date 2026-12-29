@@ -1,4 +1,4 @@
 use double-bass
-fit guitar upright-bass
+fit guitar upright-bass via=bowedneck
 remove player
 pick player of=leather at=.245 width=.025 height=.026 wall=.013

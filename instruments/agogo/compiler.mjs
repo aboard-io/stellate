@@ -11,7 +11,7 @@ export function reference(g) {
 }
 
 export function compile(parts, fit, g, shop) {
-  shop.hold('stand',{ height:.70,width:.13,span:.13 });
+  const mounted = shop.hold('stand',{ height:.70,width:.13,span:.13 });
   const [stand] = g.all('frame'), [beater] = g.all('mallet');
   const bells = g.all('resonator');
   if (!beater) throw Error('Supply a beater stick');
@@ -24,14 +24,15 @@ export function compile(parts, fit, g, shop) {
   const highPos = [.062, bellY + .018, -.015];
 
   // Solid 0 (stays on table): compact studio stand base, rubber pads, vertical mount rod & clamp.
-  for (const sx of [-1, 1]) for (const sz of [-1, 1])
+  if (!mounted) for (const sx of [-1, 1]) for (const sz of [-1, 1])
     shaft('rubber', [sx * (width / 2 - .016), 0, sz * (depth / 2 - .016)], .009, .006, 'y');
-  block(of, [0, .006 + wall / 2, 0], [width, wall, depth]);
+  if (!mounted) block(of, [0, .006 + wall / 2, 0], [width, wall, depth]);
   rod('chrome', [0, .006 + wall, -.068], .008, height - wall + .02, 'y');
   weigh('iron', Math.PI * .008 * .008 * height);
   // Rubber clamp jaws holding the rear bend of the agogo U-handle
   block('rubber', [0, bellY + .004, -.072], [.032, .026, .026]);
-  box(of, [0, (bellY + .02) / 2, -.003], [width, bellY + .02, depth+.006]);
+  if (mounted) box('chrome',[0,(bellY+.026+wall)/2,-.068],[.04,bellY+.014-wall,.04]);
+  else box(of, [0, (bellY + .02) / 2, -.003], [width, bellY + .02, depth+.006]);
 
   // Solid 1: Iconic curved U-shaped spring-steel connecting bow between the two bell apices!
   const bowPts = [];

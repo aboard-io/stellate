@@ -24,7 +24,7 @@ example, [upright bass](../instruments/upright-bass/upright-bass.spl)
 starts with the following lines and then replaces the player.
 
     use double-bass
-    fit guitar upright-bass
+    fit guitar upright-bass via=bowedneck
 
 Check which preset the stock comparison names. Without that second line
 it would compare against the borrowed sound.
@@ -34,6 +34,32 @@ guitar gauges and the pick, changes the board and scale, and exchanges the
 headstock for a scroll. [Wood hoop snare](../instruments/wood-hoop-snare/wood-hoop-snare.spl)
 changes the head and both rims. Run `S88_ENGINE_DIR=build/next node tests/instruments/remixes.test.mjs`
 for the acoustic comparisons after building there.
+
+## Build from a sketch
+
+Run `node tools/instrument.mjs "path/to/my sketch.spl"` for an unregistered
+Room assembly. Both relative and absolute paths work. A bag with two
+drones can feed the lip player of a brass instrument.
+
+    fit trumpet
+    lips player
+    bag stock feeds player radius=.075 length=.22
+    tube tenor after stock length=.368
+    tube bass after stock length=.736
+    mouthpiece cup after player
+    tube lead after cup
+    slide bow after lead
+    valve third after bow number=3
+    valve second after third number=2
+    valve first after second number=1
+    tube tail after first
+    bell flare after tail
+
+The [open piano](../instruments/open-piano/MEASUREMENTS.md) gives a complete
+`fit upright` example. The optional `via=windbow` and `via=bowedneck`
+selectors share a builder across instruments with different voices.
+On a bank, `scale=geometric` interpolates from `length` to `endLength`
+by equal ratios. Other fields still interpolate in equal steps.
 
 ## How an instrument stands in the Room
 

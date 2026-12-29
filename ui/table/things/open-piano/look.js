@@ -6,43 +6,211 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "maple",
    "at": [0,2,0],
-   "size": [96,4,50],
+   "size": [118,4,120],
    "piece": -1
   },
   {
-   "of": "maple",
-   "at": [-46,340.8,0],
-   "size": [4,681.6,4],
+   "of": "springSteel",
+   "at": [-53,352.8,0],
+   "size": [12,697.6,12],
    "piece": 0
   },
   {
-   "of": "maple",
-   "at": [46,340.8,0],
-   "size": [4,681.6,4],
+   "of": "springSteel",
+   "at": [53,352.8,0],
+   "size": [12,697.6,12],
    "piece": 1
   },
   {
-   "of": "maple",
-   "at": [0,70,0],
-   "size": [96,4,50],
+   "of": "springSteel",
+   "at": [0,62,0],
+   "size": [94,20,12],
    "piece": 2
   },
   {
-   "of": "maple",
-   "at": [0,683.6,0],
-   "size": [96,4,4],
+   "of": "springSteel",
+   "at": [0,691.6,0],
+   "size": [94,20,12],
    "piece": 3
   },
   {
+   "of": "maple",
+   "at": [0,70,33],
+   "size": [94,4,54],
+   "piece": 4
+  },
+  {
+   "of": "maple",
+   "at": [0,76,3.6],
+   "size": [94,1.2,1.2],
+   "piece": 5
+  },
+  {
    "of": "ivorySubstitute",
-   "at": [-42,73,13.5],
+   "at": [-45,73,13.5],
    "size": [2.3,1.2,15],
    "motion": {
     "channel": 0,
-    "pivot": [-42,73,6],
+    "pivot": [-45,73,6],
     "roll": 0.06
    },
-   "piece": 4
+   "piece": 6
+  },
+  {
+   "of": "beech",
+   "at": [-45,73,4.8],
+   "size": [0.7,0.6,2.5],
+   "motion": {
+    "channel": 0,
+    "pivot": [-45,73,6],
+    "roll": 0.06
+   },
+   "piece": 6
+  },
+  {
+   "of": "beech",
+   "at": [-45,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 0,
+    "move": [0,0.12,0]
+   },
+   "piece": 6
+  },
+  {
+   "of": "beech",
+   "at": [-45,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 0,
+    "pivot": [-45,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 6
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-45,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 0,
+    "pivot": [-45,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 6
+  },
+  {
+   "of": "springSteel",
+   "at": [-45,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 0,
+    "move": [0,0,-0.06]
+   },
+   "piece": 6
+  },
+  {
+   "of": "ebony",
+   "at": [-43.71429,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 1,
+    "pivot": [-43.71429,73,6],
+    "roll": 0.06
+   },
+   "piece": 6
+  },
+  {
+   "of": "beech",
+   "at": [-43.60714,73,4.8],
+   "size": [0.91429,0.6,2.5],
+   "motion": {
+    "channel": 1,
+    "pivot": [-43.71429,73,6],
+    "roll": 0.06
+   },
+   "piece": 6
+  },
+  {
+   "of": "beech",
+   "at": [-43.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 1,
+    "move": [0,0.12,0]
+   },
+   "piece": 6
+  },
+  {
+   "of": "beech",
+   "at": [-43.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 1,
+    "pivot": [-43.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 6
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-43.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 1,
+    "pivot": [-43.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 6
+  },
+  {
+   "of": "springSteel",
+   "at": [-43.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 1,
+    "move": [0,0,-0.06]
+   },
+   "piece": 6
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-42.42857,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 2,
+    "pivot": [-42.42857,73,6],
+    "roll": 0.06
+   },
+   "piece": 6
+  },
+  {
+   "of": "beech",
+   "at": [-42.21429,73,4.8],
+   "size": [1.12857,0.6,2.5],
+   "motion": {
+    "channel": 2,
+    "pivot": [-42.42857,73,6],
+    "roll": 0.06
+   },
+   "piece": 6
+  },
+  {
+   "of": "beech",
+   "at": [-42,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 2,
+    "move": [0,0.12,0]
+   },
+   "piece": 6
   },
   {
    "of": "beech",
@@ -50,22 +218,22 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "rod": [0.2,11],
    "axis": "y",
    "motion": {
-    "channel": 0,
+    "channel": 2,
     "pivot": [-42,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 4
+   "piece": 6
   },
   {
    "of": "hammerFelt",
    "at": [-42,87,3.6],
    "size": [1.1,2,1.4],
    "motion": {
-    "channel": 0,
+    "channel": 2,
     "pivot": [-42,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 4
+   "piece": 6
   },
   {
    "of": "springSteel",
@@ -73,651 +241,914 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "rod": [0.05,609.6],
    "axis": "y",
    "motion": {
-    "channel": 0,
+    "channel": 2,
     "move": [0,0,-0.06]
    },
-   "piece": 4
+   "piece": 6
   },
   {
    "of": "ebony",
-   "at": [-40.8,74.6,10.65],
-   "size": [1.196,1.2,9.3],
-   "motion": {
-    "channel": 1,
-    "pivot": [-40.8,73,6],
-    "roll": 0.06
-   },
-   "piece": 4
-  },
-  {
-   "of": "beech",
-   "at": [-40.6,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 1,
-    "pivot": [-40.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 4
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-40.6,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 1,
-    "pivot": [-40.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 4
-  },
-  {
-   "of": "springSteel",
-   "at": [-40.6,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 1,
-    "move": [0,0,-0.06]
-   },
-   "piece": 4
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [-39.6,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 2,
-    "pivot": [-39.6,73,6],
-    "roll": 0.06
-   },
-   "piece": 4
-  },
-  {
-   "of": "beech",
-   "at": [-39.2,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 2,
-    "pivot": [-39.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 4
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-39.2,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 2,
-    "pivot": [-39.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 4
-  },
-  {
-   "of": "springSteel",
-   "at": [-39.2,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 2,
-    "move": [0,0,-0.06]
-   },
-   "piece": 4
-  },
-  {
-   "of": "ebony",
-   "at": [-38.4,74.6,10.65],
+   "at": [-41.14286,74.6,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 3,
-    "pivot": [-38.4,73,6],
+    "pivot": [-41.14286,73,6],
     "roll": 0.06
    },
-   "piece": 4
+   "piece": 6
   },
   {
    "of": "beech",
-   "at": [-37.8,76,3.6],
+   "at": [-40.82143,73,4.8],
+   "size": [1.34286,0.6,2.5],
+   "motion": {
+    "channel": 3,
+    "pivot": [-41.14286,73,6],
+    "roll": 0.06
+   },
+   "piece": 6
+  },
+  {
+   "of": "beech",
+   "at": [-40.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 3,
+    "move": [0,0.12,0]
+   },
+   "piece": 6
+  },
+  {
+   "of": "beech",
+   "at": [-40.5,76,3.6],
    "rod": [0.2,11],
    "axis": "y",
    "motion": {
     "channel": 3,
-    "pivot": [-37.8,76,3.6],
+    "pivot": [-40.5,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 4
+   "piece": 6
   },
   {
    "of": "hammerFelt",
-   "at": [-37.8,87,3.6],
+   "at": [-40.5,87,3.6],
    "size": [1.1,2,1.4],
    "motion": {
     "channel": 3,
-    "pivot": [-37.8,76,3.6],
+    "pivot": [-40.5,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 4
+   "piece": 6
   },
   {
    "of": "springSteel",
-   "at": [-37.8,72,0],
+   "at": [-40.5,72,0],
    "rod": [0.05,609.6],
    "axis": "y",
    "motion": {
     "channel": 3,
     "move": [0,0,-0.06]
    },
-   "piece": 4
+   "piece": 6
   },
   {
    "of": "ivorySubstitute",
-   "at": [-37.2,73,13.5],
+   "at": [-39.85714,73,13.5],
    "size": [2.3,1.2,15],
    "motion": {
     "channel": 4,
-    "pivot": [-37.2,73,6],
+    "pivot": [-39.85714,73,6],
     "roll": 0.06
    },
-   "piece": 4
+   "piece": 6
   },
   {
    "of": "beech",
-   "at": [-36.4,76,3.6],
+   "at": [-39.42857,73,4.8],
+   "size": [1.55714,0.6,2.5],
+   "motion": {
+    "channel": 4,
+    "pivot": [-39.85714,73,6],
+    "roll": 0.06
+   },
+   "piece": 6
+  },
+  {
+   "of": "beech",
+   "at": [-39,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 4,
+    "move": [0,0.12,0]
+   },
+   "piece": 6
+  },
+  {
+   "of": "beech",
+   "at": [-39,76,3.6],
    "rod": [0.2,11],
    "axis": "y",
    "motion": {
     "channel": 4,
-    "pivot": [-36.4,76,3.6],
+    "pivot": [-39,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 4
+   "piece": 6
   },
   {
    "of": "hammerFelt",
-   "at": [-36.4,87,3.6],
+   "at": [-39,87,3.6],
    "size": [1.1,2,1.4],
    "motion": {
     "channel": 4,
-    "pivot": [-36.4,76,3.6],
+    "pivot": [-39,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 4
+   "piece": 6
   },
   {
    "of": "springSteel",
-   "at": [-36.4,72,0],
+   "at": [-39,72,0],
    "rod": [0.05,609.6],
    "axis": "y",
    "motion": {
     "channel": 4,
     "move": [0,0,-0.06]
    },
-   "piece": 4
+   "piece": 6
   },
   {
    "of": "ivorySubstitute",
-   "at": [-34.8,73,13.5],
+   "at": [-37.28571,73,13.5],
    "size": [2.3,1.2,15],
    "motion": {
     "channel": 5,
-    "pivot": [-34.8,73,6],
-    "roll": 0.06
-   },
-   "piece": 5
-  },
-  {
-   "of": "beech",
-   "at": [-35,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 5,
-    "pivot": [-35,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 5
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-35,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 5,
-    "pivot": [-35,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 5
-  },
-  {
-   "of": "springSteel",
-   "at": [-35,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 5,
-    "move": [0,0,-0.06]
-   },
-   "piece": 5
-  },
-  {
-   "of": "ebony",
-   "at": [-33.6,74.6,10.65],
-   "size": [1.196,1.2,9.3],
-   "motion": {
-    "channel": 6,
-    "pivot": [-33.6,73,6],
-    "roll": 0.06
-   },
-   "piece": 5
-  },
-  {
-   "of": "beech",
-   "at": [-33.6,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 6,
-    "pivot": [-33.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 5
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-33.6,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 6,
-    "pivot": [-33.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 5
-  },
-  {
-   "of": "springSteel",
-   "at": [-33.6,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 6,
-    "move": [0,0,-0.06]
-   },
-   "piece": 5
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [-32.4,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 7,
-    "pivot": [-32.4,73,6],
-    "roll": 0.06
-   },
-   "piece": 5
-  },
-  {
-   "of": "beech",
-   "at": [-32.2,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 7,
-    "pivot": [-32.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 5
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-32.2,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 7,
-    "pivot": [-32.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 5
-  },
-  {
-   "of": "springSteel",
-   "at": [-32.2,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 7,
-    "move": [0,0,-0.06]
-   },
-   "piece": 5
-  },
-  {
-   "of": "ebony",
-   "at": [-31.2,74.6,10.65],
-   "size": [1.196,1.2,9.3],
-   "motion": {
-    "channel": 8,
-    "pivot": [-31.2,73,6],
-    "roll": 0.06
-   },
-   "piece": 5
-  },
-  {
-   "of": "beech",
-   "at": [-30.8,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 8,
-    "pivot": [-30.8,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 5
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-30.8,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 8,
-    "pivot": [-30.8,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 5
-  },
-  {
-   "of": "springSteel",
-   "at": [-30.8,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 8,
-    "move": [0,0,-0.06]
-   },
-   "piece": 5
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [-30,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 9,
-    "pivot": [-30,73,6],
-    "roll": 0.06
-   },
-   "piece": 5
-  },
-  {
-   "of": "beech",
-   "at": [-29.4,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 9,
-    "pivot": [-29.4,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 5
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-29.4,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 9,
-    "pivot": [-29.4,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 5
-  },
-  {
-   "of": "springSteel",
-   "at": [-29.4,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 9,
-    "move": [0,0,-0.06]
-   },
-   "piece": 5
-  },
-  {
-   "of": "ebony",
-   "at": [-28.8,74.6,10.65],
-   "size": [1.196,1.2,9.3],
-   "motion": {
-    "channel": 10,
-    "pivot": [-28.8,73,6],
-    "roll": 0.06
-   },
-   "piece": 6
-  },
-  {
-   "of": "beech",
-   "at": [-28,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 10,
-    "pivot": [-28,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 6
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-28,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 10,
-    "pivot": [-28,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 6
-  },
-  {
-   "of": "springSteel",
-   "at": [-28,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 10,
-    "move": [0,0,-0.06]
-   },
-   "piece": 6
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [-27.6,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 11,
-    "pivot": [-27.6,73,6],
-    "roll": 0.06
-   },
-   "piece": 6
-  },
-  {
-   "of": "beech",
-   "at": [-26.6,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 11,
-    "pivot": [-26.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 6
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-26.6,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 11,
-    "pivot": [-26.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 6
-  },
-  {
-   "of": "springSteel",
-   "at": [-26.6,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 11,
-    "move": [0,0,-0.06]
-   },
-   "piece": 6
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [-25.2,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 12,
-    "pivot": [-25.2,73,6],
-    "roll": 0.06
-   },
-   "piece": 6
-  },
-  {
-   "of": "beech",
-   "at": [-25.2,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 12,
-    "pivot": [-25.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 6
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-25.2,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 12,
-    "pivot": [-25.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 6
-  },
-  {
-   "of": "springSteel",
-   "at": [-25.2,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 12,
-    "move": [0,0,-0.06]
-   },
-   "piece": 6
-  },
-  {
-   "of": "ebony",
-   "at": [-24,74.6,10.65],
-   "size": [1.196,1.2,9.3],
-   "motion": {
-    "channel": 13,
-    "pivot": [-24,73,6],
-    "roll": 0.06
-   },
-   "piece": 6
-  },
-  {
-   "of": "beech",
-   "at": [-23.8,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 13,
-    "pivot": [-23.8,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 6
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-23.8,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 13,
-    "pivot": [-23.8,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 6
-  },
-  {
-   "of": "springSteel",
-   "at": [-23.8,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 13,
-    "move": [0,0,-0.06]
-   },
-   "piece": 6
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [-22.8,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 14,
-    "pivot": [-22.8,73,6],
-    "roll": 0.06
-   },
-   "piece": 6
-  },
-  {
-   "of": "beech",
-   "at": [-22.4,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 14,
-    "pivot": [-22.4,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 6
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-22.4,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 14,
-    "pivot": [-22.4,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 6
-  },
-  {
-   "of": "springSteel",
-   "at": [-22.4,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 14,
-    "move": [0,0,-0.06]
-   },
-   "piece": 6
-  },
-  {
-   "of": "ebony",
-   "at": [-21.6,74.6,10.65],
-   "size": [1.196,1.2,9.3],
-   "motion": {
-    "channel": 15,
-    "pivot": [-21.6,73,6],
+    "pivot": [-37.28571,73,6],
     "roll": 0.06
    },
    "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-37.39286,73,4.8],
+   "size": [0.91429,0.6,2.5],
+   "motion": {
+    "channel": 5,
+    "pivot": [-37.28571,73,6],
+    "roll": 0.06
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-37.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 5,
+    "move": [0,0.12,0]
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-37.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 5,
+    "pivot": [-37.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-37.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 5,
+    "pivot": [-37.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "springSteel",
+   "at": [-37.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 5,
+    "move": [0,0,-0.06]
+   },
+   "piece": 7
+  },
+  {
+   "of": "ebony",
+   "at": [-36,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 6,
+    "pivot": [-36,73,6],
+    "roll": 0.06
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-36,73,4.8],
+   "size": [0.7,0.6,2.5],
+   "motion": {
+    "channel": 6,
+    "pivot": [-36,73,6],
+    "roll": 0.06
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-36,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 6,
+    "move": [0,0.12,0]
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-36,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 6,
+    "pivot": [-36,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-36,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 6,
+    "pivot": [-36,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "springSteel",
+   "at": [-36,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 6,
+    "move": [0,0,-0.06]
+   },
+   "piece": 7
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-34.71429,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 7,
+    "pivot": [-34.71429,73,6],
+    "roll": 0.06
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-34.60714,73,4.8],
+   "size": [0.91429,0.6,2.5],
+   "motion": {
+    "channel": 7,
+    "pivot": [-34.71429,73,6],
+    "roll": 0.06
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-34.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 7,
+    "move": [0,0.12,0]
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-34.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 7,
+    "pivot": [-34.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-34.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 7,
+    "pivot": [-34.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "springSteel",
+   "at": [-34.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 7,
+    "move": [0,0,-0.06]
+   },
+   "piece": 7
+  },
+  {
+   "of": "ebony",
+   "at": [-33.42857,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 8,
+    "pivot": [-33.42857,73,6],
+    "roll": 0.06
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-33.21429,73,4.8],
+   "size": [1.12857,0.6,2.5],
+   "motion": {
+    "channel": 8,
+    "pivot": [-33.42857,73,6],
+    "roll": 0.06
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-33,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 8,
+    "move": [0,0.12,0]
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-33,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 8,
+    "pivot": [-33,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-33,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 8,
+    "pivot": [-33,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "springSteel",
+   "at": [-33,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 8,
+    "move": [0,0,-0.06]
+   },
+   "piece": 7
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-32.14286,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 9,
+    "pivot": [-32.14286,73,6],
+    "roll": 0.06
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-31.82143,73,4.8],
+   "size": [1.34286,0.6,2.5],
+   "motion": {
+    "channel": 9,
+    "pivot": [-32.14286,73,6],
+    "roll": 0.06
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-31.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 9,
+    "move": [0,0.12,0]
+   },
+   "piece": 7
+  },
+  {
+   "of": "beech",
+   "at": [-31.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 9,
+    "pivot": [-31.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-31.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 9,
+    "pivot": [-31.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 7
+  },
+  {
+   "of": "springSteel",
+   "at": [-31.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 9,
+    "move": [0,0,-0.06]
+   },
+   "piece": 7
+  },
+  {
+   "of": "ebony",
+   "at": [-30.85714,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 10,
+    "pivot": [-30.85714,73,6],
+    "roll": 0.06
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-30.42857,73,4.8],
+   "size": [1.55714,0.6,2.5],
+   "motion": {
+    "channel": 10,
+    "pivot": [-30.85714,73,6],
+    "roll": 0.06
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-30,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 10,
+    "move": [0,0.12,0]
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-30,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 10,
+    "pivot": [-30,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-30,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 10,
+    "pivot": [-30,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "springSteel",
+   "at": [-30,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 10,
+    "move": [0,0,-0.06]
+   },
+   "piece": 8
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-29.57143,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 11,
+    "pivot": [-29.57143,73,6],
+    "roll": 0.06
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-29.03571,73,4.8],
+   "size": [1.77143,0.6,2.5],
+   "motion": {
+    "channel": 11,
+    "pivot": [-29.57143,73,6],
+    "roll": 0.06
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-28.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 11,
+    "move": [0,0.12,0]
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-28.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 11,
+    "pivot": [-28.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-28.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 11,
+    "pivot": [-28.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "springSteel",
+   "at": [-28.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 11,
+    "move": [0,0,-0.06]
+   },
+   "piece": 8
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-27,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 12,
+    "pivot": [-27,73,6],
+    "roll": 0.06
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-27,73,4.8],
+   "size": [0.7,0.6,2.5],
+   "motion": {
+    "channel": 12,
+    "pivot": [-27,73,6],
+    "roll": 0.06
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-27,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 12,
+    "move": [0,0.12,0]
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-27,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 12,
+    "pivot": [-27,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-27,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 12,
+    "pivot": [-27,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "springSteel",
+   "at": [-27,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 12,
+    "move": [0,0,-0.06]
+   },
+   "piece": 8
+  },
+  {
+   "of": "ebony",
+   "at": [-25.71429,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 13,
+    "pivot": [-25.71429,73,6],
+    "roll": 0.06
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-25.60714,73,4.8],
+   "size": [0.91429,0.6,2.5],
+   "motion": {
+    "channel": 13,
+    "pivot": [-25.71429,73,6],
+    "roll": 0.06
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-25.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 13,
+    "move": [0,0.12,0]
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-25.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 13,
+    "pivot": [-25.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-25.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 13,
+    "pivot": [-25.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "springSteel",
+   "at": [-25.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 13,
+    "move": [0,0,-0.06]
+   },
+   "piece": 8
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-24.42857,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 14,
+    "pivot": [-24.42857,73,6],
+    "roll": 0.06
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-24.21429,73,4.8],
+   "size": [1.12857,0.6,2.5],
+   "motion": {
+    "channel": 14,
+    "pivot": [-24.42857,73,6],
+    "roll": 0.06
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-24,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 14,
+    "move": [0,0.12,0]
+   },
+   "piece": 8
+  },
+  {
+   "of": "beech",
+   "at": [-24,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 14,
+    "pivot": [-24,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-24,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 14,
+    "pivot": [-24,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 8
+  },
+  {
+   "of": "springSteel",
+   "at": [-24,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 14,
+    "move": [0,0,-0.06]
+   },
+   "piece": 8
+  },
+  {
+   "of": "ebony",
+   "at": [-23.14286,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 15,
+    "pivot": [-23.14286,73,6],
+    "roll": 0.06
+   },
+   "piece": 9
+  },
+  {
+   "of": "beech",
+   "at": [-22.82143,73,4.8],
+   "size": [1.34286,0.6,2.5],
+   "motion": {
+    "channel": 15,
+    "pivot": [-23.14286,73,6],
+    "roll": 0.06
+   },
+   "piece": 9
+  },
+  {
+   "of": "beech",
+   "at": [-22.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 15,
+    "move": [0,0.12,0]
+   },
+   "piece": 9
+  },
+  {
+   "of": "beech",
+   "at": [-22.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 15,
+    "pivot": [-22.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 9
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-22.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 15,
+    "pivot": [-22.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 9
+  },
+  {
+   "of": "springSteel",
+   "at": [-22.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 15,
+    "move": [0,0,-0.06]
+   },
+   "piece": 9
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-21.85714,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 16,
+    "pivot": [-21.85714,73,6],
+    "roll": 0.06
+   },
+   "piece": 9
+  },
+  {
+   "of": "beech",
+   "at": [-21.42857,73,4.8],
+   "size": [1.55714,0.6,2.5],
+   "motion": {
+    "channel": 16,
+    "pivot": [-21.85714,73,6],
+    "roll": 0.06
+   },
+   "piece": 9
+  },
+  {
+   "of": "beech",
+   "at": [-21,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 16,
+    "move": [0,0.12,0]
+   },
+   "piece": 9
   },
   {
    "of": "beech",
@@ -725,22 +1156,22 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "rod": [0.2,11],
    "axis": "y",
    "motion": {
-    "channel": 15,
+    "channel": 16,
     "pivot": [-21,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 7
+   "piece": 9
   },
   {
    "of": "hammerFelt",
    "at": [-21,87,3.6],
    "size": [1.1,2,1.4],
    "motion": {
-    "channel": 15,
+    "channel": 16,
     "pivot": [-21,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 7
+   "piece": 9
   },
   {
    "of": "springSteel",
@@ -748,640 +1179,881 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "rod": [0.05,609.6],
    "axis": "y",
    "motion": {
-    "channel": 15,
-    "move": [0,0,-0.06]
-   },
-   "piece": 7
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [-20.4,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 16,
-    "pivot": [-20.4,73,6],
-    "roll": 0.06
-   },
-   "piece": 7
-  },
-  {
-   "of": "beech",
-   "at": [-19.6,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 16,
-    "pivot": [-19.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 7
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-19.6,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 16,
-    "pivot": [-19.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 7
-  },
-  {
-   "of": "springSteel",
-   "at": [-19.6,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
     "channel": 16,
     "move": [0,0,-0.06]
    },
-   "piece": 7
+   "piece": 9
   },
   {
    "of": "ivorySubstitute",
-   "at": [-18,73,13.5],
+   "at": [-19.28571,73,13.5],
    "size": [2.3,1.2,15],
    "motion": {
     "channel": 17,
+    "pivot": [-19.28571,73,6],
+    "roll": 0.06
+   },
+   "piece": 9
+  },
+  {
+   "of": "beech",
+   "at": [-19.39286,73,4.8],
+   "size": [0.91429,0.6,2.5],
+   "motion": {
+    "channel": 17,
+    "pivot": [-19.28571,73,6],
+    "roll": 0.06
+   },
+   "piece": 9
+  },
+  {
+   "of": "beech",
+   "at": [-19.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 17,
+    "move": [0,0.12,0]
+   },
+   "piece": 9
+  },
+  {
+   "of": "beech",
+   "at": [-19.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 17,
+    "pivot": [-19.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 9
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-19.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 17,
+    "pivot": [-19.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 9
+  },
+  {
+   "of": "springSteel",
+   "at": [-19.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 17,
+    "move": [0,0,-0.06]
+   },
+   "piece": 9
+  },
+  {
+   "of": "ebony",
+   "at": [-18,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 18,
     "pivot": [-18,73,6],
     "roll": 0.06
    },
-   "piece": 7
+   "piece": 9
   },
   {
    "of": "beech",
-   "at": [-18.2,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 17,
-    "pivot": [-18.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 7
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-18.2,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 17,
-    "pivot": [-18.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 7
-  },
-  {
-   "of": "springSteel",
-   "at": [-18.2,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 17,
-    "move": [0,0,-0.06]
-   },
-   "piece": 7
-  },
-  {
-   "of": "ebony",
-   "at": [-16.8,74.6,10.65],
-   "size": [1.196,1.2,9.3],
+   "at": [-18,73,4.8],
+   "size": [0.7,0.6,2.5],
    "motion": {
     "channel": 18,
-    "pivot": [-16.8,73,6],
+    "pivot": [-18,73,6],
     "roll": 0.06
    },
-   "piece": 7
+   "piece": 9
   },
   {
    "of": "beech",
-   "at": [-16.8,76,3.6],
+   "at": [-18,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 18,
+    "move": [0,0.12,0]
+   },
+   "piece": 9
+  },
+  {
+   "of": "beech",
+   "at": [-18,76,3.6],
    "rod": [0.2,11],
    "axis": "y",
    "motion": {
     "channel": 18,
-    "pivot": [-16.8,76,3.6],
+    "pivot": [-18,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 7
+   "piece": 9
   },
   {
    "of": "hammerFelt",
-   "at": [-16.8,87,3.6],
+   "at": [-18,87,3.6],
    "size": [1.1,2,1.4],
    "motion": {
     "channel": 18,
-    "pivot": [-16.8,76,3.6],
+    "pivot": [-18,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 7
+   "piece": 9
   },
   {
    "of": "springSteel",
-   "at": [-16.8,72,0],
+   "at": [-18,72,0],
    "rod": [0.05,609.6],
    "axis": "y",
    "motion": {
     "channel": 18,
     "move": [0,0,-0.06]
    },
-   "piece": 7
+   "piece": 9
   },
   {
    "of": "ivorySubstitute",
-   "at": [-15.6,73,13.5],
+   "at": [-16.71429,73,13.5],
    "size": [2.3,1.2,15],
    "motion": {
     "channel": 19,
-    "pivot": [-15.6,73,6],
+    "pivot": [-16.71429,73,6],
     "roll": 0.06
    },
-   "piece": 7
+   "piece": 9
   },
   {
    "of": "beech",
-   "at": [-15.4,76,3.6],
+   "at": [-16.60714,73,4.8],
+   "size": [0.91429,0.6,2.5],
+   "motion": {
+    "channel": 19,
+    "pivot": [-16.71429,73,6],
+    "roll": 0.06
+   },
+   "piece": 9
+  },
+  {
+   "of": "beech",
+   "at": [-16.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 19,
+    "move": [0,0.12,0]
+   },
+   "piece": 9
+  },
+  {
+   "of": "beech",
+   "at": [-16.5,76,3.6],
    "rod": [0.2,11],
    "axis": "y",
    "motion": {
     "channel": 19,
-    "pivot": [-15.4,76,3.6],
+    "pivot": [-16.5,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 7
+   "piece": 9
   },
   {
    "of": "hammerFelt",
-   "at": [-15.4,87,3.6],
+   "at": [-16.5,87,3.6],
    "size": [1.1,2,1.4],
    "motion": {
     "channel": 19,
-    "pivot": [-15.4,76,3.6],
+    "pivot": [-16.5,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 7
+   "piece": 9
   },
   {
    "of": "springSteel",
-   "at": [-15.4,72,0],
+   "at": [-16.5,72,0],
    "rod": [0.05,609.6],
    "axis": "y",
    "motion": {
     "channel": 19,
-    "move": [0,0,-0.06]
-   },
-   "piece": 7
-  },
-  {
-   "of": "ebony",
-   "at": [-14.4,74.6,10.65],
-   "size": [1.196,1.2,9.3],
-   "motion": {
-    "channel": 20,
-    "pivot": [-14.4,73,6],
-    "roll": 0.06
-   },
-   "piece": 8
-  },
-  {
-   "of": "beech",
-   "at": [-14,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 20,
-    "pivot": [-14,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 8
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-14,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 20,
-    "pivot": [-14,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 8
-  },
-  {
-   "of": "springSteel",
-   "at": [-14,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 20,
-    "move": [0,0,-0.06]
-   },
-   "piece": 8
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [-13.2,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 21,
-    "pivot": [-13.2,73,6],
-    "roll": 0.06
-   },
-   "piece": 8
-  },
-  {
-   "of": "beech",
-   "at": [-12.6,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 21,
-    "pivot": [-12.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 8
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-12.6,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 21,
-    "pivot": [-12.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 8
-  },
-  {
-   "of": "springSteel",
-   "at": [-12.6,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 21,
-    "move": [0,0,-0.06]
-   },
-   "piece": 8
-  },
-  {
-   "of": "ebony",
-   "at": [-12,74.6,10.65],
-   "size": [1.196,1.2,9.3],
-   "motion": {
-    "channel": 22,
-    "pivot": [-12,73,6],
-    "roll": 0.06
-   },
-   "piece": 8
-  },
-  {
-   "of": "beech",
-   "at": [-11.2,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 22,
-    "pivot": [-11.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 8
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-11.2,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 22,
-    "pivot": [-11.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 8
-  },
-  {
-   "of": "springSteel",
-   "at": [-11.2,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 22,
-    "move": [0,0,-0.06]
-   },
-   "piece": 8
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [-10.8,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 23,
-    "pivot": [-10.8,73,6],
-    "roll": 0.06
-   },
-   "piece": 8
-  },
-  {
-   "of": "beech",
-   "at": [-9.8,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 23,
-    "pivot": [-9.8,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 8
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-9.8,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 23,
-    "pivot": [-9.8,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 8
-  },
-  {
-   "of": "springSteel",
-   "at": [-9.8,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 23,
-    "move": [0,0,-0.06]
-   },
-   "piece": 8
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [-8.4,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 24,
-    "pivot": [-8.4,73,6],
-    "roll": 0.06
-   },
-   "piece": 8
-  },
-  {
-   "of": "beech",
-   "at": [-8.4,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 24,
-    "pivot": [-8.4,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 8
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-8.4,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 24,
-    "pivot": [-8.4,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 8
-  },
-  {
-   "of": "springSteel",
-   "at": [-8.4,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 24,
-    "move": [0,0,-0.06]
-   },
-   "piece": 8
-  },
-  {
-   "of": "ebony",
-   "at": [-7.2,74.6,10.65],
-   "size": [1.196,1.2,9.3],
-   "motion": {
-    "channel": 25,
-    "pivot": [-7.2,73,6],
-    "roll": 0.06
-   },
-   "piece": 9
-  },
-  {
-   "of": "beech",
-   "at": [-7,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 25,
-    "pivot": [-7,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 9
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-7,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 25,
-    "pivot": [-7,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 9
-  },
-  {
-   "of": "springSteel",
-   "at": [-7,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 25,
-    "move": [0,0,-0.06]
-   },
-   "piece": 9
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [-6,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 26,
-    "pivot": [-6,73,6],
-    "roll": 0.06
-   },
-   "piece": 9
-  },
-  {
-   "of": "beech",
-   "at": [-5.6,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 26,
-    "pivot": [-5.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 9
-  },
-  {
-   "of": "hammerFelt",
-   "at": [-5.6,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 26,
-    "pivot": [-5.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 9
-  },
-  {
-   "of": "springSteel",
-   "at": [-5.6,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 26,
     "move": [0,0,-0.06]
    },
    "piece": 9
   },
   {
    "of": "ebony",
-   "at": [-4.8,74.6,10.65],
+   "at": [-15.42857,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 20,
+    "pivot": [-15.42857,73,6],
+    "roll": 0.06
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [-15.21429,73,4.8],
+   "size": [1.12857,0.6,2.5],
+   "motion": {
+    "channel": 20,
+    "pivot": [-15.42857,73,6],
+    "roll": 0.06
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [-15,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 20,
+    "move": [0,0.12,0]
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [-15,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 20,
+    "pivot": [-15,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-15,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 20,
+    "pivot": [-15,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "springSteel",
+   "at": [-15,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 20,
+    "move": [0,0,-0.06]
+   },
+   "piece": 10
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-14.14286,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 21,
+    "pivot": [-14.14286,73,6],
+    "roll": 0.06
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [-13.82143,73,4.8],
+   "size": [1.34286,0.6,2.5],
+   "motion": {
+    "channel": 21,
+    "pivot": [-14.14286,73,6],
+    "roll": 0.06
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [-13.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 21,
+    "move": [0,0.12,0]
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [-13.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 21,
+    "pivot": [-13.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-13.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 21,
+    "pivot": [-13.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "springSteel",
+   "at": [-13.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 21,
+    "move": [0,0,-0.06]
+   },
+   "piece": 10
+  },
+  {
+   "of": "ebony",
+   "at": [-12.85714,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 22,
+    "pivot": [-12.85714,73,6],
+    "roll": 0.06
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [-12.42857,73,4.8],
+   "size": [1.55714,0.6,2.5],
+   "motion": {
+    "channel": 22,
+    "pivot": [-12.85714,73,6],
+    "roll": 0.06
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [-12,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 22,
+    "move": [0,0.12,0]
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [-12,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 22,
+    "pivot": [-12,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-12,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 22,
+    "pivot": [-12,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "springSteel",
+   "at": [-12,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 22,
+    "move": [0,0,-0.06]
+   },
+   "piece": 10
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-11.57143,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 23,
+    "pivot": [-11.57143,73,6],
+    "roll": 0.06
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [-11.03571,73,4.8],
+   "size": [1.77143,0.6,2.5],
+   "motion": {
+    "channel": 23,
+    "pivot": [-11.57143,73,6],
+    "roll": 0.06
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [-10.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 23,
+    "move": [0,0.12,0]
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [-10.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 23,
+    "pivot": [-10.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-10.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 23,
+    "pivot": [-10.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "springSteel",
+   "at": [-10.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 23,
+    "move": [0,0,-0.06]
+   },
+   "piece": 10
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-9,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 24,
+    "pivot": [-9,73,6],
+    "roll": 0.06
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [-9,73,4.8],
+   "size": [0.7,0.6,2.5],
+   "motion": {
+    "channel": 24,
+    "pivot": [-9,73,6],
+    "roll": 0.06
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [-9,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 24,
+    "move": [0,0.12,0]
+   },
+   "piece": 10
+  },
+  {
+   "of": "beech",
+   "at": [-9,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 24,
+    "pivot": [-9,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-9,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 24,
+    "pivot": [-9,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 10
+  },
+  {
+   "of": "springSteel",
+   "at": [-9,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 24,
+    "move": [0,0,-0.06]
+   },
+   "piece": 10
+  },
+  {
+   "of": "ebony",
+   "at": [-7.71429,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 25,
+    "pivot": [-7.71429,73,6],
+    "roll": 0.06
+   },
+   "piece": 11
+  },
+  {
+   "of": "beech",
+   "at": [-7.60714,73,4.8],
+   "size": [0.91429,0.6,2.5],
+   "motion": {
+    "channel": 25,
+    "pivot": [-7.71429,73,6],
+    "roll": 0.06
+   },
+   "piece": 11
+  },
+  {
+   "of": "beech",
+   "at": [-7.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 25,
+    "move": [0,0.12,0]
+   },
+   "piece": 11
+  },
+  {
+   "of": "beech",
+   "at": [-7.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 25,
+    "pivot": [-7.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 11
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-7.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 25,
+    "pivot": [-7.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 11
+  },
+  {
+   "of": "springSteel",
+   "at": [-7.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 25,
+    "move": [0,0,-0.06]
+   },
+   "piece": 11
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [-6.42857,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 26,
+    "pivot": [-6.42857,73,6],
+    "roll": 0.06
+   },
+   "piece": 11
+  },
+  {
+   "of": "beech",
+   "at": [-6.21429,73,4.8],
+   "size": [1.12857,0.6,2.5],
+   "motion": {
+    "channel": 26,
+    "pivot": [-6.42857,73,6],
+    "roll": 0.06
+   },
+   "piece": 11
+  },
+  {
+   "of": "beech",
+   "at": [-6,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 26,
+    "move": [0,0.12,0]
+   },
+   "piece": 11
+  },
+  {
+   "of": "beech",
+   "at": [-6,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 26,
+    "pivot": [-6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 11
+  },
+  {
+   "of": "hammerFelt",
+   "at": [-6,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 26,
+    "pivot": [-6,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 11
+  },
+  {
+   "of": "springSteel",
+   "at": [-6,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 26,
+    "move": [0,0,-0.06]
+   },
+   "piece": 11
+  },
+  {
+   "of": "ebony",
+   "at": [-5.14286,74.6,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 27,
-    "pivot": [-4.8,73,6],
+    "pivot": [-5.14286,73,6],
     "roll": 0.06
    },
-   "piece": 9
+   "piece": 11
   },
   {
    "of": "beech",
-   "at": [-4.2,76,3.6],
+   "at": [-4.82143,73,4.8],
+   "size": [1.34286,0.6,2.5],
+   "motion": {
+    "channel": 27,
+    "pivot": [-5.14286,73,6],
+    "roll": 0.06
+   },
+   "piece": 11
+  },
+  {
+   "of": "beech",
+   "at": [-4.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 27,
+    "move": [0,0.12,0]
+   },
+   "piece": 11
+  },
+  {
+   "of": "beech",
+   "at": [-4.5,76,3.6],
    "rod": [0.2,11],
    "axis": "y",
    "motion": {
     "channel": 27,
-    "pivot": [-4.2,76,3.6],
+    "pivot": [-4.5,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 9
+   "piece": 11
   },
   {
    "of": "hammerFelt",
-   "at": [-4.2,87,3.6],
+   "at": [-4.5,87,3.6],
    "size": [1.1,2,1.4],
    "motion": {
     "channel": 27,
-    "pivot": [-4.2,76,3.6],
+    "pivot": [-4.5,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 9
+   "piece": 11
   },
   {
    "of": "springSteel",
-   "at": [-4.2,72,0],
+   "at": [-4.5,72,0],
    "rod": [0.05,609.6],
    "axis": "y",
    "motion": {
     "channel": 27,
     "move": [0,0,-0.06]
    },
-   "piece": 9
+   "piece": 11
   },
   {
    "of": "ivorySubstitute",
-   "at": [-3.6,73,13.5],
+   "at": [-3.85714,73,13.5],
    "size": [2.3,1.2,15],
    "motion": {
     "channel": 28,
-    "pivot": [-3.6,73,6],
+    "pivot": [-3.85714,73,6],
     "roll": 0.06
    },
-   "piece": 9
+   "piece": 11
   },
   {
    "of": "beech",
-   "at": [-2.8,76,3.6],
+   "at": [-3.42857,73,4.8],
+   "size": [1.55714,0.6,2.5],
+   "motion": {
+    "channel": 28,
+    "pivot": [-3.85714,73,6],
+    "roll": 0.06
+   },
+   "piece": 11
+  },
+  {
+   "of": "beech",
+   "at": [-3,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 28,
+    "move": [0,0.12,0]
+   },
+   "piece": 11
+  },
+  {
+   "of": "beech",
+   "at": [-3,76,3.6],
    "rod": [0.2,11],
    "axis": "y",
    "motion": {
     "channel": 28,
-    "pivot": [-2.8,76,3.6],
+    "pivot": [-3,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 9
+   "piece": 11
   },
   {
    "of": "hammerFelt",
-   "at": [-2.8,87,3.6],
+   "at": [-3,87,3.6],
    "size": [1.1,2,1.4],
    "motion": {
     "channel": 28,
-    "pivot": [-2.8,76,3.6],
+    "pivot": [-3,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 9
+   "piece": 11
   },
   {
    "of": "springSteel",
-   "at": [-2.8,72,0],
+   "at": [-3,72,0],
    "rod": [0.05,609.6],
    "axis": "y",
    "motion": {
     "channel": 28,
     "move": [0,0,-0.06]
    },
-   "piece": 9
+   "piece": 11
   },
   {
    "of": "ivorySubstitute",
-   "at": [-1.2,73,13.5],
+   "at": [-1.28571,73,13.5],
    "size": [2.3,1.2,15],
    "motion": {
     "channel": 29,
-    "pivot": [-1.2,73,6],
+    "pivot": [-1.28571,73,6],
     "roll": 0.06
    },
-   "piece": 9
+   "piece": 11
   },
   {
    "of": "beech",
-   "at": [-1.4,76,3.6],
+   "at": [-1.39286,73,4.8],
+   "size": [0.91429,0.6,2.5],
+   "motion": {
+    "channel": 29,
+    "pivot": [-1.28571,73,6],
+    "roll": 0.06
+   },
+   "piece": 11
+  },
+  {
+   "of": "beech",
+   "at": [-1.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 29,
+    "move": [0,0.12,0]
+   },
+   "piece": 11
+  },
+  {
+   "of": "beech",
+   "at": [-1.5,76,3.6],
    "rod": [0.2,11],
    "axis": "y",
    "motion": {
     "channel": 29,
-    "pivot": [-1.4,76,3.6],
+    "pivot": [-1.5,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 9
+   "piece": 11
   },
   {
    "of": "hammerFelt",
-   "at": [-1.4,87,3.6],
+   "at": [-1.5,87,3.6],
    "size": [1.1,2,1.4],
    "motion": {
     "channel": 29,
-    "pivot": [-1.4,76,3.6],
+    "pivot": [-1.5,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 9
+   "piece": 11
   },
   {
    "of": "springSteel",
-   "at": [-1.4,72,0],
+   "at": [-1.5,72,0],
    "rod": [0.05,609.6],
    "axis": "y",
    "motion": {
     "channel": 29,
     "move": [0,0,-0.06]
    },
-   "piece": 9
+   "piece": 11
   },
   {
    "of": "ebony",
@@ -1392,7 +2064,29 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
     "pivot": [0,73,6],
     "roll": 0.06
    },
-   "piece": 10
+   "piece": 12
+  },
+  {
+   "of": "beech",
+   "at": [0,73,4.8],
+   "size": [0.7,0.6,2.5],
+   "motion": {
+    "channel": 30,
+    "pivot": [0,73,6],
+    "roll": 0.06
+   },
+   "piece": 12
+  },
+  {
+   "of": "beech",
+   "at": [0,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 30,
+    "move": [0,0.12,0]
+   },
+   "piece": 12
   },
   {
    "of": "beech",
@@ -1404,7 +2098,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
     "pivot": [0,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "hammerFelt",
@@ -1415,7 +2109,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
     "pivot": [0,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "springSteel",
@@ -1426,648 +2120,911 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
     "channel": 30,
     "move": [0,0,-0.06]
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "ivorySubstitute",
-   "at": [1.2,73,13.5],
+   "at": [1.28571,73,13.5],
    "size": [2.3,1.2,15],
    "motion": {
     "channel": 31,
-    "pivot": [1.2,73,6],
+    "pivot": [1.28571,73,6],
     "roll": 0.06
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "beech",
-   "at": [1.4,76,3.6],
+   "at": [1.39286,73,4.8],
+   "size": [0.91429,0.6,2.5],
+   "motion": {
+    "channel": 31,
+    "pivot": [1.28571,73,6],
+    "roll": 0.06
+   },
+   "piece": 12
+  },
+  {
+   "of": "beech",
+   "at": [1.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 31,
+    "move": [0,0.12,0]
+   },
+   "piece": 12
+  },
+  {
+   "of": "beech",
+   "at": [1.5,76,3.6],
    "rod": [0.2,11],
    "axis": "y",
    "motion": {
     "channel": 31,
-    "pivot": [1.4,76,3.6],
+    "pivot": [1.5,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "hammerFelt",
-   "at": [1.4,87,3.6],
+   "at": [1.5,87,3.6],
    "size": [1.1,2,1.4],
    "motion": {
     "channel": 31,
-    "pivot": [1.4,76,3.6],
+    "pivot": [1.5,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "springSteel",
-   "at": [1.4,72,0],
+   "at": [1.5,72,0],
    "rod": [0.05,609.6],
    "axis": "y",
    "motion": {
     "channel": 31,
     "move": [0,0,-0.06]
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "ebony",
-   "at": [2.4,74.6,10.65],
+   "at": [2.57143,74.6,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 32,
-    "pivot": [2.4,73,6],
+    "pivot": [2.57143,73,6],
     "roll": 0.06
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "beech",
-   "at": [2.8,76,3.6],
+   "at": [2.78571,73,4.8],
+   "size": [1.12857,0.6,2.5],
+   "motion": {
+    "channel": 32,
+    "pivot": [2.57143,73,6],
+    "roll": 0.06
+   },
+   "piece": 12
+  },
+  {
+   "of": "beech",
+   "at": [3,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 32,
+    "move": [0,0.12,0]
+   },
+   "piece": 12
+  },
+  {
+   "of": "beech",
+   "at": [3,76,3.6],
    "rod": [0.2,11],
    "axis": "y",
    "motion": {
     "channel": 32,
-    "pivot": [2.8,76,3.6],
+    "pivot": [3,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "hammerFelt",
-   "at": [2.8,87,3.6],
+   "at": [3,87,3.6],
    "size": [1.1,2,1.4],
    "motion": {
     "channel": 32,
-    "pivot": [2.8,76,3.6],
+    "pivot": [3,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "springSteel",
-   "at": [2.8,72,0],
+   "at": [3,72,0],
    "rod": [0.05,609.6],
    "axis": "y",
    "motion": {
     "channel": 32,
     "move": [0,0,-0.06]
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "ivorySubstitute",
-   "at": [3.6,73,13.5],
+   "at": [3.85714,73,13.5],
    "size": [2.3,1.2,15],
    "motion": {
     "channel": 33,
-    "pivot": [3.6,73,6],
+    "pivot": [3.85714,73,6],
     "roll": 0.06
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "beech",
-   "at": [4.2,76,3.6],
+   "at": [4.17857,73,4.8],
+   "size": [1.34286,0.6,2.5],
+   "motion": {
+    "channel": 33,
+    "pivot": [3.85714,73,6],
+    "roll": 0.06
+   },
+   "piece": 12
+  },
+  {
+   "of": "beech",
+   "at": [4.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 33,
+    "move": [0,0.12,0]
+   },
+   "piece": 12
+  },
+  {
+   "of": "beech",
+   "at": [4.5,76,3.6],
    "rod": [0.2,11],
    "axis": "y",
    "motion": {
     "channel": 33,
-    "pivot": [4.2,76,3.6],
+    "pivot": [4.5,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "hammerFelt",
-   "at": [4.2,87,3.6],
+   "at": [4.5,87,3.6],
    "size": [1.1,2,1.4],
    "motion": {
     "channel": 33,
-    "pivot": [4.2,76,3.6],
+    "pivot": [4.5,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "springSteel",
-   "at": [4.2,72,0],
+   "at": [4.5,72,0],
    "rod": [0.05,609.6],
    "axis": "y",
    "motion": {
     "channel": 33,
     "move": [0,0,-0.06]
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "ebony",
-   "at": [4.8,74.6,10.65],
+   "at": [5.14286,74.6,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 34,
-    "pivot": [4.8,73,6],
+    "pivot": [5.14286,73,6],
     "roll": 0.06
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "beech",
-   "at": [5.6,76,3.6],
+   "at": [5.57143,73,4.8],
+   "size": [1.55714,0.6,2.5],
+   "motion": {
+    "channel": 34,
+    "pivot": [5.14286,73,6],
+    "roll": 0.06
+   },
+   "piece": 12
+  },
+  {
+   "of": "beech",
+   "at": [6,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 34,
+    "move": [0,0.12,0]
+   },
+   "piece": 12
+  },
+  {
+   "of": "beech",
+   "at": [6,76,3.6],
    "rod": [0.2,11],
    "axis": "y",
    "motion": {
     "channel": 34,
-    "pivot": [5.6,76,3.6],
+    "pivot": [6,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "hammerFelt",
-   "at": [5.6,87,3.6],
+   "at": [6,87,3.6],
    "size": [1.1,2,1.4],
    "motion": {
     "channel": 34,
-    "pivot": [5.6,76,3.6],
+    "pivot": [6,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "springSteel",
-   "at": [5.6,72,0],
+   "at": [6,72,0],
    "rod": [0.05,609.6],
    "axis": "y",
    "motion": {
     "channel": 34,
     "move": [0,0,-0.06]
    },
-   "piece": 10
+   "piece": 12
   },
   {
    "of": "ivorySubstitute",
-   "at": [6,73,13.5],
+   "at": [6.42857,73,13.5],
    "size": [2.3,1.2,15],
    "motion": {
     "channel": 35,
-    "pivot": [6,73,6],
-    "roll": 0.06
-   },
-   "piece": 11
-  },
-  {
-   "of": "beech",
-   "at": [7,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 35,
-    "pivot": [7,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 11
-  },
-  {
-   "of": "hammerFelt",
-   "at": [7,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 35,
-    "pivot": [7,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 11
-  },
-  {
-   "of": "springSteel",
-   "at": [7,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 35,
-    "move": [0,0,-0.06]
-   },
-   "piece": 11
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [8.4,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 36,
-    "pivot": [8.4,73,6],
-    "roll": 0.06
-   },
-   "piece": 11
-  },
-  {
-   "of": "beech",
-   "at": [8.4,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 36,
-    "pivot": [8.4,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 11
-  },
-  {
-   "of": "hammerFelt",
-   "at": [8.4,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 36,
-    "pivot": [8.4,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 11
-  },
-  {
-   "of": "springSteel",
-   "at": [8.4,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 36,
-    "move": [0,0,-0.06]
-   },
-   "piece": 11
-  },
-  {
-   "of": "ebony",
-   "at": [9.6,74.6,10.65],
-   "size": [1.196,1.2,9.3],
-   "motion": {
-    "channel": 37,
-    "pivot": [9.6,73,6],
-    "roll": 0.06
-   },
-   "piece": 11
-  },
-  {
-   "of": "beech",
-   "at": [9.8,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 37,
-    "pivot": [9.8,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 11
-  },
-  {
-   "of": "hammerFelt",
-   "at": [9.8,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 37,
-    "pivot": [9.8,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 11
-  },
-  {
-   "of": "springSteel",
-   "at": [9.8,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 37,
-    "move": [0,0,-0.06]
-   },
-   "piece": 11
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [10.8,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 38,
-    "pivot": [10.8,73,6],
-    "roll": 0.06
-   },
-   "piece": 11
-  },
-  {
-   "of": "beech",
-   "at": [11.2,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 38,
-    "pivot": [11.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 11
-  },
-  {
-   "of": "hammerFelt",
-   "at": [11.2,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 38,
-    "pivot": [11.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 11
-  },
-  {
-   "of": "springSteel",
-   "at": [11.2,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 38,
-    "move": [0,0,-0.06]
-   },
-   "piece": 11
-  },
-  {
-   "of": "ebony",
-   "at": [12,74.6,10.65],
-   "size": [1.196,1.2,9.3],
-   "motion": {
-    "channel": 39,
-    "pivot": [12,73,6],
-    "roll": 0.06
-   },
-   "piece": 11
-  },
-  {
-   "of": "beech",
-   "at": [12.6,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 39,
-    "pivot": [12.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 11
-  },
-  {
-   "of": "hammerFelt",
-   "at": [12.6,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 39,
-    "pivot": [12.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 11
-  },
-  {
-   "of": "springSteel",
-   "at": [12.6,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 39,
-    "move": [0,0,-0.06]
-   },
-   "piece": 11
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [13.2,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 40,
-    "pivot": [13.2,73,6],
-    "roll": 0.06
-   },
-   "piece": 12
-  },
-  {
-   "of": "beech",
-   "at": [14,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 40,
-    "pivot": [14,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 12
-  },
-  {
-   "of": "hammerFelt",
-   "at": [14,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 40,
-    "pivot": [14,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 12
-  },
-  {
-   "of": "springSteel",
-   "at": [14,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 40,
-    "move": [0,0,-0.06]
-   },
-   "piece": 12
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [15.6,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 41,
-    "pivot": [15.6,73,6],
-    "roll": 0.06
-   },
-   "piece": 12
-  },
-  {
-   "of": "beech",
-   "at": [15.4,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 41,
-    "pivot": [15.4,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 12
-  },
-  {
-   "of": "hammerFelt",
-   "at": [15.4,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 41,
-    "pivot": [15.4,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 12
-  },
-  {
-   "of": "springSteel",
-   "at": [15.4,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 41,
-    "move": [0,0,-0.06]
-   },
-   "piece": 12
-  },
-  {
-   "of": "ebony",
-   "at": [16.8,74.6,10.65],
-   "size": [1.196,1.2,9.3],
-   "motion": {
-    "channel": 42,
-    "pivot": [16.8,73,6],
-    "roll": 0.06
-   },
-   "piece": 12
-  },
-  {
-   "of": "beech",
-   "at": [16.8,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 42,
-    "pivot": [16.8,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 12
-  },
-  {
-   "of": "hammerFelt",
-   "at": [16.8,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 42,
-    "pivot": [16.8,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 12
-  },
-  {
-   "of": "springSteel",
-   "at": [16.8,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 42,
-    "move": [0,0,-0.06]
-   },
-   "piece": 12
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [18,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 43,
-    "pivot": [18,73,6],
-    "roll": 0.06
-   },
-   "piece": 12
-  },
-  {
-   "of": "beech",
-   "at": [18.2,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 43,
-    "pivot": [18.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 12
-  },
-  {
-   "of": "hammerFelt",
-   "at": [18.2,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 43,
-    "pivot": [18.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 12
-  },
-  {
-   "of": "springSteel",
-   "at": [18.2,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 43,
-    "move": [0,0,-0.06]
-   },
-   "piece": 12
-  },
-  {
-   "of": "ebony",
-   "at": [19.2,74.6,10.65],
-   "size": [1.196,1.2,9.3],
-   "motion": {
-    "channel": 44,
-    "pivot": [19.2,73,6],
-    "roll": 0.06
-   },
-   "piece": 12
-  },
-  {
-   "of": "beech",
-   "at": [19.6,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 44,
-    "pivot": [19.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 12
-  },
-  {
-   "of": "hammerFelt",
-   "at": [19.6,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 44,
-    "pivot": [19.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 12
-  },
-  {
-   "of": "springSteel",
-   "at": [19.6,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 44,
-    "move": [0,0,-0.06]
-   },
-   "piece": 12
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [20.4,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 45,
-    "pivot": [20.4,73,6],
+    "pivot": [6.42857,73,6],
     "roll": 0.06
    },
    "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [6.96429,73,4.8],
+   "size": [1.77143,0.6,2.5],
+   "motion": {
+    "channel": 35,
+    "pivot": [6.42857,73,6],
+    "roll": 0.06
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [7.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 35,
+    "move": [0,0.12,0]
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [7.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 35,
+    "pivot": [7.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "hammerFelt",
+   "at": [7.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 35,
+    "pivot": [7.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "springSteel",
+   "at": [7.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 35,
+    "move": [0,0,-0.06]
+   },
+   "piece": 13
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [9,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 36,
+    "pivot": [9,73,6],
+    "roll": 0.06
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [9,73,4.8],
+   "size": [0.7,0.6,2.5],
+   "motion": {
+    "channel": 36,
+    "pivot": [9,73,6],
+    "roll": 0.06
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [9,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 36,
+    "move": [0,0.12,0]
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [9,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 36,
+    "pivot": [9,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "hammerFelt",
+   "at": [9,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 36,
+    "pivot": [9,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "springSteel",
+   "at": [9,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 36,
+    "move": [0,0,-0.06]
+   },
+   "piece": 13
+  },
+  {
+   "of": "ebony",
+   "at": [10.28571,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 37,
+    "pivot": [10.28571,73,6],
+    "roll": 0.06
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [10.39286,73,4.8],
+   "size": [0.91429,0.6,2.5],
+   "motion": {
+    "channel": 37,
+    "pivot": [10.28571,73,6],
+    "roll": 0.06
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [10.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 37,
+    "move": [0,0.12,0]
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [10.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 37,
+    "pivot": [10.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "hammerFelt",
+   "at": [10.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 37,
+    "pivot": [10.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "springSteel",
+   "at": [10.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 37,
+    "move": [0,0,-0.06]
+   },
+   "piece": 13
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [11.57143,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 38,
+    "pivot": [11.57143,73,6],
+    "roll": 0.06
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [11.78571,73,4.8],
+   "size": [1.12857,0.6,2.5],
+   "motion": {
+    "channel": 38,
+    "pivot": [11.57143,73,6],
+    "roll": 0.06
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [12,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 38,
+    "move": [0,0.12,0]
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [12,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 38,
+    "pivot": [12,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "hammerFelt",
+   "at": [12,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 38,
+    "pivot": [12,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "springSteel",
+   "at": [12,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 38,
+    "move": [0,0,-0.06]
+   },
+   "piece": 13
+  },
+  {
+   "of": "ebony",
+   "at": [12.85714,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 39,
+    "pivot": [12.85714,73,6],
+    "roll": 0.06
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [13.17857,73,4.8],
+   "size": [1.34286,0.6,2.5],
+   "motion": {
+    "channel": 39,
+    "pivot": [12.85714,73,6],
+    "roll": 0.06
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [13.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 39,
+    "move": [0,0.12,0]
+   },
+   "piece": 13
+  },
+  {
+   "of": "beech",
+   "at": [13.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 39,
+    "pivot": [13.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "hammerFelt",
+   "at": [13.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 39,
+    "pivot": [13.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 13
+  },
+  {
+   "of": "springSteel",
+   "at": [13.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 39,
+    "move": [0,0,-0.06]
+   },
+   "piece": 13
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [14.14286,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 40,
+    "pivot": [14.14286,73,6],
+    "roll": 0.06
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [14.57143,73,4.8],
+   "size": [1.55714,0.6,2.5],
+   "motion": {
+    "channel": 40,
+    "pivot": [14.14286,73,6],
+    "roll": 0.06
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [15,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 40,
+    "move": [0,0.12,0]
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [15,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 40,
+    "pivot": [15,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "hammerFelt",
+   "at": [15,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 40,
+    "pivot": [15,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "springSteel",
+   "at": [15,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 40,
+    "move": [0,0,-0.06]
+   },
+   "piece": 14
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [16.71429,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 41,
+    "pivot": [16.71429,73,6],
+    "roll": 0.06
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [16.60714,73,4.8],
+   "size": [0.91429,0.6,2.5],
+   "motion": {
+    "channel": 41,
+    "pivot": [16.71429,73,6],
+    "roll": 0.06
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [16.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 41,
+    "move": [0,0.12,0]
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [16.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 41,
+    "pivot": [16.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "hammerFelt",
+   "at": [16.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 41,
+    "pivot": [16.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "springSteel",
+   "at": [16.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 41,
+    "move": [0,0,-0.06]
+   },
+   "piece": 14
+  },
+  {
+   "of": "ebony",
+   "at": [18,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 42,
+    "pivot": [18,73,6],
+    "roll": 0.06
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [18,73,4.8],
+   "size": [0.7,0.6,2.5],
+   "motion": {
+    "channel": 42,
+    "pivot": [18,73,6],
+    "roll": 0.06
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [18,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 42,
+    "move": [0,0.12,0]
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [18,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 42,
+    "pivot": [18,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "hammerFelt",
+   "at": [18,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 42,
+    "pivot": [18,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "springSteel",
+   "at": [18,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 42,
+    "move": [0,0,-0.06]
+   },
+   "piece": 14
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [19.28571,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 43,
+    "pivot": [19.28571,73,6],
+    "roll": 0.06
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [19.39286,73,4.8],
+   "size": [0.91429,0.6,2.5],
+   "motion": {
+    "channel": 43,
+    "pivot": [19.28571,73,6],
+    "roll": 0.06
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [19.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 43,
+    "move": [0,0.12,0]
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [19.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 43,
+    "pivot": [19.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "hammerFelt",
+   "at": [19.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 43,
+    "pivot": [19.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 14
+  },
+  {
+   "of": "springSteel",
+   "at": [19.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 43,
+    "move": [0,0,-0.06]
+   },
+   "piece": 14
+  },
+  {
+   "of": "ebony",
+   "at": [20.57143,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 44,
+    "pivot": [20.57143,73,6],
+    "roll": 0.06
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [20.78571,73,4.8],
+   "size": [1.12857,0.6,2.5],
+   "motion": {
+    "channel": 44,
+    "pivot": [20.57143,73,6],
+    "roll": 0.06
+   },
+   "piece": 14
+  },
+  {
+   "of": "beech",
+   "at": [21,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 44,
+    "move": [0,0.12,0]
+   },
+   "piece": 14
   },
   {
    "of": "beech",
@@ -2075,22 +3032,22 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "rod": [0.2,11],
    "axis": "y",
    "motion": {
-    "channel": 45,
+    "channel": 44,
     "pivot": [21,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 13
+   "piece": 14
   },
   {
    "of": "hammerFelt",
    "at": [21,87,3.6],
    "size": [1.1,2,1.4],
    "motion": {
-    "channel": 45,
+    "channel": 44,
     "pivot": [21,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 13
+   "piece": 14
   },
   {
    "of": "springSteel",
@@ -2098,651 +3055,914 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "rod": [0.05,609.6],
    "axis": "y",
    "motion": {
+    "channel": 44,
+    "move": [0,0,-0.06]
+   },
+   "piece": 14
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [21.85714,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 45,
+    "pivot": [21.85714,73,6],
+    "roll": 0.06
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [22.17857,73,4.8],
+   "size": [1.34286,0.6,2.5],
+   "motion": {
+    "channel": 45,
+    "pivot": [21.85714,73,6],
+    "roll": 0.06
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [22.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 45,
+    "move": [0,0.12,0]
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [22.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 45,
+    "pivot": [22.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "hammerFelt",
+   "at": [22.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 45,
+    "pivot": [22.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "springSteel",
+   "at": [22.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
     "channel": 45,
     "move": [0,0,-0.06]
    },
-   "piece": 13
+   "piece": 15
   },
   {
    "of": "ebony",
-   "at": [21.6,74.6,10.65],
+   "at": [23.14286,74.6,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 46,
-    "pivot": [21.6,73,6],
-    "roll": 0.06
-   },
-   "piece": 13
-  },
-  {
-   "of": "beech",
-   "at": [22.4,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 46,
-    "pivot": [22.4,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 13
-  },
-  {
-   "of": "hammerFelt",
-   "at": [22.4,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 46,
-    "pivot": [22.4,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 13
-  },
-  {
-   "of": "springSteel",
-   "at": [22.4,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 46,
-    "move": [0,0,-0.06]
-   },
-   "piece": 13
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [22.8,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 47,
-    "pivot": [22.8,73,6],
-    "roll": 0.06
-   },
-   "piece": 13
-  },
-  {
-   "of": "beech",
-   "at": [23.8,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 47,
-    "pivot": [23.8,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 13
-  },
-  {
-   "of": "hammerFelt",
-   "at": [23.8,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 47,
-    "pivot": [23.8,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 13
-  },
-  {
-   "of": "springSteel",
-   "at": [23.8,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 47,
-    "move": [0,0,-0.06]
-   },
-   "piece": 13
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [25.2,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 48,
-    "pivot": [25.2,73,6],
-    "roll": 0.06
-   },
-   "piece": 13
-  },
-  {
-   "of": "beech",
-   "at": [25.2,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 48,
-    "pivot": [25.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 13
-  },
-  {
-   "of": "hammerFelt",
-   "at": [25.2,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 48,
-    "pivot": [25.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 13
-  },
-  {
-   "of": "springSteel",
-   "at": [25.2,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 48,
-    "move": [0,0,-0.06]
-   },
-   "piece": 13
-  },
-  {
-   "of": "ebony",
-   "at": [26.4,74.6,10.65],
-   "size": [1.196,1.2,9.3],
-   "motion": {
-    "channel": 49,
-    "pivot": [26.4,73,6],
-    "roll": 0.06
-   },
-   "piece": 13
-  },
-  {
-   "of": "beech",
-   "at": [26.6,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 49,
-    "pivot": [26.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 13
-  },
-  {
-   "of": "hammerFelt",
-   "at": [26.6,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 49,
-    "pivot": [26.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 13
-  },
-  {
-   "of": "springSteel",
-   "at": [26.6,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 49,
-    "move": [0,0,-0.06]
-   },
-   "piece": 13
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [27.6,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 50,
-    "pivot": [27.6,73,6],
-    "roll": 0.06
-   },
-   "piece": 14
-  },
-  {
-   "of": "beech",
-   "at": [28,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 50,
-    "pivot": [28,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 14
-  },
-  {
-   "of": "hammerFelt",
-   "at": [28,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 50,
-    "pivot": [28,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 14
-  },
-  {
-   "of": "springSteel",
-   "at": [28,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 50,
-    "move": [0,0,-0.06]
-   },
-   "piece": 14
-  },
-  {
-   "of": "ebony",
-   "at": [28.8,74.6,10.65],
-   "size": [1.196,1.2,9.3],
-   "motion": {
-    "channel": 51,
-    "pivot": [28.8,73,6],
-    "roll": 0.06
-   },
-   "piece": 14
-  },
-  {
-   "of": "beech",
-   "at": [29.4,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 51,
-    "pivot": [29.4,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 14
-  },
-  {
-   "of": "hammerFelt",
-   "at": [29.4,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 51,
-    "pivot": [29.4,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 14
-  },
-  {
-   "of": "springSteel",
-   "at": [29.4,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 51,
-    "move": [0,0,-0.06]
-   },
-   "piece": 14
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [30,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 52,
-    "pivot": [30,73,6],
-    "roll": 0.06
-   },
-   "piece": 14
-  },
-  {
-   "of": "beech",
-   "at": [30.8,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 52,
-    "pivot": [30.8,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 14
-  },
-  {
-   "of": "hammerFelt",
-   "at": [30.8,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 52,
-    "pivot": [30.8,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 14
-  },
-  {
-   "of": "springSteel",
-   "at": [30.8,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 52,
-    "move": [0,0,-0.06]
-   },
-   "piece": 14
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [32.4,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 53,
-    "pivot": [32.4,73,6],
-    "roll": 0.06
-   },
-   "piece": 14
-  },
-  {
-   "of": "beech",
-   "at": [32.2,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 53,
-    "pivot": [32.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 14
-  },
-  {
-   "of": "hammerFelt",
-   "at": [32.2,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 53,
-    "pivot": [32.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 14
-  },
-  {
-   "of": "springSteel",
-   "at": [32.2,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 53,
-    "move": [0,0,-0.06]
-   },
-   "piece": 14
-  },
-  {
-   "of": "ebony",
-   "at": [33.6,74.6,10.65],
-   "size": [1.196,1.2,9.3],
-   "motion": {
-    "channel": 54,
-    "pivot": [33.6,73,6],
-    "roll": 0.06
-   },
-   "piece": 14
-  },
-  {
-   "of": "beech",
-   "at": [33.6,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 54,
-    "pivot": [33.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 14
-  },
-  {
-   "of": "hammerFelt",
-   "at": [33.6,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 54,
-    "pivot": [33.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 14
-  },
-  {
-   "of": "springSteel",
-   "at": [33.6,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 54,
-    "move": [0,0,-0.06]
-   },
-   "piece": 14
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [34.8,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 55,
-    "pivot": [34.8,73,6],
+    "pivot": [23.14286,73,6],
     "roll": 0.06
    },
    "piece": 15
   },
   {
    "of": "beech",
-   "at": [35,76,3.6],
+   "at": [23.57143,73,4.8],
+   "size": [1.55714,0.6,2.5],
+   "motion": {
+    "channel": 46,
+    "pivot": [23.14286,73,6],
+    "roll": 0.06
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [24,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 46,
+    "move": [0,0.12,0]
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [24,76,3.6],
    "rod": [0.2,11],
    "axis": "y",
    "motion": {
-    "channel": 55,
-    "pivot": [35,76,3.6],
+    "channel": 46,
+    "pivot": [24,76,3.6],
     "roll": -0.26679000043998014
    },
    "piece": 15
   },
   {
    "of": "hammerFelt",
-   "at": [35,87,3.6],
+   "at": [24,87,3.6],
    "size": [1.1,2,1.4],
    "motion": {
-    "channel": 55,
-    "pivot": [35,76,3.6],
+    "channel": 46,
+    "pivot": [24,76,3.6],
     "roll": -0.26679000043998014
    },
    "piece": 15
   },
   {
    "of": "springSteel",
-   "at": [35,72,0],
+   "at": [24,72,0],
    "rod": [0.05,609.6],
    "axis": "y",
    "motion": {
-    "channel": 55,
+    "channel": 46,
     "move": [0,0,-0.06]
    },
    "piece": 15
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [24.42857,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 47,
+    "pivot": [24.42857,73,6],
+    "roll": 0.06
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [24.96429,73,4.8],
+   "size": [1.77143,0.6,2.5],
+   "motion": {
+    "channel": 47,
+    "pivot": [24.42857,73,6],
+    "roll": 0.06
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [25.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 47,
+    "move": [0,0.12,0]
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [25.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 47,
+    "pivot": [25.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "hammerFelt",
+   "at": [25.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 47,
+    "pivot": [25.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "springSteel",
+   "at": [25.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 47,
+    "move": [0,0,-0.06]
+   },
+   "piece": 15
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [27,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 48,
+    "pivot": [27,73,6],
+    "roll": 0.06
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [27,73,4.8],
+   "size": [0.7,0.6,2.5],
+   "motion": {
+    "channel": 48,
+    "pivot": [27,73,6],
+    "roll": 0.06
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [27,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 48,
+    "move": [0,0.12,0]
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [27,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 48,
+    "pivot": [27,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "hammerFelt",
+   "at": [27,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 48,
+    "pivot": [27,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "springSteel",
+   "at": [27,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 48,
+    "move": [0,0,-0.06]
+   },
+   "piece": 15
+  },
+  {
+   "of": "ebony",
+   "at": [28.28571,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 49,
+    "pivot": [28.28571,73,6],
+    "roll": 0.06
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [28.39286,73,4.8],
+   "size": [0.91429,0.6,2.5],
+   "motion": {
+    "channel": 49,
+    "pivot": [28.28571,73,6],
+    "roll": 0.06
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [28.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 49,
+    "move": [0,0.12,0]
+   },
+   "piece": 15
+  },
+  {
+   "of": "beech",
+   "at": [28.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 49,
+    "pivot": [28.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "hammerFelt",
+   "at": [28.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 49,
+    "pivot": [28.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 15
+  },
+  {
+   "of": "springSteel",
+   "at": [28.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 49,
+    "move": [0,0,-0.06]
+   },
+   "piece": 15
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [29.57143,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 50,
+    "pivot": [29.57143,73,6],
+    "roll": 0.06
+   },
+   "piece": 16
+  },
+  {
+   "of": "beech",
+   "at": [29.78571,73,4.8],
+   "size": [1.12857,0.6,2.5],
+   "motion": {
+    "channel": 50,
+    "pivot": [29.57143,73,6],
+    "roll": 0.06
+   },
+   "piece": 16
+  },
+  {
+   "of": "beech",
+   "at": [30,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 50,
+    "move": [0,0.12,0]
+   },
+   "piece": 16
+  },
+  {
+   "of": "beech",
+   "at": [30,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 50,
+    "pivot": [30,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 16
+  },
+  {
+   "of": "hammerFelt",
+   "at": [30,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 50,
+    "pivot": [30,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 16
+  },
+  {
+   "of": "springSteel",
+   "at": [30,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 50,
+    "move": [0,0,-0.06]
+   },
+   "piece": 16
+  },
+  {
+   "of": "ebony",
+   "at": [30.85714,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 51,
+    "pivot": [30.85714,73,6],
+    "roll": 0.06
+   },
+   "piece": 16
+  },
+  {
+   "of": "beech",
+   "at": [31.17857,73,4.8],
+   "size": [1.34286,0.6,2.5],
+   "motion": {
+    "channel": 51,
+    "pivot": [30.85714,73,6],
+    "roll": 0.06
+   },
+   "piece": 16
+  },
+  {
+   "of": "beech",
+   "at": [31.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 51,
+    "move": [0,0.12,0]
+   },
+   "piece": 16
+  },
+  {
+   "of": "beech",
+   "at": [31.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 51,
+    "pivot": [31.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 16
+  },
+  {
+   "of": "hammerFelt",
+   "at": [31.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 51,
+    "pivot": [31.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 16
+  },
+  {
+   "of": "springSteel",
+   "at": [31.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 51,
+    "move": [0,0,-0.06]
+   },
+   "piece": 16
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [32.14286,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 52,
+    "pivot": [32.14286,73,6],
+    "roll": 0.06
+   },
+   "piece": 16
+  },
+  {
+   "of": "beech",
+   "at": [32.57143,73,4.8],
+   "size": [1.55714,0.6,2.5],
+   "motion": {
+    "channel": 52,
+    "pivot": [32.14286,73,6],
+    "roll": 0.06
+   },
+   "piece": 16
+  },
+  {
+   "of": "beech",
+   "at": [33,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 52,
+    "move": [0,0.12,0]
+   },
+   "piece": 16
+  },
+  {
+   "of": "beech",
+   "at": [33,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 52,
+    "pivot": [33,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 16
+  },
+  {
+   "of": "hammerFelt",
+   "at": [33,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 52,
+    "pivot": [33,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 16
+  },
+  {
+   "of": "springSteel",
+   "at": [33,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 52,
+    "move": [0,0,-0.06]
+   },
+   "piece": 16
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [34.71429,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 53,
+    "pivot": [34.71429,73,6],
+    "roll": 0.06
+   },
+   "piece": 16
+  },
+  {
+   "of": "beech",
+   "at": [34.60714,73,4.8],
+   "size": [0.91429,0.6,2.5],
+   "motion": {
+    "channel": 53,
+    "pivot": [34.71429,73,6],
+    "roll": 0.06
+   },
+   "piece": 16
+  },
+  {
+   "of": "beech",
+   "at": [34.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 53,
+    "move": [0,0.12,0]
+   },
+   "piece": 16
+  },
+  {
+   "of": "beech",
+   "at": [34.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 53,
+    "pivot": [34.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 16
+  },
+  {
+   "of": "hammerFelt",
+   "at": [34.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 53,
+    "pivot": [34.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 16
+  },
+  {
+   "of": "springSteel",
+   "at": [34.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 53,
+    "move": [0,0,-0.06]
+   },
+   "piece": 16
   },
   {
    "of": "ebony",
    "at": [36,74.6,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
-    "channel": 56,
+    "channel": 54,
     "pivot": [36,73,6],
     "roll": 0.06
    },
-   "piece": 15
+   "piece": 16
   },
   {
    "of": "beech",
-   "at": [36.4,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
+   "at": [36,73,4.8],
+   "size": [0.7,0.6,2.5],
    "motion": {
-    "channel": 56,
-    "pivot": [36.4,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 15
-  },
-  {
-   "of": "hammerFelt",
-   "at": [36.4,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 56,
-    "pivot": [36.4,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 15
-  },
-  {
-   "of": "springSteel",
-   "at": [36.4,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 56,
-    "move": [0,0,-0.06]
-   },
-   "piece": 15
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [37.2,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 57,
-    "pivot": [37.2,73,6],
-    "roll": 0.06
-   },
-   "piece": 15
-  },
-  {
-   "of": "beech",
-   "at": [37.8,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 57,
-    "pivot": [37.8,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 15
-  },
-  {
-   "of": "hammerFelt",
-   "at": [37.8,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 57,
-    "pivot": [37.8,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 15
-  },
-  {
-   "of": "springSteel",
-   "at": [37.8,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 57,
-    "move": [0,0,-0.06]
-   },
-   "piece": 15
-  },
-  {
-   "of": "ebony",
-   "at": [38.4,74.6,10.65],
-   "size": [1.196,1.2,9.3],
-   "motion": {
-    "channel": 58,
-    "pivot": [38.4,73,6],
-    "roll": 0.06
-   },
-   "piece": 15
-  },
-  {
-   "of": "beech",
-   "at": [39.2,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 58,
-    "pivot": [39.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 15
-  },
-  {
-   "of": "hammerFelt",
-   "at": [39.2,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 58,
-    "pivot": [39.2,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 15
-  },
-  {
-   "of": "springSteel",
-   "at": [39.2,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 58,
-    "move": [0,0,-0.06]
-   },
-   "piece": 15
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [39.6,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 59,
-    "pivot": [39.6,73,6],
-    "roll": 0.06
-   },
-   "piece": 15
-  },
-  {
-   "of": "beech",
-   "at": [40.6,76,3.6],
-   "rod": [0.2,11],
-   "axis": "y",
-   "motion": {
-    "channel": 59,
-    "pivot": [40.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 15
-  },
-  {
-   "of": "hammerFelt",
-   "at": [40.6,87,3.6],
-   "size": [1.1,2,1.4],
-   "motion": {
-    "channel": 59,
-    "pivot": [40.6,76,3.6],
-    "roll": -0.26679000043998014
-   },
-   "piece": 15
-  },
-  {
-   "of": "springSteel",
-   "at": [40.6,72,0],
-   "rod": [0.05,609.6],
-   "axis": "y",
-   "motion": {
-    "channel": 59,
-    "move": [0,0,-0.06]
-   },
-   "piece": 15
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [42,73,13.5],
-   "size": [2.3,1.2,15],
-   "motion": {
-    "channel": 60,
-    "pivot": [42,73,6],
+    "channel": 54,
+    "pivot": [36,73,6],
     "roll": 0.06
    },
    "piece": 16
+  },
+  {
+   "of": "beech",
+   "at": [36,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 54,
+    "move": [0,0.12,0]
+   },
+   "piece": 16
+  },
+  {
+   "of": "beech",
+   "at": [36,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 54,
+    "pivot": [36,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 16
+  },
+  {
+   "of": "hammerFelt",
+   "at": [36,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 54,
+    "pivot": [36,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 16
+  },
+  {
+   "of": "springSteel",
+   "at": [36,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 54,
+    "move": [0,0,-0.06]
+   },
+   "piece": 16
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [37.28571,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 55,
+    "pivot": [37.28571,73,6],
+    "roll": 0.06
+   },
+   "piece": 17
+  },
+  {
+   "of": "beech",
+   "at": [37.39286,73,4.8],
+   "size": [0.91429,0.6,2.5],
+   "motion": {
+    "channel": 55,
+    "pivot": [37.28571,73,6],
+    "roll": 0.06
+   },
+   "piece": 17
+  },
+  {
+   "of": "beech",
+   "at": [37.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 55,
+    "move": [0,0.12,0]
+   },
+   "piece": 17
+  },
+  {
+   "of": "beech",
+   "at": [37.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 55,
+    "pivot": [37.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 17
+  },
+  {
+   "of": "hammerFelt",
+   "at": [37.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 55,
+    "pivot": [37.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 17
+  },
+  {
+   "of": "springSteel",
+   "at": [37.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 55,
+    "move": [0,0,-0.06]
+   },
+   "piece": 17
+  },
+  {
+   "of": "ebony",
+   "at": [38.57143,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 56,
+    "pivot": [38.57143,73,6],
+    "roll": 0.06
+   },
+   "piece": 17
+  },
+  {
+   "of": "beech",
+   "at": [38.78571,73,4.8],
+   "size": [1.12857,0.6,2.5],
+   "motion": {
+    "channel": 56,
+    "pivot": [38.57143,73,6],
+    "roll": 0.06
+   },
+   "piece": 17
+  },
+  {
+   "of": "beech",
+   "at": [39,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 56,
+    "move": [0,0.12,0]
+   },
+   "piece": 17
+  },
+  {
+   "of": "beech",
+   "at": [39,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 56,
+    "pivot": [39,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 17
+  },
+  {
+   "of": "hammerFelt",
+   "at": [39,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 56,
+    "pivot": [39,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 17
+  },
+  {
+   "of": "springSteel",
+   "at": [39,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 56,
+    "move": [0,0,-0.06]
+   },
+   "piece": 17
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [39.85714,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 57,
+    "pivot": [39.85714,73,6],
+    "roll": 0.06
+   },
+   "piece": 17
+  },
+  {
+   "of": "beech",
+   "at": [40.17857,73,4.8],
+   "size": [1.34286,0.6,2.5],
+   "motion": {
+    "channel": 57,
+    "pivot": [39.85714,73,6],
+    "roll": 0.06
+   },
+   "piece": 17
+  },
+  {
+   "of": "beech",
+   "at": [40.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 57,
+    "move": [0,0.12,0]
+   },
+   "piece": 17
+  },
+  {
+   "of": "beech",
+   "at": [40.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 57,
+    "pivot": [40.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 17
+  },
+  {
+   "of": "hammerFelt",
+   "at": [40.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 57,
+    "pivot": [40.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 17
+  },
+  {
+   "of": "springSteel",
+   "at": [40.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 57,
+    "move": [0,0,-0.06]
+   },
+   "piece": 17
+  },
+  {
+   "of": "ebony",
+   "at": [41.14286,74.6,10.65],
+   "size": [1.196,1.2,9.3],
+   "motion": {
+    "channel": 58,
+    "pivot": [41.14286,73,6],
+    "roll": 0.06
+   },
+   "piece": 17
+  },
+  {
+   "of": "beech",
+   "at": [41.57143,73,4.8],
+   "size": [1.55714,0.6,2.5],
+   "motion": {
+    "channel": 58,
+    "pivot": [41.14286,73,6],
+    "roll": 0.06
+   },
+   "piece": 17
+  },
+  {
+   "of": "beech",
+   "at": [42,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 58,
+    "move": [0,0.12,0]
+   },
+   "piece": 17
   },
   {
    "of": "beech",
@@ -2750,22 +3970,22 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "rod": [0.2,11],
    "axis": "y",
    "motion": {
-    "channel": 60,
+    "channel": 58,
     "pivot": [42,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 16
+   "piece": 17
   },
   {
    "of": "hammerFelt",
    "at": [42,87,3.6],
    "size": [1.1,2,1.4],
    "motion": {
-    "channel": 60,
+    "channel": 58,
     "pivot": [42,76,3.6],
     "roll": -0.26679000043998014
    },
-   "piece": 16
+   "piece": 17
   },
   {
    "of": "springSteel",
@@ -2773,10 +3993,144 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "rod": [0.05,609.6],
    "axis": "y",
    "motion": {
+    "channel": 58,
+    "move": [0,0,-0.06]
+   },
+   "piece": 17
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [42.42857,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 59,
+    "pivot": [42.42857,73,6],
+    "roll": 0.06
+   },
+   "piece": 17
+  },
+  {
+   "of": "beech",
+   "at": [42.96429,73,4.8],
+   "size": [1.77143,0.6,2.5],
+   "motion": {
+    "channel": 59,
+    "pivot": [42.42857,73,6],
+    "roll": 0.06
+   },
+   "piece": 17
+  },
+  {
+   "of": "beech",
+   "at": [43.5,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 59,
+    "move": [0,0.12,0]
+   },
+   "piece": 17
+  },
+  {
+   "of": "beech",
+   "at": [43.5,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 59,
+    "pivot": [43.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 17
+  },
+  {
+   "of": "hammerFelt",
+   "at": [43.5,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 59,
+    "pivot": [43.5,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 17
+  },
+  {
+   "of": "springSteel",
+   "at": [43.5,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
+    "channel": 59,
+    "move": [0,0,-0.06]
+   },
+   "piece": 17
+  },
+  {
+   "of": "ivorySubstitute",
+   "at": [45,73,13.5],
+   "size": [2.3,1.2,15],
+   "motion": {
+    "channel": 60,
+    "pivot": [45,73,6],
+    "roll": 0.06
+   },
+   "piece": 18
+  },
+  {
+   "of": "beech",
+   "at": [45,73,4.8],
+   "size": [0.7,0.6,2.5],
+   "motion": {
+    "channel": 60,
+    "pivot": [45,73,6],
+    "roll": 0.06
+   },
+   "piece": 18
+  },
+  {
+   "of": "beech",
+   "at": [45,73,3.6],
+   "rod": [0.2,2.4],
+   "axis": "y",
+   "motion": {
+    "channel": 60,
+    "move": [0,0.12,0]
+   },
+   "piece": 18
+  },
+  {
+   "of": "beech",
+   "at": [45,76,3.6],
+   "rod": [0.2,11],
+   "axis": "y",
+   "motion": {
+    "channel": 60,
+    "pivot": [45,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 18
+  },
+  {
+   "of": "hammerFelt",
+   "at": [45,87,3.6],
+   "size": [1.1,2,1.4],
+   "motion": {
+    "channel": 60,
+    "pivot": [45,76,3.6],
+    "roll": -0.26679000043998014
+   },
+   "piece": 18
+  },
+  {
+   "of": "springSteel",
+   "at": [45,72,0],
+   "rod": [0.05,609.6],
+   "axis": "y",
+   "motion": {
     "channel": 60,
     "move": [0,0,-0.06]
    },
-   "piece": 16
+   "piece": 18
   }
  ],
  "motions": {},
@@ -3089,67 +4443,67 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   }
  },
  "outlets": [
+  [-45,72,0],
+  [-43.5,72,0],
   [-42,72,0],
-  [-40.6,72,0],
-  [-39.2,72,0],
-  [-37.8,72,0],
-  [-36.4,72,0],
-  [-35,72,0],
-  [-33.6,72,0],
-  [-32.2,72,0],
-  [-30.8,72,0],
-  [-29.4,72,0],
-  [-28,72,0],
-  [-26.6,72,0],
-  [-25.2,72,0],
-  [-23.8,72,0],
-  [-22.4,72,0],
+  [-40.5,72,0],
+  [-39,72,0],
+  [-37.5,72,0],
+  [-36,72,0],
+  [-34.5,72,0],
+  [-33,72,0],
+  [-31.5,72,0],
+  [-30,72,0],
+  [-28.5,72,0],
+  [-27,72,0],
+  [-25.5,72,0],
+  [-24,72,0],
+  [-22.5,72,0],
   [-21,72,0],
-  [-19.6,72,0],
-  [-18.2,72,0],
-  [-16.8,72,0],
-  [-15.4,72,0],
-  [-14,72,0],
-  [-12.6,72,0],
-  [-11.2,72,0],
-  [-9.8,72,0],
-  [-8.4,72,0],
-  [-7,72,0],
-  [-5.6,72,0],
-  [-4.2,72,0],
-  [-2.8,72,0],
-  [-1.4,72,0],
+  [-19.5,72,0],
+  [-18,72,0],
+  [-16.5,72,0],
+  [-15,72,0],
+  [-13.5,72,0],
+  [-12,72,0],
+  [-10.5,72,0],
+  [-9,72,0],
+  [-7.5,72,0],
+  [-6,72,0],
+  [-4.5,72,0],
+  [-3,72,0],
+  [-1.5,72,0],
   [0,72,0],
-  [1.4,72,0],
-  [2.8,72,0],
-  [4.2,72,0],
-  [5.6,72,0],
-  [7,72,0],
-  [8.4,72,0],
-  [9.8,72,0],
-  [11.2,72,0],
-  [12.6,72,0],
-  [14,72,0],
-  [15.4,72,0],
-  [16.8,72,0],
-  [18.2,72,0],
-  [19.6,72,0],
+  [1.5,72,0],
+  [3,72,0],
+  [4.5,72,0],
+  [6,72,0],
+  [7.5,72,0],
+  [9,72,0],
+  [10.5,72,0],
+  [12,72,0],
+  [13.5,72,0],
+  [15,72,0],
+  [16.5,72,0],
+  [18,72,0],
+  [19.5,72,0],
   [21,72,0],
-  [22.4,72,0],
-  [23.8,72,0],
-  [25.2,72,0],
-  [26.6,72,0],
-  [28,72,0],
-  [29.4,72,0],
-  [30.8,72,0],
-  [32.2,72,0],
-  [33.6,72,0],
-  [35,72,0],
-  [36.4,72,0],
-  [37.8,72,0],
-  [39.2,72,0],
-  [40.6,72,0],
-  [42,72,0]
+  [22.5,72,0],
+  [24,72,0],
+  [25.5,72,0],
+  [27,72,0],
+  [28.5,72,0],
+  [30,72,0],
+  [31.5,72,0],
+  [33,72,0],
+  [34.5,72,0],
+  [36,72,0],
+  [37.5,72,0],
+  [39,72,0],
+  [40.5,72,0],
+  [42,72,0],
+  [43.5,72,0],
+  [45,72,0]
  ],
  "frames": [
   [0,1],

@@ -4,5 +4,5 @@ frame stand after case of=iron width=.904 depth=.392 height=.657 wall=.001
 keyboardmanual manual after case y=.721 z=.064
 bank key keys after manual count=64 length=.145
 bank hammer action after keys count=64 length=.073 radius=.005
-bank bar reeds after action count=64 of=springSteel length=.089 endLength=.017 width=.005 height=.00065
+bank bar reeds after action count=64 of=springSteel length=.089 endLength=.017 width=.005 height=.00065 scale=geometric
 bank keyboardpickup plates after reeds count=64 of=aluminium length=.012 radius=.004 gap=.001

@@ -3,7 +3,7 @@
 // big and small heads, and stroke-routed blue hand strikers.
 import { fitted } from '../../tools/instruments/core.mjs';
 import {
-  profileShell, barrelStations, drumHead, headPitchRatio, drawLacing,
+  profileShell, radiusAtHeight, cradleHeight, barrelStations, drumHead, headPitchRatio, drawLacing,
   shellLoss, hoopLoss, strikeControls, sideBeater, tubeLine
 } from '../../parts/wdrum/helpers.mjs';
 
@@ -33,19 +33,24 @@ export function compile(parts, fit, g, shop) {
   const centerY = stand.height;
 
   // 1. Stationary base: Javanese folding X-cradle stand (plangkan) supporting asymmetric shell
+  const stations = barrelStations(L, rB, belly, rS, 18, 0.32);
   const xFrames = [-L * 0.22, L * 0.22];
   const spreadZ = 0.16;
-  const topY = centerY - 0.04;
+  const topY = centerY-belly-.012;
   const w = stand.wall;
   for (const fx of xFrames) {
+    shop.block(stand.of,[fx,topY-.008,0],[w,.016,spreadZ*1.7]);
     // Crossed wooden X-legs rising from studio floor (y = 0) to cradle the barrel
     tubeLine(shop, stand.of, [[fx, 0.012, -spreadZ], [fx, topY * 0.52, 0], [fx, topY, spreadZ * 0.82]], w * 0.55);
     tubeLine(shop, stand.of, [[fx, 0.012, spreadZ], [fx, topY * 0.52, 0], [fx, topY, -spreadZ * 0.82]], w * 0.55);
     // Rubber floor pads under legs
     for (const sz of [-1, 1]) {
       shop.shaft('rubber', [fx, 0, sz * spreadZ], 0.014, 0.016, 'y');
-      // Soft cloth/rubber cradle tips
-      shop.shaft('rubber', [fx, topY - 0.008, sz * spreadZ * 0.82], 0.014, 0.018, 'y');
+      // Cross rail under a padded saddle
+      const u=fx+L/2;
+      const radius=radiusAtHeight(stations,u);
+      const h=cradleHeight(centerY,radius,.065,.026,0)-topY;
+      shop.block('rubber',[fx,topY+h/2,sz*.065],[.024,h,.026]);
     }
   }
   // Two horizontal stretcher rails joining the two X-frames
@@ -56,7 +61,7 @@ export function compile(parts, fit, g, shop) {
   shop.box(stand.of, [0, (topY + 0.01) / 2, 0], [L * 0.48 + w, topY + 0.01, 2 * (spreadZ + 0.016)]);
 
   // 2. Asymmetric tapered Javanese barrel shell (wide belly at 32%, long taper to small head)
-  const stations = barrelStations(L, rB, belly, rS, 18, 0.32);
+
   profileShell(shop, body.of, [x0, centerY, 0], stations, body.wall, { axis: 'x' });
   shop.box(body.of, [0, centerY, 0], [L, 2 * belly, 2 * belly]);
 

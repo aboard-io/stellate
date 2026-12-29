@@ -1,3 +1,7 @@
+import * as windbow from '../parts/windbow/part.mjs';
+import * as bowedneck from '../parts/bowedneck/part.mjs';
+import { pluckedSupport } from '../parts/plucked/shapes.mjs';
+import { resolve } from 'node:path';
 import { holders, mounted } from '../parts/holder/part.mjs';
 import { bindStrike } from '../parts/stick/part.mjs';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -36,8 +40,9 @@ export function readParts(name, seen = new Set()) {
   return parseParts(read(instruments.get(name)), new Set(seen), name);
 }
 
-function compiler({ family, owner }) {
-  return local.get(owner) ?? families[family];
+const builders = { windbow, bowedneck };
+function compiler({ family, owner, via }) {
+  return local.get(owner) ?? builders[via] ?? families[family];
 }
 
 const fitFile = id => instruments.get(id)?.replace(/[^/]+$/, 'fit.json');
@@ -69,15 +74,18 @@ export function parseParts(text, seen = new Set(), owner) {
     if (type === 'fit') {
       const family = Object.hasOwn(families, id) || local.has(owner) ? id : 'brass';
       const name = id === family ? set.shift() : id;
-      const familySpec = compiler({ family, owner });
+      const { via, ...ref } = fields(set);
+      if (via && !Object.hasOwn(builders,via)) throw Error(line);
+      const familySpec = compiler({ family, owner, via });
       const op = familySpec.patchless || familySpec.models ? null : preset(name)?.ops[0];
       const model = familySpec.patchless ? 0 : familySpec.models?.[name] ?? op?.wave;
-      const ref = fields(set);
       if (!Number.isInteger(model) || !Object.values(ref).every(v => Number.isFinite(v) && v > 0)) throw Error(line);
       // A local compiler may use the same preset with a different part
       // graph. Its private reference cannot calibrate a family sketch.
-      const data = readFit(owner) ?? (local.has(name) && !local.has(owner) ? null : readFit(name));
-      parts[fit] = { ...ref, model, type: op?.type, family, name, owner, data };
+      const stock = instruments.get(name);
+      const custom = local.has(name) || (stock && /\bvia=/.test(read(stock)));
+      const data = readFit(owner) ?? (custom && !via && !local.has(owner) ? null : readFit(name));
+      parts[fit] = { ...ref, model, type: op?.type, family, name, owner, via, data };
       continue;
     }
     if (type === 'holder' && parts[fit]) {
@@ -116,6 +124,8 @@ export function parseParts(text, seen = new Set(), owner) {
     const base = baseOf(type, parts[fit].family), values = fields(set);
     const count = bank ? values.count : 1;
     if (!Number.isInteger(count) || count < 1 || count > 128) throw Error(line);
+    const geometric = bank && values.scale === 'geometric';
+    if (geometric) delete values.scale;
     if (bank) delete values.count;
     const rules = compiler(parts[fit]);
     for (let i = 0; i < count; i++) {
@@ -130,7 +140,9 @@ export function parseParts(text, seen = new Set(), owner) {
       for (const [key, end] of Object.entries(values)) if (bank && /^end[A-Z]/.test(key)) {
         const k = key[3].toLowerCase() + key.slice(4);
         if (!Number.isFinite(p[k]) || !Number.isFinite(end)) throw Error(line);
-        p[k] += (end - p[k]) * i / Math.max(1, count - 1);
+        const t = i / Math.max(1, count - 1);
+        if (geometric && k === 'length') p[k] = t===1 ? end : p[k]*(end/p[k])**t;
+        else p[k] += (end - p[k]) * i / Math.max(1, count - 1);
       }
       validate(p, values, rules, base, line);
       parts[name] = { ...p, type, ...links, ...(bank && { bank: id, index: i, count }) };
@@ -139,7 +151,7 @@ export function parseParts(text, seen = new Set(), owner) {
   for (const p of Object.values(parts)) for (const key of joints)
     if (banks.has(p[key])) p[key] += p.index;
   // An unregistered sketch has no folder. Freeze it before any edits.
-  if (!owner && parts[fit] && !parts[fit].data && compiler(parts[fit]).reference)
+  if (parts[fit] && !parts[fit].data && (!owner || compiler(parts[fit]).inline) && compiler(parts[fit]).reference)
     parts[fit].data = reference(parts);
   return parts;
 }
@@ -200,6 +212,7 @@ export function assemble(parts, ref = parts[fit], room = false) {
   if (rules.reference && !ref.data) throw Error('Run --reference for ' + ref.owner);
   const g = graph(parts);
   const result = rules.compile(parts, ref, g, shop);
+  if (room && !shop.support && ref.family==='guitar') pluckedSupport(shop,parts,g);
   const { extent, grams, draw, solids } = shop;
   if (!solids.length || solids.length > 25 || draw.some(q => q.piece > solids.length - 2))
     throw Error('Check members and the 24 piece limit');
@@ -213,7 +226,9 @@ export function assemble(parts, ref = parts[fit], room = false) {
   const spec = { ...result, source: ref.source, owner: ref.owner, name: ref.name, family: ref.family, grams, spl, draw };
   if (room && !shop.support && ref.holder && !['none','auto'].includes(ref.holder))
     shop.hold(ref.holder);
-  return shop.support ? mounted(spec, shop.boxes, shop.support) : spec;
+  if (shop.support) return mounted(spec,shop.boxes,shop.support);
+  if (room) spec.masses = shop.boxes.map(b=>Math.max(.001,b.grams));
+  return spec;
 }
 
 export function header(name, spec, thing) {
@@ -335,7 +350,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     if (!args.length) throw Error('Choose a new instrument id');
   }
   for (const id of args.length ? args : instruments.keys()) {
-    const spec = assemble(readParts(id));
+    const file = id.endsWith('.spl');
+    if (file && make) throw Error('--room requires a registered instrument');
+    const owner = file && [...instruments].find(([,p]) =>
+      fileURLToPath(new URL('../'+p,import.meta.url)) === resolve(id))?.[0];
+    const spec = file ? assembleRoom(parseParts(readFileSync(id,'utf8'),new Set(),owner)) : assemble(readParts(id));
     if (make) room(id, spec);
     console.log(id, spec.family, spec.name, spec.model ?? 'Room', spec.spl.split('\n')[1]);
   }

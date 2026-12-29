@@ -4,6 +4,7 @@ import { coupling } from '../bridge/part.mjs';
 import { courses } from '../string/part.mjs';
 import { bench, carve, stroke } from './shop.mjs';
 import { play } from './strings.mjs';
+export const optional = ['crown'];
 export { reference } from '../anchor/part.mjs';
 
 function scroll(s, head, nut, count, gear) {
@@ -60,16 +61,10 @@ export function compile(p,fit,g,shop,detail = {}) {
       { seat:s.place([edge,middle,0]),height:.32,width:.14,span:sides.height } :
       { seat:s.place([0,0,0]),height:1.35,width:belly.width*.35 });
   }
-  if (spike) {
-    const r = spike.depth/2;
-    s.shaft(spike.of,[edge,middle,0],r,spike.width,'x');
-    s.shaft('ebony',[edge-.002,middle,0],r*3,.024,'x');
-    s.shaft('rubber',[lift-.015,middle,0],r*2,.015,'x');
-    s.box(spike.of,[edge+spike.width/2,middle,0],[spike.width,6*r,6*r]);
-  }
   const plates = g.all('plate');
   // Keep the rib garland, the back and the belly on their own joints.
-  const faces = [], ribs = { ...s, add(...args) {
+  const weights = [];
+  const faces = [], ribs = { ...s, weighPlate:(...args)=>weights.push(args), add(...args) {
     if (args[2].arch) faces.push(args);
     else s.add(...args);
   }, box() {
@@ -78,13 +73,23 @@ export function compile(p,fit,g,shop,detail = {}) {
     s.box(sides.of,[0,middle,0],[belly.length,sides.height,belly.width]);
   } };
   const { body,rim,surface } = soundboard(ribs,plates,ref.plates,sides,belly,eyes,0);
+  if (spike) {
+    const r = spike.depth/2;
+    s.shaft(spike.of,[edge,middle,0],r,spike.width,'x');
+    s.shaft('ebony',[edge-.002,middle,0],r*3,.024,'x');
+    // Endpin in a weighted floor stop.
+    const stop = Math.max(.084,spike.width*.4);
+    s.shaft('rubber',[lift-.009,middle,0],stop,.009,'x');
+    s.box(spike.of,[edge+spike.width/2,middle,0],[spike.width,2*stop,2*stop]);
+  }
   const loss = plates.reduce((v,q,i)=>v*(material(q.of).loss/material(ref.plates[i].of).loss)**.08,1);
   const scale = belly.length/.75;
   for (const face of faces.slice(1)) s.add(...face);
+  s.weigh(...weights[1]);
   s.box(back.of,[0,back.rise/2,0],[back.length,back.rise,back.width]);
   const post = bridge.x+.012*scale;
-  s.shaft('spruce',[post,.0005*scale,.032*scale],.0055*scale,surface(post)-.001*scale);
-  s.box('spruce',[post,surface(post)/2,.032*scale],[.011*scale,surface(post),.011*scale]);
+  s.shaft('spruce',[post,.0005*scale,-.032*scale],.0055*scale,surface(post)-.001*scale);
+  s.box('spruce',[post,surface(post)/2,-.032*scale],[.011*scale,surface(post),.011*scale]);
   detail.slots?.(faces[0][2].arch,eyes);
   s.add(...faces[0]);
   // Inlaid border and overhanging lip follow the actual outline.
@@ -96,6 +101,7 @@ export function compile(p,fit,g,shop,detail = {}) {
     stroke(s,'ebony',border,.00115*scale);
     stroke(s,belly.of,border.map(([x,y,z])=>[x*1.013,y-.001*scale,z*1.029]),.0026*scale);
   }
+  s.weigh(...weights[0]);
   s.box(belly.of,[0,rim+belly.rise/2,0],[belly.length,belly.rise+.006*scale,belly.width]);
   const foot = surface(bridge.x), top = foot+bridge.height;
   const run = bridge.x-nut.x, slope = (top-nut.y-.012*scale)/run;
@@ -121,9 +127,9 @@ export function compile(p,fit,g,shop,detail = {}) {
   for (const side of [-1,1])
     stroke(s,'gut',[[end,rim+tail.height,side*.009*scale],[edge,rim,side*.009*scale],[edge,middle,0]],.0018*scale);
   const paths = strings.map((_,i)=>{
-    const t = 2*i/(strings.length-1)-1;
+    const t = 1-2*i/(strings.length-1);
     const z = t*tail.depth*.34;
-    s.shaft('brass',[tail.x+.003*scale,h,z],.003*scale,tail.height*.74);
+    if (!detail.ties && !p.gears) s.shaft('brass',[tail.x+.003*scale,h,z],.003*scale,tail.height*.74);
     return [[nut.x,nut.y,t*nut.depth*.355],[bridge.x,top-(bridge.crown ?? .04)*bridge.height*t*t,t*bridge.depth*(detail.spread ?? (p.rest ? .39 : .262))],
       [tail.x+.003*scale,h+tail.height*.68,z]];
   });

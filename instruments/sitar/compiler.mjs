@@ -59,10 +59,10 @@ export function compile(parts, fit, g, shop) {
 
   // Carved transition collar (gulu) joining gourd to neck
   shop.block(neck.of, [dx - r - 0.025, gourdH - 0.032, 0], [0.090, 0.072, 0.115]);
-  shop.box(gourd.of, [dx - 0.015, (gourdH + top.rise) / 2, 0], [2 * r + 0.05, gourdH + top.rise, 2 * r]);
+  shop.box(gourd.of, [dx - 0.035, (gourdH + top.rise) / 2, 0], [2 * r + 0.07, gourdH + top.rise, 2 * r]);
 
   // Breakaway 1: iconic upper spherical resonator gourd (tumba) beneath the upper neck (also stabilizes studio rest!)
-  const tumbaR = 0.092;
+  const tumbaR = 0.064;
   const tumbaX = dx - 0.72;
   const tumbaRings = [];
   for (let i = 0; i <= 16; i++) {
@@ -73,7 +73,7 @@ export function compile(parts, fit, g, shop) {
   }
   shop.lathe(gourd.of, [tumbaX, 0.002, 0], tumbaRings, null, null, 'y');
   // Mounting stem from upper gourd to neck underside
-  shop.rod('bone', [tumbaX, 2 * tumbaR - 0.010, 0], 0.012, 0.022, 'y');
+  shop.rod('bone', [tumbaX, 2 * tumbaR + .002, 0], 0.012, 0.007, 'y');
   shop.weigh(gourd.of, 4 * Math.PI * tumbaR * tumbaR * 0.004);
   shop.box(gourd.of, [tumbaX, tumbaR + 0.002, 0], [2 * tumbaR, 2 * tumbaR, 2 * tumbaR]);
 
@@ -87,14 +87,17 @@ export function compile(parts, fit, g, shop) {
     const tm = (i + 0.5) / neckSegs;
     const xm = dx + xNeckStart + (xNeckEnd - xNeckStart) * tm;
     const w = 0.072 + (0.092 - 0.072) * tm;
-    const segL = (xNeckEnd - xNeckStart) / neckSegs + 0.002;
-    shop.block(neck.of, [xm, neckY, 0], [segL, 0.044, w]);
+    const segL = (xNeckEnd - xNeckStart) / neckSegs;
+    const wall=.007;
+    for (const sign of [-1,1]) {
+      shop.block(neck.of,[xm,neckY+sign*(.044-wall)/2,0],[segL,wall,w]);
+      shop.block(neck.of,[xm,neckY,sign*(w-wall)/2],[segL,.044-2*wall,wall]);
+    }
     for (const s of [-1, 1]) {
       shop.block('ivorySubstitute', [xm, neckY + 0.022, s * (w / 2 - 0.002)], [segL, 0.002, 0.004]);
     }
     neckCorners.push([xm - segL / 2, neckY - 0.022, -w / 2], [xm + segL / 2, neckY + 0.024, w / 2]);
   }
-  // Note: dand is hollow inside, subtract inner cavity from solid block weight via bounds only after blocks
   shop.bounds(neck.of, neckCorners, 0);
 
   // Breakaway 3: 20 iconic curved arched brass frets (parda) raised above the neck for sympathetic strings underneath!

@@ -32,12 +32,12 @@ export function compile(parts, fit, g, shop) {
   for (const sx of [-1, 1]) {
     const x = sx * postX;
     add('chrome', [x, footH / 2, 0], { size: point([.032, .024, depth]) });
-    weigh('iron', 2 * (.032 + .024) * .002 * depth);
+    weigh('iron', 2 * (.032 + .024) * .001 * depth);
     for (const sz of [-1, 1])
       shaft('rubber', [x, 0, sz * (depth / 2 - .02)], .014, .016, 'y');
   }
   add('chrome', [0, footH / 2, 0], { size: point([2 * postX, .022, .026]) });
-  weigh('iron', 2 * (.022 + .026) * .002 * 2 * postX);
+  weigh('iron', 2 * (.022 + .026) * .001 * 2 * postX);
   box(of, [0, footH / 2, 0], [width - .18, footH, depth]);
 
   // Solids 1 & 2: left and right vertical telescoping chrome stand posts.
@@ -45,7 +45,7 @@ export function compile(parts, fit, g, shop) {
   for (const sx of [-1, 1]) {
     const x = sx * postX;
     rod('chrome', [x, footH, 0], .012, colH, 'y');
-    weigh('iron', Math.PI * .022 * .0018 * colH);
+    weigh('iron', Math.PI * .022 * .001 * colH);
     rod('blackLacquer', [x, footH + colH * .55, 0], .018, .036, 'y');
     box('chrome', [x, footH + colH / 2, 0], [.04, colH, .04]);
   }

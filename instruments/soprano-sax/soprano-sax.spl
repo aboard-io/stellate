@@ -1,8 +1,8 @@
-fit woodwind soprano-sax
+fit woodwind soprano-sax via=windbow
 frame stand width=.14 depth=.14 height=.008
-tube bore after stand length=.710 bore=.009 outlet=.044 wall=.0005 bocal=.120 sleeve=brass
+tube bore after stand length=.710 bore=.009 outlet=.044 wall=0.00064 bocal=.120 sleeve=brass
 reed cane after bore length=.061 width=.013
-bell flare after bore span=.098 rim=.046 wall=.00055
+bell flare after bore span=.098 rim=.046 wall=.00085
 windkeys upper after bore angle=0 axle=.0025
 bank pad left after upper count=3 at=0.227 endAt=0.285 diameter=0.011 endDiameter=0.014
 windkeys lower after bore angle=-18 axle=.0025

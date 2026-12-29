@@ -30,3 +30,4 @@ function ties(s,p,g,floor,slope,run) {
 export function compile(p,fit,g,shop) {
   return build(p,fit,g,shop,{slots,ties,spread:.34});
 }
+export const optional = ['arch'];

@@ -4,40 +4,6 @@ S88TableLook('agogo', (() => {
 const { stand, path, draw, motions, handles, wear, outlets, frames } = {
  "draw": [
   {
-   "of": "rubber",
-   "at": [-6.4,0,-6.4],
-   "rod": [0.9,0.6],
-   "axis": "y",
-   "piece": -1
-  },
-  {
-   "of": "rubber",
-   "at": [-6.4,0,6.4],
-   "rod": [0.9,0.6],
-   "axis": "y",
-   "piece": -1
-  },
-  {
-   "of": "rubber",
-   "at": [6.4,0,-6.4],
-   "rod": [0.9,0.6],
-   "axis": "y",
-   "piece": -1
-  },
-  {
-   "of": "rubber",
-   "at": [6.4,0,6.4],
-   "rod": [0.9,0.6],
-   "axis": "y",
-   "piece": -1
-  },
-  {
-   "of": "walnut",
-   "at": [0,1.5,0],
-   "size": [16,1.8,16],
-   "piece": -1
-  },
-  {
    "of": "chrome",
    "at": [0,2.4,-6.8],
    "rod": [0.8,16.2],
@@ -191,12 +157,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [0.75,0,-11.85],
+   "at": [0.75,0,-18.35],
    "rings": [
     [0.01,0],
-    [14,0],
-    [14,0.6],
-    [13.3,0.9],
+    [16.19857126616803,0],
+    [16.19857126616803,0.6],
+    [15.498571266168032,0.9],
     [3,1.45],
     [1.55,2.4],
     [0.01,2.4]
@@ -207,23 +173,23 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [0.75,0,-11.85],
-   "rod": [1,32.6688],
+   "at": [0.75,0,-18.35],
+   "rod": [1,32.64],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "springSteel",
-   "at": [0.75,32.6688,-11.85],
-   "rod": [0.8,35.391200000000005],
+   "at": [0.75,32.64,-18.35],
+   "rod": [0.8,35.36],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "rubber",
-   "at": [0.75,31.6688,-11.85],
+   "at": [0.75,31.64,-18.35],
    "rod": [1.24,2],
    "axis": "y",
    "holder": true,
@@ -231,15 +197,15 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [0.75,68.56,-11.85],
-   "size": [13,1,14.1],
+   "at": [0.75,68.5,-18.35],
+   "size": [13,1,13],
    "holder": true,
    "piece": 2
   },
   {
    "of": "rubber",
-   "at": [0.75,69.56,-11.85],
-   "size": [13,1,14.1],
+   "at": [0.75,69.5,-18.35],
+   "size": [13,1,13],
    "holder": true,
    "piece": 2
   }
@@ -259,8 +225,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   }
  },
  "outlets": [
-  [-6.05,92.14,-0.925],
-  [6.95,93.4,-2.7]
+  [-6.05,89.74,-0.925],
+  [6.95,91,-2.7]
  ],
  "frames": [
   [0,1,2,-7.8,3,-4.15,4,3],
@@ -396,13 +362,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   "type": "stand",
   "pose": {
    "x": 0.75,
-   "y": 70,
+   "y": 67.6,
    "z": -11.549999999999999,
    "tip": 0,
    "roll": 0
   },
-  "centre": [0,84.95,0],
-  "span": [21.7,29.9,53.5]
+  "centre": [0,83.75,0],
+  "span": [21.7,27.5,53.5]
  }
 };
 const half = Math.PI / 2;

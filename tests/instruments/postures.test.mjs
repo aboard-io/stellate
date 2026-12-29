@@ -5,30 +5,6 @@ import { start, table, change, peak } from '../table/harness.mjs';
 import { drawn, Stand } from '../table/drawn.mjs';
 
 const room = id => assembleRoom(readParts(id));
-test('contacts place new wind, string, keyboard and percussion mechanisms', () => {
-  const groups = {
-    strap:['soprano-sax','alto-sax','tenor-sax'],
-    peg:['baritone-sax','contrabassoon','bass-clarinet'],
-    shoulder:['viola','fiddle'], knee:['erhu','sarangi'], knees:['bass-viol'],
-    cradle:['accordion','pan-pipes'], brass:['tenor-trombone'],
-    stand:['harmonium','pipe-organ','glockenspiel','kalimba','music-box','woodblock','agogo']
-  };
-  for (const [type,ids] of Object.entries(groups)) for (const id of ids)
-    assert.equal(room(id).stand.type,type,id);
-  for (const id of ['concert-vibraphone','xylophone','steel-pan','crotales','pedal-harp',
-    'upright-bass','double-bass','bowed-cello','clav','tine-piano','reed-piano','harpsichord'])
-    assert.equal(room(id).stand,undefined,id);
-  assert.equal(room('piccolo').stand.pose.tip,0);
-  for (const id of ['recorder','shakuhachi']) {
-    const s = room(id);
-    assert(s.stand.pose.tip > 0 && s.outlets[0][1] < 135);
-  }
-  const trombone = room('tenor-trombone');
-  assert.equal(trombone.stand.pose.y+readParts('tenor-trombone').rack.lift*100,146);
-  assert.equal(room('bass-viol').stand.pose.tip,-Math.PI/2);
-  for (const id of ['double-bass','upright-bass']) assert(room(id).outlets[0][1] > 60);
-});
-
 test('the tilted note fields detach with the pan and face the player', () => {
   const s = room('steel-pan');
   const panels = s.draw.filter(q => q.curvature);

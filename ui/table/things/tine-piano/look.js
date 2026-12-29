@@ -317,26 +317,6 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "piece": 7
   },
   {
-   "of": "chrome",
-   "at": [-40,77.8,11.3],
-   "rod": [1.6,0.6],
-   "axis": "z",
-   "piece": 7
-  },
-  {
-   "of": "ebony",
-   "at": [-40,77.8,11.9],
-   "rod": [1.2,1.7],
-   "axis": "z",
-   "piece": 7
-  },
-  {
-   "of": "ivorySubstitute",
-   "at": [-40,78.5,13.7],
-   "size": [0.2,0.9,0.2],
-   "piece": 7
-  },
-  {
    "of": "birchPly",
    "at": [0,68.7,28.3],
    "size": [115,4.7,2.4],
@@ -846,8 +826,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-47.97917,78.5,-17.7125],
-   "rod": [0.09,15.6125],
+   "at": [-47.97917,78.5,-17.48272],
+   "rod": [0.09,15.38272],
    "axis": "z",
    "motion": {
     "channel": 1,
@@ -859,7 +839,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-47.97917,78.5,-17.4125],
+   "at": [-47.97917,78.5,-17.18272],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -872,8 +852,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-47.97917,79.7,-9.90625],
-   "size": [1.1,0.5,17.8125],
+   "at": [-47.97917,79.7,-9.79136],
+   "size": [1.1,0.5,17.58272],
    "motion": {
     "channel": 1,
     "pivot": [-47.97917,78.5,-2.1],
@@ -884,14 +864,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-47.97917,78.7,-20.7125],
+   "at": [-47.97917,78.7,-20.48272],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 12
   },
   {
    "of": "beech",
-   "at": [-47.97917,79.5,-20.7125],
+   "at": [-47.97917,79.5,-20.48272],
    "size": [1.2,1.6,1.2],
    "piece": 12
   },
@@ -976,8 +956,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-46.60833,78.5,-17.525],
-   "rod": [0.09,15.425],
+   "at": [-46.60833,78.5,-17.07646],
+   "rod": [0.09,14.97646],
    "axis": "z",
    "motion": {
     "channel": 2,
@@ -989,7 +969,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-46.60833,78.5,-17.225],
+   "at": [-46.60833,78.5,-16.77646],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -1002,8 +982,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-46.60833,79.7,-9.8125],
-   "size": [1.1,0.5,17.625],
+   "at": [-46.60833,79.7,-9.58823],
+   "size": [1.1,0.5,17.17646],
    "motion": {
     "channel": 2,
     "pivot": [-46.60833,78.5,-2.1],
@@ -1014,14 +994,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-46.60833,78.7,-20.525],
+   "at": [-46.60833,78.7,-20.07646],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 12
   },
   {
    "of": "beech",
-   "at": [-46.60833,79.5,-20.525],
+   "at": [-46.60833,79.5,-20.07646],
    "size": [1.2,1.6,1.2],
    "piece": 12
   },
@@ -1094,8 +1074,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-45.2375,78.5,-17.3375],
-   "rod": [0.09,15.2375],
+   "at": [-45.2375,78.5,-16.68092],
+   "rod": [0.09,14.58092],
    "axis": "z",
    "motion": {
     "channel": 3,
@@ -1107,7 +1087,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-45.2375,78.5,-17.0375],
+   "at": [-45.2375,78.5,-16.38092],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -1120,8 +1100,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-45.2375,79.7,-9.71875],
-   "size": [1.1,0.5,17.4375],
+   "at": [-45.2375,79.7,-9.39046],
+   "size": [1.1,0.5,16.78092],
    "motion": {
     "channel": 3,
     "pivot": [-45.2375,78.5,-2.1],
@@ -1132,14 +1112,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-45.2375,78.7,-20.3375],
+   "at": [-45.2375,78.7,-19.68092],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 12
   },
   {
    "of": "beech",
-   "at": [-45.2375,79.5,-20.3375],
+   "at": [-45.2375,79.5,-19.68092],
    "size": [1.2,1.6,1.2],
    "piece": 12
   },
@@ -1224,8 +1204,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-43.86667,78.5,-17.15],
-   "rod": [0.09,15.05],
+   "at": [-43.86667,78.5,-16.29584],
+   "rod": [0.09,14.19584],
    "axis": "z",
    "motion": {
     "channel": 4,
@@ -1237,7 +1217,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-43.86667,78.5,-16.85],
+   "at": [-43.86667,78.5,-15.99584],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -1250,8 +1230,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-43.86667,79.7,-9.625],
-   "size": [1.1,0.5,17.25],
+   "at": [-43.86667,79.7,-9.19792],
+   "size": [1.1,0.5,16.39584],
    "motion": {
     "channel": 4,
     "pivot": [-43.86667,78.5,-2.1],
@@ -1262,14 +1242,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-43.86667,78.7,-20.15],
+   "at": [-43.86667,78.7,-19.29584],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 12
   },
   {
    "of": "beech",
-   "at": [-43.86667,79.5,-20.15],
+   "at": [-43.86667,79.5,-19.29584],
    "size": [1.2,1.6,1.2],
    "piece": 12
   },
@@ -1342,8 +1322,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-42.49583,78.5,-16.9625],
-   "rod": [0.09,14.8625],
+   "at": [-42.49583,78.5,-15.92092],
+   "rod": [0.09,13.82092],
    "axis": "z",
    "motion": {
     "channel": 5,
@@ -1355,7 +1335,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-42.49583,78.5,-16.6625],
+   "at": [-42.49583,78.5,-15.62092],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -1368,8 +1348,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-42.49583,79.7,-9.53125],
-   "size": [1.1,0.5,17.0625],
+   "at": [-42.49583,79.7,-9.01046],
+   "size": [1.1,0.5,16.02092],
    "motion": {
     "channel": 5,
     "pivot": [-42.49583,78.5,-2.1],
@@ -1380,14 +1360,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-42.49583,78.7,-19.9625],
+   "at": [-42.49583,78.7,-18.92092],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 12
   },
   {
    "of": "beech",
-   "at": [-42.49583,79.5,-19.9625],
+   "at": [-42.49583,79.5,-18.92092],
    "size": [1.2,1.6,1.2],
    "piece": 12
   },
@@ -1472,8 +1452,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-41.125,78.5,-16.775],
-   "rod": [0.09,14.675],
+   "at": [-41.125,78.5,-15.55591],
+   "rod": [0.09,13.45591],
    "axis": "z",
    "motion": {
     "channel": 6,
@@ -1485,7 +1465,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-41.125,78.5,-16.475],
+   "at": [-41.125,78.5,-15.25591],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -1498,8 +1478,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-41.125,79.7,-9.4375],
-   "size": [1.1,0.5,16.875],
+   "at": [-41.125,79.7,-8.82795],
+   "size": [1.1,0.5,15.65591],
    "motion": {
     "channel": 6,
     "pivot": [-41.125,78.5,-2.1],
@@ -1510,14 +1490,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-41.125,78.7,-19.775],
+   "at": [-41.125,78.7,-18.55591],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 12
   },
   {
    "of": "beech",
-   "at": [-41.125,79.5,-19.775],
+   "at": [-41.125,79.5,-18.55591],
    "size": [1.2,1.6,1.2],
    "piece": 12
   },
@@ -1596,8 +1576,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-39.75417,78.5,-16.5875],
-   "rod": [0.09,14.4875],
+   "at": [-39.75417,78.5,-15.20053],
+   "rod": [0.09,13.10053],
    "axis": "z",
    "motion": {
     "channel": 7,
@@ -1609,7 +1589,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-39.75417,78.5,-16.2875],
+   "at": [-39.75417,78.5,-14.90053],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -1622,8 +1602,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-39.75417,79.7,-9.34375],
-   "size": [1.1,0.5,16.6875],
+   "at": [-39.75417,79.7,-8.65027],
+   "size": [1.1,0.5,15.30053],
    "motion": {
     "channel": 7,
     "pivot": [-39.75417,78.5,-2.1],
@@ -1634,14 +1614,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-39.75417,78.7,-19.5875],
+   "at": [-39.75417,78.7,-18.20053],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 13
   },
   {
    "of": "beech",
-   "at": [-39.75417,79.5,-19.5875],
+   "at": [-39.75417,79.5,-18.20053],
    "size": [1.2,1.6,1.2],
    "piece": 13
   },
@@ -1714,8 +1694,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-38.38333,78.5,-16.4],
-   "rod": [0.09,14.3],
+   "at": [-38.38333,78.5,-14.85454],
+   "rod": [0.09,12.75454],
    "axis": "z",
    "motion": {
     "channel": 8,
@@ -1727,7 +1707,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-38.38333,78.5,-16.1],
+   "at": [-38.38333,78.5,-14.55454],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -1740,8 +1720,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-38.38333,79.7,-9.25],
-   "size": [1.1,0.5,16.5],
+   "at": [-38.38333,79.7,-8.47727],
+   "size": [1.1,0.5,14.95454],
    "motion": {
     "channel": 8,
     "pivot": [-38.38333,78.5,-2.1],
@@ -1752,14 +1732,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-38.38333,78.7,-19.4],
+   "at": [-38.38333,78.7,-17.85454],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 13
   },
   {
    "of": "beech",
-   "at": [-38.38333,79.5,-19.4],
+   "at": [-38.38333,79.5,-17.85454],
    "size": [1.2,1.6,1.2],
    "piece": 13
   },
@@ -1844,8 +1824,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-37.0125,78.5,-16.2125],
-   "rod": [0.09,14.1125],
+   "at": [-37.0125,78.5,-14.51769],
+   "rod": [0.09,12.41769],
    "axis": "z",
    "motion": {
     "channel": 9,
@@ -1857,7 +1837,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-37.0125,78.5,-15.9125],
+   "at": [-37.0125,78.5,-14.21769],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -1870,8 +1850,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-37.0125,79.7,-9.15625],
-   "size": [1.1,0.5,16.3125],
+   "at": [-37.0125,79.7,-8.30885],
+   "size": [1.1,0.5,14.61769],
    "motion": {
     "channel": 9,
     "pivot": [-37.0125,78.5,-2.1],
@@ -1882,14 +1862,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-37.0125,78.7,-19.2125],
+   "at": [-37.0125,78.7,-17.51769],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 13
   },
   {
    "of": "beech",
-   "at": [-37.0125,79.5,-19.2125],
+   "at": [-37.0125,79.5,-17.51769],
    "size": [1.2,1.6,1.2],
    "piece": 13
   },
@@ -1962,8 +1942,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-35.64167,78.5,-16.025],
-   "rod": [0.09,13.925],
+   "at": [-35.64167,78.5,-14.18974],
+   "rod": [0.09,12.08974],
    "axis": "z",
    "motion": {
     "channel": 10,
@@ -1975,7 +1955,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-35.64167,78.5,-15.725],
+   "at": [-35.64167,78.5,-13.88974],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -1988,8 +1968,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-35.64167,79.7,-9.0625],
-   "size": [1.1,0.5,16.125],
+   "at": [-35.64167,79.7,-8.14487],
+   "size": [1.1,0.5,14.28974],
    "motion": {
     "channel": 10,
     "pivot": [-35.64167,78.5,-2.1],
@@ -2000,14 +1980,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-35.64167,78.7,-19.025],
+   "at": [-35.64167,78.7,-17.18974],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 13
   },
   {
    "of": "beech",
-   "at": [-35.64167,79.5,-19.025],
+   "at": [-35.64167,79.5,-17.18974],
    "size": [1.2,1.6,1.2],
    "piece": 13
   },
@@ -2092,8 +2072,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-34.27083,78.5,-15.8375],
-   "rod": [0.09,13.7375],
+   "at": [-34.27083,78.5,-13.87045],
+   "rod": [0.09,11.77045],
    "axis": "z",
    "motion": {
     "channel": 11,
@@ -2105,7 +2085,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-34.27083,78.5,-15.5375],
+   "at": [-34.27083,78.5,-13.57045],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -2118,8 +2098,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-34.27083,79.7,-8.96875],
-   "size": [1.1,0.5,15.9375],
+   "at": [-34.27083,79.7,-7.98522],
+   "size": [1.1,0.5,13.97045],
    "motion": {
     "channel": 11,
     "pivot": [-34.27083,78.5,-2.1],
@@ -2130,14 +2110,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-34.27083,78.7,-18.8375],
+   "at": [-34.27083,78.7,-16.87045],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 13
   },
   {
    "of": "beech",
-   "at": [-34.27083,79.5,-18.8375],
+   "at": [-34.27083,79.5,-16.87045],
    "size": [1.2,1.6,1.2],
    "piece": 13
   },
@@ -2210,8 +2190,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-32.9,78.5,-15.65],
-   "rod": [0.09,13.55],
+   "at": [-32.9,78.5,-13.55958],
+   "rod": [0.09,11.45958],
    "axis": "z",
    "motion": {
     "channel": 12,
@@ -2223,7 +2203,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-32.9,78.5,-15.35],
+   "at": [-32.9,78.5,-13.25958],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -2236,8 +2216,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-32.9,79.7,-8.875],
-   "size": [1.1,0.5,15.75],
+   "at": [-32.9,79.7,-7.82979],
+   "size": [1.1,0.5,13.65958],
    "motion": {
     "channel": 12,
     "pivot": [-32.9,78.5,-2.1],
@@ -2248,14 +2228,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-32.9,78.7,-18.65],
+   "at": [-32.9,78.7,-16.55958],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 13
   },
   {
    "of": "beech",
-   "at": [-32.9,79.5,-18.65],
+   "at": [-32.9,79.5,-16.55958],
    "size": [1.2,1.6,1.2],
    "piece": 13
   },
@@ -2328,8 +2308,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-31.52917,78.5,-15.4625],
-   "rod": [0.09,13.3625],
+   "at": [-31.52917,78.5,-13.25693],
+   "rod": [0.09,11.15693],
    "axis": "z",
    "motion": {
     "channel": 13,
@@ -2341,7 +2321,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-31.52917,78.5,-15.1625],
+   "at": [-31.52917,78.5,-12.95693],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -2354,8 +2334,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-31.52917,79.7,-8.78125],
-   "size": [1.1,0.5,15.5625],
+   "at": [-31.52917,79.7,-7.67847],
+   "size": [1.1,0.5,13.35693],
    "motion": {
     "channel": 13,
     "pivot": [-31.52917,78.5,-2.1],
@@ -2366,14 +2346,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-31.52917,78.7,-18.4625],
+   "at": [-31.52917,78.7,-16.25693],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 13
   },
   {
    "of": "beech",
-   "at": [-31.52917,79.5,-18.4625],
+   "at": [-31.52917,79.5,-16.25693],
    "size": [1.2,1.6,1.2],
    "piece": 13
   },
@@ -2464,8 +2444,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-30.15833,78.5,-15.275],
-   "rod": [0.09,13.175],
+   "at": [-30.15833,78.5,-12.96228],
+   "rod": [0.09,10.86228],
    "axis": "z",
    "motion": {
     "channel": 14,
@@ -2477,7 +2457,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-30.15833,78.5,-14.975],
+   "at": [-30.15833,78.5,-12.66228],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -2490,8 +2470,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-30.15833,79.7,-8.6875],
-   "size": [1.1,0.5,15.375],
+   "at": [-30.15833,79.7,-7.53114],
+   "size": [1.1,0.5,13.06228],
    "motion": {
     "channel": 14,
     "pivot": [-30.15833,78.5,-2.1],
@@ -2502,14 +2482,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-30.15833,78.7,-18.275],
+   "at": [-30.15833,78.7,-15.96228],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 14
   },
   {
    "of": "beech",
-   "at": [-30.15833,79.5,-18.275],
+   "at": [-30.15833,79.5,-15.96228],
    "size": [1.2,1.6,1.2],
    "piece": 14
   },
@@ -2582,8 +2562,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-28.7875,78.5,-15.0875],
-   "rod": [0.09,12.9875],
+   "at": [-28.7875,78.5,-12.6754],
+   "rod": [0.09,10.5754],
    "axis": "z",
    "motion": {
     "channel": 15,
@@ -2595,7 +2575,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-28.7875,78.5,-14.7875],
+   "at": [-28.7875,78.5,-12.3754],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -2608,8 +2588,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-28.7875,79.7,-8.59375],
-   "size": [1.1,0.5,15.1875],
+   "at": [-28.7875,79.7,-7.3877],
+   "size": [1.1,0.5,12.7754],
    "motion": {
     "channel": 15,
     "pivot": [-28.7875,78.5,-2.1],
@@ -2620,14 +2600,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-28.7875,78.7,-18.0875],
+   "at": [-28.7875,78.7,-15.6754],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 14
   },
   {
    "of": "beech",
-   "at": [-28.7875,79.5,-18.0875],
+   "at": [-28.7875,79.5,-15.6754],
    "size": [1.2,1.6,1.2],
    "piece": 14
   },
@@ -2712,8 +2692,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-27.41667,78.5,-14.9],
-   "rod": [0.09,12.8],
+   "at": [-27.41667,78.5,-12.3961],
+   "rod": [0.09,10.2961],
    "axis": "z",
    "motion": {
     "channel": 16,
@@ -2725,7 +2705,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-27.41667,78.5,-14.6],
+   "at": [-27.41667,78.5,-12.0961],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -2738,8 +2718,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-27.41667,79.7,-8.5],
-   "size": [1.1,0.5,15],
+   "at": [-27.41667,79.7,-7.24805],
+   "size": [1.1,0.5,12.4961],
    "motion": {
     "channel": 16,
     "pivot": [-27.41667,78.5,-2.1],
@@ -2750,14 +2730,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-27.41667,78.7,-17.9],
+   "at": [-27.41667,78.7,-15.3961],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 14
   },
   {
    "of": "beech",
-   "at": [-27.41667,79.5,-17.9],
+   "at": [-27.41667,79.5,-15.3961],
    "size": [1.2,1.6,1.2],
    "piece": 14
   },
@@ -2830,8 +2810,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-26.04583,78.5,-14.7125],
-   "rod": [0.09,12.6125],
+   "at": [-26.04583,78.5,-12.12418],
+   "rod": [0.09,10.02418],
    "axis": "z",
    "motion": {
     "channel": 17,
@@ -2843,7 +2823,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-26.04583,78.5,-14.4125],
+   "at": [-26.04583,78.5,-11.82418],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -2856,8 +2836,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-26.04583,79.7,-8.40625],
-   "size": [1.1,0.5,14.8125],
+   "at": [-26.04583,79.7,-7.11209],
+   "size": [1.1,0.5,12.22418],
    "motion": {
     "channel": 17,
     "pivot": [-26.04583,78.5,-2.1],
@@ -2868,14 +2848,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-26.04583,78.7,-17.7125],
+   "at": [-26.04583,78.7,-15.12418],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 14
   },
   {
    "of": "beech",
-   "at": [-26.04583,79.5,-17.7125],
+   "at": [-26.04583,79.5,-15.12418],
    "size": [1.2,1.6,1.2],
    "piece": 14
   },
@@ -2960,8 +2940,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-24.675,78.5,-14.525],
-   "rod": [0.09,12.425],
+   "at": [-24.675,78.5,-11.85944],
+   "rod": [0.09,9.75944],
    "axis": "z",
    "motion": {
     "channel": 18,
@@ -2973,7 +2953,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-24.675,78.5,-14.225],
+   "at": [-24.675,78.5,-11.55944],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -2986,8 +2966,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-24.675,79.7,-8.3125],
-   "size": [1.1,0.5,14.625],
+   "at": [-24.675,79.7,-6.97972],
+   "size": [1.1,0.5,11.95944],
    "motion": {
     "channel": 18,
     "pivot": [-24.675,78.5,-2.1],
@@ -2998,14 +2978,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-24.675,78.7,-17.525],
+   "at": [-24.675,78.7,-14.85944],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 14
   },
   {
    "of": "beech",
-   "at": [-24.675,79.5,-17.525],
+   "at": [-24.675,79.5,-14.85944],
    "size": [1.2,1.6,1.2],
    "piece": 14
   },
@@ -3078,8 +3058,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-23.30417,78.5,-14.3375],
-   "rod": [0.09,12.2375],
+   "at": [-23.30417,78.5,-11.60169],
+   "rod": [0.09,9.50169],
    "axis": "z",
    "motion": {
     "channel": 19,
@@ -3091,7 +3071,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-23.30417,78.5,-14.0375],
+   "at": [-23.30417,78.5,-11.30169],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -3104,8 +3084,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-23.30417,79.7,-8.21875],
-   "size": [1.1,0.5,14.4375],
+   "at": [-23.30417,79.7,-6.85084],
+   "size": [1.1,0.5,11.70169],
    "motion": {
     "channel": 19,
     "pivot": [-23.30417,78.5,-2.1],
@@ -3116,14 +3096,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-23.30417,78.7,-17.3375],
+   "at": [-23.30417,78.7,-14.60169],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 14
   },
   {
    "of": "beech",
-   "at": [-23.30417,79.5,-17.3375],
+   "at": [-23.30417,79.5,-14.60169],
    "size": [1.2,1.6,1.2],
    "piece": 14
   },
@@ -3196,8 +3176,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-21.93333,78.5,-14.15],
-   "rod": [0.09,12.05],
+   "at": [-21.93333,78.5,-11.35075],
+   "rod": [0.09,9.25075],
    "axis": "z",
    "motion": {
     "channel": 20,
@@ -3209,7 +3189,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-21.93333,78.5,-13.85],
+   "at": [-21.93333,78.5,-11.05075],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -3222,8 +3202,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-21.93333,79.7,-8.125],
-   "size": [1.1,0.5,14.25],
+   "at": [-21.93333,79.7,-6.72537],
+   "size": [1.1,0.5,11.45075],
    "motion": {
     "channel": 20,
     "pivot": [-21.93333,78.5,-2.1],
@@ -3234,14 +3214,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-21.93333,78.7,-17.15],
+   "at": [-21.93333,78.7,-14.35075],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 14
   },
   {
    "of": "beech",
-   "at": [-21.93333,79.5,-17.15],
+   "at": [-21.93333,79.5,-14.35075],
    "size": [1.2,1.6,1.2],
    "piece": 14
   },
@@ -3332,8 +3312,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-20.5625,78.5,-13.9625],
-   "rod": [0.09,11.8625],
+   "at": [-20.5625,78.5,-11.10643],
+   "rod": [0.09,9.00643],
    "axis": "z",
    "motion": {
     "channel": 21,
@@ -3345,7 +3325,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-20.5625,78.5,-13.6625],
+   "at": [-20.5625,78.5,-10.80643],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -3358,8 +3338,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-20.5625,79.7,-8.03125],
-   "size": [1.1,0.5,14.0625],
+   "at": [-20.5625,79.7,-6.60322],
+   "size": [1.1,0.5,11.20643],
    "motion": {
     "channel": 21,
     "pivot": [-20.5625,78.5,-2.1],
@@ -3370,14 +3350,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-20.5625,78.7,-16.9625],
+   "at": [-20.5625,78.7,-14.10643],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 15
   },
   {
    "of": "beech",
-   "at": [-20.5625,79.5,-16.9625],
+   "at": [-20.5625,79.5,-14.10643],
    "size": [1.2,1.6,1.2],
    "piece": 15
   },
@@ -3450,8 +3430,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-19.19167,78.5,-13.775],
-   "rod": [0.09,11.675],
+   "at": [-19.19167,78.5,-10.86857],
+   "rod": [0.09,8.76857],
    "axis": "z",
    "motion": {
     "channel": 22,
@@ -3463,7 +3443,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-19.19167,78.5,-13.475],
+   "at": [-19.19167,78.5,-10.56857],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -3476,8 +3456,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-19.19167,79.7,-7.9375],
-   "size": [1.1,0.5,13.875],
+   "at": [-19.19167,79.7,-6.48428],
+   "size": [1.1,0.5,10.96857],
    "motion": {
     "channel": 22,
     "pivot": [-19.19167,78.5,-2.1],
@@ -3488,14 +3468,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-19.19167,78.7,-16.775],
+   "at": [-19.19167,78.7,-13.86857],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 15
   },
   {
    "of": "beech",
-   "at": [-19.19167,79.5,-16.775],
+   "at": [-19.19167,79.5,-13.86857],
    "size": [1.2,1.6,1.2],
    "piece": 15
   },
@@ -3580,8 +3560,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-17.82083,78.5,-13.5875],
-   "rod": [0.09,11.4875],
+   "at": [-17.82083,78.5,-10.63699],
+   "rod": [0.09,8.53699],
    "axis": "z",
    "motion": {
     "channel": 23,
@@ -3593,7 +3573,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-17.82083,78.5,-13.2875],
+   "at": [-17.82083,78.5,-10.33699],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -3606,8 +3586,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-17.82083,79.7,-7.84375],
-   "size": [1.1,0.5,13.6875],
+   "at": [-17.82083,79.7,-6.36849],
+   "size": [1.1,0.5,10.73699],
    "motion": {
     "channel": 23,
     "pivot": [-17.82083,78.5,-2.1],
@@ -3618,14 +3598,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-17.82083,78.7,-16.5875],
+   "at": [-17.82083,78.7,-13.63699],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 15
   },
   {
    "of": "beech",
-   "at": [-17.82083,79.5,-16.5875],
+   "at": [-17.82083,79.5,-13.63699],
    "size": [1.2,1.6,1.2],
    "piece": 15
   },
@@ -3698,8 +3678,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-16.45,78.5,-13.4],
-   "rod": [0.09,11.3],
+   "at": [-16.45,78.5,-10.41152],
+   "rod": [0.09,8.31152],
    "axis": "z",
    "motion": {
     "channel": 24,
@@ -3711,7 +3691,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-16.45,78.5,-13.1],
+   "at": [-16.45,78.5,-10.11152],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -3724,8 +3704,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-16.45,79.7,-7.75],
-   "size": [1.1,0.5,13.5],
+   "at": [-16.45,79.7,-6.25576],
+   "size": [1.1,0.5,10.51152],
    "motion": {
     "channel": 24,
     "pivot": [-16.45,78.5,-2.1],
@@ -3736,14 +3716,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-16.45,78.7,-16.4],
+   "at": [-16.45,78.7,-13.41152],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 15
   },
   {
    "of": "beech",
-   "at": [-16.45,79.5,-16.4],
+   "at": [-16.45,79.5,-13.41152],
    "size": [1.2,1.6,1.2],
    "piece": 15
   },
@@ -3816,8 +3796,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-15.07917,78.5,-13.2125],
-   "rod": [0.09,11.1125],
+   "at": [-15.07917,78.5,-10.19201],
+   "rod": [0.09,8.09201],
    "axis": "z",
    "motion": {
     "channel": 25,
@@ -3829,7 +3809,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-15.07917,78.5,-12.9125],
+   "at": [-15.07917,78.5,-9.89201],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -3842,8 +3822,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-15.07917,79.7,-7.65625],
-   "size": [1.1,0.5,13.3125],
+   "at": [-15.07917,79.7,-6.14601],
+   "size": [1.1,0.5,10.29201],
    "motion": {
     "channel": 25,
     "pivot": [-15.07917,78.5,-2.1],
@@ -3854,14 +3834,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-15.07917,78.7,-16.2125],
+   "at": [-15.07917,78.7,-13.19201],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 15
   },
   {
    "of": "beech",
-   "at": [-15.07917,79.5,-16.2125],
+   "at": [-15.07917,79.5,-13.19201],
    "size": [1.2,1.6,1.2],
    "piece": 15
   },
@@ -3946,8 +3926,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-13.70833,78.5,-13.025],
-   "rod": [0.09,10.925],
+   "at": [-13.70833,78.5,-9.9783],
+   "rod": [0.09,7.8783],
    "axis": "z",
    "motion": {
     "channel": 26,
@@ -3959,7 +3939,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-13.70833,78.5,-12.725],
+   "at": [-13.70833,78.5,-9.6783],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -3972,8 +3952,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-13.70833,79.7,-7.5625],
-   "size": [1.1,0.5,13.125],
+   "at": [-13.70833,79.7,-6.03915],
+   "size": [1.1,0.5,10.0783],
    "motion": {
     "channel": 26,
     "pivot": [-13.70833,78.5,-2.1],
@@ -3984,14 +3964,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-13.70833,78.7,-16.025],
+   "at": [-13.70833,78.7,-12.9783],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 15
   },
   {
    "of": "beech",
-   "at": [-13.70833,79.5,-16.025],
+   "at": [-13.70833,79.5,-12.9783],
    "size": [1.2,1.6,1.2],
    "piece": 15
   },
@@ -4064,8 +4044,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-12.3375,78.5,-12.8375],
-   "rod": [0.09,10.7375],
+   "at": [-12.3375,78.5,-9.77023],
+   "rod": [0.09,7.67023],
    "axis": "z",
    "motion": {
     "channel": 27,
@@ -4077,7 +4057,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-12.3375,78.5,-12.5375],
+   "at": [-12.3375,78.5,-9.47023],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -4090,8 +4070,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-12.3375,79.7,-7.46875],
-   "size": [1.1,0.5,12.9375],
+   "at": [-12.3375,79.7,-5.93512],
+   "size": [1.1,0.5,9.87023],
    "motion": {
     "channel": 27,
     "pivot": [-12.3375,78.5,-2.1],
@@ -4102,14 +4082,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-12.3375,78.7,-15.8375],
+   "at": [-12.3375,78.7,-12.77023],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 15
   },
   {
    "of": "beech",
-   "at": [-12.3375,79.5,-15.8375],
+   "at": [-12.3375,79.5,-12.77023],
    "size": [1.2,1.6,1.2],
    "piece": 15
   },
@@ -4200,8 +4180,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-10.96667,78.5,-12.65],
-   "rod": [0.09,10.55],
+   "at": [-10.96667,78.5,-9.56766],
+   "rod": [0.09,7.46766],
    "axis": "z",
    "motion": {
     "channel": 28,
@@ -4213,7 +4193,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-10.96667,78.5,-12.35],
+   "at": [-10.96667,78.5,-9.26766],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -4226,8 +4206,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-10.96667,79.7,-7.375],
-   "size": [1.1,0.5,12.75],
+   "at": [-10.96667,79.7,-5.83383],
+   "size": [1.1,0.5,9.66766],
    "motion": {
     "channel": 28,
     "pivot": [-10.96667,78.5,-2.1],
@@ -4238,14 +4218,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-10.96667,78.7,-15.65],
+   "at": [-10.96667,78.7,-12.56766],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 16
   },
   {
    "of": "beech",
-   "at": [-10.96667,79.5,-15.65],
+   "at": [-10.96667,79.5,-12.56766],
    "size": [1.2,1.6,1.2],
    "piece": 16
   },
@@ -4318,8 +4298,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-9.59583,78.5,-12.4625],
-   "rod": [0.09,10.3625],
+   "at": [-9.59583,78.5,-9.37044],
+   "rod": [0.09,7.27044],
    "axis": "z",
    "motion": {
     "channel": 29,
@@ -4331,7 +4311,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-9.59583,78.5,-12.1625],
+   "at": [-9.59583,78.5,-9.07044],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -4344,8 +4324,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-9.59583,79.7,-7.28125],
-   "size": [1.1,0.5,12.5625],
+   "at": [-9.59583,79.7,-5.73522],
+   "size": [1.1,0.5,9.47044],
    "motion": {
     "channel": 29,
     "pivot": [-9.59583,78.5,-2.1],
@@ -4356,14 +4336,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-9.59583,78.7,-15.4625],
+   "at": [-9.59583,78.7,-12.37044],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 16
   },
   {
    "of": "beech",
-   "at": [-9.59583,79.5,-15.4625],
+   "at": [-9.59583,79.5,-12.37044],
    "size": [1.2,1.6,1.2],
    "piece": 16
   },
@@ -4448,8 +4428,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-8.225,78.5,-12.275],
-   "rod": [0.09,10.175],
+   "at": [-8.225,78.5,-9.17842],
+   "rod": [0.09,7.07842],
    "axis": "z",
    "motion": {
     "channel": 30,
@@ -4461,7 +4441,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-8.225,78.5,-11.975],
+   "at": [-8.225,78.5,-8.87842],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -4474,8 +4454,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-8.225,79.7,-7.1875],
-   "size": [1.1,0.5,12.375],
+   "at": [-8.225,79.7,-5.63921],
+   "size": [1.1,0.5,9.27842],
    "motion": {
     "channel": 30,
     "pivot": [-8.225,78.5,-2.1],
@@ -4486,14 +4466,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-8.225,78.7,-15.275],
+   "at": [-8.225,78.7,-12.17842],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 16
   },
   {
    "of": "beech",
-   "at": [-8.225,79.5,-15.275],
+   "at": [-8.225,79.5,-12.17842],
    "size": [1.2,1.6,1.2],
    "piece": 16
   },
@@ -4566,8 +4546,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-6.85417,78.5,-12.0875],
-   "rod": [0.09,9.9875],
+   "at": [-6.85417,78.5,-8.99148],
+   "rod": [0.09,6.89148],
    "axis": "z",
    "motion": {
     "channel": 31,
@@ -4579,7 +4559,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-6.85417,78.5,-11.7875],
+   "at": [-6.85417,78.5,-8.69148],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -4592,8 +4572,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-6.85417,79.7,-7.09375],
-   "size": [1.1,0.5,12.1875],
+   "at": [-6.85417,79.7,-5.54574],
+   "size": [1.1,0.5,9.09148],
    "motion": {
     "channel": 31,
     "pivot": [-6.85417,78.5,-2.1],
@@ -4604,14 +4584,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-6.85417,78.7,-15.0875],
+   "at": [-6.85417,78.7,-11.99148],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 16
   },
   {
    "of": "beech",
-   "at": [-6.85417,79.5,-15.0875],
+   "at": [-6.85417,79.5,-11.99148],
    "size": [1.2,1.6,1.2],
    "piece": 16
   },
@@ -4684,8 +4664,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-5.48333,78.5,-11.9],
-   "rod": [0.09,9.8],
+   "at": [-5.48333,78.5,-8.80947],
+   "rod": [0.09,6.70947],
    "axis": "z",
    "motion": {
     "channel": 32,
@@ -4697,7 +4677,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-5.48333,78.5,-11.6],
+   "at": [-5.48333,78.5,-8.50947],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -4710,8 +4690,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-5.48333,79.7,-7],
-   "size": [1.1,0.5,12],
+   "at": [-5.48333,79.7,-5.45474],
+   "size": [1.1,0.5,8.90947],
    "motion": {
     "channel": 32,
     "pivot": [-5.48333,78.5,-2.1],
@@ -4722,14 +4702,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-5.48333,78.7,-14.9],
+   "at": [-5.48333,78.7,-11.80947],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 16
   },
   {
    "of": "beech",
-   "at": [-5.48333,79.5,-14.9],
+   "at": [-5.48333,79.5,-11.80947],
    "size": [1.2,1.6,1.2],
    "piece": 16
   },
@@ -4814,8 +4794,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-4.1125,78.5,-11.7125],
-   "rod": [0.09,9.6125],
+   "at": [-4.1125,78.5,-8.63228],
+   "rod": [0.09,6.53228],
    "axis": "z",
    "motion": {
     "channel": 33,
@@ -4827,7 +4807,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-4.1125,78.5,-11.4125],
+   "at": [-4.1125,78.5,-8.33228],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -4840,8 +4820,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-4.1125,79.7,-6.90625],
-   "size": [1.1,0.5,11.8125],
+   "at": [-4.1125,79.7,-5.36614],
+   "size": [1.1,0.5,8.73228],
    "motion": {
     "channel": 33,
     "pivot": [-4.1125,78.5,-2.1],
@@ -4852,14 +4832,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-4.1125,78.7,-14.7125],
+   "at": [-4.1125,78.7,-11.63228],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 16
   },
   {
    "of": "beech",
-   "at": [-4.1125,79.5,-14.7125],
+   "at": [-4.1125,79.5,-11.63228],
    "size": [1.2,1.6,1.2],
    "piece": 16
   },
@@ -4932,8 +4912,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-2.74167,78.5,-11.525],
-   "rod": [0.09,9.425],
+   "at": [-2.74167,78.5,-8.45976],
+   "rod": [0.09,6.35976],
    "axis": "z",
    "motion": {
     "channel": 34,
@@ -4945,7 +4925,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-2.74167,78.5,-11.225],
+   "at": [-2.74167,78.5,-8.15976],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -4958,8 +4938,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-2.74167,79.7,-6.8125],
-   "size": [1.1,0.5,11.625],
+   "at": [-2.74167,79.7,-5.27988],
+   "size": [1.1,0.5,8.55976],
    "motion": {
     "channel": 34,
     "pivot": [-2.74167,78.5,-2.1],
@@ -4970,14 +4950,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-2.74167,78.7,-14.525],
+   "at": [-2.74167,78.7,-11.45976],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 16
   },
   {
    "of": "beech",
-   "at": [-2.74167,79.5,-14.525],
+   "at": [-2.74167,79.5,-11.45976],
    "size": [1.2,1.6,1.2],
    "piece": 16
   },
@@ -5068,8 +5048,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-1.37083,78.5,-11.3375],
-   "rod": [0.09,9.2375],
+   "at": [-1.37083,78.5,-8.29179],
+   "rod": [0.09,6.19179],
    "axis": "z",
    "motion": {
     "channel": 35,
@@ -5081,7 +5061,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-1.37083,78.5,-11.0375],
+   "at": [-1.37083,78.5,-7.99179],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -5094,8 +5074,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-1.37083,79.7,-6.71875],
-   "size": [1.1,0.5,11.4375],
+   "at": [-1.37083,79.7,-5.1959],
+   "size": [1.1,0.5,8.39179],
    "motion": {
     "channel": 35,
     "pivot": [-1.37083,78.5,-2.1],
@@ -5106,14 +5086,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [-1.37083,78.7,-14.3375],
+   "at": [-1.37083,78.7,-11.29179],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 17
   },
   {
    "of": "beech",
-   "at": [-1.37083,79.5,-14.3375],
+   "at": [-1.37083,79.5,-11.29179],
    "size": [1.2,1.6,1.2],
    "piece": 17
   },
@@ -5186,8 +5166,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [0,78.5,-11.15],
-   "rod": [0.09,9.05],
+   "at": [0,78.5,-8.12827],
+   "rod": [0.09,6.02827],
    "axis": "z",
    "motion": {
     "channel": 36,
@@ -5199,7 +5179,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [0,78.5,-10.85],
+   "at": [0,78.5,-7.82827],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -5212,8 +5192,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [0,79.7,-6.625],
-   "size": [1.1,0.5,11.25],
+   "at": [0,79.7,-5.11413],
+   "size": [1.1,0.5,8.22827],
    "motion": {
     "channel": 36,
     "pivot": [0,78.5,-2.1],
@@ -5224,14 +5204,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [0,78.7,-14.15],
+   "at": [0,78.7,-11.12827],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 17
   },
   {
    "of": "beech",
-   "at": [0,79.5,-14.15],
+   "at": [0,79.5,-11.12827],
    "size": [1.2,1.6,1.2],
    "piece": 17
   },
@@ -5304,8 +5284,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [1.37083,78.5,-10.9625],
-   "rod": [0.09,8.8625],
+   "at": [1.37083,78.5,-7.96906],
+   "rod": [0.09,5.86906],
    "axis": "z",
    "motion": {
     "channel": 37,
@@ -5317,7 +5297,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [1.37083,78.5,-10.6625],
+   "at": [1.37083,78.5,-7.66906],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -5330,8 +5310,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [1.37083,79.7,-6.53125],
-   "size": [1.1,0.5,11.0625],
+   "at": [1.37083,79.7,-5.03453],
+   "size": [1.1,0.5,8.06906],
    "motion": {
     "channel": 37,
     "pivot": [1.37083,78.5,-2.1],
@@ -5342,14 +5322,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [1.37083,78.7,-13.9625],
+   "at": [1.37083,78.7,-10.96906],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 17
   },
   {
    "of": "beech",
-   "at": [1.37083,79.5,-13.9625],
+   "at": [1.37083,79.5,-10.96906],
    "size": [1.2,1.6,1.2],
    "piece": 17
   },
@@ -5434,8 +5414,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [2.74167,78.5,-10.775],
-   "rod": [0.09,8.675],
+   "at": [2.74167,78.5,-7.81406],
+   "rod": [0.09,5.71406],
    "axis": "z",
    "motion": {
     "channel": 38,
@@ -5447,7 +5427,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [2.74167,78.5,-10.475],
+   "at": [2.74167,78.5,-7.51406],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -5460,8 +5440,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [2.74167,79.7,-6.4375],
-   "size": [1.1,0.5,10.875],
+   "at": [2.74167,79.7,-4.95703],
+   "size": [1.1,0.5,7.91406],
    "motion": {
     "channel": 38,
     "pivot": [2.74167,78.5,-2.1],
@@ -5472,14 +5452,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [2.74167,78.7,-13.775],
+   "at": [2.74167,78.7,-10.81406],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 17
   },
   {
    "of": "beech",
-   "at": [2.74167,79.5,-13.775],
+   "at": [2.74167,79.5,-10.81406],
    "size": [1.2,1.6,1.2],
    "piece": 17
   },
@@ -5552,8 +5532,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [4.1125,78.5,-10.5875],
-   "rod": [0.09,8.4875],
+   "at": [4.1125,78.5,-7.66315],
+   "rod": [0.09,5.56315],
    "axis": "z",
    "motion": {
     "channel": 39,
@@ -5565,7 +5545,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [4.1125,78.5,-10.2875],
+   "at": [4.1125,78.5,-7.36315],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -5578,8 +5558,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [4.1125,79.7,-6.34375],
-   "size": [1.1,0.5,10.6875],
+   "at": [4.1125,79.7,-4.88157],
+   "size": [1.1,0.5,7.76315],
    "motion": {
     "channel": 39,
     "pivot": [4.1125,78.5,-2.1],
@@ -5590,14 +5570,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [4.1125,78.7,-13.5875],
+   "at": [4.1125,78.7,-10.66315],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 17
   },
   {
    "of": "beech",
-   "at": [4.1125,79.5,-13.5875],
+   "at": [4.1125,79.5,-10.66315],
    "size": [1.2,1.6,1.2],
    "piece": 17
   },
@@ -5682,8 +5662,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [5.48333,78.5,-10.4],
-   "rod": [0.09,8.3],
+   "at": [5.48333,78.5,-7.51622],
+   "rod": [0.09,5.41622],
    "axis": "z",
    "motion": {
     "channel": 40,
@@ -5695,7 +5675,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [5.48333,78.5,-10.1],
+   "at": [5.48333,78.5,-7.21622],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -5708,8 +5688,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [5.48333,79.7,-6.25],
-   "size": [1.1,0.5,10.5],
+   "at": [5.48333,79.7,-4.80811],
+   "size": [1.1,0.5,7.61622],
    "motion": {
     "channel": 40,
     "pivot": [5.48333,78.5,-2.1],
@@ -5720,14 +5700,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [5.48333,78.7,-13.4],
+   "at": [5.48333,78.7,-10.51622],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 17
   },
   {
    "of": "beech",
-   "at": [5.48333,79.5,-13.4],
+   "at": [5.48333,79.5,-10.51622],
    "size": [1.2,1.6,1.2],
    "piece": 17
   },
@@ -5800,8 +5780,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [6.85417,78.5,-10.2125],
-   "rod": [0.09,8.1125],
+   "at": [6.85417,78.5,-7.37318],
+   "rod": [0.09,5.27318],
    "axis": "z",
    "motion": {
     "channel": 41,
@@ -5813,7 +5793,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [6.85417,78.5,-9.9125],
+   "at": [6.85417,78.5,-7.07318],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -5826,8 +5806,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [6.85417,79.7,-6.15625],
-   "size": [1.1,0.5,10.3125],
+   "at": [6.85417,79.7,-4.73659],
+   "size": [1.1,0.5,7.47318],
    "motion": {
     "channel": 41,
     "pivot": [6.85417,78.5,-2.1],
@@ -5838,14 +5818,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [6.85417,78.7,-13.2125],
+   "at": [6.85417,78.7,-10.37318],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 17
   },
   {
    "of": "beech",
-   "at": [6.85417,79.5,-13.2125],
+   "at": [6.85417,79.5,-10.37318],
    "size": [1.2,1.6,1.2],
    "piece": 17
   },
@@ -5936,8 +5916,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [8.225,78.5,-10.025],
-   "rod": [0.09,7.925],
+   "at": [8.225,78.5,-7.23391],
+   "rod": [0.09,5.13391],
    "axis": "z",
    "motion": {
     "channel": 42,
@@ -5949,7 +5929,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [8.225,78.5,-9.725],
+   "at": [8.225,78.5,-6.93391],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -5962,8 +5942,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [8.225,79.7,-6.0625],
-   "size": [1.1,0.5,10.125],
+   "at": [8.225,79.7,-4.66696],
+   "size": [1.1,0.5,7.33391],
    "motion": {
     "channel": 42,
     "pivot": [8.225,78.5,-2.1],
@@ -5974,14 +5954,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [8.225,78.7,-13.025],
+   "at": [8.225,78.7,-10.23391],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 18
   },
   {
    "of": "beech",
-   "at": [8.225,79.5,-13.025],
+   "at": [8.225,79.5,-10.23391],
    "size": [1.2,1.6,1.2],
    "piece": 18
   },
@@ -6054,8 +6034,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [9.59583,78.5,-9.8375],
-   "rod": [0.09,7.7375],
+   "at": [9.59583,78.5,-7.09832],
+   "rod": [0.09,4.99832],
    "axis": "z",
    "motion": {
     "channel": 43,
@@ -6067,7 +6047,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [9.59583,78.5,-9.5375],
+   "at": [9.59583,78.5,-6.79832],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -6080,8 +6060,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [9.59583,79.7,-5.96875],
-   "size": [1.1,0.5,9.9375],
+   "at": [9.59583,79.7,-4.59916],
+   "size": [1.1,0.5,7.19832],
    "motion": {
     "channel": 43,
     "pivot": [9.59583,78.5,-2.1],
@@ -6092,14 +6072,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [9.59583,78.7,-12.8375],
+   "at": [9.59583,78.7,-10.09832],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 18
   },
   {
    "of": "beech",
-   "at": [9.59583,79.5,-12.8375],
+   "at": [9.59583,79.5,-10.09832],
    "size": [1.2,1.6,1.2],
    "piece": 18
   },
@@ -6172,8 +6152,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [10.96667,78.5,-9.65],
-   "rod": [0.09,7.55],
+   "at": [10.96667,78.5,-6.96632],
+   "rod": [0.09,4.86632],
    "axis": "z",
    "motion": {
     "channel": 44,
@@ -6185,7 +6165,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [10.96667,78.5,-9.35],
+   "at": [10.96667,78.5,-6.66632],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -6198,8 +6178,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [10.96667,79.7,-5.875],
-   "size": [1.1,0.5,9.75],
+   "at": [10.96667,79.7,-4.53316],
+   "size": [1.1,0.5,7.06632],
    "motion": {
     "channel": 44,
     "pivot": [10.96667,78.5,-2.1],
@@ -6210,14 +6190,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [10.96667,78.7,-12.65],
+   "at": [10.96667,78.7,-9.96632],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 18
   },
   {
    "of": "beech",
-   "at": [10.96667,79.5,-12.65],
+   "at": [10.96667,79.5,-9.96632],
    "size": [1.2,1.6,1.2],
    "piece": 18
   },
@@ -6302,8 +6282,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [12.3375,78.5,-9.4625],
-   "rod": [0.09,7.3625],
+   "at": [12.3375,78.5,-6.8378],
+   "rod": [0.09,4.7378],
    "axis": "z",
    "motion": {
     "channel": 45,
@@ -6315,7 +6295,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [12.3375,78.5,-9.1625],
+   "at": [12.3375,78.5,-6.5378],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -6328,8 +6308,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [12.3375,79.7,-5.78125],
-   "size": [1.1,0.5,9.5625],
+   "at": [12.3375,79.7,-4.4689],
+   "size": [1.1,0.5,6.9378],
    "motion": {
     "channel": 45,
     "pivot": [12.3375,78.5,-2.1],
@@ -6340,14 +6320,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [12.3375,78.7,-12.4625],
+   "at": [12.3375,78.7,-9.8378],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 18
   },
   {
    "of": "beech",
-   "at": [12.3375,79.5,-12.4625],
+   "at": [12.3375,79.5,-9.8378],
    "size": [1.2,1.6,1.2],
    "piece": 18
   },
@@ -6420,8 +6400,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [13.70833,78.5,-9.275],
-   "rod": [0.09,7.175],
+   "at": [13.70833,78.5,-6.71267],
+   "rod": [0.09,4.61267],
    "axis": "z",
    "motion": {
     "channel": 46,
@@ -6433,7 +6413,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [13.70833,78.5,-8.975],
+   "at": [13.70833,78.5,-6.41267],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -6446,8 +6426,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [13.70833,79.7,-5.6875],
-   "size": [1.1,0.5,9.375],
+   "at": [13.70833,79.7,-4.40633],
+   "size": [1.1,0.5,6.81267],
    "motion": {
     "channel": 46,
     "pivot": [13.70833,78.5,-2.1],
@@ -6458,14 +6438,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [13.70833,78.7,-12.275],
+   "at": [13.70833,78.7,-9.71267],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 18
   },
   {
    "of": "beech",
-   "at": [13.70833,79.5,-12.275],
+   "at": [13.70833,79.5,-9.71267],
    "size": [1.2,1.6,1.2],
    "piece": 18
   },
@@ -6550,8 +6530,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [15.07917,78.5,-9.0875],
-   "rod": [0.09,6.9875],
+   "at": [15.07917,78.5,-6.59085],
+   "rod": [0.09,4.49085],
    "axis": "z",
    "motion": {
     "channel": 47,
@@ -6563,7 +6543,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [15.07917,78.5,-8.7875],
+   "at": [15.07917,78.5,-6.29085],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -6576,8 +6556,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [15.07917,79.7,-5.59375],
-   "size": [1.1,0.5,9.1875],
+   "at": [15.07917,79.7,-4.34542],
+   "size": [1.1,0.5,6.69085],
    "motion": {
     "channel": 47,
     "pivot": [15.07917,78.5,-2.1],
@@ -6588,14 +6568,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [15.07917,78.7,-12.0875],
+   "at": [15.07917,78.7,-9.59085],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 18
   },
   {
    "of": "beech",
-   "at": [15.07917,79.5,-12.0875],
+   "at": [15.07917,79.5,-9.59085],
    "size": [1.2,1.6,1.2],
    "piece": 18
   },
@@ -6668,8 +6648,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [16.45,78.5,-8.9],
-   "rod": [0.09,6.8],
+   "at": [16.45,78.5,-6.47224],
+   "rod": [0.09,4.37224],
    "axis": "z",
    "motion": {
     "channel": 48,
@@ -6681,7 +6661,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [16.45,78.5,-8.6],
+   "at": [16.45,78.5,-6.17224],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -6694,8 +6674,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [16.45,79.7,-5.5],
-   "size": [1.1,0.5,9],
+   "at": [16.45,79.7,-4.28612],
+   "size": [1.1,0.5,6.57224],
    "motion": {
     "channel": 48,
     "pivot": [16.45,78.5,-2.1],
@@ -6706,14 +6686,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [16.45,78.7,-11.9],
+   "at": [16.45,78.7,-9.47224],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 18
   },
   {
    "of": "beech",
-   "at": [16.45,79.5,-11.9],
+   "at": [16.45,79.5,-9.47224],
    "size": [1.2,1.6,1.2],
    "piece": 18
   },
@@ -6792,8 +6772,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [17.82083,78.5,-8.7125],
-   "rod": [0.09,6.6125],
+   "at": [17.82083,78.5,-6.35677],
+   "rod": [0.09,4.25677],
    "axis": "z",
    "motion": {
     "channel": 49,
@@ -6805,7 +6785,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [17.82083,78.5,-8.4125],
+   "at": [17.82083,78.5,-6.05677],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -6818,8 +6798,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [17.82083,79.7,-5.40625],
-   "size": [1.1,0.5,8.8125],
+   "at": [17.82083,79.7,-4.22839],
+   "size": [1.1,0.5,6.45677],
    "motion": {
     "channel": 49,
     "pivot": [17.82083,78.5,-2.1],
@@ -6830,14 +6810,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [17.82083,78.7,-11.7125],
+   "at": [17.82083,78.7,-9.35677],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 19
   },
   {
    "of": "beech",
-   "at": [17.82083,79.5,-11.7125],
+   "at": [17.82083,79.5,-9.35677],
    "size": [1.2,1.6,1.2],
    "piece": 19
   },
@@ -6922,8 +6902,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [19.19167,78.5,-8.525],
-   "rod": [0.09,6.425],
+   "at": [19.19167,78.5,-6.24435],
+   "rod": [0.09,4.14435],
    "axis": "z",
    "motion": {
     "channel": 50,
@@ -6935,7 +6915,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [19.19167,78.5,-8.225],
+   "at": [19.19167,78.5,-5.94435],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -6948,8 +6928,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [19.19167,79.7,-5.3125],
-   "size": [1.1,0.5,8.625],
+   "at": [19.19167,79.7,-4.17217],
+   "size": [1.1,0.5,6.34435],
    "motion": {
     "channel": 50,
     "pivot": [19.19167,78.5,-2.1],
@@ -6960,14 +6940,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [19.19167,78.7,-11.525],
+   "at": [19.19167,78.7,-9.24435],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 19
   },
   {
    "of": "beech",
-   "at": [19.19167,79.5,-11.525],
+   "at": [19.19167,79.5,-9.24435],
    "size": [1.2,1.6,1.2],
    "piece": 19
   },
@@ -7040,8 +7020,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [20.5625,78.5,-8.3375],
-   "rod": [0.09,6.2375],
+   "at": [20.5625,78.5,-6.13489],
+   "rod": [0.09,4.03489],
    "axis": "z",
    "motion": {
     "channel": 51,
@@ -7053,7 +7033,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [20.5625,78.5,-8.0375],
+   "at": [20.5625,78.5,-5.83489],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -7066,8 +7046,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [20.5625,79.7,-5.21875],
-   "size": [1.1,0.5,8.4375],
+   "at": [20.5625,79.7,-4.11745],
+   "size": [1.1,0.5,6.23489],
    "motion": {
     "channel": 51,
     "pivot": [20.5625,78.5,-2.1],
@@ -7078,14 +7058,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [20.5625,78.7,-11.3375],
+   "at": [20.5625,78.7,-9.13489],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 19
   },
   {
    "of": "beech",
-   "at": [20.5625,79.5,-11.3375],
+   "at": [20.5625,79.5,-9.13489],
    "size": [1.2,1.6,1.2],
    "piece": 19
   },
@@ -7115,12 +7095,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [21.93333,74.56393,-4.3824],
+   "at": [21.93333,74.56393,-4.35015],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 52,
-    "pivot": [21.93333,74.56393,6.1176],
+    "pivot": [21.93333,74.56393,6.14985],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -7128,11 +7108,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [21.93333,74.56393,-4.3824],
+   "at": [21.93333,74.56393,-4.35015],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 52,
-    "pivot": [21.93333,74.56393,6.1176],
+    "pivot": [21.93333,74.56393,6.14985],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -7140,8 +7120,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [22.12917,73.1,9.0088],
-   "size": [1.09167,0.8,5.7824],
+   "at": [22.12917,73.1,9.02492],
+   "size": [1.09167,0.8,5.75015],
    "motion": {
     "channel": 52,
     "pivot": [22.325,73.1,11.9],
@@ -7152,7 +7132,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [21.93333,73.1,6.1176],
+   "at": [21.93333,73.1,6.14985],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -7170,8 +7150,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [21.93333,78.5,-8.15],
-   "rod": [0.09,6.05],
+   "at": [21.93333,78.5,-6.02833],
+   "rod": [0.09,3.92833],
    "axis": "z",
    "motion": {
     "channel": 52,
@@ -7183,7 +7163,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [21.93333,78.5,-7.85],
+   "at": [21.93333,78.5,-5.72833],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -7196,8 +7176,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [21.93333,79.7,-5.125],
-   "size": [1.1,0.5,8.25],
+   "at": [21.93333,79.7,-4.06417],
+   "size": [1.1,0.5,6.12833],
    "motion": {
     "channel": 52,
     "pivot": [21.93333,78.5,-2.1],
@@ -7208,14 +7188,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [21.93333,78.7,-11.15],
+   "at": [21.93333,78.7,-9.02833],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 19
   },
   {
    "of": "beech",
-   "at": [21.93333,79.5,-11.15],
+   "at": [21.93333,79.5,-9.02833],
    "size": [1.2,1.6,1.2],
    "piece": 19
   },
@@ -7233,12 +7213,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [23.30417,74.56393,-4.3824],
+   "at": [23.30417,74.56393,-4.30346],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 53,
-    "pivot": [23.30417,74.56393,6.1176],
+    "pivot": [23.30417,74.56393,6.19654],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -7246,11 +7226,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [23.30417,74.56393,-4.3824],
+   "at": [23.30417,74.56393,-4.30346],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 53,
-    "pivot": [23.30417,74.56393,6.1176],
+    "pivot": [23.30417,74.56393,6.19654],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -7258,8 +7238,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [23.40208,73.1,9.0088],
-   "size": [0.89583,0.8,5.7824],
+   "at": [23.40208,73.1,9.04827],
+   "size": [0.89583,0.8,5.70346],
    "motion": {
     "channel": 53,
     "pivot": [23.5,73.1,11.9],
@@ -7270,7 +7250,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [23.30417,73.1,6.1176],
+   "at": [23.30417,73.1,6.19654],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -7288,8 +7268,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [23.30417,78.5,-7.9625],
-   "rod": [0.09,5.8625],
+   "at": [23.30417,78.5,-5.92458],
+   "rod": [0.09,3.82458],
    "axis": "z",
    "motion": {
     "channel": 53,
@@ -7301,7 +7281,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [23.30417,78.5,-7.6625],
+   "at": [23.30417,78.5,-5.62458],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -7314,8 +7294,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [23.30417,79.7,-5.03125],
-   "size": [1.1,0.5,8.0625],
+   "at": [23.30417,79.7,-4.01229],
+   "size": [1.1,0.5,6.02458],
    "motion": {
     "channel": 53,
     "pivot": [23.30417,78.5,-2.1],
@@ -7326,14 +7306,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [23.30417,78.7,-10.9625],
+   "at": [23.30417,78.7,-8.92458],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 19
   },
   {
    "of": "beech",
-   "at": [23.30417,79.5,-10.9625],
+   "at": [23.30417,79.5,-8.92458],
    "size": [1.2,1.6,1.2],
    "piece": 19
   },
@@ -7363,12 +7343,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [24.675,74.56393,-4.3824],
+   "at": [24.675,74.56393,-4.25801],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 54,
-    "pivot": [24.675,74.56393,6.1176],
+    "pivot": [24.675,74.56393,6.24199],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -7376,11 +7356,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [24.675,74.56393,-4.3824],
+   "at": [24.675,74.56393,-4.25801],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 54,
-    "pivot": [24.675,74.56393,6.1176],
+    "pivot": [24.675,74.56393,6.24199],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -7388,8 +7368,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [24.675,73.1,9.0088],
-   "size": [0.7,0.8,5.7824],
+   "at": [24.675,73.1,9.07099],
+   "size": [0.7,0.8,5.65801],
    "motion": {
     "channel": 54,
     "pivot": [24.675,73.1,11.9],
@@ -7400,7 +7380,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [24.675,73.1,6.1176],
+   "at": [24.675,73.1,6.24199],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -7418,8 +7398,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [24.675,78.5,-7.775],
-   "rod": [0.09,5.675],
+   "at": [24.675,78.5,-5.82358],
+   "rod": [0.09,3.72358],
    "axis": "z",
    "motion": {
     "channel": 54,
@@ -7431,7 +7411,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [24.675,78.5,-7.475],
+   "at": [24.675,78.5,-5.52358],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -7444,8 +7424,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [24.675,79.7,-4.9375],
-   "size": [1.1,0.5,7.875],
+   "at": [24.675,79.7,-3.96179],
+   "size": [1.1,0.5,5.92358],
    "motion": {
     "channel": 54,
     "pivot": [24.675,78.5,-2.1],
@@ -7456,14 +7436,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [24.675,78.7,-10.775],
+   "at": [24.675,78.7,-8.82358],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 19
   },
   {
    "of": "beech",
-   "at": [24.675,79.5,-10.775],
+   "at": [24.675,79.5,-8.82358],
    "size": [1.2,1.6,1.2],
    "piece": 19
   },
@@ -7481,12 +7461,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [26.04583,74.56393,-4.3824],
+   "at": [26.04583,74.56393,-4.21376],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 55,
-    "pivot": [26.04583,74.56393,6.1176],
+    "pivot": [26.04583,74.56393,6.28624],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -7494,11 +7474,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [26.04583,74.56393,-4.3824],
+   "at": [26.04583,74.56393,-4.21376],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 55,
-    "pivot": [26.04583,74.56393,6.1176],
+    "pivot": [26.04583,74.56393,6.28624],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -7506,8 +7486,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [25.94792,73.1,9.0088],
-   "size": [0.89583,0.8,5.7824],
+   "at": [25.94792,73.1,9.09312],
+   "size": [0.89583,0.8,5.61376],
    "motion": {
     "channel": 55,
     "pivot": [25.85,73.1,11.9],
@@ -7518,7 +7498,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [26.04583,73.1,6.1176],
+   "at": [26.04583,73.1,6.28624],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -7536,8 +7516,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [26.04583,78.5,-7.5875],
-   "rod": [0.09,5.4875],
+   "at": [26.04583,78.5,-5.72523],
+   "rod": [0.09,3.62523],
    "axis": "z",
    "motion": {
     "channel": 55,
@@ -7549,7 +7529,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [26.04583,78.5,-7.2875],
+   "at": [26.04583,78.5,-5.42523],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -7562,8 +7542,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [26.04583,79.7,-4.84375],
-   "size": [1.1,0.5,7.6875],
+   "at": [26.04583,79.7,-3.91262],
+   "size": [1.1,0.5,5.82523],
    "motion": {
     "channel": 55,
     "pivot": [26.04583,78.5,-2.1],
@@ -7574,14 +7554,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [26.04583,78.7,-10.5875],
+   "at": [26.04583,78.7,-8.72523],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 19
   },
   {
    "of": "beech",
-   "at": [26.04583,79.5,-10.5875],
+   "at": [26.04583,79.5,-8.72523],
    "size": [1.2,1.6,1.2],
    "piece": 19
   },
@@ -7605,12 +7585,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [27.41667,74.56393,-4.3824],
+   "at": [27.41667,74.56393,-4.17067],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 56,
-    "pivot": [27.41667,74.56393,6.1176],
+    "pivot": [27.41667,74.56393,6.32933],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -7618,11 +7598,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [27.41667,74.56393,-4.3824],
+   "at": [27.41667,74.56393,-4.17067],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 56,
-    "pivot": [27.41667,74.56393,6.1176],
+    "pivot": [27.41667,74.56393,6.32933],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -7630,8 +7610,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [27.80833,73.1,9.0088],
-   "size": [1.48333,0.8,5.7824],
+   "at": [27.80833,73.1,9.11466],
+   "size": [1.48333,0.8,5.57067],
    "motion": {
     "channel": 56,
     "pivot": [28.2,73.1,11.9],
@@ -7642,7 +7622,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [27.41667,73.1,6.1176],
+   "at": [27.41667,73.1,6.32933],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -7660,8 +7640,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [27.41667,78.5,-7.4],
-   "rod": [0.09,5.3],
+   "at": [27.41667,78.5,-5.62949],
+   "rod": [0.09,3.52949],
    "axis": "z",
    "motion": {
     "channel": 56,
@@ -7673,7 +7653,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [27.41667,78.5,-7.1],
+   "at": [27.41667,78.5,-5.32949],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -7686,8 +7666,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [27.41667,79.7,-4.75],
-   "size": [1.1,0.5,7.5],
+   "at": [27.41667,79.7,-3.86475],
+   "size": [1.1,0.5,5.72949],
    "motion": {
     "channel": 56,
     "pivot": [27.41667,78.5,-2.1],
@@ -7698,14 +7678,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [27.41667,78.7,-10.4],
+   "at": [27.41667,78.7,-8.62949],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 20
   },
   {
    "of": "beech",
-   "at": [27.41667,79.5,-10.4],
+   "at": [27.41667,79.5,-8.62949],
    "size": [1.2,1.6,1.2],
    "piece": 20
   },
@@ -7735,12 +7715,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [28.7875,74.56393,-4.3824],
+   "at": [28.7875,74.56393,-4.12873],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 57,
-    "pivot": [28.7875,74.56393,6.1176],
+    "pivot": [28.7875,74.56393,6.37127],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -7748,11 +7728,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [28.7875,74.56393,-4.3824],
+   "at": [28.7875,74.56393,-4.12873],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 57,
-    "pivot": [28.7875,74.56393,6.1176],
+    "pivot": [28.7875,74.56393,6.37127],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -7760,8 +7740,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [29.08125,73.1,9.0088],
-   "size": [1.2875,0.8,5.7824],
+   "at": [29.08125,73.1,9.13564],
+   "size": [1.2875,0.8,5.52873],
    "motion": {
     "channel": 57,
     "pivot": [29.375,73.1,11.9],
@@ -7772,7 +7752,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [28.7875,73.1,6.1176],
+   "at": [28.7875,73.1,6.37127],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -7790,8 +7770,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [28.7875,78.5,-7.2125],
-   "rod": [0.09,5.1125],
+   "at": [28.7875,78.5,-5.53628],
+   "rod": [0.09,3.43628],
    "axis": "z",
    "motion": {
     "channel": 57,
@@ -7803,7 +7783,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [28.7875,78.5,-6.9125],
+   "at": [28.7875,78.5,-5.23628],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -7816,8 +7796,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [28.7875,79.7,-4.65625],
-   "size": [1.1,0.5,7.3125],
+   "at": [28.7875,79.7,-3.81814],
+   "size": [1.1,0.5,5.63628],
    "motion": {
     "channel": 57,
     "pivot": [28.7875,78.5,-2.1],
@@ -7828,14 +7808,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [28.7875,78.7,-10.2125],
+   "at": [28.7875,78.7,-8.53628],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 20
   },
   {
    "of": "beech",
-   "at": [28.7875,79.5,-10.2125],
+   "at": [28.7875,79.5,-8.53628],
    "size": [1.2,1.6,1.2],
    "piece": 20
   },
@@ -7853,12 +7833,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [30.15833,74.56393,-4.3824],
+   "at": [30.15833,74.56393,-4.08789],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 58,
-    "pivot": [30.15833,74.56393,6.1176],
+    "pivot": [30.15833,74.56393,6.41211],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -7866,11 +7846,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [30.15833,74.56393,-4.3824],
+   "at": [30.15833,74.56393,-4.08789],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 58,
-    "pivot": [30.15833,74.56393,6.1176],
+    "pivot": [30.15833,74.56393,6.41211],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -7878,8 +7858,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [30.35417,73.1,9.0088],
-   "size": [1.09167,0.8,5.7824],
+   "at": [30.35417,73.1,9.15606],
+   "size": [1.09167,0.8,5.48789],
    "motion": {
     "channel": 58,
     "pivot": [30.55,73.1,11.9],
@@ -7890,7 +7870,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [30.15833,73.1,6.1176],
+   "at": [30.15833,73.1,6.41211],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -7908,8 +7888,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [30.15833,78.5,-7.025],
-   "rod": [0.09,4.925],
+   "at": [30.15833,78.5,-5.44552],
+   "rod": [0.09,3.34552],
    "axis": "z",
    "motion": {
     "channel": 58,
@@ -7921,7 +7901,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [30.15833,78.5,-6.725],
+   "at": [30.15833,78.5,-5.14552],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -7934,8 +7914,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [30.15833,79.7,-4.5625],
-   "size": [1.1,0.5,7.125],
+   "at": [30.15833,79.7,-3.77276],
+   "size": [1.1,0.5,5.54552],
    "motion": {
     "channel": 58,
     "pivot": [30.15833,78.5,-2.1],
@@ -7946,14 +7926,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [30.15833,78.7,-10.025],
+   "at": [30.15833,78.7,-8.44552],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 20
   },
   {
    "of": "beech",
-   "at": [30.15833,79.5,-10.025],
+   "at": [30.15833,79.5,-8.44552],
    "size": [1.2,1.6,1.2],
    "piece": 20
   },
@@ -7983,12 +7963,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [31.52917,74.56393,-4.3824],
+   "at": [31.52917,74.56393,-4.04813],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 59,
-    "pivot": [31.52917,74.56393,6.1176],
+    "pivot": [31.52917,74.56393,6.45187],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -7996,11 +7976,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [31.52917,74.56393,-4.3824],
+   "at": [31.52917,74.56393,-4.04813],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 59,
-    "pivot": [31.52917,74.56393,6.1176],
+    "pivot": [31.52917,74.56393,6.45187],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -8008,8 +7988,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [31.62708,73.1,9.0088],
-   "size": [0.89583,0.8,5.7824],
+   "at": [31.62708,73.1,9.17594],
+   "size": [0.89583,0.8,5.44813],
    "motion": {
     "channel": 59,
     "pivot": [31.725,73.1,11.9],
@@ -8020,7 +8000,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [31.52917,73.1,6.1176],
+   "at": [31.52917,73.1,6.45187],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -8038,8 +8018,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [31.52917,78.5,-6.8375],
-   "rod": [0.09,4.7375],
+   "at": [31.52917,78.5,-5.35717],
+   "rod": [0.09,3.25717],
    "axis": "z",
    "motion": {
     "channel": 59,
@@ -8051,7 +8031,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [31.52917,78.5,-6.5375],
+   "at": [31.52917,78.5,-5.05717],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -8064,8 +8044,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [31.52917,79.7,-4.46875],
-   "size": [1.1,0.5,6.9375],
+   "at": [31.52917,79.7,-3.72858],
+   "size": [1.1,0.5,5.45717],
    "motion": {
     "channel": 59,
     "pivot": [31.52917,78.5,-2.1],
@@ -8076,14 +8056,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [31.52917,78.7,-9.8375],
+   "at": [31.52917,78.7,-8.35717],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 20
   },
   {
    "of": "beech",
-   "at": [31.52917,79.5,-9.8375],
+   "at": [31.52917,79.5,-8.35717],
    "size": [1.2,1.6,1.2],
    "piece": 20
   },
@@ -8101,12 +8081,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [32.9,74.56393,-4.3824],
+   "at": [32.9,74.56393,-4.00942],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 60,
-    "pivot": [32.9,74.56393,6.1176],
+    "pivot": [32.9,74.56393,6.49058],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -8114,11 +8094,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [32.9,74.56393,-4.3824],
+   "at": [32.9,74.56393,-4.00942],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 60,
-    "pivot": [32.9,74.56393,6.1176],
+    "pivot": [32.9,74.56393,6.49058],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -8126,8 +8106,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [32.9,73.1,9.0088],
-   "size": [0.7,0.8,5.7824],
+   "at": [32.9,73.1,9.19529],
+   "size": [0.7,0.8,5.40942],
    "motion": {
     "channel": 60,
     "pivot": [32.9,73.1,11.9],
@@ -8138,7 +8118,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [32.9,73.1,6.1176],
+   "at": [32.9,73.1,6.49058],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -8156,8 +8136,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [32.9,78.5,-6.65],
-   "rod": [0.09,4.55],
+   "at": [32.9,78.5,-5.27114],
+   "rod": [0.09,3.17114],
    "axis": "z",
    "motion": {
     "channel": 60,
@@ -8169,7 +8149,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [32.9,78.5,-6.35],
+   "at": [32.9,78.5,-4.97114],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -8182,8 +8162,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [32.9,79.7,-4.375],
-   "size": [1.1,0.5,6.75],
+   "at": [32.9,79.7,-3.68557],
+   "size": [1.1,0.5,5.37114],
    "motion": {
     "channel": 60,
     "pivot": [32.9,78.5,-2.1],
@@ -8194,14 +8174,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [32.9,78.7,-9.65],
+   "at": [32.9,78.7,-8.27114],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 20
   },
   {
    "of": "beech",
-   "at": [32.9,79.5,-9.65],
+   "at": [32.9,79.5,-8.27114],
    "size": [1.2,1.6,1.2],
    "piece": 20
   },
@@ -8219,12 +8199,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [34.27083,74.56393,-4.3824],
+   "at": [34.27083,74.56393,-3.97173],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 61,
-    "pivot": [34.27083,74.56393,6.1176],
+    "pivot": [34.27083,74.56393,6.52827],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -8232,11 +8212,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [34.27083,74.56393,-4.3824],
+   "at": [34.27083,74.56393,-3.97173],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 61,
-    "pivot": [34.27083,74.56393,6.1176],
+    "pivot": [34.27083,74.56393,6.52827],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -8244,8 +8224,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [34.76042,73.1,9.0088],
-   "size": [1.67917,0.8,5.7824],
+   "at": [34.76042,73.1,9.21414],
+   "size": [1.67917,0.8,5.37173],
    "motion": {
     "channel": 61,
     "pivot": [35.25,73.1,11.9],
@@ -8256,7 +8236,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [34.27083,73.1,6.1176],
+   "at": [34.27083,73.1,6.52827],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -8274,8 +8254,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [34.27083,78.5,-6.4625],
-   "rod": [0.09,4.3625],
+   "at": [34.27083,78.5,-5.18739],
+   "rod": [0.09,3.08739],
    "axis": "z",
    "motion": {
     "channel": 61,
@@ -8287,7 +8267,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [34.27083,78.5,-6.1625],
+   "at": [34.27083,78.5,-4.88739],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -8300,8 +8280,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [34.27083,79.7,-4.28125],
-   "size": [1.1,0.5,6.5625],
+   "at": [34.27083,79.7,-3.6437],
+   "size": [1.1,0.5,5.28739],
    "motion": {
     "channel": 61,
     "pivot": [34.27083,78.5,-2.1],
@@ -8312,14 +8292,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [34.27083,78.7,-9.4625],
+   "at": [34.27083,78.7,-8.18739],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 20
   },
   {
    "of": "beech",
-   "at": [34.27083,79.5,-9.4625],
+   "at": [34.27083,79.5,-8.18739],
    "size": [1.2,1.6,1.2],
    "piece": 20
   },
@@ -8349,12 +8329,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [35.64167,74.56393,-4.3824],
+   "at": [35.64167,74.56393,-3.93504],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 62,
-    "pivot": [35.64167,74.56393,6.1176],
+    "pivot": [35.64167,74.56393,6.56496],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -8362,11 +8342,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [35.64167,74.56393,-4.3824],
+   "at": [35.64167,74.56393,-3.93504],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 62,
-    "pivot": [35.64167,74.56393,6.1176],
+    "pivot": [35.64167,74.56393,6.56496],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -8374,8 +8354,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [36.03333,73.1,9.0088],
-   "size": [1.48333,0.8,5.7824],
+   "at": [36.03333,73.1,9.23248],
+   "size": [1.48333,0.8,5.33504],
    "motion": {
     "channel": 62,
     "pivot": [36.425,73.1,11.9],
@@ -8386,7 +8366,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [35.64167,73.1,6.1176],
+   "at": [35.64167,73.1,6.56496],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -8404,8 +8384,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [35.64167,78.5,-6.275],
-   "rod": [0.09,4.175],
+   "at": [35.64167,78.5,-5.10585],
+   "rod": [0.09,3.00585],
    "axis": "z",
    "motion": {
     "channel": 62,
@@ -8417,7 +8397,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [35.64167,78.5,-5.975],
+   "at": [35.64167,78.5,-4.80585],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -8430,8 +8410,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [35.64167,79.7,-4.1875],
-   "size": [1.1,0.5,6.375],
+   "at": [35.64167,79.7,-3.60293],
+   "size": [1.1,0.5,5.20585],
    "motion": {
     "channel": 62,
     "pivot": [35.64167,78.5,-2.1],
@@ -8442,14 +8422,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [35.64167,78.7,-9.275],
+   "at": [35.64167,78.7,-8.10585],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 20
   },
   {
    "of": "beech",
-   "at": [35.64167,79.5,-9.275],
+   "at": [35.64167,79.5,-8.10585],
    "size": [1.2,1.6,1.2],
    "piece": 20
   },
@@ -8473,12 +8453,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [37.0125,74.56393,-4.37678],
+   "at": [37.0125,74.56393,-3.89931],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 63,
-    "pivot": [37.0125,74.56393,6.12322],
+    "pivot": [37.0125,74.56393,6.60069],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -8486,11 +8466,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [37.0125,74.56393,-4.37678],
+   "at": [37.0125,74.56393,-3.89931],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 63,
-    "pivot": [37.0125,74.56393,6.12322],
+    "pivot": [37.0125,74.56393,6.60069],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -8498,8 +8478,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [37.30625,73.1,9.01161],
-   "size": [1.2875,0.8,5.77678],
+   "at": [37.30625,73.1,9.25034],
+   "size": [1.2875,0.8,5.29931],
    "motion": {
     "channel": 63,
     "pivot": [37.6,73.1,11.9],
@@ -8510,7 +8490,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [37.0125,73.1,6.12322],
+   "at": [37.0125,73.1,6.60069],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -8528,8 +8508,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [37.0125,78.5,-6.0875],
-   "rod": [0.09,3.9875],
+   "at": [37.0125,78.5,-5.02647],
+   "rod": [0.09,2.92647],
    "axis": "z",
    "motion": {
     "channel": 63,
@@ -8541,7 +8521,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [37.0125,78.5,-5.7875],
+   "at": [37.0125,78.5,-4.72647],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -8554,8 +8534,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [37.0125,79.7,-4.09375],
-   "size": [1.1,0.5,6.1875],
+   "at": [37.0125,79.7,-3.56323],
+   "size": [1.1,0.5,5.12647],
    "motion": {
     "channel": 63,
     "pivot": [37.0125,78.5,-2.1],
@@ -8566,14 +8546,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [37.0125,78.7,-9.0875],
+   "at": [37.0125,78.7,-8.02647],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 21
   },
   {
    "of": "beech",
-   "at": [37.0125,79.5,-9.0875],
+   "at": [37.0125,79.5,-8.02647],
    "size": [1.2,1.6,1.2],
    "piece": 21
   },
@@ -8603,12 +8583,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [38.38333,74.56393,-4.2924],
+   "at": [38.38333,74.56393,-3.86453],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 64,
-    "pivot": [38.38333,74.56393,6.2076],
+    "pivot": [38.38333,74.56393,6.63547],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -8616,11 +8596,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [38.38333,74.56393,-4.2924],
+   "at": [38.38333,74.56393,-3.86453],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 64,
-    "pivot": [38.38333,74.56393,6.2076],
+    "pivot": [38.38333,74.56393,6.63547],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -8628,8 +8608,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [38.57917,73.1,9.0538],
-   "size": [1.09167,0.8,5.6924],
+   "at": [38.57917,73.1,9.26773],
+   "size": [1.09167,0.8,5.26453],
    "motion": {
     "channel": 64,
     "pivot": [38.775,73.1,11.9],
@@ -8640,7 +8620,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [38.38333,73.1,6.2076],
+   "at": [38.38333,73.1,6.63547],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -8658,8 +8638,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [38.38333,78.5,-5.9],
-   "rod": [0.09,3.8],
+   "at": [38.38333,78.5,-4.94918],
+   "rod": [0.09,2.84918],
    "axis": "z",
    "motion": {
     "channel": 64,
@@ -8671,7 +8651,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [38.38333,78.5,-5.6],
+   "at": [38.38333,78.5,-4.64918],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -8684,8 +8664,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [38.38333,79.7,-4],
-   "size": [1.1,0.5,6],
+   "at": [38.38333,79.7,-3.52459],
+   "size": [1.1,0.5,5.04918],
    "motion": {
     "channel": 64,
     "pivot": [38.38333,78.5,-2.1],
@@ -8696,14 +8676,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [38.38333,78.7,-8.9],
+   "at": [38.38333,78.7,-7.94918],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 21
   },
   {
    "of": "beech",
-   "at": [38.38333,79.5,-8.9],
+   "at": [38.38333,79.5,-7.94918],
    "size": [1.2,1.6,1.2],
    "piece": 21
   },
@@ -8721,12 +8701,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [39.75417,74.56393,-4.20803],
+   "at": [39.75417,74.56393,-3.83067],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 65,
-    "pivot": [39.75417,74.56393,6.29197],
+    "pivot": [39.75417,74.56393,6.66933],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -8734,11 +8714,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [39.75417,74.56393,-4.20803],
+   "at": [39.75417,74.56393,-3.83067],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 65,
-    "pivot": [39.75417,74.56393,6.29197],
+    "pivot": [39.75417,74.56393,6.66933],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -8746,8 +8726,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [39.85208,73.1,9.09599],
-   "size": [0.89583,0.8,5.60803],
+   "at": [39.85208,73.1,9.28466],
+   "size": [0.89583,0.8,5.23067],
    "motion": {
     "channel": 65,
     "pivot": [39.95,73.1,11.9],
@@ -8758,7 +8738,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [39.75417,73.1,6.29197],
+   "at": [39.75417,73.1,6.66933],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -8776,8 +8756,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [39.75417,78.5,-5.7125],
-   "rod": [0.09,3.6125],
+   "at": [39.75417,78.5,-4.87393],
+   "rod": [0.09,2.77393],
    "axis": "z",
    "motion": {
     "channel": 65,
@@ -8789,7 +8769,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [39.75417,78.5,-5.4125],
+   "at": [39.75417,78.5,-4.57393],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -8802,8 +8782,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [39.75417,79.7,-3.90625],
-   "size": [1.1,0.5,5.8125],
+   "at": [39.75417,79.7,-3.48697],
+   "size": [1.1,0.5,4.97393],
    "motion": {
     "channel": 65,
     "pivot": [39.75417,78.5,-2.1],
@@ -8814,14 +8794,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [39.75417,78.7,-8.7125],
+   "at": [39.75417,78.7,-7.87393],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 21
   },
   {
    "of": "beech",
-   "at": [39.75417,79.5,-8.7125],
+   "at": [39.75417,79.5,-7.87393],
    "size": [1.2,1.6,1.2],
    "piece": 21
   },
@@ -8851,12 +8831,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [41.125,74.56393,-4.12365],
+   "at": [41.125,74.56393,-3.7977],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 66,
-    "pivot": [41.125,74.56393,6.37635],
+    "pivot": [41.125,74.56393,6.7023],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -8864,11 +8844,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [41.125,74.56393,-4.12365],
+   "at": [41.125,74.56393,-3.7977],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 66,
-    "pivot": [41.125,74.56393,6.37635],
+    "pivot": [41.125,74.56393,6.7023],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -8876,8 +8856,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [41.125,73.1,9.13817],
-   "size": [0.7,0.8,5.52365],
+   "at": [41.125,73.1,9.30115],
+   "size": [0.7,0.8,5.1977],
    "motion": {
     "channel": 66,
     "pivot": [41.125,73.1,11.9],
@@ -8888,7 +8868,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [41.125,73.1,6.37635],
+   "at": [41.125,73.1,6.7023],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -8906,8 +8886,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [41.125,78.5,-5.525],
-   "rod": [0.09,3.425],
+   "at": [41.125,78.5,-4.80067],
+   "rod": [0.09,2.70067],
    "axis": "z",
    "motion": {
     "channel": 66,
@@ -8919,7 +8899,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [41.125,78.5,-5.225],
+   "at": [41.125,78.5,-4.50067],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -8932,8 +8912,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [41.125,79.7,-3.8125],
-   "size": [1.1,0.5,5.625],
+   "at": [41.125,79.7,-3.45034],
+   "size": [1.1,0.5,4.90067],
    "motion": {
     "channel": 66,
     "pivot": [41.125,78.5,-2.1],
@@ -8944,14 +8924,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [41.125,78.7,-8.525],
+   "at": [41.125,78.7,-7.80067],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 21
   },
   {
    "of": "beech",
-   "at": [41.125,79.5,-8.525],
+   "at": [41.125,79.5,-7.80067],
    "size": [1.2,1.6,1.2],
    "piece": 21
   },
@@ -8969,12 +8949,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [42.49583,74.56393,-4.03928],
+   "at": [42.49583,74.56393,-3.76561],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 67,
-    "pivot": [42.49583,74.56393,6.46072],
+    "pivot": [42.49583,74.56393,6.73439],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -8982,11 +8962,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [42.49583,74.56393,-4.03928],
+   "at": [42.49583,74.56393,-3.76561],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 67,
-    "pivot": [42.49583,74.56393,6.46072],
+    "pivot": [42.49583,74.56393,6.73439],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -8994,8 +8974,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [42.39792,73.1,9.18036],
-   "size": [0.89583,0.8,5.43928],
+   "at": [42.39792,73.1,9.3172],
+   "size": [0.89583,0.8,5.16561],
    "motion": {
     "channel": 67,
     "pivot": [42.3,73.1,11.9],
@@ -9006,7 +8986,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [42.49583,73.1,6.46072],
+   "at": [42.49583,73.1,6.73439],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -9024,8 +9004,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [42.49583,78.5,-5.3375],
-   "rod": [0.09,3.2375],
+   "at": [42.49583,78.5,-4.72935],
+   "rod": [0.09,2.62935],
    "axis": "z",
    "motion": {
     "channel": 67,
@@ -9037,7 +9017,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [42.49583,78.5,-5.0375],
+   "at": [42.49583,78.5,-4.42935],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -9050,8 +9030,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [42.49583,79.7,-3.71875],
-   "size": [1.1,0.5,5.4375],
+   "at": [42.49583,79.7,-3.41467],
+   "size": [1.1,0.5,4.82935],
    "motion": {
     "channel": 67,
     "pivot": [42.49583,78.5,-2.1],
@@ -9062,14 +9042,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [42.49583,78.7,-8.3375],
+   "at": [42.49583,78.7,-7.72935],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 21
   },
   {
    "of": "beech",
-   "at": [42.49583,79.5,-8.3375],
+   "at": [42.49583,79.5,-7.72935],
    "size": [1.2,1.6,1.2],
    "piece": 21
   },
@@ -9087,12 +9067,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [43.86667,74.56393,-3.9549],
+   "at": [43.86667,74.56393,-3.73436],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 68,
-    "pivot": [43.86667,74.56393,6.5451],
+    "pivot": [43.86667,74.56393,6.76564],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -9100,11 +9080,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [43.86667,74.56393,-3.9549],
+   "at": [43.86667,74.56393,-3.73436],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 68,
-    "pivot": [43.86667,74.56393,6.5451],
+    "pivot": [43.86667,74.56393,6.76564],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -9112,8 +9092,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [44.25833,73.1,9.22255],
-   "size": [1.48333,0.8,5.3549],
+   "at": [44.25833,73.1,9.33282],
+   "size": [1.48333,0.8,5.13436],
    "motion": {
     "channel": 68,
     "pivot": [44.65,73.1,11.9],
@@ -9124,7 +9104,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [43.86667,73.1,6.5451],
+   "at": [43.86667,73.1,6.76564],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -9142,8 +9122,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [43.86667,78.5,-5.15],
-   "rod": [0.09,3.05],
+   "at": [43.86667,78.5,-4.65991],
+   "rod": [0.09,2.55991],
    "axis": "z",
    "motion": {
     "channel": 68,
@@ -9155,7 +9135,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [43.86667,78.5,-4.85],
+   "at": [43.86667,78.5,-4.35991],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -9168,8 +9148,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [43.86667,79.7,-3.625],
-   "size": [1.1,0.5,5.25],
+   "at": [43.86667,79.7,-3.37995],
+   "size": [1.1,0.5,4.75991],
    "motion": {
     "channel": 68,
     "pivot": [43.86667,78.5,-2.1],
@@ -9180,14 +9160,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [43.86667,78.7,-8.15],
+   "at": [43.86667,78.7,-7.65991],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 21
   },
   {
    "of": "beech",
-   "at": [43.86667,79.5,-8.15],
+   "at": [43.86667,79.5,-7.65991],
    "size": [1.2,1.6,1.2],
    "piece": 21
   },
@@ -9217,12 +9197,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [45.2375,74.56393,-3.87053],
+   "at": [45.2375,74.56393,-3.70394],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 69,
-    "pivot": [45.2375,74.56393,6.62947],
+    "pivot": [45.2375,74.56393,6.79606],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -9230,11 +9210,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [45.2375,74.56393,-3.87053],
+   "at": [45.2375,74.56393,-3.70394],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 69,
-    "pivot": [45.2375,74.56393,6.62947],
+    "pivot": [45.2375,74.56393,6.79606],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -9242,8 +9222,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [45.53125,73.1,9.26474],
-   "size": [1.2875,0.8,5.27053],
+   "at": [45.53125,73.1,9.34803],
+   "size": [1.2875,0.8,5.10394],
    "motion": {
     "channel": 69,
     "pivot": [45.825,73.1,11.9],
@@ -9254,7 +9234,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [45.2375,73.1,6.62947],
+   "at": [45.2375,73.1,6.79606],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -9272,8 +9252,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [45.2375,78.5,-4.9625],
-   "rod": [0.09,2.8625],
+   "at": [45.2375,78.5,-4.5923],
+   "rod": [0.09,2.4923],
    "axis": "z",
    "motion": {
     "channel": 69,
@@ -9285,7 +9265,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [45.2375,78.5,-4.6625],
+   "at": [45.2375,78.5,-4.2923],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -9298,8 +9278,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [45.2375,79.7,-3.53125],
-   "size": [1.1,0.5,5.0625],
+   "at": [45.2375,79.7,-3.34615],
+   "size": [1.1,0.5,4.6923],
    "motion": {
     "channel": 69,
     "pivot": [45.2375,78.5,-2.1],
@@ -9310,14 +9290,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [45.2375,78.7,-7.9625],
+   "at": [45.2375,78.7,-7.5923],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 21
   },
   {
    "of": "beech",
-   "at": [45.2375,79.5,-7.9625],
+   "at": [45.2375,79.5,-7.5923],
    "size": [1.2,1.6,1.2],
    "piece": 21
   },
@@ -9341,12 +9321,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [46.60833,74.56393,-3.78615],
+   "at": [46.60833,74.56393,-3.67432],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 70,
-    "pivot": [46.60833,74.56393,6.71385],
+    "pivot": [46.60833,74.56393,6.82568],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -9354,11 +9334,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [46.60833,74.56393,-3.78615],
+   "at": [46.60833,74.56393,-3.67432],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 70,
-    "pivot": [46.60833,74.56393,6.71385],
+    "pivot": [46.60833,74.56393,6.82568],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -9366,8 +9346,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [46.80417,73.1,9.30692],
-   "size": [1.09167,0.8,5.18615],
+   "at": [46.80417,73.1,9.36284],
+   "size": [1.09167,0.8,5.07432],
    "motion": {
     "channel": 70,
     "pivot": [47,73.1,11.9],
@@ -9378,7 +9358,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [46.60833,73.1,6.71385],
+   "at": [46.60833,73.1,6.82568],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -9396,8 +9376,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [46.60833,78.5,-4.775],
-   "rod": [0.09,2.675],
+   "at": [46.60833,78.5,-4.52648],
+   "rod": [0.09,2.42648],
    "axis": "z",
    "motion": {
     "channel": 70,
@@ -9409,7 +9389,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [46.60833,78.5,-4.475],
+   "at": [46.60833,78.5,-4.22648],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -9422,8 +9402,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [46.60833,79.7,-3.4375],
-   "size": [1.1,0.5,4.875],
+   "at": [46.60833,79.7,-3.31324],
+   "size": [1.1,0.5,4.62648],
    "motion": {
     "channel": 70,
     "pivot": [46.60833,78.5,-2.1],
@@ -9434,14 +9414,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [46.60833,78.7,-7.775],
+   "at": [46.60833,78.7,-7.52648],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 22
   },
   {
    "of": "beech",
-   "at": [46.60833,79.5,-7.775],
+   "at": [46.60833,79.5,-7.52648],
    "size": [1.2,1.6,1.2],
    "piece": 22
   },
@@ -9471,12 +9451,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [47.97917,74.56393,-3.70178],
+   "at": [47.97917,74.56393,-3.64548],
    "rod": [0.25,10.5],
    "axis": "z",
    "motion": {
     "channel": 71,
-    "pivot": [47.97917,74.56393,6.79822],
+    "pivot": [47.97917,74.56393,6.85452],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -9484,11 +9464,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [47.97917,74.56393,-3.70178],
+   "at": [47.97917,74.56393,-3.64548],
    "size": [1.1,1.4,1.6],
    "motion": {
     "channel": 71,
-    "pivot": [47.97917,74.56393,6.79822],
+    "pivot": [47.97917,74.56393,6.85452],
     "roll": 0.3043
    },
    "colour": "blue",
@@ -9496,8 +9476,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [48.07708,73.1,9.34911],
-   "size": [0.89583,0.8,5.10178],
+   "at": [48.07708,73.1,9.37726],
+   "size": [0.89583,0.8,5.04548],
    "motion": {
     "channel": 71,
     "pivot": [48.175,73.1,11.9],
@@ -9508,7 +9488,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [47.97917,73.1,6.79822],
+   "at": [47.97917,73.1,6.85452],
    "rod": [0.25,1.46393],
    "axis": "y",
    "motion": {
@@ -9526,8 +9506,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [47.97917,78.5,-4.5875],
-   "rod": [0.09,2.4875],
+   "at": [47.97917,78.5,-4.46239],
+   "rod": [0.09,2.36239],
    "axis": "z",
    "motion": {
     "channel": 71,
@@ -9539,7 +9519,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [47.97917,78.5,-4.2875],
+   "at": [47.97917,78.5,-4.16239],
    "rod": [0.27,0.7],
    "axis": "z",
    "motion": {
@@ -9552,8 +9532,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [47.97917,79.7,-3.34375],
-   "size": [1.1,0.5,4.6875],
+   "at": [47.97917,79.7,-3.2812],
+   "size": [1.1,0.5,4.56239],
    "motion": {
     "channel": 71,
     "pivot": [47.97917,78.5,-2.1],
@@ -9564,14 +9544,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "copper",
-   "at": [47.97917,78.7,-7.5875],
+   "at": [47.97917,78.7,-7.46239],
    "rod": [0.5,2.7],
    "axis": "z",
    "piece": 22
   },
   {
    "of": "beech",
-   "at": [47.97917,79.5,-7.5875],
+   "at": [47.97917,79.5,-7.46239],
    "size": [1.2,1.6,1.2],
    "piece": 22
   },
@@ -10071,77 +10051,77 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
  },
  "outlets": [
   [-49.35,78.5,-17.9],
-  [-47.97917,78.5,-17.7125],
-  [-46.60833,78.5,-17.525],
-  [-45.2375,78.5,-17.3375],
-  [-43.86667,78.5,-17.15],
-  [-42.49583,78.5,-16.9625],
-  [-41.125,78.5,-16.775],
-  [-39.75417,78.5,-16.5875],
-  [-38.38333,78.5,-16.4],
-  [-37.0125,78.5,-16.2125],
-  [-35.64167,78.5,-16.025],
-  [-34.27083,78.5,-15.8375],
-  [-32.9,78.5,-15.65],
-  [-31.52917,78.5,-15.4625],
-  [-30.15833,78.5,-15.275],
-  [-28.7875,78.5,-15.0875],
-  [-27.41667,78.5,-14.9],
-  [-26.04583,78.5,-14.7125],
-  [-24.675,78.5,-14.525],
-  [-23.30417,78.5,-14.3375],
-  [-21.93333,78.5,-14.15],
-  [-20.5625,78.5,-13.9625],
-  [-19.19167,78.5,-13.775],
-  [-17.82083,78.5,-13.5875],
-  [-16.45,78.5,-13.4],
-  [-15.07917,78.5,-13.2125],
-  [-13.70833,78.5,-13.025],
-  [-12.3375,78.5,-12.8375],
-  [-10.96667,78.5,-12.65],
-  [-9.59583,78.5,-12.4625],
-  [-8.225,78.5,-12.275],
-  [-6.85417,78.5,-12.0875],
-  [-5.48333,78.5,-11.9],
-  [-4.1125,78.5,-11.7125],
-  [-2.74167,78.5,-11.525],
-  [-1.37083,78.5,-11.3375],
-  [0,78.5,-11.15],
-  [1.37083,78.5,-10.9625],
-  [2.74167,78.5,-10.775],
-  [4.1125,78.5,-10.5875],
-  [5.48333,78.5,-10.4],
-  [6.85417,78.5,-10.2125],
-  [8.225,78.5,-10.025],
-  [9.59583,78.5,-9.8375],
-  [10.96667,78.5,-9.65],
-  [12.3375,78.5,-9.4625],
-  [13.70833,78.5,-9.275],
-  [15.07917,78.5,-9.0875],
-  [16.45,78.5,-8.9],
-  [17.82083,78.5,-8.7125],
-  [19.19167,78.5,-8.525],
-  [20.5625,78.5,-8.3375],
-  [21.93333,78.5,-8.15],
-  [23.30417,78.5,-7.9625],
-  [24.675,78.5,-7.775],
-  [26.04583,78.5,-7.5875],
-  [27.41667,78.5,-7.4],
-  [28.7875,78.5,-7.2125],
-  [30.15833,78.5,-7.025],
-  [31.52917,78.5,-6.8375],
-  [32.9,78.5,-6.65],
-  [34.27083,78.5,-6.4625],
-  [35.64167,78.5,-6.275],
-  [37.0125,78.5,-6.0875],
-  [38.38333,78.5,-5.9],
-  [39.75417,78.5,-5.7125],
-  [41.125,78.5,-5.525],
-  [42.49583,78.5,-5.3375],
-  [43.86667,78.5,-5.15],
-  [45.2375,78.5,-4.9625],
-  [46.60833,78.5,-4.775],
-  [47.97917,78.5,-4.5875],
+  [-47.97917,78.5,-17.48272],
+  [-46.60833,78.5,-17.07646],
+  [-45.2375,78.5,-16.68092],
+  [-43.86667,78.5,-16.29584],
+  [-42.49583,78.5,-15.92092],
+  [-41.125,78.5,-15.55591],
+  [-39.75417,78.5,-15.20053],
+  [-38.38333,78.5,-14.85454],
+  [-37.0125,78.5,-14.51769],
+  [-35.64167,78.5,-14.18974],
+  [-34.27083,78.5,-13.87045],
+  [-32.9,78.5,-13.55958],
+  [-31.52917,78.5,-13.25693],
+  [-30.15833,78.5,-12.96228],
+  [-28.7875,78.5,-12.6754],
+  [-27.41667,78.5,-12.3961],
+  [-26.04583,78.5,-12.12418],
+  [-24.675,78.5,-11.85944],
+  [-23.30417,78.5,-11.60169],
+  [-21.93333,78.5,-11.35075],
+  [-20.5625,78.5,-11.10643],
+  [-19.19167,78.5,-10.86857],
+  [-17.82083,78.5,-10.63699],
+  [-16.45,78.5,-10.41152],
+  [-15.07917,78.5,-10.19201],
+  [-13.70833,78.5,-9.9783],
+  [-12.3375,78.5,-9.77023],
+  [-10.96667,78.5,-9.56766],
+  [-9.59583,78.5,-9.37044],
+  [-8.225,78.5,-9.17842],
+  [-6.85417,78.5,-8.99148],
+  [-5.48333,78.5,-8.80947],
+  [-4.1125,78.5,-8.63228],
+  [-2.74167,78.5,-8.45976],
+  [-1.37083,78.5,-8.29179],
+  [0,78.5,-8.12827],
+  [1.37083,78.5,-7.96906],
+  [2.74167,78.5,-7.81406],
+  [4.1125,78.5,-7.66315],
+  [5.48333,78.5,-7.51622],
+  [6.85417,78.5,-7.37318],
+  [8.225,78.5,-7.23391],
+  [9.59583,78.5,-7.09832],
+  [10.96667,78.5,-6.96632],
+  [12.3375,78.5,-6.8378],
+  [13.70833,78.5,-6.71267],
+  [15.07917,78.5,-6.59085],
+  [16.45,78.5,-6.47224],
+  [17.82083,78.5,-6.35677],
+  [19.19167,78.5,-6.24435],
+  [20.5625,78.5,-6.13489],
+  [21.93333,78.5,-6.02833],
+  [23.30417,78.5,-5.92458],
+  [24.675,78.5,-5.82358],
+  [26.04583,78.5,-5.72523],
+  [27.41667,78.5,-5.62949],
+  [28.7875,78.5,-5.53628],
+  [30.15833,78.5,-5.44552],
+  [31.52917,78.5,-5.35717],
+  [32.9,78.5,-5.27114],
+  [34.27083,78.5,-5.18739],
+  [35.64167,78.5,-5.10585],
+  [37.0125,78.5,-5.02647],
+  [38.38333,78.5,-4.94918],
+  [39.75417,78.5,-4.87393],
+  [41.125,78.5,-4.80067],
+  [42.49583,78.5,-4.72935],
+  [43.86667,78.5,-4.65991],
+  [45.2375,78.5,-4.5923],
+  [46.60833,78.5,-4.52648],
+  [47.97917,78.5,-4.46239],
   [49.35,78.5,-4.4]
  ],
  "frames": [

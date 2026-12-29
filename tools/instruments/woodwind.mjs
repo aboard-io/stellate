@@ -32,7 +32,7 @@ export function compile(parts, fit, g, shop) {
   const path = woodwind(shop,b,player,stand.lift ? 0 : h);
   if (!b.fold) mouth(shop,player,path.top,path.radius);
   if (mounted && !b.fold) {
-    const { y,r } = path.port(b.length*.51);
+    const { y,r } = path.port(b.length*(stand.lift ? .22 : .56));
     const tip = path.top-(player.seat || 0)+(player.blades === 2 ? player.staple+player.length : 0);
     Object.assign(shop.support, { grip:place([0,tip,0]), seat:place([stand.lift ? -r : 0,y,0]),
       radius:stand.lift ? 0 : r, width:2*r });

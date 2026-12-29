@@ -1,10 +1,10 @@
-fit woodwind tenor-sax
+fit woodwind tenor-sax via=windbow
 frame stand width=.25 depth=.18 height=.009 lift=.09
-tube bore after stand length=1.49 bore=.014 outlet=.076 wall=.00055 bocal=.338 sleeve=brass
+tube bore after stand length=1.49 bore=.014 outlet=.076 wall=0.00068 bocal=.338 sleeve=brass
 tube neck after bore length=.194 rise=.061 lead=.176
 reed cane after bore length=.081 width=.017
 windbow bow after bore radius=.064 wall=.00063
-bell flare after bow span=.304 rim=.077 wall=.00056
+bell flare after bow span=.304 rim=.077 wall=.0009
 windkeys upper after bore angle=0
 bank pad left after upper count=3 at=0.496 endAt=0.586 diameter=0.017 endDiameter=0.022
 windkeys lower after bore angle=-18

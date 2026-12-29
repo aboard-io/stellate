@@ -3,7 +3,7 @@
 // with centered black soru/karanai loading patch, and stroke-aware blue hand strikers.
 import { fitted } from '../../tools/instruments/core.mjs';
 import {
-  profileShell, barrelStations, drumHead, headPitchRatio, drawLacing,
+  profileShell, cradleHeight, barrelStations, drumHead, headPitchRatio, drawLacing,
   shellLoss, hoopLoss, strikeControls, sideBeater
 } from '../../parts/wdrum/helpers.mjs';
 
@@ -35,7 +35,7 @@ export function compile(parts, fit, g, shop) {
 
   // 1. Stationary base: low studio floor bolster with red felt resting pads
   const padZ = belly * 0.62;
-  const railY = Math.max(0.03, centerY - Math.sqrt(Math.max(0.005, belly * belly - padZ * padZ)));
+  const railY = cradleHeight(centerY,belly,padZ,.042,.020);
   const bW = 0.36;
   shop.block(bolster.of, [0, 0.012, 0], [bW, 0.024, padZ * 2 + 0.06]);
   for (const sz of [-1, 1]) {

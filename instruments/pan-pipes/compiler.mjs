@@ -12,10 +12,11 @@ export function compile(parts,fit,g,shop) {
   const { stand:s,lip:p }=parts, ref=fit.data;
   const { plank,shaft,box,lathe,block,weigh,draw }=shop;
   const h=s.height, pipes=g.all('tube'), width=b=>b.bore+2*b.wall;
-  const span=pipes.reduce((a,b)=>a+width(b),0);
+  const binding=.0009;
+  const span=pipes.reduce((a,b)=>a+width(b)+2*binding,0);
   const top=h+s.lift+Math.max(...pipes.map(b=>b.length));
   const radius=Math.max(...pipes.map(width))/2;
-  const mounted = shop.hold('cradle',{ grip:[0,top,0],height:1.46,seat:[0,top-.093,-radius-.001],span:span*.55,width:.008 });
+  const mounted = shop.hold('cradle',{ grip:[0,top,0],height:1.46,seat:[0,top-.093,-radius-.013],span:span*.55,width:.024 });
   if (!mounted) plank(s.of,[0,h/2,0],[s.width,h,s.depth]);
   if (!mounted) for (const x of [-span*.4,span*.4]) {
     shaft('walnut',[x,h,-radius-.005],.004,top+.021-h);
@@ -28,15 +29,15 @@ export function compile(parts,fit,g,shop) {
   const ends=[],voices=[];
   let edge=-span/2;
   for (const [i,b] of pipes.entries()) {
-    const r=width(b)/2,x=edge+r,base=top-b.length;
-    edge+=2*r;
+    const r=width(b)/2,x=edge+binding+r,base=top-b.length;
+    edge+=2*(r+binding);
     section(shop,b,[x,base,0],[[0,b.bore],[b.length,b.bore]],true);
     for (const y of ties) {
-      lathe('yarn',[x,y,0],[[r,0],[r+.0009,0],[r+.0009,.005],[r,.005]],null,null,'y');
-      weigh('yarn',2*Math.PI*r*.0009*.005);
+      lathe('yarn',[x,y,0],[[r,0],[r+binding,0],[r+binding,.005],[r,.005]],null,null,'y');
+      weigh('yarn',2*Math.PI*r*binding*.005);
     }
     shaft('cork',[x,base+b.wall,0],b.bore/2,.005);
-    box(b.of,[x,top-b.length/2,0],[2*r+.0018,b.length,2*r+.0018]);
+    box(b.of,[x,top-b.length/2,0],[2*(r+binding),b.length,2*(r+binding)]);
     ends.push([x,top,0]);
     const part=Object.keys(parts).find(k=>parts[k]===b);
     voices.push({note:ref.low+i,part,channel:0,...voice(b,ref.pipes[i],p,1,ref)});

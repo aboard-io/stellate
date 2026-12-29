@@ -21,7 +21,7 @@ export function compile(parts, fit, g, shop) {
   const footH = .006;
   const floorY = footH + wall;
   const bedY = floorY + .008;
-  const cylY = bedY + .024, cylZ = -.018;
+  const cylY = bedY + .024, cylZ = -.031;
   const cylX0 = -drum.length / 2 - .006;
 
   // Solid 0 (stays): four brass ball feet and walnut cabinet base.

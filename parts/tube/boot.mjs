@@ -44,14 +44,14 @@ export function folded(shop, b, reed, base) {
   pipe({ of: b.sleeve, finish: b.sleeve, inlet: bore(b.bocal),
     bore: b.bore, wall: .0005 }, crook, b.bocal);
   const [x,top] = crook.at(-1);
-  shaft(b.sleeve,[x-reed.staple,top,0],.004,reed.staple,'x');
+  shaft(reed.of,[x-reed.staple,top,0],.004,reed.staple,'x');
   const end = x-reed.staple-reed.length;
   for (const side of [-1,1])
     block(reed.of, [end+reed.length/2,top+side*reed.wall/2,0],
       [reed.length,reed.wall,reed.width], { channel: 0, move: [0,-side*.04,0] });
   shop.bounds(b.sleeve, [...crook,[end,top,0]], reed.width/2);
   if (shop.support) Object.assign(shop.support,{ grip:[end,top,0],
-    seat:[d,base+b.fold*.36,0],radius:radius(b.length-b.fold*.64) });
+    seat:[h,base,0],span:.024,width:2*radius(back) });
   return { end: [d,y+long,0], port(s) {
     if (s < b.bocal || (s > turn && s < back)) throw Error('Port on bend');
     return { x: s <= turn ? -d : d, y: y + (s <= turn ? turn-s : s-back), r: radius(s) };

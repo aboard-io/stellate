@@ -34,7 +34,7 @@ export function compile(parts,fit,g,shop) {
   const x = -.21, end = x+b.length, rear = x-t.length;
   const low = rack.lift, high = low+2*s.bend, top = high+2*t.bend;
   const shoe = -.125;
-  const mounted = shop.hold('brass',{ grip:[x,low,0],height:1.46,seat:[x+.033,low-b.bore/2-b.wall,0] });
+  const mounted = shop.hold('brass',{ grip:[x,low,0],height:1.46,seat:[x+.022,low-p.receiver/2,0] });
   if (!mounted) plank(rack.of,[shoe,rack.height/2,0],[rack.width,rack.height,rack.depth]);
   if (!mounted) for (const u of [x-.075,x+.044]) {
     const y = u<x ? high : low;

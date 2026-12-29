@@ -72,8 +72,11 @@ export function hollowSoundbox(shop, { top, back, rib, hole, dx, binding = 'ivor
   const backArea = back.length * back.width * areaFactor;
   shop.weigh(top.of, Math.max(0.001, topArea) * top.wall);
   shop.weigh(back.of, Math.max(0.001, backArea) * back.wall);
-  // Internal neck block, tail block, and light bracing (~15% of plates+ribs)
-  shop.weigh(top.of, topArea * top.wall * 0.35);
+  // Neck and tail blocks fit the local rib width.
+  for (const sign of [-1,1]) {
+    const x=sign*top.length*.42;
+    shop.block(rib.of,[dx+x,base+rib.height/2,0],[.025,rib.height,halfWidthAt(top,x)*.55]);
+  }
 
   const h = rim + top.rise;
   if (turn) {
@@ -323,7 +326,7 @@ export function inlineHeadstock(shop, p, nut, dx, { count = 6, metalOf = 'chrome
   }
   // String tree retainer on treble side
   shop.rod(metalOf, [x - L * 0.38, y + H / 2, W * 0.05], 0.004, 0.006, 'y');
-  shop.box(p.of, [x - L / 2, y + 0.006, -W * 0.15], [L + 0.015, 0.036, W + 0.045]);
+  shop.box(p.of, [x - L / 2 - .003, y + 0.006, -W * 0.15], [L + .010, .036, W + .036]);
 }
 
 // Draw one or more strings belonging to a single course (1 = single, 2 = paired octave/unison, 3 = triple dulcimer).
@@ -388,7 +391,7 @@ export function bluePickPlayer(shop, pick, { channel, x, yStrings, zSpan = 0.055
 
 // Helper for computing string spacing across nut/bridge/tail
 export function stringZ(anchor, slot, count, spread = 0.78) {
-  return anchor.z + anchor.depth * spread * (slot / Math.max(1, count - 1) - 0.5);
+  return anchor.z + anchor.depth * spread * (0.5 - slot / Math.max(1, count - 1));
 }
 
 // Acoustic bridge with wings, angled bone saddle, and tie-block or pins.
@@ -440,4 +443,15 @@ export function metalBridge(shop, bridge, dx, surface, { saddles = 6, metalOf = 
     shop.rod(metalOf, [bx + 0.004, topY - 0.003, z], 0.0015, W * 0.75, 'x');
   }
   shop.box(metalOf, [bx + W * 0.15, (footY + topY) / 2, bridge.z], [W * 1.5, h + 0.003, D]);
+}
+
+export function pluckedSupport(shop,parts,g) {
+  if (parts.spike) return;
+  const body = shop.boxes[0], [x,y,z] = body.at.map(v=>v/100);
+  const [w,h,d] = body.size.map(v=>v/100);
+  if (parts.pot) shop.hold('lap',{tip:0,seat:[x,y,parts.pot.radius+g.all('hoop')[0].wall],width:h,height:.62});
+  else if (parts.gourd) shop.hold('knee',{seat:[shop.draw[0].at[0]/100,0,0],height:.5,span:.08,width:.09});
+  else if (parts.top && g.all('mallet').length) shop.hold('stand',{height:.68,span:w,width:d});
+  else if (parts.top && parts.neck)
+    shop.hold('lap',{grip:[x,y,z],height:.76,width:h,seat:[x,y,d/2]});
 }

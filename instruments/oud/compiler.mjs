@@ -137,7 +137,7 @@ export function compile(parts, fit, g, shop) {
     for (const s of [-1, 1]) {
       shop.block(head.of, [bx, by, s * 0.021], [0.022, 0.028, 0.009]);
     }
-    pegCorners.push([bx - 0.014, by - 0.016, -0.030], [bx + 0.014, by + 0.016, 0.030]);
+    pegCorners.push([bx - 0.011, by - 0.014, -0.030], [bx + 0.014, by + 0.016, 0.030]);
   }
   // End cap of pegbox
   const endX = nx - L * Math.cos(bendAngle);
@@ -154,8 +154,9 @@ export function compile(parts, fit, g, shop) {
     const zStart = side > 0 ? 0.016 : -0.016 - pegLen;
     shop.shaft('ebony', [px, py, zStart], 0.0038, pegLen, 'z');
     shop.block('ebony', [px, py, side > 0 ? 0.016 + pegLen : -0.016 - pegLen], [0.008, 0.016, 0.010]);
-    pegCorners.push([px - 0.008, py - 0.010, side < 0 ? -0.082 : 0], [px + 0.008, py + 0.010, side > 0 ? 0.082 : 0]);
+    pegCorners.push([px - 0.004, py - 0.010, side < 0 ? -0.079 : 0], [px + 0.008, py + 0.010, side > 0 ? 0.079 : 0]);
   }
+  pegCorners.push([endX-.008,endY-.012,-.025],[endX+.008,endY+.012,.025]);
   shop.bounds(head.of, pegCorners, 0);
 
   // Breakaway 6: slender rosewood tie-bridge (faras) glued flat on the spruce soundboard

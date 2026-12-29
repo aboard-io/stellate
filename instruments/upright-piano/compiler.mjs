@@ -30,6 +30,7 @@ export function compile(p,fit,g,shop) {
   for (let i=-2;i<=2;i++) block(a.of,[i*(a.width-a.wall)/4,h/2,-.079],[a.wall*.63,a.height,a.depth]);
   block('maple',[0,h-.097,-.024],[a.width,.114,.048]);
   for (const x of [-.66,.66]) block("beech",[x,h/2,-.151],[.048,1.04,.097]);
+  for (const q of shop.draw) if (q.of==='castIron') q.colour=[.52,.335,.125];
   join(shop,a.of);
   plank(of,[0,h-.013,back/2+.051],[w,.026,.102-back]);
   block(of,[0,.375,.061],[w-.09,.58,.018]);
@@ -50,6 +51,7 @@ export function compile(p,fit,g,shop) {
   block('beech',[0,.898,.045],[1.4,.018,.023]);
   join(shop,of);
   const wires = g.all('string');
+  if (wires.some(p=>p.length>1.06-.114)) throw Error('Wire below the lower rail. Use fit upright for a taller harp.');
   return manual(shop,p,fit,({i,key,pivot,count,stock})=>{
     const wire = wires[i], head = p[wire.after];
     if (p[head.after]!==key) throw Error('Pair each hammer with a key');
@@ -60,7 +62,9 @@ export function compile(p,fit,g,shop) {
     block(head.stick,[(x+pivot[0])/2,.735,.09],[Math.abs(x-pivot[0])+.009,.012,.065],
       {channel:i,pivot:shop.point(pivot),roll:.06});
     shaft('iron',[x,top,-.012],.003,.019,'z');
-    block('maple',[x,y,-.0995],[.0146,.019,.199]);
+    // Terminate each bridge on the near face of the harp.
+    const reach = .079-a.depth/2;
+    block('maple',[x,y,-reach/2],[.014,.019,reach]);
     for (const dx of i<12 ? [] : i<31 ? [.003] : [-.003,.003])
       shaft(wire.of,[x+dx,y,0],wire.diameter/2,wire.length,'y',{channel:i,move:[0,0,-.06]});
     return stringVoice(shop,wire,head,[[x,y,0],[x,top,0]],i,stock);

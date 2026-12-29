@@ -89,10 +89,13 @@ export function compile(parts, fit, g, shop) {
   const pitchStep = .0060;
   const notes = tines.map((b, i) => {
     if (parts[b.after] !== body) throw Error('Tine without box');
-    const slot = i === 0 ? 0 : (i % 2 ? 1 : -1) * Math.ceil(i / 2);
+    const slot = i === 0 ? 0 : (i % 2 ? -1 : 1) * Math.ceil(i / 2);
     const x = slot * pitchStep;
     const midi = fit.low + (SCALE[i] ?? i);
-    const tipZ = backZ + b.length;
+    // Free length of an equal-gauge tongue scales as the inverse
+    // square root of frequency, measured from the front bridge.
+    const free = .054 * 2**((fit.low-midi)/24) * b.length/fit.data.tines[i].length;
+    const tipZ = bridgeZ+free;
     return { b, i, slot, x, midi, tipZ };
   });
 
@@ -100,12 +103,12 @@ export function compile(parts, fit, g, shop) {
   for (const row of notes) {
     const { b, i, x, midi, tipZ } = row, stock = fit.data.tines[i];
     const mot = { channel: i, pivot: point([x, tineY, bridgeZ]), roll: .085 };
-    const freeLen = Math.max(.012, b.length - (bridgeZ - backZ));
+    const freeLen = tipZ-bridgeZ;
     // Rear clamped shank + vibrating cantilevered blade + curled thumb tip
     block(b.of, [x, tineY, (backZ + bridgeZ) / 2], [b.width, b.height, bridgeZ - backZ]);
     block(b.of, [x, tineY, bridgeZ + freeLen / 2], [b.width, b.height, freeLen], mot);
     block(b.of, [x, tineY - .0018, tipZ + .0025], [b.width, b.height * 1.1, .006], mot);
-    box(b.of, [x, tineY, backZ + b.length / 2], [b.width + .001, .005, b.length + .006]);
+    box(b.of, [x, tineY, (backZ+tipZ)/2], [b.width + .001, .005, tipZ-backZ+.006]);
 
     const ratio = speed(b.of, stock.of) * (stock.length / b.length) ** 2 * (b.height / stock.height);
     const decay = (material(stock.of).loss / material(b.of).loss) ** .12;

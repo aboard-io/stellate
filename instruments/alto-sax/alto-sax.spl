@@ -1,10 +1,10 @@
-fit woodwind alto-sax
+fit woodwind alto-sax via=windbow
 frame stand width=.22 depth=.16 height=.009 lift=.072
-tube bore after stand length=1.054 bore=.011 outlet=.057 wall=.00057 bocal=.222 sleeve=brass
+tube bore after stand length=1.054 bore=.011 outlet=.057 wall=0.00069 bocal=.222 sleeve=brass
 tube neck after bore length=.105 rise=.100 lead=.057
 reed cane after bore length=.070 width=.016
 windbow bow after bore radius=.052 wall=.00075
-bell flare after bow span=.215 rim=.060 wall=.00072
+bell flare after bow span=.215 rim=.060 wall=.00092
 windkeys upper after bore
 bank pad left after upper count=3 at=.346 endAt=.422 diameter=.014 endDiameter=.018
 windkeys lower after bore angle=-18

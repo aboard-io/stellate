@@ -82,7 +82,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "piece": 0
   },
   {
-   "of": "silver",
+   "of": "grenadilla",
    "at": [0,31.4,0],
    "rod": [1.0788,0.5],
    "axis": "y",
@@ -94,7 +94,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "piece": 1
   },
   {
-   "of": "silver",
+   "of": "grenadilla",
    "at": [0,31.7,0],
    "rod": [1.18668,0.2],
    "axis": "y",
@@ -1940,12 +1940,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [0,0,-0.7775],
+   "at": [-7.35,0,-0.7775],
    "rings": [
     [0.01,0],
-    [17.393430327661378,0],
-    [17.393430327661378,0.6],
-    [16.69343032766138,0.9],
+    [17.386688496040662,0],
+    [17.386688496040662,0.6],
+    [16.686688496040663,0.9],
     [3,1.45],
     [1.55,2.4],
     [0.01,2.4]
@@ -1956,23 +1956,23 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [0,0,-0.7775],
-   "rod": [1,68.7024],
+   "at": [-7.35,0,-0.7775],
+   "rod": [1,68.6736],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "springSteel",
-   "at": [0,68.7024,-0.7775],
-   "rod": [0.8,74.4276],
+   "at": [-7.35,68.6736,-0.7775],
+   "rod": [0.8,74.3964],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "rubber",
-   "at": [0,67.7024,-0.7775],
+   "at": [-7.35,67.6736,-0.7775],
    "rod": [1.24,2],
    "axis": "y",
    "holder": true,
@@ -1980,21 +1980,21 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [0,143.61,-0.7775],
-   "size": [2.6,0.96,4.16],
+   "at": [-7.35,143.57,-0.7775],
+   "size": [2.6,1,4.28],
    "holder": true,
    "piece": 2
   },
   {
    "of": "rubber",
-   "at": [0,144.59,-0.7775],
-   "size": [2.6,1,2.96],
+   "at": [-7.35,144.57,-0.7775],
+   "size": [2.6,1,3.08],
    "holder": true,
    "piece": 2
   },
   {
    "of": "rubber",
-   "at": [0,145.09,-2.2575],
+   "at": [-7.35,145.07,-2.3175],
    "rod": [0.61,2.4],
    "axis": "y",
    "holder": true,
@@ -2002,7 +2002,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [0,145.09,0.7025],
+   "at": [-7.35,145.07,0.7625],
    "rod": [0.61,2.4],
    "axis": "y",
    "holder": true,

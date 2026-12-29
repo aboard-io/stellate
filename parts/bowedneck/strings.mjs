@@ -57,7 +57,7 @@ export function play(s, parts, fit, strings, paths, body, loss, outlet, between 
       const frame = stringFrame(voices,note,1).slice(0,n);
       const i = frame.indexOf(1), [,h,z] = contact[i];
       const a = contact[Math.max(0,i-1)], b = contact[Math.min(n-1,i+1)];
-      const angle = between ? 0 : Math.atan2(a[1]-b[1],b[2]-a[2]);
+      const angle = between ? 0 : Math.atan((a[1]-b[1])/(b[2]-a[2]));
       const travel = (player.length || 0)*.19;
       // A captive hair presses the inside face of either string.
       const lift = between ? h-y+(i ? -.0017 : .0017) : h-y+Math.tan(angle)*z;

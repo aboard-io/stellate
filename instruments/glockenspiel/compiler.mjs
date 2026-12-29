@@ -1,6 +1,6 @@
 import { fitted, groups, point, material } from '../../tools/instruments/core.mjs';
-import { bar } from '../../parts/bar/part.mjs';
-import { degreeAt, keyFrame } from '../../parts/key/part.mjs';
+import { suspend, bar } from '../../parts/bar/part.mjs';
+import { chromaticX, keyFrame } from '../../parts/key/part.mjs';
 import { hardness } from '../../parts/hammer/part.mjs';
 import { travel } from '../../parts/mallet/part.mjs';
 
@@ -12,15 +12,6 @@ export function reference(g) {
   return { bars };
 }
 
-function chromaticX(low, i, count, span) {
-  const base = degreeAt(low);
-  const top = degreeAt(low + count - 1) - base;
-  const deg = degreeAt(low + i) - base;
-  return {
-    sharp: !Number.isInteger(degreeAt(low + i)),
-    x: (deg / top - .5) * span
-  };
-}
 
 export function compile(parts, fit, g, shop) {
   shop.hold('stand',{ height:.81,width:.32,span:.57 });
@@ -67,19 +58,6 @@ export function compile(parts, fit, g, shop) {
     for (const sz of [-1, 1])
       block(of, [x, wallY, sz * (d / 2 - wall / 2)], [segW, wallH, wall]);
   }
-  // Four trapezoidal felt suspension rails (two per row, near bar nodal lines)
-  for (const [zBase, zEnd, lift] of [
-    [.036, .020, 0], [.185, .085, 0],
-    [-.036, -.020, .022], [-.185, -.085, .022]
-  ]) {
-    for (let s = 0; s < segs; s++) {
-      const um = (s + .5) / segs, x = (um - .5) * (width - .06);
-      const segW = (width - .06) / segs + .003;
-      const z = zBase + (zEnd - zBase) * um;
-      block('beech', [x, height - .018 + lift, z], [segW, .022, .012]);
-      block('redFelt', [x, height - .004 + lift, z], [segW, .008, .014]);
-    }
-  }
   // Brass front clasps on the case wall
   for (const sx of [-.24, .24])
     block('brass', [sx, wallY, depthAt(sx) / 2 + .003], [.032, .024, .006]);
@@ -94,6 +72,7 @@ export function compile(parts, fit, g, shop) {
     return { b, i, sharp, x, y, z, at: [x, y, z] };
   });
 
+  suspend(shop,notes,width,wall,'walnut');
   const outlets = [], voices = [];
   groups(notes, 3, group => {
     const corners = [];
@@ -101,7 +80,7 @@ export function compile(parts, fit, g, shop) {
       const { b, i, at } = row, stock = fit.data.bars[i];
       const { ratio, decay } = bar(shop, b, at, i, stock, corners);
       // Chrome mounting pin on the bar's nodal hole
-      rod('chrome', [at[0], at[1] + b.height / 2, at[2] * .62], .0022, .006, 'y', { channel: i, move: [0, -.14, 0] });
+      rod('chrome', [at[0], at[1] - b.height / 2 - .006, at[2] - Math.sign(at[2])*.276*b.length], .0022, b.height+.012, 'y');
       const head = mallets[i % mallets.length];
       const controls = { pos: hardness(head, stock.head), damp: decay };
       voices.push({ note: fit.low + i, part: b.bank + b.index, channel: i, ratio, controls });

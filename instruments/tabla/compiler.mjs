@@ -29,12 +29,12 @@ export function compile(parts, fit, g, shop) {
   const bx = -0.155, dx = 0.145;
   const matH = mat.height;
   const ringH = 0.042;
-  const bBaseY = matH + 0.018;
-  const dBaseY = matH + 0.016;
+  const bBaseY = matH + ringH;
+  const dBaseY = matH + ringH;
 
   // 1. Stationary base: studio mat + two red felt bida cushion rings
   shop.block(mat.of, [0, matH / 2, 0], [mat.width, matH, mat.depth]);
-  cushionRing(shop, 'redFelt', [bx, matH, 0], 0.102, 0.052, ringH);
+  cushionRing(shop, 'redFelt', [bx, matH, 0], 0.090, 0.038, ringH);
   cushionRing(shop, 'redFelt', [dx, matH, 0], 0.095, 0.048, ringH);
   shop.box(mat.of, [0, (matH + ringH) / 2, 0], [mat.width, matH + ringH, mat.depth]);
 

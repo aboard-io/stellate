@@ -59,7 +59,7 @@ out through the whole part, so a cut end shows the ends of the rings. `how` says
 | brassLacquered | 8500 | 104 | 104 | 0.001 | 1080? | 1? | dents, tarnishes | nptel, cremer, asm |
 | brassTarnished | 8500 | 104 | 104 | 0.001 | 1080? | 1? | dents, tarnishes | nptel, cremer, asm |
 | nickelSilver | 8700? | 128 | 128 | 0.001? | 1200? | 1? | dents, tarnishes | calculla, asm, estimated |
-| silver | 8700? | 128 | 128 | 0.001? | 1200? | 1? | dents, tarnishes | calculla, asm, estimated |
+| silver | 10490? | 83? | 83? | 0.001? | 250? | 1? | tarnishes | estimated |
 | bronze | 8800 | 116 | 116 | 0.001? | 1500? | 1? | cracks, tarnishes | moduli, modalys, asm, estimated |
 | aluminium | 2700 | 69 | 69 | 0.0001 | 590? | 1? | dents | modalys, moduli, cremer, asm |
 | chrome | 7800 | 210 | 210 | 0.0006 | 8500? | 1? | rusts | nptel, cremer, asm |

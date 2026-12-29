@@ -1,21 +1,12 @@
 import { fitted, groups, point, material } from '../../tools/instruments/core.mjs';
-import { bar, reference } from '../../parts/bar/part.mjs';
+import { suspend, bar, reference } from '../../parts/bar/part.mjs';
 import { resonator } from '../../parts/resonator/part.mjs';
-import { degreeAt, keyFrame } from '../../parts/key/part.mjs';
+import { chromaticX, keyFrame } from '../../parts/key/part.mjs';
 import { hardness } from '../../parts/hammer/part.mjs';
 import { travel } from '../../parts/mallet/part.mjs';
 
 export { reference };
 
-function chromaticX(low, i, count, span) {
-  const base = degreeAt(low);
-  const top = degreeAt(low + count - 1) - base;
-  const deg = degreeAt(low + i) - base;
-  return {
-    sharp: !Number.isInteger(degreeAt(low + i)),
-    x: (deg / top - .5) * span
-  };
-}
 
 export function compile(parts, fit, g, shop) {
   const [stand] = g.all('frame'), mallets = g.all('mallet');
@@ -95,27 +86,27 @@ export function compile(parts, fit, g, shop) {
     const segW = (width - 2 * wall) / railSegs + .004;
     const d = depthAt(x);
     for (const sz of [-1, 1]) {
-      block('beech', [x, height + .012, sz * (d / 2 - .016)], [segW, .072, .020]);
+      block('beech', [x, height - .011, sz * (d / 2 - .016)], [segW, .072, .020]);
     }
   }
-  // Inner suspension rails and central felt damper bar (moves down when pedal pressed)
-  block('beech', [0, height + .024, -.048], [width - .06, .026, .022]);
-  block('beech', [0, height + .024, .048], [width - .06, .026, .022]);
+  // Central damper
   tube('iron', [0, barY - .028, 0], [width - .1, .016, .026], damperMotion);
   add('redFelt', [0, barY - .015, 0], { size: point([width - .1, .014, .034]) }, damperMotion);
   weigh('redFelt', (width - .1) * .014 * .034);
-  // Two fan shafts spanning the two resonator rows
-  for (const sz of [-1, 1]) {
-    const fanZ = sz * .095, fanY = barY - .044;
-    const shaftMot = motor([0, fanY, fanZ]);
-    rod('springSteel', [-halfW + .04, fanY, fanZ], .004, width - .08, 'x', shaftMot, 'blue');
-    weigh('springSteel', Math.PI * .004 * .004 * (width - .08));
+  // Flexible fan shafts follow the centers of each row.
+  for (const side of [-1,1]) {
+    const line = bars.flatMap((b,i)=>{
+      const {sharp,x} = chromaticX(fit.low,i,bars.length,span);
+      return sharp === (side<0) ? [point([x,barY-.044,side*(b.length/2+.012)])] : [];
+    });
+    add('springSteel',[0,0,0],{line,radius:.4});
+    weigh('springSteel',Math.PI*.004**2*span);
   }
   box('blackLacquer', [0, height + .01, 0], [width - .05, .11, bassD]);
 
   // Solid 4: damper pedal, pull rod and lever arm (blue moving pedal).
   const pedalPivot = [0, .055, .04];
-  const pedalMot = { channel: pedalCh, pivot: point(pedalPivot), roll: .24 };
+  const pedalMot = { channel: pedalCh, pivot: point(pedalPivot), roll: .08 };
   add('springSteel', [0, .068, .17], { size: point([.078, .014, .26]) }, pedalMot, 'blue');
   weigh('springSteel', .078 * .014 * .26);
   add('rubber', [0, .078, .25], { size: point([.084, .010, .10]) }, pedalMot, 'blue');
@@ -131,10 +122,11 @@ export function compile(parts, fit, g, shop) {
     if (parts[b.after] !== stand) throw Error('Bar without stand');
     const { sharp, x } = chromaticX(fit.low, i, bars.length, span);
     const z = (sharp ? -1 : 1) * (b.length / 2 + .012);
-    const fanZ = (sharp ? -1 : 1) * .095;
+    const fanZ = z;
     return { b, i, sharp, x, y: barY, z, fanZ, at: [x, barY, z], mouth: [x, barY - .026, fanZ], floor: footH };
   });
 
+  suspend(shop,notes,width,wall,'beech');
   const outlets = [], voices = [], resonators = [];
   groups(notes, 4, group => {
     const corners = [];

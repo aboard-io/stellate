@@ -3985,8 +3985,8 @@ tablething-sticks-dial-lever-mark-3 = Every 8th bar
 
 # Surdo
 tablething-surdo-title = Surdo
-tablething-surdo-about = A 20-inch spun aluminium Brazilian bass drum on three floor legs with felt baqueta and muting hand.
-tablething-surdo-when-knocked = A hard blow breaks the leg clamps and scatters the aluminium shell, hoops, rods, heads, and mallet.
+tablething-surdo-about = A 20-inch spun aluminum Brazilian bass drum on three floor legs with felt baqueta and muting hand.
+tablething-surdo-when-knocked = A hard blow breaks the leg clamps and scatters the aluminum shell, hoops, rods, heads, and mallet.
 tablething-surdo-when-blown = Nothing.
 tablething-surdo-when-wet = Nothing.
 tablething-surdo-when-tied = The cord carries the sound.

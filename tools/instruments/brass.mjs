@@ -9,7 +9,7 @@ import { cm, point, material, baseOf } from './core.mjs';
 
 export const models = { trumpet: 0, flugelhorn: 1, trombone: 2, horn: 3, tuba: 4, cornett: 5 };
 
-export const optional = ['number', 'length', 'curve', 'turns', 'bows', 'rise', 'rotor', 'inlet', 'outlet'];
+export const optional = ['thumb', 'number', 'length', 'curve', 'turns', 'bows', 'rise', 'rotor', 'inlet', 'outlet'];
 
 function airPath(parts, { ordered, children, roots }) {
   if (roots.length !== 1) throw Error('Unjoined parts');
@@ -111,6 +111,13 @@ export function compile(parts, ref, graph, shop) {
   const path = line.map((v, i) => [...point(v), +(stations[i] / (distance || 1) * start).toFixed(7)]);
   if (length) path.push([...point(end), 1]);
   covers(shop, holes, path, t, start);
+  if (holes.length && t.thumb) {
+    const i = path.findIndex(v=>v[3]>=t.thumb);
+    const a=path[i-1], b=path[i], u=(t.thumb-a[3])/(b[3]-a[3]);
+    const [x,y]=a.map((v,j)=>(v+u*(b[j]-v))/100);
+    rod('ebony',[x,y,-t.wall-(t.bore+(t.outlet-t.bore)*t.thumb/start)/2-.0003],.0037,.001,'z');
+    draw.at(-1).piece=draw.find(q=>q.line).piece;
+  }
   const metal = material(flare?.of || back.of);
   const volume = feed ? Math.PI * feed.radius ** 2 * feed.length : 0;
   const cupFit = { ...baseOf('mouthpiece'), ...ref };
@@ -141,9 +148,14 @@ export function compile(parts, ref, graph, shop) {
   const wear = { joint: { slot: 5 }, dent: { slot: 6, count: 3, at: 35, depth: 40 } };
   if (shop.support) {
     shop.support.grip = line[0];
-    shop.support.candidates = draw.flatMap(q => {
+    shop.support.width = Math.max(t.bore+2*t.wall,back.bore+2*back.wall,...valves.map(v=>v.casing+2*t.wall));
+    if (holes.length) {
+      const [x,y,z] = line[Math.floor(line.length*.22)];
+      shop.support.seat = [x,y-t.wall-t.bore/2-.0045,z];
+      shop.support.tip = -12;
+    } else shop.support.candidates = draw.flatMap(q => {
       if (q.motion) return [];
-      if (q.line) return q.line.map(([x,y,z]) => [x,y-q.radius+.06,z]);
+      if (q.line) return q.line.map(([x,y,z]) => [x,y-q.radius,z]);
       return q.axis === 'y' && q.rod?.[1] > 2 ? [q.at] : [];
     }).map(p => p.map(v => v/100));
   }

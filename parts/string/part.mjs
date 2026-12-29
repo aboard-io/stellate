@@ -29,7 +29,7 @@ export function course(shop, p, parts, dx, channel, count, ref) {
   const ends = [p.from, p.over, p.to].map(id => parts[id]);
   if (!ends.every(a => a?.type === 'anchor')) throw Error('A string needs three anchors');
   const line = ends.map(a => [dx+a.x, a.y + a.height/2,
-    a.z + a.depth * .74 * (channel/Math.max(1, count-1) - .5)]);
+    a.z + a.depth * .74 * (.5 - channel/Math.max(1, count-1))]);
   const ratio = wire(shop,p,line,channel,ref,null,span(p,parts));
   return { note: p.note, part: Object.keys(parts).find(id => parts[id] === p), channel, ratio };
 }

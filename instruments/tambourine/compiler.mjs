@@ -24,12 +24,12 @@ export function compile(parts, fit, g, shop) {
   const topY = baseY + h;
 
   // 1. Stationary base: compact beech tabletop studio holder gripping the front hand-gap
-  const clampZ = r + 0.006;
-  shop.block(stand.of, [0, stand.wall / 2, clampZ - 0.02], [stand.width, stand.wall, 0.12]);
+  const clampZ = r + 0.014;
+  shop.block(stand.of, [0, stand.wall / 2, clampZ/2], [stand.width, stand.wall, stand.depth+.055]);
   shop.shaft('chrome', [0, stand.wall, clampZ], 0.006, baseY + h * 0.5 - stand.wall, 'y');
   // Padded rubber grip jaw clamping the tambourine's grip zone (+Z)
-  shop.block('rubber', [0, baseY + h * 0.5, r], [0.044, h * 0.65, 0.024]);
-  shop.box(stand.of, [0, (baseY + h * 0.85) / 2, clampZ - 0.02], [stand.width, baseY + h * 0.85, 0.14]);
+  shop.block('rubber', [0, baseY + h * 0.5, r+.012], [0.044, h * 0.65, 0.024]);
+  shop.box(stand.of, [0, (baseY + h * 0.85) / 2, clampZ/2], [stand.width, baseY + h * 0.85, stand.depth+.055]);
 
   // 2. Bent maple circular shell frame + perimeter brass head tacks
   const stations = [

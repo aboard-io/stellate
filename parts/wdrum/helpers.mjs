@@ -34,6 +34,19 @@ export function profileShell(shop, of, at, stations, wall, opts = {}) {
   return vol;
 }
 
+export function radiusAtHeight(stations,u) {
+  const i = stations.findIndex(([x])=>x>=u);
+  if (i<0) return stations.at(-1)[1];
+  if (!i) return stations[0][1];
+  const [x,r]=stations[i-1],[y,t]=stations[i];
+  return r+(t-r)*(u-x)/(y-x);
+}
+
+// Support a horizontal shell on the inboard edge of each cushion.
+export function cradleHeight(center,radius,z,width,pad) {
+  return center-Math.sqrt(radius**2-(z-width/2)**2)-pad;
+}
+
 /** Ellipsoidal / barrel stations [u, r] from 0..length with end radii r0, r1 and belly rMid at midFrac. */
 export function barrelStations(length, r0, rMid, r1, n = 16, midFrac = 0.5) {
   const out = [];
@@ -270,7 +283,7 @@ export function tripodBase(shop, of, { x = 0, z = 0, height = 0.65, spread = 0.2
     // Rubber foot sitting at y = 0
     shop.shaft('rubber', [footPos[0], 0, footPos[2]], footR, footH, 'y');
   }
-  shop.box(of, [x, height / 2, z], [2 * (spread + footR), height, 2 * (spread + footR)]);
+  shop.box(of, [x, height / 2, z - spread / 4], [Math.sqrt(3) * spread + 2 * footR, height, 1.5 * spread + 2 * footR]);
 }
 
 /** Vertical studio striker/mallet swinging down in the Y-Z plane (tip at [x, yHit+lift, zHit], pivot at z = zHit + L).
@@ -328,7 +341,8 @@ export function topBeater(shop, p, hitAt, channel, opts = {}) {
     shop.weigh('rubber', Math.PI * 0.012 * 0.012 * 0.032);
   }
   const rBound = Math.max(d + 0.006, malletR, handPad ? padR : 0);
-  shop.bounds(handPad ? 'rubber' : p.of, [[hx, yRest, hz], pivot], rBound);
+  shop.bounds(handPad ? 'rubber' : p.of, [-1,1].flatMap(s => [[hx+s*rBound, yRest+s*rBound, hz+s*rBound],
+    [hx+s*.016, yRest+s*.012, zPivot+s*.012]]), 0);
   return motion;
 }
 
@@ -388,7 +402,8 @@ export function sideBeater(shop, p, hitAt, side, channel, opts = {}) {
     shop.rod('rubber', [xRest, yPivot, hz - 0.016], 0.012, 0.032, 'z', motion, 'blue');
   }
   const rBound = Math.max(d + 0.006, malletR, handPad ? padR : curved ? 0.032 : 0);
-  shop.bounds(handPad ? 'rubber' : p.of, [pivot, [xRest, hy, hz]], rBound);
+  shop.bounds(handPad ? 'rubber' : p.of, [-1,1].flatMap(s => [[xRest+s*Math.max(.012,malletR), yPivot+s*.012, hz+s*.016],
+    [xRest-side*(curved ? .028 : 0)+s*Math.max(.015,malletR,d), hy+s*rBound, hz+s*rBound]]), 0);
   return motion;
 }
 

@@ -2,7 +2,7 @@
   "of": "maple",
   "bore": 0.004,
   "outlet": 0.04,
-  "wall": 0.008,
+  "wall": 0.012,
   "span": 2.54,
   "player": "cane",
   "length": 0.035,

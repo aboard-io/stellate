@@ -9,7 +9,7 @@ export function compile(parts,fit,g,shop) {
   const { stand:s,bore:b,lip:p }=parts;
   const h=s.height, top=b.length, join=top-b.rings;
   const r=b.bore/2+b.wall;
-  const mounted = shop.hold('flute',{ grip:[0,h+s.lift+r,0],height:1.46,seat:[0,h+s.lift,0],width:2*r });
+  const mounted = shop.hold('flute',{ grip:[0,h+s.lift+r,0],height:1.46,seat:[.086-top/2,h+s.lift,0],width:2*r });
   if (!mounted) shop.plank(s.of,[0,h/2,0],[s.width,h,s.depth]);
   if (!mounted) for (const x of [-s.width*.37,s.width*.37]) {
     shop.shaft('rubber',[x,h,0],.006,s.lift+.002);

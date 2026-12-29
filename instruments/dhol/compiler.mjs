@@ -3,7 +3,7 @@
 // polyester tilli treble head, curved dagga beater, and slender cane tilli stick.
 import { fitted } from '../../tools/instruments/core.mjs';
 import {
-  profileShell, barrelStations, drumHead, headPitchRatio, drawLacing,
+  profileShell, cradleHeight, barrelStations, drumHead, headPitchRatio, drawLacing,
   shellLoss, hoopLoss, strikeControls, sideBeater
 } from '../../parts/wdrum/helpers.mjs';
 
@@ -31,7 +31,7 @@ export function compile(parts, fit, g, shop) {
   // 1. Stationary base: wooden studio cradle rack supporting the horizontal barrel
   const railX = L * 0.28;
   const railZ = belly * 0.72;
-  const railTopY = centerY - Math.sqrt(Math.max(0.01, belly * belly - railZ * railZ));
+  const railTopY = cradleHeight(centerY,belly,railZ,cradle.wall*1.1,.010);
   const w = cradle.wall;
   // Two longitudinal padded cradle rails along X
   for (const sz of [-1, 1]) {

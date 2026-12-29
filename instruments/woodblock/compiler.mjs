@@ -7,7 +7,7 @@ export function reference(g) {
 }
 
 export function compile(parts, fit, g, shop) {
-  shop.hold('stand',{ height:.80,width:.09,span:.18 });
+  const mounted = shop.hold('stand',{ height:.80,width:.09,span:.18 });
   const [mount] = g.all('frame'), [b] = g.all('bar'), [beater] = g.all('mallet');
   if (!b || parts[b.after] !== mount) throw Error('Rest woodblock on mount');
   if (!beater) throw Error('Supply a mallet');
@@ -19,13 +19,14 @@ export function compile(parts, fit, g, shop) {
   const padH = .008;
 
   // Solid 0 (stays on table): low walnut studio isolation tray & twin rubber strips.
-  for (const sx of [-1, 1]) for (const sz of [-1, 1])
+  if (!mounted) for (const sx of [-1, 1]) for (const sz of [-1, 1])
     shaft('rubber', [sx * (mw / 2 - .018), 0, sz * (md / 2 - .016)], .008, .004, 'y');
-  block(mof, [0, .004 + (mh - .004) / 2, 0], [mw, mh - .004, md]);
+  if (!mounted) block(mof, [0, .004 + (mh - .004) / 2, 0], [mw, mh - .004, md]);
   // Two narrow rubber acoustic isolation cushions on which the woodblock rests freely
   for (const sx of [-1, 1])
     block('rubber', [sx * L * .30, mh + padH / 2, 0], [.016, padH, D * .92]);
-  box(mof, [0, (mh + padH) / 2, 0], [mw, mh + padH, md]);
+  if (mounted) box('rubber',[0,mh+padH/2,0],[L,padH,D]);
+  else box(mof, [0, (mh + padH) / 2, 0], [mw, mh + padH, md]);
 
   const baseY = mh + padH;
   const mot = { channel: 0, move: [0, -.08, 0] };

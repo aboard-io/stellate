@@ -12,7 +12,7 @@ export function compile(parts, fit, g, shop) {
   function place(b,i,count) {
     const key = degreeAt(i), sharp = !Number.isInteger(key);
     const x = (i/(count-1)-.5)*(width-.12), y = height+clearance+.028, z = -.12;
-    const keyX = (key/degreeAt(count-1)-.5)*(width-.12);
+    const keyX = (key/degreeAt(count-1)-.5)*Math.min(width-.12,.658);
     return { sharp, pivot:[keyX,y-.15,.07], at:[x,y,z], mouth:[x,y-.028,z-.02], floor:height };
   }
   function action({ b, i, pivot, sharp, at:[x,y,z] }, corners) {

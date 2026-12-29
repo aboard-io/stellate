@@ -26,6 +26,7 @@ export function bank(shop, parts, fit, g, place, action, travel = () => []) {
   const bars = g.all('bar'), pipes = g.all('resonator');
   if (bars.length < 2 || pipes.length !== bars.length) throw Error('Pair each bar with one tube');
   const notes = bars.map((b,i) => ({ b,i, ...place(b,i,bars.length) }));
+  if (notes[0].suspend) suspend(shop,notes,parts[bars[0].after].width,parts[bars[0].after].wall,parts[bars[0].after].of);
   const outlets = [], voices = [], resonators = [];
   groups(notes, 5, group => {
     const corners = [];
@@ -33,7 +34,7 @@ export function bank(shop, parts, fit, g, place, action, travel = () => []) {
       const { b, i, at, mouth, floor } = row, stock = fit.data.bars[i];
       const pipe = pipes.find(p => parts[p.after] === b);
       if (!pipe) throw Error('Missing resonator ' + i);
-      const { ratio, decay } = bar(shop,b,at,i,stock,corners);
+      const { ratio, decay } = bar(shop,b,at,i,stock,corners,row.suspend ? .54-.32*i/(bars.length-1) : 0);
       const tube = resonator(shop,pipe,mouth,fit.data.pipes[i],fit,i,floor,corners);
       const head = action(row,corners);
       const controls = { pos: hardness(head,stock.head), posZ: tube.posZ, damp: decay*tube.damp };
@@ -49,4 +50,27 @@ export function bank(shop, parts, fit, g, place, action, travel = () => []) {
       const row = notes[Math.max(0,Math.min(notes.length-1,note-fit.low))];
       return keys.concat(travel(row,force));
     });
+}
+
+// A pair of rails follows the two free-bar nodes in each row. A narrow
+// cushion at each station leaves the center clear for the resonator.
+export function suspend(shop,notes,width,wall,of) {
+  const corners = [];
+  for (const sign of [-1,1]) for (const node of [-.276,.276]) {
+    const row = notes.filter(q=>Math.sign(q.at[2])===sign);
+    if (!row.length) continue;
+    const stations = row.map(({b,at:[x,y,z]}) => {
+      const u = z+node*b.length, h = y-b.height/2;
+      shop.block('redFelt',[x,h-.004,u],[b.width*.72,.008,.011]);
+      return [x,h-.021,u];
+    });
+    const end = width/2-wall;
+    stations.unshift([-end,...stations[0].slice(1)]);
+    stations.push([end,...stations.at(-1).slice(1)]);
+    corners.push(...stations);
+    shop.add(of,[0,0,0],{line:stations.map(shop.point),radius:.65,depth:2.6});
+    for (const [i,a] of stations.entries()) if (i)
+      shop.weigh(of,Math.PI*.0065*.013*Math.hypot(...a.map((v,j)=>v-stations[i-1][j])));
+  }
+  shop.bounds(of,corners,.021);
 }

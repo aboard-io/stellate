@@ -17,3 +17,13 @@ export function keyFrame(count, low, note, force) {
   const active = Math.max(0, Math.min(count-1, note-low));
   return Array.from({ length: count }, (_, i) => i === active ? force : 0);
 }
+
+export function chromaticX(low, i, count, span) {
+  const base = degreeAt(low);
+  const top = degreeAt(low + count - 1) - base;
+  const deg = degreeAt(low + i) - base;
+  return {
+    sharp: !Number.isInteger(degreeAt(low + i)),
+    x: (deg / top - .5) * span
+  };
+}

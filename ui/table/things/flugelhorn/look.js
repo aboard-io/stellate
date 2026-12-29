@@ -129,45 +129,39 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "piece": 0
   },
   {
-   "of": "iron",
-   "at": [-1.5,39.75,-2.25],
-   "size": [8.1,1.4,8],
-   "piece": 1
-  },
-  {
    "of": "brass",
    "at": [-3.9,19.25,0],
    "rod": [1.1,10.5],
    "axis": "y",
-   "piece": 2
+   "piece": 1
   },
   {
    "of": "nickelSilver",
    "at": [-3.9,19.25,0],
    "rod": [1.15,0.6],
    "axis": "y",
-   "piece": 2
+   "piece": 1
   },
   {
    "of": "nickelSilver",
    "at": [-3.9,29.15,0],
    "rod": [1.15,0.6],
    "axis": "y",
-   "piece": 2
+   "piece": 1
   },
   {
    "of": "brass",
    "at": [-3.9,29.75,0],
    "rod": [0.756,2.9],
    "axis": "y",
-   "piece": 2
+   "piece": 1
   },
   {
    "of": "damperFelt",
    "at": [-3.9,32.65,0],
    "rod": [0.68,0.2],
    "axis": "y",
-   "piece": 2
+   "piece": 1
   },
   {
    "of": "nickelSilver",
@@ -175,7 +169,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "rod": [0.3,6.5],
    "axis": "y",
    "motion": 0,
-   "piece": 2
+   "piece": 1
   },
   {
    "of": "nickelSilver",
@@ -183,7 +177,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "rod": [0.85,0.3],
    "axis": "y",
    "motion": 0,
-   "piece": 2
+   "piece": 1
   },
   {
    "of": "rubber",
@@ -192,16 +186,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "axis": "y",
    "motion": 0,
    "colour": "blue",
-   "piece": 2
-  },
-  {
-   "of": "springSteel",
-   "at": [-3.9,35.35,0],
-   "rod": [0.3,5],
-   "axis": "y",
-   "motion": 0,
-   "piece": 2,
-   "stretch": true
+   "piece": 1
   },
   {
    "of": "brassLacquered",
@@ -226,21 +211,21 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
     [-3.9,26.1,0]
    ],
    "radius": 0.575,
-   "piece": 3
+   "piece": 2
   },
   {
    "of": "nickelSilver",
    "at": [-9.85052,22.9,1.83],
    "rod": [0.75,1.2],
    "axis": "x",
-   "piece": 3
+   "piece": 2
   },
   {
    "of": "nickelSilver",
    "at": [-9.85052,26.1,1.83],
    "rod": [0.75,1.2],
    "axis": "x",
-   "piece": 3
+   "piece": 2
   },
   {
    "of": "brassLacquered",
@@ -250,42 +235,42 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
     [-1.5,24.5,0]
    ],
    "radius": 0.575,
-   "piece": 4
+   "piece": 3
   },
   {
    "of": "brass",
    "at": [-1.5,19.25,0],
    "rod": [1.1,10.5],
    "axis": "y",
-   "piece": 4
+   "piece": 3
   },
   {
    "of": "nickelSilver",
    "at": [-1.5,19.25,0],
    "rod": [1.15,0.6],
    "axis": "y",
-   "piece": 4
+   "piece": 3
   },
   {
    "of": "nickelSilver",
    "at": [-1.5,29.15,0],
    "rod": [1.15,0.6],
    "axis": "y",
-   "piece": 4
+   "piece": 3
   },
   {
    "of": "brass",
    "at": [-1.5,29.75,0],
    "rod": [0.756,2.9],
    "axis": "y",
-   "piece": 4
+   "piece": 3
   },
   {
    "of": "damperFelt",
    "at": [-1.5,32.65,0],
    "rod": [0.68,0.2],
    "axis": "y",
-   "piece": 4
+   "piece": 3
   },
   {
    "of": "nickelSilver",
@@ -293,7 +278,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "rod": [0.3,6.5],
    "axis": "y",
    "motion": 1,
-   "piece": 4
+   "piece": 3
   },
   {
    "of": "nickelSilver",
@@ -301,7 +286,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "rod": [0.85,0.3],
    "axis": "y",
    "motion": 1,
-   "piece": 4
+   "piece": 3
   },
   {
    "of": "rubber",
@@ -310,16 +295,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "axis": "y",
    "motion": 1,
    "colour": "blue",
-   "piece": 4
-  },
-  {
-   "of": "springSteel",
-   "at": [-1.5,35.35,0],
-   "rod": [0.3,5],
-   "axis": "y",
-   "motion": 1,
-   "piece": 4,
-   "stretch": true
+   "piece": 3
   },
   {
    "of": "brassLacquered",
@@ -342,7 +318,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
     [-1.5,25.9,0]
    ],
    "radius": 0.575,
-   "piece": 5
+   "piece": 4
   },
   {
    "of": "brassLacquered",
@@ -352,42 +328,42 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
     [0.9,24.5,0]
    ],
    "radius": 0.575,
-   "piece": 6
+   "piece": 5
   },
   {
    "of": "brass",
    "at": [0.9,19.25,0],
    "rod": [1.1,10.5],
    "axis": "y",
-   "piece": 6
+   "piece": 5
   },
   {
    "of": "nickelSilver",
    "at": [0.9,19.25,0],
    "rod": [1.15,0.6],
    "axis": "y",
-   "piece": 6
+   "piece": 5
   },
   {
    "of": "nickelSilver",
    "at": [0.9,29.15,0],
    "rod": [1.15,0.6],
    "axis": "y",
-   "piece": 6
+   "piece": 5
   },
   {
    "of": "brass",
    "at": [0.9,29.75,0],
    "rod": [0.756,2.9],
    "axis": "y",
-   "piece": 6
+   "piece": 5
   },
   {
    "of": "damperFelt",
    "at": [0.9,32.65,0],
    "rod": [0.68,0.2],
    "axis": "y",
-   "piece": 6
+   "piece": 5
   },
   {
    "of": "nickelSilver",
@@ -395,7 +371,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "rod": [0.3,6.5],
    "axis": "y",
    "motion": 2,
-   "piece": 6
+   "piece": 5
   },
   {
    "of": "nickelSilver",
@@ -403,7 +379,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "rod": [0.85,0.3],
    "axis": "y",
    "motion": 2,
-   "piece": 6
+   "piece": 5
   },
   {
    "of": "rubber",
@@ -412,16 +388,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "axis": "y",
    "motion": 2,
    "colour": "blue",
-   "piece": 6
-  },
-  {
-   "of": "springSteel",
-   "at": [0.9,35.35,0],
-   "rod": [0.3,5],
-   "axis": "y",
-   "motion": 2,
-   "piece": 6,
-   "stretch": true
+   "piece": 5
   },
   {
    "of": "brassLacquered",
@@ -446,21 +413,21 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
     [0.9,26.1,0]
    ],
    "radius": 0.575,
-   "piece": 7
+   "piece": 6
   },
   {
    "of": "nickelSilver",
    "at": [10.59002,22.9,1.83],
    "rod": [0.75,1.2],
    "axis": "x",
-   "piece": 7
+   "piece": 6
   },
   {
    "of": "nickelSilver",
    "at": [10.59002,26.1,1.83],
    "rod": [0.75,1.2],
    "axis": "x",
-   "piece": 7
+   "piece": 6
   },
   {
    "of": "brassLacquered",
@@ -475,56 +442,56 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "axis": "x",
    "motion": null,
    "colour": null,
-   "piece": 8
+   "piece": 7
   },
   {
    "of": "nickelSilver",
    "at": [8,36.32497,4.9],
    "rod": [0.75,6],
    "axis": "x",
-   "piece": 8
+   "piece": 7
   },
   {
    "of": "nickelSilver",
    "at": [-8.1,24.5,-4.9],
    "rod": [0.25,11.82497],
    "axis": "y",
-   "piece": 9
+   "piece": 8
   },
   {
    "of": "nickelSilver",
    "at": [-8.1,24.5,-4.9],
    "rod": [0.25,4.9],
    "axis": "z",
-   "piece": 9
+   "piece": 8
   },
   {
    "of": "nickelSilver",
    "at": [-8.1,36.32497,-4.9],
    "rod": [0.25,9.8],
    "axis": "z",
-   "piece": 9
+   "piece": 8
   },
   {
    "of": "nickelSilver",
    "at": [5.1,24.5,-4.9],
    "rod": [0.25,11.82497],
    "axis": "y",
-   "piece": 10
+   "piece": 9
   },
   {
    "of": "nickelSilver",
    "at": [5.1,24.5,-4.9],
    "rod": [0.25,4.9],
    "axis": "z",
-   "piece": 10
+   "piece": 9
   },
   {
    "of": "nickelSilver",
    "at": [5.1,36.32497,-4.9],
    "rod": [0.25,9.8],
    "axis": "z",
-   "piece": 10
+   "piece": 9
   },
   {
    "of": "brassLacquered",
@@ -548,7 +515,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    ],
    "radius": 0.575,
    "motion": "slide",
-   "piece": 11
+   "piece": 10
   },
   {
    "of": "cork",
@@ -556,7 +523,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "rod": [0.4,0.4],
    "axis": "y",
    "motion": "slide",
-   "piece": 11
+   "piece": 10
   },
   {
    "of": "nickelSilver",
@@ -564,7 +531,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "rod": [0.2,2.9],
    "axis": "x",
    "motion": "slide",
-   "piece": 11
+   "piece": 10
   },
   {
    "of": "brass",
@@ -572,14 +539,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "rod": [0.25,0.7],
    "axis": "y",
    "motion": "slide",
-   "piece": 11
+   "piece": 10
   },
   {
    "of": "nickelSilver",
    "at": [8,24.5,0],
    "rod": [0.75,6],
    "axis": "x",
-   "piece": 12
+   "piece": 11
   },
   {
    "of": "brassLacquered",
@@ -589,7 +556,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
     [8,24.5,0]
    ],
    "radius": 0.575,
-   "piece": 12
+   "piece": 11
   },
   {
    "of": "brassLacquered",
@@ -611,7 +578,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
     [-16.5,36.32497,-4.9]
    ],
    "radius": 0.575,
-   "piece": 13
+   "piece": 12
   },
   {
    "of": "brassLacquered",
@@ -690,16 +657,16 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
     [0.525,0]
    ],
    "axis": "x",
-   "piece": 14
+   "piece": 13
   },
   {
    "of": "springSteel",
    "at": [0.95619,0,2.6],
    "rings": [
     [0.01,0],
-    [17.150037414750322,0],
-    [17.150037414750322,0.6],
-    [16.450037414750323,0.9],
+    [16.657875308982984,0],
+    [16.657875308982984,0.6],
+    [15.957875308982985,0.9],
     [3,1.45],
     [1.55,2.4],
     [0.01,2.4]
@@ -711,22 +678,22 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "springSteel",
    "at": [0.95619,0,2.6],
-   "rod": [1,60.952814399999994],
+   "rod": [1,60.9240144],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "springSteel",
-   "at": [0.95619,60.95281,2.6],
-   "rod": [0.8,66.0322156],
+   "at": [0.95619,60.92401,2.6],
+   "rod": [0.8,66.00101559999999],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "rubber",
-   "at": [0.95619,59.95281,2.6],
+   "at": [0.95619,59.92401,2.6],
    "rod": [1.24,2],
    "axis": "y",
    "holder": true,
@@ -734,31 +701,15 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [0.95619,127.46503,2.6],
-   "size": [2.6,0.96,4.3],
+   "at": [0.95619,127.42503,2.6],
+   "size": [2.6,1,4.72],
    "holder": true,
    "piece": 2
   },
   {
    "of": "rubber",
-   "at": [0.95619,128.44503,2.6],
-   "size": [2.6,1,3.1],
-   "holder": true,
-   "piece": 2
-  },
-  {
-   "of": "rubber",
-   "at": [0.95619,128.94503,1.05],
-   "rod": [0.61,2.4],
-   "axis": "y",
-   "holder": true,
-   "piece": 2
-  },
-  {
-   "of": "rubber",
-   "at": [0.95619,128.94503,4.15],
-   "rod": [0.61,2.4],
-   "axis": "y",
+   "at": [0.95619,128.42503,2.6],
+   "size": [2.6,1,3.5199999999999996],
    "holder": true,
    "piece": 2
   }

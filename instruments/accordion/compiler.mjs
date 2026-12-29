@@ -4,7 +4,7 @@ import { reeds } from '../../parts/keyboardbellows/reeds.mjs';
 export { reference } from '../../parts/keyboardbellows/reeds.mjs';
 
 export function compile(p,fit,g,shop) {
-  shop.hold('cradle',{ tip:-90,roll:90,height:.55,width:.18,span:.30,seat:[p.treble.width/2,p.treble.height/2,.05] });
+  shop.hold('cradle',{ tip:-90,roll:90,height:.55,width:.20,span:.49,seat:[p.treble.width/2+.007,p.treble.height/2,0] });
   const {block,shaft} = shop, {width:w,height:h,depth:d,wall:t,of}=p.treble;
   const y=h/2, back=.042, b=p.bass, f=p.wind;
   block(of,[0,y,back+t/2],[w,h,t]);

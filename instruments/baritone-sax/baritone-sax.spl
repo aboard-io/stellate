@@ -1,11 +1,11 @@
-fit woodwind baritone-sax
+fit woodwind baritone-sax via=windbow
 holder peg
 frame stand width=.32 depth=.23 height=.011 lift=.102
-tube bore after stand length=2.210 bore=.016 outlet=.092 wall=.00059 bocal=.67 sleeve=brass
+tube bore after stand length=2.210 bore=.016 outlet=.092 wall=0.00079 bocal=.67 sleeve=brass
 tube neck after bore length=.157 rise=.061 lead=.099 fold=.038
 reed cane after bore length=.091 width=.020
 windbow bow after bore radius=.085 wall=.00068
-bell flare after bow span=.415 rim=.095 wall=.0006
+bell flare after bow span=.415 rim=.095 wall=.0009
 windkeys upper after bore angle=0 axle=.0031
 bank pad left after upper count=3 at=0.86 endAt=0.98 diameter=0.018 endDiameter=0.026
 windkeys lower after bore angle=-18 axle=.0031

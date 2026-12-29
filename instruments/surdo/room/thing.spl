@@ -1,5 +1,5 @@
 # @title Surdo
-# @about A 20-inch spun aluminium Brazilian bass drum on three floor legs with felt baqueta and muting hand.
+# @about A 20-inch spun aluminum Brazilian bass drum on three floor legs with felt baqueta and muting hand.
 thing surdo v1
   instrument surdo
   native fitted
@@ -10,7 +10,7 @@ thing surdo v1
   main LOUD
   group "Player" LOUD
   out "Body"
-  when knocked "A hard blow breaks the leg clamps and scatters the aluminium shell, hoops, rods, heads, and mallet."
+  when knocked "A hard blow breaks the leg clamps and scatters the aluminum shell, hoops, rods, heads, and mallet."
   when blown "Nothing."
   when wet "Nothing."
   when tied "The cord carries the sound."

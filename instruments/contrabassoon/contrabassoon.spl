@@ -1,6 +1,6 @@
 fit woodwind contrabassoon
 frame stand width=.34 depth=.2 height=.01 lift=.086
-tube bore after stand of=maple length=5.50 bore=.005 outlet=.054 wall=.007 bend=.038 bocal=.35
+tube bore after stand of=maple length=5.50 bore=.005 outlet=.054 wall=0.014 bend=.038 bocal=.35
 tube crook after bore of=nickelSilver finish=silver bore=.006 wall=.0005
 reed cane after bore blades=2 length=.039 width=.019 staple=.023 wall=.0015
 bank windbow turn after bore count=4 of=nickelSilver finish=silver wall=.0007

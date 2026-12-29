@@ -11,7 +11,11 @@ export function valve(shop, p, tube, x, y) {
   const top = y + a, button = top + p.travel + p.rise;
   if (p.rotor) {
     rotary(shop, p, x, y, i);
-    if (!p.bypass) branch(shop, p, tube, x, y, i);
+    if (!p.bypass) {
+      branch(shop,p,tube,x,y,i);
+      // The short side has its own slide set behind the valve section.
+      branch(shop,{...p,length:p.length*.75},tube,x,y,i+4);
+    }
     return;
   }
   rod(p.of, [x, y - a, 0], d, p.height);
@@ -26,11 +30,8 @@ export function valve(shop, p, tube, x, y) {
   rod(p.sleeve, [x, button, 0], p.button / 2, p.stem / 2, 'y', i);
   rod('rubber', [x, button + p.stem / 2, 0], p.button / 2,
     p.stem, 'y', i, 'blue');
-  rod(p.spring, [x, button + p.stem, 0], p.stem / 2,
-    shop.rail - button - p.stem + .006, 'y', i);
-  shop.draw.at(-1).stretch = true;
-  box(p.of, [x, (shop.rail + y - a) / 2, 0],
-    [2 * d, shop.rail - y + a, 2 * d]);
+  box(p.of, [x, (button + 1.5*p.stem + y - a) / 2, 0],
+    [2*d, button + 1.5*p.stem - y + a, 2*d]);
   shop.buttons[i] = [x, button + p.stem, 0];
 
   if (length > .31 || i === 3) return branch(shop, p, tube, x, y, i);
@@ -64,7 +65,7 @@ function rotary(shop, p, x, y, i) {
 
 function branch(shop, p, tube, x, y, i) {
   const r = tube.bore * .78, z = tube.ferrule * (i + 1.6);
-  const dir = i < 2 ? -1 : 1;
+  const dir = i%4 < 2 ? -1 : 1;
   const n = Math.ceil(p.length / (p.rotor ? .53 : 1.05));
   const leg = (p.length - 2 * z - (2*n - 1) * Math.PI * r) / (2*n);
   const start = y - (p.rotor ? .025 : .045);
@@ -79,23 +80,23 @@ function branch(shop, p, tube, x, y, i) {
   }
   points.push([points.at(-1)[0], start, z], [x + dir * .001, start + 2*r, z],
     [x, p.rotor ? y : start + 2*r, 0]);
-  for (const dx of [0, dir * r * 2])
-    shop.rod(p.sleeve, [x + dx, start - leg * .68, z], tube.ferrule / 2, .014);
+  // Telescoping slide stockings, one per return leg.
+  const inner=tube.bore+2*tube.wall, wall=tube.wall*1.5;
+  for (let k=0;k<2*n;k++) {
+    const l=leg*.72;
+    shop.lathe(p.sleeve,[x+dir*r*k,start-leg*.88,z],
+      [[inner/2,0],[inner/2+wall,0],[inner/2+wall,l],[inner/2,l]],null,null,'y');
+    shop.weigh(p.sleeve,shell(inner,wall,l));
+  }
   shop.pipe(tube, points, p.length);
   shop.bounds(tube.of, points, tube.bore / 2 + tube.wall);
 }
 
 export function block(shop, back, mid, y, tube, bank) {
-  const { post, plank, pipe } = shop;
+  const { pipe } = shop;
   if (!bank.length) return 0;
   const spacing = bank[0].spacing;
   const span = spacing * (bank.length - 1);
-  shop.rail = y + Math.max(...bank.map(p => p.height / 2 + p.travel + p.rise)) + .05;
-  if (!bank[0].rotor) {
-    const depth = back.bows ? .095 : .055;
-    post(mid, -depth, shop.rail);
-    plank('iron', [mid, shop.rail, .005 - depth / 2], [span + .033, .014, depth + .025]);
-  }
   for (const [i, p] of bank.entries()) {
     const x = mid + i * spacing - span / 2;
     if (i) pipe(tube, [[x - spacing, y, 0], [x, y, 0]], spacing - p.casing);

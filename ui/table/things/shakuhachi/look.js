@@ -5,7 +5,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
  "draw": [
   {
    "of": "walnut",
-   "at": [0,2.1,2.18359],
+   "at": [0,2.1,2.23947],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -13,7 +13,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,2.1,2.18359],
+   "at": [0,2.1,2.23947],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -21,7 +21,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,2.1,2.18359],
+   "at": [0,2.1,2.23947],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -29,7 +29,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,2.1,2.18359],
+   "at": [0,2.1,2.23947],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -37,7 +37,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,2.1,2.18359],
+   "at": [0,2.1,2.23947],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -45,7 +45,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,2.1,2.18359],
+   "at": [0,2.1,2.23947],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -53,7 +53,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,2.1,2.18359],
+   "at": [0,2.1,2.23947],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -61,7 +61,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,2.1,2.18359],
+   "at": [0,2.1,2.23947],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -69,7 +69,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,2.1,2.18359],
+   "at": [0,2.1,2.23947],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -77,7 +77,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,2.1,2.18359],
+   "at": [0,2.1,2.23947],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -85,7 +85,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,2.1,2.18359],
+   "at": [0,2.1,2.23947],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -93,7 +93,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,2.1,2.18359],
+   "at": [0,2.1,2.23947],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -101,7 +101,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,2.1,2.18359],
+   "at": [0,2.1,2.23947],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -109,7 +109,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,2.1,2.18359],
+   "at": [0,2.1,2.23947],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -117,7 +117,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,4.1,1.97714],
+   "at": [0,4.1,2.0869],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -125,7 +125,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,4.1,1.97714],
+   "at": [0,4.1,2.0869],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -133,7 +133,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,4.1,1.97714],
+   "at": [0,4.1,2.0869],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -141,7 +141,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,4.1,1.97714],
+   "at": [0,4.1,2.0869],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -149,7 +149,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,4.1,1.97714],
+   "at": [0,4.1,2.0869],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -157,7 +157,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,4.1,1.97714],
+   "at": [0,4.1,2.0869],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -165,7 +165,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,4.1,1.97714],
+   "at": [0,4.1,2.0869],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -173,7 +173,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,4.1,1.97714],
+   "at": [0,4.1,2.0869],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -181,7 +181,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,4.1,1.97714],
+   "at": [0,4.1,2.0869],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -189,7 +189,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,4.1,1.97714],
+   "at": [0,4.1,2.0869],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -197,7 +197,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,4.1,1.97714],
+   "at": [0,4.1,2.0869],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -205,7 +205,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,4.1,1.97714],
+   "at": [0,4.1,2.0869],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -213,7 +213,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,4.1,1.97714],
+   "at": [0,4.1,2.0869],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -221,7 +221,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,4.1,1.97714],
+   "at": [0,4.1,2.0869],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -229,7 +229,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,6.9,1.77582],
+   "at": [0,6.9,1.93902],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -237,7 +237,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,6.9,1.77582],
+   "at": [0,6.9,1.93902],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -245,7 +245,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,6.9,1.77582],
+   "at": [0,6.9,1.93902],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -253,7 +253,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,6.9,1.77582],
+   "at": [0,6.9,1.93902],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -261,7 +261,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,6.9,1.77582],
+   "at": [0,6.9,1.93902],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -269,7 +269,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,6.9,1.77582],
+   "at": [0,6.9,1.93902],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -277,7 +277,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,6.9,1.77582],
+   "at": [0,6.9,1.93902],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -285,7 +285,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,6.9,1.77582],
+   "at": [0,6.9,1.93902],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -293,7 +293,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,6.9,1.77582],
+   "at": [0,6.9,1.93902],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -301,7 +301,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,6.9,1.77582],
+   "at": [0,6.9,1.93902],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -309,7 +309,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,6.9,1.77582],
+   "at": [0,6.9,1.93902],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -317,7 +317,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,6.9,1.77582],
+   "at": [0,6.9,1.93902],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -325,7 +325,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,6.9,1.77582],
+   "at": [0,6.9,1.93902],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -333,7 +333,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "walnut",
-   "at": [0,6.9,1.77582],
+   "at": [0,6.9,1.93902],
    "rod": [0.17,0.28],
    "axis": "z",
    "piece": -1,
@@ -344,32 +344,32 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "at": [0,0.9,0],
    "rings": [
     [2.5,0],
-    [2.28359,1],
-    [2.35359,1.4],
-    [2.46359,1.6],
-    [2.38359,1.8],
-    [2.28359,2.1],
-    [2.07714,3],
-    [2.14714,3.4],
-    [2.25714,3.6],
-    [2.17714,3.8],
-    [2.07714,4.1],
-    [1.87582,5.8],
-    [1.94582,6.2],
-    [2.05582,6.4],
-    [1.97582,6.6],
-    [1.87582,6.9],
-    [1.65218,11.8],
-    [1.72218,12.2],
-    [1.83218,12.4],
-    [1.75218,12.6],
-    [1.65218,12.9],
-    [1.54907,21.9],
-    [1.61907,22.3],
-    [1.72907,22.5],
-    [1.64907,22.7],
-    [1.54907,23],
-    [1.54287,27.048],
+    [2.33947,1],
+    [2.40947,1.4],
+    [2.51947,1.6],
+    [2.43947,1.8],
+    [2.33947,2.1],
+    [2.1869,3],
+    [2.2569,3.4],
+    [2.3669,3.6],
+    [2.2869,3.8],
+    [2.1869,4.1],
+    [2.03902,5.8],
+    [2.10902,6.2],
+    [2.21902,6.4],
+    [2.13902,6.6],
+    [2.03902,6.9],
+    [1.87742,11.8],
+    [1.94742,12.2],
+    [2.05742,12.4],
+    [1.97742,12.6],
+    [1.87742,12.9],
+    [1.80871,21.9],
+    [1.87871,22.3],
+    [1.98871,22.5],
+    [1.90871,22.7],
+    [1.80871,23],
+    [1.80752,27.048],
     [0.9235,27.048],
     [0.85,0],
     [2.5,0]
@@ -383,21 +383,21 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "cane",
    "at": [0,27.948,0],
    "rings": [
-    [1.54287,0],
-    [1.55378,8.752],
-    [1.62378,9.152],
-    [1.73378,9.352],
-    [1.65378,9.552],
-    [1.55378,9.852],
-    [1.58261,20.852],
-    [1.65261,21.252],
-    [1.76261,21.452],
-    [1.68261,21.652],
-    [1.58261,21.952],
-    [1.6003,28.152],
+    [1.80752,0],
+    [1.8224,8.752],
+    [1.8924,9.152],
+    [2.0024,9.352],
+    [1.9224,9.552],
+    [1.8224,9.852],
+    [1.85237,20.852],
+    [1.92237,21.252],
+    [2.03237,21.452],
+    [1.95237,21.652],
+    [1.85237,21.952],
+    [1.87021,28.152],
     [1,28.152],
     [0.9235,0],
-    [1.54287,0]
+    [1.80752,0]
    ],
    "axis": "y",
    "motion": null,
@@ -408,10 +408,10 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "blackLacquer",
    "at": [0,27.948,0],
    "rings": [
-    [1.54287,0],
-    [1.64287,0],
-    [1.64287,1.2],
-    [1.54287,1.2]
+    [1.80752,0],
+    [1.90752,0],
+    [1.90752,1.2],
+    [1.80752,1.2]
    ],
    "axis": "y",
    "motion": null,
@@ -422,16 +422,16 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "ebony",
    "at": [0,0,0],
    "line": [
-    [-0.65,56.1,1.5003],
-    [0,55.3,1.6003],
-    [0.65,56.1,1.5003]
+    [-0.65,56.1,1.77021],
+    [0,55.3,1.87021],
+    [0.65,56.1,1.77021]
    ],
    "radius": 0.15,
    "piece": 1
   },
   {
    "of": "ebony",
-   "at": [0,30.9,1.44405],
+   "at": [0,30.9,1.71056],
    "rod": [0.5,0.18],
    "axis": "z",
    "piece": 2,
@@ -439,7 +439,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0,31.98,1.34405],
+   "at": [0,31.98,1.61056],
    "rod": [0.11,1.3],
    "axis": "z",
    "piece": 2,
@@ -447,7 +447,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0,31.98,1.64405],
+   "at": [0,31.98,1.91056],
    "rod": [0.15,0.2],
    "axis": "z",
    "piece": 2,
@@ -455,7 +455,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [0,30.9,2.34405],
+   "at": [0,30.9,2.61056],
    "rod": [0.58,0.28],
    "axis": "z",
    "motion": {
@@ -468,7 +468,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0,30.9,2.54405],
+   "at": [0,30.9,2.81056],
    "rod": [0.1,1.08],
    "axis": "y",
    "motion": {
@@ -481,7 +481,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,25.3,1.44495],
+   "at": [0,25.3,1.70709],
    "rod": [0.5,0.18],
    "axis": "z",
    "piece": 3,
@@ -489,7 +489,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0,26.38,1.34495],
+   "at": [0,26.38,1.60709],
    "rod": [0.11,1.3],
    "axis": "z",
    "piece": 3,
@@ -497,7 +497,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0,26.38,1.64495],
+   "at": [0,26.38,1.90709],
    "rod": [0.15,0.2],
    "axis": "z",
    "piece": 3,
@@ -505,7 +505,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [0,25.3,2.34495],
+   "at": [0,25.3,2.60709],
    "rod": [0.58,0.28],
    "axis": "z",
    "motion": {
@@ -518,7 +518,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0,25.3,2.54495],
+   "at": [0,25.3,2.80709],
    "rod": [0.1,1.08],
    "axis": "y",
    "motion": {
@@ -531,7 +531,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,19.2,1.47025],
+   "at": [0,19.2,1.72121],
    "rod": [0.525,0.18],
    "axis": "z",
    "piece": 4,
@@ -539,7 +539,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0,20.305,1.37025],
+   "at": [0,20.305,1.62121],
    "rod": [0.11,1.3],
    "axis": "z",
    "piece": 4,
@@ -547,7 +547,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0,20.305,1.67025],
+   "at": [0,20.305,1.92121],
    "rod": [0.15,0.2],
    "axis": "z",
    "piece": 4,
@@ -555,7 +555,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [0,19.2,2.37025],
+   "at": [0,19.2,2.62121],
    "rod": [0.605,0.28],
    "axis": "z",
    "motion": {
@@ -568,7 +568,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0,19.2,2.57025],
+   "at": [0,19.2,2.82121],
    "rod": [0.1,1.105],
    "axis": "y",
    "motion": {
@@ -581,7 +581,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,13.8,1.54155],
+   "at": [0,13.8,1.76992],
    "rod": [0.55,0.18],
    "axis": "z",
    "piece": 5,
@@ -589,7 +589,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0,14.93,1.44155],
+   "at": [0,14.93,1.66992],
    "rod": [0.11,1.3],
    "axis": "z",
    "piece": 5,
@@ -597,7 +597,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0,14.93,1.74155],
+   "at": [0,14.93,1.96992],
    "rod": [0.15,0.2],
    "axis": "z",
    "piece": 5,
@@ -605,7 +605,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [0,13.8,2.44155],
+   "at": [0,13.8,2.66992],
    "rod": [0.63,0.28],
    "axis": "z",
    "motion": {
@@ -618,7 +618,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0,13.8,2.64155],
+   "at": [0,13.8,2.86992],
    "rod": [0.1,1.13],
    "axis": "y",
    "motion": {
@@ -631,7 +631,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,36.5,1.45222],
+   "at": [0,36.5,1.72066],
    "rod": [0.5,0.18],
    "axis": "z",
    "piece": 6,
@@ -639,7 +639,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0,37.58,1.35222],
+   "at": [0,37.58,1.62066],
    "rod": [0.11,1.3],
    "axis": "z",
    "piece": 6,
@@ -647,7 +647,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0,37.58,1.65222],
+   "at": [0,37.58,1.92066],
    "rod": [0.15,0.2],
    "axis": "z",
    "piece": 6,
@@ -655,7 +655,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [0,36.5,2.35222],
+   "at": [0,36.5,2.62066],
    "rod": [0.58,0.28],
    "axis": "z",
    "motion": {
@@ -668,7 +668,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0,36.5,2.55222],
+   "at": [0,36.5,2.82066],
    "rod": [0.1,1.08],
    "axis": "y",
    "motion": {
@@ -681,12 +681,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-1.22051,0,-0.06967],
+   "at": [-0.00111,0,-6.54963],
    "rings": [
     [0.01,0],
-    [14.646825626553245,0],
-    [14.646825626553245,0.6],
-    [13.946825626553245,0.9],
+    [15.551160598321491,0],
+    [15.551160598321491,0.6],
+    [14.851160598321492,0.9],
     [3,1.45],
     [1.55,2.4],
     [0.01,2.4]
@@ -697,46 +697,41 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-1.22051,0,-0.06967],
-   "rod": [1,57.607267199999995],
+   "at": [-0.00111,0,-6.54963],
+   "rod": [1,58.62036],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "springSteel",
-   "at": [-1.22051,57.60727,-0.06967],
-   "rod": [0.8,62.40787280000001],
+   "at": [-0.00111,58.62036,-6.54963],
+   "rod": [0.8,63.50539],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "rubber",
-   "at": [-1.22051,56.60727,-0.06967],
+   "at": [-0.00111,57.62036,-6.54963],
    "rod": [1.24,2],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
+   "of": "springSteel",
+   "at": [-0.00111,122.12575,-6.54963],
+   "rod": [0.46,4.15748],
+   "axis": "z",
+   "holder": true,
+   "piece": 2
+  },
+  {
    "of": "rubber",
-   "at": [0,0,0],
-   "rings": [
-    [1.54287,-1.5],
-    [2.12287,-1.5],
-    [2.24287,-1.38],
-    [2.24287,1.38],
-    [2.12287,1.5],
-    [1.54287,1.5],
-    [1.54287,-1.5]
-   ],
-   "mount": {
-    "x": -0.11333,
-    "y": 122.12575,
-    "z": -0.06967,
-    "tip": 0.5585053606381855
-   },
+   "at": [-0.00111,122.12575,-2.39215],
+   "rod": [0.55,0.5],
+   "axis": "z",
    "holder": true,
    "piece": 2
   }
@@ -751,7 +746,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   }
  },
  "outlets": [
-  [14.21993,99.18775,-0.06967]
+  [14.33214,99.18775,-0.04963]
  ],
  "frames": [
   [0,1,4,1],
@@ -886,14 +881,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
  "stand": {
   "type": "reed",
   "pose": {
-   "x": 14.69685501362948,
+   "x": 14.80907085783314,
    "y": 98.4245018056245,
-   "z": -0.06966500000000009,
+   "z": -0.04963000000000006,
    "tip": 0.5585053606381855,
    "roll": 0
   },
-  "centre": [0,122.34027,-0.00001],
-  "span": [33.01931,49.16661,6.60377]
+  "centre": [0,122.41039,0],
+  "span": [33.24376,49.30685,7.10058]
  }
 };
 const half = Math.PI / 2;

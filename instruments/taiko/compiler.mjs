@@ -28,17 +28,17 @@ export function compile(parts, fit, g, shop) {
   const baseY = stand.height;
 
   // 1. Stationary base: traditional 4-post wooden cradle stand (hira-dai)
-  const legSpread = r * 0.92;
+  const legSpread = r-body.wall/2;
   const legW = stand.wall;
   // Cross beams along X and Z near floor
   shop.block(stand.of, [0, 0.055, 0], [legSpread * 2, 0.05, legW]);
   shop.block(stand.of, [0, 0.055, 0], [legW, 0.05, legSpread * 2]);
   // 4 upright cradle posts with rubber cushion tips supporting the barrel rim
   for (let i = 0; i < 4; i++) {
-    const a = (i + 0.5) * Math.PI / 2;
+    const a = i * Math.PI / 2;
     const x = legSpread * Math.cos(a), z = legSpread * Math.sin(a);
-    shop.block(stand.of, [x, baseY / 2, z], [legW, baseY, legW]);
-    shop.block('rubber', [x, baseY + 0.008, z], [legW * 1.1, 0.016, legW * 1.1]);
+    shop.block(stand.of, [x, (baseY-.019) / 2, z], [legW, baseY-.019, legW]);
+    shop.block('rubber', [x, baseY - 0.011, z], [legW * 1.1, 0.016, legW * 1.1]);
   }
   shop.box(stand.of, [0, (baseY + 0.016) / 2, 0], [2 * (legSpread + legW / 2), baseY + 0.016, 2 * (legSpread + legW / 2)]);
 
@@ -61,7 +61,7 @@ export function compile(parts, fit, g, shop) {
       pts.push([side * (belly + 0.018), ringY - ringR + ringR * Math.cos(a), ringR * Math.sin(a)]);
     }
     tubeLine(shop, 'iron', pts, 0.0055);
-    shop.box('iron', [side * (belly + 0.014), ringY - ringR * 0.5, 0], [0.036, ringR * 2.2, ringR * 2.2]);
+    shop.box('iron', [side * (belly + 0.014), ringY - ringR, 0], [0.036, ringR * 2.2, ringR * 2.2]);
   }
 
   // 5. Bottom cowhide head + decorative tack row (byo)

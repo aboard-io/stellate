@@ -15,13 +15,15 @@ export function reeds(shop,p,fit,g,y,z,octave) {
     const r=list[i], x=(i-(count-1)/2)*p.manual.spacing*7/12;
     if(p[r.after]!==key) throw Error('Join reed plate to key');
     const lift = {channel:i,move:[0,.52,0]};
-    block('aluminium',[x,y,z],[.0105,.002,r.length+.009]);
+    const span = octave ? r.length*Math.SQRT2 : r.length;
+    const center = z+(span-r.length)/2;
+    block('aluminium',[x,y,center],[.0105,.002,span+.009]);
     for(const s of [-1,1]) {
       const l = r.length*(octave && s<0?Math.SQRT2:1);
       block(r.of,[x+s*.0025,y+.0015,z+l/2-r.length/2],[r.width,r.wall,l],
         {channel:i,pivot:shop.point([x,y+.0015,z-r.length/2]),roll:s*.038});
     }
-    block('leather',[x,y+.006,z],[.01,.003,r.length],lift);
+    block('leather',[x,y+.006,center],[.01,.003,span],lift);
     shaft('brass',[x,y+.006,z],.0014,pivot[1]-y-.006,'y',lift);
     block('beech',[(x+pivot[0])/2,pivot[1],(pivot[2]+z)/2],[Math.abs(x-pivot[0])+.005,.006,pivot[2]-z],
       {channel:i,pivot:shop.point(pivot),roll:.06});

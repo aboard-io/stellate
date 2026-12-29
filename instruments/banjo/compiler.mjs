@@ -86,14 +86,14 @@ export function compile(parts, fit, g, shop) {
   });
 
   // Breakaway 4: bone nut + 5th-string pip + protruding 5th-string geared tuner at 5th fret (-z)!
-  const fifthZ = -(nut.depth * 0.60);
+  const fifthZ = nut.depth * 0.60;
   shop.block(nut.of, [dx + nut.x, nut.y, 0], [nut.width, nut.height, nut.depth]);
   shop.block(pip.of, [dx + pip.x, pip.y, fifthZ * 0.78], [pip.width, pip.height, 0.006]);
-  shop.shaft('chrome', [dx + pip.x - 0.008, headY - 0.004, fifthZ - 0.018], 0.0035, 0.024, 'z');
-  shop.block('ivorySubstitute', [dx + pip.x - 0.008, headY - 0.004, fifthZ - 0.022], [0.015, 0.010, 0.005]);
+  shop.shaft('chrome', [dx + pip.x - 0.008, headY - 0.004, fifthZ - 0.006], 0.0035, 0.024, 'z');
+  shop.block('ivorySubstitute', [dx + pip.x - 0.008, headY - 0.004, fifthZ + 0.022], [0.015, 0.010, 0.005]);
   shop.bounds(nut.of, [
-    [dx + nut.x - 0.005, headY - 0.014, fifthZ - 0.026],
-    [dx + pip.x + 0.005, nut.y + nut.height, nut.depth / 2],
+    [dx + nut.x - 0.005, headY - 0.014, -nut.depth / 2],
+    [dx + pip.x + 0.005, nut.y + nut.height, fifthZ + 0.026],
   ], 0);
 
   // Breakaway 5: 2+2 paddle banjo headstock with 4 ivory-substitute buttons

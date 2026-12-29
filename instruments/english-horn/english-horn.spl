@@ -1,6 +1,6 @@
 fit woodwind english-horn
 frame stand width=.135 depth=.135 height=.01
-tube bore after stand of=grenadilla length=.92 bore=.005 outlet=.021 flare=.044 bell=.109 wall=.0053 rings=.444
+tube bore after stand of=grenadilla length=.92 bore=.005 outlet=.021 flare=.044 bell=.109 wall=0.0064 rings=.444
 tube crook after bore of=nickelSilver finish=silver length=.075 bore=.004 wall=.00055
 reed cane after bore blades=2 length=.029 width=.009 wall=.0014 staple=.017
 windkeys upper after bore of=silver axle=.0022 lever=.011

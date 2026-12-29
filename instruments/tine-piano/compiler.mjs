@@ -19,7 +19,7 @@ export function compile(p,fit,g,shop) {
   block(of,[0,y+.085,-z+t/2],[w,.164,t]);
   block('aluminium',[0,y+.129,.094],[w,.075,.033]);
   block('blackLacquer',[0,y+.128,.111],[w-.022,.057,.003]);
-  for(const x of [-.521,-.462,-.4]) {
+  for(const x of [-.521,-.462]) {
     shaft('chrome',[x,y+.129,.113],.016,.006,'z');
     shaft('ebony',[x,y+.129,.119],.012,.017,'z');
     block('ivorySubstitute',[x,y+.136,.137],[.002,.009,.002]);

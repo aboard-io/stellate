@@ -42,6 +42,32 @@ export function portsOn(shop,parts,b,path,ports,ref) {
     }
     shop.bounds('nickelSilver', ends, .01);
   });
+  const rows = new Map();
+  for (const p of ports) if (p.type==='pad') {
+    const seat = path.port(p.at), key = [seat.x,p.angle||0].join('/');
+    if (!rows.has(key)) rows.set(key,[]);
+    rows.get(key).push({...seat,p});
+  }
+  for (const row of rows.values()) {
+    const {p,x}=row[0], metal=p.lever ?? 'nickelSilver';
+    const lo=Math.min(...row.map(s=>s.y)), hi=Math.max(...row.map(s=>s.y))+.014;
+    const r=Math.max(...row.map(s=>s.r))+.006;
+    const start=shop.draw.length;
+    const axle = b.fold ? .0023 : metal==='silver' ? .00125 : .0016;
+    for (const side of [-1,1]) {
+      const u=side*.009;
+      shop.shaft(metal,[u,lo,r],axle,hi-lo);
+      for (const s of row) {
+        shop.shaft(metal,[u,s.y+.014,s.r],axle*1.3,r-s.r,'z');
+        shop.shaft(metal,[Math.min(0,u),s.y+.014,r],axle,Math.abs(u),'x');
+        shop.shaft(metal,[u,s.y,r],axle+.0006,.012);
+      }
+    }
+    for (const q of shop.draw.slice(start)) {
+      q.offset=cm(x); q.turn=-(p.angle||0)*Math.PI/180;
+    }
+    shop.bounds(metal,[[x,lo,0],[x,hi,0]],r+.005);
+  }
   const tables = { holes: ports.map(p => p.at), diameters: ports.map(p => p.diameter),
     registerKey: ports.map(p => +(p.role === 'register')) };
   if (!ports.length || ref.masks?.length !== ports.length || !Number.isInteger(ref.low) ||

@@ -1,0 +1,17 @@
+# @title Tambourine
+# @about A 10-inch maple frame tambourine with calfskin head, double-row brass jingles, and blue hand striker.
+thing tambourine v1
+  instrument tambourine
+  native fitted
+  wears
+  price 3
+  knob LOUD = 50
+  control LOUD "Loudness" exp 0.25 4 "x" "The level in the Room."
+  main LOUD
+  group "Player" LOUD
+  out "Body"
+  when knocked "A hard blow loosens the frame, calfskin head, brass jingle banks, and striker."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The cord carries the sound."
+  when alone "The blue hand waits above the calfskin head."

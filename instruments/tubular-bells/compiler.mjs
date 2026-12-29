@@ -1,6 +1,6 @@
 import { fitted, point, speed, material } from '../../tools/instruments/core.mjs';
 import { section } from '../../parts/tube/part.mjs';
-import { degreeAt, keyFrame } from '../../parts/key/part.mjs';
+import { chromaticX, keyFrame } from '../../parts/key/part.mjs';
 import { hardness } from '../../parts/hammer/part.mjs';
 
 export function reference(g) {
@@ -11,15 +11,6 @@ export function reference(g) {
   return { tubes };
 }
 
-function chromaticX(low, i, count, span) {
-  const base = degreeAt(low);
-  const top = degreeAt(low + count - 1) - base;
-  const deg = degreeAt(low + i) - base;
-  return {
-    sharp: !Number.isInteger(degreeAt(low + i)),
-    x: (deg / top - .5) * span
-  };
-}
 
 export function compile(parts, fit, g, shop) {
   const [rack] = g.all('frame'), [hammer] = g.all('mallet');
@@ -69,11 +60,12 @@ export function compile(parts, fit, g, shop) {
   heavyTube(of, [0, height * .46, -.10], [width - 2 * wall, .034, .028]);
   box(of,[0,height*.46,-.10],[width-2*wall,.034,.028]);
   heavyTube(of, [0, height - .028, 0], [width, .056, .16]);
-  // Felt damper bar just below the crowns (retracts back when pedal pressed)
-  const dampMot = { channel: pedalCh, move: [0, 0, -2.4] };
-  block('iron', [0, crownY - .14, -.092], [width - .12, .022, .016], dampMot);
-  add('redFelt', [0, crownY - .14, -.078], { size: point([width - .12, .028, .014]) }, dampMot);
-  weigh('redFelt', (width - .12) * .028 * .014);
+  // Felt damper bar just below the crowns (retracts inward when pedal pressed)
+  for (const side of [-1,1]) {
+    const dampMot = { channel:pedalCh,move:[0,0,-side*.9] };
+    block('iron',[0,crownY-.14,side*.012],[width-.12,.022,.004],dampMot);
+    block('redFelt',[0,crownY-.14,side*.0195],[width-.12,.028,.011],dampMot);
+  }
   box(of,[0,height-.137,-.022],[width,.274,.204]);
 
   // Solid 5: right-side damper foot pedal and vertical pull-rod (blue).
@@ -102,7 +94,7 @@ export function compile(parts, fit, g, shop) {
     const { p, i, x, z, bottom } = row, stock = fit.data.tubes[i];
     if (p.radius <= p.wall || bottom < footH + .04) throw Error('Tube clearance');
     const bore = 2 * (p.radius - p.wall);
-    const sway = { channel: i, pivot: point([x, height - .05, z]), roll: .035 };
+    const sway = { channel: i, pivot: point([x, height - .05, z]), roll: row.sharp ? -.035 : .035 };
     // Suspension cord from top bridge to tube crown
     rod('nylon', [x, crownY + .008, z], .002, height - .056 - crownY, 'y', sway);
     // Hollow chime tube with solid brass top strike plug
@@ -127,13 +119,18 @@ export function compile(parts, fit, g, shop) {
   // and the inner face of the rawhide head meets the crown.
   const { x, z, length:l, radius:r } = hammer;
   const y = crownY-.006, angle = .38;
-  const wrist = [x,y-l,z];
-  const motion = { vector:hammerVec, channel:pedalCh+1, pivot:point(wrist), roll:-angle, bias:-1 };
+  // Approach each row from its free side. Two wrists share a carriage.
+  for (const side of [-1,1]) {
+  const wrist = [x,y-l,side*z];
+  const motion = { vector:hammerVec, channel:pedalCh+1, pivot:point(wrist), roll:-side*angle, bias:-1 };
+  motion.channel += side < 0 ? 1 : 0;
+  motion.vector += side < 0 ? 6 : 0;
   shaft(hammer.stick,wrist,.006,l,'y',motion);
-  rod(hammer.of,[x,y,z-.038],r,.076,'z',motion,'blue');
+  rod(hammer.of,[x,y,side*z-.038],r,.076,'z',motion,'blue');
   weigh(hammer.of,Math.PI*r*r*.076);
+  }
   const front = l*Math.sin(angle)+.045;
-  box(hammer.stick,[x,y-l/2+.002,z+(front-.01)/2],[2*r,l+.02,front+.01]);
+  box(hammer.stick,[x,y-l/2+.002,0],[2*r,l+.04,2*(z+front)]);
 
   return fitted(fit.type, fit.model,
     { lengths: tubes.map(t => t.length) },
@@ -144,8 +141,8 @@ export function compile(parts, fit, g, shop) {
       const vec = [
         100 * (row.x - hammer.x),
         0,
-        100 * (row.z + row.p.radius + .039 - hammer.z)
+        100 * (Math.abs(row.z) + row.p.radius + .039 - hammer.z)
       ];
-      return keys.concat(vec, [force,force]);
+      return keys.concat(vec, [force,row.sharp ? 0 : force, row.sharp ? force : 0], [vec[0],0,-vec[2]]);
     });
 }

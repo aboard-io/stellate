@@ -52,7 +52,7 @@ export function compile(parts, fit, g, shop) {
   }
   // Horizontal mounting yoke bar between hembra and macho shells
   const yokeY = baseY + 0.075;
-  shop.block(stand.of, [0, yokeY, 0], [Math.abs(mx - hx) - hR - mR + 0.06, 0.024, 0.032]);
+  shop.block(stand.of, [0, yokeY, 0], [Math.abs(mx - hx) - hR - mR, 0.024, 0.032]);
   shop.shaft('rubber', [0, yokeY - 0.02, 0], 0.020, 0.04, 'y');
   shop.box(stand.of, [0, (baseY + 0.09) / 2, 0], [2 * (spread + footR), baseY + 0.09, 2 * (spread + footR)]);
 
@@ -65,7 +65,7 @@ export function compile(parts, fit, g, shop) {
   drawHoopRing(shop, rims, [hx, 0, 0], hR, hTopY - rims.height + 0.004, {
     rodLen: hH * 0.72, rodDir: -1, metal: rims.of
   });
-  shop.box(rims.of, [hx, baseY + hH * 0.62, 0], [2 * (hR + rims.wall + 0.012), hH * 0.82, 2 * (hR + rims.wall + 0.012)]);
+  shop.box(rims.of, [hx, baseY + hH * 0.62, 0], [2 * (hR + rims.wall + 0.010), hH * 0.82, 2 * (hR + rims.wall + 0.010)]);
 
   // 4. Hembra polyester head
   drumHead(shop, hhead, [hx, hTopY, 0], hR, 'y', { channel: 0, move: [0, -0.10, 0] }, { dir: 1 });
@@ -80,7 +80,7 @@ export function compile(parts, fit, g, shop) {
   drawHoopRing(shop, rims, [mx, 0, 0], mR, mTopY - rims.height + 0.004, {
     rodLen: mH * 0.72, rodDir: -1, metal: rims.of
   });
-  shop.box(rims.of, [mx, baseY + mH * 0.62, 0], [2 * (mR + rims.wall + 0.012), mH * 0.82, 2 * (mR + rims.wall + 0.012)]);
+  shop.box(rims.of, [mx, baseY + mH * 0.62, 0], [2 * (mR + rims.wall + 0.010), mH * 0.82, 2 * (mR + rims.wall + 0.010)]);
 
   // 7. Macho polyester head
   drumHead(shop, mhead, [mx, mTopY, 0], mR, 'y', { channel: 1, move: [0, -0.10, 0] }, { dir: 1 });

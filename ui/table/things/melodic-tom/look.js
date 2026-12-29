@@ -334,7 +334,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [0,0,6.49],
+   "at": [0,0,8.75],
    "rod": [1.32,2],
    "axis": "y",
    "holder": true,
@@ -342,15 +342,22 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [0,45.44,6.49],
-   "rod": [1.35,1.8],
+   "at": [0,46.14,8.75],
+   "rod": [1.05,2],
    "axis": "y",
    "holder": true,
    "piece": 0
   },
   {
+   "of": "rubber",
+   "at": [0,46.64,7.8],
+   "size": [1.0000000000000002,1,2.9],
+   "holder": true,
+   "piece": 0
+  },
+  {
    "of": "springSteel",
-   "at": [0,0,6.49],
+   "at": [0,0,8.75],
    "rod": [0.86,22.6272],
    "axis": "y",
    "holder": true,
@@ -358,7 +365,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [0,22.6272,6.49],
+   "at": [0,22.6272,8.75],
    "rod": [0.6880000000000001,24.512800000000002],
    "axis": "y",
    "holder": true,
@@ -366,7 +373,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [0,21.6272,6.49],
+   "at": [0,21.6272,8.75],
    "rod": [1.0664,2],
    "axis": "y",
    "holder": true,
@@ -374,7 +381,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [-12.80852,0,-15.695],
+   "at": [-14.76573,0,-16.825],
    "rod": [1.32,2],
    "axis": "y",
    "holder": true,
@@ -382,15 +389,22 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [-12.80852,45.44,-15.695],
-   "rod": [1.35,1.8],
+   "at": [-14.76573,46.14,-16.825],
+   "rod": [1.05,2],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
+   "of": "rubber",
+   "at": [-13.94301,46.64,-16.35],
+   "size": [2.6454482671904342,1,1.9499999999999988],
+   "holder": true,
+   "piece": 1
+  },
+  {
    "of": "springSteel",
-   "at": [-12.80852,0,-15.695],
+   "at": [-14.76573,0,-16.825],
    "rod": [0.86,22.6272],
    "axis": "y",
    "holder": true,
@@ -398,7 +412,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-12.80852,22.6272,-15.695],
+   "at": [-14.76573,22.6272,-16.825],
    "rod": [0.6880000000000001,24.512800000000002],
    "axis": "y",
    "holder": true,
@@ -406,7 +420,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [-12.80852,21.6272,-15.695],
+   "at": [-14.76573,21.6272,-16.825],
    "rod": [1.0664,2],
    "axis": "y",
    "holder": true,
@@ -414,7 +428,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [12.80852,0,-15.695],
+   "at": [14.76573,0,-16.825],
    "rod": [1.32,2],
    "axis": "y",
    "holder": true,
@@ -422,15 +436,22 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [12.80852,45.44,-15.695],
-   "rod": [1.35,1.8],
+   "at": [14.76573,46.14,-16.825],
+   "rod": [1.05,2],
    "axis": "y",
    "holder": true,
    "piece": 2
   },
   {
+   "of": "rubber",
+   "at": [13.94301,46.64,-16.35],
+   "size": [2.645448267190433,1,1.9500000000000008],
+   "holder": true,
+   "piece": 2
+  },
+  {
    "of": "springSteel",
-   "at": [12.80852,0,-15.695],
+   "at": [14.76573,0,-16.825],
    "rod": [0.86,22.6272],
    "axis": "y",
    "holder": true,
@@ -438,7 +459,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [12.80852,22.6272,-15.695],
+   "at": [14.76573,22.6272,-16.825],
    "rod": [0.6880000000000001,24.512800000000002],
    "axis": "y",
    "holder": true,
@@ -446,7 +467,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [12.80852,21.6272,-15.695],
+   "at": [14.76573,21.6272,-16.825],
    "rod": [1.0664,2],
    "axis": "y",
    "holder": true,

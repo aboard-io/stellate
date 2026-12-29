@@ -1,0 +1,17 @@
+# @title Timbales
+# @about Paired 14-inch and 13-inch open brass timbales with a mounted cowbell on a tripod stand.
+thing timbales v1
+  instrument timbales
+  native fitted
+  wears
+  price 3
+  knob LOUD = 50
+  control LOUD "Loudness" exp 0.25 4 "x" "The level in the Room."
+  main LOUD
+  group "Player" LOUD
+  out "Body"
+  when knocked "A hard blow breaks the tripod joints and scatters both brass shells, hoops, cowbell, and sticks."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The cord carries the sound."
+  when alone "The maple sticks wait over the hembra, macho, and cowbell."

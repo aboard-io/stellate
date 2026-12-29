@@ -30,7 +30,7 @@ export function compile(parts, fit, g, shop) {
   const top = parts[rib.after];
   const back = plates.find(p => p !== top);
   const { neck, board, nut, bridge, tail } = parts;
-  // Physical string order from top (-z) to bottom (+z) keeps re-entrant G4 on the top slot!
+  // Physical string order from bass side (+z) to treble side (-z) keeps re-entrant G4 on the top slot!
   const physical = g.all('string');
   const sorted = courses(g);
   const ref = fit.data;

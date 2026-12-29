@@ -15,7 +15,7 @@ export function compile(parts,fit,g,shop) {
   const x=i=>(2*i-3)*r;
   const diameter=at=>b.bore+(b.outlet-b.bore)*at/(b.length-f.span);
   const mounted = shop.hold('peg',{ grip:[0,top-length*.22+(p.length+p.staple)*Math.cos(2.22),0],height:1.46,
-    seat:[2*r,foot-r-diameter(b.bocal+3*(run+curve))/2-b.wall,0] });
+    seat:[2*r,foot-r-diameter(b.bocal+3*(run+curve)-curve/2)/2-g.all('windbow')[2].wall,0] });
   if (!mounted) plank(s.of,[0,h/2,0],[s.width,h,s.depth]);
   if (!mounted) for (const u of [-2*r,2*r]) {
     shaft('iron',[u,h,0],.006,s.lift);

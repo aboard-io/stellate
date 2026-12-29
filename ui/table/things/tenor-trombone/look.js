@@ -59,11 +59,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "chrome",
    "at": [-21,6.4,0],
    "rings": [
-    [0.722,0],
-    [0.722,67.8],
+    [0.742,0],
+    [0.742,67.8],
     [0.695,67.8],
     [0.695,0],
-    [0.722,0]
+    [0.742,0]
    ],
    "axis": "x",
    "motion": null,
@@ -88,11 +88,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "chrome",
    "at": [-21,15.6,0],
    "rings": [
-    [0.722,0],
-    [0.722,67.8],
+    [0.742,0],
+    [0.742,67.8],
     [0.695,67.8],
     [0.695,0],
-    [0.722,0]
+    [0.742,0]
    ],
    "axis": "x",
    "motion": null,
@@ -140,7 +140,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
     [48,15.6,0],
     [-14.7,15.6,0]
    ],
-   "radius": 0.759,
+   "radius": 0.799,
    "motion": {
     "channel": 1,
     "move": [1,0,0]
@@ -409,12 +409,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-15.55,0,0],
+   "at": [-16.65,0,0],
    "rings": [
     [0.01,0],
-    [18.67802155253583,0],
-    [18.67802155253583,0.6],
-    [17.978021552535832,0.9],
+    [19.27947,0],
+    [19.27947,0.6],
+    [18.57947,0.9],
     [3,1.45],
     [1.55,2.4],
     [0.01,2.4]
@@ -425,23 +425,23 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-15.55,0,0],
-   "rod": [1,68.80224],
+   "at": [-16.65,0,0],
+   "rod": [1,68.61599999999999],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "springSteel",
-   "at": [-15.55,68.80224,0],
-   "rod": [0.8,74.53576],
+   "at": [-16.65,68.616,0],
+   "rod": [0.8,74.334],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "rubber",
-   "at": [-15.55,67.80224,0],
+   "at": [-16.65,67.616,0],
    "rod": [1.24,2],
    "axis": "y",
    "holder": true,
@@ -449,31 +449,15 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [-15.55,143.818,0],
-   "size": [2.6,0.96,4.3],
+   "at": [-16.65,143.45,0],
+   "size": [2.6,1,4.42],
    "holder": true,
    "piece": 2
   },
   {
    "of": "rubber",
-   "at": [-15.55,144.798,0],
-   "size": [2.6,1,3.1],
-   "holder": true,
-   "piece": 2
-  },
-  {
-   "of": "rubber",
-   "at": [-15.55,145.298,-1.55],
-   "rod": [0.61,2.4],
-   "axis": "y",
-   "holder": true,
-   "piece": 2
-  },
-  {
-   "of": "rubber",
-   "at": [-15.55,145.298,1.55],
-   "rod": [0.61,2.4],
-   "axis": "y",
+   "at": [-16.65,144.45,0],
+   "size": [2.6,1,3.2199999999999998],
    "holder": true,
    "piece": 2
   }

@@ -46,14 +46,19 @@ export function compile(p,fit,g,shop) {
     s.shaft(loop.of,[loop.x+i*.002,y,0],.003,loop.y-y);
   s.box(loop.of,[loop.x,(loop.y+y)/2,0],[.014,loop.y-y,.007]);
   const crown = h+bridge.height;
-  s.shaft(bridge.of,[bridge.x,h,0],bridge.depth/2,bridge.height);
-  s.shaft(bridge.of,[bridge.x,crown,0],.003,.003);
+  // A narrow saddle across the two grooves lets the afterlength fall
+  // away immediately, clear of the flat top of the bridge foot.
+  const ridge = bridge.width/5, base = bridge.height/2;
+  s.block(bridge.of,[bridge.x,h+base/2,0],[bridge.depth,base,bridge.depth]);
+  s.block(bridge.of,[bridge.x,(h+base+crown-ridge)/2,0],[bridge.width,bridge.height-base-ridge,bridge.depth]);
+  s.shaft(bridge.of,[bridge.x,crown-ridge,-bridge.depth/2],ridge,bridge.depth,'z');
+
   s.box(bridge.of,[bridge.x,h+bridge.height/2,0],[bridge.depth,bridge.height+.006,bridge.depth]);
   s.shaft(tail.of,[tail.x,h,0],.004,.008);
   s.box(tail.of,[tail.x,h+.004,0],[.008,.008,.008]);
   const strings = courses(g);
   const paths = strings.map((_,i)=>[[loop.x,loop.y,.003*i],
-    [bridge.x,crown+(i-.5)*.006,0],[tail.x,h+.006,0]]);
+    [bridge.x,crown+strings[i].diameter/2+.00001,(i-.5)*.006],[tail.x,h+.006,0]]);
   const {body,loss} = response(p,fit.data);
   return play(s,p,fit,strings,paths,body,loss,[0,h,0],true);
 }

@@ -82,9 +82,15 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "piece": 2
   },
   {
+   "of": "walnut",
+   "at": [0,19.4,-6.51],
+   "size": [54,1.2,3.98],
+   "piece": 2
+  },
+  {
    "of": "redFelt",
-   "at": [0,20.5,-6.8],
-   "size": [54,1,1.6],
+   "at": [0,20.5,-7.26],
+   "size": [54,1,5.48],
    "piece": 2
   },
   {
@@ -100,9 +106,15 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "piece": 2
   },
   {
+   "of": "walnut",
+   "at": [0,19.4,6.51],
+   "size": [54,1.2,3.98],
+   "piece": 2
+  },
+  {
    "of": "redFelt",
-   "at": [0,20.5,6.8],
-   "size": [54,1,1.6],
+   "at": [0,20.5,7.26],
+   "size": [54,1,5.48],
    "piece": 2
   },
   {
@@ -113,7 +125,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "bronze",
-   "at": [-23,21.8,0],
+   "at": [-23,21.3,0],
    "size": [5.6,0.5525,26],
    "motion": {
     "channel": 0,
@@ -123,7 +135,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "bronze",
-   "at": [-23,22.208,0],
+   "at": [-23,21.708,0],
    "size": [4.032,0.323,24.96],
    "motion": {
     "channel": 0,
@@ -147,7 +159,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "bronze",
-   "at": [-15.33333,21.8,0],
+   "at": [-15.33333,21.3,0],
    "size": [5.46667,0.56333,24.83333],
    "motion": {
     "channel": 1,
@@ -157,7 +169,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "bronze",
-   "at": [-15.33333,22.216,0],
+   "at": [-15.33333,21.716,0],
    "size": [3.936,0.32933,23.84],
    "motion": {
     "channel": 1,
@@ -181,7 +193,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "bronze",
-   "at": [-7.66667,21.8,0],
+   "at": [-7.66667,21.3,0],
    "size": [5.33333,0.57417,23.66667],
    "motion": {
     "channel": 2,
@@ -191,7 +203,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "bronze",
-   "at": [-7.66667,22.224,0],
+   "at": [-7.66667,21.724,0],
    "size": [3.84,0.33567,22.72],
    "motion": {
     "channel": 2,
@@ -215,7 +227,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "bronze",
-   "at": [0,21.8,0],
+   "at": [0,21.3,0],
    "size": [5.2,0.585,22.5],
    "motion": {
     "channel": 3,
@@ -225,7 +237,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "bronze",
-   "at": [0,22.232,0],
+   "at": [0,21.732,0],
    "size": [3.744,0.342,21.6],
    "motion": {
     "channel": 3,
@@ -249,7 +261,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "bronze",
-   "at": [7.66667,21.8,0],
+   "at": [7.66667,21.3,0],
    "size": [5.06667,0.59583,21.33333],
    "motion": {
     "channel": 4,
@@ -259,7 +271,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "bronze",
-   "at": [7.66667,22.24,0],
+   "at": [7.66667,21.74,0],
    "size": [3.648,0.34833,20.48],
    "motion": {
     "channel": 4,
@@ -283,7 +295,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "bronze",
-   "at": [15.33333,21.8,0],
+   "at": [15.33333,21.3,0],
    "size": [4.93333,0.60667,20.16667],
    "motion": {
     "channel": 5,
@@ -293,7 +305,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "bronze",
-   "at": [15.33333,22.248,0],
+   "at": [15.33333,21.748,0],
    "size": [3.552,0.35467,19.36],
    "motion": {
     "channel": 5,
@@ -317,7 +329,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "bronze",
-   "at": [23,21.8,0],
+   "at": [23,21.3,0],
    "size": [4.8,0.6175,19],
    "motion": {
     "channel": 6,
@@ -327,7 +339,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "bronze",
-   "at": [23,22.256,0],
+   "at": [23,21.756,0],
    "size": [3.456,0.361,18.24],
    "motion": {
     "channel": 6,
@@ -351,7 +363,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [0,31.3,14],
+   "at": [0,30.8,14],
    "rod": [0.75,24],
    "axis": "z",
    "motion": {
@@ -361,7 +373,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "beech",
-   "at": [-4.6,31.3,14],
+   "at": [-4.6,30.8,14],
    "rod": [2,9.2],
    "axis": "x",
    "motion": {
@@ -411,13 +423,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   }
  },
  "outlets": [
-  [-23,22.65,0],
-  [-15.33333,22.66667,0],
-  [-7.66667,22.68333,0],
-  [0,22.7,0],
-  [7.66667,22.71667,0],
-  [15.33333,22.73333,0],
-  [23,22.75,0]
+  [-23,22.15,0],
+  [-15.33333,22.16667,0],
+  [-7.66667,22.18333,0],
+  [0,22.2,0],
+  [7.66667,22.21667,0],
+  [15.33333,22.23333,0],
+  [23,22.25,0]
  ],
  "frames": [
   [0,1,7,-23,8,-6.9305,9,-14],
