@@ -2,22 +2,22 @@
   "id": "table/baritone",
   "shelf": "singers",
   "plain": true,
-  "sentence": "A carved singer in a concert coat. Pull the jaw for voice level or slide across the chest for resonance.",
+  "sentence": "A long brass throat sings through felt lips. Pull the mouth for level or slide across the bellows for resonance.",
   "near": {
     "at": [
-      9,
-      142,
+      4,
+      112,
       0
     ],
     "wide": 82,
-    "high": 91,
+    "high": 140,
     "from": 90,
     "down": 8
   },
   "sounds": {
     "at": [
-      14,
-      69,
+      19,
+      156,
       0
     ],
     "way": [

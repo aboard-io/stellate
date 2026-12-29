@@ -460,7 +460,7 @@ The lines that notes are drawn to in the note editor and on the sheet. The engin
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `rhythm` | object, or `null` | none | A repeating cycle with an `id`, optional `name`, `period` in sixteenths, ascending `hits` from zero up to but excluding the period and a velocity multiplier in `weights` for each hit |
+| `rhythm` | object, or `null` | none | A repeating cycle with an `id`, optional `name`, `period` in sixteenths, ascending `hits` from zero up to but excluding the period and a velocity multiplier in `weights` for each hit. Euclidean cycles also keep the number of slots `n` and the wheel position `turn`. |
 | `to` | text, up to 80 characters | `key` | `key`, `chord`, `semi`, `free`, or the id of a scale or tuning |
 | `pull` | number, 0 to 100 | 100 | How strongly pitch goes to the lines |
 | `grid` | number, 0.25 to 16 | 1 | The regular grid or average spacing, in sixteenths |

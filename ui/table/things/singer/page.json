@@ -2,22 +2,22 @@
   "id": "table/singer",
   "shelf": "singers",
   "plain": true,
-  "sentence": "A carved singer with a bound score. Pull the jaw for voice level or slide across the chest for resonance.",
+  "sentence": "A short brass throat sings through felt lips. Pull the mouth for level or slide across the bellows for resonance.",
   "near": {
     "at": [
-      9,
-      138,
+      4,
+      112,
       0
     ],
     "wide": 82,
-    "high": 91,
+    "high": 140,
     "from": 90,
     "down": 8
   },
   "sounds": {
     "at": [
-      11,
-      68,
+      19,
+      150,
       0
     ],
     "way": [

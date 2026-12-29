@@ -568,6 +568,11 @@ function make(room, T, units = () => []) {
     const existing = made[kind];
     if (existing && madeLook[kind] === l) return existing;
     madeLook[kind] = l;
+    // All three voice bodies use exactly the same immutable kit.
+    if (l.batch === 'figures') for (const id of Object.keys(made)) {
+      const shared = made[id];
+      if (shared && madeLook[id]?.shapes === l.shapes) return (made[kind] = shared);
+    }
     return (made[kind] = Object.fromEntries(Object.entries(l.shapes(K)).map(([n, s]) => [n, room.mesh(s)])));
   };
   /** a look's own file of shapes, fetched when the thing is first drawn, and given to it whole (look.take). null: it did not come @param {string} kind @param {TableLookSpec} l */
@@ -1098,7 +1103,23 @@ function make(room, T, units = () => []) {
       /** @param {TableFlat} f @param {TableBody} b @param {number} [up] @returns {number[]} */
       const one = (f, b, up = 0) => { const p = f.p[0] || [0, 0], q = f.p[1], o = f.p[3], l = q ? Math.hypot(q[0] - p[0], q[1] - p[1]) : 0; return [f.x - X, f.y - Z, l && q ? (q[0] - p[0]) / l : 1, l && q ? (q[1] - p[1]) / l : 0, l / 2, o ? Math.hypot(o[0] - p[0], o[1] - p[1]) / 2 : 0, f.r, f.lo + up, f.hi + up, whose(b)]; };
       const lifts = (/** @type {TableBody} */ b) => { const t = b.id[0] === 'g' ? thing(+b.id.slice(1)) : null, l = t ? lookOf(t.kind).lift : undefined, g = t ? gave[t.slot] : undefined; return l && g ? Math.max(0, l(g)) : 0; };
-      for (const b of all) { const up = lifts(b); for (const f of Solid.flats(b)) { const low = f.lo > 2.5 ? f.lo + up : f.lo; if (low < 16) floor.push(one({ ...f, lo: 0 }, b, low)); } }
+      for (const b of all) {
+        const t = b.id[0] === 'g' && thing(whose(b));
+        if (t && ['singer','baritone','choristers'].includes(t.kind)) {
+          // Two soft contact patches, centred on the walnut runners.
+          const angle = t.turn * Math.PI / 180;
+          for (const side of [-1,1]) {
+            const at = out(t,[0,0,side*(t.kind === 'choristers' ? 61 : 19)]);
+            floor.push([at[0]-X,at[2]-Z,Math.cos(angle),Math.sin(angle),10,0,5,4,10,t.slot]);
+          }
+          continue;
+        }
+        const up = lifts(b);
+        for (const f of Solid.flats(b)) {
+          const low = f.lo > 2.5 ? f.lo + up : f.lo;
+          if (low < 16) floor.push(one({ ...f, lo: 0 }, b, low));
+        }
+      }
       /** @type {Array<[number, TableFlat, TableBody, TableFlat, TableBody]>} */
       const pair = [];
       all.forEach((a, i) => all.slice(i + 1).forEach(b => { for (const f of Solid.flats(a)) for (const g of Solid.flats(b)) { if (Math.hypot(f.x - g.x, f.y - g.y) > f.far + g.far + 7) continue; const d = Solid.apart(f, g); if (d < 7) pair.push([d, f, a, g, b]); } }));

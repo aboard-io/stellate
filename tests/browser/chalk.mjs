@@ -42,7 +42,8 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   const press = async id => {
     if (['lock','new-paper','new-drums','new-melody'].includes(id)||/^chalk\d+$/.test(id)) await press('in-hand');
     if (['cut','paste','copy'].includes(id)) await press('tool-select');
-    if (id==='tool-scribble' && phone) { await press('tool-line'); id='choose-scribble'; }
+    if (id==='undo' && !phone) { await p.page.locator('header.bar [data-k=undo]').click(); await p.waitForTimeout(80); return; }
+    if (id==='tool-scribble' && phone) { await press('tools'); id='choose-scribble'; }
     if (id.startsWith('zoom-')) await press('board');
     await (phone ? part(id).tap() : part(id).click());
     if (id.startsWith('zoom-')) await p.page.keyboard.press('Escape');
@@ -69,6 +70,22 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   assert(fit.named && fit.wide && fit.paper >= .85 && !fit.small.length && !fit.off.length, JSON.stringify(fit));
   const before = await p.evaluate(() => JSON.stringify(S88.song));
   await shot('blank');
+  if (phone) {
+    for (const w of [360,390]) {
+      await p.page.setViewportSize({width:w,height});
+      assert(await part('in-hand').locator('span:not(:empty)').first().evaluate((/** @type {HTMLElement} */ name)=>name.scrollWidth<=name.clientWidth));
+      for(const id of ['tools','tool-select','tool-rubber','tool-straight','lock-grid','board']) assert(await part(id).isVisible(),id);
+      await press('board');
+      assert(await part('loop-more').getAttribute('aria-label'));
+      await p.page.keyboard.press('Escape');
+      await press('tools');
+      assert(await part('choose-scribble').isVisible());
+      await p.page.keyboard.press('Escape');
+    }
+  } else {
+    assert(await part('undo').isHidden());
+    assert(await p.page.locator('header.bar [data-k=redo]').isVisible());
+  }
 
   // ---- a tune: heard while it is drawn, a track of its own, one Undo
   const meter = () => p.evaluate(ms => new Promise(done => { let top = 0; const from = performance.now(), look = () => { const n = S88.previewPattern(S88.song).tracks.length - 1; top = Math.max(top, S88.meters[n] || 0); performance.now() - from < ms ? setTimeout(look, 15) : done(top); }; look(); }), 900);
@@ -99,8 +116,9 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   // ---- drums on their own lines: ticks, and a scribble that is a roll
   await press('new-drums');
   await p.waitForTimeout(120);
-  await press('board');
   await press('lock-grid');
+  assert.equal(await part('rh-pick-1/16').getAttribute('aria-pressed'),'true');
+  await press('rh-snap-full');
   await press('rh-world');
   await shot('rhythm');
   await press('rh-straight');
@@ -115,7 +133,8 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await shot('four-on-the-floor');
   await press('undo');
   assert.equal((await state()).notes.length,0);
-  await press('undo');
+  await press('undo'); // rhythm
+  await press('undo'); // snap and new track
   await press('new-drums');
   await press('tool-line');
   const ticks = [.08, .36, .6];
@@ -313,11 +332,19 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await p.page.locator('#daw .bar .pl-seg button', { hasText: 'Arrange' }).click();
     await p.page.locator('.room').waitFor({ state: 'detached' });
     assert.equal(await p.page.evaluate(() => S88App.playing()), true, 'playback continues to Arrange');
+    const bass=p.page.locator('.arr [data-k=tr1]').first();
+    await bass.click();
+    assert.equal(await bass.getAttribute('aria-pressed'),'true');
     await p.page.locator('#daw .bar .pl-seg button', { hasText: 'Canvas' }).click();
     await p.page.locator('.room iframe').waitFor();
     await p.page.waitForTimeout(200);
     assert.equal(await p.page.evaluate(() => S88App.playing()), true, 'playback continues into Canvas');
+    await p.ready();
+    assert.equal((await state()).t,1);
     await p.page.evaluate(() => S88C.exec('transport.stop'));
+    await p.page.locator('[data-k="View:classic"]').click();
+    await p.page.locator('.room').waitFor({state:'detached'});
+    assert.equal(await bass.getAttribute('aria-pressed'),'true');
   }
   await p.page.close();
 }

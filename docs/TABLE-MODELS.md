@@ -4,9 +4,9 @@ Use this chapter to check model dimensions and asset licenses before changing a 
 
 ## Singing figures
 
-The six solo carvings and the three-person choir are original procedural models under the repository's MIT license. [figures.js](../ui/table/figures.js) builds the bodies, cloth, books and facial parts from cross sections, tubes and boxes. No scans, traced shapes or external textures were used. Heights range from about 167 to 180 cm. The shared collision shapes allow for breathing and changes of voice. The upper and lower bodies weigh 20.5 and 24.5 kg respectively, and the choir weighs 63.5 kg.
+The six solo bellows machines and their three-pipe choir are original procedural models under the repository's MIT license. [figures.js](../ui/table/figures.js) builds the walnut runners, leather folds, linkages, brass throats and felt lips from cross sections, tubes and boxes. No scans, traced shapes or external textures were used. Heights range from about 167 to 180 cm. The shared collision shapes allow for breathing and changes of voice. The upper and lower bodies weigh 20.5 and 24.5 kg respectively, and the choir weighs 63.5 kg.
 
-The room batches the cast in one opaque draw. Below 0.89 pixels per centimetre it uses fewer sections around curves and omits details such as individual fingers and printed staves. Run `node tests/table/singer-figures.test.mjs` to compare the submitted triangles and draws with the grand and check poses and contact points.
+The room batches the cast in one opaque draw. Below 0.89 pixels per centimetre it uses fewer sections around curves and along the bent pipes. Run `node tests/table/singer-figures.test.mjs` to compare the submitted triangles and draws with the grand and check poses and contact points.
 
 ## What was looked for
 

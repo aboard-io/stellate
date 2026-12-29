@@ -175,7 +175,8 @@ R.cycle=(id,bar,k=3,n=8,turn=0)=>{
       else hit(x+unit*(id.startsWith('swing')?+id.slice(5)/100:2/3));
     }
   } else return null;
-  return {id,period,hits,weights};
+  // Different wheel settings can produce the same attacks. Keep the controls too.
+  return {id,period,hits,weights,...(id==='euclid'?{n,turn:mod(turn,n)}:{})};
 };
 // First attack at or beyond a position, indexed across repeats.
 function lower(/** @type {BeatGrid} */ g, /** @type {number} */ at) {

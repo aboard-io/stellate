@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { runInNewContext } from 'node:vm';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { T, M, H, E, SR, table, rms, db, peak, same, tosses } from './harness.mjs';
+import { T, M, H, E, SR, table, start, rms, db, peak, same, tosses } from './harness.mjs';
 import { check } from '../../tools/table-things.mjs';
 import { room as stage } from '../room/machine.mjs';
 import { holds } from '../room/holds.mjs';
@@ -187,11 +187,11 @@ test('whole body before the microphone is the track\'s own voice within 1.5 dB i
     assert(Math.abs(diffsNear[i]) < 1.5, `near band ${i} (${BANDS_9[i].join('-')} Hz): ${diffsNear[i].toFixed(2)} dB`);
   }
 
-  // 2) Room pair standing 30 cm directly in front of the mouth (mouth at [0, 11, 68] with turn=90 -> facing +y)
+  // 2) Room pair standing 30 cm directly in front of the mouth (mouth at [0, 19, 150] with turn=90 -> facing +y)
   const pairSong = makeSingerSong({
     notes,
     room: { w: 800, d: 600, h: 300, walls: 'CURTAIN', mix: 100 },
-    mics: [[-2, 41, 68], [2, 41, 68]],
+    mics: [[-2, 49, 150], [2, 49, 150]],
   });
   const pair = (await (await startSong(pairSong)).render(5.0)).L;
   const bPair = nineBandsDb(pair, 0.5, 4.5);
@@ -684,7 +684,7 @@ test('cast: six voices singing with the grand, including the air and the strings
 test('cast: a twisted neck turns the treble towards the left microphone', async () => {
   const listen = async worn => {
     const e = await startSong(makeSingerSong({
-      notes:[[2,64,12,'see']], worn, mics:[[-40,16,68],[40,16,68]],
+      notes:[[2,64,12,'see']], worn, mics:[[-40,24,150],[40,24,150]],
       room:{...ROOM, mix:100},
     }));
     const a = e.render(1.6);
@@ -694,4 +694,18 @@ test('cast: a twisted neck turns the treble towards the left microphone', async 
   };
   assert(Math.abs(await listen(null)) < .1);
   assert(await listen([['turned',0,1]]) > 6);
+});
+
+test('a falling bellows breaks into separate parts and records wear',async()=>{
+  for (const kind of ['singer','baritone','choristers']) {
+    const e = await start(table([[kind,0,0,{WEAR:100}]],[],{flings:[[1,100,0,0,280,170,45,-190]]}));
+    e.render(.25);
+    const flight = e.status().tabletop.bodies;
+    assert.equal(flight.length,1,kind);
+    assert(flight[0][5]>200);
+    const impact = peak(e.render(.98));
+    assert(impact>.01 && impact<4,kind);
+    assert(e.status().tabletop.bodies.length>1,kind);
+    assert(e.call('tabletopWorn',0,0,0).length>=3,kind);
+  }
 });

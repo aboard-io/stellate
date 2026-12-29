@@ -19,12 +19,16 @@ const strokes=Array.from({length:500},(_,i)=>K.stroke(0,[[i%80,4000+i*8,80],[i%8
 run('chalk.layer',{t:0,mono:false});
 run('chalk.draw',{t:0,strokes});
 assert(K.saved(M.song,0),'drawing already wrote the pattern');
-let resize, frame, playing=false, step=0, counts={}, menu;
+let frame, playing=false, step=0, counts={}, menu;
+let resize=()=>{};
 const count=k=>counts[k]=(counts[k]||0)+1;
 const noop=()=>{};
 class El extends EventTarget {
+  class = ''; type = '';
+  /** @type {Record<string,string>} */
+  dataset={};
   constructor(tag,attrs,...kids){
-    super(); this.tagName=tag.toUpperCase(); this.dataset={}; this.style={setProperty:noop};
+    super(); this.tagName=tag.toUpperCase(); this.style={setProperty:noop};
     this.classList={add:noop,contains:()=>false,toggle:noop}; this.isConnected=true;
     for(const [k,v] of Object.entries(attrs||{})) this.setAttribute(k,v);
     if(tag==='input')this.value??='';
@@ -46,6 +50,7 @@ class El extends EventTarget {
   set textContent(t){this.replaceChildren(t);}
   get lastChild(){return this.children.at(-1);}
   get firstChild(){return this.children[0];}
+  removeAttribute(/** @type {string} */ k){Reflect.deleteProperty(this,k);}
   setAttribute(k,v){ if(k==='style')Object.assign(this.style,v);else if(k.startsWith('data-'))this.dataset[k.slice(5)]=v;else this[k]=v; }
   getBoundingClientRect(){return {x:0,y:0,top:0,left:0,right:390,width:390,height:480};}
   getContext(){return new Proxy({clearRect:()=>count(this.class),measureText:t=>({width:6*t.length})},{get:(o,k)=>o[k]||noop});}
@@ -54,7 +59,7 @@ class El extends EventTarget {
   querySelectorAll(k){return this.children.flatMap(c=>c instanceof El?[...(c.tagName===k.toUpperCase()?[c]:[]),...c.querySelectorAll(k)]:[]);}
   querySelector(k){return k==='[data-k=dots]'?this.find(n=>n.dataset.k==='dots'):null;}
   setPointerCapture(){throw Error('Safari');}
-  find(f){if(f(this))return this; for(const c of this.children){const q=c.find?.(f);if(q)return q;}}
+  find(/** @type {(el:El)=>boolean} */ f){if(f(this))return this; for(const c of this.children){const q=c.find?.(f);if(q)return q;}}
 }
 const h=(...args)=>new El(...args), el=h('div'), win=new EventTarget();
 Object.assign(globalThis,{document:new EventTarget(),requestAnimationFrame:f=>{frame=f;},cancelAnimationFrame:noop,
@@ -68,14 +73,19 @@ Object.assign(window,{document,matchMedia:()=>({matches:true}),S88LockPick:{row:
 await import('../ui/handwriting-sticky.js');
 window.S88Moving={tile:noop};window.S88HandSticky.trace=noop;
 await import('../ui/handwriting-sheet.js');
+const Sheet=window.S88HandSheet;
 A.playing=()=>playing; M.heardSteps=()=>step;
-window.S88HandSheet.mount(el,{selectedTrack:()=>0});
+Sheet.mount(el,{selectedTrack:()=>0});
 await new Promise(resolve=>setImmediate(resolve)); resize();
 const byClass=cls=>el.find(x=>x.class===cls), byKey=k=>el.find(x=>x.dataset.k===k);
 const sheet=byClass('hs-sheet');
+/** @param {(el:El)=>boolean} predicate */
+function inPopup(predicate) {
+  return menu[1].map((/** @type {El} */ q)=>q?.find?.(predicate)).find(Boolean);
+}
 function option(k,anchor='in-hand') {
   byKey(anchor).onclick();
-  return menu[1].map(q=>q?.find?.(x=>x.dataset.k===k)).find(Boolean);
+  return inPopup(x=>x.dataset.k===k);
 }
 const boardOption=k=>option(k,'board');
 test('only the ledge and board show until the corner opens',()=>{
@@ -90,6 +100,24 @@ test('the sheet writes directly to clips',()=>{
   assert(K.saved(M.song,0));
 });
 const fire=(node,type,props={})=>node.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{pointerId:5,clientX:80,clientY:78,pointerType:'mouse',button:0,...props}));
+test('tools follow the same order by Tab, number and popup',()=>{
+  const ids=['line','straight','dots','shade','scribble','slice','rubber','select'];
+  /** @type {Array<{dataset:{k:string},'aria-haspopup'?:string}>} */
+  const buttons=byClass('hs-tools').children.filter((/** @type {El} */ b)=>b.dataset.k?.startsWith('tool-'));
+  assert.deepEqual(buttons.map(b=>b.dataset.k),ids.map(id=>'tool-'+id));
+  for(const [i,id] of ids.entries()) {
+    fire(sheet,'keydown',{key:String(i+1)});
+    assert.equal(byClass('pl hw hs').dataset.tool,id);
+    assert.deepEqual(buttons.filter(b=>b['aria-haspopup']).map(b=>b.dataset.k),['tool-'+id]);
+  }
+  fire(sheet,'keydown',{key:'l'});
+  assert.equal(byClass('pl hw hs').dataset.tool,'straight');
+  byKey('tools').onclick();
+  const choices=inPopup(x=>x.class==='hs-picks').children;
+  assert.deepEqual(choices.map((/** @type {El} */ b)=>b.dataset.k),ids.map(id=>'choose-'+id));
+  choices[0].onclick();
+  assert.equal(byClass('pl hw hs').dataset.tool,'line');
+});
 test('500 marks, Paper and ten stationary-view frames',()=>{
   playing=true; frame(0); counts={};
   const stringify=JSON.stringify, box=K.box;
@@ -397,13 +425,13 @@ test('fresh export has just the document tracks',async()=>{
 });
 test('Canvas assigns an unused loop, changes the instrument and jumps to the exact Room figure',async()=>{
   playing=false;
-  window.S88HandSheet.stop();
+  Sheet.stop();
   await C.exec('song.init',{},{confirmed:true});
   while(M.song.tracks.length>2)await C.exec('track.remove',{t:M.song.tracks.length-1},{confirmed:true});
   A.selectTrack(1);run('pattern.new',{});
   let bar=2,entered,card;
   globalThis.innerWidth=1440;
-  window.S88HandSheet.mount(el,{selectedTrack:()=>1,viewBar:()=>bar,setViewBar:v=>bar=v,
+  Sheet.mount(el,{selectedTrack:()=>1,viewBar:()=>bar,setViewBar:v=>bar=v,
     enter:q=>entered=q,openCard:(...args)=>card=args});
   await new Promise(resolve=>setImmediate(resolve));resize();
   globalThis.innerWidth=390;resize();
@@ -421,7 +449,7 @@ test('Canvas assigns an unused loop, changes the instrument and jumps to the exa
   assert.equal(boardOption('sec-1')['aria-pressed'],'true');
   assert.equal(boardOption('sec-0')['aria-pressed'],'false');
   globalThis.innerWidth=390;resize();
-  assert.ok(boardOption('loop-more'),'a phone folds the row instead of scrolling it');
+  assert.ok(boardOption('loop-more')['aria-label'],'a phone names the folded loop menu');
   assert.ok(!boardOption('sec-0'));
   globalThis.innerWidth=1440;resize();
   const before=M.song.tracks[1].patch;
@@ -470,21 +498,40 @@ test('Room plus creates and assigns one loop with one undo',async()=>{
   assert.deepEqual(M.song,was);
 });
 
+test('a Canvas request keeps the Arrange track through mount and back',async()=>{
+  Sheet.stop();
+  await C.exec('song.init',{},{confirmed:true});
+  let selected=0;
+  A.chalk.go={t:1,bar:0};
+  Sheet.mount(el,{selectedTrack:()=>selected,changed:(/** @type {number} */ t)=>selected=t});
+  assert.equal(+byClass('pl hw hs').dataset.track,1);
+  assert.equal(selected,1);
+  assert.equal(C.ctx().t,1);
+  assert(!A.chalk.go);
+  option('chalk0').onclick();
+  Sheet.stop();
+  assert.equal(selected,0);
+  assert.equal(C.ctx().t,0);
+});
 test('picker and Shift-drag on a kick, endpoint edit and cancel',async()=>{
-  window.S88HandSheet.stop();
+  Sheet.stop();
   await C.exec('song.init',{},{confirmed:true});
   run('chalk.new',{kind:'drums'});
   const t=M.song.tracks.length-1, doc=window.S88Doc;
+  run('track.lock',{t,time:0});
   await import('../ui/lock-pick.js');
   playing=false;
-  window.S88HandSheet.mount(el,{selectedTrack:()=>t});
+  Sheet.mount(el,{selectedTrack:()=>t});
   await new Promise(resolve=>setImmediate(resolve));resize();
   const sheet=byClass('hs-sheet'), kick=byKey('pad-0');
   assert.match(kick.title,/kick/i);
   assert(parseFloat(kick.style.height)>=44);
   assert.equal(parseFloat(kick.style.top)+parseFloat(kick.style.height),480);
-  const inMenu=k=>menu[1].map(q=>q?.find?.(x=>x.dataset.k===k)).find(Boolean);
-  boardOption('lock-grid').onclick();
+  const inMenu=(/** @type {string} */ k)=>inPopup(x=>x.dataset.k===k);
+  byKey('lock-grid').onclick();
+  assert.equal(inMenu('rh-pick-1/16')['aria-pressed'],'true');
+  inMenu('rh-snap-full').onclick();
+  assert.equal(M.song.tracks[t].lock.time,100);
   inMenu('rh-yours').onclick();
   assert(inMenu('rh-pick-euclid'));
   inMenu('rh-world').onclick();
@@ -508,11 +555,45 @@ test('picker and Shift-drag on a kick, endpoint edit and cancel',async()=>{
   assert.equal(hits().length,8);
   doc.undo(); assert.equal(hits().length,16);
   doc.undo(); assert.deepEqual(M.song,before);
-  window.S88HandSheet.stop();
+  Sheet.stop();
+});
+
+test('Yours reopens the chosen snapshot and wheel, even after the source changes',async()=>{
+  await C.exec('song.init',{},{confirmed:true});
+  run('chalk.new',{kind:'melody'});
+  const t=M.song.tracks.length-1;
+  Sheet.mount(el,{selectedTrack:()=>t});
+  await new Promise(resolve=>setImmediate(resolve)); resize();
+  const open=()=>byKey('lock-grid').onclick();
+  const pick=(/** @type {string} */ k)=>inPopup(x=>x.dataset.k==='rh-'+k);
+  const pressed=(/** @type {string} */ k)=>assert.equal(pick(k)?.['aria-pressed'],'true',k);
+  open(); pressed('hold');
+  run('chalk.rhythm',{t,id:'euclid',k:5,n:8,turn:2});
+  open(); pressed('yours'); pressed('pick-euclid');
+  assert.equal(+inPopup(x=>x.type==='number').value,5);
+  assert.equal(+inPopup(x=>x.class==='rg-wheel')['aria-valuenow'],2);
+  inPopup(x=>x.type==='text').value='Five';
+  pick('pick-euclid').onclick();
+  open(); pressed('pick-saved-0');
+  assert.equal(+inPopup(x=>x.type==='number').value,5);
+  assert.equal(+inPopup(x=>x.class==='rg-wheel')['aria-valuenow'],2);
+  assert.equal(pick('pick-euclid')['aria-pressed'],'false');
+  run('chalk.rhythm',{t,id:'euclid',k:4,n:8,turn:3,keep:'Four'});
+  open(); pressed('pick-saved-1'); pick('pick-saved-0').onclick();
+  open(); pressed('pick-saved-0');
+  run('chalk.line',{t,from:0,to:16,y:6000});
+  run('chalk.rhythm',{t,source:t,clip:0});
+  run('chalk.remove',{t});
+  open(); pressed('yours'); pressed('pick-current');
+  pick('pick-current').onclick();
+  assert.equal(M.song.tracks[t].lock.rhythm.id,'source');
+  run('chalk.rhythm',{t,id:'1/4',keep:'Quarters'});
+  open(); pressed('yours'); pressed('pick-saved-2');
+  Sheet.stop();
 });
 
 test('300 bars, 24 tracks and live transforms during playback: erase and move never edit or walk clips during contact',async()=>{
-  window.S88HandSheet.stop();
+  Sheet.stop();
   await C.exec('song.init',{},{confirmed:true});
   const doc=window.S88Doc,s=H.clone(M.song);
   const notes=Array.from({length:64},(_,i)=>({s:i,n:60+i%5,l:1,v:90}));
@@ -529,7 +610,7 @@ test('300 bars, 24 tracks and live transforms during playback: erase and move ne
   }
   document.querySelector=()=>null;
   playing=true;step=0;
-  window.S88HandSheet.mount(el,{selectedTrack:()=>0});
+  Sheet.mount(el,{selectedTrack:()=>0});
   await new Promise(resolve=>setImmediate(resolve));resize();frame(0);
   const sheet=byClass('hs-sheet'), cells=window.S88Cells, old=cells.notes;
   assert.equal(K.board(M.song,0).strokes.length,4800);
@@ -582,6 +663,6 @@ test('300 bars, 24 tracks and live transforms during playback: erase and move ne
   } finally {
     globalThis.setTimeout=virtualTimer; globalThis.performance=virtualClock;
     cells.notes=old;
-    window.S88HandSheet.stop();
+    Sheet.stop();
   }
 });

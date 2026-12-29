@@ -453,19 +453,33 @@ struct Unit::State {
     float handWas[HANDS] = { 50, 50, 50, 50, 50, 50, 50, 50 };
 
     // a place in a round, to come back to
+    // The delay line and all seek points for a slot are made together before
+    // its first publication. Neither moves or shrinks while audio may read it.
+    struct History {
+        Put put;
+        float raw[MOST_DIALS];
+        World::Limbs limbs;
+        unsigned char body[BODY];
+    };
+    std::unique_ptr<History[]> history[MOST_THINGS];
+    static size_t samples(double sr) {
+        size_t n = 1024;
+        while (double(n) < sr * .27 + STEP * 2) n *= 2;
+        return n;
+    }
+    static Need slotNeed(double sr) {
+        return Need(KEPT * sizeof(History) + samples(sr) * sizeof(float),
+                    std::max(KEPT * sizeof(History), samples(sr) * sizeof(float)));
+    }
     struct Place {
         uint32_t serial = 0; long round = 0, step = -1; double inc16 = 0;
-        Put put[MOST_THINGS];
-        float raw[MOST_THINGS][MOST_DIALS];
         Loose loose[MOST_LOOSE];
         Knock knocks[World::MOST_KNOCKS];
         int nKnocks = 0;
-        World::Limbs limbs[MOST_THINGS];
         Vec mic[2];
         int laid[MOST_THROWN], flung = 0;
         std::pair<int, int> leant[MOST_THINGS]; int nLeant = 0;
         double clock = 0;                     // where the bodies' time was, where none of them were there
-        unsigned char body[MOST_THINGS][BODY];
         int64_t album = -1; size_t pages = 0; // where the bodies are in it, and how much of it is this place's. -1: nobody's were there. -2: there was no room for them, or another round has it by now
     };
     std::vector<Place> kept;
@@ -502,9 +516,6 @@ struct Unit::State {
         limRel = float(s88m::exp(-1.0 / (0.030 * sr)));
         impactRoom.prepare(sr);
         impactRoom.set(RoomIs { true, 800, 600, 300, 1, 100 }, 0.f);
-        size_t n = 1024;
-        while (double(n) < sr * .27 + STEP * 2) n *= 2; // (longest first reflection. For every place there is: whoever comes to stand there while it plays finds it)
-        for (Air& a : w.air) a.line.assign(n, 0.f);
     }
     ~State() {
         for (auto& slot : made) {
@@ -519,6 +530,10 @@ struct Unit::State {
             const Kind* k = s.put[i].kind;
             if (!k) continue;
 
+            if (!history[i]) {
+                history[i] = std::make_unique<History[]>(KEPT);
+                w.air[i].line.assign(samples(sr), 0.f);
+            }
             if (k->wears && !wear[i].load(std::memory_order_acquire)) { auto p = std::make_unique<Page>(); p->make(MOST_WORN * 3); wear[i].store(p.release(), std::memory_order_release); }
             if (!k->make || find(i, k)) continue;
             std::unique_ptr<Thing> t(k->make());
@@ -534,7 +549,10 @@ struct Unit::State {
     Need lacks(const Spec& s) const {
         Need all;
         for (int i = 0; i < s.things; ++i)
-            if (const Kind* k = s.put[i].kind; k && k->make && !find(i, k)) all += thingNeed(*k, sr);
+            if (const Kind* k = s.put[i].kind) {
+                if (!history[i]) all += slotNeed(sr);
+                if (k->make && !find(i, k)) all += thingNeed(*k, sr);
+            }
         return all;
     }
 
@@ -758,16 +776,19 @@ struct Unit::State {
         if (w.now % per || w.now / per >= KEPT) return;
         Place& p = kept[size_t(w.now / per)];
         p.serial = s.serial; p.round = round; p.step = w.now; p.inc16 = w.inc16;
-        std::copy_n(w.put, MOST_THINGS, p.put);
-        std::copy_n(&raw[0][0], MOST_THINGS * MOST_DIALS, &p.raw[0][0]);
+        for (int i = 0; i < s.things; ++i) if (s.put[i].kind) {
+            History& h = history[i][size_t(w.now / per)];
+            h.put = w.put[i];
+            h.limbs = w.limbs[i];
+            std::copy_n(raw[i], MOST_DIALS, h.raw);
+            if (Thing* t = w.thing[i]) if (t->bodySize()) std::memcpy(h.body, t->body(), t->bodySize());
+        }
         std::copy_n(w.loose, MOST_LOOSE, p.loose);
         std::copy_n(w.knocks, World::MOST_KNOCKS, p.knocks);
         p.nKnocks = w.nKnocks;
-        std::copy_n(w.limbs, MOST_THINGS, p.limbs);
         std::copy_n(mic, 2, p.mic); std::copy_n(laid, MOST_THROWN, p.laid); p.flung = flung;
         std::copy_n(leant, MOST_THINGS, p.leant); p.nLeant = nLeant;
         p.clock = bodies.clock();
-        for (int i = 0; i < s.things; ++i) if (Thing* t = w.thing[i]) if (t->bodySize()) std::memcpy(p.body[i], t->body(), t->bodySize());
         const size_t n = bodies.size();
         if (bodies.empty()) { p.album = -1; return; }
         if (p.album < 0 || p.pages < n) { // (a little over, for when it comes by here again)
@@ -798,18 +819,20 @@ struct Unit::State {
         if (best) {
             w.now = best->step;
             for (int i = 0; i < s.things; ++i) { // (kept by the same song's text, but for what it throws: what they point to is where this one has it)
-                Put& p = w.put[i]; p = best->put[i];
+                if (!s.put[i].kind) continue;
+                const History& h = history[i][size_t(best - kept.data())];
+                Put& p = w.put[i]; p = h.put;
+                w.limbs[i] = h.limbs;
+                std::copy_n(h.raw, MOST_DIALS, raw[i]);
+                if (Thing* t = w.thing[i]) if (t->bodySize()) std::memcpy(t->body(), h.body, t->bodySize());
                 p.roll = s.put[i].roll; p.worn = s.put[i].worn;
             }
-            std::copy_n(&best->raw[0][0], MOST_THINGS * MOST_DIALS, &raw[0][0]);
             std::copy_n(best->loose, MOST_LOOSE, w.loose);
             std::copy_n(best->knocks, World::MOST_KNOCKS, w.knocks);
             w.nKnocks = best->nKnocks;
             if (best->album >= 0) bodies.back(bodies.album() + best->album); else bodies.clock(best->clock);
-            std::copy_n(best->limbs, MOST_THINGS, w.limbs);
             std::copy_n(best->mic, 2, mic); std::copy_n(best->laid, MOST_THROWN, laid); flung = best->flung;
             std::copy_n(best->leant, MOST_THINGS, leant); nLeant = best->nLeant;
-            for (int i = 0; i < s.things; ++i) if (Thing* t = w.thing[i]) if (t->bodySize()) std::memcpy(t->body(), best->body[i], t->bodySize());
         }
         coming = true;
         comes(s, pos, inc, hands, most);
@@ -1072,7 +1095,7 @@ struct Unit::State {
             else if (Thing* t = w.thing[i]) t->play(w, in[i], out[i], n);
             else if (std::strcmp(k.id, "in") == 0) { std::copy_n(L, n, out[i].l[0]); std::copy_n(R, n, out[i].r[0]); } // the way in: what the track plays
             else if (k.in && !k.out) for (int x = 0; x < n; ++x) { wireL[x] += in[i].l[0][x]; wireR[x] += in[i].r[0][x]; } // the way out
-            if (k.out) band.radiate(w, i, out[i], n, room.on ? room.near() : 1, air, s.direct ? 0.f : 1.f);
+            if (k.out) band.radiate(w, i, out[i], n, room, air, s.direct ? 0.f : 1.f);
             float pk = 0;
             const auto up = [&](float v) {
                 v = std::fabs(v);
@@ -1300,7 +1323,7 @@ struct Unit::State {
         take(s, clk.running);
         fly();
         sit(s, c);
-        if (air < 0) air = s.direct ? 0 : 1;
+        if (air < 0) air = s.direct || (clk.running && clk.pos16 > 0) ? 0 : 1;
         woodAt = 6.2831853f * 96 / float(sr);
         const double all = 16. * double(s.bars);
         w.reel = s.tape >= 0 ? c.reel : nullptr;
@@ -1479,13 +1502,14 @@ static Need thingNeed(const Kind& k, double sr) {
     for (const auto& l : LARGE) if (!std::strcmp(l.id, k.id)) own = size_t(l.kb);
     return Need(sizeof(Unit::State::Entry) + size_t(double((own + k.graphKB) * heap::KB) * std::max(1., sr / 48000)), 0);
 }
-// What a room takes (Reckon.h): itself, with a line of air for every place there is, and the things in it, each made once
+// Shared room buffers plus only the occupied slots.
 Need roomNeed(const Spec& s, double sr) {
-    size_t n = 1024;
-    while (double(n) < sr * .27 + STEP * 2) n *= 2;
     const size_t places = KEPT * sizeof(Unit::State::Place), sounds = size_t(1480 * heap::KB * std::max(1., sr / 48000)); // (sounds: the rings, the scatter and the boards)
-    Need all(sizeof(Unit::State) + n * sizeof(float) * (MOST_THINGS + 1) + places + sounds, std::max({ sizeof(Unit::State), n * sizeof(float), places }));
-    for (int i = 0; i < s.things; ++i) if (const Kind* k = s.put[i].kind) all += thingNeed(*k, sr);
+    Need all(sizeof(Unit::State) + places + sounds, std::max({ sizeof(Unit::State), places }));
+    for (int i = 0; i < s.things; ++i) if (const Kind* k = s.put[i].kind) {
+        all += Unit::State::slotNeed(sr);
+        all += thingNeed(*k, sr);
+    }
     return all;
 }
 // (what a room that is there already still lacks for this: the things that are new to it, and the bodies' engine)
@@ -1631,7 +1655,14 @@ void Unit::report(Report& r) const {
 
 bool goes(const Spec& s) {
     if (!s.thrown.empty() || !s.broken.empty() || !s.flings.empty()) return true;
-    for (int i = 0; i < s.things; ++i) if (s.put[i].kind && s.put[i].kind->goes) return true;
+    for (int i = 0; i < s.things; ++i) if (s.put[i].kind && s.put[i].kind->goes) {
+        // The unprepared grand accompanying a song follows the track.
+        // Its lid needs collision bodies only once something can hit it.
+        // A live throw provisions them in Unit::toss, before the launch.
+        const Put& p = s.put[i];
+        if (!s.track[i] || std::strcmp(p.kind->id, "piano") || p.laid || p.mades ||
+            p.wears || p.rested || p.roll.many) return true;
+    }
     return false;
 }
 

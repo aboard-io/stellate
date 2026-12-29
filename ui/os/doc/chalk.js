@@ -101,11 +101,16 @@ function snap(k,x) {
   const origin = Math.floor(x/16)*16;
   return origin + K.quantise(x-origin,k.grid,k.time);
 }
+// Regular subdivisions have a written duration, even for one-shot pads.
+// Patterns and rolls leave rests between their individual strikes.
+function drumLength(/** @type {BeatGrid | null} */ g) {
+  return g?.id.startsWith('1/') ? g.hits[1] ?? g.period : 1;
+}
 /** a dot, or each of a row of them */
 function dot(P, k, at, y, p, long) {
   const on = Math.max(0, snap(k,at));
   if(k.rhythm && k.time) p*=root.S88Rhythm.nearBeat(k.rhythm,at).weight;
-  if (P.drum) return { at: on, len: 1, pad: clamp(Math.floor(y / 100), 0, P.rows - 1), v: vel(p) };
+  if (P.drum) return { at: on, len: drumLength(k.rhythm), pad: clamp(Math.floor(y / 100), 0, P.rows - 1), v: vel(p) };
   const lines = K.linesAt(P.s, P.tr, k, on);
   return { at: on, len: long, c: tone(P, k, lines, y), v: vel(p) };
 }
@@ -141,7 +146,7 @@ function ruledLine(P,k,l,straight) {
   const f=sampler(l), fixed=flat && !P.drum?key(a[0],a[1]):null;
   const notes=beats.map(({at:x,weight},i)=>{
     const at=x+offset, [,y,p]=f(at), v=vel(p*weight);
-    if (P.drum) return {at,pad:clamp(Math.floor((straight?a[1]:y)/100),0,P.rows-1),v,len:1};
+    if (P.drum) return {at,pad:clamp(Math.floor((straight?a[1]:y)/100),0,P.rows-1),v,len:drumLength(g)};
     const gap=Math.min(b[0]-at,(beats[i+1]?.at??R.nearBeat(cycle,x,1).at)-x);
     return {at,c:fixed??key(at,y),v,len:Math.max(.05,gap*.82)};
   });
@@ -163,7 +168,7 @@ function rolled(P, k, l, T) {
   }).slice(0, T.side ? -1 : undefined);
   hits.sort((x, y) => x.at - y.at);
   const gap = i => Math.max(.12, (hits[i + 1]?.at ?? hits[i].at + (to - from) / Math.max(1, hits.length - 1)) - hits[i].at);
-  const flatK = { ...k, time: 0 };
+  const flatK = { ...k, time: 0, rhythm: null };
   // (a roll on one pad stays on it, however high the hand goes; one that takes in three lines goes from pad to pad)
   const ys = hits.map(h => h.y), one = P.drum && Math.max(...ys) - Math.min(...ys) < 230, middle = ys.reduce((x, y) => x + y, 0) / ys.length;
   return hits.map((h, i) => dot(P, flatK, h.at, one ? middle : h.y, h.p * (P.drum && i % 2 ? .86 : 1), gap(i) * .95));
@@ -333,7 +338,7 @@ const due = (s, tr, z) => clamp(Math.round(z.at / divOf(tr)), 0, Math.round(root
 function kept(s, tr, z, start) {
   const div = divOf(tr), step = due(s, tr, z) - Math.round(start / div), o = clamp(Math.round(((z.at - start) / div - step) * 100), -50, 50);
   const base = { s: step, o, l: clamp(Math.round(z.len / div * 1000) / 1000, .05, 256), v: z.v, ink: 1 };
-  if (z.pad != null) return M().note({ ...base, n: z.pad, l: 1 });
+  if (z.pad != null) return M().note({ ...base, n: z.pad });
   const w = K.write(s, tr, z.at + .01, z.c); if (!w) return null;
   const x = {}, t = v => Math.round(clamp(v / div, 0, 1000) * 1000) / 1000, r2 = v => Math.round(v * 1000) / 1000;
   if (z.bend) { const b = z.bend.map(([d, c]) => [t(d), r2(clamp((c - z.c + w.off) / 100, -96, 96))]); if (b.some(q => Math.abs(q[1]) > .02)) x.b = b.flat(); }
@@ -1432,7 +1437,7 @@ function sliceStroke(s, t, q, opts = {}) {
     const [, y, p] = f(mid);
     if (P.drum) {
       const pad = clamp(Math.floor(y / 100), 0, P.rows - 1);
-      out.push(exactHit(gx,pad*100+50,p,1,true));
+      out.push(exactHit(gx,pad*100+50,p,grid,true));
     } else {
       const lines = K.linesAt(s, P.tr, pitchLock, gx + 0.01);
       const c = lines.length ? lines[K.nearest(lines, y)].c : Math.round(y / 100) * 100;
@@ -1470,6 +1475,6 @@ function wrong(l) {
   return l.length > MOST || l.reduce((n, q) => n + q.m.length / 3, 0) > POINTS ? 'full' : '';
 }
 
-root.S88Chalk = { FINE, KINDS, MOST, POINTS, visible, board, cachedBoard, buildBoard, localCopy: op=>localCopies.has(op), exactHit, of, drawn, points, stroke, turns, paper, read, all, notes, kept, written, saved, inked, write, played, material, windows, periodOf, install, gridEdit, afterErase, visibleInk, own, box, change, rub, clearRange, clearPad, drumHitAt, songGrid, sliceStroke, crosses, wrong };
+root.S88Chalk = { FINE, KINDS, MOST, POINTS, visible, board, cachedBoard, buildBoard, localCopy: op=>localCopies.has(op), exactHit, of, drawn, points, stroke, turns, paper, read, all, notes, kept, written, saved, inked, write, played, material, windows, periodOf, install, gridEdit, afterErase, visibleInk, own, box, change, rub, clearRange, clearPad, drumLength, drumHitAt, songGrid, sliceStroke, crosses, wrong };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Chalk;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -575,6 +575,7 @@ function enter(e) {
 }
 const mapped = () => !!app && /map/.test(app.shell.effective);
 // The rooms that are views of the song, and the name each has in the bar.
+/** @type {Record<string,"room"|"canvas"|"notation">} */
 const VIEW_OF = { room: 'room', 'lab:handwriting': 'canvas', 'room:score': 'notation' };
 const viewNow = () => VIEW_OF[room?.id] || (mapped() ? 'map' : 'classic');
 const small = () => !app || /phone|map/.test(app.shell.effective);
@@ -1027,7 +1028,7 @@ function back() {
   const at = mapped() ? app.state.front : editing();
   if (at) close(at); else app.run('choose.out');
 }
-async function shell(name) {
+async function shell(/** @type {string} */ name) {
   // (the Room, Canvas and Notation are the same song, over the view one came from)
   const id = Object.keys(VIEW_OF).find(k => VIEW_OF[k] === name);
   if (id) {
@@ -1036,6 +1037,12 @@ async function shell(name) {
         const at = location.hash;
         await shell('classic');
         try { history.replaceState(history.state, '', at); } catch { /* (a page that may not) */ }
+      }
+      // The dock may change while the Canvas frame loads. Pass the
+      // Arrange selection just as Open the drawing passes its clip.
+      if (id === 'lab:handwriting') {
+        const { t, from } = g.U;
+        A.chalk.go = { t, bar: from };
       }
       enter({ ...(B.get(id) || {}), id });
     }

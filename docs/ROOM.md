@@ -12,9 +12,9 @@ See [How it goes](#how-it-goes) for mixer behavior and [Synths in the room](ROOM
 
 ## Singers
 
-On the Singers shelf, choose Soprano, Mezzo-soprano, Alto, Tenor, Baritone, Bass or Choir. The figure holds an open score and follows the words on its track. Choose **Near** to see the lips. Drag the jaw down to bring the voice up. Tap the chest to hear it ring, or drag across it to set the resonance. With reduced motion, only the mouth and jaw articulate.
+On the Singers shelf, choose Soprano, Mezzo-soprano, Alto, Tenor, Baritone, Bass or Choir. The bellows breathe with the phrase and the track-coloured collar follows the pitch. Choose **Near** to see the felt lips shape each vowel. Drag the mouth down to raise the voice level. Tap the bellows to hear the body ring or drag across them to set the resonance. With reduced motion, only the mouth moves.
 
-When you bring a song into the Room, the leading voice layer chooses the figure. Changing Bass to Tenor changes the carving at the same seat. See [Singing bodies](SINGING-ROBOTS.md) for timing, damage and saved songs.
+When you bring a song into the Room, the leading voice layer chooses the figure. Changing Bass to Tenor shortens and narrows the brass throat at the same seat. See [Singing bodies](SINGING-ROBOTS.md) for timing, damage and saved songs.
 
 ## How it goes
 
@@ -27,7 +27,7 @@ nobody else stands there.
 
 **Listen.** Tap a microphone or open Walls & air. **Direct** plays the Arrange mix. **Microphones** adds the stereo pair and the reflections from the walls. Use `room.listen direct=true` in SPL to choose Direct and `room.listen direct=false` to return to Microphones. The switch is saved in the song and can be undone.
 
-**DRY · ROOM** controls the balance in Microphones. At the left you hear the close sound alone. At the right you hear the pair alone. A seated track keeps its stereo signal on its own strip. Objects played by the Room use a close microphone 30 cm away. A string carries sound to its destination once.
+**DRY · ROOM** controls the balance in Microphones. At the left you hear the close sound alone. At the right the room microphones and reflections are strongest. A song keeps its close sound throughout the range. Move the pair right up to a player to use those microphones for the close sound. A seated track keeps its stereo signal on its own strip. For objects played by the Room itself, the slider fades from the close microphone 30 cm away to the pair alone. A string carries sound to its destination once.
 
 **Processing order.** The engine processes the Table track first. `Band::source` hands a seated performance to the physical model when you prepare the instrument, change a part or throw it. The two sounds fade across while the engine matches their levels. Restore the instrument to hear the patch again. Blows and sympathetic vibrations can still sound between notes.
 

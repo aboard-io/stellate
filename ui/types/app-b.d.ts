@@ -345,6 +345,10 @@ interface S88AppApi {
   /** the effects of ui/spl/sketches as compiled, their controls and the rooms' commands (docs/HANDWRITING.md, docs/FORK.md) */
   sketches: Record<string, { prog: MicroProg; controls: any[] }>; hand: any; lock: any;
   chalk: {
+    go?: { t: number; bar: number };
+    kick(tr: Track): number;
+    rhythm(s: Song, args: {id: string; k: number; n: number; turn: number} | {source: number; clip?: number}): BeatGrid | null;
+    sources(s: Song, t: number): unknown[];
     BOX: string[];
     name(id: string): string;
     howOf(tr: Track): string;

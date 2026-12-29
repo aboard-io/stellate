@@ -44,7 +44,10 @@ struct Card : Pulse {
     float gain = 0;                         // dB: to the level the other instruments have
     float lowest = 0, highest = 0, most = 0;
     std::vector<float> sound, stress, part; // the names' places: 24, 4 and 4 numbers each
-    pnet::RowMat begin, hear[BLOCKS], say[BLOCKS], turn, out;
+    pnet::RowMat begin, turn, out;
+    // Some ranges use the same convolutions with different vowel and pitch data.
+    struct Layers { pnet::RowMat hear[BLOCKS], say[BLOCKS]; };
+    std::shared_ptr<const Layers> layers;
     std::vector<float> beginB, hearB[BLOCKS], sayB[BLOCKS], turnB, outB;
     std::vector<float> envMean, envSpread, noiseMean, noiseSpread;
     std::vector<float> pitchA, pitchAB, pitchB, pitchBB;

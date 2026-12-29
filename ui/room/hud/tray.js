@@ -216,12 +216,12 @@ function bestTurn(kindDef) {
  * feet strictly ABOVE the engraved ivory nameplate. The box is the thing's true hull,
  * open lid and all (or cropped working end for tall thin rods), so nothing reaches over
  * tabs or nameplates.
- * @param {{ id?: string; repKind?: string; faces?: number | undefined; size?: readonly [number, number, number] } | null | undefined} kindDef
+ * @param {{ id?: string; repKind?: string; faces?: number | undefined; size?: readonly [number, number, number]; args?: Record<string,unknown> } | null | undefined} kindDef
  * @param {HudRect} cell
  * @param {Pick<HudTrayLayout, 'w' | 'h'>} lay
  * @param {number} scale
  * @param {number} [hudDepth]
- * @param {((kind: string, crop?: StandMiniCrop | null) => TableVec3[] | null) | null} [boundsFn]
+ * @param {S88TableStandInstance['miniatureBounds'] | null} [boundsFn]
  * @returns {HudMiniFit}
  */
 function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5, boundsFn = null) {
@@ -232,9 +232,10 @@ function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5, boundsFn = null) {
   const focus = MINI_FOCUS[kindId] || null;
   const yaw = bestTurn(kindDef);
   const tilt = focus ? focus.tilt : 0.24;
-  const mz = -1.45;
+  let mz = -1.45;
 
-  const exactPts = boundsFn ? boundsFn(kindId, focus ? focus.crop : null, kindDef.args?.singer) : null;
+  const singer = kindDef?.args?.singer;
+  const exactPts = boundsFn ? boundsFn(kindId, focus ? focus.crop : null, typeof singer === 'number' ? singer : undefined) : null;
   /** @type {TableVec3[]} */
   let hullPts = [];
   if (Array.isArray(exactPts) && exactPts.length) {
@@ -348,6 +349,16 @@ function fitMini(kindDef, cell, lay, scale, hudDepth = 46.5, boundsFn = null) {
     my -= errV * scale * 0.95;
   }
 
+  // Perspective fitting alone does not keep the back feet in front of
+  // the felt (z = -1.90). Scale about the eye to preserve the projection.
+  if (['singer','baritone','choristers','giant','kettle'].includes(kindId)) {
+    const back = mz + Math.min(...corners.map(p => p[2])) * sc;
+    if (back < -1.75) {
+      const k = (hudDepth + 1.75) / (hudDepth - back);
+      mx *= k; my *= k; sc *= k;
+      mz = hudDepth + (mz - hudDepth) * k;
+    }
+  }
   const projected = projectBounds(mx, my, sc);
   return {
     mx, my, mz, sc, yaw, tilt,
@@ -490,6 +501,9 @@ function addShelves(T) {
       });
     }
   }
+  // Upper and lower voices live in different folders. Keep the six soloists
+  // together in vocal range order before the ensembles and machines.
+  by.get('singers')?.sort((a,b) => Number(a.args?.singer ?? 6) - Number(b.args?.singer ?? 6));
   return SHELVES.map(s => ({ ...s, items: by.get(s.id) || [] }));
 }
 
@@ -540,6 +554,7 @@ function roomFolders(T, starts) {
  */
 function roomControls(tableState, extras = {}) {
   const r = tableState?.room;
+  /** @type {[HudMark, HudMark]} */
   const listen = [[0,root.S88L10n?.t('room-direct')],[100,root.S88L10n?.t('room-microphones')]];
   const w = r?.w ?? 800, d = r?.d ?? 600, mix = r?.mix ?? 50;
   const wallIdx = Math.max(0, WALL_IDS.indexOf(String(r?.walls || 'WOOD').toUpperCase()));
@@ -2083,6 +2098,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
       const cw = (c.w - 6) * scale;
       const ch = (c.h - 6) * scale;
       const hover = uiState.hoverId === c.id || uiState.focusId === c.id;
+      const singer = typeof c.args?.singer === 'number' ? c.args.singer : undefined;
       const fit = fitMini(c, c, lay, scale, 46.5, uiState.miniBounds || null);
       // Warm slate-grey recessed bay
       emit('box', 'damperFelt', hover ? M.drawerHover : M.drawerBay, {
@@ -2104,17 +2120,17 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
           }, 1.02, frontPic.tex);
         } else if (emitMini) {
           const ins = typeof c.args?.insert === 'string' ? c.args.insert : (typeof c.args?.lab === 'string' ? c.args.lab : null);
-          emitMini(c.repKind || 'synth', fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, ins, c.args?.singer);
+          emitMini(c.repKind || 'synth', fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, ins, singer);
         }
         continue;
       }
       // Grounded contact shadow directly under the 3D miniature
-      emit('disc', 'dark', [0.04, 0.045, 0.05], {
+      if (lay.shelf !== 'singers') emit('disc', 'dark', [0.04, 0.045, 0.05], {
         x: fit.mx + slideX + 0.12, y: fit.my + 0.04, z: fit.mz - 0.10, roll: fit.tilt, size: [cw * 0.28, 0.05, cw * 0.18],
       }, 0);
       if (emitMini) {
         const ins = typeof c.args?.insert === 'string' ? c.args.insert : (typeof c.args?.lab === 'string' ? c.args.lab : null);
-        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, ins, c.args?.singer);
+        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, ins, singer);
       }
     }
 

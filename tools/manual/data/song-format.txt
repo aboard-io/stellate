@@ -466,7 +466,7 @@ The lines that notes are drawn to in the note editor and on the sheet. The engin
 to = `key`, `chord`, `semi`, `free`, or the id of a scale or tuning
 pull = How strongly pitch goes to the lines
 grid = The regular grid or average spacing, in sixteenths
-rhythm = A repeating cycle with an `id`, optional `name`, `period` in sixteenths, ascending `hits` from zero up to but excluding the period and a velocity multiplier in `weights` for each hit
+rhythm = A repeating cycle with an `id`, optional `name`, `period` in sixteenths, ascending `hits` from zero up to but excluding the period and a velocity multiplier in `weights` for each hit. Euclidean cycles also keep the number of slots `n` and the wheel position `turn`.
 time = How strongly the starts of marks go to the grid
 name = The name of the scale or tuning
 steps = The steps of the scale or tuning, in cents above the key. They are kept here, so the song needs no list of scales

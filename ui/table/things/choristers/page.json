@@ -2,22 +2,22 @@
   "id": "table/choristers",
   "shelf": "singers",
   "plain": true,
-  "sentence": "Three carved singers share the words. Each takes the breath and marks the beat in their own way.",
+  "sentence": "Three brass throats sing through felt lips on a single leather bellows.",
   "near": {
     "at": [
-      9,
-      142,
+      4,
+      112,
       0
     ],
     "wide": 196,
-    "high": 91,
+    "high": 140,
     "from": 90,
     "down": 8
   },
   "sounds": {
     "at": [
-      6,
-      51,
+      19,
+      151,
       0
     ],
     "way": [

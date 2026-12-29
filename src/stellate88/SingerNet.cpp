@@ -115,11 +115,13 @@ bool Card::load(const uint8_t* data, size_t size) {
         for (int i = 0; i < BINS; ++i) warp[size_t(i)] = float(binOf(levelHz(i) * throat));
     }
     r.floats(sound, SOUNDS * 24); r.floats(stress, 2 * 4); r.floats(part, 4 * 4);
+    auto weights = std::make_shared<Layers>();
     r.matrix(begin, beginB, WIDTH, INPUTS);
     for (int b = 0; b < BLOCKS; ++b) {
-        r.matrix(hear[b], hearB[b], 2 * WIDTH, KERNEL * WIDTH);
-        r.matrix(say[b], sayB[b], WIDTH, WIDTH);
+        r.matrix(weights->hear[b], hearB[b], 2 * WIDTH, KERNEL * WIDTH);
+        r.matrix(weights->say[b], sayB[b], WIDTH, WIDTH);
     }
+    layers = std::move(weights);
     r.matrix(turn, turnB, WIDTH, WIDTH);
     r.matrix(out, outB, Net::SIZE, WIDTH);
     r.floats(envMean, BINS); r.floats(envSpread, BINS); r.floats(noiseMean, BANDS); r.floats(noiseSpread, BANDS);
@@ -168,7 +170,7 @@ bool Card::sane() const {
     ok = ok && one(opens, 0, 1) && one(home, 0, 1) && one(spread, 0, 1) && one(habits.rate, 0.5f, 1.5f)
         && one(habits.depth, 0, 2) && one(habits.onset, 0.2f, 2) && one(habits.join, 0.25f, 2) && one(habits.swell, 0, 18);
     ok = ok && each(sound, 1e3f) && each(stress, 1e3f) && each(part, 1e3f) && layer(begin, beginB) && layer(turn, turnB) && layer(out, outB);
-    for (int b = 0; b < BLOCKS; ++b) ok = ok && layer(hear[b], hearB[b]) && layer(say[b], sayB[b]);
+    for (int b = 0; b < BLOCKS; ++b) ok = ok && layer(layers->hear[b], hearB[b]) && layer(layers->say[b], sayB[b]);
     ok = ok && each(envMean, 300) && each(envSpread, 300) && each(noiseMean, 300) && each(noiseSpread, 300);
     ok = ok && each(pitchA, 1e3f) && each(pitchAB, 1e3f) && each(pitchB, 1e3f) && each(pitchBB, 1e3f);
     ok = ok && all(manner, MANNERS, -100, 100) && each(force, 60) && all(swell[0], BANDS, -1, 1) && all(swell[1], BANDS, -1, 1);
@@ -202,6 +204,17 @@ std::shared_ptr<const Card> loadCard(const uint8_t* data, size_t size, int expec
     auto c = std::make_shared<Card>();
     if (!c->load(data, size) || (expected >= 0 && c->who != expected)) return {};
     prepareNet();
+    // Share only byte-identical matrices. A custom card for the same range
+    // can have different weights. The shelf lock covers this lookup too.
+    const auto same = [](const pnet::RowMat& a, const pnet::RowMat& b) {
+        return a.q == b.q && a.scale == b.scale;
+    };
+    for (const auto& weak : s.kept) if (auto other = weak.lock()) {
+        int i = 0;
+        while (i < BLOCKS && same(c->layers->hear[i], other->layers->hear[i])
+               && same(c->layers->say[i], other->layers->say[i])) ++i;
+        if (i == BLOCKS) { c->layers = other->layers; break; }
+    }
     s.mark[c->who] = mark;
     s.kept[c->who] = c;
     return c;
@@ -319,12 +332,12 @@ bool Net::step(const Card& c, Told& t, int goal) {
             else std::copy_n(layer(b, from), WIDTH, in + i * WIDTH);
         }
         std::copy(c.hearB[b].begin(), c.hearB[b].end(), y);
-        c.hear[b].add(in, y, STEP);
+        c.layers->hear[b].add(in, y, STEP);
         for (int i = 0; i < WIDTH; ++i) y[i] = tanhNear(y[i]) * (0.5f + 0.5f * tanhNear(0.5f * y[WIDTH + i]));
         fix(y, WIDTH, FINE, in);
         const int16_t* was = layer(b, j);
         for (int i = 0; i < WIDTH; ++i) y[i] = c.sayB[b][size_t(i)] + float(was[i]) * STEP;
-        c.say[b].add(in, y, FINE);
+        c.layers->say[b].add(in, y, FINE);
         fix(y, WIDTH, STEP, layer(k, j));
     } else {
         const int16_t* was = layer(BLOCKS, j);

@@ -329,7 +329,8 @@ function capture(s,t,clip) {
   if(!hits.length || hits.length>65536 || period<.01 || period>2**27) return null;
   return {id:'source',name:tr.name+(part?' · '+(clip+1):''),period,hits,weights:hits.map(x=>map.get(x)/100)};
 }
-function rhythm(s,a) {
+function rhythm(s,a,t=a.t) {
+  if(a.id==='current') return s.tracks[t]?.lock?.rhythm;
   if(a.source!=null) return capture(s,a.source,a.clip);
   if(a.saved!=null) return s.rhythms?.[a.saved];
   if(a.hits) {
@@ -347,15 +348,16 @@ function rhythmError(c,a) {
   if(a.keep!=null && (!a.keep.trim() || a.keep.length>80 || (c.s.rhythms?.length||0)>=64)) return msg('chalk-bad');
   if([a.id,a.hits,a.source,a.saved].filter(v=>v!=null).length!==1 ||
       a.clip!=null && a.source==null) return msg('chalk-bad-rhythm');
-  return rhythm(c.s,a) || a.id==='hold' && !a.keep?'':msg('chalk-bad-rhythm');
+  return rhythm(c.s,a,tOf(c,a)) || a.id==='hold' && !a.keep?'':msg('chalk-bad-rhythm');
 }
 function setRhythm(c,a) {
-  const s=c.s,t=tOf(c,a),tr=s.tracks[t], g=rhythm(s,a);
-  const lock={...window.S88Lock.of(tr),rhythm:g};
+  const s=c.s,t=tOf(c,a),tr=s.tracks[t], g=rhythm(s,a,t);
+  const chosen=a.keep ? {...g,name:a.keep.trim()} : g;
+  const lock={...window.S88Lock.of(tr),rhythm:chosen};
   if(g) lock.grid=Math.max(.25,Math.min(16,g.period/g.hits.length));
   else lock.grid=1;
   const ops=[O.set(['tracks',t,'lock'],lock)];
-  if(a.keep) ops.push(O.set(['rhythms'],[...s.rhythms||[],{...g,name:a.keep.trim()}]));
+  if(a.keep) ops.push(O.set(['rhythms'],[...s.rhythms||[],chosen]));
   if(!a.list?.length) return ops;
   const b=K.board(s,t), selected=new Set(a.list);
   const next=b.strokes.map((q,i)=>{

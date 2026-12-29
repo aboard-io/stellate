@@ -1,6 +1,6 @@
 # Handwriting Canvas
 
-Open **Canvas** on a track in Arrange. Draw across the notes to change the tune. Tap the colored chalk at the bottom to switch tracks, add a layer, change the sound, set the scale and pull, or clear music. **Clear bars** starts with the bars in view. Edit the first and last bar numbers to change the range. **Board** has grid, snap, paper, zoom, Fit and Loop. The corner **+** opens chords, transitions and effects.
+Choose a track in Arrange and open **Canvas**. When you go back to Arrange, the track in hand stays selected. Draw across the notes to change the tune. Tap the colored chalk at the bottom to switch tracks, add a layer, change the sound, set the scale and pull, or clear music. **Clear bars** starts with the bars in view. Edit the first and last bar numbers to change the range. Tap the rhythm and **Snap** beside the chalk to change timing. **Board** has paper, zoom, Fit and Loop. The corner **+** opens chords, transitions and effects.
 
 ## Layers
 
@@ -19,10 +19,11 @@ Erase, move, copy and straighten notes from Arrange just like a line you drew. E
 | Dots | Tap for a short note or drag to repeat along the grid. | Works like Draw. |
 | Shade | Hold a chord and vary its volume with pressure. | Draw a soft roll. |
 | Scribble | Turn back and forth for a tremolo, trill or run. | Draw a roll. |
+| Slice | Cut a line into notes on the grid. | Cut a row into hits. |
 | Eraser | Cut a slice or remove a whole mark. Choose a size and one or all chalks. | Erase individual hits or a roll. |
 | Select | Click or draw around marks to move, copy, straighten, invert, reverse or remove them. | Select hits or rolls the same way. |
 
-A pen’s eraser works on both the chalkboard and an open Piece of Paper. Tap the selected tool again for options and extra brushes. Long press or right-click a mark for editing commands. Select a note and drag to move it.
+A pen’s eraser works on both the chalkboard and an open Piece of Paper. Tap the selected tool again for options. On a phone, tap **Tools** for the full list. Long press or right-click a mark for editing commands. Select a note and drag to move it.
 
 Scale and pull affect pitch. Grid and snap affect timing. Changing the tempo changes playback speed while keeping the bends and roll hits in the same places in the score. Pressure swells play back with the song. On a track that follows chords, editing a chord can change the keys the grid needs to play the drawing.
 
@@ -30,15 +31,15 @@ Drawing writes notes directly into clips alongside ordinary notes. Playback and 
 
 ## Four on the floor
 
-Choose a drum track. Open **Board**, set **Snap** to 100 and choose **Rhythm → Straight → 1/4**. Choose **Line** or hold Shift with **Draw**. Drag along the bottom row from the start of bar 1 to the start of bar 5. In 4/4 that gives 16 kicks, starting at sixteenths 0, 4, 8 and ending at 60. The ending boundary belongs to the next line. Undo removes the whole line in one step.
+Choose a drum track. Tap the rhythm beside the chalk, tap **100%** for Snap and choose **1/4** under **Straight**. Choose **Line** or hold Shift with **Draw**. Drag along the bottom row from the start of bar 1 to the start of bar 5. In 4/4 that gives 16 quarter-note kicks in Notation, starting at sixteenths 0, 4, 8 and ending at 60. The ending boundary belongs to the next line. Undo removes the whole line in one step.
 
 The preview levels out near horizontal. Drag the circle at the right end to change the line. With **Select**, pick a line before choosing another rhythm to rewrite its hits. With nothing selected, a new choice leaves earlier lines alone. On pitched tracks, choose **Hold one note** for a sustained level line.
 
 ## Picking a rhythm
 
-Each strip shows attacks from left to right. Larger dots play louder. Tap the play button to listen and tap the strip to choose it. The vertical guides on the board follow these dots. **Snap** pulls a mark toward the guides. At 0 a line can start off the grid, at 50 it moves halfway, and at 100 it plays the guide positions it crosses. The note editor offers the same picker under **Snap**.
+Each strip shows attacks from left to right. Larger dots play louder. In dense captures, taller columns show where more hits fall. Tap the play button to listen and tap the strip to choose it. The vertical guides on the board follow these dots. **Snap** pulls a mark toward the guides. At 0 a line can start off the grid, at 50 it moves halfway, and at 100 it plays the guide positions it crosses. The note editor offers the same picker under **Snap**.
 
-Under **Yours**, set the number of hits and steps for a Euclidean rhythm. Drag the wheel or use its arrow keys to rotate the hits. **From this track** can take starts from any track or one of its clips. The whole track includes leading rests. A clip begins at its own origin. Chords contribute one attack with the strongest velocity. Audio uses saved hit markers, sung note starts or, if neither exists, the start of each loop. Enter a name under **Save as** before choosing a strip to keep it with the song.
+Under **Yours**, set the number of hits and steps for a Euclidean rhythm. Drag the wheel or use its arrow keys to rotate the hits. **Capture from** can take starts from any track or one of its clips. The whole track includes leading rests. A clip begins at its own origin. Chords contribute one attack with the strongest velocity. Audio uses saved hit markers, sung note starts or, if neither exists, the start of each loop. Enter a name under **Save as** before choosing a strip to keep it with the song. The picker reopens on the selected rhythm. A capture keeps the original timing even after the source changes.
 
 ### Meter and timing
 
@@ -84,10 +85,9 @@ With the board focused, arrows move by pitch line or pad and along the grid. The
 
 | Action | Keys |
 | --- | --- |
-| Choose Draw, Dots, Shade, Scribble, Slice, Eraser or Select | 1–7 |
-| Choose Line | 8 |
+| Choose Draw, Line, Dots, Shade, Scribble, Slice, Eraser or Select | 1–8 |
 | Use Line while drawing freehand | Shift and drag or Shift+Enter |
-| Eraser or Select | E or V |
+| Line, Slice, Eraser or Select | L, X, E or V |
 | Smaller or larger Eraser | `[` or `]` |
 | Zoom out, zoom in or fit | `-`, `=` or `0` |
 | Pan | Space and drag, middle-button drag or two fingers |
@@ -112,7 +112,7 @@ chalk.rhythm track=0 id="son-32" list=[0]
 chalk.rhythm track=0 id="euclid" count=3 steps=8 turn=1 keep="Turned three"
 ```
 
-Use `source=1 clip=0` for the first clip on track 1, `saved=0` for the first saved rhythm or `hits=[0,3,6] period=8` for a custom cycle. The [shared rhythm table](../ui/os/music/rhythm.js) lists the IDs. Append `d`, `t` or `q` to subdivision IDs for dotted, triplet or quintuplet values.
+Use `id="current"` to reuse the track’s current cycle, `source=1 clip=0` for the first clip on track 1, `saved=0` for the first saved rhythm or `hits=[0,3,6] period=8` for a custom cycle. The [shared rhythm table](../ui/os/music/rhythm.js) lists the IDs. Append `d`, `t` or `q` to subdivision IDs for dotted, triplet or quintuplet values.
 
 Layer numbers start at zero in SPL. The track defaults to the selected track. A clear range starts at `from` and ends just before `to`, in sixteenths. This example draws two lines and clears bars 9–16.
 

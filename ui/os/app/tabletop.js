@@ -247,7 +247,7 @@ C.about({
   'room.make.part': { tip: 'The part: BELL, BAR, STRINGS, HAMMERS, STICKS' }, 'room.make.of': { tip: 'The material: maple' }, 'room.make.one': { tip: 'Which of them, from 0. None: all' },
   'room.set.key': { tip: 'The dial by its id: SPEED. READ says them' }, 'room.set.value': { tip: 'How far it is turned', min: 0, max: 100 },
   'room.tie.from': { tip: 'What is led: a thing by its name' }, 'room.tie.to': { tip: 'What it is led into: a thing by its name' }, 'room.tie.belt': { tip: 'True: a belt, that one turns the other by' }, 'room.tie.level': { tip: 'How much of it', min: 0, max: 100 }, 'room.tie.instead': { tip: 'What it takes the place of: the thing that is led there now, or the number of its string' },
-  'room.size.w': { tip: 'How wide it is, in centimeters', min: 200, max: 4000 }, 'room.size.d': { tip: 'How deep it is, in centimeters', min: 200, max: 4000 }, 'room.size.h': { tip: 'How high it is, in centimeters', min: 200, max: 1500 }, 'room.size.walls': { tip: 'Choose from ' + T.WALLS.join(', ') }, 'room.size.mix': { tip: 'From the near microphones to the pair', min: 0, max: 100 }, 'room.size.off': { tip: 'True: no room, as a table of its own' },
+  'room.size.w': { tip: 'How wide it is, in centimeters', min: 200, max: 4000 }, 'room.size.d': { tip: 'How deep it is, in centimeters', min: 200, max: 4000 }, 'room.size.h': { tip: 'How high it is, in centimeters', min: 200, max: 1500 }, 'room.size.walls': { tip: 'Choose from ' + T.WALLS.join(', ') }, 'room.size.mix': { tip: 'How much of the room microphones to hear with the song', min: 0, max: 100 }, 'room.size.off': { tip: 'True: no room, as a table of its own' },
   'room.untie.string': { tip: 'Its number, from 0. READ says them' }, 'room.pattern.name': { tip: 'A genre: FUNK' },
   'room.lock.slot': THING,
   'room.lock.on': { tip: 'True to lock in, false to unlock and step back' },
@@ -364,7 +364,7 @@ C.defs('tabletop', [
   act('bars', { value: 'int' }, (_c, r) => ({ value: [1, 2, 4, 8, 16, 32, 64][Math.floor(r() * 7)] }), { opts: () => [1, 2, 4, 8, 16, 32, 64].map(n => ({ label: String(n), value: n })) }),
   act('listen', { direct: 'bool?' }, () => ({})),
   act('level', { value: 'num' }, (_c, r) => ({ value: Math.floor(r() * 120) })),
-  act('room', { w: 'num?', d: 'num?', h: 'num?', walls: 'str?', mix: 'num?', off: 'bool?' }, (_c, r) => ({ mix: Math.floor(r() * 100) }), { id: 'room.size', label: () => msg('stand-room'), opts: () => T.WALLS.map((/** @type {string} */ w) => ({ label: msg('room-walls-' + w.toLowerCase()), value: w })), examples: [{ say: 'only what the pair of microphones hears', args: { mix: 100 } }, { say: 'a church', args: { w: 2400, d: 3000, h: 1200, walls: 'STONE' } }] }),
+  act('room', { w: 'num?', d: 'num?', h: 'num?', walls: 'str?', mix: 'num?', off: 'bool?' }, (_c, r) => ({ mix: Math.floor(r() * 100) }), { id: 'room.size', label: () => msg('stand-room'), opts: () => T.WALLS.map((/** @type {string} */ w) => ({ label: msg('room-walls-' + w.toLowerCase()), value: w })), examples: [{ say: 'the most room sound', args: { mix: 100 } }, { say: 'a church', args: { w: 2400, d: 3000, h: 1200, walls: 'STONE' } }] }),
   act('light', { value: 'num' }, (_c, r) => ({ value: Math.floor(r() * 100) })),
   act('style', { value: 'str' }, (_c, r) => ({ value: T.STYLES[Math.floor(r() * T.STYLES.length)] }), {
     opts: () => T.STYLES.map((/** @type {string} */ s) => ({ label: msg('room-style-' + s.toLowerCase()), value: s })),

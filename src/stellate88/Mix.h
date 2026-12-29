@@ -64,6 +64,7 @@ public:
     void process(const Song& S, float* const* L, float* const* R, const float* gain, const float* drive, const float* res, int n, MixStatus& st,
                  const int* snd = nullptr);
     void reset();
+    float currentGain(int track) const { return ts[track].comp; }
     void resetGain(int track) { ts[track].comp = 1; }
 
 private:
