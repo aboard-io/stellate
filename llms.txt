@@ -2,6 +2,15 @@
 
 > MIT music workstation, SPL programming environment, JUCE-free C++17 audio/video engines, and standalone zero-build web libraries.
 
+## Start with the SDK
+
+- [Agent guide](docs/handbook/agents.md) — find one section and a focused check.
+- [Architecture](docs/KITS.md) — kit boundaries, entry points and app layout.
+- [Coding standard](docs/handbook/standard.md) — what to check before changing an API.
+- [Translation workflow](docs/LANGUAGES.md#translate-the-sdk-handbook) — English source, Fluent labels and Markdown translation files.
+
+Run `npm ci` and `npm run docs:build`. Search locally with `node tools/handbook/query.mjs templateToSpl --json`. Read a result with `node tools/handbook/query.mjs --read room-kit#templatetospl`. Generated indexes live in `build/handbook/`. For small contexts, use `llms.txt` there and fetch a single Markdown page. The complete corpus is in `llms-full.txt`.
+
 ## Standalone Reusable Libraries (`ui/lib/`)
 
 Zero-build native ES modules (with `.d.ts` contracts, READMEs, and standalone interactive HTML demos). Browse them all at `ui/lib/index.html`.
@@ -20,7 +29,7 @@ Enforced by `node tools/os_packages.mjs --check` against `ui/os/packages.json`:
 ## SPL Scripting & Machine Spec
 
 - [SPL Authoring Guide](docs/llm/SPL-LLM-GUIDE.md)
-- [Machine-readable SPL Spec](docs/llm/spl-spec.json) (1,378 commands, 113 libraries, 65 DSP-88 ops, 50 BUILT parts)
+- [Machine-readable SPL Spec](docs/llm/spl-spec.json)
 - Verify & audition any `.spl`: `node tools/spl_verify.mjs path/to/file.spl --json`
 
 ## Composable C++17 CMake Targets (JUCE-free)
@@ -37,19 +46,13 @@ Enforced by `node tools/os_packages.mjs --check` against `ui/os/packages.json`:
 - [docs/THIRD-PARTY-AUDIT.md](docs/THIRD-PARTY-AUDIT.md): Which libraries could replace our own code, and which did.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): System architecture and build guide.
 
-## 16-Kit Layered SDK (`kits/`) & Studio Templates (`library/`)
+## SDK inspection
 
-Zero-build, browser-safe acyclic ES module Kits aligned with `origin/next` (see [docs/KITS.md](docs/KITS.md) and [kits/manifest.json](kits/manifest.json)). Pure factories/evaluators are `sync`; file/asset/WASM loaders and verifiers are `async` with zero static `node:*` imports. Canonical `SOUND_KINDS`: `MODEL`, `QUARTET`, `CUBE`, `SAMPLE`, `AUDIO`, `STUDIO`, `VOICE`.
-
-- **Layer 0 (Pure Core):** `locale-kit`, `command-kit` (`ftrain/command-graph` + `ops` + `S88C` adapter), `music-kit`, `song-kit` (Quartet + async score catalog over `ui/spl/scores/index.json`, opt.)
-- **Layer 1 (Runtime & Lang):** `audio-kit` (unified `AudioHost` + 48 kHz `NodeHeadlessHost` with optional `loadBanks`), `model-kit` (BUILT physical models), `effect-kit` (10 Effect Labs), `mod-kit`, `spl-kit` (`createSplHost` + SPL-to-Atlas compiler), `video-kit` (opt.)
-- **Layer 2 (Space & UI):** `atlas-kit` (`ftrain/zoom-atlas` + `MUSIC_SHELLS`), `control-kit` (`loadPlain` + `visuals` + `bindControl`), `room-kit` (3D Room acoustics, consoles, mics, verified Studio Templates in `library/studio-templates/` with executable zero-warning `templateToSpl`)
-- **Layer 3 (Composition, Docs & QA):** `studio-kit`, `doc-kit` (contextual help + playable Markdown/SPL + universal `generateKitSummary`), `verify-kit` (closed-loop LLM gate)
-
-Progressive disclosure:
-- `node tools/kits.mjs inspect` — compact table of all 16 Kits by layer
-- `node tools/kits.mjs inspect <kit-id>` — read one Kit's `SKILL.md` and full inlined `.d.ts` surface
-- `node tools/kits.mjs inspect --json` — machine-readable manifest with resolved exports
+- [Kit manifest](kits/manifest.json) — supported environments, dependencies, source and credits.
+- `node tools/kits.mjs inspect` — list kits.
+- `node tools/kits.mjs inspect room-kit` — read one guide and its local declarations.
+- `node tools/kits.mjs inspect --json` — inspect the catalog and resolved exports.
+- `npm run kits:check` — check types, import boundaries, runtime exports and templates.
 
 ## Key Verification Commands
 

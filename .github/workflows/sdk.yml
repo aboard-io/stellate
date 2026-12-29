@@ -1,0 +1,44 @@
+name: SDK and handbook
+on:
+  pull_request:
+    paths:
+      - 'kits/**'
+      - 'docs/**'
+      - 'library/studio-templates/**'
+      - 'src/**/*.h'
+      - 'src/**/*Api.cpp'
+      - 'src/stellate88/Instructions.inc'
+      - 'tools/handbook/**'
+      - 'tools/kits.mjs'
+      - 'tools/instructions.mjs'
+      - 'tools/table-hulls.c'
+      - 'tests/handbook*'
+      - 'tests/handbook/**'
+      - 'tests/kits*'
+      - 'ui/docs/**'
+      - 'ui/lib/**'
+      - 'ui/micro/**'
+      - 'ui/spl/libraries/**'
+      - 'tsconfig.kits.json'
+      - 'package*.json'
+      - '.github/workflows/sdk.yml'
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run kits:check
+      - run: node --test tests/kits*.test.mjs
+      - run: npm run docs:test
+      - name: Check translated pages and bidirectional layout
+        run: |
+          npm run docs:build -- --locale ar
+          node tests/handbook/browser.test.mjs

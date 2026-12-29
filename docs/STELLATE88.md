@@ -166,7 +166,7 @@ Some subjects have a document of their own, which goes further than this one:
 | 15 | [Everything modulatable](machine/song.md#15-everything-modulatable) | [15.1](machine/song.md#151-the-destinations) [15.2](machine/song.md#152-routes) [15.3](machine/song.md#153-on-the-screen-and-in-a-pattern) |
 | 16 | [How the band produces a song](machine/composer.md#16-how-the-band-produces-a-song) | [16.1](machine/composer.md#161-the-genres-mix-profile) |
 | 17 (used twice) | [SMART MIX](machine/mix.md#17-smart-mix) | [17.3](machine/mix.md#173-smart-mixs-eq-and-dynamics) |
-| 17 (used twice) | [Dynamics: the compressor and transient inserts](machine/mix.md#17-dynamics-the-compressor-and-transient-inserts) |  |
+| 17 (used twice) | [Dynamics](machine/mix.md#17-dynamics) |  |
 | 18 | [Move a song toward another genre](machine/composer.md#18-move-a-song-toward-another-genre) |  |
 | 19 | [SUBs](machine/song.md#19-subs) | [19.1](machine/song.md#191-lines-and-groups) [19.2](machine/song.md#192-life) [19.3](machine/song.md#193-commands) |
 | 20 | [The converter](machine/mix.md#20-the-converter) | [20.1](machine/mix.md#201-the-circuit) [20.2](machine/mix.md#202-smart-mix-and-the-converter) [20.3](machine/mix.md#203-room) |
@@ -183,9 +183,9 @@ Some subjects have a document of their own, which goes further than this one:
 | 34 | [COMPOSE: a new song, or a genre mixed in](machine/composer.md#34-compose-a-new-song-or-a-genre-mixed-in) |  |
 | 35 | [The mixer: strips, buses and sends](machine/mix.md#35-the-mixer-strips-buses-and-sends) |  |
 | 36 | [The factory programming](machine/voices.md#36-the-factory-programming) |  |
-| 37 | [The inserts](machine/mix.md#37-the-inserts) | [37.1](machine/mix.md#371-the-novelty-effects) |
+| 37 | [The inserts](machine/mix.md#37-the-inserts) | [Effect labs](EFFECT-LABS.md) |
 | 38 | [The driver's status, and the names of a cube's axes](machine/screens.md#38-the-drivers-status-and-the-names-of-a-cubes-axes) |  |
-| 39 | [VINYL](machine/mix.md#39-vinyl) |  |
+| 39 | [VINYL program](../ui/micro/vinyl.json) |  |
 | 40 | [Tunings](machine/song.md#40-tunings) |  |
 | 41 | [ROM cards: instruments as wave cubes](machine/singing-and-samples.md#41-rom-cards-instruments-as-wave-cubes) |  |
 | 42 | [Bring your own instrument](machine/singing-and-samples.md#42-bring-your-own-instrument) |  |
@@ -203,7 +203,7 @@ Some subjects have a document of their own, which goes further than this one:
 | 53 | [The language](machine/spl.md#53-the-language) | [53.1](machine/spl.md#531-how-a-script-is-run) |
 | 54 | [What is written in SPL](machine/spl.md#54-what-is-written-in-spl) | [54.1](machine/spl.md#541-opening-a-script-by-name) [54.2](machine/spl.md#542-courses) [54.3](machine/spl.md#543-how-a-course-is-written) [54.4](machine/spl.md#544-the-course-commands) [54.5](machine/spl.md#545-the-counterpoint-checker) [54.6](machine/spl.md#546-the-counterpoint-course) [54.7](machine/spl.md#547-what-is-remembered) [54.8](machine/spl.md#548-more-than-one-tune) [54.9](machine/spl.md#549-the-nearest-mend) [54.10](machine/spl.md#5410-hearing-a-phase) [54.20](machine/spl.md#5420-the-other-checkers) [54.21](machine/spl.md#5421-harmony) [54.22](machine/spl.md#5422-bass-lines) [54.23](machine/spl.md#5423-drum-grooves) |
 | 55 | [Mangles written in SPL](machine/microcode.md#55-mangles-written-in-spl) |  |
-| 56 | [The studios](machine/singing-and-samples.md#56-the-studios) | [56.2](machine/singing-and-samples.md#562-the-granular-oscillator-spectras-grains) [56.3](machine/singing-and-samples.md#563-the-cards-keyboards-varispeed-and-grains) [56.4](machine/singing-and-samples.md#564-the-oscillator-banks-squares) [56.5](machine/singing-and-samples.md#565-the-splice-by-hand) |
+| 56 | [The studios](machine/singing-and-samples.md#56-the-studios) | [56.2](machine/singing-and-samples.md#562-the-granular-oscillator-spectras-grains) [56.3](machine/singing-and-samples.md#563-the-cards-keyboards-varispeed-and-grains) [56.5](machine/singing-and-samples.md#565-the-splice-by-hand) |
 | 57 | [The kinds of synthesis past DRUM](machine/voices.md#57-the-kinds-of-synthesis-past-drum) | [57.1](machine/voices.md#571-chorus) [57.2](machine/voices.md#572-the-kinds-unison) [57.3](machine/voices.md#573-release-velocity-and-pressure) [57.4](machine/voices.md#574-frames) [57.5](machine/voices.md#575-jet-in-the-bass) [57.6](machine/voices.md#576-what-a-note-costs-in-three-places) [57.7](machine/voices.md#577-editing-release-velocity) [57.8](machine/voices.md#578-resynth-kept-and-edited) [57.9](machine/voices.md#579-keeping-a-sound) [57.10](machine/voices.md#5710-built-instruments-made-of-parts) [57.11](machine/voices.md#5711-hold-cross-and-the-particles) |
 | 58 | [THE GM CARD](machine/singing-and-samples.md#58-the-gm-card) |  |
 | 59 | [Key zones](machine/singing-and-samples.md#59-key-zones) | [59.1](machine/singing-and-samples.md#591-without-a-zone) [59.2](machine/singing-and-samples.md#592-the-zones) [59.3](machine/singing-and-samples.md#593-the-engine) [59.4](machine/singing-and-samples.md#594-the-commands) |
@@ -213,12 +213,12 @@ Some subjects have a document of their own, which goes further than this one:
 | 63 | [CHIP: macros, chip voices and the buzzer](machine/voices.md#63-chip-macros-chip-voices-and-the-buzzer) | [63.1](machine/voices.md#631-the-console-bus) [63.2](machine/voices.md#632-the-noise-on-its-chips-clock) [63.3](machine/voices.md#633-blep) |
 | 64 | [MSEG: an envelope drawn as points](machine/voices.md#64-mseg-an-envelope-drawn-as-points) |  |
 | 65 | [Paraphonic: many oscillators, one filter](machine/voices.md#65-paraphonic-many-oscillators-one-filter) |  |
-| 66 | [BBD](machine/mix.md#66-bbd) |  |
+| 66 | [Bucket delay](../ui/docs/delaylab.md) |  |
 | 67 | [PLACE: a track in the space around you](machine/mix.md#67-place-a-track-in-the-space-around-you) |  |
 | 68 | [CHIP 12, LED 12 and the LED filter](machine/mix.md#68-chip-12-led-12-and-the-led-filter) |  |
 | 69 | [Delay compensation](machine/mix.md#69-delay-compensation) | [69.1](machine/mix.md#691-what-reports-latency) [69.2](machine/mix.md#692-the-paths) [69.3](machine/mix.md#693-ramped-knobs) [69.4](machine/mix.md#694-latency-on-the-screen) [69.5](machine/mix.md#695-the-rest-of-the-machine) |
 | 70 | [FM6 and FM4: the classic FM voices](machine/voices.md#70-fm6-and-fm4-the-classic-fm-voices) | [70.1](machine/voices.md#701-the-kinds) [70.2](machine/voices.md#702-the-files) [70.3](machine/voices.md#703-the-editor) [70.4](machine/voices.md#704-presets) [70.5](machine/voices.md#705-how-close) [70.6](machine/voices.md#706-tests) |
-| 71 | [The effects library](machine/mix.md#71-the-effects-library) | [71.1](machine/mix.md#711-granular) [71.2](machine/mix.md#712-amp) |
+| 71 | [The effects library](machine/mix.md#71-the-effects-library) | [71.1](machine/mix.md#711-granular) [Drive](../ui/docs/fuzzlab.md) |
 | 72 | [SAMPLE regions and version 4](machine/microcode.md#72-sample-regions-and-version-4) |  |
 | 73 | [Moving knobs 5 to 16, and nodes for the newer instructions](machine/microcode.md#73-moving-knobs-5-to-16-and-nodes-for-the-newer-instructions) |  |
 | 74 | [The `effect` block](machine/microcode.md#74-the-effect-block) | [74.1](machine/microcode.md#741-a-part-at-a-higher-rate-oversample) [74.2](machine/microcode.md#742-a-function-owns-its-state) [74.3](machine/microcode.md#743-the-path-drawn) |

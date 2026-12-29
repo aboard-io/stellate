@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Stellate SDK</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="reader.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#article" data-text="skip"></a>
+  <header>
+    <button id="menu" data-label="menu" aria-controls="nav" aria-expanded="false">
+      <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <a class="brand" href="#/start" dir="ltr">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1v30M1 16h30M5.4 5.4l21.2 21.2M5.4 26.6 26.6 5.4M11 4l10 24M4 11l24 10M4 21l24-10M11 28l10-24"/></svg>
+      Stellate <span>SDK</span>
+    </a>
+    <button id="search" data-label="search" aria-haspopup="dialog">
+      <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+      <span data-text="search"></span><kbd>⌘ K</kbd>
+    </button>
+    <div class="actions">
+      <button id="theme" data-label="theme"><svg viewBox="0 0 24 24"><path d="M20.8 14a9 9 0 0 1-11-11 9.1 9.1 0 1 0 11 11Z"/></svg></button>
+      <a href="https://github.com/aboard-io/stellate/tree/next" aria-label="GitHub">GitHub</a>
+    </div>
+  </header>
+  <div id="layout">
+    <nav id="nav" data-label="menu"></nav>
+    <main>
+      <div class="bar">
+        <span id="crumb"></span>
+        <button id="copy-page"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16h-1V3h13v1"/></svg><span data-text="copy-page"></span></button>
+      </div>
+      <article id="article" tabindex="-1"></article>
+      <footer><a id="top" data-text="back"></a><a id="next"></a></footer>
+    </main>
+    <aside>
+      <strong data-text="contents"></strong>
+      <div id="toc"></div>
+      <div id="links"><a id="source" data-text="source"></a><a id="markdown" data-text="markdown"></a></div>
+    </aside>
+  </div>
+  <dialog data-label="search">
+    <form method="dialog">
+      <input type="search" id="query" autocomplete="off" autofocus data-label="search" dir="auto">
+      <button data-label="close">×</button>
+    </form>
+    <div id="status" role="status"></div>
+    <div id="results"></div>
+  </dialog>
+</body>
+</html>

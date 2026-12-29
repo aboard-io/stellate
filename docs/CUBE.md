@@ -1036,7 +1036,7 @@ place (Status `lfoPos`) and the filter's (`filtPos`). Tested in tests/cube.test.
 
 - Every insert's three most musical settings are X, Y and Z. `M.FX_CUBE` (ui/model.js) gives each type three strings,
   `id rule [scale low high unit]`, with the engine's own scales and units. An SPL effect names its own:
-  `cube TIME step FEEDBACK decay TONE oct` ([echo.spl](../ui/spl/effects/delay/echo.spl)). Without the line, it is the
+  `cube TIME step FEEDBACK decay TONE oct` ([echo.spl](../tests/fixtures/spl-effects/echo.spl)). Without the line, it is the
   first three controls that are not switches.
 - Each axis has a read rule (`A.fxAxes`, ui/os/app/mix.js): `step` (each value its own place), `oct` (log of the
   quantity), `db` (log of the gain), `time` (log), `decay` (-log(1-f), said as the repeats it takes to die away),

@@ -1,6 +1,10 @@
 # The documents
 
-There are two sets. The manual is for a person who uses STELLATE. The engineering notes are for a person who works on it.
+Use the manual to make music, the SDK handbook to build an app and the engineering notes to work on Stellate itself.
+
+## SDK handbook
+
+Read the [architecture](KITS.md), try a [Studio Template](handbook/studio.md) or open the [SDK standard](handbook/standard.md). To search the complete set, run `npm ci`, `npm run docs:build` and `npm run docs:serve` from the checkout and open <http://127.0.0.1:4173/>. See [writing a guide](handbook/writing.md) and [translating a page](LANGUAGES.md#translate-the-sdk-handbook).
 
 ## The manual
 

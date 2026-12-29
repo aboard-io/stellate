@@ -157,7 +157,7 @@
    "name": "SDK Kits",
    "does": "Layered 16-Kit zero-build ESM SDK and Studio Templates",
    "uses": ["song", "engine", "presets", "design", "spl", "commands"],
-   "files": ["kits/**", "library/**", "docs/KITS.md", "tools/kits.mjs", "tests/kits.test.mjs", "tsconfig.kits.json"]
+   "files": ["kits/**", "library/**", "docs/KITS.md", "docs/handbook/**", "tools/handbook/**", "tools/kits.mjs", "tests/kits*.test.mjs", "tests/handbook*.test.mjs", "tests/handbook/**", "tests/kits-consumer.mts", "tsconfig.kits.json"]
   },
   "repo": {
    "kind": "shared",
