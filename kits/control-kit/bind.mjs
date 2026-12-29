@@ -1,9 +1,30 @@
 // Stellate 88 ControlKit — Command-bound control helper (works in browsers & minimal mock DOMs in Node).
 // Reads label, schema range/enum/type, refusal reasons (can), help hints, and modulation hooks
 // straight from a CommandKit (command-graph) engine.
+import { KitError, KitTypeError } from '../shared/errors.mjs';
+import { assertNonEmptyString, assertRecord } from '../shared/validate.mjs';
 
-/** Infer the UI control kind from a command-graph JSON Schema input descriptor. */
+/**
+ * @typedef {import('../command-kit/index.js').Engine} Engine
+ * @typedef {import('../command-kit/index.js').Json} Json
+ * @typedef {import('../command-kit/index.js').Ran} Ran
+ * @typedef {import('../command-kit/index.js').Schema} Schema
+ * @typedef {import('./bind.d.ts').ControlKind} ControlKind
+ * @typedef {import('./bind.d.ts').ControlMeta} ControlMeta
+ * @typedef {import('./bind.d.ts').ControlElement} ControlElement
+ * @typedef {import('./bind.d.ts').CommandArgs} CommandArgs
+ */
+
+/**
+ * Infer the UI control kind from a command-graph JSON Schema input descriptor.
+ * @param {{ readonly command?: { readonly input?: Schema } }} entry
+ * @param {string} [valueKey='value']
+ * @returns {ControlKind}
+ */
 export function inferControlKind(entry, valueKey = 'value') {
+  if (typeof valueKey !== 'string' || !valueKey) {
+    throw new KitTypeError('INVALID_TYPE', 'valueKey', 'valueKey must be a non-empty string.');
+  }
   const prop = entry?.command?.input?.properties?.[valueKey];
   if (!prop) return 'action';
   if (Array.isArray(prop.enum) && prop.enum.length) return 'choice';
@@ -13,8 +34,18 @@ export function inferControlKind(entry, valueKey = 'value') {
   return 'action';
 }
 
+/**
+ * @template {ControlElement} El
+ * @param {((tag: string) => El) | undefined} create
+ * @param {ControlKind} kind
+ * @param {string} label
+ * @param {Schema} prop
+ * @returns {El}
+ */
 function createControl(create, kind, label, prop) {
-  if (!create) throw new Error('bindControl requires either a browser DOM, opts.el, or opts.createElement');
+  if (!create) {
+    throw new KitError('UNSUPPORTED_ENV', 'opts.el', 'bindControl requires either a browser DOM, opts.el, or opts.createElement.');
+  }
   if (kind === 'toggle' || kind === 'action') {
     const button = create('button');
     button.setAttribute?.('type', 'button');
@@ -58,22 +89,39 @@ function createControl(create, kind, label, prop) {
 /**
  * Bind a DOM element (real browser element or lightweight mock implementing setAttribute/addEventListener)
  * to a CommandKit command. Automatically keeps value, aria-disabled, refusal tooltip, and undo in sync.
+ * @template {ControlElement} [El=HTMLElement]
+ * @param {Engine} graph
+ * @param {string} commandId
+ * @param {import('./bind.d.ts').BindControlOptions<El>} [opts={}]
+ * @returns {import('./bind.d.ts').BoundControl<El>}
  */
 export function bindControl(graph, commandId, opts = {}) {
-  const entry = graph?.registry?.commands?.get(commandId);
-  if (!entry) {
-    throw new Error(`bindControl: unknown command "${commandId}"`);
+  if (!graph || typeof graph !== 'object' || typeof graph.registry?.commands?.get !== 'function' || typeof graph.run !== 'function') {
+    throw new KitTypeError('INVALID_TYPE', 'graph', 'bindControl requires a CommandKit Engine.');
   }
-  const valueKey = opts.arg || 'value';
-  const baseArgs = opts.args || {};
-  const prop = entry.command?.input?.properties?.[valueKey] || {};
-  const kind = opts.kind || inferControlKind(entry, valueKey);
-  const label = opts.label || entry.command.label || entry.command.doc || commandId;
+  assertNonEmptyString(commandId, 'commandId', 'Command ID');
+  const safeOpts = opts === undefined ? {} : assertRecord(opts, 'opts', 'Bind options');
+
+  const entry = graph.registry.commands.get(commandId);
+  if (!entry) {
+    throw new KitError('UNKNOWN_VALUE', 'commandId', `bindControl: unknown command "${commandId}".`);
+  }
+  const cmdSpec = entry.command;
+  const valueKey = typeof safeOpts['arg'] === 'string' && safeOpts['arg'] ? safeOpts['arg'] : 'value';
+  const baseArgs = safeOpts['args'] !== undefined ? { ...assertRecord(safeOpts['args'], 'opts.args', 'Base args') } : {};
+  const prop = entry.command?.input?.properties?.[valueKey] ?? {};
+  const kind = /** @type {ControlKind} */ (safeOpts['kind'] ?? inferControlKind(entry, valueKey));
+  if (!['knob', 'choice', 'toggle', 'text', 'action'].includes(kind)) {
+    throw new KitTypeError('UNKNOWN_VALUE', 'opts.kind', `Unknown control kind "${String(kind)}".`);
+  }
+  const label = (typeof safeOpts['label'] === 'string' && safeOpts['label']) || entry.command.label || entry.command.doc || commandId;
   const min = prop.minimum;
   const max = prop.maximum;
   const choices = Array.isArray(prop.enum) ? [...prop.enum] : null;
-  const create = opts.createElement ?? globalThis.document?.createElement.bind(globalThis.document);
-  const el = opts.el ?? createControl(create, kind, label, prop);
+  const create = /** @type {((tag: string) => El) | undefined} */ (
+    safeOpts['createElement'] ?? (globalThis.document ? tag => /** @type {El} */ (/** @type {unknown} */ (globalThis.document.createElement(tag))) : undefined)
+  );
+  const el = /** @type {El} */ (safeOpts['el'] !== undefined ? safeOpts['el'] : createControl(create, kind, label, prop));
   const isCheckbox = kind === 'toggle' && el.type === 'checkbox';
   const event = kind === 'action' || (kind === 'toggle' && !isCheckbox) ? 'click' : 'change';
   el.setAttribute?.('data-command', commandId);
@@ -82,22 +130,27 @@ export function bindControl(graph, commandId, opts = {}) {
   if (min != null) el.setAttribute?.('aria-valuemin', String(min));
   if (max != null) el.setAttribute?.('aria-valuemax', String(max));
 
-  const readValue = () => (typeof opts.get === 'function' ? opts.get(graph.slices) : undefined);
+  const getFn = typeof safeOpts['get'] === 'function' ? /** @type {(slices: Engine['slices']) => unknown} */ (safeOpts['get']) : undefined;
+  const checkCanFn = typeof safeOpts['checkCan'] === 'function' ? /** @type {(g: Engine, id: string, a: CommandArgs) => true | string} */ (safeOpts['checkCan']) : undefined;
+  const readValue = () => (getFn ? getFn(graph.slices) : undefined);
 
+  /** @param {unknown} nextValue @returns {Ran} */
   const commit = nextValue => {
     const args = kind === 'action' ? { ...baseArgs } : { ...baseArgs, [valueKey]: nextValue };
-    const res = graph.run(commandId, args);
+    const res = graph.run(commandId, /** @type {Json} */ (args));
     update();
     return res;
   };
 
+  /** @type {ControlMeta} */
   let meta;
+  /** @returns {ControlMeta} */
   function update() {
     const val = readValue();
     let probeVal = val;
     if (kind === 'knob') {
       if (min != null && max != null && max > min) probeVal = val === max ? min : max;
-      else if (val !== undefined) probeVal = val === max ? val - 1 : val + 1;
+      else if (typeof val === 'number') probeVal = val === max ? val - 1 : val + 1;
       else probeVal = min ?? 0;
     } else if (kind === 'choice' && choices?.length) {
       probeVal = choices.find(c => c !== val) ?? choices[0];
@@ -107,54 +160,73 @@ export function bindControl(graph, commandId, opts = {}) {
       probeVal = prop.default ?? '';
     }
     const probeArgs = kind === 'action' ? { ...baseArgs } : { ...baseArgs, [valueKey]: probeVal };
-    const canCheck = opts.checkCan ? opts.checkCan(graph, commandId, probeArgs) : graph.can(commandId, probeArgs);
+    const canCheck = checkCanFn ? checkCanFn(graph, commandId, probeArgs) : graph.can(commandId, /** @type {Json} */ (probeArgs));
     const enabled = canCheck === true;
     const reason = enabled ? '' : String(canCheck);
 
     if ('disabled' in el) el.disabled = !enabled;
     el.setAttribute?.('aria-disabled', enabled ? 'false' : 'true');
-    el.setAttribute?.('title', enabled ? (entry.command.doc || label) : reason);
+    el.setAttribute?.('title', enabled ? (cmdSpec.doc || label) : reason);
     if (val !== undefined) {
       if (kind === 'knob') el.setAttribute?.('aria-valuenow', String(val));
       if (isCheckbox) el.checked = Boolean(val);
       else if (kind === 'toggle') el.setAttribute?.('aria-pressed', String(Boolean(val)));
-      else if (!opts.el && kind === 'choice' && choices) el.selectedIndex = choices.indexOf(val);
-      else if ('value' in el) el.value = val;
+      else if (!safeOpts['el'] && kind === 'choice' && choices) el.selectedIndex = choices.indexOf(/** @type {Json} */ (val));
+      else if ('value' in el) el.value = /** @type {string | number} */ (val);
     }
-    meta = { kind, label, value: val, enabled, reason, min, max, choices };
+    meta = {
+      kind,
+      label,
+      value: val,
+      enabled,
+      reason,
+      ...(min !== undefined ? { min } : {}),
+      ...(max !== undefined ? { max } : {}),
+      choices: choices ? [...choices] : null,
+    };
     return meta;
   }
 
+  /** @param {unknown} ev */
   const onInput = ev => {
     if (!meta.enabled) return;
-    const raw = ev?.target?.value ?? ev?.value;
+    const evt = /** @type {{ target?: { value?: unknown }; value?: unknown } | null} */ (
+      typeof ev === 'object' && ev !== null ? ev : null
+    );
+    const raw = evt?.target?.value ?? evt?.value;
     if (kind === 'knob') commit(Number(raw));
-    else if (kind === 'toggle') commit(isCheckbox ? el.checked : !readValue());
+    else if (kind === 'toggle') commit(isCheckbox ? Boolean(el.checked) : !readValue());
     else if (kind === 'choice' && choices) {
-      const index = !opts.el && el.selectedIndex != null
+      const index = !safeOpts['el'] && el.selectedIndex != null
         ? el.selectedIndex
-        : choices.findIndex(value => String(value) === raw);
+        : choices.findIndex(value => String(value) === String(raw));
       if (index >= 0) commit(choices[index]);
     } else if (kind === 'action') commit(undefined);
     else commit(raw);
   };
-  update();
+  meta = update();
   el.addEventListener?.(event, onInput);
 
-  const unsub = graph.heard?.(() => update());
+  const unsub = graph.heard?.(() => { update(); });
+  const onModulateFn = typeof safeOpts['onModulate'] === 'function'
+    ? /** @type {(id: string, args: CommandArgs) => unknown} */ (safeOpts['onModulate'])
+    : null;
+  const onHelpFn = typeof safeOpts['onHelp'] === 'function'
+    ? /** @type {(id: string, args: CommandArgs) => unknown} */ (safeOpts['onHelp'])
+    : null;
 
   return {
     el,
     kind,
     label,
-    min,
-    max,
-    choices,
-    get meta() { return meta; },
+    ...(min !== undefined ? { min } : {}),
+    ...(max !== undefined ? { max } : {}),
+    choices: choices ? [...choices] : null,
+    get meta() { return { ...meta, choices: meta.choices ? [...meta.choices] : null }; },
     set: commit,
     update,
-    onModulate: typeof opts.onModulate === 'function' ? () => opts.onModulate(commandId, baseArgs) : null,
-    onHelp: typeof opts.onHelp === 'function' ? () => opts.onHelp(commandId, baseArgs) : null,
+    onModulate: onModulateFn ? () => onModulateFn(commandId, { ...baseArgs }) : null,
+    onHelp: onHelpFn ? () => onHelpFn(commandId, { ...baseArgs }) : null,
     destroy() {
       el.removeEventListener?.(event, onInput);
       unsub?.();

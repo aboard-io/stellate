@@ -7,6 +7,11 @@
 (function (root) {
 'use strict';
 
+/**
+ * @param {number} v
+ * @param {number} lo
+ * @param {number} hi
+ */
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const IDLE_MS = 4500;
 const HUD_DEPTH = 48; // cm in front of the camera for foreground 3D plates & case
@@ -23,6 +28,11 @@ const ICONS = {
  * Pure desk plate placement beside its thing so it never covers its own thing
  * whenever room exists on either side (preferring the left wall side).
  * Returns `{ x, y, side, panPx }`.
+ * @param {HudScreenBox} thingBox
+ * @param {number} plateW
+ * @param {number} plateH
+ * @param {HudViewport} vp
+ * @param {number} [existingCount]
  */
 function placePlate(thingBox, plateW, plateH, vp, existingCount = 0) {
   const margin = 18;
@@ -56,12 +66,18 @@ function placePlate(thingBox, plateW, plateH, vp, existingCount = 0) {
   return { x: Math.round(x), y, side, panPx: Math.round(panPx) };
 }
 
-/** Check whether any two 3D screen-space HUD boxes intersect in both screen XY and depth Z. */
+/**
+ * Check whether any two 3D screen-space HUD boxes intersect in both screen XY and depth Z.
+ * @param {readonly HudActiveBox[]} boxes
+ * @returns {Array<[string, string]>}
+ */
 function checkOverlap3d(boxes) {
+  /** @type {Array<[string, string]>} */
   const hits = [];
   for (let i = 0; i < boxes.length; ++i) {
     for (let j = i + 1; j < boxes.length; ++j) {
       const a = boxes[i], b = boxes[j];
+      if (!a || !b) continue;
       const ox = a.x < b.x + b.w - 0.5 && a.x + a.w > b.x + 0.5;
       const oy = a.y < b.y + b.h - 0.5 && a.y + a.h > b.y + 0.5;
       const oz = a.z0 < b.z1 && a.z1 > b.z0;
@@ -71,7 +87,11 @@ function checkOverlap3d(boxes) {
   return hits;
 }
 
-/** Safe screen area clear of the top bar, throw belt, and bottom hint/status line. */
+/**
+ * Safe screen area clear of the top bar, throw belt, and bottom hint/status line.
+ * @param {HudViewport | null | undefined} vp
+ * @param {boolean} [forPlacement]
+ */
 function safeAreaFor(vp, forPlacement = false) {
   const vw = Math.max(320, vp?.w || 1440), vh = Math.max(320, vp?.h || 900);
   const phone = vw < 700 || vh < 540;
@@ -81,7 +101,12 @@ function safeAreaFor(vp, forPlacement = false) {
   return { left: 68, top: 60, right: vw - 20, bottom: vh - 56 };
 }
 
-/** Exact 3D ray segment `E -> P` (t in (0.01, 0.98)) vs an extruded solid flat `{ p, r, lo, hi, x, y, far }`. */
+/**
+ * Exact 3D ray segment `E -> P` (t in (0.01, 0.98)) vs an extruded solid flat `{ p, r, lo, hi, x, y, far }`.
+ * @param {HudVec3} E
+ * @param {HudVec3} P
+ * @param {TableFlat} f
+ */
 function rayHitsFlat(E, P, f) {
   const dx = P[0] - E[0], dy = P[1] - E[1], dz = P[2] - E[2];
   let t0 = 0.01, t1 = 0.98;
@@ -106,7 +131,8 @@ function rayHitsFlat(E, P, f) {
     return (ax + sx * u0 - cx) ** 2 + (az + sz * u0 - cz) ** 2 <= (f.r + 0.25) ** 2;
   }
   if (pts.length === 2) {
-    const [p0, p1] = pts;
+    const p0 = pts[0], p1 = pts[1];
+    if (!p0 || !p1) return false;
     const ex = p1[0] - p0[0], ez = p1[1] - p0[1], el2 = ex * ex + ez * ez || 1;
     const r2 = (f.r + 0.25) ** 2;
     for (let i = 0; i <= 4; ++i) {
@@ -120,6 +146,7 @@ function rayHitsFlat(E, P, f) {
   let u0 = 0, u1 = 1;
   for (let i = 0; i < pts.length; ++i) {
     const a = pts[i], b = pts[(i + 1) % pts.length];
+    if (!a || !b) continue;
     const ex = b[0] - a[0], ez = b[1] - a[1];
     const el = Math.hypot(ex, ez);
     if (el < 1e-6) continue;
@@ -145,10 +172,16 @@ function rayHitsFlat(E, P, f) {
  * - casts rays from eye to 9 points of the body (4 top corners, 4 mid corners, middle)
  *   against all existing standing bodies (`flatsList`)
  * - checks safe area (clear of top bar, throw belt, bottom hint) and screen size (`shortSide`).
+ * @type {readonly [number, number, number]}
  */
 const SYNTH_HORN = [34, 26, 48];
 
-/** Default local `[x, y, turn]` offset of a synth's loudspeaker (`side = +1` right, `-1` left). */
+/**
+ * Default local `[x, y, turn]` offset of a synth's loudspeaker (`side = +1` right, `-1` left).
+ * @param {readonly [number, number, number]} box
+ * @param {number} [side]
+ * @returns {HudSynthHorn}
+ */
 function defaultSynthHorn(box, side = 1) {
   const s = side < 0 ? -1 : 1;
   // Leave sight of the rear corner when looking across a deep case.
@@ -160,21 +193,37 @@ function defaultSynthHorn(box, side = 1) {
   ];
 }
 
-/** Combined tabletop solids for a synth case + its loudspeaker (`horn`). */
+/**
+ * Combined tabletop solids for a synth case + its loudspeaker (`horn`).
+ * @param {readonly [number, number, number]} box
+ * @param {HudSynthHorn | null} horn
+ * @returns {TableSolidSpec[]}
+ */
 function synthSolids(box, horn) {
   const h = horn || defaultSynthHorn(box, 1);
   const T = root.S88Tabletop; // (down to the floor: a new one does not stand astride what is there)
   return [['box', 0, 0, 0, box[0], Math.max(box[1], T.frame(box).foot), T.lift(box) + box[2]], ['box', h[0], h[1], 0, SYNTH_HORN[0], SYNTH_HORN[1], T.TRAY + SYNTH_HORN[2], h[2] || 0]];
 }
 
-/** Turn angle in degrees `[0..359]` so a synth's local `+Z` front faces the camera eye `[ex, eh, ez]`. */
+/**
+ * Turn angle in degrees `[0..359]` so a synth's local `+Z` front faces the camera eye `[ex, eh, ez]`.
+ * @param {number} x
+ * @param {number} y
+ * @param {HudVec3 | null | undefined} eye
+ */
 function facingTurnToEye(x, y, eye) {
   if (!eye) return 0;
   const a = Math.atan2(-(eye[0] - x), eye[2] - y);
   return Math.round(((a * 180 / Math.PI) % 360 + 360) % 360) % 360;
 }
 
-/** Angular error in degrees `[0..180]` between a thing's `+Z` front at `turnDeg` and the vector to `eye`. */
+/**
+ * Angular error in degrees `[0..180]` between a thing's `+Z` front at `turnDeg` and the vector to `eye`.
+ * @param {number} x
+ * @param {number} y
+ * @param {number} turnDeg
+ * @param {HudVec3 | null | undefined} eye
+ */
 function facingErrorDeg(x, y, turnDeg, eye) {
   if (!eye) return 0;
   const dx = eye[0] - x, dz = eye[2] - y;
@@ -194,6 +243,17 @@ function facingErrorDeg(x, y, turnDeg, eye) {
  * - when `hornOpt` is provided (synth loudspeaker), checks that the horn never blocks the case
  *   (`hornClear`) AND projects BOTH case and horn inside the safe area (`inSafe`)
  * - checks screen size (`shortSide >= 60 px` on phone, `>= 40 px` on desk).
+ * @param {number} x
+ * @param {number} y
+ * @param {readonly [number, number, number]} box
+ * @param {TapeRoomInstance | null | undefined} room
+ * @param {readonly TableFlat[]} flatsList
+ * @param {HudViewport | null | undefined} vp
+ * @param {TapeRoomView | null} [viewOpt]
+ * @param {boolean} [forPlacement]
+ * @param {number} [turnDeg]
+ * @param {HudSynthHorn | null} [hornOpt]
+ * @returns {HudSpotVisibility}
  */
 function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlacement = false, turnDeg = 0, hornOpt = null) {
   const vw = Math.max(320, vp?.w || 1440), vh = Math.max(320, vp?.h || 900);
@@ -204,12 +264,19 @@ function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlace
   const hx = bw * 0.44, hz = bd * 0.44;
   const rad = (turnDeg || 0) * Math.PI / 180;
   const ct = Math.cos(rad), st = Math.sin(rad);
+  /**
+   * @param {number} lx
+   * @param {number} lz
+   * @returns {[number, number]}
+   */
   const rot = (lx, lz) => [x + lx * ct - lz * st, y + lx * st + lz * ct];
   const liftY = (forPlacement ? 4.7 : 0) + (hornOpt ? root.S88Tabletop.lift(box) : 0), hornY = (forPlacement ? 4.7 : 0) + root.S88Tabletop.TRAY;
   const hMid = bh * 0.52 + liftY, hTop = Math.max(hMid + 1, bh * 0.92 + liftY);
 
   // 21-point body ray grid (5x3 mid + 3x2 top) so thin vertical occluders like a piano leg cannot slip between corners
+  /** @type {TableVec3[]} */
   const samplePts = [];
+  /** @type {number[]} */
   const centerIdx = [];
   for (const fx of [-1, -0.46, 0, 0.46, 1]) {
     for (const fz of [-1, 0, 1]) {
@@ -225,7 +292,8 @@ function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlace
       samplePts.push([px, hTop, pz]);
     }
   }
-  const caseCorners2d = [[-bw * 0.48, -bd * 0.48], [bw * 0.48, -bd * 0.48], [-bw * 0.48, bd * 0.48], [bw * 0.48, bd * 0.48]].map(([lx, lz]) => rot(lx, lz));
+  /** @type {Array<[number, number]>} */
+  const caseCorners2d = (/** @type {Array<[number, number]>} */ ([[-bw * 0.48, -bd * 0.48], [bw * 0.48, -bd * 0.48], [-bw * 0.48, bd * 0.48], [bw * 0.48, bd * 0.48]])).map(([lx, lz]) => rot(lx, lz));
 
   if (!room?.projectAt || !room?.eyeAt || (!viewOpt && !room?.state?.vp)) {
     return { openFrac: 1, midBlocked: false, hornClear: true, inSafe: true, shortSide: Math.max(minShort, 80), facingDeg: 0, ok: true, box: null, caseBox: null };
@@ -234,7 +302,9 @@ function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlace
   const facingDeg = facingErrorDeg(x, y, turnDeg, eye);
 
   // Build synth loudspeaker flat & 3D corners when carrying/placing a synth
+  /** @type {TableFlat[] | null} */
   let hornFlats = null;
+  /** @type {TableVec3[]} */
   const hornPts = [];
   if (hornOpt) {
     const Solid = root.S88TableSolid;
@@ -264,6 +334,7 @@ function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlace
 
   for (let idx = 0; idx < samplePts.length; ++idx) {
     const pt = samplePts[idx];
+    if (!pt) continue;
     const sc = room.projectAt(pt, viewOpt);
     if (!sc || sc[2] <= 5) { allInFront = false; continue; }
     if (sc[0] < cMinX) cMinX = sc[0];
@@ -273,13 +344,15 @@ function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlace
     let blockedByHorn = false;
     if (hornFlats) {
       for (let i = 0; i < hornFlats.length; ++i) {
-        if (rayHitsFlat(eye, pt, hornFlats[i])) { blockedByHorn = true; break; }
+        const hf = hornFlats[i];
+        if (hf && rayHitsFlat(eye, pt, hf)) { blockedByHorn = true; break; }
       }
     }
     if (blockedByHorn) { hornBlocks++; continue; }
     let blocked = false;
     for (let i = 0; i < flatsList.length; ++i) {
-      if (rayHitsFlat(eye, pt, flatsList[i])) { blocked = true; break; }
+      const fl = flatsList[i];
+      if (fl && rayHitsFlat(eye, pt, fl)) { blocked = true; break; }
     }
     if (!blocked) openCount++;
     else if (centerSet.has(idx)) centerHits++;
@@ -324,13 +397,16 @@ function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlace
     const bandT = cMinY + caseH * 0.14, bandB = cMaxY - caseH * 0.14;
     for (let i = 0; i < flatsList.length; ++i) {
       const f = flatsList[i];
+      if (!f) continue;
       // Only flats strictly closer to the eye than the case's centre can stand in front of it
       const fDist = Math.hypot(f.x - eye[0], (f.lo + f.hi) * 0.5 - eye[1], f.y - eye[2]) - f.far;
       if (fDist >= caseCenterDist - 4) continue;
       let fMinX = Infinity, fMaxX = -Infinity, fMinY = Infinity, fMaxY = -Infinity;
+      /** @type {readonly TableVec2[]} */
       const pts = f.p && f.p.length ? f.p : [[f.x, f.y]];
       const padR = f.r || 0;
       for (const [fx, fz] of pts) {
+        /** @type {Array<[number, number]>} */
         const offs = padR > 0.2 ? [[-padR, 0], [padR, 0], [0, -padR], [0, padR]] : [[0, 0]];
         for (const [ox, oz] of offs) {
           for (const fy of [f.lo, f.hi]) {
@@ -386,28 +462,52 @@ function spotVisibility(x, y, box, room, flatsList, vp, viewOpt = null, forPlace
  * - short side >= 60 px on phone (>= 40 px on desk).
  * When `opts.allowCamera` is true and no spot passes in the current view, steps the camera
  * gently back/around (clamped inside the room) and returns `{ x, y, turn, horn, view, vis }`.
+ * @param {string} kindId
+ * @param {string} synthFace
+ * @param {HudVec2 | null | undefined} wantXY
+ * @param {TapeRoomInstance | null | undefined} room
+ * @param {TableState | null | undefined} tableState
+ * @param {S88TabletopApi | null | undefined} T
+ * @param {HudViewport | null | undefined} vp
+ * @param {HudFindSpotOpts} [opts]
+ * @returns {HudSeenSpotResult}
  */
 function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts = {}) {
   const Solid = root.S88TableSolid;
   const isSynth = Boolean(synthFace) || kindId === 'synth';
   const k = T?.kind?.(kindId);
-  const box = kindId === 'desk' ? T.sizeOf({ kind:kindId }) :
+  /** @type {TableVec3} */
+  const box = (kindId === 'desk' && T) ? T.sizeOf({ kind:kindId }) :
     (synthFace && T?.stands?.faceSize ? T.stands.faceSize(synthFace) : null) || k?.size || [24, 24, 24];
+  /** @type {Array<HudSynthHorn | null>} */
   const hornOptions = isSynth
     ? (opts.horn ? [opts.horn] : [defaultSynthHorn(box, 1), defaultSynthHorn(box, -1)])
     : [null];
-  const solidsFor = horn => kindId === 'desk' ? T.solidsOf({ kind:kindId }) :
+  /** @param {HudSynthHorn | null} horn @returns {TableSolidSpec[]} */
+  const solidsFor = horn => (kindId === 'desk' && T) ? T.solidsOf({ kind:kindId }) :
     (isSynth ? synthSolids(box, horn) : (k?.solids || [['box', 0, 0, 0, box[0], box[1], box[2]]]));
   const turnsNonSynth = Math.abs(box[0] - box[1]) > 20 ? [0, 90] : [0];
   const halfX0 = box[0] * 0.52, halfY0 = box[1] * 0.52;
   const roomW = tableState?.room?.w, roomD = tableState?.room?.d;
   const studioHall = room?.state?.studio?.room?.();
 
-  // Compute exact world-space [minX, maxX, minY, maxY] extent of a body (case + optional horn) at `turnDeg`
+  /**
+   * Compute exact world-space [minX, maxX, minY, maxY] extent of a body (case + optional horn) at `turnDeg`
+   * @param {number} turnDeg
+   * @param {HudSynthHorn | null} horn
+   * @returns {[number, number, number, number]}
+   */
   const extentsAt = (turnDeg, horn) => {
     const rad = (turnDeg || 0) * Math.PI / 180;
     const c = Math.cos(rad), s = Math.sin(rad);
     let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+    /**
+     * @param {number} bx
+     * @param {number} by
+     * @param {number} w
+     * @param {number} d
+     * @param {number} [bt]
+     */
     const addBox = (bx, by, w, d, bt = 0) => {
       const br = (bt || 0) * Math.PI / 180, bc = Math.cos(br), bs = Math.sin(br);
       for (const sx of [-w * 0.52, w * 0.52]) {
@@ -424,6 +524,11 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
     return [x0, x1, y0, y1];
   };
 
+  /**
+   * @param {number} turnDeg
+   * @param {HudSynthHorn | null} horn
+   * @returns {[number, number, number, number]}
+   */
   const limitOf = (turnDeg, horn) => {
     const [ex0, ex1, ey0, ey1] = extentsAt(turnDeg, horn);
     if (roomW && roomD) {
@@ -439,7 +544,8 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
     }
     return [340, 340, -340, -340];
   };
-  const [maxX0, maxY0, minX0, minY0] = limitOf(0, hornOptions[0]);
+  const horn0 = hornOptions[0] ?? null;
+  const [maxX0, maxY0, minX0, minY0] = limitOf(0, horn0);
   const others = (tableState && T?.bodies) ? T.bodies(tableState) : [];
   const flatsList = Solid?.flats ? others.flatMap(b => Solid.flats(b)) : [];
   const vw = Math.max(320, vp?.w || 1440), vh = Math.max(320, vp?.h || 900);
@@ -447,11 +553,24 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
   const safeCx = (safe.left + safe.right) * 0.5, safeCy = (safe.top + safe.bottom) * 0.5;
   const hasCam = Boolean(room?.projectAt && room?.eyeAt && room?.state?.vp);
 
-  const inWalls = (x, y, turn = 0, horn = hornOptions[0]) => {
+  /**
+   * @param {number} x
+   * @param {number} y
+   * @param {number} [turn]
+   * @param {HudSynthHorn | null} [horn]
+   */
+  const inWalls = (x, y, turn = 0, horn = horn0) => {
     const [x1, y1, x0, y0] = limitOf(turn, horn);
     return x >= x0 && x <= x1 && y >= y0 && y <= y1;
   };
-  const isClear = (x, y, turn = 0, horn = hornOptions[0], wallCheck = true) => {
+  /**
+   * @param {number} x
+   * @param {number} y
+   * @param {number} [turn]
+   * @param {HudSynthHorn | null} [horn]
+   * @param {boolean} [wallCheck]
+   */
+  const isClear = (x, y, turn = 0, horn = horn0, wallCheck = true) => {
     if (wallCheck && !inWalls(x, y, turn, horn)) return false;
     if (!Solid?.clear || !others.length) return true;
     return Solid.clear({ id: 'place', x, y, turn, solids: solidsFor(horn) }, others, 0.5);
@@ -461,10 +580,11 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
   let sy = clamp(wantXY?.[1] ?? 0, minY0, maxY0);
 
   // Fast path without a camera (unit tests without WebGL view)
-  if (!hasCam) {
-    const h0 = hornOptions[0];
+  if (!hasCam || !room) {
+    const h0 = horn0;
     const t0 = opts.fixedTurn ?? 0;
     if (isClear(sx, sy, t0, h0)) return { x: Math.round(sx), y: Math.round(sy), turn: t0, horn: h0, view: null, vis: { openFrac: 1, midBlocked: false, hornClear: true, inSafe: true, shortSide: 80, facingDeg: 0, ok: true } };
+    /** @type {[number, number] | null} */
     let nearSpot = null;
     if (Solid?.near && others.length) {
       const [nx, ny] = Solid.near({ id: 'place', x: sx, y: sy, turn: t0, solids: solidsFor(h0) }, others);
@@ -485,11 +605,20 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
     return { x: fb[0], y: fb[1], turn: t0, horn: h0, view: null, vis: { openFrac: 1, midBlocked: false, hornClear: true, inSafe: true, shortSide: 80, facingDeg: 0, ok: true } };
   }
 
-  // Search clear candidates under a specific camera view `v`
+  /**
+   * Search clear candidates under a specific camera view `v`
+   * @param {TapeRoomView} v
+   * @param {boolean} [strictWant]
+   */
   const searchInView = (v, strictWant = false) => {
-    const eye = room.eyeAt(v);
+    const eye = room.eyeAt?.(v);
+    /** @type {Array<[number, number, number, HudSynthHorn | null, number]>} */
     const cands = [];
     const seenKey = new Set();
+    /**
+     * @param {number} x
+     * @param {number} y
+     */
     const pushCand = (x, y) => {
       const rx = Math.round(x), ry = Math.round(y);
       const tryTurns = isSynth
@@ -497,7 +626,7 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
         : (strictWant ? [opts.fixedTurn ?? 0] : turnsNonSynth);
       for (const tn of tryTurns) {
         for (let hi = 0; hi < hornOptions.length; ++hi) {
-          const horn = hornOptions[hi];
+          const horn = hornOptions[hi] ?? null;
           const key = (rx >> 2) + ',' + (ry >> 2) + ',' + tn + ',' + hi;
           if (seenKey.has(key)) continue;
           seenKey.add(key);
@@ -552,7 +681,10 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
       }
     }
 
+    /** @typedef {{ x: number; y: number; turn: number; horn: HudSynthHorn | null; vis: HudSpotVisibility; score: number }} ScoredSpot */
+    /** @type {ScoredSpot | null} */
     let bestOk = null;
+    /** @type {ScoredSpot | null} */
     let bestAny = null;
     for (const [cx, cy, tn, horn, hi] of cands) {
       const vis = spotVisibility(cx, cy, box, room, flatsList, vp, v, true, tn, horn);
@@ -598,7 +730,17 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
     const dIdeal = clamp(Math.max(dNeedV, dNeedHMin), 95, 1100);
 
     // 1. Gently step the camera back (keeping room walls respected) until a seen free spot appears
-    let bestCamFallback = null;
+    const camFallback = {
+      pick: /** @type {(HudSeenSpotResult & { score: number }) | null} */ (null),
+    };
+    /**
+     * @param {number} x
+     * @param {number} y
+     * @param {number} tn
+     * @param {HudSynthHorn | null} horn
+     * @param {TapeRoomView} v
+     * @param {HudSpotVisibility} vis
+     */
     const considerFallback = (x, y, tn, horn, v, vis) => {
       const overflow = vis.box
         ? Math.max(0, safe.left - vis.box.minX) + Math.max(0, vis.box.maxX - safe.right)
@@ -609,11 +751,12 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
         + (vis.hornClear ? 600 : 0)
         + (vis.shortSide >= minPx ? 400 : vis.shortSide * 4)
         - overflow * 2 - facePenalty;
-      if (!bestCamFallback || sc > bestCamFallback.score) {
-        bestCamFallback = { x, y, turn: tn, horn, view: v, vis, score: sc };
+      if (!camFallback.pick || sc > camFallback.pick.score) {
+        camFallback.pick = { x, y, turn: tn, horn, view: v, vis, score: sc };
       }
     };
     const pullScales = [1.22, 1.55, 2.0, 2.65, 3.6, 5.0];
+    /** @type {[number, number, number, number]} */
     const extraBase = [sx - totalW * 0.6 - 20, sy - halfY0 - 20, sx + totalW * 0.6 + 20, sy + halfY0 + 20];
     for (const mult of pullScales) {
       const vTry = room.clampView({ ...baseV, d: Math.max(baseV.d * mult, dIdeal * (mult * 0.7)), pitch: Math.max(baseV.pitch, 0.44) }, extraBase);
@@ -630,8 +773,13 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
     if (isSynth) {
       // For synths: test spots across the floor, orienting the synth to FACE each candidate camera
       // and centring the camera on the combined (case + horn) midpoint so neither runs past screen edges!
+      /** @type {Array<[number, number]>} */
       const rawSpots = [];
       const seenSpot = new Set();
+      /**
+       * @param {number} cx
+       * @param {number} cy
+       */
       const addSpot = (cx, cy) => {
         const rx = Math.round(cx), ry = Math.round(cy);
         const k = (rx >> 3) + ',' + (ry >> 3);
@@ -655,14 +803,15 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
             for (const dTry of dList) {
               // Estimate camera eye first, orient synth directly toward it, then centre view on combined case+horn midpoint!
               const probeV = room.clampView({ x: cx, y: cy, h: 0, d: dTry, yaw, pitch }, [cx - totalW, cy - totalW, cx + totalW, cy + totalW]);
-              const tn = opts.fixedTurn != null ? opts.fixedTurn : facingTurnToEye(cx, cy, room.eyeAt(probeV));
+              const tn = opts.fixedTurn != null ? opts.fixedTurn : facingTurnToEye(cx, cy, room.eyeAt?.(probeV));
               for (const horn of hornOptions) {
                 if (!isClear(cx, cy, tn, horn)) continue;
                 const [ex0, ex1, ey0, ey1] = extentsAt(tn, horn);
                 const midX = cx + (ex0 + ex1) * 0.5, midY = cy + (ey0 + ey1) * 0.5;
+                /** @type {[number, number, number, number]} */
                 const extra = [cx + ex0 - 20, cy + ey0 - 20, cx + ex1 + 20, cy + ey1 + 20];
                 const vTry = room.clampView({ x: midX, y: midY, h: 0, d: dTry, yaw, pitch }, extra);
-                const finalTurn = opts.fixedTurn != null ? opts.fixedTurn : facingTurnToEye(cx, cy, room.eyeAt(vTry));
+                const finalTurn = opts.fixedTurn != null ? opts.fixedTurn : facingTurnToEye(cx, cy, room.eyeAt?.(vTry));
                 const useTurn = isClear(cx, cy, finalTurn, horn) ? finalTurn : tn;
                 const vis = spotVisibility(cx, cy, box, room, flatsList, vp, vTry, true, useTurn, horn);
                 if (vis.ok && vis.shortSide >= minPx && (opts.fixedTurn != null || vis.facingDeg <= 35)) {
@@ -676,8 +825,13 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
       }
     } else {
       const perTurn = turnsNonSynth.map(tn => {
+        /** @type {Array<[number, number, number]>} */
         const list = [];
         const seenSeed = new Set();
+        /**
+         * @param {number} cx
+         * @param {number} cy
+         */
         const add = (cx, cy) => {
           const rx = Math.round(cx), ry = Math.round(cy);
           const k = (rx >> 3) + ',' + (ry >> 3);
@@ -703,14 +857,19 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
         }
         return list;
       });
+      /** @type {Array<[number, number, number]>} */
       const seedList = [];
       const maxLen = Math.max(...perTurn.map(l => l.length));
       for (let i = 0; i < maxLen && seedList.length < 48; ++i) {
-        for (const l of perTurn) if (i < l.length) seedList.push(l[i]);
+        for (const l of perTurn) {
+          const entry = l[i];
+          if (entry) seedList.push(entry);
+        }
       }
       for (const pitch of pitchList) {
         for (const [cx, cy, tn] of seedList) {
           const [ex0, ex1, ey0, ey1] = extentsAt(tn, null);
+          /** @type {[number, number, number, number]} */
           const extra = [cx + ex0 - 20, cy + ey0 - 20, cx + ex1 + 20, cy + ey1 + 20];
           const longAlongX = (tn % 180 === 0) ? (box[0] >= box[1]) : (box[1] > box[0]);
           const axisYaws = longAlongX
@@ -731,14 +890,15 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
         }
       }
     }
-    if (bestCamFallback) {
-      return { x: bestCamFallback.x, y: bestCamFallback.y, turn: bestCamFallback.turn, horn: bestCamFallback.horn, view: bestCamFallback.view, vis: bestCamFallback.vis };
+    if (camFallback.pick) {
+      return { x: camFallback.pick.x, y: camFallback.pick.y, turn: camFallback.pick.turn, horn: camFallback.pick.horn, view: camFallback.pick.view, vis: camFallback.pick.vis };
     }
   }
 
   // Fallback: best clear spot found
-  if (first.bestAny) return { x: first.bestAny.x, y: first.bestAny.y, turn: first.bestAny.turn || 0, horn: first.bestAny.horn || hornOptions[0], view: null, vis: first.bestAny.vis };
-  const h0 = hornOptions[0];
+  if (first.bestAny) return { x: first.bestAny.x, y: first.bestAny.y, turn: first.bestAny.turn || 0, horn: first.bestAny.horn || horn0, view: null, vis: first.bestAny.vis };
+  const h0 = horn0;
+  /** @type {[number, number]} */
   let nearSpot = [Math.round(sx), Math.round(sy)];
   if (Solid?.near && others.length) {
     const [nx, ny] = Solid.near({ id: 'place', x: sx, y: sy, turn: 0, solids: solidsFor(h0) }, others);
@@ -747,30 +907,53 @@ function findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts =
   return { x: nearSpot[0], y: nearSpot[1], turn: 0, horn: h0, view: null, vis: spotVisibility(nearSpot[0], nearSpot[1], box, room, flatsList, vp, baseV, true, 0, h0) };
 }
 
-/** Convenience wrapper returning `[x, y]` for free-spot callers. */
+/**
+ * Convenience wrapper returning `[x, y]` for free-spot callers.
+ * @param {string} kindId
+ * @param {string} synthFace
+ * @param {HudVec2 | null | undefined} wantXY
+ * @param {TapeRoomInstance | null | undefined} room
+ * @param {TableState | null | undefined} tableState
+ * @param {S88TabletopApi | null | undefined} T
+ * @param {HudViewport | null | undefined} vp
+ * @param {HudFindSpotOpts} [opts]
+ * @returns {[number, number]}
+ */
 function findFreeSpot(kindId, synthFace, wantXY, room, tableState, T, vp, opts = {}) {
   const res = findSeenSpot(kindId, synthFace, wantXY, room, tableState, T, vp, { allowCamera: false, strictWant: true, ...opts });
   return [res.x, res.y];
 }
 
-/** Short placement prompt (<= 5 words), different for touch and mouse. */
+/**
+ * Short placement prompt (<= 5 words), different for touch and mouse.
+ * @param {boolean} touch
+ */
 function placePrompt(touch) {
   return touch ? 'Drag, tap Set down' : 'Click to set down';
 }
 
-/** Case-material palette for the two placement buttons (satin brass & matte dark enamel/felt, >= 4.5:1 even at peak glare, no red). */
+/**
+ * Case-material palette for the two placement buttons (satin brass & matte dark enamel/felt, >= 4.5:1 even at peak glare, no red).
+ * @type {Record<'set' | 'cancel', HudPlaceBtnStyle>}
+ */
 const PLACE_BTN_STYLE = {
   set: { mat: 'brass', albedo: [0.78, 0.60, 0.28], ink: '#141518', label: 'Set down' },
   cancel: { mat: 'damperFelt', albedo: [0.004, 0.0045, 0.0055], ink: '#f6f2e8', label: 'Put back' },
 };
 
-/** Screen rects for the two small 3D placement buttons (Set down & Put back). */
+/**
+ * Screen rects for the two small 3D placement buttons (Set down & Put back).
+ * @param {{ x: number; y: number }} p
+ * @param {TapeRoomInstance | null | undefined} room
+ * @param {HudViewport | null | undefined} vp
+ * @returns {HudPlaceButton[]}
+ */
 function placeButtonsLayout(p, room, vp) {
   const vw = Math.max(320, vp?.w || 1440), vh = Math.max(320, vp?.h || 900);
   const pt = (room?.at && room?.state?.vp) ? room.at([p.x, 0, p.y]) : [vw * 0.5, vh * 0.52, 100];
   const bw = 96, bh = 44, gap = 10, total = bw * 2 + gap;
-  const cx = clamp(pt && pt[2] > 5 ? pt[0] : vw * 0.5, total * 0.5 + 12, vw - total * 0.5 - 12);
-  const by = clamp((pt && pt[2] > 5 ? pt[1] : vh * 0.52) + 46, 72, vh - bh - 18);
+  const cx = clamp(pt && (pt[2] ?? 0) > 5 ? (pt[0] ?? vw * 0.5) : vw * 0.5, total * 0.5 + 12, vw - total * 0.5 - 12);
+  const by = clamp((pt && (pt[2] ?? 0) > 5 ? (pt[1] ?? vh * 0.52) : vh * 0.52) + 46, 72, vh - bh - 18);
   const x0 = Math.round(cx - total * 0.5);
   const y0 = Math.round(by);
   return [
@@ -779,8 +962,23 @@ function placeButtonsLayout(p, room, vp) {
   ];
 }
 
-/** Create the 3D HUD bound to a room, stand, stage element, and command runner. */
-function make(o) {
+/**
+ * Type guard narrowing generic make options to HudMakeOptions.
+ * @param {HudMakeOptions | Record<string, unknown>} raw
+ * @returns {raw is HudMakeOptions}
+ */
+function isHudMakeOptions(raw) {
+  return Boolean(raw && typeof raw === 'object');
+}
+
+/**
+ * Create the 3D HUD bound to a room, stand, stage element, and command runner.
+ * @param {HudMakeOptions | Record<string, unknown>} rawOpts
+ * @returns {RoomHudController}
+ */
+function make(rawOpts) {
+  if (!isHudMakeOptions(rawOpts)) throw new TypeError('S88RoomHud.make requires options');
+  const o = rawOpts;
   const { room, stand, stage, host, run, table, T, C, A, say, startsHere, where, onBack, onLook, onModal, isPlaying, isRecording } = o;
   const Springs = root.S88HudSprings;
   const Sound = root.S88HudSound;
@@ -802,21 +1000,39 @@ function make(o) {
   const calm = root.matchMedia?.('(prefers-reduced-motion: reduce)');
   const highC = root.matchMedia?.('(prefers-contrast: more)');
 
+  /**
+   * @typedef {{ slot: number; x: number; y: number; side: string; page: number; vx: number; vy: number; presetIndex?: number; tieIndex?: number; knobIndex?: number; spkIndex?: number; patIndex?: number }} HudPlateState
+   * @typedef {
+   *   | { kind: 'place'; pointerId: number; startX: number; startY: number; moved: boolean; dx: number; dy: number }
+   *   | { kind: 'roomSlide'; item: HudTrayPlacedControl; trayX: number; pointerId: number; merge: string }
+   *   | { kind: 'mixSlide'; strip: HudTrayPlacedStrip; trayX: number; pointerId: number; merge: string }
+   *   | { kind: 'traySwipe'; pointerId: number; startX: number; startY: number; lastX: number; lastT: number; vx: number; moved: boolean; trayW: number; cell: HudTrayCell | null }
+   *   | { kind: 'plate'; slot: number; pointerId: number; startX: number; startY: number; ox: number; oy: number; lastX: number; lastY: number; lastT: number; vx: number; vy: number }
+   *   | { kind: 'lever'; slot: number; item: HudPanelPlacedControl; frame: HudRect; pointerId: number; merge: string; lastStop: number; moved: boolean; startX: number; gesture: Array<[number, number]> | null; t0: number }
+   *   | { kind: 'slide'; slot: number; item: HudPanelPlacedControl; frame: HudRect; pointerId: number; merge: string; gesture: Array<[number, number]> | null; t0: number }
+   *   | { kind: 'ring'; pointerId: number; originX: number; originY: number; activeTok: HudRingToken | null; direct: boolean }
+   * } HudDragState
+   */
+
   // ---- UI state
   const ui = {
     ringSlot: -1,
-    plates: [],           // [{ slot, x, y, side, page, vx, vy }]
+    plates: /** @type {HudPlateState[]} */ ([]),
     tray: { open: false, section: '', shelf: 'pianos', folder: 'first', mixTab: 'levels', page: 0 },
     keeps: false,         // Keep moves: records Adjust drags into room.gesture
-    placing: null,        // { kind, synthFace, imgPath, x, y, turn, playable }
+    placing: /** @type {HudPlacingState | null} */ (null),
+    addSpot: /** @type {TableVec2 | null} */ (null),
+    savedView: /** @type {TapeRoomView | null} */ (null),
+    activeBoxes: /** @type {HudActiveBox[]} */ ([]),
     lastPointerType: '',
     hoverId: '',
     hoverChoice: -1,
     focusId: '',
-    drag: null,           // active HUD pointer drag (plate, slide, lever, ring, traySwipe, roomSlide, mixSlide)
+    drag: /** @type {HudDragState | null} */ (null),
     swipePx: 0,
-    parallax: [0, 0],
+    parallax: /** @type {[number, number]} */ ([0, 0]),
     lastInput: performance.now(),
+    drawnInput: /** @type {number | undefined} */ (undefined),
     touchSeq: 0,
     drawnSeq: -1,
     idle: false,
@@ -830,6 +1046,7 @@ function make(o) {
   // ---- Shared WebGL2 primitive meshes for HUD hardware
   const shapes = root.S88TapeRoom?.shapes;
   const K = root.S88TableStand?.K;
+  /** @type {Record<string, RoomMeshHandle> | null} */
   let hudMeshes = null;
   function ensureMeshes() {
     if (hudMeshes || !room || !shapes) return hudMeshes;
@@ -860,7 +1077,14 @@ function make(o) {
   }
 
   // ---- Heads-up top line: Menu, Play/Stop, Bar, Undo, Out
+  /** @param {string} d */
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+  /**
+   * @param {string} id
+   * @param {string} label
+   * @param {string} ic
+   * @param {() => void} fn
+   */
   const mkBtn = (id, label, ic, fn) => {
     const b = doc.createElement('button');
     b.type = 'button';
@@ -893,6 +1117,7 @@ function make(o) {
     setPan(!panning);
   });
   let panning = false;
+  /** @param {boolean} on */
   function setPan(on) {
     panning = on;
     pan.setAttribute('aria-pressed', String(on));
@@ -904,6 +1129,12 @@ function make(o) {
   const fit = mkBtn('overview', 'Whole room', 'M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6', () => {
     closeRing(); setPan(false); onLook?.({ at: 'all' });
   });
+  /**
+   * @param {string} id
+   * @param {string} label
+   * @param {string} icon
+   * @param {number} by
+   */
   const zoom = (id, label, icon, by) => {
     const b = mkBtn(id, label, icon, () => o.zoom?.(by));
     b.title = label;
@@ -914,13 +1145,21 @@ function make(o) {
   stage.append(topBar);
 
   // ---- Accessible backing tree
-  let face = '', cabinetItems = [];
+  let face = '';
+  /** @type {HudFocusItem[]} */
+  let cabinetItems = [];
+  /** @param {string} id */
   const cabinetItem = id => cabinetItems.find(it => it.id === id);
+  /**
+   * @param {TableThing} t
+   * @param {HudDeskControl} [q]
+   * @returns {HudRect}
+   */
   function faceRect(t,q) {
     const p = root.S88RoomDesk.entryOf(t,room)?.panel.pose || { y:80,z:0,roll:0 };
-    const z = q?.z || 0, h = q?.kind === 'knob' ? .18+1.2*q.r : .5;
+    const z = q?.z || 0, h = q?.kind === 'knob' ? .18+1.2*(q.r ?? 0) : .5;
     const c = Math.cos(p.roll), s = Math.sin(p.roll);
-    const at = stand.spot(t.slot,[q?.x || 0,p.y+c*h-s*z,p.z+s*h+c*z]);
+    const at = stand?.spot?.(t.slot,[q?.x || 0,p.y+c*h-s*z,p.z+s*h+c*z]) || /** @type {TableVec3} */ ([0, 0, 0]);
     const [x,y] = room.at(at);
     return { x:clamp(x-22,0,room.state.w-44),y:clamp(y-22,56,room.state.h-44),w:44,h:44 };
   }
@@ -929,12 +1168,13 @@ function make(o) {
     onFocus(id,restoring) {
       ui.focusId = id; wake();
       const item = cabinetItem(id);
-      if (!restoring && item?.q) o.onControl?.(+id.split(':')[1],item.q);
+      if (!restoring && item?.q) o.onControl?.(+(id.split(':')[1] ?? 0),item.q);
     },
     activate: activateProxy,
     nudge: nudgeProxy,
   });
 
+  /** @param {number} px */
   const panForX = px => {
     const w = Math.max(1, stage.clientWidth || 1440);
     return clamp((px / w) * 2 - 1, -1, 1);
@@ -952,6 +1192,7 @@ function make(o) {
   for (const media of [highC, forced, calm]) media?.addEventListener?.('change', wake);
   const offLoad = stand?.onLoad?.(() => { ui.dirtyThumb = true; wake(); });
 
+  /** @param {PointerEvent} ev */
   const onMoveParallax = ev => {
     const r = stage.getBoundingClientRect();
     if (r.width > 0 && r.height > 0) {
@@ -960,6 +1201,7 @@ function make(o) {
     }
     wake();
   };
+  /** @param {DeviceOrientationEvent} ev */
   const onTilt = ev => {
     if (typeof ev.gamma === 'number' && typeof ev.beta === 'number') {
       ui.parallax[0] = clamp(ev.gamma / 35, -1, 1);
@@ -974,7 +1216,12 @@ function make(o) {
   const isPhone = () => { const vp = viewport(); return vp.w < 700 || vp.h < 540; };
   const isModal = () => Boolean(ui.tray.open || ui.plates.length > 0);
 
-  /** Projected screen bounding box of a thing on the floor so plates never cover it. */
+  /**
+   * Projected screen bounding box of a thing on the floor so plates never cover it.
+   * @param {number} slot
+   * @param {HudViewport} vp
+   * @returns {HudScreenBox}
+   */
   function thingScreenBox(slot, vp) {
     const s = table();
     const thing = s && T.at(s, slot);
@@ -1009,8 +1256,9 @@ function make(o) {
   }
 
   // ---- Sync with commands: room.menu, room.adjust, room.look
-  if (A?.roomUi) {
-    A.roomUi.emit = (kind, data) => {
+  const roomUi = /** @type {HudRoomUiState | undefined} */ (A?.roomUi);
+  if (roomUi) {
+    roomUi.emit = (kind, data) => {
       wake();
       if (kind === 'menu') {
         drawer = null;
@@ -1055,6 +1303,7 @@ function make(o) {
     };
   }
 
+  /** @param {readonly number[]} slots */
   function syncPlates(slots) {
     const vp = viewport();
     const phone = isPhone();
@@ -1086,22 +1335,38 @@ function make(o) {
     }
   }
 
+  /** @returns {HudPanelSpecCtx} */
   function plateCtx() {
     return {
       worn: o.worn,
-      table: table(),
+      table: table() ?? null,
       song: root.S88?.song,
       A,
       filmList: root.S88RoomFilm?.list?.() || [],
     };
   }
 
+  /**
+   * @param {number} ax0
+   * @param {number} ay0
+   * @param {number} ax1
+   * @param {number} ay1
+   * @param {number} bx0
+   * @param {number} by0
+   * @param {number} bx1
+   * @param {number} by1
+   */
   function overlapArea(ax0, ay0, ax1, ay1, bx0, by0, bx1, by1) {
     const ox = Math.max(0, Math.min(ax1, bx1) - Math.max(ax0, bx0));
     const oy = Math.max(0, Math.min(ay1, by1) - Math.max(ay0, by0));
     return ox * oy;
   }
 
+  /**
+   * @param {number} slot
+   * @param {HudViewport} vp
+   * @returns {HudPlateState | null}
+   */
   function createPlateState(slot, vp) {
     const s = table();
     const thing = s && T.at(s, slot);
@@ -1129,7 +1394,9 @@ function make(o) {
     // Desk: pick the side (left vs right) with most free room considering BOTH the chosen thing & neighbours!
     const margin = 18;
     const gap = 24;
+    /** @type {[number, number, number, number]} */
     const leftRect = [margin, 58, margin + lay.w, vp.h - 18];
+    /** @type {[number, number, number, number]} */
     const rightRect = [vp.w - margin - lay.w, 58, vp.w - margin, vp.h - 18];
     const box = (room?.projectBox && room.projectBox(slot)) || thingScreenBox(slot, vp);
     let leftScore = overlapArea(box.minX, box.minY, box.maxX, box.maxY, ...leftRect) * 3;
@@ -1168,6 +1435,7 @@ function make(o) {
   }
 
   // ---- Ring control
+  /** @param {number} slot */
   function openRing(slot) {
     wake();
     const s = table();
@@ -1192,6 +1460,7 @@ function make(o) {
     springs.aim('ring:open', 0, 'ring');
   }
 
+  /** @param {number} slot */
   function openPlate(slot) {
     if (slot == null || slot < 0) return;
     const t = T.at(table(),slot);
@@ -1199,19 +1468,25 @@ function make(o) {
       closeRing();
       face = '';
       activateProxy('face:'+slot);
-      stage.querySelector(`[data-rh-id="face:${slot}"]`)?.focus();
+      const el = stage.querySelector(`[data-rh-id="face:${slot}"]`);
+      if (el && 'focus' in el && typeof el.focus === 'function') el.focus();
       return;
     }
     run('room.adjust', { slot, open: true });
   }
 
+  /** @param {number | null} [slot] */
   function closePlate(slot) {
     if (slot == null) { run('room.adjust', { open: false }); return; }
     run('room.adjust', { slot, open: false });
     sound?.play('catchReturn', 0, 0.65);
   }
 
-  /** Ensure a standing thing `slot` meets the visibility measure (>= 70% open, no thin foreground leg over middle, horn clear & facing <= 35 deg for synths, in safe area, >= 60 px on phone) for its ring. */
+  /**
+   * Ensure a standing thing `slot` meets the visibility measure (>= 70% open, no thin foreground leg over middle, horn clear & facing <= 35 deg for synths, in safe area, >= 60 px on phone) for its ring.
+   * @param {number} slot
+   * @param {boolean} [userTurned]
+   */
   function ensureThingSeen(slot, userTurned = false) {
     const s = table(), thing = s && T.at(s, slot);
     if (!thing || !room?.projectAt || !room?.eyeAt || !room?.state?.vp) return;
@@ -1258,6 +1533,7 @@ function make(o) {
       aimX = thing.x + midLx * tc;
       aimY = thing.y + midLx * ts;
     }
+    /** @type {[number, number, number, number]} */
     const extra = [aimX - totalW * 0.6 - 16, aimY - box[1] * 0.6 - 16, aimX + totalW * 0.6 + 16, aimY + box[1] * 0.6 + 16];
     // For synths, try camera yaws that look directly at the synth's front (`turn`) first!
     const frontRad = turn * Math.PI / 180;
@@ -1280,13 +1556,17 @@ function make(o) {
   }
 
   // ---- Floor placement mode (picking up a thing from Add sample drawer)
-  /** the Add shelf, and what is taken from it goes to this place on the floor */
+  /**
+   * the Add shelf, and what is taken from it goes to this place on the floor
+   * @param {HudVec2} xy
+   */
   function addAt(xy) {
     wake();
     const f = room?.floor?.(xy[0], xy[1]);
     run('room.menu', { open: true, section: 'add' });
     ui.addSpot = f && f.every(Number.isFinite) ? f : null;
   }
+  /** @param {HudTrayCell} item */
   function startPlacement(item) {
     wake();
     const spot = ui.addSpot;
@@ -1307,7 +1587,8 @@ function make(o) {
     }
     const vp = viewport();
     const v = room?.state?.goal || room?.state?.view || { x: 0, y: 0 };
-    const centerFloor = (room?.floor && room?.state?.vp) ? room.floor(vp.w * 0.5, vp.h * 0.52) : null;
+    const centerFloor = (typeof room?.floor === 'function' && room?.state?.vp) ? room.floor(vp.w * 0.5, vp.h * 0.52) : null;
+    /** @type {HudVec2} */
     const seed = spot || centerFloor || [v.x, v.y];
     const kind = item.repKind || item.id;
     const synthFace = item.synthFace || '';
@@ -1315,9 +1596,11 @@ function make(o) {
     ui.placing = {
       kind,
       synthFace,
-      singer:item.args?.singer, insert: item.args?.insert, lab: item.args?.lab,
+      singer: typeof item.args?.singer === 'number' ? item.args.singer : undefined,
+      insert: typeof item.args?.insert === 'string' ? item.args.insert : undefined,
+      lab: typeof item.args?.lab === 'string' ? item.args.lab : undefined,
       imgPath: item.imgPath || '',
-      title: item.title,
+      title: item.title || '',
       x: picked.x, y: picked.y, turn: picked.turn || 0,
       horn: picked.horn || null,
       userTurned: false,
@@ -1341,10 +1624,11 @@ function make(o) {
     const hornArg = (p.synthFace || p.kind === 'synth') && Array.isArray(p.horn) ? { horn: p.horn } : {};
     const args = p.synthFace
       ? { kind: 'synth', face: p.synthFace, x, y, turn, ...hornArg }
-      : { kind: p.kind, x, y, turn, ...hornArg, ...(p.lab && { lab:p.lab }),
-          ...(p.singer != null && {singer:p.singer}), ...(p.insert && { insert:p.insert }) };
+      : { kind: p.kind, x, y, turn, ...hornArg, ...(p.lab ? { lab:p.lab } : {}),
+          ...(p.singer != null ? {singer:p.singer} : {}), ...(p.insert ? { insert:p.insert } : {}) };
     const res = run('room.add', args);
     if (res === false) return;
+    /** @param {unknown} ok */
     const finish = ok => {
       if (ok === false) return;
       sound?.play('drawer', 0, 0.85);
@@ -1354,7 +1638,7 @@ function make(o) {
         openRing(added.slot);
       }
     };
-    if (res && typeof res.then === 'function') res.then(finish);
+    if (res && typeof res === 'object' && 'then' in res && typeof res.then === 'function') res.then(finish);
     else finish(res);
   }
 
@@ -1372,6 +1656,12 @@ function make(o) {
   }
 
   // ---- Walls & air + Mix desk command runners
+  /**
+   * @param {HudTrayPlacedControl} item
+   * @param {number} val
+   * @param {number} choiceIndex
+   * @param {string} [merge]
+   */
   function applyRoomControl(item, val, choiceIndex, merge) {
     if (item.id === 'hudSound') {
       const next = !(sound?.enabled !== false);
@@ -1440,6 +1730,11 @@ function make(o) {
     sound?.play('slide', 0, 0.6);
   }
 
+  /**
+   * @param {HudTrayPlacedStrip} strip
+   * @param {number} val
+   * @param {string} [merge]
+   */
   function applyMixLevel(strip, val, merge) {
     const v = Math.round(clamp(val, 0, 100));
     if (strip.track < 0) run('room.level', { value: v }, merge);
@@ -1448,6 +1743,7 @@ function make(o) {
   }
 
   // ---- Pointer-free logical action dispatcher (gamepad-ready)
+  /** @param {string} action */
   function dispatch(action) {
     wake();
     if (action === 'menu') {
@@ -1481,10 +1777,11 @@ function make(o) {
   }
 
   // ---- Backing DOM proxy activation & keyboard nudges
+  /** @param {string} id */
   function activateProxy(id) {
     wake();
     if (id.startsWith('face:')) {
-      const parts = id.split(':'), slot = +parts[1];
+      const parts = id.split(':'), slot = +(parts[1] ?? 0);
       if (parts.length === 4) nudgeProxy(id,0);
       else if (parts.length === 3) face = face === id ? 'face:'+slot+':' : id;
       else {
@@ -1559,7 +1856,7 @@ function make(o) {
     }
     const pm = /^plate:(\d+):(head|tab|ctrl):(.+)$/.exec(id);
     if (!pm) return;
-    const slot = Number(pm[1]), kind = pm[2], rest = pm[3];
+    const slot = Number(pm[1]), kind = pm[2] || '', rest = pm[3] || '';
     const plate = ui.plates.find(p => p.slot === slot);
     if (!plate) return;
     if (kind === 'head') runPlateHead(plate, rest);
@@ -1574,9 +1871,10 @@ function make(o) {
         if (exact.type === 'action') { runPlateAction(plate, exact); return; }
         if (exact.type === 'switch') {
           sound?.play('detent', panForX(plate.x + 120), 0.9);
-          if (exact.id === 'sw:hear') run('stand.hear', { slot, value: !(exact.value > 0) });
+          const on = (exact.value ?? 0) > 0;
+          if (exact.id === 'sw:hear') run('stand.hear', { slot, value: !on });
           else if (exact.id.startsWith('ins:byp:')) run('insert.bypass', { t: exact.fxTrack, slot: exact.fxSlot });
-          else run('room.set', { slot, key: exact.id, value: exact.value > 0 ? 0 : 100 });
+          else run('room.set', { slot, key: exact.id, value: on ? 0 : 100 });
           return;
         }
         if (exact.type === 'slide' && exact.stringIndex == null) {
@@ -1599,17 +1897,21 @@ function make(o) {
     }
   }
 
+  /**
+   * @param {string} id
+   * @param {number} delta
+   */
   function nudgeProxy(id, delta) {
     if (id.startsWith('face:')) {
       const item = cabinetItem(id);
-      if (item?.q) o.onControl?.(+id.split(':')[1],item.q,delta);
+      if (item?.q) o.onControl?.(+(id.split(':')[1] ?? 0),item.q,delta);
       return;
     }
     if (id.startsWith('tray:room:')) {
       const ctrlId = id.slice(10);
       const lay = currentTrayLayout();
       const ctrl = lay?.controls.find(c => c.id === ctrlId);
-      if (ctrl) applyRoomControl(ctrl, clamp(ctrl.value + delta, 0, 100), -1, 'key:room:' + ctrlId);
+      if (ctrl) applyRoomControl(ctrl, clamp((ctrl.value ?? 0) + delta, 0, 100), -1, 'key:room:' + ctrlId);
       return;
     }
     if (id.startsWith('tray:mix:slide:')) {
@@ -1621,13 +1923,17 @@ function make(o) {
     }
     const pm = /^plate:(\d+):ctrl:([^:]+)$/.exec(id);
     if (!pm) return;
-    const slot = Number(pm[1]), dialId = pm[2];
+    const slot = Number(pm[1]), dialId = pm[2] || '';
     const s = table(), thing = s && T.at(s, slot);
     if (!thing) return;
     const next = clamp(Math.round((T.value(thing, dialId) + delta) * 10) / 10, 0, 100);
     run('room.set', { slot, key: dialId, value: next }, 'key:' + slot + ':' + dialId);
   }
 
+  /**
+   * @param {number} delta
+   * @param {number} [fromPx]
+   */
   function stepTrayPage(delta, fromPx = 0) {
     const lay = currentTrayLayout();
     const maxPage = Math.max(0, (lay?.pager?.pageCount || 1) - 1);
@@ -1645,6 +1951,7 @@ function make(o) {
     ui.swipePx = 0;
   }
 
+  /** @param {HudTrayCell} cell */
   function runTrayCell(cell) {
     if (cell.kind === 'section') {
       if (cell.ready) {
@@ -1655,7 +1962,7 @@ function make(o) {
       }
     } else if (cell.kind === 'thing') {
       if (cell.available === false) {
-        say?.(C.whyNot?.(cell.command, cell.args) || cell.title);
+        say?.(C.whyNot?.(cell.command, cell.args) || cell.title || '');
         return;
       }
       sound?.play('drawer', 0, 0.8);
@@ -1676,20 +1983,25 @@ function make(o) {
       ui.drag = null;
       ui.plates = [];
       ui.savedView = null;
-      if (A?.roomUi) A.roomUi.plates = [];
+      if (roomUi) roomUi.plates = [];
       room?.clearFraming?.();
       run('room.menu', { open: false });
       run(cell.command, cell.args);
     }
   }
 
+  /** @param {HudRingToken} tok */
   function runRingAction(tok) {
     sound?.play('detent', panForX(tok.cx), 0.9);
     closeRing();
-    if (tok.id === 'patch') return o.patch?.(tok.args.from);
+    if (tok.id === 'patch') { o.patch?.(Number(tok.args.from)); return; }
     run(tok.command, tok.args || {});
   }
 
+  /**
+   * @param {HudPlateState} plate
+   * @param {string} btnId
+   */
   function runPlateHead(plate, btnId) {
     const s = table(), thing = s && T.at(s, plate.slot);
     if (btnId === 'close') { closePlate(plate.slot); return; }
@@ -1699,6 +2011,7 @@ function make(o) {
       if (!spec.presets.length) return;
       plate.presetIndex = ((plate.presetIndex ?? -1) + 1) % spec.presets.length;
       const p = spec.presets[plate.presetIndex];
+      if (!p) return;
       sound?.play('detent', 0, 0.85);
       if (thing.kind === 'scope') run('scope.preset', { name: p.name });
       else run('room.preset', { slot: thing.slot, name: p.name });
@@ -1706,6 +2019,10 @@ function make(o) {
     }
   }
 
+  /**
+   * @param {HudPlateState} plate
+   * @param {HudPanelControl} item
+   */
   function runPlateAction(plate, item) {
     const s = table(), thing = s && T.at(s, plate.slot);
     if (!thing) return;
@@ -1728,7 +2045,7 @@ function make(o) {
       if (!targets.length) { say?.('Nothing in the room to connect to'); return; }
       plate.tieIndex = ((plate.tieIndex ?? -1) + 1) % targets.length;
       const to = targets[plate.tieIndex];
-      run('room.tie', { from: slot, to: to.slot, ...(belt ? { belt: true } : {}) });
+      if (to) run('room.tie', { from: slot, to: to.slot, ...(belt ? { belt: true } : {}) });
       return;
     }
     if (item.id === 'act:player') {
@@ -1740,7 +2057,7 @@ function make(o) {
         if (avail.length) run('stand.by', { slot, track: avail[0] });
         else run('stand.by', { slot, fresh: true });
       } else {
-        const idx = avail.indexOf(standing[0]);
+        const idx = standing[0] != null ? avail.indexOf(standing[0]) : -1;
         if (idx >= 0 && idx + 1 < avail.length) run('stand.by', { slot, track: avail[idx + 1] });
         else run('stand.by', { slot });
       }
@@ -1748,19 +2065,23 @@ function make(o) {
     }
     if (item.id === 'act:playerNew') { run('stand.by', { slot, fresh: true }); return; }
     if (item.id === 'act:knob') {
-      const opts = C?.get?.('stand.knob')?.opts?.() || [];
+      const knobCmd = C?.get?.('stand.knob');
+      const opts = knobCmd && typeof knobCmd.opts === 'function'
+        ? /** @type {Array<{ value: unknown }>} */ (knobCmd.opts(C.ctx(), {}) || [])
+        : [];
       if (!opts.length) return;
       plate.knobIndex = ((plate.knobIndex ?? -1) + 1) % opts.length;
-      run('stand.knob', { slot, knob: opts[plate.knobIndex].value });
+      const opt = opts[plate.knobIndex];
+      if (opt) run('stand.knob', { slot, knob: opt.value });
       return;
     }
     if (item.id === 'act:rack') {
       const standing = A?.standBy ? A.standBy(slot) : [];
-      const trIdx = item.fxTrack != null ? item.fxTrack : (standing.length ? standing[0] : (A?.tabletopTrack?.() ?? -1));
+      const trIdx = item.fxTrack != null ? item.fxTrack : (standing[0] != null ? standing[0] : (A?.tabletopTrack?.() ?? -1));
       if (trIdx >= 0) {
-        const surf = root.parent?.S88Surface || root.S88Surface;
+        const surf = /** @type {{ page?: { enter?(view: string): void; g?: { U?: { t: number } } } } | undefined} */ (root.parent?.S88Surface || root.S88Surface);
         if (surf?.page?.enter) {
-          surf.page.g.U.t = trIdx;
+          if (surf.page.g?.U) surf.page.g.U.t = trIdx;
           surf.page.enter('room:face');
         }
         root.dispatchEvent?.(new CustomEvent('room:face', { detail: { track: trIdx, slot } }));
@@ -1768,17 +2089,22 @@ function make(o) {
       return;
     }
     if (item.id === 'act:speaker') {
-      const opts = C?.get?.('stand.speaker')?.opts?.() || [];
+      const spkCmd = C?.get?.('stand.speaker');
+      const opts = spkCmd && typeof spkCmd.opts === 'function'
+        ? /** @type {Array<{ value: unknown }>} */ (spkCmd.opts(C.ctx(), {}) || [])
+        : [];
       if (!opts.length) return;
       plate.spkIndex = ((plate.spkIndex ?? -1) + 1) % opts.length;
-      run('stand.speaker', { slot, kind: opts[plate.spkIndex].value });
+      const opt = opts[plate.spkIndex];
+      if (opt) run('stand.speaker', { slot, kind: opt.value });
       return;
     }
     if (item.id === 'act:pattern') {
       const beats = A?.tabletopBeats ? A.tabletopBeats() : [];
       if (!beats.length) return;
       plate.patIndex = ((plate.patIndex ?? -1) + 1) % beats.length;
-      run('room.pattern', { name: beats[plate.patIndex].name });
+      const beat = beats[plate.patIndex];
+      if (beat) run('room.pattern', { name: beat.name });
       return;
     }
     if (item.id === 'act:learn') {
@@ -1795,9 +2121,11 @@ function make(o) {
     if (item.id === 'act:channel') { root.S88Host.picturePanel(thing.kind==='glitch'?undefined:slot); return; }
     if (item.id === 'act:panel') {
       if (thing.kind === 'scope') run('scope.open', { scope: slot });
-      else return root.S88RoomParts.need('videoPanel').then(() => {
-        if (T.at(table(), slot)?.kind === thing.kind) root.S88VideoPanel.open(slot, run);
-      }).catch(e => say?.(e.message));
+      else {
+        root.S88RoomParts.need('videoPanel').then(() => {
+          if (T.at(table(), slot)?.kind === thing.kind) root.S88VideoPanel.open(slot, run);
+        }).catch(e => say?.(e instanceof Error ? e.message : String(e)));
+      }
       return;
     }
     if (item.command && item.command.startsWith('room.tape.')) {
@@ -1808,6 +2136,7 @@ function make(o) {
   // ---- Live layout helpers
   // Focus, pointer picking and drawing share one Add page. The song is
   // immutable, so placement permissions live until the next edit or undo.
+  /** @type {{ key: string; song: Song | undefined; layout: HudTrayLayout } | null} */
   let drawer = null;
   function currentTrayLayout() {
     if (!ui.tray.open && springs.value('tray:open', 0) < 0.02) return null;
@@ -1838,12 +2167,13 @@ function make(o) {
     const actions = Ring.actionsFor(thing, T, C, A, stand);
     const m = room?.middle?.('g' + thing.slot);
     const proj = m ? room.at([m[0], m[1], m[2]]) : [viewport().w * 0.5, viewport().h * 0.5, 100];
-    return Ring.layout(actions, proj[0], proj[1], viewport(), open);
+    return Ring.layout(actions, proj[0] ?? 0, proj[1] ?? 0, viewport(), open);
   }
 
   function currentPlates() {
     const s = table(), vp = viewport();
     if (!s) return [];
+    /** @type {Array<{ state: HudPlateState; slot: number; spec: HudPanelSpec; layout: HudPanelLayout; frame: HudRect }>} */
     const out = [];
     for (const p of ui.plates) {
       const thing = T.at(s, p.slot);
@@ -1865,6 +2195,10 @@ function make(o) {
   }
 
   // ---- Pointer hit-testing & drag handling
+  /**
+   * @param {PointerEvent} ev
+   * @param {TableVec2} xy
+   */
   function onPointerDown(ev, xy) {
     if (ev?.pointerType) ui.lastPointerType = ev.pointerType;
     wake();
@@ -1920,9 +2254,10 @@ function make(o) {
       if (hit.kind === 'roomCtrl') {
         const it = hit.item;
         if (it.type === 'switch' || it.type === 'action') {
-          applyRoomControl(it, it.value > 0 ? 0 : 100, -1);
+          applyRoomControl(it, (it.value ?? 0) > 0 ? 0 : 100, -1);
         } else if (it.type === 'choice' && hit.choiceIndex >= 0) {
-          applyRoomControl(it, it.marks[hit.choiceIndex][0], hit.choiceIndex);
+          const mk = it.marks?.[hit.choiceIndex];
+          if (mk) applyRoomControl(it, mk[0], hit.choiceIndex);
         } else if (it.type === 'slide') {
           const merge = 'hudr' + (++ui.dragSeq);
           const val = Slide.valueFrom(it, u, 0, 100);
@@ -1968,7 +2303,7 @@ function make(o) {
         ui.drag = {
           kind: 'traySwipe', pointerId: ev.pointerId,
           startX: xy[0], startY: xy[1], lastX: xy[0], lastT: performance.now(),
-          vx: 0, moved: false, trayW: trayLay.w, cell: hit.cell || null,
+          vx: 0, moved: false, trayW: trayLay.w, cell: hit.kind === 'cell' ? hit.cell : null,
         };
         return true;
       }
@@ -1980,6 +2315,7 @@ function make(o) {
     const plates = currentPlates();
     for (let i = plates.length - 1; i >= 0; --i) {
       const p = plates[i];
+      if (!p) continue;
       const u = xy[0] - p.frame.x, v = xy[1] - p.frame.y;
       const h = Panel.hit(p.layout, u, v);
       if (!h) continue;
@@ -2005,7 +2341,7 @@ function make(o) {
           return true;
         }
         if (it.type === 'switch') {
-          const next = it.value > 0 ? 0 : 100;
+          const next = (it.value ?? 0) > 0 ? 0 : 100;
           if (it.id === 'sw:hear') run('stand.hear', { slot: p.slot, value: next > 0 });
           else if (it.id.startsWith('ins:byp:')) run('insert.bypass', { t: it.fxTrack, slot: it.fxSlot });
           else run('room.set', { slot: p.slot, key: it.id, value: next });
@@ -2016,8 +2352,9 @@ function make(o) {
         if (it.type === 'choice' && it.lever && Choice) {
           // 4-position mechanical lever: click jumps to stop, drag moves live 3D part smoothly!
           const merge = 'hudl' + (++ui.dragSeq);
-          const initIdx = h.choiceIndex >= 0 ? h.choiceIndex : Choice.activeIndex(it.marks, Choice.leverValueFrom(it, it.marks, u));
-          const val = it.marks[initIdx][0];
+          const marks = it.marks || [];
+          const initIdx = h.choiceIndex >= 0 ? h.choiceIndex : Choice.activeIndex(marks, Choice.leverValueFrom(it, marks, u));
+          const val = marks[initIdx]?.[0] ?? 0;
           run('room.set', { slot: p.slot, key: it.id, value: val }, merge);
           sound?.play('detent', panForX(xy[0]), 0.9);
           ui.drag = {
@@ -2035,7 +2372,7 @@ function make(o) {
             run('insert.add', { t: it.fxTrack, type: it.labTypes[h.choiceIndex] });
             sound?.play('detent', panForX(xy[0]), 0.85);
           } else {
-            const mark = it.marks[h.choiceIndex];
+            const mark = it.marks?.[h.choiceIndex];
             if (mark) {
               run('room.set', { slot: p.slot, key: it.id, value: mark[0] });
               sound?.play('detent', panForX(xy[0]), 0.85);
@@ -2090,7 +2427,8 @@ function make(o) {
         closeRing();
         return false;
       }
-      const cx = ring[0].anchorX, cy = ring[0].anchorY;
+      const firstTok = ring[0];
+      const cx = firstTok?.anchorX ?? xy[0], cy = firstTok?.anchorY ?? xy[1];
       if (Math.hypot(xy[0] - cx, xy[1] - cy) < 110) {
         ui.drag = { kind: 'ring', pointerId: ev.pointerId, originX: cx, originY: cy, activeTok: null, direct: false };
         return true;
@@ -2101,6 +2439,10 @@ function make(o) {
     return false;
   }
 
+  /**
+   * @param {PointerEvent} ev
+   * @param {TableVec2} xy
+   */
   function onPointerMove(ev, xy) {
     if (ev?.pointerType) ui.lastPointerType = ev.pointerType;
     if (ui.placing) {
@@ -2150,8 +2492,9 @@ function make(o) {
       if (ui.drag.kind === 'lever' && Choice) {
         const u = xy[0] - ui.drag.frame.x;
         if (Math.abs(xy[0] - ui.drag.startX) > 4) ui.drag.moved = true;
-        const val = Choice.leverValueFrom(ui.drag.item, ui.drag.item.marks, u);
-        const stop = Choice.activeIndex(ui.drag.item.marks, val);
+        const marks = ui.drag.item.marks || [];
+        const val = Choice.leverValueFrom(ui.drag.item, marks, u);
+        const stop = Choice.activeIndex(marks, val);
         if (stop !== ui.drag.lastStop) {
           ui.drag.lastStop = stop;
           sound?.play('detent', panForX(xy[0]), 0.9);
@@ -2164,7 +2507,7 @@ function make(o) {
         const picked = Ring.pickByDrag(ring, ui.drag.originX, ui.drag.originY, xy[0], xy[1]);
         const prevId = ui.drag.activeTok?.id || '';
         const nextId = picked?.id || '';
-        if (nextId && nextId !== prevId) {
+        if (picked && nextId && nextId !== prevId) {
           sound?.play('ratchet', panForX(picked.cx), 0.85);
         }
         ui.drag.activeTok = picked;
@@ -2192,7 +2535,7 @@ function make(o) {
         return true;
       }
       if (ui.drag.kind === 'plate') {
-        const plate = ui.plates.find(p => p.slot === ui.drag.slot);
+        const plate = ui.plates.find(p => p.slot === ui.drag?.slot);
         if (!plate) return true;
         const now = performance.now();
         const dt = Math.max(0.008, (now - ui.drag.lastT) / 1000);
@@ -2236,6 +2579,7 @@ function make(o) {
     return false;
   }
 
+  /** @param {PointerEvent} ev */
   function onPointerUp(ev) {
     if (!ui.drag || ui.drag.pointerId !== ev.pointerId) return false;
     const d = ui.drag;
@@ -2255,7 +2599,7 @@ function make(o) {
     }
     if (d.kind === 'lever' && Choice) {
       // Snap cleanly onto the nearest detent stop on release
-      const stopVal = d.item.marks[d.lastStop]?.[0];
+      const stopVal = d.item.marks?.[d.lastStop]?.[0];
       if (stopVal != null) run('room.set', { slot: d.slot, key: d.item.id, value: stopVal }, d.merge);
       if (d.gesture && d.gesture.length >= 2) {
         run('room.gesture', { slot: d.slot, key: d.item.id, list: d.gesture });
@@ -2283,6 +2627,7 @@ function make(o) {
     return true;
   }
 
+  /** @param {KeyboardEvent} ev */
   function onKeyDown(ev) {
     if (ev.metaKey || ev.ctrlKey || ev.altKey) return false;
     wake();
@@ -2302,25 +2647,45 @@ function make(o) {
     return false;
   }
 
-  // ---- Exact screen-to-camera-space projection for foreground 3D plates & case
+  /**
+   * Exact screen-to-camera-space projection for foreground 3D plates & case
+   * @typedef {{ S: TapeRoomState; fov: number; right: TableVec3; up: TableVec3; dir: TableVec3; forward: TableVec3; eye: TableVec3; px: number; py: number }} HudCamBasis
+   * @returns {HudCamBasis}
+   */
   function cameraBasis() {
     const S = room.state;
     const fov = S.unit ? 2 * Math.atan(S.h / (2 * S.unit)) : (S.w / S.h < 0.95 ? 0.86 : 0.72);
+    /** @type {TableVec3} */
     const right = S.right || [1, 0, 0];
+    /** @type {TableVec3} */
     const up = S.up || [0, 1, 0];
+    /** @type {TableVec3} */
     const dir = S.dir || [0, 0, 1];
+    /** @type {TableVec3} */
     const eye = S.eye || [0, 50, 100];
+    /** @type {TableVec3} */
     const forward = [-dir[0], -dir[1], -dir[2]];
     const px = (calm?.matches ? 0 : ui.parallax[0]) * 0.04;
     const py = (calm?.matches ? 0 : ui.parallax[1]) * 0.028;
     return { S, fov, right, up, dir, forward, eye, px, py };
   }
 
+  /**
+   * @param {HudCamBasis} B
+   * @param {number} [zOff]
+   */
   function scaleAt(B, zOff = 0) {
     const dist = HUD_DEPTH - zOff;
     return (Math.tan(B.fov * 0.5) * dist * 2) / Math.max(1, B.S.h);
   }
 
+  /**
+   * @param {HudCamBasis} B
+   * @param {number} sx
+   * @param {number} sy
+   * @param {number} [zOff]
+   * @returns {TableVec3}
+   */
   function screenToCam(B, sx, sy, zOff = 0) {
     const sc = scaleAt(B, zOff);
     const dx = (sx - B.S.w * 0.5) * sc;
@@ -2333,6 +2698,15 @@ function make(o) {
     ];
   }
 
+  /**
+   * @param {HudCamBasis} B
+   * @param {number} cx
+   * @param {number} cy
+   * @param {number} zOff
+   * @param {number} [tiltX]
+   * @param {number} [tiltY]
+   * @returns {Float32Array}
+   */
   function frameMatrix(B, cx, cy, zOff, tiltX = 0, tiltY = 0) {
     const pos = screenToCam(B, cx, cy, zOff);
     const R = B.right, U = B.up, Z = B.dir;
@@ -2346,8 +2720,16 @@ function make(o) {
     return K.mul(K.mul(base, K.turn(tiltX)), K.roll(tiltY));
   }
 
+  /**
+   * @param {RoomDrawRow[]} out
+   * @param {Float32Array} rootMat
+   * @param {string} ownKind
+   * @param {number} ownId
+   * @returns {HudEmitFn}
+   */
   function makeEmitter(out, rootMat, ownKind, ownId) {
     const M = ensureMeshes();
+    /** @type {Record<string, number>} */
     const MAT = root.S88TableStand?.MATERIAL || { aluminium: 56, walnut: 38, beech: 36, brass: 50, damperFelt: 59, ivorySubstitute: 71, blackLacquer: 74, dark: 3, enamel: 21, paper: 23, lamp: 6, wood: 20 };
     return (meshName, matName, col, t = {}, glow = 0, tex = null) => {
       const m = M?.[meshName];
@@ -2357,13 +2739,19 @@ function make(o) {
       if (t.turn) mat = K.mul(mat, K.turn(t.turn));
       if (t.tip) mat = K.mul(mat, K.tip(t.tip));
       if (t.roll) mat = K.mul(mat, K.roll(t.roll));
-      if (t.size) mat = K.mul(mat, Array.isArray(t.size) ? K.size(...t.size) : K.size(t.size));
+      if (t.size) mat = K.mul(mat, Array.isArray(t.size) ? K.size(t.size[0], t.size[1], t.size[2]) : K.size(/** @type {number} */ (t.size)));
       const matNum = matName === 'print' ? 100 : matName === 'printAlpha' ? 101 : (MAT[matName] ?? 21);
-      out.push([m, mat, matNum, col || [1, 1, 1], glow, tex, { kind: tex ? ownKind + '.' + ownId + '.tx' : ownKind, one: ownId, id: -1 }]);
+      /** @type {TableRgb} */
+      const rgb = col ? [col[0] ?? 1, col[1] ?? 1, col[2] ?? 1] : [1, 1, 1];
+      out.push([m, mat, matNum, rgb, glow, tex, { kind: tex ? ownKind + '.' + ownId + '.tx' : ownKind, one: ownId, id: -1 }]);
     };
   }
 
   // ---- Per-frame step & WebGL2 HUD geometry provider
+  /**
+   * @param {number} dt
+   * @param {number} ms
+   */
   function step(dt, ms) {
     const reduced = Boolean(calm?.matches);
     const moving = springs.step(dt, reduced);
@@ -2419,9 +2807,12 @@ function make(o) {
 
   /** Build world-space & foreground-space 3D solids for `ui/tape-room.js`. */
   function drawSolids() {
+    /** @type {RoomDrawRow[]} */
     const world = [];
+    /** @type {RoomDrawRow[]} */
     const front = [];
-    if (!room || !ensureMeshes()) return { world, front };
+    const M = ensureMeshes();
+    if (!room || !M) return { world, front };
     const B = cameraBasis();
     const hc = Boolean(highC?.matches || forced?.matches);
 
@@ -2431,13 +2822,14 @@ function make(o) {
       const X = B.S.view.x, Z = B.S.view.y;
       const k = T.kind(p.kind);
       const isSynth = Boolean(p.synthFace) || p.kind === 'synth';
+      /** @type {TableVec3} */
       const box = (p.synthFace && T.stands?.faceSize ? T.stands.faceSize(p.synthFace) : null) || k?.size || [24, 24, 24];
       const r = Math.max(box[0], box[1]) * 0.52;
-      const M = ensureMeshes();
       const liftY = calm?.matches ? 0.4 : (0.5 + springs.value('place:lift', 1) * 4.2);
       // Soft grounded floor shadow directly beneath the lifted carried thing
-      world.push([M.disc, K.mul(K.at(p.x - X, 0.05, p.y - Z), K.size(r, 1, r)), 3, [0.015, 0.015, 0.02], 0, null, { kind: 'hud.place', one: 0, id: -1 }]);
+      if (M.disc) world.push([M.disc, K.mul(K.at(p.x - X, 0.05, p.y - Z), K.size(r, 1, r)), 3, [0.015, 0.015, 0.02], 0, null, { kind: 'hud.place', one: 0, id: -1 }]);
       const ghostMat = K.mul(K.at(p.x - X, liftY, p.y - Z), K.turn(p.turn * Math.PI / 180));
+      /** @type {Record<string, number>} */
       const MAT = root.S88TableStand?.MATERIAL || { walnut: 38, dark: 3, aluminium: 11, paper: 1 };
       const cheek = 2.0;
       const faceAspect = (box[0] - cheek * 2.1) / Math.max(8, box[1] * 0.94);
@@ -2447,7 +2839,7 @@ function make(o) {
           : labels.shelfThumb(p.imgPath, () => { ui.dirtyThumb = true; wake(); }))
         : null;
       const Table = root.S88Tabletop, caseMat = isSynth ? K.mul(ghostMat, K.at(0, Table.lift(box), 0)) : ghostMat;
-      if (p.synthFace && frontPic?.tex) {
+      if (p.synthFace && frontPic?.tex && M.box && M.quad) {
         const [bw, bd, bh] = box;
         // Dark case body + walnut end cheeks + the synth's OWN margin-cropped front panel fitted to case proportions
         world.push([M.box, K.mul(caseMat, K.mul(K.at(0, bh * 0.46, 0), K.size(bw - cheek * 2, bh * 0.88, bd))), MAT.dark ?? 3, [0.04, 0.042, 0.048], 0, null, { kind: 'hud.place', one: 1, id: -1 }]);
@@ -2460,10 +2852,11 @@ function make(o) {
         stand.miniature(p.kind, ghostMat, 1, world,{ insert:p.insert || p.lab });
       }
       // Carry the synth's loudspeaker (`t.horn`) together with the case — exact same size & look as ui/room/synth.js!
-      if (isSynth) {
+      if (isSynth && M.box && M.disc && M.hornRim && M.hornCone && M.hornHigh) {
         const h = p.horn || defaultSynthHorn(box, 1);
         // The stands of both: every solid but the case and the loudspeaker
-        for (const [is, x, y, low, a, b, c] of Table.cased({ box, horn: h }).slice(1, -1)) {
+        for (const spec of Table.cased({ box, horn: h }).slice(1, -1)) {
+          const is = spec[0], x = spec[1], y = spec[2], low = spec[3], a = spec[4], b = spec[5] ?? 0, c = spec[6] ?? 0;
           const [wide, deep, high] = is === 'box' ? [a, b, c] : [a * 1.8, a * 1.8, b];
           world.push([M.box, K.mul(ghostMat, K.mul(K.at(x, low + high / 2, y), K.size(wide, high, deep))), MAT.dark ?? 3, [0.02, 0.02, 0.023], 0, null, { kind: 'hud.place.stand', one: 2, id: -1 }]);
         }
@@ -2518,10 +2911,11 @@ function make(o) {
       const b = screenToCam(B, edgeX, edgeY, 0.3);
       const cx = m[0] - B.S.view.x, cy = m[1], cz = m[2] - B.S.view.y;
       const vx = b[0] - cx, vz = b[2] - cz, vl = Math.hypot(vx, vz) || 1;
+      /** @type {TableVec3} */
       const a = [cx + (vx / vl) * rad, cy + 4, cz + (vz / vl) * rad];
       const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2];
       const len = Math.hypot(dx, dy, dz);
-      if (len > 1) {
+      if (len > 1 && M.wire && M.nut) {
         const ux = dx / len, uy = dy / len, uz = dz / len;
         const tx = Math.abs(uy) < 0.9 ? -uz : 1, tz = Math.abs(uy) < 0.9 ? ux : 0;
         const tl = Math.hypot(tx, tz) || 1;
@@ -2533,8 +2927,8 @@ function make(o) {
           fx, fy, fz, 0,
           a[0], a[1], a[2], 1,
         ]);
-        world.push([hudMeshes.wire, tm, 50, [0.88, 0.68, 0.32], 0.16, null, { kind: 'hud.wire', one: p.slot, id: -1 }]);
-        world.push([hudMeshes.nut, K.mul(K.at(a[0], a[1], a[2]), K.size(1.5, 1.5, 1.5)), 50, [0.88, 0.68, 0.32], 0.18, null, { kind: 'hud.clip', one: p.slot, id: -1 }]);
+        world.push([M.wire, tm, 50, [0.88, 0.68, 0.32], 0.16, null, { kind: 'hud.wire', one: p.slot, id: -1 }]);
+        world.push([M.nut, K.mul(K.at(a[0], a[1], a[2]), K.size(1.5, 1.5, 1.5)), 50, [0.88, 0.68, 0.32], 0.18, null, { kind: 'hud.clip', one: p.slot, id: -1 }]);
       }
     }
 
@@ -2562,6 +2956,9 @@ function make(o) {
 
     // 4. Vintage broadcast Adjust plates (step aside while touring case is open!)
     const scPlate = scaleAt(B, 0.5);
+    const activeDragItemId = (ui.drag && (ui.drag.kind === 'slide' || ui.drag.kind === 'lever' || ui.drag.kind === 'roomSlide')) ? ui.drag.item.id : '';
+    const activeDragSlot = (ui.drag && (ui.drag.kind === 'slide' || ui.drag.kind === 'lever' || ui.drag.kind === 'plate')) ? ui.drag.slot : -1;
+    const activeTrayDragId = (ui.drag?.kind === 'roomSlide') ? ui.drag.item.id : (ui.drag?.kind === 'mixSlide' ? ui.drag.strip.id : '');
     for (const p of plates) {
       const prog = springs.value('plate:open:' + p.slot, 1);
       if (prog < 0.02) continue;
@@ -2573,15 +2970,15 @@ function make(o) {
       const tiltY = B.py;
       const plateM = frameMatrix(B, cx, cy, 0.5, tiltX, tiltY);
       const sig = [
-        p.spec.title, p.layout.page, p.layout.h, ui.drag?.item?.id || '', ui.focusId,
-        ...p.layout.items.map(it => it.id + ':' + it.shown + ':' + Math.round(it.value)),
+        p.spec.title, p.layout.page, p.layout.h, activeDragItemId, ui.focusId,
+        ...p.layout.items.map(it => it.id + ':' + it.shown + ':' + Math.round(it.value ?? 0)),
       ].join('|');
       const pic = labels.draw('plate:' + p.slot, sig, p.layout.w, p.layout.h, (ctx, w, h, pal) => {
         const localFocus = ui.focusId.startsWith('plate:' + p.slot + ':')
           ? ui.focusId.slice(('plate:' + p.slot + ':').length).replace(/^ctrl:/, '')
           : '';
         Panel.paintFace(ctx, w, h, pal, p.spec, p.layout, {
-          dragId: ui.drag?.slot === p.slot ? ui.drag.item?.id : '',
+          dragId: activeDragSlot === p.slot ? activeDragItemId : '',
           focusId: localFocus,
         });
       }, hc);
@@ -2592,7 +2989,7 @@ function make(o) {
       Panel.emit3d(emit, p.layout, scPlate, pic?.tex || null, keyPic?.tex || null, {
         hoverId: ui.hoverId,
         hoverChoice: ui.hoverChoice,
-        dragId: ui.drag?.slot === p.slot ? ui.drag.item?.id : '',
+        dragId: activeDragSlot === p.slot ? activeDragItemId : '',
         focusId: ui.focusId.replace(/^plate:\d+:ctrl:/, ''),
         spring: (k, def) => springs.value(k, def),
       });
@@ -2622,25 +3019,27 @@ function make(o) {
       const pic = labels.draw('tray:face', sig, trayLay.w, trayLay.h, (ctx, w, h, pal) => {
         Tray.paintFace(ctx, w, h, pal, trayLay, {
           focusId: ui.focusId,
-          dragId: ui.drag?.item?.id || ui.drag?.strip?.id || '',
+          dragId: activeTrayDragId,
         });
       }, hc);
       const keyPic = trayLay.hasChoices ? labels.draw('tray:keys', sig, trayLay.w, trayLay.h, (ctx, w, h, pal) => {
         Tray.paintKeyOverlay(ctx, w, h, pal, trayLay);
       }, hc) : null;
       const emit = makeEmitter(front, caseM, 'hud.tray', 0);
+      /** @type {HudEmitMiniFn | null} */
       const emitMini = stand?.miniature ? (kind, mx, my, mz, sc, angle, tilt = 0.24, crop = null, insert = null) => {
         const localM = K.mul(K.mul(K.at(mx, my, mz), K.roll(tilt)), K.turn(angle));
-        stand.miniature(kind, K.mul(caseM, localM), sc, front, { crop,insert });
+        stand.miniature(kind, K.mul(caseM, localM), sc, front, crop ? { crop, insert } : { insert });
       } : null;
       const onThumb = () => { ui.dirtyThumb = true; wake(); };
+      /** @param {string} id */
       const thumbFor = id => (String(id || '').startsWith('kit/')
         ? labels.shelfThumb(id, onThumb)
         : id === '@song' ? null : labels.roomThumb(id, onThumb));
       Tray.emit3d(emit, trayLay, scTray, trayOpen, traySlide, ui.spin, pic?.tex || null, keyPic?.tex || null, emitMini, thumbFor, {
         hoverId: ui.hoverId,
         hoverChoice: ui.hoverChoice,
-        dragId: ui.drag?.item?.id || ui.drag?.strip?.id || '',
+        dragId: activeTrayDragId,
         focusId: ui.focusId.replace(/^tray:cell:/, ''),
         swipePx: swipeOffset,
         reelSpin: springs.value('reel:spin', 0),
@@ -2660,6 +3059,7 @@ function make(o) {
     return Math.max(t * 0.80, p * 0.38);
   }
 
+  /** @param {number} slot */
   function liftOf(slot) {
     return springs.value('lift:' + slot, 0) * 5.5;
   }
@@ -2704,10 +3104,10 @@ function make(o) {
     focusTree.off();
     labels.clear();
     sound?.off();
-    if (A?.roomUi) {
-      A.roomUi.emit = null;
-      A.roomUi.menu = { open: false, section: '', shelf: '' };
-      A.roomUi.plates = [];
+    if (roomUi) {
+      roomUi.emit = null;
+      roomUi.menu = { open: false, section: '', shelf: '' };
+      roomUi.plates = [];
     }
     room?.clearFraming?.();
     if (room?.hud) room.hud(null);

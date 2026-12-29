@@ -1,14 +1,81 @@
-// Compile through the public export map, with the same strict options as a consumer.
-import { AudioKit, CommandKit, MusicKit, RoomKit, loadManifest } from 'stellate88/kits';
-import { transposeNotes, type MidiNote } from 'stellate88/music-kit';
-import { createAudioEngine } from 'stellate88/audio-kit';
+// Compile through the public export map, with the strictest TypeScript options under both
+// NodeNext (tsconfig.kits.json) and Bundler (tsconfig.kits.bundler.json) with skipLibCheck: false.
+import {
+  AtlasKit,
+  AudioKit,
+  CommandKit,
+  ControlKit,
+  DocKit,
+  EffectKit,
+  InstrumentKit,
+  LocaleKit,
+  ModKit,
+  ModelKit,
+  MusicKit,
+  RoomKit,
+  SPLKit,
+  SongKit,
+  StudioKit,
+  VerifyKit,
+  VideoKit,
+  isKitError,
+  loadManifest,
+  type Hz,
+  type Seconds,
+} from 'stellate88/kits';
+import { transposeNotes, quantizeNotes, type MidiNote } from 'stellate88/music-kit';
+import { createAudioEngine, createMockHost } from 'stellate88/audio-kit';
 import { parsePlayableDoc } from 'stellate88/doc-kit';
+import { createInstrument } from 'stellate88/instrument-kit';
 
+// 1. Positive usage across all 17 kits + generics inferred without explicit type arguments
 const notes = [{ s: 0, n: MusicKit.nameToMidi('Eb4'), l: 1, color: 'blue' }];
 const shifted = transposeNotes(notes, 1);
-const color: string = shifted[0].color;
-const quantized: MidiNote[] = MusicKit.quantizeNotes(shifted);
-const engine: AudioKit.AudioEngine = createAudioEngine(AudioKit.createMockHost());
+const firstNote = shifted[0];
+const color: string = firstNote ? firstNote.color : '';
+const quantized: MidiNote[] = quantizeNotes(shifted, 1);
+const pitchLabel: string = LocaleKit.formatPitchName(60, 'solfege');
+
+const part = CommandKit.definePart({ name: 'example', state: { volume: 1 } });
+const volume: number = part.state.volume;
+const engine: AudioKit.AudioEngine = createAudioEngine(createMockHost());
+const quartet = SongKit.createQuartet({ name: 'Warm' });
+const mix = SongKit.evaluateQuartetMix(quartet);
+
+const model = ModelKit.createModelSpec('Bar');
+ModelKit.addPart(model, 'hit', 'mallet');
+ModelKit.addJoin(model, { excite: 'hit', on: 'bar' });
+
+const lab = EffectKit.defineEffectLab({
+  id: 'mini',
+  params: { drive: { min: 0, max: 10, def: 2 } },
+  choices: { mode: { values: ['tape', 'valve'] } },
+});
+const lfoVal: number = ModKit.evaluateLfo({ shape: 0 }, 0.25);
+const laneVal: number = ModKit.evaluateLane([{ bar: 0, val: 10, to: 'HOLD' }], 1);
+
+const video = VideoKit.createVideoEngine({ call: (cmd, ...args) => `${cmd}:${args.length}` });
+const frameEcho: string = video.renderFrame(0.5);
+
+const shellName: string = AtlasKit.MUSIC_SHELLS.daw.name;
+const flowPluginName: string = AtlasKit.flowPlugin.name;
+
+const cmdEngine = CommandKit.createEngine({ parts: [lab.toCommandPart()] });
+const splHost = SPLKit.createSplHost({ graph: cmdEngine });
+const bound = ControlKit.bindControl(cmdEngine, 'mini:set_drive', {
+  el: { value: '', setAttribute() {}, addEventListener() {}, removeEventListener() {} },
+  get: s => s['mini']?.drive,
+});
+
+const instSpec = {
+  family: 'model',
+  id: 'bell',
+  controls: [{ key: 'tone', min: 0, max: 100, def: 50 }],
+} as const;
+const instState = createInstrument(instSpec, { tone: 80 });
+const toneVal: number = instState.controls.tone;
+const families = InstrumentKit.INSTRUMENT_FAMILIES;
+
 const room = await RoomKit.loadStudioTemplate('house');
 if (room) {
   const report = await RoomKit.verifyStudioTemplate(room);
@@ -16,11 +83,138 @@ if (room) {
 }
 const manifest = await loadManifest();
 const help = parsePlayableDoc('# ' + manifest.name);
-const part = CommandKit.definePart({ name: 'example', state: { volume: 1 } });
-const volume: number = part.state.volume;
-engine.dispose();
+const studioPlugin = StudioKit.createStudioPlugin({ kinds: ['quartet'] });
+const studioKindKeys: string[] = Object.keys(studioPlugin.kinds);
+const cmdVerify = VerifyKit.verifyCommandParts(lab.toCommandPart());
 
-// @ts-expect-error The template can be absent.
-RoomKit.templateToSpl(room);
+// Branded unit check
+declare const freq: Hz;
+declare const dur: Seconds;
+function acceptHz(f: Hz): Hz { return f; }
+acceptHz(freq);
+
+// Typed error guard
+try {
+  engine.dispose();
+} catch (err: unknown) {
+  if (isKitError(err)) console.log(err.code, err.path, err.message);
+}
+
+bound.destroy();
+cmdEngine.close();
+video.dispose();
+void [color, quantized, pitchLabel, volume, mix, lfoVal, laneVal, frameEcho, shellName, flowPluginName, splHost, toneVal, families, help, studioKindKeys, cmdVerify];
+
+// =========================================================================
+// 2. Compiler refusal proofs (@ts-expect-error) across every kit's exports
+// =========================================================================
+
+// Branded units cannot mix
+// @ts-expect-error Seconds cannot be passed where Hz is required.
+acceptHz(dur);
+// @ts-expect-error Raw number cannot be passed where Hz is required.
+acceptHz(440);
+
+// LocaleKit
+// @ts-expect-error Invalid note naming mode must be rejected.
+LocaleKit.formatPitchName(60, 'latin');
+// @ts-expect-error String cannot be passed as MIDI note.
+LocaleKit.formatPitchName('C4');
+// @ts-expect-error LTR_MUSICAL_RULES is readonly.
+LocaleKit.LTR_MUSICAL_RULES.mirrorControls = false;
+
+// MusicKit
 // @ts-expect-error A pitch alone does not specify a note.
 transposeNotes([{ n: 60 }], 2);
+// @ts-expect-error Semitones must be a number, not a string.
+transposeNotes(notes, '2');
+// @ts-expect-error Grid must be a number.
+quantizeNotes(notes, '1/16');
+
+// CommandKit
+// @ts-expect-error definePart requires a name field.
+CommandKit.definePart({ state: { a: 1 } });
+// @ts-expect-error createS88CommandAdapter requires an object with .all().
+CommandKit.createS88CommandAdapter({});
+
+// SongKit
+// @ts-expect-error Invalid Quartet slot kind must be rejected.
+SongKit.createQuartet({ slots: [{ kind: 'NEURON' }] });
+// @ts-expect-error blendWeights requires two numeric coordinates.
+SongKit.blendWeights(0.5);
+
+// AudioKit
+// @ts-expect-error analyzeBuffer requires Float32Array channels, not number[].
+AudioKit.analyzeBuffer([0, 1], [0, 1]);
+// @ts-expect-error createAudioEngine requires an AudioHost, not a plain string.
+createAudioEngine('mock');
+// @ts-expect-error CPP_TARGETS is readonly.
+AudioKit.CPP_TARGETS.push({ id: 'x', about: 'y' });
+
+// SPLKit
+// @ts-expect-error createSplHost requires { graph }.
+SPLKit.createSplHost({});
+
+// InstrumentKit
+// @ts-expect-error Unknown control key on const spec must be rejected.
+createInstrument(instSpec, { brightness: 50 });
+// @ts-expect-error Unknown instrument family must be rejected.
+createInstrument({ family: 'operator', id: 'bad', controls: [] });
+
+// ModelKit
+// @ts-expect-error Unrecognized join shape must be rejected.
+ModelKit.addJoin(model, { bogus: 'x' });
+// @ts-expect-error Curve must be 'linear' or 'exp'.
+ModelKit.addControl(model, 'X', 'tip', 0.5, [{ part: 'hit', param: 'p', lo: 0, hi: 1, curve: 'log' }]);
+
+// EffectKit
+// @ts-expect-error defineEffectLab requires an id.
+EffectKit.defineEffectLab({ title: 'No ID' });
+// @ts-expect-error EFFECT_LABS is readonly.
+EffectKit.EFFECT_LABS[0].front.push('Extra');
+
+// ModKit
+// @ts-expect-error Lane segment mode must be 'LINEAR' or 'HOLD'.
+ModKit.evaluateLane([{ bar: 0, val: 1, to: 'CURVE' }], 0);
+// @ts-expect-error evaluateLfo requires numeric cycles.
+ModKit.evaluateLfo({ shape: 0 }, '0.5');
+
+// VideoKit
+// @ts-expect-error Video host must provide call().
+VideoKit.createVideoEngine({});
+// @ts-expect-error VIDEO_SPEC is readonly.
+VideoKit.VIDEO_SPEC.maxInstructions = 128;
+
+// AtlasKit
+// @ts-expect-error MUSIC_SHELLS is readonly.
+AtlasKit.MUSIC_SHELLS.daw = AtlasKit.MUSIC_SHELLS.pocket;
+
+// ControlKit
+// @ts-expect-error Unknown control kind override must be rejected.
+ControlKit.bindControl(cmdEngine, 'mini:set_drive', { kind: 'wheel' });
+// @ts-expect-error HUES is readonly.
+ControlKit.HUES.level = '#000000';
+
+// RoomKit
+// @ts-expect-error The template can be absent.
+RoomKit.templateToSpl(room);
+// @ts-expect-error Seat must be a 2-tuple or 3-tuple of numbers.
+RoomKit.seatAcoustics({ width: 8 }, [1]);
+// @ts-expect-error ROOM_MATERIALS is readonly.
+RoomKit.ROOM_MATERIALS.WOOD.absorption = 0.9;
+
+// StudioKit
+// @ts-expect-error createStudioPlugin rejects non-string kinds.
+StudioKit.createStudioPlugin({ kinds: [42] });
+// @ts-expect-error STUDIO_KINDS is readonly.
+StudioKit.STUDIO_KINDS.pop();
+
+// DocKit
+// @ts-expect-error parsePlayableDoc requires a string, not a number.
+parsePlayableDoc(123);
+// @ts-expect-error createContextualHelp requires { graph }.
+DocKit.createContextualHelp({});
+
+// VerifyKit
+// @ts-expect-error verifyAudio requires an AudioHost, not a number.
+VerifyKit.verifyAudio(42);

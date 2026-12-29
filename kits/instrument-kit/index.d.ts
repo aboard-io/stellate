@@ -1,8 +1,8 @@
-/** Family IDs in SDK display order. A family identifies the renderer for the entire instrument. */
+/** Family IDs in SDK display order (frozen). A family identifies the renderer for the entire instrument. */
 export declare const INSTRUMENT_FAMILIES: readonly ['model', 'rack', 'analog', 'cubic', 'fm', 'sampler', 'voice', 'drums'];
 
 /** The family ID stored in an SPL declaration and every setting saved from it. Pair it with the instrument ID when loading a sound. */
-export type InstrumentFamily = typeof INSTRUMENT_FAMILIES[number];
+export type InstrumentFamily = (typeof INSTRUMENT_FAMILIES)[number];
 
 /** Inclusive integer bounds in instrument units. Label and endpoint strings are translation IDs. */
 export interface InstrumentControl {
@@ -42,34 +42,38 @@ export interface InstrumentState<Spec extends InstrumentSpec = InstrumentSpec> {
 /** The small part of S88Spl used to evaluate a declaration in a fresh session. */
 export interface InstrumentInterpreter {
   session(host: {
-    song(): object;
+    song(): Readonly<Record<string, never>>;
     has(id: string): boolean;
     check(id: string, args: unknown): string[];
     whyNot(id: string): string;
     exec(id: string, args: unknown): never;
   }): {
-    run(source: string): Promise<{ ok: boolean; error?: string; line?: number }>;
-    sess(): { vars: ReadonlyMap<string, unknown> };
+    run(source: string): Promise<{ readonly ok: boolean; readonly error?: string; readonly line?: number }>;
+    sess(): { readonly vars: ReadonlyMap<string, unknown> };
   };
 }
 
-/** Copy the defaults and apply integer edits. Unknown keys and values outside the declared range throw. */
+/** Copy the defaults and apply integer edits (returns a fresh copy). Unknown keys and values outside the declared range throw. */
 export declare function createInstrument<const Spec extends InstrumentSpec>(
   spec: Spec,
   overrides?: Partial<InstrumentState<Spec>['controls']>
 ): InstrumentState<Spec>;
 
-/** Read instrument_spec from a trusted SPL program. The source is retained verbatim. */
+/** Read instrument_spec from a trusted SPL program (returns a fresh copy). The source is retained verbatim. */
 export declare function readInstrumentSpec(
-  source: string, spl: InstrumentInterpreter
+  source: string,
+  spl: InstrumentInterpreter
 ): Promise<InstrumentSpec & { readonly source: string }>;
 
-/** Read instrument_state from trusted SPL. All keys must be present and match the receiving specification. */
+/** Read instrument_state from trusted SPL (returns a fresh copy). All keys must be present and match the receiving specification. */
 export declare function readInstrumentState<const Spec extends InstrumentSpec>(
-  source: string, spec: Spec, spl: InstrumentInterpreter
+  source: string,
+  spec: Spec,
+  spl: InstrumentInterpreter
 ): Promise<InstrumentState<Spec>>;
 
 /** Write a setting as SPL. Passing its spec checks the ranges and includes a fresh declaration with the edited defaults. */
 export declare function instrumentToSpl<const Spec extends InstrumentSpec>(
-  state: InstrumentState<Spec>, spec?: Spec
+  state: InstrumentState<Spec>,
+  spec?: Spec
 ): string;

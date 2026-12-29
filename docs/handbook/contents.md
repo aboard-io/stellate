@@ -18,6 +18,7 @@ A small edit touches several parts of Stellate. Trace one command from the page 
 - [Navigate the workstation](../SURFACE.md)
 - [Use the engine from your own program](../STUDIO_HOSTS.md)
 - [Read the numbered specification](../STELLATE88.md)
+- [Type safety standard and checks](../TYPES.md)
 
 ## The song and the machine
 

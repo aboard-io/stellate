@@ -1,8 +1,7 @@
-// @ts-nocheck
 // STELLATE 88: the ways the generators know by name. Made by tools/content.mjs from ui/spl/styles: change them there.
-(function (root) {
+(function (/** @type {typeof globalThis} */ root) {
 'use strict';
-const msg = (root.S88L10n || require('../lib/l10n/' + 'index.js')).t; // (in two parts so that the type check of stellate.js does not follow it)
+const msg = (root.S88L10n || /** @type {{ t(id: string): string }} */ (require('../lib/l10n/' + 'index.js'))).t; // (in two parts so that the type check of stellate.js does not follow it)
 const STYLES = {
 bassline: {
   '808': { get about() { return msg('bass-style-808'); }, notes: [2, 5], offbeat: 55, rhythms: [[0, 6, 10], [0, 3, 10], [0, 7, 10, 14], [0, 10, 11], [0, 3, 6, 11]], tones: { root: 8, octave: 2, low_seventh: 1, fifth: 1, third: 1 }, held: 95, kick: 85, phrases: { aaab: 2, abac: 2 } },

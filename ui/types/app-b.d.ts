@@ -22,7 +22,7 @@ interface S88AppApi {
   cubeDests(at: string): { axis: string; id: string; t: number; pad: number }[]; // (mod.js)
   /** where a route takes a setting, and the routes to one with how far they take it */
   movedTo(id: string, base: number, x: number): number; // (mod.js)
-  reachOf(p: any, id: string): { routes: import('../os/core/schema.js').Route[]; lo: number; hi: number }; // (mod.js)
+  reachOf(p: Patch, id: string): { routes: Route[]; lo: number; hi: number }; // (mod.js)
   /** a destination as a person reads it */
   destLabel(id: string, t?: number | null, short?: boolean): string; // (mod.js)
   modLo: {
@@ -97,7 +97,7 @@ interface S88AppApi {
   voiceOf(o: Partial<Operator> | null | undefined): VoiceValues; // (voice.js: THE VOICE's values, in order)
   hasVoice(c: CommandCtx): boolean; // (voice.js: the VOICES menu)
   clearOfWords(s: Song, k: number, mode: string, length: string): { mode: string; length: string } | null; // (arrange.js: a transition that cuts no sung word)
-  hasVoiceRoom(song: any, key: number): boolean; // (mix.js: whether something makes room for the voice on track `key`)
+  hasVoiceRoom(song: SongData, key: number): boolean; // (mix.js: whether something makes room for the voice on track `key`)
   /** the server's searchable score library, if served (os/app/scores.js) */
   scores: {
     available(): boolean;
@@ -117,10 +117,10 @@ interface S88AppApi {
   toArrange(): void; // (audio.js)
   AUDIO_TOOLS: AudioTool[]; // (audio.js)
   /** the takes no song in the history points at, let go */
-  openRecorded(result: { song: any, media?: TakeFile[] }, current: () => boolean,
-    open: (song: any) => boolean): Promise<boolean>;
-  audioGc(): Promise<any> | void; // (audio.js)
-  sungMoved(notes: any[], op: string, from: number, to: number, grown: number): any[]; // (audio.js)
+  openRecorded(result: { song: SongData | RawSong, media?: TakeFile[] }, current: () => boolean,
+    open: (song: SongData | RawSong) => boolean): Promise<boolean>;
+  audioGc(): Promise<unknown> | void; // (audio.js)
+  sungMoved(notes: Note[], op: string, from: number, to: number, grown: number): Note[]; // (audio.js)
   audioParts: {
     rateOf(cl: { media: number } | null | undefined): number; TOOLS: AudioTool[]; st(): UiState['audio']; takeOf(id: number): Take | undefined;
     fmtStep(v: number): string; fmtSecs(f: number, rate: number): string; CLIPF: Record<string, AudioClipField>;
@@ -145,11 +145,11 @@ interface S88AppApi {
   cubePatch(name: string): Patch; // (cube.js)
   budget(): BudgetNow; // (budget.js)
   mpe: { lower: number; upper: number; bend: number; masterBend: number }; // (mpe.js)
-  knobAt(at: string): { name: string; value: number; ops(u: number): any[] } | null; // (midi-knobs.js)
-  layersShape(t: number, f: string): { own(): boolean; heard: number[]; value: number; read(u: number): number; place(v: number): number; ops(u: number): any[] };
+  knobAt(at: string): { name: string; value: number; ops(u: number): Op[] } | null; // (midi-knobs.js)
+  layersShape(t: number, f: string): { own(): boolean; heard: number[]; value: number; read(u: number): number; place(v: number): number; ops(u: number): Op[] };
   knobsLearned(): { cc: number; at: string }[];
   midiKnob(cc: number, v: number): boolean;
-  keptSong(name: string): Promise<any>; // (dj.js)
+  keptSong(name: string): Promise<SongData | null>; // (dj.js)
   mpeSet(o: Partial<{ lower: number; upper: number; bend: number; masterBend: number }>): void; // (budget.js)
   budgetRaw(): Partial<EngineBudget>; // (budget.js)
   patchCost(p: Partial<Patch> | null | undefined): number; // (budget.js)
@@ -315,7 +315,7 @@ interface WordsApi {
 interface S88AppApi {
   // (design.js: DESIGN, section 49)
   /** why a NET patch cannot be put on an operator, or '' */
-  netIssue(d: any): string;
+  netIssue(d: unknown): string;
   /** the design tools, in the order the page shows them; ready is false for those still to come */
   DESIGN_TOOLS: { name: string; icon: string; ready: boolean; about: string }[];
   /** the factory patches NEW starts from */
@@ -384,12 +384,12 @@ interface S88AppApi {
   studioControlsOf(tool:S88AppApi['STUDIOS'][number]['tools'][number]):FaceControl[];
   designPatchIssue(parsed:ReturnType<S88SplApi['parse']>,hints?:Map<number,string>):{line:number;error:string}|null;
   studioToolIssue(parsed:ReturnType<S88SplApi['parse']>):{line:number;error:string}|null;
-  studioIssue(parsed:ReturnType<S88SplApi['parse']>,spec?:Record<string,any>):{line:number;error:string}|null;
-  readStudio(src:string):Promise<{title:string; [name:string]:any}>;
+  studioIssue(parsed:ReturnType<S88SplApi['parse']>,spec?:Record<string,unknown>):{line:number;error:string}|null;
+  readStudio(src:string):Promise<{title:string; [name:string]:unknown}>;
   splRun(src: string): Promise<SplResult>;
-  runHere(src: string, values: Record<string, any>, label: string): Promise<{
+  runHere(src: string, values: Record<string, unknown>, label: string): Promise<{
     ok: boolean; error?: string; line?: number; out: string[];
-    cmds: string[]; note: string; vars: Map<string, any>;
+    cmds: string[]; note: string; vars: Map<string, unknown>;
   }>;
   genreHooks: Record<string, string[]>;
   splCommands(): string[];
@@ -536,9 +536,9 @@ interface S88AppApi {
   /** the design's program, listed a step a line */
   designCost(p:MicroProg):number;
   /** design.instrument's checks of a description's shape: why it cannot go on an operator, or '' */
-  builtIssue(d:any):string;
+  builtIssue(d:unknown):string;
   cancelInstruments?(recorded: Op[]): void;
-  /** ops, and changes to the instruments kept in this browser, as one step (os/app/modular.js) */ keepWith(ops: Op[], changes: { before: any; item: any }[], options?: any): boolean;
+  /** ops, and changes to the instruments kept in this browser, as one step (os/app/modular.js) */ keepWith(ops: Op[], changes: { before: unknown; item: unknown }[], options?: DispatchOpts): boolean;
   /** a rack of ui/spl/racks run: what it built, or why not */ builtRack(id: string): Promise<any>;
   /** why the last change to a rack was refused ('' it was made) */ rackError?: string;
   /** (THE RACKS) the patch read as a rack, said a cable a line, and written back as SPL */ rackOf(g: MicroGraph | null | undefined, tool?: string): { modules: RackModuleT[]; cables: { from: RackJackT; to: RackJackT; a: string; b: string; kind: string }[] }; rackSay(g: MicroGraph | null | undefined, tool?: string): string[]; rackLook(g: MicroGraph | null | undefined, style?: string): Record<string, string>; rackScript(p: MicroProg | null | undefined): string;
@@ -554,7 +554,7 @@ interface S88AppApi {
   /** GENRE DESIGN's HEAR: what is being auditioned (i the section looped, null the whole sketch), or null */
   designGenreHearing(): { i: number | null } | null;
   /** opens a genre a script made (a map) as a draft: what is wrong with it, or '' */
-  designGenreMap(map: any): string;
+  designGenreMap(map: GenreMap): string;
   designGenreScript(g: BandGenre, o?: { drums?: string, themes?: string, cycles?: boolean, run?: string }): string; designGenreFile(name: string): string;
   /** GENRE DESIGN's named parts (section 49): the default progression names, the chairs, the most of a kind; a
    * progression typed and said (I VI:MIN IV V:7*2); every genre's parts filled in; the section picked (-1 none); what
@@ -572,7 +572,7 @@ interface S88AppApi {
   /** the rules of the genre being designed at its seed (worked out again when either changed); what its code said last */
   designGenreRules(): Promise<BandRules | null>;
   /** THE GM CARD (os/app/gm.js, section 58): the card as the engine has it, or null when out */
-  gmCard(): any;
+  gmCard(): { in?: boolean; samples?: number; programs?: number; drums?: number; [k: string]: unknown } | null;
   /** the GM program a sound plays (0..127, 128 the kit), -1 when none */
   gmProgramOf(p: Partial<Patch> | null | undefined): number;
   /** a program's label: '001 ACOUSTIC GRAND PIANO' */
@@ -684,7 +684,7 @@ interface S88AppApi {
   /** pages that are studios: a tile on STUDIOS that opens the page */
   pageStudios: { id: string, page: string, title: string, about: string, icon: string }[];
   /** the DJ decks (os/app/dj.js) */
-  dj: { deck(k: number): DjDeckView; xf(): number; apart(): { tempo: number, beat: number, bar: number, ms: number }; xfBeats(): number; set(k: number, o: any): void; setXf(x: number): void;
+  dj: { deck(k: number): DjDeckView; xf(): number; apart(): { tempo: number, beat: number, bar: number, ms: number }; xfBeats(): number; set(k: number, o: Record<string, unknown>): void; setXf(x: number): void;
     load(k: number, genre: string, seed?: number): Promise<void>; stopAll(): void; release(): void; reopen(): void; ready(): boolean; useClock(f: (() => number) | null): void; genres(): string[]; EQ_MIN: number; EQ_MAX: number;
     /** THE BLEND's move (a path through crossfade, bass and highs), where its walk is, the mixer's place now; the walk stepped on to the page's ms */
     blend(): { path: CubePath | null, at: number[] | null, now: number[] }; blendTick(ms: number): void };
@@ -705,21 +705,21 @@ interface S88AppApi {
   /** the melody lessons' surface (os/app/line-room.js): the line as it stands, where the music is in it, how its notes bend, and what of it goes in a song */
   lineRoom: { now(): any; at(): number | null; flash(): Record<string, number>; how(): LineHow; msStep(): number; changes(): number; made(): { id: string, thing: any } };
   /** the chord lessons' surface (os/app/chords-room.js): the chords as they stand, each in its place, where the music is, what you did */
-  chordsRoom: { now(): { key: string, manner: string, bpm: number, hide: boolean, sel: number, places: { word: string, show: string, name: string, notes: number[] | null, names: string[], len: number }[], hits: number[], partials: ChangesPartial[], exact: boolean }; did(): { found: number[], wrong: number, landed: number, last: string, pads: string[], taps: { ms: number, ok: boolean, id: number }[], version: number, heard: number[], answer: number, kept: boolean, flash: number, lit: string, hint: number, said: string }; at(): number | null; place(): number; pads(): { name: string, n: number }[]; total(): number; keys(i: number): number[]; name(word: string): { show: string, name: string }; made(): { id: string, thing: any } };
+  chordsRoom: { now(): { key: string, manner: string, bpm: number, hide: boolean, sel: number, places: { word: string, show: string, name: string, notes: number[] | null, names: string[], len: number }[], hits: number[], partials: ChangesPartial[], exact: boolean }; did(): { found: number[], wrong: number, landed: number, last: string, pads: string[], taps: { ms: number, ok: boolean, id: number }[], version: number, heard: number[], answer: number, kept: boolean, flash: number, lit: string, hint: number, said: string }; at(): number | null; place(): number; pads(): { name: string, n: number }[]; total(): number; keys(i: number): number[]; name(word: string): { show: string, name: string }; made(): { id: string, thing: WorldThing | null } };
   /** the rhythm lessons' surface (os/app/rhythm-room.js): the cycle as it stands, where the music is in it, your taps */
-  rhythmRoom: { now(): { id: string, t: number, thing: WorldThing | null, hits: Note[], rows: string[], heard: string[], turn: number, kept: boolean }; at(): number | null; taps(): { ms: number, ok: boolean, pad: number, id: number }[]; flash(): number[]; lag(): number; targets(on: any): { at: number[], len: number }; late(row: string): number; hands(): { on: any, pad?: number }[]; made(): { id: string, notes: Note[], swing: number } };
+  rhythmRoom: { now(): { id: string, t: number, thing: WorldThing | null, hits: Note[], rows: string[], heard: string[], turn: number, kept: boolean }; at(): number | null; taps(): { ms: number, ok: boolean, pad: number, id: number }[]; flash(): number[]; lag(): number; targets(on: unknown): { at: number[], len: number }; late(row: string): number; hands(): { on: unknown, pad?: number }[]; made(): { id: string, notes: Note[], swing: number } };
   /** the voice lessons' surface (os/app/voices-room.js): the piece as it stands, where the music is in it, what you sing */
-  voicesRoom: { now(): { id: string, name: string, bpm: number, len: number, voices: { name: string, sound: string, notes: { s: number, n: number, l: number, v: number }[], on: boolean, cents: number, shift: number, moved: number }[], thing: WorldThing | null, taken: boolean, youAre: { on: string, n?: number, secs?: number, kind: string, within?: number } | null }; at(): number | null; heard(voice: string): { s: number, n: number, l: number, v: number }[]; noteAt(voice: string, step: number): { s: number, n: number, l: number, v: number } | null; ladder(): number[]; rung(note: number): number; apart(a: number, b: number): number; nameOf(note: number): string; slot(): number; span(): number; beating(q: any): number; taps(): { ms: number, ok: boolean, id: number }[]; down(): boolean; got(): Record<number, number>; made(): { id: string, thing: any } };
+  voicesRoom: { now(): { id: string, name: string, bpm: number, len: number, voices: { name: string, sound: string, notes: { s: number, n: number, l: number, v: number }[], on: boolean, cents: number, shift: number, moved: number }[], thing: WorldThing | null, taken: boolean, youAre: { on: string, n?: number, secs?: number, kind: string, within?: number } | null }; at(): number | null; heard(voice: string): { s: number, n: number, l: number, v: number }[]; noteAt(voice: string, step: number): { s: number, n: number, l: number, v: number } | null; ladder(): number[]; rung(note: number): number; apart(a: number, b: number): number; nameOf(note: number): string; slot(): number; span(): number; beating(q: unknown): number; taps(): { ms: number, ok: boolean, id: number }[]; down(): boolean; got(): Record<number, number>; made(): { id: string, thing: WorldThing | null } };
   /** the pitch lessons' surface (os/app/pitch-room.js), in cents: the row, the notes held, the note that slides, the string, your tune */
   pitchRoom: { patience: number; now(): { id: string, thing: WorldThing | null, name: string, steps: number[], period: number, names: string[], bars: number[], cents(d: number): number, lit: Set<number>, home: number, path: string, stack: { cents: number, name: string, far: number }[], fifth: number, move: number | null, range: number[], string: number | null, touch: number, rang: number[], missed: boolean, held: number[], pairs: { a: number, b: number, beat: { of: number[], rate: number, off: number } | null }[], chords: { name: string, notes: number[] }[], chord: number, line: { d: number[], l: number }[], shift: number, told: number, hearing: number, taken: boolean }; at(): number | null; beats(a: number, b: number, period?: number): { of: number[], rate: number, off: number } | null; made(): { id: string, thing: WorldThing, play: boolean } };
   /** the surface of the lessons in form and colour (os/app/colour-room.js): the piece as you have it, where the music is in it, your taps */
-  colourRoom: { now(): { id: string, thing: any, total: number, blocks: any[], parts: any[], palette: any[], letters: string[], own: number[] | null, line: any[], secret: string, wrong: string, guessed: number, kept: boolean }; at(): number | null; taps(): { ms: number, ok: boolean, id: number, slow: boolean }[]; flash(): number; lag(): number; targets(on: any): { at: number[], len: number, slow: boolean }; wants(): { on: any, n: number } | null; beats(cents: number): number; layerOn(part: string, block: number): boolean; hasNotes(part: string, block: number): boolean; span(part: string, octave?: number): number[]; made(): { id: string, thing: any }; setOps(t: number, set: { level?: number, fine?: number }, patch: Patch): Op[] };
+  colourRoom: { now(): { id: string, thing: WorldThing | null, total: number, blocks: Record<string, unknown>[], parts: Record<string, unknown>[], palette: unknown[], letters: string[], own: number[] | null, line: unknown[], secret: string, wrong: string, guessed: number, kept: boolean }; at(): number | null; taps(): { ms: number, ok: boolean, id: number, slow: boolean }[]; flash(): number; lag(): number; targets(on: unknown): { at: number[], len: number, slow: boolean }; wants(): { on: unknown, n: number } | null; beats(cents: number): number; layerOn(part: string, block: number): boolean; hasNotes(part: string, block: number): boolean; span(part: string, octave?: number): number[]; made(): { id: string, thing: WorldThing | null }; setOps(t: number, set: { level?: number, fine?: number }, patch: Patch): Op[] };
   /** the surface of the lessons on rules and chance (os/app/chance-room.js): the machine (os/music/chance.js), its state and what is so of it, where the music is */
-  chanceRoom: { now(): { kind: string, v: any, facts: Record<string, any>, knobs: Record<string, any>, waiting: string[], kept: boolean, len: number, seeds: number[] }; at(): number | null; made(): { id?: string, thing: any } };
+  chanceRoom: { now(): { kind: string, v: Record<string, unknown>, facts: Record<string, unknown>, knobs: Record<string, unknown>, waiting: string[], kept: boolean, len: number, seeds: number[] }; at(): number | null; made(): { id?: string, thing: WorldThing | null } };
   /** the sound lessons' surface (os/app/sound-room.js): the scene, its settings, and the numbers its picture is drawn from */
-  soundRoom: { now(): { scene: string, v: Record<string, any>, from: Record<string, any>, kept: boolean, tried: number[], near: number | null, flash: number }; range(k: string): { lo: number, hi: number, by?: number, log?: number, unit: string }; along(k: string, v: number): number; read(k: string): number; defaults(scene: string): Record<string, any>; tones(): { hz: number, level: number }[]; every(): number; rough(a: number, b: number, full: boolean): number; made(): { name: string, bpm: number, len: number, tracks: any[], micro: any[] } };
-    lineRooms: any; lineHelp: any; makeLineRoom(name: string, key: string, own: any): any;
-  roomCopy(v: any): any; roomKeep(state: any, times?: string[], clock?: () => number): () => void; roomStop(): boolean;
+  soundRoom: { now(): { scene: string, v: Record<string, number>, from: Record<string, number>, kept: boolean, tried: number[], near: number | null, flash: number }; range(k: string): { lo: number, hi: number, by?: number, log?: number, unit: string }; along(k: string, v: number): number; read(k: string): number; defaults(scene: string): Record<string, number>; tones(): { hz: number, level: number }[]; every(): number; rough(a: number, b: number, full: boolean): number; made(): { name: string, bpm: number, len: number, tracks: Track[], micro: MicroProg[] } };
+    lineRooms: Record<string, unknown>; lineHelp: Record<string, unknown>; makeLineRoom(name: string, key: string, own: Record<string, unknown>): Record<string, unknown>;
+  roomCopy<T>(v: T): T; roomKeep(state: Record<string, unknown>, times?: string[], clock?: () => number): () => void; roomStop(): boolean;
   roomBlocks(): { blocks: string[], order: string[], at: number, missing: string }; roomEar(): { right: number, wrong: number, c: number, picked: number, was: number, ok: boolean, busy: boolean, mine: boolean, need: number, choices: { label: string, alts?: number[][], together?: boolean, pad?: number }[] } | null; roomTiles(): RoomTile[]; room(): any; roomStep(): any;
   roomRack(): MicroGraph | null; roomKnob(module: string, knob: string): RoomKnob | null; roomPattern(): Pattern | null;
   /** the first section where the four main parts all play, round and round */
@@ -736,7 +736,7 @@ interface S88AppApi {
   slider: {
     source(): { name: string; inferred: boolean };
     monitor(): Song | null;
-    target(): any;
+    target(): GenreSliderTarget;
     state(): {
       crossings: Record<string, number>; comparing: boolean;
       genre: string; blendGenre: string; blendAmount: number; position: number; seed: number;

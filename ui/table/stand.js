@@ -38,38 +38,66 @@
 //   t.secs, t.still (less movement asked for), t.chosen, t.px how many pixels a centimetre has, about, t.eye the place it is seen from, as its own [x, y, z]
 // This file also makes the strings, the cloth and the two microphones, and is what the room's picture asks (room.guests,
 // ui/tape-room.js). Defines window.S88TableLook and window.S88TableStand.
-(function (root) {
+(function (/** @type {Window & typeof globalThis} */ root) {
 'use strict';
+/** @type {WeakMap<number[], Array<{ start: number, nu: number, nv: number }>>} */
 const grids = new WeakMap(); // v -> K.sheet patches, also after a join and upload
 const TAU = Math.PI * 2, R = root.S88TapeRoom, { lathe, box, tube, shape, push } = R.shapes, mul = R.mul;
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-const Solid = root.S88TableSolid, LOOKS = {}, lookHooks = new Set();
+const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
+const Solid = root.S88TableSolid;
+/** @type {Record<string, TableLookSpec>} */
+const LOOKS = {};
+/** @type {Set<(name: string) => void>} */
+const lookHooks = new Set();
+/** @param {string} name @param {TableLookSpec} l */
 const look = (name, l) => { LOOKS[name] = l; for (const fn of lookHooks) fn(name); };
 
 // ---------------------------------------------------------------- what a look is made with
 /** which way a body of the engine's lies (a quaternion on the table: x, y, and z up), as the room has it (x, height, y) */
-const lies = (x, y, z, w) => new Float32Array([1 - 2 * (y * y + z * z), 2 * (x * z - w * y), 2 * (x * y + w * z), 0, 2 * (x * z + w * y), 1 - 2 * (x * x + y * y), 2 * (y * z - w * x), 0, 2 * (x * y - w * z), 2 * (y * z + w * x), 1 - 2 * (x * x + z * z), 0, 0, 0, 0, 1]);
+const lies = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z, /** @type {number} */ w) => new Float32Array([1 - 2 * (y * y + z * z), 2 * (x * z - w * y), 2 * (x * y + w * z), 0, 2 * (x * z + w * y), 1 - 2 * (x * x + y * y), 2 * (y * z - w * x), 0, 2 * (x * y - w * z), 2 * (y * z + w * x), 1 - 2 * (x * x + z * z), 0, 0, 0, 0, 1]);
 const at = (x = 0, y = 0, z = 0) => new Float32Array([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]);
 const size = (x = 1, y = x, z = x) => new Float32Array([x, 0, 0, 0, 0, y, 0, 0, 0, 0, z, 0, 0, 0, 0, 1]);
 /** about the upright (from x to z), nose up (from x to y), and over (from y to z) */
-const turn = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0, 0, 0, 0, 1]); };
-const tip = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); };
-const roll = a => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]); };
-/** the boxes that a piece of something still has (`parts`: a bit each of its form's): [along, how high its middle is, aside, long, high, deep] */
-const boards = (form, parts) => form.slice(1).flatMap(([what, x, y, low, w, d, h], i) => !(parts >> i & 1) ? [] : [what === 'box' ? [x, low + h / 2, y, w, h, d] : what === 'cylinder' ? [x, low + d / 2, y, 2 * w, d, 2 * w] : [x, low + w, y, 2 * w, 2 * w, 2 * w]]);
+const turn = (/** @type {number} */ a) => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, 0, s, 0, 0, 1, 0, 0, -s, 0, c, 0, 0, 0, 0, 1]); };
+const tip = (/** @type {number} */ a) => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([c, s, 0, 0, -s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]); };
+const roll = (/** @type {number} */ a) => { const c = Math.cos(a), s = Math.sin(a); return new Float32Array([1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]); };
+/** @typedef {[number, number, number, number, number, number]} BoardBox */
+/** the boxes that a piece of something still has (`parts`: a bit each of its form's): [along, how high its middle is, aside, long, high, deep] @param {TableBodyForm} form @param {number} parts @returns {BoardBox[]} */
+const boards = (form, parts) => {
+  /** @type {BoardBox[]} */
+  const out = [];
+  for (let i = 1; i < form.length; ++i) {
+    if (!(parts >> (i - 1) & 1)) continue;
+    const spec = form[i];
+    if (!spec || typeof spec === 'string') continue;
+    const [what, x, y, low, w] = spec;
+    if (what === 'box') out.push([x, low + spec[6] / 2, y, w, spec[6], spec[5]]);
+    else if (what === 'cylinder') out.push([x, low + spec[5] / 2, y, 2 * w, spec[5], 2 * w]);
+    else out.push([x, low + w, y, 2 * w, 2 * w, 2 * w]);
+  }
+  return out;
+};
 /** Split a convex polygon in the original body's frame. Keep normals, texture coordinates and
-    edge marks. Both halves get the very same intersection, including at a second break. */
+    edge marks. Both halves get the very same intersection, including at a second break.
+    @param {number[][]} poly @param {(p: number[]) => number} distance @param {number} mark @param {(poly: number[][]) => void} left @param {(poly: number[][]) => void} right */
 function bisect(poly, distance, mark, left, right) {
-  const a = [], b = [];
-  let p = poly[poly.length - 1], d = distance(p), positive = false;
+  /** @type {number[][]} */
+  const a = [];
+  /** @type {number[][]} */
+  const b = [];
+  let p = poly[poly.length - 1];
+  if (!p) return;
+  let d = distance(p), positive = false;
   for (const q of poly) {
     const e = distance(q);
     if (d * e < 0) {
-      const t = d / (d - e), r = [];
-      for (let i = 0; i < 8; ++i) r.push(p[i] + t * (q[i] - p[i]));
-      r[8] = mark | (p[8] & q[8]); a.push(r); b.push(r);
+      const t = d / (d - e);
+      /** @type {number[]} */
+      const r = [];
+      for (let i = 0; i < 8; ++i) r.push((p[i] ?? 0) + t * ((q[i] ?? 0) - (p[i] ?? 0)));
+      r[8] = mark | ((p[8] ?? 0) & (q[8] ?? 0)); a.push(r); b.push(r);
     }
-    if (!e) q[8] |= mark;
+    if (!e) q[8] = (q[8] ?? 0) | mark;
     if (e <= 0) a.push(q);
     if (e >= 0) b.push(q);
     if (e > 0) positive = true;
@@ -83,46 +111,52 @@ function bisect(poly, distance, mark, left, right) {
     then between neighbours in that row. Outside the collision boxes the nearest end cell
     owns the overhang. Across the grain make long teeth, along it only a small wander.
     Slice only triangles by the join into narrow strips so even very long triangles (lid)
-    follow exactly the same broken line as short ones (purfling). */
+    follow exactly the same broken line as short ones (purfling).
+    @param {BoardBox[]} boxes @param {number[]} ids @param {StandFractureSource} opts @param {(i: number, poly: number[][]) => void} put @returns {(poly: number[][]) => void} */
 function partition(boxes, ids, { axes, grain, rib, pitch }, put) {
   let bit = 16;
+  /** @param {number[]} indices @param {number} depth @returns {(poly: number[][]) => void} */
   const tree = (indices, depth) => {
-    if (indices.length === 1) return poly => put(indices[0], poly);
-    const axis = axes[depth], cross = rib && !depth ? 2 : axes[1 - depth];
+    const firstIdx = indices[0];
+    if (indices.length === 1 && firstIdx !== undefined) return poly => put(firstIdx, poly);
+    const axis = axes[depth] ?? 0, cross = rib && !depth ? 2 : (axes[1 - depth] ?? 0);
+    /** @type {number[][]} */
     const rows = [];
-    for (const i of indices.slice().sort((a, b) => boxes[a][axis] - boxes[b][axis])) {
+    for (const i of indices.slice().sort((a, b) => (boxes[a]?.[axis] ?? 0) - (boxes[b]?.[axis] ?? 0))) {
       const row = rows[rows.length - 1];
-      if (row && Math.abs(boxes[row[0]][axis] - boxes[i][axis]) < 0.01) row.push(i);
+      if (row && Math.abs((boxes[row[0] ?? 0]?.[axis] ?? 0) - (boxes[i]?.[axis] ?? 0)) < 0.01) row.push(i);
       else rows.push([i]);
     }
     if (rows.length === 1) return tree(indices, depth + 1);
-    const first = rows.shift(), next = rows[0][0], a = boxes[first[0]], b = boxes[next];
-    const at = (a[axis] + a[axis + 3] / 2 + b[axis] - b[axis + 3] / 2) / 2;
+    const first = rows.shift() || [], next = rows[0]?.[0] ?? 0, a = boxes[first[0] ?? 0], b = boxes[next];
+    const atVal = (((a?.[axis] ?? 0) + (a?.[axis + 3] ?? 0) / 2) + ((b?.[axis] ?? 0) - (b?.[axis + 3] ?? 0) / 2)) / 2;
     const mark = bit; bit *= 2;
     const left = tree(first, depth + 1), right = tree(rows.flat(), depth);
     const across = axis === grain, step = pitch || (across ? 1.55 : 4.8) * (grain === 0 ? 1.8 : 1);
     const reach = rib && depth ? 0 : across ? 1.42 : 0.63;
+    /** @type {Map<number, number>} */
     const teeth = new Map();
-    const tooth = i => {
-      if (!teeth.has(i)) teeth.set(i, reach * (0.5 * Math.sin(i * 8.71 + at) + 0.33 * Math.sin(i * 3.3 - at) + 0.17 * Math.sin(i * 0.61 + at)));
-      return teeth.get(i);
+    const tooth = (/** @type {number} */ i) => {
+      let v = teeth.get(i);
+      if (v === undefined) { v = reach * (0.5 * Math.sin(i * 8.71 + atVal) + 0.33 * Math.sin(i * 3.3 - atVal) + 0.17 * Math.sin(i * 0.61 + atVal)); teeth.set(i, v); }
+      return v;
     };
     return poly => {
       let lo = Infinity, hi = -Infinity, start = Infinity, end = -Infinity;
       for (const p of poly) {
-        const a = p[axis], b = p[cross];
-        if (a < lo) lo = a;
-        if (a > hi) hi = a;
-        if (b < start) start = b;
-        if (b > end) end = b;
+        const pa = p[axis] ?? 0, pb = p[cross] ?? 0;
+        if (pa < lo) lo = pa;
+        if (pa > hi) hi = pa;
+        if (pb < start) start = pb;
+        if (pb > end) end = pb;
       }
-      if (hi < at - reach) return left(poly);
-      if (lo > at + reach) return right(poly);
+      if (hi < atVal - reach) return left(poly);
+      if (lo > atVal + reach) return right(poly);
       // A long, nearly parallel triangle may miss the teeth entirely.
-      if (lo > at - reach || hi < at + reach) {
+      if (lo > atVal - reach || hi < atVal + reach) {
         let min = Infinity, max = -Infinity;
         for (let i = Math.floor(start / step); i <= Math.ceil(end / step); ++i) {
-          const y = at + tooth(i);
+          const y = atVal + tooth(i);
           if (y < min) min = y;
           if (y > max) max = y;
         }
@@ -132,111 +166,136 @@ function partition(boxes, ids, { axes, grain, rib, pitch }, put) {
       // Trim to the band before subdividing a big triangle.
       let rest = poly;
       if (end - start > 5 * step) {
-        if (lo < at - reach) bisect(rest, p => p[axis] - at + reach, 0, left, q => { rest = q; });
-        if (hi > at + reach) bisect(rest, p => p[axis] - at - reach, 0, q => { rest = q; }, right);
-        start = Math.min(...rest.map(p => p[cross])); end = Math.max(...rest.map(p => p[cross]));
+        if (lo < atVal - reach) bisect(rest, p => (p[axis] ?? 0) - atVal + reach, 0, left, q => { rest = q; });
+        if (hi > atVal + reach) bisect(rest, p => (p[axis] ?? 0) - atVal - reach, 0, q => { rest = q; }, right);
+        start = Math.min(...rest.map(p => p[cross] ?? 0)); end = Math.max(...rest.map(p => p[cross] ?? 0));
       }
       for (let i = Math.floor(start / step); ; ++i) {
         const h = tooth(i), slope = (tooth(i + 1) - h) / step, limit = (i + 1) * step;
-        const cut = q => bisect(q, p => p[axis] - at - h - slope * (p[cross] - i * step), mark, left, right);
-        if (limit >= end - 1e-8) return cut(rest);
-        bisect(rest, p => p[cross] - limit, 0, cut, q => { rest = q; });
+        const cutFn = (/** @type {number[][]} */ q) => bisect(q, p => (p[axis] ?? 0) - atVal - h - slope * ((p[cross] ?? 0) - i * step), mark, left, right);
+        if (limit >= end - 1e-8) return cutFn(rest);
+        bisect(rest, p => (p[cross] ?? 0) - limit, 0, cutFn, q => { rest = q; });
       }
     };
   };
   return tree(ids, 0);
 }
-const spruce = [0.78, 0.56, 0.31], maple = [0.71, 0.47, 0.26];
+/** @type {TableRgb} */
+const spruce = [0.78, 0.56, 0.31];
+/** @type {TableRgb} */
+const maple = [0.71, 0.47, 0.26];
 /** Cut the named meshes once per form. A shell uses the outside of a K.sheet and a new
     bare inside. Close its outline and holes as well as the torn edges. Solid lacquered
-    panels already have both faces and a rounded rim: close each cut to the mid-plane. */
+    panels already have both faces and a rounded rim: close each cut to the mid-plane.
+    @param {TableBodyForm} form @param {StandFractureSource[]} sources @param {(name: string) => RoomMeshData | null | undefined} mesh @returns {StandFracturePart[][]} */
 function fracture(form, sources, mesh) {
   const boxes = boards(form, -1);
   // The unbroken end stays on the parent. Its cell is the last bit.
   const fixed = sources.find(s => s.fixed);
-  if (fixed) boxes.push(fixed.fixed);
+  if (fixed?.fixed) boxes.push(fixed.fixed);
+  /** @type {StandFracturePart[][]} */
   const pieces = boxes.map(() => []);
   for (const s of sources) {
     const m = mesh(s.name);
     if (!m) continue;
-    const ids = s.ids || boxes.map((_, i) => i), skin = s.skin, move = s.move || [0, 0, 0];
-    const outs = [], ins = [], rims = [], edges = [], corners = [];
+    const ids = s.ids || boxes.map((_, i) => i), skin = s.skin, move = s.move || /** @type {TableVec3} */ ([0, 0, 0]);
+    /** @type {Array<RoomMeshData | undefined>} */
+    const outs = [];
+    /** @type {Array<RoomMeshData | undefined>} */
+    const ins = [];
+    /** @type {Array<RoomMeshData | undefined>} */
+    const rims = [];
+    /** @type {Array<RoomMeshData | undefined>} */
+    const edges = [];
+    /** @type {Array<Map<number[], number> | undefined>} */
+    const corners = [];
+    /** @param {Array<RoomMeshData | undefined>} list @param {number} i @param {string} role @returns {RoomMeshData} */
     const add = (list, i, role) => {
-      if (!list[i]) {
+      let existing = list[i];
+      if (!existing) {
         const raw = role !== 'face', wood = s.wood || 'maple';
+        /** @type {StandFracturePart} */
         const part = { name: s.name, role, shape: shape(), material: raw ? wood : s.material,
-          colour: raw ? (wood === 'spruce' ? spruce : maple) : s.colour, how: raw ? null : s.how };
-        pieces[i].push(part); list[i] = part.shape;
+          colour: raw ? (wood === 'spruce' ? spruce : maple) : (s.colour ?? null), how: raw ? null : (s.how ?? null) };
+        pieces[i]?.push(part); existing = part.shape; list[i] = existing;
       }
-      return list[i];
+      return existing;
     };
     // Through a plate go straight into the instrument, even at the poles
     // where the outline closes and the sheet's tangent vanishes.
+    /** @param {number[]} p @param {number} i @returns {TableVec3} */
     const to = (p, i) => {
-      if (s.side) return [p[0], p[1], p[2] - s.side * skin];
+      const p0 = p[0] ?? 0, p1 = p[1] ?? 0, p2 = p[2] ?? 0, p3 = p[3] ?? 0, p4 = p[4] ?? 0, p5 = p[5] ?? 0;
+      if (s.side && skin) return [p0, p1, p2 - s.side * skin];
       if (skin) {
-        const w = skin / (Math.hypot(p[3], p[4], p[5]) || 1);
-        return [p[0] - w*p[3], p[1] - w*p[4], p[2] - w*p[5]];
+        const w = skin / (Math.hypot(p3, p4, p5) || 1);
+        return [p0 - w * p3, p1 - w * p4, p2 - w * p5];
       }
-      if (typeof s.cap === 'number') return [p[0], s.cap, p[2]];
-      return s.cap === 'leg' ? [boxes[i][0], boxes[1][1] + boxes[1][4]/2, boxes[i][2]] : [p[0], 1, p[2]];
+      if (typeof s.cap === 'number') return [p0, s.cap, p2];
+      const bi = boxes[i], b1 = boxes[1];
+      return s.cap === 'leg' && bi && b1 ? [bi[0], b1[1] + b1[4] / 2, bi[2]] : [p0, 1, p2];
     };
-    const cut = partition(boxes, ids, s, (i, poly) => {
-      const out = add(outs, i, 'face'), inner = skin && add(ins, i, 'inside');
+    const cutFn = partition(boxes, ids, s, (i, poly) => {
+      const out = add(outs, i, 'face'), inner = skin ? add(ins, i, 'inside') : null;
       const indices = corners[i] ||= new Map();
-      let first, last;
+      let first = 0, last = 0;
       for (let j = 0; j < poly.length; ++j) {
-        const p = poly[j], [x, y, z, a, b, c, u, v] = p;
+        const p = poly[j]; if (!p) continue;
+        const [x = 0, y = 0, z = 0, a = 0, b = 0, c = 0, u = 0, v = 0] = p;
         let index = indices.get(p);
         if (index === undefined) {
           index = out.v.length / 8;
           indices.set(p, index);
           out.v.push(x, y, z, a, b, c, u, v);
-          if (skin) { const h = to(p, i); inner.v.push(h[0], h[1], h[2], -a, -b, -c, u, v); }
+          if (inner) { const h = to(p, i); inner.v.push(h[0], h[1], h[2], -a, -b, -c, u, v); }
         }
         if (!j) first = index;
         if (j >= 2) {
           out.i.push(first, last, index);
-          if (skin) inner.i.push(first, index, last);
+          if (inner) inner.i.push(first, index, last);
         }
         last = index;
-        const q = poly[(j + 1) % poly.length];
-        if (!(p[8] & q[8]) || !(skin || s.cap)) continue;
-        const l = to(p, i), r = to(q, i), dx = q[0] - x, dy = q[1] - y, dz = q[2] - z;
+        const q = poly[(j + 1) % poly.length]; if (!q) continue;
+        const p8 = p[8] ?? 0, q8 = q[8] ?? 0;
+        if (!(p8 & q8) || !(skin || s.cap)) continue;
+        const l = to(p, i), r = to(q, i), dx = (q[0] ?? 0) - x, dy = (q[1] ?? 0) - y, dz = (q[2] ?? 0) - z;
         let nx = dy * (l[2] - z) - dz * (l[1] - y), ny = dz * (l[0] - x) - dx * (l[2] - z), nz = dx * (l[1] - y) - dy * (l[0] - x);
         const len = Math.sqrt(nx * nx + ny * ny + nz * nz);
         if (len < 1e-10) continue;
-        const box = boxes[i], sign = nx * (x - box[0]) + ny * (y - box[1]) + nz * (z - box[2]) < 0 ? -1 : 1;
+        const boxB = boxes[i], sign = boxB && nx * (x - boxB[0]) + ny * (y - boxB[1]) + nz * (z - boxB[2]) < 0 ? -1 : 1;
         nx *= sign / len; ny *= sign / len; nz *= sign / len;
-        const rim = p[8] & q[8] & ~15 ? add(edges, i, 'edge') : add(rims, i, 'rim'), k = rim.v.length / 8;
-        for (const t of [p, q, l, r]) rim.v.push(t[0], t[1], t[2], nx, ny, nz, t[0] + t[2], t[1]);
+        const rim = p8 & q8 & ~15 ? add(edges, i, 'edge') : add(rims, i, 'rim'), k = rim.v.length / 8;
+        for (const t of [p, q, l, r]) rim.v.push(t[0] ?? 0, t[1] ?? 0, t[2] ?? 0, nx, ny, nz, (t[0] ?? 0) + (t[2] ?? 0), t[1] ?? 0);
         rim.i.push(k, k + 1, k + 2, k + 2, k + 1, k + 3);
       }
     });
-    const points = [], vertex = n => {
-      if (points[n]) return points[n];
+    /** @type {Array<number[] | undefined>} */
+    const points = [];
+    const vertex = (/** @type {number} */ n) => {
+      const existing = points[n];
+      if (existing) return existing;
       const p = m.v.slice(n * 8, n * 8 + 8);
-      for (let j = 0; j < 3; ++j) p[j] += move[j];
-      p[8] = skin ? (p[6] === 0 ? 1 : p[6] === 1 ? 2 : 0) | (p[7] === 0 ? 4 : p[7] === 1 ? 8 : 0) : 0;
+      for (let j = 0; j < 3; ++j) p[j] = (p[j] ?? 0) + (move[j] ?? 0);
+      p[8] = skin ? ((p[6] === 0 ? 1 : p[6] === 1 ? 2 : 0) | (p[7] === 0 ? 4 : p[7] === 1 ? 8 : 0)) : 0;
       return (points[n] = p);
     };
     if (skin) {
       // K.sheet lays out two regular grids, u first. Sample the original corners,
       // keeping the boundary rows of each patch (notably the eyes of the f-holes).
-      for (const { start, nu, nv } of grids.get(m.v)) {
+      for (const { start, nu, nv } of grids.get(m.v) || []) {
         const row = nv + 1;
         const mid = start + (nu >> 1) * row + (nv >> 1), v = m.v;
-        const outer = s.side ? s.side * v[mid * 8 + 5] > 0 : v[mid * 8] * v[mid * 8 + 3] > 0;
+        const outer = s.side ? s.side * (v[mid * 8 + 5] ?? 0) > 0 : (v[mid * 8] ?? 0) * (v[mid * 8 + 3] ?? 0) > 0;
         const count = (nu + 1) * row, base = start + (outer ? 0 : count);
-        const [du, dv] = s.dense?.[nu] || s.stride;
+        const [du, dv] = s.dense?.[nu] || s.stride || [1, 1];
         for (let u = 0; u < nu; u += du) for (let j = 0; j < nv; j += dv) {
           const k = base + u * row + j, h = Math.min(du, nu - u) * row, w = Math.min(dv, nv - j);
           const a = vertex(k), b = vertex(k + w), c = vertex(k + h), d = vertex(k + h + w);
-          cut([a, b, c]); cut([c, b, d]);
+          cutFn([a, b, c]); cutFn([c, b, d]);
         }
       }
     } else for (let j = 0; j < m.i.length; j += 3)
-      cut([vertex(m.i[j]), vertex(m.i[j + 1]), vertex(m.i[j + 2])]);
+      cutFn([vertex(m.i[j] ?? 0), vertex(m.i[j + 1] ?? 0), vertex(m.i[j + 2] ?? 0)]);
   }
   return pieces;
 }
@@ -244,44 +303,70 @@ function fracture(form, sources, mesh) {
 // The drum staves and tilted ribs share a centre. Measure to the nearest
 // point on each member in its own axes, with a small preference for its
 // centre line where two envelopes overlap.
-function memberDistance([type, x, z, low, w, d, h, turn = 0, lean = 0]) {
-  if (type === 'cylinder') return p => {
-    const r = Math.hypot(p[0] - x, p[2] - z), y = Math.abs(p[1] - low - d / 2);
-    return Math.max(0, r - w) ** 2 + Math.max(0, y - d / 2) ** 2 + .001 * r * r;
-  };
-  const a = turn * TAU / 360, b = lean * TAU / 360;
+/** @param {TableSolidSpec} solid @returns {(p: number[]) => number} */
+function memberDistance(solid) {
+  const type = solid[0], x = solid[1], z = solid[2], low = solid[3], w = solid[4];
+  if (type === 'cylinder') {
+    const d = solid[5];
+    return p => {
+      const r = Math.hypot((p[0] ?? 0) - x, (p[2] ?? 0) - z), y = Math.abs((p[1] ?? 0) - low - d / 2);
+      return Math.max(0, r - w) ** 2 + Math.max(0, y - d / 2) ** 2 + .001 * r * r;
+    };
+  }
+  const d = type === 'sphere' ? w : solid[5];
+  const h = type === 'box' ? solid[6] : d;
+  const turnDeg = type === 'box' ? (solid[7] ?? 0) : type === 'capsule' ? (solid[6] ?? 0) : 0;
+  const leanDeg = type === 'box' ? (solid[8] ?? 0) : 0;
+  const a = turnDeg * TAU / 360, b = leanDeg * TAU / 360;
   const c = Math.cos(a), s = Math.sin(a), u = Math.cos(b), v = Math.sin(b);
   const y = low + (Math.abs(v) * w + Math.abs(u) * h) / 2;
-  const gap = (p, span) => Math.max(0, Math.abs(p) - span / 2) ** 2 + .001 * (p / span) ** 2;
+  const gap = (/** @type {number} */ p, /** @type {number} */ span) => Math.max(0, Math.abs(p) - span / 2) ** 2 + .001 * (p / span) ** 2;
   return p => {
-    const t = c * (p[0] - x) + s * (p[2] - z), dy = p[1] - y;
-    return gap(t * u + dy * v, w) + gap(c * (p[2] - z) - s * (p[0] - x), d)
+    const p0 = p[0] ?? 0, p1 = p[1] ?? 0, p2 = p[2] ?? 0;
+    const t = c * (p0 - x) + s * (p2 - z), dy = p1 - y;
+    return gap(t * u + dy * v, w) + gap(c * (p2 - z) - s * (p0 - x), d)
       + gap(dy * u - t * v, h);
   };
 }
 
+/** @typedef {[number, TableRgb, number, (WebGLTexture | null | undefined)?, (StandPartOwner | null | undefined)?, (number[] | null | undefined)?]} RowFinish */
+/** @typedef {Array<{ shape: RoomMeshData, finish: RowFinish }> & { solid: TableSolidSpec, form: number, bit: number }} RawWreckCell */
+/** @typedef {Array<{ shape: RoomMeshHandle, finish: RowFinish }> & { solid: TableSolidSpec, form: number, bit: number }} UploadedWreckCell */
+
 // Cut a look in the instrument's coordinates. Where a triangle straddles
 // two pieces, share its edge midpoints. Keep the normals, UVs and finish.
+/** @param {RoomDrawRow[]} rows @param {RawWreckCell[]} cells */
 function cutMembers(rows, cells) {
   const distances = cells.map(q => memberDistance(q.solid));
-  for (const [mesh, M, ...finish] of rows) {
-    const { v, i } = join([mesh, M]), vertices = [], parts = [];
+  for (const row of rows) {
+    const mesh = row[0], M = row[1];
+    /** @type {RowFinish} */
+    const finish = [row[2], row[3], row[4], row[5], row[6], row[7]];
+    const { v, i } = join([mesh, M]);
+    /** @type {Array<{ p: number[], cell?: number, index?: number }>} */
+    const vertices = [];
+    /** @type {Array<RoomMeshData | undefined>} */
+    const parts = [];
     for (let j = 0; j < v.length; j += 8) {
       const p = v.slice(j, j + 8);
       let best = Infinity, cell = 0;
       for (let n = 0; n < distances.length; ++n) {
-        const d = distances[n](p);
+        const distFn = distances[n];
+        if (!distFn) continue;
+        const d = distFn(p);
         if (d < best) { best = d; cell = n; }
       }
       vertices.push({ p, cell });
     }
-    const mid = (a, b) => ({ p: a.p.map((x, j) => (x + b.p[j]) / 2) });
+    const mid = (/** @type {{ p: number[] }} */ a, /** @type {{ p: number[] }} */ b) => ({ p: a.p.map((x, j) => (x + (b.p[j] ?? 0)) / 2) });
+    /** @param {number} cell @param {{ p: number[], cell?: number, index?: number }} a @param {{ p: number[], cell?: number, index?: number }} b @param {{ p: number[], cell?: number, index?: number }} c */
     function face(cell, a, b, c) {
-      if (!parts[cell]) {
-        parts[cell] = shape();
-        cells[cell].push({ shape: parts[cell], finish });
+      let m = parts[cell];
+      if (!m) {
+        m = shape();
+        parts[cell] = m;
+        cells[cell]?.push({ shape: m, finish });
       }
-      const m = parts[cell];
       for (const p of [a, b, c]) {
         if (p.cell !== cell || p.index == null) {
           const index = m.v.length / 8;
@@ -292,7 +377,8 @@ function cutMembers(rows, cells) {
       }
     }
     for (let j = 0; j < i.length; j += 3) {
-      const a = vertices[i[j]], b = vertices[i[j + 1]], c = vertices[i[j + 2]];
+      const a = vertices[i[j] ?? 0], b = vertices[i[j + 1] ?? 0], c = vertices[i[j + 2] ?? 0];
+      if (!a || !b || !c || a.cell == null || b.cell == null || c.cell == null) continue;
       if (a.cell === b.cell && b.cell === c.cell) { face(a.cell, a, b, c); continue; }
       const ab = mid(a, b), bc = mid(b, c), ca = mid(c, a);
       face(a.cell, a, ab, ca);
@@ -301,7 +387,7 @@ function cutMembers(rows, cells) {
       if (a.cell === b.cell || a.cell === c.cell) face(a.cell, ab, bc, ca);
       else if (b.cell === c.cell) face(b.cell, ab, bc, ca);
       else {
-        const centre = { p: a.p.map((x, k) => (x + b.p[k] + c.p[k]) / 3) };
+        const centre = { p: a.p.map((x, k) => (x + (b.p[k] ?? 0) + (c.p[k] ?? 0)) / 3) };
         face(a.cell, ca, ab, centre);
         face(b.cell, ab, bc, centre);
         face(c.cell, bc, ca, centre);
@@ -310,40 +396,53 @@ function cutMembers(rows, cells) {
   }
 }
 
-/** several shapes as one, each where its matrix puts it: one thing to draw, not many */
+/** several shapes as one, each where its matrix puts it: one thing to draw, not many @param {Array<[RoomMeshData, TableMat4?]>} list @returns {RoomMeshData} */
 function join(...list) {
   const m = shape();
   for (const [s, M = at()] of list) {
     const from = m.v.length / 8, v = s.v;
-    if (grids.has(v)) {
+    const srcGrids = grids.get(v);
+    if (srcGrids) {
       const patches = grids.get(m.v) || [];
-      for (const q of grids.get(v)) patches.push({ ...q, start: q.start + from });
+      for (const q of srcGrids) patches.push({ ...q, start: q.start + from });
       grids.set(m.v, patches);
     }
+    const m0 = M[0] ?? 1, m1 = M[1] ?? 0, m2 = M[2] ?? 0, m4 = M[4] ?? 0, m5 = M[5] ?? 1, m6 = M[6] ?? 0, m8 = M[8] ?? 0, m9 = M[9] ?? 0, m10 = M[10] ?? 1, m12 = M[12] ?? 0, m13 = M[13] ?? 0, m14 = M[14] ?? 0;
+    const n0 = m0 ** 2 + m1 ** 2 + m2 ** 2, n1 = m4 ** 2 + m5 ** 2 + m6 ** 2, n2 = m8 ** 2 + m9 ** 2 + m10 ** 2;
     for (let i = 0; i < v.length; i += 8) {
-      const p = [0, 1, 2].map(k => M[k] * v[i] + M[4 + k] * v[i + 1] + M[8 + k] * v[i + 2] + M[12 + k]);
-      const n = [0, 1, 2].map(k => { const l = M[k * 4] ** 2 + M[k * 4 + 1] ** 2 + M[k * 4 + 2] ** 2; return l; });
-      const q = [0, 1, 2].map(k => M[k] * v[i + 3] / n[0] + M[4 + k] * v[i + 4] / n[1] + M[8 + k] * v[i + 5] / n[2]), l = Math.hypot(...q) || 1;
-      push(m, p, q.map(e => e / l), v[i + 6], v[i + 7]);
+      const v0 = v[i] ?? 0, v1 = v[i + 1] ?? 0, v2 = v[i + 2] ?? 0, v3 = v[i + 3] ?? 0, v4 = v[i + 4] ?? 0, v5 = v[i + 5] ?? 0;
+      /** @type {TableVec3} */
+      const p = [m0 * v0 + m4 * v1 + m8 * v2 + m12, m1 * v0 + m5 * v1 + m9 * v2 + m13, m2 * v0 + m6 * v1 + m10 * v2 + m14];
+      const q0 = m0 * v3 / n0 + m4 * v4 / n1 + m8 * v5 / n2, q1 = m1 * v3 / n0 + m5 * v4 / n1 + m9 * v5 / n2, q2 = m2 * v3 / n0 + m6 * v4 / n1 + m10 * v5 / n2, l = Math.hypot(q0, q1, q2) || 1;
+      push(m, p, [q0 / l, q1 / l, q2 / l], v[i + 6] ?? 0, v[i + 7] ?? 0);
     }
     for (const k of s.i) m.i.push(from + k);
   }
   return m;
 }
-/** a bent sheet with two faces: f(u, v) -> [x, y, z], u and v 0..1 */
+/** a bent sheet with two faces: f(u, v) -> [x, y, z], u and v 0..1 @param {(u: number, v: number) => TableVec3} f @param {number} [nu] @param {number} [nv] @param {number} [thick] @returns {RoomMeshData} */
 function sheet(f, nu = 16, nv = 8, thick = 0.12) {
-  const m = shape(), e = 1e-3, minus = (a, b) => a.map((q, i) => q - b[i]);
-  const face = (u, v) => { const a = minus(f(Math.min(1, u + e), v), f(Math.max(0, u - e), v)), b = minus(f(u, Math.min(1, v + e)), f(u, Math.max(0, v - e))), n = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = Math.hypot(...n) || 1; return n.map(q => q / l); };
+  const m = shape(), e = 1e-3;
+  /** @param {TableVec3} a @param {TableVec3} b @returns {TableVec3} */
+  const minus = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+  /** @param {number} u @param {number} v @returns {TableVec3} */
+  const face = (u, v) => { const a = minus(f(Math.min(1, u + e), v), f(Math.max(0, u - e), v)), b = minus(f(u, Math.min(1, v + e)), f(u, Math.max(0, v - e))), n0 = a[1] * b[2] - a[2] * b[1], n1 = a[2] * b[0] - a[0] * b[2], n2 = a[0] * b[1] - a[1] * b[0], l = Math.hypot(n0, n1, n2) || 1; return [n0 / l, n1 / l, n2 / l]; };
   grids.set(m.v, [{ start: 0, nu, nv }]);
   for (const s of [1, -1]) {
     const from = m.v.length / 8;
-    for (let i = 0; i <= nu; ++i) for (let j = 0; j <= nv; ++j) { const p = f(i / nu, j / nv), n = face(i / nu, j / nv).map(q => q * s); push(m, p.map((q, k) => q + n[k] * thick / 2), n, i / nu, j / nv); }
+    for (let i = 0; i <= nu; ++i) for (let j = 0; j <= nv; ++j) {
+      const p = f(i / nu, j / nv), fn = face(i / nu, j / nv);
+      /** @type {TableVec3} */
+      const n = [fn[0] * s, fn[1] * s, fn[2] * s];
+      push(m, [p[0] + n[0] * thick / 2, p[1] + n[1] * thick / 2, p[2] + n[2] * thick / 2], n, i / nu, j / nv);
+    }
     for (let i = 0; i < nu; ++i) for (let j = 0; j < nv; ++j) { const b = from + i * (nv + 1) + j; m.i.push(b, b + 1, b + nv + 1, b + nv + 1, b + 1, b + nv + 2); }
   }
   return m;
 }
 /** A torn tube. Both rims use the same circumferential profile. Crumple and
-    ovalise the last few millimetres, then join the two skins around the open bore. */
+    ovalise the last few millimetres, then join the two skins around the open bore.
+    @param {(a: number, v: number, oval: number) => TableVec3} surface @param {number} length @param {number} n @param {number} ends @returns {RoomMeshData} */
 function torn(surface, length, n, ends) {
   const around = 32;
   const m = sheet((u, v) => {
@@ -360,63 +459,126 @@ function torn(surface, length, n, ends) {
   }
   return m;
 }
-/** a flat ring or disc with any outline, lying down: out(a) its rim at an angle, inner its hole (0: none), from y0 to y1 */
+/** a flat ring or disc with any outline, lying down: out(a) its rim at an angle, inner its hole (0: none), from y0 to y1 @param {(a: number) => number} out @param {number} inner @param {number} y0 @param {number} y1 @param {number} [n] @returns {RoomMeshData} */
 function plate(out, inner, y0, y1, n = 96) {
-  const m = shape(), at_ = (r, a, y) => [Math.cos(a) * r, y, Math.sin(a) * r];
-  for (const [y, s] of [[y1, 1], [y0, -1]]) { const b = m.v.length / 8; for (let i = 0; i <= n; ++i) { const a = i / n * TAU, r = out(a); push(m, at_(inner || 0.001, a, y), [0, s, 0], (inner || 0) / r, a / TAU); push(m, at_(r, a, y), [0, s, 0], 1, a / TAU); } for (let i = 0; i < n; ++i) { const k = b + i * 2; m.i.push(k, k + 1, k + 3, k, k + 3, k + 2); } }
+  const m = shape();
+  /** @param {number} r @param {number} a @param {number} y @returns {TableVec3} */
+  const at_ = (r, a, y) => [Math.cos(a) * r, y, Math.sin(a) * r];
+  /** @type {Array<[number, number]>} */
+  const caps = [[y1, 1], [y0, -1]];
+  for (const [y, s] of caps) { const b = m.v.length / 8; for (let i = 0; i <= n; ++i) { const a = i / n * TAU, r = out(a); push(m, at_(inner || 0.001, a, y), [0, s, 0], (inner || 0) / r, a / TAU); push(m, at_(r, a, y), [0, s, 0], 1, a / TAU); } for (let i = 0; i < n; ++i) { const k = b + i * 2; m.i.push(k, k + 1, k + 3, k, k + 3, k + 2); } }
   for (let i = 0; i < n; ++i) { // (every little face its own, so a tooth has edges)
-    const a = i / n * TAU, e = (i + 1) / n * TAU, p = at_(out(a), a, 0), q = at_(out(e), e, 0), d = [q[2] - p[2], 0, p[0] - q[0]], l = Math.hypot(...d) || 1, k = m.v.length / 8, N = d.map(v => v / l); if (N[0] * p[0] + N[2] * p[2] < 0) { N[0] = -N[0]; N[2] = -N[2]; }
+    const a = i / n * TAU, e = (i + 1) / n * TAU, p = at_(out(a), a, 0), q = at_(out(e), e, 0), d0 = q[2] - p[2], d2 = p[0] - q[0], l = Math.hypot(d0, d2) || 1, k = m.v.length / 8;
+    /** @type {TableVec3} */
+    const N = [d0 / l, 0, d2 / l];
+    if (N[0] * p[0] + N[2] * p[2] < 0) { N[0] = -N[0]; N[2] = -N[2]; }
     push(m, [p[0], y0, p[2]], N, 0, 0); push(m, [q[0], y0, q[2]], N, 0, 1); push(m, [p[0], y1, p[2]], N, 1, 0); push(m, [q[0], y1, q[2]], N, 1, 1); m.i.push(k, k + 1, k + 3, k, k + 3, k + 2);
   }
-  if (inner) { const b = m.v.length / 8; for (let i = 0; i <= n; ++i) { const a = i / n * TAU, N = [-Math.cos(a), 0, -Math.sin(a)]; push(m, at_(inner, a, y0), N, 0, i / n); push(m, at_(inner, a, y1), N, 1, i / n); } for (let i = 0; i < n; ++i) { const k = b + i * 2; m.i.push(k, k + 1, k + 3, k, k + 3, k + 2); } }
+  if (inner) {
+    const b = m.v.length / 8;
+    for (let i = 0; i <= n; ++i) {
+      const a = i / n * TAU;
+      /** @type {TableVec3} */
+      const N = [-Math.cos(a), 0, -Math.sin(a)];
+      push(m, at_(inner, a, y0), N, 0, i / n); push(m, at_(inner, a, y1), N, 1, i / n);
+    }
+    for (let i = 0; i < n; ++i) { const k = b + i * 2; m.i.push(k, k + 1, k + 3, k, k + 3, k + 2); }
+  }
   return m;
 }
 const TEETH = 4; // to a step: every gear on the table has them as close, so any two go together
 /** what a machine stands on: a foot, a spindle for its gear with a pulley for a belt at `belt`, and from there a post, r thick, up to `top` */
-const tower = (r, top, belt = 13) => lathe([[0.001, 0.05], [3.4, 0], [3.4, 0.7], [2.6, 1.3], [1.2, 2], [0.8, 3], [0.8, belt - 1.7], [1.75, belt - 1.5], [1.5, belt - 1.2], [1.5, belt + 1.2], [1.75, belt + 1.5], [r, belt + 2.2], [r, top - 0.3], [r * 0.8, top], [0.001, top]], 32);
-/** a toothed wheel of so many steps, r its middle line: a rim with teeth, spokes, a hub */
+const tower = (/** @type {number} */ r, /** @type {number} */ top, belt = 13) => lathe([[0.001, 0.05], [3.4, 0], [3.4, 0.7], [2.6, 1.3], [1.2, 2], [0.8, 3], [0.8, belt - 1.7], [1.75, belt - 1.5], [1.5, belt - 1.2], [1.5, belt + 1.2], [1.75, belt + 1.5], [r, belt + 2.2], [r, top - 0.3], [r * 0.8, top], [0.001, top]], 32);
+/** a toothed wheel of so many steps, r its middle line: a rim with teeth, spokes, a hub @param {number} steps @param {number} r @param {number} y0 @param {number} y1 @param {number} [spokes] @param {boolean} [compact] @returns {RoomMeshData} */
 function gear(steps, r, y0, y1, spokes = 5, compact = false) {
-  const n = steps * TEETH, deep = 0.27, tooth = a => { const f = ((a / TAU * n) % 1 + 1) % 1, d = Math.min(f, 1 - f); return r + deep * (d < 0.15 ? 1 : d > 0.36 ? -1 : 1 - (d - 0.15) / 0.105); };
-  const list = [[plate(compact ? a => tooth(a + TAU/(8*n)) : tooth, r > 4.4 ? r - 1.5 : 0, y0, y1, n * (compact ? 4 : 8))]];
+  const n = steps * TEETH, deep = 0.27, tooth = (/** @type {number} */ a) => { const f = ((a / TAU * n) % 1 + 1) % 1, d = Math.min(f, 1 - f); return r + deep * (d < 0.15 ? 1 : d > 0.36 ? -1 : 1 - (d - 0.15) / 0.105); };
+  /** @type {Array<[RoomMeshData, TableMat4?]>} */
+  const list = [[plate(compact ? a => tooth(a + TAU / (8 * n)) : tooth, r > 4.4 ? r - 1.5 : 0, y0, y1, n * (compact ? 4 : 8))]];
   if (r > 4.4) { list.push([lathe([[0.7, y0], [1.7, y0], [1.7, y1 + 0.15], [0.7, y1 + 0.15]], 32)]); for (let i = 0; i < spokes; ++i) list.push([box(r - 2.4, (y1 - y0) * 0.8, 0.9, 0.08), mul(turn((i + 0.5) / spokes * TAU), at((r - 2.4) / 2 + 1.3, (y0 + y1) / 2, 0))]); }
   return join(...list);
 }
+/** @type {StandShapeKit} */
 const K = { fracture, torn, plate, tower, gear, TEETH, TAU, lathe, box, tube, sheet, join, at, turn, tip, roll, size, mul };
-const REAL = root.S88TableMaterials, MATERIAL = { steel: 1, dark: 3, lamp: 6, flat: 8, marble: 9, lacquer: 21, ...root.S88TapeMaterials.NUMBER, ...REAL.NUMBER }; // (the real ones: ui/table/materials.json)
+const REAL = root.S88TableMaterials;
+/** @type {Record<string, number>} */
+const MATERIAL = { steel: 1, dark: 3, lamp: 6, flat: 8, marble: 9, lacquer: 21, ...root.S88TapeMaterials.NUMBER, ...REAL.NUMBER }; // (the real ones: ui/table/materials.json)
 // a few colours, so that all of it is one room's furniture. Orange is not among them: it means sound
+/** @type {Record<string, TableRgb>} */
 const COLOUR = { white: [1, 1, 1], cream: [0.78, 0.71, 0.56], teal: [0.022, 0.145, 0.15], red: [0.30, 0.022, 0.014], green: [0.07, 0.19, 0.12], blue: [0.07, 0.13, 0.26], black: [0.03, 0.03, 0.034], grey: [0.21, 0.22, 0.23],
   brass: [0.83, 0.60, 0.26], copper: [0.80, 0.42, 0.26], steel: [0.60, 0.61, 0.64], walnut: [0.20, 0.10, 0.055], beech: [0.55, 0.36, 0.20], paper: [0.80, 0.77, 0.69], sound: [1, 0.55, 0.18] };
 
 // ---------------------------------------------------------------- the things of one table, for one picture
-const PLAIN = { shapes: k => ({ body: k.lathe([[0.001, 0], [5, 0], [5, 8], [4.6, 8.4], [0.001, 8.4]].reverse(), 40) }), draw: P => P.part('body', 'wood', 'walnut') };
-/** T: S88Tabletop. room: S88TapeRoom.make's */
+/** @type {TableLookSpec} */
+const PLAIN = { shapes: k => ({ body: k.lathe([[0.001, 0], [5, 0], [5, 8], [4.6, 8.4], [0.001, 8.4]].reverse().map(([a, b]) => /** @type {TableVec2} */ ([a, b])), 40) }), draw: P => P.part('body', 'wood', 'walnut') };
+/** T: S88Tabletop. room: S88TapeRoom.make's @param {TapeRoomInstance} room @param {S88TabletopApi} T @param {(t: TableThing) => TableRackUnit[]} [units] @returns {S88TableStandInstance} */
 function make(room, T, units = () => []) {
-  const made = {}, madeLook = {}, cords = new Map(), eases = {}, round = lathe(Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 20; return [Math.max(0.0005, Math.cos(a)), Math.sin(a)]; }), 32);
-  let waits = false, kept = null, state = null, grip = null, pinned = '', list_ = [], now = null, seen = -1, heard = null, secs = 0, still = false, draft = null, chosenString = -1, taken = null, liftFn = null, assembleAt = -1;
+  /** @type {Record<string, Record<string, RoomMeshHandle | null>>} */
+  const made = {};
+  /** @type {Record<string, TableLookSpec>} */
+  const madeLook = {};
+  /** @type {Map<string, { key: string, at: TableVec2, pts: TableVec3[], mesh: RoomMeshHandle, seen: number, string?: number, cable?: number }>} */
+  const cords = new Map();
+  /** @type {Record<number, { v: number[], phase: Record<string, number>, kind?: string, keep?: Record<string, unknown>, drawn?: number, stamp?: number, stamps?: Record<string, number>, heard?: Record<string, number | null> }>} */
+  const eases = {};
+  const round = lathe(Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 20; return /** @type {TableVec2} */ ([Math.max(0.0005, Math.cos(a)), Math.sin(a)]); }), 32);
+  let waits = false, pinned = '', seen = -1, secs = 0, still = false, chosenString = -1, assembleAt = -1;
+  /** @type {TableState | null} */
+  let kept = null;
+  /** @type {TableState | null} */
+  let state = null;
+  /** @type {TableHandGrip | null} */
+  let grip = null;
+  /** @type {TableBody[]} */
+  let list_ = [];
+  /** @type {TableStatus | null} */
+  let now = null;
+  /** @type {number | null} */
+  let heard = null;
+  /** @type {{ from: number, end: number, to: TableVec3 } | null} */
+  let draft = null;
+  /** @type {{ slot: number, dial: string } | null} */
+  let taken = null;
+  /** @type {((slot: number) => number) | null} */
+  let liftFn = null;
+  /** @type {Set<() => void>} */
   const loadListeners = new Set();
+  /** @type {Map<string, { look: TableLookSpec, pts: TableVec3[] | null }>} */
   const miniBoundsCache = new Map();
   const notifyLoad = () => { waits = true; miniBoundsCache.clear(); for (const fn of loadListeners) fn(); };
-  const onLookRegistered = name => {
+  const onLookRegistered = (/** @type {string} */ name) => {
     delete made[name];
     delete madeLook[name];
     notifyLoad();
   };
   lookHooks.add(onLookRegistered);
   const ASSEMBLE_DUR = 0.5;
-  const FLOWN = { kind: 'thrown', one: 0, id: -1 }, Throw = root.S88TableThrow;
-  const CORDS = { kind: 'cords', one: 0 }, LOOSE = { kind: 'loose', one: 0 };
+  /** @type {StandPartOwner} */
+  const FLOWN = { kind: 'thrown', one: 0, id: -1 };
+  const Throw = root.S88TableThrow;
+  /** @type {StandPartOwner} */
+  const CORDS = { kind: 'cords', one: 0, id: -1 };
+  /** @type {StandPartOwner} */
+  const LOOSE = { kind: 'loose', one: 0, id: -1 };
+  /** @type {Set<string>} */
   const coming = new Set();
-  const lookOf = kind => LOOKS[kind] || PLAIN;
+  const lookOf = (/** @type {string} */ kind) => LOOKS[kind] || PLAIN;
+  /** @param {string} kind @returns {Record<string, RoomMeshHandle | null>} */
   const meshes = kind => {
     const l = lookOf(kind);
-    if (made[kind] && madeLook[kind] === l) return made[kind];
+    const existing = made[kind];
+    if (existing && madeLook[kind] === l) return existing;
     madeLook[kind] = l;
     return (made[kind] = Object.fromEntries(Object.entries(l.shapes(K)).map(([n, s]) => [n, room.mesh(s)])));
   };
-  /** a look's own file of shapes, fetched when the thing is first drawn, and given to it whole (look.take). null: it did not come */
-  const bring = (kind, l) => { waits = true; if (l.asked) return; l.asked = true; root.fetch('table/things/' + kind + '/' + l.model).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null).then(b => { l.take(b); notifyLoad(); }); };
-  /** a part that only some need, made when it is first asked for: a wheel of so many teeth (look.more(K, name) gives its shape) */
-  const films = new Map(), asked = new Map(), transient = new Map();
+  /** a look's own file of shapes, fetched when the thing is first drawn, and given to it whole (look.take). null: it did not come @param {string} kind @param {TableLookSpec} l */
+  const bring = (kind, l) => { waits = true; if (l.asked || !l.model) return; l.asked = true; root.fetch('table/things/' + kind + '/' + l.model).then(r => (r.ok ? r.arrayBuffer() : null)).catch(() => null).then(b => { l.take?.(b); notifyLoad(); }); };
+  /** a part that only some need, made when it is first asked for: a wheel of so many teeth (look.more(K, name) gives its shape) @type {Map<string, { kind: string, slot: number, mesh: RoomMeshHandle, picture: RoomFilmHandle, stamp: string | number | null, none?: number }>} */
+  const films = new Map();
+  /** @type {Map<string, { kind: string, name: string, at: number }>} */
+  const asked = new Map();
+  /** @type {Map<string, { kind: string, name: string, at: number }>} */
+  const transient = new Map();
+  /** @param {string} kind @param {string} name @returns {RoomMeshHandle | null} */
   const lazy = (kind, name) => {
     const l = lookOf(kind), s = l.more && l.more(K, name);
     if (s === 'wait') { bring(kind, l); return null; }
@@ -425,14 +587,17 @@ function make(room, T, units = () => []) {
       asked.set(key, entry);
       if (s.transient) transient.set(key, entry);
     }
-    return (made[kind][name] = s ? room.mesh(s) : null);
+    const bucket = made[kind] || (made[kind] = {});
+    return (bucket[name] = s ? room.mesh(s) : null);
   };
   // Reclaim torn metal and exposed bracing immediately on mend. Keep ordinary
   // dial settings for a while, as a hand can go straight back to the same one.
+  /** @param {Map<string, { kind: string, name: string, at: number }>} entries @param {number} age */
   const sweep = (entries, age) => {
     for (const [k, q] of entries) if (seen - q.at > age) {
-      made[q.kind][q.name]?.drop();
-      delete made[q.kind][q.name]; asked.delete(k); transient.delete(k);
+      const bucket = made[q.kind];
+      if (bucket) { bucket[q.name]?.drop(); delete bucket[q.name]; }
+      asked.delete(k); transient.delete(k);
     }
   };
   const plain_ = () => ({
@@ -446,84 +611,106 @@ function make(room, T, units = () => []) {
     body: room.mesh(lathe([[0.001, -9.5], [0.7, -9.5], [0.95, -9.2], [1.15, -4], [1.15, 0], [0.001, 0]], 28)),
     head: room.mesh(lathe([[1.15, 0], [1.3, 0.3], [1.3, 2.2], [1.1, 2.9], [0.6, 3.35], [0.001, 3.45]], 28)),
     cloth: room.mesh(box(1, 0.2, 1, 0.09)),
-  }), own = made['.'] = plain_();
+  });
+  const own = plain_();
+  made['.'] = own;
   /** the picture's context was lost and has come back: all that was made in it is made again, as it is asked for */
   const again = () => { for (const k of Object.keys(made)) if (k !== '.') delete made[k]; cords.clear(); asked.clear(); transient.clear(); if (G.video) root.S88Host?.pictures()?.release(room.gl); films.clear(); Object.assign(own, plain_()); waits = true; };
   room.renewed?.(again);
-  /** the table as it stands this moment: as it is kept, but for what a hand is shoving (ui/table/hands.js) */
+  /** the table as it stands this moment: as it is kept, but for what a hand is shoving (ui/table/hands.js) @returns {TableState | null} */
   const posed = () => {
     if (!kept) return null;
     const moving = kept.things.some(t => t.kind === 'piano' && (told(t.slot)?.[13] || told(t.slot)?.[14]));
     if (!moving && !grip) return kept;
-    const things = moving ? kept.things.map(t => T.onCastors(t, now)) : kept.things;
+    const things = moving ? kept.things.map(t => T.onCastors(t, now) || t) : kept.things;
     if (!grip) return { ...kept, things };
-    const at_ = id => { const p = grip.pose(id); return p && { x: p.x, y: p.y, turn: Math.atan2(2 * (p.q[0] * p.q[2] - p.q[3] * p.q[1]), 1 - 2 * (p.q[1] ** 2 + p.q[2] ** 2)) * 180 / Math.PI, lean: p }; };
-    return { ...T.sided(kept, { ...kept, things: things.map(t => ({ ...t, ...at_('g' + t.slot) })) }), mics: kept.mics.map((m, i) => { const p = at_('m' + i); return p ? Object.assign([p.x, p.y, m[2]], { lean: p.lean }) : m; }) };
+    const g = grip;
+    const at_ = (/** @type {string} */ id) => { const p = g.pose(id); return p && { x: p.x, y: p.y, turn: Math.atan2(2 * (p.q[0] * p.q[2] - p.q[3] * p.q[1]), 1 - 2 * (p.q[1] ** 2 + p.q[2] ** 2)) * 180 / Math.PI, lean: p }; };
+    return { ...T.sided(kept, { ...kept, things: things.map(t => ({ ...t, ...at_('g' + t.slot) })) }), mics: kept.mics.map((m, i) => { const p = at_('m' + i); return p ? Object.assign(/** @type {TableMic} */ ([p.x, p.y, m[2]]), { lean: p.lean }) : m; }) };
   };
-  /** where something stands, as a frame: upright, or leaning as it was shoved */
+  /** where something stands, as a frame: upright, or leaning as it was shoved @param {TableThing | TableMic} t @param {number} X @param {number} Z @param {number} lift @returns {TableMat4} */
   const frame = (t, X, Z, lift) => {
-    const p = t.lean; if (!p) return mul(at((t.x ?? t[0]) - X, lift, (t.y ?? t[1]) - Z), t.turn ? turn(t.turn * Math.PI / 180) : at());
+    const p = t.lean;
+    if (!p) {
+      const tx = Array.isArray(t) ? t[0] : t.x, ty = Array.isArray(t) ? t[1] : t.y, tTurn = Array.isArray(t) ? 0 : t.turn;
+      return mul(at(tx - X, lift, ty - Z), tTurn ? turn(tTurn * Math.PI / 180) : at());
+    }
     const [x, y, z, w] = p.q; return new Float32Array([1 - 2 * (y * y + z * z), 2 * (x * y + w * z), 2 * (x * z - w * y), 0, 2 * (x * y - w * z), 1 - 2 * (x * x + z * z), 2 * (y * z + w * x), 0, 2 * (x * z + w * y), 2 * (y * z - w * x), 1 - 2 * (x * x + y * y), 0, p.x - X, lift + p.z, p.y - Z, 1]);
   };
-  /** what stands there as solids (ui/table/solid.js), made again when anything has moved */
+  /** what stands there as solids (ui/table/solid.js), made again when anything has moved @returns {TableBody[]} */
   const bodies = () => {
+    if (!state) return [];
     const key = state.things.map(t => [t.slot, t.kind, t.x.toFixed(2), t.y.toFixed(2), t.turn.toFixed(1), t.box, t.horn]).join() + state.mics.map(m => m.map(v => v.toFixed(2))).join(); if (key === pinned) return list_;
     pinned = key; list_ = T.bodies(state); return list_;
   };
   /** where things are: slot -> { x, y, turn } */
-  const thing = slot => state.things.find(t => t.slot === slot);
-  const kindOf = t => T.kind(t.kind);
+  const thing = (/** @type {number} */ slot) => state?.things.find(t => t.slot === slot);
+  const kindOf = (/** @type {TableThing} */ t) => T.kind(t.kind);
   /** how it is seen near: page.json's `near`, or by its look, if not all of its kind are as large */
-  const nearOf = t => (lookOf(t.kind).near ? lookOf(t.kind).near(t, room) : kindOf(t).near);
-  const carried = slot => now?.bodies?.find(b => b[1] === slot && b[2] <= -2);
+  const nearOf = (/** @type {TableThing} */ t) => { const l = lookOf(t.kind); return l.near ? l.near(t, room) : kindOf(t).near; };
+  const carried = (/** @type {number} */ slot) => now?.bodies?.find(b => b[1] === slot && (b[2] ?? 0) <= -2);
   // A single clock for the frame, its player and boards already loose.
+  /** @param {number[]} row @returns {TableVec3} */
   const location = row => {
-    const [, , , x, y, z, , , , , vx, vy, vz, r] = row;
+    const [, , , x = 0, y = 0, z = 0, , , , , vx = 0, vy = 0, vz = 0, r = 0] = row;
     // A wreck's position is its form origin, not the centre whose
     // velocity we have. Even a supported board used to fall 1.77 cm
     // between reports and jump back at every refresh.
-    if (row[14] >= 0) return [x, z, y];
-    const dt = clamp(secs - heard, 0, .06);
+    if ((row[14] ?? -1) >= 0) return [x, z, y];
+    const dt = clamp(secs - (heard ?? secs), 0, .06);
     const h = z + vz * dt - (vx || vy || vz ? 490.5 * dt * dt : 0);
     return [x + vx * dt, row[2] === -2 ? h : Math.max(Math.min(z, r), h), y + vy * dt];
   };
-  const waiting = slot => state.flings?.some(q => q[1] === 100 + slot && q[2] != null);
-  const standing = slot => !waiting(slot) && !carried(slot);
-  /** a place on a thing as a place in the room: [x, height, y] */
-  const out = (t, p) => { const a = t.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [t.x + p[0] * c - p[2] * s, p[1], t.y + p[0] * s + p[2] * c]; };
-  /** and the other way about */
+  const waiting = (/** @type {number} */ slot) => !!state?.flings?.some(q => q[1] === 100 + slot && q[2] != null);
+  const standing = (/** @type {number} */ slot) => !waiting(slot) && !carried(slot);
+  /** a place on a thing as a place in the room: [x, height, y] @param {TableThing} t @param {readonly number[]} p @returns {TableVec3} */
+  const out = (t, p) => { const a = t.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), p0 = p[0] ?? 0, p1 = p[1] ?? 0, p2 = p[2] ?? 0; return [t.x + p0 * c - p2 * s, p1, t.y + p0 * s + p2 * c]; };
+  /** and the other way about @param {TableThing} t @param {TableVec3} p @returns {TableVec3} */
   const within = (t, p) => { const a = t.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), x = p[0] - t.x, y = p[2] - t.y; return [x * c + y * s, p[1], y * c - x * s]; };
-  const end = (t, side, i) => { const k = kindOf(t), e = (lookOf(t.kind).ends || {})[side], w = k.size[0] * 0.42; return (e && e[i]) || [side === 'in' ? -w : w, 2.4, (i || 0) * 3]; };
+  /** @param {TableThing} t @param {'in' | 'out'} side @param {number} i @returns {TableVec3} */
+  const end = (t, side, i) => { const k = kindOf(t), e = (lookOf(t.kind).ends || {})[side], w = k.size[0] * 0.42, p = e?.[i]; return p ? [p[0] ?? 0, p[1] ?? 0, p[2] ?? 0] : [side === 'in' ? -w : w, 2.4, (i || 0) * 3]; };
+  /** @param {number} slot @param {'in' | 'out'} side @param {number} i @returns {TableVec3 | null} */
   const endAt = (slot, side, i) => { const t = thing(slot); return t ? out(t, end(t, side, i)) : null; };
+  /** @param {TableThing} t @returns {readonly [number, number, number, number]} */
   const wheel = t => (lookOf(t.kind).ends || {}).wheel || [0, 3, 0, 3];
 
   // ---- strings: out of the end, down to the wood, along it, and up into the other
+  /** @param {TableVec3} a @param {TableVec3} b @param {TableVec2} ca @param {TableVec2 | null} cb @returns {TableVec3[]} */
   const cordLine = (a, b, ca, cb) => {
-    const away = (p, c) => { const x = p[0] - c[0], z = p[2] - c[1], l = Math.hypot(x, z) || 1; return [x / l, z / l]; }, d = Math.hypot(a[0] - b[0], a[2] - b[2]), k = clamp(d * 0.42, 3, 34), u = away(a, ca), v = cb ? away(b, cb) : [0, 0];
-    const p1 = [a[0] + u[0] * k, a[2] + u[1] * k], p2 = [b[0] + v[0] * k, b[2] + v[1] * k], n = clamp(Math.round(d / 3), 18, 60), low = 0.42, pts = [];
+    const away = (/** @type {TableVec3} */ p, /** @type {TableVec2} */ c) => { const x = p[0] - c[0], z = p[2] - c[1], l = Math.hypot(x, z) || 1; return /** @type {TableVec2} */ ([x / l, z / l]); };
+    const d = Math.hypot(a[0] - b[0], a[2] - b[2]), k = clamp(d * 0.42, 3, 34), u = away(a, ca), v = cb ? away(b, cb) : /** @type {TableVec2} */ ([0, 0]);
+    const p1 = [a[0] + u[0] * k, a[2] + u[1] * k], p2 = [b[0] + v[0] * k, b[2] + v[1] * k], n = clamp(Math.round(d / 3), 18, 60), low = 0.42;
+    /** @type {TableVec3[]} */
+    const pts = [];
     for (let i = 0; i <= n; ++i) {
-      const t = i / n, q = 1 - t, f = [q * q * q, 3 * q * q * t, 3 * q * t * t, t * t * t], down = h => clamp((t * d) / Math.max(3, h * 1.5), 0, 1), up = h => clamp((q * d) / Math.max(3, h * 1.5), 0, 1), soft = e => 1 - e * e * (3 - 2 * e);
-      pts.push([a[0] * f[0] + p1[0] * f[1] + p2[0] * f[2] + b[0] * f[3], Math.max(low, a[1] * soft(down(a[1])), b[1] * soft(up(b[1]))), a[2] * f[0] + p1[1] * f[1] + p2[1] * f[2] + b[2] * f[3]]);
+      const t = i / n, q = 1 - t, f0 = q * q * q, f1 = 3 * q * q * t, f2 = 3 * q * t * t, f3 = t * t * t, down = (/** @type {number} */ h) => clamp((t * d) / Math.max(3, h * 1.5), 0, 1), up = (/** @type {number} */ h) => clamp((q * d) / Math.max(3, h * 1.5), 0, 1), soft = (/** @type {number} */ e) => 1 - e * e * (3 - 2 * e);
+      pts.push([a[0] * f0 + (p1[0] ?? 0) * f1 + (p2[0] ?? 0) * f2 + b[0] * f3, Math.max(low, a[1] * soft(down(a[1])), b[1] * soft(up(b[1]))), a[2] * f0 + (p1[1] ?? 0) * f1 + (p2[1] ?? 0) * f2 + b[2] * f3]);
     }
     return pts;
   };
-  /** the same, laid round what stands between: worked out when an end or a thing has moved */
+  /** @type {Map<string, { key: string, all: TableBody[], pts: TableVec3[] }>} */
+  const laid = new Map();
+  /** the same, laid round what stands between: worked out when an end or a thing has moved @param {string} id @param {string} from @param {string} to @param {TableVec3} a @param {TableVec3} b @param {TableVec2} ca @param {TableVec2} cb @returns {TableVec3[]} */
   const laidLine = (id, from, to, a, b, ca, cb) => {
     const key = [a, b, ca, cb].flat().map(v => (v ?? 0).toFixed(1)).join(), was = laid.get(id); const all = bodies(); if (was && was.key === key && was.all === all) return was.pts;
     const pts = Solid.round(cordLine(a, b, ca, cb), all.filter(q => q.id !== from && q.id !== to), 0.5); laid.set(id, { key, all, pts }); return pts;
   };
-  const laid = new Map();
-  /** a belt: round both wheels, lying flat */
+  /** a belt: round both wheels, lying flat @param {TableVec3} a @param {number} ra @param {TableVec3} b @param {number} rb @returns {TableVec3[]} */
   const beltLine = (a, ra, b, rb) => {
-    const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, g = Math.atan2(dz, dx), off = Math.acos(clamp((ra - rb) / l, -1, 1)), pts = [];
+    const dx = b[0] - a[0], dz = b[2] - a[2], l = Math.hypot(dx, dz) || 1, g = Math.atan2(dz, dx), off = Math.acos(clamp((ra - rb) / l, -1, 1));
+    /** @type {TableVec3[]} */
+    const pts = [];
     for (let i = 0; i <= 14; ++i) { const e = g + off + (TAU - 2 * off) * i / 14; pts.push([a[0] + Math.cos(e) * ra, a[1], a[2] + Math.sin(e) * ra]); }
     for (let i = 0; i <= 14; ++i) { const e = g - off + 2 * off * i / 14; pts.push([b[0] + Math.cos(e) * rb, b[1], b[2] + Math.sin(e) * rb]); }
-    pts.push(pts[0].slice()); return pts;
+    if (pts[0]) pts.push([pts[0][0], pts[0][1], pts[0][2]]);
+    return pts;
   };
+  /** @type {unknown} */
   let patch = null;
+  /** @param {string} id @param {TableVec3[]} pts @param {number} r */
   const cord = (id, pts, r) => {
-    const o = pts[0], key = pts.map(p => p.map(v => v.toFixed(1)).join()).join(';'); let c = cords.get(id);
-    if (!c || c.key !== key) { if (c) c.mesh.drop(); c = { key, at: [o[0], o[2]], pts, mesh: room.mesh(tube(pts.map(p => [p[0] - o[0], p[1], p[2] - o[2]]), r, 8)) }; cords.set(id, c); }
+    const o = pts[0] || /** @type {TableVec3} */ ([0, 0, 0]), key = pts.map(p => p.map(v => v.toFixed(1)).join()).join(';'); let c = cords.get(id);
+    if (!c || c.key !== key) { if (c) c.mesh.drop(); c = { key, at: [o[0], o[2]], pts, mesh: room.mesh(tube(pts.map(p => /** @type {TableVec3} */ ([p[0] - o[0], p[1], p[2] - o[2]])), r, 8)), seen }; cords.set(id, c); }
     c.seen = seen; return c;
   };
 
@@ -531,7 +718,13 @@ function make(room, T, units = () => []) {
   // of this form, including when it is visible only as debris outside the original view.
   // Frame members without a separate carved surface. These are the
   // same sections and material assignments used to make the free bodies.
-  const section = ([type, x, z, low, a, b, c, angle = 0, lean = 0], material) => {
+  /** @param {TableSolidSpec} spec @param {string} material */
+  const section = (spec, material) => {
+    const type = spec[0], x = spec[1], z = spec[2], low = spec[3], a = spec[4];
+    const b = type === 'sphere' ? a : spec[5];
+    const c = type === 'box' ? spec[6] : type === 'capsule' ? (spec[6] ?? 0) : b;
+    const angle = type === 'box' ? (spec[7] ?? 0) : 0;
+    const lean = type === 'box' ? (spec[8] ?? 0) : 0;
     const sphere = type === 'sphere', cylinder = type === 'cylinder', bar = type === 'capsule';
     const pitch = lean * TAU / 360;
     const h = sphere || bar ? 2 * a : cylinder ? b : Math.abs(a * Math.sin(pitch)) + Math.abs(c * Math.cos(pitch));
@@ -540,22 +733,30 @@ function make(room, T, units = () => []) {
     if (pitch || bar) M = mul(M, tip(bar ? TAU / 4 : pitch));
     const scale = sphere ? size(a) : cylinder || bar ? size(a, b, a) : size(a, c, b);
     P.list.push([sphere ? own.ball : cylinder || bar ? own.tube : own.block, mul(M, scale),
-      MATERIAL[material] ?? MATERIAL.beech, REAL.COLOUR[material] || COLOUR.white, 0, null, P.own]);
+      MATERIAL[material] ?? MATERIAL.beech ?? 20, REAL.COLOUR[material] || COLOUR.white || [1, 1, 1], 0, null, P.own]);
   };
+  /** @typedef {{ kind: 'wreck', pieces: UploadedWreckCell[], seen: number } | { kind: 'cut', pieces: Array<Array<{ name: string, role: string, shape: RoomMeshHandle, material: string, colour?: TableRgb | null, how?: number[] | null }>>, seen: number }} CutCacheEntry */
+  /** @type {Map<string, CutCacheEntry>} */
   const cuts = new Map();
-  const carved = { has: kind => kind !== 'piano' }; // (a grand has cuts of its own)
+  const carved = { has: (/** @type {string} */ kind) => kind !== 'piano' }; // (a grand has cuts of its own)
+  /** @param {TableThing} t @param {StandThingArg} g @param {number} [form] @param {number} [mask] */
   function wreck(t, g, form = -1, mask = 0) {
-    const k = kindOf(t);
-    const lost = k.bodies.map((_, i) => g.detached(i));
+    const k = kindOf(t), kBodies = k.bodies || [];
+    const lost = kBodies.map((_, i) => g.detached?.(i) ?? 0);
     const key = [t.slot, t.kind, g.bare, ...lost].join('/');
     let entry = cuts.get(key);
-    if (!entry) {
-      const pieces = [];
-      const cell = (solid, form, bit) => pieces.push(Object.assign([], { solid, form, bit }));
-      if (!g.bare || t.kind !== 'trombone') cell(k.shoe[0], -1, 0);
-      k.bodies.forEach(([name, ...parts], i) => {
+    if (!entry || entry.kind !== 'wreck') {
+      /** @type {RawWreckCell[]} */
+      const rawPieces = [];
+      const cellFn = (/** @type {TableSolidSpec} */ solid, /** @type {number} */ formIdx, /** @type {number} */ bit) => rawPieces.push(Object.assign([], { solid, form: formIdx, bit }));
+      if ((!g.bare || t.kind !== 'trombone') && k.shoe) cellFn(k.shoe[0], -1, 0);
+      kBodies.forEach((bEntry, i) => {
+        const name = bEntry[0];
         if (!name.startsWith('wreck') || (g.bare && t.kind === 'trombone' && name !== 'wreckbrass')) return;
-        parts.forEach((q, j) => cell(q, i, 1 << j));
+        for (let j = 1; j < bEntry.length; ++j) {
+          const q = bEntry[j];
+          if (q && typeof q !== 'string') cellFn(q, i, 1 << (j - 1));
+        }
       });
       // Draw only what the look still owns. The string instruments have
       // already cut out their soundboxes, the marimba its bars and pipes.
@@ -566,71 +767,83 @@ function make(room, T, units = () => []) {
       const rows = P.list;
       P.M = M;
       P.list = list;
-      cutMembers(rows, pieces);
-      for (const cell of pieces) for (const part of cell) part.shape = room.mesh(part.shape);
-      entry = { pieces };
+      cutMembers(rows, rawPieces);
+      /** @type {UploadedWreckCell[]} */
+      const pieces = rawPieces.map(c => Object.assign(c.map(part => ({ shape: room.mesh(part.shape), finish: part.finish })), { solid: c.solid, form: c.form, bit: c.bit }));
+      entry = { kind: 'wreck', pieces, seen };
       cuts.set(key, entry);
     }
     entry.seen = seen;
     for (const cell of entry.pieces) {
-      if (form < 0 ? lost[cell.form] & cell.bit : cell.form !== form || !(mask & cell.bit)) continue;
+      if (form < 0 ? (lost[cell.form] ?? 0) & cell.bit : cell.form !== form || !(mask & cell.bit)) continue;
       for (const part of cell) P.list.push([part.shape, P.M, ...part.finish]);
     }
   }
+  /** @param {string} form @param {number} mask @param {Partial<{ material: string, colour: TableRgb | null, how: number[] | null }>} [finish] */
   function cut(form, mask, finish) {
     const kind = P.own.kind, key = kind + '/' + form;
     let entry = cuts.get(key);
-    if (!entry) {
-      const look = lookOf(kind), body = T.kind(kind).bodies.find(q => q[0] === form);
-      const source = name => P.meshes[name] || lazy(kind, name);
-      const surfaces = look.surfaces(form);
+    if (!entry || entry.kind !== 'cut') {
+      const l = lookOf(kind), body = T.kind(kind).bodies?.find(q => q[0] === form);
+      if (!body || !l.surfaces) return;
+      const source = (/** @type {string} */ name) => P.meshes[name] || lazy(kind, name);
+      const surfaces = l.surfaces(form);
       if (!surfaces.every(s => source(s.name))) return; // case.bin still coming
-      const pieces = fracture(body, surfaces, source);
-      for (const cell of pieces) for (const part of cell) part.shape = room.mesh(part.shape);
-      entry = { pieces }; cuts.set(key, entry);
+      const rawPieces = fracture(body, surfaces, source);
+      const pieces = rawPieces.map(cell => cell.map(part => ({ ...part, shape: room.mesh(part.shape) })));
+      entry = { kind: 'cut', pieces, seen }; cuts.set(key, entry);
     }
     entry.seen = seen;
     entry.pieces.forEach((cell, i) => {
       if (!(mask >> i & 1)) return;
       for (const part of cell) {
-        const { shape, material, colour, how } = finish && part.role === 'face' ? { ...part, ...finish } : part;
-        P.list.push([shape, P.M, MATERIAL[material], colour || REAL.COLOUR[material] || COLOUR.white, 0, null, P.own, how]);
+        const merged = finish && part.role === 'face' ? { ...part, ...finish } : part;
+        P.list.push([merged.shape, P.M, MATERIAL[merged.material] ?? 21, merged.colour || REAL.COLOUR[merged.material] || COLOUR.white || [1, 1, 1], 0, null, P.own, merged.how ?? null]);
       }
     });
   }
   // The origin can be far outside a loose board. Only correct contact near the
   // table. Use actual rotated vertices, including the bridge, scroll and castor.
+  /** @type {WeakMap<RoomMeshHandle, { x: number, y: number, z: number, h: number }>} */
   const supports = new WeakMap();
+  /** @param {number} start @param {BoardBox[]} boxes @param {TableMat4} M @param {number} floor */
   function seat(start, boxes, M, floor) {
+    const m1 = M[1] ?? 0, m5 = M[5] ?? 1, m9 = M[9] ?? 0, m13 = M[13] ?? 0;
     let bottom = Infinity;
-    for (const [x, y, z, w, h, d] of boxes) bottom = Math.min(bottom, M[13] + M[1]*x + M[5]*y + M[9]*z -
-      (Math.abs(M[1])*w + Math.abs(M[5])*h + Math.abs(M[9])*d) / 2);
+    for (const [x, y, z, w, h, d] of boxes) bottom = Math.min(bottom, m13 + m1 * x + m5 * y + m9 * z -
+      (Math.abs(m1) * w + Math.abs(m5) * h + Math.abs(m9) * d) / 2);
     let low = Infinity;
     for (let i = start; i < P.list.length; ++i) {
-      const [mesh, m] = P.list[i], { v } = mesh;
+      const row = P.list[i]; if (!row) continue;
+      const [mesh, m] = row, { v } = mesh;
+      const r1 = m[1] ?? 0, r5 = m[5] ?? 1, r9 = m[9] ?? 0, r13 = m[13] ?? 0;
       let q = supports.get(mesh);
-      if (!q || q.x !== m[1] || q.y !== m[5] || q.z !== m[9]) {
+      if (!q || q.x !== r1 || q.y !== r5 || q.z !== r9) {
         let h = Infinity;
         for (let j = 0; j < v.length; j += 8) {
-          const y = m[1]*v[j] + m[5]*v[j+1] + m[9]*v[j+2];
+          const y = r1 * (v[j] ?? 0) + r5 * (v[j + 1] ?? 0) + r9 * (v[j + 2] ?? 0);
           if (y < h) h = y;
         }
-        q = { x: m[1], y: m[5], z: m[9], h }; supports.set(mesh, q);
+        q = { x: r1, y: r5, z: r9, h }; supports.set(mesh, q);
       }
-      low = Math.min(low, m[13] + q.h);
+      low = Math.min(low, r13 + q.h);
     }
     const near = bottom < floor + 4 ? (bottom - low) * clamp(1 - (bottom - floor) / 4, 0, 1) : 0;
     const dy = Math.max(floor - low, near);
     if (Number.isFinite(dy) && dy > 0) for (let i = start; i < P.list.length; ++i) {
-      const row = P.list[i]; row[1] = row[1].slice(); row[1][13] += dy + .0001;
+      const row = P.list[i]; if (!row) continue;
+      row[1] = row[1].slice(); row[1][13] = (row[1][13] ?? 0) + dy + .0001;
     }
   }
 
   // One scratch surface for all nameplates. The film retains the uploaded pixels until its name changes.
+  /** @type {HTMLCanvasElement | undefined} */
   let labelCanvas;
+  /** @param {string} name @returns {HTMLCanvasElement} */
   function lettering(name) {
     const canvas = labelCanvas ||= Object.assign(root.document.createElement('canvas'), { width: 1280, height: 224 });
     const pen = canvas.getContext('2d'), type = root.S88Type;
+    if (!pen) return canvas;
     pen.fillStyle = '#ece5d6';
     pen.fillRect(0, 0, canvas.width, canvas.height);
     if (!name) return canvas;
@@ -656,10 +869,12 @@ function make(room, T, units = () => []) {
     return canvas;
   }
   // ---- one thing
+  /** @type {Set<string> | null} */
   let miniSkip = null;
-  const P = { cut, list: null, room: null, spots: null, M: null, meshes: null, woke() { waits = true; notifyLoad(); }, // (what was on its way is there: one more picture)
+  /** @type {StandDrawPen} */
+  const P = { cut, list: [], room: null, spots: [], M: at(), meshes: {}, own: { kind: '', one: -1, id: -1 }, woke() { waits = true; notifyLoad(); }, // (what was on its way is there: one more picture)
     optic(kind, w, h, depth, ...settings) {
-      const o = { kind, wake: P.woke, model: P.M, w, h, depth, settings, keep: gave[P.own.one]?.keep }; G.optics.push(o); return o;
+      const o = { kind, wake: P.woke, model: P.M, w, h, depth, settings, keep: gave[P.own.one]?.keep }; G.optics?.push(o); return o;
     },
     // A retained display list still counts as a use of its lettering.
     retain(kind, names) {
@@ -672,98 +887,129 @@ function make(room, T, units = () => []) {
     },
     part(name, material, colour, o = {}) {
       if (miniSkip?.has(name)) return;
-      let m = P.meshes[name]; if (m === undefined) m = lazy(P.own.kind, name); if (!m) return; const q = asked.size && asked.get(P.own.kind + ' ' + name); if (q) q.at = seen; let M = P.M; const s = o.size;
+      let m = P.meshes[name]; if (m === undefined) m = lazy(P.own.kind, name); if (!m) return; const q = asked.size ? asked.get(P.own.kind + ' ' + name) : undefined; if (q) q.at = seen; let M = P.M; const s = o.size;
       if (o.x || o.y || o.z) M = mul(M, at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = mul(M, turn(o.turn)); if (o.tip) M = mul(M, tip(o.tip)); if (o.roll) M = mul(M, roll(o.roll));
-      if (s != null) M = mul(M, Array.isArray(s) ? size(...s) : size(s));
-      P.list.push([m, M, MATERIAL[material] ?? 21, Array.isArray(colour) ? colour : COLOUR[colour] || REAL.COLOUR[material] || COLOUR.white, o.glow || 0, null, P.own, o.how]);
+      if (s != null) M = mul(M, Array.isArray(s) ? size(s[0], s[1], s[2]) : size(s));
+      const rgb = Array.isArray(colour) ? colour : (colour ? COLOUR[colour] : undefined) || REAL.COLOUR[material] || COLOUR.white || /** @type {TableRgb} */ ([1, 1, 1]);
+      P.list.push([m, M, MATERIAL[material] ?? 21, rgb, o.glow || 0, null, P.own, o.how ?? null]);
     },
     /** a picture on a part of its own (the look's shape of that name, made whole): film { canvas, stamp }, looked at again when the stamp is another */
     picture(name, film, o = {}) {
       const key = P.own.kind + ' ' + P.own.id + ' ' + name;
-      const f = films.get(key) || films.set(key, {
-        kind:P.own.kind, slot:P.own.id, mesh:room.mesh(LOOKS[P.own.kind][name](K)),
-        picture:room.film(), stamp:null
-      }).get(key);
+      let f = films.get(key);
+      if (!f) {
+        const maker = /** @type {((k: StandShapeKit) => RoomMeshData) | undefined} */ (LOOKS[P.own.kind]?.[name]);
+        if (!maker) return;
+        f = { kind: P.own.kind, slot: P.own.id, mesh: room.mesh(maker(K)), picture: room.film(), stamp: null };
+        films.set(key, f);
+      }
       if (film) f.none = 0;
       else if (f.slot >= 0 && (f.none = (f.none || 0) + 1) < 900) waits = true; /* (it is still coming; but not for ever) */ if (film?.pending) waits = true;
       if (film && film.stamp !== f.stamp && (film.canvas || film.label != null)) {
-        f.picture.put(film.canvas || lettering(film.label));
-        f.stamp = film.stamp;
+        f.picture.put(film.canvas || lettering(film.label ?? ''));
+        f.stamp = film.stamp ?? null;
       }
-      let M = mul(P.M, at(o.x || 0, o.y || 0, o.z || 0)); if (o.size) M = mul(M, size(...o.size)); P.list.push([f.mesh, M, R.PICTURE, COLOUR.white, film ? 1 : 0, film?.tex || f.picture.tex, null, film?.tex ? [1,0,0] : undefined]);
+      let M = mul(P.M, at(o.x || 0, o.y || 0, o.z || 0)); if (o.size) M = mul(M, size(o.size[0], o.size[1], o.size[2])); P.list.push([f.mesh, M, R.PICTURE, COLOUR.white || [1, 1, 1], film ? 1 : 0, film?.tex || f.picture.tex, null, film?.tex ? [1, 0, 0] : null]);
     },
     in(o, fn) { const was = P.M; let M = mul(was, at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = mul(M, turn(o.turn)); if (o.tip) M = mul(M, tip(o.tip)); if (o.roll) M = mul(M, roll(o.roll)); P.M = M; fn(); P.M = was; },
-    light(x, y, z, r, colour, strength) { if (!(strength > 0.004)) return; const M = P.M, c = Array.isArray(colour) ? colour : COLOUR[colour] || COLOUR.sound; P.spots.push(M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13], M[2] * x + M[6] * y + M[10] * z + M[14], r, c[0], c[1], c[2], strength); } };
-  const told = slot => (now && now.things && now.things[slot]) || null;
-  /** what the engine says some twenty times a second, gone smoothly between */
+    light(x, y, z, r, colour, strength) { if (!(strength > 0.004)) return; const M = P.M, c = Array.isArray(colour) ? colour : COLOUR[colour] || COLOUR.sound || [1, 0.55, 0.18]; P.spots.push((M[0] ?? 1) * x + (M[4] ?? 0) * y + (M[8] ?? 0) * z + (M[12] ?? 0), (M[1] ?? 0) * x + (M[5] ?? 1) * y + (M[9] ?? 0) * z + (M[13] ?? 0), (M[2] ?? 0) * x + (M[6] ?? 0) * y + (M[10] ?? 1) * z + (M[14] ?? 0), r, c[0], c[1], c[2], strength); } };
+  const told = (/** @type {number} */ slot) => (now && now.things && now.things[slot]) || null;
+  /** what the engine says some twenty times a second, gone smoothly between @param {number} slot @param {number} dt */
   const ease = (slot, dt) => {
     const e = eases[slot] || (eases[slot] = { v: [], phase: {} }), n = told(slot); if (n) n.forEach((v, i) => { const was = e.v[i]; e.v[i] = was == null || Math.abs(v - was) > 40 && i > 2 ? v : was + (v - was) * Math.min(1, dt * (i ? 14 : v > was ? 24 : 8)); }); else if (e.v[0]) e.v[0] *= Math.exp(-dt * 6);
     return e;
   };
   // ---- wheels that turn each other: where the first of them is goes for all, so their teeth stay in each other's
-  let trainsOf = null, trainsIs = {}; const rolls = {}, NONE = { root: -1, ratio: 0, sign: 1, by: -1, jam: false };
-  const train = t => { if (trainsOf !== state) { trainsOf = state; trainsIs = T.trains(state); } return trainsIs[t.slot] || NONE; };
-  const roll_ = (slot, dt) => {
+  /** @type {TableState | null} */
+  let trainsOf = null;
+  /** @type {Record<number, TableTrain>} */
+  let trainsIs = {};
+  /** @type {Record<number, { at: number, stamp: number, heard: number | null }>} */
+  const rolls = {};
+  /** @type {TableTrain} */
+  const NONE = { root: -1, ratio: 0, sign: 1, by: -1, jam: false, on: [0, 0] };
+  const train = (/** @type {TableThing} */ t) => { if (state && trainsOf !== state) { trainsOf = state; trainsIs = T.trains(state); } return trainsIs[t.slot] || NONE; };
+  const roll_ = (/** @type {number} */ slot, /** @type {number} */ dt) => {
     const e = rolls[slot] || (rolls[slot] = { at: 0, stamp: -1, heard: null }), n = told(slot); if (e.stamp === secs) return e.at; e.stamp = secs; if (!n) return e.at;
-    e.at += (n[4] || 0) * dt; if (heard !== e.heard) { const d = n[3] - e.at; e.at = Math.abs(d) > 1.5 ? n[3] : e.at + d * 0.3; e.heard = heard; } return e.at;
+    e.at += (n[4] || 0) * dt; if (heard !== e.heard) { const d = (n[3] ?? 0) - e.at; e.at = Math.abs(d) > 1.5 ? (n[3] ?? 0) : e.at + d * 0.3; e.heard = heard; } return e.at;
   };
-  /** how a wheel's teeth stand when its train is at nothing: in the gaps of the wheel that turns it. An angle on the table */
+  /** how a wheel's teeth stand when its train is at nothing: in the gaps of the wheel that turns it. An angle on the table @param {TableThing} t @param {number} [i] @param {number} [deep] @returns {number} */
   const teeth = (t, i = 0, deep = 0) => {
-    const q = train(t), b = q.by >= 0 && !q.belt && deep < 24 && q.on[0] === i && thing(q.by); if (!b) return 0; // (the other arbors of a set stand as they please)
-    const own = T.rims(t)[i], its = T.rims(b)[q.on[1]]; if (!own || !its) return 0;
-    const a = Math.atan2(own.y - its.y, own.x - its.x), u = (a - teeth(b, q.on[1], deep + 1)) * TEETH * T.steps(b) / TAU; return a + Math.PI - (0.5 - u) * TAU / (TEETH * T.steps(t));
+    const q = train(t), b = q.by >= 0 && !q.belt && deep < 24 && q.on[0] === i ? thing(q.by) : null; if (!b) return 0; // (the other arbors of a set stand as they please)
+    const ownRim = T.rims(t)[i], its = T.rims(b)[q.on[1]]; if (!ownRim || !its) return 0;
+    const a = Math.atan2(ownRim.y - its.y, ownRim.x - its.x), u = (a - teeth(b, q.on[1], deep + 1)) * TEETH * T.steps(b) / TAU; return a + Math.PI - (0.5 - u) * TAU / (TEETH * T.steps(t));
   };
+  /** @param {TableThing} t @param {number} dt @returns {StandRimState | null} */
   const rimOf = (t, dt) => { const k = kindOf(t); if (!k.gear) return null; const q = train(t), n = T.steps(t); return { at: q.root < 0 ? 0 : roll_(q.root, dt) * q.ratio, sign: q.sign, jam: q.jam, steps: n, r: T.rim(t), arm: T.arm(t), teeth: teeth(t) - t.turn * Math.PI / 180, arbors: k.gear.arbors.map((a, i) => ({ x: a[0], y: a[1], k: a[2], teeth: teeth(t, i) - t.turn * Math.PI / 180 })), pace: (told(q.root)?.[4] || 0) * q.ratio }; };
-  /** the engine's own chance (World::dice): what is worn is drawn as worn */
-  const dice = (slot, n) => { let x = (Math.imul(state.seed, 7919) + Math.imul(slot, 104729) + n) >>> 0; x ^= x >>> 16; x = Math.imul(x, 0x7feb352d); x ^= x >>> 15; x = Math.imul(x, 0x846ca68b); x ^= x >>> 16; return ((x >>> 8) & 0xffffff) / 16777216; };
+  /** the engine's own chance (World::dice): what is worn is drawn as worn @param {number} slot @param {number} n */
+  const dice = (slot, n) => { let x = (Math.imul(state?.seed ?? 0, 7919) + Math.imul(slot, 104729) + n) >>> 0; x ^= x >>> 16; x = Math.imul(x, 0x7feb352d); x ^= x >>> 15; x = Math.imul(x, 0x846ca68b); x ^= x >>> 16; return ((x >>> 8) & 0xffffff) / 16777216; };
+  /** @param {TableThing} t @param {number} dt @returns {StandThingArg} */
   const given = (t, dt) => {
     const flight = carried(t.slot);
-    const centre = flight && location(flight), rotation = flight && lies(...flight.slice(6, 10));
+    const centre = flight ? location(flight) : null;
+    const rotation = flight ? lies(flight[6] ?? 0, flight[7] ?? 0, flight[8] ?? 0, flight[9] ?? 1) : null;
+    /** @param {TableVec3} p @param {boolean} [vector] @returns {TableVec3} */
     const local = (p, vector = false) => {
-      if (!flight) return within(t, p);
-      const d = vector ? p : p.map((v, i) => v - centre[i]);
-      return [0, 4, 8].map(j => d[0] * rotation[j] + d[1] * rotation[j + 1] + d[2] * rotation[j + 2]);
+      if (!flight || !centre || !rotation) return within(t, p);
+      const d0 = vector ? p[0] : p[0] - centre[0], d1 = vector ? p[1] : p[1] - centre[1], d2 = vector ? p[2] : p[2] - centre[2];
+      return [
+        d0 * (rotation[0] ?? 1) + d1 * (rotation[1] ?? 0) + d2 * (rotation[2] ?? 0),
+        d0 * (rotation[4] ?? 0) + d1 * (rotation[5] ?? 1) + d2 * (rotation[6] ?? 0),
+        d0 * (rotation[8] ?? 0) + d1 * (rotation[9] ?? 0) + d2 * (rotation[10] ?? 1),
+      ];
     };
     const e = ease(t.slot, dt), k = kindOf(t); if (e.kind !== t.kind) { e.kind = t.kind; e.keep = {}; } /* (what a thing remembers is not for the next one in its place) */ const n = told(t.slot) || [], tells = T.more(now, t.slot);
-    const preview = t.kind === 'automaton' ? !n.length || !tells?.[0] : !n.length && t.worn?.length;
-    const as = preview ? T.asWorn(t) : null, again = e.drawn === secs; e.drawn = secs;
-    return { flight: !!flight, bare: flight?.[2] === -2 && (state.flingVersion !== 1 || state.flings?.length > 48), v: id => { const d = T.dial(k, id); return d ? T.meant(d, T.value(t, id)) : 0; }, at: id => T.value(t, id), loud: clamp((e.v[0] || 0) * 1.6, 0, 1), wind: [e.v[1] || 0, e.v[2] || 0], told: as ? as.told : n.slice(3), eased: i => e.v[i + 3] || 0,
-      goes(i, j) { const rate = e.v[j + 3] || 0, key = i + '.' + j; let p = e.phase[key] || 0; if (e.stamp !== secs || !e.stamps?.[key]) { p += rate * dt; if (n.length && heard !== e.heard?.[key]) { let d = n[i + 3] - p; d -= Math.round(d); if (Math.abs(rate) < 6) p += d * 0.35; (e.heard ||= {})[key] = heard; } p -= Math.floor(p); e.phase[key] = p; (e.stamps ||= {})[key] = 1; e.stamp = secs; } return p; },
+    const preview = t.kind === 'automaton' ? !n.length || !tells?.[0] : !n.length && !!t.worn?.length;
+    const as = preview ? T.asWorn(t) : null, againDraw = e.drawn === secs; e.drawn = secs;
+    return { flight: !!flight, bare: flight?.[2] === -2 && (state?.flingVersion !== 1 || (state?.flings?.length ?? 0) > 48), v: id => { const d = T.dial(k, id); return d ? T.meant(d, T.value(t, id)) : 0; }, at: id => T.value(t, id), loud: clamp((e.v[0] || 0) * 1.6, 0, 1), wind: [e.v[1] || 0, e.v[2] || 0], told: as ? as.told : n.slice(3), eased: i => e.v[i + 3] || 0,
+      goes(i, j) { const rate = e.v[j + 3] || 0, key = i + '.' + j; let p = e.phase[key] || 0; if (e.stamp !== secs || !e.stamps?.[key]) { p += rate * dt; if (n.length && heard !== e.heard?.[key]) { let d = (n[i + 3] ?? 0) - p; d -= Math.round(d); if (Math.abs(rate) < 6) p += d * 0.35; (e.heard ||= {})[key] = heard; } p -= Math.floor(p); e.phase[key] = p; (e.stamps ||= {})[key] = 1; e.stamp = secs; } return p; },
       /** a machine's stroke (machine::Works): 1 with its arm up, 0 as it lands; it takes `falls` seconds to come down */
       detached(form) {
         let mask = 0;
-        for (const b of now?.bodies || []) if (b[1] === t.slot && b[2] === form && b[14] > 0) mask |= b[14];
+        for (const b of now?.bodies || []) if (b[1] === t.slot && b[2] === form && (b[14] ?? 0) > 0) mask |= (b[14] ?? 0);
         return mask;
       },
       body(i) { // its own i-th body, in its own frame: how far out, how high, how far aside, and how far its nose is up
-        const row = now && now.bodies ? now.bodies.filter(b => b[1] === t.slot && b[2] > -2 && !(b[14] >= 0))[i] : null; if (!row) return null; const [, , , x, y, z, qx, qy, qz, qw, vx, vy, vz] = row, s = clamp(secs - heard, 0, 0.03), a = t.turn * Math.PI / 180, c = Math.cos(a), d = Math.sin(a), dx = x + vx * s - t.x, dy = y + vy * s - t.y;
+        const row = now && now.bodies ? now.bodies.filter(b => b[1] === t.slot && (b[2] ?? -2) > -2 && !((b[14] ?? -1) >= 0))[i] : null; if (!row) return null; const [, , , x = 0, y = 0, z = 0, qx = 0, qy = 0, qz = 0, qw = 1, vx = 0, vy = 0, vz = 0] = row, s = clamp(secs - (heard ?? secs), 0, 0.03), a = t.turn * Math.PI / 180, c = Math.cos(a), d = Math.sin(a), dx = x + vx * s - t.x, dy = y + vy * s - t.y;
         if (flight) {
-          const [x, y, z] = local(location(row));
-          const [a, b, c] = local([1 - 2 * (qy * qy + qz * qz), 2 * (qx * qz - qw * qy), 2 * (qx * qy + qw * qz)], true);
-          return { x, y, z, tip: Math.atan2(b, Math.hypot(a, c)), fast: Math.hypot(vx, vy, vz) };
+          const [lx, ly, lz] = local(location(row));
+          const [la, lb, lc] = local([1 - 2 * (qy * qy + qz * qz), 2 * (qx * qz - qw * qy), 2 * (qx * qy + qw * qz)], true);
+          return { x: lx, y: ly, z: lz, tip: Math.atan2(lb, Math.hypot(la, lc)), fast: Math.hypot(vx, vy, vz) };
         }
         return { x: dx * c + dy * d, y: z + vz * s, z: dy * c - dx * d, tip: Math.atan2(2 * (qx * qz - qw * qy), Math.hypot(1 - 2 * (qy * qy + qz * qz), 2 * (qx * qy + qw * qz))), fast: Math.hypot(vx, vy, vz) };
       },
       stroke(falls) {
-        const q = e.keep ||= {}, whole = n[6] || 0; if (q.word !== heard) { q.word = heard; q.left = n[5]; } else q.left = Math.max(0, (q.left ?? -1) - (again ? 0 : dt));
-        if (!(n[5] >= 0)) return 1 - clamp(e.v[8] || 0, 0, 1); const f = Math.min(falls, whole * 0.4 || falls), l = q.left; if (l < f) return 1 - ((f - l) / f) ** 2;
+        const q = /** @type {{ word?: number | null, left?: number }} */ (e.keep ||= {}), whole = n[6] || 0; if (q.word !== heard) { q.word = heard; q.left = n[5] ?? -1; } else q.left = Math.max(0, (q.left ?? -1) - (againDraw ? 0 : dt));
+        if (!((n[5] ?? -1) >= 0)) return 1 - clamp(e.v[8] || 0, 0, 1); const f = Math.min(falls, whole * 0.4 || falls), l = q.left ?? 0; if (l < f) return 1 - ((f - l) / f) ** 2;
         const rest = Math.min(0.2, whole * 0.15), u = clamp((whole - l - rest) / Math.max(0.05, whole - f - rest), 0, 1); return whole > 0 ? u * u * (3 - 2 * u) : 1;
       },
-      secs, still, chosen: state.chosen === t.slot, taken: taken?.slot === t.slot ? taken.dial : '', rim: rimOf(t, dt), pins: t.pins || [], dice: n_ => dice(t.slot, n_),
-      age: heard == null ? 0 : clamp(secs - heard, 0, .05), px: room.state.unit / Math.max(1, room.state.view.d), eye: local(room.eye()), slot: t.slot, wire: t.video?.wire, insert: t.insert, seq:t.seq, box: t.box, horn: t.horn, knob: t.knob, roll: t.roll || null, lies: t.lies || [], made: (part, one) => T.material(t, part, one), keep: e.keep ||= {}, dt: again ? 0 : dt, more: i => (as ? as.more[i] : tells ? tells[i] : 0) || 0 };
+      secs, still, chosen: state?.chosen === t.slot, taken: taken?.slot === t.slot ? taken.dial : '', rim: rimOf(t, dt), pins: t.pins || [], dice: n_ => dice(t.slot, n_),
+      age: heard == null ? 0 : clamp(secs - heard, 0, .05), px: room.state.unit / Math.max(1, room.state.view.d), eye: local(room.eye()), slot: t.slot, wire: t.video?.wire, insert: t.insert, seq: t.seq, box: t.box, horn: t.horn, knob: t.knob, roll: t.roll || null, lies: t.lies || [], made: (part, one) => T.material(t, part, one), keep: e.keep ||= {}, dt: againDraw ? 0 : dt, more: i => (as ? as.more[i] : tells ? tells[i] : 0) || 0 };
   };
-  const loud = slot => clamp((eases[slot]?.v[0] || 0) * 1.6, 0, 1);
-  let spots = [], step = 0.016; const gave = {};
-  /** a wheel with something at its rim: the corners of all of it on the table */
-  const footprint = (t, z) => { const a = t.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), far = z[0] / 2, r = T.rim(t), w = z[1] / 2; return [[-r, -r], [-r, r], [far, -w * 0.9], [far, w * 0.9]].map(([x, y]) => [t.x + x * c - y * s, t.y + x * s + y * c]); };
-  const beyond = t => { const a = t.turn * Math.PI / 180, d = T.arm(t) + 8.2; return kindOf(t).gear.rim.length ? [3, 7, 11].map(h => [t.x + Math.cos(a) * d, h, t.y + Math.sin(a) * d]) : []; };
+  const loud = (/** @type {number} */ slot) => clamp((eases[slot]?.v[0] || 0) * 1.6, 0, 1);
+  /** @type {number[]} */
+  let spots = [];
+  let step = 0.016;
+  /** @type {Record<number, StandThingArg>} */
+  const gave = {};
+  /** a wheel with something at its rim: the corners of all of it on the table @param {TableThing} t @param {TableVec3} z @returns {TableVec2[]} */
+  const footprint = (t, z) => {
+    const a = t.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), far = z[0] / 2, r = T.rim(t), w = z[1] / 2;
+    /** @type {TableVec2[]} */
+    const corners4 = [[-r, -r], [-r, r], [far, -w * 0.9], [far, w * 0.9]];
+    return corners4.map(([x, y]) => [t.x + x * c - y * s, t.y + x * s + y * c]);
+  };
+  /** @param {TableThing} t @returns {TableVec3[]} */
+  const beyond = t => { const a = t.turn * Math.PI / 180, d = T.arm(t) + 8.2; return kindOf(t).gear?.rim.length ? [3, 7, 11].map(h => /** @type {TableVec3} */ ([t.x + Math.cos(a) * d, h, t.y + Math.sin(a) * d])) : []; };
+  /** @param {TableThing[]} [things] */
   function dropFilms(things) {
-    for (const [key,f] of films) {
-      if (things && (f.slot < 0 || things.some(t=>t.slot===f.slot && t.kind===f.kind))) continue;
+    for (const [key, f] of films) {
+      if (things && (f.slot < 0 || things.some(t => t.slot === f.slot && t.kind === f.kind))) continue;
       f.mesh.drop(); f.picture.end();
       films.delete(key);
     }
   }
+  /** @type {TapeRoomGuest} */
   const G = {
     end() {
       lookHooks.delete(onLookRegistered);
@@ -771,34 +1017,58 @@ function make(room, T, units = () => []) {
       dropFilms();
     },
     // Use standing dimensions so throws never pump the ceiling.
-    headroom: () => Math.max(0,...(state?.things || []).map(t => T.sizeOf(t)[2])),
+    headroom: () => Math.max(0, ...(state?.things || []).map(t => T.sizeOf(t)[2])),
     key: '', optics: null, enclosure: () => grip && state?.room ? { ...state.room, dragging: true } : state?.room,
     all: () => (!state ? [] : [...state.things.filter(t => !waiting(t.slot) || carried(t.slot)).map(t => {
-      const k = kindOf(t), z = T.sizeOf(t), row = carried(t.slot);
-      if (row) return { id: 'g' + t.slot, x: row[3], y: row[4], r: Math.max(...z) / 2,
-        h: Math.max(0, row[5]) + z[2], loud: loud(t.slot) };
-      return { id: 'g' + t.slot, x: t.x, y: t.y, r: k.gear && !k.gear.arbors.length ? T.rim(t) + 1.2 : Math.max(z[0], z[1]) / 2, h: t.box || ['projector','cloth','screen'].includes(t.kind) ? z[2] : k.size[2], steep: lookOf(t.kind).steep || 0, front: !!lookOf(t.kind).front, sits: lookOf(t.kind).sits ? Math.atan2(-Math.cos(t.turn * Math.PI / 180), -Math.sin(t.turn * Math.PI / 180)) - (lookOf(t.kind).view?.[0] || 0) : null, down: lookOf(t.kind).view?.[1], hull: lookOf(t.kind).hull ? lookOf(t.kind).hull(id => T.value(t, id)).map(p => out(t, p)).map(p => [p[0], p[2], p[1]]) : null, more: k.gear ? beyond(t) : null, loud: loud(t.slot), pts: k.gear && k.gear.rim.length ? footprint(t, z) : lookOf(t.kind).sits ? [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, y]) => out(t, [x * z[0] / 2, 0, y * z[1] / 2])).map(p => [p[0], p[2]]) : null }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
+      const k = kindOf(t), z = T.sizeOf(t), row = carried(t.slot), l = lookOf(t.kind);
+      if (row) return { id: 'g' + t.slot, x: row[3] ?? 0, y: row[4] ?? 0, r: Math.max(...z) / 2,
+        h: Math.max(0, row[5] ?? 0) + z[2], loud: loud(t.slot) };
+      /** @type {TableVec2[]} */
+      const quad = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+      return { id: 'g' + t.slot, x: t.x, y: t.y, r: k.gear && !k.gear.arbors.length ? T.rim(t) + 1.2 : Math.max(z[0], z[1]) / 2, h: t.box || ['projector', 'cloth', 'screen'].includes(t.kind) ? z[2] : k.size[2], steep: l.steep || 0, front: !!l.front, sits: l.sits ? Math.atan2(-Math.cos(t.turn * Math.PI / 180), -Math.sin(t.turn * Math.PI / 180)) - (l.view?.[0] || 0) : null, down: l.view?.[1], hull: l.hull ? l.hull(id => T.value(t, id)).map(p => out(t, p)).map(p => [p[0], p[2], p[1]]) : null, more: k.gear ? beyond(t) : null, loud: loud(t.slot), pts: k.gear && k.gear.rim.length ? footprint(t, z) : l.sits ? quad.map(([x, y]) => out(t, [x * z[0] / 2, 0, y * z[1] / 2])).map(p => [p[0], p[2]]) : null }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
     spots: (X, Z) => { void X; void Z; const s = spots; return s; },
     /** the floor under what stands there, and where two things nearly meet: [x, y, cos, sin, w / 2, d / 2, r, low, high, whose] */
     feet(X, Z) {
-      if (!state) return { floor: [], near: [] }; const floor = [], close = new Set(), all = bodies().filter(b => b.id[0] !== 'g' || standing(+b.id.slice(1))), whose = b => (b.id[0] === 'g' ? +b.id.slice(1) : 100 + +b.id.slice(1));
-      const one = (f, b, up = 0) => { const [p, q, , o] = f.p, l = q ? Math.hypot(q[0] - p[0], q[1] - p[1]) : 0; return [f.x - X, f.y - Z, l ? (q[0] - p[0]) / l : 1, l ? (q[1] - p[1]) / l : 0, l / 2, o ? Math.hypot(o[0] - p[0], o[1] - p[1]) / 2 : 0, f.r, f.lo + up, f.hi + up, whose(b)]; };
-      const lifts = b => { const t = b.id[0] === 'g' && thing(+b.id.slice(1)), l = t && lookOf(t.kind).lift; return l && gave[t.slot] ? Math.max(0, l(gave[t.slot])) : 0; };
+      if (!state) return { floor: [], near: [] };
+      /** @type {number[][]} */
+      const floor = [];
+      /** @type {Set<TableFlat>} */
+      const close = new Set();
+      const all = bodies().filter(b => b.id[0] !== 'g' || standing(+b.id.slice(1))), whose = (/** @type {TableBody} */ b) => (b.id[0] === 'g' ? +b.id.slice(1) : 100 + +b.id.slice(1));
+      /** @param {TableFlat} f @param {TableBody} b @param {number} [up] @returns {number[]} */
+      const one = (f, b, up = 0) => { const p = f.p[0] || [0, 0], q = f.p[1], o = f.p[3], l = q ? Math.hypot(q[0] - p[0], q[1] - p[1]) : 0; return [f.x - X, f.y - Z, l && q ? (q[0] - p[0]) / l : 1, l && q ? (q[1] - p[1]) / l : 0, l / 2, o ? Math.hypot(o[0] - p[0], o[1] - p[1]) / 2 : 0, f.r, f.lo + up, f.hi + up, whose(b)]; };
+      const lifts = (/** @type {TableBody} */ b) => { const t = b.id[0] === 'g' ? thing(+b.id.slice(1)) : null, l = t ? lookOf(t.kind).lift : undefined, g = t ? gave[t.slot] : undefined; return l && g ? Math.max(0, l(g)) : 0; };
       for (const b of all) { const up = lifts(b); for (const f of Solid.flats(b)) { const low = f.lo > 2.5 ? f.lo + up : f.lo; if (low < 16) floor.push(one({ ...f, lo: 0 }, b, low)); } }
-      const pair = []; all.forEach((a, i) => all.slice(i + 1).forEach(b => { for (const f of Solid.flats(a)) for (const g of Solid.flats(b)) { if (Math.hypot(f.x - g.x, f.y - g.y) > f.far + g.far + 7) continue; const d = Solid.apart(f, g); if (d < 7) pair.push([d, f, a, g, b]); } }));
-      const near = []; for (const [, f, a, g, b] of pair.sort((x, y) => x[0] - y[0])) for (const [e, o] of [[f, a], [g, b]]) if (near.length < 8 && !close.has(e)) { close.add(e); near.push(one(e, o)); }
+      /** @type {Array<[number, TableFlat, TableBody, TableFlat, TableBody]>} */
+      const pair = [];
+      all.forEach((a, i) => all.slice(i + 1).forEach(b => { for (const f of Solid.flats(a)) for (const g of Solid.flats(b)) { if (Math.hypot(f.x - g.x, f.y - g.y) > f.far + g.far + 7) continue; const d = Solid.apart(f, g); if (d < 7) pair.push([d, f, a, g, b]); } }));
+      /** @type {number[][]} */
+      const near = [];
+      for (const [, f, a, g, b] of pair.sort((x, y) => x[0] - y[0])) {
+        /** @type {Array<[TableFlat, TableBody]>} */
+        const both = [[f, a], [g, b]];
+        for (const [e, o] of both) if (near.length < 8 && !close.has(e)) { close.add(e); near.push(one(e, o)); }
+      }
       return { floor, near };
     },
     solids(X, Z, small) {
-      const list = []; if (G.optics) G.optics.length = 0; spots = []; waits = false; state = posed(); if (!state) return list; if (++seen % 120 === 0) sweep(asked, 240); P.list = list; P.spots = spots; P.room = room;
+      /** @type {RoomDrawRow[]} */
+      const list = [];
+      if (G.optics) G.optics.length = 0; spots = []; waits = false; state = posed(); if (!state) return list; if (++seen % 120 === 0) sweep(asked, 240); P.list = list; P.spots = spots; P.room = room;
       const lift = state.cloth ? 0.16 : 0;
-      if (state.cloth) { let b = [1e9, 1e9, -1e9, -1e9]; for (const t of state.things) { const r = T.reach(kindOf(t), t) + 14; b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } if (b[0] < b[2]) list.push([own.cloth, mul(at((b[0] + b[2]) / 2 - X, 0.1, (b[1] + b[3]) / 2 - Z), size(b[2] - b[0], 1, b[3] - b[1])), 23, [0.36, 0.42, 0.40], 0]); }
+      if (state.cloth) {
+        /** @type {[number, number, number, number]} */
+        let b = [1e9, 1e9, -1e9, -1e9];
+        for (const t of state.things) { const r = T.reach(kindOf(t), t) + 14; b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; }
+        if (b[0] < b[2]) list.push([own.cloth, mul(at((b[0] + b[2]) / 2 - X, 0.1, (b[1] + b[3]) / 2 - Z), size(b[2] - b[0], 1, b[3] - b[1])), 23, [0.36, 0.42, 0.40], 0]);
+      }
       const asmElapsed = assembleAt >= 0 && !still ? (secs - assembleAt) : ASSEMBLE_DUR;
       if (assembleAt >= 0 && asmElapsed >= ASSEMBLE_DUR) assembleAt = -1;
       const frameStart = root.performance ? root.performance.now() : 0;
       let builtThisFrame = 0;
       for (let ti = 0; ti < state.things.length; ++ti) {
-        const t = state.things[ti], row = carried(t.slot);
+        const t = state.things[ti]; if (!t) continue;
+        const row = carried(t.slot);
         if (!row && waiting(t.slot)) continue;
         if (room.isHidden?.('g' + t.slot)) continue;
         const k = kindOf(t), g = given(t, step), z = T.sizeOf(t);
@@ -832,86 +1102,99 @@ function make(room, T, units = () => []) {
         P.meshes = meshes(t.kind); if (!wasMade && made[t.kind]) ++builtThisFrame; P.own = { kind: t.kind, one: t.slot, id: t.slot };
         if (row) {
           const [x, h, y] = location(row);
-          P.M = mul(at(x - X, lift + h, y - Z), lies(...row.slice(6, 10)));
+          P.M = mul(at(x - X, lift + h, y - Z), lies(row[6] ?? 0, row[7] ?? 0, row[8] ?? 0, row[9] ?? 1));
           g.floor = at(-X, lift, -Z);
-          g.world = ([u, v, w]) => [0, 1, 2].map(i =>
-            [x, h, y][i] + P.M[i] * u + P.M[4 + i] * v + P.M[8 + i] * w);
+          g.world = ([u, v, w]) => [
+            x + (P.M[0] ?? 1) * u + (P.M[4] ?? 0) * v + (P.M[8] ?? 0) * w,
+            h + (P.M[1] ?? 0) * u + (P.M[5] ?? 1) * v + (P.M[9] ?? 0) * w,
+            y + (P.M[2] ?? 0) * u + (P.M[6] ?? 0) * v + (P.M[10] ?? 1) * w,
+          ];
         } else P.M = asmSc < 0.999 ? mul(frame(t, X, Z, lift + up + asmDrop), size(asmSc, asmSc, asmSc)) : frame(t, X, Z, lift + up + asmDrop);
         if (row && (row[10] || row[11] || row[12])) waits = true;
         gave[t.slot] = g;
         const start = list.length;
-        if (k.shoe && k.bodies.some(([name], i) => name.startsWith('wreck') && g.detached(i))) {
+        if (k.shoe && k.bodies?.some(([name], i) => name.startsWith('wreck') && g.detached?.(i))) {
           if (carved.has(t.kind)) wreck(t, g);
-          else section(...k.shoe);
+          else section(k.shoe[0], k.shoe[1]);
         } else {
-          const look = lookOf(t.kind);
-          look.draw(P, g);
-          if (look.moving?.(g)) waits = true;
+          const l = lookOf(t.kind);
+          l.draw(P, g);
+          if (l.moving?.(g)) waits = true;
         }
         if (root.S88RoomCables && !row) {
           P.meshes = own;
-          root.S88RoomCables.draw(P,t,state,patch);
+          root.S88RoomCables.draw(P, t, state, patch);
         }
         if (row) seat(start, [], P.M, lift);
       }
-      if (state.thrown || Throw.flying()) { P.meshes = made.thrown || (made.thrown = Object.fromEntries(Object.entries(Throw.look.shapes(K)).map(([n, s]) => [n, room.mesh(s)]))); P.own = FLOWN; Throw.look.draw(P, { T, state, late: secs - heard, frame: M => mul(at(-X, lift, -Z), M) }); waits = waits || !!Throw.flying(); }
-      const hot = l => 0.015 + 0.85 * Math.pow(l, 0.8);
-      root.S88RoomCables?.lines(state,out,patch,(i,pts,c,glow,kind)=>{
-        const lead = cord('lead'+i,pts,.48);
+      if (state.thrown || Throw.flying()) { P.meshes = made.thrown || (made.thrown = Object.fromEntries(Object.entries(Throw.look.shapes(K)).map(([n, s]) => [n, room.mesh(s)]))); P.own = FLOWN; Throw.look.draw(P, { T, state, late: secs - (heard ?? secs), frame: M => mul(at(-X, lift, -Z), M) }); waits = waits || !!Throw.flying(); }
+      const hot = (/** @type {number} */ l) => 0.015 + 0.85 * Math.pow(l, 0.8);
+      root.S88RoomCables?.lines(state, out, patch, (i, pts, c, glow, kind) => {
+        const lead = cord('lead' + i, pts, .48);
         lead.cable = i;
-        list.push([lead.mesh,at(lead.at[0]-X,lift,lead.at[1]-Z),22,c,glow,null,CORDS]);
-        if (glow && i>=0) {
-          const [x,y,z] = pts[Math.floor((secs*5%1)*(pts.length-1))];
-          list.push([own.ball,mul(at(x-X,y+lift,z-Z),size(.84)),22,kind==='note'?[1,.23,.01]:c,1,null,CORDS]);
+        list.push([lead.mesh, at(lead.at[0] - X, lift, lead.at[1] - Z), 22, c, glow, null, CORDS]);
+        if (glow && i >= 0) {
+          const pt = pts[Math.floor((secs * 5 % 1) * (pts.length - 1))];
+          if (pt) list.push([own.ball, mul(at(pt[0] - X, pt[1] + lift, pt[2] - Z), size(.84)), 22, kind === 'note' ? [1, .23, .01] : c, 1, null, CORDS]);
         }
-      },laidLine);
+      }, laidLine);
       state.strings.forEach((q, i) => {
         if (!standing(q[0]) || !standing(q[2])) return;
-        const a = thing(q[0]), b = thing(q[2]); let c;
+        const a = thing(q[0]), b = thing(q[2]); if (!a || !b) return;
+        let c;
         if (q[5]) { const wa = wheel(a), wb = wheel(b); c = cord('b' + q.slice(0, 4), beltLine(out(a, wa), wa[3], out(b, wb), wb[3]), 0.3); }
-        else { const id = 's' + q.slice(0, 4); c = cord(id, laidLine(id, 'g' + q[0], 'g' + q[2], endAt(q[0], 'out', q[1]), endAt(q[2], 'in', q[3]), [a.x, a.y], [b.x, b.y]), 0.36); }
+        else { const id = 's' + q.slice(0, 4), ea = endAt(q[0], 'out', q[1]), eb = endAt(q[2], 'in', q[3]); if (!ea || !eb) return; c = cord(id, laidLine(id, 'g' + q[0], 'g' + q[2], ea, eb, [a.x, a.y], [b.x, b.y]), 0.36); }
         c.string = i; list.push([c.mesh, at(c.at[0] - X, lift, c.at[1] - Z), q[5] ? 22 : 26, q[5] ? [0.05, 0.05, 0.05] : i === chosenString ? [0.5, 0.3, 0.12] : [0.10, 0.085, 0.075], q[5] ? 0 : hot(loud(q[0]) * q[4] / 100) * (0.25 + q[4] / 133) + (i === chosenString ? 0.25 : 0), null, CORDS]);
       });
-      if (draft && thing(draft.from)) { const a = thing(draft.from), c = cord('draft', cordLine(endAt(draft.from, 'out', draft.end), draft.to, [a.x, a.y], null), 0.4); list.push([c.mesh, at(c.at[0] - X, lift, c.at[1] - Z), 26, [0.5, 0.3, 0.12], 0.7, null, CORDS]); }
+      if (draft) { const a = thing(draft.from), ea = a ? endAt(draft.from, 'out', draft.end) : null; if (a && ea) { const c = cord('draft', cordLine(ea, draft.to, [a.x, a.y], null), 0.4); list.push([c.mesh, at(c.at[0] - X, lift, c.at[1] - Z), 26, [0.5, 0.3, 0.12], 0.7, null, CORDS]); } }
+      /** @type {TableVec2} */
       const mid = state.things.length ? [state.things.reduce((s, t) => s + t.x, 0) / state.things.length, state.things.reduce((s, t) => s + t.y, 0) / state.things.length] : [0, 0];
       for (const i of state.mics.keys()) {
         if (room.isHidden?.('m' + i)) continue;
         const m = grip ? state.mics[i] : T.carried(state, i, now?.pos);
+        if (!m) continue;
         const [x, y, z] = m;
         if (small(x, y, 12, z / 2)) continue; const a = Math.atan2(mid[1] - y, mid[0] - x), B = frame(m, X, Z, lift);
+        /** @type {StandPartOwner} */
         const mine = { kind: 'mic', one: i, id: 100 + i };
-        list.push([own.foot, B, 3, [0.05, 0.05, 0.055], 0, null, mine], [own.pole, mul(B, size(1, Math.max(1, z - 1), 1)), 1, COLOUR.white, 0, null, mine]);
-        const M = mul(mul(mul(B, at(0, z, 0)), turn(a )), tip(-Math.PI / 2 - 0.25)); // (it looks along the table, and down a little)
-        list.push([own.body, M, 3, [0.05, 0.05, 0.055], 0, null, mine], [own.head, M, 24, COLOUR.steel, 0, null, mine]);
+        list.push([own.foot, B, 3, [0.05, 0.05, 0.055], 0, null, mine], [own.pole, mul(B, size(1, Math.max(1, z - 1), 1)), 1, COLOUR.white || [1, 1, 1], 0, null, mine]);
+        const M = mul(mul(mul(B, at(0, z, 0)), turn(a)), tip(-Math.PI / 2 - 0.25)); // (it looks along the table, and down a little)
+        list.push([own.body, M, 3, [0.05, 0.05, 0.055], 0, null, mine], [own.head, M, 24, COLOUR.steel || [0.6, 0.61, 0.64], 0, null, mine]);
       }
       if (now && now.loose) for (const [from, x, y, z, r, rolled] of now.loose) {
-        if (small(x, y, r * 2, z)) continue; const t = thing(from), l = t && lookOf(t.kind).loose; P.meshes = t ? { ...meshes(t.kind), ball: own.ball } : own; P.own = LOOSE; P.M = at(x - X, lift + z, y - Z);
+        if (small(x, y, r * 2, z)) continue; const t = thing(from), l = t ? lookOf(t.kind).loose : undefined; P.meshes = t ? { ...meshes(t.kind), ball: own.ball } : own; P.own = LOOSE; P.M = at(x - X, lift + z, y - Z);
         if (l) l(P, { r, rolled, x, y, z }); else P.part('ball', 'steel', 'white', { size: r, tip: rolled });
       }
       // what goes its own way, as the engine has it; until it says more, it goes on as it went, and falls
-      if (now && now.bodies) for (const row of now.bodies) if (row[1] >= 0 && row[2] > -2) {
-        const [, slot, form, , , , qx, qy, qz, qw, , , , r, parts = -1] = row;
-        const t = thing(slot), look = t && lookOf(t.kind), l = look && (parts >= 0 ? look.piece : look.body); const member = t && parts >= 0 && kindOf(t).bodies?.[form]?.[0];
-        const frame = member && member.startsWith('wreck');
-        if ((!l && !frame) || (form >= 0 && !kindOf(t).bodies?.[form])) continue; /* (another thing stands there since the engine said so) */
+      if (now && now.bodies) for (const row of now.bodies) if ((row[1] ?? -1) >= 0 && (row[2] ?? -2) > -2) {
+        const [, slot = 0, form = -1, , , , qx = 0, qy = 0, qz = 0, qw = 1, , , , r = 0, parts = -1] = row;
+        const t = thing(slot), lSpec = t ? lookOf(t.kind) : null, l = lSpec ? (parts >= 0 ? lSpec.piece : lSpec.body) : undefined;
+        const kBodies = t ? kindOf(t).bodies : undefined, formEntry = form >= 0 ? kBodies?.[form] : undefined;
+        const member = t && parts >= 0 ? formEntry?.[0] : undefined;
+        const isFrame = Boolean(member && member.startsWith('wreck'));
+        if (!t || !lSpec || (!l && !isFrame) || (form >= 0 && !formEntry)) continue; /* (another thing stands there since the engine said so) */
         const [px, pz, py] = location(row);
         P.meshes = meshes(t.kind); P.own = { kind: t.kind, one: slot, id: slot }; P.M = mul(at(px - X, lift + pz, py - Z), lies(qx, qy, qz, qw));
-        const start = list.length, b = { form: form < 0 ? '' : kindOf(t).bodies[form][0], r, ...(parts >= 0 ? { parts, boards: boards(kindOf(t).bodies[form], parts) } : {}) };
-        if (frame && carved.has(t.kind) && !look?.members) {
+        const start = list.length;
+        const pieceBoards = formEntry && parts >= 0 ? boards(formEntry, parts) : undefined;
+        /** @type {StandPieceBody} */
+        const b = { form: formEntry ? formEntry[0] : '', r, ...(parts >= 0 ? { parts, ...(pieceBoards ? { boards: pieceBoards } : {}) } : {}) };
+        if (isFrame && carved.has(t.kind) && !lSpec.members) {
           wreck(t, gave[slot] || given(t, step), form, parts);
           seat(start, [], P.M, lift);
           continue;
         }
-        if (frame && !look?.members) {
+        if (isFrame && !lSpec.members && formEntry && member) {
           const stock = kindOf(t), first = Number(member.slice(5));
-          stock.bodies[form].slice(1).forEach((q, i) => {
-            if (parts >> i & 1) section(q, member === 'wreckbrass' ? 'brass' : stock.finishes?.[first + i] || 'maplePly');
-          });
-          if (look.surfaces) seat(start, b.boards, P.M, lift);
+          for (let i = 1; i < formEntry.length; ++i) {
+            const q = formEntry[i];
+            if (q && typeof q !== 'string' && (parts >> (i - 1) & 1)) section(q, member === 'wreckbrass' ? 'brass' : stock.finishes?.[first + i - 1] || 'maplePly');
+          }
+          if (lSpec.surfaces && b.boards) seat(start, b.boards, P.M, lift);
           continue;
         }
-        l(P, b, gave[slot] || given(t, step));
-        if (parts >= 0) seat(start, look.surfaces ? [] : b.boards, P.M, lift);
+        if (l) l(P, b, gave[slot] || given(t, step));
+        if (parts >= 0) seat(start, lSpec.surfaces ? [] : (b.boards || []), P.M, lift);
       }
       if (transient.size) sweep(transient, 0);
       for (const [key, entry] of cuts) if (entry.seen !== seen) {
@@ -922,17 +1205,20 @@ function make(room, T, units = () => []) {
       return list;
     },
   };
+  /** @type {S88TableStandInstance} */
   const api = {
     /** the table as it is; what the engine says of it (M.status.tabletop, or null) and when */
     table(s) {
       if (kept !== s) dropFilms(s?.things || []);
       if (s?.things.some(t => lookOf(t.kind).optical)) G.optics ||= [];
       else if (G.optics) { G.optics = null; root.S88RoomOptics.release(room.gl); }
-      if (G.video && kept && kept!==s) for (const t of kept.things) {
-        const prefix = {projector:'beam',screen:'tv',glitch:'desk'}[t.kind];
-        if (prefix && !s?.things.some(x=>x.kind===t.kind && x.slot===t.slot)) root.S88Host?.pictures()?.release(room.gl,prefix+t.slot);
+      if (G.video && kept && kept !== s) for (const t of kept.things) {
+        /** @type {Record<string, string>} */
+        const prefixes = { projector: 'beam', screen: 'tv', glitch: 'desk' };
+        const prefix = prefixes[t.kind];
+        if (prefix && !s?.things.some(x => x.kind === t.kind && x.slot === t.slot)) root.S88Host?.pictures()?.release(room.gl, prefix + t.slot);
       }
-      G.video=s?.things.some(t=>['screen','glitch','projector'].includes(t.kind));
+      G.video = Boolean(s?.things.some(t => ['screen', 'glitch', 'projector'].includes(t.kind)));
       kept = s; state = posed(); G.key = s ? s.things.map(t => t.slot + t.kind).join() : '';
     },
     now(n, t, dt, calm) { if (n !== now) heard = t; now = n; step = dt; secs = t; still = calm; },
@@ -942,21 +1228,24 @@ function make(room, T, units = () => []) {
     /** a string near a point of the canvas: its number, or -1 */
     near(x, y, reach = 20) { let best = -1, d = reach; for (const c of cords.values()) { if (c.string == null) continue; for (const p of c.pts) { const [a, b, w] = room.at(p); if (w < 0.5) continue; const l = Math.hypot(a - x, b - y); if (l < d) { d = l; best = c.string; } } } return best; },
     /** the middle of string i, for its value to stand by */
-    along(i) { for (const c of cords.values()) if (c.string === i) return c.pts[c.pts.length >> 1]; return null; },
-    world:out, patch(p) { patch=p; },
-    leadAt(xy,reach,touch=false) {
-      const [x,y] = xy;
-      let panel, eye;
-      for (const c of cords.values()) if (c.cable>=0)
-        for (const p of c.pts.slice(4,-4)) {
-          const [a,b,w] = room.at(p);
-          if (w<=.5 || Math.hypot(a-x,b-y)>=reach) continue;
+    along(i) { for (const c of cords.values()) if (c.string === i) return c.pts[c.pts.length >> 1] ?? null; return null; },
+    world: out, patch(p) { patch = p; },
+    leadAt(xy, reach, touch = false) {
+      const [x, y] = xy;
+      /** @type {{ distance: number } | null | undefined} */
+      let panel;
+      /** @type {TableVec3 | undefined} */
+      let eye;
+      for (const c of cords.values()) if (c.cable != null && c.cable >= 0)
+        for (const p of c.pts.slice(4, -4)) {
+          const [a, b, w] = room.at(p);
+          if (w <= .5 || Math.hypot(a - x, b - y) >= reach) continue;
           if (!eye) {
-            panel = root.S88RoomHand.panelAt(state,api,room,xy,touch);
+            panel = root.S88RoomHand.panelAt(state, api, room, xy, touch);
             if (!panel) return c.cable;
-            eye = room.ray(x,y).from;
+            eye = room.ray(x, y).from;
           }
-          if (Math.hypot(p[0]-eye[0],p[1]-eye[1],p[2]-eye[2]) < panel.distance)
+          if (panel && Math.hypot(p[0] - eye[0], p[1] - eye[1], p[2] - eye[2]) < panel.distance)
             return c.cable;
         }
       return -1;
@@ -964,48 +1253,60 @@ function make(room, T, units = () => []) {
     endAt, loud,
     /** the holes of a wheel of pegs as they are now, turning or not: { n, r, sign, at: [[x, h, y]] by step, spot(step), a (the angle of its step 0) }, or null */
     holes(slot) {
-      const t = thing(slot); if (!t || !kindOf(t).pins || !LOOKS[t.kind]?.ring) return null; const q = rimOf(t, 0), k = kindOf(t), d = k.dials.find(o => o.id === 'GEAR'), l = lookOf(t.kind), [r, h] = l.ring(q.r);
-      const at = l.drum != null ? (told(slot)?.[3 + l.drum] || 0) : q.at;
-      const a = t.turn * Math.PI / 180 + q.sign * at * (d ? l.gears[t.set.GEAR == null ? Math.round(d.rest / 100 * 7) : Math.round(t.set.GEAR / 100 * 7)] : 1) * TAU / q.steps, spot = (step, high) => { const w = a - q.sign * step * TAU / q.steps, R = l.radius && high != null ? l.radius(q.r, high) : r; return [t.x + Math.cos(w) * R, h, t.y + Math.sin(w) * R]; }, n = l.radius ? T.meant(k.dials.find(o => o.id === 'TEETH'), t.set.TEETH ?? k.dials.find(o => o.id === 'TEETH').rest) : 0;
+      const t = thing(slot); if (!t || !kindOf(t).pins || !LOOKS[t.kind]?.ring) return null; const q = rimOf(t, 0); if (!q) return null; const k = kindOf(t), d = k.dials.find(o => o.id === 'GEAR'), l = lookOf(t.kind); if (!l.ring) return null; const [r, h] = l.ring(q.r);
+      const atVal = l.drum != null ? (told(slot)?.[3 + l.drum] || 0) : q.at;
+      const gearMult = d && l.gears ? (l.gears[t.set.GEAR == null ? Math.round(d.rest / 100 * 7) : Math.round(t.set.GEAR / 100 * 7)] ?? 1) : 1;
+      const a = t.turn * Math.PI / 180 + q.sign * atVal * gearMult * TAU / q.steps;
+      /** @param {number} step_ @param {number} [high] @returns {TableVec3} */
+      const spot = (step_, high) => { const w = a - q.sign * step_ * TAU / q.steps, rad = l.radius && high != null ? l.radius(q.r, high) : r; return [t.x + Math.cos(w) * rad, h, t.y + Math.sin(w) * rad]; };
+      const teethDial = k.dials.find(o => o.id === 'TEETH');
+      const n = l.radius && teethDial ? T.meant(teethDial, t.set.TEETH ?? teethDial.rest) : 0;
       return { n: q.steps, tracks: Array.from({ length: n }, (_, i) => Math.round((i + 0.5) / n * 100)), r, h, sign: q.sign, a, x: t.x, y: t.y, spot, at: Array.from({ length: q.steps }, (_, i) => spot(i)), pace: q.pace };
     },
     /** what of a thing is under a point of the canvas, by its own look: look.touch(up, t, only), where up(h) is the place on the thing h cm over the floor, [x, z] */
     touch(slot, px, py, only) {
-      const t = state && thing(slot), l = t && lookOf(t.kind), locate = only === 'face' ? l?.faceAt : l?.touch; if (!locate) return null; const a = t.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
-      const up = h => { const f = room.floor(px, py, h); return f && [(f[0] - t.x) * c + (f[1] - t.y) * s, (f[1] - t.y) * c - (f[0] - t.x) * s]; }, whole = q => { if (q && (q.x == null || q.z == null)) { const p = up(q.y ?? kindOf(t).size[2]); if (p) [q.x, q.z] = p; } return q; }; // (where on the thing, whoever's look did not say so)
+      const t = state && thing(slot), l = t && lookOf(t.kind), locate = only === 'face' ? l?.faceAt : l?.touch; if (!t || !l || !locate) return null; const a = t.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
+      const up = (/** @type {number} */ h) => { const f = room.floor(px, py, h); return f ? /** @type {TableVec2} */ ([(f[0] - t.x) * c + (f[1] - t.y) * s, (f[1] - t.y) * c - (f[0] - t.x) * s]) : null; };
+      const whole = (/** @type {StandTouchHit | null} */ q) => { if (q && (q.x == null || q.z == null)) { const p = up(q.y ?? kindOf(t).size[2]); if (p) [q.x, q.z] = p; } return q; }; // (where on the thing, whoever's look did not say so)
       return whole(locate.call(l, up, { slot: t.slot, roll: t.roll || null, lies: t.lies || [], at: id => T.value(t, id), px: room.state.unit / Math.max(1, room.state.view.d) }, only));
     },
     /** a part of a thing close to, by its own look: look.close(what, at, wide), so wide a piece of it. Quickly there */
-    close(slot, what, at, wide) {
-      const t = state && thing(slot), l = t && lookOf(t.kind); if (!l?.close) return; const q = l.close(what, at, wide), a = t.turn * Math.PI / 180;
-      const b = a + (q.turn || 0); room.near(q.pts.map(p => out(t, p)).map(p => [p[0], p[2], p[1]]), Math.atan2(-Math.cos(b), -Math.sin(b)), q.pitch); // (turn: from which side one looks at it)
+    close(slot, what, atArg, wide) {
+      const t = state && thing(slot), l = t && lookOf(t.kind); if (!t || !l?.close) return; const q = l.close(what, atArg, wide), a = t.turn * Math.PI / 180;
+      const b = a + (q.turn || 0); room.near(q.pts.map(p => out(t, p)).map(p => /** @type {TableVec3} */ ([p[0], p[2], p[1]])), Math.atan2(-Math.cos(b), -Math.sin(b)), q.pitch); // (turn: from which side one looks at it)
     },
     /** whether a thing has a near view: page.json's `near`, where a player touches it and how much is seen there */
     hasNear: slot => { const t = state && thing(slot); return !!(t && nearOf(t)); },
     /** the near view of a thing: the place that is touched in the middle, and `wide` by `high` cm about it on the picture. slowly: carried there, not fetched */
     goNear(slot, slowly) {
-      const t = state && thing(slot), near = t && nearOf(t); if (!near) return false; const v = room.state.view, narrow = room.state.w / room.state.h < 0.95, n = narrow ? { ...near, ...near.phone } : near;
+      const t = state && thing(slot), near = t && nearOf(t); if (!t || !near) return false; const v = room.state.view, narrow = room.state.w / room.state.h < 0.95, n = narrow ? { ...near, ...near.phone } : near;
       const l = lookOf(t.kind), a = t.turn * Math.PI / 180, face = n.from ?? (l.front ? 0 : l.sits ? -90 : null), now_ = v.yaw + (narrow ? Math.PI / 2 : 0); let yaw = face == null ? now_ : face * Math.PI / 180 - a; yaw -= Math.round((yaw - now_) / TAU) * TAU; // (the short way round)
       const c = Math.cos(yaw), s = Math.sin(yaw), [x, h, y] = out(t, n.at);
       // Frame the corners of a sloping plate in its own plane.
       const pts = [-1, 1].flatMap(i => [-1, 1].map(j => {
         const across = i * n.wide / 2, up = j * n.high / 2;
         const back = up * Math.sin(n.lean || 0);
-        return [x + across*c - back*s, y - across*s - back*c, h + up*Math.cos(n.lean || 0)];
+        return /** @type {TableVec3} */ ([x + across * c - back * s, y - across * s - back * c, h + up * Math.cos(n.lean || 0)]);
       }));
       room.near(pts, yaw, (n.down ?? 14) * Math.PI / 180, slowly); return true;
     },
     /** whether a point of the canvas is on the thing itself, by its solids: what looks past its waist is not */
     sees(slot, x, y) {
       const b = state && bodies().find(q => q.id === 'g' + slot); if (!b) return false; const { from, dir } = room.ray(x, y), d = room.state.view.d, all = Solid.flats(b);
-      for (let t = d * 0.2; t < d * 1.8; t += 1) { const h = from[1] + dir[1] * t; if (h < 0) return false; const p = { p: [[from[0] + dir[0] * t, from[2] + dir[2] * t]], r: 0.6, lo: h - 0.2, hi: h + 0.2 }; if (all.some(f => Solid.apart(p, f) < 0)) return true; }
+      for (let t = d * 0.2; t < d * 1.8; t += 1) {
+        const h = from[1] + dir[1] * t;
+        if (h < 0) return false;
+        /** @type {TableFlat} */
+        const p = { p: [[from[0] + dir[0] * t, from[2] + dir[2] * t]], r: 0.6, lo: h - 0.2, hi: h + 0.2, x: from[0] + dir[0] * t, y: from[2] + dir[2] * t, far: 0.6 };
+        if (all.some(f => Solid.apart(p, f) < 0)) return true;
+      }
       return false;
     },
     /** what a finger is choosing, for the look to show it (t.taken): a grip's dial, or null */
     take(slot, dial) { taken = dial ? { slot, dial } : null; },
     /** a second look at what a part of a thing moves, by its own look: look.works(set, at). rect: where on the picture; null: none */
-    works(slot, at, wide, rect) {
-      const t = state && thing(slot), l = t && lookOf(t.kind), q = rect && l && l.works && l.works(id => T.value(t, id), at); if (!q) { room.window(null); return false; }
+    works(slot, atVal, wide, rect) {
+      const t = state && thing(slot), l = t && lookOf(t.kind), q = rect && t && l && l.works && l.works(id => T.value(t, id), atVal); if (!t || !q) { room.window(null); return false; }
       const p = out(t, q.at), a = t.turn * Math.PI / 180; room.window({ rect, at: [p[0], p[2], p[1]], yaw: Math.atan2(-Math.cos(a), -Math.sin(a)), pitch: q.pitch, wide }); return true;
     },
     /** extra vertical lift for a pressed thing whose action ring is open */
@@ -1038,17 +1339,19 @@ function make(room, T, units = () => []) {
       const cropY0 = opts?.crop?.y0 ?? null;
       const cropY1 = opts?.crop?.y1 ?? null;
       miniSkip = opts?.crop?.skip ? new Set(opts.crop.skip) : null;
+      /** @type {StandThingArg} */
       const quiet = {
         v: id => { const d = T.dial(k, id); return d ? T.meant(d, d.rest) : 0; },
         at: id => { const d = T.dial(k, id); return d ? d.rest : 0; },
         loud: 0, wind: [0, 0], told: [], eased: () => 0, goes: () => 0, stroke: () => 1, body: () => null,
         secs, still: true, chosen: false, taken: '', rim: k.gear ? { at: 0, sign: 1, jam: false, steps: typeof k.gear.steps === 'number' ? k.gear.steps : 16, r: 9.2, arm: 9.2, teeth: 0, arbors: [], pace: 0 } : null,
-        pins: k.pegs || [], dice: () => 0.5, age: 0, px: 4, eye: [0, 40, 80], slot: -1, insert:opts?.insert,
+        pins: k.pegs || [], dice: () => 0.5, age: 0, px: 4, eye: [0, 40, 80], slot: -1, insert: opts?.insert,
         box: k.id === 'synth' ? [60, 38, 14] : null,
         horn: k.id === 'synth' ? [52, -4, 0] : null,
-        lies: [], made: (part) => k.made?.find(x => x.part === part)?.of?.[0] || '', keep: {}, dt: 0, more: () => 0, units: [],
+        lies: [], made: part => k.made?.find(x => x.part === part)?.of?.[0] || '', keep: {}, dt: 0, more: () => 0, units: [],
       };
       // Use real `kind` in P.own so `lazy(P.own.kind, name)` resolves `LOOKS[kind].more` (e.g. slide, foot, axe, piano)!
+      /** @type {RoomDrawRow[]} */
       const localList = [];
       P.list = localList; P.spots = []; P.meshes = meshes(kind); P.own = { kind, one: -1, id: -1 };
       P.M = at(0, 0, 0);
@@ -1064,7 +1367,7 @@ function make(room, T, units = () => []) {
           if (v && v.length >= 8) {
             let maxY = -Infinity, minY = Infinity;
             for (let j = 0; j < v.length; j += 8) {
-              const y = m[1] * v[j] + m[5] * v[j + 1] + m[9] * v[j + 2] + m[13];
+              const y = (m[1] ?? 0) * (v[j] ?? 0) + (m[5] ?? 1) * (v[j + 1] ?? 0) + (m[9] ?? 0) * (v[j + 2] ?? 0) + (m[13] ?? 0);
               if (y > maxY) maxY = y;
               if (y < minY) minY = y;
             }
@@ -1080,6 +1383,7 @@ function make(room, T, units = () => []) {
       if (outList.length === startLen) {
         const [sx, sy, sz] = k.size || [24, 24, 24];
         const mFallback = mul(rootScaled, mul(at(0, sz * 0.5, 0), size(sx, sz, sy)));
+        /** @type {TableRgb} */
         const col = k.id === 'piano' ? [0.02, 0.02, 0.025] : [0.22, 0.12, 0.06];
         outList.push([own.cloth, mFallback, MATERIAL.walnut ?? 20, col, 0, null, P.own]);
       }
@@ -1091,62 +1395,67 @@ function make(room, T, units = () => []) {
       const key = kind + '|' + (crop ? JSON.stringify(crop) : '');
       const cached = miniBoundsCache.get(key);
       if (cached && cached.look === l) return cached.pts;
+      /** @type {RoomDrawRow[]} */
       const tmp = [];
       api.miniature(kind, at(0, 0, 0), 1, tmp, crop ? { crop } : undefined);
+      /** @type {Array<[number, number, number, number, TableVec3 | null]>} */
       const dirs = [];
       for (const dx of [-1, 0, 1]) for (const dy of [-1, 0, 1]) for (const dz of [-1, 0, 1]) {
         if (dx || dy || dz) dirs.push([dx, dy, dz, -Infinity, null]);
       }
-      let any = false;
+      let hasPt = false;
       for (const [meshObj, m] of tmp) {
         const v = meshObj?.v;
         if (!v || v.length < 8) continue;
         for (let j = 0; j < v.length; j += 8) {
-          const x = m[0] * v[j] + m[4] * v[j + 1] + m[8] * v[j + 2] + m[12];
-          const y = m[1] * v[j] + m[5] * v[j + 1] + m[9] * v[j + 2] + m[13];
-          const z = m[2] * v[j] + m[6] * v[j + 1] + m[10] * v[j + 2] + m[14];
-          any = true;
-          for (let d = 0; d < dirs.length; ++d) {
-            const q = dirs[d];
+          const v0 = v[j] ?? 0, v1 = v[j + 1] ?? 0, v2 = v[j + 2] ?? 0;
+          const x = (m[0] ?? 1) * v0 + (m[4] ?? 0) * v1 + (m[8] ?? 0) * v2 + (m[12] ?? 0);
+          const y = (m[1] ?? 0) * v0 + (m[5] ?? 1) * v1 + (m[9] ?? 0) * v2 + (m[13] ?? 0);
+          const z = (m[2] ?? 0) * v0 + (m[6] ?? 0) * v1 + (m[10] ?? 1) * v2 + (m[14] ?? 0);
+          hasPt = true;
+          for (const q of dirs) {
             const dot = q[0] * x + q[1] * y + q[2] * z;
             if (dot > q[3]) { q[3] = dot; q[4] = [x, y, z]; }
           }
         }
       }
-      const pts = any ? dirs.map(q => q[4]).filter(Boolean) : null;
+      const pts = hasPt ? dirs.map(q => q[4]).filter(/** @returns {p is TableVec3} */ p => Boolean(p)) : null;
       miniBoundsCache.set(key, { look: l, pts });
       return pts;
     },
     /** something of it is still on its way */ get waits() { return waits; },
     /** what a hand can take hold of on a thing, by its own look: each with where it is on the picture, and where a dial's far end is */
-    grips(slot) { const t = state && thing(slot), l = t && lookOf(t.kind); return l?.grips && gave[slot] ? l.grips(gave[slot]).map(g => ({ ...g, xy: this.gripAt(slot, g.at), to: g.by && this.gripAt(slot, g.at.map((v, i) => v + g.by[i])) })) : []; },
+    grips(slot) { const t = state && thing(slot), l = t && lookOf(t.kind), gArg = gave[slot]; return l?.grips && gArg ? l.grips(gArg).map(g => ({ ...g, xy: this.gripAt(slot, g.at), ...(g.by ? { to: this.gripAt(slot, [g.at[0] + g.by[0], g.at[1] + g.by[1], g.at[2] + g.by[2]]) } : {}) })) : []; },
     /** the strings of it that a finger may pluck, by its own look: each with its two ends on the picture */
-    wires(slot) { const t = state && thing(slot), l = t && lookOf(t.kind); return l?.wires && gave[slot] ? l.wires(gave[slot]).map(w => ({ ...w, xy: this.gripAt(slot, w.a), to: this.gripAt(slot, w.b) })) : []; },
-    /** what can be made of something else on it, on the picture @returns {any[]} */ remade(slot) { const t = state && thing(slot), l = t && lookOf(t.kind); return l?.parts && gave[slot] ? l.parts(gave[slot]).map(g => ({ ...g, xy: g.at && this.gripAt(slot, g.at) })) : []; },
-    /** a place on a thing, on the picture */ gripAt(slot, p) { return room.at(out(thing(slot), p)); },
-    /** a place on a thing, as one in the room */ spot(slot, p) { const t = state && thing(slot); return t && out(t, p); },
+    wires(slot) { const t = state && thing(slot), l = t && lookOf(t.kind), gArg = gave[slot]; return l?.wires && gArg ? l.wires(gArg).map(w => ({ ...w, xy: this.gripAt(slot, w.a), to: this.gripAt(slot, w.b) })) : []; },
+    /** what can be made of something else on it, on the picture @returns {StandRemadeItem[]} */
+    remade(slot) { const t = state && thing(slot), l = t && lookOf(t.kind), gArg = gave[slot]; return l?.parts && gArg ? l.parts(gArg).map(g => ({ ...g, ...(g.at ? { xy: this.gripAt(slot, g.at) } : {}) })) : []; },
+    /** a place on a thing, on the picture */ gripAt(slot, p) { const t = thing(slot); return t ? room.at(out(t, p)) : [0, 0, 0]; },
+    /** a place on a thing, as one in the room */ spot(slot, p) { const t = state && thing(slot); return t ? out(t, p) : null; },
     look: kind => LOOKS[kind],
     /** the line of sight through a point of the picture, and the eye, as places on the thing: { from, dir } */
-    line(slot, x, y) { const t = state && thing(slot); if (!t) return null; const { from, dir } = room.ray(x, y), a = within(t, from), b = within(t, [from[0] + dir[0], from[1] + dir[1], from[2] + dir[2]]); return { from: a, dir: b.map((v, i) => v - a[i]) }; },
+    line(slot, x, y) { const t = state && thing(slot); if (!t) return null; const { from, dir } = room.ray(x, y), a = within(t, from), b = within(t, [from[0] + dir[0], from[1] + dir[1], from[2] + dir[2]]); return { from: a, dir: [b[0] - a[0], b[1] - a[1], b[2] - a[2]] }; },
     eye(slot) { const t = state && thing(slot); return t ? within(t, room.eye()) : null; },
     /** how far a wheel of pegs has turned, in its own steps */
-    step(slot) { const o = this.holes(slot), t = thing(slot); if (!o) return 0; const w = (o.sign * (o.a - t.turn * Math.PI / 180) / TAU * o.n) % o.n; return (w + o.n) % o.n; },
-    size: slot => kindOf(thing(slot)).size, parts: () => Object.values(made).reduce((n, m) => n + Object.keys(m).length, 0),
+    step(slot) { const o = this.holes(slot), t = thing(slot); if (!o || !t) return 0; const w = (o.sign * (o.a - t.turn * Math.PI / 180) / TAU * o.n) % o.n; return (w + o.n) % o.n; },
+    size: slot => { const t = thing(slot); return t ? kindOf(t).size : [0, 0, 0]; },
+    parts: () => Object.values(made).reduce((n, m) => n + Object.keys(m).length, 0),
   };
   /** as a snapshot says it stood: all of it at once, with nothing on its way (ui/room/camera.js) */
   G.take = q => { if (kept !== q.table) api.table(q.table); api.now(q.told, q.secs, 1000, false); };
   room.guests(G); return api;
 }
 // Take the muscles straight from the engine. Only the posture needs easing.
+/** @param {TableVec3} out @param {(K: StandShapeKit) => Record<string, RoomMeshData>} shapes @param {(P: StandDrawPen, state: StandSingingState, t: StandThingArg) => void} draw @returns {TableLookSpec} */
 function singing(out, shapes, draw) {
   return {
     front: true, shapes, ends: { in: [], out: [out] },
     draw(P, t) {
-      const a = t.told, broken = a[6] | 0, lips = a[1] || 0;
-      P.light(...out, 14, 'sound', Math.min(.48, (a[5] || 0)*2));
+      const a = t.told, broken = (a[6] ?? 0) | 0, lips = a[1] || 0;
+      P.light(out[0], out[1], out[2], 14, 'sound', Math.min(.48, (a[5] || 0) * 2));
       draw(P, {
-        gape: (a[0] || 0)*Math.max(0, 1-1.25*lips), lips,
-        tongue: a[2] || 0, nose: a[3] || 0, phone: a[9] | 0,
+        gape: (a[0] || 0) * Math.max(0, 1 - 1.25 * lips), lips,
+        tongue: a[2] || 0, nose: a[3] || 0, phone: (a[9] ?? 0) | 0,
         yaw: t.eased(7), bass: t.eased(10),
         swell: t.eased(4), sway: t.eased(11), split: broken & 2, leak: broken & 1,
       }, t);

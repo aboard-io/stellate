@@ -90,13 +90,14 @@ export type {
 } from '../../ui/lib/command-graph/index.js';
 export * from '../../ui/lib/ops/index.js';
 export { createS88CommandAdapter } from './adapter.js';
+export type { S88Registry, S88CommandAdapter, S88CommandAdapterOptions } from './adapter.js';
 import type { Part } from '../../ui/lib/command-graph/index.js';
 
-/** Create a part with empty defaults. A blank or missing name throws TypeError. */
+/** Create a part with empty defaults and return a fresh copy. A blank or missing name throws KitTypeError. */
 export declare function definePart<S extends object = Record<string, never>>(
-  spec: Part<S> & { checks?: Record<string, unknown> }
+  spec: Part<S> & { readonly checks?: Readonly<Record<string, (state: S) => string | boolean | void>> }
 ): Part<S> & {
   state: S;
   commands: NonNullable<Part<S>['commands']>;
-  checks?: Record<string, unknown>;
+  readonly checks?: Readonly<Record<string, (state: S) => string | boolean | void>>;
 };

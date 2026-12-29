@@ -1,26 +1,47 @@
 // Stellate 88 AtlasKit — Layer 2 (MIT)
 // Re-exports ftrain/zoom-atlas (synced via tools/atlas-vendor.mjs) plus standard music app shell presets.
-import { defineShell } from '../../ui/lib/atlas/src/index.js';
+import * as AtlasSrc from '../../ui/lib/atlas/src/index.js';
+import * as CheckSrc from '../../ui/lib/atlas/src/look/check.js';
+import * as ProveSrc from '../../ui/lib/atlas/src/core/prove.js';
+import flowPluginSrc, { flow as flowSrc } from '../../ui/lib/atlas/src/plugins/flow.js';
 
-export {
-  AtlasError,
-  createAtlas,
-  defaults,
-  definePlugin,
-  defineShell,
-  defineTheme,
-  fromPages,
-  fromRows,
-  fromServer,
-  fromTree,
-} from '../../ui/lib/atlas/src/index.js';
+/** @typedef {typeof import('../../types/index.js')} AtlasIndexMod */
+/** @typedef {typeof import('../../types/check.js')} AtlasCheckMod */
+/** @typedef {typeof import('../../types/prove.js')} AtlasProveMod */
+/** @typedef {typeof import('../../types/flow.js')} AtlasFlowMod */
 
-export { check, tell } from '../../ui/lib/atlas/src/look/check.js';
-export { asItems, explore as proveExplore, fuzz as proveFuzz } from '../../ui/lib/atlas/src/core/prove.js';
-export { default as flowPlugin, flow } from '../../ui/lib/atlas/src/plugins/flow.js';
+const atlas = /** @type {AtlasIndexMod} */ (/** @type {unknown} */ (AtlasSrc));
+const checkMod = /** @type {AtlasCheckMod} */ (/** @type {unknown} */ (CheckSrc));
+const proveMod = /** @type {AtlasProveMod} */ (/** @type {unknown} */ (ProveSrc));
 
-// Zoom Atlas validates each shell and freezes the result. Keep fresh nested
-// objects so composing one layout never mutates the others.
+export const AtlasError = atlas.AtlasError;
+export const createAtlas = atlas.createAtlas;
+export const defaults = atlas.defaults;
+export const definePlugin = atlas.definePlugin;
+export const defineShell = atlas.defineShell;
+export const defineTheme = atlas.defineTheme;
+export const fromPages = atlas.fromPages;
+export const fromRows = atlas.fromRows;
+export const fromServer = atlas.fromServer;
+export const fromTree = atlas.fromTree;
+
+export const check = checkMod.check;
+export const tell = checkMod.tell;
+export const asItems = proveMod.asItems;
+export const proveExplore = proveMod.explore;
+export const proveFuzz = proveMod.fuzz;
+export const flowPlugin = /** @type {import('../../types/plugin.js').Plugin} */ (/** @type {unknown} */ (flowPluginSrc));
+export const flow = /** @type {AtlasFlowMod['flow']} */ (/** @type {unknown} */ (flowSrc));
+
+/**
+ * Zoom Atlas validates each shell and freezes the result. Keep fresh nested
+ * objects so composing one layout never mutates the others.
+ * @param {string} name
+ * @param {'map' | 'list'} view
+ * @param {number | undefined} phoneWidth
+ * @param {boolean} [sidebar=false]
+ * @returns {import('../../types/shell.js').Shell}
+ */
 function musicShell(name, view, phoneWidth, sidebar = false) {
   return defineShell({
     name: `stellate-${name}`,
@@ -50,9 +71,12 @@ function musicShell(name, view, phoneWidth, sidebar = false) {
  * for standard sizing or `'*'` for the remaining space.
  * @endhandbook
  */
-/** Ready-to-use layouts. Width thresholds use Atlas scaled pixels. */
+/**
+ * Ready-to-use layouts (frozen). Width thresholds use Atlas scaled pixels.
+ * @type {Readonly<Record<'daw' | 'instrument' | 'pocket', import('../../types/shell.js').Shell>>}
+ */
 export const MUSIC_SHELLS = Object.freeze({
   daw: musicShell('daw', 'map', 820, true),
   instrument: musicShell('instrument', 'map', 640),
-  pocket: musicShell('pocket', 'list'),
+  pocket: musicShell('pocket', 'list', undefined),
 });

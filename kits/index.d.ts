@@ -36,29 +36,83 @@ export {
   VerifyKit,
 };
 
-/** Kit identifiers in the order used by the SDK catalog. */
-export declare const KIT_IDS: readonly string[];
+export {
+  KitError,
+  KitTypeError,
+  KitRangeError,
+  KitSyntaxError,
+  isKitError,
+} from './shared/errors.js';
+export type { KitErrorCode, KitErrorFields, AnyKitError } from './shared/errors.js';
+export type {
+  UnitBrand,
+  TrackIndex,
+  PatternId,
+  Step,
+  Tick,
+  Beat,
+  Bar,
+  SampleFrame,
+  Seconds,
+  Hz,
+  MidiNoteNumber,
+  Cents,
+  Decibels,
+  LinearGain,
+  StoredPitch,
+  HeardPitch,
+} from './shared/units.js';
+
+/** Canonical kit identifiers in SDK catalog order. */
+export type KitId = (typeof KIT_IDS)[number];
+
+/** One kit entry in `kits/manifest.json`. */
+export interface SdkManifestKit {
+  readonly id: string;
+  readonly name: string;
+  readonly layer: number;
+  readonly optional: boolean;
+  readonly env: readonly string[];
+  readonly uses: readonly string[];
+  readonly about: string;
+  readonly entry: string;
+  readonly types: string;
+  readonly skill: string;
+  readonly sources: readonly string[];
+}
+
+/** Parsed SDK catalog from `kits/manifest.json`. */
+export interface SdkManifest {
+  readonly schemaVersion: number;
+  readonly name: string;
+  readonly description: string;
+  readonly upstreams: Readonly<Record<string, { readonly repo: string; readonly path: string; readonly commit: string }>>;
+  readonly kits: readonly SdkManifestKit[];
+  readonly contentPacks: readonly { readonly id: string; readonly path: string; readonly about: string }[];
+  readonly apps: readonly { readonly id: string; readonly name: string; readonly group: string; readonly shell: string; readonly about: string }[];
+}
+
+/** Kit identifiers in the order used by the SDK catalog (frozen). */
+export declare const KIT_IDS: readonly [
+  'locale-kit',
+  'command-kit',
+  'music-kit',
+  'song-kit',
+  'audio-kit',
+  'spl-kit',
+  'instrument-kit',
+  'model-kit',
+  'effect-kit',
+  'mod-kit',
+  'video-kit',
+  'atlas-kit',
+  'control-kit',
+  'room-kit',
+  'studio-kit',
+  'doc-kit',
+  'verify-kit',
+];
 /** Absolute URL of the catalog, resolved from the SDK module. */
 export declare const manifestUrl: URL;
-/** Read the catalog from disk in Node or over HTTP in a browser. */
-export declare function loadManifest(): Promise<{
-  schemaVersion: number;
-  name: string;
-  description: string;
-  upstreams: Record<string, { repo: string; path: string; commit: string }>;
-  kits: Array<{
-    id: string;
-    name: string;
-    layer: number;
-    optional: boolean;
-    env: string[];
-    uses: string[];
-    about: string;
-    entry: string;
-    types: string;
-    skill: string;
-    sources: string[];
-  }>;
-  contentPacks: Array<{ id: string; path: string; about: string }>;
-  apps: Array<{ id: string; name: string; group: string; shell: string; about: string }>;
-}>;
+/** Read the catalog from disk in Node or over HTTP in a browser. Returns a fresh copy. */
+export declare function loadManifest(): Promise<SdkManifest>;

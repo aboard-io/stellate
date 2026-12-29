@@ -11,8 +11,11 @@ const MIN_PX = 44;
 /**
  * Pure focus-order builder (runs in Node without DOM).
  * Returns an ordered list of focusable descriptors matching the visible HUD.
+ * @param {HudFocusSnapshot} snapshot
+ * @returns {HudFocusItem[]}
  */
 function order(snapshot) {
+  /** @type {HudFocusItem[]} */
   const list = [];
   // 1. Heads-up top line: Menu, Play/Stop, Undo, Out.
   list.push({ id: 'hud:menu', role: 'button', label: 'Menu', action: 'menu' });
@@ -32,18 +35,19 @@ function order(snapshot) {
       list.push({ id: tabPrefix + tab.id, role: 'tab', label: tab.label, pressed: tab.active, rect: absRect(t, tab) });
     }
     for (const c of t.cells || []) {
-      list.push({ id: 'tray:cell:' + c.id, role: 'button', label: c.label || c.title || c.name, disabled: c.available === false, rect: absRect(t, c) });
+      list.push({ id: 'tray:cell:' + c.id, role: 'button', label: c.label || c.title || c.name || '', disabled: c.available === false, rect: absRect(t, c) });
     }
     for (const it of t.controls || []) {
       if (it.type === 'choice') {
         const Choice = root.S88HudChoice;
-        const keys = Choice ? Choice.keyRects(it, it.marks) : [];
-        const cur = Choice ? Choice.activeIndex(it.marks, it.value) : 0;
+        const marks = it.marks || [];
+        const keys = Choice ? Choice.keyRects(it, marks) : [];
+        const cur = Choice ? Choice.activeIndex(marks, it.value) : 0;
         for (const k of keys) {
           list.push({ id: `tray:room:${it.id}:${k.index}`, role: 'radio', group: it.name, label: `${it.name}: ${k.label}`, checked: k.index === cur, rect: absRect(t, k) });
         }
       } else if (it.type === 'switch') {
-        list.push({ id: `tray:room:${it.id}`, role: 'switch', label: it.name, checked: it.value > 0, rect: absRect(t, it) });
+        list.push({ id: `tray:room:${it.id}`, role: 'switch', label: it.name, checked: (it.value ?? 0) > 0, rect: absRect(t, it) });
       } else if (it.type === 'action') {
         list.push({ id: `tray:room:${it.id}`, role: 'button', label: it.name, rect: absRect(t, it) });
       } else {
@@ -92,7 +96,7 @@ function order(snapshot) {
       } else if (it.type === 'switch') {
         list.push({
           id: `plate:${p.slot}:ctrl:${it.id}`, role: 'switch', label: it.name,
-          checked: it.value > 0, rect: absRect(p.frame, it),
+          checked: (it.value ?? 0) > 0, rect: absRect(p.frame, it),
         });
       } else if (it.type === 'action') {
         list.push({
@@ -100,8 +104,9 @@ function order(snapshot) {
         });
       } else if (it.type === 'choice') {
         const Choice = root.S88HudChoice;
-        const keys = Choice ? Choice.keyRects(it, it.marks) : [];
-        const cur = Choice ? Choice.activeIndex(it.marks, it.value) : 0;
+        const marks = it.marks || [];
+        const keys = Choice ? Choice.keyRects(it, marks) : [];
+        const cur = Choice ? Choice.activeIndex(marks, it.value) : 0;
         for (const k of keys) {
           list.push({
             id: `plate:${p.slot}:ctrl:${it.id}:${k.index}`, role: 'radio',
@@ -133,22 +138,30 @@ function order(snapshot) {
   return list;
 }
 
-// Keep the tab order short. Enter a cabinet, then a strip or the
-// centre section. The actual panel objects also drive the pointer hand.
+/**
+ * Keep the tab order short. Enter a cabinet, then a strip or the
+ * centre section. The actual panel objects also drive the pointer hand.
+ * @param {readonly TableThing[]} things
+ * @param {string} active
+ * @param {(t: TableThing, q?: HudDeskControl) => HudRect} rect
+ * @param {TapeRoomInstance} room
+ * @returns {HudFocusItem[]}
+ */
 function cabinets(things,active,rect,room) {
   const D = root.S88RoomDesk, hand = root.S88RoomHand;
   if (!D || !hand) return [];
+  /** @type {HudFocusItem[]} */
   const out = [];
   for (const t of things) {
     if (t.kind !== 'desk' && t.kind !== 'machine' && t.kind !== 'glitch' && t.kind !== 'looper') continue;
     const keep = D.entryOf(t,room), id = 'face:'+t.slot;
     const p = keep?.insert === t.insert ? keep?.panel : null;
-    if (!p) {
+    if (!p || !keep) {
       // It may be outside the current frustum. Near will bring it into view.
-      out.push({ id,label:t.insert || root.S88Tabletop.kind(t.kind).title,role:'button',rect:rect(t) });
+      out.push({ id,label:String(t.insert || root.S88Tabletop.kind(t.kind).title),role:'button',rect:rect(t) });
       continue;
     }
-    const name = keep.lab ? p.words[0][0]+' '+p.words[1][0] : p.words[0]?.[0];
+    const name = keep.lab ? (p.words[0]?.[0] ?? '')+' '+(p.words[1]?.[0] ?? '') : (p.words[0]?.[0] ?? '');
     out.push({ id,label:name,role:'button',rect:rect(t) });
     if (!active.startsWith(id+':')) continue;
     const groups = p.strips ? [...p.strips.map(s => s.controls),p.controls.filter(q => Math.abs(q.x)<10)] : [p.controls];
@@ -173,6 +186,11 @@ function cabinets(things,active,rect,room) {
   return out;
 }
 
+/**
+ * @param {Pick<HudRect, 'x' | 'y'> | null | undefined} frame
+ * @param {HudRect} r
+ * @returns {HudRect}
+ */
 function absRect(frame, r) {
   return {
     x: (frame?.x || 0) + r.x,
@@ -185,12 +203,14 @@ function absRect(frame, r) {
 /**
  * Pure Escape-step resolver (also runnable in Node).
  * Goes one step back and NEVER leaves the room by surprise.
+ * @param {HudEscapeState} state
+ * @returns {HudEscapeAction}
  */
 function escapeStep(state) {
   if (state.placing) return 'cancel-place';
   if (state.trayOpen && state.traySection) return 'tray-back';
   if (state.trayOpen) return 'tray-close';
-  if (state.platesCount > 0) return 'plate-close';
+  if ((state.platesCount ?? 0) > 0) return 'plate-close';
   if (state.ringOpen) return 'ring-close';
   if (state.nearOpen) return 'look-back';
   if (state.selected) return 'deselect';
@@ -200,16 +220,26 @@ function escapeStep(state) {
 /**
  * Mount the live DOM mirror for screen readers and keyboard/gamepad navigation.
  * `actions` is a map of logical action handlers kept apart from pointer events.
+ * @param {HTMLElement} container
+ * @param {HudFocusActions} actions
+ * @returns {HudFocusMount}
  */
 function mount(container, actions) {
   const doc = container.ownerDocument;
+  /**
+   * @template {keyof HTMLElementTagNameMap} K
+   * @param {K} tag
+   * @param {Record<string, unknown>} [attrs]
+   * @param {...(Node | string | null | undefined)} kids
+   * @returns {HTMLElementTagNameMap[K]}
+   */
   const el = (tag, attrs = {}, ...kids) => {
     const n = doc.createElement(tag);
     for (const [k, v] of Object.entries(attrs)) {
       if (v == null || v === false) continue;
-      if (k === 'class') n.className = v;
-      else if (k === 'text') n.textContent = v;
-      else if (k.startsWith('on')) n.addEventListener(k.slice(2), v);
+      if (k === 'class') n.className = String(v);
+      else if (k === 'text') n.textContent = String(v);
+      else if (k.startsWith('on') && typeof v === 'function') n.addEventListener(k.slice(2), /** @type {EventListener} */ (v));
       else n.setAttribute(k, String(v));
     }
     for (const kid of kids) if (kid) n.append(kid);
@@ -223,12 +253,14 @@ function mount(container, actions) {
   let lastSig = '';
   let focusedId = '';
 
+  /** @param {string} text */
   function announce(text) {
     if (!text) return;
     live.textContent = text;
   }
 
   /** Sync DOM backing controls to current projected 3D HUD rectangles. */
+  /** @type {Set<HTMLElement>} */
   const background = new Set();
   function restore() {
     for (const node of background) node.inert = false;
@@ -236,10 +268,27 @@ function mount(container, actions) {
     if (picture) picture.tabIndex = pictureTab;
     picture = null;
   }
-  let picture = null, pictureTab = 0;
-  let restoring = false, previous = [], proxies = [], modal = false, opener;
+  /** @type {HTMLElement | null} */
+  let picture = null;
+  let pictureTab = 0;
+  let restoring = false;
+  /** @type {HudFocusItem[]} */
+  let previous = [];
+  /** @type {HTMLButtonElement[]} */
+  let proxies = [];
+  let modal = false;
+  /** @type {HTMLElement | null} */
+  let opener = null;
+  /**
+   * Narrow an Element (or Node test stub) to HTMLElement without referencing global HTMLElement.
+   * @param {Element | null | undefined} node
+   * @returns {node is HTMLElement}
+   */
+  const asEl = node => Boolean(node && typeof node === 'object');
   // Keep focus on the same DOM node during a camera move or a playing lane.
+  /** @param {HudRect} r */
   const position = r => `left:${Math.round(r.x)}px;top:${Math.round(r.y)}px;width:${Math.round(r.w)}px;height:${Math.round(r.h)}px`;
+  /** @param {HudFocusSnapshot} snapshot */
   function sync(snapshot) {
     const items = order(snapshot).filter(it => !it.id.startsWith('hud:'));
     const sig = items.map(it => [
@@ -249,9 +298,9 @@ function mount(container, actions) {
     ].join(':')).join('|');
     const opening = !modal && !!snapshot.tray;
     const closing = modal && !snapshot.tray;
-    if (opening) opener = doc.activeElement;
+    if (opening) opener = asEl(doc.activeElement) ? doc.activeElement : null;
     if (snapshot.tray) for (const node of container.children) {
-      if (node === layer || node === live || node.inert) continue;
+      if (!asEl(node) || node === layer || node === live || node.inert) continue;
       // The menu is drawn on the canvas and pressed through it: only the
       // keyboard passes it by.
       if (node.classList?.contains('rh-canvas')) {
@@ -265,16 +314,20 @@ function mount(container, actions) {
     if (!opening && !closing && sig === lastSig) return;
     lastSig = sig;
 
-    if (!opening && !closing && previous.length === items.length && items.every((it,i) => it.rect &&
-        it.id === previous[i].id && it.role === previous[i].role && it.label === previous[i].label &&
-        it.min === previous[i].min && it.max === previous[i].max && it.pressed === previous[i].pressed)) {
+    if (!opening && !closing && previous.length === items.length && items.every((it,i) => {
+      const prev = previous[i];
+      return Boolean(it.rect && prev &&
+        it.id === prev.id && it.role === prev.role && it.label === prev.label &&
+        it.min === prev.min && it.max === prev.max && it.pressed === prev.pressed);
+    })) {
       for (let i = 0; i < items.length; i++) {
         const it = items[i], was = previous[i], n = proxies[i];
+        if (!it || !was || !n || !it.rect || !was.rect) continue;
         const style = position(it.rect);
         if (style !== position(was.rect)) n.setAttribute('style',style);
         if (it.role === 'slider' && (it.value !== was.value || it.valueText !== was.valueText)) {
           n.setAttribute('aria-valuenow',String(it.value));
-          n.setAttribute('aria-valuetext',it.valueText || String(Math.round(it.value)));
+          n.setAttribute('aria-valuetext',it.valueText || String(Math.round(it.value ?? 0)));
         }
         if (it.checked !== was.checked && (it.role === 'switch' || it.role === 'radio'))
           n.setAttribute('aria-checked',String(!!it.checked));
@@ -282,18 +335,23 @@ function mount(container, actions) {
       previous = items;
       return;
     }
-    previous = items.filter(it => it.rect);
-    const prevFocus = doc.activeElement?.dataset?.rhId || '';
+    previous = items.filter(it => Boolean(it.rect));
+    const prevFocus = asEl(doc.activeElement) ? (doc.activeElement.dataset?.rhId || '') : '';
     modal = !!snapshot.tray;
     layer.setAttribute('role', modal ? 'dialog' : 'group');
     if (modal) layer.setAttribute('aria-modal','true');
     else layer.removeAttribute('aria-modal');
+    /** @type {HTMLElement[]} */
     const nodes = [];
     proxies = [];
-    let group, name;
+    /** @type {HTMLDivElement | undefined} */
+    let group;
+    /** @type {string | undefined} */
+    let name;
     for (const it of items) {
       const r = it.rect;
       if (!r) continue;
+      /** @type {Record<string, unknown>} */
       const attrs = {
         class: 'rh-proxy',
         'data-rh-id': it.id,
@@ -304,14 +362,14 @@ function mount(container, actions) {
         onfocus: () => { focusedId = it.id; actions.onFocus?.(it.id,restoring); },
         onblur: () => { if (focusedId === it.id) { focusedId = ''; actions.onFocus?.(''); } },
         onclick: () => actions.activate?.(it.id),
-        onkeydown: ev => onKey(ev, it),
+        onkeydown: (/** @type {KeyboardEvent} */ ev) => onKey(ev, it),
       };
       if (it.disabled) attrs['aria-disabled'] = 'true';
       if (it.role === 'slider') {
         attrs['aria-valuemin'] = it.min;
         attrs['aria-valuemax'] = it.max;
         attrs['aria-valuenow'] = it.value;
-        attrs['aria-valuetext'] = it.valueText || String(Math.round(it.value));
+        attrs['aria-valuetext'] = it.valueText || String(Math.round(it.value ?? 0));
       } else if (it.role === 'switch' || it.role === 'radio') {
         attrs['aria-checked'] = String(Boolean(it.checked));
       } else if (it.role === 'tab') {
@@ -325,7 +383,7 @@ function mount(container, actions) {
         nodes.push(group);
       }
       name = it.group;
-      if (name) group.append(proxy);
+      if (name && group) group.append(proxy);
       else nodes.push(proxy);
     }
     layer.replaceChildren(...nodes);
@@ -335,12 +393,19 @@ function mount(container, actions) {
       opener = null;
     } else if (prevFocus) {
       const same = layer.querySelector(`[data-rh-id="${prevFocus.replace(/"/g, '\\"')}"]`);
-      if (same) { restoring = true; same.focus({ preventScroll:true }); restoring = false; }
-      else if (nodes.length) nodes[0].focus({ preventScroll: true });
-      else container.querySelector?.('.rh-canvas')?.focus?.({ preventScroll: true });
+      if (asEl(same)) { restoring = true; same.focus({ preventScroll:true }); restoring = false; }
+      else if (nodes[0]) nodes[0].focus({ preventScroll: true });
+      else {
+        const cvsEl = container.querySelector?.('.rh-canvas');
+        if (asEl(cvsEl)) cvsEl.focus?.({ preventScroll: true });
+      }
     }
   }
 
+  /**
+   * @param {KeyboardEvent} ev
+   * @param {HudFocusItem} it
+   */
   function onKey(ev, it) {
     if (modal && ev.key === 'Tab') {
       ev.preventDefault();
@@ -361,7 +426,9 @@ function mount(container, actions) {
     }
     if (it.role === 'slider') {
       const step = ev.shiftKey ? 1 : 5;
-      const delta = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step, PageUp: 15, PageDown: -15 }[ev.key];
+      /** @type {Record<string, number>} */
+      const deltaMap = { ArrowRight: step, ArrowUp: step, ArrowLeft: -step, ArrowDown: -step, PageUp: 15, PageDown: -15 };
+      const delta = deltaMap[ev.key];
       if (delta != null) {
         ev.preventDefault();
         ev.stopPropagation();
@@ -384,10 +451,11 @@ function mount(container, actions) {
     }
   }
 
+  /** @param {number} delta */
   function moveFocus(delta) {
-    const all = [...layer.querySelectorAll('.rh-proxy')];
+    const all = Array.from(layer.querySelectorAll('.rh-proxy')).filter(asEl);
     if (!all.length) return;
-    const i = all.indexOf(doc.activeElement);
+    const i = asEl(doc.activeElement) ? all.indexOf(doc.activeElement) : -1;
     const next = all[(i + delta + all.length) % all.length];
     next?.focus({ preventScroll: true });
   }

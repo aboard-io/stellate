@@ -1,0 +1,28 @@
+{
+  // Repository tools under the full strict standard (docs/TYPES.md).
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "useUnknownInCatchVariables": true,
+    "target": "es2022",
+    "lib": ["es2022", "dom"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "skipLibCheck": true
+  },
+  "include": [
+    "tools/types/*.d.ts",
+    "tools/**/*.js",
+    "tools/**/*.mjs",
+    "tools/**/*.ts",
+    "tools/**/*.mts"
+  ]
+}

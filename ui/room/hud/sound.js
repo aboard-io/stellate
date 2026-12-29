@@ -6,10 +6,16 @@
 (function (root) {
 'use strict';
 
+/**
+ * @param {number} v
+ * @param {number} lo
+ * @param {number} hi
+ */
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 // Physical constants from src/stellate88/table/Materials.h:
 // [density kg/m3, along GPa, across GPa, loss @ 1kHz, slope]
+/** @type {Record<HudSoundMaterialName, HudSoundMaterialSpec>} */
 const MATERIALS = {
   brass: [8500, 104, 104, 0.001, 0],
   nickelSilver: [8700, 128, 128, 0.001, 0],
@@ -23,19 +29,36 @@ const MATERIALS = {
   card: [750, 4.0, 2.0, 0.03, 0.1],
 };
 
-/** Sound speed along grain (m/s), matching s88::stuff::speed(). */
+/** @param {string} name */
+function matSpec(name) {
+  return MATERIALS[/** @type {HudSoundMaterialName} */ (name)] || MATERIALS.walnut;
+}
+
+/**
+ * Sound speed along grain (m/s), matching s88::stuff::speed().
+ * @param {string} name
+ */
 function speedOf(name) {
-  const m = MATERIALS[name] || MATERIALS.walnut;
+  const m = matSpec(name);
   return Math.sqrt((m[1] * 1e9) / m[0]);
 }
 
-/** Modal loss at frequency hz, matching s88::stuff::loss(). */
+/**
+ * Modal loss at frequency hz, matching s88::stuff::loss().
+ * @param {string} name
+ * @param {number} hz
+ */
 function lossAt(name, hz) {
-  const m = MATERIALS[name] || MATERIALS.walnut;
+  const m = matSpec(name);
   return m[4] > 0 ? m[3] * Math.pow(hz * 0.001, m[4]) : m[3];
 }
 
-/** Modal decay time (seconds) for a studio part of material `name` at `hz`. */
+/**
+ * Modal decay time (seconds) for a studio part of material `name` at `hz`.
+ * @param {string} name
+ * @param {number} hz
+ * @param {number} [scale]
+ */
 function decayOf(name, hz, scale = 1) {
   const eta = Math.max(0.004, lossAt(name, hz) * 14);
   return clamp(scale / (Math.PI * hz * eta), 0.014, 0.24);
@@ -44,14 +67,20 @@ function decayOf(name, hz, scale = 1) {
 /**
  * Create a procedural HUD foley voice.
  * `opts.isRecording()` returns true while a take is being recorded (forces silence).
+ * @param {HudSoundOpts} [opts]
+ * @returns {HudSoundVoice}
  */
 function make(opts = {}) {
   let enabled = opts.enabled !== false;
+  /** @type {AudioContext | null} */
   let ctx = null;
+  /** @type {AudioBuffer | null} */
   let noiseBuf = null;
+  /** @type {HudEngineKnockFn | null} */
   let engineKnock = null;
   let lastSlideAt = 0;
   let lastRatchetAt = 0;
+  /** @type {HudSoundLogEntry[]} */
   const log = [];
 
   function ensureAudio() {
@@ -77,6 +106,12 @@ function make(opts = {}) {
     }
   }
 
+  /**
+   * @param {AudioContext} audio
+   * @param {number} panX
+   * @param {number} gainVal
+   * @param {number} t0
+   */
   function route(audio, panX, gainVal, t0) {
     const g = audio.createGain();
     g.gain.setValueAtTime(Math.max(1e-4, gainVal), t0);
@@ -91,7 +126,17 @@ function make(opts = {}) {
     return g;
   }
 
-  /** Trigger one damped modal partial from a Materials.h material. */
+  /**
+   * Trigger one damped modal partial from a Materials.h material.
+   * @param {AudioContext} audio
+   * @param {AudioNode} dest
+   * @param {string} mat
+   * @param {number} hz
+   * @param {number} amp
+   * @param {number} t0
+   * @param {number} [durScale]
+   * @param {number} [slideTo]
+   */
   function mode(audio, dest, mat, hz, amp, t0, durScale = 1, slideTo = 0) {
     const osc = audio.createOscillator();
     const g = audio.createGain();
@@ -108,7 +153,17 @@ function make(opts = {}) {
     osc.stop(t0 + dur + 0.01);
   }
 
-  /** Trigger a short band-passed friction/paper/impact burst. */
+  /**
+   * Trigger a short band-passed friction/paper/impact burst.
+   * @param {AudioContext} audio
+   * @param {AudioNode} dest
+   * @param {number} freq
+   * @param {number} q
+   * @param {number} dur
+   * @param {number} amp
+   * @param {number} t0
+   * @param {number} [endFreq]
+   */
   function burst(audio, dest, freq, q, dur, amp, t0, endFreq = 0) {
     if (!noiseBuf) return;
     const src = audio.createBufferSource();
@@ -132,6 +187,9 @@ function make(opts = {}) {
   /**
    * Play a very quiet, spatially placed studio interface sound.
    * Enabled by default; silenced when toggled off OR while a song plays or records.
+   * @param {string} kind
+   * @param {number} [pan]
+   * @param {number} [intensity]
    */
   function play(kind, pan = 0, intensity = 1) {
     if (!enabled) return false;

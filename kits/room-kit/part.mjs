@@ -1,25 +1,47 @@
 // Stellate 88 RoomKit — Native CommandKit part for editing a 3D acoustic Room.
 import { definePart } from '../command-kit/index.mjs';
 import { ROOM_MATERIALS } from './acoustics.mjs';
+import { KitRangeError } from '../shared/errors.mjs';
+import { assertDenseArray, assertFiniteNumber, assertNonEmptyString, assertRecord } from '../shared/validate.mjs';
+
+/**
+ * @typedef {import('./part.d.ts').RoomPartOptions} RoomPartOptions
+ * @typedef {import('./part.d.ts').RoomPart} RoomPart
+ */
 
 const MATERIALS = Object.keys(ROOM_MATERIALS);
 
 /**
  * Create a native CommandKit (`command-graph`) Part for configuring a 3D Room:
  * wall finish, dry/room balance, console preset, and dimensions.
+ * @param {RoomPartOptions} [initial={}]
+ * @returns {RoomPart}
  */
 export function createRoomPart(initial = {}) {
-  const consoles = initial.consoles?.slice() || ['Eight-track house', 'Small desk', 'Chamber', 'Concert hall', 'Stone church', 'Four-track cassette'];
-  if (!consoles.length) throw new RangeError('Supply at least one console');
+  const safeInit = initial === undefined ? {} : assertRecord(initial, 'initial', 'Room part options');
+  const consoles = safeInit['consoles'] !== undefined
+    ? assertDenseArray(safeInit['consoles'], 'initial.consoles', 'Consoles').map((c, i) => assertNonEmptyString(c, `initial.consoles[${i}]`, 'Console name'))
+    : ['Eight-track house', 'Small desk', 'Chamber', 'Concert hall', 'Stone church', 'Four-track cassette'];
+  if (!consoles.length) {
+    throw new KitRangeError('OUT_OF_RANGE', 'initial.consoles', 'Supply at least one console.');
+  }
+  const rawMaterial = typeof safeInit['material'] === 'string' ? safeInit['material'].toUpperCase() : 'WOOD';
+  const rawDryRoom = safeInit['dryRoom'] === undefined ? 2 : assertFiniteNumber(safeInit['dryRoom'], 'initial.dryRoom', 'dryRoom');
+  const rawWidth = safeInit['width'] === undefined ? 8 : assertFiniteNumber(safeInit['width'], 'initial.width', 'Room width');
+  const rawDepth = safeInit['depth'] === undefined ? 6 : assertFiniteNumber(safeInit['depth'], 'initial.depth', 'Room depth');
+  const rawHeight = safeInit['height'] === undefined ? 4 : assertFiniteNumber(safeInit['height'], 'initial.height', 'Room height');
+  const firstConsole = consoles[0] ?? 'Small desk';
+  const rawConsole = typeof safeInit['console'] === 'string' && consoles.includes(safeInit['console']) ? safeInit['console'] : firstConsole;
+
   const state = {
-    material: MATERIALS.includes(String(initial.material || 'WOOD').toUpperCase()) ? String(initial.material || 'WOOD').toUpperCase() : 'WOOD',
-    dryRoom: Math.max(0, Math.min(4, Math.round(initial.dryRoom ?? 2))), // 0=dry..4=room steps for exhaustive explore()
-    console: consoles.includes(initial.console) ? initial.console : consoles[0],
-    width: Math.max(4, Math.min(20, Math.round(initial.width ?? 8))),
-    depth: Math.max(4, Math.min(20, Math.round(initial.depth ?? 6))),
-    height: Math.max(2, Math.min(12, Math.round(initial.height ?? 4))),
+    material: MATERIALS.includes(rawMaterial) ? rawMaterial : 'WOOD',
+    dryRoom: Math.max(0, Math.min(4, Math.round(rawDryRoom))),
+    console: rawConsole,
+    width: Math.max(4, Math.min(20, Math.round(rawWidth))),
+    depth: Math.max(4, Math.min(20, Math.round(rawDepth))),
+    height: Math.max(2, Math.min(12, Math.round(rawHeight))),
   };
-  return definePart({
+  return /** @type {RoomPart} */ (definePart({
     name: 'room',
     state,
     commands: {
@@ -69,5 +91,5 @@ export function createRoomPart(initial = {}) {
         }),
       },
     },
-  });
+  }));
 }

@@ -1,19 +1,29 @@
 // Stellate 88 VideoKit — Layer 1 (optional, MIT)
 // Fantasy video chip (VSE-88) constants, modes, budgets, and instantiable facade.
+import { KitError, KitRangeError, KitTypeError } from '../shared/errors.mjs';
+import { assertFiniteNumber, assertNonEmptyString, deepFreeze } from '../shared/validate.mjs';
 
-export const VIDEO_SPEC = Object.freeze({
-  chip: 'VSE-88',
-  cmakeTarget: 'vse88',
+/**
+ * @typedef {import('./index.d.ts').VideoSpec} VideoSpec
+ * @typedef {import('./index.d.ts').VideoModeDescriptor} VideoModeDescriptor
+ * @typedef {import('./index.d.ts').VideoHost<unknown>} AnyVideoHost
+ */
+
+/** @type {VideoSpec} */
+export const VIDEO_SPEC = deepFreeze({
+  chip: /** @type {const} */ ('VSE-88'),
+  cmakeTarget: /** @type {const} */ ('vse88'),
   maxInstructions: 64,
-  presets: Object.freeze({
-    classic: Object.freeze({ width: 320, height: 200 }),
-    wide: Object.freeze({ width: 384, height: 216 }),
-  }),
+  presets: {
+    classic: { width: 320, height: 200 },
+    wide: { width: 384, height: 216 },
+  },
   glitchEffects: 16,
   wipes: 10,
 });
 
-export const VIDEO_MODES = Object.freeze([
+/** @type {readonly VideoModeDescriptor[]} */
+export const VIDEO_MODES = deepFreeze([
   { id: 'plasma', name: 'Plasma' },
   { id: 'munch', name: 'Munching squares' },
   { id: 'tunnel', name: 'Tunnel' },
@@ -24,30 +34,62 @@ export const VIDEO_MODES = Object.freeze([
   { id: 'pendwave', name: 'Pendulums' },
   { id: 'lava', name: 'Lava' },
   { id: 'scope', name: 'Bars' },
-].map(mode => Object.freeze(mode)));
+]);
 
-function dimension(value) {
-  const pixels = Math.round(value);
-  if (!Number.isSafeInteger(pixels) || pixels < 1) throw new RangeError('Expected a positive pixel count');
+/**
+ * @param {unknown} value
+ * @param {string} path
+ * @returns {number}
+ */
+function dimension(value, path) {
+  const n = assertFiniteNumber(value, path, 'Dimension');
+  const pixels = Math.round(n);
+  if (!Number.isSafeInteger(pixels) || pixels < 1) {
+    throw new KitRangeError('OUT_OF_RANGE', path, 'Expected a positive pixel count.');
+  }
   return pixels;
 }
 
-/** Wrap a VSE-88 backend host (WASM or mock) in a clean VideoEngine interface. */
+/**
+ * Wrap a VSE-88 backend host (WASM or mock) in a clean VideoEngine interface.
+ * @template Result
+ * @param {import('./index.d.ts').VideoHost<Result>} host
+ * @returns {import('./index.d.ts').VideoEngine<Result>}
+ */
 export function createVideoEngine(host) {
-  if (!host || typeof host.call !== 'function') {
-    throw new TypeError('createVideoEngine requires a host with .call(cmd, ...args)');
+  if (!host || typeof host !== 'object' || typeof host.call !== 'function') {
+    throw new KitTypeError('INVALID_TYPE', 'host', 'createVideoEngine requires a host with .call(cmd, ...args).');
   }
+  let disposed = false;
+  const ensureOpen = () => {
+    if (disposed) throw new KitError('DISPOSED', 'engine', 'VideoEngine has been disposed.');
+  };
   return {
     spec: VIDEO_SPEC,
     modes: VIDEO_MODES,
-    call: (cmd, ...args) => host.call(cmd, ...args),
-    setMode: mode => host.call('setMode', String(mode)),
-    setSize: (width, height) => host.call('setSize', dimension(width), dimension(height)),
+    call: (cmd, ...args) => {
+      ensureOpen();
+      assertNonEmptyString(cmd, 'cmd', 'Video command');
+      return host.call(cmd, ...args);
+    },
+    setMode: mode => {
+      ensureOpen();
+      const name = assertNonEmptyString(mode, 'mode', 'Video mode');
+      return host.call('setMode', name);
+    },
+    setSize: (width, height) => {
+      ensureOpen();
+      return host.call('setSize', dimension(width, 'width'), dimension(height, 'height'));
+    },
     renderFrame(time = 0) {
-      const seconds = Number(time);
-      if (!Number.isFinite(seconds)) throw new RangeError('Frame time must be finite');
+      ensureOpen();
+      const seconds = assertFiniteNumber(time, 'time', 'Frame time');
       return host.call('renderFrame', seconds);
     },
-    dispose: () => host.dispose?.(),
+    dispose: () => {
+      if (disposed) return;
+      disposed = true;
+      host.dispose?.();
+    },
   };
 }

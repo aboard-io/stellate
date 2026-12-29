@@ -3,7 +3,7 @@
 'use strict';
 const root = typeof window !== 'undefined' ? window : globalThis;
 const msg = root.S88L10n?.t || (id => id);
-const hint = root.S88L10n?.fromSource || ((id, text) => text);
+const hint = root.S88L10n?.fromSource || ((_id, text) => text);
 const table = root.S88L10n?.table || (make => make());
 root.S88RoomFinishes = {"CURTAIN":{"back":0.22,"dull":900,"colour":[0.24,0.052,0.046],"texture":1},"WOOD":{"back":0.55,"dull":3200,"colour":[0.25,0.13,0.063],"texture":2},"PLASTER":{"back":0.74,"dull":6500,"colour":[0.53,0.49,0.41],"texture":3},"STONE":{"back":0.88,"dull":9500,"colour":[0.2,0.235,0.26],"texture":4},"FELT":{"back":0.35,"dull":1450,"colour":[0.045,0.135,0.12],"texture":5},"GLASS":{"back":0.81,"dull":11500,"colour":[0.12,0.26,0.32],"texture":6}};
 root.S88TableThings = table(() => [

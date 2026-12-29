@@ -2,17 +2,35 @@
 // ships no library for this scope, so what worklet.js uses of it is declared here; s88engine.js's module (emscripten's)
 // as the worklet calls it. Not loaded by the page.
 
+type WorkletInMessage =
+  | { type: 'dispose'; cmd?: undefined }
+  | { type: 'restart'; hidden: boolean; cmd?: undefined }
+  | { type: 'turn'; playing: boolean; cmd?: undefined }
+  | { type: 'pieces'; list: [number, ArrayBuffer | null][]; cmd?: undefined }
+  | { type: 'call'; id: number; cmd: string; args?: unknown[]; tries?: number }
+  | { type: 'library' | 'tables'; id: number; json: string; bytes: number | ArrayBuffer; cmd?: undefined }
+  | { type: 'card'; id: number; name?: string; json?: string; bytes?: number | ArrayBuffer; cmd?: undefined }
+  | { type: 'settled'; id: number; cmd?: undefined }
+  | { type: 'takePart'; id: number; take: number; k: number; cmd?: undefined }
+  | { type: 'takePut'; id: number; take: number; data: Float32Array; meta?: Record<string, unknown>; cmd?: undefined }
+  | { type: 'midi'; status: number; d1: number; d2: number; cmd?: undefined }
+  | { type: 'clock'; id?: number; on?: boolean; msgs?: unknown[]; cmd?: undefined }
+  | { type: 'tapSab'; sab: SharedArrayBuffer | null; cmd?: undefined }
+  | { type: 'tapPool'; bufs: ArrayBuffer[]; cmd?: undefined }
+  | { type: 'tapReturn'; buf: ArrayBuffer; bytes: Uint8Array; len: number; cmd?: undefined }
+  | { type: 'tapWatch'; id: number; placeKind: number; index: number; slot: number; kind: number; cmd?: undefined }
+  | { type: 'tapStop'; id?: number; tapId: number; cmd?: undefined };
 /** the worklet's port to the page (a MessagePort, as much of it as is used) */
 interface WorkletPort {
-  onmessage: ((e: { data: any }) => void) | null;
-  postMessage(message: any, transfer?: Transferable[]): void;
+  onmessage: ((e: { data: WorkletInMessage }) => void) | null;
+  postMessage(message: unknown, transfer?: ArrayBuffer[]): void;
   close(): void;
 }
 declare class AudioWorkletProcessor {
   readonly port: WorkletPort;
   constructor();
 }
-declare function registerProcessor(name: string, ctor: new (options: any) => AudioWorkletProcessor & { process(inputs: Float32Array[][], outputs: Float32Array[][], params?: Record<string, Float32Array>): boolean }): void;
+declare function registerProcessor<TOptions = unknown>(name: string, ctor: new (options: TOptions) => AudioWorkletProcessor & { process(inputs: Float32Array[][], outputs: Float32Array[][], params?: Record<string, Float32Array>): boolean }): void;
 declare var sampleRate: number;
 declare var currentTime: number;
 declare var currentFrame: number;

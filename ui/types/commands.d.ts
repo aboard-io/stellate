@@ -5,7 +5,7 @@ interface CommandCtx {
   view?: { step(i: number): number; symbol(i: number): any };
   voiceGraph?: MicroGraph;
   s: Song; t: number; tr: Track; p: number; pat: Pattern;
-  U: any; M: any; Host: S88HostApi; O: S88OpsApi; E: S88EditsApi;
+  U: UiState; M: S88Model; Host: S88HostApi; O: S88OpsApi; E: S88EditsApi;
   drum: boolean; mono: boolean;
 }
 /** a command's arguments: what a widget passes it (value: a control's new value, or a prompt's answer) */
@@ -13,7 +13,7 @@ type CommandArgs = Record<string, any>;
 /** a field of a command that is a constant or a function of the context */
 type Lazy<T> = T | ((ctx: CommandCtx, args: CommandArgs) => T);
 /** what running a command gives back: ops (one undo step), a promise of them, or an effect's result */
-type CommandResult = { right?: string; left?: string } | { bpm:number; first:number } | Op[] | Promise<any> | { files: string[] } | boolean | string | null | undefined | void;
+type CommandResult = { right?: string; left?: string } | { bpm:number; first:number } | Op[] | Promise<unknown> | { files: string[] } | boolean | string | null | undefined | void;
 
 /** a command (C.def): every action a person can take */
 interface CommandSpec {
@@ -26,13 +26,14 @@ interface CommandSpec {
   scope?: string;
   keys?: string[];
   shadows?: string[];
-  when?(ctx: CommandCtx, args: CommandArgs): any;
+  when?(ctx: CommandCtx, args: CommandArgs): unknown;
   whyNot?: Lazy<string>;
-  on?(ctx: CommandCtx, args: CommandArgs): any;
-  get?(ctx: CommandCtx, args: CommandArgs): any;
+  on?(ctx: CommandCtx, args: CommandArgs): unknown;
+  get?(ctx: CommandCtx, args: CommandArgs): unknown;
   /** a command with a get of its own: its choices (an item {label, value} where the value is not its place) or its range */
-  opts?(ctx: CommandCtx, args: CommandArgs): any[];
-  range?: { min?: number; max?: number; step?: number; def?: any };
+  opts?(ctx: CommandCtx, args: CommandArgs): unknown[];
+  art?(ctx: CommandCtx, args: CommandArgs): unknown;
+  range?: { min?: number; max?: number; step?: number; def?: unknown };
   run?(ctx: CommandCtx, args: CommandArgs, options?: ExecOpts): CommandResult;
   value?: {
     path(ctx: CommandCtx, args: CommandArgs): Path;
@@ -51,7 +52,7 @@ interface CommandSpec {
   /** its needs as data: names of needs (C.need), '!' before one that must not hold; C.def makes its when from them */
   requires?: string[];
   /** a when of its own beside its requires (C.def keeps it here) */
-  whenOwn?(ctx: CommandCtx, args: CommandArgs): any;
+  whenOwn?(ctx: CommandCtx, args: CommandArgs): unknown;
   /** its effects: the places in the song its ops may change ('tracks.*.patterns'; [] none) */
   writes?: string[];
   /** the one place in the song its run sets, or a list where its arguments choose (C.placeOf): 'tracks.$t.kit.$pad.pan', $name an argument, @track what is in front */
@@ -73,7 +74,7 @@ interface CommandSpec {
   goes?: boolean;
   /** what it may be given: name -> 'int' | 'num' | 'bool' | 'str' | 'fn' | 'obj' | 'list' | 'null' | 'any', joined by '|', '?' when optional */
   args?: Record<string, string>;
-  [k: string]: any;
+  [k: string]: unknown;
 }
 /** what is in front, for the commands that act on it (C.front) */
 interface FrontPlace { track?: number; pattern?: number | null; pad?: number; op?: number; section?: number; notes?: number[] }
@@ -83,7 +84,7 @@ interface CommandHint { command: string; args?: CommandArgs; ask?: string[]; why
 interface CommandTrack { id: number; name: string; slots: number }
 interface CommandAsked { tracks?: CommandTrack[]; front?: Required<FrontPlace>; step?: Op; command: string; args: CommandArgs; ok: boolean; changed: boolean; why?: string; said?: string; back?: boolean }
 /** how a command ended (C.run): no is never without why; try: what would make it possible, or the names nearest to it */
-interface CommandAnswer { ok: boolean; changed: boolean; said?: string; why?: string; try?: [string, CommandArgs][]; gave?: any }
+interface CommandAnswer { ok: boolean; changed: boolean; said?: string; why?: string; try?: [string, CommandArgs][]; gave?: unknown }
 /** the help of the command-graph package (ui/lib/command-graph/index.d.ts has it whole) */
 interface CommandHelp {
   find(text: string, o?: { most?: number }): { id: string; label: string; doc: string; example?: { say: string; args: CommandArgs } }[];
@@ -94,15 +95,15 @@ interface CommandHelp {
   asked: CommandAsked[]; hush(hint: CommandHint): void; clear(): void; close(): void;
 }
 /** what a hand did, once: on what, at which place of it, and the commands that came of it */
-interface HandMotion { hand: string; on: string; at?: any; to?: any; via?: readonly any[]; by?: any; keys?: { shift?: boolean; alt?: boolean; own?: boolean; touch?: boolean } }
+interface HandMotion { hand: string; on: string; at?: unknown; to?: unknown; via?: readonly unknown[]; by?: unknown; keys?: { shift?: boolean; alt?: boolean; own?: boolean; touch?: boolean } }
 interface HandDone extends HandMotion { ok: boolean; travel: number; did: string[]; why?: string }
 interface CommandHand {
-  put(name: string, surface: any): () => void; readonly things: string[]; readonly log: HandDone[]; clear(): void; close(): void;
-  over(on: string, at?: any, keys?: any): HandDone; press(on: string, at?: any, keys?: any): HandDone; twice(on: string, at?: any, keys?: any): HandDone; rest(on: string, at?: any, keys?: any): HandDone;
-  drag(on: string, from: any, to: any, keys?: any, via?: readonly any[]): HandDone; scroll(on: string, by: { x?: number; y?: number }): HandDone; pinch(on: string, by: number, at?: any): HandDone;
-  reach(on: string, at: any, edge?: number): HandDone | null; saw<T>(m: HandMotion & { travel?: number }, f: () => T): T;
+  put(name: string, surface: unknown): () => void; readonly things: string[]; readonly log: HandDone[]; clear(): void; close(): void;
+  over(on: string, at?: unknown, keys?: unknown): HandDone; press(on: string, at?: unknown, keys?: unknown): HandDone; twice(on: string, at?: unknown, keys?: unknown): HandDone; rest(on: string, at?: unknown, keys?: unknown): HandDone;
+  drag(on: string, from: unknown, to: unknown, keys?: unknown, via?: readonly unknown[]): HandDone; scroll(on: string, by: { x?: number; y?: number }): HandDone; pinch(on: string, by: number, at?: unknown): HandDone;
+  reach(on: string, at: unknown, edge?: number): HandDone | null; saw<T>(m: HandMotion & { travel?: number }, f: () => T): T;
   begin(m: HandMotion): { end(more?: Partial<HandMotion> & { travel?: number }): HandDone | null; drop(): void } | null;
-  play(l: readonly HandMotion[]): HandDone[]; friction(l?: readonly HandDone[]): any;
+  play(l: readonly HandMotion[]): HandDone[]; friction(l?: readonly HandDone[]): unknown;
 }
 /** how a command is run (C.exec) */
 interface ExecOpts { confirmed?: boolean; merge?: string | null; at?: FrontPlace | null; label?: string; history?: boolean;
@@ -113,7 +114,7 @@ interface ExecOpts { confirmed?: boolean; merge?: string | null; at?: FrontPlace
   /** C.run asks for the answer whoever listens */
   answer?: boolean }
 /** a need (C.need): a condition a command can name in its requires */
-interface NeedSpec { name: string; test(ctx: CommandCtx, args: CommandArgs): any; says: string }
+interface NeedSpec { name: string; test(ctx: CommandCtx, args: CommandArgs): unknown; says: string }
 /** a command's range for a control (C.range) */
 interface CommandRange { min: number; max: number; def: any; step: number; opts: any[] | undefined }
 
@@ -156,14 +157,14 @@ interface S88CApi {
   placeOf(id: string): string[];
   /** the commands that put a value at a place, best first: [id, args, what must be in front] */
   /** where a command that holds a value puts it in the song now, or null */ markedPath(id: string): Path | null;
-  settersOf(path: Path, value: any): [string, CommandArgs, FrontPlace][];
+  settersOf(path: Path, value: unknown): [string, CommandArgs, FrontPlace][];
   range(id: string, args?: CommandArgs): CommandRange;
   getValue(id: string, args?: CommandArgs): any;
   setValue(c: CommandSpec, ctx: CommandCtx, args: CommandArgs): Op[];
   bind<X extends object = {}>(id: string, args?: CommandArgs, extra?: X): CommandBinding & X;
   buttonOpts(id: string, args?: CommandArgs): Record<string, any>;
   itemOpts(id: string, args?: CommandArgs): Record<string, any>;
-  describe(id: string, args?: CommandArgs, at?: any): ControlDesc;
+  describe(id: string, args?: CommandArgs, at?: FrontPlace | null): ControlDesc;
   kindOf(id: string, args?: CommandArgs): string;
   act(id: string, args?: CommandArgs, value?: any, o?: ExecOpts): any;
   /** say what arguments are, by name: 'scene.prog.k' one command's, 'scene.k' a family's, 'k' any one's */
@@ -176,9 +177,9 @@ interface S88CApi {
   argsIn(id: string, args: Record<string, any>): Record<string, any>;
   argsOut(id: string, args: Record<string, any>): Record<string, any>;
   given(id: string, args: Record<string, any>): { args: Record<string, any>, error?: string };
-  sayArgs(id: string, args: Record<string, any>): string[];
-  outOfReach(id: string, args: Record<string, any>): string;
-  pastRange(id: string, args: Record<string, any>): string;
+  sayArgs(id: string, args: Record<string, unknown>): string[];
+  outOfReach(id: string, args: Record<string, unknown>): string;
+  pastRange(id: string, args: Record<string, unknown>): string;
   argsOf(id: string, args?: CommandArgs, o?: { now?: boolean }): CommandArg[];
   /** a command whole; now: false leaves out its value and whether it can run */
   info(id: string, args?: CommandArgs, o?: { now?: boolean }): CommandInfo;
@@ -188,10 +189,10 @@ interface S88CApi {
   forKey(key: string, page?: string): CommandSpec | null;
   key(e: KeyboardEvent): boolean;
   collisions(): string[];
-  TYPES: Record<string, (v: any) => boolean>;
+  TYPES: Record<string, (v: unknown) => boolean>;
   checkArgs(id: string, args?: CommandArgs): string[];
   argErrors: string[];
-  need(name: string, test: (ctx: CommandCtx, args: CommandArgs) => any, says: string): NeedSpec;
+  need(name: string, test: (ctx: CommandCtx, args: CommandArgs) => unknown, says: string): NeedSpec;
   needList(): NeedSpec[];
   holds(name: string, ctx: CommandCtx, args?: CommandArgs): boolean;
   needsOf(id: string): string[];
@@ -248,7 +249,7 @@ interface S88MenuApi {
   /** a name of the tree in the language of the page */ say(name: string): string;
   /** the message a name has (ui/locales/en/tree.ftl) */ slug(name: string): string;
   /** has the track an instrument with knobs of its own: a rack, a studio, a drum machine */ instrument(at?: Record<string, number>): boolean;
-  whole(): { places: { path: string; name: string; short: string; kids: string[]; list?: string; leaves: any[] }[]; left: string[]; reasons: Record<string, string> };
+  whole(): { places: { path: string; name: string; short: string; kids: string[]; list?: string; leaves: unknown[] }[]; left: string[]; reasons: Record<string, string> };
 }
 declare var S88Menu: S88MenuApi;
 /** what the core asks of the surface that shows it (ui/os/host/host.js) */
@@ -290,8 +291,8 @@ interface CommandBinding {
   set(v: any): any;
   min: number | undefined; max: number | undefined; def: any; step: number | undefined;
   fmt: ((v: any) => string) | null | undefined;
-  opts: any[] | undefined;
-  art?: any;
+  opts: unknown[] | undefined;
+  art?: unknown;
 }
 
 /** the app (window.S88App): the core's shared logic, built up by ui/os/app/*.js and the pages (each group's members in

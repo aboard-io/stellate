@@ -1,8 +1,10 @@
 // SILVERFISH's panel (ui/kit/classic-panel.js): a small silver box, seven silver knobs, and its steps in a dark window.
 // Studied from the bass machine of 1981 (docs/CLASSICS.md).
-(function (root) {
+(function (/** @type {typeof globalThis} */ root) {
 'use strict';
-const SILVER = '#c3c7cc', DARK = '#24272c', KNOB = '#d4d7da', big = (k, x, label, more) => ({ k, x, y: 74, r: 23, model: 'knurl', cap: KNOB, label, w: 88, ...more });
+const SILVER = '#c3c7cc', DARK = '#24272c', KNOB = '#d4d7da';
+/** @param {string} k @param {number} x @param {string} label @param {Record<string, unknown>} [more] */
+const big = (k, x, label, more) => ({ k, x, y: 74, r: 23, model: 'knurl', cap: KNOB, label, w: 88, ...more });
 root.S88Classics.define('silverfish', { face: 'din',
   w: 900, h: 432, ink: 'rgba(24, 26, 31, 0.9)',
   body: P => P.plate(0, 0, 900, 432, SILVER, 'brushed', 3, 'cl-body') + P.plate(690, 28, 184, 92, '#a9adb3', 'brushed', 9, 'cl-inset') + P.plate(16, 136, 868, 280, DARK, 'satin', 5, 'cl-inset'),

@@ -798,14 +798,14 @@ declare var S88Changes: S88ChangesApi;
 interface S88TuningRead { t: Tuning | null; ref?: { n: number; hz: number } | null; name: string; only?: boolean; map?: boolean; error?: undefined; word?: undefined; at?: undefined }
 interface S88TuningLineApi {
   read(text: unknown, o?: { key?: number; now?: any }): S88TuningRead | { error: string; word: string; at: number; t?: undefined; ref?: undefined; name?: undefined; only?: undefined };
-  write(t: any): string;
-  facts(t: any): { n: number; turn: number; even: boolean; step: number; least: number; most: number; whole: boolean; keys: number; octave: number; ratios: boolean; repeat: [number, number] | null };
-  named(name: string): any; likely(name: string): string[]; ratioOf(c: number, off?: number): [number, number] | null;
-  keyPitch(t: any, key: number, n: number): number | null; keyNear(t: any, key: number, note: number): number; moved(song: any, track: any): number;
-  shift(s: any, tr?: any): number; pitchOf(s: any, tr: any, n: number, unrestricted?: boolean): number | null; placeOf(s: any, tr: any, n: number): number | null;
-  reference(s: any, tr?: any): { n: number; hz: number; own: boolean };
+  write(t: Tuning): string;
+  facts(t: Tuning): { n: number; turn: number; even: boolean; step: number; least: number; most: number; whole: boolean; keys: number; octave: number; ratios: boolean; repeat: [number, number] | null };
+  named(name: string): Tuning | null; likely(name: string): string[]; ratioOf(c: number, off?: number): [number, number] | null;
+  keyPitch(t: Tuning, key: number, n: number): number | null; keyNear(t: Tuning, key: number, note: number): number; moved(song: SongData, track?: Track | null): number;
+  shift(s: SongData, tr?: Track | null): number; pitchOf(s: SongData, tr: Track | null | undefined, n: number, unrestricted?: boolean): number | null; placeOf(s: SongData, tr: Track | null | undefined, n: number): number | null;
+  reference(s: SongData, tr?: Track | null): { n: number; hz: number; own: boolean };
   noteOf(hz: number): number; hzOf(n: number): number; noteName(n: number): string; equal(n: number, turn: number): number[];
-  library(): { name: string; t: any; tip?: string; also?: string[] }[];
+  library(): { name: string; t: Tuning | null; tip?: string; also?: string[] }[];
 }
 declare var S88TuningLine: S88TuningLineApi;
 /** octave.js: how the notes of an octave that is not twelve keys lie on them */
@@ -820,8 +820,8 @@ interface S88OctaveOf {
 declare var S88Octave: { chord(c: any, song: any, track?: any): any; of(song: any, track?: any): S88OctaveOf | null; bring(c: any, from: S88OctaveOf | null, to: S88OctaveOf | null): any };
 interface S88ChordHelpApi {
   /** what the chord in a bar does, what often comes next (as the song would hold it), and where the shelf lets you hear it */
-  say(song: any, where: number | { p: number; i: number; turns?: boolean }): { does: string; a: Record<string, any>; next: any[]; thing: string } | null;
-  find(song: any, bar: number): { p: number; i: number } | null;
+  say(song: SongData, where: number | { p: number; i: number; turns?: boolean }): { does: string; a: Record<string, unknown>; next: ChordOffer[]; thing: string } | null;
+  find(song: SongData, bar: number): { p: number; i: number } | null;
 }
 declare var S88ChordHelp: S88ChordHelpApi;
 
@@ -830,22 +830,22 @@ declare var S88ChordHelp: S88ChordHelpApi;
 interface ChordFacts { stay: string[]; moves: { from: string; to: string; by: number }[]; come: string[]; gone: string[]; bass: { from: string; to: string; by: number }; shared: string[]; added: string[]; left: string[] }
 type ChordEffect = 'home' | 'away' | 'tension' | 'surprise' | 'colour';
 /** head and says are messages, a their words; next, a chord that often follows, as the song would hold it */
-interface ChordReason { id: string; kind: string; head: string; says: string; a: Record<string, any>; facts: ChordFacts | null; next: any }
-interface TurnReason { id: string; head: string; says: string; brief: string; a: Record<string, any>; /** what the bass travels into the chord and out of it */ u: number | null; v: number | null; low: number }
-interface ChordTurn { inv: number; on: boolean; turn: string; name: string; chord: any; why: TurnReason; low: number; cost: number; best: boolean }
-interface ChordOffer { chord: any; name: string; why: ChordReason; score: number; /** how often it comes here in the genres, 0 to 1 */ likely: number; turn: ChordTurn | null }
+interface ChordReason { id: string; kind: string; head: string; says: string; a: Record<string, unknown>; facts: ChordFacts | null; next: Chord | null }
+interface TurnReason { id: string; head: string; says: string; brief: string; a: Record<string, unknown>; /** what the bass travels into the chord and out of it */ u: number | null; v: number | null; low: number }
+interface ChordTurn { inv: number; on: boolean; turn: string; name: string; chord: Chord; why: TurnReason; low: number; cost: number; best: boolean }
+interface ChordOffer { chord: Chord; name: string; why: ChordReason; score: number; /** how often it comes here in the genres, 0 to 1 */ likely: number; turn: ChordTurn | null }
 interface S88ChordWhyApi {
-  /** the chords as H.voiced lays them, in half steps whatever the tuning's keys */ voiced(list: any[], key: any): any[];
-  at(list: any[], key: any, i: number, o?: { turns?: boolean }): ChordReason | null;
-  offers(list: any[], key: any, i: number, o?: { turns?: boolean; set?: boolean; most?: number }): ChordOffer[];
-  inversions(list: any[], key: any, i: number, o?: { turns?: boolean }): ChordTurn[];
-  smooth(list: any[], key: any): any[];
-  under(list: any[], key: any, i: number): { how: string; note: string } | null;
-  /** a chord so many semitones over home, as the key writes it */ chord(key: any, over: number, q: string, as?: string): any;
-  name(ch: any, key: any): string;
-  members(ch: any, key: any): { pc: number; name: string; interval: number }[];
+  /** the chords as H.voiced lays them, in half steps whatever the tuning's keys */ voiced(list: ChordLike[], key: KeyScale): number[][];
+  at(list: ChordLike[], key: KeyScale, i: number, o?: { turns?: boolean }): ChordReason | null;
+  offers(list: ChordLike[], key: KeyScale, i: number, o?: { turns?: boolean; set?: boolean; most?: number }): ChordOffer[];
+  inversions(list: ChordLike[], key: KeyScale, i: number, o?: { turns?: boolean }): ChordTurn[];
+  smooth(list: ChordLike[], key: KeyScale): Chord[];
+  under(list: ChordLike[], key: KeyScale, i: number): { how: string; note: string } | null;
+  /** a chord so many semitones over home, as the key writes it */ chord(key: KeyScale, over: number, q: string, as?: string): Chord;
+  name(ch: ChordLike, key: KeyScale): string;
+  members(ch: ChordLike, key: KeyScale): { pc: number; name: string; interval: number }[];
   pairs(a: number[], b: number[]): { stay: number[]; moves: [number, number][]; gone: number[]; come: number[] };
-  facts(list: any[], key: any, a: number, b: number): ChordFacts;
+  facts(list: ChordLike[], key: KeyScale, a: number, b: number): ChordFacts;
   KINDS: string[];
 }
 declare var S88ChordWhy: S88ChordWhyApi;
@@ -861,11 +861,11 @@ interface WorldThing {
 interface WorldHit { s: number; n: number; v: number; o: number; word?: string }
 type WorldWords = (id: string, text: string) => string;
 interface S88WorldApi {
-  follow(subjects: { lessons: { id: string }[] }[], progress: Record<string, any>): { id: string; action: string } | null;
+  follow(subjects: { lessons: { id: string }[] }[], progress: Record<string, { at?: number; finished?: boolean }>): { id: string; action: string } | null;
   matches(x: WorldThing, text: string): boolean;
   regionWords(region: string, say: WorldWords): string;
   recordWords(x: WorldThing, say: WorldWords): WorldThing;
-  lessonWords(id: string, room: any, say: WorldWords): any;
+  lessonWords<T extends { lesson?: Record<string, unknown>[] }>(id: string, room: T, say: WorldWords): T;
   valid(x: any): boolean;
   inSong(song: Song, id?: string): WorldThing | null;
   records(song: Song, kind?: string): WorldThing[];
@@ -883,11 +883,11 @@ interface S88WorldApi {
   };
   pulsesOf(text?: string): string[][]; steps(r: WorldThing): number; rows(r: WorldThing): string[]; hits(r: WorldThing): WorldHit[]; lengths(r: WorldThing): number[] | null; line(r: WorldThing, row: string): number[];
   marks(r: WorldThing): { step: number; pulse: number; len: number; sign: string }[]; meter(r: WorldThing): any; fit(r: WorldThing, m?: { step?: number, turned?: number } | null): WorldThing; bpm(r: WorldThing): number;
-  keys(x: WorldThing): number[]; fits(x: WorldThing): boolean; tuning(x: WorldThing): any; nearest(x: WorldThing, scales: Record<string, number[]>): string; degree(x: WorldThing, d: number): number; degreeOf(x: WorldThing, semis: number): number;
+  keys(x: Partial<WorldThing>): number[]; fits(x: Partial<WorldThing>): boolean; tuning(x: Partial<WorldThing>): Tuning | null; nearest(x: WorldThing, scales: Record<string, number[]>): string; degree(x: WorldThing, d: number): number; degreeOf(x: WorldThing, semis: number): number;
   say(x: WorldThing, semis: number): { degree: number; in: boolean; up: boolean; down: boolean; rest: boolean; king: boolean; name: string; off: number };
   phrase(x: WorldThing, root?: number): { s: number; n: number; l: number; v: number }[];
-  now(song: any): { rhythm: WorldThing | null; scale: WorldThing | null; tuning: WorldThing | null };
-  why(song: Song): { id: string; a: Record<string, any>; thing?: string }[];
+  now(song: Song): { rhythm: WorldThing | null; scale: WorldThing | null; tuning: WorldThing | null };
+  why(song: Song): { id: string; a: Record<string, unknown>; thing?: string }[];
   trackOf(song: Song): number; trackName(r: WorldThing): string;
 }
 declare var S88World: S88WorldApi;
@@ -900,8 +900,8 @@ declare var S88Ending: { long(o: EndingAt): number; next(w: EndingWait | null, o
 interface S88ScaleRead { steps: number[]; name: string; period?: number; key?: number; id?: string; error?: undefined; word?: undefined }
 interface S88KnownScale { name: string; group: string; steps: number[]; id?: string }
 declare var S88Scale: {
-  read(text: string, song?: any): S88ScaleRead | { error: string; word: string; steps?: undefined; name?: undefined; key?: undefined; id?: undefined; period?: undefined };
-  name(scale: string, song?: any): string; called(steps: number[]): string; kept(steps: number[]): string;
+  read(text: string, song?: SongData | null): S88ScaleRead | { error: string; word: string; steps?: undefined; name?: undefined; key?: undefined; id?: undefined; period?: undefined };
+  name(scale: string, song?: SongData | null): string; called(steps: number[]): string; kept(steps: number[]): string;
   groups(): { id: string; list: S88KnownScale[] }[]; all(): S88KnownScale[];
 };
 
@@ -979,7 +979,7 @@ interface S88MicroApi {
   NATIVES: [string, number][]; PORTED?: Record<string, MicroProg>; NATIVE_FACES?: Record<string, { name: string; knobs: string[]; defaults: number[]; about: string; spl: string }>; OWN?: Record<string, MicroProg>; OWN_KINDS?: Record<string, string>; NVEC: number; NLANE: number; nativeCost(name: string): number;
   verify(p: Partial<MicroProg>, capacity?: number): { ok: boolean; cost: number; error: string; latency?: number };
   /** (spec 69) a program's declared delay, read as the engine reads it, and counted in samples at a rate */
-  lateOf(p: any): { k: number; lo: number; hi: number; bad: boolean }; lateSamples(p: any, knobs: number[] | null, sr: number): number; LATE_MS: number;
+  lateOf(p: Partial<MicroProg> | null | undefined): { k: number; lo: number; hi: number; bad: boolean }; lateSamples(p: Partial<MicroProg> | null | undefined, knobs: number[] | null, sr: number): number; LATE_MS: number;
   instructionRows(p: Partial<MicroProg>): { address: string; op: string; args: string[]; nested: boolean; sources: number[] }[];
   listing(p: Partial<MicroProg>): string[];
   AUX_OUTS: number; auxPairs(g: any): any[]; auxWide(g: any): boolean;
@@ -1018,9 +1018,9 @@ interface S88MicroFrameApi {
   sincos2pi(k: number, n: number): [number, number];
   makeFft(n: number): { n: number; run(re: Float64Array, im: Float64Array, inverse: boolean): void };
   makeConvolver(ir: Float32Array[], channels: number, sizes: number[], until: number[]): { tick(x: number[], y: number[]): void; reset(): void; setDecay(perSample: number): void; length: number };
-  verifyFrames(p: any): string;
-  frameCost(p: any, code: any[][], at: number): { cost?: number; error?: string };
-  frameLatency(p: any, code: any[][]): number;
+  verifyFrames(p: Partial<MicroProg>): string;
+  frameCost(p: Partial<MicroProg>, code: (string | number)[][], at: number): { cost?: number; error?: string };
+  frameLatency(p: Partial<MicroProg>, code: (string | number)[][]): number;
   makeFrames(p: any, code: any[][], sr: number, impulse?: (name: string) => ({ data: ArrayLike<number>; rate: number } | null | undefined)): any;
   reset(fm: any): void; chunk(fm: any): void;
   run(fm: any, at: number, op: string, di: number, ai: number, bi: number, imm: number, B: Float64Array[], K: Float64Array, m: number): void;
@@ -1075,7 +1075,7 @@ interface S88RackCubeApi {
   vary(g: MicroGraph, k: number, amount: number, reach: (n: MicroNode, param: string) => { lo: number; hi: number; log?: boolean } | null, rnd?: () => number): void;
   flat(g: MicroGraph, k: number): MicroGraph; differs(g: MicroGraph): { knobs: number; cords: number };
   /** what design.cube says, checked */
-  read(g: MicroGraph, v: any): boolean;
+  read(g: MicroGraph, v: unknown): boolean;
   path(corners: number[], sync: number): SoundPath;
 }
 declare var S88RackCube: S88RackCubeApi;
@@ -1207,22 +1207,22 @@ interface S88ZipApi {
 declare var S88Zip: S88ZipApi;
 
 interface S88ScoreApi {
-  GM: any[];
+  GM: { name?: string; [k: string]: unknown }[];
   guess(name: string): number;
-  linkHands(parts: any[], midi?: boolean): void;
-  programOf(tr: any): number;
+  linkHands(parts: ScorePart[], midi?: boolean): void;
+  programOf(tr: Track): number;
   soundOf(p: number, light?: boolean): string;
   drumName(k: number): string;
-  drumKeys(tr: any): number[];
-  kitFor(keys: number[], pad: any, set?: number): { kit: any[]; at: Map<number, number>; joined: number[][] };
+  drumKeys(tr: Track): number[];
+  kitFor(keys: number[], pad: (k: number) => Patch, set?: number): { kit: Patch[]; at: Map<number, number>; joined: number[][] };
   keyOf(fifths: number, minor: boolean, mode?: string): { key: number; scale: string };
   fifthsOf(key: number, scale: string): number;
   minorish(scale: string): boolean;
-  findKey(parts: any[]): { key: number; scale: string };
-  resolveRepeats(writtenBars: number, repeats?: any[], jumps?: any[]): { playOrder: number[]; writtenBars: number; barToPlayed: number[][]; playedToBar: number[] };
-  syncRepeats(song: any, o?: { writtenBars?: number; repeats?: any[]; jumps?: any[]; sources?: number[]; nextScore?: SongScoreMeta }): { ok: boolean; why?: string; ops?: Op[]; playMap?: any };
-  toSong(score: ScoreDoc, o: { patches: any[]; kits: any[]; into?: any }): { song: any; report: any };
-  fromSong(song: any, o?: { from?: number; to?: number; grown?: any; preserveRepeats?: boolean }): ScoreDoc;
+  findKey(parts: ScorePart[]): { key: number; scale: string };
+  resolveRepeats(writtenBars: number, repeats?: SongScoreMeta['repeats'], jumps?: SongScoreMeta['jumps']): { playOrder: number[]; writtenBars: number; barToPlayed: number[][]; playedToBar: number[] };
+  syncRepeats(song: Song, o?: { writtenBars?: number; repeats?: SongScoreMeta['repeats']; jumps?: SongScoreMeta['jumps']; sources?: number[]; nextScore?: SongScoreMeta }): { ok: boolean; why?: string; ops?: Op[]; playMap?: SongScoreMeta['playMap'] };
+  toSong(score: ScoreDoc, o: { patches: BandPatchPreset[]; kits: BandKitPreset[]; into?: Song | null }): { song: Song; report: Record<string, unknown> };
+  fromSong(song: Song, o?: { from?: number; to?: number; grown?: Record<string, unknown>; preserveRepeats?: boolean }): ScoreDoc;
   [k: string]: any;
 }
 declare var S88Score: S88ScoreApi;
@@ -1233,13 +1233,13 @@ interface S88MusicXmlApi {
   is(b: Uint8Array): boolean;
   open(b: Uint8Array, name?: string, opt?: { maxBytes?: number; structured?: boolean }): Promise<ScoreDoc>;
   read(text: string, name?: string, opt?: { structured?: boolean }): ScoreDoc;
-  write(score: ScoreDoc, opt?: any): { text: string; left: string[] };
-  writeMxlSync(score: ScoreDoc, opt?: any): Uint8Array;
-  writeMxl(score: ScoreDoc, opt?: any): Promise<Uint8Array>;
+  write(score: ScoreDoc, opt?: Record<string, unknown>): { text: string; left: string[] };
+  writeMxlSync(score: ScoreDoc, opt?: Record<string, unknown>): Uint8Array;
+  writeMxl(score: ScoreDoc, opt?: Record<string, unknown>): Promise<Uint8Array>;
   spell(n: number, fifths: number, minor: boolean): { step: 'C'|'D'|'E'|'F'|'G'|'A'|'B'; alter: number; octave: number };
-  toGrid(notes: any[], barStarts: number[], endTicks: number, told?: any): any;
-  voices(notes: any[], told?: any): any[][];
-  lengths(grid: any, a: number, z: number, sounding: boolean, opts: any): any[];
+  toGrid(notes: ScoreEvent[], barStarts: number[], endTicks: number, told?: Record<string, unknown>): unknown;
+  voices(notes: ScoreEvent[], told?: Record<string, unknown>): ScoreEvent[][];
+  lengths(grid: unknown, a: number, z: number, sounding: boolean, opts: Record<string, unknown>): unknown[];
   [k: string]: any;
 }
 declare var S88MusicXml: S88MusicXmlApi;
@@ -1272,18 +1272,18 @@ declare var S88ScoreWindow: S88ScoreWindowApi;
 interface S88PhraseVaryApi {
   KINDS: { id: string; label: string; group: string; tip: string }[];
   list(): { id: string; label: string; group: string; tip: string }[];
-  apply(notes: any[], opts?: any): { notes: any[]; span: number; kind: string; label: string };
-  vary(notes: any[], opts?: any): any[];
-  collisionSafe(notes: any[]): any[];
-  packTime(t: number, base?: any): any;
+  apply(notes: Note[], opts?: Record<string, unknown>): { notes: Note[]; span: number; kind: string; label: string };
+  vary(notes: Note[], opts?: Record<string, unknown>): Note[];
+  collisionSafe(notes: Note[]): Note[];
+  packTime(t: number, base?: number): number;
 }
 declare var S88PhraseVary: S88PhraseVaryApi;
 interface S88NotationApi {
-  getSelection(): { track: number; tracks: number[]; fromBar: number; toBar: number; fromStep: number; toStep: number; notes: any[] };
-  setSelection(s: any): any;
+  getSelection(): { track: number; tracks: number[]; fromBar: number; toBar: number; fromStep: number; toStep: number; notes: Note[] };
+  setSelection(s: Record<string, unknown>): unknown;
   clearSelection(): void;
   varyCatalog(): { id: string; label: string; group: string; tip: string }[];
-  writtenBarCount(s: any): number;
+  writtenBarCount(s: SongData): number;
 }
 declare var S88Notation: S88NotationApi;
 declare var S88NoteFiles: { is(file: File): boolean; open(g: any, file: File): Promise<void> };
@@ -1316,8 +1316,8 @@ interface StudyAction { source:string;cmd:string;args:CommandArgs }
 interface S88SplApi {
   /** a library's text, once a script that names it has been run */ source(name:string):string|null;
   callValue(R: any, line: number, f: any, args: any[]): any;
-  literalText(v:any,ind?:number):string;
-  lossScript(d:{title:string;about:string;panel:any[]}):string;
+  literalText(v:unknown,ind?:number):string;
+  lossScript(d:{title:string;about:string;panel:Record<string, unknown>[]}):string;
   transitionScript(d:{name:string;about?:string;steps:{op:string;parts:number}[]}):string;
   controlNumber(c:FaceControl,t:number):number;
   knobUnits(unit:string):string[];
@@ -1339,11 +1339,11 @@ interface S88SplApi {
   ir(src: string): { ok: boolean; prog?: any[]; defs?: Record<string, any>; uses?: string[]; error?: string; line?: number };
   /** an expression of the IR in the numeric subset, the part a microcode back end can take */
   numeric(e: any): boolean;
-  show(x: any): string;
+  show(x: unknown): string;
   /** a kind for each character, for the editor's colours: 0 the rest, 1 keyword, 2 number, 3 string, 4 comment, 5 command, 6 function, 7 block word */
   paint(src: string): Uint8Array;
   run(src: string | SplProgram, host: SplHost, sess?: SplSession): Promise<SplResult>;
-  /** a value of its own, all the way down */ copy(x: any): any;
+  /** a value of its own, all the way down */ copy<T>(x: T): T;
   /** who judges an EXPECT */ judge(j: SplJudge): void;
   given(test: SplTest, known?: Record<string, any>): SplGiven | null;
   /** THE CONSOLE's: lines run one at a time, each keeping what the ones before it made */
@@ -1394,9 +1394,9 @@ declare var S88SplTest: S88SplTestApi;
 /** SPL laid out: one way to indent and space it (ui/os/core/spl-fmt.js) */
 declare var S88SplFmt: { format(src: string): string };
 /** what is wrong or left over in a script, said without running it (ui/os/core/spl-lint.js) */
-declare var S88SplLint: { lint(src: string, host: any): { line: number, rule: string, bad: boolean, text: string }[] };
+declare var S88SplLint: { lint(src: string, host: SplHost): { line: number, rule: string, bad: boolean, text: string }[] };
 /** an effect's program compiled to WebAssembly (ui/os/core/micro-wasm.js) */
-declare var S88MicroWasm: { canCompile(prog: any): boolean; emit(prog: any, o?: { srate?: number, simd?: boolean }): Uint8Array; compile(prog: any, o?: { srate?: number, simd?: boolean }): any; SUPPORTED_OPS: string[] };
+declare var S88MicroWasm: { canCompile(prog: Partial<MicroProg>): boolean; emit(prog: Partial<MicroProg>, o?: { srate?: number, simd?: boolean }): Uint8Array; compile(prog: Partial<MicroProg>, o?: { srate?: number, simd?: boolean }): unknown; SUPPORTED_OPS: string[] };
 /** a picture program as a GPU shader (ui/os/video/pix-shader.js) */
 declare var S88PixShader: Record<string, any>;
 /** an MP4's tables (ui/os/video/mp4.js) */
@@ -1415,9 +1415,27 @@ declare var S88GenreSpl: S88GenreSplApi;
 /** the preset library's index (ui/library.js, docs/PRESET-LIBRARY.md) */
 declare var S88Alike: { [k: string]: any };
 /** drawers.js: the genres, sounds, kits and operators, their names at once and the rest of one when it is asked for */
+interface DrawerMap {
+  genres: BandGenre;
+  studies: BandStudy;
+  patches: BandPatchPreset;
+  kits: BandKitPreset;
+}
 interface Drawers {
-  NAMES: string[]; list(name: string): any[]; about(name: string): any; whole<T>(entry: T): T; also<T, U>(entry: T, more: U): T & U; is(entry: unknown): boolean;
-  labels(name: string): Promise<any[]>; ready(name: string): Promise<any[]>; inflate(src: Uint8Array, size: number): Uint8Array;
+  NAMES: string[];
+  list<K extends keyof DrawerMap>(name: K): DrawerMap[K][];
+  list(name: string): unknown[];
+  about(name: 'genres'): { scales: string[]; [k: string]: unknown };
+  about(name: string): Record<string, unknown>;
+  whole<T>(entry: T): T;
+  also<T, U>(entry: T, more: U): T & U;
+  is(entry: unknown): boolean;
+  labels(name: 'genres'): Promise<GenreRow[]>;
+  labels<K extends keyof DrawerMap>(name: K): Promise<DrawerMap[K][]>;
+  labels(name: string): Promise<unknown[]>;
+  ready<K extends keyof DrawerMap>(name: K): Promise<DrawerMap[K][]>;
+  ready(name: string): Promise<unknown[]>;
+  inflate(src: Uint8Array, size: number): Uint8Array;
   open(): { packets: number; entries: number; bytes: Record<string, number> };
 }
 declare var S88Drawers: Drawers;
@@ -1448,7 +1466,7 @@ interface PictureData {
   /** harmonics: the note that went in, in Hz, and its level in dB; db is each of its harmonics as it came out */ base: number; came: number;
   /** transfer: 65 points, out (y) against in (x), -1 to 1; or, scale 'db' (an effect that remembers level), 31 points of the level out against the level in, in dB from -60 */ x: number[]; y: number[]; scale?: 'db';
   /** cycle: the gain over one period, 128 points, and each side's; flat: no movement found */ gain: number[]; flat: boolean;
-  /** cycle: each side's gain over the period (number[]); field: each side's level (a number) */ left: any; right: any;
+  /** cycle: each side's gain over the period (number[]); field: each side's level (a number) */ left: number | number[]; right: number | number[];
   /** field: the left and right levels (as numbers), the pan (-1 to 1) and the width (0 the sides alike, 0.5 unrelated, 1 opposite) */ pan: number; width: number;
 }
 /** an effect's settings and all a face says of them, from its SPL (S88Effect.sheet): the one list */
@@ -1470,7 +1488,7 @@ interface PathSpot { x: number; y: number; w: number; h: number }
 interface PathLayout { h: number; wires: { from: number; to: number; back: boolean; points: [number, number][] }[]; boxes: (PathBox & PathSpot)[]; groups: (PathGroup & PathSpot)[] }
 interface S88PathApi { graph(read: S88EffectRead): PathGraph; layout(g: PathGraph, width: number, most?: number): PathLayout }
 interface S88EffectRead { tree: { body: any[]; defs: Record<string, any>; at: number[]; fast: Record<number, number> }; owns: boolean; parts: any[]; registers:{used:number,capacity:number}; sourceLines:number[]; knobLines:number[]; knobUses:number[][]; face: EffectFace; name: string; about: string; prog: MicroProg; knobs: string[]; lines: [string, number][]; states: [string, number][]; main: string[]; defs: string[] }
-interface S88EffectApi { /** the effect compiler's clean-up of its code: constants, copies, what a sample need not work out again, what nothing reads */ ssaOptimize(pre: (string|number)[][], preLines: number[], body: (string|number)[][], bodyLines: number[], post: (string|number)[][], olds: Set<number>, moved: {r:number,value:any}[]): { before: number, after: number, folded: number, propagated: number, lifted: number, eliminated: number }; /** what finds a library an effect USEs */ setLibResolver(fn: ((name: string) => string | null) | null): void; signatures:Record<string,string[]>; panelControl(a:CommandArgs,count:number,program?:{kind?:string,px?:number[][]}|null):FaceControl|null; validControl(c: FaceControl): boolean; FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string): S88EffectRead; sheet(prog: { spl?: string } | null | undefined): EffectSheet | null; DRAWN: PictureKind[]; FAMILIES: string[]; LIVE: string[]; from(src: string, alone?:boolean, opts?: { lib?: (name: string) => string | null }): S88EffectRead;
+interface S88EffectApi { /** the effect compiler's clean-up of its code: constants, copies, what a sample need not work out again, what nothing reads */ ssaOptimize(pre: (string|number)[][], preLines: number[], body: (string|number)[][], bodyLines: number[], post: (string|number)[][], olds: Set<number>, moved: {r:number,value:unknown}[]): { before: number, after: number, folded: number, propagated: number, lifted: number, eliminated: number }; /** what finds a library an effect USEs */ setLibResolver(fn: ((name: string) => string | null) | null): void; signatures:Record<string,string[]>; panelControl(a:CommandArgs,count:number,program?:{kind?:string,px?:number[][]}|null):FaceControl|null; validControl(c: FaceControl): boolean; FNS: Record<string, [number, number]>; READS: Record<string, number>; read(name: string, lines: { line: number, text: string }[], at: number, text?: string): S88EffectRead; sheet(prog: { spl?: string } | null | undefined): EffectSheet | null; DRAWN: PictureKind[]; FAMILIES: string[]; LIVE: string[]; from(src: string, alone?:boolean, opts?: { lib?: (name: string) => string | null }): S88EffectRead;
   reference(r: S88EffectRead, inL: ArrayLike<number>, inR: ArrayLike<number>, o?: { knobs?: number[], sr?: number, bpm?: number, pos?: number, note?: number, gate?: number, vel?: number, side?: ArrayLike<number> }): string;
   /** the effect's own program run offline on its picture's test signal (docs/PICTURES.md); cached by the knobs */
   probe(r: S88EffectRead | MicroProg, knobs: ArrayLike<number> | null | undefined, kind: PictureKind, o?: { bpm?: number, sr?: number, beats?: number, period?: number, draft?: boolean, peek?: boolean, mix?: number }): PictureData;

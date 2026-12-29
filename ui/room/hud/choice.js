@@ -8,14 +8,24 @@
 (function (root) {
 'use strict';
 
+/**
+ * @param {number} v
+ * @param {number} lo
+ * @param {number} hi
+ */
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
+/** @type {HudColor} */
 const KEY_UP = [0.46, 0.44, 0.39];       // calibrated warm studio ivory (~#e5decd, >= 9:1 with #141518 in every light)
+/** @type {HudColor} */
 const KEY_DOWN = [0.0018, 0.0020, 0.0028]; // matte obsidian charcoal face (rough=1, coat=0 -> zero lamp glare, >= 8.5:1 even at peak glare!)
+/** @type {HudColor} */
 const KEY_HOVER = [0.54, 0.52, 0.46];    // calibrated warm hover ivory (~#eee7d7)
 const KEY_UP_MAT = 'ivorySubstitute';
 const KEY_DOWN_MAT = 'paper';            // zero-gloss matte finish so phone lamp glare never washes chosen keys to grey
+/** @type {HudColor} */
 const BLUE_MARK = [0.10, 0.34, 0.78];
+/** @type {HudColor} */
 const ORANGE_ON = [1.0, 0.62, 0.14];     // warm studio amber indicator bar on chosen keys
 const WELL_DARK = [0.010, 0.011, 0.014];
 const BRASS = [0.84, 0.64, 0.30];
@@ -25,7 +35,10 @@ const MIN_KEY_W = 44;
 const MIN_KEY_H = 44;
 const GAP = 4;
 
-/** Minimum key width in px so no mark's label is ever truncated. */
+/**
+ * Minimum key width in px so no mark's label is ever truncated.
+ * @param {readonly HudMark[] | null | undefined} marks
+ */
 function minWidthFor(marks) {
   if (!Array.isArray(marks) || !marks.length) return MIN_KEY_W;
   const L = root.S88HudLabel;
@@ -38,7 +51,12 @@ function minWidthFor(marks) {
   return need;
 }
 
-/** Compute row-wrapped sub-rects for a choice control's marks inside `rect`. */
+/**
+ * Compute row-wrapped sub-rects for a choice control's marks inside `rect`.
+ * @param {HudChoiceRect} rect
+ * @param {readonly HudMark[]} marks
+ * @returns {HudChoiceKeyRect[]}
+ */
 function keyRects(rect, marks) {
   const n = marks.length;
   if (!n) return [];
@@ -63,16 +81,19 @@ function keyRects(rect, marks) {
   const cols = Math.min(n, maxPerRow);
   const rows = Math.ceil(n / cols);
   const keyH = Math.max(MIN_KEY_H, (innerH - (rows - 1) * GAP) / rows);
+  /** @type {HudChoiceKeyRect[]} */
   const out = [];
   for (let i = 0; i < n; ++i) {
+    const mk = marks[i];
+    if (!mk) continue;
     const r = Math.floor(i / cols);
     const c = i % cols;
     const rowCols = r === rows - 1 ? n - r * cols : cols;
     const rw = (rect.w - (rowCols - 1) * GAP) / rowCols;
     out.push({
       index: i,
-      value: marks[i][0],
-      label: marks[i][1],
+      value: mk[0],
+      label: mk[1],
       x: rect.x + c * (rw + GAP),
       y: innerY + r * (keyH + GAP),
       w: rw,
@@ -82,7 +103,13 @@ function keyRects(rect, marks) {
   return out;
 }
 
-/** Height required in pixels for `marksOrCount` choice keys or lever at width `w`. */
+/**
+ * Height required in pixels for `marksOrCount` choice keys or lever at width `w`.
+ * @param {readonly HudMark[] | number | null | undefined} marksOrCount
+ * @param {number} w
+ * @param {number} [labelH]
+ * @param {boolean} [lever]
+ */
 function heightFor(marksOrCount, w, labelH = 18, lever = false) {
   const isArr = Array.isArray(marksOrCount);
   const n = isArr ? marksOrCount.length : Number(marksOrCount) || 0;
@@ -95,7 +122,13 @@ function heightFor(marksOrCount, w, labelH = 18, lever = false) {
   return labelH + rows * MIN_KEY_H + (rows - 1) * GAP;
 }
 
-/** Find the index of the key/stop under local point (u, v), or -1. */
+/**
+ * Find the index of the key/stop under local point (u, v), or -1.
+ * @param {HudChoiceRect} rect
+ * @param {readonly HudMark[]} marks
+ * @param {number} u
+ * @param {number} v
+ */
 function hit(rect, marks, u, v) {
   for (const k of keyRects(rect, marks)) {
     if (u >= k.x && u <= k.x + k.w && v >= k.y && v <= k.y + k.h) return k.index;
@@ -103,30 +136,48 @@ function hit(rect, marks, u, v) {
   return -1;
 }
 
-/** Continuous value (0..100) while dragging a 4-position mechanical lever. */
+/**
+ * Continuous value (0..100) while dragging a 4-position mechanical lever.
+ * @param {HudChoiceRect} rect
+ * @param {readonly HudMark[] | null | undefined} marks
+ * @param {number} u
+ */
 function leverValueFrom(rect, marks, u) {
   if (!marks || marks.length < 2) return 0;
   const keys = keyRects(rect, marks);
-  const left = keys[0].x + keys[0].w * 0.5;
-  const right = keys[keys.length - 1].x + keys[keys.length - 1].w * 0.5;
+  const firstKey = keys[0], lastKey = keys[keys.length - 1];
+  const firstMark = marks[0], lastMark = marks[marks.length - 1];
+  if (!firstKey || !lastKey || !firstMark || !lastMark) return 0;
+  const left = firstKey.x + firstKey.w * 0.5;
+  const right = lastKey.x + lastKey.w * 0.5;
   const f = clamp((u - left) / Math.max(1, right - left), 0, 1);
-  const lo = marks[0][0], hi = marks[marks.length - 1][0];
+  const lo = firstMark[0], hi = lastMark[0];
   return Math.round((lo + f * (hi - lo)) * 10) / 10;
 }
 
-/** Return the numeric value for mark at `index`. */
+/**
+ * Return the numeric value for mark at `index`.
+ * @param {readonly HudMark[]} marks
+ * @param {number} index
+ */
 function valueFor(marks, index) {
   if (!marks.length) return 0;
   const i = Math.max(0, Math.min(marks.length - 1, index | 0));
-  return marks[i][0];
+  return marks[i]?.[0] ?? 0;
 }
 
-/** Index of the mark nearest to `value` (or -1 when `value < 0` for action choice rows). */
+/**
+ * Index of the mark nearest to `value` (or -1 when `value < 0` for action choice rows).
+ * @param {readonly HudMark[]} marks
+ * @param {number | null | undefined} value
+ */
 function activeIndex(marks, value) {
   if (value == null || value < 0) return -1;
   let best = 0, dist = Infinity;
   for (let i = 0; i < marks.length; ++i) {
-    const d = Math.abs(marks[i][0] - value);
+    const mk = marks[i];
+    if (!mk) continue;
+    const d = Math.abs(mk[0] - value);
     if (d < dist) { dist = d; best = i; }
   }
   return best;
@@ -135,16 +186,28 @@ function activeIndex(marks, value) {
 /** Z height of the front face of an unpressed key, so caption overlay sits cleanly in front. */
 const KEY_FRONT_Z = 0.44;
 
-/** Emit 3D recessed well & push-keys, OR a 4-position slotted broadcast lever. */
+/**
+ * Emit 3D recessed well & push-keys, OR a 4-position slotted broadcast lever.
+ * @param {HudEmitFn} emit
+ * @param {HudChoiceRect} rect
+ * @param {readonly HudMark[]} marks
+ * @param {number} plateW
+ * @param {number} plateH
+ * @param {number} scale
+ * @param {HudChoiceEmitOpts} opts
+ */
 function emit3d(emit, rect, marks, plateW, plateH, scale, opts) {
   const keys = keyRects(rect, marks);
   const cur = activeIndex(marks, opts.value);
   const headH = rect.labelH ?? 18;
 
   if (rect.lever && marks.length >= 2) {
-    const leftPx = keys[0].x + keys[0].w * 0.5;
-    const rightPx = keys[keys.length - 1].x + keys[keys.length - 1].w * 0.5;
-    const lo = marks[0][0], hi = marks[marks.length - 1][0];
+    const firstKey = keys[0], lastKey = keys[keys.length - 1];
+    const firstMark = marks[0], lastMark = marks[marks.length - 1];
+    if (!firstKey || !lastKey || !firstMark || !lastMark) return;
+    const leftPx = firstKey.x + firstKey.w * 0.5;
+    const rightPx = lastKey.x + lastKey.w * 0.5;
+    const lo = firstMark[0], hi = lastMark[0];
     const frac = clamp((opts.value - lo) / Math.max(1e-6, hi - lo), 0, 1);
     const trackCx = ((leftPx + rightPx) * 0.5 - plateW * 0.5) * scale;
     const trackCy = (plateH * 0.5 - (rect.y + headH + 17)) * scale;
@@ -227,7 +290,13 @@ function emit3d(emit, rect, marks, plateW, plateH, scale, opts) {
   }
 }
 
-/** Paint the control heading (and lever stop labels) on the aluminium plate face. */
+/**
+ * Paint the control heading (and lever stop labels) on the aluminium plate face.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {HudChoiceRect} rect
+ * @param {HudPalette} pal
+ * @param {HudChoiceLabelOpts} opts
+ */
 function paintLabel(ctx, rect, pal, opts) {
   const L = root.S88HudLabel;
   const headH = rect.labelH ?? 18;
@@ -251,7 +320,14 @@ function paintLabel(ctx, rect, pal, opts) {
   }
 }
 
-/** Paint crisp key captions onto the front transparent overlay quad (drawn IN FRONT of 3D keys). */
+/**
+ * Paint crisp key captions onto the front transparent overlay quad (drawn IN FRONT of 3D keys).
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {HudChoiceRect} rect
+ * @param {readonly HudMark[]} marks
+ * @param {HudPalette} pal
+ * @param {HudChoiceKeyCapOpts} opts
+ */
 function paintKeyCaps(ctx, rect, marks, pal, opts) {
   if (rect.lever) return; // Lever stop labels live cleanly on the plate beneath the gate.
   const L = root.S88HudLabel;

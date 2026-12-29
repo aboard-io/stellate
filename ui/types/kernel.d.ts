@@ -31,7 +31,7 @@ interface SubPanel { input?: number[]; src: string; controls: { key: string; val
 interface SubLifeData { rule: string; seed?: number; fill?: number; cells?: number[]; wrap?: number; end?: 'AGAIN' | 'NEW' | 'HOLD'; every?: number; step?: number; keys?: 'SCALE' | 'FIVE' | 'ALL'; most?: number; join?: number; v?: number; flat?: number; fresh?: number }
 /** ui/os/music/automata.js: a picture's cells and how loud each is, the run of a rule, and the rules there are */
 interface LifeFrame { cells: Uint8Array; loud: Uint8Array }
-interface LifeRun { rule: any; rows: number; cols: number; frame(g: number): LifeFrame; length(g?: number): number }
+interface LifeRun { rule: unknown; rows: number; cols: number; frame(g: number): LifeFrame; length(g?: number): number }
 interface LifeRule { family: string; name: string; rule: string; about: string; from: string; fill: number }
 interface S88AutomataApi {
   begin(o: { rule: string; rows: number; cols: number; wrap?: number; seed?: number; fill?: number; cells?: number[] | null; end?: string }): LifeRun;
@@ -45,12 +45,12 @@ interface S88AutomataApi {
 interface LifeGrid { keys: number[]; rows: number; cols: number; step: number }
 type LifeSettings = Required<Omit<SubLifeData, 'cells'>> & { cells?: number[] };
 interface S88SubLifeApi {
-  DEFAULTS: { [k: string]: any }; ENDS: string[]; KEYS: string[];
+  DEFAULTS: Record<string, unknown>; ENDS: string[]; KEYS: string[];
   of(u: Partial<Sub>): LifeSettings; ruleOf(t: string): string | null; isShape(t: string): boolean;
-  grid(s: any, drum: boolean, u: any, tr?: Track): LifeGrid; run(s: any, drum: boolean, u: any, tr?: Track): { l: LifeSettings; g: LifeGrid; run: LifeRun };
-  asked(s: any, drum: boolean, u: any, a: { [k: string]: any }, tr?: Track): { [k: string]: any }; change(l: any, by: { [k: string]: any }): SubLifeData | null;
-  pictureAt(u: any, plays: number): number; notesOf(s: any, drum: boolean, u: any, g: number, tr?: Track): Note[];
-  cellsFrom(s: any, drum: boolean, u: any, notes: any[], joined: boolean, tr?: Track): number[]; rebase(s: any, drum: boolean, u: any, to: any, tr?: Track): SubLifeData | undefined;
+  grid(s: SongData, drum: boolean, u: Sub, tr?: Track): LifeGrid; run(s: SongData, drum: boolean, u: Sub, tr?: Track): { l: LifeSettings; g: LifeGrid; run: LifeRun };
+  asked(s: SongData, drum: boolean, u: Sub, a: Record<string, unknown>, tr?: Track): Record<string, unknown>; change(l: Partial<SubLifeData> | null | undefined, by: Record<string, unknown>): SubLifeData | null;
+  pictureAt(u: Sub, plays: number): number; notesOf(s: SongData, drum: boolean, u: Sub, g: number, tr?: Track): Note[];
+  cellsFrom(s: SongData, drum: boolean, u: Sub, notes: Note[], joined: boolean, tr?: Track): number[]; rebase(s: SongData, drum: boolean, u: Sub, to: Partial<Sub>, tr?: Track): SubLifeData | undefined;
 }
 /** ui/os/doc/sub-types.js: the types of SUB, one entry each (its header says what an entry has) */
 interface SubTypeDef { id: SubTypeId; name: string; tip: string; own?: boolean; dock?: string; over?: string; field?: 'life'; schema?(b: any): any; enter?(x: any): Op[]; leave?(x: any): Op[]; notes?(s: any, drum: boolean, u: any, plays: number, tr?: Track): any[] }
@@ -125,7 +125,7 @@ interface SongLimits { tracks?: number; voices?: number; operators?: number; slo
 interface LimitField { key: string; name: string; lo: number; hi: number; unit: string; tip: string }
 interface LimitPreset { name: string; about: string; limits: SongLimits }
 /** ui/os/doc/limits.js: window.S88Limits */
-interface S88LimitsApi { FIELDS: LimitField[]; PRESETS: LimitPreset[]; CONVERTERS: string[]; of(s?: any): SongLimits; presetOf(s?: any): string; text(key: string, s?: any): string; set(s: any, key: string, v: any): Op[]; preset(s: any, name: string): Op[] }
+interface S88LimitsApi { FIELDS: LimitField[]; PRESETS: LimitPreset[]; CONVERTERS: string[]; of(s?: SongData | null): SongLimits; presetOf(s?: SongData | null): string; text(key: string, s?: SongData | null): string; set(s: SongData, key: string, v: unknown): Op[]; preset(s: SongData, name: string): Op[] }
 /** the master section (song.mix: every field optional; M.MIX_DEFAULTS has what a song leaves out) */
 interface SongMix {
   consoleDrive?: number; consoleOn?: number; gain?: number; monoBass?: number; monoHz?: number; width?: number; comp?: number; glue?: number; tape?: number; limiter?: number; ceiling?: number; bits?: number;
@@ -138,7 +138,7 @@ interface SongData {
   v?: number; name?: string; note?: string; id?: string; bpm?: number; swing?: number; swingDiv?: number; key?: number; scale?: string; tuning?: any; ref?: { n: number; hz: number } | null;
   master?: number; tracks: Track[]; tempo?: { bar: number; bpm: number; to?: string }[]; swell?: number; play?: ScorePlay | null; meter?: { num: number; den: number; groups?: number[]; unmetered?: number; cycleName?: string; step?: number; turned?: number } | null;
   theory?: {
-    rhythm: string; scale: string; tuning: string; guide?: string; example?: string; own?: WorldThing[];
+    rhythm?: string; scale?: string; tuning?: string; guide?: string; example?: string; own?: WorldThing[];
   } | null;
   scenes: Scene[]; sections: Section[]; curScene?: number;
   prog?: { text?: string; bars?: number }; progs?: Prog[]; perform?: any; seed?: number; micro?: MicroProg[];
@@ -148,7 +148,7 @@ interface SongData {
 /** KEY ZONES (section 59): keys lo..hi on channel ch (0 any), struck vlo..vhi, to track t moved tr; pedal: the sustain pedal reaches it */
 interface KeyZone { t: number; lo: number; hi: number; ch?: number; tr?: number; vlo?: number; vhi?: number; pedal?: number; thru?: number }
 interface SongLoop { firstMedia?:number; latestMedia?:number; passCount?:number; passPhase?:number; k: number; media: number; steps: number; at?: number; level?: number; fade?: number; track?: number; stop?: number }
-interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: any; automation?: {id?: string; on?: number | boolean; target: { track?:number; module?:string; param:string }}[]; io?: any; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
+interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: Record<string, unknown> | null; tapeTable?: { media?: number; [k: string]: unknown } | null; automation?: {id?: string; name?: string; on?: number | boolean; target: { track?:number; module?:string; param:string }}[]; io?: Record<string, unknown>; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
 
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {
@@ -162,11 +162,11 @@ interface S88OpsApi {
   follow(was: any, its: any, now: any, there?: (path: Path) => Path | null): any;
   applyAll<D>(doc: D, ops: Op[]): D;
   invertAll(doc: any, ops: Op[]): Op[];
-  equal(a: any, b: any): boolean;
-  diff(a: any, b: any, path?: Path, out?: Op[]): Op[];
-  set(path: Path, value: any): Op;
-  splice(path: Path, at: number, n: number, items?: any[]): Op;
-  insert(path: Path, at: number, ...items: any[]): Op;
+  equal(a: unknown, b: unknown): boolean;
+  diff(a: unknown, b: unknown, path?: Path, out?: Op[]): Op[];
+  set(path: Path, value: unknown): Op;
+  splice(path: Path, at: number, n: number, items?: unknown[]): Op;
+  insert(path: Path, at: number, ...items: unknown[]): Op;
   remove(path: Path, at: number, n?: number): Op;
   move(path: Path, at: number, n: number, to: number): Op;
   describe(op: Op): string;
@@ -179,13 +179,13 @@ interface RawSong { tracks?: any[]; scenes?: any[]; sections?: any[]; band?: any
 interface SceneMeasure { n: number; fill: number; drums: boolean }
 /** ui/os/doc/names.js: window.S88Names. Its songs are raw: the migration hands it songs not yet checked. */
 interface S88NamesApi {
-  measure(song: RawSong, sc: any): SceneMeasure;
+  measure(song: RawSong, sc: Scene | Record<string, unknown>): SceneMeasure;
   peakWord(song: RawSong): string;
-  roles(song: RawSong, extra?: string[]): { sec: string[]; secs: any[]; alone: string[] };
+  roles(song: RawSong, extra?: string[]): { sec: string[]; secs: { scene: string; [k: string]: unknown }[]; alone: string[] };
   sceneNames(song: RawSong, ids: string[]): string[];
   nameFor(song: RawSong, pats: number[], at?: number, bars?: number): string;
-  generic(name: any): boolean;
-  copyName(song: RawSong, name: any): string;
+  generic(name: unknown): boolean;
+  copyName(song: RawSong, name: unknown): string;
 }
 
 /** ui/os/doc/fold.js: window.S88Fold */
@@ -220,7 +220,7 @@ interface S88DocApi {
   history: HistoryEntry[]; future: HistoryEntry[]; errors: string[];
   listeners: ((why: string, applied: Op[], recorded: Op[], more?: DocNews) => void)[];
   log: { label?: string; ops: Op[]; source: string }[] | null;
-  load(song: any, o?: { undoable?: boolean; label?: string; keepHistory?: boolean; source?: 'remote' }): boolean;
+  load(song: SongData | RawSong | string, o?: { undoable?: boolean; label?: string; keepHistory?: boolean; source?: 'remote' }): boolean;
   ensure(): void;
   dispatch(ops: Op[], o?: DispatchOpts): boolean;
   seal(): void;
@@ -266,7 +266,7 @@ interface S88DocApi {
   noted: WeakSet<Op>;
   clearHistory(): void;
   fromEngine(ops: Op[], label?: string): boolean;
-  engineSong(song: any, label?: string, take?: number): boolean;
+  engineSong(song: SongData | RawSong | string, label?: string, take?: number): boolean;
   /** is M.song the song the store left there? */
   knows(): boolean;
 }
@@ -292,7 +292,7 @@ interface S88EditsApi {
   livePads(tr: Track | undefined): number;
   scenePads(sc: Scene | undefined, t: number): number;
   // tracks
-  addTrack(s: Song, o?: Record<string, any>): Op[];
+  addTrack(s: Song, o?: Record<string, unknown>): Op[];
   removeTrack(s: Song, i: number): Op[];
   duplicateTrack(s: Song, i: number): Op[];
   /** PLAYS INTO: the track whose instrument t plays (-1 its own), the tracks that play into t, why t cannot play into to, and the change */
@@ -306,9 +306,9 @@ interface S88EditsApi {
   editSound(s: Song, t: number, p: number): Op[];
   removeSound(s: Song, t: number, p: number): Op[];
   // patterns
-  pattern3(q: any): Pattern;
+  pattern3(q: Omit<Pattern, 'mangles' | 'lanes'> & { mangles?: Mangle[]; lanes?: Lane[]; lane?: unknown }): Pattern;
   newPattern(name: string, len: number): Pattern;
-  freshId(s: Song): number; ownPattern(s: Song, q: any): any;
+  freshId(s: Song): number; ownPattern<P extends Pattern>(s: Song, q: P): P;
   PATTERNS_MAX: number;
   nextPatternName(tr:Track): string;
   addPattern(s: Song, t: number, name: string, len: number): Op[];
@@ -316,8 +316,8 @@ interface S88EditsApi {
   deletePattern(s: Song, t: number, p: number): Op[];
   resizePattern(tr: Track, t: number, p: number, len: number): Op[];
   setPatternLength(s: Song, t: number, p: number, len: number): Op[];
-  musics(pat: Pattern): { at: Path; q: any }[];
-  anew(pat: any): any;
+  musics(pat: Pattern): { at: Path; q: Pattern | ClipMusic }[];
+  anew<P extends Partial<Pattern>>(pat: P): Omit<P, 'spans' | 'srcs'>;
   sameMangles(was: Song | null, is: Song): Op[] | null;
   /** what puts the notes NOW right, where one lies over another at its pitch and an edit of WAS made it so */
   overlaps(was: Note[], now: Note[], mode: number): { cut: [number, number][]; gone: number[]; words: [number, number][] };
@@ -385,7 +385,7 @@ interface S88EditsApi {
   dissolveSub(s: Song, t: number, p: number, k: number, plays?: number): Op[];
   subType(u: Sub): SubTypeId;
   setSubType(s: Song, t: number, p: number, k: number, id: string): Op[];
-  setLife(s: Song, t: number, p: number, k: number, by: { [key: string]: any }): Op[];
+  setLife(s: Song, t: number, p: number, k: number, by: Record<string, unknown>): Op[];
   playsBefore(s: Song, t: number, sec: number): number;
   subRect(u: SubRect): SubRect;
   sameRect(a: SubRect, b: SubRect): boolean;
@@ -405,12 +405,12 @@ interface S88EditsApi {
 }
 
 /** a node of the song's schema (schema.js): what a value is, its range and its default; any may be null when nullable */
-interface SchemaBase { def?: any; nullable?: boolean; bool?: boolean }
+interface SchemaBase { def?: unknown; nullable?: boolean; bool?: boolean }
 interface NumNode extends SchemaBase { t: 'int' | 'num'; min: number; max: number }
 interface StrNode extends SchemaBase { t: 'str'; max: number }
-interface EnumNode extends SchemaBase { t: 'enum'; list: any[] }
+interface EnumNode extends SchemaBase { t: 'enum'; list: unknown[] }
 /** a name of a list, or anything else that ok() says is one: a chord's kind, a scale */
-interface KindNode extends SchemaBase { t: 'kind'; list: any[]; ok(v: any): boolean }
+interface KindNode extends SchemaBase { t: 'kind'; list: unknown[]; ok(v: unknown): boolean }
 interface ObjNode extends SchemaBase { t: 'obj'; fields: Record<string, SchemaNode>; req?: string[]; open?: boolean; /** what each entry of an open one is, whatever its name */ each?: SchemaNode }
 interface ArrNode extends SchemaBase { t: 'arr'; item: SchemaNode; min: number; max: number }
 interface AnyNode extends SchemaBase { t: 'any' }
@@ -418,22 +418,22 @@ interface OrNode extends SchemaBase { t: 'or'; alts: SchemaNode[] }
 type SchemaNode = NumNode | StrNode | EnumNode | KindNode | ObjNode | ArrNode | AnyNode | OrNode;
 /** ui/os/doc/schema.js: window.S88Schema. The nodes by name (S.song, S.track, S.note ...) and what reads them. */
 interface S88SchemaApi {
-  inputError(s: any): string;
+  inputError(s: RawSong | (SongData & { labs?: unknown }) | null | undefined): string;
   song: SchemaNode; VERSION: number;
   at(path: Path, node?: SchemaNode): SchemaNode | null;
-  def(n: SchemaNode): any;
+  def(n: SchemaNode): unknown;
   check(n: SchemaNode, v: any, path?: Path, errs?: string[]): string[];
-  invariants(s: any, errs?: string[]): string[];
+  invariants(s: SongData | RawSong, errs?: string[]): string[];
   /** the same, of a song that nobody writes in: only what is new in it is looked at */
-  holds(s: any): string[];
-  validate(song: any): string[];
-  checkOp(doc: any, op: Op): string[];
-  migrate(input: any): Song;
+  holds(s: SongData | RawSong): string[];
+  validate(song: SongData | RawSong): string[];
+  checkOp(doc: SongData, op: Op): string[];
+  migrate(input: unknown): Song;
   /** Visit the live insert chains with paths suitable for document edits. */
   forEachInsertChain(song: Song, visit: (path: Path, inserts: Insert[]) => void): void;
-  migrateRaw(input: any): any;
-  fold(s: any): any;
-  fillInPlace(s: any): any;
+  migrateRaw(input: unknown): RawSong;
+  fold<T extends RawSong | null | undefined>(s: T): T;
+  fillInPlace(s: RawSong): RawSong;
   [k: string]: any;
 }
 
@@ -449,11 +449,11 @@ declare var S88Edits: S88EditsApi;
 interface S88PieceApi {
   findChords(s: Song, pickup?: number): Chord[];
   withChords(s: Song, chords: Chord[]): { scenes: Scene[]; progs: Prog[]; prog: { text: string; bars: number } };
-  metre(s: any): { num: number; den: number; bar: number; beat: number; one: number }; unit(s: any): number; bars(s: any): number; long(s: any): number;
-  hands(s: any, front?: number): { right: number; left: number }; notes(s: any, t: number, a: number, b: number): any[];
-  put(s: any, parts: { t: number; notes: any[] }[], a: number, b: number): { ops: Op[]; why?: string };
-  span(s: any, text?: string | number): { a: number; b: number; from: number; to: number; why?: string };
-  draft(s: any): { s: any; ops: Op[]; add(ops: Op[]): void };
+  metre(s: SongData): { num: number; den: number; bar: number; beat: number; one: number }; unit(s: SongData): number; bars(s: SongData): number; long(s: SongData): number;
+  hands(s: SongData, front?: number): { right: number; left: number }; notes(s: SongData, t: number, a: number, b: number): (Note & { l: number })[];
+  put(s: SongData, parts: { t: number; notes: Note[] }[], a: number, b: number): { ops: Op[]; why?: string };
+  span(s: SongData, text?: string | number): { a: number; b: number; from: number; to: number; why?: string };
+  draft(s: Song): { s: Song; ops: Op[]; add(ops: Op[]): void };
 }
 declare var S88Piece: S88PieceApi;
 /** the command-graph package as a plain script (tools/atlas-vendor.mjs) */

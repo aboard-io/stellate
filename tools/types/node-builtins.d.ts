@@ -1,0 +1,284 @@
+// Minimal, strict Node.js built-in module declarations for tools/ and tests/.
+// Avoids requiring @types/node while keeping zero `any` under the full strict standard.
+
+declare namespace NodeJS {
+  interface ErrnoException extends Error {
+    errno?: number;
+    code?: string;
+    path?: string;
+    syscall?: string;
+  }
+  interface ReadableStream {
+    on(event: 'data', listener: (chunk: Uint8Array | string) => void): this;
+    on(event: 'end' | 'close', listener: () => void): this;
+    on(event: 'error', listener: (err: Error) => void): this;
+    pipe<T>(dest: T): T;
+  }
+  interface WritableStream {
+    write(chunk: string | Uint8Array): boolean;
+  }
+  interface Process {
+    readonly argv: string[];
+    readonly execPath: string;
+    readonly env: Readonly<Record<string, string | undefined>>;
+    readonly versions: Readonly<Record<string, string | undefined>>;
+    readonly stdout: WritableStream;
+    readonly stderr: WritableStream;
+    exitCode?: number | string | null | undefined;
+    cwd(): string;
+    exit(code?: number): never;
+  }
+}
+
+declare const process: NodeJS.Process;
+declare function setImmediate(callback: (...args: unknown[]) => void, ...args: unknown[]): unknown;
+interface ImportMeta {
+  readonly dirname: string;
+  readonly filename: string;
+}
+
+interface Buffer extends Uint8Array {
+  toString(encoding?: string, start?: number, end?: number): string;
+  write(str: string, offset?: number, encoding?: string): number;
+  writeUInt32LE(value: number, offset?: number): number;
+  writeUInt16LE(value: number, offset?: number): number;
+  writeInt16LE(value: number, offset?: number): number;
+}
+declare const Buffer: {
+  from(input: string | ArrayLike<number> | ArrayBufferView | ArrayBuffer, encoding?: string): Buffer;
+  alloc(size: number, fill?: number | string): Buffer;
+  byteLength(str: string | ArrayBufferView | ArrayBuffer, encoding?: string): number;
+  isBuffer(obj: unknown): obj is Buffer;
+  concat(list: readonly Uint8Array[], totalLength?: number): Buffer;
+};
+
+declare module 'node:fs' {
+  export interface Dirent {
+    readonly name: string;
+    isDirectory(): boolean;
+    isFile(): boolean;
+    isSymbolicLink(): boolean;
+  }
+  export interface Stats {
+    readonly size: number;
+    readonly mtimeMs: number;
+    isDirectory(): boolean;
+    isFile(): boolean;
+  }
+  export type PathLike = string | URL;
+  export function existsSync(p: PathLike): boolean;
+  export function statSync(p: PathLike): Stats;
+  export function readFileSync(p: PathLike, encoding: 'utf8' | 'utf-8'): string;
+  export function readFileSync(p: PathLike): Buffer;
+  export function writeFileSync(p: PathLike, data: string | Uint8Array, encoding?: string): void;
+  export function mkdirSync(p: PathLike, opts?: { recursive?: boolean }): string | undefined;
+  export function mkdtempSync(prefix: string): string;
+  export function rmSync(p: PathLike, opts?: { recursive?: boolean; force?: boolean }): void;
+  export function copyFileSync(src: PathLike, dest: PathLike): void;
+  export function symlinkSync(target: PathLike, path: PathLike, type?: string): void;
+  export function readdirSync(p: PathLike, opts: { withFileTypes: true; recursive?: boolean }): Dirent[];
+  export function readdirSync(p: PathLike, opts?: { withFileTypes?: false; recursive?: boolean }): string[];
+  export function createReadStream(p: PathLike): NodeJS.ReadableStream;
+  const fsDefault: {
+    existsSync: typeof existsSync;
+    statSync: typeof statSync;
+    readFileSync: typeof readFileSync;
+    writeFileSync: typeof writeFileSync;
+    mkdirSync: typeof mkdirSync;
+    mkdtempSync: typeof mkdtempSync;
+    rmSync: typeof rmSync;
+    copyFileSync: typeof copyFileSync;
+    symlinkSync: typeof symlinkSync;
+    readdirSync: typeof readdirSync;
+    createReadStream: typeof createReadStream;
+  };
+  export default fsDefault;
+}
+
+declare module 'node:fs/promises' {
+  import type { Dirent, PathLike, Stats } from 'node:fs';
+  export function readFile(p: PathLike, encoding: 'utf8' | 'utf-8'): Promise<string>;
+  export function readFile(p: PathLike): Promise<Buffer>;
+  export function writeFile(p: PathLike, data: string | Uint8Array): Promise<void>;
+  export function mkdir(p: PathLike, opts?: { recursive?: boolean }): Promise<string | undefined>;
+  export function rm(p: PathLike, opts?: { recursive?: boolean; force?: boolean }): Promise<void>;
+  export function stat(p: PathLike): Promise<Stats>;
+  export function readdir(p: PathLike, opts: { withFileTypes: true }): Promise<Dirent[]>;
+  export function readdir(p: PathLike, opts?: { withFileTypes?: false }): Promise<string[]>;
+}
+
+declare module 'node:path' {
+  export const sep: string;
+  export function resolve(...paths: string[]): string;
+  export function join(...paths: string[]): string;
+  export function normalize(p: string): string;
+  export function dirname(p: string): string;
+  export function basename(p: string, suffix?: string): string;
+  export function extname(p: string): string;
+  export function relative(from: string, to: string): string;
+  export function isAbsolute(p: string): boolean;
+  export function parse(p: string): { root: string; dir: string; base: string; ext: string; name: string };
+  const pathDefault: {
+    sep: typeof sep;
+    resolve: typeof resolve;
+    join: typeof join;
+    normalize: typeof normalize;
+    dirname: typeof dirname;
+    basename: typeof basename;
+    extname: typeof extname;
+    relative: typeof relative;
+    isAbsolute: typeof isAbsolute;
+    parse: typeof parse;
+  };
+  export default pathDefault;
+}
+
+declare module 'node:os' {
+  export function tmpdir(): string;
+  export function cpus(): readonly { model: string; speed: number }[];
+  const osDefault: { tmpdir: typeof tmpdir; cpus: typeof cpus };
+  export default osDefault;
+}
+
+declare module 'node:url' {
+  export function fileURLToPath(url: string | URL): string;
+  export function pathToFileURL(p: string): URL;
+}
+
+declare module 'node:module' {
+  export function createRequire(filename: string | URL): {
+    (id: string): unknown;
+    resolve(id: string): string;
+  };
+}
+
+declare module 'node:child_process' {
+  export interface SpawnSyncOptions {
+    cwd?: string;
+    encoding?: 'utf8' | 'utf-8';
+    maxBuffer?: number;
+    stdio?: string | readonly string[];
+  }
+  export interface SpawnSyncResult {
+    status: number | null;
+    stdout: string;
+    stderr: string;
+    error?: Error;
+  }
+  export interface ChildProcess {
+    readonly stdout: NodeJS.ReadableStream;
+    readonly stderr: NodeJS.ReadableStream;
+    on(event: 'error', listener: (err: Error) => void): this;
+    on(event: 'close', listener: (code: number | null) => void): this;
+  }
+  export function spawn(
+    command: string,
+    args?: readonly string[],
+    opts?: { cwd?: string; stdio?: string | readonly string[] }
+  ): ChildProcess;
+  export function spawnSync(command: string, args?: readonly string[], opts?: SpawnSyncOptions): SpawnSyncResult;
+  export function execFile(
+    command: string,
+    args?: readonly string[],
+    opts?: SpawnSyncOptions | ((err: Error | null, stdout: string, stderr: string) => void),
+    cb?: (err: Error | null, stdout: string, stderr: string) => void
+  ): ChildProcess;
+  export function execFileSync(command: string, args?: readonly string[], opts?: SpawnSyncOptions): string;
+  export function execSync(command: string, opts?: SpawnSyncOptions): string;
+}
+
+declare module 'node:zlib' {
+  export function deflateRawSync(buf: Uint8Array | string): Buffer;
+  export function inflateRawSync(buf: Uint8Array): Buffer;
+  export function gzipSync(buf: Uint8Array | string): Buffer;
+  export function gunzipSync(buf: Uint8Array): Buffer;
+  export function deflateSync(buf: Uint8Array | string): Buffer;
+  export function inflateSync(buf: Uint8Array): Buffer;
+}
+
+declare module 'node:vm' {
+  export interface Context extends Record<string, unknown> {}
+  export function createContext(sandbox?: Record<string, unknown>): Context;
+  export function runInContext(code: string, context: Context, opts?: { filename?: string } | string): unknown;
+  export function runInNewContext(code: string, sandbox?: Record<string, unknown>, opts?: { filename?: string } | string): unknown;
+  export class Script {
+    constructor(code: string, opts?: { filename?: string });
+    runInContext(context: Context): unknown;
+    runInNewContext(sandbox?: Record<string, unknown>): unknown;
+  }
+}
+
+declare module 'node:http' {
+  export interface IncomingMessage extends NodeJS.ReadableStream {
+    readonly url?: string;
+    readonly method?: string;
+    readonly headers: Record<string, string | string[] | undefined>;
+  }
+  export interface ServerResponse {
+    statusCode: number;
+    setHeader(name: string, value: string | number | readonly string[]): void;
+    writeHead(statusCode: number, headers?: Record<string, string | number>): this;
+    write(chunk: string | Uint8Array): boolean;
+    end(data?: string | Uint8Array): this;
+  }
+  export interface Server {
+    listen(port?: number, host?: string, cb?: () => void): this;
+    address(): { port: number; address: string; family: string } | string | null;
+    close(cb?: () => void): this;
+  }
+  export function createServer(handler?: (req: IncomingMessage, res: ServerResponse) => void): Server;
+}
+
+declare module 'node:crypto' {
+  export interface Hash {
+    update(data: string | Uint8Array): this;
+    digest(encoding: 'hex' | 'base64'): string;
+    digest(): Buffer;
+  }
+  export function createHash(algorithm: string): Hash;
+  export function randomBytes(size: number): Buffer;
+}
+
+declare module 'node:stream' {
+  export class Readable {}
+  export class Writable {}
+  export class PassThrough {}
+}
+
+declare module 'node:util' {
+  export function promisify<T extends (...args: never[]) => unknown>(fn: T): (...args: unknown[]) => Promise<unknown>;
+  export function inspect(obj: unknown, opts?: Record<string, unknown>): string;
+}
+
+declare module 'node:assert' {
+  export * from 'node:assert/strict';
+  import assertDefault from 'node:assert/strict';
+  export default assertDefault;
+}
+
+declare module 'node:assert/strict' {
+  export function ok(value: unknown, message?: string | Error): asserts value;
+  export function equal<T>(actual: unknown, expected: T, message?: string | Error): asserts actual is T;
+  export function notEqual(actual: unknown, expected: unknown, message?: string | Error): void;
+  export function deepEqual<T>(actual: unknown, expected: T, message?: string | Error): asserts actual is T;
+  export function match(str: string, regexp: RegExp, message?: string | Error): void;
+  export type ErrorMatcher = RegExp | (abstract new (...args: never[]) => Error) | Record<string, unknown> | ((err: unknown) => boolean);
+  export function throws(fn: () => unknown, error?: ErrorMatcher, message?: string): void;
+  export function rejects(fn: Promise<unknown> | (() => Promise<unknown>), error?: ErrorMatcher, message?: string): Promise<void>;
+  export function fail(message?: string | Error): never;
+  const assertDefault: {
+    ok: typeof ok;
+    equal: typeof equal;
+    notEqual: typeof notEqual;
+    deepEqual: typeof deepEqual;
+    match: typeof match;
+    throws: typeof throws;
+    rejects: typeof rejects;
+    fail: typeof fail;
+  };
+  export default assertDefault;
+}
+
+declare module 'node:test' {
+  export default function test(name: string, fn: () => void | Promise<void>): void;
+}

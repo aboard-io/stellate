@@ -1,6 +1,7 @@
-import { readJson } from './shared/assets.mjs';
 // Stellate 88 SDK Umbrella — Layered Export Surface (MIT)
-// Re-exports every Kit as a collision-free namespace plus manifest metadata.
+// Re-exports every Kit as a collision-free namespace plus manifest metadata and typed errors.
+import { readJson } from './shared/assets.mjs';
+import { KitError, KitTypeError, KitRangeError, KitSyntaxError, isKitError } from './shared/errors.mjs';
 import * as LocaleKit from './locale-kit/index.mjs';
 import * as CommandKit from './command-kit/index.mjs';
 import * as MusicKit from './music-kit/index.mjs';
@@ -37,9 +38,15 @@ export {
   StudioKit,
   DocKit,
   VerifyKit,
+  KitError,
+  KitTypeError,
+  KitRangeError,
+  KitSyntaxError,
+  isKitError,
 };
 
-export const KIT_IDS = Object.freeze([
+/** @type {readonly ['locale-kit', 'command-kit', 'music-kit', 'song-kit', 'audio-kit', 'spl-kit', 'instrument-kit', 'model-kit', 'effect-kit', 'mod-kit', 'video-kit', 'atlas-kit', 'control-kit', 'room-kit', 'studio-kit', 'doc-kit', 'verify-kit']} */
+export const KIT_IDS = Object.freeze(/** @type {const} */ ([
   'locale-kit',
   'command-kit',
   'music-kit',
@@ -57,12 +64,16 @@ export const KIT_IDS = Object.freeze([
   'studio-kit',
   'doc-kit',
   'verify-kit',
-]);
+]));
 
 /** URL pointing to `kits/manifest.json`. */
 export const manifestUrl = new URL('./manifest.json', import.meta.url);
 
-/** Load `kits/manifest.json` in Node or browser environments. */
-export function loadManifest() {
-  return readJson(manifestUrl);
+/**
+ * Load `kits/manifest.json` in Node or browser environments. Returns a fresh parsed copy.
+ * @returns {Promise<import('./index.d.ts').SdkManifest>}
+ */
+export async function loadManifest() {
+  const data = await readJson(manifestUrl);
+  return /** @type {import('./index.d.ts').SdkManifest} */ (data);
 }

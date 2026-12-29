@@ -5,21 +5,35 @@ export type AudioBankName = 'samples' | 'tables' | 'gm';
 
 /** Stereo measurements. Levels use linear amplitude and dBFS. Silence is −Infinity dBFS. */
 export interface AudioMetrics {
-  frames: number;
-  peak: number;
-  peakDb: number;
-  rms: number;
-  rmsDb: number;
-  dcOffset: number;
-  clipped: boolean;
-  hasNaN: boolean;
+  readonly frames: number;
+  readonly peak: number;
+  readonly peakDb: number;
+  readonly rms: number;
+  readonly rmsDb: number;
+  readonly dcOffset: number;
+  readonly clipped: boolean;
+  readonly hasNaN: boolean;
 }
 
 /** Stereo samples with one value per frame for each channel. */
 export interface RenderedAudio {
-  left: Float32Array;
-  right: Float32Array;
-  metrics: AudioMetrics;
+  readonly left: Float32Array;
+  readonly right: Float32Array;
+  readonly metrics: AudioMetrics;
+}
+
+/** Engine status snapshot returned by AudioHost.status(). */
+export interface AudioHostStatus {
+  readonly transport?: {
+    readonly playing: boolean;
+    readonly bar?: number;
+    readonly step?: number;
+    readonly bpm?: number;
+    readonly mode?: string;
+  };
+  readonly cpu?: number;
+  readonly peakL?: number;
+  readonly peakR?: number;
 }
 
 /** A playback driver. Sample rate is in Hz, block size and MIDI offsets are in frames. Offline methods depend on the driver. */
@@ -28,49 +42,83 @@ export interface AudioHost {
   readonly sampleRate: number;
   readonly blockSize: number;
   readonly banksLoaded?: readonly AudioBankName[];
-  call(cmd: string, ...args: unknown[]): Promise<unknown>;
-  callSync?(cmd: string, ...args: unknown[]): unknown;
-  status?(tape?: boolean | number): Record<string, unknown>;
+  call(cmd: string, ...args: readonly unknown[]): Promise<unknown>;
+  callSync?(cmd: string, ...args: readonly unknown[]): unknown;
+  status?(tape?: boolean | number): AudioHostStatus;
   start(): Promise<void>;
   stop(): Promise<void>;
   sendMidi(status: number, d1?: number, d2?: number, offset?: number): void;
-  renderBlock?(frames?: number): { left: Float32Array; right: Float32Array };
+  renderBlock?(frames?: number): { readonly left: Float32Array; readonly right: Float32Array };
   renderBlocks?(count: number, frames?: number): RenderedAudio;
   subscribeStatus(fn: (status: unknown) => void): () => void;
   subscribeTaps(fn: (bytes: Uint8Array, len: number) => void): () => void;
   dispose(): void;
 }
 
-/** Measure paired frames up to the shorter channel. Non-finite pairs set hasNaN and are excluded from averages. */
+/** Options for createNodeHeadlessHost. */
+export interface NodeHeadlessHostOptions {
+  readonly engineDir?: string;
+  readonly sampleRate?: number;
+  readonly blockSize?: number;
+  readonly loadBanks?: boolean | readonly AudioBankName[];
+}
+
+/** Node headless AudioHost with guaranteed offline rendering and status inspection. */
+export interface NodeHeadlessAudioHost extends AudioHost {
+  readonly kind: 'node-headless';
+  readonly banksLoaded: readonly AudioBankName[];
+  callSync(cmd: string, ...args: readonly unknown[]): unknown;
+  status(tape?: boolean | number): AudioHostStatus;
+  renderBlock(frames?: number): { readonly left: Float32Array; readonly right: Float32Array };
+  renderBlocks(count: number, frames?: number): RenderedAudio;
+}
+
+/** Measure paired frames up to the shorter channel (returns a fresh metrics object). Non-finite pairs set hasNaN and are excluded from averages. */
 export declare function analyzeBuffer(left: Float32Array, right: Float32Array): AudioMetrics;
 /** Load the WASM engine in Node. Set loadBanks to true for samples and tables, or list banks explicitly to include gm. */
-export declare function createNodeHeadlessHost(opts?: {
-  engineDir?: string;
-  sampleRate?: number;
-  blockSize?: number;
-  loadBanks?: boolean | AudioBankName[];
-}): Promise<AudioHost & Required<Pick<AudioHost, 'renderBlock' | 'renderBlocks' | 'callSync' | 'status' | 'banksLoaded'>>>;
+export declare function createNodeHeadlessHost(opts?: NodeHeadlessHostOptions): Promise<NodeHeadlessAudioHost>;
 
 /** The browser backend owns audio playback. Status listener cleanup is delegated to the adapter. */
 export interface BrowserBackend {
-  call(cmd: string, ...args: unknown[]): unknown;
+  call(cmd: string, ...args: readonly unknown[]): unknown;
   start?(): unknown;
   midi?(status: number, data1: number, data2: number): void;
   addEventListener?(name: 's88status', listener: (status: unknown) => void): void;
   removeEventListener?(name: 's88status', listener: (status: unknown) => void): void;
 }
 
-/** Adapt an existing web worklet or JUCE bridge. This host does not render offline. */
-export declare function createBrowserHost(
-  backend: BrowserBackend,
-  opts?: { kind?: AudioHostKind; sampleRate?: number; blockSize?: number }
-): AudioHost;
+/** Options for createBrowserHost. */
+export interface BrowserHostOptions {
+  readonly kind?: AudioHostKind;
+  readonly sampleRate?: number;
+  readonly blockSize?: number;
+}
+
+/** Adapt an existing web worklet or native plug-in bridge. This host does not render offline. */
+export declare function createBrowserHost(backend: BrowserBackend, opts?: BrowserHostOptions): AudioHost;
+
+/** One recorded call on a mock AudioHost. */
+export interface MockCallRecord {
+  readonly cmd: string;
+  readonly args: readonly unknown[];
+}
+
+/** Command handler map for createMockHost. */
+export type MockHostHandlers = Readonly<Record<string, (...args: readonly unknown[]) => unknown>>;
+
+/** Options for createMockHost. */
+export interface MockHostOptions {
+  readonly sampleRate?: number;
+  readonly blockSize?: number;
+}
+
+/** Mock AudioHost with defensive log snapshot and deterministic 440 Hz tone when running. */
+export interface MockAudioHost extends AudioHost {
+  readonly kind: 'mock';
+  /** Defensive copy of the recorded call log. */
+  readonly log: readonly MockCallRecord[];
+  renderBlocks(count: number, frames?: number): RenderedAudio;
+}
 
 /** Record calls in memory. Running the mock produces a 440 Hz test tone. */
-export declare function createMockHost(
-  handlers?: Record<string, (...args: any[]) => unknown>,
-  opts?: { sampleRate?: number; blockSize?: number }
-): AudioHost & {
-  readonly log: Array<{ cmd: string; args: unknown[] }>;
-  renderBlocks(count: number, frames?: number): RenderedAudio;
-};
+export declare function createMockHost(handlers?: MockHostHandlers, opts?: MockHostOptions): MockAudioHost;

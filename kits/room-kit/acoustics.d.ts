@@ -1,3 +1,6 @@
+/** Acoustic room wall finish key. */
+export type RoomMaterialName = 'CURTAIN' | 'WOOD' | 'PLASTER' | 'STONE' | 'FELT' | 'GLASS';
+
 /** An acoustic finish and its visual appearance. */
 export interface RoomMaterialSpec {
   readonly back: number;
@@ -7,30 +10,65 @@ export interface RoomMaterialSpec {
   readonly absorption: number;
 }
 
-/** Available wall treatments, keyed by uppercase name. */
-export declare const ROOM_MATERIALS: Readonly<Record<'CURTAIN' | 'WOOD' | 'PLASTER' | 'STONE' | 'FELT' | 'GLASS', RoomMaterialSpec>>;
-/** Supported template dimensions in metres. */
-export declare const ROOM_LIMITS: Readonly<{
-  minWidth: number; maxWidth: number;
-  minDepth: number; maxDepth: number;
-  minHeight: number; maxHeight: number;
-}>;
-/** Estimate decay time in seconds using the Sabine equation for a rectangular room. */
-export declare function estimateRt60(room: { width?: number; depth?: number; height?: number; material?: string }): number;
-/** Apply Barron’s model. Distance r is in metres, db and wet are decibels, pan spans −100 to 100. An explicit mic overrides micPair. */
-export declare function seatAcoustics(
-  hall: { material?: string; micPair?: [number, number, number]; mic?: [number, number, number]; volume?: number; width?: number; depth?: number; height?: number; rt60?: number; seconds?: number; near?: number },
-  seat: [number, number] | [number, number, number]
-): { r: number; db: number; wet: number; pan: number };
-/** Estimate low-frequency boost in decibels at freqHz. Use lean 0 for omni, 0.5 for cardioid or 1 for ribbon. */
-export declare function micProximity(lean: number, metres: number, freqHz?: number): number;
+/** Input room dimensions and finish for estimateRt60. */
+export interface RoomDimensionsInput {
+  readonly width?: number;
+  readonly depth?: number;
+  readonly height?: number;
+  readonly material?: string;
+}
+
+/** Input hall geometry and microphone placement for seatAcoustics. */
+export interface HallAcousticsInput extends RoomDimensionsInput {
+  readonly micPair?: readonly [number, number, number];
+  readonly mic?: readonly [number, number, number];
+  readonly volume?: number;
+  readonly rt60?: number;
+  readonly seconds?: number;
+  readonly near?: number;
+}
+
+/** Acoustic measurement for one seat relative to the stereo mic pair. */
+export interface SeatAcousticsResult {
+  readonly r: number;
+  readonly db: number;
+  readonly wet: number;
+  readonly pan: number;
+}
+
 /** Band arrays start with gain in dB and frequency in Hz. The cut frequency is in Hz. */
 export interface MicEq {
   low?: number[];
   mid?: number[];
   high?: number[];
   cut?: number;
-  [key: string]: unknown;
 }
-/** Merge microphone and channel EQ into a new object, limiting each band to ±12 dB. */
-export declare function applyMicEq(baseEq: MicEq | undefined, mic: { lean?: number; eq?: MicEq }, metres?: number): MicEq;
+
+/** Microphone profile input accepted by applyMicEq. */
+export interface MicProfileInput {
+  readonly lean?: number;
+  readonly eq?: Readonly<MicEq>;
+}
+
+/** Available wall treatments, keyed by uppercase name (deeply frozen). */
+export declare const ROOM_MATERIALS: Readonly<Record<RoomMaterialName, RoomMaterialSpec>>;
+/** Supported template dimensions in metres (frozen). */
+export declare const ROOM_LIMITS: Readonly<{
+  minWidth: 2;
+  maxWidth: 40;
+  minDepth: 2;
+  maxDepth: 40;
+  minHeight: 2;
+  maxHeight: 15;
+}>;
+/** Estimate decay time in seconds using the Sabine equation for a rectangular room. */
+export declare function estimateRt60(room: RoomDimensionsInput): number;
+/** Apply Barron’s model (returns a fresh result). Distance r is in metres, db and wet are decibels, pan spans −100 to 100. */
+export declare function seatAcoustics(
+  hall: HallAcousticsInput,
+  seat: readonly [number, number] | readonly [number, number, number]
+): SeatAcousticsResult;
+/** Estimate low-frequency boost in decibels at freqHz. Use lean 0 for omni, 0.5 for cardioid or 1 for ribbon. */
+export declare function micProximity(lean: number, metres: number, freqHz?: number): number;
+/** Merge microphone and channel EQ into a fresh object, limiting each band to ±12 dB. */
+export declare function applyMicEq(baseEq: MicEq | undefined, mic: MicProfileInput, metres?: number): MicEq;

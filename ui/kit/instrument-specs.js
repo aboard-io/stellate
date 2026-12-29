@@ -7,127 +7,171 @@ exports.createInstrument = createInstrument;
 exports.readInstrumentSpec = readInstrumentSpec;
 exports.readInstrumentState = readInstrumentState;
 exports.instrumentToSpl = instrumentToSpl;
-exports.INSTRUMENT_FAMILIES = Object.freeze(['model', 'rack', 'analog', 'cubic', 'fm', 'sampler', 'voice', 'drums']);
+function tagError(err, code, path) {
+    Object.defineProperty(err, 'code', { value: code, enumerable: true });
+    Object.defineProperty(err, 'path', { value: path, enumerable: true });
+    return err;
+}
+const badType = (code, path, msg) => tagError(new TypeError(msg), code, path);
+const badRange = (code, path, msg) => tagError(new RangeError(msg), code, path);
+const badSyntax = (code, path, msg) => tagError(new SyntaxError(msg), code, path);
+exports.INSTRUMENT_FAMILIES = Object.freeze((['model', 'rack', 'analog', 'cubic', 'fm', 'sampler', 'voice', 'drums']));
 const stateFields = ['family', 'id', 'controls'];
 const specFields = [...stateFields, 'title', 'groups', 'preview', 'source'];
 const controlFields = ['key', 'min', 'max', 'def', 'icon', 'hue', 'label', 'low', 'high'];
-function record(value, name, allowed) {
-    if (!value || typeof value !== 'object' || Array.isArray(value))
-        throw new TypeError(name + ' must be a map');
+function record(value, name, path, allowed) {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+        throw badType('INVALID_TYPE', path, name + ' must be a map.');
+    }
+    if (Object.hasOwn(value, '__proto__')) {
+        throw badType('UNKNOWN_FIELD', path ? path + '.__proto__' : '__proto__', name + ' must not define __proto__.');
+    }
+    const rec = (value);
     if (allowed) {
-        for (const key of Object.keys(value)) {
-            if (!allowed.includes(key))
-                throw new TypeError(name + ' has an unknown field: ' + key);
+        for (const key of Object.keys(rec)) {
+            if (!allowed.includes(key)) {
+                throw badType('UNKNOWN_FIELD', path ? `${path}.${key}` : key, name + ' has an unknown field: ' + key + '.');
+            }
         }
     }
-    return value;
+    return rec;
 }
-function messageId(value, field) {
+function messageId(value, field, path) {
     if (typeof value !== 'string' || !/^[a-zA-Z][a-zA-Z0-9_-]*$/.test(value)) {
-        throw new TypeError(field + ' must be a message ID');
+        throw badType('INVALID_FORMAT', path, field + ' must be a message ID.');
     }
 }
-function checkPresentation(spec) {
-    if (spec.title !== undefined)
-        messageId(spec.title, 'title');
-    if (spec.preview !== undefined)
-        checkValue({ key: 'preview', min: 0, max: 127 }, spec.preview);
-    if (spec.groups === undefined)
+function checkPresentation(spec, controls) {
+    if (spec['title'] !== undefined)
+        messageId(spec['title'], 'title', 'spec.title');
+    if (spec['preview'] !== undefined)
+        checkValue({ key: 'preview', min: 0, max: 127 }, spec['preview'], 'spec.preview');
+    const groups = spec['groups'];
+    if (groups === undefined)
         return;
-    if (!Array.isArray(spec.groups) || spec.groups.length !== 4 || spec.controls.length !== 8) {
-        throw new RangeError('Use four groups with two controls each');
+    if (!Array.isArray(groups) || groups.length !== 4 || controls.length !== 8) {
+        throw badRange('OUT_OF_RANGE', 'spec.groups', 'Use four groups with two controls each.');
     }
-    for (const group of spec.groups) {
-        record(group, 'Group', ['label', 'about']);
-        messageId(group.label, 'group label');
-        messageId(group.about, 'group description');
+    for (let i = 0; i < groups.length; i++) {
+        if (!Object.hasOwn(groups, i))
+            throw badType('INVALID_TYPE', `spec.groups[${i}]`, 'Group list must not be sparse.');
+        const group = record(groups[i], 'Group', `spec.groups[${i}]`, ['label', 'about']);
+        messageId(group['label'], 'group label', `spec.groups[${i}].label`);
+        messageId(group['about'], 'group description', `spec.groups[${i}].about`);
     }
 }
-function identity(value) {
-    const { family, id } = record(value, 'Instrument');
-    if (!exports.INSTRUMENT_FAMILIES.includes(family))
-        throw new TypeError('Unknown instrument family: ' + family);
+function identity(value, path) {
+    const rec = record(value, 'Instrument', path);
+    const family = rec['family'];
+    const id = rec['id'];
+    if (typeof family !== 'string' || !(exports.INSTRUMENT_FAMILIES).includes(family)) {
+        throw badType('UNKNOWN_VALUE', `${path}.family`, 'Unknown instrument family: ' + String(family) + '.');
+    }
     if (typeof id !== 'string' || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id)) {
-        throw new TypeError('Use a lowercase instrument ID such as concert-grand');
+        throw badType('INVALID_FORMAT', `${path}.id`, 'Use a lowercase instrument ID such as concert-grand.');
     }
-    return { family, id };
+    return { family: (family), id };
 }
-function checkKey(key) {
+function checkKey(key, path) {
     if (typeof key !== 'string' || !/^[a-z][a-z0-9_]*$/.test(key) || key === 'constructor') {
-        throw new TypeError('Invalid instrument control key: ' + key);
+        throw badType('INVALID_FORMAT', path, 'Invalid instrument control key: ' + String(key) + '.');
     }
+    return key;
 }
-function checkValue({ key, min, max }, value) {
-    if (!Number.isSafeInteger(value))
-        throw new TypeError(key + ' must be an integer');
-    if (value < min || value > max)
-        throw new RangeError(key + ' must be between ' + min + ' and ' + max);
+function checkValue({ key, min, max }, value, path) {
+    if (typeof value !== 'number' || !Number.isSafeInteger(value)) {
+        throw badType('INVALID_TYPE', path, key + ' must be an integer.');
+    }
+    if ((min !== undefined && value < min) || (max !== undefined && value > max)) {
+        throw badRange('OUT_OF_RANGE', path, key + ' must be between ' + min + ' and ' + max + '.');
+    }
+    return Object.is(value, -0) ? 0 : value;
 }
 function createInstrument(spec, overrides = {}) {
-    record(spec, 'Specification', specFields);
-    const result = { ...identity(spec), controls: {} };
-    if (!Array.isArray(spec.controls))
-        throw new TypeError('Declare controls as an ordered list');
-    checkPresentation(spec);
-    record(overrides, 'Overrides');
-    for (const control of spec.controls) {
-        const { key, min, max, def } = record(control, 'Control', controlFields);
-        checkKey(key);
+    const specRec = record(spec, 'Specification', 'spec', specFields);
+    const ident = identity(specRec, 'spec');
+    const builtControls = {};
+    const rawControls = specRec['controls'];
+    if (!Array.isArray(rawControls))
+        throw badType('INVALID_TYPE', 'spec.controls', 'Declare controls as an ordered list.');
+    for (let i = 0; i < rawControls.length; i++) {
+        if (!Object.hasOwn(rawControls, i))
+            throw badType('INVALID_TYPE', `spec.controls[${i}]`, 'Controls list must not be sparse.');
+    }
+    checkPresentation(specRec, rawControls);
+    const ovRec = overrides === undefined ? {} : record(overrides, 'Overrides', 'overrides');
+    for (let i = 0; i < rawControls.length; i++) {
+        const cPath = `spec.controls[${i}]`;
+        const control = record(rawControls[i], 'Control', cPath, controlFields);
+        const key = checkKey(control['key'], `${cPath}.key`);
         for (const field of ['icon', 'hue', 'label', 'low', 'high']) {
             if (control[field] !== undefined)
-                messageId(control[field], key + '.' + field);
+                messageId(control[field], key + '.' + field, `${cPath}.${field}`);
         }
-        if (Object.hasOwn(result.controls, key))
-            throw new TypeError('Duplicate control: ' + key);
-        if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min > max) {
-            throw new RangeError(key + ' needs ordered integer limits');
+        if (Object.hasOwn(builtControls, key))
+            throw badType('DUPLICATE_VALUE', `${cPath}.key`, 'Duplicate control: ' + key + '.');
+        const min = control['min'];
+        const max = control['max'];
+        const def = control['def'];
+        if (typeof min !== 'number' || typeof max !== 'number' || !Number.isSafeInteger(min) || !Number.isSafeInteger(max) || min > max) {
+            throw badRange('OUT_OF_RANGE', cPath, key + ' needs ordered integer limits.');
         }
-        checkValue(control, def);
-        const value = Object.hasOwn(overrides, key) ? overrides[key] : def;
-        checkValue(control, value);
-        result.controls[key] = value;
+        const cleanDef = checkValue({ key, min, max }, def, `${cPath}.def`);
+        const rawVal = Object.hasOwn(ovRec, key) ? ovRec[key] : cleanDef;
+        builtControls[key] = checkValue({ key, min, max }, rawVal, `overrides.${key}`);
     }
-    for (const key of Object.keys(overrides)) {
-        if (!Object.hasOwn(result.controls, key))
-            throw new TypeError('Unknown control: ' + key);
+    for (const key of Object.keys(ovRec)) {
+        if (!Object.hasOwn(builtControls, key))
+            throw badType('UNKNOWN_FIELD', `overrides.${key}`, 'Unknown control: ' + key + '.');
     }
-    return result;
+    return ({
+        family: ident.family,
+        id: ident.id,
+        controls: builtControls,
+    });
 }
 async function evaluate(source, spl) {
     if (typeof source !== 'string')
-        throw new TypeError('Expected SPL source text');
+        throw badType('INVALID_TYPE', 'source', 'Expected SPL source text.');
+    if (!spl || typeof spl !== 'object' || typeof spl.session !== 'function') {
+        throw badType('INVALID_TYPE', 'spl', 'Expected an InstrumentInterpreter with .session().');
+    }
     const session = spl.session({
-        song: () => ({}), has: () => false, check: () => [], whyNot: () => 'Instrument declarations cannot run commands',
+        song: () => ({}),
+        has: () => false,
+        check: () => [],
+        whyNot: () => 'Instrument declarations cannot run commands',
         exec() { throw new Error('Instrument declarations cannot run commands'); },
     });
     const result = await session.run(source);
     if (!result.ok)
-        throw new SyntaxError('SPL line ' + result.line + ': ' + result.error);
+        throw badSyntax('SYNTAX_ERROR', 'source', 'SPL line ' + String(result.line ?? 0) + ': ' + String(result.error ?? 'parse error'));
     return session.sess().vars;
 }
 function matchState(spec, state) {
-    record(state, 'State', stateFields);
-    if (state?.family !== spec.family || state.id !== spec.id) {
-        throw new TypeError('Expected ' + spec.family + ' instrument ' + spec.id);
+    const stRec = record(state, 'State', 'state', stateFields);
+    if (stRec['family'] !== spec.family || stRec['id'] !== spec.id) {
+        throw badType('INVALID_TYPE', 'state', 'Expected ' + spec.family + ' instrument ' + spec.id + '.');
     }
-    const controls = record(state.controls, 'Saved controls');
-    const restored = createInstrument(spec, controls);
+    const controls = record(stRec['controls'], 'Saved controls', 'state.controls');
+    const restored = createInstrument(spec, (controls));
     for (const key of Object.keys(restored.controls)) {
         if (!Object.hasOwn(controls, key))
-            throw new TypeError('Missing control: ' + key);
+            throw badType('MISSING_FIELD', `state.controls.${key}`, 'Missing control: ' + key + '.');
     }
     return restored;
 }
 function declaredDefaults(vars) {
-    const spec = vars.get('instrument_spec');
+    const spec = (vars.get('instrument_spec'));
     const defaults = createInstrument(spec);
     if (Object.hasOwn(spec, 'source'))
-        throw new TypeError('SPL declarations cannot override source');
+        throw badType('UNKNOWN_FIELD', 'instrument_spec.source', 'SPL declarations cannot override source.');
     if (vars.has('instrument_state')) {
         const saved = matchState(spec, vars.get('instrument_state'));
         for (const key of Object.keys(defaults.controls)) {
-            if (saved.controls[key] !== defaults.controls[key])
-                throw new RangeError('Initial state disagrees with default: ' + key);
+            if (saved.controls[key] !== defaults.controls[key]) {
+                throw badRange('OUT_OF_RANGE', `instrument_state.controls.${key}`, 'Initial state disagrees with default: ' + key + '.');
+            }
         }
     }
     return defaults;
@@ -135,10 +179,13 @@ function declaredDefaults(vars) {
 async function readInstrumentSpec(source, spl) {
     const vars = await evaluate(source, spl);
     declaredDefaults(vars);
-    const spec = vars.get('instrument_spec');
-    const copy = { ...spec, controls: Array.from(spec.controls, control => ({ ...control })), source };
-    if (spec.groups)
-        copy.groups = Array.from(spec.groups, group => ({ ...group }));
+    const spec = (vars.get('instrument_spec'));
+    const copy = {
+        ...spec,
+        controls: Array.from(spec.controls, control => ({ ...control })),
+        ...(spec.groups ? { groups: Array.from(spec.groups, group => ({ ...group })) } : {}),
+        source,
+    };
     return copy;
 }
 async function readInstrumentState(source, spec, spl) {
@@ -147,15 +194,19 @@ async function readInstrumentState(source, spec, spl) {
     return matchState(spec, state);
 }
 function instrumentToSpl(state, spec) {
-    record(state, 'State', stateFields);
-    const { family, id } = identity(state);
-    const entries = Object.entries(record(state.controls, 'Controls'));
+    const stRec = record(state, 'State', 'state', stateFields);
+    const { family, id } = identity(stRec, 'state');
+    const entries = Object.entries(record(stRec['controls'], 'Controls', 'state.controls'));
     if (spec !== undefined) {
         const { controls } = matchState(spec, state);
-        const rows = spec.controls.map(c => JSON.stringify({ ...c, def: controls[c.key] }));
-        const presentation = ['title', 'preview', 'groups']
-            .filter(field => spec[field] !== undefined)
-            .map(field => '  ' + field + ': ' + JSON.stringify(spec[field]) + ',');
+        const rows = spec.controls.map(c => JSON.stringify({ ...c, def: controls[(c.key)] }));
+        const presentation = [];
+        if (spec.title !== undefined)
+            presentation.push('  title: ' + JSON.stringify(spec.title) + ',');
+        if (spec.preview !== undefined)
+            presentation.push('  preview: ' + JSON.stringify(spec.preview) + ',');
+        if (spec.groups !== undefined)
+            presentation.push('  groups: ' + JSON.stringify(spec.groups) + ',');
         return [
             'let instrument_spec = {',
             '  family: "' + family + '", id: "' + id + '",',
@@ -166,9 +217,9 @@ function instrumentToSpl(state, spec) {
         ].join('\n');
     }
     const rows = entries.map(([key, value]) => {
-        checkKey(key);
-        checkValue({ key }, value);
-        return '    ' + key + ': ' + value;
+        checkKey(key, `state.controls.${key}`);
+        const clean = checkValue({ key }, value, `state.controls.${key}`);
+        return '    ' + key + ': ' + clean;
     });
     return [
         'let instrument_state = {',

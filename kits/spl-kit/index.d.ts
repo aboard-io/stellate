@@ -1,5 +1,12 @@
 import type { Engine, Json, Ran, Slices } from '../command-kit/index.js';
 
+/** Options for createSplHost. */
+export interface SplHostOptions<State = Slices, Library = unknown> {
+  readonly graph: Pick<Engine, 'registry' | 'run' | 'slices'> & Partial<Pick<Engine, 'can'>>;
+  readonly readState?: () => State;
+  readonly libraries?: Readonly<Record<string, Library>>;
+}
+
 /** SPL command access. Read state each time to see the latest graph edits. */
 export interface SplHost<State = Slices, Library = unknown> {
   has(id: string): boolean;
@@ -11,19 +18,44 @@ export interface SplHost<State = Slices, Library = unknown> {
   readonly song: State;
 }
 
-/** A layout group, tab, panel or view. View-specific options pass through unchanged. */
+/** A layout group, tab, panel or view. */
 export interface StudioNode {
-  kind?: string;
-  title?: string;
-  label?: string;
-  items?: readonly StudioNode[];
-  body?: StudioNode;
-  [key: string]: unknown;
+  readonly kind?: string;
+  readonly title?: string;
+  readonly label?: string;
+  readonly items?: readonly StudioNode[];
+  readonly body?: StudioNode;
+  readonly command?: string;
+  readonly args?: Readonly<Record<string, unknown>>;
+}
+
+/** Top-level studio specification accepted by compileSplStudioToAtlas. */
+export interface StudioSpec extends StudioNode {
+  readonly id?: string;
+  readonly tree?: StudioNode;
+}
+
+/** Options for compileSplStudioToAtlas. */
+export interface CompileStudioOptions {
+  readonly graph?: unknown;
+  readonly renderKind?: (leafKind: string) => unknown;
+}
+
+/** Shell definition emitted by compileSplStudioToAtlas. */
+export interface CompiledStudioShell {
+  readonly name: string;
+  readonly area: string[];
+  readonly columns: string[];
+  readonly rows: string[];
+  readonly regions: Record<string, { readonly view: string }>;
+  readonly layers: Record<string, { readonly over: string; readonly size: string; readonly from: string }>;
+  readonly routes: Array<{ readonly to: string }>;
+  readonly narrow: Array<{ readonly under: number; readonly shell: string }>;
 }
 
 /** Atlas shell, plugin and a flat list of views in traversal order. */
 export interface CompiledAtlasStudio {
-  shell: { name: string; area: string[]; columns: string[]; rows: string[]; regions: Record<string, { view: string }>; [key: string]: unknown };
+  shell: CompiledStudioShell;
   plugin: {
     name: string;
     api: 1;
@@ -40,38 +72,50 @@ export interface CompiledAtlasStudio {
   leafKinds: string[];
 }
 
-/** Bind a CommandKit graph. Exact IDs win, followed by dotted and colon-separated aliases. */
-export declare function createSplHost<State = Slices, Library = unknown>(opts: {
-  graph: Pick<Engine, 'registry' | 'run' | 'slices'> & Partial<Pick<Engine, 'can'>>;
-  readState?: () => State;
-  libraries?: Record<string, Library>;
-}): SplHost<State, Library>;
+/** Parsed SPL language catalog from kits/spl-kit/spec.json. */
+export interface SplSpecCatalog {
+  readonly schemaVersion: number;
+  readonly language: string;
+  readonly keywords: readonly string[];
+  readonly builtinFunctions: readonly string[];
+  readonly domains: Readonly<Record<string, Readonly<Record<string, unknown>>>>;
+  readonly commands: Readonly<Record<string, readonly string[]>>;
+  readonly libraries: Readonly<Record<string, { readonly uses: readonly string[]; readonly exports: readonly string[] }>>;
+}
 
-/** Compile a declarative studio. A cycle in the layout throws a TypeError. */
+/** One static or runtime diagnostic from verifySplFile. */
+export interface SplDiagnostic {
+  readonly severity?: 'error' | 'warn' | 'info' | string;
+  readonly code?: string;
+  readonly message: string;
+  readonly line?: number;
+  readonly col?: number;
+}
+
+/** Result returned by verifySplFile. */
+export interface SplVerifyResult {
+  readonly ok: boolean;
+  readonly file: string;
+  readonly kind: string;
+  readonly meta: Readonly<Record<string, unknown>>;
+  readonly diagnostics: readonly SplDiagnostic[];
+  readonly compile: { readonly ok: boolean; readonly error?: string; readonly details?: unknown };
+  readonly audio: { readonly frames?: number; readonly peak?: number; readonly rms?: number; readonly hasNaN?: boolean; readonly clipped?: boolean } | null;
+}
+
+/** Bind a CommandKit graph. Exact IDs win, followed by dotted and colon-separated aliases. */
+export declare function createSplHost<State = Slices, Library = unknown>(
+  opts: SplHostOptions<State, Library>
+): SplHost<State, Library>;
+
+/** Compile a declarative studio into fresh Atlas definitions. A cycle in the layout throws KitTypeError. */
 export declare function compileSplStudioToAtlas(
-  studioSpec: StudioNode & { id?: string; tree?: StudioNode },
-  opts?: { graph?: unknown; renderKind?: (leafKind: string) => unknown }
+  studioSpec: StudioSpec,
+  opts?: CompileStudioOptions
 ): CompiledAtlasStudio;
 
 /** Read the language catalogue, or null when the optional asset cannot be loaded. */
-export declare function loadSplSpec(): Promise<{
-  schemaVersion: number;
-  language: string;
-  keywords: string[];
-  builtinFunctions: string[];
-  domains: Record<string, Record<string, unknown>>;
-  commands: Record<string, string[]>;
-  libraries: Record<string, { uses: string[]; exports: string[] }>;
-  [key: string]: unknown;
-} | null>;
+export declare function loadSplSpec(): Promise<SplSpecCatalog | null>;
 
 /** Node only. Resolve paths from the caller's working directory. Inspect ok for compiler failures. */
-export declare function verifySplFile(filePath: string, opts?: { audition?: string }): Promise<{
-  ok: boolean;
-  file: string;
-  kind: string;
-  meta: Record<string, unknown>;
-  diagnostics: Array<Record<string, unknown>>;
-  compile: { ok: boolean; error?: string; details?: unknown };
-  audio: Record<string, unknown> | null;
-}>;
+export declare function verifySplFile(filePath: string, opts?: { readonly audition?: string }): Promise<SplVerifyResult>;

@@ -1,7 +1,7 @@
 {
-  // TypeScript's checker over the command layer's JS, strict, no build step: nothing is emitted, the files run as written.
-  // A file is checked when it is listed here: each module's global
-  // typed by its interface in ui/types (no module is `any`).
+  // Strict core subset of the command layer's JS (106 of the shipped scripts), no build step:
+  // files run as written. Full repository strict checking (kits, ui, worklet, workers, tools,
+  // tests) runs via `npm run typecheck` (tools/typecheck.mjs, docs/TYPES.md).
   "compilerOptions": {
     "allowJs": true,
     "checkJs": true,
@@ -10,9 +10,11 @@
     "target": "es2022",
     "lib": ["es2022", "dom"],
     "types": [],
-    "skipLibCheck": true
+    "skipLibCheck": false
   },
   "files": [
+    "ui/types/units.d.ts",
+    "ui/types/generators.d.ts",
     "ui/types/globals.d.ts",
     "ui/types/render.d.ts",
     "ui/types/paint.d.ts",

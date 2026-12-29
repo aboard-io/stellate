@@ -1,6 +1,10 @@
 // Stellate 88 MusicKit — Layer 0 (MIT)
 // Pure music theory, counterpoint, harmony, Euclidean rhythms, ABC notation, and automata.
 // Zero DOM, zero audio-engine dependency.
+import { Phrase } from '../../ui/lib/music/index.mjs';
+import { KitRangeError, KitTypeError } from '../shared/errors.mjs';
+import { assertDenseArray, assertFiniteNumber, assertRecord, zeroPos } from '../shared/validate.mjs';
+
 export {
   Chords,
   Phrase,
@@ -13,43 +17,110 @@ export {
   Automata,
 } from '../../ui/lib/music/index.mjs';
 
-// Reuse the workstation's scientific pitch spelling and accidentals (Phrase, MIT).
-import { Phrase } from '../../ui/lib/music/index.mjs';
+/** @typedef {import('./index.d.ts').MidiNote} MidiNote */
 
-function midiNumber(value) {
-  if (!Number.isFinite(value) || value < 0 || value > 127) {
-    throw new RangeError(`MIDI note must be in 0..127, received ${value}`);
+/**
+ * Validate a finite MIDI note in 0..127.
+ * @param {unknown} value
+ * @param {string} path
+ * @returns {number}
+ */
+function midiNumber(value, path) {
+  const n = assertFiniteNumber(value, path, 'MIDI note');
+  if (n < 0 || n > 127) {
+    throw new KitRangeError('OUT_OF_RANGE', path, `MIDI note must be in 0..127, received ${n}.`);
   }
-  return value;
+  return n;
 }
 
-/** Round a MIDI note to the nearest semitone and spell it with sharps, e.g. C#4. */
+/**
+ * Validate a single MidiNote record at a list index.
+ * @param {unknown} item
+ * @param {number} index
+ * @returns {Record<string, unknown> & MidiNote}
+ */
+function assertMidiNote(item, index) {
+  const path = `notes[${index}]`;
+  const rec = assertRecord(item, path, 'Note');
+  assertFiniteNumber(rec['s'], `${path}.s`, 'Note start');
+  assertFiniteNumber(rec['n'], `${path}.n`, 'Note pitch');
+  assertFiniteNumber(rec['l'], `${path}.l`, 'Note length');
+  if (rec['v'] !== undefined) {
+    assertFiniteNumber(rec['v'], `${path}.v`, 'Note velocity');
+  }
+  return /** @type {Record<string, unknown> & MidiNote} */ (rec);
+}
+
+/**
+ * Round a MIDI note to the nearest semitone and spell it with sharps, e.g. C#4.
+ * @param {number} midi
+ * @returns {string}
+ */
 export function midiToName(midi) {
-  return Phrase.name(Math.round(midiNumber(midi))).toUpperCase();
+  return Phrase.name(Math.round(midiNumber(midi, 'midi'))).toUpperCase();
 }
 
-/** Parse a pitch with an octave, including Unicode accidentals. Reject notes outside MIDI. */
+/**
+ * Parse a pitch with an octave, including Unicode accidentals. Reject notes outside MIDI.
+ * @param {string | number} name
+ * @returns {number}
+ */
 export function nameToMidi(name) {
-  if (typeof name === 'number') return midiNumber(name);
+  if (typeof name === 'number') return midiNumber(name, 'name');
+  if (typeof name !== 'string' || !name.trim()) {
+    throw new KitTypeError('INVALID_TYPE', 'name', 'Pitch name must be a non-empty string or MIDI number.');
+  }
   const pitch = Phrase.pitch(name);
-  if (pitch == null) throw new RangeError(`Invalid pitch name: ${name}`);
+  if (pitch == null) {
+    throw new KitRangeError('INVALID_FORMAT', 'name', `Invalid pitch name: ${name}.`);
+  }
   return pitch;
 }
 
-/** Transpose a list of note objects ({ s, n, l, v }) by semitones, clamped to 0..127. */
+/**
+ * Copy and transpose a list of note objects ({ s, n, l, v }) by whole semitones, clamped to 0..127.
+ * Caller objects are never mutated; returns a fresh array of shallow copies.
+ * @template {MidiNote} T
+ * @param {readonly T[]} notes
+ * @param {number} semitones
+ * @returns {T[]}
+ */
 export function transposeNotes(notes, semitones) {
-  const d = Math.round(Number(semitones) || 0);
-  return (notes || []).map(note => ({
-    ...note,
-    n: Math.max(0, Math.min(127, Math.round(note.n + d))),
-  }));
+  const list = assertDenseArray(notes, 'notes', 'Notes');
+  const d = Math.round(assertFiniteNumber(semitones, 'semitones', 'Semitones'));
+  if (!Number.isSafeInteger(d)) {
+    throw new KitRangeError('OUT_OF_RANGE', 'semitones', 'Semitones must be within safe integer range.');
+  }
+  /** @type {T[]} */
+  const out = [];
+  for (let i = 0; i < list.length; i++) {
+    const note = assertMidiNote(list[i], i);
+    const shifted = Math.max(0, Math.min(127, Math.round(note.n + d)));
+    out.push(/** @type {T} */ ({ ...note, n: zeroPos(shifted) }));
+  }
+  return out;
 }
 
-/** Quantize note start times (s) to a step grid (e.g. grid=4 for quarter-note steps in 16th-note patterns). */
+/**
+ * Copy and quantize note start times (s) to a step grid (e.g. grid=4 for quarter-note steps).
+ * Caller objects are never mutated; returns a fresh array of shallow copies.
+ * @template {MidiNote} T
+ * @param {readonly T[]} notes
+ * @param {number} [grid=1]
+ * @returns {T[]}
+ */
 export function quantizeNotes(notes, grid = 1) {
-  if (!Number.isFinite(grid) || grid <= 0) throw new RangeError('Grid must be positive and finite');
-  return (notes || []).map(note => ({
-    ...note,
-    s: Math.round(note.s / grid) * grid,
-  }));
+  const list = assertDenseArray(notes, 'notes', 'Notes');
+  const step = assertFiniteNumber(grid, 'grid', 'Grid');
+  if (step <= 0 || step > Number.MAX_SAFE_INTEGER) {
+    throw new KitRangeError('OUT_OF_RANGE', 'grid', 'Grid must be positive and within safe numeric range.');
+  }
+  /** @type {T[]} */
+  const out = [];
+  for (let i = 0; i < list.length; i++) {
+    const note = assertMidiNote(list[i], i);
+    const snapped = zeroPos(Math.round(note.s / step) * step);
+    out.push(/** @type {T} */ ({ ...note, s: snapped }));
+  }
+  return out;
 }
