@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
+import { listen, connection } from './scores-http.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -18,7 +19,7 @@ import { cleanPieceName, extractPieceNum, nonZeroOpenIvs, tunesBeginAlike } from
 function req(url) {
   return new Promise((resolve, reject) => {
     const u = new URL(url);
-    const q = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: 'GET', agent: false }, r => {
+    const q = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: 'GET', ...connection(u) }, r => {
       const ch = /** @type {Buffer[]} */ ([]);
       r.on('data', d => ch.push(d));
       r.on('end', () => {
@@ -233,9 +234,8 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
 
   // ---- HTTP server tests: normal mode vs STELLATE_SCORES_PUBLIC=1
   const sAll = server(root, { dir: fb, scores: cleanDb, publicOnly: false });
-  await new Promise(ok => sAll.listen(0, '127.0.0.1', () => ok(undefined)));
+  const atAll = await listen(sAll);
   t.after(() => { sAll.close(); sAll.closeAllConnections(); });
-  const atAll = `http://127.0.0.1:${/** @type {any} */ (sAll.address()).port}`;
 
   // Summary includes shelves
   const sum = (await req(atAll + '/scores')).json();
@@ -272,9 +272,8 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
   process.env.STELLATE_SCORES_PUBLIC = '1';
   t.after(() => { if (prevPub === undefined) delete process.env.STELLATE_SCORES_PUBLIC; else process.env.STELLATE_SCORES_PUBLIC = prevPub; });
   const sPub = server(root, { dir: fb, scores: cleanDb });
-  await new Promise(ok => sPub.listen(0, '127.0.0.1', () => ok(undefined)));
+  const atPub = await listen(sPub);
   t.after(() => { sPub.close(); sPub.closeAllConnections(); });
-  const atPub = `http://127.0.0.1:${/** @type {any} */ (sPub.address()).port}`;
 
   const sumPub = (await req(atPub + '/scores')).json();
   assert.equal(sumPub.publicOnly, true);
@@ -364,21 +363,22 @@ test('collection splitting: Op. 25 in order with Cello+No. 7 joined, Winterreise
   w(mk({ id: 'bwv988_aria', title: 'Goldberg-Variationen BWV 988', subtitle: 'BWV 988', composerRaw: 'J.S. Bach', bars: 64, notes: 997, rawNotes: 997, matchedNotes: 997, tune: tAria, tuneOpen: tAria }));
   w(mk({ id: 'bwv988_var2', title: 'Goldberg-Variationen BWV 988', subtitle: 'BWV 988', composerRaw: 'J.S. Bach', bars: 64, notes: 1104, rawNotes: 1104, matchedNotes: 1104, tune: '5 4 -2 -2 4 3 -2 -1 3 5 -17 4', tuneOpen: '5 4 -2 -2 4 3 -2 -1 3 5 -17 4' }));
 
-  // 4. Single pieces in many arrangements: MUST stay ONE line!
+  // Matching passages beyond the deliberately different pickups. A shared
+  // title, composer or voice label no longer suffices without musical evidence.
   const tElise = '-1 1 -1 1 -5 3 -2 -3 -9 4 5 2';
-  w(mk({ id: 'elise1', title: 'Für Elise WoO 59', subtitle: 'Für Elise — Bagatelle für Klavier (a-Moll) WoO 59', composerRaw: 'Ludwig van Beethoven', bars: 127, rating: 4.9, tune: tElise, tuneOpen: tElise }));
-  w(mk({ id: 'elise2', title: 'Für Elise WoO 59', subtitle: 'Bagatelle nr. 25 in A minor - WoO59 for solo guitar', composerRaw: 'Ludwig van Beethoven', bars: 125, rating: 4.4, parts: 1, tune: '-1 1 -1 1 -5 3 -2 -3 -17 5 3', tuneOpen: '-1 1 -1 1 -5 3 -2 -3 -17 5 3' }));
-  w(mk({ id: 'elise3', title: 'Für Elise WoO 59', subtitle: 'Arr. Mac Collins', composerRaw: 'Ludwig van Beethoven', bars: 151, rating: 4.2, parts: 4, tune: '-1 1 -1 1 -2 10 -5 2 3 -8 -1 1', tuneOpen: '-1 1 -1 1 -2 10 -5 2 3 -8 -1 1' }));
-  w(mk({ id: 'elise4', title: 'Für Elise WoO 59', subtitle: 'Arreglo Für Elise', composerRaw: 'Ludwig van Beethoven', bars: 30, rating: 3.8, parts: 9, tune: '1 2 2 -9 10 -1 -2 -9 11 -2 -2', tuneOpen: '1 2 2 -9 10 -1 -2 -9 11 -2 -2' }));
+  w(mk({ tuneMid: '1 -3 5 -7 6 -1 2 -5 4 1 -5 1 2 3 4', id: 'elise1', title: 'Für Elise WoO 59', subtitle: 'Für Elise — Bagatelle für Klavier (a-Moll) WoO 59', composerRaw: 'Ludwig van Beethoven', bars: 127, rating: 4.9, tune: tElise, tuneOpen: tElise }));
+  w(mk({ tuneMid: '1 -3 5 -7 6 -1 2 -5 4 1 -5 1 2 3 4', id: 'elise2', title: 'Für Elise WoO 59', subtitle: 'Bagatelle nr. 25 in A minor - WoO59 for solo guitar', composerRaw: 'Ludwig van Beethoven', bars: 125, rating: 4.4, parts: 1, tune: '-1 1 -1 1 -5 3 -2 -3 -17 5 3', tuneOpen: '-1 1 -1 1 -5 3 -2 -3 -17 5 3' }));
+  w(mk({ tuneMid: '1 -3 5 -7 6 -1 2 -5 4 1 -5 1 2 3 4', id: 'elise3', title: 'Für Elise WoO 59', subtitle: 'Arr. Mac Collins', composerRaw: 'Ludwig van Beethoven', bars: 151, rating: 4.2, parts: 4, tune: '-1 1 -1 1 -2 10 -5 2 3 -8 -1 1', tuneOpen: '-1 1 -1 1 -2 10 -5 2 3 -8 -1 1' }));
+  w(mk({ tuneMid: '1 -3 5 -7 6 -1 2 -5 4 1 -5 1 2 3 4', id: 'elise4', title: 'Für Elise WoO 59', subtitle: 'Arreglo Für Elise', composerRaw: 'Ludwig van Beethoven', bars: 60, rating: 3.8, parts: 9, tune: '1 2 2 -9 10 -1 -2 -9 11 -2 -2', tuneOpen: '1 2 2 -9 10 -1 -2 -9 11 -2 -2' }));
 
-  w(mk({ id: 'foe1', title: 'Flowers of Edinburgh', subtitle: 'The Flowers of Edinburgh (hornpipe) 1746', composerRaw: 'Traditional', genres: 'Folk', parts: 1, bars: 38, rating: 4.8, tune: '-3 -2 0 2 3 0 2 2 -4 4 3 -2', tuneOpen: '-3 -2 0 2 3 0 2 2 -4 4 3 -2' }));
-  w(mk({ id: 'foe2', title: 'Flowers of Edinburgh', subtitle: 'Flowers of Edinburgh. ET.14', composerRaw: 'Traditional', genres: 'Folk', parts: 1, bars: 36, rating: 4.3, tune: '-7 2 2 -4 5 -1 1 2 2 -4 4 3', tuneOpen: '-7 2 2 -4 5 -1 1 2 2 -4 4 3' }));
-  w(mk({ id: 'foe3', title: 'Flowers of Edinburgh', subtitle: 'Flowers of Edinburgh. VWMLa.082', composerRaw: '', genres: 'Folk', parts: 1, bars: 74, rating: 4.0, tune: '2 2 -4 5 0 2 2 0 0 3 -2 -1', tuneOpen: '2 2 -4 5 0 2 2 0 0 3 -2 -1' }));
+  w(mk({ tuneMid: '2 3 -5 -2 -3 5 4 1 -2 3 1 2 3 -3 1', id: 'foe1', title: 'Flowers of Edinburgh', subtitle: 'The Flowers of Edinburgh (hornpipe) 1746', composerRaw: 'Traditional', genres: 'Folk', parts: 1, bars: 38, rating: 4.8, tune: '-3 -2 0 2 3 0 2 2 -4 4 3 -2', tuneOpen: '-3 -2 0 2 3 0 2 2 -4 4 3 -2' }));
+  w(mk({ tuneMid: '2 3 -5 -2 -3 5 4 1 -2 3 1 2 3 -3 1', id: 'foe2', title: 'Flowers of Edinburgh', subtitle: 'Flowers of Edinburgh. ET.14', composerRaw: 'Traditional', genres: 'Folk', parts: 1, bars: 36, rating: 4.3, tune: '-7 2 2 -4 5 -1 1 2 2 -4 4 3', tuneOpen: '-7 2 2 -4 5 -1 1 2 2 -4 4 3' }));
+  w(mk({ tuneMid: '2 3 -5 -2 -3 5 4 1 -2 3 1 2 3 -3 1', id: 'foe3', title: 'Flowers of Edinburgh', subtitle: 'Flowers of Edinburgh. VWMLa.082', composerRaw: '', genres: 'Folk', parts: 1, bars: 74, rating: 4.0, tune: '2 2 -4 5 0 2 2 0 0 3 -2 -1', tuneOpen: '2 2 -4 5 0 2 2 0 0 3 -2 -1' }));
 
   // Single Renaissance madrigal with voice-part subtitles stays one line
-  w(mk({ id: 'arc1', title: 'Il bianco e dolce cigno', subtitle: 'Il bianco e dolce cigno - Jacques Arcadelt', composerRaw: 'Jacques Arcadelt', parts: 4, bars: 46, notes: 1200, rawNotes: 1200, matchedNotes: 1200, rating: 4.7, tune: '0 0 2 0 2 -4 0 2 2 1 -1 -4', tuneOpen: '0 0 2 0 2 -4 0 2 2 1 -1 -4' }));
-  w(mk({ id: 'arc2', title: 'Il bianco e dolce cigno', subtitle: 'Cantus', composerRaw: 'Jacques Arcadelt', parts: 1, bars: 46, notes: 300, rawNotes: 300, matchedNotes: 300, rating: 4.0, tune: '0 0 2 0 2 -4 0 2 2 1 -1 -4', tuneOpen: '0 0 2 0 2 -4 0 2 2 1 -1 -4' }));
-  w(mk({ id: 'arc3', title: 'Il bianco e dolce cigno', subtitle: 'Altus', composerRaw: 'Jacques Arcadelt', parts: 1, bars: 46, notes: 290, rawNotes: 290, matchedNotes: 290, rating: 3.9, tune: '0 2 -2 0 -3 2 1 -1 2 -2 -3', tuneOpen: '0 2 -2 0 -3 2 1 -1 2 -2 -3' }));
+  w(mk({ tuneMid: '-2 -3 -4 5 6 -7 1 2 3 4 5 -3 -4 -5', id: 'arc1', title: 'Il bianco e dolce cigno', subtitle: 'Il bianco e dolce cigno - Jacques Arcadelt', composerRaw: 'Jacques Arcadelt', parts: 4, bars: 46, notes: 1200, rawNotes: 1200, matchedNotes: 1200, rating: 4.7, tune: '0 0 2 0 2 -4 0 2 2 1 -1 -4', tuneOpen: '0 0 2 0 2 -4 0 2 2 1 -1 -4' }));
+  w(mk({ tuneMid: '-2 -3 -4 5 6 -7 1 2 3 4 5 -3 -4 -5', id: 'arc2', title: 'Il bianco e dolce cigno', subtitle: 'Cantus', composerRaw: 'Jacques Arcadelt', parts: 1, bars: 46, notes: 300, rawNotes: 300, matchedNotes: 300, rating: 4.0, tune: '0 0 2 0 2 -4 0 2 2 1 -1 -4', tuneOpen: '0 0 2 0 2 -4 0 2 2 1 -1 -4' }));
+  w(mk({ tuneMid: '-2 -3 -4 5 6 -7 1 2 3 4 5 -3 -4 -5', id: 'arc3', title: 'Il bianco e dolce cigno', subtitle: 'Altus', composerRaw: 'Jacques Arcadelt', parts: 1, bars: 46, notes: 290, rawNotes: 290, matchedNotes: 290, rating: 3.9, tune: '0 2 -2 0 -3 2 1 -1 2 -2 -3', tuneOpen: '0 2 -2 0 -3 2 1 -1 2 -2 -3' }));
 
   resolveDuplicates(db);
   db.close();

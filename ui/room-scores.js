@@ -101,14 +101,39 @@ window.S88Rooms.made.scores = async (el, g) => {
     !inside && it.catalogue && !it.title.includes(it.catalogue) ? it.catalogue : '',
     it.arranger, it.instruments, it.level, it.key,
   ].filter(Boolean).join(' · ');
-  const piece = (it, inside) => h('div', { class: 'sc-row' + (inside ? ' in' : '') },
+  function movementName(it) {
+    if (!it.movement && it.title === it.parentTitle && it.sequence)
+      return [it.metre, window.S88Units.number(it.bars)].filter(Boolean).join(' · ');
+    const name = it.title !== it.parentTitle ? it.title : it.catalogue;
+    return [it.movement || '', name].filter(Boolean).join(' · ') || it.title;
+  }
+  const piece = (it, inside, child = false) => h('div', { class: 'sc-row' + (inside || child ? ' in' : '') },
     h('button', { type: 'button', class: 'sc-piece' + ([busy, on].includes(it.id) ? ' on' : ''), 'data-k': 's' + it.id, 'aria-busy': String(busy === it.id), onclick: () => open(it) },
       h('span', { class: 'sc-go', 'aria-hidden': 'true' }, icon('play', 18)),
-      h('span', { class: 'sc-name' }, h('b', null, it.title), h('span', null, under(it, inside))),
+      h('span', { class: 'sc-name' }, h('b', null, child ? movementName(it) : it.title),
+        h('span', null, under(it, inside || child))),
       h('span', { class: 'sc-long' }, length(it.seconds))),
     !inside && it.versions > 1 && h('button', { type: 'button', class: 'sc-more-of', 'data-k': 'v' + it.id, 'aria-expanded': String(!!apart[it.work]), 'aria-label': msg('scores-versions', { count: it.versions, name: it.title }),
       onclick: () => versions(it) }, icon('copy', 16), window.S88Units.number(it.versions)));
-  async function versions(it) {
+  function workRows(it, child = false) {
+    return [piece(it, false, child), ...(apart[it.work] || []).map(x => piece(x, true))];
+  }
+  function results() {
+    const drawn = new Set(), rows = [];
+    for (const it of items) {
+      if (!it.parent) { rows.push(...workRows(it)); continue; }
+      if (drawn.has(it.parent)) continue;
+      drawn.add(it.parent);
+      const expanded = apart[it.parent];
+      rows.push(h('div', { class: 'sc-row' }, h('button', { type: 'button', class: 'sc-piece',
+        'aria-expanded': String(!!expanded), 'data-k': it.parent, onclick: () => versions({ work: it.parent }, true) },
+        icon('copy', 16), h('span', { class: 'sc-name' }, h('b', null, it.parentTitle),
+          !ask.composer && h('span', null, it.composer)))));
+      if (expanded) for (const child of expanded) rows.push(...workRows(child, true));
+    }
+    return rows;
+  }
+  async function versions(it, parent = false) {
     if (apart[it.work]) { delete apart[it.work]; return draw(); }
     const mine = turn;
     const filters = { work: it.work, q: ask.q, composer: ask.composer, shelf: ask.shelf,
@@ -121,7 +146,8 @@ window.S88Rooms.made.scores = async (el, g) => {
         versions.push(...r.items);
         if (!r.more || !r.items.length) break;
       }
-      apart[it.work] = versions.filter(x => x.id !== it.id);
+      apart[it.work] = parent ? versions.sort((a,b) => a.sequence - b.sequence || b.bars - a.bars)
+        : versions.filter(x => x.id !== it.id);
       draw();
     }
     catch { g.say(msg('scores-failed')); }
@@ -137,7 +163,7 @@ window.S88Rooms.made.scores = async (el, g) => {
     const people = !ask.composer && !ask.q.trim() && !ask.tune.length ? everybody : null;
     list.replaceChildren(...(people?.items.length ? [h('div', { class: 'sc-people' }, people.items.slice(0, shown).map(c => tile('c' + c.name, c.name, c.works, () => by(c.name))),
       (people.more || people.items.length > shown) && h('button', { type: 'button', 'data-k': 'people', onclick: () => { shown += 38; if (people.items.length < shown && people.more) persons(people.items.length); else draw(); } }, h('b', null, msg('scores-more'))))] : []),
-      ...items.flatMap(it => [piece(it), ...(apart[it.work] || []).map(x => piece(x, true))]),
+      ...results(),
       ...(more ? [h('button', { type: 'button', class: 'pl-b sc-more', 'data-k': 'more', onclick: () => find(items.length) }, msg('scores-more'))] : []));
     if (!items.length && !timer) list.append(h('p', null, msg('scores-empty')));
   }

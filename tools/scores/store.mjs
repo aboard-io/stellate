@@ -36,6 +36,7 @@ function ftsTerms(raw, maxTerms = 8) {
   for (const rw of rawWords) {
     const vars = umlautVariants(rw);
     if (!vars.length) continue;
+    if (/^\d+$/.test(rw)) { out.push('"' + rw + '"'); continue; }
     out.push(vars.length === 1 ? '"' + vars[0] + '"*' : '(' + vars.map(w => '"' + w + '"*').join(' OR ') + ')');
   }
   return out;
@@ -204,6 +205,11 @@ export function openScores(dbFile, o = {}) {
   const db = openDb(dbFile, { readOnly: true });
   const publicOnly = !!o.publicOnly;
   const compact = !!db.prepare("SELECT 1 FROM sqlite_master WHERE name='score_hits'").get();
+  const families = !!db.prepare("SELECT 1 FROM meta WHERE key='works2'").get();
+  if (publicOnly && !families) {
+    db.close();
+    throw new Error('Rebuild the public score index with tools/scores/clean.mjs');
+  }
   let cachedSummary = /** @type {any} */ (null);
   /** @type {Map<string, { name: string, count: number, works: number }[]>} */
   const shelfCompCache = new Map();
@@ -297,8 +303,9 @@ export function openScores(dbFile, o = {}) {
     const partsParsed = partsRaw ? parseParts(partsRaw) : null;
     if (partsRaw && !partsParsed) return empty();
 
-    const groupWorks = !workRaw && !all;
-    const filtered = groupWorks && !!(keyParsed || partsParsed || wWords.length ||
+    const parent = families && workRaw.startsWith('p:');
+    const groupWorks = (!workRaw || parent) && !all;
+    const filtered = groupWorks && !!(parent || keyParsed || partsParsed || wWords.length ||
       tuneParsed || shelf || qTerms.length || cTerms.length || conflict);
     const workBestCol = publicOnly ? 's.work_best_pub' : 's.work_best';
     const workVerCol = publicOnly ? 's.work_versions_pub' : 's.work_versions';
@@ -319,6 +326,7 @@ export function openScores(dbFile, o = {}) {
       s.genres, s.tags, s.key_sig, s.metre, s.tempo, s.bars, s.seconds,
       s.parts, s.notes, s.instruments, s.rating, s.views,
       s.licence, s.licence_url, s.licence_conflict, s.tune,
+      ${families ? 's.parent_work, s.parent_title, s.movement, s.sequence,' : ''}
       s.shelf, s.work, ${workVerCol} AS _versions, s.catalogue, s.cat_sort, s.living, s.hidden, s.hide_reason
     `;
     const TEXT_COLS = '{title subtitle composer composer_raw arranger genres tags}';
@@ -355,7 +363,7 @@ export function openScores(dbFile, o = {}) {
       if (!all) where.push('s.hidden = 0');
       if (publicOnly) where.push('s.living = 0');
       if (shelf) { where.push('s.shelf = ?'); args.push(shelf); }
-      if (workRaw) { where.push('s.work = ?'); args.push(workRaw); }
+      if (workRaw) { where.push(parent ? 's.parent_work = ?' : 's.work = ?'); args.push(workRaw); }
       if (groupWorks && !filtered) where.push(`${workBestCol} = 1`);
       if (exactComp) { where.push('s.composer_fold = ?'); args.push(compFold); }
 
@@ -387,18 +395,26 @@ export function openScores(dbFile, o = {}) {
       const quality = 's.quality DESC, s.rating DESC, s.views DESC, s.notes DESC, s.rowid';
       const ks = cursorVals ? keysetClause(activeSort, cursorVals) : null;
       let sql;
-      if (compact && filtered && joins.length === 1 && !exactComp &&
+      if (compact && !parent && filtered && joins.length === 1 && !exactComp &&
           !conflict && (ranked || activeSort === 'rating')) {
         // SQLite takes bare columns from the row providing the unique
         // minimum position. Count only the rows that actually matched.
         const source = tuneParsed ? 'scores_tune_fts' : 'scores_fts';
         const filters = where.filter(w => /MATCH|s\.(?:shelf|parts|key_|living)/.test(w))
           .join(' AND ').replaceAll('s.', 'h.');
+        // Folded parent titles are indexed on all movements. Use one
+        // sortable rank so the keyset cursor also respects movement order.
+        let rank = ranked ? 'f.rank' : '0';
+        if (families && ranked) {
+          args.unshift(ftsFold(qRaw));
+          rank = `CASE WHEN h.parent_title<>'' AND instr(h.parent_title, ?) > 0
+            THEN -10000 + h.sequence ELSE f.rank END`;
+        }
         const after = ks ? 'WHERE ' + ks.sql.replaceAll('s.rowid', 'f.rid').replaceAll('s.', 'f.') : '';
         if (ks) args.push(...ks.args);
         sql = `
           WITH matched AS (
-            SELECT h.rid, h.rating, h.views, count(*) AS n, min(h.pos), ${ranked ? 'f.rank' : '0'} AS rank
+            SELECT h.rid, h.rating, h.views, count(*) AS n, min(h.pos), ${rank} AS rank
             FROM ${source} f CROSS JOIN score_hits h ON h.rid=f.rowid
             WHERE h.visible=1 AND ${filters} GROUP BY h.leader
           ), page AS (
@@ -411,7 +427,7 @@ export function openScores(dbFile, o = {}) {
           ORDER BY p.rank, s.rating DESC, s.views DESC, s.rowid`;
         return db.prepare(sql).all(...args, PAGE + 1, ks ? 0 : fromRaw);
       }
-      if (filtered && joins.length) {
+      if (filtered && (joins.length || parent)) {
         // Filter before choosing a representative. Apply the cursor outside
         // the partition so a runner-up never reappears on the next page.
         sql = `
@@ -431,7 +447,7 @@ export function openScores(dbFile, o = {}) {
         // index. Only multi-version works need a sibling lookup.
         let fields = cols;
         let index = '';
-        if (compact && filtered && activeSort === 'rating' && !conflict && !exactComp) {
+        if (compact && !parent && filtered && activeSort === 'rating' && !conflict && !exactComp) {
           if (shelf) index = 'INDEXED BY idx_scores_shelf_rating';
           else if (partsParsed && partsParsed.min === partsParsed.max)
             index = 'INDEXED BY idx_scores_parts_rating';
@@ -496,6 +512,10 @@ export function openScores(dbFile, o = {}) {
       conflict: !!r.licence_conflict,
       tune: r.tune,
       shelf: r.shelf,
+      parent: r.parent_work || '',
+      parentTitle: r.parent_title || '',
+      movement: r.movement || 0,
+      sequence: r.sequence || 0,
       work: r.work,
       versions: Number(r._versions || 1),
       catalogue: r.catalogue,

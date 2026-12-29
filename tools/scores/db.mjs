@@ -11,6 +11,10 @@ const CLEAN_COLUMNS = /** @type {[string, string][]} */ ([
   ['subtitle_raw', "TEXT NOT NULL DEFAULT ''"],
   ['hidden', 'INTEGER NOT NULL DEFAULT 0'],
   ['hide_reason', "TEXT NOT NULL DEFAULT ''"],
+  ['parent_work', "TEXT NOT NULL DEFAULT ''"],
+  ['parent_title', "TEXT NOT NULL DEFAULT ''"],
+  ['movement', 'INTEGER NOT NULL DEFAULT 0'],
+  ['sequence', 'INTEGER NOT NULL DEFAULT 0'],
   ['alias', "TEXT NOT NULL DEFAULT ''"],
   ['level', "TEXT NOT NULL DEFAULT ''"],
   ['quality', 'REAL NOT NULL DEFAULT 0'],
@@ -139,6 +143,7 @@ export function ensureIndexes(db) {
       WHERE status='ok' AND hidden=0 AND duplicate_of IS NULL AND licence_conflict=0;
     CREATE INDEX IF NOT EXISTS idx_scores_parts_rating ON scores(parts, rating DESC, views DESC, rowid)
       WHERE status='ok' AND hidden=0 AND duplicate_of IS NULL AND licence_conflict=0;
+    CREATE INDEX IF NOT EXISTS idx_scores_parent ON scores(parent_work,sequence);
     CREATE INDEX IF NOT EXISTS idx_scores_quality ON scores(work, quality DESC, rating DESC, views DESC, notes DESC, rowid);
     CREATE INDEX IF NOT EXISTS idx_scores_people ON scores(shelf, composer, work, living)
       WHERE status='ok' AND hidden=0 AND duplicate_of IS NULL AND licence_conflict=0;
@@ -182,14 +187,14 @@ export function makeWriter(db) {
       tempo, bars, seconds, parts, raw_parts, notes, raw_notes, matched_notes, notes_kept,
       loss_reason, instruments, rating, n_ratings, views, licence, licence_url,
       licence_conflict, csv_group, duplicate_of, tune, tune_toks, tune_open, tune_mid,
-      source_path, ms, work, cat_sort
+      source_path, ms, work, cat_sort, living
     ) VALUES (
       ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
       ?, ?, ?, ?, ?, ?, ?, ?, ?,
       ?, ?, ?, ?, ?, ?, ?, ?, ?,
       ?, ?, ?, ?, ?, ?, ?,
       ?, ?, ?, ?, ?, ?, ?,
-      ?, ?, ?, ?
+      ?, ?, ?, ?, 1
     )
   `);
   const insSpl = db.prepare('INSERT OR REPLACE INTO score_spl(id, spl) VALUES (?, ?)');

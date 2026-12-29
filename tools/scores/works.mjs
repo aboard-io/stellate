@@ -138,7 +138,7 @@ export function extractCatalogue(title, subtitle, composerRaw, composer) {
 
   const pfx = normCatPrefix(m[1]);
   const roman = m[2] ? String(m[2]).toUpperCase() : '';
-  const n1raw = String(m[3] || '');
+  const n1raw = String(m[3] || '').replace(/^0+(?=\d)/, '');
   const n1 = parseInt(n1raw, 10) || 0;
   const n1s = n1raw.replace(/^\d+/, '');
   let n2raw = String(m[4] || '');
@@ -166,6 +166,7 @@ export function extractCatalogue(title, subtitle, composerRaw, composer) {
     }
   }
 
+  n2raw = n2raw.replace(/^0+(?=\d)/, '');
   const n2s = n2raw ? n2raw.replace(/^\d+/, '') : '';
   const parsed = { pfx, roman, n1raw, n1, n1s, n2raw, n2, n2s, n3, book: 0, explicitNo: /^Op\.$/i.test(pfx) || /(?:no|nr|nº|n°|№|number|#|n\d)/i.test(m[0]) };
   const fmt = formatCatalogueAndSort(parsed, title);
@@ -570,9 +571,6 @@ export function cleanPieceName(title, subtitle, composer, dominantTitle) {
     return hay.replace(new RegExp(`\\b${esc}\\b`, 'g'), ' ').replace(/\s+/g, ' ').trim();
   };
   if (domFold) folded = stripPhrase(folded, domFold);
-  // Also strip common translated/abbreviated collection names
-  folded = folded.replace(/\b(?:album\s+for\s+the\s+young|ablum\s+for\s+the\s+young|saint\s+john\s+passion|christmas\s+oratorio|oratorio\s+di\s+natale|the\s+nutcracker\s+suite|nutcracker\s+suite|the\s+nutcracker|nutcracker|the\s+four\s+seasons|four\s+seasons|the\s+art\s+of\s+fugue|musical\s+offering|the\s+planets|planets|the\s+pines\s+of\s+rome|pines\s+of\s+rome|douze\s+etudes|poetic\s+waltzes|carnavall?\s+des\s+animaux|le\s+carnaval\s+des\s+animaux|messiah|for\s+children|after\s+(?:hungarian|slovakian)\s+folksongs|based\s+on\s+hu[ng]*arian\s+folk\s+tunes|a\s+l\s+usage\s+des\s+commencants|practical\s+manual\s+of\s+harmony|swan\s+lake|winterreise|schwanengesang|dichterliebe|kindertotenlieder|holberg\s+suite|the\s+seasons)\b/g, ' ').replace(/\s+/g, ' ').trim();
-
   // Strip composer full name and surname
   const compBase = (composer || '').replace(/^Attributed to\s+/i, '');
   const compWords = ftsFold(compBase).split(/\s+/).filter(w => w.length >= 3);
@@ -705,7 +703,7 @@ export function tunesBeginAlike(nzA, nzB) {
 }
 
 // ===================================================================== collection evidence & whole-cycle rules (Rules 3 & 4)
-const COLLECTION_TITLE_RE = /\b(?:etudes|études|preludes|préludes|präludien|caprices|variations|variationen|partite|lieder|gesänge|gesange|songs|airs|dances|tänze|taenze|walzer|waltzes|valses|mazurkas|nocturnes|polonaises|impromptus|bagatelles|intermezzi|studies|lessons|pieces|stücke|stuecke|poems|trios|duets|canons|inventions|sinfonias|sonatas|sonatinas|suites|partitas|symphonies|concertos|chorales|madrigals|motets|ballet|opera|oratorio|passion|johannespassion|matthäuspassion|mass|messe|requiem|cantata|magnificat|suite|partita|symphony|symphonie|sonata|sonate|concerto|quartet|quintet|album|book|livre|heft|manuscript|manual|m[ée]thode|collection|cycle|carnaval|seasons|stagioni|planets|pictures|exhibition|kunst\s+der\s+fuge|art\s+of\s+fugue|musikalisches\s+opfer|musical\s+offering|water\s+music|nutcracker|swan\s+lake|messiah|winterreise|müllerin|mullerin|schwanengesang|dichterliebe|kindertotenlieder|for\s+children|mikrokosmos|balkan\s+princess|beauty\s+and\s+the\s+beast|weihnachtsoratorium|christmas\s+oratorio|clavier|wohltemperierte|well\s+tempered|gloria|stabat\s+mater|te\s+deum|goldberg|pini\s+di\s+roma|holberg|bergamasque|symra|clairi[èe]res|sol\s*fa|undertale)\b/i;
+const COLLECTION_TITLE_RE = /\b(?:etudes|études|preludes|préludes|präludien|caprices|variations|variationen|partite|lieder|gesänge|gesange|songs|airs|dances|tänze|taenze|walzer|waltzes|valses|mazurkas|nocturnes|polonaises|impromptus|bagatelles|intermezzi|studies|lessons|pieces|stücke|stuecke|poems|trios|duets|canons|inventions|sinfonias|sonatas|sonatinas|suites|partitas|symphonies|concertos|chorales|madrigals|motets|ballet|opera|oratorio|passion|mass|messe|requiem|cantata|magnificat|suite|partita|symphony|symphonie|sonata|sonate|concerto|quartet|quintet|album|book|livre|heft|manuscript|manual|m[ée]thode|collection|cycle)\b/i;
 
 const WHOLE_EXPLICIT_RE = /\b(?:complete|entire|full\s+(?:cycle|opera|ballet|oratorio|suite|symphony|sonata|concerto|work|set)|all\s+\d+\s+(?:movements?|etudes?|études?|preludes?|préludes?|songs?|variations?|pieces?)|mvt\.?\s*i\s*[-–—]\s*(?:iii|iv|v|vi)|mov(?:t|ement)?s?\s*1\s*[-–—]\s*[2-9]|(?:dances?|etudes?|études?|preludes?|préludes?|songs?|pieces?|no\.?s?)\s*\d+\s*(?:to|[-–—])\s*\d+|first\s+movement.*second\s+movement|tableaux\s+d'une\s+exposition|selections\s+from\s+the)\b/i;
 
@@ -865,7 +863,7 @@ function markWholeCycleRows(entries, visEntries) {
     const bars = x.it.r.bars || 0;
     const notes = x.it.r.notes || 0;
     const sub = x.it.subtitle || '';
-    const num = x.pInfo.num || 0;
+    const num = x.it.movement || x.pInfo.num || 0;
     // Explicit non-first piece/movement number -> never reclassified as whole cycle
     if (num > 1 && !x.pInfo.isMultiRange) { x.isWhole = false; continue; }
     // Explicit multi-range or "Complete / Selections / First Movement - Second Movement"
@@ -875,12 +873,12 @@ function markWholeCycleRows(entries, visEntries) {
     }
     const singleWord = SINGLE_PIECE_SUB_RE.test(sub);
     // Extreme outlier (even if subtitle picked up "No. 1", e.g. Chopin Op. 25 919b!)
-    if (bars >= 700 && notes >= 7000 && bars >= refBars * 4.5 && notes >= refNotes * 3.0) {
+    if (bars >= 700 && notes >= 7000 && bars >= refBars * 4.5 && notes >= refNotes * 3.0 && !refSet.some(other=>other !== x && other.it.movement && other.it.r.bars >= .8*bars)) {
       x.isWhole = true;
       continue;
     }
     // Clear whole-work outlier with no piece number (e.g. Beethoven Op. 55/67, Bach suites/partitas, Goldberg, Holberg)
-    if (num === 0 && !singleWord) {
+    if (num === 0 && !singleWord && !refSet.some(other=>other !== x && other.it.movement && other.it.r.bars >= .8*bars)) {
       if (bars >= 380 && notes >= 3500 && bars >= refBars * 3.2 && notes >= refNotes * 2.2) {
         x.isWhole = true;
         continue;
@@ -983,6 +981,7 @@ export function assignWorks(items, db, classify) {
 
     const entries = groupItems.map((it, idx) => {
       const pInfo = extractPieceNum(it.title, it.subtitle, it.catInfo, msPrefix);
+      if (it.movement && !pInfo.isMultiRange && MULTI_MVT_WORK_TITLE_RE.test(it.title)) pInfo.num = it.movement;
       const pieceNumKey = pInfo.num ? ((pInfo.book ? 'b' + pInfo.book + ':' : '') + pInfo.num + pInfo.suffix) : '';
       const pieceName = cleanPieceName(it.title, it.subtitle, it.comp, domTitle);
       const nzOpen = nonZeroOpenIvs(it.r.tune_open, it.r.tune);
@@ -1267,7 +1266,7 @@ export function assignWorks(items, db, classify) {
       list.push(it);
     }
     for (const list of byWork.values()) {
-      list.sort((a, b) => (b.quality - a.quality) || (b.r.rating - a.r.rating) || (b.r.views - a.r.views) || (b.r.notes - a.r.notes) || (a.r.rowid - b.r.rowid));
+      list.sort((a, b) => (b.quality - a.quality) || (b.r.rating - a.r.rating) || (b.r.views - a.r.views) || (b.r.notes - a.r.notes) || a.r.id.localeCompare(b.r.id));
       const n = list.length;
       for (let k = 0; k < n; ++k) {
         if (pubOnly) { list[k].workVersionsPub = n; list[k].workBestPub = k === 0 ? 1 : 0; }
