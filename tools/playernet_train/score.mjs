@@ -1,6 +1,4 @@
-import {playerBands} from './targets.mjs';
-
-// Decode both S88PNET1 files, including their own output ranges. Use the
+// Decode S88PNET1 files, including their own output ranges. Use the
 // PlayerNet.h activation approximation, accumulating in JS double precision.
 function predict(buf, role) {
   if (buf.toString('ascii', 0, 8) !== 'S88PNET1' || buf.readUInt16LE(10) !== role)
@@ -39,16 +37,14 @@ function predict(buf, role) {
 }
 
 export function score(buf, role, test) {
-  const run = predict(buf, role), player = role < 4;
-  const bands = Array(player ? 3 : 24).fill(0);
+  const run = predict(buf, role);
+  const bands = Array(24).fill(0);
   let attack = 0, level = 0, frames = 0, starts = 0;
   for (const seq of test) {
     run(seq).forEach((y,t) => {
-      const fr = seq[t], i = player ? 0 : 24;
-      const got = player ? playerBands(role === 3, y, fr) : y;
-      const want = player ? fr.bands : fr.y;
-      for (let b = 0; b < bands.length; ++b) bands[b] += Math.abs(got[b]-want[b]);
-      const err = Math.abs(y[i]-fr.y[i]);
+      const want = seq[t].y;
+      for (let b = 0; b < bands.length; ++b) bands[b] += Math.abs(y[b]-want[b]);
+      const err = Math.abs(y[24]-want[24]);
       if (t < 10) { attack += err; starts++; }
       level += err; frames++;
     });

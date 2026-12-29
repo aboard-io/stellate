@@ -48,7 +48,9 @@ S88_API void s88_init(double sampleRate, int block) {
     if (!studio) studio = std::make_unique<s88::Studio>();
     studio->prepare(sampleRate, maxBlock);
 #ifdef __EMSCRIPTEN__
-    studio->engine().live(inAudioWorklet() != 0);
+    const bool worklet = inAudioWorklet() != 0;
+    studio->engine().live(worklet);
+    if (worklet) studio->requestPieces(); // A first note can precede the sample bank listings.
 #endif
     outL.assign(size_t(maxBlock), 0.f);
     outR.assign(size_t(maxBlock), 0.f);

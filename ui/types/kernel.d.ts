@@ -65,7 +65,7 @@ interface Pattern {
 interface ClipMusic extends Omit<Pattern, 'name' | 'spans' | 'srcs' | 'mangles' | 'lanes' | 'made' | 'id' | 'spare' | 'drawn' | 'chalk'> { mangles?: Mangle[]; lanes?: Lane[]; hand?: { at: number; notes?: Omit<Note, 's'>[]; lanes?: Record<string, number> }[] }
 /** a clip in a pattern that was written for one part, and where it is in its own music (os/doc/cells.js) */
 interface Span { s: number; len: number; name?: string; on?: number; more?: number; at?: number; loop?: number; src?: number; plays?: number; stop?: number; nat?: number; rest?: number; of?: number; die?: number[]; mute?: number[] }
-interface Sound { name: string; patch?: any; kit?: any[] | null }
+interface Sound { name: string; patch?: any; kit?: any[] | null; layers?: { patch: any }[] }
 interface LossRoute {
   slit?:number; contrast?:number; filmRate?:number; weave?:number; grain?:number; dust?:number;
   rpm?:number; groove?:number; eccentric?:number; bleed?:number; scratch?:number; crackle?:number;
@@ -75,6 +75,7 @@ interface LossRoute {
   hiss?:number; wow?:number; flutter?:number; dropout?:number; seed?:number;
   copy?:number; listen?:number; hz?:number; bits?:number; linear?:number; on?:number; monitor?:number; solo?:number; bypass?:number; grid?:number; length?:number; inputSteps?:number; inserts?: any[] }
 interface Track {
+  layers?: { patch: any }[];
   /** the lock, and what is drawn on the track's sheet (os/doc/lock.js, chalk.js) */
   lock?: any; chalk?: any;
   stickies?: { id: string; bar: number; beats: number; amount: number }[];

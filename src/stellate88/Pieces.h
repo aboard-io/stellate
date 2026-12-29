@@ -41,14 +41,11 @@ struct Pieces {
     bool on = false; // (a list alone has been given: the page has the files)
     // the nets that sing and speak, megabytes each, that most songs have no use for
     static constexpr int VOX = singer::SINGERS;
-    static constexpr int BRASS = VOX + 1, WIND = VOX + 2, BOW = VOX + 3, MORPH = VOX + 4;
+    static constexpr int MORPH = VOX + 1;
     struct Net { const char* file = nullptr; uint32_t used = 0; bool in = false, refused = false; } nets[MORPH + 1];
     std::shared_ptr<const singer::Card> cards[VOX];
     Pieces() {
         for (int i = 0; i < VOX; ++i) nets[i].file = singer::ranges[i].file;
-        nets[BRASS].file = "cards/player-brass.bin";
-        nets[WIND].file = "cards/player-wind.bin";
-        nets[BOW].file = "cards/player-bow.bin";
         nets[MORPH].file = "cards/neural9-morph.bin";
         nets[VOX].file = "cards/vox-ml.bin";
     }

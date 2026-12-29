@@ -15,9 +15,6 @@
 static void loadPnetCards() {
     const char* files[s88::pnet::ROLE_COUNT] = {
         "ui/cards/vox-ml.bin",
-        "ui/cards/player-brass.bin",
-        "ui/cards/player-wind.bin",
-        "ui/cards/player-bow.bin",
         "ui/cards/neural9-morph.bin",
     };
     for (int r = 0; r < s88::pnet::ROLE_COUNT; ++r) {
@@ -63,7 +60,7 @@ int main(int argc, char** argv) {
     using namespace s88;
     loadPnetCards();
 
-    // 1. Unit-test multi-osc + radiator chain + radiator controls + Neural-DDSP + PlayerNet
+    // 1. Unit-test multi-osc + radiator chain + radiator controls + neural morph
     {
         const std::string j = R"JSON({
             "instrument": "Synth Test",
@@ -89,7 +86,7 @@ int main(int argc, char** argv) {
                 {"from": "f", "to": "sh"},
                 {"from": "sh", "to": "ch"}
             ],
-            "play": {"exciters": ["o1", "ss", "fm", "dd"], "gesture": {"role":"brass", "control":"CUTOFF"}, "dampers": [], "soft": 0.3, "loud": 1.0, "release": 0.05},
+            "play": {"exciters": ["o1", "ss", "fm", "dd"], "dampers": [], "soft": 0.3, "loud": 1.0, "release": 0.05},
             "controls": [
                 {"name": "CUTOFF", "tip": "Filter cutoff", "value": 0.5, "part": "f", "param": "cutoff", "lo": 100, "hi": 12000, "curve": "exp"},
                 {"name": "FOLD", "tip": "Wavefolder drive", "value": 0.5, "part": "sh", "param": "drive", "lo": 1, "hi": 10, "curve": "linear"}
@@ -105,29 +102,8 @@ int main(int argc, char** argv) {
         assert(stDark.finite && stBright.finite);
         assert(stDark.rms > 0.02 && stBright.rms > 0.02);
         assert(stBright.zcr > stDark.zcr && "raising ladder filter cutoff must brighten spectrum");
-        std::printf("ok  BUILT v2 multi-osc+DDSP+Player+chain+controls (slots=%d, darkZCR=%.4f, brightZCR=%.4f)\n",
+        std::printf("ok  BUILT v2 multi-osc+DDSP+chain+controls (slots=%d, darkZCR=%.4f, brightZCR=%.4f)\n",
             chk.slots, stDark.zcr, stBright.zcr);
-    }
-
-    // Each player can move a level. With the knob down the bus stays exactly silent.
-    for (const char* role : {"bow", "brass", "wind"}) {
-        const std::string json = std::string(R"({
-            "instrument":"Gesture test", "gain":1,
-            "parts":[{"id":"b","kind":"bus"},{"id":"o","kind":"osc.blep","set":{"wave":1}}],
-            "joins":[{"excite":"o","on":"b"}],
-            "play":{"exciters":["o"],"gesture":{"role":")") + role + R"(","control":"DEPTH"}},
-            "controls":[{"name":"DEPTH","value":1,"part":"o","param":"level","lo":0,"hi":1}]
-        })";
-        const auto& desc = built::check(json);
-        assert(desc.inst && desc.error.empty());
-        inst::Voice v(*desc.inst, 48000);
-        assert(v.control("DEPTH", 0));
-        assert(renderVoice(v, 440).peak == 0);
-        assert(v.control("DEPTH", 1));
-        const auto shaped = renderVoice(v, 440);
-        assert(shaped.finite && shaped.rms > 0 && v.gesture && v.gesture->depth < 1);
-        v.gesture.reset();
-        assert(renderVoice(v, 440).rms > shaped.rms);
     }
 
     // 2. If manifest JSONL passed on CLI: audit every instrument (all 128 GM + 47 drum zones + 7 hybrids)

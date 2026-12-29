@@ -101,13 +101,15 @@ neuron-engine-fm = FM
 neuron-engine-folder-and-gate = Folder and gate
 neuron-engine-grains = Grains
 neuron-engine-instruments = Neural tones
+neuron-physical-model = Physical model
+neuron-physical-models = Physical models
 neuron-engine-organ = Organ
 neuron-engine-recordings = Recordings
 neuron-engine-singers = Singers
 neuron-engine-strings = Strings
 neuron-engine-wave-cubes = Wave cubes
 neuron-engine-waves-and-phase = Waves and phase
-# Neural engines: ways of making sound.
+# Ways of making sound.
 neuron-engines = Engines
 neuron-fine-tune = Fine tune
 neuron-follow = Follow
@@ -388,7 +390,7 @@ mfr-guessing = Listening for which instrument it is…
 # The page has guessed, and is not sure: four instruments are shown to press.
 mfr-unsure = Hard to tell which instrument this is. Press yours.
 # Under a guessed instrument: how likely it is, in percent.
-mfr-likely = { $percent }% likely
+mfr-likely = At least { $percent }% correct in tests
 mfr-ask = Choose the instrument nearest to yours.
 # $near says how close it is; $now and $was are differences in dB, now and at the start.
 mfr-fitting = { $near ->

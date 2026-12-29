@@ -2683,10 +2683,10 @@ window.S88App.splModules = [
   },
   {
     "lib": "euro-units",
-    "fn": "neural9",
-    "title": "EURO NEURAL",
+    "fn": "nest_patch",
+    "title": "EURO NEST",
     "args": [],
-    "about": "A whole NEURON patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it."
+    "about": "A whole signal graph as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it."
   },
   {
     "lib": "euro-voices",
@@ -3500,7 +3500,7 @@ window.S88App.splLibraries = {
   "euro-sources": {"funcs":{"keyed":["r","name"],"oscillator":["r","name","tune"],"complexosc":["r","name","ratio"],"harmonics":["r","name"],"swarm":["r","name"],"noises":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-systems": {"funcs":{"cords":["pairs"]},"fields":{},"uses":["euro-sources","euro-shapers","euro-control","euro-sequence","euro-models","euro-voices","euro-cube","euro-units","euro-effects","euro-tools","euro-sound"]},
   "euro-tools": {"funcs":{"ctl":["m","part","from"],"steady":["m","part","v"],"normal":["m","part","label","from"],"count":["m","part","label","start","low","high"],"blip":["m","part","gate","label"],"of1":["m","part","f","from"],"of2":["m","part","f","a","b"],"addressed":["m","most"],"manytoone":["r","name"],"onetomany":["r","name"],"handdown":["r","name"],"director":["r","name"],"chordfinder":["r","name"],"ratchet":["r","name"],"divider":["r","name"],"gatetools":["r","name"],"mostleast":["r","name"],"cvenvelope":["r","name"],"quarters":["r","name"],"latelfo":["r","name"]},"fields":{},"uses":["euro"]},
-  "euro-units": {"funcs":{"model":["r","name","kind","depth","plus","minus"],"jacks":["m","parts"],"bow":["r","name"],"hammer":["r","name"],"reed":["r","name"],"lips":["r","name"],"fold":["r","name"],"jet":["r","name"],"string":["r","name"],"body":["r","name"],"tube":["r","name"],"wood":["r","name"],"openstrings":["r","name"],"crowd":["r","name"],"doorstop":["r","name"],"cello":["r","name"],"anvil":["r","name"],"grand":["r","name"],"tine":["r","name"],"clarinet":["r","name"],"trumpet":["r","name"],"neural9":["r","name"]},"fields":{},"uses":["euro"]},
+  "euro-units": {"funcs":{"model":["r","name","kind","depth","plus","minus"],"jacks":["m","parts"],"bow":["r","name"],"hammer":["r","name"],"reed":["r","name"],"lips":["r","name"],"fold":["r","name"],"jet":["r","name"],"string":["r","name"],"body":["r","name"],"tube":["r","name"],"wood":["r","name"],"openstrings":["r","name"],"crowd":["r","name"],"doorstop":["r","name"],"cello":["r","name"],"anvil":["r","name"],"grand":["r","name"],"tine":["r","name"],"clarinet":["r","name"],"trumpet":["r","name"],"nest_patch":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-voices": {"funcs":{"filtered":["m","src","env","start","amt","kind","res","drive"],"mono32":["r","name"],"acidbox":["r","name"],"polysub":["r","name"],"drum88":["r","name"],"kick":["r","name"],"snare":["r","name"],"hats":["r","name"]},"fields":{},"uses":["euro"]},
   "euro": {"funcs":{"eurorack":["name","rows","hp"],"unit":["r","name","group","depth","plus","minus","plate"],"pot":["m","part","label","start","unit","low","high"],"dialed":["id","param","start","unit","low","high"],"capped":["id","param","size","cap"],"att":["m","part","input","label","start"],"octin":["m","part","input","label","start"],"two":["m","part","kind","a","b"],"cutoff":["m","start"],"pitched":["m","tune","rate"],"pace":["m","label","start","low","high"],"clockin":["m","beats"],"shaped":["m","p","gate","names","at","label"],"fallen":["m","p","gate","label","ms"],"drifting":["m"],"level":["m","part","from","label","start"],"turn":["name","part","param","value"]},"fields":{},"uses":["matrix"]},
   "hundred": {"funcs":{"leave":["m","part","src","name"],"turns":["id","param","start","unit","low","high"],"clock140":["r","name"],"random165":["r","name"],"oscillators158":["r","name"],"modulation111":["r","name"],"envelope180":["r","name"],"gate110":["r","name"],"mixer106":["r","name"],"sequencer123":["r","name"],"touch112":["r","name"],"hundred":["r"],"played":["r","c"],"study":["r","c","s"]},"fields":{},"uses":["racks"]},
@@ -3991,7 +3991,7 @@ window.S88App.splMetadata = {
     "about": "Surreal hybrid: through-zero FM metallic carrier coupled with a struck modal bar and wavefolder shimmer."
   },
   "instruments/glass-choir-pluck": {
-    "title": "Glass Choir Pluck",
+    "title": "Neural Glass Choir Pluck",
     "about": "A neural choir over plucked strings."
   },
   "instruments/magnetic-rain-plate": {
@@ -4004,7 +4004,7 @@ window.S88App.splMetadata = {
   },
   "instruments/sub-organ-brass": {
     "title": "Sub Organ Brass",
-    "about": "Breath shapes a pulse over two drawbars."
+    "about": "A pulse swells over two drawbars."
   },
   "instruments/supersaw-board": {
     "title": "Supersaw Soundboard",
@@ -5027,7 +5027,7 @@ window.S88App.splMetadata = {
   "racks/eurorack-nine-in-a-case": {
     "icon": "T_OSC",
     "title": "Nine in a case",
-    "about": "A NEURON patch as one module, folded and phased. PATCH on the module picks another."
+    "about": "A signal graph as one module, folded and phased. PATCH on the module picks another."
   },
   "racks/eurorack-pipes": {
     "icon": "T_OSC",

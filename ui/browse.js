@@ -38,7 +38,7 @@ const commandText = {
 root.S88Browse = g => {
 const M = root.S88, L = root.S88L, C = root.S88C, A = root.S88App, O = root.S88Ops, Lib = root.S88Library, SK = root.S88SoundKinds, Au = root.S88Audition;
 // the drawing of a family of sounds, where a sound has none of its own (ui/kit/synth-icons.js)
-const DRAWN = { Init: 'OSC', Keys: 'PIANO', Guitar: 'GUITAR', Bass: 'PLUCK', Strings: 'BOW', Brass: 'BRASS', Woodwind: 'FLUTE', Voice: 'VOICE', Mallets: 'STRUCK', Synth: 'OSC', Texture: 'SPECTRA', Drums: 'DRUM', 'Drum kits': 'KIT', Operators: 'FM', 'NEURON voices': 'VECTOR', 'Wave cubes': 'TABLE', Recordings: 'AUDIO', Racks: 'RACK' },
+const DRAWN = { Init: 'OSC', Keys: 'PIANO', Guitar: 'GUITAR', Bass: 'PLUCK', Strings: 'BOW', Brass: 'BRASS', Woodwind: 'FLUTE', Voice: 'VOICE', Mallets: 'STRUCK', Synth: 'OSC', Texture: 'SPECTRA', Drums: 'DRUM', 'Drum kits': 'KIT', Operators: 'FM', 'Voice recipes': 'VECTOR', 'Wave cubes': 'TABLE', Recordings: 'AUDIO', Racks: 'RACK' },
   FX = { Space: 'VERBLAB', Echo: 'DELAYLAB', Modulation: 'MODLAB', Drive: 'FUZZLAB', Dynamics: 'LIMITLAB', Filter: 'FILTERLAB', Pitch: 'PITCHLAB', Rhythm: 'BEATLAB', Wear: 'FUZZLAB', Chains: 'USER', 'Effect circuits': 'USER', 'Aging machines': 'FUZZLAB', Grooves: '', Mangles: '' };
 const drawn = (i, fam) => (DRAWN[fam] ? 'synth:' + DRAWN[fam] : FX[fam] ? 'fx:' + FX[fam] : fam === 'Grooves' ? 'synth:DRUM' : 'studyCode');
 /** your own, kept in this browser: sounds, kits and songs, first in their shelves */
@@ -147,9 +147,17 @@ async function partOps(t, i, p, whole) {
 }
 /** a NEURON recipe as one layer */
 /** a recipe as one voice, with all it says of the singer too */
-async function recipeOp(r) { const n = (v, hi, d = 0) => Math.max(0, Math.min(hi, Math.round(v ?? d))), inst = await root.S88SplBridge.neural9Of({ core: n(r.ca, 11), prog: n(r.pa, 182), cube: r.cube, pcm: r.pcm }, { core: n(r.cb, 11), prog: n(r.pb, 182), cube: r.cube, pcm: r.pcm });
+async function recipeOp(r) { const n = (v, hi, d = 0) => Math.max(0, Math.min(hi, Math.round(v ?? d))), inst = await root.S88SplBridge.neural9Of({ core: n(r.ca, 11), prog: n(r.pa, 191), cube: r.cube, pcm: r.pcm }, { core: n(r.cb, 11), prog: n(r.pb, 191), cube: r.cube, pcm: r.pcm });
+  if (r.soft != null) Object.assign(inst.play, { soft: r.soft, loud: r.loud });
+  if (r.balance) {
+    // One level correction in dB per octave, interpolated by semitone.
+    inst.keys = { lo: 36, db: Array.from({ length: 49 }, (_, i) => {
+      const k = Math.min(3, Math.floor(i / 12)), t = i / 12 - k;
+      return r.balance[k] * (1 - t) + r.balance[k + 1] * t;
+    }) };
+  }
   if (r.trim) inst.gain *= 10 ** (r.trim / 20);
-  return M.op({ type: 'BUILT', inst: O.clone(inst), level: 100, ratio: 3, keytrack: 1, unison: 1, detune: 0, vel: 50, pos: n(r.morph, 127), posY: n(r.matter, 127, 64), posZ: n(r.drive, 127, 64), pw: n(r.matter_b ?? (r.matter ?? 64) * 100 / 127, 100), fb: n(r.drive_b ?? (r.drive ?? 64) * 100 / 127, 100), damp: n(r.uni, 100, 50), snap: n(r.strike, 100, 0), cons: n(r.bright, 100, 58), breath: n(r.space, 100, 40), env: { a: 5, d: 900, s: 80, r: 350, ...(r.env || {}) },
+  return M.op({ type: 'BUILT', inst: O.clone(inst), level: 100, ratio: 3, keytrack: 1, unison: 1, detune: 0, vel: r.vel ?? 50, pos: n(r.morph, 127), posY: n(r.matter, 127, 64), posZ: n(r.drive, 127, 64), pw: n(r.matter_b ?? (r.matter ?? 64) * 100 / 127, 100), fb: n(r.drive_b ?? (r.drive ?? 64) * 100 / 127, 100), damp: n(r.uni, 100, 50), snap: n(r.strike, 100, 0), cons: n(r.bright, 100, 58), breath: n(r.space, 100, 40), env: { a: 5, d: 900, s: 80, r: 350, ...(r.env || {}) },
     ...(r.vt != null ? { voiceType: r.vt, style: r.style || 0, choir: r.choir || 1, harmony: r.harmony || 0, effort: r.effort ?? 58, singRing: r.ring ?? 30, growl: r.growl || 0, diction: 72, legato: 50 } : {}) }); }
 async function partHeard(i) {
   const drums = i.kind === 'grooves' || !!(Lib.phrase(i) || {}).drums;

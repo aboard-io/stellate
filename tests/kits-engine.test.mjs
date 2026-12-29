@@ -109,18 +109,18 @@ test('ModelKit output compiles with the published SPL command arguments', async 
   assert.deepEqual(result.diagnostics, []);
 });
 
-test('ModelKit gestures bind a named control and survive SPL export', async () => {
+test('ModelKit named controls survive SPL export', async () => {
   const model = createModelSpec('Breath');
   addPart(model, 'tone', 'osc.blep');
   addPart(model, 'out', 'bus');
   addJoin(model, { excite: 'tone', on: 'out' });
   model.controls.push({ name: 'AIR', value: 1, moves: [{ part: 'tone', param: 'level', lo: 0, hi: 1 }] });
-  setPlay(model, { exciters: ['tone'], gesture: { role: 'wind', control: 'AIR' } });
+  setPlay(model, { exciters: ['tone'] });
   assert.ok(validateModelSpec(model).ok);
   const spl = modelSpecToSpl(model);
-  assert.match(spl, /i.play.gesture = .*wind.*AIR/);
+  assert.match(spl, /control.*AIR/);
   assert.ok((await verifySplSource(spl, { filePath: 'ui/spl/instruments/breath.spl' })).ok);
-  model.play.gesture.control = 'MISSING';
+  model.controls[0].moves[0].part = 'MISSING';
   assert.equal(validateModelSpec(model).ok, false);
 });
 

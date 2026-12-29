@@ -31,7 +31,7 @@ assert.ok(at.parsed < PARSED, `${at.parsed} characters parsed before the song pl
 // by itself: the packed contents, and nothing whole
 await page.waitForFunction(() => window.S88Drawers.NAMES.every(n => window.S88Drawers.open().bytes[n] > 0), null, { timeout: 30000 });
 await page.waitForTimeout(1500); await Promise.all(wait);
-assert.deepEqual([...got.keys()].filter(f => /^cards\/(player-|neural9-|vox-ml)/.test(f)), [], 'River needs only its singers');
+assert.deepEqual([...got.keys()].filter(f => /^cards\/(neural9-|vox-ml)/.test(f)), [], 'River needs only its singers');
 assert.ok(sum(got) - sum(first) < LATER, `${sum(got) - sum(first)} bytes came after it, more than ${LATER}`);
 const never = ['genres.json', 'presets/patches.json', 'presets/kits.json', 'presets/ops.json'], asked = ['presets/library.json', 'library-index.json', 'docs/index.json', 'docs/book.json', 'spl/scripts.json', 'spl/scores/index.json'];
 assert.deepEqual([...never, ...asked].filter(f => got.has(f)), [], 'read before anybody asked for it');

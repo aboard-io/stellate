@@ -1,6 +1,4 @@
-// SYNTH & NEURAL-DDSP PARTS FOR BUILT v2:
-// Electronic oscillators, analog filters, wavefolders, chorus, Neural-DDSP voices,
-// and shared 100 Hz PlayerNet controllers that plug directly into Instrument.h's
+// Oscillators, filters, wavefolders, chorus and the morphing voice for Instrument.h's
 // Port/Exciter/Radiator graph alongside every physical resonator (string, board,
 // bore, tract, plate, drum, bar) — enabling classic multi-oscillator synths,
 // full General MIDI 128 + Channel 10 drum kits, and electro-acoustic hybrids.
@@ -414,12 +412,9 @@ struct CubeBridge {
 };
 inline CubeBridge& cubeBridge() { static CubeBridge b; return b; }
 
-// ---------------------------------------------------------------- Unified Physical-Neural Continuum Exciter ("All Sound Is One")
-// Combines our Neural 9 morph card with real continuous
-// physical laws: onset strike/pluck/chiff transient, 8 coupled modal resonators (stiff wire <-> wood
-// bar <-> bronze bell <-> gong), coupled sympathetic unison voice, nonlinear pressure-driven wave
-// steepening (brassiness / bow-bite / belt), and a 4-tap Hadamard acoustic chamber — with continuous
-// cross-family morphing between ANY two points in the 128-GM acoustic universe!
+// Two morph slots share the strike, resonators and chamber. Core 0 selects
+// a model by program number or predicts a spectrum with the morph card.
+// The other cores generate their excitation directly.
 struct DdspExciter : Exciter {
     struct PhysDNA {
         float strike, strikeBright, inharm, modalProfile, modalMix, unison, unisonCents, brassiness, bodyDamp, singerRing;
@@ -495,10 +490,10 @@ struct DdspExciter : Exciter {
     static int physIdFor(double coreVal, double progVal) {
         const int c = std::clamp(int(std::lround(coreVal)), 0, 11);
         const int p = int(std::lround(progVal));
-        return (c == 0 && p >= 128 && p <= 182) ? (p - 128) : -1;
+        return (c == 0 && p >= 128 && p <= 191) ? (p - 128) : -1;
     }
     static bool learned(int core, int program) {
-        return (core == 0 && physIdFor(core, program) < 0) || core == 3 || core == 4;
+        return core == 0 && physIdFor(core, program) < 0;
     }
     static double physGain(int id) {
         if (id >= 0 && id <= 3) return 1.45;   // Piano
@@ -708,7 +703,7 @@ struct DdspExciter : Exciter {
         }
         const int famA = progA / 8, famB = progB / 8;
 
-        // Blend physical DNA continuously across the 128-GM acoustic continuum!
+        // Blend the two programs' excitation and body parameters.
         const PhysDNA dA = dnaFor(progA);
         const PhysDNA dB = dnaFor(progB);
         const auto mixF = [mFrac](float a, float b) { return a + (b - a) * mFrac; };
@@ -735,10 +730,9 @@ struct DdspExciter : Exciter {
         p.f0 = float(hz * s88m::pow(2.0, (vib + onsetScoop) / 12.0));
         p.amp = 1.0f;
 
-        // Neural9 CoProcessor — 9 Unified Silicon Synthesis Cores (Core A <-> Core B continuous morph)
+        // Mix the two oscillator cores.
         const float acuWeight = (cA == 0 ? (1.f - mFrac) : 0.f) + (cB == 0 ? mFrac : 0.f);
         const float vaWeight  = (cA == 1 ? (1.f - mFrac) : 0.f) + (cB == 1 ? mFrac : 0.f);
-        const float wtWeight  = (cA == 3 ? (1.f - mFrac) : 0.f) + (cB == 3 ? mFrac : 0.f);
         const float wgWeight  = (cA == 5 ? (1.f - mFrac) : 0.f) + (cB == 5 ? mFrac : 0.f);
         const float modWeight = (cA == 6 ? (1.f - mFrac) : 0.f) + (cB == 6 ? mFrac : 0.f);
         const float voxWeight = (cA == 7 ? (1.f - mFrac) : 0.f) + (cB == 7 ? mFrac : 0.f);
@@ -804,13 +798,14 @@ struct DdspExciter : Exciter {
             p.singerRing = std::max(dnaRing, (0.45f + 0.45f * voxD) * voxWeight);
         }
 
-        // Skip neural Bark GRU inference completely when both active slots are pure non-Bark synth cores
-        const bool wantGru = learned(cA, progA) || ((mFrac > 0.005f || p.coupleMode > 0) && learned(cB, progB));
+        // Only a learned slot contributes a predicted spectrum. A physical or
+        // vocal partner has already been taken out of this mix above.
         float yA[28] = {}, yB[28] = {};
-        const bool okA = wantGru ? evalProgramModel(double(progA), runner, midiNorm, ageNorm, yA) : false;
-        const bool okB = (wantGru && mFrac > 0.005f) ? evalProgramModel(double(progB), runnerB, midiNorm, ageNorm, yB) : false;
-
-        if (okA) {
+        const bool okA = learned(cA, progA) && evalProgramModel(progA, runner, midiNorm, ageNorm, yA);
+        const bool okB = learned(cB, progB) && (mFrac > 0.005f || p.coupleMode > 0)
+            && evalProgramModel(progB, runnerB, midiNorm, ageNorm, yB);
+        if (okA || okB) {
+            if (!okA) std::copy_n(yB, 28, yA);
             p.useBands = true;
             for (int b = 0; b < pnet::DDSP_H_BANDS; ++b) {
                 const float rawDb = okB ? (yA[b] + (yB[b] - yA[b]) * mFrac) : yA[b];
@@ -836,22 +831,8 @@ struct DdspExciter : Exciter {
             p.noiseAmp = std::clamp(0.45f + 1.45f * float(breath), 0.15f, 2.4f);
             p.noisePulse = windOrBow ? 0.38f : 0.15f;
             if (voxWeight <= 0.01f) p.formantOverlay = 0.f;
-            // Core 3 (WT/PD): sculpt Bark harmonic bands with 8 morphing wavetable frames using owning core's params
-            if (wtWeight > 0.01f) {
-                const float wtM = coreParam(3, mCtrlA, mCtrlB);
-                const float wtD = coreParam(3, dCtrlA, dCtrlB);
-                const float wtPos = std::clamp(wtM * 7.f, 0.f, 7.f);
-                const float phaseW = wtPos * 0.85f + wtD * 1.4f;
-                for (int b = 0; b < pnet::DDSP_H_BANDS; ++b) {
-                    const float fb = float(b) / 15.f;
-                    const float ripple = 11.f * s88m::sin(fb * (4.5f + wtPos * 1.8f) + phaseW)
-                                       + 6.f * s88m::cos(fb * (9.f + wtPos * 1.1f) - phaseW * 0.7f);
-                    const float wtDb = std::clamp(-6.f - 14.f * fb + ripple, -52.f, 1.5f);
-                    p.hBandDb[b] = p.hBandDb[b] * (1.f - 0.82f * wtWeight) + wtDb * (0.82f * wtWeight);
-                }
-            }
         } else {
-            // Deterministic physical-analytic fallback if ROM cards are not loaded
+            // Analytic spectrum for the ordinary synth cores.
             const float famNorm = float(famA) / 15.f;
             p.useBands = false;
             p.tilt = std::clamp(float(2.1 - 1.2 * bright + 0.5 * warmth - (famA == 7 || famA == 10 ? 0.35 : 0.0)), 0.55f, 3.2f);
@@ -1019,6 +1000,10 @@ struct DdspExciter : Exciter {
             const double sA = (cA == 10)
                 ? tickCoreAdd(program, inharmCtrl, brassCtrl, unisonCtrl, strikeCtrl, bright, breath, extPm)
                 : tickCoreCube(inharmCtrl, brassCtrl, unisonCtrl, strikeCtrl, extPm);
+            // A cube or additive bank lives outside the oscillator bank.
+            // In EXCITE, route it into the grain ring just like a PCM source.
+            if (cB == 4 && cMode == 1)
+                return double(voice.tick(-1.f, float(sA) + excF, true, pmF)) * e * level * drive;
             if (cB == cA && mFrac < 0.005f) return sA * e * level * drive;
             if (cB == 10 || cB == 11) {
                 const double sB = (cB == 10)
@@ -1111,8 +1096,8 @@ struct DdspExciter : Exciter {
     double sourceWork() const override { return 0; }
     int params(Param* p) override {
         int i = 0;
-        p[i++] = { "program", "", 0, 182, &program };
-        p[i++] = { "morphTarget", "", 0, 182, &morphTarget };
+        p[i++] = { "program", "", 0, 191, &program };
+        p[i++] = { "morphTarget", "", 0, 191, &morphTarget };
         p[i++] = { "morph", "", 0, 1, &morph };
         p[i++] = { "bright", "", 0, 1, &bright };
         p[i++] = { "breath", "", 0, 1, &breath };
@@ -1142,33 +1127,6 @@ struct DdspExciter : Exciter {
         p[i++] = { "release", "s", 0.002, 30.0, &env.release };
         p[i++] = { "velSens", "", 0, 1, &velSens };
         return i;
-    }
-};
-
-// One gesture moves a knob on an existing instrument. No audio output.
-struct PlayerGesture {
-    pnet::Runner runner;
-    int left = 0;
-    double depth = 1;
-
-    bool step(pnet::Role role, double hz, double drive, double age, bool held, double sr) {
-        if (--left > 0) return false;
-        left = int(std::lround(sr * .01));
-        const auto* m = pnet::registry().get(role);
-        if (!m || m->inDim != 8 || m->outDim != 6) return false;
-        const double key = 69 + 12 * s88m::log2(std::max(20., hz) / 440);
-        const float time = float(std::min(1., age)), pressure = .85f;
-        // Input order and units from tools/playernet_train/targets.mjs.
-        float x[8] = {float(std::clamp((key - 24) / 72, 0., 1.)), float(drive) * pressure,
-                      time, float(held), .5f, .2f, float(s88m::exp(-18 * age)), pressure};
-        if (role == pnet::ROLE_BOW) {
-            x[0] = float(held); x[1] = x[2] = 0;
-            x[3] = float(std::clamp((key - 48) / 36, 0., 1.));
-            x[4] = float(drive); x[5] = pressure; x[6] = time; x[7] = 0;
-        }
-        runner.step(*m, x);
-        depth = .35 + .65 * std::clamp(double(runner.y[0]), 0., 1.);
-        return true;
     }
 };
 

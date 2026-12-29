@@ -1,14 +1,10 @@
-// STELLATE 88: PlayerNet — Shared 100 Hz Neural Controller & Lightweight Neural-DDSP Voice
-// Pure C++17, zero external dependencies, deterministic across x86/ARM/WASM, zero heap allocations
-// on the audio thread. Drives:
-//   - Melodic VOX-88 singing & speech coarticulation (continuous enunciation 0..1)
-//   - Instrumental player coarticulation (BRASS lip/breath slurs, WIND embouchure, BOW phrasing)
-//   - Lightweight Neural-DDSP harmonic + filtered-noise synthesis (alongside classic & physical models)
+// Speech and singing, Neural 9 morph inference and the shared oscillator bank.
+// The audio thread uses only preallocated state.
 //
 // Binary ROM card format ("S88PNET1", little-endian):
 //   [0..7]   char[8]   magic = "S88PNET1"
 //   [8..9]   uint16    version = 1
-//   [10..11] uint16    role (0=VOX, 1=BRASS, 2=WIND, 3=BOW, 4=DDSP)
+//   [10..11] uint16    role (0=VOX, 4=Neural 9 morph)
 //   [12..13] uint16    inDim  (<= MAX_IN)
 //   [14..15] uint16    hidDim (<= MAX_HID)
 //   [16..17] uint16    outDim (<= MAX_OUT)
@@ -55,11 +51,8 @@ constexpr int VOX5_IN_MAX = VOX5_PROJ_MAX + 16;
 
 enum Role : uint16_t {
     ROLE_VOX = 0,
-    ROLE_BRASS = 1,
-    ROLE_WIND = 2,
-    ROLE_BOW = 3,
-    ROLE_MORPH = 4,
-    ROLE_COUNT = 5,
+    ROLE_MORPH = 1,
+    ROLE_COUNT = 2,
 };
 
 inline float fastTanh(float x) {
@@ -664,8 +657,8 @@ struct Registry {
         }
         Model m;
         if (!m.loadBinary(data, size)) return false;
-        if (m.role >= ROLE_COUNT) return false;
-        models[m.role] = std::move(m);
+        if (m.role != 0 && m.role != 4) return false;
+        models[m.role == 4 ? ROLE_MORPH : ROLE_VOX] = std::move(m);
         return true;
     }
 
@@ -681,7 +674,7 @@ inline Registry& registry() {
 
 // =========================================================================
 // =========================================================================
-// Neural-DDSP v2 Voice:
+// Harmonic and noise renderer for the morph and voice engines
 //   - 16 Bark-spaced log-dB harmonic envelope bands (pitch-invariant body/tract resonances)
 //   - True minimum-phase harmonic dispersion via 32-pt real cepstrum at 100 Hz (zero extra trig/sample)
 //   - 8-band Bark stochastic noise filterbank (bow rosin, flute chiff, breath aspiration, hammer thump)
@@ -712,7 +705,7 @@ struct DdspParams {
     float noiseHz = 2800.f;    // Legacy single-band noise centre Hz
     float noiseQ = 1.6f;       // Legacy single-band noise Q
 
-    // Neural-DDSP v2 real-audio spectral fields
+    // Measured or predicted spectral envelopes
     bool useBands = false;     // true: use 16 Bark harmonic dB bands + 8 Bark noise dB bands
     bool purePhase = false;    // true: continuous zero-phase additive harmonics (no 10 ms cepstrum phase jumps)
     bool glottalPhase = false; // true: fixed LF-glottal phase table + organic HF aperiodicity crossover
@@ -737,7 +730,7 @@ struct DdspParams {
     float airy = 0.f;             // 0..1: the upper harmonics wander as a real voice's do, more of each the higher it is
     float brightTrimDb = 0.f;     // -12..+12 dB spectral tilt user trim around 1 kHz
 
-    // Unified Physical-Neural Continuum v3 ("all sound is one physical field")
+    // Excitation, resonance and unison controls
     float inharm = 0.f;           // 0..1: string stiffness / partial dispersion
     float modalProfile = 0.f;     // 0..1: 0=stiff wire, 0.33=wood bar, 0.66=bronze bell, 1=membrane/gong
     float modalMix = 0.f;         // 0..1: coupled 8-mode physical resonator blend
@@ -748,8 +741,8 @@ struct DdspParams {
     float brassiness = 0.f;       // 0..1: nonlinear pressure-driven wave steepening + bell flare
     float singerRing = 0.f;       // 0..1: concert Singer's Formant (~3 kHz) + sub-glottal chest warmth
 
-    // Neural9 CoProcessor — 9 Unified Silicon Synthesis Cores (Core A <-> Core B continuous morph)
-    //   0: ACOUSTIC (128-GM Bark)   1: VA ANALOG (Saw/PWM/Sub)   2: FM6 (6-Op 32-Alg Subengine)
+    // The oscillator bank handles these nine cores. SynthParts.h routes models, samples and cubes.
+    //   0: NEURAL (morph card)      1: VA ANALOG (Saw/PWM/Sub)   2: FM6 (6-Op 32-Alg Subengine)
     //   3: WT/PD (Wavetable + PD)   4: GRAIN (6-Grain Cloud)     5: PLUCK/BOW (Waveguide)
     //   6: MODAL/BELL (8-Mode)      7: VOCAL TRACT (Glottis+F)   8: WEST COAST (Wavefold+LPG)
     int coreA = 0;
@@ -760,7 +753,6 @@ struct DdspParams {
     float drive = 0.5f;           // 0..1 core-specific drive/fold/index/bow/brass/belt (Core A)
     float matterB = 0.5f;         // 0..1 independent Core B matter
     float driveB = 0.5f;          // 0..1 independent Core B drive
-    float wtPos = 0.f;            // 0..1 wavetable vector scan position (Core 4)
     float vaMix = 0.f;            // Legacy/extra VA blend
     float vaShape = 0.35f;
     float fmIndex = 0.f;
@@ -1358,9 +1350,9 @@ struct DdspVoice {
         }
 
         const bool coupled = coupleModeCur > 0 && (hasExtExc || coreACur != coreBCur || coreMixCur > 0.005f);
-        const bool needHarm = activeHarms > 0 && ((coreACur == 0 || coreACur == 3 || coreACur == 4 || coreACur == 6 || coreACur == 7)
-            || ((coreMixCur > 0.005f || coupled) && (coreBCur == 0 || coreBCur == 3 || coreBCur == 4 || coreBCur == 6 || coreBCur == 7)));
-        const bool needTrig = needHarm || hasNoise || coreACur == 5 || coreBCur == 5 || coreACur == 8 || coreBCur == 8;
+        const bool needHarm = activeHarms > 0 && ((coreACur == 0 || coreACur == 6 || coreACur == 7)
+            || ((coreMixCur > 0.005f || coupled) && (coreBCur == 0 || coreBCur == 6 || coreBCur == 7)));
+        const bool needTrig = needHarm || hasNoise || coreACur == 3 || coreBCur == 3 || coreACur == 4 || coreBCur == 4 || coreACur == 5 || coreBCur == 5 || coreACur == 8 || coreBCur == 8;
         double modPh = ph + double(extPm);
         if (extPm != 0.f) {
             modPh -= std::floor(modPh * FastLut::INV_TWO_PI) * FastLut::TWO_PI;
@@ -1438,9 +1430,9 @@ struct DdspVoice {
             return 0.0;
         };
 
-        auto evalCore = [&](int core, float mVal, float dVal, float excIn, float pmIn) -> float {
+        auto evalCore = [&](int core, float mVal, float dVal, float excIn, float pmIn, bool fed = false) -> float {
             switch (core) {
-            case 0: // ACOUSTIC (128-GM Physical-Neural Continuum)
+            case 0: // Neural morph
             case 6: // MODAL / BELL (driven through 8-mode bank below)
             case 7: { // VOCAL TRACT (Glottal + Formant Sculpt via hCos/hSin)
                 if (pmIn != 0.f) {
@@ -1533,11 +1525,36 @@ struct DdspVoice {
                 const float pdSig = sawPd * (1.f - mVal) + resPd * mVal + excIn * 0.5f;
                 fmEnv *= fmDecay;
                 const float pdMix = 0.25f + 0.65f * dVal;
-                return voicedHarm * (1.f - pdMix * 0.6f) + pdSig * (pdMix * 0.92f);
+                // Scan eight harmonic frames independently of the other slot.
+                // sin((k+1)x) = 2 cos(x) sin(kx) - sin((k-1)x).
+                static constexpr float frames[8][8] = {
+                    {.78f,.39f,.26f,.20f,.16f,.13f,.11f,.10f},
+                    {.74f,.33f,.18f,.12f,.21f,.28f,.18f,.12f},
+                    {.74f,.08f,.38f,.04f,.27f,.02f,.14f,.01f},
+                    {.64f,.16f,.42f,.32f,.06f,.16f,.21f,.08f},
+                    {.56f,.46f,.34f,.18f,.10f,.08f,.06f,.04f},
+                    {.48f,.14f,.08f,.30f,.42f,.21f,.08f,.04f},
+                    {.58f,.08f,.32f,.08f,.20f,.16f,.24f,.30f},
+                    {.86f,.24f,.12f,.06f,.04f,.02f,.01f,0.f}
+                };
+                const float pos = mVal * 7.f;
+                const int frame = std::min(6, int(pos));
+                float prev = 0.f, cur = s1, wave = 0.f;
+                for (int k = 0; k < 8 && (k+1)*dt01 < .48; ++k) {
+                    const float a = frames[frame][k];
+                    wave += cur * (a + (frames[frame+1][k] - a) * (pos - float(frame)));
+                    const float next = 2.f * c1 * cur - prev;
+                    prev = cur; cur = next;
+                }
+                return wave * (1.f - pdMix * 0.6f) + pdSig * (pdMix * 0.92f);
             }
             case 4: { // GRAIN (Live 6-Grain Hann-Windowed Granular Cloud via FastLut)
                 if (dVal < 0.88f) {
-                    const float feed = fastTanh((excIn != 0.f ? excIn * 1.45f : voicedHarm * 1.25f) + strikeLp * strikeEnv * 0.4f);
+                    // Continue the oscillator cloud that seeded the ring until
+                    // an external source (including a sample or cube) feeds it.
+                    const float osc = .55f*s1 + (dt01 < .24 ? .56f*s1*c1 : 0.f)
+                        + (dt01 < .16 ? .16f*s1*(4.f*c1*c1 - 1.f) : 0.f);
+                    const float feed = fastTanh((fed ? excIn * 1.45f : osc * 1.25f) + strikeLp * strikeEnv * 0.4f);
                     grnBuf[grnWr] = grnBuf[grnWr] * 0.15f + feed * 0.85f;
                     grnWr = (grnWr + 1) & GRN_MASK;
                 }
@@ -1655,7 +1672,7 @@ struct DdspVoice {
         } else {
             const float a = hasExtExc ? extExc : evalCore(coreACur, matterCur, driveCur, 0.f, 0.f);
             if (coupleModeCur == 1) { // EXCITE: Core A physically strikes/granulates/folds Core B
-                const float b = evalCore(coreBCur, matterBCur, driveBCur, a * (0.65f + 2.2f * m), 0.f);
+                const float b = evalCore(coreBCur, matterBCur, driveBCur, a * (0.65f + 2.2f * m), 0.f, true);
                 voiced = a * (1.f - m) * 0.55f + b * (0.45f + 0.95f * m);
             } else if (coupleModeCur == 2) { // FM·PM: Core A phase-modulates Core B
                 const float b = evalCore(coreBCur, matterBCur, driveBCur, 0.f, a * m * 5.5f);
@@ -1676,7 +1693,7 @@ struct DdspVoice {
                 const float gEnv = (1.f - m) + m * std::min(1.8f, 0.22f + 1.35f * envFol);
                 voiced = a * (1.f - m) * 0.55f + b * gEnv * (0.45f + 0.65f * m);
             } else { // XFADE (plus direct external excitation when cross-patched by 12-pt matrix)
-                const float b = evalCore(coreBCur, matterBCur, driveBCur, hasExtExc ? extExc * 0.9f : 0.f, 0.f);
+                const float b = evalCore(coreBCur, matterBCur, driveBCur, hasExtExc ? extExc * 0.9f : 0.f, 0.f, hasExtExc);
                 voiced = a * (1.f - m) + b * m;
                 if (hasExtExc) voiced += extExc * 0.35f;
             }

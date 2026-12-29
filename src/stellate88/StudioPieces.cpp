@@ -39,7 +39,8 @@ Need Studio::pieceNeed(const Piece& p) const {
 void Studio::refusePiece(const Piece& p, const Need& need) {
     std::string name = p.file;
     if (p.file == "tables") { for (const WaveSet& w : bnk.tables->sets) if (w.place == long(p.at)) { name = w.name; break; } }
-    else if (p.file.compare(0, 6, "cards/") == 0) name = p.file == pieces.nets[Pieces::VOX].file ? "VOX ML" : "THE SINGER";
+    else if (p.file.compare(0, 6, "cards/") == 0) name = p.file == pieces.nets[Pieces::VOX].file ? "VOX ML" :
+        p.file == pieces.nets[Pieces::MORPH].file ? "NEURAL 9 MORPH" : "THE SINGER";
     else for (const Sample& m : bnk.samples) if (m.at == long(p.at) && p.file == m.file()) { name = m.name; break; }
     pieces.refused.push_back({ p.file, p.at, p.bytes, need.bytes, name, lastTurn });
 }
@@ -64,16 +65,15 @@ void Studio::lookUp(Snapshot& s) {
     const auto net = [&](int k) {
         Pieces::Net& n = pieces.nets[k];
         n.used = now;
-        if (k > Pieces::VOX) {
-            const auto role = pnet::Role(k - Pieces::VOX);
-            if (n.refused || pnet::registry().get(role)) return;
+        if (k == Pieces::MORPH) {
+            if (n.refused || pnet::registry().get(pnet::ROLE_MORPH)) return;
             if (readAsset) {
                 std::vector<uint8_t> bytes;
                 n.in = readAsset(n.file, bytes) && pnet::registry().loadCard(bytes.data(), bytes.size());
                 n.refused = !n.in;
             } else if (pieces.on) {
                 pieces.want(n.file, 0, 0, now);
-                if (!asked[k]) coming += netRoom(k == Pieces::MORPH ? 20992 : 2856);
+                if (!asked[k]) coming += netRoom(20992);
                 asked[k] = true;
             }
             return;
@@ -103,9 +103,8 @@ void Studio::lookUp(Snapshot& s) {
         tr.singerCard = take(tr.singerId);
         if (o->mixed) tr.partner = take(singer::ranges[tr.singerId].partner);
     }
-    const auto graph = [&](const auto& self, const inst::Instrument& inst) -> void {
-        if (inst.gestureRole != pnet::ROLE_COUNT) net(Pieces::VOX + inst.gestureRole);
-        for (const auto& zone : inst.zones) if (zone.inst) self(self, *zone.inst);
+    const auto graph = [&](const auto& self, const inst::Instrument& inst, bool vox) -> void {
+        for (const auto& zone : inst.zones) if (zone.inst) self(self, *zone.inst, vox);
         for (const auto& part : inst.parts) if (part.kind == "ddsp") {
             int a = 0, b = 0, pa = 0, pb = 56;
             for (const auto& kv : part.set) {
@@ -115,16 +114,18 @@ void Studio::lookUp(Snapshot& s) {
                 if (kv.first == "program") pa = v;
                 if (kv.first == "morphTarget") pb = v;
             }
+            if (vox && (a == 7 || b == 7)) net(Pieces::VOX);
             if (port::DdspExciter::learned(a, pa) || port::DdspExciter::learned(b, pb)) net(Pieces::MORPH);
         }
     };
     eachPatch(s.song, [&](const Patch& p) {
         for (const Op& o : p.ops) {
             if (o.type == OP_SAMPLE || o.type == OP_ADD || o.type == OP_SPECTRA || o.type == OP_SPLICE || o.type == OP_FORMANT) use(o.sample);
-            if ((o.type == OP_VOICE && (o.engine == SE_VOX_ML || std::count(std::begin(o.seng), std::end(o.seng), int(SE_VOX_ML)) > 0)) || o.builtVoxMask != 0) net(Pieces::VOX);
+            const bool vox = o.engine == SE_VOX_ML || std::count(std::begin(o.seng), std::end(o.seng), int(SE_VOX_ML)) > 0;
+            if (o.type == OP_VOICE && vox) net(Pieces::VOX);
             if (o.type != OP_BUILT) continue;
             const auto& made = built::check(built::descOf(o.inst, o.wave)); // (Neural 9: a core that plays a recording, or a cube, by its number)
-            if (made.inst) graph(graph, *made.inst);
+            if (made.inst) graph(graph, *made.inst, vox);
             if (made.inst) for (const auto& part : made.inst->parts) if (part.kind == "ddsp") {
                 int cube = 0; bool cubes = false; // (the first cube, when it says none; a number past them all is the last)
                 for (const auto& kv : part.set) {

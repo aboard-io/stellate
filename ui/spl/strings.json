@@ -1405,13 +1405,6 @@
    ]
   },
   {
-   "id": "050d76d967",
-   "text": "Buzzing dispersion waveguide, a recorded lute.",
-   "at": [
-    "presets/recipes:113 map:about"
-   ]
-  },
-  {
    "id": "05112da4ba",
    "text": "A row of bossed gongs resting on cords: bonang above, kenong in the middle.",
    "at": [
@@ -2159,6 +2152,13 @@
    "max": 40
   },
   {
+   "id": "079a37d86d",
+   "text": "FM sparkle over a modeled tine.",
+   "at": [
+    "presets/recipes:59 map:about"
+   ]
+  },
+  {
    "id": "079dc93b0d",
    "text": "Where they rub",
    "at": [
@@ -2276,13 +2276,6 @@
    "text": "Four, then five, then home to one. A great many songs go this way.",
    "at": [
     "studios/writing-chart:13 filling(recap)"
-   ]
-  },
-  {
-   "id": "080a9b6287",
-   "text": "A flared horn with an analog layer.",
-   "at": [
-    "presets/recipes:123 map:about"
    ]
   },
   {
@@ -3464,6 +3457,14 @@
    "text": "A piano and a boot",
    "at": [
     "room/piano-against-boot:1 @title"
+   ],
+   "max": 40
+  },
+  {
+   "id": "0bf447dc38",
+   "text": "Neural Glass Choir Pluck",
+   "at": [
+    "instruments/glass-choir-pluck:1 @title"
    ],
    "max": 40
   },
@@ -5287,6 +5288,13 @@
    "max": 40
   },
   {
+   "id": "115a2d3dbf",
+   "text": "Bright steel strings and doubled harmonics.",
+   "at": [
+    "presets/recipes:107 map:about"
+   ]
+  },
+  {
    "id": "115a783059",
    "text": "Daychovo: a dance of 9 quick counts, 2 + 2 + 2 + 3.",
    "at": [
@@ -5710,13 +5718,6 @@
    "text": "Turn SWING at the top down to 50, straight, and listen for the change in timing.",
    "at": [
     "libraries/genre-ears:36 step(ask)"
-   ]
-  },
-  {
-   "id": "12fcd1be00",
-   "text": "Snappy low-pass gate ping, modal skin thump.",
-   "at": [
-    "presets/recipes:155 map:about"
    ]
   },
   {
@@ -6725,13 +6726,6 @@
    ]
   },
   {
-   "id": "166e5f220a",
-   "text": "A beating reed and a tenor bore.",
-   "at": [
-    "presets/recipes:127 map:about"
-   ]
-  },
-  {
    "id": "167bff0365",
    "text": "A low growl: the filter shaken fast, with feedback.",
    "at": [
@@ -7543,13 +7537,6 @@
    ]
   },
   {
-   "id": "197e0e14dc",
-   "text": "8-mode bronze partials, FM clang.",
-   "at": [
-    "presets/recipes:133 map:about"
-   ]
-  },
-  {
    "id": "1982e09521",
    "text": "A bar of three and a bar of four at the same beat: their starts meet every twelve beats.",
    "at": [
@@ -8255,7 +8242,7 @@
    "id": "1bc4a1ed76",
    "text": "Morph Synthesis Core A <-> Core B and Voice A <-> Voice B",
    "at": [
-    "libraries/universal-gm:519 control(tip)"
+    "libraries/universal-gm:522 control(tip)"
    ]
   },
   {
@@ -10455,6 +10442,13 @@
    ]
   },
   {
+   "id": "227bc2ad04",
+   "text": "Crash cymbal and struck tubular bronze.",
+   "at": [
+    "presets/recipes:55 map:about"
+   ]
+  },
+  {
    "id": "228038112d",
    "text": "A string section too large for the room.",
    "at": [
@@ -11405,6 +11399,13 @@
    "text": "Compare the attack with BACK and NEXT. Which sounds more metallic?",
    "at": [
     "lessons/bell:33 say"
+   ]
+  },
+  {
+   "id": "2540ea0252",
+   "text": "Fingered bass with a phase-distorted edge.",
+   "at": [
+    "presets/recipes:73 map:about"
    ]
   },
   {
@@ -12939,6 +12940,13 @@
    "text": "Tap vi, IV, I, V: the same four, starting on the minor one.",
    "at": [
     "studios/chords:19 chordstep(ask)"
+   ]
+  },
+  {
+   "id": "2a3be71256",
+   "text": "Tubular bells with a shimmering tail.",
+   "at": [
+    "presets/recipes:141 map:about"
    ]
   },
   {
@@ -16808,6 +16816,13 @@
    ]
   },
   {
+   "id": "35fe0799a1",
+   "text": "Quill attack and plucked wire.",
+   "at": [
+    "presets/recipes:67 map:about"
+   ]
+  },
+  {
    "id": "36066203c9",
    "text": "Hear the bass go",
    "at": [
@@ -17065,7 +17080,7 @@
    "id": "36f4356b2d",
    "text": "Reed air & chiff",
    "at": [
-    "instruments/neural-reed-synth:18 control(tip)"
+    "instruments/neural-reed-synth:17 control(tip)"
    ]
   },
   {
@@ -17142,6 +17157,13 @@
     "theory/chiftitelli:2 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "37526c4669",
+   "text": "Flute bore and airy harmonics.",
+   "at": [
+    "presets/recipes:129 map:about"
+   ]
   },
   {
    "id": "3754768bb7",
@@ -17539,6 +17561,13 @@
    "text": "Blue noise in short lengths of pipe.",
    "at": [
     "presets/drones:55 map:about"
+   ]
+  },
+  {
+   "id": "385c24a49b",
+   "text": "EURO NEST",
+   "at": [
+    "libraries/euro-units:172 @module"
    ]
   },
   {
@@ -19122,7 +19151,7 @@
    "id": "3c8d038c98",
    "text": "Pulse width",
    "at": [
-    "instruments/neural-reed-synth:19 control(tip)"
+    "instruments/neural-reed-synth:18 control(tip)"
    ]
   },
   {
@@ -19459,13 +19488,6 @@
    "max": 12
   },
   {
-   "id": "3daba8fd5d",
-   "text": "A fingered bass with a warm pluck.",
-   "at": [
-    "presets/recipes:73 map:about"
-   ]
-  },
-  {
    "id": "3dbcdbcab4",
    "text": "A short, pointed funk bass with room between the notes.",
    "at": [
@@ -19485,13 +19507,6 @@
    "text": "TAK",
    "at": [
     "studios/rhythm-usul:13 twohands(left)"
-   ]
-  },
-  {
-   "id": "3dcf0c0368",
-   "text": "Short orchestral pluck, woody modal thump.",
-   "at": [
-    "presets/recipes:121 map:about"
    ]
   },
   {
@@ -20083,7 +20098,7 @@
    "id": "4030c37d16",
    "text": "Decay/Blare/Reed, sympathetic twin-string, Supersaw & choir",
    "at": [
-    "libraries/universal-gm:522 control(tip)"
+    "libraries/universal-gm:525 control(tip)"
    ]
   },
   {
@@ -20866,7 +20881,7 @@
    "id": "4289f23c1b",
    "text": "Ladder cutoff",
    "at": [
-    "instruments/sub-organ-brass:19 control(tip)"
+    "instruments/sub-organ-brass:18 control(tip)"
    ]
   },
   {
@@ -21493,13 +21508,6 @@
    "text": "A string plucked over a magnetic pickup, an octave down.",
    "at": [
     "presets/built:92 map:about"
-   ]
-  },
-  {
-   "id": "44721bf506",
-   "text": "A flute with a soft rush of air.",
-   "at": [
-    "presets/recipes:129 map:about"
    ]
   },
   {
@@ -29545,14 +29553,6 @@
    ]
   },
   {
-   "id": "5eb553d15b",
-   "text": "A NEURON patch as one module, folded and phased. PATCH on the module picks another.",
-   "at": [
-    "racks/eurorack-nine-in-a-case:5 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "5eb84a6aea",
    "text": "A sprung door stop: it sinks as it swings and climbs as it dies. Join a HAMMER to END.",
    "at": [
@@ -30893,6 +30893,13 @@
    "text": "Hold G in the bass under I in second inversion and then V. Hear how the upper notes delay the arrival.",
    "at": [
     "courses/harmony:127 card(text)"
+   ]
+  },
+  {
+   "id": "627083546b",
+   "text": "Kalimba tines and modal resonance.",
+   "at": [
+    "presets/recipes:139 map:about"
    ]
   },
   {
@@ -32651,13 +32658,6 @@
    ]
   },
   {
-   "id": "67a49f6106",
-   "text": "EURO NEURAL",
-   "at": [
-    "libraries/euro-units:172 @module"
-   ]
-  },
-  {
    "id": "67b9ead106",
    "text": "Fm Db/F Fm C7 Fm Db Fm C7 Fm Eb7 Ab Eb7 Ab Eb7 C/Ab Db7",
    "at": [
@@ -33234,6 +33234,14 @@
    "at": [
     "studios/form-wasla:14 tapping_starts(recap)"
    ]
+  },
+  {
+   "id": "6989a513d4",
+   "text": "A pulse swells over two drawbars.",
+   "at": [
+    "instruments/sub-organ-brass:2 @about"
+   ],
+   "max": 180
   },
   {
    "id": "698c54648f",
@@ -34142,13 +34150,6 @@
    ]
   },
   {
-   "id": "6c56476dea",
-   "text": "Shimmering aluminum bars, soft FM chime.",
-   "at": [
-    "presets/recipes:137 map:about"
-   ]
-  },
-  {
    "id": "6c6d548917",
    "text": "ORBIT",
    "at": [
@@ -34507,7 +34508,7 @@
    "id": "6dc7910157",
    "text": "Sub-octave drawbar weight",
    "at": [
-    "instruments/sub-organ-brass:20 control(tip)"
+    "instruments/sub-organ-brass:19 control(tip)"
    ]
   },
   {
@@ -34657,13 +34658,6 @@
    "text": "COUNTERPOINT",
    "at": [
     "courses/counterpoint:9 course(title)"
-   ]
-  },
-  {
-   "id": "6e3c593f9d",
-   "text": "Breath pressure",
-   "at": [
-    "instruments/sub-organ-brass:18 control(tip)"
    ]
   },
   {
@@ -36504,6 +36498,13 @@
    "text": "In, and out, and in.",
    "at": [
     "presets/drones:25 map:about"
+   ]
+  },
+  {
+   "id": "740501fad1",
+   "text": "Trumpet with a phase-distorted edge.",
+   "at": [
+    "presets/recipes:125 map:about"
    ]
   },
   {
@@ -41351,6 +41352,13 @@
    ]
   },
   {
+   "id": "846bb18432",
+   "text": "Nylon strings with warm upper harmonics.",
+   "at": [
+    "presets/recipes:105 map:about"
+   ]
+  },
+  {
    "id": "846ff5b5dc",
    "text": "Johann Sebastian Bach wrote it around 1720, and one player holds a bass and a tune. Players in Uganda do it with two on one xylophone.",
    "at": [
@@ -43031,6 +43039,13 @@
    ]
   },
   {
+   "id": "89fa9b2d3e",
+   "text": "Tenor reed with a warm analog layer.",
+   "at": [
+    "presets/recipes:127 map:about"
+   ]
+  },
+  {
    "id": "89fed8633a",
    "text": "MATRIX 1036 SAMPLE HOLD",
    "at": [
@@ -43845,13 +43860,6 @@
    ]
   },
   {
-   "id": "8c7cba2342",
-   "text": "Focused lip-pressure brass, FM flare bite.",
-   "at": [
-    "presets/recipes:125 map:about"
-   ]
-  },
-  {
    "id": "8c7f2d383b",
    "text": "The third note rises seven semitones. Sing that leap back. It is a perfect fifth.",
    "at": [
@@ -44410,13 +44418,6 @@
    ]
   },
   {
-   "id": "8e0e38c40e",
-   "text": "A warm pluck on nylon strings.",
-   "at": [
-    "presets/recipes:105 map:about"
-   ]
-  },
-  {
    "id": "8e0f1af74e",
    "text": "[c4,d4,f4,a4]@4 -@2 [c4,d4,f4,a4]@4 -@6 | [b3,c#4,f4,ab4]@4 -@2 [b3,c#4,f4,ab4]@4 -@6 | [b3,c4,e4,g4]@4 -@2 [b3,c4,e4,g4]@4 -@6 | [b3,c4,e4,g4]@4 -@2 [b3,c4,e4,g4]@4 -@6 | [c4,d4,f4,a4]@4 -@2 [c4,d4,f4,a4]@4 -@6 | [b3,eb4,f4,ab4]@4 -@2 [b3,eb4,f4,ab4]@4 -@6 | [c4,e4,g4,a4]@4 -@2 [c4,e4,g4,a4]@4 -@6 | [c4,e4,g4,a4]@4 -@2 [c4,e4,g4,a4]@4 -@6",
    "at": [
@@ -44667,13 +44668,6 @@
    "text": "The singer wants it higher",
    "at": [
     "studios/writing-chart:15 moved(goal)"
-   ]
-  },
-  {
-   "id": "8ee3a7d5e7",
-   "text": "Plucked quilled string, metallic modal ring.",
-   "at": [
-    "presets/recipes:67 map:about"
    ]
   },
   {
@@ -46483,13 +46477,6 @@
    ]
   },
   {
-   "id": "947530d645",
-   "text": "Bright twin-string steel waveguide, air.",
-   "at": [
-    "presets/recipes:107 map:about"
-   ]
-  },
-  {
    "id": "9475efceaf",
    "text": "Chord progression sticky notes showing Roman numeral and emotional function.",
    "at": [
@@ -47062,6 +47049,13 @@
    "text": "The same stroke before any sampler had it: clean, wide, and the hall rings after it.",
    "at": [
     "presets/texture:405 map:about"
+   ]
+  },
+  {
+   "id": "95ef3c10c4",
+   "text": "A whole signal graph as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it.",
+   "at": [
+    "libraries/euro-units:173 @module about"
    ]
   },
   {
@@ -48451,6 +48445,13 @@
    "at": [
     "libraries/euro-shapers:111 pot(label)",
     "libraries/euro-sources:61 pot(label)"
+   ]
+  },
+  {
+   "id": "9a50839258",
+   "text": "Vibraphone bars with FM overtones.",
+   "at": [
+    "presets/recipes:137 map:about"
    ]
   },
   {
@@ -50812,13 +50813,6 @@
    "max": 40
   },
   {
-   "id": "a1eebfcf25",
-   "text": "6-op tine sparkle, acoustic felt.",
-   "at": [
-    "presets/recipes:59 map:about"
-   ]
-  },
-  {
    "id": "a1f4ea975a",
    "text": "Tap I, IV, V, then I again: the oldest progression.",
    "at": [
@@ -50891,6 +50885,13 @@
    "text": "Reshape a phrase in time, pitch, order and shape.",
    "at": [
     "panels/transforms:1 header"
+   ]
+  },
+  {
+   "id": "a23803f85c",
+   "text": "Koto strings and a sitar bridge.",
+   "at": [
+    "presets/recipes:113 map:about"
    ]
   },
   {
@@ -52873,14 +52874,6 @@
    "max": 40
   },
   {
-   "id": "a862279c6a",
-   "text": "Glass Choir Pluck",
-   "at": [
-    "instruments/glass-choir-pluck:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "a862b76d02",
    "text": "Your own eight",
    "at": [
@@ -53352,7 +53345,7 @@
    "id": "a9e83f4349",
    "text": "Strike/Pluck/Lip, FM index, PD res, bow, West Coast wavefold",
    "at": [
-    "libraries/universal-gm:521 control(tip)"
+    "libraries/universal-gm:524 control(tip)"
    ]
   },
   {
@@ -53375,13 +53368,6 @@
    "text": "Ee below, oh above",
    "at": [
     "studios/words-break:14 choice(label)"
-   ]
-  },
-  {
-   "id": "a9ff3cdb77",
-   "text": "A whole NEURON patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it.",
-   "at": [
-    "libraries/euro-units:173 @module about"
    ]
   },
   {
@@ -55089,7 +55075,7 @@
    "id": "afa5bf8de1",
    "text": "Ladder filter cutoff",
    "at": [
-    "instruments/neural-reed-synth:17 control(tip)"
+    "instruments/neural-reed-synth:16 control(tip)"
    ]
   },
   {
@@ -55366,7 +55352,7 @@
    "id": "b099d8154b",
    "text": "Body/Tongue, hammer, pluck, mallet, breath chiff & LPG ping",
    "at": [
-    "libraries/universal-gm:523 control(tip)"
+    "libraries/universal-gm:526 control(tip)"
    ]
   },
   {
@@ -55702,7 +55688,7 @@
    "id": "b1b8799624",
    "text": "Hammer/Pick/Breath, PWM, FM alg, PD curve, grain size, vowel, fold",
    "at": [
-    "libraries/universal-gm:520 control(tip)"
+    "libraries/universal-gm:523 control(tip)"
    ]
   },
   {
@@ -56067,13 +56053,6 @@
    "text": "A modeled classical guitar.",
    "at": [
     "presets/programs:21 map:about"
-   ]
-  },
-  {
-   "id": "b349d33ff8",
-   "text": "Delicate plucked string, sparkling modal bell.",
-   "at": [
-    "presets/recipes:111 map:about"
    ]
   },
   {
@@ -56579,13 +56558,6 @@
    "max": 40
   },
   {
-   "id": "b5018e72f3",
-   "text": "Woody double bass body, damped pluck.",
-   "at": [
-    "presets/recipes:75 map:about"
-   ]
-  },
-  {
    "id": "b50433fc6d",
    "text": "Slow start",
    "at": [
@@ -56960,6 +56932,13 @@
    "text": "When both sides rise together the line slopes up. Half a cycle apart it slopes down. In between, the loop opens.",
    "at": [
     "studios/sound-scope:18 comparing(recap)"
+   ]
+  },
+  {
+   "id": "b61669ef98",
+   "text": "Horn model and additive harmonics.",
+   "at": [
+    "presets/recipes:123 map:about"
    ]
   },
   {
@@ -57751,6 +57730,13 @@
    "text": "Four notes in each bar. Land on a 3, 5, 6 or 8 at the start of each.",
    "at": [
     "studios/fux:32 map:ask"
+   ]
+  },
+  {
+   "id": "b88ceb7c13",
+   "text": "Upright bass with an FM pluck.",
+   "at": [
+    "presets/recipes:75 map:about"
    ]
   },
   {
@@ -60126,7 +60112,7 @@
    "id": "bfe4a0987e",
    "text": "Ensemble depth",
    "at": [
-    "instruments/sub-organ-brass:21 control(tip)",
+    "instruments/sub-organ-brass:20 control(tip)",
     "libraries/gm-bank:88 control(tip)",
     "libraries/gm-bank:721 control(tip)"
    ]
@@ -61285,6 +61271,13 @@
    ]
   },
   {
+   "id": "c3da432296",
+   "text": "Concert harp and plucked string.",
+   "at": [
+    "presets/recipes:111 map:about"
+   ]
+  },
+  {
    "id": "c3de645433",
    "text": "Walnut Drizzle",
    "at": [
@@ -62377,14 +62370,6 @@
     "racks/silverfish-whistle:4 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "c7311fecb7",
-   "text": "Breath shapes a pulse over two drawbars.",
-   "at": [
-    "instruments/sub-organ-brass:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "c7360f5b5a",
@@ -63664,6 +63649,13 @@
    "text": "That gives you four bars of half-time. Listen for the snare moving back to beat 2 in block 7.",
    "at": [
     "studios/drum-and-bass:207 step(recap)"
+   ]
+  },
+  {
+   "id": "cae63ee0e0",
+   "text": "Folded percussion and a bongo body.",
+   "at": [
+    "presets/recipes:155 map:about"
    ]
   },
   {
@@ -65610,13 +65602,6 @@
    ],
    "vars": [
     "id"
-   ]
-  },
-  {
-   "id": "d13ba9378f",
-   "text": "6-op metallic tube, long bell tail.",
-   "at": [
-    "presets/recipes:141 map:about"
    ]
   },
   {
@@ -68357,13 +68342,6 @@
    ]
   },
   {
-   "id": "da6d0a28bb",
-   "text": "Tine modal ping, delicate plucked body.",
-   "at": [
-    "presets/recipes:139 map:about"
-   ]
-  },
-  {
    "id": "da8210b16a",
    "text": "Fit chords to a tune",
    "at": [
@@ -70863,13 +70841,6 @@
    ]
   },
   {
-   "id": "e271715249",
-   "text": "Crash cymbal morphing into modal bell.",
-   "at": [
-    "presets/recipes:55 map:about"
-   ]
-  },
-  {
    "id": "e2741ff8fe",
    "text": "Each scene has its own length in bars. You can change that timing later in Order.",
    "at": [
@@ -70881,6 +70852,13 @@
    "text": "You could not stop on G sharp. In a minor key of European music, singers feel that note as a promise.",
    "at": [
     "studios/chords-leading:13 landing(recap)"
+   ]
+  },
+  {
+   "id": "e27f0dd402",
+   "text": "Pizzicato section and a short pluck.",
+   "at": [
+    "presets/recipes:121 map:about"
    ]
   },
   {
@@ -72713,7 +72691,7 @@
    "id": "e8116e0ba8",
    "text": "Stiff/Neck/Mute/Throat, spectral tilt + SVF filter cutoff",
    "at": [
-    "libraries/universal-gm:524 control(tip)"
+    "libraries/universal-gm:527 control(tip)"
    ]
   },
   {
@@ -74841,7 +74819,7 @@
    "id": "edc8aa1e6f",
    "text": "West-Coast wavefolder bite",
    "at": [
-    "instruments/neural-reed-synth:16 control(tip)"
+    "instruments/neural-reed-synth:15 control(tip)"
    ]
   },
   {
@@ -75220,7 +75198,7 @@
    "id": "ef0a194f52",
    "text": "Lid/Sympathy/Air/Chamber + stereo chorus",
    "at": [
-    "libraries/universal-gm:525 control(tip)"
+    "libraries/universal-gm:528 control(tip)"
    ]
   },
   {
@@ -76539,6 +76517,13 @@
    "text": "Follow one part",
    "at": [
     "libraries/genre-room:485 step(goal)"
+   ]
+  },
+  {
+   "id": "f33bbbb41e",
+   "text": "Pulse level",
+   "at": [
+    "instruments/sub-organ-brass:17 control(tip)"
    ]
   },
   {
@@ -78183,6 +78168,13 @@
    ]
   },
   {
+   "id": "f90102391a",
+   "text": "Bronze bell and ringing upper partials.",
+   "at": [
+    "presets/recipes:133 map:about"
+   ]
+  },
+  {
    "id": "f90b0c4906",
    "text": "Wave cube glass",
    "at": [
@@ -78993,6 +78985,14 @@
     "racks/quintet-drawbar:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "fb4f0ec3a4",
+   "text": "A signal graph as one module, folded and phased. PATCH on the module picks another.",
+   "at": [
+    "racks/eurorack-nine-in-a-case:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "fb609038c3",

@@ -29,9 +29,10 @@ const perf = globalThis.performance;
 globalThis.__s88now = perf && typeof perf.now === 'function' ? () => perf.now() : Date.now;
 const CLOCK = realClock ? 'performance.now' : 'Date.now (1 ms)';
 if (typeof globalThis.performance === 'undefined') globalThis.performance = /** @type {any} */ ({ now: () => (typeof currentTime === 'number' ? currentTime : 0) * 1000 });
-// PLAY waits for the sounds that are on their way, and what is said to the transport after it waits behind it. Notes played by hand
-// and the knobs do not wait. Two seconds at most: then it plays with what it has
+// Short waits for streaming samples. Cards must finish before the first
+// attack, even on a slow connection. Keep releases behind their attacks.
 const STARTS = /^(play|launchScene|settled)$/, AFTER = /^(stop|locate|transport|queuePattern)$/, WAITS = 2;
+const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|midi|say|allOff|allOffSoft)$/;
 const SWEEPS = 16; // (blocks: how long the engine takes to go, 45 ms)
 // REST (docs/REST.md): after so many seconds of silence with nothing told, the engine is asked whether it would do anything by itself. If not
 // it is left alone, and whatever is told next wakes it before the next block. Silence is what is under -114 dB; no echo waits that long
@@ -259,6 +260,7 @@ class S88Processor extends AudioWorkletProcessor {
     this.waiting = [];
     /** @type {EnginePieces | null} */
     this.pieces = null;
+    this.cards = new Set(/** @type {number[]} */ ([]));
     this.due = /** @type {Set<number>} */ (new Set()); // (the pieces asked for)
     this.held = /** @type {any[]} */ ([]); // (a PLAY that waits for them, and what came after it)
     this.again = /** @type {any[]} */ ([]); // (the commands that read them, to be given again)
@@ -429,7 +431,13 @@ class S88Processor extends AudioWorkletProcessor {
   take(d) {
     if (d.type === 'pieces') return this.come(d.list);
     const what = d.type === 'call' ? d.cmd : d.type;
-    if (this.due.size && STARTS.test(what) || this.held.length && AFTER.test(what)) { this.held.push(d); return; }
+    // A sample can still be in flight after the last card arrives. Keep
+    // releases in order with attacks already waiting for that sample.
+    if (((this.cards.size || this.held.length) && HANDS.test(what)) ||
+        (this.due.size && STARTS.test(what)) || (this.held.length && AFTER.test(what))) {
+      this.held.push(d);
+      return;
+    }
     this.handle(d);
     this.want();
   }
@@ -439,14 +447,17 @@ class S88Processor extends AudioWorkletProcessor {
     const list = this.pieces && !this.rehearsal ? this.pieces.need() : [];
     if (!list.length) return;
     if (!this.due.size) this.until = currentTime + WAITS;
-    for (const [id] of list) this.due.add(id);
+    for (const [id, file] of list) {
+      this.due.add(id);
+      if (file.startsWith('cards/')) this.cards.add(id);
+    }
     this.port.postMessage({ type: 'need', list });
   }
 
   /** the pieces that have come, put in (null: one that cannot), and then what waited for them @param {[number, ArrayBuffer | null][]} list */
   come(list) {
     const P = /** @type {EnginePieces} */ (this.pieces);
-    for (const [id, b] of list) { P.put(id, b && new Uint8Array(b)); this.due.delete(id); }
+    for (const [id, b] of list) { P.put(id, b && new Uint8Array(b)); this.due.delete(id); this.cards.delete(id); }
     this.back(list.map(x => x[1]));
     P.done();
     this.want();
@@ -585,7 +596,7 @@ class S88Processor extends AudioWorkletProcessor {
   /** the engine's chores, and how it stands, to the page */
   tidy() {
     const m = /** @type {S88EngineModule} */ (this.m);
-    if (this.due.size && currentTime > this.until) this.goOn(); // (the page did not bring them)
+    if (this.due.size && !this.cards.size && currentTime > this.until) this.goOn(); // (the page did not bring them)
     const R = this.rehearsal, full = ++this.ticks % 8 === 0 && this.quiet * 128 < sampleRate ? 1 : 0; // (the tape's picture, not of a silence that grows)
     if (this.numbers && !R && m._s88_status_numbers) return this.tellNumbers(m, m._s88_status_numbers, full);
     const p = m._s88_status(full);

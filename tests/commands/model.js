@@ -56,11 +56,13 @@ module.exports = (H, assert) => {
       assert.equal(JSON.stringify(M.song), song);
     }),
     'model: a guess that is not sure asks, with four to press, until the person says': async () => {
-      likely = 0.4;
+      likely = 0.79;
       try {
         await room(better, async () => {
           assert.equal(state.guesses.length, 4);
-          assert.equal(state.model, state.guesses[0].model);
+          assert.equal(state.model, null);
+          assert.equal(state.start, null);
+          assert.equal(state.best, null);
           assert.equal(state.unsure(), true);
           await run('begin', { name: state.guesses[2].model.name });
           assert.deepEqual([state.model.name, state.unsure()], [state.guesses[2].model.name, false]);

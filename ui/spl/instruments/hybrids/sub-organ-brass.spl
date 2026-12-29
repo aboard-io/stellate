@@ -1,5 +1,5 @@
 # @title Sub Organ Brass
-# @about Breath shapes a pulse over two drawbars.
+# @about A pulse swells over two drawbars.
 use "instrument"
 
 let i = instrument("Sub Organ Brass")
@@ -14,8 +14,7 @@ excite(i, "sub", "b")
 excite(i, "org", "b")
 chain(i, ["b", "f", "ch"])
 play(i, ["pl", "sub", "org"], [], 0.3, 1.0, 0.04)
-i.play.gesture = {role: "brass", control: "BRASS"}
-control(i, "BRASS", "Breath pressure", 0.72, [move("pl", "level", 0.1, 0.9, "linear")])
+control(i, "BRASS", "Pulse level", 0.72, [move("pl", "level", 0.1, 0.9, "linear")])
 control(i, "CUTOFF", "Ladder cutoff", 0.5, [move("f", "cutoff", 140, 10000, "exp")])
 control(i, "SUB", "Sub-octave drawbar weight", 0.55, [move("sub", "level", 0, 1.2, "linear")])
 control(i, "CHORUS", "Ensemble depth", 0.4, [move("ch", "mix", 0, 0.9, "linear")])

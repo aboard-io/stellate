@@ -57,6 +57,15 @@ const kind::Model* physModelOf(int id) {
     case 45: return &kind::STRUCK_CLAVINET;
     case 53: return &kind::STRUCK_MARIMBA;
     case 54: return &kind::STRUCK_VIBES;
+    case 55: return &kind::STRUCK_HARPSICHORD;
+    case 56: return &kind::STRUCK_CHIMES;
+    case 57: return &kind::STRUCK_KALIMBA;
+    case 58: return &kind::GUITAR_HARP;
+    case 59: return &kind::GUITAR_KOTO;
+    case 60: return &kind::GUITAR_SITAR;
+    case 61: return &kind::SECTION_MODELS[4];
+    case 62: return &kind::BELL;
+    case 63: return &kind::BONGO;
     default: break;
     }
     return (id >= 0 && id < 19) ? MODELS[id] : nullptr;
@@ -78,8 +87,14 @@ void fillPhysCtl(const port::PhysParams& pp, Op& op, kind::Ctl& c, int n) {
         op.type = OP_PIANO; op.wave = 0; c.soft = pp.id == 1 ? 1.f : 0.f; op.vel = 0; op.dens = 50; op.detune = 12;
         c.pos = pp.p1; c.posY = pp.p2; c.posZ = pp.p5;
         op.damp = pp.p3 * 100.f; op.snap = pp.p4 * 100.f; op.sub = (1.f - pp.p6) * 100.f;
-    } else if (pp.id >= 4 && pp.id <= 9) {
-        op.type = OP_GUITAR; op.wave = pp.id - 4; op.vel = 0; op.dens = 50;
+    } else if (pp.id >= 61) {
+        op.type = OP_PHYS; op.wave = pp.id == 61 ? kind::PHYS_PIZZ : pp.id == 62 ? 3 : 17;
+        c.pos = pp.p1; c.posY = pp.p2; c.posZ = pp.p5;
+        op.damp = pp.p3 * 100.f; op.snap = pp.p4 * 100.f; op.cons = 100;
+        op.dens = 50; op.detune = 12; op.breath = pp.p6 * 100.f;
+    } else if ((pp.id >= 4 && pp.id <= 9) || (pp.id >= 58 && pp.id <= 60)) {
+        static constexpr int plucks[] = {6, 12, 9};
+        op.type = OP_GUITAR; op.wave = pp.id >= 58 ? plucks[pp.id - 58] : pp.id - 4; op.vel = 0; op.dens = 50;
         c.pos = pp.p1; c.posY = pp.p2; c.posZ = pp.p5;
         op.damp = pp.p3 * 100.f; op.snap = pp.p4 * 100.f; op.cons = pp.p6 * 100.f;
     } else if (pp.id >= 10 && pp.id <= 14) {
@@ -90,8 +105,9 @@ void fillPhysCtl(const port::PhysParams& pp, Op& op, kind::Ctl& c, int n) {
         op.type = OP_STRUCK; op.vel = 0; op.wave = pp.id == 45 ? 3 : pp.id - 43;
         c.pos = pp.p1; c.posZ = pp.p2; c.posY = pp.p5;
         op.damp = pp.p3 * 100.f; op.snap = pp.p4 * 100.f; op.cons = pp.id == 45 ? 0.f : pp.p6 * 100.f;
-    } else if (pp.id == 53 || pp.id == 54) {
-        op.type = OP_STRUCK; op.vel = 0; op.wave = pp.id - 47;
+    } else if (pp.id >= 53 && pp.id <= 57) {
+        static constexpr int struckKeys[] = {6, 7, 4, 12, 14};
+        op.type = OP_STRUCK; op.vel = 0; op.wave = struckKeys[pp.id - 53];
         c.pos = pp.p5; c.posY = pp.p1; c.posZ = pp.p2;
         op.damp = pp.p3 * 100.f; op.snap = pp.p4 * 100.f; op.cons = pp.id == 54 ? pp.p6 * 100.f : 0.f;
     } else {

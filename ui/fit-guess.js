@@ -1,6 +1,6 @@
 // Compare measured attacks, partials and pitch motion with factory model notes.
 //   S88FitGuess.hear(x, sr, note)       one note as numbers, or null when it is too short
-//   S88FitGuess.guess(heard, allowed)   [{ name, p }], the surest first. heard: what hear gave for each note
+//   S88FitGuess.guess(heard, allowed)   [{ name, p }], the closest first. p is a confidence floor, zero if unverified. heard: what hear gave for each note
 (function (root) {
 'use strict';
 const SIZE = 8192, SHORT = 1024, QUICK = 2048;
@@ -94,28 +94,36 @@ function hear(x, sr, note) {
 
 let library;
 function references() {
-  return Object.entries(root.S88FitReferences).map(([name, rows]) => ({
+  const models = Object.entries(root.S88FitReferences).map(([name, rows]) => ({
     name, rows: rows.map(row => Float32Array.from(atob(row), c => (c.charCodeAt(0) << 24 >> 24) / 16))
-  }));
+  })).filter(m => m.rows.length);
+  // Standardize against the same factory population for every recording.
+  // Subtracting two z-scores cancels the mean. Limit the weight of near constants.
+  const all = models.flatMap(m => m.rows);
+  const scale = all[0].map((_, i) => {
+    const center = mean(all.map(row => row[i]));
+    return 1 / Math.max(0.5, Math.sqrt(mean(all.map(row => (row[i] - center) ** 2))));
+  });
+  return { models, scale };
 }
-function distance(a, b) {
+function distance(a, b, scale) {
   let sum = 0;
-  for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+  for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]) * scale[i];
   return sum;
 }
 function guess(heard, allowed = null) {
   const notes = heard.filter(Boolean);
   if (!notes.length) return [];
-  const scores = [];
-  for (const { name, rows } of library ||= references()) {
-    if (!rows.length || (allowed && !allowed.includes(name))) continue;
-    const error = mean(notes.map(note => Math.min(...rows.map(row => distance(note, row)))));
-    scores.push({ name, error });
-  }
-  scores.sort((a,b) => a.error - b.error);
-  const weights = scores.map(q => Math.exp((scores[0].error - q.error) * Math.sqrt(notes.length) / 3));
-  const total = weights.reduce((a,b) => a + b, 0);
-  return scores.map(({name}, i) => ({ name, p: weights[i] / total }));
+  const { models, scale } = library ||= references();
+  const scores = models.map(({ name, rows }) => ({
+    name, error: mean(notes.map(note => Math.min(...rows.map(row => distance(note, row, scale))))), p: 0
+  })).sort((a,b) => a.error - b.error);
+  // Compare against the entire library before filtering for playable range.
+  // A lone available model or a repeated note cannot manufacture certainty.
+  const [first, next] = scores;
+  const keys = new Set(notes.map(note => Math.round(note[note.length - 2] * 18)));
+  if (keys.size >= 3 && next?.error > 0 && first.error <= 40 && first.error <= 0.75 * next.error) first.p = 0.8;
+  return allowed ? scores.filter(q => allowed.includes(q.name)) : scores;
 }
 const api = { hear, guess };
 root.S88FitGuess = api;

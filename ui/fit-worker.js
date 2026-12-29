@@ -7,7 +7,7 @@
 const guess = ({ samples, rate, notes, names }) => {
   if (!globalThis.S88FitReferences) {
     if (typeof module !== 'undefined') require('./fit-references.js');
-    else w.importScripts('fit-references.js');
+    else w.importScripts('fit-references.js' + w.location.search); // version with the worker
   }
   const G = globalThis.S88FitGuess;
   return G.guess(notes.map(n => G.hear(samples, rate, n)), names);

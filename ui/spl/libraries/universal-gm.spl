@@ -56,10 +56,10 @@ def _ugm_profile(prog)
   return {atk: 0.008, dec: 0.25, sus: 0.92, rel: 0.18, vib: 0.15, breath: 0.16, space: 0.20}
 end
 
-# NEURON COPROCESSOR: 12 unified synthesis cores (including PCM Sampler, Additive & Organ, and All 93 wave cubes!).
+# Voice editor, 12 unified synthesis cores (including PCM Sampler, Additive & Organ, and All 93 wave cubes!).
 def neural9_cores()
   return [
-    {id: 0, tag: "N9", name: "Neural 9", cat: "Morph", sub: "Learned tones and physical models"},
+    {id: 0, tag: "Model", name: "Models and neural tones", cat: "Morph", sub: "Learned tones and physical models"},
     {id: 1, tag: "VA", name: "VA Analog", cat: "Subtractive", sub: "PolyBLEP Saw / PWM / Sub + Supersaw"},
     {id: 2, tag: "FM6", name: "6-Op FM", cat: "6-Op FM Engine", sub: "Real ALGS6 6-op FM subengine + 2-samp FB"},
     {id: 3, tag: "W/P", name: "Wave cube / PD", cat: "Digital Classic", sub: "8-frame spectral vector + Resonant Phase Dist"},
@@ -331,19 +331,19 @@ def neural9_recipes()
   end
   let blends = [
     {name: "Boom Kick ↔ West Coast Fold", cat: "★ Drum Circuits", sub: "Real sub kick morphing into wavefolder", ca: 0, cb: 8, pa: 147, pb: 81, morph: 38, matter: 64, drive: 58, matter_b: 48, drive_b: 92, uni: 56, strike: 78, bright: 54, space: 16},
-    {name: "Crash ↔ Bronze Bell", cat: "★ Drum Circuits", sub: "Real crash cymbal morphing into modal bell", trim: -2.782, ca: 0, cb: 6, pa: 157, pb: 14, morph: 46, matter: 66, drive: 62, matter_b: 76, drive_b: 72, uni: 78, strike: 74, bright: 56, space: 52},
+    {name: "Crash ↔ Bronze Bell", cat: "★ Drum Circuits", sub: "Crash cymbal and struck tubular bronze", trim: -2.55, ca: 0, cb: 0, pa: 157, pb: 184, morph: 80, matter: 63, drive: 115, matter_b: 68, drive_b: 23, uni: 84, strike: 66, bright: 63, space: 48, env: {a: 2, d: 1870, s: 14, r: 650}, soft: 0.56, loud: 0.89, vel: 42, balance: [0, -2.6, 1.7, 0.5, 0.5]},
     # Piano & Keys (6)
     {name: "Concert Grand Piano", cat: "Piano & Keys", sub: "Real Model Grand + warm FM resonance", ca: 0, cb: 2, pa: 131, pb: 2, morph: 12, matter: 64, drive: 64, uni: 50, strike: 50, bright: 50, space: 95},
-    {name: "FM Tine E.Piano", cat: "Piano & Keys", sub: "Alg-5 6-op tine sparkle + acoustic felt", trim: 0.463, ca: 2, cb: 0, pa: 4, pb: 171, morph: 24, matter: 10, drive: 64, uni: 42, strike: 70, bright: 62, space: 45},
+    {name: "FM Tine E.Piano", cat: "Piano & Keys", sub: "FM sparkle over a modeled tine", trim: -0.06, ca: 2, cb: 0, pa: 4, pb: 171, morph: 24, matter: 10, drive: 64, uni: 42, strike: 70, bright: 62, space: 45, balance: [-1.0, 0.1, 1.0, 0.3, -0.5]},
     {name: "Reed Bark EP", cat: "Piano & Keys", sub: "Reed EP tine + subtle West Coast bark", ca: 2, cb: 8, pa: 5, pb: 4, morph: 28, matter: 16, drive: 72, uni: 36, strike: 74, bright: 64, space: 38},
     {name: "Funk Clav", cat: "Piano & Keys", sub: "Alg-22 punchy FM clav + plucked wire snap", ca: 2, cb: 5, pa: 7, pb: 6, morph: 28, matter: 102, drive: 66, uni: 24, strike: 78, bright: 72, space: 30},
-    {name: "Tonewheel Drawbars", cat: "Piano & Keys", sub: "Alg-32 6-op drawbar additive + tonewheel", trim: -1.017, ca: 2, cb: 0, pa: 16, pb: 175, morph: 26, matter: 127, drive: 58, uni: 55, strike: 6, bright: 66, space: 44},
-    {name: "Harpsichord Wire", cat: "Piano & Keys", sub: "Plucked quilled string + metallic modal ring", trim: 0.766, ca: 5, cb: 6, pa: 6, pb: 6, morph: 30, matter: 58, drive: 26, uni: 32, strike: 84, bright: 76, space: 36},
+    {name: "Tonewheel Drawbars", cat: "Piano & Keys", sub: "Alg-32 6-op drawbar additive + tonewheel", trim: -0.86, ca: 2, cb: 0, pa: 16, pb: 175, morph: 26, matter: 127, drive: 58, uni: 55, strike: 6, bright: 66, space: 44},
+    {name: "Harpsichord Wire", cat: "Piano & Keys", sub: "Quill attack and plucked wire", trim: 6.05, ca: 0, cb: 5, pa: 183, pb: 6, morph: 61, matter: 70, drive: 46, matter_b: 35, drive_b: 37, uni: 94, strike: 55, bright: 100, space: 94, env: {a: 2, d: 1859, s: 12, r: 175}, soft: 0.56, loud: 0.89, vel: 26, balance: [1.3, 1.0, -1.1, -0.4, -0.7]},
     # Bass (6)
     {name: "Sub Analog Ladder Bass", cat: "Bass", sub: "Thick PolyBLEP saw/pulse + sub oscillator", ca: 1, cb: 1, pa: 38, pb: 39, morph: 0, matter: 68, drive: 76, uni: 28, strike: 0, bright: 46, space: 14},
     {name: "6-Op Solid FM Bass", cat: "Bass", sub: "Alg-1 punchy 6-op stack + VA low weight", ca: 2, cb: 1, pa: 38, pb: 39, morph: 28, matter: 26, drive: 78, uni: 22, strike: 74, bright: 58, space: 16},
-    {name: "Fingered Electric Bass", cat: "Bass", sub: "Fingered bass model + plucked string", trim: 11.978, ca: 0, cb: 5, pa: 135, pb: 34, morph: 26, matter: 36, drive: 34, uni: 18, strike: 66, bright: 50, space: 22},
-    {name: "Upright Acoustic Bass", cat: "Bass", sub: "Woody double bass body + damped pluck", trim: 8.454, ca: 0, cb: 5, pa: 137, pb: 33, morph: 30, matter: 28, drive: 24, uni: 16, strike: 62, bright: 44, space: 28},
+    {name: "Fingered Electric Bass", cat: "Bass", sub: "Fingered bass with a phase-distorted edge", trim: 3.37, ca: 0, cb: 3, pa: 135, pb: 34, morph: 79, matter: 61, drive: 60, matter_b: 42, drive_b: 20, uni: 65, strike: 53, bright: 62, space: 18, env: {a: 3, d: 1800, s: 42, r: 160}, soft: 0.43, loud: 0.96, vel: 48, balance: [-0.5, -1.4, 0.8, 1.1, -0.1]},
+    {name: "Upright Acoustic Bass", cat: "Bass", sub: "Upright bass with an FM pluck", trim: 1.8, ca: 0, cb: 2, pa: 137, pb: 25, morph: 92, matter: 85, drive: 103, matter_b: 52, drive_b: 59, uni: 56, strike: 40, bright: 46, space: 88, env: {a: 3, d: 1750, s: 40, r: 190}, soft: 0.56, loud: 0.89, vel: 35, balance: [-2.1, 0.3, 1.1, 2.0, -1.3]},
     {name: "Acid West Coast Fold Bass", cat: "Bass", sub: "5-stage wavefold squelch + analog sub", ca: 8, cb: 1, pa: 38, pb: 39, morph: 26, matter: 62, drive: 96, uni: 22, strike: 80, bright: 68, space: 18},
     {name: "Reese Supersaw Bass", cat: "Bass", sub: "Detuned supersaw beating + PD phase bite", ca: 1, cb: 3, pa: 39, pb: 38, morph: 36, matter: 54, drive: 82, uni: 86, strike: 0, bright: 58, space: 28},
     # Lead & Synth (6)
@@ -361,28 +361,28 @@ def neural9_recipes()
     {name: "Bowed Glass Pad", cat: "Pad & Granular", sub: "Bowed waveguide sustain + crystalline grains", ca: 5, cb: 4, pa: 92, pb: 94, morph: 44, matter: 68, drive: 76, uni: 76, strike: 0, bright: 62, space: 76},
     {name: "Spectral Vector Sweep", cat: "Pad & Granular", sub: "Eight drifting waves + lush analog bed", ca: 3, cb: 1, pa: 95, pb: 90, morph: 40, matter: 62, drive: 58, uni: 74, strike: 0, bright: 58, space: 68},
     # Guitar & Pluck (5)
-    {name: "Nylon Acoustic Guitar", cat: "Guitar & Pluck", sub: "Warm string pluck + nylon body", trim: -1.876, ca: 5, cb: 0, pa: 24, pb: 132, morph: 28, matter: 34, drive: 22, uni: 28, strike: 74, bright: 58, space: 44},
-    {name: "Steel 12-String Guitar", cat: "Guitar & Pluck", sub: "Bright twin-string steel waveguide + air", trim: -1.561, ca: 5, cb: 0, pa: 25, pb: 133, morph: 24, matter: 52, drive: 28, uni: 72, strike: 80, bright: 72, space: 46},
+    {name: "Nylon Acoustic Guitar", cat: "Guitar & Pluck", sub: "Nylon strings with warm upper harmonics", trim: -2.26, ca: 0, cb: 10, pa: 132, pb: 7, morph: 87, matter: 29, drive: 36, matter_b: 57, drive_b: 55, uni: 24, strike: 58, bright: 82, space: 50, env: {a: 3, d: 1640, s: 23, r: 260}, soft: 0.56, loud: 0.89, vel: 25, balance: [-1, 0.4, -1, 0, -1]},
+    {name: "Steel 12-String Guitar", cat: "Guitar & Pluck", sub: "Bright steel strings and doubled harmonics", trim: -0.95, ca: 0, cb: 10, pa: 133, pb: 7, morph: 84, matter: 54, drive: 50, matter_b: 64, drive_b: 56, uni: 69, strike: 84, bright: 84, space: 41, env: {a: 2, d: 1640, s: 23, r: 310}, soft: 0.48, loud: 0.94, vel: 48, balance: [0, 0.6, 0, 0, -0.9]},
     {name: "Clean Jazz Hollowbody", cat: "Guitar & Pluck", sub: "Mellow string pick + warm FM neck body", ca: 5, cb: 2, pa: 26, pb: 27, morph: 24, matter: 20, drive: 32, uni: 26, strike: 64, bright: 52, space: 38},
-    {name: "Concert Harp Pluck", cat: "Guitar & Pluck", sub: "Delicate plucked string + sparkling modal bell", trim: -0.484, ca: 5, cb: 6, pa: 46, pb: 46, morph: 30, matter: 42, drive: 20, uni: 42, strike: 76, bright: 68, space: 58},
-    {name: "Koto / Sitar Silk Pluck", cat: "Guitar & Pluck", sub: "Buzzing dispersion waveguide + buzzing bridge", trim: -2.740, ca: 5, cb: 5, pa: 107, pb: 104, morph: 34, matter: 74, drive: 38, uni: 36, strike: 82, bright: 74, space: 42},
+    {name: "Concert Harp Pluck", cat: "Guitar & Pluck", sub: "Concert harp and plucked string", trim: 6.57, ca: 5, cb: 0, pa: 46, pb: 186, morph: 78, matter: 57, drive: 22, matter_b: 36, drive_b: 84, uni: 27, strike: 62, bright: 96, space: 62, env: {a: 2, d: 1650, s: 24, r: 540}, soft: 0.56, loud: 0.89, vel: 42, balance: [-1.1, -1.0, 4.5, -0.2, -2.2]},
+    {name: "Koto / Sitar Silk Pluck", cat: "Guitar & Pluck", sub: "Koto strings and a sitar bridge", trim: 1.2, ca: 0, cb: 0, pa: 187, pb: 188, morph: 35, matter: 100, drive: 16, matter_b: 62, drive_b: 20, uni: 94, strike: 71, bright: 14, space: 72, env: {a: 2, d: 3321, s: 79, r: 310, over: 1}, soft: 0.56, loud: 0.89, vel: 34, balance: [3.5, 2.2, 1.1, -3.3, -3.6]},
     # Strings & Bowed (4)
-    {name: "Solo Violin Bowed", cat: "Strings & Bowed", sub: "Expressive bowed waveguide + violin body", trim: 1.132, ca: 5, cb: 0, pa: 40, pb: 177, morph: 38, matter: 46, drive: 74, uni: 44, strike: 4, bright: 62, space: 54},
-    {name: "Deep Cello Ensemble", cat: "Strings & Bowed", sub: "Warm rosin bowed bore + rich cello body", trim: 1.071, ca: 5, cb: 0, pa: 42, pb: 178, morph: 40, matter: 36, drive: 70, uni: 68, strike: 4, bright: 50, space: 58},
-    {name: "Lush String Section", cat: "Strings & Bowed", sub: "Chamber strings + bowed string shimmer", trim: 7.510, ca: 0, cb: 5, pa: 179, pb: 49, morph: 32, matter: 44, drive: 66, uni: 78, strike: 0, bright: 58, space: 64},
-    {name: "Pizzicato Chamber", cat: "Strings & Bowed", sub: "Short orchestral pluck + woody modal thump", trim: -0.823, ca: 5, cb: 6, pa: 45, pb: 45, morph: 26, matter: 38, drive: 22, uni: 38, strike: 78, bright: 60, space: 46},
+    {name: "Solo Violin Bowed", cat: "Strings & Bowed", sub: "Expressive bowed waveguide + violin body", trim: 0.92, ca: 5, cb: 0, pa: 40, pb: 177, morph: 38, matter: 46, drive: 74, uni: 44, strike: 4, bright: 62, space: 54, balance: [-3.4, 1.4, 0.9, 1.3, -0.1]},
+    {name: "Deep Cello Ensemble", cat: "Strings & Bowed", sub: "Warm rosin bowed bore + rich cello body", trim: 1.77, ca: 5, cb: 0, pa: 42, pb: 178, morph: 40, matter: 36, drive: 70, uni: 68, strike: 4, bright: 50, space: 58, balance: [-2.9, -0.2, 1.3, 1.1, 0.7]},
+    {name: "Lush String Section", cat: "Strings & Bowed", sub: "Chamber strings + bowed string shimmer", trim: 1.15, ca: 0, cb: 5, pa: 179, pb: 49, morph: 82, matter: 48, drive: 112, matter_b: 15, drive_b: 62, uni: 50, strike: 5, bright: 91, space: 70, env: {a: 12, d: 1100, s: 82, r: 460}, balance: [-4.4, 2.3, 0.7, 1.1, 0.2]},
+    {name: "Pizzicato Chamber", cat: "Strings & Bowed", sub: "Pizzicato section and a short pluck", trim: -2.2, ca: 0, cb: 10, pa: 189, pb: 7, morph: 99, matter: 103, drive: 85, matter_b: 82, drive_b: 32, uni: 56, strike: 35, bright: 83, space: 62, env: {a: 2, d: 1330, s: 30, r: 190}, soft: 0.56, loud: 0.89, vel: 21, balance: [0, 0.2, 1.9, 0.3, -0.6]},
     # Brass & Winds (5)
-    {name: "French Horn Section", cat: "Brass & Winds", sub: "Warm flared horn model + analog weight", trim: 7.361, ca: 0, cb: 1, pa: 141, pb: 61, morph: 30, matter: 36, drive: 68, uni: 60, strike: 8, bright: 54, space: 52},
-    {name: "Solo Jazz Trumpet", cat: "Brass & Winds", sub: "Focused lip-pressure brass + FM flare bite", trim: 8.903, ca: 0, cb: 2, pa: 138, pb: 59, morph: 26, matter: 28, drive: 78, uni: 28, strike: 14, bright: 68, space: 40},
-    {name: "Warm Tenor Sax", cat: "Brass & Winds", sub: "Tenor reed with a baritone at the far end", trim: -2.715, ca: 0, cb: 0, pa: 145, pb: 146, morph: 0, matter: 48, drive: 64, uni: 34, strike: 10, bright: 60, space: 44},
-    {name: "Breathy Concert Flute", cat: "Brass & Winds", sub: "Flute model + gentle waveguide chiff", trim: 6.569, ca: 0, cb: 5, pa: 180, pb: 75, morph: 24, matter: 32, drive: 42, uni: 32, strike: 16, bright: 64, space: 58},
+    {name: "French Horn Section", cat: "Brass & Winds", sub: "Horn model and additive harmonics", trim: 2.1, ca: 0, cb: 10, pa: 141, pb: 7, morph: 35, matter: 30, drive: 76, matter_b: 75, drive_b: 94, uni: 91, strike: 29, bright: 79, space: 15, env: {a: 12, d: 1824, s: 84, r: 240}, vel: 3, balance: [0.8, 0.8, 0.3, -0.6, -1.3]},
+    {name: "Solo Jazz Trumpet", cat: "Brass & Winds", sub: "Trumpet with a phase-distorted edge", trim: 10.87, ca: 0, cb: 3, pa: 138, pb: 59, morph: 49, matter: 107, drive: 81, matter_b: 81, drive_b: 67, uni: 94, strike: 90, bright: 84, space: 81, env: {a: 5, d: 1116, s: 61, r: 150}, vel: 54, balance: [-0.9, 1.4, 0.8, 0.2, -1.5]},
+    {name: "Warm Tenor Sax", cat: "Brass & Winds", sub: "Tenor reed with a warm analog layer", trim: 1.79, ca: 0, cb: 1, pa: 145, pb: 66, morph: 45, matter: 74, drive: 69, matter_b: 19, drive_b: 78, uni: 47, strike: 37, bright: 78, space: 17, env: {a: 6, d: 900, s: 71, r: 200}, balance: [1.0, -1.1, -0.1, 0.8, -0.6]},
+    {name: "Breathy Concert Flute", cat: "Brass & Winds", sub: "Flute bore and airy harmonics", trim: -2.69, ca: 0, cb: 10, pa: 180, pb: 7, morph: 72, matter: 115, drive: 17, matter_b: 94, drive_b: 84, uni: 5, strike: 38, bright: 82, space: 5, env: {a: 6, d: 883, s: 74, r: 175}, vel: 20, balance: [-1.2, 0.3, 1.4, 0, -0.4]},
     {name: "Analog Synth Brass", cat: "Brass & Winds", sub: "Fat supersaw VA + Alg-1 FM punch", ca: 1, cb: 2, pa: 62, pb: 63, morph: 36, matter: 30, drive: 82, uni: 78, strike: 6, bright: 68, space: 46},
     # Bells & Modal (5)
-    {name: "Bronze Temple Bell", cat: "Bells & Modal", sub: "8-mode bronze partials + Alg-16 FM clang", trim: -6.361, ca: 6, cb: 2, pa: 14, pb: 14, morph: 42, matter: 64, drive: 72, uni: 48, strike: 74, bright: 72, space: 66},
-    {name: "Rosewood Marimba", cat: "Bells & Modal", sub: "Warm wooden bar modes + acoustic resonance", trim: 1.345, ca: 6, cb: 0, pa: 12, pb: 181, morph: 26, matter: 24, drive: 34, uni: 22, strike: 78, bright: 56, space: 44},
-    {name: "Motor Vibraphone", cat: "Bells & Modal", sub: "Shimmering aluminum bars + soft FM chime", trim: 0.105, ca: 6, cb: 2, pa: 11, pb: 11, morph: 24, matter: 14, drive: 42, uni: 56, strike: 64, bright: 64, space: 58},
-    {name: "Thumb Kalimba", cat: "Bells & Modal", sub: "Tine modal ping + delicate plucked body", trim: -5.938, ca: 6, cb: 5, pa: 108, pb: 108, morph: 32, matter: 34, drive: 26, uni: 28, strike: 80, bright: 66, space: 46},
-    {name: "Tubular Chimes", cat: "Bells & Modal", sub: "Alg-16 6-op metallic tube + long bell tail", trim: -3.504, ca: 2, cb: 6, pa: 14, pb: 14, morph: 44, matter: 54, drive: 70, uni: 52, strike: 72, bright: 74, space: 68},
+    {name: "Bronze Temple Bell", cat: "Bells & Modal", sub: "Bronze bell and ringing upper partials", trim: -5.87, ca: 0, cb: 10, pa: 190, pb: 9, morph: 100, matter: 85, drive: 84, matter_b: 95, drive_b: 12, uni: 66, strike: 68, bright: 97, space: 60, env: {a: 2, d: 4100, s: 84, r: 980}, balance: [-0.7, -0.1, 1.3, 0.1, -0.6]},
+    {name: "Rosewood Marimba", cat: "Bells & Modal", sub: "Warm wooden bar modes + acoustic resonance", trim: -0.07, ca: 6, cb: 0, pa: 12, pb: 181, morph: 26, matter: 24, drive: 34, uni: 22, strike: 78, bright: 56, space: 44, balance: [-0.9, 3, -1.5, -1.4, 0]},
+    {name: "Motor Vibraphone", cat: "Bells & Modal", sub: "Vibraphone bars with FM overtones", trim: 6.92, ca: 0, cb: 2, pa: 182, pb: 11, morph: 68, matter: 68, drive: 5, matter_b: 85, drive_b: 12, uni: 91, strike: 13, bright: 7, space: 69, env: {a: 3, d: 2793, s: 56, r: 500}, vel: 9, balance: [-2.2, 3, 3.2, 0.4, -3.2]},
+    {name: "Thumb Kalimba", cat: "Bells & Modal", sub: "Kalimba tines and modal resonance", trim: 0.83, ca: 0, cb: 6, pa: 185, pb: 108, morph: 75, matter: 46, drive: 60, matter_b: 64, drive_b: 33, uni: 26, strike: 89, bright: 48, space: 52, env: {a: 2, d: 1479, s: 53, r: 270}, soft: 0.56, loud: 0.89, vel: 32, balance: [0.9, 4, -2, -2.5, -1.3]},
+    {name: "Tubular Chimes", cat: "Bells & Modal", sub: "Tubular bells with a shimmering tail", trim: 0.68, ca: 0, cb: 10, pa: 184, pb: 9, morph: 59, matter: 113, drive: 88, matter_b: 90, drive_b: 53, uni: 60, strike: 16, bright: 80, space: 75, env: {a: 3, d: 3000, s: 79, r: 840}, vel: 55, balance: [-0.4, -0.3, 1.0, 0.0, -0.3]},
     # Vocal & Choir (6 — real Choir lyric singing engine folded into VOX!)
     {name: "Soprano Lyric Solo", cat: "Vocal & Choir", sub: "Real soprano lyric/phoneme singing voice", ca: 7, cb: 7, pa: 52, pb: 52, morph: 0, matter: 24, drive: 54, uni: 42, strike: 0, bright: 62, space: 30, vt: 3, style: 0, choir: 1, harmony: 0, effort: 60, ring: 42, growl: 0},
     {name: "Tenor Lyric Lead", cat: "Vocal & Choir", sub: "Real tenor lyric lead singer", ca: 7, cb: 7, pa: 52, pb: 52, morph: 0, matter: 32, drive: 58, uni: 45, strike: 0, bright: 58, space: 28, vt: 1, style: 1, choir: 1, harmony: 0, effort: 66, ring: 36, growl: 0},
@@ -391,7 +391,7 @@ def neural9_recipes()
     {name: "Lyric Choir ↔ Grains", cat: "Vocal & Choir", sub: "Real lyric singing dissolving into grains", ca: 7, cb: 4, pa: 52, pb: 98, morph: 42, matter: 56, drive: 52, matter_b: 72, drive_b: 60, uni: 78, strike: 0, bright: 60, space: 48, vt: 2, style: 1, choir: 2, harmony: 0, effort: 58, ring: 32, growl: 0},
     {name: "Aah-Ooh Choir Tract", cat: "Vocal & Choir", sub: "Lush vocal choir + Singer's Formant ring", ca: 7, cb: 7, pa: 52, pb: 53, morph: 0, matter: 42, drive: 46, uni: 80, strike: 0, bright: 58, space: 34, vt: 2, style: 0, choir: 4, harmony: 0, effort: 55, ring: 30, growl: 0},
     # West Coast & FX (4)
-    {name: "West Coast Bongo LPG", cat: "West Coast & FX", sub: "Snappy Vactrol LPG ping + modal skin thump", trim: -0.585, ca: 8, cb: 6, pa: 117, pb: 115, morph: 32, matter: 42, drive: 84, uni: 20, strike: 92, bright: 68, space: 36},
+    {name: "West Coast Bongo LPG", cat: "West Coast & FX", sub: "Folded percussion and a bongo body", trim: 4.91, ca: 8, cb: 0, pa: 117, pb: 191, morph: 54, matter: 13, drive: 56, matter_b: 33, drive_b: 43, uni: 78, strike: 12, bright: 98, space: 58, env: {a: 2, d: 704, s: 45, r: 170}, vel: 33, balance: [-0.8, 0.3, 1.1, -0.6, 0.0]},
     {name: "Wavefold Acid Arp", cat: "West Coast & FX", sub: "5-stage wavefold pluck + PD phase edge", ca: 8, cb: 3, pa: 81, pb: 80, morph: 36, matter: 58, drive: 98, uni: 28, strike: 84, bright: 76, space: 34},
     {name: "Reverse Grain Atmos", cat: "West Coast & FX", sub: "Reverse granular cloud + West Coast LPG ripples", ca: 4, cb: 8, pa: 99, pb: 103, morph: 40, matter: 78, drive: 82, uni: 80, strike: 0, bright: 64, space: 84},
     {name: "Sci-Fi Spectral Drone", cat: "West Coast & FX", sub: "Slow wave cube scan + shimmering grain bed", ca: 3, cb: 4, pa: 103, pb: 96, morph: 50, matter: 70, drive: 76, uni: 84, strike: 0, bright: 62, space: 86},
@@ -413,39 +413,42 @@ end
 def neural9_instrument(core_a, core_b, prog_a, prog_b)
   let ca = clamp(round(core_a), 0, 11)
   let cb = clamp(round(core_b), 0, 11)
-  let pa = clamp(round(prog_a), 0, 182)
-  let pb = clamp(round(prog_b), 0, 182)
-  let is_phys_a = ca == 0 and ((pa >= 128 and pa <= 146) or (pa >= 171 and pa <= 182))
-  let is_phys_b = cb == 0 and ((pb >= 128 and pb <= 146) or (pb >= 171 and pb <= 182))
+  let pa = clamp(round(prog_a), 0, 191)
+  let pb = clamp(round(prog_b), 0, 191)
+  let is_phys_a = ca == 0 and ((pa >= 128 and pa <= 146) or (pa >= 171 and pa <= 191))
+  let is_phys_b = cb == 0 and ((pb >= 128 and pb <= 146) or (pb >= 171 and pb <= 191))
   let is_drum_a = ca == 0 and pa >= 147 and pa <= 170
   let is_drum_b = cb == 0 and pb >= 147 and pb <= 170
   let cores = neural9_cores()
   let phys_list = physical_model_presets()
   let drum_list = drum_circuit_presets()
   let adrum_list = acoustic_drum_presets()
-  let nm = f"NEURON {cores[ca].tag}-{cores[cb].tag}"
+  let nm = f"{cores[ca].tag}-{cores[cb].tag}"
   if ca == cb
     if ca == 0 and pa >= 128 and pa <= 146
-      nm = f"NEURON {physical_program(phys_list, pa).name}"
+      nm = f"{physical_program(phys_list, pa).name}"
     else
       if ca == 0 and pa >= 147 and pa <= 158
-        nm = f"NEURON {drum_list[pa - 147].name}"
+        nm = f"{drum_list[pa - 147].name}"
       else
         if ca == 0 and pa >= 159 and pa <= 170
-          nm = f"NEURON {adrum_list[pa - 159].name}"
+          nm = f"{adrum_list[pa - 159].name}"
         else
-          if ca == 0 and pa >= 171 and pa <= 182
-            nm = f"NEURON {physical_program(phys_list, pa).name}"
+          if ca == 0 and pa > 182
+            nm = ["Harpsichord", "Tubular bells", "Kalimba", "Harp", "Koto", "Sitar", "Pizzicato", "Bell", "Bongo"][pa - 183]
           else
-            if ca == 0
-              nm = f"NEURON Tone {pa + 1}"
+            if ca == 0 and pa >= 171 and pa <= 182
+              nm = physical_program(phys_list, pa).name
             else
-              nm = f"NEURON {cores[ca].name}"
+              nm = cores[ca].name
             end
           end
         end
       end
     end
+  end
+  if (ca == 0 and pa < 128) or (cb == 0 and pb < 128)
+    nm = f"Neural {pa}-{pb}"
   end
   if len(nm) > 24
     nm = slice(nm, 0, 24)
@@ -562,7 +565,7 @@ def neural9_sound_presets()
       voices: [
         {on: 1, core: 0, prog: 145, level: 100, pan: 0, semi: 0, fine: 0, matter: 96, drive: 42, uni: 50, strike: 60, bright: 44, space: 22, env: {a: 24, d: 380, s: 92, r: 150}}
     ]},
-    {name: "Strings to choir", cat: "Neural morph", sub: "4-corner morph: Strings · Choir · Granular · Warm Pad",
+    {name: "Neural strings to choir", cat: "Neural morph", sub: "4-corner morph: Strings · Choir · Granular · Warm Pad",
       vec_on: 1, vec_x: 42, vec_y: 44, vec_orbit: 1, filter: 1, cut: 94, res: 10, fenv: 18, drive: 4, menv: {a: 320, d: 700, s: 80, r: 700}, n9_mat: [],
       voices: [
         {on: 1, core: 0, prog: 48, level: 92, pan: -22, semi: 0, fine: 0, matter: 28, drive: 46, uni: 78, strike: 0, bright: 58, space: 66, env: {a: 280, d: 600, s: 90, r: 750}},

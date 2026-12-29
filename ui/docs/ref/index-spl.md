@@ -1973,7 +1973,7 @@ This index lists every function, library function, command and block word of SPL
 - [near](lib-cube.md#near), The cube library
 - [nearest](lib-cube.md#nearest), The cube library
 - [negative](lib-films.md#negative), The films library
-- [neural9](lib-euro-units.md#neural9), The euro-units library
+- [nest_patch](lib-euro-units.md#nest-patch), The euro-units library
 - [neural9_chip](lib-universal-gm.md#neural9-chip), The universal-gm library
 - [neural9_core_voices](lib-universal-gm.md#neural9-core-voices), The universal-gm library
 - [neural9_cores](lib-universal-gm.md#neural9-cores), The universal-gm library

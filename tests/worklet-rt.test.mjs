@@ -133,3 +133,20 @@ for (const numbers of [false, true]) test(`a late turn cannot send waking status
   w.tell({ type: 'turn' });
   assert.deepEqual(w.said.slice(3).map(m => m.type), ['turn', 'status']);
 });
+
+test('a release cannot overtake a held MIDI attack while the last sample loads', async () => {
+  const engine = silent(), events = [];
+  engine._s88_midi = (_, status) => events.push(status);
+  let wanted = [[1, 'cards/neural9-morph.bin', 0, 0], [2, 'samples', 0, 4]];
+  const w = await worklet({ engine, pieces: () => ({
+    need: () => wanted.splice(0), put: () => true, done: () => true,
+  }) });
+  w.p.want();
+  w.tell({ type: 'midi', status: 144, d1: 60, d2: 100 });
+  w.tell({ type: 'pieces', list: [[1, new ArrayBuffer(4)]] });
+  w.tell({ type: 'midi', status: 128, d1: 60, d2: 0 });
+  assert.deepEqual(events, []);
+  w.tell({ type: 'pieces', list: [[2, new ArrayBuffer(4)]] });
+  assert.deepEqual(events, [144, 128]);
+  w.tell({ type: 'dispose' });
+});

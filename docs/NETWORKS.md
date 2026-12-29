@@ -7,9 +7,6 @@ Files are in `ui/cards/`. Training IDs refer to [the recording inventory](../too
 
 | Use | File | Bytes | Learned from | Runtime and decision |
 | --- | --- | ---: | --- | --- |
-| Performance | player-bow.bin | 2856 | iowa and tinysol 40, 42, 43 | Bow motion, opt-in |
-| Performance | player-brass.bin | 2856 | iowa 56, 57, 58 | Breath for Sub Organ Brass |
-| Performance | player-wind.bin | 2856 | iowa 65, 73, 71 | Breath for Neural Reed Synth |
 | Voice | vox-ml.bin | 3594316 | bdl, slt, rms, clb, jmk | Speech.cpp, pitch, timing and spectrum |
 | Voice | singer-soprano.bin | 2120802 | slt and vocalset | SingerNet.cpp, singing |
 | Voice | singer-mezzo-soprano.bin | 2136202 | clb and vocalset | Singing |
@@ -19,14 +16,8 @@ Files are in `ui/cards/`. Training IDs refer to [the recording inventory](../too
 | Voice | singer-bass.bin | 2136202 | rms and vocalset | Singing |
 | Neural instrument | neural9-morph.bin | 20992 | gm, pcm, vocalset | SynthParts.h, two moving spectra for Neural 9, the Room’s Neuron and neural hybrids |
 
-One card covers both ends of a morph. The Neuron offers three learned starting tones. The same card supplies the spectra for the wave and grain cores, Glass Choir Pluck and Neural Reed Synth. The Jazz and Room kits use physical slots on both sides and skip inference.
+Only a neural tone in a morph slot requests the morph card. The three neural starting tones, Neural strings to choir, Neural Glass Choir Pluck, Neural Reed Synth and Neural 9 Morph use it. Grains use oscillators or an excitation signal. The phase core scans eight harmonic frames. GM uses 96 models and 32 synths.
 
-`StudioPieces.cpp` requests cards with the sound, including the singers in River. The page and offline cache skip 209272 bytes of startup requests for players and morphing. Use a sound online once before playing it offline.
-
-The 16 removed files were `ddsp-fam-0.bin` through `ddsp-fam-15.bin`, 11232 bytes each (179712 total), trained on groups of eight programs from the morph sources. The shared `ddsp-gm.bin` weights now belong only to Neural 9. GM uses 96 models and 32 synths. The 24 changed Neuron recipes matched their previous stereo RMS within 0.025 dB at 48 kHz on notes 48, 60 and 72 with velocities 88, 100 and 112.
+The worklet holds note events and playback until the requested cards arrive. The page fetches the cards for the song being rendered, even if the live engine has never played it. Previews and renders share downloads. Use a sound online before taking it offline.
 
 The recording picker compares measurements directly. Its removed classifier (`ui/fit-guess-net.js`, 12835 bytes) learned from study recordings and model renders. Songs, genres, racks, Machine Builder and plug-ins have no separate learned renderer.
-
-## Trying a player
-
-`BuiltKind.cpp` plays the graph in `Instrument.h`. The 100 Hz player in `SynthParts.h` moves one named control through `play.gesture`. It has no audio port. Leave the standard strings, brass and winds alone. To try one, bind the measured gesture to bow speed or breath pressure on a copy. Limit its range, let drawn lanes win and check attacks, slurs, rests and release. Match loudness. Play identical phrases blind in both orders, solo and in a mix. Keep a change only if listeners prefer it in both orders without losing pitch or dynamics.

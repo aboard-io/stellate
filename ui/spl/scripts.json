@@ -2812,7 +2812,7 @@
    "id": "eurorack-nine-in-a-case",
    "name": "NINE IN A CASE",
    "path": "spl/racks/eurorack-nine-in-a-case.spl",
-   "about": "A NEURON patch as one module, folded and phased. PATCH on the module picks another.",
+   "about": "A signal graph as one module, folded and phased. PATCH on the module picks another.",
    "icon": "T_OSC"
   },
   {
@@ -6121,7 +6121,7 @@
   },
   {
    "id": "glass-choir-pluck",
-   "name": "GLASS CHOIR PLUCK",
+   "name": "NEURAL GLASS CHOIR PLUCK",
    "path": "spl/instruments/hybrids/glass-choir-pluck.spl",
    "about": "A neural choir over plucked strings.",
    "folder": "hybrids"
@@ -6144,7 +6144,7 @@
    "id": "sub-organ-brass",
    "name": "SUB ORGAN BRASS",
    "path": "spl/instruments/hybrids/sub-organ-brass.spl",
-   "about": "Breath shapes a pulse over two drawbars.",
+   "about": "A pulse swells over two drawbars.",
    "folder": "hybrids"
   },
   {

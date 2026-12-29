@@ -1180,7 +1180,7 @@ wave-add-row = Add a row on { $axis }
 wave-free = Free
 wave-row-hint = Drag across to move along X
 # Starting points for a NEURON voice.
-folder-neuron-voices = NEURON voices
+folder-neuron-voices = Voice recipes
 folder-nocturnes = Nocturnes
 # Commands that write notes.
 folder-notes = Notes

@@ -84,6 +84,8 @@ function player(of = {}) {
     if (ids.length || media.length) { for (const m of [...media, ...(ids.length ? await M.audioOut(ids) : [])]) { for (const [meta, pcm] of M.mediaPuts(m)) await e.call('audioPut', m.id, meta, pcm); if (mine !== p.turn) return false; if (own.has(m.id)) p.sent.delete(m.id); else p.sent.add(m.id); } if (mine !== p.turn) return false; }
     const ok = await e.call('setSong', root.S88.songForEngine ? root.S88.songForEngine(song) : JSON.stringify(song)); if (mine !== p.turn) return false;
     if (ok !== true) { p.on = null; return false; } p.song = song;
+    await e.settled();
+    if (mine !== p.turn) return false;
     const loc = typeof at === 'number' && at > 0 ? { bar: at } : at || 0;
     if (!go) {
       await e.call('transport', { mode: 'SONG', rec: false, metro: false });
@@ -92,8 +94,6 @@ function player(of = {}) {
       if (mine !== p.turn) return false;
       if (when) {
         // (what it plays is there first, so that nothing is waited for after the beat)
-        await Promise.race([e.settled(), pause(1500)]);
-        if (mine !== p.turn) return false;
         const { ms, bar } = await when(), then = performance.now() + ms;
         if (mine !== p.turn) return false;
         if (bar != null) await e.call('locate', { bar });

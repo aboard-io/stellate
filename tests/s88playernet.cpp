@@ -24,9 +24,6 @@ int main() {
     // 1. Load every S88PNET1 int8 ROM cards and verify headers + zero-NaN deterministic 100 Hz inference
     std::vector<std::string> files = {
         "ui/cards/vox-ml.bin",
-        "ui/cards/player-brass.bin",
-        "ui/cards/player-wind.bin",
-        "ui/cards/player-bow.bin",
         "ui/cards/neural9-morph.bin",
     };
     assert(files.size() == size_t(pnet::ROLE_COUNT));
@@ -60,18 +57,18 @@ int main() {
             files[size_t(r)].c_str(), double(bytes.size()) / 1024.0, m->inDim, m->hidDim, m->outDim);
     }
 
-    // 2. Benchmark 1000 frames (10 seconds of 100 Hz audio) of a player's GRU inference
+    // 2. Benchmark 1000 frames (10 seconds of 100 Hz audio) of the morph card's GRU inference
     {
-        const pnet::Model* brass = pnet::registry().get(pnet::Role(1));
-        assert(brass);
+        const pnet::Model* morph = pnet::registry().get(pnet::ROLE_MORPH);
+        assert(morph);
         pnet::Runner runner;
         float x[pnet::MAX_IN] = { 0.55f, 0.6f, 0.62f, 1.f, 0.f, 0.08f, 0.f, 0.5f, 0.3f, 0.8f, 0.5f, 0.4f };
         auto t0 = std::chrono::steady_clock::now();
-        for (int i = 0; i < 1000; ++i) runner.step(*brass, x);
+        for (int i = 0; i < 1000; ++i) runner.step(*morph, x);
         auto t1 = std::chrono::steady_clock::now();
         const double usPerFrame = std::chrono::duration<double, std::micro>(t1 - t0).count() / 1000.0;
         assert(usPerFrame < 500.0 && "100 Hz frame should run well under 0.5 ms");
-        std::printf("ok  player 100 Hz speed: %.2f us/frame (%.3f%% of 10ms budget)\n", usPerFrame, usPerFrame / 100.0);
+        std::printf("ok  morph 100 Hz speed: %.2f us/frame (%.3f%% of 10ms budget)\n", usPerFrame, usPerFrame / 100.0);
     }
 
     // 3. DdspVoice harmonic + noise rendering: check finite output, non-silence, and distinct vowel spectra

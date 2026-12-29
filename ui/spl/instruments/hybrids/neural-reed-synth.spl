@@ -12,7 +12,6 @@ excite(i, "pl", "b")
 excite(i, "dd", "b")
 chain(i, ["b", "sh", "f"])
 play(i, ["pl", "dd"], [], 0.28, 1.0, 0.04)
-i.play.gesture = {role: "wind", control: "BREATH"}
 control(i, "FOLD", "West-Coast wavefolder bite", 0.45, [move("sh", "drive", 0.8, 11, "linear")])
 control(i, "CUTOFF", "Ladder filter cutoff", 0.5, [move("f", "cutoff", 140, 12000, "exp")])
 control(i, "BREATH", "Reed air & chiff", 0.3, [move("dd", "breath", 0.02, 0.85, "linear")])

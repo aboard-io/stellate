@@ -34,7 +34,7 @@ push(presets, entry({
 }))
 
 push(presets, entry({
-  name: "Strings to choir",
+  name: "Neural strings to choir",
   cat: "Synth", group: "Pad", tags: ["held"],
   about: "Morph between a neural tone, a choir, grains and a pad.",
 }))

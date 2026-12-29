@@ -523,7 +523,11 @@ harmonics differ from key to key in a way that one setting for all keys cannot f
 back gains what was thrown away before (six notes, 2400 tries: 5.6 dB to 4.2 where nothing was kept). With another note held back it
 still gains nothing. One note is a thin judge.
 
-**The guess** compares the attack, partials and pitch motion of each note with notes played by the models. The four closest sounds are suggestions. The scores measure similarity and can be misleading if a recording has a lot of room sound.
+**The guess** compares each note's attack, partials and pitch motion with measured factory notes. For each feature it divides the absolute difference by the factory standard deviation, with a floor of 0.5. Each model gets the mean distance to its closest note for each recorded note. The playable range filters the list after scoring.
+
+The page starts a fit only for a clear match or an explicit choice. A clear match needs at least three distinct pitches, a mean distance of at most 40 and a distance at least 25% smaller than the runner-up in the full catalog. The confidence label reports the 80% threshold for that group. Otherwise the page offers up to four choices and leaves the model blank.
+
+On 684 held-out trials from the Mac sound library, the first suggestion was right 265 times and the correct instrument appeared in the first four 480 times. The rule picked 30 times and was right 29 times. Room sound, effects and unusual registers can still give a misleading match.
 
 Run `node tools/fit/guess.mjs` to measure the factory sounds.
 

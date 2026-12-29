@@ -1,6 +1,6 @@
 {
- "about": "The euro-units library holds the models of the engine as modules: a bow, a string, a reed, a wooden body, whole instruments, and a whole NEURON sound.",
- "intro": "`use \"euro-systems\"` brings this library with the others, and the examples here do that.\n\nThe jacks HEAD, HAIR, MOUTH, CONTACT, STRIKE, MOUNT, BRIDGE, END and AIR are joints. A cord between two joints is not a signal: each end feels the other, as a string feels a bow. A joint takes only a joint, and it can take several. The other jacks carry a voltage or a sound.\n\nA rack with one of these plays as a NEURON sound. At most eight cords can go from these modules to the others, and eight the other way.",
+ "about": "The euro-units library holds the models of the engine as modules: a bow, a string, a reed, a wooden body, whole instruments, and a whole NEST sound.",
+ "intro": "`use \"euro-systems\"` brings this library with the others, and the examples here do that.\n\nThe jacks HEAD, HAIR, MOUTH, CONTACT, STRIKE, MOUNT, BRIDGE, END and AIR are joints. A cord between two joints is not a signal: each end feels the other, as a string feels a bow. A joint takes only a joint, and it can take several. The other jacks carry a voltage or a sound.\n\nA rack with one of these plays as a NEST sound. At most eight cords can go from these modules to the others, and eight the other way.",
  "guide": [
   "racks",
   "models"
@@ -90,8 +90,8 @@
   "trumpet": {
    "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet p = trumpet(r, \"TRUMPET\")\nlet way = output2(r, \"OUTPUT\")\ncords([[p.sound, way.in1]])\nplay(r, 300)"
   },
-  "neural9": {
-   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet n = neural9(r, \"NEURAL\")\nlet way = output2(r, \"OUTPUT\")\ncords([[n.sound, way.in1]])\nplay(r, 300)"
+  "nest_patch": {
+   "example": "use \"euro-systems\"\ntrack.select track=2\nlet r = eurorack(\"CASE\", 1, 104)\nlet n = nest_patch(r, \"NEURAL\")\nlet way = output2(r, \"OUTPUT\")\ncords([[n.sound, way.in1]])\nplay(r, 300)"
   }
  }
 }

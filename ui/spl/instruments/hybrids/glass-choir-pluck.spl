@@ -1,8 +1,8 @@
-# @title Glass Choir Pluck
+# @title Neural Glass Choir Pluck
 # @about A neural choir over plucked strings.
 use "instrument"
 
-let i = instrument("Glass Choir Pluck")
+let i = instrument("Neural Glass Choir Pluck")
 part(i, "b", "bus", {gain: 1}, [])
 part(i, "s", "string.wave", {loss: 0.997, "bridge cutoff": 6800, strike: 0.19}, [])
 part(i, "pl", "plectrum", {stiffness: 850, hold: 1.0}, [])

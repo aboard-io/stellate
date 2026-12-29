@@ -497,7 +497,7 @@ Four choir voices, 1 voices
 Warm nylon strings, 1 voices
 Warm brass, 3 voices
 Reedy tenor sax, 1 voices
-Strings to choir, 4 voices
+Neural strings to choir, 4 voices
 Ladder sub, 2 voices
 Twin saw brass, 2 voices
 Octave chorus pad, 3 voices

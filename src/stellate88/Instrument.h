@@ -168,8 +168,6 @@ struct Instrument {
     std::vector<PartDesc> parts;    // exciters, resonators and radiators alike, by id
     std::vector<JoinDesc> joins;
     std::vector<std::pair<int, int>> radiate; // (resonator or radiator part, target radiator part)
-    pnet::Role gestureRole = pnet::ROLE_COUNT;
-    size_t gestureControl = 0;
     std::vector<int> players;       // the exciters a note starts and stops
     std::vector<int> dampers;       // the resonators damped on release
     double soft = 0.3, loud = 1.0, damperDelay = 0.0, gain = 1;
@@ -416,18 +414,6 @@ struct Instrument {
             }
             I.controls.push_back(C);
         }
-        if (pl.has("gesture")) {
-            const auto& g = pl["gesture"];
-            const auto role = g["role"].str("");
-            I.gestureRole = role == "bow" ? pnet::ROLE_BOW : role == "brass" ? pnet::ROLE_BRASS :
-                            role == "wind" ? pnet::ROLE_WIND : pnet::ROLE_COUNT;
-            const auto name = g["control"].str("");
-            while (I.gestureControl < I.controls.size() && I.controls[I.gestureControl].name != name) ++I.gestureControl;
-            if (I.gestureRole == pnet::ROLE_COUNT || I.gestureControl == I.controls.size()) {
-                if (err) *err = "gesture needs bow, brass or wind and a control name";
-                return false;
-            }
-        }
         // the tuning pass's tables and the range
         const Json& K = j["keys"];
         I.keysLo = std::max(0, std::min(127, K["lo"].integer(0)));
@@ -467,8 +453,6 @@ struct Voice {
     SvfFilter* svfCached = nullptr;
     EnsembleChorus* chorusCached = nullptr;
     bool fastDdspChain = false;
-    std::unique_ptr<PlayerGesture> gesture;
-    double gestureDrive = 0;
     double hz = 261.63, t = 0;
     long sinceOff = -1;
     bool damped = false;
@@ -481,7 +465,6 @@ struct Voice {
             return;
         }
         const size_t n = I.parts.size();
-        if (I.gestureRole != pnet::ROLE_COUNT) gesture = std::make_unique<PlayerGesture>();
         parts.resize(n); exciters.resize(n); radiators.resize(n);
         radiated.assign(n, 0); radOut.assign(n, 0.0); netIndex.assign(n, -1);
         net.prepare(sr);
@@ -606,7 +589,6 @@ struct Voice {
         if (k >= moves.size()) return;
         v = std::max(0.0, std::min(1.0, v));
         ctl[k] = v;
-        if (gesture && k == I.gestureControl) v *= gesture->depth;
         for (const MoveRt& r : moves[k]) {
             const double x = r.exp ? r.lo * s88m::pow(r.hi / r.lo, v) : r.lo + (r.hi - r.lo) * v;
             if (r.lane >= 0) lanePos[size_t(r.lane)] = v;
@@ -667,12 +649,6 @@ struct Voice {
         const double key = 69 + 12 * s88m::log2(std::max(1.0, f) / 440);
         f *= s88m::pow(2.0, -I.centsAt(key) / 1200);
         keyGain = s88m::pow(10.0, -I.dbAt(key) / 20);
-        if (gesture) {
-            gesture->runner.reset();
-            gesture->depth = 1;
-            gesture->left = 0;
-            gestureDrive = I.soft + (I.loud - I.soft) * std::clamp(vel, 0., 1.);
-        }
         for (size_t k = 0; k < moves.size(); ++k) setControl(k, ctl[k]);
         hz = f; t = 0; sinceOff = -1; damped = false;
         for (auto& p : parts) if (p) p->refresh(); // (a part no note tunes takes what its controls moved here)
@@ -726,8 +702,6 @@ struct Voice {
             if (activeZone < 0 || activeZone >= int(zoneVoices.size())) return 0;
             return zoneVoices[size_t(activeZone)]->tick(extPm, extExc) * I.gain;
         }
-        if (gesture && gesture->step(I.gestureRole, hz, gestureDrive, t, sinceOff < 0, sr))
-            setControl(I.gestureControl, ctl[I.gestureControl]);
         if (fastDdspChain) {
             double o = ddspCached->effortMod(extPm, extExc);
             if (ddspCached->busFx < 0.5) {

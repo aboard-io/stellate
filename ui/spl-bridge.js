@@ -431,7 +431,7 @@ async function programPatch(preset, base) {
     }
     const isPcm = vp.core === 9;
     const coreA = clamp(Math.round(vp.core || 0), 0, 11);
-    const progA = clamp(Math.round(vp.prog || 0), 0, 182);
+    const progA = clamp(Math.round(vp.prog || 0), 0, 191);
     const instObj = await API.neural9Instrument(coreA, coreA, progA, progA);
     if (instObj && Array.isArray(instObj.parts)) {
       const ddNew = instObj.parts.find(pt => pt && pt.kind === 'ddsp');

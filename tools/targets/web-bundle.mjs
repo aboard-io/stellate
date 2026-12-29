@@ -206,7 +206,7 @@ export function bundle({ files, read, core, maps }) {
 
 /** The worker caches chapters, cards and large optional modules on first use.
  * @param {string} f */
-export const installAsset = f => !/^docs\/.*\.md$|^docs\/search\.json$|^cards\/|^table\/hand\.wasm$|^lib\/rapier\/|\.js\.map$/.test(f);
+export const installAsset = f => !/^docs\/.*\.md$|^docs\/search\.json$|^cards\/|^fit-references\.js$|^table\/hand\.wasm$|^lib\/rapier\/|\.js\.map$/.test(f);
 
 /** everything the app keeps offline, in packs of about 8 MB. Pages are left out: they are fetched as the site serves them.
  * @param {string} dir @param {string[]} files @returns {string[]} */

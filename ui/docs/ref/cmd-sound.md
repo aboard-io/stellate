@@ -977,7 +977,7 @@ See also: [`sound.gm`](cmd-sound.md#sound-gm), [`sound.builtHybrid`](cmd-sound.m
 sound.builtHybrid name=TEXT
 ```
 
-Loads one of seven instruments that do not exist outside the program, such as a plate struck by magnets, on operator A. It turns operators B, C and D off. Glass Choir Pluck and Neural Reed Synth use Neural 9 tones.
+Loads one of seven instruments that do not exist outside the program, such as a plate struck by magnets, on operator A. It turns operators B, C and D off. Neural Glass Choir Pluck and Neural Reed Synth use Neural 9 tones.
 
 Table: Arguments of sound.builtHybrid
 

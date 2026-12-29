@@ -21,6 +21,6 @@ interface S88LaterApi {
   hash(s: string): string; old: boolean; onNewer: null | (() => void); newer(what?: string): Error; same(): Promise<boolean>; sure(): Promise<void>; joins(of?: string): Promise<void>; guard(w: any): void;
 }
 interface S88OfflineEngine { rate: number; call(cmd: string, ...args: unknown[]): any; process(n: number): Float32Array[]; status(): any; free(): void; }
-interface S88WebApi { exportRoms?(song?: Song): Promise<{ program: any; lib: any; tables: any; cards: any[] }>; offline?(rate: number, song?: Song): Promise<S88OfflineEngine>; }
+interface S88WebApi { settled(): Promise<unknown>; cardFilesFor(song: RawSong): Set<string>; exportRoms?(song?: RawSong): Promise<{ program: any; lib: any; tables: any; cards: any[] }>; offline?(rate: number, song?: RawSong): Promise<S88OfflineEngine>; }
 interface VidApi { typeset(font: number, size: number, words: string): { w: number; h: number; mask: Uint8Array; width: number } | null; canType(): boolean; restart(): void; notesOf(t: number, p: number): Note[] | null; snapshot?(): boolean; }
-interface S88Model { offline?(rate: number, song?: Song): Promise<S88OfflineEngine>; }
+interface S88Model { offline?(rate: number, song?: RawSong): Promise<S88OfflineEngine>; }

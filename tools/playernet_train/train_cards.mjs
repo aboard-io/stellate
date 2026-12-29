@@ -1,11 +1,5 @@
 #!/usr/bin/env node
-// STELLATE 88: PlayerNet Offline Trainer & S88PNET1 int8 ROM Card Packer
-// Trains compact 100 Hz GRU+Linear neural controller models for:
-//   1: player-brass.bin — Brass lip tension, breath surge, & legato slur articulation
-//   2: player-wind.bin  — Woodwind embouchure, air jet/reed pressure, & tongue release
-//   3: player-bow.bin   — Bowed string pressure, velocity, & rosin transient phrasing
-//   4: neural9-morph.bin — spectra for Neural 9
-//
+// Neural 9 morph spectra, packed as an S88PNET1 card.
 // Usage: PYTHON=... node tools/playernet_train/train_cards.mjs [--out build/cards] [--compare]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +8,7 @@ import { parseArgs } from 'node:util';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { extractGmRealTrajectories } from './rom_extractor.mjs';
-import { ddspSequence, playerSequence } from './targets.mjs';
+import { ddspSequence } from './targets.mjs';
 import { score } from './score.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
@@ -276,10 +270,7 @@ function trainAndPack({ role, name, inDim, hidDim, outDim, outMin, outMax, seed,
         for (let t = T - 1; t >= 0; --t) {
           const x = seq[t].x, hp = hs[t], hn = hs[t + 1], z = zs[t], r = rs[t], rh = rhs[t], nt = ns[t], pr = preds[t], tgt = seq[t].u;
           for (let o = 0; o < outDim; ++o) {
-            // One level channel competes with 24 spectral channels. For
-            // attack-sensitive families give that curve a separate weight.
-            const weight = o === 24 && [13,14,16].includes(role) ? (t < 10 ? 8 : 4) : 1;
-            const gOut = weight * (pr[o] - tgt[o]);
+            const gOut = pr[o] - tgt[o];
             dOut[o] = gOut;
             grads[10][o] += gOut;
             const oo = o * hidDim;
@@ -431,49 +422,38 @@ const sha = data => createHash('sha256').update(data).digest('hex');
 const manifest = fs.readFileSync(path.join(here, 'sources.json'));
 const sources = Object.fromEntries(JSON.parse(manifest).sources.map(s => [s.id, s]));
 // This subprocess verifies the complete inventory before either extractor runs.
-const notes = JSON.parse(execFileSync(process.env.PYTHON || 'python3', [path.join(here, 'notes.py')],
-  {maxBuffer: 32*1024*1024}));
+execFileSync(process.env.PYTHON || 'python3', [path.join(here, 'inventory.py')]);
 const zones = extractGmRealTrajectories(ROOT, sources);
 fs.mkdirSync(out, {recursive:true});
-const players = ['', 'brass', 'wind', 'bow'];
-for (let role = 1; role <= 4; ++role) {
-  const player = players[role];
-  const name = player ? 'player-'+player : 'neural9-morph';
-  const seqs = [], test = [], training = new Set(), held = new Set();
-  for (const row of player ? notes : zones) {
-    const s = sources[row.source];
-    if (player && s.player !== player) continue;
-    const isTest = player ? s.playerSplit === 'test' : row.test;
-    (isTest ? held : training).add(row.source);
-    if (!isTest && [52,53].includes(row.prog)) training.add('vocalset');
-    const seq = player ? playerSequence(row, role === 3) : ddspSequence(row);
-    (isTest ? test : seqs).push(seq);
-  }
-  if (!test.length || !seqs.length) throw Error('Empty split: '+name);
-  const shape = player ? {
-    inDim:8, hidDim:24, outDim:6, outMin:[0,role===3 ? 0 : -.5,0,0,-.5,0],
-    outMax:[1,role===3 ? 1 : .5,1,1,.5,1],
-  } : {inDim:30, hidDim:64, outDim:28,
-    outMin:DDSP_OUT_MIN, outMax:DDSP_OUT_MAX};
-  const epochs = override || 12;
-  const cfg = {name, role, seqs, ...shape, seed:(seed+role)>>>0, epochs};
-  const {buf, frames, rmse} = trainAndPack(cfg);
-  const card = {name, sha256:sha(buf), manifest:sha(manifest), training:[...training],
-    held:[...held], baseSeed:seed, seed:cfg.seed, epochs, frames, normalizedTrainRMSE:rmse,
-    programs:player ? [...training].map(id => sources[id].program).filter((p,i,a) => a.indexOf(p) === i)
-      : '0-127',
-    units:'MAE: dB per band, peak-normalized level (attack 0-100 ms, level all frames)',
-    bands:player ? ['fundamental','partials 2-5','upper'] : 'harmonic 0-15 then noise 0-7',
-    errors:score(buf, role, test)};
-  if (opts.compare) {
-    const old = fs.readFileSync(path.join(ROOT,'build/before',name+'.bin'));
-    if (old.length !== buf.length) throw Error('Changed card size');
-    card.baseline = {sha256:sha(old), ...score(old, role, test)};
-  }
-  const brief = e => [e.spectral,e.attack,e.level].map(v => v.toFixed(4)).join(' ');
-  console.log(name, card.baseline ? brief(card.baseline)+' ->' : '', brief(card.errors));
-  if (card.baseline && ['spectral','attack','level'].some(k => card.errors[k] > card.baseline[k]))
-    throw Error('Held-out regression: '+name);
-  fs.writeFileSync(path.join(out, name+'.bin'), buf);
-  fs.writeFileSync(path.join(out, name+'.card.json'), JSON.stringify(card, null, 2)+'\n');
+const role = 4, name = 'neural9-morph';
+const seqs = [], test = [], training = new Set(), held = new Set();
+for (const row of zones) {
+  const isTest = row.test;
+  (isTest ? held : training).add(row.source);
+  if (!isTest && [52,53].includes(row.prog)) training.add('vocalset');
+  const seq = ddspSequence(row);
+  (isTest ? test : seqs).push(seq);
 }
+if (!test.length || !seqs.length) throw Error('Empty split: '+name);
+const shape = {inDim:30, hidDim:64, outDim:28,
+  outMin:DDSP_OUT_MIN, outMax:DDSP_OUT_MAX};
+const epochs = override || 12;
+const cfg = {name, role, seqs, ...shape, seed:(seed+role)>>>0, epochs};
+const {buf, frames, rmse} = trainAndPack(cfg);
+const card = {name, sha256:sha(buf), manifest:sha(manifest), training:[...training],
+  held:[...held], baseSeed:seed, seed:cfg.seed, epochs, frames, normalizedTrainRMSE:rmse,
+  programs:'0-127',
+  units:'MAE: dB per band, peak-normalized level (attack 0-100 ms, level all frames)',
+  bands:'harmonic 0-15 then noise 0-7',
+  errors:score(buf, role, test)};
+if (opts.compare) {
+  const old = fs.readFileSync(path.join(ROOT,'build/before',name+'.bin'));
+  if (old.length !== buf.length) throw Error('Changed card size');
+  card.baseline = {sha256:sha(old), ...score(old, role, test)};
+}
+const brief = e => [e.spectral,e.attack,e.level].map(v => v.toFixed(4)).join(' ');
+console.log(name, card.baseline ? brief(card.baseline)+' ->' : '', brief(card.errors));
+if (card.baseline && ['spectral','attack','level'].some(k => card.errors[k] > card.baseline[k]))
+  throw Error('Held-out regression: '+name);
+fs.writeFileSync(path.join(out, name+'.bin'), buf);
+fs.writeFileSync(path.join(out === path.resolve(ROOT,'ui/cards') ? path.join(here,'records') : out, name+'.card.json'), JSON.stringify(card, null, 2)+'\n');

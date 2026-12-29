@@ -8195,7 +8195,7 @@
  {
   "name": "lib-euro-units",
   "title": "The euro-units library",
-  "about": "The euro-units library holds the models of the engine as modules: a bow, a string, a reed, a wooden body, whole instruments, and a whole NEURON sound.",
+  "about": "The euro-units library holds the models of the engine as modules: a bow, a string, a reed, a wooden body, whole instruments, and a whole NEST sound.",
   "part": "library",
   "group": "Libraries",
   "number": "7.38",
@@ -8287,8 +8287,8 @@
     "text": "trumpet"
    },
    {
-    "id": "neural9",
-    "text": "neural9"
+    "id": "nest-patch",
+    "text": "nest_patch"
    },
    {
     "id": "related-topics",
