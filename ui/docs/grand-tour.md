@@ -108,7 +108,7 @@ note.add notes=picked
 
 ## An effect of your own
 
-This block is an effect written in SPL. It delays the string by a time that wavers, as a worn tape does. **WOBBLE** and **BLEND** become its settings. Listen for a pitch that moves up and down behind each note.
+This block is an effect written in SPL. It delays the string by a time that wavers, as a worn tape does. `WOBBLE` and `BLEND` become its settings. Listen for a pitch that moves up and down behind each note.
 
 ```spl
 effect "WORN TAPE"
@@ -252,7 +252,7 @@ section.select section=0
 say f"GRAND TOUR, {len(song.sections)} sections, {sum([4, 4, 4, 8, 4, 8, 4])} bars"
 ```
 
-Listen for the pad alone at the start, and for the string and the singer alone in the section **ALONE**.
+Listen for the pad alone at the start, and for the string and the singer alone in the section *ALONE*.
 
 To work on the piece yourself:
 

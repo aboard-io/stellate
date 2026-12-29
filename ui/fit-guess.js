@@ -1,8 +1,6 @@
-// WHICH INSTRUMENT IS IT: what a few recorded notes most sound like, of the modelled instruments. A very small network, learned
-// from real recordings by tools/fit/guess.mjs, hears one note at a time as the numbers below; a recording's notes vote. No
-// screen and no files. Its weights, ui/fit-guess-net.js, are numbers and nothing that was recorded.
+// Compare measured attacks, partials and decay with measured profiles.
 //   S88FitGuess.hear(x, sr, note)       one note as numbers, or null when it is too short
-//   S88FitGuess.guess(heard, allowed)   [{ name, p }], the surest first. heard: what hear gave for each note
+//   S88FitGuess.guess(heard, allowed)   [{ name, p }], the closest first. p is a confidence floor, zero if unverified. heard: what hear gave for each note
 (function (root) {
 'use strict';
 const SIZE = 8192, SHORT = 1024, QUICK = 2048;
@@ -94,32 +92,86 @@ function hear(x, sr, note) {
   return Float32Array.from(out);
 }
 
-/** the network: numbers in, one hidden layer, a likelihood for each name */
-function logits(net, v) {
-  const h = new Float64Array(net.hidden), o = new Float64Array(net.names.length), n = net.mean.length;
-  const z = Float64Array.from(v, (q, i) => clip((q - net.mean[i]) / net.sd[i], -4, 4));
-  for (let j = 0; j < h.length; ++j) { let s = net.b1[j]; for (let i = 0; i < n; ++i) s += net.w1[j * n + i] * z[i]; h[j] = Math.max(0, s); }
-  for (let c = 0; c < o.length; ++c) { let s = net.b2[c]; for (let j = 0; j < h.length; ++j) s += net.w2[c * h.length + j] * h[j]; o[c] = s; }
-  return o;
+let library;
+function references() {
+  // The key and 83 four-bit measurements, low to high register.
+  function unpack(encoded) {
+    const bytes = atob(encoded), rows = [];
+    for (let at = 0; at < bytes.length; at += 43) {
+      const values = Float32Array.from({ length: 83 }, (_, i) => {
+        const byte = bytes.charCodeAt(at + 1 + (i >> 1));
+        return ((i & 1 ? byte & 15 : byte >> 4) - 12) / 3;
+      });
+      rows.push({ key: bytes.charCodeAt(at), values });
+    }
+    return rows;
+  }
+  const models = Object.entries(root.S88FitReferences).map(([name, profiles]) => ({ name, curves: profiles.map(unpack) }));
+  const all = models.flatMap(m => m.curves.flat());
+  // A whole third-octave spectrum should not outweigh attack and decay.
+  const weights = new Float32Array(83);
+  let start = 0;
+  for (const [end, weight] of [[3,8],[11,8],[21,14],[29,14],[53,8],[65,14],[70,8],[72,4],[76,4],[77,4],[83,4]]) {
+    weights.fill(weight / (end - start), start, end);
+    start = end;
+  }
+  const scale = weights.map((_, i) => {
+    const center = mean(all.map(r => r.values[i]));
+    return 1 / Math.max(.25, Math.sqrt(mean(all.map(r => (r.values[i] - center) ** 2))));
+  });
+  return { models, weights, scale };
 }
-const softmax = o => { const top = Math.max(...o), e = Array.from(o, v => Math.exp(v - top)), s = e.reduce((a, b) => a + b, 0); return e.map(v => v / s); };
-let ready = null;
-/** the weights as they are kept: whole numbers of one byte, a scale for each layer */
-function unpack(kept) {
-  const bytes = s => Int8Array.from(atob(s), c => c.charCodeAt(0) << 24 >> 24), layer = q => Float32Array.from(bytes(q.w), v => v * q.scale);
-  return { names: kept.names, hidden: kept.hidden, trust: kept.trust, mean: kept.mean, sd: kept.sd, w1: layer(kept.one), b1: kept.one.b, w2: layer(kept.two), b2: kept.two.b };
+
+function shape(a, b, from, end) {
+  let x = 0, y = 0, xx = 0, yy = 0, xy = 0;
+  for (let i = from; i < end; i++) {
+    x += a[i]; y += b[i]; xx += a[i] ** 2; yy += b[i] ** 2; xy += a[i] * b[i];
+  }
+  const n = end - from, power = (xx - x*x/n) * (yy - y*y/n);
+  return power > 1e-10 ? 1 - (xy - x*y/n) / Math.sqrt(power) : 1;
 }
-/** The notes' votes. No note is heard alone: they share a room, a player and a microphone, so each counts for less (trust). */
-function guess(heard, allowed = null, net = (ready ||= unpack(root.S88FitGuessNet))) {
-  const notes = heard.filter(Boolean), sums = new Float64Array(net.names.length);
+
+function distance(note, rows, row, weights, scale) {
+  const key = note[86] * 18 + 60;
+  let i = 0;
+  while (i < rows.length - 2 && rows[i+1].key < key) i++;
+  const a = rows[i], b = rows[i+1], k = clip(key, a.key, b.key);
+  const mix = (k - a.key) / Math.max(1, b.key - a.key);
+  let sum = 10 * Math.abs(key - k) / 18;
+  for (let j = 0; j < row.length; j++) {
+    row[j] = a.values[j] + mix * (b.values[j] - a.values[j]);
+    sum += weights[j] * Math.min(2.2, Math.abs(note[j] - row[j]) * scale[j]);
+  }
+  return sum + 10 * shape(note, row, 11, 21) + 12 * shape(note, row, 29, 53) + 14 * shape(note, row, 53, 65);
+}
+
+function guess(heard, allowed = null) {
+  const notes = heard.filter(Boolean);
   if (!notes.length) return [];
-  for (const v of notes) softmax(logits(net, v)).forEach((p, c) => { sums[c] += Math.log(p + 1e-4); });
-  const can = net.names.map((name, c) => ({ name, c })).filter(q => !allowed || allowed.includes(q.name));
-  if (!can.length) return [];
-  const p = softmax(can.map(q => sums[q.c] / notes.length * net.trust * Math.sqrt(notes.length)));
-  return can.map((q, i) => ({ name: q.name, p: p[i] })).sort((a, b) => b.p - a.p);
+  const { models, weights, scale } = library ||= references(), row = new Float32Array(83);
+  // Match the whole performance to one source, factory or recorded.
+  const votes = notes.map(() => ({ name: '', error: Infinity }));
+  const scores = models.map(({ name, curves }) => {
+    const error = Math.min(...curves.map(rows => mean(notes.map((note, i) => {
+      const d = distance(note, rows, row, weights, scale);
+      if (d < votes[i].error) votes[i] = { name, error: d };
+      return d;
+    }))));
+    return { name, error, p: 0 };
+  }).sort((a,b) => a.error - b.error);
+  const [first, next] = scores;
+  // Repeated pitches aren't independent evidence. Require agreement
+  // across registers even if one easy note was played many times.
+  const keys = new Map();
+  notes.forEach((note, i) => {
+    const k = Math.round(note[86] * 18);
+    keys.set(k, (keys.get(k) || 0) + (votes[i].name === first.name ? 1 : -1));
+  });
+  if (keys.size >= 3 && next?.error > 0 && first.error <= 72 && first.error <= 0.85 * next.error &&
+      [...keys.values()].filter(n => n > 0).length >= .75 * keys.size) first.p = 0.8;
+  return allowed ? scores.filter(q => allowed.includes(q.name)) : scores;
 }
-const api = { hear, guess, logits, softmax, unpack };
+const api = { hear, guess };
 root.S88FitGuess = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

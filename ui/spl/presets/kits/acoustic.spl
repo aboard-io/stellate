@@ -215,7 +215,7 @@ push(presets, kit({
 
 push(presets, kit({
   name: "Jazz kit, model", cat: "Drums", group: "Acoustic kit",
-  about: "A small modelled kit with sticks and a brush, the ride ringing.",
+  about: "A small modeled kit with sticks and a brush, the ride ringing.",
   level: 0,
   pads: ["JAZZ KICK", "JAZZ SNARE", "BRUSH SNARE", "JAZZ HAT", "OPEN HAT", "JAZZ TOM", "SIDE STICK", "JAZZ RIDE"],
   kit: [
@@ -227,7 +227,7 @@ push(presets, kit({
           type: "BUILT", fb: 50, detune: 0, keytrack: 0, vel: 80, env: {a: 1, d: 650, s: 0, r: 160}, damp: 52,
           snap: 58, cons: 48, breath: 30,
           inst: {
-            instrument: "NEURON JAZZ KICK", gain: 0.9,
+            instrument: "JAZZ KICK", gain: 0.9,
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
@@ -261,7 +261,7 @@ push(presets, kit({
           type: "BUILT", level: 96, fb: 50, detune: 0, keytrack: 0, vel: 80, env: {a: 1, d: 650, s: 0, r: 160},
           damp: 46, snap: 64, cons: 60, breath: 30,
           inst: {
-            instrument: "NEURON JAZZ SNARE", gain: 0.9,
+            instrument: "JAZZ SNARE", gain: 0.9,
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
@@ -295,7 +295,7 @@ push(presets, kit({
           type: "BUILT", level: 88, fb: 50, detune: 0, keytrack: 0, vel: 80, env: {a: 1, d: 650, s: 0, r: 160},
           damp: 62, snap: 32, cons: 52, breath: 34,
           inst: {
-            instrument: "NEURON BRUSH SNARE", gain: 0.9,
+            instrument: "BRUSH SNARE", gain: 0.9,
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
@@ -329,7 +329,7 @@ push(presets, kit({
           type: "BUILT", level: 86, fb: 50, detune: 0, keytrack: 0, vel: 80, env: {a: 1, d: 650, s: 0, r: 160},
           damp: 24, snap: 62, cons: 64, breath: 24,
           inst: {
-            instrument: "NEURON JAZZ HAT", gain: 0.9,
+            instrument: "JAZZ HAT", gain: 0.9,
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
@@ -363,7 +363,7 @@ push(presets, kit({
           type: "BUILT", level: 82, fb: 50, detune: 0, keytrack: 0, vel: 80, env: {a: 1, d: 650, s: 0, r: 160},
           damp: 68, snap: 54, cons: 66, breath: 38,
           inst: {
-            instrument: "NEURON OPEN HAT", gain: 0.9,
+            instrument: "OPEN HAT", gain: 0.9,
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
@@ -397,7 +397,7 @@ push(presets, kit({
           type: "BUILT", level: 92, fb: 50, detune: 0, keytrack: 0, vel: 80, env: {a: 1, d: 650, s: 0, r: 160},
           damp: 56, snap: 48, cons: 52, breath: 32,
           inst: {
-            instrument: "NEURON JAZZ TOM", gain: 0.9,
+            instrument: "JAZZ TOM", gain: 0.9,
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
@@ -431,7 +431,7 @@ push(presets, kit({
           type: "BUILT", level: 88, fb: 50, detune: 0, keytrack: 0, vel: 80, env: {a: 1, d: 650, s: 0, r: 160},
           damp: 32, snap: 86, cons: 62, breath: 22,
           inst: {
-            instrument: "NEURON SIDE STICK", gain: 0.9,
+            instrument: "SIDE STICK", gain: 0.9,
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
@@ -465,7 +465,7 @@ push(presets, kit({
           type: "BUILT", level: 90, fb: 50, detune: 0, keytrack: 0, vel: 80, env: {a: 1, d: 650, s: 0, r: 160},
           damp: 78, snap: 72, cons: 60, breath: 44,
           inst: {
-            instrument: "NEURON JAZZ RIDE", gain: 0.9,
+            instrument: "JAZZ RIDE", gain: 0.9,
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
@@ -496,7 +496,7 @@ push(presets, kit({
 
 push(presets, kit({
   name: "Room kit, model", cat: "Drums", group: "Acoustic kit",
-  about: "A modelled kit in a room, with a floor tom and a crash.",
+  about: "A modeled kit in a room, with a floor tom and a crash.",
   level: 0,
   pads: ["ROOM KICK", "ROOM SNARE", "SIDE STICK", "CLOSED HAT", "OPEN HAT", "JAZZ TOM", "FLOOR TOM", "CRASH"],
   kit: [
@@ -508,7 +508,7 @@ push(presets, kit({
           type: "BUILT", fb: 50, detune: 0, keytrack: 0, vel: 80, env: {a: 1, d: 650, s: 0, r: 160}, damp: 56,
           snap: 64, cons: 54, breath: 36,
           inst: {
-            instrument: "NEURON ROOM KICK", gain: 0.9,
+            instrument: "ROOM KICK", gain: 0.9,
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
@@ -542,7 +542,7 @@ push(presets, kit({
           type: "BUILT", level: 96, fb: 50, detune: 0, keytrack: 0, vel: 80, env: {a: 1, d: 650, s: 0, r: 160},
           damp: 54, snap: 68, cons: 64, breath: 38,
           inst: {
-            instrument: "NEURON ROOM SNARE", gain: 0.9,
+            instrument: "ROOM SNARE", gain: 0.9,
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
@@ -576,7 +576,7 @@ push(presets, kit({
           type: "BUILT", level: 86, fb: 50, detune: 0, keytrack: 0, vel: 80, env: {a: 1, d: 650, s: 0, r: 160},
           damp: 32, snap: 86, cons: 62, breath: 22,
           inst: {
-            instrument: "NEURON SIDE STICK", gain: 0.9,
+            instrument: "SIDE STICK", gain: 0.9,
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
@@ -610,7 +610,7 @@ push(presets, kit({
           type: "BUILT", level: 84, fb: 50, detune: 0, keytrack: 0, vel: 80, env: {a: 1, d: 650, s: 0, r: 160},
           damp: 24, snap: 62, cons: 64, breath: 24,
           inst: {
-            instrument: "NEURON CLOSED HAT", gain: 0.9,
+            instrument: "CLOSED HAT", gain: 0.9,
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
@@ -644,7 +644,7 @@ push(presets, kit({
           type: "BUILT", level: 82, fb: 50, detune: 0, keytrack: 0, vel: 80, env: {a: 1, d: 650, s: 0, r: 160},
           damp: 68, snap: 54, cons: 66, breath: 38,
           inst: {
-            instrument: "NEURON OPEN HAT", gain: 0.9,
+            instrument: "OPEN HAT", gain: 0.9,
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
@@ -678,7 +678,7 @@ push(presets, kit({
           type: "BUILT", level: 92, fb: 50, detune: 0, keytrack: 0, vel: 80, env: {a: 1, d: 650, s: 0, r: 160},
           damp: 56, snap: 48, cons: 52, breath: 32,
           inst: {
-            instrument: "NEURON JAZZ TOM", gain: 0.9,
+            instrument: "JAZZ TOM", gain: 0.9,
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
@@ -712,7 +712,7 @@ push(presets, kit({
           type: "BUILT", level: 94, fb: 50, detune: 0, keytrack: 0, vel: 80, env: {a: 1, d: 650, s: 0, r: 160},
           damp: 64, snap: 52, cons: 46, breath: 36,
           inst: {
-            instrument: "NEURON FLOOR TOM", gain: 0.9,
+            instrument: "FLOOR TOM", gain: 0.9,
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {
@@ -746,7 +746,7 @@ push(presets, kit({
           type: "BUILT", level: 80, fb: 50, detune: 0, keytrack: 0, vel: 80, env: {a: 1, d: 650, s: 0, r: 160},
           damp: 86, snap: 64, cons: 68, breath: 52,
           inst: {
-            instrument: "NEURON CRASH", gain: 0.9,
+            instrument: "CRASH", gain: 0.9,
             parts: [
               {id: "b", kind: "bus", set: {gain: 1}, fit: []},
               {

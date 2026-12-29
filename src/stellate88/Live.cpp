@@ -432,6 +432,12 @@ void Engine::keyUp(int src, int key, int rvel, int fallback) {
                 const auto& out = rt.outs[note][j];
                 if (out.own == keyStroke(src, note)) in.struck.close(out.n, out.own, false, std::max(0, blockPos), rvel, t);
             }
+            for (int j = 0; j < numVoices; ++j) {
+                Voice& v = voiceAt(playsOn[t], j);
+                if (v.on && v.held && v.note == note && basePatchOf(v).sampler)
+                    in.sampler.event(*basePatchOf(v).sampler, v.regionKey, v.age, 1,
+                        double(sampleClock + uint64_t(blockPos) - v.regionKey.at) / sr);
+            }
             rt.sustained[note] |= 1u << src;
             rt.keyRel[note] = uint8_t(rvel & 127);
             recordOff(t, note, rvel, src);
@@ -512,8 +518,12 @@ void Engine::handleMidi(const MidiEvent& e) {
         } else if (type == 0xD0) { // channel pressure (section 57.3)
             rt.pressure = float(e.d1 & 127) / 127.f;
         } else if (type == 0xE0) {
+            rt.sampler.bend = float(((e.d2 << 7) | e.d1) - 8192) / 8192.f;
             rt.bend = float(((e.d2 << 7) | e.d1) - 8192) / 8192.f * mpe.range[ch]; // (2 semitones, unless RPN 0 said otherwise)
         } else if (type == 0xB0) {
+            const int before = rt.sampler.cc[64] ? rt.sampler.cc[64]-1 : 0;
+            rt.sampler.cc[e.d1 & 127] = (e.d2 & 127) + 1;
+            if (e.d1 == 121) std::fill_n(rt.sampler.cc, 128, 0);
             switch (e.d1) {
             case 1: rt.modWheel = float(e.d2) / 127.f; break;
             case 5: // glide time: 0..127 is 0..1.5 s, on a curve
@@ -525,6 +535,15 @@ void Engine::handleMidi(const MidiEvent& e) {
                 tr.patch.glide = rt.ccGlideOn ? (rt.ccGlide >= 0 ? rt.ccGlide : tr.baseGlide > 0 ? tr.baseGlide : 80.f) : 0.f;
                 break;
             case 64:
+                if (tr.mode == MODE_POLY) {
+                    const int sound = tr.soundOk(rt.snd);
+                    const auto& map = tr.sound(sound).sampler;
+                    if (map && rt.sampler.pedal(*map, before, e.d2)) {
+                        rt.sampler.pedalEvent = true;
+                        press(t, 60, 127, 0, sound, 0, 1, -1);
+                        rt.sampler.pedalEvent = false;
+                    }
+                }
                 rt.sustain = e.d2 >= 64;
                 rt.pedal = float(e.d2) / 127.f;
                 if (!rt.sustain)
@@ -561,7 +580,7 @@ void Engine::handleMidi(const MidiEvent& e) {
                 break;
             }
             case 121:
-                rt.slide = 0; rt.bend = 0; rt.modWheel = 0; rt.pressure = 0; for (float& p : rt.polyPressure) p = 0; rt.sustain = false; rt.pedal = 0; rt.soft = 0; rt.sostenuto = false; for (bool& c : rt.sostCaught) c = false;
+                rt.slide = 0; rt.bend = rt.sampler.bend = 0; rt.modWheel = 0; rt.pressure = 0; for (float& p : rt.polyPressure) p = 0; rt.sustain = false; rt.pedal = 0; rt.soft = 0; rt.sostenuto = false; for (bool& c : rt.sostCaught) c = false;
                 for (int n = 0; n < 128; ++n) if (waiting_(n)) comeUp(n);
                 rt.ccGlide = -1; rt.ccGlideOn = -1; tr.patch.glide = tr.baseGlide; break;
             default: break;

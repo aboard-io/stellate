@@ -79,12 +79,21 @@
    * @type {Promise<any> | null}
    */
   let engine = null;
-  const listen = () => {
+  let cards = '';
+  /** @param {RawSong} song */
+  const listen = song => {
     const make = M.offline || window.S88Web?.offline;
     if (!make) throw new Error('This machine has no engine to listen with');
+    const needed = window.S88Web?.cardFilesFor?.(song);
+    const key = needed ? [...needed].sort().join() : '';
+    if (engine && key !== cards) {
+      engine.then(e => e.free?.(), () => {});
+      engine = null;
+    }
+    cards = key;
     return (
       engine ||
-      (engine = Promise.resolve(make(RATE)).then(
+      (engine = Promise.resolve(make(RATE, song)).then(
         e => {
           settle(e);
           return e;
@@ -138,8 +147,8 @@
       more = tail == null ? 1 : tail;
     if (!(n > 0 && n <= 64)) return stop(line, 'sound wants 1 to 64 bars');
     if (!(more >= 0 && more <= 30)) return stop(line, 'sound wants a tail of 0 to 30 seconds');
-    const e = await listen(),
-      { song, media } = await L.songWithMedia(M.songForEngine());
+    const { song, media } = await L.songWithMedia(M.songForEngine());
+    const e = await listen(song);
     for (const m of media) for (const [meta, pcm] of M.mediaPuts(m)) e.call('audioPut', m.id, meta, pcm);
     if (notes) {
       const rows = notes.map((/** @type {any} */ x) =>

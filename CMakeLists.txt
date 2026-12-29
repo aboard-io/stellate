@@ -27,7 +27,7 @@ set(S88_MICRO_SOURCES
 
 # The STELLATE 88 engine's sources (plain C++17: the plugin, the tests, WebAssembly and the fuzzers build them)
 set(S88_ENGINE_SOURCES
-  src/stellate88/FreeForm.cpp src/stellate88/Model.cpp src/stellate88/Samples.cpp
+  src/stellate88/FreeForm.cpp src/stellate88/Model.cpp src/stellate88/Samples.cpp src/stellate88/Regions.cpp
   src/stellate88/Fx.cpp src/stellate88/FxPack.cpp src/stellate88/Doomed.cpp src/stellate88/Turning.cpp src/stellate88/FxLib.cpp src/stellate88/Engine.cpp src/stellate88/Parts.cpp src/stellate88/Heap.cpp src/stellate88/Reckon.cpp src/stellate88/Studio.cpp
   src/stellate88/Tables.cpp src/stellate88/Phonemes.cpp src/stellate88/Words.cpp src/stellate88/CmuDict.cpp src/stellate88/Speech.cpp src/stellate88/Drums.cpp src/stellate88/DrumsMore.cpp src/stellate88/Synth.cpp src/stellate88/Neural9.cpp
   src/stellate88/Harmony.cpp src/stellate88/Octave.cpp src/stellate88/Mangles.cpp src/stellate88/Life.cpp src/stellate88/Insert.cpp src/stellate88/Sequencer.cpp
@@ -492,6 +492,12 @@ target_compile_definitions(s88measure PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui
 target_compile_options(s88measure PRIVATE -O2)
 
 if(S88_PLUGINS)
+# Exercise the actual host buffer separately from the JUCE-free RT contract.
+add_executable(s88pluginmidi tests/s88_plugin_midi.cpp)
+target_link_libraries(s88pluginmidi PRIVATE s88_engine juce::juce_audio_basics)
+target_compile_definitions(s88pluginmidi PRIVATE JUCE_USE_CURL=0)
+add_test(NAME s88pluginmidi COMMAND s88pluginmidi)
+
 # The plugin: the engine, MIDI from the host, host sync, nine stereo outputs, and the
 # screen (the pages of ui/, a folder in each bundle, shown in a WebBrowserComponent).
 juce_add_plugin(STELLATE88
@@ -971,6 +977,10 @@ add_test(NAME s88dspmatrix COMMAND s88dspmatrix WORKING_DIRECTORY ${CMAKE_BINARY
 add_executable(s88rtcontract tests/s88_rt_contract.cpp)
 target_link_libraries(s88rtcontract PRIVATE s88_engine Threads::Threads)
 target_compile_definitions(s88rtcontract PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui" S88_TEST_RT_ALLOC_GUARD)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+  target_compile_definitions(s88rtcontract PRIVATE S88_WRAP_MALLOC)
+  target_link_options(s88rtcontract PRIVATE -Wl,--wrap=malloc,--wrap=free,--wrap=calloc,--wrap=realloc)
+endif()
 add_test(NAME s88rtcontract COMMAND s88rtcontract WORKING_DIRECTORY ${CMAKE_BINARY_DIR})
 
 # State round-trip (bit-identical save/load across all factory songs) & adversarial JSON resilience

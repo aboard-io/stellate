@@ -1085,7 +1085,7 @@ folder-africa = Africa
 folder-aging = Ageing
 folder-aging-machines = Aging machines
 folder-ambient-and-experiment = Ambient and experiment
-folder-analogue = Analogue
+folder-analogue = Analog
 folder-anna-magdalena = Notebook for Anna Magdalena Bach
 folder-asia = Asia
 folder-bagatelles = Bagatelles and other piano pieces
@@ -1180,7 +1180,7 @@ wave-add-row = Add a row on { $axis }
 wave-free = Free
 wave-row-hint = Drag across to move along X
 # Starting points for a NEURON voice.
-folder-neuron-voices = NEURON voices
+folder-neuron-voices = Voice recipes
 folder-nocturnes = Nocturnes
 # Commands that write notes.
 folder-notes = Notes
@@ -2733,6 +2733,7 @@ song-menu-language = Language…
 # The heading of the menu. song-menu-language, with three dots, opens it.
 song-menu-language-title = Language
 song-menu-learn-compose = Start page
+song-menu-open-source = Open source
 song-menu-new-song = New song
 # How notes are called: C D E or do re mi.
 song-menu-note-naming = Note names…
@@ -7816,3 +7817,12 @@ vocal-help-lfo = { $name } moves the cutoff. Set its speed and shape in Mods.
 vocal-help-level = Set the volume of the voice.
 vocal-help-pan = Move the voice left or right.
 vocal-help-vel = Set how much playing harder changes the volume.
+
+doc-cells-use-song = Use as the song
+doc-cells-reset = As it came
+stellate-85-song-tab = SONG
+stellate-85-notes-tab = NOTES
+stellate-85-sound-tab = SOUND
+stellate-85-file-tab = FILE
+stellate-85-new-piece = NEW PIECE
+stellate-85-keep = KEEP IN SONG

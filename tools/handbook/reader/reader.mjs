@@ -37,7 +37,7 @@ const groups = Map.groupBy(index, item => item.group);
 const entries = new Map(index.map((item, i) => [item.id, { ...item, next: index[i + 1] }]));
 for (const [group, pages] of groups) {
   const list = element('details');
-  list.open = group === 'Guides' || group === 'Kits';
+  list.open = group === 'Guides' || group === 'Manual' || group === 'Kits';
   const title = element('summary', groupLabel(group));
   list.append(title);
   for (const [part, chapters] of Map.groupBy(pages, page => page.part)) {
@@ -146,7 +146,7 @@ function show(page, html) {
     const toolbar = element('div');
     toolbar.className = 'toolbar';
     const language = code.className.replace('language-', '');
-    toolbar.append(element('span', ({ js: 'JavaScript', ts: 'TypeScript', sh: 'Shell' })[language] || language.toUpperCase()));
+    toolbar.append(element('span', ({ js: 'JavaScript', ts: 'TypeScript', sh: t.shell })[language] || language.toUpperCase()));
     const button = element('button', t.copy);
     button.onclick = () => copy(button, () => code.textContent);
     toolbar.append(button);

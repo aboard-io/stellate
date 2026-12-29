@@ -24,6 +24,7 @@ Table: The kinds of operator that are models
 | [PHYS](ref/ref-operators.md#phys) | Bowed strings, drums played by hand, organs and free reeds. |
 | [PLUCK](ref/ref-operators.md#pluck) | One plucked string with few controls. |
 | [BUILT](ref/ref-operators.md#built) | Instruments made of parts, and those of NEURON. |
+| HAND | 18 hand percussion models, from claps and finger snaps to gongs and jaw harp. |
 | [WILD](ref/ref-operators.md#wild) | People who shout, birds, machines, insects, ice and bodies that change their shape. |
 | [NET](ref/ref-operators.md#net) | A patch of units that push each other, such as a voice on a piano string. |
 
@@ -36,11 +37,11 @@ The name of a preset says after a comma how it is made. *Model* is a model that 
 To put a model on a track:
 
 1. Click the name of the track.
-2. Click the tab **Devices**.
-3. Click **Replace** on the instrument.
+2. Click the instrument tab.
+3. Click **Replace** on the instrument. On a phone, hold the track header and choose **Replace instrument…**.
    The Library opens at the sounds, in groups named after the way they are made.
-4. Click **Modeled instruments**, or type a word in **Search**.
-5. Click a sound, for example **Nylon guitar, model**.
+4. Click **Modeled instruments**, or type a word in the search field.
+5. Click a sound, for example *Nylon guitar, model*.
    The track plays with it.
    To hear a sound first, rest the pointer on its name, or hold your finger on it.
 
@@ -57,7 +58,7 @@ Table: Where the shouts, machines and patches are
 
 ## Changing the controls of a model
 
-Each model has controls of its own, such as the hammer, the breath or the length of the ring. The first few stand beside the picture in the tab **Devices**. **All settings** shows them all in the box of the layer, for example **Pick**, **Pluck** and **Sympathy** in the box **Guitar**. The menu in the heading of the box chooses another instrument of the same kind. [Operators](ref/ref-operators.md) says what each control does.
+Each model has controls of its own, such as the hammer, the breath or the length of the ring. The first few stand beside the picture in the instrument tab. **All settings** shows them all in the box of the layer, for example **Pick**, **Pluck** and **Sympathy** in the box **Guitar**. The menu in the heading of the box chooses another instrument of the same kind. [Operators](ref/ref-operators.md) says what each control does.
 
 To let an LFO move a control, use [**What moves what**](modulation.md).
 
@@ -80,13 +81,13 @@ In a cell or another script, [`op.value`](ref/cmd-op.md#op-value) sets the same 
 
 ## Seeing the instrument and placing the microphones
 
-A track that plays a modeled instrument shows it in the tab **Devices**, drawn to scale from above and from the side. The colored mark is what plays it: a bow, a pick, a hammer, a hand or the breath.
+A track that plays a modeled instrument shows it in the instrument tab, drawn to scale from above and from the side. The colored mark is what plays it: a bow, a pick, a hammer, a hand or the breath.
 
-![A modeled guitar in the tab Devices: 1 where it is played, 2 a microphone, 3 the microphones from the side, 4 turns them on, 5 how they pick up, 6 how far off they are, 7 the settings of the model](img/models-instrument.png)
+![A modeled guitar in the instrument tab: 1 where it is played, 2 a microphone, 3 the microphones from the side, 4 turns them on, 5 how they pick up, 6 how far off they are, 7 the settings of the model](img/models-instrument.png)
 
 To place the microphones:
 
-1. Click the three dots of the instrument, and choose **Put up two microphones**.
+1. Click the three dots of the instrument, and choose **Use two microphones**.
    **L** and **R** appear on the picture, and the box **Microphones** beside it.
 2. Drag **L** to a place on the instrument or beside it.
    You hear the instrument from there.
@@ -103,13 +104,12 @@ An electric instrument is heard through a speaker, so its microphones start in f
 
 ## Struck and plucked instruments
 
-The next cells play bars, reeds, strings and bells that a hammer or a mallet strikes. Choose an instrument, the hardness of the hammer, and how hard the notes are played.
+The next cells play bars, reeds, strings and bells that a hammer or a mallet strikes. Choose an instrument, and how hard the notes are played.
 
 ```spl
 use "widgets"
-let ringing = ["Tine piano, model", "Reed piano, model", "Pluck-reed piano, model", "Clav, model", "Harpsichord, model", "Celesta, model", "Marimba, model", "Vibraphone, model", "Vibraphone, model", "Xylophone, model", "Glockenspiel, model", "Kalimba, model", "Music box, model", "Steel pan, model", "Tubular bells, model", "Grand piano, model"]
+let ringing = ["Tine piano, model", "Reed piano, model", "Pluck-reed piano, model", "Clav, model", "Harpsichord, model", "Celesta, model", "Marimba, model", "Vibraphone, model", "Xylophone, model", "Glockenspiel, model", "Kalimba, model", "Music box, model", "Steel pan, model", "Tubular bells, model", "Grand piano, model"]
 let which = choice("which", "Instrument", ringing, 0)
-let hammer = knob("hammer", "How hard the hammer is", 0, 127, 64)
 let blow = knob("blow", "How hard you play", 10, 127, 90)
 ```
 
@@ -120,7 +120,6 @@ song.bpm value=84
 preset.load for="fx" name="Small hall"
 track.select track=2
 preset.load for="patch" name=ringing[which.value] track=2
-op.value operator=0 key="pos" value=hammer.value
 track.send track=2 send=0 value=25
 let tune = []
 for n in [60, 64, 67, 71, 74, 71, 67, 64] as i
@@ -130,7 +129,7 @@ pattern.clear
 note.add notes=tune
 ```
 
-Listen for the start of the note. A hard hammer adds high partials, and a hard blow makes some of the instruments bark.
+Listen for the start of the note. Try the same phrase at two velocities. Listen for the extra brightness of a hard strike.
 
 The next cells play plucked strings from several places.
 
@@ -189,11 +188,7 @@ preset.load for="patch" name=deep[low_.value] track=2
 phrase.put track=2 bar=1 bars=2 text="c2@2 g2@2 e2@2 g2@2 c3@2 g2@2 e2@2 c2@2 | d2@2 a2@2 f2@2 d2@2 g2@4 c2@4"
 ```
 
-A pipe organ has ranks of pipes. **STOPS** adds ranks: 0 is one soft flute, and 127 is the full organ.
-
-```spl
-let stops = slider("stops", "STOPS", 0, 127, 72)
-```
+A pipe organ has ranks of pipes. Play the chords below, then compare the sound with a piano. Listen for the steady tone between changes.
 
 ```spl
 song.init
@@ -202,7 +197,6 @@ song.bpm value=72
 preset.load for="fx" name="Small hall"
 track.select track=2
 preset.load for="patch" name="Pipe organ, model" track=2
-op.value operator=0 key="pos" value=stops.value
 track.send track=2 send=0 value=40
 phrase.put track=2 bar=1 bars=2 text="[c3,g3,e4]@4 [d3,g3,f4]@4 [e3,g3,g4]@8 | [f3,a3,f4]@4 [g3,b3,d4]@4 [c3,g3,e4]@8"
 ```
@@ -211,7 +205,7 @@ phrase.put track=2 bar=1 bars=2 text="[c3,g3,e4]@4 [d3,g3,f4]@4 [e3,g3,g4]@8 | [
 
 NEURON is a room that shows a sound as up to four voices. A voice can be a model, a wave cube, a recording or any other source. The four share a filter, and each has its own loudness.
 
-To open the sound of a track in it, click the three dots of the instrument in the tab **Devices**, and choose **Edit sound…**. The address is [`#room:neuron/in`](#room:neuron/in).
+To open the sound of a track in it, click the three dots of the instrument in the instrument tab, and choose **Edit sound…**. The address is [`#room:neuron/in`](#room:neuron/in).
 
 ![NEURON with a sound of two voices: 1 the ready sounds, 2 the voices, 3 the balance, 4 the chosen voice, 5 changes its source, 6 the filter of all voices, 7 the movements, 8 the loudness of the voice, 9 what moves what](img/models-neuron.png)
 
@@ -223,12 +217,12 @@ Table: The cards of NEURON
 | **Voice**, with its number | Shows the source of the chosen voice, with its controls. The bin takes the voice out. |
 | **All voices** | Sets the filter, the drive and the width. |
 | **Movement** | Shows the loudness, the LFOs and the paths over time. |
-| **Loudness** | Sets how the note of the chosen voice starts and ends. **Points** draws it as a line. |
+| **Loudness** | Sets how the note of the chosen voice starts and ends. Draw a line to set its shape. |
 | **What moves what** | Joins a movement to a control, and says how far it goes. |
 
 To build a sound of two voices:
 
-1. Click the three dots of the instrument in the tab **Devices**, and choose **Edit sound…**.
+1. Click the three dots of the instrument in the instrument tab, and choose **Edit sound…**.
 2. Click **Voice 2** under **Blend**, if the sound has one voice.
    The new voice is the chosen one.
 3. Click **Change**.
@@ -243,11 +237,11 @@ To build a sound of two voices:
 
 **Goes round** moves the point by itself. **Start from a recipe** replaces the whole sound, and **Keep as my own** puts it in the Library.
 
-One voice can change another. The controls for it are in **More** of the card of a voice. **Ring with** multiplies two voices, which adds sums and differences of their partials. **Sync to** starts the wave again with that of another. [Operators and algorithms](sound.md#the-operators-and-the-algorithms) describes how one voice bends the wave of another.
+One voice can change another. Open **More** on the voice card to find these controls. **Ring with** multiplies two voices, which adds sums and differences of their partials. **Sync to** starts the wave again with that of another. [Operators and algorithms](sound.md#the-operators-and-the-algorithms) describes how one voice bends the wave of another.
 
 ## Shouts, birds and machines
 
-The operator WILD has thirteen models. None of them is a recording, and a key sets the pitch where there is one.
+The operator WILD has 22 models. None of them is a recording, and a key sets the pitch where there is one.
 
 Table: The models of WILD
 
@@ -266,6 +260,15 @@ Table: The models of WILD
 | ICE | A crack that is heard through the ice of a lake. | FAR, HOPS, RING |
 | WHISTLER | Lightning, heard far away as a fall in pitch. | FAR, HOPS |
 | BODY | A string that turns into a bar, a drum, a plate or a bell while it rings. | SHAPE, MELT, STUFF |
+| SEA | Waves breaking on the shore. | SWELL |
+| HELICOPTER | Rotor blades beating the air. | SLAP |
+| SHOT | A sudden blast and its echoes. | POWER |
+| CLAPS | A group clapping together. | KEEN |
+| TELEPHONE | A clapper striking two bells. | HARD |
+| FRET | A hand sliding along a string. | SPEED |
+| BREATH | A person breathing. | EFFORT |
+| SWELL | A sound that rises to a peak. | STEEP |
+| TUTTI | An orchestra striking a chord. | FORCE, CHORD |
 
 [WILD](ref/ref-operators.md#wild) in the reference has every control. The modulation wheel moves the most useful control of each preset. The next cells play them.
 
@@ -297,9 +300,9 @@ A WILD operator can take a push from another one. In [the links between operator
 
 A patch joins units, such as a bow, a string and a body. It is played by the operator NET. You write a patch in a script, and a [modular rack](racks.md) is the way to build one by hand.
 
-- A **unit** is one model or one block for a signal. It stands in a slot of the patch, and there are up to 16 slots.
-- A **cable** carries a value one way, from an output to an input.
-- A **joint** ties two units so that each feels the other: a string pushes back against the bow.
+- A unit is one model or one block for a signal. It stands in a slot of the patch, and there are up to 16 slots.
+- A cable carries a value one way, from an output to an input.
+- A joint ties two units so that each feels the other: a string pushes back against the bow.
 
 Table: The parts of a patch
 
@@ -395,9 +398,9 @@ Table: Units for signals
 | `osc`, `noise` | Sources: a wave whose shape moves, and noise. | `shape`, `width`, `tune`; `colour`, `rate` |
 | `envelope`, `lfo` | A curve that the key opens, and a slow wave. | `attack`, `decay`, `sustain`, `release`; `rate`, `shape`, `fade` |
 | `filter`, `drive`, `delay`, `gain` | Changes to a sound that arrives at `in` by a cable. | `cutoff`, `resonance`, `mode`; `amount`; `time`, `feedback`, `mix`; `level` |
-| `nest` | Another patch, whole, as its `config`. | `in`, `tune`, `x`, `y`, `z` |
+| `nest` | Set the slot’s `config` field to the complete patch you want inside it. | `in`, `tune`, `x`, `y`, `z` |
 
-Every instrument of the other kinds is a unit as well, with its kind and its name, such as `"WIND:ALTO"` or `"WILD:SHOUT"`. Most have no ports, so only cables reach them. The parts of BUILT are units with names such as `"part:bar"` and `"play:mallet"`.
+Every instrument of the other kinds is a unit as well, with its kind and its name, such as `"WIND:ALTO"` or `"WILD:SHOUT"`. Most have no mechanical ports for joints. Use cables instead. For example, name an alto slot `sax` and connect `knob.x` to `sax.breath`. The parts of BUILT are units with names such as `"part:bar"` and `"play:mallet"`.
 
 ### Joints
 
@@ -629,9 +632,11 @@ Flute and strings, built is a stream of air on a pipe, with three strings at its
 - Several notes of CROWD, ANSWER or a SHOUT of twelve people take more of the processor than their slots say.
 - The shouts and crowds were compared with recordings. The birds, machines, ice and insects follow published physics, and were compared with none.
 - The mandolin, koto and dulcimer were matched to a few short recordings. The oud, pan pipes, shakuhachi, melodica and tonewheel organ were matched to none, so they are the least exact.
-- General MIDI sounds (the Library's GM list, MIDI and MusicXML import, and [`sound.builtGm`](ref/cmd-sound.md#sound-builtgm)) all read one table ([`gm-table`](ref/lib-gm-table.md)). A program plays the physical model where that model did better than the neural network in tests on notes that neither had learned. Electronic programs play oscillator, FM and wave cube sounds. The others play the neural network.
+- General MIDI sounds (the Library's GM list, MIDI and MusicXML import, and [`sound.builtGm`](ref/cmd-sound.md#sound-builtgm)) all read one table ([`gm-table`](ref/lib-gm-table.md)). Acoustic sounds use physical models. Electronic sounds use synth patches.
 
 ## Related topics
+
+- [Instrument panels](instrument-panels.md) shows how to edit a model by ear.
 
 - [Operators](ref/ref-operators.md): every model, with its instruments and controls.
 - [The instrument library](ref/lib-instrument.md): every function that joins parts.

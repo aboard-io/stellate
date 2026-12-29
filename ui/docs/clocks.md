@@ -11,7 +11,7 @@ You make a song with six tracks and a picture of eight clocks whose pendulums sw
 ## Before you start
 
 - Run the cells in order. A cell also runs the cells above it that it needs.
-- To hear the finished piece first, click **RUN** on the last cell.
+- To hear the finished piece first, click **Run** on the last cell.
 - Read [Rhythm](rhythm.md) for patterns of different lengths, and [Pictures](pictures.md) for scenes.
 
 ## Describe the clocks

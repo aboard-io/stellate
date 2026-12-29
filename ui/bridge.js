@@ -38,7 +38,7 @@
 //     items: [{kind, name, bytes, store}], cards: [{name, bytes, sets, samples, used}], unloaded: [{id, name, bytes}]}   the MEMORY page's (section 45)
 // Notes (t: track 0..7; on a drum track note is the pad 0..7)
 //   noteOn(t, note, vel)   noteOff(t, note)          a sound, as is (previews)
-//   pitchBend(t, semitones, note?)                    bends the whole track, or one held note
+//   pitchBend(t, semitones, note?)                   bend the whole track or one held key, from -96 to +96 semitones
 //   liveNoteOn(t, note, vel)   liveNoteOff(t, note)  played: through the track's mangles, recorded when recording
 //   keyIn(t, key, vel, rvel)                         a key of the screen's keyboard (vel 0: up): through the song's KEY
 //                                                    ZONES (section 59), else live on track t as liveNoteOn
@@ -126,7 +126,7 @@
 //   importWav(base64 of a WAV or AIFF, name) -> index, kept at its own rate (-1: neither; the platform decodes it, importPcm)
 //   getSamples() -> [{index, name, group, cat, vel, rr, rate, root, loop, len, user, slices, lo, hi, tune, loopEnd}]
 //   sampleZone(i, {group, root, lo, hi, vel, rr, tune, loop, peak}) -> true: an imported sample made an instrument's zone
-//   getSample(i) -> {...that, pcm: base64 of signed 16-bit little-endian mono}
+//   getSample(i, startFrame?, frameCount?) -> {...that, pcm: base64 of signed 16-bit little-endian mono}
 // The AUDIO track (docs/STELLATE88.md section 44): takes and cubes kept by id in the engine's media store
 //   audioImport(base64 of a file, name) -> id (-1: not a WAV or AIFF; the platform decodes it: the browser's decoder,
 //                                     JUCE's readers)   audioImportPcm(base64 float32 interleaved, rate, channels, name) -> id
@@ -366,9 +366,9 @@ const withGrooves = (k, v) => {
 // the song as the engine reads it (version 3)
 // (a track whose instrument is a studio of several parts, as the tracks that play it: os/core/hosts.js)
 // The engine sees the operator bindings of a fitted control. A hand edits
-// its public address, so withdraw that lane from live playback until stop.
+// its public address, so withdraw that lane from live playback until undo or stop.
 const heldModels = new Map();
-M.modelEdits = ops => {
+M.modelEdits = (ops, undo) => {
   if (!T.playing) return;
   const lanes = M.song.automation || [];
   for (const op of ops) {
@@ -377,7 +377,9 @@ M.modelEdits = ops => {
     for (const lane of lanes) {
       const target = lane.target;
       if (!lane.id || lane.on === 0 || lane.on === false || target.track !== t || !target.param.startsWith('model:')) continue;
-      if (key == null || target.param === 'model:' + key) heldModels.set(lane.id,lane);
+      if (key != null && target.param !== 'model:' + key) continue;
+      if (undo) heldModels.delete(lane.id);
+      else heldModels.set(lane.id,lane);
     }
   }
   for (const [id,lane] of heldModels) if (!lanes.includes(lane)) heldModels.delete(id);
@@ -1200,12 +1202,43 @@ const cardSample = (card, k, len) => {
   if (!z || z.len !== len || z.offset + len > c.blob.size) return null;
   return async () => Float32Array.from(new Uint8Array(await c.blob.slice(z.offset, z.offset + len).arrayBuffer()), x => MULAW[x]);
 };
+// The song and offline export expect synchronous access to user audio.
+// Keep the shorts, expanding only the recordings currently on screen.
+const displayedPcm=new Map();
+/** @param {any} meta @param {Int16Array} pcm */
+function compactRecording(meta,pcm) {
+  return {...meta,get data() {
+    if (!displayedPcm.has(pcm)) {
+      if (displayedPcm.size>=4) displayedPcm.delete(displayedPcm.keys().next().value);
+      displayedPcm.set(pcm,Float32Array.from(pcm,x=>x/32767));
+    }
+    return displayedPcm.get(pcm);
+  }};
+}
 async function refreshSamples() { // the library comes from samples.json/wav; samples made on the machine from getSample
   const list = await call('getSamples');
   /** @type {Record<string, number>} */
   const nth = {}; // (each card's samples counted as they come)
   for (const m of list) {
     const have = M.samples[m.index], k = m.card ? (nth[m.card] = (nth[m.card] == null ? -1 : nth[m.card]) + 1) : -1;
+    if (m.user && m.cat==='SFZ') {
+      if (!have || have.cat!==m.cat || have.name!==m.name || have.len!==m.len) {
+        // Keep JSON readback bounded too, including the final recording
+        // when the rest of the bank is already resident.
+        const pcm=new Int16Array(m.len);
+        for (let at=0;at<m.len;) {
+          const count=Math.min(65536,m.len-at);
+          const part=await call('getSample',m.index,at,count);
+          if (!part?.pcm) throw Error(m.name+' — Cannot read the recording');
+          const chunk=new Int16Array(fromBase64(part.pcm));
+          if (chunk.length!==count && !(at===0 && chunk.length===m.len)) throw Error(m.name+' — Incomplete recording');
+          pcm.set(chunk,at);
+          at+=chunk.length;
+        }
+        M.samples[m.index]=compactRecording(m,pcm);
+      }
+      continue;
+    }
     if (!have || ((m.card || have.cardIn) && (have.name !== m.name || have.cardIn !== m.card)) || (m.user && (!have.user || have.data?.length !== m.len))) {
       const cd = m.card ? cardSample(m.card, k, m.len) : null; // (a card's, from the file the page has: no copy through the engine)
       if (cd) { M.samples[m.index] = M.recording({ len: m.len, name: m.name, group: m.group, vel: m.vel, rr: m.rr, cat: m.cat, rate: m.rate, root: m.root, loop: m.loop, slices: m.slices, user: false, lo: m.lo, hi: m.hi, tune: m.tune, loopEnd: m.loopEnd, card: m.card, cardIn: m.card }, cd); continue; }
@@ -1214,6 +1247,7 @@ async function refreshSamples() { // the library comes from samples.json/wav; sa
         lo: s.lo, hi: s.hi, tune: s.tune, loopEnd: s.loopEnd, card: s.card, cardIn: s.card };
     } else have.slices = m.slices;
   }
+  if (list.length<lastSampleCount) displayedPcm.clear();
   M.samples.length = list.length;
   if (lastSampleCount && list.length > lastSampleCount && list[list.length - 1].user) M.lastBounce = list.length - 1;
   lastSampleCount = list.length;

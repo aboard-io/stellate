@@ -377,7 +377,7 @@ function fromS88Song(song, donor, opts = {}) {
         // (a track with a clock of its own, FREE, may be part way through its pattern as the section begins)
         const first = tr.clock === 'FREE' ? Math.round(sStart * 16 / D) : 0;
         for (let n = Math.floor(first / len), b = n * len - first; b < totalSteps; ++n, b += len) {
-          const batch = (grown && grown[n % grown.length]) || p.notes || [];
+          const batch = grown?.at(n) || p.notes || [];
           for (const x of batch) {
             if (x.c === 4 || b + x.s < 0) continue;
             if (dmap && ((quiet | (tr.padMute || 0)) >> (x.n % dmap.length) & 1)) continue;

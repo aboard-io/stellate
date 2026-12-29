@@ -35,7 +35,8 @@ await put(4, 4, 4, 4); await window.S88Spl.run('chord.line progression=0 chord=1
   for (const [num, den] of [[4, 4], [3, 4], [6, 8], [12, 8], [5, 8], [2, 2]]) {
     await C.exec('song.meter', { num, den }, { confirmed: true });
     const s = M.song, bar = window.S88Piece.metre(s).bar, B = bar / 4, E = window.S88Edits, secBars = q => q.bars * (q.repeat || 1);
-    s.sections.forEach((q, k) => { E.sceneOf(s, k).prog = s.progs[0].id; }); await put(B, B / 2, B / 2 - T, B + T); // (three bars, and a line on a third of a beat)
+    window.S88Doc.dispatch([window.S88Ops.set(['scenes'],s.scenes.map(sc=>({...sc,prog:s.progs[0].id})))]);
+    await put(B, B / 2, B / 2 - T, B + T); // (three bars, and a line on a third of a beat)
     const secStart = k => M.song.sections.slice(0, k).reduce((a, q) => a + secBars(q), 0), g = { U: { k: 0 }, secBars, secStart, sceneAt: k => E.sceneOf(M.song, k), act() {}, say() {}, paint() {}, secName: String };
     const all = window.S88DawRows(g).chordsAlong(), song = secStart(M.song.sections.length) * 4; let end = 0;
     for (const x of all) { assert(Math.abs(x.at * 4 - end) < 1e-6, `${num}/${den}: no gap and no overlap`); end = (x.at + x.long) * 4; if (x.i === 0) assert(Math.abs((x.at - secStart(x.k)) * 16 / bar % 3) < 1e-6, 'each round begins on a bar'); }
@@ -43,5 +44,22 @@ await put(4, 4, 4, 4); await window.S88Spl.run('chord.line progression=0 chord=1
     for (const [k, q] of M.song.sections.entries()) { const last = all.findLast(x => x.k === k); assert.equal(last.cut, Math.abs(secBars(q) * 4 / (3 * B) % 1) > 1e-6 && last.long * 4 < last.c.beats - 1e-6); }
   }
   ok('the row has each chord on its bars: 4/4, 3/4, 6/8, 12/8, 5/8, 2/2');
+}
+{
+  const s=structuredClone(M.initSong(1)), E=window.S88Edits;
+  s.key=0; s.scale='MAJOR';
+  s.sections=[{scene:s.scenes[0].id,bars:4}];
+  s.scenes[0].prog=s.progs[0].id;
+  s.progs[0].chords=['I','IV','V','vi'].map((deg,i)=>({deg,q:i===3?'MIN':'MAJ',beats:4}));
+  window.S88Doc.load(s);
+  const row=window.S88DawRows({U:{k:0},secBars:q=>q.bars*(q.repeat||1),
+    secStart:k=>E.sectionStart(M.song,k),sceneAt:k=>E.sceneOf(M.song,k)});
+  const names=()=>row.chordsAlong().map(x=>window.S88ChordWhy.name(x.c,M.song));
+  const before=names();
+  await C.exec('section.split',{k:0,at:1});
+  assert.deepEqual(names(),before);
+  await C.exec('notation.bar.insert',{at:2,count:1});
+  assert.deepEqual(names(),[before[0],before[1],before[2],before[2],before[3]]);
+  ok('Arrange shows the old chord names at a split and the chord at an insertion twice');
 }
 process.exit();

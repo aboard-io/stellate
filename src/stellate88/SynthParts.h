@@ -1,6 +1,4 @@
-// SYNTH & NEURAL-DDSP PARTS FOR BUILT v2:
-// Electronic oscillators, analog filters, wavefolders, chorus, Neural-DDSP voices,
-// and shared 100 Hz PlayerNet exciters that plug directly into Instrument.h's
+// Oscillators, filters, wavefolders, chorus and the morphing voice for Instrument.h's
 // Port/Exciter/Radiator graph alongside every physical resonator (string, board,
 // bore, tract, plate, drum, bar) — enabling classic multi-oscillator synths,
 // full General MIDI 128 + Channel 10 drum kits, and electro-acoustic hybrids.
@@ -19,6 +17,7 @@
 #include <memory>
 
 namespace s88 {
+namespace kind { struct Model; }
 namespace port {
 
 // ---------------------------------------------------------------- lightweight ADSR helper
@@ -370,12 +369,16 @@ struct OscNoise : Exciter {
 struct PhysSlot {
     float buf[4096];
     alignas(16) unsigned char st[2048];
+    const kind::Model* model = nullptr; // fixed at note-on, including family extensions
     int activeId = -1;
     bool alive = false;
 };
 struct PhysParams {
     int id = -1; // 0..3 Piano, 4..9 Guitar, 10..14 Brass, 15..18 Wind/Sax, 19..30 Drum Circuits
     double hz = 261.63, sr = 48000;
+    uint32_t seed = 0;
+    double age = 0;
+    float variation = 0;
     float vel = 0.8f;
     bool held = true;
     float p1 = 0.5f, p2 = 0.5f, p3 = 0.5f, p4 = 0.5f, p5 = 0.5f, p6 = 0.5f;
@@ -414,12 +417,9 @@ struct CubeBridge {
 };
 inline CubeBridge& cubeBridge() { static CubeBridge b; return b; }
 
-// ---------------------------------------------------------------- Unified Physical-Neural Continuum Exciter ("All Sound Is One")
-// Combines our 16-family Neural-DDSP Bark spectral/noise cards with real continuous
-// physical laws: onset strike/pluck/chiff transient, 8 coupled modal resonators (stiff wire <-> wood
-// bar <-> bronze bell <-> gong), coupled sympathetic unison voice, nonlinear pressure-driven wave
-// steepening (brassiness / bow-bite / belt), and a 4-tap Hadamard acoustic chamber — with continuous
-// cross-family morphing between ANY two points in the 128-GM acoustic universe!
+// Two morph slots share the strike, resonators and chamber. Core 0 selects
+// a model by program number or predicts a spectrum with the morph card.
+// The other cores generate their excitation directly.
 struct DdspExciter : Exciter {
     struct PhysDNA {
         float strike, strikeBright, inharm, modalProfile, modalMix, unison, unisonCents, brassiness, bodyDamp, singerRing;
@@ -472,6 +472,8 @@ struct DdspExciter : Exciter {
     }
 
     double sr = 48000, hz = 261.63, age = 0, drive = 1;
+    double variation = 0, touch = 0, attackScale = 1;
+    uint32_t hit = 0;
     double program = 0, morphTarget = 56, morph = 0; // default morph target 56 = Trumpet for instant psychedelic morphing!
     double bright = 0.5, breath = 0.12, warmth = 0.5, vibrato = 0.15;
     double inharmCtrl = 0.0, brassCtrl = 0.5, matterB = 0.5, driveB = 0.5, unisonCtrl = 0.5, strikeCtrl = 0.5, coreA = 0.0, coreB = 0.0;
@@ -482,6 +484,59 @@ struct DdspExciter : Exciter {
     double pcmPhA = 0.0, pcmPhB = 0.0;
     double cubePh = 0.0, addLfoPh = 0.0;
     double addPh[32] = {};
+    // A and B can both be ADD. Keep separate phases and control-rate weights.
+    struct PartialBank {
+        int program = -1, left = 0;
+        double drive = 0, divisor = 1;
+        double phase[32] = {}, ratio[32] = {}, gain[32] = {}, decay[32] = {};
+
+        void refresh(int pr, double matter, double width, double brightness, double elapsed, double rateHz) {
+            program = pr;
+            left = 128;
+            const double tilt = 0.45 + 1.85 * (1.0 - brightness);
+            // The bell's width starts at a tuned tube. Anchor the strike pitch
+            // at h=1 even at full stretch. Draw and Odd/Even are harmonic.
+            const double stretch = pr == 9 ? 0.017 * width : 0.0;
+            for (int h = 0; h < 32; ++h) {
+                const double k = h + 1;
+                ratio[h] = k * std::sqrt((1.0 + stretch * k * k) / (1.0 + stretch));
+                gain[h] = 1.0 / s88m::pow(k, tilt);
+                if (pr == 8) gain[h] *= (h & 1) ? 0.2 + 0.8 * matter : 1.0 - 0.65 * matter;
+                if (pr == 9) {
+                    const double rate = 0.4 + 0.18 * k * (1.0 - matter);
+                    gain[h] *= s88m::exp(-elapsed * rate);
+                    decay[h] = s88m::exp(-rate / rateHz);
+                }
+            }
+        }
+        double tick(double step, double pm) {
+            --left;
+            const auto& table = pnet::lut();
+            double y = 0;
+            if (program == 9) {
+                for (int h = 0; h < 32 && step * ratio[h] < 0.44; ++h) {
+                    phase[h] += step * ratio[h];
+                    if (phase[h] >= 1) phase[h] -= 1;
+                    y += table.fastSin01(phase[h] + pm * pnet::FastLut::INV_TWO_PI) * gain[h];
+                    gain[h] *= decay[h];
+                }
+            } else {
+                phase[0] += step;
+                if (phase[0] >= 1) phase[0] -= 1;
+                // sin((n+1)x+p) = 2 cos(x) sin(nx+p) - sin((n-1)x+p).
+                const double x = phase[0] * pnet::FastLut::TWO_PI;
+                const double twice = 2 * s88m::cos(x);
+                double prev = pm == 0 ? 0 : s88m::sin(pm), cur = s88m::sin(x + pm);
+                for (int h = 0; h < 32 && step * (h + 1) < 0.44; ++h) {
+                    y += cur * gain[h];
+                    const double next = twice * cur - prev;
+                    prev = cur;
+                    cur = next;
+                }
+            }
+            return y;
+        }
+    } addA, addB;
     uint32_t addRng = 0x2468ACE1u;
     bool pcmDoneA = true, pcmDoneB = true;
     double level = 0.9, velSens = 0.75, noteVel = 0.85;
@@ -495,7 +550,10 @@ struct DdspExciter : Exciter {
     static int physIdFor(double coreVal, double progVal) {
         const int c = std::clamp(int(std::lround(coreVal)), 0, 11);
         const int p = int(std::lround(progVal));
-        return (c == 0 && p >= 128 && p <= 182) ? (p - 128) : -1;
+        return (c == 0 && p >= 128 && p <= 191) ? (p - 128) : -1;
+    }
+    static bool learned(int core, int program) {
+        return core == 0 && physIdFor(core, program) < 0;
     }
     static double physGain(int id) {
         if (id >= 0 && id <= 3) return 1.45;   // Piano
@@ -518,7 +576,7 @@ struct DdspExciter : Exciter {
     }
 
     // Core 10 (ADD): 32-harmonic additive + Cathedral Pipe Organ / Tonewheel / Combo Organ
-    double tickCoreAdd(double progVal, double mCtrl, double dCtrl, double uCtrl, double stCtrl, double brCtrl, double spCtrl, double extPm) {
+    double tickCoreAdd(PartialBank& bank, double progVal, double mCtrl, double dCtrl, double uCtrl, double stCtrl, double brCtrl, double spCtrl, double extPm) {
         const int pr = std::clamp(int(std::lround(progVal)), 0, 9);
         const double invSr = 1.0 / std::max(8000.0, sr);
         auto rnd = [&]() -> float {
@@ -570,22 +628,18 @@ struct DdspExciter : Exciter {
             const double drv = 1.0 + dCtrl * 3.0;
             sum = s88m::tanh(sum * drv) / s88m::tanh(drv);
         } else {
-            // 32-Harmonic Spectral Additive (7=Harmonic Draw, 8=Odd/Even Morph, 9=Inharmonic Bell Stretch)
-            const double stretch = (pr == 9) ? (0.002 + 0.014 * uCtrl) : (0.002 * uCtrl);
-            const double tilt = 0.45 + 1.85 * (1.0 - brCtrl);
-            for (int h = 0; h < 32; ++h) {
-                const double hk = double(h + 1);
-                const double fh = f0 * hk * std::sqrt(1.0 + stretch * hk * hk);
-                if (fh >= sr * 0.44) break;
-                addPh[h] += fh * invSr;
-                if (addPh[h] >= 1.0) addPh[h] -= 1.0;
-                double w = 1.0 / s88m::pow(hk, tilt);
-                if (pr == 8) w *= ((h & 1) == 0 ? (1.0 - 0.65 * mCtrl) : (0.2 + 0.8 * mCtrl));
-                if (pr == 9) w *= s88m::exp(-age * (0.4 + 0.18 * hk * (1.0 - mCtrl)));
-                sum += s88m::sin(6.283185307179586 * addPh[h] + extPm * 0.5) * w;
-            }
+            if (!bank.left || bank.program != pr)
+                bank.refresh(pr, mCtrl, uCtrl, brCtrl, age, sr);
+            sum = bank.tick(f0 * invSr, extPm * 0.5);
             sum *= 0.42 * (0.65 + 0.45 * (1.0 + dCtrl * 0.5));
-            if (dCtrl > 0.02) sum = s88m::tanh(sum * (1.0 + dCtrl * 1.8)) / s88m::tanh(1.0 + dCtrl * 1.8);
+            if (dCtrl > 0.02) {
+                const double drv = 1.0 + dCtrl * 1.8;
+                if (drv != bank.drive) {
+                    bank.drive = drv;
+                    bank.divisor = s88m::tanh(drv);
+                }
+                sum = s88m::tanh(sum * drv) / bank.divisor;
+            }
         }
         // Rotary / Chamber shimmer
         addLfoPh += (pr <= 2 ? 0.8 : (1.1 + 5.2 * spCtrl)) * invSr;
@@ -624,6 +678,16 @@ struct DdspExciter : Exciter {
         pp.p4 = float(std::clamp(strikeCtrl, 0.0, 1.0));
         pp.p5 = float(std::clamp(bright, 0.0, 1.0));
         pp.p6 = float(std::clamp(breath, 0.0, 1.0));
+        if (variation > 0) {
+            pp.age = age;
+            pp.seed = hit;
+            pp.variation = float(variation);
+            const double swell = s88m::sin(2 * PI * (1.2 + 0.4 * touch) * age)
+                               + 0.55 * s88m::sin(2 * PI * (4.7 + touch) * age);
+            // Small pressure changes as the player settles into the note.
+            pp.p1 = std::clamp(pp.p1 + float(variation * (.046 * swell - .13 * s88m::exp(-age / .045))), 0.f, 1.f);
+            pp.p4 = std::clamp(pp.p4 + float(.16 * touch), 0.f, 1.f);
+        }
         return pp;
     }
 
@@ -658,35 +722,36 @@ struct DdspExciter : Exciter {
 
     bool evalProgramModel(double progVal, pnet::Runner& rn, float midiNorm, float ageNorm, float* outY) const {
         const int fam = std::clamp(int(progVal) / 8, 0, 15);
-        const pnet::Model* famM = pnet::registry().get(pnet::Role(pnet::ROLE_DDSP_FAM0 + fam));
-        const pnet::Model* m = famM ? famM : pnet::registry().get(pnet::ROLE_DDSP);
-        if (!m || !m->loaded || m->inDim < 10 || m->outDim < 28) return false;
+        const auto* m = pnet::registry().get(pnet::ROLE_MORPH);
+        if (!m || m->inDim != 30 || m->outDim != 28) return false;
         float x[pnet::MAX_IN] = {};
         const float progNorm = float(std::clamp(progVal / 127.0, 0.0, 1.0));
         const float famNorm = float(std::clamp(std::floor(progVal / 8.0) / 15.0, 0.0, 1.0));
         const double sub = std::clamp(progVal - double(fam * 8), 0.0, 7.999);
         const double a1 = 2.0 * PI * sub / 8.0;
         const double a2 = 4.0 * PI * sub / 8.0;
-        x[0] = progNorm; x[1] = famM ? float(sub / 7.0) : famNorm; x[2] = midiNorm; x[3] = float(drive);
+        x[0] = progNorm; x[1] = famNorm; x[2] = midiNorm; x[3] = float(drive);
         x[4] = ageNorm; x[5] = held ? 1.f : 0.f;
         x[6] = float(bright); x[7] = float(breath); x[8] = float(warmth); x[9] = float(vibrato);
-        if (famM && m->inDim == 14) {
-            x[10] = float(s88m::sin(a1)); x[11] = float(s88m::cos(a1));
-            x[12] = float(s88m::sin(a2)); x[13] = float(s88m::cos(a2));
-        } else if (m->inDim >= 30) {
-            x[10 + fam] = 1.f;
-            x[26] = float(s88m::sin(a1)); x[27] = float(s88m::cos(a1));
-            x[28] = float(s88m::sin(a2)); x[29] = float(s88m::cos(a2));
-        }
+        x[10 + fam] = 1.f;
+        x[26] = float(s88m::sin(a1)); x[27] = float(s88m::cos(a1));
+        x[28] = float(s88m::sin(a2)); x[29] = float(s88m::cos(a2));
         rn.step(*m, x);
         for (int i = 0; i < 28; ++i) outY[i] = rn.y[i];
         return true;
     }
 
+    // Legacy blends (notably nylon + ADD) hand the release to the
+    // oscillator when the physical model finishes before the envelope.
+    // A physical lead with its shade shut has no such tail.
+    bool physicalLeadOnly() const { return variation > 0 && morph == 0; }
+
     void stepControl(bool snap) {
         const int idA = physIdFor(coreA, program);
         const int idB = physIdFor(coreB, morphTarget);
-        if (idA >= 0 && idB >= 0) return; // pure dual physical models — skip DDSP frame synthesis
+        if (idA >= 0 && idB >= 0) return;
+        if (busIn < .5 && (coreA >= 9.5 || (idA >= 0 && physicalLeadOnly())) &&
+            (idB >= 0 || coreB >= 9.5)) return;
 
         const float midiNorm = float(std::clamp((69.0 + 12.0 * s88m::log2(std::max(20.0, hz) / 440.0) - 24.0) / 72.0, 0.0, 1.0));
         const float ageNorm = float(std::min(1.0, age / 1.5));
@@ -701,7 +766,7 @@ struct DdspExciter : Exciter {
         // If ONE slot holds a real C++ physical model OR lyric Choir VOX (core 7), run DDSP purely as the OTHER slot!
         const bool voxA = (cA == 7);
         const bool voxB = (cB == 7);
-        if (voxA && voxB) return; // Synth.cpp renders pure Choir for VOX<->VOX
+        if ((voxA || idA >= 0) && (voxB || idB >= 0)) return; // Synth.cpp renders pure Choir for VOX<->VOX
         if (idA >= 0 || voxA) {
             cA = cB; progA = progB; mFrac = 0.f;
             mCtrlA = matterB; dCtrlA = driveB;
@@ -711,7 +776,7 @@ struct DdspExciter : Exciter {
         }
         const int famA = progA / 8, famB = progB / 8;
 
-        // Blend physical DNA continuously across the 128-GM acoustic continuum!
+        // Blend the two programs' excitation and body parameters.
         const PhysDNA dA = dnaFor(progA);
         const PhysDNA dB = dnaFor(progB);
         const auto mixF = [mFrac](float a, float b) { return a + (b - a) * mFrac; };
@@ -738,10 +803,9 @@ struct DdspExciter : Exciter {
         p.f0 = float(hz * s88m::pow(2.0, (vib + onsetScoop) / 12.0));
         p.amp = 1.0f;
 
-        // Neural9 CoProcessor — 9 Unified Silicon Synthesis Cores (Core A <-> Core B continuous morph)
+        // Mix the two oscillator cores.
         const float acuWeight = (cA == 0 ? (1.f - mFrac) : 0.f) + (cB == 0 ? mFrac : 0.f);
         const float vaWeight  = (cA == 1 ? (1.f - mFrac) : 0.f) + (cB == 1 ? mFrac : 0.f);
-        const float wtWeight  = (cA == 3 ? (1.f - mFrac) : 0.f) + (cB == 3 ? mFrac : 0.f);
         const float wgWeight  = (cA == 5 ? (1.f - mFrac) : 0.f) + (cB == 5 ? mFrac : 0.f);
         const float modWeight = (cA == 6 ? (1.f - mFrac) : 0.f) + (cB == 6 ? mFrac : 0.f);
         const float voxWeight = (cA == 7 ? (1.f - mFrac) : 0.f) + (cB == 7 ? mFrac : 0.f);
@@ -807,14 +871,14 @@ struct DdspExciter : Exciter {
             p.singerRing = std::max(dnaRing, (0.45f + 0.45f * voxD) * voxWeight);
         }
 
-        // Skip neural Bark GRU inference completely when both active slots are pure non-Bark synth cores
-        const auto needsBark = [](int c) { return c == 0 || c == 3 || c == 4 || c == 6 || c == 7; };
-        const bool wantGru = needsBark(cA) || ((mFrac > 0.005f || p.coupleMode > 0) && needsBark(cB));
+        // Only a learned slot contributes a predicted spectrum. A physical or
+        // vocal partner has already been taken out of this mix above.
         float yA[28] = {}, yB[28] = {};
-        const bool okA = wantGru ? evalProgramModel(double(progA), runner, midiNorm, ageNorm, yA) : false;
-        const bool okB = (wantGru && mFrac > 0.005f) ? evalProgramModel(double(progB), runnerB, midiNorm, ageNorm, yB) : false;
-
-        if (okA) {
+        const bool okA = learned(cA, progA) && evalProgramModel(progA, runner, midiNorm, ageNorm, yA);
+        const bool okB = learned(cB, progB) && (mFrac > 0.005f || p.coupleMode > 0)
+            && evalProgramModel(progB, runnerB, midiNorm, ageNorm, yB);
+        if (okA || okB) {
+            if (!okA) std::copy_n(yB, 28, yA);
             p.useBands = true;
             for (int b = 0; b < pnet::DDSP_H_BANDS; ++b) {
                 const float rawDb = okB ? (yA[b] + (yB[b] - yA[b]) * mFrac) : yA[b];
@@ -840,22 +904,8 @@ struct DdspExciter : Exciter {
             p.noiseAmp = std::clamp(0.45f + 1.45f * float(breath), 0.15f, 2.4f);
             p.noisePulse = windOrBow ? 0.38f : 0.15f;
             if (voxWeight <= 0.01f) p.formantOverlay = 0.f;
-            // Core 3 (WT/PD): sculpt Bark harmonic bands with 8 morphing wavetable frames using owning core's params
-            if (wtWeight > 0.01f) {
-                const float wtM = coreParam(3, mCtrlA, mCtrlB);
-                const float wtD = coreParam(3, dCtrlA, dCtrlB);
-                const float wtPos = std::clamp(wtM * 7.f, 0.f, 7.f);
-                const float phaseW = wtPos * 0.85f + wtD * 1.4f;
-                for (int b = 0; b < pnet::DDSP_H_BANDS; ++b) {
-                    const float fb = float(b) / 15.f;
-                    const float ripple = 11.f * s88m::sin(fb * (4.5f + wtPos * 1.8f) + phaseW)
-                                       + 6.f * s88m::cos(fb * (9.f + wtPos * 1.1f) - phaseW * 0.7f);
-                    const float wtDb = std::clamp(-6.f - 14.f * fb + ripple, -52.f, 1.5f);
-                    p.hBandDb[b] = p.hBandDb[b] * (1.f - 0.82f * wtWeight) + wtDb * (0.82f * wtWeight);
-                }
-            }
         } else {
-            // Deterministic physical-analytic fallback if ROM cards are not loaded
+            // Analytic spectrum for the ordinary synth cores.
             const float famNorm = float(famA) / 15.f;
             p.useBands = false;
             p.tilt = std::clamp(float(2.1 - 1.2 * bright + 0.5 * warmth - (famA == 7 || famA == 10 ? 0.35 : 0.0)), 0.55f, 3.2f);
@@ -870,6 +920,13 @@ struct DdspExciter : Exciter {
             p.noiseAmp = float(breath * (0.25 + 0.6 * s88m::exp(-age * 10.0)));
             p.noiseHz = float(1800.0 + 4000.0 * bright);
         }
+        // The fractional delay assumed half a sample of filter lag. For
+        // wire and harp measure it from the low-pass and dispersion sections.
+        if ((idA == 55 && cB == 5) || (idB == 58 && cA == 5)) {
+            const double matter = coreParam(5, mCtrlA, mCtrlB);
+            const double low = .22 + .68 * (1 - .55 * matter), ap = .15 + .52 * matter;
+            voice.wgLag = (1 - low) / low + (1 - ap) / (1 + ap);
+        } else voice.wgLag = 0;
         voice.setFrame(p, snap);
         if (snap) {
             if (finalStrike > 0.02f || cA == 4 || cB == 4 || cA == 5 || cB == 5 || cA == 6 || cB == 6 || cA == 8 || cB == 8) {
@@ -915,6 +972,12 @@ struct DdspExciter : Exciter {
         drive = (1.0 - velSens) + velSens * std::clamp(d, 0.0, 1.5);
         age = 0; frameCount = 0; held = true;
         cubePh = 0.0; addLfoPh = 0.0;
+        touch = variation * (double((hit * 2654435761u) >> 16) / 32768 - 1);
+        voice.scatter = (std::lround(coreA) == 4 || std::lround(coreB) == 4) ? float(variation) : 0.f;
+        if (variation > 0) voice.rng = hit | 1u;
+        addA.left = addB.left = 0;
+        std::fill_n(addA.phase, 32, 0.0);
+        std::fill_n(addB.phase, 32, 0.0);
         for (int h = 0; h < 32; ++h) addPh[h] = 0.0;
         addRng = uint32_t(int(hz * 13.0) * 2654435761u) | 1u;
         runner.reset();
@@ -985,7 +1048,7 @@ struct DdspExciter : Exciter {
         // the sound beside a recording: whatever its core is
         auto beside = [&](double core, double prog, double mCtrl, double dCtrl, int id, auto& phys) -> double {
             const int c = std::clamp(int(std::lround(core)), 0, 11);
-            if (c == 10) return tickCoreAdd(prog, mCtrl, dCtrl, unisonCtrl, strikeCtrl, bright, breath, extPm);
+            if (c == 10) return tickCoreAdd(pAIdx >= 0 ? addB : addA, prog, mCtrl, dCtrl, unisonCtrl, strikeCtrl, bright, breath, extPm);
             if (c == 11) return tickCoreCube(mCtrl, dCtrl, unisonCtrl, strikeCtrl, extPm);
             if (id >= 0) return (phys && br.tick && (!br.done || !br.done(*phys))) ? double(br.tick(*phys)) * physGain(id) : 0.0;
             return double(voice.tick(-1.f, excF, hasExtE, pmF));
@@ -1021,12 +1084,16 @@ struct DdspExciter : Exciter {
             const double e = env.tick();
             if (e <= 0) return 0;
             const double sA = (cA == 10)
-                ? tickCoreAdd(program, inharmCtrl, brassCtrl, unisonCtrl, strikeCtrl, bright, breath, extPm)
+                ? tickCoreAdd(addA, program, inharmCtrl, brassCtrl, unisonCtrl, strikeCtrl, bright, breath, extPm)
                 : tickCoreCube(inharmCtrl, brassCtrl, unisonCtrl, strikeCtrl, extPm);
+            // A cube or additive bank lives outside the oscillator bank.
+            // In EXCITE, route it into the grain ring just like a PCM source.
+            if (cB == 4 && cMode == 1)
+                return double(voice.tick(-1.f, float(sA) + excF, true, pmF)) * e * level * drive;
             if (cB == cA && mFrac < 0.005f) return sA * e * level * drive;
             if (cB == 10 || cB == 11) {
                 const double sB = (cB == 10)
-                    ? tickCoreAdd(morphTarget, matterB, driveB, unisonCtrl, strikeCtrl, bright, breath, extPm)
+                    ? tickCoreAdd(addB, morphTarget, matterB, driveB, unisonCtrl, strikeCtrl, bright, breath, extPm)
                     : tickCoreCube(matterB, driveB, unisonCtrl, strikeCtrl, extPm);
                 return ((1.0 - mFrac) * sA + mFrac * sB) * e * level * drive;
             }
@@ -1042,12 +1109,12 @@ struct DdspExciter : Exciter {
         if (cB == 10 || cB == 11) {
             const double e = env.tick();
             if (e <= 0) return 0;
-            const double sB = (cB == 10)
-                ? tickCoreAdd(morphTarget, matterB, driveB, unisonCtrl, strikeCtrl, bright, breath, extPm)
+            const double sB = mFrac == 0 ? 0 : (cB == 10)
+                ? tickCoreAdd(addB, morphTarget, matterB, driveB, unisonCtrl, strikeCtrl, bright, breath, extPm)
                 : tickCoreCube(matterB, driveB, unisonCtrl, strikeCtrl, extPm);
             const double sA = (idA >= 0 && physA && br.tick && (!br.done || !br.done(*physA)))
                 ? double(br.tick(*physA)) * physGain(idA)
-                : double(voice.tick(-1.f, excF, hasExtE, pmF)) * drive;
+                : (idA >= 0 && physicalLeadOnly() ? 0.0 : double(voice.tick(-1.f, excF, hasExtE, pmF)) * drive);
             return ((1.0 - mFrac) * sA + mFrac * sB * drive) * e * level;
         }
         const bool voxA = (cA == 7);
@@ -1078,7 +1145,7 @@ struct DdspExciter : Exciter {
 
         if (idA >= 0 && idB >= 0) {
             const bool doneA = !physA || !br.done || br.done(*physA);
-            const bool doneB = !physB || !br.done || br.done(*physB);
+            const bool doneB = mFrac == 0 || !physB || !br.done || br.done(*physB);
             if (doneA && doneB && !hasExtE) return 0;
             const double sA = (!doneA && br.tick) ? double(br.tick(*physA)) * physGain(idA) : 0.0;
             const double sB = (!doneB && br.tick) ? double(br.tick(*physB)) * physGain(idB) : 0.0;
@@ -1115,8 +1182,8 @@ struct DdspExciter : Exciter {
     double sourceWork() const override { return 0; }
     int params(Param* p) override {
         int i = 0;
-        p[i++] = { "program", "", 0, 182, &program };
-        p[i++] = { "morphTarget", "", 0, 182, &morphTarget };
+        p[i++] = { "program", "", 0, 191, &program };
+        p[i++] = { "morphTarget", "", 0, 191, &morphTarget };
         p[i++] = { "morph", "", 0, 1, &morph };
         p[i++] = { "bright", "", 0, 1, &bright };
         p[i++] = { "breath", "", 0, 1, &breath };
@@ -1145,126 +1212,7 @@ struct DdspExciter : Exciter {
         p[i++] = { "sustain", "", 0, 1, &env.sustain };
         p[i++] = { "release", "s", 0.002, 30.0, &env.release };
         p[i++] = { "velSens", "", 0, 1, &velSens };
-        return i;
-    }
-};
-
-// ---------------------------------------------------------------- Shared PlayerNet Coarticulation Exciter
-// Uses ROLE_BRASS / ROLE_WIND / ROLE_BOW / ROLE_VOX 100 Hz int8 GRU to generate expressive
-// breath/lip/bow excitation effort into physical resonators (bore, tube, string, tract, plate) or bus.
-struct PlayerExciter : Exciter {
-    double sr = 48000, hz = 261.63, age = 0, ph = 0, drive = 1;
-    double role = 1, pressure = 0.85, embouchure = 0.5, vibrato = 0.2, level = 0.85;
-    double curPitch = 1, curBright = 0.5, curAir = 0.1, curAmp = 1;
-    int frameCount = 0, frameLen = 480;
-    bool held = false;
-    uint32_t rng = 0x13579BDFu;
-    Adsr env;
-    pnet::Runner runner;
-    double released = 0, lastHz = 0, interval = 0, rocking = 0;
-    bool joined = false;
-
-    const char* name() const override { return "player"; }
-    bool bowing() const { return std::lround(role) == pnet::ROLE_BOW; }
-    Domain domain() const override { return Domain::Mech; }
-    End end() const override { return End::Open; }
-    double Ydesign() const override { return 1.0; }
-    bool explicitEffort() const override { return true; }
-
-    void prepare(double s) override {
-        sr = s > 1000 ? s : 48000;
-        frameLen = std::max(64, int(std::lround(sr * 0.01)));
-        frameCount = 0; age = 0; ph = 0; held = false;
-        env.prepare(sr); runner.reset();
-        released = lastHz = interval = rocking = 0;
-        joined = false;
-        if (bowing()) rng = 0x13579BDFu;
-    }
-    void tune(double f) override { hz = std::clamp(f, 20.0, 6000.0); }
-    void stepControl() {
-        const int r = std::clamp(int(std::lround(role)), 0, 3);
-        const pnet::Model* m = pnet::registry().get(pnet::Role(r));
-        const float midiN = float(std::clamp((69.0 + 12.0 * s88m::log2(std::max(20.0, hz) / 440.0) - 24.0) / 72.0, 0.0, 1.0));
-        if (m && m->loaded && m->inDim >= 8 && m->outDim >= 6) {
-            float x[pnet::MAX_IN] = {};
-            // Same order and units as makeInstrumentPlayerSequences.
-            if (r == pnet::ROLE_BOW) {
-                x[0] = held;
-                x[1] = joined;
-                x[2] = float(interval);
-                x[3] = float(std::clamp((72 * midiN - 24) / 36, 0.f, 1.f));
-                x[4] = float(std::min(1., drive));
-                x[5] = float(std::min(1., pressure));
-                x[6] = float(std::min(1., age));
-                x[7] = float(std::min(1., released * 5));
-                runner.step(*m, x);
-                curAmp = std::clamp(double(runner.y[0]), 0., 1.);
-                curBright = std::clamp(.3 * runner.y[2] + .12 * runner.y[1], .05, .5);
-                curAir = std::clamp(double(runner.y[3]), 0., 1.);
-                curPitch = s88m::exp2(std::clamp(double(runner.y[4]), -.12, .12)
-                                      * s88m::exp(-age * 22) / 12);
-                rocking = std::clamp(double(runner.y[5]), 0., 1.);
-                return;
-            }
-            x[0] = midiN; x[1] = float(drive * pressure); x[2] = float(std::min(1.0, age / 1.0));
-            x[3] = held ? 1.f : 0.f; x[4] = float(embouchure); x[5] = float(vibrato);
-            x[6] = float(s88m::exp(-age * 18.0)); x[7] = float(pressure);
-            runner.step(*m, x);
-            curAmp = std::clamp(double(runner.y[0]), 0.1, 1.5);
-            curPitch = s88m::pow(2.0, double(runner.y[1]) / 12.0);
-            curBright = std::clamp(double(runner.y[2]), 0.05, 1.0);
-            curAir = std::clamp(double(runner.y[3]), 0.0, 0.6);
-        } else {
-            curAmp = 1.0; curPitch = 1.0; curBright = embouchure; curAir = 0.08;
-        }
-    }
-    void on(double d) override {
-        drive = std::clamp(d, 0.1, 1.5);
-        joined = bowing() && lastHz > 0 && (held || released < .03);
-        interval = joined ? std::clamp(s88m::log2(hz / lastHz), -.58, .58) : 0;
-        lastHz = hz;
-        released = age = 0;
-        frameCount = 0;
-        held = true;
-        if (!joined) { ph = 0; runner.reset(); }
-        env.on(); stepControl();
-    }
-    void off() override { held = false; env.off(); }
-    double effortNow() override {
-        const double e = env.tick();
-        if (!held) released += 1 / sr;
-        if (e <= 0) return 0;
-        if (++frameCount >= frameLen) { frameCount = 0; stepControl(); }
-        age += 1.0 / sr;
-        const double wave = s88m::sin(2.0 * PI * 5.2 * age) * vibrato;
-        const double vib = bowing() ? wave * .12 * rocking * std::clamp((age - .22) * 3, 0., 1.)
-                                    : wave * 0.2 * std::min(1.0, age * 2.5);
-        const double f = std::clamp(hz * curPitch * s88m::pow(2.0, vib / 12.0), 16.0, sr * 0.44);
-        const double dt = f / sr;
-        ph += dt; if (ph >= 1.0) ph -= 1.0;
-        // Blend rich asymmetric reed/lip pulse with sinusoidal fundamental + expressive breath noise
-        const double saw = 2.0 * ph - 1.0 - polyBlep(ph, dt);
-        const double sinv = s88m::sin(2.0 * PI * ph);
-        rng = rng * 1664525u + 1013904223u;
-        const double nz = double(int32_t(rng)) * (1.0 / 2147483648.0);
-        const double contact = bowing() ? (held && !joined ? .09 * std::max(0., 1 - 12 * age) : 0.) : 1.;
-        const double sig = (1.0 - curBright) * sinv + curBright * saw + contact * curAir * nz;
-        return sig * curAmp * e * level * drive * pressure;
-    }
-    double solve(const Drive&) override { return effortNow(); }
-    double energy() const override { return 0; }
-    double sourceWork() const override { return 0; }
-    int params(Param* p) override {
-        int i = 0;
-        p[i++] = { "role", "", 0, 3, &role };
-        p[i++] = { "pressure", "", 0.1, 2.0, &pressure };
-        p[i++] = { "embouchure", "", 0, 1, &embouchure };
-        p[i++] = { "vibrato", "", 0, 1, &vibrato };
-        p[i++] = { "level", "", 0, 4, &level };
-        p[i++] = { "attack", "s", 0.001, 3.0, &env.attack };
-        p[i++] = { "decay", "s", 0.005, 5.0, &env.decay };
-        p[i++] = { "sustain", "", 0, 1, &env.sustain };
-        p[i++] = { "release", "s", 0.005, 5.0, &env.release };
+        p[i++] = { "variation", "", 0, 1, &variation };
         return i;
     }
 };

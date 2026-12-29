@@ -14,6 +14,7 @@ A small edit touches several parts of Stellate. Trace one command from the page 
 - [Build a part in isolation](../BUILDERS.md)
 - [Follow a command through undo and replay](../GRAPH.md)
 - [Choose how to present a studio](../SHELLS.md)
+- [Follow one edit across views](../ONE-SONG.md)
 - [Find the arrangement and mixer](../DAW.md)
 - [Navigate the workstation](../SURFACE.md)
 - [Use the engine from your own program](../STUDIO_HOSTS.md)
@@ -39,7 +40,9 @@ A song stores instructions for a performance. Follow the data from notes and pat
 
 Choose what should stay recognizable when a song changes. A different instrument can leave a phrase intact. A different meter can move every accent.
 
+- [Build a grid of musical transformations](../TRANSFORMS.md)
 - [Play a score in the workstation](../SCORE-PLAYER.md)
+- [Find the edition and license for a score](../SCORE-CREDITS.md)
 - [Choose the players and the form](../GENRES.md)
 - [Read a genre definition](../GENRE-READING.md)
 - [Decide what a genre describes](../GENRE-MODEL.md)
@@ -47,6 +50,7 @@ Choose what should stay recognizable when a song changes. A different instrument
 - [Compare a minuet with its jazz variation](../GENRE-SLIDER-CASE.md)
 - [Work outside twelve equal divisions](../TUNING-OCTAVES.md)
 - [Find a sound by its stable name](../PRESET-LIBRARY.md)
+- [Map sample recordings with SFZ](../SFZ.md)
 - [Apply a mix as one edit](../CONSOLES.md)
 - [Balance a song and check the result](../SMART-MIX.md)
 - [Arrange scenes and listen to repeated passes](../SCENES-AND-LOSS.md)
@@ -142,6 +146,7 @@ Place a player, a microphone and a listener. Moving any one of the three can cha
 
 A picture can follow a performance or become a control. Start with a static frame, change one parameter and then decide how to drive it over time.
 
+- [Follow a picture through the song](../VIDEO.md)
 - [Make pictures with the video synth](../VIDEO-SYNTH.md)
 - [Combine glitches and wipes](../GLITCH.md)
 - [Build a film from a study](../video-studies/WORKSHOP.md)
@@ -154,7 +159,7 @@ Start with the action a person needs to take. Give it a name and a keyboard path
 - [Review an instrument or effect](../PLUGIN-STANDARD.md)
 - [Use Stellate without sight](../ACCESSIBLE.md)
 - [Lay out a control](../GRID.md)
-- [Map controls to Ableton Move](../CONTROLS.md)
+- [Map a hardware controller](../CONTROLS.md)
 - [Choose a display](../DISPLAYS.md)
 - [Draw a view](../DRAWING.md)
 - [Choose an icon with a familiar meaning](../icons/METAPHORS.md)
@@ -213,6 +218,8 @@ These findings belong to the recordings, builds and listeners named in each stud
 - [Trace recordings to their sources](../STUDY-SOURCES.md)
 - [Read the physical modeling report](../MODELING_REPORT.md)
 - [Review General MIDI model coverage](../GM-MODELS.md)
+- [See where networks run](../NETWORKS.md)
+- [See where each sound comes from](../SOUND-SOURCES.md)
 - [Compare the voice with recorded singers](../VOICE-MEASURED.md)
 - [Measure a pop vocal style](../VOICE-POP.md)
 - [Test a listener model against songs](../GOOD-SONG.md)

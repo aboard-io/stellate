@@ -227,7 +227,6 @@
           "osc.fm",
           "osc.noise",
           "osc.supersaw",
-          "player",
           "plectrum",
           "rattle",
           "reed",
@@ -1640,7 +1639,7 @@
         "jet",
         "lips",
         "model",
-        "neural9",
+        "nest_patch",
         "openstrings",
         "reed",
         "string",
@@ -2681,6 +2680,14 @@
         "transform_pattern_notes"
       ]
     },
+    "transforms": {
+      "uses": [],
+      "exports": [
+        "tile",
+        "transform_grid",
+        "wire"
+      ]
+    },
     "tune": {
       "uses": [],
       "exports": [
@@ -2711,6 +2718,7 @@
         "_ugm_profile",
         "acoustic_drum_presets",
         "drum_circuit_presets",
+        "neural9_chip",
         "neural9_core_voices",
         "neural9_cores",
         "neural9_drum_kit_defaults",
@@ -2719,11 +2727,8 @@
         "neural9_sound_presets",
         "physical_model_presets",
         "physical_program",
-        "universal_gm_chip",
-        "universal_gm_continuum",
         "universal_gm_entry",
         "universal_gm_families",
-        "universal_gm_instrument",
         "universal_gm_names"
       ]
     },
@@ -3181,6 +3186,11 @@
       "x",
       "y",
       "turn"
+    ],
+    "builder.transform": [
+      "program",
+      "preset",
+      "track"
     ],
     "builder.use": [
       "value",
@@ -6850,6 +6860,8 @@
       "note",
       "notes",
       "bar",
+      "heard",
+      "unit",
       "pitch",
       "up",
       "step",
@@ -6872,6 +6884,7 @@
       "staff"
     ],
     "notation.note.put": [
+      "heard",
       "track",
       "bar",
       "step",
@@ -6904,6 +6917,7 @@
     ],
     "notation.vary": [
       "kind",
+      "heard",
       "track",
       "tracks",
       "fromBar",
@@ -8745,6 +8759,11 @@
       "instead",
       "track"
     ],
+    "room.transform": [
+      "slot",
+      "program",
+      "preset"
+    ],
     "room.turn": [
       "slot",
       "value",
@@ -8798,8 +8817,36 @@
     ],
     "sample.loopFind": [],
     "sample.loopNext": [],
+    "sample.map": [
+      "track",
+      "map",
+      "name"
+    ],
     "sample.play": [],
+    "sample.region": [
+      "track",
+      "i",
+      "values"
+    ],
+    "sample.regionFind": [
+      "track",
+      "i"
+    ],
+    "sample.regionLoop": [
+      "track",
+      "i",
+      "start",
+      "end",
+      "fade",
+      "mode"
+    ],
     "sample.resample": [],
+    "sample.sfz": [
+      "track",
+      "keys",
+      "velocities",
+      "render"
+    ],
     "sample.toKeys": [],
     "sample.toKit": [],
     "sample.use": [
@@ -9081,6 +9128,10 @@
     "section.select": [
       "section",
       "show"
+    ],
+    "section.split": [
+      "section",
+      "at"
     ],
     "section.transition": [
       "section",
@@ -9641,7 +9692,8 @@
     "sticky.change": [
       "track",
       "i",
-      "id"
+      "id",
+      "program"
     ],
     "sticky.move": [
       "track",
@@ -9653,7 +9705,8 @@
       "id",
       "bar",
       "beats",
-      "amount"
+      "amount",
+      "program"
     ],
     "sticky.remove": [
       "track",
@@ -10334,6 +10387,95 @@
     ],
     "track.wordsFrom": [
       "value"
+    ],
+    "transform.apply": [
+      "id",
+      "preset",
+      "program",
+      "spl",
+      "track",
+      "pattern",
+      "fromBar",
+      "toBar",
+      "notes",
+      "live",
+      "separateVoices",
+      "seed"
+    ],
+    "transform.branch": [
+      "id",
+      "r",
+      "c",
+      "on"
+    ],
+    "transform.check": [
+      "id",
+      "preset",
+      "program",
+      "track",
+      "pattern",
+      "fromBar",
+      "toBar"
+    ],
+    "transform.join": [
+      "id",
+      "r",
+      "c",
+      "on"
+    ],
+    "transform.make": [
+      "name",
+      "preset",
+      "rows",
+      "cols"
+    ],
+    "transform.open": [
+      "id",
+      "preset",
+      "spl"
+    ],
+    "transform.save": [
+      "name",
+      "id",
+      "program"
+    ],
+    "transform.tile.add": [
+      "id",
+      "r",
+      "c",
+      "tile",
+      "params",
+      "down",
+      "up"
+    ],
+    "transform.tile.move": [
+      "id",
+      "r",
+      "c",
+      "toR",
+      "toC"
+    ],
+    "transform.tile.remove": [
+      "id",
+      "r",
+      "c"
+    ],
+    "transform.tile.set": [
+      "id",
+      "r",
+      "c",
+      "key",
+      "value",
+      "params",
+      "bypass",
+      "mute",
+      "down",
+      "up"
+    ],
+    "transform.writeOut": [
+      "track",
+      "pattern",
+      "id"
     ],
     "transport.fill": [
       "on"
@@ -11585,7 +11727,7 @@
       "value"
     ]
   },
-  "iconsCount": 358,
+  "iconsCount": 404,
   "studioIcons": [
     "studioAcid",
     "studioCabinet",

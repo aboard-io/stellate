@@ -15,6 +15,19 @@ export async function worklet({ engine, pieces, options = {}, rate = 48000 }) {
     said, out, p,
     tell: (m, t) => p.port.onmessage({ data: structuredClone(m, { transfer: t || [] }) }),
     ask(m, t) { return new Promise(ok => { waits.set(++id, ok); this.tell({ ...m, id }, t); }); },
-    turn(blocks, wall) { let on = true; for (let k = 0; k < blocks && on; ++k) { if (wall != null) scope.wall = wall; on = p.process([], [out[0]]); scope.currentFrame += 128; scope.currentTime = scope.currentFrame / rate; } return on; },
+    turn(blocks, wall) {
+      let on = true;
+      for (let k = 0; k < blocks && on; ++k) {
+        if (wall != null) scope.wall = wall;
+        const first = said.length;
+        on = p.process([], [out[0]]);
+        // Guests echo a turn between blocks. Live tests drive the reply themselves.
+        if (!options.turns) for (let i = first; i < said.length; ++i)
+          if (said[i].type === 'turn') this.tell(said[i]);
+        scope.currentFrame += 128;
+        scope.currentTime = scope.currentFrame / rate;
+      }
+      return on;
+    },
   };
 }

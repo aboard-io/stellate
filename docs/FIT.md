@@ -483,7 +483,7 @@ settings an instrument has on the page. So what it finds is an ordinary preset.
 | --- | --- |
 | `wasm/build_fit.sh` | builds `ui/s88fit.js` and `ui/s88fit.wasm` from `fit_core.cpp` and `fit_wasm.cpp`: 709 KB, 303 KB compressed. It is a file of its own, loaded when a search begins |
 | `ui/fit-notes.js` | cuts a recording into notes, finds each pitch, and says why a note cannot be used |
-| `ui/fit-guess.js`, `ui/fit-guess-net.js` | which instrument the notes are most like, and how likely; the weights, 13 KB, written by `tools/fit/guess.mjs` |
+| `ui/fit-guess.js`, `ui/fit-references.js` | factory and study profiles, measured by `tools/fit/guess.mjs` |
 | `ui/fit-job.js` | the job for one instrument: which settings move and how far, the weights, the preset at the end |
 | `ui/fit-worker.js`, `ui/fit-search.js` | workers that score candidates, and the search shared out among them. No shared memory, so no special headers. One fewer than half the processors, at most eight |
 | `ui/os/app/model-from.js` | what is known and the `model.*` commands |
@@ -523,31 +523,17 @@ harmonics differ from key to key in a way that one setting for all keys cannot f
 back gains what was thrown away before (six notes, 2400 tries: 5.6 dB to 4.2 where nothing was kept). With another note held back it
 still gains nothing. One note is a thin judge.
 
-**The guess** is a network of one hidden layer that hears each note as 88 numbers: how it begins in four parts of the spectrum, how it
-and its partials die away, third octaves, harmonics, stretch, what is between the harmonics, how the pitch and loudness waver, and the
-key. The notes vote. Rendering the library beside the recording and taking the nearest failed for a plain reason: a model is further
-from a real instrument of its own kind than two kinds of model are from each other. The network learns what real ones share instead,
-each note also heard in made-up rooms, by other microphones, cut short or without its beginning; the models themselves are half of
-what it learns, and all there is for fourteen instruments with no recording there.
+**The guess** compares a performance to each factory instrument and to individual study collections. Each source has three register averages. Between them the picker interpolates by pitch. Outside them it adds a distance penalty. It scores 83 measurements in groups, caps individual errors at 2.2 standard deviations and compares the shapes of the envelope, third-octave spectrum and harmonics. Pitch and vibrato measurements stay out of that sum. The lowest mean distance across sources gives the instrument's score. The room offers up to four models in playable range.
 
-    STELLATE_REF=... node tools/fit/guess.mjs hear      # measure the recordings (ten minutes on three processes: hear 0 3, 1 3, 2 3)
-    node tools/fit/guess.mjs cross --table              # each library guessed by a network that never heard it: choose by this
-    node tools/fit/guess.mjs learn                      # write the weights
-    node tools/fit/guess.mjs judge --table              # another maker's library, never learned from
+The page starts a fit for a clear match or an explicit choice. A clear match needs at least three distinct pitches. At least three quarters of those pitches must favor the same instrument by a majority of takes per pitch. Its mean distance must be at most 72 and at least 15% below the runner-up in the full catalog. The 80% label describes the precision sought for this group.
 
-| Four notes a trial, means over the instruments | First | Among four | Right family |
-| --- | --- | --- | --- |
-| Before (render and compare), 114 trials of `judge`, 9 s on one thread | 33 % | 54 % | 61 % |
-| Now, the same 114, 0.03 s a note | 67 % | 91 % | 89 % |
-| Now, all 684 trials of `judge`, 48 instruments | 63 % | 88 % | 89 % |
-| Now, `cross`, 804 trials, 24 instruments with two libraries or more | 72 % | 90 % | 95 % |
+We used 684 Mac library trials to tune thresholds. The first suggestion was right 425 times and the first four included the instrument 603 times. Applying the room's range filter gave 410 and 567 hits. The former full-catalog rule picked 125 times and was right 121 times. On 106 previously unseen FluidR3 GM dry and EQ trials it got only 6/9 (66.7%), below four in five. It twice mistook tuba for contrabassoon.
 
-Said to be 70 % likely or more on `judge`, it was right 85 % of the time; under that, 41 %, and there the page asks, with four to
-press. `judge` was looked at three times while this was made. Its mistakes prompted two of the changes, though `cross` chose every number, so
-take it as a little kind.
-Still wrong on `judge`: the alto saxophone (a harmonium), the shakuhachi, pan pipes and English horn (never among the four), and
-sisters: trumpet and horn as trombone, oud as nylon guitar, a grand as an upright. More libraries would help the winds most: nearly
-all have one.
+The stricter pitch vote keeps the shortlist and gives 94/98 automatic choices on the Mac trials, 6/7 on FluidR3 and 7/7 on the other 80 dry and EQ sample trials. The remaining GM error was koto as electric guitar. All are now development results. The small number of automatic choices limits what we can infer about new recordings. Banjo appeared in the first four only once in twelve Mac trials.
+
+[Study sources and licenses](../tools/fit/guess-sources.json) map the curves to local editions and [credits](../ui/CREDITS.txt). The generator checks the local licenses for jRhodes3d, MTG Solo Saxophones and D. Smolken against the audited copies.
+
+Run `node tools/fit/guess.mjs` with the fitter built, ffmpeg available and `STELLATE_REF` pointing to the study collection (default `../stellate-ref`). It measures twelve pitches at three velocities per model and up to 24 notes per study source in [the study list](../tools/fit/guess-study.mjs). Only sources with at least eight usable study notes contribute a profile. The generated file stores one key and 83 four-bit values per register.
 
 **What it cannot do.** Drums, voices and chords. A long room in the recording is copied by nothing here.
 

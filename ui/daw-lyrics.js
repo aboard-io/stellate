@@ -178,7 +178,7 @@ function language() {
 }
 
 const lyrics = () => ({
-  id: 'lyrics' + t, first: 1, name: msg('voice-lyrics'), icon: window.S88SynthIcons.of(tr).id, cls: 'lyr', actsW: 270,
+  id: 'lyrics' + t, first: 1, name: msg('voice-lyrics'), icon: window.S88SynthIcons.of(tr).id, cls: 'lyr', actsW: 296,
   acts: [language(), !whole.has(t) && button('vocal.whole', msg('voice-whole-lyric'), () => { whole.add(t); g.paint(); requestAnimationFrame(() => document.querySelector('[data-k="vocal.lyric"]')?.focus()); })],
   sections: [{ w: [4, 5, 6], fits: true, body: () => h('div', { class: 'ly' }, whoSings(), whole.has(t) ? verses() : sheet()) }],
 });

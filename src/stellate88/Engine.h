@@ -402,11 +402,12 @@ public:
     void setAudioWorkgroupSync(WorkgroupSyncFn fn, void* ctx) { graph.setAudioWorkgroupSync(fn, ctx); }
     void notifyAudioWorkgroupChanged() { graph.notifyAudioWorkgroupChanged(); }
     size_t feedUmp(const uint32_t* words, size_t wordCount);
-    bool parallelTracks() const { return parallelOn.load(std::memory_order_relaxed); }
+    bool parallelTracks() const { return parallelOn.load(std::memory_order_acquire); }
     int parallelWorkerCount() const { return graph.workerCount(); }
     // ---- Hosted external plugin slots (CLAP/AU/VST3 + Auto-Freeze stem fallback)
     void setExternalInsertSlot(int t, int k, std::shared_ptr<ExternalHostSlot> slot);
     void setExternalInstrumentSlot(int t, std::shared_ptr<ExternalHostSlot> slot);
+    // Owning accessors for the control thread only.
     std::shared_ptr<ExternalHostSlot> externalInsertSlot(int t, int k) const;
     std::shared_ptr<ExternalHostSlot> externalInstrumentSlot(int t) const;
 
@@ -483,6 +484,10 @@ public:
     // the follow: track.midiPort, midiOutCh, midiLocal), and the clock. The block process() last made, its offsets in
     // that block's frames, in order. Ports 1..4 (A..D): the browser sends each to a device, the plugin all to the host
     struct MidiOut { int offset = 0; uint8_t port = 0, n = 0; uint8_t b[3] = {}; };
+    // A plug-in can stream straight into a time-ordered host buffer, including
+    // bursts larger than the page's fixed-size packet. Borrowed during process().
+    struct MidiSink { virtual void event(const MidiOut&) = 0; };
+    void setMidiSink(MidiSink* sink) { midiSink = sink; }
     static constexpr int maxMidiOut = 1024;
     int midiOut(const MidiOut*& ev) const { ev = mout; return nMout; }
     std::atomic<int> clockOutMask { 0 }; // bit p-1: port p gets the MIDI clock (24 a beat), start, stop, continue, song position
@@ -570,6 +575,14 @@ public:
     void setRec(bool r) { rec = r; }
     void setFill(bool f) { fill = f; }
     const Snapshot* current() const { return cur; }
+    // In a worklet commands run between blocks. The newest snapshot may
+    // still be waiting for its first block or the next bar.
+    Song* betweenBlocks() {
+        if (!ONE_THREAD) return nullptr;
+        auto* s=pending.load();
+        if (!s) s=waiting?waiting:cur;
+        return s?&s->song:nullptr;
+    }
     TapBank& taps() { return tapBank; }
     const TapBank& taps() const { return tapBank; }
     RackLook& lamps() { return rackLook; } // (what a rack's lamps ask: RackLook.h)
@@ -743,6 +756,7 @@ private:
     ExprValues noteValues(const Voice& v) const; // (Expr.h) the same as a player reads them
     MpeState mpe;
     // ---- MIDI out (MidiOut.cpp)
+    MidiSink* midiSink = nullptr;
     MidiOut mout[maxMidiOut];
     int nMout = 0, outBase = 0, procDepth = 0, outLate = 0;  // (outBase: where a piece of a long block starts in the whole; outLate: the PDC's delay, the events out that much later, section 69)
     uint8_t outHeld[numTracks][128] = {};        // a note sent and not let go: its port (0: none), and its channel
@@ -1053,7 +1067,9 @@ private:
     };
     struct Rows { Row track[numTracks], group[numBuses], loop[numLoops], master, pad[numTracks][maxPads]; } rows;
     void seat(Song& S, bool atOnce);
-    std::shared_ptr<ExternalHostSlot> outsideOf(const InsertSlot& s) const;
+    ExternalHostSlot* outsideOf(const InsertSlot& s) const;
+    ExternalHostSlot* instrumentOf(int t) const;
+    void publishExternal(ExternalSlot& place, std::shared_ptr<ExternalHostSlot> slot);
     void seatRow(Row& row, int n, const std::function<std::pair<int, uint64_t>(int)>& what, bool atOnce, bool fade = false);
     template <class F> static void eachInsert(Song& S, F f); // every row of the song: its slots (Parts.cpp)
     void resetPads(int t) { Track& tr = cur->song.tracks[size_t(t)]; if (tr.mode == MODE_DRUMS) for (int g = 0; g <= int(tr.sounds.size()); ++g) for (Patch& p : tr.kitOf(g)) resetRow(p.strip.inserts); }
@@ -1182,8 +1198,11 @@ private:
     AudioGraph graph;
     std::atomic<bool> parallelOn { false };
     std::array<std::vector<std::unique_ptr<VoiceBlock>>, kMaxDagWorkers + 1> workerVblocks;
-    std::array<std::shared_ptr<ExternalHostSlot>, numTracks> extInstSlots {};
-    std::atomic<bool> extAny { false }; // (a slot was ever set: until then the audio thread does not look, as reading one takes a lock)
+    std::array<ExternalSlot, numTracks> extInstSlots {};
+    std::atomic<bool> extAny { false };
+    std::atomic<uint64_t> renderEpoch { 0 }; // odd while rendering
+    struct RetiredSlot { uint64_t epoch; std::shared_ptr<ExternalHostSlot> slot; };
+    std::vector<RetiredSlot> retiredSlots;
     int64_t extPlayFrame = 0;
     void workerBlocks();
     bool monitorMono = false;

@@ -2,42 +2,134 @@
   {
     "name": "Fuzzlab",
     "line": "Give the top of a bass note teeth and keep its weight.",
-    "front": [
-      { "name": "Drive", "value": 6, "unit": "dB", "lo": -12, "hi": 36, "at": 0.375 },
-      { "name": "Tone", "value": 0, "unit": "dB", "lo": -9, "hi": 9, "at": 0.5 },
-      { "name": "Bite", "value": 8, "unit": "%", "lo": -100, "hi": 100, "at": 0.54 },
-      { "name": "Touch", "value": 12, "unit": "%", "lo": -100, "hi": 100, "at": 0.56 },
-      { "name": "Mix", "value": 65, "unit": "%", "lo": 0, "hi": 100, "at": 0.65 }
-    ],
     "picture": {
       "kind": "transfer",
       "what is drawn": "Tape bends the input against a dashed diagonal, both axes from −1 to 1. Mark the knee and the bias. Put the harmonics of a test note beside it.",
       "handles": [
-        { "name": "Tape knee", "x": 0.71, "y": 0.28 },
-        { "name": "Bias", "x": 0.5, "y": 0.46 },
-        { "name": "Tone", "x": 0.86, "y": 0.5 }
+        {
+          "name": "Tape knee",
+          "x": 0.71,
+          "y": 0.28
+        },
+        {
+          "name": "Bias",
+          "x": 0.5,
+          "y": 0.46
+        },
+        {
+          "name": "Tone",
+          "x": 0.86,
+          "y": 0.5
+        }
       ]
     },
-    "parts": [
-      "Bend",
-      "Filter",
-      "Speaker",
-      "Wear",
-      "Punch",
-      "Under",
-      "Glue",
-      "Return"
-    ],
     "selected": {
       "name": "Tape",
       "settings": [
-        { "name": "Amount", "value": 0, "unit": "dB", "at": 0 },
-        { "name": "Lean", "value": 0, "unit": "%", "at": 0.5 },
-        { "name": "Drive weight", "value": 100, "unit": "%", "at": 1 },
-        { "name": "Blend", "value": 100, "unit": "%", "at": 1 },
-        { "name": "Level", "value": 0, "unit": "dB", "at": 0.5 }
+        {
+          "name": "Amount",
+          "value": 0,
+          "unit": "dB",
+          "at": 0
+        },
+        {
+          "name": "Lean",
+          "value": 0,
+          "unit": "%",
+          "at": 0.5
+        },
+        {
+          "name": "Drive weight",
+          "value": 100,
+          "unit": "%",
+          "at": 1
+        },
+        {
+          "name": "Blend",
+          "value": 100,
+          "unit": "%",
+          "at": 1
+        },
+        {
+          "name": "Level",
+          "value": 0,
+          "unit": "dB",
+          "at": 0.5
+        }
       ]
     },
+    "front": [
+      {
+        "name": "Drive",
+        "value": 6,
+        "unit": "dB",
+        "lo": -12,
+        "hi": 36,
+        "at": 0.375
+      },
+      {
+        "name": "Tone",
+        "value": 0,
+        "unit": "dB",
+        "lo": -9,
+        "hi": 9,
+        "at": 0.5
+      },
+      {
+        "name": "Bite",
+        "value": 8,
+        "unit": "%",
+        "lo": -100,
+        "hi": 100,
+        "at": 0.54
+      },
+      {
+        "name": "Touch",
+        "value": 12,
+        "unit": "%",
+        "lo": -100,
+        "hi": 100,
+        "at": 0.56
+      },
+      {
+        "name": "Mix",
+        "value": 65,
+        "unit": "%",
+        "lo": 0,
+        "hi": 100,
+        "at": 0.65
+      }
+    ],
+    "parts": [
+      "Soft",
+      "Tape",
+      "Tube",
+      "Diode",
+      "Hard",
+      "Fold",
+      "Half",
+      "Full",
+      "Poly",
+      "Steps",
+      "Noise",
+      "Glass",
+      "Fractal",
+      "Crusher",
+      "Starve",
+      "Twin",
+      "Amp",
+      "Oxide",
+      "Air",
+      "Growl",
+      "Circuit",
+      "Low",
+      "High",
+      "Speaker",
+      "Punch",
+      "Glue",
+      "Under",
+      "Wear"
+    ],
     "presets": [
       "Warm the take",
       "Mix polish",
@@ -50,43 +142,125 @@
   {
     "name": "Freqlab",
     "line": "Clear a cloudy note or make room only while the kick hits.",
-    "front": [
-      { "name": "Shift", "value": 0, "unit": "st", "lo": -12, "hi": 12, "at": 0.5 },
-      { "name": "Amount", "value": 100, "unit": "%", "lo": 0, "hi": 200, "at": 0.5 },
-      { "name": "Width", "value": 100, "unit": "%", "lo": 25, "hi": 200, "at": 0.42857 },
-      { "name": "Range", "value": 100, "unit": "%", "lo": 0, "hi": 200, "at": 0.5 },
-      { "name": "Mix", "value": 100, "unit": "%", "lo": 0, "hi": 100, "at": 1 }
-    ],
     "picture": {
       "kind": "spectrum",
       "what is drawn": "A bell dips 1.5 dB at 280 Hz. Plot 20 Hz to 20 kHz on a log axis and ±12 dB vertically. Draw its two shoulders over the input spectrum.",
       "handles": [
-        { "name": "Bell", "x": 0.382, "y": 0.5625 },
-        { "name": "Lower shoulder", "x": 0.301, "y": 0.5313 },
-        { "name": "Upper shoulder", "x": 0.463, "y": 0.5313 }
+        {
+          "name": "Bell",
+          "x": 0.382,
+          "y": 0.5625
+        },
+        {
+          "name": "Lower shoulder",
+          "x": 0.301,
+          "y": 0.5313
+        },
+        {
+          "name": "Upper shoulder",
+          "x": 0.463,
+          "y": 0.5313
+        }
       ]
     },
-    "parts": [
-      "Bell",
-      "Shelf",
-      "Cut",
-      "Notch",
-      "Tilt",
-      "Isolator",
-      "Predict",
-      "Smooth"
-    ],
     "selected": {
       "name": "Bell",
       "settings": [
-        { "name": "Frequency", "value": 280, "unit": "Hz", "at": 0.382 },
-        { "name": "Gain", "value": -1.5, "unit": "dB", "at": 0.4583 },
-        { "name": "Q", "value": 0.85, "unit": "", "at": 0.2544 },
-        { "name": "Range", "value": 0, "unit": "dB", "at": 0.5 },
-        { "name": "Threshold", "value": -24, "unit": "dB", "at": 0.6 },
-        { "name": "Channel", "value": "Stereo", "unit": "", "at": 0 }
+        {
+          "name": "Frequency",
+          "value": 280,
+          "unit": "Hz",
+          "at": 0.382
+        },
+        {
+          "name": "Gain",
+          "value": -1.5,
+          "unit": "dB",
+          "at": 0.4583
+        },
+        {
+          "name": "Q",
+          "value": 0.85,
+          "unit": "",
+          "at": 0.2544
+        },
+        {
+          "name": "Range",
+          "value": 0,
+          "unit": "dB",
+          "at": 0.5
+        },
+        {
+          "name": "Threshold",
+          "value": -24,
+          "unit": "dB",
+          "at": 0.6
+        },
+        {
+          "name": "Channel",
+          "value": "Stereo",
+          "unit": "",
+          "at": 0
+        }
       ]
     },
+    "front": [
+      {
+        "name": "Shift",
+        "value": 0,
+        "unit": "st",
+        "lo": -12,
+        "hi": 12,
+        "at": 0.5
+      },
+      {
+        "name": "Amount",
+        "value": 100,
+        "unit": "%",
+        "lo": 0,
+        "hi": 200,
+        "at": 0.5
+      },
+      {
+        "name": "Width",
+        "value": 100,
+        "unit": "%",
+        "lo": 25,
+        "hi": 200,
+        "at": 0.42857143000000003
+      },
+      {
+        "name": "Range",
+        "value": 100,
+        "unit": "%",
+        "lo": 0,
+        "hi": 200,
+        "at": 0.5
+      },
+      {
+        "name": "Mix",
+        "value": 100,
+        "unit": "%",
+        "lo": 0,
+        "hi": 100,
+        "at": 1
+      }
+    ],
+    "parts": [
+      "Bell",
+      "Lo shelf",
+      "Hi shelf",
+      "Lo 12",
+      "Lo 24",
+      "Lo 48",
+      "Hi 12",
+      "Hi 24",
+      "Hi 48",
+      "Notch",
+      "Tilt",
+      "Predict",
+      "Smooth"
+    ],
     "presets": [
       "Clear mud",
       "Soft air",
@@ -99,21 +273,99 @@
   {
     "name": "Filterlab",
     "line": "Play two sweeps with one hand.",
-    "front": [
-      { "name": "Cutoff", "value": 1800, "unit": "Hz", "lo": 20, "hi": 20000, "at": 0.65141 },
-      { "name": "Resonance", "value": 35, "unit": "%", "lo": 0, "hi": 100, "at": 0.35 },
-      { "name": "Drive", "value": 0, "unit": "dB", "lo": 0, "hi": 24, "at": 0 },
-      { "name": "Follow", "value": 0, "unit": "%", "lo": -100, "hi": 100, "at": 0.5 },
-      { "name": "Mix", "value": 100, "unit": "%", "lo": 0, "hi": 100, "at": 1 }
-    ],
     "picture": {
       "kind": "response",
       "what is drawn": "Show a low pass at 1.8 kHz and a high pass at 45 Hz in series. Draw the combined response in dB on a log frequency axis. Handles use resonance from 0 to 100%.",
       "handles": [
-        { "name": "A · Low", "x": 0.6514, "y": 0.65 },
-        { "name": "B · High", "x": 0.1174, "y": 0.9 }
+        {
+          "name": "A · Low",
+          "x": 0.6514,
+          "y": 0.65
+        },
+        {
+          "name": "B · High",
+          "x": 0.1174,
+          "y": 0.9
+        }
       ]
     },
+    "selected": {
+      "name": "A · Low",
+      "settings": [
+        {
+          "name": "Offset",
+          "value": 0,
+          "unit": "st",
+          "at": 0.5
+        },
+        {
+          "name": "Resonance offset",
+          "value": 0,
+          "unit": "%",
+          "at": 0.5
+        },
+        {
+          "name": "Slope",
+          "value": 12,
+          "unit": "dB/oct",
+          "at": 0
+        },
+        {
+          "name": "Blend",
+          "value": 100,
+          "unit": "%",
+          "at": 1
+        },
+        {
+          "name": "Level",
+          "value": 0,
+          "unit": "dB",
+          "at": 0.5
+        }
+      ]
+    },
+    "front": [
+      {
+        "name": "Cutoff",
+        "value": 1799.9979,
+        "unit": "Hz",
+        "lo": 20,
+        "hi": 20000,
+        "at": 0.651414
+      },
+      {
+        "name": "Resonance",
+        "value": 35,
+        "unit": "%",
+        "lo": 0,
+        "hi": 100,
+        "at": 0.35
+      },
+      {
+        "name": "Drive",
+        "value": 0,
+        "unit": "dB",
+        "lo": 0,
+        "hi": 24,
+        "at": 0
+      },
+      {
+        "name": "Follow",
+        "value": 0,
+        "unit": "%",
+        "lo": -100,
+        "hi": 100,
+        "at": 0.5
+      },
+      {
+        "name": "Mix",
+        "value": 100,
+        "unit": "%",
+        "lo": 0,
+        "hi": 100,
+        "at": 1
+      }
+    ],
     "parts": [
       "Low",
       "High",
@@ -126,30 +378,53 @@
       "Acid",
       "Diode",
       "Poles",
-      "Transistor",
       "OTA",
       "Scream",
       "Clip",
-      "Pair",
       "Chip",
-      "Logic",
-      "Fold ladder",
+      "Fold 24",
       "Vowel",
       "Throat",
-      "Fixed bank",
       "Pluck",
-      "Comb"
+      "Comb +",
+      "Comb −",
+      "Single",
+      "Low 24",
+      "High 24",
+      "Band 24",
+      "Twin",
+      "Multi",
+      "Light",
+      "Ring",
+      "Coupled",
+      "FM",
+      "Crushed",
+      "Bell",
+      "Tilt",
+      "Phase",
+      "Flange",
+      "Resonate",
+      "Steep",
+      "Ripple",
+      "Elliptic",
+      "Clean",
+      "Round",
+      "Poles IC",
+      "Basement",
+      "Tandem",
+      "Field",
+      "Trans.",
+      "State",
+      "Pair low",
+      "Pair hi",
+      "Logic",
+      "Silver",
+      "Wild",
+      "Inverter",
+      "Ladder B",
+      "State B",
+      "Bank"
     ],
-    "selected": {
-      "name": "A · Low",
-      "settings": [
-        { "name": "Offset", "value": 0, "unit": "st", "at": 0.5 },
-        { "name": "Resonance offset", "value": 0, "unit": "%", "at": 0.5 },
-        { "name": "Slope", "value": 12, "unit": "dB/oct", "at": 0 },
-        { "name": "Blend", "value": 100, "unit": "%", "at": 1 },
-        { "name": "Level", "value": 0, "unit": "dB", "at": 0.5 }
-      ]
-    },
     "presets": [
       "Open sweep",
       "Soft hands",
@@ -162,22 +437,104 @@
   {
     "name": "Limitlab",
     "line": "Let the start of a word through and tame its loudest vowel.",
-    "front": [
-      { "name": "Threshold", "value": -18, "unit": "dB", "lo": -60, "hi": 0, "at": 0.7 },
-      { "name": "Ratio", "value": 2, "unit": ":1", "lo": 1, "hi": 20, "at": 0.23138 },
-      { "name": "Attack", "value": 18, "unit": "ms", "lo": 0.1, "hi": 200, "at": 0.6832 },
-      { "name": "Release", "value": 140, "unit": "ms", "lo": 10, "hi": 2000, "at": 0.49809 },
-      { "name": "Mix", "value": 75, "unit": "%", "lo": 0, "hi": 100, "at": 0.75 }
-    ],
     "picture": {
       "kind": "loudness",
       "what is drawn": "Two bars of input and output from −60 to 0 dBFS with gain reduction hanging from the top. Beside them draw the soft knee at −18 dB and the 2 to 1 slope.",
       "handles": [
-        { "name": "Threshold", "x": 0.4, "y": 0.3 },
-        { "name": "Knee", "x": 0.7, "y": 0.3 },
-        { "name": "Ratio", "x": 0.9, "y": 0.2 }
+        {
+          "name": "Threshold",
+          "x": 0.4,
+          "y": 0.3
+        },
+        {
+          "name": "Knee",
+          "x": 0.7,
+          "y": 0.3
+        },
+        {
+          "name": "Ratio",
+          "x": 0.9,
+          "y": 0.2
+        }
       ]
     },
+    "selected": {
+      "name": "Compress",
+      "settings": [
+        {
+          "name": "Knee",
+          "value": 6,
+          "unit": "dB",
+          "at": 0.25
+        },
+        {
+          "name": "Makeup",
+          "value": 0,
+          "unit": "dB",
+          "at": 0.5
+        },
+        {
+          "name": "Key low cut",
+          "value": 80,
+          "unit": "Hz",
+          "at": 0.2007
+        },
+        {
+          "name": "Look ahead",
+          "value": 0,
+          "unit": "ms",
+          "at": 0
+        },
+        {
+          "name": "Link",
+          "value": 100,
+          "unit": "%",
+          "at": 1
+        }
+      ]
+    },
+    "front": [
+      {
+        "name": "Threshold",
+        "value": -18,
+        "unit": "dB",
+        "lo": -60,
+        "hi": 0,
+        "at": 0.7
+      },
+      {
+        "name": "Ratio",
+        "value": 2,
+        "unit": "×",
+        "lo": 1,
+        "hi": 16,
+        "at": 0.25
+      },
+      {
+        "name": "Attack",
+        "value": 18,
+        "unit": "ms",
+        "lo": 0,
+        "hi": 100,
+        "at": 0.18
+      },
+      {
+        "name": "Release",
+        "value": 140,
+        "unit": "ms",
+        "lo": 0,
+        "hi": 1000,
+        "at": 0.14
+      },
+      {
+        "name": "Mix",
+        "value": 75,
+        "unit": "%",
+        "lo": 0,
+        "hi": 100,
+        "at": 0.75
+      }
+    ],
     "parts": [
       "Gate",
       "Compress",
@@ -185,69 +542,124 @@
       "De-ess",
       "Duck",
       "Pump",
-      "Swell",
-      "Ceiling"
+      "Swell"
     ],
-    "selected": {
-      "name": "Compress",
-      "settings": [
-        { "name": "Knee", "value": 6, "unit": "dB", "at": 0.25 },
-        { "name": "Makeup", "value": 0, "unit": "dB", "at": 0.5 },
-        { "name": "Key low cut", "value": 80, "unit": "Hz", "at": 0.2007 },
-        { "name": "Look ahead", "value": 0, "unit": "ms", "at": 0 },
-        { "name": "Link", "value": 100, "unit": "%", "at": 1 }
-      ]
-    },
     "presets": [
       "Level a line",
-      "Catch peaks",
+      "Duck the bass",
       "Sibilance",
-      "Glue a bus",
-      "Leave the kick",
-      "More attack"
+      "Catch peaks",
+      "Three jobs",
+      "Parallel drum room"
     ]
   },
   {
     "name": "Delaylab",
     "line": "Place an answer between the words and move just its last repeat.",
-    "front": [
-      { "name": "Time", "value": 0.75, "unit": "beats", "lo": 0.0625, "hi": 4, "at": 0.59749 },
-      { "name": "Feedback", "value": 24, "unit": "%", "lo": 0, "hi": 95, "at": 0.25263 },
-      { "name": "Tone", "value": 5000, "unit": "Hz", "lo": 200, "hi": 20000, "at": 0.69897 },
-      { "name": "Duck", "value": 20, "unit": "%", "lo": 0, "hi": 100, "at": 0.2 },
-      { "name": "Mix", "value": 14, "unit": "%", "lo": 0, "hi": 100, "at": 0.14 }
-    ],
     "picture": {
       "kind": "taps",
       "what is drawn": "Four beats across. A centred tap at three quarters of a beat has equal stems above and below the line. Draw its fading echoes thinner, left up and right down.",
       "handles": [
-        { "name": "Tap 0", "x": 0.1875, "y": 0.1 },
-        { "name": "First return", "x": 0.375, "y": 0.404 }
+        {
+          "name": "Tap 0",
+          "x": 0.1875,
+          "y": 0.1
+        },
+        {
+          "name": "First return",
+          "x": 0.375,
+          "y": 0.404
+        }
       ]
     },
-    "parts": [
-      "Tap",
-      "Grain",
-      "Reverse",
-      "Filter",
-      "Tape",
-      "Bucket",
-      "Bounce",
-      "Shuffle",
-      "Diffuser",
-      "Duck"
-    ],
     "selected": {
       "name": "Tap 0",
       "settings": [
-        { "name": "Time factor", "value": 1, "unit": "×", "at": 0.5 },
-        { "name": "Level", "value": 80, "unit": "%", "at": 0.8 },
-        { "name": "Pan", "value": 0, "unit": "%", "at": 0.5 },
-        { "name": "Pitch", "value": 0, "unit": "st", "at": 0.5 },
-        { "name": "Tap", "value": "On", "unit": "", "at": 1 },
-        { "name": "Send", "value": 100, "unit": "%", "at": 1 }
+        {
+          "name": "Time factor",
+          "value": 1,
+          "unit": "×",
+          "at": 0.5
+        },
+        {
+          "name": "Level",
+          "value": 80,
+          "unit": "%",
+          "at": 0.8
+        },
+        {
+          "name": "Pan",
+          "value": 0,
+          "unit": "%",
+          "at": 0.5
+        },
+        {
+          "name": "Pitch",
+          "value": 0,
+          "unit": "st",
+          "at": 0.5
+        },
+        {
+          "name": "Tap",
+          "value": "On",
+          "unit": "",
+          "at": 1
+        },
+        {
+          "name": "Send",
+          "value": 100,
+          "unit": "%",
+          "at": 1
+        }
       ]
     },
+    "front": [
+      {
+        "name": "Time",
+        "value": 0.75,
+        "unit": "beats",
+        "lo": 0.0625,
+        "hi": 4,
+        "at": 0.59749375
+      },
+      {
+        "name": "Feedback",
+        "value": 24,
+        "unit": "%",
+        "lo": 0,
+        "hi": 95,
+        "at": 0.25263158
+      },
+      {
+        "name": "Tone",
+        "value": 4999.9999,
+        "unit": "Hz",
+        "lo": 200,
+        "hi": 20000,
+        "at": 0.6989700000000001
+      },
+      {
+        "name": "Duck",
+        "value": 20,
+        "unit": "%",
+        "lo": 0,
+        "hi": 100,
+        "at": 0.2
+      },
+      {
+        "name": "Mix",
+        "value": 14,
+        "unit": "%",
+        "lo": 0,
+        "hi": 100,
+        "at": 0.14
+      }
+    ],
+    "parts": [
+      "Grain",
+      "Reverse",
+      "On"
+    ],
     "presets": [
       "One answer",
       "Shared quarter",
@@ -260,46 +672,115 @@
   {
     "name": "Verblab",
     "line": "Put a voice close to the wall and let the high notes fade first.",
-    "front": [
-      { "name": "Decay", "value": 0.55, "unit": "s", "lo": 0.1, "hi": 20, "at": 0.32175 },
-      { "name": "Size", "value": 35, "unit": "%", "lo": 0, "hi": 100, "at": 0.35 },
-      { "name": "Pre-delay", "value": 12, "unit": "ms", "lo": 0, "hi": 200, "at": 0.06 },
-      { "name": "Tone", "value": 7000, "unit": "Hz", "lo": 200, "hi": 20000, "at": 0.77203 },
-      { "name": "Mix", "value": 12, "unit": "%", "lo": 0, "hi": 100, "at": 0.12 }
-    ],
     "picture": {
       "kind": "decay",
       "what is drawn": "First wall reflections and separate high and low decay traces. Time runs to one second, level from 0 to −72 dB. Mark the wait and the −60 dB points after it.",
       "handles": [
-        { "name": "Pre-delay", "x": 0.012, "y": 0.07 },
-        { "name": "Low decay", "x": 0.562, "y": 0.8333 },
-        { "name": "High decay", "x": 0.397, "y": 0.8333 }
+        {
+          "name": "Pre-delay",
+          "x": 0.012,
+          "y": 0.07
+        },
+        {
+          "name": "Low decay",
+          "x": 0.562,
+          "y": 0.8333
+        },
+        {
+          "name": "High decay",
+          "x": 0.397,
+          "y": 0.8333
+        }
       ]
     },
+    "selected": {
+      "name": "Room",
+      "settings": [
+        {
+          "name": "High decay",
+          "value": 70,
+          "unit": "%",
+          "at": 0.35
+        },
+        {
+          "name": "Low decay",
+          "value": 100,
+          "unit": "%",
+          "at": 0.5
+        },
+        {
+          "name": "Diffusion",
+          "value": 65,
+          "unit": "%",
+          "at": 0.65
+        },
+        {
+          "name": "Drift",
+          "value": 8,
+          "unit": "%",
+          "at": 0.08
+        },
+        {
+          "name": "Width",
+          "value": 90,
+          "unit": "%",
+          "at": 0.9
+        }
+      ]
+    },
+    "front": [
+      {
+        "name": "Decay",
+        "value": 0.55,
+        "unit": "s",
+        "lo": 0.1,
+        "hi": 20,
+        "at": 0.32175
+      },
+      {
+        "name": "Size",
+        "value": 35,
+        "unit": "%",
+        "lo": 0,
+        "hi": 100,
+        "at": 0.35
+      },
+      {
+        "name": "Pre-delay",
+        "value": 12,
+        "unit": "ms",
+        "lo": 0,
+        "hi": 200,
+        "at": 0.06
+      },
+      {
+        "name": "Tone",
+        "value": 6999.8703,
+        "unit": "Hz",
+        "lo": 200,
+        "hi": 20000,
+        "at": 0.77203
+      },
+      {
+        "name": "Mix",
+        "value": 12,
+        "unit": "%",
+        "lo": 0,
+        "hi": 100,
+        "at": 0.12
+      }
+    ],
     "parts": [
       "Early",
       "Diffuser",
-      "Room",
-      "Plate",
-      "Spring",
-      "Impulse",
       "Filter",
       "Pitch",
       "Gate",
       "Freeze",
       "Blur",
-      "Duck"
+      "Duck",
+      "Compress"
     ],
-    "selected": {
-      "name": "Room",
-      "settings": [
-        { "name": "High decay", "value": 70, "unit": "%", "at": 0.35 },
-        { "name": "Low decay", "value": 100, "unit": "%", "at": 0.5 },
-        { "name": "Diffusion", "value": 65, "unit": "%", "at": 0.65 },
-        { "name": "Drift", "value": 8, "unit": "%", "at": 0.08 },
-        { "name": "Width", "value": 90, "unit": "%", "at": 0.9 }
-      ]
-    },
     "presets": [
       "Small room",
       "Shared plate",
@@ -312,20 +793,94 @@
   {
     "name": "Modlab",
     "line": "Move the edges of a chord while the centre stands still.",
-    "front": [
-      { "name": "Rate", "value": 0.35, "unit": "Hz", "lo": 0.02, "hi": 20, "at": 0.41435 },
-      { "name": "Depth", "value": 30, "unit": "%", "lo": 0, "hi": 100, "at": 0.3 },
-      { "name": "Width", "value": 65, "unit": "%", "lo": 0, "hi": 100, "at": 0.65 },
-      { "name": "Phase", "value": 180, "unit": "°", "lo": 0, "hi": 360, "at": 0.5 },
-      { "name": "Mix", "value": 25, "unit": "%", "lo": 0, "hi": 100, "at": 0.25 }
-    ],
     "picture": {
       "kind": "motion",
       "what is drawn": "Each pair of points travels up to 1.5 ms either side of 10 ms on a 5 to 15 ms line. Phase shows the left response. Rotor shows both bearings and ears.",
       "handles": [
-        { "name": "Delay and travel", "x": 0.5, "y": 0.5 }
+        {
+          "name": "Delay and travel",
+          "x": 0.5,
+          "y": 0.5
+        }
       ]
     },
+    "selected": {
+      "name": "Chorus",
+      "settings": [
+        {
+          "name": "Delay",
+          "value": 10,
+          "unit": "ms",
+          "at": 0.2
+        },
+        {
+          "name": "Travel",
+          "value": 5,
+          "unit": "ms",
+          "at": 0.5
+        },
+        {
+          "name": "Voices",
+          "value": 2,
+          "unit": "",
+          "at": 0.3333
+        },
+        {
+          "name": "Feedback",
+          "value": 0,
+          "unit": "%",
+          "at": 0.5
+        },
+        {
+          "name": "Channel",
+          "value": "Side",
+          "unit": "",
+          "at": 1
+        }
+      ]
+    },
+    "front": [
+      {
+        "name": "Rate",
+        "value": 0.35,
+        "unit": "Hz",
+        "lo": 0.02,
+        "hi": 20,
+        "at": 0.414346016
+      },
+      {
+        "name": "Depth",
+        "value": 30,
+        "unit": "%",
+        "lo": 0,
+        "hi": 100,
+        "at": 0.3
+      },
+      {
+        "name": "Width",
+        "value": 65,
+        "unit": "%",
+        "lo": 0,
+        "hi": 100,
+        "at": 0.65
+      },
+      {
+        "name": "Phase",
+        "value": 180,
+        "unit": "°",
+        "lo": 0,
+        "hi": 360,
+        "at": 0.5
+      },
+      {
+        "name": "Mix",
+        "value": 25,
+        "unit": "%",
+        "lo": 0,
+        "hi": 100,
+        "at": 0.25
+      }
+    ],
     "parts": [
       "Chorus",
       "Double",
@@ -340,16 +895,6 @@
       "Orbit",
       "Filter"
     ],
-    "selected": {
-      "name": "Chorus",
-      "settings": [
-        { "name": "Delay", "value": 10, "unit": "ms", "at": 0.2 },
-        { "name": "Travel", "value": 5, "unit": "ms", "at": 0.5 },
-        { "name": "Voices", "value": 2, "unit": "", "at": 0.3333 },
-        { "name": "Feedback", "value": 0, "unit": "%", "at": 0.5 },
-        { "name": "Channel", "value": "Side", "unit": "", "at": 1 }
-      ]
-    },
     "presets": [
       "Side chorus",
       "High sides",
@@ -362,22 +907,98 @@
   {
     "name": "Pitchlab",
     "line": "Tune a held note and let the harmony keep the slide into it.",
-    "front": [
-      { "name": "Pitch", "value": 0, "unit": "st", "lo": -24, "hi": 24, "at": 0.5 },
-      { "name": "Strength", "value": 55, "unit": "%", "lo": 0, "hi": 100, "at": 0.55 },
-      { "name": "Speed", "value": 160, "unit": "ms", "lo": 5, "hi": 1000, "at": 0.65412 },
-      { "name": "Formant", "value": 0, "unit": "st", "lo": -12, "hi": 12, "at": 0.5 },
-      { "name": "Mix", "value": 100, "unit": "%", "lo": 0, "hi": 100, "at": 1 }
-    ],
     "picture": {
       "kind": "notes",
       "what is drawn": "Two bars against piano lines from C3 to C5. Grey sung pitch bends up to D4. Show the corrected line and the allowed notes of the song scale.",
       "handles": [
-        { "name": "D4", "x": 0.5, "y": 0.4167 },
-        { "name": "Approach", "x": 0.375, "y": 0.47 },
-        { "name": "Release", "x": 0.75, "y": 0.4167 }
+        {
+          "name": "D4",
+          "x": 0.5,
+          "y": 0.4167
+        },
+        {
+          "name": "Approach",
+          "x": 0.375,
+          "y": 0.47
+        },
+        {
+          "name": "Release",
+          "x": 0.75,
+          "y": 0.4167
+        }
       ]
     },
+    "selected": {
+      "name": "D4",
+      "settings": [
+        {
+          "name": "Correction",
+          "value": 0,
+          "unit": "ct",
+          "at": 0.5
+        },
+        {
+          "name": "Strength",
+          "value": 55,
+          "unit": "%",
+          "at": 0.55
+        },
+        {
+          "name": "Speed",
+          "value": 160,
+          "unit": "ms",
+          "at": 0.6541
+        },
+        {
+          "name": "Keep vibrato",
+          "value": 80,
+          "unit": "%",
+          "at": 0.8
+        }
+      ]
+    },
+    "front": [
+      {
+        "name": "Pitch",
+        "value": 0,
+        "unit": "st",
+        "lo": -24,
+        "hi": 24,
+        "at": 0.5
+      },
+      {
+        "name": "Strength",
+        "value": 55,
+        "unit": "%",
+        "lo": 0,
+        "hi": 100,
+        "at": 0.55
+      },
+      {
+        "name": "Speed",
+        "value": 159.9999,
+        "unit": "ms",
+        "lo": 5,
+        "hi": 1000,
+        "at": 0.65412
+      },
+      {
+        "name": "Formant",
+        "value": 0,
+        "unit": "st",
+        "lo": -12,
+        "hi": 12,
+        "at": 0.5
+      },
+      {
+        "name": "Mix",
+        "value": 100,
+        "unit": "%",
+        "lo": 0,
+        "hi": 100,
+        "at": 1
+      }
+    ],
     "parts": [
       "Tune",
       "Harmony",
@@ -389,15 +1010,6 @@
       "Morph",
       "Whisper"
     ],
-    "selected": {
-      "name": "D4",
-      "settings": [
-        { "name": "Correction", "value": 0, "unit": "ct", "at": 0.5 },
-        { "name": "Strength", "value": 55, "unit": "%", "at": 0.55 },
-        { "name": "Speed", "value": 160, "unit": "ms", "at": 0.6541 },
-        { "name": "Keep vibrato", "value": 80, "unit": "%", "at": 0.8 }
-      ]
-    },
     "presets": [
       "Gentle tune",
       "Double return",
@@ -410,22 +1022,110 @@
   {
     "name": "Beatlab",
     "line": "Catch the end of a bar and play it back in a different order.",
-    "front": [
-      { "name": "Grid", "value": 0.25, "unit": "beats", "lo": 0.0625, "hi": 1, "at": 0.5 },
-      { "name": "Length", "value": 0.25, "unit": "beats", "lo": 0.0625, "hi": 4, "at": 0.33333 },
-      { "name": "Chance", "value": 100, "unit": "%", "lo": 0, "hi": 100, "at": 1 },
-      { "name": "Fade", "value": 4, "unit": "ms", "lo": 0, "hi": 40, "at": 0.1 },
-      { "name": "Mix", "value": 60, "unit": "%", "lo": 0, "hi": 100, "at": 0.6 }
-    ],
     "picture": {
       "kind": "slices",
       "what is drawn": "One four-beat bar of waveform over sixteen equal cells. Outline the last sixteenth and draw its repeat on the play row. Leave Repeat now within reach.",
       "handles": [
-        { "name": "Slice 15 start", "x": 0.9375, "y": 0.24 },
-        { "name": "Slice 15 end", "x": 1, "y": 0.24 },
-        { "name": "Repeat", "x": 0.96875, "y": 0.81 }
+        {
+          "name": "Slice 15 start",
+          "x": 0.9375,
+          "y": 0.24
+        },
+        {
+          "name": "Slice 15 end",
+          "x": 1,
+          "y": 0.24
+        },
+        {
+          "name": "Repeat",
+          "x": 0.96875,
+          "y": 0.81
+        }
       ]
     },
+    "selected": {
+      "name": "Slice 15",
+      "settings": [
+        {
+          "name": "Source",
+          "value": 15,
+          "unit": "",
+          "at": 1
+        },
+        {
+          "name": "Pitch",
+          "value": 0,
+          "unit": "st",
+          "at": 0.5
+        },
+        {
+          "name": "Level",
+          "value": 100,
+          "unit": "%",
+          "at": 1
+        },
+        {
+          "name": "Gate",
+          "value": 100,
+          "unit": "%",
+          "at": 1
+        },
+        {
+          "name": "Tap",
+          "value": "On",
+          "unit": "",
+          "at": 1
+        },
+        {
+          "name": "Repeats",
+          "value": 1,
+          "unit": "",
+          "at": 0.125
+        }
+      ]
+    },
+    "front": [
+      {
+        "name": "Grid",
+        "value": 0.25,
+        "unit": "beats",
+        "lo": 0.0625,
+        "hi": 1,
+        "at": 0.5
+      },
+      {
+        "name": "Length",
+        "value": 0.25,
+        "unit": "beats",
+        "lo": 0.0625,
+        "hi": 4,
+        "at": 0.33333333000000004
+      },
+      {
+        "name": "Chance",
+        "value": 100,
+        "unit": "%",
+        "lo": 0,
+        "hi": 100,
+        "at": 1
+      },
+      {
+        "name": "Fade",
+        "value": 4,
+        "unit": "ms",
+        "lo": 0,
+        "hi": 40,
+        "at": 0.1
+      },
+      {
+        "name": "Mix",
+        "value": 60,
+        "unit": "%",
+        "lo": 0,
+        "hi": 100,
+        "at": 0.6
+      }
+    ],
     "parts": [
       "Slice",
       "Repeat",
@@ -440,17 +1140,6 @@
       "Echo throw",
       "Room throw"
     ],
-    "selected": {
-      "name": "Slice 15",
-      "settings": [
-        { "name": "Source", "value": 15, "unit": "", "at": 1 },
-        { "name": "Pitch", "value": 0, "unit": "st", "at": 0.5 },
-        { "name": "Level", "value": 100, "unit": "%", "at": 1 },
-        { "name": "Gate", "value": 100, "unit": "%", "at": 1 },
-        { "name": "Tap", "value": "On", "unit": "", "at": 1 },
-        { "name": "Repeats", "value": 1, "unit": "", "at": 0.125 }
-      ]
-    },
     "presets": [
       "Last sixteenth",
       "Break a bus",

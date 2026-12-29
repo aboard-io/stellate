@@ -10,7 +10,7 @@ import { loadStudioTemplate, verifyStudioTemplate, seatAcoustics } from './kits/
 const template = await loadStudioTemplate('string-quartet');
 if (!template) throw new Error('Template missing');
 const check = await verifyStudioTemplate(template);
-if (!check.ok) throw new Error(check.errors.join('\\n'));
+if (!check.ok) throw new Error(check.errors.join('\n'));
 
 const player = template.instruments[0];
 const seat = seatAcoustics(template.room, player.seat);

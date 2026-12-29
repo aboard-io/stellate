@@ -18,14 +18,14 @@ declare var currentTime: number;
 declare var currentFrame: number;
 /** ui/clockin.js: MIDI clock in (section 60) */
 interface S88ClockInState { valid: boolean; playing: boolean; bpm: number; pos: number }
-declare var S88ClockIn: { ClockIn: new () => { reset(): void; message(st: number, d1: number, d2: number, t: number): void; advance(t: number): S88ClockInState; state(t: number): { lock: boolean; bpm: number; playing: boolean; pos: number } }; WINDOW: number; LOST: number } | undefined;
+declare var S88ClockIn: { ClockIn: new () => { reset(): void; message(st: number, d1: number, d2: number, t: number): void; advance(t: number, out?: S88ClockInState): S88ClockInState; state(t: number): { lock: boolean; bpm: number; playing: boolean; pos: number } }; WINDOW: number; LOST: number } | undefined;
 
 /** a piece of a file: its number, the file, where in its data, how many bytes (0: all) */
 type PieceWanted = [id: number, file: string, at: number, bytes: number];
 /** the big files a piece at a time (wasm/post.js) */
 interface EnginePieces {
   list(kind: 'library' | 'tables' | 'card', json: string, bytes: number, name?: string): boolean;
-  need(): PieceWanted[]; put(id: number, bytes: Uint8Array | null): boolean; done(): boolean; lacked(): boolean;
+  need(includePending?: boolean): PieceWanted[]; put(id: number, bytes: Uint8Array | null): boolean; done(): boolean; lacked(): boolean;
 }
 
 /** emscripten's module for the engine (src/stellate88/WasmApi.cpp's exports) */

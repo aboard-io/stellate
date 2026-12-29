@@ -90,7 +90,7 @@ Table: The menu of a part
 | --- | --- |
 | **1 bar** to **16 bars** | Sets the length. |
 | **Rename…** | Changes the name. |
-| **Duplicate** | Puts in a copy after this one that you can change alone. |
+| **Duplicate** | Copies the part. The clips can change separately, but their notes stay shared until you choose **Make unique**. |
 | **Duplicate linked** | Puts the same part in again after this one. A change to one changes both. |
 | **Move earlier**, **Move later** | Move the part one place. |
 | **Edit chords…** | Opens the chords of the part in the editor under the song. |
@@ -117,7 +117,7 @@ To repeat a part with other notes:
 1. Open the menu of the part.
 2. Choose **Duplicate**.
    A copy appears after it. Both still play the same notes.
-3. Open the menu of the copy, choose **Rename** and type a name.
+3. Open the menu of the copy, choose **Rename…** and type a name.
 4. Click the block of the track under the name of the copy with the right button.
 5. Choose **Make unique**.
    The track now has notes of its own in this part, and the first part keeps the original.
@@ -172,7 +172,7 @@ The three dots at the head of the row choose how the tempo moves inside each bar
 
 ## Changing the tempo and the swing of the whole song
 
-Tap the number in the bar on each beat, or press **F8**. Two taps set the tempo.
+Tap the number in the bar on each beat, or press `F8`. Two taps set the tempo.
 Keep tapping to steady it. Miss a beat or pause to start again.
 One **Undo** takes back the run. A recording locked to the bars follows the change.
 
@@ -194,7 +194,7 @@ Table: The menu of the tempo
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
 | **Tempo** | 1 to 1000 beats per minute | 110 | Sets the speed of the song. |
-| **÷2**, **×2** | | | Make the song half or twice as fast. |
+| ÷2, **×2** | | | Make the song half or twice as fast. |
 | **Swing** | 50 to 75 | 50 | Sets how late every other sixteenth note is. At 50, all are even. |
 
 To enter a number, double-click **Tempo** and type it. Decimals work, such as 92.5.
@@ -205,7 +205,7 @@ At 1 beat a minute, a bar of four beats lasts four minutes. At 1000 it lasts a q
 
 An echo in time with the song can last about three seconds at most.
 At a slow tempo a longer one is halved until it fits, so it stays on the beat.
-The effect shows both lengths: **1/4 → 1/8** means that 1/4 is chosen and 1/8 is heard.
+The effect shows both lengths: 1/4 → 1/8 means that 1/4 is chosen and 1/8 is heard.
 The chopper, the cloud and the other effects that store sound follow the same rule.
 
 [`song.bpm`](ref/cmd-song.md#song-bpm) sets the tempo from a script.
@@ -225,7 +225,7 @@ Table: The lines of the feel
 | **Space** | Shortens the notes and adds rests. |
 | **Warmth** | Lowers the highest notes. |
 
-To make a song grow towards its end:
+To make a song grow toward its end:
 
 1. Click the name at the head of the row, and choose **Energy**.
 2. Click the row to add a point.

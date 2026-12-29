@@ -4,8 +4,8 @@
     "translation": "# البدء السريع"
   },
   "quickstart.1": {
-    "source": "Build a musical tool with Stellate. Start with three notes, then take them into a studio, an audio engine or a view of your own.",
-    "translation": "أنشئ أداة موسيقية باستخدام Stellate. ابدأ بثلاث نغمات، ثم انقلها إلى استوديو أو محرّك صوت أو واجهة تصمّمها بنفسك."
+    "source": "Start with a phrase. Write it on a staff, play it into a loop, or give it words and choose a singer. Each part of Stellate works on the same song.",
+    "translation": "ابدأ بجملة موسيقية. اكتبها على المدرج، أو سجّلها في حلقة، أو أضف إليها كلمات واختر من يغنيها. تعمل كل أدوات Stellate على الأغنية نفسها."
   },
   "import-a-kit.0": {
     "source": "## Import a kit",

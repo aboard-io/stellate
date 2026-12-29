@@ -209,6 +209,8 @@ function describe(o){
   if(d?.coreA===0&&d.program>=128&&d.program<=146)
     return d.program<=131?'PIANO':d.program<=137?'GUITAR':d.program<=142?'BRASS':'WIND';
   if(d?.coreA===0&&d.program>=159&&d.program<=182)return fittedFamily(d.program);
+  if(d?.coreA===0&&d.program>=183&&d.program<=191)
+    return ['PIANO','bell','bar','GUITAR','GUITAR','GUITAR','bowed','bell','head'][d.program-183];
   if(o.type==='STRUCK')return o.wave===4||o.wave>=16?'PIANO':o.wave<=5?'electric':[9,11,12,13].includes(o.wave)?'bell':'bar'; // (StruckKeys.h's order)
   if(o.type!=='BUILT')return families.has(o.type)?o.type:null;
   const driver=o.inst?.parts?.[0]?.kind;

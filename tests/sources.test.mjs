@@ -33,3 +33,17 @@ for (const use of [...installed.map(n => data.uses.find(u => u.id === 'pluck-' +
 }
 assert.ok(data.uses.find(u => u.id === 'pluck-sitar').sources.includes('sitar'));
 assert.ok(scan('tools/pluck/refs.py', "heard.library_load(path)", data.uses).length);
+const winds = new Set(['soprano-sax', 'alto-sax', 'tenor-sax', 'baritone-sax', 'oboe',
+  'english-horn', 'bassoon', 'contrabassoon', 'trumpet', 'trombone', 'french-horn',
+  'tuba', 'brass-section', 'muted-trumpet']);
+for (const row of data.uses.filter(r => winds.has(r.id) || winds.has(r.via))) {
+  assert.ok(row.sources.includes('cd'), row.id);
+  assert.equal(row.verdict, 'must be redone', row.id);
+  assert.equal(row.sources.includes('phil'), ['english-horn', 'bassoon', 'contrabassoon']
+    .includes(winds.has(row.id) ? row.id : row.via), row.id);
+}
+for (const id of ['gestures', 'wind-player']) {
+  const row = data.uses.find(r => r.id === id);
+  assert.equal(row.verdict, 'own terms');
+  assert.ok(row.sources.includes('phil'));
+}

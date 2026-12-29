@@ -19,7 +19,7 @@ import { resonator } from './instruments/resonator.mjs';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import presetLibrary from '../ui/library.js';
 import fitNotes from '../ui/fit-notes.js';
 const { named } = presetLibrary;
@@ -481,8 +481,9 @@ export function curve(spec) {
  */
 export async function render({ preset, key, vel = 100, dur = 2, tail = 0.5, breath = null, routes = [], ops = [], sr = 48000, patch: given = null }) {
   const require = createRequire(import.meta.url);
-  const S88Engine = require(join(root, 'ui/s88engine.js'));
-  const m = await S88Engine({ wasmBinary: readFileSync(join(root, 'ui/s88engine.wasm')), print() {}, printErr() {} });
+  const engine = resolve(process.env.S88_ENGINE_DIR || join(root, 'ui'), 's88engine');
+  const S88Engine = require(engine + '.js');
+  const m = await S88Engine({ wasmBinary: readFileSync(engine + '.wasm'), print() {}, printErr() {} });
   const block = 128;
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(sr, block);

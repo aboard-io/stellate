@@ -21,6 +21,7 @@ using namespace eng;
 // can a patch's voices run in lanes: the operator types whose samples never change their control (a sample ends,
 // a drum dies, a string is bowed with the dice, a choir sings), and a filter mode the lanes know
 bool groupable(const Patch& P) {
+    if (P.sampler) return false;
     if (P.source == PatchVoice::Source::Direct) return false;
     if (P.n9MatAny || P.body.on) return false; // sample feedback requires the scalar Neural9 matrix
     if (P.filter >= isd::FILTER_ACID || P.filter2 >= isd::FILTER_ACID) return false; // (ACID 24 and the library's types: the reference)

@@ -105,6 +105,8 @@
     "manual:test": "node tests/manual.test.mjs",
     "typecheck": "node tools/instructions.mjs && tsc -p tsconfig.json && tsc -p tsconfig.worklet.json && node tools/tsc_ui.mjs && node tools/names.mjs && node tools/cache_tags.mjs && node tools/os_packages.mjs --check",
     "kits:check": "tsc -p tsconfig.kits.json && node tools/kits.mjs --check",
+    "docs:generate": "node tools/handbook/generate.mjs",
+    "docs:check": "node tools/handbook/generate.mjs --check",
     "docs:build": "node tools/handbook/build.mjs",
     "docs:serve": "python3 -m http.server 4173 --directory build/handbook --bind 127.0.0.1",
     "docs:search": "node tools/handbook/query.mjs",

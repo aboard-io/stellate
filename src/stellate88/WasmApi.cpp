@@ -3,6 +3,7 @@
 // returns the result as JSON text. No JUCE, no threads: calls and audio run on the worklet's thread in turn.
 #include "SingerNet.h"
 #include "Studio.h"
+#include "SampleImport.h"
 #include "PlayerNet.h"
 #include <cstdint>
 #include <cstdlib>
@@ -48,7 +49,9 @@ S88_API void s88_init(double sampleRate, int block) {
     if (!studio) studio = std::make_unique<s88::Studio>();
     studio->prepare(sampleRate, maxBlock);
 #ifdef __EMSCRIPTEN__
-    studio->engine().live(inAudioWorklet() != 0);
+    const bool worklet = inAudioWorklet() != 0;
+    studio->engine().live(worklet);
+    if (worklet) studio->requestPieces(); // A first note can precede the sample bank listings.
 #endif
     outL.assign(size_t(maxBlock), 0.f);
     outR.assign(size_t(maxBlock), 0.f);
@@ -99,6 +102,22 @@ S88_API int s88_load_card(const char* name, const char* json, const uint8_t* byt
 S88_API const char* s88_call(const char* cmd, const char* argsJson) {
     if (!studio) { result = "null"; return result.c_str(); }
     bool ok = false;
+    result.clear();
+    result.shrink_to_fit(); // the previous answer can be megabytes
+    // JSON.stringify writes base64 verbatim. Borrow that field directly
+    // from the caller until return, parsing only the small trailing arguments.
+    if (cmd && argsJson && (!std::strcmp(cmd,"importWav") || !std::strcmp(cmd,"importPcm")) &&
+        argsJson[0]=='[' && argsJson[1]=='"') {
+        const char* begin=argsJson+2;
+        const char* end=std::strpbrk(begin, "\"\\");
+        if (end && *end=='"' && std::strlen(end)<4096) {
+            const auto tail=s88::Json::parse(std::string("[null")+(end+1),&ok);
+            studio->lacked=false;
+            result=std::to_string(ok && tail.isArray() ? s88::importEncoded(*studio,
+                {begin,size_t(end-begin)}, !std::strcmp(cmd,"importPcm"),tail) : -1);
+            return result.c_str();
+        }
+    }
     if (const size_t n = argsJson ? std::strlen(argsJson) : 0; n > 100000) { // (a song, or a sound in letters: read only if there is room for it)
         const s88::SongNeed need = s88::songNeed(argsJson, n);
         if (!studio->makeRoom(need.doc + std::max(need.doc + need.reading(), 2 * need.song), need.piece())) { // (as Studio::songFits: said once, for all of it)
@@ -136,17 +155,15 @@ S88_API const char* s88_call(const char* cmd, const char* argsJson) {
     bool handled = false;
     studio->lacked = false;
     const s88::Json r = studio->call(cmd != nullptr ? cmd : "", args, handled);
-    result.clear();
-    result.shrink_to_fit(); // (the answer before: megabytes, sometimes)
     result = handled ? r.dump() : "null";
     if (handled && !r.isNull() && result == "null") result = "{\"error\":\"" + s88::say({ "work", "an answer as long as that", "" }) + "\"}"; // (there was no room to write it)
     return result.c_str();
 }
 
 // Pieces of the big files (Pieces.h). What the song lacks and has not asked for, as JSON: [[id, file, at, bytes], ...], or ""
-S88_API const char* s88_need() {
+S88_API const char* s88_need(int includePending) {
     static std::string need;
-    need = studio ? studio->need() : "";
+    need = studio ? studio->need(includePending != 0) : "";
     return need.c_str();
 }
 // where a piece's bytes go (0: it is not wanted now); 0 bytes: it cannot come

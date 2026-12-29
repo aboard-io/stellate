@@ -14,6 +14,7 @@ const OF_TRACK = {
   lines: { name: () => msg('districts-movement'), color: '#e5d8f6', sign: 'M4 18C9 18 8 6 13 6s3 8 7 8' },
   // (beside the song: one LFO, one envelope or what else moves the sound. On the map they stand with the sound)
   mods: { name: () => msg('dock-mods'), color: '#d9ebf7', sign: 'M3 12c3-9 6-9 9 0s6 9 9 0' },
+  transforms: { name: () => msg('tx-title'), color: '#dde5fb', sign: 'M4 7h6l4 10h6M10 7l4 0' },
 };
 /** in the order that a track's row has them: what moves it is under its notes */
 const ROW = ['notes', 'lines', 'sound', 'effects'];
@@ -57,7 +58,7 @@ function tree(g, { groups = [], book = [], shelves = [] }) {
   const s = song(), leaf = (id, q, kind, name = q.name()) => ({ id, name, kind });
   const tracks = s.tracks.map((tr, t) => ({
     id: 't' + t, name: g.nice(tr.name), kind: 'track', color: g.color(t),
-    children: [...ROW.map(tab => leaf(editor(tab, t), OF_TRACK[tab], tab)), { ...leaf(editor('mods', t), OF_TRACK.mods, 'mods'), data: { door: true } }, leaf(`t${t}.strip`, OF_MIX.strip, 'strip')],
+    children: [...ROW.map(tab => leaf(editor(tab, t), OF_TRACK[tab], tab)), { ...leaf(editor('transforms', t), OF_TRACK.transforms, 'transforms'), data: { door: true } }, { ...leaf(editor('mods', t), OF_TRACK.mods, 'mods'), data: { door: true } }, leaf(`t${t}.strip`, OF_MIX.strip, 'strip')],
   }));
   const buses = s.buses.map((_, i) => leaf('bus' + i, OF_MIX.bus, 'bus', g.busName('bus' + i)));
   const over = [leaf('chords', OF_SONG.chords, 'chords'), ...Object.entries(ROWS).map(([id, q]) => leaf(id, q, id)),

@@ -112,6 +112,9 @@ struct Ctl {
     float pos = 0, posY = 0, posZ = 0; // the operator's X, Y and Z with what moves them, 0..1
     // the player's touch on this stroke (Touch.h), all of it nothing at PLAYER 0: dB by which each partial is its own; how much of
     // it is a split twin; how much the thing struck was still moving; the dice it is thrown with
+    bool sectionRate = false;  // let the horn section share a lower-rate bore
+    bool doubleCourse = false; // steel guitar with octave and unison courses
+    bool tunedBars = false;    // tune the pitch-bearing modes before hammer contact
     float loose = 0, pairs = 0, wet = 0; uint32_t dice = 1;
     float grip = 1;                    // normal load during a stroke
     float brisk = 0;                   // how short a marked stroke is, 0..1 (Performer.h)

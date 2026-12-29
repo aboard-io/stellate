@@ -26,7 +26,7 @@ Table: What leaves, where and as what
 
 To make a sound file of the song:
 
-1. Click the name of the song in the bar, and choose **Export**.
+1. Open the song menu at the left of the bar and choose **Export…**.
    The Export room opens.
 2. Leave **The song** on, and the other three tiles off.
 3. Drag over the parts that you want, or click **The whole song**.

@@ -15,8 +15,9 @@ const require = createRequire(import.meta.url);
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 
-const S88Engine = require(ui('s88engine.js'));
-const wasmBinary = readFileSync(ui('s88engine.wasm'));
+const engineFile = f => process.env.ENGINE ? join(process.env.ENGINE, f) : ui(f);
+const S88Engine = require(engineFile('s88engine.js'));
+const wasmBinary = readFileSync(engineFile('s88engine.wasm'));
 const libJson = readFileSync(ui('samples.json'), 'utf8');
 let libBytes;
 libBytes = readFileSync(ui('samples.wav'));
@@ -214,7 +215,13 @@ for (const clock of [true, false]) {
   bring();
   const out = [[new Float32Array(128), new Float32Array(128)]];
   let peak = 0;
-  for (let b = 0; b < Math.ceil(sr / 128); ++b) { p.process([[]], out); for (const v of out[0][0]) peak = Math.max(peak, Math.abs(v)); }
+  for (let b = 0; b < Math.ceil(sr / 128); ++b) {
+    const first = sent.length;
+    p.process([[]], out);
+    for (let i = first; i < sent.length; ++i)
+      if (sent[i].type === 'turn') p.port.onmessage({ data: sent[i] });
+    for (const v of out[0][0]) peak = Math.max(peak, Math.abs(v));
+  }
   const statuses = sent.filter(m => m.type === 'status');
   check(peak > 0.01 && statuses.length >= 25, `a second of the demo through it: peak ${peak.toFixed(3)}, ${statuses.length} statuses`);
   p.port.onmessage({ data: { type: 'call', id: 4, cmd: 'cpu', args: [] } });

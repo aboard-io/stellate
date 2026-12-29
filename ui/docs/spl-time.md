@@ -205,7 +205,7 @@ say song.tracks[0].patterns[0].notes[0].o
 12
 ```
 
-Positions between steps can also be written directly, as `s: 4.12`. Prefer `o` for feel and a fraction in `s` for rhythm. The note editor shows `o` as **TIMING**.
+Positions between steps can also be written directly, as `s: 4.12`. Prefer `o` for feel and a fraction in `s` for rhythm. The note editor shows `o` as **Timing**.
 
 ## Durations written as text
 

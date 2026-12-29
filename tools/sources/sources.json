@@ -36,7 +36,8 @@
     ],
     "note": "Multiple sessions. Piano 2001, classical guitar 2011, percussion 2013. Use dynamics for levels. Single-note cuts can be processed.",
     "bytes": 7507664185,
-    "files": 2538
+    "files": 2538,
+    "terms_read": true
   },
   {
     "id": "vcsl",
@@ -82,45 +83,50 @@
     ],
     "note": "Recording attribution according to the local family README. No external license verification.",
     "bytes": 4186255683,
-    "files": 3303
+    "files": 3303,
+    "terms_read": true
   },
   {
     "id": "vsco",
     "title": "VSCO 2 Community Edition",
-    "maker": "Versilian Studios",
-    "year": "unknown",
+    "maker": "Versilian Studios, Sam Gossner and Simon Dalzell",
+    "year": "2016",
     "page": "https://github.com/sgossner/VSCO-2-CE",
     "doi": "unknown",
     "license": "CC0 1.0",
-    "licenseAt": "keys/README.txt, strings/README.txt and flutes-reeds/README.txt",
+    "licenseAt": "keys/README.txt, strings/README.txt and flutes-reeds/README.txt, open-more/vsco2-more/files/LICENSE and Readme.txt",
     "verdict": "open",
     "folders": [
       "flutes-reeds/piccolo-vsco2",
       "keys/upright-vsco2-nr1",
       "keys/upright-vsco2-player",
-      "strings/doublebass-vsco2"
+      "strings/doublebass-vsco2",
+      "open-more/vsco2-more"
     ],
-    "note": "Recording attribution according to the local family README. No external license verification.",
-    "bytes": 577012136,
-    "files": 310
+    "note": "Readme.txt §2 “You are permitted to use these samples for ANY purpose.”",
+    "bytes": 935939332,
+    "files": 825,
+    "terms_read": true
   },
   {
     "id": "tiny",
     "title": "TinySOL",
-    "maker": "Ircam",
-    "year": "unknown",
+    "maker": "Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz",
+    "year": "2020",
     "page": "https://zenodo.org/records/3685367",
     "doi": "10.5281/zenodo.3685367",
     "license": "CC BY 4.0",
-    "licenseAt": "strings/README.txt and organs/README.txt, Zenodo record",
+    "licenseAt": "strings/README.txt and organs/README.txt, Zenodo record, open-more/tinysol-all/SOURCE.json",
     "verdict": "open",
     "folders": [
       "organs/accordion-tinysol",
-      "strings/tinysol"
+      "strings/tinysol",
+      "open-more/tinysol-all"
     ],
     "note": "See uses for the measured subset. Inventory covers local holdings.",
-    "bytes": 1177864008,
-    "files": 1882
+    "bytes": 1415765678,
+    "files": 2334,
+    "terms_read": true
   },
   {
     "id": "fluid",
@@ -240,7 +246,7 @@
   {
     "id": "mtg",
     "title": "Solo Saxophones",
-    "maker": "MTG",
+    "maker": "Music Technology Group (UPF), prepared by kinwie",
     "year": "unknown",
     "page": "https://github.com/sfzinstruments/MTG.SoloSax",
     "doi": "unknown",
@@ -253,7 +259,8 @@
     ],
     "note": "See uses for the measured subset. Inventory covers local holdings.",
     "bytes": 78084710,
-    "files": 493
+    "files": 493,
+    "terms_read": true
   },
   {
     "id": "egfx",
@@ -1829,15 +1836,16 @@
     "year": "unknown",
     "page": "https://philharmonia.co.uk/resources/sound-samples/",
     "doi": "unknown",
-    "license": "Own terms: use as you wish, also commercially; the samples may not be passed on as samples or as a sampler instrument",
+    "license": "Own terms — open to measure, not to redistribute",
     "licenseAt": "Philharmonia Sound Samples terms linked by docs/MODEL_KIT.md:76. Local summary only.",
-    "verdict": "open",
+    "verdict": "own terms",
     "folders": [
       "../../Library/Caches/Stellate/Philharmonia"
     ],
-    "note": "Allowed by the owner, 29 December 2026. We measure them; no recording is passed on.",
+    "note": "Owner approval, 29 December 2026. Commercial use allowed. Do not pass on recordings as samples or in a sampler instrument.",
     "bytes": 262179775,
-    "files": 20
+    "files": 20,
+    "terms_read": true
   },
   {
     "id": "red",
@@ -2397,6 +2405,78 @@
     "note": "Reference named only as far as the measurement notes permit.",
     "bytes": null,
     "files": 0
+  },
+  {
+    "id": "bricks",
+    "title": "ChoraleBricks: A Modular Multitrack Dataset for Wind Music Research",
+    "maker": "Stefan Balke, Axel Berndt, Meinard Müller",
+    "year": "2026",
+    "page": "https://zenodo.org/records/20849469",
+    "doi": "10.5281/zenodo.20849469",
+    "license": "CC BY 4.0",
+    "licenseAt": "Zenodo record and SOURCE.json",
+    "verdict": "open",
+    "folders": [
+      "open-more/choralebricks"
+    ],
+    "files": 120,
+    "bytes": 215226270,
+    "note": "Alignments and solo stems for repeated attacks, English horn and section timing.",
+    "terms_read": true
+  },
+  {
+    "id": "bear",
+    "title": "Bear Sax",
+    "maker": "Karoryfer Lecolds",
+    "year": "2017",
+    "page": "https://github.com/sfzinstruments/karoryfer.bear-sax",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "files/LICENSE and files/readme.txt",
+    "verdict": "open",
+    "folders": [
+      "open-sfz/sfzinstruments__karoryfer.bear-sax"
+    ],
+    "files": 502,
+    "bytes": 78721652,
+    "note": "Solo sustains and repeated short notes. No duo mapping.",
+    "terms_read": true
+  },
+  {
+    "id": "war",
+    "title": "War Tuba",
+    "maker": "Karoryfer Lecolds, Jakub Lewicki",
+    "year": "2017",
+    "page": "https://github.com/sfzinstruments/karoryfer.war-tuba",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "files/LICENSE and files/readme.txt",
+    "verdict": "open",
+    "folders": [
+      "open-sfz/sfzinstruments__karoryfer.war-tuba"
+    ],
+    "note": "Wind test only. Original condenser takes.",
+    "terms_read": true,
+    "files": 708,
+    "bytes": 66457984
+  },
+  {
+    "id": "were",
+    "title": "Weresax",
+    "maker": "Karoryfer Lecolds",
+    "year": "2018",
+    "page": "https://github.com/sfzinstruments/karoryfer.weresax",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "files/LICENSE and files/readme.txt",
+    "verdict": "open",
+    "folders": [
+      "open-sfz/sfzinstruments__karoryfer.weresax"
+    ],
+    "note": "Wind test only. Original condenser takes.",
+    "terms_read": true,
+    "files": 128,
+    "bytes": 101219432
   },
   {
     "id": "guitar-techs",

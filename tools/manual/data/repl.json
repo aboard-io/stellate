@@ -98,6 +98,7 @@
   "clip": "Changes one audio clip of the active track by its number: its level, pitch, place, tempo or way of stretching.",
   "export": "Saves the song, or some of its bars, as a sound file, stems or a MIDI file.",
   "song.export": "Exports the song from a script, with the words of `export` as text in `what`.",
-  "track.clip": "Changes an audio clip of the active track from a script, with the words of `clip` as text in `what`."
+  "track.clip": "Changes an audio clip of the active track from a script, with the words of `clip` as text in `what`.",
+  "lines": "Lists one-line songs. Give a name to try one."
  }
 }

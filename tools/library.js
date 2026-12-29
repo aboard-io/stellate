@@ -19,7 +19,7 @@ const MADE = { 'model': ['PHYS', 'PIANO', 'GUITAR', 'WIND', 'BRASS', 'STRUCK', '
   'FM': ['FM'], '6-op': ['FM6'], '4-op': ['FM4'], 'sung': ['VOICE'], 'spoken': ['VOICE'], 'built': ['BUILT'], 'synth': null };
 const TAGS = ('held short legato glide slide chord harmony arpeggio rhythm accent drone noise hammer mallet strike hit pick finger pluck slap mute palm-mute arco pizzicato '
   + 'tremolo staccato breath vowel aah ooh lyrics spoken swell fall rise scoop growl stab wide vibrato soft decay '
-  + 'analog cube fm physical sampled additive spectral formant chaos vector noise-made built sung neuron chip '
+  + 'analog cube fm physical sampled additive spectral formant chaos vector noise-made built sung neural chip '
   + 'bright dark slow fast long low high wide-range heavy mpe').split(' ');
 function nameFaults(kind, p) {
   const n = p.name, bad = [], [body, maker, more] = n.split(', ');
@@ -72,7 +72,7 @@ function tagsOf(kind, p, fact) {
   if (p.patch?.instrument) add(models[p.patch.instrument.id]?.type === 'BUILT' ? 'built' : 'physical');
   const ops = p.patch ? p.patch.ops || [] : p.op ? [p.op] : p.kit ? p.kit.flatMap(k => k.ops || []) : [];
   for (const o of ops) if (o && ENGINE[o.type]) add(ENGINE[o.type]);
-  if (kind === 'programs' || kind === 'models' || kind === 'recipes') add('neuron');
+  if (/^Neural\b/i.test(p.name)) add('neural');
   if (p.cat === 'Synth' && p.group === 'Chip' || p.group === 'Chip kit') add('chip');
   if (fact) {
     if (fact.bright > 2400) add('bright'); else if (fact.bright < 420) add('dark');
@@ -84,7 +84,12 @@ function tagsOf(kind, p, fact) {
 }
 /** @param {Record<string, any[]>} lists what the scripts make, by kind @param {any} T tree.spl's names, {tree, phrases, makers} @param {string[]} files the kinds kept in ui/presets */
 function build(lists, T, files) {
-  const facts = fs.existsSync(FACTS) ? JSON.parse(fs.readFileSync(FACTS, 'utf8')) : {}, items = [], idOf = (k, n) => k + ':' + slug(n);
+  const facts = fs.existsSync(FACTS) ? JSON.parse(fs.readFileSync(FACTS, 'utf8')) : {}, items = [], idOf = (k, n) => {
+    // Keep saved Library addresses when a display name changes.
+    if (k === 'ops' && n === 'Stemless mute trumpet') return 'ops:harmon-muted-trumpet';
+    if (k === 'drones' && n === 'Colored dust drone') return 'drones:coloured-dust-drone';
+    return k + ':' + slug(n);
+  };
   for (const [kind, list] of Object.entries(lists)) for (const p of list) {
     const fact = (facts[kind] || {})[p.name];
     const it = { id: idOf(kind, p.name), kind, name: p.name, family: p.cat, group: p.group, tags: tagsOf(kind, p, fact), about: p.about };

@@ -8,7 +8,7 @@
  "args": {},
  "commands": {
   "mix.flat": {
-   "about": "Puts every track back to a level of 80, in the centre, with no sends.",
+   "about": "Puts every track back to a level of 80, in the center, with no sends.",
    "example": "track.level track=1 value=100\ntrack.pan track=2 value=-30\nmix.flat",
    "see": [
     "mix.smart",
@@ -408,7 +408,7 @@
    ]
   },
   "mix.summing": {
-   "about": "Turns the console summing on or off: the tracks are added together as an old desk adds them, with a little colour.",
+   "about": "Turns the console summing on or off: the tracks are added together as an old desk adds them, with a little color.",
    "changes": "the field `mix.consoleOn`; used again, it turns it back",
    "example": "mix.summing\nsay song.mix.consoleOn",
    "see": [

@@ -45,7 +45,13 @@ const patches = jobs.filter(j => /^patches:/.test(j.id) && j.sort === 'note').fi
 const changes = {
   'softer by half': p => { p.level = (p.level ?? 100) * 0.5; },
   'its filter a little lower': p => { p.cut = Math.max(20, (p.cut ?? 127) - 8); },
-  'its layers let go a third slower': p => { for (const o of p.ops) if (o.env) o.env.r = Math.round(o.env.r * 1.35); },
+  'longer release or hold': (p, j) => {
+    // Native instruments own their decay. Delay key-up instead.
+    if (p.instrument) {
+      const note = j.song.tracks[0].patterns[0].notes[0];
+      note.l = Math.round(note.l * 1.35);
+    } else for (const o of p.ops) if (o.env) o.env.r = Math.round(o.env.r * 1.35);
+  },
   'five keys higher': (p, j) => { j.note += 5; j.song.tracks[0].patterns[0].notes[0].n += 5; },
   'five keys lower': (p, j) => { j.note -= 5; j.song.tracks[0].patterns[0].notes[0].n -= 5; }
 };
@@ -79,7 +85,7 @@ assert.deepEqual(Alike.words(at('plain'), at('plain')), []);
 
 // ---- a file somebody drops: the drum itself, as it is recorded, finds the one in the library
 for (const ref of ['STD SNARE', 'STD KICK', 'TRIANGLE', 'SEASHORE', 'POWER HAT', 'CONGA']) {
-  const s = kit.M.samples.find(x => (x.group || x.name) === ref), x = Float32Array.from(s.data);
+  const s = kit.M.samples.find(x => (x.group || x.name) === ref), x = await kit.M.sampleData(s);
   const list = Alike.nearest(Alike.point(Ear.measure(x, x, s.rate).print), { most: 5 });
   const id = Lib.items().find(i => i.kind === 'recordings' && i.ref === ref).id;
   assert(list.slice(0, 3).some(l => l.id === id || /^pad:/.test(l.id)) && Alike.between(Alike.point(Ear.measure(x, x, s.rate).print), Alike.of(id)) < 0.8, ref + ' finds ' + list.map(l => l.id));
@@ -103,7 +109,7 @@ assert(!Alike.nearest(Alike.of('patches:poly-synth'), { not: 'patches:poly-synth
 
 // ---- over the whole library
 const { numbers, ranks } = judge(Alike);
-// (4 times by chance while General MIDI was recordings, near its recorded twins; 3.9 now that it is models and a network)
+// General MIDI uses models and synths. Compare neighbors with chance.
 assert(numbers['note family'] > 3.5 * numbers['note chance'] && numbers['hit family'] > 7 * numbers['hit chance'], JSON.stringify(numbers));
 // (0.7 while General MIDI's were the same recordings as their namesakes)
 assert(part(ranks, 10) > 0.55, 'the same instrument in another library');

@@ -21,13 +21,41 @@ const freeze = x => {
   Object.freeze(x);
   for (const k in x) freeze(x[k]);
 };
+const regionLists = new WeakSet();
 /** SONG is the song now @param {Song} song */
 const put = song => {
+  // History holds the very same map as the document. Protect it in release
+  // builds too. Row edits replace a single row and share all the others.
+  for (const track of song.tracks) {
+    const rows=track.patch?.sampler?.regions;
+    if (Array.isArray(rows) && !regionLists.has(rows)) {
+      for (const r of rows) freeze(r);
+      Object.freeze(rows);
+      regionLists.add(rows);
+    }
+  }
   if (/** @type {any} */ (window).S88_FROZEN) freeze(song);
   M.song = known = song;
 };
-/** ops as they are kept, and as they go into the song: whoever made them may go on writing in what they gave @type {(ops: Op[]) => Op[]} */
-const kept = ops => ops.map(op => O.clone(op));
+// A patch edit can pass back the document's own immutable list. Only lists
+// already admitted here can be shared. Clone all caller-owned input.
+/** @param {any} value @returns {any} */
+function copyValue(value) {
+  if (regionLists.has(value)) return value;
+  if (regionLists.has(value?.regions))
+    return {...O.clone({...value,regions:undefined}),regions:value.regions};
+  if (regionLists.has(value?.sampler?.regions))
+    return {...O.clone({...value,sampler:undefined}),sampler:copyValue(value.sampler)};
+  return O.clone(value);
+}
+/** @param {Op} op @returns {Op} */
+const copyOp = op => {
+  if (op.op === 'set' && (regionLists.has(op.value) || regionLists.has(op.value?.regions) || regionLists.has(op.value?.sampler?.regions)))
+    return {...O.clone({...op,value:undefined}),value:copyValue(op.value)};
+  return O.clone(op);
+};
+/** @type {(ops: Op[]) => Op[]} */
+const kept = ops => ops.map(copyOp);
 /** @type {HistoryEntry[]} */ const history = [];
 /** @type {HistoryEntry[]} */ const future = [];
 Doc.history = history; Doc.future = future;
@@ -202,11 +230,11 @@ function ownStep(was, ops, inv) {
   if (!mine || mine === was) return inv;
   let now = was;
   for (const op of ops) {
-    const next = O.apply(now, O.clone(op));
+    const next = O.apply(now, op);
     if (op.op === 'set' && op.path.length && op.value && typeof op.value === 'object') {
       // (what this edit itself changed is the person's, wherever it is)
       const own = O.get(/** @type {NonNullable<typeof Doc.atRest>} */ (Doc.atRest)(next, true), op.path), done = O.diff(O.get(now, op.path), op.value);
-      if (own !== undefined) op.value = O.applyAll(O.clone(own), O.clone(done));
+      if (own !== undefined) op.value = O.applyAll(copyValue(own), O.clone(done));
     }
     now = next;
   }
@@ -233,7 +261,7 @@ Doc.dispatch = (ops, o = {}) => {
   for (const op of ops) {
     /** @type {string[]} */ const errs = S.checkOp(d, op);
     if (errs.length) return refuse(o, op, errs);
-    const own = O.clone(op);
+    const own = copyOp(op);
     try { d = O.apply(d, own); } catch (e) { return refuse(o, op, [/** @type {Error} */ (e).message]); }
     mine.push(own);
   }

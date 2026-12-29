@@ -77,7 +77,9 @@
     "S88TuningLine",
     "S88Octave",
     "S88Scale",
-    "S88PhraseVary"
+    "S88PhraseVary",
+    "S88TransformTiles",
+    "S88Transforms"
    ],
    "uses": [
     "engine"
@@ -102,13 +104,16 @@
     "changes.js",
     "chord-help.js",
     "chord-habits.js",
+    "chord-names.js",
     "chord-why.js",
     "chance.js",
     "chord-line.js",
     "find-chords.js",
     "tuning-line.js",
     "octave.js",
-    "accompany.js"
+    "accompany.js",
+    "transform-tiles.js",
+    "transforms.js"
    ]
   },
   {
@@ -127,6 +132,7 @@
     "S88Settings",
     "S88Edits",
     "S88CellMusic",
+    "S88SectionCut",
     "S88Cells",
     "S88Piece",
     "S88Recordings",
@@ -164,6 +170,8 @@
     "settings.js",
     "edits.js",
     "cell-music.js",
+    "section-cut.js",
+    "cell-layout.js",
     "cells.js",
     "piece.js",
     "piece-chords.js",
@@ -294,6 +302,7 @@
     "S88App",
     "S88PNG",
     "S88Inst",
+    "S88SFZ",
     "S88L",
     "S88Micro",
     "S88MicroWasm",
@@ -429,6 +438,7 @@
     "lab-visuals.js",
     "png.js",
     "fm.js",
+    "sfz.js",
     "instrument.js",
     "lib.js",
     "phonemes-i18n.js"
@@ -477,6 +487,7 @@
     "chords.js",
     "tunings.js",
     "theory.js",
+    "mod-view.js",
     "mod.js",
     "desk.js",
     "mix.js",
@@ -493,6 +504,7 @@
     "remix.js",
     "live.js",
     "sample.js",
+    "regions.js",
     "audio.js",
     "clips.js",
     "sung.js",
@@ -502,6 +514,7 @@
     "files.js",
     "shelves.js",
     "feedback.js",
+    "help.js",
     "note-files.js",
     "scores.js",
     "one-line.js",
@@ -596,6 +609,7 @@
     "console-compose.js",
     "score.js",
     "notation.js",
+    "transforms.js",
     "drums.js",
     "pointer.js",
     "console-teach.js",

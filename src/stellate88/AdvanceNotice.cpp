@@ -221,11 +221,11 @@ AdvanceNotice::AdvanceNotice(double rate) : sr(rate), caster(rate) {
 }
 AdvanceNotice::~AdvanceNotice() {
     delete fresh.exchange(nullptr);
-    delete spent.exchange(nullptr);
+    reclaim();
 }
 void AdvanceNotice::provision(const InsertSlot& s, double bpm) {
     const int lead = notice::lead(s.p[notice::EARLY], bpm, sr);
-    delete spent.exchange(nullptr, std::memory_order_acq_rel); // (those the audio thread let go of)
+    reclaim();
     if (lead == made) return;
     made = lead;
     delete fresh.exchange(new notice::Tools(lead, sr), std::memory_order_acq_rel);

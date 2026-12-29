@@ -25,7 +25,7 @@ export const RESONATORS = Object.freeze([
 export const EXCITERS = Object.freeze([
   'bow', 'ddsp', 'fold', 'folds', 'glottis', 'hammer', 'jet', 'jet.flute',
   'lips', 'mallet', 'osc.blep', 'osc.fm', 'osc.noise', 'osc.supersaw',
-  'player', 'plectrum', 'rattle', 'reed', 'slap', 'tangent', 'wind',
+  'plectrum', 'rattle', 'reed', 'slap', 'tangent', 'wind',
 ]);
 
 export const RADIATORS = Object.freeze([

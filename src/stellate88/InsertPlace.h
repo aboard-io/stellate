@@ -13,6 +13,13 @@ namespace s88 {
 
 struct ExternalHostSlot;
 
+// Ownership stays on the control thread. A render borrows the published
+// pointer for at most one outer process() call, including all its workers.
+struct ExternalSlot {
+    std::shared_ptr<ExternalHostSlot> owner;
+    std::atomic<ExternalHostSlot*> published { nullptr };
+};
+
 struct InsertPlace {
     Part<InsertProc> proc;
     Part<PdcLine> key; // the PDC: the delay of the KEY it listens to
@@ -20,7 +27,7 @@ struct InsertPlace {
     std::atomic<int> prog { -1 };
     std::atomic<float> input { 0 }, output { 0 };
     std::atomic<bool> passedBy { false };
-    std::shared_ptr<ExternalHostSlot> outside; // a plug-in outside the engine runs here (atomic: Engine::setExternalInsertSlot)
+    ExternalSlot outside;
     // ---- the message thread: what the newest song has here
     uint64_t sum = 0;
 };

@@ -1,0 +1,69 @@
+instrument,field,source,total,files,notes,interior,estimate,low,high,MAE_dB,span_dB,issues
+english-horn,FC.lo,bricks,8,8,141,3,1.6,1.6,1.6,7.5385732,1.9801785,weak sensitivity / boundary
+english-horn,FC.lo,pooled,8,8,141,3,1.6,1.6,1.6,7.5385732,1.9801785,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,FC.hi,bricks,8,8,141,3,1.6,1.6,1.6,7.5644103,0.63470859,weak sensitivity / boundary
+english-horn,FC.hi,pooled,8,8,141,3,1.6,1.6,1.6,7.5644103,0.63470859,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,ZETA.lo,bricks,8,8,141,3,0.5,0.5,0.76,7.4669266,0.8106396,weak sensitivity / boundary
+english-horn,ZETA.lo,pooled,8,8,141,3,0.5,0.5,0.76,7.4669266,0.8106396,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,ZETA.hi,bricks,8,8,141,3,0.76,0.5,1.28,7.4488006,0.26188028,weak sensitivity / boundary / wide interval
+english-horn,ZETA.hi,pooled,8,8,141,3,0.76,0.5,1.28,7.4488006,0.26188028,weak sensitivity / boundary / wide interval / need independent sessions / bricks failed
+english-horn,GAMS.lo,bricks,8,8,141,8,1.05,1.05,1.05,7.2126421,1.7703134,weak sensitivity
+english-horn,GAMS.lo,pooled,8,8,141,8,1.05,1.05,1.05,7.2126421,1.7703134,weak sensitivity / need independent sessions / bricks failed
+english-horn,GAMS.hi,bricks,8,8,141,0,1.5,0.6,1.5,7.5070774,0.080436805,weak sensitivity / boundary / wide interval / few interior files
+english-horn,GAMS.hi,pooled,8,8,141,0,1.5,0.6,1.5,7.5070774,0.080436805,weak sensitivity / boundary / wide interval / need independent sessions / bricks failed
+english-horn,APEX.lo,bricks,8,8,141,6,1.075,1.075,1.075,6.9099931,2.505036,
+english-horn,APEX.lo,pooled,8,8,141,6,1.075,1.075,1.075,6.9099931,2.505036,need independent sessions
+english-horn,APEX.hi,bricks,8,8,141,0,0.35,0.35,0.35,6.8060693,1.4878652,weak sensitivity / boundary / few interior files
+english-horn,APEX.hi,pooled,8,8,141,0,0.35,0.35,0.35,6.8060693,1.4878652,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,HIREF.lo,bricks,8,8,141,3,0.1,0.1,0.625,7.5654615,0.17595164,weak sensitivity / boundary / wide interval
+english-horn,HIREF.lo,pooled,8,8,141,3,0.1,0.1,0.625,7.5654615,0.17595164,weak sensitivity / boundary / wide interval / need independent sessions / bricks failed
+english-horn,HIREF.hi,bricks,8,8,141,2,0.1,0.1,0.175,7.5656442,0.13578775,weak sensitivity / boundary
+english-horn,HIREF.hi,pooled,8,8,141,2,0.1,0.1,0.175,7.5656442,0.13578775,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,DAMP.lo,bricks,8,8,141,5,3,2.74,3,7.3228601,0.2869391,weak sensitivity / boundary
+english-horn,DAMP.lo,pooled,8,8,141,5,3,2.74,3,7.3228601,0.2869391,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,DAMP.hi,bricks,8,8,141,0,3,3,3,7.4591771,0.16058849,weak sensitivity / boundary / few interior files
+english-horn,DAMP.hi,pooled,8,8,141,0,3,3,3,7.4591771,0.16058849,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,REEDF.lo,bricks,8,8,141,0,0.5,0.5,0.5,6.9433715,0.79387725,weak sensitivity / boundary / few interior files
+english-horn,REEDF.lo,pooled,8,8,141,0,0.5,0.5,0.5,6.9433715,0.79387725,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,REEDF.hi,bricks,8,8,141,2,0.5,0.5,0.6,7.2788641,0.40644897,weak sensitivity / boundary
+english-horn,REEDF.hi,pooled,8,8,141,2,0.5,0.5,0.6,7.2788641,0.40644897,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,LEAK.lo,bricks,8,8,141,1,1.5,1.5,1.5,7.4405919,0.13203321,weak sensitivity / boundary / few interior files
+english-horn,LEAK.lo,pooled,8,8,141,1,1.5,1.5,1.5,7.4405919,0.13203321,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,LEAK.hi,bricks,8,8,141,0,1.5,1.5,1.5,7.5053641,0.063714923,weak sensitivity / boundary / few interior files
+english-horn,LEAK.hi,pooled,8,8,141,0,1.5,1.5,1.5,7.5053641,0.063714923,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,band0.hz,bricks,8,8,141,6,261,145,471,7.5316899,1.2745051,weak sensitivity
+english-horn,band0.hz,pooled,8,8,141,6,261,145,471,7.5316899,1.2745051,weak sensitivity / need independent sessions / bricks failed
+english-horn,band0.db,bricks,8,8,141,6,-4.8,-9.6,0,7.530436,3.0836128,
+english-horn,band0.db,pooled,8,8,141,6,-4.8,-9.6,0,7.530436,3.0836128,need independent sessions
+english-horn,band1.hz,bricks,8,8,141,2,60,60,60,7.5605204,0.70334802,weak sensitivity / boundary
+english-horn,band1.hz,pooled,8,8,141,2,60,60,60,7.5605204,0.70334802,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,band1.db,bricks,8,8,141,0,-24,-24,-24,7.4955406,0.13654045,weak sensitivity / boundary / few interior files
+english-horn,band1.db,pooled,8,8,141,0,-24,-24,-24,7.4955406,0.13654045,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,band2.hz,bricks,8,8,141,8,2754,2754,6661,6.7177737,2.378416,
+english-horn,band2.hz,pooled,8,8,141,8,2754,2754,6661,6.7177737,2.378416,need independent sessions
+english-horn,band2.db,bricks,8,8,141,8,0,-4.8,0,7.3523505,1.4602089,
+english-horn,band2.db,pooled,8,8,141,8,0,-4.8,0,7.3523505,1.4602089,need independent sessions
+english-horn,band2.q,bricks,8,8,141,0,0.4,0.4,0.4,7.2263761,0.73474308,weak sensitivity / boundary / few interior files
+english-horn,band2.q,pooled,8,8,141,0,0.4,0.4,0.4,7.2263761,0.73474308,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,band3.hz,bricks,8,8,141,8,1139,1139,1139,7.1914599,2.1624766,
+english-horn,band3.hz,pooled,8,8,141,8,1139,1139,1139,7.1914599,2.1624766,need independent sessions
+english-horn,band3.db,bricks,8,8,141,6,9.6,4.8,9.6,7.5320477,3.6492497,
+english-horn,band3.db,pooled,8,8,141,6,9.6,4.8,9.6,7.5320477,3.6492497,need independent sessions
+english-horn,band3.q,bricks,8,8,141,7,0.66,0.66,0.92,7.375776,0.35418002,weak sensitivity
+english-horn,band3.q,pooled,8,8,141,7,0.66,0.66,0.92,7.375776,0.35418002,weak sensitivity / need independent sessions / bricks failed
+english-horn,band4.hz,bricks,8,8,141,8,2754,471,4962,7.3773178,0.62828312,weak sensitivity / wide interval
+english-horn,band4.hz,pooled,8,8,141,8,2754,471,4962,7.3773178,0.62828312,weak sensitivity / wide interval / need independent sessions / bricks failed
+english-horn,band4.db,bricks,8,8,141,6,0,-4.8,4.8,7.5167512,2.0870409,
+english-horn,band4.db,pooled,8,8,141,6,0,-4.8,4.8,7.5167512,2.0870409,need independent sessions
+english-horn,band4.q,bricks,8,8,141,3,3,0.92,3,7.5494414,0.15527654,weak sensitivity / boundary / wide interval
+english-horn,band4.q,pooled,8,8,141,3,3,0.92,3,7.5494414,0.15527654,weak sensitivity / boundary / wide interval / need independent sessions / bricks failed
+english-horn,band5.hz,bricks,8,8,141,8,4962,3697,6661,7.3534136,3.2927563,
+english-horn,band5.hz,pooled,8,8,141,8,4962,3697,6661,7.3534136,3.2927563,need independent sessions
+english-horn,band5.db,bricks,8,8,141,3,-24,-24,-19.2,7.3600182,2.6038454,weak sensitivity / boundary
+english-horn,band5.db,pooled,8,8,141,3,-24,-24,-19.2,7.3600182,2.6038454,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,band5.q,bricks,8,8,141,2,0.4,0.4,0.4,7.3882123,0.76420772,weak sensitivity / boundary
+english-horn,band5.q,pooled,8,8,141,2,0.4,0.4,0.4,7.3882123,0.76420772,weak sensitivity / boundary / need independent sessions / bricks failed
+bassoon,reed,tiny,33,33,33,17,20,20,100,6.441419,0.37919971,weak sensitivity / boundary / wide interval
+bassoon,reed,pooled,33,33,33,17,20,20,100,6.441419,0.37919971,weak sensitivity / boundary / wide interval / need independent sessions / tiny failed
+bassoon,throat,tiny,33,33,33,20,72,48,120,6.7264775,0.12941245,weak sensitivity / boundary / wide interval
+bassoon,throat,pooled,33,33,33,20,72,48,120,6.7264775,0.12941245,weak sensitivity / boundary / wide interval / need independent sessions / tiny failed

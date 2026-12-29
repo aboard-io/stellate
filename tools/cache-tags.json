@@ -1,15 +1,11 @@
 {
   "clockin.js": {
-    "tag": "2",
-    "hash": "7909991be6963466"
-  },
-  "fit-guess-net.js": {
-    "tag": "1",
-    "hash": "bc62b5b2f97cc643"
+    "tag": "3",
+    "hash": "ac9f409cd39f51c4"
   },
   "fit-guess.js": {
-    "tag": "1",
-    "hash": "0147b54d5f0125e3"
+    "tag": "3",
+    "hash": "750b879f26c2cf11"
   },
   "fit-notes.js": {
     "tag": "3",
@@ -20,12 +16,13 @@
     "hash": "4f86a126c193c7c5"
   },
   "fit-search.js": {
-    "tag": "5",
-    "hash": "f8d6f33749910985"
+    "tag": "6",
+    "hash": "622e942bd901fb2b"
   },
   "fit-worker.js": {
-    "tag": "5",
-    "hash": "cd093adc23a5cf6b"
+    "tag": "8",
+    "hash": "58daa4946652200f",
+    "references": "9f031626eb97504e"
   },
   "s88fit.js": {
     "tag": "5",
@@ -36,15 +33,15 @@
     "hash": "148ecc44199a567b"
   },
   "sound-ahead.js": {
-    "tag": "4",
-    "hash": "0af910daed2db87a"
+    "tag": "5",
+    "hash": "fab3e2f581988b82"
   },
   "status.js": {
     "tag": "1",
     "hash": "f38b7697a6e6466f"
   },
   "worklet.js": {
-    "tag": "25",
-    "hash": "608d2cab957b2f22"
+    "tag": "29",
+    "hash": "51ddc62299c4e707"
   }
 }

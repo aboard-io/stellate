@@ -93,3 +93,20 @@ test('15 Undo drops the selected pattern note before repainting',()=>{
   assert(listen('played'));
   assert.equal(listen('undo'),null);
 });
+test('a cold export gathers cards from both slots, nested pads and program changes', async () => {
+  const b=backend();
+  const graph=set=>({parts:[{kind:'ddsp',set}]});
+  const built=inst=>({type:'BUILT',inst});
+  const song={tracks:[{
+    ids:[3],
+    patch:{ops:[built(graph({coreA:3,coreB:4}))]},
+    kit:[{ops:[built({zones:[{inst:graph({coreA:0,program:189,coreB:0,morphTarget:48})}]})]}],
+    sounds:[{patch:{ops:[{...built(graph({coreA:7,coreB:7})),engine:4}]}}]
+  }]};
+  const {cards}=await b.exportRoms(song);
+  assert.deepEqual(cards.map(c=>c.name).sort(),['neural9-morph','singer-3','vox-ml']);
+  assert.ok(cards.every(c=>c.blob.size===4));
+  assert.equal(b.count(),3);
+  const {cards:plain}=await b.exportRoms({tracks:[{ids:[],patch:song.tracks[0].patch}]});
+  assert.deepEqual(plain,[]);
+});

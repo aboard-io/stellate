@@ -43,3 +43,32 @@ test('instrument edits reject mixed graphs, missing settings and invalid ranges'
     assert.ok(schema.holds(song).length > 0, String(change));
   }
 });
+
+test('undo releases just the edited lane during playback', async () => {
+  const { init, H, C, Doc, O } = await import('./hosts-kit.mjs');
+  await init(1);
+  const patch = M.patch(models.find(p => p.instrument.id === 'concert-grand'));
+  Doc.dispatch([O.set(['tracks', 0, 'mode'], 0), O.set(['tracks', 0, 'patch'], patch)], { label: 'Grand' });
+  for (const key of ['hardness', 'strike']) await C.exec('auto.add', { track: 0, param: 'model:' + key,
+    points: [{ bar: 0, val: .8 }, { bar: 1, val: .8 }] });
+  M.flush();
+  await M.play();
+  try {
+    H.frames(2);
+    M.flush();
+    assert.equal(M.lanesPlayed.length, 2);
+    for (const key of ['hardness', 'strike'])
+      Doc.dispatch([O.set(['tracks', 0, 'patch', 'instrument', 'controls', key], 75)], { label: key });
+    M.flush();
+    assert.equal(M.lanesPlayed.length, 0);
+    Doc.undo();
+    M.flush();
+    assert.deepEqual(M.lanesPlayed.map(l => l.id), [M.song.automation[1].id]);
+    Doc.undo();
+    M.flush();
+    assert.equal(M.lanesPlayed.length, 2);
+  } finally {
+    await M.stop();
+    H.frames(3);
+  }
+});

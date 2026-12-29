@@ -366,6 +366,10 @@
   "a lane as it is drawn",
   "nothing in, nothing out"
  ],
+ "libraries/transforms.test": [
+  "tile and wire build canonical cell records",
+  "transform_grid builds a branched grid program"
+ ],
  "libraries/universal-gm.test": [
   "eight programs to a family",
   "a kit of eight pads, each on a drum circuit",

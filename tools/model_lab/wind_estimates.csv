@@ -1,0 +1,82 @@
+instrument,field,source,total,files,notes,interior,estimate,low,high,MAE_dB,span_dB,issues
+soprano-sax,fc,iowa,9,9,48,7,709,650,1686,5.4981093,1.5695166,weak sensitivity / boundary / wide interval
+soprano-sax,fc,pooled,9,9,48,7,709,650,1686,5.4981093,1.5695166,weak sensitivity / boundary / wide interval / need independent sessions / iowa failed
+soprano-sax,bell,iowa,9,9,48,3,1300,1300,1418,5.3769681,0.5733471,weak sensitivity / boundary
+soprano-sax,bell,pooled,9,9,48,3,1300,1300,1418,5.3769681,0.5733471,weak sensitivity / boundary / need independent sessions / iowa failed
+soprano-sax,fr,iowa,9,9,48,6,2263,1903,2934,5.43007,0.99112811,weak sensitivity
+soprano-sax,fr,pooled,9,9,48,6,2263,1903,2934,5.43007,0.99112811,weak sensitivity / need independent sessions / iowa failed
+alto-sax,fc,tiny,41,41,41,11,500,500,2000,8.7142607,0.27751508,weak sensitivity / boundary / wide interval
+alto-sax,fc,pooled,41,41,41,11,500,500,2000,8.7142607,0.27751508,weak sensitivity / boundary / wide interval / need independent sessions / tiny failed
+alto-sax,bell,tiny,41,41,41,10,2399,1100,4400,8.8934878,0.34744213,weak sensitivity / boundary / wide interval / few interior files
+alto-sax,bell,pooled,41,41,41,10,2399,1100,4400,8.8934878,0.34744213,weak sensitivity / boundary / wide interval / need independent sessions / tiny failed
+alto-sax,fr,tiny,41,41,41,27,2082,2082,3211,8.7850139,0.63048927,weak sensitivity
+alto-sax,fr,pooled,41,41,41,27,2082,2082,3211,8.7850139,0.63048927,weak sensitivity / need independent sessions / tiny failed
+tenor-sax,fc,vcsl,18,16,16,11,1345,1345,1600,5.7651582,1.0474472,weak sensitivity / boundary
+tenor-sax,fc,pooled,18,16,16,11,1345,1345,1600,5.7651582,1.0474472,weak sensitivity / boundary / need independent sessions / vcsl failed
+tenor-sax,bell,vcsl,18,18,18,5,1388,900,3600,5.9428593,0.13382042,weak sensitivity / boundary / wide interval
+tenor-sax,bell,pooled,18,18,18,5,1388,900,3600,5.9428593,0.13382042,weak sensitivity / boundary / wide interval / need independent sessions / vcsl failed
+tenor-sax,fr,vcsl,18,16,16,10,1254,1150,2508,5.8690787,0.75629074,weak sensitivity / boundary / wide interval
+tenor-sax,fr,pooled,18,16,16,10,1254,1150,2508,5.8690787,0.75629074,weak sensitivity / boundary / wide interval / need independent sessions / vcsl failed
+baritone-sax,fc,bear,28,28,28,19,792,666,942,6.6464066,1.7459858,weak sensitivity
+baritone-sax,fc,pooled,28,28,28,19,792,666,942,6.6464066,1.7459858,weak sensitivity / need independent sessions / bear failed
+baritone-sax,bell,bear,28,28,28,6,2600,1300,2600,6.518589,0.65293748,weak sensitivity / boundary / wide interval / few interior files
+baritone-sax,bell,pooled,28,28,28,6,2600,1300,2600,6.518589,0.65293748,weak sensitivity / boundary / wide interval / need independent sessions / bear failed
+baritone-sax,fr,bear,28,28,28,19,1070,981,1273,6.1207877,1.2020053,weak sensitivity
+baritone-sax,fr,pooled,28,28,28,19,1070,981,1273,6.1207877,1.2020053,weak sensitivity / need independent sessions / bear failed
+oboe,fc,bricks,8,8,66,7,1799,1650,2140,6.8087163,1.294111,
+oboe,fc,tiny,38,38,38,33,1799,1513,1799,5.7115693,0.87067584,weak sensitivity
+oboe,fc,pooled,46,46,104,40,1799,1650,1962,6.2601428,1.071816,tiny failed
+oboe,bell,bricks,8,8,66,1,6200,6200,6200,6.2804257,0.70681416,weak sensitivity / boundary / few interior files
+oboe,bell,tiny,38,38,38,9,6200,1550,6200,5.7401803,0.089886922,weak sensitivity / boundary / wide interval / few interior files
+oboe,bell,pooled,46,46,104,10,6200,1550,6200,6.010303,0.39194495,weak sensitivity / boundary / wide interval / bricks failed / tiny failed
+oboe,fr,bricks,8,8,66,3,1850,1850,1850,6.2751886,1.3368197,weak sensitivity / boundary
+oboe,fr,tiny,38,36,36,22,1850,1850,4035,5.450774,0.68975313,weak sensitivity / boundary / wide interval
+oboe,fr,pooled,46,44,102,25,1850,1850,1850,5.8629813,1.0132864,weak sensitivity / boundary / bricks failed / tiny failed
+oboe,lpHz,bricks,8,8,66,3,2545,1650,6600,6.853793,0.17981676,weak sensitivity / boundary / wide interval
+oboe,lpHz,tiny,38,38,38,22,2333,1650,3300,5.6088698,0.47505955,weak sensitivity / boundary / wide interval
+oboe,lpHz,pooled,46,46,104,25,2333,1650,6600,6.2326347,0.32613491,weak sensitivity / boundary / wide interval / bricks failed / tiny failed
+english-horn,fc,bricks,8,8,141,8,1170,1073,1170,7.5287443,3.3352552,
+english-horn,fc,pooled,8,8,141,8,1170,1073,1170,7.5287443,3.3352552,need independent sessions
+english-horn,bell,bricks,8,8,141,1,975,975,975,7.4000876,0.24845441,weak sensitivity / boundary / few interior files
+english-horn,bell,pooled,8,8,141,1,975,975,975,7.4000876,0.24845441,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,fr,bricks,8,8,141,0,1500,1500,1500,6.8456263,1.3984022,weak sensitivity / boundary / few interior files
+english-horn,fr,pooled,8,8,141,0,1500,1500,1500,6.8456263,1.3984022,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,lpHz,bricks,8,8,141,4,1517,1170,1968,7.3806992,0.50941246,weak sensitivity / boundary / wide interval
+english-horn,lpHz,pooled,8,8,141,4,1517,1170,1968,7.3806992,0.50941246,weak sensitivity / boundary / wide interval / need independent sessions / bricks failed
+bassoon,fc,tiny,33,33,33,24,679,571,880,6.6734383,0.70047262,weak sensitivity
+bassoon,fc,pooled,33,33,33,24,679,571,880,6.6734383,0.70047262,weak sensitivity / need independent sessions / tiny failed
+bassoon,bell,tiny,33,33,33,3,745,745,745,6.6808844,0.36158152,weak sensitivity / boundary / few interior files
+bassoon,bell,pooled,33,33,33,3,745,745,745,6.6808844,0.36158152,weak sensitivity / boundary / need independent sessions / tiny failed
+bassoon,fr,tiny,33,33,33,18,1025,1025,2236,6.5271382,0.51220634,weak sensitivity / boundary / wide interval
+bassoon,fr,pooled,33,33,33,18,1025,1025,2236,6.5271382,0.51220634,weak sensitivity / boundary / wide interval / need independent sessions / tiny failed
+bassoon,lpHz,tiny,33,33,33,9,740,740,1047,6.6644436,0.69725261,weak sensitivity / boundary
+bassoon,lpHz,pooled,33,33,33,9,740,740,1047,6.6644436,0.69725261,weak sensitivity / boundary / need independent sessions / tiny failed
+trumpet,fBell,bricks,8,8,67,2,750,750,818,3.6911155,7.5823846,weak sensitivity / boundary
+trumpet,fBell,tiny,15,15,15,7,1945,1376,3000,5.829258,3.5470576,weak sensitivity / boundary / wide interval
+trumpet,fBell,pooled,23,23,82,9,973,750,2751,6.1841618,2.6148381,weak sensitivity / boundary / wide interval / bricks failed / tiny failed
+trumpet,bpot,bricks,8,8,67,6,0.2,0.1,0.25,4.2395384,5.5350478,weak sensitivity / boundary
+trumpet,bpot,tiny,15,15,15,4,0.9,0.65,1,5.8152386,4.4426982,weak sensitivity / boundary / wide interval
+trumpet,bpot,pooled,23,23,82,10,0.35,0.15,1,6.5523546,1.2578386,boundary / wide interval / bricks failed / tiny failed
+trombone,fBell,tiny,40,40,40,26,892,688,1061,5.0498356,3.7315013,
+trombone,fBell,pooled,40,40,40,26,892,688,1061,5.0498356,3.7315013,need independent sessions
+trombone,bpot,tiny,40,40,40,11,0.8,0.35,1,5.225167,1.2256096,weak sensitivity / boundary / wide interval
+trombone,bpot,pooled,40,40,40,11,0.8,0.35,1,5.225167,1.2256096,weak sensitivity / boundary / wide interval / need independent sessions / tiny failed
+trombone,kLoss,tiny,40,40,40,13,0.0085,0.0065,0.011,4.8766504,0.55344749,weak sensitivity / boundary / wide interval
+trombone,kLoss,pooled,40,40,40,13,0.0085,0.0065,0.011,4.8766504,0.55344749,weak sensitivity / boundary / wide interval / need independent sessions / tiny failed
+french-horn,fBell,tiny,44,44,44,15,500,500,500,4.1394061,6.0469013,weak sensitivity / boundary
+french-horn,fBell,pooled,44,44,44,15,500,500,500,4.1394061,6.0469013,weak sensitivity / boundary / need independent sessions / tiny failed
+french-horn,bpot,tiny,44,44,44,20,0.1,0.1,0.2,5.079913,4.8158115,weak sensitivity / boundary
+french-horn,bpot,pooled,44,44,44,20,0.1,0.1,0.2,5.079913,4.8158115,weak sensitivity / boundary / need independent sessions / tiny failed
+french-horn,kLoss,tiny,44,44,44,2,0.011,0.011,0.011,6.5095642,1.4937417,weak sensitivity / boundary / few interior files
+french-horn,kLoss,pooled,44,44,44,2,0.011,0.011,0.011,6.5095642,1.4937417,weak sensitivity / boundary / need independent sessions / tiny failed
+french-horn,qPop,tiny,44,44,44,23,5,3,5,6.5146167,2.1373781,weak sensitivity / boundary / wide interval
+french-horn,qPop,pooled,44,44,44,23,5,3,5,6.5146167,2.1373781,weak sensitivity / boundary / wide interval / need independent sessions / tiny failed
+tuba,fBell,bricks,8,8,99,8,459,420,500,4.808635,1.376269,
+tuba,fBell,tiny,26,26,26,12,324,250,500,4.6310388,2.6775338,weak sensitivity / boundary / wide interval
+tuba,fBell,pooled,34,34,125,20,386,273,459,4.8055241,1.9412142,wide interval / tiny failed
+tuba,bpot,bricks,8,8,99,4,0.15,0.1,0.25,4.965522,1.5284493,weak sensitivity / boundary
+tuba,bpot,tiny,26,26,26,6,0.2,0.1,0.4,5.9067052,1.1856767,weak sensitivity / boundary / few interior files
+tuba,bpot,pooled,34,34,125,10,0.15,0.1,0.3,5.449909,1.3432677,weak sensitivity / boundary / bricks failed / tiny failed
+tuba,kLoss,bricks,8,8,99,0,0.011,0.011,0.011,5.2446992,0.40206499,weak sensitivity / boundary / few interior files
+tuba,kLoss,tiny,26,26,26,4,0.011,0.011,0.011,5.6869374,0.52023204,weak sensitivity / boundary / few interior files
+tuba,kLoss,pooled,34,34,125,4,0.011,0.011,0.011,5.4658183,0.46114851,weak sensitivity / boundary / bricks failed / tiny failed

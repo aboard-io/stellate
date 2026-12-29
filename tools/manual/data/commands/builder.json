@@ -1,0 +1,132 @@
+{
+ "about": "Build a clockwork instrument. Attach parts by their IDs and listen to one turn before adding the machine to the Room.",
+ "guide": [
+  "builder",
+  "room"
+ ],
+ "args": {
+  "track": "Track index from zero",
+  "control": "Name of the setting",
+  "value": "New setting or machine data",
+  "name": "Display name",
+  "id": "Saved machine identifier",
+  "slot": "Room object slot",
+  "x": "Horizontal position",
+  "y": "Vertical position",
+  "turn": "Rotation",
+  "kind": "Part type",
+  "teeth": "Number of teeth",
+  "what": "Sound to strike",
+  "by": "Driving wheel",
+  "at": "Angle of attachment",
+  "on": "Shaft to share",
+  "to": "Target wheel",
+  "far": "Distance from the wheel",
+  "mesh": "Engage teeth",
+  "part": "Part ID",
+  "plays": "Destination instrument",
+  "note": "Key to play",
+  "length": "Length in steps",
+  "step": "Step index",
+  "velocity": "Strength of the hit",
+  "from": "Wheel at the other end of the chain"
+ },
+ "commands": {
+  "builder.set": {
+   "about": "Set one of its controls by name, to a number or to what its readout says",
+   "example": "builder.use value=\"lullaby\"\nbuilder.set control=\"comb.held\" value=1"
+  },
+  "builder.choose": {
+   "about": "Choose one of a control's kinds by name",
+   "example": "builder.use value=\"lullaby\"\nbuilder.choose control=\"lock\" value=\"SCALE\""
+  },
+  "builder.put": {
+   "about": "Everything Machine Builder is set to, at once",
+   "example": "builder.put value={parts:[{id:2,kind:\"gear\",teeth:24,by:1,at:41}]}"
+  },
+  "builder.clear": {
+   "about": "Take Machine Builder out of the song. It starts afresh next time",
+   "example": "builder.use value=\"tune\"\nbuilder.clear"
+  },
+  "builder.use": {
+   "about": "Open a built-in mechanism, a Room clockwork machine, or a saved machine.",
+   "example": "builder.use value=\"beat\""
+  },
+  "builder.save": {
+   "about": "Save this machine by name so you can open and reuse it.",
+   "example": "builder.use value=\"lullaby\"\nbuilder.save name=\"Bells\""
+  },
+  "builder.open": {
+   "about": "Open a Room clockwork machine or track into Machine Builder.",
+   "example": "builder.use value=\"lullaby\"\nbuilder.toRoom\nbuilder.open slot=0"
+  },
+  "builder.toRoom": {
+   "about": "Place or update this machine in the Room so it stands and plays with the song.",
+   "example": "builder.use value=\"lullaby\"\nbuilder.toRoom"
+  },
+  "builder.add": {
+   "about": "Drag a part to a wheel’s edge to mesh the teeth or to its center to share the shaft. Drop it in a clear space to leave it disconnected.",
+   "example": "builder.use value=\"empty\"\nbuilder.add kind=\"gear\" teeth=24 by=1 at=41"
+  },
+  "builder.place": {
+   "about": "Drag the blue cap to move a part. The parts it drove stay where they are.",
+   "example": "builder.use value=\"empty\"\nbuilder.add kind=\"gear\" teeth=24 by=1 at=41\nbuilder.place part=2 by=1 at=70"
+  },
+  "builder.take": {
+   "about": "The parts it drives stay on the plate but stop turning.",
+   "example": "builder.use value=\"lullaby\"\nbuilder.take part=2"
+  },
+  "builder.chain": {
+   "about": "Choose which wheel drives the adder’s second input by chain.",
+   "example": "builder.use value=\"apart\"\nbuilder.chain part=5"
+  },
+  "builder.sound": {
+   "about": "Choose the drum, cymbal, bell or block under the hammer.",
+   "example": "builder.use value=\"beat\"\nbuilder.sound part=3 value=\"bell\""
+  },
+  "builder.plays": {
+   "about": "Play another track’s instrument, or leave the part its own sound.",
+   "example": "builder.use value=\"lullaby\"\nbuilder.plays part=4 plays=1"
+  },
+  "builder.notes": {
+   "about": "Set all the notes or steps of one turn.",
+   "example": "builder.use value=\"lullaby\"\nbuilder.notes part=4 length=16 value=[{s:0,n:60,l:1,v:90}]"
+  },
+  "builder.step": {
+   "about": "Choose how hard one step is struck. Nothing takes it out.",
+   "example": "builder.use value=\"beat\"\nbuilder.step part=3 step=1 velocity=90"
+  },
+  "builder.bare": {
+   "about": "Take out all of its notes or steps.",
+   "example": "builder.use value=\"lullaby\"\nbuilder.bare"
+  },
+  "builder.back": {
+   "about": "Go back to the notes that the music box came with.",
+   "example": "builder.use value=\"lullaby\"\nbuilder.bare part=4\nbuilder.back"
+  },
+  "builder.play": {
+   "about": "Listen to the machine on its own. The song stays unchanged.",
+   "why": "It needs sound from a browser, and the machine that makes this page has none."
+  },
+  "builder.stop": {
+   "about": "Stop the wheels and let the last notes ring out.",
+   "why": "It needs a machine that runs, and the one that makes this page has no sound."
+  },
+  "builder.keep": {
+   "about": "Add a track with the machine as its instrument so you can keep editing the mechanism.",
+   "example": "song.init\nbuilder.use value=\"beat\"\nbuilder.keep"
+  },
+  "builder.print": {
+   "about": "Write editable notes to new tracks, keeping the timing and velocity of each note.",
+   "why": "It asks the sound engine for its result, and the machine that makes this page has none."
+  },
+  "builder.transform": {
+   "about": "Run a grid on the notes of this machine.",
+   "args": {
+    "program": "The grid to run.",
+    "preset": "The name of a built-in grid, such as `canon`."
+   },
+   "example": "builder.use value=\"tune\"\nbuilder.transform preset=\"canon\""
+  }
+ }
+}

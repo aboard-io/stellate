@@ -1,5 +1,18 @@
 # Beatlab
 
+<!-- guide -->
+
+Beatlab cuts incoming sound into slices. Repeat a slice or write a new rhythm.
+
+## Purpose
+
+To repeat the end of a beat:
+
+1. Choose **Last sixteenth**.
+2. Play a phrase.
+   The last slice repeats at the end of the second bar.
+3. Lower **Mix** to bring back more of the original.
+
 Put **Last sixteenth** on a beat. Listen at the end of the second
 bar. The previous sixteenth plays again, at 60% Mix. **Grid** sets
 the space between steps. **Length** sets how much to take.
@@ -11,9 +24,9 @@ keys or pads. Let go to hear the track again.
 
 ## Cut the beat
 
-The line crossing the light shows where sound goes into the
-recording. Choose a seam beside **Repeat now**, then drag it on
-the light. Set **Slices** under Output.
+The moving line on the tape display marks where new sound enters the recording.
+A seam is the boundary between two slices. Choose one beside **Repeat now**.
+Drag it on the tape display to change where the next slice starts. Set **Slices** under Output.
 With **Slice**, type slice numbers in the order you want to hear
 them. Try `1 2 4 3`. The first slice is 1. The tape holds 5.4 seconds.
 An empty slice needs a pass to fill it.
@@ -26,7 +39,7 @@ Put it after the head to change the sound as it plays.
 
 Choose a lane. Tap its steps to turn them on or off. Each lane
 has its own length. Type values separated by spaces for finer control.
-Try `100_ 100 . 60?50 20/ 90`. The line ties the first two steps.
+Try `100_ 100 . 60?50 20/ 90`. The underscore (`_`) ties the first two steps.
 The dot leaves a gap. The fourth step has an even chance of playing.
 The slash glides to the next value. Pitch takes semitones from −24
 to 24. Pan runs from −100 on the left to 100 on the right.
@@ -34,3 +47,22 @@ to 24. Pan runs from −100 on the left to 100 on the right.
 For a tail across a gap, put **Echo throw** or **Room throw** before
 **Gate**. After the gate, only the open steps feed the tail.
 For a gate that opens when a sound gets loud, use [Limitlab](limitlab.md).
+
+## Preset folders
+
+Open the preset name and choose a folder. Keep the same phrase playing as you compare these sounds.
+
+Table: A starting point in each Beatlab folder
+
+| Folder | Preset | Listen for |
+| --- | --- | --- |
+| Basics | Last sixteenth | The final slice repeating |
+| Layers | Tape before the cut | A filtered slice moving sideways into an echo |
+| Motion | Two speeds | Slow panning against a faster gate |
+| Touch | After the hit | The gate opening as you play a key |
+| Interplay | Shifting seams | The gate following the chosen slice |
+
+## Related topics
+
+- [The effects rack](effects-rack.md)
+- [Mixing](mixing.md)

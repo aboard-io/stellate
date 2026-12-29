@@ -224,6 +224,9 @@ interface S88LibApi {
   songChanged(): boolean;
   saveSong(o?: { as?: boolean }): Promise<string>;
   songWithMedia(json:string): Promise<{song:RawSong; media:TakeFile[]}>;
+  hasMappedSamples(part:unknown):boolean;
+  linkSong(song:Song):Song;
+  songFromLink(song:any):Promise<any>;
   songPNG(name?: string): Promise<Uint8Array>;
   /** a song with its own films put in, and with them taken out (ui/os/video/footage.js) */
   filmsIn?(song: any): Promise<any>;
@@ -417,28 +420,47 @@ declare var S88Transport: S88TransportApi;
 /** a dropped file */
 interface InstFile { name: string; bytes: Uint8Array; path?: string }
 /** a WAV read here: mono, its loop [start, end) when it has one */
-interface WavRead { rate: number; data: Float32Array; loop: number[] | null }
+interface WavRead { channels?:Float32Array[]|null; peak?:number; frames?:number; count?:number; root?:number; rate: number; data: Float32Array; loop: number[] | null }
 /** a part of an instrument: a sample, its keys lo..hi around root, its layer vel (1..), round robin, tune (cents above
  *  its root), loop (frames at 32 kHz), peak (its level over the loudest's; null unknown); dyn the dynamic it was read as */
 interface InstPart {
+  region?:Record<string,number|string>; asset?:any;
   name: string; wav: Uint8Array; root: number; lo: number; hi: number; vel: number; dyn: number; rr: number; tune: number;
   loop: number[] | null; peak: number | null;
 }
-interface InstPlan { name: string; parts: InstPart[] }
-/** what loading made: zones, layers, parts imported (got < of: the RAM is full), the first sample's index */
-interface InstLoaded { name: string; zones: number; layers: number; got: number; first: number; of: number }
+interface InstPlan { source?:string; failure?:string; lazy?:boolean; total?:number; notes?:string; name:string; parts:InstPart[]; warnings?:string[]; control?:SamplerMap['control']; curves?:SamplerMap['curves'] }
+declare var S88SFZ: {
+  layers(parts:any[]):{label:string;keep:(part:any)=>boolean}[];
+  selected(parts:any[],keep:(part:any)=>boolean):any[];
+  collecting(busy:boolean):void;
+  collect():Promise<void>;
+  status(op:string):string;
+  path(base:string,name:string):string;
+  wave(left:Float32Array,right:Float32Array|null,rate:number,region:any):Uint8Array;
+  sourceLimit():number;
+  maxRegions:number; tooLarge(bytes:number):string; note(s:string):number;
+  parse(text:string,lookup:(path:string)=>InstFile|undefined,entry?:string):any;
+  index(files:InstFile[]):(path:string)=>InstFile|undefined;
+  files(input:File[],lazy?:boolean):Promise<InstFile[]>;
+  prepare(files:InstFile[],entry:InstFile):Promise<InstPlan|null>;
+  operator(op:Operator):SamplerMap;
+  write(name:string,map:SamplerMap):Promise<Uint8Array>;
+  capture(track:Track,keys:number[],velocities:number[]):Promise<Uint8Array>;
+};
+/** what loading made: zones, layers, parts imported (got < of for an explicit layer selection), the first sample's index */
+interface InstLoaded { sampler:SamplerMap; warnings:string[]; name: string; zones: number; layers: number; got: number; first: number; of: number }
 interface S88InstApi {
   /** a note (MIDI) in a file name, null for none */
   noteIn(name: string | null | undefined): number | null;
   /** a dynamic (1 soft .. 8 loud, or a layer's number) in a file name, null for none */
   velIn(name: string | null | undefined): number | null;
-  readWav(bytes: Uint8Array | null | undefined): WavRead | null;
+  readWav(bytes: Uint8Array | null | undefined, compact?:boolean): WavRead | null;
   fromNamed(files: InstFile[]): InstPlan | null;
-  fromSFZ(text: string, files: InstFile[], name?: string): InstPlan | null;
+  fromSFZ(text: string, files: InstFile[], name?: string, entry?:string, parsed?:any): InstPlan | null;
   fromSF2(bytes: Uint8Array, name?: string): InstPlan | null;
   /** which of these, for dropped files */
   plan(files: InstFile[]): InstPlan | null;
-  load(plan: InstPlan): Promise<InstLoaded>;
+  load(plan: InstPlan, managed?:boolean): Promise<InstLoaded>;
 }
 declare var S88Inst: S88InstApi;
 
@@ -483,6 +505,7 @@ interface S88PNGApi {
   /** the song's JSON and samples, or null when the PNG carries no song */
   importSong(png: Uint8Array): Promise<{ json: string; samples: PngSample[] } | null>;
   /** a WAV file from 16-bit PCM */
+  sampleFits(bytes:number,largest:number,rows?:number):Promise<boolean>;
   wav(pcm: Int16Array, rate: number): Uint8Array;
 }
 declare var S88PNG: S88PNGApi;
@@ -834,6 +857,7 @@ interface ChordReason { id: string; kind: string; head: string; says: string; a:
 interface TurnReason { id: string; head: string; says: string; brief: string; a: Record<string, any>; /** what the bass travels into the chord and out of it */ u: number | null; v: number | null; low: number }
 interface ChordTurn { inv: number; on: boolean; turn: string; name: string; chord: any; why: TurnReason; low: number; cost: number; best: boolean }
 interface ChordOffer { chord: any; name: string; why: ChordReason; score: number; /** how often it comes here in the genres, 0 to 1 */ likely: number; turn: ChordTurn | null }
+// chord-names.js supplies name and members before the editor needs chord-why.js.
 interface S88ChordWhyApi {
   /** the chords as H.voiced lays them, in half steps whatever the tuning's keys */ voiced(list: any[], key: any): any[];
   at(list: any[], key: any, i: number, o?: { turns?: boolean }): ChordReason | null;
@@ -1192,6 +1216,7 @@ interface ZipLimits {
   skipZeroCrc?: boolean;
 }
 interface S88ZipApi {
+  parseDirectory(bytes:Uint8Array, opts?:ZipLimits):{name:string;rawSize:number}[];
   open(b: Uint8Array | ArrayBuffer, o?: ZipLimits): {
     names: string[];
     get(name: string, limit?: number): Promise<Uint8Array | undefined>;
@@ -1344,7 +1369,18 @@ interface S88SplApi {
   paint(src: string): Uint8Array;
   run(src: string | SplProgram, host: SplHost, sess?: SplSession): Promise<SplResult>;
   /** a value of its own, all the way down */ copy(x: any): any;
-  /** who judges an EXPECT */ judge(j: SplJudge): void;
+  /** who judges an EXPECT */ judge(j: SplJudge): {
+    work(line: number, cost: number): void;
+    checkDepth(depth: number): void;
+    said(x: any): string;
+    eq(a: any, b: any): boolean;
+    order(op: string, a: number | string, b: number | string): boolean;
+    lower(s: string): string;
+    names(x: any): string[];
+    number(x: any): number;
+    has(xs: any, x: any): boolean;
+    join(xs: any[], sep: string): string;
+  };
   given(test: SplTest, known?: Record<string, any>): SplGiven | null;
   /** THE CONSOLE's: lines run one at a time, each keeping what the ones before it made */
   session(host: SplHost): { test(words: string): Promise<{ count: number, bad: number, out: string[] }>; run(src: string): Promise<SplResult>; names(): string[]; funcs(): string[]; sess(): SplSession };

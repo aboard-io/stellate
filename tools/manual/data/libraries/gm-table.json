@@ -1,5 +1,5 @@
 {
- "about": "The gm-table library holds the General MIDI table. For each of the 128 programs the table says what plays it: a physical model, an ordinary synth patch or the neural network. It also gives the change in level and the reason for the choice.",
+ "about": "The gm-table library holds the General MIDI table. Each program uses a physical model or a synth patch. It also gives the change in level and the reason for the choice.",
  "intro": "Every part of STELLATE that asks for a General MIDI program reads this one table. The menu, the library, the import of MIDI and MusicXML files, the repertoire, the commands and the SPL libraries all use it.",
  "guide": [
   "models",

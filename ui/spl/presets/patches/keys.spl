@@ -481,7 +481,7 @@ push(presets, entry({
   cat: "Keys",
   group: "Organ",
   tags: ["held"],
-  about: "Tonewheels driven hard into one valve amplifier and one turning speaker. The wheel speeds the speaker up.",
+  about: "Tonewheels driven hard into one tube amplifier and one turning speaker. The wheel speeds the speaker up.",
   flat: {"env":"the wheels run always; a key only lets them through","vel":"an organ key only opens a valve"},
   patch: model_voice("rock-organ"),
 }))
