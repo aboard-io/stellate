@@ -36,6 +36,8 @@ struct Stand {
     const StruckNotes* notes = nullptr;
     float pedal = 0, soft = 0, bend = 0, breath = -1; // breath: -1, as the thing has it
     bool sostenuto = false, mute = false;
+    float fader = 1; // balance of this player in the air
+    bool track = false; // the strip already has the song's instrument
     float *L = nullptr, *R = nullptr;
 };
 

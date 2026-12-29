@@ -55,7 +55,7 @@ function order(snapshot) {
       }
     }
     for (const st of t.strips || []) {
-      list.push({ id: `tray:mix:slide:${st.id}`, role: 'slider', label: `${st.label} level`, value: st.level, valueText: st.shown, min: 0, max: 100, rect: absRect(t, st.slide) });
+      list.push({ id: `tray:mix:slide:${st.id}`, role: 'slider', label: `${st.label} level`, value: st.level, valueText: st.shown, min: 0, max: st.slide.max, rect: absRect(t, st.slide) });
       if (st.muteBtn) list.push({ id: `tray:mix:mute:${st.track}`, role: 'button', label: `${st.label} mute`, pressed: st.mute, rect: absRect(t, st.muteBtn) });
       if (st.soloBtn) list.push({ id: `tray:mix:solo:${st.track}`, role: 'button', label: `${st.label} solo`, pressed: st.solo, rect: absRect(t, st.soloBtn) });
     }
@@ -438,7 +438,7 @@ function mount(container, actions) {
       if (ev.key === 'Home' || ev.key === 'End') {
         ev.preventDefault();
         ev.stopPropagation();
-        actions.nudge?.(it.id, ev.key === 'Home' ? -100 : 100);
+        actions.nudge?.(it.id, (ev.key === 'Home' ? -1 : 1) * (it.max ?? 100));
         return;
       }
     }

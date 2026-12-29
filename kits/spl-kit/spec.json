@@ -8374,6 +8374,10 @@
       "value",
       "track"
     ],
+    "room.listen": [
+      "direct",
+      "track"
+    ],
     "room.look": [
       "at",
       "slot",

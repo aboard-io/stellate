@@ -941,7 +941,7 @@ Table: Arguments of song.master
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes | 0 to 100 | 85 | The level. 0 is silence. |
+| `value` | number | Yes | 0 to 127 | 85 | The level. 0 is silence. |
 
 ```spl alone
 song.master value=70

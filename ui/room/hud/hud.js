@@ -1745,6 +1745,10 @@ function make(rawOpts) {
     }
     const s = table();
     if (!s) return;
+    if (item.id === 'listen' && choiceIndex >= 0) {
+      run('room.listen', { direct: choiceIndex === 0 });
+      return;
+    }
     if (item.id === 'style' && choiceIndex >= 0) {
       run('room.style', { value: Tray.STYLE_IDS[choiceIndex] });
       sound?.play('detent', 0, 0.8);
@@ -1804,7 +1808,7 @@ function make(rawOpts) {
    * @param {string} [merge]
    */
   function applyMixLevel(strip, val, merge) {
-    const v = Math.round(clamp(val, 0, 100));
+    const v = Math.round(clamp(val, 0, strip.slide.max));
     if (strip.track < 0) run('room.level', { value: v }, merge);
     else run('track.level', { t: strip.track, value: v }, merge);
     sound?.play('slide', 0, 0.6);
@@ -1986,7 +1990,7 @@ function make(rawOpts) {
       const sid = id.slice(15);
       const lay = currentTrayLayout();
       const st = lay?.strips.find(s => s.id === sid);
-      if (st) applyMixLevel(st, clamp(st.level + delta, 0, 100), 'key:mix:' + sid);
+      if (st) applyMixLevel(st, st.level + delta, 'key:mix:' + sid);
       return;
     }
     const pm = /^plate:(\d+):ctrl:([^:]+)$/.exec(id);
@@ -2339,7 +2343,7 @@ function make(rawOpts) {
       if (hit.kind === 'mixSolo') { sound?.play('detent', panForX(xy[0]), 0.8); run('track.solo', { t: hit.strip.track }); return true; }
       if (hit.kind === 'mixSlide') {
         const merge = 'hudm' + (++ui.dragSeq);
-        const val = Slide.valueFrom(hit.strip.slide, u, 0, 100);
+        const val = Slide.valueFrom(hit.strip.slide, u, 0, hit.strip.slide.max);
         applyMixLevel(hit.strip, val, merge);
         ui.drag = { kind: 'mixSlide', strip: hit.strip, trayX: trayLay.x, pointerId: ev.pointerId, merge };
         return true;
@@ -2598,7 +2602,7 @@ function make(rawOpts) {
       }
       if (ui.drag.kind === 'mixSlide') {
         const u = xy[0] - ui.drag.trayX;
-        applyMixLevel(ui.drag.strip, Slide.valueFrom(ui.drag.strip.slide, u, 0, 100), ui.drag.merge);
+        applyMixLevel(ui.drag.strip, Slide.valueFrom(ui.drag.strip.slide, u, 0, ui.drag.strip.slide.max), ui.drag.merge);
         return true;
       }
       if (ui.drag.kind === 'traySwipe') {

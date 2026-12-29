@@ -70,6 +70,11 @@ std::shared_ptr<const Spec> read(const std::string& text) {
     for (auto& l : s.lane) std::fill(std::begin(l), std::end(l), int16_t(-1));
     if (!ok || !j.isObject()) return out;
     s.rest = without(text, "\"flings\"");
+    s.direct = j["direct"].integer(0) != 0;
+    for (const Json& slot : j["tracks"].items()) {
+        const int i = slot.integer(-1);
+        if (i >= 0 && i < MOST_THINGS) s.track[i] = true;
+    }
     s.seed = uint32_t(j["seed"].integer(1));
     s.bars = std::clamp(num(j, "bars", 4), 1.f, 64.f);
     s.knocks = std::clamp(num(j, "knocks", 100), 0.f, 100.f) * 0.01f;
@@ -1007,7 +1012,19 @@ struct Unit::State {
             if (!m.on) { q.on = 0; continue; }
             q.at = m.is.at; q.v = m.v; q.spin = m.spin; q.still = m.awake ? 0 : q.still + 1;
         }
-        for (int q = 0; q < s.many; ++q) { const int i = s.order[q]; if (Thing* t = w.thing[i]) { w.turn(i); t->step(w); } }
+        for (int q = 0; q < s.many; ++q) {
+            const int i = s.order[q];
+            Thing* t = w.thing[i];
+            if (!t) continue;
+            w.turn(i);
+            band.source(w,i);
+            const bool silent = w.silent;
+            w.picture = !silent && band.picture(i);
+            w.silent |= w.picture;
+            t->step(w);
+            w.picture = false;
+            w.silent = silent;
+        }
         if (w.jolt > 0.3f) bodies.wake(w.joltAt, 120, w.jolt);
         w.jolt = 0;
         ++w.now;
@@ -1055,6 +1072,7 @@ struct Unit::State {
             else if (Thing* t = w.thing[i]) t->play(w, in[i], out[i], n);
             else if (std::strcmp(k.id, "in") == 0) { std::copy_n(L, n, out[i].l[0]); std::copy_n(R, n, out[i].r[0]); } // the way in: what the track plays
             else if (k.in && !k.out) for (int x = 0; x < n; ++x) { wireL[x] += in[i].l[0][x]; wireR[x] += in[i].r[0][x]; } // the way out
+            if (k.out) band.radiate(w, i, out[i], n, room.on ? room.near() : 1, air, s.direct ? 0.f : 1.f);
             float pk = 0;
             const auto up = [&](float v) {
                 v = std::fabs(v);
@@ -1169,7 +1187,7 @@ struct Unit::State {
         const bool hasStrips = (room.on || microphones) && band.players() > 0;
         float stripSumL[STEP] = {}, stripSumR[STEP] = {}, stripMax[STEP] = {}, linkGain[STEP];
         bool needStripMeasure = false;
-        if (hasStrips) {
+        if (hasStrips && air > 0) {
             if (crashing > 0 || limEnv > EASES) needStripMeasure = true;
             else for (int x = 0; x < n; ++x) if (rawImp[x] >= 1.f) { needStripMeasure = true; break; }
             if (needStripMeasure) band.nearMeasure(w, block, n, stripSumL, stripSumR, stripMax);
@@ -1199,8 +1217,10 @@ struct Unit::State {
                 limited = true;
             }
             linkGain[x] = g;
+            air += std::clamp((s.direct ? 0.f : 1.f) - air, -.001f, .001f);
             L[x] = guard(a);
             R[x] = guard(b);
+            L[x] *= air; R[x] *= air;
             sum = std::max(std::fabs(L[x]) + std::fabs(R[x]), sum * 0.9998f);
         }
         if (limited && needStripMeasure) band.nearLimit(w, block, n, linkGain);
@@ -1226,7 +1246,7 @@ struct Unit::State {
                 const Vec receiver = mic[m%2];
                 const float cm = length(from - receiver);
                 far[m] = a.delay(cm, sr);
-                gain[m] = Air::level(cm)*w.pass(from, receiver)*(paths == 2 ? 1.f : .5f);
+                gain[m] = band.pairGain(room,i,cm)*w.pass(from, receiver)*(paths == 2 ? 1.f : .5f);
                 if (room.on || microphones) {
                     a.direct[m].aim(w.put[i], w.ray(i, receiver - from), cm, sr);
                     if (!a.mic) a.direct[m].reset();
@@ -1280,6 +1300,7 @@ struct Unit::State {
         take(s, clk.running);
         fly();
         sit(s, c);
+        if (air < 0) air = s.direct ? 0 : 1;
         woodAt = 6.2831853f * 96 / float(sr);
         const double all = 16. * double(s.bars);
         w.reel = s.tape >= 0 ? c.reel : nullptr;
@@ -1347,7 +1368,7 @@ struct Unit::State {
             if (w.nPresses) { m = std::max(1, w.limbsPress(into, m)); idle = 0; for (int k = 0; k < s.things; ++k) if (w.limbs[k].any()) dozes &= ~tabletop::some(k); }
             block = w.block = i;
             const Some audible = w.band ? band.sounds(i, m) : 0;
-            dozes &= ~audible;
+            dozes &= ~(audible & ~band.pictures());
             // Sleep only at step boundaries. Wake at the actual input
             // sample, never at the start of a block containing it.
             for (int x = 0; x < m; ++x) {
@@ -1381,6 +1402,7 @@ struct Unit::State {
     }
     // who plays what in this block: the tracks that stand at a thing, and the Table's own at the chosen one, if nobody does there
     bool microphones=false;
+    float air = -1;
     void sit(const Spec& s, const FxCtx& c) {
         for (auto& l : w.lyrics) l = {};
         if (s.chosen >= 0) w.lyrics[s.chosen] = c.lyrics;
@@ -1391,7 +1413,8 @@ struct Unit::State {
             const Stand& q = c.stands[k];
             if (q.slot < 0 || q.slot >= s.things || !s.put[q.slot].kind || taken >> q.slot & 1 || !q.notes) continue;
             w.lyrics[q.slot] = q.lyrics;
-            taken |= tabletop::some(q.slot); list[standCount++] = q;
+            taken |= tabletop::some(q.slot); list[standCount] = q;
+            list[standCount++].track = s.track[q.slot];
         }
         // Borrow the stand's timed lifts without changing the microphone path.
         const bool own=s.chosen>=0 && c.struck && w.thing[s.chosen];
@@ -1412,7 +1435,7 @@ struct Unit::State {
         if (w.band) {
             Some whom = 0;
             most = std::max(1, band.play(w, c.struckFrom, i, most, whom));
-            if (whom) { idle = 0; dozes &= ~whom; }
+            if (whom) { idle = 0; dozes &= ~(whom & ~band.pictures()); }
             return most;
         }
         if (i == 0) keys(s, c);

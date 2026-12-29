@@ -402,7 +402,11 @@ public:
         return {h.up, h.x, h.y};
     }
     Vec travel() const override { return {b.away, 0, b.yaw}; }
+    // The track can move this action while the string bank sleeps.
+    uint32_t playing[4] = {};
+    uint8_t hammer[(KEYS + 7) / 8] = {};
     void step(World& w) override {
+        for (int i = 0; i < 4; ++i) playing[i] = w.picture ? w.down[i] : 0;
         if (bears > 0) bears = bears < 1e-6f ? 0.f : bears * std::max(0.f, 1 - w.dt / 0.35f);
         if (w.running) b.away = std::min(65.f, b.away + float(w.inc16 * w.span / 16) * w.dial(D::CASTORS));
         if (b.spin != 0) {
@@ -514,6 +518,11 @@ public:
     }
     void keyUp(int note, int speed) override { s.keyUp(note, speed); }
     void key(World& w, int note, float how) override {
+        if (w.picture && note >= LOW && note <= TOP) {
+            const int i = note - LOW;
+            playing[note >> 5] |= 1u << (note & 31);
+            hammer[i >> 3] ^= uint8_t(1u << (i & 7));
+        }
         if (w.silent || note<LOW || note>=LOW+KEYS || life.trapped(b.life,note) || b.life.roll.holds(note)) return;
         if (!w.pressing && (w.limbs[w.self].keys[note>>5] & (1u<<(note&31)))) return;
         s.strike(note,how);
@@ -1356,9 +1365,16 @@ public:
         for (int i = 0; i < MOST_LAID; ++i) to[KEYS + i] = uint8_t(std::clamp(s.height(i) * 20, 0.f, 255.f));
         uint8_t* q = to + KEYS + MOST_LAID;
         for (int i = 0; i < 3; ++i) *q++ = uint8_t(std::clamp(foot[i], 0.f, 1.f) * 255);
-        for (int i = 0; i < KEYS; i += 8) { *q = 0; for (int j = 0; j < 8; ++j) *q |= uint8_t(s.blow(LOW + i + j) << j); ++q; }
+        for (int i = 0; i < KEYS; i += 8) { *q = hammer[i >> 3]; for (int j = 0; j < 8; ++j) *q ^= uint8_t(s.blow(LOW + i + j) << j); ++q; }
         PianoLife::more(b.life, q);
         for (int i = 0; i < KEYS; ++i) to[ACTION + i] = uint8_t(int(s.depth(LOW + i) * 15 + 0.5f) | int(s.lifted(LOW + i) * 15 + 0.5f) << 4);
+        for (int i = 0; i < KEYS; ++i) {
+            const int key = LOW + i;
+            if (playing[key >> 5] >> (key & 31) & 1) {
+                to[i] |= 64 | 128 | 16;
+                to[ACTION + i] = 255;
+            }
+        }
         uint8_t* gone = to + ACTION + KEYS;
         for (int i = 0; i < KEYS; i += 8) { *gone = 0; for (int j = 0; j < 8; ++j) *gone |= uint8_t((b.life.wear.key[i + j].gone & Wear::KEY ? 1 : 0) << j); ++gone; }
         life.ends(gone);

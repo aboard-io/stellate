@@ -217,7 +217,6 @@ These documents record decisions to make and designs to test. Check the relevant
 These findings belong to the recordings, builds and listeners named in each study. Use the methods to repeat a comparison. A score alone cannot establish what a listener will hear.
 
 - [Trace recordings to their sources](../STUDY-SOURCES.md)
-- [Audit sound and training sources](../SOUND-SOURCES.md)
 - [Read the physical modeling report](../MODELING_REPORT.md)
 - [Review General MIDI model coverage](../GM-MODELS.md)
 - [See where networks run](../NETWORKS.md)

@@ -95,6 +95,9 @@ function mount(el, host) {
     if (!at && !C.when(id, args)) { const why = C.whyNot(id, args); if (why) say(why); return false; }
     if (M.start) M.start();
     const r = C.exec(id, args, { ...(merge !== undefined ? { merge } : {}), ...(at !== undefined ? { at } : {}) });
+    if (id === 'room.listen') say(msg('tabletop-listen-tip'));
+    if ((id === 'room.lay' || id === 'room.make') && A.standBy(args.slot).some((/** @type {number} */ t) => (M.song.tracks[t]?.stands ?? -1) >= 0))
+      say(msg('room-prepared'));
     if (id === 'room.use') stand?.assemble?.(calm.matches);
     soon();
     return r;
@@ -618,11 +621,16 @@ function mount(el, host) {
   const let_go = () => { if (grip) grip.let_go(); if (calm.matches) settle(); P.dragging = false; long.hidden = true; room?.held(false); soon(); };
 
   // A right click: what is under it opens its menu, and the open floor or a wall offers what can stand there.
+  const listen = () => {
+    run('room.menu', { open: true, section: 'room' });
+    say(msg('tabletop-listen-tip'));
+  };
   const offer = (/** @type {TableVec2} */ xy) => {
     if (!room) return;
     const got = room.pick(xy[0], xy[1], 6), tapeSlot = got && parts.mine(got.id) ? taped()?.slot : null;
     const sl = tapeSlot ?? (got?.id[0] === 'g' ? +got.id.slice(1) : -1);
     if (panels?.over(xy, 'looper')) return;
+    if (got?.id[0] === 'm') { listen(); return; }
     if (sl < 0) { hud?.addAt(xy); return; }
     choose('g' + sl);
     hud?.openRing(sl);
@@ -670,6 +678,7 @@ function mount(el, host) {
       toggle(g.slot, g.step, g.q, undefined, g.id);
       return;
     }
+    if (g.pick?.[0] === 'm') { listen(); return; }
     choose(g.pick || '');
     if (g.pick && g.pick[0] === 'g') hud?.openRing(+g.pick.slice(1));
     else if (g.pick && parts.mine(g.pick)) { const tp = taped(); if (tp) hud?.openRing(tp.slot); }

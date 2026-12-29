@@ -9,8 +9,9 @@ const S = () => M.song, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 // ======================================================================= how loud a fader is, and what it says
 /** a fader goes finely near the top and quickly at the bottom, as one of a desk does. up: 0 to 100, level: as the song keeps it */
-const LAW = 2.2;
-const toLevel = up => Math.round(100 * (up / 100) ** LAW * 100) / 100, toUp = level => 100 * (clamp(level, 0, 100) / 100) ** (1 / LAW);
+// Unity (100) leaves the same headroom on the desk and in Arrange.
+const LAW = 2.2, TOP = 127;
+const toLevel = up => Math.round(TOP * (up / 100) ** LAW * 100) / 100, toUp = level => 100 * (clamp(level, 0, TOP) / TOP) ** (1 / LAW);
 /** is it a loudness, whose fader goes by toUp? A drum's in its kit is one too */
 const isLevel = at => /^((tracks|buses)\.\d+(\.kit\.\d+\.strip)?\.level|master)$/.test(at);
 const dbText = level => level > 0.02 ? Units.db(20 * Math.log10(level / 100), { places: 1 }).replace('-', '−') : msg('track-silent');
@@ -202,7 +203,7 @@ const chooseDrum = (t, pad) => { U.pad = pad; g.heard(t, pad, 110); choose(t); }
 const padLevel = (t, pad) => ({ path: ['tracks', t, 'kit', pad, 'strip', 'level'], value: A.padStrip(S().tracks[t], pad).level, def: 100,
   put: (up, drag) => act('pad.level', { t, pad, value: toLevel(up) }, drag) });
 /** a drum's level, for a menu: here, and over its row of notes (ui/daw-notes.js) */
-const drumLevel = (t, pad) => { const v = padLevel(t, pad), name = g.padsOf(S().tracks[t])[pad]; return W.S88Plain.range({ id: 'mlv' + g.X.laneKey(t, pad), song: v.path.join('.'), label: msg('daw-level'), about: msg('track-volume-of', { name }), max: 100, step: 0.1, def: 100, value: toUp(v.value), color: color(t), format: up => dbText(toLevel(up)), set: v.put, done: paint }); };
+const drumLevel = (t, pad) => { const v = padLevel(t, pad), name = g.padsOf(S().tracks[t])[pad]; return W.S88Plain.range({ id: 'mlv' + g.X.laneKey(t, pad), song: v.path.join('.'), label: msg('daw-level'), about: msg('track-volume-of', { name }), max: 100, step: 0.1, def: toUp(v.def), value: toUp(v.value), color: color(t), format: up => dbText(toLevel(up)), set: v.put, done: paint }); };
 /** all that can be done with one drum: how loud it is and where, then mute, solo, its lines and its sound */
 function drumMenu(el, t, pad) {
   const tr = S().tracks[t], name = g.padsOf(tr)[pad], id = g.X.laneKey(t, pad);
@@ -219,7 +220,7 @@ function drumHead(t, pad, small) {
   const hear = h('button', { type: 'button', class: 'sign', 'data-k': `tr${id}.hear`, title: msg('track-hear-drum', { name }), 'aria-label': msg('track-hear-drum', { name }), 'aria-pressed': String(U.t === t && U.pad === pad), 'aria-haspopup': small ? 'menu' : null,
     onclick: e => { const at = e.currentTarget; chooseDrum(t, pad); if (small) drumMenu(document.querySelector(`.surface [data-k="tr${id}.hear"]`) || at, t, pad); } },
     icon(sign, 18), small && h('span', { class: has.length ? 'moved' : null, title: has.length ? msg('track-automation-moving', { name, what: said }) : null }, name));
-  const bar = !small && W.S88Plain.range({ id: 'lv' + id, song: v.path.join('.'), label: name, about: msg('track-volume-of', { name }), max: 100, step: 0.1, def: 100, value: toUp(v.value), color: c, format: up => dbText(toLevel(up)), set: v.put, done: paint });
+  const bar = !small && W.S88Plain.range({ id: 'lv' + id, song: v.path.join('.'), label: name, about: msg('track-volume-of', { name }), max: 100, step: 0.1, def: toUp(v.def), value: toUp(v.value), color: c, format: up => dbText(toLevel(up)), set: v.put, done: paint });
   if (bar) bar.setAttribute('aria-label', msg('track-volume-of', { name }));
   return h('div', { class: 'drumhead' + (U.t === t && U.pad === pad ? ' on' : '') + (quiet ? ' off' : ''), 'data-pad': pad, style: { '--c': c, '--tint': tint(c) },
     oncontextmenu: e => { if (e.defaultPrevented || e.target.closest('.rg')) return; e.preventDefault(); drumMenu(e.currentTarget.querySelector('.sign'), t, pad); } }, hear, bar,

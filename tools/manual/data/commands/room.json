@@ -241,6 +241,16 @@
    "changes": "the Table",
    "example": "room.use track=0\nroom.bars value=8"
   },
+  "room.listen": {
+   "about": "Chooses how you hear the song. Direct plays the Arrange mix. Microphones add the sound of the room.",
+   "args": {
+    "direct": "Use `true` for Direct or `false` for Microphones. Leave it out to switch between them.",
+    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+   },
+   "needs": "a Table in the song",
+   "changes": "the Table",
+   "example": "stand.all\nroom.listen direct=true"
+  },
   "room.level": {
    "about": "Sets how loud the whole Table is.",
    "args": {

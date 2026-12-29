@@ -476,6 +476,14 @@ if (process.argv.includes('--looper')) {
   // Toggle Interface sounds off & back on via Walls & air console (locate page holding hudSound)
   C.exec('room.menu', { open: true, section: 'room' });
   stepFrames(2);
+  for (const [index,label] of ['Direct','Microphones'].entries()) {
+    const listen = stageEl.querySelectorAll('.rh-proxy').find(e => e.dataset.rhId === 'tray:room:listen:' + index);
+    assert(listen?.getAttribute('aria-label')?.includes(label),label);
+    listen.focus();
+    sendKey(listen,'Enter');
+    stepFrames(2);
+    assert.equal(!!A.tabletop().direct,index === 0,label);
+  }
   let rPage = 0, sw = null, rLay = null;
   for (let p = 0; p < 4; ++p) {
     const candidate = Tray.layout({ section: 'room', page: p }, { w: 1440, h: 900 }, T, C, null, { tableState: A.tabletop(), soundEnabled: hud.sound.enabled });

@@ -573,7 +573,7 @@ const studios = (song, current = song === (M() || {}).song, map = new Map()) => 
         return { ...pat, ...(own ? { mangles: [], subs: [] } : {}), ...(mine || {}), notes, lanes: lanesFor(pat.lanes, d).concat((mine && mine.lanes) || []) };
       });
       const x = { ...q, patterns, cur: tr.cur, div: own ? 1 : tr.div, groove: own ? 0 : tr.groove, human: own ? 0 : tr.human, clock: tr.clock, snap: tr.snap, follow: own ? 'OFF' : tr.follow, solo: tr.solo, mute: tr.mute || q.mute ? 1 : 0, out: out0,
-        level: bus ? q.level : clamp(q.level * scale, 0, 100), pan: bus ? q.pan : clamp(q.pan + tr.pan, -100, 100), midiCh: tr.midiCh, vid: k ? 0 : tr.vid };
+        level: bus ? q.level : clamp(q.level * scale, 0, h.id === 'tabletop' || h.id === 'stand' ? 127 : 100), pan: bus ? q.pan : clamp(q.pan + tr.pan, -100, 100), midiCh: tr.midiCh, vid: k ? 0 : tr.vid };
       if (bus) x.sends = []; else if (!own) { x.sends = tr.sends; x.eq = tr.eq; }
       x.inserts = ins(q.inserts && q.inserts.length ? q.inserts : b.group ? [] : tr.inserts);
       if (q.patch && q.patch.n9Input) x.patch = { ...q.patch, n9Input: q.patch.n9Input.flatMap((/** @type {any[]} */ r) => (r[0] < idx.length ? [[idx[r[0]], ...r.slice(1)]] : [])) };

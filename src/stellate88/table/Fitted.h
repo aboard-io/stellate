@@ -291,12 +291,12 @@ public:
         return true;
     }
     void step(World& w) override {
-        if (w.silent) return;
+        if (w.silent && !w.picture) return;
         bool lifted = false;
         if constexpr (HasHook<P>::value) lifted = w.dial(P::hookDial) > 0.05f;
         if constexpr (strings || bars)
             if (sympathetic.driven && ((w.now+w.self)&31) == 0) contacts(w);
-        bool held = false;
+        bool held = w.picture && w.player[w.self].held();
         for (auto& v : voices) if (v.on) {
             auto& c = v.c;
             if (lifted) c.held = false;

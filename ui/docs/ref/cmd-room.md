@@ -35,6 +35,7 @@ Table: Commands on this page
 | [`room.level`](#room-level) | Sets how loud the whole Table is. |
 | [`room.lift`](#room-lift) | Takes one thing off a piano's strings, or all of them. |
 | [`room.light`](#room-light) | Sets how bright the lamp over the Table is. |
+| [`room.listen`](#room-listen) | Chooses how you hear the song. |
 | [`room.look`](#room-look) | Frame the whole room, a thing, or its keys and pedals |
 | [`room.make`](#room-make) | Give a part of an instrument another material: a wooden bell, a glass bar, gut strings. |
 | [`room.mend`](#room-mend) | Mend the broken parts and any torn paper. |
@@ -640,7 +641,35 @@ room.light value=40
 song.tracks[0].host.state.light: was 80, now 40
 ```
 
-See also: [`room.level`](cmd-room.md#room-level), [`room.lift`](cmd-room.md#room-lift), [`room.look`](cmd-room.md#room-look), [`room.make`](cmd-room.md#room-make).
+See also: [`room.level`](cmd-room.md#room-level), [`room.lift`](cmd-room.md#room-lift), [`room.listen`](cmd-room.md#room-listen), [`room.look`](cmd-room.md#room-look).
+
+## room.listen
+
+```text
+room.listen [direct=TRUE] [track=WHOLE]
+```
+
+Chooses how you hear the song. Direct plays the Arrange mix. Microphones add the sound of the room.
+
+Table: Arguments of room.listen
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `direct` | true or false | No |  |  | Use `true` for Direct or `false` for Microphones. Leave it out to switch between them. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+Needs: a Table in the song. Changes: the Table.
+
+```spl alone
+stand.all
+room.listen direct=true
+```
+
+```result
+song.tracks[8].host.state.direct: added 1
+```
+
+See also: [`room.lift`](cmd-room.md#room-lift), [`room.light`](cmd-room.md#room-light), [`room.look`](cmd-room.md#room-look), [`room.make`](cmd-room.md#room-make).
 
 ## room.look
 
@@ -665,7 +694,7 @@ room.look
 
 The song does not change.
 
-See also: [`room.lift`](cmd-room.md#room-lift), [`room.light`](cmd-room.md#room-light), [`room.make`](cmd-room.md#room-make), [`room.mend`](cmd-room.md#room-mend).
+See also: [`room.light`](cmd-room.md#room-light), [`room.listen`](cmd-room.md#room-listen), [`room.make`](cmd-room.md#room-make), [`room.mend`](cmd-room.md#room-mend).
 
 ## room.make
 
@@ -694,7 +723,7 @@ room.make slot=0 part="BAR" of="glass"
 song.tracks[1].host.state.things[0].made: added {"BAR":"glass"}
 ```
 
-See also: [`room.light`](cmd-room.md#room-light), [`room.look`](cmd-room.md#room-look), [`room.mend`](cmd-room.md#room-mend), [`room.menu`](cmd-room.md#room-menu).
+See also: [`room.listen`](cmd-room.md#room-listen), [`room.look`](cmd-room.md#room-look), [`room.mend`](cmd-room.md#room-mend), [`room.menu`](cmd-room.md#room-menu).
 
 ## room.mend
 
