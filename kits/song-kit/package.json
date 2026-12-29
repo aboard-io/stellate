@@ -1,0 +1,12 @@
+{
+  "name": "@stellate/song-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": { "types": "./index.d.ts", "import": "./index.mjs" },
+    "./quartet": { "types": "./quartet.d.ts", "import": "./quartet.mjs" },
+    "./scores": { "types": "./scores.d.ts", "import": "./scores.mjs" }
+  }
+}

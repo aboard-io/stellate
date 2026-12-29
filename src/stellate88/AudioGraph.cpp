@@ -17,7 +17,7 @@ static inline void s88CpuRelax() { std::this_thread::yield(); }
 #include <mach/thread_policy.h>
 #include <pthread.h>
 #include <pthread/qos.h>
-#if __has_include(<os/workgroup.h>)
+#if __has_include(<os/workgroup.h>) && __has_builtin(__builtin_available)
 #include <os/workgroup.h>
 #define S88_HAS_OS_WORKGROUP 1
 #endif

@@ -121,12 +121,6 @@ struct Blown {
         c.hz = c.key * s88m::exp2(double(cents(m) + 100 * w.bend) / 1200); // (a player bends it with the lips, or the slide)
         const float pressure = fed ? breath : (w.breath >= 0 ? w.breath : breath) * m.shape();
         c.pos = std::clamp(pressure, 0.f, 1.f); c.posY = lip; c.posZ = z;
-        if (const auto& r=w.reflex(); r.strength && mine) {
-            // The lip jumps register, closes, then overblows on the return.
-            c.hz*=s88m::exp2((r.yelp()+r.aim*1.6f)/12);
-            c.posY=std::clamp(c.posY+.42f*r.shock,0.f,1.f);
-            c.pos=Nerves::unit(c.pos*r.push()*(1-r.swallow()));
-        }
         c.vel = least + (1 - least) * m.vel; c.held = v.held; c.touch = 1;
         c.seed = c.dice = c.who = m.who; c.played = played; c.struck = struck; c.deeds = deeds;
         c.running = w.running; c.beat = w.pos16 / 4; c.clock = double(w.now) * double(w.dt);
@@ -163,8 +157,8 @@ struct Blown {
     void step(const World& w, const Mouth& m, bool other) {
         Voice& v = voice[now];
         if (m.held && !v.on) { begin(w, m); return; } // (a song that begins in the middle of his note)
-        const bool ends = v.on && v.held && !m.held;
-        if (ends || other) since = 3;
+        const bool endsNote = v.on && v.held && !m.held;
+        if (endsNote || other) since = 3;
         if (++since < 4) return; // (what the model is told changes no faster than that)
         since = 0;
         for (Voice& q : voice) {

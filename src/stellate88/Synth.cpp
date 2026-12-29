@@ -973,7 +973,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         cs.pos += n;
     }
     const int lane = rt.laneNow;
-    const float* lanes = rt.lane;
+    const float* laneValues = rt.lane;
     const bool drums = tr.mode == MODE_DRUMS;
     // on a drum track the track's CUTOFF, RESONANCE and AGE move every pad from where it is
     const float mCut = drums ? tr.patch.cut - 110 : 0, mRes = drums ? tr.patch.res - 10 : 0, mAge = drums ? tr.patch.age : 0;
@@ -1049,8 +1049,8 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     float gx[Track::maxGen];
     if (v.gen) for (int j = 0; j < tr.nGenV; ++j) gx[j] = 0;
     // the track's destinations are moved by its most recent voice (a global source reads the same from any)
-    const bool newest = tr.genT && v.age == rt.newestAge;
-    if (newest) for (const Route& r : P.mod) if (r.dst > 0 && !r.code && r.slot < 0 && rt.hasDest(r.dst)) rt.routed(r.dst) = 0;
+    const bool isNewest = tr.genT && v.age == rt.newestAge;
+    if (isNewest) for (const Route& r : P.mod) if (r.dst > 0 && !r.code && r.slot < 0 && rt.hasDest(r.dst)) rt.routed(r.dst) = 0;
     // an old destination's own code (a route's x, or a lane's on one that had none: (value - 64) / 64)
     auto moveByCode = [&](int code, float x) {
         switch (code) {
@@ -1087,7 +1087,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
         if (r.via) x *= src[r.via]; // (section 31: the amount scaled by a second source)
         if (!r.code) { // a general destination: a voice's (its slot), or the track's
             if (r.slot >= 0) { if (v.gen) gx[r.slot] += x; }
-            else if (newest && rt.hasDest(r.dst)) rt.routed(r.dst) += x;
+            else if (isNewest && rt.hasDest(r.dst)) rt.routed(r.dst) += x;
             continue;
         }
         moveByCode(r.code, x);
@@ -1129,19 +1129,19 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     // automation) of the track's own shifts it from there; a modulation lane moves it about its own
     float fenvLane = 0;
     bool fenvLaned = false;
-    if (lanes[LD_CUTOFF] >= 0) cutBase = lanes[LD_CUTOFF] + mCut + cardCut + (drums ? 0.f : tr.patch.cut - lagCut - tr.base[0].cut);
-    if (lanes[LD_RES] >= 0) resBase = lanes[LD_RES] + mRes + cardRes + (drums ? 0.f : tr.patch.res - lagRes - tr.base[0].res);
-    if (lanes[LD_DRIVE] >= 0) drvBase = lanes[LD_DRIVE] + (drums ? 0.f : tr.patch.drive - lagDrv - tr.base[0].drive);
-    if (lanes[LD_ENV] >= 0) { fenvLane = TP_MIN[TP_ENV] + (TP_MAX[TP_ENV] - TP_MIN[TP_ENV]) * lanes[LD_ENV] / 127 + tr.patch.fenv - lagEnv - tr.base[0].fenv; fenvLaned = true; }
+    if (laneValues[LD_CUTOFF] >= 0) cutBase = laneValues[LD_CUTOFF] + mCut + cardCut + (drums ? 0.f : tr.patch.cut - lagCut - tr.base[0].cut);
+    if (laneValues[LD_RES] >= 0) resBase = laneValues[LD_RES] + mRes + cardRes + (drums ? 0.f : tr.patch.res - lagRes - tr.base[0].res);
+    if (laneValues[LD_DRIVE] >= 0) drvBase = laneValues[LD_DRIVE] + (drums ? 0.f : tr.patch.drive - lagDrv - tr.base[0].drive);
+    if (laneValues[LD_ENV] >= 0) { fenvLane = TP_MIN[TP_ENV] + (TP_MAX[TP_ENV] - TP_MIN[TP_ENV]) * laneValues[LD_ENV] / 127 + tr.patch.fenv - lagEnv - tr.base[0].fenv; fenvLaned = true; }
     // a TABLE X/Y/Z lane moves the operator's own point (glided with it); the routes move it as they are
-    const float tLane[3] = { lanes[LD_TABLEX] >= 0 ? lanes[LD_TABLEX] - 64 : 0.f, lanes[LD_TABLEY] >= 0 ? lanes[LD_TABLEY] - 64 : 0.f,
-                             lanes[LD_TABLEZ] >= 0 ? lanes[LD_TABLEZ] - 64 : 0.f };
+    const float tLane[3] = { laneValues[LD_TABLEX] >= 0 ? laneValues[LD_TABLEX] - 64 : 0.f, laneValues[LD_TABLEY] >= 0 ? laneValues[LD_TABLEY] - 64 : 0.f,
+                             laneValues[LD_TABLEZ] >= 0 ? laneValues[LD_TABLEZ] - 64 : 0.f };
     const float tRoute[3] = { tpos, tposY, tposZ };
     tpos += tLane[0]; // (the other operators' pos: as before)
-    if (lanes[LD_FM] >= 0) fm *= lanes[LD_FM] / 64;
-    if (lanes[LD_BEND] >= 0) bend += lanes[LD_BEND];
-    if (lanes[LD_VOWEL] >= 0) vowel += (lanes[LD_VOWEL] - 64) / 64;
-    const float age = clampf((lanes[LD_AGE] >= 0 ? lanes[LD_AGE] : P.age - lagAge) + mAge + ageMod, 0, 127) / 127;
+    if (laneValues[LD_FM] >= 0) fm *= laneValues[LD_FM] / 64;
+    if (laneValues[LD_BEND] >= 0) bend += laneValues[LD_BEND];
+    if (laneValues[LD_VOWEL] >= 0) vowel += (laneValues[LD_VOWEL] - 64) / 64;
+    const float age = clampf((laneValues[LD_AGE] >= 0 ? laneValues[LD_AGE] : P.age - lagAge) + mAge + ageMod, 0, 127) / 127;
     // glide: an exponential approach in pitch with a fixed time, whatever the interval (the acid line's slide)
     if (v.pitch != v.pitchTarget && !(dOn && P.drv.porta > 0)) { // (a driver's portamento moves it a tick at a time)
         if (v.move.on) {} // (a hand's way there: below)
@@ -1245,8 +1245,8 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
                 float& now = v.rackNow[j];
                 int& left = v.rackLeft[j];
                 float goal = P.rack[j];
-                for (int i = 0; i < tr.controls; ++i) {
-                    const auto& lead = tr.control[i];
+                for (int controlIndex = 0; controlIndex < tr.controls; ++controlIndex) {
+                    const auto& lead = tr.control[controlIndex];
                     if (lead.dial != j || lead.source >= S.nTracks) continue;
                     const auto& source = trk[size_t(lead.source)];
                     if (!source.hasDest(lead.lane)) continue;

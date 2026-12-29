@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
+import { listen, connection } from './scores-http.mjs';
 import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -12,13 +13,13 @@ import { server } from '../tools/feedback/serve.mjs';
 import { cleanDatabase, extractCatalogue, extractTuneCodes, formatTitle, isBrokenText, repairText } from '../tools/scores/clean.mjs';
 import { makeWriter, openDb, resolveDuplicates } from '../tools/scores/db.mjs';
 import { openScores } from '../tools/scores/store.mjs';
-import { cleanPieceName, extractPieceNum, nonZeroOpenIvs, tunesBeginAlike } from '../tools/scores/works.mjs';
+import { extractPieceNum } from '../tools/scores/works.mjs';
 
 /** Minimal HTTP helper. @param {string} url */
 function req(url) {
   return new Promise((resolve, reject) => {
     const u = new URL(url);
-    const q = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: 'GET', agent: false }, r => {
+    const q = http.request({ host: u.hostname, port: u.port, path: u.pathname + u.search, method: 'GET', ...connection(u) }, r => {
       const ch = /** @type {Buffer[]} */ ([]);
       r.on('data', d => ch.push(d));
       r.on('end', () => {
@@ -141,12 +142,12 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
   db.close();
 
   const beforeSha = splChecksum(rawDb);
-  cleanDatabase(rawDb, cleanDb, { quiet: true });
+  cleanDatabase(rawDb, cleanDb, { quiet: true, every: true });
   const afterSha = splChecksum(cleanDb);
   assert.equal(afterSha, beforeSha, 'score_spl checksum must be identical before and after cleaning');
 
   // Verify idempotency: running cleanDatabase a second time gives identical cleaned fields.
-  cleanDatabase(cleanDb, cleanDb2, { quiet: true });
+  cleanDatabase(cleanDb, cleanDb2, { quiet: true, every: true });
   const d1 = openDb(cleanDb, { readOnly: true });
   const d2 = openDb(cleanDb2, { readOnly: true });
   t.after(() => { d1.close(); d2.close(); });
@@ -178,9 +179,9 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
   assert.equal(get('bachAttr').composer, 'Attributed to Johann Sebastian Bach');
   assert.equal(get('banch1').composer, 'Adriano Banchieri');
   assert.equal(get('attw1').composer, 'Thomas Attwood');
-  assert.equal(get('layb1').composer, '');
+  assert.equal(get('layb1').composer, 'Unknown composer');
   assert.equal(get('layb1').arranger, 'W. B. Laybourn');
-  assert.equal(get('arrDot1').composer, '');
+  assert.equal(get('arrDot1').composer, 'Unknown composer');
   assert.equal(get('arrDot1').arranger, 'Rahil Lakhman');
   assert.equal(get('tchaiArr').composer, 'Pyotr Ilyich Tchaikovsky');
   assert.equal(get('tchaiArr').arranger, 'Iddo Landau');
@@ -194,7 +195,7 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
   assert.equal(get('cpdlDash').composer, 'Barcrofte');
   assert.equal(get('marais1').composer, 'Marin Marais');
   assert.equal(get('josh1').composer, 'Joshua Albert');
-  assert.equal(get('circaOnly').composer, '');
+  assert.equal(get('circaOnly').composer, 'Unknown composer');
 
   // Non-composers, tune codes, Traditional evidence, hidden scraps/no-title/broken
   assert.equal(get('junkComp').title, 'Mystery Jig');
@@ -203,7 +204,7 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
   assert.equal(get('junkComp').shelf, 'Dance tunes');
   assert.equal(get('junkComp').living, 0);
 
-  assert.equal(get('userComp').composer, '');
+  assert.equal(get('userComp').composer, 'Unknown composer');
   assert.equal(get('userComp').living, 1);
   assert.equal(get('noTitle').hidden, 1);
   assert.equal(get('noTitle').hide_reason, 'no title');
@@ -233,9 +234,8 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
 
   // ---- HTTP server tests: normal mode vs STELLATE_SCORES_PUBLIC=1
   const sAll = server(root, { dir: fb, scores: cleanDb, publicOnly: false });
-  await new Promise(ok => sAll.listen(0, '127.0.0.1', () => ok(undefined)));
+  const atAll = await listen(sAll);
   t.after(() => { sAll.close(); sAll.closeAllConnections(); });
-  const atAll = `http://127.0.0.1:${/** @type {any} */ (sAll.address()).port}`;
 
   // Summary includes shelves
   const sum = (await req(atAll + '/scores')).json();
@@ -272,9 +272,8 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
   process.env.STELLATE_SCORES_PUBLIC = '1';
   t.after(() => { if (prevPub === undefined) delete process.env.STELLATE_SCORES_PUBLIC; else process.env.STELLATE_SCORES_PUBLIC = prevPub; });
   const sPub = server(root, { dir: fb, scores: cleanDb });
-  await new Promise(ok => sPub.listen(0, '127.0.0.1', () => ok(undefined)));
+  const atPub = await listen(sPub);
   t.after(() => { sPub.close(); sPub.closeAllConnections(); });
-  const atPub = `http://127.0.0.1:${/** @type {any} */ (sPub.address()).port}`;
 
   const sumPub = (await req(atPub + '/scores')).json();
   assert.equal(sumPub.publicOnly, true);
@@ -287,11 +286,11 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
   assert.equal((await req(atPub + '/scores/find?composer=Toby+Fox&all=1')).json().items.length, 0);
   assert.equal((await req(atPub + '/scores/toby1.spl')).status, 404, 'STELLATE_SCORES_PUBLIC=1 must refuse living score by ID');
   assert.equal((await req(atPub + '/scores/popUnk.spl')).status, 404, 'STELLATE_SCORES_PUBLIC=1 must refuse unknown pop score by ID');
-  assert.equal((await req(atPub + '/scores/fl1.spl')).status, 200, 'STELLATE_SCORES_PUBLIC=1 still serves pre-1956 PD scores');
+  assert.equal((await req(atPub + '/scores/fl2.spl')).status, 200, 'STELLATE_SCORES_PUBLIC=1 still serves pre-1956 PD scores');
 });
 
 test('collection splitting: Op. 25 in order with Cello+No. 7 joined, Winterreise apart, whole cycle apart, single pieces intact', async t => {
-  // Unit checks for piece-number, piece-name, and opening-tune matching (transposition, pickup, repeated notes)
+  // Unit checks for catalog and piece numbers
   assert.equal(extractPieceNum('Études Op.25', '"Thirds" — Étude Op. 25 No. 6 in G♯ minor', extractCatalogue('Études Op.25', '"Thirds" — Étude Op. 25 No. 6 in G♯ minor', '', 'Frédéric Chopin')).num, 6);
   assert.equal(extractPieceNum('24 Caprices Op.1', 'for D Clarinet — Caprice 24', null).num, 24);
   assert.equal(extractPieceNum('Lieder', 'Lied VI', null).num, 6);
@@ -300,17 +299,6 @@ test('collection splitting: Op. 25 in order with Cello+No. 7 joined, Winterreise
   assert.equal(extractPieceNum('Beauty and the Beast', 'Viola — #9 Be Our Guest', null).num, 9);
   assert.equal(extractPieceNum('Piano Sonata No.14 Op.27 No.2', 'Moonlight Sonata Op. 27 No. 2', extractCatalogue('Piano Sonata No.14 Op.27 No.2', 'Moonlight Sonata Op. 27 No. 2', '', 'Ludwig van Beethoven')).num, 0);
   assert.equal(extractPieceNum('Mass in C minor K.427/417a', '', extractCatalogue('Mass in C minor K.427/417a', '', '', 'Wolfgang Amadeus Mozart')).num, 0);
-  assert.equal(cleanPieceName('Études Op.25', '"Cello" in C♯ minor', 'Frédéric Chopin', 'Études Op.25'), 'cello');
-  assert.equal(cleanPieceName('Für Elise WoO 59', 'Arr. Mac Collins', 'Ludwig van Beethoven', 'Für Elise WoO 59'), '');
-  assert.equal(cleanPieceName('Il bianco e dolce cigno', 'Cantus', 'Jacques Arcadelt', 'Il bianco e dolce cigno'), '');
-
-  // Opening tune: repeated notes + pickup + transposition (intervals are already transposition-invariant)
-  const celloA = nonZeroOpenIvs('0 0 0 0 3 -7 0 0 6 -6 4 0 -2 1 -3 2 5 -1', '');
-  const celloB = nonZeroOpenIvs('12 3 -7 6 -6 4 -2 1 -3 2 5 -1', ''); // 1-note pickup, no repeated notes
-  assert.equal(tunesBeginAlike(celloA, celloB), true, 'matches across repeated notes and pickup');
-  const trillA = nonZeroOpenIvs('1 -1 1 -1 1 -1 1 -1 1 -1 1 -1', '');
-  const trillB = nonZeroOpenIvs('1 -1 1 -1 1 -1 1 -1 1 -1 1 -1', '');
-  assert.equal(tunesBeginAlike(trillA, trillB), false, 'rejects non-distinctive trills');
 
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'scores-works-'));
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
@@ -364,29 +352,30 @@ test('collection splitting: Op. 25 in order with Cello+No. 7 joined, Winterreise
   w(mk({ id: 'bwv988_aria', title: 'Goldberg-Variationen BWV 988', subtitle: 'BWV 988', composerRaw: 'J.S. Bach', bars: 64, notes: 997, rawNotes: 997, matchedNotes: 997, tune: tAria, tuneOpen: tAria }));
   w(mk({ id: 'bwv988_var2', title: 'Goldberg-Variationen BWV 988', subtitle: 'BWV 988', composerRaw: 'J.S. Bach', bars: 64, notes: 1104, rawNotes: 1104, matchedNotes: 1104, tune: '5 4 -2 -2 4 3 -2 -1 3 5 -17 4', tuneOpen: '5 4 -2 -2 4 3 -2 -1 3 5 -17 4' }));
 
-  // 4. Single pieces in many arrangements: MUST stay ONE line!
+  // Matching passages beyond the deliberately different pickups. A shared
+  // title, composer or voice label no longer suffices without musical evidence.
   const tElise = '-1 1 -1 1 -5 3 -2 -3 -9 4 5 2';
-  w(mk({ id: 'elise1', title: 'Für Elise WoO 59', subtitle: 'Für Elise — Bagatelle für Klavier (a-Moll) WoO 59', composerRaw: 'Ludwig van Beethoven', bars: 127, rating: 4.9, tune: tElise, tuneOpen: tElise }));
-  w(mk({ id: 'elise2', title: 'Für Elise WoO 59', subtitle: 'Bagatelle nr. 25 in A minor - WoO59 for solo guitar', composerRaw: 'Ludwig van Beethoven', bars: 125, rating: 4.4, parts: 1, tune: '-1 1 -1 1 -5 3 -2 -3 -17 5 3', tuneOpen: '-1 1 -1 1 -5 3 -2 -3 -17 5 3' }));
-  w(mk({ id: 'elise3', title: 'Für Elise WoO 59', subtitle: 'Arr. Mac Collins', composerRaw: 'Ludwig van Beethoven', bars: 151, rating: 4.2, parts: 4, tune: '-1 1 -1 1 -2 10 -5 2 3 -8 -1 1', tuneOpen: '-1 1 -1 1 -2 10 -5 2 3 -8 -1 1' }));
-  w(mk({ id: 'elise4', title: 'Für Elise WoO 59', subtitle: 'Arreglo Für Elise', composerRaw: 'Ludwig van Beethoven', bars: 30, rating: 3.8, parts: 9, tune: '1 2 2 -9 10 -1 -2 -9 11 -2 -2', tuneOpen: '1 2 2 -9 10 -1 -2 -9 11 -2 -2' }));
+  w(mk({ tuneMid: '1 -3 5 -7 6 -1 2 -5 4 1 -5 1 2 3 4', id: 'elise1', title: 'Für Elise WoO 59', subtitle: 'Für Elise — Bagatelle für Klavier (a-Moll) WoO 59', composerRaw: 'Ludwig van Beethoven', bars: 127, rating: 4.9, tune: tElise, tuneOpen: tElise }));
+  w(mk({ tuneMid: '1 -3 5 -7 6 -1 2 -5 4 1 -5 1 2 3 4', id: 'elise2', title: 'Für Elise WoO 59', subtitle: 'Bagatelle nr. 25 in A minor - WoO59 for solo guitar', composerRaw: 'Ludwig van Beethoven', bars: 125, rating: 4.4, parts: 1, tune: '-1 1 -1 1 -5 3 -2 -3 -17 5 3', tuneOpen: '-1 1 -1 1 -5 3 -2 -3 -17 5 3' }));
+  w(mk({ tuneMid: '1 -3 5 -7 6 -1 2 -5 4 1 -5 1 2 3 4', id: 'elise3', title: 'Für Elise WoO 59', subtitle: 'Arr. Mac Collins', composerRaw: 'Ludwig van Beethoven', bars: 151, rating: 4.2, parts: 4, tune: '-1 1 -1 1 -2 10 -5 2 3 -8 -1 1', tuneOpen: '-1 1 -1 1 -2 10 -5 2 3 -8 -1 1' }));
+  w(mk({ tuneMid: '1 -3 5 -7 6 -1 2 -5 4 1 -5 1 2 3 4', id: 'elise4', title: 'Für Elise WoO 59', subtitle: 'Arreglo Für Elise', composerRaw: 'Ludwig van Beethoven', bars: 60, rating: 3.8, parts: 9, tune: '1 2 2 -9 10 -1 -2 -9 11 -2 -2', tuneOpen: '1 2 2 -9 10 -1 -2 -9 11 -2 -2' }));
 
-  w(mk({ id: 'foe1', title: 'Flowers of Edinburgh', subtitle: 'The Flowers of Edinburgh (hornpipe) 1746', composerRaw: 'Traditional', genres: 'Folk', parts: 1, bars: 38, rating: 4.8, tune: '-3 -2 0 2 3 0 2 2 -4 4 3 -2', tuneOpen: '-3 -2 0 2 3 0 2 2 -4 4 3 -2' }));
-  w(mk({ id: 'foe2', title: 'Flowers of Edinburgh', subtitle: 'Flowers of Edinburgh. ET.14', composerRaw: 'Traditional', genres: 'Folk', parts: 1, bars: 36, rating: 4.3, tune: '-7 2 2 -4 5 -1 1 2 2 -4 4 3', tuneOpen: '-7 2 2 -4 5 -1 1 2 2 -4 4 3' }));
-  w(mk({ id: 'foe3', title: 'Flowers of Edinburgh', subtitle: 'Flowers of Edinburgh. VWMLa.082', composerRaw: '', genres: 'Folk', parts: 1, bars: 74, rating: 4.0, tune: '2 2 -4 5 0 2 2 0 0 3 -2 -1', tuneOpen: '2 2 -4 5 0 2 2 0 0 3 -2 -1' }));
+  w(mk({ tuneMid: '2 3 -5 -2 -3 5 4 1 -2 3 1 2 3 -3 1', id: 'foe1', title: 'Flowers of Edinburgh', subtitle: 'The Flowers of Edinburgh (hornpipe) 1746', composerRaw: 'Traditional', genres: 'Folk', parts: 1, bars: 38, rating: 4.8, tune: '-3 -2 0 2 3 0 2 2 -4 4 3 -2', tuneOpen: '-3 -2 0 2 3 0 2 2 -4 4 3 -2' }));
+  w(mk({ tuneMid: '2 3 -5 -2 -3 5 4 1 -2 3 1 2 3 -3 1', id: 'foe2', title: 'Flowers of Edinburgh', subtitle: 'Flowers of Edinburgh. ET.14', composerRaw: 'Traditional', genres: 'Folk', parts: 1, bars: 36, rating: 4.3, tune: '-7 2 2 -4 5 -1 1 2 2 -4 4 3', tuneOpen: '-7 2 2 -4 5 -1 1 2 2 -4 4 3' }));
+  w(mk({ tuneMid: '2 3 -5 -2 -3 5 4 1 -2 3 1 2 3 -3 1', id: 'foe3', title: 'Flowers of Edinburgh', subtitle: 'Flowers of Edinburgh. VWMLa.082', composerRaw: '', genres: 'Folk', parts: 1, bars: 74, rating: 4.0, tune: '2 2 -4 5 0 2 2 0 0 3 -2 -1', tuneOpen: '2 2 -4 5 0 2 2 0 0 3 -2 -1' }));
 
   // Single Renaissance madrigal with voice-part subtitles stays one line
-  w(mk({ id: 'arc1', title: 'Il bianco e dolce cigno', subtitle: 'Il bianco e dolce cigno - Jacques Arcadelt', composerRaw: 'Jacques Arcadelt', parts: 4, bars: 46, notes: 1200, rawNotes: 1200, matchedNotes: 1200, rating: 4.7, tune: '0 0 2 0 2 -4 0 2 2 1 -1 -4', tuneOpen: '0 0 2 0 2 -4 0 2 2 1 -1 -4' }));
-  w(mk({ id: 'arc2', title: 'Il bianco e dolce cigno', subtitle: 'Cantus', composerRaw: 'Jacques Arcadelt', parts: 1, bars: 46, notes: 300, rawNotes: 300, matchedNotes: 300, rating: 4.0, tune: '0 0 2 0 2 -4 0 2 2 1 -1 -4', tuneOpen: '0 0 2 0 2 -4 0 2 2 1 -1 -4' }));
-  w(mk({ id: 'arc3', title: 'Il bianco e dolce cigno', subtitle: 'Altus', composerRaw: 'Jacques Arcadelt', parts: 1, bars: 46, notes: 290, rawNotes: 290, matchedNotes: 290, rating: 3.9, tune: '0 2 -2 0 -3 2 1 -1 2 -2 -3', tuneOpen: '0 2 -2 0 -3 2 1 -1 2 -2 -3' }));
+  w(mk({ tuneMid: '-2 -3 -4 5 6 -7 1 2 3 4 5 -3 -4 -5', id: 'arc1', title: 'Il bianco e dolce cigno', subtitle: 'Il bianco e dolce cigno - Jacques Arcadelt', composerRaw: 'Jacques Arcadelt', parts: 4, bars: 46, notes: 1200, rawNotes: 1200, matchedNotes: 1200, rating: 4.7, tune: '0 0 2 0 2 -4 0 2 2 1 -1 -4', tuneOpen: '0 0 2 0 2 -4 0 2 2 1 -1 -4' }));
+  w(mk({ tuneMid: '-2 -3 -4 5 6 -7 1 2 3 4 5 -3 -4 -5', id: 'arc2', title: 'Il bianco e dolce cigno', subtitle: 'Cantus', composerRaw: 'Jacques Arcadelt', parts: 1, bars: 46, notes: 300, rawNotes: 300, matchedNotes: 300, rating: 4.0, tune: '0 0 2 0 2 -4 0 2 2 1 -1 -4', tuneOpen: '0 0 2 0 2 -4 0 2 2 1 -1 -4' }));
+  w(mk({ tuneMid: '-2 -3 -4 5 6 -7 1 2 3 4 5 -3 -4 -5', id: 'arc3', title: 'Il bianco e dolce cigno', subtitle: 'Altus', composerRaw: 'Jacques Arcadelt', parts: 1, bars: 46, notes: 290, rawNotes: 290, matchedNotes: 290, rating: 3.9, tune: '0 2 -2 0 -3 2 1 -1 2 -2 -3', tuneOpen: '0 2 -2 0 -3 2 1 -1 2 -2 -3' }));
 
   resolveDuplicates(db);
   db.close();
 
   const beforeSha = splChecksum(rawDb);
-  cleanDatabase(rawDb, cleanDb, { quiet: true });
+  cleanDatabase(rawDb, cleanDb, { quiet: true, every: true });
   assert.equal(splChecksum(cleanDb), beforeSha, 'score_spl checksum unchanged');
-  cleanDatabase(cleanDb, cleanDb2, { quiet: true });
+  cleanDatabase(cleanDb, cleanDb2, { quiet: true, every: true });
 
   const d1 = openDb(cleanDb, { readOnly: true });
   const d2 = openDb(cleanDb2, { readOnly: true });

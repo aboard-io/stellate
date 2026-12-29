@@ -179,7 +179,10 @@ void Engine::liveInTo(int t, int lay, int note, int vel, uint64_t at, int src) {
 void Engine::liveUp(int t, int note, uint64_t at, int rvel, int src) {
     if (cur == nullptr || t < 0 || t >= numTracks) return;
     liveUpTo(t, -1, note, at, rvel, src);
-    for (int j = 0; j < maxLayers; ++j) liveUpTo(t, j, note, at, rvel, src); // (every layer: a key down before a sound change comes up after it)
+    // Release every allocated layer, including those from a previous sound.
+    // Parts sizes the array for this track, which can be smaller than maxLayers.
+    if (const auto* layers = trk[size_t(t)].layers.get())
+        for (size_t j = 0; j < layers->at.size(); ++j) liveUpTo(t, int(j), note, at, rvel, src);
 }
 
 void Engine::liveUpTo(int t, int lay, int note, uint64_t at, int rvel, int src) {
@@ -267,7 +270,7 @@ void Engine::clearLive() {
     for (auto& src : keyRoutes) for (auto& r : src) r.n = 0; // (every key let go)
     for (auto& rt : trk) {
         rt.struck.removeIf([](auto a) { return byHand(a.by); });
-        for (auto& waiting : rt.sustained) waiting = 0;
+        for (auto& sustained : rt.sustained) sustained = 0;
         bool held = rt.nheld > 0;
         for (auto& R : rt.lays()) held = held || R.live.nheld > 0;
         if (held) rt.barDirty = true;

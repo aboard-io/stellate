@@ -25,7 +25,7 @@ S88TableLook('kettle', S88TableStand.singing([18,23,0], K => {
       P.in({tip:tilt},()=>P.part('lid','brassTarnished',null,{turn:precession-a}));
     });
   }
-  P.in({tip:.12*v.sway-.24*v.shock,y:Math.abs(v.sway)*1.4+3*v.shock},()=>{
+  P.in({tip:.12*v.sway,y:Math.abs(v.sway)*1.4},()=>{
     P.part('wheels','rubber');
     P.in({x:-3,turn:v.yaw},()=>{
       P.part('pot','shellac','teal');

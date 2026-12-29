@@ -343,7 +343,7 @@ interface S88AppApi {
   /** the effects of ui/spl/sketches as compiled, their controls and the rooms' commands (docs/HANDWRITING.md, docs/FORK.md) */
   sketches: Record<string, { prog: MicroProg; controls: any[] }>; hand: any; lock: any; chalk: any;
   sticky: {
-    full(p: { lanes: any[] }): boolean;
+    full(p: { lanes: any[] }, song: Song): boolean;
     plan(s: Song): { tracks: Track[]; lanes: any[]; places: Map<any, any> };
     reason(s: Song, t: number, action: string, args: any): string | undefined;
     recipe(id: string): any;

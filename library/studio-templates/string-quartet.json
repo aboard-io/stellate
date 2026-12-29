@@ -1,0 +1,35 @@
+{
+  "id": "string-quartet",
+  "name": "String Quartet Chamber",
+  "genre": "CHAMBER",
+  "about": "Violin I, Violin II, Viola, and Cello seated in a warm wooden chamber, close enough to hear the bow and wood together.",
+  "console": "Chamber",
+  "room": {
+    "width": 10,
+    "depth": 8,
+    "height": 5,
+    "material": "WOOD",
+    "rt60": 1.1,
+    "dryRoom": 55,
+    "micPair": [0, 1.4, 2.6]
+  },
+  "instruments": [
+    { "id": "violin1", "name": "Violin I", "kind": "MODEL", "ref": "patches:violin-model", "preset": "Violin, model", "mic": "Small omni", "seat": [-2.0, 3.8, 1.2], "role": "LEAD" },
+    { "id": "violin2", "name": "Violin II", "kind": "SAMPLE", "ref": "patches:violin-sampled", "preset": "Violin, sampled", "mic": "Small omni", "seat": [-0.7, 4.4, 1.2], "role": "KEYS" },
+    { "id": "viola", "name": "Viola", "kind": "MODEL", "ref": "patches:viola-model", "preset": "Viola, model", "mic": "Ribbon", "seat": [0.8, 4.4, 1.2], "role": "PAD" },
+    { "id": "cello", "name": "Cello", "kind": "MODEL", "ref": "patches:cello-model", "preset": "Cello, model", "mic": "Ribbon", "seat": [2.0, 3.8, 1.0], "role": "BASS" }
+  ],
+  "effects": ["verblab"],
+  "arrangement": {
+    "bpm": 88,
+    "key": 2,
+    "scale": "MAJOR",
+    "meter": { "num": 3, "den": 4 },
+    "sections": [
+      { "name": "Exposition", "bars": 16 },
+      { "name": "Development", "bars": 16 },
+      { "name": "Recapitulation", "bars": 16 },
+      { "name": "Coda", "bars": 8 }
+    ]
+  }
+}

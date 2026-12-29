@@ -23,6 +23,74 @@
     "./ops": {
       "types": "./ui/lib/ops/index.d.ts",
       "import": "./ui/lib/ops/index.mjs"
+    },
+    "./kits": {
+      "types": "./kits/index.d.ts",
+      "import": "./kits/index.mjs"
+    },
+    "./locale-kit": {
+      "types": "./kits/locale-kit/index.d.ts",
+      "import": "./kits/locale-kit/index.mjs"
+    },
+    "./command-kit": {
+      "types": "./kits/command-kit/index.d.ts",
+      "import": "./kits/command-kit/index.mjs"
+    },
+    "./music-kit": {
+      "types": "./kits/music-kit/index.d.ts",
+      "import": "./kits/music-kit/index.mjs"
+    },
+    "./song-kit": {
+      "types": "./kits/song-kit/index.d.ts",
+      "import": "./kits/song-kit/index.mjs"
+    },
+    "./audio-kit": {
+      "types": "./kits/audio-kit/index.d.ts",
+      "import": "./kits/audio-kit/index.mjs"
+    },
+    "./spl-kit": {
+      "types": "./kits/spl-kit/index.d.ts",
+      "import": "./kits/spl-kit/index.mjs"
+    },
+    "./model-kit": {
+      "types": "./kits/model-kit/index.d.ts",
+      "import": "./kits/model-kit/index.mjs"
+    },
+    "./effect-kit": {
+      "types": "./kits/effect-kit/index.d.ts",
+      "import": "./kits/effect-kit/index.mjs"
+    },
+    "./mod-kit": {
+      "types": "./kits/mod-kit/index.d.ts",
+      "import": "./kits/mod-kit/index.mjs"
+    },
+    "./video-kit": {
+      "types": "./kits/video-kit/index.d.ts",
+      "import": "./kits/video-kit/index.mjs"
+    },
+    "./atlas-kit": {
+      "types": "./kits/atlas-kit/index.d.ts",
+      "import": "./kits/atlas-kit/index.mjs"
+    },
+    "./control-kit": {
+      "types": "./kits/control-kit/index.d.ts",
+      "import": "./kits/control-kit/index.mjs"
+    },
+    "./room-kit": {
+      "types": "./kits/room-kit/index.d.ts",
+      "import": "./kits/room-kit/index.mjs"
+    },
+    "./studio-kit": {
+      "types": "./kits/studio-kit/index.d.ts",
+      "import": "./kits/studio-kit/index.mjs"
+    },
+    "./doc-kit": {
+      "types": "./kits/doc-kit/index.d.ts",
+      "import": "./kits/doc-kit/index.mjs"
+    },
+    "./verify-kit": {
+      "types": "./kits/verify-kit/index.d.ts",
+      "import": "./kits/verify-kit/index.mjs"
     }
   },
   "scripts": {
@@ -32,6 +100,8 @@
     "manual": "node tools/manual/ref.mjs && node tools/manual/format.mjs && node tools/docs_index.mjs",
     "manual:test": "node tests/manual.test.mjs",
     "typecheck": "node tools/instructions.mjs && tsc -p tsconfig.json && tsc -p tsconfig.worklet.json && node tools/tsc_ui.mjs && node tools/names.mjs && node tools/cache_tags.mjs && node tools/os_packages.mjs --check",
+    "kits:check": "node tools/kits.mjs --check",
+    "kits:inspect": "node tools/kits.mjs inspect",
     "start": "node tools/serve.mjs",
     "dev": "if command -v vite >/dev/null; then vite; else node tools/serve.mjs; fi",
     "test:daw": "vitest run",

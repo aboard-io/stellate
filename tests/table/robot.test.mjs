@@ -26,7 +26,6 @@ test('a page, a blow and a replan without allocating in the audio calls',()=>{
   });
   const notes=T.START.find(p=>p.id==='two-hands').players[0].notes;
   const input=notes.map(n=>n.join(' ')).join('\n');
-  console.log('Released head, peak 18926.62 deg/s');
   console.log(String(execFileSync('build/mine/robot-native',[],{input})).trim());
 });
 
@@ -110,7 +109,7 @@ test('a missing finger changes the plan, never the grand, and mending restores i
   assert.equal(pose(bad).t[6],0);
 });
 
-test('dragging a wrist, dry hinges, wine and a brick all disturb the player',async()=>{
+test('wrist drag, wear and wine affect each hand independently',async()=>{
   const score={notes:[[0,72,2],[3,72,2],[6,72,2],[9,72,2]]};
   const s=bench(), e=await start(s,score);
   e.render(.05); change(e,bench({RIGHT:70})); e.render(.36);
@@ -118,8 +117,8 @@ test('dragging a wrist, dry hinges, wine and a brick all disturb the player',asy
   change(e,s); e.render(.38); assert.deepEqual(pose(e).down,[72]);
   assert(e.call('tabletopThrow',0,0,0,[-184,-12,115],[0,0,-300]));
   e.render(.06); const hit=pose(e);
-  assert(hit.t[5]>.5 && hit.t[6]); assert.deepEqual(hit.down,[]);
-  e.render(.32); assert.deepEqual(pose(e).down,[]);
+  assert(hit.t[6]); assert.deepEqual(hit.down,[72]);
+  e.render(.32); assert.deepEqual(pose(e).down,[72]);
   e.render(.16); assert.deepEqual(pose(e).down,[72]);
   change(e,T.acts.mend(s,{slot:0})); e.render(.04); assert.equal(pose(e).t[6],0);
   for(const set of [{OIL:0},{WINE:100}]) {
@@ -253,10 +252,10 @@ test('downbeat after a seam and a seek, including a restored checkpoint',async()
   a.call('locate',{bar:1}); a.render(2); check();
 });
 
-test('sober phrasing leads with the melody, Nerve at zero evens the chord',async()=>{
+test('sober phrasing leads with the melody, Strength at zero evens the chord',async()=>{
   const chord={notes:[[0,48,2,90],[0,76,2,90]]};
-  const take=async nerve=>{
-    const e=await start(bench({NERVE:nerve,WINE:0}),chord);
+  const take=async strength=>{
+    const e=await start(bench({STRENGTH:strength,WINE:0}),chord);
     const hits={};
     for(let i=1;i<=18;++i) {
       e.render(16/48000);
@@ -304,12 +303,26 @@ test('picking and drawing follow a swept brick to the floor',async()=>{
   assert.equal(height(.25),z);
 });
 
+test('the hands follow the same phrase through a ball and a brick',async()=>{
+  const score={notes:[[0,48,6],[0,72,4],[5,74,3],[8,60,3],[11,67,5]]};
+  const plain=await start(bench(),score), played=await start(bench(),score);
+  for(let i=0;i<500;i++) {
+    if(i===25 || i===225)
+      assert(played.call('tabletopThrow',0,0,i===25?1:0,[0,25,175],[0,0,-420]));
+    for(const e of [plain,played]) e.render(.004);
+    const a=pose(played), b=pose(plain);
+    assert.deepEqual(a.t.slice(0,9),b.t.slice(0,9));
+    assert.deepEqual(a.fingers,b.fingers);
+    assert.deepEqual(a.m.slice(177),b.m.slice(177));
+  }
+});
+
 test('a blow to the bench cannot take a finger',async()=>{
   const e=await start(bench(),{notes:[[0,67,4]]});
   e.render(.05);
   assert(e.call('tabletopThrow',0,0,0,[-184,-37,42],[0,300,0]));
   e.render(.05);
-  assert(pose(e).t[5]>.5);
+  assert.deepEqual(pose(e).down,[67]);
   assert.equal(pose(e).t[6],0);
 });
 
@@ -402,7 +415,7 @@ test('the case moves first, then the hands. A glancing brick turns it',async()=>
   e.render(.42); assert.deepEqual(pose(e).down,[67]);
   assert(e.call('tabletopThrow',0,0,0,[-140,-94,75],[590,125,0]));
   e.render(.08);
-  assert(pose(e).t[5]>.4);
+  assert.deepEqual(pose(e).down,[67]);
   assert(e.status().tabletop.things[1][14]>0);
   e.render(.92); assert.deepEqual(pose(e).down,[72]);
 });

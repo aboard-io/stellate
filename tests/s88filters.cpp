@@ -26,10 +26,17 @@ constexpr double PI = 3.14159265358979323846;
 uint32_t rs = 0x12345678u;
 float noise() { rs = rs * 1664525u + 1013904223u; return float(int32_t(rs)) / 2147483648.f; }
 
+// Production voices lend the comb filters their delay lines. Without them
+// the filter deliberately passes the input through unchanged.
+struct TestFilter : Filter {
+    float lines[2 * XFilter::LINE];
+    explicit TestFilter(int type) { if (XFilter::combs(type)) xf.lend(lines); }
+};
+
 // run a signal through a type, the cutoff (Hz) and the rest set each block; returns the output
 template <class In, class Fc>
 std::vector<float> through(int m, size_t n, In in, Fc fcAt, double res, double shape) {
-    Filter f;
+    TestFilter f(m);
     std::vector<float> out(n);
     for (size_t i = 0; i < n; i += 16) {
         f.set(m, fcAt(i), res, SR, false, i == 0 ? 0 : 16, shape);
@@ -64,7 +71,7 @@ int main(int argc, char** argv) {
             float acc = 0;
             double ns = 1e9;
             for (int rep = 0; rep < 5; ++rep) { // (the fastest of five: a shared machine's noise is all one way)
-                Filter f;
+                TestFilter f(m);
                 const auto t0 = std::chrono::steady_clock::now();
                 for (size_t i = 0; i < n; i += 16) {
                     f.set(m, 300 + 2000 * (0.5 + 0.5 * std::sin(double(i) * 1e-4)), 0.5, SR, false, i == 0 ? 0 : 16, 0.5);
@@ -205,7 +212,7 @@ int main(int argc, char** argv) {
     }
     // ---------------------------------------------------------------- mono, then stereo: the right channel takes up the left's state
     for (int m = FILTER_FIRST_X; m < FILTER_COUNT; ++m) {
-        Filter a, b;
+        TestFilter a(m), b(m);
         a.set(m, 800, 0.6, SR, false, 0, 0.4);
         b.set(m, 800, 0.6, SR, false, 0, 0.4);
         bool same = true;

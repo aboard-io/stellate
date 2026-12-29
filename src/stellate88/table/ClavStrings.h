@@ -33,7 +33,7 @@ struct ClavStrings {
         for (int i = 0; i < MANY; ++i) {
             const float note = float(LOW + i), l = clavharp::length(note), under = 0.16f, over = std::min(0.5f, under + 5 / l);
             for (int k = 0; k < EACH; ++k) {
-                const float u = s88m::sin(3.14159265f * float(k + 1) * under), o = s88m::sin(3.14159265f * float(k + 1) * over), hz = World::hertz(note) * float(k + 1);
+                const float u = s88m::sin(3.14159265f * float(k + 1) * under), o = s88m::sin(3.14159265f * float(k + 1) * over), hz = float(World::hertz(note) * float(k + 1));
                 const float two = pick == 0 ? u : pick == 1 ? o : pick == 2 ? 0.6f * (u + o) : 1.4f * (o - u);
                 float has = 0; static constexpr float AT[4] = { 4200, 1900, 800, 260 }; // (brilliant, treble, medium, soft: an octave or so each)
                 for (int q = 0; q < 4; ++q) if (up >> q & 1) { const float off = s88m::log2(hz / AT[q]) * (q == 3 && hz < AT[q] ? 0.2f : q == 0 && hz > AT[q] ? 0.3f : 0.8f); has += 1 / (1 + off * off); }

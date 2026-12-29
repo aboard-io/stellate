@@ -1,66 +1,69 @@
 # Handwriting Canvas
 
-The **Handwriting Canvas** is Stellate 88's third top-level interface, alongside **Arrange** and **Room** (`Arrange | Room | Canvas | Map`). It unifies chalk tracks, drum grids, and tactile duplicable **Pieces of Paper** ("skritch with pencil" physical sound engine) on a single zoomable, pannable musical canvas.
+Open **Canvas** to draw on the song. The horizontal ruler shows bars. Choose an instrument in the tray or use **+ Chalk** to add one or pick a track from the song. The active chalk gets the pitch lines or drum rows. Other drawings show through underneath.
 
-## What is on the Canvas
+## Drawing and playback
 
-- **Chalk tracks**: A stack of transparent ruled layers over one song, sharing the song's bars, key, scale, and chord changes. Pitch lines (or kit rows) rule the active chalk while other chalks show through beneath it.
-- **Drum grids**: Click an empty cell to place a hit or click an existing hit to toggle it off. Drag horizontally to paint a stream of hits or sweep-erase along the same row. Narrow vertical ticks set velocity. Click or right-click a pad name in the left margin to audition, fill every beat/eighth, or clear the pad. Alternating beat shading, step grid lines, and a hover ghost cell make rhythm entry immediate.
-- **Pieces of Paper**: The tactile physical writing surface (`ui/spl/sketches/handwriting.spl` — pencil on paper, chalk on slate, or marker on glass) now lives directly on the Canvas instead of behind a separate tab. Each Piece of Paper appears on the canvas as a miniature card with ghost repeats and a live playhead. Click to open it as a tactile sheet overlay, drag its title bar to place it on the canvas (`hand.place`), or press its duplicate icon (`hand.duplicate`) to clone its writing and settings.
-- **Generalized SPL Sticky Notes** (`ui/spl/libraries/sticky.spl` → `tools/spl_sticky.mjs` → `ui/sticky-data.js` → `ui/handwriting-sticky.js`): One declarative SPL library defines the extensible sticky-note lane registry (`chord`, `transition`, `effect`, `mod`), palettes, emotional mood transform rules, curated **Classical / Dance / Jazz** progressions, transition families (all 25 DSP-88 modes), and the **Effect** and **Movement** recipes. Pinned cleanly below the bar ruler, **Chord sticky notes** show each chord's name, Roman numeral, and emotional/functional mood (*Happy*, *Sad*, *Dreamy*, *Complex*, *Open*, *Pull*, *Twist*, *Dark*). Click a chord note to audition it, transform its mood, pick a degree/quality/length, drag its right edge to resize beats, follow **What comes next** suggestions (`S88ChordWhy.offers`), or load a progression (`prog.chords`). **Transition sticky notes** pin at every section boundary with masking tape grouped by feel (**Build & drop**, **Cut & glitch**, **Breath & space**, **Time & warp**), powered directly by `section.transition` / `section.txLength` / `section.autoTx`. Edit the recipes in `ui/spl/libraries/sticky.spl` and run `node tools/spl_sticky.mjs`.
-
-## Effects and movement
-
-Tap the + or a bar below the chords. The note belongs to the chalk in your hand. Drag it by the body to move it or by the right edge to change its length. Tap it to choose a different recipe, adjust the amount, copy, cut, duplicate or peel it off. Tap an empty bar to paste there. The same keyboard shortcuts work as for marks.
-
-A track keeps `stickies` in insertion order. Each has a recipe `id`, a zero-based `bar` on a beat boundary, a length of 1 to 128 `beats` and an `amount` from 0 to 100. The commands take `t` for the track and `i` for the index of an existing note. Notes on different settings can stack. Tap the stack to pick one. Two notes that move the same setting can meet at an edge.
-
-For playback and export, `ui/os/app/sticky.js` combines the intervals with the current automation and appends temporary inserts as needed. The song keeps the original points, curves and inserts, including edits made while the notes are on. The LFO card and rail use the same shapes. Sampling those shapes on the song clock keeps the movement in time across new attacks and leaves the instrument’s LFO slots free. A short fade inside each edge keeps the insert mix dry outside the note.
-
-## Tools, Eraser, and Clearing
-
-| Tool | On a pitched track | On drums |
+| Tool | Pitched chalk | Drums |
 | --- | --- | --- |
-| Line | A tune. Its rise is pitch, its thickness loudness. A tap is a dot | A tick is a hit, a longer tick a louder one. Drag along a row to paint or toggle |
-| Dots | Taps are short notes. Drag for a row of hits in time with the grid | The same as a line |
-| Shade | A held chord, swelling with pressure | A soft roll |
-| Scribble | Each turn of the hand is a note: a tremolo, trill, or run | Each turn is a stroke: a roll |
-| Rubber | Slice or Whole-stroke erasing, Small / Med / Large size, This chalk or All chalks | Reliable row dot, hit, and roll erasing |
-| Select | Click or lasso marks to Cut, Copy, Paste, Straighten, Duplicate, Invert, Reverse, or Remove | Same, plus right-click context menu |
+| Line | Draw higher for a higher pitch. A thicker stroke plays louder. Tap for one note. | Tap to toggle a hit. Drag along a row to paint hits, or start on a hit to erase. Draw a taller tick for a louder hit. |
+| Dots | Tap for a short note or drag to repeat along the grid. | Works like Line. |
+| Shade | Hold a chord and vary its volume with pressure. | Draw a soft roll. |
+| Scribble | Turn back and forth for a tremolo, trill or run. | Draw a roll. |
+| Eraser | Cut a slice or remove a whole mark. Choose a size and one or all chalks. | Erase individual hits or a roll. |
+| Select | Click or draw around marks to move, copy, straighten, invert, reverse or remove them. | Select hits or rolls the same way. |
 
-- **Hardware stylus eraser**: Flipping a pen (`button === 5` or `buttons & 32`) automatically switches to erasing on both the Canvas and an open Piece of Paper.
-- **Clear menu**: Clear the selection, visible bars, a drum pad, the active chalk, or the entire canvas — each as one undo step.
-- **Clipboard & shortcuts**: Cut (`Cmd/Ctrl+X`), Copy (`Cmd/Ctrl+C`), Paste (`Cmd/Ctrl+V`), Duplicate (`Cmd/Ctrl+D`), Select All (`Cmd/Ctrl+A`), Undo/Redo (`Cmd/Ctrl+Z`/`Y`), tools (`1`–`6`, `E`, `V`), zoom (`-`, `=`, `0`), bars (`[`, `]`), Delete/Backspace, and Escape.
-- **Zoom and pan**: Zoom out well past the end of the song to see the whole composition as an island, or click **Fit** to frame everything. Pan freely with middle-mouse drag or `Space`+drag (tapping `Space` still places a dot in keyboard mode). Use **+ 4 bars** on the canvas desk to extend the song.
+A pen’s eraser works on both the chalkboard and an open Piece of Paper. Use **Clear** to remove the selection, visible bars, one pad, one chalk or all chalk marks in one undo step.
 
-## How a Piece of Paper sounds
+The lock controls pitch and timing. Changing the tempo changes playback speed while keeping the bends and roll hits in the same places in the score. Pressure swells play back with the song. On a track that follows chords, editing a chord can change the keys the grid needs to play the drawing.
 
-The physical sound engine runs `ui/spl/sketches/handwriting.spl` in the audio engine with no extra C++.
+While Canvas is open, playback and export use the drawing even in a background tab. An unused starter instrument stays out of the export. Editing a drawn note in Arrange marks the drawing as unsaved. Marks beyond the end of the song do not count. **Save to grid** writes the notes into the track’s clips alongside ordinary notes. Use it before leaving Canvas to hear those changes in Arrange. **Duplicate chalk** copies the track, including its sound, grid music, lock, drawing and sticky notes. Moving or copying sections carries the drawings and notes in those bars. Shortening a section cuts off the part outside the retained bars.
 
-- **Stored strokes**: A stroke is a list of points (across, down, pressure, ms). Four curves are computed for the engine (`on`, `speed`, `place`, `beat-offset`) and played by the song's own beat clock.
-- **Contact, scrape, squeal, board**: Steep angle hops into rhythmic dots (optionally locked to 1/8, 1/8 triplets, 1/16, 1/16 triplets, or 1/32). Pressure shapes scrape darkness and weight. Friction feeds stick-slip squeal (capped safely). Slate, paper, and glass provide three resonant bodies.
-- **Live audition**: While drawing on a Piece of Paper overlay inside the Canvas, the Canvas composes the Paper's preview into its single `'chalk'` audition hold so both chalk tracks and fresh papers sound live without fighting over the audition slot.
+## Working with the ruler
 
-## Key Files
+- Choose a bar to move the playhead. **Fit** frames the song. Zoom out farther to reveal **+ 4 bars** beyond its end. You can also change section lengths in Arrange.
+- Open a chord to hear it and choose a mood, degree, quality or length. Drag the right edge to resize it. The keyboard icon opens **Progressions**.
+- Choose a transition at a section boundary to set its sound and length. The arrow in the left margin opens the first transition in view. **Vapor** is in the **Breath & space** group.
+- Tap **+** or an empty bar in the strip below the chords for an effect or movement on the active chalk. Drag the body to move it or the right edge to resize it. Open a note to adjust its amount, replace it, copy it or peel it off. Overlapping notes on different settings share a picker. Notes on the same setting can meet at an edge.
+- Tap a drum pad name to hear it. Right-click the name to fill beats or eighths, or clear the pad.
 
-| File | Role |
+Effect and movement notes use temporary automation and inserts for playback and export. The original curves, ranges and inserts stay in the song. A short fade inside each edge returns to the underlying sound. A note can be 1 to 128 beats long with an amount from 0% to 100%. Frozen, audio, hosted and redirected tracks keep their notes without compiling them into active effect lanes.
+
+## Pieces of Paper
+
+Tap a card with any tool to open it. Drag its title to move it or use its duplicate icon to copy the writing and settings. Undoing a duplicate returns you to the open original. Close the sheet to return to the chalkboard. Canceling a gesture discards the interrupted mark or erase.
+
+Choose pencil on paper, chalk on slate or marker on glass. Pressure and speed shape the sound of contact. A steep angle makes rhythmic dots. The song clock plays the writing in a loop, and a miniature playhead follows it on the card. The writing makes a physical sound and stays separate from melodic chalk notes.
+
+## Keyboard
+
+Tab to the board, ruler buttons, notes, Paper cards or drum pads. Enter or Space activates a focused button. Delete or Backspace removes a focused effect or movement note. Arrow keys on Amount adjust the value while the menu stays open. Escape closes the menu.
+
+The tool, Eraser size and zoom shortcuts work across Canvas except in text fields, sliders and menus. An open Paper has its own controls.
+
+With the board focused, arrows move by pitch line or pad and along the grid. The board announces the pitch or pad, bar and beat. Tap Space for a dot. Press Enter to start a line, move with the arrows and press Enter again to finish it. Arrows nudge selected marks.
+
+| Action | Keys |
 | --- | --- |
-| `ui/os/doc/lock.js` | Lock lines, pitch/time pull, key + bend encoding |
-| `ui/os/doc/chalk.js` | Pure chalk model: strokes, `rub` (slice/whole/drum/band), `clearRange`, `clearPad`, `drumHitAt`, clips |
-| `ui/os/app/chalk.js` | Commands: `chalk.new`, `draw`, `rub`, `remove`, `change`, `paste`, `straighten`, `set`, `save` |
-| `ui/os/app/sticky.js` | `sticky.put`, `move`, `size`, `change`, `amount`, `remove` and the playback copy |
-| `ui/os/app/handwriting.js` | Piece of Paper commands: `hand.use`, `write`, `set`, `wipe`, `rub`, `duplicate`, `place`, `notes`, `lane` |
-| `ui/handwriting-sheet.js` | Unified Canvas view, zoom/pan, clipboard, eraser options, drum grid, paper cards |
-| `ui/handwriting.js` | Floating tactile Piece of Paper editor (`S88HandPaper`, aliased as `S88HandBoard`) |
-| `ui/handwriting-art.js` | Chalk/pencil stroke rendering and `paperCard` canvas miniature |
-| `ui/handwriting-room.js` | Room entry mounting the unified Canvas directly |
-| `ui/daw-bar.js`, `ui/surface.js`, `ui/surface.css` | Top-level `Arrange | Room | Canvas | Map` integration and fullscreen `canvas-inside` layout |
-| `ui/lock-pick.js` | Lock picker shared by Canvas and note editor |
-| `tests/commands/chalk.js`, `tests/commands/handwriting.js` | Pure command and model tests |
-| `tests/browser/chalk.mjs`, `tests/browser/handwriting.mjs`, `tests/browser/room-rows.mjs` | Browser interaction and responsive layout tests |
+| Choose a tool in tray order | 1–6 |
+| Eraser or Select | E or V |
+| Smaller or larger Eraser | `[` or `]` |
+| Zoom out, zoom in or fit | `-`, `=` or `0` |
+| Pan | Space and drag, middle-button drag or two fingers |
+| Cut, copy, paste or duplicate | Command or Ctrl with X, C, V or D |
+| Select all, undo or redo | Command or Ctrl with A, Z or Shift+Z |
+| Delete selected marks or cancel a selection | Delete or Backspace, or Escape to cancel |
 
-## Weak / Left Out
+## Implementation and tests
 
-- Handwriting recognition and turning freehand paper strokes directly into melodic tunes are intentionally out of scope.
-- A real pen and a real phone have not yet been tested physically.
-- Swells are heard on playback rather than mid-stroke.
+| Area | Files |
+| --- | --- |
+| Reading marks and writing grid notes | `ui/os/doc/chalk.js`, `ui/os/doc/lock.js`, `ui/os/app/chalk.js` |
+| Section edits and automation | `ui/os/doc/score-follow.js`, `ui/os/app/sticky.js`, `ui/song-automation.js` |
+| Paper sound and commands | `ui/spl/sketches/handwriting.spl`, `ui/os/app/handwriting.js` |
+| Recipes and words | `ui/spl/libraries/sticky.spl`, `ui/handwriting-sticky.js`, `ui/locales/en/studio.ftl` |
+| Drawing, controls and Paper editor | `ui/handwriting-sheet.js`, `ui/handwriting-art.js`, `ui/handwriting.js`, `ui/handwriting.css` |
+| Regression tests | `tests/canvas.test.mjs`, `tests/canvas-sheet.test.mjs`, `tests/canvas-bend.test.mjs`, `tests/sticky.test.mjs` |
+| Interaction and layout | `tests/browser/chalk.mjs`, `tests/browser/handwriting.mjs` |
+
+After editing the recipe library, run `node tools/spl_sticky.mjs` to rebuild `ui/sticky-data.js`. After editing Fluent messages, run `node tools/l10n-build.mjs`.

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Read-only HTTP API for the converted PDMX score library (tools/feedback/serve.mjs).
 // Active only when STELLATE_SCORES (or options.db) names a SQLite database; without it, does nothing.
-// Set STELLATE_SCORES_PUBLIC=1 to hide all post-1956 (living=1) scores from summary, search and open.
+// Set STELLATE_SCORES_PUBLIC=1 to hide all ineligible (living=1) scores from summary, search and open.
 // Queries execute on a read-only worker thread so SQLite and gzip never block the HTTP event loop.
 //   GET /scores                       counts, shelves, biggest composers, genres, instruments
 //   GET /scores/composers?shelf=&q=&from=
@@ -36,6 +36,7 @@ function ftsTerms(raw, maxTerms = 8) {
   for (const rw of rawWords) {
     const vars = umlautVariants(rw);
     if (!vars.length) continue;
+    if (/^\d+$/.test(rw)) { out.push('"' + rw + '"'); continue; }
     out.push(vars.length === 1 ? '"' + vars[0] + '"*' : '(' + vars.map(w => '"' + w + '"*').join(' OR ') + ')');
   }
   return out;
@@ -204,6 +205,11 @@ export function openScores(dbFile, o = {}) {
   const db = openDb(dbFile, { readOnly: true });
   const publicOnly = !!o.publicOnly;
   const compact = !!db.prepare("SELECT 1 FROM sqlite_master WHERE name='score_hits'").get();
+  const current = !!db.prepare("SELECT 1 FROM meta WHERE key='works3'").get();
+  if (publicOnly && !current) {
+    db.close();
+    throw new Error('Rebuild the public score index with tools/scores/clean.mjs');
+  }
   let cachedSummary = /** @type {any} */ (null);
   /** @type {Map<string, { name: string, count: number, works: number }[]>} */
   const shelfCompCache = new Map();
@@ -230,7 +236,7 @@ export function openScores(dbFile, o = {}) {
     const cacheKey = (publicOnly ? 'p:' : 'a:') + shelf;
     let all = shelfCompCache.get(cacheKey);
     if (!all) {
-      const where = ["status = 'ok'", 'licence_conflict = 0', 'duplicate_of IS NULL', 'hidden = 0', "composer != ''", "composer NOT IN ('Anonymous', 'Traditional')"];
+      const where = ["status = 'ok'", 'licence_conflict = 0', 'duplicate_of IS NULL', 'hidden = 0', "composer != ''", "composer NOT IN ('Anonymous', 'Traditional', 'Unknown composer')"];
       const args = /** @type {(string | number)[]} */ ([]);
       if (publicOnly) where.push('living = 0');
       if (shelf) { where.push('shelf = ?'); args.push(shelf); }
@@ -319,6 +325,7 @@ export function openScores(dbFile, o = {}) {
       s.genres, s.tags, s.key_sig, s.metre, s.tempo, s.bars, s.seconds,
       s.parts, s.notes, s.instruments, s.rating, s.views,
       s.licence, s.licence_url, s.licence_conflict, s.tune,
+      ${current ? 's.movement,' : ''}
       s.shelf, s.work, ${workVerCol} AS _versions, s.catalogue, s.cat_sort, s.living, s.hidden, s.hide_reason
     `;
     const TEXT_COLS = '{title subtitle composer composer_raw arranger genres tags}';
@@ -394,15 +401,27 @@ export function openScores(dbFile, o = {}) {
         const source = tuneParsed ? 'scores_tune_fts' : 'scores_fts';
         const filters = where.filter(w => /MATCH|s\.(?:shelf|parts|key_|living)/.test(w))
           .join(' AND ').replaceAll('s.', 'h.');
+        // Rank matching title runs before incidental text hits. The stored
+        // order keeps equal titles together across keyset page boundaries.
+        let rank = ranked ? 'f.rank AS rank' : '0 AS rank';
+        let matches = 'matched';
+        if (current && ranked) {
+          args.unshift(ftsFold(qRaw), ftsFold(qRaw));
+          // Use the best text hit for the entire title, including alias hits.
+          rank = `CASE WHEN h.title = ? THEN 0 WHEN instr(h.title, ?) > 0 THEN 1 ELSE 2 END AS tier,
+            min(f.rank) OVER (PARTITION BY h.title) AS relevance, h.title_order`;
+          matches = `(SELECT *, row_number() OVER (ORDER BY tier,
+            CASE WHEN tier=2 THEN relevance END, title_order, rid) AS rank FROM matched)`;
+        }
         const after = ks ? 'WHERE ' + ks.sql.replaceAll('s.rowid', 'f.rid').replaceAll('s.', 'f.') : '';
         if (ks) args.push(...ks.args);
         sql = `
           WITH matched AS (
-            SELECT h.rid, h.rating, h.views, count(*) AS n, min(h.pos), ${ranked ? 'f.rank' : '0'} AS rank
+            SELECT h.rid, h.rating, h.views, count(*) AS n, min(h.pos), ${rank}
             FROM ${source} f CROSS JOIN score_hits h ON h.rid=f.rowid
             WHERE h.visible=1 AND ${filters} GROUP BY h.leader
           ), page AS (
-            SELECT * FROM matched f ${after}
+            SELECT * FROM ${matches} f ${after}
             ORDER BY rank, rating DESC, views DESC, rid
             LIMIT ? OFFSET ?
           )
@@ -475,7 +494,7 @@ export function openScores(dbFile, o = {}) {
       level: r.level,
       alias: r.alias && ftsFold(qRaw).split(' ').some(w => w &&
         ftsFold(r.alias).includes(w) && !ftsFold(r.title).includes(w)) ? r.alias : '',
-      composer: r.composer,
+      composer: r.composer || 'Unknown composer',
       composerRaw: r.composer_raw,
       arranger: r.arranger,
       encoder: r.encoder,
@@ -496,6 +515,7 @@ export function openScores(dbFile, o = {}) {
       conflict: !!r.licence_conflict,
       tune: r.tune,
       shelf: r.shelf,
+      movement: r.movement || 0,
       work: r.work,
       versions: Number(r._versions || 1),
       catalogue: r.catalogue,

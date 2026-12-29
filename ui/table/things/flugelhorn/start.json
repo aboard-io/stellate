@@ -2,7 +2,6 @@
   "id": "flugelhorn",
   "name": "Flugelhorn",
   "folder": "first",
-  "nerves": 55,
   "bars": 4,
   "from": "KEYS",
   "brings": {

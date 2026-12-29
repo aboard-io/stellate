@@ -215,7 +215,7 @@ void Reverb::process(const float* inL, const float* inR, float* outL, float* out
         for (int k = 0; k < N; ++k) h[k] = y[k];
         for (int s = 1; s < N; s <<= 1)
             for (int a = 0; a < N; a += 2 * s)
-                for (int b = a; b < a + s; ++b) { const float u = h[b], v = h[b + s]; h[b] = u + v; h[b + s] = u - v; }
+                for (int b = a; b < a + s; ++b) { const float u = h[b], upper = h[b + s]; h[b] = u + upper; h[b + s] = u - upper; }
         for (int k = 0; k < N; ++k) line[k].push(h[k] * sc + x[k & 1] * INJ_SIGN[k] * 0.5f);
         L = L * sc + erL * float(early);
         R = R * sc + erR * float(early);

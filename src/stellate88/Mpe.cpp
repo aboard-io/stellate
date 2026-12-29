@@ -432,7 +432,6 @@ void Engine::exprStart(Voice& v, bool legato) {
 void Engine::exprStep(Voice& v, int n) {
     VoiceExpr& x = v.x;
     if (!v.held && !x.fresh && v.pad < 0) return; // let go: as it was (its channel is another note's now)
-    const TrackRt& rt = trk[size_t(v.t)];
     float to[XD_COUNT];
     if (x.mode == VoiceExpr::CURVE) {
         for (int d = 0; d < XD_COUNT; ++d) to[d] = v.xc->at(d, x.t, x.seg[d]);

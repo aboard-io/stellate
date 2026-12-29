@@ -149,7 +149,12 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "fill") { command({ C::SetFill, int(B(0)) }); return true; }
     if (cmd == "monitor") { const Json& o = a[0]; monitorMono = o.isObject() && o.has("mono") ? o["mono"].num() != 0 : B(0); command({ C::SetMonitor, monitorMono ? 1 : 0 }); Json r = Json::object(); r.set("mono", monitorMono); return r; } // (section 35: a listen, not the song's)
     if (cmd == "modWheel") { C c { C::SetModWheel }; c.x = float(D(0)); command(c); return true; }
-    if (cmd == "pitchBend") { C c { C::SetBend, I(0) }; c.x = std::clamp(float(D(1)), -96.f, 96.f); command(c); return true; }
+    if (cmd == "pitchBend") { // (t, semitones, key?: of that held key alone, or of the whole track)
+        if (!a[1].isNumber() || !std::isfinite(D(1))) return false;
+        C c { C::SetBend, I(0), std::clamp(I(2, -1), -1, 127) + 1 };
+        c.x = float(std::clamp(D(1), -96., 96.));
+        return command(c);
+    }
     if (cmd == "mpe") { // (Mpe.h) {lower, upper: member channels; bend, masterBend: semitones}: what is named is set; the zones as they are
         const Json& o = a[0];
         const uint32_t now = eng->mpeNow.load();

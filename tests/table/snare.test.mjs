@@ -48,14 +48,6 @@ test('a stick is down on the skin when it strikes, at the place that was struck,
   for (const place of [0, 0.25, 0.6, 1]) { const hit = await looks([says(0, 0, 0.5, 0, 0.2), says(0, 1, 0.9, 0, place)]), [left, right] = hit('stick').map(low); assert(Math.abs(right[1] - 72) < 0.06, `at ${place} its tip is at ${right[1]}`); assert(Math.hypot(right[0], right[2]) < 17.6); assert(left[1] > 74, 'the other one waits over it'); }
   const later = await looks([says(0, 0, 0.5, 0, 0.2), ...Array(14).fill(says(0, 1, 0.9, 0, 0.25))]); assert(low(later('stick')[1])[1] > 76);
 });
-test('one stick flies up while the other stays at the rim', async () => {
-  const rim = says(1, 0, .95, 1, .7);
-  const sticks = async bounce => (await looks([says(0, 0, .5, 0, .2),
-    [...rim, bounce]]))('stick').map(points => Math.max(...points.map(p => p[1])));
-  const rest = await sticks(0), up = await sticks(.85);
-  assert.deepEqual(up[0], rest[0]);
-  assert(up[1] > rest[1] + 4, JSON.stringify({ rest, up }));
-});
 test('the side stick lies across: its tip on the skin, its shaft on the hoop', async () => {
   const l = (await looks([says(0, 0, 0.5, 0, 0.2), says(1, 0, 0.9, 1, 1)]))('stick')[0], inside = l.filter(p => Math.hypot(p[0], p[2]) < 12), on = l.filter(p => Math.abs(Math.hypot(p[0], p[2]) - 18.2) < 3), end = low(inside); assert(Math.abs(end[1] - 72) < 0.15, 'its tip ' + end[1]);
   const { Stand } = await import('./drawn.mjs'), q = Stand.LOOKS.snare.laid(0), mid = q.to(q.l); assert(Math.abs(Math.hypot(mid[0], mid[2]) - 18.2) < 0.01); assert(Math.abs(mid[1] - 0.74 - 72.55) < 0.05); assert(on.length > 0 || l.some(p => Math.hypot(p[0], p[2]) > 22), 'and past it, to the hand');

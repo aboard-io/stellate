@@ -73,13 +73,6 @@ S88TableLook('snare', {
       // (down on what it struck when that is told, and up from there: a soft stroke comes back a little way)
       const s = i ? 1 : -1, up = (2.4 + 6 * k.high[i]) * (1 - Math.exp(-k.since[i] * 20)), over = i === 0 && k.over, to = over ? laid(up * 0.45) : null;
       const h = over ? to.to(31) : hold(s, t.v('PLACE') / 100), q = over ? to.at : touching(lands(s, k.since[i] < 1.5 ? k.place[i] : t.v('PLACE') / 100), h), at = over ? q : [q[0], q[1] + up, q[2]];
-      // A rebounding stick swings about the player's grip.
-      const leap = told ? Math.max(0, s * t.eased(12)) : 0;
-      if (leap) {
-        const a = leap * .95, x = at[0] - h[0], y = at[1] - h[1];
-        at[0] = h[0] + x * Math.cos(a) + s * y * Math.sin(a);
-        at[1] = h[1] + y * Math.cos(a) - s * x * Math.sin(a);
-      }
       P.part('post', 'iron', 'black', { x: s * 34, z: 21 }); beam(P, 'arm', 'chrome', null, [s * 34, 82, 21], h);
       const d = [h[0] - at[0], h[1] - at[1], h[2] - at[2]]; P.in({ x: at[0], y: at[1], z: at[2], tip: Math.atan2(-d[0], d[1]) }, () => { P.part('stick', t.made('STICKS'), null, { roll: Math.atan2(d[2], Math.hypot(d[0], d[1])) }); });
       if (soft > 0.6) P.part('wool', 'damperFelt', { x: at[0], y: at[1] + 1.1, z: at[2] }); if (i) P.part('knob', 'rubber', 'blue', { x: h[0], y: h[1], z: h[2] });

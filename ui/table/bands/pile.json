@@ -1,6 +1,5 @@
 {
  "id": "pile",
- "nerves": 55,
  "name": "Cellos into a piano",
  "folder": "disasters",
  "bars": 16,
@@ -8,7 +7,7 @@
  "from": "KEYS",
  "chosen": 0,
  "level": 65,
- "knocks": 6,
+ "knocks": 3,
  "brings": {
   "bpm": 60,
   "key": 2,

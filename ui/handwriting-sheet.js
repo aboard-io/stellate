@@ -45,26 +45,21 @@ function mount(el, host) {
   const ink = () => ({ ...K.of(track()), ...track()?.chalk ? {} : { how: A.chalk.howOf(track()) } });
   const nice = n => (n === n.toUpperCase() ? n.charAt(0) + n.slice(1).toLowerCase() : n);
   const nameOf = t => nice(song().tracks[t]?.name ?? '');
-  const colourOf = t => art.colour(t, paperKind);
+  const colorOf = t => art.color(t, paperKind);
 
   // ================================================================ single audition hold (chalk + pending paper)
   let heardOf = null;
   const heard = s => {
-    const hKey = paperOverlay ? '' : (hand?.fresh || '');
-    if (heardOf?.of !== s || heardOf.paper !== paperPreviewFn || heardOf.hand !== hKey) {
-      let w = s;
-      if (paperPreviewFn) w = paperPreviewFn(w);
-      if (hKey) {
-        const ops = C.can('chalk.new', { kind: hKey }) ? C.get('chalk.new').run({ ...C.ctx(), s: w }, { kind: hKey }) : null;
-        if (ops) w = O.applyAll(w, ops);
-      }
-      heardOf = { of: s, paper: paperPreviewFn, hand: hKey, is: K.played(w) };
+    // Only live audition needs a temporary instrument for the first stroke.
+    const source = paperOverlay ? s : song();
+    if (heardOf?.of !== source || heardOf.paper !== paperPreviewFn) {
+      heardOf = { of: source, paper: paperPreviewFn, is: K.played(paperPreviewFn ? paperPreviewFn(source) : source) };
     }
     return heardOf.is;
   };
   const listenIn = () => {
     const tr = M.song.tracks[0], p = tr.cur ?? 0;
-    A.audition.hold('chalk', { t: 0, p, pat: tr.patterns[p], stays: true, play: heard });
+    A.audition.hold('chalk', { t: 0, p, pat: tr.patterns[p], stays: true, always: true, play: heard, exportSong: K.played });
   };
   const setPaperPreview = fn => {
     paperPreviewFn = fn || null;
@@ -74,29 +69,25 @@ function mount(el, host) {
 
   // ================================================================ live voice preview
   const REACH = 48;
-  const voice = { t: -1, on: [], bent: -1, base: 0 };
-  const bend = (t, semis) => { if (t >= 0) M.pitchBend?.(t, clamp(semis, -REACH, REACH)); };
+  const voice = { t: -1, on: [], base: 0, bend: null };
   function hush() {
+    clearTimeout(voice.off);
+    voice.sample = voice.bend = null;
     for (const n of voice.on) M.noteOff(voice.t, n);
     voice.on = [];
-    if (voice.bent >= 0) { const t = voice.bent; voice.bent = -1; bend(t, 0); }
   }
-  function sounds(keys, v, bends) {
-    const t = T(), same = voice.t === t && keys.length === voice.on.length && keys.every(n => voice.on.includes(n));
-    if (same) return;
-    const old = voice.on.slice(), was = voice.t;
-    voice.t = t;
-    if (voice.bent >= 0 && (!bends || voice.bent !== t)) { bend(voice.bent, 0); voice.bent = -1; }
-    if (bends && voice.bent !== t) { voice.bent = t; bend(t, 0); }
+  function sounds(keys, v) {
+    const t = T(), old = voice.on, was = voice.t;
     for (const n of keys) if (was !== t || !old.includes(n)) M.noteOn(t, n, clamp(Math.round(v * (A.playing() ? .6 : 1)), 1, 127));
     for (const n of old) if (was !== t || !keys.includes(n)) M.noteOff(was, n);
+    voice.t = t;
     voice.on = keys;
   }
   const keyOf = (c, x) => L.write(song(), { ...track(), follow: 'OFF' }, x, c);
   function strike(pad, v) { const t = T(); M.noteOn(t, pad, Math.round(v * (A.playing() ? .6 : 1))); setTimeout(() => M.noteOff(t, pad), 140); }
   let struck = null;
   function audition(x, y, p, begins) {
-    const s = song(), t = T(), Q = K.paper(s, t), k = Q.lock;
+    const s = song(), Q = K.paper(s, T()), k = Q.lock;
     if (Q.drum) {
       const pad = clamp(Math.floor(y / 100), 0, Q.rows - 1), grid = tool === 2 ? k.grid / 2 : k.grid, turn = tool === 3 && turned(y, 25);
       if (begins || turn || (tool !== 3 && Math.abs(x - struck) >= grid)) { struck = x; strike(pad, p); }
@@ -105,40 +96,40 @@ function mount(el, host) {
     const lines = L.linesAt(s, Q.tr, k, x), semi = lines.length ? lines : L.linesAt(s, Q.tr, { ...k, to: 'semi' }, x);
     if (tool === 2) {
       const own = k.to === 'free' ? { ...k, to: 'key' } : k, r = K.read({ ...Q, lock: { ...own, time: 0 } }, K.stroke(2, [[x, y, p], [x + .6, y, p]]));
-      return sounds([...new Set(r.notes.map(z => keyOf(z.c, x)?.n).filter(n => n != null))], p * .86, false);
+      return sounds([...new Set(r.notes.map(z => keyOf(z.c, x)?.n).filter(n => n != null))], p * .86);
     }
     if (tool === 1 || tool === 3) {
       if (begins || (tool === 1 ? Math.abs(x - struck) >= k.grid : turned(y, 40))) {
         struck = x; hush();
         const n = keyOf(semi[L.nearest(semi, y)].c, x)?.n;
-        if (n != null) { sounds([n], p, false); clearTimeout(voice.off); if (tool === 1) voice.off = setTimeout(hush, 160); }
+        if (n != null) { sounds([n], p); if (tool === 1) voice.off = setTimeout(hush, 160); }
       }
       return;
     }
-    const trackBusy = A.playing() && (K.of(Q.tr).strokes.length > 0 || (Q.tr.patterns || []).some(pt => pt?.notes?.length > 0));
-    const slide = Q.how === 'slide' && !trackBusy && typeof M.pitchBend === 'function';
-    if (!slide) { const n = keyOf(semi[L.nearest(semi, y)].c, x)?.n; if (n != null) sounds([n], p, false); return; }
+    const slide = Q.how === 'slide' && typeof M.pitchBend === 'function';
+    if (!slide) { const n = keyOf(semi[L.nearest(semi, y)].c, x)?.n; if (n != null) sounds([n], p); return; }
     const c = L.pull(lines, y, k.pull);
-    if (begins || !voice.on.length) { const w = keyOf(c, x); if (!w) return; voice.base = c - w.off; sounds([w.n], p, true); }
-    bend(t, (c - voice.base) / 100);
+    if (begins || !voice.on.length) { const w = keyOf(c, x); if (!w) return; voice.base = c - w.off; sounds([w.n], p); }
+    voice.bend = clamp((c - voice.base) / 100, -REACH, REACH);
   }
   const way = { y: 0, d: 0 };
   function turned(y, least) { const d = Math.sign(y - way.y); if (Math.abs(y - way.y) < least) return false; const yes = d !== way.d; way.d = d; way.y = y; return yes; }
 
   // ================================================================ DOM
-  const canvases = ['ground', 'rule', 'back', 'ink', 'live'].map(c => h('canvas', { class: 'hs-' + c, 'aria-hidden': 'true' }));
-  const [groundEl, ruleEl, backEl, inkEl, liveEl] = canvases;
+  const canvases = ['ground', 'rule', 'back', 'ink', 'live', 'heads'].map(c => h('canvas', { class: 'hs-' + c, 'aria-hidden': 'true' }));
+  const [groundEl, ruleEl, backEl, inkEl, liveEl, headsEl] = canvases;
   const line = h('div', { class: 'hw-line hs-line' }), speech = h('div', { class: 'hw-read', role: 'status', 'aria-atomic': 'true' });
   const hint = h('div', { class: 'hw-hint hs-hint' }, h('span', null, msg('sheet-hint')), h('small', null, msg('sheet-hint-more')));
   const paperLayer = h('div', { class: 'hs-paper-wrap', hidden: true });
   const sheet = h('div', { class: 'hs-sheet', role: 'application', tabindex: 0, 'aria-label': msg('sheet-title'), 'aria-description': msg('sheet-help') }, canvases, hint, line, speech);
-  let notePick = null, railKey = '';
+  let notePick = null, railKey = [];
   const rail = h('div', { class: 'hs-note-rail', role: 'group', 'aria-label': msg('sticky-put') });
   for (const type of ['pointerdown', 'pointermove', 'pointerup', 'contextmenu']) rail.addEventListener(type, e => {
     e.stopPropagation();
     if (type === 'contextmenu') e.preventDefault();
   });
-  sheet.append(rail);
+  const targets = h('div', { class: 'hs-targets' });
+  sheet.append(targets, rail);
   let until = 0;
   const say = text => { write(speech, text); write(line, text); until = performance.now() + 4200; };
   const button = (key, label, onclick, more = {}) => h('button', { class: 'pl-b', 'data-k': key, type: 'button', onclick, ...more }, label);
@@ -171,23 +162,20 @@ function mount(el, host) {
   function openPaper({ track: pt = -1, fresh = false } = {}) {
     hush();
     closePaper();
+    for (const child of box.children) if (child !== paperLayer) child.inert = true;
     paperLayer.hidden = false;
-    paperOverlay = { t: pt, fresh };
+    paperOverlay = { t: pt, fresh, sources: new Map() };
     paperCtrl = root.S88HandPaper.mount(paperLayer, host, {
       track: pt >= 0 ? pt : undefined,
       fresh,
       onPreview: setPaperPreview,
-      onTrack(nextT) {
-        if (paperOverlay) { paperOverlay.t = nextT; paperOverlay.fresh = false; }
+      onTrack(nextT, source) {
+        if (!paperOverlay) return;
+        if (source != null) paperOverlay.sources.set(tracks[nextT].id, tracks[source].id);
+        paperOverlay.t = nextT;
+        paperOverlay.fresh = false;
         recent = [nextT, ...recent.filter(x => x !== nextT)];
-        show();
-        draw();
-      },
-      onDuplicate(nextT) {
-        if (paperOverlay) paperOverlay.t = nextT;
-        recent = [nextT, ...recent.filter(x => x !== nextT)];
-        show();
-        draw();
+        changed();
       },
       onClose() { closePaper(); changed(); sheet.focus({ preventScroll: true }); },
       onToast: say,
@@ -203,6 +191,7 @@ function mount(el, host) {
     root.S88HandPaper.stop();
     paperPreviewFn = null;
     paperLayer.hidden = true;
+    for (const child of box.children) child.inert = false;
     paperLayer.replaceChildren();
     delete box.dataset.paperOpen;
     heardOf = null;
@@ -281,19 +270,15 @@ function mount(el, host) {
 
   // ---------------------------------------------------------------- chalk & paper tray
   const chalks = h('div', { class: 'hs-chalks', role: 'group', 'aria-label': msg('sheet-chalks') });
-  const stub = t => h('i', { class: 'hs-stub', style: { '--c': colourOf(t) } });
+  const stub = t => h('i', { class: 'hs-stub', style: { '--c': colorOf(t) } });
   const paperStub = () => h('i', { class: 'hs-paper-stub', 'aria-hidden': 'true' });
 
   function duplicateChalk(t) {
     const src = M.song.tracks[t], ink0 = K.of(src);
     if (!ink0.strokes.length) return say(msg('chalk-none'));
-    const kind = src.mode === 3 ? 'drums' : 'melody';
-    if (!C.can('chalk.new', { kind })) return say(C.whyNot('chalk.new', { kind }));
-    const merge = 'dupchalk' + ++steps;
-    C.exec('chalk.new', { kind, name: (src.name + ' 2').slice(0, 24) }, { merge });
-    const nt = M.song.tracks.length - 1;
-    C.exec('chalk.set', { t: nt, how: ink0.how }, { merge });
-    C.exec('chalk.draw', { t: nt, strokes: O.clone(ink0.strokes) }, { merge });
+    if (!C.can('track.duplicate', { t })) return say(C.whyNot('track.duplicate', { t }));
+    if (C.exec('track.duplicate', { t }) === false) return;
+    const nt = t + 1;
     take({ t: nt });
     say(msg('sheet-duplicated-chalk', { name: nameOf(nt) }));
   }
@@ -313,22 +298,6 @@ function mount(el, host) {
       '-',
       { label: msg('sheet-clear-view', { from: va / 16 + 1, to: Math.max(va / 16 + 1, vb / 16) }), off: !c.strokes.length, go: () => { run('chalk.remove', { from: va, to: vb }); sel = []; changed(); } },
       { label: msg('sheet-wipe'), bad: true, off: !c.strokes.length, go: () => run('chalk.remove') },
-    ], { label: nameOf(t) });
-  }
-  function paperMenu(at, t) {
-    const tr = M.song.tracks[t], b = A.hand.board(M.song, t);
-    P.menu(at, [
-      { label: msg('hand-duplicate'), off: !C.can('hand.duplicate', { t }), go: () => {
-        const was = papers();
-        if (C.exec('hand.duplicate', { t }) !== false) {
-          const nt = papers().find(k => !was.includes(k));
-          if (nt != null) openPaper({ track: nt });
-        }
-      } },
-      { label: msg('sheet-mute'), check: true, on: !!tr.mute, go: () => { C.exec('track.mute', { t }); show(); } },
-      { label: msg('sheet-solo'), check: true, on: !!tr.solo, go: () => { C.exec('track.solo', { t }); show(); } },
-      '-',
-      { label: msg('hand-clean'), bad: true, off: !b.strokes.length, go: () => { C.exec('hand.wipe', { t }); changed(); } },
     ], { label: nameOf(t) });
   }
   const more = button('more-chalks', [P.icon('plus', 18), h('span')], () => {
@@ -364,12 +333,12 @@ function mount(el, host) {
     });
     const paperBtns = pList.slice(0, wide < 700 ? 2 : 8).map(t => {
       const tr = M.song.tracks[t], on = !!paperOverlay && paperOverlay.t === t, quiet = tr.mute || solo && !tr.solo;
-      return h('button', { type: 'button', class: 'hs-chalk hs-paper-pill' + (quiet ? ' quiet' : ''), 'data-k': 'paper' + t, 'aria-pressed': String(on), title: msg('hand-paper-tip'), onclick: e => (on ? paperMenu(e.currentTarget, t) : openPaper({ track: t })) },
+      return h('button', { type: 'button', class: 'hs-chalk hs-paper-pill' + (quiet ? ' quiet' : ''), 'data-k': 'paper' + t, 'aria-pressed': String(on), title: msg('hand-paper-tip'), onclick: () => openPaper({ track: t }) },
         paperStub(), h('span', null, nameOf(t)), tr.solo ? h('b', null, 'S') : tr.mute ? h('b', null, 'M') : null, on && P.icon('down', 12));
     });
     const starterBtns = starters.map((kind, i) => {
       const n = song().tracks.length - 1, t = hand.fresh === kind ? n : M.song.tracks.length + i;
-      return h('button', { type: 'button', class: 'hs-chalk new', 'data-k': 'new-' + kind, 'aria-pressed': String(!paperOverlay && hand.fresh === kind), title: msg('chalk-about-' + kind), onclick: () => take({ fresh: kind }) }, h('i', { class: 'hs-stub', style: { '--c': colourOf(hand.fresh === kind ? n : t) } }), h('span', null, A.chalk.name(kind)));
+      return h('button', { type: 'button', class: 'hs-chalk new', 'data-k': 'new-' + kind, 'aria-pressed': String(!paperOverlay && hand.fresh === kind), title: msg('chalk-about-' + kind), onclick: () => take({ fresh: kind }) }, h('i', { class: 'hs-stub', style: { '--c': colorOf(hand.fresh === kind ? n : t) } }), h('span', null, A.chalk.name(kind)));
     });
     const newPaperBtn = showStarters ? h('button', { type: 'button', class: 'hs-chalk new hs-paper-pill', 'data-k': 'new-paper', 'aria-pressed': String(!!paperOverlay?.fresh), title: msg('chalk-about-paper'), onclick: () => openPaper({ fresh: true }) }, paperStub(), h('span', null, msg('chalk-box-paper'))) : null;
 
@@ -435,7 +404,6 @@ function mount(el, host) {
     reveal();
   }
   function doDuplicate() {
-    if (paperOverlay) { paperCtrl?.duplicate?.(); return; }
     const n = selectedNote();
     if (n) return noteAction('put', { ...n, bar: A.sticky.end(n) });
     const l = sel.length ? sel.map(i => ink().strokes[i]) : ink().strokes;
@@ -495,11 +463,15 @@ function mount(el, host) {
   const mids = new Map();
   const bars = () => Math.max(1, E.songBars(M.song)), long = () => bars() * 16;
   const MAP = 18, RULER_H = 22, TX_H = 22, CHORD_H = 44;
-  const noteHeight = () => notes().length ? 48 : 24;
+  const noteHeight = () => notes().length ? 48 : 44;
   const TOP = () => MAP + (stickyOn && Sticky ? RULER_H + TX_H + CHORD_H + noteHeight() : (coarse.matches ? 44 : 36));
-  const LEFT = () => (width >= 700 ? 68 : hand && drums() ? 54 : 36), paperHigh = () => height - TOP();
+  const LEFT = () => (width >= 700 ? 68 : hand && drums() ? 54 : 44), paperHigh = () => height - TOP();
   const across = () => (width - LEFT()) / view.px;
-  const minPx = () => Math.max(.25, (width - LEFT()) / Math.max(32, long() * 1.25));
+  // Leave room beside the centered song for the 74px extension control.
+  const minPx = () => {
+    const room = width - LEFT();
+    return Math.max(.025, Math.min(room * .8, Math.max(32, room - 190)) / long());
+  };
   const X = x => LEFT() + (x - view.x) * view.px, Yp = c => TOP() + paperHigh() / 2 - (c - view.mid) * view.py;
   const Yd = v => height - v / 100 * view.dh + view.dy, Y = v => (drums() ? Yd(v) : Yp(v));
   const atX = px => view.x + (px - LEFT()) / view.px, atY = py => (drums() ? (height + view.dy - py) / view.dh * 100 : view.mid + (TOP() + paperHigh() / 2 - py) / view.py);
@@ -572,7 +544,7 @@ function mount(el, host) {
   let addBarsRect = null;
   function paperRect(t, idx) {
     const b = A.hand.board(M.song, t);
-    const meta = b.prog?.hand || {};
+    const meta = paperDrag?.preview?.t === t ? paperDrag.preview : b.prog?.hand || {};
     const at = meta.at ?? (idx * 16);
     const yFrac = meta.y ?? Math.min(.55, .08 + idx * .14);
     const w = Math.max(92, b.set.beats * 4 * view.px);
@@ -671,7 +643,7 @@ function mount(el, host) {
 
     // interactive "+ 4 bars" pill on canvas desk after song end
     addBarsRect = null;
-    if (right < width - 74 && E.songBars(s) < 252) {
+    if (right <= width - 88 && E.songBars(s) < 252) {
       const bw = 74, bh = 32, bx = right + 14, by = top + Math.min(64, paperHigh() * .35);
       addBarsRect = { x: bx, y: by, w: bw, h: bh };
       g.save();
@@ -730,7 +702,6 @@ function mount(el, host) {
       g.fillStyle = tone(.55);
       g.font = '700 10px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
       g.textAlign = 'right'; g.textBaseline = 'middle';
-      g.fillText(left >= 52 ? 'Tx' : '↪', left - 6, txY + (TX_H - 4) / 2 + .5);
       // left-margin sticky "Chords" progression button
       stickyBtnRect = { x: 4, y: chordY + 2, w: Math.max(28, left - 10), h: CHORD_H - 8 };
       g.save();
@@ -738,18 +709,6 @@ function mount(el, host) {
       g.strokeStyle = '#c9aa3b';
       g.lineWidth = 1;
       g.beginPath(); g.roundRect(stickyBtnRect.x, stickyBtnRect.y, stickyBtnRect.w, stickyBtnRect.h, 4); g.fill(); g.stroke();
-      g.fillStyle = '#32290a';
-      g.textAlign = 'center'; g.textBaseline = 'middle';
-      if (stickyBtnRect.w >= 48) {
-        g.font = '800 11px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
-        g.fillText(msg('sticky-chords'), stickyBtnRect.x + stickyBtnRect.w / 2, stickyBtnRect.y + stickyBtnRect.h * .38, stickyBtnRect.w - 6);
-        g.font = '600 9.5px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
-        g.globalAlpha = .72;
-        g.fillText('Prog ▾', stickyBtnRect.x + stickyBtnRect.w / 2, stickyBtnRect.y + stickyBtnRect.h * .72, stickyBtnRect.w - 6);
-      } else {
-        g.font = '800 12px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
-        g.fillText('♪', stickyBtnRect.x + stickyBtnRect.w / 2, stickyBtnRect.y + stickyBtnRect.h / 2 + .5);
-      }
       g.restore();
 
       // clip sticky lanes to canvas right of left margin
@@ -764,9 +723,9 @@ function mount(el, host) {
         const maxW = Math.max(24, (tx.endBar - tx.startBar) * 16 * view.px);
         const w = Math.min(rawW, maxW);
         const r = { x: endX - w - 1, y: txY, w: Math.max(24, w - 2), h: TX_H - 4, k: tx.k, tx };
-        const lenLabel = tx.transition ? (tx.transition.beat != null && tx.transition.beats ? tx.transition.beats + 'b' : (tx.transition.length || '1 BAR').replace(' BARS', 'b').replace(' BAR', 'b').replace(' ', '')) : '';
+        const lenLabel = tx.transition ? (tx.transition.beat != null && tx.transition.beats ? msg('sticky-short-length', { length: tx.transition.beats }) : msg('sticky-short-length', { length: (tx.transition.length || '1 BAR').split(' ')[0] })) : '';
         art.txSticky(g, r, {
-          label: tx.transition ? tx.transition.mode : '',
+          label: tx.transition ? Sticky.modeName(tx.transition.mode) : '',
           tag: tx.feel?.tag || '',
           len: lenLabel,
           bg: tx.feel?.bg, edge: tx.feel?.edge, ink: tx.feel?.ink,
@@ -780,7 +739,8 @@ function mount(el, host) {
       cSpans.forEach((cs, idx) => {
         const x0 = X(cs.from), x1 = X(cs.to);
         if (x1 < left - 2 || x0 > width + 2) return;
-        const w = Math.max(18, x1 - x0 - 3);
+        const resizing = chordDrag?.moved && chordDrag.r.idx === idx;
+        const w = Math.max(18, (resizing ? chordDrag.beats * 4 * view.px : x1 - x0) - 3);
         const r = { x: x0 + 1, y: chordY + 1, w, h: CHORD_H - 6, cs, idx };
         art.chordSticky(g, r, {
           name: cs.name, roman: cs.info.roman, mood: cs.info.label,
@@ -810,7 +770,7 @@ function mount(el, host) {
     const l = K.drawn(s).filter(t => !K.of(s.tracks[t]).hide), pList = papers();
     const total = l.length + pList.length;
     l.forEach((t, i) => {
-      g.fillStyle = colourOf(t);
+      g.fillStyle = colorOf(t);
       for (const q of K.of(s.tracks[t]).strokes) {
         const z = K.box([q]);
         g.fillRect(mapX(z.x0 / K.FINE), 3 + i * mh / total, Math.max(2, (z.x1 - z.x0) / K.FINE / long() * (width - left)), Math.max(1.5, mh / total - .5));
@@ -871,12 +831,12 @@ function mount(el, host) {
     if (!spare) spare = art.canvas(1, 1);
     if (spare.width !== inkEl.width || spare.height !== inkEl.height) { spare.width = inkEl.width; spare.height = inkEl.height; }
     const g = spare.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, width, height);
-    ops(art.crayon(g, colourOf(t), small));
+    ops(art.crayon(g, colorOf(t), small));
     onto.save(); onto.setTransform(1, 0, 0, 1, 0, 0); onto.globalAlpha = alpha; onto.drawImage(spare, 0, 0); onto.restore();
   }
   const clip = g => { g.beginPath(); g.rect(LEFT() - 2, TOP(), width, height); g.clip(); };
 
-  function drawPapersOnCanvas(g, step = -1) {
+  function drawPapersOnCanvas(g) {
     paperRects.clear();
     const s = song(), pList = papers();
     if (!pList.length) return;
@@ -885,8 +845,6 @@ function mount(el, host) {
     pList.forEach((t, idx) => {
       const r = paperRect(t, idx), b = r.b;
       if (r.x + r.w < LEFT() - 20 || r.x > width + 20) return;
-      const isPlaying = step >= 0 && b.x.on && b.strokes.length > 0;
-      const turn = isPlaying ? ((step / 4 / b.set.beats) % 1) : 0;
       const meta = msg('hand-beats-value', { beats: b.set.beats });
       // ghost repeat frames across song when playing
       const unitW = b.set.beats * 4 * view.px;
@@ -901,9 +859,9 @@ function mount(el, host) {
       }
       const hit = art.paperCard(g, r, {
         board: b.set.board, strokes: b.strokes, title: nameOf(t), meta,
-        active: paperOverlay?.t === t, playing: isPlaying, turn, dpr, dark: !paperKind, color: colourOf(t),
+        active: paperOverlay?.t === t, dpr, dark: !paperKind, color: colorOf(t),
       });
-      if (hit) paperRects.set(t, { ...r, headH: hit.headH, dup: hit.dup });
+      if (hit) paperRects.set(t, { ...r, ...hit });
     });
     g.restore();
   }
@@ -926,7 +884,7 @@ function mount(el, host) {
       if (t === mine || c.hide || !c.strokes.length) continue;
       layer(g, t, quiet ? .16 : drums() && !drum ? .3 : .5, .74, pen => { for (const r of K.all(s, t)) mark(pen, shapeOf(r), drum ? place.y : Yp, drum ? place.room : 100, drum); });
     }
-    drawPapersOnCanvas(g, A.playing() ? M.heardSteps() : -1);
+    drawPapersOnCanvas(g);
     g.restore();
   }
 
@@ -937,9 +895,9 @@ function mount(el, host) {
     const g = clear(inkEl), s = inHand(), t = T(), c = K.of(s.tracks[t]), drum = drums(), f = tween ? tween.f : 1;
     if (c.hide) return;
     g.save(); clip(g);
-    const pen = art.crayon(g, colourOf(t));
+    const pen = art.crayon(g, colorOf(t));
     if (c.strokes.some(q => q.q)) {
-      g.save(); g.strokeStyle = colourOf(t); g.globalAlpha = .34; g.lineWidth = 1; g.setLineDash([3, 4]);
+      g.save(); g.strokeStyle = colorOf(t); g.globalAlpha = .34; g.lineWidth = 1; g.setLineDash([3, 4]);
       for (const q of c.strokes) if (q.q) { const l = K.points(q); g.beginPath(); l.forEach((z, i) => (i ? g.lineTo(X(z[0]), Y(z[1])) : g.moveTo(X(z[0]), Y(z[1])))); g.stroke(); }
       g.restore();
     }
@@ -951,7 +909,7 @@ function mount(el, host) {
     for (const r of K.all(s, t)) {
       const z = shapeOf(r), was = shapes.get(r.q.m) || raw?.get(r.q.m);
       next.set(r.q.m, z);
-      if (was && JSON.stringify([was.path?.at(-1), was.path?.[0], was.dots]) !== JSON.stringify([z.path?.at(-1), z.path?.[0], z.dots])) from.set(r.q.m, was);
+      if (was && !O.equal([was.path?.at(-1), was.path?.[0], was.dots], [z.path?.at(-1), z.path?.[0], z.dots])) from.set(r.q.m, was);
     }
     shapes = next;
     tween = from.size && !calm.matches ? { from, began: performance.now(), f: 0 } : null;
@@ -962,7 +920,7 @@ function mount(el, host) {
     for (const c of canvases.slice(1)) if (c.width !== Math.round(width * dpr) || c.height !== Math.round(height * dpr)) { c.width = Math.round(width * dpr); c.height = Math.round(height * dpr); }
     const key = [paperKind, width, height, dpr].join();
     if (key !== lookOf) { art.sheet(groundEl, width, height, dpr, paperKind); lookOf = key; }
-    drawRail(); rule(); back(); front(); stale = true;
+    drawRail(); rule(); back(); front(); indexGlow(); drawTargets(); stale = true;
     const lf = clamp(Math.round(Math.max(0, view.x) / 16), 0, bars() - 1) + 1;
     const lt = clamp(Math.round(Math.min(long(), Math.max(0, view.x) + across()) / 16), lf, bars());
     write(loop.lastChild, msg(width < 700 ? 'sheet-loop-short' : 'sheet-loop', { from: lf, to: lt }));
@@ -1010,6 +968,63 @@ function mount(el, host) {
   const RUB = () => RUB_PX[rubSize] ?? RUB_PX[1];
   const rubRadius = () => ({ wide: RUB() / view.px, high: RUB() / (drums() ? view.dh / 100 : view.py) });
 
+  function extend() {
+      const last = M.song.sections.length - 1;
+      if (last >= 0) { C.exec('section.bars', { k: last, bars: Math.min(256, (M.song.sections[last].bars || 1) + 4) }); changed(); }
+  }
+  function duplicatePaper(t) {
+        const was = papers();
+        if (C.exec('hand.duplicate', { t }) !== false) {
+          const nt = papers().find(k => !was.includes(k));
+          say(msg('hand-duplicated', { name: nameOf(nt ?? t) }));
+          changed();
+        }
+  }
+
+  // Use the same clipped rectangles and actions for the drawing and its
+  // controls. Pointer gestures bubble to the sheet, keyboard clicks use go.
+  function drawTargets() {
+    const old = new Map([...targets.children].map(b => [b.dataset.k, b]));
+    const list = [], left = LEFT(), top = TOP();
+    const add = (key, label, r, go, minX = left, minY = 0, icon = null) => {
+      const x = Math.max(minX, r.x), y = Math.max(minY, r.y);
+      const w = Math.min(width, r.x + r.w) - x, h1 = Math.min(height, r.y + r.h) - y;
+      if (w <= 0 || h1 <= 0) return;
+      const b = old.get(key) || button(key, icon, e => { if (!e.detail) b.go(b); }, { class: 'hs-target' });
+      b.go = go;
+      b.title = label;
+      b.setAttribute('aria-label', label);
+      Object.assign(b.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h1 + 'px' });
+      list.push(b);
+    };
+    for (let i = Math.max(0, Math.floor(view.x / 16)); i < Math.min(bars(), (view.x + across()) / 16); i++) {
+      add('bar-' + i, msg('sticky-bar', { bar: i + 1 }), { x: X(i * 16), y: MAP, w: view.px * 16, h: RULER_H }, () => {
+        C.exec('transport.locate', { bar: i }); say(msg('sheet-from-bar', { bar: i + 1 }));
+      });
+    }
+    if (stickyBtnRect) {
+      add('transitions', msg('sticky-tx'), { x: 0, y: MAP + RULER_H, w: left, h: TX_H },
+        b => txMenu(b, Sticky.txSpans(song()).find(q => q.endBar * 16 > view.x)), 0, 0, P.icon('fwd', 16));
+      add('progressions', msg('sticky-progressions'), stickyBtnRect, b => progMenu(b), 0, 0, P.icon('keys', 18));
+    }
+    for (const r of txRects) add('transition-' + r.k,
+      [msg('sticky-tx'), r.tx.name, r.tx.transition && Sticky.modeName(r.tx.transition.mode)].filter(Boolean).join(', '),
+      r, b => txMenu(b, r.tx));
+    for (const r of chordRects) add('chord-' + r.idx,
+      [msg('sticky-chords'), r.cs.name, r.cs.info.label, msg('sticky-bar', { bar: Math.floor(r.cs.from / 16) + 1 }),
+        msg('sticky-beats', { beats: r.cs.ch.beats || 4 })].join(', '), r, b => chordMenu(b, r.cs));
+    if (addBarsRect) add('add-bars', msg('sheet-add-bars'), addBarsRect, extend);
+    for (const [t,r] of paperRects) {
+      add('paper-' + t, msg('hand-paper') + ', ' + nameOf(t), r, () => openPaper({ track: t }), left, top);
+      if (r.dup) add('paper-copy-' + t, msg('hand-duplicate') + ', ' + nameOf(t), r.dup, () => duplicatePaper(t), left, top);
+    }
+    if (drums()) for (let i = 0; i < rows(); ++i) add('pad-' + i, padName(i),
+      { x: 0, y: Yd((i + 1) * 100), w: left, h: view.dh }, () => { M.start?.(); strike(i, 100); }, 0, top);
+    const focus = targets.contains(document.activeElement) && document.activeElement.dataset.k;
+    P.fill(targets, list);
+    if (focus && !targets.contains(document.activeElement)) (list.find(b => b.dataset.k === focus) || sheet).focus({ preventScroll: true });
+  }
+
   function paperHit(x, y) {
     for (const [t, r] of [...paperRects.entries()].reverse()) {
       if (x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h) {
@@ -1022,6 +1037,7 @@ function mount(el, host) {
   }
 
   function begin(x, y, e) {
+    hush();
     M.start?.();
     if (!drums()) mids.set(T(), view.mid);
     const p = pressOf(e, 0), [a, b] = musicAt(x, y);
@@ -1085,7 +1101,7 @@ function mount(el, host) {
       }
     }
 
-    if (live.far > 5) audition(a, b, p, false);
+    if (live.far > 5) voice.sample = [a, b, p];
     stale = true;
   }
   function lift() {
@@ -1262,7 +1278,12 @@ function mount(el, host) {
 
   let going = false;
   const goTo = x => { view.x = (x - LEFT()) / (width - LEFT()) * long() - across() / 2; keepIn(); soon(); };
-  function drop() { going = false; hush(); live = null; paperDrag = null; panDrag = null; if (rubbed || move) { trial = null; front(); } rubbed = move = box0 = null; stale = true; show(); }
+  function blurSheet() {
+    spaceHeld = spaceDragged = false;
+    pointers.clear(); nav = null;
+    drop(); draw();
+  }
+  function drop() { chordDrag = null; going = false; hush(); live = null; paperDrag = null; panDrag = null; if (rubbed || move) { trial = null; front(); } rubbed = move = box0 = null; stale = true; show(); }
 
   sheet.addEventListener('pointerdown', e => {
     if (paperOverlay) return;
@@ -1275,7 +1296,7 @@ function mount(el, host) {
     sheet.focus({ preventScroll: true });
     const [x, y] = spot(e);
     pointers.set(e.pointerId, [x, y]);
-    try { sheet.setPointerCapture(e.pointerId); } catch { /* already up */ }
+    art.followPointer(sheet, e, dragPointer, up);
     if (e.pointerType === 'pen') penned = performance.now();
     if (pointers.size > 1) { if (!live || live.far < 26) { drop(); navFrom(); } return; }
     if (e.pointerType === 'touch' && penned && performance.now() - penned < 60000) { navFrom(); return; }
@@ -1297,6 +1318,10 @@ function mount(el, host) {
         return { getBoundingClientRect: () => ({ left: sr.left + r.x, right: sr.left + r.x + r.w, top: sr.top + r.y, bottom: sr.top + r.y + r.h, width: r.w, height: r.h }), focus: () => sheet.focus() };
       };
       if (stickyOn && Sticky) {
+        if (x < LEFT() && y >= MAP + RULER_H && y < MAP + RULER_H + TX_H) {
+          txMenu(anchorAt({ x: 0, y: MAP + RULER_H, w: LEFT(), h: TX_H }), Sticky.txSpans(song()).find(q => q.endBar * 16 > view.x));
+          return;
+        }
         if (stickyBtnRect && x >= stickyBtnRect.x && x <= stickyBtnRect.x + stickyBtnRect.w && y >= stickyBtnRect.y && y <= stickyBtnRect.y + stickyBtnRect.h) {
           progMenu(anchorAt(stickyBtnRect), activeProgIdx());
           return;
@@ -1326,30 +1351,18 @@ function mount(el, host) {
     }
     // "+ 4 bars" pill on canvas desk
     if (addBarsRect && x >= addBarsRect.x && x <= addBarsRect.x + addBarsRect.w && y >= addBarsRect.y && y <= addBarsRect.y + addBarsRect.h) {
-      const last = M.song.sections.length - 1;
-      if (last >= 0) { C.exec('section.bars', { k: last, bars: Math.min(256, (M.song.sections[last].bars || 1) + 4) }); changed(); }
+      extend();
       return;
     }
     // hit test Pieces of Paper drawn on canvas
     const ph = paperHit(x, y);
     if (ph) {
-      if (ph.part === 'dup') {
-        const was = papers();
-        if (C.exec('hand.duplicate', { t: ph.t }) !== false) {
-          const nt = papers().find(k => !was.includes(k));
-          say(msg('hand-duplicated', { name: nameOf(nt ?? ph.t) }));
-          changed();
-        }
-        return;
-      }
       if (ph.part === 'head') {
         paperDrag = { t: ph.t, startX: x, startY: y, origAt: ph.r.at, origY: ph.r.yFrac, moved: false };
         return;
       }
-      if (tool === 5 || tool === 4) {
-        openPaper({ track: ph.t });
-        return;
-      }
+      paperDrag = { t: ph.t, body: true, duplicate: ph.part === 'dup', startX: x, startY: y };
+      return;
     }
     if (atX(x) > long() + .5 || atX(x) < -.5) { say(msg('sheet-ends')); return; }
     if (tool === 4 || isPenErase) { rubbed = { path: [], x, y, whole: isPenErase }; rubTo(x, y, isPenErase); }
@@ -1363,26 +1376,30 @@ function mount(el, host) {
         cursor = [x, y]; stale = true;
         if (stickyOn && Sticky && y < TOP()) {
           const ci = chordRects.findIndex(r => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
-          if (ci !== stickyHover) { stickyHover = ci; draw(); }
+          if (ci !== stickyHover) { stickyHover = ci; rule(); }
           const cr = ci >= 0 ? chordRects[ci] : null;
           const overTx = txRects.some(r => x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
           const overBtn = stickyBtnRect && x >= stickyBtnRect.x && x <= stickyBtnRect.x + stickyBtnRect.w && y >= stickyBtnRect.y && y <= stickyBtnRect.y + stickyBtnRect.h;
           sheet.style.cursor = cr && cr.w >= 34 && x >= cr.x + cr.w - 10 ? 'ew-resize' : (cr || overTx || overBtn ? 'pointer' : '');
         } else {
-          if (stickyHover >= 0) { stickyHover = -1; draw(); }
+          if (stickyHover >= 0) { stickyHover = -1; rule(); }
           if (sheet.style.cursor) sheet.style.cursor = '';
         }
       }
       return;
     }
+  });
+  function dragPointer(e) {
+    if (!pointers.has(e.pointerId)) return;
+    const [x, y] = spot(e);
     pointers.set(e.pointerId, [x, y]); cursor = null;
     if (nav) return navTo();
     if (chordDrag) {
       if (chordDrag.resize && Math.abs(x - chordDrag.startX) > 4) chordDrag.moved = true;
       if (chordDrag.moved) {
         const beats = clamp(Math.round((chordDrag.origBeats + (x - chordDrag.startX) / view.px / 4) * 2) / 2, 1, 32);
-        C.exec('chord.beats', { p: chordDrag.p, i: chordDrag.i, value: beats }, { merge: 'chordlen' + chordDrag.p + '.' + chordDrag.i });
-        changed();
+        chordDrag.beats = beats;
+        rule();
       }
       return;
     }
@@ -1395,11 +1412,11 @@ function mount(el, host) {
     }
     if (paperDrag) {
       if (Math.hypot(x - paperDrag.startX, y - paperDrag.startY) > 5) paperDrag.moved = true;
-      if (paperDrag.moved) {
+      if (paperDrag.moved && !paperDrag.body) {
         const at = clamp(paperDrag.origAt + (x - paperDrag.startX) / view.px, 0, Math.max(0, long() - 4));
         const yf = clamp(paperDrag.origY + (y - paperDrag.startY) / Math.max(120, paperHigh() * .66), .02, .78);
-        C.exec('hand.place', { t: paperDrag.t, at, y: yf }, { merge: 'paperdrag' + paperDrag.t });
-        changed();
+        paperDrag.preview = { t: paperDrag.t, at, y: yf };
+        soon();
       }
       return;
     }
@@ -1407,14 +1424,15 @@ function mount(el, host) {
     if (live) { const all = e.getCoalescedEvents?.() ?? []; for (const q of all.length ? all : [e]) onward(...spot(q), q); }
     else if (rubbed) rubTo(x, y, !!rubbed.whole);
     else if (move || box0) pickMove(x, y, e);
-  });
+  }
   const up = e => {
     if (!pointers.delete(e.pointerId)) return;
+    if (e.type === 'pointercancel') { pointers.clear(); nav = null; drop(); draw(); return; }
     if (nav) { if (pointers.size) navFrom(); else nav = null; return; }
     if (panDrag) { panDrag = null; return; }
     if (chordDrag) {
       const cd = chordDrag; chordDrag = null;
-      if (!cd.moved) {
+      if (cd.moved) { C.exec('chord.beats', { p: cd.p, i: cd.i, value: cd.beats }); draw(); } else {
         const sr = sheet.getBoundingClientRect();
         const anchor = { getBoundingClientRect: () => ({ left: sr.left + cd.r.x, right: sr.left + cd.r.x + cd.r.w, top: sr.top + cd.r.y, bottom: sr.top + cd.r.y + cd.r.h, width: cd.r.w, height: cd.r.h }), focus: () => sheet.focus() };
         chordMenu(anchor, cd.cs);
@@ -1423,18 +1441,19 @@ function mount(el, host) {
     }
     if (paperDrag) {
       const pd = paperDrag; paperDrag = null;
-      if (!pd.moved) openPaper({ track: pd.t });
+      if (pd.preview) C.exec('hand.place', pd.preview);
+      else if (!pd.moved && pd.duplicate) duplicatePaper(pd.t);
+      else if (!pd.moved) openPaper({ track: pd.t });
       return;
     }
-    if (e.type === 'pointercancel') return drop();
     if (going) going = false; else if (live) lift(); else if (rubbed) rubEnd(); else if (move || box0) pickEnd();
   };
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) sheet.addEventListener(type, up);
-  sheet.addEventListener('pointerleave', () => { cursor = null; if (stickyHover >= 0) { stickyHover = -1; draw(); } stale = true; });
+  sheet.addEventListener('pointerleave', () => { cursor = null; if (stickyHover >= 0) { stickyHover = -1; rule(); } stale = true; });
 
   // A single rail. Stacked notes share a picker, so even the one behind can be
   // reached without changing zoom. The hand previews a drag and commits on lift.
-  const notes = () => track()?.stickies || [];
+  const empty = [];
+  const notes = () => track()?.stickies || empty;
   const selectedNote = () => notes().includes(notePick) ? notePick : null;
   const noteName = n => msg('sticky-' + n.id);
   const noteAt = x => clamp(Math.floor(atX(x) / 16), 0, bars() - 1);
@@ -1455,8 +1474,8 @@ function mount(el, host) {
     if (rail.hidden) return;
     rail.style.top = (TOP() - noteHeight()) + 'px';
     rail.style.height = noteHeight() + 'px';
-    const key = [T(), view.x, view.px, LEFT(), width, notes().indexOf(notePick), JSON.stringify(notes())].join('/');
-    if (key === railKey) return;
+    const key = [T(), view.x, view.px, LEFT(), width, notePick, notes()];
+    if (key.every((v, i) => v === railKey[i])) return;
     railKey = key;
     const add = button('sticky-add', '+', () => noteMenu(add, noteAt(LEFT() + 1)), {
       class: 'hs-note-add', 'aria-label': msg('sticky-put'), title: msg('sticky-put-tip'),
@@ -1469,7 +1488,8 @@ function mount(el, host) {
       const behind = notes().find((other, j) => j !== i && other.bar < A.sticky.end(n) && n.bar < A.sticky.end(other));
       const b = h('button', { type: 'button', class: 'hs-note', 'data-k': 'sticky-' + i,
         'aria-pressed': String(n === notePick), title: noteName(n) + ' · ' + msg('sticky-help'),
-        'aria-label': noteName(n) + ', ' + msg('sticky-bar', { bar: n.bar + 1 }),
+        'aria-label': [noteName(n), msg('sticky-bar', { bar: n.bar + 1 }), msg('sticky-beats', { beats: n.beats }),
+          msg('sticky-amount') + ' ' + n.amount + '%'].join(', '),
         style: { left: x - LEFT() + 'px', width: w + 'px', '--paper': r.bg, '--ink': r.ink, '--edge': r.edge } },
         h('span', { class: 'hs-slip' }, h('b', null, noteName(n)), Sticky.trace(n)), h('i'));
       if (behind) {
@@ -1480,11 +1500,10 @@ function mount(el, host) {
         if (e.button) return;
         e.preventDefault();
         sheet.focus({ preventScroll: true });
-        b.setPointerCapture(e.pointerId);
         const start = e.clientX, box = b.getBoundingClientRect();
         const edge = start > box.right - Math.min(box.width * .4, coarse.matches ? 44 : 14);
         let delta = 0, moved = false;
-        b.onpointermove = ev => {
+        art.followPointer(b, e, ev => {
           const dx = ev.clientX - start;
           if (!moved && Math.abs(dx) < 5) return;
           moved = true;
@@ -1492,19 +1511,28 @@ function mount(el, host) {
             Math.min((bars() - A.sticky.end(n)) * 4, edge ? 128 - n.beats : Infinity));
           if (edge) b.style.width = (n.beats + delta) * 4 * view.px + 'px';
           else b.style.transform = 'translateX(' + delta * 4 * view.px + 'px)';
-        };
-        b.onlostpointercapture = b.onpointercancel = b.onpointerup = ev => {
-          b.onlostpointercapture = b.onpointercancel = b.onpointerup = b.onpointermove = null;
+        }, ev => {
           b.style.width = w + 'px'; b.style.transform = '';
-          if (ev.type !== 'pointerup') return;
+          if (ev.type !== 'pointerup' || !b.isConnected || notes()[i] !== n) return;
           if (!moved) noteMenu(b, n.bar, i);
           else if (delta) edge ? noteAction('size', { i, beats: n.beats + delta }) : noteAction('move', { i, bar: n.bar + delta / 4 });
-        };
+        });
+      };
+      b.onkeydown = e => {
+        if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+        e.stopPropagation(); e.preventDefault();
+        if (noteAction('remove', { i })) focusNote(i);
       };
       b.onclick = e => { if (!e.detail) noteMenu(b, n.bar, i); };
       row.append(b);
     });
+    const focus = rail.contains(document.activeElement) && document.activeElement.dataset.k;
     rail.replaceChildren(row, add);
+    if (focus) (rail.querySelector('[data-k="' + focus + '"]') || add).focus({ preventScroll: true });
+  }
+  function focusNote(i) {
+    const key = i < 0 || !notes().length ? 'sticky-add' : 'sticky-' + Math.min(i, notes().length - 1);
+    (rail.querySelector('[data-k="' + key + '"]') || sheet).focus({ preventScroll: true });
   }
   function noteMenu(anchor, bar, i = -1) {
     const n = notes()[i], pop = h('div', { class: 'hs-sticky-pop hs-note-pop' });
@@ -1524,7 +1552,13 @@ function mount(el, host) {
       pop.append(h('label', { title: tip('amount') }, msg('sticky-amount'),
         h('input', { type: 'range', min: 0, max: 100, value: n.amount, 'data-k': 'sticky-amount',
           oninput: e => write(out, e.target.value + '%'),
-          onchange: e => { noteAction('amount', { i, amount: +e.target.value }); P.closeMenu(); } }), out));
+          'aria-label': msg('sticky-amount'),
+          onchange: e => {
+            if (!noteAction('amount', { i, amount: +e.target.value })) {
+              e.target.value = notes()[i]?.amount ?? 0;
+              write(out, e.target.value + '%');
+            }
+          } }), out));
       pop.append(row(action('cut', msg('sheet-cut'), tip('cut'), () => doCopy(true)),
         action('copy', msg('sheet-clip-copy'), tip('copy'), () => doCopy()),
         action('duplicate', msg('sticky-duplicate'), tip('duplicate'), doDuplicate),
@@ -1558,7 +1592,7 @@ function mount(el, host) {
     }
     for (const [why, names] of reasons) pop.append(h('small', null, reasons.size === 1 && !pop.querySelector('.mood') ? why : names.join(', ') + ' — ' + why));
     pop.append(h('p', { class: 'hs-sticky-why' }, n ? msg('sticky-help') : tip('put')));
-    const menu = P.menu(pinned, [pop], { label, closed: () => { sheet.focus({ preventScroll: true }); changed(); } });
+    const menu = P.menu(pinned, [pop], { label, closed: () => { changed(); focusNote(i); } });
     menu.addEventListener('keydown', e => {
       if ((e.metaKey || e.ctrlKey) && ['c', 'x', 'v', 'd'].includes(e.key.toLowerCase())) {
         e.stopPropagation(); e.preventDefault(); P.closeMenu();
@@ -1621,6 +1655,14 @@ function mount(el, host) {
     pop.replaceChildren(...sections, foot);
     P.menu(anchor, [pop], { label: msg('sticky-progressions') });
   }
+  function replaceChoices(pop, children) {
+    const key = pop.contains(document.activeElement) && document.activeElement.dataset.k;
+    pop.replaceChildren(...children.filter(Boolean));
+    if (key) {
+      const buttons = [...pop.querySelectorAll('button')];
+      (buttons.find(b => b.dataset.k === key) || buttons[0])?.focus({ preventScroll: true });
+    }
+  }
   function chordMenu(anchor, cs) {
     const { p, i } = cs;
     const pop = h('div', { class: 'hs-sticky-pop' });
@@ -1641,7 +1683,7 @@ function mount(el, host) {
         h('div', { class: 'hs-sticky-row' }, Sticky.MOOD_LIST.map(mk => {
           const m = Sticky.MOODS[mk];
           return h('button', {
-            type: 'button', class: 'pl-b mood', 'aria-pressed': String(info.key === mk),
+            type: 'button', class: 'pl-b mood', 'data-k': 'mood-' + mk, 'aria-pressed': String(info.key === mk),
             style: { '--m-bg': m.bg, '--m-edge': m.edge, '--m-ink': m.ink },
             onclick: () => {
               const next = Sticky.applyMood(ch, mk, s);
@@ -1656,7 +1698,7 @@ function mount(el, host) {
         h('h5', null, msg('sticky-chords')),
         h('div', { class: 'hs-sticky-row' }, ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'bVI', 'bVII', 'bII'].map(deg =>
           h('button', {
-            type: 'button', class: 'pl-b', 'aria-pressed': String((ch.deg || '').toUpperCase() === deg.toUpperCase() && !ch.root),
+            type: 'button', class: 'pl-b', 'data-k': 'degree-' + deg, 'aria-pressed': String((ch.deg || '').toUpperCase() === deg.toUpperCase() && !ch.root),
             onclick: () => {
               const nextList = list.slice(); nextList[i] = { ...ch, deg, root: '' };
               C.exec('prog.chords', { p, chords: nextList });
@@ -1668,7 +1710,7 @@ function mount(el, host) {
         h('h5', null, gName),
         h('div', { class: 'hs-sticky-row' }, ql.map(q =>
           h('button', {
-            type: 'button', class: 'pl-b', 'aria-pressed': String(String(ch.q || 'MAJ').toUpperCase() === q),
+            type: 'button', class: 'pl-b', 'data-k': 'quality-' + q, 'aria-pressed': String(String(ch.q || 'MAJ').toUpperCase() === q),
             onclick: () => { C.exec('chord.q', { p, i, value: Math.max(0, root.S88Chords.QUALS.indexOf(q)) }); hearChord(M.song.progs[p].chords[i]); changed(); render(); },
           }, q === 'MAJ' ? 'maj' : q === 'MIN' ? 'min' : q === 'M7' ? 'm7' : q === 'MAJ7' ? '△7' : q === 'M7B5' ? 'ø7' : q === 'MIN9' ? 'm9' : q.toLowerCase()))),
       ]).flat());
@@ -1677,7 +1719,7 @@ function mount(el, host) {
         h('h5', null, msg('sticky-length')),
         h('div', { class: 'hs-sticky-row' }, [1, 2, 4, 8, 16].map(b =>
           h('button', {
-            type: 'button', class: 'pl-b', 'aria-pressed': String((ch.beats || 4) === b),
+            type: 'button', class: 'pl-b', 'data-k': 'beats-' + b, 'aria-pressed': String((ch.beats || 4) === b),
             onclick: () => { C.exec('chord.beats', { p, i, value: b }); changed(); render(); },
           }, msg('hand-beats-value', { beats: b })))));
 
@@ -1697,11 +1739,11 @@ function mount(el, host) {
 
       const foot = h('div', { class: 'hs-sticky-row' },
         h('button', { type: 'button', class: 'pl-b', onclick: () => { C.exec('chord.add', { p, i, chord: { ...ch, beats: ch.beats || 4 } }); changed(); P.closeMenu(); } }, msg('sticky-add-chord')),
-        h('button', { type: 'button', class: 'pl-b', onclick: () => { C.exec('prog.smooth', { p }); changed(); render(); } }, msg('sticky-smooth-bass')),
+        h('button', { type: 'button', class: 'pl-b', 'data-k': 'smooth', onclick: () => { C.exec('prog.smooth', { p }); changed(); render(); } }, msg('sticky-smooth-bass')),
         h('button', { type: 'button', class: 'pl-b', onclick: () => { P.closeMenu(); progMenu(anchor, p); } }, msg('sticky-progressions') + '…'),
         list.length > 1 ? h('button', { type: 'button', class: 'pl-b bad', onclick: () => { C.exec('chord.remove', { p, i }); changed(); P.closeMenu(); } }, msg('sticky-remove-chord')) : null);
 
-      pop.replaceChildren(...[head, whyText ? h('p', { class: 'hs-sticky-why' }, whyText) : null, moods, degs, quals, lens, nextSec, foot].filter(Boolean));
+      replaceChoices(pop, [head, whyText ? h('p', { class: 'hs-sticky-why' }, whyText) : null, moods, degs, quals, lens, nextSec, foot]);
     };
     hearChord(cs.ch);
     render();
@@ -1714,21 +1756,21 @@ function mount(el, host) {
       const s = M.song, cur = s.sections?.[k]?.transition;
       const feel = cur ? Sticky.txFeel(cur.mode) : Sticky.TX_GROUPS[0];
       const head = h('div', { class: 'hs-sticky-head', style: { '--sticky-bg': feel.bg, '--sticky-edge': feel.edge, '--sticky-ink': feel.ink } },
-        h('div', null, h('b', null, cur ? cur.mode : msg('sticky-tx')), h('small', null, '  ' + tx.name)),
+        h('div', null, h('b', null, cur ? Sticky.modeName(cur.mode) : msg('sticky-tx')), h('small', null, '  ' + tx.name)),
         h('small', null, cur ? feel.tag : ''));
       const groups = Sticky.TX_GROUPS.map(grp => h('div', { class: 'hs-sticky-sec' },
         h('h5', null, grp.label()),
         h('div', { class: 'hs-sticky-row' }, grp.modes.map(mode =>
           h('button', {
-            type: 'button', class: 'pl-b tx', 'aria-pressed': String(cur?.mode === mode),
+            type: 'button', class: 'pl-b tx', 'data-k': 'mode-' + mode, 'aria-pressed': String(cur?.mode === mode),
             style: { '--t-bg': grp.bg, '--t-edge': grp.edge, '--t-ink': grp.ink },
             onclick: () => { C.exec('section.transition', { k, mode }); changed(); render(); },
-          }, mode.charAt(0) + mode.slice(1).toLowerCase())))));
+          }, Sticky.modeName(mode))))));
       const lens = cur ? h('div', { class: 'hs-sticky-sec' },
         h('h5', null, msg('sticky-length')),
         h('div', { class: 'hs-sticky-row' }, ['1/4 BAR', '1/2 BAR', '1 BAR', '2 BARS', '4 BARS'].map(l =>
           h('button', {
-            type: 'button', class: 'pl-b', 'aria-pressed': String(!cur.beats && (cur.length || '1 BAR') === l),
+            type: 'button', class: 'pl-b', 'data-k': 'length-' + l, 'aria-pressed': String(!cur.beats && (cur.length || '1 BAR') === l),
             onclick: () => { C.exec('section.txLength', { k, value: M.REMIX_LENGTHS.indexOf(l) }); changed(); render(); },
           }, l.replace(' BARS', '').replace(' BAR', ''))))) : null;
       const foot = h('div', { class: 'hs-sticky-row' },
@@ -1736,9 +1778,9 @@ function mount(el, host) {
           const lb = cur.beat != null && cur.beats ? cur.beats / 4 : (M.REMIX_BARS[Math.max(0, M.REMIX_LENGTHS.indexOf(cur.length || '1 BAR'))] || 1);
           M.start?.(); C.exec('transport.locate', { bar: Math.max(0, Math.floor(tx.endBar - lb - 1)) }); if (!A.playing()) C.exec('transport.play');
         } }, msg('sticky-tx-hear')) : null,
-        (s.sections?.length || 0) > 1 ? h('button', { type: 'button', class: 'pl-b', onclick: () => { C.exec('section.autoTx'); changed(); render(); } }, msg('sticky-tx-suggest')) : null,
+        (s.sections?.length || 0) > 1 ? h('button', { type: 'button', class: 'pl-b', 'data-k': 'suggest', onclick: () => { C.exec('section.autoTx'); changed(); render(); } }, msg('sticky-tx-suggest')) : null,
         cur ? h('button', { type: 'button', class: 'pl-b bad', onclick: () => { C.exec('section.transition', { k, mode: '' }); changed(); P.closeMenu(); } }, msg('sticky-tx-remove')) : null);
-      pop.replaceChildren(...[head, ...groups, lens, foot].filter(Boolean));
+      replaceChoices(pop, [head, ...groups, lens, foot]);
     };
     render();
     P.menu(anchor, [pop], { label: msg('sticky-tx') });
@@ -1793,7 +1835,9 @@ function mount(el, host) {
   const spotNow = { x: null, y: null }, WAY = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] };
   let typed = null;
   box.addEventListener('keydown', e => {
-    if (paperOverlay) return;
+    if (paperOverlay || e.defaultPrevented || e.target.isContentEditable ||
+        e.target.closest?.('input, textarea, select, [role="textbox"], [role="slider"], [role="menu"]') ||
+        document.querySelector?.('.pl-pop')) return;
     if (e.metaKey || e.ctrlKey) {
       const key = e.key.toLowerCase();
       if (key === 'x') { e.preventDefault(); e.stopPropagation(); doCopy(true); return; }
@@ -1804,13 +1848,29 @@ function mount(el, host) {
       if (key === 'z') { e.preventDefault(); e.stopPropagation(); C.exec(e.shiftKey ? 'edit.redo' : 'edit.undo'); return; }
       if (key === 'y') { e.preventDefault(); e.stopPropagation(); C.exec('edit.redo'); return; }
     }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[1-6]$/.test(e.key)) {
+      tool = Number(e.key) - 1; if (tool !== 5) sel = []; show(); draw();
+    } else if (e.key.toLowerCase() === 'e') { tool = 4; sel = []; show(); draw(); }
+    else if (e.key.toLowerCase() === 'v') { tool = 5; show(); draw(); }
+    else if (e.key === '-' || e.key === '_') zoomBy(1 / 1.45);
+    else if (e.key === '=' || e.key === '+') zoomBy(1.45);
+    else if (e.key === '0') fitAll();
+    else if (e.key === '[') { rubSize = Math.max(0, rubSize - 1); show(); stale = true; }
+    else if (e.key === ']') { rubSize = Math.min(2, rubSize + 1); show(); stale = true; }
+    else if (e.key === ' ') {
+      if (e.target.tagName === 'BUTTON' || e.target.closest?.('[role="button"]')) return;
+      if (!e.repeat) { spaceHeld = true; spaceDragged = false; }
+    } else {
+      if (e.target !== sheet) return;
+      return boardKey(e);
+    }
+    e.preventDefault(); e.stopPropagation();
   });
-  sheet.addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || rail.contains(e.target)) return;
+  function boardKey(e) {
     const k = L.of(track()), drum = drums(), way1 = WAY[e.key];
     if (spotNow.x == null || drum !== spotNow.drum) Object.assign(spotNow, { x: Math.max(0, Math.ceil(view.x / 4) * 4), y: drum ? 50 : Math.round(view.mid / 100) * 100, drum });
     const lines = drum ? null : L.linesAt(song(), track(), k.to === 'free' ? { ...k, to: 'semi' } : k, spotNow.x);
-    if (e.key === ' ' && !e.repeat) { spaceHeld = true; spaceDragged = false; }
     if (selectedNote() && ['Delete', 'Backspace', 'Escape'].includes(e.key)) {
       if (e.key === 'Escape') { notePick = null; changed(); }
       else noteAction('remove', { i: notes().indexOf(notePick) });
@@ -1824,14 +1884,13 @@ function mount(el, host) {
         else if (!drum) { const now = L.linesAt(song(), track(), k.to === 'free' ? { ...k, to: 'semi' } : k, spotNow.x); spotNow.y = now[L.nearest(now, spotNow.y)].c; }
         if (typed) typed.push([spotNow.x, spotNow.y, 90]);
         cursor = [X(spotNow.x), Y(spotNow.y)];
-        if (!drum) { hush(); sounds([keyOf(spotNow.y, spotNow.x)?.n].filter(n => n != null), 80, false); clearTimeout(voice.off); voice.off = setTimeout(hush, 160); }
+        const pitch = drum ? padName(Math.floor(spotNow.y / 100)) : M.noteName(Math.round(spotNow.y / 100), track());
+        write(speech, msg('sheet-position', { pitch, bar: Math.min(bars(), Math.floor(spotNow.x / 16) + 1), beat: 1 + spotNow.x % 16 / 4 }));
+        if (!drum) { hush(); sounds([keyOf(spotNow.y, spotNow.x)?.n].filter(n => n != null), 80); voice.off = setTimeout(hush, 160); }
         else strike(Math.floor(spotNow.y / 100), 80);
         if (spotNow.x < view.x || spotNow.x > view.x + across()) { view.x = spotNow.x - across() / 2; draw(); }
         stale = true;
       }
-    } else if (e.key === ' ' && document.activeElement === sheet) {
-      // handled on keyup so Space+drag pans without adding a dot!
-      e.preventDefault(); e.stopPropagation(); return;
     } else if (e.key === 'Enter') {
       if (typed) { const l = typed; typed = null; if (l.length > 1) run('chalk.draw', { strokes: [K.stroke(Math.min(tool, 3), l)] }); }
       else typed = [[spotNow.x, spotNow.y, 90]];
@@ -1839,24 +1898,15 @@ function mount(el, host) {
       if (run('chalk.remove', { list: sel })) { sel = []; changed(); }
     } else if (e.key === 'Escape' && (sel.length || typed)) {
       sel = []; typed = null; changed();
-    } else if (/^[1-6]$/.test(e.key)) {
-      tool = Number(e.key) - 1; if (tool !== 5) sel = []; show(); draw();
-    } else if (e.key.toLowerCase() === 'e') { tool = 4; sel = []; show(); draw(); }
-    else if (e.key.toLowerCase() === 'v') { tool = 5; show(); draw(); }
-    else if (e.key === '-' || e.key === '_') zoomBy(1 / 1.45);
-    else if (e.key === '=' || e.key === '+') zoomBy(1.45);
-    else if (e.key === '0') fitAll();
-    else if (e.key === '[') { rubSize = Math.max(0, rubSize - 1); show(); stale = true; }
-    else if (e.key === ']') { rubSize = Math.min(2, rubSize + 1); show(); stale = true; }
-    else return;
+    } else return;
     e.preventDefault(); e.stopPropagation();
-  });
-  sheet.addEventListener('keyup', e => {
-    if (e.key === ' ') {
+  }
+  box.addEventListener('keyup', e => {
+    if (e.key === ' ' && spaceHeld) {
       const wasDragged = spaceDragged;
       spaceHeld = false;
       spaceDragged = false;
-      if (!wasDragged && !paperOverlay && document.activeElement === sheet) {
+      if (!wasDragged && !paperOverlay && e.target === document.activeElement) {
         const k = L.of(track());
         run('chalk.draw', { strokes: [K.stroke(1, [[spotNow.x ?? Math.max(0, Math.ceil(view.x / 4) * 4), spotNow.y ?? (drums() ? 50 : Math.round(view.mid / 100) * 100), 90]])] });
         spotNow.x = clamp((spotNow.x ?? 0) + k.grid, 0, long());
@@ -1867,7 +1917,7 @@ function mount(el, host) {
   // ================================================================ live overlay & animation loop
   let playing = false, lastAt = -1;
   function over() {
-    const g = clear(liveEl), t = T(), pen = art.crayon(g, colourOf(t)), step = A.playing() ? M.heardSteps() : -1, light = paperKind ? '#1c1e21' : '#fffdf2';
+    const g = clear(liveEl), t = T(), pen = art.crayon(g, colorOf(t)), light = paperKind ? '#1c1e21' : '#fffdf2';
     g.save(); clip(g);
 
     // live drum hover cell ghost
@@ -1876,7 +1926,7 @@ function mount(el, host) {
       const pad = clamp(Math.floor(atY(cursor[1]) / 100), 0, rows() - 1);
       const existing = K.drumHitAt(song(), t, qStep, pad, Math.max(.35, k.grid * .45));
       const cx = X(qStep), cy = Yd(pad * 100 + 50);
-      g.fillStyle = existing ? 'rgba(224,90,70,.24)' : colourOf(t);
+      g.fillStyle = existing ? 'rgba(224,90,70,.24)' : colorOf(t);
       g.globalAlpha = existing ? .9 : .28;
       g.beginPath(); g.roundRect(cx - Math.max(4, k.grid * view.px * .35), cy - view.dh * .38, Math.max(8, k.grid * view.px * .7), view.dh * .76, 4); g.fill();
       g.globalAlpha = 1;
@@ -1897,24 +1947,6 @@ function mount(el, host) {
       }
     }
 
-    // what sounds is lit
-    if (step >= 0) {
-      const s = song(), solo = s.tracks.some(tr => tr.solo);
-      for (const u of K.drawn(s)) {
-        const tr = s.tracks[u], c = K.of(tr); if (c.hide || tr.mute || solo && !tr.solo) continue;
-        const drum = tr.mode === 3, place = drumPlace(u), y = drum ? place.y : Yp, own = u === t, glow = art.crayon(g, light, own ? 1.15 : .85);
-        for (const r of K.all(s, u)) for (const z of r.notes) {
-          const tail = drum || r.dots ? 1.2 : 0; if (step < z.at || step > z.at + Math.max(z.len, tail)) continue;
-          const f = clamp((step - z.at) / Math.max(tail, .01), 0, 1), v = z.pad != null ? z.pad * 100 + 50 : z.c;
-          if (tail) { g.globalAlpha = 1 - f; if (drum) glow.tick(X(z.at), y(v), z.v, place.room * 1.1); else glow.dab(X(z.at), y(v), z.v, 1.5); }
-          else if (r.bands) { g.globalAlpha = .5; const a = X(Math.max(z.at, step - 2)), b = X(step); glow.wash([[a, y(v) - 1], [b, y(v) - 7]], [[a, y(v) + 1], [b, y(v) + 7]]); }
-          else if (r.path) { const l = r.path.filter(q => q[0] > step - 1.6 && q[0] <= step).map(q => [X(q[0]), y(q[1]), q[2]]); g.globalAlpha = .95; if (l.length > 1) glow.line(l); }
-        }
-      }
-      g.globalAlpha = 1;
-      const x = X(step); g.fillStyle = paperKind ? 'rgba(40,30,60,.7)' : 'rgba(255,250,225,.75)'; g.fillRect(x, TOP(), 1.5, height);
-    }
-
     // selection frame & marquee box
     const b = sel.length && frame();
     if (b) { g.strokeStyle = light; g.lineWidth = 1.5; g.setLineDash([6, 4]); g.strokeRect(b[0], b[1], b[2] - b[0], b[3] - b[1]); g.setLineDash([]); g.fillStyle = light; g.beginPath(); g.roundRect(b[2] - 4, (b[1] + b[3]) / 2 - 13, 8, 26, 3); g.fill(); }
@@ -1931,7 +1963,7 @@ function mount(el, host) {
       g.setLineDash([]);
       if (rubbed) { g.fillStyle = rubAll ? 'rgba(255,159,110,.14)' : 'rgba(255,255,255,.12)'; g.fill(); }
     } else if (hover && tool < 4 && !paperOverlay) {
-      g.fillStyle = colourOf(t); g.globalAlpha = .8; g.beginPath(); g.arc(hover[0], hover[1], 4, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+      g.fillStyle = colorOf(t); g.globalAlpha = .8; g.beginPath(); g.arc(hover[0], hover[1], 4, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
       // subtle locked pitch badge for pitched tracks
       if (!drums() && hover[0] >= LEFT() && hover[1] >= TOP()) {
         const l = L.linesAt(song(), track(), L.of(track()), clamp(atX(hover[0]), 0, long()));
@@ -1947,16 +1979,69 @@ function mount(el, host) {
       }
     }
     g.restore();
-    if (step >= 0) {
+  }
+  // The moving stripe has its own transparent layer. Index only visible
+  // notes, once per view, so a frame visits just the beat under the needle.
+  const beats = new Map();
+  function indexGlow() {
+    beats.clear();
+    const s = song(), solo = s.tracks.some(tr => tr.solo);
+    for (const u of K.drawn(s)) {
+      const tr = s.tracks[u], c = K.of(tr);
+      if (c.hide || tr.mute || solo && !tr.solo) continue;
+      const drum = tr.mode === 3, place = drumPlace(u), y = drum ? place.y : Yp;
+      for (const r of K.all(s, u)) for (const z of r.notes) {
+        const end = Math.min(view.x + across(), z.at + Math.max(z.len, 1.2));
+        for (let i = Math.floor(Math.max(view.x, z.at) / 4); i <= end / 4; ++i) {
+          if (!beats.has(i)) beats.set(i, []);
+          beats.get(i).push({ u, drum, place, y, r, z });
+        }
+      }
+    }
+  }
+  let dirty = [];
+  function heads(step) {
+    const g = ctx(headsEl), light = paperKind ? '#1c1e21' : '#fffdf2';
+    for (const rect of dirty) g.clearRect(...rect);
+    dirty = [];
+    if (step < 0) return;
+    g.save(); clip(g);
+    for (const { b, head, y, h, headH } of paperRects.values()) if (head && b.x.on) {
+      const left = head.ox + (step / 4 / b.set.beats % 1) * head.span;
+      dirty.push([left - 2, y, 5, h + 1]);
+      g.fillStyle = head.color; g.fillRect(left - .8, y + headH, 1.6, h - headH);
+    }
+    const x = X(step), span = 2 * view.px + 22;
+    dirty.push([x - span - 2, TOP() - 10, span + 30, height]);
+    g.beginPath(); g.rect(x - span, TOP(), span + 24, height); g.clip();
+    for (const { u, drum, place, y, r, z } of beats.get(Math.floor(step / 4)) || []) {
+      const tail = drum || r.dots ? 1.2 : 0;
+      if (step < z.at || step > z.at + Math.max(z.len, tail)) continue;
+      const glow = art.crayon(g, light, u === T() ? 1.15 : .85);
+      const f = clamp((step - z.at) / Math.max(tail, .01), 0, 1), v = z.pad != null ? z.pad * 100 + 50 : z.c;
+      if (tail) { g.globalAlpha = 1 - f; if (drum) glow.tick(X(z.at), y(v), z.v, place.room * 1.1); else glow.dab(X(z.at), y(v), z.v, 1.5); }
+      else if (r.bands) { g.globalAlpha = .5; const a = X(Math.max(z.at, step - 2)), b = X(step); glow.wash([[a, y(v) - 1], [b, y(v) - 7]], [[a, y(v) + 1], [b, y(v) + 7]]); }
+      else if (r.path) { const l = r.path.filter(q => q[0] > step - 1.6 && q[0] <= step).map(q => [X(q[0]), y(q[1]), q[2]]); g.globalAlpha = .95; if (l.length > 1) glow.line(l); }
+      }
+    g.globalAlpha = 1;
+    g.fillStyle = paperKind ? 'rgba(40,30,60,.7)' : 'rgba(255,250,225,.75)';
+    g.fillRect(x, TOP(), 1.5, height);
+    g.restore();
+    if (x >= LEFT() - 2) {
       g.fillStyle = light; g.beginPath();
-      const x = X(step);
-      if (x >= LEFT() - 2) { g.moveTo(x - 5, TOP() - 8); g.lineTo(x + 6, TOP() - 8); g.lineTo(x + .75, TOP()); g.fill(); }
+      g.moveTo(x - 5, TOP() - 8); g.lineTo(x + 6, TOP() - 8); g.lineTo(x + .75, TOP()); g.fill();
     }
   }
   function tick(now) {
     if (!box.isConnected) { stop(); return; }
     page.frame = requestAnimationFrame(tick);
     if (document.hidden || !width) return;
+    if (voice.sample) { audition(...voice.sample, false); voice.sample = null; }
+    if (voice.bend != null) {
+      M.pitchBend(voice.t, voice.bend, voice.on[0]);
+      voice.bend = null;
+    }
+    if (!A.audition.holds('chalk')) listenIn(); // (a take is over)
     if (playing !== !!A.playing()) { playing = !!A.playing(); stale = true; due = true; show(); }
     if (now > until && line.textContent) write(line, '');
     if (tween) { const f = clamp((performance.now() - tween.began) / 240, 0, 1); tween.f = 1 - (1 - f) ** 3; if (f >= 1) tween = null; front(); }
@@ -1964,10 +2049,10 @@ function mount(el, host) {
       const at = M.heardSteps();
       if (at !== lastAt && at < long() && (at > view.x + across() || at < view.x - .5) && Math.abs(at - lastAt) < 64) { view.x = Math.floor(at / 16) * 16; keepIn(); due = true; }
       lastAt = at;
-      if (papers().length) due = true; // animate paper card playheads
     }
     if (due) { due = false; draw(); }
-    if (playing || stale) { stale = false; over(); }
+    if (stale) { stale = false; over(); }
+    if (playing || dirty.length) heads(playing ? M.heardSteps() : -1);
   }
 
   const observer = new ResizeObserver(([entry]) => {
@@ -1984,10 +2069,37 @@ function mount(el, host) {
     draw();
   });
   observer.observe(sheet);
-  function listen(why) {
-    if (why === 'load') { shapes = new Map(); mids.clear(); closePaper(); start(); }
-    if (hand.t != null && !playable(hand.t)) start();
+  let tracks = root.S88Doc.whos();
+  function listen(why, ops, recorded, news) {
+    if (news?.played || why === 'played') return;
+    // (New, Open and their Undo put a whole song in place of this one)
+    if (ops?.some(op => !op.path.length)) why = 'load';
+    // (a stroke waiting on the Paper was the last song's)
+    if (why === 'load') { hush(); paperCtrl?.retarget(-1); }
+    const next = root.S88Doc.whos();
+    if (next !== tracks && why !== 'load') {
+      const remap = t => next.findIndex(q => q.id === tracks[t]?.id);
+      const old = [...mids]; mids.clear();
+      for (const [t, mid] of old) if (remap(t) >= 0) mids.set(remap(t), mid);
+      recent = recent.map(remap).filter(t => t >= 0);
+      if (hand.t != null) hand.t = remap(hand.t);
+      if (paperOverlay && !paperOverlay.fresh) {
+        let t = remap(paperOverlay.t);
+        if (t < 0 && why === 'undo') {
+          const source = paperOverlay.sources.get(tracks[paperOverlay.t]?.id);
+          t = next.findIndex(q => q.id === source);
+        }
+        if (t !== paperOverlay.t) paperCtrl?.retarget(t);
+        if (t < 0) closePaper(); else paperOverlay.t = t;
+      }
+      sel = []; notePick = null;
+    }
+    tracks = next;
+    if (paperOverlay && !paperOverlay.fresh && !papers().includes(paperOverlay.t)) closePaper();
+    if (why === 'load') { shapes = new Map(); mids.clear(); closePaper(); start(); listenIn(); }
+    if (hand.t != null && !playable(hand.t)) { sel = []; start(); look(); }
     trial = null;
+    if (!A.audition.holds('chalk')) listenIn();
     const n = ink().strokes.length; sel = sel.filter(i => i < n);
     settle(fresh);
     changed();
@@ -2006,14 +2118,15 @@ function mount(el, host) {
     A.audition.hold('chalk');
     M.flush?.();
     observer.disconnect();
-    removeEventListener('blur', drop);
+    removeEventListener('blur', blurSheet);
     const list = root.S88Doc.listeners, i = list.indexOf(listen);
     if (i >= 0) list.splice(i, 1);
+    pointers.clear();
     if (left.length) host?.toast?.(msg('sheet-left', { tracks: left.map(nameOf).join(', ') }));
   }
   const own = page = { box, dispose, openPaper, closePaper, frame: 0 };
   root.S88Doc.listeners.push(listen);
-  addEventListener('blur', drop);
+  addEventListener('blur', blurSheet);
   listenIn(); settle(); show();
   // If a song has only Pieces of Paper and no chalk drawings yet, open right on that paper on the canvas!
   if (papers().length && !drawn().some(t => K.of(M.song.tracks[t]).strokes.length || M.song.tracks[t].stickies?.length)) {

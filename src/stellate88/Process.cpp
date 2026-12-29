@@ -250,7 +250,15 @@ void Engine::runCommand(const Command& c) {
     case Command::Mpe: mpeSetup(c.a, c.b, float(c.c), float(c.d)); break;
     case Command::SetModWheel: modWheelUi = clampf(c.x, 0, 1); break;
     case Command::SetBend:
-        if (cur != nullptr && c.a >= 0 && c.a < cur->song.nTracks) trk[size_t(playsOn[c.a])].bend = clampf(c.x, -96.f, 96.f);
+        if (cur == nullptr || c.a < 0 || c.a >= cur->song.nTracks) break;
+        if (!c.b) trk[size_t(playsOn[c.a])].bend = clampf(c.x, -96.f, 96.f);
+        else for (auto& v : voices) if (v.on && v.held && v.own == HAND && v.by == c.a && v.note == c.b - 1) {
+            // Only that key follows the slide. exprStep keeps its value on release.
+            // (what an earlier slide left on the key is not where this one starts)
+            if (v.x.mode != VoiceExpr::LIVE) v.x.now[XD_BEND] = 0;
+            keyExprs.put(v.t, 0, v.note).v[XD_BEND] = c.x;
+            v.x.mode = VoiceExpr::LIVE;
+        }
         break;
     case Command::StartResample:
         if (rs.state == 0 && c.buf != nullptr) {
@@ -1216,7 +1224,7 @@ uint16_t Engine::fourthChord(const void* engine, double pos16, int& root) {
     return all;
 }
 
-void Engine::fourthAhead(const Due* due, int nd, int nFf, double p0, int n) {
+void Engine::fourthAhead(const Due* events, int nd, int nFf, double p0, int n) {
     const Song& S = cur->song;
     std::fill(rod, rod + numTracks, 0.f);
     float first = 0; // (a control of a track with no Fourth Hand of its own goes by the first of the song)
@@ -1233,9 +1241,9 @@ void Engine::fourthAhead(const Due* due, int nd, int nFf, double p0, int n) {
         StruckNotes keys;
         FxCtx c;
         for (int k = 0; k < nd; ++k) {
-            if (due[k].t != t || due[k].layer >= 0 || due[k].note >= 12) continue;
-            const int type = due[k].type & 7;
-            if (type == ev::ON) { keys.add(due[k].off, due[k].note, false); c.lowest = -1; }
+            if (events[k].t != t || events[k].layer >= 0 || events[k].note >= 12) continue;
+            const int type = events[k].type & 7;
+            if (type == ev::ON) { keys.add(events[k].off, events[k].note, false); c.lowest = -1; }
             else if (type == ev::OFF) c.lowest = fourth::Unit::LET;
         }
         // (and one played by hand or by a clip in this block: else what stands at its first sample would be missed)
@@ -1552,7 +1560,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         int pat = 0, local = 0;
         if (!playing || handMuted(t) || !patternFor(t, k, pat, local)) return {};
         const Pattern& p = tr.patterns[size_t(pat)];
-        tabletop::Lyrics page { &p, (k - local) * step, p.len * step };
+        tabletop::Lyrics page { &p, double(k - local) * step, p.len * step };
         int next=0, first=0;
         if (patternFor(t,k-local+p.len,next,first) && !first && next!=pat)
             page.following=&tr.patterns[size_t(next)];
@@ -1899,8 +1907,8 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
         const int og = S.outOf(tr); // (section 35: into a bus, or the master)
         StageSource* const src = stage != nullptr && og == S.stage.bus ? stagers[t].get() : nullptr;
-        const bool apart = stageOn && kitApart(t), stands = stageOn && src != nullptr && !apart && tr.depth >= 0;
-        if (tr.place.render != PLACE_OFF && places[t] && !stands && !apart) { // PLACE (section 67): the track put around the listener, before its width and pan
+        const bool apart = stageOn && kitApart(t), onStage = stageOn && src != nullptr && !apart && tr.depth >= 0;
+        if (tr.place.render != PLACE_OFF && places[t] && !onStage && !apart) { // PLACE (section 67): the track put around the listener, before its width and pan
             const PlaceSettings& pl = tr.place;
             const float az = tr.genT ? tmove(t, dPlace, pl.az) : pl.az, el = tr.genT ? tmove(t, dPlace + 1, pl.el) : pl.el;
             const float dist = tr.genT ? tmove(t, dPlace + 2, pl.dist) : pl.dist;
@@ -1909,11 +1917,11 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const float width = tr.genT ? tmove(t, dWidth, tr.width) : tr.width;
         if (width != 100 || strips[t].widening()) strips[t].width(L, R, width, n, sr); // (100: as it is, untouched)
         if (src != nullptr) { // THE STAGE: its place, heard. PAN is its left-right there, so the strip has none to give
-            src->process(stage->space, pan, std::max(0.f, depthOf(t)), stands, L, R, feed, n, pdc.on ? pdc.wants[og] - pdc.wants[pdc.trackFor[t]] : 0);
+            src->process(stage->space, pan, std::max(0.f, depthOf(t)), onStage, L, R, feed, n, pdc.on ? pdc.wants[og] - pdc.wants[pdc.trackFor[t]] : 0);
             const float gain = muted || !lets(trackThru[t], og) ? 0.f : clampf(level, 0, 200) / 100;
             if (src->standing()) src->give(feed, gain, roomL, roomR, n);
             if (kitApart(t)) stagePads[t]->give(gain, roomL, roomR, n, sr);
-            if (stands || apart) pan = 0;
+            if (onStage || apart) pan = 0;
         }
         const Aim to = aim(pdc.trackFor[t], og, mainL, mainR);
         for (int k = 0; k < S.nBuses; ++k) if (!lets(trackThru[t], k + 1)) sends[k] = 0;
@@ -2073,10 +2081,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         }
         pan = clampf(pan, -100, 100);
         if (StageSource* const src = stage != nullptr && out == S.stage.bus && g + 1 != out ? stagers[numTracks + g].get() : nullptr) {
-            const bool stands = stageOn && G.depth >= 0;
-            src->process(stage->space, pan, clampf(depth, 0, 100), stands, gL, gR, feed, n, pdc.on ? pdc.wants[out] - pdc.wants[pdc.busFor[g]] : 0);
+            const bool onStage = stageOn && G.depth >= 0;
+            src->process(stage->space, pan, clampf(depth, 0, 100), onStage, gL, gR, feed, n, pdc.on ? pdc.wants[out] - pdc.wants[pdc.busFor[g]] : 0);
             if (src->standing()) src->give(feed, G.mute != 0 || !lets(busThru[g], out) ? 0.f : clampf(G.level, 0, 200) / 100, roomL, roomR, n);
-            if (stands) pan = 0;
+            if (onStage) pan = 0;
         }
         run->strip.process(gL, gR, G.level, pan, G.mute != 0, gs, to.l, to.r, to.sl, to.sr, stem(numTracks + g, 0, n), stem(numTracks + g, 1, n), n, sr, G.sendPre, color, false, lets(busThru[g], out));
         busPeaks[g] = std::max(busPeaks[g], run->strip.peak);
@@ -2832,7 +2840,7 @@ void Engine::tapeEnvelope(float* out, int cols) const { // peaks of the tape, ol
     for (int c = 0; c < cols; ++c) {
         float pk = 0;
         const size_t s0 = w + size_t(c) * per;
-        for (size_t i = 0; i < per; i += 64) pk = std::max(pk, std::abs(int(tape[(s0 + i) % total])) / 32767.f);
+        for (size_t i = 0; i < per; i += 64) pk = std::max(pk, float(std::abs(int(tape[(s0 + i) % total]))) / 32767.f);
         out[c] = pk;
     }
 }

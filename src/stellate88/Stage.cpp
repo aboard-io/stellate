@@ -97,8 +97,8 @@ void StageSource::aim(const StageSpace& S, float pan, float depth) {
         to[G_W0 + 2 * k + 1] = a * s88m::sin(p);
         lagTo[1 + k] = std::min(most, std::round(lagTo[0] + (d - r) / StageSpace::C * float(sr)));
     }
-    const float gain = mixed(1.f, S.gain);
-    for (int k : { int(G_LL), int(G_LH), int(G_RL), int(G_RH), int(G_SL), int(G_SR), int(G_FEED), G_W0 + 0, G_W0 + 1, G_W1 + 0, G_W1 + 1, G_W2 + 0, G_W2 + 1 }) to[k] *= gain;
+    const float level = mixed(1.f, S.gain);
+    for (int k : { int(G_LL), int(G_LH), int(G_RL), int(G_RH), int(G_SL), int(G_SR), int(G_FEED), G_W0 + 0, G_W0 + 1, G_W1 + 0, G_W1 + 1, G_W2 + 0, G_W2 + 1 }) to[k] *= level;
     dir = s;
 }
 
@@ -161,8 +161,8 @@ void StageSource::process(const StageSpace& S, float pan, float depth, bool on, 
             for (int k = 0; k < WALLS; ++k) past(mid, w, int(lag[1 + k]), c, e[k]);
         } else {
             for (int k = 0; k <= WALLS; ++k) {
-                const float most = (k == 0 ? SLIDE : 2 * SLIDE) * float(c);
-                float next = lag[k] + std::clamp((lagTo[k] - lag[k]) * kLag, -most, most);
+                const float maxSlide = (k == 0 ? SLIDE : 2 * SLIDE) * float(c);
+                float next = lag[k] + std::clamp((lagTo[k] - lag[k]) * kLag, -maxSlide, maxSlide);
                 if (std::fabs(lagTo[k] - next) < 0.002f) next = lagTo[k];
                 const float d = (next - lag[k]) * inv;
                 float* out = k == 0 ? m : e[k - 1];

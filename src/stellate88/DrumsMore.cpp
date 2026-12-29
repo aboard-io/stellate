@@ -33,7 +33,6 @@ const double SIX[6] = { 245, 306, 365, 415, 437, 619 }; // (simulated from the c
 constexpr double SIX_MID = 384;                         // (their geometric middle)
 constexpr double CLOCK = 28000, LOOP = 32768;           // the steps a second the digital one was made at, and its hats' loop
 
-inline float db(double x) { return float(s88m::pow(10., x / 20)); }
 inline double lerpLog(double lo, double hi, double x) { return lo * s88m::pow(hi / lo, x); }
 
 /** a ring: resonator N at HZ falling to a tenth in T20 s, and what a trigger of TAU needs in front of it to ring it to 1 */

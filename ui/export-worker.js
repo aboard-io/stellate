@@ -4,7 +4,7 @@
 //                     worker -> page: {progress}   {done: {name, blob, files, ...}}   {stopped: true}   {error}
 'use strict';
 try { importScripts('faults.js'); } catch { /* it works without it */ }
-importScripts('s88engine.js?v=1147', 'os/doc/gm-table.js', 'os/music/tuning-line.js', 'os/doc/note-score.js', 'os/doc/midi-file.js',
+importScripts('s88engine.js?v=1156', 'os/doc/gm-table.js', 'os/music/tuning-line.js', 'os/doc/note-score.js', 'os/doc/midi-file.js',
   'os/doc/score-marks.js', 'os/doc/musicxml.js', 'export-core.js');
 let stop = false;
 self.onmessage = async e => {

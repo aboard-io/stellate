@@ -264,7 +264,7 @@ void Strings::shape(const String& q, float at, float wide, float* phi, float& ch
 void Strings::turns(String& q) {
     const int P = q.act, i = int(&q - k);
     // Light contact at half pedal brushes just the tips of the fibres.
-    const float pressure = q.damp * (1 - .08f * (1 - q.damp) * std::min(1.f, 12 * q.damp));
+    const float pressure = ruin.fractured ? 1.f : q.damp * (1 - .08f * (1 - q.damp) * std::min(1.f, 12 * q.damp));
     if (q.shared) {
         Response& v = reply[i];
         for (int n = 0; n < q.act; ++n) {
@@ -421,7 +421,7 @@ void Strings::strike(int key, float vel, float stays) {
     a->K *= 1 - 0.4 * shift; a->mu += 0.05 * shift;
     ruin.meets(key - LOW, a->hit, q.S, a->K, a->mu, a->kg);
     for (int s = 0; s < q.S; ++s) y += a->hit[s] * place(q, s, q.hit);
-    a->y = y; a->chi = q.chiHit / q.S; a->rest = q.restHit;
+    a->y = y; a->chi = q.chiHit / float(q.S); a->rest = q.restHit;
     // the board lets the note out over some ms. Where the string sounded already, there is less to hold back
     const float still = std::clamp(1 - level(key) * 6, 0.f, 1.f);
     q.bloomNow = std::max(q.bloomNow, q.bloom * still);
@@ -457,10 +457,10 @@ void Strings::drop(int key, float at, float grams, float speed, float hard, floa
         // A heavy falling object cannot deflect a single string past the board/frame clearance;
         // effective hammer mass into the transverse wave saturates gently while excess impulse goes into the bridge.
         const float effGrams = grams <= 11.f ? grams : 11.f * s88m::pow(grams / 11.f, 0.20f);
-        a.phi = phi; a.at = at; a.kg = effGrams * 1e-3; a.K = 3e5 * s88m::pow(10.0, 5. * std::clamp(hard, 0.f, 0.7f)); a.p = 1.5; a.mu = 0.15; a.v = -std::min(speed, 8.f); a.chi = chi / q.S; a.rest = rest;
+        a.phi = phi; a.at = at; a.kg = effGrams * 1e-3; a.K = 3e5 * s88m::pow(10.0, 5. * std::clamp(hard, 0.f, 0.7f)); a.p = 1.5; a.mu = 0.15; a.v = -std::min(speed, 8.f); a.chi = chi / float(q.S); a.rest = rest;
         if (double K = 0, mu = 0, kg = 0; true) ruin.meets(key - LOW, a.hit, q.S, K, mu, kg); // (only on the strings that are there)
         double y = 0;
-        for (int s = 0; s < q.S; ++s) y += place(q, s, phi) / q.S;
+        for (int s = 0; s < q.S; ++s) y += place(q, s, phi) / float(q.S);
         a.y = y;
         // (a string that is thrown down leaves the felt that lay on it: that comes back in its own time)
         if (const float throws = std::clamp((grams * speed * 1e-3f - 0.02f) * 6, 0.f, 1.f); throws > 0 && 1 - throws < q.damp) { q.damp = 1 - throws; q.fall = 0; turns(q); }
@@ -617,8 +617,8 @@ void Strings::put(const Laid& o, int object) {
             if (o.what == BOLT && S > 2) port(*p, key, s ? 0 : 2, at, w, s ? -1.5f * a : 1.5f * a);
         } else if (o.what == COIN) { // over the next key's too, if it lies between them
             for (int s = 0; s < S; ++s) port(*p, key, s, at, w, (float(s) - float(S - 1) / 2) * a - side * 0.0135f);
-            const int next = key + (side > 0 ? 1 : -1);
-            if (std::fabs(side) > 0.18f && next >= 0 && next < KEYS) for (int s = 0; s < k[next].S; ++s) port(*p, next, s, at, w, (float(s) - float(k[next].S - 1) / 2) * a + (side > 0 ? 1 - side : -1 - side) * 0.0135f);
+            const int adjacent = key + (side > 0 ? 1 : -1);
+            if (std::fabs(side) > 0.18f && adjacent >= 0 && adjacent < KEYS) for (int s = 0; s < k[adjacent].S; ++s) port(*p, adjacent, s, at, w, (float(s) - float(k[adjacent].S - 1) / 2) * a + (side > 0 ? 1 - side : -1 - side) * 0.0135f);
         } else {
             const float along = o.what == CHAIN ? std::clamp(at + 0.035f * float(j) - 0.05f, 0.02f, 0.98f) : at; // (a chain lies aslant)
             p->x = along;
@@ -800,7 +800,7 @@ void Strings::finger(int which, int key, float at, float press_) {
         for (int s = 0; s < k[f.key].S; ++s) port(*p, f.key, s, f.at, float(made.wide), float((s - (k[f.key].S - 1) * 0.5) * APART[f.key >= 41 - LOW]));
         ready(*p); leans(f.key);
         for (int j = 0; j < p->n; ++j) { Port& a = ports[p->first + j]; a.y = place(k[f.key], a.s, a.phi); a.was = 0; } // (it comes down where the string is)
-        if (p->n) { double y = 0; for (int j = 0; j < p->n; ++j) y += ports[p->first + j].y / p->n; p->y = y; for (int j = 0; j < p->n; ++j) ports[p->first + j].was = float(ports[p->first + j].y - y); }
+        if (p->n) { double y = 0; for (int j = 0; j < p->n; ++j) y += ports[p->first + j].y / float(p->n); p->y = y; for (int j = 0; j < p->n; ++j) ports[p->first + j].was = float(ports[p->first + j].y - y); }
     }
 }
 
@@ -840,7 +840,7 @@ void Strings::control() {
         pedalWas = pedal;
         // (a heavy string gets through a felt that only brushes it, and a light one is stopped)
         const float off = std::clamp((pedal - PLAY) / (FREE - PLAY), 0.f, 1.f);
-        for (int i = 0; i < KEYS; ++i) k[i].under = off >= 1 ? 0.f : off <= 0 ? 1.f : s88m::pow(1 - off, 2.5f + 2.5f * std::max(0.f, 1 - i / 45.f));
+        for (int i = 0; i < KEYS; ++i) k[i].under = off >= 1 ? 0.f : off <= 0 ? 1.f : s88m::pow(1 - off, 2.5f + 2.5f * std::max(0.f, 1 - float(i) / 45.f));
     }
     const int beds = std::max(1, int(BEDS_S * sr / 16 / LAIN));
     const float risen = std::clamp((pedal - PLAY) / (1 - PLAY), 0.f, 1.f);
@@ -911,18 +911,18 @@ void Strings::control() {
                     q.shared = q.on = true;
                     q.fade = 0; ++awake;
                     // Sympathetic strings keep 8 partials (2 SIMD ops) so heavy crashes retain metallic bloom.
-                    q.act = (listen == 37 && (near[i] || !masking)) || compact() ? 8 : 4;
+                    q.act = (listen == 37 && (near[i] || masking == 0)) || compact() ? 8 : 4;
                     Response& v = reply[i];
                     // Average the unisons, then take out their shared
                     // bridge loss S*eps. Cache it as the felt moves.
                     for (int n = 0; n < q.act; ++n) {
                         v.r[n] = v.i[n] = 0;
-                        v.w[n] = q.w[n] * q.S;
+                        v.w[n] = q.w[n] * float(q.S);
                         float re = 0, im = 0;
                         for (int j = 0; j < q.S; ++j) {
                             re += q.br[j][n]; im += q.bi[j][n];
                         }
-                        const float a = 1.f / q.S - q.er[n], b = q.ei[n];
+                        const float a = 1.f / float(q.S) - q.er[n], b = q.ei[n];
                         v.freeR[n] = a * re + b * im;
                         v.freeI[n] = a * im - b * re;
                     }
@@ -1017,7 +1017,7 @@ void Strings::control() {
                 sum += f; if (n < 5) low += a;
             }
         }
-        if (q.shared) { low *= q.S; sum *= q.S; }
+        if (q.shared) { low *= float(q.S); sum *= float(q.S); }
         const float strength = sum * float(q.o.gain);
         const bool fine = std::isfinite(sum) && sum < 1e6f;
         if (fine && !q.shared && strength > FAINT) {
@@ -1047,7 +1047,7 @@ void Strings::control() {
                 const Four w = at4(q.w + n);
                 if (sum4(packet * w * w) > floor * floor) break;
                 for (int g = 0; g < GROUPS; ++g) {
-                    to4(q.zr[g] + n, {}); to4(q.zi[g] + n, {});
+                    to4(q.zr[g] + n, Four{}); to4(q.zi[g] + n, Four{});
                 }
                 q.act = n;
             }
@@ -1247,7 +1247,7 @@ void Strings::play(float* L, float* R, int n, const float* in) {
             const Four y = at4(bG + j) * (body - bX2) + at4(bA1 + j) * prev + at4(bA2 + j) * at4(bY2 + j);
             to4(bY2 + j, prev);
             to4(bY1 + j, snap4(y));
-            for (int k = 0; k < 4; ++k) more += y[k];
+            for (int lane = 0; lane < 4; ++lane) more += y[lane];
         }
         bX2 = bX1; bX1 = body;
         for (int j = 0; j < CASE; ++j) {
@@ -1260,7 +1260,7 @@ void Strings::play(float* L, float* R, int n, const float* in) {
             const Four y = at4(gA1 + j) * prev + at4(gA2 + j) * at4(gY2 + j) + at4(gB + j) * gX;
             to4(gY2 + j, prev);
             to4(gY1 + j, snap4(y));
-            for (int k = 0; k < 4; ++k) more += y[k];
+            for (int lane = 0; lane < 4; ++lane) more += y[lane];
         }
         gX = 0;
         if (ruin.crack > 0.01f) more -= ruin.buzz(*this, l + r + more);

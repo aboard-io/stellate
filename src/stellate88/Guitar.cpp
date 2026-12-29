@@ -561,9 +561,9 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
             const Deeds::Spot& q = deeds->spot[i];
             const double x = double(q.at) * P.scale / L;
             if (q.what != Deeds::Spot::MASS || x >= .995) continue; // (behind the finger)
-            const double swing = s88m::sin(PI * k * x);
+            const double harmonicSwing = s88m::sin(PI * k * x);
             if (q.share > 0) f *= loaded(k, double(q.share) * P.scale / L, x) / k;
-            held += 2 * double(q.lost) * swing * swing;
+            held += 2 * double(q.lost) * harmonicSwing * harmonicSwing;
         }
         const double fs = f * small; // (what the instrument measured has there)
         const double sn = s88m::sin(PI * k * beta);

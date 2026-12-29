@@ -89,7 +89,7 @@ class Guitar : public Thing {
         if (best < 0) return;
         Body::String& q = b.s[best];
         const int fret = note - OPEN[best];
-        const bool shifts = q.fret > capo && fret > capo && std::abs(fret - q.fret) >= 2 && (q.note >= 0 || std::abs(w.now - q.left) * w.dt < 0.35f);
+        const bool shifts = q.fret > capo && fret > capo && std::abs(fret - q.fret) >= 2 && (q.note >= 0 || float(std::abs(w.now - q.left)) * w.dt < 0.35f);
         const int from = shifts ? OPEN[best] + q.fret : -1;
         q.fret = fret; q.note = note; q.asked = asked; q.by = false;
         sound(w, best, note, how, from);
@@ -136,12 +136,9 @@ class Guitar : public Thing {
                 d.other.is = true; d.other.was = 1; d.other.now = s < 3 ? std::sqrt(lost) : lost; d.other.stiff = s < 3 ? std::sqrt(stiff) : stiff;
             }
             d.spots = 0;
-            // The stopped string grazes the fret as the hand backs off.
-            if (w.reflex().unsteady>.24f && b.s[s].fret>capo)
-                d.spot[d.spots++] = { Deeds::Spot::MASS, .06f, 1e6f, .11f, 0 };
             for (int i = 0; i < p.laid && d.spots < Deeds::MOST; ++i) {
                 const auto& q = p.lies[i];
-                if (q.what == SCREW) { const int gap = GAPS[q.nth % 5]; if (s == gap || s == gap + 1) d.spot[d.spots++] = Deeds::mass(1 - q.at, q.key * 0.5f, WEIGHS[s], LONG, World::hertz(float(OPEN[s]) - slack(w, s)), 0.6f); }
+                if (q.what == SCREW) { const int gap = GAPS[q.nth % 5]; if (s == gap || s == gap + 1) d.spot[d.spots++] = Deeds::mass(1 - q.at, q.key * 0.5f, WEIGHS[s], LONG, float(World::hertz(float(OPEN[s]) - slack(w, s))), 0.6f); }
                 else if (q.what == CLOTH) d.spot[d.spots++] = { Deeds::Spot::MASS, 1 - q.at, 1e6f, 0.3f * q.key, 0 };
             }
         }
@@ -188,26 +185,13 @@ public:
         if (note < 0 || note > 127) return;
         w.down[note >> 5] |= 1u << (note & 31);
         capo = std::clamp(int(w.dial(D::CAPO) + 0.5f), 0, 9); done(w);
-        const auto& r=w.reflex();
-        if (!r.waits(.96f)) pluck(w,note,std::clamp(how*r.returnStroke(),.05f,1.f));
+        pluck(w, note, std::clamp(how, .05f, 1.f));
     }
     void step(World& w) override {
         const uint32_t held = b.box.parts;
         if (const float more = b.box.looks(w, forms::guitar::LIST[0]); more > 0 && !w.silent) splits.rattle(0.02f + 0.03f * more, 0.4f, 2, b.blows * 37u + w.seed); // (what is loose of it knocks for a while)
         if (b.box.parts != held) gives(w);
         capo = std::clamp(int(w.dial(D::CAPO) + 0.5f), 0, 9);
-        const auto& r=w.reflex();
-        if (r.tick && r.shaken() && w.running) {
-            const int i=r.side>0 ? r.strokes : STRINGS-1-r.strokes;
-            // Brush the strings as they are stopped, without moving a finger.
-            hand(w,PLUCK,OPEN[i],.32f,.95f*r.shock);
-        }
-        // The heel of the picking hand falls across the bridge.
-        if (r.shaken() && w.running && r.age>=.18f && r.age-w.dt<.18f) {
-            for (auto& v:voice) v.held=false;
-            hit(w,340,375*r.strength,.7f,.32f,0);
-        }
-        if (r.after(w.dt) && w.running) hand(w,PLUCK,OPEN[3],.27f,.32f*r.strength);
         const auto down = [&](int n) { return w.chosen == w.self && (w.down[n >> 5] >> (n & 31) & 1); };
         if ((w.now & 15) == 0) { b.leant = false; lying(w, 50, [&](const Moving& m, const Pose& me) { b.leant = b.leant || covers(*w.bodies, m, me, ALONG[0], ALONG[1]); }); }
         const bool look = ++since >= 4;
@@ -271,7 +255,7 @@ public:
         to = float(OPEN[s]); at = w.put[me].place({ (float(s) - 2.5f) * 1.1f, 5.8f, 23 + up });
         return true;
     }
-    int pins(const World& w, int me, Vec near, float far, Pin* to, int most) const override { return b.ruin.pins(w.put[me], FRAME, OPEN, near, far, to, most); }
+    int pins(const World& w, int me, Vec nearby, float far, Pin* to, int most) const override { return b.ruin.pins(w.put[me], FRAME, OPEN, nearby, far, to, most); }
     void knocked(World& w, float how) override { hit(w, 30, 160 * how, 0, 0.7f, 0); }
 
     void play(World& w, const Sound&, Sound& out, int n) override {
@@ -283,9 +267,7 @@ public:
             for (Voice& v : voice) if (v.on) { const float y = v.gain * kind::GUITAR_NYLON.tick({ v.buf, v.st }, 0); v.heard = std::max(v.heard * off, std::fabs(y)); sum += y; }
             tone += (std::fabs(sum) - tone) * 0.0008f;
             sum *= (1 - 0.72f * b.box.open) * (b.fell ? 0.3f : 1.f); // (what is left of its front moves less air, and with the bridge off it hardly any)
-            const auto& r=w.reflex();
-            const float contact=r.shaken() && r.age>=.18f && r.age<.35f ? .31f : .09f;
-            const float z = (sum + contact * wood.tick(std::min(STEP - 1, w.into + i)) + cracks[0][i]) * gain, a = std::fabs(z);
+            const float z = (sum + 0.09f * wood.tick(std::min(STEP - 1, w.into + i)) + cracks[0][i]) * gain, a = std::fabs(z);
             out.l[0][i] = out.r[0][i] = a < 0.8f ? z : std::copysign(0.8f + (a - 0.8f) / (1 + 0.6f * (a - 0.8f)), z);
         }
         auto air = w.heard(w.me().place({ 0, 4.6f, 35 }), near.GIVES * w.dial(D::LOUD) / 1.6f);

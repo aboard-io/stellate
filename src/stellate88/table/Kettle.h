@@ -18,7 +18,7 @@ class Kettle final : public Vessel<dials::kettle> {
     bool shed(World& w, uint8_t fault, const Blow& q, float force) override {
         if (fault != FAULT_CRACK) return false;
         b.lid = { .0001f, 24.f, 106*force, 0, 112*force };
-        b.crackTimer = b.gaspTimer = b.missTimer = 0;
+        b.crackTimer = 0;
         whistle = flow = 0;
         if (!w.unheard(int(q.when))) {
             floor.contact(.075f*force, .47f, .18f, .88f, q.n, int(q.when));
@@ -30,7 +30,7 @@ class Kettle final : public Vessel<dials::kettle> {
     void step(World& w) override {
         SingingBody::step(w);
         auto& l = b.lid;
-        if (!l.age || l.age >= end) return;
+        if (l.age == 0 || l.age >= end) return;
         const float dt = w.dt;
         l.age = std::min(end, l.age + dt);
         const float lean = unit((1.08f-l.age)*2);
@@ -57,7 +57,7 @@ class Kettle final : public Vessel<dials::kettle> {
 
     int more(uint8_t* to, int most) const override {
         const auto& l = b.lid;
-        if (!l.age || most<4) return 0;
+        if (l.age == 0 || most<4) return 0;
         to[0] = uint8_t(1+4*l.along);
         to[1] = uint8_t(6*l.height);
         to[2] = uint8_t(160*l.tilt);
@@ -78,7 +78,7 @@ class Kettle final : public Vessel<dials::kettle> {
         floor.reset();
     }
     bool quiet() const override {
-        return (!b.lid.age || b.lid.age >= end) && floor.quiet() && SingingBody::quiet();
+        return (b.lid.age == 0 || b.lid.age >= end) && floor.quiet() && SingingBody::quiet();
     }
 
     void play(World& w, const Sound& in, Sound& out, int n) override {
@@ -89,7 +89,7 @@ class Kettle final : public Vessel<dials::kettle> {
             // As the pressure falls the resonance slides down with it.
             const float dt = 1.f/float(w.sr);
             for (int i=0; i<n; ++i) {
-                const float t = age+(w.into+i)*dt;
+                const float t = age+(float(w.into+i))*dt;
                 float& v = out.l[0][i];
                 const float air = unit(1-t/.45f);
                 const float k = dt*(1640+1780*air);

@@ -1,7 +1,6 @@
-// THE HEAD OF THE DOCK UNDER THE SONG: Clip, the instrument by its name, Mods, FX and Mix, always in the same place, then what moves the sound, and at the
-// right the whole window and Close. On a phone the same head is under the bar, with the song and the browser as tabs too
-// (ui/surface-places.js has the shells). The LFOs of the chosen sound (ui/mod-bar.js) are the same ones in every tab: a press on one shows it alone, in Mods.
-// Defines window.S88DawDock: a function of the page's helpers (g) and of what the page does.
+// THE HEAD OF THE DOCK UNDER THE SONG: Clip, the instrument by its name, Mods, FX and Mix, then what moves the sound (ui/mod-bar.js),
+// and at the right the whole window and Close. On a phone it is under the bar, with the song and the browser as tabs too
+// (ui/surface-places.js has the shells). Defines window.S88DawDock: a function of the page's helpers (g) and of what the page does.
 (function () {
 'use strict';
 const W = window, msg = W.S88L10n.t, { h, icon } = W.S88Plain, SI = W.S88SynthIcons;
@@ -94,6 +93,11 @@ function draw(el) {
   ]));
   if (had) el.querySelector(`[data-k="${CSS.escape(had)}"]`)?.focus({ preventScroll: true });
 }
+/** for a screen reader: the part of the page the chosen tab opened */
+function tell(el) {
+  const at = page.isPhone() ? 'main' : 'work', shown = document.querySelector(`.za-f[data-in=${at}]:not(.rest, [hidden])`);
+  if (shown) el.querySelector('.dktabs [aria-selected=true]')?.setAttribute('aria-controls', shown.id);
+}
 /** on a phone, whose they are is a line over the clip and over the devices */
 function said() {
   const tab = now(), it = page.isPhone() && ['clip', 'devices', 'mods', 'fx'].includes(tab) && whose(tab);
@@ -108,7 +112,11 @@ return {
     draw(el);
     return { show: () => draw(el), resize: () => draw(el), close: () => bars.delete(el) };
   },
-  paint() { for (const el of bars) draw(el); g.movers.paint(); },
+  paint() {
+    for (const el of bars) draw(el);
+    g.movers.paint();
+    requestAnimationFrame(() => bars.forEach(tell));
+  },
 };
 };
 W.S88DawDock.OF = OF;

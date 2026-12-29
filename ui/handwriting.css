@@ -318,7 +318,7 @@ body.room-inside .hw { height: 100% }
 .hs-note-rail { position: absolute; inset-inline: 0; background: #141d1c50; cursor: pointer }
 .hs-notes { position: absolute; inset: 0; overflow: hidden }
 .hs-note-rail button { position: absolute; top: 50%; translate: 0 -50%; height: 44px; min-width: 44px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; touch-action: none }
-.hs-note-add { left: 0; font: 800 14px system-ui }
+.hs-note-add { left: 0; width: 44px; box-sizing: border-box; font: 800 14px system-ui }
 .hs-note-add::before { content: ''; position: absolute; inset: 13px 7px; border: 1px dashed currentColor; border-radius: 4px; opacity: .55 }
 .hs-note-rail .hs-note { cursor: grab }
 .hs-slip { display: grid; grid-template-columns: minmax(0, 1fr); height: 40px; box-sizing: border-box; grid-template-rows: 17px 14px; gap: 1px; margin: 0 2px; padding: 3px 10px 3px 6px; background: var(--paper); color: var(--ink); border-top: 2px solid var(--edge); clip-path: polygon(0 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%); text-align: left }
@@ -337,3 +337,13 @@ body.room-inside .hw { height: 100% }
 .hs-note-pop output { min-width: 4ch }
 .hs-note-pop .hs-sticky-row .pl-b, .hs-note-pop > .pl-b { min-height: 44px; min-width: 44px }
 .hs-note-pop .pl-b.mood { flex: 1 1 44% }
+
+/* The painted labels remain visible under their keyboard controls. */
+.hs .hs-target {
+  position: absolute; display: grid; place-items: center; padding: 0;
+  min-width: 0; min-height: 0; border: 0; background: transparent;
+  color: inherit; cursor: pointer; touch-action: none;
+}
+.hs .hs-target[data-k^="chord-"] { cursor: inherit }
+.hs .hs-target[data-k=progressions] { color: #32290a }
+.hs .hs-target:focus-visible { outline: 3px solid #ffb347; outline-offset: -3px; z-index: 1 }

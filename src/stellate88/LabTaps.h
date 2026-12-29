@@ -17,11 +17,11 @@ struct TapBank {
         double amount=1;
         Stereo last, memory[257];
         int at=0;
-        Stereo run(Stereo x,double beat,double sr) {
+        Stereo run(Stereo x,double beat,double sampleRate) {
             if(id!=target) {
-                amount=std::max(0.,amount-200/sr);
-                if(!amount) {id=target; last={}; at=0; if(id==6) for(auto& y:memory)y={};}
-            } else amount=std::min(1.,amount+200/sr);
+                amount=std::max(0.,amount-200/sampleRate);
+                if(amount == 0) {id=target; last={}; at=0; if(id==6) for(auto& y:memory)y={};}
+            } else amount=std::min(1.,amount+200/sampleRate);
             return blend(x,apply(x,beat),amount);
         }
         Stereo apply(Stereo x,double beat) {
@@ -78,7 +78,7 @@ struct TapBank {
             auto& t=tap[i];
             auto q=v+9+5*i;
             t.want=std::clamp(sr*60/bpm*time*q[2]/18.75,1.,6*sr);
-            if(!t.now || (!t.a && !t.b && !t.send && t.fade==1)) t.now=t.want;
+            if(t.now == 0 || (t.a == 0 && t.b == 0 && t.send == 0 && t.fade==1)) t.now=t.want;
             double pan=(q[1]-50)*.02;
             t.level=q[0]>=25?norm(q[3]):0;
             t.l=t.level*std::min(1.,1-pan);
@@ -101,13 +101,13 @@ struct TapBank {
     }
     void add(int i) {
         auto& t=tap[i];
-        if((!t.level && !t.a && !t.b && !t.send)) return;
+        if((t.level == 0 && t.a == 0 && t.b == 0 && t.send == 0)) return;
         auto move=[&](double& x,double goal){x+=std::clamp(goal-x,-100/sr,100/sr);};
         move(t.a,t.l); move(t.b,t.r);
         move(t.send,i==writer?t.level:0);
-        move(t.shifted,t.step?1:0);
+        move(t.shifted,t.step != 0?1:0);
         auto pitched=[&](double d) {
-            if(!t.shifted) return read(d);
+            if(t.shifted == 0) return read(d);
             double phase=t.phase;
             return blend(read(d),blend(read(d+t.window*phase),read(d+t.window*(phase<.5?phase+.5:phase-.5)),
                          std::abs(2*phase-1)),t.shifted);
@@ -127,7 +127,7 @@ struct TapBank {
         again=again+y*t.send; sends+=t.send;
         // Each trip through Swap mirrors this tap about the centre.
         Stereo out{y.l*t.a,y.r*t.b};
-        if(bounce) out=blend(out,{out.l+y.r*t.b,y.r*t.a+y.l*t.b},bounce);
+        if(bounce != 0) out=blend(out,{out.l+y.r*t.b,y.r*t.a+y.l*t.b},bounce);
         answer=answer+out;
     }
     Stereo finish(Stereo x,double key,double beat) {

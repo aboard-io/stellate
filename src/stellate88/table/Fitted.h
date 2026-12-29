@@ -82,7 +82,7 @@ public:
     void provision(double sr) override {
         if constexpr (bowed) wood::make(box.wood, kind::bowedOf(P::model), sr);
         if constexpr (P::type == OP_NET)
-            network.use = graph::roomUse(P::net, P::model, sr, std::size(voices));
+            network.use = graph::roomUse(P::net, P::model, sr, int(std::size(voices)));
         for (auto& v : voices) {
             if constexpr (P::type == OP_NET) v.op.netUse = network.use;
             v.op.type = P::type; v.op.wave = P::model;
@@ -109,9 +109,9 @@ public:
         if (note < 0 || note > 127) return;
         const int i = index(note);
         b.note = note; b.travel = left(i); ++b.hits;
-        if (w.silent || !b.travel) return;
+        if (w.silent || b.travel == 0) return;
         auto& v = voices[next];
-        next = (next + 1) % std::size(voices);
+        next = int((next + 1) % std::size(voices));
         v.on = true; v.part = i; v.age = 0; v.gain = left(i);
         std::memset(v.state, 0, sizeof v.state);
         std::fill_n(v.line, kind::memLen, 0.f);

@@ -16,7 +16,8 @@ A.noteFile = {
   /** the notes as written, handed over @param {any} a */
   save: a => {
     const yard = /** @type {any} */ (A).yardStand, wait = yard?.sure(); if (wait) return wait.then(() => A.noteFile.save(a)); // (the yard where it stands on a track: ui/os/app/yard-stand.js)
-    const sc = S.fromSong(yard?.out(window.S88Doc.own()) ?? window.S88Doc.own(), a.range === 'bars' && a.from && a.to ? { from: (a.from - 1) * 16, to: a.to * 16 } : {}), name = String(sc.name).replace(/[^\p{L}\p{N} _.-]+/gu, ' ').trim() || 'Untitled', out = /** @type {string[]} */ ([]), put = (/** @type {string} */ n, /** @type {Uint8Array} */ b, /** @type {string} */ mime) => { Host.download(n, b, mime); out.push(n); };
+    const own = /** @type {any} */ (A).audition?.exportSong() ?? window.S88Doc.own(); // (with what is drawn on the Canvas and not in the grid yet)
+    const sc = S.fromSong(yard?.out(own) ?? own, a.range === 'bars' && a.from && a.to ? { from: (a.from - 1) * 16, to: a.to * 16 } : {}), name = String(sc.name).replace(/[^\p{L}\p{N} _.-]+/gu, ' ').trim() || 'Untitled', out = /** @type {string[]} */ ([]), put = (/** @type {string} */ n, /** @type {Uint8Array} */ b, /** @type {string} */ mime) => { Host.download(n, b, mime); out.push(n); };
     if (a.midi) { put(name + '.mid', MF.write(sc), 'audio/midi'); if (a.split) for (const f of MF.split(sc)) put(name + ' ' + f.name.replace(/[\\/:*?"<>|]+/g, ' ') + '.mid', f.bytes, 'audio/midi'); }
     if (a.musicxml) put(name + '.musicxml', new TextEncoder().encode(MX.write(sc).text), 'application/vnd.recordare.musicxml+xml'); return { files: out };
   },

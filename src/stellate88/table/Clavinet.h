@@ -86,6 +86,7 @@ private:
     uint32_t bits[4] = {};
 
     bool down(int i) const { const int n = LOW + i; return (bits[n >> 5] >> (n & 31) & 1) || b.hold[i] > 0; }
+    using Thing::pressed;
     void pressed(const World& w) { for (int k = 0; k < 4; ++k) bits[k] = w.chosen == w.self ? w.down[k] : 0; }
     // How hard a tip comes down for how hard its key was struck: the lever and the rubber take the edge off both ends. A soft one
     // still pins its string, and a hard one bites without barking
@@ -230,11 +231,7 @@ public:
         const int i = note - LOW;
         if (i >= 0 && i < KEYS && !sung(w) && (b.dead >> i & 1)) { jolted(w, 0.07f * how); return; }
         if (i >= 0 && i < KEYS && !sung(w)) {
-            const auto& r=w.reflex();
-            const int near=i+(r.aim>0?1:-1);
-            if (std::fabs(r.aim)>.5f && near>=0 && near<KEYS && !(b.dead>>near&1))
-                sound(w,near,.6f*how,-1);
-            sound(w,i,how*r.push(),-1);
+            sound(w,i,how,-1);
         } // (what plays beside it only holds its keys down)
     }
     void hand(World& w, Touch what, int part, float at, float how) override {

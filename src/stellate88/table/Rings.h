@@ -6,15 +6,16 @@
 //               is damped by it, what flies is not
 //   the start   what is pushed off so quickly pushes the air: a small hard ball has no mode that anyone can hear, and this is its click
 //   the table   is a board of oak three centimetres thick, with modes of its own, and is struck by all that comes down on it
-// A slide or a roll is a row of such blows, one from every bump gone over. Nothing here is noise.
+// Small objects cross individual bumps. Frame friction and rolling resonators use the rough surface in Wreck.h.
 #pragma once
 #include "World.h"
 #include "Rough.h"
+#include "Crash.h"
 
 namespace s88 {
 namespace tabletop {
 
-class Rings {
+class Rings : public Crash {
     static constexpr int VOICES = 32, MODES = 8, BOARD = 48, DUE = 96, CLICKS = 24;
     static constexpr float AIR = 0.0012f, SOUND = 34300; // grams a cubic centimetre; cm a second
     static constexpr float LOUD = 0.012f;                // what a pressure of one dyn a square centimetre, 30 cm off, is on the way out
@@ -27,7 +28,6 @@ class Rings {
     struct Due { int at = -1; Strike s; int who = -1; Vec size; float grams = 0; Of of = Of::OAK; bool lies = false; int what = 0; } due[DUE];
     Vec mic[2], half { 1800, 1800, 0 };
     float sr = 48000, board = 0;
-    uint32_t used = 0;
     int nextClick = 0, lasted = STEP;
     double cluster = -1;
     float strongest = 0;
@@ -42,10 +42,11 @@ class Rings {
         float wear = 0;
         uint32_t turn = 0;
     } disc;
-    uint32_t lost = 0;
-    // The long spans between joists give under the load (32..150 Hz). The short
-    // contact on the oak still goes through the board modes above.
+    Some lost = 0;
+    // Thrown frames hit a short-ringing slab. Keep the joists for
+    // the ordinary board and mechanical contacts.
     Rough<11, 32, 150> joists;
+    Rough<11, 32, 96> slab;
     StatBand statBody, statFloor;
     float bend = 0, relax = 0;
     float nearL = 0, nearR = 0;
@@ -76,7 +77,7 @@ class Rings {
                 // The face and the edge return different amounts.
                 const float rim = std::fabs(s88m::sin(disc.phase));
                 const float back = .19f + .29f * rim;
-                tap(-disc.up * back, span - sr * (disc.at.z - r) / disc.up);
+                tap(-disc.up * back, float(span) - sr * (disc.at.z - r) / disc.up);
                 disc.at.z = r;
                 disc.up *= -back;
                 disc.speed *= .91f + .08f * rim;
@@ -85,7 +86,7 @@ class Rings {
             }
             return;
         }
-        if (!disc.tilt) {
+        if (disc.tilt == 0) {
             // Rolling resistance. Below the balance speed it tips.
             disc.speed = std::max(0.f, disc.speed - (.017f + .013f * disc.wear) * g * dt);
             disc.at = disc.at + disc.way * (dt * disc.speed);
@@ -118,7 +119,7 @@ class Rings {
             // the louder the knock and the more momentum it takes.
             disc.wear = World::some(++disc.turn * 977u);
             const float rough = .15f + 1.45f * disc.wear;
-            tap(rough * (disc.tilt ? 9 * std::sqrt(disc.tilt) : .09f * disc.speed), 0);
+            tap(rough * (disc.tilt != 0 ? 9 * std::sqrt(disc.tilt) : .09f * disc.speed), 0);
             disc.speed *= 1 - .036f * rough;
             disc.phase += .65f * (disc.wear - .5f);
         }
@@ -140,10 +141,10 @@ class Rings {
     void shape(Voice& v, Vec size, const Stuff& m, Of of, float grams, bool lies) {
         float l = std::max({ size.x, size.y, size.z }), t = std::min({ size.x, size.y, size.z }), w = std::max(0.1f, size.x + size.y + size.z - l - t);
         t = std::max(0.05f, t);
-        const float speed = std::sqrt(m.stiff * 1e10f / m.dense), wide = speed * std::sqrt(m.across), bend = 1.028f * t;
+        const float speed = std::sqrt(m.stiff * 1e10f / m.dense), wide = speed * std::sqrt(m.across), bendScale = 1.028f * t;
         const float thick = 1 / std::sqrt(1 + 12 * t * t / (l * l)), stout = 1 / std::sqrt(1 + 12 * t * t / (w * w)); // (what is as thick as it is long does not bend like a bar, nor what is as thick as it is wide across that)
-        const float hz[MODES] = { bend * speed / (l * l) * thick, 2.757f * bend * speed / (l * l) * thick, bend * wide / (w * w) * stout, 5.404f * bend * speed / (l * l) * thick,
-            0.61f * t / (l * w) * std::sqrt(speed * wide) , 8.933f * bend * speed / (l * l) * thick, 2.757f * bend * wide / (w * w) * stout, 1.35f * t / (l * w) * std::sqrt(speed * wide) };
+        const float hz[MODES] = { bendScale * speed / (l * l) * thick, 2.757f * bendScale * speed / (l * l) * thick, bendScale * wide / (w * w) * stout, 5.404f * bendScale * speed / (l * l) * thick,
+            0.61f * t / (l * w) * std::sqrt(speed * wide) , 8.933f * bendScale * speed / (l * l) * thick, 2.757f * bendScale * wide / (w * w) * stout, 1.35f * t / (l * w) * std::sqrt(speed * wide) };
         v.many = 0;
         const float area = l * w;
         const bool isWood = m.across < 0.9f;
@@ -284,9 +285,9 @@ class Rings {
         }
     }
 public:
-    void provision(double rate) {
-        sr = float(rate);
-        joists.provision(sr, .32f);
+    void provision(double sampleRate) {
+        sr = float(sampleRate);
+        joists.provision(sr, .32f); slab.provision(sr, .14f);
         statBody.provision(sr);
         statFloor.provision(sr);
         relax = s88m::exp(-1.f / (.096f * sr));
@@ -302,14 +303,14 @@ public:
         }
         reset();
     }
-    void reset() { cluster = -1; joists.reset(); statBody.reset(); statFloor.reset(); bend = 0; bearCount = 0; disc = {}; lost = 0; nextClick = 0; for (Voice& v : voice) v = {}; for (Click& c : click) c.at = -1; for (Due& d : due) d.at = -1; std::fill_n(bre, BOARD, 0.f); std::fill_n(bim, BOARD, 0.f); board = 0; lasted = STEP; }
+    void reset() { Crash::reset(sr); cluster = -1; joists.reset(); slab.reset(); statBody.reset(); statFloor.reset(); bend = 0; bearCount = 0; disc = {}; lost = 0; nextClick = 0; for (Voice& v : voice) v = {}; for (Click& c : click) c.at = -1; for (Due& d : due) d.at = -1; std::fill_n(bre, BOARD, 0.f); std::fill_n(bim, BOARD, 0.f); board = 0; lasted = STEP; }
     void listens(const Vec* m, float width, float depth) {
-        mic[0] = m[0]; mic[1] = m[1];
+        listen(m); mic[0] = m[0]; mic[1] = m[1];
         half = { width / 2, depth / 2, 0 };
     }
     void seam() { lost = 0; bearCount = 0; }
     // the step before is over
-    void step(int span) { for (Due& d : due) if (d.at >= 0) d.at = std::max(0, d.at - lasted); lasted = span; roll(span); }
+    void step(int span) { for (Due& d : due) if (d.at >= 0) d.at = std::max(0, d.at - lasted); lasted = span; advance(span); roll(span); }
     // A chip hitting a board already ringing under it contributes
     // only the increase in excitation within one 50 ms auditory window.
     // Above 50 mJ (100 g falling 5 cm) keep separate landings.
@@ -330,7 +331,7 @@ public:
             shape(v, v.size, made(Of(v.like)), Of(v.like), v.grams, true);
         }
     }
-    void bears(const Strike& s, const Moving& m) {
+    void bears(const Strike& s, const Moving& m, bool thrown) {
         if (!m.launched || s.rub || s.on || s.slot >= 0 || s.other >= 0 ||
             s.normal.z < .6f || m.grams < 2500 || s.push < 6500) return;
         const float impulse = s.push * 1e-5f * s.normal.z; // N s
@@ -347,14 +348,15 @@ public:
         const float high = 0.25f + 0.55f * World::some(grain + 53u);
         const float amp = 0.72f * std::sqrt(energy) * (energy < 2.f ? jitter : (0.88f + 0.24f * World::some(grain + 17u)));
         const float damp = 1.f + std::min(2.5f, bend * 0.35f);
-        joists.contact(amp / damp, high, 0.16f, std::min(1.f, 0.4f + 0.08f * std::sqrt(energy)), grain, int(s.when));
+        const auto strikeFloor = [&](auto& floor) { floor.contact(amp / damp, high, 0.16f, std::min(1.f, 0.4f + 0.08f * std::sqrt(energy)), grain, int(s.when)); };
+        if (thrown) strikeFloor(slab); else strikeFloor(joists);
         bend = std::min(8.f, bend + std::min(2.f, 0.12f * std::sqrt(energy)));
     }
     void loosen(const Strike& s, const Moving& m) {
         if (!m.launched || m.slot < 0 || m.grams < 20000 || s.rub ||
             s.speed < 90 || s.push < 9 * m.grams || (lost >> m.slot & 1) || disc.speed > 0) return;
         if (m.grams < 300000 && s.at.z > 4) return;
-        lost |= 1u << m.slot;
+        lost |= Some(1) << m.slot;
         const float angle = 6.2831853f * World::some(31u * uint32_t(m.slot) + uint32_t(std::fabs(s.at.x)));
         disc.turn = uint32_t(std::fabs(s.at.x * 19 + s.at.y)) + uint32_t(m.slot);
         disc.at = s.at;
@@ -376,13 +378,17 @@ public:
         sounds(l, r, n, into);
         for (int i = 0; i < n; ++i) { l[i] = takes(l[i]); r[i] = takes(r[i]); }
         if (!joists.quiet()) joists.play(l, r, n, nearL * 0.45f, nearR * 0.45f);
+        if (!slab.quiet()) slab.play(l, r, n, nearL * .45f, nearR * .45f);
         if (bend > 0) {
             for (int i = 0; i < n; ++i) bend *= relax;
             if (bend < .0001f) bend = 0;
         }
         for (int i = 0; i < n; ++i) { outL[i] += l[i]; outR[i] += r[i]; }
     }
-    bool quiet() const { if (!joists.quiet() || !statBody.quiet() || !statFloor.quiet() || disc.speed > 0 || board > 0) return false; for (const Due& d : due) if (d.at >= 0) return false; for (const Voice& v : voice) if (v.who >= 0) return false; for (const Click& c : click) if (c.at >= 0) return false; return true; }
+    void frames(float* l, float* r, int n, int into) {
+        Crash::play(l, r, n, into + n >= lasted, resonate);
+    }
+    bool quiet() const { if (!Crash::quiet() || !joists.quiet() || !slab.quiet() || !statBody.quiet() || !statFloor.quiet() || disc.speed > 0 || board > 0) return false; for (const Due& d : due) if (d.at >= 0) return false; for (const Voice& v : voice) if (v.who >= 0) return false; for (const Click& c : click) if (c.at >= 0) return false; return true; }
 };
 
 } // namespace tabletop

@@ -25,7 +25,7 @@ void Ruin::provision(Strings& s) {
 }
 void Ruin::reset() {
     for (Whip& a : whips) a.key = -1;
-    remaining = 0;
+    fractured = false; remaining = untilTurn = 0;
     spent = bang = clap = low[0] = low[1] = 0; leap = ticks = 0;
 }
 
@@ -53,9 +53,7 @@ void Ruin::worn(Strings& s, int key, const Worn& w) {
         Mode& a = modes[i][j];
         if (gone(i,j)) a = {};
         else if (was.cents[j] != w.cents[j]) {
-            const float phase = turn[i][j * s.k[i].P] * s88m::exp2(w.cents[j] / 1200);
-            const float radius = std::sqrt(a.c * a.c + a.s * a.s);
-            a.c = radius * s88m::cos(phase); a.s = radius * s88m::sin(phase);
+            a.target = turn[i][j * s.k[i].P] * s88m::exp2(w.cents[j] / 1200);
         }
     }
     if (was.over != w.over || was.at != w.at) wires(s, i);
@@ -182,51 +180,74 @@ void Ruin::jolt(Strings& s, float how) {
     s.ring = 2;
     s.shake(how);
 }
-void Ruin::burst(Strings& s, float how) {
-    // Bridge recoil. Calibrated leakage into the broken case, about
-    // 15 s T60 in the bass, progressively faster at shorter lengths.
-    remaining = int(40 * s.sr);
+void Ruin::burst(Strings& s, float how, uint32_t plate) {
+    // A loaded span hits the soundboard once per excursion past the
+    // clearance. Lost tension lowers pitch as sqrt(T) and closes the gap.
+    const bool again = fractured;
+    fractured = true;
+    remaining = int(38 * s.sr);
     for (int i = 0; i < KEYS; ++i) {
         const auto& q = s.k[i];
-        const float radius = float(s88m::exp(-(0.46 + 0.00045 * q.o.f0) / s.sr));
         for (int j = 0; j < 3; ++j) {
-            auto& a = modes[i][j]; a = {};
-            if (j >= q.S || gone(i, j)) continue;
-            const float phase = turn[i][j * q.P] * s88m::exp2(now[i].cents[j] / 1200);
-            a.c = radius * s88m::cos(phase); a.s = radius * s88m::sin(phase);
-            a.y = .32f * how * (some(7919u * i + j + 17) - .5f);
+            auto& a = modes[i][j];
+            if (!again || j >= q.S || gone(i,j)) a = {};
+            if (j >= q.S || gone(i,j)) continue;
+            const uint32_t seed = 7919u * uint32_t(i) + uint32_t(j) + 977u * plate;
+            const float cents = now[i].cents[j];
+            const float base = turn[i][j * q.P];
+            const bool free = std::fabs(cents) < 35;
+            const bool slack = cents < -480;
+            const float loss = free ? .155f + .00024f * float(q.o.f0) :
+                (slack ? 9.f : 3.f) * (1 + some(seed + 83));
+            a.c = 0;
+            a.samples = std::min(remaining, int(10 * s.sr / loss));
+            a.radius = float(s88m::exp(-loss / s.sr));
+            if (a.angle == 0) a.angle = base;
+            a.target = base * s88m::exp2(cents / 1200) * (slack ? .35f + .6f * some(seed + 21) : 1.f);
+            a.glide = float(1 - s88m::exp(-32 / (s.sr * (.008 + .084 * some(seed + 7)))));
+            const float kick = (free ? .097f : .042f) * how / std::sqrt(1 + float(q.o.f0) / 2100);
+            a.y += kick * (some(seed + 17) - .5f);
+            a.gap = kick * (.015f + .08f * some(seed + 29));
+            a.buzz = slack ? 1.6f : 0;
         }
     }
 }
+void Ruin::choke(int key) {
+    if (key < LOW || key >= LOW + KEYS) return;
+    for (auto& a : modes[key - LOW]) {
+        a.radius = std::min(a.radius, .9991f);
+        a.samples = std::min(a.samples, 12000);
+    }
+}
 void Ruin::resonate(float* l, float* r, int n) {
-    n = std::min(n, remaining);
-    if (!n) return;
-    remaining -= n;
-    // Turn four independent wires together. Add the lanes in string
-    // order so that changing the host block cannot change the sum.
-    static_assert(KEYS % 4 == 0);
-    for (int i = 0; i < KEYS * 3; i += 4) {
-        Four x, y, c, s, pan;
-        for (int j = 0; j < 4; ++j) {
-            const int key = (i + j) / 3;
-            const auto& m = modes[key][(i + j) % 3];
-            x[j] = m.x; y[j] = m.y; c[j] = m.c; s[j] = m.s;
-            pan[j] = (float(key) / KEYS - .5f) * .6f;
-        }
-        for (int k = 0; k < n; ++k) {
-            const Four next = x * c - y * s;
-            y = x * s + y * c;
-            x = next;
-            const Four left = x * (1.f - pan), right = x * (1.f + pan);
-            for (int j = 0; j < 4; ++j) {
-                l[k] += left[j];
-                r[k] += right[j];
+    // Update pitch on an internal clock, independent of host block cuts.
+    for (int start = 0; start < n && remaining > 0;) {
+        const int count = std::min({n - start, remaining, untilTurn ? untilTurn : 32});
+        for (int i = 0; i < KEYS; ++i) for (auto& a : modes[i]) {
+            if (!a.samples) continue;
+            if (!untilTurn || a.c == 0) {
+                if (!untilTurn) a.angle += a.glide * (a.target - a.angle);
+                a.c = a.radius * s88m::cos(a.angle);
+                a.sn = a.radius * s88m::sin(a.angle);
             }
+            const float c = a.c, sn = a.sn;
+            const float pan = (float(i) / KEYS - .5f) * .6f;
+            const int take = std::min(count,a.samples);
+            for (int k = start; k < start + take; ++k) {
+                const float x = a.x * c - a.y * sn;
+                a.y = a.x * sn + a.y * c;
+                a.x = x;
+                const float stop = a.buzz * std::max(0.f, x - a.gap);
+                a.x -= stop;
+                const float y = x + 3 * stop;
+                l[k] += y * (1 - pan);
+                r[k] += y * (1 + pan);
+            }
+            a.samples -= take;
         }
-        for (int j = 0; j < 4; ++j) {
-            auto& m = modes[(i + j) / 3][(i + j) % 3];
-            m.x = x[j]; m.y = y[j];
-        }
+        untilTurn = (untilTurn ? untilTurn : 32) - count;
+        start += count;
+        remaining -= count;
     }
 }
 void Ruin::tap(Strings& s, float how) {

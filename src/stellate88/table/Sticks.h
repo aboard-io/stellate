@@ -25,12 +25,12 @@ class Sticks : public Player {
     Clockwork& c() override { return b.c; }
     void clean() override { b = {}; }
     Figure figure(const World& w) const override {
-        static constexpr Hole BACK[] = { { 4, 1, 0.8f, 38 }, { 7, 1, 0.2f, 38 }, { 9, 1, 0.18f, 38 }, { 12, 1, 0.84f, 38 }, { 15, 1, 0.24f, 38 } };
+        static constexpr Hole BACKBEAT[] = { { 4, 1, 0.8f, 38 }, { 7, 1, 0.2f, 38 }, { 9, 1, 0.18f, 38 }, { 12, 1, 0.84f, 38 }, { 15, 1, 0.24f, 38 } };
         static constexpr Hole MARCH[] = { { 0, 1, 0.8f, 38 }, { 2, 1, 0.4f, 38 }, { 3, 1, 0.42f, 38 }, { 4, 1, 0.75f, 38 }, { 6, 1, 0.4f, 38 }, { 7, 1, 0.42f, 38 }, { 8, 1, 0.8f, 38 }, { 10, 1, 0.45f, 38 }, { 12, 3.5f, 0.5f, 38 } };
         static constexpr Hole ROLL[] = { { 0, 15, 0.45f, 38 }, { 16, 1, 0.9f, 38 }, { 20, 1, 0.5f, 38 }, { 24, 1, 0.6f, 38 }, { 28, 3.5f, 0.55f, 38 } };
         static constexpr Hole SWING[] = { { 0, 1, 0.5f, 38 }, { 4, 1, 0.6f, 37 }, { 6.67f, 1, 0.24f, 38 }, { 8, 1, 0.5f, 38 }, { 12, 1, 0.64f, 37 }, { 14.67f, 1, 0.3f, 38 } };
         const int n = int(w.dial(D::TUNE) + 0.5f);
-        if (n == 0) return { BACK, 5, 16 };
+        if (n == 0) return { BACKBEAT, 5, 16 };
         if (n == 1) return { MARCH, 9, 16 };
         if (n == 2) return { ROLL, 5, 32 };
         return { SWING, 6, 16 };
@@ -114,11 +114,9 @@ public:
             if (flew && !a.stick.flies()) { a.first = false; taken(w, a); } // (there was nothing)
             if (a.loose && a.since > (a.roll ? 0.075f : 0.1f + 0.3f * press)) taken(w, a);
         }
-        if (const auto& j=w.reflex(); j.tick && j.strength>.38f && w.running && j.strokes<=2)
-            comes(w,{0x40000000L+b.live++,0,.8f*j.shock,j.strokes-1,j.strokes==1,false},0);
         notes(w, r, [&](const Event& e, int) { if (e.key < 36) b.lever = e.at + double(e.len); });
         const double pace = (r.to - r.from) / double(w.dt);
-        if (w.running && pace > 1e-3 && !w.reflex().waits()) {
+        if (w.running && pace > 1e-3) {
             Stroke next[2];
             strokes(w, r, pace, [&](const Stroke& q) { Stroke& o = next[q.hand]; if (uint32_t(q.n) != b.arm[q.hand].stick.stroke && (o.n < 0 || q.at < o.at)) o = q; });
             for (const Stroke& q : next) if (q.n >= 0) comes(w, q, std::max(0., (q.at - r.from) / pace));

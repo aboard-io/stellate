@@ -81,7 +81,7 @@ and fro, `x` churrs, `3` says it three times, `.` is silent. `!` sweeps wide and
 
 Each machine is built to suit the key and the song. The gear gets the number of teeth that puts its mesh on the note, and the
 shaft turns a whole number of times (or a simple part) to the beat. A bearing's taps come 3.58 to a turn, so they never line
-up. SPIN UP and STOP take the pitch with them.
+up. SPIN UP and STOP take the pitch with them. In the Room, players keep time through nearby impacts.
 
 ### Things that happen
 

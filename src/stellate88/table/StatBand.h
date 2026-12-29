@@ -80,7 +80,7 @@ public:
     // Physical contact strike for rigid/fracturing bodies (Rings::wakes, table, pushes).
     // level: modal-equivalent pressure scale at 30 cm; secs: Hertz contact time;
     // size: cm; grams: mass; of: material; lies: resting/contact-damped; l, r: mic gains.
-    void strike(float level, float secs, Vec size, float grams, Of of, bool lies, float l, float r, uint32_t seed, float brickDull = 1.f) {
+    void strike(float level, float secs, Vec size, float, Of of, bool lies, float l, float r, uint32_t seed, float brickDull = 1.f) {
         if (!(level > 1e-6f)) return;
         const Stuff m = made(of);
         const float L = std::max({ size.x, size.y, size.z, 1.f });
@@ -203,7 +203,6 @@ public:
         if (!active) return;
         constexpr float invQ = 1.f / Q;
         const float cA = corr, cB = std::sqrt(std::max(0.f, 1.f - corr * corr));
-        bool any = false;
         for (int i = 0; i < n; ++i) {
             const float w0 = nextNoise(rng);
             const float w1 = nextNoise(rng);

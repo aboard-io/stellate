@@ -84,7 +84,6 @@ struct Works {
         for (int i = 0; i < 4; ++i) {
             const double p = place(first + i);
             if (r.to > r.from && p >= r.from - pins::EDGE && p < r.to - pins::EDGE && p > -pins::EDGE) {
-                if (w.players[w.self].missesTooth()) continue;
                 hit = 1;
                 f(int(first) + i, int((p - r.from) / (r.to - r.from) * w.span));
             }

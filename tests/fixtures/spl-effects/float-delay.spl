@@ -1,0 +1,112 @@
+# @title Float Delay
+# @factory 15
+# @icon fx:TAPE ECHO
+# @about Set Speed to -1x and hold a chord. Each repeat comes back in reverse, a little darker and further out of tune.
+effect "FLOAT DELAY"
+  about "Echoes on a loose tape. The head can run fast, slow or backwards while a slow wave bends the pitch and the filter."
+  knob TIME = 45
+  knob SPEED = 75
+  knob FEEDBACK = 50
+  knob CUTOFF = 65
+  knob RES = 20
+  knob RATE = 25
+  knob BEND = 25
+  knob SWEEP = 25
+  knob WIDTH = 60
+  knob LOW = 15
+  knob MIX = 45
+  faceplate "Float Delay"
+  meter level
+  signal hit
+  scope 1500 ms
+  control TIME "Time" exp 20 2000 "ms" "Choose the spacing between echoes."
+  control SPEED "Speed" linear -2 2 "x" "Run the playback head slower, faster or backwards."
+  control FEEDBACK "Feedback" linear 0 105 "%" "Send each echo around again. Past 100% it grows until the tape saturates."
+  control CUTOFF "Cutoff" exp 200 16000 "Hz" "Darken every pass."
+  control RES "Resonance" linear 0 100 "%" "Let the repeats ring at the cutoff."
+  control RATE "Rate" exp 0.05 8 "Hz" "Set how fast the tape floats."
+  control BEND "Bend" linear 0 100 "%" "Float the pitch."
+  control SWEEP "Sweep" linear 0 100 "%" "Float the cutoff."
+  control WIDTH "Width" linear 0 100 "%" "Float the two sides apart."
+  control LOW "Low cut" exp 20 1000 "Hz" "Keep the bass from building up."
+  control MIX "Mix" linear 0 100 "%" "Blend the echoes with the original."
+  mark SPEED 25 "Back"
+  mark SPEED 50 "Stop"
+  mark SPEED 75 "Normal"
+  picture taps
+  handle TIME across
+  handle FEEDBACK up
+  line tapeL = 3.3
+  line tapeR = 3.3
+  state turn = 0
+  state wave = 0
+  state backL = 0
+  state bandStateL = 0
+  state lowStateL = 0
+  state bassL = 0
+  state backR = 0
+  state bandStateR = 0
+  state lowStateR = 0
+  state bassR = 0
+
+  # Two heads take turns. Each drifts away from the record head, or toward it,
+  # at the chosen speed and fades out before it jumps back.
+  let time = glide(scaled(TIME) * 0.001 * sr, 0.0003)
+  let piece = clamp(time, 0.03 * sr, 0.4 * sr)
+  let drift = 1 - scaled(SPEED)
+  turn = turn + 1 / piece
+  turn = turn - floor(turn)
+  let other = turn + 0.5 - floor(turn + 0.5)
+  let fade = sinTurns(turn * 0.5)
+  let fadeOther = sinTurns(other * 0.5)
+
+  # At normal speed both heads read the same place, so their squares add to one.
+  let steady = max(0, 1 - abs(drift) * 50)
+  let gain = fade * fade + (1 - steady) * (fade - fade * fade)
+  let gainOther = fadeOther * fadeOther + (1 - steady) * (fadeOther - fadeOther * fadeOther)
+  let away = max(0, drift) * turn + max(0, 0 - drift) * (1 - turn)
+  let awayOther = max(0, drift) * other + max(0, 0 - drift) * (1 - other)
+
+  wave = wave + scaled(RATE) / sr
+  wave = wave - floor(wave)
+  let swingL = sinTurns(wave)
+  let swingR = sinTurns(wave + 0.25 * WIDTH)
+  # The bend is held to the same pitch at every rate: a slow wave travels further.
+  let reach = BEND * BEND * min(0.02, 0.012 / scaled(RATE)) * sr
+
+  let lowStep = 1 - exp(0 - 6.283185307179586 * scaled(LOW) / sr)
+
+  let gap = away * piece
+  let gapOther = awayOther * piece
+
+  # Each pass goes through a resonant low-pass, then loses its bass.
+  let damping = 1.5 - 1.35 * RES
+  let gL = prewarp(clamp(scaled(CUTOFF) * pow(2, swingL * SWEEP * 2), 60, 18000))
+  let placeL = time + reach * (1 + swingL)
+  let inL = cubicTap(tapeL, placeL + gap) * gain + cubicTap(tapeL, placeL + gapOther) * gainOther
+  let highL = (inL - bandStateL * (gL + damping) - lowStateL) / (1 + gL * (gL + damping))
+  let bandL = highL * gL + bandStateL
+  bandStateL = bandL + highL * gL
+  let lowL = bandL * gL + lowStateL
+  lowStateL = lowL + bandL * gL
+  bassL = bassL + (lowL - bassL) * lowStep
+  let wetL = lowL - bassL
+
+  let gR = prewarp(clamp(scaled(CUTOFF) * pow(2, swingR * SWEEP * 2), 60, 18000))
+  let placeR = time + reach * (1 + swingR)
+  let inR = cubicTap(tapeR, placeR + gap) * gain + cubicTap(tapeR, placeR + gapOther) * gainOther
+  let highR = (inR - bandStateR * (gR + damping) - lowStateR) / (1 + gR * (gR + damping))
+  let bandR = highR * gR + bandStateR
+  bandStateR = bandR + highR * gR
+  let lowR = bandR * gR + lowStateR
+  lowStateR = lowR + bandR * gR
+  bassR = bassR + (lowR - bassR) * lowStep
+  let wetR = lowR - bassR
+
+  backL = softLimit(wetL * scaled(FEEDBACK) * 0.01)
+  backR = softLimit(wetR * scaled(FEEDBACK) * 0.01)
+  write(tapeL, left + backL)
+  write(tapeR, right + backR)
+  left = left + (wetL - left) * MIX
+  right = right + (wetR - right) * MIX
+end

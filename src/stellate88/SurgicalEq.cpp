@@ -16,15 +16,6 @@ double freq(double p) { return 20 * s88m::pow(900., p); }
 double limited(double hz, double sr) { return std::min(hz, .49 * sr); }
 double width(double p) { return .35 * s88m::pow(20 / .35, p); }
 
-// The design numbers reserve three adjacent orders for each cut.
-// Only cuts need to consult the slope setting.
-int designKind(float shapeKnob, float slopeKnob) {
-    const int shape = int(norm(shapeKnob) * 6 + .5);
-    if (shape == 3 || shape == 4)
-        return (shape == 3 ? 3 : 6) + int(norm(slopeKnob) * 2 + .5);
-    return shape < 3 ? shape : shape + 4;
-}
-
 constexpr double cosine[] = { 1, .951056516295154, .809016994374947,
     .587785252292473, .309016994374947, 0, -.309016994374947,
     -.587785252292473, -.809016994374947, -.951056516295154, -1 };

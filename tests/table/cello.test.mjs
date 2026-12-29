@@ -7,7 +7,7 @@ import { standard, start, peak, note, near, level, rms, db, SR, T, instrument, a
 standard('cello', { note: 48, silent: {}, air: true, edge: 12, near: 0.01 });
 test('a firm bow catches each detached stop within 60 ms', async () => {
   const s = table([['cello', 0, 0, { WEAR: 0 }]], [], {
-    from: 'KEYS', chosen: 0, nerves: 55, mics: [[-32, 73, 121], [42, 85, 124]],
+    from: 'KEYS', chosen: 0, mics: [[-32, 73, 121], [42, 85, 124]],
     room: { w: 580, d: 510, h: 340, walls: 'WOOD', mix: 100 }
   });
   const notes = [[0,43,3], [3,45,1], [4,47,4], [8,50,3], [11,47,1],

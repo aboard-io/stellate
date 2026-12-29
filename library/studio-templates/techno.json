@@ -1,0 +1,54 @@
+{
+  "id": "techno",
+  "name": "Detroit Techno Desk",
+  "genre": "TECHNO",
+  "about": "Hardware machines pushed hot through a small desk into one shared echo and plate in a compact, dark room.",
+  "console": "Small desk",
+  "room": {
+    "width": 6,
+    "depth": 5,
+    "height": 3,
+    "material": "CURTAIN",
+    "rt60": 0.28,
+    "dryRoom": 15,
+    "micPair": [0, 1.0, 2.0]
+  },
+  "instruments": [
+    { "id": "drums", "name": "Boom Machine", "kind": "SAMPLE", "ref": "kits:boom-kit", "preset": "Boom kit", "mic": "Direct", "seat": [0, 2.2, 0.9], "role": "DRUMS" },
+    { "id": "bass", "name": "Acid Pair", "kind": "STUDIO", "ref": "racks:acid-pair", "preset": "Acid pair", "mic": "Direct", "seat": [-1.4, 2.4, 0.9], "role": "BASS" },
+    { "id": "lead", "name": "Cabinet 15 Bass", "kind": "STUDIO", "ref": "racks:cabinet-15-bass", "preset": "Cabinet 15 Bass", "mic": "Direct", "seat": [1.4, 2.4, 1.0], "role": "LEAD" },
+    {
+      "id": "stabs",
+      "name": "Quartet Stabs",
+      "kind": "QUARTET",
+      "ref": "patches:hall-stab-model",
+      "preset": "Hall stab, model",
+      "mic": "Direct",
+      "seat": [0, 3.6, 1.1],
+      "role": "KEYS",
+      "quartet": {
+        "blend": { "x": 0.45, "y": 0.35 },
+        "slots": [
+          { "kind": "MODEL", "ref": "patches:hall-stab-model" },
+          { "kind": "CUBE", "ref": "patches:rave-chord-stab" },
+          { "kind": "SAMPLE", "ref": "patches:warm-pad-sampled" },
+          { "kind": "STUDIO", "ref": "racks:acid-box" }
+        ]
+      }
+    }
+  ],
+  "effects": ["fuzzlab", "filterlab", "delaylab", "verblab"],
+  "arrangement": {
+    "bpm": 132,
+    "key": 5,
+    "scale": "MINOR",
+    "meter": { "num": 4, "den": 4 },
+    "sections": [
+      { "name": "Pulse", "bars": 8 },
+      { "name": "Build", "bars": 16 },
+      { "name": "Peak", "bars": 16 },
+      { "name": "Strip", "bars": 8 },
+      { "name": "Outro", "bars": 8 }
+    ]
+  }
+}

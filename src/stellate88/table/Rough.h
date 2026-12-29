@@ -32,7 +32,8 @@ template <int MODES, int Bass = 158, int Treble = 4200> class Rough {
             const float d = (mode[i].high - t.high) / t.wide, r = some(t.n + uint32_t(i) * 131u);
             mode[i].im += t.how * s88m::exp(-d * d) * (r < 0.5f ? -0.6f - r : r + 0.1f);
         }
-        if (!whole) return;
+        // A slab driven in flexure has no high-frequency contact band.
+        if (!whole || Treble < 100) return;
         const float centerHz = LOW * s88m::exp2(std::clamp(t.high, 0.f, 5.f));
         const float hard = std::clamp((t.high - 0.4f) * 0.40f, 0.18f, 0.95f);
         stat.impact(t.how * std::sqrt(float(MODES)) * 0.42f, centerHz, hard, decaySec, false, t.n);

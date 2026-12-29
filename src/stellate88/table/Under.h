@@ -50,9 +50,9 @@ template <class F> void underside(const Bodies& bodies, const Moving& m, const P
             const int nb = std::clamp(int(h[b]), 1, limit), nc = std::clamp(int(h[c]), 1, limit);
             const Vec mid = to(s.centre), edge = n * (n.z > 0 ? -h[a] : h[a]);
             for (int j = 0; j <= nb; ++j) {
-                const Vec row = mid + axis[b] * (h[b] * (2.f * j / nb - 1));
+                const Vec row = mid + axis[b] * (h[b] * (2.f * float(j) / float(nb) - 1));
                 for (int k = 0; k <= nc; ++k) {
-                    const Vec p = row + axis[c] * (h[c] * (2.f * k / nc - 1));
+                    const Vec p = row + axis[c] * (h[c] * (2.f * float(k) / float(nc) - 1));
                     each(p + edge);
                     if (all) each(p - edge);
                 }

@@ -2,7 +2,6 @@
 // loose bodies. A step is 16 samples; every step is taken in the same order, so a take is the same in blocks of any size.
 #pragma once
 #include "Dials.h"
-#include "Nerves.h"
 #include "Room.h"
 #include "Materials.h"
 #include "Solid.h"
@@ -79,7 +78,7 @@ struct Put {
     Vec release;
     bool brassOnly() const { return !original && kind && !std::strcmp(kind->id, "trombone"); }
     const Pose* moving = nullptr;
-    Vec direction(Vec d) const { return moving ? along(inverse(moving->turn), d) : d; }
+    Vec direction(Vec dir) const { return moving ? along(inverse(moving->turn), dir) : dir; }
     // All rays through a turning screen share the same basis.
     mutable float angle = 0, c = 1, s = 0;
     void orient() const {
@@ -157,7 +156,7 @@ struct Radiation {
         const Bell& m = p.mouth();
         if (m.wide <= 0 || cm <= m.r) return 1;
         Vec way = m.way;
-        if (p.yaw) {
+        if (p.yaw != 0) {
             const float c = s88m::cos(p.yaw), s = s88m::sin(p.yaw);
             way = {way.x*c-way.y*s, way.x*s+way.y*c, way.z};
         }
@@ -396,7 +395,7 @@ public:
             const Vec d = b-a;
             float lo=0, hi=1;
             const auto clip = [&](float start, float delta, float radius) {
-                if (!delta) return std::fabs(start) <= radius;
+                if (delta == 0) return std::fabs(start) <= radius;
                 const float t=(-radius-start)/delta, u=(radius-start)/delta;
                 lo=std::max(lo,std::min(t,u)); hi=std::min(hi,std::max(t,u));
                 return lo<hi;
@@ -642,9 +641,9 @@ public:
         Loose q; q.r = 1.5f;
         for (float d = 0; d <= far + 1e-3f; d += 1.25f) {
             q.at = from + way * d;
-            float deep = 0; int k = 0;
+            float depth = 0; int k = 0;
             const Vec l = p.local(q.at);
-            p.each([&](const Solid& part, float out) { Contact c; part.touch(l - Vec { out, 0, 0 }, q.r, c); if (c.depth > deep) { deep = c.depth; m.solid = k; } ++k; });
+            p.each([&](const Solid& part, float out) { Contact c; part.touch(l - Vec { out, 0, 0 }, q.r, c); if (c.depth > depth) { depth = c.depth; m.solid = k; } ++k; });
             const Contact c = p.touch(q);
             if (!(c.depth > 0)) continue;
             m.on = true; m.normal = c.normal; m.at = q.at - c.normal * (q.r - c.depth);
@@ -665,56 +664,6 @@ public:
         if (i >= 0) { const Vec l = put[i].local({ p.x, p.y, 0 }); put[i].each([&](const Solid& part, float out) { top = std::max(top, part.roof(l - Vec { out, 0, 0 })); }); }
         return top;
     }
-    float nerves=0;
-    Some awake=0;
-    Nerves players[MOST_THINGS+1]{};
-    const Nerves& reflex() const { return players[self<0 ? MOST_THINGS : self]; }
-
-    // Only a swaying player borrows the pitch of a neighbour.
-    float driftTo(int note_) const {
-        const auto& r=reflex();
-        if (!r.wine || !r.unsteady) return 0;
-        float best=180*180, interval=-1.5f;
-        for (int i=0;i<things;++i) {
-            if (i==self || !player[i].held() || player[i].mute) continue;
-            const float x=put[i].x-put[self].x, y=put[i].y-put[self].y;
-            if (x*x+y*y<best) {
-                best=x*x+y*y;
-                interval=std::remainder(float(player[i].note-note_),12.f);
-            }
-        }
-        return interval*r.wine*r.unsteady;
-    }
-    void alarm(int at, const Blow& b) {
-        const float e=b.joules();
-        if (!(e>.006f) || !std::isfinite(e) || b.with==WRENCH) return;
-        // A stick playing its drum must not startle the band.
-        if (self>=0 && self<things && thing[self] &&
-            (thing[self]->playing()==at || thing[at]->playing()==self)) return;
-        const Vec point=b.met.on ? b.met.at : b.at;
-        if (!std::isfinite(point.x+point.y+point.z)) return;
-        const float bar=inc16>0 ? std::clamp(float(16/(sr*inc16)),.6f,5.f) : 2.f;
-        const int held=thing[at]->playing();
-        for (int i=0;i<things;++i) if (thing[i] && !(bodies && (bodies->waiting(i) || bodies->flying(i)))) {
-            const Vec p=put[i].local(point);
-            const bool direct=i==at || thing[i]->playing()==at || held==i;
-            const float near=direct ? 1.f : .44f*Nerves::unit(1-std::sqrt(p.x*p.x+p.y*p.y)/185);
-            if (!near) continue;
-            const float force=nerves*near*Nerves::startle(e,1.2f);
-            const float u=dice(b.n+uint32_t(now)*73u+7919u*i);
-            const float side=std::fabs(p.y)>1 ? std::copysign(1.f,p.y) : (u>.5f?1.f:-1.f);
-            if (players[i].hit(force,side,u,Nerves::unit(3*nerves-2),bar))
-                awake|=tabletop::some(i);
-        }
-    }
-    void recover() {
-        for (int i=0;i<things;++i) if (awake & tabletop::some(i)) {
-            auto& n=players[i];
-            if (!n.step(dt)) awake &= ~tabletop::some(i);
-            else n.slip(rim[i].from,rim[i].to,dt);
-        }
-    }
-
     // The slot hit, or -1 for the table or the air. Both sides get the contact.
     int blow(Blow b, int slot = -2, Met* found = nullptr) { // slot: what it met, where that is known
         b.from = self;
@@ -731,7 +680,6 @@ public:
         if (at < 0 || !thing[at]) { if (!along && b.at.z < 1.5f) knockAt(b.at.x, b.at.y, std::min(1.f, b.pushes() / 78000), self); return at; }
         if (bodies && bodies->waiting(at)) return -1;
         if (b.with != WRENCH && !unheard(int(b.when)) && b.grams >= 1000.f && b.pushes() * 1e-5f >= 2.f) heavy = true;
-        if (nerves) alarm(at,b);
         self = at;
         Pose pose;
         if (bodies && bodies->flying(at)) {

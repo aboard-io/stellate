@@ -1,0 +1,62 @@
+# @title Diffuser
+# @factory 10
+# @icon fx:HALL
+# @about Set Mix to 100 and Ring to zero. Raise Diffuse to scatter a single hit into a cloud of echoes.
+effect DIFFUSER
+  about "Spread each hit through three short delays on each side. Raise Ring for a metallic tail."
+  knob SIZE = 50
+  knob DIFFUSE = 60
+  knob RING = 40
+  knob MIX = 50
+  faceplate "Diffuser"
+  meter level
+  signal hit
+  scope 160 ms
+  control SIZE "Size" exp 0.25 2 "x" "Stretch all eight delays together."
+  control DIFFUSE "Diffuse" linear 0 100 "%" "Spread the reflections out in time."
+  control RING "Ring" linear 0 100 "%" "Feed the first echo back into itself."
+  control MIX "Mix" linear 0 100 "%" "Move from the original hit to the reflections alone."
+
+  line combL = 0.04
+  line firstL = 0.03
+  line secondL = 0.03
+  line thirdL = 0.03
+  line combR = 0.04
+  line firstR = 0.03
+  line secondR = 0.03
+  line thirdR = 0.03
+  state dampL = 0
+  state dampR = 0
+
+  # Each stage is an all-pass. Use whole samples to preserve energy.
+  def scatter(memory, x, samples, amount)
+    let echo = tapSamples(memory, round(samples))
+    let feed = x + amount * echo
+    write(memory, feed)
+    return echo - amount * feed
+  end
+
+  let size = 0.25 * pow(2, 3 * SIZE)
+  let amount = 0.75 * DIFFUSE
+  let feedback = 0.95 * RING
+
+  # The two sides use slightly different times to widen the sound.
+  let echoL = tapSamples(combL, round(size * 0.0073 * sr))
+  dampL = dampL + (echoL - dampL) * 0.6
+  let l = left + dampL * feedback
+  write(combL, l)
+  l = scatter(firstL, l, size * 0.0041 * sr, amount)
+  l = scatter(secondL, l, size * 0.0029 * sr, amount)
+  l = scatter(thirdL, l, size * 0.0017 * sr, amount)
+
+  let echoR = tapSamples(combR, round(size * 0.0079 * sr))
+  dampR = dampR + (echoR - dampR) * 0.6
+  let r = right + dampR * feedback
+  write(combR, r)
+  r = scatter(firstR, r, size * 0.0044 * sr, amount)
+  r = scatter(secondR, r, size * 0.0031 * sr, amount)
+  r = scatter(thirdR, r, size * 0.0019 * sr, amount)
+
+  left = left + (l - left) * MIX
+  right = right + (r - right) * MIX
+end

@@ -80,7 +80,7 @@ class Looplab {
             const int i = p[6] >= .5f ? len-1-head : head;
             const float gain = std::clamp(p[5],0.f,150.f) * .01f;
             // A short ramp on playback only. Never multiply the edge into the next copy.
-            const float edge = std::min(1.f, float(std::min(head,len-1-head)) / std::min(96,len/4));
+            const float edge = std::min(1.f, float(std::min(head,len-1-head)) / float(std::min(96,len/4)));
             const float x = src[2*i] / 32768.f, y = src[2*i+1] / 32768.f;
             left += x*gain*edge; right += y*gain*edge;
             peak = std::max({peak,std::abs(x),std::abs(y)});

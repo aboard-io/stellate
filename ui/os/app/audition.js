@@ -36,6 +36,7 @@ const recording = () => M.transport?.rec || M.rec || M.audioRec?.state || M.audi
 /** Hear play(song) in place of the song. With nothing to try, OWNER lets go
  * of its own audition and leaves another room's alone. */
 function hold(owner, tried) {
+  if (tried && !preview && recording()) return;
   if (tried && (!tried.pat || M.song.tracks[tried.t]?.patterns[tried.p] !== tried.pat))
     tried = null;
   if (!tried && preview?.owner !== owner) return;
@@ -76,5 +77,9 @@ for (const event of ['pagehide','error','unhandledrejection'])
   window.addEventListener?.(event,abandon);
 
 A.audition = { nearest,scaleOf,grid,hold,
+  exportSong() {
+    const own = window.S88Doc.own();
+    return preview?.owner === 'chalk' ? (preview.exportSong || preview.play)(own) : own;
+  },
   holds: owner => preview?.owner === owner };
 })();
