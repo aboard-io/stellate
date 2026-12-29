@@ -248,8 +248,8 @@ def tasks():
     single('harmonium', O / 'harmonium-euterpea/euterpea harmonium/Samples', r'Harmonium_([A-G]#?\d)\.', up=12)  # (named an octave low: only their even harmonics sound)
     for d in ('pp', 'mf', 'ff'):
         single('accordion', O / 'accordion-tinysol/Keyboards/Accordion/ordinario', rf'Acc-ord-([A-G]#?\d)-{d}-(?:N|alt1)-N', d, 0)
-    # Closed and unlogged folders must never enter the legacy pool. In
-    # particular, do not unpack ZIPs for the two scale-derived instruments.
+    # Keep this experiment on its registered split. The separately authorized
+    # Philharmonia archives remain credited for the historical fit.
     if os.environ.get('S88_REF_EXTRA'):
         raise ValueError('Unregistered wind folder. Use the source ledger.')
     return t

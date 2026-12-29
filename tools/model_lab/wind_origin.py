@@ -1,5 +1,4 @@
 """Single-coordinate inversions of the historical CD edits. No edits to the runtime."""
-import csv
 import json
 import os
 import re
@@ -10,7 +9,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 
-from wind_sources import ROOT, LAB, NAMES, approved
+from wind_sources import ROOT, NAMES, approved
 from wind_notes import render
 
 OUT = ROOT/'build/winds3'
@@ -55,8 +54,7 @@ def probe():
     """Compile instrumented copies under build, including private table copies."""
     PROBE.mkdir(parents=True, exist_ok=True)
 
-    # Only Reed needs local copies. The six changed gesture knots are
-    # multiplied by zero on the paired path. They never reach this model.
+    # Use private copies of the pinned tables.
     for name in ('Fit.h','FitTables.h','Radiation.h','RadiationTables.h'):
         (PROBE/name).write_text(trunk(name))
     script = (ROOT/'wasm/build.sh').read_text()
@@ -111,7 +109,7 @@ extern "C" __attribute__((used)) void lab{name}(int i, int j, double x) {{
 
 
 
-# Sweep in physical units, without the CD value as an input. Exclude pinned minima.
+# Sweep in physical units, without the CD value as an input. Keep boundary minima in the pool.
 # Reference scales are the pre-CD design, except lpHz (no previous pole).
 SCALES = [
     [1300,2600,3200], [1000,2200,2700], [800,1800,2300], [560,1300,1800],
@@ -192,24 +190,17 @@ def invert(arg):
         trials = strokes('winds3/probe',n,keys,[[i,control,float(x)]])
         spectra.append([spectrum(y,k) for (k,v),y in zip(keys,trials)])
     predicted = normalized(np.array(spectra))
-    results = []
-    for (s,path), obs in sorted(by_file.items()):
+    # Keep every file, even if the model failed for every note. Do not
+    # preselect files on the location or sensitivity of their optima.
+    curves = defaultdict(list)
+    for (source,path), obs in sorted(by_file.items()):
         ix,h = zip(*obs)
         ref = normalized(10**(np.array(h)/10))
         loss = np.mean(abs(predicted[:,ix,:] - ref),axis=2)
-        # Use the same observations over the entire sweep. A failed oscillation
-        # cannot win by dropping a hard note.
         good = np.isfinite(loss).all(axis=0)
-        if not good.any():
-            continue
-        score = loss[:,good].mean(axis=1)
-        j = np.argmin(score)
-        if j in (0,len(samples)-1) or np.ptp(score) < .1:
-            continue
-        results.append([n,field,s,path,int(good.sum()),float(f'{samples[j]:.7g}'),
-                        round(score[j],4),round(np.ptp(score),4)])
-    print(n,field,len(results),[r[5] for r in results],flush=True)
-    return results
+        curves[source].append((path, loss[:,good].T.tolist()))
+    print(n,field,flush=True)
+    return n,field,curves
 
 
 def sweep(extra=False):
@@ -217,12 +208,9 @@ def sweep(extra=False):
     jobs = [(i,f,notes[n]) for i,n in enumerate(NAMES[:12]) for f in fields(i) if notes[n]]
     if extra:
         jobs = [(6 if f in ('reed','throat') else 5,f,notes[NAMES[6 if f in ('reed','throat') else 5]]) for f in EXTRA]
-    with (LAB/('wind_secondary.csv' if extra else 'wind_estimates.csv')).open('w') as file, ThreadPoolExecutor(4) as workers:
-        out = csv.writer(file,lineterminator='\n')
-        out.writerow(['instrument','field','source','file','notes','estimate','MAE_dB','span_dB'])
-        for rows in workers.map(invert,jobs):
-            out.writerows(rows)
-            file.flush()
+    with ThreadPoolExecutor(4) as workers:
+        data = list(workers.map(invert,jobs))
+    (OUT/('extra.json' if extra else 'sweep.json')).write_text(json.dumps(data,allow_nan=False))
 
 
 if __name__ == '__main__':

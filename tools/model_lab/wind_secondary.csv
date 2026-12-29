@@ -1,152 +1,69 @@
-instrument,field,source,file,notes,estimate,MAE_dB,span_dB
-english-horn,FC.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_DuFriedensfuerstHerrJesuChrist/tracks/02_eh.wav,16,1.49,8.2018,1.866
-english-horn,FC.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Jan_DuGrosserSchmerzensmann/tracks/02_eh.wav,5,1.27,8.1227,0.8916
-english-horn,FC.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Telemann_DerLiebenSonneLichtUndPracht/tracks/02_eh.wav,7,1.27,8.6336,0.6843
-english-horn,FC.hi,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_DuFriedensfuerstHerrJesuChrist/tracks/02_eh.wav,16,1.49,8.2067,0.3326
-english-horn,FC.hi,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Jan_DuGrosserSchmerzensmann/tracks/02_eh.wav,5,1.16,8.1226,0.4271
-english-horn,FC.hi,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Telemann_DerLiebenSonneLichtUndPracht/tracks/02_eh.wav,7,1.27,8.6397,0.296
-english-horn,ZETA.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Bach_IchStehAnDeinerKrippe/tracks/02_eh.wav,22,0.76,6.785,0.6869
-english-horn,ZETA.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Drese_JesuGehVoran/tracks/02_eh.wav,18,0.89,5.8739,0.6276
-english-horn,ZETA.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,0.76,7.0481,0.4671
-english-horn,ZETA.hi,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Drese_JesuGehVoran/tracks/02_eh.wav,18,1.41,5.862,0.3948
-english-horn,ZETA.hi,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,1.41,7.0302,0.3006
-english-horn,GAMS.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Anonymous_AusMeinesHerzensGrunde/tracks/02_eh.wav,24,1.05,7.9809,1.4626
-english-horn,GAMS.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Bach_IchStehAnDeinerKrippe/tracks/02_eh.wav,22,1.05,6.419,2.3994
-english-horn,GAMS.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Crueger_AufAufMeinHerzMitFreuden/tracks/02_eh.wav,27,1.05,7.6993,1.9231
-english-horn,GAMS.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Drese_JesuGehVoran/tracks/02_eh.wav,18,1.05,5.6148,3.5481
-english-horn,GAMS.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,1.05,6.6212,2.9086
-english-horn,GAMS.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_DuFriedensfuerstHerrJesuChrist/tracks/02_eh.wav,16,1.05,7.9205,1.0743
-english-horn,GAMS.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Jan_DuGrosserSchmerzensmann/tracks/02_eh.wav,5,0.96,6.1263,2.3633
-english-horn,GAMS.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Telemann_DerLiebenSonneLichtUndPracht/tracks/02_eh.wav,7,0.96,6.6904,2.1514
-english-horn,APEX.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Anonymous_AusMeinesHerzensGrunde/tracks/02_eh.wav,24,1.075,7.2923,2.9346
-english-horn,APEX.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Bach_IchStehAnDeinerKrippe/tracks/02_eh.wav,22,0.64,6.5345,2.5574
-english-horn,APEX.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Crueger_AufAufMeinHerzMitFreuden/tracks/02_eh.wav,27,1.075,6.6451,3.141
-english-horn,APEX.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Drese_JesuGehVoran/tracks/02_eh.wav,18,1.075,5.9678,2.9802
-english-horn,APEX.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,1.075,6.9556,2.904
-english-horn,APEX.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_DuFriedensfuerstHerrJesuChrist/tracks/02_eh.wav,16,1.075,7.4294,1.9177
-english-horn,HIREF.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Anonymous_AusMeinesHerzensGrunde/tracks/02_eh.wav,24,0.625,8.3239,0.1872
-english-horn,HIREF.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Jan_DuGrosserSchmerzensmann/tracks/02_eh.wav,5,0.475,7.9973,0.2464
-english-horn,HIREF.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Telemann_DerLiebenSonneLichtUndPracht/tracks/02_eh.wav,7,0.475,8.3278,0.398
-english-horn,HIREF.hi,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Jan_DuGrosserSchmerzensmann/tracks/02_eh.wav,5,0.7,8.0138,0.2296
-english-horn,HIREF.hi,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Telemann_DerLiebenSonneLichtUndPracht/tracks/02_eh.wav,7,0.7,8.3422,0.3833
-english-horn,DAMP.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Anonymous_AusMeinesHerzensGrunde/tracks/02_eh.wav,24,2.74,8.1211,0.3275
-english-horn,DAMP.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Bach_IchStehAnDeinerKrippe/tracks/02_eh.wav,22,2.74,6.5492,0.3206
-english-horn,DAMP.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Drese_JesuGehVoran/tracks/02_eh.wav,18,2.74,5.7281,0.2247
-english-horn,DAMP.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,2.74,6.8297,0.2985
-english-horn,DAMP.lo,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_DuFriedensfuerstHerrJesuChrist/tracks/02_eh.wav,16,2.74,7.9457,0.3165
-english-horn,REEDF.hi,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Jan_DuGrosserSchmerzensmann/tracks/02_eh.wav,5,0.6,7.9627,0.3339
-english-horn,REEDF.hi,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Telemann_DerLiebenSonneLichtUndPracht/tracks/02_eh.wav,7,0.6,8.4271,0.3569
-english-horn,band0.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Anonymous_AusMeinesHerzensGrunde/tracks/02_eh.wav,24,195.0,8.2569,1.3032
-english-horn,band0.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Bach_IchStehAnDeinerKrippe/tracks/02_eh.wav,22,145.0,6.6388,0.9452
-english-horn,band0.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Crueger_AufAufMeinHerzMitFreuden/tracks/02_eh.wav,27,351.0,8.1511,1.2186
-english-horn,band0.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Drese_JesuGehVoran/tracks/02_eh.wav,18,632.0,5.8225,1.1675
-english-horn,band0.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,471.0,7.0215,1.1837
-english-horn,band0.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_DuFriedensfuerstHerrJesuChrist/tracks/02_eh.wav,16,351.0,8.2007,1.5362
-english-horn,band0.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Anonymous_AusMeinesHerzensGrunde/tracks/02_eh.wav,24,0.0,8.2772,2.2765
-english-horn,band0.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Bach_IchStehAnDeinerKrippe/tracks/02_eh.wav,22,0.0,6.6512,3.5103
-english-horn,band0.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Crueger_AufAufMeinHerzMitFreuden/tracks/02_eh.wav,27,-9.6,8.1617,3.6497
-english-horn,band0.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Drese_JesuGehVoran/tracks/02_eh.wav,18,-4.8,5.939,5.2854
-english-horn,band0.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,-9.6,7.0543,4.4962
-english-horn,band0.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_DuFriedensfuerstHerrJesuChrist/tracks/02_eh.wav,16,-4.8,8.227,2.5569
-english-horn,band1.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Crueger_AufAufMeinHerzMitFreuden/tracks/02_eh.wav,27,108.0,8.1484,0.6351
-english-horn,band1.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,145.0,7.0597,0.4902
-english-horn,band2.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Anonymous_AusMeinesHerzensGrunde/tracks/02_eh.wav,24,2754.0,7.425,2.1609
-english-horn,band2.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Bach_IchStehAnDeinerKrippe/tracks/02_eh.wav,22,2754.0,6.0824,1.6673
-english-horn,band2.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Crueger_AufAufMeinHerzMitFreuden/tracks/02_eh.wav,27,2754.0,7.0793,2.7389
-english-horn,band2.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Drese_JesuGehVoran/tracks/02_eh.wav,18,8940.0,5.2851,1.6884
-english-horn,band2.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,8940.0,6.5712,1.7215
-english-horn,band2.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_DuFriedensfuerstHerrJesuChrist/tracks/02_eh.wav,16,2754.0,6.9333,3.3353
-english-horn,band2.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Jan_DuGrosserSchmerzensmann/tracks/02_eh.wav,5,2754.0,6.0876,6.2238
-english-horn,band2.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Telemann_DerLiebenSonneLichtUndPracht/tracks/02_eh.wav,7,2754.0,5.5542,6.7075
-english-horn,band2.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Anonymous_AusMeinesHerzensGrunde/tracks/02_eh.wav,24,4.8,8.1796,1.0446
-english-horn,band2.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Bach_IchStehAnDeinerKrippe/tracks/02_eh.wav,22,0.0,6.3313,1.6827
-english-horn,band2.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Crueger_AufAufMeinHerzMitFreuden/tracks/02_eh.wav,27,-4.8,8.0451,1.0791
-english-horn,band2.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Drese_JesuGehVoran/tracks/02_eh.wav,18,4.8,5.4008,1.8927
-english-horn,band2.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,0.0,6.6538,1.6828
-english-horn,band2.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_DuFriedensfuerstHerrJesuChrist/tracks/02_eh.wav,16,-4.8,8.1593,1.3959
-english-horn,band2.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Jan_DuGrosserSchmerzensmann/tracks/02_eh.wav,5,-9.6,8.2625,5.0102
-english-horn,band2.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Telemann_DerLiebenSonneLichtUndPracht/tracks/02_eh.wav,7,-4.8,8.5047,5.1666
-english-horn,band3.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Anonymous_AusMeinesHerzensGrunde/tracks/02_eh.wav,24,1139.0,7.9613,2.0423
-english-horn,band3.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Bach_IchStehAnDeinerKrippe/tracks/02_eh.wav,22,1139.0,6.1655,2.1265
-english-horn,band3.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Crueger_AufAufMeinHerzMitFreuden/tracks/02_eh.wav,27,1139.0,7.8237,2.0861
-english-horn,band3.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Drese_JesuGehVoran/tracks/02_eh.wav,18,1139.0,5.3477,2.2491
-english-horn,band3.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,1139.0,6.6804,2.0736
-english-horn,band3.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_DuFriedensfuerstHerrJesuChrist/tracks/02_eh.wav,16,1139.0,8.0491,2.4223
-english-horn,band3.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Jan_DuGrosserSchmerzensmann/tracks/02_eh.wav,5,351.0,7.9834,3.4816
-english-horn,band3.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Telemann_DerLiebenSonneLichtUndPracht/tracks/02_eh.wav,7,351.0,8.4458,3.2574
-english-horn,band3.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Anonymous_AusMeinesHerzensGrunde/tracks/02_eh.wav,24,9.6,8.3646,3.5132
-english-horn,band3.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Bach_IchStehAnDeinerKrippe/tracks/02_eh.wav,22,4.8,6.7866,3.3801
-english-horn,band3.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Crueger_AufAufMeinHerzMitFreuden/tracks/02_eh.wav,27,9.6,7.9567,3.5267
-english-horn,band3.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Drese_JesuGehVoran/tracks/02_eh.wav,18,4.8,5.8882,4.9468
-english-horn,band3.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,4.8,7.1386,3.4596
-english-horn,band3.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_DuFriedensfuerstHerrJesuChrist/tracks/02_eh.wav,16,14.4,7.9574,4.3041
-english-horn,band3.q,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Anonymous_AusMeinesHerzensGrunde/tracks/02_eh.wav,24,0.66,8.188,0.347
-english-horn,band3.q,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Bach_IchStehAnDeinerKrippe/tracks/02_eh.wav,22,0.66,6.5901,0.321
-english-horn,band3.q,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Crueger_AufAufMeinHerzMitFreuden/tracks/02_eh.wav,27,0.92,7.9895,0.3482
-english-horn,band3.q,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,0.66,6.9256,0.273
-english-horn,band3.q,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_DuFriedensfuerstHerrJesuChrist/tracks/02_eh.wav,16,0.92,8.0881,0.3113
-english-horn,band3.q,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Jan_DuGrosserSchmerzensmann/tracks/02_eh.wav,5,0.66,7.8247,0.8176
-english-horn,band3.q,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Telemann_DerLiebenSonneLichtUndPracht/tracks/02_eh.wav,7,0.66,8.1885,0.923
-english-horn,band4.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Anonymous_AusMeinesHerzensGrunde/tracks/02_eh.wav,24,2754.0,8.05,0.6807
-english-horn,band4.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Bach_IchStehAnDeinerKrippe/tracks/02_eh.wav,22,632.0,6.5633,0.707
-english-horn,band4.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Crueger_AufAufMeinHerzMitFreuden/tracks/02_eh.wav,27,2754.0,7.8235,0.8871
-english-horn,band4.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Drese_JesuGehVoran/tracks/02_eh.wav,18,471.0,5.7835,0.9125
-english-horn,band4.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,471.0,7.0665,0.7116
-english-horn,band4.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_DuFriedensfuerstHerrJesuChrist/tracks/02_eh.wav,16,2754.0,7.7596,1.0054
-english-horn,band4.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Jan_DuGrosserSchmerzensmann/tracks/02_eh.wav,5,3697.0,6.7089,1.6236
-english-horn,band4.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Telemann_DerLiebenSonneLichtUndPracht/tracks/02_eh.wav,7,3697.0,6.8508,1.9471
-english-horn,band4.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Anonymous_AusMeinesHerzensGrunde/tracks/02_eh.wav,24,0.0,8.2655,2.0057
-english-horn,band4.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Bach_IchStehAnDeinerKrippe/tracks/02_eh.wav,22,0.0,6.7598,1.9415
-english-horn,band4.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Crueger_AufAufMeinHerzMitFreuden/tracks/02_eh.wav,27,0.0,8.1605,2.1795
-english-horn,band4.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Drese_JesuGehVoran/tracks/02_eh.wav,18,-4.8,5.9338,4.5794
-english-horn,band4.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,-4.8,7.0483,3.4413
-english-horn,band4.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_DuFriedensfuerstHerrJesuChrist/tracks/02_eh.wav,16,0.0,8.1761,1.6042
-english-horn,band4.q,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Crueger_AufAufMeinHerzMitFreuden/tracks/02_eh.wav,27,2.22,8.1343,0.2111
-english-horn,band4.q,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Drese_JesuGehVoran/tracks/02_eh.wav,18,0.66,5.858,0.1201
-english-horn,band4.q,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,0.92,7.0513,0.1183
-english-horn,band5.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Anonymous_AusMeinesHerzensGrunde/tracks/02_eh.wav,24,4962.0,8.0722,3.1743
-english-horn,band5.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Bach_IchStehAnDeinerKrippe/tracks/02_eh.wav,22,6661.0,6.6938,2.7185
-english-horn,band5.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Crueger_AufAufMeinHerzMitFreuden/tracks/02_eh.wav,27,4962.0,7.8055,3.0585
-english-horn,band5.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Drese_JesuGehVoran/tracks/02_eh.wav,18,8940.0,5.9272,3.0814
-english-horn,band5.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,8940.0,7.0716,2.8161
-english-horn,band5.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_DuFriedensfuerstHerrJesuChrist/tracks/02_eh.wav,16,3697.0,7.6225,3.9601
-english-horn,band5.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Jan_DuGrosserSchmerzensmann/tracks/02_eh.wav,5,3697.0,6.3525,8.0439
-english-horn,band5.hz,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Telemann_DerLiebenSonneLichtUndPracht/tracks/02_eh.wav,7,3697.0,6.1155,8.5048
-english-horn,band5.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Bach_IchStehAnDeinerKrippe/tracks/02_eh.wav,22,-19.2,6.709,2.2227
-english-horn,band5.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Drese_JesuGehVoran/tracks/02_eh.wav,18,-14.4,5.9173,2.2574
-english-horn,band5.db,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,-14.4,7.0636,1.9161
-english-horn,band5.q,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Drese_JesuGehVoran/tracks/02_eh.wav,18,0.66,5.9154,0.4131
-english-horn,band5.q,bricks,open-more/choralebricks/files/01_AudioAndAnnotations/Gesius_BefiehlDuDeineWege/tracks/02_eh.wav,22,0.66,7.0621,0.3903
-bassoon,reed,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-C#2-ff-N-N.wav,1,44.0,4.2506,4.4928
-bassoon,reed,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-C#2-mf-N-N.wav,1,36.0,5.3062,4.2986
-bassoon,reed,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-C#2-pp-N-N.wav,1,52.0,5.9438,3.3302
-bassoon,reed,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-C#3-ff-N-N.wav,1,52.0,9.5199,1.2124
-bassoon,reed,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-C#3-pp-N-N.wav,1,36.0,10.1243,2.5243
-bassoon,reed,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-C2-ff-N-N.wav,1,76.0,2.5098,5.7026
-bassoon,reed,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-C2-mf-N-N.wav,1,76.0,2.4336,4.6658
-bassoon,reed,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-D#2-mf-N-N.wav,1,44.0,5.2684,3.3499
-bassoon,reed,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-D#2-pp-N-N.wav,1,44.0,6.2107,2.9886
-bassoon,reed,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-D#3-mf-N-N.wav,1,84.0,6.0693,1.8754
-bassoon,reed,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-D#3-pp-N-N.wav,1,52.0,6.0913,2.5424
-bassoon,reed,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-D2-ff-N-N.wav,1,28.0,5.9079,2.2582
-bassoon,reed,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-D2-mf-N-N.wav,1,28.0,4.8598,2.0237
-bassoon,reed,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-F3-mf-N-N.wav,1,28.0,3.8779,1.1139
-bassoon,reed,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-F4-ff-N-N.wav,1,84.0,9.2796,1.175
-bassoon,reed,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-F4-mf-N-N.wav,1,76.0,6.3869,0.622
-bassoon,reed,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-F4-pp-N-N.wav,1,92.0,3.9226,3.164
-bassoon,throat,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-C#2-ff-N-N.wav,1,84.0,7.6621,1.6654
-bassoon,throat,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-C#2-mf-N-N.wav,1,84.0,8.2873,1.2017
-bassoon,throat,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-C#2-pp-N-N.wav,1,48.0,7.2361,1.3171
-bassoon,throat,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-C#3-pp-N-N.wav,1,108.0,12.1585,0.108
-bassoon,throat,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-C2-ff-N-N.wav,1,60.0,2.5072,3.0485
-bassoon,throat,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-C2-mf-N-N.wav,1,72.0,2.1397,2.8277
-bassoon,throat,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-C4-ff-N-N.wav,1,96.0,9.5423,0.1758
-bassoon,throat,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-C4-mf-N-N.wav,1,96.0,6.8353,0.1021
-bassoon,throat,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-D#2-pp-N-N.wav,1,108.0,6.9846,1.2374
-bassoon,throat,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-D#3-pp-N-N.wav,1,108.0,6.8069,0.1773
-bassoon,throat,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-D#4-ff-N-N.wav,1,96.0,7.3968,0.1689
-bassoon,throat,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-D#4-mf-N-N.wav,1,96.0,5.3979,0.2359
-bassoon,throat,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-D2-mf-N-N.wav,1,84.0,6.6766,0.1177
-bassoon,throat,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-D2-pp-N-N.wav,1,96.0,6.6908,0.3347
-bassoon,throat,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-F4-ff-N-N.wav,1,96.0,9.1938,0.2185
-bassoon,throat,tiny,open-more/tinysol-all/files/Winds/Bassoon/ordinario/Bn-ord-F4-mf-N-N.wav,1,96.0,6.1952,0.2339
+instrument,field,source,total,files,notes,interior,estimate,low,high,MAE_dB,span_dB,issues
+english-horn,FC.lo,bricks,8,8,141,3,1.6,1.6,1.6,7.5385732,1.9801785,weak sensitivity / boundary
+english-horn,FC.lo,pooled,8,8,141,3,1.6,1.6,1.6,7.5385732,1.9801785,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,FC.hi,bricks,8,8,141,3,1.6,1.6,1.6,7.5644103,0.63470859,weak sensitivity / boundary
+english-horn,FC.hi,pooled,8,8,141,3,1.6,1.6,1.6,7.5644103,0.63470859,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,ZETA.lo,bricks,8,8,141,3,0.5,0.5,0.76,7.4669266,0.8106396,weak sensitivity / boundary
+english-horn,ZETA.lo,pooled,8,8,141,3,0.5,0.5,0.76,7.4669266,0.8106396,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,ZETA.hi,bricks,8,8,141,3,0.76,0.5,1.28,7.4488006,0.26188028,weak sensitivity / boundary / wide interval
+english-horn,ZETA.hi,pooled,8,8,141,3,0.76,0.5,1.28,7.4488006,0.26188028,weak sensitivity / boundary / wide interval / need independent sessions / bricks failed
+english-horn,GAMS.lo,bricks,8,8,141,8,1.05,1.05,1.05,7.2126421,1.7703134,weak sensitivity
+english-horn,GAMS.lo,pooled,8,8,141,8,1.05,1.05,1.05,7.2126421,1.7703134,weak sensitivity / need independent sessions / bricks failed
+english-horn,GAMS.hi,bricks,8,8,141,0,1.5,0.6,1.5,7.5070774,0.080436805,weak sensitivity / boundary / wide interval / few interior files
+english-horn,GAMS.hi,pooled,8,8,141,0,1.5,0.6,1.5,7.5070774,0.080436805,weak sensitivity / boundary / wide interval / need independent sessions / bricks failed
+english-horn,APEX.lo,bricks,8,8,141,6,1.075,1.075,1.075,6.9099931,2.505036,
+english-horn,APEX.lo,pooled,8,8,141,6,1.075,1.075,1.075,6.9099931,2.505036,need independent sessions
+english-horn,APEX.hi,bricks,8,8,141,0,0.35,0.35,0.35,6.8060693,1.4878652,weak sensitivity / boundary / few interior files
+english-horn,APEX.hi,pooled,8,8,141,0,0.35,0.35,0.35,6.8060693,1.4878652,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,HIREF.lo,bricks,8,8,141,3,0.1,0.1,0.625,7.5654615,0.17595164,weak sensitivity / boundary / wide interval
+english-horn,HIREF.lo,pooled,8,8,141,3,0.1,0.1,0.625,7.5654615,0.17595164,weak sensitivity / boundary / wide interval / need independent sessions / bricks failed
+english-horn,HIREF.hi,bricks,8,8,141,2,0.1,0.1,0.175,7.5656442,0.13578775,weak sensitivity / boundary
+english-horn,HIREF.hi,pooled,8,8,141,2,0.1,0.1,0.175,7.5656442,0.13578775,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,DAMP.lo,bricks,8,8,141,5,3,2.74,3,7.3228601,0.2869391,weak sensitivity / boundary
+english-horn,DAMP.lo,pooled,8,8,141,5,3,2.74,3,7.3228601,0.2869391,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,DAMP.hi,bricks,8,8,141,0,3,3,3,7.4591771,0.16058849,weak sensitivity / boundary / few interior files
+english-horn,DAMP.hi,pooled,8,8,141,0,3,3,3,7.4591771,0.16058849,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,REEDF.lo,bricks,8,8,141,0,0.5,0.5,0.5,6.9433715,0.79387725,weak sensitivity / boundary / few interior files
+english-horn,REEDF.lo,pooled,8,8,141,0,0.5,0.5,0.5,6.9433715,0.79387725,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,REEDF.hi,bricks,8,8,141,2,0.5,0.5,0.6,7.2788641,0.40644897,weak sensitivity / boundary
+english-horn,REEDF.hi,pooled,8,8,141,2,0.5,0.5,0.6,7.2788641,0.40644897,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,LEAK.lo,bricks,8,8,141,1,1.5,1.5,1.5,7.4405919,0.13203321,weak sensitivity / boundary / few interior files
+english-horn,LEAK.lo,pooled,8,8,141,1,1.5,1.5,1.5,7.4405919,0.13203321,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,LEAK.hi,bricks,8,8,141,0,1.5,1.5,1.5,7.5053641,0.063714923,weak sensitivity / boundary / few interior files
+english-horn,LEAK.hi,pooled,8,8,141,0,1.5,1.5,1.5,7.5053641,0.063714923,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,band0.hz,bricks,8,8,141,6,261,145,471,7.5316899,1.2745051,weak sensitivity
+english-horn,band0.hz,pooled,8,8,141,6,261,145,471,7.5316899,1.2745051,weak sensitivity / need independent sessions / bricks failed
+english-horn,band0.db,bricks,8,8,141,6,-4.8,-9.6,0,7.530436,3.0836128,
+english-horn,band0.db,pooled,8,8,141,6,-4.8,-9.6,0,7.530436,3.0836128,need independent sessions
+english-horn,band1.hz,bricks,8,8,141,2,60,60,60,7.5605204,0.70334802,weak sensitivity / boundary
+english-horn,band1.hz,pooled,8,8,141,2,60,60,60,7.5605204,0.70334802,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,band1.db,bricks,8,8,141,0,-24,-24,-24,7.4955406,0.13654045,weak sensitivity / boundary / few interior files
+english-horn,band1.db,pooled,8,8,141,0,-24,-24,-24,7.4955406,0.13654045,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,band2.hz,bricks,8,8,141,8,2754,2754,6661,6.7177737,2.378416,
+english-horn,band2.hz,pooled,8,8,141,8,2754,2754,6661,6.7177737,2.378416,need independent sessions
+english-horn,band2.db,bricks,8,8,141,8,0,-4.8,0,7.3523505,1.4602089,
+english-horn,band2.db,pooled,8,8,141,8,0,-4.8,0,7.3523505,1.4602089,need independent sessions
+english-horn,band2.q,bricks,8,8,141,0,0.4,0.4,0.4,7.2263761,0.73474308,weak sensitivity / boundary / few interior files
+english-horn,band2.q,pooled,8,8,141,0,0.4,0.4,0.4,7.2263761,0.73474308,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,band3.hz,bricks,8,8,141,8,1139,1139,1139,7.1914599,2.1624766,
+english-horn,band3.hz,pooled,8,8,141,8,1139,1139,1139,7.1914599,2.1624766,need independent sessions
+english-horn,band3.db,bricks,8,8,141,6,9.6,4.8,9.6,7.5320477,3.6492497,
+english-horn,band3.db,pooled,8,8,141,6,9.6,4.8,9.6,7.5320477,3.6492497,need independent sessions
+english-horn,band3.q,bricks,8,8,141,7,0.66,0.66,0.92,7.375776,0.35418002,weak sensitivity
+english-horn,band3.q,pooled,8,8,141,7,0.66,0.66,0.92,7.375776,0.35418002,weak sensitivity / need independent sessions / bricks failed
+english-horn,band4.hz,bricks,8,8,141,8,2754,471,4962,7.3773178,0.62828312,weak sensitivity / wide interval
+english-horn,band4.hz,pooled,8,8,141,8,2754,471,4962,7.3773178,0.62828312,weak sensitivity / wide interval / need independent sessions / bricks failed
+english-horn,band4.db,bricks,8,8,141,6,0,-4.8,4.8,7.5167512,2.0870409,
+english-horn,band4.db,pooled,8,8,141,6,0,-4.8,4.8,7.5167512,2.0870409,need independent sessions
+english-horn,band4.q,bricks,8,8,141,3,3,0.92,3,7.5494414,0.15527654,weak sensitivity / boundary / wide interval
+english-horn,band4.q,pooled,8,8,141,3,3,0.92,3,7.5494414,0.15527654,weak sensitivity / boundary / wide interval / need independent sessions / bricks failed
+english-horn,band5.hz,bricks,8,8,141,8,4962,3697,6661,7.3534136,3.2927563,
+english-horn,band5.hz,pooled,8,8,141,8,4962,3697,6661,7.3534136,3.2927563,need independent sessions
+english-horn,band5.db,bricks,8,8,141,3,-24,-24,-19.2,7.3600182,2.6038454,weak sensitivity / boundary
+english-horn,band5.db,pooled,8,8,141,3,-24,-24,-19.2,7.3600182,2.6038454,weak sensitivity / boundary / need independent sessions / bricks failed
+english-horn,band5.q,bricks,8,8,141,2,0.4,0.4,0.4,7.3882123,0.76420772,weak sensitivity / boundary
+english-horn,band5.q,pooled,8,8,141,2,0.4,0.4,0.4,7.3882123,0.76420772,weak sensitivity / boundary / need independent sessions / bricks failed
+bassoon,reed,tiny,33,33,33,17,20,20,100,6.441419,0.37919971,weak sensitivity / boundary / wide interval
+bassoon,reed,pooled,33,33,33,17,20,20,100,6.441419,0.37919971,weak sensitivity / boundary / wide interval / need independent sessions / tiny failed
+bassoon,throat,tiny,33,33,33,20,72,48,120,6.7264775,0.12941245,weak sensitivity / boundary / wide interval
+bassoon,throat,pooled,33,33,33,20,72,48,120,6.7264775,0.12941245,weak sensitivity / boundary / wide interval / need independent sessions / tiny failed

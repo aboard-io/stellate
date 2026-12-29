@@ -23,7 +23,7 @@
     "bear",
     "vsco"
    ],
-   "needed": "See wind_constants.csv for the remaining alto lattice, baritone bell, tuba loss and English horn settings. Find an open contrabassoon solo. Keep the round two test sealed."
+   "needed": "All 40 CD settings remain. Record independent solo sessions at pp, mf and ff across registers, especially contrabassoon and English horn. Include the lowest bell notes, repeated attacks and sustained tones. Keep the old test sealed."
   },
   {
    "id": "Player and gestures",
@@ -33,7 +33,7 @@
     "vcsl",
     "vsco"
    ],
-   "needed": "Missing an Iowa run cutter for fit_gestures.py and open phrases for spread.py. Remeasure soft and firm contours, within-note drift and repeated strokes. Replace the ZIP loader and hand-set spreads."
+   "needed": "Resolve the separate steel pan source or remeasure that spread. Philharmonia measurements are authorized. For wind cross-checks collect independent repeated strokes, long holds and slurred phrases."
   },
   {
    "id": "Spoken rules",
@@ -1472,36 +1472,30 @@
    "id": "gestures",
    "group": "Shared",
    "name": "Gesture onsets",
-   "learned": "Soft and firm profiles, eight points through 350 ms for violin, viola, cello, double bass, sax, oboe, horn, flute, clarinet and guitar. 2,399 training notes and 610 validation notes. Six early oboe points now use TinySOL. They precede the paired pressure ramp.",
+   "learned": "Soft and firm profiles, eight points through 350 ms for violin, viola, cello, double bass, sax, oboe, horn, flute, clarinet and guitar. 2,399 training notes and 610 validation notes. Eight double-reed points through 65 ms have zero depth at runtime. TinySOL supplies a median comparison only.",
    "tool": "tools/model_lab/fit_gestures.py",
    "output": [
     "src/stellate88/GestureFit.h",
     "src/stellate88/Performer.h"
    ],
    "sources": [
-    "phil",
-    "tiny"
+    "phil"
    ],
    "evidence": [
     "src/stellate88/GestureFit.h:1",
     "tools/model_lab/fit_gestures.py:12",
     "docs/PLAYER.md:149",
     "6e1fc5b62",
-    "tools/model_lab/wind_onsets.py:1"
+    "tools/model_lab/wind_onsets.py:1",
+    "src/stellate88/KindVoice.cpp:390"
    ],
-   "verdict": "own terms",
-   "replacements": [
-    "iowa",
-    "tiny",
-    "vcsl",
-    "vsco"
-   ]
+   "verdict": "own terms"
   },
   {
    "id": "touch",
    "group": "Shared",
    "name": "Player variation",
-   "learned": "Repeated attack and loudness spread, held drift and phrase variation across families. Includes phrase slurs and the tongue-to-tongue variation of brightness. Cornett excluded from the horn changes.",
+   "learned": "Repeated attack and loudness spread, held drift and phrase variation across families. Includes phrase slurs and the tongue-to-tongue variation of brightness. Cornett excluded from the horn changes. The remaining source question concerns steel pan. The wind settings are listed separately.",
    "tool": "tools/listen/spread.py, hand transfer",
    "output": [
     "src/stellate88/Touch.h",
@@ -3853,88 +3847,7 @@
    "id": "trumpet",
    "group": "Winds and bows",
    "name": "trumpet",
-   "learned": "2 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
-   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
-   "output": [
-    "tools/fit/fitted/BRASS.json",
-    "tools/fit/radiation.json",
-    "src/stellate88/FitTables.h",
-    "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp"
-   ],
-   "sources": [
-    "iowa",
-    "phil",
-    "bricks",
-    "tiny"
-   ],
-   "evidence": [
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
-    "tools/model_lab/wind_constants.csv:1",
-    "src/stellate88/Brass.cpp:54",
-    "08a561187"
-   ],
-   "verdict": "own terms"
-  },
-  {
-   "id": "trombone",
-   "group": "Winds and bows",
-   "name": "trombone",
-   "learned": "3 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
-   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
-   "output": [
-    "tools/fit/fitted/BRASS.json",
-    "tools/fit/radiation.json",
-    "src/stellate88/FitTables.h",
-    "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp"
-   ],
-   "sources": [
-    "iowa",
-    "tiny"
-   ],
-   "evidence": [
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
-    "tools/model_lab/wind_constants.csv:1",
-    "src/stellate88/Brass.cpp:54",
-    "08a561187"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "french-horn",
-   "group": "Winds and bows",
-   "name": "french-horn",
-   "learned": "4 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
-   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
-   "output": [
-    "tools/fit/fitted/BRASS.json",
-    "tools/fit/radiation.json",
-    "src/stellate88/FitTables.h",
-    "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp"
-   ],
-   "sources": [
-    "iowa",
-    "phil",
-    "tiny"
-   ],
-   "evidence": [
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
-    "tools/model_lab/wind_constants.csv:1",
-    "src/stellate88/Brass.cpp:54",
-    "08a561187"
-   ],
-   "verdict": "own terms"
-  },
-  {
-   "id": "tuba",
-   "group": "Winds and bows",
-   "name": "tuba",
-   "learned": "2 historical body or control values supported by open recordings. 1 unresolved, including 1 CD values.",
+   "learned": "2 CD settings remain open work. No values moved. Native factory controls match the old MODEL preset.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
@@ -3945,14 +3858,47 @@
    ],
    "sources": [
     "cd",
-    "iowa",
-    "phil",
-    "bricks",
-    "tiny"
+    "iowa"
    ],
    "evidence": [
+    "tools/model_lab/wind_round4.md:1",
+    "tools/model_lab/wind_constants.csv:1",
+    "src/stellate88/Brass.cpp:54",
+    "08a561187",
     "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "6e1fc5b62"
+   ],
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
+  },
+  {
+   "id": "trombone",
+   "group": "Winds and bows",
+   "name": "trombone",
+   "learned": "3 CD settings remain open work. No values moved.",
+   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
+   "output": [
+    "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
+    "src/stellate88/Brass.cpp"
+   ],
+   "sources": [
+    "cd",
+    "iowa"
+   ],
+   "evidence": [
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
     "08a561187"
@@ -3970,34 +3916,84 @@
    ]
   },
   {
-   "id": "soprano-sax",
+   "id": "french-horn",
    "group": "Winds and bows",
-   "name": "soprano sax",
-   "learned": "3 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
+   "name": "french-horn",
+   "learned": "4 CD settings remain open work. No values moved. Native factory controls match the old MODEL preset.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
-    "tools/fit/fitted/WIND.json",
+    "tools/fit/fitted/BRASS.json",
     "tools/fit/radiation.json",
     "src/stellate88/FitTables.h",
     "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp"
+    "src/stellate88/Brass.cpp"
    ],
    "sources": [
+    "cd",
     "iowa"
    ],
    "evidence": [
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
-    "src/stellate88/Reed.cpp:32",
-    "08a561187"
+    "src/stellate88/Brass.cpp:54",
+    "08a561187",
+    "docs/MODEL_KIT.md:104",
+    "6e1fc5b62"
    ],
-   "verdict": "clean"
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
   },
   {
-   "id": "alto-sax",
+   "id": "tuba",
    "group": "Winds and bows",
-   "name": "alto sax",
-   "learned": "2 historical body or control values supported by open recordings. 1 unresolved, including 1 CD values.",
+   "name": "tuba",
+   "learned": "3 CD settings remain open work. No values moved. Native factory controls match the old MODEL preset.",
+   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
+   "output": [
+    "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
+    "src/stellate88/Brass.cpp"
+   ],
+   "sources": [
+    "cd",
+    "iowa"
+   ],
+   "evidence": [
+    "tools/model_lab/wind_round4.md:1",
+    "tools/model_lab/wind_constants.csv:1",
+    "src/stellate88/Brass.cpp:54",
+    "08a561187",
+    "docs/MODEL_KIT.md:104",
+    "6e1fc5b62"
+   ],
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
+  },
+  {
+   "id": "soprano-sax",
+   "group": "Winds and bows",
+   "name": "soprano sax",
+   "learned": "3 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -4008,11 +4004,45 @@
    ],
    "sources": [
     "cd",
-    "iowa",
-    "tiny"
+    "iowa"
    ],
    "evidence": [
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
+    "tools/model_lab/wind_constants.csv:1",
+    "src/stellate88/Reed.cpp:32",
+    "08a561187"
+   ],
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
+  },
+  {
+   "id": "alto-sax",
+   "group": "Winds and bows",
+   "name": "alto sax",
+   "learned": "3 CD settings remain open work. No values moved.",
+   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
+   "output": [
+    "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
+    "src/stellate88/Reed.cpp"
+   ],
+   "sources": [
+    "cd",
+    "iowa"
+   ],
+   "evidence": [
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Reed.cpp:32",
     "08a561187"
@@ -4033,31 +4063,7 @@
    "id": "tenor-sax",
    "group": "Winds and bows",
    "name": "tenor sax",
-   "learned": "3 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
-   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
-   "output": [
-    "tools/fit/fitted/WIND.json",
-    "tools/fit/radiation.json",
-    "src/stellate88/FitTables.h",
-    "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp"
-   ],
-   "sources": [
-    "vcsl"
-   ],
-   "evidence": [
-    "tools/model_lab/wind_round3.md:1",
-    "tools/model_lab/wind_constants.csv:1",
-    "src/stellate88/Reed.cpp:32",
-    "08a561187"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "baritone-sax",
-   "group": "Winds and bows",
-   "name": "baritone sax",
-   "learned": "2 historical body or control values supported by open recordings. 1 unresolved, including 1 CD values.",
+   "learned": "3 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -4068,11 +4074,45 @@
    ],
    "sources": [
     "cd",
-    "mtg",
-    "bear"
+    "vcsl"
    ],
    "evidence": [
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
+    "tools/model_lab/wind_constants.csv:1",
+    "src/stellate88/Reed.cpp:32",
+    "08a561187"
+   ],
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
+  },
+  {
+   "id": "baritone-sax",
+   "group": "Winds and bows",
+   "name": "baritone sax",
+   "learned": "3 CD settings remain open work. No values moved.",
+   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
+   "output": [
+    "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
+    "src/stellate88/Reed.cpp"
+   ],
+   "sources": [
+    "cd",
+    "mtg"
+   ],
+   "evidence": [
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Reed.cpp:32",
     "08a561187"
@@ -4093,34 +4133,7 @@
    "id": "oboe",
    "group": "Winds and bows",
    "name": "oboe",
-   "learned": "4 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
-   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
-   "output": [
-    "tools/fit/fitted/WIND.json",
-    "tools/fit/radiation.json",
-    "src/stellate88/FitTables.h",
-    "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp"
-   ],
-   "sources": [
-    "iowa",
-    "bricks",
-    "tiny"
-   ],
-   "evidence": [
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
-    "tools/model_lab/wind_constants.csv:1",
-    "src/stellate88/Reed.cpp:45",
-    "08a561187"
-   ],
-   "verdict": "clean"
-  },
-  {
-   "id": "english-horn",
-   "group": "Winds and bows",
-   "name": "english-horn",
-   "learned": "13 historical body or control values supported by open recordings. Five values moved to measured limits. 29 unresolved, including 2 CD values.",
+   "learned": "4 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -4131,12 +4144,45 @@
    ],
    "sources": [
     "cd",
-    "phil",
-    "bricks"
+    "iowa"
    ],
    "evidence": [
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
+    "tools/model_lab/wind_constants.csv:1",
+    "src/stellate88/Reed.cpp:45",
+    "08a561187"
+   ],
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
+  },
+  {
+   "id": "english-horn",
+   "group": "Winds and bows",
+   "name": "english-horn",
+   "learned": "4 CD settings remain open work. No values moved. The 38 Philharmonia fit values remain under their own terms. One chorale session cannot confirm them.",
+   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
+   "output": [
+    "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
+    "src/stellate88/Reed.cpp"
+   ],
+   "sources": [
+    "cd",
+    "phil"
+   ],
+   "evidence": [
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Reed.cpp:45",
     "08a561187"
@@ -4157,7 +4203,7 @@
    "id": "bassoon",
    "group": "Winds and bows",
    "name": "bassoon",
-   "learned": "6 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
+   "learned": "4 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -4167,24 +4213,35 @@
     "src/stellate88/Reed.cpp"
    ],
    "sources": [
+    "cd",
     "iowa",
-    "phil",
-    "tiny"
+    "phil"
    ],
    "evidence": [
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Reed.cpp:45",
-    "08a561187"
+    "08a561187",
+    "docs/MODEL_KIT.md:104",
+    "6e1fc5b62"
    ],
-   "verdict": "own terms"
+   "verdict": "must be redone",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
   },
   {
    "id": "contrabassoon",
    "group": "Winds and bows",
    "name": "contrabassoon",
-   "learned": "0 historical body or control values supported by open recordings. 47 unresolved, including 4 CD values.",
+   "learned": "4 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -4198,11 +4255,12 @@
     "phil"
    ],
    "evidence": [
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Reed.cpp:45",
-    "08a561187"
+    "08a561187",
+    "docs/MODEL_KIT.md:104",
+    "6e1fc5b62"
    ],
    "verdict": "must be redone",
    "redo": [
@@ -5922,7 +5980,7 @@
    "id": "brass-section",
    "group": "Model",
    "name": "brass-section",
-   "learned": "Trumpet and trombone. 5 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
+   "learned": "Trumpet and trombone. 5 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
@@ -5932,27 +5990,36 @@
     "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "iowa",
-    "phil",
-    "bricks",
-    "tiny"
+    "cd",
+    "iowa"
    ],
    "evidence": [
     "docs/GM-MODELS.md:345",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
-    "08a561187"
+    "08a561187",
+    "docs/MODEL_KIT.md:104",
+    "6e1fc5b62"
    ],
-   "verdict": "own terms",
-   "via": "trumpet"
+   "verdict": "must be redone",
+   "via": "trumpet",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
   },
   {
    "id": "muted-trumpet",
    "group": "Model",
    "name": "muted-trumpet",
-   "learned": "Original trumpet and stemless mute. 2 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
+   "learned": "Trumpet with stemless mute. 2 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
@@ -5962,21 +6029,30 @@
     "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "iowa",
-    "phil",
-    "bricks",
-    "tiny"
+    "cd",
+    "iowa"
    ],
    "evidence": [
     "docs/GM-MODELS.md:345",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
-    "08a561187"
+    "08a561187",
+    "docs/MODEL_KIT.md:104",
+    "6e1fc5b62"
    ],
-   "verdict": "own terms",
-   "via": "trumpet"
+   "verdict": "must be redone",
+   "via": "trumpet",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
   },
   {
    "id": "fiddle",
@@ -6098,7 +6174,7 @@
    "id": "spl-alto-sax",
    "group": "SPL",
    "name": "alto-sax",
-   "learned": "2 historical body or control values supported by open recordings. 1 unresolved, including 1 CD values.",
+   "learned": "3 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -6109,12 +6185,11 @@
    ],
    "sources": [
     "cd",
-    "iowa",
-    "tiny"
+    "iowa"
    ],
    "evidence": [
     "ui/spl/instruments/alto-sax.spl:1",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Reed.cpp:32",
     "08a561187"
@@ -6206,7 +6281,7 @@
    "id": "spl-baritone-sax",
    "group": "SPL",
    "name": "baritone-sax",
-   "learned": "2 historical body or control values supported by open recordings. 1 unresolved, including 1 CD values.",
+   "learned": "3 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -6217,12 +6292,11 @@
    ],
    "sources": [
     "cd",
-    "mtg",
-    "bear"
+    "mtg"
    ],
    "evidence": [
     "ui/spl/instruments/baritone-sax.spl:1",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Reed.cpp:32",
     "08a561187"
@@ -6245,7 +6319,7 @@
    "id": "spl-bassoon",
    "group": "SPL",
    "name": "bassoon",
-   "learned": "6 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
+   "learned": "4 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -6255,21 +6329,32 @@
     "src/stellate88/Reed.cpp"
    ],
    "sources": [
+    "cd",
     "iowa",
-    "phil",
-    "tiny"
+    "phil"
    ],
    "evidence": [
     "ui/spl/instruments/bassoon.spl:1",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Reed.cpp:45",
-    "08a561187"
+    "08a561187",
+    "docs/MODEL_KIT.md:104",
+    "6e1fc5b62"
    ],
-   "verdict": "own terms",
+   "verdict": "must be redone",
    "via": "bassoon",
-   "instrument": "ui/spl/instruments/bassoon.spl"
+   "instrument": "ui/spl/instruments/bassoon.spl",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
   },
   {
    "id": "spl-blown-bottle",
@@ -6325,7 +6410,7 @@
    "id": "spl-brass-section",
    "group": "SPL",
    "name": "brass-section",
-   "learned": "Trumpet and trombone. 5 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
+   "learned": "Trumpet and trombone. 5 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
@@ -6335,23 +6420,32 @@
     "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "iowa",
-    "phil",
-    "bricks",
-    "tiny"
+    "cd",
+    "iowa"
    ],
    "evidence": [
     "ui/spl/instruments/brass-section.spl:1",
     "docs/GM-MODELS.md:345",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
-    "08a561187"
+    "08a561187",
+    "docs/MODEL_KIT.md:104",
+    "6e1fc5b62"
    ],
-   "verdict": "own terms",
+   "verdict": "must be redone",
    "via": "brass-section",
-   "instrument": "ui/spl/instruments/brass-section.spl"
+   "instrument": "ui/spl/instruments/brass-section.spl",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
   },
   {
    "id": "spl-celesta",
@@ -6674,7 +6768,7 @@
    "id": "spl-english-horn",
    "group": "SPL",
    "name": "english-horn",
-   "learned": "13 historical body or control values supported by open recordings. Five values moved to measured limits. 29 unresolved, including 2 CD values.",
+   "learned": "4 CD settings remain open work. No values moved. The 38 Philharmonia fit values remain under their own terms. One chorale session cannot confirm them.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -6685,13 +6779,11 @@
    ],
    "sources": [
     "cd",
-    "phil",
-    "bricks"
+    "phil"
    ],
    "evidence": [
     "ui/spl/instruments/english-horn.spl:1",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Reed.cpp:45",
     "08a561187"
@@ -6815,7 +6907,7 @@
    "id": "spl-french-horn",
    "group": "SPL",
    "name": "french-horn",
-   "learned": "4 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
+   "learned": "4 CD settings remain open work. No values moved. Native factory controls match the old MODEL preset.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
@@ -6825,21 +6917,31 @@
     "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "iowa",
-    "phil",
-    "tiny"
+    "cd",
+    "iowa"
    ],
    "evidence": [
     "ui/spl/instruments/french-horn.spl:1",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
-    "08a561187"
+    "08a561187",
+    "docs/MODEL_KIT.md:104",
+    "6e1fc5b62"
    ],
-   "verdict": "own terms",
+   "verdict": "must be redone",
    "via": "french-horn",
-   "instrument": "ui/spl/instruments/french-horn.spl"
+   "instrument": "ui/spl/instruments/french-horn.spl",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
   },
   {
    "id": "spl-fretless-bass",
@@ -7413,7 +7515,7 @@
    "id": "spl-muted-trumpet",
    "group": "SPL",
    "name": "muted-trumpet",
-   "learned": "Original trumpet and stemless mute. 2 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
+   "learned": "Trumpet with stemless mute. 2 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
@@ -7423,23 +7525,32 @@
     "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "iowa",
-    "phil",
-    "bricks",
-    "tiny"
+    "cd",
+    "iowa"
    ],
    "evidence": [
     "ui/spl/instruments/muted-trumpet.spl:1",
     "docs/GM-MODELS.md:345",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
-    "08a561187"
+    "08a561187",
+    "docs/MODEL_KIT.md:104",
+    "6e1fc5b62"
    ],
-   "verdict": "own terms",
+   "verdict": "must be redone",
    "via": "muted-trumpet",
-   "instrument": "ui/spl/instruments/muted-trumpet.spl"
+   "instrument": "ui/spl/instruments/muted-trumpet.spl",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
   },
   {
    "id": "spl-nylon-guitar",
@@ -7475,7 +7586,7 @@
    "id": "spl-oboe",
    "group": "SPL",
    "name": "oboe",
-   "learned": "4 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
+   "learned": "4 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -7485,21 +7596,29 @@
     "src/stellate88/Reed.cpp"
    ],
    "sources": [
-    "iowa",
-    "bricks",
-    "tiny"
+    "cd",
+    "iowa"
    ],
    "evidence": [
     "ui/spl/instruments/oboe.spl:1",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Reed.cpp:45",
     "08a561187"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
    "via": "oboe",
-   "instrument": "ui/spl/instruments/oboe.spl"
+   "instrument": "ui/spl/instruments/oboe.spl",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
   },
   {
    "id": "spl-ocarina",
@@ -8030,7 +8149,7 @@
    "id": "spl-soprano-sax",
    "group": "SPL",
    "name": "soprano-sax",
-   "learned": "3 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
+   "learned": "3 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -8040,18 +8159,29 @@
     "src/stellate88/Reed.cpp"
    ],
    "sources": [
+    "cd",
     "iowa"
    ],
    "evidence": [
     "ui/spl/instruments/soprano-sax.spl:1",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Reed.cpp:32",
     "08a561187"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
    "via": "soprano-sax",
-   "instrument": "ui/spl/instruments/soprano-sax.spl"
+   "instrument": "ui/spl/instruments/soprano-sax.spl",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
   },
   {
    "id": "spl-steel-guitar",
@@ -8137,7 +8267,7 @@
    "id": "spl-tenor-sax",
    "group": "SPL",
    "name": "tenor-sax",
-   "learned": "3 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
+   "learned": "3 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -8147,18 +8277,29 @@
     "src/stellate88/Reed.cpp"
    ],
    "sources": [
+    "cd",
     "vcsl"
    ],
    "evidence": [
     "ui/spl/instruments/tenor-sax.spl:1",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Reed.cpp:32",
     "08a561187"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
    "via": "tenor-sax",
-   "instrument": "ui/spl/instruments/tenor-sax.spl"
+   "instrument": "ui/spl/instruments/tenor-sax.spl",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
   },
   {
    "id": "spl-tine-piano",
@@ -8186,7 +8327,7 @@
    "id": "spl-trombone",
    "group": "SPL",
    "name": "trombone",
-   "learned": "3 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
+   "learned": "3 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
@@ -8196,20 +8337,29 @@
     "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "iowa",
-    "tiny"
+    "cd",
+    "iowa"
    ],
    "evidence": [
     "ui/spl/instruments/trombone.spl:1",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
     "08a561187"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
    "via": "trombone",
-   "instrument": "ui/spl/instruments/trombone.spl"
+   "instrument": "ui/spl/instruments/trombone.spl",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
   },
   {
    "id": "spl-tromborgan",
@@ -8231,38 +8381,7 @@
    "id": "spl-trumpet",
    "group": "SPL",
    "name": "trumpet",
-   "learned": "2 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
-   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
-   "output": [
-    "tools/fit/fitted/BRASS.json",
-    "tools/fit/radiation.json",
-    "src/stellate88/FitTables.h",
-    "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp"
-   ],
-   "sources": [
-    "iowa",
-    "phil",
-    "bricks",
-    "tiny"
-   ],
-   "evidence": [
-    "ui/spl/instruments/trumpet.spl:1",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
-    "tools/model_lab/wind_constants.csv:1",
-    "src/stellate88/Brass.cpp:54",
-    "08a561187"
-   ],
-   "verdict": "own terms",
-   "via": "trumpet",
-   "instrument": "ui/spl/instruments/trumpet.spl"
-  },
-  {
-   "id": "spl-tuba",
-   "group": "SPL",
-   "name": "tuba",
-   "learned": "2 historical body or control values supported by open recordings. 1 unresolved, including 1 CD values.",
+   "learned": "2 CD settings remain open work. No values moved. Native factory controls match the old MODEL preset.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
@@ -8273,18 +8392,56 @@
    ],
    "sources": [
     "cd",
-    "iowa",
-    "phil",
+    "iowa"
+   ],
+   "evidence": [
+    "ui/spl/instruments/trumpet.spl:1",
+    "tools/model_lab/wind_round4.md:1",
+    "tools/model_lab/wind_constants.csv:1",
+    "src/stellate88/Brass.cpp:54",
+    "08a561187",
+    "docs/MODEL_KIT.md:104",
+    "6e1fc5b62"
+   ],
+   "verdict": "must be redone",
+   "via": "trumpet",
+   "instrument": "ui/spl/instruments/trumpet.spl",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
     "bricks",
-    "tiny"
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
+  },
+  {
+   "id": "spl-tuba",
+   "group": "SPL",
+   "name": "tuba",
+   "learned": "3 CD settings remain open work. No values moved. Native factory controls match the old MODEL preset.",
+   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
+   "output": [
+    "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
+    "src/stellate88/Brass.cpp"
+   ],
+   "sources": [
+    "cd",
+    "iowa"
    ],
    "evidence": [
     "ui/spl/instruments/tuba.spl:1",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
-    "08a561187"
+    "08a561187",
+    "docs/MODEL_KIT.md:104",
+    "6e1fc5b62"
    ],
    "verdict": "must be redone",
    "redo": [
@@ -11552,67 +11709,7 @@
    "id": "gm-56",
    "group": "General MIDI",
    "name": "56 Trumpet",
-   "learned": "2 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
-   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
-   "output": [
-    "tools/fit/fitted/BRASS.json",
-    "tools/fit/radiation.json",
-    "src/stellate88/FitTables.h",
-    "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp"
-   ],
-   "sources": [
-    "iowa",
-    "phil",
-    "bricks",
-    "tiny"
-   ],
-   "evidence": [
-    "ui/os/doc/gm-table.js:72",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
-    "tools/model_lab/wind_constants.csv:1",
-    "src/stellate88/Brass.cpp:54",
-    "08a561187"
-   ],
-   "verdict": "own terms",
-   "via": "trumpet",
-   "preset": "Trumpet, model"
-  },
-  {
-   "id": "gm-57",
-   "group": "General MIDI",
-   "name": "57 Trombone",
-   "learned": "3 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
-   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
-   "output": [
-    "tools/fit/fitted/BRASS.json",
-    "tools/fit/radiation.json",
-    "src/stellate88/FitTables.h",
-    "src/stellate88/RadiationTables.h",
-    "src/stellate88/Brass.cpp"
-   ],
-   "sources": [
-    "iowa",
-    "tiny"
-   ],
-   "evidence": [
-    "ui/os/doc/gm-table.js:73",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
-    "tools/model_lab/wind_constants.csv:1",
-    "src/stellate88/Brass.cpp:54",
-    "08a561187"
-   ],
-   "verdict": "clean",
-   "via": "trombone",
-   "preset": "Trombone, model"
-  },
-  {
-   "id": "gm-58",
-   "group": "General MIDI",
-   "name": "58 Tuba",
-   "learned": "2 historical body or control values supported by open recordings. 1 unresolved, including 1 CD values.",
+   "learned": "2 CD settings remain open work. No values moved. Native factory controls match the old MODEL preset.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
@@ -11623,18 +11720,94 @@
    ],
    "sources": [
     "cd",
-    "iowa",
-    "phil",
-    "bricks",
-    "tiny"
+    "iowa"
    ],
    "evidence": [
-    "ui/os/doc/gm-table.js:74",
+    "ui/os/doc/gm-table.js:72",
+    "tools/model_lab/wind_round4.md:1",
+    "tools/model_lab/wind_constants.csv:1",
+    "src/stellate88/Brass.cpp:54",
+    "08a561187",
     "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "6e1fc5b62"
+   ],
+   "verdict": "must be redone",
+   "via": "trumpet",
+   "preset": "Trumpet, model",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
+  },
+  {
+   "id": "gm-57",
+   "group": "General MIDI",
+   "name": "57 Trombone",
+   "learned": "3 CD settings remain open work. No values moved.",
+   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
+   "output": [
+    "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
+    "src/stellate88/Brass.cpp"
+   ],
+   "sources": [
+    "cd",
+    "iowa"
+   ],
+   "evidence": [
+    "ui/os/doc/gm-table.js:73",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
     "08a561187"
+   ],
+   "verdict": "must be redone",
+   "via": "trombone",
+   "preset": "Trombone, model",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
+  },
+  {
+   "id": "gm-58",
+   "group": "General MIDI",
+   "name": "58 Tuba",
+   "learned": "3 CD settings remain open work. No values moved. Native factory controls match the old MODEL preset.",
+   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
+   "output": [
+    "tools/fit/fitted/BRASS.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
+    "src/stellate88/Brass.cpp"
+   ],
+   "sources": [
+    "cd",
+    "iowa"
+   ],
+   "evidence": [
+    "ui/os/doc/gm-table.js:74",
+    "tools/model_lab/wind_round4.md:1",
+    "tools/model_lab/wind_constants.csv:1",
+    "src/stellate88/Brass.cpp:54",
+    "08a561187",
+    "docs/MODEL_KIT.md:104",
+    "6e1fc5b62"
    ],
    "verdict": "must be redone",
    "redo": [
@@ -11654,7 +11827,7 @@
    "id": "gm-59",
    "group": "General MIDI",
    "name": "59 Muted Trumpet",
-   "learned": "Original trumpet and stemless mute. 2 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
+   "learned": "Trumpet with stemless mute. 2 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
@@ -11664,29 +11837,38 @@
     "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "iowa",
-    "phil",
-    "bricks",
-    "tiny"
+    "cd",
+    "iowa"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:75",
     "docs/GM-MODELS.md:345",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
-    "08a561187"
+    "08a561187",
+    "docs/MODEL_KIT.md:104",
+    "6e1fc5b62"
    ],
-   "verdict": "own terms",
+   "verdict": "must be redone",
    "via": "muted-trumpet",
-   "preset": "Muted trumpet, model"
+   "preset": "Muted trumpet, model",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
   },
   {
    "id": "gm-60",
    "group": "General MIDI",
    "name": "60 French Horn",
-   "learned": "4 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
+   "learned": "4 CD settings remain open work. No values moved. Native factory controls match the old MODEL preset.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
@@ -11696,27 +11878,37 @@
     "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "iowa",
-    "phil",
-    "tiny"
+    "cd",
+    "iowa"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:76",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
-    "08a561187"
+    "08a561187",
+    "docs/MODEL_KIT.md:104",
+    "6e1fc5b62"
    ],
-   "verdict": "own terms",
+   "verdict": "must be redone",
    "via": "french-horn",
-   "preset": "French horn, model"
+   "preset": "French horn, model",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
   },
   {
    "id": "gm-61",
    "group": "General MIDI",
    "name": "61 Brass Section",
-   "learned": "Trumpet and trombone. 5 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
+   "learned": "Trumpet and trombone. 5 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/BRASS.json",
@@ -11726,23 +11918,32 @@
     "src/stellate88/Brass.cpp"
    ],
    "sources": [
-    "iowa",
-    "phil",
-    "bricks",
-    "tiny"
+    "cd",
+    "iowa"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:77",
     "docs/GM-MODELS.md:345",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Brass.cpp:54",
-    "08a561187"
+    "08a561187",
+    "docs/MODEL_KIT.md:104",
+    "6e1fc5b62"
    ],
-   "verdict": "own terms",
+   "verdict": "must be redone",
    "via": "brass-section",
-   "preset": "Brass section, model"
+   "preset": "Brass section, model",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
   },
   {
    "id": "gm-62",
@@ -11780,34 +11981,7 @@
    "id": "gm-64",
    "group": "General MIDI",
    "name": "64 Soprano Sax",
-   "learned": "3 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
-   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
-   "output": [
-    "tools/fit/fitted/WIND.json",
-    "tools/fit/radiation.json",
-    "src/stellate88/FitTables.h",
-    "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp"
-   ],
-   "sources": [
-    "iowa"
-   ],
-   "evidence": [
-    "ui/os/doc/gm-table.js:80",
-    "tools/model_lab/wind_round3.md:1",
-    "tools/model_lab/wind_constants.csv:1",
-    "src/stellate88/Reed.cpp:32",
-    "08a561187"
-   ],
-   "verdict": "clean",
-   "via": "soprano-sax",
-   "preset": "Soprano sax, model"
-  },
-  {
-   "id": "gm-65",
-   "group": "General MIDI",
-   "name": "65 Alto Sax",
-   "learned": "2 historical body or control values supported by open recordings. 1 unresolved, including 1 CD values.",
+   "learned": "3 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -11818,12 +11992,49 @@
    ],
    "sources": [
     "cd",
+    "iowa"
+   ],
+   "evidence": [
+    "ui/os/doc/gm-table.js:80",
+    "tools/model_lab/wind_round4.md:1",
+    "tools/model_lab/wind_constants.csv:1",
+    "src/stellate88/Reed.cpp:32",
+    "08a561187"
+   ],
+   "verdict": "must be redone",
+   "via": "soprano-sax",
+   "preset": "Soprano sax, model",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
     "iowa",
-    "tiny"
+    "vcsl",
+    "bear"
+   ]
+  },
+  {
+   "id": "gm-65",
+   "group": "General MIDI",
+   "name": "65 Alto Sax",
+   "learned": "3 CD settings remain open work. No values moved.",
+   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
+   "output": [
+    "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
+    "src/stellate88/Reed.cpp"
+   ],
+   "sources": [
+    "cd",
+    "iowa"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:81",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Reed.cpp:32",
     "08a561187"
@@ -11846,34 +12057,7 @@
    "id": "gm-66",
    "group": "General MIDI",
    "name": "66 Tenor Sax",
-   "learned": "3 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
-   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
-   "output": [
-    "tools/fit/fitted/WIND.json",
-    "tools/fit/radiation.json",
-    "src/stellate88/FitTables.h",
-    "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp"
-   ],
-   "sources": [
-    "vcsl"
-   ],
-   "evidence": [
-    "ui/os/doc/gm-table.js:82",
-    "tools/model_lab/wind_round3.md:1",
-    "tools/model_lab/wind_constants.csv:1",
-    "src/stellate88/Reed.cpp:32",
-    "08a561187"
-   ],
-   "verdict": "clean",
-   "via": "tenor-sax",
-   "preset": "Tenor sax, model"
-  },
-  {
-   "id": "gm-67",
-   "group": "General MIDI",
-   "name": "67 Baritone Sax",
-   "learned": "2 historical body or control values supported by open recordings. 1 unresolved, including 1 CD values.",
+   "learned": "3 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -11884,12 +12068,49 @@
    ],
    "sources": [
     "cd",
-    "mtg",
+    "vcsl"
+   ],
+   "evidence": [
+    "ui/os/doc/gm-table.js:82",
+    "tools/model_lab/wind_round4.md:1",
+    "tools/model_lab/wind_constants.csv:1",
+    "src/stellate88/Reed.cpp:32",
+    "08a561187"
+   ],
+   "verdict": "must be redone",
+   "via": "tenor-sax",
+   "preset": "Tenor sax, model",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
     "bear"
+   ]
+  },
+  {
+   "id": "gm-67",
+   "group": "General MIDI",
+   "name": "67 Baritone Sax",
+   "learned": "3 CD settings remain open work. No values moved.",
+   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
+   "output": [
+    "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
+    "src/stellate88/Reed.cpp"
+   ],
+   "sources": [
+    "cd",
+    "mtg"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:83",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Reed.cpp:32",
     "08a561187"
@@ -11912,37 +12133,7 @@
    "id": "gm-68",
    "group": "General MIDI",
    "name": "68 Oboe",
-   "learned": "4 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
-   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
-   "output": [
-    "tools/fit/fitted/WIND.json",
-    "tools/fit/radiation.json",
-    "src/stellate88/FitTables.h",
-    "src/stellate88/RadiationTables.h",
-    "src/stellate88/Reed.cpp"
-   ],
-   "sources": [
-    "iowa",
-    "bricks",
-    "tiny"
-   ],
-   "evidence": [
-    "ui/os/doc/gm-table.js:84",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
-    "tools/model_lab/wind_constants.csv:1",
-    "src/stellate88/Reed.cpp:45",
-    "08a561187"
-   ],
-   "verdict": "clean",
-   "via": "oboe",
-   "preset": "Oboe, model"
-  },
-  {
-   "id": "gm-69",
-   "group": "General MIDI",
-   "name": "69 English Horn",
-   "learned": "13 historical body or control values supported by open recordings. Five values moved to measured limits. 29 unresolved, including 2 CD values.",
+   "learned": "4 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -11953,13 +12144,49 @@
    ],
    "sources": [
     "cd",
-    "phil",
-    "bricks"
+    "iowa"
+   ],
+   "evidence": [
+    "ui/os/doc/gm-table.js:84",
+    "tools/model_lab/wind_round4.md:1",
+    "tools/model_lab/wind_constants.csv:1",
+    "src/stellate88/Reed.cpp:45",
+    "08a561187"
+   ],
+   "verdict": "must be redone",
+   "via": "oboe",
+   "preset": "Oboe, model",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
+  },
+  {
+   "id": "gm-69",
+   "group": "General MIDI",
+   "name": "69 English Horn",
+   "learned": "4 CD settings remain open work. No values moved. The 38 Philharmonia fit values remain under their own terms. One chorale session cannot confirm them.",
+   "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
+   "output": [
+    "tools/fit/fitted/WIND.json",
+    "tools/fit/radiation.json",
+    "src/stellate88/FitTables.h",
+    "src/stellate88/RadiationTables.h",
+    "src/stellate88/Reed.cpp"
+   ],
+   "sources": [
+    "cd",
+    "phil"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:85",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Reed.cpp:45",
     "08a561187"
@@ -11982,7 +12209,7 @@
    "id": "gm-70",
    "group": "General MIDI",
    "name": "70 Bassoon",
-   "learned": "6 historical body or control values supported by open recordings. Unchanged sound. Shared player inputs tracked separately.",
+   "learned": "4 CD settings remain open work. No values moved.",
    "tool": "tools/model_lab/wind_origin.py, tonefit.py and manual calibration",
    "output": [
     "tools/fit/fitted/WIND.json",
@@ -11992,21 +12219,32 @@
     "src/stellate88/Reed.cpp"
    ],
    "sources": [
+    "cd",
     "iowa",
-    "phil",
-    "tiny"
+    "phil"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:86",
-    "docs/MODEL_KIT.md:104",
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
     "tools/model_lab/wind_constants.csv:1",
     "src/stellate88/Reed.cpp:45",
-    "08a561187"
+    "08a561187",
+    "docs/MODEL_KIT.md:104",
+    "6e1fc5b62"
    ],
-   "verdict": "own terms",
+   "verdict": "must be redone",
    "via": "bassoon",
-   "preset": "Bassoon, model"
+   "preset": "Bassoon, model",
+   "redo": [
+    "Reeds and brass"
+   ],
+   "replacements": [
+    "tiny",
+    "bricks",
+    "iowa",
+    "vcsl",
+    "bear"
+   ]
   },
   {
    "id": "gm-71",
@@ -13219,10 +13457,10 @@
   },
   {
    "id": "wind-provenance",
-   "name": "Wind provenance and same-stroke comparison",
+   "name": "Wind evidence and same-stroke comparison",
    "group": "Evaluation",
    "tool": "tools/model_lab/wind_origin.py",
-   "learned": "One parameter at a time against fit and choice recordings. Archived coefficients retained where evidence or sound checks failed.",
+   "learned": "Pooled spectral fits and TinySOL median intervals on fit and choice data. No new support. All 14 models retain trunk sound.",
    "sources": [
     "tiny",
     "bricks",
@@ -13235,17 +13473,44 @@
     "tools/model_lab/wind_estimates.csv",
     "tools/model_lab/wind_secondary.csv",
     "tools/model_lab/wind_onsets.csv",
-    "tools/model_lab/wind_edges.csv",
-    "tools/model_lab/wind_combined.csv",
     "tools/model_lab/wind_repeats.csv",
     "tools/model_lab/wind_final.csv",
     "tools/model_lab/wind_pairs.csv"
    ],
    "evidence": [
-    "tools/model_lab/wind_round3.md:1",
+    "tools/model_lab/wind_round4.md:1",
+    "tools/model_lab/wind_evidence.py:1",
     "tools/model_lab/wind_strokes.py:1"
    ],
    "verdict": "clean"
+  },
+  {
+   "id": "wind-player",
+   "group": "Shared",
+   "name": "Wind and brass player variation",
+   "learned": "Hand scaling informed by Philharmonia and other recordings, including held drift, attack, release and brass vibrato. No independent per-scalar fit claimed.",
+   "tool": "tools/listen/spread.py, hand transfer",
+   "output": [
+    "src/stellate88/Touch.h",
+    "src/stellate88/KindVoice.cpp",
+    "src/stellate88/Brass.cpp"
+   ],
+   "sources": [
+    "phil",
+    "iowa",
+    "vcsl",
+    "tiny",
+    "vsco"
+   ],
+   "evidence": [
+    "docs/PLAYER.md:57",
+    "src/stellate88/Touch.h:144",
+    "src/stellate88/Touch.h:181",
+    "src/stellate88/KindVoice.cpp:183",
+    "src/stellate88/Brass.cpp:797",
+    "tools/model_lab/wind_constants.csv:1"
+   ],
+   "verdict": "own terms"
   }
  ]
 }

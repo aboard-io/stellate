@@ -22,7 +22,7 @@ def listen():
                 (3,94,130,12),(7,107,171,21),(12,116,238,25),(10,87,101,12),
                 (7,82,155,18),(0,63,304,184)]
         jobs = [[n,[[MID[n]+d,v,a,b] for d,v,a,b in line]]]
-        pair = [render(e,jobs,"factory") for e in ('before','engine')]
+        pair = [render(e,jobs,"factory") for e in ('../ui','engine')]
         rms = lambda x: np.sqrt(np.mean(x.astype(float)**2))
         levels = [rms(x) for x in pair]
         assert min(levels)>0

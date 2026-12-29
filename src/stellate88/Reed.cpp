@@ -219,7 +219,7 @@ void control(Mem m, const Ctl& c, bool first) {
     if (wasHeld && !S.held && S.asked) S.wait = 0; // (a key let go before its fingers have moved: they move now, not some time after it)
     // ---- the horn's size and the note's fingering
     if (S.paired) {
-        static constexpr double lpHz[7] = { 4200.0, 2340.0, 1100.0, 1250.0, 7000.0, 5500.0, 5200.0 };
+        static constexpr double lpHz[7] = { 4200.0, 2600.0, 1100.0, 1250.0, 7000.0, 5500.0, 5200.0 };
         S.outLpK = float(1.0 - s88m::exp(-2.0 * PI * lpHz[mi] / sr));
     } else {
         S.outLpK = 1.0f;

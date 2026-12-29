@@ -26,5 +26,20 @@ def extract():
             out.writerow([FAMILIES[n],'soft' if v==48 else 'firm',path,*row])
 
 
+def medians(rows):
+    """Percentile interval for the median, resampling pitches with their dynamics."""
+    pitches = {}
+    for row in rows:
+        pitch = row['file'].split('-ord-')[1].split('-')[0]
+        pitches.setdefault(pitch,[]).append([float(row[str(t)]) for t in TIMES])
+    keys = list(pitches.values())
+    rng = np.random.default_rng(88)
+    draws = rng.integers(len(keys),size=(4000,len(keys)))
+    boot = [np.median(np.concatenate([keys[i] for i in ix]),axis=0) for ix in draws]
+    lo,hi = np.quantile(boot,[.025,.975],axis=0)
+    center = np.median(np.concatenate(keys),axis=0)
+    return zip(TIMES,center,lo,hi)
+
+
 if __name__=='__main__':
     extract()

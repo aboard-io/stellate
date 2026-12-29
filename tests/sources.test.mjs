@@ -21,3 +21,18 @@ assert.deepEqual(scan(flag.tool, reader, [flag]), []);
 assert.ok(scan('tools/train.py', reader, [{ ...flag, tool: 'tools/train.py' }]).length);
 assert.ok(scan('tools/fit/train.py', "heard.library_index('oud')", []).length);
 assert.ok(scan('tools/fit/guess.mjs', "learn([...kept('judge')])", data.uses).length);
+
+const winds = new Set(['soprano-sax', 'alto-sax', 'tenor-sax', 'baritone-sax', 'oboe',
+  'english-horn', 'bassoon', 'contrabassoon', 'trumpet', 'trombone', 'french-horn',
+  'tuba', 'brass-section', 'muted-trumpet']);
+for (const row of data.uses.filter(r => winds.has(r.id) || winds.has(r.via))) {
+  assert.ok(row.sources.includes('cd'), row.id);
+  assert.equal(row.verdict, 'must be redone', row.id);
+  assert.equal(row.sources.includes('phil'), ['english-horn', 'bassoon', 'contrabassoon']
+    .includes(winds.has(row.id) ? row.id : row.via), row.id);
+}
+for (const id of ['gestures', 'wind-player']) {
+  const row = data.uses.find(r => r.id === id);
+  assert.equal(row.verdict, 'own terms');
+  assert.ok(row.sources.includes('phil'));
+}

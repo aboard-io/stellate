@@ -56,6 +56,10 @@ The optional [plug-in build](../../CMakeLists.txt) fetches JUCE 9.0.6. The plug-
 
 | Component | Author | License | What it does |
 | --- | --- | --- | --- |
+| [TinySOL](https://zenodo.org/records/3685367) | Ircam, Carmine-Emanuele Cella, Daniele Ghisi, Vincent Lostanlen, Fabien Lévy, Joshua Fineberg, Yan Maresz | CC BY 4.0 | We measured ordinary notes for spectra and attack envelopes. |
+| [ChoraleBricks](https://zenodo.org/records/20849469) | Stefan Balke, Axel Berndt, Meinard Müller | CC BY 4.0 | We used solo stems and alignments for wind spectra and timing. |
+| [MTG Solo Saxophones](https://github.com/sfzinstruments/MTG.SoloSax) | MTG | CC BY 4.0 | We measured saxophone spectra from the recordings prepared by kinwie. |
+| [Orchestral sound samples](https://philharmonia.co.uk/resources/sound-samples/) | Philharmonia Orchestra | Own terms — open to measure, not to redistribute | We measured instrument controls, tone, onsets and player variation. |
 | [Tonal (@tonaljs/interval)](https://github.com/tonaljs/tonal) | Dani Gómez | MIT | Generates musical interval tables for the scripting language. |
 | [TypeScript](https://www.typescriptlang.org/) | Microsoft Corporation | Apache-2.0 | Type-checks scripts and extracts API declarations for the handbook. |
 | [Rolldown](https://rolldown.rs/) | Rolldown Team | MIT | Parses, minifies, and bundles JavaScript for the web build. |

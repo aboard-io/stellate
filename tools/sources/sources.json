@@ -1836,13 +1836,13 @@
     "year": "unknown",
     "page": "https://philharmonia.co.uk/resources/sound-samples/",
     "doi": "unknown",
-    "license": "Own terms: use as you wish, also commercially; the samples may not be passed on as samples or as a sampler instrument",
+    "license": "Own terms — open to measure, not to redistribute",
     "licenseAt": "Philharmonia Sound Samples terms linked by docs/MODEL_KIT.md:76. Local summary only.",
     "verdict": "own terms",
     "folders": [
       "../../Library/Caches/Stellate/Philharmonia"
     ],
-    "note": "Allowed by the owner, 29 December 2026. We measure them; no recording is passed on.",
+    "note": "Owner approval, 29 December 2026. Commercial use allowed. Do not pass on recordings as samples or in a sampler instrument.",
     "bytes": 262179775,
     "files": 20,
     "terms_read": true

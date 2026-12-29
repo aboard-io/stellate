@@ -25,7 +25,8 @@ function makeSandbox() {
     fs.copyFileSync(path.join(ROOT, f), path.join(dir, f));
   }
   linkChildren(path.join(ROOT, 'third_party'), path.join(dir, 'third_party'));
-  linkChildren(path.join(ROOT, 'ui'), path.join(dir, 'ui'), new Set(['docs', 'vendor', 'licenses.txt']));
+  linkChildren(path.join(ROOT, 'ui'), path.join(dir, 'ui'), new Set(['docs', 'vendor', 'licenses.txt', 'CREDITS.txt']));
+  fs.copyFileSync(path.join(ROOT, 'ui/CREDITS.txt'), path.join(dir, 'ui/CREDITS.txt'));
   fs.copyFileSync(path.join(ROOT, 'ui/licenses.txt'), path.join(dir, 'ui/licenses.txt'));
   linkChildren(path.join(ROOT, 'ui/docs'), path.join(dir, 'ui/docs'), new Set(['credits.md']));
   fs.copyFileSync(path.join(ROOT, 'ui/docs/credits.md'), path.join(dir, 'ui/docs/credits.md'));
@@ -94,6 +95,12 @@ test('a stale manual chapter, licenses.txt, or handbook block makes --check fail
     assert.equal(res.ok, false);
     assert.ok(res.errors.some(e => e.includes('ui/licenses.txt')), res.errors.join('\n'));
     fs.writeFileSync(lic, origLic);
+
+    const sounds = path.join(dir, 'ui/CREDITS.txt');
+    const notices = fs.readFileSync(sounds, 'utf8');
+    fs.writeFileSync(sounds, notices.replace('ChoraleBricks', 'Missing attribution'));
+    assert.ok(checkCredits(dir).errors.some(e => e.includes('ui/CREDITS.txt')));
+    fs.writeFileSync(sounds, notices);
 
     const handbook = path.join(dir, 'docs/handbook/credits.md');
     fs.writeFileSync(handbook, fs.readFileSync(handbook, 'utf8').replace('PocketFFT', 'StaleFFT'));
