@@ -123,8 +123,14 @@ function visits(u, v, n) {
 const VARIANT = 1 << 16; // (the id of a variant's note: which SUB and variant above this, its place there below)
 /** the notes of some music that start on its steps a to b. Without a die those that play by chance are all there, their chance with them
  * @param {Song} s @param {number} t @param {Music} src @param {number} a @param {number} b @param {When} [when] @returns {Heard[]} */
-function heard(s, t, src, a, b, { plays = 0, die } = {}) {
-  const { len } = src, subs = src.subs || [], own = drums(s, t) && src.padSteps || [], drum = drums(s, t), spb = spbOf(s.tracks[t]), /** @type {Heard[]} */ out = [];
+function heard(s, t, src, a, b, when) {
+  return reader(s,t,src,when)(a,b);
+}
+// A score can ask for many different bars of the same section. Prepare
+// its rectangles and rule graph once, then visit only the requested passes.
+/** @param {Song} s @param {number} t @param {Music} src @param {When} [when] */
+function reader(s, t, src, { plays = 0, die } = {}) {
+  const { len } = src, subs = src.subs || [], own = drums(s, t) && src.padSteps || [], drum = drums(s, t), spb = spbOf(s.tracks[t]);
   const hand = new Map((src.hand || []).filter(h => h.notes).map(h => [h.at, h.notes]));
   /** @typedef {{ q: any, id: number, u: number }} One */
   /** @type {One[]} */ const mine = [];
@@ -132,39 +138,42 @@ function heard(s, t, src, a, b, { plays = 0, die } = {}) {
   /** @type {One[][][]} */ const vars = subs.map((u, k) => u.vars.map((/** @type {any} */ v, /** @type {number} */ i) => (i === (u.sel || 0) ? mine.filter(z => z.u === k)
     : v.notes.map((/** @type {any} */ q, /** @type {number} */ j) => ({ q: { ...q, s: q.s + u.s, n: q.n + u.lo }, id: VARIANT * (1 + k * 16 + i) + j, u: k })).filter((/** @type {One} */ z) => E.subInside(u, z.q)))));
   const chosen = die ? subs.map((u, k) => (TYPES.of(u).id === 'LINKS' ? u.vars.map((/** @type {any} */ v, /** @type {number} */ i) => rules(vars[k][i], v.groups)) : null)) : [];
-  for (let n = Math.floor(a / len); n * len < b; ++n) {
-    const now = subs.map(u => E.variantAt(u, n)), other = subs.map((u, k) => now[k] !== (u.sel || 0));
-    /** @type {Map<number, boolean>} */ const ruled = new Map();
-    if (die) subs.forEach((u, k) => {
-      const v = now[k], R = chosen[k]?.[v];
-      if (!R) return;
-      const who = die[1] * 977 + die[2] * 131072 + (k * 16 + v) * 64, pass = (/** @type {number} */ q, /** @type {boolean[]} */ was) => choose(R, die[0], who, q, die[3] + q * len, visits(u, v, q), was);
-      /** @type {boolean[]} */ let was = [];
-      if (R.back) { // (the last 16 times it played, from silence)
-        /** @type {number[]} */ const l = [];
-        for (let q = n - 1; l.length < 16 && q >= (n < 0 ? n - 256 : 0); --q) if (E.variantAt(u, q) === v) l.unshift(q);
-        for (const q of l) was = pass(q, was);
-      }
-      pass(n, was).forEach((on, i) => ruled.set(R.notes[i].id, on));
-    });
-    let ni = mine.length; // (the dice go by a note's place in the list: the pattern's own first, then those of the variants)
-    const add = (/** @type {One} */ z, /** @type {number} */ i) => {
-      const { q, id, u } = z, each = own[q.n] || len, sometimes = q.c >= 1 && q.c <= 3; // (a pad with a length of its own goes round by itself)
-      if (q.s >= each) return;
-      for (let x = n * len + mod(q.s - n * len, each); x < (n + 1) * len; x += each) {
-        if (x < a || x >= b || hand.has(x)) continue;
-        if (sometimes && !ruled.has(id) && mod(Math.floor(x / each), q.c + 1)) continue; // (every second, third or fourth time round)
-        const at = die ? die[3] + x : 0, luck = die && !ruled.has(id) && q.p < 100;
-        const quiet = ruled.has(id) ? !ruled.get(id) : !!luck && Math.fround(dice(die[0], die[1] * 977 + die[2], Math.floor(at / spb) * 64 + mod(at, spb), i) * 100) >= q.p;
-        out.push({ x, q: sometimes || die && q.p < 100 ? { ...q, c: sometimes ? 0 : q.c, ...die ? { p: 100 } : {} } : q, u, n, id, quiet });
-      }
-    };
-    mine.forEach((z, i) => { if (z.u < 0 || !other[z.u]) add(z, i); });
-    subs.forEach((u, k) => { if (other[k]) for (const z of vars[k][now[k]]) add(z, ni++); });
-    subs.forEach((u, k) => { if (TYPES.of(u).own) for (const q of TYPES.of(u).notes(s, drum, u, plays + n, s.tracks[t])) add({ q, id: -1, u: k }, 0); });
-  }
-  for (const [x, l] of hand) if (x >= a && x < b) for (const q of l) out.push({ x, q, u: -1, n: Math.floor(x / len), id: -1, quiet: false });
-  return out;
+  return (/** @type {number} */ a, /** @type {number} */ b) => {
+    /** @type {Heard[]} */ const out = [];
+    for (let n = Math.floor(a / len); n * len < b; ++n) {
+      const now = subs.map(u => E.variantAt(u, n)), other = subs.map((u, k) => now[k] !== (u.sel || 0));
+      /** @type {Map<number, boolean>} */ const ruled = new Map();
+      if (die) subs.forEach((u, k) => {
+        const v = now[k], R = chosen[k]?.[v];
+        if (!R) return;
+        const who = die[1] * 977 + die[2] * 131072 + (k * 16 + v) * 64, pass = (/** @type {number} */ q, /** @type {boolean[]} */ was) => choose(R, die[0], who, q, die[3] + q * len, visits(u, v, q), was);
+        /** @type {boolean[]} */ let was = [];
+        if (R.back) { // (the last 16 times it played, from silence)
+          /** @type {number[]} */ const l = [];
+          for (let q = n - 1; l.length < 16 && q >= (n < 0 ? n - 256 : 0); --q) if (E.variantAt(u, q) === v) l.unshift(q);
+          for (const q of l) was = pass(q, was);
+        }
+        pass(n, was).forEach((on, i) => ruled.set(R.notes[i].id, on));
+      });
+      let ni = mine.length; // (the dice go by a note's place in the list: the pattern's own first, then those of the variants)
+      const add = (/** @type {One} */ z, /** @type {number} */ i) => {
+        const { q, id, u } = z, each = own[q.n] || len, sometimes = q.c >= 1 && q.c <= 3; // (a pad with a length of its own goes round by itself)
+        if (q.s >= each) return;
+        for (let x = n * len + mod(q.s - n * len, each); x < (n + 1) * len; x += each) {
+          if (x < a || x >= b || hand.has(x)) continue;
+          if (sometimes && !ruled.has(id) && mod(Math.floor(x / each), q.c + 1)) continue; // (every second, third or fourth time round)
+          const at = die ? die[3] + x : 0, luck = die && !ruled.has(id) && q.p < 100;
+          const quiet = ruled.has(id) ? !ruled.get(id) : !!luck && Math.fround(dice(die[0], die[1] * 977 + die[2], Math.floor(at / spb) * 64 + mod(at, spb), i) * 100) >= q.p;
+          out.push({ x, q: sometimes || die && q.p < 100 ? { ...q, c: sometimes ? 0 : q.c, ...die ? { p: 100 } : {} } : q, u, n, id, quiet });
+        }
+      };
+      mine.forEach((z, i) => { if (z.u < 0 || !other[z.u]) add(z, i); });
+      subs.forEach((u, k) => { if (other[k]) for (const z of vars[k][now[k]]) add(z, ni++); });
+      subs.forEach((u, k) => { if (TYPES.of(u).own) for (const q of TYPES.of(u).notes(s, drum, u, plays + n, s.tracks[t])) add({ q, id: -1, u: k }, 0); });
+    }
+    for (const [x, l] of hand) if (l && x >= a && x < b) for (const q of l) out.push({ x, q, u: -1, n: Math.floor(x / len), id: -1, quiet: false });
+    return out;
+  };
 }
 /** a note sounds across this step of the music @param {Song} s @param {number} t @param {Music} src @param {When} when @param {number} x */
 function across(s, t, src, when, x) {
@@ -383,6 +392,6 @@ function read(s, t, was, here, now, rows) {
 /** a lane with a value for each step of its pattern @param {any} l @param {number[]} vals */
 const unlaned = (l, vals) => ({ dst: l.dst, vals, play: 'LOOP', on: l.on ?? 1, ...l.shape ? { shape: l.shape } : {}, ...l.intensity != null ? { intensity: l.intensity } : {} });
 
-root.S88CellMusic = { heard, across, read, music, sameMusic, alike, plain, period, chancy, choosy, lives, lanesOf, unlaned, laneKey, padsOf, bare, cut, spbOf, mod };
+root.S88CellMusic = { heard, reader, across, read, music, sameMusic, alike, plain, period, chancy, choosy, lives, lanesOf, unlaned, laneKey, padsOf, bare, cut, spbOf, mod };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88CellMusic;
 })(typeof window !== 'undefined' ? window : globalThis);

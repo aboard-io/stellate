@@ -144,16 +144,17 @@ X.findKey = parts => {
 };
 
 // ======================================================================= a score as a song
-/** a part's notes in order, none twice, none struck while the same key still sounds */
-function tidy(/** @type {any} */ p, /** @type {any} */ told) {
+/** Order and shorten overlapping keys. Only an import folds doubled notes
+ * and reports them. An export retains each attack the engine plays. */
+function tidy(/** @type {any} */ p, /** @type {any} */ told=null) {
   const out = /** @type {any[]} */ ([]), last = new Map();
   for (const x of p.notes.slice().sort((/** @type {any} */ a, /** @type {any} */ b) => a.t - b.t || a.n - b.n || b.d - a.d)) {
     // Two pattern keys can snap to one unison. Keep their identities
     // distinct on the page so both remain editable.
     const k = x.n + ':' + (x.voice || 1) + ':' + (x.key ?? x.n);
     const h = last.get(k);
-    if (h && Math.abs(h.t - x.t) < 0.002) { h.d = Math.max(h.d, x.d); h.v = Math.max(h.v, x.v); if (!h.w && x.w) h.w = x.w; told.doubled++; continue; }
-    if (h && h.t + h.d > x.t) h.d = x.t - h.t;
+    if (told && h && Math.abs(h.t - x.t) < 0.002) { h.d = Math.max(h.d, x.d); h.v = Math.max(h.v, x.v); if (!h.w && x.w) h.w = x.w; told.doubled++; continue; }
+    if (h && x.t > h.t && h.t + h.d > x.t) h.d = x.t - h.t;
     const y = { ...x }; out.push(y); last.set(k, y);
   }
   return out;
@@ -716,16 +717,16 @@ X.timeline = (song,heard=undefined,grown=root.S88SubTypes?.bySection(song)) => {
     const p=r.sc?.pats[t]??-1, pat=tr.patterns?.[p], div=DIVS[tr.div??1]||1;
     if (!pat) return;
     L.attacks(tr,pat,div,r.a,Math.max(a,r.a),Math.min(b,r.b),made,
-      (n,step,i)=>put(n,step,i,p,div));
+      (n,step,i)=>put(n,step,i,p,div),song);
   }
   // Generated notes sound alongside the stored keys but have no editable index.
   function strikes(t,k,a,b,put) {
-    const made=grown?.[t]?.[k];
+    const made=grown?.[t]?.[k], tr=song.tracks[t], r=sections[k];
+    if (!r.sc || !tr.patterns?.[r.sc.pats[t]]) return;
+    if (spans && L.follows(tr))
+      return L.play(song,tr,t,r,Math.max(a,r.a),Math.min(b,r.b),made,spans,put);
     attacks(t,k,a,b,made,(n,step,i,p,div)=>{
-      L.strikes(n,step,div,(at,j)=>{
-        const pitch=spans ? H.sounds(song,song.tracks[t],spans,step,at,n.n,made) : n.n;
-        put(n,step,i,at,j,pitch);
-      });
+      L.strikes(n,step,div,(at,j)=>put(n,step,i,at,j,n.n));
     });
   }
   function hits(t,w) {
@@ -1136,7 +1137,7 @@ X.fromSong = (song, o = {}) => {
     const sound = song.tracks[tr.playsInto] || tr;
     const D = DIVS[tr.div ?? 1] || 1, program = X.programOf(sound), drums = program === 128, keys = tr.mode === 3 ? X.drumKeys(tr) : null, notes = /** @type {any[]} */ ([]), moves = /** @type {Record<string, number[][]>} */ ({});
     const emitBarSlice = (/** @type {any} */ sec, /** @type {number} */ k, /** @type {number} */ secAt, /** @type {number} */ sliceFrom, /** @type {number} */ sliceTo, /** @type {number} */ outOffset, /** @type {number} */ barIdx) => {
-      const long = barsIn(sec) * 16, sc = (song.scenes || []).find((/** @type {any} */ x) => x.id === sec.scene), pi = sc && sc.pats ? sc.pats[t] : -1, p = pi != null && pi >= 0 ? (tr.patterns || [])[pi] : null, quiet = sc && sc.padMute && sc.padMute[t] || 0;
+      const long = barsIn(sec) * 16, sc = secRanges[k].sc, pi = sc && sc.pats ? sc.pats[t] : -1, p = pi != null && pi >= 0 ? (tr.patterns || [])[pi] : null, quiet = sc && sc.padMute && sc.padMute[t] || 0;
       if (p) {
         const steps = Math.round(long / D), first = tr.clock === 'FREE' ? Math.round(secAt / D) : 0;
         timeline.strikes(t,k,sliceFrom,sliceTo,(x,anchor,noteIdx,s,q,pitch)=>{
@@ -1182,7 +1183,7 @@ X.fromSong = (song, o = {}) => {
 
     for (const k of Object.keys(moves)) { const l = moves[k].sort((a, b) => a[0] - b[0]).filter((x, i, a) => !i || x[1] !== a[i - 1][1]); if (l.length) moves[k] = l; else delete moves[k]; }
     const own = sound.tuning && !drums ? Tune.moved(song, sound) : null; // (an instrument tuned by itself may stand elsewhere than the song)
-    const tidied = tidy({ notes }, { doubled: 0 });
+    const tidied = tidy({ notes });
     if (preserveRepeats) penned(tidied, tr, docBars, Math.max(1, D) / 4, pen, o.ink?.[t], sourceBars);
     for (const n of tidied) {
       const raw = tr.patterns[n.patternIdx]?.notes[n.noteIdx];

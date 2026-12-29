@@ -1198,14 +1198,15 @@ C.defs('notation', [
       const map=timeline(c.s), from=map.bar(b0).start;
       const span=map.bar(b1+1).start-from;
       const dstBar0=mode==='inplace'?b0:b1+1;
-      const dstSongA=map.bar(dstBar0).start, newSelNotes=[];
+      const dstSongA=map.bar(dstBar0).start, newSelNotes=[], spellings=[];
       let dstBar1=dstBar0+1;
       for (const t of trks) {
         const src=range(c.s,t,b0,b1).map(({bar,n,step,div})=>{
           const b=map.bar(bar), s=b.start+step-b.at-from;
           const {id,lines,ink,o,...nt}=n;
-          const pitch=a.heard?sounding(c.s,t,step,n):n.n;
-          return {...nt,n:pitch,s,l:n.l*div,offset:o||0,sourcePitch:pitch};
+          const sourceSound=n.sp || a.heard ? sounding(c.s,t,step,n) : n.n;
+          const pitch=a.heard?sourceSound:n.n;
+          return {...nt,n:pitch,s,l:n.l*div,offset:o||0,sourcePitch:pitch,sourceSound};
         });
         const varied=a.kind==='repeat'?{notes:src,span}:PV.apply(src,{
           ...a,from:0,span,beat,mode:a.invertMode,
@@ -1230,11 +1231,12 @@ C.defs('notation', [
               const key=loc.p+'/'+r2(loc.localStep);
               if (seen.has(key)) continue;
               seen.add(key);
-              const {_t,_l,offset,o,sourcePitch,...fields}=nt;
+              const {_t,_l,offset,o,sourcePitch,sourceSound,...fields}=nt;
               const s=Math.floor(loc.localStep+1e-6);
               const fine=(loc.localStep-s+(o||0)/100*f)*100+(offset||0);
               const x=M.note({...fields,s,o:clamp(r2(fine),-100,100),
                 l:clamp(nt.l*f,.01,256)});
+              const dest=point+(s-loc.localStep)/f;
               if (a.heard) {
                 // PhraseVary retains a chromatic alteration in a scale move.
                 // On the staff count the next actual steps of the key.
@@ -1242,10 +1244,11 @@ C.defs('notation', [
                   const by=a.kind==='sequence'?a.steps??a.by??1:a.by??2;
                   x.n=lock().bySteps(c.s,tr,sourcePitch,by,'degree',true);
                 }
-                const key=storePitch(d.s,t,point+(s-loc.localStep)/f,x,x.n,sourcePitch);
+                const key=storePitch(d.s,t,dest,x,x.n,sourcePitch);
                 if (key==null) return false;
                 x.n=key;
               }
+              if (x.sp) spellings.push({t,p:loc.p,i:loc.pat.notes.length,dest,sourceSound});
               if (point===points[0]) newSelNotes.push({t,p:loc.p,i:loc.pat.notes.length,
                 s:x.s,n:x.n,bar:w,vc:x.vc||1});
               d.add(E.addNotes(d.s,t,loc.p,[x]));
@@ -1253,6 +1256,14 @@ C.defs('notation', [
           }
         }
         dstBar1=Math.max(dstBar1,w);
+      }
+      // A later voice in the strum can change the pitch of an earlier
+      // one. Check the completed phrase, keeping octave-only spellings.
+      const phrase=d.s;
+      for (const {t,p,i,dest,sourceSound} of spellings) {
+        const tr=phrase.tracks[t], x=tr.patterns[p].notes[i];
+        if ((sounding(phrase,t,dest,x)-sourceSound)%M.perOctave(phrase,tr))
+          d.add(E.setNote(d.s,t,p,i,{sp:undefined}));
       }
       const dstSongB=map.bar(dstBar1).start;
 

@@ -38,37 +38,45 @@ const by = new Map(LIST.map(x => [x.id, x]));
 const of = (/** @type {any} */ u) => by.get((u && u.type) || 'NOTES') || LIST[0];
 /** the SUB's fields for the schema @param {any} b its builders */
 const fields = b => Object.assign({ type: b.oneOf(LIST.map(x => x.id), 'NOTES') }, ...LIST.filter(x => x.field).map(x => ({ [x.field]: x.schema(b) })));
-/** a pattern with a SUB that makes its own notes, as section sec plays it: the notes of each time round, n of them at most;
- * null for any other pattern (for the timeline's clips and the MIDI as written) */
-function grown(/** @type {any} */ s, /** @type {number} */ t, /** @type {any} */ pat, /** @type {number} */ sec, n = 64) {
-  const own = ((pat && pat.subs) || []).filter((/** @type {any} */ u) => of(u).own); if (!own.length) return null;
-  const tr=s.tracks[t], x=s.sections[sec], before=root.S88Edits.playsBefore(s,t,sec);
-  const size=Math.max(1,pat.len||16)*root.S88._internal.DIV_STEPS[tr.div??1];
-  const start=tr.clock==='FREE' ? root.S88Edits.sectionStart(s,sec)*16 : 0;
-  const first=Math.floor(start/size+1e-9), end=start+(x.bars||4)*(x.repeat||1)*16;
-  const rounds=Math.min(n,Math.ceil(end/size-1e-9)-first);
-  // Readers index by pattern pass. A FREE clock can enter the section
-  // partway through a pass, with a generation already in progress.
-  const turns=[];
-  for (let pass=first;pass<first+rounds;pass++)
-    turns[pass%rounds]=pat.notes.concat(...own.map((/** @type {Sub} */ u)=>of(u).notes(s,tr.mode===3,u,before+pass,tr)));
-  return turns;
-}
-// A worker has no SUB generators. Give it the same turns the page reads,
-// only for tracks with generators. Stored keys come first on each turn.
+// The worker needs just the initial pass and dice for each section.
+// Variants count from the local pass. LIFE counts earlier visits too,
+// then pictureAt and the automaton apply every, end and the run length.
 const generations=new WeakMap();
 function bySection(/** @type {Song} */ s) {
   if (generations.has(s)) return generations.get(s);
+  const scenes=new Map((s.scenes||[]).map(sc=>[sc.id,sc]));
   const rows=s.tracks.map((tr,t)=>{
-    if (!tr.patterns?.some(p=>p.subs?.some(u=>of(u).own))) return null;
-    return s.sections.map(({scene},k)=>{
-      const sc=s.scenes.find(q=>q.id===scene);
-      return sc ? grown(s,t,tr.patterns[sc.pats[t]],k) : null;
+    if (!tr.patterns?.some(p=>p.subs?.length)) return null;
+    const div=root.S88._internal.DIV_STEPS[tr.div??1], before=new Map();
+    let start=0;
+    return s.sections.map(({scene,bars,repeat})=>{
+      const p=scenes.get(scene)?.pats[t]??-1, pat=tr.patterns[p];
+      const at=tr.clock==='FREE'?0:start, steps=Math.round(bars*(repeat||1)*16/div);
+      start+=steps;
+      if (!pat?.subs?.length) return null;
+      const plays=before.get(p)||0;
+      if (tr.clock!=='FREE') before.set(p,plays+Math.ceil(steps/pat.len));
+      return {plays,die:[s.seed??1,t,p,at]};
     });
   });
   const result=rows.some(Boolean)?rows:null;
   generations.set(s,result);
   return result;
+}
+// Arrangement exporters ask for one pass at a time, including a partial FREE pass.
+function grown(/** @type {Song} */ s, /** @type {number} */ t, /** @type {any} */ pat, /** @type {number} */ sec) {
+  const when=bySection(s)?.[t]?.[sec];
+  if (!when) return null;
+  const tr=s.tracks[t], x=s.sections[sec], size=pat.len*root.S88._internal.DIV_STEPS[tr.div??1];
+  const start=tr.clock==='FREE'?root.S88Edits.sectionStart(s,sec)*16:0;
+  const music=/** @type {typeof S88CellMusic} */ (root.S88CellMusic || require('./cell-music.js'));
+  const read=music.reader(s,t,pat,when);
+  const at=(/** @type {number} */ pass)=>read(pass*pat.len,(pass+1)*pat.len)
+    .filter(h=>!h.quiet).map(h=>h.q);
+  return {...when,at,forEach(/** @type {(notes:Note[],i:number)=>void} */ visit) {
+    const first=Math.floor(start/size+1e-9), end=(start+x.bars*(x.repeat||1)*16)/size;
+    for (let pass=first;pass<end-1e-9;pass++) visit(at(pass),pass-first);
+  }};
 }
 root.S88SubTypes = { LIST, ids: LIST.map(x => x.id), get: (/** @type {string} */ id) => by.get(id), of, fields, grown, bySection };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88SubTypes;

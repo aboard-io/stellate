@@ -246,7 +246,7 @@ function toXml(song, opts = {}) {
         }
       };
       for (const [n, b] of rounds(tr, s0 * 16 / D, len, secSteps / D)) {
-        const batch = (grown && grown[n % grown.length]) || p.notes || [];
+        const batch = grown?.at(n) || p.notes || [];
         for (const x of batch) if (x.s < len && b + x.s >= 0 && b + x.s < secSteps / D) pushNote(x, b + x.s);
       }
       if (notes.length) clips.push({ at: aBar * beatsPerBar, len: (bBar - aBar) * beatsPerBar, notes, name: (sc && sc.name) || p.name || ('Clip ' + (k + 1)) });

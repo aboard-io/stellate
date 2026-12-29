@@ -8,6 +8,7 @@ const { S88Score:S, S88ExportPage:P, S88MidiFile:MF, S88MusicXml:MX }=window;
 async function files(s,opts={}) {
   const job=structuredClone(await P.plan(s,{mix:false,musicxml:'written',mxl:true,...opts}));
   assert.ifError(job.error);
+  if (job.musicxml==='played') e.call('stop');
   const out=job.musicxml==='played' ? (await X.render(e,job)).notes : X.noteFiles(job).files;
   return {job,pages:await Promise.all(out.map(f=>f.name.endsWith('.mid') ? MF.read(f.bytes) : MX.open(f.bytes,f.name)))};
 }
@@ -77,4 +78,76 @@ test('a signature inside a varying repeat resets on return',async()=>{
     assert.deepEqual(page.meters.map(x=>[x.t,x.num]),[[0,4],[4,3],[7,4],[11,3]]);
     assert.deepEqual(page.keys.map(x=>[x.t,x.fifths]),[[0,0],[4,2],[7,0],[11,2]]);
   }
+});
+
+test('a FILL key voices the chord even when it stays silent',()=>pitches(song({
+  bars:1,chords:[inv],notes:[note(60),note(64),note(67,0,{c:4})]
+})));
+for (const musicxml of ['written','played']) test(musicxml+' clarinet unisons in XML and MXL',async()=>{
+  const s=song({bars:1,chords:[I],track:{follow:'CHORD TONES'},notes:[note(60),note(62)],
+    score:{transpose:{t0:{diatonic:-1,chromatic:-2}}}});
+  const want=played(s).map(x=>x[2]), {pages}=await files(s,{musicxml});
+  assert.deepEqual(want,[60,60]);
+  assert.equal(pages.length,2);
+  for (const p of pages) assert.deepEqual(p.parts[0].notes.map(x=>x.n),want);
+});
+test('voices accepts unisons without grid metadata',()=>{
+  const n={a:0,b:6,n:60};
+  assert.equal(MX.voices([n,{...n}],{})[0][0].notes.length,2);
+});
+for(const type of ['LIFE','NOTES']) test(type+' across pass 64 in a repeat',async()=>{
+  const s=life({bars:16,repeat:2,len:4},undefined,{seed:3,fill:40});
+  const pat=s.tracks[0].patterns[0], u=pat.subs[0];
+  u.len=4;
+  if (type==='NOTES') {
+    pat.notes=[note(60)];
+    u.type=type;
+    u.vars.push({rep:2,notes:[note(7)]});
+  }
+  const want=played(s);
+  const job=structuredClone(await P.plan(s,{mix:false,midi:'written'}));
+  const got=unfolded(S.fromSong(s,{grown:job.grown,preserveRepeats:true}));
+  assert.deepEqual(got,want);
+  const read=MF.read(X.noteFiles(job).files[0].bytes);
+  assert.deepEqual(read.parts[0].notes.map(n=>n.n),want.map(x=>x[2]));
+});
+test('turned notes share their bar and section lookups',()=>{
+  const s=song({bars:1,chords:[inv],notes:Array.from({length:64},(_,i)=>note(48+i%4*4,i>>2,{l:1}))});
+  const want=played(s), pat=s.tracks[0].patterns[0];
+  let scans=0;
+  pat.notes=new Proxy(pat.notes,{get(a,k){if(k==='0') scans++;return a[k];}});
+  assert.deepEqual(unfolded(S.fromSong(s)),want);
+  assert.ok(scans<10,scans+' passes over one pattern');
+});
+test('the last chord still sounds just short of a wrap',()=>pitches(song({
+  bars:6,chords:[V,{...I,beats:4+1e-12}]
+})));
+test('the strum boundary is measured in float steps within the engine bar',()=>pitches(song({
+  bars:1,chords:[inv],notes:[note(60,4),note(64,4,{o:20}),note(67,4,{o:45})]
+})));
+test('a played triplet strum at the short end of a 7/8 measure is rounded once',async()=>{
+  const s=song({chords:[I],bars:5,meter:{num:7,den:8},track:{div:3},len:60,
+    notes:[note(48,51),note(55,51),note(60,52),note(64,52,{o:22}),note(67,52,{o:44})]});
+  const actual=played(s), {pages}=await files(s,{musicxml:'played',rate:48000,tail:0});
+  for (const page of pages) for (const [t,,n] of actual) {
+    const x=page.parts[0].notes.find(q=>q.n===n);
+    assert.ok(Math.abs(x.t*400-t)<=50,[n,t,x.t*400].join('/'));
+  }
+});
+test('clarinet unisons survive a crowded staff with numbered voices',async()=>{
+  const s=song({bars:1,chords:[I],track:{follow:'CHORD TONES'},
+    notes:[note(60),note(62,0,{vc:2}),note(64,0,{l:4}),note(67,0,{l:6}),note(72,0,{l:8})],
+    score:{transpose:{t0:{diatonic:-1,chromatic:-2}}}});
+  const want=played(s).map(x=>x[2]), {pages}=await files(s);
+  for (const p of pages) assert.deepEqual(p.parts[0].notes.map(x=>x.n).sort(),want);
+});
+test('two attacks on the same stored clarinet key remain two notes',()=>pitches(song({
+  bars:1,chords:[I],notes:[note(60),note(60)],score:{transpose:{t0:{diatonic:-1,chromatic:-2}}}
+})));
+test('a late range follows LIFE through the end of its own run',()=>{
+  const s=life({bars:130,len:4,track:{div:2}},undefined,{end:'NEW',seed:3,fill:40,most:1});
+  s.tracks[0].patterns[0].subs[0].len=4;
+  const want=played(s), from=127*16;
+  const late=unfolded(S.fromSong(s,{from}));
+  assert.deepEqual(late,want.filter(([at])=>at>=from*100).map(([at,t,n])=>[at-from*100,t,n]));
 });

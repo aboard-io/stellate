@@ -8,12 +8,11 @@ const of=(s,sc)=>s.progs?.find(p=>p.id===sc?.prog)||s.progs?.[0];
 const home=p=>p?.home||p?.chords[0];
 const beats=c=>c.beats||4;
 const length=p=>p?.chords.reduce((a,c)=>a+beats(c),0)||0;
-// Snap arithmetic noise at triplet boundaries without rounding other durations.
-const clean=n=>Math.abs(n*3-Math.round(n*3))<1e-9 ? Math.round(n*3)/3 : n;
 const same=(a,b)=>O.equal({...a,beats:0},{...b,beats:0});
 
+// Song3 uses the exact sum for fmod. Even a tiny change can delay a wrap.
 const matches=(p,base,chords)=>same(home(p),base) && p?.chords.length===chords.length &&
-  chords.every((c,i)=>Math.abs(beats(c)-beats(p.chords[i]))<1e-9 && same(c,p.chords[i]));
+  chords.every((c,i)=>beats(c)===beats(p.chords[i]) && same(c,p.chords[i]));
 
 // A pedal's span counts symbols, so carry the sounding pedal through
 // both halves of a split, including across the new end of the cycle.
@@ -21,7 +20,6 @@ function slice(p,at,size=length(p)) {
   const period=length(p);
   if (!period) return [];
   at%=period;
-  if (period-at<1e-8 || at<1e-8) at=0;
   if (!at && size===period) return p.chords;
   const list=p.chords.slice();
   for (let i=0;i<list.length;i++) {
@@ -30,18 +28,22 @@ function slice(p,at,size=length(p)) {
     for (let j=i;j<Math.min(list.length,i+pedal.span);j++)
       if (j===i || !p.chords[j].pedal) list[j]={...list[j],pedal:{...pedal,span:1}};
   }
-  let i=0;
-  while (at>=beats(list[i])-1e-8) {
-    at=Math.max(0,at-beats(list[i]));
-    i=(i+1)%list.length;
-  }
+  let i=0, start=0;
+  while (i+1<list.length && at>=start+beats(list[i])-1e-9)
+    start+=beats(list[i++]);
+  // In a rotation, split only the chord at the cut. Compute its two
+  // halves from that chord, without subtracting a whole cycle of floats.
+  const whole=size===period, first=i;
+  const tail=at<=start ? beats(list[i]) : start+beats(list[i])-at;
   const out=[];
-  while (size>1e-8 && out.length<=512) {
-    const c=list[i], n=clean(Math.min(size,beats(c)-at)), last=out.at(-1);
-    if (last && same(c,last) && clean(last.beats+n)<=256) last.beats=clean(last.beats+n);
+  for (let j=0;out.length<=512 && (whole?j<=list.length:size>1e-8);j++) {
+    const c=list[i], last=out.at(-1);
+    const rest=j===0 ? tail : whole && j===list.length ? beats(list[first])-tail : beats(c);
+    const n=whole ? rest : Math.min(size,rest);
+    if (!n) break;
+    if (last && same(c,last) && last.beats+n<=256) last.beats+=n;
     else out.push({...c,beats:n});
     size-=n;
-    at=0;
     i=(i+1)%list.length;
   }
   return out;

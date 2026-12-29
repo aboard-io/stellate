@@ -753,6 +753,9 @@ function toGrid(/** @type {any[]} */ notes, /** @type {number[]} */ starts, /** 
   for (const x of notes) { const a = x.t * DIV, b = Math.min(end, (x.t + x.d) * DIV); on[beatOf(a)].push(a); off[beatOf(b)].push(b); }
   const err = (/** @type {number[]} */ l, /** @type {number} */ s, /** @type {number} */ g) => l.reduce((m, q) => Math.max(m, Math.abs((q - s) / g - Math.round((q - s) / g)) * g), 0);
   const grid = beats.slice(0, -1).map((s, i) => { const whole = beats[i + 1] - s === DIV, list = whole ? [6, 8, 4, 3, 2] : [6, 3]; if (!on[i].length && !off[i].length) return 6; for (const l of [on[i].concat(off[i]), on[i]]) if (l.length) { const g = list.find(q => err(l, s, q) < 0.3); if (g) return g; } if (!on[i].length) return 3;
+    // The short final beat cannot take triplets. Use thirty-seconds
+    // when a strum doesn't fit sixteenths, avoiding a second coarse snap.
+    if (!whole) return 3;
     let best = 6, cost = Infinity; for (const g of list) { const c = on[i].reduce((a, q) => a + Math.abs((q - s) / g - Math.round((q - s) / g)) * g, 0) / on[i].length + ({ 6: 0, 8: 0.5, 4: 0.7, 3: 0.6, 2: 1.2 })[/** @type {6} */ (g)]; if (c < cost) { best = g; cost = c; } } return best; });
   const snap = (/** @type {number} */ q) => { const i = beatOf(q), s = beats[i], g = grid[i]; return Math.min(beats[i + 1], s + Math.round((q - s) / g) * g); };
   const out = /** @type {any[]} */ (notes.map(x => { let a = snap(x.t * DIV); if (a >= end) a = end - 3; const i = beatOf(a), least = grid[i]; let b = snap(Math.min(end, (x.t + x.d) * DIV)); if (b < a + least) b = Math.min(beats[i + 1], a + least); if (Math.abs(a - x.t * DIV) > 0.3) ++told.moved; return { a, b, orig:x, n: x.n, v: x.v, w: x.w, how: x.how || 0, ...(x.vc != null || x.voice != null ? { vc: clamp(x.vc || x.voice || 1, 1, 4) } : {}), ...(x.fi ? { fi: x.fi } : {}), ...(x.dy ? { dy: x.dy } : {}), ...(x.over ? { over: true } : {}), ...(x.on ? { on: true } : {}) }; }).filter(x => x.b > x.a));
@@ -760,17 +763,16 @@ function toGrid(/** @type {any[]} */ notes, /** @type {number[]} */ starts, /** 
 }
 /** chords into voices, none of which sounds two things at once: four to a staff */
 function voices(/** @type {any[]} */ notes, /** @type {any} */ told) {
-  // Distinct stored keys can land on a unison after following a chord.
-  const sameKey = (x,y) => x.n===y.n && (x.orig.key??x.n)===(y.orig.key??y.n);
+  // Each attack is a voice, even when following or quantising makes a unison.
   const chords = new Map();
   for (const x of notes) {
     const id = x.a + '/' + x.b + (x.vc > 1 ? '/' + x.vc : '');
     if (!chords.has(id)) chords.set(id, { a:x.a, b:x.b, notes:[] });
     const c=chords.get(id);
-    if (!c.notes.some(y=>sameKey(x,y))) c.notes.push(x);
+    c.notes.push(x);
   }
   const list = [...chords.values()].sort((a, b) => a.a - b.a || b.b - a.b), out = /** @type {any[][]} */ ([]);
-  for (const c of list) { let v = out.find(l => l[l.length - 1].b <= c.a); if (!v) { if (out.length < 4) out.push(v = []); else { v = out.reduce((m, l) => { const p = l[l.length - 1], q = m[m.length - 1]; return p.a < c.a && (q.a >= c.a || p.b < q.b) ? l : m; }); const p = v[v.length - 1]; if (p.a >= c.a) { for (const x of c.notes) if (!p.notes.some(y=>sameKey(x,y))) p.notes.push(x); told.held += c.notes.length; continue; } p.b = c.a; told.held += p.notes.length; } } v.push(c); }
+  for (const c of list) { let v = out.find(l => l[l.length - 1].b <= c.a); if (!v) { if (out.length < 4) out.push(v = []); else { v = out.reduce((m, l) => { const p = l[l.length - 1], q = m[m.length - 1]; return p.a < c.a && (q.a >= c.a || p.b < q.b) ? l : m; }); const p = v[v.length - 1]; if (p.a >= c.a) { p.notes.push(...c.notes); told.held += c.notes.length; continue; } p.b = c.a; told.held += p.notes.length; } } v.push(c); }
   return out.length ? out : [[]];
 }
 
@@ -917,7 +919,7 @@ X.write = sc => {
         for (let vi = 0; vi < 4; ++vi) {
           if (!byVc[vi].length) { if (!vi) packed.push([]); continue; }
           const sub = voices(byVc[vi], told);
-          for (const sl of sub) if (packed.length < 4) packed.push(sl);
+          packed.push(...sub);
         }
         vList = packed.length ? packed : [[]];
       } else {

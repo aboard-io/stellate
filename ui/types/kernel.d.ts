@@ -54,7 +54,8 @@ interface S88SubLifeApi {
 }
 /** ui/os/doc/sub-types.js: the types of SUB, one entry each (its header says what an entry has) */
 interface SubTypeDef { id: SubTypeId; name: string; tip: string; own?: boolean; dock?: string; over?: string; field?: 'life'; schema?(b: any): any; enter?(x: any): Op[]; leave?(x: any): Op[]; notes?(s: any, drum: boolean, u: any, plays: number, tr?: Track): any[] }
-interface S88SubTypesApi { LIST: SubTypeDef[]; ids: SubTypeId[]; get(id: string): SubTypeDef | undefined; of(u: any): any; fields(b: any): { [k: string]: any }; bySection(s: Song): ((Note[][] | null)[] | null)[] | null; grown(s: any, t: number, pat: any, sec: number, n?: number): Note[][] | null }
+interface SubPass { plays: number; die: number[] }
+interface S88SubTypesApi { LIST: SubTypeDef[]; ids: SubTypeId[]; get(id: string): SubTypeDef | undefined; of(u: any): any; fields(b: any): { [k: string]: any }; bySection(s: Song): ((SubPass | null)[] | null)[] | null; grown(s: any, t: number, pat: any, sec: number): { at(pass: number): Note[]; forEach(visit: (notes: Note[], i: number) => void): void } | null }
 type SubTypeId = 'NOTES' | 'LINKS' | 'LIFE';
 interface Sub { type?: SubTypeId; life?: SubLifeData; panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
 interface Pattern {
@@ -459,6 +460,10 @@ declare var S88Piece: S88PieceApi;
 /** the command-graph package as a plain script (tools/atlas-vendor.mjs) */
 declare var S88CommandGraph: any;
 /** ui/os/doc/cells.js: the clips of a track where they are on the bars */
+declare var S88CellMusic: {
+  reader(s: Song, t: number, src: ClipMusic, when: SubPass): (from: number, to: number) => { q: Note; quiet: boolean; id: number; x: number }[];
+  [key: string]: any;
+};
 declare var S88Cells: any;
 /** ui/os/doc/clips.js: the arithmetic of audio clips, from clips to clips */
 declare var S88Recordings: { list: any[], of(id: number): any, named(name: string): any };

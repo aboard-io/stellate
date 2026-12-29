@@ -18,8 +18,8 @@ test('cutting back to an implicit home reuses the original at capacity',async()=
   assert.equal(scene(M.song.sections[2]).prog,'p');
   assert.deepEqual(played(M.song),was);
 });
-test('thirds stay on the same three phases through eleven splits',async()=>{
-  const chords=[{...I,beats:4-1/3},{...IV,beats:4+1/3},V];
+for (const f of [1/3,5/6,2/7]) test('three phases through eleven splits at '+f,async()=>{
+  const chords=[{...I,beats:4-f},{...IV,beats:4+f},V];
   const s=song({bars:12,chords,notes:[0,4,8,12].map(i=>note(60,i))});
   delete s.progs[0].home;
   Doc.load(s);
@@ -81,4 +81,31 @@ test('a scene using the default progression also comes back at capacity',async()
   for (const k of [0,1]) assert(await C.exec('section.split',{k,at:1}));
   assert.equal(M.song.sections[2].scene,'a');
   assert.deepEqual(played(M.song),before);
+});
+
+test('an almost identical progression can wrap on a different chord',async()=>{
+  const s=song({bars:6});
+  s.progs.push({...s.progs[0],id:'near',chords:[V,{...I,beats:4+5e-10}]});
+  Doc.load(s);
+  const was=played(M.song);
+  assert(await C.exec('section.split',{k:0,at:1}));
+  assert.deepEqual(played(M.song),was);
+});
+for (const kind of ['transpose','sequence','harmonize','invert']) test(kind+' respells the changed pitch class',async()=>{
+  Doc.load(song({bars:1,notes:[note(61,0,{sp:1}),note(63,4,{sp:1})]}));
+  assert(await C.exec('notation.vary',{kind,semitones:-1,by:2,mode:'inplace',tracks:[0],fromBar:0,toBar:0,heard:true}));
+  const notes=window.S88Score.fromSong(M.song).parts[0].notes;
+  assert.deepEqual(notes.map(x=>x.n),played(M.song).map(x=>x[2]));
+  const changed=notes.filter(x=>x.n%12!==(x.t?3:1));
+  assert.ok(changed.length);
+  for (const x of changed) assert.equal(x.sp,undefined);
+});
+test('a varied strum is spelt after all its voices are present',async()=>{
+  Doc.load(song({bars:2,chords:[I,{...I,inv:1}],notes:[note(60),note(64,0,{sp:-1}),note(67)]}));
+  assert(await C.exec('notation.vary',{kind:'repeat',mode:'after',tracks:[0],fromBar:0,toBar:0}));
+  const notes=window.S88Score.fromSong(M.song).parts[0].notes;
+  assert.deepEqual(notes.map(x=>x.n),played(M.song).map(x=>x[2]));
+  assert.equal(notes[1].sp,-1);
+  assert.equal(notes[4].n,67);
+  assert.equal(notes[4].sp,undefined);
 });
