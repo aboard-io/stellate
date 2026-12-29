@@ -774,6 +774,13 @@ The sort's (src/qsort.h):
     SOFTWARE.
 
 
+The older voice (ui/cards/vox-ml.bin) is a network's weights learned from the speakers "bdl", "slt", "rms", "clb" and "jmk" of
+the CMU ARCTIC databases, under the notice in section 15, THE SINGERS.
+
+THE LEARNED INSTRUMENTS (ui/cards/ddsp-*.bin and player-*.bin): small networks trained on sound made from samples that Paul Ford
+owns, on the General MIDI samples of FluidR3 (Frank Wen, MIT) and, for the voices, on VocalSet (section 8, CC BY 4.0). They hold
+weights only, and no recording (tools/playernet_train).
+
 15. The scores (ui/spl/scores, listed in ui/spl/scores/index.json)
 ------------------------------------------------------------------
 The music is in the public domain. Each edition was put into notation by the people named in its script and in the

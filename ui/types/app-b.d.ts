@@ -165,7 +165,7 @@ type BandOrStub = Partial<BandApi> & Pick<BandApi, 'genres' | 'genre' | 'build' 
 /** a genre as COMPOSE lists it: the composer's row over ui/genres.json's (genres.js) */
 interface GenreRow {
   study?: boolean; hands?: boolean; related?: string; references?: string[]; title?: string; author?: string; instrument?: string; listen?: string; returnCue?: string;
-  score?: string; tags?: string[]; meter?: string; practice?: string; tuning?: Tuning;
+  tags?: string[]; meter?: string; practice?: string; tuning?: Tuning;
   tradition?: string; subj?: string; scale?: string; /** in the list, the name of the scale its melodies use; in a genre read whole, its tunes' parameters */ melody?: string | BandGenre['melody'];
   code?: string;
   name: string; family: string; place?: string; year?: number | number[]; bpm?: number; mode?: string; swing?: number; key?: number;

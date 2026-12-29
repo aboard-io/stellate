@@ -294,7 +294,7 @@ interface UiState {
   remix: RemixUi;
   band: {
     genre: string | null; seed: number; amount: number; sort: string; desc: number; q: string;
-    members: number[]; length: string; lyric: string; dice?: boolean; hold?: BandScoreHold;
+    members: number[]; length: string; lyric: string;
   };
   slider: {
     crossings: Record<string, number>; comparing: boolean;

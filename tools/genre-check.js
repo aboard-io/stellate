@@ -89,7 +89,6 @@ function unheard(B, G, name, seeds = SEEDS) {
       const t = SEATS.includes(who) ? M[SEATS.indexOf(who)] : seatOf(song, who); if (on && t >= 0 && hears(at.get(who)) && !song.tracks[t].patterns.some(p => (p.lanes || []).some(l => l.dst === 'CUTOFF'))) miss('the filter of ' + who + ' never opens', seed);
     }
     if (g.chop && !(M[3] >= 0 && song.tracks[M[3]].patterns.some(p => p.notes.some((n, i) => p.notes.some(q => q.n === n.n && q.s === n.s + n.l && n.l <= 2))))) miss('nothing of the lead is chopped', seed);
-    if (g.score) continue;
     const ask = (g.sections || []).filter(s => !(s.chance < 100)).length; if (ask && song.band.form.length < ask) miss('only ' + song.band.form.length + ' of ' + ask + ' sections are played', seed);
   }
   return [...lost].filter(([, by]) => by.has('any') || by.size > seeds.length * half).map(([w]) => w);

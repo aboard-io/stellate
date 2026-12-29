@@ -39,7 +39,6 @@ let genre = {
   },
   voice: {sound: "Cello, model", plays: "counter", player: "CELLOS", level: 2},
   style: {sound: "classical", mix: "WALTZ", glue: 2},
-  score: "waltz-1793",
 }
 
 let reading = {

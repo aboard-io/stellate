@@ -128,29 +128,18 @@ function seedMessage(before, after) {
 /** @param {string} name @param {{ play?: boolean, arrange?: boolean, staff?: number }} [o] */
 function newSong(name, o = {}) {
   // Snapshot controls at the click. Several ANOTHER requests can be in
-  // the queue while the first mix or score file is still loading.
-  const seed = U.band.seed, options = buildOpts(), hold = U.band.hold;
-  const game = U.band.dice && name === U.band.genre && genreRec(name)?.score;
+  // the queue while the first mix is still loading.
+  const seed = U.band.seed, options = buildOpts();
   return serial(async () => {
     try {
-      const band = bandApi();
-      let song;
-      if (game) {
-        const g = band.genre(name);
-        if (!band.rollScore || !g || !/^[a-z0-9-]+$/.test(game)) throw Error('Check the historical score');
-        const data = /** @type {BandDiceScore} */ (await L.fetchJSON('scores/' + game + '.json'));
-        song = band.rollScore(g, data, seed, hold);
-      } else song = await makeSong(name, seed, options, o.staff);
-      const comparison = game ? '' : seedMessage(M.song, song);
+      const song = await makeSong(name, seed, options, o.staff);
+      const comparison = seedMessage(M.song, song);
       if (o.play !== false && A.chart().state !== 'STOPPED') A.transport('STOP');
       if (!A.setSong(song, null, { label: 'NEW ' + name + ' SONG', quiet: true })) throw Error(A.songNo);
       U.arrange.at = 0;
       if (o.play !== false) { if (M.flush) M.flush(); if (M.locate) M.locate({ bar: 0 }); A.transport('PLAY'); }
       if (o.arrange) A.toArrange();
-      if (game) {
-        const parts = /** @type {BandScoreRun} */ (song.band?.score).seeds;
-        tell('Dice game · A seed ' + parts[0] + ', B seed ' + parts[1] + '. Hear the left hand change on the return.');
-      } else if (song.band?.study) {
+      if (song.band?.study) {
         const part = o.staff == null ? '' : o.staff ? ' · Left hand' : ' · Right hand';
         tell(song.band.study.title + part + ' · Take ' + seed + ' · ' + song.bpm + ' BPM. Another take changes the touch, tempo and room.');
       } else tell(comparison || line('New ' + name + ' song, seed ' + seed + ': ', [M.song.bpm + ' BPM', ((M.song.key != null && M.NOTE_NAMES[M.song.key]) || '') + ' ' + M.song.scale, M.song.tracks.length + ' tracks']));
@@ -193,18 +182,6 @@ C.defs('band', [
     needs: () => ['band.pick', { name: 'MAZURKA' }], gen: () => ({ staff: 1 }),
     tip: 'Open this hand alone as a song to edit. The full score plays both hands',
     run: (c, a) => newSong(/** @type {string} */ (U.band.genre), { staff: a.staff }).then(() => null) },
-  { id: 'band.dice', args: {}, label: 'DICE GAME', icon: 'dice', on: () => !!U.band.dice,
-    when: () => !!U.band.genre && !!genreRec(U.band.genre)?.score, whyNot: () => 'Pick a genre with a score game',
-    tip: 'Play the genre\'s historical keyboard score. Off: back to the band',
-    needs: () => ['band.pick', { name: 'WALTZ' }], gen: () => ({}),
-    run: () => { U.band.dice = !U.band.dice; delete U.band.hold; } },
-  { id: 'band.hold', args: { part: 'int' }, label: 'KEEP PART', icon: 'link',
-    when: (c, a) => !!U.band.dice && (a.part === 0 || a.part === 1) && M.song.band?.genre === U.band.genre && !!M.song.band?.score?.seeds,
-    whyNot: () => 'Play the dice score first', on: (c, a) => U.band.hold?.part === a.part,
-    tip: 'Keep this part on the next roll. Tap again to release it.',
-    gen: () => ({ part: 0 }),
-    run: (c, a) => { if (U.band.hold?.part === a.part) delete U.band.hold;
-      else U.band.hold = { part: a.part, seed: M.song.band.score.seeds[a.part] }; } },
   { id: 'band.pick', args: { name: 'str' }, label: 'A GENRE', icon: 'star', when: (c, a) => known(a.name), tip: 'Pick this genre', gen: pickArgs,
     run: (c, a) => { select(a.name); } },
   { id: 'band.play', args: { name: 'str' }, label: (c, a) => 'PLAY A NEW ' + (a.name || '') + ' SONG', icon: 'play', when: (c, a) => known(a.name),

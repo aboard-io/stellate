@@ -824,7 +824,6 @@
         "chorus",
         "colour",
         "comp",
-        "dice_score",
         "dropprog",
         "drumbar",
         "drummer",
@@ -2992,12 +2991,8 @@
       "id"
     ],
     "band.another": [],
-    "band.dice": [],
     "band.hand": [
       "staff"
-    ],
-    "band.hold": [
-      "part"
     ],
     "band.length": [
       "value"
@@ -4371,9 +4366,6 @@
       "value"
     ],
     "design.genre.save": [
-      "value"
-    ],
-    "design.genre.score": [
       "value"
     ],
     "design.genre.script": [],
