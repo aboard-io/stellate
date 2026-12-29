@@ -46,8 +46,8 @@ const tick = r => ({ k: 0, m: [Math.floor(r() * 64) * 32, 4800 + Math.floor(r() 
 const needsInk = c => (K.drawn(c.s).length ? null : ['chalk.draw', { t: 0, strokes: [{ k: 0, m: [0, 50, 90] }] }]);
 /** how far each mark is seen from where the hand put it: the rubber rubs what is seen */
 function seen(s, t) {
-  return K.all(s, t).map(r => {
-    const raw = K.points(r.q), drum = s.tracks[t].mode === 3;
+  const drum = s.tracks[t].mode === 3;
+  return (r, raw) => {
     if (drum && r.dots?.length === 1 && raw.length === 1) return () => [r.dots[0].at - raw[0][0], r.dots[0].pad * 100 + 50 - raw[0][1]];
     const l = r.path || (r.dots?.length && r.dots.map(d => [d.at, d.pad != null ? d.pad * 100 + 50 : d.c ?? raw[0][1], 0]));
     if (!l || l.length < 2) return l && l.length === 1 && !drum ? () => [l[0][0] - raw[0][0], l[0][1] - raw[0][1]] : () => [0, 0];
@@ -58,7 +58,7 @@ function seen(s, t) {
       const a = raw[j], b = raw[j + 1], g = b[0] > a[0] ? Math.max(0, Math.min(1, (x - a[0]) / (b[0] - a[0]))) : 0;
       return drum ? [l[i][0] - x, r.roll ? l[i][1] - a[1] - (b[1] - a[1]) * g : 0] : [l[i][0] - x, l[i][1] - a[1] - (b[1] - a[1]) * g];
     };
-  });
+  };
 }
 const anyDrawn = s => K.drawn(s).some(t => K.of(s.tracks[t]).strokes.length);
 const anyVisibleDrawn = s => K.drawn(s).filter(t => !K.of(s.tracks[t]).hide && K.of(s.tracks[t]).strokes.length);

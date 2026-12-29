@@ -33,10 +33,20 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   // ---- it fits, and looking changes nothing
   const fit = await p.evaluate(() => {
     const least = matchMedia('(pointer: coarse)').matches ? 44 : 36, all = [...document.querySelectorAll('.hs button, .hs select, .hs .rg')].map(e => [e.dataset.k || e.className, e.getBoundingClientRect()]).filter(q => q[1].width);
-    return { wide: document.documentElement.scrollWidth <= innerWidth, paper: document.querySelector('.hs-sheet').getBoundingClientRect().height / innerHeight,
-      small: all.filter(q => q[1].width < 36 || q[1].height < least).map(q => q[0]), off: all.filter(q => q[1].right > innerWidth + .5 || q[1].left < 0 || q[1].bottom > innerHeight + 1).map(q => q[0]) };
+    // Ruler controls follow the painted intervals, which can be narrower
+    // than a finger when zoomed out. Check bounds and names on the drawing.
+    const sheet = document.querySelector('.hs-sheet').getBoundingClientRect();
+    const drawn = [...document.querySelectorAll('.hs-target')];
+    const named = drawn.length && drawn.every(e => {
+      const r = e.getBoundingClientRect();
+      return e.getAttribute('aria-label') && e.tabIndex >= 0 && r.width > 0 && r.height > 0 &&
+        r.left >= sheet.left - .5 && r.top >= sheet.top - .5 && r.right <= sheet.right + .5 && r.bottom <= sheet.bottom + .5;
+    });
+    const overlays = new Set(drawn.map(e => e.dataset.k));
+    return { named, wide: document.documentElement.scrollWidth <= innerWidth, paper: document.querySelector('.hs-sheet').getBoundingClientRect().height / innerHeight,
+      small: all.filter(q => !overlays.has(q[0]) && (q[1].width < 36 || q[1].height < least)).map(q => q[0]), off: all.filter(q => q[1].right > innerWidth + .5 || q[1].left < 0 || q[1].bottom > innerHeight + 1).map(q => q[0]) };
   });
-  assert(fit.wide && fit.paper > .5 && !fit.small.length && !fit.off.length, JSON.stringify(fit));
+  assert(fit.named && fit.wide && fit.paper > .5 && !fit.small.length && !fit.off.length, JSON.stringify(fit));
   const before = await p.evaluate(() => JSON.stringify(S88.song));
   await shot('blank');
 
@@ -209,7 +219,8 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await p.locator('.hs-sticky-pop').waitFor();
   await p.waitForTimeout(80);
   await shot('sticky-chord');
-  await p.locator('.hs-sticky-pop button.mood', { hasText: 'Happy' }).click();
+  await p.locator('.hs-sticky-pop button.mood', { hasText: 'Happy' }).press('Enter');
+  assert(await p.evaluate(() => document.activeElement.matches('.hs-sticky-pop button.mood')));
   await p.waitForTimeout(80);
   assert(await p.evaluate(() => S88.song.progs[0].chords.some(c => c.q === 'MAJ')), 'Mood pill transforms chord quality to MAJ');
   await p.page.keyboard.press('Escape');
@@ -225,6 +236,10 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   });
   assert.equal(txCoord.hasTx, true, 'Transition sticky note active');
   await shot('sticky-all');
+  await part('transitions').press('Enter');
+  await p.locator('.hs-sticky-pop button.tx', { hasText: 'Vapor' }).press('Enter');
+  assert(await p.evaluate(() => document.activeElement.matches('.hs-sticky-pop button.tx')));
+  await p.page.keyboard.press('Escape');
 
   // Reset progression/transition back before closing
   await p.evaluate(() => { while (S88Doc.canUndo()) S88Doc.undo(); });

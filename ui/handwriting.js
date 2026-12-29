@@ -40,7 +40,7 @@ function mount(el, host, opts = {}) {
   let t = !fresh && hand.boards(M.song).includes(chosen) ? chosen : (!fresh ? hand.boards(M.song)[0] ?? -1 : -1);
   if (t < 0) fresh = true;
   const has = () => t >= 0 && hand.board(M.song, t).slot >= 0;
-  const paperName = () => embed ? 'PAPER' : 'BOARD';
+  const paperName = () => msg(embed ? 'hand-paper' : 'sheet-board-name').toUpperCase();
   /** where a board that is not there yet would go: a track of its own, or the one in hand when the song is full */
   const future = () => ({ ...(M.song.tracks.length >= A.maxTracks() ? { t: Math.max(0, chosen) } : fresh ? { fresh: true } : {}), name: paperName() });
   const args = more => ({ ...(has() ? { t } : future()), ...more });
@@ -497,6 +497,14 @@ function mount(el, host, opts = {}) {
     draw();
     go(!A.playing());
   }
+  function cancelStroke() {
+    // Earlier strokes may still be waiting for the quiet timer.
+    stroke = pointer = rubPath = null;
+    touching = false;
+    feel({ live: 0, pen: 0 });
+    if (pending.length) finish();
+    changed();
+  }
   function drop() {
     clearTimeout(timer);
     pending.length = 0;
@@ -512,22 +520,24 @@ function mount(el, host, opts = {}) {
     if (extra.classList.contains('open')) more.click();
     board.focus({ preventScroll: true });
     pointer = e.pointerId;
-    board.setPointerCapture(pointer);
+    art.followPointer(board, e, movePointer, ev => {
+      if (pointer !== ev.pointerId) return;
+      if (ev.type === 'pointerup') return lift();
+      cancelStroke();
+    });
     press(...spot(e), e);
   });
   board.addEventListener('pointermove', e => {
-    if (pointer !== e.pointerId) {
-      if (erasing && e.pointerType !== 'touch') drawRubCursor(...spot(e));
-      return;
-    }
+    if (pointer !== e.pointerId && erasing && e.pointerType !== 'touch') drawRubCursor(...spot(e));
+  });
+  function movePointer(e) {
+    if (pointer !== e.pointerId) return;
     const all = e.getCoalescedEvents?.() ?? [];
     for (const q of all.length ? [all[all.length - 1]] : [e]) drag(...spot(q), q);
-  });
+  }
   board.addEventListener('pointerleave', () => {
     if (erasing && !rubPath) nowEl.getContext('2d').clearRect(0, 0, width, height);
   });
-  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'])
-    board.addEventListener(type, e => { if (pointer === e.pointerId) lift(); });
 
   // by keyboard: the arrows drag the stick at an even speed, Space taps, Cmd+D duplicates, Escape pins back
   const keys = new Set(), WAY = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -626,7 +636,7 @@ function mount(el, host, opts = {}) {
     if (going) setTimeout(() => { if (page && going && !touching && !A.playing()) { M.flush?.(); feel({ onward: 100 }); } }, 0);
   }
   root.S88Doc.listeners.push(listen);
-  const hidden = () => { if (document.hidden) { finish(); go(false); } };
+  const hidden = () => { if (document.hidden) { cancelStroke(); go(false); } };
   document.addEventListener('visibilitychange', hidden);
   function dispose() {
     cancelAnimationFrame(old.frame);
@@ -642,7 +652,7 @@ function mount(el, host, opts = {}) {
     const list = root.S88Doc.listeners, i = list.indexOf(listen);
     if (i >= 0) list.splice(i, 1);
   }
-  const old = page = { box, dispose, finish, duplicate, getTrack: () => (has() ? t : -1), frame: 0 };
+  const old = page = { box, dispose, finish, duplicate, retarget(next) { if (next < 0) drop(); t = next; }, getTrack: () => (has() ? t : -1), frame: 0 };
   hold();
   show();
   page.frame = requestAnimationFrame(tick);
