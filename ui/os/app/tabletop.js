@@ -551,6 +551,7 @@ C.defs('tabletop', [
     label: () => msg('tx-title'), tip: () => 'Assign a transformation program to a machine slot in the Room',
     when: (/** @type {any} */ c, /** @type {any} */ a) => { const t = trackOf(c.s); return t >= 0 && !!T.at(read(c.s, t), a.slot); },
     whyNot: () => 'Open the Room and choose a machine slot first',
+    gen: (/** @type {any} */ c) => { const t = trackOf(c.s); return { slot: t < 0 ? 0 : read(c.s, t).things[0]?.slot ?? 0 }; },
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
       const t = trackOf(c.s); if (t < 0) return false;
       const cur = read(c.s, t);
