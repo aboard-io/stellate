@@ -101,7 +101,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Add the music box and the cello](../clocks.md#add-the-music-box-and-the-cello), The clock shop
 - [Adding a bus](../mixing.md#adding-a-bus), Mixing
 - [Adding a file to STELLATE](../libraries.md#adding-a-file-to-stellate), Writing a library
-- [Adding a mangle in the tab Notes](../mangles.md#adding-a-mangle-in-the-tab-notes), Mangles and transform lanes
+- [Adding a mangle in the Clip tab](../mangles.md#adding-a-mangle-in-the-clip-tab), Mangles and transform lanes
 - [Adding a mangle on the command line](../mangles.md#adding-a-mangle-on-the-command-line), Mangles and transform lanes
 - [Adding a picture and words](../video.md#adding-a-picture-and-words), Video
 - [Adding a scene](../video.md#adding-a-scene), Video
@@ -1378,7 +1378,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The sideband library](lib-sideband.md)
 - [The signs library](lib-signs.md)
 - [The six singers](../singers.md)
-- [The six types](../spl-types.md#the-six-types), Types and values
 - [The song](../studio-window.md#the-song), The window
 - [The song](ref-keys.md#the-song), Keyboard shortcuts
 - [The song as data](../spl-cookbook.md#the-song-as-data), Recipes
@@ -1408,6 +1407,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [The tune library](lib-tune.md)
 - [The Tuning room](../tunings.md#the-tuning-room), Tunings and scales
 - [The Tuning room](ref-controls.md#the-tuning-room), Controls
+- [The types](../spl-types.md#the-types), Types and values
 - [The units](../models.md#the-units), Models of instruments
 - [The universal-gm library](lib-universal-gm.md)
 - [The verblab library](lib-verblab.md)

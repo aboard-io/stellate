@@ -136,7 +136,7 @@ late: [
 ["vse88.js","1sgmht128on"],
 ["west-distributor.js","1zys9mhmfp8"]
 ],
-near: ["daw-blank.js","os/core/drum-machines.js","os/core/racks.js","kit/model-shapes.js","os/app/midi-knobs.js","kit/envelope-box.js","kit/shape-box.js","daw-lfo.js","kit/lfo-shape.js","kit/keybed.js","os/app/chords.js","daw-lyrics.js","os/doc/limits.js","os/app/remix.js","os/app/looper.js","os/core/filter-curves.js","kit/filter-box.js","daw-keys.js"],
+near: ["daw-blank.js","os/core/drum-machines.js","os/core/racks.js","kit/model-shapes.js","os/app/midi-knobs.js","kit/envelope-box.js","kit/shape-box.js","daw-lfo.js","kit/lfo-shape.js","kit/keybed.js","os/app/chords.js","daw-lyrics.js","os/doc/limits.js","os/app/remix.js","os/core/filter-curves.js","kit/filter-box.js","daw-keys.js"],
 next: ["stellate.js","os/core/command-graph.js","kit/filter-box.js","kit/envelope-box.js","os/core/drum-machines.js","os/core/racks.js","kit/model-shapes.js","os/app/midi-knobs.js","kit/shape-box.js","kit/keybed.js","daw-lyrics.js","os/doc/limits.js","os/app/remix.js","os/core/filter-curves.js","os/app/sound.js","os/app/mix.js","os/app/arrange.js","os/app/notes.js","os/app/chords.js","os/app/desk.js","daw-performance.js","os/app/vintage.js","os/doc/names.js","os/app/shelves.js","os/app/song.js"],
 order: [
 "os/app/song.js",
@@ -370,7 +370,7 @@ files: [
 {"file":"os/core/micro-pix.js","lines":604,"hash":"6lhh2klbtf","names":{"S88Pix":"o"},"with":["os/core/micro-pix.js","os/core/micro-pictures.js"]},
 {"file":"os/core/micro-pictures.js","lines":34,"hash":"critdylinj","names":{"S88Pix.WIPE_OWN.RIBBONS":"o","S88Pix.WIPE_OWN.CHEVRON":"o","S88Pix.WIPE_OWN.CASCADE":"o","S88Pix.FX_OWN.MIRROR":"o","S88Pix.FX_OWN.FLIP":"o","S88Pix.FX_OWN.KALEIDOSCOPE":"o","S88Pix.FX_OWN.SHOULDER":"o","S88Pix.GEN_OWN.CYCLE":"o","S88Pix.GEN_OWN.PLASMA":"o","S88Pix.GEN_OWN.TUNNEL":"o","S88Pix.GEN_OWN.SUNDOWN":"o","S88Pix.GEN_OWN.DIAMONDS":"o","S88Pix.GEN_OWN.SURF":"o","S88Pix.GEN_OWN.SPIRAL":"o","S88Pix.GEN_OWN.MARBLE":"o","S88Pix.GEN_OWN.PETALS":"o","S88Pix.GEN_OWN.MARQUEE":"o","S88Pix.GEN_OWN.BRICKWORK":"o","S88Pix.GEN_OWN.LAVA":"o"},"with":["os/core/micro-pix.js","os/core/micro-pictures.js"]},
 {"file":"os/core/micro-note.js","lines":343,"hash":"rlqrhpo9mh","names":{"S88Note":"o"}},
-{"file":"os/core/spl.js","lines":2794,"hash":"1an23u5d6je","names":{"S88Spl":"o"},"with":["os/core/spl.js","os/core/spl-effect.js","os/core/spl-mangle.js","os/core/spl-game.js","os/core/spl-test.js"]},
+{"file":"os/core/spl.js","lines":2907,"hash":"19alhlt7bz9","names":{"S88Spl":"o"},"with":["os/core/spl.js","os/core/spl-effect.js","os/core/spl-mangle.js","os/core/spl-game.js","os/core/spl-test.js"]},
 {"file":"os/core/spl-fmt.js","lines":295,"hash":"1jcrly7o97n","names":{"S88SplFmt":"o"}},
 {"file":"os/core/spl-lint.js","lines":236,"hash":"2bcymkovczp","names":{"S88SplLint":"o"}},
 {"file":"os/core/spl-test.js","lines":1094,"hash":"1orf1ip6p3d","names":{"S88SplTest":"o"},"with":["os/core/spl.js","os/core/spl-effect.js","os/core/spl-mangle.js","os/core/spl-game.js","os/core/spl-test.js"]},
@@ -633,7 +633,7 @@ files: [
 {"file":"daw-lyrics.js","lines":226,"hash":"6uem2z0sa9","names":{"S88DawLyrics":"f"}},
 {"file":"daw-singer.js","lines":226,"hash":"1kp4w7m1wde","names":{"S88DawSinger":"o"}},
 {"file":"daw-keys.js","lines":38,"hash":"1l1fr7pibk3","names":{"S88DawKeys":"f"}},
-{"file":"daw-loops.js","lines":62,"hash":"qjoom6aoqp","names":{"S88DawLoops":"f"}},
+{"file":"daw-loop-edit.js","lines":56,"hash":"odivck2p6h","names":{"S88DawLoopEdit":"f"}},
 {"file":"daw-video.js","lines":224,"hash":"1nc2lhxbau6","names":{"S88DawVideo":"o"}},
 {"file":"chapter.js","lines":88,"hash":"va3qfmvqxi","names":{"S88Chapter":"o"}},
 {"file":"surface-pictures.js","lines":29,"hash":"kt5gq98w4d","names":{"S88SurfacePictures":"o"}},

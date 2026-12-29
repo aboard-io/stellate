@@ -109,9 +109,9 @@ Table: The menu of the three dots, or of the right button
 | **Put on** and the name of a track | Puts a rack on that track. A click opens the rack. |
 | **Edit in Compose** | Opens the Compose room with the genre, before it writes. |
 | **Find similar sounds** | Lists [the sounds nearest to it](#finding-sounds-like-one). |
-| In the Synth Book | Opens the page of the sound in [the Synth Book](synth-book.md). |
+| **Open in Synth Book** | Opens the page of the sound in [the Synth Book](synth-book.md). |
 | **Show on map** | Shows the thing on the [map](#the-library-on-the-map). |
-| Delete… | Deletes a sound, a song or a script that you kept. |
+| **Delete…** | Deletes a sound, a song or a script that you kept. |
 
 Table: The keys of the Library
 
@@ -152,7 +152,7 @@ To find sounds like something in the song:
 
 On a drum track, the list has whole kits. For one drum, choose its pad, and click **Find similar sounds** on the card with its name. On a track of recordings, the button is on the card of each recording. The new one goes in its place, with the same start and level.
 
-To find sounds like a file, drop a sound file on the Library. You can also click the two waves beside **Search**, and choose **A sound file**. The list opens. The file is not put in the song.
+To find sounds like a file, drop a sound file on the Library. You can also click the two waves beside **Search**, and choose **A sound file…**. The list opens. The file is not put in the song.
 
 Table: The list of sounds like one
 

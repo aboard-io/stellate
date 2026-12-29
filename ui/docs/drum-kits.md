@@ -89,7 +89,7 @@ A drum is a whole sound, so you can also build it from nothing. Shape this drum,
 
 ## The sound of one pad in a script
 
-In a script, `pad.select` chooses a pad, and the sound commands then work on it. The next cells change the kick of the kit **Boom kit**. Its sound is a DRUM operator, which is a wave that falls in pitch with some noise.
+In a script, `pad.select` chooses a pad, and the sound commands then work on it. The next cells change the kick of the kit *Boom kit*. Its sound is a DRUM operator, which is a wave that falls in pitch with some noise.
 
 ```spl
 let pitch_ = choice("pitch_", "Pitch", ["1/2", "3/4", "1", "3/2", "2"], 2)

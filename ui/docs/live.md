@@ -69,7 +69,7 @@ You can also press one sound of a part. It starts at the next bar and plays with
 
 Press **End** to let everything go at the next bar. A sound that you press before the bar stays, and only the others go.
 
-To do the same from a controller, open **Controls** and choose **Clips** over the pads. Each column of pads is a track, and each step button is a part.
+In **Studios**, under **Play and record**, open [**Controls**](#lab:controls/in). Choose **Clips** above the pads. Each column plays one track. The step buttons start whole parts.
 
 ## Mixing two songs on the decks
 

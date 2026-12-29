@@ -6,7 +6,7 @@ SPL is the programming language of STELLATE. A script in SPL can write notes, ch
 
 ## Running an example
 
-Each box on this page is a cell. **RUN** runs it, and its text can be changed first. The first cells work with numbers and text only. The later ones make songs, and a song has a play button under the cell.
+Each box on this page is a cell. **Run** runs it, and its text can be changed first. The first cells work with numbers and text only. The later ones make songs, and a song has a play button under the cell.
 
 The value of the last line is shown under the cell. `say` shows a value from any other line. Names made in one cell can be used in the cells below it.
 

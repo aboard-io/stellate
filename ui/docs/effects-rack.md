@@ -10,15 +10,15 @@ the master. Each insert hears the one before it.
 To compare an effect with the original:
 
 1. Select a track and open **FX**.
-   The picker lists effects for this track.
+   The first card shows the Labs.
 2. Under **Add effect**, choose a Lab.
 3. Play a phrase and lower **Mix** to hear more of the original.
 
 ## Adding an effect
 
-Choose a track. Open **FX** and choose a Lab under **Add effect**.
-Type **phaser** to start with Phase in Modlab. Try **plate**,
-**tape echo** or **de-esser** in the same way.
+Open **FX**. Under **Add effect**, press a Lab to add it.
+
+To search, press the magnifying glass (**Every effect**) or the plus between effects. Type `phaser` in the search field and choose Phase in Modlab. Try `plate`, `tape echo` or `de-esser` the same way.
 
 ## Choosing an effect
 

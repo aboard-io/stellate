@@ -47,7 +47,7 @@ Choose **File**, then **MusicXML** to see the song as text. Paste a complete sco
 
 Choose **File** and **Score as SVG** to save a drawing of the selected parts. Open the drawing in a browser to print it.
 
-To keep editing the song in a notation program, choose **Song as MusicXML** or **Song as Compressed MusicXML**. The compressed file ends in `.mxl`. The same menu imports [MusicXML and MIDI files](files.md).
+To keep editing the song in a notation program, choose **Song as MusicXML (.musicxml)** or **Song as Compressed MusicXML (.mxl)**. The compressed file ends in `.mxl`. The same menu imports [MusicXML and MIDI files](files.md).
 
 ## In SPL
 

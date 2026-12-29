@@ -41,11 +41,9 @@ Table: Touch, and what it does
 
 To work on a track:
 
-1. Tap the name of the track.
-2. Tap **Sound** at the top.
-   The instrument fills the screen. Tap **FX** for effects.
-3. Drag up to see more of it.
-4. Tap **Tracks**.
+1. Tap the track name to open **Sound**. Hold the name instead to open the track menu.
+2. Swipe up to see more of the instrument. Tap **FX** for effects.
+3. Tap **Tracks**.
    The song is back.
 
 To write notes:
@@ -53,7 +51,7 @@ To write notes:
 1. Tap a clip twice.
    Its notes fill the screen.
 2. Tap **Pencil**.
-3. Tap the place of a note.
+3. Tap to add a note. For a long note, hold still for a moment before dragging right.
 
 To go to the chords or to **Video**:
 

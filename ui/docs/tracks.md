@@ -38,9 +38,9 @@ Table: The head of a track
 | The wide bar | Sets the level of the track in the mix. |
 | The narrow bar | Sets the place of the track between left and right. |
 
-**S** is there on the chosen track, and on a track that has the pointer over it. On a phone, the head has the name, **M** and the three dots.
+**S** is there on the chosen track, and on a track that has the pointer over it. On a phone, the head has the name, **M** and **S**. Tap the name to open **Sound**. Hold the head to open the track menu.
 
-The head of a drum track has an arrow too. It opens the kit: a row for each drum under the track, with the level of the drum in its name, **M**, **S** and its [automation](automation.md). The button **more drums** at the end adds the drums that the song does not play, and says how many there are. The arrow closes the kit again.
+The head of a drum track has an arrow too. It opens the kit: a row for each drum under the track, with the level of the drum in its name, **M**, **S** and its [automation](automation.md). The last button shows how many drums are hidden. Press it to show them. The arrow closes the kit again.
 
 ## The menu of a track
 
@@ -53,7 +53,7 @@ Table: The menu of a track
 | **Edit sound** | Opens the controls of the sound. |
 | **Replace instrument…** | Opens the Library at the sounds. On a drum track it is **Replace kit…**. |
 | **Find similar sounds** | Finds the sounds in the Library that are most like this one. |
-| MIDI to… | Sends the notes of the track to another track's instrument. |
+| **MIDI to…** | Sends the notes of the track to another track's instrument. |
 | **Add automation…** | Draws [a line](automation.md) that moves a control during the song. |
 | **Microphone…** | Places a microphone in front of the sound. |
 | **Rename…** | Changes the name. |
@@ -73,7 +73,7 @@ in the recording. The level, pan, sends and their changes over the song
 still work. The buses and the master still run as you listen.
 
 The head says **Frozen**. If the tempo changes, or you edit the track
-that keys a compressor, it says **Out of date**. Choose **Freeze again**
+that keys a compressor, it says **Frozen · Out of date**. Choose **Freeze again**
 to hear the change. Choose **Unfreeze** to go back to the
 original. Editing its notes, sound or effects unfreezes it in the same step.
 
@@ -89,7 +89,7 @@ that part and includes the sound that dies away after it, up to 30 seconds.
 
 To add a track:
 
-1. Click **Add a sound**, under the last track.
+1. Click **Add track**, under the last track.
    A menu shows the kinds of track.
 2. Choose a kind, for example **Drums**.
    The new track appears under the others.

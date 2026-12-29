@@ -90,7 +90,7 @@ Table: The menu of a part
 | --- | --- |
 | **1 bar** to **16 bars** | Sets the length. |
 | **Rename…** | Changes the name. |
-| **Duplicate** | Puts in a copy after this one that you can change alone. |
+| **Duplicate** | Copies the part. The clips can change separately, but their notes stay shared until you choose **Make unique**. |
 | **Duplicate linked** | Puts the same part in again after this one. A change to one changes both. |
 | **Move earlier**, **Move later** | Move the part one place. |
 | **Edit chords…** | Opens the chords of the part in the editor under the song. |
@@ -172,7 +172,7 @@ The three dots at the head of the row choose how the tempo moves inside each bar
 
 ## Changing the tempo and the swing of the whole song
 
-Tap the number in the bar on each beat, or press **F8**. Two taps set the tempo.
+Tap the number in the bar on each beat, or press `F8`. Two taps set the tempo.
 Keep tapping to steady it. Miss a beat or pause to start again.
 One **Undo** takes back the run. A recording locked to the bars follows the change.
 

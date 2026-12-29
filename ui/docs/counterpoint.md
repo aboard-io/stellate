@@ -54,7 +54,7 @@ Table: The controls of the counterpoint course
 | **Given tune** | Chooses one of four. |
 | **Sound** | Chooses what plays the lines: a pair of modeled instruments, or a track of the song. |
 
-**More** has four other commands: Show the answer, **Clear it**, Show the score and **Put it in the song**. [Lessons and listening](lessons.md) describes the other courses, which work in the same way.
+**More** has four other commands: **Show answer**, **Clear**, **Show score** and **Put in song**. [Lessons and listening](lessons.md) describes the other courses, which work in the same way.
 
 The check looks at five things:
 
@@ -83,7 +83,7 @@ A click on a note removes it.
 To use the result in a song:
 
 1. Press **More**.
-2. Choose **Put it in the song**.
+2. Choose **Put in song**.
    The two lines are in the part of the song that the menu names. **Undo** takes them out.
 
 ## In SPL

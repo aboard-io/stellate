@@ -26,7 +26,7 @@ To play a sampled instrument:
 
 In the console, `preset Cello, sampled` does the same for the active track. [The preset library](ref/lib-presets.md) lists every name.
 
-A drum track has sampled kits, such as **Acoustic kit, sampled**. See [Drum kits](drum-kits.md).
+A drum track has sampled kits, such as *Acoustic kit, sampled*. See [Drum kits](drum-kits.md).
 
 ## Changing where a sample starts
 

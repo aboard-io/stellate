@@ -71,7 +71,7 @@ A value with a slash is a ratio, and a number is a size in cents. If a word does
 
 ## Tuning from another pitch
 
-Most instruments tune A to 440 hertz. **Reference pitch** moves the whole song, so that you can play with an old recording, an organ or a choir. Drag it, press a common pitch such as **A 415** for baroque music, or type `C 256`. The pitch is beside the key at the top of the page.
+Most instruments tune A to 440 hertz. **Reference pitch** moves the whole song, so that you can play with an old recording, an organ or a choir. Drag it, press a common pitch such as A 415 for baroque music, or type `C 256`. The pitch is beside the key at the top of the page.
 
 ## Tunings with more or fewer keys
 
@@ -210,7 +210,7 @@ phrase.put track=3 bar=1 bars=2 text="c3@8 g3@8 | f3@8 c3@8"
 
 ## Notes
 
-- **Starts on** says which note is the first step. **The key** moves with the song. Choose a note to hold the tuning there, as a harpsichord tuned from C stays so in every key.
+- **Starts on** says which note is the first step. **Song key** moves with the song. Choose a note to hold the tuning there, as a harpsichord tuned from C stays so in every key.
 - A track with its own tuning keeps it when the tuning of the song changes.
 - A song carries its tuning, so a song with a tuning of your own sounds the same in another browser.
 

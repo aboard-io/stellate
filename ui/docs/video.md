@@ -128,11 +128,11 @@ To choose a change between two scenes:
 To let a thing move with the notes of a track:
 
 1. Click a thing under **In this scene**.
-2. Choose a track beside Moves with the notes of in the box with its name.
+2. Choose a track under **Moves with**.
    Each note of the track makes the thing larger, and it falls back until the next note.
 3. Click **Play** in the bar.
 
-**Moves with the sound** follows the loudness of the whole song instead: the size, the glow, the turning or the strength of the thing. A [script](#in-spl) can set the other ways in which a note moves a picture.
+Choose **All the sound** to follow the loudness of the whole song. Under **How**, choose what changes, the size, the glow, the turning or the strength of the thing. A [script](#in-spl) can set the other ways in which a note moves a picture.
 
 ## Following the parts of the song
 

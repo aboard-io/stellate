@@ -132,7 +132,7 @@ Table: Places of libraries
 
 | Library | Place |
 | --- | --- |
-| Those that come with the program | `ui/spl/libraries/NAME.spl` in the source, and under **SOURCE** in the Library |
+| Those that come with the program | `ui/spl/libraries/NAME.spl` in the source, and under **Source** in the Library |
 | Lab layouts | `ui/spl/libraries/labs/`, by the library name |
 
 A script cannot load a library from another file, from an address on the web or from another script. To share functions between your own scripts, copy them, or add a file to the source of the program. [Writing a library](libraries.md) gives the steps.

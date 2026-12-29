@@ -20,7 +20,7 @@ To play a rack:
 3. Click a name.
    It plays the track, and its panel appears in the instrument tab. If the track holds recordings or drums, the synth goes on a new track.
 
-You can also drag a name onto a track, or below the tracks for a new one. **+ Add track**, then **Rack or synth**, does the same.
+You can also drag a name onto a track, or below the tracks for a new one. **Add track**, then **Rack or synth**, does the same.
 
 Drag the knobs and sliders of the panel and click its keys. The button with four corners makes the panel as large as the page, and the name of the synth there goes back. On a phone, tap the panel to enlarge it, and drag sideways to see the rest.
 
@@ -133,7 +133,7 @@ To move a module or to take it out:
 
 **Undo** brings a module back with its cables.
 
-A module takes room, power and work. At the foot of the case, for each row, **HP** is the width that is used, and the other numbers are the depth and the current. The bar **Voice** at the right shows how much of one voice the rack uses. A module that does not fit is not added, and the line over the rack says why.
+A module takes room, power and work. At the foot of the case, for each row, `HP` is the width that is used, and the other numbers are the depth and the current. The bar **Voice** at the right shows how much of one voice the rack uses. A module that does not fit is not added, and the line over the rack says why.
 
 ## Whole instruments
 
@@ -158,12 +158,12 @@ Table: The jacks of an instrument
 
 | Jack | Function |
 | --- | --- |
-| **PITCH** | Moves the pitch, one octave for each volt, on top of the note that is played. |
-| **GATE** | A cable here takes the instrument over from the keys: each gate plays it, at the pitch of the last key. Pull the cable out and the keys play it again. |
+| `PITCH` | Moves the pitch, one octave for each volt, on top of the note that is played. |
+| `GATE` | A cable here takes the instrument over from the keys: each gate plays it, at the pitch of the last key. Pull the cable out and the keys play it again. |
 | **LEVEL** | Moves the loudness. |
-| **OUT**, or **OUT L** and **OUT R** | The sound, in mono or in stereo. |
+| `OUT`, or `OUT L` and `OUT R` | The sound, in mono or in stereo. |
 
-Each instrument also has jacks for the settings that matter most to it: **CUTOFF** and **EMPHASIS** on Walnut, **BRIGHT** and **FEEDBACK** on 6 Operator FM. Field Case has the patch points of its own panel, and they take cables to any other module.
+Each instrument also has jacks for the settings that matter most to it: `CUTOFF` and `EMPHASIS` on Walnut, `BRIGHT` and **FEEDBACK** on 6 Operator FM. Field Case has the patch points of its own panel, and they take cables to any other module.
 
 On a phone, an instrument fills the width. Tap it to bring it nearer, and then turn its knobs.
 
@@ -254,9 +254,9 @@ To put it in a song:
 4. Click the name of a demo, or **NEW PIECE**.
 5. Click **NOTES** to write notes, or **SOUND** to change a sound.
 
-The keys play one track of it. To play another, click **FILE**, and select it under **KEYS PLAY**. Under **WITH THE SONG**, **THE WHOLE PIECE** plays the piece again and again. **Match track patterns** pairs A with the first track pattern, B with the second and so on.
+The keys play one track of it. To play another, click **FILE**, and select it under **KEYS PLAY**. Under **WITH THE SONG**, **THE WHOLE PIECE** plays the piece again and again. **MATCH TRACK PATTERNS** pairs A with the first track pattern, B with the second and so on.
 
-Each track has its own output jack. Use **CHIP**, **FM**, **SPEECH** or **DRUMS** to route it separately. A track with a cable in its jack is not in **OUT L** and **OUT R**.
+Each track has its own output jack. Use **CHIP**, **FM**, **SPEECH** or **DRUMS** to route it separately. A track with a cable in its jack is not in `OUT L` and `OUT R`.
 
 A Stellate 85 uses four of the 32 tracks that a song has. When fewer are free, it is not added, and a message says so.
 
@@ -282,8 +282,8 @@ Table: The jacks of a drum machine
 
 | Jack | Function |
 | --- | --- |
-| **STRIKE**, one for each drum | A gate here strikes the drum. |
-| **OUT**, one for each drum | The drum by itself. While a cable is here, the drum is not in **L** and **R**. |
+| `STRIKE`, one for each drum | A gate here strikes the drum. |
+| `OUT`, one for each drum | The drum by itself. While a cable is here, the drum is not in **L** and **R**. |
 | **L** and **R** | All the other drums, in stereo. |
 
 The keys of the track play one part of the rack at a time. Click the name of a drum machine on its plate, then **Give it the keys**, and the keys and the tab **Notes** are for that machine. **Give the keys to the rack** gives them back to the other modules. The menu **Kit** in the same place changes the drums.
@@ -296,7 +296,7 @@ An instrument made of a patch, such as 6 Operator FM, can be opened into its mod
 
 ## Sending parts of a rack to the mixer
 
-The module **AUX OUT** has four more outputs, each in stereo with a level. Each one can go to a [bus](mixing.md#adding-a-bus) of its own in the mixer, where it has a level, an equalizer, effects and sends.
+The module `AUX OUT` has four more outputs, each in stereo with a level. Each one can go to a [bus](mixing.md#adding-a-bus) of its own in the mixer, where it has a level, an equalizer, effects and sends.
 
 To give each drum of a rack its own bus:
 
@@ -328,7 +328,7 @@ To put an effect in a rack:
 5. Run a cable from `OUT L` of the effect to `IN 1` of `OUTPUT`, and one from `OUT R` to `IN 2`.
    You hear the rack through the effect.
 
-A cable to a jack under **CV IN** moves that setting, for example from a slow wave to **CUTOFF**. **MIX** sets how much of the effect you hear.
+A cable to a jack under **CV IN** moves that setting, for example from a slow wave to `CUTOFF`. `MIX` sets how much of the effect you hear.
 
 An effect takes the sound of all the notes at once, so put it after the module that shapes their loudness. Some effects say **heavy**: they take much of the processor, and the racks of a track hold four of them together.
 
@@ -371,7 +371,7 @@ track.auxOut track=1 output=0 value=1
 say song.tracks[1].auxOut
 ```
 
-[The rack library](ref/lib-racks.md) has a function for each module and for the cables. **SAVE** in the bar of a rack shows the same patch as text, and **Use this SPL** puts a changed text back in the rack.
+[The rack library](ref/lib-racks.md) has a function for each module and for the cables. **Save** in the bar of a rack shows the same patch as text, and **Use this SPL** puts a changed text back in the rack.
 
 ## Related topics
 

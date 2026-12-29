@@ -16,7 +16,7 @@ Table: Mangles and transform lanes compared
 | --- | --- | --- |
 | What it is | A rule with settings | Values that you draw, one for each cell |
 | Can write notes of its own | Yes | No |
-| Where it is | **As it plays**, in the tab **Clip** | **Transforms**, in the tab **Clip** |
+| Where it is | **Rules**, in the tab **Clip** | **Transforms**, in the tab **Clip** |
 
 ## How mangles work
 
@@ -30,7 +30,7 @@ The program works out one bar at a time. A mangle that uses chance draws the sam
 - Shapers of pitch add or move notes, such as ARP, CHORD, HARMONY and OCTAVE.
 - Shapers of time and force change when and how hard notes play, such as ECHO, ROLL, THIN and VELOCITY.
 
-## Adding a mangle in the tab Notes
+## Adding a mangle in the Clip tab
 
 To add a mangle to a pattern:
 

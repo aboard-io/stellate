@@ -12,14 +12,14 @@ Use a separate loop for each part you want to stop on its own. Add a layer to an
 
 To build a two-bar rhythm:
 
-1. Select the drum track in **Arrange**.
-2. Open the tab with the track name. On a phone, tap **Sound**.
+1. Select a drum track with a beat in **Arrange**.
+2. Open the instrument tab. On a phone, tapping the track name opens **Sound**.
 3. Scroll to **Loops**.
 4. Under **Record**, choose the track name. Under **For**, choose 2 for two bars.
 5. Press **Play**.
 6. Press an empty circle.
    The loop waits for the bar line. Press again while it waits to cancel.
-7. Play the kick on the drum pads for two bars.
+7. Let the track play for two bars, or play the kick on a MIDI keyboard.
    The circle shows your place as the kick repeats.
 8. Press the playing circle and add a snare.
 9. Press it again to finish the layer.
@@ -29,7 +29,7 @@ Stop keeps the sound for later. Press Play to bring it back. Clear empties the s
 
 ## Sing without a fixed length
 
-Choose Microphone and allow access. Use headphones to keep the speakers out of the recording. Free appears for the microphone. Press the circle again at the end of the phrase to set its length. With a fixed length, choose one, two or four bars.
+Choose **Microphone**. Allow access when asked. Use headphones to keep the speakers out of the recording. **Free** appears for the microphone. Press the circle again at the end of the phrase to set its length. With a fixed length, choose one, two or four bars.
 
 The Looplab button opens a separate track effect. Use it to hear a copy change on each pass.
 

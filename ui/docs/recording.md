@@ -14,7 +14,7 @@ To play a short recording from the keys, use [a sample](samples.md). To repeat w
 
 To open the room on a new track:
 
-1. Click **Add a sound**, under the last track of the song.
+1. Click **Add track**, under the last track of the song.
    A menu shows the kinds of track.
 2. Choose **Recordings**.
    [The Recording room](#room:recording/in) opens on the new track.

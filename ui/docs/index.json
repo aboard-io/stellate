@@ -1110,8 +1110,8 @@
     "text": "How mangles work"
    },
    {
-    "id": "adding-a-mangle-in-the-tab-notes",
-    "text": "Adding a mangle in the tab Notes"
+    "id": "adding-a-mangle-in-the-clip-tab",
+    "text": "Adding a mangle in the Clip tab"
    },
    {
     "id": "adding-a-mangle-on-the-command-line",
@@ -4530,15 +4530,15 @@
  {
   "name": "spl-types",
   "title": "Types and values",
-  "about": "A type is a kind of value: what it can hold and what can be done with it. SPL has six types: number, string, boolean, list, map and none. A name has no type of its own, so the same name can hold a number now and a list later.",
+  "about": "A type is a kind of value: what it can hold and what can be done with it. SPL has numbers, strings, booleans, lists, maps, functions and none. A name has no type of its own, so the same name can hold a number now and a list later.",
   "part": "spl",
   "group": "The Language",
   "number": "6.19",
   "cells": 17,
   "heads": [
    {
-    "id": "the-six-types",
-    "text": "The six types"
+    "id": "the-types",
+    "text": "The types"
    },
    {
     "id": "numbers",

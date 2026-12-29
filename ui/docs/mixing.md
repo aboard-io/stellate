@@ -26,11 +26,11 @@ The mixer follows that path from left to right: the tracks, the buses and the ma
 
 ## The mixer
 
-To open the mixer, click **Mix** under the tracks, or press X. On a phone, press **Mix** at the top. Each track has a strip with its output, its effects, its place, **M** and **S**, and its level. **Effects** and **Sends** at the top show those rows or put them away. The buses stand after the tracks, and the master is always at the right. A double-click on the name of a strip opens its **FX**. Shift-X, or the button **Fill the window**, gives the strips the whole height.
+To open the mixer, click **Mix** under the tracks, or press X. On a phone, press **Mix** at the top. Each track has a strip with its output, its effects, its place, **M** and **S**, and its level. **Effects** and **Sends** at the top show those rows or put them away. The buses stand after the tracks, and the master is always at the right. Double-click a track name to open its instrument tab (**Sound** on a phone). Double-click a bus or the master to open **FX**. Shift-X, or the button **Fill the window**, gives the strips the whole height.
 
 The strip of a drum track has an arrow, which opens the kit. Each drum then has a strip of its own beside it, with its output into the kit, one effect, its sends, its place, **M** and **S**, and its level. The strip of the track is still the whole kit. On a phone, press **Each drum** under the kit.
 
-For the desk and the last stage, click the three dots at the right of the mixer's head and choose **Console**. On a phone, **Console** is under the last strip.
+For the desk and the last stage, open the three dots at the top of **Mix** and choose **Console**. On a phone, return to **All channels** first if you have one strip open.
 
 ![The mixer: 1 where a track goes, 2 its effects, 3 its place, 4 mute and solo, 5 its level, 6 its sends, 7 a bus, 8 the master, 9 adds a bus](img/mixing-final.png)
 
@@ -40,7 +40,7 @@ The console has these boxes, and it scrolls to the side:
 - **Where it goes** shows which tracks play into which bus. You can drag a track to another one.
 - **Master** holds the last stage.
 
-Press **Console** at the top again to go back to the strips.
+To return to the strips, press **Console** again. On a phone, tap **Mix**.
 
 [Controls](ref/ref-controls.md) lists every control with its range.
 
@@ -49,7 +49,7 @@ Press **Console** at the top again to go back to the strips.
 To balance a song:
 
 1. Click **Mix** under the tracks, or press X. On a phone, press **Mix** at the top.
-2. Click the three dots at the right of the mixer's head, and choose **Balance levels**. On a phone, press **Console** first: the button is in the box **Master**.
+2. Open the three dots at the top of the mixer and choose **Balance levels**.
    The page listens to the song, without a sound, for 10 to 20 seconds. You can go on working. The levels and equalizers of the tracks change, and so does the level of the song.
 3. Press Space to play the song.
 4. Raise the level of the track that matters most, and lower the ones that cover it.
@@ -58,7 +58,7 @@ To balance a song:
 
 The balance comes from how loud each track really is. A singer is put in front, and a lead when nobody sings. One **Undo** brings the old levels back.
 
-The level is on the head of the track as well, so you can balance a song without opening the mix.
+On a computer, the level is on the head of the track as well, so you can balance a song without opening the mix.
 
 > **Tip:** Keep the kick drum and the bass in the middle. Low notes give little sense of direction, and small speakers play them better when both sides agree.
 
@@ -168,7 +168,7 @@ A [modular rack](racks.md#sending-parts-of-a-rack-to-the-mixer) can send up to f
 
 ## Playing one instrument from several tracks
 
-A piano has one set of strings, one soundboard and one pedal, whichever hand plays. The hands can be on separate tracks and still share one piano. A genre with a piano writes its song in this way: **LEFT HAND** and **RIGHT HAND** hold the notes, and both play into **PIANO**.
+A piano has one set of strings, one soundboard and one pedal, whichever hand plays. The hands can be on separate tracks and still share one piano. A genre with a piano writes its song in this way: *LEFT HAND* and *RIGHT HAND* hold the notes, and both play into *PIANO*.
 
 To play the left hand on the piano of the right hand:
 
@@ -201,7 +201,7 @@ To make the drums push a pad down:
 
 1. Click the name of the pad track.
 2. Open the tab **FX**.
-3. Press the plus button for **Add effect**.
+3. Press the search button (**Every effect**) beside **Add effect**.
 4. Choose **Compressor** in the list, under **Dynamics**.
    Its box appears, with its picture and **Threshold**.
 5. Click the picture.

@@ -24,13 +24,13 @@ The routing choice applies to all inputs. A key zone sends a range of notes to o
 
 ## Teach a knob
 
-Open Controllers, select a track and choose Level or Pan. Press Learn a controller and turn the knob. Look for the controller number under Learned controllers. Forget removes the assignment.
+Open **Controllers**, select a track and choose **Level** or **Pan**. Press **Learn a controller** and turn the knob. Look for its number under **Learned controllers**. Press **Forget** to remove the assignment.
 
-For another setting, choose Learn on the page. Touch a slider and move the controller. Stop learning on the page when you finish.
+For another setting, choose **Learn on the page**. Touch a slider and move the controller. Open **Controllers** again and press **Stop learning on the page**.
 
 ## Set the tempo source
 
-Under Clock, choose Internal to lead or MIDI to follow another device. Choose a clock input if several devices send timing. To lead an external instrument, choose an **Output port** from A to D. Select the instrument under **Device**. Turn on **Clock out**. Adjust Offset in milliseconds if its attack misses the beat.
+Under **Clock**, choose **Internal** to lead or **MIDI** to follow another device. Choose a clock input if several devices send timing. To lead an external instrument, choose an **Output port** from A to D. Select the instrument under **Device**. Turn on **Clock out**. Adjust **Offset** in milliseconds if its attack misses the beat.
 
 Track channels and learned controls travel with the song. The clock settings stay on this machine.
 

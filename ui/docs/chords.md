@@ -25,7 +25,7 @@ Table: What you can do with a chord in the row
 | Move it | Drag it sideways. | Alt and the left or right arrow |
 | Copy it | Hold Alt while you drag it sideways. | Ctrl and D, or Command and D on a Mac |
 | Change the [inversion](#inversions) | Drag it up or down. | The up and down arrows |
-| Add a chord after it | Right-click and choose Add chord after…. | + |
+| Add a chord after it | Right-click and choose **Add chord after…**. | + |
 | Remove it | Point at it and press the ✕ on it. On a phone, tap the chord first. | Delete |
 
 The line follows **Snap** above the tracks. With **Adaptive**, zoom in to snap to beats or smaller divisions. These include thirds of a beat when the song uses them.
@@ -68,7 +68,7 @@ Table: The controls of the editor
 | **Follow** | Sets how a track follows the chords. |
 | **Length** | Sets the number of beats for this chord. |
 | The chord notes from **root** to **3rd** | Choose which chord note to put in the bass. This sets the inversion. |
-| **Kind** | Sets the chord type, such as **Major 7** or **Sus 4**. See [The chord qualities](ref/ref-chords.md) for the notes in each type. |
+| **Kind** | Sets the chord type, such as `maj7` or **Sus 4**. See [The chord qualities](ref/ref-chords.md) for the notes in each type. |
 | **Bass note** | Lets you put any note in the bass, even one outside the chord. |
 | **Held bass** | Keeps one low note sounding as the chords change. Musicians call this a pedal. |
 | **Root below** | Adds the note the chord is named after (the root) an octave lower. |

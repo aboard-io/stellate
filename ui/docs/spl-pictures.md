@@ -83,7 +83,7 @@ motion.set key="follow" value=1
 motion.air layer=0
 ```
 
-See **Four Corners**, **Pendulum Wave** and **Paper Iris**.
+See *Four Corners*, *Pendulum Wave* and *Paper Iris*.
 
 ## Solid shapes
 
@@ -103,7 +103,7 @@ motion.air layer=0
 - [`solid.cam`](ref/cmd-sound.md#solid-cam) moves the eye. `pitch` looks down and `eye` is the distance.
 - [`solid.light`](ref/cmd-sound.md#solid-light) moves two lights, and [`solid.amb`](ref/cmd-sound.md#solid-amb) sets the light that comes from everywhere.
 
-See **Spinning Solid** and **Growing Chart**.
+See *Spinning Solid* and *Growing Chart*.
 
 ## Titles
 
@@ -114,7 +114,7 @@ song.init
 vid.title text="EVENING/EDITION" font="NEWS" look="NEON" speed=64 knobs=[1, 0, 0, 0, 0, 0]
 ```
 
-A slash starts a second line. The knobs are the motion, the size, the typing speed, the color, the position and the entrance. Motion 1 stands still and 2 rolls. Size 0 fits the words to the screen. [The broadcast library](ref/lib-broadcast.md) makes titles with an entrance, a wait and an exit. See **Lower Third** and **Evening News**.
+A slash starts a second line. The knobs are the motion, the size, the typing speed, the color, the position and the entrance. Motion 1 stands still and 2 rolls. Size 0 fits the words to the screen. [The broadcast library](ref/lib-broadcast.md) makes titles with an entrance, a wait and an exit. See *Lower Third* and *Evening News*.
 
 ## A formula for each pixel
 
@@ -189,7 +189,7 @@ Table: Nodes that calculate
 
 A node that depends on neither `X` nor `Y` is worked out once a frame. A node that depends on one of them is worked out once a row or a column. The other nodes run for every pixel and cost the most.
 
-See **Rings**, **Munching Squares** and **Lava**.
+See **Rings**, *Munching Squares* and *Lava*.
 
 ## Changing the picture that is there
 
@@ -216,7 +216,7 @@ vid.sel layer=0
 design.use
 ```
 
-See **Monitor Wall**, **Over the Shoulder** and **Key Shadow**.
+See *Monitor Wall*, *Over the Shoulder* and *Key Shadow*.
 
 ## A wipe
 
@@ -240,7 +240,7 @@ design.use
 - `FIT` stretches the numbers over the whole range of 0 to 255. Connect it directly to `OUT`.
 - `WIPE {"wipe": 11}` gives the numbers of a wipe that STELLATE has.
 
-See **Chevron Wipe**.
+See *Chevron Wipe*.
 
 ## Controls on a picture
 

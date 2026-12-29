@@ -216,7 +216,7 @@ Table: Limits that stop a control
 
 | Sign | Cause | Remedy |
 | --- | --- | --- |
-| **Add a sound** adds nothing. | The song has as many tracks as it can hold. | Remove one that you do not need. |
+| **Add track** adds nothing. | The song has as many tracks as it can hold. | Remove one that you do not need. |
 | A button is pale. | The thing cannot be done now. | Hold the pointer over it to read why. |
 | A key types a letter. | A field has the keyboard. | Click outside the field. |
 

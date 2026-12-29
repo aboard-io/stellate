@@ -29,6 +29,8 @@ Table: The bar, from left to right
 | **Undo**, **Redo** | Take back the last change, and make it again. |
 | **Arrange**, **Map** | Show the song as tracks, or the map. |
 
+On a narrow screen, look in the song menu for **Key and scale…**, **Back to start** and **Metronome** when they do not fit in the bar.
+
 Rest the pointer on a button or a control to read what it is, the key that does the same, and its value. The next tooltip appears at once. Press Tab to see tooltips from the keyboard.
 
 To arm a track, press the dot next to **M** and **S** in its header. Press it again to disarm. On a phone, select the track instead. Press **Record** in the bar. From a stop, count one bar before playing. For a microphone, choose an audio track and allow access when the browser asks. Press **Record** again to finish.
@@ -86,7 +88,7 @@ To work in the editor:
 
 **Fill the window** at the right gives the editor the whole height. When it holds more than fits, it moves sideways or down.
 
-The three dots on the head of a track open [the menu of the track](tracks.md#the-menu-of-a-track).
+To open [the track menu](tracks.md#the-menu-of-a-track), click the three dots on its head. On a phone, hold the head.
 
 ## Rooms
 

@@ -56,7 +56,7 @@ On [the map](library.md#the-library-on-the-map), the studios stand under the son
 
 ## Doing a lesson
 
-For Acid Line, open **Learn**, then **Production** and **Make a style**. Choose **Acid Line**. A step asks for one thing and waits until it hears or sees it.
+For Acid Line, open **Learn**, then **Production** and **Make a style**. Choose *Acid Line*. A step asks for one thing and waits until it hears or sees it.
 
 ![Acid Line: 1 the steps of the lesson, 2 what to do now, 3 how much is done, 4 the drums and the two bass lines, 5 the squares, 6 the knobs, 7 the rack that plays, 8 keeps the song](img/studios-acid-line.png)
 
@@ -144,7 +144,7 @@ To make a drone and put it in a song:
 6. Click **Keep in song**.
    One track is added to the open song, with the Drone Lab as its instrument.
 
-You can also click two things to join them. Click the number of an LFO, then click a control. **Esc** lets go. With the keyboard, press **Enter** on each of the two.
+You can also click two things to join them. Click the number of an LFO, then click a control. `Esc` lets go. With the keyboard, press **Enter** on each of the two.
 
 The drone is kept in the open song, so it comes back with the song. **Undo** in the bar takes back each change, and the choice of a program too. To keep a sound, click the program, type a name and click **Save this sound**. Your sounds stand first in the list, and in the sound picker of a track. They are kept in this browser.
 
@@ -202,7 +202,7 @@ A voice can go round your head. Click its number under **Orbits**, or **All in o
 
 Drag the number of a voice to move it along its ellipse. Drag the square at the far end to change the size and the direction. Drag the other square to make the ellipse rounder or narrower. The arrow keys do the same. An LFO can move all the controls.
 
-Use headphones. For speakers, click **Speakers**. The program **Planets** is a good start.
+Use headphones. For speakers, click **Speakers**. The program *Planets* is a good start.
 
 ### Feedback
 
@@ -212,7 +212,7 @@ A line into a voice bends the wave of the voice. A line into a module sends the 
 
 ### Inserts
 
-Each voice goes through its own effects first, and is then put in its place: its level, and its pan or its orbit. After that come the filter bank, the effects for all, the delay, **Space**, **Drive** and **Level**. **+ Insert** puts in an effect. The same effect can be there more than once.
+Each voice goes through its own effects first, and is then put in its place: its level, and its pan or its orbit. After that come the filter bank, the effects for all, the delay, **Space**, **Drive** and **Level**. **+ INSERT** puts in an effect. The same effect can be there more than once.
 
 Drag from a voice, or from **Out** of an insert, to another insert to draw a line. A dashed line is where the sound goes when you draw nothing. The final mix has a fader for everything that can go straight out.
 
@@ -228,7 +228,7 @@ Table: The controls of Drone Lab
 | --- | --- | --- | --- |
 | **Play drone**, **Stop drone** | Button | Stopped | Starts and stops the drone. |
 | **Keep in song** | Button | None | Adds the drone to the open song as a track. |
-| Program | 39 programs | **Cabinet 55** | Sets all the controls at once. |
+| Program | 39 programs | *Cabinet 55* | Sets all the controls at once. |
 | Note | 12 keys | D | Sets the note that all the voices are tuned from. |
 | Octave | 1 to 4 | 2 | Sets the octave of that note. |
 | **Glide** | 0 to 4 minutes | 30 s | Sets how long the drone takes to reach a new note. |

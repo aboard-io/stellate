@@ -12,7 +12,7 @@ To make a sound file, a MIDI file or a video of a song, see [Exporting](exportin
 
 ## Where the song is kept
 
-The browser keeps the open song as you work, and it is there when you open STELLATE again. It is a working copy and not a safe one:
+The browser keeps the open song as you work, and it is there when you reopen STELLATE. It is a working copy and not a safe one:
 
 - Opening another song replaces it.
 - Clearing the browser's data for the site removes it, and removes your saved songs too.
@@ -41,7 +41,7 @@ A change goes to the session about half a second after your hand rests.
 
 ## The menu of the song
 
-Click the name of the song at the left of the bar to open its menu.
+Click the song name at the left of the bar. On a phone, tap the menu button there.
 
 Table: The menu of the song
 
@@ -59,11 +59,12 @@ Table: The menu of the song
 | **Previous versions…** | Opens the song as it was before. |
 | **Export…** | Opens [the Export room](exporting.md). |
 | **Copy link** | Copies the address that holds the song. |
-| **Chords**, **Perform**, **Video** | Open that tab under the song. |
+| **Chords**, **Video** | Open the chord or video editor. |
 | **Start page** | Shows the choices that the page began with. |
 | **Language…** | Chooses the language of the page. |
 | **Note names…** | Chooses how notes are called. |
 | **Shortcuts…** | Chooses the keys for the most used commands. |
+| **MIDI setup…** | Choose inputs, outputs, controllers and a clock. |
 
 ![The menu of the song: 1 the name that opens it, 2 opens a file, 3 saves the song, 4 opens the Export room, 5 saves a disk, 6 copies a link](img/files-picture.png)
 
@@ -108,7 +109,7 @@ The dots have spare information, so a picture that a message service has changed
 
 ## Dropping a file on the window
 
-You can drag a file from the desktop onto the window, in place of Open a file….
+You can also drag a file from the desktop onto the window instead of choosing **Open file…**.
 
 Table: The files that STELLATE opens
 
@@ -190,13 +191,13 @@ for k in keys(song)
 end
 ```
 
-This cell reads single values. The last line says about how many characters the file has.
+This cell reads single values. The last line counts the tracks. A whole song can be too long for one string.
 
 ```spl
 say song.tracks[2].name
 say song.tracks[2].patterns[0].notes[0]
 say song.sections
-say len(str(song))
+say len(song.tracks)
 ```
 
 A track, a pattern and a sound are maps too, so a script can copy them. This cell gives the sound of track 2 to track 5 and writes a line for it. Listen for the same piano an octave higher.

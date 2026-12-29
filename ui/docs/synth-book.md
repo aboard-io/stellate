@@ -16,7 +16,7 @@ To open the page of an instrument:
 2. Click an instrument.
    Its page opens, silent until you play it.
 
-You can also start from the Library. Choose a sound, and click In the Synth Book. The button is there when the sound has a page.
+You can also start from the Library. Choose a sound and click **Open in Synth Book**. The button is there when the sound has a page.
 
 ## Holding a pin
 

@@ -19,7 +19,7 @@ To find the lesson from an open song:
    Four styles appear.
 5. Choose **House**. Its button says **Start →** or offers to continue a draft.
 
-[Open the lesson now](#course:first/in)
+[Open the lesson now](#learn:first/in)
 
 House has ten steps. A loop plays while you work. The first steps write the kick, the clap and the hats. Then come the bass, the chords and the hook. The last steps make a plan of the whole song and look back at it.
 
@@ -51,7 +51,7 @@ To set up a song in A minor:
    The song has four tracks called Drums, Bass, Keys and Lead. Its first part, Verse, lasts eight bars.
 2. Press the tempo number in the top bar. On a phone, choose **Tempo…** in the song menu.
 3. Drag **Tempo** to 118 and close the menu.
-4. Press the key in the bar. On a phone, choose **Key and scale…** in the song menu.
+4. Press the key in the bar. If it is hidden, choose **Key and scale…** in the song menu.
 5. Choose A.
 6. Open the same menu again and choose **Minor**.
 
@@ -81,20 +81,24 @@ Tap an empty step to add a hit. Use the [eraser](notes.md) to remove it.
 
 ## Writing the bass
 
+On a phone, hold still for a moment before dragging out a long note. A quick drag scrolls the grid.
+
 For the other tracks, each row is a pitch. The colored rows are the key note of the song, here A.
 
 To write a bass line:
 
 1. Select the Bass track and open **Clip**.
 2. Open the length button, now **2 bars**. Choose **1 bar**.
-3. Select **Pencil** and draw a note two steps long at the start of the A1 row. Find A1 three semitones below C2.
+3. Select **Pencil** (the pencil icon). Draw a note two steps long at the start of the A1 row.
+   A1 is three semitones below C2.
 4. Draw a second note on A1 at the last step of beat 1.
 5. Add a note on the third step of beat 2 and another on the third step of beat 3.
    You now have four notes.
 
 To try another bass sound:
 
-1. Open the three dots on the Bass track. On a phone, return to **Tracks** and hold the track header.
+1. Open the three dots on the Bass track. On a phone, hold its name in **Tracks**.
+   Tapping the name opens **Sound** instead. The three dots on the instrument card also open the menu.
 2. Choose **Replace instrument…**.
 3. Type `fat saw` in the search field at the top of the browser.
 4. Choose the preset *Fat saw bass*.
@@ -111,7 +115,7 @@ The pencil can write three notes of the scale at once. To play Am, Em, F and Dm:
    Only the notes of A minor have rows.
 4. Open **Pitch**. Under **Notes to add with the pencil**, choose **Triad**.
 5. Close the menu and select **Pencil**.
-6. Press the A4 row at the start of bar 1. Drag to the end of the bar.
+6. Drag along A4 from the start of bar 1 to its end. On a phone, hold still for a moment before dragging.
    Three notes appear.
 7. Draw a full bar on E4 in bar 2, F4 in bar 3 and D4 in bar 4.
 8. Lower the Keys track level until you hear the bass clearly. On a phone, open **Mix** to find its fader.
@@ -132,7 +136,7 @@ To bring in the bass at bar 9:
 6. Press the bar ruler near the end of bar 8 and press **Play**.
    Listen for the bass as Verse 2 begins.
 7. Stop playback.
-8. Press **Back to start** in the bar or choose it in the phone song menu.
+8. Press **Back to start** in the bar. If it is hidden, choose it in the song menu.
 9. Press **Play** to hear both parts.
 
 To repeat the change, drag across the strip above the bar numbers. Turn on **Loop** to repeat the marked bars.
@@ -202,7 +206,7 @@ let open = knob("open", "Bass filter", 20, 120, 60)
 let hats = toggle("hats", "Busy hats", false)
 ```
 
-The next cell uses them. Run it, then move the controls while it plays. The cell runs again at each move and the music goes on from its place. A higher **Bass filter** makes the bass brighter.
+The next cell uses them. Run it, then move the controls while it plays. The cell runs again at each move and the music goes on from its place. A higher `Bass filter` makes the bass brighter.
 
 ```spl
 song.bpm value=speed.value

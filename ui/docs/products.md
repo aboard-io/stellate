@@ -169,7 +169,7 @@ To open an instrument from Play:
 
 For Acid, open **Studios**. Look under **Experiments** · **Beats and lines**. For the Acid Line lesson, open **Learn**, then **Production** and **Make a style**.
 
-In the Stellate 85, **FILE** has **KEEP IN SONG**, which adds its four tracks to your song, and **OPEN AS A NEW SONG**. Drone Lab has **Keep in song** too. In a studio such as Acid Line, **Keep as my song** replaces the open song with the one that you made there.
+In the Stellate 85, **FILE** has **KEEP IN SONG**, which adds its four tracks to your song, and **Open as a new song**. Drone Lab has **Keep in song** too. In a studio such as Acid Line, **Keep as my song** replaces the open song with the one that you made there.
 
 Read next: [Studios and rooms](studios.md).
 

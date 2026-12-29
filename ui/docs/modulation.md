@@ -43,11 +43,11 @@ To make an LFO move a control:
 
 The picture shows two turns of the LFO. Whatever is blue can be dragged, and its name appears when you touch it.
 
-- **The points** make the shape. Every shape that repeats has them, so you can begin from a sine and change it. Drag the line itself to pull a new point out of it, or double-click it. Double-click a point to take it away.
-- **The rings** bend the line between two points. Double-click one to make its line straight.
-- **The steps**, when that shape is chosen, are drawn by dragging across them.
-- **Under the picture**: the triangle is where a note starts, the diamond moves the middle of the turn, and the bar is the end of the turn. A longer turn is a slower LFO. **In time** holds it to the lengths of notes.
-- **Over the picture** the triangle rounds the shape. At the right edge is the depth.
+- The points make the shape. Every shape that repeats has them, so you can begin from a sine and change it. Drag the line itself to pull a new point out of it, or double-click it. Double-click a point to take it away.
+- The rings bend the line between two points. Double-click one to make its line straight.
+- The steps, when that shape is chosen, are drawn by dragging across them.
+- Under the picture: the triangle is where a note starts, the diamond moves the middle of the turn, and the bar is the end of the turn. A longer turn is a slower LFO. **In time** holds it to the lengths of notes.
+- Over the picture the triangle rounds the shape. At the right edge is the depth.
 
 The smaller line below is what a note gets from its beginning. Drag its lower dot for **Delay**, which holds the LFO back, and its upper dot for **Fade in**.
 
@@ -91,9 +91,9 @@ To connect a control:
 Undo takes back the route and its amount together. Drag the LFO there again to change the amount later.
 
 - The handle of a picture stands for two controls, such as the brightness and the edge of a filter. Go a little to the side for one, and a little down for the other. Both names are shown.
-- **The wave cube** has one, two or three ways to go. The part of the cube that you are over says which.
+- The wave cube has one, two or three ways to go. The part of the cube that you are over says which.
 - A control that is not on the page: rest on a tab, and it opens while you still hold the LFO. At the edge of a list, the list moves on.
-- **Another track**: an LFO belongs to its own sound. Over a control of another track you are offered the LFO of that track in its place.
+- Another track: an LFO belongs to its own sound. Over a control of another track you are offered the LFO of that track in its place.
 
 **More** has the envelopes, **How hard**, **Mod wheel**, **Pressure** and **Chance**, which are dragged in the same way. Click an LFO in the bar to open its settings.
 

@@ -23,14 +23,14 @@ To play the chosen track:
 4. Press A, D and G together. On a phone, tap the notes on the piano.
    The track plays a chord.
 
-The buttons beside **C4** move the keys down and up by an octave. On a track of drums, the box shows a pad for each drum.
+The buttons beside `C4` move the keys down and up by an octave. On a track of drums, the box shows a pad for each drum.
 
 To play from a MIDI keyboard:
 
 1. Connect the keyboard to the computer.
 2. Choose **MIDI setup…** from the song menu.
 3. Turn on **Web MIDI**.
-   The first time, the browser asks to use MIDI devices.
+   Allow MIDI access when the browser asks.
 4. Under **Keys**, turn off **Keys by channel**. Choose the track under **All inputs play**.
 5. Play a key.
    The chosen track sounds.
@@ -38,14 +38,14 @@ To play from a MIDI keyboard:
 ## Keeping what you played
 
 Play the keys or pads, or use a MIDI keyboard. If you hear a phrase you want,
-choose its track and press **Keep** beside the tempo. Each track remembers
+press **Keep take** in the bar. It uses the last track you played. If it is hidden, choose **Keep last take…** in the song menu. Each track remembers
 five minutes of notes in memory. Closing the song clears them.
 
 * With the song playing, the notes go where you played them. If a part went
   round several times, Keep takes the last complete pass with notes.
 * With the song stopped, Keep suggests the tempo and where the first beat
-  falls. Choose Use this tempo, **Half** or **Double**. A pickup starts
-  in the bar before the first beat. **Keep the song tempo** places the first
+  falls. Choose a tempo in beats per minute. The menu offers the estimate, half of it and twice it. A pickup starts
+  in the bar before the first beat. **Keep song tempo** places the first
   note at the start of the chosen part. **Cancel** leaves the song alone.
 
 The notes keep their strength and bends. The sustain pedal lengthens them.
@@ -60,14 +60,14 @@ To write what you play into a part:
 2. Click the name of a track.
 3. Open **Clip** and press **Keys**.
 4. Press **Record**.
-   The part goes round, and the button says **Stop**.
+   The part repeats and the record button lights up.
 5. Play the notes.
 6. Press **Record** again to finish.
    The notes are in the part, and you can [edit them](notes.md).
 
 You can also press **Record** in the note editor, where you see the notes arrive, and **Step** there writes [one step at a time](notes.md#writing-one-step-at-a-time).
 
-A part that had no notes on the track gets new ones. A part that has notes keeps them, and gets yours as well. **Click** plays the beat while you record. **Straighten**, under **More**, sets how far the notes move to the grid: 0 keeps them as you played them.
+A part that had no notes on the track gets new ones. A part that has notes keeps them, and gets yours as well. **Click** plays the beat while you record. **Quantize**, beside **Click**, sets how far the notes move to the grid: 0 keeps them as you played them.
 
 ## Turning a knob from a controller
 
@@ -81,7 +81,7 @@ To teach a setting:
 3. Move a knob on the controller.
    The setting on the page follows it from then on.
 
-The same menu then has **Stop following**, with the number of the controller.
+The same menu then has **Stop following controller**, with the number of the controller.
 
 To teach several, open **MIDI setup…** and choose **Controllers**, then **Learn on the page**. Touch a setting on the page, move a knob on the controller, and go on with the next.
 

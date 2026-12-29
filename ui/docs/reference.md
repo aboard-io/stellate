@@ -48,7 +48,7 @@ The reference stays in this browser profile until you choose **More**, then **Re
 
 The thick line shows your song. The thin line shows the recording or its selected loop. The curves are matched by loudness even when you turn off **Match loudness** in **More**. The highest point of the pair is 0 dB. The shading shows where the two differ.
 
-Read from low to high, with equal space for each octave. **More bass** means your mix has more bass than the recording. During playback the song curve averages a few seconds. Stop after measuring to see the whole song.
+Read from low to high, with equal space for each octave. *More bass* means your mix has more bass than the recording. During playback the song curve averages a few seconds. Stop after measuring to see the whole song.
 
 ## Related topics
 

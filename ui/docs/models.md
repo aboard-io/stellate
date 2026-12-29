@@ -217,7 +217,7 @@ Table: The cards of NEURON
 | **Voice**, with its number | Shows the source of the chosen voice, with its controls. The bin takes the voice out. |
 | **All voices** | Sets the filter, the drive and the width. |
 | **Movement** | Shows the loudness, the LFOs and the paths over time. |
-| **Loudness** | Sets how the note of the chosen voice starts and ends. **Points** draws it as a line. |
+| **Loudness** | Sets how the note of the chosen voice starts and ends. Draw a line to set its shape. |
 | **What moves what** | Joins a movement to a control, and says how far it goes. |
 
 To build a sound of two voices:
@@ -300,9 +300,9 @@ A WILD operator can take a push from another one. In [the links between operator
 
 A patch joins units, such as a bow, a string and a body. It is played by the operator NET. You write a patch in a script, and a [modular rack](racks.md) is the way to build one by hand.
 
-- A **unit** is one model or one block for a signal. It stands in a slot of the patch, and there are up to 16 slots.
-- A **cable** carries a value one way, from an output to an input.
-- A **joint** ties two units so that each feels the other: a string pushes back against the bow.
+- A unit is one model or one block for a signal. It stands in a slot of the patch, and there are up to 16 slots.
+- A cable carries a value one way, from an output to an input.
+- A joint ties two units so that each feels the other: a string pushes back against the bow.
 
 Table: The parts of a patch
 

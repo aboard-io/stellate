@@ -115,7 +115,7 @@ function cards(tab) {
   if (!id) {
     const t = U.t, tr = s.tracks[t];
     if (tab === 'mods' && moves(t)) return mover(t);
-    if (tab !== 'effects') return [...instrument(t), W.S88DawLoops(g)];
+    if (tab !== 'effects') return [...instrument(t), tab === 'sound' && W.S88DawLoops(g)].filter(Boolean);
     return [labs({ t }), ...effects({ t }, tr.inserts), Z.eq(t), channel('t' + t, nice(tr.name), { t }, ['tracks', t], tr, color(t)), ...tr.mode === 3 ? g.padEffects(t, U.pad) : []];
   }
   if (id === 'master') {
@@ -178,8 +178,8 @@ function modelLab(box) {
   if (!views.has(id)) views.set(id, {});
   // A moved track keeps its page but needs fresh song paths and callbacks.
   const key = [identity, U.t, t, id].join('/');
-  const mounted = box.children[into < 0 ? 0 : 1];
-  if (mounted?.labKey === key && box.children.length === (into < 0 ? 1 : 2)) {
+  const mounted = box.querySelector('.ml-face')?.children[0];
+  if (mounted?.labKey === key) {
     mounted.sync(controls);
     return true;
   }
@@ -206,7 +206,13 @@ function modelLab(box) {
     source: values => W.S88InstrumentKit.instrumentToSpl({ ...instrument, controls: values }, spec)
   });
   view.labKey = key;
-  box.replaceChildren(...(into < 0 ? [] : [TR.midiTo(U.t,'dv'+U.t)]),view);
+  const next = button('to-loops', [msg('playing-loops'), icon('fwd', 14)], () => {
+    const loops = box.nextElementSibling;
+    loops.scrollIntoView({ block: 'nearest', inline: 'start' });
+    loops.querySelector('.py-ring')?.focus({ preventScroll: true });
+  }, { class: 'pl-b ml-next' });
+  box.replaceChildren(h('div', { class: 'ml-face' }, view), next);
+  if (into >= 0) box.prepend(h('div', { class: 'dvmidi' }, msg('midi-to'), TR.midiTo(U.t, 'dv'+U.t)));
   return true;
 }
 
@@ -221,7 +227,13 @@ function draw(box, id = null, tab = 'sound') {
       const strip = box.querySelector('.ml-strip') || h('div', { class: 'ml-strip' }, h('div'), h('div'));
       if (modelLab(strip.children[0])) {
         if (!strip.parentElement) box.replaceChildren(strip);
-        lay(strip.children[1], [W.S88DawLoops(g, into < 0 ? U.t : into)], null, tab);
+        strip.dataset.scroll = 'models' + U.t;
+        const slot = strip.children[1], loops = W.S88DawLoops(g, into < 0 ? U.t : into);
+        const key = [loops.key, strip.clientWidth, strip.clientHeight].join('/');
+        if (slot.loopKey !== key || U.seek) {
+          lay(slot, [loops], null, tab);
+          slot.loopKey = key;
+        }
         return;
       }
     }
@@ -238,7 +250,7 @@ function lay(box, made, first, tab) {
   if (U.seek) for (const q of list) if ((q.sections || []).some(s => (s.list || []).some(e => e?.dataset?.k === U.seek))) U.open.add(q.id);
   // (one card alone has the whole width: its picture takes what is left)
   if (list.length === 1 && list[0].sections?.[0]?.w) list[0] = { ...list[0], sections: list[0].sections.map((q, i) => i ? q : { ...q, w: [q.w[0], q.w[1], 99] }) };
-  g.D.lay(body, list);
+  g.D.lay(body, list, { stack: innerWidth <= 820 });
   // (which card is which effect, for the hand and for what goes to one)
   const at = U.bus ? { g: U.bus === 'master' ? -1 : Number(U.bus.slice(3)) } : { t: U.t }, shown = list;
   shown.forEach((q, i) => { if (q.moves) body.children[i].dataset.slot = q.moves.list[q.moves.i].slot; if (q.id) body.children[i].dataset.card ||= q.id; });

@@ -190,11 +190,11 @@ Table: The ladder filters
 
 | Model | What SHAPE does |
 | --- | --- |
-| **ACID 24** | Nothing. |
-| **LADDER 24** | Takes the sound from an earlier stage, from 24 down to 6 dB an octave. |
-| **DIODE 24** | Removes bass from the resonance. |
+| `ACID 24` | Nothing. |
+| `LADDER 24` | Takes the sound from an earlier stage, from 24 down to 6 dB an octave. |
+| `DIODE 24` | Removes bass from the resonance. |
 | **OTA 24** | Gives back the bass that resonance takes away. |
-| **POLE MIX** | Moves from low-pass through band and notch to high-pass. |
+| `POLE MIX` | Moves from low-pass through band and notch to high-pass. |
 
 ```spl scope
 song.init
