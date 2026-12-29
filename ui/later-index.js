@@ -341,7 +341,7 @@ files: [
 {"file":"drone-voices.js","lines":354,"hash":"15ry0rlgqdb","names":{"S88DroneVoices":"o"}},
 {"file":"table/things.js","lines":298,"hash":"mwbibqur0y","names":{"S88RoomFinishes":"o","S88TableThings":"a","S88TableStarts":"a"}},
 {"file":"table/solid.js","lines":156,"hash":"r7zi9gk6qq","names":{"S88TableSolid":"o"}},
-{"file":"table/throw.js","lines":84,"hash":"4xxy0ktpp0","names":{"S88TableThrow":"o"}},
+{"file":"table/throw.js","lines":92,"hash":"1kgz8u02re4","names":{"S88TableThrow":"o"}},
 {"file":"west-distributor-dsp.js","lines":769,"hash":"e3mzf1pvpe","names":{"S88WestDistributorDsp":"o"}},
 {"file":"synthbook-monos.js","lines":70,"hash":"1n4bbyn5bqs","names":{"S88SynthbookMonos":"f"},"with":["synthbook-monos.js","synthbook-drums.js","synthbook-pages.js"]},
 {"file":"synthbook-drums.js","lines":33,"hash":"23dot4td42c","names":{"S88SynthbookDrums":"f"},"with":["synthbook-monos.js","synthbook-drums.js","synthbook-pages.js"]},
