@@ -68,7 +68,8 @@ uniform vec3 eye, sun, sunCol; uniform vec2 org; uniform float reach, crisp, bia
 uniform vec4 hall, loop, finish; uniform float roof; uniform vec3 glows; // hall: the walls, from the view's middle; loop: the tape's middle and half its size; glows: ambient, lamps, window
 const float RAILS = ${RAILS}., TOP = ${TOP}., BAY = ${BAY}.; const vec3 LAMP = vec3(1., .80, .56), SKY = vec3(.80, .93, 1.06), BOUNCE = vec3(.72, .66, .60);
 float h1(vec2 p) { p = fract(mod(p, 2039.) * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-float ns(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
+uniform int style; // 0 as in a photograph; the others: LOOKS, below
+float ns(vec2 p) { if (style > 0) return .5; vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h1(i), h1(i + vec2(1, 0)), f.x), mix(h1(i + vec2(0, 1)), h1(i + vec2(1, 1)), f.x), f.y); }
 float shadowed(vec4 q) { vec3 p = q.xyz / q.w * .5 + .5; if (crisp < .5 || eye.y < 0. || p.z > 1. || p.x < .01 || p.y < .01 || p.x > .99 || p.y > .99) return 1.; float s = 0.; for (int x = -1; x <= 1; ++x) for (int y = -1; y <= 1; ++y) s += texture(shade, vec3(p.xy + vec2(x, y) * 1.4 / 2048., p.z - bias)); return s / 9.; }
 float gloss = 1.;
 float wide(vec3 at) { return length(eye - at) * px1; } // centimetres to a pixel
@@ -86,10 +87,34 @@ float paneX(float x) { return round((x + org.x) / 960.) * 960. - org.x; }
 vec3 lying(vec3 at, vec3 n) { vec3 c = mix(BOUNCE, SKY, .5 + .5 * n.y) * nook(at, n) * glows.x + lamps(at, n) * glows.y; if (at.z - hall.y > 700.) return c; vec3 d = vec3(paneX(at.x), 150., hall.y) - at; float q = dot(d, d); d /= sqrt(q); return c + smoothstep(700., 400., at.z - hall.y) * vec3(1., .74, .46) * glows.z * clamp(dot(n, d) + .15, 0., 1.) * clamp(-d.z * 1.6, 0., 1.) * 9000. / (q + 14000.); }
 /** the lamp over the tape, less away from it and none above the rails */
 vec3 sunny(vec3 at) { return sunCol * mix(.16, 1., smoothstep(150., 0., length(max(abs(at.xz - loop.xy) - loop.zw, 0.)))) * smoothstep(roof - 10., roof - 34., at.y); }
-vec3 matt(vec3 at, vec3 n, vec3 base) { return base * (max(dot(n, normalize(sun - at)), 0.) * sunny(at) + lying(at, n)); }
 const int KIND[32] = int[32](${WALLS.flat().join(', ')}); const vec3 TONE[4] = vec3[4](vec3(.155, .20, .235), vec3(.21, .115, .062), vec3(.28, .275, .255), vec3(.9, .62, .36));
 int kindAt(int side, float u) { int i = int(floor(u / BAY + .5)); return KIND[side * 8 + ((i % 8) + 8) % 8]; }
-${AROUND}vec3 light(vec3 at, vec3 n, vec3 v, vec3 base, float rough, float metal, float sh) {
+${AROUND}float luma(vec3 c) { return dot(c, vec3(.2126, .7152, .0722)); }
+/** a color with less grey in it, or more */
+vec3 vivid(vec3 c, float k) { return max(mix(vec3(luma(c)), c, k), 0.); }
+/** a value in steps, each with an edge no wider than a pixel or two */
+float steps(float x, float n) { float y = x * n, f = fract(y), w = clamp(fwidth(y), .02, .5); return (floor(y) + smoothstep(1. - w, 1., f)) / n; }
+/** the drawn looks: 1 painted models, 2 a cartoon, 3 a print of a few inks, 4 pen and wash on paper */
+vec3 plainly(vec3 at, vec3 n, vec3 v, vec3 base, float rough, float metal, float sh) {
+  vec3 L = normalize(sun - at), H = normalize(L + v); float soft = nook(at, n), wrap = .5 + .5 * dot(n, L), bright = .30 + .70 * clamp(glows.x * 2.2, 0., 1.);
+  float key = max(dot(n, L), 0.) * sh; base = mix(base, base * .7 + .16, metal);
+  if (style == 1) { vec3 c = pow(vivid(base, 1.1), vec3(.55)); // (dark things are lifted, and nothing shines)
+    return c * mix(vec3(.46, .50, .62), vec3(1.75, 1.62, 1.46), .5 * wrap * wrap + .5 * key) * soft * bright; }
+  float spot = rough < .5 ? step(.5, pow(max(dot(n, H), 0.), mix(120., 24., rough)) * sh) : 0.;
+  if (style == 2) { vec3 c = pow(vivid(base, 1.25), vec3(.56)); float t = steps(clamp(.3 * wrap + .8 * key, 0., .999), 3.);
+    return (c * mix(vec3(.62, .58, .92), vec3(1.95, 1.84, 1.62), clamp(t * 1.5, 0., 1.)) + spot * .9) * mix(.86, 1., soft) * bright; }
+  float lit = smoothstep(.30, .34, key + .12 * wrap), l = clamp(luma(pow(base, vec3(.5))), 0., 1.); vec3 hue = pow(base, vec3(.5)) / max(l, .06);
+  if (style == 3) { // (four inks: night blue, coral, gold and cream, by how light a thing is and how warm)
+    float warm = clamp((hue.r - hue.b) * .9, 0., 1.), x = l * .8 + .34 * lit + .06; vec3 night = vec3(.020, .035, .120), coral = vec3(.78, .10, .055), gold = vec3(.95, .47, .07), cream = vec3(1.5, 1.26, .92), teal = vec3(.03, .22, .27);
+    vec3 mid = warm > .38 ? coral : teal, up = warm > .38 ? gold : vec3(.32, .62, .58); float a = fwidth(x) + .004;
+    return mix(mix(mix(night, mid, smoothstep(.24 - a, .24 + a, x)), up, smoothstep(.56 - a, .56 + a, x)), cream, smoothstep(.84 - a, .84 + a, x)) * bright + spot * .3; }
+  float ink = steps(clamp(l * .95 + .30 * lit + .04, 0., .999), 5.); // (pen and wash)
+  return vec3(2.3, 2.16, 1.86) * mix(.10, 1., ink * ink) * mix(vec3(1.), min(hue, 2.2), .30) * bright; }
+vec3 matt(vec3 at, vec3 n, vec3 base) {
+  if (style > 0) return plainly(at, n, normalize(eye - at), base, 1., 0., 1.) * mix(.8, 1., clamp(at.y / 60., 0., 1.));
+  return base * (max(dot(n, normalize(sun - at)), 0.) * sunny(at) + lying(at, n)); }
+vec3 light(vec3 at, vec3 n, vec3 v, vec3 base, float rough, float metal, float sh) {
+  if (style > 0) return plainly(at, n, v, base, rough, metal, sh);
   if (eye.y < 0.) return base * (1. - metal * .7) * (mix(BOUNCE, SKY, .5 + .5 * n.y) * glows.x + LAMP * glows.y * .5 * max(n.y, 0.) + sunny(at) * max(dot(n, normalize(sun - at)), 0.) * sh) + metal * base * .06; // (upside down, under the floor's shine: seen faintly, so lit plainly)
   vec3 L = normalize(sun - at), H = normalize(L + v); float nl = max(dot(n, L), 0.), nv = max(dot(n, v), 0.), pw = mix(180., 6., rough); vec2 off = max(abs(at.xz - loop.xy) - loop.zw, 0.);
   vec3 spec = mix(vec3(.045), base, metal), key = sunny(at) * sh;
@@ -117,10 +142,11 @@ void main() {
     vec3 base = mix(vec3(.036, .027, .022), vec3(.118, .085, .063), clamp(grain * .60 + (id - .5) * .6 * near + .20, 0., 1.));
     float jz = (.5 - abs(fract(W.y / 8.) - .5)) * 8., jx = (.5 - abs(fract(x / len) - .5)) * len, gap = max(smoothstep(.05 + f.y, .02, jz) * min(1., .12 / max(f.y, .001)), smoothstep(.05 + f.x, .02, jx) * min(1., .12 / max(f.x, .001)));
     base *= 1. - .72 * gap; float rough = .30 + .22 * grain; n = normalize(vec3((id - .5) * .010, 1., (grain - .5) * .02 + (id - .5) * .016)); gloss = .5;
-    c = light(at, n, v, base, rough, 0., sh); a = mix(1., .93 - .30 * pow(1. - max(dot(n, v), 0.), 2.), under * smoothstep(900., 300., length(at.xz)));
+    c = light(at, n, v, base, rough, 0., sh); a = style > 1 ? 1. : mix(1., .93 - .30 * pow(1. - max(dot(n, v), 0.), 2.), under * smoothstep(900., 300., length(at.xz)));
     vec4 w = abs(vec4(at.x - hall.x, at.z - hall.y, hall.z - at.x, hall.w - at.z)); c *= mix(.55, 1., smoothstep(0., 9., min(min(w.x, w.y), min(w.z, w.w)))); }
   else { // the ground outside: a plain grey, dark by the walls and away into the light behind
     vec2 q = max(max(hall.xy - at.xz, at.xz - hall.zw), 0.); float d = length(q); c = back * mix(.62, 1., smoothstep(0., 70. + dist * .12, d)) * mix(1.12, 1., smoothstep(dist * .3, dist * 2.2, length(at.xz))); }
+  if (style > 0 && in1 < .5) c = (style == 3 ? vec3(.95, .47, .07) : style == 4 ? vec3(2.3, 2.16, 1.86) : style == 2 ? vec3(.34, .62, .80) : vec3(.62, .60, .58)) * mix(.8, 1., smoothstep(0., 60., length(max(max(hall.xy - at.xz, at.xz - hall.zw), 0.))));
   o = vec4(tone(c) + (h1(gl_FragCoord.xy) - .5) / 170., a); }`; // (a grain finer than one step, or the plain ground shows its steps)
 // the walls' bays and the ceiling's. inst: where (the table's), what way it faces (0..3 a wall, 4 5 the ceiling, 6..9 a corner), its own number
 const ROOM_V = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; layout(location=3) in vec4 inst; uniform mat4 vp; uniform vec2 org; uniform vec4 low; uniform float up, roof, railY; out vec3 at, nn; out vec2 q, on; flat out vec3 face; flat out float id;
@@ -167,7 +193,7 @@ void main() {
     o = vec4(tone(glass), 1.); return;
   }
   if (deep < 1.) base *= deep; float lift = m == 5 || (m == 0 && face.y < 0.) || m == 9 ? 1. : 0.;
-  vec3 c = matt(at, n, base); c += base * lift * vec3(.62, .60, .57) * (glows.x * .55 + glows.y * .5) * (.75 + .25 * n.x + .12 * n.z); // (the floor's light on the ceiling)
+  vec3 c = matt(at, n, base); if (style == 0) c += base * lift * vec3(.62, .60, .57) * (glows.x * .55 + glows.y * .5) * (.75 + .25 * n.x + .12 * n.z); // (the floor's light on the ceiling)
   o = vec4(tone(c), 1.); }`;
 const LINE_V = `layout(location=0) in vec4 p; uniform mat4 vp; uniform vec2 org; uniform float r; uniform vec3 right; out vec2 q; void main() { float e = float(gl_VertexID & 1) * 2. - 1., t = float((gl_VertexID >> 1) & 1); vec3 w; if (p.w < .5) { w = vec3(p.x - org.x, p.z * t, p.y - org.y); w += right * e * r; q = vec2(e, w.y); } else { q = vec2(e, t * 2. - 1.); w = vec3(p.x - org.x + e * p.z, .05, p.y - org.y + (t * 2. - 1.) * p.z); } gl_Position = vp * vec4(w, 1.); }`;
 const LINE_F = `in vec2 q; uniform float ring, px; out vec4 o; void main() { float a; if (ring > .5) { float d = length(q); a = smoothstep(.10, .04, abs(d - .82)) * .75 + smoothstep(.8, .0, d) * .30; o = vec4(vec3(.02, .025, .03), a * .8); } else { float f = fract(q.y / 10.); a = mix(smoothstep(.62, .56, abs(f - .5) * 2.), .55, smoothstep(1., 4., px)); o = vec4(.93, .90, .82, a * .42); } }`;
@@ -277,7 +303,7 @@ function make(gl) {
       // Never hide an instrument already standing outside a smaller preset.
       const x = Math.max(room?.w / 2, -b[0]+10, b[2]+10), y = Math.max(room?.d / 2, -b[1]+10, b[3]+10);
       S.goal = room ? [-x,-y,x,y] : [-Math.max(180, out(AIR - b[0])), -Math.max(180, out(AIR - b[1])), Math.max(180, out(b[2] + AIR)), Math.max(180, out(b[3] + AIR))]; if (!S.hall) S.hall = S.goal.slice(); },
-    room: () => S.goal.slice(), like: () => [...S.goal, S.roof, S.railY, S.rig, S.finish[3], S.goal.every((v, i) => v === S.hall[i]), studio.level, Math.round(Math.max(S.loop[2], S.loop[3]) / 40)].join(), height: (x, y) => (x > S.goal[0] && y > S.goal[1] && x < S.goal[2] && y < S.goal[3] ? S.railY : 0),
+    room: () => S.goal.slice(), like: () => [...S.goal, S.roof, S.railY, S.rig, S.finish[3], S.goal.every((v, i) => v === S.hall[i]), studio.level, studio.style || 0, Math.round(Math.max(S.loop[2], S.loop[3]) / 40)].join(), height: (x, y) => (x > S.goal[0] && y > S.goal[1] && x < S.goal[2] && y < S.goal[3] ? S.railY : 0),
     sun(d, yaw = 0) {
       const k = Math.pow(2, Math.max(0, Math.ceil(Math.log2(d / 210) * 2) / 2)), c = Math.cos(yaw), s = Math.sin(yaw), L = [LEAN[0] * c + LEAN[2] * s, LEAN[1], LEAN[2] * c - LEAN[0] * s], away = 300 + 110 * k, half = 64 * k, n = 20, f = away + 110 * k; // (from over the ceiling, so what hangs there throws its shadow too)
       S.sun = L.map(v => v * away); const x = unit(cross([0, 1, 0], L)), y = cross(L, x), o = new Float32Array(16); o[0] = o[5] = 1 / half; o[10] = -2 / (f - n); o[14] = -(f + n) / (f - n); o[15] = 1;
@@ -291,7 +317,7 @@ function make(gl) {
       if (key !== S.made) { S.made = key; build(H, c, x, y); }
     },
     light(pr) {
-      const f = S.f, H = S.hall, L = S.loop, l = clamp(studio.level, 0, 1), [X, Y] = f.org; gl.uniform3fv(pr.u('eye'), f.eye); gl.uniform3fv(pr.u('sun'), S.sun); gl.uniformMatrix4fv(pr.u('lvp'), false, S.lvp); gl.uniform1f(pr.u('bias'), S.bias); gl.uniform2f(pr.u('org'), X, Y); gl.uniform1f(pr.u('crisp'), f.crisp ? 1 : 0); gl.uniform1f(pr.u('px1'), 1 / f.unit);
+      const f = S.f, H = S.hall, L = S.loop, l = clamp(studio.level, 0, 1), [X, Y] = f.org; gl.uniform1i(pr.u('style'), studio.style || 0); gl.uniform3fv(pr.u('eye'), f.eye); gl.uniform3fv(pr.u('sun'), S.sun); gl.uniformMatrix4fv(pr.u('lvp'), false, S.lvp); gl.uniform1f(pr.u('bias'), S.bias); gl.uniform2f(pr.u('org'), X, Y); gl.uniform1f(pr.u('crisp'), f.crisp ? 1 : 0); gl.uniform1f(pr.u('px1'), 1 / f.unit);
       const long = smooth(250, 1400, Math.max(L[2], L[3])), sun = (0.7 + 1.9 * l) * (1 - 0.62 * long); // (in a hall it is the ceiling's own lamps that light the floor, and their pools that show its size)
       gl.uniform4fv(pr.u('finish'), S.finish); gl.uniform1f(pr.u('roof'), S.roof);
       gl.uniform3f(pr.u('sunCol'), 1.14 * sun, 0.96 * sun, 0.74 * sun); gl.uniform4f(pr.u('hall'), H[0] - X, H[1] - Y, H[2] - X, H[3] - Y); gl.uniform4f(pr.u('loop'), L[0] - X, L[1] - Y, L[2], L[3]); gl.uniform3f(pr.u('glows'), 0.04 + 0.50 * l, (0.12 + 1.25 * l) * (1 + 0.45 * long), 0.45 + 0.75 * l);
