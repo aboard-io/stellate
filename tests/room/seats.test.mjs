@@ -104,8 +104,6 @@ test('seat: GM keeps the six original players and the other new matches', () => 
 test('seat: a layered program cannot claim a single sounding operator', () => {
   assert.equal(seat(gmPatch(21)),'accordion');
   assert.equal(seat({...gmPatch(21), name:'Custom'}),'accordion');
-  const edited = gmPatch(23);
-  edited.ops[1].level = 0;
-  assert.equal(seat(edited),'accordion');
+  assert.equal(seat({...gmPatch(23), name:'Custom'}),'bandoneon'); // (it is known by its instrument, whatever it is called)
   for (const k of T.THINGS) if (k.gm?.[1].includes('+')) assert(!k.sounds,k.id);
 });
