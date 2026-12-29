@@ -8876,6 +8876,25 @@
   "no": 21
  },
  {
+  "id": "mendelssohn-op19-4",
+  "title": "Song Without Words in A major, Op. 19 No. 4",
+  "composer": "Felix Mendelssohn",
+  "year": "1832",
+  "family": "PIANO ROMANTIC",
+  "key": "A major",
+  "meter": "4/4",
+  "bpm": 84,
+  "bars": 30,
+  "tracks": 2,
+  "length": "1:26",
+  "about": "Often called Confidence. A rippling line opens and closes a plain, warm hymn.",
+  "licence": "Public Domain (read from a 1915 print)",
+  "credit": "Stellate",
+  "source": "https://archive.org/details/schirmerslibrary00unse_omr",
+  "set": "Songs Without Words",
+  "no": 4
+ },
+ {
   "id": "joplin-maple-leaf-rag",
   "title": "Maple Leaf Rag",
   "composer": "Scott Joplin",

@@ -390,6 +390,8 @@ export function toSong(e, source, patches) {
 
 // ===================================================================== the command line
 const extOf = e => /\.zip$/.test(e.file) ? '.zip' : /\.i?ly$/.test(e.file) ? '.ly' : /\.krn$/.test(e.file) ? '.krn' : /\.mxl$/.test(e.file) ? '.mxl' : /\.(musicxml|xml)$/.test(e.file) ? '.xml' : '.mid';
+/** where a source is: fetched, or in this repository (`file` is its path, for a score written out here from a printed page) */
+const sourceOf = e => (/^https:/.test(e.file) ? path.join(SRC, e.id + extOf(e)) : path.join(ROOT, e.file));
 const clock = s => Math.floor(Math.round(s) / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
 const eventsNow = (M, song, made) => ({ notes: made.events.reduce((a, t) => a + t.length, 0), doubled: made.doubled, bars: made.bars, steps: song.sections.reduce((a, s) => a + s.bars, 0) * 16,
   seconds: Math.round(secondsOf(M, song) * 10) / 10, onsets: hashOf(made.events), strokes: strokesOf(song) });
@@ -420,7 +422,7 @@ async function main() {
   const all = JSON.parse(fs.readFileSync(LIST, 'utf8')), todo = all.filter(e => !ids.length || ids.includes(e.id));
   fs.mkdirSync(SRC, { recursive: true }); fs.mkdirSync(OUT, { recursive: true });
   if (argv.includes('--fetch')) {
-    const wanted = todo.flatMap(e => [[e.id, path.join(SRC, e.id + extOf(e)), e.file], ...(e.with || []).map(n => [e.id, path.join(SRC, e.id, n), new URL(n, e.file).href])]);
+    const wanted = todo.flatMap(e => [[e.id, sourceOf(e), e.file], ...(e.with || []).map(n => [e.id, path.join(SRC, e.id, n), new URL(n, e.file).href])]);
     for (const [id, f, url] of wanted) { if (fs.existsSync(f)) continue; fs.mkdirSync(path.dirname(f), { recursive: true });
       const r = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; score-fetch/1.0)' } }); if (!r.ok) { console.log(id, r.status); continue; }
       fs.writeFileSync(f, Buffer.from(await r.arrayBuffer())); console.log('fetched', id); await new Promise(d => setTimeout(d, 1000)); }
@@ -429,9 +431,9 @@ async function main() {
   if (argv.some(a => a.startsWith('--') && !['--sounds', '--marks', '--notes', '--chords'].includes(a))) { console.log('see the head of this file'); process.exit(2); }
   if (argv.includes('--marks')) {
     const { align } = await import('./lily_dynamics.mjs'), dir = ids[0], out = {}; if (!dir) throw new Error('--marks wants the folder of .ly files');
-    const agree = (e, texts) => { const { fit, marks } = align(texts, readScore(path.join(SRC, e.id + extOf(e)), { ...e, plain: true }), e); out[e.id] = { fit: Math.round(fit * 1000) / 1000, marks: marks || [] }; console.log(e.id.padEnd(30), fit.toFixed(3), marks ? marks.length + ' marks' : 'does not agree'); };
+    const agree = (e, texts) => { const { fit, marks } = align(texts, readScore(sourceOf(e), { ...e, plain: true }), e); out[e.id] = { fit: Math.round(fit * 1000) / 1000, marks: marks || [] }; console.log(e.id.padEnd(30), fit.toFixed(3), marks ? marks.length + ' marks' : 'does not agree'); };
     if (dir === '.') for (const e of all) if (isKern(e) && (ids.length < 2 || ids.includes(e.id))) out[e.id] = { fit: 1, marks: readKern(fs.readFileSync(path.join(SRC, e.id + '.krn'), 'utf8'), { plain: true }).marks.map(([t, x, p]) => [r3(t), x, p]) };
-    if (dir === '.') for (const e of all) if (isLily(e) && (ids.length < 2 || ids.includes(e.id))) agree(e, [lilyText(path.join(SRC, e.id + extOf(e)), e)]);
+    if (dir === '.') for (const e of all) if (isLily(e) && (ids.length < 2 || ids.includes(e.id))) agree(e, [lilyText(sourceOf(e), e)]);
     for (const e of all) {
       if (dir === '.') break;
       const one = path.join(dir, e.id + '.ly'), box = path.join(dir, e.id), files = fs.existsSync(one) ? [one] : fs.existsSync(box) ? fs.readdirSync(box, { recursive: true }).map(String).filter(f => /ly[a-z]?$/.test(f)).map(f => path.join(box, f)).filter(f => fs.statSync(f).isFile()) : []; if (!files.length) continue;
@@ -487,7 +489,7 @@ async function main() {
   }
   if (argv.includes('--notes')) { // the sounds, the sends and the mix stay as they are: the notes, the tempo and the marks are read again
     const { S88App: A, S88C: C, S88Spl: Run, S88Doc: Doc } = globalThis.window;
-    for (const e of todo) try { const source = path.join(SRC, e.id + extOf(e)); if (!fs.existsSync(source)) continue; const f = path.join(OUT, e.id + '.spl'), was = fs.readFileSync(f, 'utf8'), at = was.search(/^# .*: \d[\d.]* BPM, /m);
+    for (const e of todo) try { const source = sourceOf(e); if (!fs.existsSync(source)) continue; const f = path.join(OUT, e.id + '.spl'), was = fs.readFileSync(f, 'utf8'), at = was.search(/^# .*: \d[\d.]* BPM, /m);
       await C.exec('song.init', {}, { confirmed: true }); H.frames(1); Doc.begin(); let r; try { r = await Run.run(was, A.splHost); } finally { Doc.end(); }
       if (!r.ok || at < 0) { ++bad; console.log('FAIL', e.id, r.error); continue; }
       const song = JSON.parse(JSON.stringify(M.song)), notes = JSON.stringify(heard(song)), out = toSong(e, readScore(source, e), patches), made = Spl.build(out.data);
@@ -500,7 +502,7 @@ async function main() {
     process.exit(bad ? 1 : 0);
   }
   for (const e of todo) try {
-    const source = readScore(path.join(SRC, e.id + extOf(e)), e), made = toSong(e, source, patches), song = Spl.build(made.data), got = heard(song);
+    const source = readScore(sourceOf(e), e), made = toSong(e, source, patches), song = Spl.build(made.data), got = heard(song);
     made.events.forEach((want, i) => { if (want.length !== got[i].length) throw new Error(got[i].length + ' notes for ' + want.length);
       want.forEach((x, k) => { const y = got[i][k]; if (x[0] !== y[0] || x[1] !== y[1] || Math.abs(x[2] - y[2]) > 1) throw new Error('track ' + i + ', note ' + k + ': ' + y + ' for ' + x); }); });
     if (!MARKED[e.id] && !source.expressive && new Set(source.parts.flatMap(p => p.notes.map(x => x.v))).size < 5) throw new Error('its source has no loudness: read the marks from the printed score with --marks first');

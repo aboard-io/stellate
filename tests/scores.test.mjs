@@ -17,11 +17,11 @@ assert.equal(new Set(ids).size, ids.length, 'two entries with one id');
 assert.deepEqual(index.map(e => e.id), ids, 'the index lists every entry');
 assert.deepEqual(files.sort(), json('ui/spl/scores/index.json').map(e => e.id).sort(), 'a script for every entry');
 const marked = json('tools/repertoire-dynamics.json').pieces;
-const LICENCES = ['Public Domain (Mutopia Project)', 'CC0 1.0 (OpenScore)', 'CC BY-SA 2.5 (Mutopia Project)', 'CC BY-SA 3.0 (Mutopia Project)', 'CC BY-SA 4.0 (Mutopia Project)', 'CC BY 3.0 (Mutopia Project)', 'CC BY 4.0 (Mutopia Project)', 'CC BY-SA 4.0 (Learn To Play)', 'CC BY-SA 4.0 (Snortum Editions)', 'CC BY 4.0 (The Fryderyk Chopin Institute)', 'CC0 1.0 (PDMX)', 'Public Domain (Internet Archive)'];
+const LICENCES = ['Public Domain (read from a 1915 print)', 'Public Domain (Mutopia Project)', 'CC0 1.0 (OpenScore)', 'CC BY-SA 2.5 (Mutopia Project)', 'CC BY-SA 3.0 (Mutopia Project)', 'CC BY-SA 4.0 (Mutopia Project)', 'CC BY 3.0 (Mutopia Project)', 'CC BY 4.0 (Mutopia Project)', 'CC BY-SA 4.0 (Learn To Play)', 'CC BY-SA 4.0 (Snortum Editions)', 'CC BY 4.0 (The Fryderyk Chopin Institute)', 'CC0 1.0 (PDMX)', 'Public Domain (Internet Archive)'];
 for (const e of list) {
   assert(LICENCES.includes(e.licence), e.id + ': licence ' + e.licence);
   for (const k of ['title', 'name', 'composer', 'dates', 'year', 'family', 'key', 'meter', 'encoder', 'about']) assert(e[k] && typeof e[k] === 'string', e.id + ': no ' + k);
-  for (const k of ['source', 'file']) assert(/^https:\/\//.test(e[k]), e.id + ': no ' + k);
+  assert(/^https:\/\//.test(e.source), e.id + ': no source'); assert(/^https:\/\//.test(e.file) || fs.existsSync(new URL('../' + e.file, import.meta.url)), e.id + ': no file');
   assert(+e.year < 1929, e.id + ': ' + e.year);
 }
 for (const e of index) for (const k of ['title', 'composer', 'year', 'family', 'key', 'meter', 'bpm', 'bars', 'tracks', 'length', 'about', 'licence', 'source']) assert(e[k], e.id + ': the index has no ' + k);
