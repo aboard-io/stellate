@@ -264,8 +264,15 @@ public:
     void casting(bool loose) {
         const double sr = rate;
         static constexpr float HZ[IRON] = { 312, 547, 868, 1294, 1837, 2461, 3148, 4210 }, SECS[IRON] = { 0.26f, 0.22f, 0.19f, 0.16f, 0.13f, 0.11f, 0.09f, 0.07f }; // (twenty tons of strings hold it: it clanks, and does not ring)
+        // As the ribs split, the unsupported spans lose stiffness.
+        // Friction between the fractured faces shortens the ring.
+        int broken = 0;
+        if (loose && b.shear >= 1)
+            for (float web : b.block) broken += web < 0;
+        const double loss = loose ? 34. / (1 + .19 * broken) : 1;
         for (int i = 0; i < IRON; ++i) {
-            const double q = s88m::exp(-6.9078 / (SECS[i] * sr * (loose ? 34 : 1))), a = 6.2831853 * HZ[i] / sr;
+            const double q = s88m::exp(-6.9078 / (SECS[i] * sr * loss));
+            const double a = 6.2831853 * HZ[i] / sr / std::sqrt(1 + .031*broken);
             iA1[i] = float(2 * q * s88m::cos(a)); iA2[i] = float(-q * q); iB[i] = float(s88m::sin(a)) * (0.5f / float(1 + float(i) * 0.35f));
         }
     }
@@ -352,6 +359,7 @@ public:
                 w.bodies->weighs(i, p.grams * fraction(p.form,p.parts));
         }
         b.life.burst = saved & (1u << 20);
+        s.ruin.fractured = b.life.burst;
         const uint32_t angle = saved & 0xfffff;
         b.lean = angle ? std::min(1.f, (float(angle - 1)) / 1000000.f) : LEAN[asked(w)];
         b.at = lies(w, b.lean);
@@ -639,6 +647,12 @@ public:
         if (course >= 0) wear.snap(course,wire,World::some(seed+17),seed,w.silent ? nullptr : &s);
         if (!w.silent) {
             for (int i = 0; i < KEYS; ++i) s.ruin.worn(s,LOW+i,wear.told(i));
+            const float shock = std::sqrt(std::min(work,18000.f)/18000);
+            if (shock > 0) {
+                s.thump(11*shock);
+                blow.panel(470*shock,seed);
+                blow.wood(156*shock,.34f,0,seed,1,true);
+            }
             s.ruin.burst(s, strain, seed);
             if (w.rings) w.rings->fracture(atImpact, work > 0 ? std::sqrt(std::min(1.f,work / 12500)) : strain, {w.me().wide(), w.me().deep(), 0});
         }
@@ -660,29 +674,105 @@ public:
         else if (b.shear < 1) s.ruin.burst(s,.52f*dv,q.n);
     }
 
-    // With the casting loose, the residual bend relaxes. Pins with
-    // poor purchase slip individually as the rail springs back. Persist
-    // the lost tension just like the earlier slips of whole sections.
+    // The plate separates from the rim with the hitch pins still
+    // pulling on it. Each web between ribs carries eight courses.
+    // A split frees a group of wires and bends the neighboring webs.
     void relax(World& w, float dt) {
-        const float before = b.flex;
-        b.flex *= 1 - dt / 3.2f;
-        if (b.flex < .06f) b.flex = 0;
-        for (int i = 0; i < KEYS; ++i) {
-            auto& key = b.life.wear.key[i];
-            for (int j = 0; j < Wear::strings(LOW+i); ++j) {
-                if ((key.gone >> j & 1) || key.cents[j] <= -900) continue;
-                const uint32_t seed = b.grain + uint32_t(i*3+j)*7919u;
-                const float limit = .06f + 2.7f*World::some(seed);
-                if (limit > before || limit <= b.flex) continue;
-                const int slip = std::min(900+int(key.cents[j]),int(80 + 470*World::some(seed+17)));
-                key.cents[j] -= int16_t(slip);
-                if (w.silent) continue;
-                s.ruin.worn(s,LOW+i,b.life.wear.told(i));
-                // Below the clearance the pin still slips but cannot
-                // slap the bridge. Ease out the contact as it unloads.
-                if (before <= .21f) continue;
-                const float push = (before-.21f) * std::sqrt(float(slip) / 550);
-                s.ruin.burst(s,.89f*push,seed,true,std::max(0,i-2),std::min(KEYS,i+3));
+        namespace F = forms::piano;
+        auto& wear = b.life.wear;
+        auto& e = *w.bodies;
+        bool loaded = false;
+        for (int k = 0; k < 11; ++k) {
+            float& crack = b.block[k];
+            if (crack < 0) continue;
+            const int first = k*8;
+            const uint32_t seed = b.grain + uint32_t(k)*7919u;
+            float pull = 0, free = 0;
+            for (int i = first; i < first+8; ++i) {
+                const auto& key = wear.key[i];
+                const auto held = prepared::Ruin::held(s,LOW+i);
+                for (int j = 0; j < Wear::strings(LOW+i); ++j) {
+                    if (key.gone >> j & 1) continue;
+                    free += held.newtons;
+                    pull += held.newtons*s88m::exp2(key.cents[j]/600.f);
+                }
+            }
+            if (!(pull > 0)) { crack = -1; continue; }
+            loaded = true;
+            const float section = World::some(seed+17);
+            const float strength = 1.4f + 14.f*section;
+            const float stress = .54f*b.flex + .72f*pull/free;
+            crack += dt*stress/strength;
+            if (crack < 1) continue;
+            crack = -1;
+            // Work released by the bent web and the loss of tension.
+            // Elastic energy varies as tension squared. Wires on the
+            // torn lip part together, the rest slip in their bushings.
+            float joules = .002f*pull*b.flex;
+            const int lip = first + int(6*World::some(seed+3));
+            for (int i = first; i < first+8; ++i) {
+                auto& key = wear.key[i];
+                const float stored = prepared::Ruin::held(s,LOW+i).joules;
+                for (int j = 0; j < Wear::strings(LOW+i); ++j) {
+                    if (key.gone >> j & 1) continue;
+                    const uint32_t pin = seed + uint32_t(i*3+j)*131u;
+                    const float energy = stored*s88m::exp2(key.cents[j]/300.f);
+                    if (i >= lip && i <= lip+1 && key.cents[j] > -820) {
+                        wear.snap(i,j,World::some(pin),pin,w.silent ? nullptr : &s);
+                        joules += energy;
+                    } else {
+                        const int slip = std::min(key.cents[j]+900, int(95+610*World::some(pin)));
+                        key.cents[j] -= int16_t(slip);
+                        joules += energy*(1-s88m::exp2(-slip/300.f));
+                    }
+                }
+                if (!w.silent) s.ruin.worn(s,LOW+i,wear.told(i));
+            }
+            const float recoil = std::min(1.8f,std::sqrt(joules/21));
+            for (int j : {k-1,k+1}) if (j >= 0 && j < 11 && b.block[j] >= 0)
+                b.block[j] += .085f*recoil;
+            const Pose pose = e.stood(w,w.self);
+            const auto& line = PIANO_SCALE[lip];
+            const Vec at = point(pose,{line.x0,line.y0,88});
+            // A surviving joint takes the sideways pull of the web.
+            const int leg = PianoLife::leg({line.x0,line.y0,0});
+            const int form = leg >= 0 && e.bearing(w.self,F::LEG0+leg) > 0 ?
+                F::LEG0+leg : F::RIM;
+            if (!e.off(w.self,form))
+                e.cracks(w,w.self,form,at,along(pose.turn,{1,0,0}),
+                    pull*400,.004f,joules*1e7f,PianoLife::often(w),true);
+            if (w.silent) continue;
+            if (w.rings) {
+                w.rings->creak(at,.93f*recoil);
+                w.rings->fracture(at,.91f*recoil,{64,32,0},true);
+            }
+            casting(true);
+            for (int i = 0; i < IRON; ++i)
+                iX[i] += recoil*(World::some(seed+i)-.5f)/(1+.45f*i);
+            rings = int(5*rate);
+            blow.panel(195*recoil,seed);
+            blow.wood(45*recoil,.28f,0,seed,1,true);
+            s.thump(7*recoil);
+            s.ruin.burst(s,.63f*recoil,seed);
+            s.ruin.burst(s,1.6f*recoil,seed+37,true,
+                std::max(0,first-9),std::min(KEYS,first+17),recoil);
+            transmit(w,pose,.36f*recoil,seed);
+        }
+        if (!loaded) b.flex = 0;
+    }
+    // The common rim transmits a fraction of the recoil into the
+    // other bridge. The contact area shrinks with the overlap.
+    void transmit(World& w, const Pose& pose, float load, uint32_t seed) {
+        for (int i = 0; i < w.things; ++i) {
+            if (i == w.self || !w.thing[i] || w.put[i].kind != w.me().kind) continue;
+            auto& other = *static_cast<PreparedPiano*>(w.thing[i]);
+            if (!other.b.life.burst) continue;
+            const Vec gap = w.bodies->stood(w,i).at - pose.at;
+            const float reach = w.me().wide();
+            const float near = 1 - dot(gap,gap)/(reach*reach);
+            if (near > 0) {
+                other.s.ruin.burst(other.s,load*near,seed);
+                other.s.thump(4*load*near);
             }
         }
     }
@@ -790,17 +880,7 @@ public:
                 const Vec plate = point(pose,{72,-32,85});
                 buckle(w,plate,.58f,b.grain+911u,3100*load);
                 if (!w.silent) {
-                    // The other bridge in a pile feels the falling iron
-                    // through the common rim, even if its own plate is free.
-                    for (int i = 0; i < w.things; ++i) {
-                        if (i == w.self || !w.thing[i] || w.put[i].kind != w.me().kind) continue;
-                        auto& other = *static_cast<PreparedPiano*>(w.thing[i]);
-                        if (!other.b.life.burst) continue;
-                        const Vec gap = e.stood(w,i).at - pose.at;
-                        const float reach = w.me().wide();
-                        const float near = 1 - dot(gap,gap)/(reach*reach);
-                        if (near > 0) other.s.ruin.burst(other.s,.63f*load*near,b.grain+71);
-                    }
+                    transmit(w,pose,.63f*load,b.grain+71);
                     blow.panel(180*load,b.grain);
                     detached(F::TAIL,4,7*load);
                     if (w.rings) w.rings->crush(plate,load);
@@ -809,6 +889,9 @@ public:
         }
         // The separated rail no longer loads the case supports.
         if (!e.off(w.self,F::TAIL)) b.flex = 0;
+        // The wood no longer shares the tension. A web beneath an
+        // already split pin block starts with a larger flaw.
+        for (float& crack : b.block) crack = crack < 0 ? .21f : .08f*crack;
         for (auto& pin : b.life.more) if (pin.tries == 10) pin.joules = 0;
     }
     // Recompute load distribution as the case tips or loses a support.
@@ -1138,7 +1221,11 @@ public:
         // A separated case transmits only a fraction of the local
         // bridge and hammer shock. The open wires radiate independently.
         blow.play(l, r, n);
-        if (b.life.burst) for (int i = 0; i < n; ++i) { l[i] *= .29f; r[i] *= .29f; }
+        if (b.life.burst) for (int i = 0; i < n; ++i) {
+            // The wood under the strings still bears on the frame.
+            w.conduct(start+i,.25f*(l[i]+r[i]));
+            l[i] *= .29f; r[i] *= .29f;
+        }
         if (s.ruin.ringing()) {
             float a[STEP] {}, c[STEP] {};
             s.ruin.resonate(a,c,n);
@@ -1188,7 +1275,7 @@ public:
             at = (at + 1) & (BACK - 1);
         }
     }
-    bool quiet() const override { for (const Due& q : due) if (q.at >= 0) return false; return life.quiet(b.life) && blow.quiet() && s.quiet() && !s.ruin.ringing() && rings <= 0; }
+    bool quiet() const override { for (const Due& q : due) if (q.at >= 0) return false; return !(b.life.burst && b.flex > 0) && life.quiet(b.life) && blow.quiet() && s.quiet() && !s.ruin.ringing() && rings <= 0; }
     int tell(float* to) const override { // how loud its strings are, all of them together
         float all = 0;
         for (int i = 0; i < KEYS; ++i) all += s.level(LOW + i);

@@ -115,3 +115,42 @@ test('the first impact hears the microphones before any sound block', async () =
   const delta = await hit(0) - await hit(1);
   assert(Math.abs(delta) < .1, String(delta));
 });
+
+test('A thrown guitar lands on every lap',async () => {
+  const e = await start(table([['guitar']],[],{
+    bars:1, flings:[[1,100,0,0,10,0,0,-600]]
+  }));
+  const levels = Array.from({length:3},()=>db(rms(e.render(2),SR/8,SR/2)));
+  assert(levels.every(v=>Math.abs(v-levels[0])<2),levels.join(' '));
+});
+
+for (const kind of ['trumpet','horn','tuba']) test(kind+' starts at its reset pitch',async () => {
+  const e = await start(table([[kind]],[],{flings:[[1,100,0,0,10,0,0,-500]]}));
+  // Compare from the throw. The transport fades the old output on stop.
+  const hit = () => { e.render(.125); return e.render(.475); };
+  const first = hit();
+  e.call('stop');
+  e.call('locate',{bar:0});
+  e.call('play');
+  same(first,hit());
+});
+
+for (const kind of ['guitar','banjo','cello']) test(kind+' floor decay ignores host slices',async () => {
+  const s = table([[kind,0,0,{RING:0}]],[],{flings:[[1,100,0,0,10,0,0,-600]]});
+  const play = async block => (await start(s,{block})).render(kind==='banjo'?8:3);
+  same(await play(128),await play(1));
+});
+
+test('A floor scar retains peak and ground work through the song',async () => {
+  const s = table([['kick']],[],{flings:[[1,100,0,0,10,0,0,-600]]});
+  const e = await start(s);
+  e.render(2);
+  const frame = e => T.shards(e.call('tabletopBroken',0,0,0)).find(q=>q[0]===-1);
+  const q = frame(e);
+  assert.equal(q.length,14);
+  assert(q[12]>0 && q[13]>0);
+  const saved = T.acts.scars({...s,flings:[]},{slot:0,list:[],broken:[q]});
+  const again = await start(T.state(JSON.parse(JSON.stringify(saved))));
+  again.render(.1);
+  assert.deepEqual(frame(again).slice(-2),q.slice(-2));
+});

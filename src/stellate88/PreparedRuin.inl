@@ -203,7 +203,8 @@ void Ruin::burst(Strings& s, float how, uint32_t plate, bool broken, int first, 
             const uint32_t seed = 7919u * uint32_t(i) + uint32_t(j) + 977u * plate;
             const float cents = now[i].cents[j] + lift * (14 + 60*some(seed+57));
             const float base = turn[i][j * q.P + partial];
-            if (partial && (base <= 0 || base > 2.1f)) continue;
+            // The broken bridge cannot transmit short bending waves.
+            if (partial && (base <= 0 || q.o.f0*(partial+1) > 1350)) continue;
             // T/T0 = (f/f0)^2. A loose wire only rattles if its sag
             // exceeds its clearance. Taut neighbours can still beat.
             const float tension = s88m::exp2(cents / 600);
@@ -229,7 +230,7 @@ void Ruin::burst(Strings& s, float how, uint32_t plate, bool broken, int first, 
             // The fractured bridge exposes short spans. Their upper
             // partials radiate more efficiently than the long bass waves.
             const float kick = fractured ?
-                (.029f + .17f * 380 / (380 + float(q.o.f0))) * how *
+                (.013f + .24f * 330 / (330 + float(q.o.f0))) * how *
                     (partial == 0 ? 1.f : partial == 1 ? .96f : .79f) :
                 .125f * how / std::sqrt(1 + float(q.o.f0) / 550);
             a.push += kick * (some(seed + 17) - .5f);
@@ -241,7 +242,10 @@ void Ruin::burst(Strings& s, float how, uint32_t plate, bool broken, int first, 
             const int delay = int(s.sr * (.001 + onset));
             a.delay = fractured && a.delay > 0 ? std::min(delay,a.delay) : delay;
             bank.gap[lane] = kick * (.015f + .08f * some(seed + 29));
-            bank.buzz[lane] = slack ? 1.6f : 0;
+            // Contact acts on displacement of the wire, once per
+            // swing. Its higher modes do not hit separate stops.
+            bank.buzz[lane] = !slack ? 0 : !fractured ? 1.6f :
+                (!partial && q.o.f0 < 680 ? .86f : 0);
         }
     }
 }

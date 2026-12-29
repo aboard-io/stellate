@@ -26,7 +26,7 @@ test('Each lab in an empty song and in the last available bus of a full band',as
   while (full.tracks.length<A.maxTracks())
     full = O.applyAll(full,E.addTrack(full));
   full.buses = Array.from({length:M.MAX_BUSES},(_,g)=>M.newBus(g));
-  full.buses.at(-1).name = 'Room';
+  Object.assign(full.buses.at(-1),{name:'Room',room:1,out:1});
   full.tracks[2].out = 1;
   full.tracks[0].sends = Array(M.MAX_BUSES).fill(0);
   full.tracks[0].sends[M.MAX_BUSES-1] = 36;
@@ -118,7 +118,7 @@ test('No partial edit for exhausted buses, effects, a loop or a full Room',async
   refused({...s,buses:Array.from({length:M.MAX_BUSES},(_,i)=>M.newBus(i))},/bus/i);
   refused({...s,limits:{effects:1}},/inserts/i);
   const loop = clone(s);
-  loop.buses = [M.newBus(0,{out:2}),M.newBus(1,{name:'Room'})];
+  loop.buses = [M.newBus(0,{out:2}),M.newBus(1,{name:'Room',room:1})];
   loop.tracks[2].out = 1;
   refused(loop,/already feeds/i);
   s.tracks[2].host.state.things = Array.from({length:T.MOST},(_,slot)=>({
@@ -160,4 +160,65 @@ test('Stereo engine render through each lab, bypass and a single series chain',a
   assert(same(actual,await play(expected,1.3)));
   expected.buses[0].inserts.reverse();
   assert(!same(actual,await play(expected,1.3)));
+});
+
+test('Pad sends that reach the machine bus cannot double a seated kit',async () => {
+  await init(1);
+  add('DELAYLAB');
+  const s = clone(M.song);
+  s.buses.push(M.newBus(1,{out:1}),M.newBus(2));
+  Object.assign(s.tracks[0],{mode:3,kit:[M.patch({strip:{sends:[100,65,31]}})]});
+  Doc.load(s);
+  C.exec('stand.put',{t:0,kind:'speaker'});
+  assert.deepEqual(M.song.tracks[0].kit[0].strip.sends,[0,0,31]);
+  Doc.undo();
+  assert.deepEqual(M.song.tracks[0].kit[0].strip.sends,[100,65,31]);
+});
+
+test('Adding a second machine preserves the bus routing',async () => {
+  await fresh();
+  add('DELAYLAB');
+  const s = clone(M.song);
+  s.buses.push(M.newBus(1));
+  s.buses[0].sends = [0,100];
+  s.tracks[2].out = 2;
+  Doc.load(s);
+  add('FILTERLAB',-140);
+  assert.equal(M.song.buses[0].out,0);
+  assert.equal(M.song.buses[0].sends[1],100);
+});
+
+test('Song reverb stays separate even when both buses have the same name',async () => {
+  const {readFileSync} = await import('node:fs');
+  const s = JSON.parse(readFileSync(new URL('../../ui/songs/band-bossa.json',import.meta.url)));
+  Doc.load(schema.migrate(s));
+  C.exec('stand.all',{});
+  const prior = clone(M.song), g = prior.buses.length;
+  const cabinet = A.tabletop().things.find(q=>q.insert==='g1.0.VERBLAB');
+  assert(cabinet);
+  C.exec('room.take',{slot:cabinet.slot});
+  assert.deepEqual(M.song.buses,prior.buses);
+  Doc.undo();
+  add('DELAYLAB');
+  assert.equal(M.song.buses.length,g+1);
+  assert.deepEqual(M.song.buses.slice(0,g),prior.buses);
+  assert.deepEqual(M.song.tracks.map(q=>q.sends),prior.tracks.map(q=>q.sends));
+  C.exec('bus.rename',{g,value:'Band'});
+  Doc.load(schema.migrate(clone(M.song)));
+  add('FILTERLAB',-140);
+  assert.equal(M.song.buses[g].inserts.length,2);
+  assert.deepEqual(M.song.buses.slice(0,g),prior.buses);
+});
+
+for (const id of ['stand.leave','room.off']) test(id+' restores each output',async () => {
+  const s = await fresh();
+  s.buses = [M.newBus(0)];
+  s.tracks[0].out = 1;
+  Doc.load(s);
+  add('FUZZLAB');
+  C.exec(id,id==='room.off'?{}:{t:0});
+  assert.equal(M.song.tracks[0].out,1);
+  if (id==='room.off') assert.equal(M.song.tracks[2].out,0);
+  Doc.undo();
+  assert.equal(M.song.tracks[0].out,2);
 });

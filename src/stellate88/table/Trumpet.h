@@ -132,6 +132,7 @@ public:
         horn.deeds = &d;
         horn.provision(sr);
         horn.bore.provision(sr,20);
+        openBore();
         d.shake = shake;
         d.clock = &clock;
         d.horn = &map;
@@ -142,7 +143,12 @@ public:
         if constexpr (P::metal) metal.provision(sr, modes, std::size(modes), true);
         else metal.provision(sr, wood, std::size(wood));
     }
+    void openBore() {
+        horn.bore.tune({},171.5/P::open,1,1,1200,Blown::GIVES);
+        horn.bore.trip = horn.bore.to;
+    }
     void reset() override {
+        openBore();
         horn.rest();
         metal.rest();
         supply.rest();

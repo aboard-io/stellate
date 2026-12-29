@@ -17,6 +17,7 @@ class Wreck {
             const float next = x*c - y*s + gain*force;
             y = x*s + y*c;
             x = next;
+            if (std::fabs(x) + std::fabs(y) < 1e-20f) x = y = 0;
             return y;
         }
     };
@@ -27,7 +28,9 @@ class Wreck {
     struct Contact {
         Pole body, edge, air;
         uint32_t seed = 0;
-        float turn = 0, l = 0, r = 0, force = 0, decay = 0, grit = 0, low = 0;
+        float turn = 0, dent = 0;
+        bool farLip = false;
+        float l = 0, r = 0, force = 0, decay = 0, grit = 0, low = 0;
         int life = 0, delay = 0, id = -1;
         void play(float* left, float* right, int n) {
             const int start = std::min(delay,n);
@@ -37,7 +40,9 @@ class Wreck {
             for (int i = start; i < start + count; ++i) {
                 const float f = force * noise(seed);
                 force *= decay;
+                if (force < 1e-20f) force = 0;
                 low += .57f * (f - low);
+                if (std::fabs(low) < 1e-20f) low = 0;
                 const float v = body.sample(f) + edge.sample(f) + air.sample(f) + grit * low;
                 left[i] += l * v;
                 right[i] += r * v;
@@ -74,8 +79,8 @@ class Wreck {
             const float size = std::min(1.f,a);
             const float span = std::clamp((extent.x + extent.y) / 300, .4f, 1.f);
             const float length = (.73f + .36f*random()) * (.8f + .2f*span + .35f*size);
-            const float f = (heavy ? 88.f : wood ? 890.f : 2580.f) / (length*length);
-            const float loss = (heavy ? 46.f : wood ? 510.f : 210.f) + f*(wood ? .46f : .09f);
+            const float f = (heavy ? 155.f : wood ? 535.f : 1670.f) / (length*length);
+            const float loss = (heavy ? 33.f : wood ? 215.f : 145.f) + f*(wood ? .46f : .09f);
             g->body.set(sr,f,loss,.94f);
             g->edge.set(sr,f*(2.2f+.8f*random()),1.6f*loss,.67f);
             g->air.set(sr,f*5.4f,3*loss,.45f);
@@ -85,7 +90,7 @@ class Wreck {
             const float tear = random();
             g->force = a*(heavy ? .58f : .58f + 1.6f*tear*tear);
             g->decay = s88m::exp(-(heavy ? 31 : 135 + 260*tear)/sr);
-            g->grit = heavy ? .29f : wood ? 1.8f + 3.6f*tear*tear*tear*tear : 1.36f;
+            g->grit = heavy ? .09f : wood ? .32f : .19f;
             g->life = int(sr*std::max(.032f,7/loss));
             return;
         }
@@ -94,7 +99,7 @@ class Wreck {
         g->body.set(sr,f,loss,1);
         g->edge.set(sr,heavy ? 164.f : f*(1.7f + 1.6f*random()),loss*1.75f,.76f);
         g->air.set(sr,heavy ? 380 + 200*random() : 2900 + random()*5600,loss*3,heavy ? .63f : .56f);
-        g->grit = heavy ? .46f : wood ? 4.7f : 2.2f;
+        g->grit = heavy ? .46f : wood ? .56f : .31f;
         // Initial compression gives way to many asperities as
         // the two surfaces skid apart.
         g->body.x = a * (heavy ? 1.9f : wood ? 2.5f : 1.15f);
@@ -106,7 +111,7 @@ class Wreck {
             g->body.set(sr,flex,88,.95f);
             g->body.x = 1.3f*a;
             g->edge.set(sr,flex*3.73f,179,.76f);
-            g->grit = 1.4f;
+            g->grit = .16f;
             g->force *= .37f + 1.8f*random()*random();
         }
         g->life = int(sr * (kind == JOINT ? .11f : heavy ? .23f : wood ? .039f : .094f));
@@ -121,7 +126,7 @@ public:
             energy = std::min(1.f,energy + strain*strain);
             // More work scatters a load farther, lengthening the fall.
             scattering = 2.41f + 1.75f*strain;
-        } else if (energy > 0) energy = std::min(1.f,energy + .12f*strain*strain);
+        }
         split = std::min(1.f,split + strain*strain);
         wait = interval = 0;
     }
@@ -156,10 +161,14 @@ public:
             *g = {};
             g->id = id;
             g->seed = ++dice;
-            g->body.set(sr,63 + 86*random(),105,.8f);
-            g->edge.set(sr,tube ? bore : 320 + 400*random(),tube ? 43.f : 240.f,.76f);
-            g->air.set(sr,tube ? bending : 1300 + 2300*random(),tube ? 33.f : 260.f,tube ? (bending < .43f*sr ? .69f : 0.f) : .44f);
-            g->grit = tube ? 1.3f : 1.1f;
+            if (tube) {
+                g->dent = .21f + .58f*World::some(uint32_t(id)*7919u);
+                g->turn = g->dent*World::some(uint32_t(id)+3571u);
+            }
+            g->body.set(sr,tube ? 142 + 93*random() : 63 + 86*random(),105,.8f);
+            g->edge.set(sr,tube ? bore : 320 + 400*random(),tube ? 92.f : 240.f,tube ? .41f : .76f);
+            g->air.set(sr,tube ? bending : 1300 + 2300*random(),tube ? 63.f : 260.f,tube ? (bending < .43f*sr ? .69f : 0.f) : .44f);
+            g->grit = tube ? 0 : .32f;
             g->decay = s88m::exp(-130 / sr);
         }
         locate(*g,p);
@@ -168,17 +177,19 @@ public:
             // Integrate distance in turns. A dent or a seam loads the
             // lip briefly. The bore and bending modes coast between taps.
             const float a = .009f * std::sqrt(speed*load/(load+2));
-            g->force = std::max(g->force, a*(.21f+.58f*random()));
+            g->force = std::max(g->force, a*(.48f+.75f*random()));
             g->life = int(.21f*sr);
             g->turn -= rotation;
             if (g->turn <= 0) {
-                g->turn += .084f + 1.29f*random()*random();
+                // Each rim has its own high spot, one turn apart.
+                g->turn += g->farLip ? g->dent : 1-g->dent;
+                g->farLip = !g->farLip;
                 const float lip = random();
-                const float tap = a*(.22f + 3.4f*lip*lip*lip);
-                g->body.x += 1.75f*tap;
-                g->edge.x += .6f*tap;
+                const float tap = a*(.24f + 2.6f*lip*lip*lip)*(g->farLip ? 1.35f : .78f);
+                g->body.x += 4.9f*tap;
+                g->edge.x += .33f*tap;
                 if (bending < .43f*sr) g->air.x += .8f*tap;
-                g->force += 2.55f*tap;
+                g->force += 1.42f*tap;
                 return tap;
             }
             return 0;
@@ -215,8 +226,8 @@ public:
                 const float size = random(), power = std::sqrt(energy);
                 Vec p = source + Vec{extent.x*(random()-.5f),extent.y*(random()-.5f),0};
                 const float loose = std::clamp((energy-.043f)*8,0.f,1.f);
-                grain(p,loose*loose*(.45f + 1.21f*size*size)*std::sqrt(power)*(.46f + .54f*falling), random()<.77f, size>.72f, 0,DEBRIS);
-                wait += sr * (.042f + 2.47f*random()*random()) / (107 * energy + 1);
+                grain(p,loose*loose*(.19f + 1.16f*size*size)*std::sqrt(power)*(.46f + .54f*falling), random()<.77f, size>.72f, 0,DEBRIS);
+                wait += sr * (.042f + 2.47f*random()*random()) / (69 * energy + 1);
             }
             energy *= 1 - float(span) / (sr*scattering);
             if (energy < .043f) energy = falling = 0;

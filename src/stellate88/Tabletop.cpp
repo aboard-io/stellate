@@ -178,12 +178,13 @@ std::shared_ptr<const Spec> read(const std::string& text) {
                 const float d = std::sqrt(t_.x * t_.x + t_.y * t_.y + t_.z * t_.z + t_.w * t_.w);
                 t_ = d > 0.1f ? Turn { t_.x / d, t_.y / d, t_.z / d, t_.w / d } : Turn {};
             }
-            if (b.form == -1 && q.size() == (b.free ? 13 : 6)) {
-                b.grams = std::clamp(v(q.size() - 2, p.kind->grams), 0.f, p.kind->grams);
-                b.peak = std::max(0.f, v(q.size() - 1, 1e9f));
+            if (b.form == -1 && q.size() == (b.free ? 14 : 7)) {
+                b.grams = std::clamp(v(q.size() - 3, p.kind->grams), 0.f, p.kind->grams);
+                b.peak = std::max(0.f, v(q.size() - 2, 1e9f));
+                b.ground = std::max(0.f, v(q.size() - 1, 1e9f));
             }
             s.broken.push_back(b);
-            for (size_t index = 0; index < q.size() && index < 13; ++index) p.wearing = (p.wearing ^ uint32_t(int64_t(std::clamp(q[index].num(0), -1e12, 1e12) * 16))) * 16777619u; // (broken otherwise, it is put there again as the song has it)
+            for (size_t index = 0; index < q.size() && index < 14; ++index) p.wearing = (p.wearing ^ uint32_t(int64_t(std::clamp(q[index].num(0), -1e12, 1e12) * 16))) * 16777619u; // (broken otherwise, it is put there again as the song has it)
         }
         for (const Json& q : t["rests"].items()) { // [x, y, z, half as long, half as wide, at what angle, grams]
             if (p.rested >= MOST_THROWN) break;
@@ -1050,6 +1051,28 @@ struct Unit::State {
             else if (Thing* t = w.thing[i]) t->play(w, in[i], out[i], n);
             else if (k.out && !k.in) { std::copy_n(L, n, out[i].l[0]); std::copy_n(R, n, out[i].r[0]); } // the way in: what the track plays
             else if (k.in && !k.out) for (int x = 0; x < n; ++x) { wireL[x] += in[i].l[0][x]; wireR[x] += in[i].r[0][x]; } // the way out
+            float pk = 0;
+            const auto up = [&](float v) {
+                v = std::fabs(v);
+                if (!(v < 256)) pk = 256;
+                else if (v > pk) pk = v;
+            };
+            for (int e = 0; e < k.out; ++e) for (int x = 0; x < n; ++x) {
+                up(out[i].l[e][x]); up(out[i].r[e][x]);
+            }
+            if (!k.out) for (int x = 0; x < n; ++x) {
+                up(in[i].l[0][x]); up(in[i].r[0][x]);
+            }
+            if (w.overload || pk >= 256) {
+                for (int e = 0; e < k.out; ++e) {
+                    std::fill_n(out[i].l[e], n, 0.f);
+                    std::fill_n(out[i].r[e], n, 0.f);
+                }
+                if (w.thing[i]) w.thing[i]->reset();
+                pk = 0;
+                std::fill_n(w.contact,n,0.f);
+                w.overload = w.conducted = false;
+            }
             if (w.conducted) {
                 const Vec source = w.source(i);
                 for (int ear = 0; ear < 2; ++ear) {
@@ -1060,11 +1083,6 @@ struct Unit::State {
                 std::fill_n(w.contact,n,0.f);
                 w.conducted = false;
             }
-            float pk = 0;
-            const auto up = [&](float v) { v = std::fabs(v); if (!(v <= pk)) pk = v; }; // (what is no number stays: nothing is more than that)
-            for (int e = 0; e < k.out; ++e) for (int x = 0; x < n; ++x) { up(out[i].l[e][x]); up(out[i].r[e][x]); }
-            if (!k.out) for (int x = 0; x < n; ++x) { up(in[i].l[0][x]); up(in[i].r[0][x]); }
-            if (!(pk < 256)) { for (int e = 0; e < k.out; ++e) { std::fill_n(out[i].l[e], n, 0.f); std::fill_n(out[i].r[e], n, 0.f); } if (w.thing[i]) w.thing[i]->reset(); pk = 0; }
             if (ctx.probes) for (int e = 0; e < k.out; ++e) {
                 const TapPlace probe { TAP_PLACE_THING, int8_t(ctx.probeTrack), int16_t(i * 4 + e) };
                 if (ctx.probes->placeWatched(probe)) {
@@ -1507,8 +1525,8 @@ std::vector<double> Unit::broken(int slot) const {
     if (n) std::memcpy(static_cast<void*>(all.data()), q.data(), n * sizeof(Shard));
     for (size_t i = 0; i < n; ++i) if (const Shard& b = all[i]; b.slot == slot) {
         for (double v : { double(b.form), double(b.parts), double(b.bonds & 0xffffffffu), double(b.bonds >> 32), double(b.free), double(b.at.at.x), double(b.at.at.y), double(b.at.at.z), double(b.at.turn.x), double(b.at.turn.y), double(b.at.turn.z), double(b.at.turn.w) }) l.push_back(v);
-        // Keep the bridge stride. Older readers discard the extra row.
-        if (b.form == -1) l.insert(l.end(), { -2, b.grams, b.peak, 0, 0, 0, 0, 0, 0, 0, 0, 0 });
+        // The frame carries a second row for mass and impact work.
+        if (b.form == -1) l.insert(l.end(), { -2, b.grams, b.peak, b.ground, 0, 0, 0, 0, 0, 0, 0, 0 });
     }
     return l;
 }

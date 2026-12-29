@@ -308,7 +308,11 @@ public:
         listen(m); mic[0] = m[0]; mic[1] = m[1];
         half = { width / 2, depth / 2, 0 };
     }
-    void seam() { lost = 0; bearCount = 0; }
+    void seam() {
+        newRound();
+        cluster = -1; strongest = 0;
+        lost = 0; bearCount = 0;
+    }
     // the step before is over
     void step(int span) { for (Due& d : due) if (d.at >= 0) d.at = std::max(0, d.at - lasted); lasted = span; advance(span); roll(span); }
     // A chip hitting a board already ringing under it contributes

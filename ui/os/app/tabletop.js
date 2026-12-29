@@ -319,7 +319,11 @@ C.defs('tabletop', [
     } },
   { id: 'room.off', args: { t: 'int?' }, writes: ['tracks'], icon, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
     label: () => msg('tabletop-off-it'), tip: () => msg('tabletop-off-it-tip'), when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0, whyNot: NONE, gen: () => ({}),
-    run: (/** @type {any} */ c, /** @type {any} */ a) => [...T.stands.left(c.s, null), O.set(['tracks', trackOf(c.s, a.t), 'host'], null)] },
+    run: (/** @type {any} */ c, /** @type {any} */ a) => {
+      const t = trackOf(c.s,a.t);
+      return [...T.stands.left(c.s,null), ...T.stands.disconnect(c.s,t),
+        O.set(['tracks',t,'host'],null)];
+    } },
   (() => {
     const base = act('add', { kind: 'str', x: 'num?', y: 'num?', turn: 'num?', face: 'str?', horn: 'list?', insert: 'str?', lab: 'str?' }, () => ({ kind: 'fan', x: 30, y: 30 }), {
       writes: ['tracks', 'scenes', 'tapeTable', 'micro', 'tables', 'buses'],
