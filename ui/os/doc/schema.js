@@ -217,7 +217,8 @@ function build(M) {
   S.SUB_WHEN = ['PLAYS', 'RESTS']; S.SUB_THEN = ['PLAY', 'STOP']; S.SUB_HOW = ['RANDOM', 'IN TURN', 'SHUFFLE'];
   S.subLine = obj({ from: int(1, 1024, 1), when: oneOf(S.SUB_WHEN, 'PLAYS'), then: oneOf(S.SUB_THEN, 'PLAY') }, { req: ['from'] });
   S.note = obj({ id: int(0, 1024, 0), lines: arr(S.subLine, 0, 48), group: int(0, 8, 0), place: int(0, 255, 0), s: int(0, 255, 0), n: int(0, 127, 60), l: num(0.01, 256, 1), v: int(1, 127, 100), p: int(0, 100, 100), c: int(0, 5, 0), r: int(1, 8, 1), o: num(-100, 100, 0), g: bit(0), a: bit(0),
-    w: str(24, ""), ph: str(64, ""), cl: int(-1, 400, -1), rv: int(0, 127, 64), f: num(0, 60, 0), j: int(0, 15, 0), fi: int(0, 5, 0), ink: bit(0), x: S.noteX }, { req: ["s", "n"] }); // (rv: its release velocity, spec 57.3; j: how a bow or a breath joins it, docs/SCORE-PLAYER.md; fi: the finger printed for it, 1 a thumb; ink: it came from the track's sheet, chalk.js)
+    vc: int(1, 4, 1), sp: int(-2, 2, 0), tup: arr(int(1, 16, 1), 2, 3),
+    w: str(24, ""), ph: str(64, ""), cl: int(-1, 400, -1), rv: int(0, 127, 64), f: num(0, 60, 0), j: int(0, 15, 0), fi: int(0, 5, 0), ink: bit(0), x: S.noteX }, { req: ["s", "n"] }); // (rv: its release velocity, spec 57.3; j: how a bow or a breath joins it, docs/SCORE-PLAYER.md; fi: the finger printed for it, 1 a thumb; ink: it came from the track's sheet, chalk.js; vc/sp/tup: staff voice, spelling alteration, tuplet ratio)
   // version 3 (section 11): a pattern carries its mangles and its lanes. A lane's dst names what it moves: a perform
   // parameter or a synth target by its name in LANE.DSTS ('CUTOFF', 'SEND A' ...), 'VELOCITY', or a mangle's parameter
   // as 'MANGLE <index in pattern.mangles> <parameter id>' ('MANGLE 0 hits').
@@ -439,6 +440,11 @@ function build(M) {
     scale: { t: 'kind', list: M.SCALE_NAMES, def: 'MINOR', ok: (/** @type {any} */ v) => typeof v === 'string' && !!M.scaleSteps(v) }, meter: nul(obj({ num: int(1, 32, 4), den: oneOf([1, 2, 4, 8, 16], 4), groups: arr(int(1, 16, 1), 0, 16), unmetered: bit(0), cycleName: str(24, ''), step: int(0, 8, 0), turned: bit(0) })), theory, tuning: nul(S.tuning), ref: nul(obj({ n: int(0, 127, 69), hz: num(8, 12600, 440) })), master: num(0, 100, 85), tracks: arr(S.track, 1, maxT), tempo: arr(obj({ bar: num(0, 9999, 0), bpm: num(M.BPM_MIN, M.BPM_MAX, 120), to: oneOf(M.TEMPO_TO, 'HOLD') }), 0, 256), swell: num(-50, 50, 0),
     // the score player (docs/SCORE-PLAYER.md): how much, where the phrases begin, who has the tune from where, and a part's printed swells
     play: nul(obj({ amount: num(0, 100, 50), phrases: arr(num(0, 160000, 0), 0, 1024), tune: arr(arr(num(0, 160000, 0), 2, 2), 0, 1024), loud: arr(arr(num(0, 160000, 0), 0, 4096), 0, maxT) })),
+    score: nul(obj({
+      repeats: arr(obj({ fromBar: int(0, 4095, 0), toBar: int(0, 4095, 0), times: int(2, 64, 2), endings: arr(obj({ fromBar: int(0, 4095, 0), toBar: int(0, 4095, 0), passes: arr(int(1, 64, 1), 1, 16) }, { req: ['fromBar', 'toBar', 'passes'] }), 0, 16) }, { req: ['fromBar', 'toBar'] }), 0, 64),
+      jumps: arr(obj({ kind: oneOf(['segno', 'coda', 'dacapo', 'dalsegno', 'tocoda', 'fine'], 'segno'), bar: int(0, 4095, 0), targetBar: int(-1, 4095, -1), afterRepeat: bit(1) }, { req: ['kind', 'bar'] }), 0, 64),
+      clefs: any(null), bars: any(null), rests: any(null), marks: any(null), playMap: any(null)
+    }, { open: true })),
     scenes: arr(S.scene, 1, 64), sections: arr(S.section, 0, 512), markers: arr(S.marker, 0, 512), curScene: int(0, 63, 0),
     prog: obj({ text: str(4000, ''), bars: int(1, 16, 2) }), progs: arr(S.prog, 1, 64), perform: obj({ smooth: oneOf(M.SMOOTH || ['JUMP', 'STEP', '1/4', '1 BAR', '2 BARS', '4 BARS'], 'STEP'), stutter: bit(0), stutterLen: int(0, 4, 2) }),
     seed: int(0, 1e9, 1), tables: arr(table, 0, 64), band: nul(any(null)),
@@ -555,6 +561,7 @@ function build(M) {
   // the default value a schema node describes (an object fills its fields)
   S.def = n => {
     if (!n) return undefined;
+    if (n.nullable) return n.def === undefined ? undefined : JSON.parse(JSON.stringify(n.def));
     if (n.t === 'obj') { const o = /** @type {Record<string, any>} */ ({}); for (const [k, f] of Object.entries(n.fields)) { const d = S.def(f); if (d !== undefined && d !== null) o[k] = d; } return o; }
     if (n.t === 'arr') return n.min ? Array.from({ length: n.min }, () => S.def(n.item)) : [];
     return n.def === undefined ? undefined : JSON.parse(JSON.stringify(n.def));

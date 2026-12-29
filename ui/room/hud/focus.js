@@ -233,7 +233,10 @@ function mount(container, actions) {
   function restore() {
     for (const node of background) node.inert = false;
     background.clear();
+    if (picture) picture.tabIndex = pictureTab;
+    picture = null;
   }
+  let picture = null, pictureTab = 0;
   let restoring = false, previous = [], proxies = [], modal = false, opener;
   // Keep focus on the same DOM node during a camera move or a playing lane.
   const position = r => `left:${Math.round(r.x)}px;top:${Math.round(r.y)}px;width:${Math.round(r.w)}px;height:${Math.round(r.h)}px`;
@@ -249,6 +252,12 @@ function mount(container, actions) {
     if (opening) opener = doc.activeElement;
     if (snapshot.tray) for (const node of container.children) {
       if (node === layer || node === live || node.inert) continue;
+      // The menu is drawn on the canvas and pressed through it: only the
+      // keyboard passes it by.
+      if (node.classList?.contains('rh-canvas')) {
+        if (picture !== node) { picture = node; pictureTab = node.tabIndex; node.tabIndex = -1; }
+        continue;
+      }
       background.add(node);
       node.inert = true;
     }

@@ -277,7 +277,7 @@ const sheet = async (p, sounds) => {
   }, sounds);
   await p.waitForSelector('.r-score .score-note');
   if (sounds > 1) {
-    const other = p.locator('.r-score .who .pl-b[aria-pressed=false]').first();
+    const other = p.locator('.r-score [data-k=staff-all]').first();
     await other.click();
   }
   await p.waitForTimeout(300);
@@ -285,7 +285,7 @@ const sheet = async (p, sounds) => {
 part('score', async () => {
   const p = await open('#room:score/in', { ...PHONE, viewport: { width: 700, height: 844 } });
   await sheet(p, 2);
-  assert.equal(await p.locator('.r-score .paper').evaluate(e => getComputedStyle(e).touchAction), 'pan-x pan-y', 'the browser zooms no paper');
+  assert.equal(await p.locator('.r-score .paper').evaluate(e => getComputedStyle(e).touchAction), 'pan-y', 'the score scrolls vertically');
   // the first small move of two fingers is not left to the browser
   const claimed = await p.evaluate(() => {
     const e = document.querySelector('.score-note'), at = (id, x, y) => new Touch({ identifier: id, target: e, clientX: x, clientY: y });
@@ -300,14 +300,14 @@ part('score', async () => {
   // (small enough for more than one bar in view, and on the way along the line)
   await p.locator('.r-score .paper').focus();
   for (let i = 0; i < 3; ++i) await p.keyboard.press('-');
-  await p.evaluate(() => { document.querySelector('.r-score .paper').scrollLeft += 200; });
+  await p.evaluate(() => { document.querySelector('.r-score .paper').scrollTop += 200; });
   await p.waitForTimeout(300);
   /** the notes by their time, and how far apart the lines of a staff's bar are */
   const notes = () => p.evaluate(() => [...document.querySelectorAll('.r-score .sc-bars .score-note')].map(e => {
     const r = e.getBoundingClientRect(), bars = e.closest('.sc-bars').getBoundingClientRect();
-    return { id: e.dataset.s0, x: r.x + r.width / 2, y: r.y + r.height / 2, high: r.height, wide: bars.width };
+    return { id: [e.dataset.s0, e.dataset.track, e.dataset.note].join('/'), x: r.x + r.width / 2, y: r.y + r.height / 2, high: r.height, wide: bars.width };
   }));
-  const one = (await notes()).filter(n => n.x > 250 && n.x < 500).at(-1);
+  const one = (await notes()).find(n => n.x > 150 && n.x < 560 && n.y > 270 && n.y < 700);
   assert.ok(one, 'a note is in view');
   const hand = await fingers(p);
   await hand({ 1: [one.x - 40, one.y], 2: [one.x + 40, one.y] });
@@ -315,7 +315,7 @@ part('score', async () => {
   await hand({}, 300);
   const now = (await notes()).find(n => n.id === one.id);
   assert.ok(now.high > one.high * 1.3, `the music is larger: ${now.high}, and it was ${one.high}`);
-  near(now.x, one.x, 14, 'the same note is under the hand');
+  near(now.y, one.y, 18, 'the same staff stays under the hand as the bars reflow');
   await p.context().close();
 });
 

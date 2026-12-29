@@ -76,7 +76,8 @@
     "S88Accompany",
     "S88TuningLine",
     "S88Octave",
-    "S88Scale"
+    "S88Scale",
+    "S88PhraseVary"
    ],
    "uses": [
     "engine"
@@ -86,6 +87,7 @@
     "chord-kinds.js",
     "formula.js",
     "phrase.js",
+    "phrase-vary.js",
     "one-line.js",
     "counterpoint.js",
     "harmony.js",
@@ -141,7 +143,9 @@
     "S88ScoreMarks",
     "S88ChordMove",
     "S88ScoreFollow",
+    "S88Zip",
     "S88MusicXml",
+    "S88ScoreEngrave",
     "S88ScoreWindow"
    ],
    "uses": [
@@ -178,7 +182,9 @@
     "score-follow.js",
     "chord-move.js",
     "rules.js",
+    "zip.js",
     "musicxml.js",
+    "score-engrave.js",
     "score-window.js"
    ]
   },
@@ -452,7 +458,8 @@
     "S88Dve",
     "S88Motion",
     "S88Solid",
-    "S88SolidLib"
+    "S88SolidLib",
+    "S88Notation"
    ],
    "uses": [
     "engine",
@@ -588,6 +595,7 @@
     "console-macros.js",
     "console-compose.js",
     "score.js",
+    "notation.js",
     "drums.js",
     "pointer.js",
     "console-teach.js",
@@ -671,7 +679,6 @@
     "S88ToAls",
     "S88MoveDonor",
     "S88Move",
-    "S88Zip",
     "S88DawProject"
    ],
    "uses": [
@@ -690,7 +697,6 @@
     "s88-to-als.js",
     "move-donor.js",
     "move.js",
-    "zip.js",
     "dawproject.js"
    ]
   }

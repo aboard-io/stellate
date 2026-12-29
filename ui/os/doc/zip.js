@@ -135,7 +135,7 @@ async function writeAsync(entries, when) {
   return pack(prep, when);
 }
 
-function parseDirectory(bytes) {
+function parseDirectory(bytes, opts = {}) {
   const u = toBytes(bytes), v = new DataView(u.buffer, u.byteOffset, u.byteLength);
   if (u.length < 22) throw new Error('Not a valid ZIP archive (too short)');
   let eocd = -1;
@@ -145,6 +145,7 @@ function parseDirectory(bytes) {
   }
   if (eocd < 0) throw new Error('Not a valid ZIP archive (missing end of central directory)');
   const count = v.getUint16(eocd + 10, true);
+  if (opts.maxEntries && count > opts.maxEntries) throw new Error('ZIP archive has too many entries');
   const cdOffset = v.getUint32(eocd + 16, true);
   const entries = [];
   let p = cdOffset;
@@ -158,12 +159,13 @@ function parseDirectory(bytes) {
     const extraLen = v.getUint16(p + 30, true);
     const commentLen = v.getUint16(p + 32, true);
     const localOff = v.getUint32(p + 42, true);
+    if (p + 46 + nameLen > u.length || localOff + 30 > u.length || v.getUint32(localOff, true) !== 0x04034B50) throw new Error('Corrupt ZIP local header');
     const name = normName(dec.decode(u.subarray(p + 46, p + 46 + nameLen)));
-    if (localOff + 30 > u.length || v.getUint32(localOff, true) !== 0x04034B50) throw new Error('Corrupt ZIP local header for ' + name);
     const lNameLen = v.getUint16(localOff + 26, true);
     const lExtraLen = v.getUint16(localOff + 28, true);
     const dataStart = localOff + 30 + lNameLen + lExtraLen;
     if (dataStart + compSize > u.length) throw new Error('Truncated ZIP entry: ' + name);
+    if (opts.maxBytes && (rawSize > opts.maxBytes || compSize > opts.maxBytes)) throw new Error('ZIP entry is too big: ' + name);
     entries.push({ name, method, crc, compSize, rawSize, slice: u.subarray(dataStart, dataStart + compSize) });
     p += 46 + nameLen + extraLen + commentLen;
   }
@@ -188,17 +190,18 @@ function read(bytes) {
 }
 
 /** Async ZIP reader (supports method 0 stored and method 8 deflate-raw everywhere).
- * @param {Uint8Array|ArrayBuffer} bytes @returns {Promise<Map<string, Uint8Array>>} */
-async function readAsync(bytes) {
+ * @param {Uint8Array|ArrayBuffer} bytes @param {{maxBytes?:number, maxEntries?:number, skipZeroCrc?:boolean}} [opts] @returns {Promise<Map<string, Uint8Array>>} */
+async function readAsync(bytes, opts = {}) {
   const out = new Map();
-  for (const e of parseDirectory(bytes)) {
+  for (const e of parseDirectory(bytes, opts)) {
     if (e.name.endsWith('/')) continue;
     let raw;
     if (e.method === 0) raw = e.slice.slice();
     else if (e.method === 8) raw = await inflateRaw(e.slice);
     else throw new Error('Unsupported ZIP compression method ' + e.method + ' in ' + e.name);
+    if (opts.maxBytes && raw.length > opts.maxBytes) throw new Error('ZIP entry is too big: ' + e.name);
     const got = crc32(raw);
-    if (got !== e.crc) throw new Error('CRC32 mismatch in ZIP entry: ' + e.name);
+    if (got !== e.crc && !(opts.skipZeroCrc && e.crc === 0)) throw new Error('CRC32 mismatch in ZIP entry: ' + e.name);
     out.set(e.name, raw);
   }
   return out;
@@ -209,7 +212,7 @@ const isZip = bytes => {
   return u.length >= 4 && u[0] === 0x50 && u[1] === 0x4B && (u[2] === 0x03 || u[2] === 0x05 || u[2] === 0x07);
 };
 
-const api = { crc32, isZip, write, writeAsync, read, readAsync };
+const api = { crc32, isZip, write, writeAsync, read, readAsync, parseDirectory };
 root.S88Zip = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

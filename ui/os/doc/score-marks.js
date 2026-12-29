@@ -112,6 +112,9 @@ const LEAN = /** @type {Record<string, number>} */ ({ sf: 18, sfz: 18, fz: 18, r
 // a note leaned on, and what follows it
 const DROP = /** @type {Record<string, [string, string]>} */ ({ fp: ['f', 'p'], fzp: ['f', 'p'], sfp: ['f', 'p'], sfpp: ['f', 'pp'], ffp: ['ff', 'p'], fpp: ['f', 'pp'] });
 X.LEVEL = LEVEL;
+X.LEVELS = ['pppp', 'ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff', 'ffff'];
+/** nearest dynamic mark for a MIDI velocity @param {number} v */
+X.dynamicOf = v => X.LEVELS.reduce((a, q) => Math.abs(LEVEL[q] - v) < Math.abs(LEVEL[a] - v) ? q : a);
 /** how loud it is after a mark, or 0 where the mark says no level @param {{x: string, v?: number}} m */
 X.levelOf = m => DROP[m.x] ? LEVEL[DROP[m.x][1]] : LEVEL[m.x] ? m.v || LEVEL[m.x] : 0;
 X.FIRST = 74; // before any mark

@@ -2531,12 +2531,12 @@ function mount(el, host) {
     cancelAnimationFrame(own.frame);
     closePaper();
     hush();
+    const list = root.S88Doc.listeners, i = list.indexOf(listen);
+    if (i >= 0) list.splice(i, 1);
     A.audition.hold('chalk');
     M.flush?.();
     observer.disconnect();
     removeEventListener('blur', blurSheet);
-    const list = root.S88Doc.listeners, i = list.indexOf(listen);
-    if (i >= 0) list.splice(i, 1);
     pointers.clear();
   }
   const own = page = { box, dispose, openPaper, closePaper, frame: 0 };
