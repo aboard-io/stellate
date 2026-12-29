@@ -1278,6 +1278,20 @@ function value(t, m) {
   }
   const live = m.channel != null ? t.more(m.channel) :
     m.raw ? t.told[m.told] : m.told != null ? t.eased(m.told) : 0;
+  if (m.osc) {
+    const dial = m.dial ? (t.v(m.dial) - (m.rest || 0)) * m.factor : 0;
+    if (m.min != null && live < m.min) return (m.bias || 0) + dial;
+    const hz = m.osc * (m.pitch && t.told[0] ? 2 ** ((t.told[0] - 60) / 12) : 1);
+    if (m.wave === 'spin') {
+      if (!running(t)) return dial;
+      if (live > 0) return (t.told.length ? (t.secs * hz) % 1 : live * .25) + dial;
+      return (m.restSpin ? (t.secs * m.restSpin) % 1 : 0) + dial;
+    }
+    if (!(live > 0)) return (m.bias || 0) + dial;
+    const ph = (t.still ? 0 : t.secs * 2 * Math.PI * hz) + (m.phase || 0);
+    const w = m.wave === 'pulse' ? .5 + .5 * Math.cos(ph) : Math.cos(ph);
+    return (m.bias || 0) + live * (m.gain ?? 1) * w + dial;
+  }
   if (m.threshold != null) return +(live >= m.threshold);
   return (m.bias || 0) + (live || 0) * (m.gain ?? 1) +
     (m.dial ? (t.v(m.dial) - (m.rest || 0)) * m.factor : 0);
@@ -1285,6 +1299,7 @@ function value(t, m) {
 
 function pose(t, at, m) {
   if (!m) return at;
+  if (Array.isArray(m)) return m.reduceRight((p, one) => pose(t, p, motion(one)), at);
   const translate = p => m.vector == null ? p : p.map((x, i) => x + t.more(m.vector + i));
   if (!m.pivot && m.vector != null) return translate(at);
   const u = value(t, m);
@@ -1383,20 +1398,29 @@ function shape(K, q, fine, damaged = false, tiny = false) {
   if (q.holder && q.size && !fine) return K.box(...q.size);
   if (q.size) return K.box(...q.size, Math.min(.15, ...q.size.map(v => v / 4)));
   if (q.line) {
-    const points = fine ? q.line : q.line.filter((_, i) =>
-      !i || i % (tiny ? 4 : 2) === 1 || i === q.line.length - 1);
+    const keep = (_, i) => fine || !i || i % (tiny ? 4 : 2) === 1 || i === q.line.length - 1;
+    const points = q.line.filter(keep), radii = q.radii?.filter(keep);
     // Sweep the outboard loop in its own plane. The fixed normal in
     // K.tube would otherwise be parallel to both of its straight legs.
     const side = points.every(p => p[0] === points[0][0]);
     const line = side ? points.map(([x,y,z]) => [z,y,-x]) : points;
     const sides = fine ? 16 : 6;
-    const run = damaged ? divide(line, .7) : line;
+    const run = damaged && !radii ? divide(line, .7) : line;
     const mesh = K.tube(run, q.radius, sides);
     if (q.depth) {
       for (let i = 1; i < mesh.v.length; i += 8) mesh.v[i] =
         run[0][1] + (mesh.v[i] - run[0][1]) * q.depth / (2*q.radius);
     }
-    if (q.inlet) {
+    if (radii) {
+      for (let i = 0; i < run.length; i++) {
+        const scale = radii[i] / q.radius;
+        for (let j = 0; j <= sides; j++) for (let k = 0; k < 3; k++) {
+          const index = ((sides + 1) * i + j) * 8 + k;
+          mesh.v[index] = run[i][k] + (mesh.v[index] - run[i][k]) * scale;
+        }
+      }
+      mesh.v.length = run.length * (sides + 1) * 8;
+    } else if (q.inlet) {
       let d = 0;
       const lengths = run.map((p, i) => {
         if (i) d += Math.hypot(...p.map((v, k) => v - run[i-1][k]));
@@ -1473,8 +1497,9 @@ function pieces(P, t, bits, holder) {
     if (holder && !fine && q.rod?.[1] === 2) return;
     if (!holder && tiny && q.rod && !q.colour && q.rod[1] < 1.3 && q.rod[0] < 2) return;
     if (bits === 0 ? q.piece >= 0 : bits != null && (q.piece < 0 || !(bits >> q.piece & 1))) return;
-    const m = motion(q.motion);
-    const [x, y, z] = pose(t, q.at, m), pos = { x, y, z };
+    const chain = Array.isArray(q.motion) ? q.motion.map(motion) : null;
+    const m = chain ? null : motion(q.motion);
+    const [x, y, z] = chain ? q.at : pose(t, q.at, m), pos = { x, y, z };
     if (q.axis === 'x') pos.tip = -half + (q.angle || 0);
     if (q.axis === 'z') pos.roll = half;
     if (q.axis === 'y' && q.angle) pos.roll = q.angle;
@@ -1484,12 +1509,29 @@ function pieces(P, t, bits, holder) {
       if (m.scale) pos.size = m.scale.map(v => 1 + v * u);
       if (q.stretch) pos.size = [1, 1 - m.move[1] * u / q.rod[1], 1];
     }
+    if (q.glow) {
+      const g = Math.max(0, Math.min(1, value(t, motion(q.glow))));
+      if (g > .005) pos.glow = g;
+    }
     let name = (fine ? 'near' : tiny ? 'tiny' : 'far') + i;
     if (!holder && damage.length && (q.line || q.rings) && !m?.scale) {
       for (const [at, depth] of damage)
         name += '/' + Math.round(at * 200) + '/' + Math.round(depth / 5);
     }
+    const wrap = (list, fn) => {
+      if (!list.length) return fn();
+      const step = list[0], rest = list.slice(1), u = value(t, step);
+      const dx = (step.move?.[0] || 0) * u, dy = (step.move?.[1] || 0) * u, dz = (step.move?.[2] || 0) * u;
+      if (step.pivot) {
+        const [px, py, pz] = step.pivot;
+        P.in({ x: px + dx, y: py + dy, z: pz + dz, turn: (step.turn || 0) * u, tip: (step.tip || 0) * u, roll: (step.roll || 0) * u },
+          () => P.in({ x: -px, y: -py, z: -pz }, () => wrap(rest, fn)));
+      } else if (dx || dy || dz) {
+        P.in({ x: dx, y: dy, z: dz }, () => wrap(rest, fn));
+      } else wrap(rest, fn);
+    };
     const part = () => {
+      if (chain) return wrap(chain, () => P.part(name, q.of, q.colour, pos));
       if (!m?.roll && !m?.turn && !m?.tip) return P.part(name, q.of, q.colour, pos);
       const u = value(t, m);
       P.in({ x, y, z, roll: u*m.roll || 0, turn: u*m.turn || 0, tip: u*m.tip || 0 },
@@ -1546,7 +1588,8 @@ return {
     }
     return mesh;
   },
-  moving: draw.some(q => motion(q.motion)?.rpm) ? running : undefined,
+  moving: draw.some(q => [q.motion].flat().some(m => motion(m)?.rpm)) ? running :
+    draw.some(q => [q.motion].flat().some(m => motion(m)?.osc)) ? (t => running(t) && t.told[1] > .001) : undefined,
   draw: (P, t) => render(P, t),
   piece: (P, b, t) => render(P, t, b.parts, b.form === 'holder'),
   grips(t) {

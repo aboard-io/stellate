@@ -4,6 +4,7 @@
 namespace s88::parts {
 struct OrchestraBoxParts {
     static constexpr int type = OP_WILD, model = 21;
+    static constexpr double sub = 0;
     struct Voice { int note; double ratio, x, y, z, damp, snap, cons, breath, body; };
     static constexpr Voice voices[] = {
         { 0, 1, 127, 64, 26, 66, 35, 100, 60, 62 },

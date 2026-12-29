@@ -16,5 +16,5 @@
   "sitar","banjo","shamisen","koto","kalimba","bagpipe","fiddle","shehnai",
   "crotales","agogo","steel-pan","woodblock","taiko","melodic-tom","synth","crash",
   "fret-hand","breath-mouth","conch","bird","telephone","helicopter","applause-hands","blast-barrel"],
- "toBuild": ["fret-hand","breath-mouth","conch","bird","telephone","helicopter","applause-hands","blast-barrel"]
+  "toBuild": []
 }

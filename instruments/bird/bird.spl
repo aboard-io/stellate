@@ -1,0 +1,7 @@
+fit bird bird-tweet
+frame plinth of=walnut width=0.156 height=0.052 depth=0.120 wall=0.008
+keyboardbellows bellows after plinth of=card trim=leather width=0.048 depth=0.034 length=0.042 folds=5 travel=0.011
+tube whistle after bellows of=brass finish=brassLacquered bore=0.007 wall=0.0008 length=0.068
+keyboardgear cam after plinth of=brass radius=0.019 wall=0.003 gap=0.002
+resonator body after plinth of=blackLacquer radius=0.016 wall=0.002 length=0.052
+bar tail after body of=brass length=0.044 width=0.014 height=0.002

@@ -172,7 +172,8 @@ export const load = name => {
       q.thing.keys = true;
       const active = perform(spec, 64).patch.ops.filter(o => o.type !== 'OFF' && o.level > 0);
       // A layered preset can own its GM program, never a single layer's fallback.
-      if (active.length === 1 && spec.type !== 'BUILT' && spec.type !== 'NET' && spec.name === name)
+      if (active.length === 1 && spec.type !== 'BUILT' && spec.type !== 'NET' &&
+        (spec.name === name || spec.type === 'WILD'))
         q.thing.sounds = active[0].type + ':' + active[0].wave;
       const program = gm.entries.find(e => gmRoom[e.prog] === name &&
         e.modelPreset?.toLowerCase() === spec.name.replaceAll('-', ' ') + ', model');

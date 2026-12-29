@@ -13,6 +13,12 @@ template<class P, class = void> struct HasMutePull : std::false_type {};
 template<class P> struct HasMutePull<P, std::void_t<decltype(P::mutePull)>> : std::true_type {};
 template<class P, class = void> struct IsLayer : std::false_type {};
 template<class P> struct IsLayer<P, std::void_t<decltype(P::multiple)>> : std::true_type {};
+template<class P, class = void> struct HasSub : std::false_type {};
+template<class P> struct HasSub<P, std::void_t<decltype(P::sub)>> : std::true_type {};
+template<class P, class = void> struct HasHook : std::false_type {};
+template<class P> struct HasHook<P, std::void_t<decltype(P::hookDial)>> : std::true_type {};
+template<class P, class = void> struct HasTurn : std::false_type {};
+template<class P> struct HasTurn<P, std::void_t<decltype(P::turnDial)>> : std::true_type {};
 template<class P, class = void> struct Layers { using type = std::tuple<>; };
 template<class P> struct Layers<P, std::void_t<typename P::More>> { using type = typename P::More; };
 
@@ -39,6 +45,10 @@ class Fitted<P, std::tuple<>> : public PartsPlayer<std::size(P::voices)> {
     struct Bare {};
     std::conditional_t<bowed, Box, Bare> box;
     int next = 0;
+    // Continuous angular travel for a pair of driven rotors and their arm.
+    struct Rotation { double arm = 0, rotor = 0, speed = 0; };
+    static constexpr bool rotating = P::type == OP_WILD && P::model == 14;
+    std::conditional_t<rotating, Rotation, Bare> rotation;
     // Graph effects consume the voices' bus in whole control blocks.
     // A host callback can split a Room step at any sample.
     struct Network {
@@ -98,10 +108,28 @@ public:
     }
     void reset() override {
         next = 0;
+        if constexpr (rotating) rotation = {};
         if constexpr (P::type == OP_NET)
             network.reset();
         for (auto& v : voices) v.on = false;
         if constexpr (bowed) { box.rings.rest(); box.rings.model = kind::bowedOf(P::model); }
+    }
+    int tell(float* to) const override {
+        const int n = Base::tell(to);
+        if constexpr (P::type == OP_WILD) {
+            // Time the mechanism from its attack, independent of camera time.
+            const auto& last = voices[(next + std::size(voices) - 1) % std::size(voices)];
+            to[n] = last.on ? last.age : 0;
+            to[n+1] = last.on && last.c.held ? 1.f : 0.f;
+            if constexpr (rotating) {
+                to[n+2] = float(rotation.arm);
+                to[n+3] = float(rotation.rotor);
+                to[n+4] = float(rotation.speed);
+                return n + 5;
+            }
+            return n + 2;
+        }
+        return n;
     }
     bool timedLifts() const override { return true; }
     void keyUp(int note, int) override {
@@ -109,8 +137,12 @@ public:
     }
     void key(World& w, int note, float force) override {
         if (note < 0 || note > 127) return;
+        if constexpr (HasHook<P>::value)
+            if (w.dial(P::hookDial) > 0.05f) return;
         const int i = index(note);
-        b.note = note; b.travel = left(i); ++b.hits;
+        b.note = note;
+        b.travel = P::type == OP_WILD ? left(i) * std::clamp(force, 0.15f, 1.f) : left(i);
+        ++b.hits;
         if (w.silent || b.travel == 0) return;
         auto& v = voices[next];
         next = int((next + 1) % std::size(voices));
@@ -121,6 +153,7 @@ public:
         v.op.dens = float(p.body);
         v.op.damp = float(p.damp); v.op.snap = float(p.snap);
         v.op.cons = float(p.cons); v.op.breath = float(p.breath);
+        if constexpr (HasSub<P>::value) v.op.sub = float(P::sub);
         auto& c = v.c;
         c = {}; c.op = &v.op; c.sr = w.sr; c.note = note; c.wave = P::model;
         c.hz = c.key = World::hertz(float(note)) * p.ratio;
@@ -128,6 +161,10 @@ public:
             c.hz = c.key = c.hz * RATIOS[P::multiple] * s88m::pow(2., P::cents/1200);
         if constexpr (P::type == OP_NET) { c.track = 0; c.now = w.next; }
         c.pos = float(p.x/127); c.posY = float(p.y/127); c.posZ = float(p.z/127);
+        if constexpr (HasTurn<P>::value) {
+            const float a = w.dial(P::turnDial) * 0.0174532925f;
+            if (a != 0.f) c.posZ += 0.5f * (1.f - std::cos(a)) * (1.f - c.posZ);
+        }
         if constexpr (P::type == OP_BUILT) {
             c.drum = true;
             if constexpr (P::hard >= 0) c.pos = std::min(1.f, c.pos * w.dial(P::hard));
@@ -153,9 +190,17 @@ public:
     }
     void step(World& w) override {
         if (w.silent) return;
+        bool lifted = false;
+        if constexpr (HasHook<P>::value) lifted = w.dial(P::hookDial) > 0.05f;
         bool held = false;
         for (auto& v : voices) if (v.on) {
             auto& c = v.c;
+            if (lifted) c.held = false;
+            if constexpr (HasTurn<P>::value) {
+                const float a = w.dial(P::turnDial) * 0.0174532925f;
+                const float z0 = float(P::voices[v.part].z / 127);
+                c.posZ = a == 0.f ? z0 : z0 + 0.5f * (1.f - std::cos(a)) * (1.f - z0);
+            }
             held |= c.held && c.note == b.note;
             v.age += w.dt;
             if ((model.done && model.done(v.mem())) || v.gain < .00001f) { v.on = false; continue; }
@@ -164,14 +209,28 @@ public:
             if constexpr (HasMutePull<P>::value) c.brassMute = w.dial(int(P::mutePull[0])) >= .8f ? 0.f : -1.f;
             model.block(v.mem(), c);
         }
+        if constexpr (rotating) {
+            auto& r = rotation;
+            const auto& v = voices[(next + std::size(voices) - 1) % std::size(voices)];
+            const double target = held && left(0) > 0 ? 1 : 0;
+            r.speed += (target-r.speed) * std::min(1., w.dt * 6.);
+            if (!target && r.speed < .001) r.speed = 0;
+            if (r.speed > 0) {
+                r.arm += w.dt * r.speed * (.05 + .13 * v.c.posZ);
+                r.rotor += w.dt * r.speed * std::clamp(double(v.c.hz), 8., 6000.) / 48.;
+                r.arm -= std::floor(r.arm);
+                r.rotor -= std::floor(r.rotor);
+            }
+        }
         if (!held || P::type == OP_BUILT || P::type == OP_STRUCK || (P::type == OP_PHYS && !bowed))
-            b.travel = std::max(0.f, b.travel - 6*w.dt);
+            b.travel = std::max(0.f, b.travel - (P::type == OP_WILD && P::model == 19 ? 1.f : 6.f)*w.dt);
     }
     void play(World& w, const Sound&, Sound& out, int n) override {
+        static constexpr bool wildHeld = P::type == OP_WILD && (P::model == 3 || P::model == 13 || P::model == 14);
         float dry[STEP] {};
         for (auto& v : voices) if (v.on) {
             // A released bow stops driving. A struck head keeps ringing.
-            const bool fade = bowed ? !v.c.held : v.age > 5;
+            const bool fade = (bowed || wildHeld) ? !v.c.held : v.age > 5;
             const float target = !model.done && fade ? 0 : left(v.part);
             for (int i = 0; i < n; ++i) {
                 v.gain += (target - v.gain) * .001f;
@@ -184,7 +243,11 @@ public:
             box.rings.run(box.wood, dry, l, r, n, float(p.body/50), float(p.breath*p.breath/2500), 0, w.sr);
         }
         if constexpr (P::type == OP_NET) network.mix(w.next,l,r,n);
-        const float gain = w.dial(0);
+        float gain = w.dial(0);
+        if constexpr (HasTurn<P>::value) {
+            const float a = w.dial(P::turnDial) * 0.0174532925f;
+            if (a != 0.f) gain *= 0.28f + 0.72f * 0.5f * (1.f + std::cos(a));
+        }
         for (int i = 0; i < n; ++i) {
             out.l[0][i] = gain * (bowed ? l[i] : dry[i]);
             out.r[0][i] = gain * (bowed ? r[i] : dry[i]);
