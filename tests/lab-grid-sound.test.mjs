@@ -29,7 +29,12 @@ const error=(a,b)=>peak(a.map((v,i)=>v-b[i]));
 for(const [lo,hi] of [['lows','highs'],['loud','quiet']]) {
   const out=await render([dry(0),dry(1),dry(6)],[edge(0,1,lo),edge(0,6,hi)]);
   console.log(lo,hi,error(out,reference));
-  assert.ok(error(out,reference)<1e-6);
+  if (lo==='loud') assert.ok(error(out,reference)<1e-6);
+  else {
+    // The crossover rotates phase. Measure power over whole cycles.
+    const power=x=>x.subarray(24000,36000).reduce((sum,v)=>sum+v*v,0);
+    assert.ok(Math.abs(power(out)/power(reference)-1)<.001);
+  }
 }
 const expected=await render([late(0)],[]);
 const parallel=await render([late(0),dry(5),dry(1)],[edge(0,1,'all',{level:50}),edge(5,1,'all',{level:50})]);
@@ -123,3 +128,26 @@ for (const owner of ['pad','bus','master']) {
   assert.ok(full>.01);
   assert.equal(muted,0);
 }
+
+// Direct and cell inputs use exactly the same level convention as seams.
+const input=level=>edge(-1,0,'all',{level});
+assert.deepEqual(await render([dry(0)],[input(0),edge(-1,-1,'all')]),reference);
+assert.deepEqual(await render([dry(0)],[input(50),edge(-1,-1,'all',{level:50})]),reference);
+assert.equal(peak(await render([dry(0)],[input(0)])),0);
+const lane=(path,value,hi=100)=>s=>{
+  s.autos=[{id:'test',lo:0,hi,pts:[0,value,0],to:[{p:['tracks',0,...path]}]}];
+};
+const mute=await render([dry(0),dry(1)],joined,null,365,lane(['joins',0,'level'],0));
+assert.equal(peak(mute.subarray(4000)),0);
+const floor=await render([dry(0)],[edge(-1,0,'lows')],null,365,lane(['joins',0,'split'],0));
+assert.ok(peak(floor.subarray(16000))<.001);
+const gated=await render([{...delay,pattern:0}],[],null,365,lane(['inserts',0,'send'],2/3,3));
+assert.equal(peak(gated.subarray(8000)),0);
+// A USER program copies the mono key to both channels.
+const require=createRequire(import.meta.url);
+for (const f of ['micro','micro-frame','spl','spl-bands','spl-effect','spl-path'])
+  require('../ui/os/core/'+f+'.js');
+const program=window.S88Effect.from('effect "Key"\n left = inputB\n right = inputB\nend').prog;
+const user=level=>render([dry(0),M.insert({type:'USER',cell:1,prog:0,mix:100})],
+  [edge(0,1,'listens',{level})],null,365,s=>{s.micro=[program];});
+assert.ok(error(await user(100),await user(0))>.01);

@@ -1084,6 +1084,7 @@ void Engine::lendTrack(int t, int i0, int i1) {
             const int k=routing.next(clk.grid.late);
             fadeRemoved(ps.inserts,k,pL,pR,n,clk);
             if(k==ps.inserts.size()) break;
+            if (!routing.run(k)) continue;
             if (const InsertSlot& s = ps.inserts[size_t(k)]; padRuns(t, s)) {
                 const int l = insertLatency(s, cur->song, sr);
                 procOf(s)->routed(insertDry.data(), l, s, pL, pR, n, clk, padDice(t, p, k), nullptr, routing.key);
@@ -1454,7 +1455,11 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
     // ---- the effects pack (section 37): what its programs know of the song now (the key, the scale, the chord track at
     // this beat), and the keys an insert listens to (a track as one, before anything moves it)
     const StruckNotes* strikes[numTracks];
-    for (int t=0; t<S.nTracks; ++t) strikes[t]=&trk[size_t(t)].struck;
+    for (int t=0; t<S.nTracks; ++t) {
+        const auto& tr=S.tracks[size_t(t)];
+        strikes[t]=tr.mode==MODE_AUDIO || (tr.free && tr.freeKind==FREE_AUDIO)
+            ? nullptr : &trk[size_t(t)].struck;
+    }
     FxCtx songCtx;
     songCtx.live = listened;
     playTable(n);
@@ -1534,6 +1539,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
                 const int k=routing.next(clk.grid.late);
                 fadeRemoved(ps.inserts,k,pL,pR,n,clk);
                 if(k==ps.inserts.size()) break;
+                if (!routing.run(k)) continue;
                 if (const InsertSlot& s = ps.inserts[size_t(k)]; padRuns(t, s)) {
                     const int l = insertLatency(s, S, sr);
                     const float* key=routing.key ? routing.key : keyOf(s,pL,pR);
@@ -1656,6 +1662,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             const int k=routing.next(late);
             fadeRemoved(tr.inserts,k,aL[t],aR[t],n,clk);
             if(k==tr.inserts.size()) break;
+            if (!routing.run(k)) continue;
             const InsertSlot& own = tr.inserts[size_t(k)];
             const bool passedBy = own.at->passedBy.load(std::memory_order_relaxed);
             struct Level { InsertPlace& of; bool on = false; ~Level() { if (!on) of.prog.store(-1, std::memory_order_relaxed); } } level { *own.at };
@@ -2040,6 +2047,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             const int k=routing.next(late);
             fadeRemoved(G.inserts,k,gL,gR,n,clk);
             if(k==G.inserts.size()) break;
+            if (!routing.run(k)) continue;
             InsertSlot turned;
             if (k == 0 && moves) { // (one that would make it later than the plan has it stays as it is: a LIMITER's look-ahead)
                 turned = G.inserts[0];
@@ -2268,6 +2276,7 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         int& late=masterLate;
         fadeRemoved(S.mix.inserts,k,mainL,mainR,n,clk);
         if(k==S.mix.inserts.size()) break;
+        if (!masterGrid.run(k)) continue;
         const InsertSlot& slot = S.mix.inserts[size_t(k)];
         InsertProc* const p = procOf(slot);
         const TapPlace place { TAP_PLACE_MASTER, 0, int16_t(k) };

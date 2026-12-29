@@ -10,20 +10,24 @@ To compare an effect with the original, open **FX** and press an empty place. Ch
 
 ## Adding an effect
 
-Put a second Lab to the right of the first to hear them in order. Put it below the first to hear both at once. Drag an effect to an empty place to move it. Its joins let go. Undo puts them back. Select the effect and press Delete to remove it.
+Put a second Lab to the right of the first to hear them in order. Put it below the first to hear both at once. Drag an effect to an empty place, or focus its picture and press Alt with an arrow key. Its joins let go. Undo puts them back. Select the effect and press Delete to remove it.
 
-Choose **Other effects** to find a design in SPL, outside hardware or a hosted plug-in. Looplab needs a track.
+Choose **Other effects** to find a design in SPL, outside hardware or a hosted plug-in. Looplab and hosted plug-ins need a track. A hosted effect needs a connected host to process sound. Outside hardware stores the send, return and measured delay. The browser passes audio through that place unchanged.
 
 ## Joining effects
 
-Press the circle between two effects. They can meet along an edge or at a corner. At a crossing, choose the pair first. Press the names to reverse the direction. A join cannot lead back to its start.
+Press the circle between two effects. They can meet along an edge or at a corner. At a crossing, choose the pair first. Press the names to reverse the direction. Choose a path and adjust its level before closing the panel. A join cannot lead back to its start.
 
 * **Not joined** lets the two effects work separately.
 * **All of it** sends the first effect's output to the second.
-* **Lows** and **Highs** divide the sound at the frequency you set. Give two paths the same frequency to hear them add back together.
+* **Lows** and **Highs** divide the sound at the frequency you set. Both fall by about 24 dB per octave. Together at equal levels and the same frequency they give a flat response with one turn of phase. The unsplit path keeps its phase.
 * **Loud** and **Quiet** divide the sound around a threshold. A note can start on one path and fade into the other.
 * **What it removed** subtracts the output from the input after lining them up in time.
 * **Listens** sends a cue to the second effect's key input. The first effect can still play through the strip.
+
+Press the arrow at the start of a path to choose what comes in. Choose **All of it**, **Lows**, **Highs**, **Loud**, **Quiet** or **Nothing**. Set the level below. Turn on **Direct** to mix in the original sound alongside the effects. It starts off.
+
+In Arrange, add a lane for the level or split of a join or for a Lab's Send. The numbers on a join identify its two places. Removing the join leaves its lane silent until the same places connect again.
 
 An effect without an incoming audio path hears the strip's input. An effect without an outgoing audio path plays into the strip's output. When two paths meet, their levels add. Lower the level of either join if the result is too loud.
 
@@ -31,7 +35,7 @@ An effect without an incoming audio path hears the strip's input. An effect with
 
 1. Put Filterlab in the first place and Verblab to its right.
 2. Put Delaylab below Verblab. Press the circle between them.
-3. Point the names from Delaylab to Verblab. Choose **All of it**.
+3. The arrow points from Delaylab to Verblab. Choose **All of it**.
 
 The room hears the filtered notes and an echo of the original. To echo only the part the filter took out, press the diagonal between Filterlab and Delaylab and choose **What it removed**.
 

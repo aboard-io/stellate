@@ -36,8 +36,8 @@ const idOf = at => at.g === -1 ? 'master' : at.t == null ? 'bus' + at.g : 't' + 
 function insert(x, slot, at, name) {
   const on = x.on !== 0, id = idOf(at), text = g.fxName(x), place = pathOf(at);
   const open = () => {
-    if (x.type === 'LOOPLAB' && at.t != null) return g.openLooplab(at.t, slot);
-    if (at.pad != null) { U.pad = at.pad; U.seek = 'padfx' + at.t + '.' + slot; return TR.openAt('effects', at.t); } U.seek = 'fx' + (at.t ?? 'g' + at.g) + '.' + slot; if (at.t != null) TR.openAt('effects', at.t); else TR.openBus(at.g < 0 ? 'master' : 'bus' + at.g); };
+    openTile(at,x,slot);
+  };
   const bar = range({ id: `mx${id}.fx${slot}`, song: place && [...place, 'inserts', slot, 'mix'].join('.'), label: text, about: msg('mixer-effect-of', { effect: text, track: name }), max: 100, def: M.insert({ type: x.type }).mix, value: x.mix ?? 100,
     color: INK, format: v => W.S88Units.percent(v), short: v => (v < 100 ? Math.round(v) : ''), set: (value, drag) => act('insert.mix', { ...at, slot, value: Math.round(value) }, drag), done: paint, open });
   bar.setAttribute('aria-label', msg('mixer-effect-of', { effect: text, track: name }));
@@ -53,13 +53,39 @@ function insert(x, slot, at, name) {
 /** where a channel's own things are in the song. The master's effects are in the mix */
 const pathOf = at => (at.t == null ? (at.g < 0 ? ['mix'] : ['buses', at.g]) : ['tracks', at.t, ...(at.pad != null ? ['kit', at.pad, 'strip'] : [])]);
 /** the effects of a strip, and after the last of them the place for another */
+function openTile(at,x,slot) {
+  if (x.type==='EXT HW' && !x.ext) return g.enter('room:io');
+  if (at.pad!=null) U.pad=at.pad;
+  if (at.t!=null) TR.openAt('effects',at.t);
+  else TR.openBus(at.g<0?'master':'bus'+at.g);
+  const host=g.fxHost({...at,slot},at.t!=null?color(at.t):at.g>=0?g.busColor(at.g):INK);
+  if (x.ext) return document.querySelector('[data-k="'+host.id+'.open"]')?.click();
+  W.S88FxFace.open(host);
+}
+function miniature(grid,at) {
+  const pos=c=>[10+20*(c%5),10+20*Math.floor(c/5)];
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  svg.setAttribute('viewBox','0 0 100 60');
+  svg.setAttribute('preserveAspectRatio','none');
+  svg.innerHTML=grid.joins.map(({from,to})=>{
+    const [x,y]=from>=0?pos(from):to<0?[0,58]:[pos(to)[0]-10,pos(to)[1]-6];
+    const [u,v]=to<0?[100,58]:pos(to);
+    return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'"/>';
+  }).join('');
+  return h('div',{class:'mx-grid'},svg,Array.from({length:15},(_,c)=>{
+    const slot=grid.inserts.findIndex(x=>busy(x) && x.cell===c), x=grid.inserts[slot];
+    if (!x) return h('i');
+    return h('button',{type:'button','data-cell':c,title:g.fxName(x),'aria-label':g.fxName(x),
+      class:x.on?'':'off',onclick:()=>openTile(at,x,slot)},g.fxName(x)[0]);
+  }));
+}
 function inserts(list, at, name) {
   const strip=pathOf(at).reduce((o,k)=>o?.[k],S());
   const grid=M.gridOf(strip,list||[]);
   const used=grid.inserts.map((x,slot)=>({x,slot})).filter(q=>busy(q.x));
   const order=M.gridOrder(grid);
   used.sort((a,b)=>order.indexOf(a.x.cell)-order.indexOf(b.x.cell));
-  return h('div', { class: 'mxr ins', 'data-scroll': 'ins.' + idOf(at), style: { height: deep + 'px' } }, used.map(q => insert(q.x, q.slot, at, name)),
+  return h('div', { class: 'mxr ins', 'data-scroll': 'ins.' + idOf(at), style: { height: deep + 'px' } }, used.length?miniature(grid,at):null, used.map(q => insert(q.x, q.slot, at, name)),
     h('button', { type: 'button', class: 'mxadd', 'data-k': `mx${idOf(at)}.add`, 'aria-label': msg('mixer-add-effect-to', { name }), title: msg('districts-add-effect'), 'aria-haspopup': 'menu',
       onclick: e => g.effectMenu(e.currentTarget, at) }, icon('plus', 13)));
 }

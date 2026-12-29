@@ -1748,7 +1748,7 @@ function board({ctx,sheet,control,shown,status}) {
     }
     if (trigger && x.hears && x.key>=0) return panel;
     const k=steps?'length':'threshold', def=steps?16:-24;
-    panel.append(help(W.S88Plain.range({id:host.id+'.'+k,label:word(k),bare:true,
+    panel.append(help(W.S88Plain.range({id:host.id+'.'+k,label:word(k),
       value:x[k]??def,def,min:steps?1:-60,max:steps?16:0,step:1,
       format:v=>Math.round(v)+(steps?'':' dB'),
       set:(v,m)=>ctx.change('insert.send',{[k]:Math.round(v)},m),done:ctx.refresh}),word(k),'send-'+k));
@@ -1840,7 +1840,11 @@ function board({ctx,sheet,control,shown,status}) {
       const wires=routes(p,add);
       const before=taps?[column(input),column(first,...wires),column(middle)]:
         [column(input,first),column(middle,...wires)];
-      if (canSend) before[0].prepend(sendPanel());
+      if (canSend) {
+        const old=el.querySelector('.lg-send');
+        if (old) old.replaceWith(sendPanel());
+        else view.after(sendPanel());
+      }
       const scroll=[...flow.children].map(c=>c.scrollTop);
       flow.replaceChildren(...before,column(whole,output));
       [...flow.children].forEach((c,i)=>{c.scrollTop=scroll[i]||0;});

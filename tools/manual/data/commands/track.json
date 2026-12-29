@@ -1256,13 +1256,14 @@
    ]
   },
   "plugin.load": {
-   "about": "Puts the name of a CLAP, AU or VST3 plug-in on a track. The song keeps this. It does not change the sound yet.",
+   "about": "Places a hosted effect in the grid. Live sound needs a connected host.",
    "args": {
     "t": "The track, counted from 0.",
-    "slot": "The place of the plug-in on its track, from 0 to 3. Left out, it is the next free place.",
+    "slot": "The insert slot. Leave it out for the next free place.",
+    "cell": "An empty place in the grid, from 0 to 14.",
     "plugin": "The plug-in: its `pluginId`, `name`, `vendor`, `format` and `bundlePath`."
    },
-   "example": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nsay song.tracks[1].extPlugins[0].name",
+   "example": "plugin.load track=1 plugin={pluginId: \"a\", name: \"ONE\", format: \"CLAP\"}\nsay song.tracks[1].inserts[0].ext.name",
    "see": [
     "plugin.remove"
    ]

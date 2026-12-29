@@ -141,6 +141,8 @@ function targetKey(target) {
   if (target.module && target.knob) return 'rack:' + target.module + ':' + target.knob;
   if (AA.sheets?.knob(target)) return 'sheet:' + target.module + ':' + target.param;
   const p = String(target.param || 'cutoff').toLowerCase();
+  if (p.startsWith('grid:') && target.module === 'master') return 'master:' + p;
+  if (p.startsWith('grid:') && target.module === 'bus') return 'bus:' + (target.k | 0) + ':' + p;
   if (p === 'bpm' || p === 'swing' || p === 'master' || p.startsWith('vid.')) return 'song:' + p;
   return 'track:' + (target.track | 0) + (target.pad >= 0 ? '.' + target.pad : '') + ':' + p + ':' + (target.k | 0);
 }

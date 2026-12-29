@@ -173,7 +173,7 @@
 "grid.move": "",
 "grid.join": "",
 "grid.load": "",
-"insert.send": "Track > Effect > Send 2",
+"insert.send": "Track > Effect > Lab send",
 "insert.add": "Track > Effect > Add an insert",
 "insert.program": "Track > Effect > Program",
 "insert.makeRoom": "Track > Effect > Make room for a sound",

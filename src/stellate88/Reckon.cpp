@@ -118,6 +118,8 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
     if (t == INS_OFF || t >= INS_COUNT) return t == INS_OFF ? Need() : n;
     if (insertRinged(t)) n += kb(620, 300, sr);
     if (fxl::isLib(t)) n += libNeed(t, sr);
+    if ((t==INS_VERBLAB || t==INS_DELAYLAB) && s.send.canHold())
+        n+=Need((size_t(sr*2.01)+4)*8+256,size_t(sr*2.01)*8+32);
     if(t==INS_VERBLAB) {
         switch(int(lab::norm(s.p[4])*11+.5)) {
         case 5: n+=sendNeed(FX_REVERSE,sr); break;

@@ -104,17 +104,17 @@ const renderCard = (g, t, p) => {
       h('button', { type: 'button', class: 'pl-b pl-q', onclick: () => act('plugin.remove', { t, slot: p.slot }) }, msg('app-remove'))));
 };
 
-const openPicker = async (el, g, t) => {
+const openPicker = async (el, g, t, cell) => {
   const listed = M.host ? await M.host.listPlugins() : [];
   const items = Array.isArray(listed) && listed.length
-    ? listed.filter(x => !x.blacklisted).map(x => ({
+    ? listed.filter(x => !x.blacklisted && !x.isInstrument).map(x => ({
         label: x.name + ' (' + (x.format || 'CLAP') + ')',
-        go: () => g.act('plugin.load', { t, plugin: x }),
+        go: () => g.act('plugin.load', { t, ...(cell!=null && {cell}), plugin: x }),
       }))
     : [
         { head: M.plugin ? msg('plugins-no-scanned-plugins-yet') : msg('plugins-web-mode-plugins-play-frozen-stems') },
         ...(M.plugin ? [{ label: msg('plugins-scan-clap-au-vst3-folders'), go: async () => { await M.host.scanPlugins(); g.say(msg('plugins-plugin-scan-complete')); } }] : []),
-        { label: msg('plugins-add-frozen-placeholder-clap'), go: () => g.act('plugin.load', { t, plugin: { pluginId: 'placeholder://clap', name: msg('plugins-external-clap'), vendor: 'Host', format: 'CLAP', state: 'Frozen', preferFreeze: 1 } }) },
+        { label: msg('plugins-add-frozen-placeholder-clap'), go: () => g.act('plugin.load', { t, ...(cell!=null && {cell}), plugin: { pluginId: 'placeholder://clap', name: msg('plugins-external-clap'), vendor: 'Host', format: 'CLAP', state: 'Frozen', preferFreeze: 1 } }) },
       ];
   menu(el, items, { label: msg('plugins-add-hosted-plugin') });
 };
@@ -123,7 +123,8 @@ const buildModule = g => {
   const t = g.U.t | 0;
   const tr = (S().tracks || [])[t];
   if (!tr) return [];
-  const plugins = Array.isArray(tr.extPlugins) ? tr.extPlugins : [];
+  const plugins = [...(tr.extPlugins||[]),...(tr.inserts||[]).flatMap((x,slot)=>
+    x.ext?[{...x.ext,slot,bypass:!x.on}]:[])];
   return [{
     id: 'hosted-plugins-' + t,
     name: msg('plugins-hosted-plugins'),

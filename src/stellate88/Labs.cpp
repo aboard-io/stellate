@@ -379,9 +379,42 @@ struct Spectrum {
     }
 };
 // Gate only the feed. Keep the returning wet signal running independently.
-// Hold repeats the last beat with a short overlap at the wrap.
+// Hold repeats the available wet history with an overlap at the wrap.
 struct Send {
+    // The control thread owns creation and deletion. An empty request
+    // waits for the release tail before taking the buffer back.
+    struct Buffer : History { Buffer* next=nullptr; };
+    std::atomic<Buffer*> pending{nullptr}, retired{nullptr};
+    bool requested=false;
     History history;
+    ~Send() { delete pending.load(); reclaim(); }
+    void reclaim() {
+        auto p=retired.exchange(nullptr);
+        while (p) { auto next=p->next; delete p; p=next; }
+    }
+    void provision(bool need,double sr) {
+        reclaim();
+        if (requested==need) return;
+        auto p=new Buffer;
+        if (need) p->prepare(sr*2.01);
+        delete pending.exchange(p);
+        requested=need;
+    }
+    void receive(bool need) {
+        if (frozen>0 || !pending.load()) return;
+        if (auto p=pending.exchange(nullptr)) {
+            // Provision may precede adoption of the matching snapshot.
+            if (need==p->data.empty()) {
+                Buffer* empty=nullptr;
+                if (pending.compare_exchange_strong(empty,p)) return;
+            } else if (need==history.data.empty()) {
+                history.data.swap(p->data);
+                history.valid=history.pos=0;
+            }
+            p->next=retired.load();
+            while (!retired.compare_exchange_weak(p->next,p)) {}
+        }
+    }
     double gain=-1, env=0, frozen=0;
     int length=0, cursor=0, pulse=0;
     bool high=false;
@@ -395,14 +428,16 @@ struct Send {
         const LabSend normal;
         const auto* slot=c.sendSlot;
         const auto& s=slot ? slot->send : normal;
+        receive(s.canHold());
         const auto* notes=s.hears && c.tracks && slot && slot->key>=0 && slot->key<c.trackCount
             ? c.tracks[slot->key] : nullptr;
         int next=0;
         const double threshold=db(s.threshold), fade=250/sr, decay=s88m::exp(-30/sr);
+        const int stepSamples=int(sr*15/std::max(30.,c.bpm));
         for (int i=0;i<n;++i) {
             int step=int(std::floor(c.pos16+(i-c.late)*c.inc16));
             auto wrap=[&](int m){return (step%m+m)%m;};
-            int mode=s.count ? s.steps[wrap(s.count)] : s.mode;
+            int mode=s.count ? s.steps[wrap(s.count)] : int(s.mode+.5f);
             double input=std::max(std::abs(l[i]),std::abs(r[i]));
             double key=c.side ? std::abs(c.side[i]) : input;
             env=std::max(env*decay,s.hears ? key : input);
@@ -410,11 +445,11 @@ struct Send {
                 while (next<notes->n && notes->now[next].at<=c.struckFrom+i) {
                     const auto& hit=notes->now[next++];
                     if (hit.at==c.struckFrom+i && (slot->keyPad<0 || hit.pad==slot->keyPad))
-                        pulse=int(sr*.09);
+                        pulse=stepSamples;
                 }
             } else {
-                if (!high && key>=threshold) { high=true; pulse=int(sr*.09); }
-                if (key<threshold*.5) high=false;
+                if (!high && env>=threshold) { high=true; pulse=stepSamples; }
+                if (env<threshold*.5) high=false;
             }
             bool trigger=s.hears ? pulse>0 : (s.pattern>>wrap(s.length))&1;
             if (pulse) --pulse;
@@ -426,21 +461,26 @@ struct Send {
         }
     }
     Stereo repeat(Stereo x,int i,double sr,double bpm) {
-        const int overlap=int(sr*.004);
-        if (!hold[i] && frozen==0) {
-            history.push(x);
+        if (history.data.empty()) return x;
+        // A live first press starts recording the sounding tank while
+        // the feed closes. Never splice into unwritten frames.
+        if (frozen==0 && (!hold[i] || history.valid<int(sr*.04))) {
+            if (history.valid || x.l!=0 || x.r!=0) history.push(x);
             return x;
         }
+        const int overlap=std::min(int(sr*.008),history.valid/3);
         if (frozen==0) {
-            length=std::max(2*overlap,std::min(history.valid-overlap,int(sr*60/std::max(30.,bpm))));
+            const int beat=int(sr*60/std::max(30.,bpm));
+            const int available=history.valid-overlap;
+            length=available>=beat ? available/beat*beat : available;
             cursor=0;
         }
         Stereo y=history.read(length-cursor);
         if (cursor>=length-overlap)
             y=blend(y,history.read(2*length-cursor),double(cursor-length+overlap)/overlap);
         if (++cursor>=length) cursor=0;
-        frozen=std::clamp(frozen+(hold[i]?1:-1)*250/sr,0.,1.);
-        return blend(x,y,frozen);
+        frozen=std::clamp(frozen+(hold[i]?100.:-1.5)/sr,0.,1.);
+        return blend(x,y,frozen*frozen*(3-2*frozen));
     }
 };
 struct Empty {};
@@ -484,6 +524,7 @@ template<class Layout> struct Host final : fxl::Fx {
     bool requested=false;
     ~Host() override { delete incoming.load(); reclaim(); }
     void reclaim() override {
+        if constexpr(space || taps) send.reclaim();
         if constexpr(space) hall.reclaim();
         auto p=retired.exchange(nullptr);
         while(p) {auto next=p->older;delete p;p=next;}
@@ -496,9 +537,14 @@ template<class Layout> struct Host final : fxl::Fx {
             while(!retired.compare_exchange_weak(next->older,next)) {}
         }
     }
-    bool provided(const InsertSlot& slot) const override { if constexpr(space) return hall.provided(slot); return requested==needsReturn(slot); }
+    bool provided(const InsertSlot& slot) const override {
+        if constexpr(space || taps) if (slot.send.canHold() && !send.requested) return false;
+        if constexpr(space) return hall.provided(slot);
+        return requested==needsReturn(slot);
+    }
     void provision(const InsertSlot& slot) override {
 
+        if constexpr(space || taps) send.provision(slot.send.canHold(),sr);
         if constexpr(space) hall.provision(slot);
 
         if constexpr(!drive) return;
@@ -570,7 +616,7 @@ template<class Layout> struct Host final : fxl::Fx {
         if constexpr(pitch) choir.prepare(sr);
         if constexpr(cutsBeat) cutsBeatPath.prepare(sr);
         if constexpr(mod) motion.prepare(sr,Layout::poles);
-        if constexpr(space || taps) send.history.prepare(sr*2.01);
+
         if constexpr(space) hall.prepare(sr);
         if constexpr(freq) eq.prepare(sr);
         if constexpr(taps) echoes.prepare(sr);
@@ -860,6 +906,7 @@ template<class Layout> struct Host final : fxl::Fx {
             for(int j=0;j<n;j+=256) {
                 FxCtx part=c;
                 part.pos16+=j*c.inc16;
+                part.struckFrom+=j;
                 if(part.side) part.side+=j;
                 if(part.waveOwner) for(int w=0;w<4;++w) part.waveTurns[w]+=j*part.waveHz[w]/sr;
                 process(p,l+j,r+j,yl+j,yr+j,std::min(256,n-j),part);

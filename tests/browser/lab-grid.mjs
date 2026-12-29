@@ -9,8 +9,8 @@ try {
     await p.goto(home());
     await p.waitForFunction(()=>window.S88Surface?.whole && !!window.S88Web,null,{timeout:35000});
     const t=await p.evaluate(()=>{
-      const g=S88Surface.page.g, t=S88.song.tracks.findIndex(tr=>tr.mode===0);
-      S88C.exec('grid.load',{t,data:'{"inserts":[],"joins":[]}'});
+      const g=S88Surface.page.g, t=S88.song.tracks.findIndex(tr=>tr.name==='KEYS');
+      if(t<0 || S88.song.name!=='RIVER') throw Error('Expected River');
       Object.assign(g.U,{t,tab:'effects',shut:false});
       g.paint();
       return t;
@@ -23,6 +23,7 @@ try {
       const cell=i=>board.locator('[data-cell="'+i+'"]');
       for(const [i,type] of [[0,'FILTERLAB'],[1,'VERBLAB'],[6,'DELAYLAB']]) {
         await cell(i).click();
+        assert.equal(await p.locator('.pl-pop:has(.lg-choose)').getAttribute('role'),'dialog');
         await p.locator('.lg-choose [data-lab="'+type+'"]').click();
       }
       await p.waitForTimeout(450);
@@ -33,18 +34,82 @@ try {
       assert.ok(size[1]<=size[0]+1);
       const seams=board.locator('.lg-seam');
       assert.equal(await seams.count(),3);
+      assert.equal(await p.evaluate(()=>S88.grown||0),0);
+      const pop=p.locator('.pl-pop:has(.lg-menu)');
+      const clear=async (...pair)=>{
+        await pop.waitFor();
+        assert.equal(await pop.getAttribute('role'),'dialog');
+        const r=await pop.boundingBox();
+        if (width===390) assert.ok(Math.abs(r.y+r.height-844)<2);
+        for (const k of pair) {
+          const a=await cell(k).boundingBox();
+          assert.ok(a.y>=0 && a.y+a.height<=844);
+          assert.ok(r.x+r.width<=a.x || a.x+a.width<=r.x ||
+            r.y+r.height<=a.y || a.y+a.height<=r.y,'covered cell '+k);
+        }
+      };
       await seams.last().click();
-      await p.locator('.lg-way').click();
+      await clear(1,6);
       await p.locator('[data-kind=all]').click();
+      await clear(1,6);
       assert.ok(await p.evaluate(t=>S88.song.tracks[t].joins.some(j=>j.from===6&&j.to===1),t));
+      await p.keyboard.press('Escape');
       await seams.first().click();
+      await clear(0,1);
       await shot('join');
       await p.locator('[data-kind=lows]').click();
-      await cell(6).locator('.lg-open').click();
-      await p.locator('.lg-send').first().waitFor();
-      await p.locator('.lg-send [data-send="2"]').first().click();
-      await shot('send');
-      assert.equal(await p.evaluate(t=>S88.song.tracks[t].inserts[2].send,t),2);
+      await clear(0,1);
+      assert.equal(await pop.locator('[role=slider]').count(),2);
+      const way=pop.locator('.lg-way');
+      const before=await way.textContent();
+      await way.click();
+      assert.notEqual(await way.textContent(),before);
+      assert.equal(await way.getAttribute('aria-label'),await way.textContent());
+      assert.equal(await way.getAttribute('title'),await way.textContent());
+      await way.click();
+      await p.keyboard.press('Escape');
+      await cell(6).locator('.lg-start').click();
+      await pop.locator('[data-kind=highs]').click();
+      await clear(6);
+      assert.equal(await pop.locator('[role=slider]').count(),2);
+      await p.keyboard.press('Escape');
+      await cell(6).locator('.lg-open').press(width===390?'Alt+ArrowDown':'Alt+ArrowRight');
+      await cell(7).locator('.lg-open').waitFor();
+      await p.evaluate(()=>S88Doc.undo());
+      await cell(6).locator('.lg-open').waitFor();
+      for (const k of [6,1]) {
+        await cell(k).locator('.lg-open').click();
+        const send=p.locator('.lg-send:visible').first();
+        for (const mode of [1,2,3,0]) {
+          await send.locator('[data-send="'+mode+'"]').click();
+          await send.locator('[data-send="'+mode+'"][aria-pressed=true]').waitFor();
+          if (mode===1 || mode===2) {
+            for (const selector of ['.rg b','.rg output']) {
+              const text=send.locator(selector).first();
+              assert.ok(await text.isVisible() && (await text.textContent()).trim().length);
+            }
+          }
+          if (mode===2) {
+            assert.equal(await send.locator('.lg-steps button').count(),16);
+            await shot('send'+k);
+          }
+          if (width===1366) assert.ok(await send.evaluate(el=>{
+            const col=el.closest('.lab').querySelector('.lab-column');
+            const r=el.getBoundingClientRect();
+            return col.scrollHeight<=col.clientHeight+1 && r.bottom<=innerHeight &&
+              el.scrollWidth<=el.clientWidth+1;
+          }),'clipped Send or input, cell '+k+', mode '+mode);
+        }
+        await p.locator('.ff-back:visible').first().click();
+      }
+      if (width===1366) {
+        await p.evaluate(()=>{const g=S88Surface.page.g;g.U.tab='mix';g.paint();});
+        const mini=p.locator('[data-scroll="ins.t'+t+'"] .mx-grid').first();
+        await mini.waitFor();
+        assert.equal(await mini.locator('line').count(),3);
+        await mini.locator('[data-cell="6"]').click();
+        await p.locator('.lg-send:visible').first().waitFor();
+      }
     } catch(e) {await shot('fail');throw e;}
     await p.close();
   }

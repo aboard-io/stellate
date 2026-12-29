@@ -195,7 +195,7 @@ void InsertProc::forget() {
 void InsertProc::restart(bool seeking) {
     if (!isLab(type)) return;
     if(auto& f=libs[fxl::place(type)]) f->reset();
-    labDry={}; labLead=-1; labFill=0; labAsleep=false; labBridge[0]=labBridge[1]=bypassBridge[0]=bypassBridge[1]=0;
+    labDry={}; labLead=-1; labFill=labArrival=0; coldBypass=false; labAsleep=false; labBridge[0]=labBridge[1]=bypassBridge[0]=bypassBridge[1]=0;
     labJoin=seeking ? 96 : 0;
     bypassFresh=true;
     if(auto line=bypassLine.get()) line->reset();
@@ -205,7 +205,7 @@ void InsertProc::restart(bool seeking) {
 }
 
 void InsertProc::reset() {
-    labDry={}; labLead=-1; labFill=0; labAsleep=false; labBridge[0]=labBridge[1]=bypassBridge[0]=bypassBridge[1]=0;
+    labDry={}; labLead=-1; labFill=labArrival=0; coldBypass=false; labAsleep=false; labBridge[0]=labBridge[1]=bypassBridge[0]=bypassBridge[1]=0;
     labJoin=0; bypassFresh=true;
     if(isLab(type)) {
         if(auto line=bypassLine.get()) line->reset();
@@ -394,9 +394,13 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         if (s.type != INS_OFF) {
             // A budget reprieve rejoins an audible dry path. Only a cold
             // start owes the print its silent lead-in.
-            const bool resume=isLab(s.type) && labLead==0 && !whole;
+            const bool resume=isLab(s.type) && (coldBypass || (labLead==0 && !whole));
             reset();
-            if(resume) { labFill=bendLatency(s,sr); labLead=0; }
+            if(resume) {
+                labFill=bendLatency(s,sr);
+                labLead=0;
+                labArrival=PDC_FADE;
+            }
             wet=0;
             type=s.type;
         } else if (!fading()) type=INS_OFF;
@@ -430,7 +434,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
             c.sendSlot=&s;
             c.labClock=labClock; c.labRecall=s.labRecall;
         }
-        if (isLab(type)) c.side = key;
+        if (isLab(type) || (type==INS_USER && key)) c.side = key;
         if (type == INS_BEATLAB) c.beatRows = s.beatRows.get();
         pack(s, L, R, n, clk, c, target, wk, tapSink);
         if (s.type == INS_OFF && !fading()) { type=INS_OFF; bypass=0; }
@@ -584,7 +588,16 @@ void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx
                     // If removal interrupted a bypass ramp, keep its audible proportion.
                     return retiring && bypass>0 ? heard+bypass*(raw-heard) : heard;
                 };
-                xl[j]=mix(0,d,dl[j],tw[0][j]); xr[j]=mix(1,e,dr[j],tw[1][j]);
+                float left=mix(0,d,dl[j],tw[0][j]), right=mix(1,e,dr[j],tw[1][j]);
+                // A cold bypass carried the undelayed input. Keep it
+                // through priming, then overlap the first valid samples.
+                if(labArrival) {
+                    float u=1-float(labArrival--)/PDC_FADE;
+                    float g=u*u*(3-2*u);
+                    left=xl[j]+g*(left-xl[j]);
+                    right=xr[j]+g*(right-xr[j]);
+                }
+                xl[j]=left; xr[j]=right;
                 continue;
             }
             thru += ((goal > 0 ? 1.f : 0.f) - thru) * wk;

@@ -22,13 +22,19 @@ async function open(t, most) {
   const P = E.pieces(m), files = {};
   const str = s => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); if (!p) throw new Error('no memory'); m.stringToUTF8(s, p, n); return p; };
   const raw = (c, ...x) => { const a = str(c), b = str(JSON.stringify(x)); try { return JSON.parse(m.UTF8ToString(m._s88_call(a, b))); } finally { m._free(a); m._free(b); } };
-  const read = (f, at, n) => files[f] ? files[f].subarray(at, at + n) : fs.existsSync(path.join(ui, f)) ? fs.readFileSync(path.join(ui, f)) : null;
+  const cards = new Set();
+  const read = (f, at, n) => {
+    if (files[f]) return files[f].subarray(at, at+n);
+    if (!fs.existsSync(path.join(ui,f))) return null;
+    if (f.startsWith('cards/')) cards.add(f);
+    return fs.readFileSync(path.join(ui,f));
+  };
   m._s88_init(48000, 128);
   for (const [kind, name] of [['library', 'samples'], ['tables', 'tables']]) {
     const wav = fs.readFileSync(path.join(ui, name + '.wav')), { at, bytes } = E.wavData(wav);
     files[name] = wav.subarray(at, at + bytes); P.list(kind, fs.readFileSync(path.join(ui, name + '.json'), 'utf8'), bytes);
   }
-  return { m, call: (c, ...x) => P.run(read, () => raw(c, ...x)), feed: () => P.feed(read) };
+  return { m, cards, call: (c, ...x) => P.run(read, () => raw(c, ...x)), feed: () => P.feed(read) };
 }
 
 test('every song in turn, and again, inside the limit', async t => {
@@ -73,6 +79,40 @@ const convolvers = n => {
   for (const tr of places.slice(0, n)) (tr.inserts ||= []).push(structuredClone(CHAMBER));
   return JSON.stringify(s);
 };
+
+test('River and three Labs on Keys stay within 64 MB until Hold is needed', async t => {
+  const e = await open(t); if (!e) return;
+  const { m, call } = e, s = river();
+  assert.equal(call('setSong',text),true);
+  call('transport',{mode:'SONG'}); call('play');
+  assert.equal(hear(e).grown,0);
+  t.diagnostic([...e.cards].join(' '));
+  assert.ok([...e.cards].some(f=>f.startsWith('cards/singer-')));
+  const {default:M}=await import('../ui/model.js');
+  const k = s.tracks.findIndex(tr=>tr.name==='KEYS'), row = s.tracks[k];
+  const used = () => m._s88_heap(1);
+  const initial = used();
+  for (const [type,cell] of [['FILTERLAB',0],['VERBLAB',1],['DELAYLAB',6]]) {
+    (row.inserts ||= []).push(M.insert({type,cell}));
+    if (cell===1) row.joins=[{from:0,to:1,kind:'all',level:100,split:50}];
+    assert.equal(call('editSong',[[['tracks',k,'inserts'],row.inserts],
+      [['tracks',k,'joins'],row.joins||[]]]),true);
+    assert.deepEqual(hear(e),{left:[],said:[],grown:0});
+  }
+  row.joins.push({from:6,to:1,kind:'all',level:100,split:50});
+  assert.equal(call('editSong',[[['tracks',k,'joins'],row.joins]]),true);
+  assert.deepEqual(hear(e),{left:[],said:[],grown:0});
+  const added=used()-initial;
+  t.diagnostic('three Labs added '+added+' bytes');
+  assert.ok(added<4.6*1048576);
+  assert.equal(m.HEAPU8.length,LIMIT*1048576);
+  const before=used();
+  assert.equal(call('editSong',[[['tracks',k,'inserts',2,'send'],3]]),true);
+  hear(e); // retire the previous snapshot before measuring the buffer
+  const held=used()-before;
+  t.diagnostic('Hold added '+held+' bytes');
+  assert.ok(held>760000 && held<1100000);
+});
 
 test('a song that needs more memory gets it, and nothing is said to be missing', async t => {
   const e = await open(t); if (!e) return;

@@ -508,7 +508,12 @@ struct Driver {
 constexpr int insertCapacity = 224;
 struct InsertPlace; // (InsertPlace.h)
 struct LabSend {
-    int mode=0, pattern=4369, length=16, count=0;
+    float mode=0;
+    bool automated=false;
+    bool canHold() const {
+        return automated || (count ? std::find(steps,steps+count,3)!=steps+count : mode==3);
+    }
+    int pattern=4369, length=16, count=0;
     int steps[16]{};
     bool hears=false;
     float threshold=-24;
@@ -549,7 +554,9 @@ struct LabJoin {
 };
 struct GridMemory;
 struct GridFade {
-    float last[2]{}, delta[2]{};
+    static constexpr int size=1024;
+    float past[2][size]{};
+    int head=0, valid=0, period=0;
     int left=0;
     uint64_t shape=0;
 };
@@ -572,7 +579,7 @@ public:
         } else {
             int end[15]{};
             for (int k:order) {
-                for (const auto& j:joins) if (j.to==k) end[k]=std::max(end[k],end[j.from]);
+                for (const auto& j:joins) if (j.to==k && j.from>=0) end[k]=std::max(end[k],end[j.from]);
                 end[k]+=delay(at[k]);
                 longest=std::max(longest,end[k]);
             }

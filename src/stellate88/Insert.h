@@ -106,6 +106,8 @@ public:
     bool hasLib(int insType) const { return fxl::isLib(insType) && libStore[fxl::place(insType)].load(std::memory_order_acquire) != nullptr; }
     // Keep the dry path on the song clock until transport stops. A cold, disabled slot costs nothing.
     bool inPath(const InsertSlot& s, bool running) {
+        if (!running) coldBypass=false;
+        else if (isLab(s.type) && !s.on && heldType==INS_OFF) coldBypass=true;
         if (isLab(s.type) && !s.on && heldType==s.type && bypass<1) return true;
         if (s.on || !running || s.type != heldType) heldType = s.on ? s.type : INS_OFF;
         return s.on || (heldType != INS_OFF && bypassLine.get());
@@ -217,7 +219,8 @@ private:
     float labGain=0, labCut=0;
     int labClock[4]{};
     double labBridge[2]{}, bypassBridge[2]{};
-    int labLead=-1, labJoin=0, labFill=0;
+    int labLead=-1, labJoin=0, labFill=0, labArrival=0;
+    bool coldBypass=false;
     float labLast[2]{};
     bool bypassFresh=true;
     bool labAsleep=false;

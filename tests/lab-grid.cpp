@@ -15,11 +15,40 @@ void* operator new(std::size_t n) {
 }
 void operator delete(void* p) noexcept { std::free(p); }
 
+// A coherent window after settling, with the split at 1500 Hz.
+static double response(int hz,JoinKind kind,bool sum=false) {
+    GridMemory::Edge lo(0),hi(0);
+    GridMemory::Pair x(128),y(128);
+    Clock clk;
+    clk.sr=48000;
+    LabJoin left{0,1,kind}, right{0,2,JoinKind::Highs};
+    left.split=right.split=float(100*std::log10(75.)/3);
+    double power=0;
+    for (int b=0;b<64;++b) {
+        for (int i=0;i<128;++i)
+            x.l[i]=y.l[i]=float(std::sin(6.283185307179586*hz*(b*128+i)/48000));
+        lo.process(left,x,128,clk,0);
+        hi.process(right,y,128,clk,0);
+        if (b>=32) for (int i=0;i<128;++i) {
+            double v=x.l[i]+(sum ? y.l[i] : 0);
+            power+=v*v;
+        }
+    }
+    return 10*std::log10(power/2048);
+}
 int main() {
+    for (int hz:{375,750,1500,3000,6000}) {
+        assert(std::abs(response(hz,JoinKind::Lows,true))<.001);
+        assert(std::abs(response(hz,JoinKind::All))<.001);
+    }
+    auto low=response(3000,JoinKind::Lows);
+    auto high=response(750,JoinKind::Highs);
+    std::printf("one octave: %.2f / %.2f dB\n",low,high);
+    assert(low< -24 && low> -26 && high< -24 && high> -26);
     InsertRow row;
     row.size(4);
     row.order={2,1,3,0};
-    row.joins={{2,3,JoinKind::Lows},{2,1,JoinKind::Highs},
+    row.joins={{2,3,JoinKind::Loud},{2,1,JoinKind::Quiet},
                {1,0,JoinKind::All},{3,0,JoinKind::All}};
     for (auto& j:row.joins) {
         j.levels={100,75,100}; // unity on both sides of the initial downbeat
@@ -29,7 +58,10 @@ int main() {
     for (int k:row.order) row[k].cell=k;
     auto delay=[&](const InsertSlot& slot) { return lag[slot.cell]; };
     constexpr int block=64;
-    row.memory=std::make_shared<GridMemory>(row,block,1024);
+    row.memory=std::make_shared<GridMemory>(row,block,GridMemory::Plan(row,delay));
+    assert(row.memory->edges[0]->line.size()==0);
+    assert(row.memory->edges[2]->line.size()==256);
+    for (auto& e:row.memory->reference) assert(!e->line.size());
     PdcLine lines[]={PdcLine(2),PdcLine(2),PdcLine(2),PdcLine(2)};
     Clock clock;
     clock.inc16=1./6000;
@@ -56,7 +88,22 @@ int main() {
         }
         clock.pos16+=block*clock.inc16;
     }
+    // No DSP work in a cold, muted branch, even with a live source.
     rendering=false;
+    InsertRow muted;
+    muted.size(2);
+    muted.order={0,1};
+    muted[1].type=INS_FUZZLAB;
+    muted[1].cell=1;
+    muted.joins={{0,1,JoinKind::All}};
+    muted.joins[0].level=0;
+    muted.memory=std::make_shared<GridMemory>(muted,block,GridMemory::Plan(muted,delay));
+    l[0]=1;
+    GridBlock graph(muted,l,r,block,clock,0,delay);
+    int late=0;
+    assert(graph.next(late)==0);
+    assert(graph.next(late)==1 && !graph.run(1));
+    assert(graph.next(late)==2 && l[0]==0);
     std::printf("%d samples, %d allocations in 1024 blocks\n",latency,allocations);
     assert(allocations==0);
 }

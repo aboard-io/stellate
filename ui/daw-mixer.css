@@ -173,3 +173,10 @@
 .vp-pick details { width: 100% }
 .vp-pick summary { line-height: 44px; cursor: pointer; font-size: 14px }
 .vp .g-in, .vp .g-body { min-height: 0 }
+.mx-grid { position:relative; display:grid; grid-template-columns:repeat(5,1fr);
+  grid-template-rows:repeat(3,1fr); height:54px; isolation:isolate }
+.mx-grid svg { position:absolute; inset:0; width:100%; height:100%; stroke:#2b5263; stroke-width:2; z-index:-1 }
+.pl .mx-grid > button,.mx-grid > i { min-width:0; margin:2px; border-radius:3px;
+  background:#245468; color:white; font:600 10px system-ui; padding:0 }
+.mx-grid > i { background:#d7dfe3 }
+.pl .mx-grid > button.off { color:#334956; background:#dee4ea }

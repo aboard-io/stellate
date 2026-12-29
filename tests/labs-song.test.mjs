@@ -34,6 +34,8 @@ class Node {
     this.children.splice(before?this.children.indexOf(before):this.children.length,0,n);
     n.parentElement=this;
   }
+  after(n){this.parentElement.insertBefore(n,this.nextSibling);}
+  replaceWith(n){this.parentElement.insertBefore(n,this);this.remove();}
   get firstChild(){return this.children[0];}
   get lastChild(){return this.children.at(-1);}
   get textContent(){return this.children.map(e=>e.textContent??e).join('');}
@@ -161,10 +163,16 @@ for (const type of Object.keys(M.LABS)) {
   assert.equal(!!board.querySelector('.lab-keys'),['DELAYLAB','LIMITLAB','FUZZLAB','FILTERLAB'].includes(type),type);
   if (type==='DELAYLAB' || type==='VERBLAB') {
     const send=mode=>buttons().find(b=>b.dataset.send===String(mode)).onclick();
-    send(1);
-    check();
-    send(2);
-    check();
+    for(const mode of [1,2]) {
+      send(mode);
+      check();
+      const panel=board.querySelector('.lg-send');
+      assert.equal(panel.parentElement,board);
+      const bar=panel.querySelector('.rg');
+      assert.ok(!bar.classList.contains('bare'));
+      assert.ok(bar.querySelector('b').textContent.length);
+      assert.match(bar.querySelector('output').textContent,mode===1?/24 dB/:/16/);
+    }
     const steps=board.querySelector('.lg-steps');
     assert.equal(steps.children.length,16);
     const [,first,last]=steps.children;

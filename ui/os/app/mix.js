@@ -361,6 +361,8 @@ function gridEdit(c,a,action) {
     a.pad != null ? ['tracks',a.t,'kit',a.pad,'strip'] : ['tracks',a.t];
   const owner = path.reduce((o,k)=>o?.[k],c.s);
   let grid = M.gridOf(owner);
+  const extra=/** @type {Op[]} */ ([]);
+  let proposed=c.s;
   const {inserts} = grid;
   const cell = a.cell;
   const occupied = (/** @type {number} */ k) => inserts.some(x=>x.type!=='OFF' && x.cell===k);
@@ -369,8 +371,29 @@ function gridEdit(c,a,action) {
     if (action==='put') {
       if (!D.INSERTS.includes(a.type) || a.type==='OFF') return fail('Choose an effect.');
       if (a.type==='LOOPLAB' && !trackOnly(a)) return fail('Looplab needs a track.');
-      const x = newInsert(c.s,a.type);
+      let x = newInsert(c.s,a.type);
+      if (a.type==='USER' && a.prog!=null) {
+        const {at,prog,isNew}=bringProg(c.s,a.prog);
+        if (!isEffect(prog) || prog.error) return fail('Choose a working music effect.');
+        if (at<0) return fail('This song has 64 programs of its own already.');
+        if (isNew) {
+          const checked=window.S88Micro.verify(prog);
+          if (!checked.ok) return fail(checked.error || 'Choose a working music effect.');
+          const micro=[...(c.s.micro||[]),{...O.clone(prog),cost:checked.cost}];
+          proposed={...c.s,micro};
+          extra.push(O.set(['micro'],micro));
+        }
+        const p=(prog.defaults||[]).slice();
+        while (p.length<4) p.push(50);
+        x=A.userInsert(c.s,at,p);
+      }
       x.cell=cell;
+      if (x.type==='EXT HW') {
+        const hw=c.s.io?.hwInsert;
+        x.extHwSend=hw?.sendBus??-1;
+        x.extHwRet=hw?.returnBus??-1;
+        x.extHwLat=hw?.latencySamples??0;
+      }
       inserts[A.insertFree(inserts)]=x;
       if (cell%5 && occupied(cell-1))
         grid.joins.push({from:cell-1,to:cell,kind:'all',level:100,split:50});
@@ -383,7 +406,9 @@ function gridEdit(c,a,action) {
   } else if (action==='join') {
     const {from,to,kind}=a;
     const k=grid.joins.findIndex(j=>j.from===from && j.to===to || j.from===to && j.to===from);
-    if (kind==='none') {
+    if (from===-1 && kind==='nothing' && to>=0) {
+      grid.joins[k<0?grid.joins.length:k]={from,to,kind:'all',level:0,split:50};
+    } else if (kind==='none') {
       if (k<0) return fail('These effects are already apart.');
       grid.joins.splice(k,1);
     } else {
@@ -398,15 +423,16 @@ function gridEdit(c,a,action) {
     for (const field of ['send','hears','threshold','length','pattern','sendSteps'])
       if (a[field]!=null) x[field]=O.clone(a[field]);
   } else {
-    try { grid=JSON.parse(a.data); }
+    try { grid=typeof a.data==='string'?JSON.parse(a.data):O.clone(a.data); }
     catch { return fail('Choose a saved grid.'); }
   }
   const reason=M.gridError(grid);
   if (reason) return fail(reason);
   const cost = (/** @type {Insert[]} */ list) => list.reduce((sum,x) =>
-    sum + (x.on===0 || x.type==='OFF' ? 0 : M.insertCost(c.s,x)),0);
+    sum + (x.on===0 || x.type==='OFF' ? 0 : M.insertCost(proposed,x)),0);
   for (const x of grid.inserts) {
     if (x.type==='LOOPLAB' && !trackOnly(a)) return fail('Looplab needs a track.');
+    if (x.ext && !trackOnly(a)) return fail('Hosted effects need a track.');
     if (action==='load' && (!Array.isArray(x.p) || (M.LABS[x.type] && x.p.length!==M.LABS[x.type].fields.length)))
       return fail('Check the settings for '+x.type+'.');
     if (M.LABS[x.type] && M.labCost(x.type,x.p)>1536) return fail(labWhy());
@@ -419,6 +445,7 @@ function gridEdit(c,a,action) {
   const ops = a.pad!=null && !owner
     ? [O.set(path,{...M.PAD_STRIP_DEFAULTS(),inserts:grid.inserts,joins:grid.joins})]
     : [O.set([...path,'inserts'],grid.inserts),O.set([...path,'joins'],grid.joins)];
+  ops.unshift(...extra);
   const error=ops.flatMap(op=>S.checkOp(c.s,op))[0];
   return error ? fail(error) : {why:'',ops};
 }
@@ -431,7 +458,8 @@ const gridCommand = action => ({
 });
 C.defs('mix', [
   { id:'grid.put', ...gridCommand('put'), label:'PLACE AN EFFECT',
-    args:{...ownerArgs,cell:'int',type:'str'},
+    writes:['tracks','buses','mix','micro'],
+    args:{...ownerArgs,cell:'int',type:'str',prog:'int|obj?'},
     tip:'Place an effect in cell 0 to 14. Five cells make a row. The effect on its left feeds it.' },
   { id:'grid.move', ...gridCommand('move'), label:'MOVE AN EFFECT',
     args:{...ownerArgs,slot:'int',cell:'int'},
@@ -439,10 +467,10 @@ C.defs('mix', [
   { id:'grid.join', ...gridCommand('join'), label:'JOIN TWO EFFECTS',
     args:{...ownerArgs,from:'int',to:'int',kind:'str',level:'num?',split:'num?',
       levels:'list?',splits:'list?',rate:'num?',levelDepth:'num?',splitDepth:'num?'},
-    tip:'Join touching cells. Choose none, all, lows, highs, loud, quiet, removed or listens. Level and split run from 0 to 100. Use levels or splits for up to 16 steps, rate in Hz and signed depths for a wave.' },
+    tip:'Join touching cells. From -1 feeds a cell from the strip, or to -1 adds the dry path. Choose none, all, lows, highs, loud, quiet, removed or listens. Level and split run from 0 to 100. Use levels or splits for up to 16 steps, rate in Hz and signed depths for a wave.' },
   { id:'grid.load', ...gridCommand('load'), label:'LOAD A GRID',
-    args:{...ownerArgs,data:'str'}, tip:'Replace the effects and joins on one strip with a saved grid.' },
-  { id:'insert.send', ...gridCommand('send'), label:'SEND',
+    args:{...ownerArgs,data:'str|obj'}, tip:'Replace the effects and joins on one strip with a saved grid.' },
+  { id:'insert.send', ...gridCommand('send'), label:'LAB SEND',
     args:{...ownerArgs,slot:'int',send:'int?',threshold:'num?',hears:'int?',
       pattern:'int?',length:'int?',sendSteps:'list?'},
     tip:'Send to the echo or room. Choose 0 for always, 1 for loud notes, 2 for triggers or 3 for hold. Use sendSteps to play up to 16 choices.' },

@@ -148,6 +148,22 @@ const OWN = {
 function goes(s, lane, was = path => path.reduce((x, k) => x?.[k], s)) {
   const g = lane && lane.target; if (!g || String(g.param).startsWith('host:')) return null;
   const mod = g.module || '', pid = g.param || 'cutoff', t = g.track | 0, k = clamp(g.k | 0, 0, 15), tr = s.tracks[t], def = AUTO_PARAMS.find(x => x.id === pid) || { lo: 0, hi: 127 }, out = { lo: g.lo ?? def.lo, hi: g.hi ?? def.hi, half: mod === 'master' && (pid === 'gain' || pid === 'ceiling') ? 2 : 1 };
+  // Keep cell addresses in the lane. Resolve the current join index
+  // when compiling so deleting another edge cannot retarget this one.
+  if (pid.startsWith('grid:')) {
+    const [,field,a,b]=pid.split(':');
+    const home=mod==='master'?['mix']:mod==='bus'?['buses',k]:
+      g.pad>=0?['tracks',t,'kit',g.pad,'strip']:['tracks',t];
+    const strip=home.reduce((/** @type {any} */ x,i)=>x?.[i],s);
+    if (field==='send') {
+      const i=strip?.inserts?.findIndex((/** @type {any} */ x)=>x.cell===+a);
+      return i>=0 && ['DELAYLAB','VERBLAB'].includes(strip.inserts[i].type)
+        ? {lo:0,hi:3,half:1,path:[...home,'inserts',i,'send']} : null;
+    }
+    const i=strip?.joins?.findIndex((/** @type {any} */ j)=>j.from===+a && j.to===+b);
+    return i>=0 && (field==='level' || field==='split')
+      ? {lo:0,hi:100,half:1,path:[...home,'joins',i,field]} : null;
+  }
   if (!mod && WHOLE[pid]) { const [path, lo, hi] = WHOLE[pid]; return { ...out, lo: g.lo ?? lo, hi: g.hi ?? hi, path }; }
   if (mod === 'master') return { ...out, path: pid === 'master' ? ['master'] : pid.startsWith('stage_') ? ['stage', pid.slice(6)] : ['mix', pid] };
   const to = /^(?:bus_)?send([A-P])$/.exec(pid), send = to ? to[1].charCodeAt(0) - 65 : -1;

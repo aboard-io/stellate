@@ -638,7 +638,7 @@ const fxHost = (at, c) => { const path = fxAt(at); return { id: path.join('.'), 
   run: (cmd, args, merge, label, how) => C.exec(cmd, { slot: 0, ...at, ...args }, { ...(merge && { merge }), label, ...how }), remove: () => act('insert.remove', { slot: 0, ...at }),
   picture: () => fxPic(at, c), sound: () => { U.t = at.t; U.tab = 'sound'; paint(); } }; };
 /** what an effect is called: one written in SPL by its own name */
-const fxName = x => (x.type === 'USER' ? nice(String((S().micro || [])[x.prog]?.name || x.type)) : nice(x.type));
+const fxName = x => x.ext?.name || (x.type === 'USER' ? nice(String((S().micro || [])[x.prog]?.name || x.type)) : nice(x.type));
 const Face = window.S88FxFace, onFace = x => !!x && x.type !== 'OFF' && Face.sheetOf(x, S()).declared;
 /** a factory effect that is written in SPL and is not one of the machine's: the song gets its own copy */
 const written = n => (window.S88Micro.OWN || {})[n];

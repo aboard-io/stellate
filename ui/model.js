@@ -903,7 +903,7 @@ M.gridOf = (strip, list = strip?.inserts || []) => {
     return { ...x, cell };
   });
   const joins = serial ? [] : strip.joins.filter((/** @type {LabJoin} */ j) =>
-    used.has(j.from) && used.has(j.to) && !fresh.has(j.from) && !fresh.has(j.to));
+    (j.from===-1 || used.has(j.from)) && (j.to===-1 ? used.size>0 : used.has(j.to)) && !fresh.has(j.from) && !fresh.has(j.to));
   let last = -1;
   for (const x of inserts) if (x && x.type !== 'OFF') {
     const to = x.cell;
@@ -931,7 +931,7 @@ M.gridOrder = grid => {
 };
 M.gridError = grid => {
   if (!Array.isArray(grid?.inserts) || !Array.isArray(grid.joins)) return 'Choose a saved grid.';
-  if (grid.inserts.length>15 || grid.joins.length>38) return 'The grid holds 15 effects.';
+  if (grid.inserts.length>15 || grid.joins.length>54) return 'The grid holds 15 effects.';
   const cells = new Set(), pairs = new Set();
   for (const x of grid.inserts) {
     if (!x || !M.INSERT_TYPES.some(q => q.name === x.type)) return 'Choose an effect.';
@@ -942,7 +942,11 @@ M.gridError = grid => {
   }
   for (const j of grid.joins) {
     const a = j?.from, b = j?.to, pair = Math.min(a,b)*16 + Math.max(a,b);
-    if (!cells.has(a) || !cells.has(b) || a === b || pairs.has(pair) ||
+    if (a===-1) {
+      if (pairs.has(pair) || (b===-1 ? !cells.size || j.kind!=='all' :
+          !cells.has(b) || !['all','lows','highs','loud','quiet'].includes(j.kind)))
+        return 'Choose an input and a level.';
+    } else if (!cells.has(a) || !cells.has(b) || a === b || pairs.has(pair) ||
         Math.abs(a%5-b%5)>1 || Math.abs(Math.floor(a/5)-Math.floor(b/5))>1)
       return 'Choose two effects that touch.';
     pairs.add(pair);

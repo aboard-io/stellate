@@ -52,7 +52,7 @@ Open the preset menu and choose **Save as**. **Share .spl** writes a copy you ca
 * **Always** lets every note through.
 * **Loud notes** opens the send above a threshold. Listen to the input or use **Hears** to let another sound open it.
 * **On a trigger** opens the send on a hit from the chosen track or drum. To draw a rhythm, choose the pattern, mark the steps and set the length. Each step lasts a sixteenth note.
-* **Hold** repeats the last beat and keeps new notes out. Choose another mode to let go. With the face in focus, hold H for a moment and release it to return to the previous choice.
+* **Hold** keeps new notes out and repeats up to two seconds of the sound inside. Choose another mode to let it fade away. With the face in focus, hold H for a moment and release it to return to the previous choice.
 
 ## Preset folders
 

@@ -304,6 +304,27 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     if (is.type == INS_USER && ins["tabletop"].isString()) is.tabletop = tabletop::read(ins["tabletop"].str());
     if (is.type == INS_USER && ins["fourth"].isString()) is.fourth = fourth::read(ins["fourth"].str());
     if (is.type == INS_VERBLAB) is.ir = ins["ir"].str("").substr(0, 64);
+    const auto& ext=ins["ext"];
+    if (is.type==INS_EXT_HW && ext.isObject()) {
+        is.ext=std::make_shared<PluginSlotSpec>();
+        auto& p=*is.ext;
+        p.pluginId=ext["pluginId"].str();
+        p.name=ext["name"].str();
+        p.vendor=ext["vendor"].str();
+        p.bundlePath=ext["bundlePath"].str();
+        p.format=pluginFormatFrom(ext["format"].str());
+        p.bypass=!is.on;
+        p.reportedLatencySamples=inum(ext,"latencySamples",0);
+        p.frozenMediaId=inum(ext,"frozenMediaId",0);
+        p.frozenName=ext["frozenName"].str();
+        p.preferFreeze=inum(ext,"preferFreeze",0)!=0;
+        for (int i=0;i<kMaxPluginMacros;++i) {
+            p.macros[i]=float(ext["macros"][i].num(.5));
+            p.macroNames[i]=ext["macroNames"][i].str();
+        }
+        for (int i=0;i<=int(PluginState::Missing);++i)
+            if (ext["state"].str()==pluginStateName(PluginState(i))) p.state=PluginState(i);
+    }
     is.extHwSend = inum(ins, "extHwSend", -1);
     is.extHwRet = inum(ins, "extHwRet", -1);
     is.extHwLat = std::clamp(inum(ins, "extHwLat", 0), 0, PDC_CAP - 1);
@@ -323,7 +344,7 @@ void gridFrom(const Json& strip,InsertRow& row) {
         cells[c]=k;
         ++count;
     }
-    if (count<2) return;
+    if (!count) return;
     if (!strip["joins"].isArray()) {
         int last=-1;
         for (int k=0;k<row.size();++k) if (row[k].type!=INS_OFF) {
@@ -337,19 +358,22 @@ void gridFrom(const Json& strip,InsertRow& row) {
         return;
     }
     constexpr const char* names[]={"all","lows","highs","loud","quiet","removed","listens"};
-    bool seen[15][15]{};
+    bool seen[16][16]{};
     std::vector<LabJoin> joins;
     for (const auto& x:strip["joins"].items()) {
-        int a=inum(x,"from",-1), b=inum(x,"to",-1);
-        if (a<0 || a>=15 || b<0 || b>=15 || cells[a]<0 || cells[b]<0 ||
-            seen[a][b] || a==b || std::abs(a/5-b/5)>1 || std::abs(a%5-b%5)>1) return;
-        seen[a][b]=seen[b][a]=true;
+        int a=inum(x,"from",-2), b=inum(x,"to",-2);
+        // -1 is the strip input, or its direct path when both ends are -1.
+        if (a< -1 || a>=15 || b< -1 || b>=15 || seen[a+1][b+1]) return;
+        if (b>=0 && cells[b]<0) return;
+        if (a>=0 && (b<0 || cells[a]<0 || a==b ||
+            std::abs(a/5-b/5)>1 || std::abs(a%5-b%5)>1)) return;
+        seen[a+1][b+1]=seen[b+1][a+1]=true;
         const auto kind=x["kind"].str();
         int i=0;
         while (i<7 && names[i]!=kind) ++i;
-        if (i==7) return;
+        if (i==7 || (a<0 && i>4) || (b<0 && i)) return;
         LabJoin j{};
-        j.from=cells[a]; j.to=cells[b]; j.kind=JoinKind(i);
+        j.from=a<0 ? -1 : cells[a]; j.to=b<0 ? -1 : cells[b]; j.kind=JoinKind(i);
         j.level=clampf(num(x,"level",100),0,100);
         j.split=clampf(num(x,"split",50),0,100);
         j.rate=clampf(num(x,"rate",1),0,20);
@@ -364,7 +388,7 @@ void gridFrom(const Json& strip,InsertRow& row) {
         lane(x["levels"],j.levels);
         lane(x["splits"],j.splits);
         joins.push_back(std::move(j));
-        ++degree[cells[b]];
+        if (a>=0) ++degree[cells[b]];
     }
     std::vector<int> order;
     while (int(order.size())<count) {
@@ -390,7 +414,7 @@ void gridFrom(const Json& strip,InsertRow& row) {
         row.order=std::move(order);
         row.shape=2;
         for (auto k:row.order) row.shape=row.shape*31+k;
-        for (auto& j:row.joins) row.shape=row.shape*4099+(j.from*16+j.to)*8+int(j.kind);
+        for (auto& j:row.joins) row.shape=row.shape*4099+((j.from+1)*16+j.to+1)*8+int(j.kind);
     }
 }
 // a strip EQ (14.1): missing, flat

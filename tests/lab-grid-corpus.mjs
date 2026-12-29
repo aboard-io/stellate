@@ -10,10 +10,13 @@ const require=createRequire(import.meta.url);
 const B=require('../ui/stellate.js'), M=window.S88;
 await B.ready;
 const current=process.env.S88_ENGINE_DIR;
-process.env.S88_ENGINE_DIR='build/before';
-const before=await offline(48000);
-process.env.S88_ENGINE_DIR=current;
-const after=await offline(48000);
+async function pair() {
+  process.env.S88_ENGINE_DIR=process.env.GRID_BASELINE||'build/before';
+  const before=await offline(48000);
+  process.env.S88_ENGINE_DIR=current;
+  return [before,await offline(48000)];
+}
+let before,after;
 let total=0, frames=0, silent=0;
 function render(e,s,blocks) {
   e.call('stop'); e.call('allOff');
@@ -34,7 +37,15 @@ function check(name,s,blocks=160,source=s) {
   });
   const b=render(after,s,blocks);
   assert.ok(a.equals(b),name);
-  if(!a.some(Boolean)) ++silent;
+  const audible=new Float32Array(a.buffer,a.byteOffset,a.length/4).some(v=>Math.abs(v)>1e-5);
+  if (!audible) { ++silent; console.log('quiet excerpt',name); }
+  // These two stored songs contain only zero samples in their own tables.
+  if (name==='glass-house.json' || name==='canon-at-the-well.json') {
+    assert.ok(s.tables.length && s.tables.every(t=>t.frames.every(f=>
+      !Buffer.from(f,'base64').some(Boolean))));
+    assert.equal(audible,false,name);
+  } else if (name.endsWith('.json') && !['init.json','general-midi.json'].includes(name))
+    assert.ok(audible,name);
   ++total; frames+=128*blocks;
 }
 for (const f of readdirSync('ui/songs').filter(f=>f.endsWith('.json'))) {
@@ -53,10 +64,14 @@ for (const f of readdirSync('ui/songs').filter(f=>f.endsWith('.json'))) {
     assert.deepEqual(M.gridOf(owner),M.gridOf(path.slice(0,-1).reduce((o,k)=>o[k],s)),f);
   });
   if (process.env.GRID_ORIGINAL_SONGS) assert.deepEqual(row,original,f);
-  check(f,s,360,row);
+  [before,after]=await pair();
+  const bars=s.sections.reduce((n,q)=>n+q.bars*(q.repeat||1),0);
+  check(f,s,process.argv.includes('--whole')?Math.ceil(48000*bars*240/s.bpm/128):360,row);
+  before.free(); after.free();
 }
 console.log('songs',total);
 if (process.argv.includes('--songs')) { console.log({total,frames,silent}); process.exit(0); }
+[before,after]=await pair();
 for (const {name} of B.genres()) check(name,B.build(null,{genre:name,seed:7}));
 console.log('genres',B.genres().length);
 for (const [type,lab] of Object.entries(M.LABS))

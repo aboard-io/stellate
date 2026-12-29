@@ -43,6 +43,7 @@ uint64_t setTo(const InsertSlot& s) {
     }
     for (int v : { s.type, s.mode, s.key, s.keyPad, s.prog }) in(uint64_t(int64_t(v)));
     in(s.netKey);
+    if (s.ext) in(std::hash<std::string>()(s.ext->pluginId));
     in(std::hash<std::string>()(s.ir));
     return h;
 }
@@ -98,14 +99,6 @@ void Engine::seat(Song& S, bool atOnce) {
         r.transition=row.transition;
         r.memory.reset();
         if (!r.parallel()) { row.memory.reset(); return; }
-        int most=0;
-        for (const auto& s:r) most+=insertMostLate(s,S,sr);
-        const int cap=PdcLine::room(most);
-        auto& m=row.memory;
-        if (!m || m->shape!=r.shape || m->block<maxBlock || m->cap<cap ||
-            m->outputs.size()!=size_t(r.size()) || m->edges.size()!=r.joins.size())
-            m=std::make_shared<GridMemory>(r,maxBlock,cap);
-        r.memory=m;
     };
     const auto rowOf = [&](int whose) -> Row& { return whose >= 0 ? rows.track[whose] : whose == ON_MASTER ? rows.master : whose <= ON_LOOP ? rows.loop[ON_LOOP - whose] : rows.group[-1 - whose]; };
     eachInsert(S, [&](InsertRow& r, int whose) {
@@ -136,6 +129,13 @@ void Engine::seat(Song& S, bool atOnce) {
                 r.leaving = row.leaving;
                 for (int k=0;k<r.size();++k) r[k].at=row[k];
             });
+            // A kit change must not withdraw Hold storage from a
+            // different program using this same processor.
+            for (int k=0;k<n;++k) {
+                bool hold=false;
+                eachPadRow(tr,p,[&](InsertRow& r){ if (r.has(k) && r[k].send.canHold()) hold=true; });
+                if (hold) eachPadRow(tr,p,[&](InsertRow& r){ if (r.has(k)) r[k].send.automated=true; });
+            }
             // The kits share one processor. A later, dry kit must not
             // withdraw the Return provisioned for another program.
             for(int k=0;k<n;++k) {
@@ -327,6 +327,35 @@ template <class T> constexpr bool own = !late<T> && !std::is_same_v<T, Part<Inse
 } // namespace
 
 void Engine::leaveOut(Song& S) {
+    // Admit grid storage first. Its actual bytes then count against
+    // every subsequent fits() call, including the insert reservations.
+    auto prepare=[&](Row& row,InsertRow& r) {
+        if (!r.parallel()) return;
+        GridMemory::Plan plan(r,[&](const InsertSlot& s) {
+            if (auto host=outsideOf(s)) return host->effectiveLatencySamples();
+            if (s.type==INS_USER && !s.net && s.prog>=0) return insertMostLate(s,S,sr);
+            return insertLatency(s,S,sr);
+        });
+        auto& m=row.memory;
+        if (!m || m->shape!=r.shape || m->block<maxBlock || !plan.same(m->plan)) {
+            Need need=plan.need(maxBlock);
+            if (!need.fits() && !heap::more(need.most(),need.piece)) {
+                leave({"effect","grid",""},need);
+                for (auto& slot:r) slot.type=INS_OFF;
+                r.order.clear();
+                return;
+            }
+            m=std::make_shared<GridMemory>(r,maxBlock,plan,m.get());
+        }
+        r.memory=m;
+    };
+    eachInsert(S,[&](InsertRow& r,int whose) {
+        if (whose>ON_LOOP) prepare(whose>=0 ? rows.track[whose] :
+            whose==ON_MASTER ? rows.master : rows.group[-1-whose],r);
+    });
+    for (int t=0;t<S.nTracks;++t) if (S.tracks[t].mode==MODE_DRUMS)
+        for (int p=0;p<maxPads;++p)
+            eachPadRow(S.tracks[t],p,[&](InsertRow& r){ prepare(rows.pad[t][p],r); });
     Need all = coming_, lines, ring;
     eachPart(S, [&](auto& p, int kind, auto&&) {
         using P = std::decay_t<decltype(p)>;
@@ -348,6 +377,18 @@ void Engine::leaveOut(Song& S) {
         const tabletop::Unit* more = p.kind() == kind && i != nullptr && s.type == INS_USER && s.tabletop ? i->tabletopUnit() : nullptr;
         // (a Drone Lab that is there already wants its new effects' memory)
         const drone::Unit* lab = p.kind() == kind && i != nullptr && s.type == INS_USER && s.drone ? i->droneUnit() : nullptr;
+        if (p.kind()==kind && i && (s.type==INS_VERBLAB || s.type==INS_DELAYLAB)
+            && s.send.canHold()) {
+            auto plain=s;
+            plain.send={};
+            if (i->madeFor(plain,S)) {
+                auto need=insertNeed(s,S,sr);
+                need.bytes-=insertNeed(plain,S,sr).bytes;
+                need.piece=need.bytes;
+                asks.push_back({need,&s,false,{"effect","Hold",where}});
+                return;
+            }
+        }
         asks.push_back({ lab ? drone::Unit::insertsNeed(*s.drone, lab, sr) : more ? more->lacks(*s.tabletop, sr) : insertNeed(s, S, sr), &s, false, { "effect", INSERT_NAMES[s.type], where }, lab });
     };
     eachInsert(S, [&](InsertRow& r, int whose) {

@@ -1,6 +1,7 @@
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
-import {song} from '../tools/turns.mjs';
+import {held,song} from '../tools/turns.mjs';
+import offline from '../tools/spl-engine.js';
 const require=createRequire(import.meta.url);
 const H=require('./headless.js').boot();
 await H.ready;
@@ -57,13 +58,16 @@ D.undo();
 assert.deepEqual(M.gridOf(track()),saved);
 command('insert.send',{t:0,slot:2,send:2,length:4,pattern:5,sendSteps:[0,3,2,1]});
 const grid=M.gridOf(track()), spl=F.encode(grid);
-assert.deepEqual(F.decode(spl),grid);
+assert.deepEqual(F.decode(spl+'# note'),grid);
 assert.throws(()=>F.decode(spl+'song.new'));
-const result=await window.S88Spl.run(spl+'grid.load g=-1 data=grid\n',A.splHost);
+const result=await window.S88Spl.run(spl.replace('track=0','bus=-1'),A.splHost);
 assert.ok(result.ok,result.error);
 assert.deepEqual(M.gridOf(M.song.mix),grid);
 for(const {name,grid} of F.banks()) {
   assert.equal(M.gridError(grid),'',name);
+  assert.ok(grid.inserts.every(x=>x.mix>0),name);
+  for (const x of grid.inserts)
+    assert.notDeepEqual(x.p,M.insert({type:x.type}).p,name+' '+x.type);
   command('grid.load',{g:-1,data:JSON.stringify(grid)});
   assert.deepEqual(M.gridOf(M.song.mix),grid);
 }
@@ -79,6 +83,55 @@ const loaded=await A.splRun(whole);
 assert.ok(loaded.ok,loaded.error);
 assert.deepEqual(M.gridOf(M.song.buses[0]),grid);
 assert.deepEqual(M.gridOf(track().kit[0].strip),grid);
+assert.ok(D.load(song()));
+const f=Object.values(A.studioPatches)[0];
+const program=A.effectEntry(window.S88Micro.patch(f),f.name,f.about);
+command('grid.put',{t:0,cell:13,type:'USER',prog:program});
+assert.equal(track().inserts[0].cell,13);
+assert.equal(M.song.micro[track().inserts[0].prog].name,program.name);
+D.undo();
+assert.equal(track().inserts?.length||0,0);
+command('grid.put',{t:0,cell:0,type:'EXT HW'});
+command('plugin.load',{t:0,cell:1,plugin:{name:'Tape',id:'tape'}});
+assert.equal(track().inserts[1].ext.pluginId,'tape');
+assert.equal(track().inserts[1].cell,1);
+command('io.hwInsert.set',{sendBus:1,returnBus:0,latencySamples:233,calibrated:1});
+assert.equal(track().inserts[0].extHwLat,233);
+assert.equal(track().inserts[1].extHwLat,undefined);
+D.undo();
+assert.equal(track().inserts[0].extHwLat,0);
+assert.equal(track().joins.length,1);
+command('grid.join',{t:0,from:-1,to:0,kind:'nothing'});
+assert.equal(track().joins[1].level,0);
+command('grid.join',{t:0,from:-1,to:0,kind:'highs',level:80});
+command('grid.join',{t:0,from:-1,to:-1,kind:'all',level:70});
+const param='grid:split:-1:0';
+command('auto.add',{track:0,param,lo:0,hi:100,points:[{bar:0,val:.2}]});
+const target=()=>window.S88Automation.forEngine(M.song)[0].to[0].p;
+assert.deepEqual(target(),['tracks',0,'joins',1,'split']);
+command('grid.join',{t:0,from:0,to:1,kind:'none'});
+assert.deepEqual(target(),['tracks',0,'joins',0,'split']);
+assert.deepEqual(F.decode(F.encode(M.gridOf(track()))),M.gridOf(track()));
+assert.equal(C.can('grid.join',{t:0,from:-1,to:-1,kind:'removed'}),false);
+// Master, bus, pad and track compile the same controls, including the
+// first source and the Direct path. No cell can write a neighbor's Send.
+assert.ok(D.load(song({mode:3,kit:[song().tracks[0].patch]},{buses:[M.newBus(0)]})));
+for(const [at,address,base] of [
+  [{t:0},{track:0},['tracks',0]],
+  [{t:0,pad:0},{track:0,pad:0},['tracks',0,'kit',0,'strip']],
+  [{g:0},{module:'bus',g:0},['buses',0]],
+  [{g:-1},{module:'master'},['mix']]
+]) {
+  command('grid.put',{...at,cell:4,type:'DELAYLAB'});
+  command('grid.join',{...at,from:-1,to:-1,kind:'all',level:25});
+  for(const [param,hi,part] of [
+    ['grid:send:4',3,['inserts',0,'send']],
+    ['grid:level:-1:-1',100,['joins',0,'level']]
+  ]) {
+    command('auto.add',{...address,param,lo:0,hi,points:[{bar:0,val:.5}]});
+    assert.deepEqual(window.S88Automation.forEngine(M.song).at(-1).to[0].p,[...base,...part]);
+  }
+}
 const zip=require('../ui/os/export/dawproject.js');
 const project=song(grid);
 const file=zip.exportProjectSync(project);
@@ -86,3 +139,28 @@ assert.deepEqual(M.gridOf((await zip.importProject(file.bytes)).song.tracks[0]),
 const bad=song({...grid,joins:[...grid.joins.filter(j=>j.from!==0||j.to!==1),
   {from:1,to:0,kind:'all',split:50,level:100}]});
 assert.ok(window.S88Schema.validate(bad).some(e=>e.includes('back into itself')));
+
+// Each Lab in a preset must contribute to the rendered sound.
+async function presetSound({inserts,joins}) {
+  const e=await offline(48000);
+  try {
+    const s=song({patch:held('tone'),inserts,joins});
+    assert.ok(e.call('setSong',JSON.stringify(s)));
+    e.call('transport',{mode:'SONG'});
+    e.call('locate',0);
+    e.call('play');
+    const audio=new Float32Array(800*128);
+    for(let i=0;i<800;i++) audio.set(e.process(128)[0].subarray(0,128),i*128);
+    return audio;
+  } finally { e.free(); }
+}
+for(const {name,grid} of F.banks()) {
+  const live=await presetSound(grid);
+  for(const tile of grid.inserts) {
+    const inserts=grid.inserts.map(x=>x===tile?{...x,mix:0}:x);
+    const off=await presetSound({...grid,inserts});
+    const diff=live.reduce((p,v,i)=>Math.max(p,Math.abs(v-off[i])),0);
+    assert.ok(diff>.001 && Number.isFinite(diff),name+' '+tile.type);
+  }
+}
+console.log('All five presets change when any one Lab is turned down');

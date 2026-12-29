@@ -137,13 +137,20 @@ function build(M) {
     at: num(0, 1e6, 0), color: str(16, '') }, { req: ['id', 'at'] });
   const motion = arr(num(0, 100, 0), 0, 16);
   const joins = arr(obj({
-    from: int(0, 14, 0), to: int(0, 14, 1),
+    from: int(-1, 14, 0), to: int(-1, 14, 1),
     kind: oneOf(['all','lows','highs','loud','quiet','removed','listens']),
     level: num(0, 100, 100), split: num(0, 100, 50),
     levels: motion, splits: motion, rate: num(0, 20, 1),
     levelDepth: num(-100, 100, 0), splitDepth: num(-100, 100, 0)
-  }), 0, 38);
-  const insert = obj({ cell: int(0, 14, 0),
+  }), 0, 54);
+  const plugin = obj({
+      slot: int(0, 3, 0), pluginId: str(128, ''), name: str(64, ''), vendor: str(64, ''), bundlePath: str(256, ''),
+      format: oneOf(['CLAP', 'AU', 'VST3', 'NONE'], 'CLAP'), isInstrument: bit(0), bypass: bit(0),
+      latencySamples: int(0, 65535, 0), macros: arr(num(0, 1, 0.5), 0, 8), macroNames: arr(str(32, ''), 0, 8),
+      frozenMediaId: int(0, 0x7FFFFFFF, 0), frozenName: str(64, ''), preferFreeze: bit(0),
+      state: oneOf(['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'], 'Empty'),
+    }, { open: true });
+  const insert = obj({ ext:plugin, cell: int(0, 14, 0),
     send: int(0, 3, 0), threshold: num(-60, 0, -24), hears: bit(),
     pattern: int(0, 65535, 4369), length: int(1, 16, 16), sendSteps: arr(int(0,3,0),0,16),
     type: oneOf(M.INSERT_TYPES.map((/** @type {any} */ t) => t.name), 'OFF'), p: arr(num(0, 100, 50), 0, M.INSERT_CAPACITY), mix: num(0, 100, 100), mode: int(0, M.FILTERS.length - 2, 0), on: bit(1),
@@ -366,13 +373,7 @@ function build(M) {
     // Multi-bus I/O & hosted external plugins (CLAP/AU/VST3 + Auto-Freeze stem fallback)
     arm: bit(0), monitor: oneOf(['OFF', 'AUTO', 'IN'], 'AUTO'), inputBus: int(-1, 15, 0), outputBus: int(0, 15, 0),
     cueSend: arr(num(0, 1, 0), 0, 2),
-    extPlugins: arr(obj({
-      slot: int(0, 3, 0), pluginId: str(128, ''), name: str(64, ''), vendor: str(64, ''), bundlePath: str(256, ''),
-      format: oneOf(['CLAP', 'AU', 'VST3', 'NONE'], 'CLAP'), isInstrument: bit(0), bypass: bit(0),
-      latencySamples: int(0, 65535, 0), macros: arr(num(0, 1, 0.5), 0, 8), macroNames: arr(str(32, ''), 0, 8),
-      frozenMediaId: int(0, 0x7FFFFFFF, 0), frozenName: str(64, ''), preferFreeze: bit(0),
-      state: oneOf(['Empty', 'Live', 'Frozen', 'Crashed', 'Loading', 'Missing'], 'Empty'),
-    }, { open: true }), 0, 4),
+    extPlugins: arr(plugin, 0, 4),
   }, { req: ['name', 'mode', 'patterns'] });
   { const f = S.track.fields, u = /** @type {any} */ (f.units).each.fields; for (const k of ['mode', 'patch', 'kit', 'sounds', 'shuffle', 'groove', 'human', 'dynamics', 'padMute', 'padSolo', 'div', 'lyric']) u[k] = f[k]; }
   // ---- a bus (docs/machine/mixer.md): what tracks play into and send to, a strip of its own: effects, EQ, level, pan, sends, mute, solo
@@ -1071,6 +1072,14 @@ function build(M) {
     if (!Array.isArray(s.progs) || !s.progs.length) { const Ch = (typeof window !== 'undefined' && window.S88Chords) || null; s.progs = [{ id: 'p1', name: 'CHORDS', chords: Ch ? Ch.fromText(s.prog.text, s.prog.bars || 2, s) : [] }]; }
     const pids = new Set(s.progs.map((/** @type {any} */ x) => x.id));
     s.scenes.forEach((/** @type {any} */ sc) => { if (sc.prog && !pids.has(sc.prog)) delete sc.prog; });
+    for (const tr of s.tracks) if (tr.extPlugins?.length) {
+      tr.extPlugins=tr.extPlugins.filter((/** @type {any} */ p)=>{
+        if (p.isInstrument || (tr.inserts?.length||0)>=15) return true;
+        const {slot,bypass,...ext}=p;
+        (tr.inserts ||= []).push({...M.insert({type:'EXT HW'}),ext,on:bypass?0:1});
+        return false;
+      });
+    }
     S.forEachInsertChain(s, (path, list) => {
       if (path[0] === 'loss' || !list.length) return;
       const owner = path.slice(0,-1).reduce((/** @type {any} */ o,k) => o[k], s);

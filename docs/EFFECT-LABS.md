@@ -45,6 +45,13 @@ grid.join track=0 from=6 to=1 kind="all"
 grid.join track=0 from=0 to=6 kind="removed"
 ```
 
+Use `from=-1` for the input arrow and `from=-1 to=-1` for Direct. The input can take a split or `kind="nothing"`. Direct starts off. Choose `kind="none"` to remove a join. A grid file contains a single `grid.load` command. Change its track number before running it, or use `bus=-1` for the master.
+
+```spl
+grid.join track=0 from=-1 to=0 kind="highs" split=55 level=75
+grid.join track=0 from=-1 to=-1 kind="all" level=40
+```
+
 For a repeating motion, give a join up to sixteen sixteenth notes in `levels` or `splits`. Empty lists clear the sequence. Values run from 0 to 100. A frequency split runs from 20 to 20,000 Hz on a logarithmic scale. A level threshold runs from −60 to 0 dB. The wave rate is in Hz and the two depths add signed points.
 
 ```spl

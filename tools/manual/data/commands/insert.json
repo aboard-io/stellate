@@ -390,7 +390,8 @@
   "grid.put": {
    "about": "Places an effect in an empty cell. Its neighbor on the left feeds it.",
    "args": {
-    "type": "The name of an insert effect."
+    "type": "The name of an insert effect.",
+    "prog": "For USER, the number of a music effect in the song or its compiled SPL program."
    },
    "example": "grid.put track=2 cell=0 type=\"FILTERLAB\""
   },
@@ -400,18 +401,18 @@
    "example": "grid.put track=2 cell=0 type=\"FILTERLAB\"\ngrid.put track=2 cell=1 type=\"DELAYLAB\"\ngrid.move track=2 slot=1 cell=5"
   },
   "grid.load": {
-   "about": "Replaces the grid on one strip. A saved grid supplies the text in the variable `grid`.",
+   "about": "Replaces the grid on one strip. A saved grid contains this command.",
    "args": {
-    "data": "A JSON string with the inserts and joins of one grid."
+    "data": "An object or JSON string with the inserts and joins of one grid."
    },
    "example": "grid.load track=2 data=\"{\\\"inserts\\\":[],\\\"joins\\\":[]}\""
   },
   "grid.join": {
    "about": "Routes sound between two cells that touch. Give the cells in the other order to turn the join around.",
    "args": {
-    "from": "The cell that sends.",
-    "to": "The cell that receives.",
-    "kind": "Choose all, lows, highs, loud, quiet, removed or listens. Choose none to break the join.",
+    "from": "The cell that sends. Use -1 for the strip input.",
+    "to": "The cell that receives. Use -1 at both ends for Direct.",
+    "kind": "Choose all, lows, highs, loud, quiet, removed or listens. Choose nothing to silence an input. Choose none to break the join.",
     "level": "How much passes through, in percent.",
     "split": "From 0 to 100. The crossover runs from 20 Hz to 20 kHz. The threshold runs from -60 to 0 dB.",
     "levels": "Up to 16 levels that repeat, one per sixteenth note.",

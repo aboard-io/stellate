@@ -60,7 +60,7 @@ Table: Commands on this page
 ## grid.join
 
 ```text
-grid.join [track=WHOLE] [g=WHOLE] [pad=WHOLE] from=WHOLE to=WHOLE kind=TEXT [level=NUMBER] [split=NUMBER] [levels=LIST] [splits=LIST] [rate=NUMBER] [levelDepth=NUMBER] [splitDepth=NUMBER]
+grid.join [track=WHOLE] [bus=WHOLE] [pad=WHOLE] from=WHOLE to=WHOLE kind=TEXT [level=NUMBER] [split=NUMBER] [levels=LIST] [splits=LIST] [rate=NUMBER] [levelDepth=NUMBER] [splitDepth=NUMBER]
 ```
 
 Routes sound between two cells that touch. Give the cells in the other order to turn the join around.
@@ -70,11 +70,11 @@ Table: Arguments of grid.join
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, counted from 0. |
-| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
+| `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `from` | whole number | Yes |  |  | The cell that sends. |
-| `to` | whole number | Yes |  |  | The cell that receives. |
-| `kind` | string | Yes |  |  | Choose all, lows, highs, loud, quiet, removed or listens. Choose none to break the join. |
+| `from` | whole number | Yes |  |  | The cell that sends. Use -1 for the strip input. |
+| `to` | whole number | Yes |  |  | The cell that receives. Use -1 at both ends for Direct. |
+| `kind` | string | Yes |  |  | Choose all, lows, highs, loud, quiet, removed or listens. Choose nothing to silence an input. Choose none to break the join. |
 | `level` | number | No |  |  | How much passes through, in percent. |
 | `split` | number | No |  |  | From 0 to 100. The crossover runs from 20 Hz to 20 kHz. The threshold runs from -60 to 0 dB. |
 | `levels` | list | No |  |  | Up to 16 levels that repeat, one per sixteenth note. |
@@ -104,19 +104,19 @@ See also: [`grid.load`](cmd-insert.md#grid-load), [`grid.move`](cmd-insert.md#gr
 ## grid.load
 
 ```text
-grid.load [track=WHOLE] [g=WHOLE] [pad=WHOLE] data=TEXT
+grid.load [track=WHOLE] [bus=WHOLE] [pad=WHOLE] data=TEXT|MAP
 ```
 
-Replaces the grid on one strip. A saved grid supplies the text in the variable `grid`.
+Replaces the grid on one strip. A saved grid contains this command.
 
 Table: Arguments of grid.load
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, counted from 0. |
-| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
+| `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
-| `data` | string | Yes |  |  | A JSON string with the inserts and joins of one grid. |
+| `data` | string or map | Yes |  |  | An object or JSON string with the inserts and joins of one grid. |
 
 ```spl alone
 grid.load track=2 data="{\"inserts\":[],\"joins\":[]}"
@@ -131,7 +131,7 @@ See also: [`grid.join`](cmd-insert.md#grid-join), [`grid.move`](cmd-insert.md#gr
 ## grid.move
 
 ```text
-grid.move [track=WHOLE] [g=WHOLE] [pad=WHOLE] slot=WHOLE cell=WHOLE
+grid.move [track=WHOLE] [bus=WHOLE] [pad=WHOLE] slot=WHOLE cell=WHOLE
 ```
 
 Moves an effect to an empty cell. Its joins let go.
@@ -141,7 +141,7 @@ Table: Arguments of grid.move
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, counted from 0. |
-| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
+| `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
 | `slot` | whole number | Yes |  |  | The position of the insert, counted from 0. |
 | `cell` | whole number | Yes |  |  | A place in the grid, from 0 to 14. |
@@ -162,7 +162,7 @@ See also: [`grid.join`](cmd-insert.md#grid-join), [`grid.load`](cmd-insert.md#gr
 ## grid.put
 
 ```text
-grid.put [track=WHOLE] [g=WHOLE] [pad=WHOLE] cell=WHOLE type=TEXT
+grid.put [track=WHOLE] [bus=WHOLE] [pad=WHOLE] cell=WHOLE type=TEXT [program=WHOLE|MAP]
 ```
 
 Places an effect in an empty cell. Its neighbor on the left feeds it.
@@ -172,10 +172,11 @@ Table: Arguments of grid.put
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, counted from 0. |
-| `g` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
+| `bus` | whole number | No |  |  | A bus, counted from 0, in place of a track. -1 is the master. |
 | `pad` | whole number | No |  |  | A pad of the drum track `t`, counted from 0, for an insert on that pad alone. |
 | `cell` | whole number | Yes |  |  | A place in the grid, from 0 to 14. |
 | `type` | string | Yes |  |  | The name of an insert effect. |
+| `program` | whole number or map | No |  |  | For USER, the number of a music effect in the song or its compiled SPL program. |
 
 ```spl alone
 grid.put track=2 cell=0 type="FILTERLAB"

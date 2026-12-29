@@ -49,19 +49,28 @@ function tone(p, strip, x, z, space) {
   }
 }
 function inserts(p, q, at, x, z, width) {
-  const list = (q.inserts || []).map((fx,slot) => ({ fx,slot }))
-    .filter(({ fx }) => fx && fx.type !== 'OFF');
-  const cols = width > 4 ? 4 : 2;
-  const depth = Math.max(2, Math.ceil(list.length / cols));
-  const r = Math.min(.6, 2.7 / depth);
-  list.forEach(({ fx,slot }, i) => {
-    const name = fx.type.replace(/LAB$/, ''), args = { ...at,slot };
-    const cx = x + width * ((i % cols + .5) / cols - .5);
-    const cz = z + (i / cols | 0) * 7 / depth;
-    p.button(cx, cz, r, green, name, 'insert.bypass', args, fx.on !== 0,
-      { legend:label(name,5) });
-    if (depth <= 2) p.knob(cx,cz+1.92,.56,milk,'Mix','insert.mix',args,
-      fx.mix,M.insert({ type:fx.type }).mix,{ step:1,unit:'%' });
+  const grid=M.gridOf(q);
+  const wide=width>4, r=wide?.49:.34;
+  // Turn the narrow strip just as the phone does.
+  const pos=cell=>{
+    const row=Math.floor(cell/5),col=cell%5;
+    return [x+width*(wide?(col-2)/5:(row-1)/3),z+(wide?row*2.4:col*1.54)];
+  };
+  p.links ||= [];
+  for (const j of grid.joins) {
+    const [a,b]=j.to<0?[x+width*.46,z+6.7]:pos(j.to);
+    const [u,v]=j.from>=0?pos(j.from):j.to<0?[x-width*.46,b]:[a-.5,b-.64];
+    p.links.push([u,v,a,b]);
+  }
+  grid.inserts.forEach((fx,slot)=>{
+    if (!fx || fx.type==='OFF') return;
+    const name=fx.ext?.name || fx.type.replace(/LAB$/,''), args={...at,slot};
+    const [cx,cz]=pos(fx.cell);
+    p.button(cx,cz,r,green,name,'insert.bypass',args,fx.on!==0,
+      {legend:label(name,wide?5:3),gridCell:fx.cell});
+    if (wide || grid.inserts.length<=3)
+      p.knob(wide?cx+1:cx,wide?cz:cz+.79,r*.78,milk,'Mix','insert.mix',args,
+        fx.mix,M.insert({type:fx.type}).mix,{step:1,unit:'%',bare:true});
   });
 }
 function channel(p, strip, x, i, song, step) {
@@ -233,7 +242,7 @@ function deck(room) {
 }
 const entryOf = (t,room) => (room && t.kind==='looper' ? deck(room).laid : laid).get(t.slot);
 function layout(s) {
-  const row = q => [q.name,mixer.records?.(q),q.playsInto,q.mode,q.inserts?.map(x => x?.type)];
+  const row = q => [q.name,mixer.records?.(q),q.playsInto,q.mode,q.inserts?.map(x=>[x?.type,x?.cell,x?.ext?.name]),q.joins?.map(j=>[j.from,j.to])];
   return JSON.stringify([s.tracks.map(row),s.buses?.map(b =>
     [row(b),b.color,b.out,b.sends?.map(Boolean)]),row(s.mix || {}),s.tapeTable?.lines]);
 }

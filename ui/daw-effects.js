@@ -262,11 +262,18 @@ const pic=(name,size=20)=>h('i',{'aria-hidden':'true',html:W.S88Icons.svg(W.S88I
 const button=(label,go,...kids)=>h('button',{type:'button',title:label,'aria-label':label,onclick:go},...kids);
 const owner=(s,a)=>a.g===-1?s.mix:a.g!=null?s.buses[a.g]:
   a.pad!=null?s.tracks[a.t].kit[a.pad]?.strip:s.tracks[a.t];
-const encode=grid=>'# Lab grid 1\nlet grid = '+JSON.stringify(JSON.stringify(grid))+'\n';
+// A portable, executable SPL statement. Read only its data literal
+// when importing a grid, never execute other commands from a file.
+function encode(grid) {
+  const rows=xs=>xs.map(x=>JSON.stringify(x)).join(',\n  ');
+  return '# Lab grid\ngrid.load track=0 data={"inserts":[\n  '+rows(grid.inserts)+
+    '\n], "joins":[\n  '+rows(grid.joins)+'\n]}\n';
+}
 function decode(text) {
-  const prefix='# Lab grid 1\nlet grid = ';
-  if (!text.startsWith(prefix) || text.length>262144) throw Error(title('invalid'));
-  const grid=JSON.parse(JSON.parse(text.slice(prefix.length)));
+  const match=text.replace(/^\s*#.*$/gm,'').trim()
+    .match(/^grid\.load\s+(?:track|bus)=-?\d+\s+data=([\s\S]+)$/);
+  if (!match || text.length>262144) throw Error(title('invalid'));
+  const grid=JSON.parse(match[1]);
   const error=M.gridError(grid);
   if (error) throw Error(error);
   return grid;
@@ -282,18 +289,18 @@ function banks() {
     return x;
   };
   const edge=(from,to,kind='all',level=100,split=50)=>({from,to,kind,level,split});
-  const space=[tile('FILTERLAB',0),tile('VERBLAB',1),tile('DELAYLAB',6,74)];
-  const dry=cell=>tile('FILTERLAB',cell,0);
+  const space=[tile('FILTERLAB',0,100,'Thin radio'),tile('VERBLAB',1,42,'Ducked hall'),
+    tile('DELAYLAB',6,100,'Wide triplet')];
+  const direct=level=>edge(-1,-1,'all',level);
   return [
-    ['shared',space,[edge(0,1,'all',60),edge(6,1,'all',55)]],
-    ['difference',space,[edge(0,1),edge(0,6,'removed'),edge(6,1)]],
-    ['crush',[dry(0),dry(1),tile('FUZZLAB',6,100,'Old converter')],
-      [edge(0,1),edge(0,6,'all',22)]],
-    ['wide',[dry(0),tile('DELAYLAB',1,100,'Wide triplet'),
-      tile('MODLAB',2,78,'Side chorus'),dry(6)],
-      [edge(0,1,'highs',66,66),edge(1,2),edge(0,6)]],
-    ['hall',[dry(0),tile('VERBLAB',1,100,'Ducked hall'),dry(6)],
-      [edge(0,1,'loud',60,56),edge(0,6)]]
+    ['shared',space,[edge(0,1,'all',88),edge(6,1,'all',55)]],
+    ['difference',space,[edge(0,1),edge(0,6,'removed'),edge(6,1,'all',65)]],
+    ['crush',[tile('FUZZLAB',0,100,'Old converter')],
+      [direct(85),edge(-1,0,'all',32)]],
+    ['wide',[tile('DELAYLAB',0,100,'Wide triplet'),tile('MODLAB',1,78,'High sides')],
+      [edge(-1,0,'highs',66,57),edge(0,1),direct(85)]],
+    ['hall',[tile('VERBLAB',0,100,'Ducked hall')],
+      [edge(-1,0,'loud',65,58),direct(92)]]
   ].map(([name,inserts,joins])=>({name:title(name),grid:{inserts,joins}}));
 }
 function card(g,at,label) {
@@ -330,8 +337,14 @@ function card(g,at,label) {
   }
   const shelf=button(title('presets'),e=>presets(e.currentTarget),
     h('i',{'aria-hidden':'true'},'▦'),title('presets'));
-  const root=h('div',{class:'lg-board',style:{'--lg':color}},
-    h('div',{class:'lg-head'},h('b',null,label||title('name')),shelf),field);
+  const dry=joins.find(j=>j.to===-1);
+  const straight=button(title('dry'),e=>seam(e.currentTarget,[[-1,-1]]),'⟶',title('dry'),
+    dry?dry.level+'%':'');
+  straight.setAttribute('aria-pressed',String(!!dry));
+  straight.disabled=!inserts.some(x=>x.type!=='OFF');
+  const boardId=[at.t,at.pad,at.g].join('.');
+  const root=h('div',{class:'lg-board','data-grid':boardId,style:{'--lg':color}},
+    h('div',{class:'lg-head'},h('b',null,label||title('name')),straight,shelf),field);
   const slot=c=>inserts.findIndex(x=>x && x.type!=='OFF' && x.cell===c);
   const name=c=>g.fxName(inserts[slot(c)]);
   function choose(anchor,cell) {
@@ -339,16 +352,20 @@ function card(g,at,label) {
     const more=button(title('outside'),()=>{
       P.closeMenu();
       P.menu(anchor,[
-        {label:title('design'),go:()=>g.effectMenu(anchor,at,(type,kind)=>{
-          const id='grid'+performance.now(), i=W.S88App.insertFree(inserts);
-          if (g.addEffect(at,type,kind,id)) {
-            if (M.gridOf(owner(M.song,at)).inserts[i]?.cell!==cell)
-              run('grid.move',{slot:i,cell},id);
-            g.paint();
-          }
-        })},
-        {label:title('hardware'),go:()=>g.enter('room:io')},
-        at.t!=null && at.pad==null && {label:title('plugin'),go:()=>W.S88Plugins.openPicker(anchor,g,at.t)}
+        {label:title('design'),go:()=>{
+          const item=(p,prog)=>!p.error && (!p.tool || p.tool==='MUSIC EFFECT') &&
+            {label:g.nice(p.name),go:()=>run('grid.put',{type:'USER',prog,cell})};
+          const own=(M.song.micro||[]).map(item);
+          const factory=Object.values(W.S88App.studioPatches||{}).map(f=>({
+            label:g.nice(f.name),go:()=>{
+              const prog=W.S88App.effectEntry(W.S88Micro.patch(f),f.name,f.about);
+              run('grid.put',{type:'USER',prog,cell});
+            }
+          }));
+          P.menu(anchor,[...own,...factory].filter(Boolean),{label:title('design')});
+        }},
+        {label:title('hardware'),go:()=>put('EXT HW')},
+        at.t!=null && at.pad==null && {label:title('plugin'),go:()=>W.S88Plugins.openPicker(anchor,g,at.t,cell)}
       ].filter(Boolean),{label:title('outside')});
     },icon('more',20),title('outside'));
     const labs=[...Object.keys(M.LABS),'LOOPLAB'].map(type=>{
@@ -356,49 +373,103 @@ function card(g,at,label) {
       b.dataset.lab=type;
       return b;
     });
-    P.menu(anchor,[h('div',{class:'lg-choose'},...labs,more)],{label:title('place')});
+    P.menu(anchor,[h('div',{class:'lg-choose'},...labs,more)],{label:title('place')}).setAttribute('role','dialog');
   }
   const ends=(j,a,b)=>j.from===a && j.to===b || j.to===a && j.from===b;
   const link=(a,b)=>joins.find(j=>ends(j,a,b));
   function seam(anchor,pairs) {
     const box=h('div',{class:'lg-menu'});
-    let index=0;
+    let index=0,pop,shifted;
+    const board=()=>root.isConnected?root:document.querySelector('[data-grid="'+boardId+'"]');
+    const restore=()=>{ if (shifted) shifted.style.translate=''; };
+    function position() {
+      if (!pop?.isConnected) return;
+      restore();
+      pop.classList.toggle('lg-sheet',down);
+      pop.style.maxHeight='';
+      const tiles=pairs[index].filter(c=>c>=0).map(c=>
+        board()?.querySelector('[data-cell="'+c+'"]')?.getBoundingClientRect()).filter(Boolean);
+      if (!tiles.length) return;
+      const left=Math.min(...tiles.map(r=>r.left)), right=Math.max(...tiles.map(r=>r.right));
+      const top=Math.min(...tiles.map(r=>r.top)), bottom=Math.max(...tiles.map(r=>r.bottom));
+      const w=pop.offsetWidth;
+      if (!down && (left>=w+16 || innerWidth-right>=w+16)) {
+        pop.style.left=(innerWidth-right>=w+16?right+8:left-w-8)+'px';
+        pop.style.top=Math.max(8,Math.min(top,innerHeight-pop.offsetHeight-8))+'px';
+      } else {
+        pop.classList.add('lg-sheet');
+        pop.style.maxHeight=Math.max(100,innerHeight-(bottom-top)-28)+'px';
+        const delta=Math.min(0,pop.getBoundingClientRect().top-bottom-10);
+        if (delta) {
+          shifted=board();
+          shifted.style.translate='0 '+delta+'px';
+        }
+      }
+    }
     const show=()=>{
-      const [a,b]=pairs[index], j=link(a,b);
-      let from=j?.from??a,to=j?.to??b;
+      const [a,b]=pairs[index], input=a===-1,direct=b===-1;
+      const now=M.gridOf(owner(M.song,at)).joins;
+      const j=now.find(j=>ends(j,a,b));
+      // Across the flow, aim a fresh branch into the existing chain.
+      const reverse=!input && a%5===b%5 && now.some(j=>j.to===a);
+      let from=j?.from??(reverse?b:a),to=j?.to??(reverse?a:b);
       const change=(data,merge)=>{
         if (!run('grid.join',{from,to,kind:j?.kind||'all',...data},merge)) return;
-        if (!merge) P.closeMenu();
+        if (merge) return;
+        if (data.kind==='none') return P.closeMenu();
+        show();
+        box.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
       };
-      const choices=modes.map((kind,i)=>{
-        const b=button(title(kind),()=>change({kind}),h('i',null,signs[i]),title(kind));
-        b.dataset.kind=kind;
-        b.setAttribute('aria-pressed',String((j?.kind||'none')===kind));
-        return b;
+      const selected=j?.kind||(input&&!direct?'all':'none');
+      const choices=modes.slice(0,direct?2:input?6:8).map((kind,i)=>{
+        const nothing=input && !direct && !i;
+        const label=title(nothing?'nothing':kind);
+        const pick=()=>change(nothing?{kind:'nothing'}:
+          {kind,...(input && !j?.level?{level:100}:{})});
+        const btn=button(label,pick,h('i',null,signs[i]),label);
+        btn.dataset.kind=nothing?'nothing':kind;
+        btn.setAttribute('aria-pressed',String(input && !direct && j?.level===0?!i:selected===kind));
+        return btn;
       });
       const direction=()=>name(from)+' → '+name(to);
-      const way=button(direction(),()=>{
+      const way=input?null:button(direction(),()=>{
         [from,to]=[to,from];
         if (j) change({});
-        else way.textContent=direction();
+        else {
+          way.title=way.textContent=direction();
+          way.setAttribute('aria-label',direction());
+        }
       },direction());
-      way.className='lg-way';
+      if (way) way.className='lg-way';
       const slider=(k,label,format)=>P.range({id:'edge.'+a+'.'+b+'.'+k,label,
-        min:0,max:100,value:j[k],def:k==='level'?100:50,color,format,
+        min:0,max:100,value:j?.[k]??100,def:k==='level'?100:50,color,format,
         set:(v,m)=>change({[k]:v},m),done:g.paint});
       const band=['lows','highs'].includes(j?.kind);
       box.replaceChildren(...[
-        pairs.length>1 && h('div',{class:'lg-pairs'},pairs.map(([a,b],i)=>
-          button(name(a)+' / '+name(b),()=>{index=i;show();},pic(inserts[slot(a)].type),
-            i?'╱':'╲',pic(inserts[slot(b)].type)))),
+        pairs.length>1 && h('div',{class:'lg-pairs'},pairs.map(([a,b],i)=>{
+          const pair=button(name(a)+' / '+name(b),()=>{index=i;show();},pic(inserts[slot(a)].type),
+            i?'╱':'╲',pic(inserts[slot(b)].type));
+          pair.setAttribute('aria-pressed',String(i===index));
+          return pair;
+        })),
         h('div',{class:'lg-choices'},choices),way,
-        j && slider('level',msg('daw-level'),v=>Math.round(v)+'%'),
+        (j || input&&!direct) && slider('level',msg('daw-level'),v=>Math.round(v)+'%'),
         (band || ['loud','quiet'].includes(j?.kind)) &&
           slider('split',title(band?'hz':'threshold'),v=>band?Math.round(20*1000**(v/100))+' Hz':(v*.6-60).toFixed(1)+' dB')
       ].filter(Boolean));
+      position();
     };
     show();
-    P.menu(anchor,[box],{label:title('join')});
+    pop=P.menu(anchor,[box],{label:title('join'),closed:()=>{
+      restore();
+      window.removeEventListener('resize',position);
+      window.removeEventListener('scroll',position,true);
+    }});
+    pop.setAttribute('role','dialog');
+    if (down) pop.classList.add('lg-sheet');
+    position();
+    window.addEventListener('resize',position);
+    window.addEventListener('scroll',position,true);
   }
   const paths=h('div',{class:'lg-lines'}), seams=new Map();
   field.append(paths);
@@ -412,10 +483,10 @@ function card(g,at,label) {
     route.dataset.gain=level/100;
     if (input) route.dataset.input='1';
     paths.append(route);
-    if (input || u===width || v===height) {
-      const end=h('span',{class:'lg-end',title:title(input?'in':'out')},down?'↓':'→');
-      end.style.left=(input?x:u)/width*100+'%';
-      end.style.top=(input?y:v)/height*100+'%';
+    if (input) {
+      const end=h('span',{class:'lg-end',title:title('out')},down?'↓':'→');
+      end.style.left=u/width*100+'%';
+      end.style.top=v/height*100+'%';
       field.append(end);
     }
   };
@@ -437,10 +508,18 @@ function card(g,at,label) {
     const a={...at,slot:k}, item=inserts[k], host=g.fxHost(a,color);
     const [u,v]=mid(cell);
     tile.classList.add('occupied');
-    if (!joins.some(j=>j.to===cell && j.kind!=='listens'))
-      line(down?[u,0]:[0,v],[u,v],cell,100,true);
+    if (link(-1,cell) || !joins.some(j=>j.to===cell && j.from>=0 && j.kind!=='listens')) {
+      const entry=link(-1,cell);
+      const label=title('in')+' → '+name(cell);
+      const start=button(label,e=>seam(e.currentTarget,[[-1,cell]]),
+        h('span',null,entry?.level===0?'○':entry && entry.kind!=='all'?
+          signs[modes.indexOf(entry.kind)]:down?'↓':'→'));
+      start.className='lg-start';
+      start.dataset.k=host.id+'.input';
+      tile.append(start);
+    }
     if (!joins.some(j=>j.from===cell && j.kind!=='listens'))
-      line([u,v],down?[u,height]:[width,v],cell);
+      line([u,v],down?[u+.25,y+.94]:[x+.96,v+.24],cell,100,true);
     for (const other of active) {
       const [p,q]=point(other);
       if (Math.abs(x-p)>1 || Math.abs(y-q)>1) continue;
@@ -459,12 +538,28 @@ function card(g,at,label) {
     };
     let moved=false;
     const open=button(name(cell),()=>{
-      if (!moved) Face.open(host);
+      if (!moved && item.ext) {
+        const panel=W.S88Plugins.renderCard(g,at.t,{...item.ext,slot:k,bypass:!item.on});
+        P.menu(open,[panel],{label:name(cell)}).setAttribute('role','dialog');
+      } else if (!moved && item.type==='EXT HW') g.enter('room:io');
+      else if (!moved) Face.open(host);
       moved=false;
     },pic(item.type,19),h('span',null,name(cell)),Face.small(host));
     open.className='lg-open';
     open.dataset.k=host.id+'.open';
     open.addEventListener('keydown',e=>{
+      const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
+      if (e.altKey && delta) {
+        e.stopPropagation();e.preventDefault();
+        const dest=field.querySelector('[data-cell="'+(down?(x+delta[0])*5+y+delta[1]:
+          (y+delta[1])*5+x+delta[0])+'"]');
+        if (!dest || x+delta[0]<0 || x+delta[0]>=width || y+delta[1]<0 || y+delta[1]>=height) return;
+        const to=Number(dest.dataset.cell);
+        if (run('grid.move',{slot:k,cell:to})) {
+          if (joins.some(j=>j.from===cell||j.to===cell)) g.say(title('released'));
+          requestAnimationFrame(()=>document.querySelector('[data-grid="'+boardId+'"] [data-cell="'+to+'"] .lg-open')?.focus());
+        }
+      }
       if (e.key==='Delete' || e.key==='Backspace') {
         e.stopPropagation();e.preventDefault();run('insert.remove',{slot:k});
       }
@@ -497,7 +592,7 @@ function card(g,at,label) {
     tile.classList.toggle('off',item.on===0);
     tile.append(open,power);
   }
-  for (const j of joins) line(mid(j.from),mid(j.to),j.from,j.level);
+  for (const j of joins) if (j.from>=0) line(mid(j.from),mid(j.to),j.from,j.level);
   for (const [id,pairs] of seams) {
     const [x,y]=id.split(',').map(Number);
     const text=pairs.map(([a,b])=>{
