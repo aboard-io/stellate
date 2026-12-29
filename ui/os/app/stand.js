@@ -411,7 +411,7 @@ const DOES = {
       const kdef = T.kind(p.kind), keysDial = kdef.dials.find((/** @type {any} */ o) => o.id === 'KEYS' && o.curve === 'switch');
       if (keysDial) set.KEYS = 100;
       const item = {
-        slot, kind: p.kind, x: p.x, y: p.y, turn: isSpeaker ? toEars(p.x, p.y) : 0, set,
+        slot, kind: p.kind, x: p.x, y: p.y, turn: isSpeaker ? toEars(p.x, p.y) : kdef.faces ?? 0, set,
         ...(isSynth ? { box: caseOf(c.s, p.t), knob: knobOf(c.s, p.t) } : {}),
       };
       things.push(item);
@@ -529,6 +529,12 @@ const cast = /** @type {Record<string, number[]>} */ ({
   singer: [6, 2, 60], baritone: [6, 1, 48], choristers: [6, 2, 60],
   giant: [5, 9, 36], kettle: [5, 10, 72],
 });
+/** the new body looks where the old one looked @param {any} was @param {string} kind */
+const faceOn = (was, kind) => {
+  const front = was.kind === SPEAKER ? toEars(was.x, was.y) : T.kind(was.kind).faces ?? 0;
+  const next = kind === SPEAKER ? toEars(was.x, was.y) : T.kind(kind).faces ?? 0;
+  return (((was.turn ?? front) - front + next) % 360 + 360) % 360;
+};
 const PEOPLE = new Set(['singer', 'baritone', 'choristers']);
 /** A singer's track is called by the voice that sings, any other by its thing.
  * @param {string} kind @param {number} [singer] */
@@ -833,7 +839,8 @@ A.standSyncRule = (was, song, ops) => {
       const shouldReplace = (!keepsBody && newKind !== curThing.kind && (newKind !== wasBody || detached || wasRack?.design !== curRack?.design || wasTr.mode !== tr.mode)) || boxChanged;
       if (shouldReplace) {
         const repl = {
-          slot: wasSlot, kind: newKind, x: curThing.x, y: curThing.y, turn: curThing.turn,
+          slot: wasSlot, kind: newKind, x: curThing.x, y: curThing.y,
+          turn: faceOn(curThing, newKind),
           set: (newKind === SYNTH || newKind === SPEAKER) ? { LEVEL: levelOf(tr) } : {},
           ...(newKind === SYNTH ? { box: caseOf(song, t), knob: knobOf(song, t) } : {}),
         };

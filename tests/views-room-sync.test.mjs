@@ -109,7 +109,8 @@ test('changing instrument, model, or settings in Arrange updates Room in place; 
   assert.equal(afterTrumpet.slot, orig.slot, 'same slot preserved');
   const thing1 = T.at(m.table(), orig.slot);
   assert.equal(thing1.kind, 'trumpet');
-  assert.deepEqual([thing1.x, thing1.y, thing1.turn], pos0, 'updated in place');
+  assert.deepEqual([thing1.x, thing1.y], pos0.slice(0, 2), 'updated in place');
+  assert.equal(thing1.turn, T.kind('trumpet').faces ?? 0, 'and looks the way it is played');
 
   // Stand host exposes real Room dials to Arrange and writes them back
   const params = Hosts.params(M.song, t);
@@ -197,6 +198,7 @@ test('a track that sings stands in the Room as a person, not a loudspeaker', asy
   for (const t of at) {
     const seat = A.standOf(t);
     assert.equal(T.at(m.table(), seat.slot).kind, 'baritone');
+    assert.equal(T.at(m.table(), seat.slot).turn, 90, 'and looks at the listener');
     assert.equal(M.song.tracks[t].stands, seat.slot, 'the person is this track');
     assert.equal(M.singerOf(M.song.tracks[t].patch).singer, [5, 3][at.indexOf(t)], 'and keeps its voice');
   }
