@@ -23,7 +23,8 @@ const go=async(id,a={})=>{
   return r;
 };
 const pcm=async id=>{
-  const b=Buffer.from(await M.call('audioPcm',id),'base64');
+  const [take]=await M.audioOut([id]);
+  const b=Buffer.concat(take.pcm.map(part=>Buffer.from(part,'base64')));
   return new Float32Array(b.buffer,b.byteOffset,b.length/4);
 };
 const spl=async code=>{
@@ -390,5 +391,25 @@ assert.equal(sample.slices.length,8);
     assert.ok(D.undo());
     assert.deepEqual(M.song,original);
   } finally {A.renderOffline=render;delete A.printRules.watch;}
+}
+// Exercise the real page / bank transport past the size of a WASM JSON
+// reply. A partial last block, stereo polarity and the common peak matter.
+{
+  const frames=rate*61+17, pcm=new Float32Array(frames*2), render=A.renderOffline;
+  for(let i=0;i<frames;i++) {pcm[2*i]=.2;pcm[2*i+1]=-.1;}
+  pcm[pcm.length-1]=-.8;
+  A.renderOffline=async()=>new Blob([pcm]);
+  try {
+    const {sample}=await A.printTake(M.song,0,1,2,{sampler:true,wrap:true,rate,name:'Long stereo'});
+    const s=M.samples[sample];
+    assert.equal(s.loopEnd,frames);
+    assert.equal(s.data.length,frames);
+    assert.equal(s.right.length,frames);
+    for(const i of [0,32767,32768,frames-2,frames-1]) {
+      assert.ok(Math.abs(s.data[i]-.2375)<.0001);
+      assert.ok(Math.abs(s.right[i]+(i===frames-1?.95:.11875))<.0001);
+    }
+    console.log('Sampler stereo frames',frames,'last right',s.right.at(-1));
+  } finally {A.renderOffline=render;}
 }
 console.log('Bounce tests passed');

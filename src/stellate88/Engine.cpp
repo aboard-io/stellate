@@ -255,7 +255,7 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
         s->serial = newest.load(std::memory_order_relaxed) + 1;
         newest.store(s->serial, std::memory_order_release); // (first: the audio thread takes up no part until this song is the one it plays)
         if (cur != nullptr && (cur->song.name != s->song.name || cur->song.seed != s->song.seed)) remixAsked = 0; // (another song)
-        const bool atOnce = ONE_THREAD && !s->atBar && (cur == nullptr || !playing || cur->song.name != s->song.name || cur->song.seed != s->song.seed);
+        const bool atOnce = ONE_THREAD && !s->atBar && (cur == nullptr || cur->performance != s->performance || !playing || cur->song.name != s->song.name || cur->song.seed != s->song.seed);
         seat(s->song, atOnce);      // (Parts.cpp)
         dropParts(s->song, atOnce);
         left_.clear();
@@ -299,7 +299,7 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
     }
     // (one the engine has not taken up yet goes, and what a hand was moving in it is moving still)
     std::unique_ptr<Snapshot> passed(pending.exchange(nullptr));
-    if (passed && s && passed->loopSong == s->loopSong && passed->atBar) s->atBar = true;
+    if (passed && s && passed->performance == s->performance && passed->loopSong == s->loopSong && passed->atBar) s->atBar = true;
     if (passed && s) for (const TurnKey& k : passed->turned) if (std::find(s->turned.begin(), s->turned.end(), k) == s->turned.end()) s->turned.push_back(k);
     delete pending.exchange(s.release());
 }
@@ -340,7 +340,11 @@ bool Engine::pdcSong(const Song& S) const {
 void Engine::setStems(float* buf, int stride, bool raw) {
     rawStems = raw && buf;
     stemBuf = nullptr;
-    const Song* S = buf != nullptr && stride > 0 && cur != nullptr && pdcSong(cur->song) ? &cur->song : nullptr;
+    // An offline caller can open the stems before the first block. Until
+    // adoption, a fresh engine has no delay plan. Don't borrow the old one.
+    const auto* next = ONE_THREAD ? pending.load() : nullptr;
+    const bool opening = next && !next->atBar && cur && next->performance != cur->performance;
+    const Song* S = buf != nullptr && stride > 0 && cur && !opening && pdcSong(cur->song) ? &cur->song : nullptr;
     const int delayRoom = S != nullptr ? PdcLine::room(pdcMost(*S)) : 0;
     for (int k = 0; k < numTracks + numBuses; ++k) {
         const bool here = S != nullptr && (k < numTracks ? k < S->nTracks : k - numTracks < S->nBuses);
@@ -382,7 +386,7 @@ void Engine::swapIn() {
     // Edits to the pending document inherit its bar. An immediate open
     // of a different document cancels both the wait and the old deck.
     if (waiting != nullptr) {
-        if (waiting->loopSong == p->loopSong) p->atBar = true;
+        if (waiting->performance == p->performance && waiting->loopSong == p->loopSong) p->atBar = true;
         if (!retired.push(waiting)) { Snapshot* back = nullptr; if (!pending.compare_exchange_strong(back, p)) retired.push(p); return; }
         waiting = nullptr;
     }
@@ -426,7 +430,8 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     bool keysNow[numTracks] = {};
     if (held) for (int t = 0; t < numTracks; ++t) { const int m = cur->song.tracks[size_t(t)].mode; keysNow[t] = m != MODE_DRUMS && m != MODE_AUDIO; }
     // (an edit is the same song still, and a note played while it is made goes on. Another song is another take)
-    const bool another = cur != nullptr && (cur->song.name != p->song.name || cur->song.seed != p->song.seed);
+    const bool opening = held && cur->performance != p->performance;
+    const bool another = opening || (held && (cur->song.name != p->song.name || cur->song.seed != p->song.seed));
     uint64_t sang[numTracks] = {}; // (what each of a singer's tracks had to sing)
     if (held) for (int t = 0; t < numTracks; ++t) sang[t] = cur->song.tracks[size_t(t)].herNotes;
     // (a sound's settings under a hand: where they are now, in the song going out)
@@ -437,6 +442,89 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     if (cur != nullptr && !retired.push(cur)) return false;
     cur = p;
     takeParts(); // (Parts.cpp)
+    if (opening) {
+        clearLive();
+        allOff();
+        healAll(true);
+        tapFrames = 0;
+        hushFor = 1e12;
+        pdc = {};
+        for (auto& r : busRuns) if (r) r->strip = {};
+        for (auto& m : motions) m.on = false;
+        numPending = nClickQ = click = 0;
+        performanceOrigin = cardOrigin = sampleClock;
+        ageCount = 0;
+        masterPrev = -1;
+        // reset() keeps the width glide, bass mix and dither sequence.
+        master.prepare(sr);
+        warpTail = warpOn = false;
+        bpmHold = 0;
+        bpm = bpmSong = bpmGoal = bpmBase = 120;
+        bpmRate = playedFrom = songFrom = 0;
+        startBar = startStep = 0;
+        loopSceneIdx = scenePending = -1;
+        modWheelUi = singer = 0;
+        for (auto& r : ramps) r.on = false;
+#ifndef S88_MOVE_SILVERFISH
+        remixer.prepare(sr);
+#endif
+        glfo = 0; glfoPh = free16 = 0;
+        consoleRamp = {};
+        for (int t = 0; t < numTracks; ++t) {
+            auto& rt = trk[size_t(t)];
+            rt.smInit = false;
+            rt.altPan = 1;
+            rt.para = {};
+            rt.before = {};
+            rt.bend = rt.modWheel = rt.pressure = rt.slide = rt.pedal = rt.soft = 0;
+            rt.sustain = rt.sostenuto = false;
+            rt.ccGlide = -1; rt.ccGlideOn = -1;
+            std::fill_n(rt.polyPressure, 128, 0.f);
+            rt.laneNow = -1; rt.nShp = 0; rt.firstShp = -1;
+            rt.muteHold = -1; rt.lanePadMask = rt.padSeen = 0;
+            rt.silent = false;
+            if (rt.more) {
+                std::fill(rt.more->glane.begin(), rt.more->glane.end(), -1.f);
+                for (auto* v : { &rt.more->tx, &rt.more->txM, &rt.more->txN }) std::fill(v->begin(), v->end(), 0.f);
+            }
+            rt.songCur = rt.songWord = rt.queued = rt.pathVoice = -1;
+            rt.snd = 0;
+            rt.newestAge = 0;
+            for (auto& l : rt.fmLfo) l = {};
+            for (auto& l : rt.lfoTurns) l = {};
+            for (auto& v : rt.lane) v = -1;
+            std::fill(rt.glane.begin(), rt.glane.end(), -1.f);
+            for (auto* v : { &rt.tx, &rt.txM, &rt.txN }) std::fill(v->begin(), v->end(), 0.f);
+            busDc[t][0] = busDc[t][1] = 0;
+            busChWp[t] = 0;
+            busChPh[t][0] = 0; busChPh[t][1] = .3333; busChPh[t][2] = .6667;
+            // A strip's ordinary reset preserves width and a converter's
+            // preserves clock phase. Neither belongs to the next song.
+            strips[t] = {};
+            convMode[t] = -1;
+            convs[t].prepare(sr, &ladders[t], t);
+            // A split drum pad has its own high-pass history, even when
+            // intervening songs never route a signal through that pad.
+            for (int k = 0; k < padsMade(t); ++k) std::fill_n(padDcOf(t, k), 4, 0.f);
+            for (int k = 0; k < minPads; ++k) {
+                padStrips[t][k] = {};
+                padConvs[t][k].prepare(sr, &ladders[t], t);
+            }
+            if (auto* more = padMore[t].get()) {
+                more->conv = -1;
+                for (auto& pad : more->at) {
+                    pad.strip = {};
+                    pad.conv.prepare(sr, &ladders[t], t);
+                }
+            }
+            if (auto* rack = rackOuts[t].get()) {
+                rack->silence();
+                rack->model = -1;
+                rack->gain = -1;
+                for (auto& conv : rack->conv) conv.prepare(sr, &ladders[t], t);
+            }
+        }
+    }
     if (st.loopSong != p->loopSong) {
         resetLoops();
         st.loopSong = p->loopSong;
@@ -1310,7 +1398,7 @@ void Engine::hushInserts() {
 }
 // every line in the mix that keeps a past, cleared (Process.cpp: a NaN that got past the stages' own checks). The delays
 // the PDC holds stay as they are, and so do the takes and loops
-void Engine::healAll() {
+void Engine::healAll(bool opening) {
     hushInserts();
     trim.reset();
     for (int t = 0; t < numTracks; ++t) {
@@ -1324,14 +1412,20 @@ void Engine::healAll() {
     for (auto& o : opOuts) if (o) for (auto& s : o->strip) s.reset();
     std::fill(subTapBuf.begin(), subTapBuf.end(), 0.f);
     std::fill(busChBuf.begin(), busChBuf.end(), 0.f);
-    auto wipe = [](Part<PdcLine>& q) { if (PdcLine* l = q.get()) l->wipe(); };
+    // Recovery keeps the existing latency. A new performance must begin
+    // with the same delay crossfade as a fresh engine, even at frame zero.
+    const auto clear = [opening](PdcLine& l) { if (opening) l.reset(); else l.wipe(); };
+    auto wipe = [&](Part<PdcLine>& q) { if (PdcLine* l = q.get()) clear(*l); };
+    for (auto& r : pdcAux) for (auto& q : r) wipe(q);
+    for (auto& r : pdcOp) for (auto& q : r) wipe(q);
+    for (auto& l : stemLate) if (l) clear(*l);
     for (auto& q : pdcTrack) wipe(q);
-    if (busLates) for (auto& q : busLates->all) q->line.wipe();
+    if (busLates) for (auto& q : busLates->all) clear(q->line);
     if (cur != nullptr) eachInsert(cur->song, [&](InsertRow& r, int) { for (InsertSlot& s : r) if (s.at) wipe(s.at->key); });
     for (auto& r : pdcPad) for (auto& q : r) wipe(q);
     wipe(pdcLoop);
-    if (auto* line = lossPlayback.get()) line->wipe();
-    for (auto& tap : lossTap) if (auto* line = tap.get()) line->wipe();
+    if (auto* line = lossPlayback.get()) clear(*line);
+    for (auto& tap : lossTap) if (auto* line = tap.get()) clear(*line);
     lossReturn.resetDC();
     master.reset();
     led.reset();

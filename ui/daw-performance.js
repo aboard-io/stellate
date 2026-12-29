@@ -90,6 +90,8 @@ function defaults(g,t,what='track',k=0,range) {
 function bounce(g,t,what='track',k,range) {
   const from=g.secStart(g.U.k)*16, sec=M.song.sections[g.U.k];
   const b={from,end:from+16*(sec?g.secBars(sec):1),bus:0,seconds:2,format:'24',k:0,...defaults(g,t,what,k,range)};
+  const {tab,bus,shut}=g.U;
+  b.back={tab,bus,shut,t:g.U.t};
   Object.assign(g.U,{t,tab:'sound',bus:null,shut:false,bouncing:b});
   g.paint();
 }
@@ -98,7 +100,7 @@ function drawBounce(g,box) {
   if(box.querySelector('.bounce-form')?.job===b) return;
   const form=h('form',{class:'bounce-form','aria-label':'Bounce'}),icon=window.S88Plain.icon;
   form.job=b;
-  const close=()=>{delete g.U.bouncing; box.replaceChildren(); g.paint();};
+  const close=()=>{delete g.U.bouncing; Object.assign(g.U,b.back); box.replaceChildren(); g.paint();};
   function choice(title,key,sign,items) {
     const current=items.find(x=>x[0]===b[key])||items[0];
     const button=h('button',{type:'button',class:'pl-b pl-q',name:key,'aria-haspopup':'menu',

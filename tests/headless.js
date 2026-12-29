@@ -67,12 +67,12 @@ function boot(opts = {}) {
       case 'transport': Object.assign(T, args[0] || {}); return true;
       case 'play': T.playing = true; return true;
       case 'stop': T.playing = false; return true;
-      case 'importPcm': {
+      case 'sampleBegin': case 'importPcm': {
         if (!engCall('getSamples',[]).length)
           global.S88Engine.pieces(eng).list('library',JSON.stringify(meta),fs.statSync(R+'samples.wav').size-44);
         return engCall(cmd,args);
       }
-      case 'getSample': return engCall(cmd,args);
+      case 'samplePart': case 'sampleEnd': case 'getSample': return engCall(cmd,args);
       case 'listSongs': return [...saved.songs.entries()].map(([name, png]) => ({ name, modified: 1, png }));
       case 'createSong':
         if (saved.songs.has(args[0])) return false;

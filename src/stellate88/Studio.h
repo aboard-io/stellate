@@ -29,9 +29,9 @@ public:
     void prepare(double sampleRate, int maxBlock);
 
     // the song
-    bool setSong(const std::string& json, bool fresh = false); // from the screen or a saved state
+    bool setSong(const std::string& json, bool fresh = false, bool reset = true); // from the screen or a saved state
     Json change(Json song); // (Studio.cpp)
-    bool setSong(Json song, bool fresh = false);
+    bool setSong(Json song, bool fresh = false, bool reset = true);
     /// Schedule a song change at the first sample of the next bar. Split the
     /// audio block at that sample and let existing notes ring out. Preserve
     /// the arrangement position unless it falls beyond the new song, in
@@ -208,7 +208,14 @@ public:
     bool resting() const;
 
     bool publish(bool atBar = false, bool fresh = false);
-    bool openSong(Json song, bool fresh, bool atBar);
+    bool openSong(Json song, bool fresh, bool atBar, bool reset);
+    unsigned performance = 0;
+    struct SampleUpload {
+        int ticket = 0, frames = 0, rate = 0;
+        std::vector<int16_t> left, right;
+    } upload;
+    int uploadId = 0;
+    static std::string sampleName(const std::string& name);
 
     // the big files a piece at a time (Pieces.h, StudioPieces.cpp)
     bool netAgain(const std::string& card);       // a net that could not come can now: false, no net's name

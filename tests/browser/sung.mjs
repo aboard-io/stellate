@@ -57,7 +57,21 @@ const sideways = p => p.evaluate(() => document.documentElement.scrollWidth <= i
 const near = (a, b, e, why) => assert(Math.abs(a - b) <= e, `${why}: ${a} and ${b}`), wait = (p, ms = 250) => p.waitForTimeout(ms);
 const pitch = async (p, i) => { const n = (await notes(p))[i]; return n.to ?? n.was; };
 /** every control over the notes: none is off the window, and under a finger each is large enough */
-const reach = (p, least) => p.evaluate(least => [...document.querySelectorAll('.draw .nebar button, .room .nebar select, .draw .sungbar [role=slider], .draw .sungbar button, .draw .sungbar input')].filter(e => e.offsetWidth).map(e => [e.dataset.k || e.getAttribute('aria-label'), e.getBoundingClientRect()]).filter(([, r]) => r.height < least - 0.5 || r.width < least - 0.5 || r.left < 0 || r.right > innerWidth + 0.5).map(([k, r]) => [k, Math.round(r.width), Math.round(r.height), Math.round(r.left)]), least);
+// A thin slider has a larger touch surface. Test the actual 44px square,
+// including the pseudo-element and any neighbouring controls above it.
+const reach = (p, least) => p.evaluate(least => {
+  const controls = document.querySelectorAll('.draw .nebar button, .room .nebar select, .draw .sungbar [role=slider], .draw .sungbar button, .draw .sungbar input');
+  return [...controls].filter(e => e.offsetWidth).flatMap(e => {
+    const r = e.getBoundingClientRect();
+    if (r.left >= 0 && r.right <= innerWidth + .5 && r.width >= least - .5) {
+      if (r.height >= least - .5) return [];
+      const d = (least - 1) / 2, points = [-d, 0, d];
+      if (points.every(x => points.every(y => e.contains(document.elementFromPoint(
+        r.left + r.width / 2 + x, r.top + r.height / 2 + y))))) return [];
+    }
+    return [[e.dataset.k || e.getAttribute('aria-label'), Math.round(r.width), Math.round(r.height), Math.round(r.left)]];
+  });
+}, least);
 
 const undo = async p => {
   await p.evaluate(() => window.S88C.exec('edit.undo'));

@@ -54,7 +54,7 @@ try {
     await submit.click();
     assert.match(await form.locator('output').innerText(),/range inside/);
     await form.getByRole('button',{name:'Cancel'}).click();
-    await visit();
+    await wave.waitFor();
     await button('Samples').click();
     await wave.press('ArrowRight');
     const steps=()=>p.evaluate(()=>window.S88Doc.history.length);

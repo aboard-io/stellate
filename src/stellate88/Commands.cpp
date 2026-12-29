@@ -100,7 +100,11 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     auto B = [&](size_t k) { return a[k].isNumber() ? a[k].num() != 0 : false; };
     using C = Command;
     if (cmd == "scala") return scala(a[0]);
-    if (cmd == "setSong") return a[0].isString() ? setSong(a[0].str(), B(1)) : setSong(Json(a[0]), B(1));
+    if (cmd == "setSong") {
+        // The screen explicitly sends false for a whole-document edit.
+        const bool reset = a.size() < 2 || B(1);
+        return a[0].isString() ? setSong(a[0].str(), B(1), reset) : setSong(Json(a[0]), B(1), reset);
+    }
     if (cmd == "replaceSong") { // (at the next bar while playing: docs/STELLATE88.md 34)
         bool ok = true;
         Json j = a[0].isString() ? Json::parse(a[0].str(), &ok) : Json(a[0]);
@@ -253,6 +257,49 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         return out;
     }
     if (cmd == "slicesToKit") return slicesToKit(I(0), I(1));
+    // A stereo bounce already at the bank rate, normalized across both
+    // channels. Publish only the complete sample, never a truncated prefix.
+    if (cmd == "sampleBegin") {
+        const int frames = I(0), rate = I(1);
+        if (upload.ticket || rate < 8000 || rate > 48000 || frames <= 0 || frames > rate * sampleSecsFree
+            || size_t(frames) > ramRoom() / 2 || !heap::more(size_t(frames) * 4 + 2 * heap::MB, size_t(frames) * 2)) return -1;
+        upload.ticket = ++uploadId;
+        upload.frames = frames;
+        upload.rate = rate;
+        upload.left.reserve(size_t(frames));
+        upload.right.reserve(size_t(frames));
+        return upload.ticket;
+    }
+    if (cmd == "samplePart") {
+        if (!upload.ticket || I(0) != upload.ticket || I(1, -1) != int(upload.left.size())) return false;
+        const auto d = base64Decode(a[2].str(""));
+        if (d.empty() || d.size() % 4 || d.size() / 4 > size_t(upload.frames) - upload.left.size()) return false;
+        for (size_t i = 0; i < d.size(); i += 4) {
+            upload.left.push_back(int16_t(d[i] | d[i+1] << 8));
+            upload.right.push_back(int16_t(d[i+2] | d[i+3] << 8));
+        }
+        return true;
+    }
+    if (cmd == "sampleEnd") {
+        if (!upload.ticket || I(0) != upload.ticket) return -1;
+        SampleUpload u = std::move(upload);
+        upload = {};
+        if (I(1) != u.rate || int(u.left.size()) != u.frames || u.left.size() > ramRoom() / 2) return -1;
+        Sample s;
+        const int i = int(bnk.samples.size());
+        s.name = sampleName(a[2].str("SAMPLE"));
+        s.group = "U" + std::to_string(i);
+        s.cat = "USER";
+        s.user = true;
+        s.rate = I(1);
+        s.data = std::make_shared<Frames>(std::move(u.left), FrameRef::MADE16);
+        s.right = std::make_shared<Frames>(std::move(u.right), FrameRef::MADE16);
+        if (B(3)) { s.loop = 0; s.loopEnd = u.frames; }
+        bnk.samples.push_back(std::move(s));
+        bnk.index();
+        samplesChanged();
+        return i;
+    }
     if (cmd == "importPcm") { // base64 of float32, rate, name, channels (interleaved), wrap
         const std::vector<uint8_t> b = base64Decode(a[0].str(""));
         std::vector<float> mono(b.size() / 4);
@@ -637,11 +684,13 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
         if (!have(i) || i < 0 || size_t(i) >= bnk.samples.size()) return Json();
         Json meta = sampleMeta(i);
         const Sample& s = bnk.samples[size_t(i)];
-        std::vector<int16_t> pcm(s.length());
-        for (size_t k = 0; k < pcm.size(); ++k) pcm[k] = int16_t(std::lround(std::clamp((*s.data)[k], -1.f, 1.f) * 32767));
+        const size_t from = size_t(I(1));
+        if (from > s.length()) return Json();
+        std::vector<int16_t> pcm(std::min(s.length() - from, size_t(I(2, int(s.length())))));
+        for (size_t k = 0; k < pcm.size(); ++k) pcm[k] = int16_t(std::lround(std::clamp((*s.data)[from + k], -1.f, 1.f) * 32767));
         meta.set("pcm", base64Encode(reinterpret_cast<const uint8_t*>(pcm.data()), pcm.size() * 2));
         if (s.right) {
-            for (size_t k = 0; k < pcm.size(); ++k) pcm[k] = int16_t(std::lround((*s.right)[k] * 32767));
+            for (size_t k = 0; k < pcm.size(); ++k) pcm[k] = int16_t(std::lround((*s.right)[from + k] * 32767));
             meta.set("right", base64Encode(reinterpret_cast<const uint8_t*>(pcm.data()), pcm.size() * 2));
         }
         return meta;

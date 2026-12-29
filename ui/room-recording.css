@@ -17,8 +17,9 @@
   .rec-editor { height:clamp(520px,68vh,620px) }
   .r-recording .rbar h2 { flex:1; min-width:0 }
   .rec-go { flex-basis:100% }
+  .rec-io > label { flex-basis:calc(50% - 6px) }
 }
-.rec-go { height: 100%; display: flex; align-items: center; gap: 12px } .rec-go > div { flex: 1; min-width: 0 } .rec-go b { display: block; font-size: 14px; margin-bottom: 6px; font-variant-numeric: tabular-nums }
+.rec-go { display: flex; align-items: center; gap: 12px } .rec-go > div { flex: 1; min-width: 0 } .rec-go b { display: block; font-size: 14px; margin-bottom: 6px; font-variant-numeric: tabular-nums }
 .pl .rec-b { flex: none; width: 84px; height: 84px; border-radius: 50%; background: linear-gradient(#fff, #e4e7e7); box-shadow: 0 1px 0 #fff inset, 0 2px 8px rgba(24, 30, 34, .35); display: grid; place-items: center } .rec-b span { width: 42px; height: 42px; border-radius: 50%; background: #d2330f; box-shadow: 0 1px 3px rgba(24, 30, 34, .4) inset }
 .pl .rec-b[aria-pressed=true] { box-shadow: 0 0 0 4px #ff9d86, 0 0 18px #ff6a55 } .rec-b[aria-pressed=true] span { border-radius: 6px; width: 30px; height: 30px }
 .pl .rec-go .lamp { margin-top: 12px; min-height: var(--unit); padding-inline: 12px } .rec-meter { height: 12px; border-radius: 6px; overflow: hidden; background: #d5dada; box-shadow: var(--pl-sunk) } .rec-meter i { display: block; height: 100%; transform-origin: left; transform: scaleX(0); background: #3aa35c } .rec-meter i.hot { background: #d2330f }

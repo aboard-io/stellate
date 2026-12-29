@@ -1250,7 +1250,11 @@ window.S88Web = {
       cardFiles.set(name, c.blob);
       await ask({ type: 'card', name, json: c.json, bytes: c.blob.size });
     };
-    return { samples, card, settled: () => ask({ type: 'settled' }), node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
+    const takePut = (/** @type {number} */ take, /** @type {any} */ meta, /** @type {Float32Array} */ x) => {
+      const data = x.slice();
+      return ask({ type: 'takePut', take, meta, data }, [data.buffer]);
+    };
+    return { samples, card, takePut, settled: () => ask({ type: 'settled' }), node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
   },
   masterScope(){
     if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;

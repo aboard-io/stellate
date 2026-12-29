@@ -52,7 +52,7 @@ doc.createElement = tag => {
 function start(c) {
   setting = c;
   D.load(JSON.parse(songs[c.kind]));
-  const past = history(M, D, () => C.exec('insert.add', { t: 1, type: 'DRIVE' }));
+  const past = history(M, D, () => C.exec('insert.add', { t: 1, type: 'FUZZLAB' }));
   const calls = [], says = [], U = { t, k: 0, ppb }, act = (id, args) => { calls.push(id); return C.exec(id, args); };
   const helpers = { U, clipSpans, nice: x => x, color: () => 'red', act, bars: () => 8, say: s => says.push(s), paint() {}, playing: () => true };
   const hand = win.S88DawHands(helpers), [clip] = hand.clips(t);
@@ -137,7 +137,10 @@ function look(r, { from, by, to }) {
   const command = c.kind === 'audio' ? copy ? 'clip.add' : body ? 'clip.move' : 'clip.trim' : body ? 'cell.move' : 'cell.trim';
   assert.deepEqual(calls, wrote ? [command] : []);
   assert.equal(r.says.length, Number(from === 'blocked' && by === 'up'));
-  if (from !== 'pressed') assert.ok(!r.open && !r.U.tab, 'drag opened the clip');
+  if (by === 'pick') {
+    assert.ok(!r.open);
+    assert.equal(r.U.tab, c.by === 'touch' ? undefined : 'notes', 'first press shows the clip on a wide screen');
+  } else if (from !== 'pressed') assert.ok(!r.open && !r.U.tab, 'drag opened the clip');
   if (wrote) {
     const [a, b] = expected(c, from), chosen = hand.chosen();
     assert.equal(chosen?.t, t + r.dest); near(chosen.from, a); near(chosen.to, b);

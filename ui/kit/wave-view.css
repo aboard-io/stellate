@@ -18,13 +18,17 @@
 .pl .wave-pads { display:grid; grid-template-columns:repeat(16,minmax(0,1fr)); gap:4px }
 .pl .wave-pads button { padding:0!important; border:1px solid #a5b7c7; border-bottom:4px solid #38617d; background:linear-gradient(#f6fbff,#cedeea); color:#182e43; border-radius:7px }
 .pl .wave-pads button:active { transform:translateY(2px); background:#99bedc }
-.wave-editor p { position:absolute; left:6px; top:50px; right:6px; z-index:1; background:var(--pl-paper,white); color:var(--pl-ink); margin:0; padding:10px; box-shadow:var(--pl-up); border-radius:6px }
+.wave-editor p { flex:none; background:var(--pl-paper,white); color:var(--pl-ink); margin:0; padding:10px; box-shadow:var(--pl-up); border-radius:6px }
 @container (max-width:1150px) {
   .pl .wave-tools button { padding-inline:6px!important; font-size:13px }
-  .wave-top .wave-caption,.wave-modes .wave-caption { display:none }
+}
+@container (min-width:901px) {
+  .wave-editor[data-mode=Chop] .wave-overview { display:none }
+  .pl .wave-top button:is([aria-label="−"],[aria-label="+"]) .wave-caption { display:none }
 }
 @container (max-width:900px) {
   .wave-tools { gap:3px }
+  .wave-top .wave-caption,.wave-modes .wave-caption { display:none }
   .wave-tools:not(.wave-top,.wave-modes) button { flex:1 1 auto }
   .wave-settings { flex-basis:100% }
   .pl .wave-pads { grid-template-columns:repeat(8,1fr); gap:2px }
@@ -35,9 +39,10 @@
   .wave-top output { grid-column:1/-1; text-align:right; font-size:12px }
   .wave-tools:not(.wave-modes,.wave-top) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)) }
   .wave-tools .wave-settings { grid-column:1/-1 }
-  .wave-top .wave-caption,.wave-modes .wave-caption { display:none }
   .wave-editor:not([data-mode=Edit]) .wave-overview { display:none }
   .wave-tools:not(.wave-top,.wave-modes) button { overflow-wrap:anywhere; line-height:15px }
+  .wave-editor[data-mode=Chop] .wave-tools:not(.wave-top,.wave-modes) { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .wave-editor[data-mode=Chop] .wave-tools:not(.wave-top,.wave-modes) button:nth-child(10) { grid-column:1/-1 }
   .wave-editor[data-mode=Groove] .wave-tools:not(.wave-top,.wave-modes) { grid-template-columns:repeat(2,minmax(0,1fr)) }
   .wave-editor canvas { min-height:100px }
 }

@@ -171,9 +171,43 @@ async function carry(job, signal = undefined, progress = undefined) {
   const got = new Set(job.media.map(x => x.id)), lost = remaining.filter(id => !got.has(id));
   if (lost.length) throw new Error('A recording this song plays is not here (take ' + lost.join(', ') + ').');
   job.samples = (M.samples || []).filter(s => s && s.user && s.data).map(s => ({ name: s.name, rate: s.rate || 44100, channels:s.right?2:1, wrap:s.loop===0,
-    pcm: b64(s.right ? new Uint8Array(Float32Array.from({length:s.data.length*2},(_,i)=>(i%2?s.right:s.data)[i>>1]).buffer)
-      : new Uint8Array(s.data.buffer,s.data.byteOffset,s.data.byteLength)),
+    ...(s.right ? {frames:s.data.length, stereo:stereoParts(s)} :
+      {pcm:b64(new Uint8Array(s.data.buffer,s.data.byteOffset,s.data.byteLength))}),
     zone: s.group && !/^U[0-9]+$/.test(s.group) ? { group: s.group, root: s.root, lo: s.lo, hi: s.hi, vel: s.vel, rr: s.rr, tune: s.tune, loop: s.loop != null && s.loop >= 0 ? [s.loop, s.loopEnd] : null } : null }));
+}
+
+// Sampler stores signed 16-bit PCM. Pass the worker the stored levels,
+// without normalizing the sample a second time.
+const sampleBlock = 32768;
+function stereoParts(s) {
+  const parts=[];
+  for(let at=0;at<s.data.length;at+=sampleBlock) {
+    const out=new Int16Array(2*Math.min(sampleBlock,s.data.length-at));
+    for(let j=0;j<out.length/2;j++) {
+      out[j*2]=Math.round(32767*s.data[at+j]);
+      out[j*2+1]=Math.round(32767*s.right[at+j]);
+    }
+    parts.push(b64(new Uint8Array(out.buffer)));
+  }
+  return parts;
+}
+
+// One peak for the two channels, as in Bank::addSample. Read the Blob
+// twice so even a long print needs only one block of float PCM here.
+async function toSampler(data,job,signal,progress) {
+  const frames=data.size/8, block=sampleBlock*8;
+  let peak=0;
+  for(let i=0;i<data.size;i+=block) {
+    signal.throwIfAborted();
+    const x=new Float32Array(await data.slice(i,i+block).arrayBuffer());
+    for(const v of x) peak=Math.max(peak,Math.abs(v));
+  }
+  const sample=await M.putStereo(frames,job.rate,job.name,!!job.wrap,async (at,n)=>{
+    const x=new Float32Array(await data.slice(at*8,(at+n)*8).arrayBuffer());
+    progress(.94+.06*(at+n)/frames);
+    return Int16Array.from(x,v=>Math.sign(v)*Math.round(Math.abs(v)/(peak||1)*.95*32767));
+  },signal);
+  return {sample};
 }
 
 // Common transport for a file or a take. The node host supplies the
@@ -208,7 +242,7 @@ async function renderJob(job, io, handle) {
   } finally { worker.terminate(); }
 }
 async function printTake(source,t,from,to,o = {}) {
-  const rate = o.rate || M.sampleRate();
+  const rate = Math.min(o.rate || M.sampleRate(), o.sampler ? 48000 : 96000);
   const job = plan(source,{ format:o.format || '32f', tail:o.tail ?? 30, stems:o.stems,
     rate:[44100,48000,96000].includes(rate) ? rate : 48000 });
   if (job.error) throw new Error(job.error);
@@ -250,14 +284,7 @@ async function printTake(source,t,from,to,o = {}) {
     }
     return {...meter.finish(),peak:20*Math.log10(peak)};
   }
-  if (o.sampler) {
-    const x = new Float32Array(await data.arrayBuffer());
-    signal.throwIfAborted();
-    const sample = await M.call('importPcm',b64(new Uint8Array(x.buffer)),job.rate,job.name,2,+!!job.wrap);
-    if (!(sample >= 0)) throw Error('No room for the sample');
-    await M.refreshSamples();
-    return {sample};
-  }
+  if (o.sampler) return toSampler(data,job,signal,progress);
   const size = 65536 * 8, meta = { name:job.name, rate:job.rate, bpm:source.bpm };
   if (root.S88Takes) {
     await root.S88Takes.ready();

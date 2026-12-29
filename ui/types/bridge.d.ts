@@ -216,6 +216,7 @@ interface S88Model {
   // samples
   toBase64(buf: ArrayBuffer | ArrayLike<number>): string;
   fromBase64(b64: string): ArrayBuffer;
+  putStereo(frames: number, rate: number, name: string, wrap: boolean, read: (at: number, n: number) => Int16Array | Promise<Int16Array>, signal?: AbortSignal): Promise<number>;
   getSample(i: number): Promise<any>;
   lastBounce?: number;
   slicesToKit(t: number, si: number): Promise<any>;

@@ -291,16 +291,18 @@ L.songFromPNG = async bytes => {
     const map = {};
     const o = JSON.parse(json);
     for (let k = 0; k < r.samples.length; ++k) {
-      const s = r.samples[k], wav = P.wav(s.pcm, s.rate);
+      const s = r.samples[k];
       const old = (o.userSamples || [])[k];
       let ni;
       if (typeof old?.right==='string') {
         const right=new Int16Array(P.fromB64(old.right).slice().buffer);
         if (right.length!==s.pcm.length) throw Error('The two sample channels have different lengths');
-        const pair=Float32Array.from({length:2*right.length},(_,i)=>(i%2?right:s.pcm)[i>>1]/32767);
-        ni=await M.call('importPcm',P.toB64(new Uint8Array(pair.buffer)),s.rate,s.name,2,+!!old.wrap);
-        await M.refreshSamples();
-      } else ni=await M.importSample(wav.slice().buffer,s.name);
+        ni=await M.putStereo(right.length,s.rate,s.name,!!old.wrap,(at,n)=>{
+          const pair=new Int16Array(2*n);
+          for(let i=0;i<n;i++) {pair[i*2]=s.pcm[at+i];pair[i*2+1]=right[at+i];}
+          return pair;
+        });
+      } else ni=await M.importSample(P.wav(s.pcm,s.rate).slice().buffer,s.name);
       if (old && ni >= 0) map[old.index] = ni;
       if (old && old.zone && ni >= 0 && M.sampleZone) { let pk = 0; for (const v of s.pcm) pk = Math.max(pk, Math.abs(v)); await M.sampleZone(ni, Object.assign({}, old.zone, { peak: pk / 32767 })); } // (its level as saved)
     }

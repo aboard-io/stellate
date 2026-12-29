@@ -12,7 +12,7 @@
 //
 // The song and the transport
 //   setModelFit(physId, values) -> {ok, id}  override up to eight physical model values, or pass "reset" alone to restore defaults
-//   setSong(json) -> bool             the whole song as JSON text
+//   setSong(json, fresh?) -> bool     open the song, or pass 0 for an edit that keeps the current performance
 //   replaceSong(json) -> bool         the whole song, taken at the next bar while playing (the arrangement's place kept)
 //   editSong([[path, value] or [path], ...]) -> bool  any change to the song, put in or taken out where it is
 //   knobSteps(type) -> [knob, ...]           which knobs of an effect, by its number, go to a new place at once; the others glide (Turning.h)
@@ -572,7 +572,11 @@ let early = false, answeredAt = 0;
 async function sendEdit(cmd, data, fresh = false) {
   const revision = ++sentRevision;
   if (cmd === 'setSong' || cmd === 'replaceSong') wholeRevision = revision;
-  try { return fresh ? await call(cmd, data, 1) : await call(cmd, data); }
+  try {
+    // A whole-document edit keeps the performance. A bare setSong opens one.
+    if (cmd === 'setSong') return await call(cmd, data, +fresh);
+    return fresh ? await call(cmd, data, 1) : await call(cmd, data);
+  }
   finally { receivedRevision = Math.max(receivedRevision, revision); early = true; answeredAt = performance.now(); statusOf()?.answered(); lookAgain(); }
 }
 // Keep reads closed until the engine acknowledges the restoration, even
@@ -1163,7 +1167,12 @@ M.audioOut = async ids => {
   for (const id of ids) {
     const t = M.takes.find(x => x.id === id); if (!t) continue;
     if (t.kind === 'CUBE') { const pcm = await call('audioPcm', id); if (pcm) out.push({ id, kind: t.kind, name: t.name, pcm, pts: t.pts, dims: t.dims }); continue; }
-    const pcm = []; for (let f = 0; f < t.frames; f += 65536) pcm.push(await call('audioPcm', id, f, Math.min(t.frames, f + 65536), t.pack ? 16 : 32));
+    const pcm = [];
+    for (let f = 0; f < t.frames; f += 65536) {
+      const part = await call('audioPcm', id, f, Math.min(t.frames, f + 65536), t.pack ? 16 : 32);
+      if (typeof part !== 'string') throw Error(part?.error || 'Could not read ' + t.name);
+      pcm.push(part);
+    }
     out.push({ id, kind: t.kind, name: t.name, bpm: t.bpm || 0, rate: t.rate, ...(t.pack ? { pack: 1, bits: 16 } : {}), pcm });
   }
   return out;
@@ -1187,10 +1196,54 @@ const fromBase64 = b64 => { const s = atob(b64), u = new Uint8Array(s.length); f
 /** @type {(buf: ArrayBuffer | ArrayLike<number>) => string} */
 const toBase64 = buf => { const u = new Uint8Array(buf); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, /** @type {any} */ (u.subarray(i, i + 0x8000))); return btoa(s); };
 M.toBase64 = toBase64; M.fromBase64 = fromBase64;
+// The bank takes interleaved signed 16-bit frames, in order. Publish only
+// after all blocks have arrived, including a possible short last block.
+M.putStereo = async (frames, rate, name, wrap, read, signal) => {
+  const ticket = await call('sampleBegin', frames, rate);
+  if (!(ticket > 0)) throw Error(ticket?.error || 'No room for the whole sample');
+  try {
+    for (let at = 0; at < frames; at += 32768) {
+      const n = Math.min(32768, frames - at);
+      const x = await read(at, n);
+      signal?.throwIfAborted();
+      if (x.length !== 2*n) throw Error('Incomplete stereo sample');
+      const part = toBase64(new Uint8Array(x.buffer, x.byteOffset, x.byteLength));
+      const ok = await call('samplePart', ticket, at, part);
+      if (ok !== true) throw Error(ok?.error || 'Could not copy the sample');
+    }
+    signal?.throwIfAborted();
+    const sample = await call('sampleEnd', ticket, rate, name, +wrap);
+    if (!Number.isInteger(sample) || sample < 0) throw Error(sample?.error || 'Could not finish the sample');
+    await refreshSamples();
+    return sample;
+  } catch (e) {
+    await call('sampleEnd', ticket);
+    throw e;
+  }
+};
 M.getSample = async i => {
-  const r = await call('getSample', i); if (!r) return null;
-  const pcm = new Int16Array(fromBase64(r.pcm));
-  return { ...r, ...(r.right ? { right:Float32Array.from(new Int16Array(fromBase64(r.right)), v=>v/32767) } : {}), data: Float32Array.from(pcm, v => v / 32767) };
+  // Keep both the JSON answer and the temporary PCM buffers bounded.
+  const size = 32768;
+  let r = await call('getSample', i, 0, size);
+  if (!r) return null;
+  const check = () => {
+    if (r?.error || typeof r?.pcm !== 'string') throw Error(r?.error || 'Could not read the sample');
+  };
+  check();
+  const {pcm, right, ...meta} = r;
+  const data = new Float32Array(meta.len), other = right ? new Float32Array(meta.len) : null;
+  for (let at = 0; at < data.length; at += size) {
+    if (at) { r = await call('getSample', i, at, size); check(); }
+    const read = (/** @type {Float32Array} */ out, /** @type {string} */ text) => {
+      if (typeof text !== 'string') throw Error('Missing sample channel');
+      const part = new Int16Array(fromBase64(text));
+      if (part.length !== Math.min(size, data.length - at)) throw Error('Incomplete sample');
+      for (let j = 0; j < part.length; j++) out[at+j] = part[j] / 32767;
+    };
+    read(data, r.pcm);
+    if (other) read(other, r.right);
+  }
+  return { ...meta, data, ...(other ? {right:other} : {}) };
 };
 let lastSampleCount = 0;
 // a card's sample from the bytes the browser fetched (mu-law, a byte a frame: tools/make_gm_card.py): the k-th of the
@@ -1212,6 +1265,7 @@ async function refreshSamples() { // the library comes from samples.json/wav; sa
       const cd = m.card ? cardSample(m.card, k, m.len) : null; // (a card's, from the file the page has: no copy through the engine)
       if (cd) { M.samples[m.index] = M.recording({ len: m.len, name: m.name, group: m.group, vel: m.vel, rr: m.rr, cat: m.cat, rate: m.rate, root: m.root, loop: m.loop, slices: m.slices, user: false, lo: m.lo, hi: m.hi, tune: m.tune, loopEnd: m.loopEnd, card: m.card, cardIn: m.card }, cd); continue; }
       const s = await M.getSample(m.index);
+      if (!s) throw Error('Could not read sample ' + m.name);
       M.samples[m.index] = { name: s.name, group: s.group, vel: s.vel, rr: s.rr, cat: s.cat, len: s.data.length, data: s.data, ...(s.right ? {right:s.right} : {}), rate: s.rate, root: s.root, loop: s.loop, slices: s.slices, user: s.user,
         lo: s.lo, hi: s.hi, tune: s.tune, loopEnd: s.loopEnd, card: s.card, cardIn: s.card };
     } else have.slices = m.slices;

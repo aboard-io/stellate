@@ -299,7 +299,22 @@ class Writer {
 function carryIn(eng, job) {
   for (const part of job.parts || []) eng.takePart(part);
   for (const { id, pcm, ...meta } of job.media || []) for (let k = 0, l = Array.isArray(pcm) ? pcm : [pcm]; k < l.length; ++k) if (eng.call('audioPut', id, { ...meta, ...(k ? { more: 1 } : {}), ...(k + 1 < l.length ? { open: 1 } : {}) }, l[k]) !== id) throw new Error('could not load the take ' + (meta.name || id));
-  for (const s of job.samples || []) { const i = eng.call('importPcm', s.pcm, s.rate, s.name, s.channels||1, +!!s.wrap); if (i >= 0 && s.zone) eng.call('sampleZone', i, s.zone); }
+  for (const s of job.samples || []) {
+    let i;
+    if (s.stereo) {
+      const ticket = eng.call('sampleBegin', s.frames, s.rate);
+      if (!(ticket > 0)) throw Error('No room for ' + s.name);
+      for (const [k,part] of s.stereo.entries()) {
+        if (eng.call('samplePart', ticket, k*32768, part) !== true) {
+          eng.call('sampleEnd', ticket);
+          throw Error('Could not load ' + s.name);
+        }
+      }
+      i = eng.call('sampleEnd', ticket, s.rate, s.name, +!!s.wrap);
+    } else i = eng.call('importPcm', s.pcm, s.rate, s.name, s.channels||1, +!!s.wrap);
+    if (!Number.isInteger(i) || i < 0) throw Error('Could not load ' + s.name);
+    if (s.zone) eng.call('sampleZone', i, s.zone);
+  }
 }
 /** the song ready in an engine: its takes and its own samples in it, a second of silence run (an engine new to a song
  * glides to its tempo) @param {any} eng @param {ExportJob} job */
@@ -310,6 +325,8 @@ function load(eng, job) {
   if (eng.call('setSong', JSON.stringify(song)) !== true) throw new Error('the engine would not take the song');
   if (job.pdc === false) eng.call('settings', { pdc: 0 });
   for (let i = 0; i < eng.rate; i += BLOCK) { eng.process(BLOCK); if (i % (BLOCK * 64) === 0) eng.status(); }
+  const left = eng.status().left;
+  if (left?.length) throw Error('Could not load ' + left.map((/** @type {any} */ x) => x.what || x.kind).join(', '));
 }
 
 /** Plays the job. io.progress(0..1), io.stopped() -> true to give up, io.rest() -> a promise: a moment for messages.

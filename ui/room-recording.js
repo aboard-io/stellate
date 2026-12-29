@@ -109,43 +109,72 @@ async function room(el, g) {
       wave(ink,c,G,0,w,0,h,v=>group.at+v*group.len/w,w,color);
     });
   }
+  const rowsByLane=[];
+  let groupId,swipe;
   function choices(k) {
-    lanes.replaceChildren();
+    // A take notification can arrive between down and up. The canvases
+    // belong to lane positions, not the immutable snapshot of their parts.
+    if(swipe) {draw();return;}
+    if(groupId!==k?.id) {
+      groupId=k?.id;
+      lanes.replaceChildren();
+      rowsByLane.length=0;
+      if(k) lanes.append(big(msg('recording-make-one-clip'),takes.one),
+        big(msg('recording-delete-the-takes'),()=>{takes.remove();g.paint();}));
+    }
     if(!k) return;
+    while(rowsByLane.length>k.lanes.length) rowsByLane.pop().row.remove();
     k.lanes.forEach((lane,i)=>{
-      const cv=h('canvas',{tabindex:0,'aria-label':lane.name});
-      const q=e=>clamp((e.clientX-cv.getBoundingClientRect().left)/cv.clientWidth,0,1)*k.len;
-      let start;
-      cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);start=q(e);};
-      cv.onpointerup=e=>{
-        if(start==null) return;
-        const last=q(e);
-        if(Math.abs(last-start)>.02) takes.choose(i,Math.min(start,last),Math.max(start,last));
-        else takes.choose(i);
-        start=null;g.paint();
-      };
-      cv.onpointercancel=()=>{start=null;};
-      cv.onkeydown=e=>{if(e.key==='Enter') {takes.choose(i);g.paint();}};
-      lanes.append(h('div',{},lamp(lane.name,P.solo===i,()=>takes.solo(i),LANES[lane.col||0]),cv));
+      const color=LANES[lane.col||0];
+      if(!rowsByLane[i]) {
+        const cv=h('canvas',{tabindex:0}), button=lamp(lane.name,false,()=>takes.solo(i),color);
+        const row=h('div',{},button,cv);
+        const q=e=>clamp((e.clientX-cv.getBoundingClientRect().left)/cv.clientWidth,0,1);
+        cv.onpointerdown=e=>{
+          if(swipe||!e.isPrimary) return;
+          cv.setPointerCapture(e.pointerId);
+          swipe={id:e.pointerId,start:q(e),len:comp().len,group:groupId,media:comp().lanes[i].media};
+        };
+        cv.onpointerup=e=>{
+          if(swipe?.id!==e.pointerId) return;
+          const {start,len,group,media}=swipe,last=q(e);
+          swipe=null;
+          if(comp()?.id===group && comp().lanes[i]?.media===media && comp().len===len) {
+            if(Math.abs(last-start)*len>.02) takes.choose(i,Math.min(start,last)*len,Math.max(start,last)*len);
+            else takes.choose(i);
+          }
+          g.paint();
+        };
+        cv.onpointercancel=e=>{if(swipe?.id===e.pointerId) {swipe=null;panel();}};
+        cv.onkeydown=e=>{if(e.key==='Enter') {takes.choose(i);g.paint();}};
+        lanes.insertBefore(row,lanes.children[i]);
+        rowsByLane.push({row,button,cv});
+      }
+      const {button,cv}=rowsByLane[i];
+      button.setAttribute('aria-pressed',String(P.solo===i));
+      button.style.setProperty('--l',color);
+      if(button.textContent!==lane.name) button.textContent=lane.name;
+      button.dataset.k='rec.'+lane.name;
+      cv.setAttribute('aria-label',lane.name);
     });
-    lanes.append(big(msg('recording-make-one-clip'),takes.one),big(msg('recording-delete-the-takes'),()=>{takes.remove();g.paint();}));
     requestAnimationFrame(draw);
   }
-  let shown;
+  let ioState;
   function panel() {
     if(gone || Plain.dragging) return;
     const clip=chosen(), k=comp();
-    const place=h('input',{class:'pl-in',type:'number',min:1,max:g.bars(),value:1+Math.floor(P.cur/16),
-      'aria-label':'Record at bar',onchange:e=>{P.cur=16*(clamp(Math.round(+e.target.value),1,g.bars())-1);panel();}});
-    controls.replaceChildren(recorder(),h('label',{},'Bar',place),
-      list(msg('recording-input'), ways(), P.input, input, msg('recording-input-what-is-recorded-a-microphone-or-what-is-plugged-i')), list(msg('recording-takes'), [[0, msg('recording-one')], [1, msg('recording-round-1-bar')], [2, msg('recording-round-2-bars')], [4, msg('recording-round-4-bars')], [8, msg('recording-round-8-bars')]], P.round, v => { P.round = v; draw(); }, msg('recording-input-go-round-some-bars-a-new-take-each-time')), list(msg('recording-count-in'), [[0, msg('recording-none')], [1, msg('recording-1-bar')], [2, msg('recording-2-bars')], [4, msg('recording-4-bars')]], P.count, v => { P.count = v; }));
+    const state=JSON.stringify([P.t,P.cur,!!rec,g.bars(),track()?.monitor,P.input,ways(),P.round,P.count]);
+    if(state!==ioState) {
+      ioState=state;
+      const place=h('input',{class:'pl-in',type:'number',min:1,max:g.bars(),value:1+Math.floor(P.cur/16),
+        'aria-label':'Record at bar',onchange:e=>{P.cur=16*(clamp(Math.round(+e.target.value),1,g.bars())-1);panel();}});
+      controls.replaceChildren(recorder(),h('label',{},'Bar',place),
+        list(msg('recording-input'), ways(), P.input, input, msg('recording-input-what-is-recorded-a-microphone-or-what-is-plugged-i')), list(msg('recording-takes'), [[0, msg('recording-one')], [1, msg('recording-round-1-bar')], [2, msg('recording-round-2-bars')], [4, msg('recording-round-4-bars')], [8, msg('recording-round-8-bars')]], P.round, v => { P.round = v; draw(); }, msg('recording-input-go-round-some-bars-a-new-take-each-time')), list(msg('recording-count-in'), [[0, msg('recording-none')], [1, msg('recording-1-bar')], [2, msg('recording-2-bars')], [4, msg('recording-4-bars')]], P.count, v => { P.count = v; }));
+    }
     choices(k);
     detail.hidden=!clip||!!clip.comp;
-    if(detail.hidden) {detail.replaceChildren();shown=null;}
-    else if(shown!==clip || !detail.querySelector('canvas')) {
-      shown=clip;
-      window.S88DawClips.editor(detail,g,P.t,true);
-    }
+    if(detail.hidden) detail.replaceChildren();
+    else window.S88DawClips.editor(detail,g,P.t,true);
   }
   const file = h('input', { type: 'file', accept: 'audio/*,.wav,.aif,.aiff,.flac', multiple: true, hidden: true, onchange: e => { files(e.target.files, P.cur); e.target.value = ''; } });
   function top() {
@@ -159,7 +188,7 @@ async function room(el, g) {
   }
   el.addEventListener('dragover',e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';});
   el.addEventListener('drop',e=>{e.preventDefault();e.stopPropagation();files(e.dataTransfer.files,P.cur);});
-  el.append(bar,none,detail,lanes,controls);
+  el.append(bar,none,controls,detail,lanes);
   const rowsHere=rows();
   P.t=rowsHere.includes(g.U.t)?g.U.t:rowsHere[0]??Math.min(g.U.t,song().tracks.length-1);
   if(isRow()) {

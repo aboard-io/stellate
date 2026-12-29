@@ -58,6 +58,7 @@ struct Engine::Singers {
     std::array<singer::TrackLine*, 2 * numTracks> line {};
     std::array<std::atomic<bool>, 2 * numTracks> held {};
     std::array<singer::Who, 2 * numTracks> voice {};
+    unsigned performance = 0;
     struct Level { float l = 0, r = 0; };
     std::array<Level, 2 * numTracks> level {};
     static singer::TrackLine* needed(const Song& s, size_t k) { const Track& t = s.tracks[k % numTracks]; return (k < numTracks ? t.line : t.men).get(); }
@@ -387,11 +388,11 @@ float Engine::singerPitch(int t, int note, const Op& o) const {
 }
 
 double Engine::clockOf(double pos) const {
-    if (warpOn) return std::floor(double(sampleClock) + double(warpFrame(pos)) + 0.501);
+    if (warpOn) return std::floor(double(sampleClock - performanceOrigin) + double(warpFrame(pos)) + 0.501);
     if (tempoSteps) { // (another tempo from a bar on, at once: bar by bar to the place)
         const Song& S = cur->song;
         const double bars = double(S.loop[1] - S.loop[0]);
-        double at = pos16, clock = double(sampleClock);
+        double at = pos16, clock = double(sampleClock - performanceOrigin);
         for (double bar = std::floor(pos16 / 16 + 1e-9);; ++bar) {
             const double beat = sr * 15 / S.bpmAt(S.loop[0] + int(std::fmod(bar, bars)));
             if (pos <= (bar + 1) * 16) return std::floor(clock + (pos - at) * beat + 0.501);
@@ -400,7 +401,7 @@ double Engine::clockOf(double pos) const {
         }
     }
     singer::Pace p;
-    p.clock = double(sampleClock); p.pos = pos16; p.unit = sr * 15;
+    p.clock = double(sampleClock - performanceOrigin); p.pos = pos16; p.unit = sr * 15;
     p.bpm = bpm; p.goal = bpmGoal;
     p.slope = bpmGoal > bpm ? bpmRate : bpmGoal < bpm ? -bpmRate : 0;
     if (p.slope == 0) p.goal = bpm;
@@ -413,6 +414,13 @@ struct Engine::SongClock : singer::Clock {
 };
 // Each block, before its notes: where the song is and which hands are muted
 void Engine::singersHeed() {
+    if (singers->performance != cur->performance) {
+        singers->performance = cur->performance;
+        singers->level = {};
+        for (auto*& line : singers->line) {
+            if (line) { line->reset(); line->clear(); line = nullptr; }
+        }
+    }
     uint32_t muted = 0;
     for (int t = 0; t < cur->song.nTracks; ++t) if (shared(t) && handMuted(t)) muted |= 1u << t;
     const SongClock clock(*this);
@@ -433,7 +441,7 @@ void Engine::singersHeed() {
             if (!heard || !line->busy()) { line->reset(); line = nullptr; }
         }
         singers->held[k].store(line != nullptr, std::memory_order_release);
-        if (line != nullptr && playing) line->heed(clock, double(sampleClock), muted); // (idle too: she may wake in this block)
+        if (line != nullptr && playing) line->heed(clock, double(sampleClock - performanceOrigin), muted); // (idle too: she may wake in this block)
     }
 }
 
@@ -681,7 +689,7 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
     for (int i = i0; i < i1; i += 256) {
         const int n = std::min(256, i1 - i);
         std::fill_n(x, n, 0.f); std::fill_n(y, n, 0.f);
-        line->add(*card, studio, m, x, y, n, sampleClock + uint64_t(i), cur->song.singers, sungIn);
+        line->add(*card, studio, m, x, y, n, sampleClock - performanceOrigin + uint64_t(i), cur->song.singers, sungIn);
         for (int j = 0; j < n; ++j) {
             if (tr.line) {
                 const auto& step = tr.line->steps[size_t(i + j)];
@@ -706,7 +714,7 @@ tabletop::VoiceCues Engine::singerCues(int t, int n) const {
     const Track& tr = cur->song.tracks[size_t(t)];
     if (singer::Line* line = lineOf(t)) {
         singer::Line::Cue tmp[tabletop::VoiceCues::MOST];
-        const int k = line->cues(sampleClock, n, cardFor(tr), tmp, tabletop::VoiceCues::MOST);
+        const int k = line->cues(sampleClock - performanceOrigin, n, cardFor(tr), tmp, tabletop::VoiceCues::MOST);
         if (k > 0) {
             for (int i = 0; i < k; ++i) out.span[i] = { tmp[i].sound, tmp[i].flags, tmp[i].t0, tmp[i].t1 };
             out.n = k; out.active = true;

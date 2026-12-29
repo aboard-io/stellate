@@ -35,7 +35,11 @@ void Master::prepare(double rate) {
         kHp.b0 = 1; kHp.b1 = -2; kHp.b2 = 1; kHp.a1 = 2 * (K * K - 1) / a0; kHp.a2 = (1 - K / Q + K * K) / a0;
     }
     hop = std::max(1, int(sr * 0.1));
-    monoHzNow = -1;
+    monoHzNow = widthNow = trim = -1;
+    monoW = busMake = 1;
+    rs = 0x2545F491u;
+    limWas = true;
+    wasPlaying = false;
     eq.prepare(sr);
     reset();
 }

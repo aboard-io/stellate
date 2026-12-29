@@ -65,6 +65,7 @@ struct Snapshot {
     // a song that replaces the one playing (Studio::replaceSong, COMPOSE's MIX IN and its UNDO): playing, it takes over
     // at the next bar, the arrangement's place kept (docs/STELLATE88.md 34); stopped, at once
     bool atBar = false;
+    unsigned performance = 0; // a new performance, including a reload of the same title
     unsigned loopSong = 0; // changes only on a new document, survives edits before adoption
     std::vector<LanePlace> hands; // the settings that a hand has just been at (Lanes.h: they are its own until the song stops)
     std::vector<TurnKey> turned; // the settings of a sound that a hand has just moved: the engine takes them there from where they are (Turning.h)
@@ -1221,7 +1222,7 @@ private:
     std::vector<float> pdcKeyBuf;  // 2 * maxBlock: a KEY (and a VOCODER's modulator) delayed for the slot that hears it
     int poison = -1; // (tests: testPoison)
     void healVoices(int t);
-    void healAll();
+    void healAll(bool opening = false);
     std::atomic<int> pdcTotal { 0 }; // the delay the PDC adds to the output now (samples)
     int pdcMost(const Song& S) const;  // the latest any path of it can be
     // ---- the parts made for the song (Part.h, Engine.cpp): every slot's visited with what the song has there
@@ -1266,6 +1267,7 @@ private:
     LiveEv liveQ[maxLive];
     int numLive = 0;
     uint64_t sampleClock = 0; // audio thread
+    uint64_t performanceOrigin = 0; // free-running oscillators start at document open, before PLAY
     std::atomic<uint64_t> publishedClock { 0 }; // last completed block for pool retirement
     uint32_t diceAt(int t, uint32_t count, uint32_t salt) const; // (Synth.cpp: a gesture's, by its place in the song)
     void freshTake(); // (Sequencer.cpp: a performance begins, here or in a host)

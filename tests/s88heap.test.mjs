@@ -1,5 +1,5 @@
 // The engine's memory: every shipped song opened and played in turn in one engine, its sounds given by the piece, as in a
-// page left open. Its heap stays under LIMIT and never grows, what a song made goes with it, and none goes without anything. Then a
+// page left open. Its heap can grow up to the phone ceiling, what a song made goes with it, and none goes without anything. Then a
 // song that needs more: the memory grows for it, once, between two blocks, and all of it is there. Then more than the most there may
 // be (src/stellate88/Heap.h): it is refused in words, and what plays goes on.
 // S88_ENGINE=a folder: the engine built there (S88_ENGINE_DIR of wasm/build.sh), else the page's own.
@@ -31,20 +31,25 @@ async function open(t, most) {
   return { m, call: (c, ...x) => P.run(read, () => raw(c, ...x)), feed: () => P.feed(read) };
 }
 
-test('every song in turn, and again, inside the limit', async t => {
-  const e = await open(t); if (!e) return;
+test('every song in turn, and again, within the phone heap', async t => {
+  const phone = 128;
+  const e = await open(t, phone); if (!e) return;
   const { m, call } = e;
   const used = () => m._s88_heap(1) / 1048576, top = () => m._s88_heap(0) / 1048576, was = {};
   for (const pass of [0, 1]) for (const f of names) {
     assert.equal(call('setSong', fs.readFileSync(path.join(ui, 'songs', f), 'utf8')), true, f + ' is refused'); call('transport', { mode: 'SONG' }); call('play');
+    const size = m.HEAPU8.length;
     for (let i = 0; i < 2 * 375; i++) m._s88_process(128);
+    assert.equal(m.HEAPU8.length, size, f+' grew during rendering');
     assert.deepEqual(JSON.parse(m.UTF8ToString(m._s88_status(0))).left || [], [], f + ' goes without something');
     call('stop');
-    assert.ok(top() <= LIMIT, `${f}: ${top().toFixed(1)} MB, over ${LIMIT}`);
+    assert.ok(top() <= phone, `${f}: ${top().toFixed(1)} MB, over ${phone}`);
     if (pass) assert.ok(used() < was[f] + 12, `${f} uses ${used().toFixed(1)} MB, and ${was[f].toFixed(1)} the first time`);
     else was[f] = used();
   }
-  assert.equal(m._s88_heap(3), LIMIT * 1048576, 'none of them needs more memory than there is');
+  const heap = m._s88_heap(3) / 1048576;
+  assert.ok(heap <= phone);
+  assert.equal(JSON.parse(m.UTF8ToString(m._s88_status(0))).grown || LIMIT, heap, 'growth is reported');
   // (12: recent sounds kept for an undo, 5 MB, and a line for each track that a singer has sung on)
   t.diagnostic(`${top().toFixed(1)} MB at most`);
 });
