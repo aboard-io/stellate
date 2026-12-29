@@ -12,14 +12,25 @@ export function meaning(p) { const s = p.sets[0], ends = [s.t[0], s.t[s.t.length
 /** the id of parameter P in plug-in WHICH, or null */
 export const idOf = (all, which, p) => { const is = meaning(p), e = Object.entries(all[which] || {}).find(([, x]) => x.is === is); return e ? { id: e[0], since: e[1].since } : null; };
 
+// Preview a new registry control in a local build with the same id it
+// will receive when recorded. The ledger check still requires an entry.
+export function proposed(all, which, p) {
+  const mine = all[which] || {};
+  const base = p.key.toLowerCase().replace(/[^a-z0-9]+/g,'-');
+  let id = base;
+  for (let n=2; mine[id]; ++n) id = base + '-' + n;
+  return { id, since: Math.max(0,...Object.values(mine).map(x=>x.since))+1 };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const all = table(), dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stellate-ids-'));
   try {
-    execFileSync(process.execPath, [path.join(HERE, 'bake.mjs'), dir], { env: { ...process.env, S88_NEW_IDS: '1' }, stdio: ['ignore', 'ignore', 'inherit'] });
+    execFileSync(process.execPath, [path.join(HERE, 'bake.mjs'), dir, ...process.argv.slice(2)], { env: { ...process.env, S88_NEW_IDS: '1' }, stdio: ['ignore', 'ignore', 'inherit'] });
     for (const which of fs.readdirSync(dir)) {
       const mine = all[which] || (all[which] = {}), next = Math.max(0, ...Object.values(mine).map(x => x.since)) + 1;
       for (const p of JSON.parse(fs.readFileSync(path.join(dir, which, 'plugin.json'), 'utf8')).params) {
         if (idOf(all, which, p)) continue; const word = p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''); let id = word; for (let n = 2; mine[id]; ++n) id = word + '-' + n;
+        if (p.slot != null) id = proposed(all,which,p).id;
         mine[id] = { is: meaning(p), since: next }; console.log(which, id, '=', mine[id].is);
       }
     }

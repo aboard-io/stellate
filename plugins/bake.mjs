@@ -5,7 +5,7 @@
 //                                          OUT/ID/settings.txt (every setting it has, and what each parameter covers: the test's)
 // A parameter: { id, since (plugins/param-ids.json), name, short, group, unit, min, max, curve, names?, sets }: plugins/ui/moves.js says what each is.
 import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
-import { idOf, meaning, table } from './param-ids.mjs';
+import { idOf, meaning, table, proposed } from './param-ids.mjs';
 import { RACKS, PATCH, LFO, LOGS, DRONE_FIRST, FIRST, ON, west as WEST, leaves, covers } from './settings.mjs';
 const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.dirname(HERE), UI = path.join(ROOT, 'ui');
 const [out, ...only] = process.argv.slice(2); if (!out) { console.error('node plugins/bake.mjs OUT [ID ...]'); process.exit(2); }
@@ -13,6 +13,10 @@ const catalog = JSON.parse(fs.readFileSync(path.join(HERE, 'catalog.json'), 'utf
 const H = createRequire(import.meta.url)('../tests/headless.js').boot(); await H.ready;
 const W = globalThis.window, M = W.S88, A = W.S88App, C = W.S88C, HS = W.S88Hosts, O = W.S88Ops, clone = x => JSON.parse(JSON.stringify(x));
 const patches = new Map(JSON.parse(fs.readFileSync(path.join(UI, 'presets/patches.json'), 'utf8')).map(x => [x.name, x.patch])), kits = new Map(JSON.parse(fs.readFileSync(path.join(UI, 'presets/kits.json'), 'utf8')).map(x => [x.name, x]));
+// Preserve the operators addressed by existing automation. The app now stores
+// these sounds as instrument controls, with a different set of parameters.
+// MIT, ui/presets/patches.json at 0f48fa405c140aa5173905d9ab3f17f79f0c0fa6.
+const models = JSON.parse(fs.readFileSync(path.join(HERE, 'model-patches.json'), 'utf8'));
 const at = (o, p) => p.reduce((q, k) => (q == null ? undefined : q[k]), o), nice = s => { s = String(s).replace(/_/g, ' ').trim(); return s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : s; };
 
 /** a song of one track, with nothing on the master but a limiter that catches what would clip */
@@ -20,7 +24,7 @@ function single(track, more = {}) {
   const s = M.initSong(1), tr = Object.assign(s.tracks[0], track); s.id = 'plugin'; s.name = 'PLUGIN'; delete s.host;
   tr.level = 80; tr.pan = 0; tr.color = 'RED'; tr.midiCh = 1; tr.cur = 0; delete tr.mute; delete tr.solo;
   tr.patterns = [Object.assign(clone(M.initSong(1).tracks[0].patterns[0]), { notes: [] })]; tr.inserts = (tr.inserts || []).filter(x => x && x.type !== 'OFF');
-  Object.assign(s.mix, { comp: 0, glue: 0, tape: 0, monoBass: 0, limiter: 1, ceiling: -0.3, dither: 0 }); s.fx = s.fx.map(f => Object.assign(f, { type: 'OFF', ret: 0 }));
+  Object.assign(s.mix, { comp: 0, glue: 0, tape: 0, monoBass: 0, limiter: 1, ceiling: -0.3, dither: 0 }); if (s.fx) s.fx = s.fx.map(f => Object.assign(f, { type: 'OFF', ret: 0 }));
   return Object.assign(s, more);
 }
 const V = createRequire(import.meta.url)('./ui/moves.js'), words = W.S88Settings.nice, SCHEMA = W.S88Schema, first = 'Main';
@@ -39,6 +43,101 @@ const order = params => { for (const p of params) if (!p.group) p.group = first;
 const bank = (params, songs) => order(params) && songs.map(({ name, song, doc, map }) => { fill(song, params); return { name, line: { song, ...(doc ? { doc } : {}), ...(map ? { map } : {}), p: params.map(q => { const x = V.stands(q, song, ((map && map[q.key]) || q.sets)[0]); return x < 0 ? V.norm(q, q.sets[0].or ?? q.min) : Math.round(x * 1e6) / 1e6; }) } }; });
 
 const KINDS = {
+  track() {
+    const params = M.TRACK_PARAMS.filter(p => p.at[0] === 'patch' || p.id === 'decay')
+      .map(({ id, name, min, max, at, def }) => ({ key:id, name:nice(name), min, max,
+        sets:[{ path:['tracks',0,...at], t:[min,max], or:def }] }));
+    // The state map supplies the model's limits. The same public control
+    // always has the same address, even on models with a different range.
+    for (const key of [...new Set(Object.values(M.INSTRUMENTS).flatMap(x=>Object.keys(x.limits || {})))].sort())
+      params.push({key:'model:'+key,name:'Model '+key,min:0,max:100,unit:'%',
+        sets:[{path:['tracks',0,'patch','instrument','controls',key],t:[0,100]}]});
+    const initial = single({patch:M.patch(clone(patches.get('Grand piano, model')))});
+    return { params, all:params.map(p=>p.key), presets:bank(params,[{name:'Grand piano',song:initial},{name:'Upright piano',song:single({patch:M.patch(clone(patches.get('Upright piano, model')))})}]) };
+  },
+  effect(e) {
+    // Use the same preset expander as the board, including the Loop palettes
+    // and the additional Library folder. No user presets enter the bundle.
+    const require = createRequire(import.meta.url);
+    require('../ui/kit/fx-face.js');
+    require('../ui/kit/fx-labs.js');
+    const type = e.insert, x = M.insert({ type }), sheet = W.S88FxFace.sheetOf(x, M.initSong(1));
+    const defs = W.S88D.insertParams(x), path = ['tracks', 0, 'inserts', 0];
+    const loop = type === 'LOOPLAB', used = new Set(['Mix','On']);
+    const params = defs.map((d,k) => {
+      const q = sheet.params[k], min = d.min ?? 0, max = d.max ?? 100;
+      const group = loop ? 'Deck ' + 'ABCD'[Math.floor(k/12)] : q.out ? first : q.group || first;
+      let name = loop ? group + ' ' + q.label.replace(/^.[ ]· /, '') : q.label;
+      if (/^Part /.test(group) && name !== group) name = name==='Part' ? group : group + ' ' + name.replace(/ \d+$/, '');
+      const n = d.id.match(/\d+$/)?.[0];
+      if (n && !loop && !/\d/.test(name)) name += ' ' + n;
+      if (used.has(name)) name = group + ' ' + name;
+      if (used.has(name)) name += ' ' + d.id;
+      used.add(name);
+      const scaled = ['linear','exp'].includes(q.scale) && q.high > q.low && !loop;
+      const marks = q.scale==='switch' ? {0:'Off',100:'On'} : q.marks;
+      return { name, group, key:'control.' + d.id, slot:k, ...(marks ? {marks} : {}),
+        min:scaled?q.low:min, max:scaled?q.high:max, unit:scaled?q.unit:loop?q.unit:q.list?'':'%',
+        ...(scaled && q.scale==='exp' && q.low>0 ? {curve:'log'} : {}),
+        ...(q.list ? {names:q.list} : {}), sets:[{path:[...path,'p',k],t:[min,max]}] };
+    });
+    // Matrix codes are sparse. In the second bank 1.25 and 1 address
+    // different controls. Never pass arbitrary fractions to the face.
+    if (!loop) {
+      const {matrix,fields,kind} = sheet.lab;
+      const targets = new Map([[99,'Mix']]);
+      for (const q of params) {
+        const k = q.slot;
+        if (k && fields[k][3]) continue;
+        if (k < matrix) targets.set(k < 64 ? k : k-64+.25,q.name);
+        else if (k < matrix+96) {
+          if ((k-matrix)%3===2) targets.set(64+(k-matrix-2)/3,q.name);
+        } else if (kind==='delay' && k>=matrix+98) targets.set(k-98-64+.25,q.name);
+        else if (!['pitch','beat','delay'].includes(kind) && k>=matrix+97) targets.set(k-97,q.name);
+      }
+      const source = ['Off','Wave 1','Wave 2','Wave 3','Wave 4','Envelope 1','Envelope 2','Follower'];
+      const sources = new Map([[0,'Off']]);
+      for (let via=0;via<8;++via) for (let from=1;from<8;++from)
+        sources.set(from+8*via,source[from]+(via?' via '+source[via]:''));
+      for (let r=matrix;r<matrix+96;r+=3) for (const [j,list] of [sources,targets].entries()) {
+        const q=params[r+j], codes=[...list.keys()].sort((a,b)=>a-b);
+        q.names=codes.map(code=>list.get(code));
+        q.min=0; q.max=codes.length-1;
+        q.sets[0].t=codes;
+      }
+    }
+    for (const key of ['mix','on']) {
+      const max = key==='mix'?100:1;
+      params.push({name:nice(key),key,min:0,max,unit:max===1?'':'%',...(max===1?{names:ON}:{}),sets:[{path:[...path,key],t:[0,max]}]});
+    }
+    // The face packs three independent settings into each wave clock.
+    // Expose those settings separately, leaving the track-owner bits alone.
+    if (!loop) for (let wave=0;wave<4;++wave) {
+      for (const [field,shift] of [['Clock',0],['Turns',6],['Beats',10]]) {
+        const key = 'wave'+(wave+1)+'.'+field.toLowerCase(), max = shift ? 15 : 4;
+        params.push({name:'Wave '+(wave+1)+' '+field.toLowerCase(),group:'Timing',key,wave,shift,
+          unit:'', min:shift?1:0, max:shift?16:4, ...(shift ? {steps:16} :
+            {names:['Free','Division','Follow','Multiply','Restart']}),
+          sets:[{path:['timing',key],t:[0,max]}]});
+      }
+    }
+    const before = W.S88L;
+    W.S88L = {presets:{inserts:require('../ui/presets/inserts.json')}};
+    const sounds = W.S88Labs.library({sheet,x:()=>x,full:()=>x.p.slice()}).filter(p=>p.p);
+    W.S88L = before;
+    const names = new Set();
+    const songs = sounds.map(p => {
+      let name = p.label.replace(/leveller/g,'leveler');
+      if (names.has(name)) name += ' (library)';
+      names.add(name);
+      const insert = {...x, p:p.p, mix:p.mix??x.mix, on:p.on??1, rows:p.rows||[], labClock:p.labClock||[0,0,0,0], gain:p.gain||0, ir:p.ir||''};
+      const timing = Object.fromEntries(params.filter(q=>q.wave!=null).map(q=>
+        [q.key,(insert.labClock[q.wave]>>q.shift)&(q.shift?15:7)]));
+      return { name, song:{bpm:120,key:0,scale:'MAJOR',timing,tracks:[{mode:4,inserts:[insert]}]} };
+    });
+    return {params, sheet, all:params.map(p=>p.key), presets:bank(params,songs), keyed:!!W.S88D.insertDef(type).keyed};
+  },
+
   west(e) {
     const D = W.S88WestDistributorDsp || (createRequire(import.meta.url)('../ui/west-distributor-dsp.js'), globalThis.S88WestDistributorDsp || W.S88WestDistributorDsp);
     const list = Object.values(D.PRESETS), P = [['Master', ['master']], ['Spring', ['spring']], ...[0, 1, 2, 3].map(c => ['Channel ' + (c + 1) + ' level', ['distLevel', c]]), ...[0, 1, 2, 3].map(c => ['Dial ' + (c + 1) + ' rate', ['rates', c]]), ['Fold', ['mixer', 0, 1]], ['FM', ['mixer', 0, 2]]];
@@ -48,7 +147,8 @@ const KINDS = {
   },
   drone(e) {
     const D = W.S88DroneVoices, T = W.S88DroneTunings, box = ['tracks', 0, 'inserts', 0, 'drone'], logs = LOGS(D), DIVS = M.LFO_DIVS.map(x => words(x).replace('Dot', 'dot'));
-    const whole = D.state({ inserts: Array.from({ length: D.INSERTS }, (_, i) => ({ id: i + 1, type: 'DRIVE' })) }), first12 = new Map(DRONE_FIRST);
+    // Probe four continuous insert controls. Presets keep their own insert types.
+    const whole = D.state({ inserts: Array.from({ length: D.INSERTS }, (_, i) => ({ id: i + 1, type: 'USER' })) }), first12 = new Map(DRONE_FIRST);
     /** the place a control sets, found by setting it */
     const place = id => { const a = clone(whole), b = clone(whole), ca = D.control(a, id), cb = D.control(b, id); if (!ca) return null; ca.set(ca.lo); cb.set(cb.hi); let to = null; const walk = (x, y, p) => { if (typeof y !== 'object' || !y) { if (x !== y) to = p; return; } for (const k of Object.keys(y)) walk(x[k], y[k], [...p, Array.isArray(y) ? (p.length === 1 && p[0] === 'inserts' ? { id: y[k].id } : +k) : k]); }; walk(a, b, []); return { c: ca, to }; };
     const insert = k => { const most = Object.fromEntries(M.INSERT_TYPES.filter(t => t.params[k] && t.params[k].list).map(t => [t.name, t.params[k].list.length - 1])); return i => ({ of: ['inserts', { id: i }, 'type'], most }); };
@@ -73,12 +173,14 @@ const KINDS = {
       pick('Orbit', 'Orbit for', ['orbit', 'for'], ['Headphones', 'Speakers'], ['PHONES', 'SPEAKERS']), turn('orbit.doppler', 'Orbit'), ...['rate', 'soft', 'swing'].map(k => turn('pulse.' + k, 'Pulse')), pick('Pulse', 'Pulse in time', ['pulse', 'div'], DIVS.slice(0, D.DELAY_DIVS + 1)),
       ...n(D.LFOS, i => { const g = 'LFO ' + i, l = ['lfos', i - 1]; return [turn(`lfo${i}.rate`, g), turn(`lfo${i}.depth`, g), pick(g, g + ' shape', [...l, 'shape'], M.LFO_SHAPES.map(words)), pick(g, g + ' in time', [...l, 'div'], DIVS), ...['phase', 'x', 'y', 'z'].map(k => turn(`lfo${i}.${k}`, g))]; }),
       ...n(D.INSERTS, i => { const g = 'Effect ' + i; return [pick(g, g + ' on', ['inserts', { id: i }, 'on'], ON), turn(`i${i}.mix`, g), ...n(7, k => [k > 4 ? { name: `${g} setting ${k}`, group: g, unit: '%', min: 0, max: 100, sets: [{ path: box, sub: ['inserts', { id: i }, 'p', k - 1], t: [0, 100], by: insert(k - 1)(i) }] } : turn(`i${i}.p${k}`, g)])]; })];
+    // Keep the previous order for hosts that remember a knob by index.
+    params.push(turn('pulse.follower', 'Pulse'), turn('pulse.bar', 'Pulse'));
     const all = leaves({ ...whole, inserts: Object.fromEntries(whole.inserts.map(x => [x.id, { ...x, p: Array(7).fill(0) }])) });
     return { params, all, presets: bank(params, e.drones.map(id => { const s = D.preset(id), song = D.song(s), p = D.PRESETS.find(x => x.id === id); song.id = 'plugin'; return { name: nice(p.name), song, doc: s }; })), root: D.root(D.preset(e.drones[0])) };
   },
   model(e) {
     const songs = e.presets.map(q => {
-      const patch = clone(patches.get(q.from) || (() => { throw new Error('No sound called ' + q.from); })()), full = M.patch(patch), { env, ...op } = q.op; Object.assign(full.ops[0], op); Object.assign(full.ops[0].env, env || {});
+      const patch = clone(models[q.from] || patches.get(q.from) || (() => { throw new Error('No sound called ' + q.from); })()), full = M.patch(patch), { env, ...op } = q.op; Object.assign(full.ops[0], op); Object.assign(full.ops[0].env, env || {});
       full.name = q.name; full.filter = 1; full.cut = 127; full.res = 0; Object.assign(full, q.patch); return { name: q.name, song: single({ name: q.name.toUpperCase().slice(0, 14), mode: e.mono && !q.poly ? 1 : 0, patch: full }) };
     });
     // each number of the instrument has a name for what is played: one parameter for them all, called by each
@@ -136,41 +238,6 @@ const KINDS = {
       return { name: p.pad < 0 ? 'Accent' : nice(p.name), group: p.pad < 0 || p.label === 'LEVEL' ? 'Main' : nice(p.key.split('.')[0]), key: p.key, unit: '', min: 0, max: 10, sets: [...sets.values()].filter(s => new Set(s.t).size > 1) }; });
     return { params, all: DM.params(base.tracks[0]).map(p => p.key), presets: bank(params, songs) };
   },
-  effect(e) {
-    if (e.face) {
-      const sheet = W.S88Effect.sheet(W.S88Micro.NATIVE_FACES[e.face]);
-      const presets = [{ name: 'Flat', values: {} }, ...sheet.presets];
-      const ins = ['tracks', 0, 'inserts', 0];
-      const songs = presets.map(({ name, values }) => {
-        const p = sheet.params.map(q => values[q.k] ?? q.def);
-        const song = single({ name: e.face, inserts: [M.insert({ type: e.face, p, on: 1 })] });
-        Object.assign(song.mix, { limiter: 0, consoleOn: 0 });
-        song.tracks[0].level = 90.5;
-        return { name, song };
-      });
-      const params = sheet.params.map(q => ({
-        key: q.id, name: q.label, group: q.group || 'Band 1',
-        unit: q.unit, min: q.low, max: q.high,
-        ...(q.scale === 'exp' && { curve: 'log' }),
-        ...(q.marks && { names: Object.values(q.marks) }),
-        sets: [{ path: [...ins, 'p', q.k], t: [0, 100] }]
-      }));
-      params.push({ name: 'Mix', unit: '%', min: 0, max: 100,
-        sets: [{ path: [...ins, 'mix'], t: [0, 100] }] },
-        { name: 'On', unit: '', min: 0, max: 1, names: ['Off', 'On'],
-          sets: [{ path: [...ins, 'on'], t: [0, 1] }] });
-      const all = [...sheet.params.map(q => q.id), ins.concat('mix').join('.'), ins.concat('on').join('.')];
-      return { params, sheet, all, presets: bank(params, songs) };
-    }
-    const songs = e.presets.map(q => ({ name: q.name, song: single({ name: e.name.toUpperCase().slice(0, 14), inserts: q.chain.map((x, i) => ({ type: e.effect[i], p: x.p, steps: 65535, mix: x.mix, on: 1, ...(x.mode == null ? {} : { mode: x.mode }) })) }) }));
-    for (const s of songs) { s.song.mix.limiter = 0; s.song.mix.consoleOn = 0; s.song.tracks[0].level = 90.5; }
-    const params = e.effect.flatMap((type, k) => { const d = M.INSERT_TYPES.find(x => x.name === type), ins = ['tracks', 0, 'inserts', k], lead = k ? nice(type === 'VHS' ? 'Video' : type) + ' ' : '', word = s => (lead ? lead + String(s).toLowerCase() : nice(s));
-      return [...(d.modes ? [{ name: word('Mode'), unit: '', min: 0, max: d.modes.length - 1, names: d.modes.map(x => (/^[IV+]+$/.test(x) ? x : nice(x).replace(/ (i+)$/i, m => m.toUpperCase()))), sets: [{ path: [...ins, 'mode'], t: [0, d.modes.length - 1] }] }] : []),
-        ...d.params.map((p, i) => ({ name: word(p.label), unit: p.list ? '' : '%', min: p.min, max: p.max, ...(p.list ? { names: p.list.map(nice) } : {}), sets: [{ path: [...ins, 'p', i], t: [p.min, p.max] }] })), { name: word('Mix'), unit: '%', min: 0, max: 100, sets: [{ path: [...ins, 'mix'], t: [0, 100] }] }]; });
-    params.push({ name: 'Output', unit: '%', min: 0, max: 100, sets: [{ path: ['tracks', 0, 'level'], t: [0, 90.5] }] });
-    if (e.effect.length > 1) e.effect.forEach((type, k) => params.push({ name: (type === 'VHS' ? 'Video' : nice(type)) + ' on', unit: '', min: 0, max: 1, names: ON, sets: [{ path: ['tracks', 0, 'inserts', k, 'on'], t: [0, 1], or: 1 }] }));
-    return { params, all: [...e.effect.flatMap((type, k) => { const d = M.INSERT_TYPES.find(x => x.name === type), i = 'tracks.0.inserts.' + k; return [i + '.type', i + '.steps', i + '.on', i + '.mix', ...(d.modes ? [i + '.mode'] : []), ...d.params.map((_, n) => `${i}.p.${n}`)]; }), 'tracks.0.level'], presets: bank(params, songs) };
-  },
 };
 const NAMES = { ENV2_RELEA: 'Release', ENV1_DECAY: 'Filter decay', LFO1_RATE: 'Slow rate', ENV_CUT: 'Contour', FM1_SH: 'Random pitch', VCF_ENV: 'Filter contour', VCF_SINE: 'Filter wobble', VOL1: 'Oscillator 1', VOL2: 'Oscillator 2', VOL3: 'Oscillator 3', FREQ1: 'Oscillator 1', FREQ2: 'Oscillator 2', FREQ3: 'Oscillator 3', FREQ_A: 'Frequency A', WIDTH_A: 'Width A', MIX_B: 'Oscillator B', ENV_AMOUNT: 'Contour', POLY_ENV: 'Envelope to pitch', POLY_B: 'B to pitch', LFO: 'Slow rate', FM: 'FM', ENV: 'Contour', WIDE: 'Width' };
 
@@ -179,8 +246,8 @@ for (const e of catalog.plugins) {
   if (only.length && !only.includes(e.id)) continue; const b = await KINDS[e.kind](e), dir = path.join(out, e.id); fs.mkdirSync(dir, { recursive: true });
   const names = new Set(); for (const p of b.params) { if (names.has(p.name)) throw new Error(e.id + ': two knobs called ' + p.name); names.add(p.name); } const { presets: _p, racks: _r, rackPrefix: _x, kits: _k, drones: _d, assign: _a, names: _n, without: _o, ...about } = e;
   for (const p of b.params) delete p.field; shorts(b.params);
-  if (!process.env.S88_NEW_IDS) b.params = b.params.map(p => { const known = idOf(IDS, e.id, p); if (!known) throw new Error(`${e.id}: ${p.name} has no id (${meaning(p)}). node plugins/param-ids.mjs gives it one`); return { ...known, ...p }; });
-  const meta = JSON.stringify({ ...about, version: catalog.version, ...(b.sheet && { sheet: b.sheet }), ...(b.root == null ? {} : { root: b.root }), ...(b.ids ? { ids: b.ids } : {}), params: b.params, presets: b.presets.map(p => p.name) }), lines = b.presets.map(p => JSON.stringify(p.line)).join('\n') + '\n';
+  if (!process.env.S88_NEW_IDS) b.params = b.params.map(p => { const known = idOf(IDS, e.id, p) || (e.kind==='effect' && proposed(IDS,e.id,p)); if (!known) throw new Error(`${e.id}: ${p.name} has no id (${meaning(p)}). node plugins/param-ids.mjs gives it one`); return { ...known, ...p }; });
+  const meta = JSON.stringify({ ...about, version: catalog.version, ...(b.sheet && { sheet: b.sheet, keyed:b.keyed }), ...(b.root == null ? {} : { root: b.root }), ...(b.ids ? { ids: b.ids } : {}), params: b.params, presets: b.presets.map(p => p.name) }), lines = b.presets.map(p => JSON.stringify(p.line)).join('\n') + '\n';
   const tell = JSON.stringify({ kind: e.kind, all: b.all, covers: Object.fromEntries(b.params.map(p => [p.name, covers(p)])), reads: b.params.map(p => [0, .25, .5, .8, 1].map(x => V.text(p, x))) }); // (for tests/plugin-settings.test.mjs and plugins/settings-check.cpp: not built in)
   for (const [f, t] of [['plugin.json', meta], ['bank.txt', lines], ['settings.txt', tell]]) { const to = path.join(dir, f); if (!fs.existsSync(to) || fs.readFileSync(to, 'utf8') !== t) fs.writeFileSync(to, t); }
   console.log(e.id.padEnd(18), String(b.params.length).padStart(3), 'knobs', String(b.presets.length).padStart(3), 'presets', String(Math.round(lines.length / 1024)).padStart(5), 'KB');

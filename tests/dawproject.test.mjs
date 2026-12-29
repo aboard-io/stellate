@@ -186,7 +186,7 @@ const ringing = { name: 'RINGS', bpm: 100, tempo: [{ bar: 0, bpm: 100, to: 'LINE
     const song = four(tempo, swell), a = byFile(file(song)), b = byRule(song), off = Math.max(...a.map((x, i) => Math.abs(x - b[i])));
     assert.ok(off < 5e-4, what + ': each beat is where the engine has it, ' + (off * 1000).toFixed(2) + ' ms off');
   }
-  const fast = S88DawProject.toXml(four([{ bar: 0, bpm: 300, to: 'HOLD' }], 50)).projectXml, top = Math.max(...file(four([{ bar: 0, bpm: 300, to: 'HOLD' }], 50)).map(x => x.bpm)); assert.ok(top > 500 && +/<TempoAutomation[^>]* max="(\d+)"/.exec(fast)[1] >= top, 'the file says how fast it goes');
+  const fast = S88DawProject.toXml(four([{ bar: 0, bpm: 300, to: 'HOLD' }], 50)).projectXml, top = Math.max(...file(four([{ bar: 0, bpm: 300, to: 'HOLD' }], 50)).map(x => x.bpm)); assert.ok(top > 500 && +/<Tempo [^>]* max="(\d+)"/.exec(fast)[1] >= top, 'the file says how fast it goes');
   // back in a song, whose room is 256 points: the whole song has its tempo, and a beat is where it was
   const long = { ...early, tempo: [{ bar: 0, bpm: 90, to: 'LATE' }, { bar: 30, bpm: 150, to: 'HOLD' }], swell: 10, sections: [{ scene: 's1', bars: 40 }] }, came = (await S88DawProject.importProject((await S88DawProject.exportProject(long)).bytes)).song, secs = l => l.reduce((t, p, i) => t + ((l[i + 1] || { bar: 40 }).bar - p.bar) * 240 / p.bpm, 0);
   const sent = file(long).map(x => ({ bar: x.at / 4, bpm: Math.min(300, x.bpm) }));

@@ -20,6 +20,8 @@
   },
   "include": [
     "tools/types/*.d.ts",
+    "plugins/export-*.mjs",
+    "plugins/ui/track.js",
     "tools/**/*.js",
     "tools/**/*.mjs",
     "tools/**/*.ts",

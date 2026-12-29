@@ -1,6 +1,6 @@
 // What the settings of the plug-ins are called, and which there are. The settings themselves come from the app's own descriptions: a
 // rack's or a drum machine's panel (S88Hosts.panelParams, S88DrumMachines.params), the song's schema (S88Schema, S88Settings), the Drone
-// Lab's controls (S88DroneVoices.control) and an effect's list (M.INSERT_TYPES). plugins/bake.mjs makes a host's parameter of each. Here are
+// Lab's controls (S88DroneVoices.control). plugins/bake.mjs makes a host's parameter of each. Here are
 // the words a description leaves to its picture (which module a knob is in, what a switch's places are called), what EVERY plug-in has, by
 // its place, and LEFT: what is not published, and why. tests/plugin-settings.test.mjs holds one against the other.
 const ON = ['Off', 'On'], n = (count, f) => Array.from({ length: count }, (_, i) => f(i + 1)).flat();
@@ -103,15 +103,13 @@ export const LEFT = [
   ['drone', /^(preset|stops\.|travel|secs|weight)/, 'where the drone travels to, and how slowly it changes: a movement of its own that would fight a host\'s'],
   ['drone', /^(ties|wires|routes|arrange)\b/, 'the lines of the circle, the way through the effects and what each LFO moves: a patch, kept in the state'],
   ['drone', /^inserts\.\d+\.(type|gear|id|mode)$/, 'which effect is in a place: a patch, kept in the state'],
+  ['drone', /^lfos\.\d+\.(wheel|over|under)$/, 'a wheel connection and its gear ratio replace the LFO clock together and stay with the patch'],
   ['drone', /^lfos\.\d+\.table$/, 'which drawing an LFO follows: a drawn curve, kept in the state'],
   ['model', /^(name|algo|ops\.0\.type|ops\.0\.wave|ops\.[1-3]\.|mod\.\d+\.(src|dst|via)|paths|material|n9|drv|chip|speech|rack|strip)/, 'what the instrument is and how it is joined: the preset\'s, kept in the state'],
   ['model', /^(level|gain|ops\.0\.level)$/, 'the presets\' loudness made alike: Level is the setting'],
   ['model', /^(note|choke|accent)$/, 'for a drum pad or a written accent: a host\'s notes have neither'],
   ['model', /^lfo\.\d\.(steps|table|pos|posY|posZ|sync)/, 'a drawn curve, kept in the state'],
   ['stellate-winds', /^mode$/, 'a wind blows one note at a time (plugins/catalog.json: without)'],
-  ['effect', /\.steps$/, 'a pattern of sixteen steps, kept in the state'],
-  ['effect', /\.type$/, 'which effect it is: the plug-in itself'],
-  ...['bucket', 'spring-tank', 'grains'].map(id => /** @type {[string, RegExp, string]} */ ([id, /\.on$/, 'one effect, and the host\'s own bypass does it'])),
   ['drums', /^TIME\./, 'the machine\'s own clock: a host plays the notes'],
   ['hundred', /^(165random\.rangeby\.amt|112touch\.base\.v)$/, 'no cord comes from them in any preset, so they move nothing'],
 ];

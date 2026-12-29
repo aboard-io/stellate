@@ -719,7 +719,7 @@ See also: [`song.put`](cmd-song.md#song-put), [`song.bpm`](cmd-song.md#song-bpm)
 ## song.export
 
 ```text
-song.export [mix=TRUE] [stems=TRUE] [stemsThroughMaster=TRUE] [broadcast=TRUE] [als=TRUE] [abl=TRUE] [dawproject=TRUE] [midi=TEXT] [musicxml=TEXT] [mxl=TRUE] [split=TRUE] [disk=TRUE] [project=TRUE] [score=TRUE] [format=TEXT] [rate=WHOLE] [range=TEXT] [from=WHOLE] [to=WHOLE] [tail=NUMBER]
+song.export [mix=TRUE] [stems=TRUE] [stemsThroughMaster=TRUE] [broadcast=TRUE] [als=TRUE] [abl=TRUE] [dawproject=TRUE] [devices=TEXT] [pluginFormat=TEXT] [midi=TEXT] [musicxml=TEXT] [mxl=TRUE] [split=TRUE] [disk=TRUE] [project=TRUE] [score=TRUE] [format=TEXT] [rate=WHOLE] [range=TEXT] [from=WHOLE] [to=WHOLE] [tail=NUMBER]
 ```
 
 Makes files of the song: the mix, a file for each track, the notes as MIDI or MusicXML, a floppy picture, a drawn score or a project file.
@@ -732,9 +732,11 @@ Table: Arguments of song.export
 | `stems` | true or false | No |  |  | Make a file of each track. |
 | `stemsThroughMaster` | true or false | No |  |  | With `stems`, send each track through the effects of the master by itself. The files then sound finished, but together they are not exactly the mix. |
 | `broadcast` | true or false | No |  |  | Write Broadcast WAV files, with the name and the date in them. |
-| `als` | true or false | No |  |  | Make a .als set. Tracks of recordings are left out. |
-| `abl` | true or false | No |  |  | Make a .abl set. |
-| `dawproject` | true or false | No |  |  | Make a DAWproject, an open format that other programs read. The page opens one as well. |
+| `als` | true or false | No |  |  | Make an .als set. Extract the ZIP before opening a set with audio or a report. |
+| `abl` | true or false | No |  |  | Make a portable .abl set. |
+| `dawproject` | true or false | No |  |  | Make a .dawproject file. The page can open it again. |
+| `devices` | string | No |  |  | Use `plugins` (default), `native` for the other program’s own devices or `audio` for rendered tracks. Install the matching Stellate plug-ins in the other program to play a set with plug-ins. |
+| `pluginFormat` | string | No |  |  | Use `vst3` (default) or `au` for either desktop format. A .dawproject file can also use `clap`. |
 | `midi` | string | No | played, written |  | `"played"` writes the MIDI as it is heard. `"written"` writes it as the patterns hold it. |
 | `musicxml` | string | No | played, written |  | Write the notes as MusicXML, which notation programs open. `"played"` or `"written"`, as for `midi`. |
 | `mxl` | true or false | No |  |  | Compress the MusicXML file. |

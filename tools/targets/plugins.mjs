@@ -1,9 +1,7 @@
-// The Mac plug-ins (docs/TARGETS.md): built, checked as a host uses them, and packed. It installs nothing.
-// JOBS=6 is how many files are compiled at once. JUCE_DIR=... uses a copy of JUCE that is there already, instead of fetching it.
-// S88_PLUGINS=bucket,walnut builds only those.
+// Mac release build. JUCE_DIR supplies only the comparison host and test fixtures.
+// S88_PLUGINS=silverfish,walnut selects a subset of the catalog.
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { pack } from '../package_mac_vsts.mjs';
 import { signer } from '../mac-sign.mjs';
@@ -11,13 +9,30 @@ import { signer } from '../mac-sign.mjs';
 /** @param {{ root: string, out: string }} o */
 export async function build({ root, out }) {
   if (process.platform !== 'darwin') throw new Error('The Mac plug-ins are built on a Mac');
-  const sig = signer(); // (first, so that a certificate that is missing is known before the build and not after it)
-  const dir = path.join(root, 'build/vst'), only = process.env.S88_PLUGINS || '', jobs = process.env.JOBS || String(Math.max(1, os.cpus().length - 2)), go = (/** @type {string} */ c, /** @type {string[]} */ a) => execFileSync(c, a, { stdio: 'inherit' });
-  const list = JSON.parse(fs.readFileSync(path.join(root, 'plugins/catalog.json'), 'utf8')).plugins.filter((/** @type {any} */ p) => !only || only.split(',').includes(p.id)); if (!list.length) throw new Error('No plug-in called ' + only);
-  go('cmake', ['-S', root, '-B', dir, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release', '-DS88_MAC_VSTS=ON', '-DS88_LTO=OFF', '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64', '-DCMAKE_OSX_DEPLOYMENT_TARGET=11.0', ...(process.env.JUCE_DIR ? ['-DFETCHCONTENT_SOURCE_DIR_JUCE=' + path.resolve(process.env.JUCE_DIR)] : [])]);
-  go('cmake', ['--build', dir, '-j', jobs, '--target', ...(only ? [...list.map((/** @type {any} */ p) => p.target + '_All'), 'PluginCheck', 'SettingsCheck', 'shell_checks'] : ['plugins'])]);
-  for (const t of ['WestDistributor', 'Bucket', 'DroneLab', 'StellateBrass']) go(path.join(dir, `ShellCheck${t}_artefacts/Release/ShellCheck${t}`), []); // (the shell by itself, for what no host may ask of a built plug-in)
-  go(path.join(dir, 'SettingsCheck_artefacts/Release/SettingsCheck'), [path.join(dir, 'plugin_data'), ...(only ? list.map((/** @type {any} */ p) => p.id) : [])]); // (every setting of each: moved, read, automated, saved and opened)
-  go(path.join(dir, 'PluginCheck_artefacts/Release/PluginCheck'), list.flatMap((/** @type {any} */ p) => ['VST3/' + p.name + '.vst3', 'AU/' + p.name + '.component'].map(f => path.join(dir, `${p.target}_artefacts/Release`, f))));
+  const dir = path.join(root, 'build/clap'), only = process.env.S88_PLUGINS || '';
+  const jobs = String(Math.max(1, Math.min(4, Number(process.env.JOBS) || 4)));
+  const go = (/** @type {string} */ c, /** @type {string[]} */ a) =>
+    execFileSync(c, a, { stdio: 'inherit', env: { ...process.env, CMAKE_BUILD_PARALLEL_LEVEL: jobs } });
+  const catalog = JSON.parse(fs.readFileSync(path.join(root, 'plugins/catalog.json'), 'utf8'));
+  const list = catalog.plugins.filter((/** @type {any} */ p) => !only || only.split(',').includes(p.id));
+  if (!list.length || (only && list.length !== new Set(only.split(',')).size))
+    throw new Error('Unknown plug-in in ' + only);
+  if (!process.env.JUCE_DIR) throw new Error('Set JUCE_DIR to the local source for the comparison tests');
+  const sig = signer();
+  go('cmake', ['-S', root, '-B', dir, '-G', 'Ninja', '-DCMAKE_BUILD_TYPE=Release',
+    '-DS88_MAC_VSTS=ON', '-DS88_PLUGINS=OFF', '-DS88_NATIVE_PLUGINS=ON', '-DS88_LTO=OFF',
+    '-DS88_PRODUCTS=' + only, '-DS88_CHECK_JUCE=' + path.resolve(process.env.JUCE_DIR),
+    '-DFETCHCONTENT_FULLY_DISCONNECTED=ON', '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64',
+    '-DCMAKE_OSX_DEPLOYMENT_TARGET=11.0']);
+  go('cmake', ['--build', dir, '-j', jobs, '--target', 'plugins', 'PluginCheck',
+    'settings-check', 'shell-check', 'clap-check', 'au-check', 'vst-check', 'lab-check', 'incoming-check', 'notes-check',
+    ...(!only || only.split(',').includes('freq-lab') ? ['editor-check'] : []),
+    ...(!only || only.split(',').includes('limit-lab') ? ['suite-check'] : [])]);
+  const ids = list.map((/** @type {any} */ p) => p.id).join('|');
+  go('ctest', ['--test-dir', dir, '--output-on-failure', '--no-tests=error',
+    '-R', `^(plugins_no_juce|plugin_suite|plugin_editor|plugin_bundles|plugin_incoming|plugin_notes|plugin_settings|plugin_au|plugin_vst|(shell|clap|insert)_(${ids}))$`]);
+  const suite = path.join(dir, 'Stellate_artefacts/Release');
+  go(path.join(dir, 'PluginCheck_artefacts/Release/PluginCheck'),
+    [path.join(suite,'VST3/Stellate.vst3'), path.join(suite,'AU/Stellate.component')]);
   return pack({ build: dir, out, only, sig });
 }

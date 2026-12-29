@@ -226,7 +226,7 @@ function freeClipsOf(tr) {
 }
 
 /** Convert a Stellate 88 song into the Score shape consumed by S88Als.alsFromScore.
- * @param {any} song @param {{from?:number, to?:number, all?:boolean}} [opts] */
+ * @param {any} song @param {{from?:number, to?:number, pluginFormat?:string, devices?:string, all?:boolean}} [opts] */
 function toAlsScore(song, opts = {}) {
   const M = root.S88 || null;
   const Sub = getMod('S88SubTypes', '../doc/sub-types.js');
@@ -252,12 +252,13 @@ function toAlsScore(song, opts = {}) {
   const fromBar = opts.from != null ? Math.max(0, Math.floor(opts.from)) : 0;
   const toBar = opts.to != null ? Math.max(fromBar + 1, Math.floor(opts.to)) : Math.max(1, maxFreeEndBar);
   const left = [], all = [song.bpm || 120, ...(song.tempo || []).map(p => p.bpm)];
-  if (Math.min(...all) < 20 || Math.max(...all) > 999) left.push('The tempo goes outside 20 to 999, which is as far as a Live set goes: there the set plays at 20 or at 999');
+  if (Math.min(...all) < 20 || Math.max(...all) > 999) left.push('The tempo goes outside 20 to 999, so the .als set plays at 20 or 999 there');
   const tracks = song.tracks || [];
   const tempoMap = M && typeof M.tempoMap === 'function' ? M.tempoMap(song) : null;
   /** @type {Array<{ inserts?: Insert[]; joins?: LabJoin[] } | null | undefined>} */
   const strips=[...tracks,...(song.buses||[]),song.mix,...tracks.flatMap((/** @type {Track} */ t)=>t.kit?.map((/** @type {{ strip?: { inserts?: Insert[]; joins?: LabJoin[] } | null }} */ p)=>p?.strip)||[])];
-  if (strips.some(s=>s?.joins && (s.joins.length!==Math.max(0,(s.inserts?.length||0)-1) ||
+  const direct=opts.devices && opts.devices!=='native';
+  if (!direct && strips.some(s=>s?.joins && (s.joins.length!==Math.max(0,(s.inserts?.length||0)-1) ||
       s.inserts?.some((x,i)=>x.send || x.sendSteps?.length ||
         i && !s.joins?.some(j=>j.from===s.inserts?.[i-1]?.cell && j.to===x.cell)) ||
       s.joins.some(j=>j.kind!=='all' || j.level!==100 || j.levels?.length || j.levelDepth))))
@@ -268,20 +269,17 @@ function toAlsScore(song, opts = {}) {
   let sawDrum = false;
   const trackMeta = tracks.map((tr, t) => {
     const isAudio = tr.mode === 4;
-    if (isAudio) {
-      left.push((tr.name || 'Track ' + (t + 1)) + ' is an audio track (Live donor holds no AudioClip shape; omitted to satisfy strict Gate 2)');
-    }
     const { chair, instr } = chairAndInstrOf(tr);
     const { tone, syn } = toneAndSynOf(tr);
-    const dmap = tr.mode === 3 ? drumRackMapOf(tr) : null;
+    const dmap = tr.mode === 3 ? direct ? Array.from({length:16},(_,i)=>36+i) : drumRackMapOf(tr) : null;
     const strip = {
       level: clamp((tr.level == null ? 80 : tr.level) / 100, 0, 1.5),
       pan: clamp((tr.pan || 0) / 100, -1, 1),
       rev: clamp((((tr.sends || [])[returns.rev]) || 0) / 100, 0, 1),
       del: clamp((((tr.sends || [])[returns.del]) || 0) / 100, 0, 1),
     };
-    const key = tr.mode === 3 ? (!sawDrum ? (sawDrum = true, 'drums') : ('drums_' + t)) : ('t' + t);
-    return { t, tr, skip: isAudio || !!tr.mute, key, chair, instr, tone, syn, dmap, strip };
+    const key = direct ? 't'+t : tr.mode === 3 ? (!sawDrum ? (sawDrum = true, 'drums') : ('drums_' + t)) : ('t' + t);
+    return { t, tr, skip: isAudio || (!direct && !!tr.mute), key, chair, instr, tone, syn, dmap, strip };
   });
 
   // Build section windows (plus a trailing free-form window if free clips extend past arrangement)
@@ -500,7 +498,7 @@ function toAlsScore(song, opts = {}) {
     }
   }
 
-  if (!boxes.length) throw new Error('This song has no notes to export to Ableton Live.');
+  if (!direct && !boxes.length && !tracks.some((/** @type {Track} */ t)=>t.mode===4)) throw new Error('This song has no notes to export.');
 
   // Merge exact tempo curve events when song.tempo has multiple breakpoints inside sections
   const tempoSegs = [];
@@ -533,14 +531,21 @@ function toAlsScore(song, opts = {}) {
 }
 
 /** Build a complete Live 12 .als (gzipped XML bytes + raw XML + receipt) from a Stellate 88 song.
- * @param {any} song @param {{from?:number, to?:number, all?:boolean, donors?:any}} [opts] */
+ * @param {any} song @param {Parameters<typeof import('./plugins.js').prepare>[1] & {all?:boolean, donors?:any}} [opts] */
 async function exportAls(song, opts = {}) {
   const Als = getMod('S88Als', './als.js');
   if (!Als) throw new Error('S88Als is not loaded');
   const donors = opts.donors || await loadDonorXmls();
-  const score = toAlsScore(song, opts);
+  /** @type {typeof import('./plugins.js')} */
+  const api=getMod('S88SetPlugins','./plugins.js');
+  if (opts.pluginFormat==='clap') throw Error('Choose AU or VST3 for .als');
+  const plan=await api.prepare(song,opts);
+  const channels={...plan,api,master:song.master,buses:song.buses||[],template:Reflect.get(globalThis,'S88AudioTemplate')};
+  const set=plan.mode==='native'?null:channels;
+  const score = toAlsScore({...song,tempo:plan.tempo,tracks:plan.tracks}, {...opts,devices:plan.mode});
+  score.left.push(...plan.left);
   const res = Als.alsFromScore(donors.donorXml, score, {
-    all: opts.all !== false,
+    set, files:channels, all: opts.all !== false,
     drumRack: donors.drumRack,
     fxRack: donors.fxRack,
     masterRack: donors.masterRack,
@@ -555,7 +560,7 @@ async function exportAls(song, opts = {}) {
   return {
     name: String(song.name || 'Untitled').replace(/[\/\\:*?"<>|]/g, ' ').trim() + '.als',
     xml,
-    bytes,
+    audio:plan.audio, bytes,
     tracks: res.tracks,
     clips: res.clips,
     sound: res.sound,

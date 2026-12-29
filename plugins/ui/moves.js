@@ -38,10 +38,14 @@ const NOTES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
 /** a parameter as it reads at X: "12 ms", "Low 12", "L 30" */
 function text(q, x) {
   x = snap(q, x); const v = real(q, x), a = Math.floor(Math.abs(v) * 1e4 + 0.5) / 1e4, u = q.unit, plus = q.min < 0 && Number(fixed(v, 2)) > 0 ? '+' : '';
+  if (q.marks) {
+    const keys = Object.keys(q.marks);
+    if (keys.length) return q.marks[keys.reduce((a,b)=>Math.abs(a-v)<=Math.abs(b-v)?a:b)];
+  }
   if (q.names) return q.names[clamp(Math.round(v - q.min), 0, q.names.length - 1)];
   if (q.none && Math.round(v) === 0) return q.none;
   if (u === 'keys') { const k = Math.round(v); return NOTES[k % 12] + (Math.floor(k / 12) - 1); }
-  if (u === 'pan') { const k = Math.round(a); return k ? (v < 0 ? 'L ' : 'R ') + k : 'Centre'; }
+  if (u === 'pan') { const k = Math.round(a); return k ? (v < 0 ? 'L ' : 'R ') + k : 'Center'; }
   if (u === 's' || u === 'ms') { const m = u === 's' ? v * 1000 : v; return m === 0 ? '0 ms' : m < 10 ? fixed(m, 1) + ' ms' : m < 1000 ? fixed(m, 0) + ' ms' : m < 10000 ? fixed(m / 1000, 2) + ' s' : m < 120000 ? fixed(m / 1000, 1) + ' s' : fixed(m / 60000, 1) + ' min'; }
   if (u === 'Hz') return a >= 1000 ? fixed(v / 1000, 2) + ' kHz' : fixed(v, a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : 3) + ' Hz';
   if (q.steps) return (q.min < 0 && v > 0 ? '+' : '') + fixed(v, 0) + (u ? ' ' + u : '');

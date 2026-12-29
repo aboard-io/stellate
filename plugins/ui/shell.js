@@ -15,25 +15,69 @@ const msg = root.S88L10n.t;
 // comes, so that it is never seen empty. (Fifty times at most.)
 const asked = root.requestAnimationFrame.bind(root); let shown = false, early = 50;
 root.requestAnimationFrame = f => { if (shown || early <= 0) return asked(f); --early; let done = false; const once = t => { if (!done) { done = true; f(t); } }; setTimeout(() => once(root.performance.now()), 60); return asked(t => { shown = true; once(t); }); };
-const V = root.S88PluginMoves, about = root.S88Plugin, P = root.S88Plain, { h } = P, doc = root.document, at = id => doc.getElementById(id), native = root.__JUCE__ && root.__JUCE__.backend;
+const V = root.S88PluginMoves, about = root.S88Plugin, P = root.S88Plain, { h } = P, doc = root.document, at = id => doc.getElementById(id), bridge = root.webkit?.messageHandlers?.s88, native = bridge || root.__JUCE__?.backend;
 for (const f of Object.keys(root.S88PluginFiles || {})) { const was = root.fetch; root.fetch = (u, ...o) => (String(u).endsWith(f) ? Promise.resolve(new Response(root.S88PluginFiles[f])) : was.call(root, u, ...o)); }
 doc.documentElement.style.setProperty('--own', about.accent); Object.assign(P.ICONS, { play: 'M7 4l13 8-13 8z', stop: 'M6 6h12v12H6z' }); root.S88Errors = []; root.addEventListener('error', ev => root.S88Errors.push(String(ev.message))); root.addEventListener('unhandledrejection', ev => root.S88Errors.push(String(ev.reason && ev.reason.message || ev.reason)));
 /** what runs over the edge of the window, for the check (plugins/check.mm) */
 root.S88Cut = () => { const out = []; for (const e of doc.querySelectorAll('#head *, #foot *, .sets *, .md-mics *, .fx-pic, .rk-case, .dm-frame, .wd-sheet')) { const r = e.getBoundingClientRect(); if (r.width && getComputedStyle(e).position !== 'fixed' && (r.right > innerWidth + 1.5 || r.bottom > innerHeight + 1.5 || r.left < -1.5 || r.top < -1.5)) { out.push((e.className.baseVal ?? e.className) || e.tagName); if (out.length > 5) break; } } return out; };
 
-let next = 0; const waiting = new Map(); if (native) native.addEventListener('__juce__complete', ({ promiseId, result }) => { const f = waiting.get(promiseId); waiting.delete(promiseId); if (f) f(result); });
+let next = 0; const waiting = new Map(); if (native && !bridge) native.addEventListener('__juce__complete', ({ promiseId, result }) => { const f = waiting.get(promiseId); waiting.delete(promiseId); if (f) f(result); });
 /** with no shell under it (a browser, for a look at the page) the first preset answers, and nothing sounds */
 const alone = (() => { let bank = null, n = 0, p = null; const load = async i => { bank = bank || (await (await fetch('bank.txt')).text()).trim().split('\n').map(l => JSON.parse(l)); n = i; p = bank[i].p.slice(); };
   return async (cmd, a, b) => { if (!p) await load(0); if (cmd === 'preset') { await load(a); alone.changes++; } if (cmd === 'turn') p[a] = b; if (cmd === 'open') return { song: JSON.stringify(bank[n].song), doc: bank[n].doc ? JSON.stringify(bank[n].doc) : '', map: bank[n].map ? JSON.stringify(bank[n].map) : '', p, program: n, changes: alone.changes }; if (cmd === 'wdGetState') return JSON.stringify(bank[n].song); if (cmd === 'look') return { p, program: n, changes: alone.changes, loud: 0, hold: false }; return ''; }; })(); alone.changes = 1;
-const ask = (cmd, ...args) => (native ? new Promise(ok => { const id = ++next; waiting.set(id, ok); native.emitEvent('__juce__invoke', { name: 's88', params: [cmd, ...args], resultId: id }); }) : alone(cmd, ...args));
+const ask = (cmd, ...args) => (bridge ? bridge.postMessage([cmd, ...args]) : native ? new Promise(ok => { const id = ++next; waiting.set(id, ok); native.emitEvent('__juce__invoke', { name: 's88', params: [cmd, ...args], resultId: id }); }) : alone(cmd, ...args));
+
+// A hand can move several parameters through a picture, the panel or
+// a plain control. Capture each on first change until release or cancel.
+const gestures = new Map(), gripping = new Set();
+let current;
+function begin(key, target) {
+  if (!gestures.has(key)) gestures.set(key, new Set());
+  current = key;
+  for (let node = target; node; node = node.parentNode)
+    if (Number.isInteger(node.param)) { grip(node.param); break; }
+}
+function grip(i) {
+  const group = gestures.get(current);
+  if (!group || group.has(i)) return;
+  group.add(i);
+  if (!gripping.has(i)) ask('grip', i, 1);
+  gripping.add(i);
+}
+function end(key) {
+  const group = gestures.get(key);
+  gestures.delete(key);
+  for (const i of group || []) {
+    if ([...gestures.values()].some(g => g.has(i))) continue;
+    gripping.delete(i);
+    ask('grip', i, 0);
+  }
+  if (current === key) current = [...gestures.keys()].pop();
+}
+root.addEventListener('pointerdown', e => begin(e.pointerId, e.target), true);
+root.addEventListener('pointermove', e => { if (gestures.has(e.pointerId)) current = e.pointerId; }, true);
+for (const name of ['pointerup', 'pointercancel', 'lostpointercapture'])
+  root.addEventListener(name, e => setTimeout(() => end(e.pointerId), 0), true);
+root.addEventListener('keydown', e => {
+  if (/^(Arrow|Page|Home|End|Enter)/.test(e.key)) begin(e.code, e.target);
+}, true);
+root.addEventListener('keyup', e => end(e.code), true);
+root.addEventListener('blur', () => { for (const key of gestures.keys()) end(key); });
+function focus() {
+  const target = doc.activeElement;
+  if (bridge) ask('focus', !!target?.matches('input,textarea,select,[contenteditable=true]'),
+    !['drums','effect'].includes(about.kind) ? ROW : '', !!target?.matches('button,a[href],[tabindex],[role=slider]'));
+}
+for (const name of ['focusin', 'focusout']) doc.addEventListener(name, () => queueMicrotask(focus));
+root.addEventListener('load', focus);
 
 const held = new Map(), page = { about, p: about.params.map(() => 0), song: null, doc: null, program: 0, changes: -1, hold: false, ask, native: !!native,
-  turn(i, x) { page.p[i] = x; hands.set(i, performance.now()); ask('turn', i, x, page.changes); if (face.moved) face.moved(i, true); },
+  turn(i, x) { grip(i); page.p[i] = x; hands.set(i, performance.now()); ask('turn', i, x, page.changes); if (face.moved) face.moved(i, true); },
   /** turned by something other than its knob, which goes with it */
   move(i, x) { page.turn(i, x); for (const e of controls) if (e.param === i && e.sees) e.sees(x * 1000); },
   edit(list, d, turned = [], map = null) { if (d) page.doc = d; if (map) page.map = map; const some = !!(list && list.length); if (some || d || turned.length) ask('change', page.changes, some ? JSON.stringify(list) : '', '', d ? JSON.stringify(d) : '', JSON.stringify(turned), map ? JSON.stringify(map) : ''); },
   /** parameter I was turned to X on the page, and the shell hears of it another way */
-  mine(i, x) { page.p[i] = x; hands.set(i, performance.now()); },
+  mine(i, x) { grip(i); page.p[i] = x; hands.set(i, performance.now()); },
   replace(song, d, turned = [], map = null) { page.doc = d; if (map) page.map = map; ask('change', page.changes, '', JSON.stringify(song), JSON.stringify(d), JSON.stringify(turned), map ? JSON.stringify(map) : ''); },
   note(k, v) { if (v) held.set(k, 1); else held.delete(k); ask('note', k, v); }, off() { for (const k of [...held.keys()]) page.note(k, 0); },
   /** how a parameter reads at X */
@@ -209,8 +253,16 @@ if (!['effect', 'drums'].includes(about.kind)) { const down = new Map(); doc.add
 
 // ---- the window's size: a page is drawn at one size (plugin.json's) and is scaled whole. A real panel fits itself, so there it is only the head and the foot
 const own = ['rack', 'drums', 'drone', 'west'].includes(about.kind); let z = 1;
-const fit = () => { z = page.z = innerWidth / about.size[0]; doc.documentElement.style.setProperty('--z', z); const b = doc.body.style; if (own) { at('head').style.zoom = at('foot').style.zoom = z; return; } b.width = about.size[0] + 'px'; b.height = about.size[1] + 'px'; b.transformOrigin = '0 0'; b.transform = z === 1 ? '' : `scale(${z})`; };
+const fit = () => { z = page.z = Math.min(innerWidth / about.size[0], innerHeight / about.size[1]); doc.documentElement.style.setProperty('--z', z); const b = doc.body.style; if (own) { at('head').style.zoom = at('foot').style.zoom = z; return; } b.width = about.size[0] + 'px'; b.height = about.size[1] + 'px'; b.transformOrigin = '0 0'; b.transform = z === 1 ? '' : `scale(${z})`; };
 root.addEventListener('resize', fit); fit();
+function watchScale() {
+  const query = root.matchMedia('(resolution: ' + root.devicePixelRatio + 'dppx)');
+  query.addEventListener('change', () => {
+    root.dispatchEvent(new Event('resize'));
+    watchScale();
+  }, { once: true });
+}
+watchScale();
 
 // ---- what the shell has: opened whole when another song is there, looked at 30 times a second otherwise
 let busy = false;
@@ -224,7 +276,7 @@ async function look() {
   try { const o = await ask('look'); if (!o) return; if (o.changes !== page.changes) { await open(); return; }
     face.measured?.(o);
     page.hold = o.hold; loud.style.transform = `scaleX(${o.loud > 0.001 ? Math.max(0, Math.min(1, 1 + Math.log10(o.loud) * 20 / 48)).toFixed(3) : 0})`; const now = performance.now();
-    if (o.p) page.told = o.p; page.told.forEach((x, i) => { if (Math.abs(x - page.p[i]) < 1e-5 || now - (hands.get(i) || -1e4) < 350) return; page.p[i] = x; for (const e of controls) if (e.param === i && e.sees) e.sees(x * 1000); if (face.moved) face.moved(i, false); }); page.loud = o.loud; } finally { busy = false; }
+    if (o.p) page.told = o.p; page.told.forEach((x, i) => { if (gripping.has(i) || Math.abs(x - page.p[i]) < 1e-5 || now - (hands.get(i) || -1e4) < 350) return; page.p[i] = x; for (const e of controls) if (e.param === i && e.sees) e.sees(x * 1000); if (face.moved) face.moved(i, false); }); page.loud = o.loud; } finally { busy = false; }
 }
 const frame = now => { if (face.tick && (!doc.hidden || !shown)) face.tick(now); requestAnimationFrame(frame); };
 doc.addEventListener('contextmenu', ev => ev.preventDefault());

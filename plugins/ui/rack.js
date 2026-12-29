@@ -31,9 +31,9 @@ if (drums) {
   root.addEventListener('load', () => { const m = root.S88DrumMachines.defs[about.id.replace('-machine', '')]; document.getElementById('foot').append(h('div', { class: 'pads', role: 'group', 'aria-label': msg('plugin-drums') }, m.voices.map((v, k) => h('button', { type: 'button', class: 'pad', title: msg('plugin-pad-accent'), onpointerdown: ev => press(ev, k), onclick: ev => { if (ev.detail === 0) hit(k, ev.shiftKey); } }, h('b', null, v[0][0] + v[0].slice(1).toLowerCase()), h('small', null, key(k)))))); });
 } else root.S88RackStudio.mountRack = async id => { const i = about.ids.indexOf(id); if (i >= 0) await page.pick(i); return i >= 0; };
 
-const draw = () => { root.S88RackStudio.state.fit = 'all'; root.S88RackStudio.mountTrack(box, 0, {}); }; // (a drum machine is a rack of one, as in the app)
+const draw = () => { root.S88RackStudio.state.fit = 'all'; return root.S88RackStudio.mountTrack(box, 0, {}); }; // (a drum machine is a rack of one, as in the app)
 Object.assign(face, {
-  mount(el) { box = h('div', { class: 'in' }); el.append(h('div', { class: 'panel' }, box)); S.open(page); draw(); },
+  async mount(el) { box = h('div', { class: 'in' }); el.append(h('div', { class: 'panel' }, box)); S.open(page); await draw(); await root.S88Parts.ready(); },
   opened() { if (!box) return; root.S88RackStudio.stopAll(); root.S88RackStudio.state.el = null; box.replaceChildren(); S.open(page); draw(); },
   moved(i, mine) { S.stand(page, i, mine); if (!mine) root.S88RackStudio.refresh(); },
 });

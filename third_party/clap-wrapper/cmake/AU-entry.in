@@ -1,0 +1,10 @@
+      <dict>
+        <key>name</key><string>${AUV2_MANUFACTURER_NAME}: ${name}</string>
+        <key>description</key><string>${name}</string>
+        <key>factoryFunction</key><string>wrapAsAUV2_${code}Factory</string>
+        <key>manufacturer</key><string>${AUV2_MANUFACTURER_CODE}</string>
+        <key>subtype</key><string>${code}</string>
+        <key>type</key><string>${type}</string>
+        <key>version</key><integer>${version_number}</integer>
+        <key>sandboxSafe</key><true/>
+      </dict>

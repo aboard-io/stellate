@@ -15,7 +15,24 @@ const define = (unit, spec) => { defs[unit] = spec; }, lazy = (unit, get) => Obj
 /** a flat key with its word on it: O is { x, y, w, h (from its corner), t, name, tip, on, attr, cap, lit, ink, onInk, type, d: a drawing in place of the word, or glyph: one about its middle } */
 const dark = hex => { const n = parseInt(hex.slice(1), 16); return (n >> 16) * 0.3 + (n >> 8 & 255) * 0.59 + (n & 255) * 0.11 < 125; };
 const key = o => { const on = !!o.on, cap = on && o.lit || o.cap || '#ece3cc', ink = on ? o.onInk || (dark(cap) ? '#f6f1e6' : '#1b1c20') : o.ink || (dark(cap) ? '#f6f1e6' : '#1b1c20'), type = o.type || 9.4; return `<button type="button" class="cl-word${on ? ' is-in' : ''}${o.cls ? ' ' + o.cls : ''}" ${o.attr} aria-label="${esc(o.name || o.t)}" title="${esc(o.tip || o.name || o.t)}"${o.on == null ? '' : ` aria-pressed="${on}"`} style="left:${f(o.x)}px;top:${f(o.y)}px;width:${f(o.w)}px;height:${f(o.h)}px;--off:${o.cap || '#ece3cc'};--lit:${o.lit || o.cap || '#ffb245'};--ink-off:${o.ink || (dark(o.cap || '#ece3cc') ? '#f6f1e6' : '#1b1c20')};--ink-lit:${o.onInk || (dark(o.lit || o.cap || '#ffb245') ? '#f6f1e6' : '#1b1c20')}"><svg class="pt-ink" aria-hidden="true">${o.glyph ? `<path class="cl-draw" transform="translate(${f(o.w / 2)} ${f(o.h / 2)}) scale(1.4)" d="${o.glyph}"/>` : o.d ? `<path class="cl-draw" d="${o.d}"/>` : word(o.t, o.w / 2, o.h / 2 + type / 2, { size: type, track: 0.08 })}</svg></button>`; };
-const word = (t, x, y, o = {}) => PT().print(t, { x, y, size: o.size || 5.2, track: o.track == null ? 0.24 : o.track, wide: o.wide || 1, anchor: o.anchor || 'middle', turn: o.turn, face: o.face, slant: o.slant, pen: o.pen });
+// Tracking and the pen do not scale with the horizontal glyph width.
+// Measure the actual face, including its kerning, to fit the available ink.
+function fit(t, o, width) {
+  const pen = Number(o.pen || T().nib(o.size, o.face));
+  let lo = 0, hi = o.wide || 1;
+  if (!width || T().draw(t, o).w + pen <= width) return hi;
+  for (let i = 0; i < 10; ++i) {
+    const wide = (lo + hi) / 2;
+    if (T().draw(t, { ...o, wide }).w + pen > width) hi = wide;
+    else lo = wide;
+  }
+  return lo;
+}
+const word = (t, x, y, o = {}) => {
+  const style = { x, y, size: o.size || 5.2, track: o.track ?? 0.24, wide: o.wide || 1, anchor: o.anchor || 'middle', turn: o.turn, face: o.face, slant: o.slant, pen: o.pen };
+  if (o.width) style.wide = fit(t, style, o.width);
+  return PT().print(t, style);
+};
 /** what a panel's file draws with */
 const kit = { word, key, esc, line: (x0, y0, x1, y1) => `<path d="M${f(x0)},${f(y0)}L${f(x1)},${f(y1)}"/>`, path: d => `<path d="${d}"/>`,
   plate: (x, y, w, h, colour, finish, at = 0, cls = '') => `<div class="cl-plate ${PT().metal(finish)}${cls ? ' ' + cls : ''}" style="left:${f(x)}px;top:${f(y)}px;width:${f(w)}px;height:${f(h)}px;${PT().plate(colour, at, finish)}"></div>`,
@@ -48,7 +65,7 @@ function control(face, c, o) {
   const band = bandOf(face.spec, c);
   if (face.spec.drums) q.tip = root.S88L10n.t('drum-key-knob-tip', { name: c.voice+' '+c.label });
   if (face.spec.drums && !face.spec.drums.fold)
-    q.set = [11, .06, Math.min(1, (c.w-5)/(q.label.length*9))];
+    q.set = [10, .06, fit(q.label, {size:10, track:.06}, c.w-10)];
   const w = c.w || 2 * r + 30, h = c.type ? c.h : 2 * r + 30, model = c.model, out = HW().renderKnobHtml({ ...q, model, r, w, h, at: [c.x - w / 2, c.y - (c.type ? c.h - c.type - 11 - r : PT().middle(r, h))], nums: c.nums, now: c.now });
   return band ? out.replace('style="', `style="--pt-ink:${band[4]};`) : out;
 }
@@ -58,7 +75,7 @@ const jackOf = (face, q) => face.module.jacks.find(j => (q.o ? j.node.endsWith('
 function jacks(face, o) {
   let ink = '', html = '';
   for (const q of face.spec.jacks || []) {
-    const j = jackOf(face, q); if (!j) continue; const cut = j.wired && !q.o, size = 4.2, w = PT().wide(q.label, size, 0.16) + 6;
+    const j = jackOf(face, q); if (!j) continue; const cut = j.wired && !q.o, size = face.unit === 'fieldcase' ? 4.9 : 4.2, w = PT().wide(q.label, size, 0.16) + 6;
     html += `<div class="cl-jack" style="left:${f(q.x - 15)}px;top:${f(q.y - 10.5)}px">${o.jack(face.module, j).replace(', free"', q.from ? `, free: it gets ${esc(q.from)}"` : ', free"')}</div>`;
     ink += `<g${cut && q.from ? ' class="is-cut"' : ''}>${q.from ? `<path d="M${f(q.x - w / 2)},${f(q.y + 15)}h${f(w)}v9.4h${f(-w)}z"/>${cut ? '' : `<path d="M${f(q.x)},${f(q.y + 15)}V${f(q.y + 9.5)}"/>`}` : ''}${q.o ? `<path class="cl-out" d="M${f(q.x - w / 2)},${f(q.y + 14)}h${f(w)}v10h${f(-w)}z"/>` : ''}</g>` + `<g${cut && q.from ? ' class="is-cut"' : q.o ? ' class="cl-on-out"' : ''}>${word(q.label, q.x, q.y + 21.4, { size, track: 0.16 })}</g>`;
   }

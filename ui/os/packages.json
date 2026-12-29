@@ -692,6 +692,9 @@
     "S88Ring",
     "S88Als",
     "S88ToAls",
+    "S88PartsMap",
+    "S88AudioTemplate",
+    "S88SetPlugins",
     "S88MoveDonor",
     "S88Move",
     "S88DawProject"
@@ -708,6 +711,8 @@
     "masterrack.js",
     "live-devices.js",
     "ring.js",
+    "parts.js",
+    "plugins.js",
     "als.js",
     "s88-to-als.js",
     "move-donor.js",

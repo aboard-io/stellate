@@ -46,11 +46,13 @@ root.S88PluginSong = { open(page) { before = null; M.song = page.doc || page.son
 /** what the panel has a setting at, asked once for a song */
 let panel = null, asked = null; const has = (key, s) => { if (!panel || asked !== s) { asked = s; panel = new Map(H().panelParams(s, 0).map(p => [p.key, p.value])); } return panel.get(key); };
 
-root.S88C = { whyNot: () => '', when: () => false, defs(_, list) { for (const x of list) specs.set(x.id, x); }, get: id => specs.get(id) || {},
+root.S88C = { about: nothing, hints: nothing,
+  ctx() { const s = M.song; return {s, t:0, tr:s.tracks[0], p:0, k:0, drum:s.tracks[0].mode === 3}; },
+  whyNot: () => '', when: () => false, defs(_, list) { for (const x of list) specs.set(x.id, x); }, get: id => specs.get(id) || {},
   exec(id, args = {}, o = {}) {
     if (!o.trial) Doc.tried();
     if (id === 'edit.undo') { const was = Doc.history.pop(); if (was) set(was, { history: false }); return !!was; }
-    const x = specs.get(id); if (!x) return false; const s = M.song, c = { s, t: 0, tr: s.tracks[0], p: 0, k: 0, drum: s.tracks[0].mode === 3 }; if (typeof x.when === 'function' && !x.when(c, args)) return false;
+    const x = specs.get(id); if (!x) return false; const s = M.song, c = root.S88C.ctx(); if (typeof x.when === 'function' && !x.when(c, args)) return false;
     const ops = x.run(c, args); if (ops === false) return false; if (!ops || !ops.length) return true; let to = O.applyAll(s, ops);
     for (const f of Doc.rules) { const more = f(s, to); if (more && !Array.isArray(more)) { root.S88App.rackError = more.no || ''; return false; } if (more) to = O.applyAll(to, more); } // (what must hold of the song, as the app asks it: ui/os/doc/store.js)
     set(to, o, ops); return true; } };
