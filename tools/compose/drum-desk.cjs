@@ -51,9 +51,9 @@ async function drumDesk() {
   // the lane under it, on the same steps
   hand.put('loudness', {
     box: () => ({ x: ROLL.x, y: ROLL.y + ROLL.h, w: ROLL.w, h: LOUD }), scroll: x => scroll(x, 0),
-    point: ({ s: q, v }) => ({ x: (q + 0.5) * sw() - left, y: 4 + (1 - v / 127) * (LOUD - 8) }),
+    point: ({ s: q, v }) => ({ x: (q + 0.5) * sw() - left, y: 4 + (1 - Kit.highOf({ v })) * (LOUD - 8) }),
     down(e) { inLane = { id: 'lo' + (++count), chosen: sel().slice(), last: null }; this.move(e); },
-    move(e) { const a = { s: (e.x + left) / sw(), v: Kit.loudAt(e.y, LOUD) }, to = Kit.stroke(pat().notes, a, inLane.last || a, inLane.chosen, U.pad); if (to.length) run('notes.set', { to }, inLane.id); inLane.last = a; },
+    move(e) { const a = { s: (e.x + left) / sw(), v: Kit.laneAt(e.y, LOUD) }, to = Kit.stroke(pat().notes, a, inLane.last || a, inLane.chosen, U.pad); if (to.length) run('notes.set', { to }, inLane.id); inLane.last = a; },
   });
   /** the names of the rows, and the dots beside each */
   hand.put('rows', {

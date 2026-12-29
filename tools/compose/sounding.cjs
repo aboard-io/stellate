@@ -17,7 +17,7 @@ const JOBS = [
     ['an LFO on the filter', async (p, phone) => { await cards(p, phone, PAD); await wave(p, 2, cut(PAD)); }],
     ['less far', async p => { await depth(p, 15); }],
     ['one turn a bar', async p => { await slow(p, PAD, 0, /^1 bar$|^1\/1$|^Bar/i); }],
-    ['another on its place', async p => { await wave(p, 3, `tracks.${PAD}.pan`); }],
+    ['another on its place', async p => { await p.press('dock.fx'); await wave(p, 3, `tracks.${PAD}.pan`); }],
     ['two bars a turn', async p => { await slow(p, PAD, 1, /^2 bars$/i); }],
     ['the filter still again', async p => { await still(p, PAD); }],
   ], lacks: s => { const l = routes(s, PAD), f = s.tracks[PAD].patch.lfo; return [l.some(r => r.src === 2 && r.dst === 'CUTOFF') && 'the filter still moves', !l.some(r => r.dst === 'PAN' && r.src === 3) && 'its place does not move', !f[1].div && 'the second LFO is not in time']; } },
