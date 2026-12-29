@@ -220,9 +220,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-28.3,11.65,-1.776],
-    [36.7,12,-2.96],
-    [38.7,11.6,-2.96]
+    [-28.3,11.65,1.776],
+    [36.7,12,2.96],
+    [38.7,11.6,2.96]
    ],
    "radius": 0.06,
    "motion": {
@@ -235,9 +235,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-28.3,11.65,-1.0656],
-    [36.7,12,-1.776],
-    [38.7,11.6,-1.776]
+    [-28.3,11.65,1.0656],
+    [36.7,12,1.776],
+    [38.7,11.6,1.776]
    ],
    "radius": 0.05,
    "motion": {
@@ -250,9 +250,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-28.3,11.65,-0.3552],
-    [36.7,12,-0.592],
-    [38.7,11.6,-0.592]
+    [-28.3,11.65,0.3552],
+    [36.7,12,0.592],
+    [38.7,11.6,0.592]
    ],
    "radius": 0.04,
    "motion": {
@@ -265,9 +265,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-28.3,11.65,0.3552],
-    [36.7,12,0.592],
-    [38.7,11.6,0.592]
+    [-28.3,11.65,-0.3552],
+    [36.7,12,-0.592],
+    [38.7,11.6,-0.592]
    ],
    "radius": 0.03,
    "motion": {
@@ -280,9 +280,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-28.3,11.65,1.0656],
-    [36.7,12,1.776],
-    [38.7,11.6,1.776]
+    [-28.3,11.65,-1.0656],
+    [36.7,12,-1.776],
+    [38.7,11.6,-1.776]
    ],
    "radius": 0.02,
    "motion": {
@@ -295,9 +295,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-28.3,11.65,1.776],
-    [36.7,12,2.96],
-    [38.7,11.6,2.96]
+    [-28.3,11.65,-1.776],
+    [36.7,12,-2.96],
+    [38.7,11.6,-2.96]
    ],
    "radius": 0.015,
    "motion": {

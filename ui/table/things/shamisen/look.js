@@ -4,42 +4,6 @@ S88TableLook('shamisen', (() => {
 const { stand, path, draw, motions, handles, wear, outlets, frames } = {
  "draw": [
   {
-   "of": "walnut",
-   "at": [29.75,4.5,0],
-   "size": [1.7,8.91,15.1],
-   "piece": -1
-  },
-  {
-   "of": "walnut",
-   "at": [38.9,4.5,-8.4],
-   "size": [20,8.91,1.7],
-   "piece": -1
-  },
-  {
-   "of": "walnut",
-   "at": [48.05,4.5,0],
-   "size": [1.7,8.91,15.1],
-   "piece": -1
-  },
-  {
-   "of": "walnut",
-   "at": [38.9,4.5,8.4],
-   "size": [20,8.91,1.7],
-   "piece": -1
-  },
-  {
-   "of": "calfskin",
-   "at": [38.9,8.9775,0],
-   "size": [20,0.045,18.5],
-   "piece": 0
-  },
-  {
-   "of": "calfskin",
-   "at": [38.9,0.0225,0],
-   "size": [20,0.045,18.5],
-   "piece": 1
-  },
-  {
    "of": "maple",
    "at": [44.3,9.6,0],
    "size": [0.6,1.2,5.5],
@@ -145,9 +109,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "gut",
    "at": [0,0,0],
    "line": [
-    [-34.7,9.5,-1.036],
-    [44.3,10.2,-2.035],
-    [49.2,9.3,-1.184]
+    [-34.7,9.5,1.036],
+    [44.3,10.2,2.035],
+    [49.2,9.3,1.184]
    ],
    "radius": 0.0525,
    "motion": {
@@ -175,9 +139,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "gut",
    "at": [0,0,0],
    "line": [
-    [-34.7,9.5,1.036],
-    [44.3,10.2,2.035],
-    [49.2,9.3,1.184]
+    [-34.7,9.5,-1.036],
+    [44.3,10.2,-2.035],
+    [49.2,9.3,-1.184]
    ],
    "radius": 0.026,
    "motion": {
@@ -353,6 +317,75 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [2.6,1,10.22],
    "holder": true,
    "piece": 4
+  },
+  {
+   "of": "calfskin",
+   "piece": 0,
+   "at": [38.9,8.97,0],
+   "outline": [
+    [10,7.215],
+    [8.5,9.25],
+    [6.800000000000001,9.25],
+    [-6.800000000000001,9.25],
+    [-8.5,9.25],
+    [-10,7.215],
+    [-10,-7.215],
+    [-8.5,-9.25],
+    [-6.800000000000001,-9.25],
+    [6.800000000000001,-9.25],
+    [8.5,-9.25],
+    [10,-7.215]
+   ],
+   "thickness": 0.06,
+   "edge": 0.02
+  },
+  {
+   "of": "calfskin",
+   "piece": 1,
+   "at": [38.9,-0.03,0],
+   "outline": [
+    [10,7.215],
+    [8.5,9.25],
+    [6.800000000000001,9.25],
+    [-6.800000000000001,9.25],
+    [-8.5,9.25],
+    [-10,7.215],
+    [-10,-7.215],
+    [-8.5,-9.25],
+    [-6.800000000000001,-9.25],
+    [6.800000000000001,-9.25],
+    [8.5,-9.25],
+    [10,-7.215]
+   ],
+   "thickness": 0.06,
+   "edge": 0.02
+  },
+  {
+   "of": "walnut",
+   "piece": -1,
+   "at": [38.9,0,0],
+   "outline": [
+    [10,7.215],
+    [8.5,9.25],
+    [6.800000000000001,9.25],
+    [-6.800000000000001,9.25],
+    [-8.5,9.25],
+    [-10,7.215],
+    [-10,-7.215],
+    [-8.5,-9.25],
+    [-6.800000000000001,-9.25],
+    [6.800000000000001,-9.25],
+    [8.5,-9.25],
+    [10,-7.215]
+   ],
+   "thickness": 9,
+   "edge": 0.33
+  },
+  {
+   "of": "redFelt",
+   "piece": -1,
+   "at": [38.9,4.5,9.25],
+   "size": [12,6,0.34]
   }
  ],
  "motions": {},
@@ -604,7 +637,60 @@ function divide(rows, spacing) {
 
 // A wide part shows its corners first: its sides go by its radius in cm.
 const round = (r, least) => Math.max(least, r > 12 ? 36 : r > 5 ? 28 : r > 2 ? 16 : 0);
+function carved({ outline, thickness, edge }, fine) {
+  let rim = outline;
+  for (let step = 0; step < (fine ? 3 : 2); step++) {
+    const next = [];
+    rim.forEach(([x,z], i) => {
+      const [u,v] = rim[(i+1)%rim.length];
+      for (const f of [.25,.75]) next.push([x+(u-x)*f,z+(v-z)*f]);
+    });
+    rim = next;
+  }
+  const n = rim.length, mesh = { v: [], i: [] };
+  const normals = rim.map((_,i) => {
+    const [a,b] = rim[(i+n-1)%n], [c,d] = rim[(i+1)%n];
+    const l = Math.hypot(c-a,d-b);
+    return [(d-b)/l,(a-c)/l];
+  });
+  const inset = rim.map(([x,z],i) => [x-edge*normals[i][0],z-edge*normals[i][1]]);
+  const cross = (i,j,k) => {
+    const [a,b] = inset[i], [c,d] = inset[j], [x,z] = inset[k];
+    return (c-a)*(z-b)-(d-b)*(x-a);
+  };
+  const rest = rim.map((_,i)=>i), cap = [];
+  while (rest.length > 2) {
+    const m = rest.length;
+    const ear = rest.findIndex((b,i) => {
+      const a = rest[(i+m-1)%m], c = rest[(i+1)%m];
+      if (cross(a,b,c) <= 0) return false;
+      return !rest.some(k => k!==a && k!==b && k!==c &&
+        cross(a,b,k)>=0 && cross(b,c,k)>=0 && cross(c,a,k)>=0);
+    });
+    if (ear < 0) throw Error('Invalid carved rim');
+    cap.push([rest[(ear+m-1)%m],rest[ear],rest[(ear+1)%m]]);
+    rest.splice(ear,1);
+  }
+  const steps = fine ? 3 : 1;
+  for (const side of [-1,1]) for (let j=0; j<=steps; j++) {
+    const a = (side<0 ? j-steps : j)*Math.PI/(2*steps);
+    const h = (side<0 ? edge : thickness-edge) + edge*Math.sin(a);
+    const start = mesh.v.length/8;
+    inset.forEach(([x,z],i) => {
+      const [nx,nz] = normals[i], c = Math.cos(a);
+      mesh.v.push(x+edge*c*nx,h,z+edge*c*nz,nx*c,Math.sin(a),nz*c,x,z);
+      if (start) {
+        const u = start+i, v = start+(i+1)%n;
+        mesh.i.push(u-n,u,v,v,v-n,u-n);
+      }
+    });
+    if (Math.abs(Math.sin(a))===1) for (const [u,v,w] of cap)
+      mesh.i.push(start+u,start+(side<0?v:w),start+(side<0?w:v));
+  }
+  return mesh;
+}
 function shape(K, q, fine, damaged = false, tiny = false) {
+  if (q.outline) return carved(q, fine);
   if (q.undercut) {
     // Extrude the milled side profile across the bar. Keep flat ends for
     // the suspension cord and a level striking face along the whole length.
@@ -757,6 +843,7 @@ function pieces(P, t, bits, holder) {
     const chain = Array.isArray(q.motion) ? q.motion.map(motion) : null;
     const m = chain ? null : motion(q.motion);
     const [x, y, z] = chain ? q.at : pose(t, q.at, m), pos = { x, y, z };
+    if (m?.reverseTravel) pos.z = -pos.z;
     if (q.axis === 'x') pos.tip = -half + (q.angle || 0);
     if (q.axis === 'z') pos.roll = half;
     if (q.axis === 'y' && q.angle) pos.roll = q.angle;

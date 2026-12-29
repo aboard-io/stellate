@@ -211,7 +211,11 @@ test('both erhu strings meet the saddle without cutting through the foot',()=>{
   }
 });
 
-test('lap courses descend in Room height, with short and re-entrant strings first',()=>{
+test('lap courses follow the playing face, with short and re-entrant strings first',()=>{
+  // Viewed from +y with the nut (-x) up, the bass side is +z (left).
+  // Room height alone reverses that order when the stand points the neck left.
+  const rightHanded = new Set(['electric-guitar','overdriven-guitar','finger-bass','fretless-bass',
+    'nylon-guitar','steel-guitar','banjo','shamisen']);
   const order = {banjo:[67,50,55,59,62],ukulele:[67,60,64,69]};
   let count = 0;
   for (const [id] of instruments) {
@@ -221,12 +225,12 @@ test('lap courses descend in Room height, with short and re-entrant strings firs
     if (s.stand?.type!=='lap') continue;
     count++;
     const {tip,y}=s.stand.pose;
-    const heights=(order[id] || s.voices.map(v=>v.note)).map(note=>{
+    const courses=(order[id] || s.voices.map(v=>v.note)).map(note=>{
       const {channel}=s.voices.find(v=>v.note===note);
       const [x,,z]=s.draw.find(q=>q.line && q.motion?.channel===channel).line[1];
-      return y+x*Math.sin(tip)-z*Math.cos(tip);
+      return rightHanded.has(id) ? z : y+x*Math.sin(tip)-z*Math.cos(tip);
     });
-    assert(heights.every((v,i)=>!i || v<heights[i-1]),id);
+    assert(courses.every((v,i)=>!i || v<courses[i-1]),id);
     const {thing}=parse('thing study v1\n'+s.spl,'study');
     const body=thing.solids.length-new Set(s.draw.filter(q=>q.holder).map(q=>q.piece)).size;
     const grams=s.masses.slice(0,body);

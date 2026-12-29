@@ -320,7 +320,7 @@
   },
   "nylon-guitar": {
     "family": "model",
-    "thing": "guitar",
+    "thing": "nylon-guitar",
     "type": "GUITAR",
     "wave": 0,
     "bindings": {
@@ -3034,7 +3034,7 @@
   },
   "vibraphone": {
     "family": "model",
-    "thing": "vibraphone",
+    "thing": "concert-vibraphone",
     "type": "STRUCK",
     "wave": 7,
     "bindings": {

@@ -48,6 +48,14 @@ async function throws(call, T, s, o) {
 /** where to throw it from, and how, to hit a thing or a place: from the side one looks from, over what is in the way */
 const aim = (/** @type {any} */ T, /** @type {any} */ s, /** @type {any} */ o) => {
   const t = o.slot != null ? T.onCastors(T.at(s, o.slot), root.S88?.status?.tabletop) : null, grand = t && !o.to && t.kind === 'piano', keys = grand && (o.what === 'brick' || o.what === 'coin'); let [x, y] = o.to || [t ? t.x : 0, t ? t.y : 0];
+  // The open piano's centre is under its 7 m crosshead. Drop onto the
+  // front half of the keybed, clear of the tall bank of vertical wires.
+  if (t?.kind === 'open-piano' && !o.to) {
+    const a = t.turn * Math.PI / 180;
+    x -= 40 * Math.sin(a);
+    y += 40 * Math.cos(a);
+    return { from: [x, y, roofOf(T, s, x, y) + 40], way: [0, 0, -10] };
+  }
   // A tipped box's highest corner can be a metre from its centreline.
   // Strike the column just under the clamp, or the side of a drum.
   const holder = t && !o.to && o.what === 'brick' && T.kind(t.kind).holder;
