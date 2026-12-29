@@ -1,7 +1,11 @@
 // The shell by itself (PluginShell.cpp), with no VST3 or Audio Unit round it, so it can be given what a careful wrapper would not pass on:
 // blocks longer than it was prepared for, more MIDI than it has room for, a page that is behind. plugins/check.mm does the rest, on the
 // built plug-ins. Built for a few of them (plugins.cmake). Built with -fsanitize=thread it says too whether two threads touch anything unguarded.
+#ifdef S88_CORE_CHECK
+#include "TestCore.h"
+#else
 #include "PluginShell.cpp"
+#endif
 #include <iostream>
 #include <thread>
 
@@ -13,7 +17,11 @@ using Sound = juce::AudioBuffer<float>;
 double level(const Sound& s, int from = 0) { double e = 0; for (int c = 0; c < 2; ++c) for (int i = from; i < s.getNumSamples(); ++i) e += double(s.getSample(c, i)) * s.getSample(c, i); return std::sqrt(e / (2. * std::max(1, s.getNumSamples() - from))); }
 double apart(const Sound& a, const Sound& b) { Sound d(a); for (int c = 0; c < 2; ++c) d.addFrom(c, 0, b, c, 0, d.getNumSamples(), -1.f); return level(d) / std::max(1e-9, std::max(level(a), level(b))); }
 void pump(int ms) { juce::MessageManager::getInstance()->runDispatchLoopUntil(ms); }
-std::unique_ptr<ShellProcessor> made(int block) { auto p = std::make_unique<ShellProcessor>(); p->enableAllBuses(); p->setRateAndBufferSizeDetails(RATE, block); p->prepareToPlay(RATE, block); pump(60); return p; }
+std::unique_ptr<ShellProcessor> made(int block) { auto p = std::make_unique<ShellProcessor>();
+#ifndef S88_CORE_CHECK
+    p->enableAllBuses(); p->setRateAndBufferSizeDetails(RATE, block);
+#endif
+    p->prepareToPlay(RATE, block); pump(60); return p; }
 /** N samples, in blocks as SIZES says over and over */
 Sound play(ShellProcessor& p, int n, const std::vector<int>& sizes, const juce::MidiBuffer& midi = {}, bool bypassed = false) {
     Sound out(2, n); out.clear();
@@ -30,7 +38,11 @@ juce::String state(ShellProcessor& p) { juce::MemoryBlock b; p.getStateInformati
 template <typename F> void elsewhere(F&& f) { std::thread t(f); t.join(); } // (as an audio thread does it, with nobody on the message thread meanwhile)
 } // namespace
 
-int main() {
+int main(int argc,char** argv) {
+#ifdef S88_CORE_CHECK
+    if(argc!=2)return 2;
+    baked=juce::File::getCurrentWorkingDirectory().getChildFile(argv[1]);
+#endif
     juce::ScopedJuceInitialiser_GUI gui;
     const auto on = [](int k, int v) { return juce::MidiMessage::noteOn(1, k, juce::uint8(v)); };
     const auto off = [](int k) { return juce::MidiMessage::noteOff(1, k); };
@@ -60,7 +72,7 @@ int main() {
     }
     { // a wrapper passes on a value only when the parameter has another (as JUCE's do). After a preset that is still to come, that is the preset's
         auto p = made(512); const int n = p->getNumPrograms(); int to = -1; size_t k = 0; for (int i = 1; i < n && to < 0; ++i) { auto q = made(512); q->pick(i); for (size_t j = 0; j < q->params.size() && to < 0; ++j) if (std::fabs(q->params[j]->get() - p->params[j]->get()) > .05f) { to = i; k = j; } }
-        const auto host = [&](float v) { juce::AudioProcessorParameter* q = p->params[k]; if (std::fabs(q->getValue() - v) > 1e-7f) q->setValueNotifyingHost(v); };
+        const auto host = [&](float v) { auto* q = p->getParameters()[int(k)]; if (std::fabs(q->getValue() - v) > 1e-7f) q->setValueNotifyingHost(v); };
         if (to < 0) wrong("no two presets differ"); else { const float was = p->params[k]->get(); elsewhere([&] { p->setCurrentProgram(to); host(was); }); pump(100); if (p->program.load() != to || std::fabs(p->params[k]->get() - was) > 1e-5f) wrong("automation that says what a parameter was before a preset is lost"); }
     }
     { // a host that is slow to hear of a preset, or of a knob on the page, does not hold up its audio thread
@@ -69,7 +81,13 @@ int main() {
         for (const bool knob : { false, true }) {
             auto p = made(512); Slow slow; p->addListener(&slow); std::atomic<double> took { 0 };
             std::thread t([&] { while (!slow.in) std::this_thread::yield(); const double from = juce::Time::getMillisecondCounterHiRes(); for (auto* q : p->params) q->setValueNotifyingHost(.4f); took = juce::Time::getMillisecondCounterHiRes() - from; });
-            if (knob) p->turn(p->changes.load(), 0, .6f); else p->pick(1);
+            if (knob) p->turn(p->changes.load(), 0, .6f);
+            else {
+                // Some patches change the model alone. Exercise the slow
+                // listener with the first patch that also moves a knob.
+                for (int i = 1; i < p->getNumPrograms() && !slow.in; ++i) p->pick(i);
+                if (!slow.in) { wrong("no preset notified the host"); slow.in = true; }
+            }
             t.join(); p->removeListener(&slow); if (took > 200) wrong(juce::String(knob ? "a knob" : "a preset") + " holds up the audio thread for " + juce::String(took.load(), 0) + " ms");
         }
     }

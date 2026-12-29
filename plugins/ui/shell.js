@@ -15,17 +15,17 @@ const msg = root.S88L10n.t;
 // comes, so that it is never seen empty. (Fifty times at most.)
 const asked = root.requestAnimationFrame.bind(root); let shown = false, early = 50;
 root.requestAnimationFrame = f => { if (shown || early <= 0) return asked(f); --early; let done = false; const once = t => { if (!done) { done = true; f(t); } }; setTimeout(() => once(root.performance.now()), 60); return asked(t => { shown = true; once(t); }); };
-const V = root.S88PluginMoves, about = root.S88Plugin, P = root.S88Plain, { h } = P, doc = root.document, at = id => doc.getElementById(id), native = root.__JUCE__ && root.__JUCE__.backend;
+const V = root.S88PluginMoves, about = root.S88Plugin, P = root.S88Plain, { h } = P, doc = root.document, at = id => doc.getElementById(id), bridge = root.webkit?.messageHandlers?.s88, native = bridge || root.__JUCE__?.backend;
 for (const f of Object.keys(root.S88PluginFiles || {})) { const was = root.fetch; root.fetch = (u, ...o) => (String(u).endsWith(f) ? Promise.resolve(new Response(root.S88PluginFiles[f])) : was.call(root, u, ...o)); }
 doc.documentElement.style.setProperty('--own', about.accent); Object.assign(P.ICONS, { play: 'M7 4l13 8-13 8z', stop: 'M6 6h12v12H6z' }); root.S88Errors = []; root.addEventListener('error', ev => root.S88Errors.push(String(ev.message))); root.addEventListener('unhandledrejection', ev => root.S88Errors.push(String(ev.reason && ev.reason.message || ev.reason)));
 /** what runs over the edge of the window, for the check (plugins/check.mm) */
 root.S88Cut = () => { const out = []; for (const e of doc.querySelectorAll('#head *, #foot *, .sets *, .md-mics *, .fx-pic, .rk-case, .dm-frame, .wd-sheet')) { const r = e.getBoundingClientRect(); if (r.width && getComputedStyle(e).position !== 'fixed' && (r.right > innerWidth + 1.5 || r.bottom > innerHeight + 1.5 || r.left < -1.5 || r.top < -1.5)) { out.push((e.className.baseVal ?? e.className) || e.tagName); if (out.length > 5) break; } } return out; };
 
-let next = 0; const waiting = new Map(); if (native) native.addEventListener('__juce__complete', ({ promiseId, result }) => { const f = waiting.get(promiseId); waiting.delete(promiseId); if (f) f(result); });
+let next = 0; const waiting = new Map(); if (native && !bridge) native.addEventListener('__juce__complete', ({ promiseId, result }) => { const f = waiting.get(promiseId); waiting.delete(promiseId); if (f) f(result); });
 /** with no shell under it (a browser, for a look at the page) the first preset answers, and nothing sounds */
 const alone = (() => { let bank = null, n = 0, p = null; const load = async i => { bank = bank || (await (await fetch('bank.txt')).text()).trim().split('\n').map(l => JSON.parse(l)); n = i; p = bank[i].p.slice(); };
   return async (cmd, a, b) => { if (!p) await load(0); if (cmd === 'preset') { await load(a); alone.changes++; } if (cmd === 'turn') p[a] = b; if (cmd === 'open') return { song: JSON.stringify(bank[n].song), doc: bank[n].doc ? JSON.stringify(bank[n].doc) : '', map: bank[n].map ? JSON.stringify(bank[n].map) : '', p, program: n, changes: alone.changes }; if (cmd === 'wdGetState') return JSON.stringify(bank[n].song); if (cmd === 'look') return { p, program: n, changes: alone.changes, loud: 0, hold: false }; return ''; }; })(); alone.changes = 1;
-const ask = (cmd, ...args) => (native ? new Promise(ok => { const id = ++next; waiting.set(id, ok); native.emitEvent('__juce__invoke', { name: 's88', params: [cmd, ...args], resultId: id }); }) : alone(cmd, ...args));
+const ask = (cmd, ...args) => (bridge ? bridge.postMessage([cmd, ...args]) : native ? new Promise(ok => { const id = ++next; waiting.set(id, ok); native.emitEvent('__juce__invoke', { name: 's88', params: [cmd, ...args], resultId: id }); }) : alone(cmd, ...args));
 
 const held = new Map(), page = { about, p: about.params.map(() => 0), song: null, doc: null, program: 0, changes: -1, hold: false, ask, native: !!native,
   turn(i, x) { page.p[i] = x; hands.set(i, performance.now()); ask('turn', i, x, page.changes); if (face.moved) face.moved(i, true); },

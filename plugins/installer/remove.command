@@ -25,8 +25,8 @@ why() {
 named() {
   local id rel shape
   for id in ${(f)"$(/usr/sbin/pkgutil --volume "${1:-/}" --pkgs 2>/dev/null)"}; do
-    [[ $id =~ '^com\.stellate\.vst\.[a-z0-9-]+\.(vst3|au|app)$' ]] || continue
-    case ${id##*.} in vst3) shape='Library/Audio/Plug-Ins/VST3/*.vst3';; au) shape='Library/Audio/Plug-Ins/Components/*.component';; app) shape='Applications/Stellate/*.app';; esac
+    [[ $id =~ '^com\.stellate\.vst\.[a-z0-9-]+\.(clap|vst3|au|app)$' ]] || continue
+    case ${id##*.} in clap) shape='Library/Audio/Plug-Ins/CLAP/*.clap';; vst3) shape='Library/Audio/Plug-Ins/VST3/*.vst3';; au) shape='Library/Audio/Plug-Ins/Components/*.component';; app) shape='Applications/Stellate/*.app';; esac
     for rel in ${(f)"$(/usr/sbin/pkgutil --volume "${1:-/}" --only-dirs --files "$id" 2>/dev/null)"}; do
       [[ $rel == ${~shape} && ${#${(s:/:)rel}} == ${#${(s:/:)shape}} && $rel != *'/../'* && ${rel:t} != ._* ]] && print -r -- "$id $rel"
     done
@@ -56,7 +56,7 @@ for base in "$root" "$home"; do
 done
 builtin cd -q /
 # (ours by its name, but not put there by the installer)
-for b in {$root,$home}/Library/Audio/Plug-Ins/VST3/*.vst3 {$root,$home}/Library/Audio/Plug-Ins/Components/*.component {$root,$home}/Applications/Stellate/*.app; do
+for b in {$root,$home}/Library/Audio/Plug-Ins/CLAP/*.clap {$root,$home}/Library/Audio/Plug-Ins/VST3/*.vst3 {$root,$home}/Library/Audio/Plug-Ins/Components/*.component {$root,$home}/Applications/Stellate/*.app; do
   (( ${seen[(Ie)$b]} )) && continue
   [[ $(/usr/bin/plutil -extract CFBundleIdentifier raw "$b/Contents/Info.plist" 2>/dev/null) == com.stellate.vst.* ]] && kept+=("$b: the installer has no record of putting it there")
 done

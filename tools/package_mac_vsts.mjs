@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // Packs the built Mac plug-ins (plugins/plugins.cmake) for other people. It installs nothing.
-//   node tools/package_mac_vsts.mjs [--build build/vst] [--out dist/plugins] [--only ID,ID] [--rehearse]
+//   node tools/package_mac_vsts.mjs [--build build/clap] [--out dist/plugins] [--only ID,ID] [--rehearse]
 // It is all made in a new folder beside --out, which takes --out's place only when it is done, and only if --out is not there, is empty,
 // or is what this script left there before with nothing added or changed (MARK, its files and their checksums). Anything else is left alone, and it stops.
 // Into --out:
 //   Stellate plug-ins.dmg    the one to give away: the installer, the remover and the source, in a window of their own
-//   Stellate plug-ins source.zip   what they are built from, which their licence says must come with them
+//   Stellate plug-ins source.zip   what they are built from, when S88_PLUGIN_SOURCE=1
 //   installer/               Stellate plug-ins.pkg by itself, a package for each plug-in, and the source beside them again
 //   pages/                   the installer's pages and pictures, to look at in a browser
 //   index.html               a page to download them from, with its pictures
@@ -30,23 +30,31 @@ const sizeOf = p => { const s = fs.lstatSync(p); return s.isDirectory() ? fs.rea
 
 /** the three formats: where the build leaves one, where it is installed, and what the installer says of it */
 export const FORMATS = [
-  { id: 'vst3', name: 'VST3', built: 'VST3', ext: 'vst3', to: 'Library/Audio/Plug-Ins/VST3', on: true, about: 'For most music programs: Ableton Live, Bitwig Studio, Cubase, REAPER, Studio One and others.' },
-  { id: 'au', name: 'Audio Unit', built: 'AU', ext: 'component', to: 'Library/Audio/Plug-Ins/Components', on: true, about: 'For Logic Pro, GarageBand, MainStage, and others that use Audio Units.' },
+  { id: 'clap', name: 'CLAP', built: 'CLAP', ext: 'clap', to: 'Library/Audio/Plug-Ins/CLAP', on: true, about: 'For music programs that load CLAP plug-ins.' },
+  { id: 'vst3', name: 'VST3', built: 'VST3', ext: 'vst3', to: 'Library/Audio/Plug-Ins/VST3', on: true, about: 'For music programs that load VST3 plug-ins.' },
+  { id: 'au', name: 'Audio Unit', built: 'AU', ext: 'component', to: 'Library/Audio/Plug-Ins/Components', on: true, about: 'For music programs that load Audio Units.' },
   { id: 'app', name: 'App', built: 'Standalone', ext: 'app', to: 'Applications/Stellate', on: false, about: 'Runs on its own, without a music program. Play it from the screen or a MIDI keyboard.' },
 ];
 const SOURCE = 'Stellate plug-ins source.zip', HAND = 'Stellate plug-ins, no installer.zip', MARK = '.made-by-package-mac-vsts.json';
 
-/** The notices of everything of other people's that is inside. JUCE's own list says what it carries. */
-export function notices(juce) {
-  const mit = read(path.join(ROOT, 'LICENSE')); if (!/^\s*MIT License\n/.test(mit)) throw new Error('LICENSE is not the MIT licence, which the installer says our code has: nothing is packed');
+/** The notices of everything of other people's that is inside. */
+export function notices() {
+  const mit = read(path.join(ROOT, 'LICENSE')); if (!/^\s*MIT License\n/.test(mit)) throw new Error('LICENSE is not the MIT license, which the installer says our code has: nothing is packed');
   const parts = [['musl, for the mathematics', 'third_party/musl-math/COPYRIGHT'], ['PocketFFT', 'third_party/pocketfft/LICENSE.md'], ['dr_libs', 'third_party/dr_libs/LICENSE'], ['yyjson', 'third_party/yyjson/LICENSE'], ['Surge Tunings Library', 'third_party/surge-tunings/LICENSE.md']].map(([n, f]) => [n, read(path.join(ROOT, f))]);
   const credits = read(path.join(ROOT, 'ui/CREDITS.txt')), at = credits.search(/^\d+\. .*(CMU|Pronouncing)/m); if (at < 0) throw new Error('ui/CREDITS.txt no longer has the CMU dictionary'); parts.push(['CMU Pronouncing Dictionary', credits.slice(at).split(/\n(?=\d+\. )/)[0]]);
   const tabla = credits.split(/\n(?=\d+\. )/).find(s => /^\d+\. The tabla/.test(s)); if (!tabla) throw new Error('ui/CREDITS.txt no longer has the tabla\'s dataset'); parts.push(['Tabla strokes dataset', tabla]);
   const bodies = credits.split(/\n(?=\d+\. )/).find(s => /^\d+\. .*Box3D/.test(s)); if (!bodies) throw new Error('ui/CREDITS.txt no longer has Box3D'); parts.push(['Box3D, with Verstable and a sort', bodies]);
-  const m = path.join(juce, 'modules'), from = [['Audio Unit SDK', 'juce_audio_plugin_client/AU/AudioUnitSDK/LICENSE.txt'], ['VST3 SDK', 'juce_audio_processors_headless/format_types/VST3_SDK/LICENSE.txt'], ['HarfBuzz', 'juce_graphics/fonts/harfbuzz/COPYING'], ['SheenBidi', 'juce_graphics/unicode/sheenbidi/LICENSE'], ['LunaSVG', 'juce_graphics/drawables/lunasvg/LICENSE'], ['PlutoVG', 'juce_graphics/drawables/lunasvg/plutovg/LICENSE'], ['libpng', 'juce_graphics/image_formats/pnglib/LICENSE'], ['libwebp', 'juce_graphics/image_formats/libwebp/COPYING'], ['Opus', 'juce_audio_formats/codecs/opus/opus/COPYING'], ['opusfile', 'juce_audio_formats/codecs/opus/opusfile/COPYING'], ['libopusenc', 'juce_audio_formats/codecs/opus/libopusenc/COPYING'], ['zlib', 'juce_core/zip/zlib/LICENSE']];
-  for (const [n, f] of from) parts.push([n, read(path.join(m, f))]);
-  parts.push(['Independent JPEG Group', 'This software is based in part on the work of the Independent JPEG Group.']);
-  return { mit, agpl: read(path.join(m, 'juce_gui_extra/native/typescript/webview-interop/LICENSE-AGPL.md')), parts };
+  const third = f => read(path.join(ROOT, 'third_party', f));
+  for (const [name, file] of [
+    ['CLAP', 'clap/LICENSE'], ['clap-wrapper', 'clap-wrapper/LICENSE'],
+    ['VST3 SDK', 'vst3sdk/LICENSE.txt'], ['Audio Unit SDK', 'AudioUnitSDK/LICENSE.txt'],
+  ]) parts.push([name, third(file)]);
+  parts.push(['fmt', third('clap-wrapper/libs/fmt/fmt/format.h').split('*/')[0].slice(2)]);
+  parts.push(['psl', 'Public domain.']);
+  parts.push(['ARA declarations', 'Copyright (c) 2022-2024, Celemony Software GmbH, All Rights Reserved.\n'
+    + 'Copyright (c) 2012-2025, Celemony Software GmbH, All Rights Reserved.\n'
+    + third('AudioUnitSDK/LICENSE.txt')]);
+  return { mit, parts };
 }
 const page = (title, body) => `<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>${esc(title)}</title><style>\n${read(path.join(PARTS, 'page.css'))}</style></head><body>\n${body}\n</body></html>\n`;
 const picture = f => `data:image/png;base64,${fs.readFileSync(f).toString('base64')}`; // (inside the page: the installer shows a page without a folder to look in)
@@ -67,18 +75,17 @@ export function settle(made, out) {
   const old = made + '-before', had = fs.existsSync(out); if (had) fs.renameSync(out, old); fs.renameSync(made, out); if (had) fs.rmSync(old, { recursive: true });
 }
 
-/** the pages: what it is, the licence, and what to do next */
-function pages(dir, list, version, lic, from, small) {
-  const one = list.length === 1 ? list[0] : null, dirs = `<table><tr><td>VST3</td><td><code>/Library/Audio/Plug-Ins/VST3</code></td></tr><tr><td>Audio Unit</td><td><code>/Library/Audio/Plug-Ins/Components</code></td></tr><tr><td>Apps</td><td><code>/Applications/Stellate</code></td></tr></table>`;
-  const about = `<p class="soft">For macOS 11 or later, on Apple silicon and Intel. Works without the internet. Version ${esc(version)}.</p>`;
+/** the pages: what it is, the license, and what to do next */
+function pages(dir, list, version, lic, small) {
+  const one = list.length === 1 ? list[0] : null, dirs = `<table><tr><td>CLAP</td><td><code>/Library/Audio/Plug-Ins/CLAP</code></td></tr><tr><td>VST3</td><td><code>/Library/Audio/Plug-Ins/VST3</code></td></tr><tr><td>Audio Unit</td><td><code>/Library/Audio/Plug-Ins/Components</code></td></tr><tr><td>Apps</td><td><code>/Applications/Stellate</code></td></tr></table>`;
+  const about = `<p class="soft">For macOS 11 or later. Works without the internet. Version ${esc(version)}.</p>`;
   fs.writeFileSync(path.join(dir, 'welcome.html'), page('Introduction', one
-    ? `<div class="one"><img src="${picture(small)}" alt=""><div><h1>${esc(one.name)}</h1><p>${esc(one.tagline)}</p></div></div>\n<p style="margin-top:14px">${esc(one.about)}</p>\n<p>You can choose the formats in a later step: VST3, Audio Unit, or an app that runs on its own.</p>\n${about}`
-    : `<img src="${picture(path.join(PARTS, 'art/welcome.png'))}" alt="Parts of six of the plug-ins">\n<h1>${list.length} instruments and effects</h1>\n<p>You can choose which to install in a later step, and in which format: VST3, Audio Unit, or an app that runs on its own.</p>\n${about}`));
-  fs.writeFileSync(path.join(dir, 'license.html'), page('Licence', `<h1 style="margin-top:0">In short</h1>
+    ? `<div class="one"><img src="${picture(small)}" alt=""><div><h1>${esc(one.name)}</h1><p>${esc(one.tagline)}</p></div></div>\n<p style="margin-top:14px">${esc(one.about)}</p>\n<p>You can choose the formats in a later step.</p>\n${about}`
+    : `<img src="${picture(path.join(PARTS, 'art/welcome.png'))}" alt="Parts of six of the plug-ins">\n<h1>${list.length} instruments and effects</h1>\n<p>You can choose which to install in a later step, and in which format.</p>\n${about}`));
+  fs.writeFileSync(path.join(dir, 'license.html'), page('License', `<h1 style="margin-top:0">In short</h1>
 <p>You can use ${one ? 'this plug-in' : 'these plug-ins'} for anything, sell the music you make, and pass copies on.</p>
-<p>Our own code has the MIT licence. JUCE, the library that connects it to your music program, is used under the GNU Affero General Public License, version 3, so that licence covers the plug-ins as they are installed. Their source code comes with them: it is “${SOURCE}”, ${one ? 'in the same folder as this package' : 'on the disk image'}, and it is on the page you got ${one ? 'this' : 'them'} from. It is commit <code>${from.commit}</code>, with JUCE as it was used.</p>
+<p>Our code uses the MIT license. The other components keep their own licenses.</p>
 <h2>Our own code</h2><pre>${esc(lic.mit)}</pre>
-<h2>JUCE, and the plug-ins as a whole</h2><pre>${esc(lic.agpl)}</pre>
 <h2>Other people’s work inside</h2>
 ${lic.parts.map(([n, t]) => `<h2>${esc(n)}</h2><pre>${esc(t.trim())}</pre>`).join('\n')}`));
   fs.writeFileSync(path.join(dir, 'conclusion.html'), page('Summary', `<h1 style="margin-top:0">Next</h1>
@@ -125,37 +132,40 @@ ${refs.join('\n')}
 `;
 }
 
-/** The source of what is in the packages, which their licence says must come with them: this commit, and JUCE as it was used. */
-function source(file, juce, work, signed) {
+/** Optional snapshot of the committed project, including its SDK subsets. */
+function source(file, work, signed) {
   const git = (dir, ...a) => run('git', ['-C', dir, ...a]); let commit = ''; try { commit = git(ROOT, 'rev-parse', 'HEAD'); } catch { throw new Error('The source code goes with the plug-ins, and it is taken from git: pack from a clone'); }
   const changed = git(ROOT, 'status', '--porcelain', '--untracked-files=no') !== ''; if (changed && signed) throw new Error('Commit first: the source that goes with a signed build is the last commit');
   if (changed) console.warn('Not all is committed: the source that goes with this build is the last commit, without the changes since');
   const top = path.join(work, 'Stellate plug-ins source'), put = (dir, to, ...a) => { const tar = path.join(work, 'source.tar'); fs.mkdirSync(to, { recursive: true }); git(dir, 'archive', '-o', tar, 'HEAD', ...a); run('tar', ['-xf', tar, '-C', to]); fs.rmSync(tar); };
-  put(ROOT, path.join(top, 'stellate')); put(juce, path.join(top, 'JUCE'), '--', '.', ':!examples');
-  fs.writeFileSync(path.join(top, 'Read me.txt'), `The source code of the Stellate plug-ins, commit ${commit}, and of JUCE, which they are built with.
-
-To build them you need a Mac with Xcode, CMake, Ninja and Node:
+  put(ROOT, path.join(top, 'stellate'));
+  fs.writeFileSync(path.join(top, 'Read me.txt'), `The source code of the Stellate plug-ins, commit ${commit}.
 
     cd stellate
-    JUCE_DIR=../JUCE node tools/build.mjs plugins
+    cmake -S . -B build/clap -G Ninja -DS88_MAC_VSTS=ON -DCMAKE_BUILD_TYPE=Release
+    cmake --build build/clap -j4 --target plugins
 
-They are built into stellate/dist/plugins. docs/TARGETS.md says more.
+See docs/TARGETS.md for individual products and host checks.
 `);
   run('ditto', ['-c', '-k', '--norsrc', '--keepParent', top, file]); fs.rmSync(top, { recursive: true }); return { commit, changed };
 }
 
-export async function pack({ build = 'build/vst', out = 'dist/plugins', only = '', rehearse = false, sig = signer({ rehearse }) } = {}) {
+export async function pack({ build = 'build/clap', out = 'dist/plugins', only = '', rehearse = false, sig = signer({ rehearse }) } = {}) {
   build = path.resolve(ROOT, build); out = path.resolve(ROOT, out);
   const catalog = JSON.parse(read(path.join(ROOT, 'plugins/catalog.json'))), version = catalog.version, want = only ? only.split(',') : null, list = catalog.plugins.filter(p => !want || want.includes(p.id));
-  const juce = (read(path.join(build, 'CMakeCache.txt')).match(/^(?:FETCHCONTENT_SOURCE_DIR_JUCE|juce_SOURCE_DIR):\w+=(.+)$/m) || [])[1] || path.join(build, '_deps/juce-src'), lic = notices(juce);
+  if (!/^S88_NATIVE_PLUGINS:BOOL=ON$/m.test(read(path.join(build, 'CMakeCache.txt'))))
+    throw new Error('Only native plug-ins can use these license pages');
+  const lic = notices();
   const place = out, no = taken(place); if (no) throw new Error(`${place} is left as it is: ${no}. Give another folder with --out`); fs.mkdirSync(path.dirname(place), { recursive: true });
   const work = fs.mkdtempSync(path.join(os.tmpdir(), 'stellate-pkg-')), made = /** @type {Record<string, any>} */ ({}), entries = [];
   out = fs.mkdtempSync(path.join(path.dirname(place), `.${path.basename(place)}-`)); fs.chmodSync(out, 0o755); const singles = path.join(out, 'installer'); fs.mkdirSync(singles);
   const product = (file, plugs, title, res, small) => { const xml = path.join(work, 'distribution.xml'); fs.writeFileSync(xml, distribution(plugs, version, title, made, small));
     run('xmllint', ['--noout', xml]); sig.product(['--distribution', xml, '--package-path', path.join(work, 'parts'), '--resources', res, '--identifier', plugs.length === 1 ? `${FAMILY}.${plugs[0].id}.installer` : `${FAMILY}.installer`, '--version', version], file); };
   try {
-    // the source first: every licence page says which commit it is, and it lies beside every package
-    const src = path.join(out, SOURCE), from = source(src, juce, work, sig.real); fs.linkSync(src, path.join(singles, SOURCE));
+    const src = process.env.S88_PLUGIN_SOURCE === '1' ? path.join(out, SOURCE) : null;
+    const from = src ? source(src, work, sig.real) : null;
+    const archives = src ? [SOURCE] : [];
+    if (src) fs.linkSync(src, path.join(singles, SOURCE));
     fs.mkdirSync(path.join(work, 'parts')); const root = (p, f) => path.join(work, 'root', `${p.id}.${f.id}`), placed = (p, f) => path.join(root(p, f), f.to, `${p.name}.${f.ext}`), ent = path.join(work, 'app.entitlements');
     fs.writeFileSync(ent, '<?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>com.apple.security.device.audio-input</key><true/></dict></plist>');
     // each is copied, and the copy signed, never the build's own. An effect's app hears the microphone: the one entitlement any of them needs
@@ -164,7 +174,7 @@ export async function pack({ build = 'build/vst', out = 'dist/plugins', only = '
       fs.mkdirSync(path.dirname(at), { recursive: true }); run('ditto', ['--noextattr', '--norsrc', from, at]); sig.bundle(at, f.id === 'app' && p.kind === 'effect' ? ent : undefined);
     }
     if (sig.notary) { const zip = path.join(work, NAME + '.zip'), all = list.flatMap(p => FORMATS.map(f => placed(p, f))); run('ditto', ['-c', '-k', path.join(work, 'root'), zip]); sig.notarize(zip, all); fs.rmSync(zip); all.forEach(sig.assess); }
-    if (!sig.installer) { byHand(path.join(out, HAND), list, placed, work, lic); const x = path.join(out, HAND); fs.rmSync(singles, { recursive: true }); fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ version, vendor: catalog.vendor, bundlePrefix: catalog.bundlePrefix, signed: sig.word, source: from, files: { [HAND]: { bytes: fs.statSync(x).size, sha256: sha(x) }, [SOURCE]: { bytes: fs.statSync(src).size, sha256: sha(src) } } }, null, 1) + '\n'); settle(out, place); return { version, files: [HAND, SOURCE] }; }
+    if (!sig.installer) { byHand(path.join(out, HAND), list, placed, work, lic); const x = path.join(out, HAND); fs.rmSync(singles, { recursive: true }); fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ version, vendor: catalog.vendor, bundlePrefix: catalog.bundlePrefix, signed: sig.word, source: from, files: { [HAND]: { bytes: fs.statSync(x).size, sha256: sha(x) }, ...(src ? { [SOURCE]: { bytes: fs.statSync(src).size, sha256: sha(src) } } : {}) } }, null, 1) + '\n'); settle(out, place); return { version, files: [HAND, ...archives] }; }
     for (const p of list) {
       const entry = { id: p.id, name: p.name, category: p.category, accent: p.accent, tagline: p.tagline, formats: {}, artifacts: {} };
       for (const f of FORMATS) {
@@ -179,21 +189,21 @@ export async function pack({ build = 'build/vst', out = 'dist/plugins', only = '
         fs.rmSync(root(p, f), { recursive: true });
       }
       const res = path.join(work, 'res-' + p.id); fs.mkdirSync(res); run('sips', ['-Z', '256', path.join(ROOT, 'plugins/icons', p.id + '.png'), '--out', path.join(work, 'small.png')]); run('sips', ['-Z', '128', path.join(work, 'small.png'), '--out', path.join(res, 'icon.png')]);
-      pages(res, [p], version, lic, from, path.join(work, 'small.png')); const pkg = path.join(singles, `${p.name}.pkg`); product(pkg, [p], p.name, res, true); entry.artifacts.pkg = { file: 'installer/' + path.basename(pkg), bytes: 0, sha256: '' };
+      pages(res, [p], version, lic, path.join(work, 'small.png')); const pkg = path.join(singles, `${p.name}.pkg`); product(pkg, [p], p.name, res, true); entry.artifacts.pkg = { file: 'installer/' + path.basename(pkg), bytes: 0, sha256: '' };
       if (p === list[0]) { fs.cpSync(res, path.join(out, 'pages/one'), { recursive: true }); fs.copyFileSync(path.join(work, 'distribution.xml'), path.join(out, 'pages/one/distribution.xml')); }
       entries.push(entry); console.log(p.name.padEnd(20), 'universal,', FORMATS.map(f => f.name + ' ' + mb(entry.formats[f.id].bytes)).join(', '));
     }
     // the packages to Apple, all at once; what is said of each comes after, because the ticket is in the file
     const checked = () => { const all = fs.readdirSync(singles).filter(f => f.endsWith('.pkg')).map(f => path.join(singles, f)); if (sig.notary) { const zip = path.join(work, 'Stellate packages.zip'), dir = path.join(work, 'packages'); fs.mkdirSync(dir); for (const f of all) fs.copyFileSync(f, path.join(dir, path.basename(f))); run('ditto', ['-c', '-k', dir, zip]); fs.rmSync(dir, { recursive: true }); sig.notarize(zip, all); fs.rmSync(zip); all.forEach(sig.assess); } for (const e of entries) { const f = path.join(out, e.artifacts.pkg.file); Object.assign(e.artifacts.pkg, { bytes: fs.statSync(f).size, sha256: sha(f) }); } };
-    if (list.length < 2) { checked(); settle(out, place); return { version, files: ['installer', SOURCE] }; } // (one by itself: its own package, and the source)
-    const res = path.join(work, 'res'); fs.mkdirSync(res); pages(res, list, version, lic, from);
+    if (list.length < 2) { checked(); settle(out, place); return { version, files: ['installer', ...archives] }; } // (one by itself: its own package, and the source)
+    const res = path.join(work, 'res'); fs.mkdirSync(res); pages(res, list, version, lic);
     for (const s of ['light', 'dark']) { const two = path.join(PARTS, `art/steps-${s}.png`), a = path.join(work, 'one.png'), b = path.join(work, 'two.png'); run('sips', ['-Z', '206', two, '--out', a]); fs.copyFileSync(two, b); run('sips', ['-s', 'dpiWidth', '144', '-s', 'dpiHeight', '144', b]); run('tiffutil', ['-cathidpicheck', a, b, '-out', path.join(res, `steps-${s}.tiff`)]); }
     const whole = path.join(singles, NAME + '.pkg'); product(whole, list, NAME, res, false); checked();
     fs.cpSync(res, path.join(out, 'pages/all'), { recursive: true }); fs.copyFileSync(path.join(work, 'distribution.xml'), path.join(out, 'pages/all/distribution.xml'));
     const dmg = path.join(out, NAME + '.dmg'); disk(dmg, whole, src, work, sig); sig.notarize(dmg); sig.assess(dmg);
     fs.mkdirSync(path.join(out, 'icons')); for (const p of list) run('sips', ['-Z', '192', path.join(ROOT, 'plugins/icons', p.id + '.png'), '--out', path.join(out, 'icons', p.id + '.png')]); fs.copyFileSync(path.join(PARTS, 'art/top.png'), path.join(out, 'top.png'));
-    fs.writeFileSync(path.join(out, 'index.html'), downloadPage({ version, disk: { file: path.basename(dmg), bytes: fs.statSync(dmg).size }, source: { file: SOURCE, bytes: fs.statSync(src).size }, plugins: entries.map(e => ({ ...e, pkg: e.artifacts.pkg })) }));
-    const files = Object.fromEntries([dmg, whole, src].map(f => [path.relative(out, f), { bytes: fs.statSync(f).size, sha256: sha(f) }]));
+    fs.writeFileSync(path.join(out, 'index.html'), downloadPage({ version, disk: { file: path.basename(dmg), bytes: fs.statSync(dmg).size }, source: src ? { file: SOURCE, bytes: fs.statSync(src).size } : null, plugins: entries.map(e => ({ ...e, pkg: e.artifacts.pkg })) }));
+    const files = Object.fromEntries([dmg, whole, ...(src ? [src] : [])].map(f => [path.relative(out, f), { bytes: fs.statSync(f).size, sha256: sha(f) }]));
     fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify({ version, vendor: catalog.vendor, bundlePrefix: catalog.bundlePrefix, signed: sig.word, source: from, files, plugins: entries }, null, 1) + '\n');
     for (const [f, x] of Object.entries(files)) console.log(f, mb(x.bytes)); settle(out, place); return { version, files: Object.keys(files) };
   } finally { fs.rmSync(work, { recursive: true, force: true }); if (out !== place) fs.rmSync(out, { recursive: true, force: true }); } // (the new folder is still here only if something went wrong)
@@ -203,19 +213,19 @@ export async function pack({ build = 'build/vst', out = 'dist/plugins', only = '
 function byHand(file, list, placed, work, lic) {
   const dir = path.join(work, 'hand', NAME), goes = FORMATS.map(f => `${f.name}: put what you want from “${f.name}” in ${f.id === 'app' ? '/Applications' : '/' + f.to}`);
   for (const f of FORMATS) { fs.mkdirSync(path.join(dir, f.name), { recursive: true }); for (const p of list) fs.renameSync(placed(p, f), path.join(dir, f.name, `${p.name}.${f.ext}`)); }
-  fs.writeFileSync(path.join(dir, 'Where they go.txt'), `${goes.join('\n')}\n\nThen open your music program again.\n\nThey are free software, under the AGPL. Their source is “${SOURCE}”, beside this file where you got it.\n`);
-  fs.writeFileSync(path.join(dir, 'Licences.txt'), [['Our own code', lic.mit], ['JUCE, and so the plug-ins as a whole', lic.agpl], ...lic.parts].map(([n, t]) => `${n}\n\n${t}`).join('\n\n----------\n\n') + '\n'); run('ditto', ['-c', '-k', '--norsrc', '--noextattr', '--keepParent', dir, file]); console.log(HAND, mb(fs.statSync(file).size));
+  fs.writeFileSync(path.join(dir, 'Where they go.txt'), `${goes.join('\n')}\n\nThen open your music program again.\n\nSee Licenses.txt for the terms.\n`);
+  fs.writeFileSync(path.join(dir, 'Licenses.txt'), [['Our own code', lic.mit], ...lic.parts].map(([n, t]) => `${n}\n\n${t}`).join('\n\n----------\n\n') + '\n'); run('ditto', ['-c', '-k', '--norsrc', '--noextattr', '--keepParent', dir, file]); console.log(HAND, mb(fs.statSync(file).size));
 }
 
 /** The disk image: the installer, the remover and the source under a picture of what is inside. */
 function disk(file, pkg, src, work, sig) {
   const rw = path.join(work, 'rw.dmg'), mount = '/Volumes/' + NAME, art = path.join(PARTS, 'art'), first = `Install ${NAME}.pkg`, second = `Remove ${NAME}.command`; if (fs.existsSync(mount)) throw new Error(mount + ' is there already: eject it first');
-  run('hdiutil', ['create', '-size', Math.ceil((fs.statSync(pkg).size + fs.statSync(src).size) / 1e6 * 1.05 + 30) + 'm', '-fs', 'HFS+', '-volname', NAME, rw]); run('hdiutil', ['attach', rw, '-nobrowse', '-noautoopen']);
+  run('hdiutil', ['create', '-size', Math.ceil((fs.statSync(pkg).size + (src ? fs.statSync(src).size : 0)) / 1e6 * 1.05 + 30) + 'm', '-fs', 'HFS+', '-volname', NAME, rw]); run('hdiutil', ['attach', rw, '-nobrowse', '-noautoopen']);
   try {
-    fs.copyFileSync(pkg, path.join(mount, first)); fs.copyFileSync(src, path.join(mount, SOURCE)); fs.copyFileSync(path.join(PARTS, 'remove.command'), path.join(mount, second)); fs.chmodSync(path.join(mount, second), 0o755); if (sig.hard) sig.sign(path.join(mount, second));
+    fs.copyFileSync(pkg, path.join(mount, first)); if (src) fs.copyFileSync(src, path.join(mount, SOURCE)); fs.copyFileSync(path.join(PARTS, 'remove.command'), path.join(mount, second)); fs.chmodSync(path.join(mount, second), 0o755); if (sig.hard) sig.sign(path.join(mount, second));
     const back = path.join(mount, '.background'); fs.mkdirSync(back); const pic = path.join(back, 'disk.tiff'), a = path.join(work, 'd1.png'), b = path.join(work, 'd2.png'); fs.copyFileSync(path.join(art, 'disk.png'), a); fs.copyFileSync(path.join(art, 'disk@2x.png'), b); run('sips', ['-s', 'dpiWidth', '144', '-s', 'dpiHeight', '144', b]); run('tiffutil', ['-cathidpicheck', a, b, '-out', pic]);
     setIcon(path.join(mount, first), path.join(art, 'package.png')); setIcon(mount, path.join(art, 'package.png'));
-    fs.writeFileSync(path.join(mount, '.DS_Store'), dsStore({ size: [680, 440], icon: 96, text: 13, at: { [first]: [150, 330], [second]: [340, 330], [SOURCE]: [530, 330] }, alias: aliasTo(pic, mount, NAME), bookmark: bookmarkTo(pic) }));
+    fs.writeFileSync(path.join(mount, '.DS_Store'), dsStore({ size: [680, 440], icon: 96, text: 13, at: src ? { [first]: [150, 330], [second]: [340, 330], [SOURCE]: [530, 330] } : { [first]: [245, 330], [second]: [435, 330] }, alias: aliasTo(pic, mount, NAME), bookmark: bookmarkTo(pic) }));
   } finally { run('hdiutil', ['detach', mount]); }
   run('hdiutil', ['convert', rw, '-format', 'ULFO', '-o', file]); if (sig.hard) sig.sign(file);
 }

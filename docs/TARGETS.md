@@ -27,7 +27,7 @@ There are four faces to choose from:
 | **Web** | Full page | The browser | Web Audio, Web MIDI | Live. Installs and works offline |
 | **Mac app** | Full page | The app's web view | JUCE | The `STELLATE88_Standalone` target. Compiles and starts; its window has not been checked end to end |
 | **iOS app** | Full page, one instrument | Web view | JUCE | The web app, and an Xcode build of an app and an AUv3 (`cmake/ios.cmake`, [IPHONE.md](IPHONE.md)). Builds again; not yet checked on hardware |
-| **Plug-ins** | One instrument | Web view, for its page alone | The music program | Twenty, for the Mac as VST3, Audio Unit and app, with one installer. Checked in a small host of ours and with `pluginval`, not yet in a music program |
+| **Plug-ins** | One instrument or effect | Its own page | The music program | Native CLAP, VST3, Audio Unit and standalone builds in testing. See [the check record](JUCE-FREE-CHECKS.md). |
 | **Whole-studio plug-in** | Full page | Web view | The music program | The same `STELLATE88` target makes VST3 and AU |
 | **Text** | Text | Node | Files, and audio out | `tests/headless.js` starts in 0.6 s. No program to install |
 | **Ableton Move** | Controls | A small JavaScript engine | Schwung, unofficial | Silverfish as a module (`node tools/build.mjs move`), tried in a stand-in host on a Mac. Not yet compiled for a Move, or run on one ([CONTROLS.md](CONTROLS.md)) |
@@ -38,15 +38,18 @@ Each is a product of its own, with a name, a picture, presets and a package. `pl
 
 | Kind | Plug-ins | Where the sound comes from |
 | --- | --- | --- |
-| Modelled instruments | Stellate Piano, Guitar, Strings, Brass, Winds, Struck | One of the engine's instruments, with presets of its own |
+| Modeled instruments | Stellate Piano, Guitar, Strings, Brass, Winds, Struck | One of the engine's instruments, with presets of its own |
 | Synthesizers | Silverfish, Walnut, Quintet, Field Case, Orrery, Hundred | The racks of the same names (`ui/spl/racks`), with every preset the app has for them |
 | Drum machines | Boom Machine, Club Machine | The two drum kits and their panels |
 | Modular | West Distributor, Drone Lab | Their own engines, and their own pages |
-| Effects | Bucket, Worn Tape, Spring Tank, Grains | The engine's inserts, on the sound that comes in |
+| Effects | Bucket, Worn Tape, Spring Tank, Grains, Surgical EQ | Blocked by missing insert types in the current engine |
 
 Four of the racks are the classics in [CLASSICS.md](CLASSICS.md) under the names we give them. No plug-in is named after another maker's.
 
-**How one is made.** All twenty are one program, `plugins/PluginShell.cpp`, with different data inside:
+**How one is made.** The 21 catalog rows share a processor. See
+[the native plan](JUCE-FREE.md). `plugins/Core.h` owns the song,
+`Clap.cpp` handles the host and `Page.h` and `Mac.mm` connect the page.
+The previous processor remains in `PluginShell.cpp` for comparison.
 
 - `plugins/bake.mjs` runs the app without a screen and writes down each preset as the song the engine plays, and each parameter as the numbers in that song it moves. The plug-in runs no commands and no SPL.
 - `plugins/page.mjs` puts the page together: `plugins/ui` and only the files of `ui/` it needs. The sound never waits for the page. With the window shut, the engine plays on.
@@ -61,12 +64,12 @@ Four of the racks are the classics in [CLASSICS.md](CLASSICS.md) under the names
 | --- | --- | --- | --- |
 | West Distributor | 85 | Quintet | 54 |
 | Drone Lab | 466 | Field Case | 68 |
-| Stellate Piano | 61 | Orrery | 177 |
+| Stellate Piano | 62 | Orrery | 177 |
 | Stellate Guitar | 61 | Hundred | 47 |
 | Stellate Strings | 60 | Boom Machine | 53 |
-| Stellate Brass | 73 | Club Machine | 38 |
+| Stellate Brass | 74 | Club Machine | 38 |
 | Stellate Winds | 74 | Bucket | 7 |
-| Stellate Struck | 61 | Worn Tape | 13 |
+| Stellate Struck | 64 | Worn Tape | 13 |
 | Silverfish | 11 | Spring Tank | 6 |
 | Walnut | 40 | Grains | 9 |
 
@@ -78,11 +81,24 @@ A move by the host lands in the West Distributor at the start of the block it co
 
 The Drone Lab's Key and Octave move the drone its Play button holds. A key played by hand or by the host sounds at its own pitch, whatever they say.
 
-**To build them all:**
+**To build just one locally** without the studio targets, signing or installation
 
-    JOBS=6 node tools/build.mjs plugins
+    cmake -S . -B build/clap -G Ninja -DCMAKE_BUILD_TYPE=Release \
+      -DS88_MAC_VSTS=ON -DS88_PLUGINS=OFF -DS88_PRODUCTS=silverfish \
+      -DS88_LTO=OFF -DFETCHCONTENT_FULLY_DISCONNECTED=ON
+    cmake --build build/clap -j4 --target plugins clap-check incoming-check
+    ctest --test-dir build/clap -R '^(clap_silverfish|plugin_incoming|plugin_bundles|plugins_no_juce)$'
 
-That builds each one for Apple silicon and Intel, checks it, and packs it into `dist/plugins/`: a disk image with the installer, a remover and the source, a package for each plug-in, and `index.html`, a page to download them from. `S88_PLUGINS=bucket,walnut` builds only those. `JUCE_DIR` names a copy of JUCE that is there already. Nothing is installed.
+Use comma-separated catalog IDs in `S88_PRODUCTS`. Leaving it empty
+selects the whole catalog, which currently fails on the missing effects.
+An optional local source tree in `-DS88_CHECK_JUCE=...` adds the
+comparison host and the settings and shell fixtures. No product links it.
+
+**The release command** `node tools/build.mjs plugins` builds both
+architectures, runs host checks and packages under `dist/plugins/`.
+It requires a local `JUCE_DIR` for the tests. `S88_PLUGINS=silverfish,walnut`
+selects those two. Packaging signs the copies. It installs nothing.
+Keep release builds on hold pending the checks in the linked record.
 
 It replaces `dist/plugins/` only if it made what is there. If the folder holds anything else, it stops and changes nothing. The same goes for any folder given with `--out`.
 
@@ -92,12 +108,13 @@ It replaces `dist/plugins/` only if it made what is there. If the folder holds a
 
 It then plays each one live, with the sound on a second thread: blocks of changing length, a note and a pedal let go while bypassed, 2,000 notes in one block, and presets and parameters changed while it plays. A bypassed effect gives back what came in, as late as the delay it tells the host.
 
-**The other checks.** `plugins/settings-check.cpp` (ctest `plugin_settings`) takes every setting of every plug-in. It puts each at its ends and its middle and reads it back, from the host's side and from the song's. It reads the value as text and types that text in. It moves each one while a note sounds, and fails if the sound jumps by more than 0.01 of full scale at each block. It saves, opens again and compares the sound, opens a state from before the settings were there, and sees that a knob turned on the page is one gesture and that the host is never told what it said itself. `--cost` says how long each takes to open and what it costs while nothing plays. `plugins/shell-check.cpp` is the shell without JUCE's wrappers. It is given blocks longer than it was told to expect, because JUCE's VST3 wrapper has no room for those and fails before the shell sees them. It also checks which change wins when a preset and automation meet, and that an edit made in one preset never lands in another. `node tests/browser/plugin-pages.mjs` opens the 20 pages in a browser and uses a control, a preset and a key on each.
+**The other checks.** `plugins/settings-check.cpp` (ctest `plugin_settings`) takes every setting of every plug-in. It puts each at its ends and its middle and reads it back, from the host's side and from the song's. It reads the value as text and types that text in. It moves each one while a note sounds, and fails if the sound jumps by more than 0.01 of full scale at each block. It saves, opens again and compares the sound, opens a state from before the settings were there, and sees that a knob turned on the page is one gesture and that the host is never told what it said itself. `--cost` says how long each takes to open and what it costs while nothing plays. `plugins/shell-check.cpp` is the shell without JUCE's wrappers. It is given blocks longer than it was told to expect, because JUCE's VST3 wrapper has no room for those and fails before the shell sees them. It also checks which change wins when a preset and automation meet, and that an edit made in one preset never lands in another. `node tests/browser/plugin-pages.mjs` opens the catalog pages in a browser and uses a control, a preset and a key on each.
 
 **The installer** (`tools/package_mac_vsts.mjs`, `plugins/installer/`) asks for the formats once, then lists the plug-ins by kind, with a line about each. A plug-in is installed in every format that is on. Apps are off until chosen. It can install for everyone, or for one person, in their home folder. Its pages are web pages. `node plugins/installer/look.mjs dist/plugins/pages OUT` draws them in a window like the installer's, in light and dark.
 
 | What | Where it goes |
 | --- | --- |
+| CLAP | `/Library/Audio/Plug-Ins/CLAP` |
 | VST3 | `/Library/Audio/Plug-Ins/VST3` |
 | Audio Unit | `/Library/Audio/Plug-Ins/Components` |
 | App | `/Applications/Stellate` |
@@ -106,7 +123,10 @@ It then plays each one live, with the sound on a second thread: blocks of changi
 
 **Taking them off.** `Remove Stellate plug-ins.command`, on the disk image, goes by the installer's own records. It removes a plug-in only if a record names it at that place, and it is still ours, unchanged, not a link, and of the owner that place has. It lists them and asks first. For those that need a password, it asks for the password, then looks at each again and deletes it in the same step, so nothing can be put in its place in between. Those in your home folder go to the Trash. Those for everyone are deleted, which needs a password. Folders stay, and it says what it left and why.
 
-**The source goes with them.** JUCE is under the AGPL, so the plug-ins as a whole are too, and whoever has them must be able to have their source. `Stellate plug-ins source.zip` is this repository at the last commit, and JUCE as it was used. It is on the disk image, beside it, and beside the packages for one plug-in. Each package's licence page names the file and the commit. Commit before you pack: a signed build stops if there are changes.
+**Native licenses.** Our plug-in code is MIT. The installer includes
+the SDK and other third-party notices. `S88_PLUGIN_SOURCE=1` includes
+a snapshot of the committed project, with the vendored headers and
+sources. It is optional. This packaging path rejects legacy builds.
 
 **Signing** is ad hoc, which is enough for this Mac only, and nothing is sent anywhere. For other people's Macs, name the certificates and how to reach Apple (`tools/mac-sign.mjs`), and pack:
 
@@ -152,7 +172,7 @@ Signing and publishing are separate commands, never part of a build.
 2. **The host contract.** Write down what the graph and the engine ask of a device, then move the web and the test host onto it. Everything after depends on this.
 3. **Text.** A `stellate` command: a prompt, run a script, render a song to a file, play it. It is the smallest whole target, so it proves the contract.
 4. **Memory.** A song takes 420 to 690 MB now, mostly before a note is played. Load only the sounds a song uses. iOS and Move both need it.
-5. **Mac plug-ins, finished.** Built, with an installer. Left: `auval`, a real music program, and signing with a certificate.
+5. **Mac plug-ins.** Finish native validation and restore the missing effects before distribution.
 6. **Mac app.**
 7. **The controls face, on the screen.** Set the number of knobs and pads and play it. Then a MIDI controller, then Move.
 8. **iOS app, then its AUv3.**
@@ -162,17 +182,17 @@ Steps 3, 4 and 5 can run at the same time once 2 is done. Step 7 waits for the c
 
 ## Decided
 
-- **Licence: MIT**, for all the code that is ours (2026-12-24; it was GPL). What a build takes in from others keeps its own licence, and two of those ask for more than MIT does:
-  - **JUCE**, in the Mac and iPhone apps and the plug-ins: AGPL version 3, or a paid JUCE licence. Without the paid one, a build with JUCE in it goes out under the AGPL, with its source. Our own files in it are still MIT.
-  - **abc2svg**, a file by itself in the page: LGPL. It may stay beside MIT code as long as it can be replaced and its licence goes with it.
+- **License: MIT**, for all the code that is ours (2026-12-24; it was GPL). What a build takes in from others keeps its own license, and two of those ask for more than MIT does:
+  - **JUCE**, in the Mac and iPhone apps, whole studio and legacy shell: AGPL version 3, or a paid JUCE license. Without the paid one, a build with JUCE in it goes out under the AGPL, with its source. Our own files in it are still MIT.
+  - **abc2svg**, a file by itself in the page: LGPL. It may stay beside MIT code as long as it can be replaced and its license goes with it.
   The engine, the page, the command line, the libraries in `ui/lib/` and the map have no JUCE in them.
 - **Windows comes later**, after the Mac apps and plug-ins are finished.
 
 ## To settle before iOS
 
-Apple's App Store terms conflict with the GPL and the AGPL. Our own code is MIT and can go there. Code owned by others can go only if its licence allows:
+Apple's App Store terms conflict with the GPL and the AGPL. Our own code is MIT and can go there. Code owned by others can go only if its license allows:
 
-- JUCE under its own licence, not AGPL, for that build alone; or no JUCE.
+- JUCE under its own license, not AGPL, for that build alone; or no JUCE.
 - `ui/vendor/abc2svg-1.js`, the notation library, is LGPL. Check it, or leave it out.
 - Any GPL code borrowed from another project stays out of the iOS build. List each as it comes in.
 

@@ -4,12 +4,17 @@
 //                                       saved and opened, and by a hand on the page and by the host)
 //   SettingsCheck BAKED --cost [ID ...] how long each takes to open, and what it costs while nothing plays
 // The shell reads what it is once, so each plug-in is a process of its own: this program starts itself again for each.
+#ifdef S88_CORE_CHECK
+#include "TestCore.h"
+#else
 #include "PluginShell.cpp"
+#endif
 #include <iostream>
 #include <map>
 #include <sys/resource.h>
 
 namespace {
+#ifndef S88_CORE_CHECK
 juce::File baked; // (the folder of the one this process is)
 const char* embedded(const juce::String& name, int& size) {
     static std::map<juce::String, juce::MemoryBlock> have;
@@ -18,6 +23,7 @@ const char* embedded(const juce::String& name, int& size) {
     size = int(b.getSize());
     return b.isEmpty() ? nullptr : static_cast<const char*>(b.getData());
 }
+#endif
 constexpr double RATE = 48000;
 constexpr int BLOCK = 512;
 using Sound = juce::AudioBuffer<float>;
@@ -25,9 +31,34 @@ double now() { return juce::Time::getMillisecondCounterHiRes(); }
 void pump(int ms) { juce::MessageManager::getInstance()->runDispatchLoopUntil(ms); }
 std::unique_ptr<ShellProcessor> made(bool live = false) {
     auto p = std::make_unique<ShellProcessor>();
-    p->enableAllBuses(); p->setNonRealtime(!live); p->setRateAndBufferSizeDetails(RATE, BLOCK); p->prepareToPlay(RATE, BLOCK);
+    p->setNonRealtime(!live);
+#ifndef S88_CORE_CHECK
+    p->enableAllBuses(); p->setRateAndBufferSizeDetails(RATE, BLOCK);
+#endif
+    p->prepareToPlay(RATE, BLOCK);
     return p;
 }
+#ifndef S88_CORE_CHECK
+#include "CheckPhrase.h"
+// Render the previous processor directly. This avoids building a separate
+// framework and wrapper for every row in the comparison bank.
+int reference(juce::File folder) {
+    if (!folder.createDirectory().wasOk()) return 1;
+    const int n = made()->getNumPrograms();
+    for (int i = 0; i < n; ++i) {
+        auto p = made();
+        p->setCurrentProgram(i);
+        render(*p, .1, false, true);
+        juce::MemoryBlock state;
+        p->getStateInformation(state);
+        auto q = made();
+        q->setStateInformation(state.getData(), int(state.getSize()));
+        render(*q, .1, false, true);
+        if (!writeFloats(folder, q->getName(), i, render(*q, 3, product().effect()))) return 1;
+    }
+    return n ? 0 : 1;
+}
+#endif
 /** what it costs: to open it, to play silence, and to stand open with nothing asked of it */
 void cost() {
     std::vector<double> ms;
@@ -38,7 +69,7 @@ void cost() {
     const auto used = [] { rusage u {}; getrusage(RUSAGE_SELF, &u); return double(u.ru_utime.tv_sec + u.ru_stime.tv_sec) * 1000 + double(u.ru_utime.tv_usec + u.ru_stime.tv_usec) / 1000; };
     double from = used(); for (int i = 0; i < 940; ++i) { b.clear(); p->processBlock(b, none); } const double play = (used() - from) / (940. * BLOCK / RATE * 1000) * 100;
     from = used(); pump(4000); const double idle = (used() - from) / 4000 * 100;
-    std::cout << product().id.paddedRight(' ', 18) << " settings " << p->params.size() << "  opens in " << juce::String(ms[3], 1) << " ms (the first " << juce::String(first, 1) << ")  playing silence " << juce::String(play, 2) << "%  standing open " << juce::String(idle, 2) << "% of a core" << std::endl;
+    std::cout << juce::String(product().id).paddedRight(' ', 18) << " settings " << p->params.size() << "  opens in " << juce::String(ms[3], 1) << " ms (the first " << juce::String(first, 1) << ")  playing silence " << juce::String(play, 2) << "%  standing open " << juce::String(idle, 2) << "% of a core" << std::endl;
 }
 #ifndef S88_ONLY_COST
 bool bad = false;
@@ -85,7 +116,7 @@ constexpr double JUMP = .01; // (of full scale, -40 dB)
 int check() {
     const auto& is = product(); const size_t N = is.knobs.size();
     const auto nothing = [](int) {};
-    const auto to = [](ShellProcessor& p, size_t k, float x) { static_cast<juce::AudioProcessorParameter*>(p.params[k])->setValue(x); };
+    const auto to = [](ShellProcessor& p, size_t k, float x) { p.getParameters()[int(k)]->setValue(x); };
     { // what a host is told of them
         auto p = made(); const auto& all = p->getParameters(); if (size_t(all.size()) != N) wrong("the host sees another number of them");
         const Json reads = Json::parse(baked.getChildFile("settings.txt").loadFileAsString().toStdString())["reads"];
@@ -95,7 +126,7 @@ int check() {
             if (a->isDiscrete() != (q.steps > 0) || (q.steps > 0 && a->getNumSteps() != q.steps)) wrong(who + "its steps");
             const double at[] = { 0, .25, .5, .8, 1 };
             for (int i = 0; i < 5; ++i) {
-                const auto t = a->getText(float(at[i]), 0), page = juce::String::fromUTF8(reads[int(k)][i].str().c_str()); if (t != page) wrong(who + "it reads \"" + t + "\" to the host and \"" + page + "\" on the page");
+                const auto t = a->getText(float(at[i]), 0); const juce::String page(reads[int(k)][i].str()); if (t != page) wrong(who + "it reads \"" + t + "\" to the host and \"" + page + "\" on the page");
                 a->setValue(float(at[i])); const float back = a->getValueForText(t); if (const auto u = a->getText(back, 0); u != t) wrong(who + "\"" + t + "\" typed gives \"" + u + "\"");
             }
         }
@@ -131,14 +162,27 @@ int check() {
         double two = 0, one = 0, top = 1e-9; for (int c = 0; c < 2; ++c) for (int i = 0; i < x.getNumSamples(); ++i) { top = std::max(top, double(std::fabs(z.getSample(c, i)))); one = std::max(one, double(std::fabs(x.getSample(c, i) - y.getSample(c, i)))); two = std::max(two, double(std::fabs(x.getSample(c, i) - z.getSample(c, i)))); }
         if (q->songText() != p->songText()) wrong("saved and opened, its song is another"); if (std::max(one, two) > top * .001) wrong("saved and opened, it sounds otherwise (" + juce::String(two / top, 4) + " of its loudest)");
         // one saved before a setting was there
+#ifdef S88_CORE_CHECK
+        auto s=Json::parse(std::string_view(static_cast<const char*>(b.getData()),b.getSize()));
+        auto song=Json::parse(s["song"].str()); auto fresh=made();
+#else
         auto s = juce::ValueTree::readFromData(b.getData(), b.getSize()); Json song = Json::parse(s["song"].toString().toStdString()); auto fresh = made();
+#endif
         const auto drop = [](Json& in, const Json& path) { Json up = Json::array(); for (size_t i = 0; i + 1 < path.size(); ++i) up.push(path[i]); const auto last = path[path.size() - 1].str(); if (auto* o = const_cast<Json*>(find(in, up)); o != nullptr && o->isObject()) { auto& m = o->members(); m.erase(std::remove_if(m.begin(), m.end(), [&](const auto& e) { return e.first == last; }), m.end()); } };
         for (size_t k = 0; k < N; ++k) if (is.knobs[k].since > 1) {
+#ifdef S88_CORE_CHECK
+            drop(s, Json::parse("[\"@"+is.knobs[k].id+"\"]"));
+#else
             s.removeProperty(juce::Identifier("@" + is.knobs[k].id), nullptr);
+#endif
             for (const Move& m : is.knobs[k].moves) if (is.west()) drop(song, Json::parse("[\"" + m.path[0].str() + "\"]")); else if (!m.rest.isNull()) { if (!m.sub.isArray()) drop(song, m.path); else { Json text = Json::parse(find(song, m.path)->str()); drop(text, m.sub); put(song, m.path, Json(text.dump())); } }
         }
+#ifdef S88_CORE_CHECK
+        s.set("song",song.dump()); q=made(); if(!q->restore(s.dump()))wrong("state rejected"); play(*q,2,nothing);
+#else
         s.setProperty("song", juce::String::fromUTF8(song.dump().c_str()), nullptr); juce::MemoryOutputStream os; s.writeToStream(os);
         q = made(); q->setStateInformation(os.getData(), int(os.getDataSize())); play(*q, 2, nothing);
+#endif
         const s88::WestDistributor none; for (size_t k = 0; k < N; ++k) if (const auto& w = is.knobs[k]; w.since > 1 && (is.west() || !w.moves[0].rest.isNull())) {
             const double want = is.west() ? -1 : w.where(w.moves[0], w.moves[0].rest, Json()), has = q->params[k]->get(); if (!is.west() && std::fabs(has - want) > 1e-4) wrong(w.name + ": a state without it does not have it at its default, " + w.text(want) + ", but at " + w.text(has));
             if (is.west()) { const int i = s88::WestDistributor::paramAt(w.moves[0].path); if (std::fabs(q->west->getParam(i) - none.getParam(i)) > 1e-4) wrong(w.name + ": a state without it does not have it at its default"); }
@@ -160,7 +204,7 @@ int check() {
         std::sort(ms.begin(), ms.end()); if (!ms.empty()) late = ms[ms.size() / 2];
         p->removeListener(&h);
     }
-    std::cout << is.id.paddedRight(' ', 18) << " " << N << " settings, " << moved << " heard on one note of the first preset; the largest jump " << juce::String(most, 4) << (which.isEmpty() ? juce::String() : " (" + which + ")") << (is.west() ? juce::String("; in the block it is moved in") : "; in the song " + juce::String(late, 1) + " ms after it is moved") << (bad ? "; SOMETHING IS WRONG" : "") << std::endl;
+    std::cout << juce::String(is.id).paddedRight(' ', 18) << " " << N << " settings, " << moved << " heard on one note of the first preset; the largest jump " << juce::String(most, 4) << (which.isEmpty() ? juce::String() : " (" + which + ")") << (is.west() ? juce::String("; in the block it is moved in") : "; in the song " + juce::String(late, 1) + " ms after it is moved") << (bad ? "; SOMETHING IS WRONG" : "") << std::endl;
     return bad ? 1 : 0;
 }
 #endif
@@ -180,6 +224,11 @@ int main(int argc, char** argv) {
     }
     baked = all.getChildFile(a[0]);
     juce::ScopedJuceInitialiser_GUI gui;
+#ifndef S88_CORE_CHECK
+    // SettingsCheck BAKED --one ID --float FOLDER
+    if (a.size() == 3 && a[1] == "--float")
+        return reference(juce::File::getCurrentWorkingDirectory().getChildFile(a[2]));
+#endif
 #ifndef S88_ONLY_COST
     if (!costs) return check();
 #endif

@@ -41,7 +41,7 @@ function text(q, x) {
   if (q.names) return q.names[clamp(Math.round(v - q.min), 0, q.names.length - 1)];
   if (q.none && Math.round(v) === 0) return q.none;
   if (u === 'keys') { const k = Math.round(v); return NOTES[k % 12] + (Math.floor(k / 12) - 1); }
-  if (u === 'pan') { const k = Math.round(a); return k ? (v < 0 ? 'L ' : 'R ') + k : 'Centre'; }
+  if (u === 'pan') { const k = Math.round(a); return k ? (v < 0 ? 'L ' : 'R ') + k : 'Center'; }
   if (u === 's' || u === 'ms') { const m = u === 's' ? v * 1000 : v; return m === 0 ? '0 ms' : m < 10 ? fixed(m, 1) + ' ms' : m < 1000 ? fixed(m, 0) + ' ms' : m < 10000 ? fixed(m / 1000, 2) + ' s' : m < 120000 ? fixed(m / 1000, 1) + ' s' : fixed(m / 60000, 1) + ' min'; }
   if (u === 'Hz') return a >= 1000 ? fixed(v / 1000, 2) + ' kHz' : fixed(v, a >= 100 ? 0 : a >= 10 ? 1 : a >= 1 ? 2 : 3) + ' Hz';
   if (q.steps) return (q.min < 0 && v > 0 ? '+' : '') + fixed(v, 0) + (u ? ' ' + u : '');

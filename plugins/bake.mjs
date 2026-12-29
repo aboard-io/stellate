@@ -13,6 +13,10 @@ const catalog = JSON.parse(fs.readFileSync(path.join(HERE, 'catalog.json'), 'utf
 const H = createRequire(import.meta.url)('../tests/headless.js').boot(); await H.ready;
 const W = globalThis.window, M = W.S88, A = W.S88App, C = W.S88C, HS = W.S88Hosts, O = W.S88Ops, clone = x => JSON.parse(JSON.stringify(x));
 const patches = new Map(JSON.parse(fs.readFileSync(path.join(UI, 'presets/patches.json'), 'utf8')).map(x => [x.name, x.patch])), kits = new Map(JSON.parse(fs.readFileSync(path.join(UI, 'presets/kits.json'), 'utf8')).map(x => [x.name, x]));
+// Preserve the operators addressed by existing automation. The app now stores
+// these sounds as instrument controls, with a different set of parameters.
+// MIT, ui/presets/patches.json at 0f48fa405c140aa5173905d9ab3f17f79f0c0fa6.
+const models = JSON.parse(fs.readFileSync(path.join(HERE, 'model-patches.json'), 'utf8'));
 const at = (o, p) => p.reduce((q, k) => (q == null ? undefined : q[k]), o), nice = s => { s = String(s).replace(/_/g, ' ').trim(); return s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : s; };
 
 /** a song of one track, with nothing on the master but a limiter that catches what would clip */
@@ -20,7 +24,7 @@ function single(track, more = {}) {
   const s = M.initSong(1), tr = Object.assign(s.tracks[0], track); s.id = 'plugin'; s.name = 'PLUGIN'; delete s.host;
   tr.level = 80; tr.pan = 0; tr.color = 'RED'; tr.midiCh = 1; tr.cur = 0; delete tr.mute; delete tr.solo;
   tr.patterns = [Object.assign(clone(M.initSong(1).tracks[0].patterns[0]), { notes: [] })]; tr.inserts = (tr.inserts || []).filter(x => x && x.type !== 'OFF');
-  Object.assign(s.mix, { comp: 0, glue: 0, tape: 0, monoBass: 0, limiter: 1, ceiling: -0.3, dither: 0 }); s.fx = s.fx.map(f => Object.assign(f, { type: 'OFF', ret: 0 }));
+  Object.assign(s.mix, { comp: 0, glue: 0, tape: 0, monoBass: 0, limiter: 1, ceiling: -0.3, dither: 0 }); if (s.fx) s.fx = s.fx.map(f => Object.assign(f, { type: 'OFF', ret: 0 }));
   return Object.assign(s, more);
 }
 const V = createRequire(import.meta.url)('./ui/moves.js'), words = W.S88Settings.nice, SCHEMA = W.S88Schema, first = 'Main';
@@ -48,7 +52,8 @@ const KINDS = {
   },
   drone(e) {
     const D = W.S88DroneVoices, T = W.S88DroneTunings, box = ['tracks', 0, 'inserts', 0, 'drone'], logs = LOGS(D), DIVS = M.LFO_DIVS.map(x => words(x).replace('Dot', 'dot'));
-    const whole = D.state({ inserts: Array.from({ length: D.INSERTS }, (_, i) => ({ id: i + 1, type: 'DRIVE' })) }), first12 = new Map(DRONE_FIRST);
+    // Probe four continuous insert controls. Presets keep their own insert types.
+    const whole = D.state({ inserts: Array.from({ length: D.INSERTS }, (_, i) => ({ id: i + 1, type: 'USER' })) }), first12 = new Map(DRONE_FIRST);
     /** the place a control sets, found by setting it */
     const place = id => { const a = clone(whole), b = clone(whole), ca = D.control(a, id), cb = D.control(b, id); if (!ca) return null; ca.set(ca.lo); cb.set(cb.hi); let to = null; const walk = (x, y, p) => { if (typeof y !== 'object' || !y) { if (x !== y) to = p; return; } for (const k of Object.keys(y)) walk(x[k], y[k], [...p, Array.isArray(y) ? (p.length === 1 && p[0] === 'inserts' ? { id: y[k].id } : +k) : k]); }; walk(a, b, []); return { c: ca, to }; };
     const insert = k => { const most = Object.fromEntries(M.INSERT_TYPES.filter(t => t.params[k] && t.params[k].list).map(t => [t.name, t.params[k].list.length - 1])); return i => ({ of: ['inserts', { id: i }, 'type'], most }); };
@@ -78,7 +83,7 @@ const KINDS = {
   },
   model(e) {
     const songs = e.presets.map(q => {
-      const patch = clone(patches.get(q.from) || (() => { throw new Error('No sound called ' + q.from); })()), full = M.patch(patch), { env, ...op } = q.op; Object.assign(full.ops[0], op); Object.assign(full.ops[0].env, env || {});
+      const patch = clone(models[q.from] || patches.get(q.from) || (() => { throw new Error('No sound called ' + q.from); })()), full = M.patch(patch), { env, ...op } = q.op; Object.assign(full.ops[0], op); Object.assign(full.ops[0].env, env || {});
       full.name = q.name; full.filter = 1; full.cut = 127; full.res = 0; Object.assign(full, q.patch); return { name: q.name, song: single({ name: q.name.toUpperCase().slice(0, 14), mode: e.mono && !q.poly ? 1 : 0, patch: full }) };
     });
     // each number of the instrument has a name for what is played: one parameter for them all, called by each
@@ -137,6 +142,9 @@ const KINDS = {
     return { params, all: DM.params(base.tracks[0]).map(p => p.key), presets: bank(params, songs) };
   },
   effect(e) {
+    const missing = e.effect.filter(type => !M.INSERT_TYPES.some(t => t.name === type));
+    if (missing.length)
+      throw new Error(e.id + ' requires unavailable engine inserts ' + missing.join(', '));
     if (e.face) {
       const sheet = W.S88Effect.sheet(W.S88Micro.NATIVE_FACES[e.face]);
       const presets = [{ name: 'Flat', values: {} }, ...sheet.presets];

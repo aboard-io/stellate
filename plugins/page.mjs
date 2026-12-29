@@ -14,7 +14,7 @@ for (const f of fs.readdirSync(folder).filter(f => f.endsWith('.ftl')).sort()) f
 const said = text => { const out = new Set(), take = id => { if (out.has(id) || !words.has(id)) return; out.add(id); for (const m of words.get(id).matchAll(/\{ *(-?[a-zA-Z][\w-]*)/g)) take(m[1]); }; for (const m of text.matchAll(/(['"`])([a-z][\w-]*)\1/g)) take(m[2]); for (const m of text.matchAll(/\b(?:t|msg)\((['"`])([a-z][\w-]*-)\1 *\+/g)) for (const id of words.keys()) if (id.startsWith(m[2])) take(id); return [...out].map(id => words.get(id)).join('\n'); };
 const { files: _, ...english } = JSON.parse(read('locales/en/manifest.json'));
 
-const SONG = ['model.js', 'os/doc/ops.js'], PLAIN = { css: ['kit/plain.css', '@shell.css'], js: ['kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'kit/controls.js', '@shell.js'] };
+const SONG = ['model.js', 'os/doc/ops.js'], PLAIN = { css: ['kit/plain.css', '@shell.css'], js: ['kit/frames.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'kit/controls.js', '@shell.js'] };
 const PARTS = { css: ['room.css', 'hw-controls.css', 'kit/kit.css', 'kit/parts.css', 'kit/classic-panel.css'], js: ['kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/lettering.js', 'kit/parts.js', 'hw-controls.js', 'kit/hold.js', 'kit/classic-line.js', 'kit/classic-pegs.js', 'kit/classic-panel.js'] };
 const parts = () => fs.readdirSync(path.join(UI, 'kit/parts')).map(f => 'kit/parts/' + f);
 const rack = e => ({ css: [...PARTS.css, 'rack-studio.css', 'rack-matrix.css', 'rack-case.css', 'rack-cube.css', 'rack-whole.css', 'kit/hundred-panel.css', 'kit/rack.css'],
@@ -22,7 +22,7 @@ const rack = e => ({ css: [...PARTS.css, 'rack-studio.css', 'rack-matrix.css', '
     ...PARTS.js, 'kit/picker.js', 'kit/rack-signals.js', 'kit/rack-looks.js', 'kit/lamp-places.js', 'kit/rack-faces.js', 'kit/rack-dress.js', 'kit/hundred-panel.js', 'kit/rack-adapters.js', 'kit/keep.js', 'kit/classic-drums.js', ...(e.id === 'hundred' ? [] : ['kit/classics/' + e.id.replace('-', '') + '.js']), 'kit/rack-lamps.js', 'kit/rack.js', 'kit/zoom.js', 'kit/rack-panel.js', 'rack-whole.js', 'rack-matrix.js', 'rack-case.js', 'rack-cube.js', 'rack-studio.js', '@rack.js'],
   data: () => { const d = JSON.parse(read('spl/racks.json')); return { 'spl/racks.json': JSON.stringify({ ...d, racks: d.racks.filter(r => e.racks.includes(r.id) || r.id.startsWith(e.rackPrefix)), modules: [], libs: {} }) }; }, files: parts() });
 const PAGES = {
-  west: () => ({ css: ['room.css', 'west-distributor.css'], js: ['kit/true-lamps.js', 'kit/sketch-paper.js', 'west-distributor-dsp.js', 'os/core/lab-store.js', 'os/core/lab-west.js', 'west-distributor.js', '@west.js'] }),
+  west: () => ({ css: ['room.css', 'west-distributor.css'], js: ['model.js', 'kit/true-lamps.js', 'kit/sketch-paper.js', 'west-distributor-dsp.js', 'os/core/lab-store.js', 'os/core/lab-west.js', 'west-distributor.js', '@west.js'] }),
   drone: () => ({ css: ['room.css', 'kit/kit.css', 'kit/parts.css', 'hw-controls.css', 'kit/labs.css', 'drone-machine.css'], js: [...SONG, 'kit/icons.js', 'kit/kit.js', 'kit/true-lamps.js', 'kit/parts.js', 'kit/cube.js', 'hw-controls.js', 'scope-engine.js', 'kit/labs.js', 'drone-tunings.js', 'drone-kinds.js', 'drone-voices.js', 'os/core/lab-store.js', 'os/core/drone-player.js', 'os/core/lab-drone.js', 'drone-tubes.js', 'drone-desk.js', 'drone-machine.js', 'drone-lab.js', '@drone.js'], files: parts() }),
   model: () => ({ css: ['kit/model-pictures.css'], js: [...SONG, 'kit/model-shapes.js', 'kit/model-pictures.js', '@model.js'] }),
   rack, drums: e => ({ ...rack({ ...e, racks: [], rackPrefix: '-' }), js: rack(e).js.filter(f => !/classics\//.test(f)).flatMap(f => (f === 'kit/classic-drums.js' ? [f, 'kit/classics/' + e.id.replace('-machine', '') + '.js'] : [f])) }),
@@ -37,7 +37,8 @@ const PAGES = {
 // `X?.f()`) may do without. A whole file is missed only in a rack's page and a drum machine's, which are most of the app; the others are small,
 // and their scripts have halves that only the app comes to. SPARE is what is called on ways that no plug-in takes: other instruments' faces, a mixer's EQ, a song given whole to an engine.
 const SPARE = { 'os/core/hosts.js': ['S88.editsBetween', 'S88.songForEngine', 'S88SongSpl', 'S88Spl'], 'rack-whole.js': ['S88WestLab', 'S88Sheet', 'S88SynthbookLab', 'S88WestDistributor'],
-  'kit/controls.js': ['S88Cube', 'S88.eqDb', 'S88.eqCurve'], 'rack-studio.js': ['S88RackLabFace'], 'os/core/rack-tracks.js': ['S88Lab85'], 'kit/fx-face.js': ['S88.call', 'S88.insertUses', 'S88.mediaPuts', 'S88.songForEngine'] };
+  'os/core/rack-whole.js': ['S88Library.waveGroup'], 'kit/classic-drums.js': ['S88DrumBench.steps'],
+  'kit/controls.js': ['S88D.filterCurve', 'S88Library.waveGroup', 'S88ShapeBox.headed', 'S88Cube', 'S88.eqDb', 'S88.eqCurve'], 'rack-studio.js': ['S88SynthbookLab', 'S88FxFace.open', 'S88RackLabFace'], 'os/core/rack-tracks.js': ['S88Lab85'], 'kit/fx-face.js': ['S88.call', 'S88.insertUses', 'S88.mediaPuts', 'S88.songForEngine'] };
 const bare = t => t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '');
 function wants(js) {
   const files = new Map([...LANG, ...js].map(f => [f, bare(read(f))])), made = new Map(), all = [...files.values()].join('\n'), bad = new Set(), word = (w, t) => w === 'push' || new RegExp('(?<![.\\w$])' + w + '\\b').test(t);

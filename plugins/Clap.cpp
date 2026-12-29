@@ -1,0 +1,600 @@
+// One CLAP entry for all bundles. Product data lives next to the binary.
+#include <clap/clap.h>
+#include <clap/ext/configurable-audio-ports.h>
+#include <sstream>
+#include "Mac.h"
+#include "Core.h"
+#include <zlib.h>
+
+namespace {
+#include "Page.h"
+std::string resource(const char *name) {
+    return native::file(name);
+}
+using P = const clap_plugin_t *;
+constexpr clap_id byps = 0x62797073;
+bool same(const char *a, const char *b) {
+    return a && !strcmp(a, b);
+}
+const clap_plugin_descriptor_t *descriptor() {
+    const auto &d = product();
+    static const char *features[] = {d.effect() ? CLAP_PLUGIN_FEATURE_AUDIO_EFFECT
+                                                : CLAP_PLUGIN_FEATURE_INSTRUMENT,
+                                     CLAP_PLUGIN_FEATURE_STEREO, nullptr};
+    static const clap_plugin_descriptor_t desc = {
+        CLAP_VERSION, d.uid.c_str(), d.name.c_str(), "Stellate", "", "", "", d.version.c_str(), "", features};
+    return &desc;
+}
+// Walk the host list in place. A parameter or a foreign event takes no MIDI slot.
+struct Midi {
+    const clap_input_events_t *list;
+    struct Cursor {
+        const clap_input_events_t *list;
+        uint32_t i;
+        bool operator!=(Cursor other) const { return i != other.i; }
+        void operator++() { ++i; }
+        struct Message {
+            int numBytes, samplePosition;
+            std::array<uint8_t, 3> data;
+        };
+        Message operator*() const {
+            auto h = list->get(list, i);
+            if (!h || h->space_id)
+                return {};
+            // The VST3 adapter emits CLAP notes even for MIDI-only ports.
+            if ((h->type == CLAP_EVENT_NOTE_ON || h->type == CLAP_EVENT_NOTE_OFF) &&
+                h->size >= sizeof(clap_event_note_t)) {
+                auto &n = *reinterpret_cast<const clap_event_note_t *>(h);
+                if (n.key < 0 || n.key > 127 || !std::isfinite(n.velocity))
+                    return {};
+                return {3,
+                        int(h->time),
+                        {uint8_t(h->type == CLAP_EVENT_NOTE_ON ? 0x90 : 0x80), uint8_t(n.key),
+                         uint8_t(std::lround(127 * std::clamp(n.velocity, 0., 1.)))}};
+            }
+            if (h->type != CLAP_EVENT_MIDI || h->size < sizeof(clap_event_midi_t))
+                return {};
+            auto m = reinterpret_cast<const clap_event_midi_t *>(h);
+            return {3, int(h->time), {m->data[0], m->data[1], m->data[2]}};
+        }
+    };
+    Cursor begin() const { return {list, 0}; }
+    Cursor end() const { return {list, list ? list->size(list) : 0}; }
+    int getNumEvents() const { return int(end().i); }
+};
+struct Plugin {
+    clap_plugin_t api{};
+    Core core;
+    Page editor{core};
+    const clap_host_t *host;
+    const clap_host_params_t *params = nullptr;
+    const clap_host_state_t *state = nullptr;
+    void *timer = nullptr;
+    void *view = nullptr;
+    uint32_t width = core.is.width, height = core.is.height;
+    int latency = 0;
+    std::array<uint32_t, 2> inputs{2, 2};
+    std::vector<clap_id> ids;
+    struct Change {
+        char kind;
+        int index;
+        float value;
+    };
+    std::array<Change, 8192> queue{};
+    std::atomic<unsigned> read{0}, write{0};
+    bool reporting = false;
+    explicit Plugin(const clap_host_t *h) : host(h) {
+        for (auto &k : core.is.knobs) {
+            // The installed formats have always used this hash of the stable ASCII key.
+            uint32_t id = 0;
+            for (unsigned char c : k.id)
+                id = id * 31 + c;
+            ids.push_back(id & 0x7fffffff);
+        }
+        ids.push_back(byps);
+    }
+    int index(clap_id id) const {
+        auto i = std::find(ids.begin(), ids.end(), id);
+        return i == ids.end() ? -1 : int(i - ids.begin());
+    }
+    int scale(int i) const { return ids[i] == byps ? 1 : std::max(1, core.is.knobs[i].steps - 1); }
+    void init() {
+        params = static_cast<const clap_host_params_t *>(host->get_extension(host, CLAP_EXT_PARAMS));
+        state = static_cast<const clap_host_state_t *>(host->get_extension(host, CLAP_EXT_STATE));
+        core.notify = [this](char kind, int k, float value) {
+            if (!reporting)
+                return;
+            if (kind == 'p') {
+                rescan();
+                return;
+            }
+            unsigned at = write.load();
+            if (at - read.load() >= queue.size()) {
+                rescan();
+                return;
+            }
+            queue[at % queue.size()] = {kind, k, value};
+            write.store(at + 1);
+            if (params)
+                params->request_flush(host);
+        };
+        timer = native::timer(this, [](void *p) {
+            auto &s = *static_cast<Plugin *>(p);
+            s.reporting = true;
+            s.core.timerCallback();
+            s.reporting = false;
+            if (s.latency != s.core.getLatencySamples()) {
+                s.latency = s.core.getLatencySamples();
+                s.host->request_restart(s.host);
+            }
+        });
+    }
+    void rescan() {
+        if (params)
+            params->rescan(host, CLAP_PARAM_RESCAN_VALUES);
+    }
+    void close() {
+        if (!view)
+            return;
+        native::close(view);
+        view = nullptr;
+        reporting = true;
+        for (size_t i = 0; i < core.params.size(); ++i)
+            core.grip(i, false);
+        reporting = false;
+        if (core.studio)
+            core.studio->engine().taps().stopAll();
+        if (core.is.id == "surgical-eq")
+            core.studio->command({s88::Command::InsertListen, 0, 0, 0, 0});
+    }
+    ~Plugin() {
+        native::stop(timer);
+        close();
+    }
+    void flush(const clap_input_events_t *in, const clap_output_events_t *out) {
+        const auto n = in ? in->size(in) : 0;
+        // A host may group points by parameter index. The bank defines
+        // the starting positions for the other changes in this block.
+        for (bool bank : {true, false})
+            for (uint32_t j = 0; j < n; ++j) {
+                const auto *h = in->get(in, j);
+                if (!h || h->space_id || h->type != CLAP_EVENT_PARAM_VALUE ||
+                    h->size < sizeof(clap_event_param_value_t))
+                    continue;
+                auto &e = *reinterpret_cast<const clap_event_param_value_t *>(h);
+                if (bank != (e.param_id == 0x70727374))
+                    continue;
+                if (bank && e.value >= 0 && e.value < core.getNumPrograms()) {
+                    core.setCurrentProgram(int(std::lround(e.value)), true);
+                    continue;
+                }
+                int k = index(e.param_id);
+                if (k < 0 || !std::isfinite(e.value))
+                    continue;
+                if (e.param_id == byps)
+                    core.bypass = e.value >= .5;
+                else
+                    core.params[k]->setValue(float(e.value / scale(k)));
+            }
+        unsigned at = read.load(), end = write.load();
+        while (out && at != end) {
+            auto c = queue[at % queue.size()];
+            clap_event_param_value_t v{};
+            clap_event_param_gesture_t g{};
+            if (c.kind == '=') {
+                v.header = {sizeof v, 0, 0, CLAP_EVENT_PARAM_VALUE, CLAP_EVENT_IS_LIVE};
+                v.param_id = ids[c.index];
+                v.value = c.value * scale(c.index);
+                v.channel = v.key = v.port_index = v.note_id = -1;
+                if (!out->try_push(out, &v.header))
+                    break;
+            } else {
+                g.header = {
+                    sizeof g, 0, 0,
+                    uint16_t(c.kind == '(' ? CLAP_EVENT_PARAM_GESTURE_BEGIN : CLAP_EVENT_PARAM_GESTURE_END),
+                    CLAP_EVENT_IS_LIVE};
+                g.param_id = ids[c.index];
+                if (!out->try_push(out, &g.header))
+                    break;
+            }
+            read.store(++at);
+        }
+    }
+    clap_process_status process(const clap_process_t &b) {
+        flush(b.in_events, b.out_events);
+        Core::Block audio{int(b.frames_count), nullptr, nullptr};
+        if (b.audio_outputs_count && b.audio_outputs[0].channel_count == 2 && b.audio_outputs[0].data32) {
+            audio.l = b.audio_outputs[0].data32[0];
+            audio.r = b.audio_outputs[0].data32[1];
+            b.audio_outputs[0].constant_mask = 0;
+        } else if (b.frames_count)
+            return CLAP_PROCESS_ERROR;
+        auto channel = [&](unsigned bus, unsigned ch) -> float * {
+            if (bus >= b.audio_inputs_count)
+                return nullptr;
+            auto &p = b.audio_inputs[bus];
+            return p.data32 && p.channel_count > ch ? p.data32[ch] : nullptr;
+        };
+        audio.left = channel(0, 0);
+        audio.right = channel(0, 1);
+        audio.key = channel(1, 0);
+        audio.keyR = channel(1, 1);
+        if (auto t = b.transport) {
+            audio.rolls = t->flags & CLAP_TRANSPORT_IS_PLAYING;
+            if (t->flags & CLAP_TRANSPORT_HAS_TEMPO)
+                audio.bpm = t->tempo;
+            if (t->flags & CLAP_TRANSPORT_HAS_BEATS_TIMELINE)
+                audio.sixteenth = 4. * t->song_pos_beats / CLAP_BEATTIME_FACTOR;
+        }
+        core.play(audio, Midi{b.in_events}, core.bypass.load());
+        return CLAP_PROCESS_CONTINUE;
+    }
+};
+Plugin &self(P p) {
+    return *static_cast<Plugin *>(p->plugin_data);
+}
+const clap_plugin_params_t params{
+    [](P p) { return uint32_t(self(p).ids.size()); },
+    [](P p, uint32_t i, clap_param_info_t *q) {
+        auto &s = self(p);
+        if (i >= s.ids.size())
+            return false;
+        *q = {};
+        q->id = s.ids[i];
+        q->flags = CLAP_PARAM_IS_AUTOMATABLE | CLAP_PARAM_REQUIRES_PROCESS;
+        q->max_value = s.scale(i);
+        if (q->id == byps) {
+            strcpy(q->name, "Bypass");
+            q->flags |= CLAP_PARAM_IS_BYPASS | CLAP_PARAM_IS_STEPPED;
+        } else {
+            const auto &k = s.core.is.knobs[i];
+            if (k.steps > 1)
+                q->flags |= CLAP_PARAM_IS_STEPPED;
+            q->default_value = k.snap(s.core.is.stands[0][i]) * q->max_value;
+            snprintf(q->name, sizeof q->name, "%s", k.name.c_str());
+            snprintf(q->module, sizeof q->module, "%s", k.group.c_str());
+        }
+        return true;
+    },
+    [](P p, clap_id id, double *v) {
+        auto &s = self(p);
+        int i = s.index(id);
+        if (i < 0)
+            return false;
+        *v = id == byps ? double(s.core.bypass.load())
+                        : s.core.is.knobs[i].snap(s.core.params[i]->get()) * s.scale(i);
+        return true;
+    },
+    [](P p, clap_id id, double v, char *b, uint32_t n) {
+        auto &s = self(p);
+        int i = s.index(id);
+        if (i < 0 || !n || !std::isfinite(v))
+            return false;
+        std::string t = id == byps ? (v >= .5 ? "On" : "Off") : s.core.is.knobs[i].text(v / s.scale(i));
+        snprintf(b, n, "%s", t.c_str());
+        return true;
+    },
+    [](P p, clap_id id, const char *b, double *v) {
+        auto &s = self(p);
+        int i = s.index(id);
+        if (i < 0 || !b)
+            return false;
+        *v = id == byps ? double(same(b, "On") || same(b, "1"))
+                        : s.core.params[i]->getValueForText(b) * s.scale(i);
+        return true;
+    },
+    [](P p, const clap_input_events_t *in, const clap_output_events_t *out) { self(p).flush(in, out); }};
+const clap_plugin_audio_ports_t ports{
+    [](P p, bool in) -> uint32_t {
+        auto &d = self(p).core.is;
+        return in ? (d.effect() ? (d.id == "surgical-eq" ? 2 : 1) : 0) : 1;
+    },
+    [](P p, uint32_t i, bool in, clap_audio_port_info_t *q) {
+        if (i >= ports.count(p, in))
+            return false;
+        *q = {};
+        q->id = i;
+        q->flags = i ? 0 : CLAP_AUDIO_PORT_IS_MAIN;
+        q->channel_count = in ? self(p).inputs[i] : 2;
+        q->port_type = q->channel_count == 1 ? CLAP_PORT_MONO : CLAP_PORT_STEREO;
+        const bool pair = !i && self(p).core.is.effect() && self(p).inputs[0] == 2;
+        q->in_place_pair = pair ? 0 : CLAP_INVALID_ID;
+        strcpy(q->name, i ? "Hears" : in ? "Input" : "Output");
+        return true;
+    },
+};
+using Layout = clap_audio_port_configuration_request_t;
+bool canRoute(P p, const Layout *changes, uint32_t n) {
+    for (uint32_t i = 0; i < n; ++i) {
+        const auto &q = changes[i];
+        if (q.port_index >= ports.count(p, q.is_input))
+            return false;
+        const bool mono = q.channel_count == 1 && q.is_input;
+        if (!mono && q.channel_count != 2)
+            return false;
+        if (q.port_type && !same(q.port_type, mono ? CLAP_PORT_MONO : CLAP_PORT_STEREO))
+            return false;
+    }
+    return true;
+}
+const clap_plugin_configurable_audio_ports_t routing{
+    canRoute,
+    [](P p, const Layout *changes, uint32_t n) {
+        if (!canRoute(p, changes, n))
+            return false;
+        for (uint32_t i = 0; i < n; ++i)
+            if (changes[i].is_input)
+                self(p).inputs[changes[i].port_index] = changes[i].channel_count;
+        return true;
+    },
+};
+const clap_plugin_note_ports_t notes{[](P, bool in) { return in ? 1u : 0u; },
+                                     [](P, uint32_t i, bool in, clap_note_port_info_t *q) {
+                                         if (i || !in)
+                                             return false;
+                                         *q = {};
+                                         q->supported_dialects = q->preferred_dialect =
+                                             CLAP_NOTE_DIALECT_MIDI;
+                                         strcpy(q->name, "Notes");
+                                         return true;
+                                     }};
+// Size prefix bounds decompression. Streams may transfer a single byte per call.
+constexpr unsigned limit = 16 << 20;
+const clap_plugin_state_t state{
+    [](P p, const clap_ostream_t *out) {
+        auto json = self(p).core.save();
+        if (json.size() > limit)
+            return false;
+        uLongf n = compressBound(json.size());
+        std::vector<uint8_t> b(n + 8);
+        memcpy(b.data(), "S88\1", 4);
+        for (int i = 0; i < 4; ++i)
+            b[i + 4] = uint8_t(json.size() >> (i * 8));
+        if (compress(b.data() + 8, &n, (const Bytef *)json.data(), json.size()) != Z_OK)
+            return false;
+        for (size_t i = 0; i < n + 8;) {
+            auto w = out->write(out, b.data() + i, n + 8 - i);
+            if (w <= 0)
+                return false;
+            i += w;
+        }
+        return true;
+    },
+    [](P p, const clap_istream_t *in) {
+        std::vector<uint8_t> b;
+        uint8_t buf[4096];
+        for (;;) {
+            auto n = in->read(in, buf, sizeof buf);
+            if (!n)
+                break;
+            if (n < 0 || n > sizeof buf || b.size() + n > compressBound(limit) + 8)
+                return false;
+            b.insert(b.end(), buf, buf + n);
+        }
+        if (b.size() < 8 || memcmp(b.data(), "S88\1", 4))
+            return false;
+        uLongf n = 0;
+        for (int i = 7; i >= 4; --i)
+            n = n * 256 + b[i];
+        if (!n || n > limit)
+            return false;
+        std::string json(n, 0);
+        if (uncompress((Bytef *)json.data(), &n, b.data() + 8, b.size() - 8) != Z_OK || n != json.size() ||
+            !self(p).core.restore(json))
+            return false;
+        self(p).rescan();
+        return true;
+    }};
+bool supports(P, const char *api, bool floating) {
+    return !floating && same(api, CLAP_WINDOW_API_COCOA);
+}
+bool adjust(P p, uint32_t *w, uint32_t *h) {
+    auto &d = self(p).core.is;
+    *w = std::clamp(*w, uint32_t(d.width * (d.effect() || d.kind == "model" ? 3 : 4) / 5),
+                    uint32_t(d.width * 2));
+    *h = uint32_t(std::round(double(*w) * d.height / d.width));
+    return true;
+}
+const clap_plugin_gui_t gui{
+    supports,
+    [](P, const char **api, bool *floating) {
+        *api = CLAP_WINDOW_API_COCOA;
+        *floating = false;
+        return true;
+    },
+    [](P p, const char *api, bool floating) {
+        auto &s = self(p);
+        if (s.view || !supports(p, api, floating))
+            return false;
+        if (s.core.width > 0)
+            s.width = s.core.width;
+        adjust(p, &s.width, &s.height);
+        s.view = native::page(&s, [](void *v, const std::string &text) {
+            auto &s = *static_cast<Plugin *>(v);
+            auto a = Json::parse(text);
+            s.reporting = a[0].str() != "preset";
+            auto r = s.editor.answer(a);
+            s.reporting = false;
+            const auto &cmd = a[0].str();
+            if (cmd == "preset") {
+                s.rescan();
+                if (auto *ext = static_cast<const clap_host_preset_load_t *>(
+                        s.host->get_extension(s.host, CLAP_EXT_PRESET_LOAD))) {
+                    char key[16];
+                    snprintf(key, sizeof key, "%08d", s.core.getCurrentProgram());
+                    ext->loaded(s.host, CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN, nullptr, key);
+                }
+            }
+            if (s.state && (cmd == "preset" || cmd == "change" || cmd == "hold" || cmd == "wdSetState"))
+                s.state->mark_dirty(s.host);
+            return r.dump();
+        });
+        if (s.view)
+            native::resize(s.view, s.width, s.height);
+        return s.view != nullptr;
+    },
+    [](P p) { self(p).close(); },
+    [](P, double) { return false; },
+    [](P p, uint32_t *w, uint32_t *h) {
+        *w = self(p).width;
+        *h = self(p).height;
+        return true;
+    },
+    [](P) { return true; },
+    [](P p, clap_gui_resize_hints_t *h) {
+        auto &d = self(p).core.is;
+        *h = {true, true, true, uint32_t(d.width), uint32_t(d.height)};
+        return true;
+    },
+    adjust,
+    [](P p, uint32_t w, uint32_t h) {
+        auto &s = self(p);
+        if (!s.view)
+            return false;
+        s.width = s.core.width = w;
+        s.height = h;
+        native::resize(s.view, w, h);
+        return true;
+    },
+    [](P p, const clap_window_t *w) {
+        if (!self(p).view || !w || !w->cocoa || !supports(p, w->api, false))
+            return false;
+        native::attach(self(p).view, w->cocoa);
+        return true;
+    },
+    [](P, const clap_window_t *) { return false; },
+    [](P, const char *) {},
+    [](P p) {
+        native::show(self(p).view, true);
+        return true;
+    },
+    [](P p) {
+        native::show(self(p).view, false);
+        return true;
+    }};
+constexpr auto internal = CLAP_PRESET_DISCOVERY_LOCATION_PLUGIN;
+const clap_plugin_preset_load_t load{[](P p, uint32_t kind, const char *, const char *key) {
+    if (kind != internal || !key)
+        return false;
+    char *end = nullptr;
+    auto i = strtol(key, &end, 10);
+    auto &s = self(p);
+    if (end == key || *end || i < 0 || i >= s.core.getNumPrograms())
+        return false;
+    s.core.setCurrentProgram(int(i));
+    s.rescan();
+    if (auto *ext =
+            static_cast<const clap_host_preset_load_t *>(s.host->get_extension(s.host, CLAP_EXT_PRESET_LOAD)))
+        ext->loaded(s.host, kind, nullptr, key);
+    return true;
+}};
+using Provider = clap_preset_discovery_provider_t;
+const clap_preset_discovery_provider_descriptor_t *provider() {
+    static const clap_preset_discovery_provider_descriptor_t d{CLAP_VERSION, descriptor()->id,
+                                                               descriptor()->name, descriptor()->vendor};
+    return &d;
+}
+const clap_preset_discovery_factory_t presets{
+    [](auto *) { return 1u; }, [](auto *, uint32_t i) { return i ? nullptr : provider(); },
+    [](auto *, const clap_preset_discovery_indexer_t *idx, const char *id) -> const Provider * {
+        if (!same(id, provider()->id))
+            return nullptr;
+        return new Provider{provider(),
+                            const_cast<clap_preset_discovery_indexer_t *>(idx),
+                            [](const Provider *p) {
+                                auto *idx =
+                                    static_cast<const clap_preset_discovery_indexer_t *>(p->provider_data);
+                                clap_preset_discovery_location_t loc{CLAP_PRESET_DISCOVERY_IS_FACTORY_CONTENT,
+                                                                     p->desc->name, internal, nullptr};
+                                return idx->declare_location(idx, &loc);
+                            },
+                            [](const Provider *p) { delete p; },
+                            [](const Provider *, uint32_t kind, const char *,
+                               const clap_preset_discovery_metadata_receiver_t *r) {
+                                if (kind != internal)
+                                    return false;
+                                clap_universal_plugin_id_t id{"clap", descriptor()->id};
+                                unsigned i = 0;
+                                for (auto &name : product().presets) {
+                                    // The wrapper sorts keys as strings before numbering programs.
+                                    char key[16];
+                                    snprintf(key, sizeof key, "%08u", i++);
+                                    if (!r->begin_preset(r, name.c_str(), key))
+                                        break;
+                                    r->add_plugin_id(r, &id);
+                                }
+                                return true;
+                            },
+                            [](const Provider *, const char *) -> const void * { return nullptr; }};
+    }};
+const clap_plugin_latency_t latency{[](P p) { return uint32_t(self(p).latency); }};
+const clap_plugin_tail_t tail{[](P p) {
+    auto &c = self(p).core;
+    return uint32_t(c.getTailLengthSeconds() * c.getSampleRate());
+}};
+const clap_plugin_render_t render{[](P) { return false; },
+                                  [](P p, int mode) {
+                                      self(p).core.offline = mode == CLAP_RENDER_OFFLINE;
+                                      return true;
+                                  }};
+const void *extension(P p, const char *id) {
+    if (same(id, CLAP_EXT_PARAMS))
+        return &params;
+    if (same(id, CLAP_EXT_CONFIGURABLE_AUDIO_PORTS) || same(id, CLAP_EXT_CONFIGURABLE_AUDIO_PORTS_COMPAT))
+        return &routing;
+    if (same(id, CLAP_EXT_AUDIO_PORTS))
+        return &ports;
+    if (same(id, CLAP_EXT_NOTE_PORTS) && !self(p).core.is.effect())
+        return &notes;
+    if (same(id, CLAP_EXT_STATE))
+        return &state;
+    if (same(id, CLAP_EXT_LATENCY))
+        return &latency;
+    if (same(id, CLAP_EXT_TAIL))
+        return &tail;
+    if (same(id, CLAP_EXT_RENDER))
+        return &render;
+    if (same(id, CLAP_EXT_GUI))
+        return &gui;
+    if (same(id, CLAP_EXT_PRESET_LOAD) || same(id, CLAP_EXT_PRESET_LOAD_COMPAT))
+        return &load;
+    return nullptr;
+}
+const clap_plugin_factory_t factory{
+    [](auto *) { return 1u; }, [](auto *, uint32_t i) { return i ? nullptr : descriptor(); },
+    [](auto *, const clap_host_t *h, const char *id) -> P {
+        if (!h || !clap_version_is_compatible(h->clap_version) || !same(id, descriptor()->id))
+            return nullptr;
+        auto *s = new Plugin(h);
+        s->api = {descriptor(),
+                  s,
+                  [](P p) {
+                      self(p).init();
+                      return true;
+                  },
+                  [](P p) { delete &self(p); },
+                  [](P p, double rate, uint32_t, uint32_t max) {
+                      auto &s = self(p);
+                      s.core.prepareToPlay(rate, int(std::min(8192u, max)));
+                      s.latency = s.core.getLatencySamples();
+                      return true;
+                  },
+                  [](P) {},
+                  [](P) { return true; },
+                  [](P) {},
+                  [](P p) { self(p).core.reset(); },
+                  [](P p, const clap_process_t *b) { return self(p).process(*b); },
+                  extension,
+                  [](P) {}};
+        return &s->api;
+    }};
+} // namespace
+extern "C" CLAP_EXPORT const clap_plugin_entry_t clap_entry{
+    CLAP_VERSION, [](const char *) { return !product().bank.empty() && !product().knobs.empty(); }, []() {},
+    [](const char *id) -> const void * {
+        if (same(id, CLAP_PLUGIN_FACTORY_ID))
+            return &factory;
+        if (same(id, CLAP_PRESET_DISCOVERY_FACTORY_ID) || same(id, CLAP_PRESET_DISCOVERY_FACTORY_ID_COMPAT))
+            return &presets;
+        return nullptr;
+    }};

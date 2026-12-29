@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+  <dict>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>English</string>
+    <key>CFBundleExecutable</key>
+    <string>${AUV2_OUTPUT_NAME}</string>
+    <key>CFBundleIdentifier</key>
+    <string>${AUV2_BUNDLE_IDENTIFIER}</string>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundleIconFile</key>
+    <string>${icon_file}</string>
+    <key>CFBundleName</key>
+    <string>${AUV2_OUTPUT_NAME}</string>
+    <key>CFBundlePackageType</key>
+    <string>BNDL</string>
+    <key>CFBundleShortVersionString</key>
+    <string>${AUV2_BUNDLE_VERSION}</string>
+    <key>CFBundleSignature</key>
+    <string>????</string>
+    <key>CFBundleVersion</key>
+    <string>${AUV2_BUNDLE_VERSION}</string>
+    <key>NSPrincipalClass</key>
+    <string/>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>AudioComponents</key>
+    <array>
+      <dict>
+        <key>name</key><string>${AUV2_MANUFACTURER_NAME}: ${AUV2_OUTPUT_NAME}</string>
+        <key>description</key><string>${AUV2_OUTPUT_NAME}</string>
+        <key>factoryFunction</key><string>wrapAsAUV2_inst0Factory</string>
+        <key>manufacturer</key><string>${AUV2_MANUFACTURER_CODE}</string>
+        <key>subtype</key><string>${AUV2_SUBTYPE_CODE}</string>
+        <key>type</key><string>${AUV2_INSTRUMENT_TYPE}</string>
+        <key>version</key><integer>${version_number}</integer>
+        <key>sandboxSafe</key><true/>
+      </dict>
+    </array>
+  </dict>
+</plist>

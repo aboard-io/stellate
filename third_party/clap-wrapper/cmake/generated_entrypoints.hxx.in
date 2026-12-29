@@ -1,0 +1,8 @@
+#pragma once
+#include "detail/auv2/auv2_base_classes.h"
+
+struct wrapAsAUV2_inst0 : free_audio::auv2_wrapper::WrapAsAUV2 {
+    explicit wrapAsAUV2_inst0(AudioComponentInstance ci)
+        : WrapAsAUV2("@AUV2_OUTPUT_NAME@", "", 0, ci) {}
+};
+AUSDK_COMPONENT_ENTRY(ausdk::AUMusicDeviceFactory, wrapAsAUV2_inst0);

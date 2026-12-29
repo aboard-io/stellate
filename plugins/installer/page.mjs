@@ -16,9 +16,10 @@ a { display: flex; flex-direction: column; justify-content: center; align-items:
 .top a { background: var(--go); border-color: var(--go); color: #fff; padding: 8px 26px; font-size: 18px }
 ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap: 12px } li { display: grid; grid-template-columns: 88px 1fr; gap: 10px 14px; align-items: center; background: var(--card); border-radius: 16px; padding: 12px; box-shadow: 0 2px 8px rgba(24,30,34,.12) } li p { font-size: 15px } .end { margin: 28px 4px 0; display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: center } .end a { flex-direction: row; gap: 8px } li a { grid-column: 1 / -1; flex-direction: row; gap: 8px }
 </style></head><body><main>
-<section class="top"><img src="top.png" width="680" height="196" alt=""><div><span><h1>Stellate plug-ins</h1><p>${plugins.length} instruments and effects for your music program. VST3, Audio Unit, and apps that run on their own.</p><p>For macOS 11 or later, on Apple silicon and Intel. Version ${esc(version)}.</p></span><a href="${url(disk.file)}" download>Download them all<small>${mb(disk.bytes)}</small></a></div></section>
+<section class="top"><img src="top.png" width="680" height="196" alt=""><div><span><h1>Stellate plug-ins</h1><p>${plugins.length} instruments and effects for your music program. CLAP, VST3, Audio Unit, and apps that run on their own.</p><p>For macOS 11 or later. Version ${esc(version)}.</p></span><a href="${url(disk.file)}" download>Download them all<small>${mb(disk.bytes)}</small></a></div></section>
 ${GROUPS.map(([, t, , cats]) => [t, plugins.filter(p => cats.includes(p.category))]).filter(([, l]) => l.length).map(([t, l]) => `<h2>${t}</h2><ul>${l.map(card).join('\n')}</ul>`).join('\n')}
-<p class="end">Our own code has the MIT licence. JUCE, which is inside, is under the GNU AGPL, version 3, and so are the plug-ins as a whole. <a href="${url(source.file)}" download>Source code<small>${mb(source.bytes)}</small></a></p>
+<p class="end">Our code uses the MIT license.
+${source ? `<a href="${url(source.file)}" download>Source code<small>${mb(source.bytes)}</small></a>` : ''}</p>
 </main></body></html>
 `;
 }

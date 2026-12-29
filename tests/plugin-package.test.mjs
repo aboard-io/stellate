@@ -6,7 +6,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { refused, refusedFile, replace } from '../tools/out-folder.mjs';
-import { notices, settle, taken } from '../tools/package_mac_vsts.mjs';
+import { downloadPage } from '../plugins/installer/page.mjs';
+import { FORMATS, notices, settle, taken } from '../tools/package_mac_vsts.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -26,12 +27,17 @@ test('a new package takes the place of an old one, and of nothing else', () => {
 test('the licences of the bodies\' engine travel with the page and with the plug-ins', () => {
   const plain = (/** @type {string} */ t) => t.replace(/^ \* ?/gm, '').replace(/\s+/g, ' ').trim(), read = (/** @type {string} */ f) => fs.readFileSync(path.join(ROOT, f), 'utf8'), box = 'third_party/box3d/';
   const own = [read(box + 'LICENSE'), /Copyright \(c\) 2023-2025[^]*?(?=\*\/)/.exec(read(box + 'src/verstable.h'))?.[0], /Copyright[^]*?(?= \*\/)/.exec(read(box + 'src/qsort.h'))?.[0]];
-  const juce = fs.mkdtempSync(path.join(os.tmpdir(), 'stellate-juce-')), was = fs.readFileSync;
-  try { // (JUCE itself is not here: any file of its own reads as one word)
-    fs.readFileSync = /** @type {any} */ ((/** @type {any} */ f, /** @type {any} */ o) => String(f).startsWith(juce) ? 'theirs' : was(f, o));
-    const packed = plain(notices(juce).parts.map((/** @type {string[]} */ q) => q[1]).join('\n')), page = plain(read('ui/CREDITS.txt'));
-    for (const t of own) { assert(t && t.length > 900); assert(page.includes(plain(t)), 'ui/CREDITS.txt: ' + t.slice(0, 60)); assert(packed.includes(plain(t)), 'the plug-ins: ' + t.slice(0, 60)); }
-  } finally { fs.readFileSync = was; fs.rmSync(juce, { recursive: true, force: true }); }
+  const packed = plain(notices().parts.map((/** @type {string[]} */ q) => q[1]).join('\n')), page = plain(read('ui/CREDITS.txt'));
+  for (const t of own) { assert(t && t.length > 900); assert(page.includes(plain(t)), 'ui/CREDITS.txt: ' + t.slice(0, 60)); assert(packed.includes(plain(t)), 'the plug-ins: ' + t.slice(0, 60)); }
+  for (const f of ['clap/LICENSE', 'clap-wrapper/LICENSE', 'AudioUnitSDK/LICENSE.txt', 'vst3sdk/LICENSE.txt'])
+    assert(packed.includes(plain(read('third_party/' + f))));
+});
+
+test('four formats, with or without a source download', () => {
+  assert.deepEqual(FORMATS.map(f => f.ext), ['clap', 'vst3', 'component', 'app']);
+  const disk = { file: 'plug.dmg', bytes: 1000 }, page = { disk, version: '1', plugins: [] };
+  assert.doesNotMatch(downloadPage({ ...page, source: null }), /Source code|AGPL|JUCE/);
+  assert.match(downloadPage({ ...page, source: { file: 'source.zip', bytes: 123 } }), /href="source.zip"/);
 });
 
 test('nothing is built over the source, even where a build says a folder is its own', () => {

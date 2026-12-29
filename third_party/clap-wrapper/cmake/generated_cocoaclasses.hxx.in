@@ -1,0 +1,11 @@
+#pragma once
+#define CLAP_WRAPPER_COCOA_CLASS_NSVIEW S88_@AUV2_TARGET@_View
+#define CLAP_WRAPPER_COCOA_CLASS S88_@AUV2_TARGET@_UI
+#define CLAP_WRAPPER_TIMER_CALLBACK S88_@AUV2_TARGET@_Timer
+#define CLAP_WRAPPER_FILL_AUCV S88_@AUV2_TARGET@_Fill
+#define CLAP_WRAPPER_EDITOR_NAME "@AUV2_OUTPUT_NAME@ View"
+#include "detail/auv2/wrappedview.asinclude.mm"
+
+bool fillAudioUnitCocoaView(AudioUnitCocoaViewInfo* info, std::shared_ptr<Clap::Plugin>) {
+    return CLAP_WRAPPER_FILL_AUCV(info);
+}

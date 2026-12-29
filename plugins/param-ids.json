@@ -1284,7 +1284,10 @@
   "keeps-its-charge": {"is":"tracks.0.patch.keep, 0 to 1, 2 choices, 0 to 1 in the song","since":2},
   "width": {"is":"tracks.0.patch.width, 0 to 200, 0 to 200 in the song","since":2},
   "spread": {"is":"tracks.0.patch.panMode, 0 to 3, 4 choices, 0 to 3 in the song","since":2},
-  "velocity-to-hammer-or-plectrum": {"is":"tracks.0.patch.mod.0.amt, -100 to 100, -100 to 100 in the song","since":2}
+  "velocity-to-hammer-or-plectrum": {"is":"tracks.0.patch.mod.0.amt, -100 to 100, -100 to 100 in the song","since":2},
+  "mute": {"is":"tracks.0.patch.ops.0.breath, 0 to 100, 0 to 100 in the song","since":3},
+  "tip": {"is":"tracks.0.patch.ops.0.dens, 0 to 100, 0 to 100 in the song","since":3},
+  "rockers": {"is":"tracks.0.patch.ops.0.sub, 0 to 100, 0 to 100 in the song","since":3}
  },
  "stellate-winds": {
   "breath": {"is":"tracks.0.patch.ops.0.pos, 0 to 100, 0 to 127 in the song","since":1},
