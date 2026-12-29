@@ -196,7 +196,7 @@ function view(face) {
     if (!tap && measuring) {
       const kinds = face.small ? ['level'] : [...new Set([...face.sheet.live.filter(k => made.kinds.includes(k)), 'level'])];
       tap = taps(face, kinds, (kind, d) => {
-        if (face.small) levels = [Math.max(...d.in), Math.max(...d.out)];
+        if (face.small) { levels = [Math.max(...d.in), Math.max(...d.out)]; face.level?.(levels); }
         else made.hear(kind, d);
       });
     }

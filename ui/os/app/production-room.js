@@ -78,7 +78,8 @@ function setInsert(/** @type {number} */ t, /** @type {string} */ type, /** @typ
   ins.p[knob] = v;
   if (type === 'FUZZLAB') ins.p[15] = Math.round(driveLevel(v));
   ins.on = type === 'FUZZLAB' && !v ? 0 : 1; // (Drive at nothing is no Drive)
-  A.roomDispatch([O.set(['tracks', t, 'inserts', slot], ins), ...(type === 'LIMITLAB' ? trimmed(t, compExtra(t, ins.p)) : [])], { label });
+  const ops=A.insertOps(t,list=>{ list[slot]=ins; return list; });
+  A.roomDispatch([...ops, ...(type === 'LIMITLAB' ? trimmed(t, compExtra(t, ins.p)) : [])], { label });
 }
 /** track T with DOWN dB off its gain as it began @returns {any[]} */
 function trimmed(/** @type {number} */ t, /** @type {number} */ down) {

@@ -108,6 +108,11 @@ interface InsertType {
   name: string; params: ParamDef[]; help?: string; steps?: boolean; modes?: string[]; keyed?: boolean; key?: boolean; send?: boolean; mix?: number;
 }
 /** an insert as a track keeps it (M.insert) */
+interface LabJoin {
+  from: number; to: number; kind: string; level: number; split: number;
+  levels?: number[]; splits?: number[]; rate?: number; levelDepth?: number; splitDepth?: number;
+}
+interface LabGrid { inserts: Insert[]; joins: LabJoin[] }
 interface Insert { type: string; p: number[]; rows?: string[]; mix: number; mode: number; on: number; [k: string]: any }
 /** a step of one of Beatlab's lanes */
 interface BeatStep { much: number; likely: number; tied: boolean; glides: boolean }
@@ -312,6 +317,9 @@ interface S88Model {
   padStripPass(s: PadStrip | null | undefined): boolean;
   eqFlat(e: EqSettings | null | undefined): boolean;
   newBus(k: number, o?: any): Bus & { name: string; color: string; level: number; pan: number; sends: number[]; sendPre: number[]; mute: number; solo: number; inserts: Insert[] };
+  gridOf(strip: any, list?: Insert[]): LabGrid;
+  gridOrder(grid: LabGrid): number[];
+  gridError(grid: LabGrid): string;
   insert(o?: Init): Insert;
   migrateInserts<T extends { insert?: any; inserts?: any[] } | null | undefined>(t: T): T;
 

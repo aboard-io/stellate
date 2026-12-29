@@ -659,21 +659,8 @@ const roomFor = (t, el) => {
     return { label: nice(x.name) + (pad >= 0 ? ' · ' + padsOf(x)[pad] : ''), go: () => makeRoom(t, { key: i, keyPad: pad }) };
   }), { label: msg('fxface-make-room') });
 };
-/** the effects for one drum: those that a pad can have */
-const padMenu = (el, at, name) => Fx.open(el, { g: LENT, label: msg('daw-an-effect-on', { name }), names: M.offeredInserts(false).map(y => y.name),
-  add: (name, kind) => addEffect(at,name,kind), heard: (n, kind) => Fx.heardOn(LENT, at, n, kind) });
-/** the effects of a drum of a kit, on that drum alone, and the place for another */
-function padEffects(t, pad) {
-  const list = window.S88App.insList(S(), { t, pad }).map((x, slot) => ({ x, slot })).filter(q => q.x && q.x.type !== 'OFF'), name = padsOf(cur())[pad];
-  return [...list.map(({ x, slot }, i) => padEffect({ t, pad, slot }, x, name, { first: !i, last: i === list.length - 1, by: d => act('insert.move', { t, pad, slot, to: list[i + d].slot }) })),
-    { w: [2, 2, 2], el: h('button', { type: 'button', class: 'g-add', 'data-k': 'addpadfx', 'aria-haspopup': 'menu', onclick: e => padMenu(e.currentTarget, { t, pad }, name) }, icon('plus', 22), msg('daw-an-effect-on', { name })) }];
-}
-function padEffect(a, x, name, moves) {
-  const P = fxAt(a), c = color(a.t), id = 'padfx' + a.t + '.' + a.slot;
-  const T = M.INSERT_TYPES.find(y => y.name === x.type) || { params: [] }, on = x.on !== 0;
-  if (M.LABS[x.type]) return { id, w: [3, 3, 5], el: Face.strip({ ...fxHost(a, c), tools: fxTools(a, x, id, nice(x.type), moves) }) };
-  return { id, name: nice(x.type) + ', ' + name, off: !on, actsW: 132, last: 1, sections: [{ w: [3, 3, 6], body: () => fxPic(a, c), list: [...fxKnobs(a, x), K(msg('daw-amount'), P.concat('mix'), { def: T.mix ?? 100, set: (value, m) => act('insert.mix', { ...a, value }, m) })] }],
-    acts: [...fxTools(a, x, id, nice(x.type), moves)] };
+function padEffects(t,pad) {
+  return [Fx.card(LENT,{t,pad},padsOf(cur())[pad])];
 }
 /** the effects there are (ui/daw-effects.js): the one that is chosen goes to the end of the chain of a track {t} or a bus {g} */
 function effectMenu(el, at, add = (name, kind) => { const slot = window.S88App.insertFree(window.S88App.insList(S(),at));
@@ -726,14 +713,8 @@ function fxTools(at, x, id, name, moves) {
     ...(moves && { earlier: () => moves.by(-1), later: () => moves.by(1) }) });
 }
 function effects() {
-  const t = U.t, ins = cur().inserts || [], out = [Z.eq(t), ...ins.map((x, slot) => x && x.type !== 'OFF' && fxCard({ t, slot }, x)).filter(Boolean)];
-  const add = (name, g) => { const slot = window.S88App.insertFree(cur().inserts); if (!addEffect(t,name,g)) return;
-    if (name === 'LOOPLAB') return openLooplab(t,slot);
-    if (onFace(cur().inserts[slot]) && Face.wants()) { paint(); Face.open(fxHost({ t, slot }, color(t))); } };
-  out.push({ w: [2, 2, 2], el: h('div', { class: 'g-two' }, h('button', { type: 'button', class: 'g-add', 'data-k': 'addfx', onclick: e => effectMenu(e.currentTarget, { t }, add) }, icon('plus', 22), msg('districts-add-effect')), h('button', { type: 'button', class: 'g-add', 'data-k': 'makeroom', title: msg('fxface-make-room-tip'), onclick: e => roomFor(t, e.currentTarget) }, h('span', { 'aria-hidden': 'true', html: window.S88Icons ? window.S88Icons.svg('fx:LIMITLAB', 22) : '' }), msg('fxface-make-room'))) });
-  return out;
+  return [Fx.card(LENT,{t:U.t}), Z.eq(U.t)];
 }
-
 // ======================================================================= Chords
 const chordName = ch => window.S88ChordWhy.name(ch, S());
 const hearChord = async ch => { M.start(); const s = S(), ok = t => s.tracks[t] && s.tracks[t].mode === 0, t = ok(U.t) ? U.t : s.tracks.findIndex((_, i) => ok(i)); if (t < 0) return; const ns = await M.spell(ch, [], 48); (ns || []).forEach(n => heard(t, n, 85, 900)); };

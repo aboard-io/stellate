@@ -479,3 +479,13 @@
 @container board (width < 387px) {
   .loop-steps { grid-template-columns:repeat(6,minmax(0,1fr)) }
 }
+
+.lg-send { background:white; border-radius:9px; padding:6px; font-size:12px }
+.lg-send > div:not(.rg,.lab-keys) { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:3px; margin-top:4px }
+.lg-send > div.lg-source:not(.rg) { grid-template-columns:repeat(2,1fr) }
+.lg-send > div:not(.lab-keys) > button { font:17px system-ui; min-height:32px; background:#edf1f4; border:0; border-radius:6px }
+.lg-send > div:not(.lab-keys) > button[aria-pressed=true] { background:#254f62; color:white }
+.lg-send .rg { height:36px }
+.lg-send .lg-steps { touch-action:none }
+.lg-send .lg-steps button:disabled { opacity:.22 }
+@media(max-width:820px) { .lg-send > div:not(.lab-keys) > button { min-height:44px } }

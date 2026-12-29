@@ -28,7 +28,8 @@ int Engine::noteOn(int t, int note, int vel, int flags, int snd, int u, int ut, 
     if (cur == nullptr || t < 0 || t >= numTracks) return -1;
     const int vi = shared(t) ? handOn(t, -1, note, vel, flags, snd, u, ut, lead) : press(t, note, vel, flags, snd, u, ut, lead);
     if (const int in = playsOn[t]; vi >= 0) {
-        trk[size_t(in)].struck.add(std::max(0, blockPos), voices[size_t(in * numVoices + vi)].note, voices[size_t(in * numVoices + vi)].vel);
+        const auto& v = voices[size_t(in * numVoices + vi)];
+        trk[size_t(in)].struck.add(std::max(0, blockPos), v.note, v.vel, v.pad);
         trk[size_t(in)].struck.open(note, striking.own, t);
         if (tapBank.trackWatched(in)) {
             const double at = playing ? pos16 : free16 + blockPos / s16();

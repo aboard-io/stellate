@@ -427,6 +427,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         c.grid = &clk.grid; // (all who go by the song's steps ask this one)
         if(isLab(type)) {
             if(s.type!=INS_OFF) std::copy_n(s.labClock,4,labClock);
+            c.sendSlot=&s;
             c.labClock=labClock; c.labRecall=s.labRecall;
         }
         if (isLab(type)) c.side = key;

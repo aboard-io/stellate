@@ -226,7 +226,8 @@ function context(host) {
         p[args.k] = args.value;
         if (!ctx.admit(p)) return;
       }
-      if (cmd === 'insert.key') {
+      if (cmd === 'insert.send') Object.assign(x,args);
+      else if (cmd === 'insert.key') {
         const { key, keyPad } = A().keyChoices(host.song(), host.at)[args.value];
         Object.assign(x, { key, keyPad });
       } else if (cmd === 'insert.bypass') x.on = x.on === 0 ? 1 : 0;
@@ -276,7 +277,7 @@ function picture(ctx, small, say) {
     const id = 'INSERT ' + ((host.at.slot | 0) + 1) + (k === 'mix' ? ' MIX' : ' P' + (k + 1));
     return !!tr?.patterns?.some(pt => pt.lanes?.some(l => l.on !== 0 && l.dst === id));
   };
-  return X().view({ id: host.id, sheet, small, measuring: () => !ctx.drafts && !!host.get() && x().on !== 0 && !overBudget(host), trigger: () => [x().key, x().keyPad], needsKey: () => {
+  return X().view({ id: host.id, sheet, small, level:host.level, measuring: () => !ctx.drafts && !!host.get() && x().on !== 0 && !overBudget(host), trigger: () => [x().key, x().keyPad], needsKey: () => {
       const on = sheet.params.find(q => q.id === 'ON');
       return !!sheet.input && x().key >= 0 && (!on || X().real(on, x().p[on.k] ?? on.def) > 0);
     }, place: meterPlace(host),
@@ -333,7 +334,7 @@ function versionOps(host, version) {
 }
 function snapshot(x) {
   const { p, mix, key, keyPad, keyHp, on, rows } = x;
-  return { p: p.slice(), ...Object.fromEntries(Object.entries({ mix, key, keyPad, keyHp, on, ir:x.ir, labClock: x.labClock?.slice(), rows: rows && rows.slice() }).filter(([, v]) => v != null)) };
+  return { p: p.slice(), ...Object.fromEntries(Object.entries({ mix, key, keyPad, keyHp, on, send:x.send, threshold:x.threshold, hears:x.hears, pattern:x.pattern, length:x.length, sendSteps:x.sendSteps, ir:x.ir, labClock: x.labClock?.slice(), rows: rows && rows.slice() }).filter(([, v]) => v != null)) };
 }
 function matchPair(math, buffers) {
   const levels = buffers.map(buffer => {

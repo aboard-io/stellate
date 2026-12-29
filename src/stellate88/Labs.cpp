@@ -378,6 +378,71 @@ struct Spectrum {
         bank.section(i,id-1,p,sr,l,r,external?key:nullptr,n);
     }
 };
+// Gate only the feed. Keep the returning wet signal running independently.
+// Hold repeats the last beat with a short overlap at the wrap.
+struct Send {
+    History history;
+    double gain=-1, env=0, frozen=0;
+    int length=0, cursor=0, pulse=0;
+    bool high=false;
+    double level[256]{};
+    bool hold[256]{};
+    void reset() {
+        history.valid=history.pos=cursor=pulse=length=0;
+        gain=-1; env=frozen=0; high=false;
+    }
+    void read(const FxCtx& c,const float* l,const float* r,int n,double sr) {
+        const LabSend normal;
+        const auto* slot=c.sendSlot;
+        const auto& s=slot ? slot->send : normal;
+        const auto* notes=s.hears && c.tracks && slot && slot->key>=0 && slot->key<c.trackCount
+            ? c.tracks[slot->key] : nullptr;
+        int next=0;
+        const double threshold=db(s.threshold), fade=250/sr, decay=s88m::exp(-30/sr);
+        for (int i=0;i<n;++i) {
+            int step=int(std::floor(c.pos16+(i-c.late)*c.inc16));
+            auto wrap=[&](int m){return (step%m+m)%m;};
+            int mode=s.count ? s.steps[wrap(s.count)] : s.mode;
+            double input=std::max(std::abs(l[i]),std::abs(r[i]));
+            double key=c.side ? std::abs(c.side[i]) : input;
+            env=std::max(env*decay,s.hears ? key : input);
+            if (notes) {
+                while (next<notes->n && notes->now[next].at<=c.struckFrom+i) {
+                    const auto& hit=notes->now[next++];
+                    if (hit.at==c.struckFrom+i && (slot->keyPad<0 || hit.pad==slot->keyPad))
+                        pulse=int(sr*.09);
+                }
+            } else {
+                if (!high && key>=threshold) { high=true; pulse=int(sr*.09); }
+                if (key<threshold*.5) high=false;
+            }
+            bool trigger=s.hears ? pulse>0 : (s.pattern>>wrap(s.length))&1;
+            if (pulse) --pulse;
+            bool open=mode==0 || (mode==1 && env>=threshold) || (mode==2 && trigger);
+            hold[i]=mode==3;
+            if (gain<0) gain=open;
+            gain=std::clamp(gain+(open?fade:-fade),0.,1.);
+            level[i]=gain;
+        }
+    }
+    Stereo repeat(Stereo x,int i,double sr,double bpm) {
+        const int overlap=int(sr*.004);
+        if (!hold[i] && frozen==0) {
+            history.push(x);
+            return x;
+        }
+        if (frozen==0) {
+            length=std::max(2*overlap,std::min(history.valid-overlap,int(sr*60/std::max(30.,bpm))));
+            cursor=0;
+        }
+        Stereo y=history.read(length-cursor);
+        if (cursor>=length-overlap)
+            y=blend(y,history.read(2*length-cursor),double(cursor-length+overlap)/overlap);
+        if (++cursor>=length) cursor=0;
+        frozen=std::clamp(frozen+(hold[i]?1:-1)*250/sr,0.,1.);
+        return blend(x,y,frozen);
+    }
+};
 struct Empty {};
 template<class Layout> struct Host final : fxl::Fx {
     static constexpr bool filter=Layout::block==Block::filter, drive=Layout::block==Block::drive;
@@ -399,6 +464,7 @@ template<class Layout> struct Host final : fxl::Fx {
     static constexpr bool mod=Layout::block==Block::modulation;
     std::conditional_t<mod,Motion,Empty> motion;
     static constexpr bool space=Layout::block==Block::space;
+    std::conditional_t<space || taps,Send,Empty> send;
     std::conditional_t<space,Space<Layout>,Empty> hall;
     const FxCtx* context=nullptr;
     static constexpr bool follows=filter || drive;
@@ -450,7 +516,13 @@ template<class Layout> struct Host final : fxl::Fx {
     float inputTrim=0;
     float shift=0, shifts[256]{};
     const float* mixOffset() const override { return shifts; }
-    bool waiting() const override { if constexpr(cutsBeat) return cutsBeatPath.tail>0; if constexpr(space) return hall.tail>0 || hall.frozen; if constexpr(taps) return echoes.tail>0; return loop.tail>0; }
+    bool waiting() const override {
+        if constexpr(space || taps) if (send.frozen>0) return true;
+        if constexpr(cutsBeat) return cutsBeatPath.tail>0;
+        if constexpr(space) return hall.tail>0 || hall.frozen;
+        if constexpr(taps) return echoes.tail>0;
+        return loop.tail>0;
+    }
     void effective(float* p,int n) const override {
         if constexpr(cutsBeat || pitch || mod || space || freq || taps) if(n==size && !fresh)
             for(int k=0;k<matrix;k++) if(!Layout::discrete[k]) p[k]=float(v[k]);
@@ -490,6 +562,7 @@ template<class Layout> struct Host final : fxl::Fx {
     Movement movement;
     Change fade;
     Dry direct;
+    double feed=1;
     int warm=0;
     Stereo original, wet, matched, lanes[4], pre, post, dc;
     void prepare(double rate) override {
@@ -497,6 +570,7 @@ template<class Layout> struct Host final : fxl::Fx {
         if constexpr(pitch) choir.prepare(sr);
         if constexpr(cutsBeat) cutsBeatPath.prepare(sr);
         if constexpr(mod) motion.prepare(sr,Layout::poles);
+        if constexpr(space || taps) send.history.prepare(sr*2.01);
         if constexpr(space) hall.prepare(sr);
         if constexpr(freq) eq.prepare(sr);
         if constexpr(taps) echoes.prepare(sr);
@@ -528,6 +602,7 @@ template<class Layout> struct Host final : fxl::Fx {
     }
     void reset() override {
         clear();
+        if constexpr(space || taps) send.reset();
         quiet=0; parked=false; fresh=true; pending=false; left=0; peak=0; movement={}; fade={}; direct={}; warm=0;
     }
     void missed() override { reset(); }
@@ -692,6 +767,7 @@ template<class Layout> struct Host final : fxl::Fx {
     void input() {
         matched=original;
         wet=original*in;
+        if constexpr(space || taps) wet=wet*feed;
         if (channel==1 || channel==3) wet.r=0;
         if (channel==2 || channel==4) wet.l=0;
         if constexpr(drive) {
@@ -795,6 +871,7 @@ template<class Layout> struct Host final : fxl::Fx {
         if(!p) p=saved;
         // A resting insert with no clocks, gates or key can skip the
         // control loop too. Wake on the first nonzero frame in any block.
+        if constexpr(space || taps) send.read(c,l,r,n,sr);
         int span=0;
         if constexpr(pitch) choir.begin(n);
         if constexpr(cutsBeat) cutsBeatPath.begin(c,n,l,r);
@@ -876,7 +953,8 @@ template<class Layout> struct Host final : fxl::Fx {
                 eqEnd=std::min(i+left+1,n);
                 hall.n=eqEnd-i; hall.at=0;
                 for(int j=0;j<hall.n;j++) {
-                    double x=clean(l[i+j]), y=clean(r[i+j]);
+                    double x=clean(l[i+j])*send.level[i+j];
+                    double y=clean(r[i+j])*send.level[i+j];
                     hall.a[j]=float(in*(channel==2 || channel==4?0:channel>=3?(x+y)*.5:x));
                     hall.b[j]=float(in*(channel==1 || channel==3?0:channel>=3?(x-y)*.5:y));
                 }
@@ -893,6 +971,7 @@ template<class Layout> struct Host final : fxl::Fx {
                 if(l[i] != 0 || r[i] != 0) quiet=0;
             }
             if constexpr(cutsBeat) cutsBeatPath.push(i,original*in);
+            if constexpr(space || taps) feed=send.level[i];
             Layout::play(dynamics && mode==3 ? 2 : mode,*this);
             if constexpr(pitch) {
                 choir.tell(i);
@@ -937,6 +1016,7 @@ template<class Layout> struct Host final : fxl::Fx {
                     wet=blend(space || taps?Stereo{}:through,wet,fade.wet);
                 }
             }
+            if constexpr(space || taps) wet=send.repeat(wet,i,sr,c.bpm);
             yl[i]=float(wet.l); yr[i]=float(wet.r);
             dry[0][i]=float(matched.l); dry[1][i]=float(matched.r);
             // Do not discard an unheard comb or an active Return. Count

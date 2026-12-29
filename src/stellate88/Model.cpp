@@ -265,6 +265,17 @@ int inum(const Json& j, const char* k, int d) { return j[k].integer(d); }
 // key a COMPRESSOR or NOISE GATE listens to (section 35)
 void insertSlotFrom(const Json& ins, InsertSlot& is) {
     is = InsertSlot {};
+    is.cell = inum(ins,"cell",-1);
+    auto& send=is.send;
+    send.mode=std::clamp(inum(ins,"send",0),0,3);
+    send.threshold=clampf(num(ins,"threshold",-24),-60,0);
+    send.hears=inum(ins,"hears",0)!=0;
+    send.length=std::clamp(inum(ins,"length",16),1,16);
+    send.pattern=inum(ins,"pattern",4369);
+    for (const auto& step:ins["sendSteps"].items()) {
+        if (send.count==16) break;
+        send.steps[send.count++]=std::clamp(step.integer(0),0,3);
+    }
     is.type = insertTypeIndex(ins["type"].str("OFF"));
     for (int q = 0; q < std::max(16, insertKnobs(is.type)); ++q) is.p[q] = clampf(float(ins["p"][size_t(q)].num(insertUnset(is.type, q))), -1000, 1000); // (P5..P16: a USER insert's)
     if(isLab(is.type)) {
@@ -297,6 +308,91 @@ void insertSlotFrom(const Json& ins, InsertSlot& is) {
     is.extHwRet = inum(ins, "extHwRet", -1);
     is.extHwLat = std::clamp(inum(ins, "extHwLat", 0), 0, PDC_CAP - 1);
 }
+// Compile once on import. A malformed graph never reaches the render loop.
+void gridFrom(const Json& strip,InsertRow& row) {
+    if (row.size()>15) return;
+    int cells[15], degree[15]{};
+    std::fill_n(cells,15,-1);
+    int count=0;
+    for (int k=0;k<row.size();++k) {
+        auto& slot=row[k];
+        if (slot.type==INS_OFF) continue;
+        int& c=slot.cell;
+        if (c<0) c=count%10<5 ? count : count+4-2*(count%5);
+        if (c>=15 || cells[c]>=0) return;
+        cells[c]=k;
+        ++count;
+    }
+    if (count<2) return;
+    if (!strip["joins"].isArray()) {
+        int last=-1;
+        for (int k=0;k<row.size();++k) if (row[k].type!=INS_OFF) {
+            if (last>=0) {
+                LabJoin j{};
+                j.from=last; j.to=k;
+                row.joins.push_back(std::move(j));
+            }
+            last=k;
+        }
+        return;
+    }
+    constexpr const char* names[]={"all","lows","highs","loud","quiet","removed","listens"};
+    bool seen[15][15]{};
+    std::vector<LabJoin> joins;
+    for (const auto& x:strip["joins"].items()) {
+        int a=inum(x,"from",-1), b=inum(x,"to",-1);
+        if (a<0 || a>=15 || b<0 || b>=15 || cells[a]<0 || cells[b]<0 ||
+            seen[a][b] || a==b || std::abs(a/5-b/5)>1 || std::abs(a%5-b%5)>1) return;
+        seen[a][b]=seen[b][a]=true;
+        const auto kind=x["kind"].str();
+        int i=0;
+        while (i<7 && names[i]!=kind) ++i;
+        if (i==7) return;
+        LabJoin j{};
+        j.from=cells[a]; j.to=cells[b]; j.kind=JoinKind(i);
+        j.level=clampf(num(x,"level",100),0,100);
+        j.split=clampf(num(x,"split",50),0,100);
+        j.rate=clampf(num(x,"rate",1),0,20);
+        j.levelDepth=clampf(num(x,"levelDepth",0),-100,100);
+        j.splitDepth=clampf(num(x,"splitDepth",0),-100,100);
+        auto lane=[](const Json& steps,std::vector<float>& out) {
+            for (const auto& v:steps.items()) {
+                if (out.size()==16) break;
+                out.push_back(clampf(float(v.num(0)),0,100));
+            }
+        };
+        lane(x["levels"],j.levels);
+        lane(x["splits"],j.splits);
+        joins.push_back(std::move(j));
+        ++degree[cells[b]];
+    }
+    std::vector<int> order;
+    while (int(order.size())<count) {
+        int k=0;
+        while (k<row.size() && (degree[k] || row[k].type==INS_OFF)) ++k;
+        if (k==row.size()) return;
+        order.push_back(k);
+        degree[k]=-1;
+        for (auto& j:joins) if (j.from==k) --degree[j.to];
+    }
+    bool serial=int(joins.size())==count-1;
+    int prev=-1;
+    for (int k:order) {
+        if (prev>=0) serial=serial && prev<k && std::any_of(joins.begin(),joins.end(),
+            [&](const LabJoin& j) {
+                return j.from==prev && j.to==k && j.kind==JoinKind::All &&
+                    j.level==100 && j.levels.empty() && j.levelDepth==0;
+            });
+        prev=k;
+    }
+    row.joins=std::move(joins);
+    if (!serial) {
+        row.order=std::move(order);
+        row.shape=2;
+        for (auto k:row.order) row.shape=row.shape*31+k;
+        for (auto& j:row.joins) row.shape=row.shape*4099+(j.from*16+j.to)*8+int(j.kind);
+    }
+}
 // a strip EQ (14.1): missing, flat
 void eqFrom(const Json& e, EqSettings& q) {
     if (!e.isObject()) return;
@@ -319,6 +415,7 @@ void padStripFrom(const Json& j, PadStrip& s) {
     for (int k = 0; k < numBuses; ++k) { s.sends[k] = clampf(float(j["sends"][size_t(k)].num(0)), 0, 100); if (j["sendPre"][size_t(k)].integer(0)) s.sendPre |= 1 << k; }
     if (j["inserts"].isArray()) { for (const Json& ij : j["inserts"].items()) if (ij.isObject()) insertSlotFrom(ij, s.inserts.add()); }
     else if (j["insert"].isObject()) insertSlotFrom(j["insert"], s.inserts.add()); // (a kit of one effect a pad)
+    gridFrom(j, s.inserts);
     eqFrom(j["eq"], s.eq);
 }
 
@@ -2246,6 +2343,7 @@ static void readTrack(Song& s, const Json& j, int t) {
     if (tj["inserts"].isArray()) for (const auto& ins : tj["inserts"].items()) insertFrom(ins);
     else if (tj["insert"].isObject() && insertTypeIndex(tj["insert"]["type"].str("OFF")) != INS_OFF) insertFrom(tj["insert"]);
     tr.labWaves=0;
+    gridFrom(tj, tr.inserts);
     for(const auto& slot:tr.inserts) if(isLab(slot.type)) for(int word:slot.labClock) {
         int source=(word>>3)&7;
         if((word&7)>=2 && source>0 && source<=4) tr.labWaves|=1u<<(source-1);
@@ -2315,6 +2413,7 @@ static void readBuses(Song& s, const Json& j) {
         g.mute = inum(gj, "mute", 0) ? 1 : 0;
         g.solo = inum(gj, "solo", 0) ? 1 : 0;
         for (const auto& ins : gj["inserts"].items()) if (ins.isObject()) insertSlotFrom(ins, g.inserts.add());
+        gridFrom(gj, g.inserts);
         eqFrom(gj["eq"], g.eq);
         ++s.nBuses;
     }
@@ -2608,6 +2707,7 @@ Song songFromJson(const Json& j0) {
         m.dither = inum(mx, "dither", m.dither) ? 1 : 0;
         eqFrom(mx["eq"], m.eq); // the master EQ (section 35; missing: flat)
         for (const auto& ins : mx["inserts"].items()) if (ins.isObject()) insertSlotFrom(ins, m.inserts.add());
+        gridFrom(mx, m.inserts);
     }
     { // the machine: "dac": "LADDER" | "CLEAN" | "8-BIT" (or 0, 1, 2); missing, CLEAN
         const Json& dj = j["machine"]["dac"];

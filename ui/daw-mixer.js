@@ -54,7 +54,11 @@ function insert(x, slot, at, name) {
 const pathOf = at => (at.t == null ? (at.g < 0 ? ['mix'] : ['buses', at.g]) : ['tracks', at.t, ...(at.pad != null ? ['kit', at.pad, 'strip'] : [])]);
 /** the effects of a strip, and after the last of them the place for another */
 function inserts(list, at, name) {
-  const used = (list || []).map((x, slot) => ({ x, slot })).filter(q => busy(q.x));
+  const strip=pathOf(at).reduce((o,k)=>o?.[k],S());
+  const grid=M.gridOf(strip,list||[]);
+  const used=grid.inserts.map((x,slot)=>({x,slot})).filter(q=>busy(q.x));
+  const order=M.gridOrder(grid);
+  used.sort((a,b)=>order.indexOf(a.x.cell)-order.indexOf(b.x.cell));
   return h('div', { class: 'mxr ins', 'data-scroll': 'ins.' + idOf(at), style: { height: deep + 'px' } }, used.map(q => insert(q.x, q.slot, at, name)),
     h('button', { type: 'button', class: 'mxadd', 'data-k': `mx${idOf(at)}.add`, 'aria-label': msg('mixer-add-effect-to', { name }), title: msg('districts-add-effect'), 'aria-haspopup': 'menu',
       onclick: e => g.effectMenu(e.currentTarget, at) }, icon('plus', 13)));

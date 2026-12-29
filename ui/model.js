@@ -885,6 +885,76 @@ M.newBus = (k, o) => Object.assign({ name: 'Bus ' + (k + 1), color: M.COLORS[(k 
 M.offeredInserts = (track = true) => M.INSERT_TYPES.filter(t => (track || t.name !== 'LOOPLAB') && !t.idle && !['OFF', 'USER'].includes(t.name));
 M.insert = o => { const t = M.INSERT_TYPES.find(x => x.name === ((o && o.type) || 'OFF')) || M.INSERT_TYPES[0];
   return Object.assign({ type: t.name, p: t.params.length ? t.params.map(q => q.def) : [50, 50, 50, 50], mix: t.mix != null ? t.mix : 100, mode: 0, on: 1 }, o); };
+// A cell is row * 5 + column. Wrap a long chain back along the next row
+// so even the turn between rows is a seam. Slot indices still name lanes.
+M.gridOf = (strip, list = strip?.inserts || []) => {
+  const used = new Set(), fresh = new Set(), serial = !Array.isArray(strip?.joins);
+  const inserts = list.map(x => {
+    if (!x || x.type === 'OFF') return x;
+    let cell = x.cell;
+    if (cell == null || used.has(cell)) {
+      for (let i = 0; ; i++) {
+        cell = i % 10 < 5 ? i : i + 4 - 2 * (i % 5);
+        if (!used.has(cell)) break;
+      }
+      fresh.add(cell);
+    }
+    used.add(cell);
+    return { ...x, cell };
+  });
+  const joins = serial ? [] : strip.joins.filter((/** @type {LabJoin} */ j) =>
+    used.has(j.from) && used.has(j.to) && !fresh.has(j.from) && !fresh.has(j.to));
+  let last = -1;
+  for (const x of inserts) if (x && x.type !== 'OFF') {
+    const to = x.cell;
+    // Appending through insert.add follows the same turns as a saved row.
+    const next = last === 4 || last === 5 ? last + 5 :
+      last >= 6 && last <= 9 ? last - 1 : last + 1;
+    const follows = last >= 0 && next === to;
+    const from = serial || follows ? last : to - 1;
+    if (from >= 0 && (serial || (fresh.has(to) && (follows || to % 5 && used.has(from)))))
+      joins.push({ from, to, kind: 'all', level: 100, split: 50 });
+    last = to;
+  }
+  return { inserts, joins };
+};
+M.gridOrder = grid => {
+  const cells=new Set(grid.inserts.filter(x=>x && x.type!=='OFF').map(x=>x.cell));
+  const order=[];
+  while (cells.size) {
+    const root=[...cells].find(b=>!grid.joins.some(j=>j.to===b && cells.has(j.from)));
+    if (root==null) break;
+    cells.delete(root);
+    order.push(root);
+  }
+  return order;
+};
+M.gridError = grid => {
+  if (!Array.isArray(grid?.inserts) || !Array.isArray(grid.joins)) return 'Choose a saved grid.';
+  if (grid.inserts.length>15 || grid.joins.length>38) return 'The grid holds 15 effects.';
+  const cells = new Set(), pairs = new Set();
+  for (const x of grid.inserts) {
+    if (!x || !M.INSERT_TYPES.some(q => q.name === x.type)) return 'Choose an effect.';
+    if (x.type === 'OFF') continue;
+    if (!Number.isInteger(x.cell) || x.cell < 0 || x.cell >= 15 || cells.has(x.cell))
+      return 'Choose an empty place in the grid.';
+    cells.add(x.cell);
+  }
+  for (const j of grid.joins) {
+    const a = j?.from, b = j?.to, pair = Math.min(a,b)*16 + Math.max(a,b);
+    if (!cells.has(a) || !cells.has(b) || a === b || pairs.has(pair) ||
+        Math.abs(a%5-b%5)>1 || Math.abs(Math.floor(a/5)-Math.floor(b/5))>1)
+      return 'Choose two effects that touch.';
+    pairs.add(pair);
+    if (!['all','lows','highs','loud','quiet','removed','listens'].includes(j.kind))
+      return 'Choose a routing.';
+    if (![j.level,j.split].every(v => Number.isFinite(v) && v >= 0 && v <= 100))
+      return 'Level and split run from 0 to 100.';
+  }
+  if (M.gridOrder(grid).length!==cells.size)
+    return 'That would send sound back into itself. Break a join first.';
+  return '';
+};
 // a track's single `insert` (songs before inserts were a list) as `inserts`: [it], or [] when it is OFF; in place
 M.migrateInserts = t => {
   if (!t) return t;
@@ -1861,6 +1931,16 @@ M.migrateSong = song => {
   if (!song || !song.tracks) return song;
   song.tracks.forEach(t => { if (t.perfDecay != null) { if (t.decay == null) t.decay = t.perfDecay; delete t.perfDecay; } }); // (the screen's old name)
   song.tracks.forEach(M.migrateInserts); // one insert, before there could be more
+  const place = (/** @type {any} */ strip) => {
+    if (strip?.inserts?.length) Object.assign(strip,M.gridOf(strip));
+  };
+  for (const track of song.tracks) {
+    place(track);
+    for (const sound of [track,...(track.sounds||[])])
+      for (const pad of sound.kit||[]) place(pad?.strip);
+  }
+  for (const bus of song.buses||[]) place(bus);
+  place(song.mix);
   if (song.v >= 2) return song; // version 2 is left as it is: what is missing, the engine reads as its default
   song.tracks.forEach(t => {
     if (!t.mangles) t.mangles = []; if (t.decay == null) t.decay = 50;
@@ -1986,7 +2066,7 @@ function demo() {
     tracks: T, scenes, sections, curScene: 4, progs, buses, master: 85, prog: { text: 'i VII VI v', bars: 4 },
   };
 }
-M.newSong = () => { M.song = demo(); return M.song; };
+M.newSong = () => { M.song = demo(); M.migrateSong(M.song); return M.song; };
 M.songJSON = () => JSON.stringify(M.song);
 // a song in (JSON text or an object): M.migrateSong, then filled with defaults
 M.normalizeTrack = tr => {

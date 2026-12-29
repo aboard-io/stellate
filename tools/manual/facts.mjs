@@ -42,7 +42,7 @@ export const COMMAND_PAGES = [
   ['room', 'Room commands', ['room']],
   ['builder', 'Machine Builder commands', ['builder']],
   ['notation', 'Notation commands', ['notation']],
-  ['insert', 'Insert commands', ['insert', 'weather', 'notice']],
+  ['insert', 'Insert commands', ['insert', 'grid', 'weather', 'notice']],
   ['loop', 'Looper, tape and deck commands', ['loop', 'tape', 'loss', 'dj']],
   ['room-tape', 'Commands for the tape in the Room', ['room.tape', 'room.air']],
   ['labs', 'Lab commands', ['copier', 'drone', 'west', 'visualLab', 'newSchool', 'synthbook', 'radiophonic', 'chordHarp', 'life', 'hand', 'chalk', 'stoats', 'game', 'controls']],

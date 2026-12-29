@@ -92,10 +92,26 @@ void Engine::seatRow(Row& row, int n, const std::function<std::pair<int, uint64_
 }
 
 void Engine::seat(Song& S, bool atOnce) {
+    const auto grid=[&](Row& row,InsertRow& r) {
+        if (atOnce) { row.memory.reset(); row.transition.reset(); }
+        if (r.size() && !row.transition) row.transition=std::make_shared<GridFade>();
+        r.transition=row.transition;
+        r.memory.reset();
+        if (!r.parallel()) { row.memory.reset(); return; }
+        int most=0;
+        for (const auto& s:r) most+=insertMostLate(s,S,sr);
+        const int cap=PdcLine::room(most);
+        auto& m=row.memory;
+        if (!m || m->shape!=r.shape || m->block<maxBlock || m->cap<cap ||
+            m->outputs.size()!=size_t(r.size()) || m->edges.size()!=r.joins.size())
+            m=std::make_shared<GridMemory>(r,maxBlock,cap);
+        r.memory=m;
+    };
     const auto rowOf = [&](int whose) -> Row& { return whose >= 0 ? rows.track[whose] : whose == ON_MASTER ? rows.master : whose <= ON_LOOP ? rows.loop[ON_LOOP - whose] : rows.group[-1 - whose]; };
     eachInsert(S, [&](InsertRow& r, int whose) {
         Row& row = rowOf(whose);
         seatRow(row, r.size(), [&](int k) { return std::pair(insertKind(r[size_t(k)], S, sr), setTo(r[size_t(k)])); }, atOnce, whose > ON_LOOP);
+        if (whose>ON_LOOP) grid(row,r);
         r.leaving = row.leaving;
         for (int k = 0; k < r.size(); ++k) r[size_t(k)].at = row[size_t(k)];
     });
@@ -116,6 +132,7 @@ void Engine::seat(Song& S, bool atOnce) {
                 return std::pair(padKind(tr, p, k, S, sr), sum);
             }, atOnce, true);
             eachPadRow(tr, p, [&](InsertRow& r) {
+                grid(row,r);
                 r.leaving = row.leaving;
                 for (int k=0;k<r.size();++k) r[k].at=row[k];
             });

@@ -1747,7 +1747,7 @@
  {
   "name": "effects-rack",
   "title": "The effects rack",
-  "about": "An insert processes the whole sound of a track, a drum pad, a bus or the master. Each insert hears the one before it.",
+  "about": "A grid holds the effects on one track, drum pad, bus or the master. Sound travels to the right. On a phone it travels down.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.23",
@@ -1760,6 +1760,14 @@
    {
     "id": "adding-an-effect",
     "text": "Adding an effect"
+   },
+   {
+    "id": "joining-effects",
+    "text": "Joining effects"
+   },
+   {
+    "id": "two-paths-to-one-room",
+    "text": "Two paths to one room"
    },
    {
     "id": "choosing-an-effect",
@@ -1934,6 +1942,10 @@
     "text": "Saving a pattern"
    },
    {
+    "id": "choosing-what-goes-in",
+    "text": "Choosing what goes in"
+   },
+   {
     "id": "preset-folders",
     "text": "Preset folders"
    },
@@ -1971,6 +1983,10 @@
    {
     "id": "holding-a-sound",
     "text": "Holding a sound"
+   },
+   {
+    "id": "choosing-what-goes-in",
+    "text": "Choosing what goes in"
    },
    {
     "id": "preset-folders",
@@ -17122,13 +17138,29 @@
  {
   "name": "cmd-insert",
   "title": "Insert commands",
-  "about": "An insert is an effect in the path of one track, pad, bus or loop. All of the sound goes through it, one insert after another. These commands add inserts, set them, and move them between tracks.",
+  "about": "Place effects on a track, pad, bus or the master. Join two that touch to send sound from one to the other.",
   "part": "library",
   "group": "Commands",
   "number": "7.138",
   "path": "ref/cmd-insert",
-  "cells": 26,
+  "cells": 31,
   "heads": [
+   {
+    "id": "grid-join",
+    "text": "grid.join"
+   },
+   {
+    "id": "grid-load",
+    "text": "grid.load"
+   },
+   {
+    "id": "grid-move",
+    "text": "grid.move"
+   },
+   {
+    "id": "grid-put",
+    "text": "grid.put"
+   },
    {
     "id": "insert-add",
     "text": "insert.add"
@@ -17196,6 +17228,10 @@
    {
     "id": "insert-row",
     "text": "insert.row"
+   },
+   {
+    "id": "insert-send",
+    "text": "insert.send"
    },
    {
     "id": "insert-type",
@@ -26477,6 +26513,11 @@
    {
     "id": "insert",
     "text": "Insert"
+   },
+   {
+    "id": "join",
+    "text": "Join",
+    "sub": 1
    },
    {
     "id": "equalizer",

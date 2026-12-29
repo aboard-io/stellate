@@ -1682,6 +1682,104 @@ function board({ctx,sheet,control,shown,status}) {
     });
     return box;
   }
+  // Rebuild only when the mode changes. Sliders keep pointer capture.
+  function sendPanel() {
+    const x=ctx.x(), mode=x.send||0;
+    const word=k=>W.S88L10n.t('labgrid-'+k);
+    const put=(args,m)=>{
+      ctx.change('insert.send',args,m||'send'+(++gesture));
+      ctx.refresh();
+    };
+    const key=(id,sign,on,go,label=word(id))=>help(h('button',{type:'button',
+      'aria-pressed':String(!!on),onclick:go},sign),label,'send-'+id);
+    const panel=h('div',{class:'lg-send',role:'group','aria-label':word('send')},
+      h('b',null,word('send')));
+    const modes=['always','notes','trigger','hold'].map((id,send)=>{
+      const b=key(id,['∞','◢','⚡','Ⅱ'][send],send===mode,()=>put({send}));
+      b.dataset.send=String(send);
+      b.dataset.k=host.id+'.send.'+send;
+      return b;
+    });
+    panel.append(h('div',null,modes));
+    if (mode!==1 && mode!==2) return panel;
+    const trigger=mode===2;
+    panel.append(h('div',{class:'lg-source'},
+      key(trigger?'pattern':'input',trigger?'▦':'→',!x.hears,()=>put({hears:0})),
+      key('hears',icon('key'),x.hears,()=>put({hears:1}))));
+    if (x.hears && !listener(ctx.full())) panel.append(keyInput(keySources()));
+    const steps=trigger && !x.hears;
+    if (steps) {
+      const pattern=x.pattern??4369;
+      const pads=h('div',{class:'lg-steps'},sequence(16).map(i=>{
+        const b=key('step','',pattern>>i&1,()=>put({pattern:pattern^(1<<i)}),
+          W.S88L10n.t('labgrid-step',{n:i+1}));
+        b.disabled=i>=(x.length??16);
+        b.dataset.step=String(i);
+        return b;
+      }));
+      // Draw locally until release, so the face keeps the pointer and
+      // the entire stroke takes one undo. A tap uses the normal click.
+      pads.addEventListener('pointerdown',e=>{
+        const first=e.target.closest('button');
+        if (!first || first.disabled || e.button) return;
+        const bit=1<<Number(first.dataset.step);
+        let value=pattern, moved=false;
+        first.setPointerCapture(e.pointerId);
+        const mark=b=>{
+          const step=1<<Number(b.dataset.step);
+          value=pattern&bit ? value&~step : value|step;
+          b.setAttribute('aria-pressed',String(!!(value&step)));
+        };
+        first.onpointermove=ev=>{
+          const b=document.elementFromPoint(ev.clientX,ev.clientY)?.closest('button');
+          if (!pads.contains(b) || b.disabled || (!moved && b===first)) return;
+          if (!moved) mark(first);
+          moved=true;
+          mark(b);
+        };
+        first.onlostpointercapture=()=>{
+          first.onpointermove=null;
+          if (!moved) return;
+          first.addEventListener('click',ev=>ev.stopImmediatePropagation(),{capture:true,once:true});
+          put({pattern:value});
+        };
+      });
+      panel.append(pads);
+    }
+    if (trigger && x.hears && x.key>=0) return panel;
+    const k=steps?'length':'threshold', def=steps?16:-24;
+    panel.append(help(W.S88Plain.range({id:host.id+'.'+k,label:word(k),bare:true,
+      value:x[k]??def,def,min:steps?1:-60,max:steps?16:0,step:1,
+      format:v=>Math.round(v)+(steps?'':' dB'),
+      set:(v,m)=>ctx.change('insert.send',{[k]:Math.round(v)},m),done:ctx.refresh}),word(k),'send-'+k));
+    return panel;
+  }
+  const canSend=(space||taps) && !host.single && !host.rack && !host.whole && host.at.loss==null;
+  if (canSend) {
+    let was;
+    const release=()=>{
+      if (was==null) return;
+      const send=was;
+      was=null;
+      ctx.change('insert.send',{send},'hold'+gesture);
+      ctx.refresh();
+    };
+    el.addEventListener('keydown',e=>{
+      if (e.code!=='KeyH' || e.ctrlKey || e.metaKey || e.altKey || e.target.closest('input,textarea')) return;
+      e.preventDefault(); e.stopPropagation();
+      if (e.repeat) return;
+      was=ctx.x().send||0;
+      W.addEventListener('keyup',function up(ev) {
+        if(ev.code!=='KeyH') return;
+        W.removeEventListener('keyup',up);
+        W.removeEventListener('blur',release);
+        release();
+      });
+      W.addEventListener('blur',release,{once:true});
+      ctx.change('insert.send',{send:3},'hold'+(++gesture));
+      ctx.refresh();
+    });
+  }
   const view=h('div',{class:'lab-view'});
   const flow=h('div',{class:'lab-flow lab-front lab-path-'+sheet.lab.kind});
   // The selected mode already carries a localized listening tip. Share that
@@ -1699,7 +1797,7 @@ function board({ctx,sheet,control,shown,status}) {
     const group=hears && listener(p);
     const list=hears && (group || src>=5)?keySources():[];
     if(beat) ctx.cut=Math.min(Math.round(p[5]*.31),ctx.cut??1);
-    const now=[selected,lane,ctx.cut,!!ctx.drafts,ctx.x().ir,
+    const now=[selected,lane,ctx.cut,ctx.x().send,ctx.x().hears,ctx.x().pattern,ctx.x().length,ctx.x().key,ctx.x().keyPad,!!ctx.drafts,ctx.x().ir,
       group && JSON.stringify(list),beat&&Math.round(p[5]*.31),
       beat&&W.S88.rowsOf(ctx.x()).join('|'),...(loop?[]:p.filter((_,k)=>!(beat && k===6) && sheet.lab.fields[k][3]))].join('|');
     const editor=[src,...clocks(),!group && JSON.stringify(list)].join('|');
@@ -1742,6 +1840,7 @@ function board({ctx,sheet,control,shown,status}) {
       const wires=routes(p,add);
       const before=taps?[column(input),column(first,...wires),column(middle)]:
         [column(input,first),column(middle,...wires)];
+      if (canSend) before[0].prepend(sendPanel());
       const scroll=[...flow.children].map(c=>c.scrollTop);
       flow.replaceChildren(...before,column(whole,output));
       [...flow.children].forEach((c,i)=>{c.scrollTop=scroll[i]||0;});

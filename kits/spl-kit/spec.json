@@ -5531,6 +5531,41 @@
     "go.zoom": [
       "by"
     ],
+    "grid.join": [
+      "track",
+      "g",
+      "pad",
+      "from",
+      "to",
+      "kind",
+      "level",
+      "split",
+      "levels",
+      "splits",
+      "rate",
+      "levelDepth",
+      "splitDepth"
+    ],
+    "grid.load": [
+      "track",
+      "g",
+      "pad",
+      "data"
+    ],
+    "grid.move": [
+      "track",
+      "g",
+      "pad",
+      "slot",
+      "cell"
+    ],
+    "grid.put": [
+      "track",
+      "g",
+      "pad",
+      "cell",
+      "type"
+    ],
     "groove.save": [
       "value"
     ],
@@ -5736,6 +5771,18 @@
       "pad",
       "bus",
       "loss"
+    ],
+    "insert.send": [
+      "track",
+      "bus",
+      "pad",
+      "slot",
+      "send",
+      "threshold",
+      "hears",
+      "pattern",
+      "length",
+      "sendSteps"
     ],
     "insert.type": [
       "slot",

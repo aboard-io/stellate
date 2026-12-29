@@ -19,9 +19,11 @@ namespace tabletop { struct Reel; struct Stand; }
 // the notes struck on a track in this block, each at its sample, and the newest before it. A note after the last place takes it
 struct StruckNotes {
     static constexpr int MOST = 24;
-    struct One { int at = 0; int16_t note = -1; float vel = 0.8f; } was, now[MOST];
+    struct One { int at = 0; int16_t note = -1, pad = -1; float vel = 0.8f; } was, now[MOST];
     int n = 0;
-    void add(int at, int note, float vel = 0.8f) { now[n < MOST ? n++ : MOST - 1] = { at, int16_t(note), vel }; }
+    void add(int at, int note, float vel = 0.8f, int pad = -1) {
+        now[n < MOST ? n++ : MOST - 1] = { at, int16_t(note), int16_t(pad), vel };
+    }
     // and those that came up, at their samples. after: how many had been struck by then
     struct Up { int at = 0; int16_t note = -1, after = 0; uint8_t speed = 64; } up[MOST];
     int ups = 0;
@@ -65,6 +67,7 @@ struct StruckNotes {
 };
 
 struct FxCtx {
+    const InsertSlot* sendSlot=nullptr;
     const int* labClock=nullptr;
     int labRecall=0;
     double waveTurns[4]{}, waveHz[4]{};

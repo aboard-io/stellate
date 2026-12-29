@@ -142,5 +142,5 @@ if (M.hosting && window.S88Daw && window.S88Daw.plug) {
   window.S88Daw.plug('effects', buildModule);
 }
 
-window.S88Plugins = { statusText, renderCard };
+window.S88Plugins = { statusText, renderCard, openPicker };
 })();

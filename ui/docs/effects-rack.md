@@ -2,23 +2,40 @@
 
 <!-- guide -->
 
-An insert processes the whole sound of a track, a drum pad, a bus or
-the master. Each insert hears the one before it.
+A grid holds the effects on one track, drum pad, bus or the master. Sound travels to the right. On a phone it travels down.
 
 ## Purpose
 
-To compare an effect with the original:
-
-1. Select a track and open **FX**.
-   The first card shows the Labs.
-2. Under **Add effect**, choose a Lab.
-3. Play a phrase and lower **Mix** to hear more of the original.
+To compare an effect with the original, open **FX** and press an empty place. Choose a Lab. Press its picture and lower **Mix** to hear more of the original. Press the power button to hear the sound with the Lab switched off.
 
 ## Adding an effect
 
-Open **FX**. Under **Add effect**, press a Lab to add it.
+Put a second Lab to the right of the first to hear them in order. Put it below the first to hear both at once. Drag an effect to an empty place to move it. Its joins let go. Undo puts them back. Select the effect and press Delete to remove it.
 
-To search, press the magnifying glass (**Every effect**) or the plus between effects. Type `phaser` in the search field and choose Phase in Modlab. Try `plate`, `tape echo` or `de-esser` the same way.
+Choose **Other effects** to find a design in SPL, outside hardware or a hosted plug-in. Looplab needs a track.
+
+## Joining effects
+
+Press the circle between two effects. They can meet along an edge or at a corner. At a crossing, choose the pair first. Press the names to reverse the direction. A join cannot lead back to its start.
+
+* **Not joined** lets the two effects work separately.
+* **All of it** sends the first effect's output to the second.
+* **Lows** and **Highs** divide the sound at the frequency you set. Give two paths the same frequency to hear them add back together.
+* **Loud** and **Quiet** divide the sound around a threshold. A note can start on one path and fade into the other.
+* **What it removed** subtracts the output from the input after lining them up in time.
+* **Listens** sends a cue to the second effect's key input. The first effect can still play through the strip.
+
+An effect without an incoming audio path hears the strip's input. An effect without an outgoing audio path plays into the strip's output. When two paths meet, their levels add. Lower the level of either join if the result is too loud.
+
+## Two paths to one room
+
+1. Put Filterlab in the first place and Verblab to its right.
+2. Put Delaylab below Verblab. Press the circle between them.
+3. Point the names from Delaylab to Verblab. Choose **All of it**.
+
+The room hears the filtered notes and an echo of the original. To echo only the part the filter took out, press the diagonal between Filterlab and Delaylab and choose **What it removed**.
+
+Open **Grids** to try either version. **Save this grid** keeps a copy on this device. Choose another track and open **Grids** to use it there. **Save as .spl** writes a file you can share. **Open a grid** reads the file and replaces the effects on the selected strip.
 
 ## Choosing an effect
 

@@ -253,5 +253,276 @@ const make = (type, choice) => {
   return x;
 };
 
-W.S88DawEffects = { open, heardOn, make };
+// A cell always has its desktop address. Transpose only the drawing.
+const M=W.S88, Face=W.S88FxFace;
+const modes=['none','all','lows','highs','loud','quiet','removed','listens'];
+const signs=['○','→','◣','◥','▰','▱','⊖','◉'];
+const title=k=>msg('labgrid-'+k);
+const pic=(name,size=20)=>h('i',{'aria-hidden':'true',html:W.S88Icons.svg(W.S88Icons.effect(name).icon,size)});
+const button=(label,go,...kids)=>h('button',{type:'button',title:label,'aria-label':label,onclick:go},...kids);
+const owner=(s,a)=>a.g===-1?s.mix:a.g!=null?s.buses[a.g]:
+  a.pad!=null?s.tracks[a.t].kit[a.pad]?.strip:s.tracks[a.t];
+const encode=grid=>'# Lab grid 1\nlet grid = '+JSON.stringify(JSON.stringify(grid))+'\n';
+function decode(text) {
+  const prefix='# Lab grid 1\nlet grid = ';
+  if (!text.startsWith(prefix) || text.length>262144) throw Error(title('invalid'));
+  const grid=JSON.parse(JSON.parse(text.slice(prefix.length)));
+  const error=M.gridError(grid);
+  if (error) throw Error(error);
+  return grid;
+}
+function banks() {
+  const tile=(type,cell,mix,preset)=>{
+    const x=M.insert({type,cell});
+    if (preset) {
+      const sheet=Face.sheetOf(x,M.song), entry=sheet.presets.find(p=>p.name===preset);
+      if (entry) x.p=sheet.params.map(q=>entry.values[q.k]??q.def);
+    }
+    if (mix!=null) x.mix=mix;
+    return x;
+  };
+  const edge=(from,to,kind='all',level=100,split=50)=>({from,to,kind,level,split});
+  const space=[tile('FILTERLAB',0),tile('VERBLAB',1),tile('DELAYLAB',6,74)];
+  const dry=cell=>tile('FILTERLAB',cell,0);
+  return [
+    ['shared',space,[edge(0,1,'all',60),edge(6,1,'all',55)]],
+    ['difference',space,[edge(0,1),edge(0,6,'removed'),edge(6,1)]],
+    ['crush',[dry(0),dry(1),tile('FUZZLAB',6,100,'Old converter')],
+      [edge(0,1),edge(0,6,'all',22)]],
+    ['wide',[dry(0),tile('DELAYLAB',1,100,'Wide triplet'),
+      tile('MODLAB',2,78,'Side chorus'),dry(6)],
+      [edge(0,1,'highs',66,66),edge(1,2),edge(0,6)]],
+    ['hall',[dry(0),tile('VERBLAB',1,100,'Ducked hall'),dry(6)],
+      [edge(0,1,'loud',60,56),edge(0,6)]]
+  ].map(([name,inserts,joins])=>({name:title(name),grid:{inserts,joins}}));
+}
+function card(g,at,label) {
+  const grid=M.gridOf(owner(M.song,at)), {inserts,joins}=grid;
+  const color=at.t!=null?g.color(at.t):at.g>=0?g.busColor(at.g):'#406779';
+  const run=(id,args,merge)=>{
+    const all={...at,...args};
+    if (!W.S88C.can(id,all)) {g.say(W.S88C.whyNot(id,all));return false;}
+    if (!g.act(id,all,merge)) return false;
+    if (!merge) g.paint();
+    return true;
+  };
+  const down=innerWidth<=820;
+  const point=c=>down?[Math.floor(c/5),c%5]:[c%5,Math.floor(c/5)];
+  const width=down?3:5,height=down?5:3;
+  const field=h('div',{class:'lg-field'});
+  function presets(anchor) {
+    const id='s88.labgrids', saved=JSON.parse(localStorage.getItem(id)||'[]');
+    const load=grid=>run('grid.load',{data:JSON.stringify(grid)});
+    const file=h('input',{type:'file',accept:'.spl',onchange:async()=>{
+      try {load(decode(await file.files[0].text()));} catch {g.say(title('invalid'));}
+    }});
+    P.menu(anchor,[...banks().concat(saved).map(p=>({label:p.name,go:()=>load(p.grid)})),'-',
+      {label:title('save'),go:()=>{
+        const name=prompt(title('save'))?.trim();
+        if (name) localStorage.setItem(id,JSON.stringify([...saved.filter(p=>p.name!==name),{name,grid}]));
+      }},
+      {label:title('share'),go:()=>{
+        const url=URL.createObjectURL(new Blob([encode(grid)],{type:'text/plain'}));
+        h('a',{download:'grid.spl',href:url}).click();
+        setTimeout(()=>URL.revokeObjectURL(url),3000);
+      }},
+      {label:title('read'),go:()=>file.click()}],{label:title('presets')});
+  }
+  const shelf=button(title('presets'),e=>presets(e.currentTarget),
+    h('i',{'aria-hidden':'true'},'▦'),title('presets'));
+  const root=h('div',{class:'lg-board',style:{'--lg':color}},
+    h('div',{class:'lg-head'},h('b',null,label||title('name')),shelf),field);
+  const slot=c=>inserts.findIndex(x=>x && x.type!=='OFF' && x.cell===c);
+  const name=c=>g.fxName(inserts[slot(c)]);
+  function choose(anchor,cell) {
+    const put=type=>{P.closeMenu();run('grid.put',{type,cell});};
+    const more=button(title('outside'),()=>{
+      P.closeMenu();
+      P.menu(anchor,[
+        {label:title('design'),go:()=>g.effectMenu(anchor,at,(type,kind)=>{
+          const id='grid'+performance.now(), i=W.S88App.insertFree(inserts);
+          if (g.addEffect(at,type,kind,id)) {
+            if (M.gridOf(owner(M.song,at)).inserts[i]?.cell!==cell)
+              run('grid.move',{slot:i,cell},id);
+            g.paint();
+          }
+        })},
+        {label:title('hardware'),go:()=>g.enter('room:io')},
+        at.t!=null && at.pad==null && {label:title('plugin'),go:()=>W.S88Plugins.openPicker(anchor,g,at.t)}
+      ].filter(Boolean),{label:title('outside')});
+    },icon('more',20),title('outside'));
+    const labs=[...Object.keys(M.LABS),'LOOPLAB'].map(type=>{
+      const b=button(g.nice(type),()=>put(type),pic(type),g.nice(type));
+      b.dataset.lab=type;
+      return b;
+    });
+    P.menu(anchor,[h('div',{class:'lg-choose'},...labs,more)],{label:title('place')});
+  }
+  const ends=(j,a,b)=>j.from===a && j.to===b || j.to===a && j.from===b;
+  const link=(a,b)=>joins.find(j=>ends(j,a,b));
+  function seam(anchor,pairs) {
+    const box=h('div',{class:'lg-menu'});
+    let index=0;
+    const show=()=>{
+      const [a,b]=pairs[index], j=link(a,b);
+      let from=j?.from??a,to=j?.to??b;
+      const change=(data,merge)=>{
+        if (!run('grid.join',{from,to,kind:j?.kind||'all',...data},merge)) return;
+        if (!merge) P.closeMenu();
+      };
+      const choices=modes.map((kind,i)=>{
+        const b=button(title(kind),()=>change({kind}),h('i',null,signs[i]),title(kind));
+        b.dataset.kind=kind;
+        b.setAttribute('aria-pressed',String((j?.kind||'none')===kind));
+        return b;
+      });
+      const direction=()=>name(from)+' → '+name(to);
+      const way=button(direction(),()=>{
+        [from,to]=[to,from];
+        if (j) change({});
+        else way.textContent=direction();
+      },direction());
+      way.className='lg-way';
+      const slider=(k,label,format)=>P.range({id:'edge.'+a+'.'+b+'.'+k,label,
+        min:0,max:100,value:j[k],def:k==='level'?100:50,color,format,
+        set:(v,m)=>change({[k]:v},m),done:g.paint});
+      const band=['lows','highs'].includes(j?.kind);
+      box.replaceChildren(...[
+        pairs.length>1 && h('div',{class:'lg-pairs'},pairs.map(([a,b],i)=>
+          button(name(a)+' / '+name(b),()=>{index=i;show();},pic(inserts[slot(a)].type),
+            i?'╱':'╲',pic(inserts[slot(b)].type)))),
+        h('div',{class:'lg-choices'},choices),way,
+        j && slider('level',msg('daw-level'),v=>Math.round(v)+'%'),
+        (band || ['loud','quiet'].includes(j?.kind)) &&
+          slider('split',title(band?'hz':'threshold'),v=>band?Math.round(20*1000**(v/100))+' Hz':(v*.6-60).toFixed(1)+' dB')
+      ].filter(Boolean));
+    };
+    show();
+    P.menu(anchor,[box],{label:title('join')});
+  }
+  const paths=h('div',{class:'lg-lines'}), seams=new Map();
+  field.append(paths);
+  const line=(a,b,source,level=100,input=false)=>{
+    const [x,y]=a,[u,v]=b;
+    const route=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    route.setAttribute('viewBox','0 0 '+width+' '+height);
+    route.setAttribute('preserveAspectRatio','none');
+    route.innerHTML='<line vector-effect="non-scaling-stroke" x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'"/>';
+    route.dataset.source=source;
+    route.dataset.gain=level/100;
+    if (input) route.dataset.input='1';
+    paths.append(route);
+    if (input || u===width || v===height) {
+      const end=h('span',{class:'lg-end',title:title(input?'in':'out')},down?'↓':'→');
+      end.style.left=(input?x:u)/width*100+'%';
+      end.style.top=(input?y:v)/height*100+'%';
+      field.append(end);
+    }
+  };
+  const mid=c=>point(c).map(x=>x+.5);
+  // Keep the seam visible when its button covers the entire short line.
+  const meters=new Map();
+  const strength=db=>Math.max(0,Math.min(1,1+db/60));
+  const active=[];
+  for (let cell=0;cell<15;cell++) {
+    const [x,y]=point(cell), k=slot(cell);
+    const tile=h('div',{class:'lg-cell',style:{'grid-area':(y+1)+' / '+(x+1)},'data-cell':cell});
+    field.append(tile);
+    if (k<0) {
+      const empty=button(title('place')+' '+(cell+1),e=>choose(e.currentTarget,cell));
+      empty.className='lg-empty';
+      tile.append(empty);
+      continue;
+    }
+    const a={...at,slot:k}, item=inserts[k], host=g.fxHost(a,color);
+    const [u,v]=mid(cell);
+    tile.classList.add('occupied');
+    if (!joins.some(j=>j.to===cell && j.kind!=='listens'))
+      line(down?[u,0]:[0,v],[u,v],cell,100,true);
+    if (!joins.some(j=>j.from===cell && j.kind!=='listens'))
+      line([u,v],down?[u,height]:[width,v],cell);
+    for (const other of active) {
+      const [p,q]=point(other);
+      if (Math.abs(x-p)>1 || Math.abs(y-q)>1) continue;
+      const id=[(x+p+1)/2,(y+q+1)/2].join(',');
+      if (!seams.has(id)) seams.set(id,[]);
+      seams.get(id).push([other,cell]);
+    }
+    active.push(cell);
+    host.level=([inside,out])=>{
+      for (const path of paths.querySelectorAll('[data-source="'+cell+'"]')) {
+        const db=path.dataset.input?inside:out;
+        path.style.opacity=String(.32+.68*strength(db)*Number(path.dataset.gain));
+      }
+      for (const {ring,gain} of meters.get(cell)||[])
+        ring.style.setProperty('--level',String(strength(out)*gain));
+    };
+    let moved=false;
+    const open=button(name(cell),()=>{
+      if (!moved) Face.open(host);
+      moved=false;
+    },pic(item.type,19),h('span',null,name(cell)),Face.small(host));
+    open.className='lg-open';
+    open.dataset.k=host.id+'.open';
+    open.addEventListener('keydown',e=>{
+      if (e.key==='Delete' || e.key==='Backspace') {
+        e.stopPropagation();e.preventDefault();run('insert.remove',{slot:k});
+      }
+    });
+    open.addEventListener('pointerdown',e=>{
+      if (e.button) return;
+      moved=false;
+      const target=ev=>document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.lg-cell');
+      open.setPointerCapture(e.pointerId);
+      open.onpointermove=ev=>{
+        if (Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<7) return;
+        moved=true;
+        for (const el of field.querySelectorAll('.lg-cell')) el.classList.toggle('drop',target(ev)===el);
+      };
+      open.onlostpointercapture=()=>{
+        open.onpointermove=null;
+        for (const el of field.querySelectorAll('.drop')) el.classList.remove('drop');
+      };
+      open.onpointerup=ev=>{
+        const dest=target(ev);
+        if (!moved || !field.contains(dest)) return;
+        const to=Number(dest.dataset.cell);
+        if (to!==cell && run('grid.move',{slot:k,cell:to}) && joins.some(j=>j.from===cell||j.to===cell))
+          g.say(title('released'));
+      };
+    });
+    const power=button(msg(item.on===0?'fxface-on':'fxface-off'),()=>run('insert.bypass',{slot:k}),icon('power',15));
+    power.className='lg-power';
+    power.setAttribute('aria-pressed',String(item.on!==0));
+    tile.classList.toggle('off',item.on===0);
+    tile.append(open,power);
+  }
+  for (const j of joins) line(mid(j.from),mid(j.to),j.from,j.level);
+  for (const [id,pairs] of seams) {
+    const [x,y]=id.split(',').map(Number);
+    const text=pairs.map(([a,b])=>{
+      const j=link(a,b);
+      if (j?.kind!=='all') return signs[modes.indexOf(j?.kind||'none')];
+      const [u,v]=point(j.from),[x,y]=point(j.to);
+      return ['↖','↑','↗','←','','→','↙','↓','↘'][(y-v+1)*3+x-u+1];
+    }).join('');
+    const description=pairs.map(([a,b])=>{
+      const j=link(a,b);
+      return name(j?.from??a)+' → '+name(j?.to??b)+' · '+title(j?.kind||'none');
+    }).join(', ');
+    const b=button(description,e=>seam(e.currentTarget,pairs),h('span',null,text));
+    b.className='lg-seam';
+    for (const [a,c] of pairs) {
+      const j=link(a,c);
+      if (!j) continue;
+      if (!meters.has(j.from)) meters.set(j.from,[]);
+      meters.get(j.from).push({ring:b,gain:j.level/100});
+    }
+    b.style.left=x/width*100+'%'; b.style.top=y/height*100+'%';
+    field.append(b);
+  }
+  return {id:'lab-grid'+(at.pad??''),w:[5,6,9],tall:true,el:root};
+}
+W.S88DawEffects = { open, heardOn, make, card, encode, decode, banks };
+
 })();

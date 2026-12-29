@@ -159,6 +159,41 @@ for (const type of Object.keys(M.LABS)) {
     }
   };
   assert.equal(!!board.querySelector('.lab-keys'),['DELAYLAB','LIMITLAB','FUZZLAB','FILTERLAB'].includes(type),type);
+  if (type==='DELAYLAB' || type==='VERBLAB') {
+    const send=mode=>buttons().find(b=>b.dataset.send===String(mode)).onclick();
+    send(1);
+    check();
+    send(2);
+    check();
+    const steps=board.querySelector('.lg-steps');
+    assert.equal(steps.children.length,16);
+    const [,first,last]=steps.children;
+    first.closest=()=>first;
+    first.setPointerCapture=()=>{};
+    last.closest=()=>last;
+    document.elementFromPoint=()=>last;
+    steps.onpointerdown({target:first});
+    first.onpointermove({clientX:120,clientY:32});
+    first.onlostpointercapture();
+    delete document.elementFromPoint;
+    assert.equal(get().pattern,4369|6);
+    D.undo();
+    ctx.refresh();
+    assert.equal(get().pattern,undefined);
+    const old=window.addEventListener, remove=window.removeEventListener;
+    const events={};
+    window.addEventListener=(id,f)=>{events[id]=f;};
+    window.removeEventListener=id=>delete events[id];
+    const key={code:'KeyH',preventDefault(){},stopPropagation(){},target:{closest:()=>null}};
+    board.onkeydown(key);
+    assert.equal(get().send,3);
+    events.keyup(key);
+    assert.equal(get().send,2);
+    window.addEventListener=old;
+    window.removeEventListener=remove;
+    send(0);
+    check();
+  }
   if(type==='DELAYLAB') {
     const drums={name:'Kit',mode:3,kit:[{name:'Kick',ops:[]},{name:'Snare',ops:[]}]};
     host.song=()=>({...M.song,tracks:[M.song.tracks[0],drums,{name:'Vocal',mode:4}]});
