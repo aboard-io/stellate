@@ -48,7 +48,7 @@ struct Solid {
     bool pipe() const { return shape == CYLINDER && half.z > radius; }
     float bore() const { return half.z - radius; }
     float rollingRadius(Of material) const {
-        if (shape == CYLINDER) return radius;
+        if (pipe() && material == Of::ALUMINIUM) return radius;
         const bool shell = material == Of::MAPLE_PLY || material == Of::CALFSKIN || material == Of::BRONZE;
         return shell && shape == BOX && half.x == half.y && half.x > 10 && half.z < half.x ? half.x : 0.f;
     }

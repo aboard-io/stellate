@@ -75,10 +75,18 @@ private:
     float spent = 0;                                    // how many strings have gone by just now: the tenth of a handful is heard as part of it
     float bang = 0, bangs = 0, clap = 0, low[2] = {}, lowK = 0;
     int leap = 0, ticks = 0;
-    struct Mode {
-        float x, y, angle, target, radius, glide, buzz, gap, c, sn;
-        int samples;
-    } modes[MANY][3] {};
+    // Four adjacent courses of the same unison. Keep the hot oscillator
+    // vectors together, separate from the slower pitch controls.
+    struct Bank {
+        float x[4], y[4], c[4], sn[4], buzz[4], gap[4];
+        struct Pin { float angle, target, radius, glide; int samples; } pin[4];
+        int life;
+        void stop(int lane) {
+            pin[lane] = {};
+            x[lane] = y[lane] = c[lane] = sn[lane] = 0;
+        }
+    } modes[MANY/4][3] {};
+    static_assert(MANY % 4 == 0);
     int remaining = 0, untilTurn = 0;
     bool hurt = false;                                  // something about it is no longer whole
 };

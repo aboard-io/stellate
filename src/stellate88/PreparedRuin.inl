@@ -50,8 +50,9 @@ void Ruin::worn(Strings& s, int key, const Worn& w) {
     for (int j = 0; j < s.k[i].S; ++j) left[i] += !gone(i, j);
     if (was.cents[0] != w.cents[0] || was.cents[1] != w.cents[1] || was.cents[2] != w.cents[2] || was.gone != w.gone) { retune(s, i); s.turns(s.k[i]); }
     if (remaining) for (int j = 0; j < s.k[i].S; ++j) {
-        Mode& a = modes[i][j];
-        if (gone(i,j)) a = {};
+        auto& bank = modes[i/4][j];
+        auto& a = bank.pin[i%4];
+        if (gone(i,j)) bank.stop(i%4);
         else if (was.cents[j] != w.cents[j]) {
             a.target = turn[i][j * s.k[i].P] * s88m::exp2(w.cents[j] / 1200);
         }
@@ -186,11 +187,14 @@ void Ruin::burst(Strings& s, float how, uint32_t plate) {
     const bool again = fractured;
     fractured = true;
     remaining = int(38 * s.sr);
+    untilTurn = 0;
     for (int i = 0; i < KEYS; ++i) {
         const auto& q = s.k[i];
         for (int j = 0; j < 3; ++j) {
-            auto& a = modes[i][j];
-            if (!again || j >= q.S || gone(i,j)) a = {};
+            auto& bank = modes[i/4][j];
+            const int lane = i%4;
+            auto& a = bank.pin[lane];
+            if (!again || j >= q.S || gone(i,j)) bank.stop(lane);
             if (j >= q.S || gone(i,j)) continue;
             const uint32_t seed = 7919u * uint32_t(i) + uint32_t(j) + 977u * plate;
             const float cents = now[i].cents[j];
@@ -199,51 +203,76 @@ void Ruin::burst(Strings& s, float how, uint32_t plate) {
             const bool slack = cents < -480;
             const float loss = free ? .155f + .00024f * float(q.o.f0) :
                 (slack ? 9.f : 3.f) * (1 + some(seed + 83));
-            a.c = 0;
+            bank.c[lane] = 0;
             a.samples = std::min(remaining, int(10 * s.sr / loss));
+            bank.life = std::max(bank.life, a.samples);
             a.radius = float(s88m::exp(-loss / s.sr));
             if (a.angle == 0) a.angle = base;
             a.target = base * s88m::exp2(cents / 1200) * (slack ? .35f + .6f * some(seed + 21) : 1.f);
             a.glide = float(1 - s88m::exp(-32 / (s.sr * (.008 + .084 * some(seed + 7)))));
             const float kick = (free ? .097f : .042f) * how / std::sqrt(1 + float(q.o.f0) / 2100);
-            a.y += kick * (some(seed + 17) - .5f);
-            a.gap = kick * (.015f + .08f * some(seed + 29));
-            a.buzz = slack ? 1.6f : 0;
+            bank.y[lane] += kick * (some(seed + 17) - .5f);
+            bank.gap[lane] = kick * (.015f + .08f * some(seed + 29));
+            bank.buzz[lane] = slack ? 1.6f : 0;
         }
     }
 }
 void Ruin::choke(int key) {
     if (key < LOW || key >= LOW + KEYS) return;
-    for (auto& a : modes[key - LOW]) {
-        a.radius = std::min(a.radius, .9991f);
+    const int lane = (key-LOW)%4;
+    for (auto& bank : modes[(key-LOW)/4]) {
+        auto& a = bank.pin[lane];
+        if (a.radius > .9991f) {
+            const float scale = .9991f / a.radius;
+            a.radius = .9991f;
+            bank.c[lane] *= scale;
+            bank.sn[lane] *= scale;
+        }
         a.samples = std::min(a.samples, 12000);
     }
 }
 void Ruin::resonate(float* l, float* r, int n) {
-    // Update pitch on an internal clock, independent of host block cuts.
+    // Turn the pins on an internal clock. Lifetime is quantized to
+    // that clock too, so a host block boundary never changes a decay.
     for (int start = 0; start < n && remaining > 0;) {
         const int count = std::min({n - start, remaining, untilTurn ? untilTurn : 32});
-        for (int i = 0; i < KEYS; ++i) for (auto& a : modes[i]) {
-            if (!a.samples) continue;
-            if (!untilTurn || a.c == 0) {
-                if (!untilTurn) a.angle += a.glide * (a.target - a.angle);
-                a.c = a.radius * s88m::cos(a.angle);
-                a.sn = a.radius * s88m::sin(a.angle);
+        Four mono[32] = {}, side[32] = {};
+        for (int i = 0; i < KEYS/4; ++i) for (auto& bank : modes[i]) {
+            if (bank.life <= 0) continue;
+            if (!untilTurn) {
+                bank.life = 0;
+                for (int lane = 0; lane < 4; ++lane) {
+                    auto& a = bank.pin[lane];
+                    if (a.samples <= 0) { bank.stop(lane); continue; }
+                    bank.life = std::max(bank.life, a.samples);
+                    a.samples -= 32;
+                    const float delta = a.target - a.angle;
+                    if (bank.c[lane] != 0 && std::fabs(delta) < 1.e-6f) continue;
+                    a.angle += a.glide * delta;
+                    bank.c[lane] = a.radius * s88m::cos(a.angle);
+                    bank.sn[lane] = a.radius * s88m::sin(a.angle);
+                }
             }
-            const float c = a.c, sn = a.sn;
-            const float pan = (float(i) / KEYS - .5f) * .6f;
-            const int take = std::min(count,a.samples);
-            for (int k = start; k < start + take; ++k) {
-                const float x = a.x * c - a.y * sn;
-                a.y = a.x * sn + a.y * c;
-                a.x = x;
-                const float stop = a.buzz * std::max(0.f, x - a.gap);
-                a.x -= stop;
-                const float y = x + 3 * stop;
-                l[k] += y * (1 - pan);
-                r[k] += y * (1 + pan);
+            const Four c = at4(bank.c), sn = at4(bank.sn);
+            const Four gap = at4(bank.gap), buzz = at4(bank.buzz);
+            const Four pan = ((Four{0,1,2,3} + float(i*4)) / float(KEYS) - .5f) * .6f;
+            Four x = at4(bank.x), y = at4(bank.y);
+            for (int k = 0; k < count; ++k) {
+                const Four next = x*c - y*sn;
+                y = x*sn + y*c;
+                const Four stop = buzz * (next > gap ? next-gap : Four{});
+                x = next - stop;
+                const Four out = next + 3.f*stop;
+                mono[k] += out;
+                side[k] += out*pan;
             }
-            a.samples -= take;
+            to4(bank.x,x);
+            to4(bank.y,y);
+        }
+        for (int k = 0; k < count; ++k) {
+            const float m = sum4(mono[k]), p = sum4(side[k]);
+            l[start+k] += m-p;
+            r[start+k] += m+p;
         }
         untilTurn = (untilTurn ? untilTurn : 32) - count;
         start += count;

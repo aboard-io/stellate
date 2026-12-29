@@ -384,7 +384,7 @@ struct Unit::State {
         for (int i = 0; i < lying; ++i) {
             bool taken = false; // (it is the one that is in the air)
             for (const Toss& q : toss) taken = taken || ((q.is.load() == Lain::FLIES || q.is.load() == Lain::LIES) && q.own.one == i);
-            laid[i] = taken ? -1 : thrown::put(w, bodies, lies[i].what, lies[i].at, {}, {}, 0, false);
+            laid[i] = taken ? -1 : thrown::put(w, bodies, lies[i].what, lies[i].at);
             if (laid[i] >= 0) bodies.sleeps(laid[i]);
         }
     }
@@ -946,6 +946,7 @@ struct Unit::State {
     void step(const Spec& s, const float* hands, bool keeps) {
         if (keeps && w.running) keep(s);
         for (int m = 0; m < 2; ++m) mic[m] = mic[m] + (micAt(s, m) - mic[m]) * std::min(1.f, w.dt * 8);
+        rings.listen(mic); // Frame voices store the distance at contact.
         if (w.running) flings(s);
         const float k = std::min(1.f, w.dt * 50);
         for (const auto& [i, d] : leant) if (w.put[i].kind && d < w.put[i].kind->many) w.put[i].dial[d] = meant(w.put[i].kind->dials[d], raw[i][d]);
@@ -1077,9 +1078,7 @@ struct Unit::State {
         rings.play(under[0], under[1], n, into);
         float frameL[STEP] = {}, frameR[STEP] = {};
         rings.frames(frameL, frameR, n, into);
-        // Keep the original mechanical pickup on machines. Calibrate
-        // the small-object contact path to the radiation of a flat brick.
-        const float pickup = w.bodies->projectiles() ? .04f : 1.f;
+        rings.pickup(frameL, frameR, n, s.knocks);
         float impL[STEP], impR[STEP], rawImp[STEP];
         for (int x = 0; x < n; ++x) {
             const float push = w.thump;
@@ -1087,9 +1086,9 @@ struct Unit::State {
             if (push > 0.f) hadImpact = true;
             woodV += push * 1.6f * woodAt; woodV -= (woodAt * woodAt * wood + 2.4f * woodAt * 0.12f * woodV); wood += woodV;
             const float rl = wood + under[0][x], rr = wood + under[1][x];
-            rawImp[x] = std::max({std::fabs(rl), std::fabs(rr), std::fabs(frameL[x]), std::fabs(frameR[x])});
-            impL[x] = (rl * pickup + frameL[x]) * s.knocks;
-            impR[x] = (rr * pickup + frameR[x]) * s.knocks;
+            impL[x] = rl * s.knocks + frameL[x];
+            impR[x] = rr * s.knocks + frameR[x];
+            rawImp[x] = std::max({std::fabs(rl), std::fabs(rr), std::fabs(impL[x]), std::fabs(impR[x])});
         }
         if (room.on || microphones) {
             for (int i = 0; i < s.things; ++i) if (w.air[i].open) band.said(w, i, n);
@@ -1181,11 +1180,16 @@ struct Unit::State {
             }
         }
         a.mic = a.open;
+        // An open case no longer couples the whole panel to the air.
+        // The loose panels themselves radiate at their contacts.
+        const float panel = bodies.thrownFrame(i) && bodies.level(i) > 0 ?
+            1 / std::sqrt(1 + 2400 * bodies.panelLoad(i) / std::max(1.f,k.grams)) : 1.f;
         for (int x = 0; x < n; ++x) {
             float v = 0;
             for (int e = 0; e < k.out; ++e)
                 v += 0.5f * (out[i].l[e][x] + out[i].r[e][x]);
             const uint32_t at = w.next + uint32_t(x);
+            v *= panel;
             a.line[at & mask] = std::isfinite(v) ? v : 0;
             a.valid = std::min(mask, a.valid + 1);
             a.still = std::fabs(v) < 1e-9f ? std::min(mask, a.still + 1) : 0;

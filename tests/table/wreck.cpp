@@ -77,11 +77,17 @@ int main() {
     bodies.make();
     bodies.adopt();
     room.bodies = &bodies;
-    Kind sax {};
-    sax.id = "saxophone";
-    sax.grams = m.grams = 3500;
-    sax.w = sax.d = 20;
-    room.put[0].kind = &sax;
+    Solid shell {Solid::CYLINDER,0,0,0,10,55};
+    Of metal[] = {Of::BRASS, Of::BRASS};
+    Kind bellKind {};
+    bellKind.id = "bell";
+    bellKind.of = metal;
+    bellKind.solids = &shell;
+    bellKind.parts = 1;
+    bellKind.h = 55;
+    bellKind.grams = m.grams = 3500;
+    bellKind.w = bellKind.d = 20;
+    room.put[0].kind = &bellKind;
     hit.body = m.slot = 0;
     m.whole = m.on = true;
     auto bell = [&](bool contact) {
@@ -95,7 +101,20 @@ int main() {
         assert(measure(200,frames).power < start.power*.00001);
         return end.difference;
     };
-    assert(bell(true) < bell(false));
+    const double free = bell(false);
+    assert(bell(true) < free);
+    bellKind.id = "another";
+    assert(bell(false) == free);
+
+    // A saved mount retains its detached pickup and sleeps on load.
+    room.self = 0;
+    room.things = 1;
+    bodies.bare(room);
+    Shard saved {0,-1,1u | (3u << 24),0,true,{},3500};
+    bodies.breaks(room,&saved,1,0);
+    bodies.restore(room);
+    assert(bodies.thrownFrame(0));
+    assert(bodies.settled(0));
     rings.reset();
     rings.listens(ears,900,800);
     rings.fracture({},1);

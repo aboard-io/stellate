@@ -27,7 +27,7 @@ class Wreck {
     struct Contact {
         Pole body, edge, air;
         uint32_t seed = 0;
-        float l = 0, r = 0, force = 0, decay = 0, grit = 0, low = 0;
+        float turn = 0, l = 0, r = 0, force = 0, decay = 0, grit = 0, low = 0;
         int life = 0, delay = 0, id = -1;
         void play(float* left, float* right, int n) {
             const int start = std::min(delay,n);
@@ -46,20 +46,24 @@ class Wreck {
     } grains[48], surface[16];
     float sr = 48000, energy = 0, split = 0, wait = 0, interval = 0, falling = 0;
     uint32_t dice = 13579;
-    Vec source, mic[2];
+    Vec source, extent, mic[2];
     float random() { return World::some(++dice); }
-    void locate(Contact& g, Vec p) {
-        const auto gain = [&](Vec ear) { return 235 / std::sqrt(22500 + dot(p-ear,p-ear)); };
+    void locate(Contact& g, Vec p, bool slab = false) {
+        const auto gain = [&](Vec ear) { const float r2 = dot(p-ear,p-ear);
+            return slab ? 1170 / std::sqrt(810000 + r2) : 235 / std::sqrt(22500 + r2); };
         g.l = gain(mic[0]); g.r = gain(mic[1]);
     }
-    void grain(Vec p, float a, bool wood, bool heavy, int delay) {
+    void grain(Vec p, float a, bool wood, bool heavy, int delay, bool slab = false) {
         Contact* g = grains;
         for (auto& q : grains) {
             if (!q.life) { g = &q; break; }
-            if (q.life < g->life) g = &q;
+            if (q.force < g->force) g = &q;
         }
+        // A quiet secondary contact must not erase a louder recoil
+        // that has yet to reach the other side of the board.
+        if (g->life && g->force > a) return;
         *g = {};
-        locate(*g,p);
+        locate(*g,p,slab);
         g->delay = delay;
         g->seed = ++dice;
         const float f = heavy ? 51 + 8 * random() : wood ? 430 + 660 * random() : 3600 + 1400 * random();
@@ -80,29 +84,33 @@ class Wreck {
 public:
     void setup(float rate) { *this = {}; sr = rate; }
     void listen(const Vec* ears) { mic[0] = ears[0]; mic[1] = ears[1]; }
-    void release(Vec p, float strain) {
+    void release(Vec p, float strain, Vec size = {}) {
+        extent = size;
         source = p;
         energy = std::min(1.f,energy + strain*strain);
         split = std::min(1.f,split + strain*strain);
         wait = interval = 0;
     }
-    void crush(Vec p, float a, int delay, bool broad, bool hollow) {
+    void crush(Vec p, float a, int delay, float span, float bright, bool floor) {
+        const float across = std::clamp(.0008f * span, .035f, .095f);
         for (int i = 0; i < 7; ++i) {
             const float force = a*(.26f + .21f*random());
-            // A broad board flexes and returns against the floor. Split
-            // work between first contact and the returns of its far edges.
-            const float travel = random();
-            grain(p,hollow ? .49f*force : broad ? .7f*force : force,true,i<4,delay + int(sr*travel*.086f));
-            if (broad) {
-                const auto saved = dice;
-                dice ^= 0xcaf3a37u;
-                grain(p,(hollow ? .8f : .65f)*force,true,i<5,delay + int(sr*((hollow ? .087f : .055f) + .086f*random())));
-                grain(p,(hollow ? .83f : .5f)*force,true,i<4,delay + int(sr*((hollow ? .168f : .126f) + .067f*random())));
-                dice = saved;
+            // Opposite edges recoil in succession. Larger frames take
+            // longer to bring the far edge back against the surface.
+            const bool wood = random() >= bright;
+            if (floor) {
+                // Compression waves in the slab outrun the flexing panel.
+                grain(p,force,false,true,delay + int(sr*random()*.038f),true);
+                grain(p,.9f*force,false,true,delay + int(sr*(.045f + random()*.044f)),true);
+                grain(p,.25f*force,false,false,delay + int(sr*.038f*random()),true);
+                continue;
             }
+            grain(p,.7f*force,wood,i<4,delay + int(sr*random()*.086f));
+            grain(p,.65f*force,wood,i<5,delay + int(sr*(across + .086f*random())));
+            grain(p,.5f*force,wood,i<4,delay + int(sr*(2*across + .067f*random())));
         }
     }
-    void rub(int id, Vec p, float speed, float load, float bending = 0, float bore = 0) {
+    void rub(int id, Vec p, float speed, float load, float bending = 0, float bore = 0, float rotation = 0) {
         const bool tube = bending > 0;
         Contact* g = surface;
         for (auto& q : surface) {
@@ -124,9 +132,16 @@ public:
         // Frictional power proportional to normal force times slip speed.
         // A rolling rim samples new asperities per cm of travel.
         const float a = tube ? .00105f * speed * std::sqrt(load / (load + 5)) :
-            .009f * std::sqrt(std::min(800.f,load * speed * .01f));
+            .004f * std::sqrt(std::min(800.f,load * speed * .01f));
+        // A slightly eccentric rim bears hardest once per revolution.
+        // Integrate travelled angle, including deceleration and stops.
+        g->turn += rotation;
+        if (g->turn >= 1) {
+            g->turn -= 1;
+            grain(p,.6f*a,false,false,0);
+        }
         const float rough = random();
-        g->force = std::max(g->force, a * (.23f + rough*rough));
+        g->force = std::max(g->force, a * (.23f + rough*rough) * (tube ? .2f + 1.4f*g->turn*g->turn : 1.f));
         g->life = int(.052f*sr);
         if (random() < speed * .00011f) {
             g->force += 1.35f*a;
@@ -146,8 +161,8 @@ public:
                 // The number still falling and typical impact energy both
                 // decline. Masses range from screws to sections of lid.
                 const float size = random(), power = std::sqrt(energy);
-                Vec p = source + Vec{190*random()-95,150*random()-75,0};
-                grain(p,(.247f + .38f*size*size)*std::sqrt(power)*(.46f + .54f*falling), random()<.77f, size>.72f, 0);
+                Vec p = source + Vec{extent.x*(random()-.5f),extent.y*(random()-.5f),0};
+                grain(p,(.33f + .5f*size*size)*std::sqrt(power)*(.46f + .54f*falling), random()<.77f, size>.72f, 0);
                 wait += sr * (.08f + 2.1f*random()*random()) / (215 * energy + 3);
             }
             energy *= 1 - float(span) / (sr*3.22f);

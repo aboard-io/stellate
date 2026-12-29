@@ -275,7 +275,8 @@ public:
     }
     void begin(World& w) override { b = {}; life.begin(w, b.life); }
     void seam(World& w) override {
-        if (b.life.seen != w.me().wearing) s.ruin.reset();
+        if (s.ruin.fractured) s.reset();
+        else if (b.life.seen != w.me().wearing) s.ruin.reset();
         b = {}; life.begin(w, b.life);
     } // (what is worn is as the song says again, and what sounds rings on)
 
@@ -353,7 +354,7 @@ public:
         if (!m.whole) return false;
         if (!q.rub) {
             life.lands(w, b.life, s, q.push);
-            if (m.launched && !w.unheard(int(q.when))) {
+            if (m.launched && !w.bodies->thrownFrame(w.self) && !w.unheard(int(q.when))) {
                 const float push = q.push * 1e-5f;
                 if (push > 0.7f) {
                     // Stopping a falling piano throws its free-resting dampers off the strings
@@ -429,7 +430,7 @@ public:
             for (int i = 0; i < b.life.loads; ++i) s.ruin.choke(b.life.load[i].key);
         }
         if (life.fell > 0) {
-            if (!b.life.burst) blow.falls_(b.life.blows * 7919u, life.fell);
+            if (!b.life.burst && !w.bodies->thrownFrame(w.self)) blow.falls_(b.life.blows * 7919u, life.fell);
             life.fell = 0;
         }
         if (!w.silent) { // (the strings are for whoever listens)
@@ -583,7 +584,7 @@ public:
     }
     // A bent hitch rail releases different lengths at the individual
     // pins. Keep the offsets in Wear, including during silent catch-up.
-    void buckle(World& w, Vec atImpact, float strain, uint32_t seed) {
+    void buckle(World& w, Vec atImpact, float strain, uint32_t seed, float work = 0) {
         auto& wear = b.life.wear;
         int course = -1, wire = 0;
         float excess = 0;
@@ -612,35 +613,30 @@ public:
         if (!w.silent) {
             for (int i = 0; i < KEYS; ++i) s.ruin.worn(s,LOW+i,wear.told(i));
             s.ruin.burst(s, strain, seed);
-            if (w.rings) w.rings->fracture(atImpact, strain);
+            if (w.rings) w.rings->fracture(atImpact, work > 0 ? std::sqrt(std::min(1.f,work / 12500)) : strain, {w.me().wide(), w.me().deep(), 0});
         }
     }
     // Recompute load distribution as the case tips or loses a support.
     void settle(World& w) {
         auto& e = *w.bodies;
         const Pose pose = e.stood(w, w.self);
-        float total = 0, weight[3] = {};
-        for (int i = 0; i < 3; ++i) if (!e.off(w.self, forms::piano::LEG0+i)) {
-            const auto& leg = PianoLife::FEET[i];
-            const float h = point(pose, {leg[0],leg[1],0}).z;
-            weight[i] = 1 / (1 + std::max(0.f, h) * .05f);
-            total += weight[i];
-        }
-        if (total == 0) return;
-        for (int i = 0; i < 3; ++i) if (weight[i] > 0) {
+        const float wear = PianoLife::often(w);
+        if (!(wear > 0) || e.settled(w.self)) return;
+        for (int i = 0; i < 3; ++i) {
             const int form = forms::piano::LEG0+i;
+            const float load = e.bearing(w.self,form);
+            if (!(load > 0)) continue;
             float& loss = b.life.fatigue[i];
-            // Reference load of one grand, shared by surviving feet.
-            const float load = w.me().kind->grams * Bodies::G * weight[i] / total;
-            loss += w.dt * load / 1.45e9f;
+            // Creep under the measured reaction, including any weight above.
+            loss += w.dt * std::min(load, 1.e9f) * std::sqrt(wear) / 2.4e8f;
             if (loss < 1) continue;
             const auto& leg = PianoLife::FEET[i];
             const Vec footAt = point(pose,{leg[0],leg[1],6});
             e.tires(w,form,.99f);
             // The last centimeter of slip pays for the fracture.
-            if (e.cracks(w,w.self,form,footAt,along(pose.turn,{1,0,0}),load*.04f,.008f,load,1,true)) {
+            if (e.cracks(w,w.self,form,footAt,along(pose.turn,{1,0,0}),load*.04f,.008f,load,wear,true)) {
                 if (!w.silent) s.ruin.jolt(s,.75f);
-                buckle(w, footAt, std::sqrt(load / 1.e9f), uint32_t(w.self) * 31u + uint32_t(form));
+                buckle(w, footAt, std::sqrt(std::min(1.f,load / 1.e9f)), uint32_t(w.self) * 31u + uint32_t(form));
                 for (auto& pin : b.life.more) if (pin.tries == 10) pin.sharp += .09f;
             }
             // Once a plate tears loose the remaining supports unload
@@ -656,10 +652,23 @@ public:
         auto& e = *w.bodies;
         const Pose pose = e.stood(w,w.self);
         const Vec local = along(inverse(pose.turn), q.at - pose.at);
-        const float strength = std::max(1.f, wear);
+        if (!(wear > 0)) return;
+        const float strength = wear;
+        const auto loaded = [&](int n) {
+            const auto& leg = PianoLife::FEET[n];
+            // The fixed stand is released just before fails(), before
+            // the solver has had its first step on the freed feet.
+            const bool direct = local.z >= -1 && local.z < 62 && PianoLife::leg(local) == n;
+            return direct || e.bearing(w.self,F::LEG0+n) > 0 ||
+                (q.way.z < -.5f && std::fabs(point(pose,{leg[0],leg[1],0}).z) < 1);
+        };
         if (level == CRUSHED) {
             for (int n = 0; n < 3; ++n) {
                 const auto& leg = PianoLife::FEET[n];
+                // When a support is already missing, the same moment
+                // levers the remaining mounting plates off the rail.
+                if (loaded(n) && (wear >= 1 || b.life.wear.legs()))
+                    e.cracks(w,w.self,F::LEG0+n,point(pose,{leg[0],leg[1],6}),along(pose.turn,{1,0,0}),q.pushes()*.15f,.008f,j*1e6f,wear,true);
                 const float distance = std::hypot(local.x - leg[0], local.y - leg[1]);
                 const float strain = j / (j + 400 + distance * 65);
                 b.life.fatigue[n] = std::min(.69f, std::max(e.tired(w.self,F::LEG0+n), strain));
@@ -669,12 +678,12 @@ public:
             if (b.life.burst) for (auto& key : b.life.wear.key) key.gone |= Wear::HAMMER;
         }
         if (b.life.burst) {
-            if (level == CRUSHED) buckle(w, q.at, std::sqrt(j / (300 + j)), uint32_t(w.self) + 211u);
+            if (level == CRUSHED) buckle(w, q.at, std::sqrt(j / (300 + j)), uint32_t(w.self) + 211u, j);
             return;
         }
         float far;
         const int i = PianoLife::nearest(b.life, local, far);
-        if (level == BROKEN && i >= 0 && !b.life.wear.legs()) {
+        if (level == BROKEN && i >= 0 && loaded(i) && !b.life.wear.legs()) {
             const auto& leg = PianoLife::FEET[i];
             e.cracks(w,w.self,F::LEG0+i,point(pose,{leg[0],leg[1],6}),along(pose.turn,{1,0,0}),q.pushes()*.22f,.008f,j*2.5e6f,strength);
         }
@@ -701,7 +710,7 @@ public:
         }
         PianoLife::wreck(w, b.life, q, keyAt(-130, std::clamp(local.y, -61.f, 61.f)));
         if (level == CRUSHED) for (auto& key : b.life.wear.key) key.gone |= Wear::HAMMER;
-        buckle(w, q.at, std::sqrt(j / (300 + j)), uint32_t(w.self));
+        buckle(w, q.at, std::sqrt(j / (300 + j)), uint32_t(w.self), j);
     }
     bool struck(World& w, const Blow& q) override {
         // (what World found, on the piano as it hangs; or, asked with no more than a place, what is there)
@@ -744,22 +753,23 @@ public:
         // The frame radiator already took the stopping impulse. At the
         // soundboard only a local patch moves, bounded by its own mass.
         // A broken bridge no longer drives the board as a single panel.
-        if (b.life.burst || w.bodies->thrownFrame(w.bodies->of(q.body).slot) || w.bodies->thrownFrame(q.from) || w.bodies->thrownFrame(w.self)) {
+        const bool localOnly = b.life.burst || w.bodies->thrownFrame(w.bodies->of(q.body).slot) || w.bodies->thrownFrame(q.from) || w.bodies->thrownFrame(w.self);
+        if (localOnly) {
             const float grams = b.life.burst ? 8.f : 16.f;
             const float local = push * grams / (grams + q.grams);
             blow.wood(local, q.sharp, PianoLife::shaky(b.life), q.n);
             s.thump(.1f * local);
-            return true;
+            if (at_.part != KEY && at_.part != STRING) return true;
         }
-        if (q.from >= 0 && w.bodies->flying(q.from) && !s.compact())
+        if (!localOnly && q.from >= 0 && w.bodies->flying(q.from) && !s.compact())
             blow.settles(push, q.speed, q.n, when);
         // A broad load drives the bridge as well as the strings it covers.
-        if (w.me().moving || (q.from >= 0 && w.bodies->flying(q.from)))
-            blow.panel(b.life.burst ? push * .12f : push, q.n, when);
+        if (!localOnly && (w.me().moving || (q.from >= 0 && w.bodies->flying(q.from))))
+            blow.panel(push, q.n, when);
         // Its own weight, when it is the piano that comes down: the
         // whole frame stops (against the floor or another body), and every string in it goes on.
-        bool didThump = false;
-        if (w.me().moving) {
+        bool didThump = localOnly;
+        if (!localOnly && w.me().moving) {
             if (push > 0.7f) {
                 const float j = std::min(1.f, push / 25.f);
                 jumped = std::max(jumped, j);
@@ -769,7 +779,7 @@ public:
                 } else s.thump(bridge(0.40f * push));
                 didThump = true;
             }
-        } else if (q.from >= 0 && w.bodies->flying(q.from) && push > 0.7f) {
+        } else if (!localOnly && q.from >= 0 && w.bodies->flying(q.from) && push > 0.7f) {
             // Physically consistent bridge transfer for small blows (<= 15 N s), scaling smoothly for heavy crashes.
             const float drive = std::min(3.3f, 0.22f * push) + 0.35f * std::max(0.f, push - 15.f);
             if (push > 40.f) {
@@ -786,7 +796,7 @@ public:
                 surge = int(0.7f * rate);
             }
         } // (all here was heard with what comes, and not with what goes back as well)
-        Due d { when, push, q.with >= BRASS ? 0.9f : q.with == WOOD ? 0.6f : 0.15f, at_, at_.part == STRING ? std::min(q.grams, 26 + 5 * across(q, w.me().turn) / 1.4f) * (q.with >= WOOD ? 1.f : 0.35f) : std::min(q.grams, 3e5f / std::max(1.f, q.speed)), at_.part == STRING ? std::min(q.speed, 420.f) : q.speed, q.with >= BRASS ? (at_.part == STRING ? 0.3f + 0.25f * q.sharp : std::max(0.5f, q.sharp)) : q.with == WOOD ? 0.4f : 0.1f, across(q, w.me().turn), p.y, b.life.blows * 7919u + q.n }; // (hard by the bridge a string does not give, and would only bang)
+        Due d { when, localOnly ? 0.f : push, q.with >= BRASS ? 0.9f : q.with == WOOD ? 0.6f : 0.15f, at_, at_.part == STRING ? std::min(q.grams, 26 + 5 * across(q, w.me().turn) / 1.4f) * (q.with >= WOOD ? 1.f : 0.35f) : std::min(q.grams, 3e5f / std::max(1.f, q.speed)), at_.part == STRING ? std::min(q.speed, 420.f) : q.speed, q.with >= BRASS ? (at_.part == STRING ? 0.3f + 0.25f * q.sharp : std::max(0.5f, q.sharp)) : q.with == WOOD ? 0.4f : 0.1f, across(q, w.me().turn), p.y, b.life.blows * 7919u + q.n }; // (hard by the bridge a string does not give, and would only bang)
         d.thumped = didThump;
         d.speed *= share;
         if (q.body >= 0 && (at_.part == KEY || at_.part == STRING)) { // (all that it covers there, and not the corner alone that was first)
@@ -891,7 +901,7 @@ public:
     void play(World& w, const Sound& in, Sound& out, int n) override {
         float hears[STEP];
         for (int i = 0; i < n; ++i) hears[i] = 0.5f * (in.l[0][i] + in.r[0][i]);
-        { // (it comes in through the lid as the piano's own sound goes out)
+        if (!b.life.burst) { // (it comes in through the lid as the piano's own sound goes out)
             float air[STEP] = {};
             const Lid to = lidTarget(w);
             Lid way = fresh ? to : now;
