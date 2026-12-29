@@ -54,13 +54,11 @@ class Crash {
             const float l = 2 * s.half.z, r = s.radius, ri = std::max(0.f, r - .1f);
             const float f = 3.5608f * speed * .5f * std::sqrt(r*r + ri*ri) / (l*l);
             const float air = 17150 / (l + 1.22f * r);
-            // The open column radiates weakly on a side strike.
-            // A broad lip drives the wood over a longer contact.
-            const float span = std::clamp(l/65,.5f,1.6f);
-            const float board = 183/std::sqrt(span);
-            excite(at,delay,3.4f*amp,{{board,53,1.38f},{1.64f*board,72,1.14f},
-                {3.72f*board,104,.67f},{f,30,.64f},{2.7565f*f,51,.38f},
-                {5.404f*f,78,.23f},{air,29,.21f},{2*air,42,.14f}},.025f);
+            // The side strike bends the wall, only partly pumping
+            // the bore. Both lips drive the short floor response.
+            excite(at,delay,2.15f*amp,{{f,13,.92f},{2.7565f*f,21,.77f},
+                {5.404f*f,32,.48f},{8.933f*f,51,.33f},{air,24,.39f},
+                {2*air,38,.29f},{124,38,1.18f},{257,45,1.07f}},.007f);
         } else if (p.of == Of::ROSEWOOD && s.shape == Solid::BOX) {
             // The undercuts tune the 36..21 cm blanks over three octaves.
             const float f = 130.813f * s88m::exp2((36 - 2*s.half.y) * .2f);
@@ -167,14 +165,16 @@ public:
         wreck.release(at,strain,size,splinters);
         for (int j = 0; j < 6; ++j) {
             const float f = (180 + 225 * float(j)) * (.65f + .65f*World::some(count));
-            excite(at,int(rate * .014f * float(j) * World::some(count+13)),strain/(1+.55f*j),
+            excite(at,int(rate * .014f * float(j) * World::some(count+13)),.51f*strain,
                 {{f,42,.48f},{1.18f*f,52,.39f},{1.57f*f,48,.4f},{1.91f*f,73,.32f},
                  {2.38f*f,64,.32f},{3.1f*f,88,.28f},{3.63f*f,96,.25f},{4.21f*f,110,.24f}},.31f);
         }
     }
     void creak(Vec at, float load) { wreck.creak(at,load); }
-    void scrape(int id, Vec at, float speed, float load) {
-        wreck.rub(id,at,speed,load);
+    void tear(Vec p, float force, bool action) { wreck.tear(p,force,action); }
+    void scrape(int id, Vec at, float speed, float load, bool iron, float dt) {
+        if (iron) wreck.rub(id+MOST_BODIES,at,speed,load,0,0,speed*dt,true);
+        else wreck.rub(id,at,speed,load);
     }
     void rolling(int id, const Moving& m, Vec at, float speed, float dt) {
         if (!m.like || !m.parts || __builtin_ctz(m.parts) >= m.like->parts || !(m.rim > 0)) return;
@@ -187,12 +187,10 @@ public:
         const float bore = 17150/(len+1.22f*r);
         const float tap = wreck.rub(id,at,speed,m.grams*.00981f*(1-tilt),f,bore,
                                     speed * dt / (6.2831853f*r));
-        if (tap > .02f) {
-            // Both lips bear on the floor. The bending wave is damped
-            // by the other end even before it rolls over the next dent.
-            excite(at,0,2.4f*tap,{{157,72,1},{267,95,.88f},{431,121,.74f},
-                {733,167,.51f},{f,59,.47f},{2.7565f*f,88,.34f},
-                {5.404f*f,128,.23f},{bore,76,.19f}},.13f);
+        if (tap > .024f) {
+            excite(at,0,1.17f*tap,{{f,26,.53f},{2.7565f*f,23,.69f},
+                {5.404f*f,42,.48f},{8.933f*f,67,.36f},{2*bore,45,.23f},
+                {3*bore,56,.22f},{168,51,.81f},{381,72,.61f}},.008f);
         }
     }
     void collision(const World& w, const Strike& s, const Moving& m, const Moving& o, float work) {
@@ -214,7 +212,7 @@ public:
             const float joules = incident > 0 ? incident : work;
             auto& last = recent[id];
             if (last.first < 0 || time < last.time) last.first = time;
-            if (time < last.time - .01 || time - last.time > (tube ? .009 : last.slab ? .30 : .052)) {
+            if (time < last.time - .01 || time - last.time > (tube ? .024 : last.slab ? .30 : .052)) {
                 last.time = time;
                 last.slab = floor;
                 last.work = 0;
@@ -253,6 +251,23 @@ public:
             // as the feet bottom out and the entire case bears on it.
             if (normal) knee = 1 + 3 / (1 + incident / 15000);
             const Vec centre = {body.is.at.x, body.is.at.y, s.at.z};
+            // The first hard contact on a falling rack jars the pipes
+            // against the rail before the straps part. Sample along
+            // both rows. The bending wave reaches the far end last.
+            if (body.launched && work > 8 && time-last.first < .18) {
+                for (int row = 0; row < k->forms; ++row) {
+                    const Form& rack = k->form[row];
+                    if (rack.parts < 2 || rack.part[0].of != Of::ALUMINIUM) continue;
+                    for (int j = 0; j < rack.parts; j += 3) {
+                        const Part& pipe = rack.part[j];
+                        if (!pipe.solid.pipe()) continue;
+                        const Vec at = point(body.is,pipe.solid.centre);
+                        const float distance = length(at-s.at);
+                        part(pipe,at,when+int(rate*distance/3200),
+                            .38f*pressure/std::sqrt(1+distance/24));
+                    }
+                }
+            }
             frame(*k, floor ? centre : s.at, when, lever*a, .75f + .25f * coupling, body.supported || floor, floor && slide < .1f, normal);
         };
         side(m,s.body,s.part,s.of,s.stuff);
