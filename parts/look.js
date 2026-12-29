@@ -109,7 +109,13 @@ const round = (r, least) => Math.max(least, r > 12 ? 36 : r > 5 ? 28 : r > 2 ? 1
 // @if spiral
 /* spiral surface */
 // @end
+// @if carved
+/* carved surface */
+// @end
 function shape(K, q, fine, damaged = false, tiny = false) {
+// @if carved
+  if (q.outline) return carved(q, fine);
+// @end
 // @if spiral
   if (q.spiral != null) {
     const source = q.group ? draw[q.spiral] : q;
@@ -279,6 +285,9 @@ function pieces(P, t, bits, holder) {
     const chain = Array.isArray(q.motion) ? q.motion.map(motion) : null;
     const m = chain ? null : motion(q.motion);
     const [x, y, z] = chain ? q.at : pose(t, q.at, m), pos = { x, y, z };
+// @if carved
+    if (m?.reverseTravel) pos.z = -pos.z;
+// @end
     if (q.axis === 'x') pos.tip = -half + (q.angle || 0);
     if (q.axis === 'z') pos.roll = half;
     if (q.axis === 'y' && q.angle) pos.roll = q.angle;
