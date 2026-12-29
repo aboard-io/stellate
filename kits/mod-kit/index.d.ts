@@ -1,3 +1,5 @@
+import type { Bar, Input } from '../shared/units.js';
+
 import type { Command } from '../command-kit/index.js';
 
 /** Waveform names in engine index order (frozen). */
@@ -8,13 +10,13 @@ export declare const MOD_SOURCES: readonly string[];
 /** LFO settings passed to evaluateLfo. */
 export interface LfoSpec {
   readonly shape?: number;
-  readonly uni?: boolean | number;
+  readonly uni?: boolean | 0 | 1;
   readonly steps?: readonly number[];
 }
 
 /** A value at a bar position. The outgoing segment defaults to linear interpolation. */
 export interface LanePoint {
-  readonly bar: number;
+  readonly bar: Input<Bar>;
   readonly val: number;
   readonly to?: 'LINEAR' | 'HOLD';
 }
@@ -45,7 +47,7 @@ export interface ModPart {
 export declare function evaluateLfo(lfo: LfoSpec, cycles: number): number;
 
 /** Sample unsorted points without changing them. Last edit wins at a shared bar. Empty lanes return 0.5. */
-export declare function evaluateLane(points: readonly LanePoint[], bar: number): number;
+export declare function evaluateLane(points: readonly LanePoint[], bar: Input<Bar>): number;
 
 /** Create a command graph part for routes and automation. Amounts range from −100 to 100. */
 export declare function createModPart(opts?: ModPartOptions): ModPart;

@@ -214,7 +214,9 @@ test('6. InstrumentKit, EffectKit, ModKit, RoomKit, SPLKit, ModelKit, ControlKit
   assertKitThrows(() => RoomKit.micProximity(1, 1, 0), 'OUT_OF_RANGE');
   assertKitThrows(() => RoomKit.seatAcoustics({ width: 8 }, /** @type {[number, number]} */ (/** @type {unknown} */ (new Array(2)))), 'INVALID_TYPE');
   const frozenEq = Object.freeze({ low: Object.freeze([2, 100]) });
-  const mergedEq = RoomKit.applyMicEq(/** @type {import('../kits/room-kit/acoustics.d.ts').MicEq} */ (/** @type {unknown} */ (frozenEq)), { lean: 1 });
+  const mergedEq = RoomKit.applyMicEq(frozenEq, { lean: 1 });
+  assert.throws(() => RoomKit.applyMicEq({ low: [NaN] }, {}),
+    { code: 'OUT_OF_RANGE', path: 'baseEq.low[0]' });
   assert.ok(Array.isArray(mergedEq.low) && mergedEq.low !== frozenEq.low);
 
   // SPLKit: cyclic studio tree throws KitTypeError('CYCLE')
@@ -246,4 +248,40 @@ test('6. InstrumentKit, EffectKit, ModKit, RoomKit, SPLKit, ModelKit, ControlKit
 
   // Verify no prototype pollution occurred anywhere in this test suite
   assert.equal(/** @type {{ polluted?: unknown }} */ ({}).polluted, undefined);
+});
+
+test('audio refuses invalid events before dispatch and retains backend causes', async () => {
+  const cause = new Error('device offline');
+  const host = AudioKit.createMockHost({ play: async () => { throw cause; } });
+  const engine = AudioKit.createAudioEngine(host);
+  await assert.rejects(engine.noteOn(-1, 60), { code: 'OUT_OF_RANGE', path: 'track' });
+  await assert.rejects(engine.noteOff(0, 128), { code: 'OUT_OF_RANGE', path: 'note' });
+  await assert.rejects(engine.noteOn(0, 60, 1.5), { code: 'OUT_OF_RANGE', path: 'vel' });
+  assert.throws(() => engine.sendMidi(144, 256), { code: 'OUT_OF_RANGE', path: 'd1' });
+  assert.throws(() => host.renderBlocks(1_000_000, 16384),
+    { code: 'OUT_OF_RANGE', path: 'count' });
+  const song = {};
+  Object.assign(song, { loop: song });
+  await assert.rejects(engine.setSong(song), { code: 'CYCLE', path: 'song.loop' });
+  assert.equal(host.log.length, 0);
+  await assert.rejects(engine.call('play'), { code: 'IO_ERROR', path: 'handlers.play', cause });
+  engine.dispose();
+  const closed = { code: 'DISPOSED', path: 'host' };
+  assert.throws(() => host.sendMidi(144), closed);
+  assert.throws(() => host.subscribeStatus(() => {}), closed);
+  assert.throws(() => host.subscribeTaps(() => {}), closed);
+  const browser = AudioKit.createBrowserHost({ call: async () => { throw cause; } });
+  await assert.rejects(browser.start(), { code: 'IO_ERROR', path: 'backend.start', cause });
+  browser.dispose();
+  assert.throws(() => browser.subscribeTaps(() => {}), closed);
+});
+
+test('bad interpreter replies name the failed operation', async () => {
+  const cause = Error('no interpreter');
+  const spl = { session: () => ({
+    async run() { throw cause; },
+    sess: () => ({ vars: new Map() }),
+  }) };
+  await assert.rejects(InstrumentKit.readInstrumentSpec('let x = 1', spl),
+    { code: 'IO_ERROR', path: 'spl.session.run', cause });
 });

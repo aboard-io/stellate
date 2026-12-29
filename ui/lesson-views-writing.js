@@ -5,7 +5,7 @@
 (function (root) {
 'use strict';
 const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
-const NS = 'http://www.w3.org/2000/svg', svg = (/** @type {string} */ tag, /** @type {Record<string, any>} */ at, .../** @type {any[]} */ kids) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, String(v)); e.append(...kids); return e; };
+const NS = 'http://www.w3.org/2000/svg', svg = (/** @type {string} */ tag, /** @type {Record<string, string | number>} */ at, .../** @type {any[]} */ kids) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(at)) e.setAttribute(k, String(v)); e.append(...kids); return e; };
 const SOLFA = ['d', 'r', 'm', 'f', 's', 'l', 't'], SARGAM = ['S', 'R', 'G', 'm', 'P', 'D', 'N'], SAY = { solfa: ['doh', 'ray', 'me', 'fah', 'soh', 'lah', 'te'], sargam: ['Sa', 'Re', 'Ga', 'Ma', 'Pa', 'Dha', 'Ni'] };
 const CHE = /** @type {Record<string, string>} */ ({ '5,': '\u5408', '6,': '\u56db', '7,': '\u4e00', 1: '\u4e0a', 2: '\u5c3a', 3: '\u5de5', 4: '\u51e1', 5: '\u516d', 6: '\u4e94', 7: '\u4e59', '1\'': '\u4ee9', '2\'': '\u4f2c' });
 const CHENAME = /** @type {Record<string, string>} */ ({ '5,': 'he', '6,': 'si', '7,': 'yi', 1: 'shang', 2: 'che', 3: 'gong', 4: 'fan', 5: 'liu', 6: 'wu', 7: 'yi', '1\'': 'shang', '2\'': 'che' });

@@ -84,6 +84,9 @@ export function createVideoEngine(host) {
     renderFrame(time = 0) {
       ensureOpen();
       const seconds = assertFiniteNumber(time, 'time', 'Frame time');
+      if (seconds < 0) {
+        throw new KitRangeError('OUT_OF_RANGE', 'time', 'Frame time must be nonnegative.');
+      }
       return host.call('renderFrame', seconds);
     },
     dispose: () => {

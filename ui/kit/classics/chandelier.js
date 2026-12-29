@@ -13,7 +13,7 @@
 const msg = (id, a) => root.S88L10n.t(id, a), CH = () => root.S88ClassicHands, WINE = '#54192a', DARK = '#1d080d', BRASS = '#d8b263', CREAM = '#efe4c8', INK = 'rgba(246, 232, 204, 0.95)', TAPER = '#f6dc7a';
 const SAW = 'M-6,4L5,-4V4', TRI = 'M-7,4L0,-4L7,4', PULSE = 'M-7,4V-4H0V4H7V-4', FEET = { names: ['16', '8', '4', '2'] }, KEY = { as: 'key' };
 /** @param {number} n @returns {ClassicControlSpec} */
-const waves = n => [String(n), '', { as: 'keys', keys: [['saw' + n, '', SAW], ['tri' + n, '', TRI], ['pulse' + n, '', PULSE]] }];
+const waves = n => [n, '', { as: 'keys', keys: [['saw' + n, '', SAW], ['tri' + n, '', TRI], ['pulse' + n, '', PULSE]] }];
 /** @param {Array<[string, string]>} l @param {Record<string, unknown>} [more] @returns {ClassicControlSpec[]} */
 const fades = (l, more) => l.map(([k, t]) => [k, t, { as: 'fader', h: 122, ...more }]);
 const PROGRAMS = 'chandelier opera tallow sconce eighteen icicle gala draught snuffer nave footman soprano waltz dimmer powercut dust'.split(' ').map(n => (n === 'chandelier' ? n : 'chandelier-' + n));

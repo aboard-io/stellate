@@ -17,7 +17,8 @@ let x = X0 + COL;
 /** @param {string} v @param {string} k @param {number} cx @param {number} y @param {Record<string, unknown>} [more] */
 const knob = (v, k, cx, y, more) => controls.push({ k: k, voice: v, x: cx, y, r: 12, model: 'ribs', cap: TONE, label: k, w: 58, ...more });
 for (const [k, name, wide, own] of COLS) {
-  const voice = def.voices[k]; if (!voice) continue;
+  const voice = def.voices[k];
+  if (!voice) throw new Error('Boom panel needs drum voice ' + k);
   const w = wide * COL, mid = x + w / 2, list = voice[3].split(' '); at.push([x, w, name, mid]); knob(voice[0], 'LEVEL', mid, 108, { r: 13, cap: LEVEL });
   (own || list.map(q => [q])).forEach((line, r) => line.forEach((q, i) => knob(voice[0], q, x + (i + 0.5) * COL, 165 + r * 57, q === 'SNAP' ? { label: 'SNAPPY' } : {})));
   x += w;

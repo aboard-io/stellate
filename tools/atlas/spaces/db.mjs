@@ -2,6 +2,7 @@
 //   node tools/atlas/spaces/db.mjs shop.sqlite
 //   node tools/atlas/spaces/db.mjs postgres://localhost/shop
 // SQLite is what Node has, and Postgres is asked by `psql`, so nothing is installed. MIT
+import { listeningPort } from '../../listening-port.mjs';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -66,7 +67,7 @@ export async function serveDatabase(at, o = {}) {
     } catch { if (!res.headersSent) res.writeHead(400); res.end(); }
   });
   await new Promise(r => server.listen(o.port || 0, '127.0.0.1', () => r(null)));
-  return { url: `http://localhost:${/** @type {any} */ (server.address()).port}/`, close: () => { server.closeAllConnections(); server.close(); } };
+  return { url: `http://localhost:${listeningPort(server)}/`, close: () => { server.closeAllConnections(); server.close(); } };
 }
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const at = process.argv[2];

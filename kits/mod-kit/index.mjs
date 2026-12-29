@@ -3,7 +3,7 @@
 // (matching Synth.cpp / ui/daw-moves.js), and a native CommandKit modulation part.
 import { definePart } from '../command-kit/index.mjs';
 import { KitRangeError, KitTypeError } from '../shared/errors.mjs';
-import { assertDenseArray, assertFiniteNumber, assertNonEmptyString, assertRecord, zeroPos } from '../shared/validate.mjs';
+import { assertSafeInteger, assertDenseArray, assertFiniteNumber, assertNonEmptyString, assertRecord, zeroPos } from '../shared/validate.mjs';
 
 /**
  * @typedef {import('./index.d.ts').LfoSpec} LfoSpec
@@ -51,15 +51,27 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
  */
 export function evaluateLfo(lfo, cycles) {
   const rec = assertRecord(lfo, 'lfo', 'LFO specification');
-  const shape = rec['shape'] === undefined ? 0 : assertFiniteNumber(rec['shape'], 'lfo.shape', 'LFO shape');
+  const shape = rec['shape'] === undefined ? 0 : assertSafeInteger(rec['shape'], 0, LFO_SHAPES.length - 1, 'lfo.shape', 'LFO shape');
+  const uni = rec['uni'];
+  if (uni !== undefined && typeof uni !== 'boolean' && uni !== 0 && uni !== 1) {
+    throw new KitTypeError('INVALID_TYPE', 'lfo.uni', 'Use true, false, 0 or 1.');
+  }
   const c = assertFiniteNumber(cycles, 'cycles', 'LFO cycles');
   const n = Math.floor(c);
   const p = c - n;
   /** @type {readonly number[] | null} */
   let st = null;
   if (rec['steps'] !== undefined) {
-    const rawSteps = assertDenseArray(rec['steps'], 'lfo.steps', 'LFO steps');
-    st = rawSteps.map((v, i) => assertFiniteNumber(v, `lfo.steps[${i}]`, `LFO step ${i}`));
+    assertDenseArray(lfo.steps, 'lfo.steps', 'LFO steps');
+    if (lfo.steps) {
+      for (let i = 0; i < lfo.steps.length; i++) {
+        const v = lfo.steps[i];
+        if (typeof v !== 'number' || !Number.isFinite(v)) {
+          assertFiniteNumber(v, `lfo.steps[${i}]`, 'LFO step');
+        }
+      }
+      st = lfo.steps;
+    }
   }
   /** @type {number} */
   let y;
@@ -83,7 +95,7 @@ export function evaluateLfo(lfo, cycles) {
     case 11: y = st && st.length ? (st[Math.min(st.length - 1, Math.floor(p * st.length))] ?? 0) / 100 : Math.sin(p * 2 * Math.PI); break;
     default: y = Math.sin(p * 2 * Math.PI);
   }
-  return zeroPos(rec['uni'] ? (y + 1) / 2 : y);
+  return zeroPos(uni ? (y + 1) / 2 : y);
 }
 
 /**
@@ -107,7 +119,7 @@ export function evaluateLane(points, bar) {
     const pVal = assertFiniteNumber(rec['val'], `points[${i}].val`, 'Point value');
     const rawTo = rec['to'];
     if (rawTo !== undefined && rawTo !== 'LINEAR' && rawTo !== 'HOLD') {
-      throw new KitTypeError('UNKNOWN_VALUE', `points[${i}].to`, `Unknown segment mode "${String(rawTo)}".`);
+      throw new KitTypeError('UNKNOWN_VALUE', `points[${i}].to`, 'Choose LINEAR or HOLD.');
     }
     /** @type {{ bar: number; val: number; to?: 'LINEAR' | 'HOLD' }} */
     const point = rawTo !== undefined ? { bar: pBar, val: pVal, to: rawTo } : { bar: pBar, val: pVal };

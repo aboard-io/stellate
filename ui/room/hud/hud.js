@@ -1002,14 +1002,13 @@ function make(rawOpts) {
 
   /**
    * @typedef {{ slot: number; x: number; y: number; side: string; page: number; vx: number; vy: number; presetIndex?: number; tieIndex?: number; knobIndex?: number; spkIndex?: number; patIndex?: number }} HudPlateState
-   * @typedef {
-   *   | { kind: 'place'; pointerId: number; startX: number; startY: number; moved: boolean; dx: number; dy: number }
+   * @typedef {{ kind: 'place'; pointerId: number; startX: number; startY: number; moved: boolean; dx: number; dy: number }
    *   | { kind: 'roomSlide'; item: HudTrayPlacedControl; trayX: number; pointerId: number; merge: string }
    *   | { kind: 'mixSlide'; strip: HudTrayPlacedStrip; trayX: number; pointerId: number; merge: string }
    *   | { kind: 'traySwipe'; pointerId: number; startX: number; startY: number; lastX: number; lastT: number; vx: number; moved: boolean; trayW: number; cell: HudTrayCell | null }
    *   | { kind: 'plate'; slot: number; pointerId: number; startX: number; startY: number; ox: number; oy: number; lastX: number; lastY: number; lastT: number; vx: number; vy: number }
-   *   | { kind: 'lever'; slot: number; item: HudPanelPlacedControl; frame: HudRect; pointerId: number; merge: string; lastStop: number; moved: boolean; startX: number; gesture: Array<[number, number]> | null; t0: number }
-   *   | { kind: 'slide'; slot: number; item: HudPanelPlacedControl; frame: HudRect; pointerId: number; merge: string; gesture: Array<[number, number]> | null; t0: number }
+   *   | { kind: 'lever'; slot: number; item: HudPanelPlacedControl; frame: HudRect; pointerId: number; merge: string; lastStop: number; moved: boolean; startX: number; gesture: number[] | null; t0: number }
+   *   | { kind: 'slide'; slot: number; item: HudPanelPlacedControl; frame: HudRect; pointerId: number; merge: string; gesture: number[] | null; t0: number }
    *   | { kind: 'ring'; pointerId: number; originX: number; originY: number; activeTok: HudRingToken | null; direct: boolean }
    * } HudDragState
    */
@@ -2360,7 +2359,7 @@ function make(rawOpts) {
           ui.drag = {
             kind: 'lever', slot: p.slot, item: it, frame: p.frame,
             pointerId: ev.pointerId, merge, lastStop: initIdx, moved: false, startX: xy[0],
-            gesture: ui.keeps ? [[0, val]] : null, t0: performance.now(),
+            gesture: ui.keeps ? [0, val] : null, t0: performance.now(),
           };
           return true;
         }
@@ -2388,7 +2387,7 @@ function make(rawOpts) {
           sound?.play('slide', panForX(xy[0]), 0.7);
           ui.drag = {
             kind: 'slide', slot: p.slot, item: it, frame: p.frame, pointerId: ev.pointerId, merge,
-            gesture: ui.keeps && it.stringIndex == null ? [[0, val]] : null, t0: performance.now(),
+            gesture: ui.keeps && it.stringIndex == null ? [0, val] : null, t0: performance.now(),
           };
           return true;
         }
@@ -2439,6 +2438,18 @@ function make(rawOpts) {
     return false;
   }
 
+  // room.gesture takes a flat sequence of time/value pairs.
+  /** @param {Extract<HudDragState, {kind: 'slide' | 'lever'}>} drag
+   * @param {number} value */
+  function recordMove(drag, value) {
+    if (!drag.gesture) return;
+    const bars = Math.max(1, table()?.bars || 4);
+    const bpm = root.S88?.song?.bpm || 120;
+    const elapsed = (performance.now() - drag.t0) / 1000;
+    const at = clamp(elapsed / (bars * 240 / bpm), 0, 0.99);
+    drag.gesture.push(Math.round(at * 1000) / 1000, value);
+  }
+
   /**
    * @param {PointerEvent} ev
    * @param {TableVec2} xy
@@ -2480,12 +2491,7 @@ function make(rawOpts) {
         const val = Slide.valueFrom(ui.drag.item, u, ui.drag.item.min, ui.drag.item.max);
         if (ui.drag.item.stringIndex != null) run('room.string', { string: ui.drag.item.stringIndex, value: val }, ui.drag.merge);
         else run('room.set', { slot: ui.drag.slot, key: ui.drag.item.id, value: val }, ui.drag.merge);
-        if (ui.drag.gesture) {
-          const bars = Math.max(1, table()?.bars || 4);
-          const bpm = root.S88?.song?.bpm || 120;
-          const frac = clamp(((performance.now() - ui.drag.t0) / 1000) / (bars * 240 / bpm), 0, 0.99);
-          ui.drag.gesture.push([Math.round(frac * 1000) / 1000, val]);
-        }
+        recordMove(ui.drag, val);
         sound?.play('slide', panForX(xy[0]), 0.55);
         return true;
       }
@@ -2499,6 +2505,7 @@ function make(rawOpts) {
           ui.drag.lastStop = stop;
           sound?.play('detent', panForX(xy[0]), 0.9);
         }
+        if (ui.drag.moved) recordMove(ui.drag, val);
         run('room.set', { slot: ui.drag.slot, key: ui.drag.item.id, value: val }, ui.drag.merge);
         return true;
       }
@@ -2535,7 +2542,8 @@ function make(rawOpts) {
         return true;
       }
       if (ui.drag.kind === 'plate') {
-        const plate = ui.plates.find(p => p.slot === ui.drag?.slot);
+        const slot = ui.drag.slot;
+        const plate = ui.plates.find(p => p.slot === slot);
         if (!plate) return true;
         const now = performance.now();
         const dt = Math.max(0.008, (now - ui.drag.lastT) / 1000);
@@ -2593,7 +2601,7 @@ function make(rawOpts) {
       else closeRing();
       return true;
     }
-    if (d.kind === 'slide' && d.gesture && d.gesture.length >= 2) {
+    if (d.kind === 'slide' && d.gesture && d.gesture.length >= 4) {
       run('room.gesture', { slot: d.slot, key: d.item.id, list: d.gesture });
       return true;
     }
@@ -2601,7 +2609,8 @@ function make(rawOpts) {
       // Snap cleanly onto the nearest detent stop on release
       const stopVal = d.item.marks?.[d.lastStop]?.[0];
       if (stopVal != null) run('room.set', { slot: d.slot, key: d.item.id, value: stopVal }, d.merge);
-      if (d.gesture && d.gesture.length >= 2) {
+      if (d.gesture && d.gesture.length >= 4) {
+        if (stopVal != null) recordMove(d, stopVal);
         run('room.gesture', { slot: d.slot, key: d.item.id, list: d.gesture });
       }
       return true;

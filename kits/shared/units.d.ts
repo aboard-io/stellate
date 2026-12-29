@@ -35,3 +35,43 @@ export type LinearGain = UnitBrand<number, 'LinearGain'>;
 export type StoredPitch = UnitBrand<number, 'StoredPitch'>;
 /** Sounding pitch after transpose, scale, or tuning map. */
 export type HeardPitch = UnitBrand<number, 'HeardPitch'>;
+
+/** Distance in metres, zero or greater. */
+export type Metres = UnitBrand<number, 'Metres'>;
+/** Accept unlabelled numbers at compatibility boundaries, never a different unit. */
+export type Input<U extends number> = U | Scalar;
+/** A bare number without a unit. */
+export type Scalar = number & { readonly [KitUnitBrand]?: never };
+/** Hz from a positive finite number. */
+export declare function hz(value: Scalar): Hz;
+/** Seconds from a nonnegative finite number. */
+export declare function seconds(value: Scalar): Seconds;
+/** Metres from a nonnegative finite number. */
+export declare function metres(value: Scalar): Metres;
+/** MidiNoteNumber from a integer from 0 to 127. */
+export declare function midiNote(value: Scalar): MidiNoteNumber;
+/** SampleFrame from a nonnegative safe integer. */
+export declare function sampleFrame(value: Scalar): SampleFrame;
+/** TrackIndex from a nonnegative safe integer. */
+export declare function trackIndex(value: Scalar): TrackIndex;
+/** Step from a nonnegative safe integer. */
+export declare function step(value: Scalar): Step;
+/** Bar from a finite number. */
+export declare function bar(value: Scalar): Bar;
+/** LinearGain from a nonnegative finite number. */
+export declare function linearGain(value: Scalar): LinearGain;
+/** Decibels from a finite number. */
+export declare function decibels(value: Scalar): Decibels;
+/** Cents from a finite number. */
+export declare function cents(value: Scalar): Cents;
+/** Beat from a finite number. */
+export declare function beat(value: Scalar): Beat;
+/** PatternId from a nonnegative safe integer. */
+export declare function patternId(value: Scalar): PatternId;
+/** Tick from a nonnegative safe integer. */
+export declare function tick(value: Scalar): Tick;
+/** StoredPitch from a finite number. */
+export declare function storedPitch(value: Scalar): StoredPitch;
+/** HeardPitch from a finite number. */
+export declare function heardPitch(value: Scalar): HeardPitch;
+export {};

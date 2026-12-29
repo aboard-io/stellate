@@ -4,6 +4,7 @@
 //   node tools/typecheck.mjs            check against ledger (fails on any regression)
 //   node tools/typecheck.mjs --write    update tools/types-ledger.json from current counts
 //   node tools/typecheck.mjs --summary  print error and `any` counts grouped by folder
+import { baseline, checkOptions, escapes, newEscapes } from './type-policy.mjs';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -26,11 +27,7 @@ const WORKER_FILES = new Set([
 
 const WORKLET_FILES = new Set(['ui/worklet.js', 'ui/types/worklet.d.ts']);
 
-const SKIP_DIRS = new Set([
-  'node_modules', '.git', 'build', 'dist', 'vendor', 'docs', 'excalibur', 'rapier',
-]);
-
-const REFUSAL_TEST_RE = /^tests\/(?:kits-consumer|kits-refusal|.*refusal.*)\.m?ts$/;
+const REFUSAL_TEST_RE = /^tests\/kits-consumer\.mts$/;
 
 /** @param {string} rel @returns {boolean} */
 function isExcludedUi(rel) {
@@ -46,33 +43,17 @@ function isExcludedUi(rel) {
     || rel === 'ui/vse88.js';
 }
 
-/** @param {string} rel @returns {'kits' | 'worklet' | 'workers' | 'ui' | 'tools' | 'tests' | null} */
+/** @param {string} rel @returns {'kits' | 'worklet' | 'workers' | 'ui' | 'tools' | 'tests' | 'kitJS' | null} */
 export function scopeOf(rel) {
-  if (rel.startsWith('kits/')) return 'kits';
+  if (rel === 'tests/kits-consumer.mts' || rel.startsWith('types/')) return 'kits';
+  if (rel === 'tests/kits-consumer-js.mjs') return 'kitJS';
+  if (rel.startsWith('kits/')) return rel.endsWith('.mjs') ? 'kitJS' : 'kits';
   if (WORKLET_FILES.has(rel)) return 'worklet';
-  if (WORKER_FILES.has(rel)) return 'workers';
+  if (WORKER_FILES.has(rel) || /^ui\/[^/]+-worker\.js$/.test(rel)) return 'workers';
   if (rel.startsWith('ui/') && !isExcludedUi(rel)) return 'ui';
   if (rel.startsWith('tools/')) return 'tools';
   if (rel.startsWith('tests/')) return 'tests';
   return null;
-}
-
-/** @param {string} dir @param {string} root @param {string[]} out @returns {string[]} */
-function walkFiles(dir, root, out = []) {
-  if (!fs.existsSync(dir)) return out;
-  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
-    const full = path.join(dir, ent.name);
-    if (ent.isDirectory()) {
-      if (SKIP_DIRS.has(ent.name)) continue;
-      const relDir = path.relative(root, full).replace(/\\/g, '/') + '/';
-      if (relDir.startsWith('ui/lib/atlas/') || relDir.startsWith('ui/lib/command-graph/')) continue;
-      walkFiles(full, root, out);
-    } else if (/\.(?:js|mjs|ts|mts)$/.test(ent.name)) {
-      const rel = path.relative(root, full).replace(/\\/g, '/');
-      if (scopeOf(rel)) out.push(rel);
-    }
-  }
-  return out;
 }
 
 /**
@@ -84,40 +65,15 @@ function walkFiles(dir, root, out = []) {
  * @returns {{ any: number, nocheck: number, ignore: number, expectError: number }}
  */
 export function scanSource(rel, text) {
-  let any = 0;
-  let nocheck = 0;
-  let ignore = 0;
-  let expectError = 0;
-  const isTs = /\.m?ts$/.test(rel);
-  const allowExpectError = REFUSAL_TEST_RE.test(rel);
-
-  // Match comment directives only inside real comments (line or block), never inside string literals.
-  const commentRe = /\/\*[\s\S]*?\*\/|\/\/[^\n]*/g;
-  const anyTypeRe = /(?:^|[\s:({<,|&\[])any(?=$|[\s)}>.,|&\[\]?])/g;
-  const jsdocTagRe = /@(?:type|param|returns?|typedef|template|extends|implements|satisfies|callback|prop(?:erty)?)\s*\{([^}]*)\}/g;
-
-  for (const m of text.matchAll(commentRe)) {
-    const c = m[0];
-    if (/@ts-nocheck\b/.test(c)) nocheck++;
-    if (/@ts-ignore\b/.test(c)) ignore++;
-    if (!allowExpectError && /@ts-expect-error\b/.test(c)) expectError++;
-    if (!isTs && c.startsWith('/**')) {
-      for (const tag of c.matchAll(jsdocTagRe)) {
-        const expr = tag[1] || '';
-        const hits = expr.match(anyTypeRe);
-        if (hits) any += hits.length;
-      }
-    }
+  const counts = { any: 0, nocheck: 0, ignore: 0, expectError: 0 };
+  if (!/any|@ts-|\{\s*\*/.test(text)) return counts;
+  for (const hit of escapes(rel, text)) {
+    if (hit === 'any') counts.any++;
+    if (hit === '@ts-nocheck') counts.nocheck++;
+    if (hit === '@ts-ignore') counts.ignore++;
+    if (hit === '@ts-expect-error' && !REFUSAL_TEST_RE.test(rel)) counts.expectError++;
   }
-
-  if (isTs) {
-    // Strip comments and strings, then count `any` type tokens in TS/d.ts code.
-    const code = text.replace(/\/\*[\s\S]*?\*\/|\/\/[^\n]*|'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g, ' ');
-    const hits = code.match(/(?<=[:<{,|&(\[\s])any\b(?![\w$:])|\bany\[\]/g);
-    if (hits) any += hits.length;
-  }
-
-  return { any, nocheck, ignore, expectError };
+  return counts;
 }
 
 /**
@@ -125,37 +81,44 @@ export function scanSource(rel, text) {
  * @param {string} label
  * @param {string[]} args
  * @param {string} cwd
- * @returns {Promise<{ label: string, ok: boolean, ms: number, fatal: string, counts: Map<string, number>, samples: Map<string, string[]> }>}
+ * @returns {Promise<{ label: string, ok: boolean, files: Set<string>, ms: number, fatal: string, counts: Map<string, number>, samples: Map<string, string[]> }>}
  */
 function runTsc(label, args, cwd = ROOT) {
   const t0 = Date.now();
   return new Promise(resolve => {
-    const child = spawn(TSC_BIN, args, { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+    /** @type {Set<string>} */
+    const files = new Set();
+    const child = spawn(TSC_BIN, [...args, '--pretty', 'false', '--listFiles'], { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
     let stdout = '';
     let stderr = '';
     child.stdout.on('data', chunk => { stdout += String(chunk); });
     child.stderr.on('data', chunk => { stderr += String(chunk); });
     child.on('error', err => {
-      resolve({ label, ok: false, ms: Date.now() - t0, fatal: err.message, counts: new Map(), samples: new Map() });
+      resolve({ label, files, ok: false, ms: Date.now() - t0, fatal: err.message, counts: new Map(), samples: new Map() });
     });
     child.on('close', code => {
       const counts = new Map();
       const samples = new Map();
       const fatalLines = [];
       for (const line of stdout.split('\n')) {
-        const fm = /^(\S+?)\((\d+),\d+\): error (TS\d+): (.*)$/.exec(line);
+        const fm = /^(.+?)\((\d+),\d+\): error (TS\d+): (.*)$/.exec(line);
         if (fm) {
           const rel = path.relative(cwd, path.resolve(cwd, fm[1] || '')).replace(/\\/g, '/');
           counts.set(rel, (counts.get(rel) || 0) + 1);
           const list = samples.get(rel) || [];
           if (list.length < 3) list.push(`L${fm[2]} ${fm[3]}: ${fm[4]}`);
           samples.set(rel, list);
+        } else if (path.isAbsolute(line)) {
+          files.add(path.relative(cwd, line.trim()).replaceAll('\\', '/'));
         } else if (/^error TS\d+:/.test(line)) {
           fatalLines.push(line);
         }
       }
-      const fatal = fatalLines.length ? fatalLines.join('\n') : (code !== 0 && counts.size === 0 ? (stderr || stdout).trim() : '');
-      resolve({ label, ok: code === 0, ms: Date.now() - t0, fatal, counts, samples });
+      const fatal = fatalLines.length ? fatalLines.join('\n') : (
+        code === null || (code !== 0 && !counts.size)
+          ? stderr.trim() || 'Unexpected compiler exit ' + code : ''
+      );
+      resolve({ label, files, ok: code === 0, ms: Date.now() - t0, fatal, counts, samples });
     });
   });
 }
@@ -211,6 +174,7 @@ export function evaluateLedger(current, ledger) {
 
 /** @param {FileEntry} e @returns {FileEntry | null} */
 function compactEntry(e) {
+  /** @type {FileEntry} */
   const out = { errors: e.errors, any: e.any };
   if (e.nocheck) out.nocheck = e.nocheck;
   if (e.ignore) out.ignore = e.ignore;
@@ -236,34 +200,25 @@ export async function runTypecheck({ root = ROOT, ledgerPath = LEDGER_PATH, writ
     throw new Error('TypeScript compiler not found at node_modules/.bin/tsc (run npm ci)');
   }
   const t0 = Date.now();
-  const workletFlags = [
-    '-p', 'tsconfig.worklet.json',
-    '--noUncheckedIndexedAccess',
-    '--exactOptionalPropertyTypes',
-    '--noImplicitReturns',
-    '--noFallthroughCasesInSwitch',
-    '--noUnusedLocals',
-    '--noUnusedParameters',
-    '--useUnknownInCatchVariables',
-    '--skipLibCheck', 'false',
-  ];
-  const jobs = [
-    runTsc('kits', ['-p', 'tsconfig.kits.json'], root),
-    runTsc('ui', ['-p', 'tsconfig.all-ui.json'], root),
-    runTsc('worklet', workletFlags, root),
-    runTsc('workers', ['-p', 'tsconfig.workers.json'], root),
-    runTsc('tools', ['-p', 'tsconfig.tools.json'], root),
-    runTsc('tests', ['-p', 'tsconfig.tests.json'], root),
-  ];
-
-  const trackedFiles = [
-    ...walkFiles(path.join(root, 'kits'), root),
-    ...walkFiles(path.join(root, 'ui'), root),
-    ...walkFiles(path.join(root, 'tools'), root),
-    ...walkFiles(path.join(root, 'tests'), root),
-  ].sort();
-
-  const results = await Promise.all(jobs);
+  root = fs.realpathSync(root);
+  const policy = baseline(root);
+  const projects = new Map([
+    ['kits', 'tsconfig.kits.json'], ['ui', 'tsconfig.all-ui.json'],
+    ['worklet', 'tsconfig.worklet.json'], ['workers', 'tsconfig.workers.json'],
+    ['tools', 'tsconfig.tools.json'], ['tests', 'tsconfig.tests.json'],
+  ]);
+  if (fs.existsSync(path.join(root, 'tsconfig.kits.impl.json'))) {
+    projects.set('kitJS', 'tsconfig.kits.impl.json');
+  }
+  if (fs.existsSync(path.join(root, 'tsconfig.worklet.strict.json'))) {
+    projects.set('worklet', 'tsconfig.worklet.strict.json');
+  }
+  const problems = [...projects.values()].flatMap(config => checkOptions(root, config));
+  for (const config of ['tsconfig.kits.js.json', 'tsconfig.kits.bundler.json']) {
+    if (fs.existsSync(path.join(root, config))) problems.push(...checkOptions(root, config));
+  }
+  const results = await Promise.all([...projects].map(([name, config]) =>
+    runTsc(name, ['-p', config], root)));
   const fatals = results.filter(r => r.fatal);
   if (fatals.length) {
     for (const f of fatals) console.error(`typecheck [${f.label}] failed to run:\n${f.fatal}`);
@@ -276,24 +231,42 @@ export async function runTypecheck({ root = ROOT, ledgerPath = LEDGER_PATH, writ
   const samples = new Map();
   const byScope = new Map(results.map(r => [r.label, r]));
 
-  for (const rel of trackedFiles) {
+  for (const rel of policy.files) {
     const scope = scopeOf(rel);
-    const res = scope ? byScope.get(scope) : undefined;
-    const errors = res?.counts.get(rel) || 0;
+    const changed = !policy.changed || policy.changed.has(rel);
+    // Pre-existing third-party sources and unowned scripts are outside the
+    // migration. A new path (including a rename) must always have an owner.
+    if (!scope && !changed) continue;
+    const owner = scope && byScope.get(scope);
+    const res = owner && owner.files.has(rel) ? owner
+      : results.find(r => r.files.has(rel) && rel.endsWith('.d.ts'));
+    if (!res) {
+      if (changed || (scope && /\.m?[jt]s$/.test(rel))) {
+        problems.push(rel + ': outside the checked projects');
+      }
+      continue;
+    }
     const text = fs.readFileSync(path.join(root, rel), 'utf8');
-    const scanned = scanSource(rel, text);
-    current[rel] = { errors, ...scanned };
-    const s = res?.samples.get(rel);
-    if (s) samples.set(rel, s);
+    if (changed) {
+      for (const escape of newEscapes(rel, policy.old(rel), text)) {
+        if (escape.startsWith('@ts-')) continue;
+        problems.push(rel + ': new unchecked type: ' + escape.slice(0, 100));
+      }
+    }
+    current[rel] = { errors: res.counts.get(rel) || 0, ...scanSource(rel, text) };
+    const sample = res.samples.get(rel);
+    if (sample) samples.set(rel, sample);
   }
-
-  // Also catch any tsc errors reported on files outside trackedFiles (e.g. kits consumer tests).
-  for (const r of results) {
-    for (const [rel, count] of r.counts) {
-      if (r.label === 'kits' && !Object.hasOwn(current, rel)) {
-        current[rel] = { errors: count, any: 0, nocheck: 0, ignore: 0, expectError: 0 };
-        const s = r.samples.get(rel);
-        if (s) samples.set(rel, s);
+  const trackedFiles = Object.keys(current);
+  // Declarations must agree in every compilation context. Only external
+  // package declarations are outside our control.
+  for (const result of results) {
+    for (const [rel, count] of result.counts) {
+      if (rel.split('/').includes('node_modules')) continue;
+      if (result.label === 'kits' || /\.d\.[cm]?ts$/.test(rel)
+          || rel.startsWith('kits/') || rel.startsWith('tsconfig')) {
+        problems.push(rel + ': ' + count + ' errors in ' + result.label);
+        samples.set(rel, result.samples.get(rel) || []);
       }
     }
   }
@@ -320,43 +293,27 @@ export async function runTypecheck({ root = ROOT, ledgerPath = LEDGER_PATH, writ
     }
   }
 
-  if (write) {
-    /** @type {Record<string, FileEntry>} */
-    const nextLedger = {};
-    for (const [file, e] of Object.entries(current).sort(([a], [b]) => a.localeCompare(b))) {
-      if (file.startsWith('kits/')) continue;
-      const c = compactEntry(e);
-      if (c) nextLedger[file] = c;
-    }
-    const totals = Object.values(nextLedger).reduce(
-      (acc, e) => ({
-        files: acc.files + 1,
-        errors: acc.errors + e.errors,
-        any: acc.any + e.any,
-        nocheck: acc.nocheck + (e.nocheck || 0),
-        ignore: acc.ignore + (e.ignore || 0),
-      }),
-      { files: 0, errors: 0, any: 0, nocheck: 0, ignore: 0 },
-    );
-    const payload = { schemaVersion: 1, files: nextLedger };
-    fs.writeFileSync(ledgerPath, JSON.stringify(payload, null, 2) + '\n');
-    console.log(
-      `types ledger written (${((Date.now() - t0) / 1000).toFixed(2)}s): `
-      + `${trackedFiles.length - totals.files} at standard, ${totals.files} in ledger `
-      + `(${totals.errors} errors, ${totals.any} any, ${totals.nocheck} @ts-nocheck)`
-    );
-    return { ok: true, exitCode: 0 };
-  }
-
-  if (!fs.existsSync(ledgerPath)) {
-    console.error(`Missing ${path.relative(root, ledgerPath)}. Run: node tools/typecheck.mjs --write`);
-    return { ok: false, exitCode: 1 };
-  }
   const saved = JSON.parse(fs.readFileSync(ledgerPath, 'utf8'));
-  const ledger = /** @type {Record<string, FileEntry>} */ (saved.files || {});
+  if (saved.schemaVersion !== 1 || !saved.files || Array.isArray(saved.files)
+      || typeof saved.files !== 'object') throw new Error('Invalid type ledger');
+  /** @type {Record<string, FileEntry>} */
+  const ledger = saved.files;
+  const ceiling = policy.saved ? JSON.parse(policy.saved).files : {};
+  const head = policy.head ? JSON.parse(policy.head).files : {};
+  for (const [file, entry] of Object.entries(ledger)) {
+    const allowed = ['errors', 'any', 'nocheck', 'ignore', 'expectError'];
+    if (!Object.hasOwn(ceiling, file) || !Object.hasOwn(head, file) || !entry
+        || !Number.isInteger(entry.errors) || !Number.isInteger(entry.any)
+        || Object.entries(entry).some(([k,v]) =>
+          !allowed.includes(k) || !Number.isSafeInteger(v) || v < 0)) {
+      problems.push(file + ': invalid or added ledger entry');
+    }
+  }
   const { failures, improved, cleared } = evaluateLedger(current, ledger);
+  failures.push(...problems, ...evaluateLedger(ledger, ceiling).failures);
+  if (policy.head !== policy.saved) failures.push(...evaluateLedger(ledger, head).failures);
   const secs = ((Date.now() - t0) / 1000).toFixed(2);
-  const atStandard = trackedFiles.filter(f => !compactEntry(current[f])).length;
+  const atStandard = Object.values(current).filter(e => !compactEntry(e)).length;
 
   if (failures.length) {
     console.error(`typecheck failed (${failures.length} regression${failures.length === 1 ? '' : 's'}, ${secs}s):`);
@@ -368,6 +325,20 @@ export async function runTypecheck({ root = ROOT, ledgerPath = LEDGER_PATH, writ
     }
     if (failures.length > 40) console.error(`  ... and ${failures.length - 40} more`);
     return { ok: false, exitCode: 1, failures };
+  }
+
+  if (write) {
+    /** @type {Record<string, FileEntry>} */
+    const nextLedger = {};
+    for (const [file, e] of Object.entries(current).sort(([a], [b]) => a.localeCompare(b))) {
+      if (file.startsWith('kits/')) continue;
+      const c = compactEntry(e);
+      if (c) nextLedger[file] = c;
+    }
+    const payload = { schemaVersion: 1, files: nextLedger };
+    fs.writeFileSync(ledgerPath, JSON.stringify(payload, null, 2) + '\n');
+    console.log('types ledger tightened:', Object.keys(nextLedger).length, 'files');
+    return { ok: true, exitCode: 0 };
   }
 
   const notes = [];

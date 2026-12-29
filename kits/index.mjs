@@ -77,3 +77,5 @@ export async function loadManifest() {
   const data = await readJson(manifestUrl);
   return /** @type {import('./index.d.ts').SdkManifest} */ (data);
 }
+
+export * from './shared/units.mjs';

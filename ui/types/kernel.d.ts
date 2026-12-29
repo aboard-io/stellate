@@ -31,11 +31,14 @@ interface SubPanel { input?: number[]; src: string; controls: { key: string; val
 interface SubLifeData { rule: string; seed?: number; fill?: number; cells?: number[]; wrap?: number; end?: 'AGAIN' | 'NEW' | 'HOLD'; every?: number; step?: number; keys?: 'SCALE' | 'FIVE' | 'ALL'; most?: number; join?: number; v?: number; flat?: number; fresh?: number }
 /** ui/os/music/automata.js: a picture's cells and how loud each is, the run of a rule, and the rules there are */
 interface LifeFrame { cells: Uint8Array; loud: Uint8Array }
-interface LifeRun { rule: unknown; rows: number; cols: number; frame(g: number): LifeFrame; length(g?: number): number }
+interface LifeRun { rule: { kind: string }; rows: number; cols: number; frame(g: number): LifeFrame; length(g?: number): number }
 interface LifeRule { family: string; name: string; rule: string; about: string; from: string; fill: number }
 interface S88AutomataApi {
-  begin(o: { rule: string; rows: number; cols: number; wrap?: number; seed?: number; fill?: number; cells?: number[] | null; end?: string }): LifeRun;
-  notes(f: LifeFrame, rows: number, cols: number, o: { most?: number; join?: number; v?: number; flat?: number; fresh?: number }): { c: number; r: number; len: number; v: number }[];
+  readonly FAMILIES: readonly (readonly string[])[];
+  begin(o: { rule: string; rows: number; cols: number; wrap?: number | boolean; seed?: number; fill?: number; cells?: number[] | null; end?: string }): LifeRun;
+  notes(f: Pick<LifeFrame, "loud">, rows: number, cols: number,
+    o: { most?: number; join?: number | boolean; v?: number;
+      flat?: number | boolean; fresh?: number | boolean }): { c: number; r: number; len: number; v: number }[];
   shape(name: string, rows: number, cols: number, rule: string): number[] | null;
   shapesFor(rule: string): { id: string; name: string }[];
   typed(text: string): string | null; nameOf(rule: string): string; longest(rows: number, cols: number): number;

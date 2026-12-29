@@ -58,9 +58,9 @@ function files(_face, rack) {
   const save = () => { const s = /** @type {Record<string, unknown> & { fm: number[]; alg?: unknown }} */ (rack.st()); root.S88Host.download((X().nameOf(s) || 'sextant').replace(/[^\w-]+/g, '-').toLowerCase() + '.syx', Fm.single6(s.fm), 'application/octet-stream'); line.textContent = s.alg ? msg('sextant-file-own', { n: (s.fm[134] ?? 0) + 1 }) : msg('sextant-file-about'); };
   return h('section', { class: 'sx-files' }, h('h3', null, msg('sextant-file')), h('div', { class: 'rk-set-row' }, h('button', { type: 'button', class: 'pl-b', 'data-k': 'read', onclick: () => input.click() }, msg('sextant-file-read')), h('button', { type: 'button', class: 'pl-b', 'data-k': 'write', onclick: save }, msg('sextant-file-write')), input), line, list);
 }
-/** @param {HTMLElement} el @param {number} track @param {ClassicFace} face @param {ClassicHand} [hand] */
+/** @param {HTMLElement} el @param {number} track @param {ClassicFace} face @param {ClassicHand} hand */
 function more(el, track, face, hand) {
-  const f = F(); if (!f || !hand) return { see() {}, stop() {} };
+  const f = F(); if (!f || !hand) throw new Error('sextant needs its page and rack hand');
   const M = f.make(), { h } = root.S88Plain, own = h('div', { class: 'sx-in' }), numbers = h('div'); el.append(own); let held = false; const rack = LF().hold(track, face, hand, { id: ID, busy: () => held }), push = rack.push, done = rack.done; rack.push = (s, on) => { held = !!on; push(s, on); }; rack.done = () => { held = false; done(); };
   M.mount(own, { rack, hand, keys: keysOf(track, face, el), plain: true }); el.append(numbers, files(face, rack)); const list = LF().list(numbers, track, face, hand, { id: ID, groups: GROUPS });
   return { see: (/** @type {number | undefined} */ t) => { M.see(t || root.performance.now()); list.see(t); }, stop: () => { rack.done(); rack.stop(); list.stop(); M.stop(); } };

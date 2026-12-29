@@ -1,7 +1,7 @@
 // Stellate 88 AudioKit — Canonical AudioHost drivers (Node headless WASM, browser, mock).
 // Zero static node:* imports so AudioKit imports cleanly in browsers too.
 import { isNode, readBytes } from '../shared/assets.mjs';
-import { KitError, KitRangeError, KitTypeError } from '../shared/errors.mjs';
+import { hostCall, KitError, KitRangeError, KitTypeError } from '../shared/errors.mjs';
 import { assertFiniteNumber, assertNonEmptyString, assertRecord, assertSafeInteger, zeroPos } from '../shared/validate.mjs';
 
 /**
@@ -20,6 +20,22 @@ import { assertFiniteNumber, assertNonEmptyString, assertRecord, assertSafeInteg
  * @typedef {import('./hosts.d.ts').MockHostHandlers} MockHostHandlers
  * @typedef {import('./hosts.d.ts').MockHostOptions} MockHostOptions
  */
+
+/** @param {boolean} disposed */
+function ensureHost(disposed) {
+  if (disposed) throw new KitError('DISPOSED', 'host', 'AudioHost has been disposed.');
+}
+
+/** @param {number} blocks @param {number} frames */
+function frameCount(blocks, frames) {
+  const total = blocks * frames;
+  // Two Float32 channels. Check the product before allocating either one.
+  if (total > 128_000_000) {
+    throw new KitRangeError('OUT_OF_RANGE', 'count',
+      'Render at most 128 million stereo frames per call.');
+  }
+  return total;
+}
 
 const NODE_PATH = 'node:path';
 const NODE_MODULE = 'node:module';
@@ -99,6 +115,20 @@ export async function createNodeHeadlessHost(opts = {}) {
     ? 128
     : Math.max(16, Math.min(512, Math.round(assertFiniteNumber(safeOpts['blockSize'], 'opts.blockSize', 'Block size'))));
 
+  /** @type {AudioBankName[]} */
+  const bankNames = [];
+  if (safeOpts['loadBanks'] === true) {
+    bankNames.push('samples', 'tables');
+  } else if (Array.isArray(safeOpts['loadBanks'])) {
+    for (const [i, n] of safeOpts['loadBanks'].entries()) {
+      if (n === 'samples' || n === 'tables' || n === 'gm') bankNames.push(n);
+      else throw new KitTypeError('UNKNOWN_VALUE', `opts.loadBanks[${i}]`,
+        'Choose samples, tables or gm.');
+    }
+  } else if (safeOpts['loadBanks'] !== undefined && safeOpts['loadBanks'] !== false) {
+    throw new KitTypeError('INVALID_TYPE', 'opts.loadBanks', 'opts.loadBanks must be a boolean or bank name list.');
+  }
+
   const [pathLib, modLib, urlLib] = await Promise.all([
     /** @type {Promise<{ resolve(...p: string[]): string; dirname(p: string): string; join(...p: string[]): string }>} */ (import(NODE_PATH)),
     /** @type {Promise<{ createRequire(u: string): (id: string) => unknown }>} */ (import(NODE_MODULE)),
@@ -124,24 +154,26 @@ export async function createNodeHeadlessHost(opts = {}) {
    *   HEAPF32: Float32Array;
    * }} WasmModule
    */
-  const S88Engine = /** @type {((cfg: { wasmBinary: Uint8Array; print(): void; printErr(): void }) => Promise<WasmModule>) & { pieces?: (m: WasmModule) => { open(b: unknown): unknown; run<T>(r: unknown, fn: () => T): T; feed(r: unknown): void } }} */ (
-    req(pathLib.join(engineDir, 's88engine.js'))
-  );
-  const wasmBinary = await readBytes(urlLib.pathToFileURL(pathLib.join(engineDir, 's88engine.wasm')));
-  const mod = await S88Engine({ wasmBinary, print() {}, printErr() {} });
-  mod._s88_init(sampleRate, blockSize);
-
-  /** @type {AudioBankName[]} */
-  const bankNames = [];
-  if (safeOpts['loadBanks'] === true) {
-    bankNames.push('samples', 'tables');
-  } else if (Array.isArray(safeOpts['loadBanks'])) {
-    for (const n of safeOpts['loadBanks']) {
-      if (n === 'samples' || n === 'tables' || n === 'gm') bankNames.push(n);
-    }
-  } else if (safeOpts['loadBanks'] !== undefined && safeOpts['loadBanks'] !== false) {
-    throw new KitTypeError('INVALID_TYPE', 'opts.loadBanks', 'opts.loadBanks must be a boolean or bank name list.');
+  /**
+   * @typedef {{ open(b: unknown): unknown; run<T>(r: unknown, fn: () => T): T;
+   *   feed(r: unknown): void }} Pieces
+   * @typedef {{ wasmBinary: Uint8Array; print(): void; printErr(): void }} WasmOptions
+   * @param {unknown} factory
+   * @returns {factory is ((cfg: WasmOptions) => Promise<WasmModule>)
+   *   & { pieces?: (m: WasmModule) => Pieces }}
+   */
+  function isFactory(factory) {
+    return typeof factory === 'function'
+      && (!('pieces' in factory) || typeof factory.pieces === 'function');
   }
+  const S88Engine = await hostCall('opts.engineDir',
+    () => req(pathLib.join(engineDir, 's88engine.js')));
+  if (!isFactory(S88Engine)) {
+    throw new KitTypeError('INVALID_FORMAT', 'opts.engineDir', 'Expected an engine factory.');
+  }
+  const wasmBinary = await readBytes(urlLib.pathToFileURL(pathLib.join(engineDir, 's88engine.wasm')));
+  const mod = await hostCall('engine', () => S88Engine({ wasmBinary, print() {}, printErr() {} }));
+  mod._s88_init(sampleRate, blockSize);
 
   if (bankNames.length && typeof S88Engine.pieces === 'function') {
     /** @param {string} fullPath */
@@ -213,21 +245,21 @@ export async function createNodeHeadlessHost(opts = {}) {
     call: async (cmd, ...args) => callSync(cmd, ...args),
     callSync,
     status(tape = 0) {
-      if (disposed) throw new KitError('DISPOSED', 'host', 'AudioHost has been disposed.');
+      ensureHost(disposed);
       return /** @type {AudioHostStatus} */ (JSON.parse(mod.UTF8ToString(mod._s88_status(tape ? 1 : 0))));
     },
     start: async () => { callSync('play'); },
     stop: async () => { callSync('stop'); },
     sendMidi(status, d1 = 0, d2 = 0, offset = 0) {
-      if (disposed) return;
-      const s = assertFiniteNumber(status, 'status', 'MIDI status');
-      const a = assertFiniteNumber(d1, 'd1', 'MIDI data1');
-      const b = assertFiniteNumber(d2, 'd2', 'MIDI data2');
-      const o = assertFiniteNumber(offset, 'offset', 'MIDI frame offset');
+      ensureHost(disposed);
+      const s = assertSafeInteger(status, 128, 255, 'status', 'MIDI status');
+      const a = assertSafeInteger(d1, 0, 127, 'd1', 'MIDI data1');
+      const b = assertSafeInteger(d2, 0, 127, 'd2', 'MIDI data2');
+      const o = assertSafeInteger(offset, 0, 0x7fffffff, 'offset', 'MIDI frame offset');
       mod._s88_midi(o | 0, s & 0xff, a & 0x7f, b & 0x7f);
     },
     renderBlock(frames = blockSize) {
-      if (disposed) throw new KitError('DISPOSED', 'host', 'AudioHost has been disposed.');
+      ensureHost(disposed);
       const n = Math.max(1, Math.min(blockSize, Math.round(assertFiniteNumber(frames, 'frames', 'Frame count'))));
       mod._s88_process(n);
       const lBase = mod._s88_out_left() >> 2;
@@ -237,10 +269,10 @@ export async function createNodeHeadlessHost(opts = {}) {
       return { left, right };
     },
     renderBlocks(count, frames = blockSize) {
-      if (disposed) throw new KitError('DISPOSED', 'host', 'AudioHost has been disposed.');
+      ensureHost(disposed);
       const nBlocks = assertSafeInteger(count, 0, 1_000_000, 'count', 'Block count');
       const n = Math.max(1, Math.min(blockSize, Math.round(assertFiniteNumber(frames, 'frames', 'Frame count'))));
-      const total = nBlocks * n;
+      const total = frameCount(nBlocks, n);
       const left = new Float32Array(total);
       const right = new Float32Array(total);
       for (let b = 0; b < nBlocks; b++) {
@@ -254,11 +286,13 @@ export async function createNodeHeadlessHost(opts = {}) {
       return { left, right, metrics: analyzeBuffer(left, right) };
     },
     subscribeStatus(fn) {
+      ensureHost(disposed);
       if (typeof fn !== 'function') throw new KitTypeError('INVALID_TYPE', 'fn', 'Status listener must be a function.');
       statusListeners.add(fn);
       return () => { statusListeners.delete(fn); };
     },
     subscribeTaps(fn) {
+      ensureHost(disposed);
       if (typeof fn !== 'function') throw new KitTypeError('INVALID_TYPE', 'fn', 'Tap listener must be a function.');
       tapListeners.add(fn);
       return () => { tapListeners.delete(fn); };
@@ -281,7 +315,11 @@ export function createBrowserHost(backend, opts = {}) {
   if (!backend || typeof backend !== 'object' || typeof backend.call !== 'function') {
     throw new KitTypeError('INVALID_TYPE', 'backend', 'createBrowserHost requires a backend object with .call(cmd, ...args).');
   }
-  const safeOpts = opts === undefined ? {} : assertRecord(opts, 'opts', 'Browser host options');
+  if (backend.addEventListener && typeof backend.removeEventListener !== 'function') {
+    throw new KitTypeError('MISSING_FIELD', 'backend.removeEventListener',
+      'A backend that subscribes must also unsubscribe.');
+  }
+  const safeOpts = assertRecord(opts, 'opts', 'Browser host options');
   const sampleRate = safeOpts['sampleRate'] === undefined
     ? 48000
     : assertFiniteNumber(safeOpts['sampleRate'], 'opts.sampleRate', 'Sample rate');
@@ -291,7 +329,7 @@ export function createBrowserHost(backend, opts = {}) {
     : assertSafeInteger(safeOpts['blockSize'], 1, 16384, 'opts.blockSize', 'Block size');
 
   const hasNativeBridge = typeof globalThis !== 'undefined'
-    && Boolean(/** @type {{ __JUCE__?: unknown }} */ (/** @type {unknown} */ (globalThis)).__JUCE__);
+    && Boolean(Reflect.get(globalThis, '__JUCE__'));
   const rawKind = safeOpts['kind'];
   /** @type {AudioHostKind} */
   let kind;
@@ -313,30 +351,35 @@ export function createBrowserHost(backend, opts = {}) {
     sampleRate,
     blockSize,
     call: async (cmd, ...args) => {
-      if (disposed) throw new KitError('DISPOSED', 'host', 'AudioHost has been disposed.');
+      ensureHost(disposed);
       assertNonEmptyString(cmd, 'cmd', 'Audio command');
-      return backend.call(cmd, ...args);
+      return hostCall('backend.call', () => backend.call(cmd, ...args));
     },
     start: async () => {
-      if (disposed) throw new KitError('DISPOSED', 'host', 'AudioHost has been disposed.');
-      await (backend.start ? backend.start() : backend.call('play'));
+      ensureHost(disposed);
+      await hostCall('backend.start', () => backend.start ? backend.start() : backend.call('play'));
     },
     stop: async () => {
-      if (disposed) throw new KitError('DISPOSED', 'host', 'AudioHost has been disposed.');
-      await backend.call('stop');
+      ensureHost(disposed);
+      await hostCall('backend.stop', () => backend.call('stop'));
     },
-    sendMidi(status, d1 = 0, d2 = 0) {
-      if (disposed) return;
-      const s = assertFiniteNumber(status, 'status', 'MIDI status');
-      const a = assertFiniteNumber(d1, 'd1', 'MIDI data1');
-      const b = assertFiniteNumber(d2, 'd2', 'MIDI data2');
-      if (typeof backend.midi === 'function') backend.midi(s, a, b);
+    sendMidi(status, d1 = 0, d2 = 0, offset = 0) {
+      ensureHost(disposed);
+      const s = assertSafeInteger(status, 128, 255, 'status', 'MIDI status');
+      const a = assertSafeInteger(d1, 0, 127, 'd1', 'MIDI data1');
+      const b = assertSafeInteger(d2, 0, 127, 'd2', 'MIDI data2');
+      assertSafeInteger(offset, 0, 0x7fffffff, 'offset', 'MIDI frame offset');
+      if (typeof backend.midi !== 'function') {
+        throw new KitError('UNSUPPORTED_OPERATION', 'backend.midi', 'Backend cannot receive MIDI.');
+      }
+      backend.midi(s, a, b);
     },
     subscribeStatus(fn) {
+      ensureHost(disposed);
       if (typeof fn !== 'function') throw new KitTypeError('INVALID_TYPE', 'fn', 'Status listener must be a function.');
-      statusListeners.add(fn);
       if (typeof backend.addEventListener === 'function') {
         backend.addEventListener('s88status', fn);
+        statusListeners.add(fn);
         return () => {
           if (statusListeners.delete(fn)) backend.removeEventListener?.('s88status', fn);
         };
@@ -344,6 +387,7 @@ export function createBrowserHost(backend, opts = {}) {
       return () => { statusListeners.delete(fn); };
     },
     subscribeTaps(fn) {
+      ensureHost(disposed);
       if (typeof fn !== 'function') throw new KitTypeError('INVALID_TYPE', 'fn', 'Tap listener must be a function.');
       tapListeners.add(fn);
       return () => { tapListeners.delete(fn); };
@@ -365,7 +409,12 @@ export function createBrowserHost(backend, opts = {}) {
  */
 export function createMockHost(handlers = {}, opts = {}) {
   const safeHandlers = handlers === undefined ? {} : assertRecord(handlers, 'handlers', 'Mock handlers');
-  const safeOpts = opts === undefined ? {} : assertRecord(opts, 'opts', 'Mock host options');
+  for (const [name, fn] of Object.entries(safeHandlers)) {
+    if (typeof fn !== 'function') {
+      throw new KitTypeError('INVALID_TYPE', 'handlers.' + name, 'Expected a command handler.');
+    }
+  }
+  const safeOpts = assertRecord(opts, 'opts', 'Mock host options');
   const sampleRate = safeOpts['sampleRate'] === undefined
     ? 48000
     : assertFiniteNumber(safeOpts['sampleRate'], 'opts.sampleRate', 'Sample rate');
@@ -388,34 +437,36 @@ export function createMockHost(handlers = {}, opts = {}) {
     blockSize,
     get log() { return log.map(entry => ({ cmd: entry.cmd, args: [...entry.args] })); },
     call: async (cmd, ...args) => {
-      if (disposed) throw new KitError('DISPOSED', 'host', 'AudioHost has been disposed.');
+      ensureHost(disposed);
       assertNonEmptyString(cmd, 'cmd', 'Audio command');
       log.push({ cmd, args: [...args] });
       const handler = Object.hasOwn(safeHandlers, cmd) ? safeHandlers[cmd] : undefined;
-      return typeof handler === 'function' ? handler(...args) : true;
+      return typeof handler === 'function'
+        ? hostCall('handlers.' + cmd, () => handler(...args)) : true;
     },
     start: async () => {
-      if (disposed) throw new KitError('DISPOSED', 'host', 'AudioHost has been disposed.');
+      ensureHost(disposed);
       running = true;
       log.push({ cmd: 'start', args: [] });
     },
     stop: async () => {
-      if (disposed) throw new KitError('DISPOSED', 'host', 'AudioHost has been disposed.');
+      ensureHost(disposed);
       running = false;
       log.push({ cmd: 'stop', args: [] });
     },
-    sendMidi(status, d1 = 0, d2 = 0) {
-      if (disposed) return;
-      const s = assertFiniteNumber(status, 'status', 'MIDI status');
-      const a = assertFiniteNumber(d1, 'd1', 'MIDI data1');
-      const b = assertFiniteNumber(d2, 'd2', 'MIDI data2');
+    sendMidi(status, d1 = 0, d2 = 0, offset = 0) {
+      ensureHost(disposed);
+      const s = assertSafeInteger(status, 128, 255, 'status', 'MIDI status');
+      const a = assertSafeInteger(d1, 0, 127, 'd1', 'MIDI data1');
+      const b = assertSafeInteger(d2, 0, 127, 'd2', 'MIDI data2');
+      assertSafeInteger(offset, 0, 0x7fffffff, 'offset', 'MIDI frame offset');
       log.push({ cmd: 'midi', args: [s, a, b] });
     },
     renderBlocks(count, frames = blockSize) {
-      if (disposed) throw new KitError('DISPOSED', 'host', 'AudioHost has been disposed.');
+      ensureHost(disposed);
       const nBlocks = assertSafeInteger(count, 0, 1_000_000, 'count', 'Block count');
       const nFrames = assertSafeInteger(Math.round(assertFiniteNumber(frames, 'frames', 'Frame count')), 1, 16384, 'frames', 'Frame count');
-      const total = nBlocks * nFrames;
+      const total = frameCount(nBlocks, nFrames);
       const left = new Float32Array(total);
       const right = new Float32Array(total);
       if (running) {
@@ -428,11 +479,13 @@ export function createMockHost(handlers = {}, opts = {}) {
       return { left, right, metrics: analyzeBuffer(left, right) };
     },
     subscribeStatus(fn) {
+      ensureHost(disposed);
       if (typeof fn !== 'function') throw new KitTypeError('INVALID_TYPE', 'fn', 'Status listener must be a function.');
       statusListeners.add(fn);
       return () => { statusListeners.delete(fn); };
     },
     subscribeTaps(fn) {
+      ensureHost(disposed);
       if (typeof fn !== 'function') throw new KitTypeError('INVALID_TYPE', 'fn', 'Tap listener must be a function.');
       tapListeners.add(fn);
       return () => { tapListeners.delete(fn); };

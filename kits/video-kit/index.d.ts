@@ -1,3 +1,5 @@
+import type { Input, Seconds } from '../shared/units.js';
+
 /** Width and height of a frame in pixels. */
 export interface VideoDimensions {
   readonly width: number;
@@ -35,7 +37,7 @@ export interface VideoEngine<Result = Promise<unknown>> {
   /** Round dimensions to whole pixels. Zero, negative or nonfinite sizes throw KitRangeError. */
   setSize(width: number, height: number): Result;
   /** Render at a finite time in seconds, starting at zero. */
-  renderFrame(time?: number): Result;
+  renderFrame(time?: Input<Seconds>): Result;
   dispose(): void;
 }
 

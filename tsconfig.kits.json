@@ -22,6 +22,8 @@
   },
   "include": [
     "kits/**/*.d.ts",
+    "types/**/*.d.ts",
+    "ui/lib/surface/index.d.ts",
     "tests/kits-consumer.mts"
   ]
 }

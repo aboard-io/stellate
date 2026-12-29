@@ -55,8 +55,14 @@ function live(box, track, face, hand) {
   see.pause = () => rack.stop(); return see;
 }
 /** its page as it is by itself, as wide as the screen: on a phone, the larger one
- * @param {HTMLElement} el @param {number} track @param {ClassicFace} face @param {ClassicHand} [hand] */
-function more(el, track, face, hand) { const S = root.S88Stellate85; if (!S || !hand) return { see() {}, stop() {} }; const X = S.make(), rack = on(X, el, track, face, hand, false); return { see: X.see, stop: () => { rack.done(); rack.stop(); X.stop(); } }; }
+ * @param {HTMLElement} el @param {number} track @param {ClassicFace} face @param {ClassicHand} hand */
+function more(el, track, face, hand) {
+  const S = root.S88Stellate85;
+  if (!S || !hand) throw new Error('Eighty Five needs its page and rack hand');
+  const X = S.make();
+  const rack = on(X, el, track, face, hand, false);
+  return { see: X.see, stop() { rack.done(); rack.stop(); X.stop(); } };
+}
 root.S88Classics.define('eightyfive', { face: 'geo', w: W, h: H, ink: INK.dim, controls: [], tick: live, more,
   body: (P, face) => P.plate(0, 0, W, H, INK.edge, 'satin', 6, 'cl-body') + still(face) + '<div class="s5-in"></div>' + NEAR.map(([x, y, w, h]) => `<i class="dm-region" data-near aria-hidden="true" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px"></i>`).join('') });
 })(typeof window !== 'undefined' ? window : globalThis);

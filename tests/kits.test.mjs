@@ -609,7 +609,7 @@ test('17. VerifyKit verifies commands, theme, real 48 kHz WASM audio with deltaR
 });
 
 // 18. Real headless Chromium zero-build browser ESM verification
-test('18. real headless Chromium imports /kits/index.mjs with zero errors and working fetch/DOM bindings', async () => {
+test('18. real headless Chromium imports /kits/index.mjs with zero errors and working fetch/DOM bindings', async t => {
   const { chromium } = await import('playwright-core');
   const mime = {
     '.html': 'text/html; charset=utf-8',
@@ -707,18 +707,29 @@ test('18. real headless Chromium imports /kits/index.mjs with zero errors and wo
     fs.createReadStream(target).pipe(res);
   });
 
-  await new Promise(resolve => srv.listen(0, '127.0.0.1', resolve));
-  const { port } = srv.address();
+  t.after(() => new Promise(resolve => {
+    srv.close(() => resolve(undefined));
+    srv.closeAllConnections();
+  }));
+  await new Promise((resolve, reject) => {
+    srv.once('error', reject);
+    srv.listen(0, '127.0.0.1', () => resolve(undefined));
+  });
+  const address = srv.address();
+  assert.ok(address && typeof address !== 'string');
+  const { port } = address;
   const executablePath = ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(p => fs.existsSync(p));
   const browser = await chromium.launch({ ...(executablePath ? { executablePath } : {}), args: ['--no-sandbox'] });
+  /** @type {string[]} */
   const pageErrors = [];
+  /** @type {string[]} */
   const consoleErrors = [];
   try {
     const page = await browser.newPage();
     page.on('pageerror', err => pageErrors.push(String(err)));
     page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
     await page.goto(`http://127.0.0.1:${port}/__kits_browser_test.html`);
-    await page.waitForFunction(() => window.__KIT_RES, { timeout: 15000 });
+    await page.waitForFunction(() => window.__KIT_RES, undefined, { timeout: 15000 });
     const res = await page.evaluate(() => window.__KIT_RES);
     assert.equal(res.ok, true, res.error || 'browser ESM check failed');
     assert.equal(res.s88Global, true, 'browser must not create globalThis.S88');
@@ -744,6 +755,5 @@ test('18. real headless Chromium imports /kits/index.mjs with zero errors and wo
     assert.deepEqual(consoleErrors, [], `console errors: ${consoleErrors.join('; ')}`);
   } finally {
     await browser.close();
-    srv.close();
   }
 });

@@ -1,5 +1,6 @@
 // What is open on the map (ui/atlas-page.js): a document as a page, a list of like things as a table, anything as its text,
 // and the filmstrip from one to the next. Over the real server and this repository. MIT
+import { listeningPort } from '../../tools/listening-port.mjs';
 import assert from 'node:assert/strict';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -18,7 +19,7 @@ const server = createServer((q, r) => {
 });
 server.on('upgrade', upgrade);
 await new Promise(r => server.listen(0, '127.0.0.1', () => r(null)));
-const base = `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/atlas.html`;
+const base = `http://127.0.0.1:${listeningPort(server)}/atlas.html`;
 const browser = await chromium.launch({ args: process.env.CI ? [] : ['--use-angle=metal', '--enable-gpu'] });
 const p = await browser.newPage({ viewport: { width: 1440, height: 900 } });
 p.setDefaultTimeout(25000);

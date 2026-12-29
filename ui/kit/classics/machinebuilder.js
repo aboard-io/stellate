@@ -40,10 +40,10 @@ function live(box, track, face, hand) {
   const pace = root.S88True.pace(box), see = () => { const t = root.performance.now(); if (pace.due(t, held)) X.page?.seeAt(t); };
   see.pause = () => rack.stop(); return see;
 }
-/** @param {HTMLElement} el @param {number} track @param {ClassicFace} face @param {ClassicHand} [hand] */
+/** @param {HTMLElement} el @param {number} track @param {ClassicFace} face @param {ClassicHand} hand */
 function more(el, track, face, hand) {
   const P = root.S88MachineBuilderPage;
-  if (!P || !hand) return { see() {}, stop() {} };
+  if (!P || !hand) throw new Error('machinebuilder needs its page and rack hand');
   const X = P.make(), rack = LF().hold(track, face, hand, { id: ID, busy: () => root.S88Plain.dragging }); X.mount(el, { rack, plain: true });
   return { see: (/** @type {number} */ t = 0) => { X.page?.seeAt(t); }, stop: () => { rack.done(); rack.stop(); X.stop(); } };
 }

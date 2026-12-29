@@ -53,3 +53,6 @@ export type AnyKitError = KitError | KitTypeError | KitRangeError | KitSyntaxErr
 
 /** Type guard for any typed Stellate SDK error carrying code and path. */
 export declare function isKitError(error: unknown): error is AnyKitError;
+
+/** Run host work and retain its cause on failure. */
+export declare function hostCall<T>(path: string, work: () => T | Promise<T>): Promise<T>;

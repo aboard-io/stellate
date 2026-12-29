@@ -5,6 +5,7 @@
     "checkJs": true,
     "noEmit": true,
     "strict": true,
+    "noPropertyAccessFromIndexSignature": true,
     "noUncheckedIndexedAccess": true,
     "exactOptionalPropertyTypes": true,
     "noImplicitReturns": true,

@@ -1,8 +1,8 @@
 // Shared universal asset loaders for Stellate 88 SDK kits (MIT).
-import { KitError, KitSyntaxError, KitTypeError } from './errors.mjs';
+import { hostCall, KitError, KitSyntaxError, KitTypeError } from './errors.mjs';
 
 /** True when the host provides Node's file APIs. HTTP resources always use fetch. */
-export const isNode = typeof process !== 'undefined' && Boolean(process.versions?.node);
+export const isNode = typeof process !== 'undefined' && Boolean(process.versions?.['node']);
 
 /**
  * Validate an asset URL at the boundary.
@@ -27,15 +27,15 @@ export async function readBytes(url) {
   const target = requireUrl(url);
   if (isNode && target.protocol === 'file:') {
     const { readFile } = await import('node:fs/promises');
-    return readFile(target);
+    return hostCall(target.pathname, () => readFile(target));
   }
-  const response = await fetch(target);
+  const response = await hostCall(target.pathname, () => fetch(target));
   if (!response.ok) {
     const err = new KitError('IO_ERROR', target.pathname, `Cannot read ${target.pathname} (HTTP ${response.status}).`);
-    /** @type {KitError & { status?: number }} */ (err).status = response.status;
+    Object.assign(err, { status: response.status });
     throw err;
   }
-  return new Uint8Array(await response.arrayBuffer());
+  return new Uint8Array(await hostCall(target.pathname, () => response.arrayBuffer()));
 }
 
 /**
@@ -81,10 +81,13 @@ export async function optionalAsset(url, reader, fallback = /** @type {F} */ (nu
   try {
     return await reader(target);
   } catch (error) {
-    const err = /** @type {{ code?: unknown, status?: unknown } | null} */ (
-      typeof error === 'object' && error !== null ? error : null
-    );
-    if (err?.code === 'ENOENT' || err?.status === 404) return fallback;
+    const cause = error instanceof KitError ? error.cause : error;
+    if (cause && typeof cause === 'object' && 'code' in cause && cause.code === 'ENOENT') {
+      return fallback;
+    }
+    if (error && typeof error === 'object' && 'status' in error && error.status === 404) {
+      return fallback;
+    }
     throw error;
   }
 }

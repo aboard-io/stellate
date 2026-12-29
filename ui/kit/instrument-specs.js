@@ -65,7 +65,7 @@ function identity(value, path) {
     const family = rec['family'];
     const id = rec['id'];
     if (typeof family !== 'string' || !(exports.INSTRUMENT_FAMILIES).includes(family)) {
-        throw badType('UNKNOWN_VALUE', `${path}.family`, 'Unknown instrument family: ' + String(family) + '.');
+        throw badType('UNKNOWN_VALUE', `${path}.family`, 'Expected a known instrument family.');
     }
     if (typeof id !== 'string' || !/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(id)) {
         throw badType('INVALID_FORMAT', `${path}.id`, 'Use a lowercase instrument ID such as concert-grand.');
@@ -74,7 +74,7 @@ function identity(value, path) {
 }
 function checkKey(key, path) {
     if (typeof key !== 'string' || !/^[a-z][a-z0-9_]*$/.test(key) || key === 'constructor') {
-        throw badType('INVALID_FORMAT', path, 'Invalid instrument control key: ' + String(key) + '.');
+        throw badType('INVALID_FORMAT', path, 'Expected a lowercase instrument control key.');
     }
     return key;
 }
@@ -90,6 +90,9 @@ function checkValue({ key, min, max }, value, path) {
 function createInstrument(spec, overrides = {}) {
     const specRec = record(spec, 'Specification', 'spec', specFields);
     const ident = identity(specRec, 'spec');
+    if (specRec['source'] !== undefined && typeof specRec['source'] !== 'string') {
+        throw badType('INVALID_TYPE', 'spec.source', 'Expected SPL source text.');
+    }
     const builtControls = {};
     const rawControls = specRec['controls'];
     if (!Array.isArray(rawControls))
@@ -146,13 +149,30 @@ async function evaluate(source, spl) {
         whyNot: () => 'Instrument declarations cannot run commands',
         exec() { throw new Error('Instrument declarations cannot run commands'); },
     });
-    const result = await session.run(source);
+    if (typeof session?.run !== 'function' || typeof session.sess !== 'function') {
+        throw badType('INVALID_TYPE', 'spl.session', 'Expected a session with run() and sess().');
+    }
+    let result;
+    try {
+        result = await session.run(source);
+    }
+    catch (cause) {
+        throw tagError(new Error('SPL execution failed.', { cause }), 'IO_ERROR', 'spl.session.run');
+    }
+    if (typeof result?.ok !== 'boolean') {
+        throw badType('INVALID_TYPE', 'spl.session.run', 'Expected a boolean success flag.');
+    }
     if (!result.ok)
         throw badSyntax('SYNTAX_ERROR', 'source', 'SPL line ' + String(result.line ?? 0) + ': ' + String(result.error ?? 'parse error'));
-    return session.sess().vars;
+    const vars = session.sess()?.vars;
+    if (typeof vars?.has !== 'function' || typeof vars.get !== 'function') {
+        throw badType('INVALID_TYPE', 'spl.session.vars', 'Expected a map of declarations.');
+    }
+    return vars;
 }
 function matchState(spec, state) {
     const stRec = record(state, 'State', 'state', stateFields);
+    identity(spec, 'spec');
     if (stRec['family'] !== spec.family || stRec['id'] !== spec.id) {
         throw badType('INVALID_TYPE', 'state', 'Expected ' + spec.family + ' instrument ' + spec.id + '.');
     }

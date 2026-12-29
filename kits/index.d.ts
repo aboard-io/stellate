@@ -116,3 +116,8 @@ export declare const KIT_IDS: readonly [
 export declare const manifestUrl: URL;
 /** Read the catalog from disk in Node or over HTTP in a browser. Returns a fresh copy. */
 export declare function loadManifest(): Promise<SdkManifest>;
+
+export { hz, seconds, metres, midiNote, sampleFrame, trackIndex, step, bar,
+  linearGain, decibels, cents, beat, patternId, tick, storedPitch, heardPitch,
+} from './shared/units.js';
+export type { Input, Scalar, Metres } from './shared/units.js';

@@ -35,20 +35,21 @@ function midiNumber(value, path) {
 
 /**
  * Validate a single MidiNote record at a list index.
- * @param {unknown} item
+ * @template {MidiNote} T
+ * @param {T | undefined} item
  * @param {number} index
- * @returns {Record<string, unknown> & MidiNote}
+ * @returns {T}
  */
-function assertMidiNote(item, index) {
+function copyNote(item, index) {
   const path = `notes[${index}]`;
-  const rec = assertRecord(item, path, 'Note');
-  assertFiniteNumber(rec['s'], `${path}.s`, 'Note start');
-  assertFiniteNumber(rec['n'], `${path}.n`, 'Note pitch');
-  assertFiniteNumber(rec['l'], `${path}.l`, 'Note length');
-  if (rec['v'] !== undefined) {
-    assertFiniteNumber(rec['v'], `${path}.v`, 'Note velocity');
-  }
-  return /** @type {Record<string, unknown> & MidiNote} */ (rec);
+  if (!item) throw new KitTypeError('INVALID_TYPE', path, 'Expected a note.');
+  assertRecord(item, path, 'Note');
+  const note = { ...item };
+  assertFiniteNumber(note.s, path + '.s', 'Note start');
+  midiNumber(note.n, path + '.n');
+  assertFiniteNumber(note.l, path + '.l', 'Note length');
+  if (note.v !== undefined) midiNumber(note.v, path + '.v');
+  return note;
 }
 
 /**
@@ -83,20 +84,19 @@ export function nameToMidi(name) {
  * @template {MidiNote} T
  * @param {readonly T[]} notes
  * @param {number} semitones
- * @returns {T[]}
+ * @returns {import('./index.d.ts').Transposed<T>[]}
  */
 export function transposeNotes(notes, semitones) {
-  const list = assertDenseArray(notes, 'notes', 'Notes');
+  assertDenseArray(notes, 'notes', 'Notes');
   const d = Math.round(assertFiniteNumber(semitones, 'semitones', 'Semitones'));
   if (!Number.isSafeInteger(d)) {
     throw new KitRangeError('OUT_OF_RANGE', 'semitones', 'Semitones must be within safe integer range.');
   }
-  /** @type {T[]} */
   const out = [];
-  for (let i = 0; i < list.length; i++) {
-    const note = assertMidiNote(list[i], i);
+  for (let i = 0; i < notes.length; i++) {
+    const note = copyNote(notes[i], i);
     const shifted = Math.max(0, Math.min(127, Math.round(note.n + d)));
-    out.push(/** @type {T} */ ({ ...note, n: zeroPos(shifted) }));
+    out.push({ ...note, n: zeroPos(shifted) });
   }
   return out;
 }
@@ -107,20 +107,20 @@ export function transposeNotes(notes, semitones) {
  * @template {MidiNote} T
  * @param {readonly T[]} notes
  * @param {number} [grid=1]
- * @returns {T[]}
+ * @returns {import('./index.d.ts').Quantized<T>[]}
  */
 export function quantizeNotes(notes, grid = 1) {
-  const list = assertDenseArray(notes, 'notes', 'Notes');
+  assertDenseArray(notes, 'notes', 'Notes');
   const step = assertFiniteNumber(grid, 'grid', 'Grid');
   if (step <= 0 || step > Number.MAX_SAFE_INTEGER) {
     throw new KitRangeError('OUT_OF_RANGE', 'grid', 'Grid must be positive and within safe numeric range.');
   }
-  /** @type {T[]} */
   const out = [];
-  for (let i = 0; i < list.length; i++) {
-    const note = assertMidiNote(list[i], i);
+  for (let i = 0; i < notes.length; i++) {
+    const note = copyNote(notes[i], i);
     const snapped = zeroPos(Math.round(note.s / step) * step);
-    out.push(/** @type {T} */ ({ ...note, s: snapped }));
+    assertFiniteNumber(snapped, `notes[${i}].s`, 'Quantized start');
+    out.push({ ...note, s: snapped });
   }
   return out;
 }

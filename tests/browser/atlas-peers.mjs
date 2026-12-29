@@ -3,6 +3,7 @@
 // lines between them live. Nothing outside this machine is asked for anything. BROWSER=chromium or webkit
 // runs one alone.
 // MIT
+import { listeningPort } from '../../tools/listening-port.mjs';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -78,7 +79,7 @@ async function serveAtlas() {
   await new Promise(ok => server.listen(0, '127.0.0.1', () => ok(null)));
   return {
     live: inst.live,
-    url: `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/peer.html`,
+    url: `http://127.0.0.1:${listeningPort(server)}/peer.html`,
     invite: (/** @type {string} */ id) => inst.live
       .createInvite('owner', { id, name: id, role: 'editor' }).token,
     cut(/** @type {string} */ token) {

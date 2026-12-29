@@ -494,6 +494,11 @@ if (process.argv.includes('--looper')) {
   hud.onPointerDown({ pointerId: 11, button: 0 }, [rLay.x + sw.x + sw.w * 0.5, rLay.y + sw.y + sw.h * 0.5]);
   hud.onPointerUp({ pointerId: 11 });
   assert.equal(hud.sound.enabled, true, 'Interface sounds switch should re-enable HUD sounds');
+  const keep = rLay.controls.find(/** @param {{id:string}} c */ c => c.id === 'keeps');
+  hud.onPointerDown({ pointerId: 11, button: 0 }, [
+    rLay.x + keep.x + keep.w / 2, rLay.y + keep.y + keep.h / 2,
+  ]);
+  hud.onPointerUp({ pointerId: 11 });
   C.exec('room.menu', { open: false });
   stepFrames(2);
 
@@ -716,6 +721,16 @@ if (process.argv.includes('--looper')) {
   hud.onPointerMove({ pointerId: 12 }, [ox + lid.x + lid.w * 0.92, ly]);
   hud.onPointerUp({ pointerId: 12 });
   assert.equal(T.value(T.at(A.tabletop(), piano.slot), 'LID'), 100, 'releasing Lid lever should snap cleanly onto stop');
+  /** @type {[number, string, number[]][]} */
+  const lanes = A.tabletop().gestures ?? [];
+  const lane = lanes.find(([slot, key]) =>
+    slot === piano.slot && key === 'LID');
+  assert(lane, 'Keep moves must save the lid gesture in the song');
+  const samples = lane[2];
+  assert(samples.every(Number.isFinite));
+  assert.equal(samples[0], 0);
+  assert.equal(samples[3], midLid);
+  assert.equal(samples.at(-1), 100);
   // Tapping past the open plate closes it (1 layer), like Escape!
   hud.onPointerDown({ pointerId: 12, button: 0 }, [4, 4]);
   hud.onPointerUp({ pointerId: 12 });

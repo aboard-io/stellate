@@ -109,8 +109,24 @@ export class KitSyntaxError extends SyntaxError {
  */
 export function isKitError(error) {
   if (!(error instanceof Error)) return false;
-  const candidate = /** @type {{ code?: unknown, path?: unknown }} */ (/** @type {unknown} */ (error));
-  return typeof candidate.code === 'string'
-    && KIT_ERROR_CODES.has(candidate.code)
-    && typeof candidate.path === 'string';
+  return 'code' in error && typeof error.code === 'string'
+    && KIT_ERROR_CODES.has(error.code)
+    && 'path' in error && typeof error.path === 'string';
+}
+
+/**
+ * Preserve the original rejection, including non-Error throws.
+ * @template T
+ * @param {string} path
+ * @param {() => T | Promise<T>} work
+ * @returns {Promise<T>}
+ */
+export async function hostCall(path, work) {
+  try {
+    return await work();
+  } catch (cause) {
+    if (isKitError(cause)) throw cause;
+    const detail = cause instanceof Error ? ': ' + cause.message : '';
+    throw new KitError('IO_ERROR', path, path + ' failed' + detail + '.', { cause });
+  }
 }

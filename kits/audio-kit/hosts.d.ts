@@ -1,3 +1,5 @@
+import type { Hz, Input, SampleFrame } from '../shared/units.js';
+
 /** Audio backend identifier. */
 export type AudioHostKind = 'web-worklet' | 'native-juce' | 'node-headless' | 'mock';
 /** Optional banks for the headless engine. */
@@ -47,9 +49,9 @@ export interface AudioHost {
   status?(tape?: boolean | number): AudioHostStatus;
   start(): Promise<void>;
   stop(): Promise<void>;
-  sendMidi(status: number, d1?: number, d2?: number, offset?: number): void;
-  renderBlock?(frames?: number): { readonly left: Float32Array; readonly right: Float32Array };
-  renderBlocks?(count: number, frames?: number): RenderedAudio;
+  sendMidi(status: number, d1?: number, d2?: number, offset?: Input<SampleFrame>): void;
+  renderBlock?(frames?: Input<SampleFrame>): { readonly left: Float32Array; readonly right: Float32Array };
+  renderBlocks?(count: number, frames?: Input<SampleFrame>): RenderedAudio;
   subscribeStatus(fn: (status: unknown) => void): () => void;
   subscribeTaps(fn: (bytes: Uint8Array, len: number) => void): () => void;
   dispose(): void;
@@ -58,8 +60,8 @@ export interface AudioHost {
 /** Options for createNodeHeadlessHost. */
 export interface NodeHeadlessHostOptions {
   readonly engineDir?: string;
-  readonly sampleRate?: number;
-  readonly blockSize?: number;
+  readonly sampleRate?: Input<Hz>;
+  readonly blockSize?: Input<SampleFrame>;
   readonly loadBanks?: boolean | readonly AudioBankName[];
 }
 
@@ -69,8 +71,8 @@ export interface NodeHeadlessAudioHost extends AudioHost {
   readonly banksLoaded: readonly AudioBankName[];
   callSync(cmd: string, ...args: readonly unknown[]): unknown;
   status(tape?: boolean | number): AudioHostStatus;
-  renderBlock(frames?: number): { readonly left: Float32Array; readonly right: Float32Array };
-  renderBlocks(count: number, frames?: number): RenderedAudio;
+  renderBlock(frames?: Input<SampleFrame>): { readonly left: Float32Array; readonly right: Float32Array };
+  renderBlocks(count: number, frames?: Input<SampleFrame>): RenderedAudio;
 }
 
 /** Measure paired frames up to the shorter channel (returns a fresh metrics object). Non-finite pairs set hasNaN and are excluded from averages. */
@@ -90,8 +92,8 @@ export interface BrowserBackend {
 /** Options for createBrowserHost. */
 export interface BrowserHostOptions {
   readonly kind?: AudioHostKind;
-  readonly sampleRate?: number;
-  readonly blockSize?: number;
+  readonly sampleRate?: Input<Hz>;
+  readonly blockSize?: Input<SampleFrame>;
 }
 
 /** Adapt an existing web worklet or native plug-in bridge. This host does not render offline. */
@@ -108,8 +110,8 @@ export type MockHostHandlers = Readonly<Record<string, (...args: readonly unknow
 
 /** Options for createMockHost. */
 export interface MockHostOptions {
-  readonly sampleRate?: number;
-  readonly blockSize?: number;
+  readonly sampleRate?: Input<Hz>;
+  readonly blockSize?: Input<SampleFrame>;
 }
 
 /** Mock AudioHost with defensive log snapshot and deterministic 440 Hz tone when running. */
@@ -117,7 +119,7 @@ export interface MockAudioHost extends AudioHost {
   readonly kind: 'mock';
   /** Defensive copy of the recorded call log. */
   readonly log: readonly MockCallRecord[];
-  renderBlocks(count: number, frames?: number): RenderedAudio;
+  renderBlocks(count: number, frames?: Input<SampleFrame>): RenderedAudio;
 }
 
 /** Record calls in memory. Running the mock produces a 440 Hz test tone. */

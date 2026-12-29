@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 const require=createRequire(import.meta.url);
 const H=require('./headless.js').boot();
@@ -74,6 +75,13 @@ assert.equal(S.clock(2.04),51);
 assert.equal(S.history(100,()=>({set:{GAIN:100}})).length,26);
 assert.equal(S.history(100,()=>({set:{GAIN:0}})).length,1);
 assert.equal(S.history(100,n=>({set:{GAIN:n===98?0:100}})).length,3);
+// Hash the actual output pixels from trunk 1d7d4716e.
+const frame = S.draw(96, 54, 73, (/** @type {number} */ f) => ({
+  set: { TURN: 56, GAIN: 90, HUE: f % 100 },
+})).Out;
+assert.equal(createHash('sha256').update(frame).digest('hex'),
+  'c434b75424087f7c384e830965b54470cea3afaa20fa6a45cd19219ead139e9d');
+
 const signal=n=>S.draw(48,27,n,f=>({set:{TURN:56,GAIN:90,HUE:f%100}})).Out;
 const played=Array.from({length:16},(_,n)=>signal(n));
 signal(802);

@@ -134,8 +134,13 @@ export function bindControl(graph, commandId, opts = {}) {
   const checkCanFn = typeof safeOpts['checkCan'] === 'function' ? /** @type {(g: Engine, id: string, a: CommandArgs) => true | string} */ (safeOpts['checkCan']) : undefined;
   const readValue = () => (getFn ? getFn(graph.slices) : undefined);
 
+  let destroyed = false;
+  function ensureOpen() {
+    if (destroyed) throw new KitError('DISPOSED', 'control', 'Control has been destroyed.');
+  }
   /** @param {unknown} nextValue @returns {Ran} */
   const commit = nextValue => {
+    ensureOpen();
     const args = kind === 'action' ? { ...baseArgs } : { ...baseArgs, [valueKey]: nextValue };
     const res = graph.run(commandId, /** @type {Json} */ (args));
     update();
@@ -146,6 +151,7 @@ export function bindControl(graph, commandId, opts = {}) {
   let meta;
   /** @returns {ControlMeta} */
   function update() {
+    ensureOpen();
     const val = readValue();
     let probeVal = val;
     if (kind === 'knob') {
@@ -189,7 +195,7 @@ export function bindControl(graph, commandId, opts = {}) {
 
   /** @param {unknown} ev */
   const onInput = ev => {
-    if (!meta.enabled) return;
+    if (destroyed || !meta.enabled) return;
     const evt = /** @type {{ target?: { value?: unknown }; value?: unknown } | null} */ (
       typeof ev === 'object' && ev !== null ? ev : null
     );
@@ -205,9 +211,13 @@ export function bindControl(graph, commandId, opts = {}) {
     else commit(raw);
   };
   meta = update();
-  el.addEventListener?.(event, onInput);
-
-  const unsub = graph.heard?.(() => { update(); });
+  const unsub = graph.heard?.(() => { if (!destroyed) update(); });
+  try {
+    el.addEventListener?.(event, onInput);
+  } catch (cause) {
+    unsub?.();
+    throw new KitError('IO_ERROR', 'el', 'Cannot attach control listener.', { cause });
+  }
   const onModulateFn = typeof safeOpts['onModulate'] === 'function'
     ? /** @type {(id: string, args: CommandArgs) => unknown} */ (safeOpts['onModulate'])
     : null;
@@ -225,9 +235,11 @@ export function bindControl(graph, commandId, opts = {}) {
     get meta() { return { ...meta, choices: meta.choices ? [...meta.choices] : null }; },
     set: commit,
     update,
-    onModulate: onModulateFn ? () => onModulateFn(commandId, { ...baseArgs }) : null,
-    onHelp: onHelpFn ? () => onHelpFn(commandId, { ...baseArgs }) : null,
+    onModulate: onModulateFn ? () => { ensureOpen(); return onModulateFn(commandId, { ...baseArgs }); } : null,
+    onHelp: onHelpFn ? () => { ensureOpen(); return onHelpFn(commandId, { ...baseArgs }); } : null,
     destroy() {
+      if (destroyed) return;
+      destroyed = true;
       el.removeEventListener?.(event, onInput);
       unsub?.();
     },

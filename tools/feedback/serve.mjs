@@ -3,6 +3,7 @@
 //   HOST=0.0.0.0 node tools/feedback/serve.mjs 8100 ui     for a phone on the same network
 // Many requests at once, parts of a file, 304 for what has not changed, gzip for text, and the two headers that the engine's
 // shared memory needs.
+import { listeningPort } from '../listening-port.mjs';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
@@ -78,6 +79,6 @@ if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process
   const s = server(dir);
   s.on('error', error => { console.error(error.message); process.exit(1); });
   s.listen({ port: Number(port), host: process.env.HOST || '127.0.0.1', backlog: 1024 }, () => {
-    console.log(`serving ${fs.realpathSync(dir)} at http://localhost:${/** @type {any} */ (s.address()).port}/`);
+    console.log(`serving ${fs.realpathSync(dir)} at http://localhost:${listeningPort(s)}/`);
   });
 }

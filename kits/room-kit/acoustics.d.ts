@@ -1,3 +1,5 @@
+import type { Hz, Input, Metres, Scalar } from '../shared/units.js';
+
 /** Acoustic room wall finish key. */
 export type RoomMaterialName = 'CURTAIN' | 'WOOD' | 'PLASTER' | 'STONE' | 'FELT' | 'GLASS';
 
@@ -44,10 +46,17 @@ export interface MicEq {
   cut?: number;
 }
 
+export interface MicEqInput {
+  readonly low?: readonly number[];
+  readonly mid?: readonly number[];
+  readonly high?: readonly number[];
+  readonly cut?: number;
+}
+
 /** Microphone profile input accepted by applyMicEq. */
 export interface MicProfileInput {
   readonly lean?: number;
-  readonly eq?: Readonly<MicEq>;
+  readonly eq?: MicEqInput;
 }
 
 /** Available wall treatments, keyed by uppercase name (deeply frozen). */
@@ -69,6 +78,8 @@ export declare function seatAcoustics(
   seat: readonly [number, number] | readonly [number, number, number]
 ): SeatAcousticsResult;
 /** Estimate low-frequency boost in decibels at freqHz. Use lean 0 for omni, 0.5 for cardioid or 1 for ribbon. */
-export declare function micProximity(lean: number, metres: number, freqHz?: number): number;
+export declare function micProximity(
+  lean: Scalar, metres: Input<Metres>, freqHz?: Input<Hz>
+): number;
 /** Merge microphone and channel EQ into a fresh object, limiting each band to ±12 dB. */
-export declare function applyMicEq(baseEq: MicEq | undefined, mic: MicProfileInput, metres?: number): MicEq;
+export declare function applyMicEq(baseEq: MicEqInput | undefined, mic: MicProfileInput, metres?: Input<Metres>): MicEq;

@@ -25,7 +25,7 @@ export interface S88RawCommand {
   readonly tip?: S88CommandLabel;
   readonly words?: readonly string[];
   readonly keys?: readonly string[];
-  readonly needs?: (...args: never[]) => unknown;
+  readonly needs?: (ctx: unknown) => unknown;
 }
 
 /** Detailed command info returned by S88C.info(). */

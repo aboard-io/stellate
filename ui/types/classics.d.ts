@@ -55,7 +55,12 @@ interface ClassicLayoutG {
 
 type ClassicTickReturn = (() => void) & { pause?: () => void };
 
-type ClassicControlSpec = string | readonly [string, string, Record<string, unknown>?];
+type ClassicControlSpec = string
+  | readonly [string, string, Record<string, unknown>?]
+  | readonly [number, string, {
+      as: 'keys';
+      keys: readonly (readonly [string, string, string])[];
+    }];
 type ClassicGroupSpec = readonly [string, readonly ClassicControlSpec[]];
 
 interface ClassicLaySpec {
@@ -140,7 +145,7 @@ interface ClassicPanelDef {
   over?(P: ClassicPartsKit, face: ClassicFace, o?: unknown): string;
   tick?(box: HTMLElement, track: number, face: ClassicFace, hand?: ClassicHand): ClassicTickReturn;
   turn?(track: number, set: Record<string, number>, label: string): void;
-  more?(el: HTMLElement, track: number, face: ClassicFace, hand?: ClassicHand): { see: (t?: number) => void; stop: () => void };
+  more?(el: HTMLElement, track: number, face: ClassicFace, hand: ClassicHand): { see: (t?: number) => void; stop: () => void };
 }
 
 interface S88ClassicsApi {

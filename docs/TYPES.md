@@ -21,7 +21,7 @@ What this gives up compared to `.ts` files:
 - Type assertions require noisy `/** @type {T} */ (expr)` comments rather than
   `as T`.
 - Sibling `.d.ts` files can drift from `.mjs` implementations unless a machine
-  check proves both sides equal (see [SDK kits](#sdk-kits)).
+  check compares the two (see [SDK kits](#sdk-kits)).
 
 JSDoc comments add almost nothing to shipped size: `tools/targets/slim.mjs`
 strips comments when measuring startup bytes (`tests/later.test.mjs`).
@@ -82,9 +82,9 @@ export declare function createMockHost(
 ): AudioHost;
 ```
 
-**Machine check:** `npm run typecheck` (`tools/typecheck.mjs`) counts every
-`any` token in code, JSDoc, and `.d.ts` files. Any new file with `any`, or any
-ledger file whose `any` count rises, fails the gate.
+The parser counts explicit `any` and JSDoc wildcards in types. Compiler
+diagnostics cover implicit parameters. Inferred values from legacy globals,
+`JSON.parse` and dependencies still need review.
 
 ### 2. No casts that a guard can replace; no non-null cast shortcuts
 
@@ -97,18 +97,20 @@ Bad (`ui/os/core/commands.js`):
 A.clone = (/** @type {any} */ o) => JSON.parse(JSON.stringify(o));
 ```
 
-Good (`kits/shared/validate.mjs`):
+Narrow to the fields the caller actually needs.
 
 ```js
-/** @param {unknown} v @returns {v is Record<string, unknown>} */
-export function isRecord(v) {
-  return typeof v === 'object' && v !== null && !Array.isArray(v);
+/** @param {unknown} v @returns {v is { id: string }} */
+function hasId(v) {
+  return typeof v === 'object' && v !== null && 'id' in v && typeof v.id === 'string';
 }
 ```
 
-**Machine check:** `strictNullChecks`, `noUncheckedIndexedAccess`, and
-`tools/typecheck.mjs` disallow `!` non-null assertions in `.d.ts` and track
-unchecked casts during review.
+`tools/type-policy.mjs` parses changed files. It rejects new assertions,
+including casts through `unknown`, JSDoc expression casts, non-null assertions
+and literal `Record<string, unknown>` types. Use `as const` for literals.
+Existing exceptions are compared by path and occurrence. Aliases, predicates
+that claim too much, and changes to the value behind an old cast need review.
 
 ### 3. No `@ts-ignore` or `@ts-nocheck`; `@ts-expect-error` only in refusal tests
 
@@ -131,8 +133,7 @@ RoomKit.templateToSpl(room);
 
 **Machine check:** `tools/typecheck.mjs` fails on any `@ts-ignore` or
 `@ts-nocheck` outside the shrinking ledger, and fails on `@ts-expect-error`
-outside designated refusal test files (`tests/*consumer*.mts`,
-`tests/*refusal*.mts`).
+outside `tests/kits-consumer.mts`.
 
 ### 4. Distinct branded types for units that cannot mix
 
@@ -164,18 +165,20 @@ Bad (`kits/room-kit/acoustics.mjs`, unbranded):
 export function micProximity(lean, metres, freqHz = 100) { /* ... */ }
 ```
 
-Good (`ui/types/units.d.ts`):
+Use the checked constructors exported from `stellate88/kits`.
 
 ```ts
-declare const brand: unique symbol;
-type Brand<T, Name extends string> = T & { readonly [brand]: Name };
-type Hz = Brand<number, 'Hz'>;
-type Decibels = Brand<number, 'Decibels'>;
-type LinearGain = Brand<number, 'LinearGain'>;
+import { AudioKit, trackIndex, midiNote } from 'stellate88/kits'
+
+const engine = AudioKit.createAudioEngine(AudioKit.createMockHost())
+await engine.noteOn(trackIndex(0), midiNote(60))
+engine.dispose()
 ```
 
-**Machine check:** Branded types are enforced by `tsc` under `strict: true`
-across all `.d.ts` and JSDoc consumers (`npm run typecheck`).
+The page and SDK use the same brand symbol. At compatibility boundaries,
+`Input<U>` accepts a bare number or the matching brand. Arithmetic erases
+the brand. JavaScript can check the range of a number but cannot tell which
+unit the caller intended.
 
 ### 5. Discriminated unions and exhaustive switches
 
@@ -306,29 +309,22 @@ brands.
 
 ## SDK kits
 
-Every kit under `kits/` is held to the full standard with no exceptions:
+Run `npm run kits:check` for all 17 kits.
 
-1. **Bidirectional `.mjs` / `.d.ts` proof:** `tools/kits-parity.mjs` (run by
-   `npm run kits:check`) typechecks every kit `.mjs` implementation directly
-   under full strictness and proves both `Impl -> Decl` and `Decl -> Impl`
-   assignability for every export, parameter, and return type.
-2. **Clean public surface:** Zero `any`, zero `Function`, zero loose `object`,
-   and no bare `Record<string, unknown>` where a shape is known, including
-   re-exported Stellate libraries (`ui/lib/music`, `ui/lib/ops`,
-   `ui/lib/audio-visuals`, `ui/lib/plain`).
-3. **Compiler refusal & consumer proofs:** `tests/kits-consumer.mts` compiles
-   with `@ts-expect-error` refusal cases under both `NodeNext` and `Bundler`
-   module resolution with `skipLibCheck: false`, alongside a strict plain JS
-   consumer (`tests/kits-consumer-js.mjs`).
-4. **Handbook examples compiled:** Every JS/TS code fence in `kits/*/SKILL.md`
-   and `docs/handbook/*.md` is extracted and compiled by `tsc` with generics
-   inferred without explicit type arguments (`npm run kits:check`).
-5. **Runtime boundary hardening:** Typed errors (`code`, `path`, plain
-   sentence), no half-made objects, defensive copies or deep freezes, typed
-   disposal, and property tests with adversarial inputs.
-6. **Package boundaries:** `package.json` `exports` entries, per-kit
-   `package.json`, acyclic DAG, and zero undeclared dependencies across both
-   `.mjs` and `.d.ts` (`npm run kits:check`).
+- The parity tool separates implementations from declarations, checks both
+  directions of assignment and compares parameter tuples, results and
+  result keys per export. Assignment alone accepts invented optional
+  arguments. A regression test plants that exact fault.
+- Music, Ops and Audio Visuals depend on page globals. The tool loads these
+  libraries and checks required members, functions and arrays one level
+  deep. Tests exercise return values. Shared annotations, generic overloads
+  and third-party types such as command-graph still need independent review.
+- Consumers compile with NodeNext, Bundler and strict checkJs. The handbook
+  check compiles examples with relative or `stellate88/` imports.
+- The manifest and export checks verify paths and dependencies inside the
+  checkout. `tests/kit-install.test.mjs` packs InstrumentKit, installs it
+  offline and uses the installed files in plain JS and strict TypeScript.
+  A private kit importing siblings outside its directory needs the workspace.
 
 ## C++ equal standard (for later)
 
@@ -346,34 +342,89 @@ standard, tracked separately from this JS/TS rollout:
   small `Span<T>` / `Span<const T>` in C++17) instead of raw `(float*, int)`
   pointer-and-length pairs.
 
-## The gate and migration order
+## What the type check covers
 
-One command checks the whole repository:
+`npm run typecheck` compares the Git inventory, including nonignored new
+files, to the compiler's actual file lists. New paths, including renames,
+need a project and a clean result. Unchanged vendor bundles and unowned
+legacy scripts remain outside the rollout. The worklet has a separate
+strict project for the additional flags. Kit implementations have their
+own project. Declarations are checked across compilation contexts.
 
-```sh
-npm run typecheck
-```
+The ledger limits diagnostics, explicit `any` and suppressions per path.
+The separate syntax comparison still permits the existing kit inventory
+of 157 assertion occurrences and 38 literal open records at review time.
+These include adapters and validator outputs. Review them where values enter
+from external code, starting with Atlas and command-graph.
+Run `node tools/typecheck.mjs --write` to record decreases after a clean
+check. Neither hand edits nor the writer can increase the ceilings from
+HEAD or the review base. Set `TYPES_BASE` in CI to a trusted commit with
+a ledger. Locally the default uses the merge base with trunk once available,
+then the policy's introduction commit, then HEAD during bootstrap. A changed
+baseline cannot police itself. Trading one diagnostic for another in the
+same file can also escape a count check.
 
-`tools/typecheck.mjs` runs all strict projects (`kits`, `ui`, `worklet`,
-`workers`, `tools`, `tests`) under the full flag set and compares per-file
-diagnostics, `any` counts, and suppression directives against
-`tools/types-ledger.json`:
+## Review measurements
 
-- Every file not listed in `tools/types-ledger.json` must have **0 errors**,
-  **0 `any`**, and **0 `@ts-nocheck`/`@ts-ignore`**.
-- Every listed file may only **decrease** its error and `any` counts.
-- Any new file must meet the standard on day one.
+Compared with trunk `1d7d4716e` using separate Node processes. SHA-256
+matched for every case below after restoring Chandelier's numeric IDs.
 
-### Order for folders touched by other branches
+- 540 genres at seeds 1, 17 and 88, hashing the UTF-8 bytes of
+  `JSON.stringify(band().build(null, { genre, seed }))`.
+- Raw 96 × 54 RGB outputs of `S88Signal.draw` at frames 0, 1, 4, 15,
+  73 and 802 with TURN 56, GAIN 90 and HUE equal to frame modulo 100.
+- Default geometry from `tests/table/drawn.mjs` for 193 things,
+  31 serialized classic panel definitions and 1,081 HUD layouts at
+  1440 × 900 and 390 × 844. These check structure. Browser rasterization
+  still needs a working browser.
 
-The following folders are untouched in this rollout because other active
-branches edit them; they follow in dependency order once merged:
+Node 24.22.1 medians in nanoseconds per call across nine batches, comparing
+branch HEAD before repair with the repaired code. These are local timings.
 
-1. `ui/os/doc/` (song schema, ops, store, edits — foundation for all commands)
-2. `ui/os/core/spl*.js` (SPL parser, bands, effect compiler, test runner)
-3. `ui/os/app/` (command handlers, derived from command schemas)
-4. `ui/os/export/` (export serializers and encoders)
-5. `ui/worklet.js`, `ui/bridge.js`, `ui/web-backend.js`, `ui/n9-pack.js`
-   (engine transport and typed postMessage boundaries)
-6. `ui/daw*.js`, `ui/room-score.js`, `gm-table.js` (top-level DAW views and
-   score engraving)
+| Operation | Calls per batch | Before | After |
+| --- | ---: | ---: | ---: |
+| Stereo meter, 128 sine samples | 100,000 | 217.6 | 225.0 |
+| Video frame dispatch to a no-op host | 1,000,000 | 7.0 | 7.2 |
+| Drawn LFO, shape 11, 64 steps | 40,000 | 685.3 | 432.1 |
+
+Validation runs per buffer, frame request or preview evaluation. The LFO
+now checks the steps without allocating a mapped array. No SDK validator
+was added to the audio worklet. Dispatch timings exclude drawing and DSP.
+
+## Next wave
+
+Estimated faults found per hour, prioritizing persisted state, shared
+boundaries and inexpensive reproductions. Refresh folder totals with
+`node tools/typecheck.mjs --summary`.
+
+1. `ui/os/doc` and `ui/os/core` first. Test schema defaults, undo,
+   splice paths and SPL parsing together.
+2. `ui/os/app` command handlers. Derive arguments from command schemas.
+3. Transport, worklet, workers and `ui/os/host`. Check message order,
+   missing replies, frame counts and teardown.
+4. `ui/os/export`, then `ui/lib`. Round-trip files and installed SDK calls.
+5. `ui/room` and top-level DAW, rack, tape and drone views. Model mount,
+   selection and disposal states.
+6. `ui/kit`, `ui/os/music`, `ui/os/video`, `ui/library-kinds`,
+   `ui/synthbook` and `ui/tutorials`. Check controls and page globals.
+7. `ui/table/things`. Correct shared part definitions before individual
+   drawings. Repeated diagnostics inflate the count here.
+8. Remaining tools and tests. Tighten fixtures alongside each earlier wave.
+
+The following targets group property diagnostics from the strict UI build
+by receiver shape, excluding generic DOM, empty and `never` receivers.
+Names describe proposed types unless already declared. Counts estimate
+reach and may include real missing properties that require code changes.
+
+| Type target | First location to inspect | Diagnostics |
+| --- | --- | ---: |
+| Table part transform | `things/accordion/look.js`, tip, roll, size | 705 |
+| Drone voice registry | `drone-voices.js`, modules and inserts | 266 |
+| Tape room state | `tape-room.js`, table, path and clock | 215 |
+| Table contact | `table/things`, channel, note, loss and slot | 212 |
+| Rack studio state | `rack-studio.js`, tab and rack | 167 |
+| S88DroneVoicesApi | `drone-lab.js` consumers | 147 |
+| Drone machine state | `drone-machine.js`, API, box and canvas | 136 |
+| Drone scope wheel | `drone-machine.js`, wave and angle | 93 |
+| Drone lab controller | `drone-lab.js`, run, busy and page | 91 |
+| Table piece union | `things/floor-tom/look.js`, axis and motion | 70 |

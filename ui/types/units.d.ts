@@ -1,10 +1,9 @@
 // Shared branded numeric unit types for Stellate 88 (docs/TYPES.md).
 // Not loaded by the page; used by JSDoc and .d.ts declarations to prevent unit mix-ups.
 
-declare const S88UnitBrand: unique symbol;
-
-/** Brand a primitive so distinct musical and DSP units cannot be mixed silently. */
-type UnitBrand<T, Name extends string> = T & { readonly [S88UnitBrand]: Name };
+// Share the symbol with SDK consumers so units survive the page boundary.
+type UnitBrand<T, Name extends string> =
+  import('../../kits/shared/units.js').UnitBrand<T, Name>;
 
 /** Zero-based track index in a song. */
 type TrackIndex = UnitBrand<number, 'TrackIndex'>;

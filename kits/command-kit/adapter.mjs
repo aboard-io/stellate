@@ -1,10 +1,11 @@
 // Stellate 88 CommandKit — Adapter bridging an explicit S88C instance into command-graph HelpSource.
 // Never reads window.S88 or globalThis.S88C; callers pass the S88C instance explicitly.
-import { KitTypeError } from '../shared/errors.mjs';
-import { assertRecord } from '../shared/validate.mjs';
+import { KitError, KitTypeError } from '../shared/errors.mjs';
+import { assertAcyclic, assertDenseArray, assertRecord, isRecord } from '../shared/validate.mjs';
 
 /**
  * @typedef {import('../../ui/lib/command-graph/index.js').Asked} Asked
+ * @typedef {import('../../ui/lib/command-graph/index.js').Json} Json
  * @typedef {import('../../ui/lib/command-graph/index.js').Call} Call
  * @typedef {import('../../ui/lib/command-graph/index.js').Entry} Entry
  * @typedef {import('../../ui/lib/command-graph/index.js').Schema} Schema
@@ -23,25 +24,59 @@ const schemaTypes = new Map([
 ]);
 
 /**
+ * @param {unknown} value
+ * @param {string} path
+ * @returns {Json}
+ */
+function jsonValue(value, path) {
+  assertAcyclic(value, path);
+
+  /** @param {unknown} v @param {string} at @returns {Json} */
+  function read(v, at) {
+    if (v === null || typeof v === 'boolean' || typeof v === 'string') return v;
+    if (typeof v === 'number' && Number.isFinite(v)) return v;
+    if (Array.isArray(v)) {
+      return assertDenseArray(v, at, 'Arguments').map((item, i) => read(item, at + '[' + i + ']'));
+    }
+    if (isRecord(v) && [null, Object.prototype].includes(Object.getPrototypeOf(v))) {
+      const record = assertRecord(v, at, 'Arguments');
+      return Object.fromEntries(Object.entries(record).map(([k, item]) =>
+        [k, read(item, at + '.' + k)]));
+    }
+    throw new KitTypeError('INVALID_TYPE', at, 'Expected a JSON value.');
+  }
+  return read(value, path);
+}
+
+/** @param {unknown} item @param {string} path @returns {Call} */
+function readCall(item, path) {
+  if (typeof item === 'string' && item.trim()) return [item, {}];
+  if (Array.isArray(item) && typeof item[0] === 'string' && item[0].trim()) {
+    if (item.length === 1) return [item[0]];
+    if (item.length === 2) return [item[0], jsonValue(item[1], path + '[1]')];
+  }
+  throw new KitTypeError('INVALID_TYPE', path, 'Expected a command name or [name, args].');
+}
+
+/**
  * @param {S88ArgDescriptor} arg
  * @returns {Schema}
  */
 function describeArgument(arg) {
-  /** @type {Record<string, unknown>} */
+  /** @type {Schema} */
   const property = { description: arg.tip || '' };
   const mapped = arg.type ? schemaTypes.get(arg.type) : undefined;
-  if (mapped) property['type'] = mapped;
-  if (arg.min != null) property['minimum'] = arg.min;
-  if (arg.max != null) property['maximum'] = arg.max;
-  if (Array.isArray(arg.choices) && arg.choices.length) {
-    property['enum'] = arg.choices.map(choice => {
-      if (choice && typeof choice === 'object' && 'value' in choice) {
-        return /** @type {{ value: unknown }} */ (choice).value;
-      }
-      return choice;
+  if (mapped) property.type = mapped;
+  if (arg.min != null) property.minimum = arg.min;
+  if (arg.max != null) property.maximum = arg.max;
+  if (arg.choices?.length) {
+    const path = 'args.' + arg.name + '.choices';
+    property.enum = assertDenseArray(arg.choices, path, 'Choices').map((choice, i) => {
+      const value = isRecord(choice) && 'value' in choice ? choice['value'] : choice;
+      return jsonValue(value, path + '[' + i + ']');
     });
   }
-  return /** @type {Schema} */ (property);
+  return property;
 }
 
 /**
@@ -52,16 +87,18 @@ function describeArgument(arg) {
  */
 function prerequisites(registry, raw, info) {
   const list = registry.needsOf?.(raw.id) ?? info.needs;
-  if (Array.isArray(list) && list.length) {
-    return () => list.map(item => /** @type {Call} */ (/** @type {unknown} */ (Array.isArray(item) ? item : [String(item), {}])));
-  }
-  if (typeof raw.needs !== 'function') return undefined;
-  const needsFn = /** @type {(ctx: unknown) => unknown} */ (/** @type {unknown} */ (raw.needs));
+  const path = raw.id + '.needs';
+  /** @param {unknown} items */
+  const calls = items => assertDenseArray(items, path, 'Prerequisites')
+    .map((item, i) => readCall(item, path + '[' + i + ']'));
+  if (list != null && (!Array.isArray(list) || list.length)) return () => calls(list);
+  const needs = raw.needs;
+  if (typeof needs !== 'function') return undefined;
   return () => {
-    const step = needsFn(registry.ctx?.() ?? {});
-    if (!Array.isArray(step) || !step.length) return [];
-    const list = Array.isArray(step[0]) ? step : [step];
-    return list.map(item => /** @type {Call} */ (/** @type {unknown} */ (item)));
+    const step = needs(registry.ctx?.() ?? {});
+    if (step == null) return [];
+    if (Array.isArray(step) && (!step.length || Array.isArray(step[0]))) return calls(step);
+    return [readCall(step, path)];
   };
 }
 
@@ -125,7 +162,12 @@ export function createS88CommandAdapter(S88C, opts = {}) {
 
   /** @type {Map<string, Entry>} */
   const commands = new Map();
+  let closed = false;
+  function ensureOpen() {
+    if (closed) throw new KitError('DISPOSED', 'adapter', 'Command adapter has been closed.');
+  }
   function refresh() {
+    ensureOpen();
     /** @type {Entry[]} */
     const entries = [];
     for (const raw of S88C.all()) {
@@ -142,7 +184,7 @@ export function createS88CommandAdapter(S88C, opts = {}) {
    * S88C calls watchers with (id, args). An external command-graph source
    * supplies an Asked record. S88C signals dispatch, before any state change.
    * @param {string | Asked} event
-   * @param {Readonly<Record<string, unknown>>} [args]
+   * @param {import('./adapter.d.ts').S88CommandArgs} [args]
    */
   function watcher(event, args) {
     /** @type {Asked} */
@@ -152,7 +194,7 @@ export function createS88CommandAdapter(S88C, opts = {}) {
     for (const fn of listeners) fn(asked);
   }
   const watchers = Array.isArray(S88C.watchers) ? S88C.watchers : null;
-  if (!onHeard) watchers?.push(/** @type {(id: string, args?: Readonly<Record<string, unknown>>) => void} */ (watcher));
+  if (!onHeard) watchers?.push(watcher);
   /** @type {Set<() => void>} */
   const external = new Set();
 
@@ -160,6 +202,7 @@ export function createS88CommandAdapter(S88C, opts = {}) {
     registry: { commands },
     refresh,
     can(id, args = {}) {
+      ensureOpen();
       if (!commands.has(id)) return `No command "${id}"`;
       if (typeof S88C.can === 'function' && S88C.can(id, args)) return true;
       if (typeof S88C.whyNot === 'function') {
@@ -169,14 +212,20 @@ export function createS88CommandAdapter(S88C, opts = {}) {
       return `Cannot run "${id}" right now`;
     },
     context() {
+      ensureOpen();
       return typeof S88C.ctx === 'function' ? S88C.ctx() : {};
     },
     heard(fn) {
+      ensureOpen();
       if (typeof fn !== 'function') {
         throw new KitTypeError('INVALID_TYPE', 'fn', 'Listener must be a function.');
       }
       if (typeof onHeard === 'function') {
-        const unsubscribe = /** @type {() => void} */ (onHeard(fn));
+        const unsubscribe = onHeard(fn);
+        if (typeof unsubscribe !== 'function') {
+          throw new KitTypeError('INVALID_TYPE', 'opts.onHeard',
+            'Listener registration must return an unsubscribe function.');
+        }
         const stop = () => { if (external.delete(stop)) unsubscribe(); };
         external.add(stop);
         return stop;
@@ -185,9 +234,11 @@ export function createS88CommandAdapter(S88C, opts = {}) {
       return () => { listeners.delete(fn); };
     },
     close() {
+      if (closed) return;
+      closed = true;
       listeners.clear();
       for (const stop of external) stop();
-      const i = watchers?.indexOf(/** @type {(id: string, args?: Readonly<Record<string, unknown>>) => void} */ (watcher)) ?? -1;
+      const i = watchers?.indexOf(watcher) ?? -1;
       if (i >= 0 && watchers) watchers.splice(i, 1);
     },
   };

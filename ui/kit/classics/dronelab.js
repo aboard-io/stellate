@@ -62,9 +62,9 @@ function live(box, track, face, hand) {
   see.pause = () => rack.stop(); return see;
 }
 /** what the machine has no place for, first: what the LFOs move, and what each feedback is and where it runs. And every other setting of the lab's
- * @param {HTMLElement} el @param {number} track @param {ClassicFace} face @param {ClassicHand} [hand] */
+ * @param {HTMLElement} el @param {number} track @param {ClassicFace} face @param {ClassicHand} hand */
 function more(el, track, face, hand) {
-  if (!hand) return { see() {}, stop() {} };
+  if (!hand) throw new Error('Drone Lab needs a rack hand');
   /** @template T @param {number} n @param {(i: number) => T} f */
   const range = (n, f) => Array.from({ length: n }, (_, i) => f(i + 1));
   /** @param {string} t */

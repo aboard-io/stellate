@@ -2,8 +2,8 @@
 // Instantiable audio engine wrapper over the unified AudioHost contract.
 // Zero window.S88 singleton requirement.
 import { analyzeBuffer, createNodeHeadlessHost, createBrowserHost, createMockHost } from './hosts.mjs';
-import { KitError, KitTypeError } from '../shared/errors.mjs';
-import { assertFiniteNumber, assertNonEmptyString, assertRecord, deepFreeze } from '../shared/validate.mjs';
+import { hostCall, KitError, KitTypeError } from '../shared/errors.mjs';
+import { assertAcyclic, assertSafeInteger, assertNonEmptyString, assertRecord, deepFreeze } from '../shared/validate.mjs';
 
 export { analyzeBuffer, createNodeHeadlessHost, createBrowserHost, createMockHost };
 
@@ -45,41 +45,48 @@ export function createAudioEngine(host) {
     call: async (cmd, ...args) => {
       ensureOpen();
       assertNonEmptyString(cmd, 'cmd', 'Audio command');
-      return host.call(cmd, ...args);
+      return hostCall('host.call', () => host.call(cmd, ...args));
     },
     start: async () => {
       ensureOpen();
-      return host.start();
+      return hostCall('host.start', () => host.start());
     },
     stop: async () => {
       ensureOpen();
-      return host.stop();
+      return hostCall('host.stop', () => host.stop());
     },
     setSong: async song => {
       ensureOpen();
-      if (typeof song === 'string') return host.call('setSong', song);
+      if (typeof song === 'string') return hostCall('host.call', () => host.call('setSong', song));
       assertRecord(song, 'song', 'Song');
-      return host.call('setSong', JSON.stringify(song));
+      assertAcyclic(song, 'song');
+      let json;
+      try {
+        json = JSON.stringify(song);
+      } catch (cause) {
+        throw new KitTypeError('INVALID_FORMAT', 'song', 'Song must be JSON.', { cause });
+      }
+      return hostCall('host.setSong', () => host.call('setSong', json));
     },
     noteOn: async (track, note, vel = 100) => {
       ensureOpen();
-      const t = assertFiniteNumber(track, 'track', 'Track index') | 0;
-      const n = assertFiniteNumber(note, 'note', 'MIDI note') | 0;
-      const v = assertFiniteNumber(vel, 'vel', 'Velocity') | 0;
-      return host.call('noteOn', t, n, v);
+      const t = assertSafeInteger(track, 0, 0x7fffffff, 'track', 'Track index');
+      const n = assertSafeInteger(note, 0, 127, 'note', 'MIDI note');
+      const v = assertSafeInteger(vel, 0, 127, 'vel', 'Velocity');
+      return hostCall('host.call', () => host.call('noteOn', t, n, v));
     },
     noteOff: async (track, note) => {
       ensureOpen();
-      const t = assertFiniteNumber(track, 'track', 'Track index') | 0;
-      const n = assertFiniteNumber(note, 'note', 'MIDI note') | 0;
-      return host.call('noteOff', t, n);
+      const t = assertSafeInteger(track, 0, 0x7fffffff, 'track', 'Track index');
+      const n = assertSafeInteger(note, 0, 127, 'note', 'MIDI note');
+      return hostCall('host.call', () => host.call('noteOff', t, n));
     },
     sendMidi: (status, d1 = 0, d2 = 0, offset = 0) => {
       ensureOpen();
-      const s = assertFiniteNumber(status, 'status', 'MIDI status');
-      const a = assertFiniteNumber(d1, 'd1', 'MIDI data1');
-      const b = assertFiniteNumber(d2, 'd2', 'MIDI data2');
-      const o = assertFiniteNumber(offset, 'offset', 'MIDI frame offset');
+      const s = assertSafeInteger(status, 128, 255, 'status', 'MIDI status');
+      const a = assertSafeInteger(d1, 0, 127, 'd1', 'MIDI data1');
+      const b = assertSafeInteger(d2, 0, 127, 'd2', 'MIDI data2');
+      const o = assertSafeInteger(offset, 0, 0x7fffffff, 'offset', 'MIDI frame offset');
       host.sendMidi(s, a, b, o);
     },
     renderBlocks: (count, frames) => {

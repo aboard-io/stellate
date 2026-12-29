@@ -1,6 +1,7 @@
 // The bass, the chords, the drummer and the flow (ui/generators): every style well formed, many results from one
 // description, the same from the same seed, and in a song what each promises. The melody engine has its own test.
 import assert from 'node:assert/strict'; import { createRequire } from 'node:module';
+import { createHash } from 'node:crypto';
 import { band } from '../tools/genre_songs.mjs';
 const require = createRequire(import.meta.url), B = band(), genres = require('../ui/genres.json').genres, ok = s => console.log('ok   ' + s), seeds = Array.from({ length: 24 }, (_, i) => i + 1);
 const M = Object.fromEntries(['bassline', 'comping', 'beat', 'flow'].map(k => [k, require('../ui/generators/' + k + '.js')]));
@@ -18,7 +19,23 @@ const notes = r => r.flat(); up(M.beat, 'ghosts', r => r.reduce((a, b) => a + b.
 ok('the parameters do what they say, and a kick on every beat stays');
 
 let on = 0, all = 0; const part = (x, m) => x.tracks[x.band.members[m]], kinds = [0, 0, 0], many = [];
-for (const g of genres) { const sets = [new Set(), new Set(), new Set()]; for (const seed of [1, 2, 3, 4, 5, 6]) { const x = B.build(null, { genre: g.name, seed }); for (const m of [0, 1, 2]) { const t = part(x, m); if (t) sets[m].add(JSON.stringify(t.patterns.map(p => p.notes.map(n => m ? n.s : [n.s, n.n])))); } } many.push(sets.map(s => s.size)); }
+for (const g of genres) {
+  const sets = [new Set(), new Set(), new Set()];
+  for (const seed of [1, 2, 3, 4, 5, 6]) {
+    const x = B.build(null, { genre: g.name, seed });
+    if (g.name === 'HOUSE' && seed === 1) {
+      // Serialized song from trunk 1d7d4716e, before the typing changes.
+      assert.equal(createHash('sha256').update(JSON.stringify(x)).digest('hex'),
+        'c510e5969dbae961497409466420bf4a1832633d90fa597eff7bb26e4477444c');
+    }
+    for (const m of [0, 1, 2]) {
+      const t = part(x, m);
+      if (t) sets[m].add(JSON.stringify(t.patterns.map(p =>
+        p.notes.map(n => m ? n.s : [n.s, n.n]))));
+    }
+  }
+  many.push(sets.map(s => s.size));
+}
 for (const m of [0, 1, 2]) { kinds[m] = many.map(x => x[m]).sort((a, b) => a - b)[many.length >> 1]; assert.ok(kinds[m] >= 5, 'part ' + m + ': ' + kinds[m] + ' of 6'); }
 ok('half the genres and more give ' + kinds.join(', ') + ' different drum, bass and chord parts from six seeds');
 { const a = B.build(null, { genre: 'FUNK', seed: 4 }), b = B.build(null, { genre: 'FUNK', seed: 4, themes: [null, '1---5---1---5---', null, null] }); assert.notDeepEqual(part(a, 1).patterns, part(b, 1).patterns); assert.deepEqual(part(a, 0).patterns, part(b, 0).patterns); }

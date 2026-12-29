@@ -2,10 +2,12 @@
 
 /** Processor descriptor inspected by FxMeasure and FxPictures. */
 export interface EffectUnitDescriptor {
-  readonly type?: string;
+  readonly type: string;
   readonly kind?: string;
   readonly id?: string;
-  readonly p?: Readonly<Record<string, unknown>>;
+  readonly p: readonly number[];
+  readonly bpm?: number;
+  readonly mode?: number;
 }
 
 /** Measured DSP response data passed to FxPictures.draw. */
@@ -21,10 +23,10 @@ export interface EffectMeasurement {
 
 /** Options for rendering an interactive effect plot element. */
 export interface EffectPictureViewOptions {
-  readonly unit?: EffectUnitDescriptor;
-  readonly data?: EffectMeasurement;
-  readonly width?: number;
-  readonly height?: number;
+  readonly id: string;
+  song(): { bpm: number; key?: number; scale?: string };
+  get(): EffectUnitDescriptor | null;
+  put(index: number, value: number, merge: string, label: string): void;
   readonly color?: string;
 }
 
@@ -60,11 +62,11 @@ export interface SketchPageSpec {
 export declare const FxMeasure: {
   measure(
     engine: { call(cmd: string, ...args: readonly unknown[]): unknown; process(n: number): readonly [Float32Array, Float32Array] },
-    job: { readonly unit: EffectUnitDescriptor; readonly kind?: string; readonly sr?: number }
+    job: EffectUnitDescriptor
   ): EffectMeasurement;
-  kindOf(unit: EffectUnitDescriptor | string | null | undefined): string;
-  round(v: number): number;
-  readonly KINDS: Readonly<Record<string, string>>;
+  kindOf(unit: EffectUnitDescriptor): string;
+  round(unit: EffectUnitDescriptor): number;
+  readonly KINDS: readonly string[];
   readonly ECHO_BEATS: readonly number[];
   readonly RATE_BEATS: readonly number[];
 };
@@ -74,8 +76,7 @@ export declare const FxPictures: {
   view(opts: EffectPictureViewOptions): HTMLElement;
   draw(data: EffectMeasurement, width: number, height: number, opts?: { readonly color?: string }): EffectPictureResult;
   ready(): Promise<void>;
-  kindOf(unit: EffectUnitDescriptor | string | null | undefined): string;
-  readonly snapped: Readonly<Record<string, number>>;
+  kindOf(unit: EffectUnitDescriptor): string;
 };
 
 /** Draw hand-lettered controls, paths, panels and diagrams as SVG. Reuse a seed to keep the same strokes across redraws. */
@@ -98,7 +99,7 @@ export declare const Sketch: {
 /** Draw data from `FxMeasure.measure` at a width and height in pixels. The result includes markup and coordinates for overlays. */
 export declare function drawEffectPicture(data: EffectMeasurement, width: number, height: number, opts?: { readonly color?: string }): EffectPictureResult;
 /** Choose the plot for a processor from its type and settings. An unrecognized processor falls back to the hits display. */
-export declare function effectKindOf(unit: EffectUnitDescriptor | string | null | undefined): string;
+export declare function effectKindOf(unit: EffectUnitDescriptor): string;
 /** Render a complete sketch page as an SVG string. Supply the current control state to redraw the same layout with new values. */
 export declare function compileSketchPage(spec: SketchPageSpec, state?: Readonly<Record<string, unknown>>): string;
 /** Draw a label at the supplied coordinates as SVG paths, so the lettering stays consistent without an installed font. */

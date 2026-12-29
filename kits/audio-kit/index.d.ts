@@ -1,3 +1,5 @@
+import type { Input, MidiNoteNumber, TrackIndex, SampleFrame } from '../shared/units.js';
+
 export * from './hosts.js';
 import type { AudioHost, AudioHostKind, RenderedAudio } from './hosts.js';
 
@@ -20,10 +22,10 @@ export interface AudioEngine {
   start(): Promise<void>;
   stop(): Promise<void>;
   setSong(song: SongDocumentInput): Promise<unknown>;
-  noteOn(track: number, note: number, vel?: number): Promise<unknown>;
-  noteOff(track: number, note: number): Promise<unknown>;
-  sendMidi(status: number, d1?: number, d2?: number, offset?: number): void;
-  renderBlocks(count: number, frames?: number): RenderedAudio;
+  noteOn(track: Input<TrackIndex>, note: Input<MidiNoteNumber>, vel?: number): Promise<unknown>;
+  noteOff(track: Input<TrackIndex>, note: Input<MidiNoteNumber>): Promise<unknown>;
+  sendMidi(status: number, d1?: number, d2?: number, offset?: Input<SampleFrame>): void;
+  renderBlocks(count: number, frames?: Input<SampleFrame>): RenderedAudio;
   subscribeStatus(fn: (status: unknown) => void): () => void;
   subscribeTaps(fn: (bytes: Uint8Array, len: number) => void): () => void;
   dispose(): void;

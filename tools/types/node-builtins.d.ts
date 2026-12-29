@@ -66,6 +66,7 @@ declare module 'node:fs' {
     isFile(): boolean;
   }
   export type PathLike = string | URL;
+  export function realpathSync(p: PathLike): string;
   export function existsSync(p: PathLike): boolean;
   export function statSync(p: PathLike): Stats;
   export function readFileSync(p: PathLike, encoding: 'utf8' | 'utf-8'): string;
@@ -80,6 +81,7 @@ declare module 'node:fs' {
   export function readdirSync(p: PathLike, opts?: { withFileTypes?: false; recursive?: boolean }): string[];
   export function createReadStream(p: PathLike): NodeJS.ReadableStream;
   const fsDefault: {
+    realpathSync: typeof realpathSync;
     existsSync: typeof existsSync;
     statSync: typeof statSync;
     readFileSync: typeof readFileSync;
@@ -154,6 +156,7 @@ declare module 'node:module' {
 
 declare module 'node:child_process' {
   export interface SpawnSyncOptions {
+    timeout?: number;
     cwd?: string;
     encoding?: 'utf8' | 'utf-8';
     maxBuffer?: number;
@@ -225,6 +228,8 @@ declare module 'node:http' {
     listen(port?: number, host?: string, cb?: () => void): this;
     address(): { port: number; address: string; family: string } | string | null;
     close(cb?: () => void): this;
+    closeAllConnections(): void;
+    once(event: 'error', listener: (error: Error) => void): this;
   }
   export function createServer(handler?: (req: IncomingMessage, res: ServerResponse) => void): Server;
 }
@@ -267,6 +272,7 @@ declare module 'node:assert/strict' {
   export function rejects(fn: Promise<unknown> | (() => Promise<unknown>), error?: ErrorMatcher, message?: string): Promise<void>;
   export function fail(message?: string | Error): never;
   const assertDefault: {
+    (value: unknown, message?: string | Error): asserts value;
     ok: typeof ok;
     equal: typeof equal;
     notEqual: typeof notEqual;
@@ -280,5 +286,8 @@ declare module 'node:assert/strict' {
 }
 
 declare module 'node:test' {
-  export default function test(name: string, fn: () => void | Promise<void>): void;
+  export interface TestContext {
+    after(fn: () => void | Promise<unknown>): void;
+  }
+  export default function test(name: string, fn: (t: TestContext) => void | Promise<void>): void;
 }

@@ -3,10 +3,10 @@
 /** A chord specification or symbol understood by Chords. */
 export interface ChordSpec {
   readonly deg?: string;
-  readonly root?: number | string;
-  readonly qual?: string;
+  readonly root?: string;
+  readonly q?: string;
   readonly inv?: number;
-  readonly bass?: number | string;
+  readonly bass?: string;
   readonly bars?: number;
   readonly steps?: number;
 }
@@ -14,7 +14,7 @@ export interface ChordSpec {
 /** Song key/scale context passed to theory helpers. */
 export interface SongHarmonyContext {
   readonly key?: number;
-  readonly scale?: string | readonly number[];
+  readonly scale?: string;
   readonly chords?: readonly ChordSpec[];
 }
 
@@ -22,7 +22,8 @@ export interface SongHarmonyContext {
 export interface ChordLibraryEntry {
   readonly id?: string;
   readonly name: string;
-  readonly chords: readonly (string | ChordSpec)[];
+  readonly text: string;
+  readonly bars: number;
   readonly about?: string;
 }
 
@@ -36,44 +37,57 @@ export interface PatternNote {
 
 /** A rule violation or diagnostic mark from Counterpoint, Harmony, Bass, or Drums. */
 export interface TheoryMark {
-  readonly step?: number;
-  readonly bar?: number;
-  readonly voice?: number | string;
+  readonly at: number;
+  readonly unit: number;
+  readonly voice: string;
   readonly rule: string;
-  readonly severity?: 'error' | 'warn' | 'info' | string;
-  readonly message?: string;
+  readonly text: string;
 }
 
-/** A candidate repair returned by Counterpoint.mends. */
+export interface CheckResult {
+  readonly ok: boolean;
+  readonly marks: readonly TheoryMark[];
+}
+
+interface Rules {
+  readonly RULES: Readonly<Record<string, string>>;
+  readonly RULESETS: Readonly<Record<string, {
+    readonly rules: readonly string[];
+    readonly about: string;
+  }>>;
+}
+
+type Line = readonly PatternNote[];
+export type FourVoices = readonly [Line, Line, Line, Line];
+
+export interface CounterpointInput {
+  readonly cf: Line;
+  readonly cp: Line;
+  readonly species?: number | string;
+  readonly key?: number;
+  readonly scale?: string;
+}
+
 export interface CounterpointMend {
-  readonly step: number;
+  readonly s: number;
   readonly from: number;
   readonly to: number;
-  readonly clears: number;
-  readonly label?: string;
+  readonly text: string;
 }
 
-/** Four-part voice lines in bass, tenor, alto, soprano order. */
-export interface FourVoices {
-  readonly bass?: readonly PatternNote[];
-  readonly tenor?: readonly PatternNote[];
-  readonly alto?: readonly PatternNote[];
-  readonly soprano?: readonly PatternNote[];
-}
-
-/** Identified chord name and intervals from Harmony.identify. */
 export interface IdentifiedChord {
   readonly root: number;
-  readonly quality: string;
+  readonly q: string;
   readonly name: string;
-  readonly intervals: readonly number[];
+  readonly inv: number;
 }
 
 /** Parsed phrase output from Phrase.read. */
 export interface ReadPhraseResult {
   readonly notes: PatternNote[];
   readonly steps?: number;
-  readonly errors?: readonly string[];
+  readonly ok: boolean;
+  readonly error?: string;
 }
 
 /** Engraved ABC score SVG result. */
@@ -96,75 +110,75 @@ export declare const Chords: {
   readonly LIBRARY: readonly ChordLibraryEntry[];
   intervals(quality: string): number[];
   qualityName(quality: string): string;
-  fifths(signature: number): { readonly key: number; readonly sharps: number; readonly flats: number; readonly name: string };
-  rootPc(chord: string | ChordSpec, song?: SongHarmonyContext): number;
-  diatonic(deg: string, song?: SongHarmonyContext): string;
-  spellChord(chord: string | ChordSpec, song?: SongHarmonyContext, near?: readonly number[]): number[];
-  suggest(chord: string | ChordSpec, song?: SongHarmonyContext, genre?: string): ChordSpec[];
+  fifths(song: SongHarmonyContext): { readonly home: string; readonly exact: boolean };
+  rootPc(chord: ChordSpec, song: SongHarmonyContext): number;
+  diatonic(deg: string, song: SongHarmonyContext): string;
+  spell(chord: ChordSpec, song: SongHarmonyContext, near?: number): number[];
+  suggest(chord: ChordSpec, song: SongHarmonyContext, genre?: string): ChordSpec[];
 };
 
 /** Read a compact pattern into notes or write notes back as text. Use `name` to spell a MIDI pitch in a key. Names here use lowercase letters. */
 export declare const Phrase: {
   readonly BAR: number;
   readonly SCALES: Readonly<Record<string, readonly number[]>>;
-  read(text: string, opts?: { readonly key?: number; readonly scale?: string | readonly number[]; readonly steps?: number }): ReadPhraseResult;
-  write(notes: readonly PatternNote[], opts?: { readonly key?: number; readonly scale?: string | readonly number[]; readonly steps?: number }): string;
+  read(text: string, opts?: { readonly key?: number; readonly scale?: string; readonly steps?: number }): ReadPhraseResult;
+  write(notes: readonly PatternNote[], opts?: { readonly key?: number; readonly scale?: string; readonly steps?: number }): string;
   name(midi: number, key?: number, scale?: string | readonly number[]): string;
   pitch(name: string): number | null;
   scaleOf(key: number, scale?: string | readonly number[]): number[];
 };
 
-/** Check a second line against a given melody. Each mark identifies the step and voice where a rule was broken. Use `mends` to find possible edits. */
-export declare const Counterpoint: {
-  readonly SPECIES: Readonly<Record<string, string | number>>;
-  readonly RULES: readonly { readonly id: string; readonly name?: string; readonly about?: string }[];
-  readonly RULESETS: Readonly<Record<string, readonly string[]>>;
-  check(
-    cantus: readonly PatternNote[],
-    line: readonly PatternNote[],
-    opts?: { readonly species?: number; readonly ruleset?: string; readonly key?: number; readonly scale?: string | readonly number[] }
-  ): readonly TheoryMark[];
-  verticals(cantus: readonly PatternNote[], line: readonly PatternNote[]): readonly { readonly step: number; readonly cantus: number; readonly line: number; readonly interval: number }[];
-  mends(
-    cantus: readonly PatternNote[],
-    line: readonly PatternNote[],
-    opts?: { readonly species?: number; readonly ruleset?: string; readonly key?: number; readonly scale?: string | readonly number[] }
-  ): readonly CounterpointMend[];
+/** Compare cp against the given melody cf. Each mend corresponds to a mark. */
+export declare const Counterpoint: Rules & {
+  readonly SPECIES: readonly string[];
+  check(input: CounterpointInput): CheckResult;
+  verticals(cf: Line, cp: Line): readonly {
+    readonly at: number;
+    readonly iv: number;
+    readonly kind: string;
+  }[];
+  mends(input: CounterpointInput): readonly (CounterpointMend | null)[];
 };
 
-/** Identify chords and check four voices for range, spacing, crossings and parallel motion. Supply the voices in bass, tenor, alto and soprano order. */
-export declare const Harmony: {
+/** Supply voices in bass, tenor, alto and soprano order. */
+export declare const Harmony: Rules & {
   readonly VOICES: readonly string[];
-  readonly RANGE: Readonly<Record<string, readonly [number, number]>>;
-  readonly RULES: readonly { readonly id: string; readonly name?: string; readonly about?: string }[];
-  readonly RULESETS: Readonly<Record<string, readonly string[]>>;
-  identify(notes: readonly number[]): IdentifiedChord | null;
-  split(notes: readonly PatternNote[]): FourVoices;
-  check(
-    voices: FourVoices | readonly (readonly PatternNote[])[],
-    opts?: { readonly ruleset?: string; readonly key?: number; readonly scale?: string | readonly number[] }
-  ): readonly TheoryMark[];
+  readonly RANGE: readonly (readonly number[])[];
+  identify(notes: readonly number[], key?: number, scale?: string): IdentifiedChord | null;
+  split(notes: Line, count: number): PatternNote[][];
+  check(input: {
+    readonly voices: readonly Line[];
+    readonly rules?: string;
+    readonly key?: number;
+    readonly scale?: string;
+  }): CheckResult;
 };
 
-/** Check a bass line against chord changes. Marks flag missing roots, weak notes on strong beats and leaps outside the chosen style. */
-export declare const Bass: {
-  readonly RULES?: readonly { readonly id: string; readonly name?: string }[];
-  readonly RULESETS?: Readonly<Record<string, readonly string[]>>;
-  check(
-    notes: readonly PatternNote[],
-    chords: readonly (string | ChordSpec)[],
-    opts?: { readonly ruleset?: string; readonly key?: number; readonly scale?: string | readonly number[] }
-  ): readonly TheoryMark[];
+export interface BassChord {
+  readonly s: number;
+  readonly l: number;
+  readonly root: number;
+  readonly tones: readonly number[];
+  readonly name: string;
+}
+
+export declare const Bass: Rules & {
+  check(input: {
+    readonly bass: Line;
+    readonly chords: readonly BassChord[];
+    readonly rules?: string;
+    readonly key?: number;
+    readonly scale?: string;
+  }): CheckResult;
 };
 
-/** Compare a pattern of drum hits with a groove. Marks identify the pad and step to revisit, including timing, accents and fills. */
-export declare const Drums: {
-  readonly RULES?: readonly { readonly id: string; readonly name?: string }[];
-  readonly RULESETS?: Readonly<Record<string, readonly string[]>>;
-  check(
-    hits: readonly PatternNote[],
-    opts?: { readonly ruleset?: string; readonly steps?: number; readonly feel?: string }
-  ): readonly TheoryMark[];
+export declare const Drums: Rules & {
+  check(input: {
+    readonly hits: readonly { s: number; n: number; v?: number }[];
+    readonly rules?: string;
+    readonly len?: number;
+    readonly swing?: number;
+  }): CheckResult;
 };
 
 /** Generate evenly distributed pulses with `euclid`, or rank steps by their rhythmic weight. Pulse positions start at zero. A positive rotation turns the pattern left. */
@@ -179,16 +193,16 @@ export declare const Rhythm: {
 /** Convert between Stellate patterns and ABC notation. Use `engrave` to draw an SVG score and locate notes for pointer interaction. */
 export declare const Abc: {
   patternToAbc(
-    pattern: { readonly notes?: readonly PatternNote[]; readonly steps?: number; readonly name?: string },
+    pattern: { readonly notes?: readonly PatternNote[]; readonly len?: number; readonly name?: string },
     opts?: { readonly title?: string; readonly key?: string; readonly meter?: string; readonly bpm?: number }
   ): string;
-  abcToPattern(abc: string, opts?: { readonly stepsPerBar?: number }): { readonly notes: PatternNote[]; readonly steps: number };
+  abcToPattern(abc: string): { readonly notes: PatternNote[]; readonly len: number };
   engrave(abc: string, opts?: { readonly width?: number; readonly scale?: number }): EngravedScore;
 };
 
 /** One cellular automaton rule descriptor. */
 export interface AutomataRule {
-  readonly id: string;
+  readonly rule: string;
   readonly name: string;
   readonly family?: string;
 }
@@ -196,7 +210,7 @@ export interface AutomataRule {
 /** Generate a repeatable sequence of cell grids from a rule and seed. Read a generation with `frame` and convert a grid to pattern notes with `notes`. */
 export declare const Automata: {
   readonly RULES: readonly AutomataRule[];
-  readonly FAMILIES: readonly string[];
+  readonly FAMILIES: readonly (readonly string[])[];
   begin(opts: {
     readonly rule: string;
     readonly rows: number;
@@ -206,15 +220,17 @@ export declare const Automata: {
     readonly wrap?: boolean;
     readonly end?: string;
   }): {
-    readonly rule: AutomataRule;
+    readonly rule: { readonly kind: string };
     readonly rows: number;
     readonly cols: number;
     frame(i: number): { readonly cells: Uint8Array; readonly loud: Uint8Array };
     length(): number;
   };
   notes(
-    grid: { readonly cells: Uint8Array; readonly loud?: Uint8Array; readonly rows?: number; readonly cols?: number },
-    opts?: { readonly scale?: readonly number[]; readonly root?: number; readonly steps?: number }
-  ): PatternNote[];
+    frame: { readonly loud: Uint8Array },
+    rows: number,
+    cols: number,
+    opts: { v: number; most?: number; fresh?: boolean; join?: boolean; flat?: boolean }
+  ): { c: number; r: number; len: number; v: number }[];
   nameOf(rule: string): string;
 };

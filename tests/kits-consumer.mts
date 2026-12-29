@@ -20,8 +20,7 @@ import {
   VideoKit,
   isKitError,
   loadManifest,
-  type Hz,
-  type Seconds,
+  hz, seconds, trackIndex, midiNote, metres, bar, step,
 } from 'stellate88/kits';
 import { transposeNotes, quantizeNotes, type MidiNote } from 'stellate88/music-kit';
 import { createAudioEngine, createMockHost } from 'stellate88/audio-kit';
@@ -34,6 +33,10 @@ const shifted = transposeNotes(notes, 1);
 const firstNote = shifted[0];
 const color: string = firstNote ? firstNote.color : '';
 const quantized: MidiNote[] = quantizeNotes(shifted, 1);
+const raised = transposeNotes([{ n: 60, s: 0, l: 4 }] as const, 1);
+// @ts-expect-error Transposition changes pitch, even on a literal input.
+const original: 60 = raised[0]?.n ?? 60;
+void original;
 const pitchLabel: string = LocaleKit.formatPitchName(60, 'solfege');
 
 const part = CommandKit.definePart({ name: 'example', state: { volume: 1 } });
@@ -88,10 +91,14 @@ const studioKindKeys: string[] = Object.keys(studioPlugin.kinds);
 const cmdVerify = VerifyKit.verifyCommandParts(lab.toCommandPart());
 
 // Branded unit check
-declare const freq: Hz;
-declare const dur: Seconds;
-function acceptHz(f: Hz): Hz { return f; }
-acceptHz(freq);
+const freq = hz(440);
+const dur = seconds(0.5);
+const note = midiNote(60);
+const track = trackIndex(0);
+RoomKit.micProximity(1, metres(0.25), freq);
+engine.noteOn(track, note);
+video.renderFrame(dur);
+ModKit.evaluateLane([], bar(1));
 
 // Typed error guard
 try {
@@ -110,10 +117,18 @@ void [color, quantized, pitchLabel, volume, mix, lfoVal, laneVal, frameEcho, she
 // =========================================================================
 
 // Branded units cannot mix
-// @ts-expect-error Seconds cannot be passed where Hz is required.
-acceptHz(dur);
-// @ts-expect-error Raw number cannot be passed where Hz is required.
-acceptHz(440);
+// @ts-expect-error Frequencies are not frame times.
+video.renderFrame(freq);
+// @ts-expect-error A note cannot select a track.
+engine.noteOn(note, track);
+// @ts-expect-error Seconds cannot be passed as Hz.
+RoomKit.micProximity(1, metres(1), dur);
+// @ts-expect-error Pattern steps are not bars.
+ModKit.evaluateLane([], step(1));
+// @ts-expect-error A frequency is not a MIDI pitch.
+MusicKit.midiToName(freq);
+// @ts-expect-error Do not silently relabel a duration.
+hz(dur);
 
 // LocaleKit
 // @ts-expect-error Invalid note naming mode must be rejected.
@@ -218,3 +233,12 @@ DocKit.createContextualHelp({});
 // VerifyKit
 // @ts-expect-error verifyAudio requires an AudioHost, not a number.
 VerifyKit.verifyAudio(42);
+
+MusicKit.Chords.spell({ deg: 'I', q: 'MAJ' }, { key: 0 });
+MusicKit.Counterpoint.check({ cf: [], cp: [] }).marks.map(mark => mark.text);
+// @ts-expect-error Counterpoint takes one named input.
+MusicKit.Counterpoint.check([], []);
+// @ts-expect-error The runtime exports spell, never spellChord.
+MusicKit.Chords.spellChord('C');
+// @ts-expect-error This property does not exist in the loaded library.
+EffectKit.FxPictures.snapped;

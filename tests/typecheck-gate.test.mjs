@@ -2,10 +2,12 @@
 // new errors, increased error/any counts, @ts-nocheck, @ts-ignore, illegal @ts-expect-error,
 // noUncheckedIndexedAccess violations, and broken .d.ts files (skipLibCheck: false).
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+import { newEscapes } from '../tools/type-policy.mjs';
 import { evaluateLedger, runTypecheck, scanSource } from '../tools/typecheck.mjs';
 
 test('scanSource detects JSDoc/TS any and directives without prose false positives', () => {
@@ -20,6 +22,20 @@ test('scanSource detects JSDoc/TS any and directives without prose false positiv
 
   const badDts = 'export declare function h(x: any, y: any[]): Record<string, any>;\n';
   assert.deepEqual(scanSource('ui/types/bad.d.ts', badDts), { any: 3, nocheck: 0, ignore: 0, expectError: 0 });
+});
+
+test('reject assertions and open bags, even inside nested types', () => {
+  for (const text of [
+    'const bad = value as unknown as Song;',
+    'function bad(value?: string) { return value!; }',
+    'type Bad = Readonly<Record<string, unknown>>;',
+    'type Nested = { id: string; more: { value: any } };',
+  ]) assert.ok(newEscapes('test.ts', '', text).length);
+  const js = 'const bad = /** @type {Song} */ (/** @type {unknown} */ (raw));';
+  assert.equal(newEscapes('test.js', '', js).length, 2);
+  assert.deepEqual(newEscapes('test.js', js, js), []);
+  assert.equal(newEscapes('test.js', '', 'const x = /** @type {const} */ ([1]);').length, 0);
+  assert.equal(scanSource('test.js', "const s = '// @ts-ignore';").ignore, 0);
 });
 
 test('evaluateLedger enforces ratchet and zero tolerance on new files and kits', () => {
@@ -48,6 +64,7 @@ test('runTypecheck fails end-to-end on planted faults in an isolated workspace',
       checkJs: true,
       noEmit: true,
       strict: true,
+      noPropertyAccessFromIndexSignature: true,
       noUncheckedIndexedAccess: true,
       exactOptionalPropertyTypes: true,
       noImplicitReturns: true,
@@ -110,6 +127,52 @@ test('runTypecheck fails end-to-end on planted faults in an isolated workspace',
     writeFile('ui/types/broken.d.ts', 'export interface Bad { x: NonExistentType; }\n');
     const badDts = await runTypecheck({ root: tmp, ledgerPath });
     assert.equal(badDts.ok, false, 'broken .d.ts must fail with skipLibCheck: false');
+
+    writeFile('ui/types/broken.d.ts', 'export interface Good { x: string }');
+    writeFile('stray folder/renamed.cts', 'export const ok = true;');
+    writeFile('ui/clean.js', '/** @type {any} */ export const x = 1;');
+    writeJson('tsconfig.tools.json', {
+      compilerOptions: { ...strictOpts, skipLibCheck: true },
+      files: ['tools/clean.mjs'],
+    });
+    writeJson('tools/types-ledger.json', {
+      schemaVersion: 1, files: { 'ui/clean.js': { errors: 1, any: 1 } },
+    });
+    const before = fs.readFileSync(ledgerPath, 'utf8');
+    const result = await runTypecheck({ root: tmp, ledgerPath, write: true });
+    assert.equal(result.ok, false);
+    const report = result.failures?.join('\n') || '';
+    assert.match(report, /outside the checked projects/);
+    assert.match(report, /cannot skip type checking/);
+    assert.match(report, /added ledger entry/);
+    assert.equal(fs.readFileSync(ledgerPath, 'utf8'), before);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test('parity rejects an optional argument invented by a declaration', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-drift-'));
+  const root = path.resolve(import.meta.dirname, '..');
+  try {
+    fs.mkdirSync(path.join(tmp, 'tools'));
+    fs.mkdirSync(path.join(tmp, 'kits'));
+    fs.symlinkSync(path.join(root, 'node_modules'), path.join(tmp, 'node_modules'));
+    fs.symlinkSync(path.join(root, 'tools/types'), path.join(tmp, 'tools/types'));
+    fs.copyFileSync(path.join(root, 'tools/kits-parity.mjs'),
+      path.join(tmp, 'tools/kits-parity.mjs'));
+    fs.writeFileSync(path.join(tmp, 'package.json'), '{"type":"module"}');
+    fs.writeFileSync(path.join(tmp, 'kits/manifest.json'), '{"kits":[]}');
+    fs.writeFileSync(path.join(tmp, 'kits/example.mjs'),
+      'export function count() { return 1; }');
+    fs.writeFileSync(path.join(tmp, 'kits/example.d.ts'),
+      'export declare function count(ignored?: string): number;');
+    const result = spawnSync(process.execPath, ['tools/kits-parity.mjs'],
+      { cwd: tmp, encoding: 'utf8' });
+    const log = result.stdout + result.stderr;
+    assert.equal(result.status, 1, log);
+    assert.match(log, /__parity.ts/);
+    assert.match(log, /"count"/);
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true });
   }

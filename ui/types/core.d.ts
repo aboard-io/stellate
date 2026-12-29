@@ -644,6 +644,7 @@ declare var S88Chords: S88ChordsApi;
 type PNote = { s: number, n: number, l: number };
 interface S88PhraseRead { ok: boolean; notes: PNote[]; steps: number; error?: string; at?: number; bar?: number; warn: string[] }
 interface S88PhraseApi {
+  readonly BAR: number;
   /** one bar of a phrase as places, the notes they give, a formula or < > at a step, and strokes spread evenly */
   parseBar(src: string, o: any): any[]; play(items: any[], t0: number, bar: number, c: number): PNote[]; valueAt: (...a: any[]) => any; spread: (...a: any[]) => any;
   read(text: string, o?: { oct?: number, key?: number, scale?: string | number[], bars?: number, bar?: number, mode?: 'interval', unit?: number }): S88PhraseRead;
@@ -752,7 +753,7 @@ declare var S88Bass: S88BassApi;
 interface S88DrumsApi {
   PADS: string[]; RULES: Record<string, string>; RULESETS: Record<string, { rules: string[], swing?: number[], about: string }>; CLAVES: number[][];
   /** a drum pattern (n: the pad) by the rules of a family of groove */
-  check(o: { hits: { s: number, n: number, v?: number, a?: number, o?: number, r?: number }[], len?: number, swing?: number, swingDiv?: number, rules?: string }): CourseVerdict & { swing: number };
+  check(o: { hits: readonly { s: number, n: number, v?: number, a?: number, o?: number, r?: number }[], len?: number, swing?: number, swingDiv?: number, rules?: string }): CourseVerdict & { swing: number };
   course: CourseReader;
 }
 declare var S88Drums: S88DrumsApi;

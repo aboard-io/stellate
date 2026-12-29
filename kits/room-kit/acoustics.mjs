@@ -166,53 +166,51 @@ export function micProximity(lean, metres, freqHz = 100) {
   return zeroPos(10 * Math.log10(1 + (l * l) / (k * k)));
 }
 
+const bands = /** @type {const} */ (['low', 'mid', 'high']);
+
+/** @param {unknown} value @param {string} path @returns {MicEq} */
+function copyEq(value, path) {
+  /** @type {MicEq} */
+  const eq = {};
+  if (value === undefined) return eq;
+  const data = assertRecord(value, path, 'EQ');
+  if (data['cut'] !== undefined) {
+    eq.cut = assertFiniteNumber(data['cut'], path + '.cut', 'Cut frequency');
+  }
+  for (const k of bands) {
+    if (data[k] === undefined) continue;
+    const field = path + '.' + k;
+    const band = assertDenseArray(data[k], field, 'EQ band');
+    eq[k] = band.map((v, i) => assertFiniteNumber(v, field + '[' + i + ']', 'EQ value'));
+  }
+  return eq;
+}
+
 /**
  * Combine a part EQ object with a microphone profile's EQ and proximity lift (matches ui/consoles.js).
  * Returns a fresh EQ object with copied band arrays.
- * @param {MicEq | undefined} baseEq
+ * @param {import('./acoustics.d.ts').MicEqInput | undefined} baseEq
  * @param {MicProfileInput} mic
  * @param {number} [metres=0.3]
  * @returns {MicEq}
  */
 export function applyMicEq(baseEq, mic, metres = 0.3) {
-  const safeBase = baseEq === undefined ? {} : assertRecord(baseEq, 'baseEq', 'Base EQ');
+  const out = copyEq(baseEq, 'baseEq');
   const safeMic = assertRecord(mic, 'mic', 'Mic profile');
   const dist = assertFiniteNumber(metres, 'metres', 'Distance in metres');
   if (dist < 0) throw new KitRangeError('OUT_OF_RANGE', 'metres', 'Distance must be non-negative.');
   const lean = safeMic['lean'] === undefined ? 0 : assertFiniteNumber(safeMic['lean'], 'mic.lean', 'Mic lean');
-  const micEqRec = safeMic['eq'] === undefined ? {} : assertRecord(safeMic['eq'], 'mic.eq', 'Mic EQ');
-
-  /** @type {Record<string, unknown>} */
-  const out = {};
-  for (const [k, v] of Object.entries(safeBase)) {
-    out[k] = Array.isArray(v) ? [...v] : v;
-  }
-  /** @type {Record<string, unknown>} */
-  const add = {};
-  for (const [k, v] of Object.entries(micEqRec)) {
-    add[k] = Array.isArray(v) ? [...v] : v;
-  }
-
+  const add = copyEq(safeMic['eq'], 'mic.eq');
   const up = lean && dist ? Math.min(6, micProximity(lean, dist)) : 0;
-  if (up >= 0.5) {
-    const existingLow = Array.isArray(add['low']) ? /** @type {number[]} */ (add['low']) : null;
-    add['low'] = [(existingLow?.[0] ?? 0) + up, 150];
+  if (up >= 0.5) add.low = [(add.low?.[0] ?? 0) + up, 150];
+  for (const k of bands) {
+    const band = add[k];
+    if (band?.[0] === undefined) continue;
+    const old = out[k];
+    const gain = old?.[0] ?? 0;
+    const source = old?.length && Math.abs(gain) >= Math.abs(band[0]) ? old : band;
+    out[k] = [r1(clamp(gain + band[0], -12, 12)), ...source.slice(1)];
   }
-  for (const k of ['low', 'mid', 'high']) {
-    const addBand = add[k];
-    if (!Array.isArray(addBand) || typeof addBand[0] !== 'number') continue;
-    const prev = out[k];
-    /** @type {number[]} */
-    const next = Array.isArray(prev) && typeof prev[0] === 'number'
-      ? [prev[0] + addBand[0], ...(Math.abs(prev[0]) >= Math.abs(addBand[0]) ? prev : addBand).slice(1)]
-      : [...addBand];
-    next[0] = r1(clamp(next[0] ?? 0, -12, 12));
-    out[k] = next;
-  }
-  const addCut = add['cut'];
-  if (typeof addCut === 'number' && Number.isFinite(addCut) && addCut > 0) {
-    const prevCut = typeof out['cut'] === 'number' && Number.isFinite(out['cut']) ? out['cut'] : 0;
-    out['cut'] = Math.max(prevCut, addCut);
-  }
-  return /** @type {MicEq} */ (out);
+  if (add.cut && add.cut > 0) out.cut = Math.max(out.cut ?? 0, add.cut);
+  return out;
 }

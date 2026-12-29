@@ -1,9 +1,10 @@
 // Machine proofs for the Stellate 88 SDK kits (docs/TYPES.md):
-//   1. Bidirectional .mjs <-> .d.ts type equality (every export, parameter, return, both ways)
+//   1. Bidirectional .mjs <-> .d.ts compatibility (every export, parameter, return, both ways)
 //   2. Public surface hygiene (no `any`, `Function`, bare `: object`, or undeclared cross-kit .d.ts imports)
 //   3. Complete package.json & per-kit exports maps (every entry has `types` and `import`)
 //   4. Handbook & SKILL.md code example compilation (generics inferred without explicit type args)
 // Run via `npm run kits:check` or `node tools/kits-parity.mjs`.
+import ts from 'typescript-api';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -34,7 +35,7 @@ function walk(dir, pred, out = []) {
 }
 
 /**
- * 1. Prove bidirectional .mjs <-> .d.ts equality for every .mjs/.d.ts pair under kits/.
+ * 1. Check bidirectional .mjs <-> .d.ts compatibility for every .mjs/.d.ts pair under kits/.
  * Copies kits/ into a temp mirror inside the repo's parent resolution tree (temp folder with
  * symlinked ui/, types/, tools/, node_modules/) where every sibling `.d.ts` is renamed to
  * `*.decl.d.ts` so `tsc` infers types directly from `.mjs` without shadowing, then checks:
@@ -58,6 +59,11 @@ function checkBidirectionalParity() {
     const pairs = [];
     const dtsSet = new Set(kitFiles.filter(f => f.endsWith('.d.ts')));
 
+    for (const decl of dtsSet) {
+      if (!kitFiles.includes(decl.replace(/\.d\.ts$/, '.mjs'))) {
+        errors.push(decl + ': missing implementation');
+      }
+    }
     for (const rel of kitFiles) {
       const srcPath = path.join(ROOT, rel);
       const raw = fs.readFileSync(srcPath, 'utf8');
@@ -92,7 +98,8 @@ function checkBidirectionalParity() {
         fs.writeFileSync(dest, rewritten);
 
         const twinDts = rel.replace(/\.mjs$/, '.d.ts');
-        if (dtsSet.has(twinDts)) {
+        if (!dtsSet.has(twinDts)) errors.push(rel + ': missing declaration');
+        else {
           pairs.push({
             base: rel.replace(/\.mjs$/, ''),
             mjs: rel,
@@ -111,7 +118,16 @@ function checkBidirectionalParity() {
     //   1. Exact export key equality (no missing or extra value exports either way)
     //   2. Mutual assignability for every export, parameter, and return type.
     const harnessLines = [
-      '// Auto-generated bidirectional parity proof: Impl (.mjs) <-> Decl (.d.ts)',
+      // Callable assignment accepts extra optional arguments and discarded
+      // returns. Compare the tuples and results as values as well.
+      'type Signature<T> = T extends (...a: infer A) => infer R',
+      '  ? [A, R, keyof Awaited<R>] : [T, keyof T];',
+      // Test each key explicitly. Assigning two mapped types can make tsc
+      // compare the original namespaces and skip their mapped signatures.
+      'type Diff<T, U> = { [K in keyof T]: K extends keyof U',
+      '  ? Signature<T[K]> extends Signature<U[K]> ? never : K',
+      '  : K }[keyof T];',
+      'type Check<D extends never> = D;',
       '',
     ];
 
@@ -120,6 +136,10 @@ function checkBidirectionalParity() {
       harnessLines.push(`import type * as Decl_${idx} from './${p.decl}';`);
       harnessLines.push(`declare const impl_${idx}: typeof Impl_${idx};`);
       harnessLines.push(`declare const decl_${idx}: typeof Decl_${idx};`);
+      for (const [a, b] of [['Impl', 'Decl'], ['Decl', 'Impl']]) {
+        const diff = `Diff<typeof ${a}_${idx}, typeof ${b}_${idx}>`;
+        harnessLines.push(`export type Check${a}${idx} = Check<${diff}>;`);
+      }
       harnessLines.push(`export const implToDecl_${idx}: typeof Decl_${idx} = impl_${idx};`);
       harnessLines.push(`export const declToImpl_${idx}: typeof Impl_${idx} = decl_${idx};`);
     });
@@ -134,6 +154,7 @@ function checkBidirectionalParity() {
         checkJs: true,
         noEmit: true,
         strict: true,
+        noPropertyAccessFromIndexSignature: true,
         noUncheckedIndexedAccess: true,
         exactOptionalPropertyTypes: true,
         noImplicitReturns: true,
@@ -166,7 +187,7 @@ function checkBidirectionalParity() {
           keeping = false;
           continue;
         }
-        const m = /^(\S+?)\((\d+,\d+)\): error (TS\d+): (.*)$/.exec(line);
+        const m = /^(.+?)\((\d+,\d+)\): error (TS\d+): (.*)$/.exec(line);
         if (m) {
           sawAnyDiagnostic = true;
           const file = (m[1] || '').replace(/\\/g, '/');
@@ -268,7 +289,10 @@ function checkExportsMaps() {
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'kits/manifest.json'), 'utf8'));
   for (const k of manifest.kits) {
     const kpPath = path.join(ROOT, 'kits', k.id, 'package.json');
-    if (!fs.existsSync(kpPath)) continue;
+    if (!fs.existsSync(kpPath)) {
+      errors.push('Missing ' + kpPath);
+      continue;
+    }
     const kp = JSON.parse(fs.readFileSync(kpPath, 'utf8'));
     if (!kp.exports || !kp.exports['.']) {
       errors.push(`kits/${k.id}/package.json must define exports["."]`);
@@ -376,7 +400,9 @@ function checkHandbookExamples() {
     }, null, 2));
 
     const res = spawnSync(TSC_BIN, ['-p', cfgPath], { cwd: tmp, encoding: 'utf8', maxBuffer: 1 << 28 });
-    if (res.status !== 0) {
+    if (res.error || (res.status !== 0 && !res.stdout && !res.stderr)) {
+      errors.push('examples: compiler did not finish');
+    } else if (res.status !== 0) {
       for (const line of (res.stdout || res.stderr || '').split('\n').filter(Boolean).slice(0, 40)) {
         errors.push(`example: ${line}`);
       }
@@ -387,12 +413,53 @@ function checkHandbookExamples() {
   return { errors, count: examples.length };
 }
 
+// Page libraries are populated by side effects on globalThis. Check the
+// declared members against the loaded values, even for untyped globals.
+async function checkLibraries() {
+  const files = ['music', 'ops', 'audio-visuals']
+    .map(name => path.join(ROOT, 'ui/lib', name, 'index.d.ts'))
+    .filter(file => fs.existsSync(file));
+  const program = ts.createProgram(files, { types: [], target: ts.ScriptTarget.ES2022 });
+  const checker = program.getTypeChecker();
+  /** @type {string[]} */
+  const errors = [];
+
+  /** @param {ts.Symbol} symbol @param {unknown} value
+   * @param {string} label @param {boolean} inspect */
+  function verify(symbol, value, label, inspect) {
+    if (symbol.flags & ts.SymbolFlags.Optional && value === undefined) return;
+    const type = checker.getTypeOfSymbol(symbol);
+    if (value == null) errors.push(label + ' is missing at runtime');
+    else if (type.getCallSignatures().length) {
+      if (typeof value !== 'function') errors.push(label + ' must be callable');
+    } else if (checker.isArrayType(type)) {
+      if (!Array.isArray(value)) errors.push(label + ' must be an array');
+    } else if (inspect && typeof value === 'object') {
+      for (const key of type.getProperties()) {
+        verify(key, Reflect.get(value, key.name), label + '.' + key.name, false);
+      }
+    }
+  }
+
+  for (const file of files) {
+    const source = program.getSourceFile(file);
+    const module = source && checker.getSymbolAtLocation(source);
+    if (!module) throw Error('Cannot read ' + file);
+    const runtime = await import(file.replace(/\.d\.ts$/, '.mjs'));
+    for (const symbol of checker.getExportsOfModule(module)) {
+      if (!(symbol.flags & ts.SymbolFlags.Value)) continue;
+      verify(symbol, runtime[symbol.name], path.relative(ROOT, file) + ' ' + symbol.name, true);
+    }
+  }
+  return errors;
+}
+
 const t0 = Date.now();
 const parityErrors = checkBidirectionalParity();
 const hygieneErrors = checkSurfaceHygiene();
 const exportErrors = checkExportsMaps();
 const { errors: exampleErrors, count: exampleCount } = checkHandbookExamples();
-const allErrors = [...parityErrors, ...hygieneErrors, ...exportErrors, ...exampleErrors];
+const allErrors = [...await checkLibraries(), ...parityErrors, ...hygieneErrors, ...exportErrors, ...exampleErrors];
 
 if (allErrors.length) {
   console.error(`kits parity failed (${allErrors.length} issue${allErrors.length === 1 ? '' : 's'}):`);
@@ -400,5 +467,5 @@ if (allErrors.length) {
   process.exit(1);
 }
 console.log(
-  `kits parity: ok (${((Date.now() - t0) / 1000).toFixed(2)}s; bidirectional .mjs<->.d.ts proven, surface clean, exports maps valid, ${exampleCount} handbook examples compiled)`
+  `kits parity: ok (${((Date.now() - t0) / 1000).toFixed(2)}s; bidirectional .mjs<->.d.ts checks passed, surface clean, exports maps valid, ${exampleCount} handbook examples compiled)`
 );
