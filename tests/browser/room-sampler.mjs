@@ -18,7 +18,7 @@ try {
   });
   await page.goto(home(''));
   await page.waitForFunction(()=>window.S88Surface?.whole);
-  await page.evaluate(()=>{S88Surface.page.U.t=1;S88Surface.visit('room:sampler/in',0);});
+  await page.evaluate(()=>{S88Surface.page.g.U.t=1;S88Surface.visit('room:sampler/in',0);});
   const file=page.getByRole('button',{name:'Files',exact:true});
   const [chooser]=await Promise.all([page.waitForEvent('filechooser'),file.click()]);
   const wave=await page.evaluate(()=>Array.from(S88PNG.wav(Int16Array.from({length:4096},(_,i)=>Math.sin(i*Math.PI/24)*17000),48000)));
