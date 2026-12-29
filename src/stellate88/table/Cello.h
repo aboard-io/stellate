@@ -52,7 +52,6 @@ class Cello : public Thing {
         int string = 0, note = -1;  // which one the bow is on, and what is held (-1 nothing)
         float vel = 0.7f;
         float crossing = 0;         // the weight carried from a louder stroke
-        float before = 0;           // how hard that stroke was
         float drawn = 0, held = 0, pace = 0, roll = 0; // seconds since the bow turned and since the finger landed; how fast it goes, against what SPEED says; the hand's roll, in turns
         uint32_t strokes = 0;
         uint32_t played = 0, blows = 0;
@@ -161,7 +160,10 @@ class Cello : public Thing {
         if (firm(w)) {
             if (now && v.held && b.crossing > 0) {
                 const float catchUp = b.crossing * std::clamp(2 - 16 * b.held, 0.f, 1.f);
-                c.vel = std::min(std::max(c.vel, b.before), c.vel + 2.5f * catchUp); // (never harder than the stroke it comes from)
+                // A firm stop takes more than the old weight to catch. A soft
+                // one keeps half of the difference, so it stays soft.
+                const float will = std::clamp((v.vel - 0.3f) / 0.2f, 0.f, 1.f);
+                c.vel = std::min(1.f, c.vel + (0.5f + 2 * will) * catchUp);
             }
             c.handling=.06f;
             c.loose=0;
@@ -185,7 +187,6 @@ class Cello : public Thing {
         if (!legato) { b.way = -b.way; b.drawn = 0; b.pace = firm(w) ? .78f : .55f; ++b.strokes; }
         b.held = 0;
         joined = legato ? 0.5f : 0.f; b.string = s; b.stop = float(note - OPEN[s]); if (!legato) b.shakes = 0; else b.shakes = std::min(b.shakes, 0.3f);
-        b.before = b.vel;
         b.vel = how; ++b.played;
         if (w.silent) return;
         for (int i = 0; i < STRINGS; ++i) if (i != s && voice[size_t(i)].held) { voice[size_t(i)].held = false; tell_(w, i, STEP); }
