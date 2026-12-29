@@ -298,7 +298,7 @@ for (const k of T.THINGS) {
         const lay = Tray.layout({ section: 'add', shelf: sh.id, page: p }, vp, T, C);
         const tabBottom = lay.tabs.reduce((m, t) => Math.max(m, t.y + t.h), 0);
         for (const c of lay.cells) {
-          const k = (c.bring || c.synthFace) ? { id: c.repKind, size: c.size, faces: c.faces } : T.kind(c.id);
+          const k = c.repKind ? { id: c.repKind, size: c.size, faces: c.faces } : T.kind(c.id);
           const fit = Tray.fitMini(k, c, lay, scTray);
           const mX = fit.recess.rw * 0.06 - 0.5;
           const mY = fit.recess.rh * 0.06 - 0.5;
@@ -317,7 +317,9 @@ for (const k of T.THINGS) {
   }
   const clockworkCount = T.START.filter(p => p.folder === 'clockwork').length;
   const wholesCount = w.S88Wholes?.ALL?.length || 0;
-  const expectedItems = wholesCount ? (T.THINGS.length - 1 + wholesCount + clockworkCount) : (T.THINGS.length + clockworkCount);
+  const labCount = Object.keys(w.S88.LABS).length + T.stands.unplaced(w.S88.song,
+    A.tabletop() || { things:[] }).length;
+  const expectedItems = labCount - 1 + (wholesCount ? (T.THINGS.length - 1 + wholesCount + clockworkCount) : (T.THINGS.length + clockworkCount));
   assert(clockworkCount >= 8, 'expected clockwork machine sets in T.START');
   assert.equal(fittedCount, expectedItems * 2, `expected all things + drawn synths + clockwork machines fitted at both sizes, got ${fittedCount}`);
 
@@ -928,11 +930,19 @@ for (const k of T.THINGS) {
   assert.equal(shelves.length, 11);
   assert.deepEqual(Array.from(shelves.find(s=>s.id==='sequencers').items,i=>i.id).sort(),['drumgrid','stepseq']);
   const allAdd = shelves.flatMap(s => s.items);
-  const plainThings = allAdd.filter(x => !x.bring && !x.synthFace);
+  const machines = allAdd.filter(x => x.repKind === 'machine');
+  const types = Object.keys(w.S88.LABS);
+  assert.deepEqual(machines.slice(0,types.length).map(x=>x.args.lab),types);
+  assert.equal(new Set(machines.map(x => x.imgPath)).size,types.length);
+  for (const x of machines) {
+    assert(x.title && x.imgPath && x.command === 'room.add');
+    assert(C.when(x.command,x.args),x.title);
+  }
+  const plainThings = allAdd.filter(x => !x.repKind);
   const drawnSynths = allAdd.filter(x => x.synthFace);
   const bringMachines = allAdd.filter(x => x.bring);
   const expectedPlain = w.S88Wholes?.ALL?.length ? T.THINGS.length - 1 : T.THINGS.length;
-  assert.equal(plainThings.length, expectedPlain, `Add shelves have ${plainThings.length} things, expected ${expectedPlain}`);
+  assert.equal(plainThings.length, expectedPlain - 1, `Add shelves have ${plainThings.length} things, expected ${expectedPlain}`);
   if (w.S88Wholes?.ALL?.length) assert.equal(drawnSynths.length, w.S88Wholes.ALL.length, `Add shelves have ${drawnSynths.length} drawn synths, expected ${w.S88Wholes.ALL.length}`);
   assert(bringMachines.length >= 8, `Machines shelf should include clockwork machine sets, got ${bringMachines.length}`);
   assert.equal(new Set(allAdd.map(x => x.id)).size, allAdd.length, 'duplicate item in Add shelves');

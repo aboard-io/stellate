@@ -279,14 +279,14 @@ function refresh(keep,t,machine,live) {
   keep.live = !!live;
 }
 function look(kind) {
-  const machine = kind === 'machine';
+  const machine = kind === 'machine', previews = new Map();
   return { front:true, ends:{ in:[],out:[] }, shapes:W.S88ConsoleLook.shapes,
     more:W.S88ConsoleLook.more,
     near(t) {
       const pick = focus.get(t.slot);
       if (machine) {
         if (!pick || pick.overview) return { at:[0,82,24],wide:69,high:154,down:12,from:0 };
-        return { at:[pick.x,80-pick.z,24],wide:18,high:36,down:12,from:0 };
+        return { at:[pick.x,80-pick.z,18],wide:16,high:31,down:5,from:0 };
       }
       const { x = laid.get(t.slot)?.strips?.[0]?.x || 0,z = 23 } = pick || {};
       const aim = z => [x,79-Math.sin(.15)*z,Math.cos(.15)*z];
@@ -299,6 +299,16 @@ function look(kind) {
     draw(P,t) {
       if (t.slot === -1) {
         if (!machine) return W.S88ConsoleLook.small(P);
+        // An unpatched machine on the shelf or in the hand.
+        if (Object.hasOwn(M.LABS,t.insert)) {
+          if (!previews.has(t.insert)) {
+            const lab = { x:M.insert({ type:t.insert }), name:'Room',
+              args:{ g:0,slot:0 }, insert:'preview.'+t.insert };
+            const p = W.S88RoomMachine.panel(M.song,lab);
+            previews.set(t.insert,W.S88SynthLook.make('machine',p));
+          }
+          return previews.get(t.insert).draw(P,t);
+        }
         const insert = t.insert || stands.labs(M.song)[0]?.insert;
         if (insert) t = { ...t,insert };
       }
@@ -332,6 +342,14 @@ function under(t,line,touch,unit,aim = false) {
   const minimum = t.seq ? 7 : desk ? (touch ? 30 : 8) : (touch ? 11 : 5);
   if (px < minimum) return { far, px, zoom: true,
     module: t.seq ? null : under(t,line,touch,unit,true) };
+  if (t.kind === 'machine') {
+    // A single plane keeps the edges between two neighboring keys fixed.
+    for (const q of l.controls) {
+      const [w,h] = q.hit;
+      if (Math.abs(x-q.x)<w && Math.abs(z-q.z)<h) return { part:q,p:q,far,px };
+    }
+    return null;
+  }
   let best, least = Infinity;
   for (const q of l.controls) {
     const [a,b] = entry.bank >= 0 && touch ? [x,z] :

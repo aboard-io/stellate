@@ -5,12 +5,19 @@
 //   SECONDS=8 node tools/shelf_thumbs.mjs lab-X       for a room that has a sound to work out first
 // Run it when a room's look changes, or when one is added (tests/shelf.test.mjs says which is missing).
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
-import { UI, photographs } from './shelf_catalog.mjs';
+import vm from 'node:vm';
+import { UI, photographs, read } from './shelf_catalog.mjs';
 
 const missing = process.argv.includes('--missing');
 const want = new RegExp(process.argv.slice(2).find(a => !a.startsWith('--')) || '.');
 const out = UI + '/kit/shelf/', W = 480, H = 300;
-const todo = [...photographs()].filter(([name]) =>
+// Room machines have their own shots, separate from the library's lab pages.
+// node tools/shelf_thumbs.mjs '^machine-'
+const model = {};
+vm.runInNewContext(read('model.js'),{ window:model });
+const shots = photographs();
+for (const type of Object.keys(model.S88.LABS)) shots.set('machine-'+type,'room');
+const todo = [...shots].filter(([name]) =>
   want.test(name) && !(missing && existsSync(out + name + '.webp')));
 const n = todo.length;
 if (!n) {
@@ -35,13 +42,30 @@ const BEFORE = {
     await p.locator('.lab-pick-btn').first().click();
   },
   'lab-stoats': async p => { await p.waitForSelector('.st-tile'); await p.fill('[data-k=find]', 'Batucada'); await p.locator('.st-one[data-id="samba-batucada"]').click(); await p.waitForSelector('[data-ready]'); await p.click('[data-k=show]'); await p.locator('[role=menuitem], [role=menuitemradio]').last().click(); } };
+async function machineShot(p,type) {
+  await p.page.setViewportSize({ width:1280,height:800 });
+  const slot = await p.evaluate(lab => {
+    const { S88C:C, S88App:A, S88Tabletop:T } = window;
+    C.exec('room.use',{ t:0,preset:'first' });
+    for (const t of [...A.tabletop().things])
+      if (!T.plain(t.kind)) C.exec('room.take',{ slot:t.slot });
+    const args = { kind:'machine',lab,x:0,y:0 };
+    if (!C.when('room.add',args)) throw Error(C.whyNot('room.add',args));
+    C.exec('room.add',args);
+    return A.tabletop().things.at(-1).slot;
+  },type);
+  await p.waitForFunction(slot => window.S88RoomDesk?.laid.get(slot)?.panel?.trace,slot);
+  await p.evaluate(slot => window.S88C.exec('room.look',{ at:'near',slot }),slot);
+}
 const one = async () => {
   let p = null; for (let x; (x = todo.shift());) try {
     if (p) await p.page.close(); p = await room(ctx, x[1]);
+    const machine = x[0].startsWith('machine-');
+    if (machine) await machineShot(p,x[0].slice(8));
     if (x[0].startsWith('preset-')) await p.page.waitForFunction(id => window.S88Rooms.view() === id, x[1].slice(5));
     const whole = p.locator('.rk-case .cl-face, .rk-case .wh-sheet').first(), is = x[0].startsWith('rack-') && await whole.count() > 0; if (is) await p.page.setViewportSize({ width: 1280, height: 1500 }); await BEFORE[x[0]]?.(p); await p.page.waitForTimeout((+process.env.SECONDS || 2.5) * 1000);
     // (a room to begin with: only its picture, with nothing that is pressed on it)
-    const preset = x[0].startsWith('preset-'); if (preset) await p.addStyleTag({ content: '.rh-root > :not(canvas), .tb-stage > :not(canvas), .tb > .tt-bar { visibility: hidden !important }' });
+    const preset = machine || x[0].startsWith('preset-'); if (preset) await p.addStyleTag({ content: '.rh-root > :not(canvas), .tb-stage > :not(canvas), .tb > .tt-bar { visibility: hidden !important }' });
     const cabinet = p.locator('.rk-case').first(), cased = !is && x[0].startsWith('rack-') && await cabinet.count() > 0; // (a cabinet of modules: the cabinet alone, all of it)
     if (cased) { await p.page.setViewportSize({ width: 2400, height: x[0] === 'rack-matrix-cabinet' ? 2000 : 3200 }); await p.addStyleTag({ content: 'body * { visibility: hidden } .rk-case, .rk-case * { visibility: visible }' }); await p.page.waitForTimeout(1500); }
     const png = preset ? await p.page.screenshot({ clip: await p.locator('.rh-canvas.tt-room, .tb-stage').first().boundingBox(), timeout: 60000 }) // (a picture that never rests is not waited for)

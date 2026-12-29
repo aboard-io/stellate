@@ -1313,7 +1313,7 @@ function make(o) {
     ui.placing = {
       kind,
       synthFace,
-      insert: item.args?.insert,
+      insert: item.args?.insert, lab: item.args?.lab,
       imgPath: item.imgPath || '',
       title: item.title,
       x: picked.x, y: picked.y, turn: picked.turn || 0,
@@ -1339,7 +1339,8 @@ function make(o) {
     const hornArg = (p.synthFace || p.kind === 'synth') && Array.isArray(p.horn) ? { horn: p.horn } : {};
     const args = p.synthFace
       ? { kind: 'synth', face: p.synthFace, x, y, turn, ...hornArg }
-      : { kind: p.kind, x, y, turn, ...hornArg, ...(p.insert && { insert:p.insert }) };
+      : { kind: p.kind, x, y, turn, ...hornArg, ...(p.lab && { lab:p.lab }),
+          ...(p.insert && { insert:p.insert }) };
     const res = run('room.add', args);
     if (res === false) return;
     const finish = ok => {
@@ -2448,7 +2449,7 @@ function make(o) {
         const slopeMat = K.mul(caseMat, K.mul(K.mul(K.at(0, bh * 0.94, 0), K.roll(-Math.PI * 0.5 + 0.24)), K.size(bw - cheek * 2.1, bd * 0.94, 1)));
         world.push([M.quad, slopeMat, 100, [1, 1, 1], 0.15, frontPic.tex, { kind: 'hud.place.face', one: 3, id: -1 }]);
       } else if (stand?.miniature) {
-        stand.miniature(p.kind, ghostMat, 1, world,{ insert:p.insert });
+        stand.miniature(p.kind, ghostMat, 1, world,{ insert:p.insert || p.lab });
       }
       // Carry the synth's loudspeaker (`t.horn`) together with the case — exact same size & look as ui/room/synth.js!
       if (isSynth) {

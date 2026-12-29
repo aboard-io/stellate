@@ -15,6 +15,7 @@ function shapes(K) {
     grip: K.lathe([[1,0],[.91,1],[.8,1.1],[0,1.1]],16),
     top: K.lathe([[.75,1.09],[.7,1.19],[0,1.19]],16),
     index: K.join([K.box(.105,.028,.55),K.at(0,1.2,-.42)]),
+    bottle: K.lathe([[.87,0],[1,.08],[1,.8],[.93,.92],[.7,.98],[0,1]],24),
     screw: K.lathe([[1,0],[1,.23],[.84,.53],[.01,.55]],12),
     // The saddle dips under the finger. The ends catch two lines of light.
     cap: A.extrusion(1.32, [[-1.22,0],[-1.22,.62],[-1.06,.74],[-.77,.72],
@@ -76,18 +77,36 @@ function sequencer(P) {
   });
 }
 function tower(P) {
-  block(P,steel,0,79,-2,64,150,45);
-  block(P,ink,0,4,-2,61,8,46,'rubber',true);
+  block(P,steel,0,63,-4,64,120,41);
+  block(P,ink,0,3,-2,61,6,46,'rubber',true);
   for (const s of [-1,1]) {
-    block(P,wood,31.5*s,79,0,3,152,52,'walnut');
-    block(P,nickel,29.5*s,80,21,1,149,2,'aluminium');
-    for (const y of [39,140]) {
-      // The handles project 3 cm beyond the 52 cm cabinet.
-      for (const d of [-6,6]) block(P,ink,s*27.5,y+d,24.25,2,2,7.5,'metal',true);
-      block(P,steel,s*27.5,y,28,1.7,13.7,1.7,'metal',true);
+    block(P,wood,31.5*s,63,-2,3,121,48,'walnut');
+    block(P,nickel,29.5*s,63,17,1,120,2,'aluminium');
+    for (const y of [23,105]) {
+      for (const d of [-6,6]) block(P,ink,s*31,y+d,21,2,2,6,'metal',true);
+      block(P,steel,s*31,y,24,1.7,13.7,1.7,'metal',true);
     }
   }
-  block(P,dark,0,80,20,60,149,3);
+  block(P,dark,0,63,16,60,120,2);
+}
+// The apparatus and all four phase markers share one retained update.
+function head(P,p,moving,revision) {
+  function emit(q) {
+    const at = n => typeof n === 'function' ? n(p.turn,p.level) : n;
+    const glow = typeof q.glow === 'function' ? q.glow(p.level,p.turn) : q.glow;
+    P.part(q.shape,q.mat,q.colour,{ x:at(q.x),z:at(q.z)-57,y:q.y,
+      size:q.size,turn:at(q.turn),glow,roll:q.shape==='bottle' ? -Math.PI/2 : 0 });
+  }
+  for (const q of p.head.fixed) emit(q);
+  for (const { cx } of p.chips) block(P,ink,cx,.25,64.5,13.2,.23,5,'rubber',true);
+  moving(revision,() => {
+    for (const q of p.head.live) emit(q);
+    for (const chip of p.chips) {
+      const l = chip.wave, phase = (chip.phase+l.phase/360)%1;
+      part(P,'screw','lacquer',amber,chip.cx+12*(phase-.5),.42,
+        64.5-1.7*l.sample(phase),.39,.3+p.level*.7);
+    }
+  });
 }
 function knob(P,q,px) {
   const { x,z,r } = q, turn = (q.max === q.min ? 0 : fraction(q) - .5)*4.85;
@@ -102,6 +121,11 @@ function control(P,q,px) {
   if (q.kind === 'knob') return knob(P,q,px);
   if (q.kind === 'switch') {
     const on = q.read ? q.read() : q.live ?? q.value;
+    if (q.icon) {
+      block(P,ink,x,.35,z,11.9,.5,4.5,'rubber',true);
+      block(P,on ? [.45,.15,.015] : steel,x,.63,z,11.4,.32,4.1,'lacquer',true,on ? .4 : 0);
+      return;
+    }
     if (q.cell) {
       const hot = q.hot(), bright = on && !q.disabled;
       block(P,ink,x,.28,z,3.65,.32,3.58,'rubber',true);
@@ -181,8 +205,9 @@ function lettering(p) {
       a.line(x+u*1.05,z+v*1.05,x+u*1.24,z+v*1.24,.044*r+.015,.195);
     }
     if (q.bare) continue;
-    const h = Math.min(r*.58, p.cabinet === 'desk' ? .5 : 1);
-    word(q.legend || q.label,x+(q.side ? .66 : 0),z+(q.side ? 0 : r*(q.part ? 2 : 1.5)),
+    if (q.icon) W.S88RoomMachine.icon(a,q);
+    const h = q.hit ? 1.02 : Math.min(r*.58, p.cabinet === 'desk' ? .5 : 1);
+    word(q.legend || q.label,x+(q.side ? .66 : 0),z+(q.side ? 0 : r*(q.part ? 1.71 : 1.5)),
       h,q.side ? .5 : q.span || Math.max(.95,2.11*r));
   }
   return a;
@@ -211,8 +236,10 @@ function make(p) {
   const names = p.controls.filter(q => q.strip);
   const type = 'type' + JSON.stringify([p.words,p.controls.map(q =>
     [q.x,q.z,q.r,q.legend || q.label,q.kind])]);
-  let cache;
-  function draw(P,{ px = 5, still = false } = {}) {
+  let cache, revision;
+  if (p.head) for (const q of [...p.head.fixed,...p.head.live]) q.colour = paint(q.c);
+  function draw(P,{ px = 5, still = false, secs = 0 } = {}) {
+    if (p.head) revision = p.tick(secs,still);
     const detail = +(px > (machine ? 1 : 4)) + 2*(px > 3);
     if (!seq && P.retain && cache && cache.meshes === P.meshes && detail === cache.detail &&
         cache.pose.every((v,i) => v === P.M[i]) && P.retain(p.cabinet,cache.names)) {
@@ -274,14 +301,14 @@ function make(p) {
           block(P,dim ? colour.map(v => v*.28) : colour,x,.08,z,width,.16,d));
       }
       if (machine) {
-        for (const z of [-71,-33,-13,9,32,57,70]) for (const x of [-25.6,25.6]) bolt(P,x,z,.48);
-        for (let i = -21; i <= 21; i++) pad(P,ink,i*1.08,.2,64,.55,9);
-        block(P,ink,0,.7,-49,49,1.4,26,'rubber',true);
-        pad(P,[.006,.032,.028],0,1.42,-49,46,23);
+        if (p.head) head(P,p,moving,() => revision);
+        for (const z of [-41,-20,-8,6,72]) for (const x of [-28,28]) bolt(P,x,z,.35);
+        block(P,ink,0,.245,-35,49,.18,14,'rubber',true);
+        pad(P,[.006,.032,.028],0,.35,-35,46,12);
         if (p.trace) {
           for (const face of [p.grid,p.trace]) {
             const grid = face === p.grid;
-            print(face,grid ? [.014,.16,.095] : mint,{ y:grid ? 1.46 : 1.48,z:-49,glow:grid ? .14 : .93 });
+            print(face,grid ? [.014,.16,.095] : mint,{ y:grid ? -.02 : 0,glow:grid ? .14 : .93 });
             face.attach(P.list?.at(-1)?.[0]);
           }
         }

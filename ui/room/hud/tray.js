@@ -350,16 +350,21 @@ function addShelves(T) {
     if (k.id === 'synth' && wholes.length) continue;
     if (k.id === 'machine' && T.stands && root.S88?.song) {
       const table = root.S88App.tabletop() || { things: [] };
-      const labs = T.stands.unplaced(root.S88.song, table);
-      for (const lab of labs) {
-        const args = { kind:k.id, insert:lab.insert };
-        by.get(shelfOf(k)).push({
-          id:'machine:' + lab.insert, repKind:k.id, args, size:k.size,
-          title:niceName(lab.x.type) + ' · ' + lab.name + ' ' + (lab.args.slot + 1),
-          about:k.about, playable:false, command:'room.add',
+      const machines = [];
+      const offer = (type, address, suffix = '') => {
+        machines.push({
+          id:'machine:' + (address.insert || type), repKind:k.id, size:k.size,
+          title:root.S88L10n.t(type.toLowerCase()+'-title') + suffix,
+          about:root.S88L10n.t(root.S88.LABS[type].key), playable:false,
+          imgPath:'kit/shelf/machine-' + type + '.webp',
+          command:'room.add', args:{ kind:k.id, ...address },
         });
-      }
-      if (labs.length) continue;
+      };
+      for (const lab of Object.keys(root.S88.LABS)) offer(lab,{ lab });
+      for (const lab of T.stands.unplaced(root.S88.song,table))
+        offer(lab.x.type,{ insert:lab.insert },' · ' + lab.name + ' ' + (lab.args.slot+1));
+      by.get(shelfOf(k)).unshift(...machines);
+      continue;
     }
     by.get(shelfOf(k)).push({
       id: k.id, title: niceName(k.title), about: k.about || '', size: k.size || [20, 20, 20], faces: k.faces,
@@ -1835,7 +1840,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
             x: px, y: py, z: 0.02, size: [rw, rh, 1],
           }, 1.02, frontPic.tex);
         } else if (emitMini) {
-          emitMini(c.repKind || 'synth', fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, c.args?.insert);
+          emitMini(c.repKind || 'synth', fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, c.args?.insert || c.args?.lab);
         }
         continue;
       }
@@ -1844,7 +1849,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
         x: fit.mx + slideX + 0.12, y: fit.my + 0.04, z: fit.mz - 0.10, roll: fit.tilt, size: [cw * 0.28, 0.05, cw * 0.18],
       }, 0);
       if (emitMini) {
-        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, c.args?.insert);
+        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, c.args?.insert || c.args?.lab);
       }
     }
 

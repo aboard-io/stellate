@@ -218,6 +218,45 @@ const deskWidth = s => 24 + 32 * Math.min(6, Math.max(3,
 /** @param {any} s @param {any} table */
 const unplaced = (s, table) => labs(s).filter(l =>
   !table.things.some((/** @type {any} */ o) => o.insert === l.insert));
+// The microphones and each close pickup have their own strip. Put their
+// outputs in series. A parallel send back into the same bus doubles the sound.
+const roomBus = (/** @type {any} */ s) =>
+  s.buses?.findIndex((/** @type {any} */ b) => b.name === 'Room') ?? -1;
+/** @param {any} s @param {number} t @param {number} g @returns {Op[]} */
+function through(s,t,g) {
+  const tr = s.tracks[t], path = ['tracks',t];
+  const ops = tr.out === g+1 ? [] : [O.set([...path,'out'],g+1)];
+  tr.sends?.forEach((/** @type {number} */ v, /** @type {number} */ k) => {
+    if (v && A.busReaches(s,k,g)) ops.push(O.set([...path,'sends',k],0));
+  });
+  return ops;
+}
+/** Also connect players seated after the machines. @param {any} s @param {number} t */
+function connect(s,t) {
+  const g = roomBus(s);
+  return g >= 0 && s.tracks[room(s)]?.out === g+1 ? through(s,t,g) : [];
+}
+/** Plan the socket before placing the case. No edits on a failed placement.
+ * @param {any} s @param {number} t @param {string} type */
+function patchLab(s,t,type) {
+  if (!Object.hasOwn(M.LABS,type)) return { why:msg('desk-why-unknown') };
+  const buses = s.buses || [], found = roomBus(s);
+  if (found < 0 && buses.length >= M.MAX_BUSES) return { why:msg('desk-why-buses') };
+  const fx = M.insert({ type }), { load,cap } = M.dspLoad(s);
+  if (load + M.insertCost(s,fx) > cap) return { why:msg('desk-why-inserts') };
+  const g = found < 0 ? buses.length : found;
+  const bus = buses[g] || M.newBus(g,{ name:'Room' });
+  const chain = bus.inserts || [], insert = 'g'+g+'.'+chain.length+'.'+type;
+  const out = s.tracks[t]?.out || 0;
+  if (out && out !== g+1 && A.busReaches(s,out-1,g)) return { why:msg('desk-why-loop') };
+  const next = { ...bus, inserts:[...chain,fx] };
+  if (out && out !== g+1) next.out = out;
+  const ops = [found < 0 ? O.set(['buses'],[...buses,next]) : O.set(['buses',g],next)];
+  for (let i = 0; i < s.tracks.length; i++)
+    if (i === t || slotAt(s,i) >= 0) ops.push(...through(s,i,g));
+  if (t === s.tracks.length) ops.push(O.set(['tracks',t,'out'],g+1));
+  return { insert,ops };
+}
 /** @param {any} s @param {any} table */
 function furnish(s, table) {
   let next = table;
@@ -256,7 +295,7 @@ const DOES = {
     const kind = a.kind || likeOf(s.tracks[t]), here = read(s), idle = a.x == null && here?.things.find((/** @type {any} */ x) => x.kind === kind && !at(s, x.slot).length);
     if (idle) return DOES.by(c, { slot: idle.slot, track: t }); // (one stands there that nobody plays)
     const q = stood(here, kind, a); if (q.why) return q;
-    return { ops: [...kept(s, q.next), ...(s.tracks[t].stands == null ? [] : [away(s, t)]), O.set(['tracks', t, 'host'], stands(q.slot, T.called(q.next, T.at(q.next, q.slot))))] };
+    return { ops: [...kept(s, q.next), ...connect(s,t), ...(s.tracks[t].stands == null ? [] : [away(s, t)]), O.set(['tracks', t, 'host'], stands(q.slot, T.called(q.next, T.at(q.next, q.slot))))] };
   },
   /** track t's own rack or drum machine into the room, as itself */
   synth(/** @type {any} */ s, /** @type {number} */ t, /** @type {any} */ a, fresh = false) {
@@ -264,7 +303,7 @@ const DOES = {
     if (was >= 0 && here && T.at(here, was)?.kind === SYNTH) return { why: msg('stand-why-there') };
     const horn = Array.isArray(a.horn) && a.horn.length >= 2 ? a.horn : undefined;
     const q = stood(here, SYNTH, a, { box, knob: knobOf(s, t), ...(horn ? { horn } : {}) }); if (q.why) return q;
-    const ops = [...kept(s, q.next), O.set(['tracks', t, 'stands'], q.slot)];
+    const ops = [...kept(s, q.next), ...connect(s,t), O.set(['tracks', t, 'stands'], q.slot)];
     const machine = /** @type {any} */ (window).S88DrumMachines.of(s.tracks[t]);
     const patterns = s.tracks[t].patterns;
     if (machine && patterns.length === 1) {
@@ -279,7 +318,7 @@ const DOES = {
   /** track t's own sound into the room, from a loudspeaker on a stand */
   speak(/** @type {any} */ s, /** @type {number} */ t, /** @type {any} */ a) {
     const q = stood(read(s), SPEAKER, a); if (q.why) return q;
-    return { ops: [...kept(s, q.next), ...(slotAt(s, t) < 0 ? [] : [away(s, t)]), O.set(['tracks', t, 'stands'], q.slot)] };
+    return { ops: [...kept(s, q.next), ...connect(s,t), ...(slotAt(s, t) < 0 ? [] : [away(s, t)]), O.set(['tracks', t, 'stands'], q.slot)] };
   },
   /** every track that has no place yet gets one: the arrangement is played in the room */
   all(/** @type {any} */ c) {
@@ -306,7 +345,10 @@ const DOES = {
     if (!PLAYED.includes(a.kind)) return { why: msg('tabletop-why-no-thing') };
     const q = stood(read(s), a.kind, a); if (q.why) return q;
     const name = T.called(q.next, T.at(q.next, q.slot)), ops = kept(s, q.next);
-    return { ops: [...ops, ...E.addTrack(O.applyAll(s, ops), { name: name.slice(0, 24), mode: 0, patterns: [E.newPattern('A', 16)], host: stands(q.slot, name) })] };
+    const now = O.applyAll(s,ops);
+    const more = E.addTrack(now,{ name:name.slice(0,24), mode:0,
+      patterns:[E.newPattern('A',16)], host:stands(q.slot,name) });
+    return { ops:[...ops,...more,...connect(O.applyAll(now,more),now.tracks.length)] };
   },
   /** who plays a thing: a track, in place of whoever did, or nobody */
   by(/** @type {any} */ c, /** @type {any} */ a) {
@@ -320,12 +362,12 @@ const DOES = {
     if (x?.kind === SPEAKER) {
       const none = a.track == null || a.track < 0, no = none ? '' : cannot(s, a.track); if (no) return { why: no };
       const ops = at(s, slot).filter(k => k !== a.track).map(k => away(s, k)); if (none || slotAt(s, a.track) === slot) return { ops };
-      return { ops: [...ops, ...(slotAt(s, a.track) < 0 ? [] : [away(s, a.track)]), O.set(['tracks', a.track, 'stands'], slot)] };
+      return { ops: [...ops, ...connect(s,a.track), ...(slotAt(s, a.track) < 0 ? [] : [away(s, a.track)]), O.set(['tracks', a.track, 'stands'], slot)] };
     }
     if (!x || !PLAYED.includes(x.kind)) return { why: msg(x ? 'stand-why-not-played' : 'tabletop-why-not-there') };
     const none = a.track == null || a.track < 0, no = none ? '' : cannot(s, a.track); if (no) return { why: no };
     const ops = at(s, slot).filter(k => k !== a.track).map(k => away(s, k)); if (none) return { ops };
-    if (slotAt(s, a.track) !== slot) ops.push(...(s.tracks[a.track].stands == null ? [] : [away(s, a.track)]), O.set(['tracks', a.track, 'host'], stands(slot, T.called(q, x))));
+    if (slotAt(s, a.track) !== slot) ops.push(...connect(s,a.track), ...(s.tracks[a.track].stands == null ? [] : [away(s, a.track)]), O.set(['tracks', a.track, 'host'], stands(slot, T.called(q, x))));
     // (a string would take it from the microphones; and there is a room as soon as somebody stands in it)
     const out = q.things.find((/** @type {any} */ o) => o.kind === 'out')?.slot, strings = q.strings.filter((/** @type {any} */ o) => !(o[0] === slot && o[2] === out));
     if (strings.length !== q.strings.length || !q.room || answers(q, slot) !== q) ops.unshift(O.set(['tracks', room(s), 'host', 'state'], T.state({ ...answers(q, slot), strings, room: q.room || ROOM }, T.loop(s))));
@@ -335,7 +377,7 @@ const DOES = {
   at(/** @type {any} */ s, /** @type {any} */ q, /** @type {any} */ x, /** @type {any} */ a) {
     const who = at(s, x.slot), none = a.track == null || a.track < 0, ops = who.filter(k => k !== a.track).map(k => away(s, k)); if (none) return { ops };
     const no = cannot(s, a.track), box = no ? null : caseOf(s, a.track); if (!box) return { why: no || msg('stand-why-no-rack') }; if (who.includes(a.track)) return { ops };
-    return { ops: [...ops, O.set(['tracks', a.track, 'stands'], x.slot), O.set(['tracks', room(s), 'host', 'state'], T.state({ ...q, things: q.things.map((/** @type {any} */ o) => (o === x ? { ...x, box, horn: null, knob: knobOf(s, a.track) } : o)) }, T.loop(s)))] };
+    return { ops: [...ops, ...connect(s,a.track), O.set(['tracks', a.track, 'stands'], x.slot), O.set(['tracks', room(s), 'host', 'state'], T.state({ ...q, things: q.things.map((/** @type {any} */ o) => (o === x ? { ...x, box, horn: null, knob: knobOf(s, a.track) } : o)) }, T.loop(s)))] };
   },
   /** track a.t plays its own sound again. What it stood at stays, and listens */
   leave(/** @type {any} */ c, /** @type {any} */ a) { const t = a.t ?? c.t; return slotAt(c.s, t) < 0 ? { why: msg('stand-why-not-in') } : { ops: [away(c.s, t)] }; },
@@ -456,7 +498,7 @@ const players = (s, p, alone = false) => {
       ? { stands: q.slot, patch: voice(x.kind), mode: 1, ...(p.id ? { singingStart: p.id } : {}) }
       : { host: stands(q.slot, title, p.id), mode: 0 };
     const more = E.addTrack(now, { name: title, ...part, div: q.div ?? 1, patterns: parts || [{ ...E.newPattern('A', long), lanes, notes: noted(q) }], ...(q.level != null ? { level: q.level } : {}), ...(q.pan != null ? { pan: q.pan } : {}) });
-    now = O.applyAll(now, more); ops.push(...more);
+    now = O.applyAll(now, more); ops.push(...more,...connect(now,now.tracks.length-1));
   }
   if (p.parts && alone) { // (the song is this piece: a scene for each of its parts, one after another)
     const first = now.scenes[0], rest = p.parts.slice(1).map((/** @type {number} */ _, /** @type {number} */ k) => ({ ...first, id: first.id + '-' + (k + 2), name: 'ABCDEFGH'[k + 1], color: 't' + (k + 1), pats: first.pats.map((/** @type {number} */ v, /** @type {number} */ t) => (now.tracks[t].patterns.length === p.parts.length ? k + 1 : v)) }));
@@ -520,7 +562,7 @@ async function addFace(_c, a) {
 const faceSize = id => { const w = faceOf(id); return (w && SIZE[w.id]) || [60, 38, 14]; };
 /** HER VOICES as it is read: Her voices @param {any} name */
 const named = name => { const n = String(name || ''); return /[a-z]/.test(n) ? n : n.charAt(0) + n.slice(1).toLowerCase(); };
-T.stands = { followLabs, stood, read, room, labs, unplaced, deskWidth, kept, empty, seats, named, SPEAKER, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, cleared, at, slotAt, cannot, PLAYED, ID };
+T.stands = { patchLab, roomBus, followLabs, stood, read, room, labs, unplaced, deskWidth, kept, empty, seats, named, SPEAKER, sing, changeVoice, faceOf, faceWhy, addFace, faceSize, SYNTH, rackAt, caseOf, left, players, brought, cleared, at, slotAt, cannot, PLAYED, ID };
 /** who plays what is at a slot, and what a track stands at: { slot, name } or null */
 A.standBy = (/** @type {number} */ slot) => at(M.song, slot);
 A.standOf = (/** @type {number} */ t) => { const slot = slotAt(M.song, t), q = slot >= 0 && read(M.song), x = q && T.at(q, slot); return x ? { slot, name: T.called(q, x) } : null; };

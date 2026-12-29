@@ -269,7 +269,7 @@ function mount(el, host) {
         moduleAt(sl,q,true);
         says(xy,q.label+' '+root.S88RoomHand.shown(q));
         hands_.linger();
-      } else held_[0].adjust(q,delta,xy);
+      } else panels.adjust(q,delta,xy);
     },
     onLook: flyLook, zoom,
     onModal: modal => tray?.paint(table(), modal),
