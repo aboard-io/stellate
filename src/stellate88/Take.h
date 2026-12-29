@@ -21,7 +21,7 @@ struct Take {
     static constexpr int partBits = 16;
     static constexpr long partFrames = 1L << partBits;
     using Part = std::shared_ptr<float>; // (interleaved: 2 * partFrames, silent; null: no memory for it, Heap.h)
-    static Part part() { constexpr size_t n = size_t(partFrames) * 8; if (!heap::fits(n, n)) return Part(); float* p = static_cast<float*>(std::calloc(size_t(partFrames) * 2, sizeof(float))); return p ? Part(p, std::free) : Part(); }
+    static Part part(int channels = 2) { const size_t n = size_t(partFrames) * channels * sizeof(float); if (!heap::fits(n, n)) return Part(); float* p = static_cast<float*>(std::calloc(size_t(partFrames) * channels, sizeof(float))); return p ? Part(p, std::free) : Part(); }
     using Part16 = std::shared_ptr<int16_t>; // (a long loop of tape is kept in 16 bits, as it is on the tape: TapeTable.h shares these parts)
     static Part16 part16() { constexpr size_t n = size_t(partFrames) * 4; if (!heap::fits(n, n)) return Part16(); int16_t* p = static_cast<int16_t*>(std::calloc(size_t(partFrames) * 2, sizeof(int16_t))); return p ? Part16(p, std::free) : Part16(); }
     static int16_t to16(float v) { return int16_t(std::lround(std::clamp(v * 32768.f, -32768.f, 32767.f))); }
@@ -29,26 +29,31 @@ struct Take {
     long n = 0;
     std::vector<std::shared_ptr<const float>> parts;
     std::vector<std::shared_ptr<const int16_t>> packed; // (in place of parts; null: a silent one)
-    size_t count() const { return packed.empty() ? parts.size() : packed.size(); }
+    // Shipped mono recordings keep one exact float per frame. Like a
+    // packed loop they can have stereo replacements for edited parts.
+    std::vector<std::shared_ptr<const float>> mono;
+    bool stereo() const { return mono.empty() && packed.empty(); }
+    size_t count() const { return !mono.empty() ? mono.size() : packed.empty() ? parts.size() : packed.size(); }
     float at(long f, int ch) const {
         if (f < 0 || f >= n) return 0.f;
         const size_t k = size_t(f >> partBits), i = size_t((f & (partFrames - 1)) * 2 + ch);
         // Fixed loops can share the packed source and replace just
         // the edited parts with float samples.
-        if (packed.empty() || (!parts.empty() && parts[k])) return parts[k] ? parts[k].get()[i] : 0.f; // (null: with the page, StudioStreams.cpp)
+        if (stereo() || (!parts.empty() && parts[k])) return parts[k] ? parts[k].get()[i] : 0.f; // (null: with the page, StudioStreams.cpp)
+        if (!mono.empty()) return mono[k].get()[i / 2];
         const int16_t* p = packed[k].get();
         return p ? float(p[i]) * (1.f / 32768) : 0.f;
     }
-    long bytes() const { return n * (packed.empty() ? 8 : 4); }
+    long bytes() const { return n * (stereo() ? 8 : 4); }
     // a part that is with the page (StudioStreams.cpp) is null, and silent
-    bool has(size_t k) const { return packed.empty() ? parts[k] != nullptr : packed[k] != nullptr; }
+    bool has(size_t k) const { return !mono.empty() || (packed.empty() ? parts[k] != nullptr : packed[k] != nullptr); }
     bool here() const { for (size_t k = 0; k < count(); ++k) if (!has(k)) return false; return true; }
     void drop(size_t k) { if (packed.empty()) parts[k] = nullptr; else packed[k] = nullptr; }
     // frames [f, f + most) as far as they lie together; how many (0: past an end)
     long run(long f, long most, const float*& p) const {
         if (f < 0 || f >= n || most < 1) return 0;
         const long at = f & (partFrames - 1);
-        if (!packed.empty() && (parts.empty() || !parts[size_t(f >> partBits)])) {
+        if (!stereo() && (parts.empty() || !parts[size_t(f >> partBits)])) {
             // A packed part, a little at a time until the next call on this thread.
             constexpr long some = 1024;
             static thread_local float buf[some * 2];
@@ -78,13 +83,22 @@ struct Take {
 // a take from interleaved stereo frames, given in as many pieces as they come
 class TakeWriter {
 public:
-    explicit TakeWriter(int rate, bool pack = false) : t(std::make_shared<Take>()), small(pack) { t->rate = rate; } // pack: in 16 bits
+    explicit TakeWriter(int rate, bool pack = false, bool mono = false) : t(std::make_shared<Take>()), small(pack), single(mono) { t->rate = rate; } // pack: in 16 bits
     bool add(const float* x, long frames) { // false: no more memory
         while (frames > 0) {
             const long at = t->n & (Take::partFrames - 1), m = std::min(frames, Take::partFrames - at);
             if (small) {
                 if (at == 0) { open16 = Take::part16(); if (!open16) return false; t->packed.push_back(open16); }
                 for (long i = 0; i < m * 2; ++i) open16.get()[size_t(at * 2 + i)] = x[i] == x[i] ? Take::to16(x[i]) : int16_t(0);
+                t->n += m; x += m * 2; frames -= m;
+                continue;
+            }
+            if (single) {
+                if (at == 0) { open = Take::part(1); if (!open) return false; t->mono.push_back(open); }
+                for (long i = 0; i < m; ++i) {
+                    float v = x[2 * i];
+                    open.get()[at + i] = std::abs(v) < 1e6f ? v : 0.f;
+                }
                 t->n += m; x += m * 2; frames -= m;
                 continue;
             }
@@ -102,13 +116,13 @@ public:
     }
     long frames() const { return t->n; }
     int rate() const { return t->rate; }
-    int frameBytes() const { return small ? 4 : 8; }
+    int frameBytes() const { return small || single ? 4 : 8; }
     std::shared_ptr<const Take> done() { open.reset(); open16.reset(); if (t->n < 1) return nullptr; t->trim(); return std::move(t); } // (null: nothing in it)
 private:
     std::shared_ptr<Take> t;
     Take::Part open;
     Take::Part16 open16;
-    bool small = false;
+    bool small, single;
 };
 
 // Where the recorder writes: parts made ahead by the message thread (supply), filled by the audio thread (put). put says

@@ -357,7 +357,10 @@ const ofDrum = at => ['level', 'pan', ...(!at || A.stage.stands(at) ? ['depth'] 
 const drumName = (t, pad) => g.padsOf(S().tracks[t])[pad] || msg('daw-pad-number', { index: pad + 1 });
 /** what a lane moves. Under its own drum the drum's name is not said again */
 const sayLane = (l, alone) => {
-  if (l.target.param.startsWith('grid:')) return l.target.label;
+  if (l.target.param.startsWith('grid:')) {
+    const {track,pad}=l.target, tr=S().tracks[track];
+    return gridLabel(pad>=0?tr?.kit?.[pad]?.strip:tr,l.target.param);
+  }
   const t = l.target.track | 0, what = l.target.param === 'pitch' && l.target.pad >= 0 ? msg('daw-tune') : sayWhat(l.target.param, t);
   return l.target.pad >= 0 && !alone ? msg('rows-lane-of', { name: drumName(t, l.target.pad), what }) : what;
 };
@@ -381,17 +384,19 @@ const overOf = l => !l?.target?.module ? null : l.target.module === 'bus' ? 'bus
 /** what can be moved on a bus: as the song says it, its name, and its ends */
 function gridSettings(strip) {
   const out=[];
-  for (const j of strip?.joins||[]) {
-    const route=(j.from<0?msg('labgrid-in'):j.from+1)+' → '+
-      (j.to<0?msg('labgrid-out'):j.to+1);
+  const {inserts,joins}=M.gridOf(strip);
+  const name=c=>g.fxName(inserts.find(x=>x?.type!=='OFF' && x?.cell===c));
+  for (const j of joins) {
+    const route=j.to<0?msg('labgrid-dry'):(j.from<0?msg('labgrid-in'):name(j.from))+' → '+name(j.to);
     const add=(id,label)=>out.push(['grid:'+id+':'+j.from+':'+j.to,route+' · '+label,0,100]);
     add('level',msg('daw-level'));
     if (['lows','highs','loud','quiet'].includes(j.kind)) add('split',msg('labgrid-split'));
   }
-  for (const x of strip?.inserts||[]) if (['VERBLAB','DELAYLAB'].includes(x.type))
-    out.push(['grid:send:'+x.cell,(x.cell+1)+' · '+msg('labgrid-send'),0,3]);
+  for (const x of inserts) if (['VERBLAB','DELAYLAB'].includes(x?.type))
+    out.push(['grid:send:'+x.cell,g.fxName(x)+' · '+msg('labgrid-send'),0,3]);
   return out;
 }
+const gridLabel=(strip,param)=>gridSettings(strip).find(q=>q[0]===param)?.[1] || msg('labgrid-none');
 function gridLanes(t,pad=-1) {
   const tr=S().tracks[t], strip=pad<0?tr:tr.kit[pad]?.strip;
   return gridSettings(strip).filter(([param])=>!api.own(t,pad).some(l=>l.target.param===param))
@@ -404,7 +409,9 @@ const ofBus = k => [...gridSettings(S().buses[k]),['bus_level', msg('rows-what-l
 /** and on the whole song: how loud it is, and the stage's room */
 const ofSong = () => [...gridSettings(S().mix),['master', msg('rows-what-level'), 0, 100], ...(A.stage.on() ? A.stage.KEYS.map(k => ['stage_' + k, msg('stage-lane-' + k), 0, 100]) : [])];
 /** what a line of a bus or of the master moves there */
-const sayOver = l => l.target.module === 'bus' ? ofBus(l.target.k | 0).find(q => q[0] === l.target.param)?.[1] || sayWhat(l.target.param, 0)
+const sayOver = l => l.target.param.startsWith('grid:') ?
+  gridLabel(l.target.module==='bus'?S().buses[l.target.k]:S().mix,l.target.param) :
+  l.target.module === 'bus' ? ofBus(l.target.k | 0).find(q => q[0] === l.target.param)?.[1] || sayWhat(l.target.param, 0)
   : l.target.param === 'master' ? msg('rows-what-level') : l.target.param.startsWith('stage_') ? msg('stage-lane-' + l.target.param.slice(6)) : nice(l.target.label || l.label || l.target.param);
 /** what has just been added under a track is seen, from wherever it was added */
 function opened(t, pad) {

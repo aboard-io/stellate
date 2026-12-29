@@ -396,7 +396,7 @@
    "example": "grid.put track=2 cell=0 type=\"FILTERLAB\""
   },
   "grid.move": {
-   "about": "Moves an effect to an empty cell. Its joins let go.",
+   "about": "Moves an effect to an empty cell. Its lanes follow it. Joins stay connected where the effects still touch.",
    "args": {},
    "example": "grid.put track=2 cell=0 type=\"FILTERLAB\"\ngrid.put track=2 cell=1 type=\"DELAYLAB\"\ngrid.move track=2 slot=1 cell=5"
   },
@@ -408,7 +408,7 @@
    "example": "grid.load track=2 data=\"{\\\"inserts\\\":[],\\\"joins\\\":[]}\""
   },
   "grid.join": {
-   "about": "Routes sound between two cells that touch. Give the cells in the other order to turn the join around.",
+   "about": "Routes sound between two cells that touch. Swap the ends to reverse the join. Its lanes follow it.",
    "args": {
     "from": "The cell that sends. Use -1 for the strip input.",
     "to": "The cell that receives. Use -1 at both ends for Direct.",
@@ -417,7 +417,7 @@
     "split": "From 0 to 100. The crossover runs from 20 Hz to 20 kHz. The threshold runs from -60 to 0 dB.",
     "levels": "Up to 16 levels that repeat, one per sixteenth note.",
     "splits": "Up to 16 split settings that repeat, one per sixteenth note.",
-    "rate": "Speed of the sine wave in Hz.",
+    "rate": "Speed of the sine wave from 0 to 20 Hz.",
     "levelDepth": "How far the wave moves the level, in percentage points.",
     "splitDepth": "How far the wave moves the split, in percentage points."
    },

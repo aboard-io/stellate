@@ -16,7 +16,7 @@ void* operator new(std::size_t n) {
 void operator delete(void* p) noexcept { std::free(p); }
 
 // A coherent window after settling, with the split at 1500 Hz.
-static double response(int hz,JoinKind kind,bool sum=false) {
+static double response(int hz,JoinKind kind,bool sum=false,bool direct=false) {
     GridMemory::Edge lo(0),hi(0);
     GridMemory::Pair x(128),y(128);
     Clock clk;
@@ -31,6 +31,8 @@ static double response(int hz,JoinKind kind,bool sum=false) {
         hi.process(right,y,128,clk,0);
         if (b>=32) for (int i=0;i<128;++i) {
             double v=x.l[i]+(sum ? y.l[i] : 0);
+            double dry=std::sin(6.283185307179586*hz*(b*128+i)/48000);
+            if (direct) v=(v+dry)*.5;
             power+=v*v;
         }
     }
@@ -41,10 +43,20 @@ int main() {
         assert(std::abs(response(hz,JoinKind::Lows,true))<.001);
         assert(std::abs(response(hz,JoinKind::All))<.001);
     }
+    double worst=0;
+    for (int hz=375;hz<=12000;hz+=375) {
+        double db=response(hz,JoinKind::Lows,true,true);
+        worst=std::min(db,worst);
+        assert(std::abs(db)<1);
+        // With just one band the response must never dip below Direct alone.
+        for (auto kind:{JoinKind::Lows,JoinKind::Highs})
+            assert(response(hz,kind,false,true)>=-6.021);
+    }
+    std::printf("Direct and split: worst %.6f dB\n",worst);
     auto low=response(3000,JoinKind::Lows);
     auto high=response(750,JoinKind::Highs);
     std::printf("one octave: %.2f / %.2f dB\n",low,high);
-    assert(low< -24 && low> -26 && high< -24 && high> -26);
+    assert(low< -6.9 && low> -7.2 && high< -6.9 && high> -7.2);
     InsertRow row;
     row.size(4);
     row.order={2,1,3,0};

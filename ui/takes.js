@@ -94,7 +94,7 @@ const shipped = id => root.S88Recordings && root.S88Recordings.of(id);
 async function decoded(buf, rate) {
   const a = await new OfflineAudioContext(2, 1, rate).decodeAudioData(buf).catch(() => null); if (!a) return null;
   const l = a.getChannelData(0), r = a.numberOfChannels > 1 ? a.getChannelData(1) : l;
-  return { rate: a.sampleRate, frames: a.length, part(k) {
+  return { rate: a.sampleRate, frames: a.length, mono: a.numberOfChannels === 1, part(k) {
     const from = k * PART, n = Math.max(0, Math.min(PART, a.length - from)), x = new Float32Array(n * 2);
     for (let i = 0; i < n; ++i) { x[i * 2] = l[from + i]; x[i * 2 + 1] = r[from + i]; }
     return x;
@@ -103,7 +103,7 @@ async function decoded(buf, rate) {
 async function fromProgram(r) {
   const f = await fetch(r.file); if (!f.ok) throw new Error(r.title + ' did not load');
   const s = await decoded(await f.arrayBuffer(), r.rate); if (!s) throw new Error(r.title + ' could not be read');
-  return await put(r.id, { name: r.title, rate: s.rate }, s.frames, s.part) === r.id;
+  return await put(r.id, { name: r.title, rate: s.rate, mono: +s.mono }, s.frames, s.part) === r.id;
 }
 const coming = new Map(); // (asked for twice at once, it is read once)
 // Read a kept take for comparison without importing it into the engine.

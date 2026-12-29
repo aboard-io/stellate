@@ -251,7 +251,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
         fxTrack,
         fxSlot: u.slot,
         name: (u.cell+1)+' '+niceTitle(u.type)+grid.joins.filter(j=>j.from===u.cell)
-          .map(j=>' → '+(j.to+1)).join(''),
+          .map(j=>' → '+(j.to+1)+(j.kind==='all'?'':' · '+(root.S88L10n?.t('labgrid-'+j.kind)||j.kind))).join(''),
         type: 'switch',
         value: u.on ? 100 : 0,
         def: 100,

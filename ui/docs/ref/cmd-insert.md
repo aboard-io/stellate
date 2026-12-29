@@ -63,7 +63,7 @@ Table: Commands on this page
 grid.join [track=WHOLE] [bus=WHOLE] [pad=WHOLE] from=WHOLE to=WHOLE kind=TEXT [level=NUMBER] [split=NUMBER] [levels=LIST] [splits=LIST] [rate=NUMBER] [levelDepth=NUMBER] [splitDepth=NUMBER]
 ```
 
-Routes sound between two cells that touch. Give the cells in the other order to turn the join around.
+Routes sound between two cells that touch. Swap the ends to reverse the join. Its lanes follow it.
 
 Table: Arguments of grid.join
 
@@ -79,7 +79,7 @@ Table: Arguments of grid.join
 | `split` | number | No |  |  | From 0 to 100. The crossover runs from 20 Hz to 20 kHz. The threshold runs from -60 to 0 dB. |
 | `levels` | list | No |  |  | Up to 16 levels that repeat, one per sixteenth note. |
 | `splits` | list | No |  |  | Up to 16 split settings that repeat, one per sixteenth note. |
-| `rate` | number | No |  |  | Speed of the sine wave in Hz. |
+| `rate` | number | No |  |  | Speed of the sine wave from 0 to 20 Hz. |
 | `levelDepth` | number | No |  |  | How far the wave moves the level, in percentage points. |
 | `splitDepth` | number | No |  |  | How far the wave moves the split, in percentage points. |
 
@@ -134,7 +134,7 @@ See also: [`grid.join`](cmd-insert.md#grid-join), [`grid.move`](cmd-insert.md#gr
 grid.move [track=WHOLE] [bus=WHOLE] [pad=WHOLE] slot=WHOLE cell=WHOLE
 ```
 
-Moves an effect to an empty cell. Its joins let go.
+Moves an effect to an empty cell. Its lanes follow it. Joins stay connected where the effects still touch.
 
 Table: Arguments of grid.move
 

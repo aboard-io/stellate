@@ -72,11 +72,11 @@ function miniature(grid,at) {
     const [u,v]=to<0?[100,58]:pos(to);
     return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'"/>';
   }).join('');
-  return h('div',{class:'mx-grid'},svg,Array.from({length:15},(_,c)=>{
+  return h('div',{class:'mx-grid',...(row===TALL?{inert:'', 'aria-hidden':'true'}:{})},svg,Array.from({length:15},(_,c)=>{
     const slot=grid.inserts.findIndex(x=>busy(x) && x.cell===c), x=grid.inserts[slot];
     if (!x) return h('i');
     return h('button',{type:'button','data-cell':c,title:g.fxName(x),'aria-label':g.fxName(x),
-      class:x.on?'':'off',onclick:()=>openTile(at,x,slot)},g.fxName(x)[0]);
+      class:x.on===0?'off':'',onclick:()=>openTile(at,x,slot)},g.fxName(x)[0]);
   }));
 }
 function inserts(list, at, name) {
@@ -218,11 +218,14 @@ function draw(box) {
   row = small ? TALL : ROW;
   const ways = Math.max(...strips.map(([, at]) => at && (at.t == null || TR.midiInto(at.t) < 0) ? R.sentTo(at).length : 0)), all = ways * tall() + row + 2;
   // (the sends are there where the faders are still tall with them. Many of them scroll in their place, as the effects do)
-  const some = Math.min(places, 3) * ROW, least = Math.min(all, 2.5 * SEND), show = { ins: rows.ins ?? (small || high - REST - some > LEAST), snd: rows.snd ?? (small || high - REST - some - least > LEAST + 40) };
+  // Include the miniature, padding, border and gaps in the scroll budget.
+  const insertHeight = n => 3 + (n > 1 ? 54 : 0) + n * row + (n - 1) * (small ? 2 : 1);
+  const some = insertHeight(Math.min(places, 3)), least = Math.min(all, 2.5 * SEND), show = { ins: rows.ins ?? (small || high - REST - some > LEAST), snd: rows.snd ?? (small || high - REST - some - least > LEAST + 40) };
   const room = high - REST - LEAST - 40 - (show.ins ? some : 0);
   wayDeep = small || all <= room ? all : Math.max(least, Math.floor(room / SEND - .5) * SEND + SEND / 2);
   const free = high - REST - LEAST - (show.snd ? wayDeep : 0) + ROW / 2;
-  deep = small || places * ROW <= free ? places * row : Math.max(2.5, Math.floor(free / ROW - .5) + .5) * ROW; // (half a one at its foot says there are more)
+  deep = small || insertHeight(places) <= free ? insertHeight(places) :
+    Math.max(insertHeight(2) - ROW / 2, free); // (half a one at its foot says there are more)
   seen = show;
   if (U.console) {
     const body = h('div', { class: 'body', 'data-scroll': 'console' });
@@ -231,7 +234,7 @@ function draw(box) {
   }
   if (small && U.stage) return box.replaceChildren(h('div', { class: 'mxwrap small', 'data-scroll': 'stage' }, back(msg('dock-mixer'), () => { U.stage = false; paint(); }), stage.draw(true)));
   // (one strip alone has the room that its own things take)
-  if (small && U.strip) { const [q, at] = strips.find(([, at]) => idOf(at || { g: -1 }) === U.strip) || [{}, null]; deep = (1 + (q.inserts || []).filter(busy).length) * row; wayDeep = (at ? R.sentTo(at).length : 0) * tall() + row + 2; }
+  if (small && U.strip) { const [q, at] = strips.find(([, at]) => idOf(at || { g: -1 }) === U.strip) || [{}, null]; deep = insertHeight(1 + (q.inserts || []).filter(busy).length); wayDeep = (at ? R.sentTo(at).length : 0) * tall() + row + 2; }
   const list = channels(), over = keptBuses(), last = keptMaster();
   // (the channel that is chosen is one that can be seen, when it is chosen: afterwards a hand may scroll away from it)
   const id = U.bus || (list.find(q => q.on) || { id: 't' + U.t }).id;

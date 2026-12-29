@@ -154,7 +154,9 @@ function goes(s, lane, was = path => path.reduce((x, k) => x?.[k], s)) {
     const [,field,a,b]=pid.split(':');
     const home=mod==='master'?['mix']:mod==='bus'?['buses',k]:
       g.pad>=0?['tracks',t,'kit',g.pad,'strip']:['tracks',t];
-    const strip=home.reduce((/** @type {any} */ x,i)=>x?.[i],s);
+    const owner=home.reduce((/** @type {any} */ x,i)=>x?.[i],s);
+    if (!owner) return null;
+    const strip=root.S88.gridOf(owner);
     if (field==='send') {
       const i=strip?.inserts?.findIndex((/** @type {any} */ x)=>x.cell===+a);
       return i>=0 && ['DELAYLAB','VERBLAB'].includes(strip.inserts[i].type)

@@ -1696,6 +1696,11 @@ function board({ctx,sheet,control,shown,status}) {
       h('b',null,word('send')));
     const modes=['always','notes','trigger','hold'].map((id,send)=>{
       const b=key(id,['∞','◢','⚡','Ⅱ'][send],send===mode,()=>put({send}));
+      if (send===3) {
+        b.setAttribute('aria-keyshortcuts','H');
+        b.title=word('hold')+' (H)';
+        b.append(h('kbd',{'aria-hidden':'true'},'H'));
+      }
       b.dataset.send=String(send);
       b.dataset.k=host.id+'.send.'+send;
       return b;

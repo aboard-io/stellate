@@ -179,4 +179,5 @@
 .pl .mx-grid > button,.mx-grid > i { min-width:0; margin:2px; border-radius:3px;
   background:#245468; color:white; font:600 10px system-ui; padding:0 }
 .mx-grid > i { background:#d7dfe3 }
+.mxone .mx-grid { pointer-events:none }
 .pl .mx-grid > button.off { color:#334956; background:#dee4ea }

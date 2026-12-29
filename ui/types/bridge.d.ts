@@ -48,7 +48,7 @@ interface LooperState { inputMissing?: boolean; sel: number; cc: number; learn: 
 /** RESAMPLE TO CUBE's job (section 46) */
 interface CubeJob { state: number; done: number; id: number }
 /** a take in the engine's media store */
-interface Take { id: number; kind: string; name: string; frames: number; bytes: number; rate: number; bpm?: number; used?: boolean; loaded?: boolean; pts?: any; dims?: any; pack?: number }
+interface Take { id: number; kind: string; name: string; frames: number; bytes: number; rate: number; bpm?: number; used?: boolean; loaded?: boolean; pts?: any; dims?: any; pack?: number; mono?: number }
 /** a take as a song file carries it (M.audioOut, M.audioIn) */
 interface TakeFile { id: number; kind: string; name: string; pcm: string | string[]; rate?: number; bpm?: number; pts?: any; dims?: any }
 

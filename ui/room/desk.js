@@ -54,11 +54,11 @@ function inserts(p, q, at, x, z, width) {
   // Turn the narrow strip just as the phone does.
   const pos=cell=>{
     const row=Math.floor(cell/5),col=cell%5;
-    return [x+width*(wide?(col-2)/5:(row-1)/3),z+(wide?row*2.4:col*1.54)];
+    return [x+width*(wide?(col-2)/5:(row-1)/3),z+(wide?row*2.4:col*1.32)];
   };
   p.links ||= [];
   for (const j of grid.joins) {
-    const [a,b]=j.to<0?[x+width*.46,z+6.7]:pos(j.to);
+    const [a,b]=j.to<0?[x+width*.46,z+(wide?6.7:6.1)]:pos(j.to);
     const [u,v]=j.from>=0?pos(j.from):j.to<0?[x-width*.46,b]:[a-.5,b-.64];
     p.links.push([u,v,a,b]);
   }
@@ -69,7 +69,7 @@ function inserts(p, q, at, x, z, width) {
     p.button(cx,cz,r,green,name,'insert.bypass',args,fx.on!==0,
       {legend:label(name,wide?5:3),gridCell:fx.cell});
     if (wide || grid.inserts.length<=3)
-      p.knob(wide?cx+1:cx,wide?cz:cz+.79,r*.78,milk,'Mix','insert.mix',args,
+      p.knob(wide?cx+1:cx,wide?cz:cz+.66,r*.78,milk,'Mix','insert.mix',args,
         fx.mix,M.insert({type:fx.type}).mix,{step:1,unit:'%',bare:true});
   });
 }

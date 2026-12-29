@@ -21,19 +21,9 @@ struct GridMemory {
     };
     struct Edge {
         PdcLine line;
-        // Linkwitz-Riley fourth order. Two Butterworth sections on
-        // each side give a flat all-pass sum with one turn of phase.
-        struct Section {
-            double a=0,b=0;
-            double run(double x,double g,bool high) {
-                constexpr double k=1.4142135623730951;
-                double band=(a+g*(x-b))/(1+g*(g+k));
-                double low=b+g*band;
-                a=2*band-a;
-                b=2*low-b;
-                return high ? x-k*band-low : low;
-            }
-        } filter[2][2];
+        // Bilinear one-pole, with the residual as the high band.
+        // The two outputs sum to the input even while the corner moves.
+        double state[2]{};
         float env=0, gate=0, gain=-1, cut=-1;
         int warm=0, fade=0, drain=0;
         bool fresh=true, muted=false;
@@ -96,8 +86,9 @@ struct GridMemory {
                 }
                 auto one=[&](float& v,int c) {
                     if (band) {
-                        bool high=j.kind==JoinKind::Highs;
-                        v=float(filter[c][1].run(filter[c][0].run(v,cut,high),cut,high));
+                        double low=(state[c]+cut*v)/(1.+cut);
+                        state[c]=2*low-state[c];
+                        v=j.kind==JoinKind::Highs ? v-float(low) : float(low);
                     }
                     if (dynamics) v=j.kind==JoinKind::Loud ? v*gate : v-v*gate;
                     v*=gain;
@@ -192,7 +183,7 @@ struct GridMemory {
         for (auto* bank:{&edges,&ends,&reference,&roots}) for (auto& path:*bank) {
             auto& e=*path;
             e.line.reset();
-            for (auto& pair:e.filter) for (auto& f:pair) f={};
+            e.state[0]=e.state[1]=0;
             e.env=e.gate=0;
             e.cut=e.gain=-1;
             e.fade=e.warm=e.drain=0;

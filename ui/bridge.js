@@ -1164,7 +1164,7 @@ M.audioOut = async ids => {
     const t = M.takes.find(x => x.id === id); if (!t) continue;
     if (t.kind === 'CUBE') { const pcm = await call('audioPcm', id); if (pcm) out.push({ id, kind: t.kind, name: t.name, pcm, pts: t.pts, dims: t.dims }); continue; }
     const pcm = []; for (let f = 0; f < t.frames; f += 65536) pcm.push(await call('audioPcm', id, f, Math.min(t.frames, f + 65536), t.pack ? 16 : 32));
-    out.push({ id, kind: t.kind, name: t.name, bpm: t.bpm || 0, rate: t.rate, ...(t.pack ? { pack: 1, bits: 16 } : {}), pcm });
+    out.push({ id, kind: t.kind, name: t.name, bpm: t.bpm || 0, rate: t.rate, ...(t.pack ? { pack: 1, bits: 16 } : {}), ...(t.mono ? { mono: 1 } : {}), pcm });
   }
   return out;
 };

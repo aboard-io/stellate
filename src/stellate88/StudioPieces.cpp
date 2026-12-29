@@ -66,7 +66,10 @@ void Studio::lookUp(Snapshot& s) {
         n.used = now;
         if (!pieces.on || n.refused || (k < Pieces::VOX ? bool(pieces.cards[k]) : pnet::registry().vox4.loaded)) return;
         pieces.want(n.file, 0, 0, now);
-        if (!asked[k]) coming += k == Pieces::VOX ? netRoom(3600 * heap::KB) : netRoom(2100 * heap::KB); // (once, however many sing by it)
+        // Reserve the resident singer weights once. Card::load keeps the
+        // matrices quantized. pieceRoom checks the temporary file too.
+        constexpr size_t singerBytes = 2100 * heap::KB;
+        if (!asked[k]) coming += k == Pieces::VOX ? netRoom(3600 * heap::KB) : Need{ singerBytes, singerBytes };
         asked[k] = true;
     };
     for (int i = 0; i < s.song.nTracks; ++i) {

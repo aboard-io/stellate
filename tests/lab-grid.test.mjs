@@ -132,6 +132,30 @@ for(const [at,address,base] of [
     assert.deepEqual(window.S88Automation.forEngine(M.song).at(-1).to[0].p,[...base,...part]);
   }
 }
+// Flip and move remap the join and the Lab's own lane together.
+for(const [at,address,base] of [
+  [{t:0},{track:0},['tracks',0]],
+  [{t:0,pad:0},{track:0,pad:0},['tracks',0,'kit',0,'strip']],
+  [{g:0},{module:'bus',g:0},['buses',0]],
+  [{g:-1},{module:'master'},['mix']]
+]) {
+  command('grid.put',{...at,cell:3,type:'FILTERLAB'});
+  command('grid.join',{...at,from:3,to:4,kind:'lows',levels:[20,80]});
+  command('auto.add',{...address,param:'grid:split:3:4',lo:0,hi:100,points:[{bar:0,val:.5}]});
+  const last=()=>M.song.automation.at(-1).target.param;
+  command('grid.join',{...at,from:4,to:3,kind:'lows'});
+  assert.equal(last(),'grid:split:4:3');
+  command('grid.move',{...at,slot:0,cell:8});
+  assert.equal(last(),'grid:split:8:3');
+  const strip=base.reduce((s,k)=>s[k],M.song);
+  assert.deepEqual(strip.joins[1].levels,[20,80]);
+  assert.deepEqual(window.S88Automation.forEngine(M.song).at(-1).to[0].p,[...base,'joins',1,'split']);
+  assert.equal(M.song.automation.filter(l=>l.target.param==='grid:send:8').length,1);
+  D.undo();
+  assert.equal(last(),'grid:split:4:3');
+  D.undo();
+  assert.equal(last(),'grid:split:3:4');
+}
 const zip=require('../ui/os/export/dawproject.js');
 const project=song(grid);
 const file=zip.exportProjectSync(project);
@@ -164,3 +188,31 @@ for(const {name,grid} of F.banks()) {
   }
 }
 console.log('All five presets change when any one Lab is turned down');
+
+// Match the solo Keys phrase at bar 17 in River, including the first repeats.
+async function keys(grid) {
+  const s=structuredClone(require('../ui/songs/river.json'));
+  for (const tr of s.tracks) {
+    tr.solo=+(tr.name==='KEYS');
+    tr.mute=0;
+    if (tr.solo) Object.assign(tr,grid,{sends:[0,0,0]});
+  }
+  const e=await offline(48000);
+  try {
+    assert.ok(e.call('setSong',JSON.stringify(s)));
+    e.call('transport',{mode:'SONG'});
+    e.call('locate',{bar:17});
+    e.call('play');
+    let power=0;
+    for (let b=0;b<300;b++) for (const x of e.process(128))
+      for (let i=0;i<128;i++) power+=x[i]*x[i];
+    return 10*Math.log10(power/(300*256));
+  } finally { e.free(); }
+}
+const dry=await keys({inserts:[],joins:[]});
+assert.ok(Number.isFinite(dry));
+for (const {name,grid} of F.banks()) {
+  const db=await keys(grid)-dry;
+  console.log(name,db.toFixed(2),'dB from dry');
+  assert.ok(Math.abs(db)<=2,name);
+}

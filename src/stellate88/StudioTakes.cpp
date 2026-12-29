@@ -58,7 +58,7 @@ int Studio::takePut(int id, const Json& meta, const float* x, size_t frames) {
         m.id = id;
         m.name = meta["name"].str("TAKE").substr(0, 40);
         m.bpm = std::clamp(meta["bpm"].num(0), 0.0, BPM_MAX);
-        takesOpen[id] = { m, std::make_unique<TakeWriter>(int(std::lround(rate)), meta["pack"].integer(0) != 0) };
+        takesOpen[id] = { m, std::make_unique<TakeWriter>(int(std::lround(rate)), meta["pack"].integer(0) != 0, meta["mono"].integer(0) != 0) };
     }
     const auto it = takesOpen.find(id);
     if (it == takesOpen.end()) return -1;

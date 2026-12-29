@@ -293,8 +293,8 @@ function banks() {
     tile('DELAYLAB',6,100,'Wide triplet')];
   const direct=level=>edge(-1,-1,'all',level);
   return [
-    ['shared',space,[edge(0,1,'all',88),edge(6,1,'all',55)]],
-    ['difference',space,[edge(0,1),edge(0,6,'removed'),edge(6,1,'all',65)]],
+    ['shared',space,[direct(88),edge(0,1,'all',88),edge(6,1,'all',55)]],
+    ['difference',space,[direct(88),edge(0,1),edge(0,6,'removed'),edge(6,1,'all',65)]],
     ['crush',[tile('FUZZLAB',0,100,'Old converter')],
       [direct(85),edge(-1,0,'all',32)]],
     ['wide',[tile('DELAYLAB',0,100,'Wide triplet'),tile('MODLAB',1,78,'High sides')],
@@ -432,12 +432,14 @@ function card(g,at,label) {
         return btn;
       });
       const direction=()=>name(from)+' → '+name(to);
-      const way=input?null:button(direction(),()=>{
+      const flip=()=>msg('labgrid-flip',{path:direction()});
+      const way=input?null:button(flip(),()=>{
         [from,to]=[to,from];
         if (j) change({});
         else {
-          way.title=way.textContent=direction();
-          way.setAttribute('aria-label',direction());
+          way.textContent=direction();
+          way.title=flip();
+          way.setAttribute('aria-label',flip());
         }
       },direction());
       if (way) way.className='lg-way';
@@ -445,6 +447,67 @@ function card(g,at,label) {
         min:0,max:100,value:j?.[k]??100,def:k==='level'?100:50,color,format,
         set:(v,m)=>change({[k]:v},m),done:g.paint});
       const band=['lows','highs'].includes(j?.kind);
+      const split=band || ['loud','quiet'].includes(j?.kind);
+      const motion=field=>{
+        const key=field+'s', depth=field+'Depth';
+        const label=field==='level'?msg('daw-level'):title('split');
+        const id='edge.'+a+'.'+b+'.'+field;
+        const value=()=>M.gridOf(owner(M.song,at)).joins.find(q=>ends(q,a,b));
+        const steps=()=>value()[key]||[];
+        const bars=h('div',{class:'lg-bars'});
+        function drawSteps() {
+          bars.replaceChildren(...steps().map((v,i)=>P.range({
+            id:id+'.'+i,label:msg('labgrid-step',{n:i+1}),value:v,up:true,bare:true,
+            min:0,max:100,step:1,color,def:value()[field],
+            set:(v,m)=>{
+              const next=steps().slice();
+              next[i]=v;
+              change({[key]:next},m);
+            },done:g.paint
+          })));
+          position();
+        }
+        const length=P.range({id:id+'.length',label:title('steps'),color,
+          min:0,max:16,step:1,value:steps().length,def:0,
+          set:(n,m)=>{
+            const old=steps();
+            change({[key]:Array.from({length:Math.round(n)},(_,i)=>old[i]??value()[field])},m);
+            drawSteps();
+          },done:g.paint});
+        const rate=P.range({id:id+'.rate',label:msg('lfo-rate'),color,
+          min:0,max:20,step:.01,def:1,value:j.rate??1,format:v=>v.toFixed(2)+' Hz',
+          set:(rate,m)=>{change({rate},m);plot.redraw();},done:g.paint});
+        const amount=P.range({id:id+'.depth',label:msg('labs-depth'),color,
+          min:-100,max:100,step:1,mid:true,value:j[depth]??0,def:0,
+          set:(v,m)=>{change({[depth]:v},m);plot.redraw();},done:g.paint});
+        const plot=W.S88LfoShape.plot({
+          name:title('lfo'),song:id,compact:true,bpm:()=>M.song.bpm,done:g.paint,
+          lfo:()=>{
+            const q=value(), hz=q.rate??1;
+            return {shape:0,div:0,rate:127/12*Math.log2(Math.max(.01,hz)/.02),
+              depth:hz?q[depth]??0:0};
+          },
+          handles:list=>list.filter(q=>q.id==='rate'),
+          run:(_,{value},m)=>{
+            const hz=Math.min(20,Math.round(2*2**(12*value/127))/100);
+            change({rate:hz},m);
+            rate.sees(hz);
+          }
+        });
+        const back=button(title('join'),()=>{show();box.querySelector('[data-motion="'+field+'"]')?.focus();},
+          '‹',directionName(), '·',label);
+        back.className='lg-way';
+        box.replaceChildren(back,length,bars,h('div',{class:'lab-motion'},plot.el),rate,amount);
+        drawSteps();
+        back.focus({preventScroll:true});
+      };
+      const directionName=()=>direct?title('dry'):input?title('in')+' → '+name(to):direction();
+      const motionButton=field=>{
+        const label=(field==='level'?msg('daw-level'):title('split'))+' · '+title('motion');
+        const btn=button(label,()=>motion(field),label);
+        btn.dataset.motion=field;
+        return btn;
+      };
       box.replaceChildren(...[
         pairs.length>1 && h('div',{class:'lg-pairs'},pairs.map(([a,b],i)=>{
           const pair=button(name(a)+' / '+name(b),()=>{index=i;show();},pic(inserts[slot(a)].type),
@@ -454,8 +517,8 @@ function card(g,at,label) {
         })),
         h('div',{class:'lg-choices'},choices),way,
         (j || input&&!direct) && slider('level',msg('daw-level'),v=>Math.round(v)+'%'),
-        (band || ['loud','quiet'].includes(j?.kind)) &&
-          slider('split',title(band?'hz':'threshold'),v=>band?Math.round(20*1000**(v/100))+' Hz':(v*.6-60).toFixed(1)+' dB')
+        split && slider('split',title(band?'hz':'threshold'),v=>band?Math.round(20*1000**(v/100))+' Hz':(v*.6-60).toFixed(1)+' dB'),
+        j && h('div',{class:'lg-motion'},motionButton('level'),split && motionButton('split'))
       ].filter(Boolean));
       position();
     };
@@ -513,7 +576,7 @@ function card(g,at,label) {
       const label=title('in')+' → '+name(cell);
       const start=button(label,e=>seam(e.currentTarget,[[-1,cell]]),
         h('span',null,entry?.level===0?'○':entry && entry.kind!=='all'?
-          signs[modes.indexOf(entry.kind)]:down?'↓':'→'));
+          signs[modes.indexOf(entry.kind)]:'⇥'));
       start.className='lg-start';
       start.dataset.k=host.id+'.input';
       tile.append(start);
@@ -547,18 +610,35 @@ function card(g,at,label) {
     },pic(item.type,19),h('span',null,name(cell)),Face.small(host));
     open.className='lg-open';
     open.dataset.k=host.id+'.open';
+    open.setAttribute('aria-keyshortcuts','Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown Delete Backspace');
+    open.title=name(cell)+' · '+title('keys');
+    open.setAttribute('aria-description',title('keys'));
+    open.addEventListener('contextmenu',e=>{
+      e.preventDefault();
+      moved=false;
+      P.menu(open,[
+        {label:msg('fxface-open',{name:name(cell)}),go:()=>open.click()},
+        ...[['←',-1,0],['→',1,0],['↑',0,-1],['↓',0,1]]
+          .filter(([,dx,dy])=>x+dx>=0 && x+dx<width && y+dy>=0 && y+dy<height)
+          .map(([arrow,dx,dy])=>{
+            const to=down?(x+dx)*5+y+dy:(y+dy)*5+x+dx;
+            return {label:title('move')+'   Alt + '+arrow,off:slot(to)>=0,
+              go:()=>move(to)};
+          }),
+        {label:msg('fxface-remove',{name:name(cell)})+'   Delete',go:()=>run('insert.remove',{slot:k})}
+      ],{label:name(cell)});
+    });
+    const move=to=>{
+      if (to===cell || !run('grid.move',{slot:k,cell:to})) return;
+      if (M.gridOf(owner(M.song,at)).joins.length<joins.length) g.say(title('released'));
+      requestAnimationFrame(()=>document.querySelector('[data-grid="'+boardId+'"] [data-cell="'+to+'"] .lg-open')?.focus());
+    };
     open.addEventListener('keydown',e=>{
       const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
       if (e.altKey && delta) {
         e.stopPropagation();e.preventDefault();
-        const dest=field.querySelector('[data-cell="'+(down?(x+delta[0])*5+y+delta[1]:
-          (y+delta[1])*5+x+delta[0])+'"]');
-        if (!dest || x+delta[0]<0 || x+delta[0]>=width || y+delta[1]<0 || y+delta[1]>=height) return;
-        const to=Number(dest.dataset.cell);
-        if (run('grid.move',{slot:k,cell:to})) {
-          if (joins.some(j=>j.from===cell||j.to===cell)) g.say(title('released'));
-          requestAnimationFrame(()=>document.querySelector('[data-grid="'+boardId+'"] [data-cell="'+to+'"] .lg-open')?.focus());
-        }
+        const [u,v]=[x+delta[0],y+delta[1]];
+        if (u>=0 && u<width && v>=0 && v<height) move(down?u*5+v:v*5+u);
       }
       if (e.key==='Delete' || e.key==='Backspace') {
         e.stopPropagation();e.preventDefault();run('insert.remove',{slot:k});
@@ -581,9 +661,7 @@ function card(g,at,label) {
       open.onpointerup=ev=>{
         const dest=target(ev);
         if (!moved || !field.contains(dest)) return;
-        const to=Number(dest.dataset.cell);
-        if (to!==cell && run('grid.move',{slot:k,cell:to}) && joins.some(j=>j.from===cell||j.to===cell))
-          g.say(title('released'));
+        move(Number(dest.dataset.cell));
       };
     });
     const power=button(msg(item.on===0?'fxface-on':'fxface-off'),()=>run('insert.bypass',{slot:k}),icon('power',15));
@@ -607,6 +685,9 @@ function card(g,at,label) {
     }).join(', ');
     const b=button(description,e=>seam(e.currentTarget,pairs),h('span',null,text));
     b.className='lg-seam';
+    if (Number.isInteger(x) && Number.isInteger(y)) {
+      b.dataset.corner=pairs.length===2?'both':(pairs[0][1]-pairs[0][0]===6?'down':'up');
+    }
     for (const [a,c] of pairs) {
       const j=link(a,c);
       if (!j) continue;

@@ -29,12 +29,10 @@ const error=(a,b)=>peak(a.map((v,i)=>v-b[i]));
 for(const [lo,hi] of [['lows','highs'],['loud','quiet']]) {
   const out=await render([dry(0),dry(1),dry(6)],[edge(0,1,lo),edge(0,6,hi)]);
   console.log(lo,hi,error(out,reference));
-  if (lo==='loud') assert.ok(error(out,reference)<1e-6);
-  else {
-    // The crossover rotates phase. Measure power over whole cycles.
-    const power=x=>x.subarray(24000,36000).reduce((sum,v)=>sum+v*v,0);
-    assert.ok(Math.abs(power(out)/power(reference)-1)<.001);
-  }
+  assert.ok(error(out,reference)<1e-6);
+  const mixed=await render([dry(0),dry(1)],[
+    edge(-1,0,lo,{level:50}),edge(-1,1,hi,{level:50}),edge(-1,-1,'all',{level:50})]);
+  assert.ok(error(mixed,reference)<1e-6,'Direct plus split, sample for sample');
 }
 const expected=await render([late(0)],[]);
 const parallel=await render([late(0),dry(5),dry(1)],[edge(0,1,'all',{level:50}),edge(5,1,'all',{level:50})]);
@@ -140,7 +138,13 @@ const lane=(path,value,hi=100)=>s=>{
 const mute=await render([dry(0),dry(1)],joined,null,365,lane(['joins',0,'level'],0));
 assert.equal(peak(mute.subarray(4000)),0);
 const floor=await render([dry(0)],[edge(-1,0,'lows')],null,365,lane(['joins',0,'split'],0));
-assert.ok(peak(floor.subarray(16000))<.001);
+// At 440 and 660 Hz a 20 Hz one-pole passes about 4.5% and 3%.
+// Automation must give the same result as setting that corner by hand.
+const low=await render([dry(0)],[edge(-1,0,'lows',{split:0})]);
+const ratio=peak(floor.subarray(16000))/peak(reference.subarray(16000));
+console.log('20 Hz cutoff, 440 + 660 Hz',ratio);
+assert.ok(ratio>.029 && ratio<.047);
+assert.ok(error(low.subarray(16000),floor.subarray(16000))<1e-6);
 const gated=await render([{...delay,pattern:0}],[],null,365,lane(['inserts',0,'send'],2/3,3));
 assert.equal(peak(gated.subarray(8000)),0);
 // A USER program copies the mono key to both channels.

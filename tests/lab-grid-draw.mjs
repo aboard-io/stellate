@@ -16,6 +16,8 @@ class Element {
     this.dataset={};
     this.style={setProperty(k,v){this[k]=v;}};
   }
+  focus(){}
+  remove(){}
   get lastChild(){return this.children.at(-1);}
   querySelector(){return null;}
   setAttribute(k,v){this.attrs[k]=v;}
@@ -29,6 +31,10 @@ global.document={createElement:t=>new Element(t),createElementNS:(_,t)=>new Elem
 for (const file of ['kit/icons','kit/iconsvg','kit/plain','kit/fx-shapes','kit/fx-labs','kit/fx-face','daw-effects'])
   require('../ui/'+file+'.js');
 window.S88Icons.take(window.S88IconSvgs);
+window.S88Frames={alone:e=>e};
+window.S88Hold={over(){},rests(){}};
+require('../ui/music-labels.js');
+require('../ui/kit/lfo-shape.js');
 const {S88:M,S88Doc:D,S88C:C,S88DawEffects:F,S88Plain:P}=window;
 window.S88FxFace.small=()=>null;
 let menu,pop;
@@ -80,14 +86,33 @@ for (const phone of [false,true]) {
     assert.ok(pop.sheet);
     assert.ok(608+parseFloat(arrangement.board.style.translate.split(' ')[1])<=488);
   } else assert.ok(parseFloat(pop.style.left)>244);
-  assert.equal(menu.children[1].attrs.title,"DELAYLAB → VERBLAB");
+  assert.equal(menu.children[1].attrs['aria-label'],"Reverse DELAYLAB → VERBLAB");
   menu.children[0].children[1].click();
   assert.equal(M.song.tracks[0].joins[1].from,6);
   const way=menu.children[1];
   way.click();
-  assert.equal(menu.children[1].attrs.title,"VERBLAB → DELAYLAB");
+  assert.equal(menu.children[1].attrs['aria-label'],"Reverse VERBLAB → DELAYLAB");
   assert.equal(menu.children[1].attrs['aria-label'],menu.children[1].attrs.title);
   menu.children[1].click();
+  menu.children[0].children[2].click();
+  for (const [i,field] of ['level','split'].entries()) {
+    menu.lastChild.children[i].click();
+    const [back,length,bars,motion,rate,amount]=menu.children;
+    assert.equal(motion.children[0].attrs.class,'lf-pic');
+    length.put(4,'steps');
+    assert.equal(bars.children.length,4);
+    bars.children[2].put(33,'step');
+    rate.put(.5,'speed');
+    amount.put(-19,'depth');
+    const j=M.song.tracks[0].joins[1];
+    assert.equal(j[field+'s'][2],33);
+    assert.equal(j[field+'Depth'],-19);
+    assert.equal(j.rate,.5);
+    length.put(0,'clear');
+    assert.deepEqual(M.song.tracks[0].joins[1][field+'s'],[]);
+    back.click();
+  }
+  menu.children[0].children[1].click();
   const field=draw(), cols=phone?3:5, rows=15/cols, pitch=phone?118:150;
   const width=cols*pitch, height=rows*106;
   const items=[`<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" color="#186186">
@@ -112,7 +137,8 @@ for (const phone of [false,true]) {
       <rect rx="11" width="${pitch-12}" height="94" fill="${power?'white':'url(#cut)'}" stroke="#687985"/>`);
 
     if (power) {
-      const i=names.findIndex(v=>v.toUpperCase()===open.attrs.title);
+      assert.match(open.attrs['aria-keyshortcuts'],/Alt\+ArrowRight.*Delete/);
+      const i=names.findIndex(v=>v.toUpperCase()===open.attrs['aria-label']);
       layer.push('<g transform="translate(8,6)">'+open.children[0].innerHTML+'</g>',
         '<g transform="translate('+(pitch-35)+',8)">'+power.children[0].innerHTML+'</g>',
         `<text x="${(pitch-12)/2}" y="39" text-anchor="middle" font-family="Helvetica" font-size="12" fill="#186186">${names[i]}</text>`,
@@ -120,9 +146,9 @@ for (const phone of [false,true]) {
     }
     const start=tile.children.find(b=>b.className==='lg-start');
     if (start) {
-      const y=phone?17:72;
-      layer.push(`<circle cx="22" cy="${y}" r="12" fill="white" stroke="#627581"/>
-        <text x="22" y="${y+5}" text-anchor="middle" font-size="16">${start.children[0].children[0]}</text>`);
+      const y=74;
+      layer.push(`<rect x="0" y="${y-13}" width="28" height="26" rx="8" fill="#254f62"/>
+        <text x="14" y="${y+5}" text-anchor="middle" fill="white" font-size="16">${start.children[0].children[0]}</text>`);
     }
     layer.push('</g>');
   }
@@ -149,7 +175,7 @@ for(const cell of [0,1,5,6])
 const seams=draw().children.filter(b=>b.className==='lg-seam');
 assert.equal(seams.length,5);
 const crossing=seams.find(b=>b.children[0].children[0]==='○○');
-assert.ok(crossing);
+assert.equal(crossing.dataset.corner,'both');
 crossing.click();
 assert.equal(menu.children[0].children.length,2);
 assert.equal(menu.children[0].children[0].attrs["aria-pressed"],"true");
@@ -171,4 +197,34 @@ for(const [css,ink,bg,min] of [[grid,'687985','dae0e5',3],[grid,'627581','ffffff
     [face,'607381','edf1f4',3],[face,'364752','d8dfe4',4.5],[grid,'404d55','dce2e6',4.5]]) {
   assert.ok(css.includes('#'+ink) && (bg==='ffffff'||css.includes('#'+bg)));
   assert.ok(light(bg)/light(ink)>=min);
+}
+
+// The lanes shown on an old row use the same names and addresses as its grid.
+window.S88ChordFlow=()=>({});
+require('../ui/daw-rows.js');
+const rows=window.S88DawRows(g);
+H.write(s=>{
+  s.tracks[0].inserts=['FILTERLAB','VERBLAB'].map(type=>({type}));
+  delete s.tracks[0].joins;
+});
+const lane=param=>rows.sayLane({target:{track:0,param}});
+assert.equal(lane('grid:send:1'),'VERBLAB · Send');
+assert.equal(lane('grid:level:0:1'),'FILTERLAB → VERBLAB · Level');
+
+// The fifth place down a narrow Room strip and its Mix knob clear the EQ.
+window.S88DawTracks={};
+require('../ui/room/synth-hand.js');
+require('../ui/room/desk.js');
+assert.ok(D.load(song({inserts:[M.insert({type:'FILTERLAB',cell:4})],joins:[]})));
+const desk=window.S88RoomDesk, panel=desk.panel(M.song);
+const controls=panel.strips[0].controls;
+const eq=controls.find(q=>q.label==='Hi');
+const tile=controls.filter(q=>q.command.startsWith('insert.'));
+assert.equal(tile.length,2);
+const {roll,y,z}=panel.pose,c=Math.cos(roll),sn=Math.sin(roll);
+desk.laid.set(1,{...panel,song:M.song,body:{lies:{...panel,...panel.pose}}});
+for (const q of tile) {
+  assert.ok(q.z+q.r<eq.z-eq.r);
+  const line={from:[q.x,y+10*c-q.z*sn,z+10*sn+q.z*c],dir:[0,-c,-sn]};
+  for (const touch of [false,true]) assert.equal(desk.under({slot:1},line,touch,1000)?.p,q);
 }

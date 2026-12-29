@@ -364,6 +364,15 @@ function gridEdit(c,a,action) {
   const extra=/** @type {Op[]} */ ([]);
   let proposed=c.s;
   const {inserts} = grid;
+  // Retarget in the same undo step as the graph. The slot order stays put.
+  const follow = (/** @type {string} */ oldKey, /** @type {string} */ newKey) => {
+    (c.s.automation || []).forEach((lane,i)=>{
+      const t=lane.target;
+      const same=a.g===-1 ? t.module==='master' : a.g!=null ? t.module==='bus' && t.k===a.g :
+        !t.module && t.track===a.t && (t.pad??-1)===(a.pad??-1);
+      if (same && t.param===oldKey) extra.push(O.set(['automation',i,'target','param'],newKey));
+    });
+  };
   const cell = a.cell;
   const occupied = (/** @type {number} */ k) => inserts.some(x=>x.type!=='OFF' && x.cell===k);
   if (action==='put' || action==='move') {
@@ -400,7 +409,16 @@ function gridEdit(c,a,action) {
     } else {
       const x = inserts[a.slot];
       if (!x || x.type==='OFF') return fail('Choose an effect to move.');
-      grid.joins=grid.joins.filter(j=>j.from!==x.cell && j.to!==x.cell);
+      const old=x.cell;
+      follow('grid:send:'+old,'grid:send:'+cell);
+      grid.joins=grid.joins.flatMap(j=>{
+        if (j.from!==old && j.to!==old) return [j];
+        const from=j.from===old?cell:j.from, to=j.to===old?cell:j.to;
+        for (const field of ['level','split'])
+          follow('grid:'+field+':'+j.from+':'+j.to,'grid:'+field+':'+from+':'+to);
+        if (from>=0 && (Math.abs(from%5-to%5)>1 || Math.abs(Math.floor(from/5)-Math.floor(to/5))>1)) return [];
+        return [{...j,from,to}];
+      });
       x.cell=cell;
     }
   } else if (action==='join') {
@@ -412,6 +430,9 @@ function gridEdit(c,a,action) {
       if (k<0) return fail('These effects are already apart.');
       grid.joins.splice(k,1);
     } else {
+      if (k>=0 && grid.joins[k].from!==from)
+        for (const field of ['level','split'])
+          follow('grid:'+field+':'+to+':'+from,'grid:'+field+':'+from+':'+to);
       const edge = /** @type {any} */ ({...(k<0 ? {level:100,split:50} : grid.joins[k]),from,to,kind});
       for (const field of ['level','split','rate','levels','splits','levelDepth','splitDepth'])
         if (a[field]!=null) edge[field]=O.clone(a[field]);
@@ -461,13 +482,13 @@ C.defs('mix', [
     writes:['tracks','buses','mix','micro'],
     args:{...ownerArgs,cell:'int',type:'str',prog:'int|obj?'},
     tip:'Place an effect in cell 0 to 14. Five cells make a row. The effect on its left feeds it.' },
-  { id:'grid.move', ...gridCommand('move'), label:'MOVE AN EFFECT',
+  { id:'grid.move', ...gridCommand('move'), writes:['tracks','buses','mix','automation'], label:'MOVE AN EFFECT',
     args:{...ownerArgs,slot:'int',cell:'int'},
-    tip:'Move a slot to an empty cell. Its joins let go.' },
-  { id:'grid.join', ...gridCommand('join'), label:'JOIN TWO EFFECTS',
+    tip:'Move a slot to an empty cell. Keep its lanes and joins that still touch.' },
+  { id:'grid.join', ...gridCommand('join'), writes:['tracks','buses','mix','automation'], label:'JOIN TWO EFFECTS',
     args:{...ownerArgs,from:'int',to:'int',kind:'str',level:'num?',split:'num?',
       levels:'list?',splits:'list?',rate:'num?',levelDepth:'num?',splitDepth:'num?'},
-    tip:'Join touching cells. From -1 feeds a cell from the strip, or to -1 adds the dry path. Choose none, all, lows, highs, loud, quiet, removed or listens. Level and split run from 0 to 100. Use levels or splits for up to 16 steps, rate in Hz and signed depths for a wave.' },
+    tip:'Join touching cells. From -1 feeds a cell from the strip, or to -1 adds the dry path. Choose none, all, lows, highs, loud, quiet, removed or listens. Use nothing to close an input. Reverse a join by swapping its ends. Level and split run from 0 to 100. Use levels or splits for up to 16 steps, rate in Hz and signed depths for a wave.' },
   { id:'grid.load', ...gridCommand('load'), label:'LOAD A GRID',
     args:{...ownerArgs,data:'str|obj'}, tip:'Replace the effects and joins on one strip with a saved grid.' },
   { id:'insert.send', ...gridCommand('send'), label:'LAB SEND',
