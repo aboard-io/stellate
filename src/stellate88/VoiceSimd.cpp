@@ -702,7 +702,7 @@ float Engine::Neural9::renderGroup(Voice* const* vs, int nv, int i0, int i1) {
             }
             v.stereo = stereo[l] != 0;
             v.fade = fade[l];
-            if (ended[l]) v.on = false;
+            if (ended[l]) v.stop();
             F1.store(l, v.flt);
             if (filt2) F2.store(l, v.flt2);
         }

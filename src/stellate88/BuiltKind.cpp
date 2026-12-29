@@ -5,6 +5,7 @@
 #include "Built.h"
 #include "Performer.h"
 #include "Struck.h"
+#include "Touch.h"
 #include "BuiltLib.h"
 #include "AcousticModels.h"
 #include "Drums.h"
@@ -243,7 +244,7 @@ void registerPhysBridge() {
 
 double estimateNs(const inst::Instrument& I) { return inst::estimateNs(I); }
 
-const Checked& check(const std::string& json) {
+Checked check(const std::string& json) {
     static std::mutex mu;
     static std::map<std::string, Checked> seen;
     const std::lock_guard<std::mutex> lock(mu);
@@ -276,7 +277,13 @@ const std::string& descOf(const std::string& own, int wave) {
 }
 
 // ---------------------------------------------------------------- the pools
-Pool::~Pool() { for (Slot& s : slot) delete s.v; }
+Bank::~Bank() { for (auto* v : voice) delete v; }
+
+void Bank::add(inst::Voice* v) {
+    const int i = made++;
+    voice[i] = v;
+    free.fetch_or(uint64_t(1) << i, std::memory_order_release);
+}
 
 std::shared_ptr<Pool> roomVoice(const std::string& key, double sr) {
     const Checked& c = check(key);
@@ -286,24 +293,35 @@ std::shared_ptr<Pool> roomVoice(const std::string& key, double sr) {
     pool->key = key;
     pool->sr = sr;
     pool->slots = c.slots;
-    pool->slot[0].v = new inst::Voice(*c.inst, sr);
-    pool->n.store(1, std::memory_order_release);
+    pool->bank = std::make_shared<Bank>();
+    pool->bank->add(new inst::Voice(*c.inst, sr));
     return pool;
 }
 
 Slot* Pool::claim(const void* owner, uint64_t now) {
-    const int k = n.load(std::memory_order_acquire);
-    if (k <= 0) return nullptr;
-    // a voice nobody holds, or whose holder has not played it for a while (its note stopped without giving it back:
-    // the engine's voice taken for another sound), else the one taken longest ago
-    // (and of those, one that has not sounded since the last blocks: a held note is not cut for the end of another)
-    const auto still = [now](const Slot& s) { return now > s.used + 512; };
     Slot* best = nullptr;
-    for (int i = 0; i < k; ++i) {
-        Slot& s = slot[i];
-        if (s.owner == nullptr || now > s.used + 4096) { best = &s; break; }
-        if (best == nullptr || (still(s) != still(*best) ? still(s) : s.taken < best->taken)) best = &s;
+    // Bounded even if a worker returns and immediately reclaims a voice.
+    // Nobody reads another track's owner, generation or choke state.
+    uint64_t candidates = bank->free.load(std::memory_order_relaxed);
+    while (candidates) {
+        const int i = __builtin_ctzll(candidates);
+        const uint64_t bit = uint64_t(1) << i;
+        if (bank->free.fetch_and(~bit, std::memory_order_acquire) & bit) {
+            best = &slot[i];
+            best->v = bank->voice[i];
+            break;
+        }
+        candidates &= ~bit;
     }
+    if (!best) {
+        const auto still = [now](const Slot& s) { return now > s.used + 512; };
+        for (Slot& s : slot) if (s.owner &&
+            (!best || (still(s) != still(*best) ? still(s) : s.taken < best->taken))) best = &s;
+        if (!best) return nullptr;
+    }
+    playing.fetch_add(1, std::memory_order_relaxed);
+    best->chokeGroup = 0;
+    best->choke = false;
     best->owner = owner;
     best->gen++;
     best->used = best->taken = now;
@@ -314,34 +332,29 @@ namespace {
 // the voices a song may ask of an instrument at once, as the engine hands them out (Engine::noteOn): a drum's pad has one,
 // a track that is not POLY has one, a sound of so many circuits that many, any other the track's all (and the layers as many
 // again); each as often as one sound has the instrument in it. And those that a new note has pushed out, while they fade
-int voicesWanted(const Song& s, const std::string& key) {
-    int total = 0;
-    for (int t = 0; t < s.nTracks && t < numTracks; ++t) {
-        const Track& tr = s.tracks[size_t(t)];
-        int most = 0; // (in one sound)
-        const auto in = [&](const Patch& p) {
-            int n = 0;
-            for (const Op& o : p.ops) if (o.type == OP_BUILT && descOf(o.inst, o.wave) == key) ++n;
-            most = std::max(most, n);
-            return n;
-        };
-        int notes = 0, layers = 0;
-        if (tr.mode == MODE_DRUMS) {
-            int pads[maxPads] = {}; // (another kit's pad takes the voice of this one's)
-            const auto kit = [&](const std::vector<Patch>& k) { for (size_t p = 0; p < k.size() && p < size_t(maxPads); ++p) pads[p] = std::max(pads[p], in(k[p])); };
-            kit(tr.kit);
-            for (const auto& sd : tr.sounds) kit(sd.kit);
-            for (int n : pads) notes += n;
-        } else {
-            const auto sound = [&](const Patch& p) { notes = std::max(notes, in(p) * (tr.mode != MODE_POLY ? 1 : p.voices > 0 ? p.voices : numVoices)); };
-            sound(tr.patch);
-            for (const auto& sd : tr.sounds) sound(sd.patch);
-        }
-        for (const auto& l : tr.layers) layers = std::max(layers, in(l.patch) * numVoices);
-        for (const auto& sd : tr.sounds) for (const auto& l : sd.layers) layers = std::max(layers, in(l.patch) * numVoices);
-        total += notes + layers + most * numGhosts;
+int voicesWanted(const Track& tr, const std::string& key) {
+    int most = 0; // (in one sound)
+    const auto in = [&](const Patch& p) {
+        int n = 0;
+        for (const Op& o : p.ops) if (o.type == OP_BUILT && descOf(o.inst, o.wave) == key) ++n;
+        most = std::max(most, n);
+        return n;
+    };
+    int notes = 0, layers = 0;
+    if (tr.mode == MODE_DRUMS) {
+        int pads[maxPads] = {}; // (another kit's pad takes the voice of this one's)
+        const auto kit = [&](const std::vector<Patch>& k) { for (size_t p = 0; p < k.size() && p < size_t(maxPads); ++p) pads[p] = std::max(pads[p], in(k[p])); };
+        kit(tr.kit);
+        for (const auto& sd : tr.sounds) kit(sd.kit);
+        for (int n : pads) notes += n;
+    } else {
+        const auto sound = [&](const Patch& p) { notes = std::max(notes, in(p) * (tr.mode != MODE_POLY ? 1 : p.voices > 0 ? p.voices : numVoices)); };
+        sound(tr.patch);
+        for (const auto& sd : tr.sounds) sound(sd.patch);
     }
-    return std::min(maxVoices, total);
+    for (const auto& l : tr.layers) layers = std::max(layers, in(l.patch) * numVoices);
+    for (const auto& sd : tr.sounds) for (const auto& l : sd.layers) layers = std::max(layers, in(l.patch) * numVoices);
+    return std::min(maxVoices, notes + layers + most * numGhosts);
 }
 } // namespace
 
@@ -351,6 +364,7 @@ void Registry::provision(Song& s, double sr, uint64_t clock) {
     static std::once_flag registered;
     std::call_once(registered, registerPhysBridge);
     std::vector<Pool*> wanted;
+    std::map<Bank*, int> demand;
     auto each = [&](auto&& fn) {
         for (int t = 0; t < s.nTracks && t < numTracks; ++t) {
             Track& tr = s.tracks[size_t(t)];
@@ -363,9 +377,9 @@ void Registry::provision(Song& s, double sr, uint64_t clock) {
     };
     silent.clear(); fewer = false; lacked = 0;
     if (ONE_THREAD && !heap::fits(poolsSpare)) { // (little is left: a pool of an instrument no longer in a song waits for nothing once it is quiet)
-        std::set<std::string> keys;
-        each([&](Op& o, int) { keys.insert(descOf(o.inst, o.wave)); });
-        pools.erase(std::remove_if(pools.begin(), pools.end(), [&](const std::shared_ptr<Pool>& p) { return p.use_count() == 1 && !keys.count(p->key) && p->used.load(std::memory_order_relaxed) + 4096 < clock; }), pools.end());
+        std::set<std::pair<int, std::string>> keys;
+        each([&](Op& o, int t) { keys.emplace(t, descOf(o.inst, o.wave)); });
+        pools.erase(std::remove_if(pools.begin(), pools.end(), [&](const std::shared_ptr<Pool>& p) { return p.use_count() == 1 && !p->playing.load(std::memory_order_acquire) && !keys.count({p->track, p->key}) && p->used.load(std::memory_order_relaxed) + 4096 < clock; }), pools.end());
     }
     each([&](Op& o, int t) {
         o.built.reset();
@@ -382,24 +396,31 @@ void Registry::provision(Song& s, double sr, uint64_t clock) {
             }
         }
         std::shared_ptr<Pool> pool;
-        for (auto& p : pools) if (p->sr == sr && p->key == key) { pool = p; break; }
+        for (auto& p : pools) if (p->track == t && p->sr == sr && p->key == key) { pool = p; break; }
         if (!pool) {
             pool = std::make_shared<Pool>();
-            pool->inst = c.inst; pool->key = key; pool->sr = sr; pool->slots = c.slots;
+            pool->track = t; pool->inst = c.inst; pool->key = key; pool->sr = sr; pool->slots = c.slots;
+            for (const auto& p : pools) if (p->sr == sr && p->key == key) { pool->bank = p->bank; break; }
+            if (!pool->bank) pool->bank = std::make_shared<Bank>();
             pools.push_back(pool);
         }
-        // grown to what the song asks (each voice made whole before the count says it is there)
-        const int want = std::max(1, voicesWanted(s, key));
-        for (int i = pool->n.load(std::memory_order_relaxed); i < want; ++i) {
-            // (the first tells what each of the others takes)
-            const size_t each = pool->each > 0 ? pool->each : size_t(700 * sr / 48000) * heap::KB;
-            if (!Need(each, 200 * heap::KB).fits()) { if (i == 0) silent.push_back(t); else fewer = true; lacked += size_t(want - i) * (each + each / 16); break; }
-            const size_t before = pool->each > 0 ? 0 : heap::used();
-            pool->slot[i].v = new inst::Voice(*pool->inst, sr);
-            if (pool->each == 0) pool->each = heap::used() - before;
-            pool->n.store(i + 1, std::memory_order_release);
-        }
         o.built = pool;
+        if (std::find(wanted.begin(), wanted.end(), pool.get()) != wanted.end()) return;
+        auto& bank = *pool->bank;
+        auto& want = demand[&bank];
+        const int prior = want;
+        want = std::min(maxVoices, want + std::max(1, voicesWanted(s.tracks[size_t(t)], key)));
+        while (bank.made < want) {
+            const size_t bytes = bank.each ? bank.each : size_t(700 * sr / 48000) * heap::KB;
+            if (!Need(bytes, 200 * heap::KB).fits()) {
+                if (!bank.made) silent.push_back(t); else fewer = true;
+                lacked += size_t(want - std::max(prior, bank.made)) * (bytes + bytes / 16);
+                break;
+            }
+            const size_t before = bank.each ? 0 : heap::used();
+            bank.add(new inst::Voice(*pool->inst, sr));
+            if (!bank.each) bank.each = heap::used() - before;
+        }
         wanted.push_back(pool.get());
     });
     // a pool no song holds (only this list does) and no note has played for two seconds (a note from a song before
@@ -411,14 +432,14 @@ void Registry::provision(Song& s, double sr, uint64_t clock) {
         if (u != p.seenUsed) { p.seenUsed = u; p.seenAt = now; }
         const bool held = std::find(wanted.begin(), wanted.end(), &p) != wanted.end() || pools[i].use_count() > 1;
         if (held) p.seenAt = now;
-        if (!held && now - p.seenAt > std::chrono::seconds(2)) pools.erase(pools.begin() + long(i));
+        if (!held && !p.playing.load(std::memory_order_acquire) && now - p.seenAt > std::chrono::seconds(2)) pools.erase(pools.begin() + long(i));
         else ++i;
     }
 }
 
 bool Registry::others(uint64_t clock) {
     const auto loose = [](const std::shared_ptr<Pool>& p) { return p.use_count() == 1; };
-    pools.erase(std::remove_if(pools.begin(), pools.end(), [&](const std::shared_ptr<Pool>& p) { return loose(p) && p->used.load(std::memory_order_relaxed) + 4096 < clock; }), pools.end());
+    pools.erase(std::remove_if(pools.begin(), pools.end(), [&](const std::shared_ptr<Pool>& p) { return loose(p) && !p->playing.load(std::memory_order_acquire) && p->used.load(std::memory_order_relaxed) + 4096 < clock; }), pools.end());
     return std::any_of(pools.begin(), pools.end(), loose);
 }
 
@@ -437,7 +458,7 @@ struct St {
     bool airDriven, fixedSupply, flute;
     float ctl[inst::maxControls];
     int nctl, quiet, samples;
-    bool held, dead, drum;
+    bool held, dead, drum, skin;
 };
 static_assert(sizeof(St) <= stateBytes, "BUILT's note state fits a kind's state");
 
@@ -476,7 +497,33 @@ inst::Voice* voiceOf(St& S) { return S.slot != nullptr && !S.dead && S.slot->gen
 // the pitches its parts can be tuned to; past them the voice is run faster or slower
 double tunable(double hz) { return std::clamp(hz, 8., 8000.); }
 
-void begin(St& S, const Ctl& c, bool fresh) {
+void strike(St& S, float* buf, const Ctl& c, const inst::ZoneDesc& z) {
+    touch::Dice hand(c.gesture());
+    S.level *= 1 + .09f * z.player * hand.throw_();
+    S.skin = buf && z.skin >= 0 && z.skin < struck::skins();
+    if (!S.skin) {
+        S.zoneRate += .007 * z.player * hand.bi();
+        return;
+    }
+    struck::Play p;
+    p.sr = c.sr;
+    p.tune = z.tune;
+    p.damp = z.damp;
+    p.vel = clip(c.vel, .02f, 1);
+    p.hard = .1f + .8f * p.vel;
+    p.noise = .25f + .30f * p.vel;
+    p.loose = 1.6f * z.player;
+    p.hit = p.seed = c.gesture();
+    struck::start(buf, struck::skinOf(z.skin), p);
+    S.slot->chokeGroup = z.chokeGroup;
+    if (z.chokeGroup <= 0) return;
+    for (auto& other : S.pool->slot) {
+        if (&other != S.slot && other.owner &&
+            other.chokeGroup == z.chokeGroup) other.choke = true;
+    }
+}
+
+void begin(St& S, float* buf, const Ctl& c, bool fresh) {
     inst::Voice* v = voiceOf(S);
     if (v == nullptr) return;
     if (fresh) v->reset();
@@ -499,16 +546,20 @@ void begin(St& S, const Ctl& c, bool fresh) {
     S.level = jet && v->I.soft != v->I.loud ? .22f + clip(c.vel, 0, 1) : 1.f;
     v->noteOn(S.hz0, clip(c.vel, 0, 1));
     S.zoneRate = 1;
-    if (v->activeZone >= 0 && c.rack) {
-        const int pair = v->I.zones[size_t(v->activeZone)].rackPair;
-        if (pair >= 0) {
+    S.skin = S.slot->choke = false;
+    S.slot->chokeGroup = 0;
+    if (v->activeZone >= 0) {
+        const auto& z = v->I.zones[size_t(v->activeZone)];
+        if (z.skin >= 0 || z.player > 0) strike(S, buf, c, z);
+        const int pair = z.rackPair;
+        if (pair >= 0 && c.rack) {
             S.level *= c.rack[2 * pair] / 50.f;
             // Tune the complete hit after key selection, including unpitched
             // cymbal modes. The center setting keeps the original sample path.
             const double pitch = c.rack[2 * pair + 1] - 50.;
-            if (pitch != 0) S.zoneRate = s88m::exp2(pitch / 150.);
-            S.ratio *= S.zoneRate;
+            if (pitch != 0) S.zoneRate *= s88m::exp2(pitch / 150.);
         }
+        S.ratio *= S.zoneRate;
     }
 }
 
@@ -522,13 +573,20 @@ void start(Mem m, const Ctl& c) {
     S.slot = pool->claim(m.st, c.now);
     if (S.slot == nullptr) { S.dead = true; return; }
     S.gen = S.slot->gen;
-    begin(S, c, true);
+    begin(S, m.buf, c, true);
+}
+
+void drop(St& S, const void* owner) {
+    if (S.slot) S.pool->release(S.slot, owner, S.gen);
+    S.slot = nullptr;
+    S.pool = nullptr;
+    S.dead = true;
 }
 
 void block(Mem m, const Ctl& c) {
     St& S = state<St>(m);
     if (c.op == nullptr || c.op->built.get() != S.pool) {
-        S.dead = true; S.slot = nullptr; S.pool = nullptr;
+        drop(S, m.st);
         return;
     }
     inst::Voice* v = voiceOf(S);
@@ -547,7 +605,8 @@ void block(Mem m, const Ctl& c) {
     // samples); a new note far from the one it was tuned to (a slur on a MONO track) tunes it again
     // (measured against what it can be tuned to: a key above that began again at every block)
     const double r = c.hz / S.hz0, far = tunable(c.hz) / S.hz0;
-    if (far > 1.19 || far < 0.84) { Ctl q = c; q.vel = c.vel; begin(S, q, false); if (!c.held) v->noteOff(); }
+    // A bend changes playback rate, never which drum was struck.
+    if (v->I.zones.empty() && (far > 1.19 || far < 0.84)) { begin(S, m.buf, c, false); if (!c.held) v->noteOff(); }
     else S.ratio = r * S.zoneRate;
     if (S.airDriven) {
         float pressure=S.fixedSupply ? c.supply : c.air;
@@ -565,9 +624,17 @@ float tickImpl(Mem m, float pm, float exc) {
     St& S = state<St>(m);
     inst::Voice* v = voiceOf(S);
     if (v == nullptr) { S.quiet = 1 << 30; return 0; }
+    if (S.skin && S.slot->choke) {
+        struck::choke(m.buf, 600);
+        S.slot->choke = false;
+    }
+    const auto next = [&]() -> double {
+        if (!S.skin) return v->tick(double(pm), double(exc));
+        return struck::tick(m.buf);
+    };
     float o = 0.f;
     if (std::fabs(S.ratio - 1.0) < 1e-6) {
-        const double raw = v->tick(double(pm), double(exc));
+        const double raw = next();
         if (!std::isfinite(raw) || std::fabs(raw) > 64) { v->reset(); S.dead = true; S.quiet = 1 << 30; return 0; }
         o = S.o1 = float(raw);
     } else {
@@ -575,7 +642,7 @@ float tickImpl(Mem m, float pm, float exc) {
         while (S.ph >= 1) {
             S.ph -= 1;
             S.o0 = S.o1;
-            const double raw = v->tick(double(pm), double(exc));
+            const double raw = next();
             if (!std::isfinite(raw) || std::fabs(raw) > 64) { v->reset(); S.dead = true; S.quiet = 1 << 30; return 0; }
             S.o1 = float(raw);
         }
@@ -583,10 +650,10 @@ float tickImpl(Mem m, float pm, float exc) {
     }
     o *= S.level;
     { const float ao = o < 0 ? -o : o; if (ao > 2) { const float x = (ao - 2) * 2; o = (o < 0 ? -1.f : 1.f) * (2 + 0.5f * x / (1 + x)); } }
-    // done: the key up (or drum one-shot past attack) and nothing to hear for 50 ms (30 ms for drums)
+    // A pad or a struck skin has no held sustain beyond the attack.
     ++S.samples;
     const float ao = o < 0 ? -o : o;
-    const bool canEnd = !S.held || (S.drum && S.samples > int(S.sr * 0.03));
+    const bool canEnd = !S.held || ((S.drum || S.skin) && S.samples > int(S.sr * 0.03));
     const float quietThr = S.drum ? 1e-4f : 5e-6f;
     S.quiet = (canEnd && ao < quietThr) ? S.quiet + 1 : 0;
     return o;
@@ -596,13 +663,19 @@ float tick(Mem m, float pm) { return tickImpl(m, pm, 0.f); }
 
 bool done(Mem m) {
     St& S = state<St>(m);
-    const bool canEnd = !S.held || (S.drum && S.samples > int(S.sr * 0.03));
-    const int quietNeed = int(S.sr * (S.drum ? 0.03 : 0.12));
-    const bool over = S.dead || voiceOf(S) == nullptr || (canEnd && S.quiet > quietNeed);
-    if (over && S.pool != nullptr && S.slot != nullptr) S.pool->release(S.slot, m.st);
+    const int quietNeed = int(S.sr * ((S.drum || S.skin) ? 0.03 : 0.12));
+    const bool over = S.dead || voiceOf(S) == nullptr || S.quiet > quietNeed;
+    if (over) drop(S, m.st);
     return over;
 }
 } // namespace
+
+void dropBuilt(Play& s) {
+    if (s.opType != OP_BUILT || !s.st) return;
+    drop(state<St>({nullptr, s.st}), s.st);
+    s.opType = -1;
+    s.tick = nullptr;
+}
 
 float tickBuilt(Play& s, float* buf, float pm, float exc) {
     return tickImpl({ buf, s.st }, pm, exc);

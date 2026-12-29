@@ -186,7 +186,7 @@ function build(M) {
     controls: obj({}, { each: int(-100, 200, 0) })
   }, { req: ['family', 'id', 'controls'] });
   S.patch = obj({
-    instrument, modelVelocity: int(0, 100, 50), tuningCents: int(-100, 100, 0),
+    instrument, tinkleBell: bit(0), modelVelocity: int(0, 100, 50), tuningCents: int(-100, 100, 0),
     name: str(24, 'INIT'), algo: int(0, 11, 11), filter: int(0, M.FILTERS.length - 1, 1), fshape: num(0, 127, 64), rack: arr(num(0, 100, 50), 0, 12), rackCube: bit(0), cut: num(0, 127, 110), res: num(0, 127, 10), drive: num(0, 127, 0), grit: num(0, 127, 0),
     filter2: int(0, M.FILTERS.length - 1, 0), cut2: num(0, 127, 127), res2: num(0, 127, 0), fenv2: num(-127, 127, 0), fshape2: num(0, 127, 64), push: num(-24, 24, 0), // (the second filter, after the drive; push: dB into the drive)
     keytrack: num(0, 100, 30), fenv: num(-127, 127, 0), menv: env, glide: num(0, 5000, 0), glideMode: int(0, 2, 0), keep: int(0, 1, 0), priority: int(0, 2, 0), again: int(0, 1, 0), voices: int(0, 32, 0), accent: num(0, 100, 50), panMode: int(0, 3, 0),

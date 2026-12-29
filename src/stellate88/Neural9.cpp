@@ -530,7 +530,7 @@ float Engine::renderScalar(Voice& v, const VoiceBlock& blk, int i) {
         float gain = vlev * 0.3f;
         if (v.fadeStep > 0) { // a stolen voice, fading out (Engine::steal)
             v.fade -= v.fadeStep;
-            if (v.fade <= 0) { v.fade = 0; v.on = false; }
+            if (v.fade <= 0) { v.fade = 0; v.stop(); }
             gain *= v.fade;
         }
         L *= gain;

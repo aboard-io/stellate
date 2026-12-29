@@ -1282,6 +1282,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     for (int k = 0; k < 4; ++k) {
         const Op& o = P.ops[size_t(k)];
         OpState& s = v.ops[k];
+        if (s.mem && s.kind.opType == OP_BUILT && o.type != OP_BUILT) kind::dropBuilt(s.kind);
         if (!rackReady && (s.live || o.type == OP_NET)) {
             rackReady = true;
             for (int j = 0; j < 12; ++j) {
@@ -1337,7 +1338,13 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             const bool voxOver = o.type != OP_BUILT || o.builtVoxMask == 0 || v.spDone || !v.spOn;
             const bool kOver = !builtDrawn && ((o.type == OP_BUILT && o.builtVoxMask == 3) || kind::finished(s.kind, s.pl.buf, o.type));
             if (s.st != 0 && ((voxOver && kOver) || s.gain < 1e-3f)) { s.done = true; s.st = 0; }
-            if (s.done) s.env = 0;
+            if (s.done) {
+                s.env = 0;
+                if (o.type == OP_BUILT) {
+                    kind::dropBuilt(s.kind);
+                }
+                if (o.type == OP_BUILT || o.type == OP_STRUCK) b.program[k] = Kernel::Silent; // no restart while another operator rings
+            }
             if (o.netUse) rt.nets.open(o.netUse->seat, laidOver(o.env) ? s.env : 1.f);
             if (!s.done && A.out[k]) alive = true;
             opLv[k] = s.done ? 0 : o.level / 100 * s.env * ol[k] * s.gain;
@@ -1383,7 +1390,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     if (!alive) {
         if (v.held && v.gesture.slot>=0)
             rt.performer.lift(sampleClock+uint64_t(i),sr,v.snd,v.gesture.slot);
-        v.on = false;
+        v.stop();
         return false;
     }
     if (v.fresh) { // SAMPLE START routes move the start point of a new note

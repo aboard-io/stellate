@@ -545,6 +545,7 @@ Ctl copyCtl(const Ctl& c, int u) {
 } // namespace
 
 void noteOn(Play& s, float* buf, const Ctl& c) {
+    if (s.opType == OP_BUILT) dropBuilt(s);
     const Def* d = defOf(c.op->type);
     s.tick = nullptr;
     s.opType = -1;
