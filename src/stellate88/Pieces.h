@@ -26,6 +26,7 @@ struct Piece {
     int id = 0;
     std::string file;
     size_t at = 0, bytes = 0;
+    uint32_t used = 0;
     bool told = false, in = false;  // (asked for; and come)
     std::vector<int16_t> pcm;       // the library's and the wavetables': 16 bits a frame
     std::vector<uint8_t> data;      // a card's
@@ -41,10 +42,12 @@ struct Pieces {
     bool on = false; // (a list alone has been given: the page has the files)
     // the nets that sing and speak, megabytes each, that most songs have no use for
     static constexpr int VOX = singer::SINGERS;
-    struct Net { const char* file = nullptr; uint32_t used = 0; bool in = false, refused = false; } nets[VOX + 1];
+    static constexpr int MORPH = VOX + 1;
+    struct Net { const char* file = nullptr; uint32_t used = 0; bool in = false, refused = false; } nets[MORPH + 1];
     std::shared_ptr<const singer::Card> cards[VOX];
     Pieces() {
         for (int i = 0; i < VOX; ++i) nets[i].file = singer::ranges[i].file;
+        nets[MORPH].file = "cards/neural9-morph.bin";
         nets[VOX].file = "cards/vox-ml.bin";
     }
     // what there was no memory for: not asked for again until there may be (Studio::idle)
@@ -53,8 +56,11 @@ struct Pieces {
     bool isRefused(const std::string& file, size_t at, uint32_t turn = 0) { for (auto& r : refused) if (r.at == at && r.file == file) { r.turn = std::max(r.turn, turn); return true; } return false; }
     void want(const std::string& file, size_t at, size_t bytes, uint32_t turn = 0) {
         if (isRefused(file, at, turn)) return;
-        for (const Piece& p : out) if (p.at == at && p.bytes == bytes && p.file == file) return;
-        out.emplace_back(); out.back().id = ++ids; out.back().file = file; out.back().at = at; out.back().bytes = bytes;
+        for (Piece& p : out) if (p.at == at && p.bytes == bytes && p.file == file) {
+            p.used = turn;
+            return;
+        }
+        out.emplace_back(); out.back().id = ++ids; out.back().file = file; out.back().at = at; out.back().bytes = bytes; out.back().used = turn;
     }
 };
 

@@ -59,7 +59,7 @@ A preset has a shelf, a family (`cat`) and a group. The one list of places is
 | Kits | Init, Drums (acoustic, electronic, percussion, chip) |
 | Effects | Init, Space, Echo, Modulation, Drive, Dynamics, Filter, Pitch, Rhythm, Wear, Chains |
 | Phrases | Grooves, Mangles |
-| Parts | Operators, NEURON voices, Recordings, Racks, Effect circuits, Aging machines |
+| Parts | Operators, Voice recipes, Recordings, Racks, Effect circuits, Aging machines |
 
 The family is the instrument or the job. How a sound is made is never a place in the tree: the old FM6, FM4, S84, CHIP and
 SAMPLED categories are now the word after the comma, or a tag. Chip sounds keep a group in Synth because they are an idiom

@@ -1,7 +1,11 @@
 // Focused C++17 test & GM-128 / Channel 10 Drum Kit / Surreal Hybrid auditor for BUILT v2
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include "../src/stellate88/Built.h"
 #include "../src/stellate88/Instrument.h"
 #include "../src/stellate88/PlayerNet.h"
+#include "../src/stellate88/SynthParts.h"
 #include <cassert>
 #include <cmath>
 #include <cstdio>
@@ -12,16 +16,14 @@
 static void loadPnetCards() {
     const char* files[s88::pnet::ROLE_COUNT] = {
         "ui/cards/vox-ml.bin",
-        "ui/cards/player-brass.bin",
-        "ui/cards/player-wind.bin",
-        "ui/cards/player-bow.bin",
-        "ui/cards/ddsp-gm.bin",
+        "ui/cards/neural9-morph.bin",
     };
     for (int r = 0; r < s88::pnet::ROLE_COUNT; ++r) {
         std::ifstream f(files[r], std::ios::binary);
-        if (!f.good()) continue;
+        assert(f.good());
         std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
-        s88::pnet::registry().loadCard(b.data(), b.size());
+        const bool loaded = s88::pnet::registry().loadCard(b.data(), b.size());
+        assert(loaded);
     }
 }
 
@@ -57,9 +59,55 @@ static Stats renderVoice(s88::inst::Voice& v, double hz, int samples = 4800, int
 
 int main(int argc, char** argv) {
     using namespace s88;
+    // Check the harmonic grid and the actual number of ticks per refresh.
+    // A change in program must also invalidate a partially used bank.
+    {
+        auto ddsp = std::make_unique<port::DdspExciter>();
+        auto& bank = ddsp->addA;
+        auto tick = [&](int program, double width) {
+            return ddsp->tickCoreAdd(bank, program, .4, .1, width, 0, .6, 0, 0);
+        };
+        for (int program : {7, 8, 9}) {
+            for (int i = 0; i < 129; ++i) {
+                assert(std::isfinite(tick(program, 1)));
+                assert(bank.left == 127 - i % 128);
+                assert(bank.ratio[0] == 1);
+                for (int h = 1; h < 32; ++h)
+                    assert(program == 9 ? bank.ratio[h] > h + 1 : bank.ratio[h] == h + 1);
+            }
+        }
+        bank.refresh(9, .5, 0, .5, 0, 48000);
+        assert(bank.ratio[31] == 32);
+        assert(ddsp->addB.left == 0);
+        // A horn with the second slot shut must never run either the
+        // oscillator frame synthesis or the additive recurrence.
+        ddsp->coreA = 0; ddsp->program = 141;
+        ddsp->coreB = 10; ddsp->morphTarget = 7;
+        ddsp->morph = 0; ddsp->variation = .62;
+        ddsp->prepare(48000);
+        ddsp->tune(659.26);
+        ddsp->voice.f0Tgt = -1.f;
+        ddsp->on(.8);
+        for (int i = 0; i < 2048; ++i) ddsp->effortNow();
+        assert(ddsp->voice.f0Tgt == -1.f && ddsp->addB.left == 0);
+        ddsp->morph = .1;
+        ddsp->effortNow();
+        assert(ddsp->addB.left == 127);
+
+        // Nylon hands its release to the oscillator once the string dies.
+        // Skipping its control frames changes only the long tail.
+        ddsp->program = 132;
+        ddsp->variation = 0;
+        ddsp->morph = 7. / 127;
+        ddsp->prepare(48000);
+        ddsp->tune(261.63);
+        ddsp->voice.f0Tgt = -1.f;
+        ddsp->on(.8);
+        assert(ddsp->voice.f0Tgt > 0);
+    }
     loadPnetCards();
 
-    // 1. Unit-test multi-osc + radiator chain + radiator controls + Neural-DDSP + PlayerNet
+    // 1. Unit-test multi-osc + radiator chain + radiator controls + neural morph
     {
         const std::string j = R"JSON({
             "instrument": "Synth Test",
@@ -70,7 +118,6 @@ int main(int argc, char** argv) {
                 {"id": "ss", "kind": "osc.supersaw", "set": {"detune": 25, "mix": 0.7, "level": 0.5}},
                 {"id": "fm", "kind": "osc.fm", "set": {"ratio": 2.0, "index": 2.5, "level": 0.4}},
                 {"id": "dd", "kind": "ddsp", "set": {"program": 56, "bright": 0.7, "level": 0.5}},
-                {"id": "pl", "kind": "player", "set": {"role": 1, "level": 0.4}},
                 {"id": "f", "kind": "filter.ladder", "set": {"cutoff": 1400, "res": 0.4, "drive": 1.5}},
                 {"id": "sh", "kind": "shaper.fold", "set": {"drive": 2.5, "mix": 0.5}},
                 {"id": "ch", "kind": "chorus.ens", "set": {"depth": 0.5, "rate": 0.8, "mix": 0.4}}
@@ -79,15 +126,14 @@ int main(int argc, char** argv) {
                 {"excite": "o1", "on": "b"},
                 {"excite": "ss", "on": "b"},
                 {"excite": "fm", "on": "b"},
-                {"excite": "dd", "on": "b"},
-                {"excite": "pl", "on": "b"}
+                {"excite": "dd", "on": "b"}
             ],
             "radiate": [
                 {"from": "b", "to": "f"},
                 {"from": "f", "to": "sh"},
                 {"from": "sh", "to": "ch"}
             ],
-            "play": {"exciters": ["o1", "ss", "fm", "dd", "pl"], "dampers": [], "soft": 0.3, "loud": 1.0, "release": 0.05},
+            "play": {"exciters": ["o1", "ss", "fm", "dd"], "dampers": [], "soft": 0.3, "loud": 1.0, "release": 0.05},
             "controls": [
                 {"name": "CUTOFF", "tip": "Filter cutoff", "value": 0.5, "part": "f", "param": "cutoff", "lo": 100, "hi": 12000, "curve": "exp"},
                 {"name": "FOLD", "tip": "Wavefolder drive", "value": 0.5, "part": "sh", "param": "drive", "lo": 1, "hi": 10, "curve": "linear"}
@@ -103,7 +149,7 @@ int main(int argc, char** argv) {
         assert(stDark.finite && stBright.finite);
         assert(stDark.rms > 0.02 && stBright.rms > 0.02);
         assert(stBright.zcr > stDark.zcr && "raising ladder filter cutoff must brighten spectrum");
-        std::printf("ok  BUILT v2 multi-osc+DDSP+Player+chain+controls (slots=%d, darkZCR=%.4f, brightZCR=%.4f)\n",
+        std::printf("ok  BUILT v2 multi-osc+DDSP+chain+controls (slots=%d, darkZCR=%.4f, brightZCR=%.4f)\n",
             chk.slots, stDark.zcr, stBright.zcr);
     }
 

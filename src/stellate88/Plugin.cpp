@@ -170,11 +170,12 @@ public:
         studio.loadLibrary(resourceString("samples.json"), static_cast<const uint8_t*>(wav.getData()), wav.getSize());
         readResource("tables.wav", tables);
         studio.loadTables(resourceString("tables.json"), static_cast<const uint8_t*>(tables.getData()), tables.getSize());
-        // a card's files (THE GM CARD, section 58: cards/gm.json, cards/gm.bin), read when it is put in
+        // Read on first use, including MORPH. Keep decoded cards only.
         studio.readAsset = [](const std::string& path, std::vector<uint8_t>& out) {
             juce::MemoryBlock b;
-            if (!readResource(juce::String(path), b)) return false;
-            out.assign(static_cast<const uint8_t*>(b.getData()), static_cast<const uint8_t*>(b.getData()) + b.getSize());
+            if (!readResource(juce::String(path), b) || !b.getSize()) return false;
+            const auto* data = static_cast<const uint8_t*>(b.getData());
+            out.assign(data, data + b.getSize());
             return true;
         };
     }

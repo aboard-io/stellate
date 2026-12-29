@@ -42,12 +42,11 @@ assert.ok(synths.length >= 16, 'at least 16 synth leads/pads switched');
 for (let i = 0; i < 128; i++) {
   const e = GM.entries[i];
   assert.equal(e.prog, i, 'prog index matches slot ' + i);
-  assert.ok(['model', 'synth', 'network'].includes(e.source), 'valid source at ' + i);
+  assert.ok(['model', 'synth'].includes(e.source), 'valid source at ' + i);
   assert.ok(typeof e.reason === 'string' && e.reason.length > 8, 'measured reason at ' + i);
   assert.ok(typeof e.trim === 'number' && Math.abs(e.trim) <= 24, 'valid trim at ' + i);
-  if (e.source !== 'network') {
-    assert.ok(patches.some(p => p.name === e.preset), `preset exists for prog ${i}: ${e.preset}`);
-  }
+  assert.ok(patches.some(p => p.name === e.preset), `preset exists for prog ${i}: ${e.preset}`);
+  assert.equal(GM.patch(i), null, 'no preset, no patch');
   if (e.source === 'synth') assert.equal(e.needsHearing, true, 'synth marked unheard at ' + i);
 }
 
@@ -89,12 +88,6 @@ const call = (cmd, ...args) => {
   return JSON.parse(r);
 };
 const ev = (st, d1, d2) => m._s88_midi(0, st, d1, d2);
-// (the engine is silent when it refuses a description, and says nothing: so ask it)
-for (let p = 0; p < 128; p++) {
-  const c = call('builtCheck', JSON.stringify(GM.networkInst(p)));
-  assert.ok(c.ok, `the network's program ${p} can be built: ${c.error}`);
-}
-
 function render(blocks) {
   const M = new Float32Array(blocks * BLK);
   for (let i = 0; i < blocks; i++) {
@@ -179,20 +172,6 @@ function aliasRatioDb(buf, midiNote, mult) {
   }
   return 20 * Math.log10((worstAlias + 1e-12) / (fund + 1e-12));
 }
-
-// ---- 2b. The programs that are still the network's: the engine builds each, and each is heard -----------------------
-for (const e of GM.entries.filter(x => x.source === 'network')) {
-  const patch = GM.patch(e.prog, { patches }), built = call('builtCheck', patch.ops[0].inst);
-  assert.ok(built.ok, `prog ${e.prog} (${e.name}): ${built.error}`);
-  assert.equal(GM.programOf(patch), e.prog, 'its program is known from the patch at ' + e.prog);
-  call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
-  resetVoice();
-  ev(0x90, 60, 90);
-  const db = rmsDb(render(96));
-  ev(0x80, 60, 0);
-  assert.ok(db > -50, `prog ${e.prog} (${e.name}) is silent (${db.toFixed(1)} dB)`);
-}
-ok('every program of the network is built and heard');
 
 // ---- 3. Measure every switched program ----------------------------------------------------------------------------
 const NOTES = [24, 36, 48, 60, 72, 84, 96, 108];

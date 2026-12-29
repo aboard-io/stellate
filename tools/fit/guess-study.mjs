@@ -1,6 +1,11 @@
-// The recordings that the guess at an instrument (ui/fit-guess.js) is learned from and judged on: [the model's name, the library
-// it was recorded for, a folder, which files in it]. They are read in place, outside the repository, and never copied. LEARN is
-// ../stellate-ref. JUDGE is another maker's: a Mac's own sound library, which nothing is ever learned from.
+// Study notes read in place. Only averaged measurements enter the picker.
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync, readdirSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+import notes from '../../ui/fit-notes.js';
+import features from '../../ui/fit-guess.js';
+
 const O = 'ordinario', V = '-vcsl';
 export const LEARN = [
   ['Grand piano', 'salamander', 'keys/grand-salamander/Samples', /v(4|8|12|16)\.flac$/i], ['Grand piano', 'kawai', 'keys/grand-vcsl-kawai/Sustains'], ['Grand piano', 'iowa', 'piano-iowa'],
@@ -16,7 +21,7 @@ export const LEARN = [
   ['Nylon guitar', 'iowa', 'guitars/classical-iowa/dynamics'], ['Nylon guitar', 'freepats', 'guitars/classical-freepats'], ['Steel guitar', 'martin', 'guitars/steel-discordgm-martin'],
   ['Electric guitar', 'egfxset', 'guitars/electric-egfxset-clean'], ['Electric guitar', 'freepats', 'guitars/electric-freepats-fsbs-direct'], ['Electric guitar', 'emily', 'guitars/electric-karoryfer-emily/notes'],
   ['Electric guitar', 'black-green', 'guitars/electric-karoryfer-black-green/Samples', /\/ord\//], ['Electric guitar', 'shiny', 'guitars/archtop-karoryfer-shiny/Samples/electric', /_vl/],
-  ['Ukulele', 'freepats', 'guitars/ukulele-freepats'], ['Banjo', 'ganjo', 'guitars/ganjo/Common'], ['Sitar', 'discordgm', 'guitars/sitar-discordgm', /Str\d/], ['Koto', 'dantranh', 'guitars/dantranh-vcsl', /Normal|Vibrato/],
+  ['Ukulele', 'freepats', 'guitars/ukulele-freepats', /flac$/i], ['Banjo', 'ganjo', 'guitars/ganjo/Common'], ['Sitar', 'discordgm', 'guitars/sitar-discordgm', /Str\d/], ['Koto', 'dantranh', 'guitars/dantranh-vcsl', /Normal|Vibrato/],
   ['Harp', 'concert', 'guitars/harp-vcsl-concert'], ['Harp', 'folk', 'guitars/harp-vcsl-folk', /Normal/],
   ['Upright bass', 'dsmolken', 'guitars/upright-dsmolken/pizz', /pizz_[a-g]/], ['Upright bass', 'meatbass', 'guitars/upright-karoryfer-meatbass/Samples/pizz'], ['Upright bass', 'iowa', 'strings/doublebass-iowa', /pizz/i], ['Upright bass', 'vsco2', 'strings/doublebass-vsco2/Pizz'],
   ['Finger bass', 'freepats', 'guitars/bass-freepats-yr-finger'], ['Finger bass', 'darkblack', 'guitars/bass-karoryfer-darkblack/Samples/darkblack/reg'], ['Picked bass', 'freepats', 'guitars/bass-freepats-yr-picked'],
@@ -34,27 +39,40 @@ export const LEARN = [
   ['Crotales', 'iowa', 'mallets/crotales-iowa', /^(?!.*bow)/i], ['Tubular bells', 'one', 'mallets/tubular-bells-1-vcsl'], ['Tubular bells', 'two', 'mallets/tubular-bells-2-vcsl'], ['Celesta', 'bickford', 'mallets/celesta-bickford'],
   ['Kalimba', 'freepats', 'drums/kalimba-freepats'], ['Kalimba', 'kenya', 'drums/vcsl/kalimba-kenya'], ['Kalimba', 'tanzania', 'drums/vcsl/kalimba-tanzania']
 ];
-export const MAC = '/Library/Application Support', GB = 'GarageBand/Instrument Library/Sampler/Sampler Files/', LOGIC = 'Logic/EXS Factory Samples/';
-// (the page asks for notes that ring: their short ones are left out)
-const HELD = /_sus_|-L_/;
-const solo = (name, folder, files) => [name, 'garageband', GB + folder, files], logic = (name, folder, files) => [name, 'logic', LOGIC + folder, files];
-export const JUDGE = [
-  solo('Grand piano', 'Grand Piano', /_[HMS]\.wav$/), solo('Grand piano', 'Steinway Grand Piano', /^(?!.*Pedal)/), solo('Grand piano', 'Classical Piano', /BDorfer m?f /), logic('Upright piano', 'Studio Piano/Vintage Upright Piano'),
-  logic('Tine piano', '04 Keyboards/01 Electric Pianos/Suitcase Electric Piano'), solo('Harpsichord', 'Harpsichord', /^(?!.*Rel)/), solo('Pipe organ', 'Church Organ'), solo('Accordion', 'Polka Accordion', /nrm/), solo('Accordion', 'Tango Accordion', /f n /),
-  solo('Nylon guitar', 'Classical Acoustic Guitar'), solo('Nylon guitar', 'Spanish Flamenco Guitar', /^(?!.*(Gliss|Hrmnc|nse|Mute|slap))/i), solo('Steel guitar', 'Steel String Acoustic Guitar'), solo('Electric guitar', 'Clean Electric Guitar'),
-  solo('Ukulele', 'Hawaiian Ukelele'), solo('Banjo', 'Bluegrass Banjo', /(brt|med) /), solo('Sitar', 'Indian Sitar', /_Nvb_/), solo('Oud', 'Turkish Oud Lute', /_Nvb_/), solo('Harp', 'Harp'), solo('Harp', 'Celtic Harp', /nrm/), solo('Koto', 'Japanese Koto', /nrm/), solo('Dulcimer', 'Celtic Hammered Dulcimer', /(hrd|med) /),
-  solo('Upright bass', 'Upright Jazz Bass', /S\d[A-G]\dX/), solo('Finger bass', 'Fingerstyle Electric Bass', /IBFIL/), solo('Picked bass', 'Picked Electric Bass', /PBPKL/), solo('Violin', 'Irish Fiddle', /vib/),
-  logic('Violin', '06 Pop Strings/Violin (Arco)'), logic('Cello', '06 Pop Strings/Cello (Arco)'), logic('Double bass', '06 Pop Strings/Double Bass (Arco)'), logic('Upright bass', '06 Pop Strings/Double Bass (Pizzicato)'),
-  logic('Trumpet', 'Studio Horns', /Trumpet 1/), logic('Trombone', 'Studio Horns', /\/Studio Trombone 1/), solo('French horn', 'Horn Solo', HELD), solo('Tuba', 'Tuba Solo', HELD), solo('Flute', 'Flute Solo', HELD), solo('Flute', 'Pop Flute'), solo('Flute', 'Classical Flute'), solo('Piccolo', 'Piccolo', HELD),
-  solo('Recorder', 'Medieval Recorder', /\b(nv|vib) n/), solo('Shakuhachi', 'Japanese Shakuhachi Flute', /nrm n/), solo('Pan pipes', 'Peruvian Panpipes', /^(?!.*(flutter|slu))/), solo('Clarinet', 'Clarinet Solo', HELD), solo('Oboe', 'Oboe Solo', HELD), solo('English horn', 'English Horn Solo', HELD), solo('Bassoon', 'Bassoon Solo', HELD),
-  solo('Soprano sax', 'Soprano Sax'), solo('Alto sax', 'Alto Sax'), solo('Tenor sax', 'Tenor Sax'), solo('Baritone sax', 'Baritone Sax'), solo('Marimba', 'Marimba'), solo('Vibraphone', 'Vibraphone'), solo('Xylophone', 'Xylophone'), solo('Glockenspiel', 'Glockenspiel'),
-  solo('Steel pan', 'Caribbean Steel Drums'), solo('Crotales', 'Crotales'), solo('Tubular bells', 'Tubular Bells'), solo('Celesta', 'Celesta'), solo('Kalimba', 'African Kalimba', /laver|layer/)
-];
-/** what a person would call the same kind of thing: a guess in the right family is a place to begin */
-export const FAMILIES = {
-  pianos: ['Grand piano', 'Electric grand', 'Upright piano', 'Tine piano', 'Reed piano', 'Pluck-reed piano', 'Clav', 'Harpsichord'], organs: ['Tonewheel organ', 'Pipe organ', 'Accordion', 'Harmonica', 'Harmonium', 'Melodica'],
-  plucked: ['Nylon guitar', 'Steel guitar', 'Electric guitar', 'Ukulele', 'Banjo', 'Sitar', 'Mandolin', 'Oud', 'Harp', 'Koto', 'Dulcimer', 'Upright bass', 'Finger bass', 'Picked bass'], bowed: ['Violin', 'Viola', 'Cello', 'Double bass'],
-  brass: ['Trumpet', 'Flugelhorn', 'Muted trumpet', 'Trombone', 'French horn', 'Tuba'], flutes: ['Flute', 'Piccolo', 'Recorder', 'Pan pipes', 'Shakuhachi', 'Ocarina'],
-  reeds: ['Clarinet', 'Bass clarinet', 'Oboe', 'English horn', 'Bassoon', 'Contrabassoon', 'Soprano sax', 'Alto sax', 'Tenor sax', 'Baritone sax'],
-  struck: ['Marimba', 'Vibraphone', 'Xylophone', 'Glockenspiel', 'Steel pan', 'Bell plate', 'Crotales', 'Tubular bells', 'Celesta', 'Music box', 'Kalimba']
-};
+
+const root = process.env.STELLATE_REF || new URL('../../../stellate-ref/', import.meta.url).pathname;
+export const manifest = JSON.parse(readFileSync(new URL('./guess-sources.json', import.meta.url), 'utf8'));
+
+// Check the actual local editions before measuring. Some older copies
+// of the same instruments have different redistribution terms.
+export function verifyStudy(dir = root) {
+  for (const { file, sha256 } of manifest.sources) {
+    if (file && createHash('sha256').update(readFileSync(join(dir, file))).digest('hex') !== sha256)
+      throw Error('Review changed study license in ' + file);
+  }
+  for (const [i, [name,, path]] of LEARN.entries()) {
+    const p = manifest.profiles[i];
+    if (p?.name !== name || p.path !== path || !manifest.sources.some(s => s.id === p.source))
+      throw Error('Missing study provenance for ' + path);
+  }
+}
+function walk(dir) {
+  return readdirSync(dir, { withFileTypes: true }).flatMap(e => {
+    const path = join(dir, e.name);
+    return e.isDirectory() ? walk(path) : [path];
+  });
+}
+export function measure([name, library, folder, which]) {
+  const files = walk(join(root, folder)).filter(f => /\.(wav|aiff?|flac)$/i.test(f) && (!which || which.test(f)) && statSync(f).size > 0).sort();
+  const count = Math.min(files.length, 24), rows = [];
+  for (let i = 0; i < count; i++) {
+    const f = files[Math.floor((i + .5) * files.length / count)];
+    const b = execFileSync('ffmpeg', ['-v', 'error', '-threads', '1', '-i', f, '-t', '5', '-ac', '1', '-ar', '48000', '-f', 'f32le', '-']);
+    const x = new Float32Array(b.buffer, b.byteOffset, b.length / 4);
+    const note = notes.find(x, 48000).find(n => !n.why);
+    const row = note && features.hear(x, 48000, note);
+    if (row) rows.push([...row]);
+  }
+  if (!count) throw Error('Missing ' + name + ' from ' + library);
+  return rows;
+}

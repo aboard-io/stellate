@@ -6,6 +6,6 @@ let presets = []
 
 for g in gm_table()
   let n = g.prog + 1
-  let via = g.source == "network" ? "network" : f"{g.source}: {g.preset}"
+  let via = f"{g.source}: {g.preset}"
   push(presets, entry({name: g.label, ref: n, cat: g.cat, group: g.group, about: f"General MIDI program {n} ({via})."}))
 end

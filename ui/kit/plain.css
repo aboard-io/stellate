@@ -42,6 +42,7 @@
 @media (hover: none) { .pl .pl-pop > button kbd { display: none } }
 .pl .pl-pop > button[aria-checked=true] { font-weight: 700 }
 .pl .pl-pop > button.bad { color: #b3260a }
+.pl .pl-pop > button:is(:disabled, [aria-disabled=true]) { color: #8b9297; cursor: default; background: none }
 /* THE GRID (docs/GRID.md). Sixes. The inner grid is a module, --mod. Six of them are a unit, the height of a line; six units with the gaps
    between them, a module each, are its width; a standing one is the same on its side. A unit and its gap are a cell, and anything bigger is
    whole cells, so every edge meets its neighbour's. In a line the first cell has what it is (its picture, a switch, an arrow) and its name

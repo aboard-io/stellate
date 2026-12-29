@@ -1570,6 +1570,7 @@ window.S88App.splFiles = {
     "music-box",
     "muted-guitar",
     "muted-trumpet",
+    "neural-morph",
     "neural-reed-synth",
     "nylon-guitar",
     "oboe",
@@ -1612,7 +1613,6 @@ window.S88App.splFiles = {
     "tuba",
     "tubular-bells",
     "unison",
-    "universal-gm",
     "upright-bass",
     "upright-piano",
     "vibraphone",
@@ -2684,10 +2684,10 @@ window.S88App.splModules = [
   },
   {
     "lib": "euro-units",
-    "fn": "neural9",
-    "title": "EURO NEURAL",
+    "fn": "nest_patch",
+    "title": "EURO NEST",
     "args": [],
-    "about": "A whole NEURON patch as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it."
+    "about": "A whole signal graph as one module. PATCH picks it; X, Y and Z are its three knobs, IN what goes into it."
   },
   {
     "lib": "euro-voices",
@@ -3501,7 +3501,7 @@ window.S88App.splLibraries = {
   "euro-sources": {"funcs":{"keyed":["r","name"],"oscillator":["r","name","tune"],"complexosc":["r","name","ratio"],"harmonics":["r","name"],"swarm":["r","name"],"noises":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-systems": {"funcs":{"cords":["pairs"]},"fields":{},"uses":["euro-sources","euro-shapers","euro-control","euro-sequence","euro-models","euro-voices","euro-cube","euro-units","euro-effects","euro-tools","euro-sound"]},
   "euro-tools": {"funcs":{"ctl":["m","part","from"],"steady":["m","part","v"],"normal":["m","part","label","from"],"count":["m","part","label","start","low","high"],"blip":["m","part","gate","label"],"of1":["m","part","f","from"],"of2":["m","part","f","a","b"],"addressed":["m","most"],"manytoone":["r","name"],"onetomany":["r","name"],"handdown":["r","name"],"director":["r","name"],"chordfinder":["r","name"],"ratchet":["r","name"],"divider":["r","name"],"gatetools":["r","name"],"mostleast":["r","name"],"cvenvelope":["r","name"],"quarters":["r","name"],"latelfo":["r","name"]},"fields":{},"uses":["euro"]},
-  "euro-units": {"funcs":{"model":["r","name","kind","depth","plus","minus"],"jacks":["m","parts"],"bow":["r","name"],"hammer":["r","name"],"reed":["r","name"],"lips":["r","name"],"fold":["r","name"],"jet":["r","name"],"string":["r","name"],"body":["r","name"],"tube":["r","name"],"wood":["r","name"],"openstrings":["r","name"],"crowd":["r","name"],"doorstop":["r","name"],"cello":["r","name"],"anvil":["r","name"],"grand":["r","name"],"tine":["r","name"],"clarinet":["r","name"],"trumpet":["r","name"],"neural9":["r","name"]},"fields":{},"uses":["euro"]},
+  "euro-units": {"funcs":{"model":["r","name","kind","depth","plus","minus"],"jacks":["m","parts"],"bow":["r","name"],"hammer":["r","name"],"reed":["r","name"],"lips":["r","name"],"fold":["r","name"],"jet":["r","name"],"string":["r","name"],"body":["r","name"],"tube":["r","name"],"wood":["r","name"],"openstrings":["r","name"],"crowd":["r","name"],"doorstop":["r","name"],"cello":["r","name"],"anvil":["r","name"],"grand":["r","name"],"tine":["r","name"],"clarinet":["r","name"],"trumpet":["r","name"],"nest_patch":["r","name"]},"fields":{},"uses":["euro"]},
   "euro-voices": {"funcs":{"filtered":["m","src","env","start","amt","kind","res","drive"],"mono32":["r","name"],"acidbox":["r","name"],"polysub":["r","name"],"drum88":["r","name"],"kick":["r","name"],"snare":["r","name"],"hats":["r","name"]},"fields":{},"uses":["euro"]},
   "euro": {"funcs":{"eurorack":["name","rows","hp"],"unit":["r","name","group","depth","plus","minus","plate"],"pot":["m","part","label","start","unit","low","high"],"dialed":["id","param","start","unit","low","high"],"capped":["id","param","size","cap"],"att":["m","part","input","label","start"],"octin":["m","part","input","label","start"],"two":["m","part","kind","a","b"],"cutoff":["m","start"],"pitched":["m","tune","rate"],"pace":["m","label","start","low","high"],"clockin":["m","beats"],"shaped":["m","p","gate","names","at","label"],"fallen":["m","p","gate","label","ms"],"drifting":["m"],"level":["m","part","from","label","start"],"turn":["name","part","param","value"]},"fields":{},"uses":["matrix"]},
   "hundred": {"funcs":{"leave":["m","part","src","name"],"turns":["id","param","start","unit","low","high"],"clock140":["r","name"],"random165":["r","name"],"oscillators158":["r","name"],"modulation111":["r","name"],"envelope180":["r","name"],"gate110":["r","name"],"mixer106":["r","name"],"sequencer123":["r","name"],"touch112":["r","name"],"hundred":["r"],"played":["r","c"],"study":["r","c","s"]},"fields":{},"uses":["racks"]},
@@ -3550,7 +3550,7 @@ window.S88App.splLibraries = {
   "transform-lanes": {"funcs":{"lane_defs":[],"deck_defs":[],"lane_v2f":["ax","v"],"lane_f2v":["ax","f"],"lane_fmt_val":["ax","v"],"lane_repeat_cycle":["arr","cycle_len","num_cells"],"_apply_subbar_lane":["cur","ax","arr","b","div","bar_steps","ctx"],"_apply_one_lane":["cur","ax","arr","b","div","bar_steps","is_drums","voice","ctx"],"apply_lanes_pattern":["base_notes","base_len","num_bars","bar_steps","key_pc","scale_name","bar_chords","is_drums","state"],"transform_pattern_notes":["pat_notes","pat_len","bar_steps","key_pc","scale_name","ch_root","ch_tones","is_drums","ops","fit_strong"],"lane_render_view":["ax","vals","num_cells"]},"fields":{"deck_defs":["time","pitch","order","shape"]},"uses":["motif-ops"]},
   "transforms": {"funcs":{"tile":["id","params","flags"],"wire":["flags"],"transform_grid":["name","grid_rows","opts"]},"fields":{},"uses":[]},
   "tune": {"funcs":{"sliding":["goal","ask","lo","hi","recap"],"stopping":["goal","ask","a","b","recap"],"ringing":["goal","ask","parts","recap"],"stacking":["goal","ask","up","down","recap"],"sizing":["goal","ask","lo","hi","recap"],"ringing_bars":["goal","ask","order","recap"],"choosing":["goal","ask","among","to","recap"],"homing":["goal","ask","among","k","recap"],"chording":["goal","ask","which","recap"],"telling":["goal","ask","right","wrong","recap"],"shifting":["goal","ask","k","recap"],"making":["goal","ask","n","recap"],"taking":["ask","recap"],"starts":["s","what"],"shows":["s","what"]},"fields":{"sliding":["set","goal","ask","show","check","recap"],"stopping":["set","goal","ask","show","check","recap","guides"],"ringing":["set","goal","ask","touching","show","check","recap"],"sizing":["set","goal","ask","size","show","check","recap"],"ringing_bars":["set","goal","ask","bars","show","check","recap"],"choosing":["set","goal","ask","pick","show","check","recap"],"homing":["set","goal","ask","homes","gaps","show","check","recap"],"chording":["set","goal","ask","show","check","recap"],"telling":["set","goal","ask","tell","show","check","recap"],"shifting":["set","goal","ask","shifts","gaps","show","check","recap"],"making":["set","goal","ask","write","bars","show","check","recap"],"taking":["set","goal","ask","keep","show","check","recap"]},"uses":[]},
-  "universal-gm": {"funcs":{"universal_gm_families":[],"universal_gm_names":[],"universal_gm_entry":["prog"],"_ugm_profile":["prog"],"neural9_cores":[],"physical_model_presets":[],"acoustic_drum_presets":[],"drum_circuit_presets":[],"_n9_circuit":["d"],"neural9_drum_kit_defaults":[],"neural9_core_voices":["core_idx"],"physical_program":["models","prog"],"neural9_recipes":[],"neural9_instrument":["core_a","core_b","prog_a","prog_b"],"universal_gm_chip":["prog_a","prog_b","chip_mode"],"universal_gm_continuum":["prog_a","prog_b"],"universal_gm_instrument":["prog"],"neural9_sound_presets":[]},"fields":{"_n9_circuit":["name","cat","sub","ca","cb","pa","pb","morph","matter","drive","uni","strike","bright","space"]},"uses":["instrument","gm-table"]},
+  "universal-gm": {"funcs":{"universal_gm_families":[],"universal_gm_names":[],"universal_gm_entry":["prog"],"_ugm_profile":["prog"],"neural9_cores":[],"physical_model_presets":[],"acoustic_drum_presets":[],"drum_circuit_presets":[],"_n9_circuit":["d"],"neural9_drum_kit_defaults":[],"neural9_core_voices":["core_idx"],"physical_program":["models","prog"],"neural9_recipes":[],"neural9_instrument":["core_a","core_b","prog_a","prog_b"],"neural9_chip":["prog_a","prog_b","chip_mode"],"neural9_sound_presets":[]},"fields":{"_n9_circuit":["name","cat","sub","ca","cb","pa","pb","morph","matter","drive","uni","strike","bright","space"]},"uses":["instrument","gm-table"]},
   "verse": {"funcs":{"beating":["goal","ask","on","n","recap"],"changing":["goal","ask","can","check","moves","recap"],"choosing":["goal","ask","among","want","recap"],"comparing":["goal","ask","among","recap"],"sliding":["goal","ask","d","lo","hi","recap"],"listening":["goal","ask","secs","recap"],"writing":["goal","ask","can","n","recap"],"taking":["ask","recap"],"choice":["what","value","label"],"slider":["what","label","lo","hi","unit"],"starting":["s","id"],"after":["s","moves"],"sungwith":["s","o"],"attempo":["s","bpm"],"onlythese":["s","cells"],"padsays":["s","words"],"offering":["s","among"],"turning":["s","dials"],"heardout":["s"]},"fields":{"beating":["set","goal","ask","show","check","recap"],"changing":["set","goal","ask","can","moves","show","check","recap"],"sliding":["set","goal","ask","dials","moves","show","check","recap"],"listening":["set","goal","ask","show","check","recap"],"writing":["set","goal","ask","can","show","check","recap"],"taking":["set","goal","ask","keep","show","check","recap"],"choice":["what","value","label"],"slider":["what","label","lo","hi","unit"]},"uses":[]},
   "voicing": {"funcs":{"listening":["goal","ask","secs","recap"],"leaving_only":["goal","ask","voices","recap"],"singing":["goal","ask","voice","n","recap"],"holding":["goal","ask","voice","secs","recap"],"entering":["goal","ask","where","recap"],"shifting":["goal","ask","voice","by","recap"],"writing":["goal","ask","voice","text","recap"],"opposing":["goal","ask","a","b","n","answer","recap"],"rubbing":["goal","ask","a","b","n","answer","recap"],"tuning_to":["goal","ask","voice","other","ratio","lo","hi","recap"],"choosing":["goal","ask","among","piece","recap"],"hurrying":["goal","ask","bpm","to","recap"],"composing":["goal","ask","voices","n","recap"],"taking":["ask","recap"],"from_piece":["s","piece"],"with_voices":["s","voices"],"with_lines":["s","lines"],"with_moves":["s","moves"],"with_entries":["s","where"],"with_cents":["s","cents"],"at_speed":["s","bpm"],"with_distances":["s","a","b"],"in_places":["s","size"],"in_rounds":["s","size"],"as_round":["s"],"on_notes":["s","scale"]},"fields":{"listening":["set","goal","ask","show","check","recap"],"leaving_only":["set","goal","ask","show","check","recap"],"singing":["set","goal","ask","show","check","recap"],"holding":["set","goal","ask","show","check","recap"],"entering":["set","goal","ask","enter","show","check","recap"],"shifting":["set","goal","ask","move","show","check","recap"],"writing":["set","goal","ask","edit","show","check","recap"],"opposing":["set","goal","ask","edit","show","check","recap"],"rubbing":["set","goal","ask","edit","show","check","recap"],"tuning_to":["set","goal","ask","tune","show","check","recap"],"choosing":["set","goal","ask","pick","show","check","recap"],"hurrying":["set","goal","ask","speed","show","check","recap"],"composing":["set","goal","ask","edit","show","check","recap"],"taking":["set","goal","ask","keep","show","check","recap"]},"uses":[]},
   "widgets": {"funcs":{"knob":["key","label","low","high","initial"],"toggle":["key","label","initial"],"xypad":["key","xlabel","ylabel","x","y"],"stepgrid":["key","label","rows","initial"],"wavecube":["key","table","x","y","z"]},"fields":{"knob":["kind","key","label","low","high","value"],"toggle":["kind","key","label","value"],"xypad":["kind","key","label","xlabel","ylabel","value","x","y"],"stepgrid":["kind","key","label","rows","value"],"wavecube":["kind","key","label","table","value","x","y","z"]},"uses":["controls"]},
@@ -3993,8 +3993,8 @@ window.S88App.splMetadata = {
     "about": "Surreal hybrid: through-zero FM metallic carrier coupled with a struck modal bar and wavefolder shimmer."
   },
   "instruments/glass-choir-pluck": {
-    "title": "Glass Choir Pluck",
-    "about": "Surreal hybrid: Neural-DDSP harmonic choir layered with plucked waveguide strings and stereo ensemble shimmer."
+    "title": "Neural Glass Choir Pluck",
+    "about": "A neural choir over plucked strings."
   },
   "instruments/magnetic-rain-plate": {
     "title": "Magnetic Rain Plate",
@@ -4002,11 +4002,11 @@ window.S88App.splMetadata = {
   },
   "instruments/neural-reed-synth": {
     "title": "Neural Reed Synth",
-    "about": "Surreal hybrid: PlayerNet wind breath + Neural-DDSP harmonic reed driving a West-Coast wavefolder and resonant ladder."
+    "about": "Breath shapes a neural tone through a wavefolder."
   },
   "instruments/sub-organ-brass": {
     "title": "Sub Organ Brass",
-    "about": "Surreal hybrid: PlayerNet neural brass player layered with sub drawbar oscillators into a resonant ladder and chorus."
+    "about": "A pulse swells over two drawbars."
   },
   "instruments/supersaw-board": {
     "title": "Supersaw Soundboard",
@@ -4047,6 +4047,10 @@ window.S88App.splMetadata = {
   "instruments/muted-trumpet": {
     "title": "Muted trumpet",
     "about": "Blow into the cup. Tighten the lips a little at a time and listen for the next register."
+  },
+  "instruments/neural-morph": {
+    "title": "Neural 9 Morph",
+    "about": "Turn Morph to blend two learned tones."
   },
   "instruments/nylon-guitar": {
     "title": "Nylon-string guitar",
@@ -4155,10 +4159,6 @@ window.S88App.splMetadata = {
   "instruments/tubular-bells": {
     "title": "Tubular bells",
     "about": "Try a harder mallet, then shift the blow and listen for the bright partials."
-  },
-  "instruments/universal-gm": {
-    "title": "Universal Trained Instrument (ML GM-128)",
-    "about": "One trained Neural-DDSP instrument (ddsp-gm.bin) covering & morphing across all 128 GM programs."
   },
   "instruments/upright-bass": {
     "title": "Upright bass",
@@ -5029,7 +5029,7 @@ window.S88App.splMetadata = {
   "racks/eurorack-nine-in-a-case": {
     "icon": "T_OSC",
     "title": "Nine in a case",
-    "about": "A NEURON patch as one module, folded and phased. PATCH on the module picks another."
+    "about": "A signal graph as one module, folded and phased. PATCH on the module picks another."
   },
   "racks/eurorack-pipes": {
     "icon": "T_OSC",

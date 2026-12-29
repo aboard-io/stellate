@@ -162,13 +162,13 @@ window.S88Rooms.made.model = async (el, g) => {
     else if (state.error) line = errors[state.error]();
     else if (state.busy === 'finding') line = msg('mfr-finding');
     else if (state.busy === 'guessing') line = msg('mfr-guessing');
+    else if (!state.made && state.unsure()) line = msg('mfr-unsure');
     else if (n) {
       const now = places(n.now), was = places(n.was), gain = n.was - n.now;
       if (state.busy === 'fitting') line = msg('mfr-fitting', { near: near(n.now), now, was });
-      else if (!state.made && state.unsure()) line = msg('mfr-unsure');
       else if (!state.made) line = msg('mfr-begins', { near: near(n.now), name: m, now });
       else line = msg('mfr-result', { near: near(n.now), better: gain > 0.3 ? 'yes' : gain < -0.3 ? 'no' : 'same', name: m, now, was });
-      more = !state.made && state.unsure() ? '' : n.judged ? msg('mfr-judged', { count: held }) : msg('mfr-unjudged');
+      more = n.judged ? msg('mfr-judged', { count: held }) : msg('mfr-unjudged');
       const cents = state.usable().map(q => q.cents).sort((a, b) => a - b), off = cents[cents.length >> 1];
       if (state.kept && !state.busy) more = msg('mfr-kept', { name: state.kept });
       else if (Math.abs(off) > 12) more += ' ' + msg('mfr-tuning', { way: off > 0 ? 'sharp' : 'flat', cents: Math.abs(off) });
@@ -246,7 +246,7 @@ window.S88Rooms.made.model = async (el, g) => {
     if (tiles !== key) { tiles = key; guesses.replaceChildren(...l.map(m => h('button', { type: 'button', class: 'mf-tile', onclick: () => run('begin', { name: m.name }) }, h('span', { html: instrument(m, m.patch, 132, 66) }), h('b', null, m.name), h('small')))); }
     [...guesses.children].forEach((b, i) => { b.setAttribute('aria-pressed', String(l[i].name === state.model?.name)); b.disabled = state.busy === 'fitting';
       const q = state.guesses.find(x => x.model === l[i]);
-      put(b.lastChild, q ? msg('mfr-likely', { percent: Math.max(1, Math.round(100 * q.p)) }) : ''); });
+      put(b.lastChild, q?.p >= J.SURE ? msg('mfr-likely', { percent: Math.round(100 * q.p) }) : ''); });
     guesses.hidden = thing.querySelector('.mf-ask').hidden = !l.length;
   }
   function paint() {
