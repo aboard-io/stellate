@@ -14,7 +14,8 @@ const M = window.S88 = window.S88 || /** @type {any} */ ({}), log = window.S88Fa
 const listeners = { s88status: new Set() };
 /** @type {Map<number, { done: (v: any) => void, owner: AudioWorkletNode, what: string }>} */
 const pending = new Map(); // (each answer the engine's JSON, as EngineCall's, and the node it was asked of)
-let nextId = 1, midiOn = false;
+let nextId = 1, midiOn = false, midiShut = false;
+/** who the MIDI keyboards play (ui/midi-io.js) @type {any} */ let hands = null;
 /** @type {AudioContext | null} */
 let ctx = null;
 /** @type {AudioWorkletNode | null} */
@@ -159,7 +160,7 @@ const rehearseNew = () => { if (rehearsal && M.song && M.songForEngine && rehear
 const HANDS = /^(noteOn|noteOff|liveNoteOn|liveNoteOff|keyIn|pitchBend|fourthTouch|restOn)$/, HAND_RESTS = 10000; // (ms after the last note)
 let handAt = -Infinity;
 /** what the engine is, in the order it is loaded. (A changed file needs a new tag: tools/cache_tags.mjs) */
-const ENGINE = ['s88engine.js?v=1150', 'clockin.js?2', 'status.js?1', 'worklet.js?25'];
+const ENGINE = ['s88engine.js?v=1147', 'clockin.js?2', 'status.js?1', 'worklet.js?25'];
 /** @type {WeakSet<BaseAudioContext>} */
 const thin = new WeakSet(); // (the sounds opened whose worklet only copies)
 const aheadOf = (/** @type {any} */ n) => (n ? n.ahead : null);
@@ -314,6 +315,7 @@ function renewed() {
   beats = -1; asleep = false; statusOrder.answered(); follows.get(/** @type {AudioWorkletNode} */ (node))?.wake();
   tapLater.length = 0;
   tapSab = null; tapSabHdr = null; tapSabData = null; tapSabCopy = null; tapSabSeq = 0; tapPoolSent = false; tapActive = 0; syncTapPoll();
+  hands?.forget();
   for (const fn of listeners.s88renewed || []) fn('');
 }
 /** the cards of samples put in since the start (THE GM CARD) */
@@ -373,7 +375,7 @@ async function boot() {
   const loaded = programs(ctx);
   if (phone && !studio) await window.S88Loading?.scripts; // (on a narrow line the page's own scripts come first, and the song is seen sooner)
   let size = 0; // (compiled while it comes, where the browser can)
-  [program] = await Promise.all([fetch(W + '?v=1145', { cache: 'no-store' }).then(async r => {
+  [program] = await Promise.all([fetch(W + '?v=1147', { cache: 'no-store' }).then(async r => {
     if (!r.ok) throw new Error(W + ': ' + r.status);
     if (r.body && WebAssembly.compileStreaming && typeof TransformStream === 'function')
       return WebAssembly.compileStreaming(new Response(r.body.pipeThrough(new TransformStream({ transform(b, c) { L?.at(W, size += b.length); c.enqueue(b); } })), { headers: { 'Content-Type': 'application/wasm' } }));
@@ -383,9 +385,13 @@ async function boot() {
   B.set('engine', { detail: 'WASM ' + M.bytesText(size), bytes: size });
   const first = plug(ctx), ready = first.ready; node = first.node;
   const IO = /** @type {any} */ (window).S88MidiIO;
+  if (IO) hands = IO.handOver(
+    (/** @type {number} */ status, /** @type {number} */ d1, /** @type {number} */ d2) => { if (node) send({ type: 'midi', status, d1, d2 }); },
+    // (in the same line as the keys: the engine knows who plays before it has the key)
+    (/** @type {number} */ selected, /** @type {boolean} */ byChannel) => send({ type: 'call', cmd: 'settings', args: [{ selected, byChannel: byChannel ? 1 : 0 }] }));
   if (IO) midiIO = IO.create({ // (to the node there is now: a revived one too)
     post: send, call: (/** @type {string} */ c, /** @type {unknown[]} */ ...a) => call(c, ...a),
-    midi: (/** @type {number} */ st, /** @type {number} */ d1, /** @type {number} */ d2) => { const M = /** @type {any} */ (window).S88; if (!M || !M.onMidiIn || !M.onMidiIn(st, d1, d2)) send({ type: 'midi', status: st, d1, d2 }); }, // (M.onMidiIn: a knob that follows a controller, ui/midi-knobs.js)
+    midi: (/** @type {number} */ st, /** @type {number} */ d1, /** @type {number} */ d2) => { if (midiShut) return; const M = /** @type {any} */ (window).S88; if (M?.onMidiIn?.(st, d1, d2)) return; send({ type: 'midi', status: st, d1, d2 }); hands?.heard(st, d1, d2); }, // (M.onMidiIn: a knob that follows a controller, ui/midi-knobs.js)
     now: () => performance.now(),
     sysex: (/** @type {Uint8Array} */ b) => { const M = /** @type {any} */ (window).S88; if (M && M.onMidiSysex) M.onMidiSysex(b); }, // (spec 70: a voice or a bank in)
     // a time on performance.now()'s clock as the audio's frame, and back: when a frame is heard (the output's own
@@ -687,6 +693,7 @@ async function revive(asked = null) {
     if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); }
     bare = null; statusOrder.answered(); follows.get(node)?.wake();
     for (const m of again) await to(m);
+    hands?.forget(); // (what was said again may name an older track)
     if (asked && !was) { if (asked.place) await to({ type: 'call', cmd: 'locate', args: asked.place }); await to({ type: 'call', cmd: 'play', args: [] }); }
     if (was && st?.transport.mode === 'SONG') await to({ type: 'call', cmd: 'locate', args: [{ bar: st.transport.bar }] });
     if (was) await to({ type: 'call', cmd: 'play', args: [] });
@@ -1054,11 +1061,11 @@ async function exportRoms() {
   const need = async (/** @type {string} */ f) => { const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); };
   // (a net that no song here has had is fetched by the worker, if its song has it)
   const had = await Promise.all([...nets].map(async ([f, p]) => { const blob = await p.catch(() => null); return blob ? [{ name: f.slice(6, -4), blob }] : []; }));
-  return { program: program || await need('s88engine.wasm?v=1145').then(b => WebAssembly.compile(b)), lib: await roms.lib?.whole(), tables: await roms.tables?.whole(), cards: [...(roms.pnet || []), ...had.flat(), ...ownCards()] };
+  return { program: program || await need('s88engine.wasm?v=1147').then(b => WebAssembly.compile(b)), lib: await roms.lib?.whole(), tables: await roms.tables?.whole(), cards: [...(roms.pnet || []), ...had.flat(), ...ownCards()] };
 }
 async function offline(/** @type {number} */ rate) {
   const G = /** @type {any} */ (globalThis);
-  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=1150'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
+  if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=1147'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   // (its calls answer at once, so the files are in hand while there is one: the page's own thread cannot wait for a piece)
   const r = await exportRoms(), inHand = async (/** @type {any} */ f) => (f && f.blob ? { ...f, buf: await f.blob.arrayBuffer() } : f);
   const [lib, tables] = await Promise.all([r.lib || M.bank('samples').then(b => b.whole()), r.tables || M.bank('tables').then(b => b.whole())].map(async f => inHand(await f)));
@@ -1271,6 +1278,7 @@ window.S88Web = {
   banks: async () => { await (booted || (booted = boot())); await banked; }, // (the ROMs in the engine: the bridge waits on them before it reads the engine's samples)
   midi: (status, d1, d2) => node && send({ type: 'midi', status, d1, d2 }),
   async enableMidi() { // a MIDI keyboard on the computer, as the plugin gets MIDI from the host; and the ports out (section 60)
+    midiShut = false;
     if (midiOn || !navigator.requestMIDIAccess) return midiOn;
     if (booted) await booted.catch(() => {}); // (the worklet, which MIDI out comes from)
     // (spec 70: with system-exclusive, for FM voices in and out; a browser that refuses it gets the notes alone)
@@ -1278,6 +1286,10 @@ window.S88Web = {
     if (midiIO) midiIO.attach(access);
     return (midiOn = true);
   },
+  disableMidi() { midiShut = true; hands?.off(); }, // (and no key is left sounding)
+  /** which track the keyboards play. MOVED: another was chosen */
+  keysPlay(t, byChannel, zoned) { if (node) hands?.to(t, byChannel, zoned); },
+  keysMoved(t, zoned) { if (node) hands?.moved(t, zoned); },
   midiPorts: () => (midiIO ? midiIO.ports() : { inputs: [], outputs: [] }),
   midiSetup: (/** @type {any} */ c) => (midiIO ? midiIO.setup(c) : null),
   midiClock: () => (midiIO ? midiIO.clock() : null),

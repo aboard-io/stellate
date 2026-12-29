@@ -31,9 +31,12 @@ const TX_LABEL = {
 const KINDS = D.kinds;
 const MOODS = Object.fromEntries(D.moods.map(m => [m.key, m]));
 const MOOD_LIST = D.moods.map(m => m.key);
-const QUAL_GROUPS = D.qualGroups.map(g => [g.name, g.list]);
-const PROGRESSIONS = D.progressions;
-const TX_GROUPS = D.txGroups.map(g => ({ ...g, label: TX_LABEL[g.labelKey] || (() => g.tag) }));
+const quality = { Triads: 'sticky-triads', '7ths': 'sticky-sevenths', Complex: 'sticky-mood-complex' };
+const QUAL_GROUPS = D.qualGroups.map(g => [msg(quality[g.name]), g.list]);
+const labelKey = name => name.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const modeName = mode => msg('sticky-mode-' + labelKey(mode));
+const PROGRESSIONS = D.progressions.map(p => ({ ...p, name: msg('sticky-prog-' + labelKey(p.name)) }));
+const TX_GROUPS = D.txGroups.map(g => ({ ...g, tag: msg('sticky-tag-' + g.id), label: TX_LABEL[g.labelKey] || (() => g.tag) }));
 const FX_STICKIES = D.fxStickies;
 const MOD_STICKIES = D.modStickies;
 
@@ -125,7 +128,7 @@ function classify(ch, list, s, i = 0, turns = true) {
   const roleMap = { home: 'Home', away: 'Away', tension: 'Pull', colour: 'Color', surprise: 'Twist' };
   const role = why?.kind ? (roleMap[why.kind] || m.role) : m.role;
   const moodLabel = MOOD_LABEL[key]?.() || m.label;
-  return { ...m, label: moodLabel, role, roman, why, inKey, rel, q, fam };
+  return { ...m, label: moodLabel, role: msg('sticky-role-' + labelKey(role)), roman, why, inKey, rel, q, fam };
 }
 
 /** Transform a chord using the declarative rule from sticky.spl chord_moods(). */
@@ -190,7 +193,7 @@ function txSpans(s) {
       : 0;
     const sc = s.scenes?.find(x => x.id === sec.scene);
     out.push({
-      k, startBar: bar, endBar, secBars, name: sc?.name || ('Section ' + (k + 1)),
+      k, startBar: bar, endBar, secBars, name: sc?.name || msg('sticky-section', { number: k + 1 }),
       transition: tr, lenBars, feel: tr ? txFeel(tr.mode) : null,
       fromStep: Math.max(bar * 16, (endBar - lenBars) * 16), toStep: endBar * 16,
     });
@@ -206,7 +209,7 @@ function trace(note) {
   return root.S88Moving.tile(S.wave(r), values);
 }
 
-root.S88HandSticky = { trace,
+root.S88HandSticky = { trace, modeName,
   KINDS, MOODS, MOOD_LIST, MOOD_LABEL, TX_GROUPS, FX_STICKIES, MOD_STICKIES,
   QUAL_GROUPS, PROGRESSIONS, stickiesOf, txFeel, romanOf, classify, applyMood, chordSpans, txSpans,
 };

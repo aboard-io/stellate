@@ -250,7 +250,15 @@ void Engine::runCommand(const Command& c) {
     case Command::Mpe: mpeSetup(c.a, c.b, float(c.c), float(c.d)); break;
     case Command::SetModWheel: modWheelUi = clampf(c.x, 0, 1); break;
     case Command::SetBend:
-        if (cur != nullptr && c.a >= 0 && c.a < cur->song.nTracks) trk[size_t(playsOn[c.a])].bend = clampf(c.x, -96.f, 96.f);
+        if (cur == nullptr || c.a < 0 || c.a >= cur->song.nTracks) break;
+        if (!c.b) trk[size_t(playsOn[c.a])].bend = clampf(c.x, -96.f, 96.f);
+        else for (auto& v : voices) if (v.on && v.held && v.own == HAND && v.by == c.a && v.note == c.b - 1) {
+            // Only that key follows the slide. exprStep keeps its value on release.
+            // (what an earlier slide left on the key is not where this one starts)
+            if (v.x.mode != VoiceExpr::LIVE) v.x.now[XD_BEND] = 0;
+            keyExprs.put(v.t, 0, v.note).v[XD_BEND] = c.x;
+            v.x.mode = VoiceExpr::LIVE;
+        }
         break;
     case Command::StartResample:
         if (rs.state == 0 && c.buf != nullptr) {

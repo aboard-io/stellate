@@ -50,7 +50,7 @@ function make(o) {
     begin(ev, xy, others) {
       if (ev.button || ev.altKey || others) return false; const touch = ev.pointerType === 'touch', on = under(xy), line = on && far(on.q.xy, xy) < (on.q.part == null ? NEAR : 12) ? null : wire(xy, touch ? 26 : 14), hit = line ? null : on, one = hands.size === 1 && [...hands.values()][0];
       // (a second finger beside the first, that has done nothing yet: the two of them pinch, and what the first was on is left alone)
-      if (line && !pinch) { const g = { wire: line.w, along: line.along, slot: line.t.slot, mine: !o.mine || o.mine(line.t.slot), q: {}, from: xy, at: xy, when: performance.now(), t0: performance.now(), id: 'gr' + (++count) }; hands.set(ev.pointerId, g); ev.preventDefault(); if (o.table().chosen !== g.slot) run('room.choose', { slot: g.slot }); o.says(xy, line.w.name); return true; }
+      if (line && !pinch) { const g = { wire: line.w, along: line.along, slot: line.t.slot, mine: !o.mine || o.mine(line.t.slot), q: {}, from: xy, at: xy, when: performance.now(), t0: performance.now(), id: 'gr' + (++count) }; hands.set(ev.pointerId, g); ev.preventDefault(); o.takes?.(g.slot); if (o.table().chosen !== g.slot) run('room.choose', { slot: g.slot }); o.says(xy, line.w.name); return true; }
       if (!hit && one && !one.moved && !one.pinch && !one.done) { room.held(false); one.wire = null; /* (a string that has not been plucked is let be) */ const g = { pinch: true, slot: one.slot, q: {}, from: xy, at: xy, t0: 0 }; one.pinch = true; hands.set(ev.pointerId, g); pinch = [one, g]; o.hush(); ev.preventDefault(); return true; }
       // (crowded pegs/dials on an unchosen thing from afar: first press chooses & opens its ring, second goes closer)
       if (hit && !pinch && drawn(hit.q) && o.mine && !o.mine(hit.t.slot) && closer(hit.t.slot, hit.q, xy, touch ? FINGER : POINT, true)) return false;
@@ -99,7 +99,7 @@ function make(o) {
       if (g.chooses) { o.linger(); if (!hands.size) { room.held(false); o.choose('g' + g.slot); o.paint(); } return true; }
       if (g.pinch) { pinch = null; if (!hands.size) o.paint(); return true; } const { q } = g, t = it(g.slot), up = ev.type === 'pointerup';
       if (up && t && !g.moved) {
-        if (q.part != null) { const a = { slot: g.slot, part: q.part, along: Math.round((q.along ?? 0.5) * 100), how: Math.round(35 + 65 * Math.min(1, (performance.now() - g.t0) / FULL)) }; if (C.when('room.hit', a)) C.exec('room.hit', a); }
+        if (q.part != null) { o.takes?.(g.slot); const a = { slot: g.slot, part: q.part, along: Math.round((q.along ?? 0.5) * 100), how: Math.round(35 + 65 * Math.min(1, (performance.now() - g.t0) / FULL)) }; if (C.when('room.hit', a)) C.exec('room.hit', a); }
         else if (q.tap) { run('room.set', { slot: g.slot, key: q.dial, value: next(t, q.dial) }, g.id); o.says(g.at, shown(it(g.slot), q.dial)); o.linger(); }
         else if (q.lies != null && t.lies[q.lies]) { const x = t.lies[q.lies]; o.says(g.at, said(t, x[0], x[1])); o.linger(); }
         if (!g.mine && o.chosen) o.chosen(g.slot);

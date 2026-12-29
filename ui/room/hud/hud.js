@@ -151,8 +151,10 @@ const SYNTH_HORN = [34, 26, 48];
 /** Default local `[x, y, turn]` offset of a synth's loudspeaker (`side = +1` right, `-1` left). */
 function defaultSynthHorn(box, side = 1) {
   const s = side < 0 ? -1 : 1;
+  // Leave sight of the rear corner when looking across a deep case.
+  const gap = clamp(((box[1] || 38) - SYNTH_HORN[1]) * .5, 6, 15);
   return [
-    Math.round((s * ((box[0] || 60) * 0.5 + SYNTH_HORN[0] * 0.5 + 6)) * 10) / 10,
+    Math.round((s * ((box[0] || 60) * 0.5 + SYNTH_HORN[0] * 0.5 + gap)) * 10) / 10,
     Math.round((-(box[1] || 38) * 0.5 + SYNTH_HORN[1] * 0.5) * 10) / 10,
     0,
   ];
@@ -1013,6 +1015,7 @@ function make(o) {
         const wasOpen = ui.tray.open;
         const prevSection = ui.tray.section;
         ui.tray.open = Boolean(data.open);
+        if (!data.open) ui.addSpot = null;
         ui.tray.section = data.section || '';
         if (data.shelf) ui.tray.shelf = data.shelf;
         if (data.folder) ui.tray.folder = data.folder;
@@ -1275,8 +1278,17 @@ function make(o) {
   }
 
   // ---- Floor placement mode (picking up a thing from Add sample drawer)
+  /** the Add shelf, and what is taken from it goes to this place on the floor */
+  function addAt(xy) {
+    wake();
+    const f = room?.floor?.(xy[0], xy[1]);
+    run('room.menu', { open: true, section: 'add' });
+    ui.addSpot = f && f.every(Number.isFinite) ? f : null;
+  }
   function startPlacement(item) {
     wake();
+    const spot = ui.addSpot;
+    ui.addSpot = null;
     run('room.menu', { open: false });
     // A robot added while a piano stands in the room sits straight down at it (no x/y).
     if (item.id === 'robot' && table()?.things?.some(t => t.kind === 'piano')) {
@@ -1294,10 +1306,10 @@ function make(o) {
     const vp = viewport();
     const v = room?.state?.goal || room?.state?.view || { x: 0, y: 0 };
     const centerFloor = (room?.floor && room?.state?.vp) ? room.floor(vp.w * 0.5, vp.h * 0.52) : null;
-    const seed = centerFloor || [v.x, v.y];
+    const seed = spot || centerFloor || [v.x, v.y];
     const kind = item.repKind || item.id;
     const synthFace = item.synthFace || '';
-    const picked = findSeenSpot(kind, synthFace, seed, room, table(), T, vp, { allowCamera: true });
+    const picked = findSeenSpot(kind, synthFace, seed, room, table(), T, vp, { allowCamera: true, strictWant: Boolean(spot) });
     ui.placing = {
       kind,
       synthFace,
@@ -2694,6 +2706,7 @@ function make(o) {
   return {
     step,
     openRing,
+    addAt,
     closeRing,
     openPlate,
     closePlate,

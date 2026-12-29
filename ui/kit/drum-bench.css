@@ -51,3 +51,6 @@
 .db-book[hidden] { display: none; }
 .db-page { min-width: 0; margin: 0; padding: 0 10px; border: 0; border-radius: 3px; background: #262a30; color: #f0eadb; font: 500 14px/1.1 var(--sans, sans-serif); text-align: left; cursor: pointer; }
 .db-page.is-on { background: var(--on, #ff8a3c); color: #16181c; }
+
+/* The solid panel has two labeled beat keys around a printed heading. */
+.rs-stage.is-alive [data-db="book"] { display: none; }

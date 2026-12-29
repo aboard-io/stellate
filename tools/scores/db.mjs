@@ -11,6 +11,7 @@ const CLEAN_COLUMNS = /** @type {[string, string][]} */ ([
   ['subtitle_raw', "TEXT NOT NULL DEFAULT ''"],
   ['hidden', 'INTEGER NOT NULL DEFAULT 0'],
   ['hide_reason', "TEXT NOT NULL DEFAULT ''"],
+  ['movement', 'INTEGER NOT NULL DEFAULT 0'],
   ['alias', "TEXT NOT NULL DEFAULT ''"],
   ['level', "TEXT NOT NULL DEFAULT ''"],
   ['quality', 'REAL NOT NULL DEFAULT 0'],
@@ -182,14 +183,14 @@ export function makeWriter(db) {
       tempo, bars, seconds, parts, raw_parts, notes, raw_notes, matched_notes, notes_kept,
       loss_reason, instruments, rating, n_ratings, views, licence, licence_url,
       licence_conflict, csv_group, duplicate_of, tune, tune_toks, tune_open, tune_mid,
-      source_path, ms, work, cat_sort
+      source_path, ms, work, cat_sort, living
     ) VALUES (
       ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
       ?, ?, ?, ?, ?, ?, ?, ?, ?,
       ?, ?, ?, ?, ?, ?, ?, ?, ?,
       ?, ?, ?, ?, ?, ?, ?,
       ?, ?, ?, ?, ?, ?, ?,
-      ?, ?, ?, ?
+      ?, ?, ?, ?, 1
     )
   `);
   const insSpl = db.prepare('INSERT OR REPLACE INTO score_spl(id, spl) VALUES (?, ?)');
@@ -389,7 +390,7 @@ export function buildSummary(db, o = {}) {
     SELECT COUNT(DISTINCT composer) AS c
     FROM scores
     WHERE status = 'ok' AND licence_conflict = 0 AND duplicate_of IS NULL AND hidden = 0${pubCond}
-      AND composer != '' AND composer NOT IN ('Anonymous', 'Traditional')
+      AND composer != '' AND composer NOT IN ('Anonymous', 'Traditional', 'Unknown composer')
   `).get()).c;
 
   const shelfRows = /** @type {any[]} */ (db.prepare(`
@@ -409,7 +410,7 @@ export function buildSummary(db, o = {}) {
     SELECT composer AS name, COUNT(*) AS count
     FROM scores
     WHERE status = 'ok' AND licence_conflict = 0 AND duplicate_of IS NULL AND hidden = 0${pubCond}
-      AND composer != '' AND composer NOT IN ('Anonymous', 'Traditional')
+      AND composer != '' AND composer NOT IN ('Anonymous', 'Traditional', 'Unknown composer')
     GROUP BY composer
     ORDER BY count DESC, name ASC
     LIMIT 40

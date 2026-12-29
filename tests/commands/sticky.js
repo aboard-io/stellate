@@ -50,9 +50,9 @@ module.exports = (H, assert) => {
       const before = play().autos;
       run('put', { id: 'pan-drift', bar: 1 });
       const [line] = play().autos;
-      assert.deepEqual([line.lo, line.hi, line.add], [-60, 80, 1]);
+      assert.deepEqual([line.lo, line.hi, line.add], [-100, 100, undefined]);
       assert.notDeepEqual(line.pts, before[0].pts);
-      assert.equal(Auto.eval(A.sticky.plan(M.song).lanes[0], 3.5), .4);
+      assert.equal(Auto.eval(A.sticky.plan(M.song).lanes[0], 3.5), .43);
       run('amount', { i: 0, amount: 0 });
       assert.deepEqual(play().autos, before);
       run('remove', { i: 0 });

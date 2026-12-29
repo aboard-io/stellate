@@ -171,7 +171,8 @@ function make(rackId, patch) {
   }
   const glow = [.18,.95,.72], hot = [1,.34,.07];
   for (const [x,y,w,d] of p.screens || (p.screen ? [p.screen] : [])) {
-    const cx = X(x+w/2), z = Z(y+d/2), W = w*scale*.96, H = d*scale*.91;
+    const cx = X(x+w/2), z = Z(y+d/2);
+    const W = w*scale*(p.drums ? 1 : .96), H = d*scale*(p.drums ? 1 : .91);
     block(face,'metal',[.12,.125,.13],cx,.20,z,W+.52,.26,H+.52);
     block(face,'rubber',black,cx,.31,z,W+.34,.27,H+.34);
     block(face,'enamel',[.006,.022,.023],cx,.43,z,W,.085,H);
@@ -227,7 +228,7 @@ function make(rackId, patch) {
   // distances separate, so unreadable lettering costs no vertices in the distant picture.
   const silk = [], lettering = [];
   for (const colour of [ivory,black]) {
-    const mine = sloping.filter(q => q.ink === colour);
+    const mine = sloping.filter(q => (q.drum && q.pad ? black : q.ink) === colour);
     if (!mine.length && !p.words.length) continue;
     const ticks = lazy(unique+'ticks'+colour, () => {
       const a = A.print();
@@ -253,8 +254,14 @@ function make(rackId, patch) {
       for (const q of mine) {
         if (!q.text || q.R || q.kind === 'lamp') continue;
         const { x,z,r,kind } = q;
+        if (q.drum && q.pad) {
+          const lines = q.text.split(' ');
+          lines.forEach((t, i) => a.word(t, x, z+(5+(i-(lines.length-1)/2)*16)*scale,
+            (p.face === 'square' ? 14 : p.face === 'din' ? 12 : 13)*scale, q.h+.55, p.face, r*2-6*scale));
+          continue;
+        }
         const offset = kind === 'slider' && !q.across ? q.travel/2+r*.87 : kind === 'knob' ? r*1.12 : kind === 'switch' ? r*.84 : r;
-        const size = Math.min(scale*(p.modular ? 5.6 : 8.7), r*.58);
+        const size = q.drum ? scale*(p.face === 'square' ? 14 : 13) : Math.min(scale*(p.modular ? 5.6 : 8.7), r*.58);
         const base = z+offset+size*1.2;
         if (base < -.05) a.word(q.text,x,base,size,.155,p.face,(q.width ? q.width*scale : r*3.2)*.91);
       }
@@ -418,6 +425,22 @@ function make(rackId, patch) {
             {x,y:h+2*r,z,size:[r,4*r,r]} : {x,y:h,z,size:r});
         } else {
           const on = kind === 'key' ? read(state.keys,q.param) : amount(q,state) >= .5;
+          if (q.drum) {
+            const status = read(state.marks, q.param);
+            if (!far) {
+              const disabled = status === 'disabled';
+              P.part(soft,disabled ? 'rubber' : 'enamel',disabled ? [.22,.22,.22] : on ? [1,.42,.09] : cap,
+                { x, y:h+.31, z, size:[2*r,.43,q.height*scale] });
+              if (disabled) continue;
+              if (status === 'play') P.part(plate,'lamp',hot,
+                { x, y:h+.54, z:z-17*scale, size:[r,.025,.18], glow:1 });
+              if (on || (status && status !== 'play')) {
+                const wide = status === 'current' ? 32 : status === 'queued' ? 19 : 10;
+                P.part(plate,'rubber',black,{ x, y:h+.54, z:z+17*scale, size:[wide*scale,.025,.18] });
+              }
+            }
+            continue;
+          }
           if (!far || q.flat) {
             P.part(soft,'rubber',black,{x,y:h,z,size:[r*2.12,.18,q.pad && q.height ? q.height*scale : r*1.65]});
             P.part(soft,'enamel',cap,{x,y:h+(on ? .18:.32),z,roll:q.rocker?(on ? .32:-.32):0,size:[r*1.9,.43,q.pad && q.height ? q.height*scale*.95 : r*1.4]});
@@ -449,7 +472,7 @@ function make(rackId, patch) {
     } finally { current = prev; }
   }
   // For a hand and for the real displays: where the deck lies, how a pixel of the panel goes to it, and what stands there.
-  const lies = { y:lip,z:footZ,roll:angle,length,scale,wide,end,margin,plates:p.plates,controls,keys:active,modular:!!p.modular };
+  const lies = { y:lip,z:footZ,roll:angle,length,scale,wide,end,margin,plates:p.plates,drums:p.drums,screens,controls,keys:active,modular:!!p.modular };
   return { lies,size:[width,depth,high+Math.max(1,...controls.map(q=>q.r*1.5))], spots,parts,draw,far:(P,state)=>draw(P,state,true),speaker:point(sx,.2,sz) };
 }
 root.S88SynthLook = { paint, make, more };

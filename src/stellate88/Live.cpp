@@ -349,7 +349,8 @@ void Engine::recordOff(int t, int n, int rvel, int src) {
 int Engine::channelTracks(int ch, int* out) const {
     const Song& S = cur->song;
     int n = 0;
-    for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].midiCh == ch) out[n++] = t;
+    if (byChannel.load(std::memory_order_relaxed))
+        for (int t = 0; t < S.nTracks; ++t) if (S.tracks[size_t(t)].midiCh == ch) out[n++] = t;
     if (n == 0 && follow.load(std::memory_order_relaxed)) out[n++] = std::clamp(selected.load(std::memory_order_relaxed), 0, S.nTracks - 1);
     return n;
 }
@@ -459,7 +460,10 @@ void Engine::handleMidi(const MidiEvent& e) {
     if (type == 0xD0 || type == 0xE0 || type == 0xB0) thruMsg(ch, e.status, e.d1, e.d2); // (60.5: the zones' THRU)
     // the channel's messages: the tracks on the channel (or the selected one), and the tracks of the zones that listen
     // on it (the sustain pedal: those whose zone has PEDAL on). A program change: the tracks on the channel alone
-    int targets[numTracks], nt = channelTracks(ch, targets);
+    // (one keyboard and zones that listen to it: the zones say who has its pedal, not what is chosen)
+    bool zoned = false;
+    for (int i = 0; i < S.nZones; ++i) zoned = zoned || (S.zones[size_t(i)].t < S.nTracks && (S.zones[size_t(i)].ch == 0 || S.zones[size_t(i)].ch == ch));
+    int targets[numTracks], nt = zoned && !byChannel.load(std::memory_order_relaxed) ? 0 : channelTracks(ch, targets);
     if (type != 0xC0)
         for (int i = 0; i < S.nZones; ++i) {
             const KeyZone& z = S.zones[size_t(i)];

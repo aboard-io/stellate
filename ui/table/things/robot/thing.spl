@@ -1,14 +1,14 @@
 # @title Piano robot
-# @about Ten little hammers on two sliding shoulders. Set it near the keys. It reaches.
+# @about A bench with two sliding arms and ten little hammers. Set it near the keys. It reaches.
 thing robot v1
   native robot
   faces 270
-  stands 60 106 138
+  stands 60 106 112
   weighs 46000
-  solid box 0 0 0 35 58 48
-  solid box 0 0 48 23 30 58
-  solid box 3 0 100 14 104 10
-  solid box 6 0 110 22 19 28
+  solid box 0 0 0 37 60 50
+  solid box -7 -24 50 9 9 52
+  solid box -7 24 50 9 9 52
+  solid box 0 0 100 13 104 10
   solid box 23 -20 74 30 19 24
   solid box 23 20 74 30 19 24
   price 1

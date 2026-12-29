@@ -254,7 +254,7 @@
 //   song.tracks[t].playStep, .cur                            written in place from the status
 // Transport and notes
 //   M.start() (the browser's audio, on a click; the plugin's is always on)   M.started()   M.sampleRate()   M.stepSamples()
-//   M.play()  M.stop()  M.noteOn(t, n, v)  M.noteOff(t, n)  M.pitchBend(t, semis)  M.liveNoteOn(t, n, v)  M.liveNoteOff(t, n)  M.keyIn(t, n, v)  M.allOff()  M.allOffSoft()
+//   M.play()  M.stop()  M.noteOn(t, n, v)  M.noteOff(t, n)  M.pitchBend(t, semis, note?)  M.liveNoteOn(t, n, v)  M.liveNoteOff(t, n)  M.keyIn(t, n, v)  M.allOff()  M.allOffSoft()
 //   M.say(t)  M.select(t)  M.settings(o)  M.queuePattern(t, p)  M.recordLane(t, value)
 // Scenes, perform
 //   M.launchScene(id|i)    the scene from the next bar, then it loops (song v3: its rests are silent)
@@ -376,7 +376,7 @@ const playedSong = (/** @type {any} */ whole) => {
   const H = /** @type {any} */ (M).hosts;
   const tempo = window.S88Automation?.tempoLine(whole);
   if (tempo) whole = { ...whole, tempo };
-  const plan = window.S88Automation?.stickyPlan?.(whole);
+  const plan = M.stickyPlan?.(whole);
   const autos = window.S88Automation?.forEngine(whole, H && ((/** @type {any} */ x) => H.expand(x, false)), plan) || [];
   if (plan) whole = { ...whole, tracks: plan.tracks };
   if (current) M.lanesPlayed = autos;
@@ -1220,7 +1220,7 @@ M.stop = () => { T.playing = false; asked.playing = { v: false, until: performan
 const toParts = (cmd, t, note, vel, ...more) => { const H = /** @type {any} */ (M).hosts, list = H ? H.keysOf(t, note, vel) : [[t, note, vel]]; let r; list.forEach((/** @type {any[]} */ [i, n, v], /** @type {number} */ k) => { const x = vel === undefined ? call(cmd, i, n) : call(cmd, i, n, vel === 0 ? 0 : v, ...more); if (!k) r = x; }); return r; };
 M.noteOn = (t, note, vel = 100) => toParts('noteOn', t, note, vel);
 M.noteOff = (t, note) => toParts('noteOff', t, note);
-M.pitchBend = (t, semis = 0) => call('pitchBend', t, semis);
+M.pitchBend = (t, semis = 0, note) => call('pitchBend', t, semis, note);
 M.liveNoteOn = (t, note, vel = 100) => { const r = toParts('liveNoteOn', t, note, vel); M.playedKey?.(t, note, vel); return r; };
 M.liveNoteOff = (t, note) => { const r = toParts('liveNoteOff', t, note); M.playedKey?.(t, note, 0); return r; };
 M.keyIn = (t, key, vel = 100, captured = false) => {
@@ -1231,9 +1231,13 @@ M.keyIn = (t, key, vel = 100, captured = false) => {
 M.allOff = () => call('allOff');
 M.allOffSoft = () => call('allOffSoft');
 M.say = t => call('say', t);
-M.select = t => call('select', t);
+M.select = t => { if (web && web.keysMoved) web.keysMoved(t, !!(M.song.zones && M.song.zones.length)); return call('select', t); };
+/** which track a MIDI keyboard plays: T, or by channel. Asked before every message (ui/midi-io.js handOver) */
+M.keysPlay = (t, byChannel = false) => { if (web) web.keysPlay(t, byChannel, !!(M.song.zones && M.song.zones.length)); };
 M.settings = o => call('settings', o || null);
 M.enableMidi = () => (web ? web.enableMidi() : Promise.resolve(false));
+/** the keyboards are let go: nothing they send is heard */
+M.disableMidi = () => { M.keysUp?.(); if (web) web.disableMidi(); };
 M.midiPorts = () => (web && web.midiPorts ? web.midiPorts() : { inputs: [], outputs: [] });
 M.midiSetup = c => {
   const clock = (c.clock || []).reduce((m, on, p) => m | (on ? 1 << p : 0), 0), offsets = (c.offset || []).map(x => Math.round(+x || 0));

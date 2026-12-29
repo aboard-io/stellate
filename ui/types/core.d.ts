@@ -332,7 +332,7 @@ interface UiState {
   room: { won: number; goes: number; part: number; cheer: number; hand: number; id: string; title: string; genre: string; tab: string; ab: number; ran: string[]; step: number; phase: string; lesson: number; t0: number; touches: number; keys: number; tries: number; done: boolean[]; busy: number; said: string; focus: string[]; prev: string | null; track: number; prog: number; finished: number; take: number; moves: number; sel: number; rolls: number; progs: Record<number, number>; praise: string; pre: number; paused: number; coach?: string };
   course: { open: number; shown: string; mark: number; target: { at: number; pitch: number; pending: boolean } | null; marks: { at: number, voice: string, rule: string, text: string, unit: number }[]; mends: (CPMend | null)[]; lines: string[]; ok: number; checked: number };
   /** KEY ZONES (59): the zone end the next key sets (LEARN; seen: the engine's last key when it was armed), Web MIDI on */
-  midi: { tab: number; out: string[]; offset: number[]; clock: number[]; src: number; clockIn: string; web?: number };
+  midi: { tab: number; out: string[]; offset: number[]; clock: number[]; src: number; clockIn: string; web?: number; byChannel?: number };
   looper: { bar: number; loss?:boolean; deck?:number; lfo?:number };
   zones: { learn: { z: number; end: 'lo' | 'hi'; seen: number } | null; midi: number };
   /** notes held: on the screen's keyboard (by key id) and from the computer's keys */

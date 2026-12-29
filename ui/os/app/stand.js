@@ -28,7 +28,7 @@ const left = (s, next) => s.tracks.flatMap((/** @type {any} */ _, /** @type {num
 // ---- a synth: how large its rack is, so that a song says the same with a page or without one. The body is ui/room/synth-look.js's, and fitted to it
 /** an instrument in one piece: its case in cm, as its body is made. `node tests/table/synth-size.test.mjs --write` writes it; one that is not here yet goes by its page */
 const WIDE = /** @type {Record<string, number>} */ ({ cabinet: 134, hundred: 145 });
-const SIZE = /** @type {Record<string, number[]>} */ ({basement:[66.6,42.8,13], bellwether:[66,42.4,14.4], brigade:[66,42.4,14.4], chandelier:[118.7,74.5,37.8], cricket:[118.7,74.3,38.3], dronelab:[73.7,70.1,21.7], fieldcase:[126.8,71.7,35.6], fourthhand:[66,49.7,16.7], walnut:[89,66.2,36.8], orrery:[129.5,88.5,48.1], promenade:[118.7,74.5,37.9], quintet:[129.5,64.6,36], roundelay:[66,42.4,14.4], k5:[41.2,38.3,17.7], cz101:[41.2,38.3,17.7], dx7:[41.2,38.3,17.8], solina:[41.2,38.3,17.5], juno60:[41.2,38.3,17.5], mellotron:[41.2,38.3,17.7], ondes:[43.3,40.7,19.1], ppg:[41.2,38.3,17.8], radiophonic:[41.2,38.3,18.3], sampler:[66,49.6,16.8], system55:[41.2,38.3,18], theremin:[44.8,40.7,18.9], tonewheel:[41.2,38.3,17.6], vcs3:[41.2,38.3,17.7], prophetvs:[41.2,38.3,17.8], sextant:[66,42.4,14.9], silverfish:[40.7,26.2,10.7], snapper:[66,42.4,14.7], spindrift:[66,42.4,14.4], eightyfive:[56.1,55.4,18.1], tandem:[118.7,74.3,37.4], taproot:[118.7,74.3,38.1], triphammer:[118.7,74.3,37.7], turnstile:[118.7,74.5,37.9], vespers:[118.7,74.5,37.9], wavecube:[55.6,40.5,14.7], west:[64.9,49.7,16.5], boom:[67.1,38.7,14], club:[67.1,42.6,14.9], mayfly:[67.7,41.8,15.5], sideboard:[67.1,43.7,18.6], jacquard:[67.1,40.6,14], glass:[67.1,43.7,18], cascade:[67.1,41,17.4]});
+const SIZE = /** @type {Record<string, number[]>} */ ({basement:[66.6,42.8,13], bellwether:[66,42.4,14.4], brigade:[66,42.4,14.4], chandelier:[118.7,74.5,37.8], cricket:[118.7,74.3,38.3], dronelab:[73.7,70.1,21.7], fieldcase:[126.8,71.7,35.6], fourthhand:[66,49.7,16.7], walnut:[89,66.2,36.8], orrery:[129.5,88.5,48.1], promenade:[118.7,74.5,37.9], quintet:[129.5,64.6,36], roundelay:[66,42.4,14.4], k5:[41.2,38.3,17.7], cz101:[41.2,38.3,17.7], dx7:[41.2,38.3,17.8], solina:[41.2,38.3,17.5], juno60:[41.2,38.3,17.5], mellotron:[41.2,38.3,17.7], ondes:[43.3,40.7,19.1], ppg:[41.2,38.3,17.8], radiophonic:[41.2,38.3,18.3], sampler:[66,49.6,16.8], system55:[41.2,38.3,18], theremin:[44.8,40.7,18.9], tonewheel:[41.2,38.3,17.6], vcs3:[41.2,38.3,17.7], prophetvs:[41.2,38.3,17.8], sextant:[66,42.4,14.9], silverfish:[40.7,26.2,10.7], snapper:[66,42.4,14.7], spindrift:[66,42.4,14.4], eightyfive:[56.1,55.4,18.1], tandem:[118.7,74.3,37.4], taproot:[118.7,74.3,38.1], triphammer:[118.7,74.3,37.7], turnstile:[118.7,74.5,37.9], vespers:[118.7,74.5,37.9], wavecube:[55.6,40.5,14.7], west:[64.9,49.7,16.5], boom:[67.1,48.4,17.3], club:[67.1,49.4,17.7], mayfly:[67.7,55.4,17.4], sideboard:[67.1,54.5,18.8], jacquard:[67.1,47.1,18.1], glass:[67.1,54.5,18.8], cascade:[67.1,54.5,19.9]});
 /** the case of a rack that is no such thing: modules in rows, on a slope that is the steeper the higher it is @param {any} g @returns {number[]} */
 const caseOfModules = g => {
   const kind = String(g.nodes.find((/** @type {any} */ n) => n.face)?.face || '').split(':')[0], all = A.rackOf(g).modules, rows = 1 + Math.max(0, ...all.map((/** @type {any} */ m) => m.row | 0)), keys = all.some((/** @type {any} */ m) => /\bKEYBOARD\b/.test(m.name));
@@ -248,12 +248,22 @@ const DOES = {
     return { ops: [...kept(s, q.next), ...(s.tracks[t].stands == null ? [] : [away(s, t)]), O.set(['tracks', t, 'host'], stands(q.slot, T.called(q.next, T.at(q.next, q.slot))))] };
   },
   /** track t's own rack or drum machine into the room, as itself */
-  synth(/** @type {any} */ s, /** @type {number} */ t, /** @type {any} */ a) {
+  synth(/** @type {any} */ s, /** @type {number} */ t, /** @type {any} */ a, fresh = false) {
     const box = caseOf(s, t), here = read(s), was = slotAt(s, t); if (!box) return { why: msg('stand-why-no-rack') };
     if (was >= 0 && here && T.at(here, was)?.kind === SYNTH) return { why: msg('stand-why-there') };
     const horn = Array.isArray(a.horn) && a.horn.length >= 2 ? a.horn : undefined;
     const q = stood(here, SYNTH, a, { box, knob: knobOf(s, t), ...(horn ? { horn } : {}) }); if (q.why) return q;
-    return { ops: [...kept(s, q.next), O.set(['tracks', t, 'stands'], q.slot)] };
+    const ops = [...kept(s, q.next), O.set(['tracks', t, 'stands'], q.slot)];
+    const machine = /** @type {any} */ (window).S88DrumMachines.of(s.tracks[t]);
+    const patterns = s.tracks[t].patterns;
+    if (machine && patterns.length === 1) {
+      const bank = A.drumSteps.starters(machine);
+      // Only replace the freshly allocated blank of room.add. A song's
+      // first pattern retains its index, length, lanes and scene references.
+      if (!fresh) bank.unshift(patterns[0]);
+      ops.push(O.set(['tracks', t, 'patterns'], bank));
+    }
+    return { ops };
   },
   /** track t's own sound into the room, from a loudspeaker on a stand */
   speak(/** @type {any} */ s, /** @type {number} */ t, /** @type {any} */ a) {
@@ -477,7 +487,8 @@ async function addFace(_c, a) {
   const s0 = M.song;
   if (faceWhy(s0, a)) return null;
   const t = s0.tracks.length;
-  const addOps = E.addTrack(s0, { name: w.title.toUpperCase().slice(0, 24), mode: w.kit ? 3 : 0 });
+  const addOps = E.addTrack(s0, { name: w.title.toUpperCase().slice(0, 24), mode: w.kit ? 3 : 0,
+    ...(w.kit ? { patterns: [E.newPattern('A', 16)] } : {}) });
   if (!addOps.length) return null;
   let cur = O.applyAll(s0, addOps);
   const instOps = w.kit
@@ -490,7 +501,7 @@ async function addFace(_c, a) {
   const nameOp = [O.set(['tracks', t, 'name'], w.title.toUpperCase().slice(0, 24))];
   const presetMark = P?.mark ? [O.set(['tracks', t, 'preset'], P.mark(cur, t, ofKey, presetId, w.title))] : [];
   cur = O.applyAll(cur, [...nameOp, ...presetMark]);
-  const placed = DOES.synth(cur, t, a);
+  const placed = DOES.synth(cur, t, a, true);
   if (placed.why || !placed.ops?.length) return null;
   return [...addOps, ...instOps, ...nameOp, ...presetMark, ...placed.ops];
 }

@@ -12,7 +12,7 @@ const button = (k, label, onclick, inside, o = {}) => h('button', { type: 'butto
 /** the command of a sign, for its key. A key does the same as the sign now, also where a hand has chosen its own keys */
 const KEYS = { play: 'transport.toggle', start: 'transport.rewind', record: 'transport.record', loop: 'transport.loop', undo: 'edit.undo', redo: 'edit.redo',
   side: 'view.browser', 'dock.mixer': 'view.mixer' };
-const LINES = { loop: 'bar-loop-about', metro: 'bar-metronome-about', record: 'bar-record-about', autos: 'bar-automation-about' };
+const LINES = { loop: 'bar-loop-about', metro: 'bar-metronome-about', midi: 'playing-play-from-a-midi-keyboard-on', record: 'bar-record-about', autos: 'bar-automation-about' };
 /** a head's M and S have a key where the track is the chosen one; and what a hand turns has a menu under the right button */
 function hinted(g, el) {
   const k = el.dataset?.k || '', chosen = !g.U.bus && { [`tr${g.U.t}.mute`]: 'track.mute', [`tr${g.U.t}.solo`]: 'track.solo', [`tr${g.U.t}.lanes`]: 'track.lanes' }[k];
@@ -49,9 +49,9 @@ function draw() {
   if (!el || P.dragging || el.querySelector('[data-k=tempo-menu]:active')) return;
   // (a room with music of its own has the bar: what is only the song's stands still meanwhile)
   const its = g.inHand?.(), idle = its ? { disabled: '' } : {};
-  const s = M.song, on = its ? its.playing() : g.playing(), rec = g.recording(), looped = A.barLoop.on(), metro = !!M.transport?.metro, view = page.view(), side = page.side.on();
+  const s = M.song, on = its ? its.playing() : g.playing(), rec = g.recording(), looped = A.barLoop.on(), metro = !!M.transport?.metro, keys = !!A.U.zones.midi, view = page.view(), side = page.side.on();
   const hearing = !!A.reference?.monitor?.on, fresh = !!A.capture.fresh(), script = !!W.S88Scripts.recording, wide = el.clientWidth;
-  const now = [W.S88L10n.lang(), Labels.noteSystem(), ...tracked(), on, rec, looped, metro, view, side, hearing, fresh, script, Doc.canUndo(), Doc.canRedo(), wide, its && [its.bpm, its.metre.num, its.metre.den, its.canUndo()]].join('|');
+  const now = [W.S88L10n.lang(), Labels.noteSystem(), ...tracked(), on, rec, looped, metro, keys, view, side, hearing, fresh, script, Doc.canUndo(), Doc.canRedo(), wide, its && [its.bpm, its.metre.num, its.metre.den, its.canUndo()]].join('|');
   if (now === drawn) return;
   drawn = now;
   const small = wide < 821, map = view === 'map', step = id => () => { if (C.when(id)) C.exec(id); };
@@ -61,14 +61,15 @@ function draw() {
   const left = h('div', null,
     !small && !map && view !== 'room' && view !== 'canvas' && button('side', side ? msg('bar-hide-browser') : msg('bar-show-browser'), page.side.turn, icon('side', 20), { 'aria-pressed': String(side) }),
     // (the Map, Room and Canvas have no browser: the song's name stands where it does in Song)
-    !small && (map || view === 'room' || view === 'canvas') && h('span', { class: 'noside' }),
+    wide > 1500 && (map || view === 'room' || view === 'canvas') && h('span', { class: 'noside' }),
     h('button', { type: 'button', class: 'song', 'data-k': 'song', 'aria-haspopup': 'menu', 'aria-label': msg('bar-song-menu', { name: g.nice(s.name) }), onclick: e => g.songMenu(e.currentTarget) },
       small ? icon('rows', 20) : [h('span', null, g.nice(s.name)), icon('down', 15)]),
-    !small && !its && fresh && button('capture', msg('keep-playing'), keep, msg('keep-short'), { class: 'pl-b' }));
+    // (narrower, it is in the song's menu)
+    wide > 1560 && !its && fresh && button('capture', msg('keep-playing'), keep, msg('keep-short'), { class: 'pl-b' }));
   const metre = its?.metre || s.meter || { num: 4, den: 4 };
   const lcd = h('div', { class: 'lcd' },
     h('span', { class: 'pos', title: msg('app-bar-and-beat'), 'aria-label': msg('app-bar-and-beat') }),
-    wide > 940 && h('span', { class: 'clock', title: msg('bar-time'), 'aria-label': msg('bar-time') }),
+    wide > 1240 && h('span', { class: 'clock', title: msg('bar-time'), 'aria-label': msg('bar-time') }),
     !small && its && [h('span', { class: 'its' }, h('b', null, String(its.bpm)), h('small', null, msg('bar-bpm'))),
       h('span', { class: 'its' }, metre.num + '/' + metre.den)],
     !small && !its && g.tempoNumber(h('b', null, g.tempoText()), h('small', null, msg('bar-bpm'))),
@@ -78,13 +79,14 @@ function draw() {
     // (over what the display says of the song, which is not what is heard now: nothing else in the bar moves or gets narrower)
     !small && mine);
   const middle = h('div', { role: 'group', 'aria-label': msg('bar-playing') },
-    !small && button('start', msg('app-back-to-start'), () => g.goBar(0), icon('back'), idle),
+    wide > 960 && button('start', msg('app-back-to-start'), () => g.goBar(0), icon('back'), idle),
     // (Stop has a place of its own, where it is before the song plays too. Pressed when it stands still, the song is back at its start)
     !small && button('stop', msg('app-stop'), () => on ? g.play() : its || g.goBar(0), null, { html: STOP }),
     button('play', small && on ? msg('app-stop') : msg('app-play'), g.play, null, { 'aria-pressed': String(on), html: small && on ? STOP : PLAY }),
     button('record', rec ? msg('bar-stop-recording') : msg('playing-record'), g.record, h('i', { class: 'dot' }), { 'aria-pressed': String(rec), ...idle }),
     button('loop', msg('bar-loop'), g.TR.toggleLoop, icon('loop'), { 'aria-pressed': String(looped), ...idle }),
-    !small && button('metro', msg('bar-metronome'), () => { C.exec('transport.metro'); draw(); }, icon('metro'), { 'aria-pressed': String(metro), ...idle }),
+    wide > 960 && button('metro', msg('bar-metronome'), () => { C.exec('transport.metro'); draw(); }, icon('metro'), { 'aria-pressed': String(metro), ...idle }),
+    wide > 1240 && C.when('midi.web') && button('midi', msg('playing-midi-keyboard'), async () => { await C.exec('midi.web'); draw(); }, icon('piano'), { 'aria-pressed': String(keys) }),
     // (on a phone it has the place of the bar and beat)
     small && (scripting || mine) || lcd);
   const right = h('div', null,
@@ -98,7 +100,7 @@ function draw() {
       : P.choice(msg('app-view'), VIEWS(), view, page.go),
     W.S88Feedback.buttons());
   el.classList.toggle('small', small);
-  el.classList.toggle('mid', !small && wide < 1100);
+  el.classList.toggle('mid', !small && wide < 1500);
   g.keep(() => el.replaceChildren(left, middle, right));
   W.S88Feedback.told(el);
 }

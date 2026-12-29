@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
+import { listen, connection } from './scores-http.mjs';
 import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
@@ -20,7 +21,7 @@ function req(url, o = {}) {
     const u = new URL(url);
     const q = http.request({
       host: u.hostname, port: u.port, path: u.pathname + u.search,
-      method: o.method || 'GET', headers: o.headers || {}, agent: false,
+      method: o.method || 'GET', headers: o.headers || {}, ...connection(u),
     }, r => {
       const chunks = /** @type {Buffer[]} */ ([]);
       r.on('data', d => chunks.push(d));
@@ -201,9 +202,8 @@ test('serve.mjs without STELLATE_SCORES changes nothing', async t => {
   t.after(() => { if (prev !== undefined) process.env.STELLATE_SCORES = prev; });
 
   const s = server(root, { dir: fb });
-  await new Promise(ok => s.listen(0, '127.0.0.1', () => ok(undefined)));
+  const at = await listen(s);
   t.after(() => { s.close(); s.closeAllConnections(); });
-  const at = `http://127.0.0.1:${/** @type {any} */ (s.address()).port}`;
 
   const r1 = await req(at + '/scores');
   assert.equal(r1.status, 404);
@@ -224,9 +224,8 @@ test('HTTP score API: summary, search, sharp keys, 14-note tune, cursors, Fuer E
   const dbFile = await buildTinyLibrary(dir);
 
   const s = server(root, { dir: fb, scores: dbFile });
-  await new Promise(ok => s.listen(0, '127.0.0.1', () => ok(undefined)));
+  const at = await listen(s);
   t.after(() => { s.close(); s.closeAllConnections(); });
-  const at = `http://127.0.0.1:${/** @type {any} */ (s.address()).port}`;
 
   // Fault 10: strictly GET only — HEAD, POST, PUT, DELETE all return 405 with Allow: GET.
   for (const method of ['HEAD', 'POST', 'PUT', 'DELETE']) {

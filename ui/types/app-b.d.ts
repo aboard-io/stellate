@@ -343,7 +343,7 @@ interface S88AppApi {
   /** the effects of ui/spl/sketches as compiled, their controls and the rooms' commands (docs/HANDWRITING.md, docs/FORK.md) */
   sketches: Record<string, { prog: MicroProg; controls: any[] }>; hand: any; lock: any; chalk: any;
   sticky: {
-    full(p: { lanes: any[] }): boolean;
+    full(p: { lanes: any[] }, song: Song): boolean;
     plan(s: Song): { tracks: Track[]; lanes: any[]; places: Map<any, any> };
     reason(s: Song, t: number, action: string, args: any): string | undefined;
     recipe(id: string): any;
@@ -573,6 +573,7 @@ interface S88AppApi {
 interface S88AppApi {
   /** KEY ZONES (os/app/zones.js, section 59): the song's zones (none: the input where it always went) */
   zones(s?: Song): KeyZone[];
+  keysByChannel(): boolean;
   /** the ops that add a zone for track t: the whole keyboard, the keys above the top zone, or the top zone split */
   zoneAddOps(s: Song, t: number): Op[];
   /** LEARN: the key sets the zone end armed; false when none was */

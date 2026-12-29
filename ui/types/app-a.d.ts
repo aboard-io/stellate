@@ -789,7 +789,7 @@ interface S88AppApi {
   commit(): void;
   dispatch(ops: Op[], label?: string): boolean;
   drum(): boolean;
-  dupTrack(i: number): void;
+  dupTrack(i: number): boolean;
   edited(): void;
   followEngine(): void;
   keyName(): string;

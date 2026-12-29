@@ -5,15 +5,27 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 import { setTimeout as later } from 'node:timers';
 import { hash, plan, write } from '../tools/later.mjs';
+import { slim } from '../tools/targets/slim.mjs';
 
 // what may start with the page. A new file waits by itself if it only defines things; one that is here because it does more, or
 // because every song uses it, takes room from what is here already (node tools/later.mjs --report says which start, and why)
-const MOST = { files: 122, bytes: 2_560_000 };
+// bytes: as the build ships them, without comments, so nobody saves room by leaving a comment out
+const MOST = { files: 122, bytes: 1_695_000 };
+const shipped = f => {
+  const text = f.scan.text, short = slim(text, f.file.split('/').pop()), lines = s => s.split('\n').length;
+  assert.ok(!/[^\x00-\xff]/.test(short), f.file + ' ships a wide character: the whole bundle would take twice the memory');
+  return Buffer.byteLength(short) + lines(text) - lines(short); // (the build keeps each line where it was)
+};
 
-const p = await plan(), start = p.files.filter(f => f.why), bytes = start.reduce((a, f) => a + f.scan.size, 0);
+const p = await plan(), start = p.files.filter(f => f.why), bytes = start.reduce((a, f) => a + shipped(f), 0);
 assert.equal(write(p) === fs.readFileSync(new URL('../ui/later-index.js', import.meta.url), 'utf8'), true, 'ui/later-index.js is out of date: node tools/later.mjs');
 assert.equal(p.menus === fs.readFileSync(new URL('../ui/os/menus.json', import.meta.url), 'utf8'), true, 'ui/os/menus.json is out of date: node tools/later.mjs');
 console.log('ok   the index of the scripts that wait is up to date');
+{
+  const size = text => shipped({ file: 'a.js', scan: { text } }), code = "var a = 'one';";
+  assert.equal(size('// why it is so\n' + code), size('\n' + code), 'a comment costs nothing');
+  assert.ok(size(code + "\nvar b = 'two';") > size(code) + 10, 'code does');
+}
 // a page with one file that waits: what stands in for its things is told from them by nothing
 {
   const src = `let loud = 1, n = 0;
@@ -72,6 +84,6 @@ console.log('ok   the index of the scripts that wait is up to date');
   assert.deepEqual([...lost].map(l => l.join(': ')), [], 'the page asks for these and does not load them');
   console.log('ok   what the page asks for by name is in a script that it has');
 }
-assert.ok(start.length <= MOST.files && bytes <= MOST.bytes, `${start.length} scripts of ${bytes} bytes start with the page, more than ${MOST.files} of ${MOST.bytes}: node tools/later.mjs --report`);
-console.log(`ok   ${start.length} scripts, ${Math.round(bytes / 1024)} KB, start with the page, and ${p.files.length - start.length} wait`);
+assert.ok(start.length <= MOST.files && bytes <= MOST.bytes, `${start.length} scripts of ${bytes} shipped bytes start with the page, more than ${MOST.files} of ${MOST.bytes}: node tools/later.mjs --report`);
+console.log(`ok   ${start.length} scripts, ${Math.round(bytes / 1024)} KB as shipped, start with the page, and ${p.files.length - start.length} wait`);
 process.exit(0);

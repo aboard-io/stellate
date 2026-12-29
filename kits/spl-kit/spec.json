@@ -6395,6 +6395,7 @@
       "id",
       "index"
     ],
+    "midi.byChannel": [],
     "midi.clock": [
       "port"
     ],
@@ -7348,6 +7349,10 @@
       "to"
     ],
     "pattern.duplicate": [],
+    "pattern.key": [
+      "pattern",
+      "copy"
+    ],
     "pattern.launch": [
       "pattern"
     ],

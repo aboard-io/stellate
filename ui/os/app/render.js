@@ -61,7 +61,7 @@ const refuse = (/** @type {string} */ why) => { R.job = null; R.last = 'NOT REND
 R.start = async () => {
   if (R.job) return null;
   const yard = /** @type {any} */ (A).yardStand, wait = yard?.sure(); if (wait) { await wait; if (R.job) return null; }
-  const own = window.S88Doc.own(), open = M.song, s = yard?.out(own) ?? own, bars = E.songBars(s);
+  const own = A.audition.exportSong(), open = M.song, s = yard?.out(own) ?? own, bars = E.songBars(s);
   if (!vid.step || !vid.restart) return refuse('the VSE-88 is not on this screen');
   if (!bars) return refuse('the song has no sections to play. Lay it out on ARRANGE');
   const plan = R.plan({ bpm: s.bpm, bars, fps: vid.of(s).fps, map: M.tempoMap(s) }), size = R.size(s);

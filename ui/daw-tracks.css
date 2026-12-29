@@ -3,14 +3,14 @@
 #daw { --line: var(--za-color-line, #d9d5c8); --ground: var(--za-color-ground, #f4f3ee) }
 
 /* ---- the bar */
-#daw .bar { height: 100%; box-sizing: border-box; padding: 0 12px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 12px; background: var(--ground); border-bottom: 1px solid var(--line) }
+#daw .bar { height: 100%; box-sizing: border-box; padding: 0 12px; display: grid; grid-template-columns: minmax(90px, 1fr) max-content max-content; align-items: center; gap: 12px; background: var(--ground); border-bottom: 1px solid var(--line) }
 .bar > div { display: flex; align-items: center; gap: 3px; min-width: 0 }
 .bar > div:last-child { justify-content: flex-end } .bar > div:last-child > * + :is(.pl-seg, .fb) { margin-inline-start: 6px }
 .pl .bar .pl-q { padding: 0 !important; width: 36px }
 .pl .bar .pl-b:not(.pl-q) { padding: 0 12px !important }
 .pl .bar .song { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: 36px; padding: 0 6px; border-radius: 6px; font-size: 18px; font-weight: 700 }
 .bar .noside { flex: none; width: 36px }
-.bar .song span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.bar .song span { max-width: 15ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .pl .bar .song:hover { background: rgba(28,30,33,.08) }
 /* (what is on has its own colour: green plays, red records, blue goes round) */
 .pl .bar [data-k=play][aria-pressed=true] { background: #1e8a4c; color: #fff }
@@ -105,7 +105,7 @@
 @media (max-width: 820px), (max-height: 559px) {
   .dockhead { padding: 0; border-top: 0 }
   .dktabs { flex: 1 }
-  .pl .dktabs button { flex: 1 1 auto; min-width: var(--tap); padding: 0 3px }
+  .pl .dktabs button { flex: 1 1 auto; min-width: min(max(44px, var(--tap)), (100vw - 62px) / 7); padding: 0 3px }
   .dktabs button[aria-selected=true]::after { top: auto; bottom: 0 }
 }
 /* (the dock is made higher by the top of its head, which lies over what it makes higher) */

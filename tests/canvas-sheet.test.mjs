@@ -1,0 +1,369 @@
+// Exercise the real sheet and commands. The screen records work, not pixels.
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
+import test from 'node:test';
+const H=createRequire(import.meta.url)('./headless').boot();
+await H.ready;
+const {S88:M,S88App:A,S88Chalk:K,S88C:C}=window;
+await A.chalk.ready(); await A.worldReady();
+await C.exec('song.init',{},{confirmed:true});
+const run=(id,args)=>assert.notEqual(C.exec(id,args),false,id);
+run('chalk.new',{kind:'bass'});
+run('track.move',{from:M.song.tracks.length-1,to:0});
+window.S88Doc.dispatch([window.S88Ops.set(['progs'],[{id:'c',name:'C',chords:[{root:'C',q:'MAJ',beats:4}]}])]);
+run('hand.use',{preset:'chalk',fresh:true});
+run('hand.write',{t:A.hand.boards(M.song)[0],strokes:[[200,200,60,0,260,120,60,90]]});
+const strokes=Array.from({length:500},(_,i)=>K.stroke(0,[[i%80,4000+i*8,80],[i%80+4,4100+i*8,90]]));
+run('chalk.draw',{t:0,strokes});
+run('chalk.save',{t:0});
+let resize, frame, playing=false, step=0, counts={}, menu;
+const count=k=>counts[k]=(counts[k]||0)+1;
+const noop=()=>{};
+class El extends EventTarget {
+  constructor(tag,attrs,...kids){
+    super(); this.tagName=tag.toUpperCase(); this.dataset={}; this.style={setProperty:noop};
+    this.classList={add:noop,contains:()=>false,toggle:noop}; this.isConnected=true;
+    for(const [k,v] of Object.entries(attrs||{})) this.setAttribute(k,v);
+    this.replaceChildren(...kids);
+  }
+  dispatchEvent(e){
+    // EventTarget alone does not bubble a key from a child to the Canvas.
+    const ok=super.dispatchEvent(e);
+    if(!ok||e.cancelBubble||!e.type.startsWith('key'))return ok;
+    const box=byClass('pl hw hs');
+    if(box===this||!box?.contains(this))return ok;
+    Object.defineProperty(e,'target',{value:this});
+    return box.dispatchEvent(e);
+  }
+  prepend(...kids){this.children.unshift(...kids);}
+  append(...kids){ this.children.push(...kids.flat(Infinity).filter(Boolean)); }
+  replaceChildren(...kids){this.children=[]; this.append(...kids);}
+  get lastChild(){return this.children.at(-1);}
+  get firstChild(){return this.children[0];}
+  setAttribute(k,v){ if(k==='style')Object.assign(this.style,v);else if(k.startsWith('data-'))this.dataset[k.slice(5)]=v;else this[k]=v; }
+  getBoundingClientRect(){return {x:0,y:0,top:0,left:0,right:390,width:390,height:480};}
+  getContext(){return new Proxy({clearRect:()=>count(this.class),measureText:t=>({width:6*t.length})},{get:(o,k)=>o[k]||noop});}
+  focus(){document.activeElement=this;}
+  contains(n){return n===this||this.children.some(c=>c.contains?.(n));}
+  querySelectorAll(k){return this.children.flatMap(c=>c instanceof El?[...(c.tagName===k.toUpperCase()?[c]:[]),...c.querySelectorAll(k)]:[]);}
+  querySelector(k){return k==='[data-k=dots]'?this.find(n=>n.dataset.k==='dots'):null;}
+  setPointerCapture(){throw Error('Safari');}
+  find(f){if(f(this))return this; for(const c of this.children){const q=c.find?.(f);if(q)return q;}}
+}
+const h=(...args)=>new El(...args), el=h('div'), win=new EventTarget();
+Object.assign(globalThis,{document:new EventTarget(),requestAnimationFrame:f=>{frame=f;},cancelAnimationFrame:noop,
+  ResizeObserver:class{constructor(f){resize=()=>f([{contentRect:{width:390,height:480}}]);} observe(){} disconnect(){}},
+  addEventListener:win.addEventListener.bind(win),removeEventListener:win.removeEventListener.bind(win)});
+await import('../ui/handwriting-art.js');
+await import('../ui/handwriting.js');
+Object.assign(window,{document,matchMedia:()=>({matches:true}),S88LockPick:{row:()=>({show:noop})},
+  S88Plain:{h,fill:(el,list)=>el.replaceChildren(...list),icon:noop,defs:noop,choice:()=>h('div'),range:()=>Object.assign(h('div'),{sees:noop}),closeMenu:()=>menu=null,menu:(...args)=>{menu=args;return h('div');}},
+  S88HandArt:{...window.S88HandArt,ground:noop,pen:()=>new Proxy({},{get:()=>noop}),canvas:()=>h('canvas'),color:()=>'red',crayon:()=>new Proxy({},{get:()=>noop}),sheet:noop,txSticky:noop,chordSticky:noop}});
+await import('../ui/handwriting-sticky.js');
+window.S88Moving={tile:noop};window.S88HandSticky.trace=noop;
+await import('../ui/handwriting-sheet.js');
+A.playing=()=>playing; M.heardSteps=()=>step;
+window.S88HandSheet.mount(el,{selectedTrack:()=>0});
+await new Promise(resolve=>setImmediate(resolve)); resize();
+const byClass=cls=>el.find(x=>x.class===cls), byKey=k=>el.find(x=>x.dataset.k===k);
+const sheet=byClass('hs-sheet');
+const fire=(node,type,props={})=>node.dispatchEvent(Object.assign(new Event(type,{cancelable:true}),{pointerId:5,clientX:80,clientY:78,pointerType:'mouse',button:0,...props}));
+test('500 marks, Paper and ten stationary-view frames',()=>{
+  playing=true; frame(0); counts={};
+  const stringify=JSON.stringify, box=K.box;
+  JSON.stringify=(...a)=>{count('JSON');return stringify(...a);};
+  K.box=(...a)=>{count('boxes');return box(...a);};
+  try { for(let i=1;i<=10;i++){step=i/2;frame(i*16);} }
+  finally {JSON.stringify=stringify; K.box=box;}
+  console.log('playback',counts);
+  assert.equal(counts['hs-heads'],20);
+  assert.equal(counts.boxes||0,0); assert.equal(counts.JSON||0,0); assert.equal(counts['hs-ink']||0,0);
+});
+test('a redraw reuses the visible ruler targets',()=>{
+  const before=byKey('bar-0');resize();
+  assert(byKey('bar-0')===before);
+});
+test('hover a chord',()=>{
+  counts={}; fire(sheet,'pointermove'); console.log('hover',counts);
+  assert.equal(counts['hs-rule'],1);assert.equal(counts['hs-ink']||0,0);
+});
+test('500 marks, one eraser miss',()=>{
+  let samples=0;
+  const path=[[1,9600]], some=path.some;
+  path.some=function(...a){samples++;return some.apply(this,a);};
+  C.get('chalk.rub').run(C.ctx(),{t:0,path,wide:.25,high:50});
+  console.log('eraser samples',samples);assert.equal(samples,0);
+});
+test('ten saved checks',()=>{
+  let hashes=0; const stringify=JSON.stringify;
+  JSON.stringify=(...a)=>{hashes++;return stringify(...a);};
+  try { for(let i=0;i<10;i++) assert(K.saved(M.song,0)); } finally {JSON.stringify=stringify;}
+  console.log('saved JSON',hashes);assert.equal(hashes,0);
+});
+test('phone rail keeps the 44px target inside its own margin',()=>{
+  assert(parseFloat(byClass('hs-note-rail').style.height)>=44);
+  assert(parseFloat(byClass('hs-notes').style.left)>=44);
+});
+const pointer=(type,x=80,y=78)=>({type,clientX:x,clientY:y,pointerId:5,button:0,preventDefault:noop});
+function ensurePump(){
+  if(!M.song.tracks[0].stickies?.length)run('sticky.put',{id:'pump',bar:0,t:0});
+}
+test('capture rejected and lost before lift',()=>{
+  ensurePump();
+  const b=byKey('sticky-0');
+  b.onpointerdown(pointer('pointerdown'));
+  fire(b,'lostpointercapture');
+  fire(win,'pointermove',{clientX:124});fire(win,'pointerup',{clientX:124});
+  assert.equal(M.song.tracks[0].stickies[0].bar,.25);
+});
+test('lost capture before a resize still permits lift, cancellation rolls back',()=>{
+  ensurePump();
+  const n=()=>M.song.tracks[0].stickies[0];
+  for(const end of ['pointercancel','pointerup']){
+    const b=byKey('sticky-0');b.setPointerCapture=noop;
+    b.onpointerdown(pointer('pointerdown',380));
+    b.onlostpointercapture?.(pointer('lostpointercapture')); fire(b,'lostpointercapture');
+    fire(win,'pointermove',{clientX:424});fire(win,end,{clientX:424});
+    assert.equal(n().beats,end==='pointercancel'?4:5);
+  }
+  run('sticky.size',{i:0,t:0,beats:4});
+});
+test('a slide sends the last bend once per frame to its key and releases without centering',()=>{
+  playing=false;
+  const bends=[],on=[],off=[],{pitchBend,noteOn,noteOff}=M;
+  M.pitchBend=(...a)=>bends.push(a);M.noteOn=(...a)=>on.push(a);M.noteOff=(...a)=>off.push(a);
+  const at={clientX:300,clientY:365};
+  try {
+    fire(sheet,'pointerdown',at);
+    const drag=clientY=>fire(win,'pointermove',{clientX:310,clientY});
+    for(let y=364;y>=300;y--)drag(y);
+    assert.equal(bends.length,0);frame(200);
+    assert.equal(bends.length,1);assert(bends[0][1]>2);
+    assert.equal(bends[0][2],on[0][1]);
+    playing=true;drag(335);frame(220);frame(236);
+    assert.equal(bends.length,2);assert(bends[1][1]<bends[0][1]);
+    assert.equal(on.length,1);
+    fire(win,'pointercancel');frame(252);
+    assert.deepEqual(off,[on[0].slice(0,2)]);assert.equal(bends.length,2);
+  } finally {
+    fire(win,'pointercancel');Object.assign(M,{pitchBend,noteOn,noteOff});
+  }
+});
+test('after a take the drawing is heard again',()=>{
+  if(byClass('hw-board'))byKey('close-paper').onclick();
+  frame(400);assert(A.audition.holds('chalk'));
+  M.transport.rec=true;M.previewPattern(M.song);frame(416);
+  assert(!A.audition.holds('chalk'),'not while recording');
+  M.transport.rec=false;
+  const {unheard}=M;M.unheard=()=>true;frame(424);
+  assert(!A.audition.holds('chalk'),'not before the take has come');
+  M.unheard=unheard;frame(432);
+  assert(A.audition.holds('chalk'));
+});
+test('Space blur and a Paper tap with any tool',()=>{
+  sheet.focus();fire(sheet,'keydown',{key:' '});fire(win,'blur');
+  for(const key of '123456'){
+    fire(sheet,'keydown',{key});
+    fire(sheet,'pointerdown',{clientY:225});fire(win,'pointerup',{clientY:225});
+    assert(byClass('hw-board'),key);byKey('close-paper').onclick();
+  }
+  fire(sheet,'keydown',{key:'1'});
+});
+test('Paper cancellation drops the interrupted stroke',()=>{
+  const t=A.hand.boards(M.song)[0];
+  byKey('paper'+t).onclick({currentTarget:byKey('paper'+t)});
+  const board=byClass('hw-board'); assert(board); resize();
+  board.setPointerCapture=noop;
+  const before=M.songJSON();
+  fire(board,'pointerdown',{isPrimary:true,pointerType:'touch'});
+  fire(win,'pointercancel');fire(board,'pointercancel');
+  assert.equal(M.songJSON(),before);
+  byKey('close-paper').onclick();
+  assert.equal(M.songJSON(),before);
+});
+test('canceled Paper erase leaves the writing in place',()=>{
+  const t=A.hand.boards(M.song)[0];
+  byKey('paper'+t).onclick({currentTarget:byKey('paper'+t)});
+  const board=byClass('hw-board');resize();board.setPointerCapture=noop;
+  const contact={isPrimary:true,pointerType:'touch',clientX:80,clientY:78};
+  const count=()=>A.hand.board(M.song,t).strokes.length;
+  fire(board,'pointerdown',contact);fire(win,'pointerup');fire(board,'pointerup');
+  byKey('eraser').onclick();
+  const before=count();
+  for(const end of ['pointercancel','pointerup']){
+    fire(board,'pointerdown',contact);fire(win,end);fire(board,end);
+    if(end==='pointercancel') assert.equal(count(),before);
+    else assert(count()<before,'lifting at the same point really erases');
+  }
+  byKey('close-paper').onclick();
+});
+test('a new song takes nothing from the Paper that was open',async()=>{
+  const was=H.clone(M.song), t=A.hand.boards(M.song)[0];assert(t>=0);
+  byKey('paper'+t).onclick({currentTarget:byKey('paper'+t)});
+  const board=byClass('hw-board');resize();board.setPointerCapture=noop;
+  const contact={isPrimary:true,pointerType:'touch',clientX:80,clientY:78};
+  fire(board,'pointerdown',contact);fire(win,'pointerup');fire(board,'pointerup');
+  await C.exec('song.init',{},{confirmed:true});
+  assert.deepEqual(A.hand.boards(M.song),[]);
+  assert(A.audition.holds('chalk'));
+  window.S88Doc.load(was);
+});
+test('keyboard targets over the drawing',()=>{
+  for(const k of ['chord-0','progressions','bar-0','paper-copy-'+A.hand.boards(M.song)[0],'paper-'+A.hand.boards(M.song)[0]])assert.equal(byKey(k)?.tagName,'BUTTON',k);
+});
+test('two amount changes in one popover',()=>{
+  ensurePump();
+  byKey('sticky-0').onclick({detail:0});
+  const pop=menu[1][0], slider=pop.find(x=>x.dataset.k==='sticky-amount');
+  for(const value of [81,80]){
+    slider.onchange({target:{value}});
+    assert.equal(M.song.tracks[0].stickies[0].amount,value);
+    assert(menu && menu[1][0]===pop);
+  }
+});
+test('focused note reads length and amount and can be deleted',()=>{
+  ensurePump();
+  const b=byKey('sticky-0');
+  assert.match(b['aria-label'],/4 beats.*80%/);
+  b.onkeydown({key:'Delete',preventDefault:noop,stopPropagation:noop});
+  assert(!M.song.tracks[0].stickies);
+});
+test('arrow keys read the position',()=>{
+  sheet.focus();fire(sheet,'keydown',{key:'ArrowRight'});
+  assert.match(byClass('hw-read').textContent,/[A-G].*\d, bar 1, beat/i);
+});
+test('Canvas labels use the English catalog',()=>{
+  const {t}=window.S88L10n;
+  assert.match(t('chalk-new-tip'),/color/);
+  assert.match(t('hand-about'),/colored/);
+  assert.equal(t('sheet-rubber'),'Eraser');
+  assert.equal(t('hand-erase'),'Eraser');
+  assert.match(t('sheet-ends'),/Arrange/);
+});
+test('transition labels localize the engine mode',()=>{
+  const sticky=window.S88HandSticky;
+  assert.equal(sticky.modeName('VAPOUR'),'Vapor');
+  assert.deepEqual(sticky.QUAL_GROUPS.map(q=>q[0]),['Triads','7ths','Complex']);
+  assert.equal(sticky.txSpans({sections:[{bars:1}]})[0].name,'Section 1');
+  for(const p of sticky.PROGRESSIONS) assert(!p.name.startsWith('sticky-'));
+  for(const group of sticky.TX_GROUPS) for(const mode of group.modes) assert(!sticky.modeName(mode).startsWith('sticky-'));
+});
+test('chord and transition choices keep focus',()=>{
+  for(const k of ['chord-0','transitions']){
+    byKey(k).onclick({detail:0});
+    const pop=menu[1][0], b=pop.querySelectorAll('button')[1];
+    pop.prepend(h('button',{'data-k':'temporary'}));
+    b.focus();b.onclick();
+    assert.equal(document.activeElement,pop.querySelectorAll('button')[1]);
+  }
+});
+test('moving a chalk and removing the track before it keeps the selection',()=>{
+  const box=byClass('pl hw hs');
+  run('track.move',{from:0,to:2});assert.equal(+box.dataset.track,2);
+  run('track.remove',{t:1});assert.equal(+box.dataset.track,1);
+  window.S88Doc.undo();window.S88Doc.undo();assert.equal(+box.dataset.track,0);
+});
+test('an open Paper follows its track and closes on removal',()=>{
+  const t=A.hand.boards(M.song)[0];
+  byKey('paper'+t).onclick({currentTarget:byKey('paper'+t)});
+  run('track.move',{from:t,to:2});
+  assert.equal(+byClass('pl hw hs-paper-card').dataset.track,2);
+  run('track.remove',{t:2});
+  assert(byClass('hs-paper-wrap').hidden);
+});
+test('duplicate chalk and follow the same track after a move and a deletion',()=>{
+  run('sticky.put',{t:0,id:'pump',bar:2});
+  run('track.lock',{t:0,to:'chord'});
+  const tr=M.song.tracks[0];
+  const chalk=byKey('chalk0');
+  if(!byClass('hs-paper-wrap').hidden)byKey('close-paper').onclick();
+  chalk.onclick({currentTarget:chalk});
+  menu[1].find(i=>i.label==='Duplicate chalk').go();
+  const copy=M.song.tracks[+byClass('pl hw hs').dataset.track];
+  for(const k of ['patch','lock','stickies','chalk'])assert.deepEqual(copy[k],tr[k],k);
+  const box=byClass('pl hw hs');
+  assert.equal(+box.dataset.track,1);
+  run('track.move',{from:1,to:3});assert.equal(+box.dataset.track,3);
+  run('track.remove',{t:0});assert.equal(+box.dataset.track,2);
+});
+
+test('zoom out to reach a transition and extend the song on a phone',()=>{
+  byKey('zoom-fit').onclick();
+  assert.equal(byKey('transition-0')?.tagName,'BUTTON');
+  for(let i=0;i<4;i++)fire(sheet,'keydown',{key:'-'});
+  const extend=byKey('add-bars'), bars=window.S88Edits.songBars(M.song);
+  assert.equal(extend?.tagName,'BUTTON');
+  extend.onclick({detail:0});assert.equal(window.S88Edits.songBars(M.song),bars+4);
+});
+test('drum margin is a named button and a pad is announced',()=>{
+  run('chalk.new',{kind:'drums'});
+  const t=M.song.tracks.length-1;
+  run('chalk.draw',{t,strokes:[K.stroke(1,[[0,50,80]])]});
+  byKey('chalk'+t).onclick({currentTarget:byKey('chalk'+t)});
+  const pad=byKey('pad-0');assert.equal(pad?.tagName,'BUTTON');
+  sheet.focus();fire(sheet,'keydown',{key:'ArrowRight'});
+  assert(byClass('hw-read').textContent.includes(pad['aria-label']));
+});
+test('shortcuts from a drawing button',()=>{
+  const box=byClass('pl hw hs'), b=byKey('bar-0');
+  b.focus();fire(b,'keydown',{key:'e'});
+  assert.equal(box.dataset.tool,'rubber');
+  for(const key of '123456EV-=0[]') assert.equal(fire(byKey('zoom-fit'),'keydown',{key}),false,key);
+  assert.equal(fire(b,'keydown',{key:' '}),true);
+  assert.equal(fire(b,'keydown',{key:'Enter'}),true);
+  const slider=byKey('zoom-fit');
+  slider.closest=sel=>sel.includes('slider');
+  try { assert(fire(slider,'keydown',{key:'1'})); } finally {delete slider.closest;}
+
+});
+test('opening Paper blocks background focus',()=>{
+  run('hand.use',{preset:'chalk',fresh:true});
+  const b=byKey('paper'+A.hand.boards(M.song)[0]);
+  b.onclick({currentTarget:b});
+  try {assert(sheet.inert);} finally {byKey('close-paper').onclick();}
+});
+test('undo duplicate returns to the source Paper',()=>{
+  const t=A.hand.boards(M.song)[0],b=byKey('paper'+t);
+  b.onclick({currentTarget:b});byKey('duplicate').onclick();
+  assert.notEqual(+byClass('pl hw hs-paper-card').dataset.track,t);
+  window.S88Doc.undo();
+  assert.equal(+byClass('pl hw hs-paper-card')?.dataset.track,t);
+  byKey('close-paper').onclick();
+});
+test('plain menu leaves the range arrows to the browser',async()=>{
+  await import('../ui/kit/plain.js');
+  const plain=globalThis.S88Plain;
+  Object.assign(globalThis,{Node:El,innerHeight:800,innerWidth:390});
+  Object.assign(document,{body:el,querySelector:()=>el,createElement:tag=>h(tag)});
+  const slider=h('input',{type:'range'}), other=h('button');
+  slider.matches=sel=>sel.includes('input[type="range"]');
+  const pop=plain.menu(sheet,[slider,other],{label:'Amount'});
+  pop.querySelectorAll=()=>[other];
+  pop.remove=()=>{pop.isConnected=false;};
+  slider.focus();
+  try {
+    for(const key of ['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']){
+      assert(fire(pop,'keydown',{key}),key);
+      assert.equal(document.activeElement,slider);
+    }
+  } finally { plain.closeMenu(); }
+});
+test('loading another song keeps Canvas playback and export together',()=>{
+  window.S88Doc.load(H.clone(M.song));
+  assert(M.previewing('chalk'));
+  assert.deepEqual(A.audition.exportSong(),M.previewPattern(M.song));
+});
+test('hidden sheet keeps its audition',()=>{
+  document.hidden=true;
+  try {
+    const expected=K.played(M.song);
+    assert.notDeepEqual(expected.tracks,M.song.tracks);
+    assert.deepEqual(M.previewPattern(M.song).tracks,expected.tracks);
+    assert(M.previewing('chalk'));
+    assert.deepEqual(A.audition.exportSong().tracks,expected.tracks);
+  } finally {document.hidden=false;}
+});
+test('fresh export has just the document tracks',async()=>{
+  await C.exec('song.init',{},{confirmed:true});
+  assert.deepEqual(A.audition.exportSong().tracks,M.song.tracks);
+});

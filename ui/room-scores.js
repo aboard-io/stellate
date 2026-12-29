@@ -96,18 +96,32 @@ window.S88Rooms.made.scores = async (el, g) => {
 
   // ---- what there is: the shelves; on one, who is on it and its pieces; of a composer, everything in the order of its numbers
   const list = h('div', { class: 'sc-list' });
-  const under = (it, inside) => [
-    it.alias, inside || ask.composer ? '' : it.composer,
-    !inside && it.catalogue && !it.title.includes(it.catalogue) ? it.catalogue : '',
-    it.arranger, it.instruments, it.level, it.key,
+  const under = it => [
+    it.composer || msg('scores-unknown'),
+    msg('scores-bars', { count: it.bars }), it.instruments,
+    it.movement && msg('scores-movement', { number: it.movement }),
+    it.catalogue && !it.title.includes(it.catalogue) ? it.catalogue : '',
+    it.alias, it.arranger, it.level, it.key,
   ].filter(Boolean).join(' · ');
   const piece = (it, inside) => h('div', { class: 'sc-row' + (inside ? ' in' : '') },
     h('button', { type: 'button', class: 'sc-piece' + ([busy, on].includes(it.id) ? ' on' : ''), 'data-k': 's' + it.id, 'aria-busy': String(busy === it.id), onclick: () => open(it) },
       h('span', { class: 'sc-go', 'aria-hidden': 'true' }, icon('play', 18)),
-      h('span', { class: 'sc-name' }, h('b', null, it.title), h('span', null, under(it, inside))),
+      h('span', { class: 'sc-name' }, h('b', null, it.title),
+        h('span', null, under(it))),
       h('span', { class: 'sc-long' }, length(it.seconds))),
     !inside && it.versions > 1 && h('button', { type: 'button', class: 'sc-more-of', 'data-k': 'v' + it.id, 'aria-expanded': String(!!apart[it.work]), 'aria-label': msg('scores-versions', { count: it.versions, name: it.title }),
       onclick: () => versions(it) }, icon('copy', 16), window.S88Units.number(it.versions)));
+  function results() {
+    // Keep the first hit's place, including when another page adds arrangements.
+    const titles = new Map();
+    for (const it of items) {
+      const key = it.title.toLowerCase();
+      if (!titles.has(key)) titles.set(key, []);
+      titles.get(key).push(piece(it, false));
+      for (const version of apart[it.work] || []) titles.get(key).push(piece(version, true));
+    }
+    return [...titles.values()].flat();
+  }
   async function versions(it) {
     if (apart[it.work]) { delete apart[it.work]; return draw(); }
     const mine = turn;
@@ -137,7 +151,7 @@ window.S88Rooms.made.scores = async (el, g) => {
     const people = !ask.composer && !ask.q.trim() && !ask.tune.length ? everybody : null;
     list.replaceChildren(...(people?.items.length ? [h('div', { class: 'sc-people' }, people.items.slice(0, shown).map(c => tile('c' + c.name, c.name, c.works, () => by(c.name))),
       (people.more || people.items.length > shown) && h('button', { type: 'button', 'data-k': 'people', onclick: () => { shown += 38; if (people.items.length < shown && people.more) persons(people.items.length); else draw(); } }, h('b', null, msg('scores-more'))))] : []),
-      ...items.flatMap(it => [piece(it), ...(apart[it.work] || []).map(x => piece(x, true))]),
+      ...results(),
       ...(more ? [h('button', { type: 'button', class: 'pl-b sc-more', 'data-k': 'more', onclick: () => find(items.length) }, msg('scores-more'))] : []));
     if (!items.length && !timer) list.append(h('p', null, msg('scores-empty')));
   }

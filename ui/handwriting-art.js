@@ -136,13 +136,13 @@ function stick(tool) {
   return `<svg viewBox="-6 -14 134 28" width="134" height="28" aria-hidden="true">${body}</svg>`;
 }
 
-// ======================================================================= the sheet: coloured chalks
-// (a track's colour, as chalk on slate, and as a crayon on paper)
+// ======================================================================= the sheet: colored chalks
+// (a track's color, as chalk on slate, and as a crayon on paper)
 const CHALKS = [
   ['#f4c65c', '#fa9f70', '#7fdca4', '#74d3e4', '#94b8ff', '#c6a9fa', '#fb9fce', '#f98d88'],
   ['#a66808', '#c64e1c', '#27855a', '#1b7d90', '#3566bf', '#7350bd', '#b83e80', '#a93a38'],
 ];
-const colour = (t, paper) => CHALKS[paper ? 1 : 0][t % 8];
+const color = (t, paper) => CHALKS[paper ? 1 : 0][t % 8];
 /** a sheet's own ground: the slate, or paper with no lines of its own, for the lock draws them */
 function sheet(el, w, h, dpr, paper) {
   if (!paper) { ground(el, w, h, dpr, 0); return; }
@@ -158,7 +158,7 @@ function sheet(el, w, h, dpr, paper) {
   }
 }
 const grains = new Map();
-/** a colour with the pits of the board in it. side: laid on its side it takes only the tops of the grain */
+/** a color with the pits of the board in it. side: laid on its side it takes only the tops of the grain */
 function grain(g, color, side) {
   const key = color + (side ? '/' : '');
   let tile = grains.get(key);
@@ -207,7 +207,7 @@ function crayon(g, color, scale = 1) {
 }
 
 /** draw a miniature piece of paper on the canvas desk, with its ruled lines, corner fold, title tab, and scaled strokes */
-function paperCard(g, rect, { board = 1, strokes = [], title = 'Paper', meta = '', active = false, playing = false, turn = 0, dpr = 1, dark = true, color = '' } = {}) {
+function paperCard(g, rect, { board = 1, strokes = [], title = root.S88L10n.t('hand-paper'), meta = '', active = false, dpr = 1, dark = true, color = '' } = {}) {
   const { x, y, w, h } = rect;
   if (w < 18 || h < 18) return null;
   const headH = Math.min(22, Math.max(16, h * 0.22));
@@ -258,6 +258,7 @@ function paperCard(g, rect, { board = 1, strokes = [], title = 'Paper', meta = '
     g.moveTo(x + w * .18, y); g.lineTo(x + w * .38, y); g.lineTo(x + w * .14, y + h); g.lineTo(x - w * .06, y + h);
     g.fill();
   }
+  let head = null;
   // miniature strokes scaled to sheet body
   if (strokes.length && h > headH + 10) {
     let maxY = 600;
@@ -278,13 +279,7 @@ function paperCard(g, rect, { board = 1, strokes = [], title = 'Paper', meta = '
       }
       g.stroke();
     }
-    // live playhead line inside the paper card
-    if (playing) {
-      const px = ox + clamp01(turn) * k * 1000;
-      g.strokeStyle = color || (board === 1 ? '#c2331b' : '#ffe082');
-      g.lineWidth = 1.6;
-      g.beginPath(); g.moveTo(px, y + headH); g.lineTo(px, y + h); g.stroke();
-    }
+    head = { ox, span: k * 1000, color: color || (board === 1 ? '#c2331b' : '#ffe082') };
   }
   // corner fold triangle
   g.fillStyle = board === 1 ? '#dfd6bf' : 'rgba(255,255,255,.16)';
@@ -329,7 +324,7 @@ function paperCard(g, rect, { board = 1, strokes = [], title = 'Paper', meta = '
   g.lineWidth = active ? 2 : 1;
   g.stroke();
   g.restore();
-  return { headH, dup: w >= 88 ? { x: x + w - fold - 20, y: y, w: 20, h: headH } : null };
+  return { headH, head, dup: w >= 88 ? { x: x + w - fold - 20, y: y, w: 20, h: headH } : null };
 }
 /** Draw a tactile pastel Chord Sticky Note with function mood badge, Roman numeral, and right-edge resize handle. */
 function chordSticky(g, rect, { name = '', roman = '', mood = '', bg = '#f7e594', edge = '#c9aa3b', ink = '#32290a', tilt = 0, active = false, dark = true } = {}) {
@@ -425,7 +420,7 @@ function txSticky(g, rect, { label = '', tag = '', len = '', bg = '#f9d68e', edg
     g.font = '700 10px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillText(w >= 34 ? '+ Tx' : '+', x + w / 2, y + h / 2 + 0.5);
+    g.fillText('+', x + w / 2, y + h / 2 + 0.5);
     g.restore();
     return;
   }
@@ -459,7 +454,27 @@ function txSticky(g, rect, { label = '', tag = '', len = '', bg = '#f9d68e', edg
   g.restore();
 }
 
-const clamp01 = v => Math.max(0, Math.min(1, v));
 
-root.S88HandArt = { ground, pen, stick, canvas, colour, sheet, crayon, paperCard, chordSticky, txSticky };
+
+// Safari can reject capture, or release it before the finger lifts. Follow
+// this pointer on the window until its actual up/cancel, even outside the card.
+function followPointer(node, down, move, end) {
+  const id = down.pointerId;
+  const drag = e => { if (e.pointerId === id) move(e); };
+  const finish = e => {
+    if (e.type !== 'blur' && e.pointerId !== id) return;
+    removeEventListener('pointermove', drag, true);
+    removeEventListener('pointerup', finish, true);
+    removeEventListener('pointercancel', finish, true);
+    removeEventListener('blur', finish);
+    end(e.type === 'blur' ? { type: 'pointercancel', pointerId: id } : e);
+  };
+  addEventListener('pointermove', drag, true);
+  addEventListener('pointerup', finish, true);
+  addEventListener('pointercancel', finish, true);
+  addEventListener('blur', finish);
+  try { node.setPointerCapture(id); } catch { /* window listeners still own the gesture */ }
+}
+
+root.S88HandArt = { followPointer, ground, pen, stick, canvas, color, sheet, crayon, paperCard, chordSticky, txSticky };
 })(window);
