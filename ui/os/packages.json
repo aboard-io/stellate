@@ -429,6 +429,14 @@
    ]
   },
   {
+   "name": "fit",
+   "dir": "..",
+   "about": "Resolve named instruments for the Synth Book and recording fitter.",
+   "exports": ["S88FitJob"],
+   "uses": ["engine"],
+   "files": ["fit-job.js"]
+  },
+  {
    "name": "app",
    "dir": "app",
    "about": "Each page's logic and commands, no drawing: what every surface runs by name. Shared helpers on S88App (A).",
@@ -453,7 +461,8 @@
     "doc",
     "library",
     "core",
-    "composer"
+    "composer",
+    "fit"
    ],
    "files": [
     "common.js",

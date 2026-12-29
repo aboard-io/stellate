@@ -15,11 +15,14 @@ const SoundField SOUND[] = {
     { "res2", &PatchVoice::res2, nullptr }, { "fenv2", &PatchVoice::fenv2, nullptr }, { "fshape2", &PatchVoice::fshape2, nullptr },
     { "push", &PatchVoice::push, nullptr }, { "keytrack", &PatchVoice::keytrack, nullptr }, { "width", &PatchVoice::width, nullptr },
     { "level", &PatchVoice::level, nullptr }, { "gain", &PatchVoice::gain, nullptr }, { "age", &PatchVoice::age, nullptr },
+    { "player", &PatchVoice::player, nullptr }, { "handling", &PatchVoice::handling, nullptr },
+    { "slop", &PatchVoice::slop, nullptr },
 };
 struct OpField { const char* name; float Op::* at; };
 const OpField OPERATOR[] = {
     { "level", &Op::level }, { "pan", &Op::pan }, { "pw", &Op::pw }, { "bend", &Op::bend }, { "detune", &Op::detune }, { "fine", &Op::fine }, { "fb", &Op::fb },
     { "sub", &Op::sub }, { "pos", &Op::pos }, { "posY", &Op::posY }, { "posZ", &Op::posZ }, { "vowel", &Op::vowel }, { "breath", &Op::breath },
+    { "vel", &Op::vel }, { "dens", &Op::dens },
 };
 constexpr int OP_FIELDS = 100; // (an operator's: from here on)
 

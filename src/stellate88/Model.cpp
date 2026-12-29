@@ -1303,11 +1303,12 @@ void applyTypeDefaults(Op& o, int type) {
 
 
 namespace {
+enum BindingTarget { First, Second, PatchField, Rack };
 struct VoiceBinding {
     const char* control;
     const char* field;
     float low, high;
-    bool patch;
+    BindingTarget target;
 };
 
 struct ModelVoice {
@@ -1321,10 +1322,10 @@ struct ModelVoice {
 #include "ModelVoices.inc"
 
 // Control thread only. Resolve a named instrument to its factory settings
-// and one record in the shared voice pool. Keep the authored song untouched.
+// and its records in the shared voice pool. Keep the authored song untouched.
 // Explicit model controls override the patch defaults and use the same
 // validation, envelopes and modulation destinations as the measured presets.
-bool readModelVoice(const Json& patch, Json& settings, Op& voice) {
+bool readModelVoice(const Json& patch, Json& settings, Patch& p) {
     const Json& instrument = patch["instrument"];
     if (!instrument.isObject()) return false;
     const auto& id = instrument["id"].str();
@@ -1339,10 +1340,27 @@ bool readModelVoice(const Json& patch, Json& settings, Op& voice) {
     for (size_t i = def->first; i < def->first + def->count; ++i) {
         const auto& binding = voiceBindings[i];
         const Json& value = controls[binding.control];
-        if (value.isNumber())
-            (binding.patch ? settings : source).set(binding.field, clampf(float(value.num()), binding.low, binding.high));
+        if (!value.isNumber()) continue;
+        const float v = clampf(float(value.num()), binding.low, binding.high);
+        switch (binding.target) {
+        case First: source.set(binding.field, v); break;
+        case Second: source.find("second")->set(binding.field, v); break;
+        case PatchField: settings.set(binding.field, v); break;
+        case Rack: {
+            const size_t k = size_t(binding.field[0] - '0');
+            Json* rack = settings.find("rack");
+            if (rack && rack->isArray() && k < rack->size()) rack->at(k) = v;
+            break;
+        }
+        }
     }
+    auto& voice = p.ops.front();
     voice = opFrom(source);
+    if (source.has("second")) {
+        p.ops[1] = opFrom(source["second"]);
+        p.algo = ALGO_LAYER;
+    } else p.source = PatchVoice::Source::Direct;
+    voice.vel = clampf(num(patch, "modelVelocity", voice.vel), 0, 100);
     // GM tuning offsets belong to the program, independent of the eight performance controls.
     voice.fine += std::clamp(inum(patch, "tuningCents", 0), -100, 100);
     return true;
@@ -1353,10 +1371,9 @@ Patch patchFromJson(const Json& input) {
     Patch p;
     if (input.isObject()) {
         Json settings;
-        const bool direct = readModelVoice(input, settings, p.ops.front());
+        const bool direct = readModelVoice(input, settings, p);
         const Json& j = direct ? settings : input;
-        if (direct) p.source = PatchVoice::Source::Direct;
-        else p.algo = std::clamp(inum(j, "algo", ALGO_LAYER), 0, numAlgos - 1);
+        if (!direct) p.algo = std::clamp(inum(j, "algo", ALGO_LAYER), 0, numAlgos - 1);
         p.name = j["name"].str(p.name);
         p.filter = std::clamp(inum(j, "filter", p.filter), 0, isd::FILTER_COUNT - 1);
         p.fshape = clampf(num(j, "fshape", 64), 0, 127);

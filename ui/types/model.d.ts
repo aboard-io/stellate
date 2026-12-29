@@ -67,6 +67,7 @@ type Patch = PatchSettings & (
 );
 interface PatchSettings {
   tuningCents?: number;
+  modelVelocity?: number;
   material?: number[];
   materialMode?: number;
   materialOrigin?: number[];
@@ -254,7 +255,11 @@ interface S88Model {
   filtPos: (number[] | null)[];
   postNow?: (object | null)[] | null;
   onLibrary?: (() => void) | null;
-  INSTRUMENTS: Record<string, {family: string; type: string; wave: number; limits: Record<string, [number, number]>}>;
+  INSTRUMENTS: Record<string, {
+    family: string; type: string; wave: number; second?: string; slots?: number;
+    limits: Record<string, [number, number]>; bindings: Record<string, string>;
+  }>;
+  instrumentCost(def?: S88Model['INSTRUMENTS'][string]): number;
   patchCost(p: Partial<Patch> | null | undefined): number;
   /** CHIP (section 63): the engine's chip arithmetic (Chip.cpp) */
   chip: { VOL: number[]; DUTY: number[]; step(m: any, s: { pos: number }, held: boolean): number; release(m: any, s: { pos: number }): void; run(m: any, n: number, relAt: number): number[];

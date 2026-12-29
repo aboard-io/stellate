@@ -2,6 +2,7 @@
 # Each is written as what differs from patch()'s default (ui/spl/libraries/presets.spl); its name and place follow
 # docs/PRESET-LIBRARY.md. Made into ui/presets/patches.json by node tools/presets.js
 use "presets"
+use "model-bank"
 let presets = []
 
 # ---- upright bass
@@ -17,15 +18,14 @@ push(presets, patch({
 }))
 
 # A double bass plucked: a long string in fifths, a big body, the finger's wide soft pluck.
-push(presets, patch({
-  name: "Upright bass, model", cat: "Bass", group: "Upright bass", tags: ["pizzicato"],
+push(presets, entry({
+  name: "Upright bass, model",
+  cat: "Bass",
+  group: "Upright bass",
+  tags: ["pizzicato"],
   about: "Long strings, a big body and the finger's wide soft pluck.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "GUITAR", wave: 5, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 40}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: a quick fall at the pluck, then a long ring"},
+  flat: {"env":"the model shapes its own decay: a quick fall at the pluck, then a long ring"},
+  patch: model_voice("upright-bass"),
 }))
 
 # ---- electric bass
@@ -78,63 +78,58 @@ push(presets, patch({
 }))
 
 # An electric bass modelled: four strings fingered, a pickup, no amplifier.
-push(presets, patch({
-  name: "Finger bass, model", cat: "Bass", group: "Electric bass", tags: ["finger"],
+push(presets, entry({
+  name: "Finger bass, model",
+  cat: "Bass",
+  group: "Electric bass",
+  tags: ["finger"],
   about: "Four strings fingered over a pickup, with no amplifier.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "GUITAR", wave: 3, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate, the highs first"},
+  patch: model_voice("finger-bass"),
 }))
 
 # The same kind of bass played with a pick: a nearer, harder pluck, a brighter attack.
-push(presets, patch({
-  name: "Picked bass, model", cat: "Bass", group: "Electric bass", tags: ["pick"],
+push(presets, entry({
+  name: "Picked bass, model",
+  cat: "Bass",
+  group: "Electric bass",
+  tags: ["pick"],
   about: "The same bass with a pick: a nearer, harder pluck.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "GUITAR", wave: 4, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: each partial dies at its own rate, the highs first"},
+  flat: {"env":"the model shapes its own decay: each partial dies at its own rate, the highs first"},
+  patch: model_voice("picked-bass"),
 }))
 
 # No frets: the string is stopped by the finger on bare wood, so the note starts round and dies soon.
-push(presets, patch({
-  name: "Fretless bass, model", cat: "Bass", group: "Electric bass", tags: ["finger"],
+push(presets, entry({
+  name: "Fretless bass, model",
+  cat: "Bass",
+  group: "Electric bass",
+  tags: ["finger"],
   about: "No frets: the string sings against the bare wood.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "GUITAR", wave: 16, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: a finger's end, not a fret, holds the string"},
+  flat: {"env":"the model shapes its own decay: a finger's end, not a fret, holds the string"},
+  patch: model_voice("fretless-bass"),
 }))
 
 # The thumb knocks the string down on the last frets; the finger hooks it up and lets it snap back on them.
 # The clack is in the pluck as it was measured, not a contact worked out while it plays (docs/GUITAR.md section 10).
-push(presets, patch({
-  name: "Slap bass, model", cat: "Bass", group: "Electric bass", tags: ["slap"],
+push(presets, entry({
+  name: "Slap bass, model",
+  cat: "Bass",
+  group: "Electric bass",
+  tags: ["slap"],
   about: "The thumb knocks the string down on the frets.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "GUITAR", wave: 17, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: a clack, then it rings"},
+  flat: {"env":"the model shapes its own decay: a clack, then it rings"},
+  patch: model_voice("slap-bass"),
 }))
 
-push(presets, patch({
-  name: "Popped bass, model", cat: "Bass", group: "Electric bass", tags: ["slap"],
+push(presets, entry({
+  name: "Popped bass, model",
+  cat: "Bass",
+  group: "Electric bass",
+  tags: ["slap"],
   about: "A finger hooks the string and lets it snap on the frets.",
-  patch: {
-    filter: 0, slop: 0,
-    player: 50, handling: 20,
-    ops: [{type: "GUITAR", wave: 18, vel: 0, pos: 64, posY: 64, posZ: 0, damp: 50, snap: 50, cons: 30}, {type: "OFF"}, {type: "OFF"}, {type: "OFF"}],
-  },
-  flat: {env: "the model shapes its own decay: a clack, then it rings"},
+  flat: {"env":"the model shapes its own decay: a clack, then it rings"},
+  patch: model_voice("popped-bass"),
 }))
 
 # ---- synth bass

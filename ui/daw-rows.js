@@ -360,7 +360,15 @@ const sayLane = (l, alone) => {
   const t = l.target.track | 0, what = l.target.param === 'pitch' && l.target.pad >= 0 ? msg('daw-tune') : sayWhat(l.target.param, t);
   return l.target.pad >= 0 && !alone ? msg('rows-lane-of', { name: drumName(t, l.target.pad), what }) : what;
 };
+function modelControls(t) {
+  const id = S().tracks[t]?.patch?.instrument?.id;
+  return id ? window.S88InstrumentSpecs[id]?.controls || [] : [];
+}
 const sayWhat = (id, t) => {
+  if (id.startsWith('model:')) {
+    const item = modelControls(t).find(c => c.key === id.slice(6));
+    return item ? msg(item.label) : nice(id.slice(6));
+  }
   if (id.startsWith('host:')) return HO().knob(S(), t, id.slice(5))?.name || id.slice(5);
   const to = sendOf(id);
   if (to >= 0) return msg('rows-send-to', { effect: g.busName('bus' + to) });
@@ -399,7 +407,7 @@ function standsAt(l) {
   const host = param.startsWith('host:') && A.knobAt('tracks.' + t + '.' + param);
   if (host) return host.value;
   const to = l.target.module ? -1 : sendOf(param), q = M.PARAMS.findIndex(p => p.id === rampId(l.target.module ? -1 : t, param));
-  const now = l.target.module || param === 'depth' ? O.get(S(), AU.goes(S(), l)?.path || []) : to >= 0 ? S().tracks[t].sends?.[to] || 0 : q >= 0 ? M.paramGet(S(), q) : 50;
+  const now = l.target.module || param === 'depth' || param.startsWith('model:') ? O.get(S(), AU.goes(S(), l)?.path || []) : to >= 0 ? S().tracks[t].sends?.[to] || 0 : q >= 0 ? M.paramGet(S(), q) : 50;
   return clamp(((typeof now === 'number' ? now : 0) - lo) / (hi - lo), 0, 1);
 }
 function addDrumLane(t, pad, param) {
@@ -418,7 +426,8 @@ function drumMenu(el, t, pad) {
 }
 function addLane(t, param) {
   const host = param.startsWith('host:') && A.knobAt('tracks.' + t + '.' + param);
-  const w = host ? [host.name, 0, 100] : sendOf(param) >= 0 ? ['', 0, 100] : WHAT[param] || [param, 0, 127], { name } = S().tracks[t];
+  const control = modelControls(t).find(c => 'model:' + c.key === param);
+  const w = control ? [control.label, control.min, control.max] : host ? [host.name, 0, 100] : sendOf(param) >= 0 ? ['', 0, 100] : WHAT[param] || [param, 0, 127], { name } = S().tracks[t];
   if (act('auto.add', { track: t, param, label: host ? '' : sayWhat(param, t).slice(0, 24), name: (name + ' ' + param).toUpperCase(), lo: w[1], hi: w[2], points: [] })) {
     opened(t);
     say(msg('rows-automation-hint', { scope: 'track', name: nice(name), setting: sayWhat(param, t).toLowerCase() }));
@@ -458,7 +467,7 @@ function laneMenu(el, t, pad) {
   // (what moves the sound of a track that plays another's instrument is on that one)
   if (g.TR.midiInto(t) >= 0) return laneMenu(el, g.TR.midiInto(t));
   if (pad >= 0) return drumMenu(el, t, pad);
-  const entries = [...HO().main(S(), t).map(p => 'host:' + p.key), ...ofTrack(t)];
+  const entries = [...modelControls(t).map(c => 'model:' + c.key), ...HO().main(S(), t).map(p => 'host:' + p.key), ...ofTrack(t)];
   const rows = entries.filter(id => !api.own(t, -1).some(l => l.target.param === id)).map(id => ({ label: sayWhat(id, t), go: () => addLane(t, id) }));
   if (S().tracks[t].mode === 3) rows.push('-', { head: msg('rows-one-drum') }, ...g.padsOf(S().tracks[t]).map((name, k) => ({ label: name, sign: window.S88DrumIcons.of(S().tracks[t].kit[k]), go: () => drumMenu(el, t, k) })));
   if (S().tracks[t].mode < 3) rows.push('-', {
