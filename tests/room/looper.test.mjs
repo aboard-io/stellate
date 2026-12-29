@@ -564,3 +564,311 @@ test('route changes and level jumps glide on both channels',async()=>{
   console.log('largest adjacent sample steps',steps);
   for (const [key,x] of Object.entries(steps)) assert(x<.002,key+' '+x);
 });
+
+// The same take through the ordinary strip and through the private return.
+// Bypass the Room insert for the reference clip so we measure its fader alone.
+test('R1 THROUGH follows the output path exactly once',async()=>{
+  const base = await cabinet(), e = await engine(base,false), media = tone(e);
+  const failures = [];
+  for (const [name,track,out] of [
+    ['master',-1,0],['track',0,0],['track into bus',0,1],
+    ['Room track',1,0],['Room into bus',1,1],['nested buses',0,1]
+  ]) {
+    const bus = name==='nested buses' ? 1 : 0;
+    for (const where of out ? ['track','bus'] : ['track']) {
+      for (const change of ['unity','mute','level','pan','solo','other solo','send solo']) {
+        const s = clone(base), t = Math.max(track,0);
+        s.bpm = 120;
+        s.mix = {consoleOn:0,monoBass:0,comp:0,limiter:0,dither:0};
+        s.buses = [{level:100,out:bus?2:0},{level:100},{level:100}];
+        const tr = s.tracks[t];
+        Object.assign(tr,{level:100,out,mode:4});
+        const target = where==='bus' ? s.buses[bus] : tr;
+        if (change==='other solo') s.tracks[1-t].solo=1;
+        else if (change==='send solo') {
+          tr.sends=[0,0,100];
+          s.buses[2].solo=1;
+          s.buses[2].mute=1;
+        } else if (change!=='unity') target[change]=({level:37,pan:-68})[change] || 1;
+        if (track<0) {
+          // A direct return has no strip. Vary a disconnected track.
+          s.tracks[1].inserts=[];
+          Object.assign(s.tracks[1],{mode:4,level:100});
+        }
+        const listen = loop=>{
+          const song = clone(s);
+          if (loop) song.loops=[{k:0,steps:1,track,media}];
+          else {
+            const clip = song.tracks[track<0?1:t];
+            clip.inserts=[];
+            clip.clips=[{media,at:0,lock:0}];
+            if (track<0) { song.tracks[0].solo=0; song.buses[2].solo=0; }
+          }
+          e.call('stop');
+          e.play(.01);
+          assert(e.call('setSong',JSON.stringify(song),1));
+          e.play(.06);
+          e.call('transport',{mode:'SONG'});
+          e.call('play');
+          const {l,r} = e.stereo(.11);
+          return [l,r].map(ch=>peak(ch.subarray(1800)));
+        };
+        const ref = listen(false), got = listen(true);
+        if (change==='unity') assert(ref[0]>.02,name);
+        if (ref.some((x,i)=>Math.abs(x-got[i])>.0001))
+          failures.push([name,where,change,ref,got]);
+      }
+    }
+  }
+  assert.deepEqual(failures,[]);
+});
+
+const latent = {type:'PITCHLAB',on:1,mix:100};
+function inputSong(pdc) {
+  const s = clone(M.song);
+  s.tracks[0].mute=1;
+  if (pdc) s.tracks[0].inserts=[latent];
+  H.eng('stop');
+  H.engAudio(.02,0);
+  assert(H.eng('setSong',[JSON.stringify(s),1]));
+  H.eng('loopIo',[{monitor:1}]);
+}
+function input(blocks) {
+  const a = [];
+  H.engAudio(blocks*128/48000,.1,375,l=>a.push(...l));
+  return Float32Array.from(a);
+}
+
+test('R2 input monitor has its own gain',async()=>{
+  await init(1);
+  inputSong(false);
+  try {
+    const ref = peak(input(40).subarray(3000));
+    assert(ref>.01);
+    for (const [key,v] of [['level',0],['level',200],['fade',0],['track',0]]) {
+      H.eng('loopSet',[0,key,v]);
+      const got = peak(input(40).subarray(3000));
+      assert(Math.abs(got-ref)<.0001,key+' '+v+' '+got+' vs '+ref);
+    }
+  } finally { H.eng('loopIo',[{monitor:0}]); }
+});
+
+function drained(a) {
+  assert(peak(a.subarray(1400,2300))>.01,'missing delayed audio');
+  assert(peak(a.subarray(4000))<.001,'tail did not end');
+  assert(peak(a.map((x,i)=>i?x-a[i-1]:0))<.012,'abrupt cut');
+}
+test('R3 delayed monitor fades out after its tail',async()=>{
+  await init(1);
+  inputSong(true);
+  input(50);
+  H.eng('loopIo',[{monitor:0}]);
+  drained(input(45));
+});
+
+for (const change of ['clear','connect','disconnect']) test('R3 delayed loop '+change,async()=>{
+  await init(1);
+  const transition = async delayed=>{
+    const s = clone(M.song);
+    Object.assign(s.tracks[0],{inserts:delayed?[latent]:[],mute:1});
+    s.bpm=120;
+    const e = await engine(s,true,16);
+    s.loops=[{k:0,media:tone(e),steps:1}];
+    s.loss=[{on:+(change==='disconnect')}];
+    const send = ()=>assert(e.call('setSong',JSON.stringify(s)));
+    send();
+    e.call('play');
+    const before = e.play(.51);
+    assert(peak(before)>.01);
+    const delay = e.status().mix.pdc.total;
+    assert.equal(delay,delayed?2640:0);
+    if (change==='clear') e.call('loop',0,'CLEAR');
+    else { s.loss[0].on ^= 1; send(); }
+    const after = e.play(.12);
+    const samples = Float32Array.from([...before.slice(-3000),...after]);
+    assert(peak(samples.map((x,i)=>i?x-samples[i-1]:0))<.001,'click');
+    return {after,aligned:samples.subarray(delay,delay+after.length)};
+  };
+  const got = await transition(true);
+  if (change==='clear') drained(got.after);
+  // Loss removes DC even with no inserts. Compare the actual switch against
+  // the same performance without PDC, including the entire pending tail.
+  const ref = await transition(false);
+  const delta = peak(got.aligned.map((x,i)=>x-ref.aligned[i]));
+  assert(delta<.00001,'shifted, missing or doubled samples '+delta);
+});
+
+test('R3 a Loss send from a latent bus meets the other tracks in time',async()=>{
+  await init(2);
+  const s = clone(M.song), e = await engine(s);
+  s.bpm=120;
+  s.buses=[{level:100,inserts:[latent]}];
+  s.loss=[{on:1,monitor:1,solo:1}];
+  const media = tone(e);
+  for (const [i,tr] of s.tracks.entries())
+    Object.assign(tr,{mode:4,clips:[{media,at:0,lock:0}],out:i,lossSends:[100],level:100});
+  assert(e.call('setSong',JSON.stringify(s)));
+  e.call('transport',{mode:'SONG'});
+  e.play(.12);
+  e.call('play');
+  const a = e.play(.15);
+  assert.equal(e.status().mix.pdc.total,2640);
+  assert(peak(a.subarray(0,2600))<.00001);
+  assert(peak(a.subarray(2640,4000))>.08);
+});
+
+for (const cmd of ['setSong','replaceSong']) test('R4 '+cmd+' changes deck with the song',async()=>{
+  await init(1);
+  const s = clone(M.song), e = await engine(s);
+  e.call('loop',0,'REC');
+  e.play(1.7);
+  e.call('loop',0,'PLAY');
+  e.call('loopIo',{monitor:1});
+  e.play(.1);
+  assert(e.status().transport.bpm>140);
+  s.bpm=88;
+  assert(e.call(cmd,JSON.stringify(s),1));
+  const pending = e.status();
+  e.play(2);
+  for (const st of [e.status(),pending]) {
+    assert.equal(st.looper.loops[0].state,'EMPTY');
+    assert.equal(st.looper.loops[0].frames,0);
+    assert(!st.looper.monitor);
+    assert.equal(st.transport.bpm,88);
+  }
+});
+
+test('R4 a refused whole song stays fresh on retry',async()=>{
+  await init(1);
+  M.flush();
+  await H.tick(4);
+  const sent = [];
+  H.replyOverride = (cmd,args)=>{
+    if (cmd==='setSong') { sent.push(args[1]); return sent.length>1; }
+  };
+  try {
+    Doc.load({...M.song,bpm:87});
+    M.flush();
+    await H.tick(4);
+    M.resendSong();
+    M.flush();
+    await H.tick(4);
+    assert.deepEqual(sent,[1,1]);
+  } finally { H.replyOverride=undefined; }
+});
+
+test('R5 live seek respects the Room mute while catching up',async()=>{
+  for (const loss of [true,false]) {
+    const {l,r} = await render({live:true,seek:true,loss,edit:r=>r.mute=1});
+    assert.equal(peak(l)+peak(r),0);
+  }
+});
+
+test('R6 only a master tape without a return path hears the loop',async()=>{
+  await init(1);
+  for (const source of ['master','Loss','track','feedback']) {
+    const from = source==='track'?0:-1;
+    const s = clone(M.song), e = await engine(s);
+    s.bpm=120;
+    s.tapeTable={on:1,run:1,always:1,lock:'BARS',bars:1,level:100,keep:100,feed:0,hiss:0,from,
+      things:[[-45,-30],[45,-30],[45,30],[-45,30]].map(([x,y],i)=>({kind:'POST',at:i/4,x,y,r:2})),
+      heads:[{kind:'PLAY',at:.12,level:100,pan:0}]};
+    if (source==='feedback') {
+      s.buses=[{level:100}];
+      s.tapeTable.sends=[100];
+    }
+    if (source==='Loss') s.loss=[{on:1}];
+    s.loops=[{k:0,media:tone(e),steps:1,track:0}];
+    assert(e.call('setSong',JSON.stringify(s)));
+    e.call('tableAct','RECORD');
+    e.call('play');
+    assert(peak(e.play(2.2))>.01);
+    e.call('loop',0,'CLEAR');
+    e.play(.15);
+    assert.equal(e.status().tapeTable.state,'PLAY');
+    const heard = peak(e.play(1));
+    const prints = source==='master' || source==='Loss';
+    assert(prints?heard>.002:heard<.001,source+' peak '+heard);
+  }
+});
+
+test('R4 saved loops change at the bar, even after a pending edit',async()=>{
+  await init(1);
+  const s = clone(M.song), e = await engine(s);
+  s.bpm=120;
+  s.mix.monoBass=0;
+  s.loops=[{k:0,media:tone(e),steps:1}];
+  assert(e.call('setSong',JSON.stringify(s),1));
+  e.call('play');
+  assert(peak(e.play(.3))>.01);
+  s.loops=[{k:1,media:tone(e,-1),steps:1,level:50}];
+  s.bpm=88;
+  assert(e.call('replaceSong',JSON.stringify(s),1));
+  assert(e.call('setSong',JSON.stringify({...s,name:'Edited'})));
+  const before = e.stereo(.5);
+  assert(peak(before.l)>.01);
+  assert(peak(before.l.map((x,i)=>x-before.r[i]))<.0001);
+  e.play(1.3);
+  const after = e.stereo(.2), st = e.status();
+  assert.equal(st.transport.bpm,88);
+  assert.equal(st.looper.loops[0].state,'EMPTY');
+  assert.equal(st.looper.loops[1].level,50);
+  assert.equal(st.looper.loops[1].state,'PLAY');
+  assert(peak(after.l.map((x,i)=>x-after.r[i]))>.01);
+});
+
+test('R4 ONE LINE and MIX IN send a new document at the bar',async()=>{
+  await init(1);
+  for (const [cmd,args] of [['song.line',{text:'Am 126; bass: a c d x8; drums: k8 h2'}],
+    ['band.mixIn',{genre:'HOUSE'}]]) {
+    const start = H.calls.length;
+    await C.exec(cmd,args);
+    M.flush();
+    await H.tick(4);
+    const sent = H.calls.slice(start).find(c=>c[0]==='replaceSong');
+    assert.equal(sent?.[2],1,cmd);
+  }
+});
+
+test('R2 Loss input monitoring is independent of playback level',async()=>{
+  const listen = level=>render({monitor:true,edit:(r,q,s)=>{
+    s.loss[0].solo=1;
+    s.loops=[{k:0,level,track:0}];
+  }});
+  const ref = await listen(100), muted = await listen(0);
+  assert(peak(ref.l)>.01);
+  assert(peak(ref.l.map((x,i)=>x-muted.l[i]))<1e-6);
+});
+
+test('R1 the cabinet follows the Room output bus on either input',async()=>{
+  for (const loss of [false,true]) {
+    const play = bus=>render({loss,edit:(r,q,s)=>{
+      s.mix.monoBass=0;
+      r.out=1;
+      s.buses=[{level:100,...bus}];
+    }});
+    const ref = await play({}), half = await play({level:50,pan:100}), mute = await play({mute:1});
+    assert(peak(ref.r)>.01);
+    assert(Math.abs(peak(half.r)/peak(ref.r)-.5)<.001);
+    assert(peak(half.l)<.00001);
+    assert.equal(peak(mute.l)+peak(mute.r),0);
+  }
+});
+
+test('R4 an immediate open supersedes a waiting bar and its take',async()=>{
+  await init(1);
+  const s = clone(M.song), e = await engine(s);
+  s.bpm=120;
+  s.loops=[{k:0,media:tone(e),steps:1}];
+  assert(e.call('setSong',JSON.stringify(s),1));
+  e.call('play');
+  assert(peak(e.play(.2))>.01);
+  s.loops=[{k:1,media:tone(e,-1),steps:1}];
+  assert(e.call('replaceSong',JSON.stringify(s),1));
+  assert(peak(e.play(.2))>.01);
+  assert(e.call('setSong',JSON.stringify({...s,bpm:80,loops:[]}),1));
+  assert(peak(e.play(.2).subarray(2000))<.0001);
+  assert(peak(e.play(2))<.0001);
+  assert.equal(e.status().transport.bpm,80);
+  assert(e.status().looper.loops.every(l=>l.state==='EMPTY'));
+});

@@ -5,7 +5,7 @@
 // layer on layer, the layer under it faded by its FADE each pass. UNDO and REDO of the last layer, CLEAR, HALF and
 // DOUBLE, REVERSE; a level each, and the fader it follows or straight to the master.
 // UNDO is a stack of up to 8 layers in the one undo buffer a loop has (as many layers as fit its length: a 30 s loop
-// one, a 4 s loop seven). MONITOR: the input heard through the selected loop's route. A loop saved with the song comes
+// one, a 4 s loop seven). MONITOR: the external input at unity. A loop saved with the song comes
 // back through load().
 // The buffers are the studio's (made off the audio thread); here nothing allocates. Pure: tests/s88looper.cpp drives
 // it with no engine.
@@ -57,7 +57,9 @@ public:
         double recAt = 0;         // the bar line its recording started on (its frame 0's place, less the input's lateness)
         float level = 1, fade = 1, peak = 0;
         float gainL = -1, gainR = -1, listen = 0, live = 0;
+        float wet = -1, monitorL = -1, monitorR = -1;
         float lastL = 0, lastR = 0;
+        float playedL = 0, playedR = 0, release = 0;
         int track = -1;
         bool rev = false, free = false, oneBar = false; // free: recorded with the transport stopped (sets the tempo)
         bool canUndo = false, canRedo = false; // (from the stack below, for the screen and the tests)
@@ -98,8 +100,12 @@ public:
         double late16 = 0;    // (section 69) how late the input is against the song, in sixteenths: the output's delay
                               // (PDC) and the interface's round trip (its input and output latency, and the hand trim),
                               // so what is played to what is heard is written where it was heard (negative: early)
-        // Loss machines read post-fader buses in a second pass. No return goes back into a send.
+        // With a wet pair, render both returns from the same read head.
+        // Without one, process just the selected group into outL/outR.
+        float *wetL = nullptr, *wetR = nullptr;
         bool lossPass = false;
+        double busLate16 = 0;
+        float *monitorL = nullptr, *monitorR = nullptr; // a post-fader input already in master time
         struct Bus {
             bool active = false, monitor = false, silent = false;
             float gainL = 1, gainR = 1;
@@ -115,7 +121,7 @@ public:
     bool act(int k, int a, bool playing, bool canFree, double sr, bool internal = false, int inputSteps = 0);
     void setLevel(int k, float v) { if (ok(k)) L[k].level = v < 0 ? 0 : v > 2 ? 2 : v; }
     void setFade(int k, float v) { if (ok(k)) L[k].fade = v < 0 ? 0 : v > 1 ? 1 : v; }
-    // MONITOR: the input added to the selected loop's output (its track's span, before its inserts, or the master's)
+    // MONITOR has its own gain, independent of the playback route.
     void setMonitor(bool on) { monitor = on; }
     bool monitoring() const { return monitor; }
     void setTrack(int k, int t) { if (ok(k)) L[k].track = t < -1 ? -1 : t; }
