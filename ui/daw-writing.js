@@ -1,9 +1,7 @@
 // THE NOTE EDITOR, MORE OF IT (ui/daw-notes.js has it in its bar): what is done to notes that are written, and what plays in place of
 // them. What is done once, to what is chosen or to all, is in the bar's menus: Time, Pitch, Loudness, and Length with one bar kept to go
 // round. What stays on the notes has a button each, and opens beside them, on the same steps, one at a time:
-//   Transforms     nineteen lanes under the notes, a value for each cell of a bar, and changes put on whole. The pattern keeps what was
-//                  written before them in its own field, `shaped`, so they come off again, after a reload too. The sums are SPL
-//                  (ui/spl/libraries/transform-lanes.spl, motif-ops.spl), run by ui/spl-bridge.js, which loads when this is first opened
+//   Transforms     the shared grid, on the selection or the whole pattern
 //   As it plays    the engine's own rules (pattern.mangles), each time round, and lanes that move a setting step by step (pattern.lanes)
 //   Subs           a box of notes that is different each time round (pattern.subs)
 // Every change is a command (ui/os/app/notes.js). Defines window.S88DawWriting: a function of the note editor's helpers (g).
@@ -223,21 +221,18 @@ function transforms(x) {
   const Grid = window.S88TransformGrid;
   if (!Grid) return [h('p', { class: 'none' }, msg('tx-title'))];
   const p = x.pat(), t = x.t, pi = x.pi;
-  const link = A.transforms?.activeLinkFor?.(S(), t);
+  const link = A.transforms?.activeLinkFor?.(S(), t, pi);
   const selIdx = x.sel();
   const host = h('div', { class: 'wm', style: { flex: '1 1 100%', width: '100%', 'max-width': '100%', padding: '6px' } });
   const initialProg = link?.program || p.transform?.program || A.transforms?.current;
+  const range = selIdx.length ? { notes: selIdx } : {};
+  const input = A.transforms.previewInput(S(), t, pi, range);
   Grid.mount(host, {
     program: initialProg,
     live: !!(link?.live ?? p.transform?.live ?? true),
     canWriteOut: !!(link?.live || p.transform?.live),
-    sourceNotes: () => {
-      const curPat = S().tracks[t]?.patterns?.[pi] || x.pat();
-      if (selIdx.length) return selIdx.map(i => curPat.notes[i]).filter(Boolean);
-      if (curPat.transform?.sourceNotes) return curPat.transform.sourceNotes;
-      return curPat.notes || [];
-    },
-    context: () => A.transforms.ctxOf(S(), t),
+    sourceNotes: input.notes,
+    context: input.context,
     previewOnMount: false,
     onApply(prog, o) {
       const args = { program: prog, t, p: pi, live: o.live, separateVoices: false };
@@ -246,7 +241,7 @@ function transforms(x) {
       paint();
     },
     onWriteOut() {
-      x.run('transform.writeOut', { t, p: pi });
+      x.run('transform.writeOut', { t, p: pi, id: link?.id });
       paint();
     },
   });
@@ -339,7 +334,7 @@ const TABS = window.S88L10n.table(() => ([
 ])), MAKE = { transforms, plays: rules, subs };
 Object.assign(P.ICONS, { ntransforms: { lines: 'M4 20V11M9 20V5M14 20v-7M19 20V8' }, nrules: { lines: 'M4 8a8 6 0 0 1 14-1M18 3v4h-4M20 16a8 6 0 0 1-14 1M6 21v-4h4' }, nsubs: { lines: 'M4 5h16v14H4zM8 9h4v2H8zM13 13h4v2h-4z' } });
 /** has: there is something of it on these notes already */
-const has = (x, k) => { const p = x.pat(); return k === 'transforms' ? !!(p.transform?.live || A.transforms?.activeLinkFor?.(S(), x.t)) : k === 'plays' ? p.mangles.length + p.lanes.length > 0 : (p.subs || []).length > 0; };
+const has = (x, k) => { const p = x.pat(); return k === 'transforms' ? !!(p.transform?.live || (S().transformLinks?.length && A.transforms.activeLinkFor(S(), x.t, x.pi))) : k === 'plays' ? p.mangles.length + p.lanes.length > 0 : (p.subs || []).length > 0; };
 /** for the toolbar: a button for each, that opens it beside the notes */
 const toggles = x => TABS.map(([k, name, sign, about]) => { const open = shown(x) && W.tab === k; return h('button', { type: 'button', class: 'pl-b' + (has(x, k) ? ' has' : ''), 'data-k': 'notes:' + k, 'aria-pressed': String(open), title: about,
   onclick: () => { x.front(); W.on = !open; W.tab = k; W.box = false; paint(); } }, icon(sign, 18, 1.9), h('span', null, name)); });

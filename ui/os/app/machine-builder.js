@@ -196,7 +196,8 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
     writes: ['labs.builder', 'tracks.*.host.state'],
     run: (/** @type {any} */ _c, /** @type {any} */ a) => {
       const s = Store.clone(st(a.t));
-      const prog = a.program ? W.S88Transforms?.normalize(a.program) : a.preset ? W.S88Transforms?.preset(a.preset) : null;
+      const prog = a.program || a.preset ? A.transforms.resolve(M.song, a) : null;
+      if ((a.program || a.preset) && (!prog || !A.transforms.valid(M.song, prog))) return false;
       if (prog) s.transform = prog; else delete s.transform;
       return a.t != null && M.song.tracks[a.t]?.host?.id === 'builder'
         ? [O.set(['tracks', a.t, 'host', 'state'], s)]
@@ -228,11 +229,18 @@ A.labCommands('builder', { track: true, what: msg('builder-the') }, [
         }
         if (!lists.some(l => l.length)) throw new Error(msg('builder-why-silent'));
         if (s.transform && W.S88Transforms) {
-          const txCtx = { key: song.key || 0, scale: song.scale || 'MAJOR', barSteps: 16, beatSteps: 4 };
-          if (lists[0].length) lists[0] = W.S88Transforms.run(s.transform, lists[0], txCtx).notes;
-          if (lists[1].length) lists[1] = W.S88Transforms.run(s.transform, lists[1], { ...txCtx, drums: true }).notes;
+          const txCtx = A.transforms.ctxOf(song, 0);
+          for (const i of [0, 1, 2]) {
+            if (!lists[i].length) continue;
+            const ctx = { ...txCtx, drums: i === 1 };
+            const res = W.S88Transforms.run(s.transform, lists[i], ctx);
+            lists[i] = res.notes.map(A.transforms.schemaNote);
+          }
         }
-        /** @type {any[]} */ let ops = []; const patterns = (/** @type {any[]} */ notes) => [{ ...E.newPattern('A', len), notes }];
+        /** @type {any[]} */ let ops = []; const patterns = (/** @type {any[]} */ notes) => {
+          const size = s.transform ? A.transforms.lengthFor(notes, len, A.transforms.ctxOf(song, 0).barSteps) : len;
+          return [{ ...E.newPattern('A', size), notes }];
+        };
         const add = (/** @type {any} */ o) => { ops = ops.concat(E.addTrack(ops.length ? O.applyAll(song, ops) : song, o)); };
         if (lists[0].length) add({ name: msg('builder-track'), mode: 0, patterns: patterns(lists[0]) });
         if (lists[1].length) add({ name: msg('builder-track-drum'), mode: 3, kit: printKit(struck), patterns: patterns(lists[1]) });

@@ -28,10 +28,13 @@ function pullIcons(/** @type {any} */ set) {
 }
 
 function ensureIconsReady(/** @type {() => void} */ onReady) {
-  iconListeners.add(onReady);
   pullIcons(null);
+  if (cachedIcons) return;
+  iconListeners.add(onReady);
   const notify = () => {
-    for (const fn of [...iconListeners]) fn();
+    if (!cachedIcons) return;
+    for (const fn of iconListeners) fn();
+    iconListeners.clear();
   };
   if (!iconHooked && typeof document !== 'undefined') {
     iconHooked = true;
@@ -420,6 +423,7 @@ function mount(host, opts = {}) {
   let saveNameDraft = prog.name || '';
   /** @type {{ r: number, c: number } | null} */
   let dragFrom = null;
+  let lastKey = '', lastChordAt, failed = '';
   let lastResult = /** @type {any} */ (null);
 
   const rootEl = h('div', { class: 'txg pl', 'data-k': 'transform-toolkit' });
@@ -448,7 +452,19 @@ function mount(host, opts = {}) {
   function evaluate(notifyPreview = true) {
     const src = getSource();
     const ctx = getCtx();
-    lastResult = T.run(prog, src, ctx);
+    const key = JSON.stringify([prog, src, ctx]);
+    if (key === lastKey && lastChordAt === ctx.chordAt) return lastResult;
+    lastKey = key;
+    lastChordAt = ctx.chordAt;
+    failed = '';
+    try {
+      lastResult = T.run(prog, src, ctx);
+    } catch (error) {
+      failed = String(error);
+      lastResult = null;
+      W.S88Doc?.tried?.();
+      return null;
+    }
     if (W.S88App?.transforms) W.S88App.transforms.current = prog;
     if (notifyPreview && src.length > 0 && typeof opts.onPreview === 'function') {
       opts.onPreview(lastResult, prog, { live });
@@ -463,7 +479,13 @@ function mount(host, opts = {}) {
   }
 
   function setProgram(/** @type {any} */ next, notify = true) {
-    prog = T.normalize(next);
+    const normalized = T.normalize(next);
+    if (JSON.stringify(prog) === JSON.stringify(normalized)) {
+      renderHeader();
+      renderDrawer();
+      return;
+    }
+    prog = normalized;
     saveNameDraft = prog.name || '';
     selR = Math.min(selR, prog.rows - 1);
     selC = Math.min(selC, prog.cols - 1);
@@ -532,11 +554,11 @@ function mount(host, opts = {}) {
       type: 'button',
       class: 'pl-b txg-go',
       'data-k': 'tx-apply',
-      disabled: emptySrc,
+      disabled: !!failed || (emptySrc && !opts.canWriteOut),
       onclick: () => {
-        if (emptySrc) return;
-        evaluate(false);
-        if (!live && opts.canWriteOut && typeof opts.onWriteOut === 'function' && typeof opts.onApply !== 'function') {
+        if (failed) return;
+        const unchanged = opts.program && JSON.stringify(T.normalize(opts.program)) === JSON.stringify(prog);
+        if (!live && unchanged && opts.canWriteOut && typeof opts.onWriteOut === 'function') {
           opts.onWriteOut(prog);
         } else if (typeof opts.onApply === 'function') {
           opts.onApply(prog, { live, result: lastResult });
@@ -599,11 +621,10 @@ function mount(host, opts = {}) {
     });
     const doSave = () => {
       const cleanName = (saveNameDraft || prog.name || 'Transform').trim();
-      const id = 'tx-' + cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-      const toSave = T.normalize({ ...prog, id: id || prog.id, name: cleanName });
-      prog = toSave;
-      saveNameDraft = cleanName;
-      if (W.S88C) W.S88C.exec('transform.save', { id: toSave.id, name: cleanName, program: toSave });
+      const saved = W.S88C?.exec('transform.save', { name: cleanName, program: prog });
+      if (!saved?.program) return;
+      prog = saved.program;
+      saveNameDraft = prog.name;
       renderHeader();
       renderDrawer();
     };
@@ -624,11 +645,11 @@ function mount(host, opts = {}) {
 
     const seedRange = P.range({
       label: msg('tx-seed'),
-      min: 1,
+      min: 0,
       max: 99,
       step: 1,
       def: 1,
-      value: prog.seed || 1,
+      value: prog.seed ?? 1,
       color: '#3d454d',
       set: (/** @type {number} */ v) => setProgram({ ...prog, seed: Math.round(v) }, true),
     });
@@ -641,6 +662,11 @@ function mount(host, opts = {}) {
   }
 
   function renderStatus() {
+    if (failed) {
+      statusEl.className = 'txg-status warn';
+      statusEl.textContent = failed;
+      return;
+    }
     if (isEmptySource()) {
       statusEl.className = 'txg-status empty';
       statusEl.textContent = msg('tx-no-notes');
@@ -1007,7 +1033,11 @@ function mount(host, opts = {}) {
     getProgram: () => prog,
     getResult: () => lastResult,
     setProgram,
-    refresh() { evaluate(false); render(); },
+    refresh() {
+      if (typeof opts.sourceNotes !== 'function' && typeof opts.context !== 'function') return;
+      const previous = lastResult;
+      if (evaluate(false) !== previous) render();
+    },
     destroy() { iconListeners.delete(onIconsArrived); host.replaceChildren(); },
   };
 }

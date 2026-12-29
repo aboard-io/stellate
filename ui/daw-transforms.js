@@ -12,25 +12,21 @@ function mount(/** @type {any} */ g, /** @type {HTMLElement} */ box) {
   const t = g.U.t;
   const tr = M.song.tracks[t];
   if (!tr) return;
-  const p = Math.max(0, g.patAt(g.U.k, t));
+  const p = g.patAt(g.U.k, t);
+  if (p < 0) return;
   const pat = tr.patterns[p] || tr.patterns[0];
-  const link = A.transforms?.activeLinkFor?.(M.song, t);
+  const link = A.transforms?.activeLinkFor?.(M.song, t, p);
   const initialProg = link?.program || pat?.transform?.program || A.transforms?.current;
   const wrap = W.S88Plain.h('div', { style: { padding: '8px', width: '100%', flex: '1 1 100%', 'max-width': '620px' } });
   box.replaceChildren(wrap);
 
+  const input = A.transforms.previewInput(M.song, t, p);
   Grid.mount(wrap, {
     program: initialProg,
     live: !!(link?.live ?? pat?.transform?.live ?? true),
     canWriteOut: !!(link?.live || pat?.transform?.live),
-    sourceNotes: () => {
-      const curPat = M.song.tracks[t]?.patterns?.[p] || M.song.tracks[t]?.patterns?.[0];
-      if (!curPat) return [];
-      if (link && link.baseNotes) return link.baseNotes;
-      if (curPat.transform?.sourceNotes) return curPat.transform.sourceNotes;
-      return curPat.notes || [];
-    },
-    context: () => A.transforms.ctxOf(M.song, t),
+    sourceNotes: input.notes,
+    context: input.context,
     previewOnMount: false,
     onApply(/** @type {any} */ prog, /** @type {any} */ o) {
       if (Doc.tried) Doc.tried();
@@ -45,7 +41,7 @@ function mount(/** @type {any} */ g, /** @type {HTMLElement} */ box) {
     },
     onWriteOut() {
       if (Doc.tried) Doc.tried();
-      C.exec('transform.writeOut', { t, p });
+      C.exec('transform.writeOut', { t, p, id: link?.id });
       g.paint();
     },
   });

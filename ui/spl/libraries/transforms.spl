@@ -23,17 +23,7 @@ def tile(id, params={}, flags={})
 end
 
 def wire(flags={})
-  let cell = {tile: ""}
-  if flags.down == true
-    cell.down = true
-  end
-  if flags.up == true
-    cell.up = true
-  end
-  if flags.mute == true
-    cell.mute = true
-  end
-  return cell
+  return tile("", {}, flags)
 end
 
 def transform_grid(name, grid_rows, opts={})

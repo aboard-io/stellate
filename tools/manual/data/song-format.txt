@@ -66,6 +66,8 @@ A sound is a patch. A patch holds up to four operators, one filter, the envelope
 The song object is the outermost one. It holds the tempo, the key, the tracks, the arrangement and the settings of the mixer.
 
 @@ song skip=prog,fold,s85
+transforms = The grids saved in the song. See [Transform program](#transform-program).
+transformLinks = The live connections between patterns. See [Transform link](#transform-link).
 score = Written score layout, parts and directions for Notation
 note = A note about the song, such as the credit for a score
 stage = The stage settings for the whole mix (`bus` 0) or a single bus (counted from 1). The settings include size, walls, listener position, mix and level
@@ -123,6 +125,50 @@ remix = The transition that is played by hand: see [Hand transition](#hand-trans
 automation = Curves as long as the arrangement: see [Automation curve](#automation-curve)
 limits = What the song may use, each a number and left out for no limit: see [Limits of the song](#limits-of-the-song)
 ref = The note that the tuning is set by: `n`, its number, and `hz`, its frequency. `null` is A4 at 440 Hz
+@@end
+
+### Transform program
+
+Notes enter the top row. The grid runs one column at a time, from left to right.
+
+@@ transforms.[]
+id = The name other grids use to call this program.
+name = The name shown in the editor.
+about = A short description of the result.
+rows = The number of rows.
+cols = The number of columns.
+seed = The number that repeats the same random choices.
+live = Keep the result linked to the source.
+cells = The tiles and connections in the grid.
+@@end
+
+### Transform cell
+
+@@ transforms.[].cells.[]
+r = The row, counting from 0 at the top.
+c = The column, counting from 0 at the left.
+tile = The tile ID. An empty name carries notes through.
+params = The settings that replace the tile defaults.
+down = Send a copy to the row below.
+up = Join the row above and end this branch.
+bypass = Pass the notes through unchanged.
+mute = Silence the output to the right.
+@@end
+
+### Transform link
+
+@@ transformLinks.[]
+id = The link ID used by `transform.writeOut`.
+sourceTrack = The track that holds the subject, counting from 0.
+sourcePattern = The pattern that holds the subject, counting from 0.
+sourceFrom = The first step to include.
+sourceTo = The first step after the subject.
+targetTracks = The track numbers in voice order. The first holds the subject.
+program = The grid that writes the voices.
+live = Update the voices when the subject changes.
+baseNotes = The input notes from the source pattern.
+seed = The random seed chosen when applying the grid.
+outputs = The notes the grid last wrote on each track.
 @@end
 
 ### Meter
@@ -293,7 +339,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 @@ tracks.[] skip=insert
 roomOut = Output to restore when the player leaves the Room
 detached = Whether the player has explicitly left the Room
-stickies = The effects and movements on the track. Each entry has a recipe ID, a start in bars, a length in beats and an amount
+stickies = The effects, movements and grids on the track. See [Sticky](#sticky).
 stands = The number of the synth in the Room that plays this track's rack or drum machine. -1 means none
 depth = Distance from the front of the stage (0) to the back (100). A strip with no depth plays off the stage
 freeze = The rendered take. Its `media` is the take number. A `stale` value of 1 means the song has changed since it was made.
@@ -377,6 +423,16 @@ outputBus = The output that the track plays to, in the list of `io`. Kept, and n
 cueSend = How much goes to each headphone mix. Kept, and not used yet
 extPlugins = The plug-ins on the track. Kept, and not heard yet
 units{object: a machine's id to its own `mode`, `kit`, `patch` and other fields of a track} = The drum machines in the track's rack that the keys of the track do not play. [Drum machines](racks.md#drum-machines)
+@@end
+
+### Sticky
+
+@@ tracks.[].stickies.[]
+id = The recipe ID. A grid ID starts with `tx:`.
+bar = The start in bars, counting from 0.
+beats = The length in beats.
+amount = The strength of the effect. Zero turns it off.
+program = The grid to run on the notes under this sticky.
 @@end
 
 ### Track sound
@@ -980,6 +1036,7 @@ dims = How the frames lie on the three axes
 A pattern is a stretch of notes that a track plays. The chapter [The note editor](notes.md) describes how to write one.
 
 @@ tracks.[].patterns.[]
+transform = The live grid on this pattern. See [Pattern transform](#pattern-transform).
 chalk = Drawing attached to this pattern
 padSteps = The length of each pad's own cycle, on a drum track. 0 is the length of the pattern
 name = The name of the pattern
@@ -997,6 +1054,18 @@ spare = 1 for an empty pattern that only keeps the place of a deleted one, so th
 wordsLeft = Words that no note is left to sing. The lyrics editor shows them as left over. The engine does not read them
 shaped = What the page of shaped rhythms made the notes from, so that it can go on. The engine does not read it
 units{object: a machine's id to its own `notes`, `lanes` and other fields of a pattern} = What the drum machines in the track's rack play in this pattern.
+@@end
+
+### Pattern transform
+
+@@ tracks.[].patterns.[].transform
+program = The grid that writes the notes.
+live = Update the result when the source changes.
+sourceNotes = The notes the grid starts with.
+sourceFrom = The first step to include.
+sourceTo = The first step after the selection.
+seed = The random seed chosen when applying the grid.
+outputs = The last result, kept apart from the other notes in the pattern.
 @@end
 
 ## Note

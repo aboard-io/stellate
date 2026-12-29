@@ -1097,14 +1097,16 @@ function make(o) {
     sheet.append(mountHost);
     stage.append(sheet);
     txOverlay = sheet;
-    const trkIdx = A?.standBy ? (A.standBy(slot)[0] ?? A.U?.track ?? 0) : (A?.U?.track ?? 0);
+    const trkIdx = thing.seq?.track ?? A.standBy(slot)[0] ?? A.U?.track ?? 0;
+    const song = root.S88.song;
+    const input = A.transforms.previewInput(song, trkIdx, song.tracks[trkIdx]?.cur || 0);
     Grid.mount(mountHost, {
       program: thing.transform || A?.transforms?.current || root.S88Transforms?.preset('canon'),
       live: true,
       allowEmptyApply: true,
       previewOnMount: false,
-      sourceNotes: () => root.S88?.song?.tracks?.[trkIdx]?.patterns?.[0]?.notes || [],
-      context: () => A?.transforms?.ctxOf ? A.transforms.ctxOf(root.S88.song, trkIdx) : { key: 0, scale: 'MAJOR', barSteps: 16, beatSteps: 4 },
+      sourceNotes: input.notes,
+      context: input.context,
       onApply(prog) {
         run('room.transform', { slot, program: prog });
         say?.((prog.name || 'Transform') + ' on ' + T.called(s, thing));

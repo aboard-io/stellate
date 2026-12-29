@@ -65,7 +65,9 @@ function print(s,q,o,t) {
   const src = s.tracks[o.seq.track], dst = s.tracks[t];
   if (!src || !matches(s,o,t)) return {why:msg('mode')};
   const k = A.playing() ? A.sectionAtBar(M.heardSteps()/16) : A.U.arrange.at ?? 0;
-  const p = src.patterns[E.sceneOf(s,k)?.pats[o.seq.track] ?? src.cur];
+  const index = E.sceneOf(s,k)?.pats[o.seq.track] ?? -1;
+  // While stopped, a resting scene still lets the editor print the selected pattern.
+  const p = src.patterns[index >= 0 || A.playing() ? index : src.cur];
   if (!p) return {why:'This section rests'};
   const target = q.things.find(m=>m.seq?.track===t);
   const rate = clock(s,q,o).period / (target ? clock(s,q,target).period : M._internal.DIV_STEPS[dst.div]);
@@ -76,7 +78,12 @@ function print(s,q,o,t) {
 }
 function traversal(s,o,p,rate) {
   const {track,dir,start,end} = o.seq;
-  const lo = Math.min(start,p.len-1), n = Math.min(end,p.len)-lo;
+  const full = end >= p.len;
+  if (o.transform) {
+    const index = s.tracks[track].patterns.indexOf(p);
+    p = A.transforms.project(s, track, index, p, o.transform);
+  }
+  const lo = Math.min(start,p.len-1), n = (full ? p.len : Math.min(end,p.len))-lo;
   const length = dir===2 ? n*2 : n, len = Math.ceil(rate*length);
   const notes = [];
   for (let i=0;i<length;i++) {
@@ -191,16 +198,31 @@ function clock(s,q,o,port=0) {
   const base = parent ? clock(s,q,T.at(q,parent[0]),parent[1]) : {period:M._internal.DIV_STEPS[tr?.div ?? 1]};
   return {...base,period:Math.min(256,Math.max(.5,base.period*o.seq.divDen/o.seq.divNum))};
 }
+function transformPatterns(s,tracks,q) {
+  for (const o of q.things) {
+    if (!o.transform) continue;
+    const t = o.seq?.track ?? track(s, o.slot);
+    if (!tracks[t]?.patterns) continue;
+    const patterns = tracks[t].patterns.map((pat, p) =>
+      A.transforms.project(s, t, p, pat, o.transform));
+    tracks[t] = { ...tracks[t], patterns };
+  }
+}
 function expand(s,out) {
   const raw = s.tracks.find(tr=>tr.host?.id === T.ID)?.host.state;
-  if (!raw?.things?.some(o => o.seq)) return out;
+  if (!raw?.things?.some(o => o.seq || o.transform)) return out;
   const q = T.state(raw), tracks = out.tracks.slice();
+  transformPatterns(s, tracks, q);
   for (const o of q.things) {
     const t = o.seq?.track;
     if (t == null || !matches(s,o,t)) continue;
     const outputs = outputsOf(s,q,o.slot);
     const {dir,start,end} = o.seq;
-    const roomSeq = {slot:o.slot,outputs,dir,start,end,...clock(s,q,o)};
+    let stop = end;
+    if (o.transform) tracks[t].patterns.forEach((pat, p) => {
+      if (out.tracks[t].patterns[p].len <= end) stop = Math.max(stop, pat.len);
+    });
+    const roomSeq = {slot:o.slot,outputs,dir,start,end:stop,...clock(s,q,o)};
     tracks[t] = {...tracks[t],roomSeq};
     // A second, unseated track on one instrument is a hand on its keys.
     // Keep the link on the engine copy so that unplug is reversible.
@@ -233,6 +255,15 @@ function take(s,next,ops) {
 // plug leaves a seated instrument silent. Losing the instrument releases its
 // score once no other instrument is playing it.
 A.roomSeqRule = (was,s,q) => {
+  // Refuse an unplayable edit while it can still be undone as a unit.
+  if (q.things.some(o => o.transform)) {
+    try {
+      const tracks = M.stickyPlan(s)?.tracks || s.tracks;
+      transformPatterns(s, tracks.slice(), q);
+    } catch (error) {
+      return { no: String(error) };
+    }
+  }
   const old = was?.tracks.find(tr=>tr.host?.id===T.ID)?.host.state;
   const seated = (from,to) => destination(s,q,from,to)>=0;
   const released = new Set();

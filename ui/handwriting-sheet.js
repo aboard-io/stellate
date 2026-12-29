@@ -1939,17 +1939,22 @@ function mount(el, host) {
         const host = h('div', { style: { width: 'min(500px, 88vw)', 'max-width': '100%' } });
         const popEl = P.menu(pinned, [host], { label: msg('tx-sticky-title') });
         if (popEl) popEl.style.maxWidth = 'min(540px, 94vw)';
+        const beats = n?.beats ?? Math.min(8, (bars() - bar) * 4);
+        const ctx = A.transforms.ctxOf(song(), T());
+        const fromStep = Math.round((n?.bar ?? bar) * ctx.barSteps);
+        const toStep = fromStep + beats * ctx.beatSteps;
+        const input = A.transforms.previewInput(song(), T(), track().cur || 0, { fromStep, toStep });
         root.S88TransformGrid.mount(host, {
           program: n?.program || root.S88Transforms?.preset('call-answer'),
           live: true,
           allowEmptyApply: true,
           previewOnMount: false,
-          sourceNotes: () => track()?.patterns?.[track().cur || 0]?.notes || [],
-          context: () => A.transforms.ctxOf(song(), T()),
+          sourceNotes: input.notes,
+          context: input.context,
           onApply(prog) {
             P.closeMenu();
             const what = n ? 'change' : 'put';
-            const args = n ? { i, id: 'tx:' + prog.id, program: prog } : { bar, id: 'tx:' + prog.id, beats: Math.min(8, (bars() - bar) * 4), amount: 100, program: prog };
+            const args = n ? { i, id: 'tx:' + prog.id, program: prog } : { bar, id: 'tx:' + prog.id, beats, amount: 100, program: prog };
             noteAction(what, args);
           },
           onClose: () => P.closeMenu(),

@@ -125,22 +125,16 @@ function plan(s) {
       groups.get(r.dst).push({ n: end(n) > bars ? { ...n, beats: (bars - n.bar) * 4 } : n, r });
     }
     let patterns = played.patterns;
-    const Tx = (/** @type {any} */ (window)).S88Transforms;
-    if (txStickies.length && Tx && Array.isArray(patterns)) {
-      patterns = patterns.map(pat => {
-        if (!pat || !Array.isArray(pat.notes) || !pat.notes.length) return pat;
-        let curNotes = pat.notes.map(x => ({ ...x }));
+    if (txStickies.length && Array.isArray(patterns)) {
+      const tx = A.transforms;
+      const { barSteps, beatSteps } = tx.ctxOf(s, t);
+      patterns = patterns.map((pat, p) => {
         for (const st of txStickies) {
-          const from = Math.round(st.bar * 16), to = Math.round(end(st) * 16);
-          const inside = curNotes.filter(x => (x.s || 0) >= from && (x.s || 0) < to);
-          if (!inside.length) continue;
-          const outside = curNotes.filter(x => (x.s || 0) < from || (x.s || 0) >= to);
-          const rel = inside.map(x => ({ ...x, s: Math.max(0, (x.s || 0) - from) }));
-          const res = Tx.run(st.program, rel, { key: s.key || 0, scale: s.scale || 'MAJOR', barSteps: 16, beatSteps: 4, drums: tr.mode === 3 });
-          const moved = res.notes.map(x => ({ ...x, s: Math.max(0, Math.min(255, Math.round((x.s || 0) + from))) })).filter(x => x.s < to);
-          curNotes = outside.concat(moved).sort((a, b) => (a.s || 0) - (b.s || 0) || (a.n || 0) - (b.n || 0));
+          const fromStep = Math.round(st.bar * barSteps);
+          const toStep = fromStep + st.beats * beatSteps;
+          pat = tx.project(s, t, p, pat, st.program, { fromStep, toStep });
         }
-        return { ...pat, notes: curNotes };
+        return pat;
       });
     }
     for (const [param, spans] of groups) {
@@ -194,12 +188,15 @@ function edit(c, a, action) {
   const n = { id, bar: put || action === 'move' ? a.bar : old.bar,
     beats: put ? a.beats ?? r.beats : action === 'size' ? a.beats : old.beats,
     amount: put ? a.amount ?? r.depth : action === 'amount' ? a.amount : old.amount,
-    ...(isTxId(id) ? { program: a.program || old?.program || (/** @type {any} */ (window)).S88Transforms?.preset('call-answer') } : {}) };
+    ...(isTxId(id) ? { program: a.program || (old?.id === id && old.program) || A.transforms.resolve(s, { id: id.slice(3) }) } : {}) };
+  if (r.transform && (!n.program || !A.transforms.valid(s, n.program))) return { why: msg('sticky-unknown') };
   if (!Number.isInteger(n.beats) || n.beats < 1 || n.beats > 128 || !Number.isInteger(n.bar * 4) || n.bar < 0 || end(n) > window.S88Edits.songBars(s)) return { why: msg('sticky-range') };
   if (!Number.isFinite(n.amount) || n.amount < 0 || n.amount > 100) return { why: msg('sticky-depth') };
   if (!r.transform && notes.some((q, j) => j !== i && recipes.get(q.id)?.dst === r.dst && q.bar < end(n) && n.bar < end(q))) return { why: msg('sticky-overlap') };
   notes[i] = n;
-  const next = O.applyAll(s, ops()), p = plan(next);
+  const next = O.applyAll(s, ops());
+  let p;
+  try { p = plan(next); } catch (error) { return { why: String(error) }; }
   if (notes.length > 256 || full(p, next)) return { why: msg('sticky-full') };
   if (r.lab && M.dspLoad({ ...s, tracks: p.tracks }).bypassed) return { why: msg('sticky-budget') };
   return { ops: ops() };

@@ -554,8 +554,8 @@ C.defs('tabletop', [
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
       const t = trackOf(c.s); if (t < 0) return false;
       const cur = read(c.s, t);
-      const Tx = (/** @type {any} */ (window)).S88Transforms;
-      const prog = a.program ? Tx?.normalize(a.program) : a.preset ? Tx?.preset(a.preset) : null;
+      const prog = a.program || a.preset ? A.transforms.resolve(M.song, a) : null;
+      if ((a.program || a.preset) && (!prog || !A.transforms.valid(M.song, prog))) return false;
       const next = T.setTransform(cur, a.slot, prog);
       return [O.set(['tracks', t, 'host', 'state'], next)];
     } },

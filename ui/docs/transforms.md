@@ -44,14 +44,18 @@ A program can stay **Live** on a clip or score: edit any note of the subject and
 
 ## Building a four-part fugue in Notation
 
-Write a two-bar subject in Notation, then follow four presses (on desktop or phone):
+Write a subject in Notation. Each new voice enters one subject later. The cadence takes two more bars.
 
 1. Press **Transform** in the Notation bar.
 2. Choose **Fugue, four voices** from the presets to see the four-stave exposition engraved live.
 3. Press **Apply** to commit the live four-part exposition in one undo step.
 4. Press **Play** to hear all four voices.
 
-Edit any note of the original subject in bars 1 and 2 and all four voices update automatically. To extend the fugue with an episode or stretto, add a **Slice** (`head`) plus **Sequence** tile, or a **Stretto** tile, right on the grid.
+Edit a note in the live subject to update all four voices. Check the result for crossings and parallel fifths or octaves. To extend the fugue with an episode or stretto, add a **Slice** (`head`) plus **Sequence** tile, or a **Stretto** tile, right on the grid.
+
+A pattern can hold 256 steps and 4,096 notes. Shorten the selection if the result does not fit.
+A track that follows chords uses the pitches heard in the first section that plays the pattern.
+If a pitch cannot sound exactly, the command leaves the pattern alone.
 
 ## Programs as SPL
 
@@ -62,7 +66,7 @@ use "transforms"
 
 let program = transform_grid("Canon", [
   [tile("voice", {voice: 1, range: "soprano"}, {down: true})],
-  [tile("shift", {bars: 1}), tile("transpose", {mode: "step", amount: -4}), tile("voice", {voice: 2, range: "alto"})],
+  [tile("shift", {bars: 1}), tile("transpose", {mode: "semitone", amount: -7}), tile("voice", {voice: 2, range: "alto"})],
 ], {id: "canon", rows: 2, cols: 4, seed: 1})
 ```
 

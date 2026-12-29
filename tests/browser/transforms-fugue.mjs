@@ -67,6 +67,7 @@ try {
       const pat = s.tracks[ti].patterns[0];
       const lanes = (pat.lanes || []).map(l => l.steps ? l : { ...l, vals: Array(32).fill(-1) });
       window.S88Doc.dispatch([
+        window.S88Ops.set(['tracks', ti, 'follow'], 'OFF'),
         window.S88Ops.set(['key'], 0),
         window.S88Ops.set(['scale'], 'MAJOR'),
         window.S88Ops.set(['tracks', ti, 'patterns', 0, 'len'], 32),
@@ -89,7 +90,7 @@ try {
       const traySvgs = [...document.querySelectorAll('.txg-tile-btn .txg-ico svg')].map(s => s.innerHTML);
       const wires = document.querySelectorAll('.txg-wires line').length;
       const trialStaffNames = [...document.querySelectorAll('.r-score .sc-bars')][0]
-        ? [...document.querySelectorAll('.r-score .sc-bars')[0].querySelectorAll('.snm')].map(e => e.textContent.trim())
+        ? [...document.querySelectorAll('.r-score .sc-bars')[0].querySelectorAll('.score-part-name')].map(e => e.textContent.trim())
         : [];
       const rowTops = new Set([...document.querySelectorAll('.txg-cell.has-tile')].map(e => Math.round(e.getBoundingClientRect().top)));
       const colLefts = new Set([...document.querySelectorAll('.txg-cell.has-tile')].map(e => Math.round(e.getBoundingClientRect().left)));
@@ -114,7 +115,7 @@ try {
     assert.equal(trial.wide, 0, label + ': no horizontal page overflow');
     assert.equal(trial.gridScrollX, 0, label + ': 2D grid fits without horizontal scroll');
     if (label === 'desk') {
-      assert.equal(trial.cardScroll, 0, 'desk: whole fugue toolkit fits without vertical scroll at 1360x860');
+      assert.ok(trial.cardScroll <= 0, 'desk: whole fugue toolkit fits without vertical scroll at 1360x860');
     }
     assert.ok(trial.headHeight > 0 && trial.headHeight <= 52, label + ': single-row header (' + trial.headHeight + 'px)');
     assert.ok(trial.uniqueTileIcons >= 4, label + ': distinct icons drawn on grid tiles (' + trial.uniqueTileIcons + ')');
@@ -134,7 +135,7 @@ try {
     const applied = await p.evaluate(() => {
       const s = window.S88.song;
       const sys0 = document.querySelector('.r-score .sc-bars');
-      const staffNames = sys0 ? [...sys0.querySelectorAll('.snm')].map(e => e.textContent.trim()) : [];
+      const staffNames = sys0 ? [...sys0.querySelectorAll('.score-part-name')].map(e => e.textContent.trim()) : [];
       const lk = s.transformLinks?.[0];
       const tracks = lk ? lk.targetTracks.map(i => s.tracks[i]) : [];
       const sopHead = tracks[0]?.patterns?.[0]?.notes?.filter(n => n.s < 32) || [];

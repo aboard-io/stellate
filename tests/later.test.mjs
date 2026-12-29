@@ -18,6 +18,10 @@ const shipped = f => {
 };
 
 const p = await plan(), start = p.files.filter(f => f.why), bytes = start.reduce((a, f) => a + shipped(f), 0);
+for (const file of ['kit/transform-grid.js', 'daw-transforms.js']) {
+  const panel = p.files.find(f => f.file === file);
+  assert.ok(panel && !panel.why, file + ' must wait until the editor opens');
+}
 assert.equal(write(p) === fs.readFileSync(new URL('../ui/later-index.js', import.meta.url), 'utf8'), true, 'ui/later-index.js is out of date: node tools/later.mjs');
 assert.equal(p.menus === fs.readFileSync(new URL('../ui/os/menus.json', import.meta.url), 'utf8'), true, 'ui/os/menus.json is out of date: node tools/later.mjs');
 console.log('ok   the index of the scripts that wait is up to date');

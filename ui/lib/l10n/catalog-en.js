@@ -17907,6 +17907,7 @@ tx-param-scope = Scope
 tx-param-tile = Tile
 tx-param-steps = Steps
 tx-param-bars = Bars
+tx-param-subject = Delay by one subject
 tx-param-times = Times
 tx-param-gap = Gap
 tx-param-fade = Fade

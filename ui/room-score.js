@@ -1125,22 +1125,7 @@ window.S88Rooms.made.score = async (el, g) => {
         toBar: st.phrase.toBar,
       };
     }
-    const trk = activeTrackIndex();
-    const tr = S().tracks[trk];
-    const pat = tr?.patterns?.[tr.cur || 0];
-    const bar = Math.max(4, Math.round((S().meter?.num || 4) * (16 / (S().meter?.den || 4))));
-    const notes = pat?.notes || [];
-    if (notes.length) {
-      const TT = window.S88TransformTiles;
-      if (TT?.detectSubjectBars) {
-        const det = TT.detectSubjectBars(notes, bar);
-        if (det.bars > 0) return { tracks: [trk], fromBar: det.fromBar, toBar: det.toBar };
-      }
-      const maxS = Math.max(...notes.map(x => (x.s || 0) + (x.l || 1)));
-      const toBar = Math.max(0, Math.min(3, Math.ceil(maxS / bar) - 1));
-      return { tracks: [trk], fromBar: 0, toBar };
-    }
-    return { tracks: [trk], fromBar: 0, toBar: 0 };
+    return { tracks: [activeTrackIndex()] };
   }
 
   function keepAllStaves() {
@@ -1165,22 +1150,28 @@ window.S88Rooms.made.score = async (el, g) => {
 
   function openTransform(ctx) {
     txCtx = ctx || resolveTransformCtx();
+    const t = txCtx.tracks[0] ?? activeTrackIndex();
+    const address = A.transforms.scoreSelection(S(), t, {
+      ...txCtx, notes: st.phrase?.notes,
+    });
+    if (!address) return;
+    const { p, ...range } = address;
     txOpen = true;
     txHost.hidden = false;
     if (!txHost.parentNode) mid.prepend(txHost);
     const Grid = window.S88TransformGrid;
     const Doc = window.S88Doc;
     if (!Grid) return;
-    const t = txCtx.tracks[0] ?? activeTrackIndex();
-    const link = A.transforms?.activeLinkFor?.(S(), t);
-    const srcInfo = A.transforms.readSourceNotes(S(), t, S().tracks[t]?.cur || 0, { fromBar: txCtx.fromBar, toBar: txCtx.toBar });
-    const baseSnapshot = srcInfo.notes.slice();
+    const link = A.transforms.activeLinkFor(S(), t, p);
+    const attached = link || S().tracks[t].patterns[p]?.transform;
+    const input = A.transforms.previewInput(S(), t, p, range);
+    const baseSnapshot = input.notes;
     Grid.mount(txHost, {
-      program: link?.program || A.transforms?.current,
-      live: link ? !!link.live : true,
-      canWriteOut: !!(link && link.live),
-      sourceNotes: () => baseSnapshot,
-      context: () => A.transforms.ctxOf(S(), t),
+      program: attached?.program || A.transforms.current,
+      live: attached ? !!attached.live : true,
+      canWriteOut: !!attached?.live,
+      sourceNotes: baseSnapshot,
+      context: input.context,
       previewOnMount: baseSnapshot.length > 0,
       onPlay() {
         if (C?.exec) C.exec(g.playing() ? 'transport.stop' : 'transport.play');
@@ -1189,9 +1180,7 @@ window.S88Rooms.made.score = async (el, g) => {
         if (!baseSnapshot.length) return;
         const built = A.transforms.preview({
           program: prog,
-          t,
-          fromBar: txCtx.fromBar,
-          toBar: txCtx.toBar,
+          t, p, ...range,
           live: o.live,
           separateVoices: true,
         });
@@ -1205,9 +1194,7 @@ window.S88Rooms.made.score = async (el, g) => {
         if (Doc?.tried) Doc.tried();
         const res = run('transform.apply', {
           program: prog,
-          t,
-          fromBar: txCtx.fromBar,
-          toBar: txCtx.toBar,
+          t, p, ...range,
           live: o.live,
           separateVoices: true,
         });
@@ -1220,13 +1207,23 @@ window.S88Rooms.made.score = async (el, g) => {
       },
       onWriteOut() {
         if (Doc?.tried) Doc.tried();
-        run('transform.writeOut', { t });
+        run('transform.writeOut', { t, p, id: link?.id });
         closeTransform(false);
         g.paint();
       },
       onClose() { closeTransform(true); },
     });
     draw();
+  }
+
+  // the one change made without opening the toolkit
+  function repeatPhrase(ctx) {
+    const { tracks, fromBar, toBar } = ctx;
+    const res = run('notation.vary', { heard: true, kind: 'repeat', mode: 'after', tracks, fromBar, toBar });
+    if (res === false) return;
+    const sel = Not?.getSelection?.();
+    if (sel) Not.restore(sel);
+    g.paint();
   }
 
   paper.addEventListener('contextmenu', ev => {
@@ -1237,6 +1234,7 @@ window.S88Rooms.made.score = async (el, g) => {
     const items = [
       { head: msg('tx-title') },
       { label: msg('tx-open'), go: () => openTransform(ctx) },
+      { label: msg('score-vary-repeat'), go: () => repeatPhrase(ctx) },
       '-',
       { head: msg('score-bars-actions') },
       { label: msg('score-repeat-wrap'), go: () => run('notation.repeat.set', { fromBar: ctx.fromBar, toBar: ctx.toBar, times: 2 }) },

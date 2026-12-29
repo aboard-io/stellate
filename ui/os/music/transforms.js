@@ -22,8 +22,11 @@ function normalize(raw) {
   const byPos = new Map();
   for (const item of rawCells) {
     if (!item || typeof item !== 'object') continue;
-    const r = clamp(Math.round(Number(item.r) || 0), 0, 7);
-    const c = clamp(Math.round(Number(item.c) || 0), 0, 15);
+    const r = Number(item.r), c = Number(item.c);
+    if (!Number.isInteger(r) || !Number.isInteger(c) || r < 0 || r >= 8 || c < 0 || c >= 16) {
+      throw new Error('Cell outside the grid');
+    }
+    if (byPos.has(r + ':' + c)) throw new Error('Two cells at the same position');
     const tile = typeof item.tile === 'string' ? item.tile : '';
     const cell = /** @type {TCell} */ ({ r, c, tile });
     if (item.params && typeof item.params === 'object' && Object.keys(item.params).length) {
@@ -111,6 +114,7 @@ function setTile(/** @type {TProgram} */ prog, /** @type {number} */ r, /** @typ
   if (patch.bypass !== undefined) { if (patch.bypass) cell.bypass = true; else delete cell.bypass; }
   if (patch.mute !== undefined) { if (patch.mute) cell.mute = true; else delete cell.mute; }
   if (patch.down !== undefined) { if (patch.down) cell.down = true; else delete cell.down; }
+  if (patch.down === false && cell.tile === 'split') cell.tile = '';
   if (patch.up !== undefined) { if (patch.up) cell.up = true; else delete cell.up; }
   if (patch.params && typeof patch.params === 'object') {
     const cur = TT ? TT.defaultsOf(cell.tile, cell.params || {}) : { ...(cell.params || {}) };
@@ -131,12 +135,17 @@ function setTile(/** @type {TProgram} */ prog, /** @type {number} */ r, /** @typ
 function toggleBranch(/** @type {TProgram} */ prog, /** @type {number} */ r, /** @type {number} */ c, /** @type {boolean | undefined} */ on = undefined) {
   const next = normalize(prog);
   let cell = cellAt(next, r, c);
+  if (!cell && on === false) return next;
   if (!cell) {
     cell = { r, c, tile: 'split', down: true };
     next.cells.push(cell);
   } else {
     const val = on !== undefined ? !!on : !cell.down;
-    if (val) cell.down = true; else delete cell.down;
+    if (val) cell.down = true;
+    else {
+      delete cell.down;
+      if (cell.tile === 'split') cell.tile = '';
+    }
   }
   if (cell.down) next.rows = Math.max(next.rows, r + 2);
   return normalize(next);
@@ -146,6 +155,7 @@ function toggleJoin(/** @type {TProgram} */ prog, /** @type {number} */ r, /** @
   if (r < 1) return normalize(prog);
   const next = normalize(prog);
   let cell = cellAt(next, r, c);
+  if (!cell && on === false) return next;
   if (!cell) {
     cell = { r, c, tile: '', up: true };
     next.cells.push(cell);
@@ -177,12 +187,45 @@ function mergeStreams(a, b) {
   return TT.sortNotes(TT.cloneNotes(a).concat(TT.cloneNotes(b)));
 }
 
+/** Reject feedback before running any cell, including in an empty preview.
+ * @param {TProgram} prog @param {Record<string, TProgram>} library */
+function validate(prog, library) {
+  const visiting = new Set(), done = new Set();
+  function visit(/** @type {TProgram} */ p) {
+    if (visiting.has(p.id)) throw new Error('Program cycle at ' + p.id);
+    if (done.has(p.id)) return;
+    visiting.add(p.id);
+    for (const cell of p.cells) {
+      if (cell.tile && !TT.get(cell.tile)) throw new Error('Unknown tile ' + cell.tile);
+      if (cell.r === 7 && (cell.down || cell.tile === 'split')) {
+        throw new Error('No row below this branch');
+      }
+      if (cell.up) {
+        if (cell.r === 0) throw new Error('No row above this join');
+        const above = cellAt(p, cell.r - 1, cell.c);
+        if (above?.down || above?.tile === 'split') throw new Error('Branch cycle in column ' + cell.c);
+      }
+      if (cell.tile !== 'program' || cell.bypass || cell.mute) continue;
+      const ref = String(cell.params?.ref || '').trim();
+      if (!ref) continue;
+      if (visiting.has(ref)) throw new Error('Program cycle at ' + ref);
+      if (!library[ref]) throw new Error('Unknown program ' + ref);
+      visit(library[ref]);
+    }
+    visiting.delete(p.id);
+    done.add(p.id);
+  }
+  visit(prog);
+}
+
 /** Evaluate a transformation grid program deterministically on input notes.
  * @param {any} rawProgram @param {any[]} inputNotes @param {any} [rawCtx]
  * @returns {{ notes: any[], rows: Record<number, any[]>, trace: any[][][], check: any, program: TProgram, empty?: boolean, keyInfo?: { key: number, scale: string, inferred: boolean } }} */
 function run(rawProgram, inputNotes, rawCtx = {}) {
   const prog = normalize(rawProgram);
-  const srcNotes = Array.isArray(inputNotes) ? inputNotes : [];
+  const library = buildLibraryMap(rawCtx.library);
+  validate(prog, library);
+  const srcNotes = Array.isArray(inputNotes) ? TT.sortNotes(inputNotes) : [];
   /** @type {any[][][]} */
   const trace = Array.from({ length: prog.rows }, () => Array.from({ length: prog.cols }, () => []));
   if (!srcNotes.length) {
@@ -196,7 +239,9 @@ function run(rawProgram, inputNotes, rawCtx = {}) {
     };
   }
 
-  const keyInfo = rawCtx.drums
+  const infer = prog.cells.some(c => !c.bypass && !c.mute &&
+    (c.tile === 'answer' || c.tile === 'counterpoint'));
+  const keyInfo = rawCtx.drums || !infer
     ? { key: Number(rawCtx.key || 0), scale: String(rawCtx.scale || 'MAJOR'), inferred: false }
     : TT.inferSubjectKey(srcNotes, Number(rawCtx.key || 0), String(rawCtx.scale || 'MAJOR'));
 
@@ -213,7 +258,8 @@ function run(rawProgram, inputNotes, rawCtx = {}) {
     csTemplate: null,
     against: [],
     secondary: [],
-    library: buildLibraryMap(rawCtx.library),
+    library,
+    chordAt: rawCtx.chordAt,
     depth: Number(rawCtx.depth || 0),
     runProgram: (/** @type {any} */ sub, /** @type {any[]} */ ns, /** @type {any} */ c) => run(sub, ns, c),
   };
@@ -286,6 +332,7 @@ function run(rawProgram, inputNotes, rawCtx = {}) {
           downBuf[r + 1] = mergeStreams(downBuf[r + 1], out[r]);
         }
       }
+      if ((out[r]?.length || 0) > 16384) throw new Error('Transform is too large');
       trace[r][c] = TT.cloneNotes(out[r] || []);
     }
 
@@ -337,25 +384,25 @@ const PRESETS = [
     seed: 1,
     live: true,
     cells: [
-      // Row 0: Soprano (voice 1) - Subject bars 1-2, Countersubject bars 3-4, Free counterpoint with rests bars 5-8, Cadence bars 9-10
+      // Soprano starts the subject and carries the first countersubject.
       { r: 0, c: 0, tile: 'voice', params: { voice: 1, range: 'soprano' }, down: true },
       { r: 0, c: 3, tile: 'counterpoint', params: { style: 'countersubject', voice: 1, range: 'soprano' } },
       { r: 0, c: 4, tile: 'counterpoint', params: { style: 'free', voice: 1, range: 'soprano' } },
       { r: 0, c: 5, tile: 'codetta', params: { target: 'cadence' } },
-      // Row 1: Alto (voice 2) - enters bar 3 with tonal answer, same Countersubject bars 5-6, Free counterpoint bars 7-8, Cadence
-      { r: 1, c: 0, tile: 'shift', params: { bars: 2 }, down: true },
+      // Alto answers after one subject, then accompanies the tenor.
+      { r: 1, c: 0, tile: 'shift', params: { subject: 1 }, down: true },
       { r: 1, c: 1, tile: 'answer', params: { mode: 'tonal', interval: 'fourth' } },
       { r: 1, c: 2, tile: 'voice', params: { voice: 2, range: 'alto' } },
       { r: 1, c: 3, tile: 'counterpoint', params: { style: 'countersubject', voice: 2, range: 'alto' } },
       { r: 1, c: 4, tile: 'counterpoint', params: { style: 'free', voice: 2, range: 'alto' } },
       { r: 1, c: 5, tile: 'codetta', params: { target: 'cadence' } },
-      // Row 2: Tenor (voice 3) - enters bar 5 with subject in tonic, same Countersubject bars 7-8, Cadence
-      { r: 2, c: 0, tile: 'shift', params: { bars: 2 }, down: true },
+      // Tenor brings the subject back in the home key.
+      { r: 2, c: 0, tile: 'shift', params: { subject: 1 }, down: true },
       { r: 2, c: 1, tile: 'voice', params: { voice: 3, range: 'tenor' } },
       { r: 2, c: 3, tile: 'counterpoint', params: { style: 'countersubject', voice: 3, range: 'tenor' } },
       { r: 2, c: 5, tile: 'codetta', params: { target: 'cadence' } },
-      // Row 3: Bass (voice 4) - enters bar 7 with tonal answer in bass range, Cadence
-      { r: 3, c: 0, tile: 'shift', params: { bars: 2 } },
+      // Bass answers the tenor.
+      { r: 3, c: 0, tile: 'shift', params: { subject: 1 } },
       { r: 3, c: 1, tile: 'answer', params: { mode: 'tonal', interval: 'fourth' } },
       { r: 3, c: 2, tile: 'voice', params: { voice: 4, range: 'bass' } },
       { r: 3, c: 5, tile: 'codetta', params: { target: 'cadence' } },
@@ -372,7 +419,7 @@ const PRESETS = [
     cells: [
       { r: 0, c: 0, tile: 'voice', params: { voice: 1, range: 'soprano' }, down: true },
       { r: 1, c: 0, tile: 'shift', params: { bars: 1 } },
-      { r: 1, c: 1, tile: 'transpose', params: { mode: 'step', amount: -4 } },
+      { r: 1, c: 1, tile: 'transpose', params: { mode: 'semitone', amount: -7 } },
       { r: 1, c: 2, tile: 'voice', params: { voice: 2, range: 'free' } },
     ],
   }),
@@ -468,7 +515,7 @@ const PRESETS = [
 
 function buildLibraryMap(/** @type {any} */ extra) {
   /** @type {Record<string, TProgram>} */
-  const map = {};
+  const map = Object.create(null);
   for (const p of PRESETS) map[p.id] = p;
   if (Array.isArray(extra)) {
     for (const p of extra) if (p && p.id) map[p.id] = normalize(p);
@@ -515,8 +562,8 @@ function toSpl(raw) {
   const prog = normalize(raw);
   const byPos = new Map(prog.cells.map(c => [c.r + ':' + c.c, c]));
   const lines = [];
-  lines.push('# @title ' + prog.name);
-  if (prog.about) lines.push('# @about ' + prog.about);
+  lines.push('# @title ' + prog.name.replace(/[\r\n]+/g, ' '));
+  if (prog.about) lines.push('# @about ' + prog.about.replace(/[\r\n]+/g, ' '));
   lines.push('use "transforms"');
   lines.push('');
   const meta = /** @type {Record<string, any>} */ ({ id: prog.id, rows: prog.rows, cols: prog.cols, seed: prog.seed });
@@ -540,7 +587,7 @@ function toSpl(raw) {
         const hasFlags = Object.keys(flags).length > 0;
         const params = cell.params && Object.keys(cell.params).length ? cell.params : null;
         if (!cell.tile) {
-          rowExprs.push(hasFlags ? 'wire(' + splVal(flags) + ')' : 'none');
+          rowExprs.push('wire(' + splVal(flags) + ')');
         } else if (params && hasFlags) {
           rowExprs.push('tile(' + JSON.stringify(cell.tile) + ', ' + splVal(params) + ', ' + splVal(flags) + ')');
         } else if (params) {
@@ -725,6 +772,9 @@ const api = {
   toggleBranch,
   toggleJoin,
   run,
+  validate(/** @type {TProgram} */ prog, /** @type {any} */ library) {
+    validate(normalize(prog), buildLibraryMap(library));
+  },
   toSpl,
   fromSpl,
   checkVoices: TT.checkVoices,
