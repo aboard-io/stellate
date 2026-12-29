@@ -12,7 +12,16 @@ const PLAYED = [...new Set(['piano', 'clavinet', 'trumpet', 'flugelhorn', 'corne
 /** a track is put at the thing its name, its sound or its kit is most like */
 const LIKE = /** @type {[RegExp, string][]} */ ([[/TROMB|BRASS/, 'trombone'], [/BAGPIPE/, 'bagpipe-trumpet'], [/TRUMP/, 'trumpet'], [/FLUGEL/, 'flugelhorn'], [/CORNET/, 'cornett'], [/TUBA/, 'tuba'], [/HORN/, 'horn'], [/SAX/, 'saxophone'], [/CLARI|OBOE|FLUTE|REED|WOODW/, 'clarinet'], [/CLAV|HARPSI/, 'clavinet'], [/VIBR|VIBES/, 'vibraphone'], [/MARIM|XYLO|KALIM|MALLET/, 'marimba'],
   [/CELLO|VIOL|BASS|STRING|BOW/, 'cello'], [/GUIT|LUTE|BANJO|UKU/, 'guitar'], [/HARP/, 'harp'], [/GONG|TAM/, 'gong'], [/CHIME|BELL/, 'chimes'], [/SNARE|DRUM|KIT|BEAT/, 'snare']]);
-const likeOf = (/** @type {any} */ tr) => { if (!tr) return 'piano'; if (tr.mode === 3) return 'snare'; for (const w of [tr.name, tr.patch?.name]) { const x = LIKE.find(q => q[0].test(String(w || '').toUpperCase())); if (x) return x[1]; } return 'piano'; };
+// Check all sounding layers before using a GM name. Edited tracks can retain the old name.
+const programs = new Map(T.THINGS.filter((/** @type {any} */ k) => k.gm).map((/** @type {any} */ k) => [k.gm[0], k]));
+const programBody = (/** @type {any} */ tr) => {
+  if (tr.mode === 3 || tr.host || !tr.patch) return;
+  const k = programs.get(window.S88GmTable?.programOf(tr.patch));
+  if (!k) return;
+  const layers = (tr.patch.ops || []).filter((/** @type {any} */ o) => o && o.type !== 'OFF' && o.level > 0);
+  if (layers.map((/** @type {any} */ o) => o.type + ':' + o.wave).join('+') === k.gm[1]) return k.id;
+};
+const likeOf = (/** @type {any} */ tr) => { if (!tr) return 'piano'; if (tr.mode === 3) return 'snare'; const body = patchBody(tr); if (body) return body; for (const w of [tr.name, tr.patch?.name]) { const x = LIKE.find(q => q[0].test(String(w || '').toUpperCase())); if (x) return x[1]; } return 'piano'; };
 
 const room = (/** @type {any} */ s) => s.tracks.findIndex((/** @type {any} */ x) => x.host?.id === T.ID);
 const read = (/** @type {any} */ s) => { const t = room(s); return t < 0 ? null : T.state(s.tracks[t].host.state, T.loop(s)); };
@@ -91,7 +100,9 @@ const FAMILIES = /** @type {[string, RegExp][]} */ ([ // from the back to the fr
 const KIN = /** @type {Record<string, string>} */ ({ PIANO: 'keys', BRASS: 'brass', WIND: 'winds', GUITAR: 'guitars', VOICE: 'voices', DRUM: 'drums', HAND: 'drums' }), GAP = 45, DEEPER = 60;
 /** the one modelled sound a track plays, as KIND:WAVE, or '' @param {any} tr */
 const modelOf = tr => { const on = (tr.patch?.ops || []).filter((/** @type {any} */ o) => o && o.type !== 'OFF' && o.level > 0); return tr.mode !== 3 && !tr.host && on.length === 1 ? on[0].type + ':' + (on[0].wave | 0) : ''; };
-const bodyOf = (/** @type {any} */ s, /** @type {number} */ t) => rackAt(s, t) ? SYNTH : BODY[modelOf(s.tracks[t])] || SPEAKER;
+// The suggested seat and stand.all use the same match, including hand-built bodies.
+const patchBody = (/** @type {any} */ tr) => programBody(tr) || BODY[modelOf(tr)];
+const bodyOf = (/** @type {any} */ s, /** @type {number} */ t) => rackAt(s, t) ? SYNTH : patchBody(s.tracks[t]) || SPEAKER;
 const familyOf = (/** @type {any} */ s, /** @type {number} */ t) => {
   const tr = s.tracks[t], named = String(tr.name || '').toUpperCase(), said = String(tr.patch?.name || '').toUpperCase(), kin = KIN[modelOf(tr).split(':')[0]];
   if (rackAt(s, t)) return tr.mode === 3 ? 'drums' : 'machines'; if (tr.mode === 3) return 'drums';

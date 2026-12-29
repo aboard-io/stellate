@@ -56,19 +56,19 @@ export function manual(shop, parts, fit, play, groupSize=6, extra=0) {
       const i = voices.length, note = low+i, degree = degreeAt(note);
       const sharp = !Number.isInteger(degree);
       const x = rail.x+(degree-center)*rail.spacing;
-      const pivot = [x,rail.y,rail.z];
+      const pivot = [x,rail.y,rail.z-(sharp ? rail.setback || 0 : 0)];
       keyCap(shop,key,pivot,i,sharp,[]);
       // Pale blue naturals keep the raised dark blue accidentals legible.
       if (!sharp) shop.draw.at(-1).colour = [.55,.73,.96];
       // The raised sharps have a narrow heel behind the naturals.
-      if (sharp) shop.block(key.sharp,[x,rail.y+.002,rail.z-.003],
-        [key.width*.47,.021,.007],{channel:i,pivot:point(pivot),roll:.06});
+      if (sharp) shop.block(key.sharp,[x,rail.y+.002,pivot[2]-.003],
+        [key.width*.47,rail.setback ? .016 : .021,.007],{channel:i,pivot:point(pivot),roll:.06});
       const { part, at, ratio, controls } = play({i,key,pivot,sharp,count,stock:fit.data[i]});
       outlets.push(at);
       voices.push({note,part,channel:i,ratio,controls});
     }
     const step = rail.spacing*7/12, w = step*group.length;
-    shop.block(rail.of,[rail.x+(first-count/2)*step+w/2,rail.y-rail.height/2-.006,rail.z],
+    shop.block(rail.of,[rail.x+(first-count/2)*step+w/2,rail.y-rail.height/2-.006,rail.z-(rail.setback ? rail.width/2 : 0)],
       [w,rail.height,rail.width]);
     join(shop,rail.of);
   });

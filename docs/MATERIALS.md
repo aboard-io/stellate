@@ -83,6 +83,7 @@ out through the whole part, so a cut end shows the ends of the rings. `how` says
 | shellac | 1150? | 4? | 4? | 0.05? | 150? | 0.6? | cracks | estimated |
 | card | 750? | 4? | 2? | 0.03? | 5? | 0.1? | tears | ashby, estimated |
 | tissue | 500? | 2? | 1? | 0.04? | 2? | 0.05? | tears | estimated |
+| firedClay | 2100? | 30? | 30? | 0.006? | 950? | 1? | cracks | estimated |
 
 **The sources.** `?` in the table marks a number whose source was not opened while the table was made.
 

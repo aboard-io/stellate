@@ -194,6 +194,7 @@ export function taperedNeck(shop, { of, dx, xNut, xBody, yTop, wNut, wBody, thic
 
 // Draw a tapered fingerboard with equal-temperament frets and subtle inlay dots.
 export function fingerboard(shop, { of, dx, xNut, xEnd, yBottom, thick = 0.006, wNut, wEnd, scale, fretCount = 19, inlays = [3, 5, 7, 9, 12, 15, 17], fretOf = 'nickelSilver', inlayOf = 'ivorySubstitute' }) {
+  if (shop.bareFingerboard) fretCount = 0;
   const segs = 10;
   const len = xEnd - xNut;
   const yMid = yBottom + thick / 2;
@@ -351,6 +352,18 @@ export function drawCourse(shop, { of, diameter, points, channel, count = 1, spa
 export function bluePickPlayer(shop, pick, { channel, x, yStrings, zSpan = 0.055, style = 'pick', mountOf = 'brass' }) {
   // Pivot arm positioned just behind the bass string (-z), sweeping across the strings (+z) when played.
   const pivotZ = -(zSpan * 0.65 + 0.025);
+  if (shop.fingerTravel && style === 'finger') {
+    const height = yStrings + .034, r = pick.width * .32;
+    const end = zSpan / 2;
+    shop.shaft(mountOf,[x,yStrings-.012,pivotZ],.004,.044);
+    shop.block(mountOf,[x,height,(end+pivotZ)/2],[.005,.004,end-pivotZ]);
+    // The leather extends by the downward stroke, keeping its top on the rail.
+    const length = pick.height - .002;
+    shop.shaft(pick.of,[x,height-pick.height,0],r,length,'y',
+      {vector:channel+1,channel:channel+2,scale:[0,-1/cm(length),0]});
+    shop.bounds(pick.of,[[x-.005,yStrings-.012,pivotZ],[x+.005,height,end]],r);
+    return;
+  }
   const armLen = Math.abs(pivotZ) + zSpan * 0.15;
   const pivotY = yStrings + 0.032;
   const pivot = [x, pivotY, pivotZ];

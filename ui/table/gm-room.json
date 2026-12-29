@@ -5,10 +5,10 @@
   "tonewheel-organ","tonewheel-organ","tonewheel-organ","pipe-organ","harmonium","accordion","harmonica","bandoneon",
   "nylon-guitar","steel-guitar","electric-guitar","electric-guitar","electric-guitar","overdriven-guitar","overdriven-guitar","electric-guitar",
   "upright-bass","finger-bass","finger-bass","fretless-bass","finger-bass","finger-bass","synth","synth",
-  "violin","viola","bowed-cello","double-bass","violin","violin","pedal-harp","kettle",
+  "violin","viola","cello","double-bass","violin","violin","pedal-harp","kettle",
   "violin","violin","synth","synth","choristers","choristers","synth","orchestra-box",
-  "trumpet","tenor-trombone","tuba","muted-trumpet","horn","trumpet","synth","synth",
-  "soprano-sax","alto-sax","tenor-sax","baritone-sax","oboe","english-horn","bassoon","clarinet",
+  "trumpet","trombone","tuba","muted-trumpet","horn","trumpet","synth","synth",
+  "soprano-sax","saxophone","tenor-sax","baritone-sax","oboe","english-horn","bassoon","clarinet",
   "piccolo","flute","recorder","pan-pipes","blown-bottle","shakuhachi","whistle","ocarina",
   "synth","synth","synth","synth","synth","synth","synth","synth",
   "synth","synth","synth","synth","synth","synth","synth","synth",
@@ -16,5 +16,5 @@
   "sitar","banjo","shamisen","koto","kalimba","bagpipe","fiddle","shehnai",
   "crotales","agogo","steel-pan","woodblock","taiko","melodic-tom","synth","crash",
   "fret-hand","breath-mouth","conch","bird","telephone","helicopter","applause-hands","blast-barrel"],
- "toBuild": ["electric-grand","harmonica","bandoneon","fretless-bass","orchestra-box","muted-trumpet","blown-bottle","whistle","ocarina","shamisen","bagpipe","shehnai","fret-hand","breath-mouth","conch","bird","telephone","helicopter","applause-hands","blast-barrel"]
+ "toBuild": ["fret-hand","breath-mouth","conch","bird","telephone","helicopter","applause-hands","blast-barrel"]
 }

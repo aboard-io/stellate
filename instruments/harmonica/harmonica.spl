@@ -1,0 +1,7 @@
+fit keyboard harmonica low=60
+frame comb of=maple width=.101 depth=.026 height=.007 wall=.0017
+bank plate plates after comb count=2 of=brass width=.101 length=.026 wall=.00092
+bank plate covers after plates count=2 of=nickelSilver width=.101 length=.020 wall=.00035
+bank reed tongues after comb count=20 of=brass length=.018 endLength=.007 scale=geometric width=.0022 wall=.00018
+mouthpiece shuttle after comb of=rubber length=.019
+frame rack after comb of=springSteel width=.166 height=.125 depth=.20 wall=.0017
