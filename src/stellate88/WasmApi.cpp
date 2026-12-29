@@ -38,7 +38,10 @@ std::vector<int32_t> moutData; // (MIDI out, section 60: s88_midi_out)
 std::vector<float> stems;      // (an export's: s88_stems)
 } // namespace
 
-// Make the engine at the audio's rate, for blocks of up to block frames
+/// Prepare one engine for this WebAssembly instance. Call before rendering.
+/// @param sampleRate Audio frames per second, usually the AudioContext rate.
+/// @param block Maximum frames per render call. A nonpositive value selects 128.
+/// Reacquire buffer pointers after initialization.
 S88_API void s88_init(double sampleRate, int block) {
     maxBlock = block > 0 ? block : 128;
     s88::heap::begin();
@@ -89,7 +92,10 @@ S88_API int s88_load_card(const char* name, const char* json, const uint8_t* byt
     return studio->loadCard(nm, json != nullptr ? json : "{}", bytes, size_t(size));
 }
 
-// A command: its name and its arguments as a JSON array. The result is JSON text (valid until the next call).
+/// Send a command to the studio on the worklet thread.
+/// @param cmd Command name, for example `setSong`.
+/// @param argsJson JSON array of arguments. Invalid input behaves like `[]`.
+/// @return Borrowed JSON text. Copy it before the next call. An unknown command returns `null`.
 S88_API const char* s88_call(const char* cmd, const char* argsJson) {
     if (!studio) { result = "null"; return result.c_str(); }
     bool ok = false;
@@ -157,7 +163,9 @@ S88_API void s88_midi(int offset, int status, int d1, int d2) {
 
 // 1: what comes now is played as it is made (Engine::live)
 S88_API void s88_live(int is) { if (studio) studio->engine().live(is != 0); }
-// Render n frames (n <= block) into the output buffers
+/// Render pending MIDI events into `s88_out_left()` and `s88_out_right()`.
+/// @param n Frames to render, capped at the block size from `s88_init`.
+/// A nonpositive count leaves the pending events in the queue.
 S88_API void s88_process(int n) {
     if (!studio || n <= 0) return;
     n = n > maxBlock ? maxBlock : n;

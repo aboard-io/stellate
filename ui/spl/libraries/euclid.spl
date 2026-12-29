@@ -1,8 +1,16 @@
-# EUCLID: hits spread as evenly as a bar of steps allows (the walk that draws a line, the rhythms of the world's drums: 3 in 8
-# the tresillo, 5 in 8 the cinquillo, 7 in 12 the West African bell), turned ROT steps. The same as the EUCLID mangle
-# and the demo song EUCLID. A library: functions only (use "euclid").
+# Space hits as evenly as possible across a repeating pattern. Try three hits
+# in eight steps, then change the rotation and watch the first hit move.
+#
+# ```spl
+# use "euclid"
+# say picture(8, 3, 0)
+# say onsets(8, 3, 1)
+# ```
+#
+# The first line prints `X..X..X.`. The second lists steps 2, 5 and 7.
 
-# a list of STEPS true or false, N of them true, turned ROT steps to the left
+# Return one Boolean per step. Choose a positive step count and between zero
+# and `steps` hits. A positive `rot` shifts the pattern to the left.
 def euclid(steps, n, rot)
   let out = []
   for i in 0..steps
@@ -12,7 +20,7 @@ def euclid(steps, n, rot)
   return out
 end
 
-# the steps a rhythm hits on: euclid's trues as step numbers
+# Return the indices of the hits. The first step is zero.
 def onsets(steps, n, rot)
   let out = []
   for h in euclid(steps, n, rot) as i
@@ -23,7 +31,7 @@ def onsets(steps, n, rot)
   return out
 end
 
-# the rhythm as letters: X a hit, . a rest ("X..X..X." for 3 in 8)
+# Show the rhythm as text. Each `X` marks a hit and each `.` marks a rest.
 def picture(steps, n, rot)
   let s = ""
   for h in euclid(steps, n, rot)

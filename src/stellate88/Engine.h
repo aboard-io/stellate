@@ -327,12 +327,17 @@ struct PadMore {
     int conv = -1;               // the converter model they run (-1: not set yet)
 };
 
+/// Render songs and live input. Prepare the engine before starting the audio thread.
+/// Send edits through `command` and replace songs with `setSnapshot`. Call
+/// `collectGarbage` on the message thread to release retired snapshots.
 class Engine {
 public:
     Engine();
     ~Engine();
 
-    // message thread (or before audio starts)
+    /// Allocate buffers on the message thread before rendering.
+    /// @param sampleRate Frames per second.
+    /// @param maxBlock Largest frame count the host will send to `process`.
     void prepare(double sampleRate, int maxBlock);
     void setSnapshot(std::unique_ptr<Snapshot> s);
     // a TRANSITION of so many sixteenths is about to be asked for. True: the song is to be handed over again first, for its ring
@@ -483,7 +488,13 @@ public:
     int reg(int t, int note) const; // the half step nearest to what a key sounds at: which recording, string or fret it is. The key itself where an octave is twelve
     const float* keyTable(int t) const; // the 128 pitches of track t's keys when it is not in equal temperament at A 440, or null
     double keyPitch(int t, double n) const; // a key's pitch on track t, as a fractional note: its tuning, the DAW's, or n
-    // outs: main L/R; trackOuts: 2 * numTracks channels (L/R per track) or nullptr
+    /// Write one block to the main stereo pair without locking or allocating.
+    /// @param mainL Left output with room for `n` samples.
+    /// @param mainR Right output with room for `n` samples.
+    /// @param trackOuts Optional left and right buffers per track, in track order.
+    /// @param n Frames in this block, at most `maxBlock`.
+    /// @param midi Events for this block, with frame offsets relative to its start.
+    /// @param numMidi Number of events in `midi`.
     void process(float* mainL, float* mainR, float* const* trackOuts, int n, const MidiEvent* midi = nullptr, int numMidi = 0);
 
     // direct calls for the audio thread or a headless test (not thread safe against process())
