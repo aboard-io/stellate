@@ -1,11 +1,13 @@
 // Reads SubRip (.srt) and WebVTT (.vtt) subtitle files: duration, speakers, and timed cues. MIT
 import { clean, clip, compactTable, count, formatDuration } from '../shared/util.mjs';
 
+/** @import { Fact, Match, Part, Read } from '../shared/util.mjs' */
+
 /** Parse a subtitle timestamp (HH:MM:SS.mmm or MM:SS.mmm) into seconds.
  * @param {string} ts
  * @returns {number | null} */
 function parseTimestamp(ts) {
-  const m = /^(?:(\d+):)?(\d{2}):(\d{2})(?:[.,](\d{1,3}))?$/.exec(ts.trim());
+  const m = /** @type {Match<2 | 3> | null} */ (/^(?:(\d+):)?(\d{2}):(\d{2})(?:[.,](\d{1,3}))?$/.exec(ts.trim()));
   if (!m) return null;
   const h = m[1] ? Number(m[1]) : 0;
   const min = Number(m[2]);
@@ -26,13 +28,13 @@ function shortTs(ts) {
  * @returns {{ speaker: string, text: string }} */
 function cleanCueText(raw) {
   let speaker = '';
-  const v = /<v(?:\.[^>\s]+)?\s+([^>]+)>/i.exec(raw);
+  const v = /** @type {Match<1> | null} */ (/<v(?:\.[^>\s]+)?\s+([^>]+)>/i.exec(raw));
   if (v) speaker = clean(v[1]);
   const text = clean(raw.replace(/<[^>]*>/g, ' '));
   return { speaker, text };
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const src = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
   const lines = src.split(/\r?\n/);
@@ -49,15 +51,15 @@ export function read({ text, name }) {
   let words = 0;
 
   let i = 0;
-  while (i < lines.length) {
-    const line = lines[i].trim();
+  for (let raw = lines[i]; raw !== undefined; raw = lines[i]) {
+    const line = raw.trim();
     if (isVtt && /^(?:NOTE|STYLE|REGION)\b/.test(line)) {
-      while (i < lines.length && lines[i].trim()) i += 1;
+      while (lines[i]?.trim()) i += 1;
       i += 1;
       continue;
     }
     const tsPat = '((?:\\d+:)?\\d{2}:\\d{2}[.,]\\d{1,3})';
-    const timeMatch = new RegExp(`^${tsPat}\\s*-->\\s*${tsPat}`).exec(line);
+    const timeMatch = /** @type {Match<1 | 2> | null} */ (new RegExp(`^${tsPat}\\s*-->\\s*${tsPat}`).exec(line));
     if (!timeMatch) {
       i += 1;
       continue;
@@ -72,8 +74,8 @@ export function read({ text, name }) {
     i += 1;
     /** @type {string[]} */
     const bodyLines = [];
-    while (i < lines.length && lines[i].trim()) {
-      bodyLines.push(lines[i].trim());
+    for (let said = lines[i]?.trim(); said; said = lines[i]?.trim()) {
+      bodyLines.push(said);
       i += 1;
     }
     const cleaned = cleanCueText(bodyLines.join(' '));
@@ -84,7 +86,7 @@ export function read({ text, name }) {
 
   if (!cues.length) return null;
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [
     ['Format', isVtt ? 'WebVTT' : 'SubRip'],
     ['Cues', count(cues.length, 'cue')]
@@ -94,7 +96,7 @@ export function read({ text, name }) {
   if (words > 0) facts.push(['Words', count(words, 'word')]);
 
   const tbl = compactTable(['Start', 'End', 'Speaker', 'Text'], cues);
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = tbl ? [{ name: 'Cues', table: tbl }] : [];
 
   return { name: vttTitle || name, facts, parts };

@@ -2,12 +2,17 @@
 // COLORS AS NUMBERS: how light one is, how far two are apart, for whom, and the nearest one that can be read. No page in it.
 // MIT
 
-const hex = (/** @type {string} */ c) => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+/** red, green and blue, or what is made of them @typedef {[number, number, number]} Three */
+/** @param {string} c @returns {Three} */
+const hex = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
 const text = (/** @type {number[]} */ a) =>
   '#' + a.map(n => Math.round(Math.min(255, Math.max(0, n))).toString(16).padStart(2, '0')).join('');
 const bright = (/** @type {number} */ n) => n <= 0.04045 ? n / 12.92 : ((n + 0.055) / 1.055) ** 2.4;
 const coded = (/** @type {number} */ n) => n <= 0.0031308 ? n * 12.92 : 1.055 * n ** (1 / 2.4) - 0.055;
-const isColor = (/** @type {unknown} */ c) => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
+/** @param {string} c @returns {Three} */
+const brights = c => { const [r, g, b] = hex(c); return [bright(r / 255), bright(g / 255), bright(b / 255)]; };
+/** @param {unknown} c @returns {c is `#${string}`} */
+const isColor = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
 
 /** An answer that is always the same is worked out once. The oldest are let go @template T
  * @param {Map<string, T>} kept @param {string} key @param {() => T} make @returns {T} */
@@ -22,7 +27,7 @@ function once(kept, key, make) {
 /** @type {Map<string, number>} */ const lights = new Map();
 /** how much light a color gives, 0 to 1 @param {string} c */
 const lum = c => once(lights, c, () => {
-  const [r, g, b] = hex(c).map(n => bright(n / 255));
+  const [r, g, b] = brights(c);
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 });
 /** how well one is seen on the other, 1 to 21 @param {string} a @param {string} b */
@@ -36,15 +41,15 @@ function ratio(a, b) {
 function mix(a, b, k) {
   const q = Math.round(k * 64);
   return once(mixes, a + b + q, () => {
-    const x = hex(a), y = hex(b);
-    return text(x.map((n, i) => n * (1 - q / 64) + y[i] * q / 64));
+    const [r, g, u] = hex(a), y = hex(b), of = (/** @type {number} */ n, /** @type {number} */ m) => n * (1 - q / 64) + m * q / 64;
+    return text([of(r, y[0]), of(g, y[1]), of(u, y[2])]);
   });
 }
 
 // ---- OKLab: equal steps in it look equal
-/** @param {string} c @returns {[number, number, number]} lightness, and two of color */
+/** @param {string} c @returns {Three} lightness, and two of color */
 function lab(c) {
-  const [r, g, b] = hex(c).map(n => bright(n / 255));
+  const [r, g, b] = brights(c);
   const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
   const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
   const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
@@ -52,7 +57,7 @@ function lab(c) {
     1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
     0.0259040371 * l + 0.7827717662 * m - 0.8086757660 * s];
 }
-/** its light parts, which may be out of what a screen can show @param {[number, number, number]} c */
+/** its light parts, which may be out of what a screen can show @param {Three} c */
 function screen([L, a, b]) {
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
@@ -93,16 +98,19 @@ function apart(a, b) {
 }
 
 /** What is seen without one of the three sorts of cones (Machado, Oliveira and Fernandes, 2009)
- * @type {Record<string, number[]>} */
+ * @typedef {readonly [number, number, number, number, number, number, number, number, number]} Cones
+ * @typedef {'no red cones' | 'no green cones' | 'no blue cones'} Blind */
+/** @type {Readonly<Record<Blind, Cones>>} */
 const BLIND = {
   'no red cones': [0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998],
   'no green cones': [0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.01182, 0.04294, 0.968881],
   'no blue cones': [1.255528, -0.076749, -0.178779, -0.078411, 0.930809, 0.147602, 0.004733, 0.691367, 0.3039],
 };
-/** @param {string} c @param {string} how a name in BLIND */
+/** @param {string} c @param {Blind} how */
 function seenBy(c, how) {
-  const m = BLIND[how], v = hex(c).map(n => bright(n / 255));
-  return text([0, 1, 2].map(i => 255 * coded(Math.max(0, m[3 * i] * v[0] + m[3 * i + 1] * v[1] + m[3 * i + 2] * v[2]))));
+  const m = BLIND[how], [r, g, b] = brights(c);
+  const of = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ z) => 255 * coded(Math.max(0, x * r + y * g + z * b));
+  return text([of(m[0], m[1], m[2]), of(m[3], m[4], m[5]), of(m[6], m[7], m[8])]);
 }
 
 export { BLIND, apart, atLight, hex, isColor, lab, lum, mix, ratio, readable, seenBy, text };

@@ -46,8 +46,9 @@ function lines(text, wide, most, rows) {
     const l = letters(line);
     let n = 0, joint = 0, at = '';
     while (n < l.length && wide((at + l[n]).trimEnd()) <= most) {
-      at += l[n++];
-      if (l[n - 1] === ' ' || l[n - 1] === '-' || HAN.test(l[n - 1]) || n < l.length && HAN.test(l[n])) joint = at.length;
+      const c = /** @type {string} */ (l[n++]), next = l[n];
+      at += c;
+      if (c === ' ' || c === '-' || HAN.test(c) || next !== undefined && HAN.test(next)) joint = at.length;
     }
     if (!n) break;
     const end = joint || at.length;
@@ -98,12 +99,15 @@ function levels(l, base) {
   /** @type {Way} */ const own = base ? 'R' : 'L';
   let strong = /** @type {Way} */ (own);
   for (let i = 0; i < n; ++i) {
-    if (w[i] === 'L' || w[i] === 'R' || w[i] === 'AL') strong = w[i];
-    else if (w[i] === 'EN' && strong === 'AL') w[i] = 'AN';
+    const q = w[i];
+    if (q === 'L' || q === 'R' || q === 'AL') strong = q;
+    else if (q === 'EN' && strong === 'AL') w[i] = 'AN';
   }
   for (let i = 0; i < n; ++i) if (w[i] === 'AL') w[i] = 'R';
-  for (let i = 1; i < n - 1; ++i) if (w[i - 1] === w[i + 1]
-    && (w[i] === 'CS' && (w[i - 1] === 'EN' || w[i - 1] === 'AN') || w[i] === 'ES' && w[i - 1] === 'EN')) w[i] = w[i - 1];
+  for (let i = 1; i < n - 1; ++i) {
+    const q = w[i - 1];
+    if (q === w[i + 1] && (w[i] === 'CS' && (q === 'EN' || q === 'AN') || w[i] === 'ES' && q === 'EN')) w[i] = q;
+  }
   for (let i = 0; i < n; ++i) if (w[i] === 'ET') {
     let to = i;
     while (to < n && w[to] === 'ET') ++to;
@@ -113,9 +117,10 @@ function levels(l, base) {
   }
   strong = own;
   for (let i = 0; i < n; ++i) {
-    if (w[i] === 'ES' || w[i] === 'CS') w[i] = 'ON';
-    if (w[i] === 'L' || w[i] === 'R') strong = w[i];
-    else if (w[i] === 'EN' && strong === 'L') w[i] = 'L';
+    const q = w[i];
+    if (q === 'ES' || q === 'CS') w[i] = 'ON';
+    else if (q === 'L' || q === 'R') strong = q;
+    else if (q === 'EN' && strong === 'L') w[i] = 'L';
   }
   const side = (/** @type {number} */ i) => i < 0 || i >= n ? own : w[i] === 'L' ? 'L' : w[i] === 'ON' ? null : 'R';
   brackets(l, w, own, side);
@@ -127,11 +132,11 @@ function levels(l, base) {
     --i;
   }
   /** @type {number[]} */ const out = w.map(q => q === 'L' ? (base ? 2 : 0) : q === 'R' ? 1 : 2);
-  for (let i = n - 1; i >= 0 && /^\s/.test(l[i]); --i) out[i] = base;
+  for (let i = n - 1; i >= 0 && /^\s/.test(/** @type {string} */ (l[i])); --i) out[i] = base;
   return out;
 }
 /** two brackets go the way of what is between them
- * @param {string[]} l @param {Way[]} w @param {Way} own @param {(i: number) => string | null} side */
+ * @param {string[]} l @param {Way[]} w @param {Way} own @param {(i: number) => Way | null} side */
 function brackets(l, w, own, side) {
   /** @type {[string, number][]} */ const open = [];
   /** @type {[number, number][]} */ const pairs = [];
@@ -139,17 +144,17 @@ function brackets(l, w, own, side) {
     if (w[i] !== 'ON') return;
     const close = OPENS.get(c);
     if (close) { open.push([close, i]); return; }
-    const k = open.findLastIndex(q => q[0] === c);
-    if (k >= 0) { pairs.push([open[k][1], i]); open.length = k; }
+    const k = open.findLastIndex(q => q[0] === c), was = open[k];
+    if (was) { pairs.push([was[1], i]); open.length = k; }
   });
   for (const [a, b] of pairs.sort((p, q) => p[0] - q[0])) {
-    const inside = new Set();
+    /** @type {Set<Way | null>} */ const inside = new Set();
     for (let i = a + 1; i < b; ++i) inside.add(side(i));
     let way = inside.has(own) ? own : null;
     if (!way && inside.has(own === 'L' ? 'R' : 'L')) {
       let i = a - 1;
       while (i >= 0 && !side(i)) --i;
-      way = /** @type {Way} */ (side(i));
+      way = side(i);
     }
     if (way) w[a] = w[b] = way;
   }
@@ -164,16 +169,17 @@ function pieces(text) {
   const deep = both ? levels(l, base) : l.map(() => 0);
   /** @type {(Piece & { deep: number })[]} */ const out = [];
   l.forEach((c, i) => {
-    const joined = JOINED.test(c), was = out[out.length - 1];
-    if (joined && was?.joined && was.deep === deep[i]) was.text += c;
-    else out.push({ text: deep[i] % 2 && PAIRS.get(c) || c, joined, deep: deep[i] });
+    const joined = JOINED.test(c), was = out[out.length - 1], at = /** @type {number} */ (deep[i]);
+    if (joined && was?.joined && was.deep === at) was.text += c;
+    else out.push({ text: at % 2 && PAIRS.get(c) || c, joined, deep: at });
   });
   const parts = out.flatMap(p => p.joined && UNSPACED.test(p.text)
     ? Array.from(byWord.segment(p.text), s => ({ ...p, text: s.segment })) : [p]);
+  const depth = (/** @type {number} */ i) => parts[i]?.deep ?? 0;
   for (let d = Math.max(0, ...parts.map(p => p.deep)); d > 0; --d) {
-    for (let i = 0; i < parts.length; ++i) if (parts[i].deep >= d) {
+    for (let i = 0; i < parts.length; ++i) if (depth(i) >= d) {
       let to = i;
-      while (to < parts.length && parts[to].deep >= d) ++to;
+      while (depth(to) >= d) ++to;
       parts.splice(i, to - i, ...parts.slice(i, to).reverse());
       i = to;
     }

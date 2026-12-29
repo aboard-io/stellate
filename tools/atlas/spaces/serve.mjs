@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { buildIndex } from '../index.mjs';
 import { createAtlas } from '../server.mjs';
+/** @import { buildLinks } from '../links.mjs' */
 import { gather } from './gather.mjs';
 import { religions } from './religions.mjs';
 import { time } from './time.mjs';
@@ -25,11 +26,15 @@ const TYPES = /** @type {Record<string, string>} */ ({
   '.woff2': 'font/woff2', '.json': 'application/json',
 });
 
-/** @type {Record<string, { says: string, make: (o: Record<string, string>) => Promise<any> }>} */
+/** a space, with what its page may ask besides what every space can. page: the one a visitor is sent to
+ * @typedef {import('../index.mjs').Index & { links?: ReturnType<typeof import('./tree.mjs').indexTree>['links'], page?: string,
+ *   routes?: Record<string, (what: string, q: URLSearchParams) => unknown> }} Space */
+
+/** @type {Record<string, { says: string, make: (o: Record<string, string>) => Promise<Space> }>} */
 export const SPACES = {
   repo: { says: '--root <a clone>', make: async o => {
     const index = await buildIndex(need(o, 'root'));
-    return Object.assign(index, { about: { title: path.basename(path.resolve(o.root)) } });
+    return Object.assign(index, { about: { title: path.basename(path.resolve(need(o, 'root'))) } });
   } },
   religions: { says: '--zim <file.zim> --from <the folder of gather.mjs>',
     make: async o => religions({ from: await gathered(o), zim: openZim(need(o, 'zim')) }) },
@@ -40,7 +45,7 @@ export const SPACES = {
 /** the folder that a ZIM file was gathered to: it is read through the first time, which takes some minutes
  * @param {Record<string, string>} o */
 async function gathered(o) {
-  const dir = o.from || need(o, 'zim') + '.gathered';
+  const dir = o['from'] || need(o, 'zim') + '.gathered';
   if (!fs.existsSync(path.join(dir, 'about.json'))) {
     console.log('reading every article once, into ' + dir);
     console.log(await gather(need(o, 'zim'), dir));
@@ -50,14 +55,15 @@ async function gathered(o) {
 
 /** @param {Record<string, string>} o @param {string} k */
 function need(o, k) {
-  if (!o[k]) throw Error('it needs --' + k);
-  return o[k];
+  const v = o[k];
+  if (!v) throw Error('it needs --' + k);
+  return v;
 }
 
 /** A server of a page and a space. page: the page a visitor to / is sent to
- * @param {any} index @param {{ port?: number, data?: string, page?: string }} [o] */
+ * @param {Space} index @param {{ port?: number | undefined, data?: string | undefined, page?: string | undefined }} [o] */
 export async function serveSpace(index, o = {}) {
-  const own = createAtlas({ index, links: index.links, watch: false, watchWorktrees: false, memory: !o.data,
+  const own = createAtlas({ index, links: /** @type {ReturnType<typeof buildLinks> | undefined} */ (index.links), watch: false, watchWorktrees: false, memory: !o.data,
     persist: !!o.data, dataDir: o.data });
   const server = http.createServer((q, r) => {
     const { pathname, searchParams } = new URL(q.url || '/', 'http://x');
@@ -102,8 +108,8 @@ export async function serveSpace(index, o = {}) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const [, , name, ...rest] = process.argv, o = /** @type {Record<string, string>} */ ({});
-  for (let i = 0; i < rest.length; i += 2) o[rest[i].replace(/^--/, '')] = rest[i + 1];
+  const [, , name = '', ...rest] = process.argv, o = /** @type {Record<string, string>} */ ({});
+  for (let i = 0; i < rest.length; i += 2) o[(rest[i] ?? '').replace(/^--/, '')] = rest[i + 1] ?? '';
   const space = SPACES[name];
   if (!space) {
     console.log('which space? ' + Object.entries(SPACES).map(([k, s]) => `${k} ${s.says}`).join(', or '));
@@ -111,7 +117,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   }
   const index = await space.make(o),
     s = await serveSpace(index,
-    { port: o.port ? Number(o.port) : undefined, data: o.data, page: index.page });
+    { port: o['port'] ? Number(o['port']) : undefined, data: o['data'], page: index.page });
   console.log(`${name}: ${s.url} (${index.nodes.size.toLocaleString('en')} things, ${index.chunks.size.toLocaleString('en')} chunks, ${Math.round(index.buildMs)} ms)`);
   process.on('SIGINT', () => s.close().then(() => process.exit(0)));
 }

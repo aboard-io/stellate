@@ -51,7 +51,61 @@ const g = explore([cart]);                      // every state: { whole: true, s
 | `asItems` | the graph as items for a map |
 | `command-graph/page` | `look()`: what must be so on any page. Where the focus is, one dialog at a time, no wider than the window, everything named and large enough |
 
+A part can come from elsewhere and be joined to yours. [zoom-atlas](https://github.com/ftrain/zoom-atlas/blob/main/docs/ZUI-EARTH.md) has one for a map of the earth
+with time as a line to drag along (`earthPart`): its commands, keys and undo go into the same engine, log and proofs.
+
 `explore` proves the commands. It does not prove the page that draws them, and that is what `stroll` is for.
+
+## Several views, one document
+
+The list and the map each run commands and read the document. Neither calls the
+other. Put what must follow from a change in one pure rule. Look at what is
+there afterward. A replacement can keep the old pin. A copy needs its own.
+
+Here the shop sets aside one bag per order, however many cups there are.
+Use the cart above.
+
+```js
+const bags = { name: 'bags', state: { held: false }, commands: {
+  turn: { doc: 'Hold or release a bag', touch: 'inner',
+    does: c => ({ set: { held: !c.state.held }, back: [['turn']] }) }
+} };
+const shop = { parts: [cart, bags], derive(before, after) {
+  return before.cart !== after.cart && (after.cart.tea > 0) !== after.bags.held
+    ? [['bags:turn']] : [];
+} };
+const order = createEngine(shop);
+order.run('cart:put', { n: 2 });  // two cups, one bag
+order.run('undo');               // no cups, no bag
+replay(shop, order.log).slices;   // the same
+```
+
+`derive` gets the state before and after a command and all it ran. It runs
+once if the state changed. Return calls by full name. Give each edit a `back`.
+Give all that follows in one list: a proof asks the rule again about what it did itself, and a further change is a fault.
+One refusal stops the lot. `can` tries the same rule. Undo runs the `back` calls.
+Redo and replay run the rule again. Only the original request goes in the log.
+
+## Types
+
+`part()` gives back what it is given, and reads the types from it: `c.state` from `state`, and `a` from `input`, with its defaults filled in.
+Nothing is declared twice. `createEngine({ parts: [cart] }).slices.cart` then has the type of its state, and so do `derive`, `always` and `world`.
+
+```js
+const cart = part({ name: 'cart', state: { items: 0 }, commands: {
+  add: { doc: 'Add some', input: { type: 'object', properties: { n: { type: 'integer' } }, required: ['n'] },
+    does: (c, a) => ({ set: { items: c.state.items + a.n } }) },     // both are numbers. `a.m` or `items: 'two'` is told by tsc
+} });
+```
+
+There is no `any` in the package. `npm run types` checks the code, the published types against the code, and what must be refused.
+
+## While a command waits
+
+Send the document revision with the input of a `later` effect. Give each edit
+a fresh revision. In the `done` command compare `a.input.rev` with `c.state.rev`.
+If they differ, return only `{ say: 'The note changed. Try again.' }` from
+`does`. The answer was received. Nothing is written.
 
 ## Help
 
@@ -103,6 +157,12 @@ In the page itself the real pointer writes the same log. `hand.saw(motion, f)` i
 come of it on the way: `const m = hand.begin(motion)` when it starts, and `m.end({ to })` when it is let go, make one line of all that. `m.drop()`
 forgets it. A stroke that is not straight has the places on its way: `hand.drag('rows', from, to, keys, via)`. A command that comes late, because
 something had to load, is told to the motion that asked for it.
+
+What is asked for by another way, such as a key or a script, is not the hand's: `hand.apart(() => engine.run('list:up'))`.
+
+A mouse that only goes over things is written too: `{ hand: 'over', on, at, via, travel }` from where it rested to where it rests next, `via` the
+things on its way. Nothing need come of it. Where something does, as in a menu whose choice is the one the mouse is at, that is a command
+like any other. What comes late is never told to a pointer that merely went by.
 
 ## Rehearsal
 
@@ -157,7 +217,8 @@ and leave that task out of comparisons of effort. A stage can supply its own `re
 Any loss sets `worse` to true.
 
 Each request is one entry in `take.steps`, including refusals. With `help`, each step has `next`, the suggestions it drew.
-`answered` means there was a suggestion. `silent` lists step numbers starting at 1. With a `hand`, the take also
+`answered` means there was a suggestion. `silent` lists the steps, from 1, after which there was none, and `unsaid` those that no suggestion
+had named just before. A stage where things take time has `settled(f)`: the suggestions are read again then. With a `hand`, the take also
 keeps its motion `log` and `friction`. A scroll can take a motion without a command.
 
 The guest sheet comes from the public commands, with `?` beside optional arguments. Leave the source code out.

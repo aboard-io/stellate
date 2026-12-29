@@ -9,15 +9,23 @@ const PER_FRAME = 4, FIRST = 10, SLOW = 8, TIMES = 3, KEPT = 900;
 /** What is all picture is made at sizes a step apart, and shown a little larger or smaller between them. So things that are as wide
  * as each other are made for one size at one time, and what one of them has room for, all have: the names in the rows of a table */ const STEP = 1.125;
 
-/** @param {any} app @param {() => void} wake asks for another frame */
+/** @typedef {import('../../../../../types/data.js').Thing} Thing */
+/** @typedef {import('../../../../../types/pen.js').Draw} Draw */
+/** @typedef {import('../draw/ops.js').Measure} Measure */
+/** @typedef {import('../look/compile.js').Look} Look */
+/** the picture that a kind has for so much room. asked: the size that was wanted last. stale: it is to be drawn again
+ * @typedef {{ d: import('../draw/pen.js').Drawing, level: 'page' | 'face' | 'glance', thing: Thing, look: Look, how: Draw, measure: Measure, on: string, asked: string, stale?: boolean }} Kept */
+/** Draws one thing where the map has it. closed: only as long as that is closed. bare: it is all there is of it
+ * @typedef {((at: import('../../index.js').Rect & { unit: number, a: number, measure: Measure, on: string }) => import('../../index.js').Op[]) & { closed?: boolean, bare?: boolean }} Face */
+/** @param {import('./app.js').App} app @param {() => void} wake asks for another frame */
 function createFaces(app, wake) {
-  /** @type {Map<string, { d: any, level: string, thing: any, look: any, how: any, measure: any, on: string, asked: string, stale?: boolean }>} */ const kept = new Map();
+  /** @type {Map<string, Kept>} */ const kept = new Map();
   /** what went wrong, by kind. After three times a kind draws nothing more @type {Map<string, number>} */ const bad = new Map();
   /** @type {Set<string>} */ const told = new Set();
   /** how many of a kind were slow, one after another @type {Map<string, number>} */ const lag = new Map();
   let spent = 0, frame = -1;
 
-  /** @param {string} kind @param {any} thing @param {string} what @param {unknown} e */
+  /** @param {string} kind @param {Thing} thing @param {string} what @param {unknown} e */
   function fault(kind, thing, what, e) {
     const at = `${app.kindAs(thing).owner} kinds.${kind}.draw`, first = !told.has(kind + what);
     told.add(kind + what);
@@ -27,8 +35,8 @@ function createFaces(app, wake) {
     if (first) app.blame('kind.draw', at, e, thing.id);
   }
   /** the picture for so much room, or null when the kind has none
-   * @param {any} t @param {number} w @param {number} h px at type 1 @param {any} measure
-   * @param {string} on the color of the thing */
+   * @param {Thing} t @param {number} w @param {number} h px at type 1 @param {Measure} measure
+   * @param {string} on the color of the thing @returns {Kept['d'] | null} */
   function made(t, w, h, measure, on) {
     const { id: kind, kind: k, owner } = app.kindAs(t), look = app.look;
     if (k.bare && w >= 6) {
@@ -40,8 +48,8 @@ function createFaces(app, wake) {
     // (one that is all picture has it at any size)
     if (k.bare && at < 0 && w >= 6 && h >= 3) at = LEVELS.findLastIndex(([n]) => k.draw?.[n]);
     if (at < 0 || (bad.get(kind) || 0) >= TIMES) return null;
-    const [level] = LEVELS[at], how = k.draw[level], was = kept.get(t.id);
-    const near = was && !was.stale && was.thing === t && was.look === look && was.how === how && was.measure === measure && was.on === on;
+    const [level] = /** @type {typeof LEVELS[number]} */ (LEVELS[at]), how = /** @type {Draw} */ (k.draw?.[level]), was = kept.get(t.id);
+    const near = !!was && !was.stale && was.thing === t && was.look === look && was.how === how && was.measure === measure && was.on === on;
     const loose = k.bare ? 8 : 16;
     // (what is all picture fills its place, so it is made again as soon as its sides are to each other as they were not)
     const same = !k.bare || near && Math.abs(was.d.h * w / was.d.w - h) < 1.5;
@@ -62,14 +70,15 @@ function createFaces(app, wake) {
     }
     const before = performance.now(), color = look.colorOf(kind, k.color);
     try {
-      const d = drawing(how, t, w, h, { measure, look, budget: k.bare ? BUDGET.page : BUDGET[level], base: app.baseOf(t, level),
+      const d = drawing(how, t, w, h, { measure, look: { type: look.type }, budget: k.bare ? BUDGET.page : BUDGET[level], base: app.baseOf(t, level),
         sign: name => app.signOf(name, owner), paint: (name, word) =>
           look.paintOn(look.names[owner + ':' + name] ? owner + ':' + name : named(look, name), on, color, !!word) });
       kept.delete(t.id);
       kept.set(t.id, { d, level, thing: t, look, how, measure, on, asked: w + '|' + h });
       if (kept.size > KEPT) kept.delete(/** @type {string} */ (kept.keys().next().value));
       if (d.over) fault(kind, t, 'over', Error(`${level} draws more than ${k.bare ? BUDGET.page : BUDGET[level]} letters and shapes`));
-      if (d.faults.length) fault(kind, t, d.faults[0], Error(d.faults[0]));
+      const [wrong] = d.faults;
+      if (wrong !== undefined) fault(kind, t, wrong, Error(wrong));
       const ms = performance.now() - before;
       spent += ms;
       // (the first of a kind is slow while the browser reads its code, and any one may be while the machine does something
@@ -83,17 +92,17 @@ function createFaces(app, wake) {
       return null;
     }
   }
-  /** @param {any} look @param {string} name */
+  /** @param {Look} look @param {string} name */
   function named(look, name) {
     if (look.names[name] || name === 'kind' || name === 'on-kind') return name;
     throw Error(`there is no color "${name}"`);
   }
   return {
-    /** what the scene asks for each thing: how it is drawn, or null for what has no picture @param {string} id */
+    /** what the scene asks for each thing: how it is drawn, or nothing for what has no picture @param {string} id @returns {Face | undefined} */
     face(id) {
       const t = app.thing(id);
-      if (!t || !app.kindAs(t).kind.draw) return null;
-      const draw = (/** @type {any} */ { x, y, w, h, unit, a, measure, on }) => {
+      if (!t || !app.kindAs(t).kind.draw) return undefined;
+      /** @type {Face} */ const draw = ({ x, y, w, h, unit, a, measure, on }) => {
         const d = w > 0 && h > 0 ? made(t, w / unit, h / unit, measure, on) : null;
         if (!d) kept.delete(id);
         // (one that is all picture is as wide as its place: what is along it stays under what is over it)

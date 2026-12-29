@@ -14,22 +14,29 @@
 // MIT
 import * as Link from './peer-link.js';
 
-/** @typedef {'off' | 'asking' | 'on' | 'muted'} Mic */
-/** @typedef {{ peer: string, who: string, mine: boolean, mic: Mic, speaking: boolean,
- *   screen: MediaStream | null }} Voice */
-/** Why there are no voices now, or '' when there may be.
- * @typedef {'' | 'insecure' | 'browser' | 'connecting' | 'elsewhere' | 'full' | 'unable'} Why */
-/** @typedef {{ why: Why, mic: Mic, speaking: boolean, screen: '' | 'asking' | 'screen' | 'tab',
- *   mine: MediaStream | null, apart: boolean, blocked: boolean, canShare: boolean, canShareTab: boolean,
- *   others: Voice[], reached: number, far: string[], problem: string }} TalkState */
+/** @typedef {import('./index.js').Mic} Mic */
+/** @typedef {import('./index.js').Voice} Voice */
+/** @typedef {import('./index.js').TalkState} TalkState */
+/** Why there are no voices now, or '' when there may be. @typedef {TalkState['why']} Why */
+/** @typedef {import('./peer-link.js').LinkOpts} LinkOpts */
+/** @typedef {import('./peer-link.js').Said} Said */
+/** The page, or what stands for one in a test.
+ * @typedef {{ navigator?: { mediaDevices?: Partial<MediaDevices>, locks?: LockManager }, isSecureContext?: boolean, crypto?: Crypto,
+ *   RTCPeerConnection?: typeof RTCPeerConnection, location?: Location, MediaStream: typeof MediaStream, Audio: typeof Audio,
+ *   AudioContext?: typeof AudioContext, webkitAudioContext?: typeof AudioContext, CropTarget?: unknown,
+ *   addEventListener: typeof addEventListener, removeEventListener: typeof removeEventListener }} Root */
+/** A line that can carry sound. screen: what they show. wants: they listen. player: what plays their voice.
+ * @typedef {{ peer: string, who: string, audio: RTCRtpTransceiver, video: RTCRtpTransceiver, say: (msg: Said) => void,
+ *   mic: Said['mic'], screen: MediaStream | null, wants: boolean, speaking: boolean, lastLoud: number,
+ *   player: HTMLAudioElement | null }} Line */
 /** @typedef {{
- *   send: (msg: any) => any,
+ *   send: LinkOpts['send'],
  *   change?: () => void,
  *   level?: () => void,
- *   refused?: (why: any) => void,
- *   missed?: (what: any) => void,
- *   root?: any,
- *   limits?: any
+ *   refused?: LinkOpts['refused'],
+ *   missed?: LinkOpts['missed'],
+ *   root?: Root,
+ *   limits?: LinkOpts['limits']
  * }} TalkOpts */
 
 /** The most tabs that talk at once: each sends to every other, so a seventh would cost all of them. */
@@ -44,15 +51,18 @@ const FAR_MS = 15000;
 const SCREEN = { width: { max: 1920 }, height: { max: 1200 }, frameRate: { max: 15 } };
 const SCREEN_BITS = 2500000;
 
+/** What kind of error the browser gave. @param {unknown} err */
+const nameOf = err => (typeof err === 'object' && err && 'name' in err ? err.name : '');
+
 /** @param {TalkOpts} opts */
 function create(opts) {
-  const w = opts.root || globalThis;
+  /** @type {Root} */ const w = opts.root || globalThis;
   const media = w.navigator && w.navigator.mediaDevices;
   const change = () => { if (opts.change) opts.change(); };
 
-  /** @type {any} */ let link = null;
+  /** @type {ReturnType<typeof Link.create> | null} */ let link = null;
   let who = '';
-  let greeting = /** @type {any} */ (null);
+  /** @type {Extract<import('./peer-link.js').ServerWord, { type: 'hello' }> | null} */ let greeting = null;
   let joined = false;
   /** @type {Why} */ let why = w.isSecureContext === false ? 'insecure'
     : !w.RTCPeerConnection || !w.crypto || !w.crypto.subtle ? 'browser' : 'connecting';
@@ -76,10 +86,10 @@ function create(opts) {
   /** What went wrong with the last press, by name; the words are the view's. */
   let problem = '';
 
-  /** @type {Map<string, any>} the lines that can carry sound, by tab */ const lines = new Map();
+  /** @type {Map<string, Line>} the lines that can carry sound, by tab */ const lines = new Map();
   /** @type {Map<string, number>} since when a tab was here with no line to it */ const waiting = new Map();
-  /** @type {any} */ let looking = 0;
-  /** @type {any} */ let farTimer = 0;
+  /** @type {ReturnType<typeof setInterval> | 0} */ let looking = 0;
+  /** @type {ReturnType<typeof setTimeout> | 0} */ let farTimer = 0;
 
   // ---------------------------------------------------------------- one tab of this browser
 
@@ -88,7 +98,7 @@ function create(opts) {
 
   /** @param {'try' | 'wait' | 'take'} how */
   function hold(how) {
-    const { locks } = w.navigator;
+    const locks = w.navigator?.locks;
     if (!locks) {
       begin();
       return;
@@ -98,12 +108,12 @@ function create(opts) {
       queue = null;
     }
     let mine = false;
-    /** @type {any} */ const ask = how === 'try' ? { ifAvailable: true } : how === 'take' ? { steal: true } : {};
+    /** @type {LockOptions} */ const ask = how === 'try' ? { ifAvailable: true } : how === 'take' ? { steal: true } : {};
     if (how === 'wait') {
       queue = new AbortController();
       ask.signal = queue.signal;
     }
-    locks.request('atlas-talk|' + (w.location ? w.location.pathname : '') + '|' + who, ask, (/** @type {any} */ got) => {
+    locks.request('atlas-talk|' + (w.location ? w.location.pathname : '') + '|' + who, ask, got => {
       if (closed) {
         return undefined;
       }
@@ -116,7 +126,7 @@ function create(opts) {
       mine = true;
       queue = null;
       begin();
-      return new Promise(ok => { letGo = () => ok(undefined); });
+      return new Promise((/** @type {(v: undefined) => void} */ ok) => { letGo = () => ok(undefined); });
     }).catch(() => {
       // (a press on Talk in another tab took it: this one is quiet from now on)
       if (mine && !closed) {
@@ -129,18 +139,18 @@ function create(opts) {
   }
 
   function begin() {
-    link = Link.create({
+    const mine = link = Link.create({
       send: opts.send,
       most: MOST,
       limits: opts.limits,
-      iceServers: greeting.ice || [],
+      iceServers: greeting?.ice || [],
       media: { open: lineOpen, heard, gone: lineGone },
       state: linkState,
       refused: opts.refused,
       missed: opts.missed,
     });
     why = 'connecting';
-    link.hear(greeting);
+    mine.hear(greeting);
     change();
   }
 
@@ -157,11 +167,12 @@ function create(opts) {
     waiting.clear();
   }
 
-  /** Every message from the server, as connectLive has it. @param {any} msg */
-  function hear(msg) {
-    if (closed || never || !msg) {
+  /** Every message from the server, as connectLive has it. @param {unknown} said */
+  function hear(said) {
+    if (closed || never || !said) {
       return;
     }
+    const msg = /** @type {import('./peer-link.js').ServerWord} */ (said);
     if (msg.type === 'hello') {
       const first = !greeting;
       greeting = msg;
@@ -181,7 +192,7 @@ function create(opts) {
     }
   }
 
-  /** @param {any} s */
+  /** @param {import('./peer-link.js').LinkStatus & { what: string }} s */
   function linkState(s) {
     if (s.what === 'full' || s.what === 'unable') {
       why = s.what;
@@ -216,12 +227,13 @@ function create(opts) {
 
   // ---------------------------------------------------------------- what goes on a line
 
-  /** @param {string} peer @param {any} line */
-  function lineOpen(peer, line) {
-    const { audio, video, say } = line;
-    lines.set(peer, { peer, who: Link.whoOf(peer), audio, video, say, mic: 'off', screen: null, wants: false,
-      speaking: false, lastLoud: 0, player: null });
-    tell(lines.get(peer));
+  /** @param {string} peer @param {Pick<Line, 'audio' | 'video' | 'say'>} given */
+  function lineOpen(peer, given) {
+    const { audio, video, say } = given;
+    /** @type {Line} */ const line = { peer, who: Link.whoOf(peer), audio, video, say, mic: 'off', screen: null, wants: false,
+      speaking: false, lastLoud: 0, player: null };
+    lines.set(peer, line);
+    tell(line);
     change();
   }
 
@@ -237,17 +249,17 @@ function create(opts) {
     change();
   }
 
-  /** What this page has on now, and whether it wants to hear. @param {any} line */
+  /** What this page has on now, and whether it wants to hear. @param {Line} line */
   function tell(line) {
     line.say({ mic: mic === 'asking' ? 'off' : mic, screen: !!shown, hear: !apart });
   }
 
   /** Put into a line what is to go on it, and take out what is not: nothing is sent to one who does not listen. */
-  function fill(/** @type {any} */ line) {
+  function fill(/** @type {Line} */ line) {
     // (not to this person's other device: it would come back into the microphone here)
-    const sound = voice && line.wants && line.who !== who ? voice.getAudioTracks()[0] : null;
-    const picture = shown && line.wants ? shown.getVideoTracks()[0] : null;
-    const fail = (/** @type {any} */ err) => {
+    const sound = voice && line.wants && line.who !== who ? voice.getAudioTracks()[0] ?? null : null;
+    const picture = shown && line.wants ? shown.getVideoTracks()[0] ?? null : null;
+    const fail = (/** @type {unknown} */ err) => {
       if (lines.get(line.peer) === line) console.warn('talk:', String(err));
     };
     line.audio.sender.replaceTrack(sound).catch(fail);
@@ -256,10 +268,11 @@ function create(opts) {
         return undefined;
       }
       const p = line.video.sender.getParameters();
-      if (!p.encodings || !p.encodings.length) {
+      const [first] = p.encodings || [];
+      if (!first) {
         return undefined;
       }
-      p.encodings[0].maxBitrate = SCREEN_BITS;
+      first.maxBitrate = SCREEN_BITS;
       return line.video.sender.setParameters(p);
     }).catch(fail);
   }
@@ -271,7 +284,8 @@ function create(opts) {
     }
   }
 
-  /** What another says of theirs. Only known words are taken from it. @param {string} peer @param {any} msg */
+  /** What another says of theirs. Only known words are taken from it.
+   * @param {string} peer @param {import('./peer-link.js').Raw<Said>} msg */
   function heard(peer, msg) {
     const line = lines.get(peer);
     if (!line) {
@@ -294,7 +308,7 @@ function create(opts) {
 
   // ---------------------------------------------------------------- hearing
 
-  /** @param {any} line */
+  /** @param {Line} line */
   function stopPlayer(line) {
     if (line.player) {
       line.player.pause();
@@ -337,11 +351,11 @@ function create(opts) {
     }
   }
 
-  /** @param {any} player */
+  /** @param {HTMLAudioElement} player */
   function play(player) {
-    player.play().catch((/** @type {any} */ err) => {
+    player.play().catch((/** @type {unknown} */ err) => {
       // (a browser plays nothing before the first press on a page. Any press will do)
-      if (err && err.name === 'NotAllowedError' && !blocked) {
+      if (nameOf(err) === 'NotAllowedError' && !blocked) {
         blocked = true;
         for (const e of ['pointerup', 'keydown']) w.addEventListener(e, playAll, true);
         change();
@@ -370,7 +384,7 @@ function create(opts) {
     let turned = false;
     for (const line of lines.values()) {
       const [from] = line.mic === 'on' && line.player ? line.audio.receiver.getSynchronizationSources() : [];
-      if (from && from.audioLevel > LOUD) {
+      if ((from?.audioLevel ?? 0) > LOUD) {
         line.lastLoud = now;
       }
       const is = line.mic === 'on' && !!line.player && now - line.lastLoud < HOLD_MS;
@@ -463,7 +477,7 @@ function create(opts) {
     } catch (err) {
       if (mine === turn) {
         mic = 'off';
-        const { name } = /** @type {any} */ (err);
+        const name = nameOf(err);
         problem = name === 'NotAllowedError' ? 'microphone-refused'
           : name === 'NotReadableError' ? 'microphone-busy' : 'no-microphone';
         change();
@@ -476,7 +490,7 @@ function create(opts) {
     }
     voice = stream;
     mic = 'on';
-    const [track] = stream.getAudioTracks();
+    const track = /** @type {MediaStreamTrack} */ (stream.getAudioTracks()[0]);
     track.onended = () => {
       quietMic();
       problem = 'microphone-lost';
@@ -542,7 +556,7 @@ function create(opts) {
       if (mine === shareTurn) {
         sharing = '';
         // (closing the browser's list says the same as refusing it, and wants no more words than these)
-        problem = /** @type {any} */ (err).name === 'NotAllowedError' ? 'screen-refused' : 'no-screen';
+        problem = nameOf(err) === 'NotAllowedError' ? 'screen-refused' : 'no-screen';
         change();
       }
       return;
@@ -553,7 +567,7 @@ function create(opts) {
     }
     shown = stream;
     sharing = what;
-    const [track] = stream.getVideoTracks();
+    const track = /** @type {MediaStreamTrack} */ (stream.getVideoTracks()[0]);
     // (words are to be sharp, whatever it costs in smoothness)
     track.contentHint = 'detail';
     track.onended = () => stopSharing();

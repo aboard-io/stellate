@@ -3,7 +3,6 @@
 // lines between them live. Nothing outside this machine is asked for anything. BROWSER=chromium or webkit
 // runs one alone.
 // MIT
-import { listeningPort } from '../../tools/listening-port.mjs';
 import assert from 'node:assert/strict';
 import { existsSync, mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -72,16 +71,19 @@ async function serveAtlas() {
       socket.destroy();
       return;
     }
-    sockets.set(/** @type {any} */ (socket), token);
-    socket.on('close', () => sockets.delete(/** @type {any} */ (socket)));
+    sockets.set(/** @type {import('node:net').Socket} */ (socket), token);
+    socket.on('close', () => sockets.delete(/** @type {import('node:net').Socket} */ (socket)));
     inst.live.handleUpgrade(q, socket, head);
   });
   await new Promise(ok => server.listen(0, '127.0.0.1', () => ok(null)));
   return {
     live: inst.live,
-    url: `http://127.0.0.1:${listeningPort(server)}/peer.html`,
-    invite: (/** @type {string} */ id) => inst.live
-      .createInvite('owner', { id, name: id, role: 'editor' }).token,
+    url: `http://127.0.0.1:${/** @type {import('node:net').AddressInfo} */ (server.address()).port}/peer.html`,
+    invite(/** @type {string} */ id) {
+      const made = inst.live.createInvite('owner', { id, name: id, role: 'editor' });
+      assert('token' in made);
+      return made.token;
+    },
     cut(/** @type {string} */ token) {
       out.add(token);
       for (const [s, t] of sockets) if (t === token) s.destroy();
@@ -95,27 +97,30 @@ async function serveAtlas() {
   };
 }
 
-const evil = (/** @type {any} */ p, /** @type {any} */ fn, /** @type {any} */ arg) => p.evaluate(fn, arg);
-const open = (/** @type {any} */ p, /** @type {number} */ n) => p.waitForFunction(
-  (/** @type {number} */ k) => window.link.status().open.length === k, n);
-const write = (/** @type {any} */ p, /** @type {any} */ c) => evil(p,
-  (/** @type {any} */ x) => window.link.write(x), c);
-const sees = (/** @type {any} */ p, /** @type {string} */ text) => p.waitForFunction(
-  (/** @type {string} */ t) => window.link.items().some((/** @type {any} */ i) => i.text === t), text);
-const texts = (/** @type {any} */ p) => evil(p, () => window.link.items()
-  .filter((/** @type {any} */ i) => !i.deleted).map((/** @type {any} */ i) => i.text).sort());
-const has = (/** @type {any} */ p, /** @type {string[]} */ want) => p.waitForFunction(
-  (/** @type {string} */ w) => JSON.stringify(window.link.items().filter((/** @type {any} */ i) => !i.deleted)
-    .map((/** @type {any} */ i) => i.text).sort()) === w, JSON.stringify(want.slice().sort()));
-const allKept = (/** @type {any} */ p) => p.waitForFunction(() => window.link.status().owed === 0
-  && window.link.items().every((/** @type {any} */ i) => i.kept));
+/** @typedef {import('./site.mjs').Page} Page */
+/** @typedef {Awaited<ReturnType<typeof serveAtlas>>} Served */
+/** a person's own browser @typedef {{ page(url: string): Promise<Page> }} Person */
+/** @typedef {Parameters<typeof window.link.write>[0]} Change */
+const open = (/** @type {Page} */ p, /** @type {number} */ n) => p.waitForFunction(
+  k => window.link.status().open.length === k, n);
+const write = (/** @type {Page} */ p, /** @type {Change} */ c) => p.evaluate(
+  x => window.link.write(x), c);
+const sees = (/** @type {Page} */ p, /** @type {string} */ text) => p.waitForFunction(
+  t => window.link.items().some(i => i.text === t), text);
+const texts = (/** @type {Page} */ p) => p.evaluate(() => window.link.items()
+  .filter(i => !i.deleted).map(i => i.text).sort());
+const has = (/** @type {Page} */ p, /** @type {string[]} */ want) => p.waitForFunction(
+  w => JSON.stringify(window.link.items().filter(i => !i.deleted)
+    .map(i => i.text).sort()) === w, JSON.stringify(want.slice().sort()));
+const allKept = (/** @type {Page} */ p) => p.waitForFunction(() => window.link.status().owed === 0
+  && window.link.items().every(i => i.kept));
 
 /**
  * Two who can never have a line: what they write reaches the other through the server, signed all the same,
  * and one who was cut off and closed the page gives what it owed when it is back.
  */
-async function behindWalls(/** @type {string} */ name, /** @type {any} */ s, /** @type {any} */ A,
-  /** @type {any} */ B, /** @type {string} */ ta, /** @type {string} */ tb) {
+async function behindWalls(/** @type {string} */ name, /** @type {Served} */ s, /** @type {Person} */ A,
+  /** @type {Person} */ B, /** @type {string} */ ta, /** @type {string} */ tb) {
   const at = (/** @type {string} */ token) => `${s.url}?walled&token=${token}`;
   let a = await A.page(at(ta));
   const b = await B.page(at(tb));
@@ -125,7 +130,7 @@ async function behindWalls(/** @type {string} */ name, /** @type {any} */ s, /**
   await write(a, { kind: 'edit', target: id, text: 'over the wall, twice' });
   await has(b, ['over the wall, twice']);
   await Promise.all([a, b].map(allKept));
-  const me = await evil(a, () => window.link.status().me);
+  const me = await a.evaluate(() => window.link.status().me);
   s.cut(ta);
   await a.waitForFunction(() => !window.link.status().server);
   await write(a, { kind: 'create', place: PLACE, text: 'kept in the browser' });
@@ -135,15 +140,15 @@ async function behindWalls(/** @type {string} */ name, /** @type {any} */ s, /**
   s.back(ta);
   a = await A.page(at(ta));
   await has(b, ['over the wall, twice', 'kept in the browser']);
-  assert.equal(await evil(a, () => window.link.status().me), me, 'it came back as someone else');
+  assert.equal(await a.evaluate(() => window.link.status().me), me, 'it came back as someone else');
   await Promise.all([a, b].map(allKept));
   assert.equal(s.live.notes(PLACE).length, 2);
-  assert.equal(await evil(a, () => window.link.status().open.length), 0);
+  assert.equal(await a.evaluate(() => window.link.status().open.length), 0);
   s.close();
   console.log(name + ': two with no line between them, through the server');
 }
 
-/** @param {string} name @param {any} browser @param {boolean} [walled] nothing gets through between them */
+/** @param {string} name @param {import('./site.mjs').Browser} browser @param {boolean} [walled] nothing gets through between them */
 async function tests(name, browser, walled = false) {
   /** @type {string[]} */ const errors = [];
   /** A person's own browser: what one keeps is not the other's. */
@@ -154,23 +159,23 @@ async function tests(name, browser, walled = false) {
       context,
       page: async (/** @type {string} */ url) => {
         const p = await context.newPage();
-        p.on('pageerror', (/** @type {any} */ e) => errors.push(String(e.stack).slice(0, 400)));
-        p.on('console', (/** @type {any} */ m) => {
+        p.on('pageerror', e => errors.push(String(e.stack).slice(0, 400)));
+        p.on('console', m => {
           if (/peer-link|TypeError/.test(m.text())) errors.push(m.text().slice(0, 300));
-          if (process.env.LOUD) console.log(name, m.text());
+          if (process.env['LOUD']) console.log(name, m.text());
         });
         await p.goto(url);
         return p;
       },
     };
   };
-  const at = (/** @type {any} */ s, /** @type {string} */ token, more = '') =>
+  const at = (/** @type {Served} */ s, /** @type {string} */ token, more = '') =>
     `${s.url}?token=${token}${more}`;
   try {
     const s = await serveAtlas();
-    const [ta, tb, tc] = ['ann', 'bob', 'cy'].map(id => s.invite(id));
+    const ta = s.invite('ann'), tb = s.invite('bob'), tc = s.invite('cy');
     const [A, B, C] = [await person(), await person(), await person()];
-    const onServer = () => s.live.notes(PLACE).map((/** @type {any} */ n) => n.text).sort();
+    const onServer = () => s.live.notes(PLACE).map(n => n.text).sort();
 
     if (walled) {
       await behindWalls(name, s, A, B, ta, tb);
@@ -181,7 +186,7 @@ async function tests(name, browser, walled = false) {
     // ---- two, both at once: one line and not two, whoever calls first
     let a = await A.page(at(s, ta, '&wait'));
     const b = await B.page(at(s, tb, '&wait'));
-    await Promise.all([evil(a, () => window.go()), evil(b, () => window.go())]);
+    await Promise.all([a.evaluate(() => window.go()), b.evaluate(() => window.go())]);
     await Promise.all([open(a, 1), open(b, 1)]);
     const t0 = Date.now();
     const id = await write(a, { kind: 'create', place: PLACE, text: 'one' });
@@ -190,16 +195,16 @@ async function tests(name, browser, walled = false) {
     await allKept(a);
     await allKept(b);
     assert.deepEqual(onServer(), ['one']);
-    assert.equal(s.live.notes(PLACE)[0].by, 'ann');
-    assert.equal(s.live.notes(PLACE)[0].id, 'p:' + id);
+    assert.equal(s.live.notes(PLACE)[0]?.by, 'ann');
+    assert.equal(s.live.notes(PLACE)[0]?.id, 'p:' + id);
 
     // ---- where the other is, by the line that may lose things
-    await evil(a, () => window.link.here({ point: { id: 'f:src/a.js', x: 0.25, y: 0.5 } }));
+    await a.evaluate(() => window.link.here({ point: { id: 'f:src/a.js', x: 0.25, y: 0.5 } }));
     await b.waitForFunction(() => window.link.others()
-      .some((/** @type {any} */ o) => o.who === 'ann' && o.point.x === 0.25));
+      .some(o => o.who === 'ann' && /** @type {{ x: number }} */ (o.point).x === 0.25));
 
     // ---- more than the machine sends or holds at a time, all at once
-    await evil(b, () => {
+    await b.evaluate(() => {
       for (let i = 0; i < 70; ++i) {
         window.link.write({ kind: 'create', place: 'f:src/a.js', text: 'burst ' + i });
       }
@@ -212,7 +217,7 @@ async function tests(name, browser, walled = false) {
     await c.waitForFunction(() => window.link.items().length === 71);
     const a2 = await A.page(at(s, ta));
     await Promise.all([open(a, 3), open(a2, 3), open(c, 3)]);
-    const names = await Promise.all([a, a2].map(p => evil(p, () => window.link.status().me)));
+    const names = await Promise.all([a, a2].map(p => p.evaluate(() => window.link.status().me)));
     assert.ok(names[0] !== names[1] && names.every(n => n.startsWith('ann~')), names.join());
     await a2.close();
     await Promise.all([open(a, 2), open(b, 2), open(c, 2)]);
@@ -220,7 +225,7 @@ async function tests(name, browser, walled = false) {
     // ---- the server sees neither of two while they go on: each hears the other, and it has each once
     // afterwards
     await b.waitForFunction(() => window.link.status().owed === 0);
-    await evil(a, () => { window.states.length = 0; });
+    await a.evaluate(() => { window.states.length = 0; });
     s.cut(ta);
     s.cut(tb);
     await Promise.all([a, b].map(p => p.waitForFunction(() => !window.link.status().server)));
@@ -230,28 +235,28 @@ async function tests(name, browser, walled = false) {
     await write(b, { kind: 'create', place: PLACE, text: 'from b, alone' });
     for (const p of [a, b, c]) {
       await p.waitForFunction(() => {
-        const t = window.link.items().map((/** @type {any} */ i) => i.text);
+        const t = window.link.items().map(i => i.text);
         return t.includes('from a, alone, again') && t.includes('from b, alone');
       });
     }
     assert.equal(onServer().length, before, 'the server heard of it');
-    assert.equal(await evil(b, () => window.link.items()
-      .find((/** @type {any} */ i) => i.text === 'from b, alone').kept), false);
-    assert.equal(await evil(a, () => window.link.status().open.length), 2, 'a line went with the server');
+    assert.equal(await b.evaluate(() => window.link.items()
+      .find(i => i.text === 'from b, alone')?.kept), false);
+    assert.equal(await a.evaluate(() => window.link.status().open.length), 2, 'a line went with the server');
     s.back(ta);
     s.back(tb);
     await Promise.all([a, b, c].map(allKept));
     const after = onServer();
-    assert.equal(after.filter((/** @type {string} */ t) => t === 'from a, alone, again').length, 1);
-    assert.equal(after.filter((/** @type {string} */ t) => t === 'from b, alone').length, 1);
+    assert.equal(after.filter(t => t === 'from a, alone, again').length, 1);
+    assert.equal(after.filter(t => t === 'from b, alone').length, 1);
     assert.equal(after.length, before + 2);
     // (still the same lines: nobody had to be called again)
-    assert.ok(!await evil(a, () => window.states.includes('lost')), 'a line was made anew');
+    assert.ok(!await a.evaluate(() => window.states.includes('lost')), 'a line was made anew');
 
     // ---- one closes in the middle of being cut off, with something nobody else has, and comes back
     s.cut(ta);
     await a.waitForFunction(() => !window.link.status().server);
-    const me = await evil(a, () => window.link.status().me);
+    const me = await a.evaluate(() => window.link.status().me);
     await write(a, { kind: 'create', place: PLACE, text: 'last words' });
     await sees(b, 'last words');
     await a.close();
@@ -260,16 +265,16 @@ async function tests(name, browser, walled = false) {
     s.back(ta);
     a = await A.page(at(s, ta));
     await Promise.all([open(a, 2), open(b, 2), open(c, 2)]);
-    assert.equal(await evil(a, () => window.link.status().me), me, 'it came back as someone else');
+    assert.equal(await a.evaluate(() => window.link.status().me), me, 'it came back as someone else');
     await sees(a, 'while you were out');
     await allKept(a);
-    assert.equal(onServer().filter((/** @type {string} */ t) => t === 'last words').length, 1);
+    assert.equal(onServer().filter(t => t === 'last words').length, 1);
     assert.deepEqual(await texts(a), await texts(b));
 
     // ---- a delete is one everywhere, and may not be done to another's
     await write(a, { kind: 'delete', target: id });
-    await b.waitForFunction((/** @type {string} */ i) => window.link.items()
-      .find((/** @type {any} */ x) => x.id === i).deleted, id);
+    await b.waitForFunction(i => window.link.items()
+      .find(x => x.id === i)?.deleted, id);
     await allKept(a);
     assert.ok(!onServer().includes('one'));
     assert.equal(await write(c, { kind: 'delete', target: far }), '', 'anyone may delete anything');
@@ -279,7 +284,7 @@ async function tests(name, browser, walled = false) {
     await Promise.all([open(a, 1), open(b, 1)]);
 
     assert.deepEqual(errors, []);
-    const lines = await evil(a, () => window.link.status().open.length);
+    const lines = await a.evaluate(() => window.link.status().open.length);
     for (const who of [A, B, C]) await who.context.close();
     s.close();
     console.log(`${name}: pages in a room, ${lines + 1} left; a note was across in ${took} ms`);
@@ -290,7 +295,7 @@ async function tests(name, browser, walled = false) {
         console.log(await p.evaluate(() => JSON.stringify({
           ...window.link?.status(),
           n: window.link?.items().length,
-          wait: window.link?.items().filter((/** @type {any} */ i) => !i.kept).slice(0, 4),
+          wait: window.link?.items().filter(i => !i.kept).slice(0, 4),
           states: window.states?.slice(-12),
           refused: window.refused?.slice(0, 3),
           heard: window.heard?.slice(-12),
@@ -303,7 +308,7 @@ async function tests(name, browser, walled = false) {
   }
 }
 
-const only = process.env.BROWSER || '';
+const only = process.env['BROWSER'] || '';
 try {
   if (!only || only === 'chromium') {
     await tests('chromium', await chromium.launch());

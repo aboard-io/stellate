@@ -1,5 +1,7 @@
 // Reads SQL scripts: tables with columns and constraints, views, indexes, and statements. MIT
-import { clean, clip, compactTable, count } from '../shared/util.mjs';
+import { branch, clean, clip, compactTable, count } from '../shared/util.mjs';
+
+/** @import { Branch, Fact, Match, Part, Read } from '../shared/util.mjs' */
 
 /** Remove SQL -- line comments and /* block comments outside quoted strings.
  * @param {string} sql
@@ -155,19 +157,19 @@ function parseColumn(item) {
   }
   const colPat = '^([`"\\[]?[A-Za-z_][A-Za-z0-9_$]*[`"\\]]?)\\s+'
     + '([A-Za-z][A-Za-z0-9_\\s]*?(?:\\([^)]+\\))?)(?:\\s+(.*))?$';
-  const m = new RegExp(colPat, 'i').exec(item);
+  const m = /** @type {Match<1 | 2> | null} */ (new RegExp(colPat, 'i').exec(item));
   if (!m) return null;
   const colName = unquoteId(m[1]);
   const rawType = clean(m[2]);
   const rest = m[3] || '';
   const stopRx = /\s+(?:NOT|NULL|PRIMARY|UNIQUE|DEFAULT|REFERENCES|CHECK|GENERATED|AUTO)/i;
-  const typeWord = rawType.split(stopRx)[0];
+  const [typeWord = ''] = rawType.split(stopRx);
   /** @type {string[]} */
   const tags = [clean(typeWord)];
   if (/\bPRIMARY\s+KEY\b/i.test(item)) tags.push('primary key');
   if (/\bNOT\s+NULL\b/i.test(item)) tags.push('not null');
   if (/\bUNIQUE\b/i.test(item)) tags.push('unique');
-  const refMatch = /\bREFERENCES\s+([`"\[]?[A-Za-z0-9_$.]+[`"\]]?)/i.exec(rest);
+  const refMatch = /** @type {Match<1> | null} */ (/\bREFERENCES\s+([`"\[]?[A-Za-z0-9_$.]+[`"\]]?)/i.exec(rest));
   let ref = '';
   if (refMatch) {
     ref = unquoteId(refMatch[1]);
@@ -176,7 +178,7 @@ function parseColumn(item) {
   return { name: colName, note: tags.filter(Boolean).join(', '), ...(ref ? { ref } : {}) };
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const stmts = splitStatements(stripSqlComments(text));
   if (!stmts.length) return null;
@@ -208,7 +210,7 @@ export function read({ text, name }) {
   );
 
   for (const stmt of stmts) {
-    const tblMatch = tblRx.exec(stmt);
+    const tblMatch = /** @type {Match<1> | null} */ (tblRx.exec(stmt));
     if (tblMatch) {
       const tblName = unquoteId(tblMatch[1]);
       const body = extractParenBody(stmt);
@@ -218,12 +220,12 @@ export function read({ text, name }) {
       const pkCols = new Set();
       const items = body ? splitTopCommas(body) : [];
       for (const item of items) {
-        const pk = /^(?:CONSTRAINT\s+\S+\s+)?PRIMARY\s+KEY\s*\(([^)]+)\)/i.exec(item);
+        const pk = /** @type {Match<1> | null} */ (/^(?:CONSTRAINT\s+\S+\s+)?PRIMARY\s+KEY\s*\(([^)]+)\)/i.exec(item));
         if (pk) {
           for (const c of pk[1].split(',')) pkCols.add(unquoteId(c));
           continue;
         }
-        const fk = /\bFOREIGN\s+KEY\s*\(([^)]+)\)\s*REFERENCES\s+([`"\[]?[A-Za-z0-9_$.]+[`"\]]?)/i.exec(item);
+        const fk = /** @type {Match<1 | 2> | null} */ (/\bFOREIGN\s+KEY\s*\(([^)]+)\)\s*REFERENCES\s+([`"\[]?[A-Za-z0-9_$.]+[`"\]]?)/i.exec(item));
         if (fk) {
           relations.push([`${tblName}.${unquoteId(fk[1])}`, unquoteId(fk[2])]);
           continue;
@@ -242,12 +244,12 @@ export function read({ text, name }) {
       tables.push({ name: tblName, cols });
       continue;
     }
-    const viewMatch = viewRx.exec(stmt);
+    const viewMatch = /** @type {Match<1> | null} */ (viewRx.exec(stmt));
     if (viewMatch) {
       views.push(unquoteId(viewMatch[1]));
       continue;
     }
-    const idxMatch = idxRx.exec(stmt);
+    const idxMatch = /** @type {Match<2 | 3 | 4> | null} */ (idxRx.exec(stmt));
     if (idxMatch) {
       indexes.push([
         unquoteId(idxMatch[2]),
@@ -257,7 +259,7 @@ export function read({ text, name }) {
       ]);
       continue;
     }
-    const opMatch = /^(SELECT|INSERT|UPDATE|DELETE|ALTER|DROP)\b/i.exec(stmt);
+    const opMatch = /** @type {Match<1> | null} */ (/^(SELECT|INSERT|UPDATE|DELETE|ALTER|DROP)\b/i.exec(stmt));
     if (opMatch) {
       const op = opMatch[1].toUpperCase();
       dml.set(op, (dml.get(op) || 0) + 1);
@@ -266,7 +268,7 @@ export function read({ text, name }) {
 
   if (!tables.length && !views.length && !indexes.length && !dml.size) return null;
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [];
   if (tables.length) facts.push(['Tables', count(tables.length, 'table')]);
   const totalCols = tables.reduce((a, t) => a + t.cols.length, 0);
@@ -278,15 +280,15 @@ export function read({ text, name }) {
     facts.push(['Queries', summary]);
   }
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   if (tables.length) {
-    /** @type {Array<[number, string, string?]>} */
+    /** @type {Branch[]} */
     const tree = [];
     for (const t of tables) {
-      tree.push([0, t.name, t.cols.length ? count(t.cols.length, 'column') : undefined]);
+      tree.push(branch(0, t.name, t.cols.length ? count(t.cols.length, 'column') : ''));
       for (const c of t.cols) {
-        tree.push([1, c.name, c.note ? clip(c.note, 64) : undefined]);
+        tree.push(branch(1, c.name, clip(c.note, 64)));
       }
     }
     parts.push({ name: 'Tables', tree });

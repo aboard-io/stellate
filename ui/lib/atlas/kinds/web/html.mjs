@@ -1,6 +1,8 @@
 // Reads HTML documents: title, description, heading tree, loaded assets, and links. MIT
 import { clean, clip, compactTable, count } from '../shared/util.mjs';
 
+/** @import { Fact, Part, Read, Words } from '../shared/util.mjs' */
+
 /** Decode common HTML character entities.
  * @param {string} s
  * @returns {string} */
@@ -36,31 +38,33 @@ function stripTags(s) {
   return clean(decodeEntities(out));
 }
 
+/** @typedef {Words<'lang' | 'charset' | 'name' | 'property' | 'content' | 'src' | 'type' | 'href' | 'rel' | 'aria-label'>} HtmlAttrs */
+
 /** Parse attributes from a tag's inner text without backtracking.
  * @param {string} raw
- * @returns {Record<string, string>} */
+ * @returns {HtmlAttrs} */
 function parseAttrs(raw) {
-  /** @type {Record<string, string>} */
+  /** @type {HtmlAttrs} */
   const attrs = {};
   let i = 0;
   const len = raw.length;
   while (i < len) {
-    while (i < len && /\s/.test(raw[i])) i += 1;
+    while (i < len && /\s/.test(raw.charAt(i))) i += 1;
     if (i >= len || raw[i] === '/') break;
     const start = i;
-    while (i < len && !/[\s=/>]/.test(raw[i])) i += 1;
+    while (i < len && !/[\s=/>]/.test(raw.charAt(i))) i += 1;
     const key = raw.slice(start, i).toLowerCase();
     if (!key) {
       i += 1;
       continue;
     }
-    while (i < len && /\s/.test(raw[i])) i += 1;
+    while (i < len && /\s/.test(raw.charAt(i))) i += 1;
     if (raw[i] !== '=') {
       attrs[key] = '';
       continue;
     }
     i += 1;
-    while (i < len && /\s/.test(raw[i])) i += 1;
+    while (i < len && /\s/.test(raw.charAt(i))) i += 1;
     let val = '';
     if (raw[i] === '"' || raw[i] === "'") {
       const q = raw[i];
@@ -71,7 +75,7 @@ function parseAttrs(raw) {
       if (raw[i] === q) i += 1;
     } else {
       const vStart = i;
-      while (i < len && !/[\s>]/.test(raw[i])) i += 1;
+      while (i < len && !/[\s>]/.test(raw.charAt(i))) i += 1;
       val = raw.slice(vStart, i);
     }
     attrs[key] = decodeEntities(val);
@@ -81,7 +85,7 @@ function parseAttrs(raw) {
 
 /** Scan HTML tags linearly, skipping comments, script bodies, and style bodies.
  * @param {string} html
- * @param {(tag: string, attrs: Record<string, string>, inner: string) => void} onTag */
+ * @param {(tag: string, attrs: HtmlAttrs, inner: string) => void} onTag */
 function scanHtml(html, onTag) {
   let i = 0;
   const len = html.length;
@@ -99,7 +103,7 @@ function scanHtml(html, onTag) {
       continue;
     }
     let j = lt + 1;
-    while (j < len && /[A-Za-z0-9:-]/.test(html[j])) j += 1;
+    while (j < len && /[A-Za-z0-9:-]/.test(html.charAt(j))) j += 1;
     const tag = html.slice(lt + 1, j).toLowerCase();
     if (!tag) {
       i = lt + 1;
@@ -147,7 +151,7 @@ function scanHtml(html, onTag) {
   }
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const htmlTag = /<(?:!doctype\s+html|html|head|body|title|h[1-6]|div|main|section|article|script|link)\b/i;
   if (!htmlTag.test(text)) {
@@ -224,7 +228,7 @@ export function read({ text, name }) {
     if (tag === 'form') formCount += 1;
   });
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [];
   if (lang) facts.push(['Language', lang]);
   if (charset) facts.push(['Charset', charset]);
@@ -234,7 +238,7 @@ export function read({ text, name }) {
   if (imgCount) facts.push(['Images', count(imgCount, 'image')]);
   if (formCount) facts.push(['Forms', count(formCount, 'form')]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   if (rawHeadings.length) {
     const base = Math.min(...rawHeadings.map(h => h[0]));

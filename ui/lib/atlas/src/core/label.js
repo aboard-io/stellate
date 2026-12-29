@@ -4,7 +4,7 @@
 import * as Words from '../draw/words.js';
 
 /** Six sizes and no others (docs/ZUI-DESIGN.md, Type and spacing) */
-const STEPS = [11, 12, 14, 17, 21, 26];
+const LEAST = 11, STEPS = [LEAST, 12, 14, 17, 21, 26];
 /** What words are set with. unit: how large a "pixel" of the rules is. wide: how wide words are at size 1.
  * fits: the labels that were set before, since the same ones are asked for in every frame. whole: names are not cut
  * @typedef {{ unit: number, wide: (text: string, weight: number) => number, fits: Map<string, string[] | null>,
@@ -13,7 +13,7 @@ const STEPS = [11, 12, 14, 17, 21, 26];
 /** @param {(text: string, weight: number) => number} measure @param {number} unit
  * @param {import('./look.js').Look} look its weights and its capitals @returns {Type} */
 function typeOf(measure, unit, look) {
-  const widths = new Map();
+  /** @type {Map<string, number>} */ const widths = new Map();
   const wide = (/** @type {string} */ text, /** @type {number} */ weight) => {
     const key = weight + text;
     let w = widths.get(key);
@@ -28,7 +28,7 @@ function typeOf(measure, unit, look) {
 }
 /** a heading as the theme writes it @param {string} text @param {number} weight @param {import('./look.js').Look} look */
 const saidAs = (text, weight, look) => weight >= 700 && look.type.case.heading === 'upper' ? text.toUpperCase() : text;
-/** Words are laid out in the six weights of the rules, and drawn in those of the theme @param {any[]} list marks
+/** Words are laid out in the six weights of the rules, and drawn in those of the theme @param {import('../../index.js').Op[]} list marks
  * @param {import('./look.js').Look} look */
 function setIn(list, look) {
   if (look.plainType) return;
@@ -38,9 +38,9 @@ function setIn(list, look) {
   }
 }
 /** the largest step that is no larger than a size @param {number} size @param {number} unit */
-const stepUnder = (size, unit) => STEPS.findLast(q => q * unit <= size) ?? STEPS[0];
+const stepUnder = (size, unit) => STEPS.findLast(q => q * unit <= size) ?? LEAST;
 /** @param {number} step */
-const stepBelow = step => STEPS[Math.max(0, STEPS.indexOf(step) - 1)];
+const stepBelow = step => STEPS[STEPS.indexOf(step) - 1] ?? LEAST;
 /** the room left at the sides of a box @param {number} w @param {number} unit */
 const padOf = (w, unit) => (w < 96 * unit ? 5 : 8) * unit;
 
@@ -83,7 +83,7 @@ function suffix(type, text, size, room, weight, last) {
  * @param {number} rows @param {number} weight @returns {string[]} */
 function wrap(type, name, size, room, rows, weight) {
   const over = (/** @type {string} */ t) => type.wide(t, weight) * size > room;
-  const lines = [];
+  /** @type {string[]} */ const lines = [];
   let rest = name;
   while (rows-- > 0 && rest) {
     if (!over(rest)) { lines.push(rest); break; }
@@ -140,7 +140,7 @@ function label(type, name, step, box, rows, weight) {
   const was = type.fits.get(key);
   if (was !== undefined) return was;
   const lines = wrap(type, name, size, room, most, weight);
-  const good = lines.length && !(lines[lines.length - 1].endsWith('…') && lines.join('').length < 7);
+  const good = lines.length && !(lines.at(-1)?.endsWith('…') && lines.join('').length < 7);
   if (type.fits.size > 20000) type.fits.clear();
   type.fits.set(key, good ? lines : null);
   return good ? lines : null;
@@ -158,7 +158,7 @@ function howMuch(size, note) {
   if (note !== 'KB') return count(size);
   return size >= 1000 ? (size / 1024).toFixed(size < 10240 ? 1 : 0) + ' MB' : size + ' KB';
 }
-/** how many more there are, in the source's own words when it has some @param {any} source @param {number} n */
+/** how many more there are, in the source's own words when it has some @param {{ more?: (count: number) => string }} source @param {number} n */
 const moreText = (source, n) => source.more?.(n) ?? n + ' more';
 
 export { STEPS, typeOf, stepUnder, setIn, stepBelow, padOf, sizeTo, cut, clip, suffix, wrap, label, count, howMuch, moreText };

@@ -14,12 +14,12 @@ class FaultError extends Error {
   /** @param {readonly Fault[]} faults */
   constructor(faults) {
     super(faults.map(words).join('\n'));
-    this.name = 'FaultError';
-    this.faults = faults;
+    /** @override @type {string} */ this.name = 'FaultError';
+    /** @readonly @type {readonly Fault[]} */ this.faults = faults;
   }
 }
 
-/** the name that was probably meant, or '' @param {string} name @param {Iterable<string>} names */
+/** the name that was probably meant, or '' @param {string} name @param {Iterable<string, unknown, unknown>} names */
 function near(name, names) {
   let best = '', least = Math.max(2, Math.floor(name.length / 3)) + 1;
   for (const n of names) {
@@ -30,7 +30,7 @@ function near(name, names) {
 }
 /** how many letters must change to make one word of the other @param {string} a @param {string} b */
 function steps(a, b) {
-  let row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  let row = [...Array(b.length + 1).keys()];
   for (let i = 1; i <= a.length; ++i) {
     let left = i;
     const next = row.map((up, j) => left = j ? Math.min(up + 1, left + 1, /** @type {number} */ (row[j - 1]) + (a[i - 1] === b[j - 1] ? 0 : 1)) : i);

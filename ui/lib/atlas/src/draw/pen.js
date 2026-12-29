@@ -6,7 +6,6 @@ import * as Sheet from '../../sheet.js';
 import { cut, letters, lines } from './words.js';
 
 /** @typedef {import('../../../../../types/pen.js').Pen} Pen */
-/** @typedef {import('../../../../../types/pen.js').Draw} Draw */
 /** @typedef {import('../../../../../types/pen.js').Level} Level */
 /** @typedef {import('../../../../../types/pen.js').TextLook} TextLook */
 /** @typedef {import('./ops.js').Mark} Mark */
@@ -19,16 +18,18 @@ const TYPE = { steps: [11, 12, 14, 17, 21, 26], line: 1.4, weight: { heading: 70
 
 /** What a pen needs. sign: the path of a sign, in a square of 24. paint: the name of a color as the look knows it, for a name
  * inside a plug-in and for `kind`. base: the picture that this one is drawn over. budget: the most marks
+ * @template T what is drawn
  * @typedef {{ measure: import('./ops.js').Measure, look?: import('./ops.js').DrawLook, sign?: (name: string) => string | undefined,
- *   paint?: (name: string, word?: boolean) => string, base?: Draw | null, budget?: number }} PenOptions */
+ *   paint?: (name: string, word?: boolean) => string, base?: ((pen: Pen, thing: T) => void) | null, budget?: number }} PenOptions */
 /** What was drawn. count: how many marks. over: there were more than it may have, and those are left out. words: what is
  * written in it, for whoever cannot see it. faults: what it asked for that is not there
  * @typedef {{ marks: Mark[], w: number, h: number, count: number, over: boolean, words: string[], faults: string[] }} Drawing */
 
-/** what each mark may be told @type {Record<string, string[]>} */
+/** what each mark may be told @type {Readonly<Record<'rect' | 'line' | 'text', readonly string[]>>} */
 const OPTIONS = { rect: ['fill', 'edge', 'width', 'corner'], line: ['ink', 'width'], text: ['size', 'weight', 'ink', 'align', 'most'] };
 
-/** @param {Draw} how @param {any} thing @param {number} w @param {number} h @param {PenOptions} o @returns {Drawing} */
+/** @template T @param {(pen: Pen, thing: T) => void} how @param {T} thing @param {number} w @param {number} h @param {PenOptions<T>} o
+ * @returns {Drawing} */
 function drawing(how, thing, w, h, o) {
   /** @type {Drawing} */ const out = { marks: [], w, h, count: 0, over: false, words: [], faults: [] };
   const type = { ...TYPE, ...o.look?.type, weight: { ...TYPE.weight, ...o.look?.type?.weight } };
@@ -44,7 +45,7 @@ function drawing(how, thing, w, h, o) {
   const sure = (what, ...l) => {
     if (!l.every(Number.isFinite)) throw TypeError(`pen.${what} was given ${l.join(', ')}, and not only numbers`);
   };
-  /** an option that a mark does not know is a mistake, and not nothing @param {string} what @param {object} q */
+  /** an option that a mark does not know is a mistake, and not nothing @param {keyof typeof OPTIONS} what @param {object} q */
   const only = (what, q) => {
     for (const k in q) if (!OPTIONS[what].includes(k)) {
       throw TypeError(`"${k}" is not something ${what}() takes. It takes ${OPTIONS[what].join(', ')}`);
@@ -112,8 +113,8 @@ function drawing(how, thing, w, h, o) {
       sure('sheet', x, y, sw, sh);
       const why = Sheet.wrong(sheet);
       if (why) { out.faults.push('a sheet cannot be set: ' + why); return; }
-      const [note, text, name] = type.steps;
-      const laid = Sheet.lay(/** @type {any} */ (sheet), sw, sh, o.measure, [name, text, note]);
+      const [note, text, name] = /** @type {readonly [number, number, number, ...number[]]} */ (type.steps);
+      const laid = Sheet.lay(sheet, sw, sh, o.measure, [name, text, note]);
       for (const m of laid.marks) {
         const color = m.ink[0] === '#' ? m.ink : paint(m.ink, m.op !== 'rect');
         if (m.op === 'rect') put(1, { op: 'rect', x: x + m.x, y: y + m.y, w: m.w, h: m.h, r: 0, color, a: 1 });
@@ -137,7 +138,7 @@ function drawing(how, thing, w, h, o) {
 
 /** A drawing at its place, as one mark @param {Drawing} d
  * @param {{ x: number, y: number, unit?: number, a?: number, id?: string }} at @returns {Extract<Mark, { op: 'drawing' }>} */
-const placed = (d, { x, y, unit = 1, a = 1, id }) => ({ op: 'drawing', marks: d.marks, x, y, w: d.w, h: d.h, unit, a, id });
+const placed = (d, { x, y, unit = 1, a = 1, id }) => ({ op: 'drawing', marks: d.marks, x, y, w: d.w, h: d.h, unit, a, ...id === undefined ? {} : { id } });
 
 /** Marks in the window's units, with nothing nested, for a target that knows no drawings
  * @param {readonly Mark[]} list @returns {Mark[]} */

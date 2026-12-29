@@ -2,6 +2,7 @@
 // and HTTP/static Source (tools/atlas/*, ui/lib/atlas/source-http.js).
 // Run: node tests/atlas-server.test.mjs
 // MIT
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -17,12 +18,18 @@ import { createAtlas, startServer } from '../tools/atlas/server.mjs';
 import { exportStatic } from '../tools/atlas/export.mjs';
 import { yardstick } from './atlas/yardstick.mjs';
 
-const require = createRequire(import.meta.url);
-const A = require('../ui/lib/atlas/math.js');
-const Space = require('../ui/lib/atlas/space.js');
-const Scene = require('../ui/lib/atlas/scene.js');
-const Term = require('../ui/lib/atlas/term.js');
-const SourceHttp = require('../ui/lib/atlas/source-http.js');
+/** @typedef {import('../tools/atlas/links.mjs').Index} Index */
+/** @typedef {import('../ui/lib/atlas/index.js').Chunk} Chunk */
+/** @typedef {import('../ui/lib/atlas/index.js').Content} Content */
+/** a server that a test asks @typedef {{ port: number, server: http.Server }} Srv */
+/** @typedef {{ method?: string, headers?: http.OutgoingHttpHeaders, body?: string, signal?: AbortSignal }} Asking */
+
+const need = createRequire(import.meta.url);
+const A = /** @type {typeof import('../ui/lib/atlas/math.js')} */ (need('../ui/lib/atlas/math.js'));
+const Space = /** @type {typeof import('../ui/lib/atlas/space.js')} */ (need('../ui/lib/atlas/space.js'));
+const Scene = /** @type {typeof import('../ui/lib/atlas/scene.js')} */ (need('../ui/lib/atlas/scene.js'));
+const Term = /** @type {typeof import('../ui/lib/atlas/term.js')} */ (need('../ui/lib/atlas/term.js'));
+const SourceHttp = /** @type {typeof import('../ui/lib/atlas/source-http.js')} */ (need('../ui/lib/atlas/source-http.js'));
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FIXTURE_ROOT = path.join(ROOT, 'tests/fixtures/atlas');
@@ -30,6 +37,7 @@ const ys = yardstick();
 
 let checks = 0;
 let failed = 0;
+/** @param {unknown} cond @param {string} msg */
 function ok(cond, msg) {
   ++checks;
   if (!cond) {
@@ -37,12 +45,19 @@ function ok(cond, msg) {
     console.error('FAIL:', msg);
   }
 }
+/** what a loop inside a list reads of it, which is there @template T @param {readonly T[]} l @param {number} i */
+const nth = (l, i) => /** @type {T} */ (l[i]);
+const portOf = (/** @type {http.Server} */ s) => /** @type {import('node:net').AddressInfo} */ (s.address()).port;
+/** a stand-in for fetch, as far as source-http.js reads what it gives @param {(url: string, init?: Asking) => Promise<{ ok: boolean, status: number | undefined, json(): Promise<unknown> }>} f */
+const asFetch = f => /** @type {typeof fetch} */ (/** @type {unknown} */ (f));
+/** an answer that is JSON @param {{ body: Buffer }} r @returns {unknown} */
+const read = r => JSON.parse(r.body.toString('utf8'));
 
 /** Detect once whether loopback TCP connect is permitted in this environment. */
 async function probeTcpLoopback() {
   const s = http.createServer((_q, r) => r.end('ok'));
-  await new Promise(r => s.listen(0, '127.0.0.1', r));
-  const port = s.address().port;
+  await /** @type {Promise<void>} */ (new Promise(r => s.listen(0, '127.0.0.1', () => r())));
+  const port = portOf(s);
   try {
     await new Promise((resolve, reject) => {
       const req = http.get({ host: '127.0.0.1', port, path: '/' }, res => { res.resume(); res.on('end', resolve); });
@@ -50,19 +65,20 @@ async function probeTcpLoopback() {
     });
     return true;
   } catch (e) {
-    if (e && (e.code === 'EPERM' || e.code === 'EACCES')) return false;
+    const code = /** @type {NodeJS.ErrnoException | null} */ (e)?.code;
+    if (code === 'EPERM' || code === 'EACCES') return false;
     throw e;
   } finally {
-    await new Promise(r => s.close(r));
+    await /** @type {Promise<void>} */ (new Promise(r => s.close(() => r())));
   }
 }
 
-/** Connected in-memory Duplex stream pair for real HTTP/1.1 framing when sandbox blocks TCP connect(). */
+/** Connected in-memory Duplex stream pair for real HTTP/1.1 framing when sandbox blocks TCP connect(). @returns {[Duplex, Duplex]} */
 function makeDuplexPair() {
-  const makeSide = peerRef => {
+  const makeSide = (/** @type {() => Duplex} */ peerRef) => {
     const s = new Duplex({
       read() {},
-      write(chunk, _enc, cb) {
+      write(/** @type {Buffer} */ chunk, _enc, cb) {
         const peer = peerRef();
         if (!peer.destroyed) peer.push(chunk);
         cb();
@@ -78,15 +94,11 @@ function makeDuplexPair() {
         cb(err);
       },
     });
-    s.remoteAddress = '127.0.0.1';
-    s.remoteFamily = 'IPv4';
-    s.remotePort = 54321;
-    s.setTimeout = () => s;
-    s.setNoDelay = () => s;
-    s.setKeepAlive = () => s;
-    return s;
+    return Object.assign(s, { remoteAddress: '127.0.0.1', remoteFamily: 'IPv4', remotePort: 54321,
+      setTimeout: () => s, setNoDelay: () => s, setKeepAlive: () => s });
   };
-  let a, b;
+  /** @type {Duplex} */ let a;
+  /** @type {Duplex} */ let b;
   a = makeSide(() => b);
   b = makeSide(() => a);
   return [a, b];
@@ -97,10 +109,12 @@ const USE_TCP = await probeTcpLoopback();
 /**
  * Send a raw HTTP/1.1 request to `srv` (an { server, port } object), using real TCP when
  * available or real HTTP/1.1 over an in-memory Duplex socket pair when TCP connect is blocked.
+ * @param {Srv} srv @param {string} reqPath @param {Asking} [opts]
+ * @returns {Promise<{ status: number | undefined, headers: http.IncomingHttpHeaders, body: Buffer }>}
  */
 function rawRequest(srv, reqPath, opts = {}) {
   return new Promise((resolve, reject) => {
-    const reqOpts = {
+    /** @type {http.RequestOptions} */ const reqOpts = {
       host: '127.0.0.1',
       port: srv.port,
       method: opts.method || 'GET',
@@ -108,7 +122,7 @@ function rawRequest(srv, reqPath, opts = {}) {
       headers: opts.headers || {},
     };
     if (!USE_TCP) {
-      reqOpts.headers = { Connection: 'close', ...reqOpts.headers };
+      reqOpts.headers = { Connection: 'close', ...opts.headers };
       reqOpts.createConnection = () => {
         const [clientSock, serverSock] = makeDuplexPair();
         srv.server.emit('connection', serverSock);
@@ -116,8 +130,8 @@ function rawRequest(srv, reqPath, opts = {}) {
       };
     }
     const req = http.request(reqOpts, res => {
-      const parts = [];
-      res.on('data', d => parts.push(d));
+      /** @type {Buffer[]} */ const parts = [];
+      res.on('data', (/** @type {Buffer} */ d) => parts.push(d));
       res.on('end', () => resolve({ status: res.statusCode, headers: res.headers, body: Buffer.concat(parts) }));
     });
     req.on('error', reject);
@@ -134,10 +148,11 @@ function rawRequest(srv, reqPath, opts = {}) {
 /**
  * Standard fetch() backed by either native fetch (TCP) or real HTTP/1.1 over Duplex pair (sandbox),
  * including ReadableStream body for SSE and AbortSignal support.
+ * @param {Srv} srv
  */
 function makeFetchFor(srv) {
   if (USE_TCP) return fetch;
-  return (urlStr, init = {}) => new Promise((resolve, reject) => {
+  return asFetch((urlStr, init = {}) => new Promise((resolve, reject) => {
     const u = new URL(urlStr);
     const signal = init.signal;
     if (signal && signal.aborted) return reject(Object.assign(new Error('aborted'), { name: 'AbortError' }));
@@ -155,9 +170,9 @@ function makeFetchFor(srv) {
     }, res => {
       const isStream = String(res.headers['content-type'] || '').includes('text/event-stream');
       if (isStream) {
-        const body = new ReadableStream({
-          start(controller) {
-            res.on('data', chunk => { try { controller.enqueue(new Uint8Array(chunk)); } catch { /* closed */ } });
+        /** @type {ReadableStream<Uint8Array>} */ const body = new ReadableStream({
+          start(/** @type {ReadableStreamDefaultController<Uint8Array>} */ controller) {
+            res.on('data', (/** @type {Buffer} */ chunk) => { try { controller.enqueue(new Uint8Array(chunk)); } catch { /* closed */ } });
             res.on('end', () => { try { controller.close(); } catch { /* closed */ } });
             res.on('error', err => { try { controller.error(err); } catch { /* closed */ } });
             if (signal) {
@@ -170,26 +185,28 @@ function makeFetchFor(srv) {
           },
           cancel() { req.destroy(); res.destroy(); },
         });
-        return resolve({
-          ok: res.statusCode >= 200 && res.statusCode < 300,
+        const answer = {
+          ok: Number(res.statusCode) >= 200 && Number(res.statusCode) < 300,
           status: res.statusCode,
           body,
           async json() { throw new Error('stream'); },
-        });
+        };
+        return resolve(answer);
       }
-      const chunks = [];
-      res.on('data', d => chunks.push(d));
+      /** @type {Buffer[]} */ const chunks = [];
+      res.on('data', (/** @type {Buffer} */ d) => chunks.push(d));
       res.on('end', () => {
-        let buf = Buffer.concat(chunks);
+        /** @type {Buffer} */ let buf = Buffer.concat(chunks);
         if (res.headers['content-encoding'] === 'gzip') buf = zlib.gunzipSync(buf);
         else if (res.headers['content-encoding'] === 'br') buf = zlib.brotliDecompressSync(buf);
-        resolve({
-          ok: res.statusCode >= 200 && res.statusCode < 300,
+        const answer = {
+          ok: Number(res.statusCode) >= 200 && Number(res.statusCode) < 300,
           status: res.statusCode,
-          async json() { return JSON.parse(buf.toString('utf8')); },
+          async json() { return read({ body: buf }); },
           async text() { return buf.toString('utf8'); },
           async arrayBuffer() { return buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength); },
-        });
+        };
+        resolve(answer);
       });
     });
     req.on('error', reject);
@@ -201,19 +218,20 @@ function makeFetchFor(srv) {
     }
     if (init.body) req.write(init.body);
     req.end();
-  });
+  }));
 }
 
-/** Minimal static file server (no atlas logic) to test static export + source-http.js. */
+/** Minimal static file server (no atlas logic) to test static export + source-http.js.
+ * @param {string} dir @returns {Promise<Srv & { url: string, close(): Promise<void> }>} */
 function startStaticServer(dir) {
   const realDir = fs.realpathSync(dir);
   const server = http.createServer((req, res) => {
     const u = new URL(req.url || '/', 'http://127.0.0.1');
     const rel = decodeURIComponent(u.pathname).replace(/^\/+/, '');
     const full = path.resolve(realDir, rel);
-    if (!full.startsWith(realDir + path.sep)) { res.writeHead(403); return res.end(); }
+    if (!full.startsWith(realDir + path.sep)) { res.writeHead(403); res.end(); return; }
     fs.readFile(full, (err, data) => {
-      if (err) { res.writeHead(404); return res.end('Not found'); }
+      if (err) { res.writeHead(404); res.end('Not found'); return; }
       const ext = path.extname(full).slice(1);
       const ct = ext === 'json' ? 'application/json' : ext === 'svg' ? 'image/svg+xml' : ext === 'png' ? 'image/png' : 'application/octet-stream';
       res.writeHead(200, { 'Content-Type': ct, 'Content-Length': data.length });
@@ -223,11 +241,11 @@ function startStaticServer(dir) {
   return new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(0, '127.0.0.1', () => {
-      const addr = server.address();
+      const port = portOf(server);
       resolve({
         server,
-        port: addr.port,
-        url: `http://127.0.0.1:${addr.port}`,
+        port,
+        url: `http://127.0.0.1:${port}`,
         close: () => new Promise(r => {
           server.close(() => r());
           if (typeof server.closeAllConnections === 'function') server.closeAllConnections();
@@ -244,7 +262,7 @@ function makeGitFixture() {
   fs.writeFileSync(secretFile, 'TOP_SECRET_OUTSIDE_REPO\n');
 
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-repo-'));
-  const git = (args, env = {}) => execFileSync('git', args, {
+  const git = (/** @type {string[]} */ args, /** @type {Record<string, string>} */ env = {}) => execFileSync('git', args, {
     cwd: repo,
     stdio: 'pipe',
     env: {
@@ -296,7 +314,7 @@ function makeGitFixture() {
 
   fs.writeFileSync(path.join(repo, 'assets/icon.svg'), '<svg viewBox="0 0 64 48"><rect width="64" height="48"/></svg>\n');
   fs.writeFileSync(path.join(repo, 'assets/data.json'), JSON.stringify({ key: 'value', count: 7 }, null, 2) + '\n');
-  const bigLines = Array.from({ length: 2150 }, (_, i) => `const line_${i} = ${i}; // row ${i}`);
+  const bigLines = [...Array(2150).keys()].map(i => `const line_${i} = ${i}; // row ${i}`);
   fs.writeFileSync(path.join(repo, 'src/big.js'), bigLines.join('\n'));
 
   fs.writeFileSync(path.join(repo, 'docs/GUIDE.md'), '# Welcome\n\nIntro text.\n\n## Getting Started\n\nDetails.\n');
@@ -343,13 +361,14 @@ function makeGitFixture() {
   };
 }
 
-/** Verify structural invariants across every chunk in an index: reachability once, limits, rects, order. */
+/** Verify structural invariants across every chunk in an index: reachability once, limits, rects, order. @param {Index} idx @param {string} label */
 function verifyIndexInvariants(idx, label) {
-  const visitedNodes = new Set();
-  const visitedChunks = new Set();
+  /** @type {Set<string>} */ const visitedNodes = new Set();
+  /** @type {Set<string>} */ const visitedChunks = new Set();
   let maxNodes = 0;
   let maxBytes = 0;
 
+  /** @param {string} cid @param {string | null} expectedParentNodeId */
   function walkChunk(cid, expectedParentNodeId) {
     ok(!visitedChunks.has(cid), `${label}: chunk visited twice: ${cid}`);
     visitedChunks.add(cid);
@@ -368,36 +387,36 @@ function verifyIndexInvariants(idx, label) {
     ok(bytes <= MAX_CHUNK_BYTES, `${label}: chunk ${cid} bytes ${bytes} > ${MAX_CHUNK_BYTES}`);
     ok(Number.isFinite(c.aspect) && c.aspect > 0, `${label}: chunk ${cid} invalid aspect ${c.aspect}`);
     ok(c.up[0] === -1, `${label}: chunk ${cid} up[0] !== -1`);
-    ok((c.more[0] & 1) === 0, `${label}: chunk ${cid} node 0 must not have split bit set`);
+    ok((nth(c.more, 0) & 1) === 0, `${label}: chunk ${cid} node 0 must not have split bit set`);
     ok(c.rects[0] === 0 && c.rects[1] === 0 && c.rects[2] === 1 && c.rects[3] === 1, `${label}: chunk ${cid} root rect not unit`);
     ok(c.rects.length === c.ids.length * 4, `${label}: chunk ${cid} rects length mismatch`);
 
-    for (const lname of ['age', 'churn', 'tests']) {
+    for (const lname of /** @type {const} */ (['age', 'churn', 'tests'])) {
       const arr = c.layers && c.layers[lname];
       ok(Array.isArray(arr) && arr.length === c.ids.length, `${label}: chunk ${cid} layer ${lname} length`);
       if (arr) {
-        for (let i = 0; i < arr.length; ++i) {
-          if (!(arr[i] >= 0 && arr[i] <= 1)) { ok(false, `${label}: layer ${lname}[${i}] out of 0..1: ${arr[i]}`); break; }
+        for (const [i, v] of arr.entries()) {
+          if (!(v >= 0 && v <= 1)) { ok(false, `${label}: layer ${lname}[${i}] out of 0..1: ${v}`); break; }
         }
       }
     }
 
     for (let i = 0; i < c.ids.length; ++i) {
-      const nid = c.ids[i];
+      const nid = nth(c.ids, i), split = nth(c.more, i) & 1;
       if (i > 0) {
-        ok(c.up[i] >= 0 && c.up[i] < i, `${label}: chunk ${cid} parent after child at ${i}`);
+        ok(nth(c.up, i) >= 0 && nth(c.up, i) < i, `${label}: chunk ${cid} parent after child at ${i}`);
         ok(!visitedNodes.has(nid), `${label}: node visited twice: ${nid}`);
         visitedNodes.add(nid);
       } else if (!expectedParentNodeId) {
         ok(!visitedNodes.has(nid), `${label}: root visited twice`);
         visitedNodes.add(nid);
       }
-      const rx = c.rects[4 * i], ry = c.rects[4 * i + 1], rw = c.rects[4 * i + 2], rh = c.rects[4 * i + 3];
+      const rx = nth(c.rects, 4 * i), ry = nth(c.rects, 4 * i + 1), rw = nth(c.rects, 4 * i + 2), rh = nth(c.rects, 4 * i + 3);
       if (!(rx >= 0 && ry >= 0 && rw > 0 && rh > 0 && rx + rw <= 1 + 1e-5 && ry + rh <= 1 + 1e-5)) {
         ok(false, `${label}: rect out of unit bounds in ${cid}[${i}]: ${[rx, ry, rw, rh]}`);
       }
-      if (i > 0 && (c.more[i] & 1) && nid.startsWith('f:') && idx.nodes.get(nid).lazy) continue; // (a JSON file's parts are made when asked for: tests/atlas-parts.test.mjs)
-      if (i > 0 && (c.more[i] & 1)) {
+      if (i > 0 && split && nid.startsWith('f:') && idx.nodes.get(nid)?.lazy) continue; // (a JSON file's parts are made when asked for: tests/atlas-parts.test.mjs)
+      if (i > 0 && split) {
         walkChunk(nid, nid);
       }
     }
@@ -406,18 +425,20 @@ function verifyIndexInvariants(idx, label) {
   walkChunk(idx.rootId, null);
   ok(visitedNodes.size === idx.nodes.size, `${label}: reachable nodes ${visitedNodes.size} !== total ${idx.nodes.size}`);
   for (const id of VIEWS) if (idx.chunks.has(id)) { // the other ways to lay the first level lead to the same parts
-    visitedChunks.add(id); const c = idx.chunks.get(id); ok(c.ids.every((q, i) => !(c.more[i] & 1) || i === 0 || idx.chunks.has(q)), `${label}: ${id} leads to a chunk that is not there`);
+    visitedChunks.add(id); const c = idx.chunks.get(id); assert(c); ok(c.ids.every((q, i) => !(nth(c.more, i) & 1) || i === 0 || idx.chunks.has(q)), `${label}: ${id} leads to a chunk that is not there`);
   }
   ok(visitedChunks.size === idx.chunks.size, `${label}: reachable chunks ${visitedChunks.size} !== total ${idx.chunks.size}`);
 
   // Measure first two levels gzipped (root chunk + all direct child chunks referenced by root).
   const rootChunk = idx.chunk(idx.rootId);
-  let level01Raw = idx.chunkBuf(idx.rootId).raw.length;
-  let level01Gz = zlib.gzipSync(idx.chunkBuf(idx.rootId).raw, { level: 6 }).length;
+  assert(rootChunk);
+  const rawOf = (/** @type {string} */ id) => { const b = idx.chunkBuf(id); assert(b); return b.raw; };
+  let level01Raw = rawOf(idx.rootId).length;
+  let level01Gz = zlib.gzipSync(rawOf(idx.rootId), { level: 6 }).length;
   let level1Count = 0;
   for (let i = 1; i < rootChunk.ids.length; ++i) {
-    if (rootChunk.more[i] & 1) {
-      const buf = idx.chunkBuf(rootChunk.ids[i]).raw;
+    if (nth(rootChunk.more, i) & 1) {
+      const buf = rawOf(nth(rootChunk.ids, i));
       level01Raw += buf.length;
       level01Gz += zlib.gzipSync(buf, { level: 6 }).length;
       ++level1Count;
@@ -443,7 +464,7 @@ ok(repoStats.level01Gz < 100 * 1024, `first two levels gzipped ${repoStats.level
 
 // Check folder groups, symbols, assets, and tests layer on the fixture repo
 const sysChunk = repoIdx.chunk('system');
-ok(sysChunk.ids.includes('p:src') && sysChunk.ids.includes('p:lib') && sysChunk.ids.includes('p:web'), 'top-level folder groups present');
+ok(sysChunk && sysChunk.ids.includes('p:src') && sysChunk.ids.includes('p:lib') && sysChunk.ids.includes('p:web'), 'top-level folder groups present');
 ok(repoIdx.nodes.has('s:lib/math.js#clamp'), 'JS function symbol scanned');
 ok(repoIdx.nodes.has('s:src/dsp.cpp#renderOsc'), 'C++ function symbol scanned');
 ok(repoIdx.nodes.has('s:docs/GUIDE.md#Architecture'), 'Markdown heading symbol scanned');
@@ -456,11 +477,11 @@ const repoSrv = await startServer({ port: 0, index: repoIdx, watch: false });
 let chunkP95Ms = 0;
 let chunkMedMs = 0;
 try {
-  ok(repoSrv.server.address().address === '127.0.0.1', 'server bound strictly to 127.0.0.1');
+  ok(/** @type {import('node:net').AddressInfo} */ (repoSrv.server.address()).address === '127.0.0.1', 'server bound strictly to 127.0.0.1');
 
   const sampleIds = [...repoIdx.chunks.keys()].slice(0, 60);
   await rawRequest(repoSrv, `/atlas/chunk/${encodeURIComponent('system')}`);
-  const times = [];
+  /** @type {number[]} */ const times = [];
   for (const cid of sampleIds) {
     const t0 = performance.now();
     const r = await rawRequest(repoSrv, `/atlas/chunk/${encodeURIComponent(cid)}`, { headers: { 'Accept-Encoding': 'gzip' } });
@@ -468,8 +489,8 @@ try {
     ok(r.status === 200 && r.headers['content-encoding'] === 'gzip', `chunk ${cid} gzip 200`);
   }
   times.sort((a, b) => a - b);
-  chunkMedMs = times[Math.floor(times.length * 0.5)];
-  chunkP95Ms = times[Math.floor(times.length * 0.95)];
+  chunkMedMs = nth(times, Math.floor(times.length * 0.5));
+  chunkP95Ms = nth(times, Math.floor(times.length * 0.95));
   // Loopback HTTP p95 scaled by machine yardstick (15 ms base allows for OS loopback scheduling)
   const chunkLimit = ys.limit(15);
   ok(chunkP95Ms < chunkLimit, `chunk p95 ${chunkP95Ms.toFixed(2)} ms (limit ${chunkLimit.toFixed(1)} ms)`);
@@ -477,7 +498,7 @@ try {
   // ETag + 304 + Brotli check
   const brRes = await rawRequest(repoSrv, `/atlas/chunk/${encodeURIComponent('system')}`, { headers: { 'Accept-Encoding': 'br' } });
   ok(brRes.status === 200 && brRes.headers['content-encoding'] === 'br', 'brotli compression supported');
-  const brChunk = JSON.parse(zlib.brotliDecompressSync(brRes.body).toString('utf8'));
+  const brChunk = /** @type {Chunk} */ (read({ body: zlib.brotliDecompressSync(brRes.body) }));
   ok(brChunk.id === 'system' && brRes.headers.etag === `"${brChunk.rev}"`, 'brotli payload and ETag match');
   const r304 = await rawRequest(repoSrv, `/atlas/chunk/${encodeURIComponent('system')}`, { headers: { 'If-None-Match': brRes.headers.etag } });
   ok(r304.status === 304 && r304.body.length === 0, 'ETag returns 304 Not Modified');
@@ -485,37 +506,38 @@ try {
   // Content tokenization check on lib/math.js
   const mathRes = await rawRequest(repoSrv, `/atlas/content/${encodeURIComponent('f:lib/math.js')}`);
   ok(mathRes.status === 200, 'content of lib/math.js returns 200');
-  const mathContent = JSON.parse(mathRes.body.toString('utf8'));
-  ok(mathContent.type === 'text' && mathContent.lines.length > 30, 'lib/math.js text lines returned');
-  ok(Array.isArray(mathContent.classes) && mathContent.classes.join(',') === 'keyword,string,comment,number,name', 'tokenizer classes');
-  ok(mathContent.spans.length > 30, 'tokenizer produced spans');
-  const seenClasses = new Set(mathContent.spans.map(s => mathContent.classes[s[3]]));
+  const mathContent = /** @type {Content} */ (read(mathRes)), { lines, spans, classes } = mathContent;
+  assert(lines && spans && classes);
+  ok(mathContent.type === 'text' && lines.length > 30, 'lib/math.js text lines returned');
+  ok(Array.isArray(classes) && classes.join(',') === 'keyword,string,comment,number,name', 'tokenizer classes');
+  ok(spans.length > 30, 'tokenizer produced spans');
+  const seenClasses = new Set(spans.map(s => classes[s[3]]));
   ok(seenClasses.has('keyword') && seenClasses.has('comment') && seenClasses.has('number') && seenClasses.has('name'), 'tokenizer emits keyword/comment/number/name');
 
   // Symbol content check
   const symRes = await rawRequest(repoSrv, `/atlas/content/${encodeURIComponent('s:lib/math.js#clamp')}`);
   ok(symRes.status === 200, 'symbol content returns 200');
-  const symContent = JSON.parse(symRes.body.toString('utf8'));
-  ok(symContent.lines[0].includes('function clamp'), 'symbol content slices right lines');
+  const symContent = /** @type {Content} */ (read(symRes));
+  ok(symContent.lines?.[0]?.includes('function clamp'), 'symbol content slices right lines');
 
   // PNG image dimension check
   const pngRes = await rawRequest(repoSrv, `/atlas/content/${encodeURIComponent('f:assets/pixel.png')}`);
   ok(pngRes.status === 200, 'content of assets/pixel.png returns 200');
-  const pngContent = JSON.parse(pngRes.body.toString('utf8'));
+  const pngContent = /** @type {Content} */ (read(pngRes));
   ok(pngContent.type === 'image' && pngContent.width === 16 && pngContent.height === 12, 'PNG image dimensions parsed (16x12)');
 
   // Mounted handler test (as tools/serve.mjs will mount atlas(req, res))
   const mounted = createAtlas({ index: repoIdx, watch: false });
   const mountSrv = http.createServer((req, res) => {
-    if ((req.url || '').startsWith('/atlas/')) return mounted.atlas(req, res);
+    if ((req.url || '').startsWith('/atlas/')) { mounted.atlas(req, res); return; }
     res.writeHead(404); res.end();
   });
-  await new Promise(r => mountSrv.listen(0, '127.0.0.1', r));
-  const mSrvObj = { server: mountSrv, port: mountSrv.address().port };
+  await /** @type {Promise<void>} */ (new Promise(r => mountSrv.listen(0, '127.0.0.1', () => r())));
+  const mSrvObj = { server: mountSrv, port: portOf(mountSrv) };
   const mRes = await rawRequest(mSrvObj, '/atlas/chunk/system');
-  ok(mRes.status === 200 && JSON.parse(mRes.body.toString('utf8')).id === 'system', 'mounted atlas(req, res) handler works');
+  ok(mRes.status === 200 && /** @type {Chunk} */ (read(mRes)).id === 'system', 'mounted atlas(req, res) handler works');
   mounted.close();
-  await new Promise(r => { mountSrv.close(r); mountSrv.closeAllConnections?.(); });
+  await /** @type {Promise<void>} */ (new Promise(r => { mountSrv.close(() => r()); mountSrv.closeAllConnections?.(); }));
 } finally {
   await repoSrv.close();
   fs.rmSync(fixtureCopy, { recursive: true, force: true });
@@ -544,6 +566,7 @@ try {
   const cmdsNode = idx.nodes.get('f:web/cmds.js');
   const dspNode = idx.nodes.get('f:src/dsp.cpp');
   ok(cmdsNode && dspNode, 'fixture files indexed');
+  assert(cmdsNode && dspNode);
   ok(cmdsNode.age > dspNode.age, `git age layer: newer (${cmdsNode.age}) > older (${dspNode.age})`);
   ok(cmdsNode.churn > dspNode.churn, `git churn layer: 3 commits (${cmdsNode.churn}) > 1 commit (${dspNode.churn})`);
   ok(cmdsNode.tests === 1 && dspNode.tests === 0, `tests layer: cmds=${cmdsNode.tests}, dsp=${dspNode.tests}`);
@@ -577,11 +600,11 @@ try {
     ok(swapRes.status === 404, `security: post-index symlink escape returned ${swapRes.status} (expected 404)`);
 
     // Content pagination (> 2000 lines)
-    const p0 = JSON.parse((await rawRequest(srv, `/atlas/content/${encodeURIComponent('f:src/big.js')}?from=0`)).body.toString('utf8'));
-    const p1 = JSON.parse((await rawRequest(srv, `/atlas/content/${encodeURIComponent('f:src/big.js')}?from=2000`)).body.toString('utf8'));
-    ok(p0.lines.length === 2000 && p0.total === 2150 && p0.from === 0, 'pagination page 0');
-    ok(p1.lines.length === 150 && p1.total === 2150 && p1.from === 2000, 'pagination page 1');
-    ok(p1.spans.length > 0 && p1.spans.every(s => s[0] >= 2000 && s[0] < 2150), 'paginated spans use absolute line indices');
+    const p0 = /** @type {Content} */ (read(await rawRequest(srv, `/atlas/content/${encodeURIComponent('f:src/big.js')}?from=0`)));
+    const p1 = /** @type {Content} */ (read(await rawRequest(srv, `/atlas/content/${encodeURIComponent('f:src/big.js')}?from=2000`)));
+    ok(p0.lines?.length === 2000 && p0.total === 2150 && p0.from === 0, 'pagination page 0');
+    ok(p1.lines?.length === 150 && p1.total === 2150 && p1.from === 2000, 'pagination page 1');
+    ok(p1.spans && p1.spans.length > 0 && p1.spans.every(s => s[0] >= 2000 && s[0] < 2150), 'paginated spans use absolute line indices');
 
     // Cancelled request handling (abort mid-flight, server remains healthy)
     const ac = new AbortController();
@@ -608,9 +631,10 @@ try {
 
     // Connect SourceHttp to live server and subscribe via watch() (SSE)
     const liveSource = SourceHttp.create(srv.url, { fetch: liveFetch });
-    const liveEvents = [];
-    let resolveChanged = null;
-    const changedPromise = new Promise(r => { resolveChanged = r; });
+    /** @type {import('../ui/lib/atlas/index.js').LiveEvent[]} */ const liveEvents = [];
+    /** @typedef {{ ids: string[], at: number }} Changed */
+    /** @type {((c: Changed) => void) | null} */ let resolveChanged = null;
+    const changedPromise = /** @type {Promise<Changed>} */ (new Promise(r => { resolveChanged = r; }));
     const stopWatch = liveSource.watch(
       ids => { if (resolveChanged) { const fn = resolveChanged; resolveChanged = null; fn({ ids, at: performance.now() }); } },
       ev => { liveEvents.push(ev); }
@@ -636,22 +660,25 @@ try {
     // File watch + incremental edit latency + movedBy (< 0.01)
     const targetRel = 'src/mod_10.js';
     const targetNode = idx.nodes.get('f:' + targetRel);
-    const parentNode = targetNode.parent;
+    const parentNode = targetNode?.parent;
+    assert(parentNode);
+    const rootRev = () => { const c = idx.chunk('system'); assert(c); return c.rev; };
+    const weightOf = (/** @type {string} */ id) => { const n = idx.nodes.get(id); assert(n); return n.weight; };
     const beforeRects = Object.fromEntries(parentNode.children.map(c => [c.id, { ...c.rect }]));
-    const oldRootRev = idx.chunk('system').rev;
+    const oldRootRev = rootRev();
 
     const editStart = performance.now();
     fs.appendFileSync(path.join(fx.repo, targetRel), '\nexport function addedLiveFn() { return 99; }\n');
     const changed = await Promise.race([
       changedPromise,
-      new Promise((_, rej) => setTimeout(() => rej(new Error('SSE changed event timed out')), 2000)),
+      /** @type {Promise<never>} */ (new Promise((_, rej) => setTimeout(() => rej(new Error('SSE changed event timed out')), 2000))),
     ]);
     editEventMs = changed.at - editStart;
     // fs.watch + debounce + SSE round-trip can take 100-200 ms on a busy OS; scale by yardstick
     const editLimit = ys.limit(250);
     ok(editEventMs < editLimit, `edit -> SSE event took ${editEventMs.toFixed(1)} ms (limit ${editLimit.toFixed(0)} ms)`);
     ok(changed.ids.includes('system') && changed.ids.includes('f:' + targetRel), 'changed ids include edited file and root');
-    ok(idx.chunk('system').rev !== oldRootRev, 'ancestor total and rev updated on edit');
+    ok(rootRev() !== oldRootRev, 'ancestor total and rev updated on edit');
     ok(idx.nodes.has('s:src/mod_10.js#addedLiveFn'), 'new symbol added incrementally');
 
     const afterRects = Object.fromEntries(parentNode.children.map(c => [c.id, { ...c.rect }]));
@@ -659,16 +686,16 @@ try {
     ok(editMoved < 0.01, `small edit movedBy=${editMoved.toFixed(5)} (limit 0.01)`);
 
     // Measure a larger edit (+25% lines) and a step-crossing edit (+120% lines) as well
-    fs.appendFileSync(path.join(fx.repo, 'src/mod_11.js'), '\n' + Array.from({ length: 10 }, (_, i) => `// extra ${i}`).join('\n') + '\n');
+    fs.appendFileSync(path.join(fx.repo, 'src/mod_11.js'), '\n' + [...Array(10).keys()].map(i => `// extra ${i}`).join('\n') + '\n');
     const upBig = idx.updateFile('src/mod_11.js');
     bigEditMoved = upBig ? upBig.moved : 1;
     ok(bigEditMoved < 0.01, `larger edit movedBy=${bigEditMoved.toFixed(5)} (limit 0.01)`);
 
     // Step-crossing edit (doubles a file to trigger relayoutRoot) + verify invariants stay intact
-    const stepBefore = A.step(idx.nodes.get('f:src/mod_12.js').weight);
-    fs.appendFileSync(path.join(fx.repo, 'src/mod_12.js'), '\n' + Array.from({ length: 90 }, (_, i) => `// grow ${i}`).join('\n') + '\n');
+    const stepBefore = A.step(weightOf('f:src/mod_12.js'));
+    fs.appendFileSync(path.join(fx.repo, 'src/mod_12.js'), '\n' + [...Array(90).keys()].map(i => `// grow ${i}`).join('\n') + '\n');
     const upStep = idx.updateFile('src/mod_12.js');
-    ok(A.step(idx.nodes.get('f:src/mod_12.js').weight) > stepBefore, 'step-crossing edit crossed a step boundary');
+    ok(A.step(weightOf('f:src/mod_12.js')) > stepBefore, 'step-crossing edit crossed a step boundary');
     ok(upStep && upStep.changedIds.includes('system'), 'step-crossing edit notified root');
 
     // Removing all symbols from a file keeps tree and chunks consistent
@@ -698,15 +725,18 @@ try {
 
         const fileId = 'f:web/cmds.js';
         const [fLive, fStat] = await Promise.all([liveSource.content(fileId, 0), staticSource.content(fileId, 0)]);
+        assert(fLive.lines && fLive.spans && fStat.lines && fStat.spans);
         ok(fLive.lines.join('\n') === fStat.lines.join('\n') && fLive.spans.length === fStat.spans.length, 'file content identical across server and static');
 
         const symId = 's:web/cmds.js#helperFn';
         const [sLive, sStat] = await Promise.all([liveSource.content(symId, 0), staticSource.content(symId, 0)]);
+        assert(sLive.lines && sLive.spans && sStat.lines && sStat.spans);
         ok(sLive.lines.join('\n') === sStat.lines.join('\n') && sLive.spans.length === sStat.spans.length, 'symbol content identical across server and static');
 
         const imgId = 'f:assets/icon.svg';
         const [iLive, iStat] = await Promise.all([liveSource.content(imgId, 0), staticSource.content(imgId, 0)]);
         ok(iLive.type === 'image' && iStat.type === 'image' && iLive.width === 64 && iStat.width === 64, 'image content metadata matches');
+        assert(iLive.url && iStat.url);
         const [imgRespLive, imgRespStat] = await Promise.all([liveFetch(iLive.url), staticFetch(iStat.url)]);
         ok(imgRespLive.ok && imgRespStat.ok, 'image asset URLs fetch cleanly in both server and static modes');
 
@@ -714,7 +744,7 @@ try {
         ok(JSON.stringify(pLive) === JSON.stringify(pStat) && pLive[0] === 'system', 'path() identical across server and static');
 
         const [qLive, qStat] = await Promise.all([liveSource.search('helperFn', 10), staticSource.search('helperFn', 10)]);
-        ok(qLive.length > 0 && qStat.length > 0 && qLive[0].id === symId && qStat[0].id === symId, 'search() matches across server and static');
+        ok(qLive.length > 0 && qStat.length > 0 && qLive[0]?.id === symId && qStat[0]?.id === symId, 'search() matches across server and static');
 
         // Integration check: Space + Scene + Term render a real frame from SourceHttp with zero DOM
         const space = Space.create(staticSource);
@@ -745,14 +775,14 @@ try {
 // 3. SOURCE-HTTP RETRY, ABORT, AND ID-ESCAPING UNIT CHECKS
 // =========================================================================
 {
-  const seenUrls = [];
+  /** @type {string[]} */ const seenUrls = [];
   let calls = 0;
-  const mockFetch = async url => {
+  const mockFetch = asFetch(async url => {
     seenUrls.push(url);
     ++calls;
     if (calls < 3) return { ok: false, status: 503, json: async () => ({}) };
     return { ok: true, status: 200, json: async () => ({ v: 1, id: 's:a/b?c#d%20e' }) };
-  };
+  });
   const src = SourceHttp.create('http://127.0.0.1:9999/atlas', { mode: 'server', tries: 3, retryDelay: 5, fetch: mockFetch });
   const c = await src.chunk('s:a/b?c#d%20e');
   ok(calls === 3 && c.id === 's:a/b?c#d%20e', 'source-http retries 503 and succeeds on attempt 3');
@@ -762,34 +792,34 @@ try {
   let calls404 = 0;
   const src404 = SourceHttp.create('http://127.0.0.1:9999/atlas', {
     mode: 'server', tries: 3, retryDelay: 5,
-    fetch: async () => { ++calls404; return { ok: false, status: 404, json: async () => ({}) }; },
+    fetch: asFetch(async () => { ++calls404; return { ok: false, status: 404, json: async () => ({}) }; }),
   });
   let got404 = false;
-  try { await src404.chunk('missing'); } catch (e) { got404 = e.status === 404; }
+  try { await src404.chunk('missing'); } catch (e) { got404 = /** @type {{ status?: number }} */ (e).status === 404; }
   ok(got404 && calls404 === 1, 'source-http does not retry 404');
 
   // Abort cancels during retry backoff immediately
   const ac = new AbortController();
   const srcAbort = SourceHttp.create('http://127.0.0.1:9999/atlas', {
     mode: 'server', tries: 4, retryDelay: 2000,
-    fetch: async () => { setTimeout(() => ac.abort(), 15); return { ok: false, status: 503, json: async () => ({}) }; },
+    fetch: asFetch(async () => { setTimeout(() => ac.abort(), 15); return { ok: false, status: 503, json: async () => ({}) }; }),
   });
   const t0 = performance.now();
   let aborted = false;
-  try { await srcAbort.chunk('x', ac.signal); } catch (e) { aborted = e.name === 'AbortError'; }
+  try { await srcAbort.chunk('x', ac.signal); } catch (e) { aborted = /** @type {Error} */ (e).name === 'AbortError'; }
   ok(aborted && performance.now() - t0 < ys.limit(500), 'source-http aborts retry backoff promptly');
 
   // EventSource path in source-http.js (browser environment)
-  let esClosed = false;
+  let esClosed = /** @type {boolean} */ (false);
   let esUrl = '';
-  const listeners = new Map();
+  /** @type {Map<string, (e: { data: string }) => void>} */ const listeners = new Map();
   class MockES {
-    constructor(url) { esUrl = url; }
-    addEventListener(name, fn) { listeners.set(name, fn); }
+    constructor(/** @type {string} */ url) { esUrl = url; }
+    addEventListener(/** @type {string} */ name, /** @type {(e: { data: string }) => void} */ fn) { listeners.set(name, fn); }
     close() { esClosed = true; }
   }
-  const srcES = SourceHttp.create('http://127.0.0.1:9999/atlas', { mode: 'server', fetch: mockFetch, EventSource: MockES });
-  let gotChanged = null, gotLive = null;
+  const srcES = SourceHttp.create('http://127.0.0.1:9999/atlas', { mode: 'server', fetch: mockFetch, EventSource: /** @type {typeof EventSource} */ (/** @type {unknown} */ (MockES)) });
+  let gotChanged = /** @type {string[] | null} */ (null), gotLive = /** @type {import('../ui/lib/atlas/index.js').LiveEvent | null} */ (null);
   const stopES = srcES.watch(ids => { gotChanged = ids; }, ev => { gotLive = ev; });
   listeners.get('changed')?.({ data: JSON.stringify({ ids: ['system', 'p:core'] }) });
   listeners.get('live')?.({ data: JSON.stringify({ id: 'f:src/dsp.cpp', heat: 0.5, what: 'hit' }) });

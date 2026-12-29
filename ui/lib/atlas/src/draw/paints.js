@@ -3,20 +3,25 @@
 // colors for the same names are one small table, and no mark is made again. No page in it. MIT
 
 const ACROSS = 256, DOWN = 16, MOST = ACROSS * DOWN;
-/** red, green, blue and how much, each 0 to 255. What cannot be read is grey @param {string} c @returns {number[]} */
+/** red, green, blue and how much, each 0 to 255. What cannot be read is grey @param {string} c @returns {[r: number, g: number, b: number, a: number]} */
 function bytes(c) {
   if (c[0] === '#') {
-    const long = c.length > 5, n = [];
-    for (let i = 1; i < c.length; i += long ? 2 : 1) n.push(parseInt(long ? c.slice(i, i + 2) : c[i] + c[i], 16));
-    if (n.length < 3 || n.some(Number.isNaN)) return [128, 128, 128, 255];
-    return [n[0], n[1], n[2], n[3] ?? 255];
+    const long = c.length > 5, /** @type {number[]} */ n = [];
+    for (let i = 1; i < c.length; i += long ? 2 : 1) n.push(parseInt(long ? c.slice(i, i + 2) : c.charAt(i) + c.charAt(i), 16));
+    const [r, g, b, a = 255] = n;
+    if (r === undefined || g === undefined || b === undefined || n.some(Number.isNaN)) return [128, 128, 128, 255];
+    return [r, g, b, a];
   }
   const m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:[\s,/]+([\d.]+)(%?))?\s*\)$/.exec(c);
   if (!m) return [128, 128, 128, 255];
   const a = m[4] === undefined ? 1 : Number(m[4]) / (m[5] ? 100 : 1);
-  return [m[1], m[2], m[3]].map(v => Math.min(255, Math.round(Number(v)))).concat(Math.round(Math.min(1, a) * 255));
+  const to = (/** @type {string | undefined} */ v) => Math.min(255, Math.round(Number(v)));
+  return [to(m[1]), to(m[2]), to(m[3]), Math.round(Math.min(1, a) * 255)];
 }
 const isColor = (/** @type {string} */ c) => c[0] === '#' || c.startsWith('rgb');
+
+/** the color of a name, or the color itself @param {Readonly<Record<string, string>>} named @param {string} c */
+const colorIn = (named, c) => isColor(c) ? c : named[c] || '#808080';
 
 /** @param {Readonly<Record<string, string>>} [named] */
 function paints(named = {}) {
@@ -31,8 +36,7 @@ function paints(named = {}) {
     first = Math.min(first, row);
     last = Math.max(last, row);
   };
-  /** the color of a name, or the color itself @param {string} c */
-  const colorOf = c => isColor(c) ? c : named[c] || '#808080';
+  const colorOf = (/** @type {string} */ c) => colorIn(named, c);
   return {
     table, colorOf,
     /** the number of a color or of a name; -1 when there is no room for another @param {string} c */
@@ -65,4 +69,4 @@ function paints(named = {}) {
     },
   };
 }
-export { paints, bytes, isColor, ACROSS, DOWN, MOST };
+export { paints, bytes, colorIn, isColor, ACROSS, DOWN, MOST };

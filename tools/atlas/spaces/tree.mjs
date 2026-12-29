@@ -11,6 +11,12 @@ import {
 } from '../index.mjs';
 import { tokenizeLines } from '../tokens.mjs';
 import { sheetOf } from '../kinds.mjs';
+import { named } from '../../../ui/lib/command-graph/json.js';
+
+/** @typedef {import('../index.mjs').TreeNode} TreeNode */
+/** @typedef {import('../index.mjs').Index} Index */
+/** @typedef {import('../index.mjs').State} State */
+/** @typedef {import('../../../ui/lib/atlas/index.js').Links} Links */
 
 const GROUND = '#a5a49c';
 
@@ -33,17 +39,18 @@ const GROUND = '#a5a49c';
  * null>, root?: string }} Spec
  */
 
-/** @param {Spec} spec */
+/** @param {Spec} spec @returns {Index & { links: ReturnType<typeof joined> }} */
 export function indexTree(spec) {
   const t0 = performance.now();
-  const nodes = new Map(), likeOf = new Map(spec.likes.map((q, i) => [q.id, { ...q, rank: i }]));
+  /** @type {Map<string, TreeNode>} */ const nodes = new Map();
+  const likeOf = new Map(spec.likes.map((q, i) => [q.id, { ...q, rank: i }]));
   const top = makeNode({ id: ROOT_ID, name: spec.title, kind: 'system', color: GROUND, note: spec.note || '',
     depth: 0, layered: false });
   top.rect = { x: 0, y: 0, w: 1, h: 1 / ROOT_ASPECT };
   top.ordered = !!spec.ordered;
   nodes.set(ROOT_ID, top);
 
-  /** @param {Thing} t @param {any} up */
+  /** @param {Thing} t @param {TreeNode} up */
   const add = (t, up) => {
     if (nodes.has(t.id)) throw Error('two things have the id ' + t.id);
     const like = likeOf.get(t.like || ''),
@@ -64,10 +71,10 @@ export function indexTree(spec) {
   };
   for (const t of spec.things) add(t, top);
 
-  const sort = (/** @type {any} */ n) => {
-    if (n.planned) n.children.sort((/** @type {any} */ a, /** @type {any} */ b) =>
+  const sort = (/** @type {TreeNode} */ n) => {
+    if (n.planned) n.children.sort((a, b) =>
       Number(a.aside) - Number(b.aside) || a.rank - b.rank);
-    else if (!n.ordered) n.children.sort((/** @type {any} */ a, /** @type {any} */ b) =>
+    else if (!n.ordered) n.children.sort((a, b) =>
       Number(a.aside) - Number(b.aside) || compareByName(a, b));
     n.children.forEach(sort);
   };
@@ -76,20 +83,24 @@ export function indexTree(spec) {
   rollup(top);
   layoutSubtree(top);
 
-  const chunkBufs = new Map(), chunks = new ChunkMap(chunkBufs), chunkParent = new Map(),
-    chunkNodes = new Map();
+  /** @type {State['chunkBufs']} */ const chunkBufs = new Map();
+  /** @type {State['chunkParent']} */ const chunkParent = new Map();
+  /** @type {State['chunkNodes']} */ const chunkNodes = new Map();
+  const chunks = new ChunkMap(chunkBufs);
   const state = { nodes, chunks, chunkBufs, chunkParent, chunkNodes };
   cutSubtree(top, null, 0, state);
   layViews(top, spec.likes, state);
 
-  const list = [...nodes.values()].filter(n => !n.isGroup), low = new Map();
+  const list = [...nodes.values()].filter(n => !n.isGroup);
+  /** @type {Map<string, string>} */ const low = new Map();
   const pathOf = (/** @type {string} */ id) => {
-    const n = nodes.get(id), way = [];
-    for (let c = n && (n.ownChunkId || n.chunkId); c; c = chunkParent.get(c)) way.unshift(c);
+    const n = nodes.get(id);
+    /** @type {string[]} */ const way = [];
+    for (let c = /** @type {string | null | undefined} */ (n && (n.ownChunkId || n.chunkId)); c; c = chunkParent.get(c)) way.unshift(c);
     return way.length ? way : null;
   };
 
-  /** @param {string} id @param {number} [from] */
+  /** @param {string} id @param {number} [from] @returns {ReturnType<Index['readContent']>} */
   async function readContent(id, from = 0) {
     const n = nodes.get(id);
     if (!n || !n.hasContent || !spec.read) return null;
@@ -125,13 +136,13 @@ export function indexTree(spec) {
     readContent,
     assetPath: () => null,
     picture: async () => null,
-    resolveLiveId: (/** @type {any} */ ev) => ev && typeof ev.id === 'string' ? ev.id : '',
+    resolveLiveId: (/** @type {unknown} */ ev) => named(ev) && typeof ev['id'] === 'string' ? ev['id'] : '',
     links: joined(nodes, spec.joins || []),
   };
 }
 
 /** the connections of a space, asked for as tools/atlas/links.mjs has those of a repository
- * @param {Map<string, any>} nodes @param {Join[]} joins */
+ * @param {Map<string, TreeNode>} nodes @param {Join[]} joins */
 function joined(nodes, joins) {
   const good = joins.filter(j => j.from !== j.to && nodes.has(j.from) && nodes.has(j.to)),
     rev = String(good.length);
@@ -141,14 +152,15 @@ function joined(nodes, joins) {
     if (l) l.push(j);
     else at.set(id, [j]);
   }
-  /** @param {Iterable<Join>} list by columns, as they are sent */
+  /** @param {Iterable<Join, unknown, unknown>} list by columns, as they are sent @returns {Links} */
   const table = list => {
     const sorted = [...list].sort((a, b) => a.from < b.from ? -1 : a.from > b.from ? 1 : a.to < b.to ? -1
       : a.to > b.to ? 1 : 0);
     const ids = [...new Set(sorted.flatMap(j => [j.from, j.to]))],
       kinds = [...new Set(sorted.map(j => j.kind))], place = new Map(ids.map((id, i) => [id, i]));
+    const at = (/** @type {string} */ id) => /** @type {number} */ (place.get(id));
     return {
-      v: 1, rev, ids, kinds, from: sorted.map(j => place.get(j.from)), to: sorted.map(j => place.get(j.to)),
+      v: 1, rev, ids, kinds, from: sorted.map(j => at(j.from)), to: sorted.map(j => at(j.to)),
         n: sorted.map(j => j.n || 1),
       kind: sorted.map(j => kinds.indexOf(j.kind)),
     };
@@ -157,9 +169,9 @@ function joined(nodes, joins) {
   const forNode = id => {
     const n = nodes.get(id);
     if (!n) return null;
-    /** @type {Set<Join>} */ const found = new Set(), inside = new Set(), todo = [n];
-    while (todo.length) {
-      const q = todo.pop();
+    /** @type {Set<Join>} */ const found = new Set();
+    /** @type {Set<string>} */ const inside = new Set(), todo = [n];
+    for (let q = todo.pop(); q; q = todo.pop()) {
       inside.add(q.id);
       todo.push(...q.children);
     }
@@ -169,9 +181,8 @@ function joined(nodes, joins) {
   };
   /** @param {string[]} [mods] */
   const between = mods => {
-    const want = new Set(mods && mods.length ? mods : nodes.get(ROOT_ID)
-      .children.map((/** @type {any} */ n) => n.id));
-    const holds = (/** @type {string} */ id) => { let n = nodes.get(id);
+    const want = new Set(mods && mods.length ? mods : nodes.get(ROOT_ID)?.children.map(n => n.id));
+    const holds = (/** @type {string} */ id) => { let n = nodes.get(id) ?? null;
       while (n && !want.has(n.id)) n = n.parent; return n ? n.id : ''; };
     /** @type {Map<string, Join>} */ const sum = new Map();
     for (const j of good) {

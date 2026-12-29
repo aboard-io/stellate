@@ -1,63 +1,73 @@
 // Reads Docker Compose YAML files: services, images/builds, ports, dependencies, volumes, networks. MIT
 import { parseYaml } from '../shared/yaml.mjs';
-import { clean, clip, compactTable, count } from '../shared/util.mjs';
+import { clean, clip, compactTable, count, isList, isNames, namesIn, under } from '../shared/util.mjs';
+
+/** @import { Data, Fact, Fields, Part, Read } from '../shared/util.mjs' */
+
+/** @typedef {Fields<'image' | 'build' | 'ports' | 'depends_on'>} Service */
 
 /** Format a service's image or build source cleanly.
- * @param {any} svc
+ * @param {Service} svc
  * @returns {string} */
 function sourceOf(svc) {
   if (typeof svc.image === 'string' && clean(svc.image)) return clean(svc.image);
   if (typeof svc.build === 'string' && clean(svc.build)) return 'build ' + clean(svc.build);
-  if (svc.build && typeof svc.build === 'object') {
-    const ctx = typeof svc.build.context === 'string' ? clean(svc.build.context) : '.';
-    const df = typeof svc.build.dockerfile === 'string' ? ` (${clean(svc.build.dockerfile)})` : '';
+  /** @type {Fields<'context' | 'dockerfile'> | null} */
+  const build = namesIn(svc.build);
+  if (build) {
+    const ctx = typeof build.context === 'string' ? clean(build.context) : '.';
+    const df = typeof build.dockerfile === 'string' ? ` (${clean(build.dockerfile)})` : '';
     return 'build ' + ctx + df;
   }
   return '';
 }
 
 /** Format a service's published ports cleanly.
- * @param {any} ports
+ * @param {Data | undefined} ports
  * @returns {string} */
 function portsOf(ports) {
-  if (!Array.isArray(ports)) return '';
+  if (!isList(ports)) return '';
   return ports
     .map(p => {
       if (typeof p === 'string' || typeof p === 'number') return String(p);
-      if (p && typeof p === 'object') {
-        const pub = p.published !== undefined ? String(p.published) : '';
-        const tgt = p.target !== undefined ? String(p.target) : '';
-        return pub && tgt ? `${pub}:${tgt}` : (tgt || pub);
-      }
-      return '';
+      const published = under(p, 'published');
+      const target = under(p, 'target');
+      const pub = published !== undefined ? String(published) : '';
+      const tgt = target !== undefined ? String(target) : '';
+      return pub && tgt ? `${pub}:${tgt}` : (tgt || pub);
     })
     .filter(Boolean)
     .join(', ');
 }
 
 /** Format a service's depends_on entries cleanly.
- * @param {any} dep
+ * @param {Data | undefined} dep
  * @returns {string} */
 function dependsOf(dep) {
-  if (Array.isArray(dep)) return dep.map(String).join(', ');
-  if (dep && typeof dep === 'object') return Object.keys(dep).join(', ');
-  return '';
+  if (isList(dep)) return dep.map(String).join(', ');
+  return Object.keys(namesIn(dep) || {}).join(', ');
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
-  const doc = parseYaml(text);
-  if (!doc || typeof doc !== 'object' || Array.isArray(doc)) return null;
-  if (!doc.services || typeof doc.services !== 'object' || Array.isArray(doc.services)) return null;
+  const got = parseYaml(text);
+  if (!isNames(got)) return null;
+  /** @type {Fields<'services' | 'volumes' | 'networks' | 'name' | 'version'>} */
+  const doc = got;
+  if (!isNames(doc.services)) return null;
 
-  const entries = Object.entries(doc.services).filter(([, s]) => s && typeof s === 'object');
+  /** @type {Array<[string, Service]>} */
+  const entries = Object.entries(doc.services).flatMap(([id, held]) => {
+    const svc = namesIn(held);
+    return svc ? [[id, svc]] : [];
+  });
   if (!entries.length) return null;
 
-  const volumes = doc.volumes && typeof doc.volumes === 'object' ? Object.keys(doc.volumes) : [];
-  const networks = doc.networks && typeof doc.networks === 'object' ? Object.keys(doc.networks) : [];
+  const volumes = Object.keys(namesIn(doc.volumes) || {});
+  const networks = Object.keys(namesIn(doc.networks) || {});
 
   const title = typeof doc.name === 'string' && clean(doc.name) ? clean(doc.name) : name;
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [['Services', count(entries.length, 'service')]];
   if (volumes.length) facts.push(['Volumes', count(volumes.length, 'volume')]);
   if (networks.length) facts.push(['Networks', count(networks.length, 'network')]);
@@ -72,7 +82,7 @@ export function read({ text, name }) {
     clip(dependsOf(svc.depends_on), 40)
   ]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   const tbl = compactTable(['Service', 'Image or build', 'Ports', 'Depends on'], rows);
   if (tbl) parts.push({ name: 'Services', table: tbl });

@@ -4,6 +4,7 @@
 // and put back after: code, links to other files, and pictures. `toHtml` has no page in it. MIT
 
 /** @typedef {{ href: string, id?: string }} Link  id: a place on the map */
+/** what is asked of TinyLittleOffice's reader (ui/vendor/tlo/doc.js) @typedef {{ parse(text: string): unknown, docToHtml(doc: unknown, o: { title: string }): string }} Reader */
 /** @typedef {{ link?: (href: string) => Link | null, picture?: (src: string) => string | null, code?: (text: string, lang: string) => string }} Ways */
 
 const escape = (/** @type {string} */ s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -11,7 +12,7 @@ const escape = (/** @type {string} */ s) => s.replace(/&/g, '&amp;').replace(/</
 const safe = (/** @type {string} */ href) => /^(https?:|mailto:)/i.test(href);
 
 /** Markdown as the inside of a page
- * @param {any} reader ui/vendor/tlo/doc.js @param {string} text @param {Ways} [ways] @returns {string} */
+ * @param {Reader} reader @param {string} text @param {Ways} [ways] @returns {string} */
 function toHtml(reader, text, ways = {}) {
   /** @type {string[]} */ const kept = [];
   // (a private letter on each side, which no text has, and which the reader leaves alone)
@@ -31,9 +32,9 @@ function toHtml(reader, text, ways = {}) {
   };
   /** what is in a line: code first, for nothing in it means anything else */
   const inline = (/** @type {string} */ line) => line
-    .replace(/(`+)(?!`)(.+?)(?<!`)\1(?!`)/g, (_, __, body) => keep(`<code>${escape(body.replace(/^ (.+) $/, '$1'))}</code>`))
-    .replace(/!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g, (_, alt, src) => image(alt, src))
-    .replace(/(?<!!)\[([^\]]+)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g, (all, words, href) =>
+    .replace(/(`+)(?!`)(.+?)(?<!`)\1(?!`)/g, (_, /** @type {string} */ __, /** @type {string} */ body) => keep(`<code>${escape(body.replace(/^ (.+) $/, '$1'))}</code>`))
+    .replace(/!\[([^\]]*)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g, (_, /** @type {string} */ alt, /** @type {string} */ src) => image(alt, src))
+    .replace(/(?<!!)\[([^\]]+)\]\(\s*<?([^)\s>]+)>?(?:\s+"[^"]*")?\s*\)/g, (all, /** @type {string} */ words, /** @type {string} */ href) =>
       // (an address of a kind that is not followed is only words)
       !safe(href) && /^[a-z][\w+.-]*:/i.test(href) && !(ways.link && ways.link(href)) ? all : anchor(words, href));
 
@@ -41,20 +42,22 @@ function toHtml(reader, text, ways = {}) {
   /** whether the last line can be gone on from */ let runs = false;
   const lines = text.replace(/\r\n?/g, '\n').replace(/[\uE000\uE001]/g, '').split('\n');
   for (let i = 0; i < lines.length; ++i) {
-    const open = /^(\s*(?:[-*+]\s+|\d+[.)]\s+)?)(`{3,}|~{3,})\s*([^`\s]*)[^`]*$/.exec(lines[i]);
+    const line = /** @type {string} */ (lines[i]), open = /^(\s*(?:[-*+]\s+|\d+[.)]\s+)?)(`{3,}|~{3,})\s*([^`\s]*)[^`]*$/.exec(line);
     if (!open) {
       // (a line that only goes on from the last is the same paragraph: a file is wrapped where its writer liked)
-      const line = lines[i], last = out.length ? out[out.length - 1] : '';
-      const goes = runs && line.trim() && !/^\s*([#>|]|[-*+]\s|\d+[.)]\s|([-*_=]\s*){3,}$)/.test(line) && !/( {2}|\\)$/.test(lines[i - 1]);
+      const last = out.at(-1) ?? '';
+      const goes = runs && line.trim() && !/^\s*([#>|]|[-*+]\s|\d+[.)]\s|([-*_=]\s*){3,}$)/.test(line) && !/( {2}|\\)$/.test(lines[i - 1] ?? '');
       if (goes) out[out.length - 1] = last.trimEnd() + ' ' + inline(line.trim());
       else out.push(inline(line));
       runs = !!line.trim() && !/^\s*([#|]|([-*_=]\s*){3,}$)/.test(line);
       continue;
     }
     runs = false;
-    const [, before, fence, lang] = open, indent = before.replace(/\S/g, ' '), body = [];
-    const closes = new RegExp(`^\\s*${fence[0]}{${fence.length},}\\s*$`);
-    while (++i < lines.length && !closes.test(lines[i])) body.push(lines[i].startsWith(indent) ? lines[i].slice(indent.length) : lines[i].trimStart());
+    const [, before, fence, lang] = /** @type {[string, string, string, string]} */ (/** @type {string[]} */ (open)), indent = before.replace(/\S/g, ' ');
+    /** @type {string[]} */ const body = [];
+    const closes = new RegExp(`^\\s*${fence.charAt(0)}{${fence.length},}\\s*$`);
+    /** @type {string | undefined} */ let l;
+    while ((l = lines[++i]) !== undefined && !closes.test(l)) body.push(l.startsWith(indent) ? l.slice(indent.length) : l.trimStart());
     if (!before.trim()) out.push('');
     out.push(before + keep(code(body.join('\n'), lang)));
     if (!before.trim()) out.push('');
@@ -71,11 +74,12 @@ function toHtml(reader, text, ways = {}) {
 /** which heading a line of the text is under: its number, from 0, or -1 @param {string[]} lines @param {number} at */
 function headingAt(lines, at) {
   let n = -1, fence = '';
-  for (let i = 0; i <= Math.min(at, lines.length - 1); ++i) {
-    const f = /^\s*(`{3,}|~{3,})/.exec(lines[i]);
-    if (f && !fence) fence = f[1][0];
-    else if (f && f[1][0] === fence) fence = '';
-    else if (!fence && /^#{1,6}\s+\S/.test(lines[i])) ++n;
+  for (const [i, line] of lines.entries()) {
+    if (i > at) break;
+    const f = /^\s*(`{3}|~{3})/.exec(line)?.[1]?.charAt(0);
+    if (f && !fence) fence = f;
+    else if (f && f === fence) fence = '';
+    else if (!fence && /^#{1,6}\s+\S/.test(line)) ++n;
   }
   return n;
 }
@@ -84,18 +88,19 @@ function headingAt(lines, at) {
  * that go over the end of a line are closed there and opened again @param {string} html */
 function linesOf(html) {
   /** @type {string[]} */ const open = [];
-  const out = [''];
+  /** @type {string[]} */ const out = [];
+  let line = '';
   for (const q of html.split(/(<[^>]*>|\n)/)) {
     if (q === '\n') {
-      out[out.length - 1] += '</span>'.repeat(open.length);
-      out.push(open.join(''));
+      out.push(line + '</span>'.repeat(open.length));
+      line = open.join('');
       continue;
     }
     if (q.startsWith('</')) open.pop();
     else if (q.startsWith('<')) open.push(q);
-    out[out.length - 1] += q;
+    line += q;
   }
-  if (out.length > 1 && !out[out.length - 1].replace(/<[^>]*>/g, '')) out.pop();
+  if (!out.length || line.replace(/<[^>]*>/g, '')) out.push(line);
   return out.map(l => {
     const s = l.replace(/<[^>]*>/g, ''), n = Math.min(12, s.length - s.trimStart().length) + 2;
     return `<span class="dp-line" style="--hang:${n}ch">${s ? l : '<br>'}</span>`;
@@ -110,15 +115,16 @@ function nameCells(t) {
     r.setAttribute('role', 'row');
     [...r.cells].forEach((c, i) => {
       c.setAttribute('role', c.tagName === 'TH' ? 'columnheader' : 'cell');
-      if (c.tagName === 'TD' && heads[i]) c.dataset.head = heads[i];
+      const head = heads[i];
+      if (c.tagName === 'TD' && head) c.dataset['head'] = head;
     });
   }
   return heads.length;
 }
 
 /** The page, in a box. at: the line to begin at
- * @param {HTMLElement} box @param {{ reader: any, text: string, name: string, at?: number,
- * top?: number, ways?: Ways, focus?: boolean, go?: (id: string) => void }} o */
+ * @param {HTMLElement} box @param {{ reader: Reader, text: string, name: string, at?: number | undefined,
+ * top?: number | undefined, ways?: Ways, focus?: boolean, go?: (id: string) => void }} o */
 function mount(box, o) {
   const el = document.createElement('div'), page = document.createElement('article');
   el.className = 'dp';
@@ -156,8 +162,8 @@ function mount(box, o) {
   page.addEventListener('click', e => {
     const a = e.target instanceof Element ? e.target.closest('a') : null;
     if (!a) return;
-    const href = a.getAttribute('href') || '';
-    if (a.dataset.id && o.go && !e.metaKey && !e.ctrlKey) { e.preventDefault(); o.go(a.dataset.id); }
+    const href = a.getAttribute('href') || '', id = a.dataset['id'];
+    if (id && o.go && !e.metaKey && !e.ctrlKey) { e.preventDefault(); o.go(id); }
     else if (href.startsWith('#')) {
       e.preventDefault();
       const slug = decodeURIComponent(href.slice(1));

@@ -2,6 +2,8 @@
 import { findColorsInValue, toHexColor } from '../shared/colors.mjs';
 import { clean, clip, count } from '../shared/util.mjs';
 
+/** @import { Fact, Part, Read, Swatch } from '../shared/util.mjs' */
+
 /** Remove block comments while keeping strings intact.
  * @param {string} css
  * @returns {string} */
@@ -78,7 +80,7 @@ function parseDecls(body) {
   return out;
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   const src = stripComments(text);
   let ruleCount = 0;
@@ -213,7 +215,7 @@ export function read({ text, name }) {
     return null;
   }
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [];
   if (ruleCount) facts.push(['Rules', count(ruleCount, 'rule')]);
   if (colorMap.size) facts.push(['Colors', count(colorMap.size, 'color')]);
@@ -222,10 +224,10 @@ export function read({ text, name }) {
   if (imports.length) facts.push(['Imports', count(imports.length, 'import')]);
   if (fontFaceCount) facts.push(['Font faces', count(fontFaceCount, 'face')]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   if (colorMap.size) {
-    /** @type {Array<[string, string]>} */
+    /** @type {Swatch[]} */
     const palette = [...colorMap.entries()]
       .sort((a, b) => b[1].uses - a[1].uses)
       .map(([hex, info]) => [info.label || count(info.uses, 'use'), hex]);

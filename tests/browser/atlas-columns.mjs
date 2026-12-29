@@ -3,13 +3,15 @@ import assert from 'node:assert/strict';
 import { chromium } from './site.mjs';
 import { serveSpace } from '../../tools/atlas/spaces/serve.mjs';
 import { indexTree } from '../../tools/atlas/spaces/tree.mjs';
+/** @typedef {import('../../tools/atlas/spaces/tree.mjs').Thing} Thing */
 
 // A known order and depth, independent of what is in this checkout.
 const documentId = 'f:lake.md';
+/** @param {string} id @param {string} name @param {Thing[]} [kids] */
 const place = (id, name, kids) => ({
-  id, name, kids, ordered: true, kind: 'place', size: 3, note: 'Near the coast'
+  id, name, ...(kids ? { kids } : {}), ordered: true, kind: 'place', size: 3, note: 'Near the coast'
 });
-let things = [
+/** @type {Thing[]} */ let things = [
   { ...place(documentId, 'Lake'), words: true },
   { ...place('delta & bay', 'Delta'), words: true },
   { ...place('f:places.json', 'Names'), words: true }
@@ -24,8 +26,8 @@ const index = indexTree({
 });
 // The fixture already returns the text as written.
 const content = index.readContent;
-index.readContent = (id, from) => content(id.replace(/~written$/, ''), from);
-const errors = [];
+index.readContent = (/** @type {string} */ id, /** @type {number | undefined} */ from) => content(id.replace(/~written$/, ''), from);
+/** @type {string[]} */ const errors = [];
 const browser = await chromium.launch();
 const server = await serveSpace(index, { port: 0 });
 try {
@@ -35,8 +37,8 @@ try {
   page.on('pageerror', e => errors.push(e.message));
   const rest = () => page.waitForFunction(() => window.map?.ready && !map.moving &&
     !map.space.size.going && !document.querySelector('.browser-lists[aria-busy=true]'));
-  const button = name => page.getByRole('button', { name, exact: true });
-  const key = k => page.keyboard.press(k);
+  const button = (/** @type {string} */ name) => page.getByRole('button', { name, exact: true });
+  const key = (/** @type {string} */ k) => page.keyboard.press(k);
   const boxes = page.locator('.browser-lists [role=listbox]');
   const current = page.locator('.browser-lists [role=option][tabindex="0"]');
   const preview = page.locator('.browser-preview');
@@ -74,7 +76,7 @@ try {
   const before = await preview.boundingBox();
   await key('ArrowUp');
   const after = await preview.boundingBox();
-  assert(after.height > before.height);
+  assert(after && before && after.height > before.height);
   await key('Tab');
   assert(await preview.evaluate(e => e === document.activeElement));
   await key('Escape');
@@ -90,6 +92,7 @@ try {
   assert.equal(await grip.getAttribute('aria-valuenow'), '55');
   assert.equal(page.url(), url);
   const handle = await grip.boundingBox();
+  assert(handle);
   const x = handle.x + handle.width / 2, y = handle.y + handle.height / 2;
   await page.mouse.move(x, y);
   await page.mouse.down();
@@ -102,7 +105,7 @@ try {
   assert.equal(await page.locator('#map').getAttribute('data-view'), 'map');
   await key('Escape');
   await page.waitForFunction(() => map.lock.state === 'free' &&
-    document.querySelector('#map').dataset.view === 'browser');
+    /** @type {HTMLElement} */ (document.querySelector('#map')).dataset['view'] === 'browser');
   await rest();
   await page.evaluate(() => map.go('f:places.json', { now: true }));
   const tree = preview.locator('.dv [role=tree]');
@@ -112,7 +115,7 @@ try {
   await rest();
   // (the columns follow the map a frame later)
   await page.waitForFunction(id =>
-    document.querySelector('.browser-lists [tabindex="0"]')?.dataset.id === id, documentId);
+    /** @type {HTMLElement | null} */ (document.querySelector('.browser-lists [tabindex="0"]'))?.dataset['id'] === id, documentId);
   await page.setViewportSize({ width: 320, height: 720 });
   await rest();
   await page.waitForFunction(() => document.querySelectorAll('[role=listbox]').length === 1);
@@ -130,7 +133,7 @@ try {
   assert.equal(await page.evaluate(() => map.model.set.type), 4);
   assert(await page.locator('.atlas-access').evaluate(e => e.scrollWidth <= e.clientWidth));
   // (found and measured at once: the list may be drawn anew between the two)
-  assert(await page.evaluate(() => { const e = document.querySelector('.browser-lists [role=option][tabindex="0"]'); return e.offsetHeight >= 44 && e.scrollWidth <= e.clientWidth; }));
+  assert(await page.evaluate(() => { const e = /** @type {HTMLElement} */ (document.querySelector('.browser-lists [role=option][tabindex="0"]')); return e.offsetHeight >= 44 && e.scrollWidth <= e.clientWidth; }));
   assert.deepEqual(errors, []);
   console.log('Browser passed navigation, preview, address, touch and large type');
 } finally {

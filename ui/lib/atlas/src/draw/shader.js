@@ -18,7 +18,8 @@ precision highp float; precision highp int; precision highp sampler2D;
 layout(location = 0) in vec4 box;
 layout(location = 1) in uvec4 how;
 uniform vec2 win; uniform float dpr;
-uniform sampler2D paints, clips, picture;
+uniform sampler2D paints, clips;
+uniform lowp sampler2D picture;
 out vec2 p; flat out vec4 shape; flat out vec4 color; flat out int kind;
 void main() {
   vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1), from = box.xy, size = box.zw, s;
@@ -65,7 +66,7 @@ precision highp float; precision highp int; precision highp sampler2DArray;
 in vec2 p; flat in vec4 shape; flat in vec4 color; flat in int kind;
 uniform float dpr;
 uniform sampler2DArray letters, colored;
-uniform sampler2D picture;
+uniform lowp sampler2D picture;
 out vec4 o;
 void main() {
   float a;

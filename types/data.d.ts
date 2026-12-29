@@ -23,7 +23,8 @@ export interface Item {
   /** from and to, in years */
   when?: readonly [number, number];
   /** what your own rows hold. `match` and `where` look in it by name; your own plug-ins do what they like. One name is
-   * the library's: with `door: true` a thing leads to another place, and is no tab beside its neighbours */
+   * the library's: with `door: true` a thing leads to another place, and is no tab beside its neighbours. Who made the rows knows what they
+   * hold, and says it: `Thing & { data: { load: number } }` */
   data?: unknown;
   /** how many children it has, when they are to be asked for */
   count?: number;

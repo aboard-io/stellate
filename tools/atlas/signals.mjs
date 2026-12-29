@@ -10,6 +10,34 @@
 // the fields it knows. Nothing here is written to the store but the changes.
 // MIT
 import crypto from 'node:crypto';
+import { list, named } from '../../ui/lib/command-graph/json.js';
+
+/** @template T @typedef {import('../../ui/lib/atlas/peers.js').Raw<T>} Raw */
+/** @typedef {import('../../ui/lib/atlas/peers.js').PeerOp} PeerOp */
+/** @typedef {import('../../ui/lib/atlas/peers.js').Hlc} Hlc */
+/** @typedef {import('./live.mjs').Actor} Actor */
+/** @typedef {import('./live.mjs').Outcome<object>} Outcome */
+/** A change as it was given: whole, but what kind it is is only looked at when it is done.
+ * @typedef {Omit<PeerOp, 'kind' | 'room' | 'place' | 'text'>
+ *   & { kind: string, room: string | undefined, place: string | undefined, text: string | undefined }} Op */
+/** A peer's place in a room. @typedef {{ id: string, room: string, key: string }} Seat */
+/** One tab, by its connection. @typedef {{ ws: Pick<import('./ws.mjs').WebSocketLine, 'sendJson'>, actor: Actor, peer?: Seat | null }} Client */
+/** @typedef {{ peers: Map<string, Client>, keys: Map<string, { key: string, role: Actor['role'] }> }} Room */
+/** What a page says here; none of it is taken at its word. @typedef {Raw<{ type: string, req_id: string, room_id: string, key: string,
+ *   peer: string, most: number, to: string, epoch: number, candidate: RTCIceCandidateInit, offerer: boolean, boot: number, sdp: string,
+ *   op: PeerOp, ids: string[] }>} Said */
+/** The parts of tools/atlas/live.mjs that this needs. @typedef {{
+ *   can(who: Actor, verb: 'rtc'): boolean,
+ *   allowRate(key: string, capacity: number, perSec: number): boolean,
+ *   store: Pick<import('./store.mjs').Store, 'getRoom' | 'getMessage' | 'peerOp' | 'addPeerOp'>,
+ *   sendMessage(by: Actor, input: { room_id: string, text: string | undefined }, id: string): Outcome,
+ *   addNote(by: Actor, input: { on: string, text: string | undefined }, id: string): Outcome,
+ *   editMessage(by: Actor, id: string, text: string | undefined): Outcome,
+ *   deleteMessage(by: Actor, id: string): Outcome,
+ *   deleteNote(by: Actor, id: string): Outcome,
+ *   resolveNote(by: Actor, id: string): Outcome,
+ *   reopenNote(by: Actor, id: string): Outcome
+ * }} Live */
 
 export const MAX_ROOM_PEERS = 50;
 export const MAX_SDP_BYTES = 16 * 1024;
@@ -23,16 +51,22 @@ const RELAYED = new Set(['rtc.offer', 'rtc.answer', 'rtc.ice', 'rtc.bye']);
 const TYPES = new Set(['rtc.join', 'rtc.leave', ...RELAYED, 'op.push', 'op.sync']);
 const OP_ID = /^(.{1,200}):(\d{1,9})$/;
 
-/** A peer's name: whose it is, and which key it signs with. The page makes the same one. */
+/** A peer's name: whose it is, and which key it signs with. The page makes the same one. @param {string} who @param {string} key */
 export function peerName(who, key) {
   const hash = crypto.createHash('sha256').update(key, 'utf8').digest('base64url').slice(0, 22);
   return who + '~' + hash;
 }
 
+/** @param {unknown} v @param {number} most @returns {v is string} */
 const isText = (v, most) => typeof v === 'string' && v.length > 0 && v.length <= most;
-const isCount = v => Number.isSafeInteger(v) && v >= 0;
+/** @param {unknown} v @returns {v is number} */
+const isCount = v => typeof v === 'number' && Number.isSafeInteger(v) && v >= 0;
+/** @param {unknown} v @returns {v is string | undefined} */
+const isMaybeText = v => v === undefined || typeof v === 'string';
+/** @param {unknown} v @returns {v is string} */
+const isOpId = v => typeof v === 'string' && OP_ID.test(v);
 
-/** What is passed on of an offer, an answer, a candidate or a goodbye; null when it is none of these. */
+/** What is passed on of an offer, an answer, a candidate or a goodbye; null when it is none of these. @param {string} type @param {Said} msg */
 function relayed(type, msg) {
   if (type === 'rtc.bye') {
     return {};
@@ -41,11 +75,11 @@ function relayed(type, msg) {
     return null;
   }
   if (type === 'rtc.ice') {
-    const c = msg.candidate;
-    if (!c || typeof c !== 'object' || typeof c.candidate !== 'string'
-      || c.candidate.length > MAX_ICE_BYTES) {
+    const c = /** @type {Raw<RTCIceCandidateInit>} */ (named(msg.candidate) ? msg.candidate : {});
+    if (typeof c.candidate !== 'string' || c.candidate.length > MAX_ICE_BYTES) {
       return null;
     }
+    /** @type {RTCIceCandidateInit} */
     const out = { candidate: c.candidate };
     if (isText(c.sdpMid, 64)) {
       out.sdpMid = c.sdpMid;
@@ -62,36 +96,37 @@ function relayed(type, msg) {
   return { epoch: msg.epoch, boot: msg.boot, sdp: msg.sdp };
 }
 
-/** What is signed of a change, and nothing else that came with it; null when it is not one. */
+/** What is signed of a change, and nothing else that came with it; null when it is not one. @param {unknown} op @returns {Op | null} */
 function wholeOp(op) {
-  const parts = op && typeof op === 'object' && isText(op.id, 220) ? OP_ID.exec(op.id) : null;
-  if (!parts || op.author !== parts[1] || op.seq !== Number(parts[2]) || !isText(op.kind, 20)
-    || (op.kind === 'create' ? op.target !== op.id : !isText(op.target, 220) || !OP_ID.test(op.target))
-    || !op.hlc || !isCount(op.hlc.ts) || !isCount(op.hlc.c) || !isText(op.sig, 200)
-    || !Array.isArray(op.deps) || op.deps.length > 16 || !op.deps.every(d => isText(d, 220))
-    || ['text', 'place', 'room'].some(k => op[k] !== undefined && typeof op[k] !== 'string')) {
+  const { id, author, seq, hlc, deps, kind, target, room, place, text, sig } = /** @type {Raw<PeerOp>} */ (named(op) ? op : {});
+  const { ts, c } = /** @type {Raw<Hlc>} */ (named(hlc) ? hlc : {});
+  if (!isText(id, 220)) {
     return null;
   }
-  const { id, author, seq, kind, target, sig, text, place, room } = op;
-  const { ts, c } = op.hlc;
-  return { id, author, seq, hlc: { ts, c }, deps: [...op.deps], kind, target, room, place, text, sig };
+  const [, who, count] = OP_ID.exec(id) ?? [];
+  if (!who || author !== who || !isCount(seq) || seq !== Number(count) || !isText(kind, 20)
+    || !isText(target, 220) || (kind === 'create' ? target !== id : !OP_ID.test(target))
+    || !isCount(ts) || !isCount(c) || !isText(sig, 200)
+    || !list(deps) || deps.length > 16 || !deps.every(d => isText(d, 220))
+    || !isMaybeText(text) || !isMaybeText(place) || !isMaybeText(room)) {
+    return null;
+  }
+  return { id, author, seq, hlc: { ts, c }, deps: [...deps], kind, target, room, place, text, sig };
 }
 
-/** What a change says, to tell it from another of its name. (The signature differs each time it is made.) */
+/** What a change says, to tell it from another of its name. (The signature differs each time it is made.) @param {Op} op */
 function shaOf(op) {
   const said = [op.id, op.hlc.ts, op.hlc.c, op.deps, op.kind, op.target, op.room, op.place, op.text];
   return crypto.createHash('sha256').update(JSON.stringify(said), 'utf8').digest('base64url');
 }
 
-/**
- * @param {Record<string, any>} live the parts of tools/atlas/live.mjs this needs
- */
+/** @param {Live} live */
 export function createSignals(live) {
-  /** @type {Map<string, { peers: Map<string, any>, keys: Map<string, { key: string, role: string }> }>} */
+  /** @type {Map<string, Room>} */
   const rooms = new Map();
   let relays = 0;
 
-  const refuse = (client, msg, status, error) => {
+  const refuse = (/** @type {Client} */ client, /** @type {Said} */ msg, /** @type {number} */ status, /** @type {string} */ error) => {
     client.ws.sendJson({
       type: 'error',
       ...(typeof msg.req_id === 'string' ? { req_id: msg.req_id.slice(0, 40) } : {}),
@@ -101,7 +136,7 @@ export function createSignals(live) {
     });
   };
 
-  const toRoom = (room, except, obj) => {
+  const toRoom = (/** @type {Room} */ room, /** @type {Client} */ except, /** @type {object} */ obj) => {
     for (const other of [...room.peers.values()]) {
       if (other !== except) {
         other.ws.sendJson(obj);
@@ -109,7 +144,7 @@ export function createSignals(live) {
     }
   };
 
-  /** A tab left its room: by saying so, by its connection's end (`cut`), or by its invitation's. */
+  /** A tab left its room: by saying so, by its connection's end (`cut`), or by its invitation's. @param {Client} client */
   function gone(client, reason = 'cut') {
     const at = client.peer;
     if (!at) {
@@ -129,13 +164,14 @@ export function createSignals(live) {
     toRoom(room, client, { type: 'rtc.left', peer: at.id, reason });
   }
 
-  const about = client => ({
-    peer: client.peer.id,
-    who: client.actor.id,
-    role: client.actor.role,
-    key: client.peer.key,
+  const about = (/** @type {Actor} */ actor, /** @type {Seat} */ seat) => ({
+    peer: seat.id,
+    who: actor.id,
+    role: actor.role,
+    key: seat.key,
   });
 
+  /** @param {Client} client @param {Said} msg */
   function join(client, msg) {
     const { room_id: roomId, key, peer } = msg;
     if (!isText(roomId, 512) || !live.store.getRoom(roomId)) {
@@ -177,19 +213,20 @@ export function createSignals(live) {
     client.ws.sendJson({
       type: 'rtc.peers',
       room_id: roomId,
-      peers: [...room.peers.values()].map(about),
+      peers: [...room.peers.values()].flatMap(c => (c.peer ? [about(c.actor, c.peer)] : [])),
       keys: Object.fromEntries(room.keys),
     });
     // (a connection that would not take that is closed, and has left already)
     if (client.peer) {
-      toRoom(room, client, { type: 'rtc.joined', ...about(client) });
+      toRoom(room, client, { type: 'rtc.joined', ...about(client.actor, client.peer) });
     }
   }
 
+  /** @param {Client} client @param {string} type @param {Said} msg */
   function relay(client, type, msg) {
     const at = client.peer;
-    const to = at && typeof msg.to === 'string' ? rooms.get(at.room).peers.get(msg.to) : null;
-    if (!to || to === client) {
+    const to = at && typeof msg.to === 'string' ? rooms.get(at.room)?.peers.get(msg.to) : null;
+    if (!at || !to || to === client) {
       return refuse(client, msg, 404, 'Nobody of that name in this room');
     }
     const body = relayed(type, msg);
@@ -200,7 +237,8 @@ export function createSignals(live) {
     to.ws.sendJson({ type, from: at.id, ...body });
   }
 
-  /** Do what a change says, by the same functions and permissions as anyone's; what it makes has its name. */
+  /** Do what a change says, by the same functions and permissions as anyone's; what it makes has its name.
+   * @param {Actor} actor @param {Op} op @param {string} roomId @returns {{ ok: true, id: string } | import('./live.mjs').Refusal} */
   function apply(actor, op, roomId) {
     const id = 'p:' + (op.kind === 'create' ? op.id : op.target);
     if (op.kind === 'create') {
@@ -211,12 +249,13 @@ export function createSignals(live) {
       const r = op.place
         ? live.addNote(actor, { on: op.place, text: op.text }, id)
         : live.sendMessage(actor, { room_id: roomId, text: op.text }, id);
-      return { ...r, id };
+      return r.ok ? { ok: true, id } : r;
     }
     const target = live.store.getMessage(id);
     if (!target) {
       return { ok: false, status: 404, error: 'Nothing of that name' };
     }
+    /** @type {{ ok: true } | import('./live.mjs').Refusal} */
     let r;
     if (op.kind === 'edit') {
       r = live.editMessage(actor, id, op.text);
@@ -230,13 +269,14 @@ export function createSignals(live) {
     } else {
       r = { ok: false, status: 400, error: 'Unknown kind' };
     }
-    return { ...r, id };
+    return r.ok ? { ok: true, id } : r;
   }
 
+  /** @param {Client} client @param {Said} msg */
   function push(client, msg) {
     const at = client.peer;
-    const no = (reason, retryable = false) => {
-      const id = String((msg.op && msg.op.id) || '').slice(0, 220);
+    const no = (/** @type {string} */ reason, retryable = false) => {
+      const id = String((named(msg.op) && msg.op['id']) || '').slice(0, 220);
       client.ws.sendJson({ type: 'op.nack', id, reason, retryable });
     };
     if (!at) {
@@ -274,16 +314,17 @@ export function createSignals(live) {
   }
 
   return {
-    takes: type => TYPES.has(type),
+    takes: (/** @type {string} */ type) => TYPES.has(type),
 
-    /** One message from a client whose rate is kept already; these have a limit of their own as well. */
+    /** One message from a client whose rate is kept already; these have a limit of their own as well.
+     * @param {Client} client @param {string} type @param {Said} msg */
     take(client, type, msg) {
       if (!live.can(client.actor, 'rtc')) {
         return refuse(client, msg, 403, 'Forbidden');
       }
       if (!live.allowRate('rtc:' + client.actor.id, 240, 40)) {
         if (type === 'op.push') {
-          const id = String(msg.op && msg.op.id).slice(0, 220);
+          const id = String(named(msg.op) ? msg.op['id'] : msg.op).slice(0, 220);
           client.ws.sendJson({ type: 'op.nack', id, reason: 'Rate limit exceeded', retryable: true });
           return;
         }
@@ -296,8 +337,7 @@ export function createSignals(live) {
       } else if (type === 'op.push') {
         push(client, msg);
       } else if (type === 'op.sync') {
-        const ids = (Array.isArray(msg.ids) ? msg.ids : []).slice(0, MAX_SYNC_IDS)
-          .filter(id => typeof id === 'string' && OP_ID.test(id));
+        const ids = (list(msg.ids) ? msg.ids : []).slice(0, MAX_SYNC_IDS).filter(isOpId);
         client.ws.sendJson({
           type: 'op.have',
           ...(typeof msg.req_id === 'string' ? { req_id: msg.req_id.slice(0, 40) } : {}),

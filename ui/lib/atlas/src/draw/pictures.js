@@ -3,8 +3,8 @@
 
 /** a picture shown small is kept small: a folder of large ones would fill a phone */ const SMALL = 512;
 /** so many bytes of them the graphics processor holds, and more only while more are in sight */ const BYTES = 96 * 2 ** 20;
-/** ok: it can be drawn. small, big: what the graphics processor has of it
- * @typedef {{ img: HTMLImageElement, ok: boolean, small: WebGLTexture | null, big: WebGLTexture | null, bytes: number,
+/** ok: it can be drawn. img: null when its address is none of a picture. small, big: what the graphics processor has of it
+ * @typedef {{ img: HTMLImageElement | null, ok: boolean, small: WebGLTexture | null, big: WebGLTexture | null, bytes: number,
  *   seen: number }} Picture */
 
 /** only pictures: an address of another sort would be something to run @param {unknown} src */
@@ -18,7 +18,7 @@ function pictured(src) {
 
 /** @param {() => void} woke */
 function pictures(woke) {
-  /** @type {Map<string, Picture & { failed?: number }>} */ const all = new Map();
+  /** @type {Map<string, Picture & { img: HTMLImageElement, failed?: number }>} */ const all = new Map();
   let n = 0, shut = false, held = 0, first = 0;
   const nothing = (/** @type {Picture} */ p) => { p.small = p.big = null; held -= p.bytes; p.bytes = 0; };
   return {
@@ -26,7 +26,7 @@ function pictures(woke) {
     /** the graphics processor has so many bytes more of one @param {Picture} p @param {number} bytes */ took(p, bytes) { p.bytes += bytes; held += bytes; },
     /** @param {string} src @returns {Picture} */
     get(src) {
-      if (shut || !pictured(src)) return { img: /** @type {any} */ (null), ok: false, small: null, big: null, bytes: 0, seen: ++n };
+      if (shut || !pictured(src)) return { img: null, ok: false, small: null, big: null, bytes: 0, seen: ++n };
       const key = src.trim();
       let p = all.get(key);
       if (p?.failed && Date.now() - p.failed > 30000) { all.delete(key); p = undefined; }

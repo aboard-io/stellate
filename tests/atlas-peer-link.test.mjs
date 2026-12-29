@@ -7,39 +7,54 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 
-const require = createRequire(import.meta.url);
-const P = require('../ui/lib/atlas/peers.js');
-const L = require('../ui/lib/atlas/peer-link.js');
+/** @typedef {import('../ui/lib/atlas/peers.js').PeerOp} PeerOp @typedef {import('../ui/lib/atlas/peers.js').Raw<PeerOp>} RawOp */
+/** @typedef {import('../ui/lib/atlas/peer-link.js').LinkOpts} LinkOpts @typedef {import('../ui/lib/atlas/peer-link.js').LinkWord} LinkWord */
+/** @typedef {import('../ui/lib/atlas/peer-link.js').Kept} Kept @typedef {import('../ui/lib/atlas/peer-link.js').Told} Told */
+/** @template {LinkWord['type']} T @typedef {LinkWord & { type: T }} Word */
+/** a channel, and what the page said on it. The page puts `onopen` and `onmessage` there
+ * @typedef {{ readyState: string, bufferedAmount: number, got: unknown[], send(d: string): void, onopen(): void,
+ *   onmessage(e: { data: unknown }): void }} Channel */
+/** @typedef {Awaited<ReturnType<typeof someone>>} Someone */
+
+const need = createRequire(import.meta.url);
+const P = /** @type {typeof import('../ui/lib/atlas/peers.js')} */ (need('../ui/lib/atlas/peers.js'));
+const L = /** @type {typeof import('../ui/lib/atlas/peer-link.js')} */ (need('../ui/lib/atlas/peer-link.js'));
 const only = process.argv[2] || '';
 const { subtle } = globalThis.crypto;
 const utf8 = new TextEncoder();
-const text64 = buf => Buffer.from(buf).toString('base64url');
-const wait = ms => new Promise(ok => setTimeout(ok, ms));
+const text64 = (/** @type {ArrayBuffer} */ buf) => Buffer.from(buf).toString('base64url');
+const wait = (/** @type {number} */ ms) => new Promise(ok => setTimeout(ok, ms));
 
+/**
+ * @template T
+ * @param {string} what
+ * @param {() => T} fn
+ * @returns {Promise<Exclude<T, false | 0 | '' | null | undefined>>}
+ */
 async function until(what, fn, ms = 4000) {
   const end = Date.now() + ms;
   for (;;) {
     const v = fn();
     if (v) {
-      return v;
+      return /** @type {Exclude<T, false | 0 | '' | null | undefined>} */ (v);
     }
     assert.ok(Date.now() < end, 'never came: ' + what);
     await wait(5);
   }
 }
 
-/** Someone with a key of their own, who can sign what they like. */
+/** Someone with a key of their own, who can sign what they like. @param {string} who @param {Kept | null} [had] */
 async function someone(who, had = null) {
   const keys = had ? had.keys : await subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true,
     ['sign', 'verify']);
   const key = had ? had.key : text64(await subtle.exportKey('raw', keys.publicKey));
   const id = had ? had.me : await L.peerName(who, key);
-  const sign = async op => {
+  const sign = async (/** @type {RawOp} */ op) => {
     const body = utf8.encode('atlas-op\nall\n' + P.canonicalOpBody(op));
     const sig = await subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, keys.privateKey, body);
     return { ...op, sig: text64(sig) };
   };
-  const op = (seq, more) => sign({
+  const op = (/** @type {number} */ seq, /** @type {RawOp} */ more = {}) => sign({
     id: `${id}:${seq}`,
     author: id,
     seq,
@@ -55,25 +70,38 @@ async function someone(who, had = null) {
   return { id, key, who, sign, op, told: { peer: id, who, role: 'editor', key } };
 }
 
-/** A page: `sent` to the server, `lines` it made, `refused`, `missed` and `states` as it was told. */
+/** A page: `sent` to the server, `lines` it made, `refused`, `missed` and `states` as it was told. @param {Partial<LinkOpts>} opts */
 function page(opts = {}) {
-  const p = { sent: [], lines: [], refused: [], missed: [], states: [], records: new Map() };
+  /** @type {LinkWord[]} */ const sent = [];
+  /** @type {Rtc[]} */ const lines = [];
+  /** @type {Parameters<NonNullable<LinkOpts['refused']>>[0][]} */ const refused = [];
+  /** @type {Parameters<NonNullable<LinkOpts['missed']>>[0][]} */ const missed = [];
+  /** @type {string[]} */ const states = [];
+  /** @type {Map<string, Kept>} */ const records = new Map();
   class Rtc {
+    connectionState = 'new';
+    remote = false;
+    closed = false;
+    /** @type {{ direction: string, receiver: { track: { kind: string } } }[]} */ places = [];
+    /** @type {Channel | undefined} */ ops;
+    /** @type {Channel | undefined} */ here;
+    /** @type {Channel | undefined} */ media;
+    /** @type {unknown} */ localDescription;
+
     constructor() {
-      this.connectionState = 'new';
       p.lines.push(this);
     }
 
-    createDataChannel(name) {
-      const got = [];
-      const ch = { readyState: 'connecting', bufferedAmount: 0, got, send: d => got.push(JSON.parse(d)) };
+    createDataChannel(/** @type {'ops' | 'here' | 'media'} */ name) {
+      /** @type {unknown[]} */ const got = [];
+      const ch = /** @type {Channel} */ ({ readyState: 'connecting', bufferedAmount: 0, got, send: d => { got.push(JSON.parse(d)); } });
       this[name] = ch;
       return ch;
     }
 
-    addTransceiver(kind, o) {
+    addTransceiver(/** @type {string} */ kind, /** @type {{ direction: string }} */ o) {
       const t = { ...o, receiver: { track: { kind } } };
-      (this.places ||= []).push(t);
+      this.places.push(t);
       return t;
     }
 
@@ -81,7 +109,7 @@ function page(opts = {}) {
 
     async createAnswer() { return { type: 'answer', sdp: 'a' }; }
 
-    async setLocalDescription(d) { this.localDescription = d; }
+    async setLocalDescription(/** @type {unknown} */ d) { this.localDescription = d; }
 
     async setRemoteDescription() { this.remote = true; }
 
@@ -89,29 +117,31 @@ function page(opts = {}) {
 
     close() { this.closed = true; }
   }
-  p.link = L.create({
+  const link = L.create({
     peers: P,
-    RTCPeerConnection: Rtc,
+    RTCPeerConnection: /** @type {typeof RTCPeerConnection} */ (/** @type {unknown} */ (Rtc)),
     send: m => { p.sent.push(JSON.parse(JSON.stringify(m))); },
     refused: r => p.refused.push(r),
     missed: m => p.missed.push(m),
     state: s => p.states.push(s.what),
     store: {
       load: async () => [...p.records.values()],
-      save: async (at, r) => {
+      save: async (_, r) => {
         if (p.noStore) {
           throw new Error('full');
         }
-        p.records.set(r.me, structuredClone(r));
+        p.records.set(r.me, /** @type {Kept} */ (structuredClone(r)));
       },
     },
     ...opts,
   });
-  p.hear = m => p.link.hear(m);
-  p.of = type => p.sent.filter(m => m.type === type);
-  p.texts = () => p.link.items().filter(i => !i.deleted).map(i => i.text).sort();
-  /** Let it in, with these others in the room; and those whose keys only the server remembers. */
-  p.enter = async (others = [], gone = []) => {
+  const hear = (/** @type {unknown} */ m) => p.link.hear(m);
+  /** @template {LinkWord['type']} T @param {T} type */
+  const of = type => p.sent.filter(/** @returns {m is Word<T>} */ m => m.type === type);
+  const texts = () => p.link.items().filter(i => !i.deleted).map(i => i.text).sort();
+  /** Let it in, with these others in the room; and those whose keys only the server remembers.
+   * @param {Someone[]} others @param {Someone[]} gone */
+  const enter = async (others = [], gone = []) => {
     const n = p.of('rtc.join').length;
     p.hear({ type: 'hello', who: 'ann', role: 'editor', people: others.map(o => ({ id: o.who })) });
     const j = await until('its join', () => p.of('rtc.join')[n]);
@@ -120,19 +150,24 @@ function page(opts = {}) {
     const keys = Object.fromEntries([...all, ...gone.map(o => o.told)].map(o => [o.peer, o]));
     p.hear({ type: 'rtc.peers', room_id: 'all', peers: all, keys });
   };
-  /** A line to one of them, open: `say` anything on it, `got` what the page said. */
-  p.line = async who => {
+  /** A line to one of them, open: `say` anything on it, `got` what the page said. @param {Someone} who */
+  const line = async who => {
     const o = await until('a call', () => p.of('rtc.offer').filter(m => m.to === who.id).at(-1));
     const pc = p.lines.at(-1);
+    assert(pc);
+    const { ops, here } = pc;
     p.hear({ type: 'rtc.answer', from: who.id, epoch: o.epoch, boot: 1, sdp: 'a' });
     await until('the answer taken', () => pc.remote);
-    pc.ops.readyState = 'open';
-    pc.here.readyState = 'open';
-    pc.ops.onopen();
-    const raw = d => (pc.closed ? null : pc.ops.onmessage({ data: d }));
-    const say = m => raw(JSON.stringify(m));
-    return { pc, got: pc.ops.got, raw, say, op: op => say({ kind: 'op', op }) };
+    assert(ops && here);
+    ops.readyState = 'open';
+    here.readyState = 'open';
+    ops.onopen();
+    const raw = (/** @type {unknown} */ d) => (pc.closed ? null : ops.onmessage({ data: d }));
+    const say = (/** @type {unknown} */ m) => raw(JSON.stringify(m));
+    return { pc, got: ops.got, raw, say, op: (/** @type {unknown} */ op) => say({ kind: 'op', op }) };
   };
+  const p = { sent, lines, refused, missed, states, records, noStore: false, link, hear, of, texts, enter, line,
+    me: /** @type {Told} */ ({ peer: '', who: '', role: '', key: '' }) };
   return p;
 }
 
@@ -178,7 +213,8 @@ const tests = {
     const why = await until('what is not here', () => p.missed.length && p.missed.flatMap(m => m.reasons));
     assert.ok(why.includes('unvouched') && why.includes('clock-skew'), why.join());
     // (and what ann writes next is not of the year 3000)
-    assert.ok([...p.records.values()][0].snapshot.hlc.ts < Date.now() + 300000);
+    const [record] = p.records.values();
+    assert.ok(record?.snapshot && record.snapshot.hlc.ts < Date.now() + 300000);
   },
 
   async 'nonsense on a line is nothing'() {
@@ -209,7 +245,7 @@ const tests = {
     const p = page();
     await p.enter([mal], [bob]);
     const l = await p.line(mal);
-    const here = (who, more) => l.say({
+    const here = (/** @type {string} */ who, more = {}) => l.say({
       kind: 'presence',
       data: { who, clock: { ts: Date.now(), c: 0 }, point: { id: 'a', x: 0, y: 0 }, ...more },
     });
@@ -255,7 +291,7 @@ const tests = {
     const p = page();
     await p.enter([mal]);
     const l = await p.line(mal);
-    const ops = [await mal.op(1, { text: 'to ann' }), await mal.op(1, { text: 'to the others' })];
+    /** @type {[RawOp, RawOp]} */ const ops = [await mal.op(1, { text: 'to ann' }), await mal.op(1, { text: 'to the others' })];
     ops.forEach(l.op);
     await until('that it is seen', () => p.states.includes('conflict'));
     const win = P.hashOp(ops[0]) > P.hashOp(ops[1]) ? 'to ann' : 'to the others';
@@ -313,14 +349,15 @@ const tests = {
     p.hear({ type: 'op.nack', id, reason: 'Unknown target id', retryable: false });
     assert.deepEqual(p.refused.map(r => [r.id, r.reason, r.text]), [[id, 'Unknown target id', 'my words']]);
     const [item] = p.link.items();
+    assert(item);
     assert.deepEqual([item.kept, item.refused], [false, true]);
     p.link.write({ kind: 'edit', target: p.me.peer + ':99', text: 'other words' });
     p.link.write({ kind: 'create', text: 'w'.repeat(40000) });
     assert.deepEqual(p.refused.slice(1).map(r => r.reason), ['nothing-there', 'text-too-large']);
-    assert.equal(p.refused[1].text, 'other words');
+    assert.equal(p.refused[1]?.text, 'other words');
     p.link.close();
     p.link.write({ kind: 'create', text: 'too late' });
-    assert.equal(p.refused.at(-1).text, 'too late');
+    assert.equal(p.refused.at(-1)?.text, 'too late');
   },
 
   async 'a browser that keeps nothing says so, and says when it does again'() {
@@ -337,7 +374,7 @@ const tests = {
       p.link.write({ kind: 'create', text: 'and this' });
       await until('it is kept', () => p.link.status().saved);
       assert.ok(p.states.includes('saved'));
-      assert.equal([...p.records.values()][0].snapshot.ops.length, 2);
+      assert.equal([...p.records.values()][0]?.snapshot?.ops.length, 2);
     } finally {
       console.warn = warn;
     }
@@ -345,31 +382,33 @@ const tests = {
 
   async 'voice and screens: what is said of them is a few words, and too much ends the line'() {
     const mal = await someone('mal');
-    const told = [];
-    let line = null;
+    /** @type {unknown[]} */ const told = [];
+    let line = /** @type {Parameters<NonNullable<LinkOpts['media']>['open']>[1] | null} */ (null);
     const p = page({ most: 6, media: {
       open: (peer, l) => { line = l; told.push('open ' + peer); },
-      heard: (peer, msg) => told.push(msg),
-      gone: peer => told.push('gone ' + peer),
+      heard: (_, msg) => { told.push(msg); },
+      gone: peer => { told.push('gone ' + peer); },
     } });
     await p.enter([mal]);
-    assert.equal(p.of('rtc.join')[0].most, 6);
-    const { pc } = await p.line(mal);
+    assert.equal(p.of('rtc.join')[0]?.most, 6);
+    const { pc } = await p.line(mal), { media } = pc;
+    assert(media);
     // (heard before its channel is open, it is nothing)
-    pc.media.onmessage({ data: '{"mic":"on"}' });
-    pc.media.readyState = 'open';
-    pc.media.onopen();
+    media.onmessage({ data: '{"mic":"on"}' });
+    media.readyState = 'open';
+    media.onopen();
+    assert(line);
     assert.deepEqual(pc.places.map(t => [t.receiver.track.kind, t.direction]),
       [['audio', 'sendrecv'], ['video', 'sendrecv']]);
     assert.ok(line.audio === pc.places[0] && line.video === pc.places[1]);
     for (const d of ['', 'x', 'null', '7', JSON.stringify({ mic: 'on', junk: 'j'.repeat(300) })]) {
-      pc.media.onmessage({ data: d });
+      media.onmessage({ data: d });
     }
-    pc.media.onmessage({ data: '{"mic":"on"}' });
+    media.onmessage({ data: '{"mic":"on"}' });
     assert.deepEqual(told, ['open ' + mal.id, { mic: 'on' }]);
-    line.say({ mic: 'muted' });
-    assert.deepEqual(pc.media.got, [{ mic: 'muted' }]);
-    pc.media.onmessage({ data: new ArrayBuffer(8) });
+    line.say(/** @type {Parameters<typeof line.say>[0]} */ ({ mic: 'muted' }));
+    assert.deepEqual(media.got, [{ mic: 'muted' }]);
+    media.onmessage({ data: new ArrayBuffer(8) });
     assert.ok(pc.closed);
     assert.equal(told.at(-1), 'gone ' + mal.id);
     p.link.close();
@@ -385,7 +424,7 @@ const tests = {
     const sent = p.of('op.sync').length;
     const pushes = p.of('op.push').length;
     await p.enter([]);
-    const ask = [];
+    /** @type {string[][]} */ const ask = [];
     const asked = () => p.of('op.sync').slice(sent).filter(x => x.req_id === 'mine');
     for (let turn = 0; turn < 3; ++turn) {
       const m = await until('a question', () => asked()[turn]);
@@ -428,7 +467,7 @@ for (const [name, fn] of Object.entries(tests)) {
     console.log('ok   ' + name);
   } catch (e) {
     ++bad;
-    console.log(`FAIL ${name}: ${String(e && e.stack).split('\n').slice(0, 12).join('\n     ')}`);
+    console.log(`FAIL ${name}: ${String(e instanceof Error ? e.stack : e).split('\n').slice(0, 12).join('\n     ')}`);
   }
 }
 console.log(`atlas peer link: ${n - bad} of ${n} passed`);

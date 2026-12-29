@@ -39,11 +39,11 @@ function createOver(root, _) {
         r.key ? h('kbd', { text: r.key }) : null);
     }));
     const over = h('div', { class: 'za-over', onpointerdown: (/** @type {PointerEvent} */ e) => { if (e.target === over) { e.preventDefault(); shut(); } } }, list);
-    const l = /** @type {HTMLElement[]} */ ([...list.querySelectorAll('button')]);
+    const l = [...list.querySelectorAll('button')];
     let typed = '', when = 0;
     list.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => {
-      const i = l.indexOf(/** @type {HTMLElement} */ (document.activeElement)), n = { ArrowDown: i + 1, ArrowUp: i - 1, Home: 0, End: l.length - 1 }[e.key];
-      if (n !== undefined) l[(n + l.length) % l.length].focus();
+      const i = l.indexOf(/** @type {HTMLButtonElement} */ (document.activeElement)), n = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : e.key === 'Home' ? 0 : e.key === 'End' ? l.length - 1 : undefined;
+      if (n !== undefined) l[(n + l.length) % l.length]?.focus();
       else if (e.key === 'Escape' || e.key === 'Tab') shut();
       else if (e.key.length === 1 && e.key !== ' ' && !e.metaKey && !e.ctrlKey) {
         typed = e.timeStamp - when < 700 ? typed + e.key.toLowerCase() : e.key.toLowerCase();
@@ -62,12 +62,12 @@ function createOver(root, _) {
       'clamp(8px, ' + start + 'px, calc(100% - ' + (size + 8) + 'px))';
     list.style.left = fit(a.left - r.left, w);
     list.style.top = fit(a.bottom - r.top + 4, t);
-    (list.querySelector('[aria-checked=true]') || l[0])?.focus();
+    (/** @type {HTMLElement | null} */ (list.querySelector('[aria-checked=true]')) || l[0])?.focus();
   }
   /** shows the question that is asked, or takes it away @param {{ text: string, answers: readonly string[], safe: string } | null} q @param {(a: string) => void} answer */
   function ask(q, answer) {
     const key = q ? JSON.stringify([q.text, q.answers]) : '';
-    if ((asked?.dataset.q || '') === key) return;
+    if ((asked?.dataset['q'] || '') === key) return;
     if (asked) {
       asked.remove();
       asked = null;
@@ -80,16 +80,16 @@ function createOver(root, _) {
     const l = q.answers.map(a => h('button', { type: 'button', class: 'za-b ' + (a === q.safe ? 'main' : 'edged'), text: a, onclick: () => answer(a) }));
     const card = h('div', { class: 'za-ask', role: 'alertdialog', 'aria-modal': 'true', 'aria-labelledby': words.id }, words, h('div', null, l));
     card.addEventListener('keydown', (/** @type {KeyboardEvent} */ e) => {
-      const i = l.indexOf(document.activeElement);
+      const i = l.indexOf(/** @type {HTMLButtonElement} */ (document.activeElement));
       if (e.key === 'Escape') answer(q.safe);
-      else if (e.key === 'Tab') l[(i + (e.shiftKey ? -1 : 1) + l.length) % l.length].focus();
+      else if (e.key === 'Tab') l[(i + (e.shiftKey ? -1 : 1) + l.length) % l.length]?.focus();
       else return;
       e.preventDefault();
       e.stopPropagation();
     });
     asked = h('div', { class: 'za-over', 'data-q': key }, h('div', { class: 'za-shade', style: 'inset:0' }), card);
-    root.append(/** @type {HTMLElement} */ (asked));
-    l[q.answers.indexOf(q.safe)].focus();
+    root.append(asked);
+    l[q.answers.indexOf(q.safe)]?.focus();
   }
   return { menu, shut, ask, get open() { return !!open; }, get asked() { return !!asked; }, close() { shut(false); asked?.remove(); } };
 }

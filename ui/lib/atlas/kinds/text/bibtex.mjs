@@ -1,6 +1,8 @@
 // Reads BibTeX (.bib) bibliographies: entry counts, year span, type bars, and works table. MIT
 import { clamp01, clean, clip, compactTable, count } from '../shared/util.mjs';
 
+/** @import { Bar, Fact, Part, Read, Words } from '../shared/util.mjs' */
+
 /** Remove outer BibTeX braces or quotes and collapse whitespace.
  * @param {string} raw
  * @returns {string} */
@@ -13,8 +15,8 @@ function cleanBibVal(raw) {
  * @returns {string} */
 function shortAuthor(raw) {
   const list = raw.split(/\s+and\s+/i).map(s => cleanBibVal(s)).filter(Boolean);
-  if (!list.length) return '';
-  const first = list[0];
+  const [first] = list;
+  if (!first) return '';
   const comma = first.indexOf(',');
   const surname = comma > 0 ? first.slice(0, comma).trim() : (first.split(/\s+/).pop() || first);
   return list.length > 1 ? `${surname} et al.` : surname;
@@ -26,7 +28,7 @@ function shortAuthor(raw) {
  * @returns {{ value: string, next: number }} */
 function readBibValue(s, pos) {
   let i = pos;
-  while (i < s.length && /\s/.test(s[i])) i += 1;
+  while (i < s.length && /\s/.test(s.charAt(i))) i += 1;
   if (s[i] === '{') {
     let depth = 1;
     const start = i + 1;
@@ -51,15 +53,17 @@ function readBibValue(s, pos) {
     return { value: s.slice(start), next: s.length };
   }
   const start = i;
-  while (i < s.length && !/[,}\r\n]/.test(s[i])) i += 1;
+  while (i < s.length && !/[,}\r\n]/.test(s.charAt(i))) i += 1;
   return { value: s.slice(start, i), next: i };
 }
 
+/** @typedef {Words<'title' | 'author' | 'editor' | 'year' | 'journal' | 'booktitle' | 'publisher'>} BibFields */
+
 /** Parse fields inside a single BibTeX entry body.
  * @param {string} body
- * @returns {Record<string, string>} */
+ * @returns {BibFields} */
 function parseFields(body) {
-  /** @type {Record<string, string>} */
+  /** @type {BibFields} */
   const fields = {};
   let i = 0;
   // Skip citation key up to first comma
@@ -67,12 +71,12 @@ function parseFields(body) {
   if (firstComma < 0) return fields;
   i = firstComma + 1;
   while (i < body.length) {
-    while (i < body.length && /[\s,]/.test(body[i])) i += 1;
+    while (i < body.length && /[\s,]/.test(body.charAt(i))) i += 1;
     if (i >= body.length) break;
     const kStart = i;
-    while (i < body.length && /[A-Za-z0-9_-]/.test(body[i])) i += 1;
+    while (i < body.length && /[A-Za-z0-9_-]/.test(body.charAt(i))) i += 1;
     const key = body.slice(kStart, i).toLowerCase();
-    while (i < body.length && /\s/.test(body[i])) i += 1;
+    while (i < body.length && /\s/.test(body.charAt(i))) i += 1;
     if (!key || body[i] !== '=') {
       i += 1;
       continue;
@@ -84,7 +88,7 @@ function parseFields(body) {
   return fields;
 }
 
-/** @param {{ text: string, name: string }} file */
+/** @type {Read} */
 export function read({ text, name }) {
   /** @type {Array<{ type: string, year: string, author: string, title: string, venue: string }>} */
   const entries = [];
@@ -99,9 +103,9 @@ export function read({ text, name }) {
     const at = text.indexOf('@', i);
     if (at < 0) break;
     let j = at + 1;
-    while (j < len && /[A-Za-z]/.test(text[j])) j += 1;
+    while (j < len && /[A-Za-z]/.test(text.charAt(j))) j += 1;
     const rawType = text.slice(at + 1, j).toLowerCase();
-    while (j < len && /\s/.test(text[j])) j += 1;
+    while (j < len && /\s/.test(text.charAt(j))) j += 1;
     const open = text[j];
     const close = open === '{' ? '}' : open === '(' ? ')' : '';
     if (!rawType || !close) {
@@ -125,7 +129,7 @@ export function read({ text, name }) {
     const year = (fields.year || '').replace(/[^0-9]/g, '').slice(0, 4);
     const venue = fields.journal || fields.booktitle || fields.publisher || '';
     if (!title && !author && !year) continue;
-    const label = rawType[0].toUpperCase() + rawType.slice(1);
+    const label = rawType.charAt(0).toUpperCase() + rawType.slice(1);
     byType.set(label, (byType.get(label) || 0) + 1);
     if (year.length === 4) years.push(Number(year));
     entries.push({ type: label, year, author: shortAuthor(author), title, venue });
@@ -133,7 +137,7 @@ export function read({ text, name }) {
 
   if (!entries.length) return null;
 
-  /** @type {Array<[string, string]>} */
+  /** @type {Fact[]} */
   const facts = [['Entries', count(entries.length, 'entry', 'entries')]];
   if (years.length) {
     const minY = Math.min(...years);
@@ -142,7 +146,7 @@ export function read({ text, name }) {
   }
   facts.push(['Types', count(byType.size, 'type')]);
 
-  /** @type {any[]} */
+  /** @type {Part[]} */
   const parts = [];
   const rows = entries.map(e => [
     e.year,
@@ -158,10 +162,10 @@ export function read({ text, name }) {
   );
   if (tbl) parts.push({ name: 'Works', table: tbl });
 
-  if (byType.size > 1) {
-    const sorted = [...byType.entries()].sort((a, b) => b[1] - a[1]);
+  const sorted = [...byType.entries()].sort((a, b) => b[1] - a[1]);
+  if (sorted[0] && sorted.length > 1) {
     const top = sorted[0][1];
-    /** @type {Array<[string, number, string]>} */
+    /** @type {Bar[]} */
     const bars = sorted.map(([t, n]) => [t, clamp01(n / top), String(n)]);
     parts.push({ name: 'By type', bars });
   }

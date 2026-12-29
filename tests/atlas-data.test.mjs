@@ -9,6 +9,7 @@ import { variables } from '../ui/lib/atlas/src/look/css.js';
 
 const { shape, heights, average, lines, codeLike } = data;
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+/** @param {string} dir @param {string[]} [out] */
 function walkJson(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
   for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -25,10 +26,10 @@ const files = [
   ...walkJson(path.join(root, 'ui/lib/atlas/kinds')),
 ].filter(f => fs.existsSync(path.join(root, f))).sort();
 const counts = { table: 0, tree: 0, value: 0 };
-const groups = new Map();
+/** @type {Map<string, { n: number, file: string, reason: string }>} */ const groups = new Map();
 for (const file of files) {
   const text = readFileSync(path.join(root, file), 'utf8');
-  let value;
+  /** @type {unknown} */ let value;
   try {
     value = JSON.parse(text);
   } catch {
@@ -46,14 +47,15 @@ for (const file of files) {
   g.n++;
   groups.set(label, g);
   if (result.kind !== 'table') continue;
-  const rows = Object.values(result.path.reduce((v, k) => v[k], value));
+  const rows = Object.values(/** @type {Record<string, object>} */ (
+    result.path.reduce((v, k) => /** @type {Record<string, unknown>} */ (v)[k], value)));
   assert.equal(rows.length, result.count, file);
   const keys = new Set(rows.flatMap(Object.keys));
   assert.deepEqual(new Set(result.columns.map(c => c.key)), keys, file);
 }
 assert(files.length >= 10 && counts.table > 0 && counts.tree > 0 && counts.value > 0, 'fixtures cover table, tree, and invalid-JSON fallback');
 console.log(files.length, 'fixture JSON files', counts);
-if (process.env.DETAIL) {
+if (process.env['DETAIL']) {
   for (const [k, g] of groups) console.log(g.n, k, g.file, g.reason);
 }
 
@@ -75,12 +77,12 @@ assert.deepEqual(result.columns.map(c => c.key),
   ['name', 'id', 'hex', 'ok', 'extra', 'detail', 'list', 'note']);
 assert.deepEqual(result.columns.map(c => c.type),
   ['text', 'number', 'color', 'mixed', 'yes/no', 'object', 'list', 'text']);
-assert.equal(result.columns[4].share, 0.5);
+assert.equal(result.columns[4]?.share, 0.5);
 
 let seed = 121;
 const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 for (let i = 0; i < 200; i++) {
-  const rows = Array.from({ length: 5 + Math.floor(80 * random()) }, (_, j) => {
+  const rows = [...Array(5 + Math.floor(80 * random())).keys()].map(j => {
     const r = { name: String(j), amount: random(), active: j % 2 === 0 };
     for (const k of ['__proto__', 'constructor', 'a/b', '', '~']) {
       if (random() < 0.25) Object.defineProperty(r, k, { value: j, enumerable: true });
@@ -91,7 +93,7 @@ for (let i = 0; i < 200; i++) {
   for (const collection of [Object.freeze(rows), { ...rows }]) {
     const s = shape(collection);
     assert.equal(s.kind, 'table');
-    assert.equal(s.columns[0].key, 'name');
+    assert.equal(s.columns[0]?.key, 'name');
     assert.deepEqual(new Set(s.columns.map(c => c.key)), expected);
     for (const c of s.columns) {
       assert.equal(c.share, rows.filter(r => Object.hasOwn(r, c.key)).length / rows.length);
@@ -99,12 +101,15 @@ for (let i = 0; i < 200; i++) {
     }
   }
 }
-const many = Array.from({ length: 100000 }, (_, i) => ({ id: i, name: 'item' + i }));
-many.at(-1).last = 0;
-assert.equal(shape(many).columns.find(c => c.key === 'last').share, 0.00001);
+/** @type {{ id: number, name: string, last?: number }[]} */
+const many = [...Array(100000).keys()].map(i => ({ id: i, name: 'item' + i }));
+const final = many.at(-1);
+assert(final);
+final.last = 0;
+assert.equal(shape(many).columns.find(c => c.key === 'last')?.share, 0.00001);
 
 // Keep the time for detection distinct from the browser's mount and layout cost.
-const parsed = Array.from({ length: 100000 }, (_, i) => ({
+const parsed = [...Array(100000).keys()].map(i => ({
   name: 'Sound ' + i, gain: i / 100, live: !!(i % 2), layers: [i, i + 1]
 }));
 const start = performance.now();
@@ -115,7 +120,7 @@ console.log('100k records, shape alone', (performance.now() - start).toFixed(1),
 // both the pane width and the current type, before the first element is made.
 const layout = { narrow: true, width: 390, font: 14 };
 let reads = 0;
-const estimate = (i, chars, line) => {
+const estimate = (/** @type {number} */ i, /** @type {number} */ chars, /** @type {number} */ line) => {
   reads++;
   assert(i >= 0 && i < 100000);
   return line * lines('x'.repeat(110), chars);
@@ -140,16 +145,16 @@ assert.equal(index.at(index.offset(100000)), 99999);
 
 // Compare repeated edits, including fractional pixels, with a plain list.
 const actual = heights(301, 44);
-const sizes = Array(301).fill(44);
+const sizes = Array.from({ length: 301 }, () => 44);
 for (let step = 0; step < 600; step++) {
   const i = Math.floor(random() * sizes.length);
-  sizes[i] = 44 + Math.floor(random() * 4000) / 4;
-  actual.measure(i, sizes[i]);
+  const size = sizes[i] = 44 + Math.floor(random() * 4000) / 4;
+  actual.measure(i, size);
   const j = Math.floor(random() * sizes.length);
   const start = sizes.slice(0, j).reduce((a, b) => a + b, 0);
   assert.equal(actual.offset(j), start);
   assert.equal(actual.at(start), j);
-  assert.equal(actual.at(start + sizes[j] - .25), j);
+  assert.equal(actual.at(start + /** @type {number} */ (sizes[j]) - .25), j);
 }
 for (const text of ['https://example.test/a', 'a/b.csv', 'x'.repeat(90), 'x => x + 1']) {
   assert(codeLike(text));
@@ -160,22 +165,29 @@ assert(codeLike('const x = 123'));
 
 // Check every text and ground token pair, even those absent from a particular screenshot.
 const css = readFileSync(new URL('../ui/lib/atlas/data-view.css', import.meta.url), 'utf8');
-function luminance(hex) {
+function luminance(/** @type {string} */ hex) {
   const full = hex.length === 3 ? hex.replace(/./g, '$&$&') : hex;
-  const [r, g, b] = full.match(/../g).map(pair => {
+  const [r, g, b] = (full.match(/../g) || []).map(pair => {
     const c = parseInt(pair, 16) / 255;
     return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
   });
+  assert(r !== undefined && g !== undefined && b !== undefined, hex);
   return 0.05 + 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 for (const ground of ['paper', 'white', 'black']) {
-  const all = variables(lookNamed(ground)), palette = new Map();
-  for (const [, key, name] of css.split('}')[0].matchAll(/--dv-(\w+): var\((--za-color-[\w-]+)\);/g))
-    palette.set(key, luminance(all[name].slice(1)));
+  /** @type {Record<string, string>} */ const all = variables(lookNamed(ground));
+  /** @type {Map<string, number>} */ const palette = new Map();
+  for (const [, key = '', name = ''] of css.replace(/}.*/s, '').matchAll(/--dv-(\w+): var\((--za-color-[\w-]+)\);/g)) {
+    const color = all[name];
+    assert(color, name);
+    palette.set(key, luminance(color.slice(1)));
+  }
   let min = Infinity;
   for (const ink of ['ink', 'text', 'num', 'muted']) {
     for (const fill of ['bg', 'head', 'selected']) {
-      const ratio = palette.get(ink) / palette.get(fill);
+      const one = palette.get(ink), two = palette.get(fill);
+      assert(one && two, `${ink} on ${fill}`);
+      const ratio = one / two;
       min = Math.min(min, Math.max(ratio, 1 / ratio));
     }
   }

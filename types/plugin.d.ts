@@ -1,17 +1,20 @@
 // What can be added. The built-in things are added by the same door. Decisions 2, 14, 17 and 21 of docs/LIBRARY.md.
 import type { Atlas } from './atlas.js';
 import type { Open } from './body.js';
-import type { Command, Context, Effect } from './command.js';
+import type { AnyEffect, Command, Context, Effect, Schema } from './command.js';
 import type { Content, Size, Stop, Thing } from './data.js';
 import type { Fault } from './fault.js';
-import type { Draw, Pen } from './pen.js';
+import type { Given, Hint } from './graph.js';
+import type { Pen } from './pen.js';
 import type { Place, Shell } from './shell.js';
 import type { Sheet } from './sheet.js';
 import type { OwnColor, Paint, Rule } from './theme.js';
 
-/** Kinds are global. Other names are local. For example, `done` in acme/review is `acme/review:done` outside */
-export interface Plugin<S = unknown> {
-  name: `${string}/${string}`;
+/** whose it is, a stroke, and what it is */
+export type PluginName = `${string}/${string}`;
+/** Kinds are global. Other names are local. For example, `done` in acme/review is `acme/review:done` outside. S: its state */
+export interface Plugin<S extends object = object, N extends string = PluginName> {
+  name: N;
   version: string;
   api: 1;
   about: string;
@@ -26,17 +29,27 @@ export interface Plugin<S = unknown> {
   settings?: Record<string, Setting>;
   /** what its own state is at first: plain JSON. Only its commands change it */
   state?: S;
-  kinds?: Record<string, Kind>;
+  kinds?: Record<string, Kind<S>>;
   layouts?: Record<string, Layout>;
   lenses?: Record<string, Lens>;
   overlays?: Record<string, Overlay<S>>;
-  commands?: Record<string, Command<S>>;
-  effects?: Record<string, Effect>;
+  commands?: Record<string, Command<S, unknown>>;
+  effects?: Record<string, AnyEffect>;
+  /** what it would do as things stand, best first, each with why (`createHelp`) */
+  hints?(ctx: Context<S>): readonly Hint[];
   views?: Record<string, View<S>>;
   shells?: Record<string, Shell>;
   /** only for what lives: timers, sockets, listeners. It gives back how to end them */
   start?(host: PluginHost<S>): void | Stop;
 }
+/** A plug-in as it is written. The state of its commands, and what each command and effect takes, come from `state` and `input`:
+ * nothing is declared twice, and a slip is told before anything runs. C: the schemas of its commands. E: those of its effects */
+export type Written<S extends object, N extends string, C, E> = Omit<Plugin<S, N>, 'commands' | 'effects'> & {
+  commands?: { [K in keyof C]: Command<S, Taken<C[K]>, Taken<C[K], false>, C[K]> & { input?: Schema } };
+  effects?: { [K in keyof E]: Omit<Effect<Taken<E[K]>>, 'input'> & { input?: E[K] & Schema } };
+};
+/** what a schema lets through. Without one, nothing. Without Filled it is what may be given: a name with a `default` may then be left out */
+export type Taken<S, Filled extends boolean = true> = Schema extends S ? {} : Given<S, Filled>;
 export type Setting = { doc: string; address?: boolean } & (
   | { type: 'boolean'; default: boolean }
   | { type: 'number'; default: number; least?: number; most?: number }
@@ -45,11 +58,12 @@ export type Setting = { doc: string; address?: boolean } & (
 );
 
 /** What a plug-in may do. It is less than the atlas: it cannot end it, change its options or ask a question */
-export interface PluginHost<S = unknown> extends Pick<Atlas,
+export interface PluginHost<S extends object = object> extends Pick<Atlas,
   'run' | 'can' | 'go' | 'thing' | 'data' | 'menu' | 'on' | 'place' | 'chosen'> {
   /** the plug-in's own state, as in a command */
   readonly state: Readonly<S>;
-  setting(name: string): unknown;
+  /** one of the plug-in's settings. undefined: it has none of this name */
+  setting(name: string): Setting['default'] | undefined;
   /** the color of a token now, as '#rrggbb', for a canvas of your own. The event `theme` says when to ask again */
   paint(token: Paint): string;
   /** says that pictures or marks must be made again, though no thing and no state has changed */
@@ -66,7 +80,7 @@ export interface Match {
   /** ends of its name: '.csv' */
   ends?: readonly string[];
 }
-export interface Kind {
+export interface Kind<S extends object = object> {
   name: string | readonly [one: string, many: string];
   color?: string;
   /** an SVG path, drawn as a line in a square of 24 */
@@ -78,10 +92,10 @@ export interface Kind {
   /** a sheet, which the library sets at every size. null: this one has none */
   read?(content: Content | null, thing: Thing): Sheet | null;
   /** or marks of your own. A level that is missing uses the one before */
-  draw?: { glance?: Draw; face?: Draw; page?: Draw };
+  draw?: { glance?(pen: Pen, thing: Thing): void; face?(pen: Pen, thing: Thing): void; page?(pen: Pen, thing: Thing): void };
   /** its picture is all there is of it: from edge to edge and at any size, with no name written on it. The name is still said */
   bare?: boolean;
-  open?: Open;
+  open?: Open<S>;
 }
 
 export type Quad = readonly [x: number, y: number, w: number, h: number];
@@ -129,7 +143,7 @@ export interface Lens {
   say(thing: Thing): string;
 }
 /** Marks on things. It says what; the map finds room, counts what is in closed things and keeps off names */
-export interface Overlay<S = unknown> {
+export interface Overlay<S extends object = object> {
   marks(ctx: Context<S>): readonly Mark[];
   /** what a closed thing says of the marks in it */
   roll?(count: number): string;
@@ -175,7 +189,7 @@ export interface Mark {
   ink?: Paint;
 }
 /** Another way to look at the same things, for a region of a shell */
-export interface View<S = unknown> {
+export interface View<S extends object = object> {
   name: string;
   mount(box: HTMLElement, host: PluginHost<S>): { show(place: Place): void; resize?(size: Size): void; close(): void };
 }

@@ -38,19 +38,19 @@ function shelves(most, bit, gone) {
     /** @param {number} w @param {number} h @param {number} used pages that must stay @param {string} key
      * @returns {{ page: number, x: number, y: number } | null} null: all pages are in use */
     place(w, h, used, key) {
-      let k = now;
-      if (!pages[k] || !fits(pages[k], w, h)) {
+      let k = now, p = pages[k];
+      if (!p || !fits(p, w, h)) {
         k = pages.length;
         if (k === most) {
-          k = -1;
-          pages.forEach((p, i) => { if (!(used >> bit + i & 1) && (k < 0 || p.seen < pages[k].seen)) k = i; });
-          if (k < 0) return null;
-          gone(k, pages[k].keys);
+          p = undefined;
+          for (const [i, q] of pages.entries()) if (!(used >> bit + i & 1) && (!p || q.seen < p.seen)) { p = q; k = i; }
+          if (!p) return null;
+          gone(k, p.keys);
         }
-        pages[k] = { x: 1, y: 1, row: 0, seen: 0, keys: [] };
+        p = pages[k] = { x: 1, y: 1, row: 0, seen: 0, keys: [] };
         now = k;
       }
-      const p = pages[k], at = { page: k, x: p.x, y: p.y };
+      const at = { page: k, x: p.x, y: p.y };
       p.x += w + 1;
       p.row = Math.max(p.row, h);
       p.keys.push(key);
@@ -71,7 +71,8 @@ function letters(type, o) {
   /** @type {Map<string, Glyph>} */ const got = new Map();
   /** the first 256 of each weight again, for they are most of all text @type {Map<number, (Glyph | undefined)[]>} */
   const near = new Map();
-  /** @type {Map<number, Map<string, Run>>} */ let runs = new Map(), before = new Map();
+  /** @type {Map<number, Map<string, Run>>} */ let runs = new Map();
+  /** @type {Map<number, Map<string, Run>>} */ let before = new Map();
   const pages = shelves(LETTERS, 0, (page, keys) => {
     for (const k of keys) got.delete(k);
     near.clear();
@@ -155,8 +156,8 @@ function letters(type, o) {
     // (as it is laid over what is under it: each color times how much of it there is)
     const out = new Uint8Array(data.length);
     for (let i = 0; i < data.length; i += 4) {
-      const a = data[i + 3];
-      for (let k = 0; k < 3; ++k) out[i + k] = Math.round(data[i + k] * a / 255);
+      const a = /** @type {number} */ (data[i + 3]);
+      for (let k = 0; k < 3; ++k) out[i + k] = Math.round(/** @type {number} */ (data[i + k]) * a / 255);
       out[i + 3] = a;
     }
     freshColors.push({ ...at, w, h, data: out });
@@ -179,7 +180,7 @@ function letters(type, o) {
     if (!by) runs.set(weight, by = new Map());
     let r = by.get(text);
     if (r) { used |= r.pages; return r; }
-    r = before.get(weight)?.get(text) || make(text, weight);
+    r = before.get(weight)?.get(text) || make(text, weight) || undefined;
     if (!r) return null;
     if (++count > RUNS) {
       count = 0;
@@ -211,7 +212,7 @@ function letters(type, o) {
       if (c !== 32) {
         let g = c < 256 ? l[c] : undefined;
         if (!g) {
-          const t = text[i];
+          const t = /** @type {string} */ (text[i]);
           if (!got.has(weight + t) && over()) return false;
           g = glyph(weight, t);
           if (near.get(weight) !== l) near.set(weight, l = new Array(256).fill(undefined));
@@ -258,7 +259,7 @@ function letters(type, o) {
     /** @param {number} pages of words that are being drawn, which may not go meanwhile */ hold(pages) { held = pages; },
     /** a letter with colors of its own, for a size in px @param {string} text @param {number} weight @param {number} px */
     emoji(text, weight, px) {
-      const size = SIZES.find(s => s >= px - 0.01) || SIZES[SIZES.length - 1], key = `${size} ${weight} ${text}`;
+      const size = SIZES.find(s => s >= px - 0.01) || /** @type {number} */ (SIZES[SIZES.length - 1]), key = `${size} ${weight} ${text}`;
       const was = got.get(key);
       if (was) { used |= 1 << LETTERS + was.page; return was; }
       const ink = inkOf(weight, text, size), w = Math.min(PAGE - 2, ink.w + 2), h = Math.min(PAGE - 2, ink.h + 2);
@@ -330,7 +331,8 @@ function letters(type, o) {
 }
 /** a letter drawn in black that is not black @param {Uint8ClampedArray} data */
 function hasColor(data) {
-  for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200 && Math.max(data[i], data[i + 1], data[i + 2]) > 24) return true;
+  for (let i = 0; i < data.length; i += 4) if (/** @type {number} */ (data[i + 3]) > 200
+    && Math.max(/** @type {number} */ (data[i]), /** @type {number} */ (data[i + 1]), /** @type {number} */ (data[i + 2])) > 24) return true;
   return false;
 }
 export { letters, KIND, PAGE, LETTERS, COLORED };

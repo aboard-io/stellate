@@ -19,13 +19,21 @@ import { indexTree } from '../tools/atlas/spaces/tree.mjs';
 import { openZim } from '../tools/atlas/spaces/zim.mjs';
 import { LEADS, PAGES, writeZim } from './atlas/made-wiki.mjs';
 
-const require = createRequire(import.meta.url), W = require('../ui/lib/atlas/when.js'),
-  T = require('../ui/lib/atlas/time.js');
+/** @typedef {import('../ui/lib/atlas/time.js').Ask} Ask @typedef {import('../ui/lib/atlas/time.js').Step} Step */
+/** what a view may ask with @typedef {{ unit: string, from: number, to: number, at: number, like?: string, back?: string | number, within?: number, id: string }} Asked */
+/** @typedef {import('../tools/atlas/spaces/gather.mjs').Article} Article */
+
+const need = createRequire(import.meta.url), W = /** @type {typeof import('../ui/lib/atlas/when.js')} */ (need('../ui/lib/atlas/when.js')),
+  T = /** @type {typeof import('../ui/lib/atlas/time.js')} */ (need('../ui/lib/atlas/time.js'));
+/** steps as they are gathered, for the view as they are. (There an event's id is a string, and it has a title: none is looked at here) @param {unknown} l */
+const drawn = l => /** @type {Step[]} */ (l);
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'atlas-spaces-')),
   near = (/** @type {number} */ a, /** @type {number} */ b, d = 1e-6) => Math.abs(a - b) < d;
+/** the lines of a text @param {Pick<import('../tools/atlas/index.mjs').Index, 'readContent'>} space @param {string} id */
+const linesOf = async (space, id) => { const c = await space.readContent(id); return c && 'lines' in c ? c.lines : undefined; };
 let n = 0;
-const ok = (/** @type {any} */ v, /** @type {string} */ m) => { ++n; assert.ok(v, m); };
-const eq = (/** @type {any} */ a, /** @type {any} */ b, /** @type {string} */ m) => { ++n;
+const ok = (/** @type {unknown} */ v, /** @type {string} */ m) => { ++n; assert.ok(v, m); };
+const eq = (/** @type {unknown} */ a, /** @type {unknown} */ b, /** @type {string} */ m) => { ++n;
   assert.deepEqual(a, b, m); };
 
 try {
@@ -46,15 +54,16 @@ try {
   git('add', '-A');
   git('commit', '-qm', 'one');
   const ix = buildIndex(repo), top = ix.nodes.get(ix.rootId);
+  assert(top);
   eq(top.name, 'plain', 'a repository is called by its folder');
-  eq(top.children.map((/** @type {any} */ c) => c.name).sort(), ['Top files', 'docs', 'server', 'vendor'],
+  eq(top.children.map(c => c.name).sort(), ['Top files', 'docs', 'server', 'vendor'],
     'its first level is its folders');
   eq([plainRole('a/b.go'), plainRole('a/b_test.go'), plainRole('vendor/a/b.go'), plainRole('a.yaml'),
     plainRole('docs/a.md')].map(r => r.id), ['code', 'tests', 'vendor', 'data', 'docs'],
     'kinds are told from paths');
-  ok(ix.search('Pod', 5).some((/** @type {any} */ h) => h.name === 'Pod'), 'a type of a Go file is found');
+  ok(ix.search('Pod', 5).some(h => h.name === 'Pod'), 'a type of a Go file is found');
   ok(!fs.existsSync(path.join(repo, '.atlas')), 'nothing is written into it');
-  const many = Array.from({ length: 900 }, (_, i) => `src/k${i % 9}/f${i}.go`).concat(['a/x.go', 'b/y.go']),
+  const many = [...Array(900).keys()].map(i => `src/k${i % 9}/f${i}.go`).concat(['a/x.go', 'b/y.go']),
     groups = [...new Set(folderGroups(many).values())];
   ok(groups.length <= 24 && groups.length >= 9,
     'a folder with nearly all of it is opened: ' + groups.length);
@@ -72,19 +81,21 @@ try {
       { from: 'f:1.md', to: 'nowhere', kind: 'mentions' }], read: id => ({ text: '# ' + id }),
   });
   const first = tree.chunk('system');
+  assert(first);
   eq(first.names, ['Fruit', 'Zest', 'Two', 'One', 'Apple'],
     'what has an order keeps it, and a few things are open at once');
-  eq(tree.nodes.get('system').size, 17, 'sizes add up');
+  eq(tree.nodes.get('system')?.size, 17, 'sizes add up');
   ok(first.when && first.when[6] === 1 && first.when[7] === 2 && first.when[0] === null,
     'what has a time has it in its chunk');
   for (const v of ['system~tall', 'system~kind', 'system~kind~tall']) {
     const c = tree.chunk(v);
-    ok(c && c.names.length === 5, v + ' has everything the first level has');
-    c.ids.forEach((/** @type {string} */ id, /** @type {number} */ i) =>
-      { if (i && c.more[i] & 1) ok(tree.chunk(id), id + ' can be opened from ' + v); });
+    assert(c);
+    ok(c.names.length === 5, v + ' has everything the first level has');
+    c.ids.forEach((id, i) =>
+      { if (i && Number(c.more[i]) & 1) ok(tree.chunk(id), id + ' can be opened from ' + v); });
   }
   eq(tree.links.count, 1, 'a connection to nothing is left out');
-  eq((await tree.readContent('f:2.md'))?.lines, ['# f:2.md'], 'its words are read when they are asked for');
+  eq(await linesOf(tree, 'f:2.md'), ['# f:2.md'], 'its words are read when they are asked for');
 
   // ---- an article's HTML
   const html = '<body><p>A <b>bold</b> <a href="./Other_Page#x">link</a>, <a href="https://x.test">out</a>.<sup class="reference">[1]</sup></p><table class="infobox"><tr><th>Type</th><td><ul><li>One</li><li><i>Two</i></li></ul></td></tr></table><h2>Next</h2><ul><li>a<ul><li>b</li></ul></li></ul><script>bad()</script></body>';
@@ -115,8 +126,9 @@ try {
       !(b > a)) assert.fail(`${t} is not in its step of ${u.id}: ${a} to ${b}`);
   }
 
-  for (const u of W.UNEVEN) for (let i = 0; i + 1 < u.edges.length; ++i) {
-    const a = u.edges[i], b = u.edges[i + 1];
+  const edgesOf = (/** @type {typeof W.UNEVEN[number]} */ u) => /** @type {number[]} */ (u.edges);
+  for (const u of W.UNEVEN) for (const [i, b] of edgesOf(u).slice(1).entries()) {
+    const a = /** @type {number} */ (edgesOf(u)[i]);
     if (!(b > a) || W.floor(a, u) !== a || W.floor((a + b) / 2, u) !== a || W.next(a, u) !== b) assert.fail(`the steps of ${u.id} at ${a}`);
   }
 
@@ -132,11 +144,11 @@ try {
 
   // ---- time: what is gathered, and what is said of it
   const day = 1 / 365,
-    made = Array.from({ length: 312 },
-    (_, i) => ({ from: 1789 + i * 0.035, to: 1789 + i * 0.035 + day, kind: 'happened',
+    made = [...Array(312).keys()].map(
+    i => ({ from: 1789 + i * 0.035, to: 1789 + i * 0.035 + day, kind: 'happened',
     text: `The thing with the number ${i} took place in a town`, path: 'A' + (i % 50) }));
   const pages = new Map(
-    Array.from({ length: 50 }, (_, i) => ['A' + i, { title: 'A' + i, lead: '', words: 100 + i, box: [] }]));
+    [...Array(50).keys()].map(i => ['A' + i, /** @type {Article} */ ({ title: 'A' + i, lead: '', words: 100 + i, box: /** @type {Article['box']} */ ([]) })]));
   const all = moments(
     [...made, { from: 1789, to: 1790, kind: 'happened',
     text: 'The year in which something was done by someone', path: 'A1' },
@@ -144,10 +156,13 @@ try {
     { from: 1950, to: 1951, kind: 'happened', text: 'A2: Best Album', path: 'A2' }], pages);
   eq(all.length, 313, 'a play does not die, and a row of a table is no event');
   const ask = stepsOf(all), ten = ask.steps({ unit: '10', from: 1700, to: 1900 }),
-    sum = (/** @type {any} */ q) =>
-    q.steps.reduce((/** @type {number} */ a, /** @type {any} */ s) => a + s.n, 0);
+    sum = (/** @type {{ steps: { n: number }[] } | null} */ q) =>
+    /** @type {{ steps: { n: number }[] }} */ (q).steps.reduce((a, s) => a + s.n, 0);
   eq(sum(ten), 313, 'no event is lost between steps');
-  eq(T.heading({ ...ten?.steps[1], n: 312 }), '312 events, 1790 to 1799',
+  assert(ten);
+  const [, step] = drawn(ten.steps);
+  assert(step);
+  eq(T.heading({ ...step, n: 312 }), '312 events, 1790 to 1799',
     'a gathering says how many and when');
   eq(sum(ask.steps({ unit: 'm', from: 1789, to: 1790 })),
     sum(ask.steps({ unit: '1', from: 1789, to: 1790 })) - 1, 'what is known to its year is in no month');
@@ -155,45 +170,50 @@ try {
     // (every moment is in one step of those by how long ago, or is known less closely than the step is long)
     const deep = moments([-13.8e9, -4.6e9, -5.2e8, -66e6, -2.1e6, -3e5, -4e4, -1e4, -9999, -3000, 0, 1, 1499, 1500, 1899.5, 2026]
       .map((t, i) => ({ from: t, to: t + Math.max(0.01, Math.abs(t) / 1000), kind: 'happened', text: `Something with the number ${i} took place`, path: 'A' + i })), pages);
-    for (const u of W.UNEVEN) eq(sum(stepsOf(deep).steps({ unit: u.id, from: u.edges[0], to: u.edges.at(-1) })), deep.length, 'none is lost by ' + u.id);
+    for (const u of W.UNEVEN) {
+      const edges = edgesOf(u);
+      eq(sum(stepsOf(deep).steps({ unit: u.id, from: Number(edges[0]), to: Number(edges.at(-1)) })), deep.length, 'none is lost by ' + u.id);
+    }
   }
   eq(ask.loose({ at: 1789.5, unit: 'm' })?.map(g => [g.from, g.to, g.n]), [[1789, 1790, 1]],
     'and is told beside them');
   eq(ask.steps({ unit: 'nonsense', from: 0, to: 1 }), null, 'an unknown unit');
-  const step = /** @type {any} */ (ten).steps[1], measure = (/** @type {string} */ t) => t.length * 7,
+  const measure = (/** @type {string} */ t) => t.length * 7,
     base = { x: 10, top: T.HEAD, seen: T.HEAD, labels: false, chosen: '' };
-  for (const [h, w, type] of [[125, 150, 1], [200, 300, 1], [400, 160, 1], [400, 300, 2]]) for (const labels of [false, true]) {
+  for (const [h, w, type] of /** @type {[number, number, number][]} */ ([[125, 150, 1], [200, 300, 1], [400, 160, 1], [400, 300, 2]])) for (const labels of [false, true]) {
     const l = step.some, half = l.length >> 1,
       groups = [{ id: 'a', n: half, l: l.slice(0, half) }, { id: 'b', n: step.n - half, l: l.slice(half) }],
       f = T.cell({ ...base, step, groups, h, w, type, top: T.HEAD * type, labels, measure });
     ok(f.rows.length > 0 && f.rows.length + (f.mores[0]?.n || 0) === step.n,
       `events and the rest are all of them, ${h} by ${w}`);
-    const all1 = [...f.rows, ...f.labels.map((/** @type {any} */ q) => ({ ...q, h: T.LABEL * type })),
-      ...f.mores.map((/** @type {any} */ q) => ({ ...q, h: T.LINE * type }))].sort((a, b) => a.y - b.y);
+    const all1 = [...f.rows, ...f.labels.map(q => ({ ...q, h: T.LABEL * type })),
+      ...f.mores.map(q => ({ ...q, h: T.LINE * type }))].sort((a, b) => a.y - b.y);
     all1.forEach((r, i) => {
+      const above = all1[i - 1];
       ok(r.y >= T.HEAD * type - 1e-6 && r.y + r.h <= h + 1e-6 && r.w <= w, `it is inside its box: ${r.y} ${r.h} of ${h}`);
-      ok(!i || r.y >= all1[i - 1].y + all1[i - 1].h - 1e-6, 'and over no other');
+      ok(!above || r.y >= above.y + above.h - 1e-6, 'and over no other');
     });
   }
-  const two = { from: 1789, to: 1790, n: 2, counts: [], mid: 1789, rest: 0,
-    some: [{ ...all[0], from: 1789.25, to: 1789.26 }, { ...all[1], from: 1789.75, to: 1789.76 }] };
+  const [two] = drawn([{ from: 1789, to: 1790, n: 2, counts: [], mid: 1789, rest: 0,
+    some: [{ ...all[0], from: 1789.25, to: 1789.26 }, { ...all[1], from: 1789.75, to: 1789.76 }] }]);
+  assert(two);
   eq(T.cell({ ...base, step: two, groups: [{ id: 'a', n: 2, l: two.some }], h: 400, w: 300, type: 1, measure })
-    .rows.map((/** @type {any} */ r) => r.y), [100, 300], 'where there is room each is at its own moment');
+    .rows.map(r => r.y), [100, 300], 'where there is room each is at its own moment');
   // what was all day long stays in sight as long as the day does
-  eq(T.cell({ ...base, seen: 5000, step: { ...two, n: 1 }, groups: [{ id: 'a', n: 1, l: [{ ...all[0], from: 1789, to: 1790 }] }],
-    h: 9000, w: 300, type: 1, measure }).rows[0].y, 5000, 'what is known only to its day is held at the top');
+  eq(T.cell({ ...base, seen: 5000, step: { ...two, n: 1 }, groups: [{ id: 'a', n: 1, l: two.some.slice(0, 1).map(e => ({ ...e, from: 1789, to: 1790 })) }],
+    h: 9000, w: 300, type: 1, measure }).rows[0]?.y, 5000, 'what is known only to its day is held at the top');
   eq(T.linesOf('one two three', 35, measure), 3, 'a text is broken at its spaces');
   eq(T.linesOf('unbreakable', 35, measure), 3, 'and a word where it must be');
   const of9 = SUBJECTS.map(q => ({ ...q, n: 1 }));
   for (const w of [100, 300, 700, 1300]) for (let n = 0; n <= of9.length; ++n) {
     const l = T.columns(of9.slice(0, n), w);
-    eq(l.flatMap((/** @type {any} */ c) => c.ids), of9.slice(0, n).map(q => q.id), 'every subject has one column, in their order');
+    eq(l.flatMap(c => c.ids), of9.slice(0, n).map(q => q.id), 'every subject has one column, in their order');
   }
-  for (const [a, b] of [[-13.8e9, 2027], [-3000, 2027], [1700, 1850], [1969.54, 1969.56],
-    [1969.5480, 1969.5481]]) for (const h of [500, 900]) {
+  for (const [a, b] of /** @type {[number, number][]} */ ([[-13.8e9, 2027], [-3000, 2027], [1700, 1850], [1969.54, 1969.56],
+    [1969.5480, 1969.5481]])) for (const h of [500, 900]) {
     const l = T.ticks({ from: a, to: b }, h);
-    ok(l.length > 1 && l.every((/** @type {any} */ t) => t.text), `an axis has labels, ${a} to ${b}`);
-    ok(l.every((/** @type {any} */ t, /** @type {number} */ i) => !i || t.y - l[i - 1].y >= 23),
+    ok(l.length > 1 && l.every(t => t.text), `an axis has labels, ${a} to ${b}`);
+    ok(l.slice(1).every((t, i) => t.y - Number(l[i]?.y) >= 23),
       'and none is over another');
   }
 
@@ -209,14 +229,14 @@ try {
     ['states', 'arts', 'living', 'sky'], 'an event goes by its own words, and no subject is there before its time');
 
   // ---- the view is run by commands
-  const m = T.create({ ask: async (/** @type {string} */ what, /** @type {any} */ q) => what === 'steps'
-    ? ask.steps(q) : what === 'near' ? { ...ask.near({ ...q, back: !!q.back }), id: '1' } : null, now: 2027,
+  const m = T.create({ ask: /** @type {Ask} */ (async (/** @type {string} */ what, /** @type {Asked} */ q) => what === 'steps'
+    ? ask.steps(q) : what === 'near' ? { ...ask.near({ ...q, back: !!q.back }), id: '1' } : null), now: 2027,
     height: 800, width: 1200, subjects: of9, still: () => true });
   await m.run('time.show', { from: 1780, to: 1810 });
   await m.ready();
   const pic = m.picture();
   ok(pic.whole && pic.boxes.length &&
-    pic.boxes.every((/** @type {any} */ b) => b.head || b.rows.length === 1), 'no box is without a name');
+    pic.boxes.every(b => b.head || b.rows.length === 1), 'no box is without a name');
   const at = m.at(200);
   m.zoom(1 / 3, 200);
   ok(near(m.at(200), at, 1e-9), 'the moment under a finger stays under it, going out');
@@ -239,7 +259,8 @@ try {
   // what is pointed at comes to the hand, though more is beside it
   m.set({ from: 1700, to: 2027 });
   await m.ready();
-  const want = m.picture().boxes.flatMap((/** @type {any} */ b) => b.rows).at(-1).m;
+  const want = m.picture().boxes.flatMap(b => b.rows).at(-1)?.m;
+  assert(want);
   for (let n = 0; n < 12; ++n) {
     m.zoom(1.5, 300, false, want.id);
     await m.ready();
@@ -259,21 +280,22 @@ try {
   assert.throws(() => m.run('time.age', {}), /needs age/);
   eq(T.short([{ from: 1990, to: 2000, n: 2, counts: [2], mid: 1995, some: [], rest: 2 },
     { from: 2000, to: 2010, n: 3, counts: [3], mid: 2001, some: [], rest: 3 }], 2001, 5)
-    .map((/** @type {any} */ s) => [s.from, s.to, s.n]), [[1990, 2001, 5]],
+    .map(s => [s.from, s.to, s.n]), [[1990, 2001, 5]],
     'a step that has only begun is told with the one before');
   const lone = T.short([{ from: 1, to: 1e6, n: 3, counts: [3], mid: 1900, some: [], rest: 3 }], 2026, 9e5)[0];
+  assert(lone);
   eq([lone.from, T.heading(lone)], [2026 - 9e5, '3 events, AD 1 to 2025'], 'or has the room it needs, when nothing is before it');
 
   // ---- all of time, and any way through it
   {
-    const long = moments(Array.from({ length: 900 }, (_, i) => { const t = 2026 - 10 ** (10.13 * ((i * 0.618034) % 1));
+    const long = moments([...Array(900).keys()].map(i => { const t = 2026 - 10 ** (10.13 * ((i * 0.618034) % 1));
       return { from: t, to: t + Math.max(day, (2026 - t) / 400), kind: 'happened', text: `The thing with the number ${i} took place in some town by the sea`, path: 'A' + (i % 50) }; }), pages);
     const has = stepsOf(long), NOW = 2026.98, words = ['', 'arts', 'states'];
-    for (const [w, h] of [[1330, 760], [1000, 600], [390, 680]]) {
+    for (const [w, h] of /** @type {[number, number][]} */ ([[1330, 760], [1000, 600], [390, 680]])) {
       let clock = 0, r = 7 + w;
       const rnd = () => (r = r * 48271 % 2147483647) / 2147483647;
-      const v = T.create({ ask: async (/** @type {string} */ what, /** @type {any} */ q) => what === 'steps' ? has.steps(q)
-        : what === 'event' ? long[+q.id] || null : what === 'near' ? has.near({ ...q, back: !!q.back }) || null : null,
+      const v = T.create({ ask: /** @type {Ask} */ (async (/** @type {string} */ what, /** @type {Asked} */ q) => what === 'steps' ? has.steps(q)
+        : what === 'event' ? long[+q.id] || null : what === 'near' ? has.near({ ...q, back: !!q.back }) || null : null),
       now: NOW, width: w, height: h, subjects: SUBJECTS.map(q => ({ ...q, n: 1 })), clock: () => clock });
       /** what is seen has to be whole, in order, and in its place */
       const holds = async (/** @type {string} */ why) => {
@@ -282,33 +304,36 @@ try {
         ++n;
         if (!(z.to > z.from) || z.from < -14.8e9 || z.to > 2300) bad('the view');
         if (Math.abs(v.yOf(z.to) - h) > 1e-3) bad('the window is not full');
-        q.boxes.forEach((/** @type {any} */ b, /** @type {number} */ i) => {
+        q.boxes.forEach((b, i) => {
           if (!(b.h > 0) || !Number.isFinite(b.y)) bad('a box of no height');
-          if (i && b.y < q.boxes[i - 1].y + q.boxes[i - 1].h - 0.5) bad('a box over another');
+          const above = q.boxes[i - 1];
+          if (above && b.y < above.y + above.h - 0.5) bad('a box over another');
           if (b.y >= 0 && b.h > 60 && !b.rows.length && !b.mores.length && !b.head) bad('a box that says nothing');
-          if (b.step.some.length + b.step.rest !== b.step.n || b.step.counts.reduce((/** @type {number} */ x, /** @type {number} */ y) => x + y, 0) !== b.step.n) bad('events are lost');
+          if (b.step.some.length + b.step.rest !== b.step.n || b.step.counts.reduce((x, y) => x + y, 0) !== b.step.n) bad('events are lost');
           for (const e of b.rows) if (e.m.from < b.step.from - 1e-6 * Math.abs(e.m.from) || e.m.from >= b.step.to) bad('an event in the wrong box');
         });
-        q.ticks.forEach((/** @type {any} */ t, /** @type {number} */ i) => { if (!t.text || i && t.y - q.ticks[i - 1].y < 19) bad(`the labels ${q.ticks[i - 1]?.text} and ${t.text}`); });
+        q.ticks.forEach((t, i) => { const over = q.ticks[i - 1]; if (!t.text || over && t.y - over.y < 19) bad(`the labels ${over?.text} and ${t.text}`); });
         return q;
       };
       v.run('time.home');
       clock += 1000;
       v.tick();
       const all1 = await holds('all of time');
-      ok(all1.boxes.length >= (w < 500 ? 3 : 4) && all1.boxes.every((/** @type {any} */ b) => b.h >= 80), 'all of time is in some boxes, each with room: ' + all1.boxes.map((/** @type {any} */ b) => Math.round(b.h)));
-      eq(all1.boxes.reduce((/** @type {number} */ a, /** @type {any} */ b) => a + b.step.n, 0), long.length, 'and has all there is');
-      ok(all1.boxes.filter((/** @type {any} */ b) => b.rows.length).length >= all1.boxes.length - 1, 'and names some of each');
+      ok(all1.boxes.length >= (w < 500 ? 3 : 4) && all1.boxes.every(b => b.h >= 80), 'all of time is in some boxes, each with room: ' + all1.boxes.map(b => Math.round(b.h)));
+      eq(all1.boxes.reduce((a, b) => a + b.step.n, 0), long.length, 'and has all there is');
+      ok(all1.boxes.filter(b => b.rows.length).length >= all1.boxes.length - 1, 'and names some of each');
       v.zoom(1.6, h / 2);
-      const heads = new Map((await holds('nearer')).boxes.map((/** @type {any} */ b) => [b.key, Math.round(b.h)]));
+      const heads = new Map((await holds('nearer')).boxes.map(b => /** @type {const} */ ([b.key, Math.round(b.h)])));
       v.pan(37);
       for (const b of (await holds('and lower')).boxes) ok(!heads.has(b.key) || heads.get(b.key) === Math.round(b.h), 'moving joins no other steps');
       for (let i = 0; i < 260; ++i) {
-        const c = v.commands[Math.floor(rnd() * v.commands.length)], a = /** @type {any} */ ({});
+        const c = v.commands[Math.floor(rnd() * v.commands.length)], a = /** @type {{ [name: string]: import('../types/data.js').Json | undefined }} */ ({});
+        assert(c);
         for (const [k, s] of Object.entries(c.input.properties)) if (c.input.required.includes(k) || rnd() < 0.6) a[k] = s.enum ? s.enum[Math.floor(rnd() * s.enum.length)]
           : s.type === 'string' ? k === 'like' ? words[Math.floor(rnd() * 3)] : String(Math.floor(rnd() * 900))
-            : s.minimum != null ? s.minimum + rnd() * Math.min(6, s.maximum - s.minimum) : k === 'at' ? rnd() * h : k === 'by' ? rnd() * 4 - 2 : 2026 - 10 ** (rnd() * 10);
-        if (c.id === 'time.show' && a.from > a.to) [a.from, a.to] = [a.to, a.from];
+            : s.minimum != null ? s.minimum + rnd() * Math.min(6, Number(s.maximum) - s.minimum) : k === 'at' ? rnd() * h : k === 'by' ? rnd() * 4 - 2 : 2026 - 10 ** (rnd() * 10);
+        const { from, to } = a;
+        if (c.id === 'time.show' && Number(from) > Number(to)) Object.assign(a, { from: to, to: from });
         v.run(c.id, a);
         for (let k = 0; k < 3; ++k) await null;
         // (in the middle of a way as well as at its end)
@@ -328,56 +353,58 @@ try {
   ok(z.check(), 'the file is as it was written');
   const got = await gather(zim, out);
   eq(got.articles, 8, 'every article is read once');
-  const ada = take({ title: 'Ada Ray', path: 'Ada_Ray', html: /** @type {any} */ (z.article('Ada Ray'))
-    .html });
+  const ada = take({ title: 'Ada Ray', path: 'Ada_Ray', html: z.article('Ada Ray')?.html ?? '' });
   eq(ada.events.map(e => [e.kind, W.said(e.from, e.to), e.text]),
     [['born', '5 June 1820', 'Ada Ray is born'], ['died', '1 May 1901', 'Ada Ray dies']], 'a life');
-  eq(listed(PAGES['List_of_religions_and_spiritual_traditions']).map(q => [q.name, q.kids.map(k => k.name)]),
+  eq(listed(PAGES['List_of_religions_and_spiritual_traditions'] ?? '').map(q => [q.name, q.kids.map(k => k.name)]),
     [['World religions', ['Old']], ['Ethnoreligions', ['Island']]],
     'the list keeps its own order, and what is after it is not in it');
 
   const rel = religions({ from: out, zim: z }), sun = rel.nodes.get('t:Sunism'),
     of = (/** @type {string} */ k) => rel.nodes.get('k:t:Sunism/' + k);
-  eq(sun.children.map((/** @type {any} */ c) => c.name),
+  assert(sun);
+  eq(sun.children.map(c => c.name),
     ['Branches', 'Texts', 'People', 'Festivals', 'About Sunism'],
     'a tradition holds its kinds, in one order');
-  eq([of('festival').children[0].name, of('text').children[0].name, of('person').children[0].name],
+  eq([of('festival')?.children[0]?.name, of('text')?.children[0]?.name, of('person')?.children[0]?.name],
     ['Day of Light', 'Book of Rays', 'Ada Ray'], 'told from their first sentences');
-  eq(of('festival').children[0].note, 'The Day of Light is a festival of Sunism in which lamps are lit.',
+  eq(of('festival')?.children[0]?.note, 'The Day of Light is a festival of Sunism in which lamps are lit.',
     'which are their notes');
   ok(![...rel.nodes.values()].some(q => q.name === 'Football' || q.name === 'Not a religion'),
     'what is of no tradition is not there');
   const small = [...rel.nodes.values()].find(q => q.name === 'Small island religion');
-  ok(small && small.parent.name === 'North' && small.weight > 0,
+  assert(small);
+  ok(small.parent?.name === 'North' && small.weight > 0,
     'a small tradition without an article has its name and its place');
-  ok((await rel.readContent(small.id))?.lines.join(' ').includes('has no article about it'), 'and says so');
+  ok((await linesOf(rel, small.id))?.join(' ').includes('has no article about it'), 'and says so');
   eq([...rel.nodes.values()].filter(q => q.name === 'Moonism').length, 2, 'a name in two places is in both');
   ok(rel.links.all().kinds.includes('same as'), 'and the second leads to the first');
-  const words = /** @type {any} */ (await rel.readContent('f:Sunism.md')).lines.join('\n');
+  const words = (await linesOf(rel, 'f:Sunism.md') ?? []).join('\n');
   ok(words.includes('[Dawn school](Dawn_school.md)') &&
     words.includes('Wikipedia article \u201cSunism\u201d') && words.includes('CC BY-SA 4.0'),
     'an article has its links, its source and its licence');
-  ok(/** @type {any} */ (await rel.readContent('f:About this map.md')).lines.join(' ')
+  ok((await linesOf(rel, 'f:About this map.md'))?.join(' ')
     .includes('puts no tradition under another'), 'the space explains itself');
 
   // ---- and in time, over the wire
   const tm = time({ from: out, zim: z }), s = await serveSpace(tm, { port: 0 });
   try {
     const get = async (/** @type {string} */ u) => { const r = await fetch(s.url + u);
-      return r.ok ? r.json() : r.status; };
-    const about = await get('time/about'), steps = await get('time/steps?unit=100&from=1000&to=2000');
+      return /** @type {unknown} */ (r.ok ? await r.json() : r.status); };
+    const about = /** @type {{ n: number, credit: string }} */ (await get('time/about')),
+      steps = /** @type {{ steps: Step[] }} */ (await get('time/steps?unit=100&from=1000&to=2000'));
     eq([about.n, about.credit.includes('CC BY-SA 4.0')], [4, true], 'what the space is');
-    eq(steps.steps.map((/** @type {any} */ q) => [q.from, q.n]),
+    eq(steps.steps.map(q => [q.from, q.n]),
       [[1200, 1], [1400, 1], [1800, 1], [1900, 1]], 'steps with nothing in them are not sent');
-    eq((await get('time/find?q=temple sun')).hits.map((/** @type {any} */ h) => h.title), ['Sunism'],
+    eq(/** @type {{ hits: { title: string }[] }} */ (await get('time/find?q=temple sun')).hits.map(h => h.title), ['Sunism'],
       'an event is found by its words');
     eq([await get('time/steps?unit=x&from=1&to=2'), await get('time/other'), await get('time/steps?unit=1')],
       [404, 404, 404], 'a bad question');
-    eq((await get('time/near?at=1300')).text, 'Book of Rays', 'the next event');
-    const man = await get('atlas/manifest.json');
+    eq(/** @type {{ text: string }} */ (await get('time/near?at=1300')).text, 'Book of Rays', 'the next event');
+    const man = /** @type {{ about: import('../ui/lib/atlas/index.js').About }} */ (await get('atlas/manifest.json'));
     eq([man.about.title, man.about.unit, man.about.turns], ['Events in time', 'events', false],
       'and the ordinary map has it too');
-    ok((await get('atlas/chunk/system')).when, 'with its times');
+    ok(/** @type {import('../ui/lib/atlas/index.js').Chunk} */ (await get('atlas/chunk/system')).when, 'with its times');
   } finally { await s.close(); }
   z.close?.();
   console.log(`atlas spaces: ${n} checks pass`);
@@ -387,7 +414,8 @@ try {
 {
   const { sharesOf } = await import('../tools/atlas/index.mjs');
   for (const words of [1, 900, 1e7]) {
-    const l = sharesOf([{ weight: 500 }, { weight: words, aside: true }, { weight: 40 }]), sum = l[0] + l[1] + l[2];
-    assert.ok(l[1] <= 0.04 * sum && l[1] < l[2], `an About of ${words} words is small: ${l}`);
+    const l = sharesOf([{ weight: 500, aside: false }, { weight: words, aside: true }, { weight: 40, aside: false }]);
+    const [a, about, b] = /** @type {[number, number, number]} */ (l), sum = a + about + b;
+    assert.ok(about <= 0.04 * sum && about < b, `an About of ${words} words is small: ${l}`);
   }
 }

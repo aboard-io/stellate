@@ -2,18 +2,17 @@
 // A SHEET: what a file says, set for a person to take in (docs/ZUI-KINDS.md). A kind reads a file and gives a sheet; this sets the sheet in the
 // room there is, for any renderer, and says it in words for the outline and for search. It is only data: a kind cannot draw, and need not know
 // how large the box is or whether there is a page. MIT
-/** [name, value, the path of a file it names]
- * @typedef {[string, string, string?]} Fact */
+/** [name, value, the path of a file it names] @typedef {import('../../../types/sheet.js').Fact} Fact */
 /** One thing in a sheet. It has a name, and one of the others
  * facts: single values with their names. table: like things. list: words. text: prose. tree: [how deep, name, note]
  * bars: [name, 0 to 1, what is said of it]; steps: a pattern in time, each row's cells 0 to 1, `group` of them to a beat
  * grid: rows of short words in equal cells. curve: a line through [x, y], each 0 to 1, with what its ends are called
  * notes: [start, pitch, length], in any units. colors: [name, '#rrggbb']
- * @typedef {{ name: string, facts?: Fact[], table?: { names: string[], right?: boolean[], rows: string[][] }, list?: string[], text?: string,
- *   tree?: Array<[number, string, string?]>, bars?: Array<[string, number, string]>, steps?: { group: number, rows: Array<[string, number[]]> },
- *   grid?: Array<[string, string[]]>, curve?: { points: Array<[number, number]>, from: string, to: string }, notes?: Array<[number, number, number]>,
- *   colors?: Array<[string, string]> }} Part */
-/** @typedef {{ kind?: string, name: string, about?: string, facts?: Fact[], parts: Part[] }} Sheet */
+ * @typedef {import('../../../types/sheet.js').Part} Part */
+/** @typedef {import('../../../types/sheet.js').Form} Form */
+/** @template F @typedef {F extends unknown ? keyof F : never} NamesOf */
+/** a part when it is not known yet which form it has @typedef {{ name: string } & { [K in NamesOf<Form>]?: Extract<Form, { [Q in K]: unknown }>[K] }} AnyPart */
+/** kind: the name of the kind that read it @typedef {import('../../../types/sheet.js').Sheet & { kind?: string }} Sheet */
 /** ink: 'ink' | 'soft' | 'track' | 'accent', or a color
  * @typedef {{ op: 'text' | 'rect', x: number, y: number, w: number, h: number, text: string, size: number, weight: number, ink: string, mono: boolean }} Mark */
 /** @typedef {{ marks: Mark[], h: number, left: string[] }} Laid */
@@ -24,29 +23,49 @@ const HAN = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
 const FORMS = ['facts', 'table', 'list', 'text', 'tree', 'bars', 'steps', 'grid', 'curve', 'notes', 'colors'];
 const MOST = 400, LONG = 4000;
 
-/** What is wrong with a sheet, or '' when it can be set. Kinds are written by many hands @param {any} s @returns {string} */
+/** @param {unknown} v @returns {v is string} */
+const word = v => typeof v === 'string';
+/** @param {unknown} v @returns {v is readonly unknown[]} */
+const list = v => Array.isArray(v);
+/** @param {unknown} v @returns {v is { readonly [key: string]: unknown }} */
+const named = v => typeof v === 'object' && v !== null;
+const share = (/** @type {unknown} */ v) => typeof v === 'number' && v >= 0 && v <= 1;
+/** lists with something in them, each of which is right @param {unknown} v @param {(q: readonly unknown[]) => boolean} right */
+const each = (v, right) => list(v) && v.length > 0 && v.every(q => list(q) && right(q));
+const isFact = (/** @type {readonly unknown[]} */ f) => word(f[0]) && !!f[0] && word(f[1]) && (f[2] === undefined || word(f[2]));
+/** whether what is in a part is of the form that it says @param {string | undefined} form @param {unknown} v @returns {boolean} */
+function fitsForm(form, v) {
+  switch (form) {
+    case 'text': return word(v) && !!v;
+    case 'table': { const { names, rows } = named(v) ? v : {}; return list(names) && names.length > 0 && names.every(word) && each(rows, r => r.length === names.length && r.every(word)); }
+    case 'steps': {
+      const { group, rows } = named(v) ? v : {}, first = list(rows) && list(rows[0]) ? rows[0][1] : null;
+      return typeof group === 'number' && group > 0 && list(first) && each(rows, r => word(r[0]) && list(r[1]) && r[1].length > 0 && r[1].length === first.length && r[1].every(share));
+    }
+    case 'curve': { const { from, to, points } = named(v) ? v : {}; return word(from) && word(to) && list(points) && points.length > 1 && each(points, q => share(q[0]) && share(q[1])); }
+    case 'facts': return each(v, isFact);
+    case 'list': return list(v) && v.length > 0 && v.every(word);
+    case 'tree': return each(v, q => typeof q[0] === 'number' && q[0] >= 0 && word(q[1]) && (q[2] === undefined || word(q[2])));
+    case 'bars': return each(v, q => word(q[0]) && share(q[1]) && word(q[2]));
+    case 'grid': return each(v, q => word(q[0]) && list(q[1]) && q[1].length > 0 && q[1].every(word));
+    case 'notes': return each(v, q => q.length >= 3 && q.every(Number.isFinite) && Number(q[2]) >= 0);
+    default: return each(v, q => word(q[0]) && word(q[1]) && /^#[0-9a-f]{6}$/i.test(q[1]));
+  }
+}
+/** What is wrong with a sheet, or '' when it can be set. Kinds are written by many hands @param {unknown} s @returns {string} */
 function wrong(s) {
-  const word = (/** @type {any} */ v) => typeof v === 'string', num = (/** @type {any} */ v) => typeof v === 'number' && v >= 0 && v <= 1;
-  const facts = (/** @type {any} */ l) => Array.isArray(l) && l.every(f => Array.isArray(f) && word(f[0]) && f[0] && word(f[1]) && (f[2] === undefined || word(f[2])));
-  if (!s || !word(s.name) || !s.name) return 'it has no name';
-  if (s.about !== undefined && !word(s.about)) return 'about is not words';
-  if (s.facts !== undefined && !facts(s.facts)) return 'facts are not names and values';
-  if (!Array.isArray(s.parts)) return 'it has no parts';
-  if (!s.parts.length && !(s.facts && s.facts.length) && !s.about) return 'nothing is in it';
-  for (const p of s.parts) {
-    if (!p || !word(p.name) || !p.name) return 'a part has no name';
-    const has = FORMS.filter(f => p[f] !== undefined), f = has[0], v = p[f];
-    if (has.length !== 1) return p.name + ' has ' + (has.length ? 'more than one form' : 'nothing in it');
-    const ok = f === 'text' ? word(v) && v
-      : f === 'table' ? v && v.names.length && v.names.every(word) && v.rows.length && v.rows.every((/** @type {any} */ r) => r.length === v.names.length && r.every(word))
-      : f === 'steps' ? v && v.group > 0 && v.rows.length && v.rows.every((/** @type {any} */ r) => word(r[0]) && r[1].length && r[1].length === v.rows[0][1].length && r[1].every(num))
-      : f === 'curve' ? v && word(v.from) && word(v.to) && v.points.length > 1 && v.points.every((/** @type {any} */ q) => num(q[0]) && num(q[1]))
-      : !Array.isArray(v) || !v.length ? false
-      : f === 'facts' ? facts(v) : f === 'list' ? v.every(word)
-      : f === 'tree' ? v.every(q => q[0] >= 0 && word(q[1]) && (q[2] === undefined || word(q[2])))
-      : f === 'bars' ? v.every(q => word(q[0]) && num(q[1]) && word(q[2])) : f === 'grid' ? v.every(q => word(q[0]) && Array.isArray(q[1]) && q[1].length && q[1].every(word))
-      : f === 'notes' ? v.every(q => q.length >= 3 && q.every(Number.isFinite) && q[2] >= 0) : v.every(q => word(q[0]) && /^#[0-9a-f]{6}$/i.test(q[1]));
-    if (!ok) return p.name + ': its ' + f + ' cannot be read';
+  const { name, about, facts, parts } = named(s) ? s : {};
+  if (!word(name) || !name) return 'it has no name';
+  if (about !== undefined && !word(about)) return 'about is not words';
+  if (facts !== undefined && !(list(facts) && facts.every(f => list(f) && isFact(f)))) return 'facts are not names and values';
+  if (!list(parts)) return 'it has no parts';
+  if (!parts.length && !(facts && facts.length) && !about) return 'nothing is in it';
+  for (const q of parts) {
+    const p = named(q) ? q : {}, called = p['name'];
+    if (!word(called) || !called) return 'a part has no name';
+    const has = FORMS.filter(f => p[f] !== undefined), f = has[0];
+    if (has.length !== 1) return called + ' has ' + (has.length ? 'more than one form' : 'nothing in it');
+    if (!fitsForm(f, f && p[f])) return called + ': its ' + f + ' cannot be read';
   }
   return '';
 }
@@ -54,18 +73,19 @@ function wrong(s) {
 /** No file is so long that a sheet of it is: the first of each, and how many more there are @param {Sheet} s @returns {Sheet} */
 function short(s) {
   // ("Rules 6 rules" says it twice)
-  const once = (/** @type {any[]} */ f) => {
-    const m = /^([\d.,]+) (\w+)$/.exec(f[1]), stem = (/** @type {string} */ w) => w.toLowerCase().replace(/s$/, '').replace(/(ie|y|e)$/, '');
-    return m && f[0].split(' ').some((/** @type {string} */ w) => stem(w) === stem(m[2])) ? [f[0], m[1], ...f.slice(2)] : f;
+  const once = (/** @type {Fact} */ f) => {
+    const [name, value, ...go] = f, [, n, unit] = /^([\d.,]+) (\w+)$/.exec(value) || [], stem = (/** @type {string} */ w) => w.toLowerCase().replace(/s$/, '').replace(/(ie|y|e)$/, '');
+    return n && unit && name.split(' ').some(w => stem(w) === stem(unit)) ? /** @type {Fact} */ ([name, n, ...go]) : f;
   };
-  if (s.facts) s = { ...s, facts: /** @type {any} */ (s.facts.map(once)) };
+  if (s.facts) s = { ...s, facts: s.facts.map(once) };
   const cut = (/** @type {string} */ t) => t.length > LONG ? t.slice(0, LONG) + '\u2026' : t;
-  return { ...s, ...(s.about ? { about: cut(s.about) } : {}), parts: s.parts.map(p => {
+  return { ...s, ...(s.about ? { about: cut(s.about) } : {}), parts: s.parts.map(part => {
+    /** @type {AnyPart} */ const p = part;
     const more = (/** @type {number} */ n) => n > MOST ? `${p.name} (first ${MOST} of ${n})` : p.name;
     if (p.table) return { name: more(p.table.rows.length), table: { ...p.table, rows: p.table.rows.slice(0, MOST).map(r => r.map(cut)) } };
     if (p.text) return { name: p.name, text: cut(p.text) };
-    for (const f of /** @type {const} */ (['facts', 'list', 'tree', 'bars', 'grid', 'colors'])) if (p[f] && /** @type {any[]} */ (p[f]).length > MOST) return { name: more(/** @type {any[]} */ (p[f]).length), [f]: /** @type {any[]} */ (p[f]).slice(0, MOST) };
-    return p.notes && p.notes.length > 4000 ? { name: p.name, notes: p.notes.slice(0, 4000) } : p;
+    for (const f of /** @type {const} */ (['facts', 'list', 'tree', 'bars', 'grid', 'colors'])) { const l = p[f]; if (l && l.length > MOST) return /** @type {Part} */ ({ name: more(l.length), [f]: l.slice(0, MOST) }); }
+    return p.notes && p.notes.length > 4000 ? { name: p.name, notes: p.notes.slice(0, 4000) } : part;
   }) };
 }
 
@@ -74,7 +94,7 @@ function words(s) {
   const out = [s.name];
   if (s.about) out.push(s.about);
   for (const f of s.facts || []) out.push(f[0] + ': ' + f[1]);
-  for (const p of s.parts) {
+  for (const p of /** @type {readonly AnyPart[]} */ (s.parts)) {
     out.push(p.name);
     if (p.facts) for (const f of p.facts) out.push('  ' + f[0] + ': ' + f[1]);
     if (p.text) out.push('  ' + p.text);
@@ -112,7 +132,7 @@ function set(s, w, h, wide, z) {
     let line = '';
     for (const x of t.split(/\s+/)) {
       const next = line ? line + ' ' + x : x;
-      if (line && wide(next, weight) * z > most) { l.push(line); line = x; if (l.length === rows) { l[rows - 1] = fit(l[rows - 1] + ' ' + x + '\u2026\u2026\u2026', most, weight).replace(/\u2026+$/, '\u2026'); return l; } } else line = next;
+      if (line && wide(next, weight) * z > most) { l.push(line); line = x; if (l.length === rows) { l[rows - 1] = fit(l.at(-1) + ' ' + x + '\u2026\u2026\u2026', most, weight).replace(/\u2026+$/, '\u2026'); return l; } } else line = next;
     }
     if (line) l.push(fit(line, most, weight));
     return l;
@@ -125,7 +145,7 @@ function set(s, w, h, wide, z) {
     return { b, text, rect };
   };
   const keysOf = (/** @type {string[]} */ l, /** @type {number} */ most) => Math.min(most * 0.42, Math.max(...l.map(k => wide(k, WORD) * z)));
-  /** @param {Part} p @param {number} cw @returns {Block} */
+  /** @param {AnyPart} p @param {number} cw @returns {Block} */
   function block(p, cw) {
     const { b, text, rect } = make();
     text(fit(p.name, cw, NAME), 0, 0, 'ink', NAME);
@@ -152,7 +172,7 @@ function set(s, w, h, wide, z) {
         y += LH;
       }
     } else if (p.steps) {
-      const { rows, group } = p.steps, k = keysOf(rows.map(r => r[0]), cw), at = k + z * 0.8, n = rows[0][1].length, beats = Math.ceil(n / group), sw = (cw - at - (beats - 1) * 4) / n;
+      const { rows, group } = p.steps, k = keysOf(rows.map(r => r[0]), cw), at = k + z * 0.8, n = /** @type {(typeof rows)[number]} */ (rows[0])[1].length, beats = Math.ceil(n / group), sw = (cw - at - (beats - 1) * 4) / n;
       for (const [name, l] of rows) {
         text(fit(name, k + 1), 0, y, 'soft');
         l.forEach((v, i) => { const x = at + i * sw + Math.floor(i / group) * 4, cell = Math.max(1, sw - 2), full = LH * 0.62; rect(x, y + LH * 0.2, cell, full, 'track'); if (v) rect(x, y + LH * 0.2 + full * (1 - Math.max(0.3, v)), cell, full * Math.max(0.3, v), 'accent'); });
@@ -167,23 +187,24 @@ function set(s, w, h, wide, z) {
         y += Math.ceil(l.length / n) * LH * 1.15 + 4;
       }
     } else if (p.table) {
-      const { names, rows, right = [] } = p.table, need = names.map((n, i) => Math.max(wide(n, WORD), ...rows.map(r => wide(r[i], WORD))) * z), gap = z;
+      const { names, rows, right = [] } = p.table, cell = (/** @type {readonly string[]} */ r, /** @type {number} */ i) => /** @type {string} */ (r[i]), num = (/** @type {readonly number[]} */ l, /** @type {number} */ i) => /** @type {number} */ (l[i]);
+      const need = names.map((n, i) => Math.max(wide(n, WORD), ...rows.map(r => wide(cell(r, i), WORD))) * z), gap = z;
       let n = names.length;
       while (n > 1 && (n - 1) * (z * 4 + gap) + z * 4 > cw) --n;
       let room = cw - gap * (n - 1), over = need.slice(0, n), sum = over.reduce((a, c) => a + c, 0);
       // (the widest give way first)
       while (sum > room + 0.5) { const m = Math.max(...over), wideOnes = over.filter(c => c > m - 0.5).length, next = Math.max(z * 3, ...over.filter(c => c <= m - 0.5)), to = Math.max(next, m - (sum - room) / wideOnes); if (to >= m) break; over = over.map(c => c > m - 0.5 ? to : c); sum = over.reduce((a, c) => a + c, 0); }
       const xs = over.map((_, i) => over.slice(0, i).reduce((a, c) => a + c + gap, 0));
-      const row = (/** @type {string[]} */ r, /** @type {string} */ ink) => { for (let i = 0; i < n; ++i) { const t = fit(r[i], over[i] + 1); text(t, right[i] ? xs[i] + over[i] - wide(t, WORD) * z : xs[i], y, ink); } y += LH; };
+      const row = (/** @type {readonly string[]} */ r, /** @type {string} */ ink) => { for (let i = 0; i < n; ++i) { const t = fit(cell(r, i), num(over, i) + 1); text(t, right[i] ? num(xs, i) + num(over, i) - wide(t, WORD) * z : num(xs, i), y, ink); } y += LH; };
       row(names, 'soft');
-      rect(0, y - 1, Math.min(cw, xs[n - 1] + over[n - 1]), 1, 'soft');
+      rect(0, y - 1, Math.min(cw, num(xs, n - 1) + num(over, n - 1)), 1, 'soft');
       y += 2;
       for (const r of rows) row(r, 'ink');
     } else if (p.curve) {
       const { points, from, to } = p.curve, high = z * 5, n = Math.min(120, Math.floor(cw / 3));
       rect(0, y, cw, high, 'track');
       for (let i = 0; i < n; ++i) {
-        const x = i / (n - 1), k = Math.max(1, points.findIndex(q => q[0] >= x)), [x0, y0] = points[k - 1], [x1, y1] = points[k];
+        const x = i / (n - 1), k = Math.max(1, points.findIndex(q => q[0] >= x)), [x0, y0] = /** @type {(typeof points)[number]} */ (points[k - 1]), [x1, y1] = /** @type {(typeof points)[number]} */ (points[k]);
         const v = x1 > x0 ? y0 + (y1 - y0) * Math.min(1, Math.max(0, (x - x0) / (x1 - x0))) : y1;
         rect(i * cw / n, y + high * (1 - v), cw / n, Math.max(1, high * v), 'accent');
       }
@@ -238,15 +259,14 @@ function set(s, w, h, wide, z) {
   for (let i = 0; i < 12; ++i) { const m = (lo + up) / 2; if (takes(m) <= n) up = m; else lo = m; }
   const long = Math.min(up + 0.5, room), full = up > room + 1;
   let c = 0, at = 0, deepest = 0;
-  for (let i = 0; i < blocks.length; ++i) {
-    const b = blocks[i];
+  for (const [i, b] of blocks.entries()) {
     if (at && at + b.h > long) {
       if (c < n - 1) { ++c; at = 0; }
     }
     if (at + b.h > room + 0.5) {
       // (the start of what is longer than a column, when there is room for some of it)
       if (room - at >= LH * 3.5) { put(b, c * (cw + GAP), y + at, y + room - LH); const t = make(); t.text('more', 0, 0, 'soft'); put(t.b, c * (cw + GAP), y + room - LH); deepest = room; }
-      out.left.push(s.parts[i].name);
+      out.left.push(/** @type {Part} */ (s.parts[i]).name);
       if (c < n - 1) { ++c; at = 0; continue; }
       out.left.push(...s.parts.slice(i + 1).map(p => p.name));
       break;

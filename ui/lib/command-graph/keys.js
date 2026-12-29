@@ -14,10 +14,10 @@ const keyName = (key, mac = false) => key.replace('Mod+', mac ? 'Command ' : 'Ct
 
 /** Keys that mean two things at once. meets: whether one press can reach both, and it can when nothing is said. known: pairs that are
  * meant so, 'a ~ b' with the names in order, each with why. stale: the known ones that do not meet any more
- * @template {{ id: string, keys?: string | readonly string[] }} C @param {Iterable<C>} commands
+ * @template {{ id: string, keys?: string | readonly string[] }} C @param {Iterable<C, unknown, unknown>} commands
  * @param {{ meets?: (a: C, b: C) => boolean, known?: Record<string, string> }} [o] */
 function clashes(commands, { meets = () => true, known = {} } = {}) {
-  /** @type {Map<string, C[]>} */ const by = new Map(), met = new Set(), /** @type {{ key: string, pair: string }[]} */ twice = [];
+  /** @type {Map<string, C[]>} */ const by = new Map(), met = /** @type {Set<string>} */ (new Set()), /** @type {{ key: string, pair: string }[]} */ twice = [];
   for (const c of commands) for (const key of new Set([c.keys ?? []].flat())) {
     const l = by.get(key) || [];
     for (const b of l) if (b.id !== c.id && meets(b, c)) {

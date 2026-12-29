@@ -2,15 +2,16 @@
 // EVERYTHING THAT CAN BE DONE, BY NAME. Each plug-in's names are inside it: `done` in acme/review is `acme/review:done`
 // outside. A name or a key has one owner. Two of them is an error that names both, unless the later one says that it
 // takes the place of the other. MIT
-import { FaultError, fault, near } from './faults.js';
-import { plain, wrong } from './json.js';
-/** @typedef {import('./index.js').Command} Command */
-/** @typedef {import('./index.js').Effect} Effect */
+import { FaultError, fault, near, told } from './faults.js';
+import { list, named, plain, wrong } from './json.js';
+/** @typedef {import('./index.js').AnyCommand} Command */
+/** @typedef {import('./index.js').AnyEffect} Effect */
 /** @typedef {import('./index.js').Fault} Fault */
 /** the library's own plug-in has no name, and so its commands have no prefix
- * @typedef {{ name: string, needs?: readonly string[], replaces?: readonly string[], state?: any,
- *   local?: boolean, passing?: boolean, settings?: Record<string, any>, commands?: Record<string, Command>, effects?: Record<string, Effect>,
- *   kinds?: Record<string, any>, [more: string]: any }} Part */
+ * @template [K=unknown]
+ * @typedef {import('./index.js').AnyPart & { needs?: readonly string[], replaces?: readonly string[], kinds?: Record<string, K> }} Part */
+/** @typedef {import('./index.js').Setting} Setting */
+/** @typedef {import('./index.js').JsonObject} JsonObject */
 /** local: its keys are for when what it shows has the focus. They are in no list of all keys, and in nobody's way.
  * passing: its state is where one is, and not what one has made. To undo gives back what was made, and leaves one where one is
  * @typedef {{ id: string, owner: string, name: string, command: Command, keys: readonly string[] }} Entry */
@@ -25,7 +26,7 @@ const full = (owner, name) => owner ? owner + ':' + name : name;
 /** @param {string} id */
 const last = id => id.slice(id.indexOf(':') + 1);
 
-/** @param {readonly Part[]} parts in order @param {Record<string, string | readonly string[] | null>} [wanted] a person's
+/** @template [K=unknown] @param {readonly Part<K>[]} parts in order @param {Record<string, string | readonly string[] | null>} [wanted] a person's
  * own keys, from a command to its key */
 function register(parts, wanted = {}) {
   /** @type {Fault[]} */ const faults = [];
@@ -33,14 +34,14 @@ function register(parts, wanted = {}) {
     /** @type {string} */ want, /** @type {string} */ repair) => { faults.push(fault(code, at, found, want, repair)); };
   /** @type {Map<string, Entry>} */ const commands = new Map();
   /** @type {Map<string, Effect>} */ const effects = new Map();
-  /** @type {Map<string, any>} */ const kinds = new Map();
-  /** @type {Map<string, any>} */ const settings = new Map();
-  /** @type {Map<string, any>} */ const states = new Map();
+  /** @type {Map<string, { owner: string, kind: K }>} */ const kinds = new Map();
+  /** @type {Map<string, Setting>} */ const settings = new Map();
+  /** @type {Map<string, JsonObject>} */ const states = new Map();
   /** what was taken over, so that its own plug-in still finds it by its short name @type {Map<string, string>} */
   const owners = new Map();
 
   for (const p of parts) {
-    const at = p.name || 'the library', takes = new Set(p.replaces || []), used = new Set();
+    const at = p.name || 'the library', takes = new Set(p.replaces || []), used = /** @type {Set<string>} */ (new Set());
     if (states.has(p.name)) {
       if (!takes.has(p.name)) {
         bad('plugin.twice', at, `there are two plug-ins with the name ${at}`, 'one of each name',
@@ -56,9 +57,13 @@ function register(parts, wanted = {}) {
       bad('plugin.needs', at + ' needs', `${n} does not come before it`, 'every plug-in that it needs, earlier in the list',
         `use: [${n.split('/').pop()}, ${p.name.split('/').pop()}]`);
     }
-    try { states.set(p.name, plain(p.state ?? {}, 'state')); } catch (e) {
-      states.set(p.name, plain({}));
-      bad('plugin.state', at + ' state', /** @type {Error} */ (e).message, 'plain JSON', 'a state of text, numbers, lists and objects');
+    try {
+      const s = plain(p.state ?? {}, 'state');
+      if (!named(s)) throw Error('state is no object');
+      states.set(p.name, s);
+    } catch (e) {
+      states.set(p.name, {});
+      bad('plugin.state', at + ' state', told(e), 'plain JSON', 'a state of text, numbers, lists and objects');
     }
     for (const [name, s] of Object.entries(p.settings || {})) {
       const place = `${at} settings.${name}`;
@@ -72,7 +77,7 @@ function register(parts, wanted = {}) {
       }
       if (s.address !== undefined && typeof s.address !== 'boolean') bad('setting.address', place, 'address is not true or false', 'true or false', 'address: true');
       if (s.type === 'choice') {
-        if (!Array.isArray(s.choices) || !s.choices.length || !s.choices.every((/** @type {any} */ c) => typeof c === 'string')) {
+        if (!list(s.choices) || !s.choices.length || !s.choices.every(c => typeof c === 'string')) {
           bad('setting.choices', place, 'choices is missing or not a list of text', 'a non-empty list of text', `choices: ['a', 'b']`);
         } else if (typeof s.default !== 'string' || !s.choices.includes(s.default)) {
           bad('setting.default', place, `default is ${JSON.stringify(s.default)}`, 'one of ' + s.choices.join(', '), `default: '${s.choices[0]}'`);
@@ -102,10 +107,10 @@ function register(parts, wanted = {}) {
       for (const k of Object.keys(c || {})) if (!COMMAND.includes(k)) {
         bad('command.option', place, `"${k}" is not something a command has`, COMMAND.join(', '), near(k, COMMAND) || 'leave it out');
       }
-      const help = /** @type {any} */ (c || {});
+      const help = /** @type {Record<string, unknown>} */ ({ ...c });
       for (const k of ['needs', 'next']) if (help[k] !== undefined && typeof help[k] !== 'function') bad('command.' + k, place, `${k} is not a function`, 'a function that gives a list', k === 'needs' ? `needs: ctx => [['open', {}]]` : `next: ctx => [{ command: 'close', why: '…' }]`);
-      for (const k of ['words', 'spares']) if (help[k] !== undefined && !(Array.isArray(help[k]) && help[k].every((/** @type {any} */ w) => typeof w === 'string'))) bad('command.' + k, place, `${k} is not a list of text`, 'a list of text', `${k}: ['…']`);
-      if (c?.examples !== undefined && !Array.isArray(c.examples)) bad('command.examples', place, 'examples is not a list', 'a list', `examples: [{ say: '…', args: {} }]`);
+      for (const k of ['words', 'spares']) if (help[k] !== undefined && !(Array.isArray(help[k]) && help[k].every((/** @type {unknown} */ w) => typeof w === 'string'))) bad('command.' + k, place, `${k} is not a list of text`, 'a list of text', `${k}: ['…']`);
+      if (c?.examples !== undefined && !list(c.examples)) bad('command.examples', place, 'examples is not a list', 'a list', `examples: [{ say: '…', args: {} }]`);
       else for (const x of c?.examples || []) {
         const why = typeof x?.say !== 'string' || !x.say ? 'it does not say what it is for' : wrong(c.input || { type: 'object' }, x.args ?? {});
         if (why) bad('command.examples', place, why, 'an input that the command takes, and what it is for', `examples: [{ say: '…', args: {} }]`);
@@ -150,8 +155,8 @@ function register(parts, wanted = {}) {
 
   // ---- keys: a person's own come first, and are not a conflict
   /** @type {Map<string, string>} */ const keys = new Map();
-  const seen = new Set(), apart = new Map(parts.filter(p => p.local).map(p => [p.name, new Map()]));
-  const list = (/** @type {any} */ k) => k == null ? [] : typeof k === 'string' ? [k] : [...k];
+  const seen = /** @type {Set<string>} */ (new Set()), apart = new Map(parts.filter(p => p.local).map(p => [p.name, /** @type {Map<string, string>} */ (new Map())]));
+  const keyList = (/** @type {string | readonly string[] | null | undefined} */ k) => k == null ? [] : typeof k === 'string' ? [k] : [...k];
   for (const id of Object.keys(wanted)) if (!commands.has(id)) {
     const n = near(id, commands.keys());
     bad('keys.command', `keys['${id}']`, `there is no command ${id}`, 'the name of a command', n ? `'${n}'` : 'leave it out');
@@ -159,8 +164,8 @@ function register(parts, wanted = {}) {
   for (const own of [true, false]) for (const e of commands.values()) {
     if (Object.hasOwn(wanted, e.id) !== own || seen.has(e.id)) continue;
     seen.add(e.id);
-    const got = [], mine = apart.get(e.owner) || keys;
-    for (const k of list(own ? wanted[e.id] : e.command?.keys)) {
+    const got = /** @type {string[]} */ ([]), mine = apart.get(e.owner) || keys;
+    for (const k of keyList(own ? wanted[e.id] : e.command?.keys)) {
       const was = mine.get(k);
       if (was && !own && Object.hasOwn(wanted, was)) continue;
       if (was) bad('key.twice', `${e.owner || 'the library'} commands.${e.name}.keys`, `${k} is the key of ${was} too`, 'one command for a key',
@@ -177,4 +182,6 @@ function register(parts, wanted = {}) {
   return { commands, effects, kinds, settings, states, keys, find };
 }
 
-export { full, last, register };
+/** a part as it is written: its types come from what is in it (index.d.ts) @template T @param {T} p @returns {T} */
+const part = p => p;
+export { full, last, part, register };

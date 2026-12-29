@@ -2,7 +2,7 @@
 // A LIST OF MARKS ON A CANVAS, for where there is no WebGL 2, for a thumbnail and for a print. It is slower, and shows the same
 // words at the same places. MIT
 import { CELL, setFont } from './measure.js';
-import { paints } from './paints.js';
+import { colorIn } from './paints.js';
 import { whole } from './pictures.js';
 import { plain } from './words.js';
 
@@ -12,7 +12,7 @@ import { plain } from './words.js';
  *   picture?: (src: string) => HTMLImageElement | null }} o
  * @returns {(list: readonly Mark[]) => { rects: number, glyphs: number }} */
 function drawer(cx, o) {
-  const colorOf = o.colorOf || paints().colorOf;
+  const colorOf = o.colorOf || (c => colorIn({}, c));
   /** @param {Extract<Mark, { op: 'rect' }>} q */
   function rect(q) {
     const frame = q.line === undefined && q.r < 0, line = q.line ?? (frame ? -q.r : 0), half = Math.min(q.w, q.h) / 2;
@@ -85,7 +85,7 @@ function drawer(cx, o) {
           cx.lineWidth = 2;
         } else {
           cx.lineWidth = q.width;
-          for (let i = 0; i + 1 < q.points.length; i += 2) p.lineTo(q.points[i], q.points[i + 1]);
+          for (let i = 0; i + 1 < q.points.length; i += 2) p.lineTo(/** @type {number} */ (q.points[i]), /** @type {number} */ (q.points[i + 1]));
         }
         cx.stroke(p);
         cx.restore();

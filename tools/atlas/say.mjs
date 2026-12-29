@@ -9,18 +9,38 @@
 import net from 'node:net';
 import path from 'node:path';
 
+/** @template T @typedef {import('../../ui/lib/atlas/peers.js').Raw<T>} Raw */
+/** What a thing is called: a node of the atlas, or a file. @typedef {{ id: string, file?: undefined } | { file: string, id?: undefined }} Target */
+/** What is sent to the atlas. @typedef {Target & { who: string, kind: 'agent' | 'person', verb: string, what: string, from?: number, to?: number,
+ *   branch?: string }} Report */
+/** @typedef {{ ok: boolean, status: number }} Answer */
+/** The way `http.request` sends something. @typedef {(options: import('node:http').RequestOptions,
+ *   onAnswer: (res: import('node:http').IncomingMessage) => void) => import('node:http').ClientRequest} Send */
+/** @typedef {{ url?: string | undefined, token?: string | undefined, timeoutMs?: number | undefined, request?: Send | undefined }} SendOptions */
+/** What a tool hook is given, as far as this looks. @typedef {Raw<{ hook_event_name: string, event: string, cwd: string, tool_name: string,
+ *   tool_input: ToolInput, tool_response: object, session_id: string, agent_name: string, agent_id: string, subagent_id: string,
+ *   error: string }>} HookEvent */
+/** @typedef {{ command: string, file_path: string, path: string, notebook_path: string, target_file: string, offset: number, limit: number }} ToolInput */
+
 const VERBS = new Set(['read', 'edit', 'test', 'run', 'wait', 'done', 'failed']);
 const DEFAULT_PORT = 8097;
 const DEFAULT_TIMEOUT_MS = 25;
 const MAX_STDIN_BYTES = 32 * 1024;
 
+/** @param {unknown} v @returns {v is number} */
+const isWhole = v => typeof v === 'number' && Number.isInteger(v) && v >= 0;
+/** An object, of which nothing is known yet. @param {unknown} v @returns {object} */
+const objectOf = v => (v && typeof v === 'object' ? v : {});
+
 function defaultBaseUrl() {
-  if (process.env.ATLAS_URL) return process.env.ATLAS_URL.replace(/\/+$/, '');
-  const port = parseInt(process.env.ATLAS_PORT || '', 10) || DEFAULT_PORT;
+  const url = process.env['ATLAS_URL'];
+  if (url) return url.replace(/\/+$/, '');
+  const port = parseInt(process.env['ATLAS_PORT'] || '', 10) || DEFAULT_PORT;
   return `http://127.0.0.1:${port}/atlas`;
 }
 
-/** Normalize a file path or atlas node id into { id?, file? }. Never names a path outside cwd. */
+/** Normalize a file path or atlas node id into { id?, file? }. Never names a path outside cwd.
+ * @param {unknown} rawTarget @param {string} [cwd] @returns {Target} */
 export function resolveTarget(rawTarget, cwd = process.cwd()) {
   if (typeof rawTarget !== 'string' || !rawTarget.trim()) return { id: 'system' };
   const s = rawTarget.trim();
@@ -36,35 +56,38 @@ export function resolveTarget(rawTarget, cwd = process.cwd()) {
   return { file: clean };
 }
 
-/** Parse `--lines 40-90` or `--lines 40` into { from, to } (0-based integers). */
+/** Parse `--lines 40-90` or `--lines 40` into { from, to } (0-based integers). @param {string} raw @returns {{ from?: number, to?: number }} */
 function parseLines(raw) {
   if (typeof raw !== 'string') return {};
   const m = /^(\d+)(?:\s*[-:,]\s*(\d+))?$/.exec(raw.trim());
-  if (!m) return {};
+  if (!m?.[1]) return {};
   const from = parseInt(m[1], 10);
   const to = m[2] !== undefined ? Math.max(from, parseInt(m[2], 10)) : from;
   return { from, to };
 }
 
-/** Parse CLI arguments without external dependencies. */
+/** Parse CLI arguments without external dependencies. @param {string[]} argv */
 export function parseArgs(argv) {
+  /** @type {{ mode: 'cli' | 'hook' | 'print-hook', verb: string, target: string, who: string, what: string, from: number | undefined,
+   *   to: number | undefined, branch: string, kind: 'agent' | 'person', url: string, token: string, timeoutMs: number }} */
   const out = {
     mode: 'cli',
     verb: '',
     target: '',
-    who: process.env.ATLAS_WHO || '',
+    who: process.env['ATLAS_WHO'] || '',
     what: '',
     from: undefined,
     to: undefined,
-    branch: process.env.ATLAS_BRANCH || '',
+    branch: process.env['ATLAS_BRANCH'] || '',
     kind: 'agent',
     url: defaultBaseUrl(),
-    token: process.env.ATLAS_TOKEN || '',
+    token: process.env['ATLAS_TOKEN'] || '',
     timeoutMs: DEFAULT_TIMEOUT_MS,
   };
+  /** @type {string[]} */
   const pos = [];
   for (let i = 0; i < argv.length; ++i) {
-    const a = argv[i];
+    const a = argv[i] ?? '';
     if (a === '--print-hook') { out.mode = 'print-hook'; continue; }
     if (a === '--hook') { out.mode = 'hook'; continue; }
     const eq = a.indexOf('=');
@@ -72,8 +95,12 @@ export function parseArgs(argv) {
     let val = '';
     if (eq > 0 && a.startsWith('--')) {
       val = a.slice(eq + 1);
-    } else if (argv[i + 1] !== undefined && a.startsWith('--')) {
-      val = argv[++i];
+    } else if (a.startsWith('--')) {
+      const next = argv[i + 1];
+      if (next !== undefined) {
+        val = next;
+        ++i;
+      }
     }
     if (key === '--who') out.who = val;
     else if (key === '--what') out.what = val;
@@ -92,10 +119,9 @@ export function parseArgs(argv) {
       pos.push(a);
     }
   }
-  if (pos.length) {
-    out.verb = pos[0];
-    if (pos.length > 1) out.target = pos[1];
-  }
+  const [verb, target] = pos;
+  if (verb !== undefined) out.verb = verb;
+  if (target !== undefined) out.target = target;
   return out;
 }
 
@@ -117,6 +143,7 @@ export function formatHookConfig(scriptPath = 'tools/atlas/say.mjs') {
   return JSON.stringify(cfg, null, 2) + '\n';
 }
 
+/** @param {string} toolName @param {Raw<ToolInput>} toolInput */
 function verbForTool(toolName, toolInput) {
   const t = String(toolName || '').toLowerCase();
   if (t === 'edit' || t === 'write' || t === 'multiedit'
@@ -125,7 +152,7 @@ function verbForTool(toolName, toolInput) {
   }
   if (t === 'read' || t === 'grep' || t === 'glob' || t === 'ls' || t === 'view') return 'read';
   if (t === 'bash' || t === 'shell' || t === 'terminal') {
-    const cmd = String((toolInput && toolInput.command) || '').toLowerCase();
+    const cmd = String(toolInput.command || '').toLowerCase();
     if (/\b(test|ctest|vitest|jest|pytest)\b/.test(cmd)) return 'test';
     return 'run';
   }
@@ -135,13 +162,15 @@ function verbForTool(toolName, toolInput) {
 /**
  * Convert a tool-hook stdin JSON object (PreToolUse, PostToolUse, Stop, SubagentStop)
  * into a Doing request payload. Never copies file body text from tool_input.
+ * @param {unknown} hooked @param {{ who?: string, branch?: string, cwd?: string }} [opts] @returns {Report | null}
  */
-export function parseHookEvent(payload, opts = {}) {
-  if (!payload || typeof payload !== 'object') return null;
+export function parseHookEvent(hooked, opts = {}) {
+  if (!hooked || typeof hooked !== 'object') return null;
+  const payload = /** @type {HookEvent} */ (hooked);
   const ev = String(payload.hook_event_name || payload.event || '');
   const cwd = typeof payload.cwd === 'string' && payload.cwd ? payload.cwd : (opts.cwd || process.cwd());
   const toolName = String(payload.tool_name || '');
-  const input = payload.tool_input && typeof payload.tool_input === 'object' ? payload.tool_input : {};
+  const input = /** @type {Raw<ToolInput>} */ (objectOf(payload.tool_input));
   const filePath = input.file_path || input.path || input.notebook_path || input.target_file || '';
 
   const sessionTag = typeof payload.session_id === 'string' && payload.session_id
@@ -161,9 +190,7 @@ export function parseHookEvent(payload, opts = {}) {
     const label = filePath ? path.basename(String(filePath)) : '';
     what = label ? `${toolName} ${label}` : (toolName || 'tool');
   } else if (ev === 'PostToolUse') {
-    const resp = payload.tool_response && typeof payload.tool_response === 'object'
-      ? payload.tool_response
-      : {};
+    const resp = /** @type {Raw<{ is_error: boolean, isError: boolean }>} */ (objectOf(payload.tool_response));
     const errored = !!(payload.error || resp.is_error || resp.isError);
     verb = errored ? 'failed' : 'done';
     const label = filePath ? path.basename(String(filePath)) : '';
@@ -179,6 +206,7 @@ export function parseHookEvent(payload, opts = {}) {
   }
 
   const target = resolveTarget(String(filePath || ''), cwd);
+  /** @type {Report} */
   const out = {
     who: String(rawWho).slice(0, 60),
     kind: 'agent',
@@ -186,9 +214,9 @@ export function parseHookEvent(payload, opts = {}) {
     verb,
     what: what.slice(0, 120),
   };
-  if (Number.isInteger(input.offset) && input.offset >= 0) {
+  if (isWhole(input.offset)) {
     out.from = input.offset;
-    out.to = Number.isInteger(input.limit) && input.limit > 0 ? input.offset + input.limit - 1 : input.offset;
+    out.to = isWhole(input.limit) && input.limit > 0 ? input.offset + input.limit - 1 : input.offset;
   }
   if (opts.branch) out.branch = opts.branch;
   return out;
@@ -197,10 +225,12 @@ export function parseHookEvent(payload, opts = {}) {
 /**
  * Send one Doing payload to POST <base>/doing over raw HTTP/1.1 with a strict timeout.
  * Resolves with { ok, status } and never throws.
+ * @param {Report} payload @param {SendOptions} [opts] @returns {Promise<Answer>}
  */
 export function sendDoing(payload, opts = {}) {
   const baseUrl = (opts.url || defaultBaseUrl()).replace(/\/+$/, '');
   const timeoutMs = opts.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  /** @type {URL} */
   let u;
   try { u = new URL(baseUrl + '/doing'); } catch { return Promise.resolve({ ok: false, status: 0 }); }
   if (u.protocol !== 'http:') return Promise.resolve({ ok: false, status: 0 });
@@ -210,23 +240,25 @@ export function sendDoing(payload, opts = {}) {
   const reqPath = u.pathname + u.search;
 
   // Optional injected HTTP request transport for sandboxed in-memory Duplex tests.
-  if (typeof opts.request === 'function') {
+  const { request } = opts;
+  if (typeof request === 'function') {
+    /** @type {import('node:http').OutgoingHttpHeaders} */
     const headers = {
       Host: hostHeader,
       'Content-Type': 'application/json',
       'Content-Length': body.length,
       Connection: 'close',
     };
-    if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
+    if (opts.token) headers['Authorization'] = `Bearer ${opts.token}`;
     return new Promise(resolve => {
       let settled = false;
-      const finish = val => {
+      const finish = (/** @type {Answer} */ val) => {
         if (settled) return;
         settled = true;
         clearTimeout(timer);
         resolve(val);
       };
-      const req = opts.request({
+      const req = request({
         hostname: u.hostname,
         port: u.port || 80,
         path: reqPath,
@@ -270,7 +302,7 @@ export function sendDoing(payload, opts = {}) {
     let settled = false;
     let firstChunk = '';
     const sock = net.createConnection({ host: u.hostname, port: parseInt(u.port, 10) || 80 });
-    const finish = val => {
+    const finish = (/** @type {Answer} */ val) => {
       if (settled) return;
       settled = true;
       clearTimeout(timer);
@@ -280,11 +312,11 @@ export function sendDoing(payload, opts = {}) {
     const timer = setTimeout(() => finish({ ok: false, status: 0 }), timeoutMs);
     timer.unref();
     sock.on('connect', () => { sock.end(rawReq); });
-    sock.on('data', chunk => {
+    sock.on('data', (/** @type {Buffer} */ chunk) => {
       if (firstChunk.length < 32) {
         firstChunk += chunk.toString('latin1', 0, 32);
         const m = /^HTTP\/1\.[01]\s+(\d{3})/.exec(firstChunk);
-        if (m) {
+        if (m?.[1]) {
           const code = parseInt(m[1], 10);
           finish({ ok: code >= 200 && code < 300, status: code });
         }
@@ -295,9 +327,11 @@ export function sendDoing(payload, opts = {}) {
   });
 }
 
+/** @returns {Promise<string>} */
 function readStdinBounded(timeoutMs = 15) {
   return new Promise(resolve => {
     if (process.stdin.isTTY) return resolve('');
+    /** @type {Buffer[]} */
     const chunks = [];
     let total = 0;
     let done = false;
@@ -310,7 +344,7 @@ function readStdinBounded(timeoutMs = 15) {
     };
     const timer = setTimeout(finish, timeoutMs);
     timer.unref();
-    process.stdin.on('data', part => {
+    process.stdin.on('data', (/** @type {Buffer} */ part) => {
       if (done) return;
       total += part.length;
       if (total > MAX_STDIN_BYTES) {
@@ -325,7 +359,9 @@ function readStdinBounded(timeoutMs = 15) {
   });
 }
 
-/** Run say logic programmatically (used by CLI entry and tests). Always returns 0. */
+/** Run say logic programmatically (used by CLI entry and tests). Always returns 0.
+ * @param {string[]} argv @param {string} [stdinText]
+ * @param {SendOptions & { cwd?: string, stdout?: { write(text: string): unknown }, scriptPath?: string }} [opts] */
 export async function runSay(argv, stdinText = '', opts = {}) {
   try {
     const parsed = parseArgs(argv);
@@ -336,9 +372,11 @@ export async function runSay(argv, stdinText = '', opts = {}) {
       return 0;
     }
 
+    /** @type {Report | null} */
     let payload = null;
     if (parsed.mode === 'hook' || !parsed.verb) {
       if (!stdinText || !stdinText.trim()) return 0;
+      /** @type {unknown} */
       let hookObj;
       try { hookObj = JSON.parse(stdinText); } catch { return 0; }
       payload = parseHookEvent(hookObj, { who: parsed.who, branch: parsed.branch, cwd });

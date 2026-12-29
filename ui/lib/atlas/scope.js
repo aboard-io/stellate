@@ -7,12 +7,20 @@
 // MIT
 
 import * as A from './math.js';
-/** @typedef {import('./index').Chunk} Chunk */
-/** @typedef {import('./index').Content} Content */
-/** @typedef {import('./index').Found} Found */
-/** @typedef {import('./index').Hit} Hit */
-/** @typedef {import('./index').Scope} Scope */
-/** @typedef {import('./index').Source} Source */
+/** @typedef {import('./index.js').Chunk} Chunk */
+/** @typedef {import('./index.js').Content} Content */
+/** @typedef {import('./index.js').Found} Found */
+/** @typedef {import('./index.js').Hit} Hit */
+/** @typedef {import('./index.js').Scope} Scope */
+/** @typedef {import('./index.js').Source} Source */
+/** @typedef {import('./index.js').Rect} Rect */
+/** one thing of an exported search.json. parent: its place in the list, or -1 @typedef {{ id: string, name: string, lower: string, relLower: string, kind: string, parent: number, age?: number | undefined, churn?: number | undefined, tests?: number | undefined, ts?: number | undefined, note?: string | undefined }} StaticItem */
+/** what may be known of a thing before it is asked for
+ * @typedef {{ name?: string | undefined, kind?: string | undefined, color?: string | undefined, size?: number | undefined, weight?: number | undefined, more?: number | undefined, note?: string | undefined, path?: string | undefined }} Meta */
+/** a result, or a group of them, to be laid out @typedef {{ id: string, name: string, kind: string, color: string, size: number, weight: number, more: number, note: string, isGroup: boolean, rect?: Rect }} Node */
+/** @typedef {{ chunks: Map<string, Chunk>, chunkParent: Map<string, string | null>, idToChunk: Map<string, string>, items: Node[] }} Built */
+/** what a loop inside a list reads of it, which is there @template T @param {readonly T[]} l @param {number} i */
+const nth = (l, i) => /** @type {T} */ (l[i]);
 
 const MAX_CHUNK_NODES = 600;
 const MAX_CHUNK_BYTES = 65536;
@@ -94,17 +102,18 @@ function bucketLabel(first, last) {
   return a === b ? a + '\u2026' : a + ' \u2013 ' + b;
 }
 
-/** Run async work with bounded concurrency. */
+/** Run async work with bounded concurrency. @template T @param {readonly T[]} items @param {number} concurrency @param {(item: T, i: number) => Promise<void>} fn */
 async function runPool(items, concurrency, fn) {
   let next = 0;
   const n = Math.min(concurrency, items.length);
+  /** @type {Promise<void>[]} */
   const workers = [];
   for (let w = 0; w < n; ++w) {
     workers.push((async () => {
       while (true) {
         const i = next++;
         if (i >= items.length) return;
-        await fn(items[i], i);
+        await fn(nth(items, i), i);
       }
     })());
   }
@@ -114,9 +123,9 @@ async function runPool(items, concurrency, fn) {
 /**
  * Pure client-side scope matcher over the parsed static export index (`search.json` columns).
  * Mirrors tools/atlas/scope.mjs so server and static modes return identical `Found` results.
- * @param {{ items: Array<{ id: string, name: string, lower: string, relLower: string, kind: string, parent: number, age?: number, churn?: number, tests?: number, ts?: number, note?: string }>, rootId?: string }} staticIdx
+ * @param {{ items: StaticItem[], rootId?: string | undefined }} staticIdx
  * @param {Scope} scope
- * @param {{ doing?: Iterable<string> | Array<{ id: string }>, running?: Iterable<string> | Array<{ id: string }>, notes?: Iterable<string> | Array<{ on: string }> }} [ctx]
+ * @param {{ doing?: Set<string> | (string | { id: string })[], running?: Set<string> | (string | { id: string })[], notes?: Set<string> | (string | { on: string })[] }} [ctx]
  * @returns {Found}
  */
 function matchStatic(staticIdx, scope = {}, ctx = {}) {
@@ -134,14 +143,16 @@ function matchStatic(staticIdx, scope = {}, ctx = {}) {
     : null;
   const wantDoing = s.doing === true;
   const wantNotes = s.notes === true;
+  /** @param {Set<string> | (string | { id?: string, on?: string })[] | undefined} inp @param {'id' | 'on'} field */
   const toSet = (inp, field) => {
+    /** @type {Set<string>} */
     const out = new Set();
     if (!inp) return out;
     if (inp instanceof Set) { for (const v of inp) if (typeof v === 'string') out.add(v); return out; }
     if (Array.isArray(inp)) {
       for (const it of inp) {
         if (typeof it === 'string') out.add(it);
-        else if (it && typeof it === 'object' && typeof it[field] === 'string') out.add(it[field]);
+        else if (it && typeof it === 'object') { const v = it[field]; if (typeof v === 'string') out.add(v); }
       }
     }
     return out;
@@ -150,17 +161,18 @@ function matchStatic(staticIdx, scope = {}, ctx = {}) {
   const runningSet = wantDoing || s.running ? toSet(ctx.running, 'id') : null;
   if (doingSet && runningSet) for (const id of runningSet) doingSet.add(id);
   const notesSet = wantNotes ? toSet(ctx.notes, 'on') : null;
-  const sinceSec = Number.isFinite(s.since) && s.since > 0 ? (s.since >= 1e11 ? s.since / 1000 : s.since) : 0;
+  const sinceSec = typeof s.since === 'number' && Number.isFinite(s.since) && s.since > 0 ? (s.since >= 1e11 ? s.since / 1000 : s.since) : 0;
 
   // Memoize within check by item index.
   const withinMemo = withinSet ? new Int8Array(items.length).fill(-1) : null;
+  /** @param {number} i @returns {boolean} */
   function inWithin(i) {
-    if (!withinSet) return true;
-    const hit = withinMemo[i];
+    if (!withinSet || !withinMemo) return true;
+    const hit = /** @type {number} */ (withinMemo[i]);
     if (hit >= 0) return hit === 1;
-    let ans = withinSet.has(items[i].id) ? 1 : 0;
+    let ans = withinSet.has(nth(items, i).id) ? 1 : 0;
     if (!ans) {
-      const p = items[i].parent;
+      const p = nth(items, i).parent;
       if (p >= 0 && p < items.length) ans = inWithin(p) ? 1 : 0;
     }
     withinMemo[i] = ans;
@@ -173,19 +185,19 @@ function matchStatic(staticIdx, scope = {}, ctx = {}) {
   const under = Object.create(null);
 
   for (let i = 0; i < items.length; ++i) {
-    const e = items[i];
+    const e = nth(items, i);
     if (e.id === rootId && !(withinSet && withinSet.has(e.id)) && !(kindsSet && kindsSet.has('system'))) continue;
     if (withinSet && !inWithin(i)) continue;
     if (kindsSet && !kindsSet.has(e.kind)) continue;
     if (terms) {
       const hay = e.lower + ' ' + e.relLower + ' ' + (e.note ? e.note.toLowerCase() : '') + ' ' + e.id.toLowerCase();
       let ok = true;
-      for (let t = 0; t < terms.length; ++t) if (!hay.includes(terms[t])) { ok = false; break; }
+      for (const t of terms) if (!hay.includes(t)) { ok = false; break; }
       if (!ok) continue;
     }
     if (layerSpec) {
       const val = layerSpec.name === 'age' ? e.age : layerSpec.name === 'churn' ? e.churn : layerSpec.name === 'tests' ? e.tests : NaN;
-      if (!Number.isFinite(val) || val < layerSpec.min) continue;
+      if (typeof val !== 'number' || !Number.isFinite(val) || val < layerSpec.min) continue;
     }
     if (s.running === true && !runningSet?.has(e.id)) continue;
     if (wantDoing && (!doingSet || !doingSet.has(e.id))) continue;
@@ -198,9 +210,9 @@ function matchStatic(staticIdx, scope = {}, ctx = {}) {
     let p = e.parent;
     let guard = 0;
     while (p >= 0 && p < items.length && ++guard <= 64) {
-      const pid = items[p].id;
+      const { id: pid, parent } = nth(items, p);
       under[pid] = (under[pid] || 0) + 1;
-      p = items[p].parent;
+      p = parent;
     }
   }
 
@@ -213,7 +225,7 @@ function matchStatic(staticIdx, scope = {}, ctx = {}) {
  * cut into chunks within the contract limits (<= 600 nodes, <= 64 KB JSON), with each item's path as its note.
  * @param {Source} source
  * @param {Found} found
- * @param {{ root?: string, name?: string, aspect?: number, maxNodes?: number, maxBytes?: number, meta?: Map<string, any> | Record<string, any> | ((id: string) => any) }} [opts]
+ * @param {{ root?: string, name?: string, aspect?: number, maxNodes?: number, maxBytes?: number, meta?: Map<string, Meta> | Record<string, Meta> | ((id: string) => Meta | null | undefined) }} [opts]
  * @returns {Source}
  */
 function only(source, found, opts = {}) {
@@ -224,27 +236,27 @@ function only(source, found, opts = {}) {
   const maxBytes = Math.min(MAX_CHUNK_BYTES, opts.maxBytes || MAX_CHUNK_BYTES);
   const rawIds = Array.isArray(found && found.ids) ? [...new Set(found.ids)] : [];
 
-  /** @type {Promise<{ chunks: Map<string, Chunk>, chunkParent: Map<string, string | null>, idToChunk: Map<string, string>, items: any[] }> | null} */
+  /** @type {Promise<Built> | null} */
   let builtPromise = null;
 
-  /** Encode a flat container node + its direct children into a Chunk and verify byte/node limits. */
+  /** Encode a flat container node + its direct children into a Chunk and verify byte/node limits. @param {Node} container @param {readonly Node[]} children @param {Rect} box */
   function encodeFlatChunk(container, children, box) {
     const w0 = box.w || 1, h0 = box.h || 1;
     const list = [container, ...children];
     const len = list.length;
-    const ids = new Array(len);
-    const up = new Array(len);
-    const rects = new Array(len * 4);
-    const names = new Array(len);
-    const kind = new Array(len);
-    const kinds = [];
-    const kindMap = new Map();
-    const color = new Array(len);
-    const colors = [];
-    const colorMap = new Map();
-    const more = new Array(len);
-    const size = new Array(len);
-    const notes = new Array(len);
+    /** @type {string[]} */ const ids = new Array(len);
+    /** @type {number[]} */ const up = new Array(len);
+    /** @type {number[]} */ const rects = new Array(len * 4);
+    /** @type {string[]} */ const names = new Array(len);
+    /** @type {number[]} */ const kind = new Array(len);
+    /** @type {string[]} */ const kinds = [];
+    /** @type {Map<string, number>} */ const kindMap = new Map();
+    /** @type {number[]} */ const color = new Array(len);
+    /** @type {string[]} */ const colors = [];
+    /** @type {Map<string, number>} */ const colorMap = new Map();
+    /** @type {number[]} */ const more = new Array(len);
+    /** @type {number[]} */ const size = new Array(len);
+    /** @type {string[]} */ const notes = new Array(len);
 
     // Lay out children with math.js strips inside `ground(box)`.
     if (children.length) {
@@ -253,21 +265,21 @@ function only(source, found, opts = {}) {
       const laid = A.strips(weights, inner);
       const gap = 0.003 * Math.min(inner.w, inner.h);
       for (let i = 0; i < children.length; ++i) {
-        children[i].rect = A.inset(laid[i], gap);
+        nth(children, i).rect = A.inset(nth(laid, i), gap);
       }
     }
 
     for (let i = 0; i < len; ++i) {
-      const n = list[i];
+      const n = nth(list, i), r = /** @type {Rect} */ (n.rect);
       ids[i] = n.id;
       up[i] = i === 0 ? -1 : 0;
       if (i === 0) {
         rects[0] = 0; rects[1] = 0; rects[2] = 1; rects[3] = 1;
       } else {
-        const rx = clamp01(round6((n.rect.x - box.x) / w0));
-        const ry = clamp01(round6((n.rect.y - box.y) / h0));
-        const rw = Math.max(1e-6, Math.min(1 - rx, round6(n.rect.w / w0)));
-        const rh = Math.max(1e-6, Math.min(1 - ry, round6(n.rect.h / h0)));
+        const rx = clamp01(round6((r.x - box.x) / w0));
+        const ry = clamp01(round6((r.y - box.y) / h0));
+        const rw = Math.max(1e-6, Math.min(1 - rx, round6(r.w / w0)));
+        const rh = Math.max(1e-6, Math.min(1 - ry, round6(r.h / h0)));
         rects[4 * i] = rx; rects[4 * i + 1] = ry; rects[4 * i + 2] = rw; rects[4 * i + 3] = rh;
       }
       names[i] = n.name;
@@ -307,11 +319,11 @@ function only(source, found, opts = {}) {
     return { chunk, bytes };
   }
 
-  /** Build the tree of chunks for `items`, splitting automatically whenever node or byte caps are exceeded. */
+  /** Build the tree of chunks for `items`, splitting automatically whenever node or byte caps are exceeded. @param {Node[]} items @returns {Built} */
   function buildChunks(items) {
-    const chunks = new Map();
-    const chunkParent = new Map();
-    const idToChunk = new Map();
+    /** @type {Built['chunks']} */ const chunks = new Map();
+    /** @type {Built['chunkParent']} */ const chunkParent = new Map();
+    /** @type {Built['idToChunk']} */ const idToChunk = new Map();
 
     // Sort items deterministically by name (strips puts largest size classes first while keeping name order in each class).
     items.sort((a, b) => {
@@ -320,6 +332,8 @@ function only(source, found, opts = {}) {
     });
 
     const totalSize = items.reduce((s, it) => s + (it.size || 1), 0);
+    const whole = { x: 0, y: 0, w: 1, h: 1 / aspect };
+    /** @type {Node} */
     const rootNode = {
       id: rootId,
       name: rootName,
@@ -330,11 +344,12 @@ function only(source, found, opts = {}) {
       weight: Math.max(1, totalSize),
       note: items.length + (items.length === 1 ? ' match' : ' matches'),
       isGroup: false,
-      rect: { x: 0, y: 0, w: 1, h: 1 / aspect },
+      rect: whole,
     };
 
     let groupSeq = 0;
 
+    /** @param {Node} container @param {readonly Node[]} children @param {string | null} parentChunkId @param {Rect} box */
     function packContainer(container, children, parentChunkId, box) {
       // Try packing directly when under node limit; if too many nodes or bytes exceed 64 KB, split into alphabetical groups.
       let curKids = children;
@@ -344,8 +359,8 @@ function only(source, found, opts = {}) {
           chunks.set(container.id, enc.chunk);
           chunkParent.set(container.id, parentChunkId);
           idToChunk.set(container.id, container.id);
-          for (let i = 0; i < curKids.length; ++i) {
-            if (!curKids[i].isGroup) idToChunk.set(curKids[i].id, container.id);
+          for (const k of curKids) {
+            if (!k.isGroup) idToChunk.set(k.id, container.id);
           }
           return;
         }
@@ -355,18 +370,19 @@ function only(source, found, opts = {}) {
       let perGroup = Math.min(GROUP_TARGET, Math.max(2, Math.floor((maxNodes - 1) / 2)));
       if (curKids.length <= perGroup) perGroup = Math.max(1, Math.ceil(curKids.length / 2));
 
-      /** @type {Array<{ node: any, members: any[] }>} */
+      /** @type {Array<{ node: Node, members: Node[] }>} */
       const groups = [];
       for (let i = 0; i < curKids.length; i += perGroup) {
         const slice = curKids.slice(i, i + perGroup);
         const gid = `${rootId}:g/${groupSeq++}`;
         const sumSize = slice.reduce((s, x) => s + (x.size || 1), 0);
         const sumWeight = slice.reduce((s, x) => s + Math.max(1, x.weight || x.size || 1), 0);
+        const first = nth(slice, 0);
         const gNode = {
           id: gid,
-          name: bucketLabel(slice[0].name, slice[slice.length - 1].name),
+          name: bucketLabel(first.name, nth(slice, slice.length - 1).name),
           kind: 'folder',
-          color: slice[0].color || '#5b7688',
+          color: first.color || '#5b7688',
           more: 1,
           size: sumSize,
           weight: Math.max(1, sumWeight),
@@ -381,33 +397,33 @@ function only(source, found, opts = {}) {
       packContainer(container, groups.map(g => g.node), parentChunkId, box);
 
       // Now pack each group as its own child chunk using its laid-out rectangle proportions.
-      for (let i = 0; i < groups.length; ++i) {
-        const g = groups[i];
+      for (const g of groups) {
         const gRect = g.node.rect && g.node.rect.w > 0 && g.node.rect.h > 0 ? g.node.rect : { x: 0, y: 0, w: 1, h: 1 / aspect };
         const parentOfGroup = idToChunk.get(g.node.id) || container.id;
         packContainer(g.node, g.members, parentOfGroup, gRect);
       }
     }
 
-    packContainer(rootNode, items, null, rootNode.rect);
+    packContainer(rootNode, items, null, whole);
     return { chunks, chunkParent, idToChunk, items };
   }
 
-  /** Fetch item metadata once from `opts.meta` or by loading only the needed chunks from `source`. */
+  /** Fetch item metadata once from `opts.meta` or by loading only the needed chunks from `source`. @param {AbortSignal} [signal] @returns {Promise<Built>} */
   function ensureBuilt(signal) {
     if (!builtPromise) {
       builtPromise = (async () => {
         const metaOpt = opts.meta;
+        /** @type {((id: string) => Meta | null | undefined) | null} */
         const readMeta = typeof metaOpt === 'function' ? metaOpt
           : metaOpt instanceof Map ? id => metaOpt.get(id)
           : metaOpt && typeof metaOpt === 'object' ? id => metaOpt[id]
           : null;
 
-        /** @type {Map<string, any>} */
+        /** @type {Map<string, Node>} */
         const itemMeta = new Map();
+        /** @type {string[]} */
         const needFetch = [];
-        for (let i = 0; i < rawIds.length; ++i) {
-          const id = rawIds[i];
+        for (const id of rawIds) {
           const m = readMeta ? readMeta(id) : null;
           if (m) {
             itemMeta.set(id, {
@@ -430,13 +446,14 @@ function only(source, found, opts = {}) {
           // Resolve paths in bounded concurrency, then fetch each distinct chunk once.
           /** @type {Map<string, string[]>} */
           const pathsById = new Map();
+          /** @type {Set<string>} */
           const neededChunks = new Set();
           await runPool(needFetch, 12, async id => {
             try {
               const chain = await source.path(id);
               if (Array.isArray(chain) && chain.length) {
                 pathsById.set(id, chain);
-                for (let k = 0; k < chain.length; ++k) neededChunks.add(chain[k]);
+                for (const k of chain) neededChunks.add(k);
               }
             } catch { /* fall back to derived metadata */ }
           });
@@ -451,44 +468,49 @@ function only(source, found, opts = {}) {
           });
 
           // Build per-chunk id -> index maps for O(1) metadata & human-readable ancestor path extraction.
+          /** @type {Map<string, Map<string, number>>} */
           const chunkIdPos = new Map();
           for (const [cid, c] of loadedChunks) {
+            /** @type {Map<string, number>} */
             const pos = new Map();
-            for (let i = 0; i < c.ids.length; ++i) pos.set(c.ids[i], i);
+            for (let i = 0; i < c.ids.length; ++i) pos.set(nth(c.ids, i), i);
             chunkIdPos.set(cid, pos);
           }
 
-          for (let i = 0; i < needFetch.length; ++i) {
-            const id = needFetch[i];
+          for (const id of needFetch) {
             const chain = pathsById.get(id) || [];
-            let foundChunk = null, foundIdx = -1;
+            /** @type {Chunk | null} */
+            let foundChunk = null;
+            let foundIdx = -1;
             for (let k = chain.length - 1; k >= 0; --k) {
-              const c = loadedChunks.get(chain[k]);
-              const pos = chunkIdPos.get(chain[k]);
-              if (c && pos && pos.has(id)) {
+              const c = loadedChunks.get(nth(chain, k));
+              const at = chunkIdPos.get(nth(chain, k))?.get(id);
+              if (c && at !== undefined) {
                 foundChunk = c;
-                foundIdx = pos.get(id);
+                foundIdx = at;
                 break;
               }
             }
 
             if (foundChunk && foundIdx >= 0) {
               // Build ancestor path string from the chunk chain and parent indices inside chunks.
+              /** @type {string[]} */
               const segs = [];
+              /** @type {Chunk} */
               let curChunk = foundChunk;
               let curIdx = foundIdx;
               let chainPtr = chain.indexOf(foundChunk.id);
               let guard = 0;
               while (curChunk && ++guard <= 64) {
-                let p = curChunk.up[curIdx];
+                let p = nth(curChunk.up, curIdx);
                 while (p >= 0) {
-                  const pid = curChunk.ids[p];
+                  const pid = nth(curChunk.ids, p);
                   const pnm = curChunk.names[p];
                   if (pid !== source.root && !pid.startsWith('g:') && pnm) segs.push(pnm);
-                  p = curChunk.up[p];
+                  p = nth(curChunk.up, p);
                 }
                 if (chainPtr <= 0) break;
-                const upCid = chain[--chainPtr];
+                const upCid = nth(chain, --chainPtr);
                 const upC = loadedChunks.get(upCid);
                 const upPos = chunkIdPos.get(upCid);
                 if (!upC || !upPos) break;
@@ -503,11 +525,11 @@ function only(source, found, opts = {}) {
               itemMeta.set(id, {
                 id,
                 name: foundChunk.names[foundIdx] || nameFromId(id),
-                kind: foundChunk.kinds[foundChunk.kind[foundIdx]] || 'code',
-                color: foundChunk.colors[foundChunk.color[foundIdx]] || '#4f738a',
+                kind: foundChunk.kinds[nth(foundChunk.kind, foundIdx)] || 'code',
+                color: foundChunk.colors[nth(foundChunk.color, foundIdx)] || '#4f738a',
                 size: foundChunk.size[foundIdx] || 1,
                 weight: Math.max(1, foundChunk.size[foundIdx] || 1),
-                more: foundChunk.more[foundIdx] & 2,
+                more: nth(foundChunk.more, foundIdx) & 2,
                 note: pathNote,
                 isGroup: false,
               });
@@ -528,7 +550,7 @@ function only(source, found, opts = {}) {
         }
 
         return buildChunks([...itemMeta.values()]);
-      })().catch(err => { builtPromise = null; throw err; });
+      })().catch((/** @type {unknown} */ err) => { builtPromise = null; throw err; });
     }
 
     const p = builtPromise;
@@ -537,7 +559,7 @@ function only(source, found, opts = {}) {
       if (signal.aborted) { const e = new Error('The operation was aborted'); e.name = 'AbortError'; return reject(e); }
       const onAbort = () => { const e = new Error('The operation was aborted'); e.name = 'AbortError'; reject(e); };
       signal.addEventListener('abort', onAbort, { once: true });
-      p.then(v => { signal.removeEventListener('abort', onAbort); resolve(v); }, e => { signal.removeEventListener('abort', onAbort); reject(e); });
+      p.then(v => { signal.removeEventListener('abort', onAbort); resolve(v); }, (/** @type {unknown} */ e) => { signal.removeEventListener('abort', onAbort); reject(e); });
     });
   }
 
@@ -545,11 +567,7 @@ function only(source, found, opts = {}) {
   async function chunk(id, signal) {
     const b = await ensureBuilt(signal);
     const c = b.chunks.get(id);
-    if (!c) {
-      const err = /** @type {any} */ (new Error(`Chunk not found in scope: ${id}`));
-      err.status = 404;
-      throw err;
-    }
+    if (!c) throw Object.assign(new Error(`Chunk not found in scope: ${id}`), { status: 404 });
     return c;
   }
 
@@ -561,13 +579,12 @@ function only(source, found, opts = {}) {
   /** @param {string} id @param {AbortSignal} [signal] @returns {Promise<string[]>} */
   async function pathOf(id, signal) {
     const b = await ensureBuilt(signal);
+    /** @type {string | null | undefined} */
     let cur = b.chunks.has(id) ? id : b.idToChunk.get(id);
-    if (!cur) {
-      const err = /** @type {any} */ (new Error(`Node not found in scope: ${id}`));
-      err.status = 404;
-      throw err;
-    }
+    if (!cur) throw Object.assign(new Error(`Node not found in scope: ${id}`), { status: 404 });
+    /** @type {string[]} */
     const chain = [];
+    /** @type {Set<string>} */
     const seen = new Set();
     while (cur && !seen.has(cur)) {
       seen.add(cur);
@@ -584,9 +601,9 @@ function only(source, found, opts = {}) {
     if (!clean) return [];
     const cap = Math.max(1, Math.min(200, limit | 0 || 30));
     const b = await ensureBuilt(signal);
+    /** @type {Hit[]} */
     const hits = [];
-    for (let i = 0; i < b.items.length; ++i) {
-      const it = b.items[i];
+    for (const it of b.items) {
       const low = it.name.toLowerCase();
       const noteLow = (it.note || '').toLowerCase();
       let score = 0;
@@ -596,7 +613,9 @@ function only(source, found, opts = {}) {
       else if (noteLow.includes(clean)) score = 44;
       if (score <= 0) continue;
       const cid = b.idToChunk.get(it.id) || rootId;
+      /** @type {string[]} */
       const chain = [];
+      /** @type {string | null} */
       let cur = cid;
       while (cur) { chain.push(cur); cur = b.chunkParent.get(cur) || null; }
       chain.reverse();

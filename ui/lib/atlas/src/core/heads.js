@@ -2,14 +2,15 @@
 // THE NAMES OF ROWS AND COLUMNS, where a layout keeps things in their places (`small: 'keep'`). A row has its name at its left
 // and a column at its top. Each stays at the edge of the window as long as something of its row or column is in sight, as the
 // first column and the first row of a table do. Numbers in, numbers out. No page in it. MIT
-/** @typedef {{ x: number, y: number, w: number, h: number }} Rect */
+/** @typedef {import('../../index.js').Rect} Rect */
+/** @typedef {import('../../../../../types/plugin.js').Head} Head */
 /** A name where it stands now. stuck: it is held at the edge. column: what a press on it makes fill the window
  * @typedef {Rect & { name: string, side: 'top' | 'left', id: string | null, color: string, stuck: boolean, opens: boolean, end: boolean, on: boolean,
  *   column: { x: number, y: number, w: number, left: number } | null }} HeadAt */
 
 /** how wide a name is at the left edge, and how high one at the top, when they are held */ const WIDE = 132, HIGH = 26;
 
-/** @param {any[]} heads as shares of the box @param {Rect} f where the whole chunk is @param {Rect} d the box they are in
+/** @param {readonly Head[]} heads as shares of the box @param {Rect} f where the whole chunk is @param {Rect} d the box they are in
  * @param {{ w: number, h: number }} win @param {number} top how far down headings already reach @param {number} U
  * @returns {HeadAt[]} */
 function headsAt(heads, f, d, win, top, U) {
@@ -49,7 +50,7 @@ const unheld = (d, top, U) => ({ show: false, stuck: false, pin: false, gone: fa
 
 /** how wide the names at the left are when they are held @param {number} w the window's width @param {number} U */
 const heldWide = (w, U) => Math.min(WIDE * U, w * .3);
-/** where the names of its rows end, or -Infinity @param {any[] | undefined} heads @param {Rect} f where the chunk is */
+/** where the names of its rows end, or -Infinity @param {readonly Head[] | undefined} heads @param {Rect} f where the chunk is */
 const namesEnd = (heads, f) => Math.max(...(heads || []).filter(q => q.side === 'left').map(q => f.x + (q.at[0] + q.at[2]) * f.w));
 
 export { headsAt, unheld, heldWide, namesEnd };

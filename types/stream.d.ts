@@ -1,5 +1,5 @@
 // zoom-atlas/stream: what happens now, as a source.
-import type { Source, TreeMap } from './data.js';
+import type { Json, Source, TreeMap } from './data.js';
 
 /** Rows as they come: `{ id, name, up }`. One that comes again is the same thing with other facts, and `{ id, gone: true }` takes it
  * away. The body of a `fetch` is read as lines of JSON, or as events. To stop it, stop the fetch
@@ -7,4 +7,4 @@ import type { Source, TreeMap } from './data.js';
 export function fromStream<T = unknown>(stream: ReadableStream<Uint8Array> | AsyncIterable<T>,
   how?: Omit<TreeMap<T>, 'children'> & { up?: keyof T | ((row: T) => string | null | undefined); top?: string }): Source & { ended: Promise<void> };
 /** the objects in a body, one by one */
-export function rowsIn(body: ReadableStream<Uint8Array>): AsyncGenerator<unknown>;
+export function rowsIn(body: ReadableStream<Uint8Array>): AsyncGenerator<Json, void, undefined>;

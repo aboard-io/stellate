@@ -1,19 +1,22 @@
 // Small honest TOML 1.0 reader: supports tables, array tables, strings, numbers, dates, arrays,
 // and inline tables; returns null on invalid or unsupported syntax. MIT
+import { isList, isNames, namesIn } from './util.mjs';
+
+/** @import { Data, Names } from './util.mjs' */
 
 const MAX_DEPTH = 48;
 
 /** Parse a TOML document into a plain object, or null on any syntax error.
  * @param {string} text
- * @returns {Record<string, any> | null} */
+ * @returns {Names | null} */
 export function parseToml(text) {
   if (!text) return null;
   const s = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
   const len = s.length;
   let i = 0;
-  /** @type {Record<string, any>} */
+  /** @type {Names} */
   const root = {};
-  /** @type {Record<string, any>} */
+  /** @type {Names} */
   let current = root;
   /** Track tables created explicitly by [header] so duplicates fail. @type {Set<object>} */
   const explicit = new Set();
@@ -164,7 +167,7 @@ export function parseToml(text) {
       return readLiteralString();
     }
     const start = i;
-    while (i < len && /[A-Za-z0-9_-]/.test(s[i])) i += 1;
+    while (i < len && /[A-Za-z0-9_-]/.test(s.charAt(i))) i += 1;
     return i > start ? s.slice(start, i) : null;
   };
 
@@ -184,7 +187,7 @@ export function parseToml(text) {
     return parts;
   };
 
-  /** @param {number} depth @returns {{ ok: boolean, value: any }} */
+  /** @param {number} depth @returns {{ ok: boolean, value: Data }} */
   const readValue = depth => {
     if (depth > MAX_DEPTH) return { ok: false, value: null };
     skipSpaces();
@@ -201,22 +204,22 @@ export function parseToml(text) {
     if (c === '[') return readArray(depth + 1);
     if (c === '{') return readInlineTable(depth + 1);
     const start = i;
-    while (i < len && !' \t\r\n#,]}'.includes(s[i])) i += 1;
+    while (i < len && !' \t\r\n#,]}'.includes(s.charAt(i))) i += 1;
     if (i === start) return { ok: false, value: null };
     let tok = s.slice(start, i);
     // Date-time with space separator (e.g. 2026-03-01 12:30:00)
     if (/^\d{4}-\d{2}-\d{2}$/.test(tok) && s[i] === ' ' && /^\d{2}:\d{2}/.test(s.slice(i + 1, i + 7))) {
       i += 1;
-      while (i < len && !' \t\r\n#,]}'.includes(s[i])) i += 1;
+      while (i < len && !' \t\r\n#,]}'.includes(s.charAt(i))) i += 1;
       tok = s.slice(start, i);
     }
     return parseAtom(tok);
   };
 
-  /** @param {number} depth @returns {{ ok: boolean, value: any[] }} */
+  /** @param {number} depth @returns {{ ok: boolean, value: Data[] }} */
   const readArray = depth => {
     i += 1;
-    /** @type {any[]} */
+    /** @type {Data[]} */
     const arr = [];
     for (;;) {
       skipWsAndComments();
@@ -241,10 +244,10 @@ export function parseToml(text) {
     }
   };
 
-  /** @param {number} depth @returns {{ ok: boolean, value: Record<string, any> }} */
+  /** @param {number} depth @returns {{ ok: boolean, value: Names }} */
   const readInlineTable = depth => {
     i += 1;
-    /** @type {Record<string, any>} */
+    /** @type {Names} */
     const tbl = {};
     frozen.add(tbl);
     skipSpaces();
@@ -315,7 +318,7 @@ export function parseToml(text) {
 
 /** Parse a bare TOML value (boolean, number, or date/time string).
  * @param {string} tok
- * @returns {{ ok: boolean, value: any }} */
+ * @returns {{ ok: boolean, value: Data }} */
 function parseAtom(tok) {
   if (tok === 'true') return { ok: true, value: true };
   if (tok === 'false') return { ok: true, value: false };
@@ -348,66 +351,67 @@ function parseAtom(tok) {
 }
 
 /** Assign a dotted key path inside a table, rejecting collisions.
- * @param {Record<string, any>} target
+ * @param {Names} target
  * @param {string[]} path
- * @param {any} value
+ * @param {Data} value
  * @param {Set<object>} frozen
  * @returns {boolean} */
 function assignPath(target, path, value, frozen) {
   let obj = target;
-  for (let k = 0; k < path.length - 1; k += 1) {
-    const key = path[k];
-    if (!Object.prototype.hasOwnProperty.call(obj, key)) {
+  for (const key of path.slice(0, -1)) {
+    if (!Object.hasOwn(obj, key)) {
       obj[key] = {};
     }
     const next = obj[key];
-    if (!next || typeof next !== 'object' || Array.isArray(next) || frozen.has(next)) return false;
+    if (!isNames(next) || frozen.has(next)) return false;
     obj = next;
   }
-  const last = path[path.length - 1];
-  if (Object.prototype.hasOwnProperty.call(obj, last)) return false;
+  const last = path.at(-1);
+  if (last === undefined || Object.hasOwn(obj, last)) return false;
   obj[last] = value;
   return true;
 }
 
 /** Navigate to or create a [table] or [[array.of.tables]] header.
- * @param {Record<string, any>} root
+ * @param {Names} root
  * @param {string[]} path
  * @param {boolean} isArr
  * @param {Set<object>} explicit
  * @param {Set<object>} frozen
- * @returns {Record<string, any> | null} */
+ * @returns {Names | null} */
 function openTable(root, path, isArr, explicit, frozen) {
   let obj = root;
-  for (let k = 0; k < path.length - 1; k += 1) {
-    const key = path[k];
-    if (!Object.prototype.hasOwnProperty.call(obj, key)) {
+  for (const key of path.slice(0, -1)) {
+    if (!Object.hasOwn(obj, key)) {
       obj[key] = {};
     }
-    let next = obj[key];
-    if (Array.isArray(next)) {
+    let next = /** @type {Data | undefined} */ (obj[key]);
+    if (isList(next)) {
       if (!next.length) return null;
-      next = next[next.length - 1];
+      next = next.at(-1);
     }
-    if (!next || typeof next !== 'object' || frozen.has(next)) return null;
-    obj = next;
+    const inner = namesIn(next);
+    if (!inner || frozen.has(inner)) return null;
+    obj = inner;
   }
-  const last = path[path.length - 1];
+  const last = path.at(-1);
+  if (last === undefined) return null;
   if (isArr) {
-    if (!Object.prototype.hasOwnProperty.call(obj, last)) {
+    if (!Object.hasOwn(obj, last)) {
       obj[last] = [];
     }
-    if (!Array.isArray(obj[last])) return null;
-    /** @type {Record<string, any>} */
+    const list = /** @type {Data | undefined} */ (obj[last]);
+    if (!isList(list)) return null;
+    /** @type {Names} */
     const item = {};
-    obj[last].push(item);
+    list.push(item);
     return item;
   }
-  if (!Object.prototype.hasOwnProperty.call(obj, last)) {
+  if (!Object.hasOwn(obj, last)) {
     obj[last] = {};
   }
   const tbl = obj[last];
-  if (!tbl || typeof tbl !== 'object' || Array.isArray(tbl) || explicit.has(tbl) || frozen.has(tbl)) {
+  if (!isNames(tbl) || explicit.has(tbl) || frozen.has(tbl)) {
     return null;
   }
   explicit.add(tbl);

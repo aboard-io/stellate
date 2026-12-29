@@ -6,18 +6,25 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { rolldown } from 'rolldown';
+
+/** What is used of rolldown, which is not among this repository's own packages: it is installed by who makes the bundle
+ * @typedef {{ rolldown(o: { input: string, platform: string, shimMissingExports: boolean,
+ *   onLog(): void, resolve: { alias: Record<string, string> }, treeshake: boolean,
+ *   plugins: Array<{ name: string, resolveId(id: string, by?: string): string | { id: string, external: true } | null, load(id: string): string | null }> }):
+ *   Promise<{ generate(o: { format: string, name: string, minify: boolean, codeSplitting: boolean }): Promise<{ output: [{ code: string }] }> }> }} Rolldown */
+const { rolldown } = /** @type {Rolldown} */ (await import(/** @type {string} */ ('rolldown')));
 
 const [, , from, modules] = process.argv;
 if (!from || !modules) throw Error('node tools/atlas/make_tlo_text.mjs CHECKOUT NODE_MODULES');
 const T = path.resolve(from), M = path.resolve(modules);
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const versionOf = dir => JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8')).version;
+const versionOf = (/** @type {string} */ dir) => /** @type {{ version: string }} */ (JSON.parse(fs.readFileSync(path.join(dir, 'package.json'), 'utf8'))).version;
 
 // The words the editor says, in English: a message is one line, with places for what is told it
-const words = Object.fromEntries([...fs.readFileSync(path.join(T, 'src/i18n/en.ftl'), 'utf8')
-  .matchAll(/^([a-z][\w-]*) = (.+)$/gm)].filter(m => /^(common|bar|editor|text|link|complete|icons|write)-/.test(m[1]))
-  .map(m => [m[1], m[2]]));
+/** @type {Record<string, string>} */
+const words = Object.fromEntries(Array.from(fs.readFileSync(path.join(T, 'src/i18n/en.ftl'), 'utf8')
+  .matchAll(/^([a-z][\w-]*) = (.+)$/gm), ([, id = '', said = '']) => [id, said])
+  .filter(([id = '']) => /^(common|bar|editor|text|link|complete|icons|write)-/.test(id)));
 
 /** What the editor's modules import and a note never uses, or uses in one language @type {Record<string, string>} */
 const instead = {
@@ -33,7 +40,7 @@ const instead = {
   'd3-sankey': 'const none = () => 0; export { none as sankey, none as sankeyLinkHorizontal, none as sankeyJustify, none as sankeyLeft };',
 };
 const ENTRY = '\0entry', STUB = '\0instead:';
-const used = new Set();
+/** @type {Set<string>} */ const used = new Set();
 const bundle = await rolldown({
   input: 'entry',
   platform: 'browser',
@@ -59,7 +66,7 @@ const bundle = await rolldown({
           export { applyAll, parse, write } from '${T}/src/doc/index.ts';`;
       }
       if (!id.startsWith(STUB)) return null;
-      return instead[id.slice(STUB.length)].replace('WORDS', () => 'globalThis.__words__');
+      return /** @type {string} */ (instead[id.slice(STUB.length)]).replace('WORDS', () => 'globalThis.__words__');
     },
   }],
 });

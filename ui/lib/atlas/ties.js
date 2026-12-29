@@ -4,18 +4,23 @@
 // at the top of the window. Nothing here knows of a page. MIT
 import * as L from './links.js';
 import { lookNamed } from './src/look/compile.js';
-/** @typedef {import('./index').Links} Links */
+/** @typedef {import('./index.js').Links} Links */
+/** @typedef {import('./src/core/walk.js').Shown} Shown */
+/** @typedef {import('./index.js').Op} Op */
+/** its name, or a look (src/look/compile.js) @typedef {string | import('./src/look/compile.js').Look} Ground */
 /** @typedef {{ id: string, uses: number, used: number }} Tie */
-/** what it uses, what uses it, and the words on both @param {any} [ground] its name, or a look (src/look/compile.js) */
+/** one thing at the other end, how many ways go there, and which @typedef {{ id: string, n: number, kinds: string[] }} End */
+/** what it uses, what uses it, and the words on both @typedef {{ uses: string, used: string, chip: string }} Colors */
+/** @param {Ground} [ground] @returns {Colors} */
 function colorsOn(ground) {
   const look = lookNamed(ground), { name: uses, number: used } = look.colors.code;
   return { uses, used, chip: look.inkOn(uses, look.colors.surface) };
 }
 /** by the grounds that a setting names */
-const COLORS = Object.fromEntries(['paper', 'white', 'black'].map(g => [g, colorsOn(g)]));
+const COLORS = { paper: colorsOn('paper'), white: colorsOn('white'), black: colorsOn('black') };
 
 /** What is tied to a thing, as far as it is drawn: each once, with how many ways it goes there and back.
- * @param {Links} links @param {Map<string, any>} drawn by id @param {string} chosen @returns {Tie[]} */
+ * @param {Links} links @param {ReadonlyMap<string, Shown>} drawn by id @param {string} chosen @returns {Tie[]} */
 function near(links, drawn, chosen) {
   /** @type {Map<string, Tie>} */
   const by = new Map();
@@ -30,19 +35,20 @@ function near(links, drawn, chosen) {
 
 /** All of it, in words, for the list: the thing itself and its parts on one side, everything else on the other.
  * @param {Links} links @param {(id: string) => boolean} inside whether an id is the chosen thing or in it
- * @returns {{ uses: { id: string, n: number, kinds: string[] }[], used: { id: string, n: number, kinds: string[] }[] }} */
+ * @returns {{ uses: End[], used: End[] }} */
 function all(links, inside) {
-  const uses = new Map(), used = new Map();
+  const /** @type {Map<string, End>} */ uses = new Map(), /** @type {Map<string, End>} */ used = new Map();
+  const ids = /** @type {(i: number | undefined) => string} */ (i => links.ids[/** @type {number} */ (i)]);
   links.from.forEach((a, i) => {
-    const b = links.to[i], ina = inside(links.ids[a]), inb = inside(links.ids[b]);
+    const from = ids(a), to = ids(links.to[i]), ina = inside(from), inb = inside(to);
     if (ina === inb) return;
-    const side = ina ? uses : used, id = links.ids[ina ? b : a], kind = links.kinds[links.kind[i]];
+    const side = ina ? uses : used, id = ina ? to : from, kind = /** @type {string} */ (links.kinds[/** @type {number} */ (links.kind[i])]);
     const q = side.get(id) || { id, n: 0, kinds: [] };
-    q.n += links.n[i];
+    q.n += /** @type {number} */ (links.n[i]);
     if (!q.kinds.includes(kind)) q.kinds.push(kind);
     side.set(id, q);
   });
-  const sorted = (/** @type {Map<string, any>} */ m) => [...m.values()].sort((a, b) => b.n - a.n || (a.id < b.id ? -1 : 1));
+  const sorted = (/** @type {Map<string, End>} */ m) => [...m.values()].sort((a, b) => b.n - a.n || (a.id < b.id ? -1 : 1));
   return { uses: sorted(uses), used: sorted(used) };
 }
 
@@ -50,10 +56,11 @@ function all(links, inside) {
 const said = t => t.uses && t.used ? 'both ways' : t.uses ? 'used' + (t.uses > 1 ? ' ' + t.uses : '') : 'uses it' + (t.used > 1 ? ' ' + t.used : '');
 
 /** What is drawn over the map: a ring on each, and a chip where it covers no name.
- * @param {any[]} shown @param {{ w: number, h: number }} win @param {Tie[]} ties
- * @param {{ unit?: number, ground?: any, top?: number, measure: (t: string, w: number) => number }} o @returns {any[]} */
+ * @param {readonly Shown[]} shown @param {{ w: number, h: number }} win @param {readonly Tie[]} ties
+ * @param {{ unit?: number | undefined, ground?: Ground | undefined, top?: number | undefined, measure: (t: string, w: number) => number }} o @returns {Op[]} */
 function draw(shown, win, ties, o) {
-  const u = o.unit || 1, by = new Map(shown.map(s => [s.id, s])), out = [];
+  const u = o.unit || 1, by = new Map(shown.map(s => [s.id, s]));
+  /** @type {Op[]} */ const out = [];
   const c = colorsOn(o.ground);
   const size = 11 * u, high = 20 * u;
   for (const t of ties) {

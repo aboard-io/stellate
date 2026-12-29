@@ -40,10 +40,11 @@ const GO_KW = new Set([
 
 const DECL_KW = new Set(['function', 'class', 'struct', 'enum', 'namespace', 'def', 'fn', 'fun', 'func', 'interface', 'trait', 'type']);
 
-const isIdentStart = c => (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 36;
-const isIdent = c => isIdentStart(c) || (c >= 48 && c <= 57);
-const isDigit = c => c >= 48 && c <= 57;
+const isIdentStart = (/** @type {number} */ c) => (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || c === 95 || c === 36;
+const isIdent = (/** @type {number} */ c) => isIdentStart(c) || (c >= 48 && c <= 57);
+const isDigit = (/** @type {number} */ c) => c >= 48 && c <= 57;
 
+/** @param {string} ext */
 function modeFor(ext) {
   const extra = extraTokenModes.get(ext);
   if (extra) return extra.mode;
@@ -82,7 +83,7 @@ export function tokenizeLines(lines, ext, from = 0, limit = 2000) {
   let inBlock = false;
   if (mode === 'js' || mode === 'cpp' || mode === 'go' || mode === 'css') {
     for (let li = 0; li < start; ++li) {
-      const s = lines[li];
+      const s = /** @type {string} */ (lines[li]);
       let i = 0;
       while (i < s.length) {
         if (inBlock) {
@@ -104,7 +105,7 @@ export function tokenizeLines(lines, ext, from = 0, limit = 2000) {
     }
   } else if (mode === 'md') {
     for (let li = 0; li < start; ++li) {
-      if (/^\s*```/.test(lines[li])) inBlock = !inBlock;
+      if (/^\s*```/.test(/** @type {string} */ (lines[li]))) inBlock = !inBlock;
     }
   }
 
@@ -112,7 +113,7 @@ export function tokenizeLines(lines, ext, from = 0, limit = 2000) {
   const kwSet = extraSpec?.keywords || (mode === 'js' ? JS_KW : mode === 'cpp' ? CPP_KW : mode === 'go' ? GO_KW : mode === 'hash' ? HASH_KW : null);
 
   for (let li = start; li < end; ++li) {
-    const s = lines[li];
+    const s = /** @type {string} */ (lines[li]);
     const n = s.length;
     if (!n) continue;
 

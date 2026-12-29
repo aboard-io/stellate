@@ -1,10 +1,10 @@
 // @ts-check
 // LOCK AND UNLOCK, as a machine with no page in it (docs/ZUI.md, 4). A state and an event in, a state out; the host does the moving and says
 // when it has arrived. One gesture changes the lock at most once: after it has, nothing more happens until the gesture ends. MIT
-/** @typedef {import('./index').LockState} LockState */
-/** @typedef {import('./index').LockEvent} LockEvent */
-/** @typedef {import('./index').LockTraits} LockTraits */
-/** @typedef {import('./index').Lock} Lock */
+/** @typedef {import('./index.js').LockState} LockState */
+/** @typedef {import('./index.js').LockEvent} LockEvent */
+/** @typedef {import('./index.js').LockTraits} LockTraits */
+/** @typedef {import('./index.js').Lock} Lock */
 /** what can lock; null for what cannot @typedef {(id: string) => LockTraits | null} Traits */
 const LINE = { near: 0.45, away: 0.4, rest: 0.8, during: 0.92, out: 0.6, outOwn: 0.45 };
 /** next: a thing it goes on to once it has left this one. pull: the gesture's
