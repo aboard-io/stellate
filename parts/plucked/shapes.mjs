@@ -91,44 +91,24 @@ export function hollowSoundbox(shop, { top, back, rib, hole, dx, binding = 'ivor
   };
 }
 
-// Draw a contoured solid body (electric guitar / finger bass) with NO boxy block!
-// Uses arched top, arched back, and curved full-thickness side walls + optional asymmetric horn.
-export function contouredSolidBody(shop, { top, dx, horn = null, binding = null }) {
-  const thick = top.wall;
-  const rise = top.rise;
-  const base = rise;
-  const rim = base + thick - 2 * rise;
+// Measure the blank for the existing lap support and fall model. The
+// holder projects both edges onto its tilted axes before finishPlucked
+// replaces the blank with the closed outline and its rounded returns.
+export function contouredSolidBody(shop, { top, dx, shoulder }) {
+  const { wall: thick, rise } = top;
+  const base = rise, rim = thick-rise;
   const edge = archRows(top);
-  const topRows = archRows(top);
-  const backRows = archRows({ ...top, rise });
-
-  // Full-thickness curved perimeter side wall
   for (const side of [-1, 1]) {
-    const line = edge.map(([x, w]) => [cm(dx) + x, cm(base + (rim - base) / 2), side * w]);
-    shop.add(top.of, [0, 0, 0], { line, radius: cm(0.006), depth: cm(rim - base + 0.004) });
-    if (binding) {
-      const bLine = edge.map(([x, w]) => [cm(dx) + x, cm(rim), side * (w + 0.12)]);
-      shop.add(binding, [0, 0, 0], { line: bLine, radius: 0.18, depth: 0.32 });
-    }
+    const line = edge.map(([x, w]) => [cm(dx) + x, cm(thick/2), side * w]);
+    shop.add(top.of, [0, 0, 0], { line, radius: .6, depth: cm(rim - base + .004) });
   }
-  shop.add(top.of, [dx, rim, 0], { arch: topRows, side: 1 });
-  shop.add(top.of, [dx, base, 0], { arch: backRows, side: -1 });
-
-  // Optional asymmetric extended bass-side cutaway horn (authentic electric guitar & bass silhouette!)
-  if (horn) {
-    const { pts, r = 0.016 } = horn;
-    const midY = (base + rim) / 2;
-    const hLine = pts.map(([hx, hz]) => [cm(dx + hx), cm(midY), cm(hz)]);
-    shop.add(top.of, [0, 0, 0], { line: hLine, radius: cm(r), depth: cm(thick * 0.92) });
-    const tip = pts.at(-1);
-    shop.rod(top.of, [dx + tip[0], base + 0.002, tip[1]], r * 0.95, thick * 0.88, 'y');
-  }
-
-  // Strap buttons at tail and upper horn/bout
-  shop.rod('chrome', [dx + top.length / 2, (base + rim) / 2, 0], 0.006, 0.012, 'x');
-  if (horn) {
-    const tip = horn.pts.at(-1);
-    shop.rod('chrome', [dx + tip[0] - 0.012, (base + rim) / 2, tip[1]], 0.005, 0.012, 'x');
+  shop.add(top.of, [dx, rim, 0], { arch: edge, side: 1 });
+  // Project just the extreme points, including the strap fasteners.
+  shop.rod('chrome', [dx + top.length / 2, thick/2, 0], .006, .012, 'x');
+  if (shoulder) {
+    const [[u,v],[x,z],r] = shoulder;
+    shop.add(top.of, [0,0,0], { line: [point([dx+u,thick/2,v]),point([dx+x,thick/2,z])], radius: cm(r) });
+    shop.rod('chrome', [dx+x-.012,thick/2,z], .005,.012,'x');
   }
 
   const areaFactor = top.outline.reduce((s, v) => s + v, 0) / top.outline.length;
