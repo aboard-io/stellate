@@ -1538,6 +1538,19 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   console.log(`Round 12 sweep: ${checkedSpots - failedRooms.length}/${checkedSpots} passed (172/172 synth+horn, ${flippedHornCount} flipped-horn, ${failedRooms.length} compact-walled phone grand failures: ${failedRooms.map(f => f.room).join(', ') || 'none'})`);
 }
 
+{
+  // What the view is brought up to stays solid, though something behind it was chosen before
+  const { state } = w.S88Table.page.room, things = A.tabletop().things;
+  const [near, other] = things;
+  if (near && other) {
+    w.S88Table.page.choose('g' + other.slot, true);
+    w.S88Table.page.stand.goNear(near.slot);
+    assert.equal(state.focusId, 'g' + near.slot, 'the near one is what the view is for');
+    stepFrames(30);
+    assert.equal(state.fades.has('g' + near.slot), false, 'and it does not fade');
+  }
+}
+
 // Tear down cleanly
 w.S88Table.stop();
 console.log(`mount.test.mjs: OK (mounted page.js + real GL2 stub, exercised all ${thingsExercised} things & ${controlsPressed} control presses, rest->draw loop, all miniatures & Round 10-12 checks verified, 0 exceptions)`);

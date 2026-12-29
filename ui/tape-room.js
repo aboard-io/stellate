@@ -282,8 +282,8 @@ function make(canvas) {
     gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(m.i), gl.STATIC_DRAW); gl.bindVertexArray(null); return { vao, n: m.i.length, drop() { gl.deleteVertexArray(vao); gl.deleteBuffer(b); gl.deleteBuffer(e); } }; };
   const texture = (w, h, fmt, type, inner, data, wrap, filter = gl.LINEAR) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, inner, w, h, 0, fmt, type, data); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); return t; };
   const BINS = 1024, whole = new Uint8Array(BINS * 8);
-  /** @type {TapeRoomInternalState & { focusId: string, locked: boolean, fades: Map<string, { who: number, alpha: number }>, hideList: Float32Array, hideN: number }} */
-  const S = { focusId: '', locked: false, fades: new Map(), hideList: new Float32Array(16), hideN: 0, table: null, path: null, now: null, at: 0, pos: 0, have: 0, sel: '', over: '', pads: [0, 0, 0, 0], straight: 0, view: { x: 0, y: 0, h: 0, d: 200, yaw: 0, pitch: 0.36 }, goal: null, follow: true, held: false, close: [0, 0, 0], slice: 0, turnAsk: 0, w: 0, h: 0, vp: null, eye: [0, 0, 0], spots: [], dust: [], lamp: [0, 0, 0, 0], turns: [], swings: [], still: false, tapeKey: '', sides: {}, moves: null, moved: null, movedAt: 0, movedIn: 50, hidden: new Set() };
+  /** @type {TapeRoomInternalState & { focusId: string, focusSel: string, locked: boolean, fades: Map<string, { who: number, alpha: number }>, hideList: Float32Array, hideN: number }} */
+  const S = { focusId: '', focusSel: '', locked: false, fades: new Map(), hideList: new Float32Array(16), hideN: 0, table: null, path: null, now: null, at: 0, pos: 0, have: 0, sel: '', over: '', pads: [0, 0, 0, 0], straight: 0, view: { x: 0, y: 0, h: 0, d: 200, yaw: 0, pitch: 0.36 }, goal: null, follow: true, held: false, close: [0, 0, 0], slice: 0, turnAsk: 0, w: 0, h: 0, vp: null, eye: [0, 0, 0], spots: [], dust: [], lamp: [0, 0, 0, 0], turns: [], swings: [], still: false, tapeKey: '', sides: {}, moves: null, moved: null, movedAt: 0, movedIn: 50, hidden: new Set() };
   const barks = {}, logs = new Map(), pictures = new Set();
   /** a canvas as a picture that lies on a solid thing (material PRINT, solids[5]): { tex (null when the room was made anew: ask again), again(canvas), drop() } */
   const picture = c => {
@@ -577,7 +577,7 @@ function make(canvas) {
     if (Safe && obstacles.length) {
       const prevE = S.shown && motion !== 'fly' ? eyeOf(S.view) : E;
       const res = Safe.resolveEye(prevE, E, obstacles, bounds, {
-        ...(motion ? { motion } : {}), focusId: S.focusId || S.sel || '', locked: S.locked,
+        ...(motion ? { motion } : {}), focusId: focused(), locked: S.locked,
       });
       if (res.eye[0] !== E[0] || res.eye[1] !== E[1] || res.eye[2] !== E[2]) {
         placeEye(res.eye, motion === 'zoom' && !res.slid);
@@ -587,6 +587,8 @@ function make(canvas) {
     }
     return v;
   };
+  /** what the view was brought up to, until something else is chosen: that never fades, whatever was chosen before */
+  const focused = () => (S.locked || S.focusSel === S.sel ? S.focusId : '') || S.sel || '';
   /** Smoothly ease occluders standing between the camera eye and the chosen/locked thing out of sight. */
   const _fadeTargets = new Map();
   const _fadeEyeW = [0, 0, 0];
@@ -605,7 +607,7 @@ function make(canvas) {
       const who = whoOf(id);
       if (who >= 0) targets.set(id, { who, goal: 0 });
     }
-    const chosenId = S.focusId || S.sel;
+    const chosenId = focused();
     const closeEnough = S.locked || S.hidden.size > 0 || (S.view.d < 240);
     if (Safe && closeEnough && chosenId && (chosenId[0] === 'g' || chosenId[0] === 'm') && obstacles.length) {
       const pts = corners(chosenId);
@@ -1291,7 +1293,7 @@ function make(canvas) {
     isHidden: id => S.hidden.has(id) || (S.fades.get(id)?.alpha ?? 1) < 0.02,
     fading: () => [...S.fades.entries()].map(([id, q]) => ({ id, alpha: q.alpha })),
     /** @param {string} id */
-    setFocus: (id, locked = false) => { S.focusId = id || ''; S.locked = !!locked; },
+    setFocus: (id, locked = false) => { S.focusId = id || ''; S.focusSel = S.sel; S.locked = !!locked; },
     projectBox: (slot, v) => projectBox(corners(typeof slot === 'string' ? slot : 'g' + slot), v || S.goal || S.view),
     visibleOcclusion: (slot, v) => {
       const vv = v || S.goal || S.view;

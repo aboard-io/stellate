@@ -1176,7 +1176,7 @@ function build(M) {
       if (!thing) continue;
       // A missing trim used to pick up the body's concert preset. Keep
       // explicit edits and use the same unity point as a new seat.
-      const dials = root.S88Tabletop?.kind(thing.kind)?.dials || [];
+      const dials = window.S88Tabletop?.kind(thing.kind)?.dials || [];
       for (const { id, rest } of dials) if ((id === 'LOUD' || id === 'LEVEL') && rest !== 50 && thing.set?.[id] == null)
         thing.set = { ...thing.set, [id]:50 };
     }

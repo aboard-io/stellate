@@ -1512,7 +1512,7 @@ function make(room, T, units = () => []) {
     /** a part of a thing close to, by its own look: look.close(what, at, wide), so wide a piece of it. Quickly there */
     close(slot, what, atArg, wide) {
       const t = state && thing(slot), l = t && lookOf(t.kind); if (!t || !l?.close) return; const q = l.close(what, atArg, wide), a = t.turn * Math.PI / 180;
-      const b = a + (q.turn || 0); room.near(q.pts.map(p => out(t, p)).map(p => /** @type {TableVec3} */ ([p[0], p[2], p[1]])), Math.atan2(-Math.cos(b), -Math.sin(b)), q.pitch); // (turn: from which side one looks at it)
+      const b = a + (q.turn || 0); room.setFocus?.('g' + slot, room.state.locked); room.near(q.pts.map(p => out(t, p)).map(p => /** @type {TableVec3} */ ([p[0], p[2], p[1]])), Math.atan2(-Math.cos(b), -Math.sin(b)), q.pitch); // (turn: from which side one looks at it)
     },
     /** whether a thing has a near view: page.json's `near`, or its shared play map close-up */
     hasNear: slot => { const t = state && thing(slot); return !!(t && (nearOf(t) || lookOf(t.kind)?.close)); },
@@ -1652,6 +1652,7 @@ function make(room, T, units = () => []) {
         const back = up * Math.sin(n.lean || 0);
         return /** @type {TableVec3} */ ([x + across * c - back * s, y - across * s - back * c, h + up * Math.cos(n.lean || 0)]);
       }));
+      room.setFocus?.('g' + slot, room.state.locked);
       room.near(pts, yaw, (n.down ?? 14) * Math.PI / 180, slowly); return true;
     },
     /** mark when the user's fingers are playing a slot so its robot smoothly makes way */
