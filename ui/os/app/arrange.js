@@ -55,7 +55,11 @@ const CLIPS = [
   { id: 'cell.move', args: { to: 'num', toT: 'int?', copy: 'bool?' }, label: 'MOVE CLIP', icon: 'hand', tip: 'Put a clip at another bar, on this track or another one of its kind. With copy, the first one stays',
     can: (s, a) => K.fits(s, a.t, a.at, a.toT ?? a.t), make: (s, a) => K.move(s, a.t, a.at, a.to, a.toT ?? a.t, !!a.copy), ask: (r, from) => ({ to: Math.max(0, from + rnd(r, 9) - 4), copy: r() < 0.3 }) },
   { id: 'cell.repeat', args: {}, label: 'DUPLICATE CLIP', icon: 'dup', tip: 'The same clip again, right after itself',
-    can: (s, a) => K.fits(s, a.t, a.at), make: (s, a) => { const c = K.at(s, a.t, a.at); return K.move(s, a.t, a.at, c.to / K.steps(s.tracks[a.t]), a.t, true); }, ask: () => ({}) },
+    can: (s, a) => K.fits(s, a.t, a.at),
+    make: (s, a) => {
+      const c = /** @type {CellView} */ (K.at(s, a.t, a.at));
+      return K.move(s, a.t, a.at, c.to / K.steps(s.tracks[a.t]), a.t, true);
+    }, ask: () => ({}) },
   { id: 'cell.trim', args: { from: 'num?', to: 'num?' }, label: 'TRIM CLIP', icon: 'right', tip: 'Where a clip starts and where it ends, in bars. Longer than its notes, it goes round again',
     can: (s, a) => K.reaches(s, a.t, a.at, a.from ?? null, a.to ?? null).why || '', make: (s, a) => K.trim(s, a.t, a.at, a.from ?? null, a.to ?? null), ask: (r, from, to) => (r() < 0.5 ? { from: from + (to - from) / 2 } : { to: from + (to - from) / 2 }) },
   { id: 'cell.split', args: {}, label: 'SPLIT CLIP', icon: 'noteCut', tip: 'Cut a clip in two at a bar or a beat of it',
@@ -510,7 +514,12 @@ C.defs('arrange', [
     gen: () => null, run: (c, a) => { const q = K.kept(c.s, a.t, a.at); A.clipKept = q && { ...q, song: window.S88Doc.loads }; } },
   { id: 'cell.copyAll', args: { list: 'list' }, label: 'COPY CLIPS', icon: 'dup', tip: 'Keep several clips, to be put down together as they stand', when: (c, a) => isList(a.list) && a.list.every((/** @type {number[]} */ q) => !!c.s.tracks[q[0]] && !!K.at(c.s, q[0], q[1])), whyNot: 'Choose the clips first',
     gen: () => null, run: (c, a) => {
-      const all = a.list.map((/** @type {number[]} */ q) => { const spb = K.steps(c.s.tracks[q[0]]), x = K.at(c.s, q[0], q[1]); return { t: q[0], from: x.from / spb, to: x.to / spb, kept: { ...K.kept(c.s, q[0], q[1]), song: window.S88Doc.loads } }; });
+      const all = a.list.map((/** @type {number[]} */ q) => {
+        const spb = K.steps(c.s.tracks[q[0]]);
+        const x = /** @type {CellView} */ (K.at(c.s, q[0], q[1]));
+        return { t: q[0], from: x.from / spb, to: x.to / spb,
+          kept: { ...K.kept(c.s, q[0], q[1]), song: window.S88Doc.loads } };
+      });
       const start = Math.min(...all.map((/** @type {any} */ x) => x.from)), end = Math.max(...all.map((/** @type {any} */ x) => x.to));
       A.clipKept = { ...all[0].kept, several: { long: Math.ceil(end - start - 1e-6), items: all.map((/** @type {any} */ x) => ({ kept: x.kept, down: x.t - all[0].t, along: x.from - start })) } };
     } },

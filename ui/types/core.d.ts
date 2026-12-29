@@ -834,6 +834,7 @@ interface ChordReason { id: string; kind: string; head: string; says: string; a:
 interface TurnReason { id: string; head: string; says: string; brief: string; a: Record<string, any>; /** what the bass travels into the chord and out of it */ u: number | null; v: number | null; low: number }
 interface ChordTurn { inv: number; on: boolean; turn: string; name: string; chord: any; why: TurnReason; low: number; cost: number; best: boolean }
 interface ChordOffer { chord: any; name: string; why: ChordReason; score: number; /** how often it comes here in the genres, 0 to 1 */ likely: number; turn: ChordTurn | null }
+// chord-names.js supplies name and members before the editor needs chord-why.js.
 interface S88ChordWhyApi {
   /** the chords as H.voiced lays them, in half steps whatever the tuning's keys */ voiced(list: any[], key: any): any[];
   at(list: any[], key: any, i: number, o?: { turns?: boolean }): ChordReason | null;
