@@ -55,7 +55,7 @@ Use it when you want a song to start from, or a part that you can change. You ma
 To open the Composer:
 
 1. Click the name of the song in the bar.
-2. Choose **Write a new song…**.
+2. Choose Write a new song….
    The Compose room opens.
 3. Choose a genre, or start from an idea of your own.
 4. Move the dials, and listen to what they do.
@@ -165,7 +165,7 @@ To open an instrument from Play:
 
 1. Show the browser with the button at the left of the bar, or press B.
 2. Click **Studios**.
-   The groups appear, from **Things to play with** to **Experiments**.
+   The groups appear, from Things to play with to **Experiments**.
 3. Click a group.
 4. Click Stellate 85, Drone Lab or another one.
 5. Click **Open**.

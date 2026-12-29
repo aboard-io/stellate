@@ -1,5 +1,5 @@
 {
- "about": "The `scoring` library makes the steps of a lesson in form or in sound colour. Each function returns one step, which says what the learner does and how the lesson checks it.",
+ "about": "The `scoring` library makes the steps of a lesson in form or in sound color. Each function returns one step, which says what the learner does and how the lesson checks it.",
  "intro": "A lesson is a room with the surface `\"colour\"` and a list of these steps. An example from the shelf of [the music of the world](../theory.md) goes round while the learner works. Its parts are lanes, and its marks cut it into blocks. The name of a block is its mark up to the colon.",
  "guide": [
   "theory",
@@ -137,7 +137,7 @@
     "recap": "(string) What the learner reads when the step is done."
    },
    "returns": "a step for the list `lesson` of a room",
-   "example": "use \"scoring\"\nlet one = handing(\"Hand it on\", \"Use all four.\", 7, 4, \"A melody of sound colours.\")\nsay one.goal"
+   "example": "use \"scoring\"\nlet one = handing(\"Hand it on\", \"Use all four.\", 7, 4, \"A melody of sound colors.\")\nsay one.goal"
   },
   "hearing_out": {
    "about": "Asks for some seconds of listening.",

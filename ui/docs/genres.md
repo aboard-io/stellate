@@ -39,7 +39,7 @@ The year and the place of a genre say where it stands on [the map](library.md) o
 
 To compose a song:
 
-1. Open the [Compose room](#room:compose/in), or choose **Write a new song…** in the menu of the song.
+1. Open the [Compose room](#room:compose/in), or choose Write a new song… in the menu of the song.
 2. Choose a genre in the list at the left.
    The card says how fast it is, what its beat and its chords are and who plays.
 3. Press **Hear** under **A new song**.

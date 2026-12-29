@@ -71,10 +71,10 @@ Table: The controls of a course
 | **Hear mine** | Plays what you wrote. |
 | **Take back** | Takes back your last change. |
 | **Next lesson** | Goes on. It appears when the check has nothing against your work. |
-| **More**, **Show the answer** | Writes one correct answer in place of your work. **Take back** brings your work back. |
+| **More**, Show the answer | Writes one correct answer in place of your work. **Take back** brings your work back. |
 | **More**, **Clear it** | Removes everything that you wrote. |
 | **More**, **Put it in the song** | Puts your work into the part of the song that is named beside it. One **Undo** takes it out. Song form and Chords do not have it. |
-| **More**, **Show the score** | Shows your work on staves, in Counterpoint and Harmony. |
+| **More**, Show the score | Shows your work on staves, in Counterpoint and Harmony. |
 
 Some courses have controls of their own above the board.
 

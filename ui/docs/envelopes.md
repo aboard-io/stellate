@@ -72,7 +72,7 @@ What is blue in the drawing can be dragged. The kinds with stages have a handle 
 
 ## The envelope of the filter
 
-**Filter and free** does nothing until something listens to it. When you move it in a sound where nothing does, or turn up **Sweep** where there is no filter, the sound gets a low-pass filter with a lower cutoff for the envelope to open. Undo takes all of it back.
+**Filter and free** does nothing until something listens to it. Move it on an unfiltered sound or turn up **Sweep**. A low-pass filter appears with a cutoff low enough for the envelope to open. Undo takes all of it back.
 
 ## Drawing one
 

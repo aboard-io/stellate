@@ -89,7 +89,7 @@ To move a song out of a browser where you found it:
 
 1. Choose **Save as disk** in the menu of the song.
 2. Go to the browser where you want the song.
-3. Choose **Open a file** in the menu of the song.
+3. Choose Open a file in the menu of the song.
    The browser asks for the file.
 4. Choose the picture of the disk.
 
@@ -224,14 +224,13 @@ Table: Limits that stop a control
 
 A fault is a mistake of the program's own. The text of a fault says which part of the program broke, which commands you last used and which browser you use.
 
-To send it with a comment:
-
-1. Click **Feedback** and write what you did. The comment takes up to ten recent faults with it.
+To send it with a comment, click **Feedback** and write what you did. The comment takes up to ten recent faults with it.
 
 To send it yourself:
 
 1. Open the [Script room](spl-tools.md#the-script-room).
 2. Type `faults.copy` in the line for commands and press Enter.
+   The report goes to the clipboard.
 3. Paste the text into a message.
 
 The text contains no part of your song, no names and no passwords. The browser's own console shows the same text, where each fault begins with the word STELLATE.

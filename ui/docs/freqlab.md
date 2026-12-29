@@ -18,7 +18,10 @@ When points overlap, pick a letter in **Parts**. Use **+** to add a section. Use
 
 ## Making room for a kick
 
+To let each kick come through the bass:
+
 1. Put Freqlab on the bass and choose **Room for the kick**.
+   The preset prepares a dip in the bass.
 2. Open **Path** and set **Hears** to the kick.
 3. Choose A and set **Detector** to **Hears**. Lower **Threshold** until the bass dips on the beat.
 4. Use a negative **Dynamic range** for a dip. Shorten **Release** until the next bass note comes through.
@@ -28,6 +31,20 @@ When points overlap, pick a letter in **Parts**. Use **+** to add a section. Use
 ## Three bands
 
 Choose **Three handles** or switch on **Isolator** in **Path**. Low, Middle and High take three of the eight places. **Split** sets the lower crossing. The other is three octaves higher. The crossings turn the phase, so Listen can include some of the original note even when the gains match.
+
+## Preset folders
+
+Open the preset name and choose a folder. Keep the same phrase playing as you compare these sounds.
+
+Table: A starting point in each Freqlab folder
+
+| Folder | Preset | Listen for |
+| --- | --- | --- |
+| Basics | Clear mud | Less buildup around 280 Hz |
+| Layers | Desk for a quartet | A clearer middle and a moving high shelf |
+| Motion | Crossing bells | Two peaks sweeping past each other |
+| Touch | Syllable space | Space for the voice when you choose the vocal track under Hears |
+| Interplay | Left meets right | Peaks in the left and right channels moving closer together |
 
 ## In SPL
 

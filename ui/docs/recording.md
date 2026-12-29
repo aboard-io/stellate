@@ -93,7 +93,7 @@ To place and to trim a clip:
    It moves by the grid that the menu of beats shows. Hold Alt to move it freely.
 2. Drag the left or the right end of the clip.
    The clip becomes shorter or longer. The take is not cut.
-3. Drag a dot at a top corner towards the middle of the clip.
+3. Drag a dot at a top corner toward the middle of the clip.
    A line shows the fade.
 4. Choose **Slide**, and drag the clip.
    The clip stays in its place and plays another part of the take.

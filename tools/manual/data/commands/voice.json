@@ -1148,6 +1148,13 @@
     "voice.style",
     "voices#speech"
    ]
+  },
+  "voice.singer": {
+   "about": "Choose the singing voice and its natural range",
+   "example": "track.select track=6\nop.kind operator=0 type=\"VOICE\"\nvoice.engine value=6\nvoice.singer value=3",
+   "args": {
+    "value": "Voice index from 0 to 5."
+   }
   }
  }
 }

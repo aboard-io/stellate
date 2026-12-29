@@ -1,6 +1,6 @@
 {
  "about": "The cube-harmony library treats chords as places in a small cube, so that a progression is a path and neighbouring places share notes. It reads and writes the chord sequences of the song.",
- "intro": "A place is `[x, y, z]`. X counts major thirds up from the home note, 0 to 2. Y counts minor thirds, 0 to 3. Z is 0 for a major chord and 1 for a minor chord. Home is the key of the song, so in C the place `[0, 0, 0]` is C major and `[1, 1, 0]` is G major. The 24 places hold each major and minor chord once.\n\nA place in a sequence is a map: `at` holds the place, `beats` the length, and `add` a colour such as \"7\". A chord that is not on the cube, such as a diminished one, keeps its quality in `q`. Sequences and chords count from 0. The [cube](lib-cube.md) library brings this library in.",
+ "intro": "A place is `[x, y, z]`. X counts major thirds up from the home note, 0 to 2. Y counts minor thirds, 0 to 3. Z is 0 for a major chord and 1 for a minor chord. Home is the key of the song, so in C the place `[0, 0, 0]` is C major and `[1, 1, 0]` is G major. The 24 places hold each major and minor chord once.\n\nA place in a sequence is a map: `at` holds the place, `beats` the length, and `add` a color such as \"7\". A chord that is not on the cube, such as a diminished one, keeps its quality in `q`. Sequences and chords count from 0. The [cube](lib-cube.md) library brings this library in.",
  "guide": [
   "cubes",
   "chords"
@@ -68,7 +68,7 @@
     "mv": "(string) \"P\" goes to the major or minor chord on the same root. \"R\" goes to the relative chord, such as C major to A minor. \"L\" goes from a major chord to the minor chord a major third up, and from a minor chord to the major chord a major third down. These three keep two notes. \"UP\" and \"DOWN\" move by a fifth and keep one",
     "place": "(map or list) A place, as `[x, y, z]` or as a map with `at`"
    },
-   "returns": "a map with `at` and `beats`, and the colour of the starting place",
+   "returns": "a map with `at` and `beats`, and the color of the starting place",
    "errors": "`A move is P, L, R, UP or DOWN` for another word",
    "example": "use \"cube-harmony\"\nsong.scale value=\"MAJOR\"\nlet home = [0, 0, 0]\nfor move in [\"P\", \"R\", \"L\", \"UP\"]\n  let chord = chord_at(harmony_move(home, move))\n  say f\"{move}: {chord.deg} {chord.q}\"\nend",
    "see": [
@@ -132,7 +132,7 @@
   },
   "harmony_on": {
    "row": true,
-   "about": "Returns the chord qualities that are on the cube, each with its Z and its colour"
+   "about": "Returns the chord qualities that are on the cube, each with its Z and its color"
   },
   "harmony_off": {
    "row": true,

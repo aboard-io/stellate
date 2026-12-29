@@ -57,6 +57,8 @@ The smaller line below is what a note gets from its beginning. Drag its lower do
 
 The last picture is a [wave cube](cubes.md). The LFO reads the wave at the point. Choose any wave cube, including one you made in the song. Drag the point, and one shape turns into the next. These wave cubes are made for LFOs.
 
+Table: Directions in a cube
+
 | Cube | X | Y | Z |
 |---|---|---|---|
 | **Swells** | where the peak is | how many in a turn | how sharp the peak is |
@@ -75,7 +77,10 @@ You can also start at the control. Click it with the right button of the mouse, 
 
 The four LFOs of the chosen sound are always in the bar that has **Clip**, **Devices** and **Mixer**. Each shows its wave as it runs, and the number on its corner says how many controls it moves. On a phone the button **LFO** at the end of the bar opens them.
 
-1. Drag an LFO from the bar. On a phone, press **LFO**, hold your finger on one until it lifts, and then drag it.
+To connect a control:
+
+1. Drag an LFO from the bar. On a phone, press **LFO**, hold your finger on one until it lifts.
+   Drag it to the target.
    Every control that it can move has a broken line round it. The others are dimmed.
 2. Hold it over a control.
    The name of the control appears beside the pointer.
@@ -85,9 +90,9 @@ The four LFOs of the chosen sound are always in the bar that has **Clip**, **Dev
 
 Undo takes back the route and its amount together. Drag the LFO there again to change the amount later.
 
-- **The handle of a picture** stands for two controls, such as the brightness and the edge of a filter. Go a little to the side for one, and a little down for the other. Both names are shown.
+- The handle of a picture stands for two controls, such as the brightness and the edge of a filter. Go a little to the side for one, and a little down for the other. Both names are shown.
 - **The wave cube** has one, two or three ways to go. The part of the cube that you are over says which.
-- **A control that is not on the page**: rest on a tab, and it opens while you still hold the LFO. At the edge of a list, the list moves on.
+- A control that is not on the page: rest on a tab, and it opens while you still hold the LFO. At the edge of a list, the list moves on.
 - **Another track**: an LFO belongs to its own sound. Over a control of another track you are offered the LFO of that track in its place.
 
 **More** has the envelopes, **How hard**, **Mod wheel**, **Pressure** and **Chance**, which are dragged in the same way. Click an LFO in the bar to open its settings.

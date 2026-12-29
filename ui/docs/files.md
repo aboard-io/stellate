@@ -25,7 +25,7 @@ Table: The ways to keep a song
 | **Save** | The song in this browser, under Songs, Yours in the Library. | As you work. |
 | **Save as…** | Another one there, under another name. | For versions of a song. |
 | **Save as disk** | A PNG picture of a floppy disk, with the whole song and its recordings in its dots. | For every song that you want to keep, and to move a song. |
-| **Copy a link** | An address that holds the song. | To send a small song in a message. |
+| Copy a link | An address that holds the song. | To send a small song in a message. |
 
 > **Warning:** A link does not have the recordings of the song. A disk has them.
 
@@ -99,7 +99,7 @@ To save a song as a disk, choose **Save as disk** in the menu of the song. The b
 
 To open a disk:
 
-1. Choose **Open a file…** in the menu of the song.
+1. Choose Open a file… in the menu of the song.
    The browser asks for a file.
 2. Choose the picture.
    The song replaces the open one.
@@ -108,7 +108,7 @@ The dots have spare information, so a picture that a message service has changed
 
 ## Dropping a file on the window
 
-You can drag a file from the desktop onto the window, in place of **Open a file…**.
+You can drag a file from the desktop onto the window, in place of Open a file….
 
 Table: The files that STELLATE opens
 
@@ -146,7 +146,7 @@ Most programs for music can save MIDI, and most programs for notation can save M
 
 To open such a file:
 
-1. Choose **Open a file…** in the menu of the song, or drop the file on the window.
+1. Choose Open a file… in the menu of the song, or drop the file on the window.
    The notes become a new song, and a card opens.
 2. Read the card.
    It lists each part with the sound that plays it. Under **Not quite the same** it says what could not be taken over.
@@ -161,7 +161,7 @@ Undo brings back the song that was open. A song has 32 tracks at most, so a song
 
 To send a song as a link:
 
-1. Choose **Copy a link** in the menu of the song.
+1. Choose Copy a link in the menu of the song.
    A message says that the link is copied.
 2. Paste the link in a message.
 

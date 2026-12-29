@@ -45,6 +45,7 @@ for (const file of files) {
     const [path, hash = ''] = to.split('#');
     const line = text.slice(0, m.index).split('\n').length, say = why => bad.push(`${file}:${line}: ${to} (${why})`);
     if (file.startsWith('ui/docs/') && /^#(\/|\w+[.:])/.test(to)) continue; // (a place in the app, #room:export/in or #t3.sound: tests/browser/docs.mjs presses those)
+    if (file.startsWith('docs/handbook/') && to.startsWith('#/')) continue; // build.mjs checks reader routes and sections
     const at = path ? join(root, dirname(file), decodeURIComponent(path)) : join(root, file);
     if (!existsSync(at)) { say('no such file'); continue; }
     if (!hash || LOOSE.has(file) || !/\.md$/.test(at) || statSync(at).isDirectory()) continue;

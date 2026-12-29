@@ -1,5 +1,18 @@
 # Beatlab
 
+<!-- guide -->
+
+Beatlab cuts incoming sound into slices. Repeat a slice or write a new rhythm.
+
+## Purpose
+
+To repeat the end of a beat:
+
+1. Choose Last sixteenth.
+2. Play a phrase.
+   The last slice repeats at the end of the second bar.
+3. Lower Mix to bring back more of the original.
+
 Put **Last sixteenth** on a beat. Listen at the end of the second
 bar. The previous sixteenth plays again, at 60% Mix. **Grid** sets
 the space between steps. **Length** sets how much to take.
@@ -34,3 +47,22 @@ to 24. Pan runs from −100 on the left to 100 on the right.
 For a tail across a gap, put **Echo throw** or **Room throw** before
 **Gate**. After the gate, only the open steps feed the tail.
 For a gate that opens when a sound gets loud, use [Limitlab](limitlab.md).
+
+## Preset folders
+
+Open the preset name and choose a folder. Keep the same phrase playing as you compare these sounds.
+
+Table: A starting point in each Beatlab folder
+
+| Folder | Preset | Listen for |
+| --- | --- | --- |
+| Basics | Last sixteenth | The final slice repeating |
+| Layers | Tape before the cut | A filtered slice moving sideways into an echo |
+| Motion | Two speeds | Slow panning against a faster gate |
+| Touch | After the hit | The gate opening as you play a key |
+| Interplay | Shifting seams | The gate following the chosen slice |
+
+## Related topics
+
+- [The effects rack](effects-rack.md)
+- [Mixing](mixing.md)

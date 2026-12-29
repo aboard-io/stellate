@@ -37,7 +37,7 @@ To look for a version that you like:
 
 ## LifeLab
 
-LifeLab plays a grid of cells round and round, and makes a new picture each time. It is a studio of the [Library](library.md), in **Things to play with**.
+LifeLab plays a grid of cells round and round, and makes a new picture each time. It is a studio of the [Library](library.md), in Things to play with.
 
 To play the grid:
 

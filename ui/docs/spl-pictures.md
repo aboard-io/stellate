@@ -60,10 +60,10 @@ Table: Functions of the neon library
 
 | Function | What it does |
 | --- | --- |
-| [`box(x, y, w, h, colour)`](ref/lib-neon.md#box) | Adds a rectangle. |
-| [`disc(x, y, w, h, colour)`](ref/lib-neon.md#disc) | Adds an ellipse. |
-| [`paper(x, y, corners, colour)`](ref/lib-neon.md#paper) | Adds a shape with corners of its own. |
-| [`caption(words, x, y, size, colour)`](ref/lib-neon.md#caption) | Adds words. |
+| [`box(x, y, w, h, color)`](ref/lib-neon.md#box) | Adds a rectangle. |
+| [`disc(x, y, w, h, color)`](ref/lib-neon.md#disc) | Adds an ellipse. |
+| [`paper(x, y, corners, color)`](ref/lib-neon.md#paper) | Adds a shape with corners of its own. |
+| [`caption(words, x, y, size, color)`](ref/lib-neon.md#caption) | Adds words. |
 | [`outline()`](ref/lib-neon.md#outline) | Draws the last shape as a line and not filled. |
 | [`pose(time, x, y, size, turn)`](ref/lib-neon.md#pose) | Sets a place, a size in per cent and a turn in degrees at a time. |
 | [`glide(time, x, y)`](ref/lib-neon.md#glide) | Sets only a place at a time. |

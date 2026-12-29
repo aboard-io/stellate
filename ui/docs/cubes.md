@@ -52,11 +52,14 @@ A cube can also stand in a rack, with cables for X, Y and Z. See [Wave cube](rac
 
 ## Add a direction
 
-1. Under **Wave cubes**, choose **Analog**, then **Saw**.
+To build a cube from a saw wave:
+
+1. Under **Wave cubes**, choose Saw under Analog.
+   The first row runs along X.
 2. Drag across the row to move along X.
-3. In the voice, open **Add a row on Y** and choose **Square**.
+3. In the voice, open Add a row on Y and choose **Square**.
 4. Move along Y. At one end you hear the saws, at the other the squares.
-5. Under **Add a row on Z**, choose **Vowels**. Z now blends the plane towards that row.
+5. Under Add a row on Z, choose **Vowels**. Z now blends the plane toward that row.
 
 You can add Z first. Each step makes a new wave cube in the song. Undo takes back one step. The rows share the same number of places along X. The program blends between waves to fit shorter rows and keeps the whole cube within 64 waves.
 

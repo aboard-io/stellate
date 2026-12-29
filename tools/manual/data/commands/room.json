@@ -39,7 +39,8 @@
     "x": "Centimetres to the right of the middle.",
     "y": "Centimetres towards you from the middle.",
     "turn": "Which way it looks, in degrees.",
-    "t": "The track, counted from 0. Leave it out for the track the Table is on."
+    "t": "The track, counted from 0. Leave it out for the track the Table is on.",
+    "singer": "Voice number, starting at zero."
    },
    "needs": "a Table in the song",
    "changes": "the Table",
@@ -549,6 +550,135 @@
    "see": [
     "room.pluck"
    ]
+  },
+  "room.size": {
+   "about": "How large the room is, what its walls are made of, and how much of it is heard.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.size walls=\"STONE\" mix=70"
+  },
+  "room.style": {
+   "about": "How the Room is drawn. It changes nothing you hear.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.style value=\"PEN\""
+  },
+  "room.make": {
+   "about": "Give a part of an instrument another material: a wooden bell, a glass bar, gut strings. You see it and hear it.",
+   "example": "room.use track=1 preset=\"marimba-clay\"\nroom.make slot=0 part=\"BAR\" of=\"glass\""
+  },
+  "room.hit": {
+   "about": "A hammer in your hand, on an instrument. Hold longer to hit harder.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.hit slot=0 part=1",
+   "args": {
+    "slot": "Object name or slot number.",
+    "part": "Part to strike.",
+    "along": "Strike position along the part.",
+    "how": "Strength of the change."
+   }
+  },
+  "room.inTime": {
+   "about": "Puts the tape and the clockwork on the song’s clock, and the loop at the nearest whole bars",
+   "example": "room.bring preset=\"drums\"\nroom.set slot=\"Spring drive\" key=\"CLOCK\" value=50\nroom.inTime"
+  },
+  "room.read": {
+   "about": "The things, the strings between them and what is not in time; with a name, the dials of that thing",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.read"
+  },
+  "room.roll": {
+   "about": "Cut a paper roll for the piano out of a track’s notes, or a file’s. The piano then plays it by itself.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.roll slot=0 notes=[2,60,1,80] length=16",
+   "args": {
+    "slot": "Object name or slot number.",
+    "from": "Source track number.",
+    "notes": "Groups of start, pitch, length and velocity.",
+    "length": "Length in steps.",
+    "again": "Repeat the roll.",
+    "pedal": "Hold the sustain pedal."
+   }
+  },
+  "room.throw": {
+   "about": "Drag it over the room and let go, or throw it. Tap: at what is chosen.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.throw what=\"ball\" to=[90,90]",
+   "args": {
+    "what": "Kind of object to throw.",
+    "slot": "Object name or slot number.",
+    "to": "Target coordinates.",
+    "from": "Release coordinates.",
+    "way": "Initial direction and speed.",
+    "spin": "Rotation as it flies.",
+    "when": "Time of release.",
+    "one": "Index of the object or part.",
+    "lies": "Resting positions."
+   }
+  },
+  "room.gather": {
+   "about": "Take away what was thrown.",
+   "args": {
+    "one": "Index of the object or part."
+   },
+   "why": "Let a thrown object come to rest in the running Room first."
+  },
+  "room.unroll": {
+   "about": "Take the paper out of the piano.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.roll slot=0 notes=[2,60,1,80] length=16\nroom.unroll slot=0",
+   "args": {
+    "slot": "Object name or slot number."
+   }
+  },
+  "room.tear": {
+   "about": "Tear a hole in the paper: every note under it plays at once. Torn right across, the roll ends there.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.roll slot=0 notes=[2,60,1,80] length=16\nroom.tear slot=0 at=2",
+   "args": {
+    "slot": "Object name or slot number.",
+    "at": "Position on the timeline.",
+    "size": "Size of the tear."
+   }
+  },
+  "room.wear": {
+   "about": "Choose what is broken at the start.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.wear slot=0 what=\"string\" which=50 how=1",
+   "args": {
+    "slot": "Object name or slot number.",
+    "what": "Part that starts damaged.",
+    "which": "Index of the damaged part.",
+    "how": "Strength of the change."
+   }
+  },
+  "room.mend": {
+   "about": "Mend the broken parts and any torn paper.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.mend",
+   "args": {
+    "slot": "Object name or slot number."
+   }
+  },
+  "room.scars": {
+   "about": "Keep the damage for the next performance.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.scars",
+   "args": {
+    "slot": "Object name or slot number.",
+    "list": "Damage to retain.",
+    "broken": "Parts that start broken."
+   }
+  },
+  "room.menu": {
+   "about": "Open or close the flight-case menu inside the Room",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.menu",
+   "args": {
+    "section": "Section of the menu.",
+    "shelf": "Shelf to display."
+   }
+  },
+  "room.adjust": {
+   "about": "Open or close the 3D adjustment plate beside a thing",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.adjust",
+   "args": {
+    "slot": "Object name or slot number."
+   }
+  },
+  "room.look": {
+   "about": "Frame the whole room, a thing, or its keys and pedals",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.look",
+   "args": {
+    "at": "View to frame.",
+    "slot": "Object name or slot number."
+   }
   }
  }
 }

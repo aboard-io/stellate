@@ -6,6 +6,15 @@ Move the edges of a chord while its center stands still.
 Start with **Side chorus** and try the same chord in mono.
 The moving copies disappear and the center stays put.
 
+## Purpose
+
+To widen a chord:
+
+1. Choose Side chorus.
+2. Play a phrase.
+   The moving copies spread to the sides.
+3. Lower Mix to bring back more of the original.
+
 ## Moving a copy
 
 The dots show the two ears on a line in milliseconds.
@@ -55,6 +64,20 @@ The lab has four waves of its own. Open the matrix for track sources.
 Choose **Save as** to keep the sound in **Mine**.
 
 Choose **Parts** to build a chain of up to eight letters.
+
+## Preset folders
+
+Open the preset name and choose a folder. Keep the same phrase playing as you compare these sounds.
+
+Table: A starting point in each Modlab folder
+
+| Folder | Preset | Listen for |
+| --- | --- | --- |
+| Basics | Side chorus | A wide chord that keeps its center in mono |
+| Layers | Strings in orbit | A doubled attack circling the listener |
+| Motion | Staggered pulse | Volume and pan moving to the same pulse |
+| Touch | Spin up | A rotor speeding up while you hold a key |
+| Interplay | Floating center | A wider or narrower sweep as the level changes |
 
 ## In SPL
 

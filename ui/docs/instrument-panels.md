@@ -1,0 +1,34 @@
+# Instrument panels
+
+<!-- guide -->
+
+Open a model preset on a track and look for its instrument panel in Devices. Use Play for all controls or Edit for one part. SPL shows the settings as text.
+
+## Purpose
+
+Use the same note to compare two changes. A harder hammer changes the start of a piano note. The soundboard changes what rings after the hammer leaves.
+
+## Shape the attack of a grand piano
+
+To bring a piano forward in a mix:
+
+1. Choose the Concert grand model and open Play.
+2. Press Hear C4.
+   Listen to the click at the start and the tone behind it.
+3. Choose Edit and select the hammers. Move Hardness toward hard felt.
+4. Play the note again at the same strength.
+   The attack gets brighter. Move the strike point to change which overtones ring.
+5. In the setup controls, close the lid a little.
+   Listen for a softer top end without losing the attack.
+
+On a drum panel, choose the note for the drum you want to hear before adjusting it. Reset returns the controls to their starting values.
+
+## Keep a variation as text
+
+Choose SPL and press Copy SPL to keep the current settings. Change one control value in the text and press Apply. The panel checks the settings for this instrument. If a value is invalid, correct the highlighted line and apply again. Undo takes back the applied edit.
+
+## Related topics
+
+- [Models of instruments](models.md)
+- [Modeling a recording](model-recording.md)
+- [Drum kits](drum-kits.md)

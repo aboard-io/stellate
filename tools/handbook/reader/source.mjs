@@ -3,6 +3,7 @@ const file = new URLSearchParams(location.search).get('file');
 const pre = document.querySelector('pre');
 document.documentElement.dataset.theme = localStorage.getItem('handbook-theme') || 'light';
 const locale = await (await fetch('locale.json')).json();
+document.documentElement.style.setProperty('--font', locale.font);
 try {
   if (!file || file.split('/').some(part => !part || part === '.' || part === '..')) throw new Error();
   const response = await fetch('sources/' + file.split('/').map(encodeURIComponent).join('/') + '.txt');

@@ -103,7 +103,7 @@ To bring a song from a computer to a phone:
 1. On the computer, choose **Save as disk** in the menu of the song.
 2. Send the picture to the phone, for example by a cloud folder.
 3. On the phone, tap the name of the song.
-4. Choose **Open a file…**.
+4. Choose Open a file….
    The browser asks for a file.
 5. Choose the picture.
    The song opens in place of the one that was open.

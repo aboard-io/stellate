@@ -5,6 +5,15 @@
 An insert processes the whole sound of a track, a drum pad, a bus or
 the master. Each insert hears the one before it.
 
+## Purpose
+
+To compare an effect with the original:
+
+1. Open Devices and choose Add effect on a track.
+   The picker lists effects for this track.
+2. Choose a Lab.
+3. Play a phrase and lower Mix to hear more of the original.
+
 ## Adding an effect
 
 Open **Devices**, choose a track and press **Add effect**.
@@ -12,6 +21,8 @@ Type **phaser** to start with Phase in Modlab. Try **plate**,
 **tape echo** or **de-esser** in the same way.
 
 ## Choosing an effect
+
+Table: Choose a Lab by ear
 
 | To hear | Open | Try |
 |---|---|---|
@@ -22,14 +33,19 @@ Type **phaser** to start with Phase in Modlab. Try **plate**,
 | A rhythm between the notes | [Delaylab](delaylab.md) | A tap and Swap |
 | The walls around the sound | [Verblab](verblab.md) | Room or Plate |
 | A wider chord | [Modlab](modlab.md) | Side chorus |
+| Another voice above the melody | [Pitchlab](pitchlab.md) | Harmony |
+| A stuttering last beat | [Beatlab](beatlab.md) | Last sixteenth |
+| A new layer on each pass | [Looplab](looplab.md) | Call and reply |
 
-For pitched copies, try [Pitchlab](pitchlab.md). For a rhythm that cuts the sound
-into slices, try [Beatlab](beatlab.md). See [Insert effects](ref/ref-inserts.md)
-for the controls of each effect.
+## Preset folders
+
+Open the preset name. Choose Basics for one sound or Layers for a chain. In Motion, hold a note to hear the sound change over time. In Touch, try a quiet phrase and a loud one. In Interplay, listen for one movement changing another. Looplab has Overdubs for building up a recording.
+
+All shows the whole list. Inserts shows matching Library presets when available. Look in Saved for your own sounds. See [Insert effects](ref/ref-inserts.md) for the controls.
 
 ## Reading the picture
 
-Drag a point to move it. Select its letter to change just that part.
+Drag a point to move it. Select its letter to change only that part.
 The four sliders above the parts change the sound as a whole.
 Try the same two parts in the opposite order.
 A filter before a drive stage changes which notes distort.

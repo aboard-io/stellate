@@ -194,7 +194,7 @@ Table: The menu of the tempo
 | Control | Range | Default | Function |
 | --- | --- | --- | --- |
 | **Tempo** | 1 to 1000 beats per minute | 110 | Sets the speed of the song. |
-| **÷2**, **×2** | | | Make the song half or twice as fast. |
+| ÷2, **×2** | | | Make the song half or twice as fast. |
 | **Swing** | 50 to 75 | 50 | Sets how late every other sixteenth note is. At 50, all are even. |
 
 To enter a number, double-click **Tempo** and type it. Decimals work, such as 92.5.
@@ -205,7 +205,7 @@ At 1 beat a minute, a bar of four beats lasts four minutes. At 1000 it lasts a q
 
 An echo in time with the song can last about three seconds at most.
 At a slow tempo a longer one is halved until it fits, so it stays on the beat.
-The effect shows both lengths: **1/4 → 1/8** means that 1/4 is chosen and 1/8 is heard.
+The effect shows both lengths: 1/4 → 1/8 means that 1/4 is chosen and 1/8 is heard.
 The chopper, the cloud and the other effects that store sound follow the same rule.
 
 [`song.bpm`](ref/cmd-song.md#song-bpm) sets the tempo from a script.
@@ -225,7 +225,7 @@ Table: The lines of the feel
 | **Space** | Shortens the notes and adds rests. |
 | **Warmth** | Lowers the highest notes. |
 
-To make a song grow towards its end:
+To make a song grow toward its end:
 
 1. Click the name at the head of the row, and choose **Energy**.
 2. Click the row to add a point.

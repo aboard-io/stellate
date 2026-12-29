@@ -85,7 +85,7 @@ To change the sound of one pad:
 3. Drag **Length** to the left for a shorter sound.
 4. Click the pad to hear it again.
 
-A drum is a whole sound, so you can also build it from nothing. **Shape this drum**, in the menu under the three dots of the kit, opens it in [the NEURON room](models.md#neuron), with its voices and what moves them. To put a recording on a pad, see [Samples](samples.md).
+A drum is a whole sound, so you can also build it from nothing. Shape this drum, in the menu under the three dots of the kit, opens it in [the NEURON room](models.md#neuron), with its voices and what moves them. To put a recording on a pad, see [Samples](samples.md).
 
 ## The sound of one pad in a script
 

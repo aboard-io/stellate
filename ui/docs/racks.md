@@ -12,6 +12,8 @@ Some racks are cases in which you can move every module. Others are one [whole i
 
 ## Playing a synth or a rack on a track
 
+To play a rack:
+
 1. Choose a track.
 2. Click **Racks** in the browser.
    Each synth, drum machine and modular cabinet has its picture. Rest the pointer on a name to hear it.
@@ -28,7 +30,7 @@ The arrows above the panel step through the presets of the synth, and the name b
 
 **Save** writes over a preset of your own. A preset that came with the app stays as it is, so there the button is **Save as…** and asks for a name. A preset keeps everything: the settings, the sequencer, the cables and the modules that you added.
 
-Your presets stand under their synth in **Racks**, and work in every song. **Export preset** and **Import preset…** in the list take one to another computer. Each track has its own copy of the synth, so a knob turned on one leaves the others alone.
+Your presets stand under their synth in **Racks**, and work in every song. **Export preset** and Import preset… in the list take one to another computer. Each track has its own copy of the synth, so a knob turned on one leaves the others alone.
 
 ### Moving a knob
 
@@ -41,7 +43,7 @@ A synth is closed at first. To add modules to it:
 1. Make its panel as large as the page.
 2. Click **Open the case**.
    The synth stands in a modular case with room beside it, and its jacks are in a strip at its side. It sounds as it did.
-3. Click **Modules**, and then a module.
+3. Click **Modules** and choose a module.
 4. [Run a cable](#connecting-modules-with-cables) from the module to a jack of the synth.
 
 **Save as…** keeps the case as a preset of your own. **Undo** closes it again.
@@ -231,55 +233,11 @@ Table: The jacks of Drone Lab
 | **FEEDBACK** | More of the circle of feedback, or less. |
 | **DRIVE**, **SPACE**, **LEVEL** | Moves the drive, the size of the room, and the loudness. |
 
-A track runs four heavy effects at once, and Drone Lab and Fourth Hand each count as one of them.
+A track runs four heavy effects at once, and Drone Lab and Machine Builder each count as one of them.
 
-### Fourth Hand
+### Machine Builder
 
-Fourth Hand is a clockwork that plays. A weight pulls a train of gears, and what the gears carry makes the music: discs of pins pluck steel combs, and cams throw hammers at a drum, a bell or a block. It needs no notes. It turns wherever its track has a pattern, and stops when the song stops.
-
-![Fourth Hand: 1 the programs, 2 the scale of the combs, 3 the clamp, 4 the tray of parts, 5 the balance, whose stud sets the swing, 6 the first wheel, with the flywheel behind it, 7 the weight, 8 a disc of pins and its comb, 9 a hammer, 10 the part you opened, 11 one turn of that part](img/racks-fourth.png)
-
-One tooth of the first wheel goes by in each sixteenth, so the number of teeth is the length of the loop. A disc with 16 teeth comes round once a bar in 4/4. One with 12 comes round in three beats, so the two play three against four, and meet again after three bars.
-
-To build a rhythm:
-
-1. Open **Fourth Hand** from the group **Whole instruments** in the Library.
-2. Click **Play**.
-   The weight goes down and the wheels turn.
-3. Drag a **Pin disc** from the tray to the edge of a wheel.
-   The teeth meet, and the disc turns. It comes with four pins that play a chord.
-4. Drag **Teeth** to change how long its loop is.
-5. Click an empty place in the strip at the bottom to put a pin in. Up is a higher note, and right is later.
-6. Drag a **Hammer** to another wheel for a beat under it.
-
-Whatever is blue can be dragged: the cap in the middle of a part, the pins, the weight, the flywheel, and the stud that sets the swing. Drop a part on the middle of another to put both on one shaft.
-
-Table: What is in the tray
-
-| Part | What it is for |
-| --- | --- |
-| **Gear** | Reaches a place further away. It does not change the length of the loops beyond it, because a tooth is still a sixteenth. Two gears on one shaft do: the second turns with the first, whatever its teeth. |
-| **Pin disc** | Plays notes on its own steel comb. |
-| **Hammer** | Strikes a drum, a bell or a block. |
-| **Step wheel** | Stands still, then moves on by one step in each turn, so what it drives changes in jumps and not all the time. |
-| **Chord cam** | Moves every comb to other notes at each stair, so the same pins play the next chord. |
-| **Adder** | Turns by half of one wheel and half of another. Two nearly equal speeds make a pattern that drifts away from its neighbor and comes back. |
-
-Hold a brass wheel to brake the music, and let go to hear it catch up with the song. A deep step on a cam is heavy to lift, and slows the train before each blow. Too much load stops it. The gears that carry the load turn red, and a line names the part that is stuck: use a heavier **Weight**, or a shallower step.
-
-A comb gives a little each time it is lifted, so a low pin beside a high one can miss. Click **Clamp the comb** to hold it still.
-
-Table: The jacks of Fourth Hand
-
-| Jack | Function |
-| --- | --- |
-| **CRANK** | With a cable here, the wheels turn only while the signal is high. |
-| **PITCH**, **GATE** | Plucks a tine by hand. So does a key. |
-| **WOOD**, **LEVEL** | More or less of the sounding board, and the loudness. |
-| **PLUCK**, **TONGUE** | A gate each time a tine is plucked, and its pitch. Use them to play another module. |
-| **BLOW** | A gate each time a hammer strikes. |
-
-To see every setting, with each pin and step as numbers, click **More**, then **All settings**.
+[Build a mechanism](builder.md) and choose Add as track to play it with the song. Open the machine again to move a wheel or change the rhythm.
 
 ### Stellate 85
 

@@ -6,7 +6,9 @@ import { parser, headings } from './markdown.mjs';
 
 export function readerLocale(root, tag) {
   if (!/^[a-z]{2,3}(-[A-Za-z0-9]+)*$/.test(tag)) throw new Error('Invalid locale ' + tag);
-  const manifest = JSON.parse(readFileSync(path.join(root, 'ui/locales', tag, 'manifest.json')));
+  const file = path.join(root, 'ui/locales', tag, 'manifest.json');
+  if (!existsSync(file)) throw new Error('Unknown handbook locale ' + tag + '. Expected ' + file);
+  const manifest = JSON.parse(readFileSync(file));
   const resources = new Map();
   for (const lang of new Set(['en', tag])) {
     const file = path.join(root, 'docs/handbook/locales', lang, 'reader.ftl');
@@ -40,10 +42,29 @@ function structure(text) {
   ]);
 }
 
+// Translate repeated generator labels once. Work on parsed blocks after
+// assigning the English anchors, never on example code or symbol names.
+const generatedHeadings = new Map([
+  ['Kits/## Exports', 'exports'], ['Kits/## Types', 'types'], ['Kits/## Related kits', 'related-kits'],
+  ['Microcode/## Source', 'listing-source'], ['Microcode/## Instructions', 'instructions'],
+  ['Microcode/# DSP-88 instructions', 'chip-instructions'],
+  ['C/# Table collision hulls', 'hulls'], ['C/# Audio engine C API', 'audio-api'], ['C/# Video engine C API', 'video-api'],
+]);
+function generatedLabel(group, source, labels) {
+  const key = generatedHeadings.get(group + '/' + source);
+  if (key && labels[key]) return source.split(' ')[0] + ' ' + labels[key];
+  if (group === 'Kits' && /^\[(Implementation|Declaration)\]\(repo:/.test(source))
+    return source.replace(/\[(Implementation|Declaration)\](?=\(repo:)/g,
+      (match, name) => labels[name.toLowerCase()] ? '[' + labels[name.toLowerCase()] + ']' : match);
+  if (labels.line && ['C', 'C++', 'SPL', 'Microcode'].includes(group))
+    return source.replace(/\[Line (\d+)\](?=\(repo:)/g, (_, n) => '[' + labels.line + ' ' + n + ']');
+  return source;
+}
+
 /** A unit is a whole Markdown block. Paragraphs can reflow in translation.
  * Section IDs stay tied to the English source, never the translated heading.
  */
-export function localize(page, translations = {}) {
+export function localize(page, translations = {}, labels = {}) {
   const lines = page.markdown.split('\n');
   const tokens = parser.parse(page.markdown, {});
   const sections = headings(tokens);
@@ -60,14 +81,21 @@ export function localize(page, translations = {}) {
       number = 0;
     }
     if (!source || source.startsWith('<!--') || /^#+ `[^`]+`$/.test(source)) continue;
+    const localized = generatedLabel(page.group, source, labels);
     // Preserve generated identifiers and source line links across rebuilds.
-    if (token.type === 'heading_open' && /^(C|C\+\+|SPL|Microcode)$/.test(page.group)
-        && /^#+ [\w:~.]+$/.test(source)) continue;
-    if (/^\[Line \d+\]\(repo:/.test(source)) continue;
+    const identifier = token.type === 'heading_open' && /^(C|C\+\+|SPL|Microcode)$/.test(page.group)
+      && /^#+ [\w:~.]+$/.test(source);
+    if (identifier || /^\[Line \d+\]\(repo:/.test(source)) {
+      if (localized !== source) edits.push({ start, end, text: localized });
+      continue;
+    }
     const key = section + '.' + number++;
     messages[key] = { source, translation: '' };
     const item = translations[key];
-    if (!item?.translation) continue;
+    if (!item?.translation) {
+      if (localized !== source) edits.push({ start, end, text: localized });
+      continue;
+    }
     if (item.source !== source) throw new Error(page.id + ': stale translation ' + key);
     if (JSON.stringify(structure(source)) !== JSON.stringify(structure(item.translation))) {
       throw new Error(page.id + ': changed Markdown structure, code or link in ' + key);

@@ -199,7 +199,7 @@ A cell puts them in the song as `set_sample` does. **Use as the song** under the
 
 ## Notes
 
-- [Ageing and loss](aging.md) gives a sample the rough tone of an early sampler, or of tape.
+- [Aging and loss](aging.md) gives a sample the rough tone of an early sampler, or of tape.
 - The samples arrive after the page opens. Until then, a sampled track is silent.
 - An instrument that has several recordings for one key can take them in turn. Each repeated note then differs a little.
 

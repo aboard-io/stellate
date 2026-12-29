@@ -109,9 +109,9 @@ Table: The menu of the three dots, or of the right button
 | **Put on** and the name of a track | Puts a rack on that track. A click opens the rack. |
 | **Edit in Compose** | Opens the Compose room with the genre, before it writes. |
 | **Find similar sounds** | Lists [the sounds nearest to it](#finding-sounds-like-one). |
-| **In the Synth Book** | Opens the page of the sound in [the Synth Book](synth-book.md). |
+| In the Synth Book | Opens the page of the sound in [the Synth Book](synth-book.md). |
 | **Show on map** | Shows the thing on the [map](#the-library-on-the-map). |
-| **Delete…** | Deletes a sound, a song or a script that you kept. |
+| Delete… | Deletes a sound, a song or a script that you kept. |
 
 Table: The keys of the Library
 

@@ -83,10 +83,10 @@ To bring a song from twelve keys to such a tuning:
 
 1. Choose the tuning.
    The tune comes out squeezed, because its notes are still on the old keys.
-2. Press **Move the notes to the nearest pitches**.
+2. Press Move the notes to the nearest pitches.
    It is the same tune again, in the new tuning.
 
-**Back to twelve keys** moves the notes the other way.
+Back to twelve keys moves the notes the other way.
 
 A chord can stand on a note between. In **Chords**, type `C½#m7`, or choose the root from the menu.
 

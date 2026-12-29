@@ -202,7 +202,7 @@
    "part": "View",
    "name": "Show score",
    "range": "Button",
-   "about": "Opens the Score room with these notes."
+   "about": "Opens Notation with these notes."
   }
  ]
 }

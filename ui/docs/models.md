@@ -86,7 +86,7 @@ A track that plays a modeled instrument shows it in the tab **Devices**, drawn t
 
 To place the microphones:
 
-1. Click the three dots of the instrument, and choose **Put up two microphones**.
+1. Click the three dots of the instrument, and choose Put up two microphones.
    **L** and **R** appear on the picture, and the box **Microphones** beside it.
 2. Drag **L** to a place on the instrument or beside it.
    You hear the instrument from there.
@@ -103,13 +103,12 @@ An electric instrument is heard through a speaker, so its microphones start in f
 
 ## Struck and plucked instruments
 
-The next cells play bars, reeds, strings and bells that a hammer or a mallet strikes. Choose an instrument, the hardness of the hammer, and how hard the notes are played.
+The next cells play bars, reeds, strings and bells that a hammer or a mallet strikes. Choose an instrument, and how hard the notes are played.
 
 ```spl
 use "widgets"
 let ringing = ["Tine piano, model", "Reed piano, model", "Pluck-reed piano, model", "Clav, model", "Harpsichord, model", "Celesta, model", "Marimba, model", "Vibraphone, model", "Vibraphone, model", "Xylophone, model", "Glockenspiel, model", "Kalimba, model", "Music box, model", "Steel pan, model", "Tubular bells, model", "Grand piano, model"]
 let which = choice("which", "Instrument", ringing, 0)
-let hammer = knob("hammer", "How hard the hammer is", 0, 127, 64)
 let blow = knob("blow", "How hard you play", 10, 127, 90)
 ```
 
@@ -120,7 +119,6 @@ song.bpm value=84
 preset.load for="fx" name="Small hall"
 track.select track=2
 preset.load for="patch" name=ringing[which.value] track=2
-op.value operator=0 key="pos" value=hammer.value
 track.send track=2 send=0 value=25
 let tune = []
 for n in [60, 64, 67, 71, 74, 71, 67, 64] as i
@@ -130,7 +128,7 @@ pattern.clear
 note.add notes=tune
 ```
 
-Listen for the start of the note. A hard hammer adds high partials, and a hard blow makes some of the instruments bark.
+Listen for the start of the note. Try the same phrase at two velocities. Listen for the extra brightness of a hard strike.
 
 The next cells play plucked strings from several places.
 
@@ -189,11 +187,7 @@ preset.load for="patch" name=deep[low_.value] track=2
 phrase.put track=2 bar=1 bars=2 text="c2@2 g2@2 e2@2 g2@2 c3@2 g2@2 e2@2 c2@2 | d2@2 a2@2 f2@2 d2@2 g2@4 c2@4"
 ```
 
-A pipe organ has ranks of pipes. **STOPS** adds ranks: 0 is one soft flute, and 127 is the full organ.
-
-```spl
-let stops = slider("stops", "STOPS", 0, 127, 72)
-```
+A pipe organ has ranks of pipes. Play the chords below, then compare the sound with a piano. Listen for the steady tone between changes.
 
 ```spl
 song.init
@@ -202,7 +196,6 @@ song.bpm value=72
 preset.load for="fx" name="Small hall"
 track.select track=2
 preset.load for="patch" name="Pipe organ, model" track=2
-op.value operator=0 key="pos" value=stops.value
 track.send track=2 send=0 value=40
 phrase.put track=2 bar=1 bars=2 text="[c3,g3,e4]@4 [d3,g3,f4]@4 [e3,g3,g4]@8 | [f3,a3,f4]@4 [g3,b3,d4]@4 [c3,g3,e4]@8"
 ```
@@ -632,6 +625,8 @@ Flute and strings, built is a stream of air on a pipe, with three strings at its
 - General MIDI sounds (the Library's GM list, MIDI and MusicXML import, and [`sound.builtGm`](ref/cmd-sound.md#sound-builtgm)) all read one table ([`gm-table`](ref/lib-gm-table.md)). A program plays the physical model where that model did better than the neural network in tests on notes that neither had learned. Electronic programs play oscillator, FM and wave cube sounds. The others play the neural network.
 
 ## Related topics
+
+- [Instrument panels](instrument-panels.md) shows how to edit a model by ear.
 
 - [Operators](ref/ref-operators.md): every model, with its instruments and controls.
 - [The instrument library](ref/lib-instrument.md): every function that joins parts.

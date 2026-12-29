@@ -57,7 +57,7 @@
    },
    "returns": "`none`",
    "errors": "design.genre.motion REFUSED: CHOOSE A MEMBER FROM 0 TO 3, A BUILT-IN INSERT AND TWO MIX AMOUNTS FROM 0 TO 100",
-   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nmotion_insert(3, \"DIODE CLIP\", 5, 16)",
+   "example": "use \"genres\"\ngenre(\"MINE\", \"\")\nmotion_insert(3, \"FUZZLAB\", 5, 16)",
    "see": [
     "colour",
     "design.genre.motion"

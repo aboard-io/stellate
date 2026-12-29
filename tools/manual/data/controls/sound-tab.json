@@ -528,55 +528,55 @@
    "about": "Makes the whole shape shorter or longer. At 50 it is as it was made."
   },
   {
-   "part": "Colour",
+   "part": "Color",
    "name": "Drive",
    "range": "0 to 127",
    "about": "Pushes the sound harder into the filter."
   },
   {
-   "part": "Colour",
+   "part": "Color",
    "name": "Grit",
    "range": "0 to 127",
    "about": "Adds a rough edge."
   },
   {
-   "part": "Colour",
+   "part": "Color",
    "name": "Age",
    "range": "0 to 127",
    "about": "Adds the drift and the wear of an old machine."
   },
   {
-   "part": "Colour",
+   "part": "Color",
    "name": "Width",
    "range": "0 to 100",
    "about": "Sets how far apart the notes stand, from left to right."
   },
   {
-   "part": "Colour",
+   "part": "Color",
    "name": "Bits",
    "range": "8 to 16",
    "about": "Sets the word length of the voice, as an old converter has it."
   },
   {
-   "part": "Colour",
+   "part": "Color",
    "name": "Rate",
    "range": "Full, 32K, 22K, 11K",
    "about": "Sets the sample rate of the voice."
   },
   {
-   "part": "Colour",
+   "part": "Color",
    "name": "Word",
    "range": "Linear, Compand",
    "about": "Chooses how the word is coded."
   },
   {
-   "part": "Colour",
+   "part": "Color",
    "name": "Crush",
    "range": "0 to 100",
    "about": "Lowers the sample rate further."
   },
   {
-   "part": "Colour",
+   "part": "Color",
    "name": "Drift",
    "range": "0 to 100",
    "about": "Lets the voices drift apart in pitch."

@@ -1,11 +1,15 @@
-# Ageing and loss
+# Aging and loss
 
 <!-- guide -->
 
 A little drive softens the attacks of a clean sound.
 A loop can lose a little more on each trip round the recorder.
 
-## Ageing a track
+## Purpose
+
+Soften a single attack or let the sound wear out over several passes.
+
+## Aging a track
 
 Choose [Fuzzlab](fuzzlab.md) and try **Keys on old tape**.
 Use **Tone** to take the edge off the notes.

@@ -113,18 +113,17 @@ my own picture
 
 The [index of SPL](ref/index-spl.md) lists the functions of every library, so that a new name can be checked.
 
-## Effects as functions
+## Read an effect layout
 
-`use "fx-NAME"` loads the script of an effect that comes with the program, and makes one function, `fx_NAME`. Calling it adds the effect to the song's own programs. The [effects reference](effects.md) describes those scripts.
+A Lab library describes controls and presets. Read its layout to find the first preset. To hear a preset, open [the effects rack](effects-rack.md).
 
 ```spl alone
-use "fx-echo"
-fx_echo()
-say song.micro[0].name
+use "delaylab" as D
+say D.layout().bank[0][0]
 ```
 
 ```result
-SPL ECHO
+One answer
 ```
 
 ## Where libraries are kept
@@ -134,7 +133,7 @@ Table: Places of libraries
 | Library | Place |
 | --- | --- |
 | Those that come with the program | `ui/spl/libraries/NAME.spl` in the source, and under **SOURCE** in the Library |
-| Factory effects | `ui/spl/effects/`, by the name `fx-NAME` |
+| Lab layouts | `ui/spl/libraries/labs/`, by the library name |
 
 A script cannot load a library from another file, from an address on the web or from another script. To share functions between your own scripts, copy them, or add a file to the source of the program. [Writing a library](libraries.md) gives the steps.
 

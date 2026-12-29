@@ -47,28 +47,7 @@ To play a move:
 
 ## The looper
 
-The looper has four loops. Each loop records the chosen track or the microphone, and can take layers on top of the first recording. When the song plays, a loop starts and ends on a bar, so it stays in time.
-
-![The box Loops while the first loop plays: 1 the loop, 2 takes the last layer off, 3 stops the loop, 4 empties it, 5 opens its other settings](img/live-looper.png)
-
-A loop is one round button. It always does the next thing: it records, plays or adds a layer. The word under it says what it does now.
-
-> **Warning:** Use headphones when a loop records the microphone. The microphone can pick up the speakers.
-
-To record a loop with two layers:
-
-1. Select a track and open **Devices**. Scroll to **Loops**.
-2. Choose the track, or **Microphone**, in the menu **Record** of the box **Loops**.
-3. Choose **2 bars** in the menu **For**.
-4. Press the play button in the bar.
-5. Press **Loop 1**.
-   It records for two bars from the next bar, and then it plays by itself.
-6. Press **Loop 1** again.
-   What sounds now goes on top of the loop.
-7. Press **Loop 1** again to keep the layer.
-8. Press **Undo** in the box to take the layer off.
-
-**Stop** stops the loop, and **Clear** empties it. **More** opens its level, **Keeps**, and the buttons that halve, double and reverse it. **Keeps** sets how much of the older layers stays under a new one.
+[Record a loop](looper.md) from the chosen track or a microphone. Use the four circles in Devices to stop and restart parts independently. To change the sound each time it comes around, open [Looplab](looplab.md).
 
 ## Making a remix
 

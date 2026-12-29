@@ -112,7 +112,7 @@ say len(song.tracks[2].patterns[0].notes)
 0
 ```
 
-The usual way to change notes has three parts: read them, make a new list, and write it with a command. `notes.put` writes them in place of all that the pattern has, and `note.add` beside them.
+Read the notes and make a new list. Use `notes.put` to replace the pattern or `note.add` to keep the old notes too.
 
 ```spl alone
 track.select track=2

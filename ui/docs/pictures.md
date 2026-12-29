@@ -144,7 +144,7 @@ This picture combines the bits of the two places with `XOR` and adds the time. T
 
 ```spl
 use "widgets"
-let paints = choice("paints", "Colours", ["RAINBOW", "FIRE", "ICE"], 0)
+let paints = choice("paints", "Colors", ["RAINBOW", "FIRE", "ICE"], 0)
 let zoom = slider("zoom", "Zoom", 0, 3, 1)
 ```
 

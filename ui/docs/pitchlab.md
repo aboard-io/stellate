@@ -1,7 +1,20 @@
 # Pitchlab
 
+<!-- guide -->
+
+Pitchlab can steady a sung note or add a harmony.
+
+## Purpose
+
+To steady a melody:
+
+1. Choose Gentle tune.
+2. Play a phrase.
+   The bright line shows the target pitch.
+3. Lower Mix to bring back more of the original.
+
 Try **Gentle tune** on a single singer. It moves the center of a
-note just over halfway to the nearest note in the song's scale.
+note a little over halfway to the nearest note in the song's scale.
 The gray line shows what the singer sang. The bright line shows
 where Pitchlab aims. Gaps are breaths or sounds without a clear note.
 When stopped, **Test** measures a short example.
@@ -64,3 +77,22 @@ A path listening for sung notes looks ahead 55 ms.
 The mixer compensates for this when playing back.
 You still hear the delay when singing through it.
 Use Keys for a played part that needs no lookahead.
+
+## Preset folders
+
+Open the preset name and choose a folder. Keep the same phrase playing as you compare these sounds.
+
+Table: A starting point in each Pitchlab folder
+
+| Folder | Preset | Listen for |
+| --- | --- | --- |
+| Basics | Gentle tune | Small pitch corrections on a held note |
+| Layers | Three close voices | Harmony around a centered lead |
+| Motion | Wide vowel | The vowel changing shape over a lower voice |
+| Touch | Hold the third | The lead moving into tune at the attack |
+| Interplay | Choir at the edges | The choir moving from side to side |
+
+## Related topics
+
+- [The effects rack](effects-rack.md)
+- [Mixing](mixing.md)

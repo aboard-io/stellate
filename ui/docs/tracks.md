@@ -53,7 +53,7 @@ Table: The menu of a track
 | **Edit sound** | Opens the controls of the sound. |
 | **Replace instrument…** | Opens the Library at the sounds. On a drum track it is **Replace kit…**. |
 | **Find similar sounds** | Finds the sounds in the Library that are most like this one. |
-| **MIDI to…** | Sends the notes of the track to another track's instrument. |
+| MIDI to… | Sends the notes of the track to another track's instrument. |
 | **Add automation…** | Draws [a line](automation.md) that moves a control during the song. |
 | **Microphone…** | Places a microphone in front of the sound. |
 | **Rename…** | Changes the name. |

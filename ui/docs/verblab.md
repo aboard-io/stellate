@@ -6,6 +6,13 @@ Verblab puts a sound in a room. The first reflections tell you how near the wall
 
 ## Purpose
 
+To place a voice close to you:
+
+1. Choose Small room.
+2. Play a phrase.
+   Short reflections surround the voice.
+3. Lower Mix to bring back more of the original.
+
 Try **Small room** on drums. Turn **Tail** down to hear the first walls alone. Bring it back until the drums sound as if they share a room. Press **Listen** to hear the difference. Use **Compare** to choose between two rooms.
 
 ## Moving the walls
@@ -25,6 +32,20 @@ Choose a letter to change a part. **+** adds one. Use the arrows to change the o
 Choose **Held air**. Play a chord and switch on **Freeze** at C while it fades. It holds the last 360 ms. Move **Blur** before or after it. Switch off Freeze to let go.
 
 For a room of your own choose **Impulse**, then **Recording** and a sample in the song. The first eight seconds can be used. **Save as** and **Share .spl** keep the sample name. Keep the recording with the song.
+
+## Preset folders
+
+Open the preset name and choose a folder. Keep the same phrase playing as you compare these sounds.
+
+Table: A starting point in each Verblab folder
+
+| Folder | Preset | Listen for |
+| --- | --- | --- |
+| Basics | Small room | Reflections close to the original note |
+| Layers | Chapel with a low roof | A broad hall with less bass in the tail |
+| Motion | Shimmer tide | A swell in the tail of a held chord |
+| Touch | Room after the line | A wide tail coming forward as you stop singing |
+| Interplay | Wide on release | The first reflections narrowing as the tail spreads |
 
 ## In SPL
 

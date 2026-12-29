@@ -1,0 +1,40 @@
+# MIDI setup
+
+<!-- guide -->
+
+Play the selected instrument from a keyboard, split a performance across tracks or turn a real knob to move a fader. Open MIDI setup from the song menu.
+
+## Purpose
+
+Use Keys for notes, Clock for timing and Controllers for knobs and pedals. In the plug-in, the host handles devices and routing.
+
+## Play two tracks
+
+To play bass and piano on different channels in the browser:
+
+1. Turn on Web MIDI and allow access.
+   The Keys tab lists the connected inputs.
+2. Leave Keys by channel off and choose the piano under All inputs play.
+   Check that you hear it before you split the channels.
+3. Turn on Keys by channel.
+4. Give the bass and piano different input channels. Set the keyboard to transmit on those channels.
+   Each part now plays its own instrument.
+
+The routing choice applies to all inputs. Check key zones first if notes go to another track. Zones take priority. For individual note bends, choose the matching MPE zone and bend range in semitones. Lower uses channel 1 and Upper uses channel 16.
+
+## Teach a knob
+
+Open Controllers, select a track and choose Level or Pan. Press Learn a controller and turn the knob. Look for the controller number under Learned controllers. Forget removes the assignment.
+
+For another setting, choose Learn on the page. Touch a slider and move the controller. Stop learning on the page when you finish.
+
+## Set the tempo source
+
+Under Clock, choose Internal to lead or MIDI to follow another device. Choose a clock input if several devices send timing. To lead an external instrument, select its output port and turn on Clock out. Adjust Offset in milliseconds if its attack misses the beat.
+
+Track channels and learned controls travel with the song. The clock settings stay on this machine.
+
+## Related topics
+
+- [Playing and recording MIDI](midi.md)
+- [Recording loops](looper.md)

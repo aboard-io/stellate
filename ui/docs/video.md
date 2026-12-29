@@ -36,7 +36,7 @@ After the last scene, the first plays again.
 
 ## Changing the whole video
 
-The box **The film** changes every scene at once:
+To change every scene in **The film**:
 
 1. Choose a look beside **Look**, such as **Machines** or **The open road**.
    Every scene gets other pictures, colors and letters. What you changed by hand stays.
@@ -128,7 +128,7 @@ To choose a change between two scenes:
 To let a thing move with the notes of a track:
 
 1. Click a thing under **In this scene**.
-2. Choose a track beside **Moves with the notes of** in the box with its name.
+2. Choose a track beside Moves with the notes of in the box with its name.
    Each note of the track makes the thing larger, and it falls back until the next note.
 3. Click **Play** in the bar.
 
@@ -166,7 +166,7 @@ Table: The studios for pictures
 | Studio | What it does |
 | --- | --- |
 | [Visual Lab](#lab:visuals/in) | Takes one picture and changes it, step by step: scratches, slips, burns, tears, freezes and bends. |
-| [Videotape](#room/videotape) in the Room | A loop of tape has the sound and the picture, and both wear. Televisions show what the heads read. It needs a browser with WebGL 2. |
+| [Videotape](studios.md#tape-table) in the Room | A loop of tape has the sound and the picture, and both wear. Televisions show what the heads read. It needs a browser with WebGL 2. |
 
 To make a scene in the **Visual Lab**:
 

@@ -147,7 +147,8 @@
   "section.move": {
    "about": "Moves a section to another place in the song.",
    "args": {
-    "to": "The new place, counted from 0."
+    "to": "The new place, counted from 0.",
+    "copy": "Keep the original section in place."
    },
    "example": "section.add\nsection.move section=1 to=0",
    "see": [
@@ -567,7 +568,7 @@
     "name": "The name of the marker.",
     "timeBase": "What `at` is counted in: `\"SECONDS\"`, `\"BEATS\"` or `\"SMPTE\"`.",
     "at": "Where the marker stands.",
-    "color": "The colour of the marker."
+    "color": "The color of the marker."
    },
    "example": "marker.add at=16 timeBase=\"BEATS\" name=\"DROP\"\nsay song.markers[0].name",
    "see": [

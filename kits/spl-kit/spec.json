@@ -3399,9 +3399,6 @@
       "all",
       "track"
     ],
-    "chalk.save": [
-      "track"
-    ],
     "chalk.set": [
       "how",
       "hide",
@@ -6606,6 +6603,7 @@
       "target",
       "amount",
       "one",
+      "clear",
       "lfo",
       "key"
     ],
@@ -6801,6 +6799,132 @@
       "slot",
       "id",
       "cable"
+    ],
+    "notation.attr.set": [
+      "track",
+      "bar",
+      "clef",
+      "fifths",
+      "minor",
+      "key",
+      "scale",
+      "num",
+      "den",
+      "symbol",
+      "bpm",
+      "transpose",
+      "playsInto",
+      "patch",
+      "rehearsal"
+    ],
+    "notation.bar.insert": [
+      "at",
+      "count"
+    ],
+    "notation.bar.remove": [
+      "at",
+      "count"
+    ],
+    "notation.ending.set": [
+      "repeatIndex",
+      "fromBar",
+      "toBar",
+      "passes",
+      "clear"
+    ],
+    "notation.erase": [
+      "track",
+      "pattern",
+      "notes",
+      "bar",
+      "step",
+      "vc",
+      "fromBar",
+      "toBar",
+      "marks",
+      "rests"
+    ],
+    "notation.jump.set": [
+      "kind",
+      "bar",
+      "targetBar",
+      "afterRepeat",
+      "clear"
+    ],
+    "notation.note.edit": [
+      "track",
+      "pattern",
+      "note",
+      "notes",
+      "bar",
+      "pitch",
+      "up",
+      "step",
+      "later",
+      "o",
+      "length",
+      "velocity",
+      "vc",
+      "sp",
+      "tup",
+      "fi",
+      "tie",
+      "slur",
+      "art",
+      "orn",
+      "dy",
+      "wedge",
+      "width",
+      "rest"
+    ],
+    "notation.note.put": [
+      "track",
+      "bar",
+      "step",
+      "step",
+      "pitch",
+      "notes",
+      "length",
+      "velocity",
+      "vc",
+      "sp",
+      "tup",
+      "fi",
+      "rest"
+    ],
+    "notation.repeat.set": [
+      "fromBar",
+      "toBar",
+      "times",
+      "clear"
+    ],
+    "notation.select": [
+      "tracks",
+      "fromBar",
+      "toBar",
+      "fromStep",
+      "toStep",
+      "notes",
+      "clear"
+    ],
+    "notation.vary": [
+      "kind",
+      "track",
+      "tracks",
+      "fromBar",
+      "toBar",
+      "fromStep",
+      "toStep",
+      "mode",
+      "semitones",
+      "steps",
+      "by",
+      "tile",
+      "contour",
+      "articulation",
+      "subKind",
+      "bothHands",
+      "seed"
     ],
     "note.add": [
       "mono",
@@ -8095,6 +8219,7 @@
     ],
     "room.add": [
       "kind",
+      "singer",
       "x",
       "y",
       "turn",
@@ -9275,6 +9400,7 @@
       "dawproject",
       "midi",
       "musicxml",
+      "mxl",
       "split",
       "disk",
       "project",

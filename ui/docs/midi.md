@@ -43,7 +43,7 @@ five minutes of notes in memory. Closing the song clears them.
 * With the song playing, the notes go where you played them. If a part went
   round several times, Keep takes the last complete pass with notes.
 * With the song stopped, Keep suggests the tempo and where the first beat
-  falls. Choose **Use this tempo**, **Half** or **Double**. A pickup starts
+  falls. Choose Use this tempo, **Half** or **Double**. A pickup starts
   in the bar before the first beat. **Keep the song tempo** places the first
   note at the start of the chosen part. **Cancel** leaves the song alone.
 
@@ -189,6 +189,8 @@ end
 - With **All settings** on, the box **Playing** of the tab **Devices** has **MIDI in** and **MIDI out** under **More**. They choose the channel that a track listens to, and send its notes to another instrument.
 
 ## Related topics
+
+- [MIDI setup](midi-setup.md) covers channels, controllers and the clock.
 
 - [Songs and files](files.md) describes every file that you can open.
 - [Exporting](exporting.md) describes every file that a song can become.

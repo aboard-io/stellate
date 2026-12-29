@@ -1,0 +1,33 @@
+{
+ "about": "Choose a filter by position and build its controls for a Lab.",
+ "functions": {
+  "types": {
+   "about": "Lists the filter choices in panel order.",
+   "params": {},
+   "example": "use \"filters\"\nsay types()"
+  },
+  "solvers": {
+   "about": "Lists the processing algorithms in picker order.",
+   "params": {},
+   "example": "use \"filters\"\nsay solvers()"
+  },
+  "choice": {
+   "about": "Converts a picker index to a percentage.",
+   "params": {
+    "i": "Index from zero"
+   },
+   "example": "use \"filters\"\nsay choice(2)"
+  },
+  "section": {
+   "about": "Builds the controls for one filter.",
+   "params": {
+    "n": "Section number",
+    "start": "Initial type",
+    "side": "Band",
+    "offset": "Frequency offset",
+    "edge": "Resonance offset"
+   },
+   "example": "use \"filters\"\nsay section(1,1,0,50,50)"
+  }
+ }
+}
