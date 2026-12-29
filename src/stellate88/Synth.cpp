@@ -1215,6 +1215,9 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     b.push0 = v.fresh ? b.push : v.push; b.lift0 = v.fresh ? b.lift : v.lift;
     v.push = b.push; v.lift = b.lift;
     v.filtOn = filt != 0;
+    // The line has its own clock and stereo history, but follows the same filter targets as this key.
+    if (v.byHer && v.layer < 0 && !v.says && rt.lastVoice >= 0 &&
+        &v == &voices[size_t(v.t * numVoices + rt.lastVoice)]) singerFilter(v, i, b);
     if (para) { // the newest key's voice sets the shared filter; none runs in a voice
         auto& pa = rt.para;
         if (v.age == pa.newest) { pa.filt2 = b.filt2; if (b.filt2) { pa.fc2 = float(b.fc2); pa.rr2 = float(b.rr2); pa.shape2 = float(b.shape2); } }

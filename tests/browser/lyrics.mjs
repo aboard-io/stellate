@@ -22,6 +22,10 @@ async function walk(name, width, height) {
 
   // every section is there, and one opens to type in
   await tab('sound');
+  assert(await K('vocal.hear').isVisible(), 'the singer has a phrase to hear');
+  assert.equal(await p.locator('[data-card="doors"]:visible, [data-card^="zones"]:visible, [data-k="zoneadd"]:visible').count(), 0);
+  for (const size of await p.locator('.vp button:visible, .vp [role="slider"]:visible').evaluateAll(els =>
+    els.map(e => Math.min(e.getBoundingClientRect().width, e.getBoundingClientRect().height)))) assert(size >= 44, name + ' voice target ' + size);
   // (those without notes, of one name and next to each other, share a line)
   const starts = await p.evaluate(() => window.S88.song.sections.map((_, k) => window.S88Surface.page.g.secStart(k) + 1));
   const listed = (await p.locator('.ly-list .ly-name small:visible').allInnerTexts()).flatMap(x => x.match(/\d+/g).map(Number));
@@ -59,7 +63,7 @@ async function walk(name, width, height) {
   const tracks = () => p.evaluate(() => window.S88.song.tracks.map(x => x.name));
   const names = await tracks();
   await press('vocal.how.ECHO'); assert.equal((await tracks()).length, names.length + 1);
-  await K('vocal.beats').selectOption({ index: 1 }); await wait(200);
+  await press('vocal.beats.1');
   assert.equal(await p.evaluate(t => window.S88.song.tracks[t].manyVoices.beats, t), 1);
   await press('vocal.how.DOUBLE'); assert.deepEqual(await tracks(), names, 'the echo goes with the choice');
   await press('vocal.second'); assert.equal((await tracks()).length, names.length + 1);

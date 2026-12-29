@@ -3,7 +3,7 @@
 // She is VOICE's seventh engine (Speech.h, SE_SINGER). A track has one of her, however many keys are down: her line
 // (SingerLine.h) is sung beside the track's voices and goes into the track before its inserts. The voices still start
 // and end as ever, for the operators beside her and for what the screen shows, but her operator is silent in them.
-// The patch's filter and envelope do not touch her. A second SINGER in a patch, a MANGLE's layer, SAY IT, and
+// The newest key supplies the filter envelope, lanes and modulation. A second SINGER in a patch, a MANGLE's layer, SAY IT, and
 // an engine without her card sing with SUNG instead (singerOf in Model.h; `singer` in Commands.cpp says which it is).
 //
 // There is a man too, with a card of his own. The operator's voice type says which of them sings (singsLow in Model.h);
@@ -12,24 +12,56 @@
 // Or it has a group (the operator's `choir`). A line is then sung by up to eight, each apart from the first a little in
 // time, tune, breath and voice, and they share the chord's notes. A group of men and women (`mixed`) is two lines, hers and
 // his: the women sing the upper half of a chord, the men the lower, and a single tune is sung by both, each in their octave.
-#include "EngineImpl.h"
+#include "VoiceDsp.h"
 #include "EngineRt.h"
 #include "SingerLine.h"
 #include <mutex>
 
 namespace s88 {
 
+// One filter history per continuous line, never on the track sum (which also contains
+// already-filtered operators). Targets are sparse, at the first sample of each control
+// block. Space for even one-sample blocks and comb delays is made with the line.
+struct singer::TrackLine : Line {
+    struct Target {
+        int type = 0;
+        double hz = 0, res = 0, shape = 0;
+    };
+    struct Step {
+        uint64_t at = UINT64_MAX;
+        int ramp = 0;
+        bool grit = false;
+        Target a, b;
+    };
+    std::vector<Step> steps;
+    struct Stage {
+        isd::Filter filter;
+        float delay[2 * isd::XFilter::LINE];
+        Stage() { filter.xf.lend(delay); }
+        void clear() {
+            if (filter.mode) { filter.reset(); filter.mode = 0; }
+        }
+        void set(const Target& t, double rate, bool grit, int ramp) {
+            if (t.type) filter.set(t.type, t.hz, t.res, rate, grit, ramp, t.shape);
+            else clear();
+        }
+    } first, second;
+    uint64_t until = 0;
+    TrackLine(double rate, int count, int block) : Line(rate, count), steps(size_t(block)) {}
+    void clear() { first.clear(); second.clear(); until = 0; }
+};
+
 struct Engine::Singers {
     // A line for each track, and then the men's beside the women of each. The song that needs one keeps it as well
     // (Track::line, Track::men), so it is there for as long as any song that the audio thread may still read
-    std::array<std::shared_ptr<singer::Line>, 2 * numTracks> own;
+    std::array<std::shared_ptr<singer::TrackLine>, 2 * numTracks> own;
     // The audio thread's: the line it has in hand. It keeps one that its song no longer needs until that is silent. `held`
     // tells the others so
-    std::array<singer::Line*, 2 * numTracks> line {};
+    std::array<singer::TrackLine*, 2 * numTracks> line {};
     std::array<std::atomic<bool>, 2 * numTracks> held {};
-    static singer::Line* needed(const Song& s, size_t k) { const Track& t = s.tracks[k % numTracks]; return (k < numTracks ? t.line : t.men).get(); }
+    static singer::TrackLine* needed(const Song& s, size_t k) { const Track& t = s.tracks[k % numTracks]; return (k < numTracks ? t.line : t.men).get(); }
     // the line of place k now: the song's, or the one that is still to fall silent
-    singer::Line* at(const Song& s, size_t k) const { singer::Line* l = needed(s, k); return l != nullptr ? l : line[k]; }
+    singer::TrackLine* at(const Song& s, size_t k) const { singer::TrackLine* l = needed(s, k); return l != nullptr ? l : line[k]; }
     std::atomic<const singer::Studio*> studio { nullptr };
     const Op plain;                                             // what she sings by when her patch has gone
     struct Read { uint64_t key = 0; double bpm = 120; std::shared_ptr<const std::vector<singer::Reading>> her; };
@@ -240,12 +272,12 @@ singer::Line::Kind kindOf(const Word* w) {
 void Engine::prepareSingers() {
     if ((singer::card(singer::WOMAN) == nullptr && singer::card(singer::MAN) == nullptr) || maxBlock <= 0) return;
     singer::prepareLine();
-    for (auto& line : singers->own) if (line) line->room(sr);
+    for (auto& line : singers->own) if (line) { line->room(sr); line->steps.resize(size_t(maxBlock)); }
     singers->studio.store(studioFor(sr), std::memory_order_release);
 }
 // (a new rate: what was under way was at the old one)
 void Engine::singersReset() {
-    for (auto& line : singers->own) if (line) line->reset();
+    for (auto& line : singers->own) if (line) { line->reset(); line->clear(); }
 }
 // (the message thread) No song here or on its way needs it, and the audio thread is done with it: it goes, all 0.4 MB
 void Engine::singersLetGo() {
@@ -282,7 +314,7 @@ void Engine::provisionSingers(Song& s) {
         for (const size_t k : { size_t(t), size_t(numTracks + t) }) {
             if (k >= numTracks && !tr.mixed) continue;
             auto& own = singers->own[k];
-            if (!own) own = std::make_shared<singer::Line>(sr, group ? singer::CHORUS : 1);
+            if (!own) own = std::make_shared<singer::TrackLine>(sr, group ? singer::CHORUS : 1, maxBlock);
             else if (group) own->company();
             (k < numTracks ? tr.line : tr.men) = own;
         }
@@ -372,8 +404,8 @@ void Engine::singersHeed() {
     for (int t = 0; t < cur->song.nTracks; ++t) if (shared(t) && handMuted(t)) muted |= 1u << t;
     const SongClock clock(*this);
     for (size_t k = 0; k < singers->line.size(); ++k) {
-        singer::Line*& line = singers->line[k];
-        if (singer::Line* needed = Singers::needed(cur->song, k)) line = needed;
+        auto*& line = singers->line[k];
+        if (auto* needed = Singers::needed(cur->song, k)) line = needed;
         else if (line != nullptr) { // (this song has nothing for her: she goes once she is silent, or if her track is no more)
             const int t = int(k % numTracks);
             const bool heard = t < cur->song.nTracks && (k < numTracks ? lineOf(t) : menBeside(t)) != nullptr;
@@ -542,13 +574,23 @@ void Engine::singAgain() {
 }
 
 // ---- her sound
+void Engine::singerFilter(const Voice& v, int i, const VoiceBlock& b) {
+    auto* line = cur->song.tracks[size_t(v.t)].line.get();
+    if (!line) return;
+    auto& step = line->steps[size_t(i)];
+    step = { sampleClock + uint64_t(i), b.ramp, b.grit,
+             { b.filt, b.fc, b.rr, b.shape }, { b.filt2, b.fc2, b.rr2, b.shape2 } };
+}
+
 bool Engine::renderSinger(int t, int i0, int i1) {
     const bool first = renderSingers(t, false, i0, i1), men = renderSingers(t, true, i0, i1);
     return first || men;
 }
 bool Engine::renderSingers(int t, bool men, int i0, int i1) {
     singer::Line* line = men ? menBeside(t) : lineOf(t);
-    if (line == nullptr || !line->busy()) return false;
+    if (line == nullptr) return false;
+    auto& path = *singers->at(cur->song, size_t(t + (men ? numTracks : 0)));
+    if (!line->busy()) { path.clear(); return false; }
     TrackRt& rt = trk[size_t(t)];
     const Track& tr = cur->song.tracks[size_t(t)];
     const singer::Card* card = men ? singer::card(singer::MAN) : cardFor(tr);
@@ -564,8 +606,10 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
         o = &singers->plain;
     }
     singer::Manners m;
+    m.vowel = o->vowel;
     m.breath = (o->breath - 50) * 0.24f;    // 50: as she is; 12 dB either way
-    m.effort = (o->effort - 50) / 10;
+    // The learned force axes have opposite signs. Keep each card's original voice at 50.
+    m.effort = (o->effort - 50) / (card->who == singer::MAN ? 10.f : -10.f);
     m.air = o->singRing / 100;
     m.lead = double(o->cons) / 50;
     m.bend = float(rt.bend) + (v && v->on && v->held && v->layer < 0 && !v->says && v->byHer && v->x.mode != VoiceExpr::NONE ? v->x.now[XD_BEND] : 0.f) + o->singCoarse + o->singFine / 100;
@@ -586,16 +630,38 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
     const float gain = s88m::pow(10.f, card->gain / 20) * LEVEL * o->level / 100 * P.level / 100;
     left = std::min(left, 1.f) * gain; right = std::min(right, 1.f) * gain;
     float *L = &trackBuf[size_t(t * 2 * maxBlock)], *R = L + maxBlock;
+    // Before a key (early consonants), use the resting cutoff. After release keep the
+    // final target until the line rests, even if the key's amplitude envelope is gone.
+    if (path.until != sampleClock + uint64_t(i0)) path.clear();
+    const auto rest = [&](auto& stage, int type, float cut, float res, float shape) {
+        if (stage.filter.mode != type) stage.set({ type, std::min(20 * s88m::pow(2.0, double(cut) / 127 * 9.8), sr * 0.45),
+                                                 res / 127, shape / 127 }, sr, P.grit, 0);
+    };
+    if (!tr.line || tr.line->steps[size_t(i0)].at != sampleClock + uint64_t(i0)) {
+        rest(path.first, P.filter, P.cut, P.res, P.fshape);
+        rest(path.second, P.filter2, P.cut2, P.res2, P.fshape2);
+    }
+    path.until = sampleClock + uint64_t(i1);
     float x[256], y[256];
     for (int i = i0; i < i1; i += 256) {
         const int n = std::min(256, i1 - i);
         std::fill_n(x, n, 0.f); std::fill_n(y, n, 0.f);
         line->add(*card, *singers->studio.load(std::memory_order_acquire), m, x, y, n, sampleClock + uint64_t(i), cur->song.singers, sungIn);
         for (int j = 0; j < n; ++j) {
+            if (tr.line) {
+                const auto& step = tr.line->steps[size_t(i + j)];
+                if (step.at == sampleClock + uint64_t(i + j)) {
+                    path.first.set(step.a, sr, step.grit, step.ramp);
+                    path.second.set(step.b, sr, step.grit, step.ramp);
+                }
+            }
+            if (path.first.filter.mode) path.first.filter.tick(x[j], y[j]);
+            if (path.second.filter.mode) path.second.filter.tick(x[j], y[j]);
             L[i + j] += x[j] * left; R[i + j] += y[j] * right;
             peaks[t] = std::max(peaks[t], std::max(std::fabs(x[j]), std::fabs(y[j])) * gain);
         }
     }
+    path.first.filter.flush(); path.second.filter.flush();
     return true;
 }
 
