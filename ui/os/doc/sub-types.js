@@ -42,9 +42,34 @@ const fields = b => Object.assign({ type: b.oneOf(LIST.map(x => x.id), 'NOTES') 
  * null for any other pattern (for the timeline's clips and the MIDI as written) */
 function grown(/** @type {any} */ s, /** @type {number} */ t, /** @type {any} */ pat, /** @type {number} */ sec, n = 64) {
   const own = ((pat && pat.subs) || []).filter((/** @type {any} */ u) => of(u).own); if (!own.length) return null;
-  const drum = s.tracks[t].mode === 3, x = s.sections[sec], from = root.S88Edits.playsBefore(s, t, sec), len = Math.max(1, pat.len || 16), rounds = Math.min(n, Math.ceil((x.bars || 4) * (x.repeat || 1) * 16 / len));
-  return Array.from({ length: rounds }, (_, i) => pat.notes.concat(...own.map((/** @type {any} */ u) => of(u).notes(s, drum, u, from + i, s.tracks[t]))));
+  const tr=s.tracks[t], x=s.sections[sec], before=root.S88Edits.playsBefore(s,t,sec);
+  const size=Math.max(1,pat.len||16)*root.S88._internal.DIV_STEPS[tr.div??1];
+  const start=tr.clock==='FREE' ? root.S88Edits.sectionStart(s,sec)*16 : 0;
+  const first=Math.floor(start/size+1e-9), end=start+(x.bars||4)*(x.repeat||1)*16;
+  const rounds=Math.min(n,Math.ceil(end/size-1e-9)-first);
+  // Readers index by pattern pass. A FREE clock can enter the section
+  // partway through a pass, with a generation already in progress.
+  const turns=[];
+  for (let pass=first;pass<first+rounds;pass++)
+    turns[pass%rounds]=pat.notes.concat(...own.map((/** @type {Sub} */ u)=>of(u).notes(s,tr.mode===3,u,before+pass,tr)));
+  return turns;
 }
-root.S88SubTypes = { LIST, ids: LIST.map(x => x.id), get: (/** @type {string} */ id) => by.get(id), of, fields, grown };
+// A worker has no SUB generators. Give it the same turns the page reads,
+// only for tracks with generators. Stored keys come first on each turn.
+const generations=new WeakMap();
+function bySection(/** @type {Song} */ s) {
+  if (generations.has(s)) return generations.get(s);
+  const rows=s.tracks.map((tr,t)=>{
+    if (!tr.patterns?.some(p=>p.subs?.some(u=>of(u).own))) return null;
+    return s.sections.map(({scene},k)=>{
+      const sc=s.scenes.find(q=>q.id===scene);
+      return sc ? grown(s,t,tr.patterns[sc.pats[t]],k) : null;
+    });
+  });
+  const result=rows.some(Boolean)?rows:null;
+  generations.set(s,result);
+  return result;
+}
+root.S88SubTypes = { LIST, ids: LIST.map(x => x.id), get: (/** @type {string} */ id) => by.get(id), of, fields, grown, bySection };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88SubTypes;
 })(typeof window !== 'undefined' ? window : globalThis);

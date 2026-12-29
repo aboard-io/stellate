@@ -39,9 +39,6 @@ function rangeOf(s, o) {
   return { from, to, name };
 }
 
-/** the notes a SUB makes for itself, by track and section, for the MIDI as written */
-const grown = (/** @type {any} */ s) => s.tracks.map((/** @type {any} */ tr, /** @type {number} */ t) => s.sections.map((/** @type {any} */ sec, /** @type {number} */ k) => { const sc = s.scenes.find((/** @type {any} */ x) => x.id === sec.scene), p = sc && tr.patterns && tr.patterns[sc.pats[t]]; return p && root.S88SubTypes ? root.S88SubTypes.grown(s, t, p, k) : null; }));
-
 /** @returns {any} the job, or { error } */
 function plan(source, o, tools = root.S88Automation) {
   return o?.midi || o?.musicxml || o?.mxl ? notePlan(source,o,tools) : prepare(source,o,tools);
@@ -71,9 +68,13 @@ function prepare(source,o,tools) {
   if (most) return { error: 'These bars last ' + length(secs) + '. A WAV file holds ' + length(most) + ' at this rate and depth. Choose fewer bars, or a faster tempo.' };
   const m = song.meter || {}, den = [1, 2, 4, 8, 16].includes(Math.round(m.den)) ? Math.round(m.den) : 4;
   const wantWritten = opts.musicxml === 'written' || opts.musicxml === 'mxl' || !!opts.mxl;
-  const scoreMeta = wantWritten && hosted.song.score ? JSON.parse(JSON.stringify(hosted.song.score)) : undefined;
+  // The engine copy omits the page. Keep its bar map and the stroke
+  // boundaries for engraving separately from the audio render.
+  const ink=wantWritten && hosted.song.tracks.map(tr=>tr.chalk ?
+    tr.patterns.map(p=>p.chalk?.strokes) : null);
+  const scoreMeta = (opts.musicxml || opts.mxl) && hosted.song.score ? JSON.parse(JSON.stringify(hosted.song.score)) : undefined;
   return { song, name: (song.name || 'Untitled') + (r.name ? ' ' + r.name : ''), rate: opts.rate, format: opts.format, bext: !!opts.bext, times, from: r.from * 16, to: r.to * 16, tail: opts.tail,
-    mix: !!opts.mix, stems: !!opts.stems, stemsThroughMaster: !!opts.stemsThroughMaster, midi: opts.midi || '', musicxml: opts.musicxml || '', mxl: !!opts.mxl, split: !!opts.split, ...(scoreMeta ? { scoreMeta } : {}), meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: (opts.midi || opts.musicxml || opts.mxl) && song.tracks && song.sections ? grown(song) : null,
+    mix: !!opts.mix, stems: !!opts.stems, stemsThroughMaster: !!opts.stemsThroughMaster, midi: opts.midi || '', musicxml: opts.musicxml || '', mxl: !!opts.mxl, split: !!opts.split, ...(scoreMeta ? { scoreMeta } : {}), ...(ink && ink.some(Boolean) ? {ink:JSON.parse(JSON.stringify(ink))} : {}), meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: (opts.midi || opts.musicxml || opts.mxl) && song.tracks && song.sections ? root.S88SubTypes?.bySection(song) : null,
     heard: (opts.midi || opts.musicxml || opts.mxl) && song.tracks && song.sections ? root.S88Heard.table(song) : null, auto: hosted.auto };
 }
 

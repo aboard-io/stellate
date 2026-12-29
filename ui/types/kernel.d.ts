@@ -54,7 +54,7 @@ interface S88SubLifeApi {
 }
 /** ui/os/doc/sub-types.js: the types of SUB, one entry each (its header says what an entry has) */
 interface SubTypeDef { id: SubTypeId; name: string; tip: string; own?: boolean; dock?: string; over?: string; field?: 'life'; schema?(b: any): any; enter?(x: any): Op[]; leave?(x: any): Op[]; notes?(s: any, drum: boolean, u: any, plays: number, tr?: Track): any[] }
-interface S88SubTypesApi { LIST: SubTypeDef[]; ids: SubTypeId[]; get(id: string): SubTypeDef | undefined; of(u: any): any; fields(b: any): { [k: string]: any }; grown(s: any, t: number, pat: any, sec: number, n?: number): Note[][] | null }
+interface S88SubTypesApi { LIST: SubTypeDef[]; ids: SubTypeId[]; get(id: string): SubTypeDef | undefined; of(u: any): any; fields(b: any): { [k: string]: any }; bySection(s: Song): ((Note[][] | null)[] | null)[] | null; grown(s: any, t: number, pat: any, sec: number, n?: number): Note[][] | null }
 type SubTypeId = 'NOTES' | 'LINKS' | 'LIFE';
 interface Sub { type?: SubTypeId; life?: SubLifeData; panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
 interface Pattern {
@@ -113,7 +113,7 @@ interface Section { /** cut from the one before it, which had so many bars; put 
 interface Chord { deg?: string; root?: string; q: string; inv?: number; bass?: string; beats: number; tr?: number; voicing?: number[]; addBass?: number; pedal?: ChordPedal }
 /** a held bass: a note's name (as bass), and how many chords it holds under, this one first (1: this chord alone) */
 interface ChordPedal { note: string; span: number }
-interface Prog { id: string; name?: string; chords: Chord[]; home?: Chord | null }
+interface Prog { /** rotation in beats made for a clip */ clipAt?: number; id: string; name?: string; chords: Chord[]; home?: Chord | null }
 /** a bus (song.buses; docs/machine/mix.md): what tracks play into (out) and send to */
 interface Bus { name?: string; color?: string; level?: number; pan?: number; sends?: number[]; sendPre?: number[]; [k: string]: any }
 /** a send effect as the genres are written with it (version 4: ui/os/doc/sends-to-buses.js makes a bus of each) */

@@ -71,6 +71,34 @@ const chordAt = (s, step) => spanAt(chords(s),step);
 /** Model.cpp limits offsets to half a pattern step before building ratchets. */
 const strike = (anchor,x,div,j=0) => anchor+(Math.max(-50,Math.min(50,x.o||0))/100+j/(x.r||1))*div;
 const division = tr => M()._internal.DIV_STEPS[tr.div??1]||1;
+// buildBar visits the keys on this turn before applying offsets, ratchets
+// and harmony. Pattern windows, score and strums all count in local steps.
+const every=n=>n.c>=1 && n.c<=3 ? n.c+1 : 1;
+function turns(tr,pat,from,to,made,visit) {
+  const rows=tr.mode===3 && pat.padSteps;
+  for (const len of new Set([pat.len,...(rows||[]).filter(Boolean)])) {
+    if (!(len>0)) continue;
+    for (let pass=Math.floor(from/len);pass*len<to-1e-7;++pass) {
+      const origin=pass*len, lo=Math.max(0,from-origin), hi=Math.min(len,to-origin);
+      const list=len===pat.len && made?.[pass%made.length] || pat.notes;
+      const plays=n=>(rows?.[n.n]||pat.len)===len && n.s>=lo-1e-7 &&
+        n.s<hi-1e-7 && pass%every(n)===0;
+      visit(origin,lo,hi,len,list,plays);
+    }
+  }
+}
+function attacks(tr,pat,div,start,from,to,made,put) {
+  const first=tr.clock==='FREE'?0:start;
+  turns(tr,pat,(from-first)/div,(to-first)/div,made,(origin,lo,hi,len,list,plays)=>{
+    list.forEach((n,i)=>{
+      if (plays(n)) put(n,first+(origin+n.s)*div,i<pat.notes.length?i:-1);
+    });
+  });
+}
+function strikes(n,step,div,put) {
+  if (n.c===4) return;
+  for (let j=0;j<(n.r||1);j++) put(strike(step,n,div,j),j);
+}
 // Canvas supplies time directly. Score and roll also know the exact anchor.
 const gridAt = (tr,at) => Math.round(at/division(tr))*division(tr);
 /** A pickup belongs to its grid bar, even just before beat one. */
@@ -136,54 +164,52 @@ function role(tr) {
   if (total && low*2>=total) return 'BASS';
   return /LEAD/.test(tr.name) || tr.mode!==0 && !/PAD|CHOIR|STRING|ORGAN|KEYS|PIANO|STAB|CHORD|EP/.test(tr.name) ? 'LEAD' : 'OTHER';
 }
+// lowIn ranks the written parts once per scene, independently of which
+// notes (including generated ones) actually strike on a particular pass.
 const scenes = new WeakMap();
 function lowest(s,sc) {
   let cache=scenes.get(s.tracks);
   if (!cache) scenes.set(s.tracks,cache=new WeakMap());
   if (cache.has(sc)) return cache.get(sc);
   const bass=new Set();
-  let low=null, least=Infinity;
+  let low=null, least=Infinity, hasBass=false;
   s.tracks.forEach((tr,i)=>{
     const notes=tr.patterns?.[sc.pats[i]]?.notes;
-    if (!notes?.length || !follows(tr)) return;
+    if (!notes || !follows(tr)) return;
     const r=role(tr);
-    if (r==='VOICE') return;
     if (r==='BASS') bass.add(tr);
+    if (r==='VOICE' || !notes.length) return;
+    if (r==='BASS') hasBass=true;
     const mean=notes.reduce((a,x)=>a+x.n,0)/notes.length+(r==='LEAD'?128:0);
     if (mean<least) { least=mean; low=tr; }
   });
-  const result={bass,low};
+  const result={bass,low,hasBass};
   cache.set(sc,result);
   return result;
 }
 // playTurned: collect a strum in the engine's local steps. The lowest
 // following part supplies the bass where there is no dedicated one.
-function voicing(s,tr,m,anchor,at,target,replace) {
+function voicing(s,tr,m,anchor,at,target,replace,made) {
   const {key}=m;
-  let start=0,sc;
+  let start=0,sc,k=0;
   for (const sec of s.sections) {
     const end=start+sec.bars*(sec.repeat||1)*16;
     if (anchor<end-1e-6) { sc=s.scenes.find(x=>x.id===sec.scene); break; }
-    start=end;
+    start=end; ++k;
   }
   if (!sc) return key;
-  const {bass,low}=lowest(s,sc), under=bass.has(tr)||!bass.size;
-  const pat=tr.patterns[sc.pats[s.tracks.indexOf(tr)]], div=division(tr);
-  const bar=Math.floor((anchor+1e-6)/16)*16, origin=tr.clock==='FREE'?0:start;
+  const {bass,low,hasBass}=lowest(s,sc), under=bass.has(tr)||!hasBass;
+  const t=s.tracks.indexOf(tr), pat=tr.patterns[sc.pats[t]], div=division(tr);
+  if (pat?.subs?.length) made??=root.S88SubTypes?.bySection(s)?.[t]?.[k];
+  const bar=Math.floor((anchor+1e-6)/16)*16;
   const hits=[{at,target:true}];
-  if (pat?.len>0) for (const x of pat.notes) {
-    if (x===replace || x.c===4) continue;
-    const size=pat.len*div, first=origin+x.s*div;
-    for (let pos=first+Math.ceil((bar-first-1e-6)/size)*size;pos<bar+16-1e-6;pos+=size) {
-      for (let j=0;j<(x.r||1);j++) {
-        const time=strike(pos,x,div,j);
-        if (time<target.from || time>=target.to) {
-          if (chordAt(s,attack(pos,time)).id!==target.id) continue;
-        }
-        hits.push({at:time,n:key(x.n),target:false});
-      }
-    }
-  }
+  if (pat) attacks(tr,pat,div,start,bar,bar+16,made,(x,pos)=>{
+    if (x===replace) return;
+    strikes(x,pos,div,time=>{
+      if ((time<target.from || time>=target.to) && chordAt(s,attack(pos,time)).id!==target.id) return;
+      hits.push({at:time,n:key(x.n),target:false});
+    });
+  });
   hits.sort((a,b)=>a.at-b.at);
   let notes=[];
   for (let i=0;i<hits.length;) {
@@ -219,14 +245,14 @@ function turn({key,per,ch,home,tone,bottom},n,others,under,carries) {
   return pitch;
 }
 /** The sounding key at an attack, with its original grid anchor. */
-function projection(s,tr,step,span,anchor,replace) {
+function projection(s,tr,step,span,anchor,replace,made=undefined) {
   if (!follows(tr)) return n=>n;
   anchor??=gridAt(tr,step);
   const q=span||chordAt(s,attack(anchor,step)), m=mapping(s,tr,q);
-  return m.turned ? voicing(s,tr,m,anchor,step,q,replace) : m.key;
+  return m.turned ? voicing(s,tr,m,anchor,step,q,replace,made) : m.key;
 }
-function follow(s,tr,step,n,span=undefined,anchor=undefined) {
-  return projection(s,tr,step,span,anchor)(n);
+function follow(s,tr,step,n,span=undefined,anchor=undefined,made=undefined) {
+  return projection(s,tr,step,span,anchor,undefined,made)(n);
 }
 /** the chord a track has at a step, in its own keys: { root, tones, lift, from, id } */
 function chordFor(s, tr, step) { const q = chordAt(s, step), own = tr.tuning ? root.S88Octave.of(s, tr) : null, ch = own ? root.S88Octave.bring(q.chord, octave(s), own) : q.chord; return { ...ch, from: q.from, id: JSON.stringify([ch.root, ch.tones, ch.lift]) }; }
@@ -356,6 +382,6 @@ const quantise = (at, grid, amount) => at + (Math.round(at / grid) * grid - at) 
 const kept1 = x => ({ to: x.id, name: String(x.name).slice(0, 60), steps: x.steps.slice(0, 128), ...x.period && Math.abs(x.period - 1200) > .01 ? { period: x.period } : {},
   ...(x.ratios || x.names)?.length ? { names: (x.id.startsWith('tuning/') && x.ratios || x.names || x.ratios).slice(0, 128).map(v => String(v).slice(0, 16)) } : {}, ...x.up ? { up: x.up } : {}, ...x.down ? { down: x.down } : {} });
 
-root.S88Lock = { GRIDS, of, chords, follows, attack, strike, spanAt, chordAt, chordFor, moved, follow, tuned, write, writeKey, bySteps, spans, linesAt, nearest, below, going, pull, quantise, keep: kept1 };
+root.S88Lock = { GRIDS, of, chords, follows, attack, strike, every, turns, attacks, strikes, spanAt, chordAt, chordFor, moved, follow, tuned, write, writeKey, bySteps, spans, linesAt, nearest, below, going, pull, quantise, keep: kept1 };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Lock;
 })(typeof window !== 'undefined' ? window : globalThis);

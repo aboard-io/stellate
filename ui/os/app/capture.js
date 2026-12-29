@@ -350,7 +350,7 @@ function insert(s, t, notes) {
   const end = Math.max(...notes.map(x => x.at + x.duration));
   if (start < end && notes.some(n => n.at >= start)) {
     const bars = Math.max(1,Math.ceil((end - start)/16));
-    const tpl = { id:'', name:'Capture', pats:Array(s.tracks.length).fill(-1) };
+    const tpl = { id:'', name:'Capture', prog:E.sceneOf(s,s.sections.length-1)?.prog, pats:Array(s.tracks.length).fill(-1) };
     part({ scene:'', bars }, bars, tpl);
   }
   if (patterns.length === s.tracks[t].patterns.length) return false;

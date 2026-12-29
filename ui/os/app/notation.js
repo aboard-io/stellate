@@ -235,6 +235,34 @@ function tryRepeat(song, a) {
   return Score.syncRepeats(song,{writtenBars:old.count,repeats});
 }
 
+function tryEnding(song,a) {
+  const old=timeline(song), repeats=clone(old.repeats);
+  if (!(a.fromBar>=0 && a.toBar>=a.fromBar && a.toBar<old.count))
+    return {ok:false,why:'Choose bars in the song.'};
+  if (a.repeatIndex!=null && !repeats[a.repeatIndex])
+    return {ok:false,why:'Choose a repeat in the song.'};
+  if (!a.clear && a.passes!=null && (!Array.isArray(a.passes) || !a.passes.length ||
+      !a.passes.every(p=>Number.isInteger(p) && p>=1 && p<=64)))
+    return {ok:false,why:'Choose pass numbers from 1 to 64.'};
+  let rIdx = a.repeatIndex != null ? a.repeatIndex : repeats.findIndex((/** @type {any} */ r) => a.fromBar >= r.fromBar && a.fromBar <= r.toBar + 4);
+  if (rIdx < 0) {
+    if (a.clear) return {ok:true,ops:[]};
+    repeats.push({ fromBar: 0, toBar: a.toBar, times: Math.max(2, ...(a.passes || [1])) });
+    rIdx = repeats.length - 1;
+  }
+  const rep = repeats[rIdx];
+  const ends = Array.isArray(rep.endings) ? rep.endings.filter((/** @type {any} */ e) => !(e.fromBar === a.fromBar && e.toBar === a.toBar)) : [];
+  if (!a.clear) {
+    const passes = Array.isArray(a.passes) && a.passes.length ? a.passes : [ends.length + 1];
+    ends.push({ fromBar: a.fromBar, toBar: a.toBar, passes });
+    ends.sort((x, y) => x.fromBar - y.fromBar);
+    rep.toBar = Math.max(rep.toBar, a.toBar);
+    rep.times = Math.max(rep.times || 2, ...ends.flatMap((/** @type {any} */ e) => e.passes));
+  }
+  if (ends.length) rep.endings = ends; else delete rep.endings;
+  return Score.syncRepeats(song,{writtenBars:old.count,repeats});
+}
+
 function selected(d,refs) {
   const map=timeline(d.s), groups=[];
   for (const {t,p,i,bar,step} of refs) {
@@ -762,6 +790,11 @@ C.defs('notation', [
             change.n=key;
           }
           d.add(E.setNote(d.s, t, q.p, q.i, change));
+          if (old.sp && a.sp==null && (change.n!=null || fields.s!=null)) {
+            const now=d.s.tracks[t].patterns[q.p].notes[q.i], dest=q.step+(now.s-old.s)/f;
+            const delta=sounding(d.s,t,dest,now,hit)-sounding(beforeMove,t,q.step,old,hit);
+            if (delta%M.perOctave(d.s,tr)) d.add(E.setNote(d.s,t,q.p,q.i,{sp:undefined}));
+          }
         }
 
         const ntNow = d.s.tracks[t].patterns[p].notes[idx] || nt;
@@ -1081,40 +1114,13 @@ C.defs('notation', [
     icon: 'noteRepeat',
     tip: 'Assign or clear 1st/2nd+ volta endings on a repeat block',
     writes: WRITES_STRUCT,
-    when: (c, a) => {
-      const W = writtenBarCount(c.s);
-      if (a.fromBar < 0 || a.toBar < a.fromBar || a.toBar >= W) return false;
-      const repeats = timeline(c.s).repeats;
-      if (a.repeatIndex != null && (a.repeatIndex < 0 || a.repeatIndex >= repeats.length)) return false;
-      if (!a.clear && a.passes != null && (!Array.isArray(a.passes) || !a.passes.length || !a.passes.every((/** @type {any} */ p) => Number.isInteger(p) && p >= 1 && p <= 64))) return false;
-      return c.s.scenes.length < E.MAX_SCENES;
-    },
-    whyNot: () => 'Check ending bar range, repeatIndex, pass numbers (1..64), and scene limit (64)',
+    when: (c,a) => tryEnding(c.s,a).ok,
+    whyNot: (c,a) => tryEnding(c.s,a).why,
     gen: (c) => writtenBarCount(c.s) >= 2 ? { fromBar: 1, toBar: 1, passes: [1] } : { fromBar: 0, toBar: 0, passes: [1] },
-    run: (c, a) => {
-      const d = draft(c.s), W = writtenBarCount(d.s);
-      const repeats = clone(timeline(d.s).repeats);
-      if (a.repeatIndex != null && (a.repeatIndex < 0 || a.repeatIndex >= repeats.length)) return false;
-      let rIdx = a.repeatIndex != null ? a.repeatIndex : repeats.findIndex((/** @type {any} */ r) => a.fromBar >= r.fromBar && a.fromBar <= r.toBar + 4);
-      if (rIdx < 0) {
-        if (a.clear) return [];
-        repeats.push({ fromBar: Math.min(a.fromBar, 0), toBar: a.toBar, times: Math.max(2, ...(a.passes || [1])) });
-        rIdx = repeats.length - 1;
-      }
-      const rep = repeats[rIdx];
-      if (!rep) return false;
-      const ends = Array.isArray(rep.endings) ? rep.endings.filter((/** @type {any} */ e) => !(e.fromBar === a.fromBar && e.toBar === a.toBar)) : [];
-      if (!a.clear) {
-        const passes = Array.isArray(a.passes) && a.passes.length ? a.passes : [ends.length + 1];
-        ends.push({ fromBar: a.fromBar, toBar: a.toBar, passes });
-        ends.sort((x, y) => x.fromBar - y.fromBar);
-        rep.toBar = Math.max(rep.toBar, a.toBar);
-        rep.times = Math.max(rep.times || 2, ...ends.flatMap((/** @type {any} */ e) => e.passes));
-      }
-      if (ends.length) rep.endings = ends; else delete rep.endings;
-      const res = applySyncRepeats(d, W, repeats, d.s.score?.jumps || []);
+    run: (c,a) => {
+      const res=tryEnding(c.s,a);
       if (!res.ok) { Host.say(res.why); return false; }
-      return recordSelection(d.ops,emptySel(),d.s);
+      return recordSelection(res.ops,emptySel(),c.s);
     },
   },
 
