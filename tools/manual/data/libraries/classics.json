@@ -187,20 +187,7 @@
    "example": "use \"classics\"\ntrack.select track=2\ndrone_lab(rack(\"DRONE LAB\"), \"cab55\", {space: 0.4})",
    "returns": "(map) `r`, the rack, and `m`, the module",
    "see": [
-    "classics:fourth_hand",
-    "classics:eighty_five"
-   ]
-  },
-  "fourth_hand": {
-   "about": "Makes the whole Fourth Hand in a rack. It plays with the song, with no note held, and a key plucks a tongue.",
-   "params": {
-    "start": "(string) The mechanism that it starts with: `\"tune\"`, `\"beat\"` or `\"three\"`",
-    "at": "(map) What is added to the settings: `crank`, `wood` and `level`, each from -1 to 1. An empty map leaves them as they are"
-   },
-   "example": "use \"classics\"\ntrack.select track=2\nfourth_hand(rack(\"FOURTH HAND\"), \"beat\", {wood: 0.5})",
-   "returns": "(map) `r`, the rack, and `m`, the module",
-   "see": [
-    "classics:drone_lab",
+    "classics:machine_builder",
     "classics:eighty_five"
    ]
   },
@@ -217,6 +204,73 @@
     "s85:piece85",
     "classics:drone_lab"
    ]
+  },
+  "machine_builder": {
+   "about": "Makes the whole Machine Builder in a rack. It plays with the song, with no note held, and a key plucks a tongue.",
+   "params": {
+    "start": "(string) The mechanism that it starts with: `\"tune\"`, `\"beat\"` or `\"three\"`",
+    "at": "(map) What is added to the settings: `crank`, `wood` and `level`, each from -1 to 1. An empty map leaves them as they are"
+   },
+   "example": "use \"classics\"\ntrack.select track=2\nmachine_builder(rack(\"MACHINE BUILDER\"), \"beat\", {wood: 0.5})",
+   "returns": "(map) `r`, the rack, and `m`, the module",
+   "see": [
+    "classics:drone_lab",
+    "classics:eighty_five"
+   ]
+  },
+  "sided": {
+   "about": "Wires a stereo instrument for polyphony or unison.",
+   "params": {
+    "r": "Rack to receive the instrument",
+    "word": "Model identifier",
+    "title": "Panel title",
+    "at": "Initial knob settings",
+    "rides": "Controls to expose",
+    "hold": "Release allowance",
+    "voices": "Voice count"
+   },
+   "example": "use \"classics\"\ntrack.select track=2\nsided(rack(\"KEYS\"), \"chandelier\", \"KEYS\", {}, [], 8000, 6)"
+  },
+  "chandelier": {
+   "about": "Builds six voices with three oscillators each. Unison puts all eighteen on one key.",
+   "params": {
+    "r": "Rack to receive the instrument",
+    "at": "Initial knob settings"
+   },
+   "example": "use \"classics\"\ntrack.select track=2\nchandelier(rack(\"KEYS\"), {})"
+  },
+  "promenade": {
+   "about": "Adds six voices with up to three companions each.",
+   "params": {
+    "r": "Rack to receive the instrument",
+    "at": "Initial knob settings"
+   },
+   "example": "use \"classics\"\ntrack.select track=2\npromenade(rack(\"KEYS\"), {})"
+  },
+  "turnstile": {
+   "about": "Sends four oscillators through one shared filter.",
+   "params": {
+    "r": "Rack to receive the instrument",
+    "at": "Initial knob settings"
+   },
+   "example": "use \"classics\"\ntrack.select track=2\nturnstile(rack(\"KEYS\"), {})"
+  },
+  "vespers": {
+   "about": "Runs every key from one clock with ten shutters.",
+   "params": {
+    "r": "Rack to receive the instrument",
+    "at": "Initial knob settings"
+   },
+   "example": "use \"classics\"\ntrack.select track=2\nvespers(rack(\"KEYS\"), {})"
+  },
+  "sextant": {
+   "about": "Adds six operators per key, each able to bend another.",
+   "params": {
+    "r": "Rack to receive the instrument",
+    "sound": "Program name",
+    "at": "Initial knob settings"
+   },
+   "example": "use \"classics\"\ntrack.select track=2\nsextant(rack(\"KEYS\"), \"slate\", {})"
   }
  }
 }

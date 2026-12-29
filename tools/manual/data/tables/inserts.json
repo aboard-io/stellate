@@ -82,7 +82,7 @@
    }
   },
   "FUZZLAB": {
-   "about": "Colour the sound by driving one or more stages.",
+   "about": "Color the sound by driving one or more stages.",
    "params": {
     "drive": "Pushes more sound into the stages.",
     "tone": "Tilts the sound towards the high notes.",
@@ -150,8 +150,64 @@
     "pitch": "Moves the line by a musical interval.",
     "strength": "Pulls a note towards the chosen pitch.",
     "speed": "Sets how long the correction takes.",
-    "formant": "Changes the colour of the voice independently of its note."
+    "formant": "Changes the color of the voice independently of its note."
    }
+  },
+  "LOOPLAB": {
+   "about": "Records four independent loops at this insert. The song keeps the settings. The recordings last for this session.",
+   "params": {
+    "mode1": "Clear erases the take. Record arms an empty loop. Play and Overdub run the loop. Stop keeps it silent.",
+    "steps1": "Sets the recording length in sixteenth notes.",
+    "medium1": "Chooses the copying process. Clean leaves each pass intact.",
+    "wear1": "Sets how strongly each new copy changes.",
+    "feedback1": "Sets the percentage of the old sound to keep when overdubbing.",
+    "level1": "Sets playback volume as a percentage.",
+    "reverse1": "Reads the loop backward.",
+    "freeze1": "Pauses wear while playback continues.",
+    "restore1": "Recalls the first recording.",
+    "dip1": "Sets the depth of a periodic drop in level during copying.",
+    "period1": "Sets the time between dips in sixteenth notes.",
+    "undo1": "Returns to the copy saved before overdubbing.",
+    "mode2": "Clear erases the take. Record arms an empty loop. Play and Overdub run the loop. Stop keeps it silent.",
+    "steps2": "Sets the recording length in sixteenth notes.",
+    "medium2": "Chooses the copying process. Clean leaves each pass intact.",
+    "wear2": "Sets how strongly each new copy changes.",
+    "feedback2": "Sets the percentage of the old sound to keep when overdubbing.",
+    "level2": "Sets playback volume as a percentage.",
+    "reverse2": "Reads the loop backward.",
+    "freeze2": "Pauses wear while playback continues.",
+    "restore2": "Recalls the first recording.",
+    "dip2": "Sets the depth of a periodic drop in level during copying.",
+    "period2": "Sets the time between dips in sixteenth notes.",
+    "undo2": "Returns to the copy saved before overdubbing.",
+    "mode3": "Clear erases the take. Record arms an empty loop. Play and Overdub run the loop. Stop keeps it silent.",
+    "steps3": "Sets the recording length in sixteenth notes.",
+    "medium3": "Chooses the copying process. Clean leaves each pass intact.",
+    "wear3": "Sets how strongly each new copy changes.",
+    "feedback3": "Sets the percentage of the old sound to keep when overdubbing.",
+    "level3": "Sets playback volume as a percentage.",
+    "reverse3": "Reads the loop backward.",
+    "freeze3": "Pauses wear while playback continues.",
+    "restore3": "Recalls the first recording.",
+    "dip3": "Sets the depth of a periodic drop in level during copying.",
+    "period3": "Sets the time between dips in sixteenth notes.",
+    "undo3": "Returns to the copy saved before overdubbing.",
+    "mode4": "Clear erases the take. Record arms an empty loop. Play and Overdub run the loop. Stop keeps it silent.",
+    "steps4": "Sets the recording length in sixteenth notes.",
+    "medium4": "Chooses the copying process. Clean leaves each pass intact.",
+    "wear4": "Sets how strongly each new copy changes.",
+    "feedback4": "Sets the percentage of the old sound to keep when overdubbing.",
+    "level4": "Sets playback volume as a percentage.",
+    "reverse4": "Reads the loop backward.",
+    "freeze4": "Pauses wear while playback continues.",
+    "restore4": "Recalls the first recording.",
+    "dip4": "Sets the depth of a periodic drop in level during copying.",
+    "period4": "Sets the time between dips in sixteenth notes.",
+    "undo4": "Returns to the copy saved before overdubbing."
+   },
+   "see": [
+    "looplab"
+   ]
   }
  },
  "about": "An insert effect is an effect on one track, one drum pad, one group or the master. The whole sound passes through it before the fader and the sends. There can be as many in a chain as the engine has memory for, and each one works on what the one before it gives out.",

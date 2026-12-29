@@ -702,7 +702,7 @@
       "any": 0
     },
     "tests/browser/model-lab.mjs": {
-      "errors": 24,
+      "errors": 46,
       "any": 0
     },
     "tests/browser/model-pictures.mjs": {
@@ -1450,7 +1450,7 @@
       "any": 0
     },
     "tests/cells.test.mjs": {
-      "errors": 97,
+      "errors": 99,
       "any": 0
     },
     "tests/chart.test.mjs": {
@@ -1466,7 +1466,7 @@
       "any": 0
     },
     "tests/chord-lines.test.mjs": {
-      "errors": 37,
+      "errors": 45,
       "any": 1
     },
     "tests/chord-move.test.mjs": {
@@ -1921,6 +1921,10 @@
       "errors": 70,
       "any": 0
     },
+    "tests/credits.test.mjs": {
+      "errors": 5,
+      "any": 0
+    },
     "tests/cube-drag.test.mjs": {
       "errors": 14,
       "any": 0
@@ -1935,6 +1939,10 @@
     },
     "tests/cymbals.test.mjs": {
       "errors": 36,
+      "any": 0
+    },
+    "tests/daw-loops.test.mjs": {
+      "errors": 87,
       "any": 0
     },
     "tests/daw/audio-engine.test.mjs": {
@@ -2030,7 +2038,7 @@
       "any": 0
     },
     "tests/export-worker.test.mjs": {
-      "errors": 6,
+      "errors": 16,
       "any": 0
     },
     "tests/export.test.mjs": {
@@ -2294,7 +2302,11 @@
       "any": 0
     },
     "tests/handbook/reader.test.mjs": {
-      "errors": 13,
+      "errors": 17,
+      "any": 0
+    },
+    "tests/handbook/steps.test.mjs": {
+      "errors": 11,
       "any": 0
     },
     "tests/handwriting.test.mjs": {
@@ -2307,6 +2319,22 @@
     },
     "tests/headless.js": {
       "errors": 188,
+      "any": 0
+    },
+    "tests/heard-cuts.test.mjs": {
+      "errors": 32,
+      "any": 0
+    },
+    "tests/heard-files.test.mjs": {
+      "errors": 34,
+      "any": 0
+    },
+    "tests/heard-kit.mjs": {
+      "errors": 13,
+      "any": 0
+    },
+    "tests/heard-sweep.mjs": {
+      "errors": 28,
       "any": 0
     },
     "tests/host-lanes.test.mjs": {
@@ -2338,7 +2366,7 @@
       "any": 0
     },
     "tests/instrument-kit.test.mjs": {
-      "errors": 15,
+      "errors": 23,
       "any": 0
     },
     "tests/instruments.test.mjs": {
@@ -2657,12 +2685,16 @@
       "errors": 10,
       "any": 0
     },
+    "tests/model-lab-drawings.test.mjs": {
+      "errors": 126,
+      "any": 0
+    },
     "tests/model-lab-scores.test.mjs": {
       "errors": 6,
       "any": 0
     },
     "tests/model-lab.test.mjs": {
-      "errors": 15,
+      "errors": 17,
       "any": 0
     },
     "tests/model-panel-automation.test.mjs": {
@@ -2713,12 +2745,16 @@
       "errors": 31,
       "any": 1
     },
+    "tests/notation-heard.test.mjs": {
+      "errors": 62,
+      "any": 0
+    },
     "tests/notation-musicxml.test.mjs": {
       "errors": 90,
       "any": 0
     },
     "tests/notation-regressions.test.mjs": {
-      "errors": 113,
+      "errors": 124,
       "any": 0
     },
     "tests/note-files.test.mjs": {
@@ -3054,7 +3090,7 @@
       "any": 0
     },
     "tests/safe-walk.test.mjs": {
-      "errors": 125,
+      "errors": 128,
       "any": 0
     },
     "tests/sax-model.test.mjs": {
@@ -3251,6 +3287,10 @@
     },
     "tests/spl-v2.test.mjs": {
       "errors": 55,
+      "any": 0
+    },
+    "tests/spl-work.test.mjs": {
+      "errors": 11,
       "any": 0
     },
     "tests/spl.test.mjs": {
@@ -3957,7 +3997,7 @@
       "any": 0
     },
     "tests/wasm.test.mjs": {
-      "errors": 76,
+      "errors": 78,
       "any": 0
     },
     "tests/weather.test.mjs": {
@@ -3988,8 +4028,12 @@
       "errors": 20,
       "any": 0
     },
+    "tests/worklet-rt.test.mjs": {
+      "errors": 24,
+      "any": 0
+    },
     "tests/worklet-scope.mjs": {
-      "errors": 18,
+      "errors": 21,
       "any": 0
     },
     "tests/written-kinds.test.mjs": {
@@ -4252,6 +4296,10 @@
       "errors": 154,
       "any": 3
     },
+    "tools/credits.mjs": {
+      "errors": 59,
+      "any": 0
+    },
     "tools/cube_limits.mjs": {
       "errors": 51,
       "any": 0
@@ -4444,20 +4492,28 @@
       "errors": 28,
       "any": 0
     },
+    "tools/handbook/assets.mjs": {
+      "errors": 25,
+      "any": 0
+    },
     "tools/handbook/build.mjs": {
       "errors": 22,
       "any": 0
     },
     "tools/handbook/contents.mjs": {
-      "errors": 9,
+      "errors": 10,
       "any": 0
     },
     "tools/handbook/excerpts.mjs": {
       "errors": 9,
       "any": 0
     },
+    "tools/handbook/generate.mjs": {
+      "errors": 7,
+      "any": 0
+    },
     "tools/handbook/locale.mjs": {
-      "errors": 11,
+      "errors": 18,
       "any": 0
     },
     "tools/handbook/manual.mjs": {
@@ -4777,7 +4833,7 @@
       "any": 0
     },
     "tools/manual/facts.mjs": {
-      "errors": 91,
+      "errors": 92,
       "any": 0
     },
     "tools/manual/figures.mjs": {
@@ -4790,6 +4846,10 @@
     },
     "tools/manual/heard.mjs": {
       "errors": 18,
+      "any": 0
+    },
+    "tools/manual/labels.mjs": {
+      "errors": 27,
       "any": 0
     },
     "tools/manual/machine.mjs": {
@@ -4805,7 +4865,7 @@
       "any": 0
     },
     "tools/manual/ref.mjs": {
-      "errors": 154,
+      "errors": 158,
       "any": 1
     },
     "tools/manual/screens.mjs": {
@@ -5559,7 +5619,7 @@
       "any": 0
     },
     "ui/daw-devices.js": {
-      "errors": 120,
+      "errors": 125,
       "any": 0
     },
     "ui/daw-dock.js": {
@@ -5571,7 +5631,7 @@
       "any": 1
     },
     "ui/daw-files.js": {
-      "errors": 111,
+      "errors": 113,
       "any": 0
     },
     "ui/daw-freeform.js": {
@@ -5583,7 +5643,7 @@
       "any": 0
     },
     "ui/daw-hands.js": {
-      "errors": 155,
+      "errors": 156,
       "any": 5
     },
     "ui/daw-keys.js": {
@@ -5597,6 +5657,14 @@
     "ui/daw-live.js": {
       "errors": 2,
       "any": 4
+    },
+    "ui/daw-loop-edit.js": {
+      "errors": 14,
+      "any": 0
+    },
+    "ui/daw-loops.js": {
+      "errors": 50,
+      "any": 0
     },
     "ui/daw-lyrics.js": {
       "errors": 99,
@@ -5655,7 +5723,7 @@
       "any": 0
     },
     "ui/daw-notes.js": {
-      "errors": 384,
+      "errors": 382,
       "any": 2
     },
     "ui/daw-parts.js": {
@@ -5667,7 +5735,7 @@
       "any": 0
     },
     "ui/daw-playing.js": {
-      "errors": 184,
+      "errors": 134,
       "any": 0
     },
     "ui/daw-plugins.js": {
@@ -5679,7 +5747,7 @@
       "any": 1
     },
     "ui/daw-rows.js": {
-      "errors": 484,
+      "errors": 488,
       "any": 0
     },
     "ui/daw-settings.js": {
@@ -5699,7 +5767,7 @@
       "any": 1
     },
     "ui/daw-tracks.js": {
-      "errors": 423,
+      "errors": 422,
       "any": 1
     },
     "ui/daw-video.js": {
@@ -5719,7 +5787,7 @@
       "any": 0
     },
     "ui/daw.js": {
-      "errors": 908,
+      "errors": 911,
       "any": 0
     },
     "ui/doc-cells-plane.js": {
@@ -5783,12 +5851,12 @@
       "any": 0
     },
     "ui/export-core.js": {
-      "errors": 71,
+      "errors": 70,
       "any": 47
     },
     "ui/export-page.js": {
-      "errors": 154,
-      "any": 14
+      "errors": 164,
+      "any": 10
     },
     "ui/export-worker.js": {
       "errors": 1,
@@ -6076,7 +6144,7 @@
       "any": 3
     },
     "ui/kit/model-lab.js": {
-      "errors": 156,
+      "errors": 261,
       "any": 0
     },
     "ui/kit/model-pictures.js": {
@@ -6573,7 +6641,7 @@
       "any": 18
     },
     "ui/os/app/arrange.js": {
-      "errors": 114,
+      "errors": 122,
       "any": 15
     },
     "ui/os/app/art.js": {
@@ -6601,11 +6669,11 @@
       "any": 1
     },
     "ui/os/app/capture.js": {
-      "errors": 138,
+      "errors": 141,
       "any": 1
     },
     "ui/os/app/chalk.js": {
-      "errors": 138,
+      "errors": 135,
       "any": 1
     },
     "ui/os/app/chance-room.js": {
@@ -6838,15 +6906,19 @@
     },
     "ui/os/app/midi-knobs.js": {
       "errors": 24,
-      "any": 3
+      "any": 4
     },
     "ui/os/app/mix.js": {
       "errors": 156,
       "any": 45
     },
+    "ui/os/app/mod-view.js": {
+      "errors": 4,
+      "any": 0
+    },
     "ui/os/app/mod.js": {
-      "errors": 121,
-      "any": 16
+      "errors": 120,
+      "any": 17
     },
     "ui/os/app/model-from.js": {
       "errors": 20,
@@ -6869,8 +6941,8 @@
       "any": 1
     },
     "ui/os/app/notation.js": {
-      "errors": 74,
-      "any": 73
+      "errors": 103,
+      "any": 69
     },
     "ui/os/app/note-files.js": {
       "errors": 3,
@@ -6889,8 +6961,8 @@
       "any": 1
     },
     "ui/os/app/one-line.js": {
-      "errors": 33,
-      "any": 41
+      "errors": 46,
+      "any": 35
     },
     "ui/os/app/optics.js": {
       "errors": 3,
@@ -7457,8 +7529,8 @@
       "any": 86
     },
     "ui/os/core/spl.js": {
-      "errors": 82,
-      "any": 352
+      "errors": 81,
+      "any": 369
     },
     "ui/os/core/state.js": {
       "errors": 0,
@@ -7492,16 +7564,20 @@
       "errors": 22,
       "any": 66
     },
+    "ui/os/doc/cell-layout.js": {
+      "errors": 17,
+      "any": 0
+    },
     "ui/os/doc/cell-music.js": {
-      "errors": 57,
+      "errors": 54,
       "any": 64
     },
     "ui/os/doc/cells.js": {
-      "errors": 131,
-      "any": 59
+      "errors": 146,
+      "any": 51
     },
     "ui/os/doc/chalk.js": {
-      "errors": 578,
+      "errors": 582,
       "any": 2
     },
     "ui/os/doc/chord-move.js": {
@@ -7529,15 +7605,15 @@
       "any": 12
     },
     "ui/os/doc/heard.js": {
-      "errors": 41,
-      "any": 1
+      "errors": 38,
+      "any": 0
     },
     "ui/os/doc/limits.js": {
       "errors": 0,
       "any": 10
     },
     "ui/os/doc/lock.js": {
-      "errors": 137,
+      "errors": 278,
       "any": 0
     },
     "ui/os/doc/midi-file.js": {
@@ -7545,16 +7621,16 @@
       "any": 40
     },
     "ui/os/doc/musicxml.js": {
-      "errors": 107,
-      "any": 180
+      "errors": 108,
+      "any": 178
     },
     "ui/os/doc/names.js": {
       "errors": 17,
       "any": 3
     },
     "ui/os/doc/note-score.js": {
-      "errors": 170,
-      "any": 115
+      "errors": 268,
+      "any": 105
     },
     "ui/os/doc/ops.js": {
       "errors": 8,
@@ -7592,6 +7668,10 @@
       "errors": 57,
       "any": 19
     },
+    "ui/os/doc/section-cut.js": {
+      "errors": 62,
+      "any": 0
+    },
     "ui/os/doc/sends-to-buses.js": {
       "errors": 14,
       "any": 37
@@ -7613,8 +7693,8 @@
       "any": 30
     },
     "ui/os/doc/sub-types.js": {
-      "errors": 0,
-      "any": 14
+      "errors": 6,
+      "any": 11
     },
     "ui/os/doc/sung.js": {
       "errors": 122,
@@ -7732,9 +7812,13 @@
       "errors": 36,
       "any": 2
     },
+    "ui/os/music/chord-names.js": {
+      "errors": 6,
+      "any": 6
+    },
     "ui/os/music/chord-why.js": {
-      "errors": 74,
-      "any": 51
+      "errors": 66,
+      "any": 43
     },
     "ui/os/music/counterpoint.js": {
       "errors": 166,
@@ -7957,7 +8041,7 @@
       "any": 0
     },
     "ui/room-score.js": {
-      "errors": 513,
+      "errors": 505,
       "any": 0
     },
     "ui/room-scores.js": {
@@ -8137,7 +8221,7 @@
       "any": 0
     },
     "ui/stellate-85.js": {
-      "errors": 582,
+      "errors": 583,
       "any": 0
     },
     "ui/stellate.js": {
@@ -8209,7 +8293,7 @@
       "any": 0
     },
     "ui/surface-map.js": {
-      "errors": 338,
+      "errors": 340,
       "any": 4
     },
     "ui/surface-near.js": {
@@ -9130,7 +9214,7 @@
     },
     "ui/types/kernel.d.ts": {
       "errors": 0,
-      "any": 88
+      "any": 90
     },
     "ui/types/model.d.ts": {
       "errors": 0,
@@ -9201,8 +9285,8 @@
       "any": 1
     },
     "ui/worklet.js": {
-      "errors": 26,
-      "any": 21
+      "errors": 40,
+      "any": 20
     },
     "ui/workshop.js": {
       "errors": 34,

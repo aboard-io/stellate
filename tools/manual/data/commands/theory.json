@@ -17,7 +17,7 @@
     "notes": "Hits of your own for the rhythm, in place of those on the shelf.",
     "swing": "The swing of the song, as a percentage. 50 is straight."
    },
-   "changes": "the metre and a drum track for a rhythm, the scale and the tuning for the others",
+   "changes": "the meter and a drum track for a rhythm, the scale and the tuning for the others",
    "example": "song.init\ntheory.use id=\"rhythm/north-india/tintal\"\nsay song.meter.cycleName",
    "see": [
     "theory.clear",

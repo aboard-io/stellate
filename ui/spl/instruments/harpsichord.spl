@@ -1,5 +1,5 @@
 # @title Harpsichord
-# @about The jack lifts a quill past the string. Stiffen the quill and listen near the bridge.
+# @about Stiffen the quill and move the pluck from the bridge toward the middle of the string.
 
 let instrument_spec = {
   family: "model",
@@ -22,7 +22,7 @@ let instrument_spec = {
      high: "fitted-lab-panel-quill-high"},
     {key: "pluck", min: 0, max: 127, def: 64, icon: "x", hue: "tone",
      label: "fitted-lab-panel-pluck", low: "fitted-lab-panel-pluck-low",
-     high: "fitted-lab-panel-pluck-high"},
+     high: "fitted-lab-panel-middle"},
     {key: "stiffness", min: 0, max: 127, def: 64, icon: "grit", hue: "pitch",
      label: "fitted-lab-panel-stiffness", low: "fitted-lab-panel-stiffness-low",
      high: "fitted-lab-panel-stiffness-high"},

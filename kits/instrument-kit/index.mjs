@@ -199,6 +199,9 @@ async function evaluate(source, spl) {
   if (!spl || typeof spl !== 'object' || typeof spl.session !== 'function') {
     throw badType('INVALID_TYPE', 'spl', 'Expected an InstrumentInterpreter with .session().');
   }
+  // The console can hand tests to a separate app host. Declarations stay local.
+  const test = spl.parse?.(source).tests?.[0];
+  if (test) throw badSyntax('SYNTAX_ERROR', 'source', 'SPL line ' + String(test.line) + ': Instrument declarations cannot run tests.');
   const session = spl.session({
     song: () => ({}),
     has: () => false,

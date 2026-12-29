@@ -1,0 +1,41 @@
+{
+  "generator": "tools/handbook/generate.mjs",
+  "outputs": {
+    "tools/model-lab-art.mjs": [
+      "ui/art/instruments/*.svg"
+    ],
+    "tools/spl_catalog.mjs": [
+      "ui/library-index.json"
+    ],
+    "tools/spl_schema.mjs": [
+      "kits/spl-kit/spec.json",
+      "docs/llm/SPL-LLM-GUIDE.md"
+    ],
+    "tools/spl_commands.mjs": [
+      "ui/spl/commands.json"
+    ],
+    "tools/handbook/assets.mjs": [
+      "kits/effect-kit/faces.json",
+      "docs/INSTRUMENT-COVERAGE.md",
+      "docs/SCORE-CREDITS.md"
+    ],
+    "tools/manual/format.mjs": [
+      "ui/docs/song-format.md"
+    ],
+    "tools/manual/ref.mjs": [
+      "ui/docs/ref/*.md",
+      "tools/manual/data/results.json"
+    ],
+    "tools/docs_index.mjs": [
+      "ui/docs/ref/index-*.md",
+      "ui/docs/index.json",
+      "ui/docs/search.json",
+      "ui/docs/libraries.json"
+    ],
+    "tools/handbook/build.mjs": [
+      "build/handbook/"
+    ]
+  },
+  "inputHash": "ee8ddb883c3e2eac2620f0682cea263c5c9d19fe9628d3028874c8eb7d9dae5a",
+  "outputHash": "2869a2ee2d65baea9278f53386b95096367a1c4b64b0cd3fdbe4400760cc0481"
+}

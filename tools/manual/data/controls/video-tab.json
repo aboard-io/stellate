@@ -147,10 +147,10 @@
   },
   {
    "part": "Order",
-   "name": "Colour",
-   "range": "8 colours, or your own",
-   "about": "Sets the colour behind everything.",
-   "on": "/^(Colour #.*|Another colour)$/"
+   "name": "Color",
+   "range": "8 colors, or your own",
+   "about": "Sets the color behind everything.",
+   "on": "/^(Color #.*|Another color)$/"
   },
   {
    "part": "Order",

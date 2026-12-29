@@ -834,6 +834,7 @@ interface ChordReason { id: string; kind: string; head: string; says: string; a:
 interface TurnReason { id: string; head: string; says: string; brief: string; a: Record<string, unknown>; /** what the bass travels into the chord and out of it */ u: number | null; v: number | null; low: number }
 interface ChordTurn { inv: number; on: boolean; turn: string; name: string; chord: Chord; why: TurnReason; low: number; cost: number; best: boolean }
 interface ChordOffer { chord: Chord; name: string; why: ChordReason; score: number; /** how often it comes here in the genres, 0 to 1 */ likely: number; turn: ChordTurn | null }
+// chord-names.js supplies name and members before the editor needs chord-why.js.
 interface S88ChordWhyApi {
   /** the chords as H.voiced lays them, in half steps whatever the tuning's keys */ voiced(list: ChordLike[], key: KeyScale): number[][];
   at(list: ChordLike[], key: KeyScale, i: number, o?: { turns?: boolean }): ChordReason | null;
@@ -1313,6 +1314,19 @@ type SplCommandCheck = (id: string, keys: string[]) => string | undefined;
 interface SplScope { bindings:Map<string,{fn:string;literals:unknown[]}>; parameters: Record<string,string[]>; block: string; names: string[]; funcs: string[]; words: string[]; knobs: string[]; imports: string[]; local: boolean }
 type StudyGoal = {kind:'pitch';count:number} | {kind:'time'} | {kind:'pad';pad:number};
 interface StudyAction { source:string;cmd:string;args:CommandArgs }
+/** what the interpreter hands to spl-expect.js */
+interface SplJudgeTools {
+  work(line: number, cost: number): void;
+  checkDepth(depth: number): void;
+  said(x: unknown): string;
+  eq(a: unknown, b: unknown): boolean;
+  order(op: string, a: number | string, b: number | string): boolean;
+  lower(s: string): string;
+  names(x: unknown): string[];
+  number(x: unknown): number;
+  has(xs: unknown, x: unknown): boolean;
+  join(xs: unknown[], sep: string): string;
+}
 interface S88SplApi {
   /** a library's text, once a script that names it has been run */ source(name:string):string|null;
   callValue(R: any, line: number, f: any, args: any[]): any;
@@ -1344,7 +1358,7 @@ interface S88SplApi {
   paint(src: string): Uint8Array;
   run(src: string | SplProgram, host: SplHost, sess?: SplSession): Promise<SplResult>;
   /** a value of its own, all the way down */ copy<T>(x: T): T;
-  /** who judges an EXPECT */ judge(j: SplJudge): void;
+  /** who judges an EXPECT */ judge(j: SplJudge): SplJudgeTools;
   given(test: SplTest, known?: Record<string, any>): SplGiven | null;
   /** THE CONSOLE's: lines run one at a time, each keeping what the ones before it made */
   session(host: SplHost): { test(words: string): Promise<{ count: number, bad: number, out: string[] }>; run(src: string): Promise<SplResult>; names(): string[]; funcs(): string[]; sess(): SplSession };

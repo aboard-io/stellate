@@ -107,7 +107,7 @@ note.add notes=[{n: 60}] t=2
 ```
 
 ```result
-Line 1: note.add takes no t. It takes mono, notes, words
+Line 1: note.add takes no t. It takes mono, notes, words, heardAt
 ```
 
 The last message is common. The command works on the selected track, and has no argument to name one. Put `track.select track=2` before it.
@@ -188,7 +188,7 @@ def add_effect(t, name)
   insert.add track=t type=name
 end
 repeat 4
-  add_effect(2, "ENSEMBLE")
+  add_effect(2, "MODLAB")
 end
 say len(song.tracks[2].inserts)
 ```

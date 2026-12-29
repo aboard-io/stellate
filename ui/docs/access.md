@@ -68,7 +68,7 @@ To open the devices of a track by keyboard:
 
 1. Press Tab until the ring is on the name of the track, and press Return.
 2. Press F6 until the ring is on the tabs under the tracks.
-3. Press the right arrow until you reach **Devices**.
+3. Press the right arrow until you reach the instrument tab.
    The instrument and the effects of the track appear.
 
 ## Moving with the keys on the map

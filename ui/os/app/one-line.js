@@ -80,22 +80,40 @@ const sound = name => {
 /** the names most like one that is not there @param {string} q */
 const near = q => { const pairs = (/** @type {string} */ s) => new Set([...s].slice(1).map((c, i) => s[i] + c)), a = pairs(q); const all = Object.keys(SOUNDS), like = all.map(k => ({ k, n: [...pairs(k)].filter(x => a.has(x)).length + (k[0] === q[0] ? 0.5 : 0) })).sort((x, y) => y.n - x.n).filter(x => x.n > 0.5).slice(0, 3).map(x => x.k); return [...new Set(like.concat('drums', 'bass', 'acid', 'piano', 'violin', 'pad'))].slice(0, 6); };
 
-/** a chord sequence that a line made, as its harmony again: steps by its name, chords by what the song holds @param {any} pr @param {any} s */
-const harmonyOf = (pr, s) => {
-  if (/^-?\d+( -?\d+)*$/.test(pr.name)) return pr.name.split(' ').map((/** @type {string} */ x) => ({ by: +x, name: x }));
-  if (pr.name[0] !== '<' || !pr.chords.length) return null;
-  return pr.chords.map((/** @type {any} */ c) => { const pc = H.rootPc(c, s), nm = window.S88Phrase.name(pc, s.key, s.scale).replace(/-?\d/, ''); return OL.chordOn(pc, nm[0], c.deg || OL.CHORDS[s.scale] || M.scaleSteps(s.scale).length !== 7 ? null : M.chordTones(c.q), s.key, s.scale, nm); });
-};
-/** the open song, for a part written alone: its sections and its harmony @param {any} s */
-const open = s => {
+// A line can specify signed degrees in its name. Keep those octaves only
+// where the degree still agrees with the actual chord at the barline.
+function harmonyOf(pr,s,at,bars,bar) {
+  const steps=/^-?\d+( -?\d+)*$/.test(pr.name) ? pr.name.split(' ').map(Number) : null;
+  if (!pr.chords.length || !steps && pr.name?.[0]!=='<') return null;
+  const scale=M.scaleSteps(OL.CHORDS[s.scale]||s.scale);
+  return Array.from({length:bars},(_,i)=>{
+    const c=window.S88Lock.chordAt(s,(at+i)*bar).symbol;
+    const pc=H.rootPc(c,s), nm=window.S88Phrase.name(pc,s.key,s.scale).replace(/-?\d/,'');
+    if (steps) {
+      const d=scale.indexOf((pc-s.key+12)%12);
+      const by=steps[i%steps.length];
+      if ((by%scale.length+scale.length)%scale.length===d) return {by,name:String(by)};
+    }
+    const tones=steps || c.deg || OL.CHORDS[s.scale] || scale.length!==7 ? null : M.chordTones(c.q);
+    return OL.chordOn(pc,nm[0],tones,s.key,s.scale,nm);
+  });
+}
+/** the open song, for a part written alone: its sections and its harmony @param {any} song */
+const open = song => {
+  const {s,why}=window.S88SectionCut.divide(song);
+  if (why) throw fail(why,'');
   const m = s.meter || { num: 4, den: 4 }, bar = m.num * 16 / m.den, n = M.scaleSteps(s.scale).length; let at = 0;
-  const insts = s.sections.flatMap((/** @type {any} */ x, /** @type {number} */ k) => Array.from({ length: Math.max(1, x.repeat || 1) }, () => {
-    const i = s.scenes.findIndex((/** @type {any} */ q) => q.id === x.scene), sc = s.scenes[i] || {}, nm = String(sc.name || ''), bars = Math.max(1, Math.round(x.bars * 16 / bar)), pr = (s.progs || []).find((/** @type {any} */ p) => p.id === sc.prog);
-    const row = { name: nm, q: /^[A-H]$/i.test(nm) ? nm.toUpperCase().charCodeAt(0) - 65 : i, still: /^[a-h]$/.test(nm), tail: nm === 'END', bars, at, harmony: pr ? harmonyOf(pr, s) : null, k }; at += bars; return row; }));
-  return { key: s.key || 0, scale: s.scale, num: m.num, den: m.den, bar, insts, degrees: n };
+  const insts = s.sections.map((x,k) => {
+    const i = s.scenes.findIndex(q => q.id === x.scene), sc = s.scenes[i] || {}, nm = String(sc.name || '');
+    const bars = Math.max(1, Math.round(x.bars * 16 / bar)), pr = s.progs?.find(p => p.id === sc.prog) || s.progs?.[0];
+    const row = { name: nm, q: /^[A-H]$/i.test(nm) ? nm.toUpperCase().charCodeAt(0) - 65 : i, still: /^[a-h]$/.test(nm), tail: nm === 'END', bars, at, harmony: pr ? harmonyOf(pr,s,at,bars,bar) : null, k };
+    at += bars;
+    return row;
+  });
+  return { source:s, key: s.key || 0, scale: s.scale, num: m.num, den: m.den, bar, insts, degrees: n };
 };
 /** a line read against the library, and against the open song where it is parts alone @param {string} text */
-const read = text => OL.read(text, { scales: M.SCALE_NAMES, sound, song: open(M.song) });
+const read = text => OL.read(text, { scales: M.SCALE_NAMES, sound, get song() { return open(M.song); } });
 const ready = () => Promise.all(['patches', 'kits'].map(k => L.presetsReady(k)));
 
 const PARAM = /** @type {Record<string, { param: string, k?: number }>} */ ({ cut: { param: 'cutoff' }, res: { param: 'res' }, drive: { param: 'drive' }, vol: { param: 'level' }, pan: { param: 'pan' }, echo: { param: 'send' }, room: { param: 'send' } });
@@ -117,7 +135,7 @@ const chordsOf = (h, cx) => { const pcs = M.scaleSteps(OL.CHORDS[cx.scale] || cx
     const root = c.semi != null ? (cx.key + c.semi) % 12 : pc(d), third = (pc(d + 2) - root + 12) % 12, fifth = (pc(d + 4) - root + 12) % 12, minor = pcs.includes(3) && !pcs.includes(4), q = n !== 7 ? (minor ? 'MIN' : 'MAJ') : fifth === 6 ? 'DIM' : fifth === 8 ? 'AUG' : third === 3 ? 'MIN' : 'MAJ'; return n === 7 ? { deg: H.DEGREES[((d % 7) + 7) % 7], q, beats } : { root: H.ROOTS[root], q, beats }; }); };
 /** what was read, as a song: a new one, or the open one with these parts in it @param {any} r @param {string} name @returns {any} */
 const build = (r, name) => {
-  const cx = r.cx, whole = !!r.head, B = cx.bar, s = /** @type {any} */ (O.clone(whole ? A.INIT.song() : M.song)), blank = O.clone(A.INIT.song().tracks[1]);
+  const cx = r.cx, whole = !!r.head, B = cx.bar, s = /** @type {any} */ (O.clone(whole ? A.INIT.song() : cx.source)), blank = O.clone(A.INIT.song().tracks[1]);
   let rows = /** @type {{ base: any, bars: number, pats: number[] }[]} */ ([]);
   if (whole) {
     Object.assign(s, { name, bpm: r.head.bpm || 120, key: cx.key, scale: cx.scale, swing: r.head.swing || Math.max(50, ...r.tracks.map((/** @type {any} */ t) => t.sound.swing || 0)), tracks: [], automation: [], progs: [], curScene: 0 });
@@ -125,7 +143,12 @@ const build = (r, name) => {
     rows = r.sections.map((/** @type {any} */ x) => ({ base: { name: x.name, prog: x.harmony ? OL.harmonyText(x.harmony).replace(/^(.{23}).{2,}$/, '$1…') : '' }, bars: x.bars, pats: [] }));
     for (const h of new Set(rows.map(x => x.base.prog))) s.progs.push({ id: 'p' + (s.progs.length + 1), name: h || '0', chords: chordsOf(h ? r.head.harmony : [{ by: 0 }], cx) });
     rows.forEach(x => { x.base.prog = s.progs.find((/** @type {any} */ p) => p.name === (x.base.prog || '0')).id; });
-  } else rows = r.sections.map((/** @type {any} */ x) => { const sc = s.scenes.find((/** @type {any} */ q) => q.id === s.sections[x.k].scene); return { base: sc, bars: x.bars, pats: sc.pats.slice() }; });
+  } else {
+    rows = r.sections.map((/** @type {any} */ x, /** @type {number} */ k) => {
+      const sc = s.scenes.find((/** @type {any} */ q) => q.id === s.sections[k].scene);
+      return { base: sc, bars: x.bars, pats: sc.pats.slice() };
+    });
+  }
   for (const t of r.tracks) {
     const nm = title(t.name).slice(0, 24), old = whole ? -1 : s.tracks.findIndex((/** @type {any} */ x) => x.name.toLowerCase() === nm.toLowerCase()), i = old < 0 ? s.tracks.length : old, S = t.sound, sets = t.sets, get = (/** @type {string} */ k, /** @type {number} */ d) => sets[k] ? sets[k][0] : d;
     s.buses = s.buses || []; const sends = /** @type {number[]} */ ([]), into = /** @type {Record<string, number>} */ ({}); for (const k of /** @type {('echo' | 'room')[]} */ (['echo', 'room'])) if (sets[k] || S[k]) { into[k] = busFor(s, k); while (sends.length <= into[k]) sends.push(0); sends[into[k]] = get(k, S[k] || 0); }
@@ -154,7 +177,7 @@ const build = (r, name) => {
   rows.forEach((row, k) => {
     while (row.pats.length < s.tracks.length) row.pats.push(-1); const id = JSON.stringify([row.base.id || row.base.name, row.base.prog, row.pats]);
     if (!by.has(id)) { let own = row.base.id && !used.has(row.base.id) ? row.base.id : ''; for (let n = 1; !own; ++n) if (!used.has('s' + n) && !old.some((/** @type {any} */ x) => x.id === 's' + n)) own = 's' + n; used.add(own); by.set(id, own); scenes.push(Object.assign({}, row.base, { id: own, color: row.base.color || M.COLORS[scenes.length % 8], pats: row.pats })); }
-    sections.push(Object.assign({}, whole ? {} : s.sections[r.sections[k].k], { scene: by.get(id), bars: row.bars * B / 16 })); delete sections[k].repeat;
+    sections.push(Object.assign({}, whole ? {} : s.sections[k], { scene: by.get(id), bars: row.bars * B / 16 })); delete sections[k].repeat;
   });
   for (const x of old) if (!used.has(x.id)) { const p = x.pats.slice(); while (p.length < s.tracks.length) p.push(-1); scenes.push(Object.assign({}, x, { pats: p })); }
   if (scenes.length > 64) throw fail('That is more than 64 different sections: a delayed voice makes each one new. A shorter form.', '');

@@ -145,7 +145,7 @@ let how = choice("how", "Between steps", shapes, 1)
 let few = steps("few", "Which steps say something", [1, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0, 0, 0, 0, 1])
 ```
 
-A step with the value -1 is empty. With **STEP**, the setting returns to its own value there. The other shapes move from the last value to the next one.
+A step with the value -1 is empty. With **Step**, the setting returns to its own value there. The other shapes move from the last value to the next one.
 
 ```spl
 track.select track=1

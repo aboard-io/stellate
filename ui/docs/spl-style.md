@@ -6,7 +6,7 @@ How a script is laid out is not a choice: the formatter does it. This chapter is
 
 ## Layout
 
-`npm run spl -- fmt FILE.spl --write` lays a script out in the one way that every script of the program is laid out. Two spaces go before a line in a block, one on each side of an operator and after a comma, none around the `=` of a command's argument, and a long list is broken inside its brackets.
+Run `npm run spl -- fmt FILE.spl --write` to format a script. Indent blocks by two spaces. Leave spaces around operators and after commas. Keep a command argument tight against its `=` sign.
 
 `npm run spl -- lint FILE.spl` says what is wrong or left over without running it: a name that is never used, a command that does not exist, a line that is never reached. [Tools](spl-tools.md#the-formatter-and-the-linter) describes both.
 

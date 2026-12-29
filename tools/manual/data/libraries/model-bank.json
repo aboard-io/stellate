@@ -1,0 +1,12 @@
+{
+ "about": "Look up a factory instrument by its SPL identifier.",
+ "functions": {
+  "model_voice": {
+   "about": "Returns the instrument patch for a model.",
+   "params": {
+    "id": "Declaration ID"
+   },
+   "example": "use \"model-bank\"\nsay model_voice(\"concert-grand\")"
+  }
+ }
+}

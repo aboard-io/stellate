@@ -7,7 +7,7 @@
  ],
  "tableTitle": "Functions the library uses itself",
  "tableIntro": "These read the items of a path and prepare it for the commands `path.set` and `paths.save`.",
- "tableExample": "use \"cube-paths\"\nsay cube_time(\"3 beats\", \"my path\")\nsay cube_item([0, 0, 0])",
+ "tableExample": "use \"cube-paths\"\nsay cube_place({x:2,y:2,z:2},[0,0,0],\"start\")",
  "functions": {
   "path": {
    "about": "Checks a path and returns a copy of it.",
@@ -264,6 +264,14 @@
   "cube_list": {
    "row": true,
    "about": "Returns a path that the song keeps, `w`, as a list of places and times"
+  },
+  "cube_is": {
+   "row": true,
+   "about": "Stops the script with an error if `c` is not a cube"
+  },
+  "cube_place": {
+   "row": true,
+   "about": "Returns a place as three numbers, with a name looked up and each axis kept inside the cube"
   }
  }
 }

@@ -15,7 +15,7 @@
   {
    "name": "The instrument",
    "range": "Play",
-   "about": "Plays the sound. A modelled instrument shows where it is struck, plucked or blown.",
+   "about": "Plays the sound. A modeled instrument shows where it is struck, plucked or blown.",
    "sometimes": true
   }
  ]

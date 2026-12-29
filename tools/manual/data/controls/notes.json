@@ -79,13 +79,13 @@
   },
   {
    "part": "Time",
-   "name": "Quantise",
+   "name": "Quantize",
    "range": "Button",
    "about": "Moves each note to the nearest step."
   },
   {
    "part": "Time",
-   "name": "Humanise",
+   "name": "Humanize",
    "range": "Button",
    "about": "Moves each note a little, in time and in loudness."
   },
@@ -169,7 +169,7 @@
   },
   {
    "part": "Velocity",
-   "name": "Equalise",
+   "name": "Equalize",
    "range": "Button",
    "about": "Gives every note the same loudness."
   },
@@ -202,7 +202,7 @@
    "part": "View",
    "name": "Show score",
    "range": "Button",
-   "about": "Opens the Score room with these notes."
+   "about": "Opens Notation with these notes."
   }
  ]
 }

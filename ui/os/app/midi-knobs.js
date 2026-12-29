@@ -38,7 +38,9 @@ A.knobAt = at => {
     const inst = s.tracks[t]?.patch?.instrument, def = inst && M.INSTRUMENTS[inst.id];
     if (!def || !Object.hasOwn(def.limits, key)) return null;
     const [lo, hi] = def.limits[key];
-    return { name: T.word(key), value: clamp((inst.controls[key] - lo) / (hi - lo || 1)),
+    const ui = /** @type {any} */ (window);
+    const control = ui.S88InstrumentSpecs?.[inst.id]?.controls.find((/** @type {{key:string}} */ c) => c.key === key);
+    return { name: control ? ui.S88L10n.t(control.label) : T.word(key), value: clamp((inst.controls[key] - lo) / (hi - lo || 1)),
       ops: (/** @type {number} */ u) => [O.set(parts(at), Math.round(lo + clamp(u) * (hi - lo)))] };
   }
   if (own.startsWith('env:')) {

@@ -6850,6 +6850,8 @@
       "note",
       "notes",
       "bar",
+      "heard",
+      "unit",
       "pitch",
       "up",
       "step",
@@ -6872,6 +6874,7 @@
       "staff"
     ],
     "notation.note.put": [
+      "heard",
       "track",
       "bar",
       "step",
@@ -6904,6 +6907,7 @@
     ],
     "notation.vary": [
       "kind",
+      "heard",
       "track",
       "tracks",
       "fromBar",
@@ -9081,6 +9085,10 @@
     "section.select": [
       "section",
       "show"
+    ],
+    "section.split": [
+      "section",
+      "at"
     ],
     "section.transition": [
       "section",

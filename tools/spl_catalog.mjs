@@ -543,15 +543,19 @@ const pieceNames = files.room.map(id => {
 const roomWords = join(ui,'locales/en/room-pieces.ftl');
 if (process.argv.includes('--check')) {
   if (read(roomWords)!==pieceNames) throw Error('Run node tools/spl_catalog.mjs for the Room names');
-} else if (!process.env.S88_SPL_CATALOG) writeFileSync(roomWords,pieceNames);
+} else if (!process.env.S88_SPL_CATALOG && !process.argv.includes('--docs')) writeFileSync(roomWords,pieceNames);
 const libraryText=JSON.stringify(Object.assign(shelf,{tables,studios:shelf.studios.filter(x=>!/^spl\/studios\/theory-/.test(x.path)).concat(inFolders),racks:JSON.parse(racksText).racks.map(({id,title,about})=>({id,path:'spl/racks/'+id+'.spl',name:title.toUpperCase(),kind:'rack',about})).concat(machines),tutorials}));
 if (process.argv.includes('--check')) {
-  if (libraryText!==library.trimEnd()) { console.error('The racks or tutorials in the module list are stale. Run npm run spl:index and include ui/library-index.json.'); process.exit(1); }
+  if (libraryText!==library.trimEnd()) { console.error('ui/library-index.json is stale. Run node tools/spl_catalog.mjs --docs to refresh the Library shelf.'); process.exit(1); }
   if (racksText!==read(racksFile)) { console.error('The rack page\'s list is stale. Run npm run spl:index and include ui/spl/racks.json.'); process.exit(1); }
   if (paletteText!==read(paletteFile)) { console.error('Palette ROM is stale. Run npm run spl:index.'); process.exit(1); }
   if (romText!==read(romFile)) { console.error('Wipe ROM is stale. Run npm run spl:index.'); process.exit(1); }
   if (pixelText!==read(pixelFile)) { console.error('Pixel factory is stale. Run npm run spl:index.'); process.exit(1); }
   if (text !== read(out)) { console.error('SPL catalog is stale. Run npm run spl:index and include ui/os/app/spl-catalog.js.'); process.exit(1); }
 } else if (process.env.S88_SPL_CATALOG) { mkdirSync(dirname(out),{recursive:true}); writeFileSync(out,text); writeFileSync(join(dirname(out),'micro-pictures.js'),pixelText); writeFileSync(racksFile,racksText); } // (a translated copy: the screen's two, beside each other; the native ROMs keep the machine's own)
+else if (process.argv.includes('--docs')) {
+  // Update the Library shelf without rewriting the native ROMs or page scripts.
+  if (libraryText !== library.trimEnd()) writeFileSync(libraryFile, libraryText);
+}
 else { writeFileSync(paletteFile,paletteText); writeFileSync(out,text); writeFileSync(romFile,romText); writeFileSync(pixelFile,pixelText); writeFileSync(racksFile,racksText); if (libraryText!==library.trimEnd()) writeFileSync(libraryFile,libraryText); }
 console.log(programs.length + ' SPL files parsed, ' + panels.length + ' panels, ' + studies.length + ' lessons, ' + tutorials.length + ' tutorials.');

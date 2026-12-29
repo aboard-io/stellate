@@ -11,7 +11,7 @@ The same engine (`ui/lib/atlas/`) shows any hierarchical or timed space through 
 | Structured trees | Encyclopedias, documents, tables, or any custom tree | `tools/atlas/spaces/` |
 | Time | Events along a zoomable timeline from centuries to days | `ui/atlas-time.html` |
 
-The math, with no web page in it, is in [ZUI-MATH.md](ZUI-MATH.md), and how much of it is seen, and in which state, in [ZUI-DENSITY.md](ZUI-DENSITY.md). How it looks and behaves for a person is in [ZUI-DESIGN.md](ZUI-DESIGN.md).
+The math, with no web page in it, is in [ZUI-MATH.md](ZUI-MATH.md). How it looks and behaves for a person is in [ZUI-DESIGN.md](ZUI-DESIGN.md).
 
 ## 1. Chunks, not everything
 

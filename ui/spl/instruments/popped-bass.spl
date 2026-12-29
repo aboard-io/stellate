@@ -1,5 +1,5 @@
 # @title Popped bass
-# @about Hook a string and let it snap back. Move your finger toward the bridge and compare the click.
+# @about Snap the string back harder. Move your finger toward the bridge and compare the click.
 
 let instrument_spec = {
   family: "model",
@@ -18,7 +18,7 @@ let instrument_spec = {
   ],
   controls: [
     {key: "pick", min: 0, max: 127, def: 64, icon: "touch", hue: "grit",
-     label: "fitted-lab-panel-pick", low: "fitted-lab-panel-pick-low",
+     label: "fitted-lab-panel-finger", low: "fitted-lab-panel-pick-low",
      high: "fitted-lab-panel-pick-high"},
     {key: "pluck", min: 0, max: 127, def: 64, icon: "x", hue: "tone",
      label: "fitted-lab-panel-pluck", low: "fitted-lab-panel-pluck-low",

@@ -148,7 +148,7 @@ Table: The settings beside the keys
 
 | Control | Key | Function |
 | --- | --- | --- |
-| The arrows beside **C4** | Z, X | Move the letters down or up by an octave. |
+| The arrows beside `C4` | Z, X | Move the letters down or up by an octave. |
 | **Velocity** | C, V | Sets how loud the letters play. |
 | **Click** | | Plays the beat. |
 | **Quantize** | | Sets how far each note moves to the grid. At 0 the notes stay as you played them. |

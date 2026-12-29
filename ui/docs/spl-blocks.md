@@ -104,7 +104,7 @@ say song.micro[0].name
 LIFT
 ```
 
-This is how [`use "fx-NAME"`](spl-modules.md#effects-as-functions) brings an effect into a script. The words `effect` and `mangle` begin a block only when a name or a string follows on the line, so `let mangle = 1` is a variable.
+The words `effect` and `mangle` begin a block only when a name or a string follows on the line, so `let mangle = 1` is a variable.
 
 ## Comments that belong to a block
 

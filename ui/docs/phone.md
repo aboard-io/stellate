@@ -12,9 +12,9 @@ For what a browser needs, see [Setting up](setting-up.md). For sound with no net
 
 ## The window on a phone
 
-![STELLATE on a phone: 1 the menu of the song, 2 plays the song, 3 the position, 4 the song or the map, 5 the five tabs, 6 the lanes, 7 the parts of the song, 8 a track](img/phone-window.png)
+![STELLATE on a phone: 1 the menu of the song, 2 plays the song, 3 the position, 4 the song or the map, 5 the tabs, 6 the lanes, 7 the parts of the song, 8 a track](img/phone-window.png)
 
-The bar takes one line and stays at the top. Under it are five tabs: **Tracks**, **Clip**, **Devices**, **Mixer** and **Browser**. Each fills the screen. A studio or a room opens over them, with a cross at its top right.
+The bar takes one line and stays at the top. Under it are seven tabs. They are **Tracks**, **Clip**, **Sound**, **Mods**, **FX**, **Mix** and **Browser**. Each fills the screen. A studio or a room opens over them, with a cross at its top right.
 
 ![The devices of a track on a phone: 1 the tab, 2 the instrument, 3 adds an effect](img/phone-editor.png)
 
@@ -23,8 +23,8 @@ Table: What is different on a phone
 | On a computer | On a phone |
 | --- | --- |
 | The browser stands at the left. | The tab **Browser** has the whole screen. |
-| **Clip**, **Devices** and **Mixer** open under the tracks. | Each is a tab of its own, and its boxes go down the page. |
-| The head of a track has its level, its pan and a dot for recording. | The head has the name, **M** and **S**. The levels are in **Mixer**. |
+| The dock under the tracks includes **Clip**, an instrument tab, **Mods**, **FX** and **Mix**. | Each is a tab of its own, and its boxes go down the page. |
+| The head of a track has its level, its pan and a dot for recording. | The head has the name, **M** and **S**. The levels are in **Mix**. |
 | The display shows the tempo, the time signature and the key. | They are in the menu at the left of the bar, with **Undo** and the metronome. |
 
 ## Moving about with a finger
@@ -41,24 +41,22 @@ Table: Touch, and what it does
 
 To work on a track:
 
-1. Tap the name of the track.
-2. Tap **Devices** at the top.
-   The instrument and the effects of the track fill the screen.
-3. Drag up to see more of it.
-4. Tap **Tracks**.
+1. Tap the track name to open **Sound**. Hold the name instead to open the track menu.
+2. Swipe up to see more of the instrument. Tap **FX** for effects.
+3. Tap **Tracks**.
    The song is back.
 
 To write notes:
 
 1. Tap a clip twice.
    Its notes fill the screen.
-2. Tap the pencil.
-3. Tap the place of a note.
+2. Tap **Pencil**.
+3. Tap to add a note. For a long note, hold still for a moment before dragging right.
 
 To go to the chords or to **Video**:
 
 1. Tap the button at the top left of the bar.
-2. Tap the name.
+2. Tap **Chords** or **Video**.
    It fills the screen.
 3. Tap the cross to go back.
 
@@ -81,7 +79,7 @@ To install it on an iPhone or an iPad:
 
 1. Open [3.stellate.app](https://3.stellate.app/) in Safari.
 2. Tap the Share button.
-3. Choose "Add to Home Screen".
+3. In Safari, choose “Add to Home Screen”.
 4. Tap the button that adds the icon.
    The icon appears on the Home Screen.
 5. Open STELLATE from the icon while the phone is on the network.
@@ -102,8 +100,8 @@ To bring a song from a computer to a phone:
 
 1. On the computer, choose **Save as disk** in the menu of the song.
 2. Send the picture to the phone, for example by a cloud folder.
-3. On the phone, tap the name of the song.
-4. Choose **Open a file…**.
+3. On the phone, tap the song menu button at the left.
+4. Choose **Open file…**.
    The browser asks for a file.
 5. Choose the picture.
    The song opens in place of the one that was open.

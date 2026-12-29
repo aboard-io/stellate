@@ -1,0 +1,15 @@
+{
+ "about": "Build modulation sources and routes for a Lab.",
+ "functions": {
+  "movement": {
+   "about": "Builds the controls for waves and envelope followers.",
+   "params": {},
+   "example": "use \"movement\"\nsay movement()"
+  },
+  "routes": {
+   "about": "Defines the modulation matrix controls.",
+   "params": {},
+   "example": "use \"movement\"\nsay routes()"
+  }
+ }
+}

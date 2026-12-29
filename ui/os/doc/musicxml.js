@@ -753,16 +753,26 @@ function toGrid(/** @type {any[]} */ notes, /** @type {number[]} */ starts, /** 
   for (const x of notes) { const a = x.t * DIV, b = Math.min(end, (x.t + x.d) * DIV); on[beatOf(a)].push(a); off[beatOf(b)].push(b); }
   const err = (/** @type {number[]} */ l, /** @type {number} */ s, /** @type {number} */ g) => l.reduce((m, q) => Math.max(m, Math.abs((q - s) / g - Math.round((q - s) / g)) * g), 0);
   const grid = beats.slice(0, -1).map((s, i) => { const whole = beats[i + 1] - s === DIV, list = whole ? [6, 8, 4, 3, 2] : [6, 3]; if (!on[i].length && !off[i].length) return 6; for (const l of [on[i].concat(off[i]), on[i]]) if (l.length) { const g = list.find(q => err(l, s, q) < 0.3); if (g) return g; } if (!on[i].length) return 3;
+    // The short final beat cannot take triplets. Use thirty-seconds
+    // when a strum doesn't fit sixteenths, avoiding a second coarse snap.
+    if (!whole) return 3;
     let best = 6, cost = Infinity; for (const g of list) { const c = on[i].reduce((a, q) => a + Math.abs((q - s) / g - Math.round((q - s) / g)) * g, 0) / on[i].length + ({ 6: 0, 8: 0.5, 4: 0.7, 3: 0.6, 2: 1.2 })[/** @type {6} */ (g)]; if (c < cost) { best = g; cost = c; } } return best; });
   const snap = (/** @type {number} */ q) => { const i = beatOf(q), s = beats[i], g = grid[i]; return Math.min(beats[i + 1], s + Math.round((q - s) / g) * g); };
-  const out = /** @type {any[]} */ (notes.map(x => { let a = snap(x.t * DIV); if (a >= end) a = end - 3; const i = beatOf(a), least = grid[i]; let b = snap(Math.min(end, (x.t + x.d) * DIV)); if (b < a + least) b = Math.min(beats[i + 1], a + least); if (Math.abs(a - x.t * DIV) > 0.3) ++told.moved; return { a, b, n: x.n, v: x.v, w: x.w, how: x.how || 0, ...(x.vc != null || x.voice != null ? { vc: clamp(x.vc || x.voice || 1, 1, 4) } : {}), ...(x.fi ? { fi: x.fi } : {}), ...(x.dy ? { dy: x.dy } : {}), ...(x.over ? { over: true } : {}), ...(x.on ? { on: true } : {}) }; }).filter(x => x.b > x.a));
+  const out = /** @type {any[]} */ (notes.map(x => { let a = snap(x.t * DIV); if (a >= end) a = end - 3; const i = beatOf(a), least = grid[i]; let b = snap(Math.min(end, (x.t + x.d) * DIV)); if (b < a + least) b = Math.min(beats[i + 1], a + least); if (Math.abs(a - x.t * DIV) > 0.3) ++told.moved; return { a, b, orig:x, n: x.n, v: x.v, w: x.w, how: x.how || 0, ...(x.vc != null || x.voice != null ? { vc: clamp(x.vc || x.voice || 1, 1, 4) } : {}), ...(x.fi ? { fi: x.fi } : {}), ...(x.dy ? { dy: x.dy } : {}), ...(x.over ? { over: true } : {}), ...(x.on ? { on: true } : {}) }; }).filter(x => x.b > x.a));
   return { notes: out, beats, trip: grid.map(g => g === 8 || g === 4 || g === 2), beatOf };
 }
 /** chords into voices, none of which sounds two things at once: four to a staff */
 function voices(/** @type {any[]} */ notes, /** @type {any} */ told) {
-  const chords = new Map(); for (const x of notes) { const id = x.a + '/' + x.b + (x.vc > 1 ? '/' + x.vc : ''); if (!chords.has(id)) chords.set(id, { a: x.a, b: x.b, notes: [] }); const c = chords.get(id), l = c.notes.find((/** @type {any} */ y) => y.n === x.n); if (!l) c.notes.push(x); }
+  // Each attack is a voice, even when following or quantising makes a unison.
+  const chords = new Map();
+  for (const x of notes) {
+    const id = x.a + '/' + x.b + (x.vc > 1 ? '/' + x.vc : '');
+    if (!chords.has(id)) chords.set(id, { a:x.a, b:x.b, notes:[] });
+    const c=chords.get(id);
+    c.notes.push(x);
+  }
   const list = [...chords.values()].sort((a, b) => a.a - b.a || b.b - a.b), out = /** @type {any[][]} */ ([]);
-  for (const c of list) { let v = out.find(l => l[l.length - 1].b <= c.a); if (!v) { if (out.length < 4) out.push(v = []); else { v = out.reduce((m, l) => { const p = l[l.length - 1], q = m[m.length - 1]; return p.a < c.a && (q.a >= c.a || p.b < q.b) ? l : m; }); const p = v[v.length - 1]; if (p.a >= c.a) { for (const x of c.notes) if (!p.notes.some((/** @type {any} */ y) => y.n === x.n)) p.notes.push(x); told.held += c.notes.length; continue; } p.b = c.a; told.held += p.notes.length; } } v.push(c); }
+  for (const c of list) { let v = out.find(l => l[l.length - 1].b <= c.a); if (!v) { if (out.length < 4) out.push(v = []); else { v = out.reduce((m, l) => { const p = l[l.length - 1], q = m[m.length - 1]; return p.a < c.a && (q.a >= c.a || p.b < q.b) ? l : m; }); const p = v[v.length - 1]; if (p.a >= c.a) { p.notes.push(...c.notes); told.held += c.notes.length; continue; } p.b = c.a; told.held += p.notes.length; } } v.push(c); }
   return out.length ? out : [[]];
 }
 
@@ -889,27 +899,16 @@ X.write = sc => {
       const mean = shiftedNotes.length ? shiftedNotes.reduce((/** @type {number} */ a, /** @type {any} */ x) => a + x.n, 0) / shiftedNotes.length : 60;
       const explicitClef = p.clefs?.find((/** @type {any} */ cl) => cl.staff === sn);
       const clefXml = explicitClef ? `<sign>${explicitClef.sign}</sign>${explicitClef.line ? `<line>${explicitClef.line}</line>` : ''}${explicitClef.octaveChange ? `<clef-octave-change>${explicitClef.octaveChange}</clef-octave-change>` : ''}` : drums ? '<sign>percussion</sign>' : mean < 57 ? '<sign>F</sign><line>4</line>' : '<sign>G</sign><line>2</line>';
-      const noteByKeyVc = new Map(), noteByKey = new Map();
-      for (const orig of shiftedNotes) {
-        const vc = clamp(orig.vc || orig.voice || 1, 1, 4);
-        const kv = `${Math.round(orig.t * DIV)}/${orig.n}/${vc}`, k = `${Math.round(orig.t * DIV)}/${orig.n}`;
-        if (!noteByKeyVc.has(kv)) noteByKeyVc.set(kv, orig);
-        if (!noteByKey.has(k)) noteByKey.set(k, orig);
-      }
       for (const gn of byBeat.notes) {
-        const gvc = clamp(gn.vc || 1, 1, 4);
-        const orig = noteByKeyVc.get(`${Math.round(gn.a)}/${gn.n}/${gvc}`) || noteByKey.get(`${Math.round(gn.a)}/${gn.n}`);
-        if (orig) {
-          if (orig.vc != null || orig.voice != null) gn.vc = clamp(orig.vc || orig.voice || 1, 1, 4);
-          if (orig.sp != null || orig.spell) gn.sp = orig.sp ?? orig.spell;
-          if (orig.slur) gn.slur = orig.slur;
-          if (orig.articulations) gn.articulations = orig.articulations;
-          if (orig.ornaments) gn.ornaments = orig.ornaments;
-          if (orig.technical) gn.technical = orig.technical;
-          if (orig.dynamics?.length) gn.dynamics = orig.dynamics;
-          if (orig.wedge) gn.wedge = orig.wedge;
-          if (orig.harmony) gn.harmony = orig.harmony;
-        }
+        const {orig}=gn;
+        if (orig.sp != null || orig.spell) gn.sp = orig.sp ?? orig.spell;
+        if (orig.slur) gn.slur = orig.slur;
+        if (orig.articulations) gn.articulations = orig.articulations;
+        if (orig.ornaments) gn.ornaments = orig.ornaments;
+        if (orig.technical) gn.technical = orig.technical;
+        if (orig.dynamics?.length) gn.dynamics = orig.dynamics;
+        if (orig.wedge) gn.wedge = orig.wedge;
+        if (orig.harmony) gn.harmony = orig.harmony;
       }
       let vList;
       if (byBeat.notes.some((/** @type {any} */ x) => x.vc > 1)) {
@@ -920,7 +919,7 @@ X.write = sc => {
         for (let vi = 0; vi < 4; ++vi) {
           if (!byVc[vi].length) { if (!vi) packed.push([]); continue; }
           const sub = voices(byVc[vi], told);
-          for (const sl of sub) if (packed.length < 4) packed.push(sl);
+          packed.push(...sub);
         }
         vList = packed.length ? packed : [[]];
       } else {
@@ -992,9 +991,11 @@ X.write = sc => {
       });
       // how loud the bar is, said when it is another mark than before (skip if explicit dynamics/wedge annotations exist on events)
       const now = !hasExplicitDyn ? staves.flatMap(s => s.notes.filter(x => x.a >= s0 && x.a < s1)) : []; if (now.length) { const v = now.reduce((a, x) => a + x.v, 0) / now.length, near = ['ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff'].reduce((a, q) => Math.abs(LOUD[q] - v) < Math.abs(LOUD[a] - v) ? q : a); if (near !== mark && (!mark || Math.abs(LOUD[mark] - v) > 8)) { mark = near; out.push(`<direction placement="below"><direction-type><dynamics><${mark}/></dynamics></direction-type>${staves.length > 1 ? '<staff>1</staff>' : ''}</direction>`); } }
+      // four to a staff, as readers expect, and more where a staff needs them: a number is never used by two staves
+      const firstVoice = staves.map((_, i) => staves.slice(0, i).reduce((n, s) => n + Math.max(4, s.voices.length), 1));
       let first = true; staves.forEach((s, si) => s.voices.forEach((line, vi) => {
         const live = open[si][vi] || (line[at[si][vi]] && line[at[si][vi]].a < s1); if (vi && !live) return; if (!first) out.push(`<backup><duration>${bar}</duration></backup>`); first = false;
-        const voice = si * 4 + vi + 1, tail = staves.length > 1 ? `<staff>${si + 1}</staff>` : '', acc = new Map(); let q = s0;
+        const voice = firstVoice[si] + vi, tail = staves.length > 1 ? `<staff>${si + 1}</staff>` : '', acc = new Map(); let q = s0;
         // from one place to another in this bar, as written lengths
         const span = (/** @type {number} */ a, /** @type {number} */ z, /** @type {any} */ c) => {
           if (!c && a === s0 && z === s1) { out.push(`<note><rest measure="yes"/><duration>${bar}</duration><voice>${voice}</voice>${tail}</note>`); return; }

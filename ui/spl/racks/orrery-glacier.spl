@@ -2,7 +2,7 @@
 # Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-glacier.spl
 # @icon T_OSC
 # @title Orrery Glacier
-# @about Cold and slow, with a dark crack travelling through it.
+# @about Cold and slow, with a dark crack traveling through it.
 use "classics"
 
 track.select track=1

@@ -75,7 +75,7 @@ Use the points to find a sound by ear, and the settings when you want an exact n
 
 A box in an editor holds the few controls that matter most. **More** in its corner opens the rest beside them, and **Less** closes them again. What you set under **More** still works when the box is closed.
 
-The instrument in the tab **Devices** has **All settings** instead. It shows the instrument with a few settings first, and a press on **All settings** shows [every box of the sound](sound.md#the-tab-sound).
+The instrument in the instrument tab has **All settings** instead. It shows the instrument with a few settings first, and a press on **All settings** shows [every box of the sound](sound.md#the-tab-sound).
 
 ## Menus
 
@@ -90,7 +90,7 @@ To use a menu:
 
 Escape closes a menu and changes nothing. A click outside it does the same.
 
-The three dots on the head of a track open the menu of that track. A click with the right button of the mouse on the head opens the same menu. A block of notes has a menu too, under the right button.
+To open the track menu, click the three dots on the track head. On a phone, hold the head. A click with the right button of the mouse on the head opens the same menu. A block of notes has a menu too, under the right button.
 
 ## Fields
 
@@ -116,7 +116,7 @@ Table: What can be chosen
 | Track | Click its name. | Change its notes, sound, effects and movement in the editor. |
 | Part | Click its name over the tracks. | See its notes and chords. The ⋯ after its name is its menu. |
 | A track in one part | Click its block of notes. | Change those notes. |
-| Several blocks | Hold Shift and click each. Press Ctrl A, or Command A on a Mac, for all of them. | Drag, copy, duplicate or remove them together. |
+| Several blocks | Hold Shift and click each. Press Ctrl-A, or Command-A on a Mac, for all of them. | Drag, copy, duplicate or remove them together. |
 | Notes | Drag a box round them with the pointer tool. | Move, copy and remove them. |
 | A thing in the Library | Rest the pointer on it, or click it. | A pointer that rests on it plays it. A click loads it. |
 
