@@ -657,6 +657,7 @@ struct PatchVoice {
     struct TrackInput { int track = -1; N9Patch route {}; };
     std::array<TrackInput, numOps> n9Input {};
     bool n9MatAny = false;
+    uint32_t turns = 0; // scalar edits since load, for voices with their own modulation copy
 };
 struct Patch : PatchVoice {
     PadStrip strip; // ---- the MXA-88 desk: a kit pad's strip (section 35; a patch that is not a pad ignores it)
@@ -1396,6 +1397,8 @@ Chord chordOn(const Song& s, const Track* tr, const Chord& c); // a chord of the
 /// affected patterns in each track's `moved` field.
 Json adoptFollow(const Json& song, bool each = false);
 Patch patchFromJson(const Json& j);
+// Resolve a public instrument control before matching a hand to a lane.
+Json modelPath(const Json& doc, const Json& path, ModelRange* range = nullptr);
 // the voices an operator sounds (its unison, doubled by CHORUS; 1 for those that have none: a VOICE's singers are its own,
 // PLUCK, DRUM, a noise, a kind's model that takes none: section 57.2)
 int unisonOf(const Op& o);

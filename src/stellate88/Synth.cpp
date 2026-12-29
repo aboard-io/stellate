@@ -984,6 +984,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     if (v.gen) { // its own copy of the patch (again when the song's changed), moved below
         const Patch& base = basePatchOf(v);
         if (v.mpBase != &base) { static_cast<PatchVoice&>(*v.mp) = base; v.mpBase = &base; }
+        else if (v.mp->turns != base.turns) followSound(*v.mp, base);
         v.genStarted = true;
     }
     const Patch& P = patchOf(v);
@@ -1255,8 +1256,8 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     v.push = b.push; v.lift = b.lift;
     v.filtOn = filt != 0;
     // The line has its own clock and stereo history, but follows the same filter targets as this key.
-    if (v.byHer && v.layer < 0 && !v.says && rt.lastVoice >= 0 &&
-        &v == &voices[size_t(v.t * numVoices + rt.lastVoice)]) singerFilter(v, i, b);
+    const bool singingTail = v.byHer && v.layer < 0 && !v.says && rt.lastVoice >= 0 &&
+        &v == &voices[size_t(v.t * numVoices + rt.lastVoice)] && singerFilter(v, i, b);
     if (para) { // the newest key's voice sets the shared filter; none runs in a voice
         auto& pa = rt.para;
         if (v.age == pa.newest) { pa.filt2 = b.filt2; if (b.filt2) { pa.fc2 = float(b.fc2); pa.rr2 = float(b.rr2); pa.shape2 = float(b.shape2); } }
@@ -1276,7 +1277,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
     b.hr = 1;
     for (const Op& o : P.ops) if (isSingingOp(o)) { b.hr = std::max(1.f, VOICE_HEADROOM / drive); break; }
     bool rackReady = false;
-    bool alive = false;
+    bool alive = singingTail; // keep the newest key's control clock through the coda
     const float leak = age * 0.004f;
     for (int k = 0; k < 4; ++k) {
         const Op& o = P.ops[size_t(k)];

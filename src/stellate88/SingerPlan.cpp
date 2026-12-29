@@ -310,7 +310,7 @@ void Planner::open(const Syllable& s) {
 void Planner::carry(double start, double end, float midi, const Syllable* more) {
     line.end = end;
     if (more) chord = more->under;
-    if (more) for (int i = 0; i < more->nCoda && line.nCoda < Syllable::MOST; ++i) line.coda[size_t(line.nCoda++)] = more->coda[size_t(i)];
+    if (more) for (int i = 0; i < more->nCoda && line.nCoda < Syllable::EDGE; ++i) line.coda[size_t(line.nCoda++)] = more->coda[size_t(i)];
     if (line.read.on()) {
         start += slip;
         const Reading r = more && more->read.on() ? more->read : line.read;

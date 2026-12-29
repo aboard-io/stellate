@@ -238,6 +238,7 @@ void Strings::reset(const uint32_t* keep) {
 }
 
 void Strings::hush() {
+    ruin.hush();
     for (auto* a : { cIn, cX1, cX2, cY1, cY2, cZ1, cZ2 }) std::fill_n(a, CASE, 0.f);
     for (auto* a : { bY1, bY2 }) std::fill_n(a, BODY, 0.f);
     for (auto* a : { gY1, gY2 }) std::fill_n(a, BOARD, 0.f);

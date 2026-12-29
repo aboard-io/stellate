@@ -331,6 +331,13 @@ void Engine::provisionSingers(Song& s) {
         if (s.singers == 0 || tr.mode == MODE_DRUMS || tr.mode == MODE_AUDIO) continue;
         Mark m;
         markNotes(m, tr);
+        const auto markSinger = [&](const Patch& patch) {
+            const Op* o = singerOf(patch);
+            m.num(o != nullptr);
+            if (o) m.all(o->vowel, o->harmony, o->choir > 1, o->singCoarse == 0);
+        };
+        markSinger(tr.patch);
+        for (const auto& sound : tr.sounds) markSinger(sound.patch);
         m.all(tr.singerId, tr.mixed, s.swing, s.swingDiv, tr.shuffle, tr.groove, tr.human, tr.wordsFrom, tr.into);
         for (const Scene& x : s.scenes) m.num(x.pats[t]);
         for (const Section& x : s.sections) m.all(x.scene, x.bars, x.repeat);
@@ -588,12 +595,14 @@ void Engine::singAgain() {
 }
 
 // ---- her sound
-void Engine::singerFilter(const Voice& v, int i, const VoiceBlock& b) {
+bool Engine::singerFilter(const Voice& v, int i, const VoiceBlock& b) {
     auto* line = cur->song.tracks[size_t(v.t)].line.get();
-    if (!line) return;
+    if (!line) return false;
     auto& step = line->steps[size_t(i)];
     step = { sampleClock + uint64_t(i), b.ramp, b.grit,
              { b.filt, b.fc, b.rr, b.shape }, { b.filt2, b.fc2, b.rr2, b.shape2 } };
+    const auto* men = menBeside(v.t);
+    return line->busy() || (men && men->busy());
 }
 
 bool Engine::renderSinger(int t, int i0, int i1) {
@@ -650,12 +659,11 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
     float left = 1 - clampf(o->pan / 64, -1, 1), right = 2 - left;
     const float gain = s88m::pow(10.f, card->gain / 20) * LEVEL * o->level / 100 * P.level / 100;
     left = std::min(left, 1.f) * gain; right = std::min(right, 1.f) * gain;
-    // Before a key (early consonants), use the resting cutoff. After release keep the
-    // final target until the line rests, even if the key's amplitude envelope is gone.
+    // Early consonants can precede the first key. Follow edits even at rest.
     if (path.until != sampleClock + uint64_t(i0)) path.clear();
     const auto rest = [&](auto& stage, int type, float cut, float res, float shape) {
-        if (stage.filter.mode != type) stage.set({ type, std::min(20 * s88m::pow(2.0, double(cut) / 127 * 9.8), sr * 0.45),
-                                                 res / 127, shape / 127 }, sr, P.grit, 0);
+        stage.set({ type, std::min(20 * s88m::pow(2.0, double(cut) / 127 * 9.8), sr * 0.45),
+                    res / 127, shape / 127 }, sr, P.grit, 0);
     };
     if (!tr.line || tr.line->steps[size_t(i0)].at != sampleClock + uint64_t(i0)) {
         rest(path.first, P.filter, P.cut, P.res, P.fshape);

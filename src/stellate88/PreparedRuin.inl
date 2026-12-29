@@ -2,7 +2,6 @@
 namespace s88 {
 namespace prepared {
 namespace {
-inline float tiny(float x) { return std::fabs(x) < 1e-20f ? 0.f : x; }
 inline float some(uint32_t x) { x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16; return float(x >> 8) * (1.f / 16777216.f); }
 }
 static_assert(Ruin::MANY == KEYS);
@@ -27,7 +26,7 @@ void Ruin::reset() {
     for (Whip& a : whips) a.key = -1;
     if (remaining) for (auto& group : modes) for (auto& bank : group) bank = {};
     fractured = false; remaining = untilTurn = 0;
-    spent = bang = clap = low[0] = low[1] = 0; leap = ticks = 0;
+    hush(); spent = bang = 0; leap = ticks = 0;
 }
 
 // each string's partials turn as much slower or faster as it has gone out of tune; what swings sideways goes with their mean
@@ -186,6 +185,10 @@ void Ruin::jolt(Strings& s, float how) {
 void Ruin::burst(Strings& s, float how, uint32_t plate, bool broken, int first, int end, float lift) {
     // A loaded span hits the soundboard once per excursion past the
     // clearance. Lost tension lowers pitch as sqrt(T) and closes the gap.
+    if (mem.empty() || !(how > 0) || !std::isfinite(how)) return;
+    first = std::max(0, first);
+    end = std::min(KEYS, end);
+    if (first >= end) return;
     const bool again = remaining > 0;
     fractured |= broken;
     untilTurn = 0;
@@ -312,8 +315,8 @@ void Ruin::resonate(float* l, float* r, int n) {
                 mono[k] += out;
                 side[k] += out*pan;
             }
-            to4(bank.x,x);
-            to4(bank.y,y);
+            to4(bank.x, snap4(x));
+            to4(bank.y, snap4(y));
         }
         for (int k = 0; k < count; ++k) {
             const float m = sum4(mono[k]), p = sum4(side[k]);
@@ -351,7 +354,7 @@ float Ruin::buzz(Strings& s, float x) {
     clap = over;
     return over > 0 ? over * 0.75f * crack : 0;
 }
-void Ruin::thin(float* o) { for (int c = 0; c < 2; ++c) { low[c] = tiny(low[c] + lowK * (o[c] - low[c])); o[c] -= 0.72f * crack * low[c]; } }
+void Ruin::thin(float* o) { for (int c = 0; c < 2; ++c) { low[c] = prepared::snap(real(low[c] + lowK * (o[c] - low[c]), 0.f)); o[c] -= 0.72f * crack * low[c]; } }
 
 } // namespace prepared
 } // namespace s88

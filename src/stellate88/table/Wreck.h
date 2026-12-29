@@ -70,7 +70,7 @@ class Wreck {
         if (g->life && g->force > a) return;
         *g = {};
         locate(*g,p,kind == SLAB);
-        g->delay = delay;
+        g->delay = std::max(0, delay);
         g->seed = ++dice;
         if (kind == IRON) {
             // A dragging edge repeatedly catches and releases. Most
@@ -180,6 +180,7 @@ public:
         }
     }
     float rub(int id, Vec p, float speed, float load, float bending = 0, float bore = 0, float travel = 0, bool iron = false) {
+        if (!(speed > 0 && load > 0)) return 0;
         const bool tube = bending > 0;
         Contact* g = surface;
         for (auto& q : surface) {

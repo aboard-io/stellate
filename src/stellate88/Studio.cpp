@@ -326,6 +326,11 @@ static bool turnOf(const Json& path, TurnKey& k) {
     k.c = k.d = -1;
     if (path[size_t(2)].str("") == "kit") k.c = path[at++].integer(-2);
     if (k.b < 0 || k.c < -1) return false;
+    if (path[at].str("") == "rack" && path.size() == at + 2) {
+        k.field = TURN_RACK;
+        k.d = path[at + 1].integer(-1);
+        return k.d >= 0 && k.d < 12;
+    }
     const bool op = path[at].str("") == "ops";
     if (op) { k.d = path[at + 1].integer(-1); if (k.d < 0) return false; at += 2; }
     if (path.size() != at + 1) return false;
@@ -340,7 +345,10 @@ void Studio::handsAt(const Json& edits) {
     for (const Json& e : edits.items()) {
         const Json& path = e[size_t(0)];
         if (e.size() < 2 || !path.isArray()) continue;
-        if (e[size_t(1)].isNumber()) { if (const LanePlace p = lanePlace(path); p.kind != LK_NONE) hands.push_back(p); }
+        if (e[size_t(1)].isNumber()) {
+            const Json bound = modelPath(doc, path);
+            if (const LanePlace p = lanePlace(bound.isArray() ? bound : path); p.kind != LK_NONE) hands.push_back(p);
+        }
         else if (path.size() == 5 && path[size_t(4)].str("") == "strip") laneStrip(*last, path[size_t(1)].integer(-1), path[size_t(3)].integer(-1), e[size_t(1)], hands);
     }
 }
@@ -394,6 +402,7 @@ bool Studio::setValues(const Json& edits) {
     std::vector<Json*> at;
     std::vector<int> tracks, designs, sets, drawn; // (drawn: the tracks with a pattern written whole)
     std::vector<Command> mixCmds;
+    std::vector<float> controls; // bound values for a drag on an instrument
     std::vector<TurnKey> turned; // (a sound's settings that a hand moves)
     std::vector<std::pair<int, int>> tabletops; // (and the Table's, likewise)
     std::vector<std::pair<int, int>> fourths;   // (and the Fourth Hand's)
@@ -430,7 +439,19 @@ bool Studio::setValues(const Json& edits) {
         if (path.size() == 5 && p0 == "tracks" && path[size_t(2)].str("") == "inserts" && path[size_t(4)].str("") == "drone" && e[size_t(1)].isString()) { drones.push_back({ path[size_t(1)].integer(-1), path[size_t(3)].integer(-1) }); continue; }
         if (path.size() == 5 && p0 == "tracks" && path[size_t(2)].str("") == "inserts" && path[size_t(4)].str("") == "tabletop" && e[size_t(1)].isString()) { tabletops.push_back({ path[size_t(1)].integer(-1), path[size_t(3)].integer(-1) }); continue; }
         if (path.size() == 5 && p0 == "tracks" && path[size_t(2)].str("") == "inserts" && path[size_t(4)].str("") == "fourth" && e[size_t(1)].isString()) { fourths.push_back({ path[size_t(1)].integer(-1), path[size_t(3)].integer(-1) }); continue; }
-        if (TurnKey k; inPatch && e[size_t(1)].isNumber() && turnOf(path, k)) turned.push_back(k);
+        if (inPatch && e[size_t(1)].isNumber()) {
+            ModelRange range;
+            const Json bound = modelPath(doc, path, &range);
+            TurnKey k;
+            if (turnOf(bound.isArray() ? bound : path, k)) {
+                turned.push_back(k);
+                if (bound.isArray() && last && k.b < last->nTracks) {
+                    const auto& tr = last->tracks[size_t(k.b)];
+                    if (tr.mode != MODE_DRUMS && tr.sounds.empty() && !tr.hasLayers() && tr.into < 0)
+                        controls.push_back(range.apply(float(e[size_t(1)].num())));
+                }
+            }
+        }
         if (!inPatch) patchOnly = false;
         else if (std::find(tracks.begin(), tracks.end(), path[size_t(1)].integer(-1)) == tracks.end()) tracks.push_back(path[size_t(1)].integer(-1));
     }
@@ -521,7 +542,11 @@ bool Studio::setValues(const Json& edits) {
         if (t >= s.nTracks || !s.tracks[size_t(t)].inserts.has(k) || s.tracks[size_t(t)].inserts[size_t(k)].tabletop == nullptr) { publish(); return true; }
         s.tracks[size_t(t)].inserts[size_t(k)].tabletop = tabletop::read(doc["tracks"][size_t(t)]["inserts"][size_t(k)]["tabletop"].str());
     }
-    if (!patchesFromJson(s, doc, tracks) || !designsFromJson(s, doc, designs, sets) || !patternsFromJson(s, doc, drawn)) { publish(); return true; }
+    // A scalar drag changes no routing. Reuse the resolved patch including
+    // its factory voice. Structural edits still rebuild the affected tracks.
+    if (controls.size() == at.size()) {
+        for (size_t i = 0; i < controls.size(); ++i) turnPut(s, turned[i], controls[i]);
+    } else if (!patchesFromJson(s, doc, tracks) || !designsFromJson(s, doc, designs, sets) || !patternsFromJson(s, doc, drawn)) { publish(); return true; }
     pluckStrings(s); // (when both the sounds and the notes are read)
     if (onParamFromSong) // the host parameters a patch holds (CUTOFF, RES, DRIVE, ENV, AGE)
         for (int t : tracks)

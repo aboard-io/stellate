@@ -60,6 +60,7 @@ public:
     bool loud() const { return bang > 0.05f || leap > 0; } // (something has just gone)
     float crack = 0;
     float buzz(Strings& s, float x);                    // what the edges of a cracked board take off what it says
+    void hush() { clap = low[0] = low[1] = 0; }
     void thin(float* o);                                // and split, it carries no bass
 
 private:

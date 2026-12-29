@@ -2188,6 +2188,11 @@ bool World::strikes(const Strike& s, const Moving& m) {
     if (const float how = std::min(1.f, s.push / 20000); how > 0.002f) thing[self]->knocked(*this, how);
     return false;
 }
+void World::crush(Vec at, float load) const { if (rings) rings->crush(at, load); }
+void World::fracture(Vec at, float strain, Vec size, bool splinters) const { if (rings) rings->fracture(at, strain, size, splinters); }
+void World::creak(Vec at, float load) const { if (rings) rings->creak(at, load); }
+void World::tear(Vec at, float force, bool action) const { if (rings) rings->tear(at, force, action); }
+
 void World::sounds(const Strike& contact, const Moving& m, bool myContact, bool its) const {
     Strike s = contact;
     if (!rings || s.push < 1) return;

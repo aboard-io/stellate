@@ -4,7 +4,6 @@
 // where, what a ball or a machine does that hits it there, what the lid does to the sound, and what its picture is told.
 #pragma once
 #include "Keybed.h"
-#include "Rings.h"
 #include "PianoBlow.h"
 #include "PianoLife.h"
 #include "../PreparedStrings.h"
@@ -654,7 +653,7 @@ public:
                 blow.wood(156*shock,.34f,0,seed,1,true);
             }
             s.ruin.burst(s, strain, seed);
-            if (w.rings) w.rings->fracture(atImpact, work > 0 ? std::sqrt(std::min(1.f,work / 12500)) : strain, {w.me().wide(), w.me().deep(), 0});
+            w.fracture(atImpact, work > 0 ? std::sqrt(std::min(1.f,work / 12500)) : strain, {w.me().wide(), w.me().deep(), 0});
         }
     }
     void detached(int form, uint32_t parts, float impulse) override {
@@ -703,7 +702,7 @@ public:
                 const float recoil = std::sqrt(work);
                 const auto& line = PIANO_SCALE[i];
                 const Vec at = w.carriedPoint({line.x0,line.y0,88});
-                if (w.rings) w.rings->tear(at,1.22f*recoil,action);
+                w.tear(at,1.22f*recoil,action);
                 s.ruin.worn(s,LOW+i,wear.told(i));
                 s.ruin.burst(s,1.35f*recoil,pin,true,std::max(0,i-6),std::min(KEYS,i+7),recoil);
                 blow.panel(154*recoil,pin);
@@ -756,7 +755,7 @@ public:
                 const float force = std::sqrt(work)*(.33f+1.76f*bite*bite);
                 const auto& line = PIANO_SCALE[first+tooth*8/ridges];
                 const Vec pin = w.carriedPoint({line.x0,line.y0,88});
-                if (w.rings) w.rings->tear(pin,force,false);
+                w.tear(pin,force,false);
                 blow.panel(117*force,edge);
                 s.ruin.burst(s,.81f*force,edge,true,std::max(0,first-4),std::min(KEYS,first+12));
             }
@@ -803,10 +802,8 @@ public:
                 e.cracks(w,w.self,form,at,along(pose.turn,{1,0,0}),
                     pull*400,.004f,joules*1e7f,PianoLife::often(w),true);
             if (w.silent) continue;
-            if (w.rings) {
-                w.rings->creak(at,.93f*recoil);
-                w.rings->fracture(at,.91f*recoil,{64,32,0},true);
-            }
+            w.creak(at,.93f*recoil);
+            w.fracture(at,.91f*recoil,{64,32,0},true);
             casting(true);
             for (int i = 0; i < IRON; ++i)
                 iX[i] += recoil*(World::some(seed+i)-.5f)/(1+.45f*i);
@@ -895,7 +892,7 @@ public:
                 // rail. The largest motion stays near the torn pins.
                 s.ruin.burst(s,.18f*strain,seed);
                 s.ruin.burst(s,.95f*strain,seed+13,true,std::max(0,first-4),std::min(KEYS,first+12));
-                if (w.rings) w.rings->fracture(pin,.48f*strain,{48,12,0},true);
+                w.fracture(pin,.48f*strain,{48,12,0},true);
             }
         }
 
@@ -918,10 +915,8 @@ public:
                     const float lift = load * (.18f + .91f*bite*bite);
                     const auto& line = PIANO_SCALE[first];
                     const Vec pin = point(pose,{line.x0,line.y0,93});
-                    if (w.rings) {
-                        w.rings->creak(pin,lift);
-                        w.rings->tear(pin,1.04f*lift,false);
-                    }
+                    w.creak(pin,lift);
+                    w.tear(pin,1.04f*lift,false);
                     s.thump(2.3f*lift*lift);
                     s.ruin.burst(s,.95f*lift,seed,true,first,first+8,lift);
                 }
@@ -947,7 +942,7 @@ public:
                     transmit(w,pose,.63f*load,b.grain+71);
                     blow.panel(180*load,b.grain);
                     detached(F::TAIL,4,7*load);
-                    if (w.rings) w.rings->crush(plate,load);
+                    w.crush(plate,load);
                 }
             }
         }
@@ -975,8 +970,8 @@ public:
             if (loss < .8f) continue;
             const auto& leg = PianoLife::FEET[i];
             const Vec footAt = point(pose,{leg[0],leg[1],6});
-            if (!w.silent && w.rings && int(before*15) != int(loss*15))
-                w.rings->creak(footAt,std::sqrt(std::min(1.f,load / 1.e9f)));
+            if (!w.silent && int(before*15) != int(loss*15))
+                w.creak(footAt,std::sqrt(std::min(1.f,load / 1.e9f)));
             if (loss < 1) continue;
             e.tires(w,form,.99f);
             // The last centimeter of slip pays for the fracture.

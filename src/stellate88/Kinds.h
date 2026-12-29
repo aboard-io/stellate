@@ -9,6 +9,7 @@
 #include "BowedModels.h"
 #include "BuiltLib.h"
 #include "BowPlayer.h"
+#include "InstrumentMath.h"
 #include "Expr.h"
 #include "Net.h"
 #include <algorithm>
@@ -264,7 +265,6 @@ struct Rng { // xorshift32: a model's own dice, seeded from the note
     float bi() { return uni() * 2 - 1; }                           // -1..1
 };
 inline float clip(float v, float a, float b) { return v < a ? a : v > b ? b : v; }
-inline float snap0(float v) { return v < 1e-20f && v > -1e-20f ? 0.f : v; } // (no denormals in a loop)
 // a radix-2 FFT in place (n a power of two, at most 1024; inv: the inverse, unscaled)
 void fft(float* re, float* im, int n, bool inv);
 // a sample's own pitch in hertz (its root key and tuning), and one point of it (linear, 0 past its ends)

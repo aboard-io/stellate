@@ -448,7 +448,7 @@ Op opFrom(const Json& j) {
     o.ratio = std::clamp(inum(j, "ratio", 3), 0, 19);
     o.fine = num(j, "fine", 0);
     o.fixed = inum(j, "fixed", 0);
-    o.hz = num(j, "hz", 440);
+    o.hz = float(kind::safeHz(num(j, "hz", 440)));
     o.level = num(j, "level", 100);
     o.fb = num(j, "fb", 0);
     o.unison = std::clamp(inum(j, "unison", 1), 1, 8);
@@ -1328,16 +1328,29 @@ struct ModelVoice {
 // and its records in the shared voice pool. Keep the authored song untouched.
 // Explicit model controls override the patch defaults and use the same
 // validation, envelopes and modulation destinations as the measured presets.
-bool readModelVoice(const Json& patch, Json& settings, Patch& p) {
-    const Json& instrument = patch["instrument"];
-    if (!instrument.isObject()) return false;
+const ModelVoice* modelOf(const Json& instrument) {
+    if (!instrument.isObject()) return nullptr;
     const auto& id = instrument["id"].str();
     const auto* def = std::lower_bound(std::begin(modelVoices), std::end(modelVoices), id,
         [](const ModelVoice& row, const std::string& key) { return row.id < key; });
-    if (def == std::end(modelVoices) || id != def->id || instrument["family"].str() != def->family) return false;
+    return def != std::end(modelVoices) && id == def->id && instrument["family"].str() == def->family ? def : nullptr;
+}
 
-    settings = Json::parse(def->defaults);
-    Json source = Json::parse(def->voice);
+bool readModelVoice(const Json& patch, Json& settings, Patch& p) {
+    const Json& instrument = patch["instrument"];
+    const auto* def = modelOf(instrument);
+    if (!def) return false;
+    // A layer, kit or alternate sound can require rebuilding the track
+    // during a drag. Parse each immutable factory template only once.
+    struct Factory { std::once_flag once; Json settings, source; };
+    static Factory templates[std::size(modelVoices)];
+    auto& factory = templates[def - modelVoices];
+    std::call_once(factory.once, [&] {
+        factory.settings = Json::parse(def->defaults);
+        factory.source = Json::parse(def->voice);
+    });
+    settings = factory.settings;
+    Json source = factory.source;
     for (const auto& [key, value] : patch.members()) settings.set(key, value);
     const Json& controls = instrument["controls"];
     for (size_t i = def->first; i < def->first + def->count; ++i) {
@@ -1369,6 +1382,35 @@ bool readModelVoice(const Json& patch, Json& settings, Patch& p) {
     return true;
 }
 } // namespace
+
+Json modelPath(const Json& doc, const Json& path, ModelRange* range) {
+    if (path.size() != 6 || path[3].str() != "instrument" || path[4].str() != "controls" ||
+        path[2].str() != "patch" || path[size_t(0)].str() != "tracks") return {};
+    const int t = path[1].integer(-1);
+    if (t < 0 || t >= numTracks) return {};
+    const auto& patch = doc["tracks"][size_t(t)]["patch"];
+    const auto* def = modelOf(patch["instrument"]);
+    if (!def) return {};
+    for (size_t i = def->first; i < def->first + def->count; ++i) {
+        const auto& b = voiceBindings[i];
+        if (path[5].str() != b.control) continue;
+        Json p = Json::array();
+        p.push("tracks"); p.push(t); p.push("patch");
+        if (range) *range = { b.low, b.high, 0 };
+        if (b.target == Rack) {
+            p.push("rack"); p.push(b.field[0] - '0');
+        } else {
+            if (b.target != PatchField) {
+                p.push("ops"); p.push(b.target == Second ? 1 : 0);
+                if (range && b.target == First && std::strcmp(b.field, "fine") == 0)
+                    range->offset = float(std::clamp(inum(patch, "tuningCents", 0), -100, 100));
+            }
+            p.push(b.field);
+        }
+        return p;
+    }
+    return {};
+}
 
 Patch patchFromJson(const Json& input) {
     Patch p;
