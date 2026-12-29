@@ -29,9 +29,9 @@ public:
     void prepare(double sampleRate, int maxBlock);
 
     // the song
-    bool setSong(const std::string& json, bool fresh = false); // from the screen or a saved state
+    bool setSong(const std::string& json, bool fresh = false, bool reset = true); // from the screen or a saved state
     Json change(Json song); // (Studio.cpp)
-    bool setSong(Json song, bool fresh = false);
+    bool setSong(Json song, bool fresh = false, bool reset = true);
     /// Schedule a song change at the first sample of the next bar. Split the
     /// audio block at that sample and let existing notes ring out. Preserve
     /// the arrangement position unless it falls beyond the new song, in
@@ -98,7 +98,7 @@ public:
     // how: 0 at the transients, else so many even parts; with bpm > 0, a slice every `sixteenths` at that tempo (section 31)
     std::vector<int> chop(int si, int how, double bpm = 0, double sixteenths = 0);
     bool slicesToKit(int t, int si);
-    int importSample(const float* mono, size_t n, double rate, const std::string& name);
+    int importSample(const float* mono, size_t n, double rate, const std::string& name, const float* right = nullptr, bool wrap = false);
     // ---- the budget's memory (section 22), tallied in one place: ROM holds the library and the table sets; RAM the
     // samples made on the machine (2 bytes a frame), the song's drawn tables (256 bytes a frame) and its cubes
     MemoryTally memory() const;
@@ -208,7 +208,14 @@ public:
     bool resting() const;
 
     bool publish(bool atBar = false, bool fresh = false);
-    bool openSong(Json song, bool fresh, bool atBar);
+    bool openSong(Json song, bool fresh, bool atBar, bool reset);
+    unsigned performance = 0;
+    bool openNextSong = true; // Stop can still be queued when the next document arrives
+    struct SampleUpload {
+        int ticket = 0, frames = 0, rate = 0;
+        std::vector<int16_t> left, right;
+    } upload;
+    int uploadId = 0;
 
     // the big files a piece at a time (Pieces.h, StudioPieces.cpp)
     void requestPieces() { pieces.on = true; }

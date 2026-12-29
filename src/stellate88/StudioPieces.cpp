@@ -268,7 +268,7 @@ uint8_t* Studio::pieceRoom(int id, size_t bytes) {
         const bool card = p.file != "samples" && p.file != "tables";
         Need need = net ? netRoom(bytes) : pieceNeed(p);
         for (const Piece& q : pieces.out) if (q.in && q.file == "tables") need += { pieceNeed(q).bytes - q.bytes, pieceNeed(q).piece }; // (those that wait beside it are to be made yet)
-        if (!need.fits()) { refusePiece(p, need); pieces.out.erase(pieces.out.begin() + long(i)); return nullptr; }
+        if (!heap::more(need.most(), need.piece)) { refusePiece(p, need); pieces.out.erase(pieces.out.begin() + long(i)); return nullptr; }
         if (card) p.data.resize(bytes); else p.pcm.resize(bytes / 2);
         p.in = true;
         return p.room();

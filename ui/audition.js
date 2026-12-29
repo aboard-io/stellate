@@ -39,18 +39,54 @@ async function furnish(e, song, sent, wanted = () => true) {
   return true;
 }
 /** the recordings of the page's own that a song plays, put in it */
-async function takes(e, song, sent) {
-  const M = root.S88, ids = root.S88Takes ? [...root.S88Takes.idsOf(song)].filter(q => !sent.has(q)) : [];
-  if (ids.length) for (const m of await M.audioOut(ids)) { for (const [meta, pcm] of M.mediaPuts(m)) await e.call('audioPut', m.id, meta, pcm); sent.add(m.id); }
+async function takes(e, song, sent, /** @type {TakeFile[]} */ media = [], wanted = () => true) {
+  const M = root.S88, TK = root.S88Takes, own = new Set(media.map(m => m.id));
+  const ids = TK ? [...TK.idsOf(song)].filter(q => !sent.has(q) && !own.has(q)) : [];
+  const copy = async (/** @type {TakeFile} */ m) => {
+    for (const [meta, pcm] of M.mediaPuts(m)) {
+      if (!wanted()) return;
+      if (typeof pcm !== 'string' || await e.call('audioPut', m.id, meta, pcm) !== m.id)
+        throw Error('Could not load ' + m.name);
+    }
+  };
+  for (const m of media) {
+    sent.delete(m.id);
+    await copy(m);
+  }
+  if (ids.length) await TK.have?.(ids);
+  for (const id of ids) {
+    if (!wanted()) return false;
+    const t = TK.info?.(id);
+    if (e.takePut && t && t.kind !== 'CUBE') {
+      // A recording need not fit in a JSON reply or an array of base64 strings.
+      await TK.read(id, async (/** @type {Float32Array} */ data, /** @type {number} */ at) => {
+        if (!wanted()) return;
+        const meta = { name:t.name, rate:t.rate, bpm:t.bpm || 0, more:+!!at,
+          open:+(at + data.length/2 < t.frames), pack:+!!t.pack, mono:+!!t.mono };
+        if (await e.takePut(id, meta, data) !== id) throw Error('Could not load ' + t.name);
+      });
+    } else {
+      const [m] = await M.audioOut([id]);
+      if (!m) throw Error('Missing recording ' + id);
+      await copy(m);
+    }
+    if (!wanted()) return false;
+    sent.add(id);
+  }
+  return wanted();
 }
-function player(of = {}) {
+function player(/** @type {{memory?:number}} */ of = {}) {
   const p = { sent: new Set(), engine: null, status: null, on: null, level: null, an: null, song: null, turn: 0 };
   let coming = null, visit = 0, asleep, silent = 0; // (silent: when what was heard last has faded)
   const make = async owner => {
     if (!root.S88Web) throw new Error(root.S88L10n.t('audition-one-engine')); // (the browser can start a second)
     const e = await root.S88Web.engine({
       memory: of.memory,
-      status: s => { if (visit === owner) p.status = s; },
+      status: s => {
+        if (visit !== owner) return;
+        p.status = s;
+        if (s.left?.length) root.S88.onLeft?.(s.left);
+      },
       failed: () => { if (visit === owner) p.end(); }
     });
     // Closing can beat startup, even with another play already on its way.
@@ -66,7 +102,7 @@ function player(of = {}) {
   };
   const fade = v => { if (p.level) p.level.gain.setTargetAtTime(v, p.engine.context.currentTime, 0.02); };
   /** play a song from its start (or bar `at`), or (the same thing playing) go on with it changed */
-  p.play = async (id, song, media = [], at = 0, gain = 1, when = null) => {
+  p.play = async (id, song, /** @type {TakeFile[]} */ media = [], at = 0, gain = 1, when = null) => {
     const mine = ++p.turn, e = await start(); if (mine !== p.turn) return false;
     asleep?.(); asleep = wake(e.context);
     const go = p.on === id; if (!go) { if (p.on) { fade(0); silent = performance.now() + 60; } p.on = id; }
@@ -80,9 +116,15 @@ function player(of = {}) {
     }
     // (the recordings it plays: this engine has none of the song's own)
     // (media: recordings that came with the song, and are no one else's: their numbers may be another recording's here)
-    const M = root.S88, own = new Set(media.map(m => m.id)), ids = root.S88Takes ? [...root.S88Takes.idsOf(song)].filter(q => !p.sent.has(q) && !own.has(q)) : [];
-    if (ids.length || media.length) { for (const m of [...media, ...(ids.length ? await M.audioOut(ids) : [])]) { for (const [meta, pcm] of M.mediaPuts(m)) await e.call('audioPut', m.id, meta, pcm); if (mine !== p.turn) return false; if (own.has(m.id)) p.sent.delete(m.id); else p.sent.add(m.id); } if (mine !== p.turn) return false; }
-    const ok = await e.call('setSong', root.S88.songForEngine ? root.S88.songForEngine(song) : JSON.stringify(song)); if (mine !== p.turn) return false;
+    try {
+      if (!await takes(e, song, p.sent, media, () => mine === p.turn)) return false;
+    } catch (error) {
+      if (mine !== p.turn) return false;
+      p.on = null;
+      throw error;
+    }
+    const text = root.S88.songForEngine ? root.S88.songForEngine(song) : JSON.stringify(song);
+    const ok = await e.call('setSong', text, +!go); if (mine !== p.turn) return false;
     if (ok !== true) { p.on = null; return false; } p.song = song;
     await e.settled();
     if (mine !== p.turn) return false;
@@ -114,7 +156,7 @@ function player(of = {}) {
     const edits = M.editsBetween && M.editsBetween(was, is), e = p.engine;
     p.song = song;
     if (edits && !edits.length) return true;
-    return (edits ? await e.call('setValues', edits) : await e.call('setSong', JSON.stringify(is))) !== false;
+    return (edits ? await e.call('setValues', edits) : await e.call('setSong', JSON.stringify(is), 0)) !== false;
   };
   p.ready = async () => !!await start();
   p.stop = async () => { ++p.turn; if (p.on) silent = performance.now() + 80; p.on = null; if (!p.engine) return; fade(0); const e = p.engine, t = p.turn; await pause(80); if (t === p.turn && e === p.engine) await e.call('stop'); };

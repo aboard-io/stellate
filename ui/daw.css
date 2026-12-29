@@ -337,7 +337,7 @@ body.pl { background: var(--pl-ground) }
   .sung-head { grid-column: 1 / -1 }
 }
 @media (pointer: coarse) {
-  .sung-set { position: relative; padding-inline-end: 64px }
+  .sung-set { position: relative; padding-inline-end: 64px; padding-bottom: 8px }
   .sung-set input.pl-in { position: absolute; inset-inline-end: 0; top: 8px; height: var(--tap); font-size: 18px }
 }
 .g-two { display: flex; flex-direction: column; gap: 6px; height: 100% } .g-two > .g-add { flex: 1; min-height: 48px }

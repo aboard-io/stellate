@@ -784,7 +784,49 @@ function mount(el, host) {
   if (grips) held_.push(grips);
   const tray = room ? root.S88TableThrow.make({ run, room, table, says, stage: box, chosen: () => chosen()?.slot, paint: soon, hush: () => { long.hidden = true; } }) : null;
   if (tray) box.append(tray.box);
-  parts = root.S88TableTape.make({ run, btn: () => null, set: () => null, say, says, room, table, taped, choose: id => choose(id), sel: () => sel, paint: soon, canvas, stage: box, hush: () => { long.hidden = true; } });
+  // Tape controls are local to the selected reel or head. Keep the room
+  // canvas live behind them. Close the sheet to reach the floor again.
+  /** @type {TablePanelBtnFn} */
+  const tapeButton=(label,sign,go,o={})=>h('button',{type:'button',class:'pl-b '+(o.cls||''),
+    title:o.tip,disabled:o.off,'data-k':'tape.'+o.k,'aria-label':o.name||label,
+    'aria-pressed':o.on==null?null:String(!!o.on),onclick:(/** @type {MouseEvent} */ e)=>go(/** @type {HTMLElement} */ (e.currentTarget))},label,sign&&P.icon(sign,16));
+  /** @type {TablePanelSetFn} */
+  const tapeSection=(label,...items)=>h('section',{},h('h3',{},label),...items.filter(Boolean));
+  const sheet=h('div',{class:'rh-tape-panel pl',hidden:true});
+  const tapeToggle=h('button',{type:'button',class:'rh-tape-open',hidden:true,
+    onclick:()=>{sheet.hidden=!sheet.hidden;tapeView();}},'Tape');
+  box.append(tapeToggle,sheet);
+  /** @type {{media:number, job:ReturnType<typeof root.S88WaveView.overview>} | undefined} */
+  let overview;
+  /** @type {unknown[] | undefined} */
+  let seenTape;
+  function tapeView() {
+    const on=taped(), id=parts.mine(sel)?sel:'';
+    tapeToggle.hidden=!on;
+    if(!on) sheet.hidden=true;
+    tapeToggle.setAttribute('aria-expanded',String(!sheet.hidden));
+    if(!on || sheet.hidden) {seenTape=undefined;return;}
+    const key=[id,parts.stamp(),M.song.tapeTable];
+    if(seenTape&&key.every((x,i)=>x===seenTape?.[i])) return;
+    seenTape=key;
+    const buttons=h('div',{class:'rh-tape-actions'},
+      tapeButton('Loop',null,()=>choose('g'+on.slot),{k:'loop'}),
+      tapeButton('Add','plus',el=>P.menu(el,parts.shelf(),{label:'Add to tape'}),{k:'add'}));
+    const at=sheet.scrollTop;
+    sheet.replaceChildren(buttons,...parts.sets(id));
+    sheet.scrollTop=at;
+    const media=M.song.tapeTable?.tape?.media, info=M.takes?.find(t=>t.id===media);
+    if(!media || !info?.frames || !root.S88WaveView) return;
+    const wave=/** @type {HTMLCanvasElement} */ (h('canvas',{width:700,height:128,'aria-label':'Stereo tape',role:'img'}));
+    buttons.after(wave);
+    if(overview?.media!==media) overview={media,job:root.S88WaveView.overview(info.frames,
+      (a,b)=>M.call('audioPcm',media,a,b),()=>live&&M.song.tapeTable?.tape?.media===media)};
+    overview.job.then(view=>{
+      const ctx=wave.getContext('2d');
+      if(wave.isConnected && ctx) view?.draw(ctx,{first:0,last:info.frames,reverse:false,ink:'#16806a'},700,128);
+    }).catch(()=>{wave.remove();overview=undefined;});
+  }
+  parts = root.S88TableTape.make({ run, btn:tapeButton, set:tapeSection, say, says, room, table, taped, choose: id => choose(id), sel: () => sel, paint: soon, canvas, stage: box, hush: () => { long.hidden = true; } });
 
   /** @param {PointerEvent | WheelEvent} ev @returns {TableVec2} */
   const at = ev => { const r = canvas.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
@@ -1230,6 +1272,7 @@ function mount(el, host) {
     const s = table();
     if (s && !all().includes(sel)) { sel = ''; if (room) room.select(''); hud?.closeRing(); }
     if (nearTo >= 0 && !(s && T.at(s, nearTo))) { nearTo = -1; inner = []; if (room) room.all(true); }
+    if(parts) tapeView();
     tray?.paint(s, Boolean(hud?.isModal?.()));
     session?.paint();
     if (room && stand) {
@@ -1321,6 +1364,7 @@ function mount(el, host) {
     stand.now(s ? (n ?? null) : null, secs, dt, calm.matches);
     pins(s); piano?.follow(); parts.frame(ms);
     syncLockUi();
+    if(!sheet.hidden&&!P.dragging) tapeView();
     const hudBusy = hud ? hud.step(dt, ms) : false;
     if (session?.isOpen()) session.paint();
     if (!stirs(n, ms, hudBusy)) return;

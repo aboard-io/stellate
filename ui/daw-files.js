@@ -127,7 +127,11 @@ async function land(g, files, at) {
   const names = list(got.slice(0, done).map(([f]) => plain(f))); if (done) said = at.kind === 'row' ? msg('files-dropped-in-row', { files: names, count: done, bar: at.bar + 1 })
     : at.kind === 'pad' ? msg('files-dropped-on-pads', { files: names, count: done, pads: list(got.slice(0, done).map((_, i) => g.padsOf(S().tracks[t])[at.pad + i])) })
       : msg('files-dropped-on-sound', { files: names, name: cardName(g, at) });
-  g.paint(); g.say(said && no ? msg('app-two-sentences', { first: said, second: no }) : said || no); if (done && card) g.hearSoon(t, at.kind === 'pad' ? at.pad : undefined); return !!done && !card;
+  g.paint();
+  // Leave a command's refusal on the display if nothing landed.
+  if (said || no) g.say(said && no ? msg('app-two-sentences', { first: said, second: no }) : said || no);
+  if (done && card) g.hearSoon(t, at.kind === 'pad' ? at.pad : undefined);
+  return !!done && !card;
 }
 // ---- the mark, while a file is held over the page
 let mark = null;
@@ -220,6 +224,8 @@ const items = (g, el) => {
     { label: msg('song-menu-rename'), go: () => g.ask(el, msg('files-song-name'), g.nice(M.song.name), v => g.edit([O.set(['name'], v)], 'RENAME SONG'), 20) },
     { label: msg('song-menu-earlier'), go: versions },
     '-',
+    { label: 'Bounce song', go: () => window.S88Performance.quick(g,g.U.t,'song') },
+    { label: 'Bounce options…', go: () => window.S88Performance.bounce(g,g.U.t,'song') },
     { label: msg('song-menu-export'), go: () => g.enter('room:export') },
     { label: msg('song-menu-copy-link'), go: () => share(g) },
     '-',

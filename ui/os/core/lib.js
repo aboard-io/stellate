@@ -163,9 +163,10 @@ L.patchFrom = rec => rec && rec.patch ? M.patch(JSON.parse(JSON.stringify(rec.pa
 // ======================================================================= the PNG round trip
 /** @param {RawSong | null | undefined} song */
 function* recordings(song) {
-  for (const tr of song?.tracks || []) for (const t of [tr, tr.kindWas?.AUDIO]) {
+  for (const tr of song?.tracks || []) for (const t of [tr, tr.kindWas?.AUDIO, tr.bounce]) {
     if (!t) continue;
     if (t.freeze) yield t.freeze;
+    if (t.bounce) yield t.bounce;
     yield* t.clips || [];
     for (const c of t.comps || []) yield* c.lanes || [];
   }
@@ -298,16 +299,16 @@ L.linkSong = song => {
   let bytes=0;
   const recordings=mappedUsers(song).map(index=>{
     const s=M.samples[index];
-    if (!s || (bytes+=2*(s.len??s.data?.length??0))>1048576 || !s.data)
+    if (!s || (bytes+=(s.right?4:2)*(s.len??s.data?.length??0))>1048576 || !s.data)
       throw Error('The sampler recordings need a disk PNG or an SFZ zip.');
     const pcm=Int16Array.from(s.data,v=>Math.round(Math.max(-1,Math.min(1,v))*32767));
-    return {index,name:s.name,rate:s.rate,pcm:P.toB64(new Uint8Array(pcm.buffer))};
+    return {index,name:s.name,rate:s.rate,...stereoOf(s),pcm:P.toB64(new Uint8Array(pcm.buffer))};
   });
   return recordings.length?{...song,recordings}:song;
 };
 L.songFromLink = async song => {
   if (!('recordings' in song) || !Array.isArray(song.recordings)) return song;
-  /** @type {{ index: number; name: string; rate: number; pcm: string }[]} */
+  /** @type {{ index: number; name: string; rate: number; pcm: string; right?: string; wrap?: boolean }[]} */
   const recordings = song.recordings;
   /** @type {RawSong} */
   const file = { ...song };
@@ -317,9 +318,16 @@ L.songFromLink = async song => {
     const bytes=P.fromB64(s.pcm);
     return {name:s.name,rate:s.rate,root:60,pcm:new Int16Array(bytes.buffer,bytes.byteOffset,bytes.byteLength/2)};
   });
-  file.userSamples=recordings.map(s=>({index:s.index,zone:{sfz:1}}));
+  file.userSamples=recordings.map(s=>({index:s.index,zone:{sfz:1},right:s.right,wrap:s.wrap}));
   return restoreSamples(file,samples);
 };
+/** @param {Sample} s */
+function stereoOf(s) {
+  const right=s.right;
+  if (!right) return {};
+  const pcm=Int16Array.from(right,v=>Math.round(v*32767));
+  return {right:P.toB64(new Uint8Array(pcm.buffer)),wrap:s.loop===0};
+}
 L.songPNG = async (name) => {
   const song = window.S88Doc.own(), us = L.userSamples();
   const samples = us.map(([s]) => ({ name: s.name, rate: s.rate || 44100, root: s.root || 60, pcm: Int16Array.from(s.data || [], v => Math.max(-32767, Math.min(32767, Math.round(v * 32767)))) }));
@@ -329,7 +337,7 @@ L.songPNG = async (name) => {
   // an instrument's zone (ui/os/core/instrument.js) keeps its group, keys, layer, tuning and loop (zone: absent for a lone sample)
   /** @param {Sample} s */
   const zoneOf = s => s.group && !/^U[0-9]+$/.test(s.group) ? { ...(s.cat==='SFZ'?{sfz:1}:{}), group: s.group, root: s.root, lo: s.lo, hi: s.hi, vel: s.vel, rr: s.rr, tune: s.tune, loop: s.loop != null && s.loop >= 0 ? [s.loop, s.loopEnd] : null } : undefined;
-  if (us.length) file.userSamples = us.map(([s, i]) => ({ index: i, name: s.name, zone: zoneOf(s) }));
+  if (us.length) file.userSamples = us.map(([s, i]) => ({ index: i, name: s.name, zone: zoneOf(s), ...stereoOf(s) }));
   return P.exportSong(JSON.stringify(L.filmsIn ? await L.filmsIn(file) : file), M, samples);
 };
 /** @template {RawSong} S @param {S} o @param {PngSample[]} samples @returns {Promise<S>} */
@@ -338,8 +346,8 @@ async function restoreSamples(o,samples) {
     const tracks = Array.isArray(o.tracks) ? o.tracks : [];
     if (tracks.some(t=>t.patch?.sampler)) {
       let total=0,largest=0;
-      for (const sample of samples) {
-        total+=sample.pcm.byteLength;
+      for (const [k,sample] of samples.entries()) {
+        total+=sample.pcm.byteLength*(o.userSamples?.[k]?.right?2:1);
         largest=Math.max(largest,sample.pcm.byteLength);
       }
       if (!await P.sampleFits(total,largest+44))
@@ -350,17 +358,37 @@ async function restoreSamples(o,samples) {
     for (let k = 0; k < samples.length; ++k) {
       const s = samples[k];
       if (!s) continue;
-      const wav = P.wav(s.pcm, s.rate);
-      const buf = wav.buffer instanceof ArrayBuffer && !wav.byteOffset && wav.byteLength === wav.buffer.byteLength
-        ? wav.buffer : new Uint8Array(wav).buffer;
+      const old = o.userSamples?.[k];
       try {
-        const ni = await M.importSample(buf, s.name,true);
+        let ni;
+        if (typeof old?.right==='string') {
+          const bytes=P.fromB64(old.right);
+          if (bytes.byteLength!==s.pcm.byteLength) throw Error('The two sample channels have different lengths');
+          const right=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+          ni=await M.putStereo(s.pcm.length,s.rate,s.name,!!old.wrap,(at,n)=>{
+            const pair=new Int16Array(2*n);
+            for (let i=0;i<n;i++) {
+              pair[2*i]=s.pcm[at+i];
+              pair[2*i+1]=right.getInt16(2*(at+i),true);
+            }
+            return pair;
+          },undefined,true);
+        } else {
+          const wav = P.wav(s.pcm, s.rate);
+          const buf = wav.buffer instanceof ArrayBuffer && !wav.byteOffset && wav.byteLength === wav.buffer.byteLength
+            ? wav.buffer : new Uint8Array(wav).buffer;
+          ni = await M.importSample(buf, s.name,true);
+        }
         if (!Number.isInteger(ni) || ni<0) throw Error('Cannot load the recording. The previous song is still open.');
-        const old = (o.userSamples || [])[k];
         if (old) map[old.index] = ni;
         if (old?.zone && M.sampleZone) {
-          let pk = 0; for (const v of s.pcm) pk = Math.max(pk, Math.abs(v));
-          if (!await M.sampleZone(ni, {...old.zone,peak:pk/32767},true)) throw Error('Cannot restore the sample zone');
+          // Uploaded shorts already have the saved level. Only WAV import normalized it.
+          const zone={...old.zone};
+          if (!old.right) {
+            let pk = 0; for (const v of s.pcm) pk = Math.max(pk, Math.abs(v));
+            zone.peak=pk/32767;
+          }
+          if (!await M.sampleZone(ni,zone,true)) throw Error('Cannot restore the sample zone');
         }
       } catch (e) {
         if (M.call) await M.call('sampleGc',Object.values(map));

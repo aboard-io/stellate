@@ -7,7 +7,7 @@ import { glass, history, walk } from './glass.mjs';
 
 const { M, C } = await begin(), D = window.S88Doc, t = 2;
 await C.run('song.init');
-for (const type of ['DRIVE', 'FILTER']) C.exec('insert.add', { t, type });
+for (const type of ['FUZZLAB', 'FILTERLAB']) C.exec('insert.add', { t, type });
 const song = JSON.stringify(M.song);
 const rows = pairs({ kind: ['chip', 'device'], by: ['mouse', 'pen', 'touch'], scroll: [false, true], reverse: [false, true] });
 const waits = c => c.by === 'touch' && c.scroll;
@@ -23,15 +23,15 @@ function machine(c) {
     lost: { stray: 'lost', up: 'rest' },
   } };
 }
-const effects = () => M.song.tracks[t].inserts.map(q => q.type);
+const effects = () => M.song.tracks[t].inserts.slice().sort((a,b) => a.cell - b.cell).map(q => q.type);
 function start(c) {
   D.load(JSON.parse(song));
-  const past = history(M, D, () => C.exec('insert.add', { t, type: 'PHASER' }));
+  const past = history(M, D, () => C.exec('insert.add', { t, type: 'MODLAB' }));
   const calls = [], act = (id, ...a) => { calls.push(id); return C.exec(id, ...a); };
-  const g = glass(['ui/kit/plain.js', 'ui/kit/hold.js', 'ui/kit/lfo-shape.js', 'ui/mod-table.js', 'ui/mod-drag.js', 'ui/daw-devices.js'], {
-    S88: M, S88App: window.S88App, S88D: window.S88D, S88Units: { number: String }, S88Doc: D, S88L10n: window.S88L10n, S88C: { exec: act },
+  const g = glass(['ui/kit/plain.js', 'ui/kit/hold.js', 'ui/kit/lfo-shape.js', 'ui/mod-table.js', 'ui/mod-drag.js', 'ui/daw-effects.js'], {
+    S88: M, S88App: window.S88App, S88D: window.S88D, S88Units: { number: String }, S88Doc: D, S88L10n: window.S88L10n, S88C: { exec: act, can: C.can, whyNot: C.whyNot },
     innerWidth: 800, innerHeight: 600, MutationObserver: class { observe() {} disconnect() {} },
-    S88DawRecord: { cards: () => [] }, S88DawTracks: { toUp: x => x }, S88SynthIcons: { of: () => ({}) }, S88DawMixing: () => ({ goesTo() {}, sentTo: () => [], buses: () => [] }), S88DawRacks: () => ({ card: () => null }),
+    S88FxFace: { small: () => null }, S88Icons: { effect: () => ({}), svg: () => '' },
   });
   const { win, root, doc } = g, { h } = win.S88Plain;
   const r = { c, g, past, calls, taps: 0, says: [], hand: g.hand(c.by), second: g.hand('touch'), x: c.reverse ? 350 : 150, sign: c.reverse ? -1 : 1 };
@@ -48,17 +48,14 @@ function start(c) {
     doc.elementFromPoint = (...p) => doc.elementsFromPoint(...p)[0];
     win.S88ModDrag(helpers).grab(r.grip, r.src, () => ++r.taps);
   } else {
-    // Lay out just the two headers, leaving the production card-to-slot mapping intact.
-    const dev = win.S88DawDevices({ ...helpers, TR: { midiInto: () => -1 }, Z: { instrument: () => [], eq() {} },
-      K() {}, tint() {}, soundCards: () => [], fxCard: () => ({}),
-      D: { lay(body, list) { for (const q of list.filter(Boolean)) body.append(h('div', {}, q.moves && h('header'))); } },
-    });
-    dev.draw(root);
-    const slots = root.querySelectorAll('[data-slot]');
-    slots.forEach((e, i) => { e.box = box(150 + 200 * i); e.offsetWidth = 60; });
+    const grid = () => win.S88DawEffects.card({ ...helpers, fxName: x => x.type, fxHost: () => ({}) }, { t }).el;
+    root.append(grid());
+    const slots = root.querySelectorAll('.occupied');
+    slots.forEach((e, i) => { e.box = box(150 + 200 * i); });
+    doc.elementFromPoint = x => slots.find(e => Math.abs(x - e.box.left - 30) < 30) || null;
     [r.card, r.next] = c.reverse ? slots.reverse() : slots;
-    r.grip = r.card.querySelector('header');
-    repaint = () => dev.draw(root);
+    r.grip = r.card.children.find(el => el.className === 'lg-open');
+    repaint = () => root.replaceChildren(grid());
   }
   if (c.scroll) Object.assign(r.grip.parentElement, { scrollWidth: 900, clientWidth: 500, scrolls: { overflowX: 'auto' } });
   return r;
@@ -82,15 +79,13 @@ function look(r, { from, by, to }) {
     assert.equal(r.no.dataset.mv, carried ? 'no' : undefined);
     assert.equal(r.yes.classList.contains('mvover'), to === 'over');
     assert.equal(r.no.classList.contains('mvover'), to === 'away');
-  } else if (carried) {
-    assert.ok(r.card.classList.contains('up'));
-    assert.equal(r.next.classList.contains('gives'), to === 'over');
-    assert.equal(r.card.style.transform, 'translateX(' + (r.hand.x - r.x) + 'px)');
+  } else {
+    assert.equal(r.next.classList.contains('drop'), to === 'over');
+    if (!carried) assert.ok(!root.querySelector('.drop'));
   }
-  if (!chip && to === 'lost') assert.ok(!root.querySelector('.up') && !root.querySelector('.gives'));
   const drop = by === 'up' && from === 'over';
   assert.equal(r.taps, Number(chip && by === 'up' && ['waiting', 'pressed'].includes(from)), 'press count');
-  assert.deepEqual(r.calls, drop ? [chip ? 'mod.wire' : 'insert.move'] : []);
+  assert.deepEqual(r.calls, drop ? [chip ? 'mod.wire' : 'grid.move'] : []);
   if (to !== 'rest') return r.past.unchanged();
   assert.ok(!win.S88Plain.dragging && !win.S88Hold.several);
   if (chip) {
@@ -99,7 +94,7 @@ function look(r, { from, by, to }) {
       assert.equal(route?.r.amt, 25);
       assert.ok(root.querySelector('.mvbubble'), 'no amount offered');
     } else if (by === 'up' && from === 'away') assert.equal(r.says.length, 1);
-  } else assert.deepEqual(effects(), drop ? ['FILTER', 'DRIVE'] : ['DRIVE', 'FILTER']);
+  } else assert.deepEqual(effects(), drop ? ['FILTERLAB', 'FUZZLAB'] : ['FUZZLAB', 'FILTERLAB']);
   r.past.finish(drop);
 }
 await walk('carrying chips and devices', rows, machine, start, does, look);

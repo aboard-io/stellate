@@ -121,7 +121,8 @@ test('export uses the active Canvas performance without saving',async()=>{
   await import('../ui/export-core.js');
   window.S88Export=globalThis.S88Export;
   await import('../ui/export-page.js');
-  const web=window.S88Web, worker=globalThis.Worker;
+  const web=window.S88Web, worker=globalThis.Worker, offline=A.renderOffline;
+  delete A.renderOffline; // exercise the browser worker instead of the headless renderer
   window.S88Web={exportRoms:async()=>({})};
   globalThis.Worker=class {
     postMessage({job}) { this.onmessage({data:{done:{job}}}); }
@@ -133,7 +134,7 @@ test('export uses the active Canvas performance without saving',async()=>{
     assert.deepEqual(expected,JSON.parse(M.songForEngine(M.song)).tracks[0].patterns);
     assert.deepEqual(job.song.tracks[0].patterns,expected);
     assert.equal(M.songJSON(),before);
-  } finally { A.audition.hold('chalk');window.S88Web=web;globalThis.Worker=worker; }
+  } finally { A.audition.hold('chalk');window.S88Web=web;globalThis.Worker=worker;A.renderOffline=offline; }
 });
 test('re-routing skips the lane and undo restores it',async()=>{
   await init(); put('pump');

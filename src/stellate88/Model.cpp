@@ -2273,6 +2273,7 @@ static void readTrack(Song& s, const Json& j, int t, const Json& edits = {}) {
     char nm[24];
     std::snprintf(nm, sizeof nm, "TRACK %d", t + 1);
     tr.name = tj["name"].str(nm);
+    tr.printDelay = std::clamp(inum(tj["bounce"], "delay", 0), 0, 65535);
     tr.mode = std::clamp(inum(tj, "mode", 0), 0, 4);
     // its keys to the octave: the song's, or its own tuning's (made even for twelve, where the song's are not)
     if (tr.mode == MODE_DRUMS) tr.oct = nullptr;
@@ -2389,6 +2390,9 @@ static void readTrack(Song& s, const Json& j, int t, const Json& edits = {}) {
     for (int k = 0; k < 4; ++k) tr.lossSends[k] = clampf(float(tj["lossSends"][size_t(k)].num(0)), 0, 100) / 100;
     tr.sendPre = 0;
     for (int k = 0; k < numBuses; ++k) if (tj["sendPre"][size_t(k)].integer(0)) tr.sendPre |= 1 << k;
+    tr.skipStem = tj["skipStem"].integer(0) != 0;
+    tr.printedFrom = tj["bounce"]["from"].num(0);
+    tr.printedEnd = tj["bounce"]["end"].num(0);
     tr.phase = inum(tj, "phase", 0) ? 1 : 0;
     tr.arm = inum(tj, "arm", 0) != 0;
     tr.inputBus = inum(tj, "inputBus", 0);
@@ -2748,6 +2752,13 @@ Song songFromJson(const Json& j0) {
     }
     if (j["io"].isObject()) s.io = ioMatrixFromJson(j["io"]);
     else s.io.ensureDefaults();
+    for (int t = 0; t < s.nTracks; ++t) {
+        const auto& track = s.tracks[size_t(t)];
+        auto& route = s.io.tracks[size_t(t)];
+        route.inputBus = track.inputBus;
+        route.monitor = MonitorMode(track.monitor);
+        route.arm = track.arm;
+    }
     for (const auto& tm : j["tempo"].items())
         if (tm.isObject()) s.tempo.emplace_back(std::max(0, tm["bar"].integer(0)), bpmIn(tm["bpm"].num(s.bpm)));
     std::stable_sort(s.tempo.begin(), s.tempo.end(), [](const auto& a, const auto& b) { return a.first < b.first; }); // (two at one bar are a step, in their order)

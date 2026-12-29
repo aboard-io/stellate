@@ -16,7 +16,7 @@
  },
  "commands": {
   "track.capture": {
-   "about": "Keep the notes played on this track in the last five minutes. While stopped, leave out `tempo` to get the suggested beats per minute and the first beat in milliseconds.",
+   "about": "On an audio track, print a new track from the given bar. On an instrument, keep the notes played in the last five minutes. When stopped, leave out `tempo` to get the suggested tempo and first beat.",
    "args": {
     "tempo": "Use \"use\", \"half\" or \"double\" for the suggested tempo, or \"keep\" to stay at the song tempo.",
     "bar": "Where to start when stopped, counting from 0. Without it, the chosen part."

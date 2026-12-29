@@ -311,6 +311,8 @@ function work(region, thing) {
     // (a phone has one mixer, on the Map as in the song)
     // (a track that plays another's instrument has neither a sound, nor effects, nor a channel: only where its notes go)
     const { t } = Places.meaning(thing.id);
+    if (g.U.bouncing && tab === 'sound' && g.U.bouncing.t === t) return W.S88Performance.drawBounce(g,box);
+    if (box.querySelector('.bounce-form')) box.replaceChildren();
     if (t != null && tab !== 'notes' && g.TR.midiInto(t) >= 0) return g.DV.draw(box, null, tab);
     // (a bus is a chain of devices, on the Map as in the song)
     if (/^bus/.test(thing.id)) return g.DV.draw(box, thing.id);

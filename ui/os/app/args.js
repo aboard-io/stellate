@@ -12,7 +12,7 @@ const num = (tip, min, max, unit) => { /** @type {CommandArgAbout} */ const o = 
 const trackOf = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => c.s.tracks[a.t == null ? c.t : a.t];
 const track = index('tracks', c => c.s.tracks, 'The track, from 0'), scene = index('scenes', c => c.s.scenes, 'The scene, from 0'), section = index('sections', c => c.s.sections, 'The section, from 0');
 const pattern = index('patterns', (c, a) => (trackOf(c, a) || { patterns: [] }).patterns, 'The track\'s pattern, from 0'), prog = index('progs', c => c.s.progs, 'The chord sequence, from 0');
-const clip = index('clips', c => c.tr.clips, 'The clip on the track in front, from 0; none given: the one chosen');
+const clip = index('clips', (c,a) => trackOf(c,a)?.clips, 'The clip on the track, from 0; none given: the one chosen');
 const pad = { of: 'pads', tip: 'The drum pad, from 0', min: 0, max: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const t = trackOf(c, a); return t && t.mode === 3 ? M.padsOf(t) - 1 : 15; } };
 const SIXTEENTH = 'sixteenths';
 const W = /** @type {any} */ (window); // (the lists the commands check: read when asked, since most load after this)
@@ -28,6 +28,27 @@ const axis = (/** @type {string} */ k) => num('Where along ' + k, 0, 127);
 const firsts = (/** @type {any[]} */ l) => l.map(x => x[0]);
 const patchAt = (/** @type {CommandCtx} */ c) => (c.drum ? (c.tr.kit || [])[W.S88State.U.pad | 0] : c.tr.patch) || {};
 C.about({
+  'clip.transfer.dest':num('Destination track',0), 'clip.mark.anchor':say('Pin both ends too'),
+  'clip.range.action':word('Edit',()=>['copy','cut','paste','trim','silence','reverse','ripple']),
+  'clip.range.from':num('First frame',0), 'clip.range.end':num('First frame after the selection',1),
+  'clip.normalize.mode':word('Measure',()=>['peak','LUFS']), 'clip.normalize.target':num('Target',-60,0),
+  'clip.normalize.truePeak':num('True peak ceiling',-60,0,'dB'),
+  'clip.slice.by':word('Cuts',()=>['markers','transients','grid']),
+  'clip.slice.to':word('Destination',()=>['markers','clips','kit','sampler','groove']),
+  'clip.slice.points':say('Cut frames in the recording'), 'clip.gainEnv.points':say('Pairs of frame and gain in dB'),
+  'clip.sensitivity':num('Sensitivity',0,100,'%'),
+  'clip.detect.what':word('Find',()=>['transients','beats','all']),
+  'bounce.what':word('Source',()=>['clip','selection','track','group','song']),
+  'bounce.tap':word('Signal',()=>['raw','postFx','postFader','master']),
+  'bounce.tail':word('Tail',()=>['none','auto','fixed','wrap']),
+  'bounce.to':word('Destination',()=>['inPlace','newTrack','sampler','file','freeze']),
+  'bounce.k':clip, 'bounce.bus':index('buses',c=>c.s.buses,'Bus from 0'),
+  'bounce.from':num('Start',0,undefined,SIXTEENTH), 'bounce.end':num('End, excluded',0,undefined,SIXTEENTH),
+  'bounce.seconds':num('Fixed tail',0,60,'s'), 'bounce.bars':num('Fixed tail',0,64,'bars'),
+  'bounce.maxTail':num('Longest automatic tail',0,60,'s'),
+  'bounce.sends':say('Include send returns'), 'bounce.mute':say('Mute the source'),
+  'bounce.format':word('WAV depth',()=>['16','24','32f']),
+  'bounce.rate':word('Sample rate',()=>[44100,48000,96000]),
   'macro.values': say(W.S88L10n.t('macro-values')),
   'macro.text': say(W.S88L10n.t('macro-text')),
   'macro.key.key': say(W.S88L10n.t('macro-key-tip')),

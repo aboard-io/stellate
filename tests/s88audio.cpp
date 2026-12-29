@@ -111,6 +111,12 @@ void put32be(std::vector<uint8_t>& o, uint32_t v) { for (int k = 3; k >= 0; --k)
 } // namespace
 
 int main() {
+    {
+        bool ok = false;
+        auto song = Json::parse(R"({"tracks":[{"freeze":{"media":10}},{"bounce":{"media":20,
+            "clips":[{"media":21}],"comps":[{"lanes":[{"media":22}]}]}}]})", &ok);
+        check(ok && mediaOfSong(song) == std::set<int>{10,20,21,22}, "freeze, bounce and undo takes survive save and collection");
+    }
     // ---------------------------------------------------------------- a clip on the grid, sample-exact
     {
         Rig rig(audioRate);
@@ -180,8 +186,8 @@ int main() {
     }
     // ---------------------------------------------------------------- a destructive effect renders as it sounds live
     {
-        const char* effects[] = { "{\"type\":\"DRIVE\",\"p\":[70,50,50,50],\"mix\":100}", "{\"type\":\"FILTER\",\"p\":[30,60,50,50],\"mix\":100}",
-                                  "{\"type\":\"COMPRESSOR\",\"p\":[30,60,40,50],\"mix\":100}", "{\"type\":\"EXCITER\",\"p\":[60,60,50,50],\"mix\":100}" };
+        const char* effects[] = { "{\"type\":\"FUZZLAB\",\"p\":[70,50,50,50],\"mix\":100}", "{\"type\":\"FILTERLAB\",\"p\":[30,60,50,50],\"mix\":100}",
+                                  "{\"type\":\"FREQLAB\",\"p\":[30,60,40,50],\"mix\":100}", "{\"type\":\"MODLAB\",\"p\":[60,60,50,50],\"mix\":100}" };
         for (const char* fxj : effects) {
             Rig live(audioRate);
             const long N = audioRate;

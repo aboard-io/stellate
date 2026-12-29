@@ -15214,7 +15214,7 @@
   "group": "Commands",
   "number": "7.126",
   "path": "ref/cmd-audio",
-  "cells": 59,
+  "cells": 60,
   "heads": [
    {
     "id": "aud-kind",
@@ -15333,12 +15333,28 @@
     "text": "audio.window"
    },
    {
+    "id": "bounce-run",
+    "text": "bounce.run"
+   },
+   {
+    "id": "bounce-unbounce",
+    "text": "bounce.unbounce"
+   },
+   {
     "id": "clip-add",
     "text": "clip.add"
    },
    {
+    "id": "clip-consolidate",
+    "text": "clip.consolidate"
+   },
+   {
     "id": "clip-crossfade",
     "text": "clip.crossfade"
+   },
+   {
+    "id": "clip-detect",
+    "text": "clip.detect"
    },
    {
     "id": "clip-duplicate",
@@ -15347,6 +15363,10 @@
    {
     "id": "clip-fit",
     "text": "clip.fit"
+   },
+   {
+    "id": "clip-gainenv",
+    "text": "clip.gainEnv"
    },
    {
     "id": "clip-mark",
@@ -15365,6 +15385,14 @@
     "text": "clip.mute"
    },
    {
+    "id": "clip-normalize",
+    "text": "clip.normalize"
+   },
+   {
+    "id": "clip-range",
+    "text": "clip.range"
+   },
+   {
     "id": "clip-remove",
     "text": "clip.remove"
    },
@@ -15375,6 +15403,10 @@
    {
     "id": "clip-set",
     "text": "clip.set"
+   },
+   {
+    "id": "clip-slice",
+    "text": "clip.slice"
    },
    {
     "id": "clip-slip",
@@ -15391,6 +15423,10 @@
    {
     "id": "clip-straighten",
     "text": "clip.straighten"
+   },
+   {
+    "id": "clip-transfer",
+    "text": "clip.transfer"
    },
    {
     "id": "clip-trim",

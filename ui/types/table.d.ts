@@ -1333,6 +1333,15 @@ interface TapePartDrag {
   trail?: Array<[number, number, number]>;
 }
 
+interface WaveOverview {
+  draw(ctx: CanvasRenderingContext2D, range: { first:number; last:number; reverse:boolean; ink:string }, width:number, height:number): void;
+}
+interface Window {
+  S88WaveView: {
+    overview(frames:number, pcm:(start:number,end:number)=>Promise<string>, current:()=>boolean): Promise<WaveOverview | null>;
+  };
+}
+
 interface TableTapeOptions {
   run: TableRunFn;
   btn: TablePanelBtnFn | (() => null);

@@ -20,7 +20,8 @@ void clipReach(const Clip& c, double s0, double s1, double secPerStep, std::vect
     if (c.mute || !c.warp || !c.take) return;
     const ClipWarp& w = *c.warp;
     const double unit = w.freeRun ? secPerStep : 1, all = w.q1 * c.loops;
-    const double qa = std::max(0.0, (s0 - c.at) * unit), qb = std::min(all, (s1 - c.at) * unit);
+    auto elapsed = [&](double s) { return w.freeRun && w.tempo ? w.seconds(s) - w.seconds(c.at) : (s - c.at) * unit; };
+    const double qa = std::max(0.0, elapsed(s0)), qb = std::min(all, elapsed(s1));
     if (w.q1 <= 0 || qb < 0 || qa >= all) return;
     auto place = [&](double q) { // (the map, within a pass)
         size_t k = 1;

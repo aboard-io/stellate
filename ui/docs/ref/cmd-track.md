@@ -57,7 +57,7 @@ Table: Commands on this page
 | [`track.autoMode`](#track-automode) | Keeps a word for how the track's fader would write automation. |
 | [`track.auxOut`](#track-auxout) | Chooses where an aux output of a track's rack goes: with the rack's main output, or to a bus of its own. |
 | [`track.bounceInPlace`](#track-bounceinplace) | Put the sound on a new audio track beside the original. |
-| [`track.capture`](#track-capture) | Keep the notes played on this track in the last five minutes. |
+| [`track.capture`](#track-capture) | On an audio track, print a new track from the given bar. |
 | [`track.clock`](#track-clock) | Chooses what the patterns of the selected track do when a new section starts. |
 | [`track.dac`](#track-dac) | Chooses the output converter of the selected track, which colors its sound. |
 | [`track.div`](#track-div) | Sets how long each step of the selected track is. |
@@ -1231,7 +1231,7 @@ See also: [`track.freeze`](cmd-track.md#track-freeze), [`track.unfreeze`](cmd-tr
 track.capture [track=WHOLE] [tempo=TEXT] [bar=WHOLE]
 ```
 
-Keep the notes played on this track in the last five minutes. While stopped, leave out `tempo` to get the suggested beats per minute and the first beat in milliseconds.
+On an audio track, print a new track from the given bar. On an instrument, keep the notes played in the last five minutes. When stopped, leave out `tempo` to get the suggested tempo and first beat.
 
 Table: Arguments of track.capture
 

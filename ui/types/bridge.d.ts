@@ -56,7 +56,7 @@ interface CubeJob { state: number; done: number; id: number }
 /** a take in the engine's media store */
 interface Take { id: number; kind: string; name: string; frames: number; bytes: number; rate: number; bpm?: number; used?: boolean; loaded?: boolean; pts?: number; dims?: number[]; pack?: number; mono?: number }
 /** a take as a song file carries it (M.audioOut, M.audioIn) */
-interface TakeFile { id: number; kind: string; name: string; pcm: string | string[]; rate?: number; bpm?: number; pts?: number; dims?: number[] }
+interface TakeFile { mono?: number; pack?: number; bits?: number; id: number; kind: string; name: string; pcm: string | string[]; rate?: number; bpm?: number; pts?: number; dims?: number[] }
 
 /** the captured tape (RESAMPLE's GRAB): its envelope's 256 peaks */
 interface Tape { buf: Float32Array | null; pos: number; len: number; envelope: Float32Array; secs: number }
@@ -222,6 +222,7 @@ interface S88Model {
   // samples
   toBase64(buf: ArrayBuffer | ArrayLike<number>): string;
   fromBase64(b64: string): ArrayBuffer;
+  putStereo(frames: number, rate: number, name: string, wrap: boolean, read: (at: number, n: number) => Int16Array | Promise<Int16Array>, signal?: AbortSignal, quiet?: boolean): Promise<number>;
   getSample(i: number): Promise<any>;
   lastBounce?: number;
   slicesToKit(t: number, si: number): Promise<any>;

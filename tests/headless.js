@@ -62,12 +62,17 @@ function boot(opts = {}) {
       case 'settings': return { follow: true, syncToHost: true, selected: 0, mode: 'PATTERN', rec: false, metro: false, quant: 100, plugin: true, songVersion: 5 };
       case 'getPageSong': return 'null'; // (the host kept no song of the page's)
       case 'getSong': return fs.readFileSync(R + 'songs/river.json', 'utf8');
-      case 'getSamples': return meta.map((m, i) => ({ index: i, name: m.name, group: m.group, cat: m.cat, vel: m.vel, rr: m.rr, rate: m.rate, root: m.root, loop: m.loop, len: m.len, user: false, slices: null }));
+      case 'getSamples': return eng && engCall(cmd,[]).some(s=>s.user) ? engCall(cmd,[]) : meta.map((m, i) => ({ index: i, name: m.name, group: m.group, cat: m.cat, vel: m.vel, rr: m.rr, rate: m.rate, root: m.root, loop: m.loop, len: m.len, user: false, slices: null }));
       case 'setSong': JSON.parse(args[0]); return true;
       case 'transport': Object.assign(T, args[0] || {}); return true;
       case 'play': T.playing = true; return true;
       case 'stop': T.playing = false; return true;
-      case 'startResample': if (!T.playing) T.playing = true; return true; // as the engine: a resample plays the song to record it
+      case 'sampleBegin': case 'importPcm': {
+        if (!engCall('getSamples',[]).length)
+          global.S88Engine.pieces(eng).list('library',JSON.stringify(meta),fs.statSync(R+'samples.wav').size-44);
+        return engCall(cmd,args);
+      }
+      case 'samplePart': case 'sampleEnd': case 'getSample': return engCall(cmd,args);
       case 'listSongs': return [...saved.songs.entries()].map(([name, png]) => ({ name, modified: 1, png }));
       case 'createSong':
         if (saved.songs.has(args[0])) return false;
@@ -85,7 +90,7 @@ function boot(opts = {}) {
         report: { tracks: [], master: { before: -12, after: -14, gainBefore: 0, gainAfter: 3.5, peak: -2, limited: false, target: -14 } } };
       case 'ramp': case 'stutter': return true;
       case 'bake': return [{ s: 0, n: 0, l: 1, v: 120 }, { s: 3, n: 0, l: 1, v: 120 }, { s: 6, n: 0, l: 1, v: 120 }];
-      case 'chop': return [0, 1000, 2000];
+      case 'chop': return engCall(cmd,args);
       case 'grabTape': return -1;
       case 'sungFind': {
         const was = global.s88SungProgress;
@@ -172,6 +177,30 @@ function boot(opts = {}) {
     run(f);
   }
   const A = window.S88App, O = window.S88Ops, Doc = window.S88Doc, St = window.S88State, X = window.S88Transport;
+  if (!opts.around) {
+    require(R+'clip-analysis.js');
+    require(R+'export-core.js');
+    require(R+'export-page.js');
+    let roms;
+    const bank = name => ({json:fs.readFileSync(R+name+'.json','utf8'),buf:fs.readFileSync(R+name+'.wav')});
+    H.offlineEngine = async rate => {
+      roms ||= {
+        program:await WebAssembly.compile(fs.readFileSync(path.resolve(process.env.S88_ENGINE_DIR || R,'s88engine.wasm'))),
+        lib:bank('samples'), tables:bank('tables'),
+        cards:fs.readdirSync(R+'cards').filter(f=>/^(vox-ml|singer|player-|ddsp-).*\.bin$/.test(f))
+          .map(f=>({name:f.slice(0,-4),buf:fs.readFileSync(R+'cards/'+f)}))
+      };
+      return global.S88Export.openEngine(global.S88Engine,roms,rate);
+    };
+    A.renderOffline = async job => {
+      const X = global.S88Export;
+      return X.result(await X.render(await H.offlineEngine(job.rate),job,{sum:!!job.stems}),job);
+    };
+    window.S88Host.use({download(name,bytes,mime) {
+      saved.exported = { name, base64:Buffer.from(bytes).toString('base64'), mime };
+      return true;
+    }});
+  }
   H.M = window.S88; H.D = window.S88D; H.L = window.S88L; H.P = window.S88PNG; H.U = St.U; H.clone = O.clone; H.undo = () => Doc.undo();
   // (a song is never written in, and it throws here. A test that wants another one, without a command, writes in a copy)
   H.write = f => { const s = O.clone(H.M.song); f(s); H.M.song = s; };
@@ -193,7 +222,10 @@ function boot(opts = {}) {
     const M = H.M, C = window.S88C;
     H.wait(1000); // (the timers the test before left run now, on its state)
     if (T0 && M.transport !== T0) M.transport = T0;
-    if (M.transport.playing || T.playing) M.stop();
+    if (M.transport.playing || T.playing) {
+      M.stop();
+      H.wait(250); // Let the bridge's pending stop expire before the next test supplies its first transport frame.
+    }
     for (const k of Object.keys(T)) delete T[k]; T.playing = false;
     if (M.transport.mode !== 'PATTERN') M.transport.mode = 'PATTERN'; if (M.transport.rec) M.transport.rec = false;
     H.statusCur = undefined; H.statusPatch = undefined; H.replyOverride = undefined;

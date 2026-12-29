@@ -601,7 +601,7 @@ int Engine::pdcMost(const Song& S) const {
             if (s.type != INS_OFF) own += insertMostLate(s, S, sr);
             if (outsideOf(s)) return PDC_CAP - 1; // (a plug-in outside says how late it is as it runs)
         }
-        most = std::max(most, own + pads);
+        most = std::max({most, own + pads, tr.printDelay});
     }
     for (int g = 0; g < std::min(numBuses, S.nBuses); ++g)
         for (const InsertSlot& s : S.buses[size_t(g)].inserts) if (s.type != INS_OFF) most += insertMostLate(s, S, sr);

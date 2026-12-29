@@ -141,9 +141,9 @@ I.fromNamed = files => {
   if (named.length < 2) return null;
   /** @type {RawPart[]} */
   const parts = named.map(f => {
-    const w = I.readWav(f.bytes);
+    const w = I.readWav(f.bytes,true);
     return { name: base(f.name).slice(0, 14).toUpperCase(), wav: f.bytes, root: /** @type {number} */ (I.noteIn(f.name)), dyn: I.velIn(f.name) || 0, rr: rrIn(f.name), tune: 0,
-      loop: w && w.loop ? w.loop.map(x => Math.round(x * kept(w.rate))) : null, peak: w ? peakOf(w.data) : 0 };
+      loop: w && w.loop ? w.loop.map(x => Math.round(x * kept(w.rate))) : null, peak: w ? w.peak : 0 };
   });
   return { name: nameOf(named), parts: level(zoneUp(parts)) };
 };
@@ -545,8 +545,10 @@ I.load = async (plan,managed=false) => {
           const size=Math.ceil(meta.frames*kept(meta.rate))*Math.min(2,meta.count||1)*2;
           if (!await P().sampleFits(size,Math.max(size+44,p.wav.length),plan.parts.length)) throw Error('Not enough RAM');
         }
-        let channels=meta?.data && meta.count===2?I.readWav(p.wav)?.channels:null, rate=meta?.rate;
-        if (p.asset && !channels && !p.asset.meta?.data && typeof OfflineAudioContext!=='undefined') {
+        // The bank reads stereo WAV directly, with one peak and no full float copy.
+        /** @type {Float32Array[] | undefined} */
+        let channels, rate=meta?.rate;
+        if (p.asset && !p.asset.meta?.data && typeof OfflineAudioContext!=='undefined') {
           const hz=Math.min(48000,rate||48000);
           if (!ctx || ctx.sampleRate!==hz) ctx=new OfflineAudioContext(2,1,hz);
           const buf=await ctx.decodeAudioData(p.wav.slice().buffer);

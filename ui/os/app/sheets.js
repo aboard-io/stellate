@@ -90,7 +90,7 @@ const seconds = (song, from, to) => {
 /** bar: from 1 */
 async function piece(song, t, bar, bars) {
   if (!A.printTake) throw new Error(msg('sheets-no-print'));
-  const id = await A.printTake(A.printSource(song, t), t, bar, bar + bars - 1);
+  const id = await A.capturePart(song, t, bar, bars);
   if (!(id > 0)) throw new Error(msg('sheets-no-sound'));
   const all = await take(id), long = seconds(song, bar - 1, bar - 1 + bars), n = Math.round(long * all.rate);
   const cut = x => { const y = new Float32Array(n); y.set(x.subarray(0, n)); return y; };

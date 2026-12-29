@@ -441,6 +441,11 @@ function remix() {
 /** only: the one card of the mixer that is asked for */
 function work(tab, box, only = '') {
   if (tab === 'chords') return chords(box);
+  // Keep the entire path to a captured pointer connected across paints.
+  if (tab === 'notes' && U.tuneClip !== U.t) {
+    const tr = S().tracks[U.t], body = box.querySelector('.wave-editor')?.parentElement;
+    if (body && tr.mode === 4 && !tr.free && tr.clips?.length) return N.notes(body);
+  }
   const color1 = color(U.t), body = h('div', { class: 'body' + (tab === 'notes' ? ' stack' : ''), 'data-scroll': tab, style: { '--c': color1, '--tint': tint(color1) } });
   box.replaceChildren(body);
   if (tab === 'notes') N.notes(body);
@@ -545,7 +550,7 @@ function sound(brief) {
       ...(brief ? [] : [levelMod(t, msg('daw-level'), () => [])]),
     ];
   }
-  if (tr.mode === 4) return window.S88DawClips && (tr.clips || []).length ? [] /* (a card for each: ui/daw-clips.js) */ : [{ el: h('p', { class: 'none' }, msg('daw-this-row-plays-recordings'), h('br'), LENT.enter && h('button', { type: 'button', class: 'pl-b', 'data-k': 'recs', onclick: () => LENT.enter('room:recording') }, msg('daw-record-and-edit'))), w: [4, 6, 99] }];
+  if (tr.mode === 4) return [{ el: h('p', { class: 'none' }, msg('daw-this-row-plays-recordings'), h('br'), LENT.enter && h('button', { type: 'button', class: 'pl-b', 'data-k': 'recs', onclick: () => LENT.enter('room:recording') }, msg('daw-record-and-edit'))), w: [4, 6, 99] }];
   if (tr.mode === 3) return [...sCards, ...drums(tr, t, brief)];
   if (tr.host?.id === 'stand') {
     const T = window.S88Tabletop, tbl = A.tabletop?.(), sl = tr.host.state?.slot, thing = tbl && T?.at(tbl, sl);

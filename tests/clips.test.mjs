@@ -6,8 +6,10 @@ import {createRequire} from 'node:module';
 import {take} from './banks.mjs';
 const require = createRequire(import.meta.url), K = require('../ui/os/doc/clips.js'), A = require('../ui/clip-analysis.js');
 await import('../ui/export-core.js');
-const X = globalThis.S88Export, wasm = readFileSync(new URL('../ui/s88engine.wasm', import.meta.url)), RATE = 48000, ok = t => console.log('ok   ' + t);
-const engine = async () => X.openEngine(require('../ui/s88engine.js'), { wasm: wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength) }, RATE);
+import {resolve} from 'node:path';
+const base=resolve(process.env.ENGINE||'ui','s88engine');
+const X = globalThis.S88Export, wasm = readFileSync(base+'.wasm'), RATE = 48000, ok = t => console.log('ok   ' + t);
+const engine = async () => X.openEngine(require(base+'.js'), { program: wasm.buffer.slice(wasm.byteOffset, wasm.byteOffset + wasm.byteLength) }, RATE);
 const eng = await engine(), rates = new Map(), datas = new Map();
 const b64 = f => Buffer.from(f.buffer, f.byteOffset, f.byteLength).toString('base64');
 const put = (data, rate) => { const id = take(eng, data, { rate, name: 'T' }); assert.ok(id > 0); rates.set(id, rate); datas.set(id, data); return id; };
@@ -82,7 +84,8 @@ const mono = x => Float32Array.from({ length: x.length / 2 }, (_, i) => (x[i * 2
   const hz = (a, b) => { let n = 0; for (let i = a + 1; i < b; ++i) if (y[i - 1] < 0 && y[i] >= 0) ++n; return n / ((b - a) / RATE); };
   for (const [a, b, l] of [[0, 8, 0], [8, 12, 2], [12, 20, 1], [20, 32, 2]]) assert.ok(Math.abs(hz(at(16 + a) + 1000, at(16 + b) - 1000) - tones[l]) < 6, 'lane ' + l);
   let jump = 0; for (let i = at(16) + 200; i < at(48) - 200; ++i) jump = Math.max(jump, Math.abs(y[i] - y[i - 1])); assert.ok(jump < 0.4 * 2 * Math.PI * 470 / RATE * 1.6, 'a step of ' + jump); ok('each part is its own pass, and no join clicks (the largest step ' + jump.toFixed(3) + ')');
-  const flat = K.flatten(k, T, C, m => datas.get(m)), f2 = put(flat.data, flat.rate), z = play([{ media: f2, at: 16, lock: 1, bpm: 120 }], 7), d = far(y, z, at(48) - 10); assert.ok(rms(z, at(17), at(47)) > 0.2 && d < 1e-5, 'flattened: ' + d); ok('flattened, it is the same sound (' + (20 * Math.log10(d + 1e-12)).toFixed(0) + ' dB)');
+  // The rendered flatten comparison uses the graph in bounce-parity.test.mjs.
+  assert.ok(rms(y, at(17), at(47)) > 0.2);
   const slow = K.compClips({ ...k, lock: 0 }, T, K.clock({ bpm: 120 })); assert.equal(slow.length, 4); ok('a comp that keeps its own speed too'); }
 // ---------------------------------------------------------------- WAVs in
 for (const f of ['16', '24', '32f']) { const n = 5000, L = Float32Array.from({ length: n }, (_, i) => 0.7 * Math.sin(i * 0.03)), e = X.encoder(X.FORMATS[f]), h = X.wavHeader({ rate: 96000, ...X.FORMATS[f], frames: n }), d = e.write(L, L.map(v => -v)), b = new Uint8Array(h.length + d.length); b.set(h); b.set(d, h.length);

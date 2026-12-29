@@ -206,6 +206,7 @@ function noteFiles(job, evs = [], rate = 48000) {
 }
 
 // ======================================================================= the engine
+/** @typedef {{id:number, data:Float32Array, meta:Record<string,unknown>}} ExportTakePart */
 /** a file of sounds: its list, and its bytes or a Blob of them (at, bytes: where the data in it is, if that is known)
  * @typedef {{json?:string, buf?:ArrayBuffer, blob?:Blob, at?:number, bytes?:number}} RomFile */
 /** @param {any} factory s88engine.js's @param {{program:WebAssembly.Module | ArrayBuffer, lib?:RomFile, tables?:RomFile, cards?:(RomFile & {name:string})[]}} roms @param {number} rate */
@@ -214,12 +215,31 @@ async function openEngine(factory, roms, rate) {
   const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n) || (m._s88_heap_ask?.(n) ? m._malloc(n) : 0); if (!p) throw new Error('no memory for the song'); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, BLOCK);
   const P = factory.pieces(m), read = P.open(roms); // (the files stay with whoever has them: the engine takes what the song reads)
+  // P.run feeds ROMs synchronously. Keep take requests pending until
+  // the render loop can await their IndexedDB transactions.
+  /** @typedef {[number,string,number,number]} PieceRequest */
+  const needPieces = P.need, pending = /** @type {PieceRequest[]} */ ([]);
+  P.need = () => needPieces().filter((/** @type {PieceRequest} */ item) => {
+    if (!item[1].startsWith('take/')) return true;
+    pending.push(item);
+    return false;
+  });
   let stems = 0;
   return {
-    rate,
+    async stream(/** @type {(id:number,k:number)=>Promise<Float32Array | Int16Array>} */ readPart) {
+      P.feed(read);
+      if (!pending.length) return;
+      for (const [ticket,file,k,n] of pending.splice(0)) {
+        const x = await readPart(Number(file.slice(5)), k);
+        if (!x || x.byteLength < n || !P.put(ticket, new Uint8Array(x.buffer,x.byteOffset,n)))
+          throw Error('Could not stream ' + file + ' part ' + k);
+      }
+      P.done();
+    },
+    rate, live: () => m._s88_live(1),
     call: (/** @type {string} */ cmd, /** @type {any[]} */ ...args) => { const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(P.run(read, () => m.UTF8ToString(m._s88_call(a, b)))); } finally { m._free(a); m._free(b); } },
-    takePart(/** @type {any} */ { id, data, meta }) {
-      const j = str(JSON.stringify(meta)), p = m._malloc(data.byteLength);
+    takePart(/** @type {ExportTakePart} */ { id, data, meta }) {
+      const j = str(JSON.stringify(meta)), p = m._malloc(Math.max(4,data.byteLength));
       try {
         if (!p) throw new Error('no memory for the recording');
         m.HEAPF32.set(data, p >> 2);
@@ -250,7 +270,7 @@ async function openEngine(factory, roms, rate) {
     status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))),
     process: (/** @type {number} */ n) => { m._s88_process(n); const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2, H = m.HEAPF32; return [H.subarray(l, l + n), H.subarray(r, r + n)]; },
     /** the block's stems: on once, then stem(k) -> [left, right] */
-    openStems: () => { if (!m._s88_stems) throw new Error('this engine is too old to make stems'); stems = m._s88_stems(1); return { tracks: m._s88_stem_layout(0), buses: m._s88_stem_layout(1) }; },
+    openStems: (raw = false) => { if (!m._s88_stems) throw new Error('this engine is too old to make stems'); stems = m._s88_stems(raw ? 2 : 1); return { tracks: m._s88_stem_layout(0), buses: m._s88_stem_layout(1) }; },
     stem: (/** @type {number} */ k, /** @type {number} */ n) => { const p = (stems >> 2) + k * 2 * BLOCK, H = m.HEAPF32; return [H.subarray(p, p + n), H.subarray(p + BLOCK, p + BLOCK + n)]; },
     midi: () => { const n = m._s88_midi_out(), out = /** @type {{frame:number, port:number, b:number[]}[]} */ ([]); if (n > 0) { const p = m._s88_midi_out_data() >> 2; for (let i = 0; i < n; ++i) { const [f, h, x] = m.HEAP32.subarray(p + i * 3, p + i * 3 + 3); out.push({ frame: f, port: h >> 8, b: [x >> 16 & 255, x >> 8 & 255, x & 255].slice(0, h & 255) }); } } return out; },
   };
@@ -260,8 +280,8 @@ async function openEngine(factory, roms, rate) {
 /** What to render. times: the seconds at each sixteenth of the song (one more than there are); from, to: sixteenths, on
  * the bars. tail: seconds after the last bar at most, 0 for none (it ends sooner once 0.5 s is under -90 dB).
  * auto: the Studio's automation, [[step, command, ...arguments]] in order
- * @typedef {{song:any, name?:string, media?:any[], samples?:any[], rate:number, format:string, dither?:boolean, bext?:boolean|any, times:ArrayLike<number>, from:number, to:number,
- *   probe?:number[], printTrack?:number, outputs?:{parts?:number[],bus?:number}, tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written'|'mxl', mxl?:boolean, scoreMeta?:any, singing?:string[][], ink?:any, split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
+ * @typedef {{song:any, parts?:ExportTakePart[], name?:string, media?:any[], samples?:any[], rate:number, format:string, dither?:boolean, bext?:boolean|any, times:ArrayLike<number>, from:number, to:number,
+ *   printDelay?:number, skipFrames?:number, stopFrame?:number, fixed?:boolean, wrap?:boolean, raw?:boolean, preMaster?:boolean, pcm?:boolean, probe?:number[], printTrack?:number, outputs?:{parts?:number[],bus?:number}, tail?:number, mix?:boolean, stems?:boolean, stemsThroughMaster?:boolean, midi?:''|'played'|'written', musicxml?:''|'played'|'written'|'mxl', mxl?:boolean, scoreMeta?:any, singing?:string[][], ink?:any, split?:boolean, grown?:any, pdc?:boolean, auto?:any[][], meter?:{num:number, den:number}}} ExportJob */
 
 /** a file being written: bytes gathered into Blobs as it goes, so a long one need not sit in memory */
 class Writer {
@@ -279,11 +299,26 @@ class Writer {
   }
 }
 
-/** a song's takes and its own samples, put in an engine @param {any} eng @param {{media?:any[], samples?:any[], parts?:any[]}} job */
+/** a song's takes and its own samples, put in an engine @param {any} eng @param {{media?:any[], samples?:any[], parts?:ExportTakePart[]}} job */
 function carryIn(eng, job) {
   for (const part of job.parts || []) eng.takePart(part);
   for (const { id, pcm, ...meta } of job.media || []) for (let k = 0, l = Array.isArray(pcm) ? pcm : [pcm]; k < l.length; ++k) if (eng.call('audioPut', id, { ...meta, ...(k ? { more: 1 } : {}), ...(k + 1 < l.length ? { open: 1 } : {}) }, l[k]) !== id) throw new Error('could not load the take ' + (meta.name || id));
-  for (const s of job.samples || []) { const i = eng.call('importPcm', s.pcm, s.rate, s.name); if (i >= 0 && s.zone) eng.call('sampleZone', i, s.zone); }
+  for (const s of job.samples || []) {
+    let i;
+    if (s.stereo) {
+      const ticket = eng.call('sampleBegin', s.frames, s.rate);
+      if (!(ticket > 0)) throw Error('No room for ' + s.name);
+      for (const [k,part] of s.stereo.entries()) {
+        if (eng.call('samplePart', ticket, k*32768, part) !== true) {
+          eng.call('sampleEnd', ticket);
+          throw Error('Could not load ' + s.name);
+        }
+      }
+      i = eng.call('sampleEnd', ticket, s.rate, s.name, +!!s.wrap);
+    } else i = eng.call('importPcm', s.pcm, s.rate, s.name, s.channels||1, +!!s.wrap);
+    if (!Number.isInteger(i) || i < 0) throw Error('Could not load ' + s.name);
+    if (s.zone) eng.call('sampleZone', i, s.zone);
+  }
 }
 /** the song ready in an engine: its takes and its own samples in it, a second of silence run (an engine new to a song
  * glides to its tempo) @param {any} eng @param {ExportJob} job */
@@ -294,18 +329,22 @@ function load(eng, job) {
   if (eng.call('setSong', JSON.stringify(song)) !== true) throw new Error('the engine would not take the song');
   if (job.pdc === false) eng.call('settings', { pdc: 0 });
   for (let i = 0; i < eng.rate; i += BLOCK) { eng.process(BLOCK); if (i % (BLOCK * 64) === 0) eng.status(); }
+  const left = eng.status().left;
+  if (left?.length) throw Error('Could not load ' + left.map((/** @type {any} */ x) => x.what || x.kind).join(', '));
 }
 
 /** Plays the job. io.progress(0..1), io.stopped() -> true to give up, io.rest() -> a promise: a moment for messages.
  * Resolves to null when stopped, else { files: [{name, parts, size, crc, peak, over, frames}], midi, stems, seconds, info }
- * @param {any} eng @param {ExportJob} job @param {{samples?:(l:Float32Array,r:Float32Array)=>void, progress?:(p:number)=>void, stopped?:()=>boolean, rest?:()=>Promise<void>, sum?:boolean}} [io] */
+ * @param {any} eng @param {ExportJob} job @param {{readPart?:(id:number,k:number)=>Promise<Float32Array | Int16Array>, samples?:(l:Float32Array,r:Float32Array)=>void, progress?:(p:number)=>void, stopped?:()=>boolean, rest?:()=>Promise<void>, sum?:boolean}} [io] */
 async function render(eng, job, io = {}) {
+  // Use the same catch-up budget as a listening engine after a seek.
+  eng.live?.();
   load(eng, job);
-  const rate = eng.rate, song = job.song, name = safe(job.name || song.name), times = job.times, secs = times[job.to] - times[job.from], stopAt = Math.round(secs * rate);
+  const rate = eng.rate, song = job.song, name = safe(job.name || song.name), times = job.times, secs = times[job.to] - times[job.from], stopAt = job.stopFrame ?? Math.round(secs * rate), skip = job.skipFrames || 0;
   const probe = job.probe && eng.probe(job.probe);
   const single = job.printTrack;
-  const outputs = single == null ? null : eng.openStems();
-  const slots = job.outputs?.parts ?? [job.outputs?.bus != null ?
+  const outputs = single == null ? null : eng.openStems(job.raw);
+  const slots = job.preMaster ? [outputs.tracks + outputs.buses] : job.outputs?.parts ?? [job.outputs?.bus != null ?
     outputs.tracks + job.outputs.bus : single];
   // A studio may divide its voices among several tracks.
   const combined = [new Float32Array(BLOCK),new Float32Array(BLOCK)];
@@ -321,8 +360,9 @@ async function render(eng, job, io = {}) {
   const throughMaster = !!(job.stems && job.stemsThroughMaster);
   const lay = job.stems && !throughMaster ? eng.openStems() : null, dither = job.dither !== false, w = new Map(), evs = /** @type {{t:number, frame:number, b:number[]}[]} */ ([]);
   const bextFor = desc => job.bext ? { ...(typeof job.bext === 'object' ? job.bext : {}), description: desc, originator: 'STELLATE 88' } : null;
-  const st = eng.status().mix || {}, late = st.latency || 0, pdc = (st.pdc && st.pdc.total) || 0; // (how late the engine's output is: taken off, so bar 1 is at 0)
-  const mixW = job.mix !== false ? new Writer(name + '.wav', rate, job.format, dither, 1, bextFor(name)) : null;
+  const st = eng.status().mix || {}, late = st.latency || 0, pdc = (st.pdc && st.pdc.total) || 0;
+  if (single != null && pdc) job.printDelay = st.pdc.tracks?.[single] || 0; // (how late the engine's output is: taken off, so bar 1 is at 0)
+  const mixW = job.mix !== false ? new Writer(name + '.wav', rate, job.wrap ? '32f' : job.format, dither, 1, bextFor(name)) : null;
   // the stems: a track or a bus that goes to the mix by itself, and what is left of the mix (the loops, a coloured desk's
   // bend, the click): these add up to it. What goes through a bus is there too, apart: it is in the bus's
   const labels = /** @type {{k:number, name:string, sum:boolean}[]} */ ([]);
@@ -338,7 +378,7 @@ async function render(eng, job, io = {}) {
   const mixB = big(), stemB = labels.map(big), preB = big(), restB = big();
   let mixN = 0, stemN = 0;
   // `late` samples of the mix and `pdc` of the stems go before the first that counts
-  let mixSkip = single == null ? late : pdc, stemSkip = pdc, quiet = 0;
+  let mixSkip = skip + (single == null ? late : pdc), stemSkip = skip + pdc, quiet = 0;
   const flushMix = () => {
     if (mixN && io.samples) io.samples(mixB[0].subarray(0, mixN), mixB[1].subarray(0, mixN));
     if (mixN && mixW) mixW.add(mixB[0].slice(0, mixN), mixB[1].slice(0, mixN));
@@ -391,29 +431,70 @@ async function render(eng, job, io = {}) {
   const auto = job.auto || [], tail = Math.max(0, job.tail == null ? 10 : job.tail), most = stopAt + Math.round(tail * rate), t0 = Date.now();
   let ai = 0, done = 0, lastStatus = 0, stopped = false, end = stopAt;
   eng.call('transport', { mode: 'SONG', rec: false, metro: false }); eng.call('locate', { bar: Math.floor(job.from / 16) }); eng.call('play', job.to - Math.floor(job.from / 16) * 16, job.from > 0); // (this much and no more: the next pass's first note may be early)
+  const streams = job.parts?.some(p=>p.meta.away);
+  if (streams) {
+    eng.idle();
+    await eng.stream(io.readPart);
+  }
   const chores = async () => {
     if (done - lastStatus < rate / 30) return true;
     lastStatus = done; if (eng.idle) eng.idle(); else eng.status(); // (the engine's chores, as often as the page has them done)
     if (io.stopped && io.stopped()) return false;
+    if (streams) await eng.stream(io.readPart);
     if (io.rest) await io.rest();
     if (io.progress) io.progress(Math.min(1, done / Math.max(1, stopAt + (tail ? rate : 0))));
     return true;
   };
   const more = Math.max(late, pdc);
   while (true) {
-    if (!stopped && done >= stopAt) { eng.call('stop'); stopped = true; }
-    if (stopped) { if (!tail) { if (done >= stopAt + more) break; } else if (done >= most + more) { end = most; break; } }
+    // Without a tail the requested span is a crop of ongoing playback.
+    // Stopping before PDC has drained changes the final samples of some inserts.
+    if (!tail && done >= stopAt + more) break;
+    if (tail && !stopped && done >= stopAt) { eng.call('stop'); stopped = true; }
+    if (stopped && done >= most + more) { end = most; break; }
     if (ai < auto.length) { const pos = stepAt(times, times[job.from] + done / rate); while (ai < auto.length && auto[ai][0] <= pos + 1e-6) { tell(auto[ai++]); } }
-    const left = (stopped ? most + more : stopAt) - done, n = Math.min(BLOCK, stopped && !tail ? stopAt + more - done : left);
+    const left = (stopped ? most + more : stopAt) - done, n = tail ? Math.min(BLOCK, left) : BLOCK;
     const pk = block(n, done, tail ? most : stopAt, tail ? most : stopAt);
     done += n;
-    if (stopped && tail) { quiet = pk < 3.2e-5 ? quiet + n : 0; if (quiet >= (single == null ? gap : Math.max(gap,rate * 3)) + more) { end = Math.max(stopAt, done - more); break; } }
+    if (stopped && tail && !job.fixed) { quiet = pk < 3.2e-5 ? quiet + n : 0; if (quiet >= gap + more) { end = Math.max(stopAt, done - more); break; } }
     if (!await chores()) return null;
   }
   flushMix(); flushStems();
   // (every file the same length)
   const files = [], sum = !!io.sum;
-  if (mixW) files.push(await mixW.end(sum, end));
+  end -= skip;
+  if (mixW && job.wrap) {
+    // Fold in float before quantizing. A short loop may receive many
+    // revolutions of a delay. Work a take part at a time even for long songs.
+    const body = stopAt - skip, source = await mixW.end(false, end);
+    if (body < 1) throw Error('The loop has no samples');
+    const pcm = new Blob(source.parts.slice(1)), dest = new Writer(mixW.name, rate, job.format, dither, 1, mixW.bext);
+
+    // Match the wrap endpoints without cutting a hole in the loop.
+    const fade = Math.min(Math.floor(body/2), Math.round(.002*rate));
+    const delta = [0,0];
+    for (let i=0; i<end; i+=body) {
+      const first = new Float32Array(await pcm.slice(i*8,i*8+8).arrayBuffer());
+      const last = new Float32Array(await pcm.slice((i+body-1)*8,(i+body)*8).arrayBuffer());
+      for(let c=0;c<2;c++) delta[c] += ((last[c]||0)-(first[c]||0))/2;
+    }
+    for (let i = 0; i < body; i += 65536) {
+      const n = Math.min(65536, body - i), l = new Float32Array(n), r = new Float32Array(n);
+      for (let j = i; j < end; j += body) {
+        const x = new Float32Array(await pcm.slice(j*8, (j+n)*8).arrayBuffer());
+        for (let k=0; k<x.length/2; ++k) { l[k] += x[2*k]; r[k] += x[2*k+1]; }
+      }
+      for(let k=0;k<n;k++) {
+        const d=Math.min(i+k,body-1-i-k);
+        if(d>=fade) continue;
+        const a=(i+k<fade?1:-1)*(.5+.5*Math.cos(Math.PI*d/fade));
+        l[k]+=a*delta[0]; r[k]+=a*delta[1];
+      }
+      dest.add(l,r);
+    }
+    end = body;
+    files.push(await dest.end(sum, end));
+  } else if (mixW) files.push(await mixW.end(sum, end));
   let stems = null;
   if (lay && pre && rest) {
     const kept = []; for (const l of labels) { const x = w.get(l); if (x.enc.peak > 0) kept.push({ sum: l.sum, f: await x.end(sum, end) }); }
@@ -426,6 +507,8 @@ async function render(eng, job, io = {}) {
     const kept = [];
     for (let idx = 0; idx < active.length; ++idx) {
       if (io.stopped && io.stopped()) return null;
+      await io.rest?.();
+      if (io.stopped?.()) return null;
       const { tr, t } = active[idx];
       const stemName = 'Stems/Through master/' + String(t + 1).padStart(2, '0') + ' ' + safe(tr.name, 'Track') + '.wav';
       const sw = new Writer(stemName, rate, job.format, dither, 100 + t, bextFor(name + ' - ' + safe(tr.name, 'Track') + ' (through master)'));
@@ -438,6 +521,10 @@ async function render(eng, job, io = {}) {
       let sd = 0, sStop = false, sSkip = late, sQuiet = 0, sai = 0;
       const bufL = new Float32Array(SIZE), bufR = new Float32Array(SIZE); let bn = 0;
       while (true) {
+        if (!(sd % (BLOCK * 64))) {
+          await io.rest?.();
+          if (io.stopped?.()) return null;
+        }
         if (!sStop && sd >= stopAt) { eng.call('stop'); sStop = true; }
         if (sStop) { if (!tail) { if (sd >= stopAt + late) break; } else if (sd >= most + late) break; }
         if (sai < auto.length) { const pos = stepAt(times, times[job.from] + sd / rate); while (sai < auto.length && auto[sai][0] <= pos + 1e-6) tell(auto[sai++]); }
@@ -490,5 +577,10 @@ function packed(r, job) {
   return { name: one ? names[0] : r.name + '.zip', blob, files: names, seconds: r.seconds, took: r.took, peak: f ? f.peak : 0, over: f ? f.over : 0, left: r.left || [] };
 }
 
-root.S88Export = { carryIn, packed, FORMATS, BLOCK, PPQ, safe, bextChunk, wavHeader, encoder, crc32, zip, noteFiles, temposOf, stepAt, openEngine, load, render, folder };
+/** @param {Awaited<ReturnType<typeof render>>} r @param {ExportJob} job */
+function result(r, job) {
+  if (!r) return null;
+  return job.pcm ? new Blob(r.files[0].parts.slice(1)) : packed(r,job);
+}
+root.S88Export = { result, carryIn, packed, FORMATS, BLOCK, PPQ, safe, bextChunk, wavHeader, encoder, crc32, zip, noteFiles, temposOf, stepAt, openEngine, load, render, folder };
 })(typeof globalThis !== 'undefined' ? globalThis : /** @type {any} */ (self));

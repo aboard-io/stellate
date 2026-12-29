@@ -651,29 +651,27 @@ function card(g,at,label) {
         e.stopPropagation();e.preventDefault();run('insert.remove',{slot:k});
       }
     });
-    open.addEventListener('pointerdown',e=>{
+    W.S88Hold.over(open,e=>{
       if (e.button) return;
       moved=false;
       const target=ev=>document.elementFromPoint(ev.clientX,ev.clientY)?.closest('.lg-cell');
-      open.setPointerCapture(e.pointerId);
-      open.onpointermove=ev=>{
-        if (Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<7) return;
-        moved=true;
-        P.dragging=true;
-        const dest=target(ev);
-        for (const el of field.querySelectorAll('.lg-cell')) el.classList.toggle('drop',dest===el && el!==tile);
-      };
-      open.onlostpointercapture=()=>{
-        open.onpointermove=null;
-        P.dragging=false;
+      const clear=()=>{
         for (const el of field.querySelectorAll('.drop')) el.classList.remove('drop');
       };
-      open.onpointerup=ev=>{
-        P.dragging=false;
-        const dest=target(ev);
-        if (!moved || !field.contains(dest)) return;
-        move(Number(dest.dataset.cell));
-      };
+      W.S88Hold.start(e,{
+        move(ev){
+          if (Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)<7 && !moved) return;
+          moved=true;
+          const dest=target(ev);
+          for (const el of field.querySelectorAll('.lg-cell')) el.classList.toggle('drop',dest===el && el!==tile);
+        },
+        cancel:clear,
+        end(ev){
+          clear();
+          const dest=target(ev);
+          if (moved && field.contains(dest)) move(Number(dest.dataset.cell));
+        }
+      });
     });
     const power=button(msg(item.on===0?'fxface-on':'fxface-off'),()=>run('insert.bypass',{slot:k}),icon('power',15));
     power.className='lg-power';

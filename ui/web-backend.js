@@ -924,16 +924,33 @@ const platform = { // (each called with the engine call's arguments, as EngineCa
       const r = await post({ type: 'call', cmd: 'settings', args: [o || null] });
       return Object.assign(r || {}, { plugin: false, wrapper: 'Web', sampleRate: ctx ? ctx.sampleRate : 48000 });
     },
-    async importSample(/** @type {string} */ b64, /** @type {string | undefined} */ name) { // any audio file the browser can decode, mono, to the engine
+    async importSample(/** @type {string} */ b64, /** @type {string | undefined} */ name) { // any audio file the browser can decode, to the engine
       const at = await post({ type: 'call', cmd: 'importWav', args: [b64, name || 'SAMPLE'] }); // (a WAV or AIFF, read by the engine, keeps its own rate)
       // Only an unrecognized format warrants a second decoder. A failed
       // engine call or a memory refusal must reach the importer unchanged.
       if (at !== -1) return at;
       const buf = await /** @type {AudioContext} */ (ctx).decodeAudioData(fromBase64(b64).buffer).catch(() => null); // (after boot: there is one)
       if (!buf) return -1;
-      const n = Math.min(buf.length, Math.floor(buf.sampleRate * 600)), mono = new Float32Array(n);
-      for (let c = 0; c < buf.numberOfChannels; ++c) { const d = buf.getChannelData(c); for (let i = 0; i < n; ++i) mono[i] += d[i] / buf.numberOfChannels; }
-      return post({ type: 'call', cmd: 'importPcm', args: [toBase64(mono), buf.sampleRate, name || 'SAMPLE'] });
+      // Encode complete groups of three bytes so the blocks concatenate
+      // without padding. Only the last block can be short.
+      const channels = buf.numberOfChannels === 2 ? 2 : 1;
+      const source = Array.from({length:buf.numberOfChannels}, (_,c)=>buf.getChannelData(c));
+      const block = new Float32Array(8190 * channels);
+      const parts = [];
+      for (let at=0; at<buf.length; at+=8190) {
+        const count = Math.min(8190,buf.length-at);
+        for (let i=0; i<count; i++) {
+          if (channels===2) {
+            block[2*i]=source[0][at+i];
+            block[2*i+1]=source[1][at+i];
+          } else {
+            block[i]=0;
+            for (const data of source) block[i]+=data[at+i]/source.length;
+          }
+        }
+        parts.push(toBase64(block.subarray(0,count*channels)));
+      }
+      return post({type:'call',cmd:'importPcm',args:[parts.join(''),buf.sampleRate,name||'SAMPLE',channels]});
     },
     // a card of samples (THE GM CARD, section 58): its files fetched here (the plugin and the native machine read them
     // themselves) and handed to the engine; the page keeps the file, for the engines and its pictures of the samples (M.cardBytes)
@@ -1311,7 +1328,11 @@ window.S88Web = {
       cardFiles.set(name, c.blob);
       await ask({ type: 'card', name, json: c.json, bytes: c.blob.size });
     };
-    return { samples, card, settled: () => ask({ type: 'settled' }), node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
+    const takePut = (/** @type {number} */ take, /** @type {any} */ meta, /** @type {Float32Array} */ x) => {
+      const data = x.slice();
+      return ask({ type: 'takePut', take, meta, data }, [data.buffer]);
+    };
+    return { samples, card, takePut, settled: () => ask({ type: 'settled' }), node: n, context: ac, call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ask({ type: 'call', cmd, args }), dispose };
   },
   masterScope(){
     if (!node || !ctx || ctx.state!=='running' || !ctx.createAnalyser) return null;

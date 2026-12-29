@@ -345,6 +345,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `lock` | object, or `null` | none | The lines that notes are drawn to: see [Lock](#lock) |
 | `chalk` | object, or `null` | none | What is drawn on the track's sheet in the Handwriting room: see [Chalk](#chalk) |
 | `stickies` | list, 0 to 256 objects | empty | The effects, movements and grids on the track. See [Sticky](#sticky). |
+| `bounce` | object | none | The printed take number and the clips, comp choices or mixer state to restore with Unbounce. An added track points to the same take. |
 | `freeze` | object | none | The rendered take. Its `media` is the take number. A `stale` value of 1 means the song has changed since it was made. |
 | `name` | text, up to 24 characters | required | The name of the track |
 | `color` | RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK | `RED` | The color of the track |
@@ -543,6 +544,15 @@ The engine does not read these. The commands that set them write what they mean 
 | `mute` | 0 or 1 | 0 | Silences the clip |
 | `rev` | 0 or 1 | 0 | Plays the clip backwards |
 | `pitch` | number, -48 to 48 | 0 | Transposes the clip, in semitones. Its length stays the same, except in the mode REPITCH |
+| `gainEnv` | list, 0 to 4096 lists | empty | Pairs of take frame and gain in dB, in ascending frame order |
+| `slices` | list, 0 to 256 of 0 to 1,000,000,000 | empty | Cuts inside the clip, in frames of the recording |
+| `curveIn` | number, -1 to 1 | 0 | Bend of the fade in. Zero follows the selected fade shape |
+| `curveOut` | number, -1 to 1 | 0 | Bend of the fade out. Zero follows the selected fade shape |
+| `formantKeep` | 0 or 1 | 0 | Keeps the tone of the voice as pitch moves in FULL |
+| `formant` | number, -12 to 12 | 0 | Moves the spectral envelope in FULL, in semitones |
+| `splitLoop` | 0 or 1 | 0 | The pieces came from a repeated clip. Unchanged passes play as one loop |
+| `loopXfade` | whole number, 0 to 48000 | 0 | Length in frames of the blend at a loop join |
+| `cuts` | list, 0 to 4096 of 1 to 1,000,000,000 | empty | Joins in an edited take, in frames. Playback softens these joins |
 | `curve` | whole number, 0 to 2 | 0 | The shape of the fades: 0 smooth, 1 equal power, 2 straight |
 | `mode` | BEATS, TONES, TEXTURE, FULL, REPITCH | `FULL` | How the clip follows the tempo: see [Recording audio](recording.md) |
 | `grain` | number, 10 to 500 | 100 | The length of a grain in the mode TEXTURE, in milliseconds |

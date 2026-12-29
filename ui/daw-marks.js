@@ -51,7 +51,7 @@ W.S88DawMarks = g => {
     U.bus = null;
     U.mark = { t, i, at: clipsOf(t)[i]?.from || 0 };
     U.sel = [];
-    U.tab = 'sound';
+    U.tab = S().tracks[t].free?'sound':'notes';
     U.shut = false;
     g.paint();
   }

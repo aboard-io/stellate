@@ -426,7 +426,7 @@ async function write(name,map,bank=root.S88.samples) {
       const left=await get(sample);
       const wavePath='audio/'+String(names.size+1).padStart(4,'0')+' '+(s.name||'Sample').replace(/[^\w -]/g,'_')+'.wav';
       names.set(id,wavePath);
-      entries.push({name:folder+'/'+wavePath,data:wave(left,right!=null?await get(right):null,s.rate,{sample,...r})});
+      entries.push({name:folder+'/'+wavePath,data:wave(left,right!=null?await get(right):s.right??null,s.rate,{sample,...r})});
     }
     lines.push('','<region>',fields(r),'sample='+names.get(id));
   }
@@ -685,13 +685,15 @@ async function capture(tr,keys,velocities,engine) {
     if (!engine) for (const s of root.S88.samples.filter(s=>s?.user)) {
       const data=s.data||await root.S88.sampleData(s);
       if (!data) continue;
-      const bytes=new Uint8Array(data.buffer,data.byteOffset,data.byteLength);
-      let raw='',peak=0;
-      for (let i=0;i<bytes.length;i+=8192) raw+=String.fromCharCode(...bytes.subarray(i,i+8192));
+      const right=s.right;
+      let peak=0;
       for (const x of data) peak=Math.max(peak,Math.abs(x));
-      const i=eng.call('importPcm',btoa(raw),s.rate,s.name);
+      if (right) for (const x of right) peak=Math.max(peak,Math.abs(x));
+      const i=right
+        ? eng.call('importWav',root.S88PNG.toB64(wave(data,right,s.rate,{})),s.name)
+        : eng.call('importPcm',root.S88PNG.toB64(new Uint8Array(data.buffer,data.byteOffset,data.byteLength)),s.rate,s.name);
       if (typeof i !== 'number' || i<0) throw Error('Out of sample RAM');
-      eng.call('sampleZone',i,{...s,data:undefined,peak,loop:s.loop>=0?[s.loop,s.loopEnd]:null});
+      eng.call('sampleZone',i,{...s,data:undefined,right:undefined,peak,loop:s.loop>=0?[s.loop,s.loopEnd]:null});
     }
     for (const [i,key] of keys.entries()) for (const [j,vel] of velocities.entries()) {
       eng.call('allOff');

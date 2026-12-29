@@ -22,12 +22,13 @@ function novelty(x, rate) {
   return { all, low, n, E };
 }
 /** the attacks, to about a millisecond */
-function onsets(x, rate, nov = novelty(x, rate)) {
+function onsets(x, rate, nov = novelty(x, rate), sensitivity = 50) {
   const { all, n, E } = nov, w = Math.round(0.03 * rate / HOP), wide = Math.round(0.25 * rate / HOP), out = [];
   const sum = new Float64Array(n + 1); for (let h = 0; h < n; ++h) sum[h + 1] = sum[h] + all[h];
   for (let h = 0; h < n; ++h) {
     const lo = Math.max(0, h - wide), hi = Math.min(n, h + wide), mean = (sum[hi] - sum[lo]) / (hi - lo);
-    if (all[h] < 0.35 || all[h] < mean * 2.5) continue;
+    const scale = 2 ** ((50 - sensitivity) / 25);
+    if (all[h] < 0.35 * scale || all[h] < mean * 2.5 * Math.sqrt(scale)) continue;
     let top = true; for (let j = Math.max(0, h - w); j <= Math.min(n - 1, h + w) && top; ++j) if (all[j] > all[h] || (all[j] === all[h] && j < h)) top = false;
     if (!top) continue;
     // back to where it begins: the first sample past a tenth of the way from the quiet before to the loudest of the attack
@@ -96,8 +97,22 @@ function tempo(x, rate, hits, nov = novelty(x, rate)) {
   let d = 0; for (let j = 1; j < 4; ++j) if (bar[j] > bar[d] * 1.05) d = j;
   return { bpm: 60 * rate / per, beat: Math.max(0, Math.round(off)), down: Math.max(0, Math.round(off + d * per)), sure: Math.max(0, Math.min(1, (pick.on - 0.4) / 0.6)) * Math.min(1, first / zero * 3 + first / (sum / count) / 6) };
 }
-const api = { onsets, hits, tempo, novelty, all: (x, rate) => { const nov = novelty(x, rate), hits = onsets(x, rate, nov); return { hits, tempo: tempo(x, rate, hits, nov) }; } };
+const api = { onsets, hits, tempo, novelty, all: (x, rate, sensitivity=50) => { const nov = novelty(x, rate), hits = onsets(x, rate, nov, sensitivity); return { hits, tempo: tempo(x, rate, hits, nov) }; } };
 root.S88ClipAnalysis = api; if (typeof module !== 'undefined') module.exports = api;
 if (typeof window === 'undefined' && typeof importScripts === 'function') try { importScripts('faults.js'); } catch { /* it works without it */ }
-if (typeof window === 'undefined' && typeof importScripts === 'function') root.onmessage = e => { try { root.postMessage(api.all(e.data.x, e.data.rate)); } catch (err) { root.S88Faults?.error('', err); root.postMessage({ error: String(err && err.message || err) }); } };
+if (typeof window === 'undefined' && typeof importScripts === 'function') root.onmessage = e => { try {
+  const {x,rate,sensitivity,part}=e.data;
+  if(part==null) return root.postMessage(api.all(x,rate,sensitivity));
+  if(!root.referenceMath) importScripts('os/app/reference-math.js');
+  const analyze=root.referenceMath.spectrum(rate), mono=new Float32Array(2048);
+  const levels=new Uint8Array(192*Math.ceil(x.length/2048));
+  for(let j=0;j*2048<x.length;j++) for(let ch=0;ch<2;ch++) {
+    for(let i=0;i<2048;i++) {
+      mono[i]=x[j*2048+2*i-1024+ch]||0;
+    }
+    const bands=analyze(mono);
+    for(let i=0;i<96;i++) levels[(2*j+ch)*96+i]=Math.max(0,Math.min(255,(bands[i]+85)*3));
+  }
+  root.postMessage({part,levels},[levels.buffer]);
+} catch (err) { root.S88Faults?.error('', err); root.postMessage({ error: String(err && err.message || err) }); } };
 })(typeof self !== 'undefined' ? self : globalThis);

@@ -374,3 +374,18 @@ body.notation-inside .pl-pop { z-index: 100 }
 .map-ticks { height: 24px; color: var(--pl-soft); font-size: 12px }
 .map-lanes :is(.map-parts, .map-ticks) > span { box-sizing: border-box; padding: 3px 6px; border-left: 1px solid #c6cdd0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 .map-parts > span { background: #e8eced; font-weight: 700; line-height: 28px }
+
+#daw .draw:has(> .bounce-form) { display:block; overflow:auto }
+.bounce-form { display:flex; flex-wrap:wrap; align-items:end; gap:8px; padding:12px }
+.bounce-form label { display:grid; gap:4px; font-weight:600 }
+.bounce-form input { box-sizing:border-box; height:44px; width:90px; font:inherit }
+.pl .bounce-form button, .pl.bounce-job button { min-height:44px; gap:7px; max-width:100%; white-space:normal }
+.pl .bounce-form button[type=submit]:is(:hover,:active,:disabled,:enabled) { background:#192c40; color:white }
+.bounce-form output { width:100%; overflow-wrap:anywhere }
+.bounce-jobs { position:fixed; z-index:10000; bottom:max(12px,env(safe-area-inset-bottom)); right:12px;
+  display:grid; gap:6px; width:min(420px,100% - 24px); max-height:50vh; overflow:auto }
+.pl.bounce-job { display:flex; min-width:0; align-items:center; gap:10px; box-sizing:border-box; width:100%; padding:6px 10px;
+  background:white; color:#192c40; border:1px solid #acb5be; border-radius:9px; box-shadow:0 3px 10px #18223030 }
+.bounce-job span { max-width:26%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+.bounce-job progress { flex:1; min-width:20px; accent-color:#16735b }
+.bounce-job strong { font-variant-numeric:tabular-nums }

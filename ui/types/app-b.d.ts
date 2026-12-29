@@ -244,6 +244,7 @@ interface FilesParts {
 /** a clip of an AUDIO track (track.clips): its take (media), where (at, sixteenths), its trim (from, len frames; 0 the
  *  whole take), loops, fades (frames), gain (dB), lock (1: its bars kept at any tempo, at its bpm) */
 interface AudioClip {
+  cuts?: number[]; formantKeep?: number; formant?: number; loopXfade?: number;
   media: number; at?: number; from?: number; len?: number; loops?: number; fadeIn?: number; fadeOut?: number; gain?: number; lock?: number; bpm?: number;
   mute?: number; rev?: number; pitch?: number; curve?: number; mode?: string; marks?: number[][]; hits?: number[]; passes?: number[]; name?: string; comp?: string;
   sung?: { v: number; notes: any[] }; // (docs/PITCH.md)
@@ -770,8 +771,25 @@ interface S88AppApi {
   printedLane(lane:{ target?:{ track?:number } }): boolean;
   frozenPlayback(s:Song): Song;
   freezeRule(before:Song, s:Song): Op[];
+  clipboardAudio?: {media:number};
+  listenTake(id:number,sensitivity?:number):Promise<{hits:number[];tempo?:{bpm:number;down:number}}>;
+  detected?: {bpm?:number;down?:number;hits:number[]};
+  capturePart(s:Song,t:number,bar:number,bars:number):Promise<number|boolean|{sample:number}|{peak:number,lufsI:number,truePeak:number}>;
+  captureAudio: { when(c:CommandCtx,a:CommandArgs):boolean; whyNot(c:CommandCtx,a:CommandArgs):string; run(c:CommandCtx,a:CommandArgs):CommandResult };
+  printRules: {
+    keys(tr:Track,s:Song,t:number):number[];
+    watch?:(t:number)=>{signal:AbortSignal;progress:(p:number)=>void;error?:(msg:string)=>void}|undefined;
+    whyNot(c:CommandCtx,a:CommandArgs):string;
+    sourceChanged(before:Song,after:Song,t:number):string;
+    mixOf(tr:Track):Partial<Track>;
+    mixer(l:NonNullable<Song['automation']>[number]):boolean;
+    belongs(l:NonNullable<Song['automation']>[number],t:number):boolean;
+    lanes(tr:Track, keep:boolean):Pattern[];
+    generation():number;
+  };
+  printTake(s:Song,t:number,from:number,to:number,options:Record<string,unknown>):Promise<number|boolean|{sample:number}|{peak:number,lufsI:number,truePeak:number}>;
   printSource(s:Song, t:number): Song;
-  printTake?(s:Song, t:number, from:number, to:number): Promise<number | false>;
+  printTake(s:Song, t:number, from:number, to:number): Promise<number | false>;
 }
 
 interface Window {

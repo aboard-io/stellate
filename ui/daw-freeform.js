@@ -59,26 +59,22 @@ function clipPicture(cv, clip, tr, w, ht, stroke = 'rgba(255,255,255,.92)') {
   const curve = clip.fadeCurve || 'EQUAL';
 
   if (tr && tr.freeKind === 'AUDIO') {
-    // Draw fade-shaped waveform sketch (non-destructive gain/offset/warp aware).
-    const mid = ht * 0.5, amp = ht * 0.36;
-    const gainLin = clamp(Math.pow(10, (clip.gainDb || 0) / 20), 0.08, 2.5);
-    const seed = (clip.media || 7) * 9301 + Math.round((clip.offset || 0) * 1000) * 49297;
-    ctx.strokeStyle = stroke;
-    ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    const cols = Math.min(220, Math.max(16, Math.round(w / 2)));
-    for (let i = 0; i <= cols; ++i) {
-      const u = i / cols, t = u * dur;
-      const src = clip.warpPts && clip.warpPts.length ? FF.warpDstToSrc(clip.warpPts, t) : t;
-      const fg = FF.fadeGain(t, dur, fadeIn, fadeOut, curve);
-      const phase = ((src + (clip.offset || 0)) * (clip.rate || 1) * 23.7 + (seed % 97)) * 6.28318;
-      const env = 0.35 + 0.65 * Math.abs(Math.sin(src * 3.1 + (seed % 19)));
-      const y = clamp(Math.sin(phase) * env * fg * gainLin * amp, -ht * 0.46, ht * 0.46);
-      const px = u * w;
-      ctx.moveTo(px, mid - Math.abs(y));
-      ctx.lineTo(px, mid + Math.abs(y));
+    const take=window.S88Takes?.info(clip.media);
+    if(!take) return;
+    const picture=window.S88DawClips.picture;
+    const read=seconds=>{
+      const elapsed=clip.warpPts?.length?FF.warpDstToSrc(clip.warpPts,seconds):seconds;
+      return ((clip.offset||0)+elapsed*(clip.rate||1))*take.rate;
+    };
+    const c={media:clip.media,gain:clip.gainDb||0,fadeIn:fadeIn*take.rate,fadeOut:fadeOut*take.rate};
+    const geo={from:read(0),len:read(dur)-read(0),loops:1,at:t=>read(t)-read(0)};
+    picture.wave(ctx,c,geo,0,w,0,ht,x=>dur*x/w,w,stroke);
+    if(!picture.ready(c)) {
+      const stop=picture.watch(()=>{
+        stop();
+        if(cv.isConnected) clipPicture(cv,clip,tr,w,ht,stroke);
+      });
     }
-    ctx.stroke();
   } else {
     // MIDI continuous note preview.
     const notes = Array.isArray(clip.notes) ? clip.notes : [];

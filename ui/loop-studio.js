@@ -669,7 +669,12 @@ async function buildLoss(n, what, host, w) {
   function main() { const l = one(); if (l.state === 'EMPTY') { if (C.can('loop.rec', { k: dk })) capture(false); return; } M.start(); if (l.state === 'STOP') return ex('loop.play', { k: dk }); if (set().solo) ex('loss.listen', { k: dk, key: 'solo' }); ex('loop.stop', { k: dk }); }
   const peaks = (/** @type {number} */ i, /** @type {any} */ l) => {
     if (!l.media || !['PLAY', 'STOP'].includes(l.state)) return waves[i] = null;
-    if (waves[i]?.media !== l.media) { const e = waves[i] = { media: l.media, data: /** @type {any} */ (null), quiet: false }; M.audioPeaks(l.media, 0, 0x7fffffff, 300).then((/** @type {any} */ p) => { if (waves[i] !== e || p?.length !== 600) return; const top = Math.max(...[...p].map(Math.abs)); e.quiet = !top; e.data = [...p].map(v => v / Math.max(0.125, top)); d.rev++; }).catch(() => {}); }
+    if (waves[i]?.media !== l.media) { const e = waves[i] = { media: l.media, data: /** @type {any} */ (null), quiet: false, view:null };
+      if(l.frames && root.S88WaveView) {
+        root.S88WaveView.overview(l.frames,(a,b)=>M.call('audioPcm',l.media,a,b),()=>waves[i]===e)
+          .then(view=>{e.view=view;d.rev++;}).catch(()=>{ /* use the engine peaks */ });
+      }
+      M.audioPeaks(l.media, 0, 0x7fffffff, 300).then((/** @type {any} */ p) => { if (waves[i] !== e || p?.length !== 600) return; const top = Math.max(...[...p].map(Math.abs)); e.quiet = !top; e.data = [...p].map(v => v / Math.max(0.125, top)); d.rev++; }).catch(() => {}); }
     return waves[i];
   };
   const feeds = h('div.lp-wide.rg-lines.fill'), length = select('How long', v => ex('loss.length', { k: dk, value: +v, tracks: 1 })), grid = k.seg('Recording starts on', [[0, 'The bar'], [4, 'The beat']], 0, (/** @type {number} */ v) => { if ((set().grid === 4) !== (v === 4)) ex('loss.grid', { k: dk, tracks: 1 }); });
@@ -696,7 +701,8 @@ async function buildLoss(n, what, host, w) {
     live(wave, [d.rev, dk, l.state, Math.round(pos * 400), wave.clientWidth, !!p?.data, l.generation, Math.round((l.inputPeak || 0) * 40)].join(), () => {
       const f = k.fit(wave); if (!f) return; const { g, w: W, h: Hh } = f, c = k.ink(), mid = Hh / 2, red = l.state === 'REC'; g.fillStyle = c.bg; g.fillRect(0, 0, W, Hh); g.strokeStyle = c.grid; g.lineWidth = 1; g.beginPath(); for (let i = 1; i < 8; i++) { g.moveTo(W * i / 8, 0); g.lineTo(W * i / 8, Hh); } g.stroke();
       if (red) { g.fillStyle = '#E52521'; g.globalAlpha = 0.25; g.fillRect(0, 0, W * pos, Hh); g.globalAlpha = 1; }
-      if (p?.data) { const wear = Math.min(1, (l.generation || 0) / 12); g.fillStyle = c.ink; for (let x = 0; x < W; x += 3) { const i = Math.min(299, Math.floor(x / W * 300)), up = Math.max(...[p.data[i * 2], p.data[i * 2 + 1]].map(Math.abs)) * (mid - 8); g.globalAlpha = 1 - 0.55 * wear * ((x * 7919) % 97) / 97; g.fillRect(x, mid - up, 2, Math.max(1, up * 2)); } g.globalAlpha = 1; }
+      if(p?.view) p.view.draw(g,{first:0,last:l.frames,reverse:false,ink:c.ink},W,Hh);
+      else if (p?.data) { const wear = Math.min(1, (l.generation || 0) / 12); g.fillStyle = c.ink; for (let x = 0; x < W; x += 3) { const i = Math.min(299, Math.floor(x / W * 300)), up = Math.max(...[p.data[i * 2], p.data[i * 2 + 1]].map(Math.abs)) * (mid - 8); g.globalAlpha = 1 - 0.55 * wear * ((x * 7919) % 97) / 97; g.fillRect(x, mid - up, 2, Math.max(1, up * 2)); } g.globalAlpha = 1; }
       if (l.state !== 'EMPTY') { g.fillStyle = red ? '#E52521' : '#1D5BFF'; g.fillRect(W * pos - 1.5, 0, 3, Hh); }
       else if (l.inputPeak > 0.002) { g.fillStyle = '#00A859'; const u = clamp(l.inputPeak, 0, 1) * (mid - 8); g.fillRect(0, mid - u, W, u * 2); }
     });
