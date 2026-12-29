@@ -19,7 +19,7 @@ const HAS = {
   trans: () => S().sections.some(q => q.transition?.mode),
   feel: () => !!feel?.base && feel.made !== feel.was,
   tempo: () => (S().tempo || []).length > 0 || !!S().swell,
-  video: () => !!S().film,
+  video: () => !!S().film || !!S().optics?.raster?.on,
 };
 let asked = new Set(), away = { of: '', rows: new Set() };
 try { asked = new Set(JSON.parse(localStorage.getItem(KEY))); } catch { /* (none kept) */ }
@@ -384,7 +384,7 @@ const ofBus = k => [['bus_level', msg('rows-what-level'), 0, 100], ['bus_pan', m
 const ofSong = () => [['master', msg('rows-what-level'), 0, 100], ...(A.stage.on() ? A.stage.KEYS.map(k => ['stage_' + k, msg('stage-lane-' + k), 0, 100]) : [])];
 /** what a line of a bus or of the master moves there */
 const sayOver = l => l.target.module === 'bus' ? ofBus(l.target.k | 0).find(q => q[0] === l.target.param)?.[1] || sayWhat(l.target.param, 0)
-  : l.target.param === 'master' ? msg('rows-what-level') : l.target.param.startsWith('stage_') ? msg('stage-lane-' + l.target.param.slice(6)) : nice(l.label || l.target.param);
+  : l.target.param === 'master' ? msg('rows-what-level') : l.target.param.startsWith('stage_') ? msg('stage-lane-' + l.target.param.slice(6)) : nice(l.target.label || l.label || l.target.param);
 /** what has just been added under a track is seen, from wherever it was added */
 function opened(t, pad) {
   (U.lanes ||= new Set()).add(laneKey(t, pad));
@@ -397,12 +397,13 @@ const laneKey = (t, pad) => pad >= 0 ? t + '.' + pad : t;
 function drumNow(t, pad, param) {
   const { at, lo, hi } = AU.pads[param], drum = S().tracks[t].kit[pad];
   const strip = Object.assign(M.PAD_STRIP_DEFAULTS(), drum.strip);
-  const loud = drum.ops.filter(q => q.type !== 'OFF' && q.level > 0).sort((a, b) => b.env.d - a.env.d)[0];
+  const loud = M.layers(drum).filter(q => q.env && q.type !== 'OFF' && q.level > 0).sort((a, b) => b.env.d - a.env.d)[0];
   const now = param === 'decay' ? Math.cbrt((loud ? loud.env.d : 100) / 8000) * 100 : O.get({ ...drum, strip }, at) ?? 0;
   return clamp((now - lo) / (hi - lo), 0, 1);
 }
 function standsAt(l) {
-  const t = l.target.track | 0, { param, pad, lo = 0, hi = 127 } = l.target;
+  const t = l.target.track | 0, { param, pad } = l.target;
+  const { lo = 0, hi = 127 } = param.startsWith('model:') ? AU.goes(S(), l) || {} : l.target;
   if (pad >= 0) return drumNow(t, pad, param);
   const host = param.startsWith('host:') && A.knobAt('tracks.' + t + '.' + param);
   if (host) return host.value;
@@ -458,6 +459,7 @@ function laneFor(at) {
   const t = +m[1], pad = m[2] == null ? -1 : +m[2];
   if (g.TR.midiInto(t) >= 0) return null;
   const id = pad >= 0 ? ofDrum().find(k => AU.pads[k].at.join('.') === m[3])
+    : m[3].startsWith('patch.instrument.controls.') && A.knobAt(at) ? 'model:' + m[3].split('.').pop()
     : /^sends\.\d+$/.test(m[3]) ? sendIds()[m[3].slice(6)] : m[3] === 'depth' ? 'depth' : Object.keys(WHAT).find(k => M.PARAMS.find(p => p.id === rampId(t, k))?.at?.join('.') === m[3]) || (m[3].startsWith('host:') && A.knobAt(at) && (A.knobAt(at).main || A.destAt(at)) ? m[3] : '');
   if (!id) return null;
   const on = api.own(t, pad).some(l => l.target.param === id);
@@ -479,9 +481,11 @@ function laneMenu(el, t, pad) {
     ...rows], { label: msg('rows-automation') });
 }
 function laneRow(l, W, tall = 48, alone = false) {
-  const over = overOf(l), t = l.target.track | 0, c = !over ? color(t) : over === 'master' ? GREY : g.busColor(l.target.k | 0), lo = l.target.lo ?? 0, hi = l.target.hi ?? 127;
+  const over = overOf(l), t = l.target.track | 0, c = !over ? color(t) : over === 'master' ? GREY : g.busColor(l.target.k | 0);
+  const target = l.target.param.startsWith('model:') ? AU.goes(S(), l) : l.target;
+  const lo = target?.lo ?? 0, hi = target?.hi ?? 127;
   // (drawn before its track played another's instrument: it is kept, and moves nothing meanwhile)
-  const into = over ? -1 : g.TR.midiInto(t), idle = into >= 0 && msg('midi-lane-idle', { to: nice(S().tracks[into].name) }), off = l.on === 0 || l.on === false;
+  const into = over ? -1 : g.TR.midiInto(t), idle = !target ? msg("rows-off") : into >= 0 && msg('midi-lane-idle', { to: nice(S().tracks[into].name) }), off = l.on === 0 || l.on === false;
   const text = v => { const x = lo + v * (hi - lo), drum = l.target.pad >= 0; return /^(level|master|bus_level)$/.test(l.target.param) ? window.S88DawTracks.dbText(x) :
     drum && l.target.param === 'pitch' ? M.noteName(Math.round(x)) : drum && l.target.param === 'decay' ? Units.ms((x / 100) ** 3 * 8000) : /^(bus_)?pan$/.test(l.target.param) ? g.panText(x) : l.target.param === 'cutoff' || /^eq/.test(l.target.param) ? Units.percent(v * 100) : Units.number(x); };
   const what = over ? sayOver(l) : sayLane(l, alone), said = over ? msg('rows-lane-of', { name: g.busName(over), what }) : what;
@@ -648,9 +652,15 @@ function videoMods() {
 }
 const rewrite = () => VA({ do: 'video_look' });
 let frames = 0;
+let previewStamp;
 /** while a film is made (ui/room-export.js) the pictures' clock is the film's: on, the stage waits */
 const film = { on: false };
-function drawFrame(bar) { if (film.on || vid !== 2 || U.shut || U.tab !== 'video') return; const c = document.querySelector('.stage'); if (!c || (!playing() && ++frames % 2)) return; const p = project(), i = clamp(V.vid_sel_scene, 0, p.scenes.length - 1), run1 = playing(), b = run1 ? bar : p.scenes.slice(0, i).reduce((a, x) => a + vBars(x), 0);
+function drawFrame(bar) { if (film.on || vid !== 2 || U.shut || U.tab !== 'video') return; const c = document.querySelector('.stage'); if (!c) return;
+  const stamp = [c,S(),V.vid_sel_scene,V.vid_beat,window.S88VideoPlay?.revision];
+  const moving = playing() || rt.previewTrans?.active && performance.now() - rt.previewTrans.startMs < rt.previewTrans.durMs;
+  if (!moving && previewStamp && stamp.every((v,i)=>v===previewStamp[i]) && ++frames % 60) return;
+  previewStamp = moving ? null : stamp;
+  const p = project(), i = clamp(V.vid_sel_scene, 0, p.scenes.length - 1), run1 = playing(), b = run1 ? bar : p.scenes.slice(0, i).reduce((a, x) => a + vBars(x), 0);
   const m = M.tempoMap(S()), beats = vBars(p.scenes[i]) * 4;
   VE().renderFrame(p, { secs: x => m ? m.at(x * 16) : x * 240 / (S().bpm || 120), selScene: i, selObjId: '', scrubFrac: clamp((V.vid_beat || 0) / beats, 0, 0.9999), syncPlayhead: true, playing: run1, songBar: b, previewTrans: rt.previewTrans && rt.previewTrans.active && performance.now() - rt.previewTrans.startMs < rt.previewTrans.durMs ? Object.assign(rt.previewTrans, { progress: (performance.now() - rt.previewTrans.startMs) / rt.previewTrans.durMs }) : null, lyrics: window.S88Video.lyrics(S(), b), audio: { cv: window.S88NewSchool.clock(S(), b), level: clamp(M.masterMeter || 0, 0, 1), scope: null, bins: null, bpm: S().bpm } }, c, null); }
 

@@ -78,7 +78,7 @@ function sequencer(P) {
 }
 function tower(P) {
   block(P,steel,0,63,-4,64,120,41);
-  block(P,ink,0,3,-2,61,6,46,'rubber',true);
+  block(P,ink,0,3,1.4,61,6,55,'rubber',true);
   for (const s of [-1,1]) {
     block(P,wood,31.5*s,63,-2,3,121,48,'walnut');
     block(P,nickel,29.5*s,63,17,1,120,2,'aluminium');
@@ -298,7 +298,8 @@ function make(p) {
     function print(face,colour,opts) {
       current = face;
       prints.push(face.id);
-      P.part(face.id,opts ? 'lacquer' : 'enamel',colour,opts);
+      // Mark raised lettering for the same treatment as printed faces.
+      P.part(face.id,opts ? 'lacquer' : 'enamel',colour,opts || {how:[0,0,-1]});
     }
     if (seq) sequencer(P); else if (machine) tower(P); else frame(P,w);
     P.in(p.pose, () => {

@@ -67,7 +67,8 @@ const PADS = [['kick', /KICK|\bBD\b|BASS ?DRUM|808 LOW/], ['snare', /SNARE|\bSD\
 const padIs = n => (PADS.find(p => p[1].test(String(n || '').toUpperCase())) || ['other'])[0];
 const nameOf = tr => [tr.patch && tr.mode !== 3 ? tr.patch.name : '', tr.sound || '', tr.name].join(' ').toLowerCase();
 /** the name a sound's own loudness is kept under (the two who sing are one name in the Library, and not one voice) */
-const keyOf = tr => String(tr.sound || (tr.patch && tr.patch.name) || '').toLowerCase() + ((tr.patch && tr.patch.ops || []).some(o => o && o.type === 'VOICE' && o.engine === 6) ? ', singer' : '');
+const layers = p => M.layers?.(p) || p?.ops || [];
+const keyOf = tr => String(tr.sound || (tr.patch && tr.patch.name) || '').toLowerCase() + (layers(tr.patch).some(o => o && o.type === 'VOICE' && o.engine === 6) ? ', singer' : '');
 // ui/presets/heard.json (tools/heard_lab.mjs measures it): what the notes do not say about how loud a part is, in dB.
 const UNHEARD = { all: 0, roles: {}, sounds: {}, inserts: {}, lanes: 0, consoles: {}, out: null, genres: {} };
 /** what is left over in a genre's own songs, whatever their seed: `parts` (a list for each sound, in the tracks' order), the
@@ -87,7 +88,7 @@ const hits = tr => { const by = new Map(); for (const p of tr.patterns || []) fo
 /** dB a kit loses to the levels of its own drums (SMART MIX's rule has them all at 100) @param tr a track @param {(pad: any, i: number) => number} level */
 const strips = (tr, level) => { let all = 0, left = 0; for (const [i, w] of hits(tr)) { all += w; left += w * (level(tr.kit[i], i) / 100) ** 2; } return all && left ? 10 * Math.log10(left / all) : 0; };
 /** is this the one who sings the words, by one of the new voices? */
-const leads = tr => tr.mode !== 3 && (tr.patch && tr.patch.ops || []).some(o => o && o.type === 'VOICE' && o.engine === 6 && !(o.choir > 1)) && !!(tr.lyric || (tr.patterns || []).some(p => (p.notes || []).some(n => n.w)));
+const leads = tr => tr.mode !== 3 && layers(tr.patch).some(o => o && o.type === 'VOICE' && o.engine === 6 && !(o.choir > 1)) && !!(tr.lyric || (tr.patterns || []).some(p => (p.notes || []).some(n => n.w)));
 /** dB she stands over all that is played under her, in a genre not met: the middle of 39 songs whose words SMART MIX had made clear */
 const OVER = 5;
 /** the console's part for a track: the first with a word of its sound's name or its own; else its role's (in capitals); else ANY's */
@@ -189,7 +190,7 @@ function plan(now, song, K, amount, rep, heard, more) {
   }
   // THE SINGER has words to be followed, so where she starts goes by what is played under her, and not by the console. (SMART MIX's
   // ears find the rest: docs/SINGER.md, "In the mix")
-  const sings = x => (x.tr.patch && x.tr.mode !== 3 && x.tr.patch.ops || []).some(o => o && o.type === 'VOICE'), lead = K.bare ? null : next.find(x => x.sounds && !x.tr.mute && leads(x.tr)), under = next.filter(x => x.sounds && !sings(x));
+  const sings = x => x.tr.mode !== 3 && layers(x.tr.patch).some(o => o && o.type === 'VOICE'), lead = K.bare ? null : next.find(x => x.sounds && !x.tr.mute && leads(x.tr)), under = next.filter(x => x.sounds && !sings(x));
   if (lead && under.length) { lead.want = 10 * Math.log10(under.reduce((a, x) => a + Math.pow(10, x.want / 10), 0)) + own.over + (lead.yours.level || 0); lead.up = lead.want - lead.heard; lead.more = own.over - OVER; }
   // (a seat far off is heard more by the room than direct: the room's return is raised to reach it)
   if (hall) { const most = Math.max(...next.filter(x => x.sit).map(back)), b = clamp(Math.ceil(most - hall.db + 2), 0, 24); hall.slot.boost = b; hall.db += b; }

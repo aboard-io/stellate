@@ -40,7 +40,7 @@ function order(snapshot) {
         const keys = Choice ? Choice.keyRects(it, it.marks) : [];
         const cur = Choice ? Choice.activeIndex(it.marks, it.value) : 0;
         for (const k of keys) {
-          list.push({ id: `tray:room:${it.id}:${k.index}`, role: 'radio', label: `${it.name}: ${k.label}`, checked: k.index === cur, rect: absRect(t, k) });
+          list.push({ id: `tray:room:${it.id}:${k.index}`, role: 'radio', group: it.name, label: `${it.name}: ${k.label}`, checked: k.index === cur, rect: absRect(t, k) });
         }
       } else if (it.type === 'switch') {
         list.push({ id: `tray:room:${it.id}`, role: 'switch', label: it.name, checked: it.value > 0, rect: absRect(t, it) });
@@ -226,7 +226,7 @@ function mount(container, actions) {
   }
 
   /** Sync DOM backing controls to current projected 3D HUD rectangles. */
-  let restoring = false, previous = [];
+  let restoring = false, previous = [], proxies = [], modal = false, opener;
   // Keep focus on the same DOM node during a camera move or a playing lane.
   const position = r => `left:${Math.round(r.x)}px;top:${Math.round(r.y)}px;width:${Math.round(r.w)}px;height:${Math.round(r.h)}px`;
   function sync(snapshot) {
@@ -243,7 +243,7 @@ function mount(container, actions) {
         it.id === previous[i].id && it.role === previous[i].role && it.label === previous[i].label &&
         it.min === previous[i].min && it.max === previous[i].max && it.pressed === previous[i].pressed)) {
       for (let i = 0; i < items.length; i++) {
-        const it = items[i], was = previous[i], n = layer.children[i];
+        const it = items[i], was = previous[i], n = proxies[i];
         const style = position(it.rect);
         if (style !== position(was.rect)) n.setAttribute('style',style);
         if (it.role === 'slider' && (it.value !== was.value || it.valueText !== was.valueText)) {
@@ -258,7 +258,16 @@ function mount(container, actions) {
     }
     previous = items.filter(it => it.rect);
     const prevFocus = doc.activeElement?.dataset?.rhId || '';
+    const opening = !modal && !!snapshot.tray;
+    const closing = modal && !snapshot.tray;
+    if (opening) opener = doc.activeElement;
+    modal = !!snapshot.tray;
+    layer.setAttribute('role', modal ? 'dialog' : 'group');
+    if (modal) layer.setAttribute('aria-modal','true');
+    else layer.removeAttribute('aria-modal');
     const nodes = [];
+    proxies = [];
+    let group, name;
     for (const it of items) {
       const r = it.rect;
       if (!r) continue;
@@ -286,10 +295,22 @@ function mount(container, actions) {
         attrs['aria-selected'] = String(Boolean(it.pressed));
       }
       if (it.role === 'button' && it.pressed != null) attrs['aria-pressed'] = String(it.pressed);
-      nodes.push(el('button', { type: 'button', ...attrs }));
+      const proxy = el('button', { type: 'button', ...attrs });
+      proxies.push(proxy);
+      if (it.group && it.group !== name) {
+        group = el('div', { role: 'radiogroup', 'aria-label': it.group });
+        nodes.push(group);
+      }
+      name = it.group;
+      if (name) group.append(proxy);
+      else nodes.push(proxy);
     }
     layer.replaceChildren(...nodes);
-    if (prevFocus) {
+    if (opening) proxies[0]?.focus({ preventScroll:true });
+    else if (closing && opener?.focus && opener.isConnected !== false) {
+      opener.focus({ preventScroll:true });
+      opener = null;
+    } else if (prevFocus) {
       const same = layer.querySelector(`[data-rh-id="${prevFocus.replace(/"/g, '\\"')}"]`);
       if (same) { restoring = true; same.focus({ preventScroll:true }); restoring = false; }
       else if (nodes.length) nodes[0].focus({ preventScroll: true });
@@ -298,6 +319,11 @@ function mount(container, actions) {
   }
 
   function onKey(ev, it) {
+    if (modal && ev.key === 'Tab') {
+      ev.preventDefault();
+      moveFocus(ev.shiftKey ? -1 : 1);
+      return;
+    }
     if (ev.key === 'Escape') {
       ev.preventDefault();
       ev.stopPropagation();

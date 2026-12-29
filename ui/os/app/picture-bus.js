@@ -70,6 +70,7 @@ function change(s,id,a) {
     if(!Object.hasOwn(defaults,key)) return;
     if(id==='set') {
       if(!Number.isFinite(value)||value<0||value>100) return;
+      delete next.name;
       next.set={...d.set,[key]:value};
       next.on=true;
     } else {
@@ -78,7 +79,7 @@ function change(s,id,a) {
       else {
         if(!['METER','PITCH','LFO'].includes(by)||!s.tracks[track]||!Number.isFinite(deep)||Math.abs(deep)>100) return;
         const lfo=a.lfo??1;
-        if(lfo<1||lfo>8) return;
+        if(!Number.isInteger(lfo)||lfo<1||lfo>8) return;
         next.moves[key]={by,track,deep,lfo};
       }
     }
@@ -98,5 +99,33 @@ C.defs('optics',Object.entries(actions).map(([id,[label,args]])=>({
  label:()=>label,tip:()=>label,when:(c,a)=>!!change(c.s,id,a),
  whyNot:()=> 'Check the source and control.',run:(c,a)=>change(c.s,id,a)
 })));
-root.S88PictureBus={read,valid,defaults,groups,presets};
+// A preset can reuse a camera slot. Its cables and motion belong to the old camera.
+/** @param {any} old @param {any} s @param {any[]} edits */
+function unplug(old,s,edits) {
+  const next = s.tracks.find((/** @type {any} */ t) => t.host?.id === 'tabletop')?.host.state;
+  if (old === next || edits.some(o => !o.path.length)) return null;
+  const replaced = !next || edits.some(o => o.path.length === 3 && o.path[0] === 'tracks' &&
+    o.path[2] === 'host' && o.value?.id === 'tabletop');
+  const slots = new Set(next?.things?.map((/** @type {any} */ t) => t.slot));
+  const removed = old.things?.filter((/** @type {any} */ t) => !slots.has(t.slot));
+  if (!replaced && !removed?.length) return null;
+  const gone = (/** @type {number} */ n) =>
+    replaced || removed.some((/** @type {any} */ t) => t.slot === n);
+  const ops = /** @type {Op[]} */ ([]);
+  for (const port of ['in', 'key']) {
+    const m = /^(?:camera|synth|scope):(\d+)$/.exec(s.optics?.raster?.[port]);
+    if (m && gone(+m[1])) ops.push(O.set(['optics', 'raster', port], ''));
+  }
+  const sways = s.optics?.sways || [];
+  const keep = sways.filter((/** @type {any} */ q) => !gone(q[0]));
+  if (keep.length !== sways.length) ops.push(O.set(['optics', 'sways'], keep));
+  const lanes = s.automation || [];
+  const rest = lanes.filter((/** @type {any} */ l) => {
+    const m = /^vid\.synth\.(\d+)\./i.exec(l.target?.param);
+    return !m || !gone(+m[1]);
+  });
+  if (rest.length !== lanes.length) ops.push(O.set(['automation'], rest));
+  return ops;
+}
+root.S88PictureBus={unplug,read,valid,defaults,groups,presets};
 })(window);

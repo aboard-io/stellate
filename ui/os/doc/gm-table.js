@@ -311,7 +311,7 @@ const X = /** @type {any} */ ({
   programOf(patch) {
     if (patch?.instrument?.id === 'gm-kit') return DRUMS.prog;
     if (!patch) return -1;
-    const ops = patch.ops || [], o0 = ops[0] || {};
+    const ops = root.S88?.layers?.(patch) || patch.ops || [], o0 = ops[0] || {};
     if (o0.type === "SAMPLE" && typeof o0.sample === "string") {
       if (o0.sample === "GM DRUMS") return 128;
       const m = /^GM (\d{3}) /.exec(o0.sample);

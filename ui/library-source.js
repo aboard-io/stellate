@@ -120,7 +120,7 @@ function sounds(groups, options, msg) {
     const families = new Map(list.filter(e => e.item?.kind === 'waves').map(e => [e.item.ref, e.item.group]));
     const waves = group(list, e => {
       if (e.item?.family === 'Wave cubes') return e.item.group;
-      const op = patchOf(e)?.ops?.find(o => ['TABLE', 'VECTOR'].includes(o.type));
+      const p = patchOf(e), op = (root.S88?.layers?.(p) || p?.ops || []).find(o => ['TABLE', 'VECTOR'].includes(o.type));
       return families.get(op?.table) || 'Digital';
     });
     const children = Array.from(waves, ([key, items]) =>

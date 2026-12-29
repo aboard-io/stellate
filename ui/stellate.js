@@ -2304,7 +2304,7 @@ function dress(song, t, m, g, gx, o, sound) {
     if (tr.patch && g.mutes?.[m]) muffle(tr.patch);
     if (tr.patch && g.tone && g.tone[m]) tr.patch.cut = clamp((tr.patch.cut == null ? 110 : tr.patch.cut) - 8 * g.tone[m], 20, 127);
     if (m === 1 && gx.flags.has('ACID') && tr.patch) { tr.patch.glideMode = 2; tr.patch.glide = tr.patch.glide || 60; tr.patch.accent = Math.max(tr.patch.accent || 0, 70); }
-    if ((tr.patch && (tr.patch.ops || []).some(op => op.type === 'VOICE')) || /, (sung|spoken)$|^Talking bass$|choir/i.test(snd)) tr.lyric = (o && o.lyric && m === 3) ? o.lyric : B.lyricFor(g, m);
+    if ((tr.patch && (S88.layers?.(tr.patch) || tr.patch.ops || []).some(op => op.type === 'VOICE')) || /, (sung|spoken)$|^Talking bass$|choir/i.test(snd)) tr.lyric = (o && o.lyric && m === 3) ? o.lyric : B.lyricFor(g, m);
   }
   delete tr.insert; tr.inserts = [];
   tr.sends = [0, 0, 0];
@@ -2313,7 +2313,7 @@ function dress(song, t, m, g, gx, o, sound) {
     if (['SOFT', 'HARD', 'FUZZ', 'FOLD'].includes(ins)) tr.inserts = [warm([clamp(ins === 'SOFT' ? ia >> 1 : ia, 0, 100), 55, ins === 'FUZZ' ? 80 : 40, m === 0 ? 40 : 70], clamp(imix,0,100))];
     else if (ins === 'CRUSH') tr.inserts = [steps(clamp(ia, 0, 100), clamp(imix,0,100))];
     // (who sings words has a touch of it at most: at a guitar's strength the words go, heard blind, from nine in ten to two)
-    if (tr.lyric && (tr.patch?.ops || []).some(op => op.type === 'VOICE' && (op.engine || 0) >= 5)) for (const x of tr.inserts) { x.p[0] = Math.min(x.p[0], vocalDrive); x.mix = Math.min(x.mix ?? 100, 25); }
+    if (tr.lyric && (S88.layers?.(tr.patch) || tr.patch?.ops || []).some(op => op.type === 'VOICE' && (op.engine || 0) >= 5)) for (const x of tr.inserts) { x.p[0] = Math.min(x.p[0], vocalDrive); x.mix = Math.min(x.mix ?? 100, 25); }
     tr.sends = [clamp(Math.round(rev * 0.9), 0, 60), clamp(dly, 0, 60), clamp(cho + (['PHASR', 'FLANG', 'CHOR'].includes(ins) ? 25 : 0), 0, 70)];
     tr.pan = clamp(pan | 0, -100, 100);
     if (tr.patch && m && lfo !== 'NONE' && tr.patch.lfo && tr.patch.mod) {
@@ -2396,7 +2396,7 @@ function eqIntentFor(P, role, cur, o) {
 // what a patch can hear of a destination (model.js M.DESTS need: here the ones the producer routes to)
 B.canHear = (patch, dst) => {
   if (!patch) return false;
-  const ops = patch.ops || [];
+  const ops = S88.layers?.(patch) || patch.ops || [];
   if (dst === 'CUTOFF' || dst === 'RESONANCE') return (patch.filter | 0) > 0;
   const m = /^OP ([ABCD]) TABLE [XYZ]$/.exec(dst);
   if (m) { const o = ops['ABCD'.indexOf(m[1])]; return !!o && o.type === 'TABLE'; }
@@ -2409,7 +2409,7 @@ const isPad = (/** @type {string | undefined} */ snd) => /\bpad\b|strings|string
 /** @param {string | null | undefined} snd */
 const isWind = snd => /sax|scooped|flute|trumpet|clarinet|oboe|recorder|whistle|shakuhachi|shehnai|pan pipes|trombone|tuba|melodica|harmonica|brass|horn/i.test(snd || '');
 /** @param {Patch | null | undefined} patch */
-const voiceOp = patch => (patch && patch.ops || []).find(o => o.type === 'VOICE');
+const voiceOp = patch => (S88.layers?.(patch) || patch?.ops || []).find(o => o.type === 'VOICE');
 // a route by name into the first free slot (sixteen at most); a route the patch cannot hear is not made
 /** @param {Patch | null | undefined} patch @param {number} src @param {string} dst @param {number} amt */
 function route(patch, src, dst, amt) {
@@ -5416,7 +5416,7 @@ function crashOnPad(bars, g) {
 // the words of a built song: its singer's (the lead, else a singing third chair), from the style's bank or COMPOSE's lyric
 /** @param {BandBuiltSong} out @param {BandGenre} g @param {BandGx} gx @param {BandUnits} units @param {{ lyric?: string } | null} [o] */
 function wordsOfBuild(out, g, gx, units, o) {
-  const members = out.band.members, sings = /** @param {number} t */ t => { const tr = out.tracks[t]; return tr && ((tr.patch && (tr.patch.ops || []).some(op => op && op.type === 'VOICE')) || (tr.lyric || '').length); };
+  const members = out.band.members, sings = /** @param {number} t */ t => { const tr = out.tracks[t]; return tr && ((tr.patch && (S88.layers?.(tr.patch) || tr.patch.ops || []).some(op => op && op.type === 'VOICE')) || (tr.lyric || '').length); };
   const behind = out.tracks.findIndex((tr, i) => sings(i) && castable(tr.sound)), t = [3, 2].map(m => members[m]).find(x => x >= 0 && sings(x)) ?? (behind < 0 ? null : behind);   // (an instrument leads: whoever sings behind it has the words)
   if (t == null) return;
   const bank = B.lyricBankOf(g);

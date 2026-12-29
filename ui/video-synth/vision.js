@@ -140,7 +140,7 @@ function release(gl,id) {
 }
 const barAt=(s,t)=>M.tempoMap(s)?.step(t)/16 || t*(s.bpm||120)/240;
 function time(){
-  const q=W.S88RoomCamera.taking;
+  const q=W.S88RoomCamera?.taking;
   if(q) return q.pos*15/q.on.bpm;
   const step=M.heardSteps?.()||0;
   return M.tempoMap(M.song)?.at(step) || step*15/(M.song.bpm||120);
@@ -167,7 +167,8 @@ function settings(s,sec,wait){
 const sheet=(width,height)=>Object.assign(W.document.createElement('canvas'),{width,height});
 const dryBusy=new Set();
 let ready,filmSong,project;
-function source(s,ref,sec,out,wait,dry) {
+const scratch=new WeakMap();
+function source(s,ref,sec,out,wait,dry,printing=false) {
   if(dry && (ref==='dry'||ref==='film')) return dry;
   const E=W.S88VideoEngine,g=out.getContext('2d'),w=out.width,h=out.height;
   const draw=image=>{if(image) g.drawImage(image,0,0,w,h);};
@@ -175,7 +176,7 @@ function source(s,ref,sec,out,wait,dry) {
   if(ref==='dry'||ref==='film'){
     if(dryBusy.has(s)) return out;
     if(!W.S88Video && W.S88Surface?.page?.g?.X){
-      wait(ready ||= W.S88Surface.page.g.X.videoReady());return out;
+      wait(ready ||= W.S88Surface.page.g.X.videoReady().catch(()=>{ready=null;}));return out;
     }
     // The editor can have a default film before its first saved cut.
     const edit=s===M.song && W.S88Video?.project?.();
@@ -184,12 +185,14 @@ function source(s,ref,sec,out,wait,dry) {
     if(!film?.scenes?.length) return out;
     E.setShape(film.shape||'WIDE');
     const bar=barAt(s,sec),at=E.resolveAtBar(film,bar),cv=W.S88NewSchool.clock(s,bar);
+    const pool=scratch.get(out)||{buffers:{}};
+    scratch.set(out,pool);
     const paint=(c,i,f)=>{
       const ctx=c.getContext('2d');
       ctx.save();ctx.scale(w/E.W,h/E.H);
       try {
-        E.still(c,film.scenes[i],f,sec,cv,{level:cv.level(),film,song:s,bpm:s.bpm,wait,buffers:{},
-          liveCamera:true,beat:bar*4,
+        E.still(c,film.scenes[i],f,sec,cv,{level:cv.level(),film,song:s,bpm:s.bpm,wait,buffers:pool.buffers,
+          liveCamera:!printing,beat:bar*4,
           lyrics:W.S88Video?.lyrics?.(s,bar),clock:{start:at.start,secs:b=>M.tempoMap(s)?.at(b*16)??b*240/s.bpm}});
       } finally {ctx.restore();}
     };
@@ -197,7 +200,7 @@ function source(s,ref,sec,out,wait,dry) {
     try {
       paint(out,at.sceneIdx,at.localFrac);
       if(at.inTrans){
-        const a=sheet(w,h),b=sheet(w,h);
+        const a=pool.a ||= sheet(w,h),b=pool.b ||= sheet(w,h);
         paint(a,at.prevIdx,at.prevFrac);
         E.change(b,a,out,at.trans,at.transProg);draw(b);
       }
@@ -226,9 +229,9 @@ function source(s,ref,sec,out,wait,dry) {
       else if(f.state!=='lost'){
         const at=sec%(f.secs||1);
         if(f.camera) {
-          const shot=f.shot(sec*s.bpm/60,w,h,true);
+          const shot=f.shot(barAt(s,sec)*4,w,h,!printing);
           draw(shot?.image);
-          if(!W.S88RoomCamera.taking && f.waits()) wait(new Promise(done=>setTimeout(done,40)));
+          if(!W.S88RoomCamera?.taking && f.waits()) wait(new Promise(done=>setTimeout(done,40)));
         }
         else {
           draw(f.at(at)?.image);
@@ -256,25 +259,28 @@ function pathFor(gl,id,w,h) {
 }
 const returning=ref=>ref==='glitch'||ref==='film';
 function render(gl,id,w,h,ref,sec,options={}){
+  if(!gl || gl.isContextLost() || !(w>0 && h>0)) return null;
   const {dry,song:s=M.song,tube,missing,reset}=options;
   const desk=R.read(s),wet=returning(ref) && desk.on;
   const d=device(gl),{p,u}=d;
   const a=pathFor(gl,id,w,h);
   const n=Math.floor(sec*25+1e-6),stamp=[ref,n,tube,options.stamp].join();
-  if(!reset && a.song===s && a.stamp===stamp && !a.pending) return a;
+  if(!reset && !W.S88RoomCamera?.taking && a.song===s && a.stamp===stamp && !a.pending) return a;
   const tasks=[],wait=q=>{if(q) tasks.push(q);};
   const set=wet?settings(s,sec,wait):R.defaults;
   const left=wet?desk.in||'dry':returning(ref)?'dry':ref;
   const right=wet?desk.key||'field:ff8438':'';
-  const give=(k,c)=>returning(k)?c:source(s,k,sec,c,wait,dry);
+  const give=(k,c)=>returning(k)?c:source(s,k,sec,c,wait,dry,options.printing);
   const image=options.tape||give(left,a.a), other=set.KEY?give(right,a.b):null;
   if(tasks.length&&missing){missing.push(...tasks);return null;}
   // A decoder can still be seeking the exact picture while it has a useful
   // nearby one. Show it live. Only the printer must wait for every input.
   const pending=tasks.length>0;
   if(pending && a.pending && a.song===s && a.stamp===stamp) return a;
-  const stopped=!W.S88App.playing() && !options.printing && !W.S88RoomCamera.taking;
-  const first=!!reset||a.n==null||stopped && (a.song!==s || a.pending || sec<a.sec || sec-a.sec>.5);
+  const stopped=!W.S88App.playing() && !options.printing && !W.S88RoomCamera?.taking;
+  const documentId=s===M.song ? M.standing?.().song ?? s.id : s.id;
+  const first=!!reset || a.n==null || stopped &&
+    (a.documentId!==documentId || a.pending || sec<a.sec || sec-a.sec>.5);
   a.pending=pending;
   // Fade large steps over several fields, including a change of source.
   const limit=desk.fast===true?1:Math.min(.16,Math.max(1,n-a.n||1)*1.45/25);
@@ -308,7 +314,7 @@ function render(gl,id,w,h,ref,sec,options={}){
   if(blend) gl.enable(gl.BLEND);
   gl.activeTexture(gl.TEXTURE0);
   [a.feed,a.prev]=[a.prev,a.feed];[a.next,a.last]=[a.last,a.next];
-  Object.assign(a,{stamp,n,sec,song:s});
+  Object.assign(a,{documentId,stamp:W.S88RoomCamera?.taking?'':stamp,n,sec,song:s});
   return a;
 }
 const channel=(slot,fallback='film')=>W.S88VideoPatch.find(M.song,slot)?.video?.channel||fallback;
@@ -324,6 +330,7 @@ function tv(gl,t,px,tape){
   const tube=['BRIGHT','CONTRAST','COLOR','HOLD'].map(k=>t.at(k)/100);
   const w=width(px),sec=time();
   const a=render(gl,'tv'+t.slot,w,w*9/16,ref,sec,{tube,tape:tape?.canvas,stamp:tape?.stamp});
+  if(!a) return null;
   return {tex:a.last,on:true,pending:a.pending,roll:sec*(tube[3]-.5)*2};
 }
 // A film outside the Room has no scene framebuffer. Blit the same pass to
@@ -333,11 +340,17 @@ function master(canvas,sec,opts={},missing) {
   const song=opts.song||M.song;
   if(!canvas||(!R.read(song).on&&!opts.force)) return;
   const w=canvas.width,h=canvas.height;
+  if(!(w>0 && h>0)) return;
+  if(output?.isContextLost()) output=null;
   const gl=output ||= sheet(w,h).getContext('webgl2',{alpha:false,antialias:false});
   if(!gl && opts.making) throw Error('Glitch needs WebGL2 to make a movie.');
   if(!gl) return;
   clearTimeout(timer);
-  timer=setTimeout(()=>{release(gl);output=null;},30000);
+  timer=setTimeout(()=>{
+    release(gl);
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    output=null;
+  },30000);
   if(gl.canvas.width!==w||gl.canvas.height!==h) {gl.canvas.width=w;gl.canvas.height=h;}
   const a=render(gl,opts.making?'export':opts.panel?'panel':'preview',w,h,opts.force?'glitch':'film',sec,
     {dry:canvas,song,missing,reset:opts.reset,printing:opts.making});

@@ -32,7 +32,7 @@ for (const [id, { patch, type, wave, voice, second, bindings }] of Object.entrie
   const controls = Object.entries(limits).map(([key, l]) => [key, bindings[key], ...(l.join(' ') === wide ? [] : l)].join(' ')).join(', ');
   const { family, slots } = definition;
   if (!alike.has(controls)) alike.set(controls, []);
-  alike.get(controls).push([id, family, type, wave, ...(second || slots ? [second?.type || '-'] : []), ...(slots ? [slots] : [])].join(' '));
+  alike.get(controls).push([id, Object.values(instrument.controls).join(':'), family, type, wave, ...(second || slots ? [second?.type || '-'] : []), ...(slots ? [slots] : [])].join(' '));
   fits.push('  ' + JSON.stringify(id) + ': ' + JSON.stringify({ voice, second, bindings, defaults: instrument.controls }) + ',');
   // Factory level trims are applied by tools/presets.js.
   const { gain, ...sound } = patch;

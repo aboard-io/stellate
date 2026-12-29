@@ -456,7 +456,7 @@ function mechanism(kind, spec, t, change, done, section = 0) {
       if (kind === 'comb') base(rect(31, 7, 358, 35, ink, 12),
         ...series(14, i => dot(47 + i * 25, 14 + (i * 17 % 20), 4, '#e4b262')));
       moving(line(`M${x} 63q0 61 ${a * 28} 84`, tone, 5));
-      pin(0, x, 43); pin(1, x + a * 28, 147);
+      pin(0, x + a * 28, 147); pin(1, x, 43);
     } else if (kind === 'wheel') {
       const x = 36 + a * 128, y = 73 - 37 * b;
       base(...series(5, i => rect(21, 27 + 31 * i, 173, 8, steel)),
@@ -496,7 +496,7 @@ function mechanism(kind, spec, t, change, done, section = 0) {
       if (key === 'pickup') {
         pin(0, 345, y); pin(1, 132, 85 - 13 * b);
       } else {
-        pin(0, x - 60, 145); pin(1, x, 107);
+        pin(0, x - 60, 145 - 25 * a); pin(1, x, 107);
       }
     } else {
       const x = 186 + 119 * b, y = 139 - 28 * a;
@@ -506,7 +506,7 @@ function mechanism(kind, spec, t, change, done, section = 0) {
       if (kind === 'jack') {
         base(rect(x - 14, 19, 28, 139, wood), rect(x - 8, 27, 16, 63, ink),
           path(`M${x} 80l-66 ${-8 - a * 12} 66 -4Z`, steel), dot(x, 83, 4, wood));
-        pin(0, x - 58, 48); pin(1, x, 132);
+        pin(0, x - 58, 72 - 12 * a); pin(1, x, 132);
       } else if (kind === 'clav') {
         base(rect(85, 21, 26, 36, ink), rect(79, 53, 38, 9, wood),
           rect(54, y, 184, 18, wood), rect(84, 77, 28, y - 76, ink),
@@ -517,7 +517,7 @@ function mechanism(kind, spec, t, change, done, section = 0) {
           dot(77, 135, 8, steel));
         moving(rect(x - 21, y - 34, 42, 46, wood, 19),
           rect(x - 21, y - 39, 42, 27, '#dcc2a2', 13));
-        pin(0, 77, 135); pin(1, x, y - 23);
+        pin(0, 77, y); pin(1, x, y - 23);
       }
     }
   }
@@ -552,7 +552,12 @@ function face(options) {
     : text('hear-note', { note: root.S88MusicLabels.noteName(pitch, true) });
   const schema = new Map(spec.controls.map(item => [item.key, item]));
   const defaults = Object.fromEntries(spec.controls.map(({ key, def }) => [key, def]));
-  const values = { ...defaults, ...options.values };
+  const values = { ...defaults };
+  const valid = (key, v) => {
+    const { min, max, def } = schema.get(key);
+    return Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : def;
+  };
+  for (const key of schema.keys()) values[key] = valid(key, options.values?.[key]);
   state.mode ??= 'edit';
   state.section ??= 0;
   state.velocity ??= 80;
@@ -566,6 +571,7 @@ function face(options) {
     svg('svg', { viewBox: '0 0 24 24', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, line(ICONS[name] || ICONS.dial, 'currentColor', 2)));
 
   function adjust(key, value, gesture) {
+    value = valid(key, value);
     values[key] = value;
     const bar = sliders.get(key);
     if (bar && bar.stands() !== value) bar.sees(value);
@@ -581,6 +587,7 @@ function face(options) {
       : String;
     const help = parts.find(part => part.pair.includes(key)).about;
     const bar = control({
+      song: options.path && options.path + '.' + key,
       k: key, id: spec.id + '.' + key, label: t(item.label), about: t(help),
       min: item.min, max: item.max, def: item.def, value: values[key], icon: item.icon, hue: item.hue,
       step: 1, arrow: 1, up: false, format, done: options.done,
@@ -588,6 +595,14 @@ function face(options) {
         adjust(key, value, gesture);
       },
     });
+    const show = bar.sees;
+    bar.sees = v => {
+      const next = valid(key, v);
+      show(next);
+      if (values[key] === next) return;
+      values[key] = next;
+      closeUp?.draw(values);
+    };
     bar.dataset.param = key;
     bar.setAttribute('aria-description', low + ' – ' + high + '. ' + t(help));
     sliders.set(key, bar);
@@ -625,7 +640,7 @@ function face(options) {
   }
   function sync(next) {
     if (!Object.keys(next).some(key => values[key] !== next[key])) return;
-    Object.assign(values, next);
+    for (const key of Object.keys(next)) if (schema.has(key)) values[key] = valid(key, next[key]);
     for (const [key, bar] of sliders) {
       if (bar.stands() !== values[key]) bar.sees(values[key]);
     }
@@ -678,7 +693,7 @@ function face(options) {
     h('img', { src: grand ? art.piano : art.model, alt: name, draggable: 'false' }));
   const detail = h('div', { class: 'ml-detail' });
   const view = h('div', { class: 'ml-view' }, h('div', { class: 'ml-picture' }, figure), tabs, detail);
-  const body = h('div', { class: 'ff-body' }, view);
+  const body = h('div', { class: 'ff-body', 'data-scroll': 'model-lab' }, view);
   const el = h('article', { class: 'ff inside ff-lab model-lab', 'data-instrument': spec.id, 'aria-label': text('title') },
     h('div', { class: 'ml-frame' },
       h('header', { class: 'ff-head' },

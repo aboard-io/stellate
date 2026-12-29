@@ -126,7 +126,7 @@ async function smartMixBuilt(song, genre, wants = () => true) {
 const ears = () => /** @type {any} */ (M).smartListen;
 /** the track of the lead, if one of the new singers has it; -1: not @param {SongData | Song} song */
 const newSinger = song => {
-  const t = A.leadVoice(/** @type {any} */ (song)), op = song.tracks[t]?.patch?.ops?.find((/** @type {any} */ o) => o && o.type === 'VOICE');
+  const t = A.leadVoice(/** @type {any} */ (song)), op = M.layers(song.tracks[t]?.patch).find((/** @type {any} */ o) => o && o.type === 'VOICE');
   return op && /** @type {any} */ (op).engine === M.SINGER_DEFAULTS.engine ? t : -1;
 };
 /** songs the band has made that nobody has listened to, and how SMART MIX is to @type {Map<string, { target: number }>} */

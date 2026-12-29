@@ -246,7 +246,7 @@ const voiceBells = (s, key) => {
 A.leadVoice = s => {
   const all = s.tracks.map(t => {
     const notes = (t.patterns || []).flatMap(p => p.notes || []);
-    const o = (t.patch?.ops || []).find((/** @type {any} */ q) => q && q.type === 'VOICE' && !((q.choir | 0) > 1) && q.level !== 0);
+    const o = M.layers(t.patch).find((/** @type {any} */ q) => q && q.type === 'VOICE' && !((q.choir | 0) > 1) && q.level !== 0);
     if (!o || !notes.length || t.mute || t.mode === 3 || t.mode === 4 || t.role === 'BASS' || t.role === 'DRUMS') return 0;
     if (!t.lyric && !notes.some(n => n.w)) return 0;
     const middle = notes.map(n => n.n).sort((a, b) => a - b)[notes.length >> 1];

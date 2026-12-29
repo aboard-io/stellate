@@ -67,7 +67,7 @@ function open(slot,focus){
   else for(const t of devices.filter(t=>['projector','screen'].includes(t.kind)))
     jack('channel',W.S88Tabletop.kind(t.kind).title+' '+t.slot,t.slot);
   jack('in','Input',null,'dry');jack('key','Key fill',null,'field:ff8438');
-  const add=items=>{for(const {list} of sockets) for(const [v,n] of items) list.append(h('option',{value:v},n));};
+  const add=items=>{for(const {list} of sockets) for(const [v,n] of items) (Array.from(list.options).find(o=>o.value===v)||list.appendChild(h('option',{value:v}))).textContent=n;};
   W.S88Footage.mine().then(l=>add(l.map(q=>['clip:own:'+q.id,q.name]))).catch(()=>{});
   W.S88L.fetchJSON('photos/index.json').then(l=>add(l.map(q=>['photo:'+q.file,q.name]))).catch(()=>{});
   const presets=select([['','Choose a preset'],...R.presets.map(([n])=>[n,n])],d().name||'',name=>{
@@ -115,6 +115,8 @@ function open(slot,focus){
   let last,stamp,raf;
   function tick(){
     if(!box.open) return;
+    if(W.document.hidden){raf=W.requestAnimationFrame(tick);return;}
+    if(slot!=null && !P.find(s(),slot)){box.close();return;}
     const song=s(),desk=d(),sec=V.time(),n=Math.floor(sec*25);
     if(last!==song){
       power.setAttribute('aria-pressed',String(!!desk.on));
@@ -135,7 +137,10 @@ function open(slot,focus){
         socket.textContent=(desk.moves?.[key]?'● ':'○ ')+key+' '+Math.round(values[key]);
       }
       const ref=slot==null?'film':V.tuned(slot);
-      V.source(song,ref==='glitch'?'dry':ref,sec,canvas,wait);
+      const wet=desk.on && (ref==='glitch'||ref==='film');
+      const needsDry=k=>k==='dry'||k==='film';
+      if(!wet || needsDry(desk.in||'dry') || needsDry(desk.key))
+        V.source(song,ref==='glitch'?'dry':ref,sec,canvas,wait);
       const pending=(ref==='film'||ref==='glitch') && V.master(canvas,sec,{song,panel:true,force:ref==='glitch'})===false;
       last=song;stamp=pending?null:n;
     }
@@ -143,7 +148,7 @@ function open(slot,focus){
   }
   box.onclose=()=>{W.cancelAnimationFrame(raf);box.remove();if(current===box)current=null;};
   tick();
-  if(focus!=null) sockets[focus===2?0:sockets.length-2+focus]?.list.focus();
+  if(focus!=null && (focus!==2 || sockets.length>2)) sockets[focus===2?0:sockets.length-2+focus]?.list.focus();
 }
 W.S88PictureBay={open,close:()=>current?.close()};
 })(window);

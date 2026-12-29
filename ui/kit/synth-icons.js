@@ -75,7 +75,10 @@ function ofOp(op) {
   return it((Object.entries(by || {}).find(([, l]) => l.includes(model)) || [op.type])[0]);
 }
 /** @param {any} p */
-const ofPatch = p => { if (p?.instrument) return ofOp(root.S88.INSTRUMENTS[p.instrument.id]); const k = root.S88SoundKinds.mainOp(p); return k < 0 ? it('OSC') : ofOp(p.ops[k]); };
+const ofPatch = p => {
+  const k = root.S88SoundKinds.mainOp(p);
+  return k < 0 ? it('OSC') : ofOp(root.S88.layers(p)[k]);
+};
 /** whether a rack, a drawn synth or a drum machine with a panel plays it. (What could not be one is seen without the files that know them) @param {any} tr */
 const racked = tr => { const s = root.S88 && root.S88.song, t = s ? s.tracks.indexOf(tr) : -1; if (t < 0) return false; if (tr.mode === 3) return tr.kit.some((/** @type {any} */ q) => q?.ops?.[0]?.type === 'DRUM') && !!root.S88DrumMachines?.of(tr); return !tr.host || tr.host.id === 'rack' ? !!s.micro?.length && root.S88Racks?.rackAt(s, t) != null : false; };
 /** @param {any} tr */

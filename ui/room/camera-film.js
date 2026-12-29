@@ -29,9 +29,13 @@ const make = () => { const canvas = doc.createElement('canvas'); canvas.width = 
 /** the stage with this song's Table on it, or null */
 function set() {
   const song = root.S88.song; if (!here() || !song) return null; clearTimeout(idle); idle = setTimeout(() => { stage?.end(); stage = null; }, IDLE);
-  const S = stage?.room.gl.isContextLost() ? (stage = make()) : stage || (stage = make()), is = [song.tracks, song.optics, song.bpm, song.tapeTable]; if (is.every((v, i) => v === S.of[i])) return S;
+  if (stage?.room.gl.isContextLost()) { stage.end(); stage = null; }
+  const S = stage ||= make(), is = [song.tracks, song.optics, song.bpm, song.tapeTable]; if (is.every((v, i) => v === S.of[i])) return S;
   S.of = is; S.liveFrame=null; S.live=null; S.on = C.at(song); S.last = ''; S.shown.clear(); S.rolls.clear(); if (!S.on) return S;
-  const s = S.on.state, tape = root.S88App?.tabletopTape?.(s)?.tape; S.room.table(tape ? { ...tape, light: s.light, room: s.room } : { things: [], heads: [], way: [], light: s.light, room: s.room }); return S;
+  const s = S.on.state, tape = root.S88App?.tabletopTape?.(s)?.tape;
+  const base = tape || { things: [], heads: [], way: [] };
+  S.room.table({ ...base, light:s.light, room:s.room, style:s.style });
+  return S;
 }
 /** what is being drawn now: { was: the pictures before it, asked: whose were asked for } */
 let taking = null;
@@ -50,7 +54,13 @@ function roll(S, frame) {
 function shot(slot, beat, w = 1280, h = 720, playing = false) {
   if (taking) { taking.asked.add(slot); return taking.was?.get(slot) || null; }
   const S = set(); if (!S?.on || S.on.thing(slot)?.kind !== 'camera') return null; const frame = C.frameAt(beat, S.on.bpm), is = [slot, frame, w, h, playing && S.shown.size > 0].join(); if (!playing && S.last === is && !S.stand.waits) return S.canvas;
-  if (playing && S.liveFrame===frame && !S.stand.waits && S.live?.get(slot)?.width>=w) return S.live.get(slot);
+  if (playing) {
+    const last = S.live?.get(slot);
+    if (last && last.width >= w && last.height >= h && last.width*h === last.height*w) {
+      if (S.liveFrame === frame && !S.stand.waits) return last;
+      w = last.width; h = last.height;
+    }
+  }
   if (S.canvas.width !== w || S.canvas.height !== h) { S.canvas.width = w; S.canvas.height = h; if(!playing) S.rolls.clear(); }
   // In real time keep one copy per camera. A missed frame must never trigger
   // an eight-frame pre-roll on the audio clock. All cameras read the old map.

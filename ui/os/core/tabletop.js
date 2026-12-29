@@ -65,7 +65,7 @@ const rim = t => { const g = kind(t.kind).gear; return g ? steps(t) * g.step / (
 const arm = t => Math.max(kind(t.kind).gear?.reach ?? 9.2, rim(t));
 /** a television is as large and as high as it was made: its pole, and its case as it leans (ui/table/things/screen/look.js draws it so) @param {any} t */
 const screened = t => {
-  const k = kind(t.kind), v = (/** @type {string} */ id) => meant(dial(k, id), value(t, id)), w = v('SIZE'), h = w * 9 / 16, y = Math.max(v('RISE'), h / 2 + 5), deep = t.kind === 'cloth' ? 3 : Math.min(19, w * 0.42) + 1.4, s = clamp(w / 44, 0.75, 2), a = Math.abs(v('LEAN')) * Math.PI / 180;
+  const k = kind(t.kind), v = (/** @type {string} */ id) => meant(dial(k, id), value(t, id)), w = v('SIZE'), h = w * 9 / 16, y = Math.max(v('RISE'), h / 2 + 5), deep = t.kind === 'cloth' ? 3 : Math.min(19, w * 0.42) + 3.4, s = clamp(w / 44, 0.75, 2), a = Math.abs(v('LEAN')) * Math.PI / 180;
   const up = (h + 4) / 2 * Math.cos(a) + deep / 2 * Math.sin(a), far = deep * Math.cos(a) + (h + 4) * Math.sin(a), low = Math.max(0, y - up);
   if (t.kind==='cloth') {
     const legs=[-w*.38,w*.38].flatMap(x=>[['box',x,0,0,4,24,2],['cylinder',x,0,1,1,y]]);
@@ -75,7 +75,22 @@ const screened = t => {
 };
 // Enclose the tilting barrel as well as the stand.
 /** @param {any} t */
-const projectorHeight = t => meant(dial(kind(t.kind),'HIGH'),value(t,'HIGH')) + 24;
+function projected(t) {
+  const v = (/** @type {string} */ key) => meant(dial(kind(t.kind),key),value(t,key));
+  const pan = v('PAN') * Math.PI / 180, tilt = v('TILT') * Math.PI / 180;
+  const c = Math.cos(pan), s = Math.sin(pan), a = Math.cos(tilt), b = Math.sin(tilt);
+  // Project the case and round lens onto each side of the floor footprint.
+  function span(/** @type {number} */ x, /** @type {number} */ z, /** @type {number} */ foot) {
+    const shell = 15.5*Math.abs(x) + (16*a + 9.25*Math.abs(b))*Math.abs(z);
+    const barrel = 6*Math.hypot(x,b*z);
+    const side = (/** @type {number} */ d) => Math.max(foot,shell,barrel+23*d*a);
+    const hi = side(z), lo = side(-z);
+    return [(hi-lo)/2,hi+lo,2*Math.max(hi,lo)];
+  }
+  const [x,w,width] = span(c,-s,16), [z,d,depth] = span(s,c,18);
+  const h = v('HIGH') + Math.max(9.25*a+16*Math.abs(b),6*a+23*b);
+  return {solids:[['box',x,z,0,w,d,h]],size:[width,depth,h]};
+}
 /** a synth (ui/table/things/synth): its case, as large as its rack is, and its loudspeaker, which stands where it was put. World.h, Put, has it too @param {any} t */
 const HORN = [34, 26, 48], TRAY = 70;
 /** how high the stand under a case is: its middle at 95 cm, so a keyboard is at the hands and a tall cabinet lower @param {number[]} box */
@@ -102,9 +117,9 @@ const consoleParts = k => {
   });
 };
 /** its solids: those that stand at its rim, and the wheel itself @param {any} t */
-const solidsOf = t => { const k = kind(t.kind), g = k.gear; if (t.kind === 'desk') return consoleParts(k); if (t.kind === 'robot') return k.solids.slice(0, 4); if (t.kind==='projector') return [['box',0,0,0,46,46,projectorHeight(t)]]; if (t.kind === 'screen' || t.kind === 'cloth') return screened(t).solids; if (t.box) return cased(t); if (!g) return k.solids; const r = rim(t); return [...k.solids.map((/** @type {any[]} */ q, /** @type {number} */ i) => (g.rim.includes(i) ? [q[0], q[1] + arm(t), ...q.slice(2)] : q)), ['cylinder', 0, 0, 0, Math.max(0.5, r - 0.15), g.high]]; };
+const solidsOf = t => { const k = kind(t.kind), g = k.gear; if (t.kind === 'desk') return consoleParts(k); if (t.kind === 'robot') return k.solids.slice(0, 4); if (t.kind==='projector') return projected(t).solids; if (t.kind === 'screen' || t.kind === 'cloth') return screened(t).solids; if (t.box) return cased(t); if (!g) return k.solids; const r = rim(t); return [...k.solids.map((/** @type {any[]} */ q, /** @type {number} */ i) => (g.rim.includes(i) ? [q[0], q[1] + arm(t), ...q.slice(2)] : q)), ['cylinder', 0, 0, 0, Math.max(0.5, r - 0.15), g.high]]; };
 /** how large it stands, about its middle @param {any} t */
-const sizeOf = t => { const k = kind(t.kind); if (t.kind === 'desk') return [deskWidth(), ...k.size.slice(1)]; if (t.kind==='projector') return [46,46,projectorHeight(t)]; if (t.kind === 'screen' || t.kind === 'cloth') return screened(t).size; if (t.box) return [2 * Math.max(t.box[0] / 2, Math.abs(t.horn[0]) + HORN[0] / 2), Math.max(frame(t.box).foot, t.box[1], 2 * Math.abs(t.horn[1]) + HORN[1]), Math.max(lift(t.box) + t.box[2], TRAY + HORN[2])]; if (!k.gear || k.gear.arbors.length) return k.size; const r = rim(t), far = Math.max(r, ...k.gear.rim.map((/** @type {number} */ i) => { const q = k.solids[i]; return arm(t) + q[1] + (q[0] === 'box' ? q[4] / 2 : q[4]); })); return [2 * far, Math.max(2 * r, k.gear.rim.length ? 16 : 0), k.size[2]]; };
+const sizeOf = t => { const k = kind(t.kind); if (t.kind === 'desk') return [deskWidth(), ...k.size.slice(1)]; if (t.kind==='projector') return projected(t).size; if (t.kind === 'screen' || t.kind === 'cloth') return screened(t).size; if (t.box) return [2 * Math.max(t.box[0] / 2, Math.abs(t.horn[0]) + HORN[0] / 2), Math.max(frame(t.box).foot, t.box[1], 2 * Math.abs(t.horn[1]) + HORN[1]), Math.max(lift(t.box) + t.box[2], TRAY + HORN[2])]; if (!k.gear || k.gear.arbors.length) return k.size; const r = rim(t), far = Math.max(r, ...k.gear.rim.map((/** @type {number} */ i) => { const q = k.solids[i]; return arm(t) + q[1] + (q[0] === 'box' ? q[4] / 2 : q[4]); })); return [2 * far, Math.max(2 * r, k.gear.rim.length ? 16 : 0), k.size[2]]; };
 const MESH = 0.25, NEAR = 2.2; // cm: how far from just touching two rims still turn each other, and from where one put down falls into the other's teeth
 const geared = (/** @type {any} */ s) => s.things.filter((/** @type {any} */ t) => kind(t.kind).gear);
 /** its rims: { x, y (the middle, on the table), r, k (how far it goes for a step of the thing's own) }. A gear has one, a set of step gears
@@ -700,8 +715,12 @@ const ACTS = {
     const into = s.strings.filter((/** @type {any} */ q) => q[2] === a.slot && !q[5]), on = s.strings.filter((/** @type {any} */ q) => q[0] === a.slot && !q[5]);
     const past = into.flatMap((/** @type {any} */ q) => on.map((/** @type {any} */ o) => [q[0], q[1], o[2], o[3], Math.min(q[4], o[4]), 0]));
     return state({ ...s, things: s.things.filter((/** @type {any} */ t) => t.slot !== a.slot).map((/** @type {any} */ t) => {
-      if (['camera:'+a.slot,'synth:'+a.slot,'scope:'+a.slot].includes(t.video?.channel)) return {...t,video:undefined};
-      if (!['synth:' + a.slot,'scope:' + a.slot].includes(t.video?.clip)) return t;
+      const key = t.kind === 'screen' ? 'SHOWS' : t.kind === 'camera' ? 'AIM' : '';
+      if (key && Math.round(value(t, key) * .64) === a.slot + 1)
+        t = { ...t, set: { ...t.set, [key]: 0 } };
+      const refs = ['camera:' + a.slot, 'synth:' + a.slot, 'scope:' + a.slot];
+      if (refs.includes(t.video?.channel)) return {...t,video:undefined};
+      if (!refs.includes(t.video?.clip)) return t;
       const { clip, ...video } = t.video;
       return { ...t, video };
     }), strings: [...s.strings.filter((/** @type {any} */ q) => q[0] !== a.slot && q[2] !== a.slot), ...past] });
@@ -872,7 +891,7 @@ const ACTS = {
   /** the room: any of w, d, h, walls and mix; off: none */
   room: (/** @type {any} */ s, /** @type {any} */ a) => state({ ...s, room: a.off ? null : { ...(s.room || {}), ...Object.fromEntries(['w', 'd', 'h', 'walls', 'mix'].filter(k => a[k] != null).map(k => [k, a[k]])) } }),
   light: (/** @type {any} */ s, /** @type {any} */ a) => state({ ...s, light: a.value }),
-  style: (/** @type {any} */ s, /** @type {any} */ a) => (STYLES.includes(a.value) ? state({ ...s, style: a.value }) : why('no-style')),
+  style: (/** @type {any} */ s, /** @type {any} */ a) => (STYLES.includes(String(a.value).toUpperCase()) ? state({ ...s, style: String(a.value).toUpperCase() }) : why('no-style')),
   from: (/** @type {any} */ s, /** @type {any} */ a) => state({ ...s, from: a.value }),
   /** moves of a dial, made while the song played: kept with their places in it, over what was there between them */
   gesture(/** @type {any} */ s, /** @type {any} */ a) {

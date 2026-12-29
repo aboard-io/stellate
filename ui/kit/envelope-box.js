@@ -17,19 +17,19 @@ const lend = helpers => { g = helpers; }, gesture = () => 'envelope' + ++count, 
 
 // ================================================================== where an envelope is
 const soundOf = q => { const t = M.song.tracks[q.t]; return q.pad == null ? t?.patch : t?.kit?.[q.pad]; };
-const sounding = p => (p?.ops || []).flatMap((o, k) => (o.type !== 'OFF' && o.level > 0 && o.env ? [k] : []));
+const sounding = p => M.layers(p).flatMap((o, k) => (o.type !== 'OFF' && o.level > 0 && o.env ? [k] : []));
 /** the envelopes that a place is */
 const those = q => (q.which === 'layers' ? sounding(soundOf(q)).map(k => ({ where: 'op', k })) : q.which === 'menv' ? [{ where: 'menv', k: 0 }] : [{ where: 'op', k: +q.which.slice(2) }]);
-const rawAt = (q, x) => { const p = soundOf(q); return (x.where === 'menv' ? p?.menv : p?.ops?.[x.k]?.env) || (x.where === 'menv' ? FREE : null); };
+const rawAt = (q, x) => { const p = soundOf(q); return (x.where === 'menv' ? p?.menv : M.layers(p)[x.k]?.env) || (x.where === 'menv' ? FREE : null); };
 /** the operator it is the loudness of, or none */
-const opAt = (q, x) => (x && x.where === 'op' ? soundOf(q)?.ops?.[x.k] : null);
+const opAt = (q, x) => (x && x.where === 'op' ? M.layers(soundOf(q))[x.k] : null);
 const envAt = (q, x) => D.envShown(rawAt(q, x), opAt(q, x));
 const kindAt = q => { const x = those(q)[0]; return D.envKind(x ? rawAt(q, x) : null, opAt(q, x)); };
 /** the operator that decides which kinds there are: of all layers, the first that shapes its own notes */
 const whose = q => { const l = those(q).map(x => opAt(q, x)); return l.find(D.envOwn) || l[0]; };
 /** the one that is shown: of all layers, the first */
 const envOf = q => { const x = those(q)[0]; return x ? envAt(q, x) : null; };
-const layerName = (p, k, several, n) => { const name = root.S88SynthIcons.ofOp(p.ops[k]).name; return several ? name + ' ' + (n + 1) : name; };
+const layerName = (p, k, several, n) => { const name = root.S88SynthIcons.ofOp(M.layers(p)[k]).name; return several ? name + ' ' + (n + 1) : name; };
 const places = (t, pad = null) => {
   const p = soundOf({ t, pad }), l = sounding(p);
   return [l.length > 1 && { which: 'layers', name: msg('envelope-all-layers') }, ...l.map((k, n) => ({ which: 'op' + k, name: l.length > 1 ? layerName(p, k, true, n) : msg('envelope-loudness') })), { which: 'menv', name: msg('envelope-free') }].filter(Boolean);

@@ -111,6 +111,7 @@ void main() {
   vec3 n = normalize(nn), v = normalize(eye - at), base = col; float rough = .4, metal = 0., sh = shadowed(ls), a = 1.; vec3 add = vec3(0.);
   if (mat == ${PICTURE}) { // the glass of a television: its picture is light, and the room is seen in it a little
     vec3 c = texture(bark, vec2(q.x, 1. - q.y)).rgb * glow;
+    if (style > 0) { o = vec4(c, 0.); return; }
     vec2 raster=q*vec2(384.,216.);
     vec2 fadeGrid=how.x*(1.-smoothstep(vec2(.25),vec2(1.),fwidth(raster)));
     c*=1.-fadeGrid.y*(.105+.105*cos(6.283*raster.y));
@@ -122,7 +123,20 @@ void main() {
     base = mix(vec3(.013, .011, .012), vec3(.042, .029, .024), g); rough = .42 + .2 * g; gloss = .12; n = normalize(n + vec3(0., 0., (g - .5) * .03));
     float away = length(at.xz) / glow; vec3 c = light(at, n, v, base, rough, 0., sh) * smoothstep(reach * 1.12, reach * .3, length(at.xz / vec2(1.25, 1.))) * fade + vec3(.0010, .0011, .0017) * (.25 + 1.5 * cloud * cloud) * smoothstep(7., .6, away);
     float f = .90 - .34 * pow(1. - max(dot(n, v), 0.), 2.); o = vec4(tone(c), mix(1., f, smoothstep(reach, reach * .5, length(at.xz)) * crisp)); return; }
-  if (mat == ${PRINT}) { vec4 p = texture(bark, q); if (glow > 0.) { o = vec4(tone(p.rgb * col * glow + light(at, n, v, vec3(.006), .12, 0., sh) * .045), 1.); return; } o = made(mat, at, n, normalize(gg - n * dot(gg, n) + vec3(1e-4)), v, own.xyz, q, p.rgb * col, 0., how, sort.y, sh, open_(at, n, sort.z)); return; }
+  // Easel alpha is the amount of paper to show over the original color.
+  if (style > 0 && mat == ${Made.NUMBER.enamel} && (how.z < 0. || luma(col) < .09)) {
+    o = vec4(tone(col), 0.);
+    return;
+  }
+  if (style > 0 && (mat == ${Made.NUMBER.rubber} || mat == ${Made.NUMBER.cord}) &&
+      max(col.r, max(col.g, col.b)) - min(col.r, min(col.g, col.b)) > .12) {
+    float lit = .65 + .35 * max(dot(n, v), 0.);
+    o = vec4(tone(col * lit + col * min(glow, 1.)), 0.);
+    return;
+  }
+  if (mat == ${PRINT}) { vec4 p = texture(bark, q);
+    if (style > 0) { o = vec4(p.rgb * col, 0.); return; }
+    if (glow > 0.) { o = vec4(tone(p.rgb * col * glow + light(at, n, v, vec3(.006), .12, 0., sh) * .045), 1.); return; } o = made(mat, at, n, normalize(gg - n * dot(gg, n) + vec3(1e-4)), v, own.xyz, q, p.rgb * col, 0., how, sort.y, sh, open_(at, n, sort.z)); return; }
   if (mat == ${PRINT_ALPHA}) { vec4 p = texture(bark, q); if (p.a < .02) discard; float lit = glow > 0. ? glow : (.92 + .18 * max(dot(n, normalize(sun - at)), 0.)); o = vec4(tone(p.rgb * col * lit), p.a); return; }
   if (mat >= 20 || mat == 1 || mat == 3) { vec3 g = gg - n * dot(gg, n); g = dot(g, g) > 1e-8 ? normalize(g) : normalize(vec3(n.y, -n.x, 1e-3)); float close = open_(at, n, sort.z); o = mat >= ${Made.FIRST} ? stuff(at, n, g, v, own, q, col, glow, how, sort.y, sh, close) : made(mat, at, n, g, v, own.xyz, q, col, glow, how, sort.y, sh, close); return; } // (ui/tape-materials.js)
   if (mat == 2 || mat == 4 || mat == 5) { // bark: pine, birch, oak
@@ -203,7 +217,7 @@ const LINE_F = READ + `in vec2 q; in float seen; uniform float pos, have, soft; 
 void main() { float u = fract(pos - q.x + 2.), lev; vec4 m; tapeAt(u, m, lev); lev *= have; float whole = mix(1., (m.r + m.g) * .5, have), e = abs(q.y); vec3 c = mix(vec3(.22, .27, .34), mix(vec3(.62, .27, .10), vec3(1.25, .74, .28), lev), smoothstep(.02, .6, whole)) * (.75 + .9 * lev * whole); float a = soft > .5 ? exp(-e * e * 5.) * smoothstep(1., .7, e) * .22 * (.5 + 1.3 * lev) : smoothstep(1., .45, e); o = vec4(c * a * seen, a * seen * (1. - soft)); }`;
 const RING_V = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; uniform mat4 vp, model, lvp; out float rad; out float ang; out vec3 at;
 void main() { rad = length(p.xz); ang = atan(p.z, p.x); vec4 w = model * vec4(p, 1.); at = w.xyz; gl_Position = vp * w; }`;
-const RING_F = `in float rad; in float ang; in vec3 at; uniform vec3 col; uniform float glow; uniform float broken; out vec4 o;
+const RING_F = `in float rad; in float ang; in vec3 at; uniform vec3 col; uniform float glow; uniform float broken; uniform int style; out vec4 o;
 void main() {
   if (broken > .5) {
     // Thin broken brass floor inlay catching existing warm studio light (8 arc segments, no neon bloom)
@@ -212,6 +226,11 @@ void main() {
     float sheen = .52 + .48 * pow(max(0., cos(ang - .85)), 2.);
     float a = band * seg * clamp(glow * 1.35, 0., .86);
     if (a < .01) discard;
+    if (style >= 3) {
+      vec3 stroke = mix(vec3(1., .93, .64), vec3(.05, .04, .14), step(.6, band));
+      o = vec4(stroke, band * seg * min(1., glow * 2.7));
+      return;
+    }
     o = vec4(col * sheen, a);
     return;
   }
@@ -221,16 +240,19 @@ void main() {
 // subtle room darkening behind an open 3D plate or flight case (zero cost when closed)
 // the drawn looks' last touch: a line where one thing ends before another, or a face turns. Depth lies flat over a flat face, so what is
 // left when a point is held against its neighbors is an edge.
-const INK_F = `in vec2 e; uniform float dot_; uniform sampler2D seen, deep; uniform vec2 px; uniform float wide; uniform int style; out vec4 o;
+const INK_F = `in vec2 e; uniform bool still; uniform float dot_; uniform sampler2D seen, deep; uniform vec2 px; uniform float wide; uniform int style; out vec4 o;
 float d(vec2 q) { return texture(deep, q).r; }
 float edge(vec2 q, float w) { vec2 x = vec2(px.x * w, 0.), y = vec2(0., px.y * w); float c = d(q), far = 1. - c + 1e-7;
   float bend = max(abs(d(q + x) + d(q - x) - 2. * c), abs(d(q + y) + d(q - y) - 2. * c)) / far; return smoothstep(.006, .022, bend); }
-void main() { vec2 q = e * .5 + .5; vec3 c = vec3(0.); float ink = 0.;
-  for (int i = 0; i < 4; ++i) { vec2 s = q + (vec2(i & 1, i >> 1) - .5) * px * .5; c += texture(seen, s).rgb * .25; ink += edge(s, wide) * .25; }
+void main() { vec2 q = e * .5 + .5;
+  vec4 face = texture(seen, q);
+  if (face.a < .5) { o = vec4(face.rgb, 1.); return; }
+  vec3 c = face.rgb; float ink = edge(q, wide);
   if (style == 5) { // (an engraver's lines: the darker, the wider, and crossed where it is darkest; over them faded tints, on old paper)
     vec2 p = gl_FragCoord.xy / dot_; float l = dot(c, vec3(.30, .59, .11)), sway = sin(p.x * .021) * 1.6 + sin(p.y * .017) * 1.3, w = 1. / dot_;
     float a = abs(fract((p.x * .55 + p.y * .84 + sway) / 3.6) - .5) * 2., b = abs(fract((p.x * .86 - p.y * .50 - sway) / 3.6) - .5) * 2., k = .30 + .35 * w;
     float dark = max(smoothstep(-k, k, a - .08 - 1.18 * l), smoothstep(-k, k, b - .42 - 1.45 * l)) * smoothstep(1.02, .86, l);
+    if (still) dark = (1. - l) * .7;
     vec3 tint = clamp(c / max(l, .08), .55, 1.6), paper = vec3(.930, .872, .745) - .035 * (fract(sin(dot(floor(p * 1.7), vec2(12.99, 78.23))) * 43758.5) - .5);
     vec2 m = min(q, 1. - q) / px / dot_; paper *= mix(.84, 1., smoothstep(0., 260., min(m.x, m.y)));
     c = paper * mix(vec3(1.), tint, .42) * mix(.80, 1., l); o = vec4(mix(c, vec3(.17, .105, .065), max(dark * .86, ink * .94)), 1.); return; }
@@ -283,7 +305,7 @@ function make(canvas) {
     for (const k of Object.keys(barks)) barks[k].tex = null; for (const q of pictures) q.tex = null; S.tapeKey = '';
   };
   build();
-  const lost = e => e.preventDefault(), back = () => { build(); S.renewed?.(); }; canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back);
+  const lost = e => e.preventDefault(), back = () => { easel = null; build(); S.renewed?.(); }; canvas.addEventListener('webglcontextlost', lost); canvas.addEventListener('webglcontextrestored', back);
   const barkOf = kind => { const b = barks[kind] || (barks[kind] = { bands: [Array.from({ length: 256 }, (_, i) => noise(i / 256 * 14, kind.length, 14)), Array.from({ length: 256 }, (_, i) => noise(i / 256 * 14, kind.length + 5, 14))], gen: 0 }); if (!b.relief) b.relief = relief(kind, b.bands); if (!b.tex) { const R = b.relief; gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); b.tex = texture(R.W, R.H, gl.RED, gl.UNSIGNED_BYTE, gl.R8, Uint8Array.from(R.out, v => v * 255), gl.REPEAT); } return b; };
   const logOf = t => { const b = barkOf(t.kind), r = Path.radius(t), key = t.kind + r.toFixed(1) + '.' + b.gen; let m = logs.get(key); if (!m) { if (logs.size > 14) { for (const x of logs.values()) x.drop(); logs.clear(); } m = mesh(log(r, t.kind, b.relief)); logs.set(key, m); } return m; };
 
@@ -771,7 +793,9 @@ function make(canvas) {
       gl.bindTexture(gl.TEXTURE_2D, tex || none); if (!clear) { go(); return; }
       // (what is clear is drawn last, its nearest face only, over what is behind it)
       gl.colorMask(false, false, false, false); gl.disable(gl.BLEND); go(); gl.colorMask(true, true, true, true);
-      gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); go(); gl.depthFunc(gl.LESS); gl.disable(gl.BLEND);
+      gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); if (S.studio.style) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
+      else gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      go(); gl.depthFunc(gl.LESS); gl.disable(gl.BLEND);
     });
   };
   const drawHudBatch = (b, vp, clear = false) => {
@@ -847,31 +871,42 @@ function make(canvas) {
     S.roll = (S.roll || 0) + turns * dt;
     S.table.things.forEach((x, k) => { const ease = (is, to) => { let e = to - is; e -= Math.round(e); return is + (Math.abs(e) > 0.15 ? e : e * Math.min(1, dt * 14)); }, live = n && n.state !== 'EMPTY'; if (live) { S.turns[k] = ease(S.turns[k] || 0, n.turns[k] || 0); S.swings[k] = ease(S.swings[k] || 0, n.swings[k] || 0); } });
     S.table.heads.forEach((x, k) => { const p = n && n.heads ? Math.min(1, (n.heads[k] || 0) * 2.6) : 0; S.lamp[k] += (p - S.lamp[k]) * Math.min(1, dt * (p > S.lamp[k] ? 18 : 5)); });
-    bend(dt); paint(dt, null, canvas.width, canvas.height); second();
+    bend(dt); paint(dt, null, canvas.width, canvas.height);
   }
   /** where a drawn look is made before its lines are put on: a picture and its depth */
   let easel = null;
+  function dropEasel() {
+    if (!easel) return;
+    gl.deleteFramebuffer(easel.fb);
+    gl.deleteTexture(easel.seen);
+    gl.deleteTexture(easel.deep);
+    easel = null;
+  }
   function onEasel(W, H) {
     if (easel && easel.W === W && easel.H === H) return easel;
-    if (easel) { gl.deleteFramebuffer(easel.fb); gl.deleteTexture(easel.seen); gl.deleteTexture(easel.deep); }
+    dropEasel();
+    const [inside, format, type, where] = root.S88RoomOptics?.depthOf(gl) ||
+      [gl.DEPTH_COMPONENT24, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.DEPTH_ATTACHMENT];
     const seenTex = texture(W, H, gl.RGBA, gl.UNSIGNED_BYTE, gl.RGBA8, null, gl.CLAMP_TO_EDGE);
-    const deep = texture(W, H, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, gl.DEPTH_COMPONENT24, null, gl.CLAMP_TO_EDGE, gl.NEAREST);
+    const deep = texture(W, H, format, type, inside, null, gl.CLAMP_TO_EDGE, gl.NEAREST);
     const fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fb);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, seenTex, 0);
-    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, deep, 0);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, where, gl.TEXTURE_2D, deep, 0);
     return easel = { fb, seen: seenTex, deep, W, H };
   }
   function ink(from, fb, W, H) {
     const pr = P.ink; gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.useProgram(pr.p);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, from.deep); gl.uniform1i(pr.u('deep'), 1);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, from.seen); gl.uniform1i(pr.u('seen'), 0);
+    gl.uniform1i(pr.u('still'), S.still ? 1 : 0);
     gl.uniform2f(pr.u('px'), 1 / W, 1 / H); gl.uniform1i(pr.u('style'), S.studio.style); gl.uniform1f(pr.u('dot_'), W / S.w); gl.uniform1f(pr.u('wide'), Math.max(1, W / S.w * (S.studio.style === 1 ? 0.7 : 1.1)));
     gl.bindVertexArray(dimVao); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.enable(gl.DEPTH_TEST);
   }
   /** all of it once, into fb (null: the canvas), W by H */
   function paint(dt, onto, W, H) {
     S.studio.style = Math.max(0, (root.S88Tabletop?.STYLES || []).indexOf(S.table.style));
-    const easelOf = S.studio.style && !S.shot ? onEasel(W, H) : null, fb = easelOf ? easelOf.fb : onto;
+    if (!S.studio.style) dropEasel();
+    const easelOf = S.studio.style ? onEasel(W, H) : null, fb = easelOf ? easelOf.fb : onto;
     gather(); batch.set(solids, isClear); const { w, h } = S, X = S.view.x, Z = S.view.y; S.feet = S.guests && S.guests.feet && S.view.d < 700 ? S.guests.feet(X, Z) : NO_FEET;
     S.lampAt = []; S.lampCol = []; S.spots = [];
     if (S.view.d < 900) S.table.heads.forEach((x, k) => { const q = headAt(k), g = root.S88TapeHeads.shine(x, { secs: S.at, ...worksOf(k) }, headFrame(q, q.x - X, q.y - Z)); if (g) S.spots.push(...g); });
@@ -891,8 +926,10 @@ function make(canvas) {
     gl.useProgram(P.under.p); gl.uniformMatrix4fv(P.under.u('vp'), false, lvp); gl.uniform2f(P.under.u('org'), X, Z); gl.uniform1f(P.under.u('len'), S.path.length); gl.uniform1f(P.under.u('swell'), 0); bent(P.under); gl.bindVertexArray(tapeVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, tapeN); gl.disable(gl.POLYGON_OFFSET_FILL); }
     // ---- under the table's shine, the room upside down; then the table over it; then the room
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, W, H); gl.clearColor(...S.studio.clear, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
-    const under = mul(S.vp, new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])); if (S.crisp && pace.level < 2) { drawSolids(under, true); drawTape(under, true, false); drawSolids(under, true, true); gl.clear(gl.DEPTH_BUFFER_BIT); }
-    S.studio.floor(S.crisp && pace.level < 2); drawFeet(); S.studio.draw(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); drawSpots(S.vp, pools, [1, 0, 0], [0, 0, 1]); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); if (S.view.d > 120) drawLine(); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); { const pr = P.ring; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); gl.depthMask(false); const on = S.table.dish > 0 ? S.table.things.filter(Path.wraps) : []; if (on.length) { const cx = on.reduce((m, t) => m + t.x, 0) / on.length, cy = on.reduce((m, t) => m + t.y, 0) / on.length; gl.uniform1f(pr.u('broken'), 0); for (let i = 1; i < 7; ++i) { const r = 60 * Math.sqrt(i / 7); gl.uniformMatrix4fv(pr.u('model'), false, place(cx - X, 0.015, cy - Z, 0, r, 1, r)); gl.uniform3fv(pr.u('col'), [0.4, 0.6, 1]); gl.uniform1f(pr.u('glow'), 0.02 + 0.07 * S.table.dish / 100); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } } // (hollowed: its lines, closer where it is steeper)
+    const under = mul(S.vp, new Float32Array([1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1])); if (S.crisp && pace.level < 2 && S.studio.style < 2) { drawSolids(under, true); drawTape(under, true, false); drawSolids(under, true, true); gl.clear(gl.DEPTH_BUFFER_BIT); }
+    S.studio.floor(S.crisp && pace.level < 2 && S.studio.style < 2); drawFeet(); S.studio.draw(); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.DEPTH_TEST); drawSpots(S.vp, pools, [1, 0, 0], [0, 0, 1]); gl.enable(gl.DEPTH_TEST); gl.depthMask(true); if (S.view.d > 120) drawLine(); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); { const pr = P.ring; gl.useProgram(pr.p); gl.uniformMatrix4fv(pr.u('vp'), false, S.vp); gl.uniformMatrix4fv(pr.u('lvp'), false, lvp); gl.depthMask(false); const on = S.table.dish > 0 ? S.table.things.filter(Path.wraps) : []; if (on.length) { const cx = on.reduce((m, t) => m + t.x, 0) / on.length, cy = on.reduce((m, t) => m + t.y, 0) / on.length; gl.uniform1f(pr.u('broken'), 0); for (let i = 1; i < 7; ++i) { const r = 60 * Math.sqrt(i / 7); gl.uniformMatrix4fv(pr.u('model'), false, place(cx - X, 0.015, cy - Z, 0, r, 1, r)); gl.uniform3fv(pr.u('col'), [0.4, 0.6, 1]); gl.uniform1f(pr.u('glow'), 0.02 + 0.07 * S.table.dish / 100); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } } // (hollowed: its lines, closer where it is steeper)
+      gl.uniform1i(pr.u('style'), S.studio.style);
+      if (easelOf) gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ZERO, gl.ONE_MINUS_SRC_ALPHA);
       gl.uniform1f(pr.u('broken'), 1);
       for (const [id, g] of [[S.over, 0.34], [S.sel, 0.62]]) { const q = id && spot(id); if (!q) continue; { const w = screen([q.x, 0, q.z])[2]; if (w < 0.5) continue; q.r = Math.max(q.r, 11 * w / S.unit); } gl.uniformMatrix4fv(pr.u('model'), false, place(q.x - X, 0.03, q.z - Z, 0, q.r, 1, q.r)); gl.uniform3fv(pr.u('col'), [0.80, 0.62, 0.30]); gl.uniform1f(pr.u('glow'), g); gl.bindVertexArray(meshes.ring.vao); gl.drawElements(gl.TRIANGLES, meshes.ring.n, gl.UNSIGNED_INT, 0); } gl.depthMask(true); }
     gl.disable(gl.BLEND); const ribbon = S.unit * TALL / S.view.d > 3.2; drawSolids(S.vp, false); if (ribbon) drawTape(S.vp, false, false); drawSolids(S.vp, false, true);
@@ -901,7 +938,16 @@ function make(canvas) {
       lights: { sun, level: S.studio.level, glass: S.guests.optics }, scene,
     });
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); if (ribbon) drawTape(S.vp, false, true); drawSpots(S.vp, S.spots, S.right, S.up); gl.depthMask(true); gl.disable(gl.BLEND);
-    if (easelOf) { ink(easelOf, onto, W, H); gl.clear(gl.DEPTH_BUFFER_BIT); }
+    if (!S.shot) second();
+    if (easelOf) {
+      ink(easelOf, onto, W, H);
+      if (S.shot && onto) {
+        // Keep the lens's depth of field after the full-screen color pass.
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, easelOf.fb);
+        gl.blitFramebuffer(0,0,W,H,0,0,W,H,gl.DEPTH_BUFFER_BIT,gl.NEAREST);
+        gl.bindFramebuffer(gl.FRAMEBUFFER, onto);
+      } else gl.clear(gl.DEPTH_BUFFER_BIT);
+    }
     const look = S.studio.style; S.studio.style = 0; // (what one presses is not drawn by hand)
     if (!S.shot && S.hudFrame) {
       const d = S.hud.dim ? S.hud.dim() : 0;
@@ -933,13 +979,23 @@ function make(canvas) {
     return { near, end, far };
   }
   // A solid view shares this frame's batch, lights and shadows. No selection marks, no recursive glass.
-  function scene(eye, to, lens, target) {
+  function scene(eye, to, lens, target, depthOnly = false) {
     const studio = S.studio, was = studio.state.f;
     const vp = lens.vp || mul(persp(lens.fov, target.width / target.height, .1, 6000), lookAt(eye, to, [0,1,0]));
     gl.bindFramebuffer(gl.FRAMEBUFFER, target.fb); gl.viewport(0, 0, target.width, target.height);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     studio.state.f = { ...was, eye, vp, hung: [] };
-    studio.floor(); studio.draw(); drawSolids(vp, false);
+    studio.floor(); studio.draw();
+    if (depthOnly) {
+      // The lamp samples depth alone. Keep walls, floor and opaque blockers.
+      gl.useProgram(P.depth.p);
+      gl.uniformMatrix4fv(P.depth.u('vp'), false, vp);
+      batch.each(false, P.depth, go => go());
+      if (tapeN) drawTape(vp, false, false);
+      studio.state.f = was;
+      return;
+    }
+    drawSolids(vp, false);
     if (tapeN) drawTape(vp, false, false);
     drawSolids(vp, false, true);
     studio.state.f = was;
@@ -1148,7 +1204,11 @@ function make(canvas) {
     bark: (kind, a, b) => { const q = barks[kind] || (barks[kind] = { gen: 0 }); q.bands = [a, b]; q.relief = null; if (q.tex) gl.deleteTexture(q.tex); q.tex = null; ++q.gen; q.real = true; }, barked: kind => !!(barks[kind] && barks[kind].real),
     /** what is to be made again by others when the picture's context has come back */
     renewed: fn => { const prev = S.renewed; S.renewed = prev ? () => { prev(); fn(); } : fn; },
-    end: () => { if (S.guests?.video) root.S88Host.pictures()?.release(gl); canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); root.S88RoomOptics?.release(gl); if (batch) batch.end(); if (hudBatch) hudBatch.end(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
+    end: () => {
+      dropEasel();
+      S.guests?.end?.();
+      if (S.guests?.video) root.S88Host?.pictures()?.release(gl);
+      canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('webglcontextrestored', back); root.S88RoomOptics?.release(gl); if (batch) batch.end(); if (hudBatch) hudBatch.end(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); },
     BINS, where: k => where(k), middle: id => (S.table && S.vp ? middle(id) : null), at: p => screen(p),
   };
 }

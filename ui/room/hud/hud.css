@@ -398,3 +398,9 @@
   .rh-nav { position:absolute; top:49px; right:0; }
   .rh-nav .rh-sign { padding:0 8px; font-size:13px; }
 }
+@media (forced-colors: active) {
+  .rh-proxy:focus-visible, .rh-top button:focus-visible {
+    outline: 3px solid Highlight;
+    outline-offset: 2px;
+  }
+}

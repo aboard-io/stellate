@@ -230,9 +230,14 @@ export function assemble(parts, ref = parts[fit], room = false) {
   const spec = { ...result, source: ref.source, owner: ref.owner, name: ref.name, family: ref.family, grams, spl, draw };
   if (room && !shop.support && ref.holder && !['none','auto'].includes(ref.holder))
     shop.hold(ref.holder);
-  const placed = shop.support ? mounted(spec,shop.boxes,shop.support) : spec;
+  const guitar = spec.family === 'guitar';
+  // Electric bodies, plates and heads replace the measured stock.
+  const carved = guitar && parts.top && ['electric-guitar','overdriven-guitar',
+    'finger-bass','fretless-bass'].includes(spec.name);
+  if (carved) spec.draw = finishPlucked(spec, parts).draw;
   if (room && !shop.support) spec.masses = shop.boxes.map(b=>Math.max(.001,b.grams));
-  return spec.family === 'guitar' ? finishPlucked(placed, parts) : placed;
+  const placed = shop.support ? mounted(spec,shop.boxes,shop.support) : spec;
+  return guitar && !carved ? finishPlucked(placed, parts) : placed;
 }
 
 export function header(name, spec, thing) {

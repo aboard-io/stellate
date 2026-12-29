@@ -248,7 +248,7 @@ X.solo = text => /\b(solo|cantabile|cant\.|espress|dolce|en dehors|marcato il ca
 /** whether a sound is a bow's and nothing else: a note's `j` is for these (bowedOnly in Model.h) @param {any} patch */
 X.bowed = patch => {
   if (patch?.instrument) return ['violin', 'cello'].includes(patch.instrument.id);
-  const ops = ((patch && patch.ops) || []).filter((/** @type {any} */ o) => o.type !== 'OFF');
+  const ops = (root.S88?.layers?.(patch) || patch?.ops || []).filter((/** @type {any} */ o) => o.type !== 'OFF');
   return ops.length > 0 && ops.every((/** @type {any} */ o) => o.type === 'PHYS' && (o.wave >= 9 && o.wave <= 12 || o.wave >= 46 && o.wave <= 49));
 };
 /** Each note's `j` as the song has it, by the note's place in the list. Notes that touch are one stroke already, so a slur is

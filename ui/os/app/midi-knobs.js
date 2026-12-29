@@ -18,11 +18,12 @@ const REACH = /** @type {Record<string, number>} */ ({ a: 5000, d: 8000, s: 100,
  *  much as the first does. value: 0..1. own(): is it the instrument's own still? read(u): what a place on it is, and place(v) where a time or a level is. ops(u): all of them put there */
 A.layersShape = (/** @type {number} */ t, /** @type {string} */ f) => {
   const patch = S().tracks[t]?.patch, loud = f === 's', most = REACH[f];
-  const heard = (patch?.ops || []).flatMap((/** @type {Any} */ o, /** @type {number} */ k) => o.type !== 'OFF' && o.level > 0 ? [k] : []);
-  const was = (/** @type {number} */ k) => window.S88D.envShown(patch.ops[k].env, patch.ops[k])[f], first = heard.length ? was(heard[0]) : 0;
+  const layers = M.layers(patch);
+  const heard = layers.flatMap((/** @type {Any} */ o, /** @type {number} */ k) => o.type !== 'OFF' && o.level > 0 && o.env ? [k] : []);
+  const was = (/** @type {number} */ k) => window.S88D.envShown(layers[k].env, layers[k])[f], first = heard.length ? was(heard[0]) : 0;
   const read = (/** @type {number} */ u) => Math.round((loud ? u : u ** 3) * most);
   const place = (/** @type {number} */ v) => (loud ? v / most : Math.cbrt(v / most));
-  const own = () => { const o = S().tracks[t]?.patch.ops[heard[0]], D = window.S88D; return !!o && (D.envKind(o.env, o) === 'NATURAL' || (f === 'r' && D.envOwn(o) && !o.env.ring)); };
+  const own = () => { const o = M.layers(S().tracks[t]?.patch)[heard[0]], D = window.S88D; return !!o && (D.envKind(o.env, o) === 'NATURAL' || (f === 'r' && D.envOwn(o) && !o.env.ring)); };
   return { heard, value: place(first), read, place, own,
     ops: (/** @type {number} */ u) => A.envHeard(heard.map((/** @type {number} */ k) => {
       const n = read(u), to = loud ? was(k) + n - first : first > 0 ? was(k) * n / first : n;
@@ -32,6 +33,14 @@ A.layersShape = (/** @type {number} */ t, /** @type {string} */ f) => {
 /** @param {string} at @returns {Any} */
 A.knobAt = at => {
   const { t, own } = split(String(at)), s = S(); if (t >= 0 && !s.tracks[t]) return null;
+  if (own.startsWith('patch.instrument.controls.')) {
+    const key = own.slice('patch.instrument.controls.'.length);
+    const inst = s.tracks[t]?.patch.instrument, def = inst && M.INSTRUMENTS[inst.id];
+    if (!def || !Object.hasOwn(def.limits, key)) return null;
+    const [lo, hi] = def.limits[key];
+    return { name: T.word(key), value: (inst.controls[key] - lo) / (hi - lo),
+      ops: (/** @type {number} */ u) => [O.set(parts(at), Math.round(lo + clamp(u) * (hi - lo)))] };
+  }
   if (own.startsWith('env:')) {
     const f = own.slice(4), q = t >= 0 && REACH[f] && s.tracks[t].mode !== 3 && A.layersShape(t, f);
     return q && q.heard.length ? { name: T.word(f), value: clamp(q.value), ops: (/** @type {number} */ u) => q.ops(clamp(u)) } : null;

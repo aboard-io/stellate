@@ -154,7 +154,8 @@ function verses() {
     const list = W.verses(area.value);
     if (!list.length) return done();
     const syl = await Promise.all(list.map(v => W.splitNow(v, W.lang(tr))));
-    if (act('words.flow', { text: area.value, syl })) g.say(msg('voice-verses-put', { count: list.length }));
+    if (!await act('words.flow', { text: area.value, syl })) return;
+    g.say(msg('voice-verses-put', { count: list.length }));
     done();
   };
   return h('div', { class: 'ly-whole' }, line(msg('voice-whole-lyric-about')), area,
@@ -165,7 +166,11 @@ function verses() {
 function whoSings() {
   const her = M.singerOf(tr.patch);
   if (!her) return null;
-  const who = M.singsLow(her) ? 'man' : 'woman', state = (who === 'man' ? M.hisCard : M.herCard)?.state, load = window.S88Web?.loadSinger;
+  const voices = her.mixed && her.choir > 1 ? ['woman', 'man'] : [M.singsLow(her) ? 'man' : 'woman'];
+  const status = v => (v === 'man' ? M.hisCard : M.herCard)?.state;
+  const who = voices.find(v => status(v) === 'missing') || voices.find(v => status(v) === 'loading');
+  if (!who) return null;
+  const state = status(who), load = window.S88Web?.loadSinger;
   if (state !== 'loading' && state !== 'missing') return null;
   return h('p', { class: 'v-her', role: 'status', 'data-k': 'vocal.her' }, msg(state === 'loading' ? 'voice-singer-loading' : 'voice-singer-missing'),
     state === 'missing' && load && button('vocal.load', msg('voice-singer-load'), () => load(who), { class: 'pl-b pl-q' }));

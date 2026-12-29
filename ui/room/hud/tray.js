@@ -73,7 +73,7 @@ const WALL_MARKS = [
   [0, 'Wood'], [20, 'Plaster'], [40, 'Stone'], [60, 'Felt'], [80, 'Curtain'], [100, 'Glass'],
 ];
 const STYLE_IDS = root.S88Tabletop?.STYLES || ['PHOTO'];
-const STYLE_MARKS = STYLE_IDS.map((s, i) => [
+const styleMarks = () => STYLE_IDS.map((s, i) => [
   Math.round(i / Math.max(1, STYLE_IDS.length - 1) * 100),
   root.S88L10n ? root.S88L10n.t('room-style-' + s.toLowerCase()) : s,
 ]);
@@ -467,10 +467,11 @@ function roomControls(tableState, extras = {}) {
   const keepsOn = Boolean(extras.keeps);
   const soundOn = extras.soundEnabled !== false;
   const toPct = (v, lo, hi) => Math.round(clamp((v - lo) / (hi - lo), 0, 1) * 100);
+  const STYLE_MARKS = styleMarks();
   const styleIdx = Math.max(0, STYLE_IDS.indexOf(tableState?.style));
   const out = [
     {
-      id: 'style', name: 'Look', type: 'choice', marks: STYLE_MARKS,
+      id: 'style', name: root.S88L10n?.t('tabletop-style') || 'Look', type: 'choice', marks: STYLE_MARKS,
       value: STYLE_MARKS[styleIdx][0], def: 0, min: 0, max: 100,
       shown: STYLE_MARKS[styleIdx][1], command: 'room.style',
     },
@@ -1191,7 +1192,7 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
     const g = ctx.createLinearGradient(0, topY, w * 0.2, h - 6);
     g.addColorStop(0, '#eee4cf');
     g.addColorStop(0.5, pal.plateBg);
-    g.addColorStop(1, '#d4c6ac');
+    g.addColorStop(1, pal.plateBg);
     ctx.fillStyle = g;
     ctx.fillRect(8, topY, w - 16, h - topY - 6);
     ctx.strokeStyle = 'rgba(20,21,24,0.22)';
@@ -1905,6 +1906,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
     for (const it of lay.controls) {
       if (it.type === 'choice' && Choice) {
         Choice.emit3d(emit, it, it.marks, lay.w, lay.h, scale, {
+          focusIndex: it.marks.findIndex((_,i) => uiState.focusId === `tray:room:${it.id}:${i}`),
           value: it.value, hoverIndex: uiState.hoverId === it.id ? uiState.hoverChoice : -1,
         });
       } else if (it.type === 'switch' && Switch) {

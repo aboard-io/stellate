@@ -14,7 +14,7 @@ function labels(){
   ['CHANNEL','BRIGHT','CONTRAST','COLOR','HOLD'].forEach((text,i)=>ink.word(text,(i-2)*7,-.72,.53,.04,'guide',6));
   return ink;
 }
-const face = K => K.sheet((u, v) => [u - 0.5, v - 0.5, 0.9 * (1 - (2 * u - 1) ** 2) * (1 - (2 * v - 1) ** 2)], 18, 12, 0.02);
+const face = K => K.sheet((u, v) => [u - 0.5, v - 0.5, 0.9 * (1 - (2 * u - 1) ** 2) * (1 - (2 * v - 1) ** 2)], 18, 12, 0.002);
 S88TableLook('screen', {
   front: true, ends: {},grips,
   shapes: K => ({
@@ -24,7 +24,7 @@ S88TableLook('screen', {
   face,
   draw(P, t) {
     const w = t.v('SIZE'), h = w * 9 / 16, high = Math.max(t.v('RISE'), h / 2 + 5), deep = Math.min(19, w * 0.42), s = Math.max(0.75, Math.min(2, w / 44)), tape = t.v('HEAD') ? window.S88VideoTape?.picture(t) : null;
-    const film = t.slot<0 || !P.room?.gl || (t.v('HEAD')&&!tape) ? null : window.S88Host.pictures().tv(P.room.gl,t,t.px*w,tape);
+    const film = t.slot<0 || !P.room?.gl || (t.v('HEAD')&&!tape) ? null : window.S88Host?.pictures?.()?.tv(P.room.gl,t,t.px*w,tape);
     P.part('foot', 'iron', null, { size: [s, 1, s] }); P.part('pole', 'springSteel', null, { y: 1.5, size: [s, high - 1.5, s] });
     P.in({ y: high, roll: -t.v('LEAN') * RAD }, () => {
       P.part('case', 'walnut', null, { size: [w + 4, h + 4, deep] }); P.part('bezel', 'enamel', 'black', { z: deep / 2 - 0.1, size: [w + 2.2, h + 2.2, 1] });
