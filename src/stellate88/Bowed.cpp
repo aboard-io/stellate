@@ -195,8 +195,10 @@ struct String {
     float lastVel;
     float br;                         // the wave at an open bridge, read a sample early
     float leaves;                     // how fast a lifted bow goes, a sample
-    float turn;                       // what is left of the string's motion as the bow turns
+    float coupling, normal, quick;    // bridge admittance, hair load and rebound
     float stays;                      // how much of its speed a bow let go loses before it is off, 0 none .. 1 all
+    float airTime;                    // seconds since the hair left the string
+    bool ringing;                     // a lifted bow left a moving string
     bool lifts;                       // it goes while it is still moving
     bool frees;                       // the hand leans past its heaviest to free a string that slips twice a cycle (Listener)
     bool own;                         // the force is the player's own, not a drawn lane's
@@ -282,7 +284,7 @@ void grips(String& s, const Ctl& c) {
         s.catches = float(s88m::exp2(double(k * .8f * slow)));
         s.digs = float(s88m::exp2(double(k * .3f * (deep - .3f * slow))));
     }
-    s.catchRate = float(1 / (std::max(.0015f, s.riseTime * s.catches * (1 - .7f * s.connected)) * c.sr));
+    s.catchRate = float(1 / (std::max(.0015f, s.riseTime * s.catches * (1 - .65f * s.connected) * (1 - .74f * s.quick)) * c.sr));
     s.thrown = c.dice;
 }
 void set(Mem m, const Ctl& c) {
@@ -290,26 +292,31 @@ void set(Mem m, const Ctl& c) {
     const Build& b = *s.build;
     const int before = s.course;
     const bool moved = c.note != s.lastNote;
+    s.quick = c.brisk;
+    s.normal = c.grip;
     if (moved || c.vel != s.lastVel) study(s, c);
     if (moved) s.tuner.begin();
     s.tuner.set(c.hz, c.sr, c.held);
     s.connected = clip(2 * c.connection, 0, 1);
     if (c.loose > 0 && c.dice != s.thrown && bowedOf(c.wave) < 3) grips(s, c);
     s.envT = c.held ? 1.f : 0.f;
-    // A player lifts the bow while it is still moving, so the string goes on as loud as it was and dies away by itself. A bow that
-    // stops first brakes it: 15 dB gone in 20 ms, a note cut off with scissors.
-    // (only where the score player plays, SCORE PLAYER and PLAYER both: KindVoice.cpp. Else the bow stops, as it always has)
-    const float lift = c.lifts, rid = lift < 1 ? 1 - (1 - bow::FREE) * lift : bow::FREE;
+    if (c.held) s.airTime = 0;
+    else s.airTime += float(c.n / c.sr);
+    // Unload the hair before the arm stops. Once free, losses at the
+    // bridge and finger are per second, not a fixed fraction per cycle.
+    const float lift = clip(c.lifts, 0, 1);
     s.lifts = lift > 0;
     s.frees = c.loose > 0 && bowedOf(c.wave) < 3;
-    s.stays = lift < 1 ? 1 - lift : 0.f;
-    // (the loss that was fitted is a string's under a bow, which takes some of its motion; without one it rings longer)
-    const float lost = float(1 - s.fitted);
-    const bool free = s.lifts && !c.held;
-    s.gain = 1 - (free ? rid : 1.f) * lost;
-    s.pole = !free ? s.dull : lift < 1 ? s.dull * (1 - lift * (1 - s.dull)) : s.dull * s.dull;
-    s.leaves = lift < 1 ? s.smoothing + lift * (float(1 / (bow::LEAVES * c.sr)) - s.smoothing) : float(1 / (bow::LEAVES * c.sr));
-    s.turn = .09f + .36f * clip(c.player, 0, 1) * c.brisk; // (brisk: of the score player's strokes)
+    s.stays = 1 - lift;
+    const float free = c.held ? 0.f : lift;
+    const float period = float(1 / std::max(30., c.hz));
+    const bool open = c.note == b.open[s.course];
+    if (s.airTime > (open ? .65f : .28f)) s.ringing = false;
+    const float finger = open ? .5f : 4.5f + 13 * c.damping;
+    s.coupling = .015f + free * (std::min(.015f, 2 * period) - .015f);
+    s.gain = s.fitted + free * (1 - 1.6f * period - s.fitted);
+    s.pole = s.dull * (1 - free * (1 - s.dull));
+    s.leaves = float(1 / ((.004 - .0025 * lift) * c.sr));
     // Once lifted, the bow is where it was: the string rings on at its own pitch. (A voice let go under another patch begins
     // here with the key up: it needs a place too, or the note that takes it up finds the bow on the bridge itself, and roars.)
     if (c.held || s.target <= 0) {
@@ -349,7 +356,8 @@ void set(Mem m, const Ctl& c) {
     }
     s.touch.prepare(c, .5f, c.posY);
     s.mute.set(c.muted, bowedLike(bowedOf(c.wave)), c.sr, false);
-    s.nut = (1 - .06f * (free ? rid : 1.f) * c.damping) * (1 - .3f * s.touch.mute); // (a finger resting on the string, where a lane lays one)
+    const float loss = .06f * c.damping * (1 - free) + free * finger * period;
+    s.nut = (1 - loss) * (1 - .3f * s.touch.mute);
     const float far = moved && bowedOf(c.wave) < 4 && c.player > 0 ? reaches(s, c) : 0.f;
     // The loop's length: a period, less the filter's delay at the note and the sample between writing and reading.
     // A finger under one bow takes a moment to land: at once or in 40 ms, and never twice alike, and the tone gives way as it does. A
@@ -381,7 +389,7 @@ void set(Mem m, const Ctl& c) {
     const double hz = std::max(1., c.hz) * s88m::exp2(going - (s.cents + double(s.tuner.mend)) / 1200), a = 6.283185307179586 * hz / c.sr;
     double base = c.sr / hz - s88m::atan2(s.pole * s88m::sin(a), 1 - s.pole * s88m::cos(a)) / a - 2;
     base = base < 5 ? 5 : base > HALF - 8 ? HALF - 8 : base;
-    if (moved && s.caught && s.envT > 0 && std::abs(base / s.neck - 1) > .02) {
+    if (moved && (s.caught || s.ringing) && s.envT > 0 && std::abs(base / s.neck - 1) > .02) {
         const float carry = s.course == before ? .95f : .7f;
         refit(m.buf, m.buf, s.w, s.w, s.neck - s.bridge, base * (1 - s.contact), carry);
         refit(m.buf + HALF, m.buf + HALF, s.w, s.w, s.bridge, std::max(1., base * s.contact), carry);
@@ -390,7 +398,7 @@ void set(Mem m, const Ctl& c) {
     }
     s.neckTarget = base;
     if (s.deeds) { const double L = std::min(1., s88m::exp2(-double(c.note - b.open[s.course]) / 12)); s.walls.set(*s.deeds, base * (1 - s.target), s.target * L, L, 1, c.sr); }
-    if (c.hand != nullptr && c.held && c.n > 0 && s.caught) { const float stop = c.hand->stop; *c.hand = { bowedOf(c.wave), c.now + uint64_t(c.n), s.vel, s.envS, s.most > 0 ? s.pressure / s.most : 0, s.heat, c.env, false }; c.hand->stop = stop; }
+    if (c.hand != nullptr && c.held && c.n > 0 && s.caught) { const float stop = c.hand->stop; *c.hand = { bowedOf(c.wave), c.now, s.vel, s.envS, s.most > 0 ? s.pressure / s.most : 0, s.heat, c.env, false }; c.hand->stop = stop; }
 }
 void start(Mem m, const Ctl& c) {
     String& s = state<String>(m);
@@ -403,6 +411,7 @@ void start(Mem m, const Ctl& c) {
     s.settling = float(1 / (.045 * c.sr));
     s.noiseRate = float(1 - s88m::exp(-6.28318530718 * 5500 / c.sr));
     s.slowRate = float(1 - s88m::exp(-6.28318530718 * 900 / c.sr));
+    s.quick = c.brisk;
     s.connected = clip(2 * c.connection, 0, 1);
     grips(s, c);
     s.ear.lean = (1.5f - .5f * s.connected) * s.digs; // (a fresh stroke bites, then eases)
@@ -440,19 +449,32 @@ float tick(Mem m, float pm) {
     // The weight comes on with the speed, so that the string slips once a cycle from the first. A released bow lifts away
     // instead of braking the string.
     const float most = s.frees ? s.most * (1 + s.ear.beyond) : s.most;
-    const float load = s.envT > 0 ? std::min(most, s.force * s.ear.lean) * (s.weight + (1 - s.weight) * (.1f + .9f * s.envS)) : 0.f;
+    const float crossing = s.caught && s.own ?
+        clip(std::abs(s.vel) / std::max(.02f, s.pace), .14f, 1.f) : 1.f;
+    const float load = s.envT > 0 ? std::min(most, s.force * s.ear.lean) * crossing * s.normal * (s.weight + (1 - s.weight) * (.1f + .9f * s.envS)) : 0.f;
     s.pressure += (load - s.pressure) * (s.envT > 0 ? s.smoothing : s.leaves);
-    if (s.envT == 0 && (s.lifts ? s.pressure < .002f * s.most : s.envS < .02f)) s.caught = false; // (off the string: the next stroke on it is a new one)
+    if (s.caught && s.envT == 0 && (s.lifts ? s.pressure < .002f * s.most : s.envS < .02f)) {
+        s.ringing = s.lifts;
+        s.caught = false;
+    }
+    if (s.ringing && s.envT > 0 && s.force > 0) {
+        s.caught = true;
+        s.ringing = false;
+        s.ear.begin(s.neck);
+        s.ear.lean = s.digs;
+        s.bite = s.digs;
+    }
     s.vel += (s.speed - s.vel) * s.smoothing;
     s.bridge = std::max(m.bridge ? 2. : 1., s.contact * s.neck);
     const double neckDelay = s.neck - s.bridge;
     const double had = m.put ? onString(s, neck, bridge) : 0;
-    // The bow turns: the old corner is let go as the hairs come to rest, and the body rings on.
-    if (s.envT > 0 && s.caught && s.speed * s.direction < 0 && s.vel * s.direction <= .015f && s.force > 0) {
-        for (int i = 0; i <= int(s.bridge) + 1; i++) bridge[(s.w - 1 - i) & (HALF - 1)] *= s.turn;
-        for (int i = 0; i <= int(neckDelay) + 1; i++) neck[(s.w - 1 - i) & (HALF - 1)] *= s.turn;
-        s.lp *= s.turn;
-        s.caught = false;
+    // A reversal changes the sign of traction. Both waves and the
+    // bridge keep moving while the unloaded bow crosses zero.
+    if (s.caught && s.envT > 0 && s.vel * s.direction < 0) {
+        s.direction = -s.direction;
+        s.bite = .55f * s.digs;
+        s.ear.begin(s.neck);
+        s.ear.lean = s.digs;
     }
     // The first grip: part of the travelling corner a settled bow keeps going, its edge as round as the string will leave it,
     // so a note is on its pitch at once. The two paths differ by a bridge's delay, so the speeds agree with the hairs'.
@@ -461,7 +483,7 @@ float tick(Mem m, float pm) {
         s.fresh = std::min(.95f, s.round);
         s.direction = s.speed > 0 ? 1.f : -1.f;
         s.bite = (1 - .8f * s.connected) * s.digs;
-        const float first = std::max(std::max(s.weight, (.3f + .5f * s.connected) * clip(.5f + .5f * s.digs / s.catches, .3f, 2)), s.carried);
+        const float first = std::max(std::max(s.weight, (.29f + .39f * s.connected + .24f * s.quick) * clip(.5f + .5f * s.digs / s.catches, .3f, 2)), s.carried);
         s.carried = 0;
         const float height = first * s.speed / s.contact;
         s.ear.begin(s.neck);
@@ -483,7 +505,7 @@ float tick(Mem m, float pm) {
     if (m.incident) {
         *m.incident = s.lp;
         s.bridgeLoad += s.bridgeRate * (m.returning - s.bridgeLoad);
-        bridgeRefl += .015f * s.gain * (s.lp + s.bridgeLoad);
+        bridgeRefl += s.coupling * s.gain * (s.lp + s.bridgeLoad);
     }
     const float nutRefl = -s.nut * smoothTap(neck, s.w - 1, neckDelay);
     // The hairs are uneven: the pull varies as the string slides under them, and a little of them slips as it sticks.
@@ -491,7 +513,7 @@ float tick(Mem m, float pm) {
     s.out += s.noiseRate * (grain - s.out);
     s.bite -= s.bite * s.smoothing * .11f;
     s.slowly += s.slowRate * (s.out - s.slowly);
-    const float hair = s.out - s.deep * s.slowly, lively = 1 + s.bites * s.bite;
+    const float hair = s.out - s.deep * s.slowly, lively = .12f + (1 + s.bites) * s.bite;
     const float want = drawn * (1 + s.soft * lively * hair) - (bridgeRefl + nutRefl);
     const bool slid = s.sliding;
     const float grip = s.pressure * (1 - s.warmth * s.heat) * (slid ? 1 + s.rough * lively * hair : 1.f) * (s.deeds && s.deeds->shake ? std::max(0.f, 1 + s.deeds->shake[s.deeds->clock ? *s.deeds->clock : 0]) : 1.f);
