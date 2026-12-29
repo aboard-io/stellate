@@ -1658,11 +1658,25 @@ used by default, but certain options use it (e.g., the optional closure compiler
 flag will run closure compiler from third_party/).
 
 ===============================================================================
-Departure Mono, Archivo Black, Michroma, Playfair Display, Oswald, Varela Round, Pacifico, Orbitron, Zilla Slab, VT323, Racing Sans One, Saira Stencil One (OFL-1.1)
+Departure Mono, Bravura, Petaluma, Leland, Sebastian, Leipzig, Archivo Black, Michroma, Playfair Display, Oswald, Varela Round, Pacifico, Orbitron, Zilla Slab, VT323, Racing Sans One, Saira Stencil One (OFL-1.1)
 ===============================================================================
 
 Departure Mono:
   Copyright 2022–2024 Helena Zhang (helenazhang.com).
+Bravura:
+  Copyright © 2015, Steinberg Media Technologies GmbH (http://www.steinberg.net/),
+  with Reserved Font Name "Bravura".
+Petaluma:
+  Copyright © 2018, Steinberg Media Technologies GmbH (http://www.steinberg.net/),
+  with Reserved Font Name "Petaluma".
+Leland:
+  Copyright (c) 2025, MuseScore BVBA (http://www.musescore.org/),
+  with Reserved Font Name "Leland".
+Sebastian:
+  Copyright (c) 2021, Florian Kretlow and Ben Byram-Wigfield, with Reserved Font Name "Sebastian".
+Leipzig:
+  Copyright (c) 2014, Etienne Darbellay, Jean-Francois Martiand Laurent Pugin (info@rism.digital), 
+  with Reserved Font Name "Leipzig".
 Archivo Black:
   Copyright 2017 The Archivo Black Project Authors (https://github.com/Omnibus-Type/ArchivoBlack)
 Michroma:

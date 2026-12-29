@@ -37,6 +37,9 @@ const KEY_FIFTHS = [
   [-7, 'Cb'], [-6, 'Gb'], [-5, 'Db'], [-4, 'Ab'], [-3, 'Eb'], [-2, 'Bb'], [-1, 'F'],
   [0, 'C'], [1, 'G'], [2, 'D'], [3, 'A'], [4, 'E'], [5, 'B'], [6, 'F#'], [7, 'C#'],
 ];
+const FONT_KEY = 's88.score.font';
+const savedFont = () => { try { return (typeof localStorage !== 'undefined' && localStorage.getItem(FONT_KEY)) || 'bravura'; } catch (e) { return 'bravura'; } };
+const saveFont = id => { try { if (typeof localStorage !== 'undefined') localStorage.setItem(FONT_KEY, id); } catch (e) { /* private mode */ } };
 
 const meter = () => {
   const m = S().meter || {}, num = m.num || 4, den = m.den || 4;
@@ -79,6 +82,21 @@ window.S88Rooms.made.score = async (el, g) => {
   const Win = window.S88ScoreWindow, Score = window.S88Score, MX = window.S88MusicXml, Engrave = window.S88ScoreEngrave, Not = window.S88Notation;
   const { U, nice } = g;
   const writes = t => S().tracks[t] && S().tracks[t].mode !== 4;
+  if (el.dataset) el.dataset.font = Engrave.getFont();
+  const pickFont = id => {
+    saveFont(id);
+    Engrave.loadFont(id).then(ok => {
+      if (!ok && id !== 'bravura') return;
+      if (el.dataset) el.dataset.font = Engrave.getFont();
+      chunks = [];
+      mounted.clear();
+      draw();
+    });
+  };
+  {
+    const initialFont = savedFont();
+    if (initialFont && initialFont !== 'bravura' && initialFont !== Engrave.getFont()) pickFont(initialFont);
+  }
 
   const st = {
     all: false,
@@ -805,10 +823,9 @@ window.S88Rooms.made.score = async (el, g) => {
         const wy = tgt.c.y + ly;
         extra += `<line x1="${x - sp}" y1="${wy}" x2="${x + sp}" y2="${wy}" stroke="#0b62d6" stroke-width="1"/>`;
       }
-      const rx = sp * 0.58, ry = sp * 0.41;
-      extra += `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" transform="rotate(-22 ${x} ${y})" fill="${st.dur === 'whole' || st.dur === 'half' ? 'none' : '#0b62d6'}" stroke="#0b62d6" stroke-width="1.5"/>`;
+      extra += Engrave.ghostMark('note', st.dur, x, y, sp, '#0b62d6');
     } else {
-      extra += `<rect x="${x - sp * 0.5}" y="${y - sp * 0.3}" width="${sp}" height="${sp * 0.6}" fill="#0b62d6"/>`;
+      extra += Engrave.ghostMark('rest', st.dur, x, y, sp, '#0b62d6');
     }
     const w = Math.max(40, width()), ht = Math.max(80, parseFloat(roll.style.height) || 160);
     ghostEl.innerHTML = `<svg width="${w}" height="${ht}" viewBox="0 0 ${w} ${ht}" style="opacity:.45">${extra}</svg>`;
@@ -1349,6 +1366,13 @@ window.S88Rooms.made.score = async (el, g) => {
         off: !C.can('section.fitMeter', { k: U.k }),
         go: () => run('section.fitMeter', { k: U.k }) },
       '-',
+      { head: msg('score-font') },
+      ...Engrave.FONTS.map(f => ({
+        label: msg('score-font-' + f.id),
+        on: Engrave.getFont() === f.id,
+        go: () => pickFont(f.id),
+      })),
+      '-',
       { head: msg('score-key-sig') },
       ...KEY_FIFTHS.map(([f, nm]) => ({ label: nm + ' (' + (f >= 0 ? '+' + f : f) + ')', on: f === fNow, go: () => run('notation.attr.set', { t, fifths: f }) })),
       '-',
@@ -1629,7 +1653,7 @@ window.S88Rooms.made.score = async (el, g) => {
     const s = S();
     const next = [s.meter, s.key, s.scale, s.bpm, s.tempo, s.score, s.progs,
       s.scenes, s.sections, s.tracks, paper.clientWidth, paper.clientHeight,
-      whose, st.all, U.t];
+      whose, st.all, U.t, Engrave.getFont()];
     const dirty = next.some((q, i) => q !== previous[i]);
     previous = next;
     return dirty;
