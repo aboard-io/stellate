@@ -14,69 +14,23 @@
 // pattern again when it is whole, and no other that only sounds the same. A clip that was made different has a name of its own.
 //
 // Each function takes the song (never changes it) and gives { ops }, or { why } in words. Bars and beats count from 0, in
-// bars. Defines window.S88Cells.
+// bars. Extends window.S88Cells.
 (function (root) {
 'use strict';
 const O = root.S88Ops || require('./ops.js'), E = root.S88Edits || require('./edits.js');
-const { heard, across, read, music, sameMusic, alike, plain, period, chancy, choosy, lives, lanesOf, unlaned, laneKey, padsOf, bare, cut, spbOf: steps, mod } = root.S88CellMusic || require('./cell-music.js');
+const { heard, across, read, music, sameMusic, alike, plain, period, chancy, choosy, lives, lanesOf, unlaned, laneKey, padsOf, bare, cut, mod } = root.S88CellMusic || require('./cell-music.js');
+const Cells = root.S88Cells || require('./cell-layout.js');
+const { bars, patOf, freely, startsOf, clips, at, spans, steps } = Cells;
 const M = () => root.S88;
 /** @typedef {{ len: number, notes: any[], subs?: any[], lanes?: any[], mangles?: any[], padSteps?: number[], hand?: any[] }} Music a pattern, its name aside */
-/** @typedef {{ from: number, to: number, pat: any, p: number, k: number, i: number, span: number, name: string, phase: number, go: number, at: number, loop: number, plays: number, free: boolean,
- *   on?: number, more?: number, src?: number, stop?: number, nat?: number, rest?: number, of?: number, die?: number[], mute?: number[] }} Piece what a part has of a clip. pat: the pattern the part plays, p its place, go the
- * step of it that plays first (phase: that, inside the pattern). at, loop: the same in the clip's music. span: which of the pattern's spans it is, -1 the whole pattern. on: it goes on from the part before; more: into the next */
-/** @typedef {{ from: number, to: number, list: Piece[] }} Seen a clip as the song has it */
+/** @typedef {CellPiece} Piece */
+/** @typedef {CellView} Seen */
 /** @typedef {[number, number][]} Mutes the pads that are silent in a clip, a bit each, from a step of its music on */
 /** @typedef {{ from: number, to: number, src: Music, at: number, plays: number, die: number[], name: string, home?: [number, number], of?: number, mute?: Mutes, stop?: number, nat?: number, rest?: number, anew?: boolean, mended?: boolean }} Clip a clip with its
  * music. plays: how often the music had played before its step 0 (a LIFE SUB goes on from there). die: how its dice fall (cell-music.js); anew: they are thrown again where it lands. home: the track and place
  * of the pattern it is; of: the id of the one it was cut from. stop: the step of the music where a note still sounding is cut; none: it
  * rings, as a pattern's do. nat: where the clip ended before that end was moved, and rest, where its notes were cut then: put back there, it is as it was */
 const MOST = 256, NOTES = 4096, BARS = 256, SECTIONS = 512; // (a pattern's steps and notes, a section's bars, a song's sections: schema.js)
-/** @param {any} x */
-const bars = x => x.bars * (x.repeat || 1);
-/** @param {Song} s @param {number} k @param {number} t */
-const patOf = (s, k, t) => { const p = E.sceneOf(s, k)?.pats[t] ?? -1; return p >= 0 && s.tracks[t].patterns[p] ? p : -1; };
-const freely = (/** @type {Song} */ s, /** @type {number} */ t) => /** @type {any} */ (s.tracks[t]).clock === 'FREE';
-
-// ======================================================================= the clips there are
-/** where in a pattern its clips are: null, it is one from end to end. (A note put where there was none is in no span: then
- * the whole pattern is shown) @param {any} pat */
-function spans(pat) {
-  const l = pat.spans;
-  if (!l?.length || !pat.notes.every((/** @type {any} */ n) => l.some((/** @type {any} */ q) => n.s >= q.s && n.s < q.s + q.len))) return null;
-  return l;
-}
-/** the bar each part starts on, and after the last where the song ends @param {Song} s */
-const startsOf = s => { let at = 0; const l = s.sections.map(x => { const from = at; at += bars(x); return from; }); return l.concat(at); };
-/** the clips of one part, in the order they play @param {Song} s @param {number} t @param {number} k @param {number} [start] the bar it starts on @returns {Piece[]} */
-function inPart(s, t, k, start = E.sectionStart(s, k)) {
-  const p = patOf(s, k, t);
-  if (p < 0) return [];
-  const tr = s.tracks[t], spb = steps(tr), began = start * spb, long = bars(s.sections[k]) * spb, pat = tr.patterns[p], l = spans(pat);
-  // (a track that runs FREE counts its patterns from the start of the song)
-  const go = freely(s, t) ? began : 0, all = [], base = { pat, p, k, free: go !== 0 };
-  if (!l) return [{ ...base, i: 0, span: -1, from: began, to: began + long, go, at: go, phase: mod(go, pat.len), loop: pat.len, name: pat.name, plays: lives(pat) ? E.playsBefore(s, t, k) : 0 }];
-  for (let o = go - mod(go, pat.len); o < go + long; o += pat.len) for (const [span, q] of l.entries()) {
-    const end = o + Math.min(pat.len, q.s + q.len), a = Math.max(go, o + q.s), b = Math.min(go + long, end);
-    if (a >= b) continue;
-    all.push({ ...base, i: all.length, span, from: began + a - go, to: began + b - go, go: a, phase: mod(a, pat.len), at: (q.at ?? q.s) + a - o - q.s, loop: q.loop || pat.len, name: q.name || pat.name, plays: q.plays || 0,
-      ...q.on && a === o + q.s ? { on: 1 } : {}, ...q.more && b === end ? { more: 1 } : {}, ...q.src != null ? { src: q.src } : {}, ...q.stop != null ? { stop: q.stop } : {}, ...q.nat != null ? { nat: q.nat, rest: q.rest } : {}, ...q.of ? { of: q.of } : {}, ...q.die ? { die: q.die } : {}, ...q.mute ? { mute: q.mute } : {} });
-  }
-  return all;
-}
-/** every clip of a track, each part's by itself @param {Song} s @param {number} t */
-const of = (s, t) => { if (s.tracks[t]?.mode === 4) return []; const at = startsOf(s); return s.sections.flatMap((_, k) => inPart(s, t, k, at[k])); };
-/** b goes on where a stops, as one clip: both say so. In a part that was cut from the one before it (section.on), a pattern goes on by itself
- * @param {Song} s @param {Piece} a @param {Piece} b */
-const joins = (s, a, b) => a.to === b.from && (a.more && b.on ? a.loop === b.loop && a.at + a.to - a.from === b.at
-  : !!s.sections[b.k].on && a.k === b.k - 1 && a.p === b.p && !spans(b.pat) && (b.free || mod(a.to - a.from, b.pat.len) === 0));
-/** every clip of a track as it is seen: one that stands in two parts is one @param {Song} s @param {number} t @returns {Seen[]} */
-const clips = (s, t) => of(s, t).reduce((/** @type {Seen[]} */ l, c) => { const q = l.at(-1); if (q && joins(s, /** @type {Piece} */ (q.list.at(-1)), c)) { q.to = c.to; q.list.push(c); } else l.push({ from: c.from, to: c.to, list: [c] }); return l; }, []);
-/** the clip that is there: its pieces, one for each part it stands in @param {Song} s @param {number} t @param {number} where in bars @returns {Seen | null} */
-function at(s, t, where) {
-  if (!s.tracks[t]) return null;
-  const q = (where + 1e-6) * steps(s.tracks[t]);
-  return clips(s, t).find(c => q >= c.from && q < c.to) || null;
-}
 
 // ======================================================================= the music of a clip
 /** the pads a scene drops on a track */
@@ -260,7 +214,10 @@ function tidy(g, tracks, keep) {
     const x = g.w.scenes[i], from = x.made && g.w.scenes.find(q => q.id === x.made && q !== x);
     if (from && inUse(g.w, x.id) && sameScene(x, from)) g.run(E.sceneSections(g.w, g.w.sections.findIndex(q => q.scene === x.id)).map(k => O.set(['sections', k, 'scene'], from.id)));
     // (one that played nowhere before this is somebody's)
-    if (x.made && !inUse(g.w, x.id) && (inUse(g.s, x.id) || !g.s.scenes.some(q => q.id === x.id))) g.run(E.deleteScene(g.w, i));
+    if (x.made && !inUse(g.w, x.id) && (inUse(g.s, x.id) || !g.s.scenes.some(q => q.id === x.id))) {
+      g.run(E.deleteScene(g.w, i));
+      root.S88SectionCut.release(g,x,from);
+    }
   }
   if (!keep) for (const t of tracks) for (let p = g.w.tracks[t].patterns.length - 1; p >= 0; --p) {
     const l = g.w.tracks[t].patterns, played = (/** @type {Song} */ s, i = p) => s.scenes.some(x => x.pats[t] === i), { spans: written, made, spare } = /** @type {any} */ (l[p]);
@@ -621,6 +578,8 @@ function local(/** @type {Song} */ s, /** @type {number} */ t, /** @type {Piece}
   });
   return write(s,[{t,was:all,next:[...all.filter(x => x !== c),...pieces]}]);
 }
-root.S88Cells = { local, of, clips, at, inPart, spans, steps, move, trim, split, clear, kept, paste, around, fitted, notes, fits, reaches, cuts, takes };
+Object.assign(Cells, {
+  local, move, trim, split, clear, kept, paste, around, fitted, notes, fits, reaches, cuts, takes
+});
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Cells;
 })(typeof window !== 'undefined' ? window : globalThis);

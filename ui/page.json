@@ -102,6 +102,8 @@
   "daw-voice.js",
   "daw-keys.js",
   "daw-playing.js",
+  "daw-loops.js",
+  "daw-loop-edit.js",
   "daw-files.js",
   "daw-video.js",
   "atlas-start.mjs",

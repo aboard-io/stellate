@@ -751,7 +751,9 @@ void Engine::setHostTuning(const double* hz, const char* name) {
     hostTuned = hz != nullptr;
     if (!hostTuned) return;
     for (int k = 0; k < 128; ++k) hostTune[size_t(k)] = hz[k] > 0 ? float(69 + 12 * s88m::log2(hz[k] / 440)) : float(k);
-    std::snprintf(hostTuneName, sizeof hostTuneName, "%s", name != nullptr && name[0] ? name : "MTS-ESP");
+    if (!name || !*name) name = "MTS-ESP";
+    std::strncpy(hostTuneName, name, sizeof hostTuneName - 1);
+    hostTuneName[sizeof hostTuneName - 1] = 0;
 }
 
 const float* Engine::keyTable(int t) const {
@@ -808,13 +810,13 @@ void Engine::renderSpan(int i0, int i1) {
         if (tr.console && tr.mode != MODE_AUDIO && !(tr.free && tr.freeKind == FREE_AUDIO)) bus = true;
         if (hands[t] != 0) anyHands = true;
     }
-    const bool useParallel = parallelOn.load(std::memory_order_relaxed) && graph.workerCount() > 0 && !bus && !anyHands && cur->song.nTracks > 1;
+    const bool useParallel = parallelOn.load(std::memory_order_acquire) && graph.workerCount() > 0 && !bus && !anyHands && cur->song.nTracks > 1;
     auto runOneTrack = [&](int t, bool doTail) {
         const double tq = prof.now(); // (MEMORY's CPU: each track's voices)
         trackAny[t] = false;
         const Track& tr = cur->song.tracks[size_t(t)];
         const int nSpan = i1 - i0;
-        if (auto extInst = externalInstrumentSlot(t)) {
+        if (auto extInst = instrumentOf(t)) {
             // A host slot may arrive independently of a song edit.
             for (int i = 0; i < 2 * numVoices; ++i) {
                 Voice& v = voiceAt(t, i);
@@ -869,7 +871,7 @@ void Engine::renderSpan(int i0, int i1) {
             const Track& tr = cur->song.tracks[size_t(t)];
             if (tr.lent) continue;
             const bool hasMat = tr.patch.n9MatAny;
-            if (trackSings(tr, trk[size_t(t)].snd) || hasMat || tr.free || tr.mode == MODE_AUDIO || externalInstrumentSlot(t) || lends(t) || tr.hears) {
+            if (trackSings(tr, trk[size_t(t)].snd) || hasMat || tr.free || tr.mode == MODE_AUDIO || instrumentOf(t) || lends(t) || tr.hears) {
                 serialTracks[size_t(nSerial++)] = t;
             } else {
                 tasks[size_t(nTasks++)] = { [](void* p, int tIdx, int wIdx) {
@@ -2373,8 +2375,39 @@ void Engine::inOrder(Due* d, int n) {
 
 void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n, const MidiEvent* midi, int numMidi) {
     const isd::FlushDenormals ftz; // denormals are zero on the audio thread, whatever the host set
-    // MIDI out (section 60): the whole block's events, collected through its pieces, each at its frame in the whole
-    struct OutScope { Engine& e; explicit OutScope(Engine& x) : e(x) { if (e.procDepth++ == 0) { e.nMout = 0; e.outBase = 0; e.outLate = e.pdcTotal.load(std::memory_order_relaxed); } } ~OutScope() { if (--e.procDepth == 0) e.outFinish(); } } outScope(*this);
+    // Time one host block against its deadline, including all its internal
+    // slices. Each profNowMs crosses into JS on the web and may box a number.
+    // MIDI out also spans the whole block, with offsets from its start.
+    struct BlockScope {
+        Engine& e;
+        int n;
+        double start = 0;
+        BlockScope(Engine& engine, int frames) : e(engine), n(frames) {
+            if (e.procDepth++ != 0) return;
+            ++e.renderEpoch;
+            start = profNowMs();
+            e.prof.begin();
+            e.nMout = 0;
+            e.outBase = 0;
+            e.outLate = e.pdcTotal.load(std::memory_order_relaxed);
+        }
+        ~BlockScope() {
+            if (--e.procDepth != 0) return;
+            ++e.renderEpoch;
+            e.outFinish();
+            if (n <= 0) return;
+            const double ms = profNowMs() - start, deadline = n * 1000.0 / e.sr;
+            CpuReport& a = e.prof.acc;
+            a.total += ms; a.peak = std::max(a.peak, ms); a.blocks++; a.blockMs = deadline; a.seconds += n / e.sr;
+#ifdef __EMSCRIPTEN__
+            if (ms > deadline + 1) a.late++; // (the browser's clock may be a millisecond one: late only by more than its grain)
+#else
+            if (ms > deadline) a.late++;
+#endif
+            a.slots = e.st.slots; a.slotsPeak = std::max(a.slotsPeak, e.st.slots); a.pool = e.st.slotsMax;
+            if (a.seconds * 1000 >= e.prof.windowMs) e.prof.publish();
+        }
+    } blockScope(*this, n);
     const int outBase0 = outBase;
     if (procDepth == 1) clockInBlock(midi, numMidi, n); // (60.4: MIDI clock in, the engine's, for the whole block)
     // long blocks run in pieces. Each is given its own events where they are, still counted from the start of the whole block
@@ -2433,8 +2466,6 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         return;
     }
 
-    const double profT0 = profNowMs(); // (MEMORY's CPU: the whole block's work)
-    prof.begin();
     // a song waiting for the bar (replaceSong): stopped, it is in now; playing, it takes over on the bar's first sample,
     // the block cut there (the arrangement's place kept in SONG; a looped scene loops on)
     if (waiting != nullptr) {
@@ -2848,7 +2879,9 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
     st.meters[numTracks] = std::max(st.masterLR[0], st.masterLR[1]);
     st.hostTuned = hostTuned && !S.retuned;
     st.hostClock = host.valid && syncToHost.load(std::memory_order_relaxed);
-    std::snprintf(st.hostTuning, sizeof st.hostTuning, "%s", st.hostTuned ? hostTuneName : "");
+    static_assert(sizeof st.hostTuning == sizeof hostTuneName);
+    if (st.hostTuned) std::memcpy(st.hostTuning, hostTuneName, sizeof hostTuneName);
+    else st.hostTuning[0] = 0;
     st.slots = st.voices = 0;
     st.slotsMax = poolSize();
     for (int t = 0; t < numTracks; ++t) { // (section 35: the pad strips' and the groups' meters)
@@ -2902,18 +2935,6 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         show();
         sbuf[sBack] = st;
         sBack = sLatest.exchange(sBack | 4, std::memory_order_acq_rel) & 3;
-    }
-    { // MEMORY's CPU: the block's work against its deadline, published once a second of audio
-        const double ms = profNowMs() - profT0, deadline = n * 1000.0 / sr;
-        CpuReport& a = prof.acc;
-        a.total += ms; a.peak = std::max(a.peak, ms); a.blocks++; a.blockMs = deadline; a.seconds += n / sr;
-#ifdef __EMSCRIPTEN__
-        if (ms > deadline + 1) a.late++; // (the browser's clock may be a millisecond one: late only by more than its grain)
-#else
-        if (ms > deadline) a.late++;
-#endif
-        a.slots = st.slots; a.slotsPeak = std::max(a.slotsPeak, st.slots); a.pool = st.slotsMax;
-        if (a.seconds * 1000 >= prof.windowMs) prof.publish();
     }
 }
 

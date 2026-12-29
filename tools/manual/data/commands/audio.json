@@ -556,7 +556,7 @@
   "clip.set": {
    "about": "Sets what a clip is: its name, gain, pitch, loops, fades, tempo and the rest. What it does not give stays.",
    "args": {
-    "set": "The settings: `name`, `gain` in dB, `pitch` in semitones, `loops`, `fadeIn` and `fadeOut` in frames, `curve` of the fades, `mode` of the warp, `grain`, `flux`, `lock` and `bpm`, `mute`, `rev`, `col` for the colour, and `hits`."
+    "set": "The settings: `name`, `gain` in dB, `pitch` in semitones, `loops`, `fadeIn` and `fadeOut` in frames, `curve` of the fades, `mode` of the warp, `grain`, `flux`, `lock` and `bpm`, `mute`, `rev`, `col` for the color, and `hits`."
    },
    "ranges": {
     "set": "gain -60 to 24, pitch -48 to 48, loops 1 to 64, curve 0 to 2, grain 10 to 500, flux 0 to 100, bpm 1 to 1000, col 0 to 7"
@@ -732,13 +732,13 @@
    ]
   },
   "comp.set": {
-   "about": "Sets the name of a comp and how long one take fades into the next, or the name and colour of one of its lanes.",
+   "about": "Sets the name of a comp and how long one take fades into the next, or the name and color of one of its lanes.",
    "args": {
     "name": "The name of the comp.",
     "fade": "How long one take fades into the next, in milliseconds.",
-    "lane": "The lane to rename or colour, counted from 0.",
+    "lane": "The lane to rename or color, counted from 0.",
     "laneName": "What to call the lane.",
-    "laneCol": "The colour of the lane."
+    "laneCol": "The color of the lane."
    },
    "ranges": {
     "fade": "0 to 500",
@@ -898,6 +898,10 @@
    "see": [
     "free.noteAdd"
    ]
+  },
+  "clip.speed": {
+   "about": "Play a clip slower or faster, as tape does: its pitch goes with it. 1 is as recorded, 0.5 half as fast and an octave down",
+   "example": "track.select track=7\ntrack.mode mode=3\naudio.sample group=\"GRAND PIANO\"\nclip.speed value=0.5"
   }
  }
 }

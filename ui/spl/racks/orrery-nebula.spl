@@ -2,7 +2,7 @@
 # Run from an empty machine: node tools/spl.js ui/spl/racks/orrery-nebula.spl
 # @icon T_OSC
 # @title Orrery Nebula
-# @about A cloud of saws with colours turning slowly inside it.
+# @about A cloud of saws with colors turning slowly inside it.
 use "classics"
 
 track.select track=1

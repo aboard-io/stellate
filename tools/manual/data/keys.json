@@ -408,12 +408,12 @@
    ]
   },
   {
-   "title": "The Score room",
-   "about": "These keys work on the chosen note.",
+   "title": "Notation",
+   "about": "Focus the staff. Enter selects a note or writes the first one on an empty page.",
    "keys": [
     [
      "Up, Down",
-     "Move the note by one step of the scale, and with Shift by one octave."
+     "Move by a scale step. Hold Shift for an octave or Alt for a half step."
     ],
     [
      "Left, Right",

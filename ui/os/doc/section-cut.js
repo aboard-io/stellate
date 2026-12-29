@@ -10,13 +10,16 @@ const beats=c=>c.beats||4;
 const length=p=>p?.chords.reduce((a,c)=>a+beats(c),0)||0;
 const same=(a,b)=>O.equal({...a,beats:0},{...b,beats:0});
 
+// Song3 uses the exact sum for fmod. Even a tiny change can delay a wrap.
+const matches=(p,base,chords)=>same(home(p),base) && p?.chords.length===chords.length &&
+  chords.every((c,i)=>beats(c)===beats(p.chords[i]) && same(c,p.chords[i]));
+
 // A pedal's span counts symbols, so carry the sounding pedal through
 // both halves of a split, including across the new end of the cycle.
 function slice(p,at,size=length(p)) {
   const period=length(p);
   if (!period) return [];
   at%=period;
-  if (period-at<1e-8 || at<1e-8) at=0;
   if (!at && size===period) return p.chords;
   const list=p.chords.slice();
   for (let i=0;i<list.length;i++) {
@@ -25,18 +28,22 @@ function slice(p,at,size=length(p)) {
     for (let j=i;j<Math.min(list.length,i+pedal.span);j++)
       if (j===i || !p.chords[j].pedal) list[j]={...list[j],pedal:{...pedal,span:1}};
   }
-  let i=0;
-  while (at>=beats(list[i])-1e-8) {
-    at=Math.max(0,at-beats(list[i]));
-    i=(i+1)%list.length;
-  }
+  let i=0, start=0;
+  while (i+1<list.length && at>=start+beats(list[i])-1e-9)
+    start+=beats(list[i++]);
+  // In a rotation, split only the chord at the cut. Compute its two
+  // halves from that chord, without subtracting a whole cycle of floats.
+  const whole=size===period, first=i;
+  const tail=at<=start ? beats(list[i]) : start+beats(list[i])-at;
   const out=[];
-  while (size>1e-8 && out.length<=512) {
-    const c=list[i], n=Math.min(size,beats(c)-at), last=out.at(-1);
+  for (let j=0;out.length<=512 && (whole?j<=list.length:size>1e-8);j++) {
+    const c=list[i], last=out.at(-1);
+    const rest=j===0 ? tail : whole && j===list.length ? beats(list[first])-tail : beats(c);
+    const n=whole ? rest : Math.min(size,rest);
+    if (!n) break;
     if (last && same(c,last) && last.beats+n<=256) last.beats+=n;
     else out.push({...c,beats:n});
     size-=n;
-    at=0;
     i=(i+1)%list.length;
   }
   return out;
@@ -44,7 +51,7 @@ function slice(p,at,size=length(p)) {
 
 // Usually one rotated cycle. In a metre such as 3/4, several source
 // intervals can share a physical section. Concatenate just those beats.
-function progression(d,spans) {
+function progression(d,spans,clip=false) {
   const {sc,at}=spans[0], p=of(d.s,sc), base=home(p);
   const list=spans.map(x=>of(d.s,x.sc));
   if (list.some(q=>!same(base,home(q)) || !!length(q)!==!!length(p)))
@@ -55,18 +62,20 @@ function progression(d,spans) {
   if (chords.length>512) return {why:'A progression holds at most 512 chords.'};
   if (chords.some(c=>c.beats<.25))
     return {why:'This cut would leave less than a quarter beat of a chord.'};
-  const found=d.s.progs.find(q=>O.equal(q.home,base) && O.equal(q.chords,chords));
+  const found=d.s.progs.find(q=>matches(q,base,chords));
   if (found) return {prog:found.id};
   if (d.s.progs.length>=64) return {why:'The song already has 64 progressions. Remove one to make room for this cut.'};
   let n=1;
   while (d.s.progs.some(q=>q.id==='p'+n)) ++n;
   const prog='p'+n;
-  d.add([O.insert(['progs'],d.s.progs.length,{...p,id:prog,home:base,chords})]);
+  const rotated={id:prog,name:p.name,home:base,chords,...clip && {clipAt:at}};
+  d.add([O.insert(['progs'],d.s.progs.length,rotated)]);
   return {prog};
 }
 
 function scene(d,settings) {
-  const found=d.s.scenes.find(x=>O.equal(x,{...settings,id:x.id}));
+  const found=d.s.scenes.find(x=>of(d.s,x)===of(d.s,settings) &&
+    O.equal(x,{...settings,id:x.id,prog:x.prog}));
   if (found) return found.id;
   if (!E.sceneRoom(d.s)) return null;
   const id=E.newSceneId(d.s);
@@ -139,7 +148,16 @@ function ruler(before,after,ops) {
   }));
 }
 
-// Clips may need to cut where the progression has not come round.
+// Release only a clip's own rotation, still unchanged and no longer in use.
+function release(g,sc,source) {
+  if (!source || g.w.scenes.some(x=>x.prog===sc.prog)) return;
+  const i=g.w.progs?.findIndex(p=>p.id===sc.prog);
+  if (!(i>0)) return;
+  const p=g.w.progs[i], original=of(g.w,source);
+  if (p.clipAt!=null && original && p.name===original.name && continues(g.w,source,sc,p.clipAt))
+    g.run([O.remove(['progs'],i)]);
+}
+
 // Prefer a whole cycle when that saves scenes.
 function clipParts(g,k,c,one) {
   const d=root.S88Piece.draft(g.w), x=g.w.sections[k], sc=E.sceneOf(g.w,k);
@@ -149,7 +167,7 @@ function clipParts(g,k,c,one) {
   for (let at=0;at<all;at+=c) {
     const size=Math.min(c,all-at), cut=part(x,at*4,size*4);
     if (cut.why) return cut.why;
-    const h=progression(d,[{sc,at:at*4}]);
+    const h=progression(d,[{sc,at:at*4}],true);
     if (h.why) return h.why;
     const sec=cut.sec;
     if (at) sec.on=long;
@@ -169,8 +187,8 @@ function clipParts(g,k,c,one) {
 function continues(s,first,next,at) {
   const p=of(s,first), q=of(s,next);
   return p===q && (!length(p) || !(at%length(p))) ||
-    same(home(p),home(q)) && O.equal(slice(p,at),q?.chords);
+    matches(q,home(p),slice(p,at));
 }
 
-root.S88SectionCut={progression,scene,part,split,divide,turning,clipParts,continues,ruler};
+root.S88SectionCut={progression,scene,part,split,divide,turning,clipParts,continues,release,ruler};
 })(typeof window==='undefined'?globalThis:window);

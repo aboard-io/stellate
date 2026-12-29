@@ -154,7 +154,7 @@
     "value": "%"
    },
    "needs": "a track in DRUMS, and a bus",
-   "example": "bus.add type=\"ROOM\"\npad.send track=0 pad=1 send=0 value=40",
+   "example": "bus.add type=\"VERBLAB\"\npad.send track=0 pad=1 send=0 value=40",
    "see": [
     "pad.sendPre",
     "bus.add",
@@ -167,7 +167,7 @@
     "k": "The bus, counted from 0."
    },
    "needs": "a track in DRUMS, and a bus",
-   "example": "bus.add type=\"ROOM\"\npad.sendPre track=0 pad=1 send=0",
+   "example": "bus.add type=\"VERBLAB\"\npad.sendPre track=0 pad=1 send=0",
    "see": [
     "pad.send",
     "pad.level"
@@ -390,6 +390,41 @@
     "pad.level",
     "drum.sound"
    ]
+  },
+  "drum.step": {
+   "about": "How likely a hit is, 0 to 100 (p), and how often it is struck in its step, 1 to 8 (r)",
+   "example": "track.select track=0\ndrum.hit pad=0 step=0\ndrum.step pad=0 step=0 r=2",
+   "args": {
+    "progression": "Chance of a hit, in percent.",
+    "r": "Hits per step, from 1 to 8."
+   }
+  },
+  "drum.tune": {
+   "about": "A tune for one step of a drum, 24 semitones either way, kept in the lane of its pad",
+   "example": "track.select track=0\ndrum.tune pad=0 step=0 semis=3",
+   "args": {
+    "semis": "Pitch change in semitones."
+   }
+  },
+  "drum.beat": {
+   "about": "A whole beat in the place of this pattern’s: each hit its pad, its step and what else it has",
+   "example": "track.select track=0\ndrum.beat hits=[[0,0,100],[1,4,90]] length=16",
+   "args": {
+    "length": "Length in steps.",
+    "shuffle": "Swing amount."
+   }
+  },
+  "drum.fillIn": {
+   "about": "A drum takes the last beats of the pattern, louder and louder, in place of all that was hit there",
+   "example": "track.select track=0\ndrum.fillIn pad=1 beats=2"
+  },
+  "drum.pulse": {
+   "about": "Its hits on the beat stay as loud as the loudest, and those between them are soft",
+   "example": "track.select track=0\ndrum.hit pad=0 step=0\ndrum.pulse pad=0"
+  },
+  "drum.other": {
+   "about": "The same drum from the next kit. What it plays and how loud it is stays",
+   "example": "track.select track=0\ndrum.other pad=1"
   }
  }
 }

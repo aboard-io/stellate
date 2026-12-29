@@ -8,10 +8,12 @@
 //   S88ChordWhy.smooth(list, key)            the inversions that give the whole list the smoothest bass
 // KEY is a song, or { key, scale }. O: { turns } whether the list goes round, so that its last chord leads to its first;
 // { set } offers a chord for I's own place. A reason is { id, head, says, a, kind }: two messages of ui/locales and their
-// words. Pure: no engine, no drawing, and what it is given is only read. Defines window.S88ChordWhy.
+// words. Pure: no engine, no drawing, and what it is given is only read. Extends window.S88ChordWhy.
 (function (root) {
 'use strict';
 const M = window.S88, H = window.S88Chords;
+const Why = root.S88ChordWhy || require('./chord-names.js');
+const { name, members } = Why;
 /** names in a sentence: C, E and G @param {string[]} l @returns {string} */
 const listed = l => { const words = /** @type {any} */ (root).S88L10n; return words ? words.list(l) : l.join(', '); };
 const mod = (/** @type {number} */ n) => ((n % 12) + 12) % 12;
@@ -21,34 +23,6 @@ const voiced = (l, s) => {
   return o ? v.map((/** @type {any} */ x) => ({ ...x, tones: x.tones.map(at), notes: x.notes.map(at), bass: at(x.bass), pedal: at(x.pedal) })) : v;
 };
 const family = (/** @type {string} */ q) => H.family(q).name;
-const NOTE = /** @type {Record<string, number>} */ ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }), LETTERS = 'CDEFGAB';
-const STEP = ['I', 'II', 'III', 'IV', 'V', 'VI', 'VII'];
-
-// ======================================================================= names
-/** a pitch class under a letter: C# or Db; the plain name where that would need two signs @param {string} letter @param {number} pc */
-const spelt = (letter, pc) => {
-  const d = mod(pc - NOTE[letter] + 6) - 6;
-  return Math.abs(d) > 1 ? M.NOTE_NAMES[pc] : letter + (d < 0 ? 'b' : d > 0 ? '#' : '');
-};
-/** the root of a chord, by the letter its degree has in the key: bII of C is Db, #I is C# @param {any} ch @param {any} s */
-const rootName = (ch, s) => {
-  const pcs = M.chordPcs(ch, s.key || 0, s.scale || 'MAJOR'); if (!pcs) return '';
-  if (ch.root && !pcs.lift) return ch.root;
-  const m = /^[b#]*([ivIV]+)/.exec(ch.deg || ''), step = m && !pcs.lift ? STEP.indexOf(m[1].toUpperCase()) : -1;
-  const home = H.rootNames(s)[s.key || 0];
-  return step < 0 ? H.rootNames(s)[pcs.root] : spelt(LETTERS[(LETTERS.indexOf(home[0]) + step) % 7], pcs.root);
-};
-/** a chord's members, each spelt by its letter over the root @param {any} ch @param {any} s */
-const members = (ch, s) => {
-  const pcs = M.chordPcs(ch, s.key || 0, s.scale || 'MAJOR'); if (!pcs) return [];
-  return M.chordKeys({ root: rootName(ch, s), q: pcs.q }, s);
-};
-/** what a chord is called, with the note under it when that is not its root: Am7/E @param {any} ch @param {any} s */
-const name = (ch, s) => {
-  const keys = members(ch, s), pcs = M.chordPcs(ch, s.key || 0, s.scale || 'MAJOR'); if (!pcs || !keys.length) return ch.deg || ch.root || '';
-  const far = /[\^v]/.test(ch.bass || ''), under = pcs.bass === pcs.root && !far ? '' : '/' + (far ? H.rootShown(ch.bass, s) : keys.find(k => k.pc === pcs.bass)?.name ?? ch.bass ?? M.NOTE_NAMES[pcs.bass]);
-  return keys[0].name + (M.CHORD_QUALITY_NAMES[pcs.q] ?? H.suffix(pcs.q)) + under; // (the usual kinds have their names by them)
-};
 /** so many semitones over home, as this key writes a chord @param {any} s @param {number} r @param {string} q @param {string} [as] its degree, when it is known */
 const chord = (s, r, q, as) => {
   const all = M.scaleSteps(s.scale || 'MAJOR'), sc = all && all.length === 7 ? all : M.SCALES.MAJOR, at = mod(r);
@@ -56,7 +30,7 @@ const chord = (s, r, q, as) => {
   // (sharp or flat, by the side of the key it lies on in the circle of fifths: F# and C#m, but Bb and Fm in C)
   const major = H.fifths(s).pairs[0].pc, near = family(q) === 'dim' ? 1 : family(q) === 'minor' ? 3 : 0, sharp = as === '#' || mod((mod((s.key || 0) + at) + near - major) * 7) < 7;
   for (const way of sharp ? [-1, 1] : [1, -1]) if (d < 0) { d = sc.indexOf(mod(at + way)); sign = way < 0 ? '#' : 'b'; }
-  return { deg: sign + STEP[Math.max(0, d)], q, inv: 0, beats: 4 };
+  return { deg: sign + H.DEGREES[Math.max(0, d)], q, inv: 0, beats: 4 };
 };
 
 // ======================================================================= what is read of a chord
@@ -356,6 +330,11 @@ const offers = (list, s, i, o = {}) => {
   }
   return chosen.sort((a, b2) => KINDS.indexOf(a.why.kind) - KINDS.indexOf(b2.why.kind));
 };
-root.S88ChordWhy = { voiced, at, chord, offers, inversions, smooth, under, name, members, pairs, facts: (/** @type {any[]} */ list, /** @type {any} */ s, /** @type {number} */ a, /** @type {number} */ b) => { const V = voiced(list, s); return factsOf(V[a].notes, V[b].notes, read(list[a], s), read(list[b], s), s); }, KINDS };
+/** @type {S88ChordWhyApi['facts']} */
+const facts = (list, s, a, b) => {
+  const V = voiced(list, s);
+  return factsOf(V[a].notes, V[b].notes, read(list[a], s), read(list[b], s), s);
+};
+Object.assign(Why, { voiced, at, chord, offers, inversions, smooth, under, pairs, facts, KINDS });
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88ChordWhy;
 })(typeof window !== 'undefined' ? window : globalThis);

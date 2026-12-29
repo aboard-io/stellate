@@ -77,10 +77,10 @@ function view(s, tr, from, each = rate(tr)) {
 function table(s) {
   return s.sections?.length && s.tracks.some(follows) ? root.S88Lock.chords(s) : null;
 }
-function sounds(s,tr,spans,anchor,at,n) {
+function sounds(s,tr,spans,anchor,at,n,made=undefined) {
   if (!spans || !follows(tr)) return n;
   const L=root.S88Lock;
-  return L.follow(s,tr,at,n,L.spanAt(spans,L.attack(anchor,at)),anchor);
+  return L.follow(s,tr,at,n,L.spanAt(spans,L.attack(anchor,at)),anchor,made);
 }
 root.S88Heard = { follows, pass, view, table, sounds };
 })(typeof window === 'undefined' ? globalThis : window);

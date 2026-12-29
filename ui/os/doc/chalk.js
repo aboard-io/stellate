@@ -406,13 +406,9 @@ function boundsOf(sheet,notes,div) {
 // Walk the actual turns of a pattern. A FREE clock starts at the
 // absolute step. Neither moving a window nor clipping it calls read().
 function turnsOf(tr,pat,at,len,visit) {
-  const pads=tr.mode===3 && pat.padSteps, period=n=>pads?.[n.n]||pat.len;
-  for (const size of new Set([pat.len,...(pads||[]).filter(Boolean)])) {
-    for (let by=-mod(at,size); by<len; by+=size) {
-      const lo=Math.max(0,-by), hi=Math.min(size,len-by);
-      visit(by,lo,hi,pat.notes.filter(n=>period(n)===size && n.s>=lo && n.s<hi),size);
-    }
-  }
+  K.turns(tr,pat,at,at+len,null,(origin,lo,hi,size,list,plays)=>{
+    visit(origin-at,lo,hi,list.filter(plays),size);
+  });
 }
 function marks(pat,notes,lo,hi,by,div,visit) {
   if (!pat.chalk) return;
@@ -499,10 +495,7 @@ function material(tr,len,pieces,phase=0,skip=(_id,_by)=>false) {
       for (const n of list) {
         if (n.ink && skip(n.ink,by)) continue;
         const x={...n,s:pos(n.s+by)};
-        if (n.c>=1 && n.c<=3) {
-          if (Math.round((at+by)/period)%(n.c+1)) continue;
-          delete x.c;
-        }
+        if (K.every(n)>1) delete x.c;
         if (ids.has(n.ink)) x.ink=ids.get(n.ink); else delete x.ink;
         pat.notes.push(x);
       }
@@ -562,7 +555,10 @@ function windows(d,t,points,written=false,reserved=new Set()) {
         // original phase. FREE tracks continue from absolute time.
         const spans=s.tracks.map((tr,u)=>{
           const pat=tr.patterns[sc.pats[u]], step=16/divOf(tr);
-          const at=start*step, period=pat && Music().period(pat);
+          const at=start*step;
+          // LIFE cut inside a pass cannot count its generations from the cut.
+          const alive=pat?.subs?.some(q=>root.S88SubTypes.of(q).own);
+          const period=pat && (alive && at%pat.len ? Infinity : Music().period(pat));
           return {tr,pat,step,at,period,shift:pat && tr.clock!=='FREE' && at%period!==0};
         });
         let n=end-start;

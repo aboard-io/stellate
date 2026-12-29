@@ -7,7 +7,7 @@ let instrument_spec = {
   title: "fitted-lab-name-nylon-guitar",
   preview: 60,
   groups: [
-    {label: "fitted-lab-pair-guitar-attack", about: "fitted-lab-pair-guitar-attack-about"},
+    {label: "fitted-lab-pair-panel-nail", about: "fitted-lab-pair-panel-nail-about"},
     {label: "fitted-lab-pair-guitar-neck", about: "fitted-lab-pair-guitar-neck-about"},
     {label: "fitted-lab-pair-guitar-body", about: "fitted-lab-pair-guitar-body-about"},
     {label: "fitted-lab-pair-touch", about: "fitted-lab-pair-touch-about"}
@@ -15,7 +15,7 @@ let instrument_spec = {
   controls: [
     # Pluck
     {key: "pick", min: 0, max: 127, def: 64, icon: "touch", hue: "grit",
-     label: "fitted-lab-pick", low: "fitted-lab-pick-low", high: "fitted-lab-pick-high"},
+     label: "fitted-lab-panel-nail", low: "fitted-lab-panel-nail-low", high: "fitted-lab-panel-nail-high"},
     {key: "pluck", min: 0, max: 127, def: 64, icon: "x", hue: "tone",
      label: "fitted-lab-pluck", low: "fitted-lab-pluck-low", high: "fitted-lab-pluck-high"},
 

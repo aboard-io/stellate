@@ -299,7 +299,8 @@
   "auto.preset": {
    "about": "Replaces the points of a song lane with a common shape over the whole song.",
    "args": {
-    "kind": "The shape: `\"RISE\"`, `\"FALL\"`, `\"SWELL\"`, `\"DROP\"` or `\"WAVE\"`. Any other word gives RISE."
+    "kind": "The shape: `\"RISE\"`, `\"FALL\"`, `\"SWELL\"`, `\"DROP\"` or `\"WAVE\"`. Any other word gives RISE.",
+    "cycles": "Section index, starting at zero."
    },
    "example": "auto.add track=2 param=\"send\"\nauto.preset id=\"a1\" kind=\"SWELL\"",
    "see": [
@@ -348,6 +349,13 @@
     "lane.line",
     "lane.set"
    ]
+  },
+  "auto.repeat": {
+   "about": "What this lane does in one part, in every other part of that name too",
+   "example": "section.copy section=0 vary=1\nsection.scene section=1 scene=0\nauto.add track=2 param=\"cutoff\"\nauto.repeat id=\"a1\" cycles=0",
+   "args": {
+    "cycles": "Section index, starting at zero."
+   }
   }
  }
 }

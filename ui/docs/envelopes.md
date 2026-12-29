@@ -22,7 +22,7 @@ Table: The envelopes that a sound has
 
 Each drum of a kit has envelopes of its own.
 
-An envelope shows its name, its kind, and its shape. It is in the instrument on the tab **Devices**, and on the card of a drum. **All settings** has one for each layer in the box **Envelopes**.
+An envelope shows its name, its kind, and its shape. It is in the instrument on the instrument tab, and on the card of a drum. **All settings** has one for each layer in the box **Envelopes**.
 
 - Drag a handle to change a stage. There is one each for **Attack**, **Decay**, **Sustain** and **Release**, and **DAHDSR** has **Delay** and **Hold** too. The handles never lie on each other, so a stage of no length can still be taken hold of. A handle shows its name and value while you hold it, or point at it.
 - Press the kind, such as **ADSR**, to open its window.
@@ -44,7 +44,7 @@ An envelope cannot make a string last longer than it does: it only turns down wh
 To choose the kind of an envelope:
 
 1. Click the name of the track.
-2. Open the tab **Devices**.
+2. Open the instrument tab.
 3. Press the kind on the line **Envelope**.
    A window opens. At its top left are the envelopes of the sound.
 4. Press the envelope that you want.
@@ -72,7 +72,7 @@ What is blue in the drawing can be dragged. The kinds with stages have a handle 
 
 ## The envelope of the filter
 
-**Filter and free** does nothing until something listens to it. When you move it in a sound where nothing does, or turn up **Sweep** where there is no filter, the sound gets a low-pass filter with a lower cutoff for the envelope to open. Undo takes all of it back.
+**Filter and free** does nothing until something listens to it. Move it on an unfiltered sound or turn up **Sweep**. A low-pass filter appears with a cutoff low enough for the envelope to open. Undo takes all of it back.
 
 ## Drawing one
 

@@ -12,7 +12,7 @@
 const J = () => root.S88FitJob;
 /** a worker as a function: ask(what, message) gives a promise */
 function port() {
-  const w = new root.Worker('fit-worker.js?5'), waiting = new Map();
+  const w = new root.Worker('fit-worker.js?6'), waiting = new Map();
   let n = 0, dead = null;
   const fail = e => { dead = e; for (const q of waiting.values()) q.no(e); waiting.clear(); };
   w.onmessage = ({ data }) => { const q = waiting.get(data.id); waiting.delete(data.id); if (data.error) q?.no(new Error(data.error)); else q?.ok(data.value); };

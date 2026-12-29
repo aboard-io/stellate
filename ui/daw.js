@@ -799,6 +799,8 @@ const balance = async () => { const was = S(); say(msg('daw-listening')); await 
 function keep(f) {
   // (the drawer lies under an open room, and can hold a thing of the same name: each is found again where it was)
   const place = e => (e.closest('.room') ? 'room ' : ''), name = e => place(e) + (e.dataset.scroll || 'work' + U.view), all = () => [...document.querySelectorAll('.surface, [data-scroll]')], on = document.activeElement;
+  // Clear removes the actions. Undo, redo and length changes may disable their own button.
+  const ring = on?.closest('[data-card=loops]')?.querySelector('.py-ring[aria-pressed=true]')?.dataset.k;
   const mine = !!on?.matches?.('.cell.full, .clip4') && on.getAttribute('aria-pressed') === 'true';
   const k = on && on.dataset ? on.dataset.k : null, where = k && place(on), sc = all().map(e => [name(e), e.scrollLeft, e.scrollTop]), was = k && on.matches(':focus-visible') && on.getBoundingClientRect();
   N.going();
@@ -807,7 +809,11 @@ function keep(f) {
   // (a clip that a key moved has another place, and so another name: the one that is chosen keeps the keyboard)
   const clip = '.cell.full[data-main], .clip4[data-main]', now = mine && document.activeElement !== on && document.querySelector(clip);
   if (now) return now.focus({ preventScroll: true });
-  if (k && document.activeElement !== on) { const e = [...document.querySelectorAll(`[data-k="${CSS.escape(k)}"]`)].find(q => place(q) === where); if (e) { e.focus({ preventScroll: true }); if (was) inSight(e, was); } }
+  if (k && document.activeElement !== on) {
+    const find = key => [...document.querySelectorAll(`[data-k="${CSS.escape(key)}"]`)].find(q => !q.disabled && place(q) === where);
+    const e = find(k) || (ring && find(ring));
+    if (e) { e.focus({ preventScroll: true }); if (was) inSight(e, was); }
+  }
 }
 /** what the keyboard is on is seen, also where the page put something before it: only the box it is in goes along */
 function inSight(e, was, more = 3) {

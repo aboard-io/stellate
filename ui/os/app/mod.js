@@ -1,13 +1,12 @@
 // STELLATE 88 core: MOD (docs/STELLATE88.md sections 15 and 31; spec 48). The LFOs, the mod envelope and the routes of
 // the sound in front, and MODULATE and AUTOMATE from any control, as commands: no drawing.
-// What a surface reads of the routes is A.modLo.
 (function () {
 'use strict';
 const Host = window.S88Host;
 const clamp = Host.clamp;
 const M = window.S88, D = window.S88D, A = window.S88App, C = window.S88C, O = window.S88Ops, U = window.S88State.U;
 const rnd = (/** @type {() => number} */ r, /** @type {number} */ n) => Math.floor(r() * n);
-const NL = () => M.NUM_LFOS || 4, NR = () => M.MAX_ROUTES || 32;
+const { NL, NR, GROUPS, groupDests, assigned, dstId, stepsOf, unitOf } = A.modLo;
 const PP = (/** @type {CommandCtx} */ c) => c.drum ? ['tracks', c.t, 'kit', Math.min(U.pad, (c.tr.kit || []).length - 1)] : ['tracks', c.t, 'patch'];
 const patchOf = (/** @type {CommandCtx} */ c) => /** @type {Partial<Patch>} */ (O.get(c.s, PP(c)) || {});
 /** @param {string} key @param {Partial<NonNullable<CommandSpec['value']>>} [extra] */
@@ -16,11 +15,6 @@ const lfoV = (key, extra) => Object.assign({ path: (/** @type {CommandCtx} */ c,
 const routeV = (key, extra) => Object.assign({ path: (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => PP(c).concat('mod', a.k, key) }, extra);
 const hasLfo = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!(patchOf(c).lfo || [])[a.k];
 const hasRoute = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !!(patchOf(c).mod || [])[a.k];
-const GROUPS = () => M.MOD_GROUPS || [];
-const groupOf = (/** @type {Route} */ m) => (M.modGroupOf ? M.modGroupOf(m.dst) : -1);
-const dstId = (/** @type {Partial<Route>} */ m) => M.destId ? M.destId(m.dst) : /** @type {string} */ (m.dst);
-const assigned = (/** @type {Route | null | undefined} */ m) => !!m && (dstId(m) !== 'OFF' || m.src > 0 || m.amt !== 0); // a route in use (an empty one is a free slot)
-const SRC_SHORT = ['OFF', 'MENV', 'LFO1', 'LFO2', 'GLFO', 'VEL', 'KEY', 'WHEEL', 'RAND', 'AENV', 'LANE', 'SING', 'LFO3', 'LFO4', 'RVEL', 'PRES'];
 const lfoOf = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (patchOf(c).lfo || [])[a.k] || /** @type {Partial<Lfo>} */ ({});
 // a CUBE LFO (shape 13, docs/CUBE.md): the sets it can read, the one it reads, and that one's size along X, Y and Z.
 // Every LFO but a generator is a point in a cube (docs/CUBE.md, the LFO cube): a closed-form shape stands at its place in
@@ -43,19 +37,6 @@ const hasY = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => dims
 const frameArt = (/** @type {ArrayLike<number> | undefined} */ f) => (/** @type {number} */ p) => f && f.length ? Math.max(-1, Math.min(1, +f[Math.min(f.length - 1, Math.floor(p * f.length))] || 0)) : 0;
 // where a CUBE LFO stands, as a picture that runs (docs/HIG.md 9)
 const cubeArt = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => { const L = lfoOf(c, a), set = sets().find(q => q.name === L.table); return (/** @type {number} */ p, /** @type {number} */ t) => M.cubeAt(set || 'LFO SHAPES', L.pos || 0, L.posY || 0, p + t * 0.5, L.posZ || 0); };
-const divOf = (/** @type {Partial<Lfo>} */ L) => L.div != null ? L.div : M.lfoDivOfSync ? M.lfoDivOfSync((L.sync || 0) | 0) : 0;
-// DRAWN's steps: as drawn, or (none drawn yet) the old drawn curve at 16 steps
-const stepsOf = (/** @type {Partial<Lfo>} */ L) => Array.isArray(L.steps) && L.steps.length ? L.steps.slice() : Array.from({ length: 16 }, (_, i) => Math.round(M.lfoShapeAt(11, (i + 0.5) / 16, { steps: [] }) * 100));
-// a route's amount in its unit (section 31: a pitch in cents, the cutoff in semitones, a level in dB)
-/** @type {(m: Partial<Route> | null | undefined) => RouteUnit} */
-const unitOf = m => M.routeUnit ? M.routeUnit(m && m.dst != null ? m.dst : 'OFF') : { show: a => a, unshow: v => v, min: -100, max: 100, step: 1, fmt: v => C.fmt.signed(Math.round(v)), unit: '%' };
-// List higher insert destinations only where the insert has that knob.
-/** @type {(id: string, t?: number) => boolean} */
-const destShown = (id, t) => { const m = /^INSERT (\d+) P(\d+)$/.exec(id); if (!m || +m[2] <= 4) return true; const tr = M.song && M.song.tracks[t != null ? t : U.track], x = tr && A.inserts(tr)[+m[1] - 1]; return !!x && !M.LABS[x.type]?.fields[+m[2]-1]?.[3] && D.insertParams(x, M.song).length >= +m[2]; };
-A.destShown = destShown;
-const groupDests = (/** @type {number} */ g) => (GROUPS()[g] || { dsts: [] }).dsts.filter(id => destShown(id)).concat(GROUPS()[g]?.id === 'INSERTS' ? M.furtherDests(M.song?.tracks[U.track]) : []);
-/** @type {Record<string, string>} */
-const GSHORT = { 'OP A': 'OP A', 'OP B': 'OP B', 'OP C': 'OP C', 'OP D': 'OP D', VOICE: 'VOICE', FILTER: 'FILTER', AMP: 'AMP', ENVELOPES: 'ENVS', LFOS: 'LFOS', DAC: 'DAC', SPEECH: 'SING', 'TRACK/MIX': 'MIX', INSERTS: 'INS', EFFECTS: 'FX', VIDEO: 'VID' };
 // where a new route goes: the first free slot, else a new one (twelve at most)
 const freeSlot = A.freeModSlot = (/** @type {CommandCtx} */ c) => { const mod = patchOf(c).mod || []; const k = mod.findIndex(m => !assigned(m)); return k >= 0 ? k : mod.length < NR() ? mod.length : -1; };
 
@@ -97,7 +78,6 @@ C.need('mod.lfo', hasLfo, 'an LFO of the sound (k)');
 const asDrawn = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (lfoOf(c, a).shape | 0) === 11 ? [] : [O.set(PP(c).concat('lfo', a.k, 'shape'), 11)];
 /** what each way of running sets @type {Record<string, Partial<Lfo>>} */
 const RUNS = { note: { retrig: 1, once: 0, share: 0 }, once: { retrig: 1, once: 1, share: 0 }, free: { retrig: 0, once: 0, share: 0 }, shared: { retrig: 0, once: 0, share: 1 } };
-A.lfoRuns = L => L.once ? 'once' : L.retrig ? 'note' : L.share ? 'shared' : 'free';
 const pointsOf = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => (hasLfo(c, a) && D.lfoPoints(lfoOf(c, a))) || [];
 const noPoints = (/** @type {CommandCtx} */ c, /** @type {CommandArgs} */ a) => !hasLfo(c, a) ? 'An LFO is 0 to 3' : !pointsOf(c, a).length ? 'A random shape, or a cube, has no points' : a.i != null && !pointsOf(c, a)[a.i] ? 'No point ' + a.i : '';
 /** the LFO with some of its settings others @param {CommandCtx} c @param {CommandArgs} a @param {Partial<Lfo>} what */
@@ -286,6 +266,16 @@ const routeName = (own, p, tr, t) => {
   /** @type {(re: RegExp) => string[]} */
   const has = re => re.exec(own)?.slice(1) || [];
   const [op, opKey] = has(/^patch\.ops\.(\d)\.(\w+)$/), [env, step] = has(/^patch\.ops\.(\d)\.env\.([adsr])$/), [free] = has(/^patch\.menv\.([adsr])$/);
+  const [control] = has(/^patch\.instrument\.controls\.(\w+)$/);
+  if (control) {
+    const binding = M.INSTRUMENTS[p?.instrument?.id]?.bindings[control];
+    if (typeof binding !== 'string') return;
+    const [at, field] = binding.split('.');
+    if (at === 'patch') return PATCHKEY[field];
+    if (at === 'rack') return 'RACK ' + (+field + 1);
+    const key = OPKEY[field || at];
+    return key && 'OP ' + (at === 'second' ? 'B ' : 'A ') + key;
+  }
   const [speech] = has(/^patch\.speech\.(\w+)$/);
   if (speech) return SPEECHKEY['voice.' + speech];
   if (opKey && p?.ops?.[op]?.type === 'VOICE') {
@@ -381,6 +371,13 @@ A.destLabel = (id, t, short) => {
   const sm = /^BUS ([A-P]) (PAN|DEPTH)$/.exec(id || ''), sb = sm && M.song?.buses?.[LETTERS.indexOf(sm[1])]; if (sm && sb) return sb.name + ' · ' + sm[2]; // (where a bus stands on the stage)
   const pm = /^PAD (\d) MUTE$/.exec(id || ''); // (a drum pad's mute: by the pad's name)
   if (pm && tr && tr.mode === 3) { const nm = A.padName(tr, +pm[1] - 1); return short ? nm + ' MUTE' : id + ' · ' + nm; }
+  const patch = tr && patchOfT(ti);
+  if (patch?.instrument) {
+    const ui = /** @type {any} */ (window);
+    const control = ui.S88InstrumentSpecs?.[patch.instrument.id]?.controls.find(
+      (/** @type {{key:string}} */ c) => routeName('patch.instrument.controls.' + c.key, patch, tr, ti) === id);
+    if (control) return ui.S88L10n.t(control.label);
+  }
   const om = /^OP ([ABCD]) (.+)$/.exec(id || ''); // (a modelled kind's field: HAMMER, BREATH, SLIDE, LID instead of TABLE X/Y/Z)
   if (om && M.song && M.KINDS && M.kindFields) {
     const p = patchOfT(ti), op = p && p.ops && p.ops[OPN.indexOf(om[1])], fk = KEY_OF_DEST[om[2]];
@@ -422,6 +419,4 @@ C.defs('global', [
       return window.S88Edits.addLane(c.s, t, pi, a.dst);
     } },
 ]);
-// what a surface reads of the routes and LFOs to draw them
-A.modLo = { GROUPS, groupOf, groupDests, assigned, dstId, SRC_SHORT, GSHORT, NL, NR, stepsOf, divOf, unitOf };
 })();

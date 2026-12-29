@@ -28,31 +28,38 @@
   // ---------------------------------------------------------------- the judge
   /** a value short enough to read in a report @param {any} v @param {number} [most] */
   const brief = (v, most = 300) => {
-    const s = typeof v === 'string' ? JSON.stringify(v) : show(v);
+    const s = ops.said(v);
     return s.length > most ? s.slice(0, most) + ' ... (' + s.length + ' letters)' : s;
   };
   /**
    * The first place two values differ, or null. close: how far apart two numbers may be.
    * @param {any} want @param {any} got @param {number} [close] @param {string} [at]
+   * Partial maps in HAS may omit fields. Lists always match in full.
+   * @param {number} [depth] @param {boolean} [partial]
    * @returns {{ at: string, want: any, got: any } | null}
    */
-  function differ(want, got, close = 0, at = '') {
-    if (want === got || (want == null && got == null)) return null;
+  function differ(want, got, close = 0, at = '', depth = 0, partial = false) {
+    ops.work(0, 1);
+    if (ops.eq(want, got)) return null;
+    ops.checkDepth(depth);
     if (isNum(want) && isNum(got)) {
       if (Number.isNaN(want) && Number.isNaN(got)) return null;
       return Math.abs(want - got) <= close ? null : { at, want, got };
     }
     if (isList(want) && isList(got)) {
+      ops.work(0, Math.min(want.length, got.length));
       for (let i = 0; i < Math.min(want.length, got.length); ++i) {
-        const d = differ(want[i], got[i], close, at + '[' + i + ']');
+        const d = differ(want[i], got[i], close, at + '[' + i + ']', depth + 1);
         if (d) return d;
       }
       if (want.length === got.length) return null;
       return { at: at + ' (how many)', want: want.length, got: got.length };
     }
     if (isMap(want) && isMap(got)) {
-      for (const k of new Set([...Object.keys(want), ...Object.keys(got)])) {
-        const d = differ(want[k], got[k], close, at + '.' + k);
+      const keys = ops.names(want);
+      const fields = partial ? keys : new Set([...keys, ...ops.names(got)]);
+      for (const k of fields) {
+        const d = differ(want[k], got[k], close, at + '.' + k, depth + 1, partial);
         if (d) return d;
       }
       return null;
@@ -63,17 +70,14 @@
    * a map that has at least these fields, all the way down
    * @param {any} part @param {any} whole @returns {boolean}
    */
-  const within = (part, whole) =>
-    isMap(part) && isMap(whole)
-      ? Object.keys(part).every(k => within(part[k], whole[k]))
-      : !differ(part, whole);
+  const within = (part, whole) => !differ(part, whole, 0, '', 0, true);
 
   const LETTERS = /** @type {Record<string, number>} */ ({ c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 });
   const NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B'];
   /** a pitch as a number: 60, or "C4" (null: neither) @param {any} x */
   const pitchOf = x => {
     if (isNum(x)) return x;
-    const m = /^([a-g])([#b]*)(-?\d+)$/i.exec(String(x));
+    const m = /^([a-g])([#b]*)(-?\d+)$/i.exec(show(x));
     if (!m) return null;
     const bend = [...m[2]].reduce((n, c) => n + (c === '#' ? 1 : -1), 0);
     return LETTERS[m[1].toLowerCase()] + bend + 12 * (Number(m[3]) + 1);
@@ -87,6 +91,8 @@
    * @param {any} xs @returns {number[][] | null} */
   const rowsOf = xs => {
     if (!isList(xs)) return null;
+    ops.work(0, xs.length);
+    for (const x of xs) if (isList(x)) ops.work(0, x.length);
     const rows = xs.map(x =>
       isMap(x) ? [x.s, pitchOf(x.n), x.l, x.v] : isList(x) ? [x[0], pitchOf(x[1]), ...x.slice(2)] : null,
     );
@@ -94,15 +100,13 @@
     return /** @type {number[][]} */ (rows).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   };
   /** @param {number[][]} rows @param {number} wide */
-  const rowsText = (rows, wide) =>
-    '[' +
-    rows
-      .map(r => {
-        const row = r.slice(0, wide).map((x, i) => (i === 1 ? pitchName(x) : brief(x)));
-        return '[' + row.join(', ') + ']';
-      })
-      .join(', ') +
-    ']';
+  const rowsText = (rows, wide) => {
+    const text = rows.map(r => {
+      const row = r.slice(0, wide).map((x, i) => (i === 1 ? pitchName(x) : brief(x)));
+      return '[' + ops.join(row, ', ') + ']';
+    });
+    return show('[' + ops.join(text, ', ') + ']');
+  };
 
   /** the parts of a song two of its states differ in, as they are written in a script: tracks[2].level
    * @param {any} a @param {any} b @param {string} at @param {string[]} out */
@@ -121,7 +125,7 @@
       a.forEach((x, i) => changes(x, b[i], at + '[' + i + ']', out));
       return out;
     }
-    for (const k of new Set([...Object.keys(a), ...Object.keys(b)]))
+    for (const k of new Set([...ops.names(a), ...ops.names(b)]))
       changes(a[k], b[k], at ? at + '.' + k : k, out);
     return out;
   }
@@ -140,14 +144,14 @@
   function wrong(m, v, error) {
     const [got, want] = v;
     if (m.how === 'fails') {
-      const words = String(want);
+      const words = show(want);
       if (!error)
         return {
           want: 'it fails, saying ' + brief(words),
           got: m.act ? 'the command ran' : 'it gave ' + brief(got),
         };
-      const said = String(error.message || error);
-      return said.toLowerCase().includes(words.toLowerCase())
+      const said = show(error.message || error);
+      return ops.has(ops.lower(said), ops.lower(words))
         ? null
         : { want: 'it fails, saying ' + brief(words), got: 'it failed, saying ' + brief(said) };
     }
@@ -165,13 +169,13 @@
       };
     }
     if (m.how === 'near') {
-      const far = v[2] == null ? 0.001 : v[2],
+      const far = v[2] == null ? 0.001 : ops.number(v[2]),
         d = differ(want, got, far);
       return d ? { want: brief(want) + ', within ' + far, got: brief(got), note: place(d) } : null;
     }
     if (m.how === 'between') {
       if (!isNum(got)) return { want: 'a number', got: brief(got) };
-      return got >= want && got <= v[2]
+      return got >= ops.number(want) && got <= ops.number(v[2])
         ? null
         : { want: 'from ' + brief(want) + ' to ' + brief(v[2]), got: brief(got) };
     }
@@ -179,7 +183,7 @@
       if (has(got, want)) return null;
       if (!isMap(got) || !isMap(want)) return { want: 'it has ' + brief(want), got: brief(got) };
       // (of a big map, only the fields asked about that are not so)
-      const off = Object.keys(want).filter(k => !within(want[k], got[k]));
+      const off = ops.names(want).filter(k => !within(want[k], got[k]));
       const only = (/** @type {any} */ x) => Object.fromEntries(off.map(k => [k, x[k] ?? null]));
       return { want: 'it has ' + brief(only(want)), got: brief(only(got)) };
     }
@@ -195,7 +199,7 @@
   /** @param {string} o @param {any} a @param {any} b */
   function compares(o, a, b) {
     if (o === '==' || o === '!=') {
-      const same = a === b || (a == null && b == null);
+      const same = ops.eq(a, b);
       if (same === (o === '==')) return null;
       // (== asks whether two lists are one list; IS looks inside them)
       const note =
@@ -204,35 +208,31 @@
     }
     const alike = (isNum(a) && isNum(b)) || (typeof a === 'string' && typeof b === 'string');
     if (!alike) return { want: 'two numbers or two texts', got: brief(a) + ' and ' + brief(b) };
-    const holds = o === '<' ? a < b : o === '<=' ? a <= b : o === '>' ? a > b : a >= b;
+    const holds = ops.order(o, a, b);
     return holds ? null : { want: o + ' ' + brief(b), got: brief(a) };
   }
   /** @param {any} xs @param {any} x */
-  const has = (xs, x) =>
-    typeof xs === 'string'
-      ? xs.includes(String(x))
-      : isList(xs)
-        ? xs.some(y => within(x, y))
-        : isMap(xs)
-          ? isMap(x)
-            ? within(x, xs)
-            : Object.hasOwn(xs, String(x))
-          : false;
+  const has = (xs, x) => {
+    if (isList(xs)) return xs.some(y => within(x, y));
+    if (isMap(xs) && isMap(x)) return within(x, xs);
+    return (typeof xs === 'string' || isMap(xs)) && ops.has(xs, x);
+  };
   /** @param {any} got @param {any} want */
   function plays(got, want) {
     if (typeof want === 'string') {
-      const names = want.split(/[\s|,]+/).filter(Boolean),
+      const names = show(want).split(/[\s|,]+/).filter(Boolean),
         wanted = names.map(pitchOf);
       const odd = names[wanted.indexOf(null)];
       if (odd) return { want: 'the names of pitches, as C4', got: brief(odd) };
+      if (isList(got)) ops.work(0, got.length);
       const flat = isList(got) && got.every(x => pitchOf(x) != null),
         rows = flat ? null : rowsOf(got);
       if (!flat && !rows) return { want: 'notes, or pitches', got: brief(got) };
       const heard = flat ? got.map(pitchOf) : (rows || []).map(r => r[1]);
       if (!differ(wanted, heard)) return null;
       return {
-        want: wanted.map(n => pitchName(/** @type {number} */ (n))).join(' '),
-        got: heard.map(pitchName).join(' ') || 'nothing',
+        want: ops.join(wanted.map(pitchName), ' '),
+        got: ops.join(heard.map(pitchName), ' ') || 'nothing',
       };
     }
     const rows = rowsOf(got),
@@ -253,13 +253,14 @@
       /** @type {Map<number, string[]>} */ const bars = new Map();
       for (const [s, ...rest] of notes) {
         const k = Math.floor(s / n);
-        bars.set(k, [...(bars.get(k) || []), [s - k * n, ...rest].join(' ')]);
+        if (!bars.has(k)) bars.set(k, []);
+        bars.get(k)?.push(ops.join([s - k * n, ...rest], ' '));
       }
       const last = Math.max(...bars.keys()),
-        first = (bars.get(0) || []).join(', ');
+        first = ops.join(bars.get(0) || [], ', ');
       if (last < 1) return { want: 'more than one time round of ' + n + ' steps', got: 'one' };
       for (let k = 1; k <= last; ++k)
-        if ((bars.get(k) || []).join(', ') !== first)
+        if (!ops.eq(ops.join(bars.get(k) || [], ', '), first))
           return {
             want: 'the same every ' + n + ' steps',
             got: 'the time round from step ' + k * n + ' is another',
@@ -291,8 +292,8 @@
     const h = R.h,
       now = clone(h.song()),
       moved = changes(was.song, now, '', []),
-      parts = v.slice(1).map(String);
-    const wanted = parts.length ? parts.join(', ') : 'nothing';
+      parts = v.slice(1).map(x => show(x));
+    const wanted = parts.length ? ops.join(parts, ', ') : 'nothing';
     const extra = moved.filter(p => !parts.some(q => under(q, p))),
       missed = parts.filter(q => !moved.some(p => under(q, p)));
     if (extra.length)
@@ -300,7 +301,7 @@
         want: 'only ' + wanted + ' changes',
         got: extra.slice(0, 6).join(', ') + (extra.length > 6 ? ' and more' : '') + ' changed',
       };
-    if (missed.length) return { want: wanted + ' changes', got: missed.join(', ') + ' stayed as it was' };
+    if (missed.length) return { want: wanted + ' changes', got: ops.join(missed, ', ') + ' stayed as it was' };
     if (!h.past || !moved.length) return null;
     const steps = h.past.mark() - was.mark;
     h.past.back(was.mark);
@@ -327,7 +328,7 @@
       throw Object.assign(e, { line: L, explicit: true, expect: w });
     },
   };
-  P.judge(judge);
+  const ops = P.judge(judge);
 
   // ---------------------------------------------------------------- values made up: any_int(0, 127) and the
   // rest A maker is a plain map ({any: "int", from: 0, to: 127}), so a script can hold one, print one and
@@ -914,7 +915,7 @@
    * @param {string} words @param {SplHost} host @param {SplSession} sess
    */
   async function again(words, host, sess) {
-    const want = String(words || '').toLowerCase();
+    const want = ops.lower(words || '');
     const mine = [...(sess.tests || [])].filter(([name]) => name.toLowerCase().includes(want));
     const out = /** @type {string[]} */ ([]);
     let bad = 0;

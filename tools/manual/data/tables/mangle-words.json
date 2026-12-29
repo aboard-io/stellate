@@ -107,6 +107,12 @@
   },
   "not()": {
    "about": "Returns 1 for 0, and 0 for any other number."
+  },
+  "octave": {
+   "about": "Number of keys per octave in the song tuning."
+  },
+  "semitones()": {
+   "about": "Moves the first pitch by the second value in semitones."
   }
  },
  "about": "Lists what a mangle written in SPL can read, set and calculate for each note.",

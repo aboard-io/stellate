@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <mutex>
+#include <memory>
 #include <thread>
 #include <vector>
 
@@ -20,6 +21,30 @@ constexpr size_t kCacheLineBytes = 128; // Apple Silicon L1/SLC coherency granul
 using DagTaskFn = void (*)(void* ctx, int nodeIndex, int workerIndex);
 using WorkgroupSyncFn = bool (*)(void* ctx, int workerIndex, bool leaving);
 
+// One publisher and one worker. Each owns a slot, exchanging it with
+// the middle slot only. The reader keeps its reference until the next
+// read, even if the publisher replaces a pending update many times.
+template<class T>
+class WorkgroupMailbox {
+public:
+    void publish(const T& value) {
+        slots[writer] = value;
+        writer = middle.exchange(writer | dirty, std::memory_order_acq_rel) & ~dirty;
+    }
+    // Publisher only, after the reader has stopped.
+    void clear() { for (auto& slot : slots) slot = {}; }
+    const T& read() {
+        if (middle.load(std::memory_order_acquire) & dirty)
+            reader = middle.exchange(reader, std::memory_order_acq_rel) & ~dirty;
+        return slots[reader];
+    }
+private:
+    static constexpr unsigned dirty = 4;
+    T slots[3] {};
+    unsigned writer = 0, reader = 1;
+    std::atomic<unsigned> middle { 2 };
+};
+
 struct DagTask {
     DagTaskFn fn = nullptr;
     void* ctx = nullptr;
@@ -31,7 +56,7 @@ struct alignas(kCacheLineBytes) WorkerState {
     std::atomic<bool> workgroupJoined { false };
     std::atomic<bool> realtimeConfigured { false };
     uint64_t localEpoch = 0;
-    uint64_t localWorkgroupGen = 0;
+    std::atomic<uint64_t> localWorkgroupGen { 0 };
 };
 static_assert(alignof(WorkerState) == kCacheLineBytes, "WorkerState must be 128-byte aligned");
 static_assert(sizeof(WorkerState) % kCacheLineBytes == 0, "WorkerState must occupy whole 128-byte cache lines");
@@ -77,6 +102,7 @@ public:
 
     // Optional platform bridge (e.g. JUCE AudioWorkgroup join/leave via public WorkgroupToken API).
     // Called only on worker threads when starting, stopping, or after notifyAudioWorkgroupChanged().
+    // Control thread. On return no worker can still use the previous context.
     void setAudioWorkgroupSync(WorkgroupSyncFn fn, void* ctx);
     void notifyAudioWorkgroupChanged();
 
@@ -108,7 +134,7 @@ private:
     void workerLoop(int workerIndex);
     int take();
 
-    int activeWorkers = 0;
+    std::atomic<int> activeWorkers { 0 };
     std::atomic<bool> useTimeConstraint { true };
     alignas(kCacheLineBytes) std::atomic<bool> quit { false };
     alignas(kCacheLineBytes) std::atomic<uint64_t> epoch { 0 };
@@ -120,9 +146,14 @@ private:
 
     // Control-plane state (never touched by dispatch() on the audio thread).
     mutable std::mutex workgroupMutex;
-    void* currentWorkgroup = nullptr;
-    WorkgroupSyncFn workgroupSyncFn = nullptr;
-    void* workgroupSyncCtx = nullptr;
+    struct Workgroup {
+        std::shared_ptr<void> handle; // only copied or destroyed by the publisher
+        WorkgroupSyncFn sync = nullptr;
+        void* ctx = nullptr;
+    } currentWorkgroup;
+    std::array<WorkgroupMailbox<Workgroup>, kMaxDagWorkers + 1> groups;
+    void stopWorkers();
+    uint64_t publishWorkgroup();
     std::vector<std::thread> workers;
 };
 
