@@ -280,7 +280,9 @@ function render(gl,id,w,h,ref,sec,options={}){
   if(pending && a.pending && a.song===s && a.stamp===stamp) return a;
   const stopped=!W.S88App.playing() && !options.printing && !W.S88RoomCamera?.taking;
   const documentId=s===M.song ? M.standing?.().song ?? s.id : s.id;
-  const first=!!reset || !!W.S88RoomCamera?.taking?.still || a.n==null || stopped &&
+  const first=!!reset || a.n==null ||
+    (W.S88RoomCamera?.taking?.still && (sec<=a.sec || sec-a.sec>.5 || a.documentId!==documentId)) ||
+    stopped &&
     (a.documentId!==documentId || a.pending || sec<a.sec || sec-a.sec>.5);
   a.pending=pending;
   // Fade large steps over several fields, including a change of source.

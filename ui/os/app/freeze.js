@@ -121,10 +121,16 @@ function body(s,tr) {
   const {mics,walk,room,cloth,gestures,strings,cables} =
     s.tracks.find(x => x.host?.id === 'tabletop').host.state;
   const touches = q => q[0] === slot || q[2] === slot;
-  const hands = s.tracks.filter(x => x !== tr && (x.stands === slot ||
-    (x.host?.id === 'stand' && x.host.state.slot === slot))).map(x => x.patterns);
-  return {thing,mics,walk,room,cloth,hands,gestures:gestures?.filter(q => q[0] === slot) || [],
-    strings:strings?.filter(touches) || [],cables:cables?.filter(touches) || []};
+  const ties = strings?.filter(touches) || [], leads = cables?.filter(touches) || [];
+  const linked = new Set([...ties,...leads].map(q => q[0] === slot ? q[2] : q[0]));
+  const sources = [...linked].map(k => bodies.get(s).get(k));
+  const hands = s.tracks.flatMap((x,t) => {
+    if (x === tr || (x.stands !== slot &&
+        !(x.host?.id === 'stand' && x.host.state.slot === slot))) return [];
+    return [{patterns:x.patterns,mix:mixOf(x),timeline:timelineOf(s,t),lanes:allAuto(s,t)}];
+  });
+  return {thing,mics,walk,room,cloth,hands,sources,strings:ties,cables:leads,
+    gestures:gestures?.filter(q => q[0] === slot || linked.has(q[0])) || []};
 }
 function sourceChanged(before,s,t,prev = t) {
   const tr = s.tracks[t], was = before.tracks[prev];

@@ -329,7 +329,6 @@ This index lists every function, library function, command and block word of SPL
 - [chalk.new](cmd-labs.md#chalk-new), Lab commands
 - [chalk.remove](cmd-labs.md#chalk-remove), Lab commands
 - [chalk.rub](cmd-labs.md#chalk-rub), Lab commands
-- [chalk.save](cmd-labs.md#chalk-save), Lab commands
 - [chalk.set](cmd-labs.md#chalk-set), Lab commands
 - [chalk.straighten](cmd-labs.md#chalk-straighten), Lab commands
 - [chance](lib-west200-generators.md#chance), The west200-generators library

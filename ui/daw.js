@@ -36,7 +36,7 @@ const place = () => {
   if (!r || !bar?.width) return null;
   return r.width > 160 ? r : document.dir === 'rtl' ? { left: bar.left + 4, top: r.top, width: r.right - bar.left - 4, height: r.height } : { left: r.left, top: r.top, width: bar.right - r.left - 4, height: r.height };
 };
-/** a message with the names in it as the page writes them: Added Poly 30, and not POLY 30. Signs (MIDI, SPL) stay */
+/** a message with the names in it as the page writes them: Added Grand piano for GRAND PIANO. Signs (MIDI, SPL) stay */
 const SIGNS = /^(MIDI|SPL|WAV|CPU|VST|PNG|BPM|USB|URL|MPE|LUFS|API)$/;
 const plainly = s => String(s).replace(/\b[A-Z][A-Z0-9'&+-]*(?: [A-Z0-9][A-Z0-9'&+-]*)*\b/g, w => /[A-Z].*[A-Z].*[A-Z]/.test(w) && !w.split(' ').some(q => SIGNS.test(q)) ? nice(w) : w);
 const say = said => {
@@ -393,8 +393,8 @@ const clipSpans = t => { const K = window.S88Clips, T = window.S88Takes, s = S()
 /** a new track, made as one of the kinds of the menu (ui/daw-tracks.js) */
 /** a rack or a drawn synth on a track of its own, with the list of them beside it to try the others */
 const addRack = async () => { const n = S().tracks.length; if (await C.exec('instrument.add', { id: 'rack:sb-juno60' }) !== false && S().tracks.length > n) { TR.openAt('sound', n); U.toSounds(n, 'racks'); } };
-const addTrack = mode => { if (mode === 5) return addRack(); if (mode === 4) { const n = S().tracks.length; if (act('track.add', { mode: 4 }) && S().tracks.length > n) { TR.choose(n); if (LENT.enter) LENT.enter('room:recording'); } return; } const s = S(), n = s.tracks.length, name = { 3: 'DRUMS', 1: 'BASS', 0: 'KEYS' }[mode], pre = { 3: ['kit', 'Room kit, sampled'], 1: ['patch', 'Sub bass'], 0: ['patch', 'Grand piano, sampled'] }[mode];
-  if (act('track.addPreset', { kind: pre[0], name: pre[1], as: name }) && S().tracks.length > n) { TR.choose(n); U.toSounds(n); } };
+const addTrack = mode => { if (mode === 5) return addRack(); if (mode === 4) { const n = S().tracks.length; if (act('track.add', { mode: 4 }) && S().tracks.length > n) { TR.choose(n); if (LENT.enter) LENT.enter('room:recording'); } return; } const n = S().tracks.length, pre = { 3: ['kit', 'Room kit, sampled'], 1: ['patch', 'Sub bass'], 0: ['patch', 'Grand piano, sampled'] }[mode];
+  if (act('track.addPreset', { kind: pre[0], name: pre[1] }) && S().tracks.length > n) { TR.choose(n); U.toSounds(n); } };
 
 // ======================================================================= Remix: the parts as buttons, and what you do kept as a new arrangement
 const Live = window.S88DawLive({ U, playing: () => playing(), act: (id, a) => act(id, a), paint: () => paint() }); // (ui/daw-live.js)

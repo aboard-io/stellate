@@ -540,7 +540,10 @@ const voice = (kind, choice = '', singer = kind === 'baritone' ? 4 : 0) => {
 const changeVoice = (s, x, name) => {
   // The common chest settings leave the track alone.
   if (!cast[x?.kind] || ['Whole', 'Resonant', 'Sturdy'].includes(name)) return [];
-  return at(s, x.slot).map((/** @type {number} */ k) => O.set(['tracks', k, 'patch'], voice(x.kind, name)));
+  return at(s, x.slot).map((/** @type {number} */ k) => {
+    const singer = M.singerOf(s.tracks[k].patch)?.singer;
+    return O.set(['tracks', k, 'patch'], voice(x.kind, name, singer));
+  });
 };
 /** @param {any} s @param {any} x */
 const sing = (s, x, singer = undefined) => {

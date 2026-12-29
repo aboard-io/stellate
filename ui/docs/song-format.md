@@ -409,7 +409,7 @@ The lines that notes are drawn to in the note editor and on the sheet. The engin
 
 ### Chalk
 
-What a hand drew. The notes are worked out from it, the lock, the chords and the tempo, and **Save to grid** writes them in clips. The engine does not read it.
+Each mark writes notes into clips using the track’s lock and the song’s chords. The engine plays those notes.
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |

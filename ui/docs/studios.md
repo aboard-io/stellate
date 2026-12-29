@@ -606,7 +606,7 @@ Try this first.
 1. With the violin, draw a tune. You hear it as you draw. Draw higher for higher notes.
 2. Tap **Lines**, then **Chords**. Listen to your tune fit the harmony.
 3. Tap **+ Chalk**, choose **Drums** and tick out a beat.
-4. Tap **Loop** to repeat the bars in sight while you draw along. Then tap **Save to grid**.
+4. Tap **Loop** to repeat the bars in sight while you draw along.
 
 **+ Chalk** offers Violin, Voice, Flute, Keys, Bells, Chords, Bass, Drums or a track from your song.
 
@@ -630,9 +630,9 @@ The grid and **Snap** do the same for time. A little **Snap** keeps the feel of 
 
 With **Select**, tap a mark or draw round several. Move them, stretch them by the handle or choose **Copy**, **Invert**, **Reverse** or **Rub out**. Choose how much to **Straighten** them. They ease towards the lines and grid, keeping their loudness and vibrato.
 
-**Save to grid** writes ordinary notes with their loudness and bends into clips on the chalk’s track. It tells you which bars. The drawing stays. Saving again replaces only the drawing’s own notes.
+Drawing writes notes, loudness and bends directly into clips. Other notes stay in place.
 
-A dot on a chalk means some marks aren’t in the grid yet. You’ll hear them with the sheet open. Close it and only saved notes play. To return, choose **Open the drawing** in the clip’s menu.
+To return, choose **Open the drawing** in the clip’s menu.
 
 Use two fingers or the wheel to move the sheet and zoom. The thin line at the very top is the whole song: drag along it to go to other bars. The arrow keys move between lines and along the grid. Space puts down a dot. Enter starts and ends a line.
 

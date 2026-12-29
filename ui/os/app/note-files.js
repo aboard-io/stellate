@@ -16,7 +16,7 @@ A.noteFile = {
   /** the notes as written, handed over @param {any} a */
   save: a => {
     const yard = /** @type {any} */ (A).yardStand, wait = yard?.sure(); if (wait) return wait.then(() => A.noteFile.save(a)); // (the yard where it stands on a track: ui/os/app/yard-stand.js)
-    const own = /** @type {any} */ (A).audition?.exportSong() ?? window.S88Doc.own(); // (with what is drawn on the Canvas and not in the grid yet)
+    const own = /** @type {any} */ (A).audition?.exportSong() ?? window.S88Doc.own();
     const src = yard?.out(own) ?? own, range = a.range === 'bars' && a.from && a.to ? { from: (a.from - 1) * 16, to: a.to * 16 } : {};
     const preserveRepeats = a.musicxml === 'written' || a.musicxml === 'mxl' || !!a.mxl;
     const sc = S.fromSong(src, { ...range, preserveRepeats }), scMidi = preserveRepeats && a.midi ? S.fromSong(src, range) : sc;

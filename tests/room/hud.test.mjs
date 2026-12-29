@@ -857,6 +857,25 @@ for (const k of T.THINGS) {
     { id: 'turn', label: 'Turn' },
   ], 720, 450, { w: 1440, h: 900 }, 1);
 
+  const canvas = { inert:false, tabIndex:0, classList:{ contains:k => k === 'rh-canvas' } };
+  const bar = { inert:false };
+  const doc = { createElement: () => ({
+    setAttribute(){}, removeAttribute(){}, append(){}, replaceChildren(){},
+    addEventListener(){}, focus(){ doc.activeElement = this; }, remove(){}
+  }) };
+  const stage = { ownerDocument:doc, children:[canvas,bar], append(...nodes){ this.children.push(...nodes); } };
+  const menu = Focus.mount(stage,{});
+  for (let i=0;i<2;i++) {
+    menu.sync({tray:trayLay});
+    assert.equal(canvas.inert,false,'the menu receives presses through the canvas');
+    assert.equal(canvas.tabIndex,-1);
+    assert.equal(bar.inert,true);
+  }
+  menu.sync({});
+  assert.equal(canvas.tabIndex,0);
+  assert.equal(bar.inert,false);
+  menu.off();
+
   const ord = Focus.order({
     playing: false, canUndo: true,
     tray: trayLay,

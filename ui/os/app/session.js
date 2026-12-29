@@ -16,11 +16,16 @@ window.S88Doc.listeners.push((why,ops) => {
       before.tracks.length === s.tracks.length && !ops.some(op => !op.path.length)) {
     const k = sectionAt(s);
     const old = E.sceneOf(before,k)?.pats, now = E.sceneOf(s,k)?.pats;
-    s.tracks.forEach((tr,t) => {
-      if (old?.[t] !== now?.[t] || tr.cur !== before.tracks[t].cur) {
-        const p = now?.[t] ?? tr.cur;
-        if (tr.patterns[p]) M.queuePattern(t,p);
-      }
+    const song = M.transport.mode === 'SONG';
+    // queuePattern clamps a rest to pattern zero. Returning to the
+    // arrangement at the next bar cancels the pending launch instead.
+    if (song && now?.some((p,t) => p === -1 && old?.[t] !== p)) {
+      M.flush();
+      M.locate({bar:(Math.floor(M.heardSteps()/16)+1) % E.songBars(s)});
+    } else s.tracks.forEach((tr,t) => {
+      if (old?.[t] === now?.[t] && tr.cur === before.tracks[t].cur) return;
+      const p = song ? now?.[t] ?? tr.cur : tr.cur;
+      if (tr.patterns[p]) M.queuePattern(t,p);
     });
   }
   if (why === 'undo' || why === 'load' || why === 'redo' ||

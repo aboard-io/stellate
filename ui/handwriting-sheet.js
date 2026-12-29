@@ -269,19 +269,6 @@ function mount(el, host) {
   }
   const clearBtn = button('clear-menu', [P.icon('bin', 16), h('span', { class: 'full' }, msg('sheet-clear'))], () => clearMenu(clearBtn), { title: msg('sheet-clear'), 'aria-haspopup': 'menu', 'aria-label': msg('sheet-clear') });
 
-  const save = button('save', [P.icon('togrid', 18), h('span', { class: 'full' }, msg('sheet-save')), h('span', { class: 'short' }, msg('sheet-save-short'))], () => {
-    const l = drawn().filter(t => !K.saved(M.song, t));
-    if (l.length < 2) return keep(l[0]);
-    P.menu(save, [{ label: msg('sheet-save-all'), go: () => keep() }, '-', ...l.map(t => ({ label: nameOf(t), go: () => keep(t) }))], { label: msg('sheet-save') });
-  }, { title: msg('chalk-save-tip'), 'aria-label': msg('sheet-save') });
-  function keep(t) {
-    const args = t == null ? {} : { t }, l = t == null ? drawn().filter(q => !K.saved(M.song, q)) : [t];
-    if (!C.can('chalk.save', args)) return say(C.whyNot('chalk.save', args));
-    if (C.exec('chalk.save', args) === false) return say(A.chalk.why());
-    const put = l.flatMap(q => { const c = K.of(M.song.tracks[q]).put; return c.length ? [c[0], c.at(-2) + c.at(-1)] : []; });
-    say(put.length ? msg(l.length > 1 ? 'sheet-saved-all' : 'sheet-saved', { track: nameOf(l[0]), tracks: l.length, from: Math.min(...put) + 1, to: Math.max(...put) + 1 > Math.min(...put) ? Math.max(...put) : Math.max(...put) + 1 }) : msg('sheet-saved-none'));
-  }
-
   // ---------------------------------------------------------------- chalk & paper tray
   const chalks = h('div', { class: 'hs-chalks', role: 'group', 'aria-label': msg('sheet-chalks') });
   const stub = t => h('i', { class: 'hs-stub', style: { '--c': colorOf(t) } });
@@ -341,10 +328,10 @@ function mount(el, host) {
     const focus = root.document.activeElement?.dataset?.k;
 
     const chalkBtns = shownChalks.map(t => {
-      const tr = M.song.tracks[t], c = K.of(tr), on = !paperOverlay && hand.t === t, quiet = tr.mute || solo && !tr.solo, fresh = c.strokes.length && !K.saved(M.song, t);
-      const says = [nameOf(t), quiet && msg('sheet-quiet'), c.hide && msg('sheet-hidden'), fresh && msg('sheet-unsaved')].filter(Boolean).join(', ');
+      const tr = M.song.tracks[t], c = K.of(tr), on = !paperOverlay && hand.t === t, quiet = tr.mute || solo && !tr.solo;
+      const says = [nameOf(t), quiet && msg('sheet-quiet'), c.hide && msg('sheet-hidden')].filter(Boolean).join(', ');
       return h('button', { type: 'button', class: 'hs-chalk' + (quiet ? ' quiet' : '') + (c.hide ? ' gone' : ''), 'data-k': 'chalk' + t, 'aria-pressed': String(on), 'aria-label': says, title: on ? msg('sheet-chalk-more') : says, onclick: e => (on ? chalkMenu(e.currentTarget, t) : take({ t })) },
-        stub(t), h('span', null, nameOf(t)), tr.solo ? h('b', null, 'S') : tr.mute ? h('b', null, 'M') : fresh ? h('u') : null, on && P.icon('down', 12));
+        stub(t), h('span', null, nameOf(t)), tr.solo ? h('b', null, 'S') : tr.mute ? h('b', null, 'M') : null, on && P.icon('down', 12));
     });
     const paperBtns = pList.slice(0, wide < 700 ? 2 : 8).map(t => {
       const tr = M.song.tracks[t], on = !!paperOverlay && paperOverlay.t === t, quiet = tr.mute || solo && !tr.solo;
@@ -662,7 +649,7 @@ function mount(el, host) {
     button('rub-clear-all', msg('sheet-clear-all-short'), () => { if (C.can('chalk.remove', { all: true })) { C.exec('chalk.remove', { all: true }); say(msg('sheet-cleared')); changed(); } }));
 
   const box = h('section', { class: 'pl hw hs', 'data-paper': 0 }, P.defs(),
-    h('div', { class: 'hw-bar' }, undo, redo, zoomGrp, loop, paperBtn, clearBtn, save),
+    h('div', { class: 'hw-bar' }, undo, redo, zoomGrp, loop, paperBtn, clearBtn),
     h('div', { class: 'hs-tray' }, chalks, lock.el),
     loopsBar,
     sheet,
@@ -1256,7 +1243,6 @@ function mount(el, host) {
     straight.sees(some.length ? Math.round(some.reduce((n, q) => n + (q.q || 0), 0) / some.length) : 0);
     const anyNotes = allSongTracks().some(t => K.of(s.tracks[t]).strokes.length || ghost(s, t).length);
     hint.hidden = !!paperOverlay || anyNotes || papers().length > 0 || !!live;
-    save.disabled = !C.can('chalk.save', {});
     undo.disabled = !root.S88Doc.canUndo();
     redo.disabled = !root.S88Doc.canRedo();
     loop.setAttribute('aria-pressed', String(!!A.barLoop?.on() && A.playing()));
@@ -2489,6 +2475,7 @@ function mount(el, host) {
     // (a stroke waiting on the Paper was the last song's)
     if (why === 'load') { hush(); paperCtrl?.retarget(-1); }
     if (why === 'undo' || why === 'redo' || ops?.some(op =>
+        op.path[0] === 'scenes' || op.path[0] === 'sections' ||
         op.path[0] === 'tracks' && (op.path.length < 3 || op.path[2] === 'patterns')))
       selNote = null;
     const next = root.S88Doc.whos();

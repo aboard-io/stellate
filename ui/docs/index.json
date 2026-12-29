@@ -15948,10 +15948,6 @@
     "text": "chalk.rub"
    },
    {
-    "id": "chalk-save",
-    "text": "chalk.save"
-   },
-   {
     "id": "chalk-set",
     "text": "chalk.set"
    },
