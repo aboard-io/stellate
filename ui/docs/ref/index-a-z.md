@@ -578,6 +578,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Keeping what you made](../studios.md#keeping-what-you-made), Studios and rooms
 - [Keeping what you played](../midi.md#keeping-what-you-played), MIDI
 - [Key zone](../song-format.md#key-zone), The song format
+- [Keyboard](../score.md#keyboard), The score
 - [Keyboard shortcuts](ref-keys.md)
 - [Keys](../recording.md#keys), Recording audio
 - [Keys](../sung-notes.md#keys), Putting a voice in tune
