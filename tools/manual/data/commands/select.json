@@ -33,7 +33,10 @@
     "sel.paste",
     "sel.cut",
     "sel.duplicate"
-   ]
+   ],
+   "args": {
+    "heardAt": "Position of the repeated passage you heard."
+   }
   },
   "sel.cut": {
    "about": "Copies the selected notes and removes them from the pattern.",
@@ -42,7 +45,10 @@
     "sel.copy",
     "sel.paste",
     "sel.remove"
-   ]
+   ],
+   "args": {
+    "heardAt": "Position of the repeated passage you heard."
+   }
   },
   "sel.remove": {
    "about": "Removes the selected notes.",
@@ -85,7 +91,10 @@
    "see": [
     "sel.reverse",
     "phrase.move"
-   ]
+   ],
+   "args": {
+    "heardAt": "Position of the repeated passage you heard."
+   }
   },
   "sel.join": {
    "about": "Joins selected notes on the same key that touch or overlap into one long note, and clears the selection.",
@@ -94,7 +103,10 @@
    "see": [
     "sel.split",
     "sel.length"
-   ]
+   ],
+   "args": {
+    "heardAt": "Position of the repeated passage you heard."
+   }
   },
   "sel.length": {
    "about": "Makes the selected notes longer or shorter, and leaves their starts where they are.",
@@ -113,7 +125,8 @@
    "about": "Moves the selected notes in time, in pitch, or both. They keep their distances from each other in time.",
    "args": {
     "exact": "`true` moves by semitones and ignores the scale. Without it, with `track.snap` on, a note goes on to the next note of the scale.",
-    "wrap": "`true` brings what goes past one end of the pattern in at the other end. Without it, the notes stop at the ends."
+    "wrap": "`true` brings what goes past one end of the pattern in at the other end. Without it, the notes stop at the ends.",
+    "heardAt": "Position of the repeated passage you heard."
    },
    "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 2], [4, \"D#4\", 2]]\nsel.all\nsel.move later=2 up=12",
    "see": [
@@ -135,7 +148,8 @@
    "about": "Moves the selected notes as the arrow keys do. It does the work of `sel.move`, and either distance can be left out.",
    "args": {
     "exact": "`true` moves by semitones and ignores the scale. Without it, with `track.snap` on, a note goes on to the next note of the scale.",
-    "wrap": "`true` brings what goes past one end of the pattern in at the other end. Without it, the notes stop at the ends."
+    "wrap": "`true` brings what goes past one end of the pattern in at the other end. Without it, the notes stop at the ends.",
+    "heardAt": "Position of the repeated passage you heard."
    },
    "example": "track.select track=2\nphrase.put text=\"c4 eb g bb\"\nsel.set notes=[0]\nsel.nudge later=1",
    "see": [
@@ -153,7 +167,8 @@
     "sel.duplicate"
    ],
    "args": {
-    "at": "The step where the first copied note goes, counted from 0."
+    "at": "The step where the first copied note goes, counted from 0.",
+    "heardAt": "Position of the repeated passage you heard."
    }
   },
   "sel.quantize": {
@@ -163,7 +178,10 @@
    "see": [
     "rhythm.feel",
     "track.human"
-   ]
+   ],
+   "args": {
+    "heardAt": "Position of the repeated passage you heard."
+   }
   },
   "sel.reverse": {
    "about": "Reverses the order of the selected notes in time. Each one keeps its key and its length.",
@@ -171,7 +189,10 @@
    "see": [
     "sel.flip",
     "phrase.move"
-   ]
+   ],
+   "args": {
+    "heardAt": "Position of the repeated passage you heard."
+   }
   },
   "sel.set": {
    "about": "Selects notes by their place in the pattern's list, in place of the notes that were selected.",
@@ -193,7 +214,10 @@
    "see": [
     "sel.join",
     "sel.length"
-   ]
+   ],
+   "args": {
+    "heardAt": "Position of the repeated passage you heard."
+   }
   },
   "sel.toggle": {
    "about": "Adds one note to the selection, or takes it out if it was selected.",
@@ -449,7 +473,8 @@
   "sel.copyTo": {
    "about": "Copies the selected notes to a place some steps and rows away, and selects the copies. The notes that were selected stay where they are.",
    "args": {
-    "exact": "`true` moves by semitones and ignores the scale. Without it, with `track.snap` on, a note goes on to the next note of the scale."
+    "exact": "`true` moves by semitones and ignores the scale. Without it, with `track.snap` on, a note goes on to the next note of the scale.",
+    "heardAt": "Position of the repeated passage you heard."
    },
    "needs": "selected notes",
    "changes": "the notes of the pattern; the copies are selected",
@@ -508,7 +533,8 @@
    "about": "Brings the selected notes closer together or further apart in time. Their lengths change in the same way.",
    "args": {
     "by": "How many times as long: 0.5 brings the notes twice as close, and 2 puts them twice as far apart.",
-    "from": "The step that stays where it is. Without it, the first selected note."
+    "from": "The step that stays where it is. Without it, the first selected note.",
+    "heardAt": "Position of the repeated passage you heard."
    },
    "ranges": {
     "by": "above 0 to 8"
@@ -542,7 +568,8 @@
    "args": {
     "every": "How far apart the notes start, in steps: 1 is a sixteenth note, 2 an eighth, and 0.5 a thirty-second.",
     "to": "How far they go on: `NOTE`, the end of the chosen note, `BAR`, the end of its bar, or `PART`, the end of the pattern.",
-    "shape": "The velocity from the first to the last: `LEVEL`, `RISING` or `FALLING`."
+    "shape": "The velocity from the first to the last: `LEVEL`, `RISING` or `FALLING`.",
+    "heardAt": "Position of the repeated passage you heard."
    },
    "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 8]]\nsel.all\nsel.repeat every=2 to=\"NOTE\" shape=\"RISING\"",
    "see": [
@@ -558,7 +585,8 @@
     "way": "The order: `UP`, `DOWN`, `UP DOWN`, `PLAYED` or `RANDOM`.",
     "octaves": "How many octaves it goes through.",
     "to": "How far they go on: `NOTE`, the end of the chosen note, `BAR`, the end of its bar, or `PART`, the end of the pattern.",
-    "seed": "A whole number that decides a random order. The same number gives the same order."
+    "seed": "A whole number that decides a random order. The same number gives the same order.",
+    "heardAt": "Position of the repeated passage you heard."
    },
    "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 8], [0, \"E4\", 8], [0, \"G4\", 8]]\nsel.all\nsel.arp every=1 way=\"UP DOWN\"",
    "see": [
@@ -570,7 +598,8 @@
   "sel.chord": {
    "about": "Makes a chord of each selected note, with the notes that the scale of the song has over it.",
    "args": {
-    "shape": "The kind of chord, as in `roll.chord`."
+    "shape": "The kind of chord, as in `roll.chord`.",
+    "heardAt": "Position of the repeated passage you heard."
    },
    "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 8]]\nsel.all\nsel.chord shape=\"TRIAD\"",
    "see": [
@@ -581,7 +610,8 @@
   "sel.strum": {
    "about": "Starts the notes of each selected chord a little after one another, as a hand plays strings.",
    "args": {
-    "by": "The time between two notes, in hundredths of a step. Above 0 the lowest note is first, and below 0 the highest."
+    "by": "The time between two notes, in hundredths of a step. Above 0 the lowest note is first, and below 0 the highest.",
+    "heardAt": "Position of the repeated passage you heard."
    },
    "example": "track.select track=2\nnote.add notes=[[0, \"C4\", 8], [0, \"E4\", 8], [0, \"G4\", 8]]\nsel.all\nsel.strum by=15",
    "see": [
@@ -605,7 +635,10 @@
    "see": [
     "step.slide",
     "sel.legato"
-   ]
+   ],
+   "args": {
+    "heardAt": "Position of the repeated passage you heard."
+   }
   }
  }
 }

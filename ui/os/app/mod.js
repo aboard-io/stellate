@@ -286,6 +286,16 @@ const routeName = (own, p, tr, t) => {
   /** @type {(re: RegExp) => string[]} */
   const has = re => re.exec(own)?.slice(1) || [];
   const [op, opKey] = has(/^patch\.ops\.(\d)\.(\w+)$/), [env, step] = has(/^patch\.ops\.(\d)\.env\.([adsr])$/), [free] = has(/^patch\.menv\.([adsr])$/);
+  const [control] = has(/^patch\.instrument\.controls\.(\w+)$/);
+  if (control) {
+    const binding = M.INSTRUMENTS[p?.instrument?.id]?.bindings[control];
+    if (typeof binding !== 'string') return;
+    const [at, field] = binding.split('.');
+    if (at === 'patch') return PATCHKEY[field];
+    if (at === 'rack') return 'RACK ' + (+field + 1);
+    const key = OPKEY[field || at];
+    return key && 'OP ' + (at === 'second' ? 'B ' : 'A ') + key;
+  }
   const [speech] = has(/^patch\.speech\.(\w+)$/);
   if (speech) return SPEECHKEY['voice.' + speech];
   if (opKey && p?.ops?.[op]?.type === 'VOICE') {
@@ -381,6 +391,13 @@ A.destLabel = (id, t, short) => {
   const sm = /^BUS ([A-P]) (PAN|DEPTH)$/.exec(id || ''), sb = sm && M.song?.buses?.[LETTERS.indexOf(sm[1])]; if (sm && sb) return sb.name + ' · ' + sm[2]; // (where a bus stands on the stage)
   const pm = /^PAD (\d) MUTE$/.exec(id || ''); // (a drum pad's mute: by the pad's name)
   if (pm && tr && tr.mode === 3) { const nm = A.padName(tr, +pm[1] - 1); return short ? nm + ' MUTE' : id + ' · ' + nm; }
+  const patch = tr && patchOfT(ti);
+  if (patch?.instrument) {
+    const ui = /** @type {any} */ (window);
+    const control = ui.S88InstrumentSpecs?.[patch.instrument.id]?.controls.find(
+      (/** @type {{key:string}} */ c) => routeName('patch.instrument.controls.' + c.key, patch, tr, ti) === id);
+    if (control) return ui.S88L10n.t(control.label);
+  }
   const om = /^OP ([ABCD]) (.+)$/.exec(id || ''); // (a modelled kind's field: HAMMER, BREATH, SLIDE, LID instead of TABLE X/Y/Z)
   if (om && M.song && M.KINDS && M.kindFields) {
     const p = patchOfT(ti), op = p && p.ops && p.ops[OPN.indexOf(om[1])], fk = KEY_OF_DEST[om[2]];

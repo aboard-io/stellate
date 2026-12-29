@@ -14,7 +14,7 @@ const C = { open: '', q: '', group: '', shown: new Map(), watch: null, src: '', 
 const FX = () => root.S88RackFx, WF = () => root.S88WholeFace, WH = () => root.S88Wholes;
 
 const groupOf = d => K().groupOf(d), titleOf = d => K().titleOf(d), encased = g => K().encased(g);
-const NAMES = { get WHOLE() { return msg('rack-whole-instruments'); }, VOICE: 'Voices', SOURCE: 'Oscillators', FILTER: 'Filters', SHAPE: 'Shapers', get EFFECT() { return msg('rack-fx-effects'); }, CONTROL: 'Control', SEQUENCE: 'Sequence', RANDOM: 'Random', MODEL: 'Models', UTILITY: 'Utility', YOURS: 'Yours', CABINET: 'Cabinet', HUNDRED: 'Hundred', MATRIX: 'Matrix', WEST: 'West', SMALL: 'Small rack' };
+const NAMES = { get WHOLE() { return msg('rack-whole-instruments'); }, VOICE: 'Voices', SOURCE: 'Oscillators', get FILTER() { return msg('rack-case-filters'); }, SHAPE: 'Shapers', get EFFECT() { return msg('rack-fx-effects'); }, CONTROL: 'Control', SEQUENCE: 'Sequence', RANDOM: 'Random', MODEL: 'Models', UTILITY: 'Utility', YOURS: 'Yours', CABINET: 'Cabinet', HUNDRED: 'Hundred', MATRIX: 'Matrix', WEST: 'West', SMALL: 'Small rack' };
 const PLATES = { VOICE: '#25211d', SOURCE: '#d9dce2', FILTER: '#22304a', SHAPE: '#b8432f', EFFECT: '#27406b', CONTROL: '#e8e2d2', SEQUENCE: '#1d2126', RANDOM: '#5a4a78', MODEL: '#8a5a33', UTILITY: '#9aa0a8', YOURS: '#1f5c4a' };
 /** the whole instruments there are, for a rack that takes one: a case, or a rack that is one (a cabinet has its own modules) */
 const wholes = g => (!g || !g.case && !WH().list(g).length ? [] : WH().ALL.map(w => ({ lib: 'whole', fn: w.id, whole: w.id, title: w.title, group: 'WHOLE', about: w.machine ? msg('rack-tracks-about-' + w.id) : (P.state.data.racks.find(r => r.id === w.rack) || {}).about || '' })));
@@ -71,7 +71,7 @@ function drawer(g) {
   if (C.maker !== maker) { C.maker = maker; C.group = maker; C.kind = ''; }
   if (C.open === 'case') return caseHtml(g); if (C.open === 'write') return writeHtml(); if (C.open === 'spl') return P.state.only ? '' : splHtml(); if (C.open !== 'modules') return '';
   const have = new Set(defs(g).map(groupOf));
-  return `<aside class="rc-drawer" aria-label="${esc(msg('rack-case-modules'))}"><div class="rc-find"><input type="search" data-rc-q placeholder="Find a module" aria-label="Find a module" value="${esc(C.q)}">${g.case ? '<button type="button" data-rc-act="write">New</button>' : ''}</div>
+  return `<aside class="rc-drawer" aria-label="${esc(msg('rack-case-modules'))}"><div class="rc-find"><input type="search" data-rc-q placeholder="${esc(msg('rack-case-find'))}" aria-label="${esc(msg('rack-case-find'))}" value="${esc(C.q)}">${g.case ? '<button type="button" data-rc-act="write">New</button>' : ''}</div>
     <div class="rc-groups">${['', ...K().GROUPS.filter(k => have.has(k))].map(k => `<button type="button" data-rc-group="${k}" aria-pressed="${C.group === k}">${k ? NAMES[k] : 'All'}</button>`).join('')}</div><div class="rc-list">${cards(g)}</div></aside>`;
 }
 /** the effects' shelves to choose from, over their cards, and the name of each shelf before its first */

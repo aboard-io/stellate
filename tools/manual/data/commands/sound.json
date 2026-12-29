@@ -503,7 +503,7 @@
    ]
   },
   "sound.builtHybrid": {
-   "about": "Loads one of seven modelled instruments that do not exist outside the program, such as a plate struck by magnets, on operator A. It turns operators B, C and D off.",
+   "about": "Loads one of seven modeled instruments that do not exist outside the program, such as a plate struck by magnets, on operator A. It turns operators B, C and D off.",
    "args": {
     "name": "`\"supersaw-board\"`, `\"talking-acid\"`, `\"bowed-fm-bell\"`, `\"sub-organ-brass\"`, `\"glass-choir-pluck\"`, `\"magnetic-rain-plate\"` or `\"neural-reed-synth\"`."
    },
@@ -615,7 +615,7 @@
   "rack.module": {
    "about": "Adds a module to the rack of the track. It waits there to be patched.",
    "args": {
-    "effect": "The name of an effect to add as a module, such as \"NOISE GATE\".",
+    "effect": "The name of an effect to add as a module, such as \"LIMITLAB\".",
     "def": "A module of a library instead: a map with `lib`, `fn`, `title` and `args`.",
     "row": "The row of the rack, counted from 0.",
     "before": "The module to put it in front of, by its panel name.",
@@ -625,7 +625,7 @@
    "needs": "a rack on the track",
    "changes": "the rack",
    "errors": "Refused when there is no effect of that name, when there is no room, and when an effect would be the fifth heavy one.",
-   "example": "use \"classics\"\ntrack.select track=1\nsilverfish(rack(\"SILVERFISH\"), {})\nrack.module effect=\"NOISE GATE\"",
+   "example": "use \"classics\"\ntrack.select track=1\nsilverfish(rack(\"SILVERFISH\"), {})\nrack.module effect=\"LIMITLAB\"",
    "see": [
     "rack.instrument",
     "euro-effects:effect"

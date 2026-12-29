@@ -2,7 +2,7 @@
 # Run from an empty machine: node tools/spl.js ui/spl/racks/turnstile-turn.spl
 # @icon T_OSC
 # @title Turnstile Turn
-# @about Each key is one oscillator, and each oscillator is another colour.
+# @about Each key is one oscillator, and each oscillator is another color.
 use "classics"
 
 track.select track=1

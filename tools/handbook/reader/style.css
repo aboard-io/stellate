@@ -37,7 +37,7 @@ kbd { margin-inline-start: auto; background: var(--bg); border: 1px solid var(--
 .actions a { color: var(--body); font-weight: 550; border-inline-start: 1px solid var(--line); padding-inline-start: 22px }
 #layout { display: grid; grid-template-columns: var(--side) minmax(0, 820px) minmax(200px, 1fr); gap: var(--gap); max-width: 1600px; margin: auto }
 nav, aside { position: sticky; top: var(--bar); height: calc(100vh - var(--bar)); overflow: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; font-size: 14px }
-nav { padding: 30px 18px 60px 2vw; border-inline-end: 1px solid var(--line) }
+nav { padding-block: 30px 60px; padding-inline: 2vw 18px; border-inline-end: 1px solid var(--line) }
 details { margin-bottom: 22px }
 summary { cursor: pointer; font-weight: 650; color: var(--ink); padding: 0 10px 8px; list-style: none }
 summary::-webkit-details-marker { display: none }
@@ -48,7 +48,7 @@ details[open] > summary::after { content: '−' }
 nav a, aside a { display: block; padding: 6px 11px; line-height: 1.55; color: var(--muted); overflow-wrap: anywhere; border-radius: 6px }
 nav a:hover, aside a:hover { background: var(--hover); text-decoration: none }
 nav [aria-current] { background: var(--active); color: var(--accent); font-weight: 600 }
-aside { padding: 43px 22px 50px 0; font-size: 13px }
+aside { padding-block: 43px 50px; padding-inline: 0 22px; font-size: 13px }
 aside strong { color: var(--ink); font-size: 14px }
 #toc { margin: 14px 0 26px }
 #toc a { border-inline-start: 1px solid var(--line); padding-inline-start: 14px; border-radius: 0 }
@@ -85,11 +85,10 @@ th { background: var(--hover); color: var(--ink) }
 .hero h1 { margin-bottom: 12px }
 .hero svg { position: absolute; width: 62%; height: 94%; right: -18%; top: 3%; color: var(--accent); stroke-width: 1.1; z-index: -1; mask-image: linear-gradient(90deg, transparent 15%, black 52%) }
 [dir=rtl] .hero svg { right: auto; left: -18%; transform: scaleX(-1) }
-[dir=rtl] aside { padding-inline: 0 22px }
 code { font: .88em/1.7 ui-monospace, 'Liberation Mono', monospace; direction: ltr; unicode-bidi: isolate }
 :not(pre) > code { padding: .15em .36em; border-radius: 5px; background: var(--hover); color: var(--ink) }
 .toolbar, pre { background: #141d30; color: #e1edff }
-.toolbar { font: 500 12px/1.6 system-ui; padding: 6px 14px 6px 20px; border-radius: 11px 11px 0 0; border-bottom: 1px solid #2a354b; margin-top: 18px; color: #c0cee6 }
+.toolbar { font: 500 12px/1.6 system-ui; padding-block: 6px; padding-inline: 20px 14px; border-radius: 11px 11px 0 0; border-bottom: 1px solid #2a354b; margin-top: 18px; color: #c0cee6 }
 .toolbar button:hover { background: #2a354b; color: white }
 pre { margin: 0 0 20px; border-radius: 0 0 11px 11px; padding: 18px 20px; overflow: auto; font-size: 15px; line-height: 1.6 }
 .hljs-keyword, .hljs-literal { color: #d5adff }
@@ -135,4 +134,4 @@ input { flex: 1; min-width: 0; padding: 7px }
 .source pre { color: var(--body); background: var(--bg); margin: 0; padding-inline: 0 }
 .source pre span { display: block; min-width: 100%; width: max-content; scroll-margin-top: var(--bar) }
 .source .selected { background: var(--active); color: var(--ink) }
-.source pre a { display: inline-block; width: 5em; text-align: end; margin-right: 1.5em; color: var(--muted); user-select: none }
+.source pre a { display: inline-block; width: 5em; text-align: end; margin-inline-end: 1.5em; color: var(--muted); user-select: none }

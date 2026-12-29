@@ -7,6 +7,6 @@ Upstream header in ui/vendor/abc2svg-1.js:
   // Copyright (C) 2014-2022 Jean-Francois Moine - LGPL3+
 
 License: GNU Lesser General Public License v3.0 or later (LGPL-3.0-or-later).
-Compatibility: Stellate 88 is distributed under GPL-3.0-or-later (see root LICENSE).
+Project: Stellate 88 uses MIT (see root LICENSE). The abc2svg terms above apply to the vendored files.
 Full LGPL-3.0 text is published at https://www.gnu.org/licenses/lgpl-3.0.txt
 and should be vendored verbatim if abc2svg is refreshed or redistributed standalone.

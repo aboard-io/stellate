@@ -102,7 +102,7 @@ function clear() {
 /** what has been found is of other notes, or of another instrument */
 const stale = () => Object.assign(state, { start: null, best: null, heard: null, made: false, kept: '' });
 
-/** every modelled instrument the fitter plays */
+/** every modeled instrument the fitter plays */
 async function catalog() { await L.presetsReady('patches'); return state.tools.job.catalog(L.presets.patches); }
 state.catalog = catalog;
 /** those that can play these notes @param {Any[]} models @param {Any[]} notes */
@@ -180,7 +180,7 @@ state.preset = name => {
 const screen = 'Open Model a recording to listen in the browser.', first = 'Give it a recording first.';
 const ready = () => state.samples != null && !state.busy;
 C.defs('sound', [
-  { id: 'model.open', label: 'Model a recording', icon: 'modelFrom', args: {}, writes: [], tip: 'Make a modelled instrument sound like one you recorded.', screen: 'Opens the page for it.', run: () => A.openModel?.() ?? false },
+  { id: 'model.open', label: 'Model a recording', icon: 'modelFrom', args: {}, writes: [], tip: 'Make a modeled instrument sound like one you recorded.', screen: 'Opens the page for it.', run: () => A.openModel?.() ?? false },
   { id: 'model.choose', label: 'Choose a recording', icon: 'modelFrom', args: {}, writes: [], tip: 'Open a sound file of single notes.', screen, when: () => !!state.room, whyNot: screen, run: () => state.room.choose() },
   { id: 'model.record', label: 'Record notes', icon: 'modelFrom', args: {}, writes: [], tip: 'Record single notes with the microphone. Again stops.', screen, when: () => !!state.room, whyNot: screen, run: () => state.room.record() },
   { id: 'model.note', label: 'Correct a note', icon: 'modelFrom', args: { n: 'int', key: 'int?', start: 'num?', end: 'num?' }, writes: [], tip: 'Set a recorded note’s pitch, or where it starts and ends in seconds.',
@@ -198,8 +198,8 @@ C.defs('sound', [
   { id: 'model.use', label: 'Use a note', icon: 'modelFrom', args: { n: 'int', on: 'bool?' }, writes: [], tip: 'Use a recorded note, or leave it out.',
     when: (/** @type {Any} */ _, /** @type {Any} */ a) => !!state.notes[a.n] && !state.notes[a.n].why, whyNot: first,
     run: (/** @type {Any} */ _, /** @type {Any} */ { n, on = !!state.notes[n].dropped }) => { discard(true); state.notes = state.notes.map((q, i) => (i === n ? { ...q, dropped: !on, spare: false } : q)); again(); return true; } },
-  { id: 'model.guess', label: 'Find the nearest instrument', icon: 'modelFrom', args: {}, writes: [], tip: 'Hear which of the library’s modelled instruments the notes are most like.', when: () => ready() && usable().length > 0, whyNot: first, run: guess },
-  { id: 'model.begin', label: 'Begin from an instrument', icon: 'modelFrom', args: { name: 'str' }, writes: [], tip: 'Choose the modelled instrument that is nearest to yours.', when: () => !!state.samples, whyNot: first,
+  { id: 'model.guess', label: 'Find the nearest instrument', icon: 'modelFrom', args: {}, writes: [], tip: 'Hear which of the library’s modeled instruments the notes are most like.', when: () => ready() && usable().length > 0, whyNot: first, run: guess },
+  { id: 'model.begin', label: 'Begin from an instrument', icon: 'modelFrom', args: { name: 'str' }, writes: [], tip: 'Choose the modeled instrument that is nearest to yours.', when: () => !!state.samples, whyNot: first,
     run: async (/** @type {Any} */ _, /** @type {Any} */ { name }) => { const m = (await catalog()).find((/** @type {Any} */ q) => q.name.toLowerCase() === String(name).replace(/, model$/i, '').toLowerCase()); if (!m) return false; state.chosen = true; return begin(m); } },
   { id: 'model.make', label: 'Make the model', icon: 'modelFrom', args: {}, writes: [], tip: 'Move the instrument’s settings until it sounds like the recording.', when: () => ready() && !!state.model && usable().length > 0, whyNot: first, run: fit },
   { id: 'model.stop', label: 'Stop and use the best', icon: 'modelFrom', args: {}, writes: [], tip: 'End the search and keep the best sound so far.', when: () => !!state.stop, whyNot: 'Nothing is being made.',

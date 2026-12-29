@@ -30,7 +30,7 @@ push(presets, chain({
 # The modelled guitar, recorded straight from its pickup, through the modelled amplifier (docs/STELLATE88.md 71.2)
 push(presets, chain({
   name: "Small combo chain", cat: "Chains", group: "Guitar",
-  about: "The modelled electric guitar through a small clean amplifier with a spring behind it.",
+  about: "The modeled electric guitar through a small clean amplifier with a spring behind it.",
   role: "GUITAR",
   sound: {patch: "Electric guitar, model"}, inserts: ["Edge amp", "Short spring"], width: 100, bpm: 96, len: 32,
   notes: [
@@ -41,7 +41,7 @@ push(presets, chain({
 
 push(presets, chain({
   name: "Big cabinet chain", cat: "Chains", group: "Guitar",
-  about: "The modelled electric guitar into a hard-driven amplifier and four twelve-inch speakers.",
+  about: "The modeled electric guitar into a hard-driven amplifier and four twelve-inch speakers.",
   role: "GUITAR",
   sound: {patch: "Electric guitar, model"}, inserts: ["Crunch amp"], width: 100, bpm: 112, len: 32,
   notes: [
@@ -132,7 +132,7 @@ push(presets, chain({
 
 push(presets, chain({
   name: "Bass rig chain", cat: "Chains", group: "Bass",
-  about: "The modelled electric bass through an amplifier and a fifteen-inch speaker.",
+  about: "The modeled electric bass through an amplifier and a fifteen-inch speaker.",
   role: "BASS",
   sound: {patch: "Finger bass, model"}, inserts: ["Bass amp"], width: 100, bpm: 100, len: 32,
   notes: [

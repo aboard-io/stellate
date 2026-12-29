@@ -366,9 +366,9 @@ const withGrooves = (k, v) => {
 // the song as the engine reads it (version 3)
 // (a track whose instrument is a studio of several parts, as the tracks that play it: os/core/hosts.js)
 // The engine sees the operator bindings of a fitted control. A hand edits
-// its public address, so withdraw that lane from live playback until stop.
+// its public address, so withdraw that lane from live playback until undo or stop.
 const heldModels = new Map();
-M.modelEdits = ops => {
+M.modelEdits = (ops, undo) => {
   if (!T.playing) return;
   const lanes = M.song.automation || [];
   for (const op of ops) {
@@ -377,7 +377,9 @@ M.modelEdits = ops => {
     for (const lane of lanes) {
       const target = lane.target;
       if (!lane.id || lane.on === 0 || lane.on === false || target.track !== t || !target.param.startsWith('model:')) continue;
-      if (key == null || target.param === 'model:' + key) heldModels.set(lane.id,lane);
+      if (key != null && target.param !== 'model:' + key) continue;
+      if (undo) heldModels.delete(lane.id);
+      else heldModels.set(lane.id,lane);
     }
   }
   for (const [id,lane] of heldModels) if (!lanes.includes(lane)) heldModels.delete(id);

@@ -44,6 +44,135 @@
   },
   "BOHLEN-PIERCE": {
    "about": "Divides an octave and a fifth into 13 steps, one step a key. It has no octaves."
+  },
+  "MEANTONE MINOR": {
+   "about": "The first step rises 117.11 cents. The pattern repeats at 1200.00 cents."
+  },
+  "SEVENTEEN FROM FIFTHS": {
+   "about": "The first step rises 90.22 cents. The pattern repeats at 1200.00 cents."
+  },
+  "SHÍ'ÈR LǛ": {
+   "about": "The first step rises 113.69 cents. The pattern repeats at 1200.00 cents."
+  },
+  "53 EQUAL": {
+   "about": "The first step rises 22.64 cents. The pattern repeats at 1200.00 cents."
+  },
+  "JUST MAJOR": {
+   "about": "The first step rises 100.00 cents. The pattern repeats at 1200.00 cents."
+  },
+  "KIRNBERGER II": {
+   "about": "The first step rises 90.22 cents. The pattern repeats at 1200.00 cents."
+  },
+  "KIRNBERGER III": {
+   "about": "The first step rises 90.22 cents. The pattern repeats at 1200.00 cents."
+  },
+  "PYTHAGOREAN, EUROPE": {
+   "about": "The first step rises 113.69 cents. The pattern repeats at 1200.00 cents."
+  },
+  "SIXTH-COMMA MEANTONE": {
+   "about": "The first step rises 88.59 cents. The pattern repeats at 1200.00 cents."
+  },
+  "TWELVE, STRETCHED": {
+   "about": "The first step rises 100.17 cents. The pattern repeats at 1202.00 cents."
+  },
+  "VALLOTTI": {
+   "about": "The first step rises 94.14 cents. The pattern repeats at 1200.00 cents."
+  },
+  "WERCKMEISTER III": {
+   "about": "The first step rises 90.22 cents. The pattern repeats at 1200.00 cents."
+  },
+  "YOUNG I": {
+   "about": "The first step rises 93.90 cents. The pattern repeats at 1200.00 cents."
+  },
+  "YOUNG II": {
+   "about": "The first step rises 90.22 cents. The pattern repeats at 1200.00 cents."
+  },
+  "HARMONICS 8 TO 16": {
+   "about": "The first step rises 100.00 cents. The pattern repeats at 1200.00 cents."
+  },
+  "ARCHYTAS, ENHARMONIC": {
+   "about": "The first step rises 62.96 cents. The pattern repeats at 1200.00 cents."
+  },
+  "PELOG IN NINTHS": {
+   "about": "The first step rises 133.33 cents. The pattern repeats at 1200.00 cents."
+  },
+  "PELOG, JAVA": {
+   "about": "The first step rises 120.00 cents. The pattern repeats at 1200.00 cents."
+  },
+  "SLENDRO, UNEVEN": {
+   "about": "The first step rises 100.00 cents. The pattern repeats at 1200.00 cents."
+  },
+  "SLENDRO, JAVA": {
+   "about": "The first step rises 100.00 cents. The pattern repeats at 1200.00 cents."
+  },
+  "TIMBILA": {
+   "about": "The first step rises 100.00 cents. The pattern repeats at 1200.00 cents."
+  },
+  "BOHLEN-PIERCE, JUST": {
+   "about": "The first step rises 133.24 cents. The pattern repeats at 1901.95 cents."
+  },
+  "CARLOS ALPHA": {
+   "about": "The first step rises 78.00 cents. The pattern repeats at 702.00 cents."
+  },
+  "CARLOS BETA": {
+   "about": "The first step rises 63.80 cents. The pattern repeats at 701.80 cents."
+  },
+  "CARLOS GAMMA": {
+   "about": "The first step rises 35.10 cents. The pattern repeats at 702.00 cents."
+  },
+  "CARLOS HARMONIC": {
+   "about": "The first step rises 104.95 cents. The pattern repeats at 1200.00 cents."
+  },
+  "GOLDEN, 833 CENTS": {
+   "about": "The first step rises 99.27 cents. The pattern repeats at 833.09 cents."
+  },
+  "PARTCH, FORTY-THREE": {
+   "about": "The first step rises 21.51 cents. The pattern repeats at 1200.00 cents."
+  },
+  "TWELVE WITH SEVENS": {
+   "about": "The first step rises 84.47 cents. The pattern repeats at 1200.00 cents."
+  },
+  "WELL-TUNED PIANO": {
+   "about": "The first step rises 176.65 cents. The pattern repeats at 1200.00 cents."
+  },
+  "TWENTY-TWO SHRUTI": {
+   "about": "The first step rises 90.22 cents. The pattern repeats at 1200.00 cents."
+  },
+  "TURKISH, TWENTY-FOUR": {
+   "about": "The first step rises 90.22 cents. The pattern repeats at 1200.00 cents."
+  },
+  "HUZAM": {
+   "about": "The first step rises 100.00 cents. The pattern repeats at 1200.00 cents."
+  },
+  "SUZNAK": {
+   "about": "The first step rises 100.00 cents. The pattern repeats at 1200.00 cents."
+  },
+  "SELISIR": {
+   "about": "The first step rises 120.00 cents. The pattern repeats at 1200.00 cents."
+  },
+  "BAYAT-E ESFAHAN": {
+   "about": "The first step rises 100.00 cents. The pattern repeats at 1200.00 cents."
+  },
+  "SEGAH": {
+   "about": "The first step rises 100.00 cents. The pattern repeats at 1200.00 cents."
+  },
+  "PELOG, PATHET BARANG": {
+   "about": "The first step rises 100.00 cents. The pattern repeats at 1200.00 cents."
+  },
+  "HARMONICS 8 TO 14": {
+   "about": "The first step rises 100.00 cents. The pattern repeats at 1200.00 cents."
+  },
+  "HÜSEYNI": {
+   "about": "The first step rises 100.00 cents. The pattern repeats at 1200.00 cents."
+  },
+  "KÜRDÎ": {
+   "about": "The first step rises 91.00 cents. The pattern repeats at 1200.00 cents."
+  },
+  "NIKRIZ": {
+   "about": "The first step rises 100.00 cents. The pattern repeats at 1200.00 cents."
+  },
+  "RAST, TURKEY": {
+   "about": "The first step rises 100.00 cents. The pattern repeats at 1200.00 cents."
   }
  },
  "about": "Lists the tunings a song or a track can use: how high each key sounds.",

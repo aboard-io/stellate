@@ -36,3 +36,13 @@ for `ui/stoats-stage.js`, and [Rapier](../lib/rapier/README.md) `0.21.0`, Apache
 5. For `abc2svg-1.js` and `abc2svg.ttf`, pull matching releases from
    `https://chiselapp.com/user/moinejf/repository/abc2svg` and verify
    `node tests/abc-notation.test.mjs`.
+
+## Rich text and document editing
+
+The map uses TinyLittleOffice 2.0.0 by Paul Ford. The [document bundler](../../tools/atlas/make_tlo_doc.mjs) writes `tlo/doc.js`. The [text bundler](../../tools/atlas/make_tlo_text.mjs) supplies `tlo/text.js` and `tlo/text.css`. Keep all three notices with the bundle.
+
+| Code or artwork | Notice |
+| --- | --- |
+| TinyLittleOffice | [MIT](tlo/LICENSE) |
+| Lit | [BSD-3-Clause](tlo/LICENSE-LIT) |
+| Lucide icons and the icons derived from Feather | [ISC and MIT respectively](tlo/LICENSE-LUCIDE) |

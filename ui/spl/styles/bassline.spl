@@ -47,7 +47,7 @@ let styles = {
     tones: {root: 3, third: 2, fifth: 3, octave: 3, sixth: 1}, repeats: 45, steps: 35, change: 25,
   },
   "pop bass": {
-    about: "With the kick, a fifth and an octave for colour",
+    about: "With the kick, a fifth and an octave for color",
     notes: [3, 6], rhythms: [[0, 3, 6, 8, 14], [0, 3, 8, 11], [0, 6, 8, 10, 14], [0, 3, 8, 10, 14]], kick: 60,
     repeats: 45,
   },

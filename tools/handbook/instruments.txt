@@ -1,0 +1,74 @@
+# Instrument coverage
+
+<!-- summary -->
+Jazz and clean guitar (26 and 27) use the same electric guitar with separate GM level trims.
+
+All 128 programs and 47 kit notes are playable.
+Program numbers start at zero. Add one for keyboards numbered from 1.
+Drum note numbers stay unchanged.
+
+## Instruments you can edit
+
+Open the named model patch, adjust its controls and save a copy. To work from code, start with [the InstrumentKit example](../kits/instrument-kit/SKILL.md). Each ID below names a file in `ui/spl/instruments/`. For example, [concert-grand.spl](../ui/spl/instruments/concert-grand.spl) declares the hammer, strings and soundboard controls for Grand piano.
+
+The body column names the panel model and the [GM Room object](../ui/table/gm-room.json). Where they differ, the panel comes first. Automatic placement also checks the sounding layers of the selected patch.
+
+<!-- panels -->
+The [instrument list](../kits/instrument-kit/instruments.json) names each declaration.
+[Voice bindings](../tools/model-lab-voices.json) connect the controls to sound parameters.
+The [artwork tool](../tools/model-lab-art.mjs) projects Table geometry and [wind instrument studies](../tools/model-lab-parts.mjs) into panel artwork. It leaves out the mechanical players and their rails.
+Program 47 puts the copper bowl, stand and pedal on the Room's kettle slot. Chipmunk keeps its singing kettle when used separately.
+The kit combines five Room meshes with a note selector.
+
+## General MIDI tracker
+
+The [program table](../ui/os/doc/gm-table.js) selects 96 model-bank entries and
+32 synthesizer patches. No program selects a neural preset.
+A program counts here when its [factory patch](../ui/presets/patches.json)
+has a matching instrument family and ID.
+
+<!-- programs -->
+The [kit panel](../ui/spl/instruments/gm-kit.spl) keeps all 47
+[drum zones](../ui/spl/instruments/gm-drums.spl) on notes 35–81.
+The four pairs set level and pitch for drums, metal, hand percussion and small percussion.
+Each hit takes the current settings when it starts. Melodic Tom remains a separate pitched sound.
+
+## What remains
+
+| Destination | Programs outside this panel set |
+|---|---|
+| Deferred strings | 41, 43–46, 48, 49, 110 |
+| Deferred voices | 52, 53 |
+| Analog | 38, 50, 51, 62, 63, 80–82, 84, 86, 87, 89, 90, 94, 95, 97, 102, 118 |
+| FM | 5, 39, 83, 88, 92, 93, 96, 98–100, 103 |
+| Rack | 54 (deferred synth choir), 85, 91, 101 |
+| Rack effects and hits | 55, 119–127 |
+
+These are proposed destinations. The six-operator piano (5) is in the model bank.
+The synth drum (118) uses oscillators. Programs 40 and 42 already had panels.
+
+The recording fitter accepts only a subset of the panels.
+Bandoneon, brass section and bagpipe retain their second voice.
+Rock organ and the two amplified guitars keep their signal graphs.
+The recording fitter requires a supported single sound source.
+
+- **Neural-DDSP and hybrids.** [Universal GM](../ui/spl/instruments/universal-gm.spl), [Neural reed synth](../ui/spl/instruments/hybrids/neural-reed-synth.spl) and [Glass choir pluck](../ui/spl/instruments/hybrids/glass-choir-pluck.spl) remain separate instruments. Their ports are pending outside the 128 selected GM presets.
+- **Granular synthesis remains available.** Grain piano, Grain choir and Bell dust use the `SPECTRA` grain mode. Preserve the source material and grain controls when these sounds move. Beat Lab and Delay Lab also have granular effects. An insert preset is separate from a generator port.
+
+## Verify a change
+
+Run these checks from the repository root after changing a declaration, a binding or a factory preset.
+
+```sh
+node tools/handbook/assets.mjs --check
+node tools/instrument-lab.mjs --check
+node tools/model-lab-catalog.mjs --check
+node tools/compile-model-voices.mjs --check
+node tools/model-lab-art.mjs --check
+node tests/instrument-kit.test.mjs
+S88_ENGINE_DIR=build/next node tests/model-panel.test.mjs 1
+S88_ENGINE_DIR=build/next node tests/model-panel-automation.test.mjs upright-piano
+S88_ENGINE_DIR=build/next node tests/model-kit-zones.test.mjs
+```
+
+For a GM change, compare the program table with the generated factory presets and the SPL mirror at `ui/spl/libraries/gm-table.spl`. Play the original and the port across the key range at soft and hard velocities, then save and reopen the edited sound. Keep listening status separate from port status. Check `needsHearing` in the program table before scheduling listening tests. See the [GM audit](GM-MODELS.md) for earlier measurements.

@@ -228,7 +228,7 @@ rack-lab-tuning = Tuning
 rack-85-keys = Keys play
 rack-85-plays = With the song
 rack-85-song = The whole piece
-rack-85-patterns = A pattern for each of the track's
+rack-85-patterns = Match track patterns
 # Button in an instrument's own menu: a list of its settings, with those that its drawing has no place for.
 rack-more = All settings
 # The Drone Lab's settings, in a list. Names of its groups and of what is in them. An LFO is a slow wave that moves a control.
@@ -459,3 +459,6 @@ panel-shutter = The band at { $hz } Hz
 panel-vowel = All ten bands as for { $vowel }
 panel-mic-none = Nothing in MIC: the bands stay where you set them
 panel-mic = MIC moves the bands
+
+rack-case-filters = Filters
+rack-case-find = Find a module

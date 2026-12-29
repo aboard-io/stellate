@@ -241,7 +241,8 @@
     "dst": "The destination, by its name, such as `\"CUTOFF\"`, `\"PITCH\"` or `\"PAN\"`.",
     "amt": "The amount. Less than 0 turns the movement upside down.",
     "one": "`true` makes this the only route to the destination: the others to it are taken away. With an amount of 0, the route goes.",
-    "lfo": "Settings for the LFO the route comes from, by name, such as `rate` or `shape`. It is used when the source is an LFO."
+    "lfo": "Settings for the LFO the route comes from, by name, such as `rate` or `shape`. It is used when the source is an LFO.",
+    "clear": "Remove the connection."
    },
    "ranges": {
     "amt": "-100 to 100"
@@ -688,6 +689,62 @@
     "op.point",
     "mod.wire"
    ]
+  },
+  "lfo.posZ": {
+   "about": "Where the LFO stands along its set's third side, for a set that has one",
+   "args": {
+    "value": "Position along the third axis."
+   },
+   "why": "Choose a wavetable set with a third axis first."
+  },
+  "lfo.wait": {
+   "about": "How long after the note the LFO begins",
+   "example": "lfo.wait lfo=0 value=20",
+   "args": {
+    "value": "Delay before modulation starts."
+   }
+  },
+  "lfo.phase": {
+   "about": "Where in its turn the LFO starts, in degrees",
+   "example": "lfo.phase lfo=0 value=90",
+   "args": {
+    "value": "Starting angle in degrees."
+   }
+  },
+  "lfo.skew": {
+   "about": "The middle of the turn, earlier or later. A square's width",
+   "example": "lfo.skew lfo=0 value=40",
+   "args": {
+    "value": "Position of the midpoint."
+   }
+  },
+  "lfo.runs": {
+   "about": "Whether the LFO starts with each note, turns once, runs free, or is one for all the notes",
+   "example": "lfo.runs lfo=0 how=\"once\"",
+   "args": {
+    "how": "Choose note, once, free or shared."
+   }
+  },
+  "lfo.point": {
+   "about": "Move a point of the shape, or bend the line that leads to it: at is its place in the turn, 0 to 1000",
+   "example": "lfo.point lfo=0 step=0 level=60",
+   "args": {
+    "at": "Position in the cycle, from 0 to 1000.",
+    "level": "Height of the point.",
+    "bend": "Curvature of the preceding segment."
+   }
+  },
+  "lfo.pointAdd": {
+   "about": "Put a point on the shape, at a place in the turn, 0 to 1000",
+   "example": "lfo.pointAdd lfo=0 at=340",
+   "args": {
+    "at": "Position in the cycle, from 0 to 1000.",
+    "level": "Height of the point."
+   }
+  },
+  "lfo.pointRemove": {
+   "about": "Take a point off the shape",
+   "example": "lfo.pointAdd lfo=0 at=340\nlfo.pointRemove lfo=0 step=1"
   }
  }
 }

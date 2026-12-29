@@ -215,7 +215,7 @@ push(presets, kit({
 
 push(presets, kit({
   name: "Jazz kit, model", cat: "Drums", group: "Acoustic kit",
-  about: "A small modelled kit with sticks and a brush, the ride ringing.",
+  about: "A small modeled kit with sticks and a brush, the ride ringing.",
   level: 0,
   pads: ["JAZZ KICK", "JAZZ SNARE", "BRUSH SNARE", "JAZZ HAT", "OPEN HAT", "JAZZ TOM", "SIDE STICK", "JAZZ RIDE"],
   kit: [
@@ -496,7 +496,7 @@ push(presets, kit({
 
 push(presets, kit({
   name: "Room kit, model", cat: "Drums", group: "Acoustic kit",
-  about: "A modelled kit in a room, with a floor tom and a crash.",
+  about: "A modeled kit in a room, with a floor tom and a crash.",
   level: 0,
   pads: ["ROOM KICK", "ROOM SNARE", "SIDE STICK", "CLOSED HAT", "OPEN HAT", "JAZZ TOM", "FLOOR TOM", "CRASH"],
   kit: [

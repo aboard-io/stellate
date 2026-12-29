@@ -16,11 +16,11 @@ To write each part by hand, use [the note editor](notes.md) and [chords](chords.
 
 ## Choosing a genre in the Library
 
-The Library has 516 genres in 17 groups, from **House and techno** to **Screen**.
+The Library has 540 genres in 17 groups, from **House and techno** to **Screen**.
 
 To write a song in a genre:
 
-1. Show the browser with the button at the left of the bar, or press B.
+1. Press B to show the browser. On a phone, tap **Browser**.
 2. Click **Genres**, or type a word such as `ragtime` in the field.
    The genres that fit appear, each with its group.
 3. Rest the pointer on a genre.
@@ -39,7 +39,7 @@ The year and the place of a genre say where it stands on [the map](library.md) o
 
 To compose a song:
 
-1. Open the [Compose room](#room:compose/in), or choose **Write a new song…** in the menu of the song.
+1. Open the [Compose room](#room:compose/in), or choose **Compose…** in the menu of the song.
 2. Choose a genre in the list at the left.
    The card says how fast it is, what its beat and its chords are and who plays.
 3. Press **Hear** under **A new song**.
@@ -196,6 +196,7 @@ Table: The dials for time, loudness and sound
 | --- | --- |
 | `lilt` | Leans in each beat, as the second beat of a waltz comes early. |
 | `pocket` | Plays the snare, the chords and the tune ahead of the beat, or behind it. |
+| `floats` | Lets the tune lag behind, then meet the other players on strong beats. |
 | `rubato` | Presses on in a phrase, then gives the time back. |
 | `pauses` | Waits on the last beat of some phrases. |
 | `hurries`, `slows` | Ends faster than it starts, and draws out the last bars. |
@@ -241,7 +242,7 @@ Table: Fields for the whole genre
 | `key` | `"A"`, or a list | The home note. |
 | `scale`, `tune_scale` | A name, such as `"dorian"` | The scale of the chords, and that of the lines. |
 | `tuning` | A name | A [tuning](tunings.md). |
-| `practice` | `"drone"`, `"response"`, `"interlock"`, `"flexible"` | How the players share the time. |
+| `practice` | `"drone"`, `"response"`, `"interlock"`, `"flexible"`, `"heterophony"` | How the players share the time. |
 | `dials` | `{trills: 40}` | [The dials](#the-dials), each 0 to 100. |
 
 Table: Fields for the chords and the form

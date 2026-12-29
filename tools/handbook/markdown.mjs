@@ -48,7 +48,7 @@ export function expand(page, pages, trail = []) {
     if (!start) throw new Error(page.source + ': missing heading ' + reference);
     const end = slug && sections.find(h => h.line > start.line && h.level <= start.level);
     const excerpt = text.split('\n').slice(start.line + 1, end ? end.line : undefined).join('\n').trim();
-    lines.splice(token.map[0], token.map[1] - token.map[0], excerpt, '', '[Read ' + target.title + '](#/' + id + (slug ? '/' + slug : '') + ')');
+    lines.splice(token.map[0], token.map[1] - token.map[0], excerpt, '', '[' + target.title + '](#/' + id + (slug ? '/' + slug : '') + ')');
   }
   return lines.join('\n');
 }
@@ -61,8 +61,6 @@ function route(href, page, files, sourceLink) {
   if (/^(?:[a-z]+:|\/\/)/i.test(href)) return href;
   const [file, fragment] = href.split('#');
   const source = path.posix.normalize(file?.startsWith('/') ? file.slice(1) : path.posix.join(path.posix.dirname(page.source), file));
-  // The vendored Atlas overview refers to a chapter absent in this release.
-  if (source === 'docs/ZUI-DENSITY.md' && !files.has(source)) return repository + 'ui/lib/atlas/density.js';
   const id = file ? files.get(source) : page.id;
   if (id?.startsWith('manual-') && fragment) return manualLink(id, fragment);
   if (id) return '#/' + id + (fragment ? '/' + fragment : '');
@@ -89,6 +87,6 @@ export function render(page, files, imageUrl = url => url, sourceLink = file => 
     }
   }
   const html = parser.renderer.render(tokens, parser.options, {})
-    .replace(/<p>&lt;!-- [^<>]* --&gt;<\/p>\n/g, '');
+    .replace(/<p>(?:&lt;!-- [^<>]* --&gt;\n?)+<\/p>\n/g, '');
   return { html, sections, links };
 }

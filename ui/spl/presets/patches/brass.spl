@@ -70,7 +70,7 @@ push(presets, entry({
   group: "Trumpet",
   home: 64,
   tags: ["legato","breath","mute"],
-  about: "A harmon mute with its stem out: thin, buzzing and close.",
+  about: "A stemless mute gives the trumpet a thin buzz.",
   flat: {"vel":"the model takes velocity itself: the breath at the attack and the tongue's accent","env":"the model brightens itself as the breath grows and the wave steepens"},
   patch: model_voice("muted-trumpet"),
 }))

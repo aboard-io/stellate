@@ -466,7 +466,7 @@ push(presets, entry({
   cat: "Woodwind",
   group: "Saxophone",
   tags: ["legato","breath"],
-  about: "A modelled tenor: blow harder for a brighter, louder note.",
+  about: "Blow harder for a brighter, louder tenor sax.",
   flat: {"vel":"the model takes velocity itself: the attack's breath and the tongue's accent","env":"the model brightens itself as the breath grows and the reed beats"},
   patch: model_voice("tenor-sax"),
 }))

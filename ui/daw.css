@@ -335,3 +335,39 @@ body.pl { background: var(--pl-ground) }
 .g-two { display: flex; flex-direction: column; gap: 6px; height: 100% } .g-two > .g-add { flex: 1; min-height: 48px }
 .pl .nekey.lit { background: var(--c); color: #fff }
 .pl .nekey.rest { box-shadow: inset 4px 0 0 #3566bf }
+
+/* Loops in the sound editor */
+.py-loops { display: grid; grid-template-columns: minmax(0, 1fr) 192px; gap: 14px; overflow: auto }
+.py-rings { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; align-items: center }
+.pl .py-ring { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; border-radius: 14px; padding: 10px 2px; font-size: 13px; font-weight: 700 } .pl .py-ring[aria-pressed=true] { background: #eceeee } .py-ring svg { width: 100%; max-width: 112px } .py-ring small { font-size: 12px; font-weight: 500; color: var(--pl-soft); max-width: 100%; white-space: normal; overflow-wrap: anywhere }
+.py-side { display: flex; flex-direction: column; gap: 6px; margin-block: auto; font-size: 13px }
+.py-side .two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px }
+.pl .py-side .pl-seg { width: 100%; flex-wrap: wrap }
+.pl .py-side .pl-seg button { flex: 1 0 44px }
+.pl .py-side :is(.pl-b, .pl-seg button) { min-height: 32px; padding: 2px 4px; font-size: 13px; white-space: normal; overflow-wrap: anywhere }
+.pl .py-side .pl-b { width: 100% }
+.phone .py-loops { grid-template-columns: minmax(0, 1fr); gap: 8px; overflow: visible; flex: none }
+.phone .py-rings, .phone .py-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px }
+.pl .phone .py-ring { padding: 4px 2px }
+.phone .py-ring svg { max-width: 66px }
+.phone .py-side > :is(b, .two, .pl-seg, [data-k=looplab]) { grid-column: 1 / -1 }
+@media (pointer: coarse) {
+  .pl .grid-lay [data-card=loops] button { min-height: 44px; min-width: 44px }
+}
+
+/* The MIDI route is outside the absolutely positioned face. */
+.ml-strip { position: absolute; inset: 0; display: flex; overflow: auto; scroll-snap-type: x proximity }
+.ml-strip > div { flex: 0 0 100%; min-width: 0; min-height: 0; display: flex; scroll-snap-align: start }
+.ml-strip > div:first-child { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr) }
+.ml-strip .dvmidi { grid-column: 1 / -1; display: flex; align-items: center; padding-inline: 12px }
+.ml-face { position: relative; grid-area: 2 / 1 }
+.pl .ml-next { grid-area: 2 / 2; align-self: center; min-height: 44px }
+@media (max-width: 820px) {
+  .ml-strip { display: block; scroll-snap-type: none }
+  .ml-strip > div:first-child { display: block }
+  .pl .ml-next { display: none }
+  .ml-strip .ff.inside { position: relative; container-type: inline-size; overflow: visible }
+  .ml-strip .model-lab .ml-frame { height: auto; grid-template-rows: auto auto }
+  .ml-strip .ff-body, .ml-strip .grid-lay, .ml-strip .card.g-mod { overflow: visible; scroll-snap-type: none }
+  .ml-strip .grid-lay { flex: 1 1 auto; min-width: 0 }
+}

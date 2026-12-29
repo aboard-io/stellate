@@ -1,0 +1,114 @@
+{
+ "about": "Edit the written music. Track and bar indices start at zero.",
+ "guide": [
+  "score"
+ ],
+ "commands": {
+  "notation.select": {
+   "about": "Select a note, bar range, or phrase in the score",
+   "example": "notation.select tracks=[1] fromBar=0 toBar=1"
+  },
+  "notation.note.put": {
+   "about": "Insert a note, chord, or rest at a bar and step in the score",
+   "example": "notation.note.put track=1 bar=0 step=0 pitch=60 length=4"
+  },
+  "notation.note.edit": {
+   "about": "Edit pitch, rhythm, voice, spelling, tuplet, tie, slur, articulation, ornament, fingering, dynamic, lyric, or rest toggle",
+   "example": "notation.note.put track=1 bar=0 step=0 pitch=60 length=4\nnotation.note.edit track=1 note=0 pitch=62"
+  },
+  "notation.erase": {
+   "about": "Erase selected notes, rests, or markings in the score",
+   "example": "notation.note.put track=1 bar=0 step=0 pitch=60 length=4\nnotation.erase track=1 notes=[0]"
+  },
+  "notation.bar.insert": {
+   "about": "Insert empty measures at the given bar position",
+   "example": "notation.bar.insert at=0 count=2"
+  },
+  "notation.bar.remove": {
+   "about": "Remove measures starting at the given bar position",
+   "example": "notation.bar.insert at=0 count=2\nnotation.bar.remove at=0 count=1"
+  },
+  "notation.attr.set": {
+   "about": "Set clef, key signature, time signature, tempo, transposition, playsInto, rehearsal, or instrument patch",
+   "example": "notation.attr.set bar=0 bpm=90"
+  },
+  "notation.repeat.set": {
+   "about": "Create, update, or clear repeat barlines across written bars",
+   "example": "notation.repeat.set fromBar=0 toBar=2 times=3"
+  },
+  "notation.ending.set": {
+   "about": "Assign or clear 1st/2nd+ volta endings on a repeat block",
+   "example": "notation.repeat.set fromBar=0 toBar=2 times=3\nnotation.ending.set repeatIndex=0 fromBar=1 toBar=2 passes=[1]"
+  },
+  "notation.jump.set": {
+   "about": "Set or clear Segno, Coda, Da Capo, Dal Segno, To Coda, or Fine markers",
+   "example": "notation.jump.set kind=\"segno\" bar=0"
+  },
+  "notation.vary": {
+   "about": "Repeat and vary the selected phrase into subsequent bars, in place, or as a 2nd ending",
+   "example": "notation.note.put track=1 bar=0 step=0 pitch=60 length=4\nnotation.vary kind=\"transpose\" track=1 fromBar=0 toBar=1 semitones=5"
+  }
+ },
+ "args": {
+  "tracks": "Track indices",
+  "fromBar": "First written bar",
+  "toBar": "End of the bar range",
+  "fromStep": "Start within the phrase",
+  "toStep": "End within the phrase",
+  "clear": "Remove this marking or selection",
+  "bar": "Written bar index",
+  "step": "Start in sixteenths",
+  "vc": "Staff voice from 1 to 4",
+  "sp": "Written accidental",
+  "tup": "Tuplet ratio",
+  "fi": "Finger from 1 to 5",
+  "rest": "Write a rest",
+  "up": "Pitch shift",
+  "later": "Time shift",
+  "o": "Timing offset",
+  "tie": "Tie marking",
+  "slur": "Slur marking",
+  "art": "Articulation",
+  "orn": "Ornament",
+  "dy": "Dynamic marking",
+  "wedge": "Crescendo or diminuendo",
+  "width": "Width of the marking",
+  "marks": "Erase markings",
+  "rests": "Erase rests",
+  "at": "Bar index",
+  "count": "Number of bars",
+  "clef": "Staff clef",
+  "fifths": "Sharps as positive numbers, flats as negative",
+  "minor": "Use minor key",
+  "num": "Beats per measure",
+  "den": "Beat unit denominator",
+  "symbol": "Meter symbol",
+  "transpose": "Written transposition",
+  "playsInto": "Shared instrument track",
+  "patch": "Instrument settings",
+  "rehearsal": "Rehearsal label",
+  "times": "Number of passes",
+  "repeatIndex": "Repeat number from zero",
+  "passes": "Passes that play this ending",
+  "kind": "Direction or variation name",
+  "targetBar": "Destination bar",
+  "afterRepeat": "Repeat to finish before jumping",
+  "mode": "Placement of the variation",
+  "semitones": "Pitch shift in semitones",
+  "steps": "Scale steps",
+  "by": "Amount of change",
+  "tile": "Repeat to fill the range",
+  "contour": "Shape of the phrase",
+  "articulation": "How to attack the notes",
+  "subKind": "Variation subtype",
+  "bothHands": "Include both hands",
+  "notes": "Notes or selected indices",
+  "track": "Track index",
+  "length": "Duration in sixteenths",
+  "pitch": "MIDI pitch",
+  "velocity": "Attack strength",
+  "note": "Note index",
+  "staff": "Staff of the part: 1 above, 2 below",
+  "invertMode": "diatonic stays in the scale, chromatic counts semitones"
+ }
+}

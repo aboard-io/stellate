@@ -73,5 +73,5 @@ push(presets, entry({name: "Subterranean drone", ref: "sub", cat: "Texture", gro
   about: "Almost all below the bass."}))
 push(presets, entry({name: "Wandering ratios drone", ref: "wander", cat: "Texture", group: "Drone", home: 39,
   about: "Four voices looking for a chord. They find one, and leave."}))
-push(presets, entry({name: "Coloured dust drone", ref: "dust", cat: "Texture", group: "Drone", home: 43,
+push(presets, entry({name: "Colored dust drone", ref: "dust", cat: "Texture", group: "Drone", home: 43,
   about: "The noise is the instrument: it goes from brown to violet and back."}))

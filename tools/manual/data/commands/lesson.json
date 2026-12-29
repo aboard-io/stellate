@@ -704,6 +704,22 @@
     "lesson.melody.bed",
     "prog.parallel"
    ]
+  },
+  "lesson.stay": {
+   "about": "Stay on this step, and hear it as long as you like. NEXT goes on",
+   "why": "Press this while a lesson is about to advance."
+  },
+  "lesson.nextLesson": {
+   "about": "The next lesson of this part of Learn",
+   "why": "Open a lesson from a part of Learn with several lessons. The lesson list supplies the order."
+  },
+  "lesson.prevLesson": {
+   "about": "The lesson before this one",
+   "why": "Open a lesson from a part of Learn with several lessons. The lesson list supplies the order."
+  },
+  "lesson.reset": {
+   "about": "The whole lesson again from its first step, with everything as it began",
+   "example": "studio.open name=\"acid-line\"\nlesson.reset"
   }
  }
 }

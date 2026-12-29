@@ -27,9 +27,9 @@ let instrument_spec = {
 
     # Bore and mute
     {key: "valve", min: 0, max: 127, def: 0, icon: "touch", hue: "tone",
-     label: "fitted-lab-valve", low: "fitted-lab-valve-low", high: "fitted-lab-valve-high"},
+     label: "fitted-lab-panel-bore", low: "fitted-lab-valve-low", high: "fitted-lab-panel-partly"},
     {key: "mute", min: 0, max: 100, def: 0, icon: "damp", hue: "tone",
-     label: "fitted-lab-mute", low: "fitted-lab-mute-low", high: "fitted-lab-mute-high"},
+     label: "fitted-lab-mute", low: "fitted-lab-mute-low", high: "fitted-lab-panel-muted-end"},
 
     # Tone and section
     {key: "brass", min: 0, max: 100, def: 44, icon: "bright", hue: "grit",
