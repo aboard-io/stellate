@@ -260,8 +260,8 @@ function build(M) {
   // (chalk.js). The engine is sent neither
   S.lock = obj({ to: str(80, 'key'), pull: num(0, 100, 100), grid: num(0.25, 16, 1), time: num(0, 100, 0), name: str(60, ''), steps: arr(num(0, 12800, 0), 0, 128), period: num(1, 12800, 1200), names: arr(str(16, ''), 0, 128),
     up: arr(int(-64, 128, 1), 0, 64), down: arr(int(-64, 128, 1), 0, 64) });
-  const chalkStroke = obj({ id: int(1, 1e9, 1), lock: nul(S.lock), k: int(0, 3, 0), m: arr(int(0, 1 << 20, 0), 3, 1200), q: num(0, 100, 0), sid: int(0, 1e9, 0), len: num(0, 256, 0), fine: num(-.5, .5, 0) }, { req: ['k', 'm'] });
-  S.chalk = obj({ lock: nul(S.lock), how: oneOf(['slide', 'keys'], 'slide'), hide: bit(0), strokes: arr(chalkStroke, 0, 1200), put: arr(int(0, 65536, 0), 0, 512), lines: arr(obj({ id: int(1, 1e9, 1), orig: chalkStroke }, { req: ['id', 'orig'] }), 0, 256) });
+  const chalkStroke = obj({ id: int(1, 1e9, 1), lock: nul(S.lock), k: int(0, 3, 0), fragment: bit(0), m: arr(int(0, 2 ** 32, 0), 3, 1200), q: num(0, 100, 0), sid: int(0, 1e9, 0), len: num(0, 256, 0), fine: num(-.5, .5, 0) }, { req: ['k', 'm'] });
+  S.chalk = obj({ lock: nul(S.lock), how: oneOf(['slide', 'keys'], 'slide'), hide: bit(0), strokes: arr(chalkStroke, 0, 1200), put: arr(int(0, 2 ** 23, 0), 0, 512), lines: arr(obj({ id: int(1, 1e9, 1), orig: chalkStroke }, { req: ['id', 'orig'] }), 0, 256) });
   S.pattern.fields.chalk = S.chalk;
   S.track = obj({
     lock: nul(S.lock), chalk: nul(S.chalk),
