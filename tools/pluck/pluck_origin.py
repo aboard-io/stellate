@@ -19,6 +19,8 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 sys.path.insert(0, str(ROOT/'tools/model_lab'))
 import recording_evidence as evidence
+from writer_evidence import pinned
+from pluck_sound import Sound, fitted_table
 
 TRUNK = 'd5802843925fa829947cb05064be74fcf71f6c17'
 MANIFEST = '64eddfc2df635b16ea8ed23842b07ec9993d9dc538f2c4668dcc3a5b68ca87ad'
@@ -30,22 +32,22 @@ SPLIT = HERE/'pluck_split.csv'
 SPLIT_SHA = '8db379dbecf0f25c00e6d060e2e0cb76f6f9779e7d409cabc6e3898b24feec2b'
 
 
+# Writers predate the double-course option. Check playback against the
+# merged snapshot, while retaining TRUNK for the historical attribution.
+MERGED = '9248ba3a51ad9a5b7edd2d1397b5e3b8d4c43dbe'
+
+
 def check_trunk():
-    paths = ['src/stellate88/'+f for f in ('Guitar.cpp','GuitarTables.h','Guitar.h',
-             'GestureFit.h','KindVoice.cpp','Touch.h','Performer.h','StringContact.h',
-             'SlideHand.h','OneSided.h')]
-    if table.guitar_rows() != (ROOT/paths[1]).read_text().split('#ifdef GUITAR_FIT')[0]:
-        raise ValueError('Generated rows differ from GuitarTables.h')
-    paths.extend(f'tools/pluck/fitted/{n}.json' for n in [*table.GUITARS,'dantranh'])
-    paths.extend(['tools/pluck/derive.py','tools/model_lab/fit_gestures.py',
-                  'tools/listen/spread.py','tools/model_lab/heard.py'])
-    # The shared callers have unrelated changes since the historical fit.
-    callers = ['src/stellate88/'+f+'.cpp' for f in ('Engine','Synth','Model')]
-    callers.extend(['ui/presets/patches.json','ui/fit-job.js','tools/levels.json',
-                    'ui/samples.json','tools/model_lab/guitar_references.json'])
-    subprocess.run(['git', 'diff', '--exit-code', '--quiet', '38196519b', '--', *callers],
-                   cwd=ROOT, check=True)
-    subprocess.run(['git', 'diff', '--exit-code', '--quiet', TRUNK, '--', *paths], cwd=ROOT, check=True)
+    live = Sound(lambda path: (ROOT/path).read_text())
+    baseline = Sound(lambda path: pinned(ROOT, MERGED, path))
+    header = 'src/stellate88/GuitarTables.h'
+    fitted = fitted_table(live.read(header))
+    if fitted != fitted_table(table.guitar_rows()) or fitted != fitted_table(baseline.read(header)):
+        raise ValueError('GUITAR fitted table differs from generated or merged constants')
+    for (name,a),(key,b) in zip(live.constants(),baseline.constants(),strict=True):
+        if name != key or a != b:
+            raise ValueError(f'GUITAR constants changed in {name} since {MERGED}')
+    return live
 
 
 def profile(name):
@@ -67,7 +69,7 @@ def selected_items():
             if not refs.split_three(notes)['splittable']:
                 raise ValueError('Missing dulcimer split')
             for r in notes:
-                r['rel_file'] = str(Path(r['file']).relative_to(refs.REF))
+                r['rel_file'] = str(Path(r['file']).relative_to(refs.reference_root()))
         else:
             notes = data['datasets']['pipaset' if name == 'pipa' else name]['items']
         for r in notes:
@@ -107,7 +109,7 @@ def references():
         hashes = {(r['source'], r['path']): r['sha256'] for r in csv.DictReader(f, delimiter='\t')}
 
     def checked(source, path):
-        file = Path(refs.verify_open_path(str(Path(refs.REF)/path)))
+        file = Path(refs.verify_open_path(str(Path(refs.reference_root())/path)))
         if hashlib.sha256(file.read_bytes()).hexdigest() != hashes[source, path]:
             raise ValueError(path)
         return file
@@ -122,7 +124,7 @@ def references():
         if n in TECH:
             tech = TECH[n]
             midi = file.parents[2]/'midi'/f'midi_{tech}.mid'
-            checked(source, str(midi.relative_to(refs.REF)))
+            checked(source, str(midi.relative_to(refs.reference_root())))
             for event in refs._guitar_techs(tech, ('P1',)):
                 if Path(event['file']) != file:
                     raise ValueError(path)

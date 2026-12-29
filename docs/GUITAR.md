@@ -367,7 +367,7 @@ as nothing. `fit.floor` applies design minima to the constant and linear terms i
 
 MANDOLIN, OUD, KOTO and DULCIMER started as estimates using relatives. Only mandolin retains that design here.
 It uses calculated stiffness, a scaled steel guitar body and a six-parameter adjustment against two FluidR3 zones.
-The current reader excludes installed libraries. The following comparisons describe historical fits.
+Set `STELLATE_REF` to the local directory containing the `guitars` and `drums` collections. The current reader excludes installed libraries. The following comparisons describe historical fits.
 
 **OUD and KOTO.** On 22 December 2026 the owner said the oud had lost its depth and the koto had a little too much attack; both were then
 fitted by `fit.py` to the sampler library that comes with GarageBand, where it is installed (`model_lab/heard.py`; read where it lies, never copied). On
@@ -539,7 +539,7 @@ Held-out mean absolute differences in dB across the pitch neighborhoods were as 
 
 These recordings include microphone response, room sound and overlapping notes. Some detected peaks may be overtones. The two test tracks share performers with the fitting set. The results measure agreement with those sessions and do not establish perceptual realism or identify a particular string or finger.
 
-Place the files named by tools/model_lab/guitar_references.json in ~/Library/Caches/Stellate/Guitar. Use NumPy, SciPy and SoundFile. The baseline file holds isolated WASM measurements for the previous model and eight control perturbations. To collect a new baseline, pass sweep as the second argument to the probe with the desired starting engine, then substitute its directory for baseline.
+Set `STELLATE_GUITAR` to the folder containing the files named by `tools/model_lab/guitar_references.json`. Use NumPy, SciPy and SoundFile. The baseline file holds isolated WASM measurements for the previous model and eight control perturbations. To collect a new baseline, pass sweep as the second argument to the probe with the desired starting engine, then substitute its directory for baseline.
 
 ```sh
 mkdir -p /tmp/nylon-check

@@ -4,13 +4,13 @@ import csv
 import json
 import re
 from collections import Counter, defaultdict
-from functools import cache
 
 from pluck_origin import HERE, ROOT, check_trunk, profile, evidence, table
 
 from pluck_writers import (PHYSICS, SELF, PAPER, EAR, OPEN, TERMS, CLOSED, INSTALLED,
                            source, assignments, stroke_inputs, ledger, unresolved_gain)
-from writer_evidence import block, conversion, numbers, unique_bounds
+from pluck_sound import SITES
+from writer_evidence import conversion, numbers, unique_bounds
 
 UNITS = dict(open='MIDI', scale='m', len='m', la='1/s', lb='1/s/Hz', lc='1/s/Hz²',
              gain='dB', gainUp='dB/oct', G='1/s', H='dB', R='dB', polCents='cent',
@@ -22,12 +22,10 @@ FIELDS = ('instrument constant location units trunk origin source open_sources t
           'interior span_dB estimate low high final after status note').split()
 
 
-@cache
-def lines(file):
-    return (ROOT/'src/stellate88'/file).read_text().splitlines()
-
-
-def profile_rows(add):
+def profile_rows(add,sound):
+    discarded = sound.find('Guitar.cpp','(void)riseS')
+    air = sound.find('Guitar.cpp','boxed(fs) /')
+    frets = sound.find('Guitar.cpp','away = kind == FRETS')
     for n in table.GUITARS:
         p = profile(n)
         count = int(p['strings'][0])
@@ -35,7 +33,7 @@ def profile_rows(add):
         every = bool(p['every'][0])
         course = int(p['course'][0])
         electric = p['pickupM'][0] > 0
-        start = next(i for i,s in enumerate(lines('GuitarTables.h'),1)
+        start = next(i for i,s in enumerate(sound.lines('GuitarTables.h'),1)
                      if s.strip() == '{ "'+table.NAMES.get(n,n.upper())+'",')
         assert p['blur'][0]>0 and not (electric and any(p['octave']))
         assert not p['nBody'][0] and not p['feed'][0] and bool(modes) != electric
@@ -57,12 +55,12 @@ def profile_rows(add):
                     assert not x
                     unused, note = True, 'empty mode inside nMode'
                 if k == 'riseK':
-                    unused, note = True, 'riseS discarded, Guitar.cpp:716'
+                    unused, note = True, f'riseS discarded, Guitar.cpp:{discarded}'
                 if k == 'H' and modes:
                     unused = n not in ('nylon','cello')
-                    note = 'modal body bypasses H' if unused else 'Table air change only, Guitar.cpp:579'
+                    note = 'modal body bypasses H' if unused else f'Table air change only, Guitar.cpp:{air}'
                 if k == 'buzz' and i == 3 and p[k][1] == 1:
-                    unused, note = True, 'frets ignore reach, Guitar.cpp:328'
+                    unused, note = True, f'frets ignore reach, Guitar.cpp:{frets}'
                 if k == 'symp' and count == 1:
                     unused, note = True, 'no other string'
                 if k == 'burstDb':
@@ -74,100 +72,47 @@ def profile_rows(add):
                     unit[i] if isinstance(unit,list) else unit,note.strip(),unused)
 
 
-def factory(add):
-    bank = json.loads((ROOT/'ui/presets/patches.json').read_text())
-    voices = json.loads((ROOT/'ui/fit-job.js').read_text().split('const FIT_VOICES = ')[1]
-                        .split(';')[0].replace(',\n}', '\n}'))
-    levels = json.loads((ROOT/'tools/levels.json').read_text())['patches']
-    seen = set()
-    for entry in bank:
-        patch = entry['patch']
-        instrument = patch.get('instrument',{})
-        fit = voices.get(instrument.get('id'),{})
-        ops = [fit['voice']] if fit else patch.get('ops',[])
-        for j,op in enumerate(ops):
-            net = op.get('net',{})
-            drive = any(s['unit']=='GUITAR:ELECTRIC' for s in net.get('slots',[]))
-            if op['type'] != 'GUITAR' and not drive:
-                continue
-            n = 'electric' if drive else table.GUITARS[op['wave']]
-            seen.add(n)
-            loc = 'ui/presets/patches.json '+entry['name']
-            voice = 'ui/fit-job.js '+instrument['id'] if fit else loc
-            prefix = entry['name'].split(',')[0]+'.'
-            bound = fit.get('bindings',{}).values()
-
-            def setting(key,x,site=loc):
-                if x and isinstance(x,(int,float)):
-                    src = EAR, 'factory voicing'
-                    if key == 'patch.gain':
-                        assert levels[entry['name']] == x == entry['level']
-                        src = SELF, 'tools/levels.json level_presets.cpp render trim'
-                    elif drive:
-                        src = EAR, 'amp-loops untraced, GUITAR.md §10'
-                    add(n,prefix+key,x,site,*src)
-
-            if j == 0:
-                for key,x in instrument.get('controls',{}).items():
-                    setting(key,x)
-                for key in 'slop player handling gain level width glide accent drive grit'.split():
-                    if 'patch.'+key not in bound:
-                        setting('patch.'+key,patch.get(key))
-                if patch.get('filter'):
-                    for key in ('cut','res','keytrack','fenv'):
-                        setting('patch.'+key,patch.get(key))
-                for i,m in enumerate(patch.get('mod',[])):
-                    if m['src'] and m['dst'] != 'OFF':
-                        setting(f'mod[{i}].amt',m['amt'])
-                for i,lfo in enumerate(patch.get('lfo',[])):
-                    if lfo.get('depth'):
-                        for key in ('rate','depth','delay'):
-                            setting(f'lfo[{i}].'+key,lfo.get(key))
-            for key in 'pos posY posZ cons damp snap pan level fine sub vel'.split():
-                if key not in bound and (not drive or key in ('pan','level','fine','vel')):
-                    setting(f'op[{j}].'+key,op.get(key),voice)
-            for key,x in op.get('env',{}).items():
-                setting(f'op[{j}].env.'+key,x,voice)
-            if drive:
-                for slot in net['slots']:
-                    for key,x in dict(level=slot['level'],**slot['set']).items():
-                        setting(slot['name']+'.'+key,x,voice)
-                for i,cable in enumerate(net['cables']):
-                    setting(f'cable[{i}]',cable[2],voice)
-    assert seen == set(table.GUITARS), set(table.GUITARS)-seen
+def factory(add,sound):
+    def setting(n,key,x,site,drive):
+        src = EAR, 'factory voicing'
+        if key.endswith('.patch.gain'):
+            src = SELF, 'tools/levels.json level_presets.cpp render trim'
+        elif drive:
+            src = EAR, 'amp-loops untraced, GUITAR.md §10'
+        add(n,key,x,site,*src)
+    sound.factory(setting)
 
 
-def player(add):
+def player(add,sound):
     tracks = json.loads((ROOT/'tools/model_lab/guitar_references.json').read_text())
     artists = sorted({r['artist'] for r in tracks if r['split']=='fit'})
-    for line in range(285,306):
-        row = numbers(lines('Guitar.cpp')[line-1])
+    bypass = sound.find('Guitar.cpp','if(model!=0||P.nMode>0)')
+    for index,(line,row) in enumerate(sound.array_rows('Guitar.cpp','double nylonVoicing[')):
         assert len(row)==7
         for j,x in enumerate(row):
-            add('nylon',f'nylonVoicing[{line-285}][{j}]',x,f'Guitar.cpp:{line}',OPEN,
-                ' + '.join(artists)+' fit_nylon.py',note='bypassed for nMode>0, Guitar.cpp:427',unused=True)
+            add('nylon',f'nylonVoicing[{index}][{j}]',x,f'Guitar.cpp:{line}',OPEN,
+                ' + '.join(artists)+' fit_nylon.py',note=f'bypassed for nMode>0, Guitar.cpp:{bypass}',unused=True)
 
     config = assignments((ROOT/'tools/model_lab/fit_gestures.py').read_text())
     times = ast.literal_eval(config['TIMES'])
     family = ast.literal_eval(config['FAMILIES']).index('guitar')
-    start = 6+4*family
-    assert lines('GestureFit.h')[start-1].endswith('// guitar')
-    assert f'fittedOnset({family})' in lines('KindVoice.cpp')[351]
+    sound.find('KindVoice.cpp',f'fittedOnset({family})')
+    contact = sound.find('StringContact.h','hard = lane(c, LD_HARDNESS')
     archive, = [r for r in ledger().values() if r['path'].endswith('/guitar.zip')]
     assert archive['source']=='phil'
-    for l,key in [(4,'ms'),(start+1,'soft'),(start+2,'firm')]:
-        row = numbers(lines('GestureFit.h')[l-1])
+    for key,l,row in sound.gestures():
         assert len(row)==len(times)
         if key=='ms':
             assert list(map(int,row))==times
-        src = (EAR,'fit_gestures.py time grid') if l==4 else (
+        src = (EAR,'fit_gestures.py time grid') if key=='ms' else (
             TERMS,'phil Philharmonia guitar.zip normal notes, fit_gestures.py median 6e1fc5b62')
         for i,x in enumerate(row):
             add('all',f'gesture.{key}[{i}]',x,f'GestureFit.h:{l}',*src,
-                'ms' if l==4 else 'relative RMS', 'live contact hardness via StringContact.h:21' if i else '')
+                'ms' if key=='ms' else 'relative RMS', f'live contact hardness via StringContact.h:{contact}' if i else '')
 
     ways = 'force hard place loose weakForce weakHard weakPlace fingers pairs under'.split()
-    for k,x in zip(ways,numbers(lines('KindVoice.cpp')[103]),strict=True):
+    line,row = sound.picks()
+    for k,x in zip(ways,row,strict=True):
         origin,src = EAR,'hand setting cee4cdc0a, individual source untraced'
         if k=='weakForce':
             origin,src = EAR,'hand setting 4352e45dc, individual source untraced'
@@ -176,44 +121,13 @@ def player(add):
                 '4352e45dc' if k in ('force','hard') else 'cee4cdc0a')
         if k=='under':
             origin,src = SELF,'stroke loudness compensation 3ddf61980'
-        add('except guqin','PICKS.'+k,x,'KindVoice.cpp:104',origin,src,unused=k in ('fingers','pairs'))
-
-
-# Source occurrences, as in wind_constants. Only the model, shared hand,
-# contacts and articulation branches used by GUITAR. Skip vector/storage
-# widths, random seeds, indices, pure interpolation and the unused feed,
-# all-pass and non-modal acoustic paths.
-RANGES = {
-    'Guitar.h': [(22,25),(28,28)],
-    'Guitar.cpp': [(105,105),(111,111),(121,122),(129,130),(140,141),(144,145),
-                   (225,225),(230,230),(260,260),(264,264),(267,268),(271,271),(277,278),(320,335),(339,339),
-                   (363,368),(376,379),(390,398),(404,407),(436,444),(452,489),(500,503),(535,536),
-                   (523,523),(544,544),(551,553),(557,560),(566,579),(581,595),(606,606),
-                   (609,614),(636,645),(652,675),(684,684),(689,689),(700,700),(715,715),(732,734),
-                   (735,743),(744,744),(749,755),(758,759),(768,775),(782,791),(798,801),
-                   (858,860),(893,893),(905,906),(913,913),(918,918),(920,920),(933,934),
-                   (956,958),(1024,1025),(1034,1054),(1063,1084),(1086,1094),
-                   (1099,1103),(1119,1130),(1141,1144),(1158,1158),(1179,1179),(1204,1204),
-                   (1216,1216),(1225,1225)],
-    'StringContact.h': [block(lines,'StringContact.h','inline float lane('),
-                        block(lines,'StringContact.h','struct Contact {'),
-                        block(lines,'StringContact.h','struct Modal {')],
-    'OneSided.h': [(28,28),(38,42),(51,51)],
-    'SlideHand.h': [(34,35),(41,41),(81,82),(88,90),(104,123),(130,132),(139,140)],
-    'Touch.h': [(26,27),(33,35),block(lines,'Touch.h','void own('),
-                (82,94),block(lines,'Touch.h','Stroke stroke(')],
-    'Performer.h': [block(lines,'Performer.h','inline float onsetProfile('),(41,48),(216,216),(187,188),(203,203),(219,223)],
-    'Model.cpp': [(1306,1306),(2709,2709)],
-    'Synth.cpp': [block(lines,'Synth.cpp','void Engine::moveHand('),(1197,1197)],
-    'Engine.cpp': [(791,791),(803,803),(806,806),(822,822),(840,840)],
-    'KindVoice.cpp': [(45,45),(74,76),(133,133),(144,144),(152,153),(166,166),(323,327),(330,330),(338,339),(352,353),(431,434)]
-}
+        add('except guqin','PICKS.'+k,x,f'KindVoice.cpp:{line}',origin,src,unused=k in ('fingers','pairs'))
 
 
 def expression(code):
     # As in winds, collapse repeated syntax before removing indices.
     code = unique_bounds(code)
-    code = re.sub(r'\[[^]]*\]|0x[\da-fA-F]+u?|model == \d+|\.toss\(\d+\)', '', code)
+    code = re.sub(r'\[[^]]*\]|0x[\da-fA-F]+u?|model (?:==|>=) \d+|\.toss\(\d+\)', '', code)
     code = re.sub(r'i[< =]+7|correction\(\d\)|fittedOnset\(9\)|2147483648\.f', '', code)
     code = re.sub(r'pow\(2\.0,|2 \* PI|3 - 2 \* x|& 48|h>>24|pg, 31,', '', code)
     # A square repeats its operand. The two controls in a symmetric clamp
@@ -227,7 +141,7 @@ def expression(code):
     return code
 
 
-def math_reason(file,line,code,x):
+def math_reason(file,code,x):
     v = abs(float(x))
     # Bounds on frets and the signed noise cap share lines with conversions.
     if float(x)<0 and v in (12,20):
@@ -242,81 +156,88 @@ def math_reason(file,line,code,x):
         return 'milliseconds to seconds'
     if v<=1e-4 or '1e-3' in x or '2.3e-4' in x:
         return 'numerical floor or tolerance'
-    if (file=='Synth.cpp' and v in (15,1000)) or (file=='KindVoice.cpp' and line==45):
+    if (file=='Synth.cpp' and v in (15,1000)) or (file=='KindVoice.cpp' and 'bpmNear(rt.nextPos)' in code):
         return 'sixteenth notes or milliseconds to seconds'
-    if file=='KindVoice.cpp' and line==327 or file=='Model.cpp' and line==2709 and v==100:
+    if file=='KindVoice.cpp' and 'c.handling=amount*' in code or file=='Model.cpp' and 'op.damp = clampf' in code and v==100:
         return 'normalized control range'
-    if file=='OneSided.h' and line!=28:
+    if file=='OneSided.h' and 'SOFTEST =' not in code:
         return 'contact equation (see pluck_round3.md)'
     if file=='Guitar.cpp':
-        if line in (758,768) and v==3:
+        if 'tilt * (k -' in code and v==3:
             return 'octave offset to 1 kHz from the 125 Hz band'
-        if line in (225,390):
+        if 'double bi()' in code or 'quick =' in code and 'footDice' in code:
             return 'uniform noise normalization'
-        if v==1000 and line in (122,557,1079) or v==1200:
+        if v==1000 and any(t in code for t in ('p.fretLoss', 'deeds->weight', 'dt * n.drags')) or v==1200:
             return 'frequency, mass or cents conversion'
-        if line==457 and v in (47,32):
+        if 'double(c.vel)' in code and v in (47,32):
             return 'velocity span between dynamic anchors'
-        if line in (268,407,503,535,536,644,744,755,860,1123,1130) or (
-                v==2 and line in (324,462,544,570,639,640,671,700,743,753,758,759)
-                or (line,v) in ((339,4),(111,6),(575,.5),(768,.5),(553,.5))):
+        equations = ('n.sB0 =', 'g(b) >', 'rr_[k] =', 'Pair ur =', 'Pair ui =', 'n.heard0 = float',
+                     'n.pickA1 =', 'n.bB0[k] =', 'pr - t * pi', 'double g = is >')
+        factors = ('double slope =', 'P.wide !=', 'double pulled =', 'held +=', 'n.glMulF =',
+                   'n.glMulS =', 'double kap =', 'double less =', 'P.pickQ', 'double fc_ =',
+                   'double frac =', 'n.bG[k] = fc_')
+        halves = ('P.courseCents *', 'double a = amp * comb', 'e += .5 * s88m::pow')
+        if (any(t in code for t in equations) or v==2 and any(t in code for t in factors)
+                or v==.5 and any(t in code for t in halves) or v==4 and 'contact::against' in code
+                or v==6 and 'double stiffness(' in code):
             return 'string geometry, power, filter or numerical equation'
     if file=='Performer.h' and v==1000:
         return 'seconds to milliseconds'
-    if file=='Touch.h' and line==26:
+    if file=='Touch.h' and 'float bi()' in code:
         return 'uniform noise normalization'
     return conversion(code,v)
 
 
-def coefficients(add):
-    for file,intervals in RANGES.items():
-        for a,b in intervals:
-            for l in range(a,b+1):
-                code = lines(file)[l-1].split('//')[0].strip()
-                if not code:
+def guitar_target(code,j):
+    if (code.startswith(('cents[0] =','cents[1] =')) or
+            'paired ?' in code and ('P.octave' in code or j==0)):
+        return 'steel'
+    for name in ('PEDAL_STEEL','DOBRO','GUQIN'):
+        if f'model == {name}) return' in code:
+            return name.lower().replace('_','')
+    if 'footDice' in code or 'n.ped' in code:
+        return 'pedalsteel'
+    if any(t in code for t in ('WOUND[','RUB_LOUD','TURNS[','n.windPh -=')):
+        return 'guqin'
+    return 'all'
+
+
+def coefficients(add,sound):
+    def between(start,end):
+        return range(sound.find('Guitar.cpp',start),sound.find('Guitar.cpp',end)+1)
+
+    thumb = set(between('n.catches =','constexpr int PEDAL_STEEL'))
+    thumb.update(between('std::fabs(r - n.windWas)','n.windGTo = TURNS_LOUD'))
+    for file in SITES:
+        for line,code in sound.selected(file):
+            if code.startswith('const float end=i=='):  # same endpoint as the fade guard
+                continue
+            loc = f'{file}:{line}'
+            guitar = file=='Guitar.cpp'
+            for j,x in enumerate(numbers(expression(code))):
+                v = abs(float(x))
+                if v in (0,1) and not (guitar and 'float WOUND[' in code):
                     continue
-                # Loop limits that cap audible modes are retained.
-                if file=='Performer.h' and l==23:
-                    continue  # same 450 ms end as the guard
-                if file=='Guitar.cpp' and l==751:
-                    continue  # seed
-                if file=='Touch.h' and l in (101,102,120):
-                    continue  # random seed and key mask
-                expr = expression(code)
-                loc = f'{file}:{l}'
                 target = 'all'
-                if file == 'Guitar.cpp':
-                    if l in (363,364,365):
-                        target = ('pedalsteel','dobro','guqin')[l-363]
-                    elif 376<=l<=379 or 1086<=l<=1094 or l in (790,791,918):
-                        target = 'guqin'
-                    elif 390<=l<=398:
-                        target = 'pedalsteel'
-                for j,x in enumerate(numbers(expr)):
-                    v = abs(float(x))
-                    if v in (0,1) and not (file=='Guitar.cpp' and l==376):
-                        continue
-                    origin,src = EAR,'design or untraced'
-                    reason = math_reason(file,l,code,x)
-                    if reason:
-                        origin,src = PHYSICS,reason
-                    if file=='Guitar.cpp' and l==769 and float(x)<0:
-                        target = {15:'shamisen',22:'biwa',25:'guqin'}.get(v,'derived')
-                        if v==20:
-                            origin,src = EAR,'hand-set cap informed by martin, vcsl and mixed sitar, Guitar.cpp:764'
-                    elif file=='Guitar.cpp' and l==769:
-                        target = 'derived'
-                    unused = (file=='Touch.h' and ('deep =' in code or 'peak =' in code)
-                              or file=='KindVoice.cpp' and l==330  # bowed lifts only
-                              or file=='Guitar.cpp' and (
-                                  l in (574,609,715)  # blur fallback, electric octave course, discarded rise
-                                  or l in (440,476) and v==2
-                                  or l in (470,475) and j==2))  # bypassed correction
-                    add(target,f'{loc}#{j+1}',x,loc,origin,src,note=code,unused=unused)
+                if guitar:
+                    target = 'guqin' if line in thumb else guitar_target(code,j)
+                reason = math_reason(file,code,x)
+                origin,src = (PHYSICS,reason) if reason else (EAR,'design or untraced')
+                if guitar and 'double most = n.heard0' in code:
+                    target = {-15:'shamisen',-22:'biwa',-25:'guqin'}.get(float(x),'derived')
+                    if float(x)==-20:
+                        cite = sound.find(file,'a sitar -20')
+                        src = f'hand-set cap informed by martin, vcsl and mixed sitar, Guitar.cpp:{cite}'
+                unused = (file=='Touch.h' and ('deep =' in code or 'peak =' in code)
+                          or file=='KindVoice.cpp' and 'c.lifts=' in code
+                          or guitar and ('P.blur >' in code or 'grid(P.H, s2)' in code
+                              or 'double riseS =' in code or 'correction(2)' in code and v==2
+                              or 'correction(3)' in code and j==2))
+                add(target,f'{loc}#{j+1}',x,loc,origin,src,note=code,unused=unused)
 
 
 def inventory():
-    check_trunk()
+    sound = check_trunk()
     estimates = defaultdict(dict)
     with (HERE/'pluck_estimates.csv').open() as f:
         for r in csv.DictReader(f):
@@ -335,6 +256,8 @@ def inventory():
                 reason += ' / proxy instrument or transducer'
             status = 'open work' if reason else 'supported'
             note = reason
+        elif n=='derived' and x==-20 and 'mixed sitar' in src:
+            status = 'open work'
         elif origin==TERMS:
             status = 'open work'
             note = (note+' no independent onset measurements').strip()
@@ -352,10 +275,10 @@ def inventory():
         ids = ' '.join(sorted(set(data)-{'pooled'}))
         rows.append([n,key,where,unit,x,origin,src,ids,*stats,x,origin,status,note])
 
-    profile_rows(add)
-    player(add)
-    factory(add)
-    coefficients(add)
+    profile_rows(add,sound)
+    player(add,sound)
+    factory(add,sound)
+    coefficients(add,sound)
     assert not estimates and len({tuple(r[:2]) for r in rows})==len(rows)
     return rows
 

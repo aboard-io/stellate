@@ -1,5 +1,5 @@
 // THE FIT's piccolo (docs/FIT.md): the FLUE model PICCOLO (OP_WIND wave 11) against recorded piccolo sustains.
-import { homedir } from 'node:os';
+import { referenceRoot } from '../../reference-root.mjs';
 import { join } from 'node:path';
 import { presetOp } from './brass.mjs';
 
@@ -9,7 +9,7 @@ const op = { 1: presetOp('Piccolo, model') };
 export default {
   name: 'piccolo', kind: 'wind', table: 'FLUE', modelNames: NAMES, models: [1], waveOffset: 10,
   range: { 1: [74, 104] }, tuneRange: { 1: [74, 108] }, op,
-  ref: join(homedir(), 'dev/stellate-ref/flutes-reeds/piccolo-vsco2'),
+  ref: join(referenceRoot, 'flutes-reeds/piccolo-vsco2'),
   recordings: [{ match: /sustain.*\.wav$/i, model: 1 }],
   weights: { H: 1, T: 0.3, A: 0.3, N: 0.3, B: 0.5, C: 1, L: 0.2 },
   cDead: 15,

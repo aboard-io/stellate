@@ -42,7 +42,7 @@ A patch with one bowed string goes through its filter and drive before the wood.
 
 The spectrum error rises because the modes stand in chance places, not where one recorded instrument has them. A smooth spectrum scores better on that measure and sounds worse. The wood was fitted to recordings of every key, so these keys are not unseen by it. The cost of the wood is paid once a track, not once a voice.
 
-    python tools/model_lab/wood.py match build/s88play patches.json ~/dev/stellate-ref/listening/wooden-strings-2026-12-22
+    python tools/model_lab/wood.py match build/s88play patches.json $STELLATE_REF/listening/wooden-strings-2026-12-22
     python tools/model_lab/wood.py score build/s88play patches.json
 
 ## The high notes

@@ -256,7 +256,8 @@ def direct(n,k,i):
         return prior
     if k=='gain' and spec.get('levels') is False:
         if unresolved_gain(n,i):
-            return EAR, f'{rev} nonzero raw gain despite levels=False, untraced'
+            assert 'gb' in inputs(n,rev).values()
+            return CLOSED, f'{rev} gb possible, nonzero raw gain despite levels=False, untraced'
         return SELF, f'{rev} levels=False, zero intercept'
     ids = inputs(n,rev)
     origin = CLOSED if 'gb' in ids.values() else OPEN
@@ -267,7 +268,12 @@ def direct(n,k,i):
     if n in ('muted','fretless','pop') and k=='fc' and i!=1:
         writer += ' with imposed rise (GUITAR.md §10)'
     if list(ids)!=list(inputs(n)):
-        writer += ' unchanged through later mixed fit, possible refit at same bound'
+        # Same clipped output does not establish independence from the later observations.
+        mixed = changes(n)['prof','H',0]
+        assert n=='sitar' and k=='w' and x in (.6,1.6)
+        assert 'gb' in inputs(n,mixed).values() and (k,i) in parameters(n,mixed)[0]
+        origin = CLOSED
+        writer += f' at bound, also free in mixed {mixed} sitar + gb sitar2 fit'
     return origin, f'{rev} {src} fit.{writer}'
 
 

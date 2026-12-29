@@ -1,4 +1,4 @@
-"""Read-only measurement extractor for open plucked-string recordings in ~/dev/stellate-ref.
+"""Read-only measurement extractor for open plucked-string recordings in $STELLATE_REF.
 
 STRICT ANTI-LEAKAGE PROTOCOL (Round 2):
   1. Partition EVERY dataset into fit / choose / guard / test BEFORE any audio-derived preprocessing:
@@ -13,7 +13,7 @@ STRICT ANTI-LEAKAGE PROTOCOL (Round 2):
      player, key, split, fit-only noise floor, and canonical manifest_sha256.
   5. Seal test notes into build/lab/open_test_LOCKED.pkl (never opened until the single final evaluation).
 
-Never modifies anything in ~/dev/stellate-ref and stores no recordings in the repository.
+Never modifies anything in $STELLATE_REF and stores no recordings in the repository.
 """
 import hashlib, json, os, pickle, shutil, sys
 import numpy as np
@@ -208,7 +208,7 @@ def extract_dataset(name, most, secs):
     def pack(idx, n, m):
         A = 10 * np.log10(lab.bands(n['x']) + 1e-14).astype(np.float32)
         st = onset_and_60ms_stats(n['x'], m['f1'], n['len'])
-        rel_file = os.path.relpath(n['file'], refs.REF).replace('\\', '/')
+        rel_file = os.path.relpath(n['file'], refs.reference_root()).replace('\\', '/')
         return dict(
             id=f'{name}_{idx:04d}',
             key=int(n['key']), vel=float(n['vel']), string=n.get('string'),
@@ -282,7 +282,7 @@ def extract_dataset(name, most, secs):
 def collect_inventory():
     inv = {}
     for sid, rel in INVENTORY_DIRS:
-        base = os.path.join(refs.REF, rel)
+        base = os.path.join(refs.reference_root(), rel)
         sha_path = os.path.join(base, 'SHA256')
         src_path = os.path.join(base, 'SOURCE.json')
         if not (os.path.exists(sha_path) and os.path.exists(src_path)):

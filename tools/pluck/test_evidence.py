@@ -12,7 +12,7 @@ import numpy as np
 import pluck_constants as constants
 import pluck_writers as writers
 from writer_evidence import pinned
-from pluck_origin import ROOT, HERE, approved, evidence, refs, table
+from pluck_origin import ROOT, HERE, approved, check_trunk, evidence, refs, table
 
 
 class RecordingEvidence(unittest.TestCase):
@@ -81,20 +81,29 @@ class Writers(unittest.TestCase):
         old = list(csv.DictReader(io.StringIO(pinned(ROOT,'885dbf11d','tools/pluck/pluck_constants.csv'))))
 
         def keys(rows):
-            # Expression ordinals move when a duplicate is folded. Preserve multiplicity.
-            return Counter((r['location'] if '#' in r['constant'] else (r['instrument'],r['constant']),
-                            r['trunk']) for r in rows)
+            # Reconcile inline values by expression, independent of line
+            # and literal ordinal. The old course clamp is now the else arm.
+            def key(r):
+                if '#' in r['constant']:
+                    code = r['note'].replace('paired ? 2 : std::clamp(P.course', 'std::clamp(P.course')
+                    return r['location'].split(':')[0],code,r['trunk']
+                return r['instrument'],r['constant'],r['trunk']
+            return Counter(map(key,rows))
 
         before,after = keys(old),keys(self.rows)
-        self.assertEqual([loc for loc,v in (before-after).elements()],
-                         ['Guitar.cpp:'+str(i) for i in (436,444,457,468,470,474,475,700,749,1043,1216)]
-                         + ['SlideHand.h:111','Performer.h:23'])
-        self.assertEqual((after-before).total(),66)
-        self.assertTrue(all(isinstance(loc,str) for loc,v in after-before))
+        removed = [code for file,code,v in (before-after).elements()]
+        repeats = ('op.damp-25.', 'symKnob =', 'double(c.vel)', 'double palm =',
+                   'double lossScale =', 'double shut =', 'double loss0 =', 'double less =',
+                   'if (P.burstDb[', 'fj / 3000', 'f / 1500', 'a.glide >', 'end=i==')
+        self.assertEqual(len(removed),len(repeats))
+        for text in repeats:
+            self.assertEqual(sum(text in code for code in removed),1,text)
+        self.assertEqual((after-before).total(),72)
+        self.assertTrue(all(file.endswith(('.cpp','.h')) for file,code,v in after-before))
         old_active = [r for r in old if r['status']!='unused']
-        self.assertEqual((len(old_active),len(self.active)),(16089,15998))
+        self.assertEqual((len(old_active),len(self.active)),(16089,16004))
         self.assertEqual(Counter(r['status'] for r in self.rows),
-                         {'unchanged':12560,'unused':5755,'open work':3438})
+                         {'unchanged':12563,'unused':5755,'open work':3441})
         doc = (HERE/'pluck_round3.md').read_text()
         for origin,label in [(constants.OPEN,'Open recording, including transfers'),
                              (constants.CLOSED,'Closed material, including mixed fits'),
@@ -133,8 +142,13 @@ class Writers(unittest.TestCase):
             rev = writers.changes(n)['prof',k,i]
             self.assertIn((k,i),writers.parameters(n,rev)[0])
             self.assertIn(rev,r['source'])
-            self.assertEqual('gb' in writers.inputs(n,rev).values(),r['origin']==constants.CLOSED)
-        self.assertEqual(self.index['sitar','w[1]']['origin'],constants.OPEN)
+            if n=='sitar' and k=='w' and i in (1,4):
+                self.assertEqual(rev,'03b951bee')
+                self.assertIn('f9390e57c',r['source'])
+                self.assertIn('bound',r['source'])
+                self.assertEqual((r['origin'],r['status']),(constants.CLOSED,'open work'))
+            else:
+                self.assertEqual('gb' in writers.inputs(n,rev).values(),r['origin']==constants.CLOSED)
         self.assertEqual(self.index['sitar','w[0]']['origin'],constants.CLOSED)
 
     def test_exceptions_and_donors(self):
@@ -145,7 +159,8 @@ class Writers(unittest.TestCase):
             self.assertEqual(self.index[n,k]['origin'],constants.SELF,(n,k))
         for i in range(6):
             r = self.index['muted',f'gain[{i}]']
-            self.assertEqual((r['origin'],r['status']),(constants.EAR,'open work'))
+            self.assertEqual((r['origin'],r['status']),(constants.CLOSED,'open work'))
+            self.assertIn('levels=False',r['source'])
         self.assertIn('martin',self.index['cavaquinho','la[0]']['source'])
         self.assertIn('uke',self.index['cavaquinho','w[0]']['source'])
         self.assertIn('fluid',self.index['shamisen','mG[0]']['source'])
@@ -159,8 +174,8 @@ class Writers(unittest.TestCase):
         closed = [r for r in self.active if r['origin']==constants.CLOSED]
         self.assertTrue(all(r['status']=='open work' and 'gb' in r['source'] for r in closed))
         self.assertEqual(Counter(r['instrument'] for r in closed),dict(
-            sitar=393,harmonics=392,oud=391,dulcimer=390,koto=387,
-            fretless=363,pop=362,slap=361,muted=361))
+            sitar=395,harmonics=392,oud=391,dulcimer=390,koto=387,
+            fretless=363,pop=362,slap=361,muted=367))
         fields = Counter(r['constant'].split('[')[0] for r in closed)
         self.assertEqual([fields[k] for k in ('mHz','mLoss','mG','H','G','R')],[400,400,400,868,441,441])
         terms = [r for r in self.rows if r['origin']==constants.TERMS]
@@ -187,8 +202,26 @@ class Writers(unittest.TestCase):
             if abs(v)<=1e-4 or v in (127,127.5,1200) or (
                     v==1000 and '/ 1000' in r['note'] or v in (10,20) and 'pow(10.' in r['note']):
                 self.assertEqual(r['origin'],constants.PHYSICS,r['constant'])
-        self.assertEqual(self.index['guqin','Guitar.cpp:379#3']['origin'],constants.EAR)
-        self.assertEqual(self.index['derived','Guitar.cpp:769#5']['origin'],constants.EAR)
+        turns, = [r for r in self.active if 'float TURNS[' in r['note'] and float(r['trunk'])==1000]
+        self.assertEqual((turns['instrument'],turns['origin']),('guqin',constants.EAR))
+        cap, = [r for r in self.active if 'double most = n.heard0' in r['note'] and float(r['trunk'])==-20]
+        self.assertEqual((cap['instrument'],cap['origin'],cap['status']),('derived',constants.EAR,'open work'))
+        self.assertIn('mixed sitar',cap['source'])
+
+    def test_paired_courses_and_locations(self):
+        steel = []
+        files = {}
+        for r in self.rows:
+            if '#' not in r['constant']:
+                continue
+            file,line = r['location'].split(':')
+            if file not in files:
+                files[file] = (ROOT/'src/stellate88'/file).read_text().splitlines()
+            self.assertEqual(files[file][int(line)-1].split('//')[0].strip(),r['note'])
+            if r['instrument']=='steel':
+                self.assertEqual((r['status'],r['origin']),('unchanged',constants.EAR))
+                steel.append(float(r['trunk']))
+        self.assertCountEqual(steel,[2,-1.25,1.25,.35,4,12])
 
 
 class Inventory(unittest.TestCase):
@@ -211,11 +244,55 @@ class Inventory(unittest.TestCase):
         self.assertEqual(data['muted','H[0]'][-2], 'open work')
         self.assertEqual(data['nylon','H[0]'][-2], 'unchanged')
 
+    def test_merge_drift(self):
+        read = Path.read_text
+
+        def shifted(path):
+            text = read(path)
+            if path.suffix in ('.h','.cpp'):
+                return '// merged\n\n' + text.replace('\n','\n// spacer\n')
+            return text
+
+        def extracted(sound):
+            rows = []
+            def add(n,key,x,where,origin,src,*args,unused=False,**kwargs):
+                rows.append((n,key if '#' not in key else kwargs['note'],x,origin,unused))
+            constants.player(add,sound)
+            constants.coefficients(add,sound)
+            return rows
+
+        before = extracted(check_trunk())
+        with patch.object(Path,'read_text',shifted):
+            self.assertEqual(extracted(check_trunk()),before)
+
+        def changed(path):
+            text = read(path)
+            if path.name=='Guitar.cpp':
+                return text.replace('cents[0] = -1.25','cents[0] = -1.5')
+            return text
+
+        with patch.object(Path,'read_text',changed), self.assertRaisesRegex(ValueError,'Guitar.cpp'):
+            check_trunk()
+
     def test_split(self):
         rows = list(approved())
         self.assertEqual(Counter(n for n, _, _ in rows), dict(
             dulcimer=6, fretless=96, harmonics=17, muted=39, pipa=38, sitar=17))
         self.assertEqual({r['split'] for _, _, r in rows}, {'fit', 'choose'})
+
+    def test_drum_paths(self):
+        with patch.object(refs,'REF',None), self.assertRaisesRegex(ValueError,'STELLATE_REF'):
+            refs.verify_open_path('drums')
+        with tempfile.TemporaryDirectory() as root, patch.object(refs,'REF',root):
+            for name in ('vcsl/conga/test.wav','tabla-zenodo/Na_Test6.wav'):
+                path = Path(root)/'drums'/name
+                self.assertEqual(refs.verify_open_path(path),path)
+            for name in ('drums-extra','drums/../other'):
+                with self.assertRaises(ValueError):
+                    refs.verify_open_path(Path(root)/name)
+            (Path(root)/'drums').symlink_to(Path(root)/'other')
+            with self.assertRaises(ValueError):
+                refs.load(str(Path(root)/'drums/test.wav'))
 
     def test_refusal_before_decode(self):
         with tempfile.TemporaryDirectory() as root, patch.object(refs, 'REF', root):

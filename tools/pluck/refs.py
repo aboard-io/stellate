@@ -1,4 +1,4 @@
-"""PLUCK LAB, the recordings: every open plucked set on disk (~/dev/stellate-ref, never copied into the repository) as a
+"""PLUCK LAB, the recordings: every open plucked set on disk ($STELLATE_REF, never copied into the repository) as a
 list of notes: file, start and end, key, string (when named), dynamic 0..1, take. Mono, 48 kHz, cut at the onset.
 
 Only verified open sources are permitted. Closed or installed sampler libraries are explicitly refused."""
@@ -6,7 +6,7 @@ from scipy.signal import butter, sosfilt
 import os, re, struct, subprocess, glob, json
 import numpy as np
 
-REF = os.environ.get('STELLATE_REF', os.path.expanduser('~/dev/stellate-ref'))
+REF = os.environ.get('STELLATE_REF') or None
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '../..'))
 CACHE = os.path.join(ROOT, 'build/fit-cache/pluck')  # (temporary decoded cache under untracked build/)
 SR = 48000
@@ -32,6 +32,7 @@ OPEN_DIRS = (
     'guitars/ganjo',
     'guitars/sitar-discordgm',
     'guitars/dantranh-vcsl',
+    'drums',
     'open-more/guitar-techs',
     'open-more/guitarset',
     'open-more/pipaset',
@@ -49,10 +50,17 @@ OPEN_DIRS = (
 CLOSED_SETS = frozenset({'sitar2', 'gb', 'logic', 'closed'})
 
 
+def reference_root():
+    # Offline inventory replay supplies ledger-relative names without reading audio.
+    if REF is None:
+        raise ValueError('Set STELLATE_REF to the reference recording directory')
+    return REF
+
+
 def verify_open_path(path):
     """Refuse any path outside the verified open reference folders."""
     # Check the resolved target before consulting even the decoded cache.
-    rel = os.path.relpath(os.path.realpath(path), os.path.realpath(REF)).replace('\\', '/')
+    rel = os.path.relpath(os.path.realpath(path), os.path.realpath(reference_root())).replace('\\', '/')
     if rel.startswith('..') or not any(rel == d or rel.startswith(d + '/') for d in OPEN_DIRS):
         raise ValueError(f'Refused unverified audio source outside OPEN_DIRS: {rel}')
     return path
@@ -194,7 +202,7 @@ def parse_midi_notes(path):
 
 
 def _files(sub, pat):
-    base = verify_open_path(os.path.join(REF, sub))
+    base = verify_open_path(os.path.join(reference_root(), sub))
     return sorted(verify_open_path(f) for f in glob.glob(os.path.join(base, '**', pat), recursive=True))
 
 
@@ -238,8 +246,8 @@ def _guitar_techs(tech, players=('P1', 'P2')):
     out = []
     for player in players:
         p = player + '_techniques'
-        wav = os.path.join(REF, 'open-more/guitar-techs/files', p, 'audio/directinput', f'directinput_{tech}.wav')
-        mid = os.path.join(REF, 'open-more/guitar-techs/files', p, 'midi', f'midi_{tech}.mid')
+        wav = os.path.join(reference_root(), 'open-more/guitar-techs/files', p, 'audio/directinput', f'directinput_{tech}.wav')
+        mid = os.path.join(reference_root(), 'open-more/guitar-techs/files', p, 'midi', f'midi_{tech}.mid')
         if not (os.path.exists(wav) and os.path.exists(mid)):
             continue
         events = parse_midi_notes(mid)
@@ -344,7 +352,7 @@ def index(name):
     elif name == 'sitar':
         ks = [0, 2, 4, 5, 7, 9, 11]
         for i in range(26):
-            f = os.path.join(REF, 'guitars/sitar-discordgm/105-Sitar/Str%02d.flac' % (i + 1))
+            f = os.path.join(reference_root(), 'guitars/sitar-discordgm/105-Sitar/Str%02d.flac' % (i + 1))
             N.append(dict(file=f, key=36 + 12 * (i // 7) + ks[i % 7], vel=.63))
     elif name == 'dantranh':
         for f in _files('guitars/dantranh-vcsl', '*.wav'):

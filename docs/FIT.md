@@ -14,7 +14,7 @@ The budget is in seconds. Review `report.md`, `report.json` and the before and a
 
 To run a family, use `node tools/fit/fit.mjs all trumpet horn trombone tuba sax -- --budget 600`. Each description supplies its own reference directory. A rejected or rolled-back fit gets one more attempt with a different seed. The family report is `summary.md`.
 
-Default output goes to `~/dev/stellate-ref/fit-reports/<instrument>/`. The measurements cache is `~/dev/stellate-ref/fit-cache/`. Keep reference audio outside the repository.
+Set `STELLATE_REF` to the recording directory. The general fitter defaults to `../stellate-ref` relative to the repository root. Default output goes to `$STELLATE_REF/fit-reports/<instrument>/`. The measurements cache is `$STELLATE_REF/fit-cache/`. Keep reference audio outside the repository.
 
 ## 1. The parts
 
@@ -151,7 +151,7 @@ left against its rail: those are where the model wants more than the physics all
 ## 5. The saxophones and the brass
 
 Five fits, each `node tools/fit/fit.mjs <instrument> --budget 300 --apply` on the recordings in
-`~/dev/stellate-ref/winds-iowa`, on a machine shared with other fits (a load of about 250, so 300 s bought
+`$STELLATE_REF/winds-iowa`, on a machine shared with other fits (a load of about 250, so 300 s bought
 6000 to 11000 candidates). Two were accepted and shipped (the trumpet, the horn). Three were rejected by the fitter's
 own rules and kept their shipped values (the trombone, the tuba, the saxophones). The flugelhorn has no recordings and
 was not fitted. The bass trombone's recordings are another instrument, with no model.
@@ -433,7 +433,7 @@ onto this one:
    first seconds) and terms for them.
 4. **Its linear parts measured first**: inharmonicity and decay rates are read straight from the recordings, as
    `piano_measure.mjs` does now, and only the hammer and soundboard searched.
-5. **A description** `tools/fit/instruments/piano.mjs`: the recordings in `~/dev/stellate-ref/piano-iowa`,
+5. **A description** `tools/fit/instruments/piano.mjs`: the recordings in `$STELLATE_REF/piano-iowa`,
    named by note and dynamic as the winds are.
 
 ## 8. The guitars

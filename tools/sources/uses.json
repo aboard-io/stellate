@@ -13,7 +13,7 @@
     "sitar",
     "vcsl"
    ],
-   "needed": "All nine trunk fits retain installed inputs across 3,400 active values. Start with independent slap and pop sessions on the same fretted bass (723). The listed open sets include relatives and diagnostics. See tools/pluck/pluck_round3.md."
+   "needed": "Nine trunk fits account for 3,408 active values classified as closed, including two clipped sitar weights and six uncertain muted gains. Start with independent slap and pop sessions on the same fretted bass (723). The listed open sets include relatives and diagnostics. See tools/pluck/pluck_round3.md."
   },
   {
    "id": "Reeds and brass",
@@ -1694,7 +1694,7 @@
    "evidence": [
     "tools/pluck/fitted/banjo.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:339"
+    "tools/pluck/refs.py:347"
    ],
    "verdict": "clean"
   },
@@ -1714,7 +1714,7 @@
    "evidence": [
     "tools/pluck/fitted/bass.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:302"
+    "tools/pluck/refs.py:310"
    ],
    "verdict": "clean"
   },
@@ -1999,7 +1999,7 @@
    "evidence": [
     "tools/pluck/fitted/dantranh.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:349"
+    "tools/pluck/refs.py:357"
    ],
    "verdict": "clean"
   },
@@ -2124,7 +2124,7 @@
    "evidence": [
     "tools/pluck/fitted/electric.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:283"
+    "tools/pluck/refs.py:291"
    ],
    "verdict": "clean"
   },
@@ -2311,7 +2311,7 @@
    "evidence": [
     "tools/pluck/fitted/harp.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:324"
+    "tools/pluck/refs.py:332"
    ],
    "verdict": "clean"
   },
@@ -2508,7 +2508,7 @@
    "id": "pluck-muted",
    "group": "Plucked strings",
    "name": "Plucked muted",
-   "learned": "String loss, stiffness, body, contact and noise. Sets muted. Six nonzero raw gains remain untraced. 81 fitted, 20 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "learned": "String loss, stiffness, body, contact and noise. Sets muted. Six untraced nonzero raw gains count as closed. 81 fitted, 20 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
    "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/muted.json",
@@ -2552,8 +2552,8 @@
    "evidence": [
     "tools/pluck/fitted/nylon.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:268",
-    "tools/model_lab/fit_nylon.py:95",
+    "tools/pluck/refs.py:276",
+    "tools/model_lab/fit_nylon.py:96",
     "docs/GUITAR.md:527",
     "tools/model_lab/guitar_references.json:45"
    ],
@@ -2674,7 +2674,7 @@
    "evidence": [
     "tools/pluck/fitted/picked.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:307"
+    "tools/pluck/refs.py:315"
    ],
    "verdict": "clean"
   },
@@ -2900,7 +2900,7 @@
    "id": "pluck-sitar",
    "group": "Plucked strings",
    "name": "Plucked sitar",
-   "learned": "String loss, stiffness, body, contact and noise. Sets sitar, sitar2. Jawari contact held near observed half-second high-band rise. 57 fitted, 14 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "learned": "String loss, stiffness, body, contact and noise. Sets sitar, sitar2. Two weights at the clipping limits count as mixed. Jawari contact held near observed half-second high-band rise. 57 fitted, 14 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
    "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/sitar.json",
@@ -2988,7 +2988,7 @@
    "evidence": [
     "tools/pluck/fitted/steel.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:272"
+    "tools/pluck/refs.py:280"
    ],
    "verdict": "clean"
   },
@@ -3357,7 +3357,7 @@
    "evidence": [
     "tools/pluck/fitted/ukulele.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:334"
+    "tools/pluck/refs.py:342"
    ],
    "verdict": "clean"
   },
@@ -3377,7 +3377,7 @@
    "evidence": [
     "tools/pluck/fitted/upright.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:314"
+    "tools/pluck/refs.py:322"
    ],
    "verdict": "clean"
   },
@@ -5850,7 +5850,7 @@
     "ui/spl/instruments/banjo.spl:1",
     "tools/pluck/fitted/banjo.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:339"
+    "tools/pluck/refs.py:347"
    ],
    "verdict": "clean",
    "via": "pluck-banjo",
@@ -6240,7 +6240,7 @@
     "ui/spl/instruments/distortion-guitar.spl:1",
     "tools/pluck/fitted/electric.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:283",
+    "tools/pluck/refs.py:291",
     "docs/GUITAR.md:495",
     "ui/spl/presets/patches/guitar.spl:342"
    ],
@@ -6337,7 +6337,7 @@
     "ui/spl/instruments/electric-guitar.spl:1",
     "tools/pluck/fitted/electric.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:283"
+    "tools/pluck/refs.py:291"
    ],
    "verdict": "clean",
    "via": "pluck-electric",
@@ -6398,7 +6398,7 @@
     "ui/spl/instruments/finger-bass.spl:1",
     "tools/pluck/fitted/bass.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:302"
+    "tools/pluck/refs.py:310"
    ],
    "verdict": "clean",
    "via": "pluck-bass",
@@ -7086,7 +7086,7 @@
    "id": "spl-muted-guitar",
    "group": "SPL",
    "name": "muted-guitar",
-   "learned": "String loss, stiffness, body, contact and noise. Sets muted. Six nonzero raw gains remain untraced. 81 fitted, 20 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "learned": "String loss, stiffness, body, contact and noise. Sets muted. Six untraced nonzero raw gains count as closed. 81 fitted, 20 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
    "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/muted.json",
@@ -7175,8 +7175,8 @@
     "ui/spl/instruments/nylon-guitar.spl:1",
     "tools/pluck/fitted/nylon.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:268",
-    "tools/model_lab/fit_nylon.py:95",
+    "tools/pluck/refs.py:276",
+    "tools/model_lab/fit_nylon.py:96",
     "docs/GUITAR.md:527",
     "tools/model_lab/guitar_references.json:45"
    ],
@@ -7267,7 +7267,7 @@
     "ui/spl/instruments/overdriven-guitar.spl:1",
     "tools/pluck/fitted/electric.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:283",
+    "tools/pluck/refs.py:291",
     "docs/GUITAR.md:495",
     "ui/spl/presets/patches/guitar.spl:342"
    ],
@@ -7367,7 +7367,7 @@
     "ui/spl/instruments/picked-bass.spl:1",
     "tools/pluck/fitted/picked.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:307"
+    "tools/pluck/refs.py:315"
    ],
    "verdict": "clean",
    "via": "pluck-picked",
@@ -7672,7 +7672,7 @@
    "id": "spl-sitar",
    "group": "SPL",
    "name": "sitar",
-   "learned": "String loss, stiffness, body, contact and noise. Sets sitar, sitar2. Jawari contact held near observed half-second high-band rise. 57 fitted, 14 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "learned": "String loss, stiffness, body, contact and noise. Sets sitar, sitar2. Two weights at the clipping limits count as mixed. Jawari contact held near observed half-second high-band rise. 57 fitted, 14 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
    "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/sitar.json",
@@ -7802,7 +7802,7 @@
     "ui/spl/instruments/steel-guitar.spl:1",
     "tools/pluck/fitted/steel.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:272"
+    "tools/pluck/refs.py:280"
    ],
    "verdict": "clean",
    "via": "pluck-steel",
@@ -8114,7 +8114,7 @@
     "ui/spl/instruments/upright-bass.spl:1",
     "tools/pluck/fitted/upright.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:314"
+    "tools/pluck/refs.py:322"
    ],
    "verdict": "clean",
    "via": "pluck-upright",
@@ -10460,8 +10460,8 @@
     "ui/os/doc/gm-table.js:40",
     "tools/pluck/fitted/nylon.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:268",
-    "tools/model_lab/fit_nylon.py:95",
+    "tools/pluck/refs.py:276",
+    "tools/model_lab/fit_nylon.py:96",
     "docs/GUITAR.md:527",
     "tools/model_lab/guitar_references.json:45"
    ],
@@ -10486,7 +10486,7 @@
     "ui/os/doc/gm-table.js:41",
     "tools/pluck/fitted/steel.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:272"
+    "tools/pluck/refs.py:280"
    ],
    "verdict": "clean",
    "via": "pluck-steel",
@@ -10509,7 +10509,7 @@
     "ui/os/doc/gm-table.js:42",
     "tools/pluck/fitted/electric.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:283"
+    "tools/pluck/refs.py:291"
    ],
    "verdict": "clean",
    "via": "pluck-electric",
@@ -10532,7 +10532,7 @@
     "ui/os/doc/gm-table.js:43",
     "tools/pluck/fitted/electric.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:283"
+    "tools/pluck/refs.py:291"
    ],
    "verdict": "clean",
    "via": "pluck-electric",
@@ -10542,7 +10542,7 @@
    "id": "gm-28",
    "group": "General MIDI",
    "name": "28 Electric Guitar (muted)",
-   "learned": "String loss, stiffness, body, contact and noise. Sets muted. Six nonzero raw gains remain untraced. 81 fitted, 20 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "learned": "String loss, stiffness, body, contact and noise. Sets muted. Six untraced nonzero raw gains count as closed. 81 fitted, 20 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
    "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/muted.json",
@@ -10588,7 +10588,7 @@
     "ui/os/doc/gm-table.js:45",
     "tools/pluck/fitted/electric.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:283",
+    "tools/pluck/refs.py:291",
     "docs/GUITAR.md:495",
     "ui/spl/presets/patches/guitar.spl:342"
    ],
@@ -10615,7 +10615,7 @@
     "ui/os/doc/gm-table.js:46",
     "tools/pluck/fitted/electric.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:283",
+    "tools/pluck/refs.py:291",
     "docs/GUITAR.md:495",
     "ui/spl/presets/patches/guitar.spl:342"
    ],
@@ -10671,7 +10671,7 @@
     "ui/os/doc/gm-table.js:48",
     "tools/pluck/fitted/upright.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:314"
+    "tools/pluck/refs.py:322"
    ],
    "verdict": "clean",
    "via": "pluck-upright",
@@ -10694,7 +10694,7 @@
     "ui/os/doc/gm-table.js:49",
     "tools/pluck/fitted/bass.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:302"
+    "tools/pluck/refs.py:310"
    ],
    "verdict": "clean",
    "via": "pluck-bass",
@@ -10717,7 +10717,7 @@
     "ui/os/doc/gm-table.js:50",
     "tools/pluck/fitted/picked.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:307"
+    "tools/pluck/refs.py:315"
    ],
    "verdict": "clean",
    "via": "pluck-picked",
@@ -11052,7 +11052,7 @@
     "ui/os/doc/gm-table.js:62",
     "tools/pluck/fitted/harp.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:324"
+    "tools/pluck/refs.py:332"
    ],
    "verdict": "clean",
    "via": "pluck-harp",
@@ -12435,7 +12435,7 @@
    "id": "gm-104",
    "group": "General MIDI",
    "name": "104 Sitar",
-   "learned": "String loss, stiffness, body, contact and noise. Sets sitar, sitar2. Jawari contact held near observed half-second high-band rise. 57 fitted, 14 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
+   "learned": "String loss, stiffness, body, contact and noise. Sets sitar, sitar2. Two weights at the clipping limits count as mixed. Jawari contact held near observed half-second high-band rise. 57 fitted, 14 held out. Historical GarageBand input via trunk refs.py:186–197. See the scalar inventory for exceptions.",
    "tool": "Historical pluck fit at d58028439, tools/pluck/table.py",
    "output": [
     "tools/pluck/fitted/sitar.json",
@@ -12480,7 +12480,7 @@
     "ui/os/doc/gm-table.js:121",
     "tools/pluck/fitted/banjo.json:1",
     "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:339"
+    "tools/pluck/refs.py:347"
    ],
    "verdict": "clean",
    "via": "pluck-banjo",
