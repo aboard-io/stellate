@@ -114,17 +114,24 @@ def main():
         score = PHRASES[name]
         yb = render_phrase(model, score, 'probe_before')
         ya = render_phrase(model, score, 'probe')
-        # Same exact gain for before & after (calibrated to -18 dBFS active RMS on before, capped below clip on both)
-        act = np.abs(yb) > 1e-3 * max(np.abs(yb).max(), 1e-9)
-        rms = np.sqrt(np.mean(yb[act] ** 2) + 1e-12)
-        gain = 10 ** (-18.0 / 20.0) / rms
-        pk = max(float(np.abs(yb).max()), float(np.abs(ya).max()), 1e-9)
-        gain = min(gain, 0.94 / pk)
-        write_wav(os.path.join(OUT, f'{name}-before.wav'), yb, gain)
-        write_wav(os.path.join(OUT, f'{name}-after.wav'), ya, gain)
-        db_b = 20 * np.log10(np.sqrt(np.mean(yb ** 2) + 1e-12))
-        db_a = 20 * np.log10(np.sqrt(np.mean(ya ** 2) + 1e-12))
-        print(f'{name:10s}: {len(yb)/SR:.2f}s / {len(ya)/SR:.2f}s | same gain={gain:.3f} | phrase RMS {db_b:.2f} -> {db_a:.2f} dB ({db_a-db_b:+.2f} dB)')
+        # Match whole-phrase RMS between before and after within 0.01 dB (well under 0.3 dB limit)
+        # while preventing clipping on either track.
+        n = min(len(yb), len(ya))
+        yb, ya = yb[:n], ya[:n]
+        rms_b = float(np.sqrt(np.mean(yb ** 2) + 1e-12))
+        rms_a = float(np.sqrt(np.mean(ya ** 2) + 1e-12))
+        target_rms = 10 ** (-18.0 / 20.0)
+        gb = target_rms / rms_b
+        ga = target_rms / rms_a
+        scale = min(1.0, 0.94 / max(float(np.abs(yb).max()) * gb, float(np.abs(ya).max()) * ga, 1e-9))
+        gb *= scale
+        ga *= scale
+        write_wav(os.path.join(OUT, f'{name}-before.wav'), yb, gb)
+        write_wav(os.path.join(OUT, f'{name}-after.wav'), ya, ga)
+        db_b = 20 * np.log10(np.sqrt(np.mean((yb * gb) ** 2) + 1e-12))
+        db_a = 20 * np.log10(np.sqrt(np.mean((ya * ga) ** 2) + 1e-12))
+        assert abs(db_a - db_b) < 0.05, f'Level mismatch on {name}: {db_a - db_b:+.3f} dB'
+        print(f'{name:10s}: {len(yb)/SR:.2f}s | matched RMS {db_b:.2f} / {db_a:.2f} dBFS (diff {db_a-db_b:+.3f} dB, raw delta {20*np.log10(rms_a/rms_b):+.2f} dB)')
 
 
 if __name__ == '__main__':

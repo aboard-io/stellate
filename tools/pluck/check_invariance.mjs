@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 
 const ROOT = resolve(new URL('../..', import.meta.url).pathname);
 const require = createRequire(import.meta.url);
-const CHANGED_GUITAR = new Set([9, 11, 12, 13, 14, 15, 16, 17, 18]);
+const CHANGED_GUITAR = new Set([11, 12, 13, 14, 16, 18]);
 
 async function boot(dir) {
   const S88Engine = require(join(ROOT, dir, 's88engine.js'));
@@ -83,14 +83,14 @@ for (const [ty, w, note] of others) {
   checked++;
 }
 
-// 3. Confirm all 9 target GUITAR models DID change (actually rebuilt!)
+// 3. Confirm all 6 taken GUITAR models DID change (and kept trunk models 9 sitar, 15 harmonics & 17 slap stayed bit-exact!)
 let changedCount = 0;
 for (const w of CHANGED_GUITAR) {
-  const note = (w === 16 || w === 17 || w === 18) ? 38 : (w === 15) ? 64 : 55;
+  const note = (w === 16 || w === 18) ? 38 : 55;
   const a = renderOne(bef, 'GUITAR', w, note);
   const b = renderOne(aft, 'GUITAR', w, note);
   if (a.h !== b.h) changedCount++;
 }
-assert.equal(changedCount, 9, `Expected all 9 target models to change, got ${changedCount}`);
+assert.equal(changedCount, CHANGED_GUITAR.size, `Expected all ${CHANGED_GUITAR.size} taken target models to change, got ${changedCount}`);
 
-console.log(`ok bit-for-bit invariance verified across ${checked} untouched models (26 untouched GUITAR + ${others.length} other families); all 9 target GUITAR models updated.`);
+console.log(`ok bit-for-bit invariance verified across ${checked} untouched/kept models (29 GUITAR incl. kept sitar, harmonics & slap + ${others.length} other families); all ${changedCount} taken GUITAR models updated.`);

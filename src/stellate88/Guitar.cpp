@@ -541,7 +541,9 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
     // may the string touch something as it swings: its swing in mm at this strength, and the size of partial 1 from it
     // (a string pulled aside by h at beta: 2 h / (pi^2 beta (1 - beta) n^2) sin(n pi beta))
     const bool touches = P.buzz[0] > 0 && P.course <= 1;
-    const double pulled = P.buzz[0] * s88m::pow(10.0, (levDb - cs.gain - P.lev[1]) / 20), swing = P.struck > 0 ? pulled : 2 * pulled / (PI * PI * beta * (1 - beta));
+    // On fretted pop bass (18), transverse deflection for a given pull force scales with speaking length L / scale.
+    const double lenScale = (model == 18) ? std::clamp(L / std::max(P.scale, 0.1), 0.25, 1.0) : 1.0;
+    const double pulled = P.buzz[0] * lenScale * s88m::pow(10.0, (levDb - cs.gain - P.lev[1]) / 20), swing = P.struck > 0 ? pulled : 2 * pulled / (PI * PI * beta * (1 - beta));
     double slowR[MAXN], slowI[MAXN], slowW[MAXN][2], slowS[MAXN]; // (its modes along the top, kept back: the others lie together)
     // the string's partials: amplitude and decays
     double ampN[MAXN], fN[MAXN], sigV[MAXN];
@@ -769,9 +771,20 @@ void startNote(kind::Mem m, const kind::Ctl& c, int model) {
             const double most = n.heard0 * s88m::pow(10.0, (model == 19 ? -15 : model == 21 ? -22 : model == 22 ? -25 : -20) / 20.0), is = amp * std::sqrt(e);
             if (is > most) for (int k = 0; k < NBURST; ++k) n.bG[k] *= float(most / is);
         }
+        // Per-exciter contact rise time and relative-to-tone burst ceiling for the six taken refitted instruments
+        // (pick: 11/14, nail/tsume: 12, wooden hammer: 13, finger/pop: 16/18). Models 9, 15 & 17 keep trunk bit-for-bit.
+        double burstRiseS = 0.002;
+        if (n.burst && ((model >= 11 && model <= 14) || model == 16 || model == 18)) {
+            static constexpr double RISE_MS[19] = { 2,2,2,2,2,2,2,2,2, 2.0, 2, 0.8, 1.0, 0.6, 0.8, 2.0, 2.5, 2.0, 0.9 };
+            static constexpr double CAP_DB[19]  = { 0,0,0,0,0,0,0,0,0, 0,   0, -18, -15, -21, -16, 0,   -24, 0,   -18 };
+            burstRiseS = RISE_MS[model] * 1e-3;
+            double e = 0; for (int k = 0; k < NBURST; ++k) if (n.bG[k] != 0) e += .5 * s88m::pow(10.0, (P.burstDb[k] + bd + tilt * (k - 3)) / 10);
+            const double most = n.heard0 * s88m::pow(10.0, CAP_DB[model] / 20.0), is = amp * std::sqrt(e);
+            if (is > most && is > 0) for (int k = 0; k < NBURST; ++k) n.bG[k] *= float(most / is);
+        }
         n.env1 = n.env2 = 1;
         n.mul1 = float(s88m::exp(-1 / (std::max(0.5, P.burstMs) * 1e-3 * c.sr)));
-        n.mul2 = float(s88m::exp(-1 / (0.002 * c.sr))); // (a rise of 2 ms: the finger leaving, not a tick)
+        n.mul2 = float(s88m::exp(-1 / (burstRiseS * c.sr))); // (exciter contact rise: pick/nail/thumb/hammer)
         n.envEnd = 1e-4f;
     }
     if (!n.nz) n.nz = (c.seed ? c.seed : 1u) * 747796405u | 1u;

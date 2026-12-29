@@ -35,6 +35,7 @@ OPEN_DIRS = (
     'open-more/guitar-techs',
     'open-more/guitarset',
     'open-more/pipaset',
+    'open-more/mandolin-ferrosintesis',
     'open-sfz/sfzinstruments__karoryfer.ergo',
     'open-sfz/sfzinstruments__karoryfer.pastabass',
     'open-sfz/sfzinstruments__karoryfer.growlybass',
@@ -250,7 +251,7 @@ def _guitar_techs(tech):
             out.append(dict(
                 file=wav, seg=(max(0.0, s0 - 0.04), end_s),
                 key=key, vel=float(np.clip(vel / 127.0, 0.25, 0.92)),
-                string=str_idx, take=p[:2]
+                string=str_idx, take=p[:2], player=p[:2]
             ))
     return out
 
@@ -389,64 +390,146 @@ def index(name):
                 note_name = f'{m[2]}{m[4]}{int(m[3])}'
                 k = key_of(note_name) - 24
                 N.append(dict(file=f, key=k, string=4 - int(m[1]), vel=.65))
+    elif name == 'dulcimer_fs':
+        # Nine verified hammered dulcimer single notes from Freesound pack 19445 (iternetcone, CC BY 4.0)
+        # stored under open-more/mandolin-ferrosintesis/files/tools/ferrosintesis-samples/freesound-src/
+        for f in _files('open-more/mandolin-ferrosintesis/files/tools/ferrosintesis-samples/freesound-src', 'dulcimer_*.wav'):
+            m = re.match(r'^dulcimer_([A-G]#?\d)\.wav$', os.path.basename(f))
+            if m:
+                N.append(dict(file=f, key=key_of(m[1]), vel=.65, take='1', player='iternetcone'))
     else:
         raise ValueError(f'Unknown or disallowed source set: {name}')
     return N
 
 
 def split_three(N):
-    """Strict three-way pitch-disjoint split (fit / choose / test) with a +/-1 semitone guard band around test keys.
-    Every take and dynamic of a given MIDI key stays in the same split, and no test key is within 1 semitone of any fit key."""
+    """Strict three-way pitch-disjoint split (fit / choose / test) with +/-1 semitone guard quarantine.
+    - Guard semitone: keys within +/-1 semitone of ANY test key are quarantined as 'guard' and excluded from
+      BOTH fit and choose (so neither optimization nor model selection ever sees a neighbor of a test key).
+    - Player split: where a dataset has 2 distinct players (e.g. Guitar-TECHS P1 and P2), fit and choose use
+      ONLY player 1 (P1) and test uses ONLY player 2 (P2) on test_keys (with P1's test_keys and +/-1 neighbors
+      quarantined as 'guard', and P2's non-test keys quarantined as 'guard').
+    """
+    players = sorted({n.get('player') for n in N if n.get('player')})
+    two_players = len(players) == 2
+
+    if two_players:
+        p_train, p_test = players[0], players[1]
+        train_keys_all = sorted({n['key'] for n in N if n.get('player') == p_train})
+        test_keys_all = sorted({n['key'] for n in N if n.get('player') == p_test})
+        keys = sorted(set(train_keys_all) | set(test_keys_all))
+        # Choose well-spaced test keys from p_test (separated by >= 3 semitones)
+        n_test = max(5 if len(test_keys_all) >= 12 else 3, min(10, round(len(test_keys_all) * 0.25)))
+        cand_idx = np.linspace(1, len(test_keys_all) - 2, n_test).round().astype(int) if len(test_keys_all) > 4 else np.arange(len(test_keys_all))
+        test_keys = set()
+        for idx in cand_idx:
+            k = test_keys_all[int(idx)]
+            if all(abs(k - tk) >= 3 for tk in test_keys):
+                test_keys.add(k)
+        guard_keys = {k for k in keys if k not in test_keys and any(abs(k - tk) == 1 for tk in test_keys)}
+        avail_train = [k for k in train_keys_all if k not in test_keys and k not in guard_keys]
+        if len(avail_train) < 4 or len(test_keys) < 2:
+            for n in N:
+                n['split'] = 'fit'; n['held'] = False
+            return dict(splittable=False, player_split=False, fit_keys=keys, choose_keys=[], test_keys=[], guard_keys=[])
+        n_choose = max(2, round(len(avail_train) * 0.28))
+        ch_idx = np.linspace(1, len(avail_train) - 2, n_choose).round().astype(int) if len(avail_train) > n_choose + 1 else [0]
+        choose_keys = {avail_train[int(i)] for i in ch_idx}
+        fit_keys = {k for k in avail_train if k not in choose_keys}
+        for n in N:
+            k, pl = n['key'], n.get('player')
+            if pl == p_test and k in test_keys:
+                n['split'] = 'test'
+            elif pl == p_train and k in fit_keys:
+                n['split'] = 'fit'
+            elif pl == p_train and k in choose_keys:
+                n['split'] = 'choose'
+            else:
+                n['split'] = 'guard'
+            n['held'] = (n['split'] != 'fit')
+        # Strict assertions
+        assert not (fit_keys & choose_keys) and not (fit_keys & test_keys) and not (choose_keys & test_keys)
+        for kt in test_keys:
+            for kfc in (fit_keys | choose_keys):
+                assert abs(kt - kfc) >= 2, f'Guard violation: test {kt} vs fit/choose {kfc}'
+        assert {n.get('player') for n in N if n['split'] in ('fit', 'choose')} == {p_train}
+        assert {n.get('player') for n in N if n['split'] == 'test'} == {p_test}
+        return dict(
+            splittable=True, player_split=True, train_player=p_train, test_player=p_test,
+            note='With 2 players, fit and choose share P1 (pitch-disjoint) while test is strictly unseen player P2 + pitch-disjoint + +/-1 guard semitone.',
+            fit_keys=sorted(fit_keys), choose_keys=sorted(choose_keys),
+            test_keys=sorted(test_keys), guard_keys=sorted(guard_keys),
+        )
+
     keys = sorted({n['key'] for n in N})
     if len(keys) < 9:
         for n in N:
             n['split'] = 'fit'
             n['held'] = False
-        return dict(splittable=False, fit_keys=keys, choose_keys=[], test_keys=[])
+        return dict(splittable=False, player_split=False, fit_keys=keys, choose_keys=[], test_keys=[], guard_keys=[])
 
-    # Choose ~20% well-spaced test keys across the compass, separated by >= 3 semitones
-    n_test = max(3, round(len(keys) * 0.20))
-    cand_idx = np.linspace(1, len(keys) - 2, n_test).round().astype(int)
-    test_keys = set()
-    for idx in cand_idx:
-        k = keys[int(idx)]
-        if all(abs(k - tk) >= 3 for tk in test_keys):
-            test_keys.add(k)
+    # Choose ~20-25% well-spaced test keys across the compass, separated by >= 3 semitones,
+    # preferring keys with fewer +/-1 neighbors when datasets are small (e.g., 9-note dulcimer).
+    n_test = max(3, round(len(keys) * 0.22))
+    if len(keys) <= 10:
+        # Pick 3 spaced keys that leave at least 6 non-guard keys for fit+choose
+        key_set = set(keys)
+        isolated = [k for k in keys if (k - 1) not in key_set and (k + 1) not in key_set]
+        test_keys = set()
+        for k in isolated:
+            if all(abs(k - tk) >= 3 for tk in test_keys):
+                test_keys.add(k)
+            if len(test_keys) >= 3:
+                break
+        if len(test_keys) < 3:
+            for idx in np.linspace(0, len(keys) - 1, 3).round().astype(int):
+                k = keys[int(idx)]
+                if all(abs(k - tk) >= 3 for tk in test_keys):
+                    test_keys.add(k)
+    else:
+        cand_idx = np.linspace(1, len(keys) - 2, n_test).round().astype(int)
+        test_keys = set()
+        for idx in cand_idx:
+            k = keys[int(idx)]
+            if all(abs(k - tk) >= 3 for tk in test_keys):
+                test_keys.add(k)
 
-    # Guard band: any key within +/-1 semitone of a test key MUST go to choose (never fit)
-    choose_keys = {k for k in keys if k not in test_keys and any(abs(k - tk) == 1 for tk in test_keys)}
+    # STRICT GUARD QUARANTINE: any key within +/-1 semitone of ANY test key is quarantined from BOTH fit AND choose
+    guard_keys = {k for k in keys if k not in test_keys and any(abs(k - tk) == 1 for tk in test_keys)}
+    rem = [k for k in keys if k not in test_keys and k not in guard_keys]
 
-    # Ensure choose has at least ~18% of keys even for sparse/non-chromatic scales (e.g. sitar, minor-3rd bass)
-    target_choose = max(3, round(len(keys) * 0.18))
-    rem = [k for k in keys if k not in test_keys and k not in choose_keys]
-    if len(choose_keys) < target_choose and len(rem) > target_choose:
-        need = target_choose - len(choose_keys)
-        for idx in np.linspace(0, len(rem) - 1, need + 2)[1:-1].round().astype(int):
-            choose_keys.add(rem[int(idx)])
+    target_choose = max(2, round(len(rem) * 0.25))
+    if len(rem) < target_choose + 3:
+        for n in N:
+            n['split'] = 'fit'; n['held'] = False
+        return dict(splittable=False, player_split=False, fit_keys=keys, choose_keys=[], test_keys=[], guard_keys=[])
+    ch_idx = np.linspace(0, len(rem) - 1, target_choose + 2)[1:-1].round().astype(int)
+    choose_keys = {rem[int(i)] for i in ch_idx}
+    fit_keys = {k for k in rem if k not in choose_keys}
 
-    fit_keys = {k for k in keys if k not in test_keys and k not in choose_keys}
-
-    # Strict leakage assertions
+    # Strict leakage assertions: disjoint AND +/-1 guard around test from BOTH fit AND choose
     assert not (fit_keys & choose_keys) and not (fit_keys & test_keys) and not (choose_keys & test_keys)
     for kt in test_keys:
-        for kf in fit_keys:
-            assert abs(kt - kf) >= 2, f'Split leakage: test key {kt} neighbors fit key {kf}'
+        for kfc in (fit_keys | choose_keys):
+            assert abs(kt - kfc) >= 2, f'Guard violation: test key {kt} neighbors fit/choose key {kfc}'
 
     for n in N:
         k = n['key']
-        n['split'] = 'test' if k in test_keys else ('choose' if k in choose_keys else 'fit')
+        n['split'] = 'test' if k in test_keys else ('choose' if k in choose_keys else ('fit' if k in fit_keys else 'guard'))
         n['held'] = (n['split'] != 'fit')
 
     return dict(
         splittable=True,
+        player_split=False,
         fit_keys=sorted(fit_keys),
         choose_keys=sorted(choose_keys),
         test_keys=sorted(test_keys),
+        guard_keys=sorted(guard_keys),
     )
 
 
-def notes(name, most=180, secs=5.0):
-    """the set's notes cut and loaded: x from the onset (with 10 ms before), key, vel, string, split ('fit'|'choose'|'test')"""
+def notes(name, most=180, secs=5.0, do_split=True):
+    """the set's notes cut and loaded: x from the onset (with 10 ms before), key, vel, string, seg_s, split"""
     out = []
     # Cache loaded long segmented files in memory during one call
     long_cache = {}
@@ -459,7 +542,7 @@ def notes(name, most=180, secs=5.0):
             s0, s1 = r['seg']
             a, b = int(s0 * SR), min(len(full_x), int(s1 * SR))
             x = clean(full_x[a:b], r['key'])
-            out.append(dict(r, x=x))
+            out.append(dict(r, x=x, seg_s=(round(s0, 4), round(s1, 4))))
         else:
             x = clean(load(r['file']), min(r.get('key') or 40, r['run'][0] if 'run' in r else 127))
             if 'run' in r:
@@ -469,10 +552,10 @@ def notes(name, most=180, secs=5.0):
                     continue
                 for i, a in enumerate(at):
                     b = at[i + 1] - 480 if i + 1 < len(at) else len(x)
-                    out.append(dict(r, key=lo + i, x=x[a:b]))
+                    out.append(dict(r, key=lo + i, x=x[a:b], seg_s=(round(a / SR, 4), round(b / SR, 4))))
             else:
-                out.append(dict(r, x=x))
-    out.sort(key=lambda r: (r.get('string') if r.get('string') is not None else -1, round(r['vel'], 2), r['key'], str(r.get('take'))))
+                out.append(dict(r, x=x, seg_s=(0.0, round(len(x) / SR, 4))))
+    out.sort(key=lambda r: (str(r.get('player') or ''), r.get('string') if r.get('string') is not None else -1, round(r['vel'], 2), r['key'], str(r.get('take'))))
     if len(out) > most:
         out = [out[int(i)] for i in np.linspace(0, len(out) - 1, most)]
     for r in out:
@@ -484,7 +567,8 @@ def notes(name, most=180, secs=5.0):
         y[480 - (o - a):480 - (o - a) + len(z)][:] = z[:len(y) - (480 - (o - a))]
         r['x'] = y
         r['len'] = min(len(z), len(y)) / SR
-    split_three(out)
+    if do_split:
+        split_three(out)
     return out
 
 

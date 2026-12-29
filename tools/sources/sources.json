@@ -2435,34 +2435,34 @@
   {
     "id": "ergo",
     "title": "Ergo Electric Upright Bass",
-    "maker": "Karoryfer",
-    "year": "2021",
+    "maker": "D. Smolken / Karoryfer Lecolds",
+    "year": "2014",
     "page": "https://github.com/sfzinstruments/karoryfer.ergo",
     "doi": "unknown",
     "license": "CC0 1.0",
-    "licenseAt": "open-sfz/sfzinstruments__karoryfer.ergo/LICENSE and README.md",
+    "licenseAt": "open-sfz/sfzinstruments__karoryfer.ergo/files/LICENSE and files/readme.txt",
     "verdict": "open",
     "folders": [
       "open-sfz/sfzinstruments__karoryfer.ergo"
     ],
-    "note": "Fretless electric upright pizzicato single notes across multiple dynamics and round-robins. Inventory covers local holdings.",
+    "note": "Fretless electric upright pizzicato single notes across multiple dynamics and round-robins. Terms read in files/LICENSE (CC0 1.0 Universal) and files/readme.txt (Copyright 2014 Karoryfer Lecolds, royalty-free commercial/non-commercial use; GitHub mirror 2021). Inventory covers local holdings.",
     "bytes": 249061978,
     "files": 403
   },
   {
     "id": "growlybass",
     "title": "Growlybass",
-    "maker": "Karoryfer",
-    "year": "2022",
+    "maker": "Karoryfer Lecolds",
+    "year": "2014",
     "page": "https://github.com/sfzinstruments/karoryfer.growlybass",
     "doi": "unknown",
     "license": "CC0 1.0",
-    "licenseAt": "open-sfz/sfzinstruments__karoryfer.growlybass/LICENSE and README.md",
+    "licenseAt": "open-sfz/sfzinstruments__karoryfer.growlybass/files/LICENSE and files/readme.txt",
     "verdict": "open",
     "folders": [
       "open-sfz/sfzinstruments__karoryfer.growlybass"
     ],
-    "note": "Roundwound electric bass single notes across dynamics and round-robins used as open baseline for slap and popped bass physics. Inventory covers local holdings.",
+    "note": "Roundwound electric bass single notes across dynamics and round-robins used as open baseline for slap and popped bass physics. Terms read in files/LICENSE (CC0 1.0 Universal) and files/readme.txt (Copyright 2014 Karoryfer Lecolds, royalty-free commercial/non-commercial use; GitHub mirror 2022). Inventory covers local holdings.",
     "bytes": 190765200,
     "files": 389
   },
@@ -2474,12 +2474,12 @@
     "page": "https://github.com/sfzinstruments/hungarian_zither",
     "doi": "unknown",
     "license": "CC0 1.0",
-    "licenseAt": "open-sfz/sfzinstruments__hungarian_zither/LICENSE and README.md",
+    "licenseAt": "open-sfz/sfzinstruments__hungarian_zither/files/LICENSE and files/README.md",
     "verdict": "open",
     "folders": [
       "open-sfz/sfzinstruments__hungarian_zither"
     ],
-    "note": "Wire-strung box zither reference used as cross-check alongside VCSL dan tranh for hammered dulcimer derivation. Inventory covers local holdings.",
+    "note": "Wire-strung box zither reference. Terms read in files/LICENSE (CC0 1.0 Universal) and files/README.md. Inventory covers local holdings.",
     "bytes": 178322902,
     "files": 219
   }

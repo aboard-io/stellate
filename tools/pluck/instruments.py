@@ -3,7 +3,9 @@ row. open: the open strings' keys, or (every) the anchors a string-a-key instrum
 lengths there. B0: the stiffness expected (a prior, weakly held). pluck and pickup: (least, start, most) metres from the
 bridge. Q: a body mode's least, usual and most. modes 0: no body (a pickup). was: a model already shipped to beat.
 
-All datasets listed in `sets` are verified open sources in refs.py."""
+Pickup and release priors (pickHz, pickQ, relLoss, relMs) are hand-chosen magnetic-coil and damper defaults carried from
+initial instrument definitions (03b951bee for electric/bass/picked; f9390e57c for muted/harmonics/fretless/slap/pop) rather
+than fitted from closed recordings. All datasets listed in `sets` are verified open sources in refs.py."""
 
 GTR = [40, 45, 50, 55, 59, 64]
 INST = dict(
@@ -23,34 +25,36 @@ INST = dict(
               relLoss=4, relMs=60, symp=1),
     ukulele=dict(loud=-23.5, least=(.2, 1e-3), model=7, sets=['ukulele'], open=[67, 60, 64, 69], scale=.43, frets=19, B0=[5e-5, 8e-5, 7e-5, 5e-5], pluck=(.04, [.1], .22), fc=[1500, 2800, 6000], lev=[-32, -23, -17], relLoss=30, relMs=20, secs=3),
     banjo=dict(model=8, loud=-22.5, sets=['banjo'], open=GTR, scale=.63, frets=20, B0=[1.5e-4, 1.2e-4, 8e-5, 5e-5, 3e-5, 2e-5], pluck=(.02, [.05, .1], .2), fc=[2500, 5000, 9000], lev=[-32, -23, -17], relLoss=30, relMs=18, secs=2.2, Q=(6, 14, 30)),
-    # Sitar: CC0 single notes alone (guitars/sitar-discordgm) + curved jawari bridge physics
-    # (van Walstijn, Bridges & Mehes 2016 DAFx-16: x_b=10..20 mm; Siddiq 2012; Issanchou et al. 2016: B~1.78e-5)
+    # Sitar: CC0 single notes alone (guitars/sitar-discordgm) + curved-bridge obstacle physics
+    # (Siddiq 2012, Archives of Acoustics 37(1):73-79; van Walstijn, Bridges & Mehes 2016, DAFx-16:175-182, tanpura Table 1)
     sitar=dict(model=9, buzz=[2.6, 3, .055, .016, .018, .07], touch='held', sets=['sitar'], open=[36, 43, 48, 55, 60], scale=.88, frets=20,
                B0=[1.8e-5, 1.5e-5, 1.2e-5, 1.0e-5, 8e-6], pluck=(.02, [.06, .12], .24), fc=[2000, 4200, 7800], lev=[-30, -23, -18],
                symp=.9, relLoss=22, relMs=30, Q=(10, 22, 42), modes=64, secs=5.0),
     dantranh=dict(model=12, sets=['dantranh'], every=True, open=[47, 56, 65, 74, 83], len=[1.0, .8, .55, .36, .22], B0=[2e-4, 2e-4, 2e-4, 2e-4, 2e-4], pluck=(.01, [.03, .08], .25), fc=[2500, 4500, 8000], relLoss=8, relMs=40),
-    # Muted electric guitar: Guitar-TECHS PalmMute DI (CC BY 4.0, Pedroza et al. 2025) + palm-mute physics (Biral et al. 2014)
+    # Muted electric guitar: Guitar-TECHS PalmMute DI (CC BY 4.0, Pedroza et al. 2025) + palm damping near bridge (Biral et al. 2014, ICMC-SMC:1483-1490)
+    # pickHz/pickQ/relLoss/relMs are hand-chosen coil/damper priors from f9390e57c.
     muted=dict(model=14, loud=-24, levels=False, sets=['muted'], open=GTR, scale=.648, frets=22,
                B0=[1.4e-4, 9e-5, 5e-5, 9e-5, 3e-5, 1.5e-5], pluck=(.03, [.08, .14], .26), fc=[900, 2100, 3800],
                pickup=(.02, [.04, .11], .20), lev=[-33, -25, -20], pickHz=3500, pickQ=2.0, symp=0, relLoss=40, relMs=12, modes=0, secs=1.2),
-    # Guitar harmonics: Guitar-TECHS Natural Harmonics DI (CC BY 4.0, Pedroza et al. 2025) + nodal damping physics (Penttinen et al. 2006)
+    # Guitar harmonics: Guitar-TECHS Natural Harmonics DI (CC BY 4.0, Pedroza et al. 2025); hand-chosen coil/damper priors from f9390e57c.
     harmonics=dict(model=15, loud=-26, levels=False, sets=['harmonics'], open=[k + 12 for k in GTR], scale=.324, frets=24,
                    B0=[8e-5, 6e-5, 4e-5, 4e-5, 2.5e-5, 1.5e-5], pluck=(.015, [.05, .09], .15), fc=[1400, 3000, 6000],
                    pickup=(.015, [.04, .09], .15), lev=[-32, -23, -18], pickHz=3800, pickQ=1.8, symp=.5, relLoss=28, relMs=22, modes=0, secs=4.0),
-    # Fretless bass: open-sfz fretless electric upright pizzicato (CC0 1.0) + finger-flesh termination physics (Penttinen et al. 2006)
+    # Fretless bass: open-sfz Ergo fretless electric upright pizzicato (CC0 1.0) + fingertip-flesh damping trend (Penttinen et al. 2006, JASA 120(6):4052-4063)
+    # pickHz/pickQ/relLoss/relMs are hand-chosen coil/damper priors from 03b951bee / f9390e57c.
     fretless=dict(model=16, loud=-22, sets=['fretless'], open=[28, 33, 38, 43], scale=.864, frets=24,
                   B0=[1.3e-4, 1.0e-4, 5e-5, 3e-5], pluck=(.04, [.09, .18], .35), fc=[320, 1100, 2600],
                   pickup=(.02, [.06, .14], .28), lev=[-31, -22, -17], pickHz=3000, pickQ=1.5, symp=.25, relLoss=25, relMs=25, modes=0, secs=4.5),
-    # Roundwound electric bass relative (CC0 1.0) used as the measured string/pickup base for slap and pop bass
+    # Roundwound electric bass relative (CC0 1.0, Growlybass) used as open string/pickup baseline for popped bass; hand coil/damper priors from f9390e57c.
     growlybass=dict(model=17, loud=-22, sets=['growlybass'], open=[28, 33, 38, 43], scale=.864, frets=20,
                     B0=[1.3e-4, 1.0e-4, 5e-5, 3e-5], pluck=(.04, [.09, .18], .35), fc=[500, 1800, 4200],
                     pickup=(.02, [.06, .14], .28), lev=[-31, -22, -17], pickHz=3500, pickQ=1.5, symp=.3, relLoss=28, relMs=20, modes=0, secs=4.5),
-    # Box-zither relative (CC0 1.0) used with dantranh for hammered dulcimer and koto
+    # Box-zither relative (CC0 1.0, Hungarian Zither) kept for reference checks.
     hungarian_zither=dict(model=13, loud=-26, sets=['hungarian_zither'], every=True, open=[43, 50, 57, 64, 71, 79],
                           len=[.70, .58, .46, .35, .26, .18], B0=[1.5e-4, 1.6e-4, 1.8e-4, 2.0e-4, 2.4e-4, 3.0e-4],
                           pluck=(.01, [.04, .09], .22), fc=[1500, 3200, 6200], lev=[-31, -23, -18],
                           symp=.7, relLoss=4, relMs=40, Q=(10, 24, 45), modes=64, secs=4.5),
-    # Pear-bowl lute relative (PipaSet, CC BY 4.0) used to cross-check oud and koto wood/plectrum radiation
+    # Pear-bowl lute relative (PipaSet, CC BY 4.0) kept for reference checks.
     pipaset=dict(model=11, loud=-26, sets=['pipaset'], open=[45, 50, 52, 57], scale=.70, frets=30,
                  B0=[8e-5, 7e-5, 6e-5, 5e-5], pluck=(.02, [.06, .12], .24), fc=[1500, 3200, 6500], lev=[-31, -23, -18],
                  symp=.6, relLoss=25, relMs=25, Q=(10, 24, 45), modes=64, secs=3.5),

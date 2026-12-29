@@ -1,6 +1,17 @@
 {
  "redo": [
   {
+   "id": "Plucked instruments",
+   "replacements": [
+    "sitar",
+    "guitar-techs",
+    "growlybass",
+    "dark",
+    "yr"
+   ],
+   "needed": "Sitar, guitar harmonics, and slap bass remain on trunk rows fitted from closed libraries (round 2 kept trunk because sitar lost on the locked CC0 test set, harmonics failed adjacent-key evenness and bell attack, and no open single-note slap bass bank exists). Need a larger open sitar bank, a dedicated open single-note slap bass bank, and improved harmonic-node attack modeling before replacing them."
+  },
+  {
    "id": "Reeds and brass",
    "replacements": [
     "iowa",
@@ -59,7 +70,7 @@
    "id": "gm",
    "group": "Cards",
    "name": "GM sample card",
-   "learned": "128 programs and Standard keys 27–87. Retuned and companded PCM, no weights.",
+   "learned": "128 programs and Standard keys 27\u201387. Retuned and companded PCM, no weights.",
    "tool": "tools/make_gm_card.py",
    "output": [
     "ui/cards/gm.bin"
@@ -715,7 +726,7 @@
   {
    "id": "ddsp-fam-0",
    "group": "Cards",
-   "name": "DDSP PIANO 0–7",
+   "name": "DDSP PIANO 0\u20137",
    "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
@@ -737,7 +748,7 @@
   {
    "id": "ddsp-fam-1",
    "group": "Cards",
-   "name": "DDSP CHROMATIC PERCUSSION 8–15",
+   "name": "DDSP CHROMATIC PERCUSSION 8\u201315",
    "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
@@ -758,7 +769,7 @@
   {
    "id": "ddsp-fam-2",
    "group": "Cards",
-   "name": "DDSP ORGAN 16–23",
+   "name": "DDSP ORGAN 16\u201323",
    "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
@@ -779,7 +790,7 @@
   {
    "id": "ddsp-fam-3",
    "group": "Cards",
-   "name": "DDSP GUITAR 24–31",
+   "name": "DDSP GUITAR 24\u201331",
    "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
@@ -801,7 +812,7 @@
   {
    "id": "ddsp-fam-4",
    "group": "Cards",
-   "name": "DDSP BASS 32–39",
+   "name": "DDSP BASS 32\u201339",
    "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
@@ -822,7 +833,7 @@
   {
    "id": "ddsp-fam-5",
    "group": "Cards",
-   "name": "DDSP STRINGS 40–47",
+   "name": "DDSP STRINGS 40\u201347",
    "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
@@ -844,7 +855,7 @@
   {
    "id": "ddsp-fam-6",
    "group": "Cards",
-   "name": "DDSP ENSEMBLE 48–55",
+   "name": "DDSP ENSEMBLE 48\u201355",
    "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
@@ -865,7 +876,7 @@
   {
    "id": "ddsp-fam-7",
    "group": "Cards",
-   "name": "DDSP BRASS 56–63",
+   "name": "DDSP BRASS 56\u201363",
    "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
@@ -886,7 +897,7 @@
   {
    "id": "ddsp-fam-8",
    "group": "Cards",
-   "name": "DDSP REED 64–71",
+   "name": "DDSP REED 64\u201371",
    "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
@@ -908,7 +919,7 @@
   {
    "id": "ddsp-fam-9",
    "group": "Cards",
-   "name": "DDSP PIPE 72–79",
+   "name": "DDSP PIPE 72\u201379",
    "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
@@ -929,7 +940,7 @@
   {
    "id": "ddsp-fam-10",
    "group": "Cards",
-   "name": "DDSP SYNTH LEAD 80–87",
+   "name": "DDSP SYNTH LEAD 80\u201387",
    "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
@@ -950,7 +961,7 @@
   {
    "id": "ddsp-fam-11",
    "group": "Cards",
-   "name": "DDSP SYNTH PAD 88–95",
+   "name": "DDSP SYNTH PAD 88\u201395",
    "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
@@ -971,7 +982,7 @@
   {
    "id": "ddsp-fam-12",
    "group": "Cards",
-   "name": "DDSP SYNTH EFFECTS 96–103",
+   "name": "DDSP SYNTH EFFECTS 96\u2013103",
    "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
@@ -992,7 +1003,7 @@
   {
    "id": "ddsp-fam-13",
    "group": "Cards",
-   "name": "DDSP ETHNIC 104–111",
+   "name": "DDSP ETHNIC 104\u2013111",
    "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
@@ -1013,7 +1024,7 @@
   {
    "id": "ddsp-fam-14",
    "group": "Cards",
-   "name": "DDSP PERCUSSIVE 112–119",
+   "name": "DDSP PERCUSSIVE 112\u2013119",
    "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
@@ -1034,7 +1045,7 @@
   {
    "id": "ddsp-fam-15",
    "group": "Cards",
-   "name": "DDSP SOUND EFFECTS 120–127",
+   "name": "DDSP SOUND EFFECTS 120\u2013127",
    "learned": "Bark envelope and noise trajectories from ROM zones and FluidR3 GM card. Build input revision unlogged.",
    "tool": "tools/playernet_train/train_cards.mjs, tools/playernet_train/rom_extractor.mjs",
    "output": [
@@ -1649,7 +1660,7 @@
    "id": "listen",
    "group": "Evaluation",
    "name": "Listening comparisons",
-   "learned": "Apple second sets including fiddle, tenor and English horn, Logic music box and melodica. The pluck fitter also calls this reader, see separate blocked rows. Pan pipes and shakuhachi are listening inputs. The later wind fits do not record their input directories.",
+   "learned": "Apple second sets including fiddle, tenor and English horn, Logic music box and melodica. Historical closed pluck fits (kept for sitar, harmonics, and slap) read this catalog; the current open-pluck reader refuses closed names. Pan pipes and shakuhachi are listening inputs. The later wind fits do not record their input directories.",
    "tool": "tools/model_lab/heard.py",
    "output": [
     "tools/model_lab/hearing_score.py"
@@ -2483,19 +2494,19 @@
    "id": "pluck-dulcimer",
    "group": "Plucked strings",
    "name": "Plucked dulcimer",
-   "learned": "Derived from open VCSL dan tranh (29 fit, 9 choose, 9 test) and Hungarian zither cross-check (36 fit, 36 choose, 18 test) with published hammered-dulcimer trapezoidal box and 3-string steel hammer acoustics (Heydarian & Jones 2008; Rostami Mosen et al. 2021).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Derived from open VCSL dan tranh zither (27 fit, 9 choose, 11 test; manifest 64eddfc2) with struck wooden-hammer contact and Western 3-string steel course scaling (design choice; Heydarian & Jones 2008 documents Persian 4-string santur, B=0.00031; audited against CC BY 4.0 Freesound pack 19445 dulcimer recordings). Release priors from instruments.py; middle v100 level calibrated to trunk for mix parity.",
+   "tool": "tools/pluck/fit_round2.py, polish_r2.py, table.py",
    "output": [
     "tools/pluck/fitted/dulcimer.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "vcsl",
-    "hungarian-zither"
+    "vcsl"
    ],
    "evidence": [
     "tools/pluck/fitted/dulcimer.json:1",
-    "tools/pluck/fit_open.py:1",
+    "tools/pluck/fit_round2.py:1",
+    "tools/pluck/polish_r2.py:1",
     "tools/pluck/refs.py:1",
     "tools/pluck/table.py:1"
    ],
@@ -2563,8 +2574,8 @@
    "id": "pluck-fretless",
    "group": "Plucked strings",
    "name": "Plucked fretless",
-   "learned": "Fretless string loss, finger-flesh stop damping (1.7 + 1.3/kHz), pickup spectrum, attack and noise from open Ergo fretless pizzicato notes (62 fit, 34 choose, 34 locked test; pitch-disjoint).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Fretless string loss, smoothed magnetic pickup spectrum, finger-flesh stop damping trend (Penttinen et al. 2006), attack, and noise from open Ergo fretless electric upright pizzicato notes (72 fit, 24 choose, 34 locked test; guard-disjoint, manifest 64eddfc2). Pickup coil and release priors (3000 Hz/Q1.5, 25/25) carried from instruments.py (03b951bee/f9390e57c); middle v100 level calibrated to trunk.",
+   "tool": "tools/pluck/fit_round2.py, polish_r2.py, table.py",
    "output": [
     "tools/pluck/fitted/fretless.json",
     "src/stellate88/GuitarTables.h"
@@ -2574,7 +2585,8 @@
    ],
    "evidence": [
     "tools/pluck/fitted/fretless.json:1",
-    "tools/pluck/fit_open.py:1",
+    "tools/pluck/fit_round2.py:1",
+    "tools/pluck/polish_r2.py:1",
     "tools/pluck/refs.py:1",
     "tools/pluck/table.py:1"
    ],
@@ -2657,22 +2669,28 @@
    "id": "pluck-harmonics",
    "group": "Plucked strings",
    "name": "Plucked harmonics",
-   "learned": "Harmonic string loss, magnetic pickup spectrum, attack and noise from open Guitar-TECHS direct-input natural harmonics (30 fit, 6 choose, 13 locked test; pitch-disjoint).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Kept trunk bit-for-bit (Round 2 Guitar-TECHS refit failed adjacent-key evenness 5.98 vs 4.40 dB and lost bell attack). Trunk fitted constants from closed harmonics library (14 fit, 3 held): B0, la/lb/lc/w/gain/gainUp, G/hG/H/R, pluckM, fc, lev, symp, burst, 80 body modes, under/wide/blur/follow/steep; open/scale/frets/relLoss/relMs are hand priors (f9390e57c).",
+   "tool": "tools/pluck/fit.py, table.py (kept trunk)",
    "output": [
     "tools/pluck/fitted/harmonics.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "guitar-techs"
+    "gb"
    ],
    "evidence": [
     "tools/pluck/fitted/harmonics.json:1",
-    "tools/pluck/fit_open.py:1",
-    "tools/pluck/refs.py:1",
-    "tools/pluck/table.py:1"
+    "tools/pluck/fit.py:461",
+    "tools/model_lab/heard.py:94",
+    "tools/model_lab/heard.py:99"
    ],
-   "verdict": "clean"
+   "verdict": "must be redone",
+   "redo": [
+    "Plucked instruments"
+   ],
+   "replacements": [
+    "guitar-techs"
+   ]
   },
   {
    "id": "pluck-harp",
@@ -2806,8 +2824,8 @@
    "id": "pluck-koto",
    "group": "Plucked strings",
    "name": "Plucked koto",
-   "learned": "Derived from open VCSL dan tranh movable-bridge zither (29 fit, 9 choose, 9 test) with published paulownia koto body, Tetron string and movable-bridge acoustics (Kita & Seo 2026; Coaldrake 2020; Obata & Sugita 1931; Ando 1989).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Derived from open VCSL dan tranh movable-bridge zither (27 fit, 9 choose, 11 test; manifest 64eddfc2) with nearly equal string tension (~171 N, ratio 1.00) and published paulownia koto acoustics (Ando 1989; Obata & Sugita 1931; Coaldrake 2020; Kita & Seo 2026). Release priors from instruments.py; middle v100 level calibrated to trunk for mix parity.",
+   "tool": "tools/pluck/fit_round2.py, polish_r2.py, table.py",
    "output": [
     "tools/pluck/fitted/koto.json",
     "src/stellate88/GuitarTables.h"
@@ -2817,7 +2835,8 @@
    ],
    "evidence": [
     "tools/pluck/fitted/koto.json:1",
-    "tools/pluck/fit_open.py:1",
+    "tools/pluck/fit_round2.py:1",
+    "tools/pluck/polish_r2.py:1",
     "tools/pluck/refs.py:1",
     "tools/pluck/table.py:1"
    ],
@@ -2879,8 +2898,8 @@
    "id": "pluck-muted",
    "group": "Plucked strings",
    "name": "Plucked muted",
-   "learned": "String loss, palm-mute damping, pickup spectrum, attack and noise from open Guitar-TECHS direct-input palm-muted notes (98 fit, 81 choose, 40 locked test; pitch-disjoint).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Palm-muted string loss, smoothed magnetic pickup spectrum, pick contact, and fast damping from open Guitar-TECHS PalmMute DI single notes split by player with guard semitones (P1 29 fit / 10 choose, 155 guard, P2 25 locked test; manifest 64eddfc2) and palm-damping physics (Biral et al. 2014). Pickup coil and release priors (3500 Hz/Q2, 40/12) carried from instruments.py (f9390e57c); middle v100 level calibrated to trunk.",
+   "tool": "tools/pluck/fit_round2.py, polish_r2.py, table.py",
    "output": [
     "tools/pluck/fitted/muted.json",
     "src/stellate88/GuitarTables.h"
@@ -2890,7 +2909,8 @@
    ],
    "evidence": [
     "tools/pluck/fitted/muted.json:1",
-    "tools/pluck/fit_open.py:1",
+    "tools/pluck/fit_round2.py:1",
+    "tools/pluck/polish_r2.py:1",
     "tools/pluck/refs.py:1",
     "tools/pluck/table.py:1"
    ],
@@ -2946,19 +2966,19 @@
    "id": "pluck-oud",
    "group": "Plucked strings",
    "name": "Plucked oud",
-   "learned": "Derived from open Iowa classical nylon guitar (66 fit, 45 choose, 29 test) and Pipaset pear-bowl cross-check (45 fit, 40 choose, 18 test) with published oud bowl/bridge acoustics (Degirmenli 2026a/b) and fretless finger damping (Penttinen 2006).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Derived from open Iowa classical nylon guitar freshly fitted on the guard-split Round-2 set (30 fit, 21 choose, 53 guard, 36 test; manifest 64eddfc2) with bounded-Q modal body and published oud bowl/bridge acoustics (Degirmenli 2026a/b: 585 mm scale, 129.69 Hz Helmholtz, 210\u2013292 Hz bridge mobility) and fretless fingertip damping trend (Penttinen et al. 2006). Release priors from instruments.py; middle v100 level calibrated to trunk for mix parity.",
+   "tool": "tools/pluck/fit_round2.py, polish_r2.py, table.py",
    "output": [
     "tools/pluck/fitted/oud.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "iowa",
-    "pipaset"
+    "iowa"
    ],
    "evidence": [
     "tools/pluck/fitted/oud.json:1",
-    "tools/pluck/fit_open.py:1",
+    "tools/pluck/fit_round2.py:1",
+    "tools/pluck/polish_r2.py:1",
     "tools/pluck/refs.py:1",
     "tools/pluck/table.py:1"
    ],
@@ -3058,8 +3078,8 @@
    "id": "pluck-pop",
    "group": "Plucked strings",
    "name": "Plucked pop",
-   "learned": "Roundwound bass string and pickup baseline from open Growlybass (107 fit, 37 choose, 36 test) extrapolated with hooked finger-pop and steep fret-snap physics (no direct open pop single-note bank).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Roundwound bass string and smoothed magnetic pickup baseline from open Growlybass (107 fit, 37 choose, 36 test; guard-disjoint, manifest 64eddfc2) with hooked finger-pop excitation and length-scaled fret-snap physics (no direct open pop single-note bank). Pickup coil and release priors (3500 Hz/Q1.5, 28/20) carried from instruments.py (f9390e57c); middle v100 level calibrated to trunk.",
+   "tool": "tools/pluck/fit_round2.py, polish_r2.py, table.py",
    "output": [
     "tools/pluck/fitted/pop.json",
     "src/stellate88/GuitarTables.h"
@@ -3069,7 +3089,8 @@
    ],
    "evidence": [
     "tools/pluck/fitted/pop.json:1",
-    "tools/pluck/fit_open.py:1",
+    "tools/pluck/fit_round2.py:1",
+    "tools/pluck/polish_r2.py:1",
     "tools/pluck/refs.py:1",
     "tools/pluck/table.py:1"
    ],
@@ -3250,43 +3271,58 @@
    "id": "pluck-sitar",
    "group": "Plucked strings",
    "name": "Plucked sitar",
-   "learned": "String loss, 64-mode wooden resonator body, curved jawari bridge contact, attack and noise from CC0 Discord 105 sitar plucks alone (16 fit, 5 choose, 5 locked test; pitch-disjoint).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Kept trunk bit-for-bit (Round 2 CC0-only refit lost to trunk on locked sitar test E 5.58->6.81, decay 2.61->3.54 dB). Trunk constants fitted to sitar + closed sitar2 (57 fit, 14 held): B0, la/lb/lc/w/gain/gainUp, G/hG/H/R, pluckM, fc, lev, symp, burst, 80 body modes, under/wide/blur/follow/fretLoss/steep/glide/buzz; open/scale/frets/relLoss/relMs are hand priors.",
+   "tool": "tools/pluck/fit.py, table.py (kept trunk)",
    "output": [
     "tools/pluck/fitted/sitar.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
+    "gb",
     "sitar"
    ],
    "evidence": [
     "tools/pluck/fitted/sitar.json:1",
-    "tools/pluck/fit_open.py:1",
-    "tools/pluck/refs.py:1",
-    "tools/pluck/table.py:1"
+    "tools/pluck/fit.py:461",
+    "tools/model_lab/heard.py:94",
+    "tools/model_lab/heard.py:106"
    ],
-   "verdict": "clean"
+   "verdict": "must be redone",
+   "redo": [
+    "Plucked instruments"
+   ],
+   "replacements": [
+    "sitar"
+   ]
   },
   {
    "id": "pluck-slap",
    "group": "Plucked strings",
    "name": "Plucked slap",
-   "learned": "Roundwound bass string and pickup baseline from open Growlybass (107 fit, 37 choose, 36 test) extrapolated with struck thumb-slap and unilateral fret-collision physics (no direct open slap single-note bank).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Kept trunk bit-for-bit (no direct open slap single-note bank; trunk won 5/5 blind comparisons). Trunk fitted constants from closed slap library (45 fit, 11 held, plus post-fit fc[2]*=1.12): B0, la/lb/lc/w/gain/gainUp, G/hG/H/R, pluckM, pickupM, fc, lev, symp, burst, wide/blur/follow/fretLoss/steep/glide; open/scale/frets/struck/pickHz/pickQ/relLoss/relMs are hand priors (f9390e57c).",
+   "tool": "tools/pluck/fit.py, table.py (kept trunk)",
    "output": [
     "tools/pluck/fitted/slap.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "growlybass"
+    "gb"
    ],
    "evidence": [
     "tools/pluck/fitted/slap.json:1",
-    "tools/pluck/fit_open.py:1",
-    "tools/pluck/refs.py:1",
-    "tools/pluck/table.py:1"
+    "tools/pluck/fit.py:461",
+    "tools/model_lab/heard.py:94",
+    "tools/model_lab/heard.py:100"
    ],
-   "verdict": "clean"
+   "verdict": "must be redone",
+   "redo": [
+    "Plucked instruments"
+   ],
+   "replacements": [
+    "growlybass",
+    "dark",
+    "yr"
+   ]
   },
   {
    "id": "skin-sleighbell",
@@ -6545,20 +6581,20 @@
    "id": "spl-dulcimer",
    "group": "SPL",
    "name": "dulcimer",
-   "learned": "Derived from open VCSL dan tranh (29 fit, 9 choose, 9 test) and Hungarian zither cross-check (36 fit, 36 choose, 18 test) with published hammered-dulcimer trapezoidal box and 3-string steel hammer acoustics (Heydarian & Jones 2008; Rostami Mosen et al. 2021).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Derived from open VCSL dan tranh zither (27 fit, 9 choose, 11 test; manifest 64eddfc2) with struck wooden-hammer contact and Western 3-string steel course scaling (design choice; Heydarian & Jones 2008 documents Persian 4-string santur, B=0.00031; audited against CC BY 4.0 Freesound pack 19445 dulcimer recordings). Release priors from instruments.py; middle v100 level calibrated to trunk for mix parity.",
+   "tool": "tools/pluck/fit_round2.py, polish_r2.py, table.py",
    "output": [
     "tools/pluck/fitted/dulcimer.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "vcsl",
-    "hungarian-zither"
+    "vcsl"
    ],
    "evidence": [
     "ui/spl/instruments/dulcimer.spl:1",
     "tools/pluck/fitted/dulcimer.json:1",
-    "tools/pluck/fit_open.py:1",
+    "tools/pluck/fit_round2.py:1",
+    "tools/pluck/polish_r2.py:1",
     "tools/pluck/refs.py:1",
     "tools/pluck/table.py:1"
    ],
@@ -6789,8 +6825,8 @@
    "id": "spl-fretless-bass",
    "group": "SPL",
    "name": "fretless-bass",
-   "learned": "Fretless string loss, finger-flesh stop damping (1.7 + 1.3/kHz), pickup spectrum, attack and noise from open Ergo fretless pizzicato notes (62 fit, 34 choose, 34 locked test; pitch-disjoint).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Fretless string loss, smoothed magnetic pickup spectrum, finger-flesh stop damping trend (Penttinen et al. 2006), attack, and noise from open Ergo fretless electric upright pizzicato notes (72 fit, 24 choose, 34 locked test; guard-disjoint, manifest 64eddfc2). Pickup coil and release priors (3000 Hz/Q1.5, 25/25) carried from instruments.py (03b951bee/f9390e57c); middle v100 level calibrated to trunk.",
+   "tool": "tools/pluck/fit_round2.py, polish_r2.py, table.py",
    "output": [
     "tools/pluck/fitted/fretless.json",
     "src/stellate88/GuitarTables.h"
@@ -6801,7 +6837,8 @@
    "evidence": [
     "ui/spl/instruments/fretless-bass.spl:1",
     "tools/pluck/fitted/fretless.json:1",
-    "tools/pluck/fit_open.py:1",
+    "tools/pluck/fit_round2.py:1",
+    "tools/pluck/polish_r2.py:1",
     "tools/pluck/refs.py:1",
     "tools/pluck/table.py:1"
    ],
@@ -6887,25 +6924,31 @@
    "id": "spl-guitar-harmonics",
    "group": "SPL",
    "name": "guitar-harmonics",
-   "learned": "Harmonic string loss, magnetic pickup spectrum, attack and noise from open Guitar-TECHS direct-input natural harmonics (30 fit, 6 choose, 13 locked test; pitch-disjoint).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Kept trunk bit-for-bit (Round 2 Guitar-TECHS refit failed adjacent-key evenness 5.98 vs 4.40 dB and lost bell attack). Trunk fitted constants from closed harmonics library (14 fit, 3 held): B0, la/lb/lc/w/gain/gainUp, G/hG/H/R, pluckM, fc, lev, symp, burst, 80 body modes, under/wide/blur/follow/steep; open/scale/frets/relLoss/relMs are hand priors (f9390e57c).",
+   "tool": "tools/pluck/fit.py, table.py (kept trunk)",
    "output": [
     "tools/pluck/fitted/harmonics.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "guitar-techs"
+    "gb"
    ],
    "evidence": [
     "ui/spl/instruments/guitar-harmonics.spl:1",
     "tools/pluck/fitted/harmonics.json:1",
-    "tools/pluck/fit_open.py:1",
-    "tools/pluck/refs.py:1",
-    "tools/pluck/table.py:1"
+    "tools/pluck/fit.py:461",
+    "tools/model_lab/heard.py:94",
+    "tools/model_lab/heard.py:99"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
    "via": "pluck-harmonics",
-   "instrument": "ui/spl/instruments/guitar-harmonics.spl"
+   "instrument": "ui/spl/instruments/guitar-harmonics.spl",
+   "redo": [
+    "Plucked instruments"
+   ],
+   "replacements": [
+    "guitar-techs"
+   ]
   },
   {
    "id": "spl-hammered-voice",
@@ -7210,8 +7253,8 @@
    "id": "spl-koto",
    "group": "SPL",
    "name": "koto",
-   "learned": "Derived from open VCSL dan tranh movable-bridge zither (29 fit, 9 choose, 9 test) with published paulownia koto body, Tetron string and movable-bridge acoustics (Kita & Seo 2026; Coaldrake 2020; Obata & Sugita 1931; Ando 1989).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Derived from open VCSL dan tranh movable-bridge zither (27 fit, 9 choose, 11 test; manifest 64eddfc2) with nearly equal string tension (~171 N, ratio 1.00) and published paulownia koto acoustics (Ando 1989; Obata & Sugita 1931; Coaldrake 2020; Kita & Seo 2026). Release priors from instruments.py; middle v100 level calibrated to trunk for mix parity.",
+   "tool": "tools/pluck/fit_round2.py, polish_r2.py, table.py",
    "output": [
     "tools/pluck/fitted/koto.json",
     "src/stellate88/GuitarTables.h"
@@ -7222,7 +7265,8 @@
    "evidence": [
     "ui/spl/instruments/koto.spl:1",
     "tools/pluck/fitted/koto.json:1",
-    "tools/pluck/fit_open.py:1",
+    "tools/pluck/fit_round2.py:1",
+    "tools/pluck/polish_r2.py:1",
     "tools/pluck/refs.py:1",
     "tools/pluck/table.py:1"
    ],
@@ -7301,8 +7345,8 @@
    "id": "spl-muted-guitar",
    "group": "SPL",
    "name": "muted-guitar",
-   "learned": "String loss, palm-mute damping, pickup spectrum, attack and noise from open Guitar-TECHS direct-input palm-muted notes (98 fit, 81 choose, 40 locked test; pitch-disjoint).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Palm-muted string loss, smoothed magnetic pickup spectrum, pick contact, and fast damping from open Guitar-TECHS PalmMute DI single notes split by player with guard semitones (P1 29 fit / 10 choose, 155 guard, P2 25 locked test; manifest 64eddfc2) and palm-damping physics (Biral et al. 2014). Pickup coil and release priors (3500 Hz/Q2, 40/12) carried from instruments.py (f9390e57c); middle v100 level calibrated to trunk.",
+   "tool": "tools/pluck/fit_round2.py, polish_r2.py, table.py",
    "output": [
     "tools/pluck/fitted/muted.json",
     "src/stellate88/GuitarTables.h"
@@ -7313,7 +7357,8 @@
    "evidence": [
     "ui/spl/instruments/muted-guitar.spl:1",
     "tools/pluck/fitted/muted.json:1",
-    "tools/pluck/fit_open.py:1",
+    "tools/pluck/fit_round2.py:1",
+    "tools/pluck/polish_r2.py:1",
     "tools/pluck/refs.py:1",
     "tools/pluck/table.py:1"
    ],
@@ -7637,8 +7682,8 @@
    "id": "spl-popped-bass",
    "group": "SPL",
    "name": "popped-bass",
-   "learned": "Roundwound bass string and pickup baseline from open Growlybass (107 fit, 37 choose, 36 test) extrapolated with hooked finger-pop and steep fret-snap physics (no direct open pop single-note bank).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Roundwound bass string and smoothed magnetic pickup baseline from open Growlybass (107 fit, 37 choose, 36 test; guard-disjoint, manifest 64eddfc2) with hooked finger-pop excitation and length-scaled fret-snap physics (no direct open pop single-note bank). Pickup coil and release priors (3500 Hz/Q1.5, 28/20) carried from instruments.py (f9390e57c); middle v100 level calibrated to trunk.",
+   "tool": "tools/pluck/fit_round2.py, polish_r2.py, table.py",
    "output": [
     "tools/pluck/fitted/pop.json",
     "src/stellate88/GuitarTables.h"
@@ -7649,7 +7694,8 @@
    "evidence": [
     "ui/spl/instruments/popped-bass.spl:1",
     "tools/pluck/fitted/pop.json:1",
-    "tools/pluck/fit_open.py:1",
+    "tools/pluck/fit_round2.py:1",
+    "tools/pluck/polish_r2.py:1",
     "tools/pluck/refs.py:1",
     "tools/pluck/table.py:1"
    ],
@@ -7866,49 +7912,64 @@
    "id": "spl-sitar",
    "group": "SPL",
    "name": "sitar",
-   "learned": "String loss, 64-mode wooden resonator body, curved jawari bridge contact, attack and noise from CC0 Discord 105 sitar plucks alone (16 fit, 5 choose, 5 locked test; pitch-disjoint).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Kept trunk bit-for-bit (Round 2 CC0-only refit lost to trunk on locked sitar test E 5.58->6.81, decay 2.61->3.54 dB). Trunk constants fitted to sitar + closed sitar2 (57 fit, 14 held): B0, la/lb/lc/w/gain/gainUp, G/hG/H/R, pluckM, fc, lev, symp, burst, 80 body modes, under/wide/blur/follow/fretLoss/steep/glide/buzz; open/scale/frets/relLoss/relMs are hand priors.",
+   "tool": "tools/pluck/fit.py, table.py (kept trunk)",
    "output": [
     "tools/pluck/fitted/sitar.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
+    "gb",
     "sitar"
    ],
    "evidence": [
     "ui/spl/instruments/sitar.spl:1",
     "tools/pluck/fitted/sitar.json:1",
-    "tools/pluck/fit_open.py:1",
-    "tools/pluck/refs.py:1",
-    "tools/pluck/table.py:1"
+    "tools/pluck/fit.py:461",
+    "tools/model_lab/heard.py:94",
+    "tools/model_lab/heard.py:106"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
    "via": "pluck-sitar",
-   "instrument": "ui/spl/instruments/sitar.spl"
+   "instrument": "ui/spl/instruments/sitar.spl",
+   "redo": [
+    "Plucked instruments"
+   ],
+   "replacements": [
+    "sitar"
+   ]
   },
   {
    "id": "spl-slap-bass",
    "group": "SPL",
    "name": "slap-bass",
-   "learned": "Roundwound bass string and pickup baseline from open Growlybass (107 fit, 37 choose, 36 test) extrapolated with struck thumb-slap and unilateral fret-collision physics (no direct open slap single-note bank).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Kept trunk bit-for-bit (no direct open slap single-note bank; trunk won 5/5 blind comparisons). Trunk fitted constants from closed slap library (45 fit, 11 held, plus post-fit fc[2]*=1.12): B0, la/lb/lc/w/gain/gainUp, G/hG/H/R, pluckM, pickupM, fc, lev, symp, burst, wide/blur/follow/fretLoss/steep/glide; open/scale/frets/struck/pickHz/pickQ/relLoss/relMs are hand priors (f9390e57c).",
+   "tool": "tools/pluck/fit.py, table.py (kept trunk)",
    "output": [
     "tools/pluck/fitted/slap.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "growlybass"
+    "gb"
    ],
    "evidence": [
     "ui/spl/instruments/slap-bass.spl:1",
     "tools/pluck/fitted/slap.json:1",
-    "tools/pluck/fit_open.py:1",
-    "tools/pluck/refs.py:1",
-    "tools/pluck/table.py:1"
+    "tools/pluck/fit.py:461",
+    "tools/model_lab/heard.py:94",
+    "tools/model_lab/heard.py:100"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
    "via": "pluck-slap",
-   "instrument": "ui/spl/instruments/slap-bass.spl"
+   "instrument": "ui/spl/instruments/slap-bass.spl",
+   "redo": [
+    "Plucked instruments"
+   ],
+   "replacements": [
+    "growlybass",
+    "dark",
+    "yr"
+   ]
   },
   {
    "id": "spl-slap-tube",
@@ -10428,20 +10489,20 @@
    "id": "gm-15",
    "group": "General MIDI",
    "name": "15 Dulcimer",
-   "learned": "Derived from open VCSL dan tranh (29 fit, 9 choose, 9 test) and Hungarian zither cross-check (36 fit, 36 choose, 18 test) with published hammered-dulcimer trapezoidal box and 3-string steel hammer acoustics (Heydarian & Jones 2008; Rostami Mosen et al. 2021).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Derived from open VCSL dan tranh zither (27 fit, 9 choose, 11 test; manifest 64eddfc2) with struck wooden-hammer contact and Western 3-string steel course scaling (design choice; Heydarian & Jones 2008 documents Persian 4-string santur, B=0.00031; audited against CC BY 4.0 Freesound pack 19445 dulcimer recordings). Release priors from instruments.py; middle v100 level calibrated to trunk for mix parity.",
+   "tool": "tools/pluck/fit_round2.py, polish_r2.py, table.py",
    "output": [
     "tools/pluck/fitted/dulcimer.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "vcsl",
-    "hungarian-zither"
+    "vcsl"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:31",
     "tools/pluck/fitted/dulcimer.json:1",
-    "tools/pluck/fit_open.py:1",
+    "tools/pluck/fit_round2.py:1",
+    "tools/pluck/polish_r2.py:1",
     "tools/pluck/refs.py:1",
     "tools/pluck/table.py:1"
    ],
@@ -10728,8 +10789,8 @@
    "id": "gm-28",
    "group": "General MIDI",
    "name": "28 Electric Guitar (muted)",
-   "learned": "String loss, palm-mute damping, pickup spectrum, attack and noise from open Guitar-TECHS direct-input palm-muted notes (98 fit, 81 choose, 40 locked test; pitch-disjoint).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Palm-muted string loss, smoothed magnetic pickup spectrum, pick contact, and fast damping from open Guitar-TECHS PalmMute DI single notes split by player with guard semitones (P1 29 fit / 10 choose, 155 guard, P2 25 locked test; manifest 64eddfc2) and palm-damping physics (Biral et al. 2014). Pickup coil and release priors (3500 Hz/Q2, 40/12) carried from instruments.py (f9390e57c); middle v100 level calibrated to trunk.",
+   "tool": "tools/pluck/fit_round2.py, polish_r2.py, table.py",
    "output": [
     "tools/pluck/fitted/muted.json",
     "src/stellate88/GuitarTables.h"
@@ -10740,7 +10801,8 @@
    "evidence": [
     "ui/os/doc/gm-table.js:44",
     "tools/pluck/fitted/muted.json:1",
-    "tools/pluck/fit_open.py:1",
+    "tools/pluck/fit_round2.py:1",
+    "tools/pluck/polish_r2.py:1",
     "tools/pluck/refs.py:1",
     "tools/pluck/table.py:1"
    ],
@@ -10806,25 +10868,31 @@
    "id": "gm-31",
    "group": "General MIDI",
    "name": "31 Guitar Harmonics",
-   "learned": "Harmonic string loss, magnetic pickup spectrum, attack and noise from open Guitar-TECHS direct-input natural harmonics (30 fit, 6 choose, 13 locked test; pitch-disjoint).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Kept trunk bit-for-bit (Round 2 Guitar-TECHS refit failed adjacent-key evenness 5.98 vs 4.40 dB and lost bell attack). Trunk fitted constants from closed harmonics library (14 fit, 3 held): B0, la/lb/lc/w/gain/gainUp, G/hG/H/R, pluckM, fc, lev, symp, burst, 80 body modes, under/wide/blur/follow/steep; open/scale/frets/relLoss/relMs are hand priors (f9390e57c).",
+   "tool": "tools/pluck/fit.py, table.py (kept trunk)",
    "output": [
     "tools/pluck/fitted/harmonics.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "guitar-techs"
+    "gb"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:47",
     "tools/pluck/fitted/harmonics.json:1",
-    "tools/pluck/fit_open.py:1",
-    "tools/pluck/refs.py:1",
-    "tools/pluck/table.py:1"
+    "tools/pluck/fit.py:461",
+    "tools/model_lab/heard.py:94",
+    "tools/model_lab/heard.py:99"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
    "via": "pluck-harmonics",
-   "preset": "Guitar harmonics, model"
+   "preset": "Guitar harmonics, model",
+   "redo": [
+    "Plucked instruments"
+   ],
+   "replacements": [
+    "guitar-techs"
+   ]
   },
   {
    "id": "gm-32",
@@ -10899,8 +10967,8 @@
    "id": "gm-35",
    "group": "General MIDI",
    "name": "35 Fretless Bass",
-   "learned": "Fretless string loss, finger-flesh stop damping (1.7 + 1.3/kHz), pickup spectrum, attack and noise from open Ergo fretless pizzicato notes (62 fit, 34 choose, 34 locked test; pitch-disjoint).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Fretless string loss, smoothed magnetic pickup spectrum, finger-flesh stop damping trend (Penttinen et al. 2006), attack, and noise from open Ergo fretless electric upright pizzicato notes (72 fit, 24 choose, 34 locked test; guard-disjoint, manifest 64eddfc2). Pickup coil and release priors (3000 Hz/Q1.5, 25/25) carried from instruments.py (03b951bee/f9390e57c); middle v100 level calibrated to trunk.",
+   "tool": "tools/pluck/fit_round2.py, polish_r2.py, table.py",
    "output": [
     "tools/pluck/fitted/fretless.json",
     "src/stellate88/GuitarTables.h"
@@ -10911,7 +10979,8 @@
    "evidence": [
     "ui/os/doc/gm-table.js:51",
     "tools/pluck/fitted/fretless.json:1",
-    "tools/pluck/fit_open.py:1",
+    "tools/pluck/fit_round2.py:1",
+    "tools/pluck/polish_r2.py:1",
     "tools/pluck/refs.py:1",
     "tools/pluck/table.py:1"
    ],
@@ -10923,32 +10992,40 @@
    "id": "gm-36",
    "group": "General MIDI",
    "name": "36 Slap Bass 1",
-   "learned": "Roundwound bass string and pickup baseline from open Growlybass (107 fit, 37 choose, 36 test) extrapolated with struck thumb-slap and unilateral fret-collision physics (no direct open slap single-note bank).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Kept trunk bit-for-bit (no direct open slap single-note bank; trunk won 5/5 blind comparisons). Trunk fitted constants from closed slap library (45 fit, 11 held, plus post-fit fc[2]*=1.12): B0, la/lb/lc/w/gain/gainUp, G/hG/H/R, pluckM, pickupM, fc, lev, symp, burst, wide/blur/follow/fretLoss/steep/glide; open/scale/frets/struck/pickHz/pickQ/relLoss/relMs are hand priors (f9390e57c).",
+   "tool": "tools/pluck/fit.py, table.py (kept trunk)",
    "output": [
     "tools/pluck/fitted/slap.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "growlybass"
+    "gb"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:52",
     "tools/pluck/fitted/slap.json:1",
-    "tools/pluck/fit_open.py:1",
-    "tools/pluck/refs.py:1",
-    "tools/pluck/table.py:1"
+    "tools/pluck/fit.py:461",
+    "tools/model_lab/heard.py:94",
+    "tools/model_lab/heard.py:100"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
    "via": "pluck-slap",
-   "preset": "Slap bass, model"
+   "preset": "Slap bass, model",
+   "redo": [
+    "Plucked instruments"
+   ],
+   "replacements": [
+    "growlybass",
+    "dark",
+    "yr"
+   ]
   },
   {
    "id": "gm-37",
    "group": "General MIDI",
    "name": "37 Slap Bass 2",
-   "learned": "Roundwound bass string and pickup baseline from open Growlybass (107 fit, 37 choose, 36 test) extrapolated with hooked finger-pop and steep fret-snap physics (no direct open pop single-note bank).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Roundwound bass string and smoothed magnetic pickup baseline from open Growlybass (107 fit, 37 choose, 36 test; guard-disjoint, manifest 64eddfc2) with hooked finger-pop excitation and length-scaled fret-snap physics (no direct open pop single-note bank). Pickup coil and release priors (3500 Hz/Q1.5, 28/20) carried from instruments.py (f9390e57c); middle v100 level calibrated to trunk.",
+   "tool": "tools/pluck/fit_round2.py, polish_r2.py, table.py",
    "output": [
     "tools/pluck/fitted/pop.json",
     "src/stellate88/GuitarTables.h"
@@ -10959,7 +11036,8 @@
    "evidence": [
     "ui/os/doc/gm-table.js:53",
     "tools/pluck/fitted/pop.json:1",
-    "tools/pluck/fit_open.py:1",
+    "tools/pluck/fit_round2.py:1",
+    "tools/pluck/polish_r2.py:1",
     "tools/pluck/refs.py:1",
     "tools/pluck/table.py:1"
    ],
@@ -12557,25 +12635,32 @@
    "id": "gm-104",
    "group": "General MIDI",
    "name": "104 Sitar",
-   "learned": "String loss, 64-mode wooden resonator body, curved jawari bridge contact, attack and noise from CC0 Discord 105 sitar plucks alone (16 fit, 5 choose, 5 locked test; pitch-disjoint).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Kept trunk bit-for-bit (Round 2 CC0-only refit lost to trunk on locked sitar test E 5.58->6.81, decay 2.61->3.54 dB). Trunk constants fitted to sitar + closed sitar2 (57 fit, 14 held): B0, la/lb/lc/w/gain/gainUp, G/hG/H/R, pluckM, fc, lev, symp, burst, 80 body modes, under/wide/blur/follow/fretLoss/steep/glide/buzz; open/scale/frets/relLoss/relMs are hand priors.",
+   "tool": "tools/pluck/fit.py, table.py (kept trunk)",
    "output": [
     "tools/pluck/fitted/sitar.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
+    "gb",
     "sitar"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:120",
     "tools/pluck/fitted/sitar.json:1",
-    "tools/pluck/fit_open.py:1",
-    "tools/pluck/refs.py:1",
-    "tools/pluck/table.py:1"
+    "tools/pluck/fit.py:461",
+    "tools/model_lab/heard.py:94",
+    "tools/model_lab/heard.py:106"
    ],
-   "verdict": "clean",
+   "verdict": "must be redone",
    "via": "pluck-sitar",
-   "preset": "Sitar, model"
+   "preset": "Sitar, model",
+   "redo": [
+    "Plucked instruments"
+   ],
+   "replacements": [
+    "sitar"
+   ]
   },
   {
    "id": "gm-105",
@@ -12629,8 +12714,8 @@
    "id": "gm-107",
    "group": "General MIDI",
    "name": "107 Koto",
-   "learned": "Derived from open VCSL dan tranh movable-bridge zither (29 fit, 9 choose, 9 test) with published paulownia koto body, Tetron string and movable-bridge acoustics (Kita & Seo 2026; Coaldrake 2020; Obata & Sugita 1931; Ando 1989).",
-   "tool": "tools/pluck/fit_open.py, table.py",
+   "learned": "Derived from open VCSL dan tranh movable-bridge zither (27 fit, 9 choose, 11 test; manifest 64eddfc2) with nearly equal string tension (~171 N, ratio 1.00) and published paulownia koto acoustics (Ando 1989; Obata & Sugita 1931; Coaldrake 2020; Kita & Seo 2026). Release priors from instruments.py; middle v100 level calibrated to trunk for mix parity.",
+   "tool": "tools/pluck/fit_round2.py, polish_r2.py, table.py",
    "output": [
     "tools/pluck/fitted/koto.json",
     "src/stellate88/GuitarTables.h"
@@ -12641,7 +12726,8 @@
    "evidence": [
     "ui/os/doc/gm-table.js:123",
     "tools/pluck/fitted/koto.json:1",
-    "tools/pluck/fit_open.py:1",
+    "tools/pluck/fit_round2.py:1",
+    "tools/pluck/polish_r2.py:1",
     "tools/pluck/refs.py:1",
     "tools/pluck/table.py:1"
    ],
