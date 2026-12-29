@@ -332,6 +332,14 @@ function penPaper() {
   const played=score.fromSong(M.song).parts.find(p=>p.trackIdx===t).notes[0];
   assert.equal(played.t*4,raw.s+raw.o/100);
   assert(Math.abs(played.d*4-raw.l)<1e-8);
+  // One line of the pen is one voice on the paper: no note runs into the next.
+  D.load(sheet(2));
+  run('chalk.set',{t,how:'keys'}); run('track.lock',{t,to:'key',pull:100,time:0});
+  run('chalk.draw',{t,strokes:[K.stroke(0,Array.from({length:60},(_,i)=>[1.2+i*.45,Math.round(6600+500*Math.sin(i/6)),90]))]});
+  const line=score.fromSong(M.song,{preserveRepeats:true}).parts.find(p=>p.trackIdx===t).notes.slice().sort((a,b)=>a.t-b.t);
+  assert(line.length>1,json(line.map(n=>[n.t*4,n.d*4,n.n])));
+  line.forEach((n,i)=>{ assert(Number.isInteger(n.t*4)&&Number.isInteger(n.d*4)&&n.d>0); if (i) assert(line[i-1].t+line[i-1].d<=n.t); });
+  D.load(JSON.parse(old));
   assert.equal(json(M.song),old);
   run('notation.note.edit',{t,p,i,bar:x.barIndex,dn:2});
   assert.deepEqual(M.song.tracks[t].patterns[p].notes[i],{...clean(raw),n:raw.n+2});

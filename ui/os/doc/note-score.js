@@ -761,6 +761,42 @@ X.syncRepeats = (song,opts={}) => {
 
 // ======================================================================= a song as a score
 const LANE_CC = ['LEVEL', 'PAN', 'CUTOFF', 'RESONANCE', 'DECAY', 'SEND A', 'SEND B', 'SEND C'];
+/** What the pen drew, written as a player would like to read it. Only the paper copy is rounded: patternIdx, noteIdx, step and
+ * barIndex still name the real attack. One line of the pen is one voice: each note lasts until the next begins, or stops
+ * for a rest one can see. @param {any[]} notes @param {any} tr @param {any[]} bars @param {number} grid */
+function penned(notes, tr, bars, grid) {
+  const lines = new Map();
+  for (const n of notes) {
+    const raw = tr.patterns[n.patternIdx]?.notes[n.noteIdx];
+    if (!raw?.ink || raw.tup) continue;
+    const key = n.patternIdx + '/' + raw.ink;
+    if (!lines.has(key)) lines.set(key, []);
+    lines.get(key).push(n);
+  }
+  /** @type {any[][]} */ const strokes = []; // (each stroke as its attacks; an attack may be a chord)
+  for (const line of lines.values()) {
+    line.sort((/** @type {any} */ a, /** @type {any} */ b) => a.t - b.t);
+    const hits = /** @type {any[]} */ ([]);
+    for (const n of line) {
+      const hit = hits[hits.length - 1];
+      if (hit && Math.abs(hit.raw - n.t) < 1e-6) { hit.notes.push(n); continue; }
+      const b = bars[n.barIndex], last = b.beatOffset + Math.max(0, b.lenBeats - grid);
+      let t = b.beatOffset + Math.max(0, Math.round((n.t - b.beatOffset) / grid) * grid);
+      if (hit && t <= hit.t) t = hit.t + grid; // (two in one sixteenth stand side by side)
+      hits.push({ raw: n.t, t: Math.min(t, last), end: n.t + n.d, notes: [n] });
+    }
+    strokes.push(hits);
+  }
+  strokes.sort((a, b) => a[0].t - b[0].t);
+  strokes.forEach((hits, k) => hits.forEach((hit, i) => {
+    let end = Math.max(hit.t + grid, Math.round(hit.end / grid) * grid);
+    const next = hits[i + 1]?.t ?? strokes[k + 1]?.[0].t;
+    // a stroke's own next note ends this one; another stroke's only where they brush
+    if (next > hit.t && (hits[i + 1] ? next < end + 2 * grid : Math.abs(next - end) <= grid)) end = next;
+    for (const n of hit.notes) { n.t = hit.t; n.d = end - hit.t; }
+  }));
+}
+
 /** @param {any} song @param {{from?:number, to?:number, grown?:any, includeMuted?:boolean, preserveRepeats?:boolean}} [o] from, to: sixteenths */
 X.fromSong = (song, o = {}) => {
   const preserveRepeats = !!o.preserveRepeats, scMeta = song.score || null;
@@ -933,20 +969,9 @@ X.fromSong = (song, o = {}) => {
     for (const k of Object.keys(moves)) { const l = moves[k].sort((a, b) => a[0] - b[0]).filter((x, i, a) => !i || x[1] !== a[i - 1][1]); if (l.length) moves[k] = l; else delete moves[k]; }
     const own = sound.tuning && !drums ? Tune.moved(song, sound) : null; // (an instrument tuned by itself may stand elsewhere than the song)
     const tidied = tidy({ notes }, { doubled: 0 });
+    if (useCompactScore) penned(tidied, tr, docBars, Math.max(1, D) / 4);
     for (const n of tidied) {
       const raw = tr.patterns[n.patternIdx]?.notes[n.noteIdx];
-      // Round only the paper copy, after matching real attacks. Retain
-      // patternIdx, noteIdx, step and barIndex for picking and marks.
-      if (useCompactScore && raw?.ink && !raw.tup) {
-        const b=docBars[n.barIndex], grid=Math.max(1,D)/4;
-        const offset=Math.round((n.t-b.beatOffset)/grid)*grid;
-        n.t=b.beatOffset+clamp(offset,0,Math.max(0,b.lenBeats-grid));
-        const units=n.d/grid;
-        const base=2**Math.max(0,Math.floor(Math.log2(units)));
-        // A dotted value is simple only if its dot is at least one grid unit.
-        const values=base===1 ? [1,2] : [base,1.5*base,2*base];
-        n.d=grid*values.reduce((a,b)=>Math.abs(units-a)<Math.abs(units-b)?a:b);
-      }
       const arts = new Set();
       if (raw?.a) arts.add('accent');
       if ((raw?.j & 3) === 3) arts.add('staccato');

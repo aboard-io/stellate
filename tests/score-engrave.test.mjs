@@ -62,6 +62,16 @@ assert.equal(Win.LETTERS, 'CDEFGAB', 'S88ScoreWindow preserves LETTERS');
 assert.equal(typeof Win.made, 'number', 'S88ScoreWindow preserves made counter');
 ok('loaded S88ScoreEngrave + S88ScoreWindow without S88Abc or abc2svg');
 
+// an upper voice in the second bar puts no rest over the tune in the first
+{
+  const low = Array.from({ length: 8 }, (_, i) => ({ s: i * 4, n: 62, l: 4 }));
+  const g = Win.engrave([{ clef: 'treble', notes: [...low, { s: 20, n: 76, l: 8 }] }],
+    { start: 0, steps: 32, barSteps: 16, num: 4, den: 4, fifths: 0, minor: false, last: true });
+  const rests = [...g.svg.matchAll(/class="score-rest" data-bar="(\d+)"/g)].map(x => +x[1]);
+  assert.ok(rests.length && !rests.includes(0), 'rests in bars ' + rests);
+  ok('an empty voice writes no rest where another plays');
+}
+
 // 1. Direct S88ScoreWindow.engrave SVG output: grand staff, notes, fingerings, lyrics, ties, tuplets, accidentals
 {
   const made0 = Win.made;

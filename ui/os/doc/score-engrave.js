@@ -660,6 +660,9 @@ function prepareStaffVoices(/** @type {any} */ staff, /** @type {any[]} */ bars,
   // Index once. Both column spacing and drawing use the same segments.
   const byBar = bars.map(() => voicesData.map(() => /** @type {any[]} */ ([])));
   for (const voice of voicesData) for (const seg of voice) byBar[seg.bi][seg.vi].push(seg);
+  // An empty first voice says nothing in a bar where another one plays: its rest would stand on their notes.
+  for (const bar of byBar)
+    if (bar.slice(1).some(l => l.length)) bar[0] = bar[0].filter((/** @type {any} */ q) => !q.measureRest || q.explicit);
   const tr = staff.transpose;
   const shift = staff.drums ? 0 : (tr?.chromatic || 0) + 12 * (tr?.octaveChange || 0);
   let clef = staff.clef;
