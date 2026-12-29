@@ -242,7 +242,7 @@ const more = () => h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': '
 /** what the head of the dock has for the mixer: which rows the strips show, and the console */
 let seen = { ins: true, snd: true }, at = '';
 function tools() {
-  const button = (k, name, on, title, go) => h('button', { type: 'button', class: 'pl-b pl-q mxsw', 'data-k': 'mx.' + k, 'aria-pressed': String(on), title, onclick: go }, name);
+  const button = (k, name, on, title, go) => h('button', { type: 'button', class: 'pl-b pl-q mxsw', 'data-k': 'mx.' + k, 'aria-pressed': String(on), title, onclick: go }, P.sign({ ins: 'fx', snd: 'mixRoute', console: 'mixer' }[k]), name);
   if (U.console) return [button('console', msg('daw-console'), true, msg('mixer-console-about'), () => { U.console = false; paint(); })];
   return [toStage(), button('ins', msg('mixer-effects'), seen.ins, msg('mixer-show-effects'), () => turn('ins', seen.ins)), button('snd', msg('mixing-sends'), seen.snd, msg('mixer-show-sends'), () => turn('snd', seen.snd)), compare(), more()];
 }

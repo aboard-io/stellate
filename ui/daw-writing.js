@@ -176,7 +176,7 @@ const TYPES = window.S88L10n.table(() => ({
 window.S88DawWriting = g => {
 const { U, nice, say, paint, patAt } = g, W = U.writing || (U.writing = { on: false, tab: 'transforms', op: 'trans', pad: -1, group: 'time', lane: -1, rule: 0, box: false });
 const front = x => U.k === x.k && U.t === x.t, shown = x => W.on && front(x);
-const btn = (label, go, o = {}) => h('button', { type: 'button', class: 'pl-b' + (o.cls ? ' ' + o.cls : ''), 'data-k': o.k || 'w:' + label, disabled: o.off, title: o.title, 'aria-label': o.say, 'aria-pressed': o.on == null ? null : String(!!o.on), onclick: go }, label);
+const btn = (label, go, o = {}) => window.S88Plain.action(label, { class: o.cls, 'data-k': o.k || 'w:' + label, disabled: o.off, title: o.title, 'aria-label': o.say, 'aria-pressed': o.on == null ? null : String(!!o.on), onclick: go }, { command: o.command });
 /** (a group whose name is that of its menu) */
 const bare = (title, ...kids) => h('div', { class: 'wm', role: 'group', 'aria-label': title }, ...kids);
 const mod = (title, ...kids) => h('div', { class: 'wm', role: 'group', 'aria-label': title }, h('h4', null, title), ...kids), wide = e => { e.classList.add('wide'); return e; }, mid = e => { e.classList.add('mid'); return e; }, vast = e => { e.classList.add('vast'); return e; }, row = (...k) => h('div', { class: 'wrow' }, ...k), set = (...k) => h('div', { class: 'wset' }, ...k);
@@ -194,7 +194,7 @@ const gridPick = x => h('select', { class: 'pl-pick', 'data-k': 'w:grid', 'aria-
   gridsOf(x).map(([v, w]) => h('option', { selected: v === gridOf(x) }, w)));
 /** the menus of the bar, each a function that makes what is in it: time, pitch, loud, bars */
 function change(x) {
-  const none = !x.pat().notes.length, c = (label, id, args, title, k) => btn(label, () => toAll(x, id, args), { off: none, title, k });
+  const none = !x.pat().notes.length, c = (label, id, args, title, k) => btn(label, () => toAll(x, id, args), { off: none, title, k, command: id });
   /** the loudness of each, from where it is among them, 0 to 1 */
   const loud = (label, f, title) => c(label, 'notes.set', () => { const q = x.pat().notes, idx = x.sel(), at = idx.map(i => q[i].s), a = Math.min(...at), z = Math.max(...at), mean = idx.reduce((m, i) => m + q[i].v, 0) / idx.length; return { to: idx.map((i, j) => [i, { v: clamp(Math.round(f(z > a ? (at[j] - a) / (z - a) : 0, q[i].v, mean)), 1, 127) }]) }; }, title);
   const bars = Math.max(1, Math.ceil(x.pat().len / x.spb));

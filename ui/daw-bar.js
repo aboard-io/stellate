@@ -40,6 +40,7 @@ const keep = e => W.S88Performance.keep(g, e.currentTarget);
 const loud = () => { const { toUp, toLevel, dbText } = W.S88DawTracks;
   return P.range({ id: 'bar-master', song: 'master', label: msg('daw-master'), about: msg('track-volume-of', { name: msg('daw-master') }), max: 100, step: 0.1, def: toUp(85), value: toUp(M.song.master ?? 85), color: '#555a60', disabled: !!g.inHand?.(),
     format: up => dbText(toLevel(up)), set: (up, drag) => g.set(['master'], 'SONG LEVEL')(toLevel(up), drag), done: g.paint }); };
+const VIEW_SIGNS = { classic: 'grid16', notation: 'studyNotes', room: 'cube16', canvas: 'pencil16', map: 'studyMap' };
 const VIEWS = () => [['classic', msg('app-arrange')], ['notation', msg('app-notation')], ['room', msg('app-room')], ['canvas', msg('app-canvas')], ['map', msg('app-map')]];
 const meters = () => ['left', 'right'].map(m => h('i', { class: 'lvl', 'data-m': m, 'aria-hidden': 'true' }));
 const loudMenu = e => P.menu(e.currentTarget, [h('div', { class: 'loud' }, loud(), meters())], { label: msg('daw-master') });
@@ -55,6 +56,8 @@ function draw() {
   if (now === drawn) return;
   drawn = now;
   const small = wide < 821, map = view === 'map', bare = view !== 'classic', step = id => () => { if (C.when(id)) C.exec(id); };
+  // Keep the song title and transport reachable when five view names won't fit.
+  const compactViews = wide < (matchMedia('(pointer: coarse)').matches ? 1270 : 1050);
   const mine = hearing && button('hear-mine', msg('ref-hearing') + '. ' + msg('ref-return'), () => C.exec('reference.compare', { on: false }), msg('ref-hearing'), { class: 'pl-b hearing' });
   // (an edit is being recorded as a script: the sign stands until it is kept or let go)
   const scripting = script && button('script-stop', msg('macro-stop'), e => g.scriptStop(e.currentTarget), [h('i', { class: 'dot' }), msg('macro-sign')], { class: 'pl-b scripting', 'aria-haspopup': 'menu' });
@@ -96,11 +99,11 @@ function draw() {
     wide <= 940 && button('master', msg('daw-master'), loudMenu, icon('volume', 20), { 'aria-haspopup': 'menu', ...idle }),
     // (what is under the bar)
     // (the song three ways. A phone has room for the name of the one it is in, and the others under it)
-    small ? button('view', msg('app-view'), e => P.menu(e.currentTarget, VIEWS().map(([id, label]) => ({ label, on: id === view, go: () => page.go(id) })), { label: msg('app-view') }), VIEWS().find(v => v[0] === view)?.[1] || msg('app-arrange'), { class: 'pl-b', 'aria-haspopup': 'menu' })
-      : P.choice(msg('app-view'), VIEWS(), view, page.go),
+    compactViews ? button('view', msg('app-view'), e => P.menu(e.currentTarget, VIEWS().map(([id, label]) => ({ label, on: id === view, go: () => page.go(id) })), { label: msg('app-view') }), wide <= 425 ? P.sign(VIEW_SIGNS[view] || VIEW_SIGNS.classic) : VIEWS().find(v => v[0] === view)?.[1] || msg('app-arrange'), { class: 'pl-b', 'aria-haspopup': 'menu' })
+      : P.choice(msg('app-view'), VIEWS(), view, page.go, VIEW_SIGNS),
     W.S88Feedback.buttons());
   el.classList.toggle('small', small);
-  el.classList.toggle('mid', !small && wide < 1500);
+  el.classList.toggle('mid', !small && wide < 1560);
   g.keep(() => el.replaceChildren(left, middle, right));
   W.S88Feedback.told(el);
 }

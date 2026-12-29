@@ -147,10 +147,10 @@ body.notation-inside .pl-pop { z-index: 100 }
 @media (prefers-reduced-motion: no-preference) { .finder .row.playing .ic { animation: finder-heard .5s ease-in-out infinite alternate } }
 @keyframes finder-heard { from { transform: scale(.9) } to { transform: scale(1.25) } }
 /* (what else can be done with it: under the pointer, with the keyboard, or after a finger was held on it) */
-.finder .row .dots { display: grid; place-items: center; align-self: stretch; width: 30px; margin: -3px -9px -3px 0; visibility: hidden }
+.finder .row .dots { display: grid; place-items: center; align-self: stretch; width: 30px; margin: -3px -12px -3px 0; visibility: hidden }
 .finder .row:is(:focus-visible, .asked) .dots { visibility: visible }
 @media (hover: hover) { .finder .row:hover .dots { visibility: visible } .finder .row .dots:hover { background: #0002 } }
-.pl .finder .top .pl-b { flex: none; width: 32px; padding: 0 !important; min-height: 36px }
+.pl .finder .top .pl-b { flex: none; width: 30px; padding: 0 !important; min-height: 36px }
 .pl .finder .top [data-k=point] { background: none; color: var(--pl-ink) } .pl .finder .top [data-k=point][aria-pressed=false] { color: #9aa1a5 }
 @media (hover: none) { .pl .finder .top [data-k=point] { display: none } }
 @media (hover: hover) { .finder :is(.row, .more):hover { background: #eef1f1 } }
@@ -184,7 +184,8 @@ body.notation-inside .pl-pop { z-index: 100 }
 .doors { display: grid; gap: 6px; align-content: start }
 .dropmark { position: fixed; inset: 0; z-index: 40; pointer-events: none } .dropmark i { position: absolute; border-radius: 12px; box-shadow: 0 0 0 3px #1c1e21, 0 0 0 6px #fff; background: rgba(255,255,255,.4) } .dropmark b { position: absolute; padding: 12px 12px; border-radius: 6px; background: #1c1e21; color: #fff; font-size: 14px; white-space: nowrap }
 .clipwave { display: block; border-radius: 6px; background: #eef1f1 }
-.cliplamps { display: flex; gap: 6px; align-items: center }
+.g-cells > .cliplamps { align-self: start; min-height: var(--unit) }
+.cliplamps { display: flex; gap: var(--mod); align-items: center }
 
 #daw .words figure { margin: 3px 0 12px; break-inside: avoid } #daw .words figure img { display: block; max-width: 100%; height: auto; border-radius: 6px; box-shadow: 0 0 0 1px #dde1e1 } #daw .words figcaption { font-size: 12px; line-height: 1.4; color: var(--pl-soft); margin-top: 6px } #daw .words .wnote { background: #fff3cc; border-radius: 6px; padding: 6px 12px; margin: 0 0 12px; break-inside: avoid } #daw .words .wnote p { margin: 0 0 3px } #daw .words .wnote p:last-child { margin: 0 }
 
@@ -279,33 +280,16 @@ body.notation-inside .pl-pop { z-index: 100 }
   .start-switch {margin-top:12px}
 }
 
-/* narrow phones: what is between the buttons goes to the bar that plays, so that 128.4 can be read */
-@media (max-width: 385px) {
-  #daw .bar.small { column-gap: 0 }
-  #daw .bar.small .pl-b { min-width: var(--tap); padding-inline: 3px !important }
-  #daw .bar.small .fb { margin-inline-start: 3px }
-  #daw .bar.small .lcd { margin-inline-end: 0 }
-}
-/* a phone has room for the bar, with the beat under it */
-@media (max-width: 425px) {
-  #daw .bar.small .lcd .pos { font-size: 0; line-height: 0; padding: 0 !important; flex-direction: column; align-items: center; justify-content: center }
-  #daw .bar.small .lcd .pos::before { content: attr(data-bar); font-size: 13px; line-height: 17px }
-  #daw .bar.small .lcd .pos::after { content: attr(data-beat); font-size: 11px; line-height: 13px }
-}
-@media (max-width: 370px) { #daw .bar.small .lcd .pos::before { font-size: 11px } }
-/* the narrowest phones: the bar that plays is on the ruler */
-@media (max-width: 345px) { #daw .bar.small [data-k=view] { font-size: 12px; padding-inline: 0 !important } #daw .bar { padding: 0; gap: 0 } #daw .bar .lcd { width: 0; flex: none; overflow: hidden; visibility: hidden } }
-
 /* Keep Stop available beside the one-press return to the song. */
 #daw .scripting { flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px }
-#daw .scripting .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--pl-hot) }
+#daw .scripting .dot { flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--pl-hot) }
 #daw .bar.small .scripting { padding-inline: 3px !important; gap: 3px; font-size: 12px }
 #daw .bar .hearing { min-width: 0; min-height: 0; padding: 0 !important; color: var(--pl-up); font-weight: 600 !important; letter-spacing: 0; text-align: center }
 #daw .bar .lcd:has(.hearing) { position: relative }
 #daw .bar .lcd > :not(.hearing):has(~ .hearing) { visibility: hidden }
 #daw .bar .lcd .hearing { position: absolute; inset: 3px; border: 0 !important; border-radius: 3px; background: #3a3f45; box-shadow: none; font-size: 14px !important }
 #daw .bar .lcd .hearing:hover { background: #4b5158 }
-#daw .bar.small .hearing { flex: none; margin-inline-end: 6px; width: 54px; height: var(--tap); min-height: var(--tap); background: var(--pl-ink); font-size: 12px !important; line-height: 1.2; white-space: normal; overflow-wrap: normal }
+#daw .bar.small .hearing { flex: none; margin-inline-end: 6px; width: 60px; height: var(--tap); min-height: var(--tap); background: var(--pl-ink); font-size: 12px !important; line-height: 1.2; white-space: normal; overflow-wrap: normal }
 /* (the narrowest have no room for it beside Record and Loop, which have nothing to do meanwhile) */
 @media (max-width: 345px) {
   #daw .bar.small :is([data-k=loop], [data-k=record][aria-pressed=false]):has(~ .hearing) { display: none }
@@ -347,7 +331,7 @@ body.notation-inside .pl-pop { z-index: 100 }
 :is([data-coming=bar] .bar .song, [data-coming=name] .rowtop .song, [data-coming=room] .za-f:has(.room) > .za-h h2) { position: relative; overflow: visible }
 :is([data-coming=bar] .bar .song, [data-coming=name] .rowtop .song, [data-coming=room] .za-f:has(.room) > .za-h h2)::before,
 :is([data-coming=bar] .bar .song, [data-coming=name] .rowtop .song, [data-coming=room] .za-f:has(.room) > .za-h h2)::after {
-  content: ""; position: absolute; inset-inline-start: var(--in); bottom: 0; width: calc(100% - var(--in) - 6px); min-width: 96px; height: 8px; pointer-events: none; transition: transform .25s ease-out, clip-path .25s ease-out, opacity .2s; animation: coming .3s }
+  content: ""; position: absolute; inset-inline-start: var(--in); bottom: 0; width: calc(100% - var(--in) - 6px); min-width: 96px; height: 6px; pointer-events: none; transition: transform .25s ease-out, clip-path .25s ease-out, opacity .2s; animation: coming .3s }
 [data-coming=room] .za-f:has(.room) > .za-h h2::before, [data-coming=room] .za-f:has(.room) > .za-h h2::after { bottom: -1px }
 .bar.small .song::before, .bar.small .song::after { min-width: 0 !important }
 [data-coming] :is(.song, h2)::before { transform-origin: 100% 50%; transform: scale(calc(1 - var(--coming, 0)));
@@ -358,19 +342,19 @@ body.notation-inside .pl-pop { z-index: 100 }
 
 /* Map actions occupy the open space above the signal chain. */
 .near-card.actions { display: flex; gap: 6px; align-items: stretch; justify-content: flex-end; container-type: inline-size }
-.near-card.actions .pl-b { pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 12px; height: 100%; white-space: nowrap }
+.near-card.actions .pl-b { pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 0 12px; height: 100%; white-space: nowrap }
 @container (width < 320px) { .near-card.actions .pl-b { padding: 0 6px; flex: 1 } .near-card.actions [aria-hidden] { display: none }
   .near-card.actions .pl-b { white-space: normal; line-height: 1.1; font-size: 12px; padding: 0 3px } }
 #daw:has(.za-f[data-in=panel]) .za-shade { background: rgb(24 30 34 / .24) }
 #daw [data-in=panel] .mxwrap:not(.small) { justify-content: safe center }
 #daw [data-in=panel] .mxall:not(.lines) { min-width: min(35%, 240px) }
 #daw .map-lanes { display: flex; overflow: auto; padding: 12px; box-sizing: border-box; background: #fff }
-.map-lanes .map-labels { position: sticky; left: 0; flex: none; width: 134px; background: white; z-index: 1 }
-.map-labels > b { height: 58px; display: flex; align-items: end; padding: 0 8px 9px; box-sizing: border-box }
+.map-lanes .map-labels { position: sticky; left: 0; flex: none; width: 132px; background: white; z-index: 1 }
+.map-labels > b { height: 60px; display: flex; align-items: end; padding: 0 6px 12px; box-sizing: border-box }
 .map-lanes .lane { flex: none }
 .map-lanes .active { box-shadow: inset 0 0 0 2px #3874bb; border-radius: 6px }
 .map-lanes .rh.active { box-shadow: inset 3px 0 #3874bb; border-radius: 0; background: #eef4fa }
-.map-parts, .map-ticks { display: flex; height: 34px }
+.map-parts, .map-ticks { display: flex; height: 36px }
 .map-ticks { height: 24px; color: var(--pl-soft); font-size: 12px }
 .map-lanes :is(.map-parts, .map-ticks) > span { box-sizing: border-box; padding: 3px 6px; border-left: 1px solid #c6cdd0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 .map-parts > span { background: #e8eced; font-weight: 700; line-height: 28px }

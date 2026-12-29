@@ -21,7 +21,7 @@
 .vis-in > .vis-tiles { grid-auto-rows: max-content; max-height: 258px; overflow: hidden auto; padding: 3px; margin: -3px; }
 .vis-tile { display: grid; grid-template-rows: auto 1fr; min-width: 0; padding: 0; border: 0; border-radius: 6px; overflow: hidden; background: var(--up); box-shadow: var(--lift); color: var(--ink); font: 600 12px/1.25 var(--sans); text-align: start; cursor: pointer; }
 .vis-tile > canvas, .vis-tile > i { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; background: #101214; } .vis-tile > i { background: var(--rec); }
-.vis-tile > span { padding: 3px 6px 5px; overflow-wrap: anywhere; } .vis-tile:hover { background: #fff; }
+.vis-tile > span { padding: 3px 6px 6px; overflow-wrap: anywhere; } .vis-tile:hover { background: #fff; }
 .vis-tile[aria-pressed=true] { background: var(--pl-ink); color: #fff; }
 @media (pointer: coarse) { .vis-name { min-height: 45px; } .vis-set { grid-template-columns: minmax(0, 1fr) 45px; } .vis-set > .pl-b { width: 45px; min-height: 45px; } }
 @media (max-width: 760px) {

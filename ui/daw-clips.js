@@ -7,7 +7,7 @@
 'use strict';
 const msg = window.S88L10n.t;
 const Units = window.S88Units;
-const { h } = window.S88Plain, M = window.S88, C = window.S88C, K = window.S88Clips, TK = window.S88Takes, PEAK = TK.PEAK, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const { h, action } = window.S88Plain, M = window.S88, C = window.S88C, K = window.S88Clips, TK = window.S88Takes, PEAK = TK.PEAK, clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const T = { rate: id => (TK.info(id) || {}).rate || 48000, len: id => (TK.info(id) || {}).frames || 0 };
 // ======================================================================= the picture of a sound: loudest and quietest of every 64 frames
 // (all that comes in one frame is drawn together, for it is the whole song that is drawn again)
@@ -61,9 +61,9 @@ window.S88Daw.plug('sound', g => {
     const rate = T.rate(c.media), len = (c.len || T.len(c.media)) / rate, run = (id, args, merge) => { C.exec(id, { k: i, ...args }, { at: { track: t }, ...(merge && { merge }) }); };
     const knob = (k, label, value, o, put) => window.S88Controls.control({ id: `clip${t}.${i}.${k}`, k, label, value, color: col, done: g.paint, ...o, set: v => run('clip.set', { set: { [k]: put ? put(v) : v } }, `clip${t}.${i}.${k}`) });
     const fade = (k, label) => knob(k, label, Math.min(2, (c[k] || 0) / rate), { min: 0, max: Math.min(2, Math.max(0.1, len / 2)), step: 0.01, def: 0, shape: 'dial', format: secs }, v => Math.round(v * rate));
-    const lamp = (label, id, on) => h('button', { type: 'button', class: 'pl-b', 'data-k': id + i, 'aria-pressed': String(!!on), onclick: () => { run(id); g.paint(); } }, label);
-    return { id: `clip${t}.${i}`, name: c.name || msg('clips-recording'), most: 5, actsW: i ? 150 : 290, acts: [h('button', { type: 'button', class: 'pl-b pl-q', 'data-k': 'alike' + i, onclick: () => run('library.alike', { t, clip: i }) }, msg('alike-sounds-like-this')),
-      ...(i ? [] : [h('button', { type: 'button', class: 'pl-b', 'data-k': 'recs', onclick: () => g.enter('room:recording') }, msg('clips-record-and-edit'))])],
+    const lamp = (label, id, on) => action(label, { 'data-k': id + i, 'aria-pressed': String(!!on), onclick: () => { run(id); g.paint(); } }, { variant: 'toggle', command: id });
+    return { id: `clip${t}.${i}`, name: c.name || msg('clips-recording'), most: 5, actsW: i ? 174 : 338, acts: [action(msg('alike-sounds-like-this'), { 'data-k': 'alike' + i, onclick: () => run('library.alike', { t, clip: i }) }, { variant: 'quiet', command: 'library.alike' }),
+      ...(i ? [] : [action(msg('clips-record-and-edit'), { 'data-k': 'recs', onclick: () => g.enter('room:recording') }, { variant: 'primary', symbol: 'voice' })])],
       sections: [{ w: [3, 4, 6], body: (w, ht) => {
         const cv = h('canvas', { class: 'clipwave', role: 'img', 'aria-label': msg('clips-duration', { name: c.name || msg('clips-recording'), time: secs(len) }) }), d = Math.min(2, devicePixelRatio || 1); cv.width = w * d; cv.height = ht * d; cv.style.width = w + 'px'; cv.style.height = ht + 'px';
         const show = () => { const x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); return draw(x, t, i, cv.width, cv.height, col); }; if (!show()) { const stop = picture.watch(() => { if (!cv.isConnected || show()) stop(); }); } return cv; },

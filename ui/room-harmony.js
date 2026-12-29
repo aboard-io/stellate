@@ -48,16 +48,15 @@ W.S88Rooms.made.harmony = async (el, g) => {
   const lasts = n => { const bar = F.barLong(); return n % bar ? msg('count-beats', { count: n }) : msg('count-bars', { count: n / bar }); };
 
   // ================================================================= the room there is, in modules of the grid (docs/GRID.md)
-  const mod = () => parseFloat(getComputedStyle(el).getPropertyValue('--mod')) || 6;
   /** R: the module, a line, a line and the gap after it; how high the chords are, the notes under them, and what is under a module's name */
   let R = { m: 6, unit: 36, cell: 42, six: 246, flow: 48, under: 0, high: 0, wide: 0, rows: 3 };
   const measure = () => {
     size = el.clientWidth <= 640 ? 'phone' : el.clientHeight < 640 ? 'low' : 'tall';
     for (const q of ['phone', 'low', 'tall']) el.classList.toggle(q, q === size); // (its margins go with it)
-    const m = mod(), st0 = getComputedStyle(el), H0 = el.clientHeight - parseFloat(st0.paddingTop) - parseFloat(st0.paddingBottom), W0 = el.clientWidth - parseFloat(st0.paddingLeft) - parseFloat(st0.paddingRight);
+    const st0 = getComputedStyle(el), { mod: m, unit, cell, six } = P.grid(st0), H0 = el.clientHeight - parseFloat(st0.paddingTop) - parseFloat(st0.paddingBottom), W0 = el.clientWidth - parseFloat(st0.paddingLeft) - parseFloat(st0.paddingRight);
     const flow = size === 'low' ? 48 : size === 'phone' ? (coarse() ? 96 : 60) : coarse() ? 96 : 60, under = size === 'tall' ? clamp(Math.round(H0 * 0.17), 108, 180) : 0;
-    const left = H0 - m * 6 - flow - (under ? under + 6 : 0) - 12 - (size === 'phone' ? m * 6 + 6 : 0);
-    R = { m, unit: m * 6, cell: m * 7, six: m * 41, flow, under, wide: W0, left, high: 0, rows: 0 };
+    const left = H0 - unit - flow - (under ? under + 6 : 0) - 12 - (size === 'phone' ? cell : 0);
+    R = { m, unit, cell, six, flow, under, wide: W0, left, high: 0, rows: 0 };
   };
   /** what a card of that height has under its name, and how many lines that is */
   const inside = high => { R.high = high - (coarse() || size === 'phone' ? R.unit : 30) - 3 - 18; R.rows = Math.max(1, Math.floor((R.high + R.m) / R.cell)); };

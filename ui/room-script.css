@@ -3,32 +3,32 @@
 .r-script .desk { display: grid; grid-template-columns: minmax(0, 1fr) 320px; grid-template-rows: minmax(0, 1fr) 208px; gap: 12px }
 .r-script.quiet .desk { grid-template-columns: minmax(0, 1fr) } .r-script.quiet .beside { display: none }
 .r-script .con { grid-column: 1 / -1 } @media (min-width: 821px) { .r-script .desk:has(.lnp) { grid-template-rows: minmax(0, 1fr) 342px } }
-.r-script .on { display: flex; align-items: center; gap: 6px; color: var(--pl-soft) } .r-script .on select { max-width: 170px } @media (max-width: 560px) { .r-script .on select { flex: 1; min-width: 0; max-width: none } }
+.r-script .on { display: flex; align-items: center; gap: 6px; color: var(--pl-soft) } .r-script .on select { max-width: 168px } @media (max-width: 560px) { .r-script .on select { flex: 1; min-width: 0; max-width: none } }
 .r-script .go { font-weight: 700 }
 .r-script .sheet { padding: 0; display: flex; flex-direction: column; overflow: hidden }
 .r-script .ed { flex: 1; min-height: 0; overflow: auto; display: flex; align-items: flex-start; font: 14px/18px ui-monospace, Menlo, Consolas, monospace }
-.r-script .gut { position: sticky; left: 0; z-index: 1; padding-block: 12px 42px; padding-inline: 12px 6px; min-width: 46px; text-align: end; color: #656c72; background: #f5f6f6; min-height: 100%; user-select: none; -webkit-user-select: none }
+.r-script .gut { position: sticky; left: 0; z-index: 1; padding-block: 12px 42px; padding-inline: 12px 6px; min-width: 45px; text-align: end; color: #656c72; background: #f5f6f6; min-height: 100%; user-select: none; -webkit-user-select: none }
 .r-script .gut .is-err { color: #fff; background: var(--pl-hot); border-radius: 3px; padding: 0 3px; margin: 0 -3px }
-.r-script .page { position: relative; flex: 1 0 auto; min-width: calc(100% - 46px); min-height: 100% }
+.r-script .page { position: relative; flex: 1 0 auto; min-width: calc(100% - 45px); min-height: 100% }
 .r-script .page > pre { margin: 0; padding-block: 12px 42px; padding-inline: 12px 24px; min-height: 24px; font: inherit; white-space: pre; color: var(--pl-ink) } .r-script .page pre > div { min-height: 24px } .r-script .page pre .is-err { background: #fde4dd }
 .r-script .page > textarea { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding-block: 12px 42px; padding-inline: 12px 24px; border: 0; resize: none; overflow: hidden; background: none; color: transparent; caret-color: var(--pl-ink); font: inherit; white-space: pre; outline: none; tab-size: 2 }
 .r-script .page > textarea::selection { background: rgba(31, 79, 158, .22) }
 .r-script .sheet:focus-within { box-shadow: 0 0 0 2px var(--pl-ink) }
 .r-script .tok-rem { color: #6b7278; font-style: italic } .r-script .tok-kw, .r-script .tok-block { color: #7a2a8c; font-weight: 600 } .r-script .tok-num { color: #a34b00 } .r-script .tok-str { color: #1b6e3c } .r-script .tok-cmd, .r-script .tok-call { color: #1f4f9e } .r-script .tok-fn, .r-script .tok-def { color: #0d6470 } .r-script .tok-key { color: #555a60 }
-.r-script .comp { position: absolute; z-index: 3; width: 330px; max-width: 80vw; max-height: 230px; overflow: auto; background: #fff; border-radius: 6px; padding: 3px; box-shadow: 0 6px 24px rgba(24, 30, 34, .28); font: 500 14px/18px "Avenir Next", system-ui, sans-serif }
+.r-script .comp { position: absolute; z-index: 3; width: 330px; max-width: 80vw; max-height: 228px; overflow: auto; background: #fff; border-radius: 6px; padding: 3px; box-shadow: 0 6px 24px rgba(24, 30, 34, .28); font: 500 14px/18px "Avenir Next", system-ui, sans-serif }
 .r-script .comp > div { display: flex; gap: 12px; align-items: baseline; padding: 6px; border-radius: 6px; cursor: pointer } .r-script .comp > [aria-selected=true] { background: var(--pl-ink); color: #fff } .r-script .comp small { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .72; font-size: 12px }
 .pl .r-script .errs { display: block; text-align: start; padding: 6px 12px; background: #fde4dd; color: #8c1f06; font-weight: 600; overflow-wrap: anywhere } .pl .r-script .errs.note { background: #fdf3cf; color: #5c4700; font-weight: 500 } .pl .r-script .errs[hidden] { display: none }
 .r-script .beside { width: auto; overflow: auto; display: flex; flex-direction: column; gap: 12px; min-height: 0; padding: 1px } .r-script .beside > * { flex: none } .r-script .beside p { margin: 0 0 6px } .r-script .soft { color: var(--pl-soft) } .r-script .beside ul { margin: 0 0 12px; padding-inline-start: 18px } .r-script .beside li { margin: 3px 0 }
 .pl .r-script .link { padding: 0; text-align: start; text-decoration: underline; text-underline-offset: 2px }
-.r-script .out { margin: 0 0 12px; max-height: 200px; overflow: auto; background: #f0f2f2; border-radius: 6px; padding: 6px 12px; font: 12px/18px ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere }
-.r-script .row { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 42px } .r-script .row output { min-width: 34px; text-align: end; font-variant-numeric: tabular-nums } .r-script .row .pl-in, .r-script .row select { width: 100%; min-width: 0 }
+.r-script .out { margin: 0 0 12px; max-height: 198px; overflow: auto; background: #f0f2f2; border-radius: 6px; padding: 6px 12px; font: 12px/18px ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere }
+.r-script .row { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 42px } .r-script .row output { min-width: 36px; text-align: end; font-variant-numeric: tabular-nums } .r-script .row .pl-in, .r-script .row select { width: 100%; min-width: 0 }
 .r-script .st { display: flex; gap: 6px; flex-wrap: wrap } .pl .r-script .st button { width: 30px; height: 30px; border-radius: 6px; background: var(--pl-well); box-shadow: var(--pl-sunk) } .pl .r-script .st button[aria-pressed=true] { background: var(--pl-hot); box-shadow: none }
 .r-script .acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px }
 .r-script .np { background: #f0f2f2; border-radius: 6px; margin-bottom: 6px } .r-script .np svg { width: 100% } .r-script .np .kept { fill: #8a9096 } .r-script .np .new { fill: var(--pl-hot) } .r-script .np .gone { fill: none; stroke: #8a9096; stroke-dasharray: 2 2 }
 .r-script .con { display: flex; flex-direction: column; gap: 6px; padding: 12px } .r-script .log { flex: 1; min-height: 0; overflow: auto; font: 14px/18px ui-monospace, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere } .r-script .l-in { font-weight: 700 } .r-script .l-in::before { content: '> ' } .r-script .l-err { color: #a52a0c }
 /* what a line made: a row a part */
-.r-script .lnp { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 12px; align-items: center; margin: 6px 0 12px; max-width: 960px; white-space: normal } .r-script .lnp svg { width: 100%; height: 28px; background: #f0f2f2; border-radius: 3px }
-.pl .r-script .lnp button { min-height: 28px; padding: 0; text-align: start; font: inherit; text-decoration: underline; text-underline-offset: 2px } .r-script .lnp-s { position: relative; height: 18px } .r-script .lnp-s span { position: absolute; padding-inline-start: 3px }
+.r-script .lnp { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 2px 12px; align-items: center; margin: 6px 0 12px; max-width: 960px; white-space: normal } .r-script .lnp svg { width: 100%; height: 30px; background: #f0f2f2; border-radius: 3px }
+.pl .r-script .lnp button { min-height: 30px; padding: 0; text-align: start; font: inherit; text-decoration: underline; text-underline-offset: 2px } .r-script .lnp-s { position: relative; height: 18px } .r-script .lnp-s span { position: absolute; padding-inline-start: 3px }
 .r-script .lnp path { fill: none; stroke: currentColor; stroke-width: 2.5 } .r-script .lnp .lnp-d { stroke-width: 4; stroke: #6b7278 } .r-script .lnp .lnp-b { stroke-width: 1; stroke: #c4cacc; vector-effect: non-scaling-stroke }
 .r-script .sug { display: flex; gap: 6px; align-items: center; min-height: 30px; overflow: hidden } .pl .r-script .sug .pl-b { min-height: 30px; padding: 0 12px !important; background: #eef0f0; flex: none } .r-script .sug small { color: var(--pl-soft); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-inline-start: 6px }
 .r-script .ask { display: flex; gap: 12px; align-items: center } .r-script .ask label { color: var(--pl-soft); max-width: 210px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } .r-script .ask input { flex: 1; min-width: 0; font-family: ui-monospace, Menlo, monospace }
@@ -41,7 +41,7 @@
   .r-script .gut { display: none }
   .r-script .page { flex: 1 1 0; min-width: 0; margin-left: var(--margin); box-shadow: calc(-1 * var(--margin)) 0 #f5f6f6 }
   .r-script .page > pre, .r-script .page > textarea {
-    box-sizing: border-box; width: 100%; padding-inline: 10px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; tab-size: 2;
+    box-sizing: border-box; width: 100%; padding-inline: 12px; white-space: pre-wrap; overflow-wrap: anywhere; word-break: normal; tab-size: 2;
   }
   .r-script .page > pre { counter-reset: line }
   .r-script .page pre > div { position: relative; counter-increment: line; min-height: var(--row) }
