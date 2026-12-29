@@ -1,4 +1,5 @@
 #include "Samples.h"
+#include "SampleImport.h"
 #include "Json.h"
 #include "Model.h"
 #include "Vintage.h"
@@ -348,40 +349,69 @@ int Bank::addSample(const float* src, size_t n, double rate, const std::string& 
     const double kept = storedRate(rate), step = sourceRate(rate) / kept;
     size_t len = size_t(double(n) / step + 1e-9);
     if (maxLen > 0) len = std::min(len, maxLen);
-    std::vector<float> out(len);
-    float pk = 0;
-    const double cut = 0.95 / step; // (of the source's Nyquist)
+    auto read = [src](size_t at, size_t count, float* out) {
+        std::copy_n(src + at, count, out);
+        return true;
+    };
+    return storeSample(*this, samplePcm(read, n, rate, len), kept, name);
+}
+
+// Peak normalization needs two passes. Keep only the sinc window across
+// reads. Positions and weights use absolute indices even at block edges.
+std::vector<int16_t> samplePcm(const SampleRead& read, size_t n, double rate, size_t len) {
+    const double step = Bank::sourceRate(rate) / Bank::storedRate(rate);
+    const double cut = 0.95 / step;
     const int half = int(std::ceil(32 * step));
-    for (size_t i = 0; i < len; ++i) {
-        if (step == 1) out[i] = src[i];
-        else {
-            const double p = double(i) * step;
-            const long at = long(p);
-            double sum = 0, norm = 0;
-            for (long k = at - half + 1; k <= at + half; ++k) {
-                const double d = double(k) - p, w = d / half;
-                if (std::fabs(w) >= 1) continue;
-                const double x = 3.14159265358979323846 * d * cut;
-                const double h = (std::fabs(x) < 1e-9 ? 1 : s88m::sin(x) / x) * (0.42 + 0.5 * s88m::cos(3.14159265358979323846 * w) + 0.08 * s88m::cos(2 * 3.14159265358979323846 * w));
-                norm += h;
-                if (k >= 0 && k < long(n)) sum += h * src[k];
+    std::vector<float> block(8192);
+    std::vector<int16_t> pcm;
+    float pk = 0;
+    for (int pass = 0; pass < 2; ++pass) {
+        if (pass) pcm.resize(len);
+        size_t start = 0, end = 0;
+        for (size_t i = 0; i < len; ++i) {
+            const size_t center = size_t(double(i) * step);
+            if (end < n && center + (step == 1 ? 0 : half) >= end) {
+                const size_t from = step == 1 ? center : center - std::min(center, size_t(half - 1));
+                std::memmove(block.data(), block.data() + (from - start), (end - from) * sizeof(float));
+                start = from;
+                const size_t next = std::min(n, start + block.size());
+                if (!read(end, next - end, block.data() + (end - start))) return {};
+                end = next;
             }
-            out[i] = float(sum / norm);
+            float v;
+            if (step == 1) v = block[i - start];
+            else {
+                const double p = double(i) * step;
+                const long at = long(p);
+                double sum = 0, norm = 0;
+                for (long k = at - half + 1; k <= at + half; ++k) {
+                    const double d = double(k) - p, w = d / half;
+                    if (std::fabs(w) >= 1) continue;
+                    const double x = 3.14159265358979323846 * d * cut;
+                    const double h = (std::fabs(x) < 1e-9 ? 1 : s88m::sin(x) / x) * (0.42 + 0.5 * s88m::cos(3.14159265358979323846 * w) + 0.08 * s88m::cos(2 * 3.14159265358979323846 * w));
+                    norm += h;
+                    if (k >= 0 && k < long(n)) sum += h * block[size_t(k) - start];
+                }
+                v = float(sum / norm);
+            }
+            if (!pass) pk = std::max(pk, std::fabs(v));
+            else pcm[i] = int16_t(std::round((std::isfinite(v) ? v : 0) / (pk > 0 ? pk : 1) * 0.95f * 32767));
         }
-        pk = std::max(pk, std::fabs(out[i]));
     }
-    std::vector<int16_t> pcm(len); // 16-bit, as the chip stores it
-    for (size_t i = 0; i < len; ++i) pcm[i] = int16_t(std::round((std::isfinite(out[i]) ? out[i] : 0) / (pk > 0 ? pk : 1) * 0.95f * 32767));
+    return pcm;
+}
+
+int storeSample(Bank& bank, std::vector<int16_t> pcm, double kept, const std::string& name) {
     Sample s;
     s.name = name;
-    s.group = "U" + std::to_string(samples.size());
+    s.group = "U" + std::to_string(bank.samples.size());
     s.cat = "USER";
     s.user = true;
     s.rate = int(std::lround(kept));
     s.data = std::make_shared<Frames>(std::move(pcm), FrameRef::MADE16);
-    samples.push_back(std::move(s));
-    index();
-    return int(samples.size()) - 1;
+    bank.samples.push_back(std::move(s));
+    bank.index();
+    return int(bank.samples.size()) - 1;
 }
 
 } // namespace s88

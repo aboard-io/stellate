@@ -267,6 +267,7 @@ void Engine::freshTake() {
     for (auto& v : voices) if (!v.on) v.age = 0; // (and its notes find the voices in the same order as the first time)
     endTake();
     for (auto& rt : trk) { // and what is counted since PLAY
+        rt.sampler.reset();
         rt.moves = 0; rt.starts = 0; rt.performer.arm = {};
         rt.haveVowel = false; rt.nSung = 0; rt.word = 0; rt.songWord = -1;
         for (double& f : rt.lastFollow) f = -1;

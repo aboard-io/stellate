@@ -1,0 +1,13 @@
+<global> amp_veltrack=0 pitch_keytrack=0
+<group> sw_lokey=24 sw_hikey=25 sw_default=24
+<region> key=60 sw_last=24 sample=high.wav
+<region> key=62 sw_last=25 sw_previous=60 sample=low.wav
+<group> sw_lokey=36 sw_hikey=37 sw_default=36
+<region> key=64 sw_last=36 sample=high.wav
+<region> key=64 sw_last=37 sample=low.wav
+<group> key=65
+<region> sw_down=38 sample=high.wav
+<region> sw_up=38 sample=low.wav
+<group> key=66
+<region> sw_last=24 sample=high.wav
+<region> sw_last=36 sample=low.wav

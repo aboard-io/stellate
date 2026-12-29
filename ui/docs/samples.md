@@ -8,7 +8,40 @@ A sample is a recording that an operator plays. The key sets how fast it plays, 
 
 Use samples for the sound of a real instrument, for noises, and for loops that you cut into pieces. This chapter shows how to put a sampled instrument on a track and how to set where it starts. It then shows, in scripts, how to cut a recording into slices.
 
-STELLATE has a library of sampled instruments. It cannot make an instrument from a file of yours. To use a recording of your own, [drop it on the song](files.md#dropping-a-file-on-the-window).
+Use a sound from the library, bring in a whole instrument, or [drop one recording on the song](files.md#dropping-a-file-on-the-window).
+
+## Importing an SFZ or SoundFont
+
+For a bank, pick the folder that contains the instrument and all its recordings. Keep its subfolders together. For a zip, a SoundFont (.sf2), or an SFZ and its recordings selected together, use **Files**. You can also drop these on the song.
+
+To put an instrument on a track:
+
+1. Choose a melodic track and open **Sound**, **All settings**, then **Sampler**.
+2. Press **Folder** or **Files** and select the instrument.
+   If there are several maps, press **Instrument** to see the list.
+3. Choose a map from the list.
+   The map takes over the track's sound. A SoundFont opens at its first preset.
+4. Check the region count and open **Import notes** for settings the sampler could not use. If a recording is missing or fails to load, the sampler names the file and leaves your track unchanged.
+
+Undo restores the previous sound. WAV and AIFF files can carry their own loop points. The SFZ takes precedence. FLAC and Ogg depend on the audio formats your browser can read. An instrument can have up to 12,338 regions. Keep the zip and the selected recordings each within 256 MiB on a computer or 64 MiB on a phone. The song also needs enough sample memory. If the bank is too large, **Load one layer** lets you choose among available microphone folders, groups, velocities or takes. A single velocity layer plays across the full velocity range. Choosing a folder can leave out other drums or articulations.
+
+## Editing regions
+
+A rectangle shows the notes that play one recording. Low notes are on the left. A harder strike plays higher up the picture. Overlapping rectangles can sound together. Tap a rectangle to hear it. Tap again to cycle through the overlaps or open the list at that position. Use **Group**, **Switch**, **Take** or **Layer** to narrow the list. Press **Hear** to hold one region and **Stop region** to release it. Hold a keyboard key to hear the whole map. **Zoom** shows seven keys. Drag the middle to move it or an edge to change its range. **Root** is the note at the original speed. For a recording already on the track, **Map sample** starts a map from its zones.
+
+Drag **In** and **Out** on the wave to set the loop. **Zero** moves a mark to a nearby rising zero crossing. Drag **Fade** to blend the end with the sound leading into the loop. Leave some sound before the loop for this fade. **Find a loop** looks for matching crossings. Play a low and a high note to check the join.
+
+With **Off** the recording plays through once and responds to key release. **One shot** plays to the end even if you lift the key. **Loop** repeats during release. **Sustain loop** leaves the loop on release. The sustain pedal can delay that release.
+
+In SPL, `sample.region i=0 values={lovel: 24, hivel: 90}` changes the first region. `sample.regionLoop i=0 start=4800 end=9599 fade=0.01 mode="loop_sustain"` includes frame 9599 and blends for ten milliseconds. The song script holds the map. Keep the recordings with it or use the zip to move the instrument.
+
+## Saving SFZ
+
+**Save SFZ** writes a zip containing an instrument folder, readable SFZ and WAV recordings. Unzip the whole folder together. For a sound built from several operators or shaped by effects, use **Render SFZ** to record how it plays.
+
+Choose notes in **Keys** and strike strengths in **Velocities**. Press a selected value again to remove it. Choose up to 96 combinations. Each recording lasts three seconds with a two-second hold. The sampler looks for a loop when the note sustains. Use closer keys and more velocities where the tone changes quickly. A recording captures one performance of the sound, so long tails and changes between strikes may differ.
+
+On a drum track **Save kit** records each pad at the chosen velocities. The first pad plays on MIDI note 36. Load the zip on a melodic track to play the exported map.
 
 ## Putting a sample on a track
 

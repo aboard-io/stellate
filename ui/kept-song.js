@@ -59,7 +59,7 @@ function put(s) {
   if (s === kept.song) return;
   const text = textOf(s);
   if (text === kept.text) { kept.song = s; return; }
-  if (small.set(KEY, text)) { kept = { song: s, text }; return; }
+  if (text.length <= 1000000 && small.set(KEY, text)) { kept = { song: s, text }; return; }
   small.drop(KEY);
   // (until the large store has it, it is not kept)
   const mine = kept = { song: null, text: '' };

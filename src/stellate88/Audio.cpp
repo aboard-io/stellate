@@ -1,5 +1,7 @@
 // The AUDIO track and the hard-disk recorder (docs/machine/recording.md section 44). See Audio.h.
 #include "Audio.h"
+#include "SampleImport.h"
+#include "Studio.h"
 #include "SungTake.h"
 #include "S88Fft.h"
 #include "Warp.h"
@@ -212,6 +214,141 @@ inline float cubic(float y0, float y1, float y2, float y3, float f) {
     return y1 + 0.5f * f * (y2 - y0 + f * (2.f * y0 - 5.f * y1 + 4.f * y2 - y3 + f * (3.f * (y1 - y2) + y3 - y0)));
 }
 } // namespace
+
+namespace {
+// Seekable view of the caller's base64. A codec can skip metadata and
+// rewind for the second pass without materializing a second file.
+struct Encoded {
+    std::string_view text;
+    size_t bytes = 0, at = 0;
+    uint8_t digit[256] {};
+    explicit Encoded(std::string_view s) : text(s) {
+        constexpr char alphabet[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+        std::fill_n(digit, 256, 255);
+        for (int i = 0; i < 64; ++i) digit[unsigned(alphabet[i])] = uint8_t(i);
+        digit['-'] = 62;
+        digit['_'] = 63;
+        while (!text.empty() && text.back() == '=') text.remove_suffix(1);
+        if (text.size() % 4 == 1) return;
+        for (unsigned char c : text) if (digit[c] == 255) return;
+        bytes = text.size() * 3 / 4;
+    }
+    static size_t read(void* user, void* dst, size_t count) {
+        auto& s = *static_cast<Encoded*>(user);
+        count = std::min(count, s.bytes - s.at);
+        auto* out = static_cast<uint8_t*>(dst);
+        const auto* in = reinterpret_cast<const uint8_t*>(s.text.data());
+        for (size_t i = 0; i < count; ++i) {
+            const size_t pos = s.at + i, j = pos + pos / 3;
+            const unsigned shift = unsigned(pos % 3) * 2;
+            out[i] = uint8_t((s.digit[in[j]] << (shift + 2)) | (s.digit[in[j+1]] >> (4 - shift)));
+        }
+        s.at += count;
+        return count;
+    }
+    template<class Origin>
+    static unsigned seek(void* user, int offset, Origin origin) {
+        auto& s = *static_cast<Encoded*>(user);
+        // The three dr_libs codecs use SET, CUR, END in that order.
+        const int64_t next = int64_t(origin == 0 ? 0 : origin == 1 ? s.at : s.bytes) + offset;
+        if (next < 0 || uint64_t(next) > s.bytes) return 0;
+        s.at = size_t(next);
+        return 1;
+    }
+    template<class Int>
+    static unsigned tell(void* user, Int* out) {
+        *out = Int(static_cast<Encoded*>(user)->at);
+        return 1;
+    }
+};
+
+struct Import {
+    size_t room;
+    double kept = 0;
+    std::vector<int16_t> pcm;
+
+    // -1 lets the browser try an unknown format. -2 is a final refusal.
+    template<class Read, class Rewind>
+    int decode(uint64_t frames, double rate, unsigned channels, Read read, Rewind rewind) {
+        if (!frames || frames > (1u << 28) || !channels || channels > 16 || !(rate >= 1000 && rate <= 768000)) return -2;
+        kept = Bank::storedRate(rate);
+        const size_t len = size_t(double(frames) / (rate / kept) + 1e-9);
+        if (!len || len > room || len > kept * sampleSecsFree ||
+            !heap::more(2 * len + 64 * heap::KB, 2 * len)) return -2;
+        std::vector<float> interleaved(channels > 1 ? 8192 : 0);
+        bool started = false;
+        pcm = samplePcm([&](size_t at, size_t count, float* out) {
+            if (!at && started && !rewind()) return false;
+            started = true;
+            while (count) {
+                const size_t n = std::min(count, size_t(8192 / channels));
+                float* p = channels == 1 ? out : interleaved.data();
+                if (read(n, p) != n) return false;
+                for (size_t i = 0; i < n; ++i) {
+                    float sum = 0;
+                    for (unsigned c = 0; c < channels; ++c) {
+                        const float v = p[i * channels + c];
+                        if (std::isfinite(v)) sum += v;
+                    }
+                    out[i] = sum / float(channels);
+                }
+                count -= n;
+                out += n;
+            }
+            return true;
+        }, size_t(frames), rate, len);
+        return pcm.empty() ? -2 : 0;
+    }
+
+    int file(Encoded& src) {
+        drwav wav;
+        if (drwav_init(&wav, Encoded::read, Encoded::seek, Encoded::tell, &src, nullptr)) {
+            const int status = decode(wav.totalPCMFrameCount, wav.sampleRate, wav.channels,
+                [&](size_t n, float* out) { return drwav_read_pcm_frames_f32(&wav, n, out); },
+                [&] { return drwav_seek_to_pcm_frame(&wav, 0); });
+            drwav_uninit(&wav);
+            return status;
+        }
+        uint8_t head[10] {};
+        src.at = 0;
+        if (Encoded::read(&src, head, sizeof head) < sizeof head) return -1;
+        src.at = 0;
+        if (!std::memcmp(head, "fLaC", 4)) {
+            auto* flac = drflac_open(Encoded::read, Encoded::seek, Encoded::tell, &src, nullptr);
+            if (!flac) return -1;
+            const int status = decode(flac->totalPCMFrameCount, flac->sampleRate, flac->channels,
+                [&](size_t n, float* out) { return drflac_read_pcm_frames_f32(flac, n, out); },
+                [&] { return drflac_seek_to_pcm_frame(flac, 0); });
+            drflac_close(flac);
+            return status;
+        }
+        if (std::memcmp(head, "ID3", 3) && !mp3Frame(head)) return -1;
+        drmp3 mp3;
+        if (!drmp3_init(&mp3, Encoded::read, Encoded::seek, Encoded::tell, nullptr, &src, nullptr)) return -1;
+        const int status = decode(drmp3_get_pcm_frame_count(&mp3), mp3.sampleRate, mp3.channels,
+            [&](size_t n, float* out) { return drmp3_read_pcm_frames_f32(&mp3, n, out); },
+            [&] { return drmp3_seek_to_pcm_frame(&mp3, 0); });
+        drmp3_uninit(&mp3);
+        return status;
+    }
+};
+} // namespace
+
+int importEncoded(Studio& studio, std::string_view encoded, bool raw, const Json& args) {
+    if (!heap::more(128 * heap::KB)) return -2;
+    Import job { studio.ramRoom(), 0, {} };
+    Encoded src(encoded);
+    if (!src.bytes || (raw && src.bytes % 4)) return -1;
+    const int status = raw ? job.decode(src.bytes / 4, args[1].num(44100), 1,
+        [&](size_t n, float* out) { return Encoded::read(&src, out, n * 4) / 4; },
+        [&] { src.at = 0; return true; }) : job.file(src);
+    if (status < 0) return status;
+    // Codec and scratch are gone before publishing the new bank.
+    const int id = storeSample(studio.bankForRestore(), std::move(job.pcm), job.kept,
+                               sampleName(args[raw ? 2 : 1].str("SAMPLE")));
+    studio.samplesChanged();
+    return id;
+}
 
 std::set<int> mediaOfSong(const Json& song) {
     std::set<int> ids;

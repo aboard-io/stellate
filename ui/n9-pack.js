@@ -663,9 +663,55 @@ function unpackNotesCompact(arr) {
   return out;
 }
 
+// Place repeated values next to one another in the deflate window. Store
+// sparse columns as index/value pairs, so missing fields stay absent.
+function packRegions(map) {
+  const rows=map?.regions;
+  if (!Array.isArray(rows) || rows.length<128) return;
+  const fields=new Map();
+  rows.forEach((r,i)=>{
+    for (const [key,v] of Object.entries(r)) {
+      if (!fields.has(key)) fields.set(key,[]);
+      fields.get(key).push(i,v);
+    }
+  });
+  const columns=[];
+  for (const [key,data] of fields) {
+    const dense=data.length===2*rows.length;
+    const values=dense?data.filter((_,i)=>i%2):data;
+    // Sequential recording names otherwise dominate a large bank's link.
+    const prefix=typeof values[0]==='string'?values[0].replace(/0$/,''):null;
+    if (dense && prefix!=null && values.every((v,i)=>v===prefix+i)) columns.push([key,2,prefix]);
+    else columns.push([key,dense?1:0,values]);
+  }
+  map.__rows=[rows.length,columns];
+  delete map.regions;
+}
+function unpackRegions(map) {
+  if (!map?.__rows) return;
+  const [n,columns]=map.__rows;
+  if (!Number.isInteger(n) || n<1 || n>12338 || !Array.isArray(columns)) throw Error('Invalid sampler map');
+  const rows=Array.from({length:n},()=>({}));
+  let count=0;
+  for (const [key,kind,data] of columns) {
+    if (!/^\w+$/.test(key) || key==='__proto__' || (count+=kind?n:data.length/2)>1000000)
+      throw Error('Invalid sampler column');
+    if (kind===2 && typeof data==='string' && data.length<1024) rows.forEach((r,i)=>r[key]=data+i);
+    else if (kind===1 && Array.isArray(data) && data.length===n) rows.forEach((r,i)=>r[key]=data[i]);
+    else if (kind===0 && Array.isArray(data) && data.length%2===0) {
+      for (let i=0;i<data.length;i+=2) {
+        if (!Number.isInteger(data[i]) || data[i]<0 || data[i]>=n) throw Error('Invalid region');
+        rows[data[i]][key]=data[i+1];
+      }
+    } else throw Error('Invalid sampler data');
+  }
+  map.regions=rows;
+  delete map.__rows;
+}
 function packSongForUrl(song) {
   const s = JSON.parse(JSON.stringify(song));
   const packPatch = (p) => {
+    packRegions(p?.sampler);
     if (!p || !Array.isArray(p.ops)) return;
     for (let k = 0; k < p.ops.length; k++) {
       const o = p.ops[k];
@@ -697,6 +743,7 @@ function packSongForUrl(song) {
 
 function unpackSongFromUrl(s) {
   const unpackPatch = (p) => {
+    unpackRegions(p?.sampler);
     if (!p || !Array.isArray(p.ops)) return;
     for (let k = 0; k < p.ops.length; k++) {
       const o = p.ops[k];

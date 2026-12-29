@@ -1,0 +1,9 @@
+<control> set_cc7=100 set_hdcc22=0.5
+<global> amplitude_oncc7=100 amplitude_curvecc7=4 locc22=1 amplitude_oncc22=200
+<master> lokey=-1 hikey=-1 group=1 polyphony=1
+<group> on_locc64=127 on_hicc64=127 locc64=127 hicc64=127
+<region> lorand=0 hirand=0.5 sample=high.wav
+<region> lorand=0.5 hirand=1 sample=high.wav
+<group> on_locc64=0 on_hicc64=0 locc64=0 hicc64=0
+<region> lorand=0 hirand=0.5 sample=low.wav
+<region> lorand=0.5 hirand=1 sample=low.wav

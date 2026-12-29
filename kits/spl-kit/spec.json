@@ -8820,8 +8820,36 @@
     ],
     "sample.loopFind": [],
     "sample.loopNext": [],
+    "sample.map": [
+      "track",
+      "map",
+      "name"
+    ],
     "sample.play": [],
+    "sample.region": [
+      "track",
+      "i",
+      "values"
+    ],
+    "sample.regionFind": [
+      "track",
+      "i"
+    ],
+    "sample.regionLoop": [
+      "track",
+      "i",
+      "start",
+      "end",
+      "fade",
+      "mode"
+    ],
     "sample.resample": [],
+    "sample.sfz": [
+      "track",
+      "keys",
+      "velocities",
+      "render"
+    ],
     "sample.toKeys": [],
     "sample.toKit": [],
     "sample.use": [

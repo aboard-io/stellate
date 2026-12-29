@@ -1,0 +1,3 @@
+// A short key-up sample that gets quieter as the key is held.
+<group> sample=tone.wav key=C4 amp_veltrack=0
+<region> trigger=release rt_decay=60

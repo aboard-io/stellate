@@ -110,6 +110,7 @@ headless (`tests/core.test.mjs`).
 - **`S88Fm`**: FM6 and FM4's voices as bank files (spec 70): `parse(bytes)` (a six-operator bank (.syx) or one voice, a
   four-operator bank or one voice with its additional numbers; checksums checked), `bank`, `single`, `pack`, `unpack`, the
   numbers' places (`AT`, `opAt`, `xAt`), ranges (`MAX`), `INIT`, the algorithms (`ALGS`, `layout` for a diagram).
+- **`S88SFZ`** reads SFZ text and local archives, resolves regions, writes WAV packages and captures tracks.
 - **`S88Inst`**: an instrument from files: SFZ, SoundFont, or WAVs named by note (`load`, `fromSFZ`, `fromNamed`).
 - **`S88L`**: files and presets. `api(cmd, ...)` goes to the engine and falls back to a local stand-in. Also the songs,
   presets, genres and samples, and `download` (the host's).

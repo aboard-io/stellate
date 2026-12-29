@@ -229,6 +229,14 @@ P.importSong = async png => {
   }
   return { json, samples };
 };
+// The final shorts are counted once. While importing one file the engine
+// borrows its base64 JSON and decodes into 8192-frame blocks. Publishing
+// the map happens later, after the caller has freed that buffer.
+P.sampleFits = async (bytes, largest, rows=0) => {
+  const input=4*Math.ceil(largest/3)+4096;
+  return !window.S88?.call || await window.S88.call('sampleFit',bytes,
+    Math.max(input+128*1024,rows*4096),input)===true;
+};
 // a WAV file from 16-bit PCM, for handing an imported sample back to the engine
 P.wav = (pcm, rate) => {
   const n = pcm.length * 2, b = new Uint8Array(44 + n), dv = new DataView(b.buffer);

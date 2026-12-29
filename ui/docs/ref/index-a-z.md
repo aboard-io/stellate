@@ -52,6 +52,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [A pattern longer than one bar](../spl-cookbook.md#a-pattern-longer-than-one-bar), Recipes
 - [A piano is three tracks](../genres.md#a-piano-is-three-tracks), Genres and the composer
 - [A picture of the notes](../grand-tour.md#a-picture-of-the-notes), The grand tour
+- [A region](../song-format.md#a-region), The song format
 - [A report on the song](../spl-song.md#a-report-on-the-song), The song in a script
 - [A round](../counterpoint.md#a-round), Counterpoint
 - [A route that controls a route](../modulation.md#a-route-that-controls-a-route), Modulation
@@ -378,6 +379,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 
 - [ECHO](ref-mangles.md#echo), Mangles
 - [Editing a clip](../recording.md#editing-a-clip), Recording audio
+- [Editing regions](../samples.md#editing-regions), Samples
 - [Editing the curve](../freqlab.md#editing-the-curve), Freqlab
 - [Effects](ref-controls.md#effects), Controls
 - [EFFECTS](ref-destinations.md#effects), Modulation destinations
@@ -431,6 +433,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Filters](ref-filters.md)
 - [Filters of computer sound chips](../filters.md#filters-of-computer-sound-chips), Filters
 - [Filters with distortion](../filters.md#filters-with-distortion), Filters
+- [Filters, envelopes and movement](../song-format.md#filters-envelopes-and-movement), The song format
 - [Find the highest and the lowest note](../spl-cookbook.md#find-the-highest-and-the-lowest-note), Recipes
 - [Find the tube](../scope.md#find-the-tube), Oscilloscope
 - [Finding a command of SPL](../commands.md#finding-a-command-of-spl), Commands and the console
@@ -552,6 +555,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 ## I
 
 - [If](../spl-statements.md#if), Statements
+- [Importing an SFZ or SoundFont](../samples.md#importing-an-sfz-or-soundfont), Samples
 - [In a script](../synth-book.md#in-a-script), Synth Book
 - [In another music program](../files.md#in-another-music-program), Songs and files
 - [Insert](../song-format.md#insert), The song format
@@ -613,6 +617,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Lessons and listening](../lessons.md)
 - [Let](../spl-statements.md#let), Statements
 - [Letting notes decide](../notes.md#letting-notes-decide), Notes and the note editor
+- [Level and fades](../song-format.md#level-and-fades), The song format
 - [Levels](../effects.md#levels), The effect block
 - [Lexical structure](../spl-lexical.md)
 - [LFO](../song-format.md#lfo), The song format
@@ -915,6 +920,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Playing a chord with one voice](../chips.md#playing-a-chord-with-one-voice), Chip sounds and the music driver
 - [Playing a studio from a track](../studios.md#playing-a-studio-from-a-track), Studios and rooms
 - [Playing a synth or a rack on a track](../racks.md#playing-a-synth-or-a-rack-on-a-track), Modular racks
+- [Playing and stopping notes](../song-format.md#playing-and-stopping-notes), The song format
 - [Playing four chords](../chords.md#playing-four-chords), Chords and voices
 - [Playing four operators as layers](../sound.md#playing-four-operators-as-layers), The sound of a track
 - [Playing from the keys](../midi.md#playing-from-the-keys), MIDI
@@ -1019,12 +1025,14 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [S to U](../glossary.md#s-to-u), Glossary
 - [SAMPLE](ref-operators.md#sample), Operators
 - [Sample commands](cmd-sample.md)
+- [Sampler](../song-format.md#sampler), The song format
 - [Samples](../samples.md)
 - [Samples that do not load](../troubleshooting.md#samples-that-do-not-load), Troubleshooting
 - [Saving](../files.md#saving), Songs and files
 - [Saving a disk and opening it](../files.md#saving-a-disk-and-opening-it), Songs and files
 - [Saving a pattern](../delaylab.md#saving-a-pattern), Delaylab
 - [Saving a score](../score.md#saving-a-score), Notation
+- [Saving SFZ](../samples.md#saving-sfz), Samples
 - [Saving the notes as a MIDI file](../midi.md#saving-the-notes-as-a-midi-file), MIDI
 - [Saving your own sound](../tracks.md#saving-your-own-sound), Tracks
 - [Say](../spl-statements.md#say), Statements
