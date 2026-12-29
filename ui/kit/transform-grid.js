@@ -65,7 +65,7 @@ function ensureStyle(/** @type {Document | null | undefined} */ doc = null) {
 .txg-title { margin: 0 2px 0 0; font-size: 15px; font-weight: 700; color: var(--pl-ink, #1c1e21); white-space: nowrap; flex: none }
 .txg.pl .txg-head .txg-prog-btn { flex: 0 1 auto; min-width: 96px; max-width: 240px; margin-inline-end: auto; min-height: 32px; justify-content: space-between; padding: 0 10px !important; font-size: 13px }
 .txg-prog-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0 }
-.txg-chev { flex: none; opacity: .6; font-size: 11px; margin-inline-start: 4px }
+.txg-chev { flex: none; opacity: .6; font-size: 12px; margin-inline-start: 4px }
 .txg.pl .txg-head .txg-play { flex: none; min-height: 32px; min-width: 32px; padding: 0 8px !important; color: var(--pl-ink, #1c1e21) }
 .txg.pl .txg-head .txg-go { flex: none; min-height: 32px; padding: 0 12px !important; background: #22875a; color: #fff; box-shadow: none; font-size: 13px }
 .txg.pl .txg-head .txg-go:hover:not(:disabled) { background: #1b6f4a }
@@ -102,7 +102,7 @@ function ensureStyle(/** @type {Document | null | undefined} */ doc = null) {
 .txg-board { position: relative; display: grid; width: 100%; gap: var(--tx-rgap, 11px) var(--tx-cgap, 11px); align-items: stretch; justify-items: stretch; padding-inline-start: var(--tx-lbl, 0px) }
 .txg-wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible }
 .txg-row { display: contents }
-.txg-rlbl { position: absolute; left: 0; width: 14px; text-align: center; font-size: 11px; font-weight: 700; color: var(--pl-soft, #555a60); pointer-events: none; line-height: 1 }
+.txg-rlbl { position: absolute; left: 0; width: 14px; text-align: center; font-size: 12px; font-weight: 700; color: var(--pl-soft, #555a60); pointer-events: none; line-height: 1 }
 
 /* Soft Labs-style tiles: kind shown ONCE by icon color; chosen tile lights up solidly in its kind's color */
 .txg-cell { position: relative; z-index: 1; height: var(--tx-h, 48px); min-width: 0; border-radius: 9px; padding: 3px 3px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; cursor: pointer; text-align: center; user-select: none; transition: background-color .12s, box-shadow .12s, opacity .12s }
@@ -127,7 +127,7 @@ function ensureStyle(/** @type {Document | null | undefined} */ doc = null) {
 .txg-ico { flex: none; width: 22px; height: 22px; display: grid; place-items: center; color: var(--fam, #59626a) }
 .txg-ico svg { width: 22px; height: 22px; display: block }
 .txg-cell.sel .txg-ico { color: #fff }
-.txg-short { font-size: 11px; font-weight: 600; line-height: 1.1; color: var(--pl-ink, #1c1e21); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.txg-short { font-size: 12px; font-weight: 600; line-height: 1.1; color: var(--pl-ink, #1c1e21); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .txg-cell.sel .txg-short { color: #fff }
 .txg-plus { font-size: 14px; font-weight: 500; line-height: 1 }
 
@@ -181,12 +181,17 @@ function ensureStyle(/** @type {Document | null | undefined} */ doc = null) {
   .txg-head { gap: 4px }
   .txg-title { display: none }
   .txg-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .txg-short { font-size: 10px }
+  .txg-head { flex-wrap: wrap }
 }
 @container txg (max-width: 380px) {
   .txg-cell { height: var(--tx-h, 48px); padding: 3px 2px; gap: 2px }
   .txg-ico, .txg-ico svg { width: 20px; height: 20px }
-  .txg-short { font-size: 9.5px }
+  .txg.pl .txg-head .txg-prog-btn { min-width: 74px; flex: 1 1 74px; padding: 0 5px !important }
+  .txg.pl .txg-head .txg-write, .txg.pl .txg-head .txg-rem { padding: 0 5px !important; font-size: 12px }
+  .txg-meta { gap: 4px }
+  .txg-status { flex-basis: 130px }
+  .txg-insp-head { gap: 4px }
+  .txg-short { letter-spacing: -.2px }
 }
 @media (max-width: 540px), (pointer: coarse) {
   .txg.pl .txg-head .pl-b { min-height: 44px }
@@ -343,6 +348,20 @@ function shortLabel(tileId, cell) {
     life: 'Life', split: 'Split', join: 'Join', loop: 'Loop', program: 'Prog.', sticky: 'Sticky',
   };
   return map[tileId] || msg('tx-tile-' + tileId);
+}
+
+/** Six columns leave 43 px per tile on a phone. The button still
+ * announces the full name, and the inspector spells it out.
+ * @param {string} label */
+function compactLabel(label) {
+  /** @type {Record<string,string>} */
+  const names = {
+    Soprano: 'Sop.', Counter: 'Ctr.', 'Free CP': 'Free', Cadence: 'Cad.',
+    Answer: 'Ans.', Reverse: 'Rev.', Stretto: 'Str.', Rhythm: 'Rhy.',
+    Slower: 'Slow', Faster: 'Fast', Chance: 'Pct.', Codetta: 'Cod.',
+    Voicing: 'Vc.', 'Copy V': 'Copy', Human: 'Hum.', 'Dynam.': 'Dyn.',
+  };
+  return names[label] || label;
 }
 
 /** Build thin, crisp SVG branch & flow lines true to actual grid cell geometry.
@@ -817,8 +836,8 @@ function mount(host, opts = {}) {
     const hasVoices = rows > 1 && prog.cells.some(x => x.tile === 'voice');
     const lblW = hasVoices ? (narrow ? 14 : 16) : 0;
     const colGap = narrow ? 7 : 11;
-    const rowGap = narrow ? 9 : 10;
-    const cellH = 48;
+    const rowGap = narrow ? 7 : 10;
+    const cellH = narrow ? 44 : 48;
     boardMetrics = { cellH, colGap, rowGap, lblW };
 
     const board = h('div', {
@@ -923,7 +942,8 @@ function mount(host, opts = {}) {
         if (tile) {
           cellEl.append(
             h('span', { class: 'txg-ico' }, makeIconSvg(tile.icon)),
-            h('span', { class: 'txg-short' }, shortLabel(tile.id, cell)),
+            h('span', { class: 'txg-short' }, narrow && cols >= 6
+              ? compactLabel(shortLabel(tile.id, cell)) : shortLabel(tile.id, cell)),
           );
           if (cell?.mute) {
             cellEl.append(h('span', { class: 'txg-mark', title: msg('tx-cell-muted') }, makeIconSvg('mute')));

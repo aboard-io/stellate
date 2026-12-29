@@ -1284,6 +1284,20 @@ async function readBook() {
 }
 
 // ======================================================================= the page
+// Give the grid the full dock while it is open. Leave a hand-chosen
+// tall dock, the map and the phone's single editor alone.
+let transformDock = false;
+function sizeTransforms(/** @type {{ shut?: boolean, tab?: string, writing?: { on?: boolean, tab?: string } }} */ u,
+  /** @type {{shell:{effective:string},run(id:string, args:object):void}} */ app) {
+  const open = !u.shut && u.tab === 'notes' && u.writing?.on && u.writing.tab === 'transforms';
+  if (open && !transformDock && app.shell.effective === 'stellate/studio:classic') {
+    transformDock = true;
+    app.run('shell.use', { name: 'stellate/studio:tall' });
+  } else if (!open && transformDock) {
+    transformDock = false;
+    if (isWhole()) app.run('shell.use', { name: 'stellate/studio:classic' });
+  }
+}
 function repaint() {
   finder?.refresh();
   if (P.dragging || !app) return;
@@ -1292,8 +1306,10 @@ function repaint() {
   // (what two fingers came down on stays there until they are up, or the page would no longer hear them)
   if (gliding || W.S88Hold.several && touching) { late = true; return; }
   g.tick++;
-  g.U.docked = !room;
+  const u = g.U;
+  u.docked = !room;
   g.TR.mend();
+  sizeTransforms(u, app);
   plant();
   follow();
   g.keep(() => {

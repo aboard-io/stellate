@@ -218,7 +218,7 @@ Table: Commands for one voice
 | [`voice.phrasing`](ref/cmd-voice.md#voice-phrasing) | 0 to 100 | Sets how much SINGER phrases as a person does. At 0 she keeps to the notes. |
 | [`voice.vib`](ref/cmd-voice.md#voice-vib) | 0 to 100 | Sets the depth of the vibrato. |
 | [`voice.breath`](ref/cmd-voice.md#voice-breath) | 0 to 100 | Adds air to the tone. |
-| [`voice.vowel`](ref/cmd-voice.md#voice-vowel) | −100 to 100 | Moves every vowel between EE and OO. |
+| Sing | Words, Ah, Eh, Ee, Oh, Oo | Sing the written syllables or hold one vowel across them. The words stay in the song. |
 | [`voice.diction`](ref/cmd-voice.md#voice-diction) | 0 to 100 | Sets how clear the consonants are. |
 
 `note.add` takes words too, in its argument `words`, as the cells above show. [The voice commands](ref/cmd-voice.md) lists every command.

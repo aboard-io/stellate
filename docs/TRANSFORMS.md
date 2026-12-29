@@ -145,10 +145,13 @@ let program = transform_grid("Canon at the fifth", [
 
 ### 2.5 Non-destructive attachment
 
-- Applying a program in the UI always attaches it non-destructively (`live: true`), preserving the original source notes (`pattern.transform.sourceNotes` and `origLen`, or `song.transformLinks[].baseNotes`, `origLen`, and `origName`). When any note in the source region is edited, a document rule automatically re-evaluates the program and updates all derived voices/bars in the same undo step.
-- **Original / Transformed (`transform.audition`)**: non-mutating playback switch that lets the user hear the original notes vs. the transformed output through `S88.transformPlayed(song)` without touching the song or undo history.
-- **Remove (`transform.remove`)**: detaches the program and restores the original notes, length, and track name, removing any created derived tracks in one undo step (asking confirmation first if a derived track was manually edited since apply).
-- **Write notes (`transform.writeOut`)**: detaches the program link and leaves the transformed result as ordinary editable notes in one undo step.
+Apply always keeps the input and the generated notes together. Clip puts the voices in one pattern. Notation can put each voice on its own track, with a shared link to the subject. Editing the subject regenerates those voices in the same undo step.
+
+A copied voice carries its own input. A generated part starts from silence. When a cut or move changes the time span, both the result and its input follow the same cuts and repeats. Remove or write that fragment before editing its generated notes.
+
+- **Original** switches the score, playback and exports to the source for this song. Opening a song ends the comparison. Saving keeps both versions.
+- **Remove** restores the original notes and length, removes generated tracks and returns any extra bars unless the section length has since changed. Changes to generated tracks require confirmation.
+- **Write notes** leaves the result as ordinary editable notes. One undo restores the binding.
 
 ### 2.6 Song schema additions
 
@@ -171,7 +174,7 @@ Registered in `ui/os/app/transforms.js`, with argument metadata in `ui/os/app/ar
 - `transform.tile.set`: set tile params, `bypass`, `mute`, `down`, or `up`.
 - `transform.branch`: toggle or add a downward branch from `(r, c)`.
 - `transform.join`: join row `r` upward into row `r - 1` at column `c`.
-- `transform.apply`: apply a program to notes/bars/pattern (defaulting to non-destructive `live: true`, creating voice staves/tracks when `separateVoices` is set). One undo step.
+- `transform.apply`: apply a program to notes/bars/pattern (keeping the input and creating voice tracks unless `separateVoices` is false). One undo step.
 - `transform.audition`: switch between hearing the original notes and the transformed output without mutating the song.
 - `transform.remove`: detach a program and restore the original notes and tracks in one undo step (with `keepTracks` / `force` options when derived tracks were edited by hand).
 - `transform.writeOut`: detach a program and leave the transformed result as ordinary editable notes. One undo step.

@@ -396,6 +396,7 @@ const playedSong = (/** @type {any} */ whole, live = false) => {
   if (current && T.playing && M.tappedBpm && whole.bpm === M.tappedBpm && !whole.tempo?.length) {
     whole = { ...whole, tempo:[{ bar:0, bpm:whole.bpm }] };
   }
+  if (M.txPlayed) whole = M.txPlayed(whole);
   if (M.playFrozen) whole = M.playFrozen(whole);
   if (/** @type {any} */ (M).envPlayed) whole = /** @type {any} */ (M).envPlayed(whole); // (an envelope in beats: os/core/envelope-kinds.js)
   if (M.vowelPlayed) whole = M.vowelPlayed(whole);
@@ -405,7 +406,6 @@ const playedSong = (/** @type {any} */ whole, live = false) => {
   const plan = M.stickyPlan?.(whole);
   let autos = window.S88Automation?.forEngine(whole, H && ((/** @type {any} */ x) => H.expand(x, false)), plan) || [];
   if (plan) whole = { ...whole, tracks: plan.tracks };
-  if (M.txPlayed) whole = M.txPlayed(whole);
   if (live) {
     if (current && T.playing && heldModels.size)
       autos = autos.filter((/** @type {{id:string}} */ row) => !heldModels.has(row.id));

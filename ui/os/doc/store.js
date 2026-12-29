@@ -190,6 +190,14 @@ Doc.checkpoint = () => {
 };
 
 let shared = false; // (somebody else has changed this song: see clear)
+// A section override may need extra slots in the engine copy. Refuse
+// the edit before committing it, including on direct and undoable Open.
+/** @param {Song} s */
+function singLimit(s) {
+  if (!s.sections?.some(sec => sec.vowel?.length)) return '';
+  try { M.vowelPlayed(s, true); return ''; }
+  catch (error) { return error instanceof Error ? error.message : String(error); }
+}
 // a song in: migrated, the history cleared (or, with undo, one step that puts the old song back)
 Doc.load = (song, o = {}) => {
   if (away && o.source === 'remote') { late.push(() => { Doc.load(song, o); }); return true; }
@@ -214,6 +222,8 @@ Doc.load = (song, o = {}) => {
       }
     });
   });
+  const problem = singLimit(s);
+  if (problem) { Doc.onRefused?.(problem); return false; }
   if (unsupported.length) return refuse(o, O.set([], s), unsupported);
   if (o.undoable && M.song) return Doc.dispatch([O.set([], s)], { label: o.label || 'OPEN' });
   // A fresh load bypasses dispatch and its checks.
@@ -280,6 +290,10 @@ Doc.dispatch = (ops, o = {}) => {
     if (!Array.isArray(more)) { if (Doc.onRefused) Doc.onRefused(more.no); return false; }
     for (const op of more) { const errs = S.checkOp(d, op); if (errs.length) return refuse(o, op, errs); const own = O.clone(op); d = O.apply(d, own); mine.push(own); }
     ops = ops.concat(more);
+  }
+  if (d.sections !== M.song.sections || d.scenes !== M.song.scenes || d.tracks !== M.song.tracks) {
+    const problem = singLimit(d);
+    if (problem) { Doc.onRefused?.(problem); return false; }
   }
   // (what was wrong before is not this edit's)
   let wrong = S.holds(d);

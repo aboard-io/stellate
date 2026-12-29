@@ -415,7 +415,7 @@ D.sampleValue = g => g.user ? g.first : g.group; // what a SAMPLE operator store
 D.keyRange = g => g.lo <= 0 && g.hi >= 127 ? 'EVERY KEY' : g.zones > 1 || g.lo !== g.hi ? M.noteName(g.lo) + '–' + M.noteName(g.hi) : M.noteName(g.lo);
 
 // ======================================================================= op / patch helpers
-D.opDefaults = { table: 'SAW', morph: null, damp: 50, snap: 50, choir: 1, harmony: 0, voiceType: 1, vowel: 0, cons: 100, breath: 10 };
+D.opDefaults = { table: 'SAW', morph: null, damp: 50, snap: 50, choir: 1, harmony: 0, voiceType: 1, cons: 100, breath: 10 };
 D.newMorph = () => ({ on: 0, from: 0, stages: [{ to: 2, time: 400, sync: 0 }], loop: 0 });
 D.initOp = () => M.op ? M.op({}) : /** @type {Operator} */ (/** @type {unknown} */ ({ type: 'OFF', wave: 0, pos: 0, ratio: 3, fine: 0, fixed: 0, hz: 440, level: 100, fb: 0, unison: 1, detune: 12, pan: 0, pw: 50, bend: 0, sample: 0, rrMode: 1, slice: -1, start: 0, rev: 0, keytrack: 1, vel: 50, env: { a: 2, d: 400, s: 80, r: 300 } })); // (a model without M.op: the operator's first fields)
 // the algorithm as a patch with MANGLE chains plays it (section 30): each lifted operator a carrier of its own, out of the

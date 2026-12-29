@@ -9,7 +9,7 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`transform.apply`](#transform-apply) | Run the grid on the pattern or the selected notes. |
+| [`transform.apply`](#transform-apply) | Run the grid on the pattern or the selected notes and keep the original. |
 | [`transform.audition`](#transform-audition) | Switch between hearing the original notes and the transformed notes without changing the song. |
 | [`transform.branch`](#transform-branch) | Send a copy of the notes to the row below. |
 | [`transform.check`](#transform-check) | Check the voices for parallel fifths and octaves, crossing, range and dissonance. |
@@ -30,7 +30,7 @@ Table: Commands on this page
 transform.apply [id=TEXT] [preset=TEXT] [program=MAP] [spl=TEXT] [track=WHOLE] [pattern=WHOLE] [fromBar=WHOLE] [toBar=WHOLE] [notes=LIST] [live=TRUE] [separateVoices=TRUE] [seed=WHOLE]
 ```
 
-Run the grid on the pattern or the selected notes.
+Run the grid on the pattern or the selected notes and keep the original.
 
 Table: Arguments of transform.apply
 
@@ -45,20 +45,21 @@ Table: Arguments of transform.apply
 | `fromBar` | whole number | No |  |  | The first bar, counting from 0. |
 | `toBar` | whole number | No |  |  | The last bar to include, counting from 0. |
 | `notes` | list | No |  |  | The positions of the selected notes, counting from 0. |
-| `live` | true or false | No |  |  | Keep the program linked to its source. |
+| `live` | true or false | No |  |  | Apply always keeps the original. Use transform.writeOut to keep only the result. |
 | `separateVoices` | true or false | No |  |  | Put each voice on its own track. |
 | `seed` | whole number | No |  |  | The number that sets the sequence of random choices. |
 
 ```spl alone
 track.select track=2
 note.add notes=[[0,60,2],[4,64,2]]
-transform.apply preset="canon" live=false
+transform.apply preset="canon"
 ```
 
 ```result
 song.tracks length: was 8, now 9
 song.scenes[0].pats length: was 8, now 9
 song.score: added a map
+song.transformLinks: added a list of 1
 ```
 
 See also: [`transform.audition`](cmd-transform.md#transform-audition), [`transform.branch`](cmd-transform.md#transform-branch).

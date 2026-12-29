@@ -22,7 +22,12 @@ document.head.append(h('style', null, `
 .pl .wrow .pl-b[aria-pressed=true] { background: var(--c); color: #fff } .wrow .pl-b.has::after { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 3px; background: currentColor; margin-left: 6px; vertical-align: middle }
 .wset { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 7px 11px; align-items: center } .wset > b { font-weight: 600 } .wset .pl-pick { justify-self: start; max-width: 100%; height: 31px; font-size: 13px } .wset > .pl-seg { justify-self: start; max-width: 100%; flex-wrap: wrap } .wset .pl-in { width: 100%; box-sizing: border-box; min-height: 31px }
 .wm .bad { color: #b3261e } .pl-pop .wm { background: none; padding: 6px 9px; min-height: 0; max-width: 390px } .pl-pop .wm .pl-seg { flex-wrap: wrap } .pl-pop .wm h4 { margin: 0 0 6px; color: var(--pl-ink) } .pl-pop .wm p { margin: 0 0 6px } .pl-pop .wm + .wm { border-top: 1px solid var(--pl-line); border-radius: 0 }
-@media (max-width: 720px) { .nemid .nemore { flex: none; width: 100% } #daw .draw .nemid:has(> .nemore-tx) > .roll { order: 0; flex: 0 0 clamp(148px, 23vh, 190px); min-height: 145px; height: auto } #daw .draw .nemid > .nemore.nemore-tx { order: 1; flex: 1 1 auto; min-height: 0; overflow: hidden auto; padding: 4px 0 8px } .nemore-tx > .wms { overflow: visible } .wms { overflow: visible; flex-flow: column nowrap } .wm, .wm.mid, .wm.wide, .wm.vast { flex: none; max-width: none } .pl .wrow .pl-b, .pl .wm .pl-b { min-height: 38px } }`));
+@media (max-width: 720px) { .nemid .nemore { flex: none; width: 100% }
+  #daw .draw .body:has(.nemore-tx) .nebar > :not(.nemenus) { display: none }
+  #daw .draw .nemid:has(> .nemore-tx) { flex: 1 0 auto }
+  #daw .draw .nemid:has(> .nemore-tx) > .roll { order: 1; flex: 0 0 160px; height: auto }
+  #daw .draw .nemid > .nemore.nemore-tx { order: 0; flex: none; max-height: none; overflow: visible; padding: 4px 0 8px }
+  .nemore-tx > .wms { overflow: visible } .wms { overflow: visible; flex-flow: column nowrap } .wm, .wm.mid, .wm.wide, .wm.vast { flex: none; max-width: none } .pl .wrow .pl-b, .pl .wm .pl-b { min-height: 38px } }`));
 
 // ======================================================================= the words
 /** the lanes, by their op: name, and how many cells a bar has to begin with */
@@ -238,7 +243,7 @@ function transforms(x, /** @type {string} */ title, /** @type {() => void} */ on
     context: input.context,
     previewOnMount: false,
     onHearOriginal(original) {
-      if (attached) x.run('transform.audition', { t, p: pi, id: link?.id, original });
+      if (attached) { x.run('transform.audition', { t, p: pi, id: link?.id, original }); paint(); }
     },
     onApply(prog) {
       x.run('transform.apply', { program: prog, t, p: pi, live: true, separateVoices: false, ...(selIdx.length ? { notes: selIdx } : {}) });

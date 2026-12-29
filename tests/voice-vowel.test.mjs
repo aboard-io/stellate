@@ -51,7 +51,7 @@ const Eng = require('../ui/os/doc/score-engrave.js');
   const song = M.initSong();
   const tr = song.tracks[0];
   tr.mode = 1;
-  tr.patch.ops[0] = { ...tr.patch.ops[0], type: 'VOICE', engine: 6, vowel: 30 };
+  tr.patch.ops[0] = { ...tr.patch.ops[0], type: 'VOICE', engine: 6 };
   tr.patterns[0] = {
     name: 'A', len: 16,
     notes: [
@@ -72,7 +72,7 @@ const Eng = require('../ui/os/doc/score-engrave.js');
   assert.equal(pn[1].ph, 'AA1'); assert.equal(pn[1].w, undefined);
   assert.equal(pn[2].w, '-');    assert.equal(pn[2].ph, undefined);
   assert.equal(pn[3].w, '_');
-  assert.equal(played.tracks[0].patch.ops[0].vowel, 0);
+  assert.ok(!('vowel' in played.tracks[0].patch.ops[0]));
 
   // Per-section override on shared pattern & shared scene: Section 0 = AH, Section 1 = WORDS
   tr.vowel = 'WORDS';

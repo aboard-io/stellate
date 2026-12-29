@@ -2162,9 +2162,6 @@
  "voice.vibReg": {
   "src": "op.kind operator=1 type=\"VOICE\"\nvoice.vibReg value=40"
  },
- "voice.vowel": {
-  "src": "op.kind operator=1 type=\"VOICE\"\nvoice.vowel value=-20"
- },
  "voice.wave": {
   "src": "op.kind operator=1 type=\"VOICE\"\nvoice.wide k=1\nvoice.glottis value=1\nvoice.wave value=46"
  },

@@ -471,7 +471,7 @@ async function programPatch(preset, base) {
         diction: 72,
         singRing: vp.ring != null ? vp.ring : 30,
         growl: vp.growl != null ? vp.growl : 0,
-        legato: 50, vowel: 0, vibRate: 5.5,
+        legato: 50, vibRate: 5.5,
       } : {}),
     });
   }

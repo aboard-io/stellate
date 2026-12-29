@@ -603,7 +603,7 @@ function paper(cv, from, long, ppb, rh, plain, under) {
   return c;
 }
 function draw(cv, t, from, long, ppb, rh) {
-  const s = S(), tr = s.tracks[t], own = g.marks.has(t), c = paper(cv, from, long, ppb, rh, own), end = from + long, col = color(t), spb = g.perBar(tr);
+  const s = M.txPlayed?.(S()) || S(), tr = s.tracks[t], own = g.marks.has(t), c = paper(cv, from, long, ppb, rh, own), end = from + long, col = color(t), spb = g.perBar(tr);
   if (!tr || own) return; // (each recording draws itself: ui/daw-marks.js)
   const names = [], alpha = tr.mute ? 0.35 : 1, all = K.clips(s, t), px = ppb / spb;
   all.forEach((q, n) => {

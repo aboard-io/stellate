@@ -1036,6 +1036,7 @@ function penned(notes, tr, bars, grid, pen, ink, sourceBars) {
  *  @param {{from?:number, to?:number, grown?:any, ink?:any, heard?:any, includeMuted?:boolean, preserveRepeats?:boolean}} [o] from, to:
  *  sixteenths; heard: optional shared timeline from S88Heard.table */
 X.fromSong = (song, o = {}) => {
+  if (song === root.S88?.song && root.S88.txPlayed) song = root.S88.txPlayed(song);
   const preserveRepeats = !!o.preserveRepeats, timeline=X.timeline(song,o.heard,o.grown), scMeta = timeline.expanded || song.score || null;
   const barsIn = (/** @type {any} */ x) => (x.bars || 4) * (x.repeat || 1);
   const linearAll = (song.sections || []).reduce((/** @type {number} */ a, /** @type {any} */ x) => a + barsIn(x), 0) * 16;

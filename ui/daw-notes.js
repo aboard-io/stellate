@@ -122,7 +122,7 @@ function notes(body, k0 = U.k, t0 = U.t) {
   if (tr.mode === 4 && !sung) return;
   if (pi < 0 && !sung) return body.append(h('div', { class: 'none' }, msg('notes-doesn-t-play-in', { name: nice(tr.name), part: secName(k) }), h('br'), h('button', { type: 'button', class: 'pl-b', onclick: e => g.addHere(e.currentTarget, k, t) }, icon('plus', 15), msg('notes-add-notes-here'))));
   if (!host) aim();
-  const raw = sung ? sung.pat : () => S().tracks[t].patterns[pi], H = window.S88Heard;
+  const raw = sung ? sung.pat : () => (M.txPlayed?.(S()) || S()).tracks[t].patterns[pi], H = window.S88Heard;
   const pass = sung ? { from: 0 } : position(k, t, raw().len);
   const pitch = H.view(S(), tr, pass.from), heardAt = pitch.on ? pass.from : undefined;
   const pat = () => pitch.pattern(raw()), p = pat(), drum = tr.mode === 3, // (a bar and a beat are the song's metre's, where the track's steps can say it)

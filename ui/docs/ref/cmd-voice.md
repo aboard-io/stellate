@@ -95,7 +95,6 @@ Table: Commands on this page
 | [`voice.vibDelay`](#voice-vibdelay) | Sets how long a note takes to reach its full vibrato. |
 | [`voice.vibRate`](#voice-vibrate) | Sets how fast the vibrato swings. |
 | [`voice.vibReg`](#voice-vibreg) | Sets how steady the vibrato is. |
-| [`voice.vowel`](#voice-vowel) | Moves every vowel along a line from EE to OO. |
 | [`voice.wave`](#voice-wave) | Chooses the wave cube that the voice uses in place of its own pulse. |
 | [`voice.wavePos`](#voice-wavepos) | Sets the place in the wave cube that the voice reads. |
 | [`voice.wharm`](#voice-wharm) | Chooses the harmonic that the whistle is on. |
@@ -766,7 +765,7 @@ voice.open value=30
 song.tracks[6].patch.ops[0].open: was 0, now 30
 ```
 
-See also: [`voice.tongue`](cmd-voice.md#voice-tongue), [`voice.vowel`](cmd-voice.md#voice-vowel), [`voice.shape`](cmd-voice.md#voice-shape).
+See also: [`voice.tongue`](cmd-voice.md#voice-tongue), [`voice.shape`](cmd-voice.md#voice-shape), [`track.vowel`](cmd-track.md#track-vowel).
 
 ## voice.overshoot
 
@@ -1301,7 +1300,7 @@ voice.own.round value=0.5
 song.tracks[6].patch.ops[0].voice: added a map
 ```
 
-See also: [`voice.vowel`](cmd-voice.md#voice-vowel).
+See also: [`track.vowel`](cmd-track.md#track-vowel).
 
 ## voice.own.scat
 
@@ -2121,7 +2120,7 @@ song.tracks[6].patch.ops[0].posY: was 64, now 30
 song.tracks[6].patch.ops[0].vsq: was 0, now 100
 ```
 
-See also: [`voice.pull`](cmd-voice.md#voice-pull), [`voice.aimPoint`](cmd-voice.md#voice-aimpoint), [`voice.vowel`](cmd-voice.md#voice-vowel).
+See also: [`voice.pull`](cmd-voice.md#voice-pull), [`voice.aimPoint`](cmd-voice.md#voice-aimpoint), [`track.vowel`](cmd-track.md#track-vowel).
 
 ## voice.stage
 
@@ -2242,7 +2241,7 @@ voice.tongue value=-20
 song.tracks[6].patch.ops[0].tongue: was 0, now -20
 ```
 
-See also: [`voice.open`](cmd-voice.md#voice-open), [`voice.vowel`](cmd-voice.md#voice-vowel).
+See also: [`voice.open`](cmd-voice.md#voice-open), [`track.vowel`](cmd-track.md#track-vowel).
 
 ## voice.type
 
@@ -2392,35 +2391,6 @@ song.tracks[6].patch.ops[0].vibReg: was 60, now 30
 ```
 
 See also: [`voice.vib`](cmd-voice.md#voice-vib), [`voice.own.wobble`](cmd-voice.md#voice-own-wobble).
-
-## voice.vowel
-
-```text
-voice.vowel [operator=WHOLE] value=NUMBER
-```
-
-Moves every vowel along a line from EE to OO.
-
-Table: Arguments of voice.vowel
-
-| Argument | Type | Needed | Range | Default | Description |
-| --- | --- | --- | --- | --- | --- |
-| `operator` | whole number | No |  |  | The operator: 0 for A to 3 for D. Without it, the VOICE operator that the page shows. |
-| `value` | number | Yes | -100 to 100 |  | The distance. Less than 0 moves toward EE, and more than 0 toward OO. |
-
-Needs: a VOICE operator.
-
-```spl alone
-track.select track=6
-op.kind operator=0 type="VOICE"
-voice.vowel value=-20
-```
-
-```result
-song.tracks[6].patch.ops[0].vowel: was 0, now -20
-```
-
-See also: [`voice.square`](cmd-voice.md#voice-square), [`voice.open`](cmd-voice.md#voice-open), [`voice.tongue`](cmd-voice.md#voice-tongue).
 
 ## voice.wave
 

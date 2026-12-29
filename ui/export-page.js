@@ -22,6 +22,7 @@ const loopNow = () => { const u = root.S88SplHome && root.S88SplHome.ui; return 
 
 /** the range asked for, in bars [from, to), or why there is none */
 function rangeOf(s, o) {
+  if (M.txPlayed) s = M.txPlayed(s);
   const all = songBars(s), secs = s.sections || [];
   if (!all) return { error: 'The song has no sections to play.' };
   let from = 0, to = all, name = '';
@@ -67,13 +68,19 @@ function prepare(source,o,tools) {
   const secs = times[r.to * 16] - times[r.from * 16], most = opts.mix || opts.stems ? tooLong(secs, opts) : null;
   if (most) return { error: 'These bars last ' + length(secs) + '. A WAV file holds ' + length(most) + ' at this rate and depth. Choose fewer bars, or a faster tempo.' };
   const m = song.meter || {}, den = [1, 2, 4, 8, 16].includes(Math.round(m.den)) ? Math.round(m.den) : 4;
+  // Phonemes are for the engine. Keep the section choices for the score
+  // reader used by both MIDI and MusicXML, including in the worker.
+  /** @type {Song} */
+  const written = hosted.song;
+  const singing = (opts.midi || opts.musicxml || opts.mxl) ? written.sections.map((_, k) =>
+    written.tracks.map((_, t) => M.vowelAt(written, t, k))) : undefined;
   const wantWritten = opts.musicxml === 'written' || opts.musicxml === 'mxl' || !!opts.mxl;
   // The engine copy omits the page. Keep its bar map and the stroke
   // boundaries for engraving separately from the audio render.
   const ink=wantWritten && hosted.song.tracks.map(tr=>tr.chalk ?
     tr.patterns.map(p=>p.chalk?.strokes) : null);
   const scoreMeta = (opts.musicxml || opts.mxl) && hosted.song.score ? JSON.parse(JSON.stringify(hosted.song.score)) : undefined;
-  return { song, name: (song.name || 'Untitled') + (r.name ? ' ' + r.name : ''), rate: opts.rate, format: opts.format, bext: !!opts.bext, times, from: r.from * 16, to: r.to * 16, tail: opts.tail,
+  return { song, ...(singing && singing.some(row => row.some(v => v !== 'WORDS')) ? { singing } : {}), name: (song.name || 'Untitled') + (r.name ? ' ' + r.name : ''), rate: opts.rate, format: opts.format, bext: !!opts.bext, times, from: r.from * 16, to: r.to * 16, tail: opts.tail,
     mix: !!opts.mix, stems: !!opts.stems, stemsThroughMaster: !!opts.stemsThroughMaster, midi: opts.midi || '', musicxml: opts.musicxml || '', mxl: !!opts.mxl, split: !!opts.split, ...(scoreMeta ? { scoreMeta } : {}), ...(ink && ink.some(Boolean) ? {ink:JSON.parse(JSON.stringify(ink))} : {}), meter: { num: Math.max(1, Math.min(32, Math.round(m.num) || 4)), den }, grown: (opts.midi || opts.musicxml || opts.mxl) && song.tracks && song.sections ? root.S88SubTypes?.bySection(song) : null,
     heard: (opts.midi || opts.musicxml || opts.mxl) && song.tracks && song.sections ? root.S88Heard.table(song) : null, auto: hosted.auto };
 }
@@ -299,7 +306,7 @@ const isOpen = () => !!dlg;
 function close() { if (dlg) { const d = dlg; dlg = null; stop(); d.close(); d.remove(); if (root.S88SplHome) root.S88SplHome.render(); } }
 function open() {
   if (dlg) return;
-  const s = songOut(), all = songBars(s), l = loopNow(), web = !!(root.S88Web && root.S88Web.exportRoms);
+  const s = songOut(), all = songBars(M.txPlayed?.(s) || s), l = loopNow(), web = !!(root.S88Web && root.S88Web.exportRoms);
   let was = {}; try { was = JSON.parse(localStorage.getItem(KEEP) || '{}') || {}; } catch (e) { /* none kept */ }
   const o = Object.assign({}, DEFAULTS, was, { range: 'song', from: 1, to: all });
   if (!web) Object.assign(o, { mix: false, stems: false, midi: 'written' });

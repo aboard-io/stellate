@@ -22,7 +22,7 @@ const { heard, across, read, music, sameMusic, alike, plain, period, chancy, cho
 const Cells = root.S88Cells || require('./cell-layout.js');
 const { bars, patOf, freely, startsOf, clips, at, spans, steps } = Cells;
 const M = () => root.S88;
-/** @typedef {{ len: number, notes: any[], subs?: any[], lanes?: any[], mangles?: any[], padSteps?: number[], hand?: any[] }} Music a pattern, its name aside */
+/** @typedef {{ len: number, notes: any[], transform?: Pattern['transform'], subs?: any[], lanes?: any[], mangles?: any[], padSteps?: number[], hand?: any[] }} Music a pattern, its name aside */
 /** @typedef {CellPiece} Piece */
 /** @typedef {CellView} Seen */
 /** @typedef {[number, number][]} Mutes the pads that are silent in a clip, a bit each, from a step of its music on */
@@ -50,13 +50,21 @@ function mutesOf(s, t, c, at) {
 }
 /** the music under a clip: what was kept of it, with what a hand has changed since in the notes that were written for it @param {Song} s @param {number} t @param {Seen} c @returns {Clip} */
 function known(s, t, c) {
-  const one = c.list[0], last = /** @type {Piece} */ (c.list.at(-1)), { at, plays } = one, end = at + c.to - c.from, own = c.list.find(q => q.src != null && q.pat.srcs?.[q.src]), written = one.span >= 0;
+  const one = c.list[0];
+  if (!one) throw new Error('Choose a clip');
+  const last = /** @type {Piece} */ (c.list.at(-1)), { at, plays } = one, end = at + c.to - c.from, own = c.list.find(q => q.src != null && q.pat.srcs?.[q.src]), written = one.span >= 0;
   /** @type {Omit<Clip, 'src'>} */ const as = { from: c.from, to: c.to, at, plays, name: one.name, die: one.die || [s.seed ?? 1, t, one.p, one.from - at], ...last.stop != null ? { stop: last.stop } : {}, ...last.nat != null ? { nat: last.nat, rest: last.rest } : {} };
   // (a clip in two parts, one of which was made different: it is that one's)
   if (written) as.of = Math.max(...c.list.map(q => q.of || 0)) || undefined; else as.home = [t, one.p];
   const mute = mutesOf(s, t, c, at);
   if (mute) as.mute = mute;
-  if (!written) return { ...as, src: one.pat };
+  if (!written) return { ...as, src: E.boundPattern(s, t, one.p) };
+  // A split with no change of clock can still name the bound pattern
+  // directly. Its current notes (including later regeneration) are the source.
+  if (!own && one.loop === one.pat.len && one.at === one.go) {
+    const pat = E.boundPattern(s, t, one.p);
+    if (pat.transform?.live) return { ...as, home: [t, one.p], src: music(pat) };
+  }
   const was = own ? own.pat.srcs[/** @type {number} */ (own.src)] : null, put = (/** @type {Piece} */ q) => at + q.from - c.from - q.go;
   // (its mangles, unless they are of another clip in the part)
   const mine = one.pat.mangles || [], chain = one.pat.srcs?.some((/** @type {any} */ q) => O.equal(q.mangles || [], mine)) && was ? was.mangles || [] : mine;
@@ -89,7 +97,8 @@ function silent(c, a, b, pads) {
   for (const x of [a, ...(c.mute || []).map(q => q[0]).filter(x => x > a && x < b)]) { const v = muteAt(c.mute, x) & pads; if ((l.at(-1)?.[1] || 0) !== v) l.push([x, v]); }
   return l;
 }
-/** the clips of a part as one pattern as long as the part. drops: the pads that are mute in it @param {Song} s @param {number} t @param {Bit[]} list @param {number} began @param {number} long @param {number} drops */
+/** the clips of a part as one pattern as long as the part. drops: the pads that are mute in it @param {Song} s @param {number} t @param {Bit[]} list @param {number} began @param {number} long @param {number} drops
+ * @returns {Music & { spans: Span[], srcs?: Music[] }} */
 function composed(s, t, list, began, long, drops) {
   const most = list.reduce((a, b) => (b.to - b.from > a.to - a.from ? b : a)), mangles = most.clip.src.mangles || [], turn = freely(s, t) ? mod(began, long) : 0, mixed = list.some(b => !O.equal(b.clip.src.mangles || [], mangles));
   /** @type {any[]} */ const notes = [], /** @type {any[]} */ all = [], lanes = new Map(), /** @type {Music[]} */ srcs = [];
@@ -98,7 +107,7 @@ function composed(s, t, list, began, long, drops) {
     const out = silent(c, a, b, c.mute ? padsOf(s, t, src) & ~drops : 0), gone = (/** @type {any} */ h) => !!out.length && out[0][0] <= h.x && !!(muteAt(out, h.x) >> M().padOf(s.tracks[t], h.q.n) & 1);
     const sounds = heard(s, t, src, a, b, c).filter((/** @type {any} */ h) => !h.quiet);
     // (the notes here are all of its music, whole, and it has nothing that they do not say)
-    let told = !mixed && plain(src) && b - a >= src.len && !src.notes.some(q => q.id || q.group || q.lines) && (src.lanes || []).every(l => !l.handles && !l.tail && l.vals.some((/** @type {number} */ v) => v >= 0));
+    let told = !src.transform?.live && !mixed && plain(src) && b - a >= src.len && !src.notes.some(q => q.id || q.group || q.lines) && (src.lanes || []).every(l => !l.handles && !l.tail && l.vals.some((/** @type {number} */ v) => v >= 0));
     for (const h of sounds) {
       if (gone(h)) { told = false; continue; }
       const q = cut(h.q, h.x, c.stop);
@@ -121,10 +130,23 @@ function composed(s, t, list, began, long, drops) {
       x = end;
     }
   }
-  const first = list[0];
-  const firstSrc = first && first.clip.src;
-  const singleTx = list.length === 1 && first && firstSrc && 'transform' in firstSrc && firstSrc.transform && first.from === began && first.to === began + long && first.clip.at === 0 && firstSrc.len === long ? O.clone(firstSrc.transform) : null;
-  return { len: long, notes: notes.sort((a, b) => a.s - b.s || a.n - b.n), mangles: O.clone(mangles), lanes: [...lanes.values()], spans: all.sort((a, b) => a.s - b.s), ...srcs.length ? { srcs } : {}, ...singleTx ? { transform: singleTx } : {} };
+  const sorted = notes.sort((a, b) => a.s - b.s || a.n - b.n);
+  const tx = list.find(b => b.clip.src.transform?.live)?.clip.src.transform;
+  // Run the same windows, offsets, repeats and cuts on both sides of
+  // the binding. Keep each whole source too for a subsequent clip edit.
+  let transform;
+  if (tx) {
+    const before = list.map(bit => {
+      const { transform: state, ...src } = bit.clip.src;
+      if (!state?.live) return bit;
+      src.notes = root.S88App.transforms.restoredNotes(src.notes, state);
+      return { ...bit, clip: { ...bit.clip, src } };
+    });
+    const input = composed(s, t, before, began, long, drops);
+    transform = { program: tx.program, live: 1, fragment: 1, origLen: long,
+      sourceFrom: 0, sourceTo: long, sourceNotes: input.notes, outputs: [sorted] };
+  }
+  return { len: long, notes: sorted, mangles: O.clone(mangles), lanes: [...lanes.values()], spans: all.sort((a, b) => a.s - b.s), ...srcs.length ? { srcs } : {}, ...transform ? { transform } : {} };
 }
 /** a name no other pattern of the track has */
 function fresh(/** @type {any} */ tr, /** @type {string} */ name) {
@@ -350,7 +372,7 @@ function itself(g, k, t, c, began) {
   const sounds = (/** @type {number} */ p) => (!on || mod(on, period(src)) === 0) && (!lives(src) || c.plays + on / src.len === before(w, t, p, k));
   // two clips that touch stay two: in a part that was cut from the one before it, a pattern would go on as the clip there
   const apart = (/** @type {number} */ p, /** @type {number} */ j) => !(/** @type {any} */ (w.sections[Math.max(k, j)]))?.on || patOf(w, j, t) !== p;
-  const same = (/** @type {number} */ p) => l[p] && !spans(l[p]) && sameMusic(l[p], src);
+  const same = (/** @type {number} */ p) => l[p] && !spans(l[p]) && sameMusic(E.boundPattern(w, t, p), src);
   // it is the pattern that it was cut from, or a copy of that on this track, and no other
   const id = c.of || c.home && /** @type {any} */ (w.tracks[c.home[0]].patterns[c.home[1]])?.id, mine = c.home?.[0] === t && same(c.home[1]) ? c.home[1] : id ? l.findIndex((q, p) => q.id === id && same(p)) : -1;
   if (mine >= 0) return falls(mine) && sounds(mine) && apart(mine, k - 1) && apart(mine, k + 1) ? mine : -1;
@@ -397,7 +419,9 @@ function write(s, tracks, keep) {
     }
     for (let k = 0; k < g.w.sections.length; ++k) {
       if (g.w.sections !== of) { of = g.w.sections; start = startsOf(g.w).map(x => x * spb); }
-      const { w } = g, began = start[k], end = start[k + 1], long = end - began, now = patOf(w, k, t), tr = w.tracks[t];
+      const { w } = g, began = start[k], end = start[k + 1], tr = w.tracks[t];
+      if (!tr || began == null || end == null) return PICK;
+      const long = end - began, now = patOf(w, k, t);
       const here = next.filter(c => c.from < end && c.to > began);
       if (!meets(began, end)) {
         // (a LIFE SUB goes on from the times its pattern has played before. Those may be others now, or be again what they were)
@@ -410,6 +434,11 @@ function write(s, tracks, keep) {
       const one = list.length === 1 && list[0].from === began && list[0].to === end && list[0].clip.from === began && list[0].clip.to === end ? list[0].clip : null;
       const drops = tr.mode === 3 ? dropsFor(w, k, t, list) : 0;
       let p = one ? itself(g, k, t, one, began) : -1;
+      const home = one?.home;
+      if (p >= 0 && home && one?.src.transform?.fragment &&
+          s.scenes.some(sc => sc.pats[home[0]] === home[1])) {
+        g.run(root.S88App.transforms.moveBinding(g.w, home, t, p));
+      }
       if (list.length && p < 0) {
         if (long > MOST) {
           const r = cutPart(g, k, t);
@@ -421,7 +450,16 @@ function write(s, tracks, keep) {
         for (const b of list) named(g, b.clip);
         const pat = composed(w, t, list, began, long, drops);
         if (pat.notes.length > NOTES) return { why: 'A clip holds ' + NOTES + ' notes at most' };
-        p = lay(g, k, t, pat, list[0].clip.name);
+        // Cutting a voice in place changes only its boundaries. Keep
+        // its identity so the program still owns all of its voices.
+        const current = tr.patterns[now];
+        if (pat.transform && current?.len === long && E.sceneSections(w, k).length === 1 &&
+            w.scenes.filter(sc => sc.pats[t] === now).length === 1 &&
+            list.every(b => b.clip.home?.[0] === t && b.clip.home[1] === now &&
+              b.clip.at === b.clip.from - began) && O.equal(pat.notes, current.notes)) {
+          g.run([O.set(['tracks', t, 'patterns', now, 'spans'], pat.spans.map(({ src, ...span }) => span))]);
+          p = now;
+        } else p = lay(g, k, t, pat, list[0].clip.name);
         if (p < 0) return { why: 'This track holds ' + E.PATTERNS_MAX + ' patterns at most' };
       }
       if ((p !== patOf(g.w, k, t) || drops !== dropped(g.w, E.sceneOf(g.w, k), t)) && !assign(g, k, t, p, drops)) return { why: E.SCENES_FULL };

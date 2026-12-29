@@ -325,12 +325,23 @@ function copyDesigns(s, copy) {
   }
   return ops;
 }
+// The unit of reuse is the music together with the input it was made from.
+E.boundPattern = (s, t, p) => {
+  const pat = s.tracks[t]?.patterns[p];
+  if (!pat) throw new Error('Choose a pattern');
+  return s.transformLinks?.length ? root.S88App.transforms.portable(s, t, p) : pat;
+};
 E.duplicateTrack = (s, i) => {
   if (s.tracks.length >= (M().MAX_TRACKS || 16) || !s.tracks[i]) return [];
   /** @param {number} t */
   const map = t => t > i ? t + 1 : t;
   // (the tracks' names for each other first: the copy is of the track as it is after that)
   const names = follows(s, map), c = clone(O.applyAll(s, names).tracks[i]);
+  if (!c) return [];
+  if (s.transformLinks?.length) c.patterns.forEach((pat, p) => {
+    const tx = E.boundPattern(s, i, p).transform;
+    if (tx) pat.transform = clone(tx);
+  });
   // One Table per song. The copy plays the same instrument.
   if (c.host?.id === 'tabletop') { delete c.host; c.playsInto = i; }
   // Keep the source slot until standSyncRule copies the body.
@@ -468,7 +479,7 @@ E.ownPattern = (s, q) => {
 };
 E.duplicatePattern = (s, t, p) => {
   const tr = s.tracks[t]; if (tr.patterns.length >= E.PATTERNS_MAX) return [];
-  const q = E.ownPattern(s, clone(tr.patterns[p])), root=q.name.slice(0,7)+'+';
+  const q = E.ownPattern(s, clone(E.boundPattern(s, t, p))), root=q.name.slice(0,7)+'+';
   q.name=root;
   for (let n=2;tr.patterns.some(p=>p.name===q.name);n++) q.name=root+n;
   return remapPatterns(s, t, k => k > p ? k + 1 : k).concat([O.insert(T(t, 'patterns'), p + 1, q), O.set(T(t, 'cur'), p + 1)]);
@@ -659,12 +670,12 @@ E.copySection = (s, k) => {
 };
 // A private pattern for this occurrence, even when the first occurrence has repeats.
 E.copyCell = (s, k, t) => {
-  const sc = E.sceneOf(s, k), tr = s.tracks[t], source = sc && tr && tr.patterns[sc.pats[t]];
+  const sc = E.sceneOf(s, k), tr = s.tracks[t], p = sc?.pats[t] ?? -1, source = tr?.patterns[p];
   if (!source || tr.patterns.length >= E.PATTERNS_MAX) return [];
   const shared = E.sceneSections(s,k).length>1;
   const pi = tr.patterns.length, assign = E.setCell(s, k, t, pi, shared);
   if (!assign.length) return [];
-  const copy = E.ownPattern(s, clone(source)), names = new Set(tr.patterns.map(p => p.name));
+  const copy = E.ownPattern(s, clone(E.boundPattern(s, t, p))), names = new Set(tr.patterns.map(p => p.name));
   for (let n = 2; ; ++n) {
     const name = source.name.slice(0, 16 - String(n).length - 1) + ' ' + n;
     if (!names.has(name)) { copy.name = name; break; }

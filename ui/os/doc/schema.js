@@ -54,7 +54,7 @@ function build(M) {
     type: oneOf(M.OPTYPES, 'OFF'), wave: int(0, Math.max(M.DRUM_MODELS.length - 1, ...Object.values(M.KINDS).map(k => k.models.length - 1)), 0), pos: num(0, 127, 0), ratio: num(0, 32, 3), fine: num(-2400, 2400, 0), fixed: bit(0), hz: num(0, 30000, 440),
     level: num(0, 127, 100), fb: num(0, 127, 0), unison: int(1, 8, 1), detune: num(0, 100, 12), chorus: num(0, 8, 0), pan: num(-100, 100, 0), pw: num(0, 100, 50), bend: num(-100, 100, 0),
     sample: either(str(64, ''), int(-1, 99999, 0)), rrMode: int(0, 3, 1), slice: int(-2, 999, -1), start: num(0, 100, 0), rev: bit(0), keytrack: num(0, 100, 1), vel: num(0, 127, 50),
-    vowel: num(-100, 100, 0), cons: num(0, 127, 100), breath: num(0, 100, 0), env, table: str(32, 'SAW'), morph: nul(morph), damp: num(0, 100, 40), snap: num(0, 100, 50),
+    cons: num(0, 127, 100), breath: num(0, 100, 0), env, table: str(32, 'SAW'), morph: nul(morph), damp: num(0, 100, 40), snap: num(0, 100, 50),
     choir: int(1, 8, 1), harmony: int(0, 4, 0), voiceType: int(0, 38, 1), posY: num(0, 127, 0), posZ: num(0, 127, 0), live: bit(0), // (live: 52, a TABLE playing its set's voice design per voice)
     // the singing voice (docs/STELLATE88.md section 21): len 0 is the voice type's length; singRing the singer's RING
     // its voice's own values (Voices you design; Model.cpp voiceFromJson's ranges): missing or null, its voiceType's
@@ -273,6 +273,9 @@ function build(M) {
     seed: int(-2147483648, 2147483647, 1), outputs: arr(arr(S.note, 0, 4096), 1, 4),
     sourceFrom: int(0, 4096, 0), sourceTo: int(1, 4096, 32),
     origLen: int(1, 256, 16), origName: str(24, ''),
+    extension: obj({ k: int(0, 511, 0), scene: str(16, ''), bars: int(1, 256, 1), to: int(1, 256, 1) }),
+    placedIn: str(16, ''), addedClef: arr(obj({}, { open: true }), 0, 8),
+    voicesMade: arr(obj({}, { open: true }), 0, 3),
     targetTracks: arr(int(0, 63, 0), 1, 8), program: S.transformProgram,
     live: flagBool, baseNotes: arr(S.note, 0, 4096),
   }, { req: ['id', 'sourceTrack', 'targetTracks', 'program'] });
@@ -287,7 +290,7 @@ function build(M) {
     transform: nul(obj({
       program: S.transformProgram, live: flagBool, sourceNotes: arr(S.note, 0, 4096),
       sourceFrom: int(0, 4096, 0), sourceTo: int(1, 4096, 16),
-      origLen: int(1, 256, 16),
+      origLen: int(1, 256, 16), fragment: bit(0),
       seed: int(-2147483648, 2147483647, 1), outputs: arr(arr(S.note, 0, 4096), 1, 1),
     }, { open: true })),
   }, { req: ['name', 'len', 'notes'] });
@@ -1141,7 +1144,14 @@ function build(M) {
   // sharing it (a note sings its own word, else its chord's: the same sound)
   S.chordWords = (/** @type {any} */ s) => {
     const fix = (/** @type {any} */ notes) => { if (!Array.isArray(notes)) return; for (const g of S.onsets(notes.filter(isObj))) { if (g.length < 2) continue; const ns = notes.filter(isObj), w0 = ns[g[0]].w; if (!w0 || ns[g[0]].ph) continue; if (g.every((/** @type {any} */ i) => ns[i].w === w0 && !ns[i].ph)) g.slice(1).forEach((/** @type {any} */ i) => { delete ns[i].w; }); } };
-    (s.tracks || []).forEach((/** @type {any} */ t) => isObj(t) && (t.patterns || []).forEach((/** @type {any} */ q) => { if (!isObj(q)) return; fix(q.notes); (q.subs || []).forEach((/** @type {any} */ u) => (u.vars || []).forEach((/** @type {any} */ v) => fix(v.notes))); }));
+    // Generated notes and their saved outputs form one binding. Do not
+    // migrate one side of it as though it were an old handwritten chord.
+    const linked = new Set();
+    for (const l of Array.isArray(s.transformLinks) ? s.transformLinks : []) {
+      if (l?.live && Array.isArray(l.targetTracks)) for (const t of l.targetTracks)
+        linked.add(s.tracks?.[t]?.patterns?.[t === l.sourceTrack ? l.sourcePattern || 0 : 0]);
+    }
+    (s.tracks || []).forEach((/** @type {any} */ t) => isObj(t) && (t.patterns || []).forEach((/** @type {any} */ q) => { if (!isObj(q)) return; if (!q.transform?.live && !linked.has(q)) fix(q.notes); (q.subs || []).forEach((/** @type {any} */ u) => (u.vars || []).forEach((/** @type {any} */ v) => fix(v.notes))); }));
     return s;
   };
   S.migrate = input => {

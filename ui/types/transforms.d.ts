@@ -305,6 +305,9 @@ interface TransformRemoveResult {
 }
 
 interface S88AppTransformsApi {
+  moveBinding(s: Song, home: [number, number], t: number, p: number): Op[];
+  portable(s: Song, t: number, p: number): Pattern;
+  restoredNotes(notes: Note[], state: NonNullable<Pattern['transform']>): Note[];
   current: TransformProgram | null;
   bypassed: Set<string>;
   isOriginal(t: number, p: number, id?: string): boolean;

@@ -454,7 +454,7 @@ function encodePreset(track) {
     out[i++] = encLin8(vo.effort != null ? vo.effort : 50, 0, 100);
     out[i++] = encLin8(vo.diction != null ? vo.diction : 50, 0, 100);
     out[i++] = encLin8(vo.breath != null ? vo.breath : 10, 0, 100);
-    out[i++] = encLin8(vo.vowel != null ? vo.vowel : 0, -100, 100);
+    out[i++] = 0; // reserved
     out[i++] = encLin8(vo.singRing != null ? vo.singRing : 15, 0, 100);
     out[i++] = encLin8(vo.growl != null ? vo.growl : 0, 0, 100);
     out[i++] = encLin8(vo.vibRate != null ? vo.vibRate : 5.5, 3, 9);
@@ -544,20 +544,21 @@ function decodePreset(bytes) {
   }
 
   if (hasVox && i + 16 <= bytes.length - 1) {
+    const block = bytes.subarray(i, i + 16);
+    i += 16;
     const voxMeta = {
-      voiceType: bytes[i++], style: bytes[i++], choir: bytes[i++], harmony: bytes[i++],
-      effort: Math.round(decLin8(bytes[i++], 0, 100)),
-      diction: Math.round(decLin8(bytes[i++], 0, 100)),
-      breath: Math.round(decLin8(bytes[i++], 0, 100)),
-      vowel: Math.round(decLin8(bytes[i++], -100, 100)),
-      singRing: Math.round(decLin8(bytes[i++], 0, 100)),
-      growl: Math.round(decLin8(bytes[i++], 0, 100)),
-      vibRate: Number(decLin8(bytes[i++], 3, 9).toFixed(1)),
-      legato: Math.round(decLin8(bytes[i++], 0, 100)),
-      rd: Number(decLin8(bytes[i++], 0.3, 2.7).toFixed(2)),
-      len: Number(decLin8(bytes[i++], 13, 19).toFixed(1)),
+      voiceType: block[0], style: block[1], choir: block[2], harmony: block[3],
+      effort: Math.round(decLin8(block[4], 0, 100)),
+      diction: Math.round(decLin8(block[5], 0, 100)),
+      breath: Math.round(decLin8(block[6], 0, 100)),
+      // Byte 7 is reserved.
+      singRing: Math.round(decLin8(block[8], 0, 100)),
+      growl: Math.round(decLin8(block[9], 0, 100)),
+      vibRate: Number(decLin8(block[10], 3, 9).toFixed(1)),
+      legato: Math.round(decLin8(block[11], 0, 100)),
+      rd: Number(decLin8(block[12], 0.3, 2.7).toFixed(2)),
+      len: Number(decLin8(block[13], 13, 19).toFixed(1)),
     };
-    i += 2;
     for (const o of ops) if (o && o.type === 'BUILT') Object.assign(o, voxMeta);
   }
 

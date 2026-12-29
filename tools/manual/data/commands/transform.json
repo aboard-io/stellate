@@ -29,7 +29,7 @@
   "fromBar": "The first bar, counting from 0.",
   "toBar": "The last bar to include, counting from 0.",
   "notes": "The positions of the selected notes, counting from 0.",
-  "live": "Keep the program linked to its source.",
+  "live": "Apply always keeps the original. Use transform.writeOut to keep only the result.",
   "separateVoices": "Put each voice on its own track.",
   "seed": "The number that sets the sequence of random choices.",
   "original": "Hear the original notes without changing the song.",
@@ -74,8 +74,8 @@
    "example": "transform.make name=\"Mirror\"\ntransform.tile.add r=0 c=0 tile=\"invert\"\ntransform.branch r=0 c=0\ntransform.join r=1 c=1"
   },
   "transform.apply": {
-   "about": "Run the grid on the pattern or the selected notes.",
-   "example": "track.select track=2\nnote.add notes=[[0,60,2],[4,64,2]]\ntransform.apply preset=\"canon\" live=false"
+   "about": "Run the grid on the pattern or the selected notes and keep the original.",
+   "example": "track.select track=2\nnote.add notes=[[0,60,2],[4,64,2]]\ntransform.apply preset=\"canon\""
   },
   "transform.writeOut": {
    "about": "Make the transformed result ordinary editable notes in one undo step.",
