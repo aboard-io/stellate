@@ -18,15 +18,22 @@ const apart = (a, b) => { let d = 0, s = 0; for (let i = 0; i < a.L.length; ++i)
 /** a job: what it is, and what came of it. Everything it did is taken back at the end, and the song must be as it was */
 const job = async (what, run) => {
   m.fresh(); n = no = 0; stuck = []; began = Doc.history.length; const was = m.song(), got = await run(), steps = Doc.history.length - began; let undone = 0; while (Doc.history.length > began && undone < 200) { Doc.undo(); ++undone; }
+  if (stuck.length || m.song() !== was) process.exitCode = 1;
   w(`${what}\n  ${n} commands, ${no} told no, ${steps} Undos and ${m.song() === was ? 'then it is as it was' : 'IT IS NOT AS IT WAS'}`); for (const l of [].concat(got)) w('  ' + l); for (const l of stuck) w('  STUCK  ' + l);
 };
 const tune = l => l.map(([s, note, len]) => ({ s, n: note, l: len, v: 92 }));
 
 await job('String a loop, and play a trombone on to it', async () => {
   await say('stand.add', { kind: 'trombone', x: -150, y: 0 }); const t = M.song.tracks.length - 1; await say('track.select', { t });
+  await say('room.tape.use', { value: 'BARK' });
   await say('room.tape.bars', { value: 1 }); await say('room.tape.arm', { value: 0 }); await say('room.add', { kind: 'tape', x: 40, y: 0 });
   if (at('out') == null) await say('room.add', { kind: 'out', x: 160, y: 40 }); await say('room.tie', { from: at('trombone'), to: at('tape') }); await say('room.tie', { from: at('tape'), to: at('out') });
-  await say('note.add', { notes: tune([[0, 46, 6], [8, 53, 6]]) }); const wet = await secs(4, 2), rest = M.song.tapeTable?.bars; await say('room.tape.remove'); const dry = await secs(4, 2);
+  await say('note.add', { notes: tune([[0, 46, 6], [8, 53, 6]]) });
+  // Let only the reel play after the first bar. Repeating the stand's
+  // pattern here can mask a tape machine that sleeps with its input.
+  await say('section.bars', { k: 0, bars: 1 }); await say('section.add', { blank: true, bars: 8 });
+  const wet = await secs(4, 2), rest = M.song.tapeTable?.bars; await say('room.tape.remove'); const dry = await secs(4, 2);
+  if (!(wet.rms > 1e-4 && dry.rms < 1e-6)) stuck.push('the recorded loop must outlast its player and stop when removed');
   return `the loop is ${rest} bar long; from bar 5 it is heard at ${db(wet.rms).toFixed(0)} dB, and without the tape at ${db(dry.rms).toFixed(0)}`;
 });
 await job('Have a machine turn a knob of an instrument', async () => {
@@ -37,10 +44,10 @@ await job('Have a machine turn a knob of an instrument', async () => {
 await job('Find what makes the rattle, and take it away', async () => {
   await say('stand.add', { kind: 'trombone', x: -60, y: 0 }); const t = M.song.tracks.length - 1; await say('track.select', { t }); await say('note.add', { notes: tune([[0, 46, 6], [8, 50, 6]]) });
   for (const [kind, x] of [['cello', 220], ['snare', 70], ['harp', -260]]) await say('room.add', { kind, x, y: 20 }); await say('room.set', { slot: at('snare'), key: 'WIRES', value: 10 }); await say('room.set', { slot: at('snare'), key: 'LOUD', value: 100 });
-  // (one at a time out of the room, listened to, and put back: whose going changes the sound most?)
-  const whole = await secs(0, 1), heard = []; for (const kind of ['cello', 'snare', 'harp']) { await say('room.take', { slot: at(kind) }); heard.push([kind, apart(whole, await secs(0, 1))]); Doc.undo(); } heard.sort((a, b) => b[1] - a[1]);
-  await say('room.set', { slot: at(heard[0][0]), key: 'LEVER', value: 0 }); const quiet = await secs(0, 1);
-  return [`it is the ${heard[0][0]}: ${heard.map(([k, v]) => `${k} ${v} dB`).join(', ')}`, `with its wires off the hiss goes from ${hiss(whole).toFixed(1)} to ${hiss(quiet).toFixed(1)} dB`];
+  // (one at a time out of the room, listened to, and put back: whose going reduces the high-frequency rattle most?)
+  const whole = await secs(0, 1), heard = []; for (const kind of ['cello', 'snare', 'harp']) { await say('room.take', { slot: at(kind) }); heard.push([kind, hiss(whole) - hiss(await secs(0, 1))]); Doc.undo(); } heard.sort((a, b) => b[1] - a[1]);
+  await say('room.set', { slot: at('snare'), key: 'LEVER', value: 0 }); const quiet = await secs(0, 1);
+  return [`hiss reduction without each instrument: ${heard.map(([k, v]) => `${k} ${v.toFixed(2)} dB`).join(', ')}`, `with the snare wires off the hiss goes from ${hiss(whole).toFixed(1)} to ${hiss(quiet).toFixed(1)} dB`];
 });
 await job('Three players in a room of stone, and then one of them farther off', async () => {
   for (const [kind, x, y] of [['cello', -120, 40], ['clarinet', 0, -20], ['trombone', 130, 40]]) await say('stand.add', { kind, x, y }); await say('room.size', { w: 1200, d: 900, h: 600, walls: 'STONE', mix: 60 });
@@ -48,4 +55,4 @@ await job('Three players in a room of stone, and then one of them farther off', 
   return `three play; the trombone stands at ${Math.round(t.x)}, ${Math.round(t.y)}, and the sound differs by ${apart(near, far)} dB`;
 });
 w('Waiting: film the band through a kaleidoscope and cut to the snare (the camera); put two synths in and have a machine turn a filter (the synths)');
-process.exit(0);
+process.exit(process.exitCode || 0);

@@ -4,7 +4,7 @@
 const { rehearse } = require('./jobs.cjs');
 const { DRUMS, BASS, KEYS, PAD, PERC, LEAD, VOICE, TEXTURE, near, inserts, routes, strip, level, pan, send, effect, off, deeper, wetness, compare, cards, replace, closeFinder, wave } = require('./ways.cjs');
 /** it dips when the kick hits: the kick of the track of drums is heard, and no joke, and not a compressor that hears itself */
-const ducks = (s, t) => inserts(s, t).find(x => x.type === 'USER' && s.micro[x.prog]?.name === 'PUMP' && x.key === DRUMS);
+const ducks = (s, t) => inserts(s, t).find(x => x.type === 'LIMITLAB' && x.key === DRUMS && x.keyPad === 0);
 
 const JOBS = [
   { id: 'rough', asks: 'A rough mix: the bass and the pad down, the lead forward, keys and texture apart, the drums as one; then the pad was too quiet', way: [
@@ -21,10 +21,10 @@ const JOBS = [
     ['the bass ducks under the kick', async (p, phone) => { await effect(p, phone, BASS, 'duck'); if (p.menu().length) await p.choose(/drums/i); }],
     ['is it the right thing', async (p, phone) => { // (what came instead is taken off again, and it is looked for in the list)
       if (ducks(p.S(), BASS)) return; await p.press(phone ? 'mx.back' : 'undo'); if (inserts(p.S(), BASS).length) { await strip(p, phone, BASS); await off(p, BASS); }
-      await strip(p, phone, BASS); await p.press('mxt1.add'); await p.choose(/make room/i); await p.choose(/drums/i); }],
+      await strip(p, phone, BASS); await p.press('mxt1.add'); await p.choose(/make room/i); if (p.menu().length) await p.choose(/drums/i); }],
     ['less of it', async p => { await deeper(p, BASS, 35); }],
     ['the pad too', async (p, phone) => { await strip(p, phone, PAD); await p.press('mxt3.add'); await p.choose(/make room/i); if (p.menu().length) await p.choose(/drums/i); }],
-  ], lacks: s => [!ducks(s, BASS) && 'the bass does not duck under the drums', ducks(s, BASS) && !(ducks(s, BASS).keyPad === 0) && 'it hears the whole kit, not the kick', ducks(s, BASS)?.p[0] * ducks(s, BASS)?.mix > 4500 && 'it still ducks too far', !ducks(s, PAD) && 'the pad does not duck', inserts(s, BASS).length > 1 && 'something that was not wanted is left on the bass'] },
+  ], lacks: s => [!ducks(s, BASS) && 'the bass does not duck under the drums', ducks(s, BASS)?.mix > 45 && 'it still ducks too far', !ducks(s, PAD) && 'the pad does not duck', inserts(s, BASS).length > 1 && 'something that was not wanted is left on the bass'] },
 
   { id: 'space', asks: 'The voice in a hall; too wet, so less; then an echo on the voice alone, and no hall', way: [
     ['the voice into the hall', send(VOICE, 2, 45)], ['less of it', send(VOICE, 2, 25)],
@@ -43,13 +43,13 @@ const JOBS = [
   { id: 'guest', held: true, asks: 'A new lead in a finished mix: another sound, swaying from side to side, in the echo, out of the way of the voice; is the mix better with it? Yes', way: [
     ['remember the mix', async p => { await compare(p, 0); }],
     ['another sound for the lead', async (p, phone) => { await cards(p, phone, LEAD); await replace(p); await p.type('glass'); await closeFinder(p, phone); }],
-    ['it sways', async (p, phone) => { await cards(p, phone, LEAD); await wave(p, 3, `tracks.${LEAD}.pan`); }],
+    ['it sways', async (p, phone) => { await cards(p, phone, LEAD); await p.press('dock.fx'); await wave(p, 3, `tracks.${LEAD}.pan`); }],
     ['into the echo', send(LEAD, 0, 30)],
     ['it makes room for the voice', async (p, phone) => { await strip(p, phone, LEAD); await p.press('mxt5.add'); await p.choose(/make room for…/i); await p.choose(/voice/i); }],
     ['a little quieter', level(LEAD, 74)],
     ['the mix without it', async p => { await compare(p, 0); p.heard = [p.S().tracks[LEAD].level]; }],
     ['the new one, and it stays', async p => { await compare(p, 1); p.heard?.push(p.S().tracks[LEAD].level); }],
   ], lacks: (s, was, p) => [s.tracks[LEAD].patch.name === was.tracks[LEAD].patch.name && 'it is the old sound', !routes(s, LEAD).some(r => r.dst === 'PAN') && 'it does not sway', !near(s.tracks[LEAD].sends[0], 30, 3) && 'it is not in the echo',
-    !inserts(s, LEAD).some(x => x.type === 'USER' && x.key === VOICE) && 'it is in the way of the voice', !near(p.W.S88DawTracks.toUp(s.tracks[LEAD].level), 74, 2) && 'it is not quieter', new Set(p.heard).size !== 2 && 'the two were not heard one against the other'] },
+    !inserts(s, LEAD).some(x => x.type === 'LIMITLAB' && x.key === VOICE) && 'it is in the way of the voice', !near(p.W.S88DawTracks.toUp(s.tracks[LEAD].level), 74, 2) && 'it is not quieter', new Set(p.heard).size !== 2 && 'the two were not heard one against the other'] },
 ];
 rehearse(JOBS).then(() => process.exit(), e => { process.stdout.write(e.stack + '\n'); process.exit(1); });
