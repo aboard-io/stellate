@@ -54,14 +54,14 @@ function draw() {
   const now = [W.S88L10n.lang(), Labels.noteSystem(), ...tracked(), on, rec, looped, metro, keys, view, side, hearing, fresh, script, Doc.canUndo(), Doc.canRedo(), wide, its && [its.bpm, its.metre.num, its.metre.den, its.canUndo()]].join('|');
   if (now === drawn) return;
   drawn = now;
-  const small = wide < 821, map = view === 'map', step = id => () => { if (C.when(id)) C.exec(id); };
+  const small = wide < 821, map = view === 'map', bare = view !== 'classic', step = id => () => { if (C.when(id)) C.exec(id); };
   const mine = hearing && button('hear-mine', msg('ref-hearing') + '. ' + msg('ref-return'), () => C.exec('reference.compare', { on: false }), msg('ref-hearing'), { class: 'pl-b hearing' });
   // (an edit is being recorded as a script: the sign stands until it is kept or let go)
   const scripting = script && button('script-stop', msg('macro-stop'), e => g.scriptStop(e.currentTarget), [h('i', { class: 'dot' }), msg('macro-sign')], { class: 'pl-b scripting', 'aria-haspopup': 'menu' });
   const left = h('div', null,
-    !small && !map && view !== 'room' && view !== 'canvas' && view !== 'notation' && button('side', side ? msg('bar-hide-browser') : msg('bar-show-browser'), page.side.turn, icon('side', 20), { 'aria-pressed': String(side) }),
+    !small && !bare && button('side', side ? msg('bar-hide-browser') : msg('bar-show-browser'), page.side.turn, icon('side', 20), { 'aria-pressed': String(side) }),
     // (the Map, Notation, Canvas and Room have no browser: the song's name stands where it does in Song)
-    wide > 1500 && (map || view === 'room' || view === 'canvas' || view === 'notation') && h('span', { class: 'noside' }),
+    wide > 1500 && bare && h('span', { class: 'noside' }),
     h('button', { type: 'button', class: 'song', 'data-k': 'song', 'aria-haspopup': 'menu', 'aria-label': msg('bar-song-menu', { name: g.nice(s.name) }), onclick: e => g.songMenu(e.currentTarget) },
       small ? icon('rows', 20) : [h('span', null, g.nice(s.name)), icon('down', 15)]),
     // (narrower, it is in the song's menu)

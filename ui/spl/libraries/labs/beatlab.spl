@@ -2,11 +2,13 @@
 use "frame" as F
 # Layer and movement studies (see lab-presets.spl for the recipe format).
 def studies()
+  # Before the selected slice exists, repeated seam attacks can pile up.
+  # Give both Slice presets headroom before the read head and restore 18 dB after it.
   return [
     ["Tape before the cut", "layers",
      "A low-pass filter feeds the slice buffer. Pan the readout, then send it to the echo.",
      62, ["Filter","Slice","Pan","Echo throw"],
-     {WHEN: 25, AMOUNT1: 74, AMOUNT2: 27, AMOUNT3: 52, AMOUNT4: 27, SIZE4: 56, RATE1: 38},
+     {INPUT: 0, OUTPUT: 100, SAFE: 100, WHEN: 25, AMOUNT1: 74, AMOUNT2: 27, AMOUNT3: 52, AMOUNT4: 27, SIZE4: 56, RATE1: 38},
      [["Wave1","AMOUNT3",32], ["Level","AMOUNT1",13]]],
     ["Room on the offbeat", "layers",
      "A short gate cuts holes in the repeats. The room fills the gaps without repeating the dry attack.",
@@ -51,7 +53,7 @@ def studies()
     ["Shifting seams", "interplay",
      "A gate follows the selected slice. Input level widens its pulse while a second wave bends the pan depth.",
      61, ["Slice","Gate","Pan","Room throw"],
-     {WHEN: 25, SLICES: 23, AMOUNT1: 30, SHAPE2: 57, AMOUNT2: 52, AMOUNT3: 50, AMOUNT4: 21, RATE1: 41, RATE2: 23},
+     {INPUT: 0, OUTPUT: 100, SAFE: 100, WHEN: 25, SLICES: 23, AMOUNT1: 30, SHAPE2: 57, AMOUNT2: 52, AMOUNT3: 50, AMOUNT4: 21, RATE1: 41, RATE2: 23},
      [["Wave1","AMOUNT3",27], ["Wave2","Depth1",16], ["Wave3","SHAPE2",21,"Level"]]],
     ["Dust in the gaps", "interplay",
      "A slow envelope lets the grains spread. Loud attacks pull the wet signal back, leaving the dry hit clear.",

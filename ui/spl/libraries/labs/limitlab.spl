@@ -70,7 +70,7 @@ def studies()
     ["Low end stays put", "interplay",
      "A steady bass compressor anchors two moving upper bands. Loud notes widen the middle threshold sweep.",
      79, ["Compress","Compress","De-ess"],
-     {JOIN: 100, CUT: 28, MID: 79, BAND2: 50, BAND3: 100, THRESHOLD: 57, EDGE1: 43, RATE3: 42, RATE4: 31},
+     {OUTPUT: 43, JOIN: 100, CUT: 28, MID: 79, BAND2: 50, BAND3: 100, THRESHOLD: 57, EDGE1: 43, RATE3: 42, RATE4: 31},
      [["Wave3","OFFSET2",14,"Level"], ["Wave4","BLEND3",-14,"Env1"], ["Env2","RELTIME",8]]]]
 end
 

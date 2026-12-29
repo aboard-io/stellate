@@ -574,6 +574,9 @@ function enter(e) {
   if (!open(e.id, before)) asked = null;
 }
 const mapped = () => !!app && /map/.test(app.shell.effective);
+// The rooms that are views of the song, and the name each has in the bar.
+const VIEW_OF = { room: 'room', 'lab:handwriting': 'canvas', 'room:score': 'notation' };
+const viewNow = () => VIEW_OF[room?.id] || (mapped() ? 'map' : 'classic');
 const small = () => !app || /phone|map/.test(app.shell.effective);
 /** out of the room that is open */
 const leave = () => !!room && close(room.id);
@@ -665,7 +668,7 @@ function bar() {
   if (!app || !top) return;
   top.draw();
   // (the Room, Canvas and Notation begin under the bar)
-  if (room?.id === 'room' || room?.id === 'lab:handwriting' || room?.id === 'room:score') document.body.style.setProperty('--room-top', Math.round($('#daw .bar')?.getBoundingClientRect().bottom || 0) + 'px');
+  if (VIEW_OF[room?.id]) document.body.style.setProperty('--room-top', Math.round($('#daw .bar')?.getBoundingClientRect().bottom || 0) + 'px');
   seen();
   dock.paint();
   $('h1.where').textContent = g.nice(S().name);
@@ -1014,8 +1017,8 @@ function back() {
 }
 async function shell(name) {
   // (the Room, Canvas and Notation are the same song, over the view one came from)
-  if (name === 'room' || name === 'canvas' || name === 'notation') {
-    const id = name === 'room' ? 'room' : name === 'canvas' ? 'lab:handwriting' : 'room:score';
+  const id = Object.keys(VIEW_OF).find(k => VIEW_OF[k] === name);
+  if (id) {
     if (room?.id !== id) {
       if (mapped()) { // (Back goes to the Map again)
         const at = location.hash;
@@ -1176,8 +1179,8 @@ document.addEventListener('keydown', e => {
   const act = KM()?.match(e);
   if (act === 'view.find' || e.key === '/' && !e.metaKey && !e.ctrlKey) return stop(() => finder.open('', ''));
   const views = { classic: 'notation', notation: 'room', room: 'canvas', canvas: 'map', map: 'classic' };
-  if (act === 'view.toggleMap' && (!room || room.id === 'room' || room.id === 'lab:handwriting' || room.id === 'room:score')) return stop(() => exec('go.shell', { name: views[room?.id === 'room' ? 'room' : room?.id === 'lab:handwriting' ? 'canvas' : room?.id === 'room:score' ? 'notation' : mapped() ? 'map' : 'classic'] }));
-  if (room) { if (act === 'view.back' && room.id !== 'room' && room.id !== 'lab:handwriting') stop(leave); return; }
+  if (act === 'view.toggleMap' && (!room || VIEW_OF[room.id])) return stop(() => exec('go.shell', { name: views[viewNow()] }));
+  if (room) { if (act === 'view.back' && !VIEW_OF[room.id]) stop(leave); return; }
   const say = (f, words) => stop(() => { f(); KM().announce(msg(words)); }), own = KM()?.preset() === 'stellate';
   if (act === 'library.alike') stop(() => finder.likeThis());
   else if (act === 'transport.loop') say(() => { g.TR.toggleLoop(); bar(); }, 'bar-loop');
@@ -1472,7 +1475,7 @@ async function start() {
     return finder.like(what, at && (() => toWorld('#' + ofLibrary('in', at))));
   };
   W.S88SurfaceFeedback(g);
-  top = W.S88DawBar(g, { side: { on: sideOpen, turn: () => exec('go.side') }, view: () => room?.id === 'room' ? 'room' : room?.id === 'lab:handwriting' ? 'canvas' : room?.id === 'room:score' ? 'notation' : mapped() ? 'map' : 'classic', go: name => exec('go.shell', { name }) });
+  top = W.S88DawBar(g, { side: { on: sideOpen, turn: () => exec('go.side') }, view: viewNow, go: name => exec('go.shell', { name }) });
   g.movers = W.S88ModBar(g);
   dock = W.S88DawDock(g, dockPage);
   W.S88ModLive.start(g);

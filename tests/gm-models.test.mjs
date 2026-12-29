@@ -4,12 +4,12 @@
 //   2. Every switched GM program (physical models + ordinary SPL synth patches) plays across notes 24..108
 //      at soft (40), medium (80), and loud (115) with:
 //        - no silence, no severe aliasing, no loudness jump between octaves
-//        - median loudness within +-3.0 dB of the median switched program at soft, medium, and loud after table trim (see OVER)
+//        - median loudness within +-3.0 dB of the median switched program at soft, medium, and loud after table trim (shared guitar amps retain their own velocity response, see below)
 //        - pitch in tune within +-5 cents
 //        - note-off, sustain pedal (CC 64), pitch bend, modulation wheel (CC 1)
 //        - 16 simultaneous voices within real-time CPU budget
 //        - no click at start or 17th-note voice steal
-// Runs in under 60 seconds in Node using ui/s88engine.wasm.   node tests/gm-models.test.mjs
+// Run in Node using ui/s88engine.wasm.   node tests/gm-models.test.mjs
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -194,7 +194,15 @@ const VELS = [40, 80, 115];
 // Things that happen, not notes: no pitch to check (a crowd, a sea), and each is heard over the time it takes, in seconds.
 // A woodblock is over in a twentieth of a second, so it is judged on that; slow strings take most of a second to speak.
 const NO_PITCH = [119, 120, 121, 122, 123, 124, 125, 126, 127];
-const HEARD = { 49: 1, 115: 0.064, 119: 2.1, 120: 0.4, 121: 0.8, 122: 4, 123: 1, 124: 0.6, 125: 1, 126: 1 };
+const HEARD = { 49: 1, 58: 0.4, 110: 0.4, 115: 0.064, 119: 2.1, 120: 0.4, 121: 0.8, 122: 4, 123: 1, 124: 0.6, 125: 1, 126: 1 };
+// Keep the extreme octaves for silence, jumps and aliasing. They are poor
+// balance references for a violin below G3 or a tuba above its bass register.
+// Give the tongue and bow 400 ms to reach the sustained note. On the two
+// shared amps compare the six open strings and a fretted A, since the very
+// high notes decay much faster and understate the strength of a chord.
+const GUITAR = [40, 45, 50, 55, 59, 64, 69];
+const REGISTER = { 29: GUITAR, 30: GUITAR, 58: [29, 32, 36, 40, 43, 46, 48, 51, 53],
+  110: [55, 58, 60, 63, 65, 67, 69, 72, 75, 77, 79, 81, 84] };
 const FADES = { 122: 4, 126: 3 }; // (the last wave runs back, the last pair of hands stops: seconds)
 const med = arr => { const s = arr.slice().sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
 const rows = [];
@@ -205,13 +213,15 @@ let maxCpu16 = 0, worstCpuName = '', worstTune = 0, worstTuneName = '';
 const several = patch => (patch.ops || []).some(o => (o.type === 'PHYS' && o.wave >= 35 && o.wave <= 42) || (o.type === 'BRASS' && o.sub > 0));
 function loudness(e, patch, takes) {
   const at = {};
+  const register = REGISTER[e.prog] || NOTES;
+  const keys = [...new Set([...NOTES, ...register])].sort((a, b) => a - b);
   let alias96 = -99;
   for (const v of VELS) {
-    const sums = NOTES.map(() => 0);
+    const sums = keys.map(() => 0);
     // (up the keys and down again: a hand drifts, so its strokes on one key one after the other would all be off the same way, and every
     // other stroke is the weaker hand's, which would have the same keys each time it went up)
-    for (let k = 0; k < takes * NOTES.length; k++) {
-      const up = k % NOTES.length, i = Math.floor(k / NOTES.length) & 1 ? NOTES.length - 1 - up : up, n = NOTES[i];
+    for (let k = 0; k < takes * keys.length; k++) {
+      const up = k % keys.length, i = Math.floor(k / keys.length) & 1 ? keys.length - 1 - up : up, n = keys[i];
       resetVoice();
       ev(0x90, n, v);
       const b = render(Math.ceil((HEARD[e.prog] || 0.256) * SR / BLK)); // 256 ms, or what it takes
@@ -221,11 +231,13 @@ function loudness(e, patch, takes) {
     }
     at[v] = sums.map(x => x / takes);
   }
-  const maxJump = Math.max(...NOTES.slice(1).map((_, i) => Math.abs(at[80][i + 1] - at[80][i])));
-  return { med40: med(at[40]), med80: med(at[80]), med115: med(at[115]), min80: Math.min(...at[80]), maxJump, alias96 };
+  const octaves = NOTES.map(n => at[80][keys.indexOf(n)]);
+  const maxJump = Math.max(...octaves.slice(1).map((x, i) => Math.abs(x - octaves[i])));
+  const level = v => med(register.map(n => at[v][keys.indexOf(n)]));
+  return { med40: level(40), med80: level(80), med115: level(115), min80: Math.min(...at[80]), maxJump, alias96 };
 }
 const multOf = e => ({ 14: 2, 113: 2, 115: 4 }[e.prog] || 1); // (tubular bells' strike tone is the 2nd partial; an agogo sounds an octave up, a woodblock two)
-const load = patch => call('setSong', JSON.stringify({ tracks: [{ patch, midiCh: 1, sends: [0, 0, 0] }] }));
+const load = (patch, level = 80) => call('setSong', JSON.stringify({ tracks: [{ patch, level, midiCh: 1, sends: [0, 0, 0] }] }));
 
 for (const e of switched) {
   const mult = multOf(e);
@@ -375,12 +387,31 @@ let worstLoud = 0, worstLoudInfo = '';
 for (const r of rows) {
   const patch = GM.patch(r.prog, { patches });
   if ((several(patch) || patch.player > 0) && aims.some(([k, t]) => r[k] - t > (OVER[r.prog] || 3) + 0.05 || r[k] - t < -3.05)) { load(patch); Object.assign(r, loudness(r, patch, 30)); }
-  for (const [label, val, tgt] of [['soft', r.med40, target40], ['med', r.med80, target80], ['loud', r.med115, target115]]) {
+  // Both electric guitar amps take note velocity into the amp AND its output
+  // level. They sound after the individual voices (TrackNets::after). Forcing
+  // the bank's velocity slope via LEVEL subtracts from the mixer fader and
+  // can silence a hard stroke. Match the bank at 80 and check the other
+  // strokes against the factory amp's dynamics, also at half the fader.
+  let soft = target40, loud = target115;
+  if (REGISTER[r.prog] === GUITAR) {
+    const original = patches.find(p => p.name === GM.entries[r.prog].preset).patch;
+    load(original);
+    const amp = loudness(r, original, 2);
+    soft = target80 + amp.med40 - amp.med80;
+    loud = target80 + amp.med115 - amp.med80;
+    load(patch, 40);
+    const low = loudness(r, patch, 2);
+    for (const v of VELS) {
+      const drop = r['med' + v] - low['med' + v];
+      if (Math.abs(drop - 20 * Math.log10(2)) > 2) failures.push(`${r.name} @${v}: halving fader cut ${drop.toFixed(1)} dB`);
+    }
+  }
+  for (const [label, val, tgt] of [['soft', r.med40, soft], ['med', r.med80, target80], ['loud', r.med115, loud]]) {
     const d = val - tgt;
     if (!OVER[r.prog] && Math.abs(d) > Math.abs(worstLoud)) { worstLoud = d; worstLoudInfo = `${r.prog} ${r.name} @${label} (${d >= 0 ? '+' : ''}${d.toFixed(1)} dB)`; }
     const most = OVER[r.prog] || 3;
     if (d > most + 0.05 || d < -3.05) {
-      failures.push(`prog ${r.prog} (${r.name}): ${label} loudness ${d >= 0 ? '+' : ''}${d.toFixed(1)} dB vs median (limit -3.0 to +${most.toFixed(1)} dB)`);
+      failures.push(`prog ${r.prog} (${r.name}): ${label} loudness ${d >= 0 ? '+' : ''}${d.toFixed(1)} dB vs target (limit -3.0 to +${most.toFixed(1)} dB)`);
     }
   }
 }

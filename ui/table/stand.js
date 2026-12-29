@@ -7,7 +7,7 @@
 //                 P.in({ x, y, z, turn, tip, roll }, () => ...) inside a frame, P.light(x, y, z, r, colour, strength)
 //                 material: one of ui/table/materials.json (docs/MATERIALS.md), which has its own colour if none is given, or an older name
 //                 how: up to three numbers that say how it sounds, never made up (ui/tape-materials.js says what they do), or how its grain lies
-//                 P.picture(name, film, { x, y, z, size }): a moving picture on a shape of its own, which the look has as name(K); film is { canvas, stamp }
+//                 P.picture(name, film, { x, y, z, size }): a moving picture on a shape of its own, which the look has as name(K); film is { canvas, stamp } or { label, stamp }
 //   moving(t)    a motor needs another frame between notes, even while the transport is stopped
 //   steep         from how high it is best seen, if not as all the others are: an angle
 //   grips(t)      what a hand can take hold of on it, for ui/table/grip-hand.js (which says what a grip is)
@@ -626,6 +626,35 @@ function make(room, T, units = () => []) {
     }
   }
 
+  // One scratch surface for all nameplates. The film retains the uploaded pixels until its name changes.
+  let labelCanvas;
+  function lettering(name) {
+    const canvas = labelCanvas ||= Object.assign(root.document.createElement('canvas'), { width: 1280, height: 224 });
+    const pen = canvas.getContext('2d'), type = root.S88Type;
+    pen.fillStyle = '#ece5d6';
+    pen.fillRect(0, 0, canvas.width, canvas.height);
+    if (!name) return canvas;
+    pen.save();
+    pen.translate(640, 112);
+    pen.strokeStyle = pen.fillStyle = '#17181a';
+    if ([...name].every(c => c === ' ' || type.GLYPHS[c.toUpperCase()])) {
+      const { d, w } = type.draw(name, { face: 'guide', size: 124, anchor: 'middle', pen: 17 });
+      const fit = Math.min(1, 1170 / w);
+      pen.scale(fit, Math.max(.55, fit));
+      pen.translate(0, 62);
+      pen.lineWidth = 17;
+      pen.lineJoin = pen.lineCap = 'round';
+      pen.stroke(new Path2D(d));
+    } else {
+      // Preserve accents and names outside the panel alphabet.
+      pen.font = '700 152px "Avenir Next", Avenir, system-ui, sans-serif';
+      pen.textAlign = 'center';
+      pen.textBaseline = 'middle';
+      pen.fillText(name, 0, 8, 1170);
+    }
+    pen.restore();
+    return canvas;
+  }
   // ---- one thing
   let miniSkip = null;
   const P = { cut, list: null, room: null, spots: null, M: null, meshes: null, woke() { waits = true; notifyLoad(); }, // (what was on its way is there: one more picture)
@@ -656,7 +685,11 @@ function make(room, T, units = () => []) {
         picture:room.film(), stamp:null
       }).get(key);
       if (film) f.none = 0;
-      else if (f.slot >= 0 && (f.none = (f.none || 0) + 1) < 900) waits = true; /* (it is still coming; but not for ever) */ if (film?.pending) waits = true; if (film?.canvas && film.stamp !== f.stamp) { f.picture.put(film.canvas); f.stamp = film.stamp; }
+      else if (f.slot >= 0 && (f.none = (f.none || 0) + 1) < 900) waits = true; /* (it is still coming; but not for ever) */ if (film?.pending) waits = true;
+      if (film && film.stamp !== f.stamp && (film.canvas || film.label != null)) {
+        f.picture.put(film.canvas || lettering(film.label));
+        f.stamp = film.stamp;
+      }
       let M = mul(P.M, at(o.x || 0, o.y || 0, o.z || 0)); if (o.size) M = mul(M, size(...o.size)); P.list.push([f.mesh, M, R.PICTURE, COLOUR.white, film ? 1 : 0, film?.tex || f.picture.tex, null, film?.tex ? [1,0,0] : undefined]);
     },
     in(o, fn) { const was = P.M; let M = mul(was, at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = mul(M, turn(o.turn)); if (o.tip) M = mul(M, tip(o.tip)); if (o.roll) M = mul(M, roll(o.roll)); P.M = M; fn(); P.M = was; },
