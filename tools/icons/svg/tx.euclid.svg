@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>tx:euclid</title>
+<circle cx="12" cy="12" r="8" stroke-width="1.5" opacity="0.4"/>
+  <polygon points="12,4 19.6,9.5 16.7,18.5 7.3,18.5 4.4,9.5" stroke-width="1.5" stroke="none" style="stroke:var(--accent,#c85a00)"/>
+  <circle cx="12" cy="4" r="1.8" fill="none" stroke="none" style="fill:var(--accent,#c85a00)"/><circle cx="19.6" cy="9.5" r="1.8" fill="none" stroke="none" style="fill:var(--accent,#c85a00)"/><circle cx="16.7" cy="18.5" r="1.8" fill="none" stroke="none" style="fill:var(--accent,#c85a00)"/><circle cx="7.3" cy="18.5" r="1.8" fill="none" stroke="none" style="fill:var(--accent,#c85a00)"/><circle cx="4.4" cy="9.5" r="1.8" fill="none" stroke="none" style="fill:var(--accent,#c85a00)"/>
+</svg>

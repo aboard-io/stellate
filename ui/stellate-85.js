@@ -13,7 +13,7 @@ const copy = x => JSON.parse(JSON.stringify(x));
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'], keyName = n => NAMES[n % 12] + (Math.floor(n / 12) - 1), black = n => [1, 3, 6, 8, 10].includes(n % 12);
 const COLOR = ['#7CE5F2', '#F0E46A', '#FFA3B8', '#9DF08E'], VAR = ['var(--chip)', 'var(--fm)', 'var(--speech)', 'var(--drums)'];
 const SCREEN = '#2A2A8C', ROW = '#30309A', DARKROW = '#27277F', LINE = '#5C5CC8', DIM = '#B9BBFF', WHITE = '#FFFFFF'; // (stellate-85.css has the same)
-const VIEWS = [['song', 'SONG'], ['notes', 'NOTES'], ['sound', 'SOUND'], ['file', 'FILE']], DRUMS = 3;
+const VIEWS = [['song', 'stellate-85-song-tab'], ['notes', 'stellate-85-notes-tab'], ['sound', 'stellate-85-sound-tab'], ['file', 'stellate-85-file-tab']], DRUMS = 3;
 const CHORDS = [['1 NOTE', [0]], ['OCTAVE', [0, 12]], ['FIFTH', [0, 7]], ['THIRD', [0, 4]], ['MINOR THIRD', [0, 3]], ['MAJOR', [0, 4, 7]], ['MINOR', [0, 3, 7]], ['SUS 4', [0, 5, 7]], ['DIMINISHED', [0, 3, 6]], ['MAJOR 7', [0, 4, 7, 11]], ['MINOR 7', [0, 3, 7, 10]], ['DOMINANT 7', [0, 4, 7, 10]]];
 const PIANO = 'awsedftgyhujkolp;', PADS = 'asdfghjk'; // the typing keyboard, from C, or a pad a key
 const DEMOS = [['launch-window', 'LAUNCH WINDOW'], ['four-tracks', 'FOUR TRACKS'], ['paper-robot', 'PAPER ROBOT'], ['staircase', 'STAIRCASE'], ['night-radio', 'NIGHT RADIO']];
@@ -302,7 +302,7 @@ function top(box) {
   const a = el(box, 'div', 's5-title'); el(a, 'b', '', msg('stellate-85-stellate-85')); el(a, 'span', 's5-push', S.p.name);
   if (!S.rack) { const b = el(a, 'label', 's5-lab'), n = el(b, 'input', 's5-bpm', null, { type: 'number', min: 40, max: 240, 'aria-label': msg('stellate-85-tempo-beats-a-minute'), 'data-k': 'bpm' }); n.value = S.p.bpm; n.onchange = () => { change('TEMPO', p => { p.bpm = n.value; }); n.value = S.p.bpm; }; b.append(msg('stellate-85-bpm')); } // (in a rack the tempo and the undo are the song's)
   const h = el(box, 'div', 's5-row s5-menu'); button(h, '', 'play', () => play(), { cls: 's5-play' });
-  VIEWS.forEach(([v, text], i) => { const x = button(h, '', 'view-' + v, () => view(v), { on: S.view === v, label: text }); el(x, 'small', '', i + 1); x.append(text); });
+  VIEWS.forEach(([v, key], i) => { const text = msg(key), x = button(h, '', 'view-' + v, () => view(v), { on: S.view === v, label: text }); el(x, 'small', '', i + 1); x.append(text); });
   if (!S.rack) { button(h, 'UNDO', 'undo', () => undo()); button(h, 'REDO', 'redo', () => undo(true)); }
   el(box, 'div', 's5-say', S.say, { role: 'status' });
 }
@@ -393,8 +393,8 @@ function fileView(box) {
   if (S.rack) { const x = S.rack.st(), row = el(box, 'div', 's5-row'), pick = (key, says, choices) => { const l = el(row, 'label', 's5-lab', says); menu(l, says, key, choices, x[key], v => S.rack.set({ [key]: v })); };
     for (const m of S.rack.menu(x)) pick(m.key, msg(m.say).toUpperCase(), m.choices.map(([v, t]) => [v, t.toUpperCase()])); }
   const list = el(box, 'div', 's5-dir'), line = (text, about, key, act) => { const b = button(list, '', key, act); el(b, 'b', '', text); el(b, 'span', '', about); };
-  line('NEW PIECE', 'Four empty tracks', 'new', () => { S.pat = S.place = S.page = 0; S.view = 'song'; S.picked.clear(); change('NEW', p => { Object.assign(p, D.blank()); }); say(msg('stellate-85-a-new-piece-undo-brings-the')); });
-  if (!S.hosted) { line('KEEP IN SONG', 'Add the four tracks to your song', 'keep', keep); line('OPEN AS A NEW SONG', 'The whole piece, as ordinary tracks', 'open', asSong); }
+  line(msg('stellate-85-new-piece'), 'Four empty tracks', 'new', () => { S.pat = S.place = S.page = 0; S.view = 'song'; S.picked.clear(); change('NEW', p => { Object.assign(p, D.blank()); }); say(msg('stellate-85-a-new-piece-undo-brings-the')); });
+  if (!S.hosted) { line(msg('stellate-85-keep'), 'Add the four tracks to your song', 'keep', keep); line('OPEN AS A NEW SONG', 'The whole piece, as ordinary tracks', 'open', asSong); }
   DEMOS.forEach(([file, name]) => line(name, 'Demo', 'demo-' + file, () => demo(file)));
 }
 function keep() {

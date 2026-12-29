@@ -33,8 +33,8 @@ The menu of a row, the button with three dots, fills the row on every step, on e
 To spread hits over a row:
 
 1. Click the name of a drum on the tab **Clip**.
-2. Press **More**.
-3. Move along the panel to the box with the name of the drum.
+2. Open **Time**.
+3. Find the controls for the selected drum.
 4. Drag **Hits, spread evenly** to 5.
    Five hits appear in the row, as evenly as they go.
 5. Drag **Steps before it repeats** to 8.

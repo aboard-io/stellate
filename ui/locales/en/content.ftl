@@ -17,7 +17,7 @@ bass-style-slow-heavy = Long low notes that move by step
 # What a way to play the bass is: post-punk.
 bass-style-post-punk = A tune high on the neck over eighths
 # What a way to play the bass is: pop bass.
-bass-style-pop-bass = With the kick, a fifth and an octave for colour
+bass-style-pop-bass = With the kick, a fifth and an octave for color
 # What a way to play the bass is: melodic pop.
 bass-style-melodic-pop = A second tune under the voice
 # What a way to play the bass is: ballad.

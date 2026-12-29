@@ -3,22 +3,32 @@ on:
   pull_request:
     paths:
       - 'kits/**'
+      - 'credits.json'
+      - 'CMakeLists.txt'
+      - 'cmake/**'
       - 'docs/**'
       - 'library/studio-templates/**'
       - 'src/**/*.h'
       - 'src/**/*Api.cpp'
       - 'src/stellate88/Instructions.inc'
+      - 'third_party/**'
+      - 'tools/credits.mjs'
+      - 'tools/fonts/**'
       - 'tools/handbook/**'
       - 'tools/kits.mjs'
       - 'tools/instructions.mjs'
       - 'tools/table-hulls.c'
+      - 'tests/credits.test.mjs'
       - 'tests/handbook*'
       - 'tests/handbook/**'
       - 'tests/kits*'
       - 'ui/docs/**'
+      - 'ui/fonts/**'
       - 'ui/lib/**'
+      - 'ui/licenses.txt'
       - 'ui/micro/**'
       - 'ui/spl/libraries/**'
+      - 'ui/vendor/**'
       - 'tsconfig.kits.json'
       - 'package*.json'
       - '.github/workflows/sdk.yml'
@@ -36,6 +46,8 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run kits:check
+      - run: node tools/credits.mjs --check
+      - run: node --test tests/credits.test.mjs
       - run: node --test tests/kits*.test.mjs
       - run: npm run docs:test
       - name: Check translated pages and bidirectional layout

@@ -164,15 +164,16 @@ Table: Limits of a run
 | Commands | 5,000 |
 | Times round a `repeat` | 1,048,576 |
 | Items in a list | 65,536 |
-| Characters in a string made with `+`, `f""` or `join` | 65,536 |
+| Names in a map | 65,536 |
+| UTF-16 code units in a string or map key | 65,536 |
 | Calls inside one another | 256 |
 | Libraries | 128 |
 | Depth of `copy` | 32 |
 | Depth of `fill` | 32 |
 | Depth of a value that is shown as text | 100 |
-| Lines kept from `say` | 2,000 |
+| Lines kept from `say` | After 4,000 lines, keep the last 2,000. |
 
-A step is one statement, or one time round a loop. What a function does to a long list or text is counted too, by its length: sorting 1,000 items is some 8,000 steps. A script can therefore not hold up the page for long, whatever it does.
+Each statement and each pass through a loop costs a step. Reading through a list, a map or a string costs steps in proportion to its length. Visiting a shared list twice counts twice.
 
 ```text wrong
 while true
@@ -194,7 +195,7 @@ Table: The song after a failure
 | Where the script ran | The song |
 | --- | --- |
 | A cell of a document | As it was before the cell |
-| A song's script on the **SOURCE** page | As it was. The script works on a song of its own, which is opened only when it succeeds. |
+| A song's script on the **Source** page | As it was. The script works on a song of its own, which is opened only when it succeeds. |
 | The console of the Studio | The changes made before the failure stay |
 | `tools/spl.js` | No file is written, unless the option `--keep` is given |
 

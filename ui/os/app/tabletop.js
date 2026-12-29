@@ -239,7 +239,7 @@ C.about({
   'room.make.part': { tip: 'The part: BELL, BAR, STRINGS, HAMMERS, STICKS' }, 'room.make.of': { tip: 'The material: maple' }, 'room.make.one': { tip: 'Which of them, from 0. None: all' },
   'room.set.key': { tip: 'The dial by its id: SPEED. READ says them' }, 'room.set.value': { tip: 'How far it is turned', min: 0, max: 100 },
   'room.tie.from': { tip: 'What is led: a thing by its name' }, 'room.tie.to': { tip: 'What it is led into: a thing by its name' }, 'room.tie.belt': { tip: 'True: a belt, that one turns the other by' }, 'room.tie.level': { tip: 'How much of it', min: 0, max: 100 }, 'room.tie.instead': { tip: 'What it takes the place of: the thing that is led there now, or the number of its string' },
-  'room.size.w': { tip: 'How wide it is, in centimetres', min: 200, max: 4000 }, 'room.size.d': { tip: 'How deep it is, in centimetres', min: 200, max: 4000 }, 'room.size.h': { tip: 'How high it is, in centimetres', min: 200, max: 1500 }, 'room.size.walls': { tip: 'Choose from ' + T.WALLS.join(', ') }, 'room.size.mix': { tip: 'From the near microphones to the pair', min: 0, max: 100 }, 'room.size.off': { tip: 'True: no room, as a table of its own' },
+  'room.size.w': { tip: 'How wide it is, in centimeters', min: 200, max: 4000 }, 'room.size.d': { tip: 'How deep it is, in centimeters', min: 200, max: 4000 }, 'room.size.h': { tip: 'How high it is, in centimeters', min: 200, max: 1500 }, 'room.size.walls': { tip: 'Choose from ' + T.WALLS.join(', ') }, 'room.size.mix': { tip: 'From the near microphones to the pair', min: 0, max: 100 }, 'room.size.off': { tip: 'True: no room, as a table of its own' },
   'room.untie.string': { tip: 'Its number, from 0. READ says them' }, 'room.pattern.name': { tip: 'A genre: FUNK' },
 });
 // Whole songs share the starts' addresses. Only the page has a library and a Room to enter.
@@ -546,6 +546,18 @@ C.defs('tabletop', [
       A.roomUi.look = goal;
       A.roomUi.emit?.('look', goal);
       return goal;
+    } },
+  { id: 'room.transform', args: { slot: 'int', program: 'obj?', preset: 'str?' }, writes: ['tracks.*.host.state'], icon: 'tx:program',
+    label: () => msg('tx-title'), tip: () => 'Assign a transformation program to a machine slot in the Room',
+    when: (/** @type {any} */ c, /** @type {any} */ a) => { const t = trackOf(c.s); return t >= 0 && !!T.at(read(c.s, t), a.slot); },
+    whyNot: () => 'Open the Room and choose a machine slot first',
+    run: (/** @type {any} */ c, /** @type {any} */ a) => {
+      const t = trackOf(c.s); if (t < 0) return false;
+      const cur = read(c.s, t);
+      const prog = a.program || a.preset ? A.transforms.resolve(M.song, a) : null;
+      if ((a.program || a.preset) && (!prog || !A.transforms.valid(M.song, prog))) return false;
+      const next = T.setTransform(cur, a.slot, prog);
+      return [O.set(['tracks', t, 'host', 'state'], next)];
     } },
 ]);
 A.roomUi = { menu: { open: false, section: '', shelf: '' }, plates: /** @type {number[]} */ ([]), look: { at: 'all', slot: /** @type {number | null} */ (null) }, emit: /** @type {any} */ (null) };

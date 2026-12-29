@@ -8,7 +8,8 @@ const M = /** @type {any} */ (window.S88), A = /** @type {any} */ (window.S88App
 M.stickyPlan = (/** @type {Song} */ s) => s?.tracks?.some(tr => tr?.stickies?.length) ? A.sticky.plan(s) : null;
 Doc.rules.push((was, s) => {
   if (['automation', 'tracks', 'limits', 'mix', 'buses'].every(k => was?.[k] === s[k])) return null;
-  const plan = M.stickyPlan(s);
+  let plan;
+  try { plan = M.stickyPlan(s); } catch (error) { return { no: String(error) }; }
   if (!plan) return null;
   const msg = /** @type {any} */ (window).S88L10n.t;
   if (A.sticky.full(plan, s)) return { no: msg('sticky-full') };
@@ -50,11 +51,19 @@ Doc.rules.push((was, song, ops) => {
 Doc.rules.push((was, song) => {
   if (was?.tracks === song.tracks) return null;
   const room = song.tracks.find(t => t.host?.id === 'tabletop')?.host?.state;
-  return room?.things?.some((/** @type {any} */ o) => o.seq) ? A.roomSeqRule(was,song,room) : null;
+  return room?.things?.some((/** @type {any} */ o) => o.seq || o.transform) ? A.roomSeqRule(was,song,room) : null;
 });
 // ---- racks and the machines in them (os/app/modular.js): their beats, their room, their faces, their presets
 const racked = (/** @type {any} */ s) => !!s && ((s.micro || []).some((/** @type {any} */ e) => e && e.graph) || (s.tracks || []).some((/** @type {any} */ t) => t && t.units));
 for (let i = 0; i < 4; ++i) Doc.rules.push((was, song) => (racked(song) ? A.rackRules[i](was, song) : null));
+// ---- live transformation links (os/app/transforms.js): zero cost until a song uses one
+Doc.rules.push((was, song, ops) => {
+  if (!was || !ops || (was.tracks === song.tracks && was.transforms === song.transforms)) return null;
+  if (!song.transformLinks?.length && !song.tracks.some((tr, t) =>
+    (tr !== was.tracks[t] || was.transforms !== song.transforms) &&
+    tr.patterns.some(p => p.transform?.live))) return null;
+  return A.transformSyncRule ? A.transformSyncRule(was, song, ops) : null;
+});
 // ---- the looper (os/app/looper.js): its loops are the song's, and its trim is this machine's
 M.onLoops = () => { if (M.song?.loops?.length || M.looper?.loops?.some((/** @type {any} */ l) => l.media > 0)) A.loopsHeard(); };
 if (M.ready && !M.plugin) M.ready.then(() => { try { if (typeof localStorage !== 'undefined' && localStorage.getItem('s88.looper')) A.loopTrim(); } catch (e) { /* none kept */ } }).catch(() => {});

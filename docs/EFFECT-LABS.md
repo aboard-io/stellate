@@ -15,7 +15,7 @@ Play a bass line through a small speaker. If the low notes disappear, open Fuzzl
 | A second voice that moves in and out of tune | [Modlab](../ui/docs/modlab.md) |
 | A harmony above a held note | [Pitchlab](../ui/docs/pitchlab.md) |
 | A repeated slice of the last beat | [Beatlab](../ui/docs/beatlab.md) |
-| A performance that changes with each overdub | Looplab, **Call and reply** |
+| A performance that changes with each overdub | [Looplab](../ui/docs/looplab.md), **Call and reply** |
 
 ## Hear what each layer contributes
 
@@ -39,6 +39,6 @@ source:lab-signal
 
 ## Build a control
 
-Read `EFFECT_LABS` in [EffectKit](#/effect-kit) for the ordered controls. Choose a lab by ID. The optional [layout examples](../kits/effect-kit/faces.json) cover a subset of the labs. Use the ordered controls when a lab has no example.
+Read `EFFECT_LABS` in [EffectKit](../kits/effect-kit/SKILL.md) for the ordered controls. Choose a lab by ID. The optional [layout examples](../kits/effect-kit/faces.json) cover a subset of the labs. Use the ordered controls when a lab has no example.
 
 For the editor, follow the [SPL frame](../ui/spl/libraries/labs/frame.spl) through [the layout compiler](../tools/spl_labs.mjs) to the [panel](../ui/kit/fx-labs.js). Verify the control indices with `node tests/labs-layout.test.mjs`. To check that an edit survives reopening a song, run `node tests/labs-song.test.mjs`.

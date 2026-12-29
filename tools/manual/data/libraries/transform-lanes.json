@@ -74,8 +74,7 @@
    "returns": "a list of `num_cells` values. From an empty list every value is `none`",
    "example": "use \"transform-lanes\"\nsay lane_repeat_cycle([0, 2, 4, 5], 2, 6)\nsay lane_repeat_cycle([0, 2], 9, 5)",
    "see": [
-    "apply_lanes_pattern",
-    "range"
+    "apply_lanes_pattern"
    ]
   },
   "_apply_subbar_lane": {

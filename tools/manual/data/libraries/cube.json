@@ -252,14 +252,6 @@
    "row": true,
    "about": "Returns the frame that a map of places has for one corner. A flat axis can be left out of the key"
   },
-  "cube_is": {
-   "row": true,
-   "about": "Stops the script with an error if `c` is not a cube"
-  },
-  "cube_place": {
-   "row": true,
-   "about": "Returns a place as three numbers, with a name looked up and each axis kept inside the cube"
-  },
   "cube_corners": {
    "row": true,
    "about": "Returns the frames round a point, each with its share of the sound"

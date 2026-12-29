@@ -1,0 +1,58 @@
+{
+ "about": "Patch a complete oscillator network into a rack. Try the same chord with one shared network and with one per key.",
+ "functions": {
+  "complex_voice": {
+   "about": "Adds a module and returns its rack and connections.",
+   "params": {
+    "r": "Rack to receive the instrument",
+    "kind": "Model name",
+    "title": "Panel title",
+    "set": "Control values",
+    "rides": "Controls to expose",
+    "outs": "Output jack names",
+    "hold": "Release allowance"
+   },
+   "example": "use \"complex\"\ntrack.select track=2\ncomplex_voice(rack(\"KEYS\"), \"bellwether\", \"BELL\", {}, [], [\"out\"], 12000)"
+  },
+  "bellwether": {
+   "about": "Pairs a moving oscillator with a locked one for each key.",
+   "params": {
+    "r": "Rack to receive the instrument",
+    "set": "Control values"
+   },
+   "example": "use \"complex\"\ntrack.select track=2\nbellwether(rack(\"KEYS\"), {})"
+  },
+  "roundelay": {
+   "about": "Plays one ring of three oscillators, one key at a time.",
+   "params": {
+    "r": "Rack to receive the instrument",
+    "set": "Control values"
+   },
+   "example": "use \"complex\"\ntrack.select track=2\nroundelay(rack(\"KEYS\"), {})"
+  },
+  "roundelays": {
+   "about": "Plays a separate ring of three oscillators for each key.",
+   "params": {
+    "r": "Rack to receive the instrument",
+    "set": "Control values"
+   },
+   "example": "use \"complex\"\ntrack.select track=2\nroundelays(rack(\"KEYS\"), {})"
+  },
+  "brigade": {
+   "about": "Adds two bucket delay lines per key.",
+   "params": {
+    "r": "Rack to receive the instrument",
+    "set": "Control values"
+   },
+   "example": "use \"complex\"\ntrack.select track=2\nbrigade(rack(\"KEYS\"), {})"
+  },
+  "spindrift": {
+   "about": "Feeds two comb filters for each key.",
+   "params": {
+    "r": "Rack to receive the instrument",
+    "set": "Control values"
+   },
+   "example": "use \"complex\"\ntrack.select track=2\nspindrift(rack(\"KEYS\"), {})"
+  }
+ }
+}

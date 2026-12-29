@@ -54,10 +54,28 @@ interface S88SubLifeApi {
 }
 /** ui/os/doc/sub-types.js: the types of SUB, one entry each (its header says what an entry has) */
 interface SubTypeDef { id: SubTypeId; name: string; tip: string; own?: boolean; dock?: string; over?: string; field?: 'life'; schema?(b: any): any; enter?(x: any): Op[]; leave?(x: any): Op[]; notes?(s: any, drum: boolean, u: any, plays: number, tr?: Track): any[] }
-interface S88SubTypesApi { LIST: SubTypeDef[]; ids: SubTypeId[]; get(id: string): SubTypeDef | undefined; of(u: any): any; fields(b: any): { [k: string]: any }; grown(s: any, t: number, pat: any, sec: number, n?: number): Note[][] | null }
+interface SubPass { plays: number; die: number[] }
+interface S88SubTypesApi { LIST: SubTypeDef[]; ids: SubTypeId[]; get(id: string): SubTypeDef | undefined; of(u: any): any; fields(b: any): { [k: string]: any }; bySection(s: Song): ((SubPass | null)[] | null)[] | null; grown(s: any, t: number, pat: any, sec: number): { at(pass: number): Note[]; forEach(visit: (notes: Note[], i: number) => void): void } | null }
 type SubTypeId = 'NOTES' | 'LINKS' | 'LIFE';
 interface Sub { type?: SubTypeId; life?: SubLifeData; panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
+interface TransformProgram {
+  id: string; name: string; about?: string; rows: number; cols: number; seed: number;
+  live?: boolean | number;
+  cells: { r: number; c: number; tile: string; params?: Record<string, unknown>;
+    down?: boolean; up?: boolean; mute?: boolean; bypass?: boolean }[];
+}
+interface LiveTransform {
+  program: TransformProgram; live: boolean | number; outputs?: Note[][];
+  sourceFrom?: number; sourceTo?: number; seed?: number;
+}
+interface Song {
+  transforms?: TransformProgram[];
+  transformLinks?: (LiveTransform & {
+    id: string; sourceTrack: number; sourcePattern?: number; targetTracks: number[]; baseNotes?: Note[];
+  })[];
+}
 interface Pattern {
+  transform?: (LiveTransform & { sourceNotes: Note[] }) | null;
   /** Marks held with this pattern while another loop plays. */
   chalk?: Track['chalk'];
   /** written for a clip; what its clips name it by; it only keeps a place (os/doc/cells.js) */ made?: number; id?: number; spare?: number; /** the notes as a hand drew them (os/doc/chord-move.js) */ drawn?: { sign: string; chords: Prog; len?: number; notes?: Note[] }[] | null; /** words with no note to sing them (os/app/words.js) */ wordsLeft?: string; padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[]; spans?: Span[]; srcs?: ClipMusic[] }
@@ -77,7 +95,7 @@ interface LossRoute {
 interface Track {
   /** the lock, and what is drawn on the track's sheet (os/doc/lock.js, chalk.js) */
   lock?: any; chalk?: any;
-  stickies?: { id: string; bar: number; beats: number; amount: number }[];
+  stickies?: { program?: TransformProgram | null; id: string; bar: number; beats: number; amount: number }[];
   freeze?: { media:number, stale?:number };
   /** a studio that is its instrument, or a rack's controllers (os/core/hosts.js) */
   host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;
@@ -113,7 +131,7 @@ interface Section { /** cut from the one before it, which had so many bars; put 
 interface Chord { deg?: string; root?: string; q: string; inv?: number; bass?: string; beats: number; tr?: number; voicing?: number[]; addBass?: number; pedal?: ChordPedal }
 /** a held bass: a note's name (as bass), and how many chords it holds under, this one first (1: this chord alone) */
 interface ChordPedal { note: string; span: number }
-interface Prog { id: string; name?: string; chords: Chord[]; home?: Chord | null }
+interface Prog { /** rotation in beats made for a clip */ clipAt?: number; id: string; name?: string; chords: Chord[]; home?: Chord | null }
 /** a bus (song.buses; docs/machine/mix.md): what tracks play into (out) and send to */
 interface Bus { name?: string; color?: string; level?: number; pan?: number; sends?: number[]; sendPre?: number[]; [k: string]: any }
 /** a send effect as the genres are written with it (version 4: ui/os/doc/sends-to-buses.js makes a bus of each) */
@@ -459,7 +477,35 @@ declare var S88Piece: S88PieceApi;
 /** the command-graph package as a plain script (tools/atlas-vendor.mjs) */
 declare var S88CommandGraph: any;
 /** ui/os/doc/cells.js: the clips of a track where they are on the bars */
-declare var S88Cells: any;
+declare var S88CellMusic: {
+  reader(s: Song, t: number, src: ClipMusic, when: SubPass): (from: number, to: number) => { q: Note; quiet: boolean; id: number; x: number }[];
+  [key: string]: any;
+};
+// cell-layout.js reads a clip as one piece per part. cells.js adds the edits.
+interface CellPiece {
+  // p indexes the pattern, k the section. A span of -1 covers the whole pattern.
+  from: number; to: number; pat: Pattern; p: number; k: number; i: number;
+  // go is the first step played, phase its position in the pattern.
+  // at and loop describe the same window in the original music.
+  span: number; name: string; phase: number; go: number; at: number;
+  loop: number; plays: number; free: boolean;
+  on?: number; more?: number; src?: number; stop?: number; nat?: number;
+  rest?: number; of?: number; die?: number[]; mute?: number[];
+}
+interface CellView { from: number; to: number; list: CellPiece[] }
+declare var S88Cells: {
+  bars(x: Section): number;
+  patOf(s: Song, k: number, t: number): number;
+  freely(s: Song, t: number): boolean;
+  startsOf(s: Song): number[];
+  of(s: Song, t: number): CellPiece[];
+  clips(s: Song, t: number): CellView[];
+  at(s: Song, t: number, where: number): CellView | null;
+  inPart(s: Song, t: number, k: number, start?: number): CellPiece[];
+  spans(pat: Pattern): Span[] | null;
+  steps(tr: Track): number;
+  [key: string]: any;
+};
 /** ui/os/doc/clips.js: the arithmetic of audio clips, from clips to clips */
 declare var S88Recordings: { list: any[], of(id: number): any, named(name: string): any };
 declare var S88Clips: Record<string, (...a: any[]) => any>;
@@ -468,6 +514,7 @@ declare var S88Sung: Record<string, any>;
 declare var S88Heard: Record<string, any>;
 declare var S88Lock: Record<string, any>;
 declare var S88ChordMove: { after(was: Song, is: Song): Op[]; drawnAnew(was: Song, is: Song, ops: Op[]): Op[]; doubled(s: Song): number[]; goes(tr: Track): boolean };
+declare var S88SectionCut: Record<string, any>;
 declare var S88Chalk: Record<string, any>;
 declare var S88Doc: S88DocApi;
 declare var S88Automata: S88AutomataApi;

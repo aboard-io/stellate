@@ -12,7 +12,7 @@ A word that has a second meaning in the program is given both. [Index A to Z](re
 | ABC | A way to write notation in plain letters. [Notation in scripts](spl-notation.md#abc) |
 | Accent | A note that is played louder than its neighbors, or the switch that makes it so. |
 | Additive synthesis | Making a sound by adding sine waves. [The sound of a track](sound.md#a-tone-from-partials) |
-| Ageing | Processing that makes a sound seem recorded long ago or copied many times. [Aging and loss](aging.md) |
+| Aging | Processing that makes a sound seem recorded long ago or copied many times. [Aging and loss](aging.md) |
 | Algorithm | The arrangement of the operators of a sound: which ones are heard, and which ones change another. [Algorithms](ref/ref-algorithms.md) |
 | Aliasing | False tones that appear when a digital sound has parts above half of its sample rate. |
 | Amplitude | The strength of a wave, which you hear as loudness. |

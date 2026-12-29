@@ -1,6 +1,6 @@
 {
  "about": "The broadcast library builds television titles on a motion scene: lettering, ribbons and slanted bands. Its moves are timed for a scene of four bars.",
- "intro": "Run `motion.new bars=4` before the first shape. A position is the centre of a shape on a stage of 320 by 200 pixels, and a colour is an entry of the palette, from 0 to 255. Time is counted in sixteenths of a bar, so the scene ends at 64.",
+ "intro": "Run `motion.new bars=4` before the first shape. A position is the center of a shape on a stage of 320 by 200 pixels, and a color is an entry of the palette, from 0 to 255. Time is counted in sixteenths of a bar, so the scene ends at 64.",
  "guide": [
   "video",
   "pictures"
@@ -18,10 +18,10 @@
    "params": {
     "words": "(string) The text, up to 24 letters",
     "face": "(string) The typeface, by its name, such as \"NEWS\", \"TECHNO\", \"ROUND\" or \"SPORT\"",
-    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
-    "y": "(whole number) The vertical position of the centre, in pixels from the top edge",
+    "x": "(whole number) The horizontal position of the center, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the center, in pixels from the top edge",
     "size": "(whole number) The height of the letters in pixels, 1 to 400",
-    "ink": "(whole number) The colour, an entry of the palette from 0 to 255"
+    "ink": "(whole number) The color, an entry of the palette from 0 to 255"
    }
   },
   "headline": {
@@ -33,10 +33,10 @@
    ],
    "params": {
     "words": "(string) The text, up to 24 letters",
-    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
-    "y": "(whole number) The vertical position of the centre, in pixels from the top edge",
+    "x": "(whole number) The horizontal position of the center, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the center, in pixels from the top edge",
     "size": "(whole number) The height of the letters in pixels, 1 to 400",
-    "ink": "(whole number) The colour, an entry of the palette from 0 to 255"
+    "ink": "(whole number) The color, an entry of the palette from 0 to 255"
    }
   },
   "settle": {
@@ -58,12 +58,12 @@
    "about": "Adds three slanted strokes side by side that slide in from the left and slide out again at the end of four bars. Each stroke moves one sixteenth after the one before it.",
    "params": {
     "size": "(number) The size in percent. 100 makes strokes 64 pixels high",
-    "first": "(whole number) The colour of the first stroke. The next two take the two palette entries after it",
-    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
-    "y": "(whole number) The vertical position of the centre, in pixels from the top edge",
+    "first": "(whole number) The color of the first stroke. The next two take the two palette entries after it",
+    "x": "(whole number) The horizontal position of the center, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the center, in pixels from the top edge",
     "speed": "(number) How long the bands take to slide in and out, in sixteenths of a bar"
    },
-   "example": "use \"broadcast\"\nmotion.new bars=4\nbands(160, 100, 80, 5, 5)\nfor shape in song.video.motion[0].shapes\n  say f\"{shape.kind} colour {shape.col}, {len(shape.keys)} keys\"\nend",
+   "example": "use \"broadcast\"\nmotion.new bars=4\nbands(160, 100, 80, 5, 5)\nfor shape in song.video.motion[0].shapes\n  say f\"{shape.kind} color {shape.col}, {len(shape.keys)} keys\"\nend",
    "see": [
     "broadcast:ribbons",
     "broadcast:strap"
@@ -73,8 +73,8 @@
    "about": "Adds the three strokes of `bands` in palette entries 5, 6 and 7.",
    "params": {
     "size": "(number) The size in percent. 100 makes strokes 64 pixels high",
-    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
-    "y": "(whole number) The vertical position of the centre, in pixels from the top edge",
+    "x": "(whole number) The horizontal position of the center, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the center, in pixels from the top edge",
     "speed": "(number) How long the bands take to slide in and out, in sixteenths of a bar"
    },
    "example": "use \"broadcast\"\nmotion.new bars=4\nribbons(60, 109, 53, 5)\nsay len(song.video.motion[0].shapes)",
@@ -88,9 +88,9 @@
    "params": {
     "width": "(whole number) The width in pixels",
     "height": "(whole number) The height in pixels",
-    "colour": "(whole number) The colour, an entry of the palette from 0 to 255",
-    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
-    "y": "(whole number) The vertical position of the centre, in pixels from the top edge"
+    "colour": "(whole number) The color, an entry of the palette from 0 to 255",
+    "x": "(whole number) The horizontal position of the center, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the center, in pixels from the top edge"
    },
    "example": "use \"broadcast\"\nmotion.new bars=4\nstrap(160, 150, 240, 32, 3)\nsay song.video.motion[0].shapes[0].pts",
    "see": [
@@ -104,10 +104,10 @@
     "width": "(whole number) The width to stay inside, 1 to 320 pixels",
     "words": "(string) The text, up to 24 letters",
     "face": "(string) The typeface, by its name, such as \"NEWS\", \"TECHNO\", \"ROUND\" or \"SPORT\"",
-    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
-    "y": "(whole number) The vertical position of the centre, in pixels from the top edge",
+    "x": "(whole number) The horizontal position of the center, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the center, in pixels from the top edge",
     "size": "(whole number) The height of the letters in pixels, 1 to 400",
-    "ink": "(whole number) The colour, an entry of the palette from 0 to 255"
+    "ink": "(whole number) The color, an entry of the palette from 0 to 255"
    },
    "errors": "`motion.add REFUSED` when the width is outside 1 to 320 or the typeface has another name",
    "example": "use \"broadcast\"\nmotion.new bars=4\nfittedline(\"EVENING REPORT\", \"NEWS\", 160, 150, 15, 180, 8)\nlet shape = song.video.motion[0].shapes[0]\nsay f\"{shape.text} in {shape.fit} pixels\"",
@@ -121,10 +121,10 @@
    "params": {
     "width": "(whole number) The width to stay inside, 1 to 320 pixels",
     "words": "(string) The text, up to 24 letters",
-    "x": "(whole number) The horizontal position of the centre, in pixels from the left edge",
-    "y": "(whole number) The vertical position of the centre, in pixels from the top edge",
+    "x": "(whole number) The horizontal position of the center, in pixels from the left edge",
+    "y": "(whole number) The vertical position of the center, in pixels from the top edge",
     "size": "(whole number) The height of the letters in pixels, 1 to 400",
-    "ink": "(whole number) The colour, an entry of the palette from 0 to 255"
+    "ink": "(whole number) The color, an entry of the palette from 0 to 255"
    },
    "example": "use \"broadcast\"\nmotion.new bars=4\nfittedheadline(\"NEWS AT TEN\", 184, 110, 30, 188, 8)\nlet shape = song.video.motion[0].shapes[0]\nsay f\"{shape.text} in {shape.fit} pixels\"",
    "see": [

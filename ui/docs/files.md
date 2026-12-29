@@ -12,7 +12,7 @@ To make a sound file, a MIDI file or a video of a song, see [Exporting](exportin
 
 ## Where the song is kept
 
-The browser keeps the open song as you work, and it is there when you open STELLATE again. It is a working copy and not a safe one:
+The browser keeps the open song as you work, and it is there when you reopen STELLATE. It is a working copy and not a safe one:
 
 - Opening another song replaces it.
 - Clearing the browser's data for the site removes it, and removes your saved songs too.
@@ -25,7 +25,7 @@ Table: The ways to keep a song
 | **Save** | The song in this browser, under Songs, Yours in the Library. | As you work. |
 | **Save as…** | Another one there, under another name. | For versions of a song. |
 | **Save as disk** | A PNG picture of a floppy disk, with the whole song and its recordings in its dots. | For every song that you want to keep, and to move a song. |
-| **Copy a link** | An address that holds the song. | To send a small song in a message. |
+| Copy a link | An address that holds the song. | To send a small song in a message. |
 
 > **Warning:** A link does not have the recordings of the song. A disk has them.
 
@@ -41,7 +41,7 @@ A change goes to the session about half a second after your hand rests.
 
 ## The menu of the song
 
-Click the name of the song at the left of the bar to open its menu.
+Click the song name at the left of the bar. On a phone, tap the menu button there.
 
 Table: The menu of the song
 
@@ -59,11 +59,12 @@ Table: The menu of the song
 | **Previous versions…** | Opens the song as it was before. |
 | **Export…** | Opens [the Export room](exporting.md). |
 | **Copy link** | Copies the address that holds the song. |
-| **Chords**, **Perform**, **Video** | Open that tab under the song. |
+| **Chords**, **Video** | Open the chord or video editor. |
 | **Start page** | Shows the choices that the page began with. |
 | **Language…** | Chooses the language of the page. |
 | **Note names…** | Chooses how notes are called. |
 | **Shortcuts…** | Chooses the keys for the most used commands. |
+| **MIDI setup…** | Choose inputs, outputs, controllers and a clock. |
 
 ![The menu of the song: 1 the name that opens it, 2 opens a file, 3 saves the song, 4 opens the Export room, 5 saves a disk, 6 copies a link](img/files-picture.png)
 
@@ -71,7 +72,7 @@ Table: The menu of the song
 
 To save the open song:
 
-1. Click the name of the song in the bar.
+1. Open the song menu at the left of the bar.
 2. Choose **Save**, or press Command-S. On Windows and Linux the key is Control.
    A message says that the song is saved, under Songs, Yours.
 
@@ -99,7 +100,7 @@ To save a song as a disk, choose **Save as disk** in the menu of the song. The b
 
 To open a disk:
 
-1. Choose **Open a file…** in the menu of the song.
+1. Choose **Open file…** in the menu of the song.
    The browser asks for a file.
 2. Choose the picture.
    The song replaces the open one.
@@ -108,7 +109,7 @@ The dots have spare information, so a picture that a message service has changed
 
 ## Dropping a file on the window
 
-You can drag a file from the desktop onto the window, in place of **Open a file…**.
+You can also drag a file from the desktop onto the window instead of choosing **Open file…**.
 
 Table: The files that STELLATE opens
 
@@ -127,7 +128,7 @@ To put a sound file in the song:
    A mark follows the pointer and says where the sound goes, such as "Bar 46, a new row".
 2. Move to the bar where the sound is to start.
 3. Let go.
-   A track of recordings appears with the sound, and the tab **Devices** shows it.
+   A track of recordings appears with the sound, and the instrument tab shows it.
 
 Table: Where a sound file can go
 
@@ -135,7 +136,7 @@ Table: Where a sound file can go
 | --- | --- |
 | The bars of the song | A recording on a new track, at that bar. |
 | A track of recordings | A recording on that track. |
-| A pad of a drum track, on the tab **Devices** | The sample of that pad. |
+| A pad of a drum track, on the instrument tab | The sample of that pad. |
 | The sound of a track | A sound that the notes of the track play. |
 
 Several files that you drop together follow one another. One Undo takes them all out. [Recording](recording.md) describes what you can do with a recording.
@@ -146,7 +147,7 @@ Most programs for music can save MIDI, and most programs for notation can save M
 
 To open such a file:
 
-1. Choose **Open a file…** in the menu of the song, or drop the file on the window.
+1. Choose **Open file…** in the menu of the song, or drop the file on the window.
    The notes become a new song, and a card opens.
 2. Read the card.
    It lists each part with the sound that plays it. Under **Not quite the same** it says what could not be taken over.
@@ -161,7 +162,7 @@ Undo brings back the song that was open. A song has 32 tracks at most, so a song
 
 To send a song as a link:
 
-1. Choose **Copy a link** in the menu of the song.
+1. Choose **Copy link** in the menu of the song.
    A message says that the link is copied.
 2. Paste the link in a message.
 
@@ -190,13 +191,13 @@ for k in keys(song)
 end
 ```
 
-This cell reads single values. The last line says about how many characters the file has.
+This cell reads single values. The last line counts the tracks. A whole song can be too long for one string.
 
 ```spl
 say song.tracks[2].name
 say song.tracks[2].patterns[0].notes[0]
 say song.sections
-say len(str(song))
+say len(song.tracks)
 ```
 
 A track, a pattern and a sound are maps too, so a script can copy them. This cell gives the sound of track 2 to track 5 and writes a line for it. Listen for the same piano an octave higher.

@@ -258,6 +258,14 @@
     "band.slider",
     "band.sliderReset"
    ]
+  },
+  "band.sliderTune": {
+   "about": "The tune stays note for note while everything round it moves",
+   "example": "band.sliderTune"
+  },
+  "band.sliderPick": {
+   "about": "Every layer as in the original. Let go of the ones that may cross",
+   "example": "band.sliderPick"
   }
  }
 }

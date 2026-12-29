@@ -19,6 +19,7 @@ export const COMMAND_PAGES = [
   ['view', 'View and page commands', ['view', 'go', 'app', 'dialog', 'list', 'machine', 'library', 'icon', 'text', 'patch', 'feedback', 'faults']],
   ['transport', 'Transport and performance commands', ['transport', 'play', 'keys', 'jam', 'follow', 'groove']],
   ['pattern', 'Pattern and note commands', ['pattern', 'note', 'notes', 'roll', 'step', 'phrase', 'rhythm', 'cell']],
+  ['transform', 'Transformation commands', ['transform']],
   ['select', 'Selection commands', ['sel', 'sub']],
   ['mangle', 'Mangle commands', ['mangle', 'sdk']],
   ['track', 'Track, bus and zone commands', ['track', 'bus', 'zone', 'midi', 'tuning', 'plugin']],
@@ -40,7 +41,8 @@ export const COMMAND_PAGES = [
   ['automation', 'Automation commands', ['auto', 'lane']],
   ['mix', 'Mixer commands', ['mix']],
   ['room', 'Room commands', ['room']],
-  ['fourth', 'Fourth Hand commands', ['fourth']],
+  ['builder', 'Machine Builder commands', ['builder']],
+  ['notation', 'Notation commands', ['notation']],
   ['insert', 'Insert commands', ['insert', 'weather', 'notice']],
   ['loop', 'Looper, tape and deck commands', ['loop', 'tape', 'loss', 'dj']],
   ['room-tape', 'Commands for the tape in the Room', ['room.tape', 'room.air']],
@@ -56,7 +58,7 @@ export const COMMAND_PAGES = [
   ['tune', 'Pitch lesson commands', ['tune']],
   ['line', 'Melody lesson commands', ['line']],
   ['changes', 'Chord lesson commands', ['changes']],
-  ['colour', 'Form and colour lesson commands', ['colour']],
+  ['colour', 'Form and color lesson commands', ['colour']],
   ['chance', 'Commands for rules and chance', ['chance']],
   ['hear', 'Sound lesson commands', ['hear']],
   ['lesson-words', 'Word and sign commands', ['verse', 'signs']],
@@ -77,14 +79,14 @@ async function collect() {
   // ---- commands
   F.commands = C.all().filter(c => !leaving(c.id)).map(c => { const spl = A.splHost.has(c.id), ctx = C.ctx(); let label = '', tip = ''; try { label = C.labelOf(c.id, {}); tip = C.tipOf(c.id, {}); } catch (e) { /* it needs its arguments */ }
     const range = (() => { try { return c.value ? C.range(c.id, {}) : null; } catch (e) { return null; } })(); void ctx;
-    return { id: c.id, page: pageOfCommand(c.id), spl, label: /undefined|NaN/.test(label) ? '' : label, tip: /undefined|NaN/.test(tip) ? '' : tip, args: spl ? A.splArgs(c.id) : Object.entries(c.args || {}), names: Object.fromEntries(Object.keys(c.args || {}).map(k => [w.S88C.wordOf(c.id, k), k])),
+    return { id: c.id, page: pageOfCommand(c.id), spl, label: /undefined|NaN/.test(label) ? '' : label, tip: /undefined|NaN/.test(tip) ? '' : tip, args: spl ? [...new Map(A.splArgs(c.id))] : Object.entries(c.args || {}), names: Object.fromEntries(Object.keys(c.args || {}).map(k => [w.S88C.wordOf(c.id, k), k])),
       tips: Object.fromEntries(Object.keys(c.args || {}).map(k => [w.S88C.wordOf(c.id, k), w.S88C.aboutArg(c.id, k)?.tip])), scope: c.scope || '', keys: c.keys || null, range, value: c.value || null, confirm: !!c.confirm, needs: !!c.needs }; });
   // ---- the language
   F.keywords = Spl.KEYWORDS; F.functions = Spl.FUNCS;
   // ---- the libraries: each function with its inputs and the comment above it
   F.libraries = {};
   for (const n of splNames('libraries').sort()) { const src = splRead('libraries', n), p = Spl.parse(src), lines = src.split('\n'), head = []; for (const l of lines) { if (l[0] !== '#') break; head.push(l.replace(/^# ?/, '')); }
-    const funcs = {}; for (const [f, d] of Object.entries(p.defs || {})) { const at = lines.findIndex(l => new RegExp('^def\\s+' + f + '\\s*\\(').test(l)), about = []; for (let i = at - 1; i >= 0 && /^#/.test(lines[i]); --i) about.unshift(lines[i].replace(/^# ?/, '')); const tag = /^@module ([A-Z][A-Z0-9 ]*?)((?: -?[0-9.]+)*)\s*$/.exec(about[0] || ''); if (tag) about.shift(); let end = at; while (end < lines.length && !/^end\b/.test(lines[end])) ++end; const source = lines.slice(at, end + 1).join('\n'); funcs[f] = { params: d.ps, comment: about.join(' '), source, module: tag && { title: tag[1], args: tag[2].trim() ? tag[2].trim().split(' ') : [], group: (/\bunit\(r, name, "([^"]+)"/.exec(source) || /\brole\(r, "([^"]+)"/.exec(source) || [])[1] || '' } /* (one that ADD MODULE offers) */ }; }
+    const funcs = {}; for (const [f, d] of Object.entries(p.defs || {})) { if (p.hasExport && !d.exported) continue; const at = lines.findIndex(l => new RegExp('^(?:export\\s+)?def\\s+' + f + '\\s*\\(').test(l)), about = []; for (let i = at - 1; i >= 0 && /^#/.test(lines[i]); --i) about.unshift(lines[i].replace(/^# ?/, '')); const tag = /^@module ([A-Z][A-Z0-9 ]*?)((?: -?[0-9.]+)*)\s*$/.exec(about[0] || ''); if (tag) about.shift(); let end = at; while (end < lines.length && !/^end\b/.test(lines[end])) ++end; const source = lines.slice(at, end + 1).join('\n'); funcs[f] = { params: d.ps, comment: about.join(' '), source, module: tag && { title: tag[1], args: tag[2].trim() ? tag[2].trim().split(' ') : [], group: (/\bunit\(r, name, "([^"]+)"/.exec(source) || /\brole\(r, "([^"]+)"/.exec(source) || [])[1] || '' } /* (one that ADD MODULE offers) */ }; }
     F.libraries[n] = { uses: p.uses || [], comment: head.join('\n'), funcs, modular: /\/modular\//.test(splFile('libraries', n)), screen: n.startsWith('ui-') || n === 'faces' /* (a panel of the old screens) */ }; }
   F.fields = Object.fromEntries(Object.entries(A.splLibraries || {}).map(([n, l]) => [n, l.fields || {}]));
 
@@ -95,7 +97,7 @@ async function collect() {
   table('waves', 'Oscillator waves', 'sound', M.WAVES.map((n, i) => ({ name: n, tip: D.WAVE_TIP[i] || '' })), { flat: true });
   table('algorithms', 'Operator algorithms', 'sound', M.ALGOS.map((a, i) => ({ name: a.name, tip: D.ALGO_TIP[i] || '', algo: a })), { flat: true });
   table('filters', 'Filters', 'sound', M.FILTER_LIB.map(([name, group, slots, shape, tip]) => ({ name, group: cap(group), tip, cost: slots, shape })), { flat: true, grouped: true });
-  table('voices', 'Singing voices', 'sound', D.VOICE_TYPES.map(n => ({ name: n, tip: '' })), { flat: true });
+  table('voices', 'Singing voices', 'sound', D.VOICE_TYPES.map((n, i) => ({ name: i === 38 ? S88L10n.t('vocal-character-38') : n, tip: '' })), { flat: true });
   table('drums', 'Drum models', 'sound', M.DRUM_MODELS.map(n => ({ name: n, tip: '' })), { flat: true });
   table('lfo', 'LFO shapes and rates', 'modulation', M.LFO_SHAPES.map((n, i) => ({ name: n, tip: M.LFO_SHAPE_TIPS[i] || '' })), { flat: true, extra: [['Divisions of an LFO', M.LFO_DIVS]] });
   table('sources', 'Modulation sources', 'modulation', M.MOD_SRCS.filter(n => n !== 'OFF').map(n => ({ name: n, tip: '' })), { flat: true });

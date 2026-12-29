@@ -26,15 +26,14 @@ void InsertProc::prepare(double rate, bool withRing, bool lazyRing, bool lazyPac
     delete noticeStore.exchange(nullptr);
     if (noticeMade) { notices.reset(new AdvanceNotice(sr)); noticeMade = notices.get(); }
     // (the pack's programs: at once, or, lazy, at the new rate if a song has asked for them already)
-    if (PackSet* q = packStore.exchange(nullptr)) pks.reset(q);
-    if (!pks && !lazyPack) pks.reset(new PackSet());
-    packMade = pks.get();
+    pks = packStore.load();
+    if (!pks && !lazyPack) packStore.store(pks = new PackSet());
     if (pks) pks->prepare(sr, ring);
     if (!lazyPack) for (int k = 0; k < PackSet::PROGRAMS; ++k) if (!pks->has(k)) pks->make(k, sr, ring);
     if (fourth::Unit* u = fourthU.load(std::memory_order_acquire)) u->prepare(sr);
     if (mcm) mcm->prepare(sr);
     if (mc::Machine* m = mcNew.load()) m->prepare(sr);
-    for (int i = 0; i < fxl::COUNT; ++i) { if (libs[i]) libs[i]->prepare(sr); if (fxl::Fx* f = libNew[i].load()) f->prepare(sr); }
+    for (auto& store : libStore) if (auto* f = store.load()) f->prepare(sr);
     clean = false;
     reset();
 }
@@ -101,11 +100,11 @@ void InsertProc::provisionPack(int t) {
     if (fxl::isLib(t)) { provisionLib(t); return; }
     if (!packLazy || !packed(t)) return;
     const int k = PackSet::programOf(t);
-    if (packMade != nullptr) { if (!packMade->has(k)) packMade->make(k, sr, ring); return; } // (a pad that is another effect in another kit)
+    if (auto* packMade = packStore.load(std::memory_order_acquire)) { if (!packMade->has(k)) packMade->make(k, sr, ring); return; } // (a pad that is another effect in another kit)
+    if (packAsked.exchange(true, std::memory_order_acq_rel)) return;
     auto* q = new PackSet();
     q->make(k, sr, ring);
-    packMade = q;
-    delete packStore.exchange(q, std::memory_order_acq_rel);
+    packStore.store(q, std::memory_order_release);
 }
 
 void InsertProc::provisionLib(int t) {
@@ -117,7 +116,7 @@ void InsertProc::provisionLib(int t) {
     if (t == INS_MODLAB) modMade.store(f.get());
     if (t == INS_VERBLAB) verbMade.store(f.get());
     if (t == INS_DELAYLAB) delayMade.store(f.get());
-    delete libNew[fxl::place(t)].exchange(f.release(), std::memory_order_acq_rel);
+    libStore[fxl::place(t)].store(f.release(), std::memory_order_release);
 }
 
 void InsertProc::provisionSteps(const InsertSlot& s) {
@@ -187,6 +186,8 @@ void InsertProc::provisionMicro(InsertSlot& s, const Song& song) {
 
 void InsertProc::forget() {
     if(auto f=fuzzMade.load()) f->reclaim();
+    if(auto f=verbMade.load()) f->reclaim();
+    if (noticeMade) noticeMade->reclaim();
     delete mcOld.exchange(nullptr, std::memory_order_acq_rel);
     if (NetInsert* q = net.load(std::memory_order_acquire)) q->forget();
 }
@@ -388,7 +389,7 @@ void InsertProc::process(const InsertSlot& s, float* L, float* R, int n, const C
         ring[0].swap(r->ch[0]); ring[1].swap(r->ch[1]);
         ringSpent = r; // (its vectors now the empty ones: freed with the insert. Only ever one: provisionRing asks once)
     }
-    if (PackSet* q = packStore.exchange(nullptr, std::memory_order_acq_rel)) pks.reset(q); // (made for it; asked once, so none freed here)
+    if (!pks) pks = packStore.load(std::memory_order_acquire);
     if (s.type != type) { // a new effect fades in from dry
         if (s.type != INS_OFF) {
             // A budget reprieve rejoins an audible dry path. Only a cold
@@ -476,7 +477,7 @@ void InsertProc::pack(const InsertSlot& s, float* L, float* R, int n, const Cloc
 }
 void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Clock& clk, const FxCtx& c, float target, float wk, TapGrSink* tapSink) {
     const float* p = s.p;
-    PackSet* const activePack = this->pks && this->pks->has(PackSet::programOf(type)) ? this->pks.get() : nullptr; // (null: not made yet, and it is dry)
+    PackSet* const activePack = this->pks && this->pks->has(PackSet::programOf(type)) ? pks : nullptr; // (null: not made yet, and it is dry)
     switch (type) {
     case INS_USER: user(s, L, R, n, clk, target, wk, c, tapSink); return;
 #define LAB(id,name,n,price,matrix,block) case INS_##id:
@@ -494,7 +495,7 @@ void InsertProc::packed(const InsertSlot& s, float* L, float* R, int n, const Cl
 // delayed the track in place by its look-ahead, so the two line up); MIX 100 all wet once faded in
 void InsertProc::lib(const InsertSlot& s, float* L, float* R, int n, const FxCtx& c, float target, float wk, TapGrSink* tapSink) {
     const int i = fxl::place(type);
-    if (fxl::Fx* f = libNew[i].exchange(nullptr, std::memory_order_acq_rel)) libs[i].reset(f); // (asked once: none freed here)
+    if (!libs[i]) libs[i] = libStore[i].load(std::memory_order_acquire);
     if (!libs[i]) return; // (not made yet: dry)
     for (int i0 = 0; i0 < n; i0 += 256) {
         const int m = std::min(256, n - i0);
@@ -617,8 +618,10 @@ void InsertProc::user(const InsertSlot& s, float* L, float* R, int n, const Cloc
         }
         return;
     }
-    if (mc::Machine* m = mcNew.load(std::memory_order_acquire)) { // (a new program: taken up when the old one can be handed back)
-        if (mcOld.load(std::memory_order_acquire) == nullptr && mcNew.compare_exchange_strong(m, nullptr, std::memory_order_acq_rel)) {
+    // Take ownership before inspecting a program. Leave the next one pending
+    // while the provisioning thread still has a retired machine to collect.
+    if (!mcOld.load(std::memory_order_acquire)) {
+        if (auto* m = mcNew.exchange(nullptr, std::memory_order_acq_rel)) {
             m->reset();
             mcOld.store(mcm.release(), std::memory_order_release);
             mcm.reset(m);

@@ -24,6 +24,7 @@
    ]
   },
   "song.player": {
+   "why": "Open a score first. The player control needs a song loaded from the score library.",
    "about": "Sets how much the players shape a song that came from a score. They bring the tune forward, let phrases rise and fall, and keep long notes alive. At 0 they play exactly what is written.",
    "args": {
     "value": "How much, in percent."
@@ -98,8 +99,8 @@
     "stems": "Make a file of each track.",
     "stemsThroughMaster": "With `stems`, send each track through the effects of the master by itself. The files then sound finished, but together they are not exactly the mix.",
     "bext": "Write Broadcast WAV files, with the name and the date in them.",
-    "als": "Make an Ableton Live 12 set. Tracks of recordings are left out.",
-    "abl": "Make a set for Ableton Move.",
+    "als": "Make a .als set. Tracks of recordings are left out.",
+    "abl": "Make a .abl set.",
     "dawproject": "Make a DAWproject, an open format that other programs read. The page opens one as well.",
     "midi": "`\"played\"` writes the MIDI as it is heard. `\"written\"` writes it as the patterns hold it.",
     "musicxml": "Write the notes as MusicXML, which notation programs open. `\"played\"` or `\"written\"`, as for `midi`.",
@@ -112,7 +113,8 @@
     "range": "How much of the song: `\"song\"`, the bars of the loop (`\"loop\"`) or the bars from `from` to `to` (`\"bars\"`).",
     "from": "The first bar, counted from 1. Used with `range=\"bars\"`.",
     "to": "The last bar, counted from 1. Used with `range=\"bars\"`.",
-    "tail": "How many seconds the sound may ring on after the end. The default is 10."
+    "tail": "How many seconds the sound may ring on after the end. The default is 10.",
+    "mxl": "Compress the MusicXML file."
    },
    "ranges": {
     "format": "16, 24, 32f",
@@ -725,6 +727,10 @@
     "song.tuning",
     "tunings"
    ]
+  },
+  "tempo.here": {
+   "about": "The tempo at a bar, or where the song is. A tempo line keeps its shape: all of it is faster or slower by as much",
+   "example": "tempo.here value=96"
   }
  }
 }

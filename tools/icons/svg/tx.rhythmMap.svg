@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>tx:rhythmMap</title>
+<circle cx="5" cy="6" r="1.6" fill="currentColor" stroke="none" opacity="0.35"/><circle cx="12" cy="4" r="1.6" fill="currentColor" stroke="none" opacity="0.35"/><circle cx="19" cy="8" r="1.6" fill="currentColor" stroke="none" opacity="0.35"/>
+  <path d="M5 8v5M12 6v7M19 10v3" stroke-width="1" opacity="0.45"/>
+  <line x1="4" y1="16" x2="6" y2="16" stroke-width="2.5" stroke="none" style="stroke:var(--accent,#00758f)"/><line x1="8" y1="14" x2="12" y2="14" stroke-width="2.5" stroke="none" style="stroke:var(--accent,#00758f)"/><line x1="15" y1="18" x2="20" y2="18" stroke-width="2.5" stroke="none" style="stroke:var(--accent,#00758f)"/>
+</svg>

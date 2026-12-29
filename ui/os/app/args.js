@@ -51,6 +51,22 @@ C.about({
   'sung.notes.to': index('tracks', c => c.s.tracks, 'The track to write on; none given: a new one'), 'sung.from': index('tracks', c => c.s.tracks, 'The track to follow, from 0'), 'sung.octave': say('Keep each note in the octave it was sung in'), 'sung.harmony.by': num('How many steps of the scale up; less than 0 is down', -21, 21),
   // common words
   open: say('What a page does to open its list'), seed: num('Decides the outcome: the same number gives the same result'), name: say('Its name'), id: say('Its id'), key: say('Which setting, by name'), value: say('The value to set'), dst: say('What it moves: a destination by its id'), on: say('On or off'), note: num('A MIDI note: c4, or 60', 0, 127), vals: say('A value for each step, 0 to 127; -1 for none'),
+  // transformation toolkit (ui/os/app/transforms.js)
+  'transform.r': num('Grid row, from 0', 0, 7), 'transform.c': num('Grid column, from 0', 0, 15),
+  'transform.toR': num('Destination grid row, from 0', 0, 7), 'transform.toC': num('Destination grid column, from 0', 0, 15),
+  'transform.tile': word('Tile id', () => (W.S88TransformTiles?.LIST || []).map((/** @type {any} */ x) => x.id)),
+  'transform.preset': word('Built-in preset id', () => (W.S88Transforms?.PRESETS || []).map((/** @type {any} */ x) => x.id)),
+  'transform.params': say('Tile parameter overrides'), 'transform.program': say('Inline transform grid program object'),
+  'transform.spl': say('SPL source text of a transform program'),
+  'transform.live': say('Keep linked live to the source notes (true) or write out (false)'),
+  'transform.separateVoices': say('Write multiple voices onto separate staves/tracks'),
+  'transform.down': say('Branch the same notes down to the row below'),
+  'transform.up': say('Join this row back up into the row above'),
+  'transform.bypass': say('Pass notes through unchanged'),
+  'transform.mute': say('Silence this tile output'),
+  'transform.fromBar': num('First bar, from 0', 0, 255, 'bars'), 'transform.toBar': num('Last bar, from 0', 0, 255, 'bars'),
+  'transform.notes': say('Indices of selected notes to transform'),
+  'transform.rows': num('Grid rows', 1, 8), 'transform.cols': num('Grid columns', 1, 16),
 });
 const op = { ...pick('The operator', ['A', 'B', 'C', 'D']), of: 'operators' }, PLACES = 'The places, in order: each {x, y, z, time}, x, y and z 0 to 127, time in ms from the one before';
 const DRAWN = 'The places as the point moved: each {x, y, z, t}, x, y and z 0 to 127, t in ms';

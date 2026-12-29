@@ -399,7 +399,7 @@ M.standing = Doc.standing;
 M.follow = window.S88Ops.follow;
 M.whos = Doc.whos;
 Doc.listeners.push((why,ops,_,news) => {
-  if (why === 'user' && !news?.played) M.modelEdits?.(ops);
+  if (!news?.played && ['user', 'undo', 'redo'].includes(why)) M.modelEdits?.(ops, why === 'undo');
 });
 M.onSongChanged = () => {};
 
