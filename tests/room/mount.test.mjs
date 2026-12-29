@@ -1531,7 +1531,7 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
   canvas.dispatchEvent({ type: 'pointerup', pointerId: 80, button: 0, pointerType: 'touch', clientX: strPt[0], clientY: strPt[1], preventDefault() {}, stopPropagation() {} });
   await H.tick(16); // (the hand waits this long to know a tap from a pinch)
   stepFrames(3);
-  assert.equal(w.S88Table.page.sel, 'g' + piano.slot, 'the first press chooses the piano');
+  assert.equal(A.tabletop().chosen, piano.slot, 'the first press gives the piano the keys');
   assert.equal(hud.ringSlot(), -1, 'the first press on far strings must play, not open the options');
   const closeD = (roomObj.state.goal || roomObj.state.view).d;
   assert(closeD < farD * 0.65, `the first press on far strings must bring them close (d=${closeD.toFixed(1)} vs far=${farD.toFixed(1)})`);
