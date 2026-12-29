@@ -105,7 +105,7 @@
 @media (max-width: 820px), (max-height: 559px) {
   .dockhead { padding: 0; border-top: 0 }
   .dktabs { flex: 1 }
-  .pl .dktabs button { flex: 1 1 auto; min-width: max(44px, var(--tap)); padding: 0 3px }
+  .pl .dktabs button { flex: 1 1 auto; min-width: min(max(44px, var(--tap)), (100vw - 62px) / 7); padding: 0 3px }
   .dktabs button[aria-selected=true]::after { top: auto; bottom: 0 }
 }
 /* (the dock is made higher by the top of its head, which lies over what it makes higher) */

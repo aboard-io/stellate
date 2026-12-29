@@ -58,6 +58,8 @@ function mount(el, host) {
     return heardOf.is;
   };
   const listenIn = () => {
+    // (the last notes of a take are still on their way: the next frame asks again)
+    if (M.unheard?.() && !A.audition.holds('chalk')) return;
     const tr = M.song.tracks[0], p = tr.cur ?? 0;
     A.audition.hold('chalk', { t: 0, p, pat: tr.patterns[p], stays: true, always: true, play: heard, exportSong: K.played });
   };
