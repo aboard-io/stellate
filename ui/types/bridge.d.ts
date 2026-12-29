@@ -238,6 +238,7 @@ interface S88Model {
   enableMidi(): Promise<any>;
   disableMidi(): void;
   keysPlay(t: number, byChannel?: boolean): void;
+  /** what is down in an instrument of several parts, let go */ keysUp?(): void;
   midiPorts(): { inputs: { id: string, name: string }[], outputs: { id: string, name: string }[] };
   midiSetup(c: { out?: string[], offset?: number[], clock?: number[], src?: number, clockIn?: string }): unknown;
   midiClock(): { lock: boolean, bpm: number, playing: boolean } | null;

@@ -148,7 +148,8 @@ function mount(el, host) {
     return s ? ['', ...s.things.map(t => 'g' + t.slot), ...(parts ? parts.ids() : []), ...s.strings.map((_, i) => 's' + i), 'm0', 'm1'] : [''];
   };
   const choose = (id, quiet, merge) => {
-    if (id[0] === 'g') handTo(+id.slice(1));
+    // (a thing that is only being moved about is not taken up to be played)
+    if (id[0] === 'g' && !quiet) handTo(+id.slice(1));
     if (id === sel) return;
     sel = id;
     if (room) { room.select(id[0] === 's' ? '' : (parts ? parts.at(id) : id)); stand.string(id[0] === 's' ? +id.slice(1) : -1); }

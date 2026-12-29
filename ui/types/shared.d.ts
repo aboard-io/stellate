@@ -172,8 +172,8 @@ interface S88WebApi {
   midi(status: number, d1: number, d2: number): void;
   enableMidi(): Promise<boolean>;
   disableMidi(): void;
-  keysPlay(t: number, byChannel?: boolean): void;
-  keysForget(): void;
+  keysPlay(t: number, byChannel?: boolean, zoned?: boolean): void;
+  keysMoved(t: number, zoned?: boolean): void;
   /** MIDI out and clock in (section 60): the devices, the setup, the clock in's state */
   midiPorts?: () => { inputs: { id: string, name: string }[], outputs: { id: string, name: string }[] };
   midiSetup?: (c: object) => unknown;

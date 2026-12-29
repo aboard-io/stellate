@@ -99,7 +99,7 @@ C.defs('zones', [
       });
     } },
   // one keyboard plays what is chosen. Many instruments on one cable (a sequencer) want a track to each channel
-  { id: 'midi.byChannel', args: {}, label: 'KEYS BY CHANNEL', noIcon: 'a toggle: its word', on: () => A.keysByChannel(),
+  { id: 'midi.byChannel', args: {}, label: 'KEYS BY CHANNEL', noIcon: 'a toggle: its word', when: () => !M.plugin, whyNot: 'The host sends the MIDI', on: () => A.keysByChannel(),
     tip: () => (A.keysByChannel() ? 'Each MIDI channel plays the track that has its number' : 'MIDI keys play the chosen track'),
     gen: () => ({}), run: () => { MS.byChannel = MS.byChannel ? 0 : 1; A.midiApply(); return []; } },
 ]);
@@ -128,7 +128,7 @@ const portOk = (/** @type {CommandArgs} */ a) => a.p >= 0 && a.p < 4;
 // once the engine is there: a browser's setup as it was kept (Web MIDI again if it was on); the plugin's as the engine has it
 if (M.ready) M.ready.then(() => {
   if (M.plugin) return Promise.resolve(M.call ? M.call('midiOut', {}) : null).then(r => { if (r && typeof r === 'object') { for (let p = 0; p < 4; ++p) { MS.clock[p] = (r.clock >> p) & 1; MS.offset[p] = (r.offsets || [])[p] | 0; } } });
-  if (MS.web && M.enableMidi) return Promise.resolve(M.enableMidi()).catch(() => false).then(ok => { U.zones.midi = ok ? 1 : 0; A.midiApply(); });
+  if (MS.web && M.enableMidi) return Promise.resolve(M.enableMidi()).catch(() => false).then(ok => { U.zones.midi = MS.web = ok ? 1 : 0; A.midiApply(); });
   if (MS.clock.some(Boolean) || MS.offset.some(Boolean) || MS.out.some(Boolean)) A.midiApply(); // (the native machine: its ports' destinations too)
 }).catch(() => {});
 

@@ -23,7 +23,7 @@ function handOver(midi, choose) {
   /** what is not at rest, by the message that says it @type {Map<string, { now: number[], rest: number[] }>} */
   const held = new Map();
   /** @type {Map<number, number[]>} */ const keys = new Map();
-  let who = '';
+  let who = '', apart = false;
   return {
     /** a message as it goes to the engine */
     heard(/** @type {number} */ st, /** @type {number} */ d1, /** @type {number} */ d2) {
@@ -36,15 +36,20 @@ function handOver(midi, choose) {
       const name = st + (kind === 0xb0 ? ' ' + d1 : ''), now = [st, d1, d2];
       if (now.every((v, i) => v === rest[i])) held.delete(name); else held.set(name, { now, rest });
     },
-    to(/** @type {number} */ t, byChannel = false) {
+    /** APART: the channel or a zone says who plays, not what is chosen, so nothing is handed over */
+    to(/** @type {number} */ t, byChannel = apart, zoned = false) {
       const next = t + (byChannel ? ' by channel' : '');
       if (next === who) return;
-      if (who) for (const x of held.values()) midi(x.rest[0], x.rest[1], x.rest[2]);
+      const over = !zoned && !(byChannel && apart);
+      apart = byChannel;
+      if (who && over) for (const x of held.values()) midi(x.rest[0], x.rest[1], x.rest[2]);
       choose(t, byChannel);
       who = next;
-      for (const x of held.values()) midi(x.now[0], x.now[1], x.now[2]);
+      if (over) for (const x of held.values()) midi(x.now[0], x.now[1], x.now[2]);
     },
-    /** the engine is a new one, or was told by another: it is told again */
+    /** a keyboard has played, so another track chosen anywhere takes over from the old one at once */
+    moved(/** @type {number} */ t, zoned = false) { if (who) this.to(t, apart, zoned); },
+    /** the engine is a new one: it is told again */
     forget() { who = ''; },
     /** every key and pedal let go */
     off() {

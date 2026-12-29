@@ -19,6 +19,7 @@ function learned(cc) { const at = wait; stop(); if (!A.knobAt(at)) return; if (C
 const news = new Map(); let due = 0; const flush = () => { due = 0; for (const [cc, v] of news) A.midiKnob(cc, v); news.clear(); g.paint(); };
 /** keys that are down in an instrument of several parts, each with its track @type {Map<number, number>} */ const down = new Map();
 /** an instrument of several parts takes the key in each of them. One of a single part is the engine's to play, with its pedal and wheel */
+M.keysUp = () => { for (const [id, t] of down) M.keyIn(t, id & 127, 0, true); down.clear(); };
 function parts(ch, key, v) {
   const id = ch * 128 + key, was = down.get(id), t = g.U.t;
   if (was != null) { down.delete(id); M.keyIn(was, key, 0, true); if (!v) return true; }

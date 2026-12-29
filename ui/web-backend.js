@@ -693,6 +693,7 @@ async function revive(asked = null) {
     if (typeof M.resendSong === 'function') { M.resendSong(); if (M.flush) M.flush(); }
     bare = null; statusOrder.answered(); follows.get(node)?.wake();
     for (const m of again) await to(m);
+    hands?.forget(); // (what was said again may name an older track)
     if (asked && !was) { if (asked.place) await to({ type: 'call', cmd: 'locate', args: asked.place }); await to({ type: 'call', cmd: 'play', args: [] }); }
     if (was && st?.transport.mode === 'SONG') await to({ type: 'call', cmd: 'locate', args: [{ bar: st.transport.bar }] });
     if (was) await to({ type: 'call', cmd: 'play', args: [] });
@@ -1286,9 +1287,9 @@ window.S88Web = {
     return (midiOn = true);
   },
   disableMidi() { midiShut = true; hands?.off(); }, // (and no key is left sounding)
-  /** which track the keyboards play. FORGET: somebody else has told the engine */
-  keysPlay(t, byChannel) { if (node) hands?.to(t, byChannel); },
-  keysForget() { hands?.forget(); },
+  /** which track the keyboards play. MOVED: another was chosen */
+  keysPlay(t, byChannel, zoned) { if (node) hands?.to(t, byChannel, zoned); },
+  keysMoved(t, zoned) { if (node) hands?.moved(t, zoned); },
   midiPorts: () => (midiIO ? midiIO.ports() : { inputs: [], outputs: [] }),
   midiSetup: (/** @type {any} */ c) => (midiIO ? midiIO.setup(c) : null),
   midiClock: () => (midiIO ? midiIO.clock() : null),
