@@ -1,0 +1,13 @@
+{
+  "name": "@stellate/room-kit",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": { "types": "./index.d.ts", "import": "./index.mjs" },
+    "./acoustics": { "types": "./acoustics.d.ts", "import": "./acoustics.mjs" },
+    "./templates": { "types": "./templates.d.ts", "import": "./templates.mjs" },
+    "./part": { "types": "./part.d.ts", "import": "./part.mjs" }
+  }
+}
