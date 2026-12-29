@@ -435,12 +435,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,49.2,1.7206],
+   "at": [0,49.2,1.3631],
    "rod": [0.63,0.2],
    "axis": "z",
    "motion": {
     "channel": 1,
     "pivot": [-1.8,49.2,2.22895],
+    "bias": -1,
     "turn": -0.1999405965525491
    },
    "colour": "blue",
@@ -450,12 +451,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,49.2,1.9206],
+   "at": [0,49.2,1.5631],
    "rod": [0.7,0.16],
    "axis": "z",
    "motion": {
     "channel": 1,
     "pivot": [-1.8,49.2,2.22895],
+    "bias": -1,
     "turn": -0.1999405965525491
    },
    "colour": "blue",
@@ -465,7 +467,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,49.2,1.7206],
+   "at": [0,49.2,1.3631],
    "rings": [
     [0.7,0],
     [0.85,0],
@@ -476,6 +478,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 1,
     "pivot": [-1.8,49.2,2.22895],
+    "bias": -1,
     "turn": -0.1999405965525491
    },
    "colour": "blue",
@@ -485,12 +488,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,49.2,2.0806],
+   "at": [0,49.2,1.7231],
    "rod": [0.7,0.16],
    "axis": "z",
    "motion": {
     "channel": 1,
     "pivot": [-1.8,49.2,2.22895],
+    "bias": -1,
     "turn": -0.1999405965525491
    },
    "colour": "blue",
@@ -500,11 +504,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.9,49.2,2.1206],
+   "at": [-0.9,49.2,1.7631],
    "size": [2,0.4,0.2],
    "motion": {
     "channel": 1,
     "pivot": [-1.8,49.2,2.22895],
+    "bias": -1,
     "turn": -0.1999405965525491
    },
    "colour": "blue",
@@ -514,12 +519,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.8,49.2,2.0206],
-   "rod": [0.18,0.30835],
+   "at": [-1.8,49.2,1.6631],
+   "rod": [0.18,0.66585],
    "axis": "z",
    "motion": {
     "channel": 1,
     "pivot": [-1.8,49.2,2.22895],
+    "bias": -1,
     "turn": -0.1999405965525491
    },
    "colour": "blue",
@@ -535,6 +541,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 1,
     "pivot": [-1.8,49.2,2.22895],
+    "bias": -1,
     "turn": -0.1999405965525491
    },
    "colour": "blue",
@@ -544,12 +551,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ivorySubstitute",
-   "at": [0,49.2,2.1906],
+   "at": [0,49.2,1.8331],
    "rod": [0.5,0.2],
    "axis": "z",
    "motion": {
     "channel": 1,
     "pivot": [-1.8,49.2,2.22895],
+    "bias": -1,
     "turn": -0.1999405965525491
    },
    "colour": "blue",
@@ -584,12 +592,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,46.3,1.85228],
+   "at": [0,46.3,1.44603],
    "rod": [0.705,0.2],
    "axis": "z",
    "motion": {
     "channel": 2,
     "pivot": [-1.8,46.3,2.22895],
+    "bias": -1,
     "turn": -0.22765581435140708
    },
    "colour": "blue",
@@ -599,12 +608,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,46.3,2.05228],
+   "at": [0,46.3,1.64603],
    "rod": [0.775,0.16],
    "axis": "z",
    "motion": {
     "channel": 2,
     "pivot": [-1.8,46.3,2.22895],
+    "bias": -1,
     "turn": -0.22765581435140708
    },
    "colour": "blue",
@@ -614,7 +624,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,46.3,1.85228],
+   "at": [0,46.3,1.44603],
    "rings": [
     [0.775,0],
     [0.925,0],
@@ -625,6 +635,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 2,
     "pivot": [-1.8,46.3,2.22895],
+    "bias": -1,
     "turn": -0.22765581435140708
    },
    "colour": "blue",
@@ -634,12 +645,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,46.3,2.21228],
+   "at": [0,46.3,1.80603],
    "rod": [0.775,0.16],
    "axis": "z",
    "motion": {
     "channel": 2,
     "pivot": [-1.8,46.3,2.22895],
+    "bias": -1,
     "turn": -0.22765581435140708
    },
    "colour": "blue",
@@ -649,11 +661,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.9,46.3,2.25228],
+   "at": [-0.9,46.3,1.84603],
    "size": [2,0.4,0.2],
    "motion": {
     "channel": 2,
     "pivot": [-1.8,46.3,2.22895],
+    "bias": -1,
     "turn": -0.22765581435140708
    },
    "colour": "blue",
@@ -663,12 +676,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.8,46.3,2.12895],
-   "rod": [0.18,0.22333],
+   "at": [-1.8,46.3,1.74603],
+   "rod": [0.18,0.58292],
    "axis": "z",
    "motion": {
     "channel": 2,
     "pivot": [-1.8,46.3,2.22895],
+    "bias": -1,
     "turn": -0.22765581435140708
    },
    "colour": "blue",
@@ -684,6 +698,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 2,
     "pivot": [-1.8,46.3,2.22895],
+    "bias": -1,
     "turn": -0.22765581435140708
    },
    "colour": "blue",
@@ -693,12 +708,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ivorySubstitute",
-   "at": [0,46.3,2.32228],
+   "at": [0,46.3,1.91603],
    "rod": [0.5,0.2],
    "axis": "z",
    "motion": {
     "channel": 2,
     "pivot": [-1.8,46.3,2.22895],
+    "bias": -1,
     "turn": -0.22765581435140708
    },
    "colour": "blue",
@@ -733,12 +749,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,43.4,1.98395],
+   "at": [0,43.4,1.52895],
    "rod": [0.78,0.2],
    "axis": "z",
    "motion": {
     "channel": 3,
     "pivot": [-1.8,43.4,2.22895],
+    "bias": -1,
     "turn": -0.25555019897143966
    },
    "colour": "blue",
@@ -748,12 +765,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,43.4,2.18395],
+   "at": [0,43.4,1.72895],
    "rod": [0.85,0.16],
    "axis": "z",
    "motion": {
     "channel": 3,
     "pivot": [-1.8,43.4,2.22895],
+    "bias": -1,
     "turn": -0.25555019897143966
    },
    "colour": "blue",
@@ -763,7 +781,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,43.4,1.98395],
+   "at": [0,43.4,1.52895],
    "rings": [
     [0.85,0],
     [1,0],
@@ -774,6 +792,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 3,
     "pivot": [-1.8,43.4,2.22895],
+    "bias": -1,
     "turn": -0.25555019897143966
    },
    "colour": "blue",
@@ -783,12 +802,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,43.4,2.34395],
+   "at": [0,43.4,1.88895],
    "rod": [0.85,0.16],
    "axis": "z",
    "motion": {
     "channel": 3,
     "pivot": [-1.8,43.4,2.22895],
+    "bias": -1,
     "turn": -0.25555019897143966
    },
    "colour": "blue",
@@ -798,11 +818,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.9,43.4,2.38395],
+   "at": [-0.9,43.4,1.92895],
    "size": [2,0.4,0.2],
    "motion": {
     "channel": 3,
     "pivot": [-1.8,43.4,2.22895],
+    "bias": -1,
     "turn": -0.25555019897143966
    },
    "colour": "blue",
@@ -812,12 +833,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.8,43.4,2.12895],
-   "rod": [0.18,0.355],
+   "at": [-1.8,43.4,1.82895],
+   "rod": [0.18,0.5],
    "axis": "z",
    "motion": {
     "channel": 3,
     "pivot": [-1.8,43.4,2.22895],
+    "bias": -1,
     "turn": -0.25555019897143966
    },
    "colour": "blue",
@@ -833,6 +855,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 3,
     "pivot": [-1.8,43.4,2.22895],
+    "bias": -1,
     "turn": -0.25555019897143966
    },
    "colour": "blue",
@@ -842,12 +865,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ivorySubstitute",
-   "at": [0,43.4,2.45395],
+   "at": [0,43.4,1.99895],
    "rod": [0.5,0.2],
    "axis": "z",
    "motion": {
     "channel": 3,
     "pivot": [-1.8,43.4,2.22895],
+    "bias": -1,
     "turn": -0.25555019897143966
    },
    "colour": "blue",
@@ -954,12 +978,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,37.1,2.1641],
+   "at": [0,37.1,1.7091],
    "rod": [0.78,0.2],
    "axis": "z",
    "motion": {
     "channel": 4,
     "pivot": [-1.8,37.1,2.56923],
+    "bias": -1,
     "turn": -0.25555019897143966
    },
    "colour": "blue",
@@ -969,12 +994,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,37.1,2.3641],
+   "at": [0,37.1,1.9091],
    "rod": [0.85,0.16],
    "axis": "z",
    "motion": {
     "channel": 4,
     "pivot": [-1.8,37.1,2.56923],
+    "bias": -1,
     "turn": -0.25555019897143966
    },
    "colour": "blue",
@@ -984,7 +1010,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,37.1,2.1641],
+   "at": [0,37.1,1.7091],
    "rings": [
     [0.85,0],
     [1,0],
@@ -995,6 +1021,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 4,
     "pivot": [-1.8,37.1,2.56923],
+    "bias": -1,
     "turn": -0.25555019897143966
    },
    "colour": "blue",
@@ -1004,12 +1031,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,37.1,2.5241],
+   "at": [0,37.1,2.0691],
    "rod": [0.85,0.16],
    "axis": "z",
    "motion": {
     "channel": 4,
     "pivot": [-1.8,37.1,2.56923],
+    "bias": -1,
     "turn": -0.25555019897143966
    },
    "colour": "blue",
@@ -1019,11 +1047,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.9,37.1,2.5641],
+   "at": [-0.9,37.1,2.1091],
    "size": [2,0.4,0.2],
    "motion": {
     "channel": 4,
     "pivot": [-1.8,37.1,2.56923],
+    "bias": -1,
     "turn": -0.25555019897143966
    },
    "colour": "blue",
@@ -1033,12 +1062,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.8,37.1,2.4641],
-   "rod": [0.18,0.20513],
+   "at": [-1.8,37.1,2.0091],
+   "rod": [0.18,0.66013],
    "axis": "z",
    "motion": {
     "channel": 4,
     "pivot": [-1.8,37.1,2.56923],
+    "bias": -1,
     "turn": -0.25555019897143966
    },
    "colour": "blue",
@@ -1054,6 +1084,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 4,
     "pivot": [-1.8,37.1,2.56923],
+    "bias": -1,
     "turn": -0.25555019897143966
    },
    "colour": "blue",
@@ -1063,12 +1094,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ivorySubstitute",
-   "at": [0,37.1,2.6341],
+   "at": [0,37.1,2.1791],
    "rod": [0.5,0.2],
    "axis": "z",
    "motion": {
     "channel": 4,
     "pivot": [-1.8,37.1,2.56923],
+    "bias": -1,
     "turn": -0.25555019897143966
    },
    "colour": "blue",
@@ -1103,12 +1135,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,34.3,2.28916],
+   "at": [0,34.3,1.78916],
    "rod": [0.88,0.2],
    "axis": "z",
    "motion": {
     "channel": 5,
     "pivot": [-1.8,34.3,2.56923],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1118,12 +1151,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,34.3,2.48916],
+   "at": [0,34.3,1.98916],
    "rod": [0.95,0.16],
    "axis": "z",
    "motion": {
     "channel": 5,
     "pivot": [-1.8,34.3,2.56923],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1133,7 +1167,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,34.3,2.28916],
+   "at": [0,34.3,1.78916],
    "rings": [
     [0.95,0],
     [1.1,0],
@@ -1144,6 +1178,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 5,
     "pivot": [-1.8,34.3,2.56923],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1153,12 +1188,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,34.3,2.64916],
+   "at": [0,34.3,2.14916],
    "rod": [0.95,0.16],
    "axis": "z",
    "motion": {
     "channel": 5,
     "pivot": [-1.8,34.3,2.56923],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1168,11 +1204,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.9,34.3,2.68916],
+   "at": [-0.9,34.3,2.18916],
    "size": [2,0.4,0.2],
    "motion": {
     "channel": 5,
     "pivot": [-1.8,34.3,2.56923],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1182,12 +1219,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.8,34.3,2.46923],
-   "rod": [0.18,0.31993],
+   "at": [-1.8,34.3,2.08916],
+   "rod": [0.18,0.58007],
    "axis": "z",
    "motion": {
     "channel": 5,
     "pivot": [-1.8,34.3,2.56923],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1203,6 +1241,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 5,
     "pivot": [-1.8,34.3,2.56923],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1212,12 +1251,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ivorySubstitute",
-   "at": [0,34.3,2.75916],
+   "at": [0,34.3,2.25916],
    "rod": [0.5,0.2],
    "axis": "z",
    "motion": {
     "channel": 5,
     "pivot": [-1.8,34.3,2.56923],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1252,12 +1292,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,31.5,2.36923],
+   "at": [0,31.5,1.86923],
    "rod": [0.98,0.2],
    "axis": "z",
    "motion": {
     "channel": 6,
     "pivot": [-1.8,31.5,2.56923],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1267,12 +1308,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,31.5,2.56923],
+   "at": [0,31.5,2.06923],
    "rod": [1.05,0.16],
    "axis": "z",
    "motion": {
     "channel": 6,
     "pivot": [-1.8,31.5,2.56923],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1282,7 +1324,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,31.5,2.36923],
+   "at": [0,31.5,1.86923],
    "rings": [
     [1.05,0],
     [1.2,0],
@@ -1293,6 +1335,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 6,
     "pivot": [-1.8,31.5,2.56923],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1302,12 +1345,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,31.5,2.72923],
+   "at": [0,31.5,2.22923],
    "rod": [1.05,0.16],
    "axis": "z",
    "motion": {
     "channel": 6,
     "pivot": [-1.8,31.5,2.56923],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1317,11 +1361,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.9,31.5,2.76923],
+   "at": [-0.9,31.5,2.26923],
    "size": [2,0.4,0.2],
    "motion": {
     "channel": 6,
     "pivot": [-1.8,31.5,2.56923],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1331,12 +1376,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.8,31.5,2.46923],
-   "rod": [0.18,0.4],
+   "at": [-1.8,31.5,2.16923],
+   "rod": [0.18,0.5],
    "axis": "z",
    "motion": {
     "channel": 6,
     "pivot": [-1.8,31.5,2.56923],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1352,6 +1398,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 6,
     "pivot": [-1.8,31.5,2.56923],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1361,12 +1408,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ivorySubstitute",
-   "at": [0,31.5,2.83923],
+   "at": [0,31.5,2.33923],
    "rod": [0.5,0.2],
    "axis": "z",
    "motion": {
     "channel": 6,
     "pivot": [-1.8,31.5,2.56923],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1473,12 +1521,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,28.1,2.46645],
+   "at": [0,28.1,1.96645],
    "rod": [0.98,0.2],
    "axis": "z",
    "motion": {
     "channel": 7,
     "pivot": [-1.8,28.1,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1488,12 +1537,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,28.1,2.66645],
+   "at": [0,28.1,2.16645],
    "rod": [1.05,0.16],
    "axis": "z",
    "motion": {
     "channel": 7,
     "pivot": [-1.8,28.1,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1503,7 +1553,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,28.1,2.46645],
+   "at": [0,28.1,1.96645],
    "rings": [
     [1.05,0],
     [1.2,0],
@@ -1514,6 +1564,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 7,
     "pivot": [-1.8,28.1,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1523,12 +1574,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,28.1,2.82645],
+   "at": [0,28.1,2.32645],
    "rod": [1.05,0.16],
    "axis": "z",
    "motion": {
     "channel": 7,
     "pivot": [-1.8,28.1,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1538,11 +1590,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.9,28.1,2.86645],
+   "at": [-0.9,28.1,2.36645],
    "size": [2,0.4,0.2],
    "motion": {
     "channel": 7,
     "pivot": [-1.8,28.1,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1552,12 +1605,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.8,28.1,2.76645],
-   "rod": [0.18,0.20016],
+   "at": [-1.8,28.1,2.26645],
+   "rod": [0.18,0.70016],
    "axis": "z",
    "motion": {
     "channel": 7,
     "pivot": [-1.8,28.1,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1573,6 +1627,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 7,
     "pivot": [-1.8,28.1,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1607,12 +1662,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,24.6,2.56653],
+   "at": [0,24.6,2.06653],
    "rod": [1.08,0.2],
    "axis": "z",
    "motion": {
     "channel": 8,
     "pivot": [-1.8,24.6,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1622,12 +1678,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,24.6,2.76653],
+   "at": [0,24.6,2.26653],
    "rod": [1.15,0.16],
    "axis": "z",
    "motion": {
     "channel": 8,
     "pivot": [-1.8,24.6,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1637,7 +1694,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,24.6,2.56653],
+   "at": [0,24.6,2.06653],
    "rings": [
     [1.15,0],
     [1.3,0],
@@ -1648,6 +1705,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 8,
     "pivot": [-1.8,24.6,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1657,12 +1715,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,24.6,2.92653],
+   "at": [0,24.6,2.42653],
    "rod": [1.15,0.16],
    "axis": "z",
    "motion": {
     "channel": 8,
     "pivot": [-1.8,24.6,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1672,11 +1731,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.9,24.6,2.96653],
+   "at": [-0.9,24.6,2.46653],
    "size": [2,0.4,0.2],
    "motion": {
     "channel": 8,
     "pivot": [-1.8,24.6,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1686,12 +1746,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.8,24.6,2.76661],
-   "rod": [0.18,0.29992],
+   "at": [-1.8,24.6,2.36653],
+   "rod": [0.18,0.60008],
    "axis": "z",
    "motion": {
     "channel": 8,
     "pivot": [-1.8,24.6,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1707,6 +1768,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 8,
     "pivot": [-1.8,24.6,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1741,12 +1803,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,21.1,2.66661],
+   "at": [0,21.1,2.16661],
    "rod": [1.18,0.2],
    "axis": "z",
    "motion": {
     "channel": 9,
     "pivot": [-1.8,21.1,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1756,12 +1819,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,21.1,2.86661],
+   "at": [0,21.1,2.36661],
    "rod": [1.25,0.16],
    "axis": "z",
    "motion": {
     "channel": 9,
     "pivot": [-1.8,21.1,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1771,7 +1835,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,21.1,2.66661],
+   "at": [0,21.1,2.16661],
    "rings": [
     [1.25,0],
     [1.4,0],
@@ -1782,6 +1846,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 9,
     "pivot": [-1.8,21.1,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1791,12 +1856,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,21.1,3.02661],
+   "at": [0,21.1,2.52661],
    "rod": [1.25,0.16],
    "axis": "z",
    "motion": {
     "channel": 9,
     "pivot": [-1.8,21.1,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1806,7 +1872,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,21.1,2.66661],
+   "at": [0,21.1,2.16661],
    "rings": [
     [1.18,0],
     [1.25,0],
@@ -1817,6 +1883,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 9,
     "pivot": [-1.8,21.1,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1826,11 +1893,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.9,21.1,3.06661],
+   "at": [-0.9,21.1,2.56661],
    "size": [2,0.4,0.2],
    "motion": {
     "channel": 9,
     "pivot": [-1.8,21.1,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1840,12 +1908,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.8,21.1,2.76661],
-   "rod": [0.18,0.4],
+   "at": [-1.8,21.1,2.46661],
+   "rod": [0.18,0.5],
    "axis": "z",
    "motion": {
     "channel": 9,
     "pivot": [-1.8,21.1,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1861,6 +1930,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 9,
     "pivot": [-1.8,21.1,2.86661],
+    "bias": -1,
     "turn": -0.28148007323084495
    },
    "colour": "blue",
@@ -1967,12 +2037,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,17.6,2.7667],
+   "at": [0,17.6,2.2667],
    "rod": [1.28,0.2],
    "axis": "z",
    "motion": {
     "channel": 10,
     "pivot": [-2.4,17.6,3.08679],
+    "bias": -1,
     "turn": -0.20987059226273777
    },
    "colour": "blue",
@@ -1982,12 +2053,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,17.6,2.9667],
+   "at": [0,17.6,2.4667],
    "rod": [1.35,0.16],
    "axis": "z",
    "motion": {
     "channel": 10,
     "pivot": [-2.4,17.6,3.08679],
+    "bias": -1,
     "turn": -0.20987059226273777
    },
    "colour": "blue",
@@ -1997,7 +2069,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,17.6,2.7667],
+   "at": [0,17.6,2.2667],
    "rings": [
     [1.35,0],
     [1.5,0],
@@ -2008,6 +2080,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 10,
     "pivot": [-2.4,17.6,3.08679],
+    "bias": -1,
     "turn": -0.20987059226273777
    },
    "colour": "blue",
@@ -2017,12 +2090,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,17.6,3.1267],
+   "at": [0,17.6,2.6267],
    "rod": [1.35,0.16],
    "axis": "z",
    "motion": {
     "channel": 10,
     "pivot": [-2.4,17.6,3.08679],
+    "bias": -1,
     "turn": -0.20987059226273777
    },
    "colour": "blue",
@@ -2032,7 +2106,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,17.6,2.7667],
+   "at": [0,17.6,2.2667],
    "rings": [
     [1.28,0],
     [1.35,0],
@@ -2043,6 +2117,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 10,
     "pivot": [-2.4,17.6,3.08679],
+    "bias": -1,
     "turn": -0.20987059226273777
    },
    "colour": "blue",
@@ -2052,11 +2127,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.2,17.6,3.1667],
+   "at": [-1.2,17.6,2.6667],
    "size": [2.6,0.4,0.2],
    "motion": {
     "channel": 10,
     "pivot": [-2.4,17.6,3.08679],
+    "bias": -1,
     "turn": -0.20987059226273777
    },
    "colour": "blue",
@@ -2066,12 +2142,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-2.4,17.6,2.98679],
-   "rod": [0.18,0.2799],
+   "at": [-2.4,17.6,2.5667],
+   "rod": [0.18,0.6201],
    "axis": "z",
    "motion": {
     "channel": 10,
     "pivot": [-2.4,17.6,3.08679],
+    "bias": -1,
     "turn": -0.20987059226273777
    },
    "colour": "blue",
@@ -2087,6 +2164,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 10,
     "pivot": [-2.4,17.6,3.08679],
+    "bias": -1,
     "turn": -0.20987059226273777
    },
    "colour": "blue",
@@ -2121,12 +2199,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,13.4,2.88679],
+   "at": [0,13.4,2.38679],
    "rod": [1.48,0.2],
    "axis": "z",
    "motion": {
     "channel": 11,
     "pivot": [-2.4,13.4,3.08679],
+    "bias": -1,
     "turn": -0.20987059226273777
    },
    "colour": "blue",
@@ -2136,12 +2215,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,13.4,3.08679],
+   "at": [0,13.4,2.58679],
    "rod": [1.55,0.16],
    "axis": "z",
    "motion": {
     "channel": 11,
     "pivot": [-2.4,13.4,3.08679],
+    "bias": -1,
     "turn": -0.20987059226273777
    },
    "colour": "blue",
@@ -2151,7 +2231,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,13.4,2.88679],
+   "at": [0,13.4,2.38679],
    "rings": [
     [1.55,0],
     [1.7,0],
@@ -2162,6 +2242,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 11,
     "pivot": [-2.4,13.4,3.08679],
+    "bias": -1,
     "turn": -0.20987059226273777
    },
    "colour": "blue",
@@ -2171,12 +2252,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,13.4,3.24679],
+   "at": [0,13.4,2.74679],
    "rod": [1.55,0.16],
    "axis": "z",
    "motion": {
     "channel": 11,
     "pivot": [-2.4,13.4,3.08679],
+    "bias": -1,
     "turn": -0.20987059226273777
    },
    "colour": "blue",
@@ -2186,7 +2268,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,13.4,2.88679],
+   "at": [0,13.4,2.38679],
    "rings": [
     [1.48,0],
     [1.55,0],
@@ -2197,6 +2279,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 11,
     "pivot": [-2.4,13.4,3.08679],
+    "bias": -1,
     "turn": -0.20987059226273777
    },
    "colour": "blue",
@@ -2206,11 +2289,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.2,13.4,3.28679],
+   "at": [-1.2,13.4,2.78679],
    "size": [2.6,0.4,0.2],
    "motion": {
     "channel": 11,
     "pivot": [-2.4,13.4,3.08679],
+    "bias": -1,
     "turn": -0.20987059226273777
    },
    "colour": "blue",
@@ -2220,12 +2304,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-2.4,13.4,2.98679],
-   "rod": [0.18,0.4],
+   "at": [-2.4,13.4,2.68679],
+   "rod": [0.18,0.5],
    "axis": "z",
    "motion": {
     "channel": 11,
     "pivot": [-2.4,13.4,3.08679],
+    "bias": -1,
     "turn": -0.20987059226273777
    },
    "colour": "blue",
@@ -2241,6 +2326,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 11,
     "pivot": [-2.4,13.4,3.08679],
+    "bias": -1,
     "turn": -0.20987059226273777
    },
    "colour": "blue",
@@ -2347,12 +2433,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,56.9,1.37042],
+   "at": [0,56.9,1.14292],
    "rod": [0.43,0.2],
    "axis": "z",
    "motion": {
     "channel": 12,
     "pivot": [-1.4,56.9,2.07168],
+    "bias": -1,
     "turn": -0.16322380351641447
    },
    "colour": "blue",
@@ -2362,12 +2449,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,56.9,1.57042],
+   "at": [0,56.9,1.34292],
    "rod": [0.5,0.16],
    "axis": "z",
    "motion": {
     "channel": 12,
     "pivot": [-1.4,56.9,2.07168],
+    "bias": -1,
     "turn": -0.16322380351641447
    },
    "colour": "blue",
@@ -2377,7 +2465,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,56.9,1.37042],
+   "at": [0,56.9,1.14292],
    "rings": [
     [0.5,0],
     [0.65,0],
@@ -2388,6 +2476,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 12,
     "pivot": [-1.4,56.9,2.07168],
+    "bias": -1,
     "turn": -0.16322380351641447
    },
    "colour": "blue",
@@ -2397,12 +2486,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,56.9,1.73042],
+   "at": [0,56.9,1.50292],
    "rod": [0.5,0.16],
    "axis": "z",
    "motion": {
     "channel": 12,
     "pivot": [-1.4,56.9,2.07168],
+    "bias": -1,
     "turn": -0.16322380351641447
    },
    "colour": "blue",
@@ -2412,11 +2502,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.7,56.9,1.77042],
+   "at": [-0.7,56.9,1.54292],
    "size": [1.6,0.4,0.2],
    "motion": {
     "channel": 12,
     "pivot": [-1.4,56.9,2.07168],
+    "bias": -1,
     "turn": -0.16322380351641447
    },
    "colour": "blue",
@@ -2426,12 +2517,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.4,56.9,1.67042],
-   "rod": [0.18,0.50126],
+   "at": [-1.4,56.9,1.44292],
+   "rod": [0.18,0.72876],
    "axis": "z",
    "motion": {
     "channel": 12,
     "pivot": [-1.4,56.9,2.07168],
+    "bias": -1,
     "turn": -0.16322380351641447
    },
    "colour": "blue",
@@ -2447,6 +2539,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 12,
     "pivot": [-1.4,56.9,2.07168],
+    "bias": -1,
     "turn": -0.16322380351641447
    },
    "colour": "blue",
@@ -2481,12 +2574,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,54.23333,1.46834],
+   "at": [0,54.23333,1.21917],
    "rod": [0.46333,0.2],
    "axis": "z",
    "motion": {
     "channel": 13,
     "pivot": [-1.4,54.23333,2.07168],
+    "bias": -1,
     "turn": -0.17892942287225092
    },
    "colour": "blue",
@@ -2496,12 +2590,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,54.23333,1.66834],
+   "at": [0,54.23333,1.41917],
    "rod": [0.53333,0.16],
    "axis": "z",
    "motion": {
     "channel": 13,
     "pivot": [-1.4,54.23333,2.07168],
+    "bias": -1,
     "turn": -0.17892942287225092
    },
    "colour": "blue",
@@ -2511,7 +2606,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,54.23333,1.46834],
+   "at": [0,54.23333,1.21917],
    "rings": [
     [0.53333,0],
     [0.68333,0],
@@ -2522,6 +2617,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 13,
     "pivot": [-1.4,54.23333,2.07168],
+    "bias": -1,
     "turn": -0.17892942287225092
    },
    "colour": "blue",
@@ -2531,12 +2627,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,54.23333,1.82834],
+   "at": [0,54.23333,1.57917],
    "rod": [0.53333,0.16],
    "axis": "z",
    "motion": {
     "channel": 13,
     "pivot": [-1.4,54.23333,2.07168],
+    "bias": -1,
     "turn": -0.17892942287225092
    },
    "colour": "blue",
@@ -2546,11 +2643,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.7,54.23333,1.86834],
+   "at": [-0.7,54.23333,1.61917],
    "size": [1.6,0.4,0.2],
    "motion": {
     "channel": 13,
     "pivot": [-1.4,54.23333,2.07168],
+    "bias": -1,
     "turn": -0.17892942287225092
    },
    "colour": "blue",
@@ -2560,12 +2658,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.4,54.23333,1.76834],
-   "rod": [0.18,0.40334],
+   "at": [-1.4,54.23333,1.51917],
+   "rod": [0.18,0.65251],
    "axis": "z",
    "motion": {
     "channel": 13,
     "pivot": [-1.4,54.23333,2.07168],
+    "bias": -1,
     "turn": -0.17892942287225092
    },
    "colour": "blue",
@@ -2581,6 +2680,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 13,
     "pivot": [-1.4,54.23333,2.07168],
+    "bias": -1,
     "turn": -0.17892942287225092
    },
    "colour": "blue",
@@ -2615,12 +2715,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,51.56667,1.56626],
+   "at": [0,51.56667,1.29543],
    "rod": [0.49667,0.2],
    "axis": "z",
    "motion": {
     "channel": 14,
     "pivot": [-1.4,51.56667,2.07168],
+    "bias": -1,
     "turn": -0.19467978713867767
    },
    "colour": "blue",
@@ -2630,12 +2731,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,51.56667,1.76626],
+   "at": [0,51.56667,1.49543],
    "rod": [0.56667,0.16],
    "axis": "z",
    "motion": {
     "channel": 14,
     "pivot": [-1.4,51.56667,2.07168],
+    "bias": -1,
     "turn": -0.19467978713867767
    },
    "colour": "blue",
@@ -2645,7 +2747,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,51.56667,1.56626],
+   "at": [0,51.56667,1.29543],
    "rings": [
     [0.56667,0],
     [0.71667,0],
@@ -2656,6 +2758,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 14,
     "pivot": [-1.4,51.56667,2.07168],
+    "bias": -1,
     "turn": -0.19467978713867767
    },
    "colour": "blue",
@@ -2665,12 +2768,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,51.56667,1.92626],
+   "at": [0,51.56667,1.65543],
    "rod": [0.56667,0.16],
    "axis": "z",
    "motion": {
     "channel": 14,
     "pivot": [-1.4,51.56667,2.07168],
+    "bias": -1,
     "turn": -0.19467978713867767
    },
    "colour": "blue",
@@ -2680,11 +2784,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.7,51.56667,1.96626],
+   "at": [-0.7,51.56667,1.69543],
    "size": [1.6,0.4,0.2],
    "motion": {
     "channel": 14,
     "pivot": [-1.4,51.56667,2.07168],
+    "bias": -1,
     "turn": -0.19467978713867767
    },
    "colour": "blue",
@@ -2694,12 +2799,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.4,51.56667,1.86626],
-   "rod": [0.18,0.30542],
+   "at": [-1.4,51.56667,1.59543],
+   "rod": [0.18,0.57625],
    "axis": "z",
    "motion": {
     "channel": 14,
     "pivot": [-1.4,51.56667,2.07168],
+    "bias": -1,
     "turn": -0.19467978713867767
    },
    "colour": "blue",
@@ -2715,6 +2821,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 14,
     "pivot": [-1.4,51.56667,2.07168],
+    "bias": -1,
     "turn": -0.19467978713867767
    },
    "colour": "blue",
@@ -2749,12 +2856,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,48.9,1.66418],
+   "at": [0,48.9,1.37168],
    "rod": [0.53,0.2],
    "axis": "z",
    "motion": {
     "channel": 15,
     "pivot": [-1.4,48.9,2.07168],
+    "bias": -1,
     "turn": -0.21047922364243843
    },
    "colour": "blue",
@@ -2764,12 +2872,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,48.9,1.86418],
+   "at": [0,48.9,1.57168],
    "rod": [0.6,0.16],
    "axis": "z",
    "motion": {
     "channel": 15,
     "pivot": [-1.4,48.9,2.07168],
+    "bias": -1,
     "turn": -0.21047922364243843
    },
    "colour": "blue",
@@ -2779,7 +2888,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,48.9,1.66418],
+   "at": [0,48.9,1.37168],
    "rings": [
     [0.6,0],
     [0.75,0],
@@ -2790,6 +2899,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 15,
     "pivot": [-1.4,48.9,2.07168],
+    "bias": -1,
     "turn": -0.21047922364243843
    },
    "colour": "blue",
@@ -2799,12 +2909,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,48.9,2.02418],
+   "at": [0,48.9,1.73168],
    "rod": [0.6,0.16],
    "axis": "z",
    "motion": {
     "channel": 15,
     "pivot": [-1.4,48.9,2.07168],
+    "bias": -1,
     "turn": -0.21047922364243843
    },
    "colour": "blue",
@@ -2814,11 +2925,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.7,48.9,2.06418],
+   "at": [-0.7,48.9,1.77168],
    "size": [1.6,0.4,0.2],
    "motion": {
     "channel": 15,
     "pivot": [-1.4,48.9,2.07168],
+    "bias": -1,
     "turn": -0.21047922364243843
    },
    "colour": "blue",
@@ -2828,12 +2940,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.4,48.9,1.96418],
-   "rod": [0.18,0.2075],
+   "at": [-1.4,48.9,1.67168],
+   "rod": [0.18,0.5],
    "axis": "z",
    "motion": {
     "channel": 15,
     "pivot": [-1.4,48.9,2.07168],
+    "bias": -1,
     "turn": -0.21047922364243843
    },
    "colour": "blue",
@@ -2849,6 +2962,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 15,
     "pivot": [-1.4,48.9,2.07168],
+    "bias": -1,
     "turn": -0.21047922364243843
    },
    "colour": "blue",
@@ -2955,12 +3069,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,46.6,1.76245],
+   "at": [0,46.6,1.43745],
    "rod": [0.58,0.2],
    "axis": "z",
    "motion": {
     "channel": 16,
     "pivot": [-1.8,46.6,2.4863],
+    "bias": -1,
     "turn": -0.18155126079708467
    },
    "colour": "blue",
@@ -2970,12 +3085,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,46.6,1.96245],
+   "at": [0,46.6,1.63745],
    "rod": [0.65,0.16],
    "axis": "z",
    "motion": {
     "channel": 16,
     "pivot": [-1.8,46.6,2.4863],
+    "bias": -1,
     "turn": -0.18155126079708467
    },
    "colour": "blue",
@@ -2985,7 +3101,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,46.6,1.76245],
+   "at": [0,46.6,1.43745],
    "rings": [
     [0.65,0],
     [0.8,0],
@@ -2996,6 +3112,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 16,
     "pivot": [-1.8,46.6,2.4863],
+    "bias": -1,
     "turn": -0.18155126079708467
    },
    "colour": "blue",
@@ -3005,12 +3122,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,46.6,2.12245],
+   "at": [0,46.6,1.79745],
    "rod": [0.65,0.16],
    "axis": "z",
    "motion": {
     "channel": 16,
     "pivot": [-1.8,46.6,2.4863],
+    "bias": -1,
     "turn": -0.18155126079708467
    },
    "colour": "blue",
@@ -3020,11 +3138,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.9,46.6,2.16245],
+   "at": [-0.9,46.6,1.83745],
    "size": [2,0.4,0.2],
    "motion": {
     "channel": 16,
     "pivot": [-1.8,46.6,2.4863],
+    "bias": -1,
     "turn": -0.18155126079708467
    },
    "colour": "blue",
@@ -3034,12 +3153,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.8,46.6,2.06245],
-   "rod": [0.18,0.52386],
+   "at": [-1.8,46.6,1.73745],
+   "rod": [0.18,0.84886],
    "axis": "z",
    "motion": {
     "channel": 16,
     "pivot": [-1.8,46.6,2.4863],
+    "bias": -1,
     "turn": -0.18155126079708467
    },
    "colour": "blue",
@@ -3055,6 +3175,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 16,
     "pivot": [-1.8,46.6,2.4863],
+    "bias": -1,
     "turn": -0.18155126079708467
    },
    "colour": "blue",
@@ -3089,12 +3210,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,42.53333,1.91123],
+   "at": [0,42.53333,1.55373],
    "rod": [0.63,0.2],
    "axis": "z",
    "motion": {
     "channel": 17,
     "pivot": [-1.8,42.53333,2.4863],
+    "bias": -1,
     "turn": -0.1999405965525491
    },
    "colour": "blue",
@@ -3104,12 +3226,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,42.53333,2.11123],
+   "at": [0,42.53333,1.75373],
    "rod": [0.7,0.16],
    "axis": "z",
    "motion": {
     "channel": 17,
     "pivot": [-1.8,42.53333,2.4863],
+    "bias": -1,
     "turn": -0.1999405965525491
    },
    "colour": "blue",
@@ -3119,7 +3242,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,42.53333,1.91123],
+   "at": [0,42.53333,1.55373],
    "rings": [
     [0.7,0],
     [0.85,0],
@@ -3130,6 +3253,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 17,
     "pivot": [-1.8,42.53333,2.4863],
+    "bias": -1,
     "turn": -0.1999405965525491
    },
    "colour": "blue",
@@ -3139,12 +3263,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,42.53333,2.27123],
+   "at": [0,42.53333,1.91373],
    "rod": [0.7,0.16],
    "axis": "z",
    "motion": {
     "channel": 17,
     "pivot": [-1.8,42.53333,2.4863],
+    "bias": -1,
     "turn": -0.1999405965525491
    },
    "colour": "blue",
@@ -3154,11 +3279,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.9,42.53333,2.31123],
+   "at": [-0.9,42.53333,1.95373],
    "size": [2,0.4,0.2],
    "motion": {
     "channel": 17,
     "pivot": [-1.8,42.53333,2.4863],
+    "bias": -1,
     "turn": -0.1999405965525491
    },
    "colour": "blue",
@@ -3168,12 +3294,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.8,42.53333,2.21123],
-   "rod": [0.18,0.37507],
+   "at": [-1.8,42.53333,1.85373],
+   "rod": [0.18,0.73257],
    "axis": "z",
    "motion": {
     "channel": 17,
     "pivot": [-1.8,42.53333,2.4863],
+    "bias": -1,
     "turn": -0.1999405965525491
    },
    "colour": "blue",
@@ -3189,6 +3316,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 17,
     "pivot": [-1.8,42.53333,2.4863],
+    "bias": -1,
     "turn": -0.1999405965525491
    },
    "colour": "blue",
@@ -3223,12 +3351,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,38.46667,2.06002],
+   "at": [0,38.46667,1.67002],
    "rod": [0.68,0.2],
    "axis": "z",
    "motion": {
     "channel": 18,
     "pivot": [-1.8,38.46667,2.4863],
+    "bias": -1,
     "turn": -0.21839872795559967
    },
    "colour": "blue",
@@ -3238,12 +3367,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,38.46667,2.26002],
+   "at": [0,38.46667,1.87002],
    "rod": [0.75,0.16],
    "axis": "z",
    "motion": {
     "channel": 18,
     "pivot": [-1.8,38.46667,2.4863],
+    "bias": -1,
     "turn": -0.21839872795559967
    },
    "colour": "blue",
@@ -3253,7 +3383,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,38.46667,2.06002],
+   "at": [0,38.46667,1.67002],
    "rings": [
     [0.75,0],
     [0.9,0],
@@ -3264,6 +3394,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 18,
     "pivot": [-1.8,38.46667,2.4863],
+    "bias": -1,
     "turn": -0.21839872795559967
    },
    "colour": "blue",
@@ -3273,12 +3404,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,38.46667,2.42002],
+   "at": [0,38.46667,2.03002],
    "rod": [0.75,0.16],
    "axis": "z",
    "motion": {
     "channel": 18,
     "pivot": [-1.8,38.46667,2.4863],
+    "bias": -1,
     "turn": -0.21839872795559967
    },
    "colour": "blue",
@@ -3288,11 +3420,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.9,38.46667,2.46002],
+   "at": [-0.9,38.46667,2.07002],
    "size": [2,0.4,0.2],
    "motion": {
     "channel": 18,
     "pivot": [-1.8,38.46667,2.4863],
+    "bias": -1,
     "turn": -0.21839872795559967
    },
    "colour": "blue",
@@ -3302,12 +3435,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.8,38.46667,2.36002],
-   "rod": [0.18,0.22629],
+   "at": [-1.8,38.46667,1.97002],
+   "rod": [0.18,0.61629],
    "axis": "z",
    "motion": {
     "channel": 18,
     "pivot": [-1.8,38.46667,2.4863],
+    "bias": -1,
     "turn": -0.21839872795559967
    },
    "colour": "blue",
@@ -3323,6 +3457,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 18,
     "pivot": [-1.8,38.46667,2.4863],
+    "bias": -1,
     "turn": -0.21839872795559967
    },
    "colour": "blue",
@@ -3357,12 +3492,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,34.4,2.2088],
+   "at": [0,34.4,1.7863],
    "rod": [0.73,0.2],
    "axis": "z",
    "motion": {
     "channel": 19,
     "pivot": [-1.8,34.4,2.4863],
+    "bias": -1,
     "turn": -0.236932796994719
    },
    "colour": "blue",
@@ -3372,12 +3508,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,34.4,2.4088],
+   "at": [0,34.4,1.9863],
    "rod": [0.8,0.16],
    "axis": "z",
    "motion": {
     "channel": 19,
     "pivot": [-1.8,34.4,2.4863],
+    "bias": -1,
     "turn": -0.236932796994719
    },
    "colour": "blue",
@@ -3387,7 +3524,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,34.4,2.2088],
+   "at": [0,34.4,1.7863],
    "rings": [
     [0.8,0],
     [0.95,0],
@@ -3398,6 +3535,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 19,
     "pivot": [-1.8,34.4,2.4863],
+    "bias": -1,
     "turn": -0.236932796994719
    },
    "colour": "blue",
@@ -3407,12 +3545,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,34.4,2.5688],
+   "at": [0,34.4,2.1463],
    "rod": [0.8,0.16],
    "axis": "z",
    "motion": {
     "channel": 19,
     "pivot": [-1.8,34.4,2.4863],
+    "bias": -1,
     "turn": -0.236932796994719
    },
    "colour": "blue",
@@ -3422,11 +3561,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.9,34.4,2.6088],
+   "at": [-0.9,34.4,2.1863],
    "size": [2,0.4,0.2],
    "motion": {
     "channel": 19,
     "pivot": [-1.8,34.4,2.4863],
+    "bias": -1,
     "turn": -0.236932796994719
    },
    "colour": "blue",
@@ -3436,12 +3576,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.8,34.4,2.3863],
-   "rod": [0.18,0.3225],
+   "at": [-1.8,34.4,2.0863],
+   "rod": [0.18,0.5],
    "axis": "z",
    "motion": {
     "channel": 19,
     "pivot": [-1.8,34.4,2.4863],
+    "bias": -1,
     "turn": -0.236932796994719
    },
    "colour": "blue",
@@ -3457,6 +3598,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 19,
     "pivot": [-1.8,34.4,2.4863],
+    "bias": -1,
     "turn": -0.236932796994719
    },
    "colour": "blue",
@@ -3563,12 +3705,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,56,1.28241],
+   "at": [0,56,1.16866],
    "rod": [0.255,0.2],
    "axis": "z",
    "motion": {
     "channel": 20,
     "pivot": [-1.2,56,2.01163],
+    "bias": -1,
     "turn": -0.09493420154511152
    },
    "colour": "blue",
@@ -3578,12 +3721,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,56,1.48241],
+   "at": [0,56,1.36866],
    "rod": [0.325,0.16],
    "axis": "z",
    "motion": {
     "channel": 20,
     "pivot": [-1.2,56,2.01163],
+    "bias": -1,
     "turn": -0.09493420154511152
    },
    "colour": "blue",
@@ -3593,7 +3737,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,56,1.28241],
+   "at": [0,56,1.16866],
    "rings": [
     [0.325,0],
     [0.475,0],
@@ -3604,6 +3748,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 20,
     "pivot": [-1.2,56,2.01163],
+    "bias": -1,
     "turn": -0.09493420154511152
    },
    "colour": "blue",
@@ -3613,12 +3758,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,56,1.64241],
+   "at": [0,56,1.52866],
    "rod": [0.325,0.16],
    "axis": "z",
    "motion": {
     "channel": 20,
     "pivot": [-1.2,56,2.01163],
+    "bias": -1,
     "turn": -0.09493420154511152
    },
    "colour": "blue",
@@ -3628,11 +3774,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.6,56,1.68241],
+   "at": [-0.6,56,1.56866],
    "size": [1.4,0.4,0.2],
    "motion": {
     "channel": 20,
     "pivot": [-1.2,56,2.01163],
+    "bias": -1,
     "turn": -0.09493420154511152
    },
    "colour": "blue",
@@ -3642,12 +3789,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.2,56,1.58241],
-   "rod": [0.18,0.52922],
+   "at": [-1.2,56,1.46866],
+   "rod": [0.18,0.64297],
    "axis": "z",
    "motion": {
     "channel": 20,
     "pivot": [-1.2,56,2.01163],
+    "bias": -1,
     "turn": -0.09493420154511152
    },
    "colour": "blue",
@@ -3663,6 +3811,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 20,
     "pivot": [-1.2,56,2.01163],
+    "bias": -1,
     "turn": -0.09493420154511152
    },
    "colour": "blue",
@@ -3697,12 +3846,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,51,1.45788],
+   "at": [0,51,1.31163],
    "rod": [0.305,0.2],
    "axis": "z",
    "motion": {
     "channel": 21,
     "pivot": [-1.2,51,2.01163],
+    "bias": -1,
     "turn": -0.12217874671648964
    },
    "colour": "blue",
@@ -3712,12 +3862,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,51,1.65788],
+   "at": [0,51,1.51163],
    "rod": [0.375,0.16],
    "axis": "z",
    "motion": {
     "channel": 21,
     "pivot": [-1.2,51,2.01163],
+    "bias": -1,
     "turn": -0.12217874671648964
    },
    "colour": "blue",
@@ -3727,7 +3878,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,51,1.45788],
+   "at": [0,51,1.31163],
    "rings": [
     [0.375,0],
     [0.525,0],
@@ -3738,6 +3889,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 21,
     "pivot": [-1.2,51,2.01163],
+    "bias": -1,
     "turn": -0.12217874671648964
    },
    "colour": "blue",
@@ -3747,12 +3899,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [0,51,1.81788],
+   "at": [0,51,1.67163],
    "rod": [0.375,0.16],
    "axis": "z",
    "motion": {
     "channel": 21,
     "pivot": [-1.2,51,2.01163],
+    "bias": -1,
     "turn": -0.12217874671648964
    },
    "colour": "blue",
@@ -3762,11 +3915,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-0.6,51,1.85788],
+   "at": [-0.6,51,1.71163],
    "size": [1.4,0.4,0.2],
    "motion": {
     "channel": 21,
     "pivot": [-1.2,51,2.01163],
+    "bias": -1,
     "turn": -0.12217874671648964
    },
    "colour": "blue",
@@ -3776,12 +3930,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [-1.2,51,1.75788],
-   "rod": [0.18,0.35375],
+   "at": [-1.2,51,1.61163],
+   "rod": [0.18,0.5],
    "axis": "z",
    "motion": {
     "channel": 21,
     "pivot": [-1.2,51,2.01163],
+    "bias": -1,
     "turn": -0.12217874671648964
    },
    "colour": "blue",
@@ -3797,6 +3952,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "motion": {
     "channel": 21,
     "pivot": [-1.2,51,2.01163],
+    "bias": -1,
     "turn": -0.12217874671648964
    },
    "colour": "blue",
@@ -3809,9 +3965,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "at": [0,0,-6.1],
    "rings": [
     [0.01,0],
-    [15.666930910396475,0],
-    [15.666930910396475,0.6],
-    [14.966930910396476,0.9],
+    [15.634153956639835,0],
+    [15.634153956639835,0.6],
+    [14.934153956639836,0.9],
     [3,1.45],
     [1.55,2.4],
     [0.01,2.4]

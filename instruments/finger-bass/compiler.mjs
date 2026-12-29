@@ -2,7 +2,7 @@ import { fitted, material } from '../../tools/instruments/core.mjs';
 import { span } from '../../parts/bridge/part.mjs';
 import { courses, measure as gauge, stringFrame } from '../../parts/string/part.mjs';
 import { bridgeMeasure, bridgeCoupling, decayRatio, strikeControls, coursePitch, averageLoss } from '../../parts/plucked/acoustics.mjs';
-import { contouredSolidBody, taperedNeck, fingerboard, nutBlock, inlineHeadstock, metalBridge, drawCourse, bluePickPlayer, stringZ } from '../../parts/plucked/shapes.mjs';
+import { contouredSolidBody, taperedNeck, fingerboard, nutBlock, inlineHeadstock, metalBridge, drawCourse, bluePickPlayer, lapStringZ } from '../../parts/plucked/shapes.mjs';
 
 export const optional = ['seat'];
 
@@ -99,7 +99,7 @@ export function compile(parts, fit, g, shop) {
   // Breakaway 8..11: four heavy roundwound bass strings
   const voices = strings.map((s, i) => {
     const ends = [nut, bridge, tail];
-    const pts = ends.map(a => [dx + a.x, a.y + a.height / 2, stringZ(a, i, strings.length, a === nut ? 0.78 : 0.74)]);
+    const pts = ends.map(a => [dx + a.x, a.y + a.height / 2, lapStringZ(a, i, strings.length, a === nut ? 0.78 : 0.74)]);
     drawCourse(shop, { of: s.of, diameter: s.diameter, points: pts, channel: i });
     const ratio = coursePitch(s, span(s, parts), ref.strings[i]);
     return { note: s.note, part: Object.keys(parts).find(id => parts[id] === s), channel: i, ratio };

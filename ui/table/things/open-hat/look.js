@@ -5,9 +5,81 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
  "draw": [
   {
    "of": "bronze",
+   "at": [0,63.5,0],
+   "rings": [
+    [0.4,-2.6],
+    [3.56,-2.6],
+    [5.34,-1.3],
+    [17.8,0]
+   ],
+   "axis": "y",
+   "motion": null,
+   "colour": null,
+   "piece": -1
+  },
+  {
+   "of": "chrome",
+   "at": [0,60.9,0],
+   "rod": [0.35,12.2],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "redFelt",
+   "at": [0,60.9,0],
+   "rod": [1.3,0.5],
+   "axis": "y",
+   "piece": 0
+  },
+  {
+   "of": "redFelt",
+   "at": [0,67,0],
+   "rod": [1.2,0.6],
+   "axis": "y",
+   "motion": {
+    "channel": 0,
+    "move": [0,-0.1,0]
+   },
+   "piece": 1
+  },
+  {
+   "of": "redFelt",
+   "at": [0,67.6,0],
+   "rod": [1.2,0.6],
+   "axis": "y",
+   "motion": {
+    "channel": 0,
+    "move": [0,-0.1,0]
+   },
+   "piece": 1
+  },
+  {
+   "of": "chrome",
+   "at": [0,68.2,0],
+   "rod": [0.9,1.9],
+   "axis": "y",
+   "motion": {
+    "channel": 0,
+    "move": [0,-0.1,0]
+   },
+   "piece": 1
+  },
+  {
+   "of": "chrome",
+   "at": [-2,69.4,0],
+   "rod": [0.25,4],
+   "axis": "x",
+   "motion": {
+    "channel": 0,
+    "move": [0,-0.1,0]
+   },
+   "piece": 1
+  },
+  {
+   "of": "bronze",
    "at": [0,65,0],
    "rings": [
-    [0.2,2.6],
+    [0.4,2.6],
     [3.56,2.6],
     [5.34,1.3],
     [17.8,0]
@@ -18,11 +90,11 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
     "move": [0,-0.1,0]
    },
    "colour": null,
-   "piece": -1
+   "piece": 2
   },
   {
    "of": "maple",
-   "at": [0,73.3,0],
+   "at": [11.57,71.35,0],
    "rings": [
     [0.01,-0.7],
     [0.7,0],
@@ -35,20 +107,20 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "axis": "z",
    "motion": {
     "channel": 0,
-    "pivot": [0,73.3,32],
+    "pivot": [11.57,71.35,32],
     "roll": -0.1568928710204612
    },
    "colour": null,
-   "piece": 0
+   "piece": 3
   },
   {
    "of": "springSteel",
    "at": [0,0,-7.45],
    "rings": [
     [0.01,0],
-    [14.218159305562216,0],
-    [14.218159305562216,0.6],
-    [13.518159305562216,0.9],
+    [14.018126630474967,0],
+    [14.018126630474967,0.6],
+    [13.318126630474968,0.9],
     [3,1.45],
     [1.55,2.4],
     [0.01,2.4]
@@ -60,22 +132,22 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "springSteel",
    "at": [0,0,-7.45],
-   "rod": [1,50.16],
+   "rod": [1,46.992000000000004],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "springSteel",
-   "at": [0,50.16,-7.45],
-   "rod": [0.8,54.34],
+   "at": [0,46.992,-7.45],
+   "rod": [0.8,50.908],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "rubber",
-   "at": [0,49.16,-7.45],
+   "at": [0,45.992,-7.45],
    "rod": [1.24,2],
    "axis": "y",
    "holder": true,
@@ -83,7 +155,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "redFelt",
-   "at": [0,104.5,-7.45],
+   "at": [0,97.9,-7.45],
    "rod": [1.6,2],
    "axis": "y",
    "holder": true,
@@ -241,8 +313,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "tip": 0,
    "roll": 0
   },
-  "centre": [0,108.5,0],
-  "span": [35.6,9,50.5]
+  "centre": [0,106,0],
+  "span": [35.6,12.2,50.5]
  }
 };
 const half = Math.PI / 2;

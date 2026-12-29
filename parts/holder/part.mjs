@@ -2,7 +2,7 @@
 // mechanism off its jig, so finger pivots, bow travel and fits stay local.
 import { baseOf, material, cm, point } from '../../tools/instruments/core.mjs';
 
-export const holders = ['auto','none','shoulder','lap','reed','across','flute','brass','legs','cymbal',
+export const holders = ['auto','none','endpin','shoulder','lap','reed','across','flute','brass','legs','cymbal',
   'cradle','strap','peg','knees','knee','stand'];
 
 const round = v => +v.toFixed(5);
@@ -16,33 +16,60 @@ function bounds(boxes) {
     extent: [2*Math.max(hi[0],lo[0]),2*Math.max(hi[2],lo[2]),hi[1]].map(Math.ceil) };
 }
 
-// Only roll a soundboard by a quarter turn. That swaps its box axes
-// exactly and leaves just one angle for Room's tipped-box solid.
+// A lap roll swaps the axes. For a leaning endpin take the envelope
+// in the vertical plane before applying the tipped-box transform.
 function place(spec, boxes, contact) {
   const { type, grip, radius, candidates } = contact;
   const outline = contact.outline?.map(point);
   const tip = contact.tip ?? ({ shoulder:-6, lap:-12, reed:32, across:-24, knees:-90 })[type] ?? 0;
   const roll = (contact.roll ?? (type === 'lap' ? 90 : 0))*rad;
   const c = Math.cos(tip*rad), s = Math.sin(tip*rad);
+  const cr = Math.cos(roll), sr = Math.sin(roll);
   const rotate = ([x,y,z]) => {
-    if (roll) [y,z] = [-z,y];
+    if (roll) [y,z] = [cr*y-sr*z,sr*y+cr*z];
     return [c*x-s*y,s*x+c*y,z];
   };
   for (const b of boxes) {
     b.at = rotate(b.at);
-    if (roll) b.size = [b.size[0],b.size[2],b.size[1]];
+    if (roll) {
+      const [w,h,d] = b.size;
+      b.size = [w,Math.abs(cr*h)+Math.abs(sr*d),Math.abs(sr*h)+Math.abs(cr*d)];
+    }
     const [w,h,d] = b.size;
     b.span = [Math.abs(c*w)+Math.abs(s*h),Math.abs(s*w)+Math.abs(c*h),d];
     b.tip = tip;
   }
+  if (type === 'endpin') {
+    // A wire bends over the bridge. Rotating the whole box would
+    // project its highest point out beyond the tailpiece.
+    for (const q of spec.draw) {
+      if (!q.mount) continue;
+      const body = boxes[q.piece+1];
+      let points, pad;
+      if (q.line && q.motion?.move) {
+        points = q.line.map(([x,y,z])=>rotate([-z,q.mount.y-x,q.mount.z+y]));
+        pad = q.radius+.06;
+      } else if (q.arch && q.side===-1 && q.mount.tip===-Math.PI/2) {
+        // The arched back is deepest in the middle, away from the neck.
+        points = q.arch.flatMap(([x,,rise])=>[0,rise].map(d=>
+          rotate([0,q.mount.y-x,q.mount.z+q.at[1]-d])));
+        pad = .05;
+      } else continue;
+      for (const i of [1,2]) {
+        const a = points.map(p=>p[i]), lo = Math.min(...a), hi = Math.max(...a);
+        body.at[i] = (lo+hi)/2;
+        body.size[i] = body.span[i] = hi-lo+2*pad;
+      }
+    }
+  }
   // The upper and lower bouts taper to points. Project their stations
   // instead of reserving the empty corners of a tilted rectangle.
-  if (roll && !outline) {
+  if (type === 'lap') {
     // Include the cutaway, strap buttons and controls in the rotated bounds.
     for (const [i,body] of boxes.entries()) {
       const items = spec.draw.filter(q=>q.piece===i-1);
       const head = items.length>5 && items.every(q=>!q.motion && (q.rod || q.size));
-      if (!head && !(i<2 && spec.draw[0].depth)) continue;
+      if (!head && !(!outline && i<2 && spec.draw[0].depth)) continue;
       const points = [];
       for (const q of items) {
         const [x,y,z] = q.at;
@@ -67,7 +94,7 @@ function place(spec, boxes, contact) {
       body.tip = 0;
     }
   }
-  if (roll && outline) {
+  if (type === 'lap' && outline) {
     const body = boxes[0];
     const edge = outline.flatMap(([x,w]) => [-w,w].map(z => rotate([x,0,z])));
     for (const i of [0,1]) {
@@ -114,7 +141,7 @@ function place(spec, boxes, contact) {
     }
   }
   const height = cm(contact.height ?? .88)-(grip ? rotate(point(grip))[1] : seat[1]);
-  const delta = [-centre[0],Math.max(height,12-low),-centre[2]];
+  const delta = [-centre[0],type === 'endpin' ? height : Math.max(height,12-low),-centre[2]];
   const shift = p => p.map((v,i) => round(v+delta[i]));
   for (const b of boxes) b.at = shift(b.at);
   const [x,y,z] = delta;
@@ -145,7 +172,32 @@ function support(type, { seat, balance, width, arm, jaws, contact }, load) {
     cylinder(of,x,0,z,r,h,cm(wall));
   }
   const [x,top,z] = seat;
-  if (type === 'legs') {
+  if (type === 'endpin') {
+    // Paired skids with a crossbar under the pin and a braced rear
+    // upright. The padded crosspiece bears on the crown of the back.
+    const depth = cm(contact.seat[1])*Math.sin(contact.roll*rad) +
+      cm(contact.seat[2])*Math.cos(contact.roll*rad);
+    const toe = z-depth, rear = z-3, mid = toe-9;
+    function rail(at,size,metal=of) {
+      add(metal,at,{size});
+      const [w,h,d]=size;
+      const volume = metal===pad ? w*h*d : w*h*d-(w-.24)*(h-.24)*(d-.24);
+      boxes.push({of:metal,at,size,span:size,grams:weight(metal,volume)});
+    }
+    for (const side of [-1,1]) rail([x+side*14,1.25,mid],[2.5,2.5,36]);
+    for (const v of [toe,rear]) rail([x,1.25,v],[25.5,2.5,3]);
+    rail([x,3.05,toe],[5,1.1,3],pad);
+    rail([x,(top+2.5)/2,rear],[2.6,top-2.5,2.6]);
+    for (const side of [-1,1]) {
+      const a=[x+side*12,2.5,rear], b=[x,top*.72,rear];
+      add(of,[0,0,0],{line:[a,b],radius:.78});
+      const size=[13.56,b[1]-a[1]+1.56,1.56];
+      boxes.push({of,at:a.map((u,i)=>(u+b[i])/2),size,span:size,
+        grams:weight(of,Math.PI*(.78**2-.66**2)*Math.hypot(12,b[1]-a[1]))});
+    }
+    rail([x,top+1,rear],[15,2,2.6]);
+    rail([x,top+1,z-.995],[15,2,1.41],pad);
+  } else if (type === 'legs') {
     for (let i=0;i<3;i++) {
       const a = (i*2/3+.5)*Math.PI, r = cm(contact.footprint)+1.65;
       const u = x+r*Math.cos(a), v = z+r*Math.sin(a);
@@ -166,15 +218,29 @@ function support(type, { seat, balance, width, arm, jaws, contact }, load) {
     }
   } else {
     const offset = Math.hypot(balance[0]-x,balance[2]-z);
-    const r = Math.max(14,offset+9,top*.115+Math.sqrt(load/1000)*1.7,
-      type === 'peg' ? 18 : 0, load > 9000 ? 23 : 0);
+    const crank = type === 'lap' || offset+9 > 20;
+    const [u,,v] = crank ? balance : seat;
+    const r = Math.min(load > 15000 ? 23 : 20, Math.max(14, crank ? 0 : offset+9,
+      top*.115+Math.sqrt(load/1000)*1.7, type === 'peg' ? 18 : 0, load > 9000 ? 23 : 0));
     const h = arm ? top : top-2;
     // Spun steel foot, rolled edge and central boss. Volume of the sheet
     // is independent of the larger contact envelope.
-    add(of,[x,0,z],{ rings:[[.01,0],[r,0],[r,.6],[r-.7,.9],[3,1.45],[1.55,2.4],[.01,2.4]],axis:'y' });
-    cylinder(of,x,0,z,r,1.45);
+    add(of,[u,0,v],{ rings:[[.01,0],[r,0],[r,.6],[r-.7,.9],[3,1.45],[1.55,2.4],[.01,2.4]],axis:'y' });
+    cylinder(of,u,0,v,r,1.45);
     boxes[0].grams = weight(of,Math.PI*r*r*.16+38);
-    post(x,z,h,cm(shaft));
+    if (crank && offset>.01) {
+      // Bend below the load. A short horizontal boom joins the lower
+      // column over the foot to the bearing under the instrument.
+      const bend = Math.min(h*.48,24), radius = cm(shaft);
+      post(u,v,bend,radius);
+      const size = [Math.abs(x-u)+2*radius,2*radius,Math.abs(z-v)+2*radius];
+      add(of,[0,0,0],{rod:[radius,offset],axis:'x',
+        mount:{x:u,y:bend,z:v,turn:Math.atan2(z-v,x-u)}});
+      boxes.push({of,at:[(x+u)/2,bend,(z+v)/2],size,span:size,
+        grams:weight(of,Math.PI*cm(wall)*(2*radius-cm(wall))*offset)});
+      add(of,[x,bend,z],{rod:[radius,h-bend],axis:'y'});
+      cylinder(of,x,bend,z,radius,h-bend,cm(wall));
+    } else post(x,z,h,cm(shaft));
     const d = Math.max(2.6,width+1.22);
     if (arm) {
       add(of,[x,top,z],{ rod:[.46,arm-.5],axis:'z' });

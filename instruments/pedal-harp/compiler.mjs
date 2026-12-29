@@ -47,11 +47,12 @@ function frame(s,p,g) {
     block('rubber',[a+k.length*.8,.083,z],[.048,.012,k.width+.004]);
     box(k.of,[a+k.length*.4,.08,z],[k.length+.02,.022,k.width+.005]);
   }
-  const r = c.width/2, h = c.height-f.height;
+  // Capital bears against the underside of the neck at its first pin.
+  const r = c.width/2, crown = pin(0)+.034-neck.height/2, h = crown-f.height;
   s.lathe(c.of,[axis,f.height,-.065],[[.001,0],[1.5*r,0],[1.5*r,.052],[r,.136],
-    [.86*r,h-.23],[1.35*r,h-.17],[1.5*r,h-.1],[1.15*r,h-.055],[.65*r,h-.018],[.001,h]],null,null,'y');
+    [.86*r,h-.23],[1.35*r,h-.17],[1.5*r,h-.1],[1.15*r,h-.055],[.65*r,h-.018],[.56*r,h],[.001,h]],null,null,'y');
   weigh(c.of,Math.PI*(r*r-(r-c.wall)**2)*h);
-  for (const y of [f.height+.035,f.height+.109,c.height-.22,c.height-.145,c.height-.092]) {
+  for (const y of [f.height+.035,f.height+.109,crown-.22,crown-.145,crown-.092]) {
     rod('brass',[axis,y,-.065],1.53*r,.013);
     weigh('brass',2*Math.PI*1.53*r*.013*.002);
   }
@@ -61,12 +62,16 @@ function frame(s,p,g) {
     const top = q===table;
     const arch = Array.from({length:17},(_,i)=>{
       const t = i/16;
-      return point([t*q.length,q.width/2*(1-.77*t**1.45),q.rise*(1-.68*t)]);
+      // Bevel the heel back to the pedal box lid without moving any
+      // string anchor. Limit the normal depth by the available rise.
+      const depth = q.rise*(1-.68*t);
+      return point([t*q.length,q.width/2*(1-.77*t**1.45),
+        top ? depth : Math.min(depth,t*q.length*rise/neck.length)]);
     });
     add(q.of,[0,0,0],{arch,side:top?1:-1});
     s.draw.at(-1).mount = mount;
     weigh(q.of,q.length*q.width*.69*q.wall*(top ? 1 : 1.48));
-    if (!top) for (const t of [0,1]) {
+    if (!top) for (const t of [1]) {
       const arch = Array.from({length:13},(_,i)=>{
         const a = i/12;
         return point([-q.rise*(1-.68*t)*(1-a),q.width/2*(1-.77*t)*Math.sqrt(a+.0001),.001]);
@@ -75,7 +80,7 @@ function frame(s,p,g) {
       s.draw.at(-1).mount = { x:cm(x(t)),y:cm(board(t)),tip:mount.tip+Math.PI/2 };
     }
     if (top) {
-      block('maple',[q.length/2,.006,0],[q.length,.023,.056]);
+      block('maple',[(q.length+.012)/2,.006,0],[q.length-.012,.023,.056]);
       s.draw.at(-1).mount = mount;
     }
     const corners = arch.flatMap(([u,w,h]) => [0,top ? h : -h].flatMap(v => [-w,w].map(z => [
@@ -83,7 +88,7 @@ function frame(s,p,g) {
       board(0)+(u*Math.sin(mount.tip)+v*Math.cos(mount.tip))/100,z/100])));
     s.bounds(q.of,corners,.006);
   }
-  const path = [[axis,pin(0)+.04,-.065],...Array.from({length:49},(_,i)=>[x(i/48),pin(i/48)+.034,-.065])];
+  const path = [[axis,pin(0)+.034,-.065],...Array.from({length:49},(_,i)=>[x(i/48),pin(i/48)+.034,-.065])];
   const radius = neck.height/2;
   add(neck.of,[0,0,0],{line:path.map(point),radius:cm(radius)});
   weigh(neck.of,Math.PI/4*1.14*neck.length*neck.height*neck.width);

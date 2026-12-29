@@ -394,6 +394,11 @@ export function stringZ(anchor, slot, count, spread = 0.78) {
   return anchor.z + anchor.depth * spread * (0.5 - slot / Math.max(1, count - 1));
 }
 
+// In a lap mount the quarter roll puts negative z at the upper edge.
+export function lapStringZ(anchor, slot, count, spread = .78) {
+  return stringZ(anchor,slot,count,-spread);
+}
+
 // Acoustic bridge with wings, angled bone saddle, and tie-block or pins.
 export function acousticBridge(shop, bridge, dx, surface, { style = 'tie', pins = 6, saddleOf = 'bone', pinOf = 'ivorySubstitute' } = {}) {
   const topY = bridge.y + bridge.height / 2;

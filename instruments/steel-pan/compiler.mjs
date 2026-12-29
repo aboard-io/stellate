@@ -123,31 +123,39 @@ export function compile(parts, fit, g, shop) {
     [2*radius,c*(skirt+.01)+2*s*radius,2*c*radius+s*(skirt+.01)]);
 
   // Both sticks travel in the local frame of the tilted bowl.
+  // Put the round rubber nose on the field normal. Even the steepest
+  // wall rises less than the shaft on its way out over the rolled rim.
+  const angle = Math.PI/4, dy = Math.cos(angle), dz = Math.sin(angle);
+  function target(p,row) {
+    const k = 2*sink/(R*R), d = p.radius/Math.hypot(1,k*row.ringR);
+    return [row.x*(1-k*d),row.y+.005+d,row.z*(1-k*d)];
+  }
   sticks.forEach((p, idx) => {
-    const vector = count + 3 * idx;
-    const at = [p.x, rimY + .09, p.z], mot = { vector };
-    shaft(p.stick, at, .0042, p.length, 'z', mot);
-    // Surgical-rubber wrapped playing tip (blue)
-    rod(p.of, [p.x, at[1], p.z - .022], p.radius, .032, 'z', mot, 'blue');
-    weigh(p.of, Math.PI * p.radius * p.radius * .032);
-    const length = p.length+.022;
-    box(p.stick, tilt([p.x,at[1],p.z-.022+length/2]),
-      [2*p.radius, 2*c*p.radius+s*length, c*length+2*s*p.radius]);
+    const mot = { vector:count + 3*idx };
+    const at = [p.x,rimY+.09,p.z], r = p.radius;
+    shaft(p.stick,at,.0042,p.length,'y',mot);
+    shop.draw.at(-1).angle = angle;
+    const nose = Array.from({length:9},(_,i)=>[Math.max(.0001,r*Math.sin(i*Math.PI/16)),-r*Math.cos(i*Math.PI/16)]);
+    lathe(p.of,at,[...nose,[r,.022],[.0042,.022]],mot,'blue','y');
+    shop.draw.at(-1).angle = angle;
+    weigh(p.of, Math.PI*r*r*(.022+2*r/3));
+    const ends = [at,...notes.filter(row=>(row.x<0 ? 0 : 1)===idx).map(row=>target(p,row))];
+    shop.bounds(p.stick,ends.flatMap(([x,y,z])=>[tilt([x,y,z]),tilt([x,y+p.length*dy,z+p.length*dz])]),r);
   });
   for (const q of shop.draw.slice(first)) q.mount = mount;
 
-  return fitted(fit.type, fit.model,
+  const result = fitted(fit.type, fit.model,
     { radius: [R] },
     outlets, voices,
     (note, force) => {
       const keys = keyFrame(count, fit.low, note, force);
       const row = notes[Math.max(0, Math.min(count - 1, note - fit.low))];
       const activeStick = row.x < 0 ? 0 : Math.min(1, sticks.length - 1);
-      const vecs = sticks.flatMap((p, idx) => idx === activeStick ? [
-        100 * (row.x - p.x),
-        100 * force * (row.y + .006 + p.radius - (rimY + .09)),
-        100 * (row.z - p.z)
-      ] : [0, 0, 0]);
+      const vecs = sticks.flatMap((p,idx) => idx === activeStick ?
+        target(p,row).map((v,i)=>100*(v-[p.x,rimY+.09,p.z][i])*force) : [0,0,0]);
       return keys.concat(vecs);
     });
+  // The two resting tips are the handles for the player's loudness.
+  result.handles = sticks.map(p=>({dial:'LOUD',at:point(tilt([p.x,rimY+.09,p.z])),by:[0,12,0]}));
+  return result;
 }

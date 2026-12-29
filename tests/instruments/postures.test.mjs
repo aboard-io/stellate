@@ -58,3 +58,19 @@ test('a static support waits for a throw to bring in dynamics and a slot reuses 
     assert(Math.abs(play('double-bass')-warm) < 4096);
   }
 });
+
+test('a light side impact leaves the three leaning endpin stands upright', async () => {
+  const { tosses } = await import('../table/harness.mjs');
+  for (const id of ['bowed-cello','double-bass','upright-bass']) {
+    const s=room(id);
+    assert(s.stand.pose.roll<-.1);
+    const e=await start(table([[id]]),{note:null});
+    e.render(.05);
+    assert(tosses(e,'ball',[id==='bowed-cello'?28:40,0,55],[-90,0,0]));
+    e.render(2);
+    const {damage,bodies}=e.status().tabletop;
+    assert(damage[0][1]>0 && damage[0][0]<2,id);
+    const body=bodies.find(b=>b[1]===0 && b[2]<0);
+    assert(body && Math.abs(body[9])>.999 && Math.hypot(...body.slice(3,6))<.1,id);
+  }
+});

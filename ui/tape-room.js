@@ -402,7 +402,7 @@ function make(canvas) {
     const pb = extra || S.hud?.placeBounds?.();
     if (pb) b = [Math.min(b[0], pb[0]), Math.min(b[1], pb[1]), Math.max(b[2], pb[2]), Math.max(b[3], pb[3])];
     if (b[0] > b[2]) b = [-40, -40, 40, 40];
-    S.studio.bounds(b, S.guests?.enclosure?.(), !S.guests || !!S.table.things.length);
+    S.studio.bounds(b, S.guests?.enclosure?.(), !S.guests || !!S.table.things.length, S.guests?.headroom?.());
   };
   /** project a world point [x, h, y] under an arbitrary view `v` */
   const vpOf = v => {
@@ -839,7 +839,7 @@ function make(canvas) {
     // the pools of light on the floor where heads and logs stand: never smaller on the screen than can be seen from far off
     const pools = [], pool = (x, y, r, px, c, a) => { const [, , w] = screen([x, 0, y]); if (w < 0.5) return; pools.push(x - X, 0.03, y - Z, Math.max(r, px * w / S.unit), ...c, a * 0.4); }, far = clamp((S.view.d - 260) / 500, 0, 1);
     if (far > 0) { S.table.things.forEach((t, k) => { if (!Path.wraps(t)) { const p = where(k); pool(p.x, p.y, 40, 44, t.kind === 'MAGNET' ? [0.9, 0.16, 0.12] : [0.4, 0.6, 1], 0.26 * far); } else if (t.kind !== 'POST') pool(t.x, t.y, 60, 90, [1, 0.72, 0.42], 0.30 * far); else pool(t.x, t.y, 14, 26, [0.65, 0.72, 0.85], 0.10 * far); }); S.table.heads.forEach((x, k) => { if (x.kind === 'OFF') return; const q = headAt(k); pool(q.x, q.y, 55, 80, LIGHTS[x.kind], (0.24 + S.lamp[k] * 0.7) * far); }); guests().forEach(g => pool(g.x, g.y, 55, 80, [1, 0.72, 0.42], (0.22 + (g.loud || 0) * 0.8) * far)); }
-    { let b = [1e9, 1e9, -1e9, -1e9]; S.table.things.forEach(t => { if (Path.wraps(t)) { const r = Path.radius(t); b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } }); guests().forEach(g => { b = [Math.min(b[0], g.x - g.r), Math.min(b[1], g.y - g.r), Math.max(b[2], g.x + g.r), Math.max(b[3], g.y + g.r)]; }); S.studio.bounds(b, S.guests?.enclosure?.(), !S.guests || !!S.table.things.length); }
+    { let b = [1e9, 1e9, -1e9, -1e9]; S.table.things.forEach(t => { if (Path.wraps(t)) { const r = Path.radius(t); b = [Math.min(b[0], t.x - r), Math.min(b[1], t.y - r), Math.max(b[2], t.x + r), Math.max(b[3], t.y + r)]; } }); guests().forEach(g => { b = [Math.min(b[0], g.x - g.r), Math.min(b[1], g.y - g.r), Math.max(b[2], g.x + g.r), Math.max(b[3], g.y + g.r)]; }); S.studio.bounds(b, S.guests?.enclosure?.(), !S.guests || !!S.table.things.length, S.guests?.headroom?.()); }
     S.studio.still = S.still; S.studio.level = (S.table.light ?? 80) / 100; S.studio.begin({ vp: S.vp, eye: S.eye, org: [X, Z], d: S.view.d, w, h, unit: S.unit, crisp: S.crisp, shade: shadeTex, lampAt: S.lampAt, lampCol: S.lampCol, rails: S.table.things.filter(t => Path.hangs(t) && t.kind !== 'WEIGHT').flatMap(t => { const r = Math.round((t.y - 30) / 60) * 60 + 30, o = t.y - r; return Math.abs(o) > 2.5 ? [[t.x, r], [t.x, r + (o > 0 ? 60 : -60)]] : [[t.x, r]]; }), hung: aloft() }, dt);
     seen.take(pr => S.studio.light(pr), S.studio.like());
     // ---- the shadows

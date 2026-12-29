@@ -8,12 +8,12 @@ test('ukulele has tenor proportions, 2+2 headstock, re-entrant G4 on top slot, a
   assert(spec.grams > 400 && spec.grams < 850, 'weight ' + spec.grams + ' g');
   assert(spec.draw.some(q => q.colour === 'blue' && q.motion), 'blue moving finger');
   assert.equal(spec.voices.map(v => v.note).join(','), '60,64,67,69');
-  // Re-entrant G4 (voice channel 2) is drawn on the positive-z bass slot
+  // Re-entrant G4 (voice channel 2) is drawn on the negative-z bass slot
   const g4Line = spec.draw.find(q => q.line && q.motion?.channel === 2);
   const slots = spec.draw.filter(q => q.line && q.motion?.channel < 4);
   assert.equal(slots.length,4);
-  assert.equal(g4Line.line[0][2], Math.max(...slots.map(q=>q.line[0][2])));
-  assert.deepEqual(slots.sort((a,b)=>b.line[0][2]-a.line[0][2]).map(q=>spec.voices[q.motion.channel].note),[67,60,64,69]);
+  assert.equal(g4Line.line[0][2], Math.min(...slots.map(q=>q.line[0][2])));
+  assert.deepEqual(slots.sort((a,b)=>a.line[0][2]-b.line[0][2]).map(q=>spec.voices[q.motion.channel].note),[67,60,64,69]);
 });
 
 test('spruce top, gut strings, and felt pick shift pitch, brightness, decay, and weight', async () => {

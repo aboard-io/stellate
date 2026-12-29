@@ -23,10 +23,14 @@ export function stroke(shop, p, pivot, arm) {
     { channel: 0, pivot: point(pivot), tip: -Math.asin(arm.travel/p.length) }) };
 }
 
-export function beater(shop, p, surface, ref, loss) {
+export function beater(shop, p, surface, ref, loss, x = 0) {
   const lift = Math.min(.05,p.length/2);
   const y = surface + lift + p.radius;
-  stick(shop, p, [0,y,0], 'z', { channel: 0, pivot: point([0,y,p.length]), roll: -Math.asin(lift/p.length) });
+  stick(shop, p, [x,y,0], 'z', { channel: 0, pivot: point([x,y,p.length]), roll: -Math.asin(lift/p.length) });
+  return strike(p,ref,loss);
+}
+
+export function strike(p,ref,loss) {
   return { pos: (material(p.of).hard/material(ref.stick).hard) ** .2 / loss**.1,
     damp: Math.sqrt(loss) };
 }

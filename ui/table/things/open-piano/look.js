@@ -35,7 +35,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "maple",
-   "at": [0,70,33],
+   "at": [0,69,33],
    "size": [94,4,54],
    "piece": 4
   },
@@ -70,7 +70,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-45,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 0,
@@ -114,7 +114,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [-43.71429,74.6,10.65],
+   "at": [-43.71429,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 1,
@@ -137,7 +137,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-43.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 1,
@@ -204,7 +204,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-42,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 2,
@@ -248,7 +248,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [-41.14286,74.6,10.65],
+   "at": [-41.14286,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 3,
@@ -271,7 +271,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-40.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 3,
@@ -338,7 +338,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-39,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 4,
@@ -405,7 +405,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-37.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 5,
@@ -449,7 +449,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [-36,74.6,10.65],
+   "at": [-36,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 6,
@@ -472,7 +472,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-36,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 6,
@@ -539,7 +539,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-34.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 7,
@@ -583,7 +583,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [-33.42857,74.6,10.65],
+   "at": [-33.42857,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 8,
@@ -606,7 +606,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-33,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 8,
@@ -673,7 +673,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-31.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 9,
@@ -717,7 +717,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [-30.85714,74.6,10.65],
+   "at": [-30.85714,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 10,
@@ -740,7 +740,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-30,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 10,
@@ -807,7 +807,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-28.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 11,
@@ -874,7 +874,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-27,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 12,
@@ -918,7 +918,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [-25.71429,74.6,10.65],
+   "at": [-25.71429,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 13,
@@ -941,7 +941,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-25.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 13,
@@ -1008,7 +1008,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-24,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 14,
@@ -1052,7 +1052,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [-23.14286,74.6,10.65],
+   "at": [-23.14286,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 15,
@@ -1075,7 +1075,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-22.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 15,
@@ -1142,7 +1142,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-21,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 16,
@@ -1209,7 +1209,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-19.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 17,
@@ -1253,7 +1253,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [-18,74.6,10.65],
+   "at": [-18,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 18,
@@ -1276,7 +1276,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-18,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 18,
@@ -1343,7 +1343,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-16.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 19,
@@ -1387,7 +1387,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [-15.42857,74.6,10.65],
+   "at": [-15.42857,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 20,
@@ -1410,7 +1410,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-15,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 20,
@@ -1477,7 +1477,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-13.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 21,
@@ -1521,7 +1521,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [-12.85714,74.6,10.65],
+   "at": [-12.85714,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 22,
@@ -1544,7 +1544,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-12,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 22,
@@ -1611,7 +1611,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-10.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 23,
@@ -1678,7 +1678,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-9,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 24,
@@ -1722,7 +1722,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [-7.71429,74.6,10.65],
+   "at": [-7.71429,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 25,
@@ -1745,7 +1745,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-7.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 25,
@@ -1812,7 +1812,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-6,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 26,
@@ -1856,7 +1856,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [-5.14286,74.6,10.65],
+   "at": [-5.14286,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 27,
@@ -1879,7 +1879,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-4.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 27,
@@ -1946,7 +1946,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-3,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 28,
@@ -2013,7 +2013,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [-1.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 29,
@@ -2057,7 +2057,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,74.6,10.65],
+   "at": [0,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 30,
@@ -2080,7 +2080,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [0,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 30,
@@ -2147,7 +2147,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [1.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 31,
@@ -2191,7 +2191,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [2.57143,74.6,10.65],
+   "at": [2.57143,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 32,
@@ -2214,7 +2214,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [3,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 32,
@@ -2281,7 +2281,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [4.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 33,
@@ -2325,7 +2325,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [5.14286,74.6,10.65],
+   "at": [5.14286,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 34,
@@ -2348,7 +2348,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [6,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 34,
@@ -2415,7 +2415,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [7.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 35,
@@ -2482,7 +2482,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [9,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 36,
@@ -2526,7 +2526,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [10.28571,74.6,10.65],
+   "at": [10.28571,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 37,
@@ -2549,7 +2549,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [10.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 37,
@@ -2616,7 +2616,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [12,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 38,
@@ -2660,7 +2660,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [12.85714,74.6,10.65],
+   "at": [12.85714,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 39,
@@ -2683,7 +2683,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [13.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 39,
@@ -2750,7 +2750,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [15,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 40,
@@ -2817,7 +2817,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [16.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 41,
@@ -2861,7 +2861,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [18,74.6,10.65],
+   "at": [18,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 42,
@@ -2884,7 +2884,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [18,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 42,
@@ -2951,7 +2951,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [19.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 43,
@@ -2995,7 +2995,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [20.57143,74.6,10.65],
+   "at": [20.57143,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 44,
@@ -3018,7 +3018,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [21,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 44,
@@ -3085,7 +3085,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [22.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 45,
@@ -3129,7 +3129,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [23.14286,74.6,10.65],
+   "at": [23.14286,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 46,
@@ -3152,7 +3152,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [24,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 46,
@@ -3219,7 +3219,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [25.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 47,
@@ -3286,7 +3286,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [27,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 48,
@@ -3330,7 +3330,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [28.28571,74.6,10.65],
+   "at": [28.28571,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 49,
@@ -3353,7 +3353,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [28.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 49,
@@ -3420,7 +3420,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [30,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 50,
@@ -3464,7 +3464,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [30.85714,74.6,10.65],
+   "at": [30.85714,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 51,
@@ -3487,7 +3487,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [31.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 51,
@@ -3554,7 +3554,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [33,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 52,
@@ -3621,7 +3621,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [34.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 53,
@@ -3665,7 +3665,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [36,74.6,10.65],
+   "at": [36,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 54,
@@ -3688,7 +3688,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [36,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 54,
@@ -3755,7 +3755,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [37.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 55,
@@ -3799,7 +3799,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [38.57143,74.6,10.65],
+   "at": [38.57143,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 56,
@@ -3822,7 +3822,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [39,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 56,
@@ -3889,7 +3889,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [40.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 57,
@@ -3933,7 +3933,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [41.14286,74.6,10.65],
+   "at": [41.14286,74.9,10.65],
    "size": [1.196,1.2,9.3],
    "motion": {
     "channel": 58,
@@ -3956,7 +3956,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [42,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 58,
@@ -4023,7 +4023,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [43.5,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 59,
@@ -4090,7 +4090,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "beech",
    "at": [45,73,3.6],
-   "rod": [0.2,2.4],
+   "rod": [0.2,2.28],
    "axis": "y",
    "motion": {
     "channel": 60,

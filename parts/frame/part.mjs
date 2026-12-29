@@ -12,7 +12,7 @@ export function keyboard(shop, stand, clearance) {
     plank(stand.of, [x,height/2,0], [wall,height,depth]);
     plank(stand.of, [x,height+.1+lift/2,-.104], [wall,.2+lift,.312]);
   }
-  plank(stand.of, [0, bed + .008, .15], [width, .03, .19]);
+  plank(stand.of, [0, bed - .002, .15], [width, .03, .19]);
   plank(stand.of, [0, bed + .12, -.23], [width, .028, wall]);
   plank(stand.of, [0, bed + .12, -.01], [width, .022, .016]);
   plank(stand.of, [0, bed + .163, -.16], [width, .026, .01]);

@@ -64,12 +64,16 @@ function rotary(shop, p, x, y, i) {
 }
 
 function branch(shop, p, tube, x, y, i) {
-  const r = tube.bore * .78, z = tube.ferrule * (i + 1.6);
+  const r = tube.bore * .78;
+  // The two banks leave opposite faces of the rotor. Nest the short
+  // second slide one plane deeper than its neighbors.
+  const z = tube.ferrule * (i >= 4 ? -(i===5 ? 2.25 : 1.22) : i+1.6);
   const dir = i%4 < 2 ? -1 : 1;
   const n = Math.ceil(p.length / (p.rotor ? .53 : 1.05));
-  const leg = (p.length - 2 * z - (2*n - 1) * Math.PI * r) / (2*n);
-  const start = y - (p.rotor ? .025 : .045);
-  const points = [[x, p.rotor ? y : start, 0], [x + dir * .001, start, z]];
+  const leg = (p.length - 2 * Math.abs(z) - (2*n - 1) * Math.PI * r) / (2*n);
+  const start = y - (p.rotor ? .036 : .045);
+  const port = p.rotor ? Math.sign(z)*.014 : 0;
+  const points = [[x, p.rotor ? y-.010 : start, port], [p.rotor ? x : x+dir*.001, start, z]];
   for (let k = 0; k < 2*n - 1; ++k) {
     const down = k % 2 === 0;
     const h = start - (down ? leg : 0);
@@ -78,13 +82,16 @@ function branch(shop, p, tube, x, y, i) {
       points.push([x + dir * r * (2*k + 1 - Math.cos(a)), h + (down ? -1 : 1) * r * Math.sin(a), z]);
     }
   }
-  points.push([points.at(-1)[0], start, z], [x + dir * .001, start + 2*r, z],
-    [x, p.rotor ? y : start + 2*r, 0]);
+  points.push([points.at(-1)[0], start, z]);
+  if (p.rotor) points.push([x+dir*2*r,y-.028,z], [x+dir*.006,y-.007,port]);
+  else points.push([x + dir * .001, start + 2*r, z], [x, start + 2*r, 0]);
+  // Turn the short bank up, clear of the diagonal bypass below it.
+  if (i >= 4) for (const v of points) v[1] = 2*y-v[1];
   // Telescoping slide stockings, one per return leg.
   const inner=tube.bore+2*tube.wall, wall=tube.wall*1.5;
   for (let k=0;k<2*n;k++) {
     const l=leg*.72;
-    shop.lathe(p.sleeve,[x+dir*r*k,start-leg*.88,z],
+    shop.lathe(p.sleeve,[x+dir*(p.rotor ? 2 : 1)*r*k,i>=4 ? 2*y-start+leg*.88-l : start-leg*.88,z],
       [[inner/2,0],[inner/2+wall,0],[inner/2+wall,l],[inner/2,l]],null,null,'y');
     shop.weigh(p.sleeve,shell(inner,wall,l));
   }

@@ -165,7 +165,7 @@ function validate(p, values, rules, base, line) {
       if (typeof base[k] !== 'string' || rules.enums?.[k]) throw Error(line);
       material(v);
     } else if (![v].flat().every(n => Number.isFinite(n) &&
-        (n > 0 || ['at', 'offset', 'angle', 'x', 'y', 'z'].includes(k)))) throw Error(line);
+        (n > 0 || (k === 'seat' && n === 0) || ['at', 'offset', 'angle', 'x', 'y', 'z'].includes(k)))) throw Error(line);
   }
   if (p.finish && values.of && !values.finish) p.finish = p.of === base.of ? base.finish : p.of;
 }

@@ -27,7 +27,7 @@ export function compile(parts, fit, g, shop) {
     const len = Math.max(w, h, d), perim = 2 * (w + h + d - len);
     weigh(mat, perim * t * len);
   };
-  const halfW = width / 2, span = width - .18;
+  const halfW = width / 2, span = width - .22;
   const footH = .085;
   const crownY = height - .12; // top cap of every hanging tube
   const hammerVec = tubes.length;

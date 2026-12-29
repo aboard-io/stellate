@@ -267,10 +267,10 @@ function make(gl) {
   const LEAN = unit([-26, 92, 38]);
   const studio = {
     level: 0.8, still: false, clear: toned(BACK), state: S,
-    bounds(b, room, rig = true) {
+    bounds(b, room, rig = true, tallest = 0) {
       S.finish = finishes[room?.walls] || plainFinish;
       S.rig = rig;
-      S.roof = room?.h || (rig ? TOP : 360);
+      S.roof = Math.max(room?.h || (rig ? TOP : 360), tallest + 48);
       S.railY = rig ? RAILS : S.roof - 32;
       S.loop = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2, (b[2] - b[0]) / 2, (b[3] - b[1]) / 2];
       if (room?.dragging && S.goal) return;

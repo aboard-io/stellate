@@ -19,8 +19,8 @@ export function compile(parts, fit, g, shop) {
     const h = parts[b.after], k = parts[h.after];
     if (h.type !== 'hammer' || k.type !== 'key' || parts[k.after] !== stand)
       throw Error('Join frame, key, hammer and bar');
-    keyCap(shop,k,pivot,i,sharp,corners);
-    linkage(shop,h,pivot,x,i);
+    keyCap(shop,k,pivot,i,sharp,corners,.019);
+    linkage(shop,h,pivot,x,i,sharp);
     hammer(shop,h,[x,y-.045,z+h.length],i,false,corners);
     return h;
   }

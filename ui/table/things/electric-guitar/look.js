@@ -965,9 +965,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-29.35,5.45,1.712],
-    [35.45,5.7,2.736],
-    [37.75,5.4,2.592]
+    [-29.35,5.45,-1.712],
+    [35.45,5.7,-2.736],
+    [37.75,5.4,-2.592]
    ],
    "radius": 0.0585,
    "motion": {
@@ -980,9 +980,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-29.35,5.45,1.0272],
-    [35.45,5.7,1.6416],
-    [37.75,5.4,1.5552]
+    [-29.35,5.45,-1.0272],
+    [35.45,5.7,-1.6416],
+    [37.75,5.4,-1.5552]
    ],
    "radius": 0.0455,
    "motion": {
@@ -995,9 +995,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-29.35,5.45,0.3424],
-    [35.45,5.7,0.5472],
-    [37.75,5.4,0.5184]
+    [-29.35,5.45,-0.3424],
+    [35.45,5.7,-0.5472],
+    [37.75,5.4,-0.5184]
    ],
    "radius": 0.033,
    "motion": {
@@ -1010,9 +1010,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-29.35,5.45,-0.3424],
-    [35.45,5.7,-0.5472],
-    [37.75,5.4,-0.5184]
+    [-29.35,5.45,0.3424],
+    [35.45,5.7,0.5472],
+    [37.75,5.4,0.5184]
    ],
    "radius": 0.025,
    "motion": {
@@ -1025,9 +1025,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-29.35,5.45,-1.0272],
-    [35.45,5.7,-1.6416],
-    [37.75,5.4,-1.5552]
+    [-29.35,5.45,1.0272],
+    [35.45,5.7,1.6416],
+    [37.75,5.4,1.5552]
    ],
    "radius": 0.025,
    "motion": {
@@ -1040,9 +1040,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-29.35,5.45,-1.712],
-    [35.45,5.7,-2.736],
-    [37.75,5.4,-2.592]
+    [-29.35,5.45,1.712],
+    [35.45,5.7,2.736],
+    [37.75,5.4,2.592]
    ],
    "radius": 0.025,
    "motion": {
@@ -1109,12 +1109,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [31.45306,0,-2.85],
+   "at": [13.96397,0,-2.19881],
    "rings": [
     [0.01,0],
-    [26.5030577471395,0],
-    [26.5030577471395,0.6],
-    [25.8030577471395,0.9],
+    [14,0],
+    [14,0.6],
+    [13.3,0.9],
     [3,1.45],
     [1.55,2.4],
     [0.01,2.4]
@@ -1125,23 +1125,23 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [31.45306,0,-2.85],
-   "rod": [1,26.7715632],
+   "at": [13.96397,0,-2.19881],
+   "rod": [1,11.52],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "springSteel",
-   "at": [31.45306,26.77156,-2.85],
-   "rod": [0.8,29.002526800000002],
+   "at": [13.96397,11.52,-2.19881],
+   "rod": [0.8,12.48],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "rubber",
-   "at": [31.45306,25.77156,-2.85],
+   "at": [13.96397,10.52,-2.19881],
    "rod": [1.24,2],
    "axis": "y",
    "holder": true,
@@ -1149,17 +1149,39 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
+   "at": [0,0,0],
+   "rod": [1,17.501209028070036],
+   "axis": "x",
+   "mount": {
+    "x": 13.96397,
+    "y": 24,
+    "z": -2.19881,
+    "turn": -0.03721687741826311
+   },
+   "holder": true,
+   "piece": 2
+  },
+  {
+   "of": "springSteel",
+   "at": [31.45306,24,-2.85],
+   "rod": [1,31.77409],
+   "axis": "y",
+   "holder": true,
+   "piece": 3
+  },
+  {
+   "of": "springSteel",
    "at": [31.45306,56.27409,-2.85],
    "size": [2.6,1,6.82],
    "holder": true,
-   "piece": 2
+   "piece": 4
   },
   {
    "of": "rubber",
    "at": [31.45306,57.27409,-2.85],
    "size": [2.6,1,5.62],
    "holder": true,
-   "piece": 2
+   "piece": 4
   }
  ],
  "motions": {},
@@ -1334,7 +1356,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   "pose": {
    "x": -0.29492452279121295,
    "y": 81.1873966859031,
-   "z": -5.05,
+   "z": -5.049999999999999,
    "tip": -0.20943951023931956,
    "roll": 1.5707963267948966
   },

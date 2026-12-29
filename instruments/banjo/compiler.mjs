@@ -3,7 +3,7 @@ import { span } from '../../parts/bridge/part.mjs';
 import { courses, measure as gauge, stringFrame } from '../../parts/string/part.mjs';
 import { shell as cylVol } from '../../parts/tube/part.mjs';
 import { bridgeMeasure, bridgeCoupling, decayRatio, strikeControls, skinResponse, coursePitch, averageLoss } from '../../parts/plucked/acoustics.mjs';
-import { taperedNeck, fingerboard, nutBlock, symmetricHeadstock, drawCourse, bluePickPlayer, stringZ } from '../../parts/plucked/shapes.mjs';
+import { taperedNeck, fingerboard, nutBlock, symmetricHeadstock, drawCourse, bluePickPlayer, lapStringZ } from '../../parts/plucked/shapes.mjs';
 
 export function reference(g, parts) {
   const [pot] = g.all('shell');
@@ -86,14 +86,14 @@ export function compile(parts, fit, g, shop) {
   });
 
   // Breakaway 4: bone nut + 5th-string pip + protruding 5th-string geared tuner at 5th fret (-z)!
-  const fifthZ = nut.depth * 0.60;
+  const fifthZ = -nut.depth * 0.60;
   shop.block(nut.of, [dx + nut.x, nut.y, 0], [nut.width, nut.height, nut.depth]);
   shop.block(pip.of, [dx + pip.x, pip.y, fifthZ * 0.78], [pip.width, pip.height, 0.006]);
-  shop.shaft('chrome', [dx + pip.x - 0.008, headY - 0.004, fifthZ - 0.006], 0.0035, 0.024, 'z');
-  shop.block('ivorySubstitute', [dx + pip.x - 0.008, headY - 0.004, fifthZ + 0.022], [0.015, 0.010, 0.005]);
+  shop.shaft('chrome', [dx + pip.x - 0.008, headY - 0.004, fifthZ - 0.020], 0.0035, 0.026, 'z');
+  shop.block('ivorySubstitute', [dx + pip.x - 0.008, headY - 0.004, fifthZ - 0.022], [0.015, 0.010, 0.005]);
   shop.bounds(nut.of, [
-    [dx + nut.x - 0.005, headY - 0.014, -nut.depth / 2],
-    [dx + pip.x + 0.005, nut.y + nut.height, fifthZ + 0.026],
+    [dx + nut.x - 0.005, headY - 0.014, nut.depth / 2],
+    [dx + pip.x + 0.005, nut.y + nut.height, fifthZ - 0.026],
   ], 0);
 
   // Breakaway 5: 2+2 paddle banjo headstock with 4 ivory-substitute buttons
@@ -131,11 +131,11 @@ export function compile(parts, fit, g, shop) {
   const voices = sorted.map((s, voiceIdx) => {
     const slot = physical.indexOf(s);
     const startAnchor = parts[s.from];
-    const startZ = startAnchor === pip ? fifthZ * 0.78 : stringZ(nut, slot - 1, 4, 0.78);
+    const startZ = startAnchor === pip ? fifthZ * 0.78 : lapStringZ(nut, slot - 1, 4, 0.78);
     const pts = [
       [dx + startAnchor.x, startAnchor.y + startAnchor.height / 2, startZ],
-      [dx + bridge.x, bridge.y + bridge.height / 2, stringZ(bridge, slot, physical.length, 0.78)],
-      [dx + tail.x, tail.y + tail.height / 2, stringZ(tail, slot, physical.length, 0.72)],
+      [dx + bridge.x, bridge.y + bridge.height / 2, lapStringZ(bridge, slot, physical.length, 0.78)],
+      [dx + tail.x, tail.y + tail.height / 2, lapStringZ(tail, slot, physical.length, 0.72)],
     ];
     drawCourse(shop, { of: s.of, diameter: s.diameter, points: pts, channel: voiceIdx });
     const ratio = coursePitch(s, span(s, parts), ref.strings[voiceIdx]);

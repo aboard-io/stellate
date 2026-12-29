@@ -1,3 +1,4 @@
+import { contouredSolidBody } from '../plucked/shapes.mjs';
 import { point, cm, speed } from '../../tools/instruments/core.mjs';
 import { openingOf } from '../soundhole/part.mjs';
 
@@ -35,6 +36,8 @@ export function soundboard(shop, plates, refs, rib, belly, hole, dx) {
     const top = p === belly, ref = refs[i];
     const stiffness = speed(p.of, ref.of) * (p.wall/ref.wall);
     body *= Math.sqrt(stiffness * (ref.length/p.length) * (ref.width/p.width));
+    if (!rib && belly.contour)
+      return { body, ...contouredSolidBody(shop,{top:belly,dx}) };
     const rows = arch({ ...p, outline: belly.outline }, top && cut);
     add(p.of, [dx, top ? rim : base, 0], { arch: rows, side: top ? 1 : -1 });
     // The inside of the box is in shadow, even under the Room lights.

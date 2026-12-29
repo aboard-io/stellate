@@ -55,6 +55,9 @@ export function compile(p,fit,g,shop,detail = {}) {
   const edge = belly.length/2, middle = back.rise+sides.height/2;
   const lift = spike ? edge+spike.width : 0;
   const s = bench(shop,lift,middle,-(edge+nut.x-head.length)/2);
+  const rack = spike && shop.hold('endpin', {
+    grip:[0,0,0], height:.0374, seat:s.place([0,0,0]), roll:-8
+  });
   if (!spike) {
     const knees = !!detail.ties;
     shop.hold(knees ? 'knees' : 'shoulder', knees ?
@@ -78,9 +81,10 @@ export function compile(p,fit,g,shop,detail = {}) {
     s.shaft(spike.of,[edge,middle,0],r,spike.width,'x');
     s.shaft('ebony',[edge-.002,middle,0],r*3,.024,'x');
     // Endpin in a weighted floor stop.
-    const stop = Math.max(.084,spike.width*.4);
+    const stop = rack ? r+.002 : Math.max(.084,spike.width*.4);
     s.shaft('rubber',[lift-.009,middle,0],stop,.009,'x');
-    s.box(spike.of,[edge+spike.width/2,middle,0],[spike.width,2*stop,2*stop]);
+    const width = 2*Math.max(stop,3*r);
+    s.box(spike.of,[edge+spike.width/2,middle,0],[spike.width,width,width]);
   }
   const loss = plates.reduce((v,q,i)=>v*(material(q.of).loss/material(ref.plates[i].of).loss)**.08,1);
   const scale = belly.length/.75;

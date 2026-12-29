@@ -29,9 +29,9 @@ function balanced(s,meshes) {
 // pedal boards. An isolated foot above the floor can leave a stable hull.
 const contacts = new Map();
 for (const [count,ids] of [
-  [1,'cowbell jazz-kick room-kick open-piano saron tabla tambourine tapper'],
-  [2,'bowed-cello double-bass upright-bass gong-ageng'],
-  [3,'bongo conga mridangam steel-pan surdo timbales'],
+  [1,'cowbell open-piano saron tabla tambourine tapper'],
+  [2,'gong-ageng'],
+  [3,'bongo conga jazz-kick room-kick mridangam steel-pan surdo timbales'],
   [4,'celesta clav concert-vibraphone crotales dhol harpsichord kendang koto marimba pedal-harp steel-marimba taiko tonewheel-organ tubular-bells upright-piano xylophone'],
   [5,'reed-piano tine-piano']
 ]) for (const id of ids.split(' ')) contacts.set(id,count);
@@ -60,6 +60,8 @@ const mass = {
   'steel-pan':[9000,11000], saron:[7000,12000], 'gong-ageng':[38000,55000],clav:[33000],harpsichord:[40000],'tine-piano':[59000],
   accordion:[11700],harmonium:[10000],'pipe-organ':[19000],'concert-vibraphone':[58000],
   xylophone:[30000,36000],crotales:[14000,16000],'tubular-bells':[85000],
+  'closed-hat':[1900,2400], 'open-hat':[1900,2400], crash:[1000,1250], 'jazz-ride':[1800,2100],
+  'room-kick':[10000,13000], 'jazz-kick':[8000,10000], 'overdriven-guitar':[3500,4200], 'music-box':[800,1300],
   kalimba:[366],glockenspiel:[12870],timbales:[10000,15000],
   bongo:[3200,4500], conga:[11000,12700], mridangam:[6000,10000], kendang:[6000,9000],
   taiko:[16000,21000], tabla:[5000,7000], surdo:[4500,7000], dhol:[7000,14000],
@@ -189,7 +191,7 @@ test('neighboring mallets pass clear and the pedal stops above its base',()=>{
 });
 
 test('strings fall from bass to treble, with the chinrest beside the bass course',()=>{
-  for (const id of ['violin','viola','fiddle','bowed-cello','double-bass','bass-viol','upright-bass','steel-guitar','nylon-guitar','electric-guitar','finger-bass']) {
+  for (const id of ['violin','viola','fiddle','bowed-cello','double-bass','bass-viol','upright-bass']) {
     const p=readParts(id), s=assembleRoom(p);
     const offsets=s.voices.map(v=>s.draw.find(q=>q.line && q.motion?.channel===v.channel).line[1][2]);
     assert(offsets.every((z,i)=>!i || z<offsets[i-1]),id);
@@ -207,4 +209,125 @@ test('both erhu strings meet the saddle without cutting through the foot',()=>{
     assert(bridge.every(b=>!crosses(a,b)));
     assert(bridge.some(b=>gap(a,b,.1)<.025));
   }
+});
+
+test('lap courses descend in Room height, with short and re-entrant strings first',()=>{
+  const order = {banjo:[67,50,55,59,62],ukulele:[67,60,64,69]};
+  let count = 0;
+  for (const [id] of instruments) {
+    const s = assembleRoom(readParts(id));
+    const foot = s.draw.find(q=>q.holder && q.rings);
+    if (foot && s.grams<=15000) assert(foot.rings[1][0]<=20,id);
+    if (s.stand?.type!=='lap') continue;
+    count++;
+    const {tip,y}=s.stand.pose;
+    const heights=(order[id] || s.voices.map(v=>v.note)).map(note=>{
+      const {channel}=s.voices.find(v=>v.note===note);
+      const [x,,z]=s.draw.find(q=>q.line && q.motion?.channel===channel).line[1];
+      return y+x*Math.sin(tip)-z*Math.cos(tip);
+    });
+    assert(heights.every((v,i)=>!i || v<heights[i-1]),id);
+    const {thing}=parse('thing study v1\n'+s.spl,'study');
+    const body=thing.solids.length-new Set(s.draw.filter(q=>q.holder).map(q=>q.piece)).size;
+    const grams=s.masses.slice(0,body);
+    for (const j of [1,2]) {
+      const center=grams.reduce((v,g,i)=>v+g*thing.solids[i][j],0)/grams.reduce((a,b)=>a+b);
+      assert(Math.abs(center-thing.solids[body][j])<.001,id);
+    }
+  }
+  assert(count>=11);
+});
+
+test('pads and cups stop outside the bore throughout closure',()=>{
+  for (const id of ['flute','clarinet','oboe','bassoon','baritone-sax']) {
+    const {pose}=geometry(id);
+    for (const u of [0,.25,.5,.75,1]) {
+      const m=pose({more:Array(128).fill(u)});
+      const tubes=m.filter(a=>!a.q.motion && a.q.rings?.[1][1]>8);
+      const pads=m.filter(a=>a.q.motion?.channel>0);
+      assert(tubes.length && pads.length,id);
+      for (const a of tubes) for (const b of pads) assert(!crosses(a,b),id+' '+a.i+' / '+b.i);
+    }
+  }
+});
+
+test('pressed keys clear both beds, trackers fan out and rising shanks miss the rail',()=>{
+  for (const [id,index,count] of [['celesta',8,49],['open-piano',5,61],['tine-piano',91,73]]) {
+    const {pose}=geometry(id);
+    for (const u of [0,.5,1]) {
+      const m=pose({more:Array(128).fill(u)}), rail=m[index];
+      if (id==='tine-piano') {
+        const shanks=m.filter(a=>a.q.motion?.roll && a.q.axis==='z' && a.q.of==='beech');
+        assert.equal(shanks.length,count);
+        for (const a of shanks) assert(!crosses(rail,a));
+      } else {
+        const keys=m.filter(a=>a.q.motion && a.q.size && ['ivorySubstitute','ebony'].includes(a.q.of));
+        assert.equal(keys.length,count);
+        for (const k of keys) assert(k.lo[1]>rail.hi[1]);
+        if (id==='celesta') {
+          const trackers=m.filter(a=>a.q.line && a.q.of==='beech');
+          assert.equal(trackers.length,count);
+          for (const a of trackers) for (const b of trackers) if (a.i<b.i) assert(!crosses(a,b));
+        }
+      }
+    }
+  }
+});
+
+test('the short slides clear the long slides and the flute axles are separate',()=>{
+  const horn=geometry('horn').pose();
+  const loops=horn.filter(a=>a.q.line?.length>10 && a.q.line.length<80 && a.q.radius===.645);
+  assert.equal(loops.length,6);
+  for (const [i,a] of loops.entries()) for (const b of loops.slice(i+1)) assert(!crosses(a,b));
+  const {pose}=geometry('flute');
+  for (const u of [0,.25,.5,.75,1]) {
+    const m=pose({more:Array(128).fill(u)});
+    const axles=m.filter(a=>a.q.of==='silver' && a.q.axis==='y' && a.q.rod?.[1]>5);
+    assert.equal(axles.length,4);
+    for (const a of axles) for (const b of axles) if (a.i<b.i) assert(!crosses(a,b));
+    const cups=m.filter(a=>a.q.motion && a.q.rod);
+    for (const a of cups) for (const b of m.slice(axles[0].i)) assert(!crosses(a,b));
+  }
+});
+
+test('the pedal brings the felt to the batter and the hat rims only meet when closed',()=>{
+  for (const id of ['jazz-kick','room-kick']) {
+    const {s,pose}=geometry(id);
+    const drum=s.masses.slice(3).reduce((a,b)=>a+b);
+    assert(drum>=mass[id][0] && drum<=mass[id][1],id);
+    let last=20;
+    for (const u of [0,.25,.5,.75,1]) {
+      const m=pose({told:[60,u,0]}), heads=m.filter(a=>a.q.of==='calfskin');
+      assert.equal(heads.length,2);
+      const felt=m.find(a=>a.q.of==='damperFelt'), skin=heads.find(a=>a.q.motion);
+      const d=gap(felt,skin,20);
+      assert(d<last && !crosses(felt,skin),id);
+      last=d;
+    }
+    assert(last<.001,id);
+  }
+  for (const [id,space] of [['closed-hat',0],['open-hat',1.5]]) {
+    const pair=geometry(id).pose().filter(a=>a.q.of==='bronze');
+    assert.equal(pair.length,2);
+    assert(Math.abs(pair[1].lo[1]-pair[0].hi[1]-space)<.001);
+  }
+});
+
+test('both pan sticks clear the rim and reach all 24 fields',()=>{
+  const {pose,s}=geometry('steel-pan');
+  for (const v of s.voices) for (const u of [.25,.5,.75,1]) {
+    const m=pose({told:[v.note,u,0]}), sticks=m.filter(a=>a.q.motion?.vector!=null);
+    const bowl=m.find(a=>a.q.rings && !a.q.motion);
+    const field=m.find(a=>a.q.curvature && a.q.motion.channel===v.channel);
+    for (const a of sticks) assert(!crosses(a,bowl),v.note);
+    if (u===1) assert(sticks.some(a=>a.q.of==='rubber' && gap(a,field,.1)<.04),v.note);
+  }
+});
+
+test('the harp shell and neck land on their supports and the tail clears the cello top',()=>{
+  const m=geometry('pedal-harp').pose();
+  assert(Math.abs(m[27].lo[1]-m[4].hi[1])<.001);
+  assert(!crosses(m[19],m[29]));
+  const c=geometry('plucked-cello').pose();
+  assert(gap(c[2],c[9],3)>2);
 });

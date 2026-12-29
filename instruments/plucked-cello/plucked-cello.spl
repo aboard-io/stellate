@@ -7,7 +7,7 @@ set neck x=-.495 y=.201 width=.28 height=.064
 set board x=-.34 y=.24 width=.59 height=.014
 set nut x=-.635 y=.249
 set bridge x=.055 y=.244 height=.086 depth=.09 of=maple
-set tail x=.26 y=.208 width=.18 height=.025
+set tail x=.26 y=.232 seat=0 width=.18 height=.025
 remove head
 scroll crown after nut length=.17 radius=.032
 room

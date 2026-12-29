@@ -755,20 +755,20 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "bone",
-   "at": [-13.35,8,1.4508],
+   "at": [-13.35,8,-1.4508],
    "size": [0.4,0.6,0.6],
    "piece": 3
   },
   {
    "of": "chrome",
-   "at": [-14.15,6.7,1.26],
-   "rod": [0.35,2.4],
+   "at": [-14.15,6.7,-3.86],
+   "rod": [0.35,2.6],
    "axis": "z",
    "piece": 3
   },
   {
    "of": "ivorySubstitute",
-   "at": [-14.15,6.7,4.06],
+   "at": [-14.15,6.7,-4.06],
    "size": [1.5,1,0.5],
    "piece": 3
   },
@@ -946,9 +946,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "bronze",
    "at": [0,0,0],
    "line": [
-    [-30.05,8.35,1.209],
-    [36.65,8.9,1.131],
-    [45.55,8.4,0.756]
+    [-30.05,8.35,-1.209],
+    [36.65,8.9,-1.131],
+    [45.55,8.4,-0.756]
    ],
    "radius": 0.028,
    "motion": {
@@ -961,7 +961,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-30.05,8.35,0.403],
+    [-30.05,8.35,-0.403],
     [36.65,8.9,0],
     [45.55,8.4,0]
    ],
@@ -976,9 +976,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-30.05,8.35,-0.403],
-    [36.65,8.9,-1.131],
-    [45.55,8.4,-0.756]
+    [-30.05,8.35,0.403],
+    [36.65,8.9,1.131],
+    [45.55,8.4,0.756]
    ],
    "radius": 0.025,
    "motion": {
@@ -991,9 +991,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-30.05,8.35,-1.209],
-    [36.65,8.9,-2.262],
-    [45.55,8.4,-1.512]
+    [-30.05,8.35,1.209],
+    [36.65,8.9,2.262],
+    [45.55,8.4,1.512]
    ],
    "radius": 0.025,
    "motion": {
@@ -1006,9 +1006,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-13.35,8.3,1.4508],
-    [36.65,8.9,2.262],
-    [45.55,8.4,1.512]
+    [-13.35,8.3,-1.4508],
+    [36.65,8.9,-2.262],
+    [45.55,8.4,-1.512]
    ],
    "radius": 0.025,
    "motion": {
@@ -1075,12 +1075,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [31.45,0,-2.95],
+   "at": [20.76637,0,-2.21259],
    "rings": [
     [0.01,0],
-    [19.700139147693363,0],
-    [19.700139147693363,0.6],
-    [19.000139147693364,0.9],
+    [14,0],
+    [14,0.6],
+    [13.3,0.9],
     [3,1.45],
     [1.55,2.4],
     [0.01,2.4]
@@ -1091,23 +1091,23 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [31.45,0,-2.95],
-   "rod": [1,28.799999999999997],
+   "at": [20.76637,0,-2.21259],
+   "rod": [1,11.52],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "springSteel",
-   "at": [31.45,28.8,-2.95],
-   "rod": [0.8,31.200000000000003],
+   "at": [20.76637,11.52,-2.21259],
+   "rod": [0.8,12.48],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "rubber",
-   "at": [31.45,27.8,-2.95],
+   "at": [20.76637,10.52,-2.21259],
    "rod": [1.24,2],
    "axis": "y",
    "holder": true,
@@ -1115,17 +1115,39 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
+   "at": [0,0,0],
+   "rod": [1,10.709048673201556],
+   "axis": "x",
+   "mount": {
+    "x": 20.76637,
+    "y": 24,
+    "z": -2.21259,
+    "turn": -0.06891312275714528
+   },
+   "holder": true,
+   "piece": 2
+  },
+  {
+   "of": "springSteel",
+   "at": [31.45,24,-2.95],
+   "rod": [1,36],
+   "axis": "y",
+   "holder": true,
+   "piece": 3
+  },
+  {
+   "of": "springSteel",
    "at": [31.45,60.5,-2.95],
    "size": [2.6,1,9.82],
    "holder": true,
-   "piece": 2
+   "piece": 4
   },
   {
    "of": "rubber",
    "at": [31.45,61.5,-2.95],
    "size": [2.6,1,8.620000000000001],
    "holder": true,
-   "piece": 2
+   "piece": 4
   }
  ],
  "motions": {},

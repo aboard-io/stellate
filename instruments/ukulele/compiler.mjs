@@ -2,7 +2,7 @@ import { fitted } from '../../tools/instruments/core.mjs';
 import { span } from '../../parts/bridge/part.mjs';
 import { courses, measure as gauge, stringFrame } from '../../parts/string/part.mjs';
 import { plateMeasure, bridgeMeasure, plateResponse, bridgeCoupling, decayRatio, strikeControls, coursePitch, averageLoss } from '../../parts/plucked/acoustics.mjs';
-import { hollowSoundbox, rosette, taperedNeck, fingerboard, nutBlock, symmetricHeadstock, acousticBridge, drawCourse, bluePickPlayer, stringZ } from '../../parts/plucked/shapes.mjs';
+import { hollowSoundbox, rosette, taperedNeck, fingerboard, nutBlock, symmetricHeadstock, acousticBridge, drawCourse, bluePickPlayer, lapStringZ } from '../../parts/plucked/shapes.mjs';
 
 export const optional = ['seat'];
 
@@ -30,7 +30,7 @@ export function compile(parts, fit, g, shop) {
   const top = parts[rib.after];
   const back = plates.find(p => p !== top);
   const { neck, board, nut, bridge, tail } = parts;
-  // Physical string order from bass side (+z) to treble side (-z) keeps re-entrant G4 on the top slot!
+  // Physical string order from bass side (-z) to treble side (+z) keeps re-entrant G4 on the top slot!
   const physical = g.all('string');
   const sorted = courses(g);
   const ref = fit.data;
@@ -76,7 +76,7 @@ export function compile(parts, fit, g, shop) {
   const voices = sorted.map((s, voiceIdx) => {
     const slot = physical.indexOf(s);
     const ends = [nut, bridge, tail];
-    const pts = ends.map(a => [dx + a.x, a.y + a.height / 2, stringZ(a, slot, physical.length, a === bridge ? 0.36 : 0.78)]);
+    const pts = ends.map(a => [dx + a.x, a.y + a.height / 2, lapStringZ(a, slot, physical.length, a === bridge ? 0.36 : 0.78)]);
     drawCourse(shop, { of: s.of, diameter: s.diameter, points: pts, channel: voiceIdx });
     const ratio = coursePitch(s, span(s, parts), ref.strings[voiceIdx]);
     return { note: s.note, part: Object.keys(parts).find(id => parts[id] === s), channel: voiceIdx, ratio };

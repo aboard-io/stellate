@@ -93,7 +93,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,41,1.0019],
+   "at": [0,41,1.1019],
    "rod": [0.225,0.3],
    "axis": "z",
    "piece": 1,
@@ -101,20 +101,21 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [0,41,1.8019],
+   "at": [0,41,1.4019],
    "rod": [0.279,0.3],
    "axis": "z",
    "motion": {
     "channel": 1,
-    "pivot": [0,42.4,1.4019],
-    "roll": 0.39
+    "pivot": [0,42.4,1.6019],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 1,
    "turn": 0
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,42.4,1.4019],
+   "at": [-0.5,42.4,1.6019],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 1,
@@ -126,8 +127,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 1,
-    "pivot": [0,42.4,1.4019],
-    "roll": 0.39
+    "pivot": [0,42.4,1.6019],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 1,
    "turn": 0
@@ -142,7 +144,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,37.7,1.04084],
+   "at": [0,37.7,1.14084],
    "rod": [0.25,0.3],
    "axis": "z",
    "piece": 1,
@@ -150,20 +152,21 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [0,37.7,1.84084],
+   "at": [0,37.7,1.44084],
    "rod": [0.31,0.3],
    "axis": "z",
    "motion": {
     "channel": 2,
-    "pivot": [0,39.1,1.44084],
-    "roll": 0.39
+    "pivot": [0,39.1,1.64084],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 1,
    "turn": 0
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,39.1,1.44084],
+   "at": [-0.5,39.1,1.64084],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 1,
@@ -175,8 +178,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 2,
-    "pivot": [0,39.1,1.44084],
-    "roll": 0.39
+    "pivot": [0,39.1,1.64084],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 1,
    "turn": 0
@@ -191,7 +195,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,34.3,1.08096],
+   "at": [0,34.3,1.18096],
    "rod": [0.275,0.3],
    "axis": "z",
    "piece": 1,
@@ -199,20 +203,21 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [0,34.3,1.88096],
+   "at": [0,34.3,1.48096],
    "rod": [0.341,0.3],
    "axis": "z",
    "motion": {
     "channel": 3,
-    "pivot": [0,35.7,1.48096],
-    "roll": 0.39
+    "pivot": [0,35.7,1.68096],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 1,
    "turn": 0
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,35.7,1.48096],
+   "at": [-0.5,35.7,1.68096],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 1,
@@ -224,8 +229,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 3,
-    "pivot": [0,35.7,1.48096],
-    "roll": 0.39
+    "pivot": [0,35.7,1.68096],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 1,
    "turn": 0
@@ -240,7 +246,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,28,1.1553],
+   "at": [0,28,1.2553],
    "rod": [0.3,0.3],
    "axis": "z",
    "piece": 1,
@@ -248,20 +254,21 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [0,28,1.9553],
+   "at": [0,28,1.5553],
    "rod": [0.372,0.3],
    "axis": "z",
    "motion": {
     "channel": 4,
-    "pivot": [0,29.4,1.5553],
-    "roll": 0.39
+    "pivot": [0,29.4,1.7553],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 1,
    "turn": 0
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,29.4,1.5553],
+   "at": [-0.5,29.4,1.7553],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 1,
@@ -273,8 +280,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 4,
-    "pivot": [0,29.4,1.5553],
-    "roll": 0.39
+    "pivot": [0,29.4,1.7553],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 1,
    "turn": 0
@@ -289,7 +297,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,24.7,1.19424],
+   "at": [0,24.7,1.29424],
    "rod": [0.325,0.3],
    "axis": "z",
    "piece": 1,
@@ -297,20 +305,21 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [0,24.7,1.99424],
+   "at": [0,24.7,1.59424],
    "rod": [0.403,0.3],
    "axis": "z",
    "motion": {
     "channel": 5,
-    "pivot": [0,26.1,1.59424],
-    "roll": 0.39
+    "pivot": [0,26.1,1.79424],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 1,
    "turn": 0
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,26.1,1.59424],
+   "at": [-0.5,26.1,1.79424],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 1,
@@ -322,8 +331,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 5,
-    "pivot": [0,26.1,1.59424],
-    "roll": 0.39
+    "pivot": [0,26.1,1.79424],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 1,
    "turn": 0
@@ -338,7 +348,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,21.3,1.23436],
+   "at": [0,21.3,1.33436],
    "rod": [0.35,0.3],
    "axis": "z",
    "piece": 1,
@@ -346,20 +356,21 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [0,21.3,2.03436],
+   "at": [0,21.3,1.63436],
    "rod": [0.434,0.3],
    "axis": "z",
    "motion": {
     "channel": 6,
-    "pivot": [0,22.7,1.63436],
-    "roll": 0.39
+    "pivot": [0,22.7,1.83436],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 1,
    "turn": 0
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,22.7,1.63436],
+   "at": [-0.5,22.7,1.83436],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 1,
@@ -371,8 +382,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 6,
-    "pivot": [0,22.7,1.63436],
-    "roll": 0.39
+    "pivot": [0,22.7,1.83436],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 1,
    "turn": 0
@@ -387,7 +399,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,50,0.8957],
+   "at": [0,50,0.9957],
    "rod": [0.175,0.3],
    "axis": "z",
    "piece": 2,
@@ -395,33 +407,35 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,50,1.6957],
+   "at": [0,50,1.2957],
    "rod": [0.217,0.3],
    "axis": "z",
    "motion": {
     "channel": 7,
-    "pivot": [0,51.4,1.2957],
-    "roll": 0.39
+    "pivot": [0,51.4,1.4957],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -3.141592653589793
   },
   {
    "of": "nickelSilver",
-   "at": [0,50,1.9957],
+   "at": [0,50,1.5957],
    "rod": [0.2415,0.14],
    "axis": "z",
    "motion": {
     "channel": 7,
-    "pivot": [0,51.4,1.2957],
-    "roll": 0.39
+    "pivot": [0,51.4,1.4957],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -3.141592653589793
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,51.4,1.2957],
+   "at": [-0.5,51.4,1.4957],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 2,
@@ -433,8 +447,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 7,
-    "pivot": [0,51.4,1.2957],
-    "roll": 0.39
+    "pivot": [0,51.4,1.4957],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -3.141592653589793
@@ -449,7 +464,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,45,0.9547],
+   "at": [0,45,1.0547],
    "rod": [0.175,0.3],
    "axis": "z",
    "piece": 2,
@@ -457,33 +472,35 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,45,1.7547],
+   "at": [0,45,1.3547],
    "rod": [0.217,0.3],
    "axis": "z",
    "motion": {
     "channel": 8,
-    "pivot": [0,46.4,1.3547],
-    "roll": 0.39
+    "pivot": [0,46.4,1.5547],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -3.141592653589793
   },
   {
    "of": "nickelSilver",
-   "at": [0,45,2.0547],
+   "at": [0,45,1.6547],
    "rod": [0.2415,0.14],
    "axis": "z",
    "motion": {
     "channel": 8,
-    "pivot": [0,46.4,1.3547],
-    "roll": 0.39
+    "pivot": [0,46.4,1.5547],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -3.141592653589793
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,46.4,1.3547],
+   "at": [-0.5,46.4,1.5547],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 2,
@@ -495,8 +512,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 8,
-    "pivot": [0,46.4,1.3547],
-    "roll": 0.39
+    "pivot": [0,46.4,1.5547],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -3.141592653589793
@@ -511,7 +529,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,46,0.9429],
+   "at": [0,46,1.0429],
    "rod": [0.45,0.3],
    "axis": "z",
    "piece": 2,
@@ -519,33 +537,35 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,46,1.7429],
+   "at": [0,46,1.3429],
    "rod": [0.558,0.3],
    "axis": "z",
    "motion": {
     "channel": 9,
-    "pivot": [0,47.4,1.3429],
-    "roll": 0.39
+    "pivot": [0,47.4,1.5429],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [0,46,2.0429],
+   "at": [0,46,1.6429],
    "rod": [0.621,0.14],
    "axis": "z",
    "motion": {
     "channel": 9,
-    "pivot": [0,47.4,1.3429],
-    "roll": 0.39
+    "pivot": [0,47.4,1.5429],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,47.4,1.3429],
+   "at": [-0.5,47.4,1.5429],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 2,
@@ -557,8 +577,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 9,
-    "pivot": [0,47.4,1.3429],
-    "roll": 0.39
+    "pivot": [0,47.4,1.5429],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -1.0821041362364843
@@ -573,7 +594,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,42.4,0.98538],
+   "at": [0,42.4,1.08538],
    "rod": [0.45,0.3],
    "axis": "z",
    "piece": 2,
@@ -581,33 +602,35 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,42.4,1.78538],
+   "at": [0,42.4,1.38538],
    "rod": [0.558,0.3],
    "axis": "z",
    "motion": {
     "channel": 10,
-    "pivot": [0,43.8,1.38538],
-    "roll": 0.39
+    "pivot": [0,43.8,1.58538],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [0,42.4,2.08538],
+   "at": [0,42.4,1.68538],
    "rod": [0.621,0.14],
    "axis": "z",
    "motion": {
     "channel": 10,
-    "pivot": [0,43.8,1.38538],
-    "roll": 0.39
+    "pivot": [0,43.8,1.58538],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,43.8,1.38538],
+   "at": [-0.5,43.8,1.58538],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 2,
@@ -619,8 +642,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 10,
-    "pivot": [0,43.8,1.38538],
-    "roll": 0.39
+    "pivot": [0,43.8,1.58538],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -1.0821041362364843
@@ -635,7 +659,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,38.8,1.02786],
+   "at": [0,38.8,1.12786],
    "rod": [0.45,0.3],
    "axis": "z",
    "piece": 2,
@@ -643,33 +667,35 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,38.8,1.82786],
+   "at": [0,38.8,1.42786],
    "rod": [0.558,0.3],
    "axis": "z",
    "motion": {
     "channel": 11,
-    "pivot": [0,40.2,1.42786],
-    "roll": 0.39
+    "pivot": [0,40.2,1.62786],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [0,38.8,2.12786],
+   "at": [0,38.8,1.72786],
    "rod": [0.621,0.14],
    "axis": "z",
    "motion": {
     "channel": 11,
-    "pivot": [0,40.2,1.42786],
-    "roll": 0.39
+    "pivot": [0,40.2,1.62786],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,40.2,1.42786],
+   "at": [-0.5,40.2,1.62786],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 2,
@@ -681,8 +707,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 11,
-    "pivot": [0,40.2,1.42786],
-    "roll": 0.39
+    "pivot": [0,40.2,1.62786],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -1.0821041362364843
@@ -697,7 +724,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,35.2,1.07034],
+   "at": [0,35.2,1.17034],
    "rod": [0.45,0.3],
    "axis": "z",
    "piece": 2,
@@ -705,33 +732,35 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,35.2,1.87034],
+   "at": [0,35.2,1.47034],
    "rod": [0.558,0.3],
    "axis": "z",
    "motion": {
     "channel": 12,
-    "pivot": [0,36.6,1.47034],
-    "roll": 0.39
+    "pivot": [0,36.6,1.67034],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [0,35.2,2.17034],
+   "at": [0,35.2,1.77034],
    "rod": [0.621,0.14],
    "axis": "z",
    "motion": {
     "channel": 12,
-    "pivot": [0,36.6,1.47034],
-    "roll": 0.39
+    "pivot": [0,36.6,1.67034],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,36.6,1.47034],
+   "at": [-0.5,36.6,1.67034],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 2,
@@ -743,8 +772,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 12,
-    "pivot": [0,36.6,1.47034],
-    "roll": 0.39
+    "pivot": [0,36.6,1.67034],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 2,
    "turn": -1.0821041362364843
@@ -759,7 +789,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,31.6,1.11282],
+   "at": [0,31.6,1.21282],
    "rod": [0.45,0.3],
    "axis": "z",
    "piece": 3,
@@ -767,33 +797,35 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,31.6,1.91282],
+   "at": [0,31.6,1.51282],
    "rod": [0.558,0.3],
    "axis": "z",
    "motion": {
     "channel": 13,
-    "pivot": [0,33,1.51282],
-    "roll": 0.39
+    "pivot": [0,33,1.71282],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": -1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [0,31.6,2.21282],
+   "at": [0,31.6,1.81282],
    "rod": [0.621,0.14],
    "axis": "z",
    "motion": {
     "channel": 13,
-    "pivot": [0,33,1.51282],
-    "roll": 0.39
+    "pivot": [0,33,1.71282],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": -1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,33,1.51282],
+   "at": [-0.5,33,1.71282],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 3,
@@ -805,8 +837,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 13,
-    "pivot": [0,33,1.51282],
-    "roll": 0.39
+    "pivot": [0,33,1.71282],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": -1.0821041362364843
@@ -821,7 +854,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,28,1.1553],
+   "at": [0,28,1.2553],
    "rod": [0.45,0.3],
    "axis": "z",
    "piece": 3,
@@ -829,33 +862,35 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,28,1.9553],
+   "at": [0,28,1.5553],
    "rod": [0.558,0.3],
    "axis": "z",
    "motion": {
     "channel": 14,
-    "pivot": [0,29.4,1.5553],
-    "roll": 0.39
+    "pivot": [0,29.4,1.7553],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": -1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [0,28,2.2553],
+   "at": [0,28,1.8553],
    "rod": [0.621,0.14],
    "axis": "z",
    "motion": {
     "channel": 14,
-    "pivot": [0,29.4,1.5553],
-    "roll": 0.39
+    "pivot": [0,29.4,1.7553],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": -1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,29.4,1.5553],
+   "at": [-0.5,29.4,1.7553],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 3,
@@ -867,8 +902,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 14,
-    "pivot": [0,29.4,1.5553],
-    "roll": 0.39
+    "pivot": [0,29.4,1.7553],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": -1.0821041362364843
@@ -883,7 +919,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,26.5,1.173],
+   "at": [0,26.5,1.273],
    "rod": [0.55,0.3],
    "axis": "z",
    "piece": 3,
@@ -891,33 +927,35 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,26.5,1.973],
+   "at": [0,26.5,1.573],
    "rod": [0.682,0.3],
    "axis": "z",
    "motion": {
     "channel": 15,
-    "pivot": [0,27.9,1.573],
-    "roll": 0.39
+    "pivot": [0,27.9,1.773],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": 1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [0,26.5,2.273],
+   "at": [0,26.5,1.873],
    "rod": [0.759,0.14],
    "axis": "z",
    "motion": {
     "channel": 15,
-    "pivot": [0,27.9,1.573],
-    "roll": 0.39
+    "pivot": [0,27.9,1.773],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": 1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,27.9,1.573],
+   "at": [-0.5,27.9,1.773],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 3,
@@ -929,8 +967,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 15,
-    "pivot": [0,27.9,1.573],
-    "roll": 0.39
+    "pivot": [0,27.9,1.773],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": 1.0821041362364843
@@ -945,7 +984,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,23,1.2143],
+   "at": [0,23,1.3143],
    "rod": [0.55,0.3],
    "axis": "z",
    "piece": 3,
@@ -953,33 +992,35 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,23,2.0143],
+   "at": [0,23,1.6143],
    "rod": [0.682,0.3],
    "axis": "z",
    "motion": {
     "channel": 16,
-    "pivot": [0,24.4,1.6143],
-    "roll": 0.39
+    "pivot": [0,24.4,1.8143],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": 1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [0,23,2.3143],
+   "at": [0,23,1.9143],
    "rod": [0.759,0.14],
    "axis": "z",
    "motion": {
     "channel": 16,
-    "pivot": [0,24.4,1.6143],
-    "roll": 0.39
+    "pivot": [0,24.4,1.8143],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": 1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,24.4,1.6143],
+   "at": [-0.5,24.4,1.8143],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 3,
@@ -991,8 +1032,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 16,
-    "pivot": [0,24.4,1.6143],
-    "roll": 0.39
+    "pivot": [0,24.4,1.8143],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": 1.0821041362364843
@@ -1007,7 +1049,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,19.5,1.2556],
+   "at": [0,19.5,1.3556],
    "rod": [0.55,0.3],
    "axis": "z",
    "piece": 3,
@@ -1015,33 +1057,35 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,19.5,2.0556],
+   "at": [0,19.5,1.6556],
    "rod": [0.682,0.3],
    "axis": "z",
    "motion": {
     "channel": 17,
-    "pivot": [0,20.9,1.6556],
-    "roll": 0.39
+    "pivot": [0,20.9,1.8556],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": 1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [0,19.5,2.3556],
+   "at": [0,19.5,1.9556],
    "rod": [0.759,0.14],
    "axis": "z",
    "motion": {
     "channel": 17,
-    "pivot": [0,20.9,1.6556],
-    "roll": 0.39
+    "pivot": [0,20.9,1.8556],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": 1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,20.9,1.6556],
+   "at": [-0.5,20.9,1.8556],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 3,
@@ -1053,8 +1097,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 17,
-    "pivot": [0,20.9,1.6556],
-    "roll": 0.39
+    "pivot": [0,20.9,1.8556],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": 1.0821041362364843
@@ -1069,7 +1114,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,16,1.2969],
+   "at": [0,16,1.3969],
    "rod": [0.55,0.3],
    "axis": "z",
    "piece": 3,
@@ -1077,33 +1122,35 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,16,2.0969],
+   "at": [0,16,1.6969],
    "rod": [0.682,0.3],
    "axis": "z",
    "motion": {
     "channel": 18,
-    "pivot": [0,17.4,1.6969],
-    "roll": 0.39
+    "pivot": [0,17.4,1.8969],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": 1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [0,16,2.3969],
+   "at": [0,16,1.9969],
    "rod": [0.759,0.14],
    "axis": "z",
    "motion": {
     "channel": 18,
-    "pivot": [0,17.4,1.6969],
-    "roll": 0.39
+    "pivot": [0,17.4,1.8969],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": 1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,17.4,1.6969],
+   "at": [-0.5,17.4,1.8969],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 3,
@@ -1115,8 +1162,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 18,
-    "pivot": [0,17.4,1.6969],
-    "roll": 0.39
+    "pivot": [0,17.4,1.8969],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 3,
    "turn": 1.0821041362364843
@@ -1131,7 +1179,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,12.5,1.3382],
+   "at": [0,12.5,1.4382],
    "rod": [0.55,0.3],
    "axis": "z",
    "piece": 4,
@@ -1139,33 +1187,35 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,12.5,2.1382],
+   "at": [0,12.5,1.7382],
    "rod": [0.682,0.3],
    "axis": "z",
    "motion": {
     "channel": 19,
-    "pivot": [0,13.9,1.7382],
-    "roll": 0.39
+    "pivot": [0,13.9,1.9382],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 4,
    "turn": 1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [0,12.5,2.4382],
+   "at": [0,12.5,2.0382],
    "rod": [0.759,0.14],
    "axis": "z",
    "motion": {
     "channel": 19,
-    "pivot": [0,13.9,1.7382],
-    "roll": 0.39
+    "pivot": [0,13.9,1.9382],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 4,
    "turn": 1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,13.9,1.7382],
+   "at": [-0.5,13.9,1.9382],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 4,
@@ -1177,8 +1227,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 19,
-    "pivot": [0,13.9,1.7382],
-    "roll": 0.39
+    "pivot": [0,13.9,1.9382],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 4,
    "turn": 1.0821041362364843
@@ -1193,7 +1244,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "ebony",
-   "at": [0,9,1.62632],
+   "at": [0,9,1.72632],
    "rod": [0.55,0.3],
    "axis": "z",
    "piece": 4,
@@ -1201,33 +1252,35 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "leather",
-   "at": [0,9,2.42632],
+   "at": [0,9,2.02632],
    "rod": [0.682,0.3],
    "axis": "z",
    "motion": {
     "channel": 20,
-    "pivot": [0,10.4,2.02632],
-    "roll": 0.39
+    "pivot": [0,10.4,2.22632],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 4,
    "turn": 1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [0,9,2.72632],
+   "at": [0,9,2.32632],
    "rod": [0.759,0.14],
    "axis": "z",
    "motion": {
     "channel": 20,
-    "pivot": [0,10.4,2.02632],
-    "roll": 0.39
+    "pivot": [0,10.4,2.22632],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 4,
    "turn": 1.0821041362364843
   },
   {
    "of": "nickelSilver",
-   "at": [-0.5,10.4,2.02632],
+   "at": [-0.5,10.4,2.22632],
    "rod": [0.25,1],
    "axis": "x",
    "piece": 4,
@@ -1239,8 +1292,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "size": [0.3,1.6,0.2],
    "motion": {
     "channel": 20,
-    "pivot": [0,10.4,2.02632],
-    "roll": 0.39
+    "pivot": [0,10.4,2.22632],
+    "bias": -1,
+    "roll": 0.29
    },
    "piece": 4,
    "turn": 1.0821041362364843
@@ -1381,7 +1435,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,28,1.9553],
+   "at": [-1.34147,28,1.9553],
    "rod": [0.16,19.4],
    "axis": "y",
    "piece": 6,
@@ -1390,7 +1444,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,47.4,1.1429],
+   "at": [-1.34147,47.4,1.1429],
    "rod": [0.208,0.8124],
    "axis": "z",
    "piece": 6,
@@ -1399,8 +1453,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,47.4,1.9553],
-   "rod": [0.16,0.9],
+   "at": [-1.34147,47.4,1.9553],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 6,
    "offset": 0,
@@ -1408,7 +1462,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,46,1.9553],
+   "at": [-1.34147,46,1.9553],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 6,
@@ -1417,7 +1471,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,43.8,1.18538],
+   "at": [-1.34147,43.8,1.18538],
    "rod": [0.208,0.76992],
    "axis": "z",
    "piece": 6,
@@ -1426,8 +1480,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,43.8,1.9553],
-   "rod": [0.16,0.9],
+   "at": [-1.34147,43.8,1.9553],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 6,
    "offset": 0,
@@ -1435,7 +1489,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,42.4,1.9553],
+   "at": [-1.34147,42.4,1.9553],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 6,
@@ -1444,7 +1498,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,40.2,1.22786],
+   "at": [-1.34147,40.2,1.22786],
    "rod": [0.208,0.72744],
    "axis": "z",
    "piece": 6,
@@ -1453,8 +1507,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,40.2,1.9553],
-   "rod": [0.16,0.9],
+   "at": [-1.34147,40.2,1.9553],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 6,
    "offset": 0,
@@ -1462,7 +1516,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,38.8,1.9553],
+   "at": [-1.34147,38.8,1.9553],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 6,
@@ -1471,7 +1525,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,36.6,1.27034],
+   "at": [-1.34147,36.6,1.27034],
    "rod": [0.208,0.68496],
    "axis": "z",
    "piece": 6,
@@ -1480,8 +1534,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,36.6,1.9553],
-   "rod": [0.16,0.9],
+   "at": [-1.34147,36.6,1.9553],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 6,
    "offset": 0,
@@ -1489,7 +1543,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,35.2,1.9553],
+   "at": [-1.34147,35.2,1.9553],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 6,
@@ -1498,7 +1552,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,33,1.31282],
+   "at": [-1.34147,33,1.31282],
    "rod": [0.208,0.64248],
    "axis": "z",
    "piece": 6,
@@ -1507,8 +1561,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,33,1.9553],
-   "rod": [0.16,0.9],
+   "at": [-1.34147,33,1.9553],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 6,
    "offset": 0,
@@ -1516,7 +1570,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,31.6,1.9553],
+   "at": [-1.34147,31.6,1.9553],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 6,
@@ -1525,7 +1579,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,29.4,1.3553],
+   "at": [-1.34147,29.4,1.3553],
    "rod": [0.208,0.6],
    "axis": "z",
    "piece": 6,
@@ -1534,8 +1588,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,29.4,1.9553],
-   "rod": [0.16,0.9],
+   "at": [-1.34147,29.4,1.9553],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 6,
    "offset": 0,
@@ -1543,7 +1597,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,28,1.9553],
+   "at": [-1.34147,28,1.9553],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 6,
@@ -1552,7 +1606,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,28,1.9553],
+   "at": [1.34147,28,1.9553],
    "rod": [0.16,19.4],
    "axis": "y",
    "piece": 6,
@@ -1561,7 +1615,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,47.4,1.1429],
+   "at": [1.34147,47.4,1.1429],
    "rod": [0.208,0.8124],
    "axis": "z",
    "piece": 6,
@@ -1571,7 +1625,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "nickelSilver",
    "at": [0,47.4,1.9553],
-   "rod": [0.16,0.9],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 6,
    "offset": 0,
@@ -1579,7 +1633,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,46,1.9553],
+   "at": [1.34147,46,1.9553],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 6,
@@ -1588,7 +1642,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,43.8,1.18538],
+   "at": [1.34147,43.8,1.18538],
    "rod": [0.208,0.76992],
    "axis": "z",
    "piece": 6,
@@ -1598,7 +1652,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "nickelSilver",
    "at": [0,43.8,1.9553],
-   "rod": [0.16,0.9],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 6,
    "offset": 0,
@@ -1606,7 +1660,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,42.4,1.9553],
+   "at": [1.34147,42.4,1.9553],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 6,
@@ -1615,7 +1669,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,40.2,1.22786],
+   "at": [1.34147,40.2,1.22786],
    "rod": [0.208,0.72744],
    "axis": "z",
    "piece": 6,
@@ -1625,7 +1679,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "nickelSilver",
    "at": [0,40.2,1.9553],
-   "rod": [0.16,0.9],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 6,
    "offset": 0,
@@ -1633,7 +1687,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,38.8,1.9553],
+   "at": [1.34147,38.8,1.9553],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 6,
@@ -1642,7 +1696,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,36.6,1.27034],
+   "at": [1.34147,36.6,1.27034],
    "rod": [0.208,0.68496],
    "axis": "z",
    "piece": 6,
@@ -1652,7 +1706,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "nickelSilver",
    "at": [0,36.6,1.9553],
-   "rod": [0.16,0.9],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 6,
    "offset": 0,
@@ -1660,7 +1714,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,35.2,1.9553],
+   "at": [1.34147,35.2,1.9553],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 6,
@@ -1669,7 +1723,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,33,1.31282],
+   "at": [1.34147,33,1.31282],
    "rod": [0.208,0.64248],
    "axis": "z",
    "piece": 6,
@@ -1679,7 +1733,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "nickelSilver",
    "at": [0,33,1.9553],
-   "rod": [0.16,0.9],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 6,
    "offset": 0,
@@ -1687,7 +1741,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,31.6,1.9553],
+   "at": [1.34147,31.6,1.9553],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 6,
@@ -1696,7 +1750,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,29.4,1.3553],
+   "at": [1.34147,29.4,1.3553],
    "rod": [0.208,0.6],
    "axis": "z",
    "piece": 6,
@@ -1706,7 +1760,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "nickelSilver",
    "at": [0,29.4,1.9553],
-   "rod": [0.16,0.9],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 6,
    "offset": 0,
@@ -1714,7 +1768,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,28,1.9553],
+   "at": [1.34147,28,1.9553],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 6,
@@ -1723,7 +1777,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,9,2.42632],
+   "at": [-1.34147,9,2.42632],
    "rod": [0.16,18.9],
    "axis": "y",
    "piece": 7,
@@ -1732,7 +1786,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,27.9,1.373],
+   "at": [-1.34147,27.9,1.373],
    "rod": [0.208,1.05332],
    "axis": "z",
    "piece": 7,
@@ -1741,8 +1795,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,27.9,2.42632],
-   "rod": [0.16,0.9],
+   "at": [-1.34147,27.9,2.42632],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 7,
    "offset": 0,
@@ -1750,7 +1804,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,26.5,2.42632],
+   "at": [-1.34147,26.5,2.42632],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 7,
@@ -1759,7 +1813,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,24.4,1.4143],
+   "at": [-1.34147,24.4,1.4143],
    "rod": [0.208,1.01202],
    "axis": "z",
    "piece": 7,
@@ -1768,8 +1822,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,24.4,2.42632],
-   "rod": [0.16,0.9],
+   "at": [-1.34147,24.4,2.42632],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 7,
    "offset": 0,
@@ -1777,7 +1831,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,23,2.42632],
+   "at": [-1.34147,23,2.42632],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 7,
@@ -1786,7 +1840,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,20.9,1.4556],
+   "at": [-1.34147,20.9,1.4556],
    "rod": [0.208,0.97072],
    "axis": "z",
    "piece": 7,
@@ -1795,8 +1849,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,20.9,2.42632],
-   "rod": [0.16,0.9],
+   "at": [-1.34147,20.9,2.42632],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 7,
    "offset": 0,
@@ -1804,7 +1858,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,19.5,2.42632],
+   "at": [-1.34147,19.5,2.42632],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 7,
@@ -1813,7 +1867,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,17.4,1.4969],
+   "at": [-1.34147,17.4,1.4969],
    "rod": [0.208,0.92942],
    "axis": "z",
    "piece": 7,
@@ -1822,8 +1876,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,17.4,2.42632],
-   "rod": [0.16,0.9],
+   "at": [-1.34147,17.4,2.42632],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 7,
    "offset": 0,
@@ -1831,7 +1885,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,16,2.42632],
+   "at": [-1.34147,16,2.42632],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 7,
@@ -1840,7 +1894,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,13.9,1.5382],
+   "at": [-1.34147,13.9,1.5382],
    "rod": [0.208,0.88812],
    "axis": "z",
    "piece": 7,
@@ -1849,8 +1903,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,13.9,2.42632],
-   "rod": [0.16,0.9],
+   "at": [-1.34147,13.9,2.42632],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 7,
    "offset": 0,
@@ -1858,7 +1912,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,12.5,2.42632],
+   "at": [-1.34147,12.5,2.42632],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 7,
@@ -1867,7 +1921,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,10.4,1.82632],
+   "at": [-1.34147,10.4,1.82632],
    "rod": [0.208,0.6],
    "axis": "z",
    "piece": 7,
@@ -1876,8 +1930,8 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,10.4,2.42632],
-   "rod": [0.16,0.9],
+   "at": [-1.34147,10.4,2.42632],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 7,
    "offset": 0,
@@ -1885,7 +1939,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [-0.9,9,2.42632],
+   "at": [-1.34147,9,2.42632],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 7,
@@ -1894,7 +1948,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,9,2.42632],
+   "at": [1.34147,9,2.42632],
    "rod": [0.16,18.9],
    "axis": "y",
    "piece": 7,
@@ -1903,7 +1957,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,27.9,1.373],
+   "at": [1.34147,27.9,1.373],
    "rod": [0.208,1.05332],
    "axis": "z",
    "piece": 7,
@@ -1913,7 +1967,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "nickelSilver",
    "at": [0,27.9,2.42632],
-   "rod": [0.16,0.9],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 7,
    "offset": 0,
@@ -1921,7 +1975,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,26.5,2.42632],
+   "at": [1.34147,26.5,2.42632],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 7,
@@ -1930,7 +1984,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,24.4,1.4143],
+   "at": [1.34147,24.4,1.4143],
    "rod": [0.208,1.01202],
    "axis": "z",
    "piece": 7,
@@ -1940,7 +1994,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "nickelSilver",
    "at": [0,24.4,2.42632],
-   "rod": [0.16,0.9],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 7,
    "offset": 0,
@@ -1948,7 +2002,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,23,2.42632],
+   "at": [1.34147,23,2.42632],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 7,
@@ -1957,7 +2011,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,20.9,1.4556],
+   "at": [1.34147,20.9,1.4556],
    "rod": [0.208,0.97072],
    "axis": "z",
    "piece": 7,
@@ -1967,7 +2021,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "nickelSilver",
    "at": [0,20.9,2.42632],
-   "rod": [0.16,0.9],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 7,
    "offset": 0,
@@ -1975,7 +2029,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,19.5,2.42632],
+   "at": [1.34147,19.5,2.42632],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 7,
@@ -1984,7 +2038,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,17.4,1.4969],
+   "at": [1.34147,17.4,1.4969],
    "rod": [0.208,0.92942],
    "axis": "z",
    "piece": 7,
@@ -1994,7 +2048,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "nickelSilver",
    "at": [0,17.4,2.42632],
-   "rod": [0.16,0.9],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 7,
    "offset": 0,
@@ -2002,7 +2056,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,16,2.42632],
+   "at": [1.34147,16,2.42632],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 7,
@@ -2011,7 +2065,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,13.9,1.5382],
+   "at": [1.34147,13.9,1.5382],
    "rod": [0.208,0.88812],
    "axis": "z",
    "piece": 7,
@@ -2021,7 +2075,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "nickelSilver",
    "at": [0,13.9,2.42632],
-   "rod": [0.16,0.9],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 7,
    "offset": 0,
@@ -2029,7 +2083,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,12.5,2.42632],
+   "at": [1.34147,12.5,2.42632],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 7,
@@ -2038,7 +2092,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,10.4,1.82632],
+   "at": [1.34147,10.4,1.82632],
    "rod": [0.208,0.6],
    "axis": "z",
    "piece": 7,
@@ -2048,7 +2102,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "nickelSilver",
    "at": [0,10.4,2.42632],
-   "rod": [0.16,0.9],
+   "rod": [0.16,1.34147],
    "axis": "x",
    "piece": 7,
    "offset": 0,
@@ -2056,7 +2110,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "nickelSilver",
-   "at": [0.9,9,2.42632],
+   "at": [1.34147,9,2.42632],
    "rod": [0.22,1.2],
    "axis": "y",
    "piece": 7,
@@ -2068,9 +2122,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "at": [2.08767,0,-6.60402],
    "rings": [
     [0.01,0],
-    [15.884078397723258,0],
-    [15.884078397723258,0.6],
-    [15.184078397723258,0.9],
+    [15.88317148253623,0],
+    [15.88317148253623,0.6],
+    [15.183171482536231,0.9],
     [3,1.45],
     [1.55,2.4],
     [0.01,2.4]

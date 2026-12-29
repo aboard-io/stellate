@@ -2,7 +2,7 @@ import { fitted } from '../../tools/instruments/core.mjs';
 import { span } from '../../parts/bridge/part.mjs';
 import { courses, measure as gauge, stringFrame } from '../../parts/string/part.mjs';
 import { plateMeasure, bridgeMeasure, plateResponse, bridgeCoupling, decayRatio, strikeControls, coursePitch, averageLoss } from '../../parts/plucked/acoustics.mjs';
-import { hollowSoundbox, rosette, taperedNeck, fingerboard, nutBlock, symmetricHeadstock, acousticBridge, drawCourse, bluePickPlayer, stringZ } from '../../parts/plucked/shapes.mjs';
+import { hollowSoundbox, rosette, taperedNeck, fingerboard, nutBlock, symmetricHeadstock, acousticBridge, drawCourse, bluePickPlayer, lapStringZ } from '../../parts/plucked/shapes.mjs';
 
 export const optional = ['seat'];
 
@@ -78,7 +78,7 @@ export function compile(parts, fit, g, shop) {
   const octaveGauges = [0.00066, 0.00046, 0.00036, 0.00025, 0.00036, 0.00025];
   const voices = strings.map((s, i) => {
     const ends = [nut, bridge, tail];
-    const pts = ends.map(a => [dx + a.x, a.y + a.height / 2, stringZ(a, i, strings.length, a === bridge ? 0.36 : 0.78)]);
+    const pts = ends.map(a => [dx + a.x, a.y + a.height / 2, lapStringZ(a, i, strings.length, a === bridge ? 0.36 : 0.78)]);
     drawCourse(shop, {
       of: s.of, diameter: s.diameter, points: pts, channel: i,
       count: 2, spacing: 0.0028, octaveDiameter: octaveGauges[i],

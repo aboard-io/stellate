@@ -41,7 +41,7 @@ has the following optional fields.
 * `outline` is a series of [x, half-width] pairs for a tapered
   soundboard. Otherwise the solids give the profile. Call `weigh`
   before closing each member so the mass is attributed to that member.
-* `roll` takes 0 or 90 degrees about x. `tip` is the subsequent angle
+* `roll` takes −8, 0 or 90 degrees about x. `tip` is the subsequent angle
   about z in degrees. The holder rotates the grips, air path, outlets,
   meshes and solids together. `strike` offsets a brick's target
   vertically from the seat.
@@ -63,6 +63,13 @@ the part's choice. Choose a type that fits the provided contact.
 | `shoulder`, `lap` | Horizontal soundboard or rotated soundboard on a cradle |
 | `knee`, `knees`, `cradle` | Single-knee rest, upright viol or padded support with an explicit pose |
 | `legs`, `cymbal`, `stand` | Three shell legs, central spindle or tray |
+| `endpin` | Paired skids, pin socket, braced post and padded backrest |
+
+The endpin stand leans the instrument back 8° on a 30.5 × 36 cm frame.
+A lap stand puts its 28 cm foot under the instrument’s center of mass
+and bends the post toward the pad. A [round steel base](https://www.k-m.de/en/kmPdf/datasheet?ordernumber=26250-300-55#page=1)
+gives a size reference. Disc diameter is limited to 40 cm for loads
+up to 15 kg. The bends, pads and bracing are estimates.
 
 ## Measurements
 
@@ -75,98 +82,98 @@ angled clamp when assembled for Room. The tapper is a player.
 
 | Instrument | Support | Middle (cm) | Total (kg) | Added support (kg) |
 |---|---|---:|---:|---:|
-| accordion | Cradle | 79.9 | 16.08 | 4.12 |
+| accordion | Cradle | 79.9 | 15.57 | 3.61 |
 | agogo | Full tray | 83.6 | 2.90 | 1.90 |
-| alto-sax | Rear strap mount | 115.1 | 4.37 | 2.16 |
+| alto-sax | Rear strap mount | 115.1 | 4.37 | 2.15 |
 | bagpipe-trumpet | Padded rest | 178.0 | 3.51 | 2.17 |
-| banjo | Lap pad | 76.3 | 5.16 | 2.32 |
-| baritone-sax | Return bend peg | 94.7 | 6.84 | 1.77 |
+| banjo | Lap pad | 76.3 | 4.46 | 1.62 |
+| baritone-sax | Return bend peg | 94.7 | 6.86 | 1.77 |
 | bass-clarinet | Return bend peg | 93.3 | 4.77 | 1.75 |
 | bass-viol | Side pads | 92.9 | 4.07 | 2.02 |
-| bassoon | Boot support | 105.6 | 6.54 | 3.26 |
+| bassoon | Boot support | 105.6 | 4.65 | 1.35 |
 | bongo | Tripod | 48.8 | 5.83 | — |
-| bowed-cello | Endpin | 70.1 | 2.81 | — |
-| celesta | Own frame | 48.7 | 73.36 | — |
-| clarinet | Rear thumb rest | 117.3 | 2.58 | 1.85 |
+| bowed-cello | Braced endpin stand | 73.2 | 4.80 | 2.21 |
+| celesta | Own frame | 48.7 | 73.00 | — |
+| clarinet | Rear thumb rest | 117.3 | 2.59 | 1.85 |
 | clav | Own stand | 38.5 | 33.20 | — |
-| closed-hat | Felt post | 108.5 | 2.92 | 1.58 |
+| closed-hat | Felt post and clutch | 106.8 | 3.76 | 1.55 |
 | concert-vibraphone | Own frame | 49.1 | 52.77 | — |
 | conga | Basket | 44.2 | 13.27 | — |
-| contrabassoon | Return bend peg | 101.4 | 10.65 | 1.76 |
-| cornett | Padded rest | 134.9 | 3.11 | 2.95 |
+| contrabassoon | Return bend peg | 101.4 | 10.66 | 1.76 |
+| cornett | Padded rest | 134.9 | 2.38 | 2.23 |
 | cowbell | Clamped post | 17.1 | 2.16 | — |
-| crash | Felt post | 108.5 | 3.35 | 1.61 |
+| crash | Felt post | 108.5 | 2.73 | 1.56 |
 | crotales | Twin-post stand | 50.0 | 16.20 | — |
 | dhol | Cradle | 30.8 | 11.91 | — |
-| double-bass | Upright endpin | 100.9 | 10.61 | — |
+| double-bass | Braced endpin stand | 103.9 | 12.84 | 2.45 |
 | dulcimer | Full tray | 79.4 | 14.33 | 8.43 |
-| electric-guitar | Lap pad | 77.1 | 7.13 | 3.47 |
+| electric-guitar | Lap pad | 77.1 | 5.23 | 1.56 |
 | english-horn | Rear thumb rest | 109.3 | 2.80 | 1.82 |
 | erhu | Knee pad | 96.5 | 2.28 | 1.48 |
-| fiddle | Lower bout yoke | 144.1 | 3.84 | 3.37 |
-| finger-bass | Lap pad | 78.7 | 9.60 | 5.08 |
+| fiddle | Lower bout yoke | 144.1 | 2.91 | 2.44 |
+| finger-bass | Lap pad | 78.7 | 6.10 | 1.59 |
 | floor-tom | Three legs | 52.9 | 4.48 | 0.35 |
 | flugelhorn | Padded rest | 141.3 | 3.24 | 2.08 |
-| flute | Bore fork | 145.9 | 4.06 | 3.62 |
-| glockenspiel | Full tray | 91.8 | 21.41 | 8.79 |
+| flute | Bore fork | 146.0 | 2.79 | 2.38 |
+| glockenspiel | Full tray | 91.8 | 20.90 | 8.29 |
 | gong-ageng | Hanging frame | 73.1 | 54.15 | — |
-| harmonium | Full tray | 67.9 | 14.36 | 4.68 |
+| harmonium | Full tray | 67.9 | 13.86 | 4.17 |
 | harpsichord | Own legs | 42.1 | 40.61 | — |
-| horn | Padded rest | 127.5 | 4.13 | 1.96 |
-| jazz-kick | Own feet | 22.0 | 5.30 | — |
-| jazz-ride | Felt post | 108.5 | 4.38 | 1.67 |
+| horn | Padded rest | 138.7 | 4.22 | 1.97 |
+| jazz-kick | Spurs and pedal | 24.5 | 9.80 | — |
+| jazz-ride | Felt post | 108.5 | 3.62 | 1.63 |
 | jazz-snare | Three legs | 66.2 | 2.88 | 0.67 |
 | kalimba | Full tray | 84.4 | 2.18 | 1.82 |
 | kendang | Cradle | 23.3 | 7.15 | — |
 | koto | Wooden feet | 9.2 | 7.20 | — |
-| mandolin | Lap pad | 76.4 | 3.69 | 2.71 |
+| mandolin | Lap pad | 76.4 | 2.59 | 1.61 |
 | marimba | Own frame | 47.1 | 27.82 | — |
 | melodic-tom | Three legs | 61.8 | 2.81 | 0.56 |
 | mridangam | Cradle | 19.2 | 8.81 | — |
 | music-box | Full tray | 87.0 | 3.05 | 1.80 |
-| nylon-guitar | Lap pad | 75.2 | 7.17 | 5.53 |
-| oboe | Rear thumb rest | 118.3 | 2.47 | 1.84 |
-| open-hat | Felt post | 108.5 | 2.92 | 1.58 |
+| nylon-guitar | Lap pad | 75.2 | 3.36 | 1.72 |
+| oboe | Rear thumb rest | 118.3 | 2.48 | 1.84 |
+| open-hat | Felt post and clutch | 106.0 | 3.74 | 1.53 |
 | open-piano | Own frame | 350.8 | 354.86 | — |
-| oud | Lap pad | 75.3 | 5.81 | 5.04 |
-| overdriven-guitar | Lap pad | 76.0 | 7.17 | 1.57 |
+| oud | Lap pad | 75.3 | 2.67 | 1.90 |
+| overdriven-guitar | Lap pad | 76.0 | 5.48 | 1.56 |
 | paired-disc | Felt post | 108.5 | 2.94 | 1.58 |
 | pan-pipes | Cradle | 134.7 | 2.34 | 2.07 |
-| pedal-harp | Harp base | 94.5 | 39.29 | — |
+| pedal-harp | Harp base | 90.5 | 38.51 | — |
 | piccolo | Bore fork | 145.7 | 2.42 | 2.25 |
 | pipe-organ | Full tray | 104.9 | 23.86 | 4.43 |
-| plucked-cello | Lap pad | 74.1 | 10.56 | 6.46 |
+| plucked-cello | Lap pad | 74.1 | 5.90 | 1.93 |
 | recorder | Rear thumb rest | 132.3 | 1.98 | 1.89 |
 | reed-piano | Own legs | 42.1 | 28.65 | — |
-| room-kick | Own feet | 24.5 | 6.47 | — |
+| room-kick | Spurs and pedal | 29.5 | 12.20 | — |
 | room-snare | Three legs | 65.0 | 3.01 | 0.64 |
 | sarangi | Knee pad | 86.2 | 3.63 | 1.56 |
 | saron | Trough | 16.4 | 12.73 | — |
 | shakuhachi | Rear thumb rest | 122.4 | 2.18 | 1.84 |
-| sitar | Knee pad | 63.1 | 8.48 | 6.14 |
-| soprano-sax | Rear strap mount | 110.4 | 3.02 | 1.83 |
-| steel-guitar | Lap pad | 75.3 | 9.66 | 7.96 |
+| sitar | Knee pad | 63.1 | 3.87 | 1.53 |
+| soprano-sax | Rear strap mount | 110.4 | 3.03 | 1.83 |
+| steel-guitar | Lap pad | 75.3 | 3.45 | 1.75 |
 | steel-marimba | Own frame | 47.1 | 80.53 | — |
-| steel-pan | Tilted tripod | 48.0 | 8.98 | — |
+| steel-pan | Tilted tripod | 51.2 | 8.98 | — |
 | surdo | Three feet | 46.5 | 6.69 | — |
 | tabla | Rings and mat | 20.4 | 6.57 | — |
 | taiko | Cross frame | 46.4 | 21.93 | — |
 | tambourine | Rim clamp | 14.9 | 1.27 | — |
 | tapper | Actuator base | 39.7 | 1.77 | — |
-| tenor-sax | Rear strap mount | 108.1 | 5.68 | 2.46 |
+| tenor-sax | Rear strap mount | 108.1 | 5.25 | 2.03 |
 | tenor-trombone | Padded rest | 163.8 | 4.09 | 2.52 |
 | timbales | Tripod | 55.1 | 12.01 | — |
-| tine-piano | Own legs | 44.4 | 53.89 | — |
+| tine-piano | Own legs | 44.4 | 52.45 | — |
 | tonewheel-organ | Cabinet | 48.7 | 160.78 | — |
 | trumpet | Padded rest | 142.2 | 3.20 | 2.14 |
 | tuba | Padded rest | 136.5 | 9.91 | 1.66 |
 | tubular-bells | Chime rack | 90.5 | 81.87 | — |
-| twelve-string | Lap pad | 75.6 | 10.05 | 7.50 |
-| ukulele | Lap pad | 76.8 | 5.11 | 4.50 |
-| upright-bass | Upright endpin | 100.9 | 10.46 | — |
+| twelve-string | Lap pad | 75.6 | 4.35 | 1.80 |
+| ukulele | Lap pad | 76.8 | 2.30 | 1.68 |
+| upright-bass | Braced endpin stand | 103.9 | 12.69 | 2.45 |
 | upright-piano | Cabinet | 60.5 | 231.63 | — |
-| viola | Lower bout yoke | 145.0 | 4.61 | 3.98 |
-| violin | Lower bout yoke | 141.4 | 4.65 | 4.14 |
+| viola | Lower bout yoke | 145.0 | 3.15 | 2.52 |
+| violin | Lower bout yoke | 141.4 | 2.90 | 2.39 |
 | wood-hoop-snare | Three legs | 66.2 | 2.93 | 0.67 |
 | woodblock | Full tray | 87.8 | 2.49 | 1.72 |
 | xylophone | Own frame | 48.8 | 29.06 | — |

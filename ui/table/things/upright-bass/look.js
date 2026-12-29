@@ -168,7 +168,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   {
    "of": "rubber",
    "at": [68.8,12.95,0],
-   "rod": [8.4,0.9],
+   "rod": [0.9,0.9],
    "axis": "x",
    "mount": {
     "y": 69.7,
@@ -1412,6 +1412,84 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
     "turn": 1.5707963267948966
    },
    "piece": 13
+  },
+  {
+   "of": "springSteel",
+   "at": [-14,1.25,-5.1771],
+   "size": [2.5,2.5,36],
+   "holder": true,
+   "piece": 0
+  },
+  {
+   "of": "springSteel",
+   "at": [14,1.25,-5.1771],
+   "size": [2.5,2.5,36],
+   "holder": true,
+   "piece": 1
+  },
+  {
+   "of": "springSteel",
+   "at": [0,1.25,3.8229],
+   "size": [25.5,2.5,3],
+   "holder": true,
+   "piece": 2
+  },
+  {
+   "of": "springSteel",
+   "at": [0,1.25,-21.70144],
+   "size": [25.5,2.5,3],
+   "holder": true,
+   "piece": 3
+  },
+  {
+   "of": "rubber",
+   "at": [0,3.05,3.8229],
+   "size": [5,1.1,3],
+   "holder": true,
+   "piece": 4
+  },
+  {
+   "of": "springSteel",
+   "at": [0,36.72969,-21.70144],
+   "size": [2.6,68.45939,2.6],
+   "holder": true,
+   "piece": 5
+  },
+  {
+   "of": "springSteel",
+   "at": [0,0,0],
+   "line": [
+    [-12,2.5,-21.70144],
+    [0,51.0907608,-21.70144]
+   ],
+   "radius": 0.78,
+   "holder": true,
+   "piece": 6
+  },
+  {
+   "of": "springSteel",
+   "at": [0,0,0],
+   "line": [
+    [12,2.5,-21.70144],
+    [0,51.0907608,-21.70144]
+   ],
+   "radius": 0.78,
+   "holder": true,
+   "piece": 7
+  },
+  {
+   "of": "springSteel",
+   "at": [0,71.95939,-21.70144],
+   "size": [15,2,2.6],
+   "holder": true,
+   "piece": 8
+  },
+  {
+   "of": "rubber",
+   "at": [0,71.95939,-19.69644],
+   "size": [15,2,1.41],
+   "holder": true,
+   "piece": 9
   }
  ],
  "motions": {},
@@ -1439,7 +1517,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   }
  },
  "outlets": [
-  [0,69.7,10.35]
+  [0,74.20213,4.37181]
  ],
  "frames": [
   [0,1,5,-0.41609,6,9.24114],
@@ -1570,7 +1648,19 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   [3,1,5,-0.41609,6,2.55886],
   [3,1,5,-0.41609,6,2.55886],
   [3,1,5,-0.41609,6,2.55886]
- ]
+ ],
+ "stand": {
+  "type": "endpin",
+  "pose": {
+   "x": 0,
+   "y": 3.74,
+   "z": 3.8229013296252994,
+   "tip": 0,
+   "roll": -0.13962634015954636
+  },
+  "centre": [0,104.32758,0],
+  "span": [67.2,201.75969,50.43381]
+ }
 };
 const half = Math.PI / 2;
 const pinch = Object.values(wear || {}).find(q => q.count);

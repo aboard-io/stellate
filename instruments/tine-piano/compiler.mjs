@@ -35,10 +35,10 @@ export function compile(p,fit,g,shop) {
     block('aluminium',[s*.52,.735,-.106],[.012,.134,.266]);
     block('maple',[s*.514,.692,-.11],[.027,.048,.324]);
   }
-  block('beech',[0,.756,-.015],[1.04,.044,.039]);
-  block('maple',[0,.776,-.009],[1.04,.013,.018]);
-  block('aluminium',[0,.803,-.105],[1.04,.007,.264]);
+  block('beech',[0,.787,.006],[1.04,.022,.016]);
+  block('maple',[0,.793,-.005],[1.04,.01,.006]);
+  block('aluminium',[0,.807,-.105],[1.04,.007,.264]);
   join(shop,'aluminium');
-  plank('maple',[0,.78,.026],[1.04,.039,.023]);
+  plank('maple',[0,.789,.026],[1.04,.021,.023]);
   return electric(shop,p,fit,g,[.785,-.021],true);
 }

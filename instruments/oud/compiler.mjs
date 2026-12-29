@@ -3,7 +3,7 @@ import { span } from '../../parts/bridge/part.mjs';
 import { courses, measure as gauge, stringFrame } from '../../parts/string/part.mjs';
 import { openingOf } from '../../parts/soundhole/part.mjs';
 import { plateMeasure, bridgeMeasure, plateResponse, bridgeCoupling, decayRatio, strikeControls, coursePitch, averageLoss } from '../../parts/plucked/acoustics.mjs';
-import { archRows, halfWidthAt, taperedNeck, fingerboard, nutBlock, drawCourse, bluePickPlayer, stringZ } from '../../parts/plucked/shapes.mjs';
+import { archRows, halfWidthAt, taperedNeck, fingerboard, nutBlock, drawCourse, bluePickPlayer, lapStringZ } from '../../parts/plucked/shapes.mjs';
 
 export const optional = ['seat'];
 
@@ -38,6 +38,8 @@ export function compile(parts, fit, g, shop) {
 
   // Solid 0 (stays): deep pear-shaped multi-stave oud bowl resting cleanly on y = 0 + flat spruce wajh soundboard
   const rim = back.rise + 0.004;
+  shop.hold('lap',{grip:[dx,rim/2,0],height:.76,width:rim+top.rise,
+    outline:archRows(top).map(([x,w])=>[dx+x/100,w/100])});
   const cut = openingOf(hole);
   const topRows = archRows(top, cut);
   const backRows = archRows({ ...back, outline: top.outline });
@@ -168,7 +170,7 @@ export function compile(parts, fit, g, shop) {
   // Breakaway 7..12: 6 courses = 11 strings (1 single low C2 bass + 5 doubled unison courses!)
   const voices = strings.map((s, i) => {
     const ends = [nut, bridge, tail];
-    const pts = ends.map(a => [dx + a.x, a.y + a.height / 2, stringZ(a, i, strings.length, a === bridge ? 0.56 : 0.78)]);
+    const pts = ends.map(a => [dx + a.x, a.y + a.height / 2, lapStringZ(a, i, strings.length, a === bridge ? 0.56 : 0.78)]);
     drawCourse(shop, {
       of: s.of, diameter: s.diameter, points: pts, channel: i,
       count: i === 0 ? 1 : 2, spacing: 0.0026,
