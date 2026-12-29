@@ -152,8 +152,7 @@ function lane(o) {
     role="group" aria-label="${keyWord('steps')}">${out.join('')}
     <svg class="pt-ink" aria-hidden="true">${titles.join('')}</svg></div>`;
 }
-const rowWords = () => [[keyWord('steps'), 50, 384], [keyWord('pattern'), 50, 453],
-  [keyWord('pattern'), 292, 314]];
+const rowWords = () => [[keyWord('steps'), 50, 384], [keyWord('pattern'), 50, 453]];
 
 // A canvas travels to the Room's glass as well as the flat panel. Keep
 // the row labels inside it so that hit testing uses the same rectangle.

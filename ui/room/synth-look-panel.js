@@ -54,15 +54,15 @@ function classic(p, face, put, knob, id) {
   p.w = s.w; p.h = s.h; p.face = s.face; p.keys = s.keys;
   // Only the visible leaf of a bank occupies its sockets. Wheels beside the keys go on the level key shelf.
   const leaf = face.voice != null ? 'v' + face.voice : s.controls.find(c => c.leaf === 'v0')?.leaf || s.controls.find(c => c.leaf)?.leaf;
-  const drum = face.machine && new Map(root.S88DrumMachines.params(face.track).map(q => [q.key,q.value]));
+  const drum = face.machine && new Map(root.S88DrumMachines.params(face.track).map(q => [q.key,q]));
   for (const c of [...s.controls, ...(s.wheels || []).map(q => ({ ...q, as: 'wheel', h: 92 }))]) {
     if (c.leaf && c.leaf !== leaf) continue;
     if (drum && c.voice) {
-      const param = c.voice + '.' + c.k;
+      const param = c.voice + '.' + c.k, d = drum.get(param);
       put('knob', c.x, c.y, c.r || 13, param, { text: label(c.label), cap: c.cap, point: c.point, model: c.model,
         width: c.w, drum: true,
         tip: root.S88L10n.t('drum-key-knob-tip', { name: c.voice + ' ' + c.label }),
-        dial: { scale: 1, min: 0, max: 10 }, value: drum.get(param) ?? 0 });
+        dial: { scale: 1, min: d?.min ?? 0, max: d?.max ?? 10 }, value: d?.value ?? 0 });
       continue;
     }
     const k = m.knobs.find(q => c.voice ? q.node === c.voice && q.param === c.k : q.node.endsWith('.i_' + c.k) || q.name === c.k.toUpperCase());
@@ -111,8 +111,12 @@ function classic(p, face, put, knob, id) {
     for (const [t, x, y] of D.rowWords()) p.words.push([t, x, q.y+y, 13, 'middle', 86]);
     const key = (id, text, x, y, w, h, cap, tip) =>
       put('switch', x, y, w/2, id, { pad: true, height: h, cap, text, tip, drum: true });
-    for (const k of D.layout(q, face.machine))
-      key(k.id, k.text, k.x, q.y+k.y, k.w, k.h, k.cap, k.tip);
+    const short = { TAMBOURINE: 'TAMB', SIDESTICK: 'X STK', COWBELL: 'BELL', MARACAS: 'MAR',
+      CYMBAL: 'CYM', CLAVES: 'CLV', CABASA: 'CAB', 'CLOSED HAT': 'CL HAT' };
+    for (const k of D.layout(q, face.machine)) {
+      const text = k.w < 60 && k.id.startsWith('voice.') ? short[k.text] || k.text : k.text;
+      key(k.id, text, k.x, q.y+k.y, k.w, k.h, k.cap, k.tip);
+    }
     if (q.at) {
       const { pic, beat } = q.at, cap = q.bench.keys, msg = root.S88L10n.t;
       if (pic) p.screens.push([pic.x, pic.y, pic.w, pic.h]);

@@ -147,16 +147,19 @@ function mount(el, host) {
     const s = table();
     return s ? ['', ...s.things.map(t => 'g' + t.slot), ...(parts ? parts.ids() : []), ...s.strings.map((_, i) => 's' + i), 'm0', 'm1'] : [''];
   };
-  const choose = (id, quiet, merge) => {
-    // (a thing that is only being moved about is not taken up to be played)
-    if (id[0] === 'g' && !quiet) handTo(+id.slice(1));
-    if (id === sel) return;
-    sel = id;
-    if (room) { room.select(id[0] === 's' ? '' : (parts ? parts.at(id) : id)); stand.string(id[0] === 's' ? +id.slice(1) : -1); }
-    const t = chosen(), s = table();
+  const take = (slot, merge = undefined) => {
+    handTo(slot);
+    const s = table(), t = s && T.at(s, slot);
     if (t && s.chosen !== t.slot && T.playable(t.kind) && !['videosynth', 'monitor', 'scope'].includes(t.kind) && !A.standBy(t.slot).length && !T.plain(t.kind) && T.kind(t.kind).dials.length) {
       run('room.choose', { slot: t.slot }, merge);
     }
+  };
+  const choose = (id, quiet, merge) => {
+    // (a thing that is only being moved about is not taken up to be played)
+    if (id[0] === 'g' && !quiet) take(+id.slice(1), merge);
+    if (id === sel) return;
+    sel = id;
+    if (room) { room.select(id[0] === 's' ? '' : (parts ? parts.at(id) : id)); stand.string(id[0] === 's' ? +id.slice(1) : -1); }
     if (!quiet && id) say(called(id));
     paint();
   };
@@ -343,7 +346,7 @@ function mount(el, host) {
   const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging || grip) follow(); else paint(); } }); };
   const hands_ = room && {
     run, say, keep: () => {}, worn, says, stand, room, table, choose: id => choose(id, true), press,
-    takes: sl => handTo(sl), kept: () => kept(), deeper, mine: sl => !hud || nearTo === sl || sel === 'g' + sl,
+    takes: sl => take(sl), kept: () => kept(), deeper, mine: sl => !hud || nearTo === sl || sel === 'g' + sl,
     chosen: sl => { choose('g' + sl); hud?.openRing(sl); }, twice: sl => { if (nearTo !== sl && stand.hasNear(sl)) goTo('g' + sl); },
     // A monitoring or selection button can change a lamp without editing the song.
     paint: () => { last = ''; soon(); }, hush: () => { long.hidden = true; },

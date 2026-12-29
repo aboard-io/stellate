@@ -125,14 +125,15 @@ function machine(P, t, song, who, box, up) {
   const v = who == null ? null : valuesOf(song, who), q = v && v.key ? setOf(v.key, song, who, t.secs) : null; if (!q) { P.part('block', 'walnut', WALNUT, { y: box[2] / 2, size: [box[0], box[2], box[1]] }); return; }
   const { look } = q, fit = Math.min(...look.size.map((s, i) => box[i] / s)), f = fit > 0.97 && fit < 1.03 ? 1 : fit, was = P.M; let l = laid.get(t.slot); if (!l || l.look !== look) laid.set(t.slot, l = { look, fit: f, down: new Map(), map: null, glass: [] }); l.fit = f; l.up = up; l.kind = P.own?.kind || t.kind;
   const big = P.room.state.unit / Math.max(20, Math.hypot(t.eye[0], t.eye[1] - up - box[2] / 2, t.eye[2] - box[1] / 2)) * box[0], lead = foremost(t.slot, big, t.secs), first = big > LEAST && lead, px = big / box[0] * f * (lead ? 1 : 0.5), /* (each by how far it is itself, and all of it only for the one in front) */ alive = first ? Live().tend(t.slot, song, who, q, P.room, wake) : (Live().behind(t.slot), null);
-  if (alive && l.parts !== alive.parts) { l.parts = alive.parts; l.map = look.lies.drums ? faceMap(alive.box) : fitted(v, look, alive.parts); l.glass = alive.parts.flatMap((e, i) => (e.is === 'glass' ? [{ i, window: e.window, ...onDeck(look, l.map, e) }] : [])); l.lamps = lampsOf(look, l.map, alive.parts); l.more = moreOf(look, l.map, alive.parts); l.pressed = pressedOf(look, alive.box); }
+  if (alive && l.parts !== alive.parts) { l.parts = alive.parts; l.map = look.lies.drums ? faceMap(alive.box) : fitted(v, look, alive.parts); l.glass = alive.glasses.map(e => ({ i: e.i, window: e.window, ...onDeck(look, l.map, e) })); l.lamps = lampsOf(look, l.map, alive.parts); l.more = moreOf(look, l.map, alive.parts); l.pressed = pressedOf(look, alive.box); }
   const glass = big > LEAST / 3 ? l.glass.map(e => [e, Live().glass(t.slot, e.i, P.room)]).filter(e => e[1]) : [], lamps = new Map([['level', t.loud]]), extra = [];
   if (alive) for (const e of l.lamps) { const on = Live().lamp(e.i); if (e.id) lamps.set(e.id, on); else extra.push([e, on]); }
   const marks = look.lies.drums && new Map();
   if (alive && look.lies.drums) {
     for (const [id, el] of l.pressed) {
       const status = el.dataset.status;
-      if (status && status !== 'empty') marks.set(id, status);
+      if (el.disabled) marks.set(id, 'disabled');
+      else if (status && status !== 'empty') marks.set(id, status);
       else if (el.classList.contains('is-playing')) marks.set(id, 'play');
     }
   }
@@ -223,7 +224,7 @@ function under(slot, line_, touch, unit, width = Infinity) {
   const at = meets(l, line_, .5), low = meets(l, line_, .5, true);
   if (!at) return null;
   const px = unit / at[2], deck = l.look.lies;
-  const zoom = px*wide < Math.min(width*.92, touch ? 760 : 620);
+  const zoom = (deck.drums && Live()?.on?.slot !== slot) || px*wide < Math.min(width*.92, touch ? 760 : 620);
   const inside = Math.abs(at[0]) <= wide/2 && at[1] <= 0 && at[1] >= -length;
   const keyAt = keys.length && meets(l, line_, 1.9, true);
   let part, key, least = Infinity;

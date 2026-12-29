@@ -18,7 +18,7 @@ late: [
 ["fourth-hand.js","1msz0gqgp9o"],
 ["hw-controls.js","1v5yxxje8ld"],
 ["kernel.js","i7os2ao5jr"],
-["kit/classic-drums.js","xo5hxxqd6s"],
+["kit/classic-drums.js","3xkhylpchl"],
 ["kit/classic-hands.js","28xaqjbrh92"],
 ["kit/classic-lay.js","1ef9x0r4tpe"],
 ["kit/classic-line.js","1nblbsrzeru"],
