@@ -380,6 +380,35 @@ static void testMidiOrder(Suite& t) {
         out.room = bytes;
         queue.begin(out, 128, delays);
     };
+    begin(6);
+    queue.event({10, 1, 3, {0x90, 60, 100}});
+    queue.event({10, 1, 3, {0x80, 60, 64}});
+    queue.finish();
+    t.check(out.count == 2 && out.sent[0].status == 0x90 && out.sent[1].status == 0x80 &&
+            out.sent[0].frame == 10 && out.sent[1].frame == 10, "zero-length note ends with its release");
+
+    begin(6);
+    queue.reset(); // lifecycle change between begin and the engine's last events
+    queue.event({10, 1, 3, {0x90, 60, 100}});
+    queue.event({10, 2, 3, {0x80, 60, 64}});
+    queue.finish();
+    t.check(out.count == 1 && out.sent[0].frame == 10, "in-flight block retains its output");
+    begin(6);
+    queue.finish();
+    t.check(!out.count, "no late arrivals from the dying block");
+
+    queue.reset();
+    begin(0);
+    queue.event({10, 2, 3, {0x90, 60, 100}});
+    queue.finish();
+    out.room = 3;
+    queue.begin(out, -1, delays);
+    queue.finish();
+    t.check(!out.count, "negative block does not drain");
+    begin(3);
+    queue.finish();
+    t.check(out.count == 1 && out.sent[0].frame == 10, "negative block does not advance time");
+
     begin(2);
     queue.event({5, 1, 3, {0x90, 60, 100}});
     queue.event({50, 1, 1, {0xf8}});
@@ -427,8 +456,8 @@ static void testMidiOrder(Suite& t) {
     queue.event({116, 1, 3, {0x90, 61, 100}});
     queue.event({116, 1, 3, {0x90, 62, 0}});
     queue.finish();
-    t.check(out.count == 4 && out.sent[0].status == 0x80 && out.sent[1].key == 62 &&
-            out.sent[2].key == 60 && out.sent[3].key == 61, "same frame releases first, then arrival order across blocks");
+    t.check(out.count == 4 && out.sent[0].status == 0x80 && out.sent[1].key == 60 &&
+            out.sent[2].key == 61 && out.sent[3].key == 62, "same frame keeps arrival order across blocks");
 
     begin(0);
     queue.event({72, 2, 3, {0x90, 63, 100}});
@@ -525,6 +554,32 @@ static void testPluginEvents(Suite& t) {
     float l[256], r[256];
     auto& engine = st.engine();
     engine.process(l, r, nullptr, 256, nullptr, 0);
+    // Observe the actual sink calls before the heap, then the host writes after it.
+    struct Trace final : Engine::MidiSink, PluginMidi::Output {
+        PluginMidi* queue = nullptr;
+        int arrivals = 0, writes = 0;
+        bool source = true, host = true;
+        static bool matches(int i, const Engine::MidiOut& e, int frame) {
+            return i < 4 && frame == 127 && e.b[1] == 60 && e.b[0] == (i % 2 ? 0x80 : 0x90);
+        }
+        void event(const Engine::MidiOut& e) override {
+            source &= matches(arrivals++, e, e.offset);
+            queue->event(e);
+        }
+        bool send(const Engine::MidiOut& e, int frame) override {
+            host &= matches(writes++, e, frame);
+            return true;
+        }
+    } trace;
+    trace.queue = &queue;
+    MidiEvent retrigger[] {{127, 0x90, 60, 100}, {127, 0x90, 60, 110}, {127, 0x80, 60, 64}};
+    queue.begin(trace, 256, delays);
+    engine.setMidiSink(&trace);
+    engine.process(l, r, nullptr, 256, retrigger, 3);
+    engine.setMidiSink(nullptr);
+    queue.finish();
+    t.check(trace.source && trace.arrivals == 4, "engine emits on, old off, new on, final off at one frame");
+    t.check(trace.host && trace.writes == 4, "host receives the same retrigger and final release");
     MidiEvent burst[1024];
     for (auto& note : burst) note = {0, 0x90, 60, 100};
     burst[1023] = {1, 0x80, 60, 64};
@@ -638,6 +693,27 @@ static void testInbox(Suite& t) {
     inbox.leave(1);
     inbox.clear();
     t.check(current.expired() && !inbox.pin(1), "stopped mailbox released its handles");
+
+    for (bool teardown : {false, true}) {
+        bool full = true;
+        for (int i = 1; i <= 256; ++i) full &= inbox.post(std::make_shared<int>(i));
+        const auto* pinned = inbox.pin(1);
+        for (int i = 257; i <= 260; ++i) {
+            auto handle = teardown && i == 260 ? std::shared_ptr<int>() : std::make_shared<int>(i);
+            checkRender(t, "defer workgroup without destroying its predecessor", [&] {
+                full &= !inbox.post(handle);
+                handle.reset();
+            });
+        }
+        t.check(inbox.reclaim() && !inbox.reclaim(), "timer requests one worker notification for the burst");
+        const auto* newest = inbox.pin(2);
+        t.check(full && pinned && *pinned && **pinned == 256, "full inbox keeps the previous worker pinned");
+        t.check(newest && (teardown ? !*newest : *newest && **newest == 260),
+                "next timer tick delivers the newest deferred workgroup, including teardown");
+        inbox.leave(1);
+        inbox.leave(2);
+        inbox.clear();
+    }
 }
 
 static void testWorkgroupChange(Suite& t) {

@@ -16,6 +16,7 @@
 #include <cstring>
 #include <mutex>
 #include <set>
+#include <thread>
 
 void (*s88AppOpened)() = nullptr; // set by AppInput.cpp, which only the app has
 #if JUCE_IOS
@@ -202,8 +203,14 @@ public:
     void prepareToPlay(double sampleRate, int block) override {
         const std::lock_guard<std::mutex> lock(studioLock);
         const int frames = std::max(64, block);
+        juce::AudioBuffer<float> nextScratch(4, frames);
+        // Studio::prepare rebuilds the engine's own working storage. Let
+        // the final render finish before touching it. Only control waits.
+        preparing.store(true);
+        const juce::ScopeGuard resume { [this] { preparing.store(false); } };
+        while (rendering.load()) std::this_thread::yield();
         studio.prepare(sampleRate, frames);
-        scratch.setSize(4, frames);
+        scratch = std::move(nextScratch);
         midiOutput.prepare(wrapperType == wrapperType_Standalone);
         if (leadLines.empty()) for (int i = 0; i <= s88::numTracks; ++i) leadLines.push_back(std::make_unique<s88::PdcLine>(2)); // (60.3: a negative port offset's lead)
         for (auto& l : leadLines) l->reset();
@@ -211,10 +218,10 @@ public:
         lastParam.fill(std::numeric_limits<float>::quiet_NaN());
     }
     void releaseResources() override {
+        const std::lock_guard<std::mutex> lock(studioLock);
         midiOutput.release();
 #if S88_HAS_JUCE && defined(__APPLE__)
         studio.engine().setParallelTracks(false);
-        const std::lock_guard<std::mutex> lock(studioLock);
         inbox.clear();
 #endif
     }
@@ -241,9 +248,14 @@ public:
 
     void processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals noDenormals;
-        auto& e = studio.engine();
         const int n = buffer.getNumSamples(), channels = buffer.getNumChannels();
         if (n <= 0) { midi.clear(); return; }
+        // Sequential consistency ensures either prepare sees this block
+        // or this block sees prepare. Never wait on the audio thread.
+        rendering.store(true);
+        const juce::ScopeGuard done { [this] { rendering.store(false); } };
+        if (preparing.load()) { buffer.clear(); midi.clear(); return; }
+        auto& e = studio.engine();
         for (int i = 0; i < s88::numParams; ++i) { // host automation into the song
             const float v = params[size_t(i)]->get();
             if (!(std::abs(v - lastParam[size_t(i)]) < 1e-6f)) { lastParam[size_t(i)] = v; e.setParam(i, v); } // NaN at first: always set
@@ -522,7 +534,7 @@ private:
         const std::lock_guard<std::mutex> lock(studioLock);
         for (int i = 0; i < s88::numParams; ++i) studio.paramFromHost(i, params[size_t(i)]->get());
 #if S88_HAS_JUCE && defined(__APPLE__)
-        inbox.reclaim();
+        if (inbox.reclaim()) studio.engine().notifyAudioWorkgroupChanged();
 #endif
         studio.idle();
         makeSung();
@@ -541,6 +553,7 @@ private:
     std::array<juce::AudioParameterFloat*, s88::numParams> params {};
     std::array<float, s88::numParams> lastParam {};
     std::array<s88::MidiEvent, 1024> midiEvents {};
+    std::atomic<bool> preparing {false}, rendering {false};
     juce::AudioBuffer<float> scratch { 4, 4096 };
     s88::PluginMidiOutput midiOutput;
 #if S88_HAS_JUCE && defined(__APPLE__)

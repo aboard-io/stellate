@@ -11,25 +11,32 @@ public:
     PluginMidi queue;
 
     void prepare(bool standalone) {
-        release();
+        withdraw();
         // AudioProcessorPlayer reuses one buffer but doesn't reserve it.
-        // Give it storage once, before the first write, even with no timer.
-        supplyPlayer = standalone;
-        if (standalone) player.ensureSize(liveBytes);
+        // After withdrawal at most one slot is still in the audio thread's
+        // swap. Prepare the other one and publish it for a single block.
+        if (standalone) {
+            auto& slot = players[players[0].busy.load() ? 1 : 0];
+            slot.midi.ensureSize(liveBytes);
+            slot.busy.store(true);
+            pending.store(&slot);
+        }
+        queue.reset();
     }
 
     void release() {
+        withdraw();
         queue.reset();
-        buffer = nullptr;
-        supplyPlayer = false;
     }
 
     void begin(juce::MidiBuffer& midi, bool offline, int frames, const int* delay) {
+        if (frames < 0) return;
         midi.clear();
-        if (supplyPlayer) {
-            player.clear();
-            player.swapWith(midi);
-            supplyPlayer = false;
+        if (pending.load()) {
+            if (auto* slot = pending.exchange(nullptr)) {
+                slot->midi.swapWith(midi);
+                slot->busy.store(false);
+            }
         }
         buffer = &midi;
         remaining = offline ? std::numeric_limits<int>::max() : liveEvents;
@@ -47,8 +54,13 @@ private:
     // and length). A custom live caller must reserve the same minimum.
     // Offline addEvent may grow even a brand new buffer owned by the host.
     static constexpr int liveBytes = 2048, liveEvents = liveBytes / 9;
-    juce::MidiBuffer player;
-    bool supplyPlayer = false;
+    struct Player { juce::MidiBuffer midi; std::atomic<bool> busy {false}; };
+    Player players[2];
+    std::atomic<Player*> pending {nullptr};
+    // prepare/release are serialized by the processor's studioLock.
+    void withdraw() {
+        if (auto* slot = pending.exchange(nullptr)) slot->busy.store(false);
+    }
     juce::MidiBuffer* buffer = nullptr;
     int remaining = 0;
 

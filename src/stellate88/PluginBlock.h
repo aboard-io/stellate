@@ -12,16 +12,15 @@ template<class T>
 class WorkgroupInbox {
 public:
     bool post(const T& value) {
-        for (auto& cell : cells) {
-            State expected = Free;
-            if (!cell.state.compare_exchange_strong(expected, Busy)) continue;
-            cell.value = value;
-            retire(latest.exchange(&cell));
+        if (auto* cell = claim(cells, value)) {
+            if (deferred.load()) retire(deferred.exchange(nullptr));
+            retire(latest.exchange(cell));
             return true;
         }
-        // No free cell between control ticks. Keep the last publication
-        // rather than wait or release a handle on the audio thread.
-        return false;
+        // Keep superseded handles until control can destroy them too.
+        // Once both banks fill, retain the last retry until the timer runs.
+        if (auto* cell = claim(reserve, value)) retire(deferred.exchange(cell));
+        return false; // no immediate worker notification
     }
 
     // A starting worker uses the same path as a notified one, even if
@@ -40,25 +39,53 @@ public:
     void leave(size_t worker) { pins[worker].store(nullptr); }
 
     // The timer and shutdown serialize collection under studioLock.
-    void reclaim() {
-        for (auto& cell : cells) {
+    bool reclaim() {
+        bool notify = false;
+        if (auto* next = deferred.load()) {
+            // A concurrent post may supersede the retry on either side
+            // of taking it. Cells cannot be reused until collect() below.
+            auto* previous = latest.load();
+            if (deferred.compare_exchange_strong(next, nullptr)) {
+                notify = latest.compare_exchange_strong(previous, next);
+                retire(notify ? previous : next);
+            }
+        }
+        collect(cells);
+        collect(reserve);
+        return notify;
+    }
+    void clear() {
+        retire(deferred.exchange(nullptr));
+        retire(latest.exchange(nullptr));
+        collect(cells);
+        collect(reserve);
+    }
+
+private:
+    enum State { Free, Busy, Retired };
+    struct Cell { std::atomic<State> state {Free}; T value {}; };
+    using Bank = std::array<Cell, 256>;
+    Bank cells {}, reserve {};
+    std::atomic<Cell*> latest {nullptr}, deferred {nullptr};
+    std::array<std::atomic<Cell*>, kMaxDagWorkers + 1> pins {};
+    static Cell* claim(Bank& bank, const T& value) {
+        for (auto& cell : bank) {
+            if (cell.state.load(std::memory_order_relaxed) != Free) continue;
+            State expected = Free;
+            if (!cell.state.compare_exchange_strong(expected, Busy)) continue;
+            cell.value = value;
+            return &cell;
+        }
+        return nullptr;
+    }
+    void collect(Bank& bank) {
+        for (auto& cell : bank) {
             if (cell.state.load() != Retired) continue;
             if (std::any_of(pins.begin(), pins.end(), [&](auto& p) { return p.load() == &cell; })) continue;
             cell.value = {};
             cell.state.store(Free);
         }
     }
-    void clear() {
-        retire(latest.exchange(nullptr));
-        reclaim();
-    }
-
-private:
-    enum State { Free, Busy, Retired };
-    struct Cell { std::atomic<State> state {Free}; T value {}; };
-    std::array<Cell, 256> cells {};
-    std::atomic<Cell*> latest {nullptr};
-    std::array<std::atomic<Cell*>, kMaxDagWorkers + 1> pins {};
     static void retire(Cell* cell) {
         if (cell) cell->state.store(Retired);
     }
@@ -72,15 +99,19 @@ public:
         virtual bool send(const Engine::MidiOut&, int frame) = 0;
     };
 
-    void reset() {
-        size = 0;
-        base = 0;
-        end = now = serial = 0;
-        output = nullptr;
-        for (auto& key : overflow) key.count = 0;
-    }
+    // A lifecycle callback can overlap even the last send of a block.
+    // Only the audio thread touches the heap, clock and borrowed output.
+    void reset() { resetEpoch.fetch_add(1, std::memory_order_release); }
 
     void begin(Output& host, int frames, const int* delay) {
+        if (frames < 0) return;
+        const auto epoch = resetEpoch.load(std::memory_order_acquire);
+        if (epoch != seenEpoch) {
+            seenEpoch = epoch;
+            size = 0;
+            end = serial = 0;
+            for (auto& key : overflow) key.count = 0;
+        }
         output = &host;
         std::copy_n(delay, 4, portDelay);
         base = 0;
@@ -133,7 +164,6 @@ private:
         size_t key() const { return size_t(e.b[0] & 15) * 128 + (e.b[1] & 127); }
         bool before(const Pending& other) const {
             if (at != other.at) return at < other.at;
-            if (off() != other.off()) return off();
             return order < other.order;
         }
     };
@@ -141,6 +171,8 @@ private:
     struct Run { size_t index; uint64_t count; Pending last; };
     std::array<Run, keys> overflow {};
     std::array<Pending, 2 * ordinary + keys> heap {};
+    std::atomic<uint64_t> resetEpoch {0};
+    uint64_t seenEpoch = 0;
     size_t size = 0;
     uint64_t now = 0, end = 0, serial = 0;
     Output* output = nullptr;
