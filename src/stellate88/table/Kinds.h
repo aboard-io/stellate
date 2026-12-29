@@ -179,7 +179,7 @@
 
 namespace s88 {
 namespace tabletop {
-constexpr int KINDS = 189;
+constexpr int KINDS = 192;
 inline const Kind KIND[KINDS] = {
     { "accordion", dials::accordion::LIST, 1, 52.f, 41.f, 105.f, 15570.f, 0, 1,
       accordion_parts, 18, []() -> Thing* { return new Fitted<parts::AccordionParts>(); }, {}, { true, { -9.f, 2.375f, 101.88333f }, { 1.f, 0.f, 0.f }, 3.f, 0.f },
@@ -292,6 +292,9 @@ inline const Kind KIND[KINDS] = {
     { "closed-hat", dials::closed_hat::LIST, 2, 36.f, 51.f, 113.f, 3761.f, 0, 1,
       closed_hat_parts, 8, []() -> Thing* { return new Fitted<parts::ClosedHatParts>(); }, {}, { true, { 0.f, -7.45f, 104.f }, { 1.f, 0.f, 0.f }, 3.f, 0.f },
       closed_hat_of, forms::closed_hat::LIST, 2, false, true, 0, 4200 },
+    { "cloth", dials::cloth::LIST, 3, 150.f, 24.f, 151.f, 18000.f, 0, 0,
+      cloth_parts, 1, nullptr, {}, {},
+      cloth_of, forms::cloth::LIST, 2, false, false },
     { "cog", dials::cog::LIST, 1, 9.f, 9.f, 14.f, 260.f, 0, 0,
       cog_parts, 0, []() -> Thing* { return new Cog(); }, { 3.6f, 14.f, 0.f, 0, 0u, false, false, 9.2f }, {},
       cog_of, nullptr, 0, false, false },
@@ -391,6 +394,9 @@ inline const Kind KIND[KINDS] = {
     { "glasswheel", dials::glasswheel::LIST, 5, 51.f, 51.f, 151.f, 7600.f, 0, 1,
       glasswheel_parts, 2, []() -> Thing* { return new Glass(); }, { 3.6f, 16.f, 44.f, -1, 0u, false, false, 9.2f }, {},
       glasswheel_of, forms::glasswheel::LIST, 1, true, false },
+    { "glitch", nullptr, 0, 66.f, 58.f, 155.f, 18000.f, 0, 0,
+      glitch_parts, 1, nullptr, {}, {},
+      glitch_of, forms::glitch::LIST, 2, false, false },
     { "glockenspiel", dials::glockenspiel::LIST, 1, 78.f, 67.f, 103.f, 20903.f, 0, 1,
       glockenspiel_parts, 20, []() -> Thing* { return new Fitted<parts::GlockenspielParts>(); }, {}, { true, { -33.5f, 4.5f, 89.8f }, { 1.f, 0.f, 0.f }, 3.f, 0.f },
       glockenspiel_of, forms::glockenspiel::LIST, 2, false, true, 0, (sizeof(Fitted<parts::GlockenspielParts>) + 1023) / 1024 },
@@ -565,6 +571,9 @@ inline const Kind KIND[KINDS] = {
     { "prism", dials::prism::LIST, 4, 40.f, 16.f, 36.f, 10800.f, 0, 1,
       prism_parts, 2, []() -> Thing* { return new Glass(); }, {}, {},
       prism_of, forms::prism::LIST, 1, true, false },
+    { "projector", dials::projector::LIST, 6, 34.f, 46.f, 105.f, 18000.f, 0, 0,
+      projector_parts, 1, nullptr, {}, {},
+      projector_of, forms::projector::LIST, 2, false, false },
     { "quills", dials::quills::LIST, 12, 68.f, 27.f, 30.f, 1900.f, 0, 1,
       quills_parts, 7, []() -> Thing* { return new Quills(); }, {}, {},
       quills_of, forms::quills::LIST, 1, false, false },
@@ -598,7 +607,7 @@ inline const Kind KIND[KINDS] = {
     { "scope", dials::scope::LIST, 11, 62.f, 42.f, 42.f, 16300.f, 2, 0,
       scope_parts, 1, nullptr, {}, {},
       scope_of, forms::scope::LIST, 2, false, false },
-    { "screen", dials::screen::LIST, 5, 48.f, 20.f, 49.f, 9000.f, 0, 0,
+    { "screen", dials::screen::LIST, 9, 48.f, 20.f, 49.f, 9000.f, 0, 0,
       screen_parts, 3, nullptr, {}, {},
       screen_of, forms::screen::LIST, 1, false, false },
     { "shakuhachi", dials::shakuhachi::LIST, 1, 34.f, 45.f, 148.f, 2182.f, 0, 1,

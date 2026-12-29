@@ -562,6 +562,10 @@ inline const Solid closed_hat_parts[] = {
     Solid{ Solid::CYLINDER, 0.f, -7.45f, 0.f, 1.f, 99.4f }.weighed(462.79053f),
     Solid{ Solid::CYLINDER, 0.f, -7.45f, 99.4f, 1.6f, 2.f }.weighed(3.21699f),
 };
+inline const Of cloth_of[] = { Of::BEECH, Of::BEECH };
+inline const Solid cloth_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 150.f, 24.f, 151.f },
+};
 inline const Of cog_of[] = { Of::BEECH };
 inline const Solid cog_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 0.01f, 0.01f, 0.01f },
@@ -1023,6 +1027,10 @@ inline const Of glasswheel_of[] = { Of::BRASS, Of::BRASS, Of::BRASS };
 inline const Solid glasswheel_parts[] = {
     { Solid::CYLINDER, 0.f, -4.f, 16.f, 2.f, 113.f },
     { Solid::BOX, 0.f, -2.f, 105.f, 46.f, 11.f, 46.f },
+};
+inline const Of glitch_of[] = { Of::BEECH, Of::BEECH };
+inline const Solid glitch_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 66.f, 58.f, 155.f },
 };
 inline const Of glockenspiel_of[] = { Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::BIRCH, Of::BIRCH, Of::SPRING_STEEL, Of::SPRING_STEEL, Of::RUBBER, Of::BEECH };
 inline const Solid glockenspiel_parts[] = {
@@ -1862,6 +1870,10 @@ inline const Of prism_of[] = { Of::WALNUT, Of::GLASS, Of::WALNUT };
 inline const Solid prism_parts[] = {
     { Solid::BOX, 0.f, 0.f, 0.f, 40.f, 16.f, 3.f },
     { Solid::BOX, 0.f, 0.f, 3.f, 36.f, 14.f, 33.f },
+};
+inline const Of projector_of[] = { Of::BEECH, Of::BEECH };
+inline const Solid projector_parts[] = {
+    { Solid::BOX, 0.f, 0.f, 0.f, 34.f, 46.f, 105.f },
 };
 inline const Of quills_of[] = { Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT, Of::WALNUT };
 inline const Solid quills_parts[] = {
@@ -3590,6 +3602,20 @@ namespace closed_hat {
         { "holder", holder, 3, 0, nullptr, 0, 0xe0ull, false },
     };
 }
+namespace cloth {
+    enum { FOOTING, WRECK0 };
+    inline const Part footing[] = {
+        { { Solid::BOX, 0.f, 0.f, 0.f, 150.f, 24.f, 50.333333333333336f }, Of::BEECH },
+    };
+    inline const Part wreck0[] = {
+        { { Solid::BOX, 0.f, 0.f, 50.333333333333336f, 150.f, 24.f, 50.333333333333336f }, Of::BEECH },
+        { { Solid::BOX, 0.f, 0.f, 100.66666666666667f, 150.f, 24.f, 50.333333333333336f }, Of::BEECH },
+    };
+    inline const Form LIST[] = {
+        { "footing", footing, 1 },
+        { "wreck0", wreck0, 2, 0, nullptr, 0, 0x1ull, false },
+    };
+}
 namespace comb {
     enum { WRECK0 };
     inline const Part wreck0[] = {
@@ -4251,6 +4277,20 @@ namespace glasswheel {
     };
     inline const Form LIST[] = {
         { "wreck0", wreck0, 1, 0, nullptr, 0, 0x2ull, false },
+    };
+}
+namespace glitch {
+    enum { FOOTING, WRECK0 };
+    inline const Part footing[] = {
+        { { Solid::BOX, 0.f, 0.f, 0.f, 66.f, 58.f, 51.666666666666664f }, Of::BEECH },
+    };
+    inline const Part wreck0[] = {
+        { { Solid::BOX, 0.f, 0.f, 51.666666666666664f, 66.f, 58.f, 51.666666666666664f }, Of::BEECH },
+        { { Solid::BOX, 0.f, 0.f, 103.33333333333333f, 66.f, 58.f, 51.666666666666664f }, Of::BEECH },
+    };
+    inline const Form LIST[] = {
+        { "footing", footing, 1 },
+        { "wreck0", wreck0, 2, 0, nullptr, 0, 0x1ull, false },
     };
 }
 namespace glockenspiel {
@@ -5654,6 +5694,20 @@ namespace prism {
     };
     inline const Form LIST[] = {
         { "wreck0", wreck0, 1, 0, nullptr, 0, 0x2ull, false },
+    };
+}
+namespace projector {
+    enum { FOOTING, WRECK0 };
+    inline const Part footing[] = {
+        { { Solid::BOX, 0.f, 0.f, 0.f, 34.f, 46.f, 35.f }, Of::BEECH },
+    };
+    inline const Part wreck0[] = {
+        { { Solid::BOX, 0.f, 0.f, 35.f, 34.f, 46.f, 35.f }, Of::BEECH },
+        { { Solid::BOX, 0.f, 0.f, 70.f, 34.f, 46.f, 35.f }, Of::BEECH },
+    };
+    inline const Form LIST[] = {
+        { "footing", footing, 1 },
+        { "wreck0", wreck0, 2, 0, nullptr, 0, 0x1ull, false },
     };
 }
 namespace quills {

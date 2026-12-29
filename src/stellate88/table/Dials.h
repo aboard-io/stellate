@@ -350,6 +350,14 @@ struct closed_hat {
         { "HARD", LINEAR, 0.f, 2.f, 50.f },
     };
 };
+struct cloth {
+    enum { SIZE, RISE, LEAN };
+    static constexpr Dial LIST[] = {
+        { "SIZE", LINEAR, 10.f, 340.f, 42.f },
+        { "RISE", LINEAR, 14.f, 220.f, 40.f },
+        { "LEAN", LINEAR, -45.f, 45.f, 50.f },
+    };
+};
 struct cog {
     enum { COUNT };
     static constexpr Dial LIST[] = {
@@ -1098,6 +1106,17 @@ struct prism {
         { "SPREAD", LINEAR, 0.f, 100.f, 48.f },
     };
 };
+struct projector {
+    enum { HIGH, PAN, TILT, SIZE, FOCUS, POWER };
+    static constexpr Dial LIST[] = {
+        { "HIGH", LINEAR, 15.f, 215.f, 40.f },
+        { "PAN", LINEAR, -180.f, 180.f, 50.f },
+        { "TILT", LINEAR, -80.f, 80.f, 50.f },
+        { "SIZE", LINEAR, 10.f, 105.f, 35.f },
+        { "FOCUS", LINEAR, 10.f, 1000.f, 24.f },
+        { "POWER", LINEAR, 0.f, 100.f, 73.f },
+    };
+};
 struct quills {
     enum { DOWN, PLACE, SPEED, GEAR, QUILLS, FIRST, SECOND, OCTAVE, KEYS, HARD, RING, LEVEL };
     static constexpr Dial LIST[] = {
@@ -1201,13 +1220,17 @@ struct scope {
     };
 };
 struct screen {
-    enum { SHOWS, HEAD, SIZE, RISE, LEAN };
+    enum { SHOWS, HEAD, SIZE, RISE, LEAN, BRIGHT, CONTRAST, COLOR, HOLD };
     static constexpr Dial LIST[] = {
         { "SHOWS", CHOICE, 0.f, 64.f, 0.f },
         { "HEAD", CHOICE, 0.f, 4.f, 0.f },
-        { "SIZE", LINEAR, 20.f, 160.f, 17.f },
+        { "SIZE", LINEAR, 10.f, 340.f, 11.f },
         { "RISE", LINEAR, 14.f, 180.f, 12.f },
         { "LEAN", LINEAR, -45.f, 45.f, 50.f },
+        { "BRIGHT", LINEAR, 0.f, 100.f, 50.f },
+        { "CONTRAST", LINEAR, 0.f, 100.f, 50.f },
+        { "COLOR", LINEAR, 0.f, 100.f, 50.f },
+        { "HOLD", LINEAR, 0.f, 100.f, 50.f },
     };
 };
 struct shakuhachi {
