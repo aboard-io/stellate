@@ -9,6 +9,14 @@ DELETE FROM scores_tune_fts WHERE rowid NOT IN (SELECT r FROM keep);
 DELETE FROM score_hits WHERE rid NOT IN (SELECT r FROM keep);
 DELETE FROM scores WHERE rowid NOT IN (SELECT r FROM keep);
 DELETE FROM score_people WHERE public=0;
+-- The full library's preferred version may itself be private.
+WITH ranked AS MATERIALIZED (
+  SELECT s.rowid AS rid, first_value(s.rowid) OVER w AS leader, row_number() OVER w AS pos
+  FROM scores s JOIN score_hits h ON h.rid=s.rowid
+  WINDOW w AS (PARTITION BY s.work ORDER BY h.pos)
+)
+UPDATE score_hits AS h SET leader=r.leader, pos=r.pos FROM ranked AS r WHERE h.rid=r.rid;
 DELETE FROM meta WHERE key='summary';
 INSERT INTO scores_fts(scores_fts) VALUES('optimize');
+INSERT INTO scores_tune_fts(scores_tune_fts) VALUES('optimize');
 VACUUM;
