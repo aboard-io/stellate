@@ -1,5 +1,5 @@
 # @title Glass Choir Pluck
-# @about Surreal hybrid: Neural-DDSP harmonic choir layered with plucked waveguide strings and stereo ensemble shimmer.
+# @about A neural choir over plucked strings.
 use "instrument"
 
 let i = instrument("Glass Choir Pluck")
@@ -14,7 +14,7 @@ radiate(i, "s", "ch")
 radiate(i, "b", "ch")
 play(i, ["pl", "dd"], ["s"], 0.25, 1.0, 0.08)
 i.gain = 0.75
-control(i, "CHOIR", "Neural-DDSP vocal brightness", 0.72, [move("dd", "bright", 0.1, 0.98, "linear")])
+control(i, "CHOIR", "Choir brightness", 0.72, [move("dd", "bright", 0.1, 0.98, "linear")])
 control(i, "AIR", "Choir breath shimmer", 0.25, [move("dd", "breath", 0.02, 0.85, "linear")])
 control(i, "CHORUS", "Ensemble width", 0.52, [move("ch", "mix", 0, 0.95, "linear")])
 design.instrument instrument=i

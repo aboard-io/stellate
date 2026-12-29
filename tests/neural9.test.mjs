@@ -1,6 +1,7 @@
 // NEURON catalog and engine routing. No UI conversion, one held key or pad at a time.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { runInNewContext } from 'node:vm';
 import { banks } from './banks.mjs';
@@ -37,8 +38,9 @@ for (const r of n9Recipes.filter(r => r.pa >= 128 && r.pa <= 146 && r.pa === r.p
   assert.equal(r.name, physPresets.find(p=>p.prog===r.pa).name);
 console.log('Unique NEURON recipes and whole sounds, kit variants preserved');
 
-const createEngine = createRequire(import.meta.url)('../ui/s88engine.js');
-const wasmBinary = read('s88engine.wasm');
+const engine = resolve(process.env.S88_ENGINE_DIR || new URL('../ui', import.meta.url).pathname, 's88engine');
+const createEngine = createRequire(import.meta.url)(engine + '.js');
+const wasmBinary = readFileSync(engine + '.wasm');
 let e;
 const put = bytes => {
   const ptr = e._malloc(bytes.length);
@@ -103,7 +105,7 @@ assert.ok(Number.isFinite(followed) && followed > 1e-4);
 console.log('NEURON follows a pre-fader track feed');
 
 // every core has voices, and each sounds: a recording and a wave cube are the ones they name, alone and beside any other core
-spl.meta.n9CoreVoices.forEach((list, core) => { if (core) assert.ok(list.length, 'core ' + core + ' has voices'); });
+spl.meta.n9CoreVoices.forEach((list, core) => { assert.ok(list.length, 'core ' + core + ' has voices'); });
 const of = (core, v) => ({ core, prog: v.prog, cube: v.cube, pcm: v.pcm }), own = [9, 11].flatMap(core => spl.meta.n9CoreVoices[core].map(v => [core, v])), knobs = v => ({ type: 'BUILT', posY: v.matter, posZ: v.drive, damp: 50, snap: 40 });
 const bank = JSON.parse(read('samples.json')), sets = JSON.parse(read('tables.json')).length;
 for (const [core, v] of own) {

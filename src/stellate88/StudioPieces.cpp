@@ -60,10 +60,24 @@ void Studio::lookUp(Snapshot& s) {
         for (const auto& z : bnk.groups[size_t(g)].zones) for (const auto& c : z.cands) for (int k : c) own[size_t(k)].used = now;
     };
     for (size_t i = 0; i < own.size() && i < s.bank.samples.size(); ++i) own[i].used = std::max(own[i].used, s.bank.samples[i].used);
-    bool asked[Pieces::VOX + 1] = {};
+    bool asked[Pieces::MORPH + 1] = {};
     const auto net = [&](int k) {
         Pieces::Net& n = pieces.nets[k];
         n.used = now;
+        if (k > Pieces::VOX) {
+            const auto role = pnet::Role(k - Pieces::VOX);
+            if (n.refused || pnet::registry().get(role)) return;
+            if (readAsset) {
+                std::vector<uint8_t> bytes;
+                n.in = readAsset(n.file, bytes) && pnet::registry().loadCard(bytes.data(), bytes.size());
+                n.refused = !n.in;
+            } else if (pieces.on) {
+                pieces.want(n.file, 0, 0, now);
+                if (!asked[k]) coming += netRoom(k == Pieces::MORPH ? 20992 : 2856);
+                asked[k] = true;
+            }
+            return;
+        }
         if (!pieces.on || n.refused || (k < Pieces::VOX ? bool(pieces.cards[k]) : pnet::registry().vox4.loaded)) return;
         pieces.want(n.file, 0, 0, now);
         if (!asked[k]) coming += k == Pieces::VOX ? netRoom(3600 * heap::KB) : netRoom(2100 * heap::KB); // (once, however many sing by it)
@@ -89,12 +103,28 @@ void Studio::lookUp(Snapshot& s) {
         tr.singerCard = take(tr.singerId);
         if (o->mixed) tr.partner = take(singer::ranges[tr.singerId].partner);
     }
+    const auto graph = [&](const auto& self, const inst::Instrument& inst) -> void {
+        if (inst.gestureRole != pnet::ROLE_COUNT) net(Pieces::VOX + inst.gestureRole);
+        for (const auto& zone : inst.zones) if (zone.inst) self(self, *zone.inst);
+        for (const auto& part : inst.parts) if (part.kind == "ddsp") {
+            int a = 0, b = 0, pa = 0, pb = 56;
+            for (const auto& kv : part.set) {
+                const int v = int(std::lround(kv.second));
+                if (kv.first == "coreA") a = v;
+                if (kv.first == "coreB") b = v;
+                if (kv.first == "program") pa = v;
+                if (kv.first == "morphTarget") pb = v;
+            }
+            if (port::DdspExciter::learned(a, pa) || port::DdspExciter::learned(b, pb)) net(Pieces::MORPH);
+        }
+    };
     eachPatch(s.song, [&](const Patch& p) {
         for (const Op& o : p.ops) {
             if (o.type == OP_SAMPLE || o.type == OP_ADD || o.type == OP_SPECTRA || o.type == OP_SPLICE || o.type == OP_FORMANT) use(o.sample);
             if ((o.type == OP_VOICE && (o.engine == SE_VOX_ML || std::count(std::begin(o.seng), std::end(o.seng), int(SE_VOX_ML)) > 0)) || o.builtVoxMask != 0) net(Pieces::VOX);
             if (o.type != OP_BUILT) continue;
             const auto& made = built::check(built::descOf(o.inst, o.wave)); // (Neural 9: a core that plays a recording, or a cube, by its number)
+            if (made.inst) graph(graph, *made.inst);
             if (made.inst) for (const auto& part : made.inst->parts) if (part.kind == "ddsp") {
                 int cube = 0; bool cubes = false; // (the first cube, when it says none; a number past them all is the last)
                 for (const auto& kv : part.set) {
@@ -212,8 +242,8 @@ bool Studio::piecesDone() {
         if (!p.in) continue;
         if (p.part || p.part16) { any |= partCame(p, false); continue; } // (the song has the take already)
         any = true;
-        for (int k = 0; k <= Pieces::VOX; ++k) if (p.file == pieces.nets[k].file) {
-            if (k == Pieces::VOX) pieces.nets[k].in = pnet::registry().loadCard(p.data.data(), p.data.size());
+        for (int k = 0; k <= Pieces::MORPH; ++k) if (p.file == pieces.nets[k].file) {
+            if (k >= Pieces::VOX) pieces.nets[k].in = pnet::registry().loadCard(p.data.data(), p.data.size());
             else {
                 pieces.cards[k] = singer::loadCard(p.data.data(), p.data.size(), k);
                 pieces.nets[k].in = bool(pieces.cards[k]);

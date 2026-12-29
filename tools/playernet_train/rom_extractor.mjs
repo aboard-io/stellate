@@ -268,12 +268,9 @@ export function extractGmRealTrajectories(rootDir, sources) {
       const raw = bytes.subarray(z.offset, z.offset + z.len);
       const decoded = Int16Array.from(raw, b => MULAW_I16[b]);
       out.push(trajectory('gm', p, z, decoded, test));
-      // Train interpolation on both sides of a zone without ever using a
-      // held-out recording. Keep ±3 semitones exclusively for effect tests.
-      if (!test && (p >= 120 || [9,11,12].includes(p >> 3))) {
-        const shifts = p >= 120 ? [-4,-2,2,4,...sources.gm.effectTestSemitones]
-          : (p >> 3) === 12 ? [5,10] : [7,12,17];
-        for (const shift of shifts) {
+      // The effects have a single take. Reserve shifted copies for evaluation.
+      if (!test && p >= 120) {
+        for (const shift of sources.gm.effectTestSemitones) {
           if (gm.samples.some(other => other.group === group && other.root === z.root+shift)) continue;
           const ratio = 2 ** (shift/12);
           const pitched = Int16Array.from({length:Math.floor((z.len-1)/ratio)}, (_,i) => {
@@ -281,9 +278,7 @@ export function extractGmRealTrajectories(rootDir, sources) {
             return decoded[j]+(i*ratio-j)*(decoded[j+1]-decoded[j]);
           });
           const shifted = trajectory('gm', p, {...z, root:z.root+shift, len:pitched.length,
-            loop:z.loop?.map(x => Math.min(pitched.length, Math.floor(x/ratio)))}, pitched,
-            p >= 120 && sources.gm.effectTestSemitones.includes(shift));
-          shifted.augmented = !shifted.test;
+            loop:z.loop?.map(x => Math.min(pitched.length, Math.floor(x/ratio)))}, pitched, true);
           out.push(shifted);
         }
       }

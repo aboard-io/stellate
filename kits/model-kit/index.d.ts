@@ -30,7 +30,10 @@ export interface ModelSpec {
   joins: Array<Record<string, unknown>>;
   radiate: Array<{ from: string; to: string }>;
   controls: ModelControlSpec[];
-  play: { exciters: string[]; dampers: string[]; soft: number; loud: number; release: number };
+  play: { exciters: string[]; dampers: string[]; soft: number; loud: number; release: number;
+    /** Optional player. Moves the named control at 100 Hz without adding audio. */
+    gesture?: { role: 'bow' | 'brass' | 'wind'; control: string };
+  };
   gain: number;
   range: [number, number];
 }

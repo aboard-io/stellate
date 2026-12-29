@@ -777,9 +777,9 @@ The sort's (src/qsort.h):
 The older voice (ui/cards/vox-ml.bin) is a network's weights learned from the speakers "bdl", "slt", "rms", "clb" and "jmk" of
 the CMU ARCTIC databases, under the notice in section 15, THE SINGERS.
 
-THE LEARNED INSTRUMENTS (ui/cards/ddsp-*.bin and player-*.bin) and the onset curves in GestureFit.h
+NEURAL 9 MORPH AND PLAYERS (ui/cards/neural9-morph.bin and player-*.bin) and the onset curves in GestureFit.h
 
-The DDSP cards use FluidR3 GM (Frank Wen, MIT, section 1) and choir spectra from VocalSet (section 8).
+The morph card uses FluidR3 GM (Frank Wen, MIT, section 1) and choir spectra from VocalSet (section 8).
 The three player cards and the onset curves use the University of Iowa Electronic Music Studios' Musical
 Instrument Samples, https://theremin.music.uiowa.edu/MIS.html, “may be downloaded and used for any
 projects, without restrictions”. Bow and string onset measurements also use TinySOL, Ircam (Cella, Ghisi,

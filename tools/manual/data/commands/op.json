@@ -401,7 +401,7 @@
    "needs": "an operator of the kind BUILT with a model, or a whole model given in `inst`",
    "changes": "the model of the operator",
    "errors": "`op.model REFUSED` when the operator has no model and `inst` is not given.",
-   "example": "track.select track=2\nop.put operator=0 settings={type: \"BUILT\", level: 90}\nop.model operator=0 model={parts: [{id: \"dd\", kind: \"ddsp\", set: {program: 12}}]}\nop.model operator=0 set={program: 40}\nsay song.tracks[2].patch.ops[0].inst.parts[0].set",
+   "example": "track.select track=2\nop.put operator=0 settings={type: \"BUILT\", level: 90}\nop.model operator=0 model={parts: [{id: \"dd\", kind: \"ddsp\", set: {program: 132, morphTarget: 132}}]}\nop.model operator=0 set={program: 133}\nsay song.tracks[2].patch.ops[0].inst.parts[0].set",
    "see": [
     "op.put",
     "op.point"

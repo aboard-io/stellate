@@ -1901,6 +1901,7 @@ This index lists every function, library function, command and block word of SPL
 - [nearest](lib-cube.md#nearest), The cube library
 - [negative](lib-films.md#negative), The films library
 - [neural9](lib-euro-units.md#neural9), The euro-units library
+- [neural9_chip](lib-universal-gm.md#neural9-chip), The universal-gm library
 - [neural9_core_voices](lib-universal-gm.md#neural9-core-voices), The universal-gm library
 - [neural9_cores](lib-universal-gm.md#neural9-cores), The universal-gm library
 - [neural9_drum_kit_defaults](lib-universal-gm.md#neural9-drum-kit-defaults), The universal-gm library
@@ -3414,11 +3415,8 @@ This index lists every function, library function, command and block word of SPL
 - [unique](lib-lists.md#unique), The lists library
 - [unison](lib-instrument.md#unison), The instrument library
 - [unit](lib-euro.md#unit), The euro library
-- [universal_gm_chip](lib-universal-gm.md#universal-gm-chip), The universal-gm library
-- [universal_gm_continuum](lib-universal-gm.md#universal-gm-continuum), The universal-gm library
 - [universal_gm_entry](lib-universal-gm.md#universal-gm-entry), The universal-gm library
 - [universal_gm_families](lib-universal-gm.md#universal-gm-families), The universal-gm library
-- [universal_gm_instrument](lib-universal-gm.md#universal-gm-instrument), The universal-gm library
 - [universal_gm_names](lib-universal-gm.md#universal-gm-names), The universal-gm library
 - [unnamed](lib-changes.md#unnamed), The changes library
 - [unpatch](lib-cabinet-systems.md#unpatch), The cabinet-systems library

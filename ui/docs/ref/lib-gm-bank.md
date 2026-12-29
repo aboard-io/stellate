@@ -74,7 +74,7 @@ song.tracks[3].patch.ops[0].breath: was 0, now 50
 and 3 more changes
 ```
 
-See also: [`design.instrument`](cmd-design.md#design-instrument), [`gm_names`](lib-gm-bank.md#gm-names), [`universal_gm_instrument`](lib-universal-gm.md#universal-gm-instrument), [`instrument`](lib-instrument.md#instrument).
+See also: [`design.instrument`](cmd-design.md#design-instrument), [`gm_names`](lib-gm-bank.md#gm-names), [`neural9_instrument`](lib-universal-gm.md#neural9-instrument), [`instrument`](lib-instrument.md#instrument).
 
 ## Inside the library
 

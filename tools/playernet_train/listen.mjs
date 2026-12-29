@@ -1,4 +1,4 @@
-// Local, private builds only. Render the fallback before registering family cards.
+// Local, private builds only. Compare the same notes and controls.
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
 import {join} from 'node:path';
@@ -11,7 +11,7 @@ const SR = 48000, block = 128, out = join(root, 'build/listen');
 mkdirSync(out, {recursive:true});
 
 function graph(name, parts, join, from, to, soft, loud, gain) {
-  const p = gm.patch(0, {forceNetwork:true});
+  const p = {algo:11, filter:0, ops:[{type:'BUILT',level:100}]};
   p.name = name;
   p.player = 100;
   p.ops[0].inst = {instrument:name, parts, joins:[join], radiate:[{from,to}],
@@ -32,11 +32,14 @@ const clarinet = graph('Clarinet', [
   part('bell','bell',{cutoff:1400}),
 ], {excite:'reed',between:['mouth','bore']}, 'bore','bell',.5,.9,65);
 function player(role) {
-  return graph('Player', [
-    part('b','bus',{gain:1}), part('pl','player',{role,pressure:.85,vibrato:.35,
-      level:.85,attack:.005,decay:.1,sustain:1,release:.18}),
+  const p = graph('Player', [
+    part('b','bus',{gain:1}), part('pl','osc.blep',{wave:1,level:.85}),
     part('f','filter.svf',{mode:0,cutoff:6200,res:.06}),
   ], {excite:'pl',on:'b'}, 'b','f',.28,1,1);
+  const inst = p.ops[0].inst;
+  inst.controls.push({name:'DEPTH', value:.8, moves:[{part:'pl',param:'level',lo:0,hi:1}]});
+  inst.play.gesture = {role, control:'DEPTH'};
+  return p;
 }
 
 async function engine(before) {
@@ -82,7 +85,6 @@ async function engine(before) {
     }
     return samples;
   }
-  load('ddsp-gm');
   return {load,render};
 }
 
@@ -107,17 +109,11 @@ function pair(name, patch, key) {
   writeFileSync(join(out,name+'-after.wav'),b);
   console.log(name,...peaks);
 }
-pair('ddsp-gm',gm.patch(40,{forceNetwork:true}),62);
 for (const [name,prog,key] of [['violin',40,62],['cello',42,48],['oboe',68,62],['horn',60,53],['guitar',24,52]])
   pair(name,resonator(gm.patch(prog,{patches})),key);
 pair('flute',flute,67);
 pair('clarinet',clarinet,58);
-for (const [name,role] of [['player-brass',1],['player-wind',2],['player-bow',3]]) {
+for (const name of ['player-brass','player-wind','player-bow']) {
   engines.forEach(e => e.load(name));
-  pair(name,player(role),60);
-}
-for (let i = 0; i < 16; i++) {
-  const name = 'ddsp-fam-'+i;
-  engines.forEach(e => e.load(name));
-  pair(name,gm.patch(i*8+1,{forceNetwork:true}),i === 4 ? 40 : 62);
+  pair(name,player(name.slice(7)),60);
 }

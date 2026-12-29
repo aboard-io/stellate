@@ -8845,7 +8845,7 @@
  {
   "name": "lib-gm-table",
   "title": "The gm-table library",
-  "about": "The gm-table library holds the General MIDI table. For each of the 128 programs the table says what plays it: a physical model, an ordinary synth patch or the neural network. It also gives the change in level and the reason for the choice.",
+  "about": "The gm-table library holds the General MIDI table. Each program uses a physical model or a synth patch. It also gives the change in level and the reason for the choice.",
   "part": "library",
   "group": "Libraries",
   "number": "7.54",
@@ -12801,12 +12801,12 @@
  {
   "name": "lib-universal-gm",
   "title": "The universal-gm library",
-  "about": "The universal-gm library builds one instrument that blends between two sounds. The sounds come from twelve ways of making sound, called cores, and from a trained model of all 128 General MIDI programs. The General MIDI table (gm-table) says which programs are physical models or ordinary synth patches.",
+  "about": "Neural 9 blends two sounds. Choose from twelve cores, including physical models, learned tones and grains.",
   "part": "library",
   "group": "Libraries",
   "number": "7.108",
   "path": "ref/lib-universal-gm",
-  "cells": 18,
+  "cells": 16,
   "heads": [
    {
     "id": "universal-gm-families",
@@ -12865,16 +12865,8 @@
     "text": "neural9_instrument"
    },
    {
-    "id": "universal-gm-chip",
-    "text": "universal_gm_chip"
-   },
-   {
-    "id": "universal-gm-continuum",
-    "text": "universal_gm_continuum"
-   },
-   {
-    "id": "universal-gm-instrument",
-    "text": "universal_gm_instrument"
+    "id": "neural9-chip",
+    "text": "neural9_chip"
    },
    {
     "id": "neural9-sound-presets",

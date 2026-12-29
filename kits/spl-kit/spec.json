@@ -227,7 +227,6 @@
           "osc.fm",
           "osc.noise",
           "osc.supersaw",
-          "player",
           "plectrum",
           "rattle",
           "reed",
@@ -2711,6 +2710,7 @@
         "_ugm_profile",
         "acoustic_drum_presets",
         "drum_circuit_presets",
+        "neural9_chip",
         "neural9_core_voices",
         "neural9_cores",
         "neural9_drum_kit_defaults",
@@ -2719,11 +2719,8 @@
         "neural9_sound_presets",
         "physical_model_presets",
         "physical_program",
-        "universal_gm_chip",
-        "universal_gm_continuum",
         "universal_gm_entry",
         "universal_gm_families",
-        "universal_gm_instrument",
         "universal_gm_names"
       ]
     },

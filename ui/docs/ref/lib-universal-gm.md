@@ -2,7 +2,7 @@
 
 <!-- reference -->
 
-The universal-gm library builds one instrument that blends between two sounds. The sounds come from twelve ways of making sound, called cores, and from a trained model of all 128 General MIDI programs. The General MIDI table (`gm-table`) says which programs are physical models or ordinary synth patches.
+Neural 9 blends two sounds. Choose from twelve cores, including physical models, learned tones and grains.
 
 ```text
 use "universal-gm"
@@ -10,11 +10,9 @@ use "universal-gm"
 
 It brings in [`instrument`](lib-instrument.md), [`gm-table`](lib-gm-table.md), and their functions work too.
 
-The usual call is `neural9_instrument`, with a core and a program for sound A and the same for sound B. The MORPH knob goes from A to B. For one General MIDI sound on the network, use `universal_gm_instrument`. To read the table, use `universal_gm_entry`. It returns what the General MIDI table has for a program.
+Use `neural9_instrument` to pick a core and a tone for each side. Turn MORPH from A to B. MATTER and DRIVE depend on the core. Each knob runs from 0 to 127.
 
-Every instrument from this library has the same seven knobs: MORPH, MATTER, DRIVE, UNISON, STRIKE, BRIGHT and SPACE. What MATTER and DRIVE change depends on the core. In a preset they are numbers from 0 to 127.
-
-The other functions return the lists behind the menus of the instrument.
+Use `universal_gm_entry` to look up a General MIDI program.
 
 Table: Functions of universal-gm
 
@@ -25,18 +23,16 @@ Table: Functions of universal-gm
 | [`universal_gm_entry`](#universal-gm-entry) | Returns what the General MIDI table has for a program. |
 | [`_ugm_profile`](#ugm-profile) | Gives the envelope, vibrato and space that suit a program. |
 | [`neural9_cores`](#neural9-cores) | Lists the twelve cores, each a way of making sound. |
-| [`physical_model_presets`](#physical-model-presets) | Lists the modelled instruments of core 0, such as a grand piano, guitars, brass, saxophones and organs. |
-| [`acoustic_drum_presets`](#acoustic-drum-presets) | Lists the twelve modelled acoustic drums and cymbals of core 0, programs 159 to 170. |
+| [`physical_model_presets`](#physical-model-presets) | Lists the modeled instruments of core 0, such as a grand piano, guitars, brass, saxophones and organs. |
+| [`acoustic_drum_presets`](#acoustic-drum-presets) | Lists the twelve modeled acoustic drums and cymbals of core 0, programs 159 to 170. |
 | [`drum_circuit_presets`](#drum-circuit-presets) | Lists the twelve drum machine sounds of core 0, programs 147 to 158. |
 | [`_n9_circuit`](#n9-circuit) | Turns an entry of `drum_circuit_presets` into a recipe, with the same sound as A and B. |
 | [`neural9_drum_kit_defaults`](#neural9-drum-kit-defaults) | Lists the eight pads of the usual kit: kick, snare, two hats, conga, tom, rim and cymbal. |
 | [`neural9_core_voices`](#neural9-core-voices) | Lists the starting sounds of a core. |
-| [`physical_program`](#physical-program) | Finds a modelled instrument by its program number. |
+| [`physical_program`](#physical-program) | Finds a modeled instrument by its program number. |
 | [`neural9_recipes`](#neural9-recipes) | Lists the ready sounds of the instrument, each a pair of sounds with every knob set. |
 | [`neural9_instrument`](#neural9-instrument) | Builds an instrument that blends from sound A to sound B with its MORPH knob. |
-| [`universal_gm_chip`](#universal-gm-chip) | Builds an instrument with both sounds on the same core. |
-| [`universal_gm_continuum`](#universal-gm-continuum) | Builds an instrument that blends between two General MIDI sounds. |
-| [`universal_gm_instrument`](#universal-gm-instrument) | Builds a General MIDI sound that blends towards a trumpet with MORPH. |
+| [`neural9_chip`](#neural9-chip) | Builds an instrument with both sounds on the same core. |
 | [`neural9_sound_presets`](#neural9-sound-presets) | Lists complete sounds of up to four voices, with filter, envelopes and patch routes. |
 
 ## universal_gm_families
@@ -89,7 +85,7 @@ See also: [`universal_gm_families`](lib-universal-gm.md#universal-gm-families), 
 universal_gm_entry(prog)
 ```
 
-Returns what the General MIDI table has for a program. The entry says what plays it: a physical model, an ordinary synth patch or the neural network. It also has the change in level and the reason for the choice.
+Returns what the General MIDI table has for a program. Each entry gives the model or synth patch and its level adjustment.
 
 Table: Parameters of universal_gm_entry
 
@@ -180,7 +176,7 @@ See also: [`neural9_core_voices`](lib-universal-gm.md#neural9-core-voices), [`ne
 physical_model_presets()
 ```
 
-Lists the modelled instruments of core 0, such as a grand piano, guitars, brass, saxophones and organs.
+Lists the modeled instruments of core 0, such as a grand piano, guitars, brass, saxophones and organs.
 
 Returns: (list of maps) For each one `prog`, the program number for core 0, with its `name` and `sub`, a line about it, and its settings.
 
@@ -216,7 +212,7 @@ See also: [`physical_program`](lib-universal-gm.md#physical-program), [`neural9_
 acoustic_drum_presets()
 ```
 
-Lists the twelve modelled acoustic drums and cymbals of core 0, programs 159 to 170.
+Lists the twelve modeled acoustic drums and cymbals of core 0, programs 159 to 170.
 
 Returns: (list of maps) For each one `name`, `sub`, `prog` and the settings of its knobs, 0 to 127.
 
@@ -336,7 +332,7 @@ Table: Parameters of neural9_core_voices
 
 | Parameter | Type | Description |
 | --- | --- | --- |
-| `core_idx` | number | The core, 0 to 11. A number outside goes to the nearest end. Core 0 gives an empty list, because the preset lists on this page hold its sounds. |
+| `core_idx` | number | The core, 0 to 11. |
 
 Returns: (list of maps) For each one `name`, `sub`, `matter`, `drive` and `prog`.
 
@@ -359,7 +355,7 @@ See also: [`neural9_cores`](lib-universal-gm.md#neural9-cores), [`physical_model
 physical_program(models, prog)
 ```
 
-Finds a modelled instrument by its program number.
+Finds a modeled instrument by its program number.
 
 Table: Parameters of physical_program
 
@@ -391,7 +387,7 @@ Lists the ready sounds of the instrument, each a pair of sounds with every knob 
 
 Returns: (list of maps) For each one `name`, `cat` and `sub`, the cores `ca` and `cb`, the programs `pa` and `pb`, and the knobs from 0 to 127.
 
-> **Note:** `neural9_instrument` takes the cores and the programs. The knobs of the recipe are left to you.
+> **Note:** Set the knobs from the recipe and add its optional `trim` in dB to the instrument gain.
 
 ```spl alone
 use "universal-gm"
@@ -420,7 +416,7 @@ Table: Parameters of neural9_instrument
 | --- | --- | --- |
 | `core_a` | number | The core of sound A, 0 to 11. |
 | `core_b` | number | The core of sound B, 0 to 11. |
-| `prog_a` | number | The program of sound A, 0 to 182. Core 0 has the General MIDI programs at 0 to 127 and its models above them. |
+| `prog_a` | number | The tone for A, 0 to 182. In core 0, learned tones run from 0 to 127 and models from 128 to 182. |
 | `prog_b` | number | The program of sound B, 0 to 182. |
 
 Returns: (map) The instrument, ready for `design.instrument`. A number out of range goes to the nearest end.
@@ -441,17 +437,17 @@ song.tracks[2].patch.ops[0].breath: was 0, now 50
 and 3 more changes
 ```
 
-See also: [`neural9_cores`](lib-universal-gm.md#neural9-cores), [`universal_gm_continuum`](lib-universal-gm.md#universal-gm-continuum), [`design.instrument`](cmd-design.md#design-instrument).
+See also: [`neural9_cores`](lib-universal-gm.md#neural9-cores), [`design.instrument`](cmd-design.md#design-instrument).
 
-## universal_gm_chip
+## neural9_chip
 
 ```text
-universal_gm_chip(prog_a, prog_b, chip_mode)
+neural9_chip(prog_a, prog_b, chip_mode)
 ```
 
 Builds an instrument with both sounds on the same core.
 
-Table: Parameters of universal_gm_chip
+Table: Parameters of neural9_chip
 
 | Parameter | Type | Description |
 | --- | --- | --- |
@@ -464,7 +460,7 @@ Returns: (map) The instrument, ready for `design.instrument`.
 ```spl alone
 use "universal-gm"
 track.select track=2
-design.instrument instrument=universal_gm_chip(4, 16, 2)
+design.instrument instrument=neural9_chip(4, 16, 2)
 ```
 
 ```result
@@ -476,73 +472,6 @@ and 3 more changes
 ```
 
 See also: [`neural9_instrument`](lib-universal-gm.md#neural9-instrument), [`neural9_cores`](lib-universal-gm.md#neural9-cores).
-
-## universal_gm_continuum
-
-```text
-universal_gm_continuum(prog_a, prog_b)
-```
-
-Builds an instrument that blends between two General MIDI sounds.
-
-Table: Parameters of universal_gm_continuum
-
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `prog_a` | number | The program of sound A, 0 to 127. The models of core 0 are above, up to 182. |
-| `prog_b` | number | The program of sound B, in the same range. |
-
-Returns: (map) The instrument, ready for `design.instrument`.
-
-```spl alone
-use "universal-gm"
-track.select track=2
-design.instrument instrument=universal_gm_continuum(73, 40)
-```
-
-```result
-song.tracks[2].patch.ops[0].type: was "TABLE", now "BUILT"
-song.tracks[2].patch.ops[0].pos: was 85, now 64
-song.tracks[2].patch.ops[0].cons: was 100, now 50
-song.tracks[2].patch.ops[0].breath: was 0, now 50
-and 3 more changes
-```
-
-See also: [`universal_gm_instrument`](lib-universal-gm.md#universal-gm-instrument), [`universal_gm_names`](lib-universal-gm.md#universal-gm-names).
-
-## universal_gm_instrument
-
-```text
-universal_gm_instrument(prog)
-```
-
-Builds a General MIDI sound that blends towards a trumpet with MORPH.
-
-Table: Parameters of universal_gm_instrument
-
-| Parameter | Type | Description |
-| --- | --- | --- |
-| `prog` | number | The program, 0 to 127. A number outside goes to the nearest end. |
-
-Returns: (map) The instrument, ready for `design.instrument`.
-
-> **Note:** For the trumpet itself, program 56, the second sound is tubular bells.
-
-```spl alone
-use "universal-gm"
-track.select track=2
-design.instrument instrument=universal_gm_instrument(11)
-```
-
-```result
-song.tracks[2].patch.ops[0].type: was "TABLE", now "BUILT"
-song.tracks[2].patch.ops[0].pos: was 85, now 64
-song.tracks[2].patch.ops[0].cons: was 100, now 50
-song.tracks[2].patch.ops[0].breath: was 0, now 50
-and 3 more changes
-```
-
-See also: [`universal_gm_continuum`](lib-universal-gm.md#universal-gm-continuum), [`gm_program`](lib-gm-bank.md#gm-program), [`design.instrument`](cmd-design.md#design-instrument).
 
 ## neural9_sound_presets
 

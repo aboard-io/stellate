@@ -3,7 +3,7 @@
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const db = power => 10 * Math.log10(Math.max(1e-5, power));
 
-// PlayerExciter mixes a sine with a rising saw (opposite fundamental phase)
+// The training proxy mixes a sine with a rising saw (opposite fundamental phase)
 // and white noise. Estimate relative power in the fundamental, partials 2–5
 // and the remaining band. This is a control-domain proxy, before ADSR/filtering.
 function spectrum(bright, air, f0) {
@@ -50,13 +50,13 @@ export function playerSequence(note, bow) {
   });
 }
 
-export function ddspSequence(note, general) {
+export function ddspSequence(note) {
   const {prog, fam, midi, body} = note;
   const sub = prog % 8, angle = Math.PI*sub/4;
   return note.frames.map((f, t) => {
-    const x = [prog/127, general ? fam/15 : sub/7, clamp((midi-24)/72),
+    const x = [prog/127, fam/15, clamp((midi-24)/72),
       .85, t/150, 1, .5, .25, .5, .25];
-    if (general) for (let i = 0; i < 16; i++) x.push(+(i === fam));
+    for (let i = 0; i < 16; i++) x.push(+(i === fam));
     x.push(Math.sin(angle), Math.cos(angle), Math.sin(2*angle), Math.cos(2*angle));
     return {x, y: [...f.hBandDb, ...f.nBandDb, f.amp, f.oddEven, f.aperiodicity, body]};
   });

@@ -433,20 +433,6 @@ async function loadBanks() {
       B.done(id);
     } catch (e) { bad = bad || e; if (id === 'tables') throw bad; } // (without the one the other is still of use)
   }
-  // the small neural controllers, given whole (non-fatal if absent). The larger nets come when a song has them
-  const small = ['player-brass', 'player-wind', 'player-bow', 'ddsp-gm'].concat(Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i));
-  roms.pnet = [];
-  await Promise.all(small.map(async name => {
-    try {
-      const r = await fetch('cards/' + name + '.bin', { cache: 'no-cache' });
-      if (!r.ok) return;
-      const buf = await r.arrayBuffer();
-      if (buf.byteLength < 8) return;
-      roms.pnet?.push({ name, buf });
-      const copy = buf.slice(0);
-      await post({ type: 'card', name, json: '{}', bytes: copy }, [copy]);
-    } catch (e) { /* optional neural ROM card */ }
-  }));
   if (bad) throw bad;
 }
 
@@ -471,7 +457,7 @@ function net(file) {
   let p = nets.get(file); if (p) return p;
   p = fetch(file, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(file + ': ' + r.status); return (window.S88Loading?.after.count(file, r) || r).blob(); });
   nets.set(file, p);
-  p.catch(e => { if (nets.get(file) !== p) return; nets.delete(file); log.warn('a singer\'s file', e); });
+  p.catch(e => { if (nets.get(file) !== p) return; nets.delete(file); log.warn('card '+file, e); });
   return p;
 }
 /** Try a singer again @param {number} [who] */
@@ -566,7 +552,7 @@ function roundTrip() {
 // the worklet's node, made (at the start, and again after a failure), its messages wired; resolves once its engine runs
 /** the engine's program, compiled once: every engine here and in a worker shares it, and no one keeps its bytes @type {WebAssembly.Module | null} */
 let program = null;
-/** @type {{ lib?: BankFile, tables?: BankFile, pnet?: { name: string, buf: ArrayBuffer }[] }} */
+/** @type {{ lib?: BankFile, tables?: BankFile }} */
 const roms = {};
 /** the engine said no, in its own words @param {string} what @param {any} why */
 const refused = (what, why) => log.warn('the engine refused ' + what, new Error(String(why)));
@@ -1084,7 +1070,7 @@ async function exportRoms(song = M.song) {
   const active = new Map([...nets].filter(([file]) => !file.startsWith('cards/singer-')));
   for (const file of singerFiles(song)) active.set(file,net(file));
   const had = await Promise.all([...active].map(async ([f, p]) => { const blob = await p.catch(() => null); return blob ? [{ name: f.slice(6, -4), blob }] : []; }));
-  return { program: program || await need('s88engine.wasm?v=1162').then(b => WebAssembly.compile(b)), lib: await roms.lib?.whole(), tables: await roms.tables?.whole(), cards: [...(roms.pnet || []), ...had.flat(), ...ownCards()] };
+  return { program: program || await need('s88engine.wasm?v=1162').then(b => WebAssembly.compile(b)), lib: await roms.lib?.whole(), tables: await roms.tables?.whole(), cards: [...had.flat(), ...ownCards()] };
 }
 async function offline(/** @type {number} */ rate, song = M.song) {
   const G = /** @type {any} */ (globalThis);
@@ -1233,7 +1219,6 @@ window.S88Web = {
     const samples = async () => {
       await window.S88Web?.banks?.();
       if (roms.lib) await ask({ type: 'library', json: roms.lib.json, bytes: roms.lib.bytes });
-      for (const c of roms.pnet || []) { const b = c.buf.slice(0); await ask({ type: 'card', name: c.name, json: '{}', bytes: b }, [b]); }
     };
     // (a card of samples that a song asks for by its bit in song.machine: this engine does not have the project's)
     const card = async (/** @type {string} */ name) => {

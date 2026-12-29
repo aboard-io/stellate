@@ -68,7 +68,7 @@ function fromB64u(str) {
 function needsFullVoice(op) {
   const part = ddspPartOf(op);
   const d = part?.set || part?.params;
-  return d && (d.program >= 128 || d.programB >= 128 || d.coreA === 11 || d.coreB === 11);
+  return d && (d.program >= 128 || d.morphTarget >= 128 || op.inst.play?.gesture || (op.inst.gain != null && op.inst.gain !== 0.90) || d.coreA === 11 || d.coreB === 11);
 }
 
 function ddspPartOf(op) {

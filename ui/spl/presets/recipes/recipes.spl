@@ -61,8 +61,8 @@ push(presets, entry({name: "Barking reed piano", ref: "Reed Bark EP", cat: "NEUR
   about: "Reed piano tine, subtle folded bark."}))
 push(presets, entry({name: "Funk clav", ref: "Funk Clav", cat: "NEURON voices", group: "Keys",
   about: "Punchy FM clav, plucked wire snap."}))
-push(presets, entry({name: "Drawbar organ", ref: "B3 Drawbar Organ", cat: "NEURON voices", group: "Keys",
-  about: "6-op drawbar additive, tonewheel recording."}))
+push(presets, entry({name: "Drawbar organ", ref: "Tonewheel Drawbars", cat: "NEURON voices", group: "Keys",
+  about: "Six drawbars over a tonewheel model."}))
 push(presets, entry({name: "Harpsichord wire", ref: "Harpsichord Wire", cat: "NEURON voices", group: "Keys",
   about: "Plucked quilled string, metallic modal ring."}))
 push(presets, entry({name: "Sub analog ladder bass", ref: "Sub Analog Ladder Bass", cat: "NEURON voices", group: "Bass",
@@ -70,7 +70,7 @@ push(presets, entry({name: "Sub analog ladder bass", ref: "Sub Analog Ladder Bas
 push(presets, entry({name: "Solid bass, 6-op", ref: "6-Op Solid FM Bass", cat: "NEURON voices", group: "Bass",
   about: "Punchy 6-op stack, analog low weight."}))
 push(presets, entry({name: "Fingered electric bass", ref: "Fingered Electric Bass", cat: "NEURON voices", group: "Bass",
-  about: "Warm fingered Bark recording, plucked string."}))
+  about: "A fingered bass with a warm pluck."}))
 push(presets, entry({name: "Upright acoustic bass", ref: "Upright Acoustic Bass", cat: "NEURON voices", group: "Bass",
   about: "Woody double bass body, damped pluck."}))
 push(presets, entry({name: "Folded acid bass", ref: "Acid West Coast Fold Bass", cat: "NEURON voices", group: "Bass",
@@ -102,7 +102,7 @@ push(presets, entry({name: "Bowed glass pad", ref: "Bowed Glass Pad", cat: "NEUR
 push(presets, entry({name: "Spectral vector sweep", ref: "Spectral Vector Sweep", cat: "NEURON voices", group: "Pad",
   about: "Eight drifting waves, lush analog bed."}))
 push(presets, entry({name: "Nylon acoustic guitar", ref: "Nylon Acoustic Guitar", cat: "NEURON voices", group: "Guitar",
-  about: "Warm string pluck, classical body recording."}))
+  about: "A warm pluck on nylon strings."}))
 push(presets, entry({name: "Twelve-string guitar", ref: "Steel 12-String Guitar", cat: "NEURON voices", group: "Guitar",
   about: "Bright twin-string steel waveguide, air."}))
 push(presets, entry({name: "Hollow jazz guitar", ref: "Clean Jazz Hollowbody", cat: "NEURON voices", group: "Guitar",
@@ -112,7 +112,7 @@ push(presets, entry({name: "Concert harp pluck", ref: "Concert Harp Pluck", cat:
 push(presets, entry({name: "Silk string pluck", ref: "Koto / Sitar Silk Pluck", cat: "NEURON voices", group: "Guitar",
   about: "Buzzing dispersion waveguide, a recorded lute."}))
 push(presets, entry({name: "Solo violin bowed", ref: "Solo Violin Bowed", cat: "NEURON voices", group: "Strings",
-  about: "Expressive bowed waveguide, violin recording."}))
+  about: "Bowed strings on a violin body."}))
 push(presets, entry({name: "Deep cello ensemble", ref: "Deep Cello Ensemble", cat: "NEURON voices", group: "Strings",
   about: "Warm rosin bowed bore, rich cello body."}))
 push(presets, entry({name: "Lush string section", ref: "Lush String Section", cat: "NEURON voices", group: "Strings",
@@ -120,13 +120,13 @@ push(presets, entry({name: "Lush string section", ref: "Lush String Section", ca
 push(presets, entry({name: "Pizzicato chamber", ref: "Pizzicato Chamber", cat: "NEURON voices", group: "Strings",
   about: "Short orchestral pluck, woody modal thump."}))
 push(presets, entry({name: "French horn section", ref: "French Horn Section", cat: "NEURON voices", group: "Brass and woodwind",
-  about: "Warm flared horn recording, analog weight."}))
+  about: "A flared horn with an analog layer."}))
 push(presets, entry({name: "Solo jazz trumpet", ref: "Solo Jazz Trumpet", cat: "NEURON voices", group: "Brass and woodwind",
   about: "Focused lip-pressure brass, FM flare bite."}))
 push(presets, entry({name: "Warm tenor sax", ref: "Warm Tenor Sax", cat: "NEURON voices", group: "Brass and woodwind",
-  about: "Reed recording contour, vocal formant chest."}))
+  about: "A beating reed and a tenor bore."}))
 push(presets, entry({name: "Breathy concert flute", ref: "Breathy Concert Flute", cat: "NEURON voices", group: "Brass and woodwind",
-  about: "Airy pipe recording, gentle waveguide chiff."}))
+  about: "A flute with a soft rush of air."}))
 push(presets, entry({name: "Analog synth brass", ref: "Analog Synth Brass", cat: "NEURON voices", group: "Brass and woodwind",
   about: "Fat supersaw analog, FM punch."}))
 push(presets, entry({name: "Bronze temple bell", ref: "Bronze Temple Bell", cat: "NEURON voices", group: "Bells",

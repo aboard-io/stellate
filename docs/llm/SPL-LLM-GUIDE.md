@@ -10,7 +10,7 @@ node tools/spl_verify.mjs path/to/effect.spl --audition /tmp/out.wav
 
 For a native effect such as MODLAB, SPL defines the controls and the engine renders the sound. The verifier checks the control definitions and returns `audio: null`. Audition these effects in the workstation.
 
-The full machine-readable contract (all 2319 commands, 121 libraries, 66 DSP-88 chip ops, and 50 BUILT instrument parts) lives in [the SPL kit specification](../../kits/spl-kit/spec.json).
+The full machine-readable contract (all 2319 commands, 121 libraries, 66 DSP-88 chip ops, and 49 BUILT instrument parts) lives in [the SPL kit specification](../../kits/spl-kit/spec.json).
 
 ---
 
@@ -62,7 +62,7 @@ end
 
 Limits: **max 32 parts**, **max 7 controls**, control names **1–8 chars**, tips **<= 79 chars**, `exp` curves need `lo > 0, hi > 0`.
 - **Resonators:** `bar`, `board`, `bolt`, `bore`, `bus`, `drum`, `duct`, `pipe`, `plate`, `plate.free`, `slide`, `string.bridged`, `string.modes`, `string.pickup`, `string.prepared`, `string.tangent`, `string.wave`, `tract`, `tube`
-- **Exciters:** `bow`, `ddsp`, `fold`, `folds`, `glottis`, `hammer`, `jet`, `jet.flute`, `lips`, `mallet`, `osc.blep`, `osc.fm`, `osc.noise`, `osc.supersaw`, `player`, `plectrum`, `rattle`, `reed`, `slap`, `tangent`, `wind`
+- **Exciters:** `bow`, `ddsp`, `fold`, `folds`, `glottis`, `hammer`, `jet`, `jet.flute`, `lips`, `mallet`, `osc.blep`, `osc.fm`, `osc.noise`, `osc.supersaw`, `plectrum`, `rattle`, `reed`, `slap`, `tangent`, `wind`
 - **Radiators:** `air`, `bell`, `body`, `chorus.ens`, `filter.ladder`, `filter.svf`, `none`, `pickup`, `room`, `shaper.fold`
 
 ```spl

@@ -102,13 +102,13 @@ C.defs('sound', [
   { id: 'sound.builtGm', args: { value: 'int' }, label: 'UNIVERSAL GM', short: 'UGM', icon: 'T_BUILT', requires: ['track', '!drum'],
     when: (c, a) => c.tr.mode !== 4 && (a.value == null || (a.value >= 0 && a.value <= DRUMS)),
     whyNot: () => 'Choose a synth track and program 0..128',
-    tip: 'Load a General MIDI program through the single GM table (model, synth patch, or network), or the GM drum kit',
+    tip: 'Play a General MIDI sound or the drum kit',
     gen: (c, r) => ({ value: rnd(r, DRUMS + 1) }),
     run: async (c, a) => {
       const p = Math.max(0, Math.min(DRUMS, a.value | 0));
       const T = window.S88GmTable;
       await window.S88L.presetsReady('patches');
-      const pa = T.patch(p, { patches: window.S88L.loadPresets('patches'), from: c.tr.patch });
+      const pa = T.patch(p, { patches: window.S88L.loadPresets('patches') });
       if (!pa) return [];
       Host.say(c.tr.name + ': ' + T.nameOf(p));
       return [O.set(['tracks', c.t, 'patch'], pa)];

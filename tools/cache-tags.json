@@ -3,13 +3,9 @@
     "tag": "2",
     "hash": "7909991be6963466"
   },
-  "fit-guess-net.js": {
-    "tag": "1",
-    "hash": "bc62b5b2f97cc643"
-  },
   "fit-guess.js": {
     "tag": "1",
-    "hash": "0147b54d5f0125e3"
+    "hash": "e4765fb5d87a8814"
   },
   "fit-notes.js": {
     "tag": "3",
@@ -25,7 +21,7 @@
   },
   "fit-worker.js": {
     "tag": "5",
-    "hash": "cd093adc23a5cf6b"
+    "hash": "39824bb7dd6f12e2"
   },
   "s88fit.js": {
     "tag": "5",

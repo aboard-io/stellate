@@ -2265,6 +2265,13 @@
    ]
   },
   {
+   "id": "080a9b6287",
+   "text": "A flared horn with an analog layer.",
+   "at": [
+    "presets/recipes:123 map:about"
+   ]
+  },
+  {
    "id": "0810807c0a",
    "text": "Listen past the attack. Does the string lose its brightness before it falls silent?",
    "at": [
@@ -4439,13 +4446,6 @@
    ]
   },
   {
-   "id": "0f10b4913e",
-   "text": "Neural-DDSP vocal brightness",
-   "at": [
-    "instruments/glass-choir-pluck:17 control(tip)"
-   ]
-  },
-  {
    "id": "0f1269c99e",
    "text": "Now they are two tones. The distance within which tones get in each other's way is called the critical band.",
    "at": [
@@ -5184,14 +5184,6 @@
    "at": [
     "libraries/transform-lanes:71 map:title"
    ]
-  },
-  {
-   "id": "1125cb2082",
-   "text": "One trained Neural-DDSP instrument (ddsp-gm.bin) covering & morphing across all 128 GM programs.",
-   "at": [
-    "instruments/universal-gm:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "1127ccbfa2",
@@ -6565,6 +6557,13 @@
    ]
   },
   {
+   "id": "1620843921",
+   "text": "Six drawbars over a tonewheel model.",
+   "at": [
+    "presets/recipes:65 map:about"
+   ]
+  },
+  {
    "id": "1621f4b8d1",
    "text": "Count four kicks at a time until you can keep tapping without looking. When you add the clap, you’ll be able to tell whether it lands with a kick or slips in between.",
    "at": [
@@ -6640,6 +6639,13 @@
    "text": "Press Show me to open the clip of Drums. Press ⋯ beside the kick in the top row and choose Fill every beat.",
    "at": [
     "tutorials/drop:13 map:ask"
+   ]
+  },
+  {
+   "id": "166e5f220a",
+   "text": "A beating reed and a tenor bore.",
+   "at": [
+    "presets/recipes:127 map:about"
    ]
   },
   {
@@ -8158,7 +8164,7 @@
    "id": "1bc4a1ed76",
    "text": "Morph Synthesis Core A <-> Core B and Voice A <-> Voice B",
    "at": [
-    "libraries/universal-gm:516 control(tip)"
+    "libraries/universal-gm:519 control(tip)"
    ]
   },
   {
@@ -10298,13 +10304,6 @@
    "max": 40
   },
   {
-   "id": "223ab0971a",
-   "text": "6-op drawbar additive, tonewheel recording.",
-   "at": [
-    "presets/recipes:65 map:about"
-   ]
-  },
-  {
    "id": "22401a9926",
    "text": "A recorded piano played back in grains that hold as long as the key.",
    "at": [
@@ -11246,14 +11245,6 @@
    ]
   },
   {
-   "id": "252bd99eeb",
-   "text": "Surreal hybrid: PlayerNet wind breath + Neural-DDSP harmonic reed driving a West-Coast wavefolder and resonant ladder.",
-   "at": [
-    "instruments/neural-reed-synth:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "252c77f595",
    "text": "Write I, IV, ii, V and I in root position. Keep a shared note in the same voice at every change.",
    "at": [
@@ -11359,13 +11350,6 @@
    "text": "Mark the strong beat",
    "at": [
     "studios/writing-beats:14 changed(goal)"
-   ]
-  },
-  {
-   "id": "25720469d6",
-   "text": "Warm string pluck, classical body recording.",
-   "at": [
-    "presets/recipes:105 map:about"
    ]
   },
   {
@@ -16973,7 +16957,7 @@
    "id": "36f4356b2d",
    "text": "Reed air & chiff",
    "at": [
-    "instruments/neural-reed-synth:17 control(tip)"
+    "instruments/neural-reed-synth:18 control(tip)"
    ]
   },
   {
@@ -18997,6 +18981,13 @@
    "max": 180
   },
   {
+   "id": "3c8d038c98",
+   "text": "Pulse width",
+   "at": [
+    "instruments/neural-reed-synth:19 control(tip)"
+   ]
+  },
+  {
    "id": "3c91806874",
    "text": "Light hammers on courses of steel strings that nothing damps.",
    "at": [
@@ -19328,6 +19319,13 @@
     "panels/accent:7 slider(label)"
    ],
    "max": 12
+  },
+  {
+   "id": "3daba8fd5d",
+   "text": "A fingered bass with a warm pluck.",
+   "at": [
+    "presets/recipes:73 map:about"
+   ]
   },
   {
    "id": "3dbcdbcab4",
@@ -19942,7 +19940,7 @@
    "id": "4030c37d16",
    "text": "Decay/Blare/Reed, sympathetic twin-string, Supersaw & choir",
    "at": [
-    "libraries/universal-gm:519 control(tip)"
+    "libraries/universal-gm:522 control(tip)"
    ]
   },
   {
@@ -20717,7 +20715,7 @@
    "id": "4289f23c1b",
    "text": "Ladder cutoff",
    "at": [
-    "instruments/sub-organ-brass:18 control(tip)"
+    "instruments/sub-organ-brass:19 control(tip)"
    ]
   },
   {
@@ -21005,6 +21003,14 @@
     "pictures/brickwork:4 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "439abde95c",
+   "text": "Neural 9 Morph",
+   "at": [
+    "instruments/neural-morph:1 @title"
+   ],
+   "max": 40
   },
   {
    "id": "43a0b3568e",
@@ -21329,6 +21335,13 @@
    "text": "A string plucked over a magnetic pickup, an octave down.",
    "at": [
     "presets/built:92 map:about"
+   ]
+  },
+  {
+   "id": "44721bf506",
+   "text": "A flute with a soft rush of air.",
+   "at": [
+    "presets/recipes:129 map:about"
    ]
   },
   {
@@ -27088,6 +27101,14 @@
    ]
   },
   {
+   "id": "5747d6c41e",
+   "text": "Breath shapes a neural tone through a wavefolder.",
+   "at": [
+    "instruments/neural-reed-synth:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "574dcf3762",
    "text": "Before the leader has finished",
    "at": [
@@ -31916,14 +31937,6 @@
    "max": 40
   },
   {
-   "id": "65def52096",
-   "text": "Surreal hybrid: PlayerNet neural brass player layered with sub drawbar oscillators into a resonant ladder and chorus.",
-   "at": [
-    "instruments/sub-organ-brass:2 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "65def6480b",
    "text": "Turn the second player upside down.",
    "at": [
@@ -32186,13 +32199,6 @@
    ],
    "vars": [
     "len(song.sections)"
-   ]
-  },
-  {
-   "id": "66bfc8183e",
-   "text": "Strings, choir, grains and a pad at four corners; move between them.",
-   "at": [
-    "presets/programs:39 map:about"
    ]
   },
   {
@@ -34306,7 +34312,7 @@
    "id": "6dc7910157",
    "text": "Sub-octave drawbar weight",
    "at": [
-    "instruments/sub-organ-brass:19 control(tip)"
+    "instruments/sub-organ-brass:20 control(tip)"
    ]
   },
   {
@@ -34456,6 +34462,13 @@
    "text": "COUNTERPOINT",
    "at": [
     "courses/counterpoint:9 course(title)"
+   ]
+  },
+  {
+   "id": "6e3c593f9d",
+   "text": "Breath pressure",
+   "at": [
+    "instruments/sub-organ-brass:18 control(tip)"
    ]
   },
   {
@@ -38369,13 +38382,6 @@
    "max": 40
   },
   {
-   "id": "7b12d05667",
-   "text": "PlayerNet lip tension",
-   "at": [
-    "instruments/sub-organ-brass:17 control(tip)"
-   ]
-  },
-  {
    "id": "7b13af11d3",
    "text": "A shimmer",
    "at": [
@@ -38547,14 +38553,6 @@
    ]
   },
   {
-   "id": "7bae1cc5ab",
-   "text": "Universal Trained Instrument (ML GM-128)",
-   "at": [
-    "instruments/universal-gm:1 @title"
-   ],
-   "max": 40
-  },
-  {
    "id": "7bb546dfee",
    "text": "Dbmaj7 E C7 Dbmaj7 E C7 Dbmaj7 G G Fm Bbm7 Fm C Dbmaj7 E C7 Dbmaj7 E C7 Dbmaj7 G G Fm C",
    "at": [
@@ -38718,6 +38716,13 @@
    "text": "5-stage wavefold pluck, PD phase edge.",
    "at": [
     "presets/recipes:157 map:about"
+   ]
+  },
+  {
+   "id": "7c4152f457",
+   "text": "Morph between a neural tone, a choir, grains and a pad.",
+   "at": [
+    "presets/programs:39 map:about"
    ]
   },
   {
@@ -40606,13 +40611,6 @@
     "studios/voices-close:4 @about"
    ],
    "max": 180
-  },
-  {
-   "id": "8284b21422",
-   "text": "Airy pipe recording, gentle waveguide chiff.",
-   "at": [
-    "presets/recipes:129 map:about"
-   ]
   },
   {
    "id": "828a6449da",
@@ -42711,6 +42709,14 @@
    ]
   },
   {
+   "id": "89a8310c50",
+   "text": "A neural choir over plucked strings.",
+   "at": [
+    "instruments/glass-choir-pluck:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "89a96b151f",
    "text": "The name means the Indian cycle. The usul is Turkish.",
    "at": [
@@ -43204,14 +43210,6 @@
     "loss/machines:52 map:title"
    ],
    "max": 16
-  },
-  {
-   "id": "8b2bbae22f",
-   "text": "Surreal hybrid: Neural-DDSP harmonic choir layered with plucked waveguide strings and stereo ensemble shimmer.",
-   "at": [
-    "instruments/glass-choir-pluck:2 @about"
-   ],
-   "max": 180
   },
   {
    "id": "8b2da0df8a",
@@ -44179,6 +44177,13 @@
    "text": "The bassoon is the hard one, because it hides in the horn.",
    "at": [
     "studios/colour-blend:14 telling(recap)"
+   ]
+  },
+  {
+   "id": "8e0e38c40e",
+   "text": "A warm pluck on nylon strings.",
+   "at": [
+    "presets/recipes:105 map:about"
    ]
   },
   {
@@ -45881,13 +45886,6 @@
     "theory/kirnberger-2:1 @title"
    ],
    "max": 40
-  },
-  {
-   "id": "934da1c517",
-   "text": "Reed recording contour, vocal formant chest.",
-   "at": [
-    "presets/recipes:127 map:about"
-   ]
   },
   {
    "id": "935078a01d",
@@ -51192,6 +51190,14 @@
    ]
   },
   {
+   "id": "a42bd21fca",
+   "text": "Turn Morph to blend two learned tones.",
+   "at": [
+    "instruments/neural-morph:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "a42cf70710",
    "text": "No two people sing quite the same pitch at quite the same time. The ear hears that as many.",
    "at": [
@@ -53117,7 +53123,7 @@
    "id": "a9e83f4349",
    "text": "Strike/Pluck/Lip, FM index, PD res, bow, West Coast wavefold",
    "at": [
-    "libraries/universal-gm:518 control(tip)"
+    "libraries/universal-gm:521 control(tip)"
    ]
   },
   {
@@ -54849,7 +54855,7 @@
    "id": "afa5bf8de1",
    "text": "Ladder filter cutoff",
    "at": [
-    "instruments/neural-reed-synth:16 control(tip)"
+    "instruments/neural-reed-synth:17 control(tip)"
    ]
   },
   {
@@ -55133,7 +55139,7 @@
    "id": "b099d8154b",
    "text": "Body/Tongue, hammer, pluck, mallet, breath chiff & LPG ping",
    "at": [
-    "libraries/universal-gm:520 control(tip)"
+    "libraries/universal-gm:523 control(tip)"
    ]
   },
   {
@@ -55461,7 +55467,7 @@
    "id": "b1b8799624",
    "text": "Hammer/Pick/Breath, PWM, FM alg, PD curve, grain size, vowel, fold",
    "at": [
-    "libraries/universal-gm:517 control(tip)"
+    "libraries/universal-gm:520 control(tip)"
    ]
   },
   {
@@ -59898,7 +59904,7 @@
    "id": "bfe4a0987e",
    "text": "Ensemble depth",
    "at": [
-    "instruments/sub-organ-brass:20 control(tip)",
+    "instruments/sub-organ-brass:21 control(tip)",
     "libraries/gm-bank:88 control(tip)",
     "libraries/gm-bank:721 control(tip)"
    ]
@@ -60487,13 +60493,6 @@
    "text": "G Cm G Cm G F# G# E/C Em/C Am E7 Am Em",
    "at": [
     "scores/coleridge-taylor-when-i-am-dead:24 map:text"
-   ]
-  },
-  {
-   "id": "c1c1e2669a",
-   "text": "Warm flared horn recording, analog weight.",
-   "at": [
-    "presets/recipes:123 map:about"
    ]
   },
   {
@@ -62159,6 +62158,14 @@
    "max": 40
   },
   {
+   "id": "c7311fecb7",
+   "text": "Breath shapes a pulse over two drawbars.",
+   "at": [
+    "instruments/sub-organ-brass:2 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "c7360f5b5a",
    "text": "You added {drum} on step {step}. Does it fill a gap or make the next beat feel closer?",
    "at": [
@@ -63713,13 +63720,6 @@
    "text": "WEST 292 GATES",
    "at": [
     "libraries/west200-shapers:42 @module"
-   ]
-  },
-  {
-   "id": "cbe16ff19e",
-   "text": "Warm fingered Bark recording, plucked string.",
-   "at": [
-    "presets/recipes:73 map:about"
    ]
   },
   {
@@ -69805,13 +69805,6 @@
    ]
   },
   {
-   "id": "dfe2fdb791",
-   "text": "Expressive bowed waveguide, violin recording.",
-   "at": [
-    "presets/recipes:115 map:about"
-   ]
-  },
-  {
    "id": "dfeb9dd716",
    "text": "The recorded distorted guitar over a saw, held and blurred.",
    "at": [
@@ -72561,7 +72554,7 @@
    "id": "e8116e0ba8",
    "text": "Stiff/Neck/Mute/Throat, spectral tilt + SVF filter cutoff",
    "at": [
-    "libraries/universal-gm:521 control(tip)"
+    "libraries/universal-gm:524 control(tip)"
    ]
   },
   {
@@ -72864,6 +72857,13 @@
    "text": "Make a piece",
    "at": [
     "studios/chance-phase:17 counting(goal)"
+   ]
+  },
+  {
+   "id": "e8e6fc0ee5",
+   "text": "Choir brightness",
+   "at": [
+    "instruments/glass-choir-pluck:17 control(tip)"
    ]
   },
   {
@@ -74012,13 +74012,6 @@
    ]
   },
   {
-   "id": "ebc32661d5",
-   "text": "PlayerNet vibrato",
-   "at": [
-    "instruments/neural-reed-synth:18 control(tip)"
-   ]
-  },
-  {
    "id": "ebcc5d5946",
    "text": "Stabs whose upper half drops away like a stone.",
    "at": [
@@ -74666,7 +74659,7 @@
    "id": "edc8aa1e6f",
    "text": "West-Coast wavefolder bite",
    "at": [
-    "instruments/neural-reed-synth:15 control(tip)"
+    "instruments/neural-reed-synth:16 control(tip)"
    ]
   },
   {
@@ -75045,7 +75038,7 @@
    "id": "ef0a194f52",
    "text": "Lid/Sympathy/Air/Chamber + stereo chorus",
    "at": [
-    "libraries/universal-gm:522 control(tip)"
+    "libraries/universal-gm:525 control(tip)"
    ]
   },
   {
@@ -78686,6 +78679,13 @@
    "text": "The drums enter after four bars. When do they drop out?",
    "at": [
     "lessons/acid:95 say"
+   ]
+  },
+  {
+   "id": "fae1687809",
+   "text": "Bowed strings on a violin body.",
+   "at": [
+    "presets/recipes:115 map:about"
    ]
   },
   {

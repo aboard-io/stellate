@@ -4,7 +4,7 @@
 //   1: player-brass.bin — Brass lip tension, breath surge, & legato slur articulation
 //   2: player-wind.bin  — Woodwind embouchure, air jet/reed pressure, & tongue release
 //   3: player-bow.bin   — Bowed string pressure, velocity, & rosin transient phrasing
-//   4: ddsp-gm.bin      — Lightweight Neural-DDSP spectral/noise trajectories for expressive GM voices
+//   4: neural9-morph.bin — spectra for Neural 9
 //
 // Usage: PYTHON=... node tools/playernet_train/train_cards.mjs [--out build/cards] [--compare]
 import fs from 'node:fs';
@@ -436,35 +436,32 @@ const notes = JSON.parse(execFileSync(process.env.PYTHON || 'python3', [path.joi
 const zones = extractGmRealTrajectories(ROOT, sources);
 fs.mkdirSync(out, {recursive:true});
 const players = ['', 'brass', 'wind', 'bow'];
-for (let role = 1; role <= 20; ++role) {
-  const player = players[role], family = role-5;
-  const name = player ? 'player-'+player : role === 4 ? 'ddsp-gm' : 'ddsp-fam-'+family;
+for (let role = 1; role <= 4; ++role) {
+  const player = players[role];
+  const name = player ? 'player-'+player : 'neural9-morph';
   const seqs = [], test = [], training = new Set(), held = new Set();
   for (const row of player ? notes : zones) {
     const s = sources[row.source];
-    if (player ? s.player !== player : role !== 4 && row.fam !== family) continue;
-    if (role === 4 && row.augmented) continue;
+    if (player && s.player !== player) continue;
     const isTest = player ? s.playerSplit === 'test' : row.test;
     (isTest ? held : training).add(row.source);
     if (!isTest && [52,53].includes(row.prog)) training.add('vocalset');
-    const seq = player ? playerSequence(row, role === 3) : ddspSequence(row, role === 4);
+    const seq = player ? playerSequence(row, role === 3) : ddspSequence(row);
     (isTest ? test : seqs).push(seq);
   }
   if (!test.length || !seqs.length) throw Error('Empty split: '+name);
   const shape = player ? {
     inDim:8, hidDim:24, outDim:6, outMin:[0,role===3 ? 0 : -.5,0,0,-.5,0],
     outMax:[1,role===3 ? 1 : .5,1,1,.5,1],
-  } : {inDim:role===4 ? 30 : 14, hidDim:role===4 ? 64 : 48, outDim:28,
+  } : {inDim:30, hidDim:64, outDim:28,
     outMin:DDSP_OUT_MIN, outMax:DDSP_OUT_MAX};
-  // Family 5 needed a restart. Reeds converged more slowly than the other families.
-  const offset = family === 5 ? 500 : 0;
-  const epochs = override || (family === 8 ? 36 : [9,11,12,15].includes(family) ? 24 : 12);
-  const cfg = {name, role, seqs, ...shape, seed:(seed+role+offset)>>>0, epochs};
+  const epochs = override || 12;
+  const cfg = {name, role, seqs, ...shape, seed:(seed+role)>>>0, epochs};
   const {buf, frames, rmse} = trainAndPack(cfg);
   const card = {name, sha256:sha(buf), manifest:sha(manifest), training:[...training],
     held:[...held], baseSeed:seed, seed:cfg.seed, epochs, frames, normalizedTrainRMSE:rmse,
     programs:player ? [...training].map(id => sources[id].program).filter((p,i,a) => a.indexOf(p) === i)
-      : role === 4 ? '0-127' : [8*family,8*family+7],
+      : '0-127',
     units:'MAE: dB per band, peak-normalized level (attack 0-100 ms, level all frames)',
     bands:player ? ['fundamental','partials 2-5','upper'] : 'harmonic 0-15 then noise 0-7',
     errors:score(buf, role, test)};

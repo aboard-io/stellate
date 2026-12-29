@@ -30,7 +30,7 @@ const typeOf = (/** @type {string} */ f) => TYPES[f.split('.').pop() || ''] || '
 /** the data each page asks for as it starts, and what it asks for together later: the sounds (ui/drawers.js), and the library with the
  * manual's contents. A pack comes whole, so what is only sometimes wanted is not here. @type {Record<string, RegExp>} */
 const PACKS = {
-  start: /^(cast|samples|tables)\.json$|^drawers\/(genres|studies)\.json$|^kit\/fx-start\.json$|^os\/packages\.json$|^page\.json$|^presets\/(inserts|fx|grooves|mangles|consoles|mics|masters|speakers|habits)\.json$|^songs\/(index|river)\.json$|^cards\/(ddsp|player)-[\w-]+\.bin$/,
+  start: /^(cast|samples|tables)\.json$|^drawers\/(genres|studies)\.json$|^kit\/fx-start\.json$|^os\/packages\.json$|^page\.json$|^presets\/(inserts|fx|grooves|mangles|consoles|mics|masters|speakers|habits)\.json$|^songs\/(index|river)\.json$/,
   studio: /^spl\/libraries\/[\w-]+\.spl$|^spl\/racks\.json$/,
   sounds: /^drawers\/(genres|studies)\.bin$|^drawers\/(patches|kits|ops)\.(json|bin)$/,
   surface: /^docs\/(index|book)\.json$|^library-index\.json$|^presets\/library\.json$|^spl\/scripts\.json$|^spl\/scores\/index\.json$|^spl\/studios\/([\w-]+\/)?[\w-]+\.spl$/,
@@ -203,6 +203,10 @@ export function bundle({ files, read, core, maps }) {
   out.set('faults.json', Buffer.from(JSON.stringify({ ...JSON.parse(read('faults.json').toString('utf8')), about: undefined, lines })));
   return out;
 }
+
+/** The worker caches chapters, cards and large optional modules on first use.
+ * @param {string} f */
+export const installAsset = f => !/^docs\/.*\.md$|^docs\/search\.json$|^cards\/|^table\/hand\.wasm$|^lib\/rapier\/|\.js\.map$/.test(f);
 
 /** everything the app keeps offline, in packs of about 8 MB. Pages are left out: they are fetched as the site serves them.
  * @param {string} dir @param {string[]} files @returns {string[]} */

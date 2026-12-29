@@ -1,6 +1,4 @@
-// WHICH INSTRUMENT IS IT: what a few recorded notes most sound like, of the modelled instruments. A very small network, learned
-// from real recordings by tools/fit/guess.mjs, hears one note at a time as the numbers below; a recording's notes vote. No
-// screen and no files. Its weights, ui/fit-guess-net.js, are numbers and nothing that was recorded.
+// Compare measured attacks, partials and pitch motion with factory model notes.
 //   S88FitGuess.hear(x, sr, note)       one note as numbers, or null when it is too short
 //   S88FitGuess.guess(heard, allowed)   [{ name, p }], the surest first. heard: what hear gave for each note
 (function (root) {
@@ -94,32 +92,32 @@ function hear(x, sr, note) {
   return Float32Array.from(out);
 }
 
-/** the network: numbers in, one hidden layer, a likelihood for each name */
-function logits(net, v) {
-  const h = new Float64Array(net.hidden), o = new Float64Array(net.names.length), n = net.mean.length;
-  const z = Float64Array.from(v, (q, i) => clip((q - net.mean[i]) / net.sd[i], -4, 4));
-  for (let j = 0; j < h.length; ++j) { let s = net.b1[j]; for (let i = 0; i < n; ++i) s += net.w1[j * n + i] * z[i]; h[j] = Math.max(0, s); }
-  for (let c = 0; c < o.length; ++c) { let s = net.b2[c]; for (let j = 0; j < h.length; ++j) s += net.w2[c * h.length + j] * h[j]; o[c] = s; }
-  return o;
+let library;
+function references() {
+  return Object.entries(root.S88FitReferences).map(([name, rows]) => ({
+    name, rows: rows.map(row => Float32Array.from(atob(row), c => (c.charCodeAt(0) << 24 >> 24) / 16))
+  }));
 }
-const softmax = o => { const top = Math.max(...o), e = Array.from(o, v => Math.exp(v - top)), s = e.reduce((a, b) => a + b, 0); return e.map(v => v / s); };
-let ready = null;
-/** the weights as they are kept: whole numbers of one byte, a scale for each layer */
-function unpack(kept) {
-  const bytes = s => Int8Array.from(atob(s), c => c.charCodeAt(0) << 24 >> 24), layer = q => Float32Array.from(bytes(q.w), v => v * q.scale);
-  return { names: kept.names, hidden: kept.hidden, trust: kept.trust, mean: kept.mean, sd: kept.sd, w1: layer(kept.one), b1: kept.one.b, w2: layer(kept.two), b2: kept.two.b };
+function distance(a, b) {
+  let sum = 0;
+  for (let i = 0; i < a.length; i++) sum += Math.abs(a[i] - b[i]);
+  return sum;
 }
-/** The notes' votes. No note is heard alone: they share a room, a player and a microphone, so each counts for less (trust). */
-function guess(heard, allowed = null, net = (ready ||= unpack(root.S88FitGuessNet))) {
-  const notes = heard.filter(Boolean), sums = new Float64Array(net.names.length);
+function guess(heard, allowed = null) {
+  const notes = heard.filter(Boolean);
   if (!notes.length) return [];
-  for (const v of notes) softmax(logits(net, v)).forEach((p, c) => { sums[c] += Math.log(p + 1e-4); });
-  const can = net.names.map((name, c) => ({ name, c })).filter(q => !allowed || allowed.includes(q.name));
-  if (!can.length) return [];
-  const p = softmax(can.map(q => sums[q.c] / notes.length * net.trust * Math.sqrt(notes.length)));
-  return can.map((q, i) => ({ name: q.name, p: p[i] })).sort((a, b) => b.p - a.p);
+  const scores = [];
+  for (const { name, rows } of library ||= references()) {
+    if (!rows.length || (allowed && !allowed.includes(name))) continue;
+    const error = mean(notes.map(note => Math.min(...rows.map(row => distance(note, row)))));
+    scores.push({ name, error });
+  }
+  scores.sort((a,b) => a.error - b.error);
+  const weights = scores.map(q => Math.exp((scores[0].error - q.error) * Math.sqrt(notes.length) / 3));
+  const total = weights.reduce((a,b) => a + b, 0);
+  return scores.map(({name}, i) => ({ name, p: weights[i] / total }));
 }
-const api = { hear, guess, logits, softmax, unpack };
+const api = { hear, guess };
 root.S88FitGuess = api;
 if (typeof module !== 'undefined') module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

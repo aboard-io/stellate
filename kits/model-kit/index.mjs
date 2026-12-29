@@ -25,7 +25,7 @@ export const RESONATORS = Object.freeze([
 export const EXCITERS = Object.freeze([
   'bow', 'ddsp', 'fold', 'folds', 'glottis', 'hammer', 'jet', 'jet.flute',
   'lips', 'mallet', 'osc.blep', 'osc.fm', 'osc.noise', 'osc.supersaw',
-  'player', 'plectrum', 'rattle', 'reed', 'slap', 'tangent', 'wind',
+  'plectrum', 'rattle', 'reed', 'slap', 'tangent', 'wind',
 ]);
 
 export const RADIATORS = Object.freeze([
@@ -169,6 +169,11 @@ export function validateModelSpec(spec) {
       }
     }
   }
+  const gesture = spec.play?.gesture;
+  if (gesture !== undefined && (!['bow', 'brass', 'wind'].includes(gesture?.role) ||
+      !controls.some(c => c?.name && c.name === gesture.control))) {
+    errors.push('play.gesture needs bow, brass or wind and a control name');
+  }
   const playExciters = Array.isArray(spec.play?.exciters) ? spec.play.exciters : [];
   if (!playExciters.length) {
     errors.push('play.exciters must name at least one exciter part');
@@ -223,6 +228,7 @@ export function modelSpecToSpl(spec) {
   }
   const pl = spec.play || {};
   lines.push(`play(i, ${fmt(pl.exciters || [])}, ${fmt(pl.dampers || [])}, ${number(pl.soft ?? 0.3)}, ${number(pl.loud ?? 1)}, ${number(pl.release ?? 0)})`);
+  if (pl.gesture) lines.push(`i.play.gesture = ${fmt(pl.gesture)}`);
   for (const c of spec.controls || []) {
     const moves = (c.moves || [])
       .map(m => `move(${fmt(m.part)}, ${fmt(m.param)}, ${number(m.lo)}, ${number(m.hi)}, ${fmt(m.curve || 'linear')})`)

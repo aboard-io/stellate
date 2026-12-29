@@ -569,13 +569,13 @@ Errors: `op.model REFUSED` when the operator has no model and `inst` is not give
 ```spl alone
 track.select track=2
 op.put operator=0 settings={type: "BUILT", level: 90}
-op.model operator=0 model={parts: [{id: "dd", kind: "ddsp", set: {program: 12}}]}
-op.model operator=0 set={program: 40}
+op.model operator=0 model={parts: [{id: "dd", kind: "ddsp", set: {program: 132, morphTarget: 132}}]}
+op.model operator=0 set={program: 133}
 say song.tracks[2].patch.ops[0].inst.parts[0].set
 ```
 
 ```result
-{program: 40}
+{program: 133, morphTarget: 132}
 ```
 
 See also: [`op.put`](cmd-op.md#op-put), [`op.point`](cmd-op.md#op-point).

@@ -27,9 +27,8 @@ int main() {
         "ui/cards/player-brass.bin",
         "ui/cards/player-wind.bin",
         "ui/cards/player-bow.bin",
-        "ui/cards/ddsp-gm.bin",
+        "ui/cards/neural9-morph.bin",
     };
-    for (int k = 0; k < 16; ++k) files.push_back("ui/cards/ddsp-fam-" + std::to_string(k) + ".bin");
     assert(files.size() == size_t(pnet::ROLE_COUNT));
     for (int r = 0; r < pnet::ROLE_COUNT; ++r) {
         auto bytes = readFile(files[size_t(r)]);

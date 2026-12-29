@@ -373,9 +373,6 @@ const API = {
     call('pro_build_section_notes', role, motifNotes || [], numBars, barSteps, keyPc, scaleName, barChords || [], recipeId),
   proStarterMotif: (role, keyPc, scaleName, styleId) =>
     call('pro_starter_motif', role, keyPc, scaleName, styleId),
-  universalGmInstrument: prog => call('universal_gm_instrument', prog),
-  universalGmContinuum: (progA, progB) => call('universal_gm_continuum', progA, progB),
-  universalGmChip: (progA, progB, chipMode = 0) => call('universal_gm_chip', progA, progB, chipMode),
   neural9Instrument: (coreA, coreB, progA, progB) => call('neural9_instrument', coreA, coreB, progA, progB),
   /** the same, from its two sounds, each { core, prog, cube, pcm }: a wave cube says which, and a recording which (there is one cube between the two) */
   neural9Of: async (a, b) => {
@@ -433,7 +430,7 @@ async function programPatch(preset, base) {
       continue;
     }
     const isPcm = vp.core === 9;
-    const coreA = isPcm ? 0 : clamp(Math.round(vp.core || 0), 0, 11);
+    const coreA = clamp(Math.round(vp.core || 0), 0, 11);
     const progA = clamp(Math.round(vp.prog || 0), 0, 182);
     const instObj = await API.neural9Instrument(coreA, coreA, progA, progA);
     if (instObj && Array.isArray(instObj.parts)) {
@@ -443,7 +440,7 @@ async function programPatch(preset, base) {
           coreA, coreB: coreA,
           cubeIdx: vp.cube != null ? Math.round(vp.cube) : 0,
           pcmA: isPcm ? (vp.pcm != null ? vp.pcm : 0) : -1,
-          pcmB: -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0,
+          pcmB: isPcm ? (vp.pcm ?? 0) : -1, pcmStart: 0, pcmLoop: 1, pcmRev: 0,
         });
       }
     }

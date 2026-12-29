@@ -1,4 +1,7 @@
 // Focused C++17 test & GM-128 / Channel 10 Drum Kit / Surreal Hybrid auditor for BUILT v2
+#ifdef NDEBUG
+#undef NDEBUG
+#endif
 #include "../src/stellate88/Built.h"
 #include "../src/stellate88/Instrument.h"
 #include "../src/stellate88/PlayerNet.h"
@@ -15,13 +18,14 @@ static void loadPnetCards() {
         "ui/cards/player-brass.bin",
         "ui/cards/player-wind.bin",
         "ui/cards/player-bow.bin",
-        "ui/cards/ddsp-gm.bin",
+        "ui/cards/neural9-morph.bin",
     };
     for (int r = 0; r < s88::pnet::ROLE_COUNT; ++r) {
         std::ifstream f(files[r], std::ios::binary);
-        if (!f.good()) continue;
+        assert(f.good());
         std::vector<uint8_t> b((std::istreambuf_iterator<char>(f)), std::istreambuf_iterator<char>());
-        s88::pnet::registry().loadCard(b.data(), b.size());
+        const bool loaded = s88::pnet::registry().loadCard(b.data(), b.size());
+        assert(loaded);
     }
 }
 
@@ -70,7 +74,6 @@ int main(int argc, char** argv) {
                 {"id": "ss", "kind": "osc.supersaw", "set": {"detune": 25, "mix": 0.7, "level": 0.5}},
                 {"id": "fm", "kind": "osc.fm", "set": {"ratio": 2.0, "index": 2.5, "level": 0.4}},
                 {"id": "dd", "kind": "ddsp", "set": {"program": 56, "bright": 0.7, "level": 0.5}},
-                {"id": "pl", "kind": "player", "set": {"role": 1, "level": 0.4}},
                 {"id": "f", "kind": "filter.ladder", "set": {"cutoff": 1400, "res": 0.4, "drive": 1.5}},
                 {"id": "sh", "kind": "shaper.fold", "set": {"drive": 2.5, "mix": 0.5}},
                 {"id": "ch", "kind": "chorus.ens", "set": {"depth": 0.5, "rate": 0.8, "mix": 0.4}}
@@ -79,15 +82,14 @@ int main(int argc, char** argv) {
                 {"excite": "o1", "on": "b"},
                 {"excite": "ss", "on": "b"},
                 {"excite": "fm", "on": "b"},
-                {"excite": "dd", "on": "b"},
-                {"excite": "pl", "on": "b"}
+                {"excite": "dd", "on": "b"}
             ],
             "radiate": [
                 {"from": "b", "to": "f"},
                 {"from": "f", "to": "sh"},
                 {"from": "sh", "to": "ch"}
             ],
-            "play": {"exciters": ["o1", "ss", "fm", "dd", "pl"], "dampers": [], "soft": 0.3, "loud": 1.0, "release": 0.05},
+            "play": {"exciters": ["o1", "ss", "fm", "dd"], "gesture": {"role":"brass", "control":"CUTOFF"}, "dampers": [], "soft": 0.3, "loud": 1.0, "release": 0.05},
             "controls": [
                 {"name": "CUTOFF", "tip": "Filter cutoff", "value": 0.5, "part": "f", "param": "cutoff", "lo": 100, "hi": 12000, "curve": "exp"},
                 {"name": "FOLD", "tip": "Wavefolder drive", "value": 0.5, "part": "sh", "param": "drive", "lo": 1, "hi": 10, "curve": "linear"}
@@ -105,6 +107,27 @@ int main(int argc, char** argv) {
         assert(stBright.zcr > stDark.zcr && "raising ladder filter cutoff must brighten spectrum");
         std::printf("ok  BUILT v2 multi-osc+DDSP+Player+chain+controls (slots=%d, darkZCR=%.4f, brightZCR=%.4f)\n",
             chk.slots, stDark.zcr, stBright.zcr);
+    }
+
+    // Each player can move a level. With the knob down the bus stays exactly silent.
+    for (const char* role : {"bow", "brass", "wind"}) {
+        const std::string json = std::string(R"({
+            "instrument":"Gesture test", "gain":1,
+            "parts":[{"id":"b","kind":"bus"},{"id":"o","kind":"osc.blep","set":{"wave":1}}],
+            "joins":[{"excite":"o","on":"b"}],
+            "play":{"exciters":["o"],"gesture":{"role":")") + role + R"(","control":"DEPTH"}},
+            "controls":[{"name":"DEPTH","value":1,"part":"o","param":"level","lo":0,"hi":1}]
+        })";
+        const auto& desc = built::check(json);
+        assert(desc.inst && desc.error.empty());
+        inst::Voice v(*desc.inst, 48000);
+        assert(v.control("DEPTH", 0));
+        assert(renderVoice(v, 440).peak == 0);
+        assert(v.control("DEPTH", 1));
+        const auto shaped = renderVoice(v, 440);
+        assert(shaped.finite && shaped.rms > 0 && v.gesture && v.gesture->depth < 1);
+        v.gesture.reset();
+        assert(renderVoice(v, 440).rms > shaped.rms);
     }
 
     // 2. If manifest JSONL passed on CLI: audit every instrument (all 128 GM + 47 drum zones + 7 hybrids)
