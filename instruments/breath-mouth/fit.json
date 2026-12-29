@@ -1,0 +1,9 @@
+{
+  "bagOf": "leather",
+  "bagRadius": 0.052,
+  "bagLength": 0.185,
+  "pipeLen": 0.11,
+  "throatOf": "beech",
+  "throatRadius": 0.028,
+  "mouthWidth": 0.052
+}

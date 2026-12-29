@@ -1,0 +1,4 @@
+fit applause-hands applause
+frame bed of=walnut width=0.58 height=0.12 depth=0.24 wall=0.014
+keyboardgear drive after bed of=brass radius=0.024 wall=0.005 gap=0.002
+bank bar hands after bed count=10 of=beech length=0.135 width=0.068 height=0.011

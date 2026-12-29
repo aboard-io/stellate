@@ -1,0 +1,7 @@
+fit breath-mouth breath-noise
+frame stand of=walnut width=0.30 height=0.032 depth=0.20 wall=0.012
+bag left after stand of=leather reed=cane radius=0.052 length=0.185 wall=0.0022
+bag right after stand of=leather reed=cane radius=0.052 length=0.185 wall=0.0022
+tube windpipe after left of=brass finish=brassLacquered bore=0.022 wall=0.0012 length=0.11
+resonator throat after windpipe of=beech radius=0.028 wall=0.006 length=0.082
+lips mouth after throat of=beech width=0.052 radius=0.010 gap=0.008

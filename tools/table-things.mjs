@@ -167,7 +167,7 @@ export const load = name => {
     q.instrument = spec;
     if (spec.stand) q.thing.holder = spec.holder;
     // (a track's notes play it; and the unchanged one is the body of that model, wherever a track has its sound)
-    if (spec.voices && !spec.stroke) { q.thing.keys = true; if (spec.type !== 'BUILT' && spec.type !== 'NET' && spec.name === name) q.thing.sounds = (spec.type || 'BRASS') + ':' + spec.model; }
+    if (spec.voices && !spec.stroke) { q.thing.keys = true; if (spec.type !== 'BUILT' && spec.type !== 'NET' && (spec.name === name || spec.type === 'WILD')) q.thing.sounds = (spec.type || 'BRASS') + ':' + spec.model; }
     q.thing.wear = spec.voices ? { joint: { slot: 2 }, fray: { indexed: spec.voices.length, depth: 50 } } : spec.wear;
   }
   try { const near = JSON.parse(read(path.join(FOLDER, name, 'page.json')) || '{}').near; if (near) q.thing.near = near; } catch { /* (check says that it does not read) */ }

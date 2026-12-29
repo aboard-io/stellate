@@ -154,6 +154,20 @@ tablething-anvil-dial-threes-hint = It counts three where there would be four: f
 tablething-anvil-dial-waits-name = Waits for a knock
 tablething-anvil-dial-waits-hint = It goes off when something hits the table, and then winds itself up again.
 
+# Applause hands
+tablething-applause-hands-title = Applause hands
+tablething-applause-hands-about = Rows of wooden hands on a cranked camshaft that clap one by one, more pairs for a louder note.
+tablething-applause-hands-when-knocked = A hard blow can unseat the camshaft or snap a hand pair.
+tablething-applause-hands-when-blown = Nothing.
+tablething-applause-hands-when-wet = Nothing.
+tablething-applause-hands-when-tied = The cord carries the applause.
+tablething-applause-hands-when-alone = The wooden hands stand open until a key turns the camshaft.
+tablething-applause-hands-outs-0 = Hands
+tablething-applause-hands-group-0 = Applause
+tablething-applause-hands-dial-loud-name = Loudness
+tablething-applause-hands-dial-loud-unit = x
+tablething-applause-hands-dial-loud-hint = The level in the Room.
+
 # Singing automaton
 tablething-automaton-title = Singing automaton
 tablething-automaton-about = A weighted bellows, a reed and forty-four leather rings. Write words on the notes or work the mouth by hand.
@@ -437,6 +451,34 @@ tablething-bassoon-dial-loud-name = Loudness
 tablething-bassoon-dial-loud-unit = x
 tablething-bassoon-dial-loud-hint = The level in the Room.
 
+# Singing bird
+tablething-bird-title = Singing bird
+tablething-bird-about = A clockwork enamel bird on a brass perch with a bellows and piston whistle.
+tablething-bird-when-knocked = A hard blow can unseat the perch or jam the clockwork.
+tablething-bird-when-blown = Nothing.
+tablething-bird-when-wet = Nothing.
+tablething-bird-when-tied = The cord carries the song.
+tablething-bird-when-alone = The bird sits silent on its perch until a key plays.
+tablething-bird-outs-0 = Whistle
+tablething-bird-group-0 = Bird
+tablething-bird-dial-loud-name = Loudness
+tablething-bird-dial-loud-unit = x
+tablething-bird-dial-loud-hint = The level in the Room.
+
+# Stage cannon
+tablething-blast-barrel-title = Stage cannon
+tablething-blast-barrel-about = A short steel stage cannon on a wheeled wooden carriage with a paper wad, flash, and smoke.
+tablething-blast-barrel-when-knocked = A hard blow can unseat the barrel or throw a wheel.
+tablething-blast-barrel-when-blown = Nothing.
+tablething-blast-barrel-when-wet = Nothing.
+tablething-blast-barrel-when-tied = The cord carries the blast.
+tablething-blast-barrel-when-alone = The stage cannon rests loaded on its carriage until a key fires it.
+tablething-blast-barrel-outs-0 = Muzzle
+tablething-blast-barrel-group-0 = Stage cannon
+tablething-blast-barrel-dial-loud-name = Loudness
+tablething-blast-barrel-dial-loud-unit = x
+tablething-blast-barrel-dial-loud-hint = The level in the Room.
+
 # Bongo
 tablething-bongo-title = Bongo
 tablething-bongo-about = Paired 8.5-inch hembra and 7-inch macho maple bongos joined by a bridge block on a tripod stand.
@@ -554,6 +596,20 @@ tablething-bowed-cello-group-0 = Player
 tablething-bowed-cello-dial-loud-name = Loudness
 tablething-bowed-cello-dial-loud-unit = x
 tablething-bowed-cello-dial-loud-hint = The level in the Room.
+
+# Breath mouth
+tablething-breath-mouth-title = Breath mouth
+tablething-breath-mouth-about = A pair of leather lungs feeding a wooden mouth on a stand that fills and empties as it breathes.
+tablething-breath-mouth-when-knocked = A hard blow can unseat the manifold or burst a leather lung.
+tablething-breath-mouth-when-blown = Nothing.
+tablething-breath-mouth-when-wet = Nothing.
+tablething-breath-mouth-when-tied = The cord carries the breath.
+tablething-breath-mouth-when-alone = The leather lungs rest slack until a key draws a breath.
+tablething-breath-mouth-outs-0 = Mouth
+tablething-breath-mouth-group-0 = Breath
+tablething-breath-mouth-dial-loud-name = Loudness
+tablething-breath-mouth-dial-loud-unit = x
+tablething-breath-mouth-dial-loud-hint = The level in the Room.
 
 # Cam and rod
 tablething-cam-title = Cam and rod
@@ -1047,6 +1103,23 @@ tablething-concert-vibraphone-dial-loud-name = Loudness
 tablething-concert-vibraphone-dial-loud-unit = x
 tablething-concert-vibraphone-dial-loud-hint = The level in the Room.
 
+# Conch shell
+tablething-conch-title = Conch shell
+tablething-conch-about = A large spiral conch shell on a turning stand with a small microphone at its pink mouth.
+tablething-conch-when-knocked = A hard blow can crack the shell or unseat the microphone.
+tablething-conch-when-blown = Nothing.
+tablething-conch-when-wet = Nothing.
+tablething-conch-when-tied = The cord carries the sea.
+tablething-conch-when-alone = The conch waits on its cradle until a key wakes the sea inside it.
+tablething-conch-outs-0 = Mouth
+tablething-conch-group-0 = Conch
+tablething-conch-dial-loud-name = Loudness
+tablething-conch-dial-loud-unit = x
+tablething-conch-dial-loud-hint = The level in the Room.
+tablething-conch-dial-turn-name = Shell turn
+tablething-conch-dial-turn-unit = deg
+tablething-conch-dial-turn-hint = Turn the shell mouth away from the microphone.
+
 # Conga
 tablething-conga-title = Conga
 tablething-conga-about = An 11.75-inch stave maple conga on a low chrome basket stand with twin bands and paired hands.
@@ -1499,6 +1572,20 @@ tablething-foot-dial-head-hint = What it hits with.
 tablething-foot-dial-head-mark-0 = Felt
 tablething-foot-dial-head-mark-1 = Wood
 
+# Fret hand
+tablething-fret-hand-title = Fret hand
+tablething-fret-hand-about = A guitar neck section with wound strings on a stand and a felt finger sliding on a rail.
+tablething-fret-hand-when-knocked = A hard blow can bend the guide rail or break a string.
+tablething-fret-hand-when-blown = Nothing.
+tablething-fret-hand-when-wet = Nothing.
+tablething-fret-hand-when-tied = The cord carries the fret noise.
+tablething-fret-hand-when-alone = The felt finger waits above the wound strings until a key slides it.
+tablething-fret-hand-outs-0 = Strings
+tablething-fret-hand-group-0 = Fret hand
+tablething-fret-hand-dial-loud-name = Loudness
+tablething-fret-hand-dial-loud-unit = x
+tablething-fret-hand-dial-loud-hint = The level in the Room.
+
 # Geneva wheel
 tablething-geneva-title = Geneva wheel
 tablething-geneva-about = Once in a turn it brings the next of six bars under the hammer, and holds it there. The pegs say when it strikes.
@@ -1922,6 +2009,20 @@ tablething-harpsichord-group-0 = Player
 tablething-harpsichord-dial-loud-name = Loudness
 tablething-harpsichord-dial-loud-unit = x
 tablething-harpsichord-dial-loud-hint = The level in the Room.
+
+# Model helicopter
+tablething-helicopter-title = Model helicopter
+tablething-helicopter-about = A table-sized model helicopter tethered to a post, flying circles as its rotors turn.
+tablething-helicopter-when-knocked = A hard blow can unseat the tether post or break a blade.
+tablething-helicopter-when-blown = Nothing.
+tablething-helicopter-when-wet = Nothing.
+tablething-helicopter-when-tied = The cord carries the rotor beat.
+tablething-helicopter-when-alone = The helicopter hangs still on its tether until a key spins it up.
+tablething-helicopter-outs-0 = Rotor
+tablething-helicopter-group-0 = Helicopter
+tablething-helicopter-dial-loud-name = Loudness
+tablething-helicopter-dial-loud-unit = x
+tablething-helicopter-dial-loud-hint = The level in the Room.
 
 # Horn
 tablething-horn-title = Horn
@@ -4079,6 +4180,22 @@ tablething-tapper-group-0 = Player
 tablething-tapper-dial-speed-name = Speed
 tablething-tapper-dial-speed-unit = x
 tablething-tapper-dial-speed-hint = How fast the stick falls.
+
+# Telephone
+tablething-telephone-title = Telephone
+tablething-telephone-about = An old desk telephone with twin brass bells, a coil-thrown clapper, and a handset you can lift.
+tablething-telephone-when-knocked = A hard blow can unseat the handset or bend the bells.
+tablething-telephone-when-blown = Nothing.
+tablething-telephone-when-wet = Nothing.
+tablething-telephone-when-tied = The cord carries the ring.
+tablething-telephone-when-alone = The handset rests on its cradle until a key rings the bells.
+tablething-telephone-outs-0 = Bells
+tablething-telephone-group-0 = Telephone
+tablething-telephone-dial-loud-name = Loudness
+tablething-telephone-dial-loud-unit = x
+tablething-telephone-dial-loud-hint = The level in the Room.
+tablething-telephone-dial-handset-name = Handset
+tablething-telephone-dial-handset-hint = Lift the handset off the hook to stop the ring.
 
 # Tenor sax
 tablething-tenor-sax-title = Tenor sax

@@ -1,0 +1,4 @@
+fit conch seashore
+frame base of=walnut width=0.22 height=0.036 depth=0.22 wall=0.012
+spiral shell after base of=bone lip=ivorySubstitute turns=3.2 growth=0.22 radius=0.048 apex=0.004 pitch=0.14 wall=0.005
+keyboardpickup mic after base of=brass radius=0.012 length=0.044 offset=0.004 gap=0.015

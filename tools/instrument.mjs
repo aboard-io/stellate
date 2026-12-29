@@ -235,9 +235,11 @@ export function header(name, spec, thing) {
   const custom = compiler(spec).header;
   if (custom) return custom(name, spec, thing);
   const hard = thing?.dials?.findIndex(d => d.id === 'HARD') ?? -1;
+  const hook = spec.type === 'WILD' ? (thing?.dials?.findIndex(d => d.id === 'HANDSET') ?? -1) : -1;
+  const turn = spec.type === 'WILD' ? (thing?.dials?.findIndex(d => d.id === 'TURN') ?? -1) : -1;
   const ops = spec.voices.map(v => mappedPatch(spec, v, hard >= 0).ops[0]);
   const layers = preset(spec.name).ops.filter(o => o.type !== 'OFF');
-  if (layers.length === 1) return fittedHeader(name, spec, ops, hard);
+  if (layers.length === 1) return fittedHeader(name, spec, ops, hard, undefined, { hook, turn });
   const names = layers.map((_,i) => name + 'Layer' + i);
   const headers = layers.map((op,i) => fittedHeader(names[i],
     { ...spec, type: op.type, model: op.wave, tables: i ? {} : spec.tables },

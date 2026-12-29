@@ -1,0 +1,10 @@
+fit fret-hand fret-noise
+frame stand of=walnut width=0.46 height=0.024 depth=0.14 wall=0.012
+bar neck after stand of=maple length=0.38 width=0.054 height=0.022
+anchor nut after neck of=bone x=-0.18 y=0.068 z=0.012 width=0.006 height=0.008 depth=0.048
+anchor bridge after neck of=bone x=0.18 y=0.068 z=0.012 width=0.006 height=0.008 depth=0.048
+anchor tail after neck of=ebony x=0.205 y=0.062 z=0.012 width=0.016 height=0.014 depth=0.052
+string bassE from nut over bridge to tail of=copper diameter=0.00135 note=40
+string bassA from nut over bridge to tail of=copper diameter=0.00107 note=45
+string bassD from nut over bridge to tail of=copper diameter=0.00081 note=50
+hammer finger after stand of=hammerFelt stick=brass length=0.072 radius=0.010
