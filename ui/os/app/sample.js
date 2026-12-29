@@ -101,6 +101,7 @@ function use(g, a = {}) {
   const base = drum ? ['tracks', t, 'kit', pad] : ['tracks', t, 'patch'], k = drum ? a.op || 0 : at.op, pt = O.get(M.song, base);
   if (!pt?.ops?.[k]) return [];
   const ops = [O.set(base.concat('ops', k, 'type'), 'SAMPLE'), O.set(base.concat('ops', k, 'sample'), D.sampleValue(g))];
+  if (pt.sampler) ops.push(O.set(base.concat('sampler'), undefined));
   if (drum) ops.push(O.set(base.concat('ops', k, 'keytrack'), 0), O.set(base.concat('name'), g.group.slice(0, 10)));
   // (62.5) an imported sample takes the song's IMPORT ERA as it goes on
   const ie = clamp((M.song.importEra || 0) | 0, 0, ERAS.length), sm = M.samples[g.best];

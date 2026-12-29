@@ -302,6 +302,7 @@
     "S88App",
     "S88PNG",
     "S88Inst",
+    "S88SFZ",
     "S88L",
     "S88Micro",
     "S88MicroWasm",
@@ -437,6 +438,7 @@
     "lab-visuals.js",
     "png.js",
     "fm.js",
+    "sfz.js",
     "instrument.js",
     "lib.js",
     "phonemes-i18n.js"
@@ -502,6 +504,7 @@
     "remix.js",
     "live.js",
     "sample.js",
+    "regions.js",
     "audio.js",
     "clips.js",
     "sung.js",

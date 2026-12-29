@@ -2886,8 +2886,13 @@ This index lists every function, library function, command and block word of SPL
 - [sample.interp](cmd-sample.md#sample-interp), Sample commands
 - [sample.loopFind](cmd-sample.md#sample-loopfind), Sample commands
 - [sample.loopNext](cmd-sample.md#sample-loopnext), Sample commands
+- [sample.map](cmd-sample.md#sample-map), Sample commands
 - [sample.play](cmd-sample.md#sample-play), Sample commands
+- [sample.region](cmd-sample.md#sample-region), Sample commands
+- [sample.regionFind](cmd-sample.md#sample-regionfind), Sample commands
+- [sample.regionLoop](cmd-sample.md#sample-regionloop), Sample commands
 - [sample.resample](cmd-sample.md#sample-resample), Sample commands
+- [sample.sfz](cmd-sample.md#sample-sfz), Sample commands
 - [sample.toKeys](cmd-sample.md#sample-tokeys), Sample commands
 - [sample.toKit](cmd-sample.md#sample-tokit), Sample commands
 - [sample.use](cmd-sample.md#sample-use), Sample commands

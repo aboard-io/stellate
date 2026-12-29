@@ -65,7 +65,10 @@ type Patch = PatchSettings & (
   | { instrument: { family: string; id: string; controls: Record<string, number> }; ops?: never; algo?: never }
   | OperatorPatch
 );
+interface SampleRegion { sample:number; right?:number; [field:string]:string|number|undefined }
+interface SamplerMap {notes?:string; regions: SampleRegion[]; control?:Record<string,string|number>; curves?:Record<string,number>[]}
 interface PatchSettings {
+  sampler?: SamplerMap;
   tuningCents?: number;
   modelVelocity?: number;
   material?: number[];

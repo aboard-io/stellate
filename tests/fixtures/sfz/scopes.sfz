@@ -1,0 +1,10 @@
+#define $DIR a folder/
+<control> default_path=$DIR
+<global> amp_veltrack=0 global_volume=-6
+<master> master_volume=-6
+<group> key=60 group_volume=-6
+<region> sample=high.wav volume=-6
+<master> key=61
+<region> sample=high.wav
+<control>
+#include "sub/setup.inc"

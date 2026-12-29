@@ -315,6 +315,11 @@ def shelf(bands, f, sr=48000.):
     return out
 
 
+def unpack_bands(p, peaks):
+    """Map free coordinates to the table, including its fixed types and shelf Qs."""
+    return [(1, np.exp(p[1]), p[2], .7), (2, np.exp(p[3]), p[4], .7)] + [(0, np.exp(p[5 + 3 * i]), p[6 + 3 * i], np.exp(p[7 + 3 * i])) for i in range(peaks)]
+
+
 def bands_of(eq, F, peaks=4):
     """The solved curve as biquads: a shelf at each end and `peaks` peaks, least squares over the frequencies heard."""
     f = np.geomspace(max(50, F.min()), min(13000, F.max()), 80); y = basis(f) @ eq
@@ -326,22 +331,36 @@ def bands_of(eq, F, peaks=4):
         cs = np.linspace(lf[0], lf[-1], peaks + 2)[1:-1] + rng.normal(0, .25, peaks)
         for c in cs: p += [c, float(np.interp(c, lf, res)) * .6, np.log(1.0)]
         lo = [-60, lf[0], -24, lf[len(lf) // 2], -36] + [lf[0], -20, np.log(.5)] * peaks; hi = [60, lf[len(lf) // 2], 24, lf[-1], 24] + [lf[-1], 20, np.log(4)] * peaks
-        un = lambda p: [(1, np.exp(p[1]), p[2], .7), (2, np.exp(p[3]), p[4], .7)] + [(0, np.exp(p[5 + 3 * i]), p[6 + 3 * i], np.exp(p[7 + 3 * i])) for i in range(peaks)]
+        un = lambda p: unpack_bands(p, peaks)
         fn = lambda p: np.concatenate([ww * (shelf(un(p), f) + p[0] - y), .02 * np.array([p[2], p[4], *p[6::3]])])
         s = least_squares(fn, np.clip(p, np.array(lo) + 1e-6, np.array(hi) - 1e-6), bounds=(lo, hi), max_nfev=200)
         if best is None or s.cost < best[0]: best = (s.cost, un(s.x), float(np.sqrt(np.mean((shelf(un(s.x), f) + s.x[0] - y) ** 2))))
     return best[1], best[2]
 
 
-def write_rad():
+def write_rad(winds_only=False):
     J = json.load(open(FITTED.parent / 'radiation.json'))
+    if winds_only:
+        from wind_tables import merge
+        merge(J)
     n = lambda v: (lambda s: s if '.' in s or 'e' in s else s + '.')(f'{v:.5g}') + 'f'
     o = ['// RadiationTables.h: written by tools/model_lab/tonefit.py from tools/fit/radiation.json. Not edited by hand.']
     for name, rows in J.items():
         o.append(f'constexpr Table {name}[{len(rows)}] = {{ // ' + ', '.join(r['name'] for r in rows))
         for r in rows: o.append(f"    {{ {len(r['bands'])}, {n(r['gain'])}, {{ " + ', '.join(f'{{ {int(t)}, {n(h)}, {n(d)}, {n(q)} }}' for t, h, d, q in r['bands']) + ' } },')
         o.append('};')
-    (w.ROOT / 'src/stellate88/RadiationTables.h').write_text('\n'.join(o) + '\n')
+    path = w.ROOT / 'src/stellate88/RadiationTables.h'
+    if winds_only:
+        # Non-wind JSON can be ahead of its shipped table. Leave those rows byte-identical.
+        old = path.read_text().splitlines()
+        for i,line in enumerate(o):
+            if line.startswith('constexpr Table '):
+                table = line.split('[')[0]
+            if i and table not in ('constexpr Table REED_RAD','constexpr Table BRASS_RAD','constexpr Table MUTE_RAD','constexpr Table OPEN_REED','constexpr Table OPEN_BRASS'):
+                o[i] = old[i]
+        # Round two is archived. Keep both experimental headers out of the engine.
+        path = w.ROOT/'build/winds2/RadiationTables.h'
+    path.write_text('\n'.join(o) + '\n')
 
 
 def main():
@@ -349,6 +368,8 @@ def main():
     ap.add_argument('--apply', action='store_true'); ap.add_argument('--procs', type=int, default=6); ap.add_argument('--fix', default='', help='name=value,... held there'); ap.add_argument('--start', default='')
     ap.add_argument('--bin'); ap.add_argument('--patches'); ap.add_argument('--tune', help='no fit: tunes each key of INST,INST.. and brings the middle to this level (dB) or keep')
     a = ap.parse_args()
+    if any(i in INST and INST[i]["table"] in ("WIND", "BRASS") and i not in ("clarinet", "bassclarinet", "bagpipe", "shehnai", "flugelhorn") for i in a.inst.split(",")):
+        ap.error("Use fit_winds.py with the locked wind split")
     global PATCHES
     if a.patches: PATCHES = a.patches
     elif not PATCHES.exists() or a.tune is not None: subprocess.run(['node', 'tools/fit/patches.mjs', str(PATCHES)], cwd=w.ROOT, check=True, capture_output=True)

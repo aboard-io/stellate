@@ -1,0 +1,123 @@
+instrument,dynamic,file,0,15,35,65,110,170,250,350
+saxophones,soft,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-F3-pp-N-N.wav,0.140957,0.160587,0.186298,0.247176,0.356917,0.510264,0.724146,0.950399
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-F3-mf-N-N.wav,0.105489,0.165302,0.277729,0.458695,0.675238,0.827312,0.8843,0.965636
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-F3-ff-N-N.wav,0.105306,0.180436,0.319883,0.477511,0.615027,0.838281,0.925277,0.876331
+saxophones,soft,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-F4-pp-N-N.wav,0.104149,0.139956,0.202298,0.33051,0.575696,0.87612,0.981412,0.984527
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-F4-mf-N-N.wav,0.170828,0.338572,0.559149,0.65551,0.739201,0.837287,0.899041,0.962725
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-F4-ff-N-N.wav,0.287872,0.6453,0.812875,0.86276,0.92285,0.970242,0.986823,0.93969
+saxophones,soft,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-F5-pp-N-N.wav,0.118318,0.14658,0.184426,0.245372,0.380867,0.711935,0.975341,0.984564
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-F5-mf-N-N.wav,0.345867,0.789446,0.955231,0.948325,0.959929,0.978167,0.939644,0.862459
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-F5-ff-N-N.wav,0.477654,0.871623,0.88471,0.922729,0.95107,0.971329,0.970118,0.928013
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-A2-mf-N-N.wav,0.254425,0.22613,0.565102,0.511479,0.610367,0.612546,0.5725,0.561326
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-A2-ff-N-N.wav,0.10869,0.180599,0.333197,0.344477,0.412893,0.581251,0.514216,0.595765
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-A#2-mf-N-N.wav,0.058635,0.037353,0.120458,0.291816,0.442124,0.510469,0.728651,0.708656
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-A#2-ff-N-N.wav,0.112679,0.442143,0.4386,0.810685,0.6009,0.574411,0.753903,0.578275
+brass,soft,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-A3-pp-N-N.wav,0.091732,0.166468,0.614355,0.831038,0.845242,0.809299,0.870184,0.877291
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-A3-mf-N-N.wav,0.243492,0.347482,0.405486,0.549332,0.609275,0.676858,0.783152,0.955243
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-A3-ff-N-N.wav,0.20163,0.409066,0.493221,0.652725,0.673813,0.731498,0.804388,0.862886
+brass,soft,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-A#3-pp-N-N.wav,0.545264,0.713064,0.648252,0.565005,0.573332,0.751062,0.81584,0.88364
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-A#3-mf-N-N.wav,0.288024,0.390694,0.392061,0.515441,0.56738,0.621311,0.708257,0.915407
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-A#3-ff-N-N.wav,0.203642,0.368132,0.491227,0.638484,0.670291,0.704685,0.854802,0.843287
+brass,soft,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-A4-pp-N-N.wav,0.512918,0.709833,0.835608,0.780635,0.792802,0.933525,0.855976,0.843916
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-A4-mf-N-N.wav,0.383032,0.661737,0.86089,0.920453,0.95233,0.871378,0.943848,0.9331
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-A4-ff-N-N.wav,0.339969,0.575281,0.711677,0.797418,0.81706,0.878164,0.908219,0.937408
+brass,soft,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-A#4-pp-N-N.wav,0.360932,0.606189,0.770906,0.795631,0.82425,0.963545,0.902997,0.752942
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-A#4-mf-N-N.wav,0.295434,0.451037,0.598388,0.732675,0.880113,0.866464,0.904414,0.957771
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-A#4-ff-N-N.wav,0.329191,0.596666,0.745043,0.809723,0.852059,0.898592,0.92151,0.956561
+double reeds,soft,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-F4-pp-N-N.wav,0.165665,0.439871,0.818667,0.904716,0.944366,0.8421,0.796894,0.749904
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-F4-mf-N-N.wav,0.405545,0.834478,0.866429,0.846257,0.854159,0.916929,0.947131,0.974498
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-F4-ff-N-N.wav,0.401366,0.799242,0.864256,0.846553,0.825899,0.964035,0.915538,0.882533
+double reeds,soft,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-F5-pp-N-N.wav,0.165936,0.43386,0.892997,0.895386,0.728213,0.774113,0.836523,0.817759
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-F6-mf-N-N.wav,0.358886,0.816185,0.951268,0.976365,0.98938,0.922272,0.941203,0.942501
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-F6-ff-N-N.wav,0.426315,0.725561,0.858145,0.888593,0.748735,0.613943,0.956207,0.801175
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-C#3-mf-N-N.wav,0.114652,0.15582,0.230575,0.349935,0.411956,0.532782,0.767744,0.859649
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-C#3-ff-N-N.wav,0.148494,0.273949,0.567752,0.683046,0.774351,0.834849,0.85786,0.885841
+saxophones,soft,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-D3-pp-N-N.wav,0.375073,0.336312,0.379675,0.446031,0.561345,0.744283,0.696608,0.868076
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-D3-mf-N-N.wav,0.081383,0.094884,0.133582,0.243238,0.574294,0.908071,0.787956,0.636635
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-D3-ff-N-N.wav,0.164347,0.284343,0.465903,0.593161,0.731195,0.836621,0.859769,0.885768
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-D#3-mf-N-N.wav,0.121833,0.176103,0.276602,0.478711,0.803546,0.821284,0.759964,0.891037
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-D#3-ff-N-N.wav,0.168155,0.266185,0.575325,0.737578,0.81084,0.887593,0.8757,0.881272
+saxophones,soft,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-C4-pp-N-N.wav,0.11886,0.129275,0.147728,0.187719,0.241053,0.376096,0.605635,0.933894
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-C4-mf-N-N.wav,0.157134,0.264187,0.446146,0.662136,0.747135,0.789512,0.864396,0.945492
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-C4-ff-N-N.wav,0.313158,0.60472,0.730106,0.776833,0.815657,0.873004,0.900072,0.928646
+saxophones,soft,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-C#4-pp-N-N.wav,0.204865,0.238431,0.282828,0.336519,0.414405,0.544466,0.630949,0.943326
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-C#4-mf-N-N.wav,0.145352,0.284614,0.507091,0.756279,0.764001,0.798264,0.838775,0.912106
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-C#4-ff-N-N.wav,0.249464,0.595928,0.763552,0.776301,0.858757,0.888753,0.87839,0.886129
+saxophones,soft,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-D4-pp-N-N.wav,0.13233,0.16306,0.205908,0.255225,0.308233,0.393567,0.603612,0.951494
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-D4-mf-N-N.wav,0.167489,0.296034,0.489172,0.664138,0.728758,0.771459,0.849107,0.908518
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-D4-ff-N-N.wav,0.329394,0.626494,0.737022,0.801851,0.839355,0.888474,0.898407,0.874384
+saxophones,soft,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-D#4-pp-N-N.wav,0.157236,0.162342,0.225361,0.309379,0.417779,0.489189,0.603825,0.948917
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-D#4-mf-N-N.wav,0.126054,0.19488,0.344204,0.588225,0.724852,0.800002,0.873839,0.969894
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-D#4-ff-N-N.wav,0.385064,0.661794,0.724465,0.762423,0.839842,0.890392,0.931773,0.903054
+saxophones,soft,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-C5-pp-N-N.wav,0.112563,0.163081,0.260544,0.472373,0.808381,0.964138,0.940584,0.975633
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-C5-mf-N-N.wav,0.270773,0.614014,0.719669,0.708406,0.748497,0.836829,0.922049,0.980055
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-C5-ff-N-N.wav,0.338195,0.7407,0.840127,0.89772,0.926922,0.953825,0.916879,0.823268
+saxophones,soft,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-C#5-pp-N-N.wav,0.127357,0.162831,0.217438,0.300746,0.406981,0.521977,0.79009,0.988501
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-C#5-mf-N-N.wav,0.201789,0.484791,0.781292,0.847134,0.865889,0.894872,0.953806,0.976183
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-C#5-ff-N-N.wav,0.353147,0.776031,0.883875,0.929684,0.96659,0.95189,0.965188,0.959524
+saxophones,soft,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-D5-pp-N-N.wav,0.116805,0.178815,0.276829,0.451339,0.67583,0.845191,0.920038,0.991081
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-D5-mf-N-N.wav,0.208997,0.484515,0.684262,0.737747,0.804831,0.891019,0.939432,0.977684
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-D5-ff-N-N.wav,0.424193,0.952141,0.974292,0.93347,0.949693,0.941071,0.934962,0.915217
+saxophones,soft,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-D#5-pp-N-N.wav,0.107771,0.149237,0.222761,0.37073,0.613572,0.879629,0.932996,0.970247
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-D#5-mf-N-N.wav,0.22429,0.533016,0.741228,0.815367,0.854777,0.907567,0.921284,0.953691
+saxophones,firm,open-more/tinysol-all/files/Winds/Sax_Alto/ordinario/ASax-ord-D#5-ff-N-N.wav,0.385364,0.735975,0.795595,0.783559,0.853275,0.879123,0.936925,0.934242
+brass,soft,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-E2-pp-N-N.wav,0.1971,0.232689,0.208003,0.404174,0.359409,0.385842,0.526262,0.547801
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-E2-mf-N-N.wav,0.064109,0.101043,0.136866,0.380173,0.389061,0.417041,0.511931,0.385818
+brass,soft,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-F2-pp-N-N.wav,0.211799,0.148862,0.144897,0.22587,0.41829,0.494077,0.528461,0.624751
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-F2-mf-N-N.wav,0.056529,0.060543,0.158046,0.399247,0.622215,0.471929,0.465839,0.568506
+brass,soft,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-G2-pp-N-N.wav,0.1759,0.170946,0.279859,0.440677,0.547452,0.561577,0.551318,0.652024
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-G2-mf-N-N.wav,0.134085,0.166446,0.283387,0.409109,0.499094,0.584147,0.65666,0.655641
+brass,soft,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-E3-pp-N-N.wav,0.111709,0.09122,0.251226,0.29554,0.39488,0.753531,0.917511,0.87784
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-E3-mf-N-N.wav,0.199861,0.241821,0.307115,0.475502,0.631483,0.718246,0.831052,0.912506
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-E3-ff-N-N.wav,0.242099,0.404229,0.553258,0.654854,0.778127,0.791383,0.990303,0.850913
+brass,soft,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-F3-pp-N-N.wav,0.077692,0.047858,0.164732,0.367838,0.89866,0.814981,0.862287,0.876734
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-F3-mf-N-N.wav,0.252918,0.31902,0.362402,0.488456,0.665023,0.664701,0.760118,0.983155
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-F3-ff-N-N.wav,0.251504,0.253979,0.395615,0.50584,0.682873,0.670403,0.835298,0.900174
+brass,soft,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-G3-pp-N-N.wav,0.203399,0.260732,0.686194,0.623559,0.696237,0.861523,0.927191,0.997032
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-G3-mf-N-N.wav,0.116495,0.335153,0.396736,0.389204,0.512234,0.617195,0.804486,0.97142
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-G3-ff-N-N.wav,0.212873,0.439574,0.573584,0.683045,0.723302,0.796883,0.890764,0.981399
+brass,soft,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-E4-pp-N-N.wav,0.555324,0.876787,0.905308,0.826027,0.827937,0.863495,0.930202,0.965717
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-E4-mf-N-N.wav,0.364919,0.589031,0.63386,0.690515,0.726581,0.809521,0.851537,0.891121
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-E4-ff-N-N.wav,0.258128,0.369789,0.434608,0.531438,0.595032,0.677724,0.815209,0.920475
+brass,soft,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-F4-pp-N-N.wav,0.375278,0.743482,0.848667,0.852148,0.849793,0.838868,0.884646,0.96392
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-F4-mf-N-N.wav,0.382084,0.672035,0.695279,0.729006,0.71987,0.761304,0.868825,0.955994
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-F4-ff-N-N.wav,0.261759,0.4561,0.561265,0.663851,0.705288,0.785173,0.860646,0.93886
+brass,soft,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-G4-pp-N-N.wav,0.36588,0.706358,0.816603,0.697341,0.793593,0.861827,0.916898,0.989519
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-G4-mf-N-N.wav,0.383767,0.57634,0.744565,0.795168,0.845276,0.888225,0.912524,0.977006
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-G4-ff-N-N.wav,0.364393,0.560452,0.685767,0.738718,0.811596,0.858705,0.944369,0.990362
+brass,soft,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-E5-pp-N-N.wav,0.411288,0.490985,0.413999,0.587335,0.848384,0.832645,0.891066,0.889937
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-E5-ff-N-N.wav,0.38502,0.522747,0.589018,0.775014,0.902741,0.89501,0.974399,0.977737
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-F5-mf-N-N.wav,0.321382,0.725035,0.948955,0.967168,0.910285,0.901557,0.922319,0.932328
+brass,firm,open-more/tinysol-all/files/Brass/Horn/ordinario/Hn-ord-F5-ff-N-N.wav,0.226022,0.524132,0.66936,0.766373,0.81546,0.849579,0.893327,0.977866
+double reeds,soft,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-C4-pp-N-N.wav,0.122775,0.217423,0.536895,0.839541,0.918568,0.846821,0.768412,0.729732
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-C4-mf-N-N.wav,0.217768,0.491987,0.805233,0.893296,0.938159,0.92148,0.924498,0.926969
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-C4-ff-N-N.wav,0.226943,0.576188,0.841161,0.872916,0.880674,0.864982,0.903178,0.968798
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-C#4-mf-N-N.wav,0.216794,0.575223,0.878388,0.828182,0.862165,0.745677,0.793103,0.795738
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-C#4-ff-N-N.wav,0.238206,0.659027,0.912742,0.949391,0.933151,0.943406,0.931311,0.941175
+double reeds,soft,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-D4-pp-N-N.wav,0.126559,0.322453,0.65992,0.826734,0.939255,0.905955,0.922194,0.878909
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-D4-mf-N-N.wav,0.295333,0.617302,0.814542,0.888521,0.873323,0.939674,0.923215,0.928185
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-D4-ff-N-N.wav,0.307608,0.697273,0.86849,0.898939,0.946416,0.924494,0.915554,0.900221
+double reeds,soft,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-D#4-pp-N-N.wav,0.14797,0.344334,0.732063,0.87581,0.935461,0.858306,0.929889,0.925171
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-D#4-mf-N-N.wav,0.2979,0.771654,0.954243,0.94266,0.895193,0.915029,0.938384,0.943203
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-D#4-ff-N-N.wav,0.256653,0.727294,0.863778,0.920754,0.950743,0.901633,0.879043,0.91396
+double reeds,soft,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-C5-pp-N-N.wav,0.164298,0.473151,0.901629,0.88406,0.77066,0.655152,0.761689,0.844188
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-C5-mf-N-N.wav,0.411768,0.695525,0.648071,0.608903,0.655348,0.816329,0.874033,0.974399
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-C5-ff-N-N.wav,0.402066,0.60359,0.598092,0.613552,0.698186,0.78152,0.854515,0.953509
+double reeds,soft,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-C#5-pp-N-N.wav,0.192409,0.392721,0.680202,0.750243,0.630943,0.737793,0.876625,0.93423
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-C#5-mf-N-N.wav,0.276409,0.71285,0.79481,0.744815,0.841861,0.873412,0.911335,0.956785
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-C#5-ff-N-N.wav,0.59125,0.942913,0.947985,0.920456,0.906025,0.908031,0.904949,0.958189
+double reeds,soft,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-D5-pp-N-N.wav,0.096876,0.151995,0.286784,0.543976,0.762486,0.981157,0.869819,0.936511
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-D5-mf-N-N.wav,0.288575,0.698187,0.81597,0.791428,0.786988,0.885375,0.988362,0.96302
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-D5-ff-N-N.wav,0.487865,0.757726,0.752023,0.753138,0.788458,0.901263,0.942558,0.99378
+double reeds,soft,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-D#5-pp-N-N.wav,0.121041,0.201062,0.339377,0.597259,0.892168,0.754935,0.876932,0.972794
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-D#5-mf-N-N.wav,0.176586,0.581947,0.883796,0.861896,0.843507,0.859571,0.966779,0.966934
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-D#5-ff-N-N.wav,0.390637,0.852014,0.917915,0.885547,0.877097,0.983301,0.963444,0.943609
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-C6-mf-N-N.wav,0.407376,0.758834,0.830407,0.869739,0.857117,0.83102,0.924312,0.91309
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-C6-ff-N-N.wav,0.59982,0.884718,0.925698,0.928933,0.840426,0.869047,0.960045,0.873085
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-C#6-mf-N-N.wav,0.466495,0.922929,0.972222,0.956187,0.891252,0.912883,0.95936,0.854787
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-C#6-ff-N-N.wav,0.58207,0.91721,0.975132,0.962691,0.738733,0.760587,0.990589,0.789943
+double reeds,soft,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-D6-pp-N-N.wav,0.148655,0.421176,0.874045,0.979131,0.939418,0.849227,0.912477,0.894947
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-D6-mf-N-N.wav,0.273329,0.760628,0.924125,0.994264,0.974217,0.792702,0.946431,0.858536
+double reeds,soft,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-D#6-pp-N-N.wav,0.133106,0.232075,0.434247,0.717949,0.921398,0.936383,0.90236,0.903461
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-D#6-mf-N-N.wav,0.406648,0.850659,0.905116,0.916525,0.938766,0.817445,0.8142,0.979477
+double reeds,firm,open-more/tinysol-all/files/Winds/Oboe/ordinario/Ob-ord-D#6-ff-N-N.wav,0.680305,0.86241,0.874589,0.858067,0.839498,0.857905,0.973922,0.780749

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Single source of truth for open-source credits (credits.json).
-//   node tools/credits.mjs          writes ui/docs/credits.md, ui/licenses.txt, and the marked block in docs/handbook/credits.md
+//   node tools/credits.mjs          writes ui/docs/credits.md, ui/licenses.txt, and blocks in ui/CREDITS.txt and docs/handbook/credits.md
 //   node tools/credits.mjs --check  verifies all outputs are current and every vendored, npm, CMake, font, and Python tool is credited
 import fs from 'node:fs';
 import path from 'node:path';
@@ -109,6 +109,7 @@ export function pluginCredits(root = ROOT) {
 
 /** Group key for an entry in the manual chapter. */
 function groupOf(entry) {
+  if (entry.recording) return 'recordings';
   if (entry.group && VALID_GROUPS.has(entry.group)) return entry.group;
   if (entry.in.includes('ideas')) return 'ideas';
   if (entry.in.includes('app')) return 'page';
@@ -118,10 +119,14 @@ function groupOf(entry) {
 
 const MANUAL_GROUPS = [
   ['sound', 'What makes the sound'],
+  ['recordings', 'Wind measurements'],
   ['page', 'What draws the page'],
   ['build', 'What builds it'],
   ['ideas', 'What STELLATE learned from'],
 ];
+
+const CC_BY_4 = 'https://creativecommons.org/licenses/by/4.0/';
+const licenseLink = license => license === 'CC BY 4.0' ? `[${license}](${CC_BY_4})` : license;
 
 /** Render ui/docs/credits.md according to the manual standard. */
 export function renderManual(entries) {
@@ -141,7 +146,7 @@ export function renderManual(entries) {
     lines.push('## ' + title, '');
     for (const e of items) {
       const name = e.home ? `[${e.name}](${e.home})` : e.name;
-      const lic = e.license ? ` (${e.license})` : '';
+      const lic = e.license ? ` (${licenseLink(e.license)})` : '';
       const does = e.does.endsWith('.') ? e.does : e.does + '.';
       lines.push(`- ${name} by ${e.author}${lic}. ${does}`);
     }
@@ -295,7 +300,7 @@ export function renderHandbookBlock(entries) {
   const noticeCell = e => {
     const paths = textPaths(e.text);
     const lic = e.license || 'Reference';
-    if (!paths.length) return escCell(lic);
+    if (!paths.length) return licenseLink(escCell(lic));
     if (paths.length === 1) return `[${escCell(lic)}](${relFromHandbook(paths[0])})`;
     return `${escCell(lic)} (${paths.map(p => `[${path.basename(p)}](${relFromHandbook(p)})`).join(', ')})`;
   };
@@ -328,10 +333,27 @@ export function renderHandbookBlock(entries) {
     table('Engine and plug-ins', engine),
     'The optional [plug-in build](../../CMakeLists.txt) fetches JUCE 9.0.6. The plug-ins are open source too. They ship under JUCE’s open source license, AGPL 3.0, which then covers each built plug-in as a whole. Stellate’s own code in them stays MIT.',
     '',
+    table('Wind measurements', entries.filter(e => e.recording)),
     table('Build, documentation and training', build),
     table('Algorithms and references', ideas),
     END_MARK,
   ].join('\n');
+}
+
+// The score importer owns the tail of CREDITS.txt. Keep the recording
+// notices in their own marked section above it.
+function updateRecordingCredits(existing, entries) {
+  const start = '23. Wind measurements';
+  const end = '24. The scores (';
+  const a = existing.indexOf(start), b = existing.indexOf(end);
+  if (a < 0 || b < a) throw new Error('Missing wind measurement markers in ui/CREDITS.txt');
+  const lines = [start, '-'.repeat(start.length), 'The wind models use measurements. They contain no audio from these recordings.', ''];
+  for (const e of entries.filter(e => e.recording)) {
+    lines.push(e.name + ' by ' + e.author + ' (' + e.license + ').', e.does, '  ' + e.home);
+    if (e.license === 'CC BY 4.0') lines.push('  ' + CC_BY_4);
+    lines.push('');
+  }
+  return existing.slice(0, a) + lines.join('\n') + '\n' + existing.slice(b);
 }
 
 /** Replace the marked block in docs/handbook/credits.md. */
@@ -615,6 +637,14 @@ export function checkCredits(root = ROOT) {
     }
   }
 
+  const recordings = fs.readFileSync(path.join(root, 'ui/CREDITS.txt'), 'utf8');
+  try {
+    if (recordings !== updateRecordingCredits(recordings, entries))
+      errors.push('ui/CREDITS.txt is stale: run node tools/credits.mjs');
+  } catch (err) {
+    errors.push(err.message);
+  }
+
   const handbookPath = path.join(root, 'docs/handbook/credits.md');
   if (fs.existsSync(handbookPath)) {
     const curHandbook = fs.readFileSync(handbookPath, 'utf8');
@@ -638,6 +668,9 @@ export function writeCredits(root = ROOT) {
   const licensesPath = path.join(root, 'ui/licenses.txt');
   const handbookPath = path.join(root, 'docs/handbook/credits.md');
 
+  const recordingPath = path.join(root, 'ui/CREDITS.txt');
+  const recordings = fs.readFileSync(recordingPath, 'utf8');
+  fs.writeFileSync(recordingPath, updateRecordingCredits(recordings, entries), 'utf8');
   fs.mkdirSync(path.dirname(manualPath), { recursive: true });
   fs.writeFileSync(manualPath, renderManual(entries), 'utf8');
   fs.writeFileSync(licensesPath, renderLicenses(entries, root), 'utf8');
@@ -664,7 +697,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.a
     process.exit(0);
   } else {
     const { entries } = writeCredits(rootArg);
-    console.log(`credits: wrote ui/docs/credits.md, ui/licenses.txt, and docs/handbook/credits.md (${entries} entries)`);
+    console.log(`credits: wrote ui/CREDITS.txt, ui/docs/credits.md, ui/licenses.txt, and docs/handbook/credits.md (${entries} entries)`);
     const res = checkCredits(rootArg);
     if (!res.ok) {
       for (const err of res.errors) console.error('FAIL ' + err);
