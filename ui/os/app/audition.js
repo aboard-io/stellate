@@ -13,14 +13,14 @@ const scaleOf = (song,tr) =>
 function grid(song,div) {
   const { num = 4,den = 4 } = song.meter || {};
   const beat = 16/(den || 4)/(M._internal.DIV_STEPS[div] || 1);
-  // On a coarse grid a bar can end between steps. Wait for a whole step.
+  // (on a coarse grid a bar can end between steps)
   let span = beat*(num || 4);
   while (!Number.isInteger(span)) span *= 2;
   return { beat,span };
 }
 
 // ------------------------------------------------------- heard, not written
-// Only the open room can audition. An edit or Undo replaces the source
+// Only the open room can. An edit or Undo replaces the source
 // object and retires it, even if the new pattern has the same name.
 let preview;
 function tuning(song,t) {
