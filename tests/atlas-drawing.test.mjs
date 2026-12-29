@@ -110,7 +110,8 @@ const BUDGET = {
   'pan at the edge': { frames: 0, calls: 0, layouts: 0 },
   'pan': { frames: 1, calls: 400, marks: 18000, filled: 3.9, read: .3, pictures: .2, measured: .5, layouts: 0 },
   'zoom': { frames: 1, calls: 340, marks: 15000, filled: 3.8, read: .8, pictures: .2, measured: .5, layouts: 0 },
-  'what moves over it': { frames: 1, calls: 20, marks: 300, filled: 1.2, read: 0, pictures: 0, measured: 0, layouts: 0 },
+  // (filled: the window cleared, as Metal needs, and the kept picture laid on it)
+  'what moves over it': { frames: 1, calls: 20, marks: 300, filled: 2.2, read: 0, pictures: 0, measured: 0, layouts: 0 },
   'zoom, all 20,000 in sight': { frames: 1, calls: 20, marks: 2300, filled: 2.2, read: .2, pictures: .2, measured: .5, layouts: 0 },
 };
 for (const [name, most] of Object.entries(BUDGET)) for (const [k, v] of Object.entries(most))
