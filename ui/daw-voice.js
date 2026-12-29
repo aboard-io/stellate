@@ -28,7 +28,7 @@ const items = (g, t, el) => {
     '-', !rack && !own.length && { label: msg('dev-save-preset') + '…', go: () => g.ask(el, msg('voice-keep-it-as'), name.slice(0, 14), v => act('sound.keep', { value: v.slice(0, 14) })) },
     tr.mode !== 3 && { label: msg('voice-tuning') + '…', go: () => g.enter('room:tuning') }].filter(Boolean);
 };
-/** a track whose sound sings: its panel is ui/daw-sung.js, which loads when one is looked at */
+/** a track whose sound sings: its panel is ui/daw-singer.js, which loads when one is looked at */
 const singing = (t) => S().tracks[t]?.mode < 3 && A.W.sings(S().tracks[t]) && !window.S88Hosts?.at(S(), t);
 window.S88DawVoice = { ...window.S88DawVoice, items, singing };
 

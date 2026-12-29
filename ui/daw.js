@@ -423,7 +423,7 @@ function work(tab, box, only = '') {
   box.replaceChildren(body);
   if (tab === 'notes') N.notes(body);
   else {
-    const list = tab === 'sound' && window.S88DawVoice.singing(U.t) ? window.S88DawSung.panel(LENT, U.t) : withPlugs(({ sound, effects, mix, video: X.videoMods })[tab](), tab);
+    const list = tab === 'sound' && window.S88DawVoice.singing(U.t) ? window.S88DawSinger.panel(LENT, U.t) : withPlugs(({ sound, effects, mix, video: X.videoMods })[tab](), tab);
     if (tab === 'sound') list.push(...window.S88DawRecord.cards(LENT));
     D.lay(body, list.filter(q => !only || q.id === only), { wraps: tab === 'video' || body.clientHeight >= 480 });
   }
