@@ -1709,7 +1709,10 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
             if(k==tr.inserts.size()) break;
             const InsertSlot& own = tr.inserts[size_t(k)];
             // Bypassing the cabinet skips its acoustics, not its output strip.
-            if (loops && deckTrack < 0 && own.tabletop && own.tabletop->deck >= 0) deckTrack = t;
+            if (loops && deckTrack < 0 && own.tabletop && own.tabletop->deck >= 0) {
+                deckTrack = t;
+                multipleDecks = own.tabletop->multipleDecks;
+            }
             if (!routing.run(k)) continue;
             const bool passedBy = own.at->passedBy.load(std::memory_order_relaxed);
             struct Level { InsertPlace& of; bool on = false; ~Level() { if (!on) of.prog.store(-1, std::memory_order_relaxed); } } level { *own.at };
@@ -2011,14 +2014,20 @@ void Engine::mix(float* mainL, float* mainR, float* const* trackOuts, int n) {
         const Aim to = aim(pdc.trackFor[t], og, mainL, mainR);
         for (int k = 0; k < S.nBuses; ++k) if (!lets(trackThru[t], k + 1)) sends[k] = 0;
         const bool taped = S.table.set.on && S.table.from == t;
+        const bool resampled = rs.state == 2 && rs.track == t;
         auto* line = lossTap[t].get();
-        if (S.lossActive || taped || line) {
+        if (S.lossActive || taped || resampled || line) {
             if (!oL) oL = tap;
             if (!oR) oR = tap + maxBlock;
         }
         strips[t].process(L, R, level, pan, muted, sends, to.l, to.r, to.sl, to.sr, oL, oR, n, sr, tr.sendPre, color, true, lets(trackThru[t], og));
         if (loops) faders[t] = fader(level, pan, !muted && lets(trackThru[t], og));
         if (taped) { std::copy_n(oL, n, tableIn.data()); std::copy_n(oR, n, tableIn.data() + maxBlock); }
+        if (resampled) {
+            const int from = recStartAt >= 0 ? recStartAt : 0;
+            for (int i = from; i < n && rs.len < rs.cap; ++i) rs.buf[rs.len++] = (oL[i] + oR[i]) * 0.5f;
+            if (rs.len >= rs.cap) { rsLen = rs.len; rsTrack = rs.track; rs.state = 0; rsDone.store(true, std::memory_order_release); }
+        }
         const float *sendL = oL, *sendR = oR;
         // A latent output bus is still ahead of this strip. Delay only
         // the private send copy, never a stem or the recorded track.
@@ -2935,13 +2944,10 @@ void Engine::process(float* mainL, float* mainR, float* const* trackOuts, int n,
         tapeWrite.store(tapePos, std::memory_order_release);
         tapeLen.store(std::min(tape.size(), tapeLen.load(std::memory_order_relaxed) + size_t(n)), std::memory_order_release);
     }
-    if (rs.state == 2) {
+    if (rs.state == 2 && (recT < 0 || notesOnly || recT >= S.nTracks)) {
         const int from = recStartAt >= 0 ? recStartAt : 0;
         for (int i = from; i < n && rs.len < rs.cap; ++i) {
-            float x;
-            if (recT >= 0) { const float* L = &trackBuf[size_t(recT * 2 * maxBlock)]; x = L[i] + L[i + maxBlock]; }
-            else x = (mainL[i] + mainR[i]) * 0.5f;
-            rs.buf[rs.len++] = x;
+            rs.buf[rs.len++] = recT < 0 ? (mainL[i] + mainR[i]) * 0.5f : 0.f;
         }
         if (rs.len >= rs.cap) { rsLen = rs.len; rsTrack = rs.track; rs.state = 0; rsDone.store(true, std::memory_order_release); }
     }

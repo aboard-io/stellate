@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { db, rms, SR, start, table, T, peak, near } from './harness.mjs';
+import { db, rms, SR, start, table, T, peak, near, click } from './harness.mjs';
 
 // Detect attacks against the local ringing in short windows. A 10 dB
 // jump in 5 ms distinguishes a new attack from beating string modes.
@@ -24,6 +24,8 @@ test('a tennis ball rebounds at shorter intervals and comes to rest', async () =
   const drop = table([['out', 200]], [], { flings: [[1, 1, 0, 0, 100, 0, 0, 0]] });
   const e = await start(drop);
   const audio = e.render(5), hits = impacts(audio, .05);
+  near(db(rms(audio)), -50, 3.5, 'ball level');
+  assert(peak(audio) < .5 && click(audio) < 0.15, 'ball click');
   const fall = Math.sqrt(2 * (100 - 3.3) / 981);
   // The last few bounces merge into the ringing. Count the resolved
   // attacks through at least the first six flights (> 180 ms apart).
@@ -90,6 +92,7 @@ test('two broken grands settle and their wires fade without another landing', as
   const tail = e.render(4 + lead);
   assert.equal(torn(), after);
   assert.deepEqual(impacts(tail, lead), []);
+  assert(click(tail) < 0.15, 'tail click');
   const levels = Array.from({ length: 4 }, (_, i) => db(rms(tail, lead * SR + i * SR, lead * SR + (i + 1) * SR)));
   assert(levels[0] > -60 && levels.at(-1) > -78 && levels[0] - levels.at(-1) > 6, 'decay ' + levels);
   for (let i = 1; i < levels.length; ++i)

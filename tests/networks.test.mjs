@@ -488,6 +488,7 @@ for (const [failure, track] of /** @type {const} */ ([
     return new Promise(()=>{});
   }, {S88L10n:require('../ui/lib/l10n/index.js'), S88Host:{say:(/** @type {string} */ s)=>messages.push(s)}},
   (/** @type {()=>void} */ fn, /** @type {number} */ ms)=>setTimeout(()=>{
+    assert.ok(ms >= 500, 'card wait too short: ' + ms);
     // Advance the audio clock by the actual budget assigned to this
     // download. Spending the whole two seconds would lose the VOX card.
     w.turn(Math.ceil(ms * 48 / 128));
@@ -500,8 +501,9 @@ for (const [failure, track] of /** @type {const} */ ([
   await Promise.all([hit,play,settled]);
   for (const m of w.said) if (m.type==='cardStatus') page.cardStatus(m);
   assert.equal(messages.length,1);
-  assert.ok(messages[0]?.includes(file));
-  assert.match(messages[0],failure==='404'?/404/:failure==='offline'?/offline/:/timed out/i);
+  const label = file === voice ? 'VOX ML' : file === morph ? 'Neural 9 Morph' : 'Baritone';
+  assert.ok(messages[0]?.includes(label), messages[0]);
+  assert.match(messages[0],failure==='404'?/not found/i:failure==='offline'?/offline/i:/timed out/i);
   // A late success for the retired request cannot start a second voice.
   w.tell({type:'pieces',list:[[id,Uint8Array.from(readFileSync(join(ui,file))).buffer]]});
   for (let i=0;i<90;++i) {
