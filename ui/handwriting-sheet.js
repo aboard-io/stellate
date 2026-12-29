@@ -441,6 +441,29 @@ function mount(el, host) {
     }
     return list;
   }
+  /** A phone, and a long song, show one button for the sections, one for the patterns and one for the rest.
+   * Each opens the same choices as a menu. @param {HTMLElement[]} all */
+  function folded(all) {
+    const narrow = (el.clientWidth || root.innerWidth) < 700;
+    const of = name => all.filter(q => q.dataset?.k?.startsWith(name));
+    const fold = (key,list,name) => {
+      if (list.length < 2) return list;
+      const now = list.find(q => q.ariaPressed === 'true');
+      return [button(key,[h('span',null,now?.textContent || name),P.icon('down',12)],e => P.menu(e.currentTarget,
+        list.map(q => ({ label:q.textContent, check:true, on:q === now, go:() => q.click() })),
+        { label:name }),{ title:name, 'aria-label':now ? name + ', ' + now.textContent : name, 'aria-haspopup':'menu' })];
+    };
+    const sections = of('sec-'), patterns = of('pat-');
+    if (!narrow && sections.length < 10 && patterns.length < 10) return all;
+    const rest = all.filter(q => q.dataset?.k && q.dataset.k !== 'instrument' && !sections.includes(q) && !patterns.includes(q));
+    const more = button('loop-more',P.icon('more',18),e => P.menu(e.currentTarget,rest.map(q => {
+      const toggle = q.ariaPressed != null;
+      return { label:q.textContent, ...(toggle ? { check:true, on:q.ariaPressed === 'true' } : {}),
+        go:() => q.click() };
+    }),{ label:msg('sheet-loop-more') }),{ title:msg('sheet-loop-more'), 'aria-haspopup':'menu' });
+    return [...of('instrument'),...fold('sections',sections,msg('sheet-loop-sections')),
+      ...fold('patterns',patterns,msg('sheet-loop-patterns')),more];
+  }
   function layLoops() {
     const s = M.song, spans = sectionSpans(s), cur = activeSection(s), t = T(), tr = s.tracks[t];
     const items = [];
@@ -489,7 +512,7 @@ function mount(el, host) {
         if (sp && C.when('cell.copyNotes', { k: sp.k, t })) { C.exec('cell.copyNotes', { k: sp.k, t, open:false }); changed(); }
       }),
     );
-    loopsBar.replaceChildren(...items,...links(s,cur));
+    loopsBar.replaceChildren(...folded([...items,...links(s,cur)]));
   }
 
   // ---------------------------------------------------------------- tools & contextual action strips
@@ -861,6 +884,7 @@ function mount(el, host) {
     const rulerMid = MAP + (stickyOn && Sticky ? RULER_H / 2 : (top - MAP) * .28);
     // named section dividers and headers across the whole song timeline
     let sb = 0;
+    const named = new Set();
     for (const [kSec, sec] of (s.sections || []).entries()) {
       const len = (sec.bars || 1) * (sec.repeat || 1);
       const px0 = X(sb * 16), px1 = X((sb + len) * 16);
@@ -870,6 +894,7 @@ function mount(el, host) {
         if (sb > 0 && px0 >= left - 2) { g.fillStyle = tone(.48); g.fillRect(Math.round(px0), MAP, 1, top - MAP); }
         const lx = Math.max(left + 4, px0 + 5);
         if (px1 - lx > 24) {
+          named.add(sb);
           g.save();
           g.font = '700 11px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
           g.fillStyle = tone(.92);
@@ -881,7 +906,7 @@ function mount(el, host) {
     }
     const wide = 16 * view.px, skip = wide > 26 ? 1 : wide > 13 ? 2 : wide > 6 ? 4 : wide > 3 ? 8 : 16;
     for (let b = Math.max(0, Math.floor(view.x / 16)); b * 16 < Math.min(long(), view.x + across()); b++) {
-      if (b % skip || X(b * 16) < left - 4) continue;
+      if (b % skip || named.has(b) || X(b * 16) < left - 4) continue; // a name takes the number's place
       g.fillStyle = tone(.66); g.font = '500 12px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif'; g.fillText(String(b + 1), X(b * 16) + 5, rulerMid);
     }
 
@@ -2448,7 +2473,7 @@ function mount(el, host) {
       keepIn();
       if (A.chalk.go) delete A.chalk.go;
     }
-    layChalks();
+    layLoops(); layChalks();
     draw();
   });
   observer.observe(sheet);

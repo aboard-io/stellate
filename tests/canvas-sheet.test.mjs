@@ -376,6 +376,7 @@ test('Canvas assigns an unused loop, changes the instrument and jumps to the exa
   while(M.song.tracks.length>2)await C.exec('track.remove',{t:M.song.tracks.length-1},{confirmed:true});
   A.selectTrack(1);run('pattern.new',{});
   let bar=2,entered,card;
+  globalThis.innerWidth=1440;
   window.S88HandSheet.mount(el,{selectedTrack:()=>1,viewBar:()=>bar,setViewBar:v=>bar=v,
     enter:q=>entered=q,openCard:(...args)=>card=args});
   await new Promise(resolve=>setImmediate(resolve));resize();
@@ -385,6 +386,10 @@ test('Canvas assigns an unused loop, changes the instrument and jumps to the exa
   assert.equal(bar,8);
   assert.equal(byKey('sec-1')['aria-pressed'],'true');
   assert.equal(byKey('sec-0')['aria-pressed'],'false');
+  globalThis.innerWidth=390;resize();
+  assert.ok(byKey('loop-more'),'a phone folds the row instead of scrolling it');
+  assert.ok(!byKey('sec-0'));
+  globalThis.innerWidth=1440;resize();
   const b=byKey('instrument'), before=M.song.tracks[1].patch;
   b.onclick({currentTarget:b});
   menu[1].find(x=>x.label===A.chalk.name('flute')).go();

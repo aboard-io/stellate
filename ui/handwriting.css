@@ -187,15 +187,18 @@ body.room-inside .hw { height: 100% }
 .hs-slice-acts .pl-seg { background: rgba(30,16,6,.4); box-shadow: none }
 .hs-slice-acts .pl-seg button { color: #fbf0dd; min-height: var(--tap); padding: 0 9px }
 .hs-slice-acts .pl-seg button[aria-pressed=true] { background: #f5e9d2; color: #2c1a0b }
-.hs-loops { display: flex; align-items: center; gap: 4px; padding: 4px 8px; overflow-x: auto; scrollbar-width: none; background: rgba(24,14,6,.32); border-bottom: 1px solid rgba(255,244,220,.08) }
-.hs-loops::-webkit-scrollbar { display: none }
+.hs-loops { display: flex; align-items: center; gap: 4px; padding: 4px 8px; flex-wrap: wrap; background: rgba(24,14,6,.32); border-bottom: 1px solid rgba(255,244,220,.08) }
 .hs-loops .pl-b { --tap: 44px; flex: 0 0 auto; min-height: var(--tap); min-width: var(--tap); padding: 0 10px !important; font: 600 12px/1 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; color: #f5e9d2; background: rgba(255,244,220,.1); border-radius: 5px; white-space: nowrap }
-.hs-loops .pl-b[aria-pressed=true] { background: #f5e9d2; color: #2c1a0b }
+.hs .hs-loops .pl-b:is([aria-pressed=true], [aria-expanded=true], :hover) { background: #f5e9d2; color: #2c1a0b }
 .hs-loops .hs-loop-sep { width: 1px; height: 22px; background: rgba(255,244,220,.18); flex: 0 0 auto; margin: 0 2px }
 .hs[data-paper="1"] .hs-loops { background: rgba(58,52,84,.08); border-bottom-color: rgba(58,52,84,.12) }
 .hs[data-paper="1"] .hs-loops .pl-b { color: #2c2640; background: rgba(58,52,84,.1) }
 .hs[data-paper="1"] .hs-loops .pl-b[aria-pressed=true] { background: #2c2640; color: #faf6eb }
-@media (max-width: 700px) { .hs-loops .pl-b { min-height: 44px; min-width: 44px } }
+@media (max-width: 700px) {
+  .hs-loops { flex-wrap: nowrap }
+  .hs-loops .pl-b { min-height: 44px; min-width: 44px; flex: 0 1 auto; overflow: hidden }
+  .hs-loops [data-k=loop-more] { margin-inline-start: auto; flex: none }
+}
 
 /* Piece of Paper tactile overlay floating directly on the Canvas */
 .hs-paper-wrap {
