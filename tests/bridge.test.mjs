@@ -23,7 +23,7 @@ const engineCall = (cmd, args) => { const a = str(cmd), b = str(JSON.stringify(a
 engineCall('setSong', [readFileSync(ui('songs/river.json'), 'utf8')]);
 const statusFns = new Set();
 const pump = blocks => { for (let k = 0; k < blocks; ++k) m._s88_process(128); const j = m.UTF8ToString(m._s88_status(1)); for (const fn of statusFns) fn(j); };
-const fakeFetch = async f => { const b = read(f); if (!b) throw new Error('no ' + f); return { ok: true, text: async () => b.toString('utf8'), json: async () => JSON.parse(b.toString('utf8')), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }; };
+const fakeFetch = async f => new Response(readFileSync(ui(f)));
 const window = {
   S88Web: {
     call: async (cmd, ...args) => (cmd === 'settings' ? Object.assign(engineCall(cmd, args), { plugin: false, wrapper: 'Web' }) : engineCall(cmd, args)),

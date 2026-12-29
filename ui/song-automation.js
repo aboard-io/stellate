@@ -178,7 +178,7 @@ const FINE = 64;
  *  of it what the engine has, where a studio is its several tracks, so that a lane on the studio's fader goes to theirs.
  *  { id, at: its place as the page knows it, lo, hi, add, pts: [bar, height, curve, ...], to: [{ p: path, m: values from lo to hi }] }
  *  @param {any} song @param {((s: any) => any) | null} [expand] @returns {any[]} */
-function forEngine(song, expand = null, plan = root.S88Automation.stickyPlan?.(song)) {
+function forEngine(song, expand = null, plan = root.S88?.stickyPlan?.(song)) {
   const out = /** @type {any[]} */ ([]);
   for (const l of plan?.lanes || song?.automation || []) {
     if (!on(l) || ofPage(l)) continue;

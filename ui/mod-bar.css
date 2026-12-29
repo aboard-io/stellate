@@ -31,7 +31,9 @@
   .dkof:has(> .dkclip) + .mvbar .mvchip:not(.one) { display: none }
   .dkof:has(> .dkclip) + .mvbar .mvchip.one { display: flex }
 }
-@container dock (max-width: 810px) { .dockhead .mvchip.more span:last-child { display: none } .dockhead .mvchip.lfo { gap: 3px } .mvchip.lfo svg { width: 27px } }
+/* (what makes the panel large and what shuts it are never pushed off the end) */
+@container dock (max-width: 1120px) { .dockhead .mvchip.more span:last-child { display: none } }
+@container dock (max-width: 810px) { .dockhead .mvchip.lfo { gap: 3px } .mvchip.lfo svg { width: 27px } }
 @media (max-width: 820px), (max-height: 559px) {
   .dockhead > .dktabs { flex: 1 1 0 }
   .dockhead > .mvbar { margin: 0 3px; gap: 0 }

@@ -568,7 +568,7 @@ bool Engine::renderSingers(int t, bool men, int i0, int i1) {
     m.effort = (o->effort - 50) / 10;
     m.air = o->singRing / 100;
     m.lead = double(o->cons) / 50;
-    m.bend = float(rt.bend) + (v && v->layer < 0 && !v->says && v->byHer && v->x.mode != VoiceExpr::NONE ? v->x.now[XD_BEND] : 0.f) + o->singCoarse + o->singFine / 100;
+    m.bend = float(rt.bend) + (v && v->on && v->held && v->layer < 0 && !v->says && v->byHer && v->x.mode != VoiceExpr::NONE ? v->x.now[XD_BEND] : 0.f) + o->singCoarse + o->singFine / 100;
     m.vibrato = { o->vibRate, P.speech.vib / 2, o->vibDelay / 1000 }; // (100: half a semitone either way)
     m.style = o->phraseAs;
     const bool his = card->who == singer::MAN, group = o->choir > 1;

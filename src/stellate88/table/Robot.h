@@ -43,11 +43,11 @@ class Robot : public Thing {
         int slot=-1, lost=0, swept=0;
         int8_t brush=-1, side=0;
         uint32_t serial=0, wearing=0;
-        float feet[3] {}, breath=0, lean=0, gaze=0, dry=0, sweep=0;
+        float feet[3] {}, dry=0, sweep=0;
         float marks[MOST_THROWN] {};
         bool running=false, near=false;
         Keybed keys, follow;
-        float stretch=0, shift=0, twist=0, glance=0, look=0, energy=0, turning=0, nod=0;
+        float stretch=0, shift=0, twist=0;
         uint16_t learned[8] {};
         unsigned practice=0, stroke=0;
         int slip=0;
@@ -333,36 +333,6 @@ class Robot : public Thing {
             left.slide=midpoint-6.5f; right.slide=midpoint+6.5f;
             if (left.speed>right.speed) left.speed=right.speed=.5f*(left.speed+right.speed);
         }
-    }
-    void glance(World& w,float pos,float pace) {
-        // Look into the next phrase.
-        b.glance-=w.dt;
-        if (b.glance<=0) {
-            b.glance=std::max(1.f,8/pace);
-            float place=0,weight=0,dynamics=0;
-            // A block can straddle the opening chord by a few samples.
-            const float start=std::round(pos*100)*.01f;
-            for (int i=first(start);i<score.count && score.notes[i].at<start+8;++i) {
-                const auto& n=score.notes[i];
-                if (n.finger<0) continue;
-                const float amount=1+std::fabs(n.centre)*.25f;
-                place+=amount*n.centre; weight+=amount;
-                dynamics+=amount*float(n.velocity);
-            }
-            // Incline toward the phrase, without nodding on every attack.
-            b.energy=weight != 0 ? unit(dynamics/(127*weight)) : 0;
-            b.look=weight != 0 ? std::clamp(-place/(92*weight),-.30f,.30f) : 0;
-        }
-        // The two speed limits together keep the crown below .25 rad/s.
-        const float rate=std::clamp((b.look-b.gaze)*1.2f,-.26f,.26f);
-        b.turning+=(rate-b.turning)*w.dt*5;
-        b.gaze+=b.turning*w.dt;
-        const float bar=s88m::sin(.39269908f*float(std::fmod(w.pos16,16.)));
-        const float nod=std::clamp((b.energy*.54f-b.lean)*1.5f,-.45f,.45f);
-        b.nod+=(nod-b.nod)*w.dt*6;
-        b.lean+=b.nod*w.dt;
-        b.breath+=((.46f+.42f*bar)*b.energy-b.breath)*w.dt*2;
-        World::settle(b.lean); World::settle(b.breath);
     }
     // Each resting brick has its own place in Put::rests. A new landing
     // invalidates the old pass. The forearm must reach it before the sweep.
@@ -738,7 +708,6 @@ public:
             for (auto& a:b.arm) { a.aim=a.x; a.v=0; }
             for (auto& pedal:b.feet) pedal=0;
             b.brush=-1;
-            b.glance=b.energy=0;
             b.beat=~0u; b.windup=b.late=b.recover=b.ready=0; b.pull=b.bench;
             score.count=0; planned=-1;
         }
@@ -775,7 +744,6 @@ public:
                 a.x=std::clamp(a.aim+dial(w,note.finger<5?D::LEFT:D::RIGHT),-60.f,60.f);
             }
         }
-        glance(w,pos,pace);
         shiftWeight(w,pace);
         b.travel=0;
         for (auto& a:b.arm) a.load=0;
@@ -827,8 +795,8 @@ public:
         if (w.into+n==STEP) { World::settle(rub); rail.settle(); wood.settle(); }
     }
     int tell(float* t) const override {
-        t[0]=b.arm[0].x; t[1]=b.arm[1].x; t[2]=b.lean; t[3]=b.breath; t[4]=b.gaze;
-        t[5]=b.turning; t[6]=float(b.lost); t[7]=b.arm[0].lift; t[8]=b.arm[1].lift;
+        t[0]=b.arm[0].x; t[1]=b.arm[1].x; t[2]=t[3]=t[4]=t[5]=0; // no head, no chest
+        t[6]=float(b.lost); t[7]=b.arm[0].lift; t[8]=b.arm[1].lift;
         t[9]=b.across; t[10]=b.depth; t[11]=float(b.slot);
         return 12;
     }

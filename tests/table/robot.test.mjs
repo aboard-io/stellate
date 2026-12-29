@@ -303,10 +303,9 @@ test('picking and drawing follow a swept brick to the floor',async()=>{
   assert.equal(height(.25),z);
 });
 
-test('the hands and head follow the same phrase through a ball and a brick',async()=>{
+test('the hands follow the same phrase through a ball and a brick',async()=>{
   const score={notes:[[0,48,6],[0,72,4],[5,74,3],[8,60,3],[11,67,5]]};
   const plain=await start(bench(),score), played=await start(bench(),score);
-  let last;
   for(let i=0;i<500;i++) {
     if(i===25 || i===225)
       assert(played.call('tabletopThrow',0,0,i===25?1:0,[0,25,175],[0,0,-420]));
@@ -315,8 +314,6 @@ test('the hands and head follow the same phrase through a ball and a brick',asyn
     assert.deepEqual(a.t.slice(0,9),b.t.slice(0,9));
     assert.deepEqual(a.fingers,b.fingers);
     assert.deepEqual(a.m.slice(177),b.m.slice(177));
-    if(i) assert(Math.hypot(.78*(a.t[4]-last[4]),.26*(a.t[2]-last[2]))<=.25*.004);
-    last=a.t;
   }
 });
 

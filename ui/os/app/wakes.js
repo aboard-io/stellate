@@ -5,11 +5,18 @@
 'use strict';
 const M = /** @type {any} */ (window.S88), A = /** @type {any} */ (window.S88App), Doc = window.S88Doc, Host = window.S88Host;
 // The Canvas is not needed to hear the notes kept on a track (os/app/sticky.js).
-window.S88Automation.stickyPlan = (/** @type {Song} */ s) => s?.tracks?.some(tr => tr?.stickies?.length) ? A.sticky.plan(s) : null;
+M.stickyPlan = (/** @type {Song} */ s) => s?.tracks?.some(tr => tr?.stickies?.length) ? A.sticky.plan(s) : null;
 Doc.rules.push((was, s) => {
-  if (was?.automation === s.automation) return null;
-  const plan = window.S88Automation.stickyPlan(s);
-  return plan && A.sticky.full(plan) ? { no: /** @type {any} */ (window).S88L10n.t('sticky-full') } : null;
+  if (['automation', 'tracks', 'limits', 'mix', 'buses'].every(k => was?.[k] === s[k])) return null;
+  const plan = M.stickyPlan(s);
+  if (!plan) return null;
+  const msg = /** @type {any} */ (window).S88L10n.t;
+  if (A.sticky.full(plan, s)) return { no: msg('sticky-full') };
+  const off = plan.places.size && M.dspLoad({ ...s, tracks: plan.tracks }).bypassed;
+  if (!off) return null;
+  const old = was && M.stickyPlan(was);
+  if (!old || off > M.dspLoad({ ...was, tracks: old.tracks }).bypassed) return { no: msg('sticky-budget') };
+  return null;
 });
 // ---- the tape table (os/app/tape-table.js): nothing on it stands in anything else, and a take kept is in the song
 Doc.onRefused = (/** @type {string} */ why) => Host.say(why);

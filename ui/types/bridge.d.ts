@@ -82,6 +82,7 @@ interface EngineFiles {
 }
 
 interface S88Model {
+  /** the plan of the sticky notes on the tracks (ui/os/app/wakes.js) */ stickyPlan?(song: any): any;
   // set by bridge.js: the engine behind the model, inside the plugin (JUCE) or in a browser (web-backend.js)
   plugin: boolean;
   backend: 'juce' | 'web';
@@ -227,7 +228,7 @@ interface S88Model {
   sampleRate(): number; stepSamples(): number;
   play(): Promise<any>; stop(): Promise<any>;
   noteOn(t: number, note: number, vel?: number): Promise<any>; noteOff(t: number, note: number): Promise<any>;
-  pitchBend(t: number, semis?: number): Promise<any>;
+  pitchBend(t: number, semis?: number, note?: number): Promise<any>;
   liveNoteOn(t: number, note: number, vel?: number): Promise<any>; liveNoteOff(t: number, note: number): Promise<any>;
   keyIn(t: number, key: number, vel?: number, captured?: boolean): Promise<any>;
   allOff(): Promise<any>; allOffSoft(): Promise<any>;

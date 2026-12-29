@@ -1,6 +1,5 @@
-// S88App.audition: what a room tries on a pattern before it is kept, for
-// Handwriting, Stoats and the unruly sequencers. There is one place to try something, so two
-// rooms can never both hold it. ui/bridge.js asks here what to play.
+// S88App.audition: what a room tries on a pattern before it is kept. There is one place to try
+// something, so two rooms never both hold it. ui/bridge.js asks here what to play.
 (function () {
 'use strict';
 const { S88: M, S88App: A } = window;
@@ -14,14 +13,14 @@ const scaleOf = (song,tr) =>
 function grid(song,div) {
   const { num = 4,den = 4 } = song.meter || {};
   const beat = 16/(den || 4)/(M._internal.DIV_STEPS[div] || 1);
-  // On a coarse grid a bar can end between steps. Wait for a whole step.
+  // (on a coarse grid a bar can end between steps)
   let span = beat*(num || 4);
   while (!Number.isInteger(span)) span *= 2;
   return { beat,span };
 }
 
 // ------------------------------------------------------- heard, not written
-// Only the open room can audition. An edit or Undo replaces the source
+// Only the open room can. An edit or Undo replaces the source
 // object and retires it, even if the new pattern has the same name.
 let preview;
 function tuning(song,t) {
@@ -36,6 +35,7 @@ const recording = () => M.transport?.rec || M.rec || M.audioRec?.state || M.audi
 /** Hear play(song) in place of the song. With nothing to try, OWNER lets go
  * of its own audition and leaves another room's alone. */
 function hold(owner, tried) {
+  if (tried && !preview && recording()) return;
   if (tried && (!tried.pat || M.song.tracks[tried.t]?.patterns[tried.p] !== tried.pat))
     tried = null;
   if (!tried && preview?.owner !== owner) return;
@@ -76,5 +76,9 @@ for (const event of ['pagehide','error','unhandledrejection'])
   window.addEventListener?.(event,abandon);
 
 A.audition = { nearest,scaleOf,grid,hold,
+  exportSong() {
+    const own = window.S88Doc.own();
+    return preview?.owner === 'chalk' ? (preview.exportSong || preview.play)(own) : own;
+  },
   holds: owner => preview?.owner === owner };
 })();

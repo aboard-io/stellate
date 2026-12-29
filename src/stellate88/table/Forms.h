@@ -488,7 +488,7 @@ inline const Solid lens_parts[] = {
 };
 inline const Of machine_of[] = { Of::BEECH, Of::BEECH };
 inline const Solid machine_parts[] = {
-    { Solid::BOX, 0.f, 0.f, 0.f, 66.f, 52.f, 155.f },
+    { Solid::BOX, 0.f, 1.4f, 0.f, 66.f, 55.f, 155.f },
 };
 inline const Of mainspring_of[] = { Of::BRASS, Of::BRASS };
 inline const Solid mainspring_parts[] = {
@@ -792,10 +792,10 @@ inline const Solid rack_parts[] = {
 };
 inline const Of robot_of[] = { Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH, Of::BEECH };
 inline const Solid robot_parts[] = {
-    { Solid::BOX, 0.f, 0.f, 0.f, 35.f, 58.f, 48.f },
-    { Solid::BOX, 0.f, 0.f, 48.f, 23.f, 30.f, 58.f },
-    { Solid::BOX, 3.f, 0.f, 100.f, 14.f, 104.f, 10.f },
-    { Solid::BOX, 6.f, 0.f, 110.f, 22.f, 19.f, 28.f },
+    { Solid::BOX, 0.f, 0.f, 0.f, 37.f, 60.f, 50.f },
+    { Solid::BOX, -7.f, -24.f, 50.f, 9.f, 9.f, 52.f },
+    { Solid::BOX, -7.f, 24.f, 50.f, 9.f, 9.f, 52.f },
+    { Solid::BOX, 0.f, 0.f, 100.f, 13.f, 104.f, 10.f },
     { Solid::BOX, 23.f, -20.f, 74.f, 30.f, 19.f, 24.f },
     { Solid::BOX, 23.f, 20.f, 74.f, 30.f, 19.f, 24.f },
 };
@@ -1992,11 +1992,11 @@ namespace lens {
 namespace machine {
     enum { FOOTING, WRECK0 };
     inline const Part footing[] = {
-        { { Solid::BOX, 0.f, 0.f, 0.f, 66.f, 52.f, 51.666666666666664f }, Of::BEECH },
+        { { Solid::BOX, 0.f, 1.4f, 0.f, 66.f, 55.f, 51.666666666666664f }, Of::BEECH },
     };
     inline const Part wreck0[] = {
-        { { Solid::BOX, 0.f, 0.f, 51.666666666666664f, 66.f, 52.f, 51.666666666666664f }, Of::BEECH },
-        { { Solid::BOX, 0.f, 0.f, 103.33333333333333f, 66.f, 52.f, 51.666666666666664f }, Of::BEECH },
+        { { Solid::BOX, 0.f, 1.4f, 51.666666666666664f, 66.f, 55.f, 51.666666666666664f }, Of::BEECH },
+        { { Solid::BOX, 0.f, 1.4f, 103.33333333333333f, 66.f, 55.f, 51.666666666666664f }, Of::BEECH },
     };
     inline const Form LIST[] = {
         { "footing", footing, 1 },
@@ -2635,9 +2635,9 @@ namespace robot {
     inline const Part wreck0[] = {
         { { Solid::BOX, 23.f, -20.f, 74.f, 30.f, 19.f, 24.f }, Of::BEECH },
         { { Solid::BOX, 23.f, 20.f, 74.f, 30.f, 19.f, 24.f }, Of::BEECH },
-        { { Solid::BOX, 0.f, 0.f, 48.f, 23.f, 30.f, 58.f }, Of::BEECH },
-        { { Solid::BOX, 3.f, 0.f, 100.f, 14.f, 104.f, 10.f }, Of::BEECH },
-        { { Solid::BOX, 6.f, 0.f, 110.f, 22.f, 19.f, 28.f }, Of::BEECH },
+        { { Solid::BOX, -7.f, -24.f, 50.f, 9.f, 9.f, 52.f }, Of::BEECH },
+        { { Solid::BOX, -7.f, 24.f, 50.f, 9.f, 9.f, 52.f }, Of::BEECH },
+        { { Solid::BOX, 0.f, 0.f, 100.f, 13.f, 104.f, 10.f }, Of::BEECH },
     };
     inline const Form LIST[] = {
         { "wreck0", wreck0, 5, 0, nullptr, 0, 0x3eull, false },

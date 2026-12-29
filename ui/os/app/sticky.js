@@ -48,7 +48,7 @@ function outside(lane, from, to) {
 
 function overlay(lane, base, spans) {
   const { lo, hi } = lane.target, scale = hi - lo, norm = x => (x - lo) / scale;
-  const offset = lane.mode === 'offset', home = norm(base);
+  const home = norm(base);
   const at = bar => Auto.place(lane, bar, home) ?? home;
   const points = [];
   let last = 0;
@@ -57,7 +57,7 @@ function overlay(lane, base, spans) {
     points.push(...outside(lane, last, a));
     // Return a little inside the edges so the mixer's block glide ends within the paper.
     const fade = Math.min(.05, (b - a) / 6);
-    const put = (bar, val) => points.push({ bar, val: offset ? .5 + val - home : val });
+    const put = (bar, val) => points.push({ bar, val });
     put(a, at(a));
     const ys = gate ? [1, 1] : picture(n);
     ys.forEach((v, i) => {
@@ -77,30 +77,58 @@ function overlay(lane, base, spans) {
   return points.concat(outside(lane, last, Infinity));
 }
 
+// In the playback copy use absolute knob values over its full travel.
+// Translate the dry line too, including where an offset hits a stop.
+function absolute(old, range, base, lo, hi) {
+  const norm = x => (x - lo) / (hi - lo);
+  if (!range) return [{ bar: 0, val: norm(base) }];
+  const span = range.hi - range.lo;
+  if (!span) return [{ bar: 0, val: norm(range.lo) }];
+  const shift = old.mode === 'offset' ? (base - range.lo) / span - .5 : 0;
+  const value = v => norm(range.lo + Math.max(0, Math.min(1, v + shift)) * span);
+  const out = [];
+  old.points.forEach((a, i) => {
+    const b = old.points[i + 1];
+    out.push({ ...a, val: value(a.val) });
+    if (!shift || !b || a.curve === 'step') return;
+    const x = a.val + shift, y = b.val + shift;
+    if (Math.min(x,y) >= 0 && Math.max(x,y) <= 1) return;
+    if (Math.max(x,y) <= 0 || Math.min(x,y) >= 1) return;
+    if (!a.curve || a.curve === 'linear') {
+      const stop = Math.min(x,y) < 0 ? 0 : 1;
+      out.push({ bar: a.bar + (b.bar - a.bar) * (stop - x) / (y - x), val: value(stop - shift) });
+    } else {
+      out.at(-1).curve = 'linear';
+      for (let j = 1; j < 128; j++) {
+        const bar = a.bar + (b.bar - a.bar) * j / 128;
+        out.push({ bar, val: value(Auto.eval(old, bar)) });
+      }
+    }
+  });
+  return out;
+}
+
 function plan(s) {
-  const lanes = [...(s.automation || [])], places = new Map();
+  const lanes = [...(s.automation || [])], places = new Map(), bars = window.S88Edits.songBars(s);
   const tracks = s.tracks.map((tr, t) => {
     if (!tr.stickies?.length) return tr;
+    const { stickies, ...played } = tr;
+    if (tr.freeze || tr.host || tr.mode === 4 || window.S88Edits.playsInto(s, t) >= 0) return played;
     const inserts = A.inserts(tr).slice(), groups = new Map();
     for (const n of [...tr.stickies].sort((a, b) => a.bar - b.bar)) {
       const r = recipes.get(n.id);
-      if (!r || !n.amount || (r.pitched && tr.mode === 3)) continue;
+      if (n.bar >= bars || !r || !n.amount || (r.pitched && tr.mode === 3)) continue;
       if (!groups.has(r.dst)) groups.set(r.dst, []);
-      groups.get(r.dst).push({ n, r });
+      groups.get(r.dst).push({ n: end(n) > bars ? { ...n, beats: (bars - n.bar) * 4 } : n, r });
     }
     for (const [param, spans] of groups) {
       const r = spans[0].r;
       const add = (path, base, lo, hi, gate = false) => {
         const i = r.lab ? -1 : lanes.findIndex(l => Auto.on(l) && !l.target.module && (l.target.pad ?? -1) < 0 && (l.target.track ?? 0) === t && l.target.param === param);
         const old = lanes[i], range = old && Auto.goes(s, old);
-        const target = { track: t, param, ...old?.target, lo: range?.lo ?? lo, hi: range?.hi ?? hi };
-        const lane = { id: 'sticky.' + t + '.' + param + (gate ? '.mix' : ''), on: 1, ...old, target };
-        // A lane pinned to a single value becomes a flat line in the knob's range.
-        let source = old?.points || [{ bar: 0, val: (base - lo) / (hi - lo) }];
-        if (target.lo === target.hi) {
-          source = [{ bar: 0, val: (target.lo - lo) / (hi - lo) }];
-          Object.assign(target, { lo, hi }); lane.mode = 'override';
-        }
+        const target = { track: t, param, ...old?.target, lo, hi };
+        const lane = { id: 'sticky.' + t + '.' + param + (gate ? '.mix' : ''), on: 1, ...old, mode: 'override', target };
+        const source = absolute(old, range, base, lo, hi);
         lane.points = overlay({ ...lane, points: source }, base, gate ? spans.map(q => ({ ...q, gate })) : spans);
         if (i < 0) lanes.push(lane); else lanes[i] = lane;
         if (r.lab) places.set(lane, { path: ['tracks', t, 'inserts', inserts.length - 1, ...path], lo, hi });
@@ -116,7 +144,6 @@ function plan(s) {
         add(def.at, O.get(tr, def.at) ?? def.def, def.min, def.max);
       }
     }
-    const { stickies, ...played } = tr;
     return { ...played, inserts };
   });
   return { tracks, lanes, places };
@@ -124,7 +151,12 @@ function plan(s) {
 
 // The engine reads at most 64 lines of 4096 points each. Check hand edits too:
 // adding a lane later must never silently push a note out of the playback copy.
-const full = p => p.lanes.length > 64 || p.lanes.some(l => l.points?.length > 4096);
+function full(p, song) {
+  if (p.lanes.length <= 64 && !p.lanes.some(l => l.points?.length > 4096)) return false;
+  // Disabled, host and tempo lines don't occupy engine slots.
+  const rows = Auto.forEngine(song, null, p);
+  return rows.length > 64 || rows.some(row => row.pts.length > 4096 * 3);
+}
 const list = (c, a) => c.s.tracks[a.t ?? c.t]?.stickies || [];
 function edit(c, a, action) {
   const t = a.t ?? c.t, s = c.s, tr = s.tracks[t], notes = list(c, a).slice();
@@ -145,7 +177,7 @@ function edit(c, a, action) {
   if (notes.some((q, j) => j !== i && recipes.get(q.id)?.dst === r.dst && q.bar < end(n) && n.bar < end(q))) return { why: msg('sticky-overlap') };
   notes[i] = n;
   const next = O.applyAll(s, ops()), p = plan(next);
-  if (notes.length > 256 || full(p)) return { why: msg('sticky-full') };
+  if (notes.length > 256 || full(p, next)) return { why: msg('sticky-full') };
   if (r.lab && M.dspLoad({ ...s, tracks: p.tracks }).bypassed) return { why: msg('sticky-budget') };
   return { ops: ops() };
 }
