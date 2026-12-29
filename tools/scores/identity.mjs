@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { COMPOSER_TABLE, GENERIC_WORK_TITLES } from './clean-rules.mjs';
 import { ftsFold } from './text.mjs';
 import { coreWorkTitle, numberPieces, romanToInt } from './works.mjs';
+import { keepSolid } from './solid.mjs';
 import { matches, fingerprint, alignment } from './fingerprint.mjs';
 
 const known = new Set(COMPOSER_TABLE.map(([name]) => name));
@@ -106,9 +107,14 @@ function fallbackTitle({r}) {
   return [r.instruments || 'Score', r.bars + ' bars', r.id.slice(-6)].join(' · ');
 }
 
-export function assignWorks(items, db, classify) {
+export function assignWorks(items, db, classify, every = false) {
   authorities(items);
   numberPieces(items);
+  if (!every) {
+    for (const it of items) classify(it);
+    const { before, after } = keepSolid(items);
+    console.log(`Solid: ${after} of ${before}`);
+  }
   reconcile(items, db);
   for (const it of items) {
     classify(it);

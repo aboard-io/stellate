@@ -142,12 +142,12 @@ test('cleanDatabase: composers, non-composers, nothing titles, scraps, works, sh
   db.close();
 
   const beforeSha = splChecksum(rawDb);
-  cleanDatabase(rawDb, cleanDb, { quiet: true });
+  cleanDatabase(rawDb, cleanDb, { quiet: true, every: true });
   const afterSha = splChecksum(cleanDb);
   assert.equal(afterSha, beforeSha, 'score_spl checksum must be identical before and after cleaning');
 
   // Verify idempotency: running cleanDatabase a second time gives identical cleaned fields.
-  cleanDatabase(cleanDb, cleanDb2, { quiet: true });
+  cleanDatabase(cleanDb, cleanDb2, { quiet: true, every: true });
   const d1 = openDb(cleanDb, { readOnly: true });
   const d2 = openDb(cleanDb2, { readOnly: true });
   t.after(() => { d1.close(); d2.close(); });
@@ -373,9 +373,9 @@ test('collection splitting: Op. 25 in order with Cello+No. 7 joined, Winterreise
   db.close();
 
   const beforeSha = splChecksum(rawDb);
-  cleanDatabase(rawDb, cleanDb, { quiet: true });
+  cleanDatabase(rawDb, cleanDb, { quiet: true, every: true });
   assert.equal(splChecksum(cleanDb), beforeSha, 'score_spl checksum unchanged');
-  cleanDatabase(cleanDb, cleanDb2, { quiet: true });
+  cleanDatabase(cleanDb, cleanDb2, { quiet: true, every: true });
 
   const d1 = openDb(cleanDb, { readOnly: true });
   const d2 = openDb(cleanDb2, { readOnly: true });

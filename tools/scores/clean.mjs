@@ -1015,7 +1015,7 @@ export function cleanDatabase(inFile, outFile, o = {}) {
   };
 
   // ---- Pass 5: Collection-aware work grouping (`work`, `work_versions`, `work_best`, and public-only equivalents)
-  assignWorks(items, db, classify);
+  assignWorks(items, db, classify, o.every);
 
   // ---- Pass 6: Write back cleaned columns + rebuild FTS5 with flags + create indexes + cache summaries
   const upd = db.prepare(`

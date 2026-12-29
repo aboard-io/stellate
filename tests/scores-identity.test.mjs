@@ -19,7 +19,7 @@ function library(t, data) {
     write({ id, title, composerRaw, status: 'ok', bars: 32, notes: 128, parts: 1,
       rating: 4, instruments: 'Flute', ...extra });
   db.close();
-  cleanDatabase(file, file, { quiet: true });
+  cleanDatabase(file, file, { quiet: true, every: true });
   const all = openScores(file), pub = openScores(file, { publicOnly: true });
   const read = openDb(file, { readOnly: true });
   t.after(() => {
@@ -334,7 +334,7 @@ test('a new lower id preserves the work and a good title on incremental rebuild'
     const db=openDb(file), write=makeWriter(db);
     for (const [id,title] of entries) write({id,title,composerRaw:'Schubert',status:'ok',bars:40,notes:90,parts:1,...opening});
     db.close();
-    cleanDatabase(file,file,{quiet:true});
+    cleanDatabase(file,file,{ quiet: true, every: true });
     const read=openDb(file,{readOnly:true});
     const rows=read.prepare('SELECT DISTINCT work,title FROM scores').all();
     read.close();
