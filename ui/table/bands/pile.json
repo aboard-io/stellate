@@ -5,7 +5,7 @@
  "bars": 16,
  "parts": [15],
  "from": "KEYS",
- "chosen": 7,
+ "chosen": 0,
  "level": 65,
  "knocks": 6,
  "brings": {
@@ -108,14 +108,6 @@
     "LOUD": 4,
     "CORDS": 80
    }
-  },
-  {
-   "kind": "robot",
-   "slot": 7,
-   "x": -184,
-   "y": 0,
-   "turn": 0,
-   "set": {}
   }
  ],
  "mics": [
@@ -140,7 +132,7 @@
  ],
  "players": [
   {
-   "slot": 7,
+   "slot": 0,
    "level": 85,
    "notes": [
     [1,38,6,84]
