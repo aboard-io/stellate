@@ -40,8 +40,7 @@
      -4.26,
      1.15
     ]
-   ],
-   "role": "Trunk fallback. See tools/model_lab/wind_body.json and src/stellate88/WindChoice.h for round two."
+   ]
   },
   {
    "name": "alto",
@@ -83,8 +82,7 @@
      -2.38,
      1.44
     ]
-   ],
-   "role": "Trunk fallback. See tools/model_lab/wind_body.json and src/stellate88/WindChoice.h for round two."
+   ]
   },
   {
    "name": "tenor",
@@ -126,8 +124,7 @@
      -4.58,
      0.938
     ]
-   ],
-   "role": "Trunk fallback. See tools/model_lab/wind_body.json and src/stellate88/WindChoice.h for round two."
+   ]
   },
   {
    "name": "baritone",
@@ -169,8 +166,7 @@
      -4.73,
      0.645
     ]
-   ],
-   "role": "Trunk fallback. See tools/model_lab/wind_body.json and src/stellate88/WindChoice.h for round two."
+   ]
   },
   {
    "name": "oboe",
@@ -212,8 +208,7 @@
      11.21,
      1.33
     ]
-   ],
-   "role": "Trunk fallback. See tools/model_lab/wind_body.json and src/stellate88/WindChoice.h for round two."
+   ]
   },
   {
    "name": "englishhorn",
@@ -234,7 +229,7 @@
     [
      0,
      1609.0,
-     -11.25,
+     -9.6,
      0.804
     ],
     [
@@ -252,11 +247,10 @@
     [
      0,
      8682.0,
-     -14.39,
-     0.668
+     -14.4,
+     0.66
     ]
-   ],
-   "role": "Trunk fallback. See tools/model_lab/wind_body.json and src/stellate88/WindChoice.h for round two."
+   ]
   },
   {
    "name": "bassoon",
@@ -298,8 +292,7 @@
      -4.35,
      1.89
     ]
-   ],
-   "role": "Trunk fallback. See tools/model_lab/wind_body.json and src/stellate88/WindChoice.h for round two."
+   ]
   },
   {
    "name": "contrabassoon",
@@ -341,8 +334,7 @@
      -10.76,
      0.628
     ]
-   ],
-   "role": "Trunk fallback. See tools/model_lab/wind_body.json and src/stellate88/WindChoice.h for round two."
+   ]
   },
   {
    "name": "clarinet",
@@ -554,8 +546,7 @@
      -2.37,
      1.58
     ]
-   ],
-   "role": "Trunk fallback. See tools/model_lab/wind_body.json and src/stellate88/WindChoice.h for round two."
+   ]
   },
   {
    "name": "flugelhorn",
@@ -602,8 +593,7 @@
      -5.27,
      0.5
     ]
-   ],
-   "role": "Trunk fallback. See tools/model_lab/wind_body.json and src/stellate88/WindChoice.h for round two."
+   ]
   },
   {
    "name": "horn",
@@ -645,8 +635,7 @@
      -17.22,
      0.64
     ]
-   ],
-   "role": "Trunk fallback. See tools/model_lab/wind_body.json and src/stellate88/WindChoice.h for round two."
+   ]
   },
   {
    "name": "tuba",
@@ -688,8 +677,7 @@
      4.5,
      1.17
     ]
-   ],
-   "role": "Trunk fallback. See tools/model_lab/wind_body.json and src/stellate88/WindChoice.h for round two."
+   ]
   }
  ],
  "FLUE_RAD": [

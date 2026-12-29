@@ -3,7 +3,6 @@
 #include "EngineImpl.h"
 #include "Tables.h"
 #include "Hand.h"
-#include "WindChoice.h"
 #include "StruckKeys.h"
 
 namespace s88 {
@@ -373,8 +372,6 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& win
         c.bowMotion = steady * g.stroke * (pass % 2 ? -1.f : 1.f) * (1 - std::min(1.f, amount) * (1 - turn));
     }
     if (o.type==OP_BUILT || o.type==OP_WIND || o.type==OP_BRASS || o.type==OP_PHYS) {
-        const double writtenHz = c.hz;
-        const float writtenVel = c.vel, lip = c.posY;
         const float onset=std::max(0.f,1-time*22);
         const float air=p.air(dt);
         // Paired reeds are especially sensitive to the pressure ramp at
@@ -414,16 +411,6 @@ static void perform(kind::Ctl& c,const Op& o,const Performer& p,const Chest& win
         }
         if (c.touch>0 && (o.type==OP_WIND || o.type==OP_BRASS)) blownBy(c,o,g.hit,time);
         if (o.type==OP_WIND || o.type==OP_BRASS) {
-            // Let the intonation settle after the tongue leaves. Scale only
-            // the player's drift, preserving routes, tuning and wheel bends.
-            if ((o.type==OP_WIND && o.wave>=0 && o.wave<8 && wind::take[o.wave]) ||
-                (o.type==OP_BRASS && wind::newBrass(o.wave,o.sub,o.snap))) {
-                const float settle=kind::clip((time-.05f)*8,0,1);
-                c.hz += (writtenHz-c.hz)*(.78f*settle);
-                c.vel += (writtenVel-c.vel)*.8f;
-                c.posY += (lip-c.posY)*.7f;
-                c.air += (1-c.air)*(.65f*settle);
-            }
             c.pos*=c.air;
             if (!paired) c.posY=kind::clip(c.posY+touch*.009f-c.shift*onset*.024f,0,1);
             if (!paired || g.connection>0 || c.touch>0)

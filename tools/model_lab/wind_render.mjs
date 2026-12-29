@@ -61,10 +61,15 @@ if(process.argv[2]==='audit') {
   }
 } else {
   await fresh();
-  for (const [id,events] of JSON.parse(readFileSync(0,'utf8'))) {
+  for (const [id,events,settings] of JSON.parse(readFileSync(0,'utf8'))) {
     const item=bank.find(p=>p.patch.instrument?.id===id || (id==='contrabassoon' && p.name==='Contrabassoon, model'));
     assert.ok(item,id);
     const patch = structuredClone(item.patch);
+    // Only the isolated measurement build exports these setters.
+    for (const [i,j,value] of settings || []) {
+      if (j==='reed' || j==='throat') patch.instrument.controls[j]=value;
+      else (i<8 ? e._labReed : e._labBrass)(i,j,value);
+    }
     if (process.argv[2]==='measure' && patch.lfo?.[0]) patch.lfo[0].depth = 0;
     load(patch);
     for (const [k,v,on,off] of events) {

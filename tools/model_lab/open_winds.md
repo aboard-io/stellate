@@ -1,6 +1,8 @@
 # Brass, saxophones and double reeds, round two
 
-**Take muted trumpet. Keep trunk for the other 13.** The [selector](../../src/stellate88/WindChoice.h) applies that decision to the player, oscillator, tuning and radiation together. Trunk here means 38196519b0676c772ee977221bf42d42bd971f4c, before round one. The [scores](wind_results.csv) and the 14 listening pairs compare trunk with **all candidates**, including the ones rejected. The [verdict and range checks](wind_verdict.csv) identify the sound that runs in the selected engine.
+**Historical result.** Blind listening rejected the entire refit in both orders, including muted trumpet. [Round three](wind_round3.md) supersedes this selection. The measurements and reproduction instructions below describe commit `7e34afed1`.
+
+**Round two numerical decision. Take muted trumpet. Keep trunk for the other 13.** The former WindChoice.h selector applied that decision to the player, oscillator, tuning and radiation together. Trunk here means 38196519b0676c772ee977221bf42d42bd971f4c, before round one. The [scores](wind_results.csv) and the 14 listening pairs compare trunk with **all candidates**, including the ones rejected. The [verdict and range checks](wind_verdict.csv) identify the sound that runs in the selected engine.
 
 Require strict improvement in harmonic error, onset error and equal-temperament tuning together. Veto new range failures, clipping or middle-register drift above 1 dB. Missing solo evidence also means keep trunk. The only pass came from three notes at two dynamics on a different mute by the same player. The existing blind listening report covers round one only.
 

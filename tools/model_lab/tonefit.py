@@ -335,10 +335,11 @@ def bands_of(eq, F, peaks=4):
 
 def write_rad(winds_only=False):
     J = json.load(open(FITTED.parent / 'radiation.json'))
-    from wind_tables import merge
-    merge(J)
+    if winds_only:
+        from wind_tables import merge
+        merge(J)
     n = lambda v: (lambda s: s if '.' in s or 'e' in s else s + '.')(f'{v:.5g}') + 'f'
-    o = ['// RadiationTables.h: written by tools/model_lab/tonefit.py from tools/fit/radiation.json and tools/model_lab/wind_body.json. Not edited by hand.']
+    o = ['// RadiationTables.h: written by tools/model_lab/tonefit.py from tools/fit/radiation.json. Not edited by hand.']
     for name, rows in J.items():
         o.append(f'constexpr Table {name}[{len(rows)}] = {{ // ' + ', '.join(r['name'] for r in rows))
         for r in rows: o.append(f"    {{ {len(r['bands'])}, {n(r['gain'])}, {{ " + ', '.join(f'{{ {int(t)}, {n(h)}, {n(d)}, {n(q)} }}' for t, h, d, q in r['bands']) + ' } },')
@@ -352,6 +353,8 @@ def write_rad(winds_only=False):
                 table = line.split('[')[0]
             if i and table not in ('constexpr Table REED_RAD','constexpr Table BRASS_RAD','constexpr Table MUTE_RAD','constexpr Table OPEN_REED','constexpr Table OPEN_BRASS'):
                 o[i] = old[i]
+        # Round two is archived. Keep both experimental headers out of the engine.
+        path = w.ROOT/'build/winds2/RadiationTables.h'
     path.write_text('\n'.join(o) + '\n')
 
 

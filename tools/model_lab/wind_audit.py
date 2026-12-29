@@ -1,8 +1,8 @@
 """Check the complete factory bank, including shared players and rejected models."""
 import hashlib
-import re
+import csv
 import sys
-from wind_sources import ROOT, NAMES
+from wind_sources import ROOT, NAMES, LAB
 
 variants = {'trumpet':['Plunger trumpet'], 'trombone':['Plunger trombone'],
             'tenor-sax':['Subtone tenor sax','Growl tenor sax'], 'alto-sax':['Funk alto sax']}
@@ -14,10 +14,10 @@ def load(tag):
 
 
 def selections():
-    choice = (ROOT/'src/stellate88/WindChoice.h').read_text().split('take[14] = {')[1].split('};')[0]
-    flags = re.findall(r'\b(true|false)\b',choice)
-    assert len(flags)==len(NAMES)
-    return {n for n,flag in zip(NAMES,flags) if flag=='true'}
+    with (LAB/'wind_final.csv').open() as f:
+        rows = list(csv.DictReader(f))
+    assert [r['instrument'] for r in rows]==NAMES
+    return {r['instrument'] for r in rows if r['bit_identical']=='False'}
 
 
 def allowed(tag):
@@ -25,7 +25,7 @@ def allowed(tag):
     for n in NAMES:
         if tag=='candidate' or n in taken:
             yield n.replace('-',' ').capitalize()+', model'
-            for other in variants.get(n,[]):
+            for other in variants.get(n,[]) if tag=='candidate' else []:
                 yield other+', model'
 
 
@@ -41,12 +41,6 @@ def verify(tag):
         else:
             unchanged.append(x+' '+name)
     assert changed==set(allowed(tag)),changed.symmetric_difference(allowed(tag))
-    if tag=='after' and (ROOT/'build/isolated-candidate.hash').exists():
-        candidate = load('candidate')
-        assert len(candidate)==len(after)
-        for record,frozen in zip(after,candidate):
-            if record[0] in changed:
-                assert record==frozen,record[0]
     print(len(unchanged),'identical stereo renders, combined SHA-256',
           hashlib.sha256(('\n'.join(unchanged)+'\n').encode()).hexdigest())
 

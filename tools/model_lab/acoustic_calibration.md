@@ -4,7 +4,7 @@ Calibrated quantitatively against **318 local solo instrument WAVs** from 1990s 
 
 ## Historical measurements
 
-The [open wind study](open_winds.md) lists which of these settings remain active after the second comparison.
+The [second comparison](open_winds.md) is archived. See [round three](wind_round3.md) and the [current inventory](wind_constants.csv) for the settings that remain.
 The old CD inputs are excluded. The historical evaluator requires inventoried open files.
 
 ### Replacement workflow

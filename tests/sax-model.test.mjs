@@ -10,7 +10,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { analyse, fft, releaseClick } from '../tools/wind_measure.mjs';
 import { resonator } from '../tools/instruments/resonator.mjs';
@@ -19,8 +19,9 @@ const { named } = presetLibrary;
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
-const S88Engine = require(join(root, 'ui/s88engine.js'));
-const wasmBinary = readFileSync(join(root, 'ui/s88engine.wasm'));
+const dir = resolve(process.env.S88_ENGINE_DIR || join(root, 'ui'));
+const S88Engine = require(join(dir, 's88engine.js'));
+const wasmBinary = readFileSync(join(dir, 's88engine.wasm'));
 const patches = JSON.parse(readFileSync(join(root, 'ui/presets/patches.json'), 'utf8'));
 let sr = 48000;
 const block = 128;

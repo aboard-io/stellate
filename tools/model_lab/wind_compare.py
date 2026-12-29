@@ -15,6 +15,7 @@ REPORT = LAB/'wind_results.csv'
 def listen():
     dest = ROOT/'build/listen'
     dest.mkdir(exist_ok=True)
+    report = []
     for n in NAMES:
         # A soft pickup, two strokes at equal pressure, a rising answer, and a long release.
         line = [(-12,56,187,22),(-5,71,97,14),(0,84,112,22),(0,84,112,22),
@@ -22,15 +23,31 @@ def listen():
                 (7,82,155,18),(0,63,304,184)]
         jobs = [[n,[[MID[n]+d,v,a,b] for d,v,a,b in line]]]
         pair = [render(e,jobs,"factory") for e in ('before','engine')]
-        gain = min(1.,.93/max(np.max(abs(x)) for x in pair))
-        for tag,x in zip(('before','after'),pair):
+        rms = lambda x: np.sqrt(np.mean(x.astype(float)**2))
+        levels = [rms(x) for x in pair]
+        assert min(levels)>0
+        gains = [min(levels)/a for a in levels]
+        gain = min(1.,.93/max(np.max(abs(x))*g for x,g in zip(pair,gains)))
+        pcm = []
+        for tag,x,g in zip(('before','after'),pair,gains):
             assert 4*SR<=len(x)<=6*SR
-            w.wav(dest/f'{n}-{tag}.wav',x*gain,SR)
+            path = dest/f'{n}-{tag}.wav'
+            w.wav(path,x*(g*gain),SR)
+            pcm.append(np.frombuffer(path.read_bytes()[44:],'<i2'))
+        delta = 20*np.log10(rms(pcm[1])/rms(pcm[0]))
+        assert abs(delta)<=.3
+        report.append([n,round(20*np.log10(levels[1]/levels[0]),6),
+                       *[round(g*gain,8) for g in gains],round(delta,6),np.array_equal(*pcm)])
         a = (187+22+97+14)*128
         b = a+134*128
         x = pair[1]
         assert not np.array_equal(x[a:a+112*128],x[b:b+112*128])
         print(n,'gain',round(gain,3),'repeated stroke correlation',round(np.corrcoef(x[a:a+112*128],x[b:b+112*128])[0,1],3))
+
+    with (LAB/'wind_pairs.csv').open('w') as f:
+        out = csv.writer(f,lineterminator='\n')
+        out.writerow(['instrument','raw_delta_dB','before_gain','after_gain','file_delta_dB','identical_pcm'])
+        out.writerows(report)
 
 
 def samples(group):

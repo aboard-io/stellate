@@ -41,7 +41,9 @@ constexpr Stroke strokes[] = {''']
         out.append('    {'+', '.join(map(fmt,[r['attack'],r['scoop'],r['drive'],*r['spread']]))+'}, // '+n)
     out += ['};','constexpr float sectionGain = '+fmt(body['brass-section']['gain'])+';', '}']
     DATA.write_text(json.dumps(body,indent=1)+'\n')
-    (ROOT/'src/stellate88/WindBody.h').write_text('\n'.join(out)+'\n')
+    archive = ROOT/'build/winds2'
+    archive.mkdir(exist_ok=True, parents=True)
+    (archive/'WindBody.h').write_text('\n'.join(out)+'\n')
     from tonefit import write_rad
     write_rad(winds_only=True)
 

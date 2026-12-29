@@ -19,7 +19,7 @@ def render(engine, jobs, mode="measure"):
                           env=dict(os.environ, S88_ENGINE_DIR='build/'+engine),
                           input=json.dumps(jobs).encode(), stdout=subprocess.PIPE)
     audio = np.frombuffer(data.stdout, '<f4')
-    assert len(audio) == sum(a+b for _, events in jobs for _,_,a,b in events)*128
+    assert len(audio) == sum(a+b for _, events, *_ in jobs for _,_,a,b in events)*128
     return audio
 
 

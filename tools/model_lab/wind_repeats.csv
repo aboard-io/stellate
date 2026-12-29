@@ -1,0 +1,6 @@
+instrument,trial,strokes,cents,rms_dB,worst_H1_12_dB,rise_ms,worst_key,velocity,status,bit_identical,peak_before,peak_after
+english-horn,repeat lpHz,450,0.076782,0.111702,0.75895,5.0,56,64,pass,False,0.3432621955871582,0.33560776710510254
+english-horn,repeat lpHz+FC.hi,450,1.987883,0.416413,1.950913,5.0,64,48,pass,False,0.3432621955871582,0.33507242798805237
+english-horn,repeat lpHz+FC.hi+band2.db,450,1.971437,0.634381,1.936759,5.0,52,48,pass,False,0.3432621955871582,0.36772653460502625
+english-horn,repeat lpHz+FC.hi+band2.db+band5.db,450,1.971437,0.633927,1.939867,5.0,52,48,pass,False,0.3432621955871582,0.3676968812942505
+english-horn,repeat lpHz+FC.hi+band2.db+band5.db+band5.q,450,1.971442,0.625086,1.99283,5.0,52,48,pass,False,0.3432621955871582,0.367091566324234
