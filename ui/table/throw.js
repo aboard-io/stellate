@@ -48,6 +48,17 @@ async function throws(call, T, s, o) {
 /** where to throw it from, and how, to hit a thing or a place: from the side one looks from, over what is in the way */
 const aim = (/** @type {any} */ T, /** @type {any} */ s, /** @type {any} */ o) => {
   const t = o.slot != null ? T.onCastors(T.at(s, o.slot), root.S88?.status?.tabletop) : null, grand = t && !o.to && t.kind === 'piano', keys = grand && (o.what === 'brick' || o.what === 'coin'); let [x, y] = o.to || [t ? t.x : 0, t ? t.y : 0];
+  // A tipped box's highest corner can be a metre from its centreline.
+  // Strike the column just under the clamp, or the side of a drum.
+  const holder = t && !o.to && o.what === 'brick' && T.kind(t.kind).holder;
+  if (holder) {
+    const [u,v,h] = holder.target, a = t.turn*Math.PI/180;
+    x += u*Math.cos(a)-v*Math.sin(a);
+    y += u*Math.sin(a)+v*Math.cos(a);
+    // Short cradles give the throw less leverage.
+    const speed = holder.type === 'lap' ? 1400 : 900, fall = 490*(100/speed)**2;
+    return { from:[x,y+100,h+fall], way:[0,-speed,0] };
+  }
   if (grand) { const a = t.turn * Math.PI / 180, p = keys ? -127 : -48, q = keys ? 6 : -4; x += p * Math.cos(a) - q * Math.sin(a); y += p * Math.sin(a) + q * Math.cos(a); } // (what is flat onto its keys, the rest at its strings)
   const z = grand ? (keys ? 78 : 92) : roofOf(T, s, x, y), secs = keys ? 0.3 : grand ? 0.2 : 0.36, from = [x, y, z + (keys ? 40 : grand ? 42 : 62)];
   // Drop flat onto a cabinet. A long sideways throw skips off its top.

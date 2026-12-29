@@ -1,6 +1,7 @@
 // The only translation unit that knows Surge. Both the keyboard and synth
 // request the same table. The document holds plain data, never library types.
 #include "Model.h"
+#include "Maths.h"
 #include <algorithm>
 #include <cmath>
 #include <sstream>
@@ -72,7 +73,7 @@ void table(const Scale& s, KeyboardMapping m, Notes& notes, std::array<bool,128>
     }
     const auto cents = [&](int k) { return mapped[size_t(k - from)]; };
     const bool fixed = m.count && !std::isnan(cents(m.tuningConstantNote)); // (else the first step stands at its own key's pitch)
-    const double base = fixed ? 69 + 12 * std::log2(m.tuningFrequency / 440) - cents(m.tuningConstantNote) / 100 : m.middleNote;
+    const double base = fixed ? 69 + 12 * s88m::log2(m.tuningFrequency / 440) - cents(m.tuningConstantNote) / 100 : m.middleNote;
     const Tuning tuning = m.count ? Tuning() : Tuning(s,m);
     const auto played = [&](int k) { return m.count ? !std::isnan(cents(k)) : tuning.isMidiNoteMapped(k); };
     int previous = 0;
@@ -114,7 +115,7 @@ bool referred(const Json& ref, const Json& tuning, int key, bool tuned, Notes& t
     int at = -1;
     for (int k=0; k<128; ++k) if (plays[size_t(k)] && (at < 0 || std::fabs(all[size_t(k)]-note) < std::fabs(all[size_t(at)]-note))) at = k;
     if (at < 0) return tuned;
-    const double asked = 69 + 12 * std::log2(hz / 440), by = asked - double(all[size_t(at)]);
+    const double asked = 69 + 12 * s88m::log2(hz / 440), by = asked - double(all[size_t(at)]);
     const double plain = first > 0 || last < 127 ? asked - note : by;
     if (std::fabs(by) < 1e-6 && std::fabs(plain) < 1e-6) return tuned; // (A 440: not a sample moves)
     for (int k=0; k<128; ++k) t[size_t(k)] = float(double(t[size_t(k)]) + (k < first || k > last ? plain : by));

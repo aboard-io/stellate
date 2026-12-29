@@ -40,7 +40,7 @@ const keep = e => W.S88Performance.keep(g, e.currentTarget);
 const loud = () => { const { toUp, toLevel, dbText } = W.S88DawTracks;
   return P.range({ id: 'bar-master', song: 'master', label: msg('daw-master'), about: msg('track-volume-of', { name: msg('daw-master') }), max: 100, step: 0.1, def: toUp(85), value: toUp(M.song.master ?? 85), color: '#555a60', disabled: !!g.inHand?.(),
     format: up => dbText(toLevel(up)), set: (up, drag) => g.set(['master'], 'SONG LEVEL')(toLevel(up), drag), done: g.paint }); };
-const VIEWS = () => [['classic', msg('app-arrange')], ['room', msg('app-room')], ['map', msg('app-map')]];
+const VIEWS = () => [['classic', msg('app-arrange')], ['room', msg('app-room')], ['canvas', msg('app-canvas')], ['map', msg('app-map')]];
 const meters = () => ['left', 'right'].map(m => h('i', { class: 'lvl', 'data-m': m, 'aria-hidden': 'true' }));
 const loudMenu = e => P.menu(e.currentTarget, [h('div', { class: 'loud' }, loud(), meters())], { label: msg('daw-master') });
 
@@ -59,9 +59,9 @@ function draw() {
   // (an edit is being recorded as a script: the sign stands until it is kept or let go)
   const scripting = script && button('script-stop', msg('macro-stop'), e => g.scriptStop(e.currentTarget), [h('i', { class: 'dot' }), msg('macro-sign')], { class: 'pl-b scripting', 'aria-haspopup': 'menu' });
   const left = h('div', null,
-    !small && !map && view !== 'room' && button('side', side ? msg('bar-hide-browser') : msg('bar-show-browser'), page.side.turn, icon('side', 20), { 'aria-pressed': String(side) }),
-    // (the Map has no browser: the song's name stands where it does in Song)
-    !small && (map || view === 'room') && h('span', { class: 'noside' }),
+    !small && !map && view !== 'room' && view !== 'canvas' && button('side', side ? msg('bar-hide-browser') : msg('bar-show-browser'), page.side.turn, icon('side', 20), { 'aria-pressed': String(side) }),
+    // (the Map, Room and Canvas have no browser: the song's name stands where it does in Song)
+    !small && (map || view === 'room' || view === 'canvas') && h('span', { class: 'noside' }),
     h('button', { type: 'button', class: 'song', 'data-k': 'song', 'aria-haspopup': 'menu', 'aria-label': msg('bar-song-menu', { name: g.nice(s.name) }), onclick: e => g.songMenu(e.currentTarget) },
       small ? icon('rows', 20) : [h('span', null, g.nice(s.name)), icon('down', 15)]),
     !small && !its && fresh && button('capture', msg('keep-playing'), keep, msg('keep-short'), { class: 'pl-b' }));

@@ -27,9 +27,9 @@ export function baseOf(type, family) {
 }
 
 export function workshop() {
-  const draw = [], solids = [];
+  const draw = [], solids = [], boxes = [];
   const extent = [0, 0, 0];
-  let grams = 0;
+  let grams = 0, weighed = 0;
   // Lay subsequent members on a horizontal support, mouth to the left.
   let mount;
   function across(x, y) {
@@ -54,6 +54,8 @@ export function workshop() {
     extent[0] = Math.max(extent[0], cm(2 * Math.abs(x) + w));
     extent[1] = Math.max(extent[1], cm(2 * Math.abs(z) + d));
     extent[2] = Math.max(extent[2], cm(y + h / 2));
+    boxes.push({ of, at: point([x,y,z]), size: point([w,h,d]), grams: grams - weighed });
+    weighed = grams;
     solids.push('solid box ' + point([x, z, y - h / 2, w, d, h]).join(' ') + ' of ' + of);
   }
   function rod(of, at, r, l, axis = 'y', motion, colour) {
@@ -65,8 +67,8 @@ export function workshop() {
   const zero = [0, 0, 0];
   function plank(of, at, size) {
     add(of, at, { size: point(size) });
-    box(of, at, size);
     weigh(of, size.reduce((a, b) => a * b));
+    box(of, at, size);
   }
 
   function post(a, b, top) {
@@ -74,8 +76,8 @@ export function workshop() {
     rod('iron', [a, .018, b], r, top - .018);
     rod('brass', [a, .018, b], .017, .018);
     rod('brass', [a, top - .023, b], .01, .023);
-    box('iron', [a, top / 2 + .009, b], [.034, top - .018, .034]);
     weigh('iron', shell(2 * r, .001, top));
+    box('iron', [a, top / 2 + .009, b], [.034, top - .018, .034]);
   }
   function bounds(of, points, r) {
     const axes = zero.map((_, i) => points.map(p => p[i]));
@@ -91,7 +93,7 @@ export function workshop() {
     rod(of, at, r, l, axis, motion);
     weigh(of, Math.PI * r * r * l);
   }
-  return { across, block, shaft, draw, solids, extent, get grams() { return grams; },
+  return { across, block, shaft, draw, solids, boxes, extent, get grams() { return grams; },
     add, rod, lathe, pipe: (...args) => sweep({ add, weigh, cm, point }, ...args), weigh, box, plank, post, bounds, cm, point };
 }
 

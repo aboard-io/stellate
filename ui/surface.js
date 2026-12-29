@@ -441,7 +441,7 @@ function roomBody(box, thing) {
   B.stop();
   closeMenu();
   // (a studio has a sound of its own)
-  if (!own && id !== 'room' && g.playing()) g.play(); // (the Room plays the song itself)
+  if (!own && id !== 'room' && id !== 'lab:handwriting' && g.playing()) g.play(); // (the Room and Canvas play the song themselves)
   const el = own
     ? h('div', { class: 'nroom r-' + own.key, tabindex: -1, 'data-focus': '' })
     : h('iframe', { title: thing.name, allow: 'autoplay; microphone; midi', src: 'room.html#' + id });
@@ -450,6 +450,7 @@ function roomBody(box, thing) {
   box.append(mine.box);
   document.body.classList.add('roomed');
   if (id === 'room') document.body.classList.add('room-inside');
+  if (id === 'lab:handwriting') document.body.classList.add('canvas-inside');
   if (own) W.S88Loading.after.wait('room ' + id, fill(mine, el, e)).catch(x => {
     W.S88Faults.error('a room did not open', x);
     el.replaceChildren(h('p', { class: 'rnone' }, msg('surface-this-did-not-open', { error: String(x?.message || x) })));
@@ -476,6 +477,7 @@ function roomBody(box, thing) {
       if (extra?.id === id) extra = null;
       document.body.classList.toggle('roomed', !!room);
       document.body.classList.toggle('room-inside', room?.id === 'room');
+      document.body.classList.toggle('canvas-inside', room?.id === 'lab:handwriting');
       bar();
       g.paint();
       requestAnimationFrame(besides);
@@ -658,8 +660,8 @@ function useRoom() {
 function bar() {
   if (!app || !top) return;
   top.draw();
-  // (the Room begins under the bar)
-  if (room?.id === 'room') document.body.style.setProperty('--room-top', Math.round($('#daw .bar')?.getBoundingClientRect().bottom || 0) + 'px');
+  // (the Room and Canvas begin under the bar)
+  if (room?.id === 'room' || room?.id === 'lab:handwriting') document.body.style.setProperty('--room-top', Math.round($('#daw .bar')?.getBoundingClientRect().bottom || 0) + 'px');
   seen();
   dock.paint();
   $('h1.where').textContent = g.nice(S().name);
@@ -1008,15 +1010,19 @@ function back() {
   if (at) close(at); else app.run('choose.out');
 }
 async function shell(name) {
-  // (the Room is the same song, over the view one came from)
-  if (name === 'room') { if (room?.id !== 'room') {
-    if (mapped()) { // (Back goes to the Map again)
-      const at = location.hash;
-      await shell('classic');
-      try { history.replaceState(history.state, '', at); } catch { /* (a page that may not) */ }
+  // (the Room and Canvas are the same song, over the view one came from)
+  if (name === 'room' || name === 'canvas') {
+    const id = name === 'room' ? 'room' : 'lab:handwriting';
+    if (room?.id !== id) {
+      if (mapped()) { // (Back goes to the Map again)
+        const at = location.hash;
+        await shell('classic');
+        try { history.replaceState(history.state, '', at); } catch { /* (a page that may not) */ }
+      }
+      enter({ ...(B.get(id) || {}), id });
     }
-    enter({ ...(B.get('room') || {}), id: 'room' });
-  } return true; }
+    return true;
+  }
   sought = null;
   offMap();
   leave();
@@ -1166,9 +1172,9 @@ document.addEventListener('keydown', e => {
   }
   const act = KM()?.match(e);
   if (act === 'view.find' || e.key === '/' && !e.metaKey && !e.ctrlKey) return stop(() => finder.open('', ''));
-  const views = { classic: 'room', room: 'map', map: 'classic' };
-  if (act === 'view.toggleMap' && (!room || room.id === 'room')) return stop(() => exec('go.shell', { name: views[room ? 'room' : mapped() ? 'map' : 'classic'] }));
-  if (room) { if (act === 'view.back' && room.id !== 'room') stop(leave); return; }
+  const views = { classic: 'room', room: 'canvas', canvas: 'map', map: 'classic' };
+  if (act === 'view.toggleMap' && (!room || room.id === 'room' || room.id === 'lab:handwriting')) return stop(() => exec('go.shell', { name: views[room?.id === 'room' ? 'room' : room?.id === 'lab:handwriting' ? 'canvas' : mapped() ? 'map' : 'classic'] }));
+  if (room) { if (act === 'view.back' && room.id !== 'room' && room.id !== 'lab:handwriting') stop(leave); return; }
   const say = (f, words) => stop(() => { f(); KM().announce(msg(words)); }), own = KM()?.preset() === 'stellate';
   if (act === 'library.alike') stop(() => finder.likeThis());
   else if (act === 'transport.loop') say(() => { g.TR.toggleLoop(); bar(); }, 'bar-loop');
@@ -1463,7 +1469,7 @@ async function start() {
     return finder.like(what, at && (() => toWorld('#' + ofLibrary('in', at))));
   };
   W.S88SurfaceFeedback(g);
-  top = W.S88DawBar(g, { side: { on: sideOpen, turn: () => exec('go.side') }, view: () => room?.id === 'room' ? 'room' : mapped() ? 'map' : 'classic', go: name => exec('go.shell', { name }) });
+  top = W.S88DawBar(g, { side: { on: sideOpen, turn: () => exec('go.side') }, view: () => room?.id === 'room' ? 'room' : room?.id === 'lab:handwriting' ? 'canvas' : mapped() ? 'map' : 'classic', go: name => exec('go.shell', { name }) });
   g.movers = W.S88ModBar(g);
   dock = W.S88DawDock(g, dockPage);
   W.S88ModLive.start(g);

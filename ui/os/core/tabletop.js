@@ -529,7 +529,10 @@ const state = (s, loop) => {
     if (seen.has(key) || (belt ? !A.belt || !B.belt : !(q[1] < A.outs.length) || !(q[3] < B.ins.length))) return false;
     seen.add(key); return true;
   }).map((/** @type {any} */ q) => [q[0], q[1] | 0, q[2], q[3] | 0, clamp(num(q[4], 100), 0, 100), q[5] ? 1 : 0]);
-  const mics = [0, 1].map(i => { const m = (s.mics || [])[i] || [i ? 22 : -22, 62, 45]; return [r1(num(m[0], 0)), r1(num(m[1], 60)), r1(clamp(num(m[2], 45), 5, 220))]; });
+  // Keep a new solo Table's default stereo pair with the lifted outlet.
+  // Existing placements and a band's room pair are world coordinates.
+  const [mx, my, mh] = things.length === 1 && kind(things[0].kind).holder?.shift || [0,0,0];
+  const mics = [0, 1].map(i => { const m = (s.mics || [])[i] || [mx + (i ? 22 : -22), 62 + my, 45 + mh]; return [r1(num(m[0], 0)), r1(num(m[1], 60)), r1(clamp(num(m[2], 45), 5, 220))]; });
   const pour = Array.isArray(s.pour) && s.pour.length === 3 && s.pour.every(Number.isFinite)
     && s.pour[2] > 0 ? [s.pour[0], s.pour[1], Math.min(1000, s.pour[2])] : null;
   const thrown = thrown_(s.thrown, at), flings = flung(s.flings, at, s, strings), walk = walked(s.walk);

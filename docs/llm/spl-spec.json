@@ -2555,6 +2555,24 @@
         "step_variation_plan"
       ]
     },
+    "sticky": {
+      "uses": [],
+      "exports": [
+        "apply_mood",
+        "chord_moods",
+        "chord_progressions",
+        "chord_qual_groups",
+        "fx_stickies",
+        "mod_stickies",
+        "mood_of",
+        "progressions_in",
+        "stickies_of",
+        "sticky_kinds",
+        "tx_feel",
+        "tx_groups",
+        "tx_modes_all"
+      ]
+    },
     "studio": {
       "uses": [],
       "exports": [

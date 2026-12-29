@@ -38,9 +38,9 @@ function svg(...classes) {
   s.setAttribute('viewBox', '0 0 100 100'); s.setAttribute('preserveAspectRatio', 'none'); s.setAttribute('aria-hidden', 'true');
   return [s, ...paths];
 }
-function tile(l) {
+function tile(l, trace) {
   const [s, p] = svg('l');
-  p.setAttribute('d', lineOf(M.lfoPicture(l, RANDOM.includes(l.shape) ? 5 : 1, 60).map(v => 0.5 + v * 0.42)));
+  p.setAttribute('d', lineOf(trace || M.lfoPicture(l, RANDOM.includes(l.shape) ? 5 : 1, 60).map(v => 0.5 + v * 0.42)));
   return s;
 }
 

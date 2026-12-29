@@ -342,6 +342,15 @@ interface S88AppApi {
   listenTransition(draft: boolean): Promise<void>;
   /** the effects of ui/spl/sketches as compiled, their controls and the rooms' commands (docs/HANDWRITING.md, docs/FORK.md) */
   sketches: Record<string, { prog: MicroProg; controls: any[] }>; hand: any; lock: any; chalk: any;
+  sticky: {
+    full(p: { lanes: any[] }): boolean;
+    plan(s: Song): { tracks: Track[]; lanes: any[]; places: Map<any, any> };
+    reason(s: Song, t: number, action: string, args: any): string | undefined;
+    recipe(id: string): any;
+    picture(note: any): number[];
+    wave(recipe: any): { shape: number; pts?: number[][] };
+    end(note: any): number;
+  };
   effectPlan(src:string):S88EffectRead|null;
   effectDraft():EffectDraft|null;
   scriptAudition(src:string):EffectDraft|null;

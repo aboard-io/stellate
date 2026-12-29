@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { assemble, header, parseParts, performance, readParts } from '../../tools/instrument.mjs';
+import { assemble, assembleRoom, header, parseParts, performance, readParts } from '../../tools/instrument.mjs';
 import { engine, start, table, rms, peak, db, SR, T } from '../table/harness.mjs';
 import { drawn } from '../table/drawn.mjs';
 
@@ -72,7 +72,7 @@ for (const [source,id,expected] of [
     assert.equal(T.kind(id).native,'fitted');
     const points = drawn(id).flatMap(q => q.points);
     assert(Math.abs(Math.min(...points.map(p => p[1]))) < .02);
-    assert.equal(drawn(id,{ more:spec.frame(60,1) }).length,spec.draw.length);
+    assert.equal(drawn(id,{ more:spec.frame(60,1) }).length,assembleRoom(readParts(id)).draw.length);
     const a = await room(source), b = await room(id);
     const skin = spec.family === 'drum';
     const before = skin ? mode(a,195,255,4000) : mode(a,200,380,12000);

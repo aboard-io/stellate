@@ -3,7 +3,8 @@ export function mallet(shop, p, height, vector) {
   const at = [p.x, height + .122, p.z], motion = { vector };
   shaft(p.stick, at, .005, p.length, 'z', motion);
   shaft(p.of, [p.x, at[1] - p.radius, p.z], p.radius, p.radius*2, 'y', motion);
-  shop.bounds(p.stick, [at, [p.x, at[1], p.z + p.length]], p.radius);
+  const depth = p.radius + p.length;
+  shop.box(p.stick, [p.x, at[1], p.z - p.radius + depth/2], [2*p.radius, 2*p.radius, depth]);
 }
 
 export function travel(mallets, row, force, height) {

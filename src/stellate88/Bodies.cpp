@@ -154,7 +154,7 @@ struct Bodies::Engine {
         many = bonds::all(f, bond);
         if (!many) bond[0] = {};
         for (int i = 0; i < std::min(f.parts, bonds::MOST_PARTS); ++i)
-            grams[i] = f.part[i].solid.volume() * made(f.part[i].of).dense;
+            grams[i] = f.part[i].solid.mass(f.part[i].of);
         nextImpact = 0;
     }
 
@@ -230,7 +230,7 @@ struct Bodies::Engine {
                const b3Transform* mount = nullptr, const PieceHull* loose = nullptr) {
         const Stuff m = made(of);
         b3ShapeDef d = b3DefaultShapeDef();
-        d.density = dense > 0 ? dense : m.dense;
+        d.density = dense > 0 ? dense : s.grams > 0 ? s.grams / s.volume() : m.dense;
         d.baseMaterial.friction = m.slides; d.baseMaterial.restitution = springs >= 0 ? springs : m.springs;
         d.baseMaterial.userMaterialId = uint64_t(of);
         d.updateBodyMass = false; d.userData = say(part, of);
@@ -399,7 +399,7 @@ int Bodies::add(const World& w, Moving m, uint64_t id, float late, bool ejected)
     return n;
 }
 // what those parts of a form weigh
-static float weigh(const Form& f, uint32_t parts, float big = 1) { float all = 0; for (int i = 0; i < f.parts; ++i) if (i > 31 || (parts >> i & 1)) all += f.part[i].solid.volume() * made(f.part[i].of).dense; return all * big * big * big; }
+static float weigh(const Form& f, uint32_t parts, float big = 1) { float all = 0; for (int i = 0; i < f.parts; ++i) if (i > 31 || (parts >> i & 1)) all += f.part[i].solid.mass(f.part[i].of); return all * big * big * big; }
 int Bodies::put(const World& w, const Form& f, Pose at, Held how, Vec v_, Vec spin, float late, float big) {
     if (now->many >= MOST_BODIES || !fits(f.parts) || !fine(at.at) || !fine(at.turn) || !fine(v_) || !fine(spin)) return -1;
     Turned turn(engine->arena);
@@ -956,6 +956,28 @@ static bool together(b3ShapeId a, b3ShapeId b) {
 // a step of the engine's: from `next` on, two milliseconds
 void Bodies::tick(World& w) {
     ++ticks;
+    // Let a hand projectile tip the assembly with its true inertia.
+    // A falling cabinet loads the grounded foot like any other standing
+    // frame, until the clamp gives way in shock().
+    for (int slot = 0; slot < w.things; ++slot) {
+        const Put& p = w.put[slot];
+        if (!p.kind || !hasHolder(*p.kind) || hangs(slot) || waiting(slot)) continue;
+        for (int i = 0; i < now->high; ++i) {
+            const auto& m = now->body[i];
+            if (!m.on || !m.awake || !m.flung) continue;
+            const Vec d = p.local(m.is.at);
+            constexpr float reach = 40.f;
+            if (std::abs(d.x) > p.wide()/2 + reach || std::abs(d.y) > p.deep()/2 + reach ||
+                d.z > p.high() + reach) continue;
+            const Vec rest {};
+            hang(w, slot, stood(w, slot), &rest, {}, 0, true);
+            if (hangs(slot)) {
+                now->body[now->hung[slot]].collapsed = true;
+                sleeps(now->hung[slot]);
+            }
+            break;
+        }
+    }
     static_assert(std::is_trivially_copyable_v<Moving>);
     alignas(Moving) unsigned char room_[sizeof(Moving) * MOST_BODIES]; // (as they were. Only so many are written as there are)
     Moving* was = reinterpret_cast<Moving*>(room_);
@@ -1229,7 +1251,7 @@ void Bodies::disassemble(World& w, int level) {
         if ((frame.intact & f.solids) && f.members()) grams += weigh(f, looseParts(f));
     }
     if (grams <= 0) return;
-    const float share = (rack ? .18f : .85f) * frame.grams / grams;
+    const float share = hasHolder(k) ? 1.f : (rack ? .18f : .85f) * frame.grams / grams;
     for (int i = 0; i < k.forms; ++i) {
         const Form& f = k.form[i];
         if (!(frame.intact & f.solids) || !f.members()) continue;
@@ -1297,23 +1319,28 @@ void Bodies::shock(World& w, const Strike& s, const Moving& m, const Moving& o) 
         if (level <= d.level) return;
         now->hurt = true;
         d.level = level;
-        if (level < BROKEN) return;
+        const Kind& kind = *w.put[slot].kind;
+        if (level < (hasHolder(kind) ? HURT : BROKEN)) return;
         // A free-standing pane is itself the fracture mesh. Its clips
         // transmit the impulse into the existing shard solver.
         if (slot == b && o.like && o.like->part[0].solid.shape == Solid::SHARD) return;
         Turned turn(engine->arena);
         const int was = w.self;
         w.self = slot;
-        Blow q;
-        q.at = s.at; q.way = way; q.push = hit->push; q.speed = s.speed;
-        q.grams = 2e7f * hit->joules / (s.speed * s.speed);
-        q.secs = s.secs; q.when = s.when;
-        budget = hit->joules * 1e7f;
         const Vec rest {};
         if (!hangs(slot)) {
             hang(w, slot, stood(w, slot), &rest, {}, 0, true);
             if (hangs(slot)) now->body[now->hung[slot]].collapsed = true;
         }
+        // Release the holder in one piece. The sounding member keeps
+        // the slot and can still fracture on landing.
+        if (hasHolder(kind) && hangs(slot)) spill(w, kind.forms-1, 1, 24, 1.f);
+        if (level < BROKEN) { w.self = was; return; }
+        Blow q;
+        q.at = s.at; q.way = way; q.push = hit->push; q.speed = s.speed;
+        q.grams = 2e7f * hit->joules / (s.speed * s.speed);
+        q.secs = s.secs; q.when = s.when;
+        budget = hit->joules * 1e7f;
         if (w.thing[slot]) w.thing[slot]->fails(w, q, level);
         if (hangs(slot)) disassemble(w, level);
         w.self = was;
@@ -1872,7 +1899,7 @@ int Bodies::cracks(World& w, int slot, int form, Vec at, Vec way, float push, fl
     Turned turn(engine->arena);
     if (!now->many) for (int i = 0; i < MOST_THINGS; ++i) if (i < w.things || now->stands[i].kind) stands(w, i, false);
     const Form* f = formOf(slot, form);
-    if (!f || !f->solids || f->members() || f->bundled() || (now->off[slot] & f->solids) || !(how > 0) || !now->stand[slot + 1]) return 0; // (there was no room for it: nothing meets it, and nothing breaks it)
+    if (!f || !f->solids || f->holder() || f->members() || f->bundled() || (now->off[slot] & f->solids) || !(how > 0) || !now->stand[slot + 1]) return 0; // (there was no room for it: nothing meets it, and nothing breaks it)
     if (budget >= 0) {
         energy = std::min(energy, budget);
         if (triedSlot == slot && triedForm == form) return 0;
