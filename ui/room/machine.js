@@ -29,9 +29,9 @@ const OUTPUT_COLOR = '#22875a';
 const MOTION_COLOR = '#0b7fc4';
 const SURFACE_HEX = '#f4f3ef';
 const CARD_HEX = '#ffffff';
-const INK_HEX = '#141619';
-const SOFT_HEX = '#484f56';
-const LINE_HEX = '#c4cbce';
+const INK_HEX = '#111418';
+const SOFT_HEX = '#262d34';
+const LINE_HEX = '#aeb7bc';
 
 // Console-height sloped panel pose: top z=-33 sits at y=101.2 cm,
 // bottom z=+33 sits at y=76.8 cm (console front rail y=74, top y=105).
@@ -144,8 +144,8 @@ function drawPlotSvg(ctx, html, rx, ry, rw, rh, accent, small) {
     if (tag === 'text') {
       if (small) continue;
       ctx.fillStyle = SOFT_HEX;
-      ctx.globalAlpha = Math.min(1, op);
-      ctx.font = `600 ${Math.max(9, Math.round(rh * 0.085))}px "Avenir Next", Avenir, system-ui, sans-serif`;
+      ctx.globalAlpha = Math.min(1, Math.max(0.85, op));
+      ctx.font = `700 ${Math.max(12, Math.round(rh * 0.125))}px "Avenir Next", Avenir, system-ui, sans-serif`;
       ctx.textAlign = q['text-anchor'] === 'end' ? 'right' : q['text-anchor'] === 'middle' ? 'center' : 'left';
       ctx.textBaseline = 'middle';
       ctx.fillText(text, X(+q.x), Y(+q.y));
@@ -257,13 +257,13 @@ function panel(song, lab) {
   p.word(name + ' · ' + (args.slot + 1), -18, -27.4, 1.0, 20);
 
   // Power button (top-left, in flat Lab green)
-  p.button(-25.8, -24.0, 1.35, OUTPUT_COLOR, W.S88L10n.t('desk-power'), 'insert.bypass', args, x.on !== 0,
-    { hit: [2.2, 2.2], section: 'output' });
+  p.button(-25.8, -23.6, 1.35, OUTPUT_COLOR, W.S88L10n.t('desk-power'), 'insert.bypass', args, x.on !== 0,
+    { hit: [2.2, 2.1], section: 'output' });
   // Output level meter along right side of plot card
   p.bars.push({ x: 27.2, z: -26.5, w: 1.2, h: 10.6, hot });
   const chosen = () => args.t != null ? +(args.t === W.S88C.ctx().t)
     : +(args.g === W.S88App.U.mix.sel?.g);
-  p.lamps.push({ x: -20.5, z: -24.0, r: 0.72, c: [0.18, 0.75, 0.44], hot: chosen });
+  p.lamps.push({ x: -18.5, z: -23.6, r: 0.72, c: [0.18, 0.75, 0.44], hot: chosen });
 
   function dial(k, cx, z, r, cap, part = '', span = 10, hit = null, section = 'main') {
     const f = field(k), legend = f.label || f.id;
@@ -273,9 +273,9 @@ function panel(song, lab) {
 
   // Row 2: 4 front settings (family color --f) + Mix (emerald output color)
   for (let i = 0; i < 4; ++i)
-    dial(i, -23.5 + i * 11.75, -16.8, 1.55, accent, '', 10.2, [2.4, 2.1], 'main');
-  p.knob(23.5, -16.8, 1.55, OUTPUT_COLOR, W.S88L10n.t('desk-mix'), 'insert.mix', args, x.mix, mix,
-    { unit: '%', step: 1, section: 'output', glyph: W.S88Labs?.glyphs?.blend || '', hit: [2.4, 2.1] });
+    dial(i, -23.5 + i * 11.75, -18.2, 1.42, accent, '', 10.8, [2.4, 2.0], 'main');
+  p.knob(23.5, -18.2, 1.42, OUTPUT_COLOR, W.S88L10n.t('desk-mix'), 'insert.mix', args, x.mix, mix,
+    { unit: '%', step: 1, section: 'output', glyph: W.S88Labs?.glyphs?.blend || '', hit: [2.4, 2.0] });
 
   // Row 3: 4 flat preset cards with miniature plots in family color --f
   const matches = a => x.mix === a.mix && a.p.every((v, k) => v === (x.p[k] ?? sheet.params[k].def))
@@ -287,37 +287,41 @@ function panel(song, lab) {
       labClock: preset.labClock || [0, 0, 0, 0], ...(kind === 'beat' && { rows: preset.rows || [] }) };
     const icon = W.S88Labs.shape({ ...face, small: true, p: () => next,
       mix: () => preset.mix, rows: () => M.rowsOf(recall) }).look(128, 48).html;
-    p.button((j - 1.5) * 14.5, -11.0, 1.65, accent, preset.name, 'insert.lab', recall, matches(recall),
-      { span: 13.0, action: true, icon, hit: [6.4, 2.0], section: 'preset' });
+    p.button((j - 1.5) * 14.5, -9.4, 1.65, accent, preset.name, 'insert.lab', recall, matches(recall),
+      { span: 13.0, action: true, icon, hit: [6.4, 1.85], section: 'preset' });
   });
 
   // Row 4: 5 routing / whole fields in flat Lab amber (#a26c00)
   for (let i = 0; i < 5; ++i)
-    dial(i + 4, (i - 2) * 11.75, -5.6, 1.15, WHOLE_COLOR, '', 10.2, [2.2, 1.9], 'whole');
+    dial(i + 4, (i - 2) * 11.75, -5.0, 1.05, WHOLE_COLOR, '', 10.8, [2.2, 1.6], 'whole');
 
-  // Row 5: Parts bank (z = -1.6 .. +24.4, 26 cm tall, 58 cm wide)
+  // Row 5: Parts bank (z = +1.3 .. +25.1, 23.8 cm tall, 58 cm wide)
+  // Place each part knob on the left of its column cell so its label sits cleanly beside it with zero overlap.
   const across = Math.min(count, 8), groups = Math.ceil(count / across);
-  const bankTop = -1.6, bankH = 26.0;
+  const bankTop = 1.3, bankH = 23.8;
   const gap = bankH / groups, headH = 1.65, dy = (gap - headH) / stride, width = 58 / across;
   p.bankMeta = { across, groups, bankTop, gap, width, count };
   for (let i = 0; i < count; ++i) {
     const cx = ((i % across + 0.5) / across - 0.5) * 58, k = 9 + i * stride;
     const z0 = bankTop + gap * Math.floor(i / across);
-    p.lamps.push({ x: cx + Math.min(1.6, width * 0.22), z: z0 + 0.72, r: 0.42, c: [0.13, 0.53, 0.35],
+    p.lamps.push({ x: cx + Math.min(2.2, width * 0.34), z: z0 + 0.85, r: 0.42, c: [0.13, 0.53, 0.35],
       hot: () => active() && values[k] ? 0.18 + 0.82 * hot() : 0 });
-    const kr = Math.min(dy * 0.31, width * 0.16, 1.15);
-    const hw = Math.min(width * 0.48, Math.max(1.65, kr * 1.6));
-    const hh = Math.min(dy * 0.49, Math.max(1.05, kr * 1.45));
+    const kr = Math.min(dy * 0.31, width * 0.14, 0.82);
+    const hw = Math.min(width * 0.28, Math.max(1.05, kr * 1.6));
+    const hh = Math.min(dy * 0.49, Math.max(1.01, kr * 1.45));
+    const kx = cx - width * 0.5 + hw + 0.18;
+    const labelStart = kx + kr * 1.45;
+    const labelSpan = Math.max(2.6, (cx + width * 0.5 - 0.35) - labelStart);
     for (let j = 0; j < stride; ++j)
-      dial(k + j, cx, z0 + headH + (j + 0.5) * dy, kr,
-        j ? accent : '#4b5563', letter(i) + ' ', width - 0.6, [hw, hh], 'part');
+      dial(k + j, kx, z0 + headH + (j + 0.5) * dy, kr,
+        j ? accent : '#4b5563', letter(i) + ' ', labelSpan, [hw, hh], 'part');
   }
 
-  // Row 6: 4 LFO / motion chips in flat Lab sky-blue (#0b7fc4), z = +25.4..+32.2
+  // Row 6: 4 LFO / motion chips in flat Lab sky-blue (#0b7fc4), z = +25.5..+32.8
   p.chips = Array.from({ length: 4 }, (_, i) => {
     const cx = (i - 1.5) * 14.5, k = sources + i * 3;
     for (let j = 0; j < 3; ++j)
-      dial(k + j, cx + 4.35 * (j - 1), 30.2, 0.88, MOTION_COLOR, '', 4.1, [2.05, 1.65], 'motion');
+      dial(k + j, cx + 4.35 * (j - 1), 29.3, 0.84, MOTION_COLOR, '', 4.2, [2.05, 1.45], 'motion');
     return { cx, k, phase: 0 };
   });
 
@@ -377,23 +381,23 @@ function panel(song, lab) {
     c2d.fillStyle = accent;
     c2d.fillRect(0, 0, Wpx, Math.max(4, Sy(1.1)));
 
-    // 2. Header left: family glyph + Lab name + channel/slot subtitle + On pill
+    // 2. Header left: family glyph + Lab name + channel/slot subtitle + On pill (>= 12 px on 360px phones)
     const famGlyph = W.S88Labs?.glyphs?.[kind + '-kind'] || W.S88Labs?.glyphs?.[kind] || W.S88Labs?.glyphs?.drive || '';
-    drawGlyph(c2d, famGlyph, X(-26.2), Y(-29.7), Sy(2.9), accent);
+    drawGlyph(c2d, famGlyph, X(-26.8), Y(-30.0), Sy(3.0), accent);
     c2d.fillStyle = INK_HEX;
-    c2d.font = `700 ${Math.round(Sy(2.45))}px "Avenir Next", Avenir, system-ui, sans-serif`;
+    c2d.font = `700 ${Math.round(Sy(2.85))}px "Avenir Next", Avenir, system-ui, sans-serif`;
     c2d.textAlign = 'left';
     c2d.textBaseline = 'middle';
-    c2d.fillText(sheet.name, X(-23.8), Y(-29.8), Sx(19.5));
+    c2d.fillText(sheet.name, X(-24.2), Y(-30.0), Sx(19.6));
     c2d.fillStyle = SOFT_HEX;
-    c2d.font = `600 ${Math.round(Sy(1.32))}px "Avenir Next", Avenir, system-ui, sans-serif`;
-    c2d.fillText(name + ' · ' + (args.slot + 1), X(-23.8), Y(-27.2), Sx(19.5));
+    c2d.font = `600 ${Math.round(Sy(2.15))}px "Avenir Next", Avenir, system-ui, sans-serif`;
+    c2d.fillText(name + ' · ' + (args.slot + 1), X(-24.2), Y(-26.8), Sx(19.6));
     c2d.fillStyle = isOn ? OUTPUT_COLOR : SOFT_HEX;
-    c2d.font = `700 ${Math.round(Sy(1.15))}px "Avenir Next", Avenir, system-ui, sans-serif`;
-    c2d.fillText(isOn ? 'ON' : 'OFF', X(-23.2), Y(-24.0));
+    c2d.font = `700 ${Math.round(Sy(2.15))}px "Avenir Next", Avenir, system-ui, sans-serif`;
+    c2d.fillText(isOn ? 'ON' : 'OFF', X(-23.0), Y(-23.6));
 
-    // 3. White live plot card (x: -4..+25.5, z: -31.6..-20.6) with soft shadow & family curve
-    const px0 = X(-4.0), py0 = Y(-31.5), pw = Sx(29.5), ph = Sy(10.6);
+    // 3. White live plot card (x: -4..+25.5, z: -31.8..-21.2) with soft shadow & family curve
+    const px0 = X(-4.0), py0 = Y(-31.8), pw = Sx(29.5), ph = Sy(10.5);
     c2d.save();
     c2d.shadowColor = 'rgba(24,30,34,0.12)';
     c2d.shadowBlur = Math.max(4, Sy(0.55));
@@ -411,79 +415,79 @@ function panel(song, lab) {
     drawPlotSvg(c2d, html, px0 + Sx(0.8), py0 + Sy(0.5), pw - Sx(1.6), ph - Sy(1.0), accent, false);
     c2d.restore();
 
-    // Soft section divider lines
+    // Crisp section divider lines
     c2d.strokeStyle = LINE_HEX;
-    c2d.lineWidth = Math.max(1, Sy(0.1));
-    for (const divZ of [-19.8, -13.6, -8.3, -2.3, 24.8]) {
+    c2d.lineWidth = Math.max(1, Sy(0.12));
+    for (const divZ of [-20.7, -11.6, -7.2, 1.0, 25.3]) {
       c2d.beginPath();
       c2d.moveTo(X(-28.8), Y(divZ));
       c2d.lineTo(X(28.8), Y(divZ));
       c2d.stroke();
     }
 
-    // 4. Preset cards (4 crisp white cards with miniature family plots + titles)
+    // 4. Preset cards (4 crisp white cards with miniature family plots + >= 12 px titles)
     for (const q of p.controls) {
       if (!q.icon) continue;
       const on = !!q.value;
-      const cx0 = X(q.x - 6.6), cy0 = Y(q.z - 2.0), cw = Sx(13.2), ch = Sy(4.0);
+      const cx0 = X(q.x - 6.6), cy0 = Y(q.z - 1.9), cw = Sx(13.2), ch = Sy(3.8);
       roundRect(c2d, cx0, cy0, cw, ch, Math.max(3, Sy(0.45)));
-      c2d.fillStyle = on ? '#f3f7fa' : CARD_HEX;
+      c2d.fillStyle = on ? '#edf4fa' : CARD_HEX;
       c2d.fill();
       c2d.strokeStyle = on ? accent : LINE_HEX;
-      c2d.lineWidth = on ? Math.max(2, Sy(0.24)) : Math.max(1, Sy(0.1));
+      c2d.lineWidth = on ? Math.max(2, Sy(0.24)) : Math.max(1, Sy(0.12));
       c2d.stroke();
-      drawPlotSvg(c2d, q.icon, cx0 + Sx(0.6), cy0 + Sy(0.25), cw - Sx(1.2), ch * 0.62, accent, true);
+      drawPlotSvg(c2d, q.icon, cx0 + Sx(0.6), cy0 + Sy(0.15), cw - Sx(1.2), ch * 0.48, accent, true);
       c2d.fillStyle = on ? accent : INK_HEX;
-      c2d.font = `700 ${Math.max(8, Math.round(Sy(0.95)))}px "Avenir Next", Avenir, system-ui, sans-serif`;
+      c2d.font = `700 ${Math.round(Sy(2.15))}px "Avenir Next", Avenir, system-ui, sans-serif`;
       c2d.textAlign = 'center';
       c2d.textBaseline = 'middle';
-      c2d.fillText(q.label, X(q.x), cy0 + ch * 0.84, cw - Sx(0.8));
+      c2d.fillText(q.label, X(q.x), cy0 + ch * 0.76, cw - Sx(0.8));
     }
 
-    // 5. Parts bank cards (subtle alternating light alabaster columns with A/B/C headers)
+    // 5. Parts bank cards (subtle alternating light alabaster columns with crisp >= 12 px A/B/C headers)
     for (let i = 0; i < count; ++i) {
       const cx = ((i % across + 0.5) / across - 0.5) * 58;
       const z0 = bankTop + gap * Math.floor(i / across);
-      const bx = X(cx - width / 2 + 0.25), by = Y(z0 + 0.18), bw = Sx(width - 0.5), bh = Sy(gap - 0.36);
+      const bx = X(cx - width / 2 + 0.25), by = Y(z0 + 0.14), bw = Sx(width - 0.5), bh = Sy(gap - 0.28);
       roundRect(c2d, bx, by, bw, bh, Math.max(2, Sy(0.35)));
-      c2d.fillStyle = i % 2 ? '#f4f6f6' : CARD_HEX;
+      c2d.fillStyle = i % 2 ? '#eef1f2' : CARD_HEX;
       c2d.fill();
       c2d.strokeStyle = LINE_HEX;
-      c2d.lineWidth = Math.max(1, Sy(0.08));
+      c2d.lineWidth = Math.max(1, Sy(0.1));
       c2d.stroke();
       c2d.fillStyle = accent;
-      c2d.font = `700 ${Math.max(8, Math.round(Sy(1.05)))}px "Avenir Next", Avenir, system-ui, sans-serif`;
+      c2d.font = `700 ${Math.round(Sy(2.15))}px "Avenir Next", Avenir, system-ui, sans-serif`;
       c2d.textAlign = 'left';
       c2d.textBaseline = 'middle';
-      c2d.fillText(letter(i), bx + Sx(0.55), Y(z0 + 0.85));
+      c2d.fillText(letter(i), bx + Sx(0.5), Y(z0 + 0.92));
     }
 
-    // 6. LFO / motion chips (4 soft sky-blue cards along bottom with wave curves)
+    // 6. LFO / motion chips (4 soft sky-blue cards along bottom with wave curves & >= 12 px titles)
     for (const [i, chip] of p.chips.entries()) {
-      const lx = X(chip.cx - 6.7), ly = Y(25.3), lw = Sx(13.4), lh = Sy(7.0);
+      const lx = X(chip.cx - 6.7), ly = Y(25.55), lw = Sx(13.4), lh = Sy(7.2);
       roundRect(c2d, lx, ly, lw, lh, Math.max(3, Sy(0.45)));
-      c2d.fillStyle = '#f2f8fc';
+      c2d.fillStyle = '#edf6fc';
       c2d.fill();
-      c2d.strokeStyle = 'rgba(11,127,196,0.28)';
-      c2d.lineWidth = Math.max(1, Sy(0.11));
+      c2d.strokeStyle = 'rgba(11,127,196,0.42)';
+      c2d.lineWidth = Math.max(1, Sy(0.12));
       c2d.stroke();
       c2d.fillStyle = MOTION_COLOR;
-      c2d.font = `700 ${Math.max(8, Math.round(Sy(0.95)))}px "Avenir Next", Avenir, system-ui, sans-serif`;
+      c2d.font = `700 ${Math.round(Sy(2.15))}px "Avenir Next", Avenir, system-ui, sans-serif`;
       c2d.textAlign = 'left';
       c2d.textBaseline = 'middle';
-      c2d.fillText('LFO ' + (i + 1), lx + Sx(0.65), Y(26.4));
+      c2d.fillText('LFO ' + (i + 1), lx + Sx(0.55), Y(26.65));
       if (chip.wave && W.S88ModBar?.wave) {
         const d = W.S88ModBar.wave({ ...chip.wave, phase: 0 });
         c2d.save();
         c2d.strokeStyle = MOTION_COLOR;
-        c2d.lineWidth = Math.max(1.3, Sy(0.16));
+        c2d.lineWidth = Math.max(1.5, Sy(0.18));
         c2d.lineCap = 'round';
         c2d.lineJoin = 'round';
         for (const pts of W.S88Display.strokes(d)) {
           c2d.beginPath();
           for (let j = 0; j < pts.length; j += 2) {
-            const wx = X(chip.cx + 0.8 + (pts[j] - 18) * 5.2 / 18);
-            const wy = Y(26.5 + (pts[j + 1] - 9) * 1.15 / 9);
+            const wx = X(chip.cx + 1.4 + (pts[j] - 18) * 4.8 / 18);
+            const wy = Y(26.65 + (pts[j + 1] - 9) * 1.0 / 9);
             if (!j) c2d.moveTo(wx, wy); else c2d.lineTo(wx, wy);
           }
           c2d.stroke();
@@ -492,7 +496,7 @@ function panel(song, lab) {
       }
     }
 
-    // 7. Flat Lab control rings, icons, labels & values for every knob
+    // 7. Flat Lab control rings, icons, crisp high-contrast labels & value readouts (>= 12 px on 360px phones)
     for (const q of p.controls) {
       if (q.kind !== 'knob') continue;
       const u = Math.max(0, Math.min(1, ((q.live ?? q.value) - q.min) / (q.max - q.min || 1)));
@@ -504,31 +508,49 @@ function panel(song, lab) {
       c2d.lineCap = 'round';
       c2d.beginPath();
       c2d.arc(cx, cy, rr, a0, a1);
-      c2d.strokeStyle = '#dde2e4';
-      c2d.lineWidth = Math.max(1.5, Sx(Math.min(0.28, q.r * 0.24)));
+      c2d.strokeStyle = '#c5cdd1';
+      c2d.lineWidth = Math.max(1.8, Sx(Math.min(0.30, q.r * 0.26)));
       c2d.stroke();
       c2d.beginPath();
       c2d.arc(cx, cy, rr, a0, aNow);
       c2d.strokeStyle = secCol;
       c2d.stroke();
-      // Exact flat Lab SVG icon beside/above knob when room permits
-      if (q.glyph && q.r >= 0.85) {
-        drawGlyph(c2d, q.glyph, X(q.x - q.r * 1.65), Y(q.z - q.r * 0.75), Sx(Math.min(1.85, q.r * 1.15)), secCol);
+      // Exact flat Lab SVG icon beside/above knob when room permits (main/whole/output knobs)
+      const isMainOrWhole = q.section === 'main' || q.section === 'output' || q.section === 'whole';
+      const isMotion = q.section === 'motion';
+      const isPart = q.section === 'part';
+      if (q.glyph && isMainOrWhole && q.r >= 0.85) {
+        drawGlyph(c2d, q.glyph, X(q.x - q.r * 1.75), Y(q.z - q.r * 0.7), Sx(Math.min(1.85, q.r * 1.15)), secCol);
       }
-      // Label below knob
-      const labelH = Math.max(7, Math.round(Sy(Math.min(0.92, Math.max(0.56, q.r * 0.68)))));
-      c2d.fillStyle = INK_HEX;
-      c2d.font = `600 ${labelH}px "Avenir Next", Avenir, system-ui, sans-serif`;
-      c2d.textAlign = 'center';
-      c2d.textBaseline = 'top';
-      const maxW = Sx(Math.max(2.6, (q.span || q.r * 3) - 0.3));
-      c2d.fillText(q.legend || q.label, cx, Y(q.z + q.r * 1.18), maxW);
-      // Current value readout for spacious main/routing/output knobs
-      if (q.r >= 1.1) {
-        const valStr = q.format ? q.format(q.live ?? q.value) : (Math.round(q.live ?? q.value) + (q.unit || ''));
-        c2d.fillStyle = SOFT_HEX;
-        c2d.font = `500 ${Math.max(6, Math.round(labelH * 0.82))}px "Avenir Next", Avenir, system-ui, sans-serif`;
-        c2d.fillText(valStr, cx, Y(q.z + q.r * 1.18) + labelH * 1.05, maxW);
+      if (isPart) {
+        // Side-by-side layout inside parts bank: crisp label sits to the right of its knob, never colliding with neighbors or LFOs
+        const labelCm = Math.min(2.15, Math.max(1.55, dy * 0.74));
+        const labelH = Math.max(10, Math.round(Sy(labelCm)));
+        c2d.fillStyle = INK_HEX;
+        c2d.font = `700 ${labelH}px "Avenir Next", Avenir, system-ui, sans-serif`;
+        c2d.textAlign = 'left';
+        c2d.textBaseline = 'middle';
+        const lx = X(q.x + q.r * 1.45);
+        const maxW = Sx(Math.max(2.4, q.span || 3.8));
+        c2d.fillText(q.legend || q.label, lx, cy, maxW);
+      } else {
+        const labelCm = isMainOrWhole ? 2.18 : isMotion ? 2.05 : 2.0;
+        const labelH = Math.max(10, Math.round(Sy(labelCm)));
+        c2d.fillStyle = INK_HEX;
+        c2d.font = `700 ${labelH}px "Avenir Next", Avenir, system-ui, sans-serif`;
+        c2d.textAlign = 'center';
+        c2d.textBaseline = 'top';
+        const maxW = Sx(Math.max(3.2, (q.span || q.r * 3) - 0.2));
+        const labelY = Y(q.z + q.r * (isMainOrWhole ? 1.24 : 1.15));
+        c2d.fillText(q.legend || q.label, cx, labelY, maxW);
+        // Current value readout for main/routing/output knobs (>= 12 px on 360px, dark ink against white)
+        if (isMainOrWhole) {
+          const valStr = q.format ? q.format(q.live ?? q.value) : (Math.round(q.live ?? q.value) + (q.unit || ''));
+          const valH = Math.max(10, Math.round(Sy(2.15)));
+          c2d.fillStyle = SOFT_HEX;
+          c2d.font = `600 ${valH}px "Avenir Next", Avenir, system-ui, sans-serif`;
+          c2d.fillText(valStr, cx, labelY + labelH * 1.02, maxW);
+        }
       }
     }
   };

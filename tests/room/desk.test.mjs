@@ -434,17 +434,19 @@ test('The apparatus responds to channel signal and stops in silence and bypass',
   } finally { desk.level = prior; }
 });
 
-test('The seated band uses the song faders with room above unity',()=>{
+test('The seated band uses the song faders up to unity (100 ceiling)',()=>{
   Doc.load(song);
   const controls = desk.panel(M.song).controls.filter(q=>q.travel);
   assert.equal(controls.length,song.tracks.length+song.buses.length+1);
   for (const q of controls) {
     const read = () => q.keys.reduce((x,k)=>x[k],M.song);
     assert.equal(q.value,read(),q.path);
-    assert(q.value<q.max && q.up(q.value)<100 && q.up(100)<100,q.path);
-    assert(C.exec(q.command,{...q.args,value:112}));
-    assert.equal(read(),112,q.path);
-    assert.equal(q.keys.reduce((x,k)=>x[k],Hosts.expand(M.song,false)),112,q.path);
+    assert.equal(q.max,100,q.path);
+    assert.equal(q.up(100),100,q.path);
+    const next = q.value === 92 ? 72 : 92;
+    assert(C.exec(q.command,{...q.args,value:next}));
+    assert.equal(read(),next,q.path);
+    assert.equal(q.keys.reduce((x,k)=>x[k],Hosts.expand(M.song,false)),next,q.path);
     Doc.undo();
     assert.equal(read(),q.value,q.path);
   }

@@ -116,12 +116,12 @@ const consoleParts = k => {
     return box;
   });
 };
-/** console-height sloped Lab panel solids & size (matches desk height y=74..106, no Lab on the floor) */
-const MACHINE_SIZE = [66, 72, 106];
+/** console-height sloped Lab panel solids & size (matches desk height y=74..106 and preserves legacy 66x55 floor footprint) */
+const MACHINE_SIZE = [66, 58, 106];
 const MACHINE_SOLIDS = [
-  ['box', -24, 0, 0, 7, 56, 66],
-  ['box', 24, 0, 0, 7, 56, 66],
-  ['box', 0, 0, 64, 66, 72, 42],
+  ['box', -24, 0, 0, 7, 52, 66],
+  ['box', 24, 0, 0, 7, 52, 66],
+  ['box', 0, 0, 64, 66, 55, 42],
 ];
 /** its solids: those that stand at its rim, and the wheel itself @param {any} t */
 const solidsOf = t => { const k = kind(t.kind), g = k.gear; if (t.kind === 'desk') return consoleParts(k); if (t.kind === 'machine') return MACHINE_SOLIDS; if (t.kind === 'robot') return k.solids.slice(0, 4); if (t.kind==='projector') return projected(t).solids; if (t.kind === 'screen' || t.kind === 'cloth') return screened(t).solids; if (t.box) return cased(t); if (!g) return k.solids; const r = rim(t); return [...k.solids.map((/** @type {any[]} */ q, /** @type {number} */ i) => (g.rim.includes(i) ? [q[0], q[1] + arm(t), ...q.slice(2)] : q)), ['cylinder', 0, 0, 0, Math.max(0.5, r - 0.15), g.high]]; };

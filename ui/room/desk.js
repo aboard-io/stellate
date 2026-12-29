@@ -390,6 +390,15 @@ function under(t,line,touch,unit,aim = false,room = null) {
       const [w,h] = q.hit;
       if (Math.abs(x-q.x)<w && Math.abs(z-q.z)<h) { hitCtrl = { part:q,p:q,far,px }; break; }
     }
+    if (!hitCtrl && touch && room?.state?.locked && px >= 4.2) {
+      let best = null, least = Infinity;
+      for (const q of l.controls) {
+        const [w,h] = q.hit;
+        const dist = W.S88RoomHand.score(x-q.x,z-q.z,w,h,px,true);
+        if (dist < least) { least = dist; best = { part:q,p:q,far,px }; }
+      }
+      hitCtrl = best;
+    }
   } else {
     let best, least = Infinity;
     for (const q of l.controls) {
@@ -404,7 +413,7 @@ function under(t,line,touch,unit,aim = false,room = null) {
     }
     hitCtrl = best;
   }
-  if (hitCtrl && (px >= minimum || (!touch && px >= 2.2) || (touch && px >= 8))) return hitCtrl;
+  if (hitCtrl && (px >= minimum || (!touch && px >= 2.2) || (touch && (px >= 8 || (room?.state?.locked && px >= 4.2))))) return hitCtrl;
   if (px < minimum) return { far, px, zoom: true,
     module: t.seq ? null : under(t,line,touch,unit,true) };
   return hitCtrl;

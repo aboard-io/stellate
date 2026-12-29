@@ -305,11 +305,14 @@ function compareKeys(a, b) {
   for (let i = 0; i < 4; ++i) if (a[i] !== b[i]) return a[i] - b[i];
   return 0;
 }
-/** Arrange all Lab machines in a tidy console-height rack/desk beside the console,
- *  laid out left-to-right in exact signal-flow chain order. @param {any} s @param {any} table */
-function arrangeLabs(s, table) {
+/** Place newly added Lab machines in a tidy console-height rack/desk beside the console
+ *  in signal-flow chain order without ever moving existing hand-placed Labs.
+ *  @param {any} s @param {any} table @param {Set<number> | number[] | null} [onlySlots] */
+function arrangeLabs(s, table, onlySlots = null) {
   if (!table?.things) return table;
-  const machines = table.things.filter((/** @type {any} */ q) => q.kind === 'machine');
+  const allow = onlySlots ? (onlySlots instanceof Set ? onlySlots : new Set(onlySlots)) : null;
+  if (allow && !allow.size) return table;
+  const machines = table.things.filter((/** @type {any} */ q) => q.kind === 'machine' && (!allow || allow.has(q.slot)));
   if (!machines.length) return table;
   const rank = new Map(busOrder(s).map((g, i) => [g, i]));
   const ordered = machines.slice().sort((/** @type {any} */ a, /** @type {any} */ b) =>
@@ -321,17 +324,62 @@ function arrangeLabs(s, table) {
   // Sit beside the console on its left (clear of stereo mics at x=-34..+34, y=230), flowing left-to-right into the desk.
   const rightEdge = desk ? Math.min(desk.x - deskWidth(s) / 2 - 14, -76) : Math.round(ordered.length * pitch / 2);
   const perRow = Math.min(ordered.length, ordered.length <= 5 ? ordered.length : Math.ceil(ordered.length / 2));
+  const moveIds = new Set(ordered.map((/** @type {any} */ m) => 'g' + m.slot));
+  const occupied = T.bodies(table, T.loop(s)).filter((/** @type {any} */ b) => !moveIds.has(b.id));
+  const Solid = /** @type {any} */ (window).S88TableSolid;
   const spots = new Map();
-  let minX = Infinity;
-  ordered.forEach((/** @type {any} */ m, idx) => {
-    const r = Math.floor(idx / perRow);
-    const inRow = Math.min(perRow, ordered.length - r * perRow);
-    const col = idx - r * perRow;
-    const x = Math.round(rightEdge - 33 - (inRow - 1 - col) * pitch);
-    const y = Math.round(bankY - r * rowDepth);
-    minX = Math.min(minX, x - 35);
-    spots.set(m.slot, { x, y, turn: bankTurn });
-  });
+  let minX = Infinity, maxY = -Infinity;
+
+  // Build candidate slots in signal-flow left-to-right order; skip any slot occupied by existing/hand-placed things.
+  const freeSlots = [];
+  const rowsToTry = Math.max(4, Math.ceil(ordered.length / Math.max(1, perRow)) + 2);
+  const colsToTry = Math.max(perRow, 8);
+  const tryCols = ordered.length <= 5 ? ordered.length : perRow;
+  // First try the canonical compact block (same coordinates as fresh stand.all)
+  const canonical = [];
+  for (let idx = 0; idx < ordered.length; ++idx) {
+    const r = Math.floor(idx / tryCols);
+    const inRow = Math.min(tryCols, ordered.length - r * tryCols);
+    const col = idx - r * tryCols;
+    canonical.push([Math.round(rightEdge - 33 - (inRow - 1 - col) * pitch), Math.round(bankY - r * rowDepth)]);
+  }
+  const candFits = (/** @type {any} */ m, /** @type {number} */ x, /** @type {number} */ y, /** @type {any[]} */ against) =>
+    !Solid || Solid.clear({ id: 'g' + m.slot, x, y, turn: bankTurn, solids: T.solidsOf(m) }, against);
+  const canUseCanonical = ordered.every((/** @type {any} */ m, idx) =>
+    candFits(m, canonical[idx][0], canonical[idx][1], occupied));
+
+  if (canUseCanonical) {
+    ordered.forEach((/** @type {any} */ m, idx) => {
+      const [x, y] = canonical[idx];
+      minX = Math.min(minX, x - 35);
+      maxY = Math.max(maxY, y);
+      spots.set(m.slot, { x, y, turn: bankTurn });
+    });
+  } else {
+    // Expand outward row by row from the console's left edge, picking the first free spot for each new Lab.
+    const grid = [];
+    for (let r = 0; r < rowsToTry; ++r) {
+      const y = Math.round(bankY - r * rowDepth);
+      for (let col = 0; col < colsToTry; ++col) {
+        grid.push([Math.round(rightEdge - 33 - col * pitch), y]);
+      }
+    }
+    const taken = occupied.slice();
+    for (const m of ordered) {
+      let chosen = null;
+      for (const [x, y] of grid) {
+        if (candFits(m, x, y, taken)) { chosen = [x, y]; break; }
+      }
+      if (!chosen && Solid) {
+        chosen = Solid.near({ id: 'g' + m.slot, x: Math.round(rightEdge - 33), y: Math.round(bankY), turn: bankTurn, solids: T.solidsOf(m) }, taken, [], 4);
+      }
+      const [x, y] = chosen || [m.x, m.y];
+      minX = Math.min(minX, x - 35);
+      maxY = Math.max(maxY, y);
+      spots.set(m.slot, { x, y, turn: bankTurn });
+      taken.push({ id: 'g' + m.slot, x, y, turn: bankTurn, solids: T.solidsOf(m) });
+    }
+  }
   let changed = false;
   const things = table.things.map((/** @type {any} */ q) => {
     const at_ = spots.get(q.slot);
@@ -343,10 +391,38 @@ function arrangeLabs(s, table) {
   let roomBox = table.room;
   if (roomBox && Number.isFinite(minX)) {
     const needW = Math.round(Math.min(4000, Math.max(roomBox.w, (-minX + 68) * 2)));
-    const needD = Math.round(Math.min(4000, Math.max(roomBox.d, (bankY + 150) * 2)));
+    const needD = Math.round(Math.min(4000, Math.max(roomBox.d, (Math.max(bankY, maxY) + 150) * 2)));
     if (needW > roomBox.w || needD > roomBox.d) { roomBox = { ...roomBox, w: needW, d: needD }; changed = true; }
   }
   return changed ? T.state({ ...table, room: roomBox, things }, T.loop(s)) : table;
+}
+/** Reorder only the Labs already standing in the console bank row when insert order changes;
+ *  hand-placed Labs elsewhere in the room stay exactly where they were put. @param {any} s @param {any} table */
+function reorderBankLabs(s, table) {
+  if (!table?.things) return table;
+  const desk = table.things.find((/** @type {any} */ q) => q.kind === 'desk');
+  const bankY = desk ? desk.y : 186;
+  const bankTurn = desk ? desk.turn : 0;
+  const rightEdge = desk ? Math.min(desk.x - deskWidth(s) / 2 - 14, -76) : 350;
+  const bankLabs = table.things.filter((/** @type {any} */ q) =>
+    q.kind === 'machine' && q.turn === bankTurn && q.x <= rightEdge &&
+    q.y <= bankY + 1 && Math.abs(((bankY - q.y) % 82 + 82) % 82) < 1.5);
+  if (bankLabs.length < 2) return table;
+  const rank = new Map(busOrder(s).map((g, i) => [g, i]));
+  const ordered = bankLabs.slice().sort((/** @type {any} */ a, /** @type {any} */ b) =>
+    compareKeys(chainKey(s, a.insert, rank), chainKey(s, b.insert, rank)) || a.slot - b.slot);
+  const coords = bankLabs.map((/** @type {any} */ m) => ({ x: m.x, y: m.y, turn: m.turn }))
+    .sort((a, b) => (b.y - a.y) || (a.x - b.x));
+  const spots = new Map();
+  ordered.forEach((/** @type {any} */ m, i) => spots.set(m.slot, coords[i]));
+  let changed = false;
+  const things = table.things.map((/** @type {any} */ q) => {
+    const at_ = spots.get(q.slot);
+    if (!at_ || (q.x === at_.x && q.y === at_.y)) return q;
+    changed = true;
+    return { ...q, x: at_.x, y: at_.y };
+  });
+  return changed ? T.state({ ...table, things }, T.loop(s)) : table;
 }
 // Use the same address maps as lanes and controllers, before indices
 // change. Both edits belong to the command that moved or removed the lab.
@@ -370,7 +446,7 @@ function followLabs(s, map) {
     if (insert !== q.insert) next = { ...next, things:next.things.map((/** @type {any} */ o) =>
       o.slot === q.slot ? { ...o,insert } : o) };
   }
-  if (next !== state) next = arrangeLabs(s, next);
+  if (next !== state) next = reorderBankLabs(s, next);
   return next === state ? [] : kept(s,next);
 }
 /** @param {any} s */
@@ -439,11 +515,15 @@ function furnish(s, table) {
   const at = desk || next.things.at(-1);
   if (at?.kind !== 'desk') return next;
   const list = unplaced(s, next).slice(0, T.MOST - next.things.length);
+  const addedSlots = new Set();
   for (const lab of list) {
     const q = stood(next, 'machine', { x: -110, y: 186 }, { insert: lab.insert });
-    if (q.next) next = q.next;
+    if (q.next) {
+      next = q.next;
+      if (q.slot != null) addedSlots.add(q.slot);
+    }
   }
-  next = arrangeLabs(s, next);
+  if (addedSlots.size) next = arrangeLabs(s, next, addedSlots);
   return T.seq.seat(s,next);
 }
 const NAMES = (/** @type {any} */ s, /** @type {any} */ v) => { const q = read(s); return q == null ? null : typeof v === 'string' ? T.slotFor(q, v) : v; };

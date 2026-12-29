@@ -467,6 +467,30 @@
   }
 }
 
+/* Transform button in the Room HUD: always high-contrast ink, never white-on-white when pressed/chosen */
+.pl.rh-root [data-k="room-transform"] {
+  min-height: 44px;
+  background: rgba(251, 251, 250, 0.96);
+  color: #141619;
+  box-shadow: 0 4px 14px rgba(24, 30, 34, 0.24), 0 1px 2px rgba(24, 30, 34, 0.12);
+}
+.pl.rh-root [data-k="room-transform"]:hover {
+  background: #ffffff;
+  color: #141619;
+}
+.pl.rh-root [data-k="room-transform"]:active,
+.pl.rh-root [data-k="room-transform"][aria-pressed="true"],
+.pl.rh-root [data-k="room-transform"].on {
+  background: #141619;
+  color: #ffffff;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+.pl.rh-root [data-k="room-transform"]:focus-visible {
+  outline: 3px solid #0b1018;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #fff9e2;
+}
+
 /* While locked in, tuck away room navigation & throw tray so controls fill the screen cleanly. */
 .rh-root[data-locked="1"] .rh-nav,
 .rh-root[data-locked="1"] .tb-tray,

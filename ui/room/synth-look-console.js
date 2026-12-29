@@ -285,14 +285,14 @@ function make(p) {
   if (p.head) for (const q of [...p.head.fixed,...p.head.live]) q.colour = paint(q.c);
   function syncFacePic(P, px) {
     if (!machine || !p.paintFace || !P.room?.picture || typeof W.document?.createElement !== 'function') return null;
-    const tier = px >= 7 ? 2 : 1;
+    const tier = px >= 4.5 ? 2 : 1;
     const stamp = p.faceStamp ? p.faceStamp() : '';
     if (facePic && facePic.tex && faceStamp === stamp && faceTier >= tier) return facePic.tex;
-    const cw = tier === 2 ? 1200 : 600, ch = tier === 2 ? 1320 : 660;
+    const cw = tier === 2 ? 1440 : 600, ch = tier === 2 ? 1584 : 660;
     const cv = facePic?.canvas || W.document.createElement('canvas');
     if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
     const c2d = cv.getContext('2d');
-    if (!c2d) return null;
+    if (!c2d || typeof c2d.save !== 'function') return null;
     p.paintFace(c2d, cw, ch);
     if (!facePic || !facePic.tex) {
       facePic = P.room.picture(cv);
