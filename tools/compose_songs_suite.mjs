@@ -33,7 +33,10 @@ export function createCompositionEnv() {
   require(path.join(ROOT, 'ui/os/core/defs.js'));
   require(path.join(ROOT, 'ui/os/host/host.js'));
   require(path.join(ROOT, 'ui/os/music/theory.js'));
+  require(path.join(ROOT, 'ui/os/music/chord-kinds.js'));
+  require(path.join(ROOT, 'ui/os/music/chord-line.js'));
   require(path.join(ROOT, 'ui/os/music/abc.js'));
+  global.window.S88Abc = globalThis.S88Abc;
   require(path.join(ROOT, 'ui/os/music/phrase.js'));
   require(path.join(ROOT, 'ui/os/music/counterpoint.js'));
   require(path.join(ROOT, 'ui/os/music/harmony.js'));
@@ -439,7 +442,8 @@ export async function composeAllSongs(env = createCompositionEnv()) {
     for (const line of spec.cmds) {
       await repl.run(line, (k, msg) => { if (k === 'err') { errs.push(`${line}: ${msg}`); console.error(`  [REPL ${spec.title}] ${line} -> ${msg}`); } });
     }
-    const noteText = errs.length ? `${errs.length} REPL msgs` : `${spec.cmds.length} commands, 0 errors`;
+    if (errs.length) throw Error(spec.title + ' ' + errs.join('\n'));
+    const noteText = `${spec.cmds.length} commands, 0 errors`;
     pushEntry(spec.title, 'REPL (S88Repl)', clone(M.song), noteText);
   }
 

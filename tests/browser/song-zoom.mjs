@@ -29,7 +29,11 @@ try {
   await p.keyboard.down('Control');
   for (let i = 0; i < 4; ++i) await p.mouse.wheel(0, -100);
   await p.keyboard.up('Control');
-  await p.waitForFunction(() => S88Surface.page.g.U.zoom > 2.5);
+  // The wheel changes zoom immediately. The lane and scroll follow on the next frame.
+  await p.waitForFunction(() => {
+    const g = S88Surface.page.g, pane = document.querySelector('.arr .lane').closest('.pane');
+    return g.U.zoom > 2.5 && g.U.ppb === g.barWide(pane);
+  });
   near(await bar(p, x), was, 0.05, 'the bar under the pointer stays');
   assert.equal(await p.evaluate(() => devicePixelRatio), 1, 'the window itself is not zoomed');
 

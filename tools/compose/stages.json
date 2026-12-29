@@ -94,7 +94,7 @@
     },
     "table": {
       "jobs": "Lay a tape loop on the table, set a clockwork to it, get both in time with the song",
-      "play": ["tools/compose/table.cjs"],
+      "play": ["tools/compose/table.cjs", "tests/room/jobs.test.mjs"],
       "guest": "tools/compose/table-guest.cjs",
       "ask": "On an empty table of sounding things, lay a loop of tape, set a clockwork beside it or build one thing by thing, lead one of its drums onto the tape, and get it all in time with the song. Work the way you really would: look at the table (room.read) when unsure, and change your mind about at least three things (another layout, another drum, another length of loop)."
     },

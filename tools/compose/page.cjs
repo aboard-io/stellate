@@ -122,7 +122,8 @@ async function page({ phone = false, song = null, title = '' } = {}) {
       draw.hidden = U().shut || phone && !finder.shut || !!room; rows.hidden ||= !!room; lay(); // (the cards ask how much room there is)
       if (U().shut) draw.replaceChildren();
       else if (U().tab === 'video') G.work('video', draw); // (a window over the song: the page's own cards)
-      else if (/^(sound|effects|mix)$/.test(U().tab)) (U().tab === 'mix' ? G.MX : G.DV).draw(draw);
+      else if (U().tab === 'mix') G.MX.draw(draw);
+      else if (/^(sound|mods|effects)$/.test(U().tab)) G.DV.draw(draw, null, U().tab);
       else draw.replaceChildren();
     });
     dock.paint(); bar.again(); room?.view?.paint?.(); lay();
