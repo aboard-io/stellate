@@ -76,6 +76,7 @@ interface TransformProgram {
 interface LiveTransform {
   program: TransformProgram; live: boolean | number; outputs?: Note[][];
   sourceFrom?: number; sourceTo?: number; seed?: number;
+  origLen?: number; origName?: string;
 }
 interface Song {
   transforms?: TransformProgram[];

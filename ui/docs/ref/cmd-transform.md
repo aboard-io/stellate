@@ -10,17 +10,19 @@ Table: Commands on this page
 | Command | What it does |
 | --- | --- |
 | [`transform.apply`](#transform-apply) | Run the grid on the pattern or the selected notes. |
+| [`transform.audition`](#transform-audition) | Switch between hearing the original notes and the transformed notes without changing the song. |
 | [`transform.branch`](#transform-branch) | Send a copy of the notes to the row below. |
 | [`transform.check`](#transform-check) | Check the voices for parallel fifths and octaves, crossing, range and dissonance. |
 | [`transform.join`](#transform-join) | Merge the notes into the row above. |
 | [`transform.make`](#transform-make) | Start a grid from scratch or copy a preset. |
 | [`transform.open`](#transform-open) | Open a grid from the song, a preset or SPL text. |
+| [`transform.remove`](#transform-remove) | Take the program off and restore the original notes and tracks in one undo step. |
 | [`transform.save`](#transform-save) | Save the grid in this song and return its SPL text. |
 | [`transform.tile.add`](#transform-tile-add) | Place a tile in a cell. |
 | [`transform.tile.move`](#transform-tile-move) | Move a tile. |
 | [`transform.tile.remove`](#transform-tile-remove) | Remove a tile from the grid. |
 | [`transform.tile.set`](#transform-tile-set) | Change a tile or its connections. |
-| [`transform.writeOut`](#transform-writeout) | Keep the notes and remove the live link. |
+| [`transform.writeOut`](#transform-writeout) | Make the transformed result ordinary editable notes in one undo step. |
 
 ## transform.apply
 
@@ -59,7 +61,35 @@ song.scenes[0].pats length: was 8, now 9
 song.score: added a map
 ```
 
-See also: [`transform.branch`](cmd-transform.md#transform-branch), [`transform.check`](cmd-transform.md#transform-check).
+See also: [`transform.audition`](cmd-transform.md#transform-audition), [`transform.branch`](cmd-transform.md#transform-branch).
+
+## transform.audition
+
+```text
+transform.audition [track=WHOLE] [pattern=WHOLE] [id=TEXT] [original=TRUE]
+```
+
+Switch between hearing the original notes and the transformed notes without changing the song.
+
+Table: Arguments of transform.audition
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track number, counting from 0. |
+| `pattern` | whole number | No |  |  | The pattern number, counting from 0. |
+| `id` | string | No |  |  | The link ID to audition, or "pattern" for the clip's own program. |
+| `original` | true or false | No |  |  | Hear the original notes without changing the song. |
+
+```spl alone
+track.select track=2
+note.add notes=[[0,60,2],[4,64,2]]
+transform.apply preset="canon" live=true
+transform.audition original=true
+```
+
+The song does not change.
+
+See also: [`transform.apply`](cmd-transform.md#transform-apply), [`transform.branch`](cmd-transform.md#transform-branch), [`transform.check`](cmd-transform.md#transform-check).
 
 ## transform.branch
 
@@ -88,7 +118,7 @@ transform.branch r=0 c=0 on=true
 song.transforms[0].cells[0].down: added true
 ```
 
-See also: [`transform.apply`](cmd-transform.md#transform-apply), [`transform.check`](cmd-transform.md#transform-check), [`transform.join`](cmd-transform.md#transform-join).
+See also: [`transform.apply`](cmd-transform.md#transform-apply), [`transform.audition`](cmd-transform.md#transform-audition), [`transform.check`](cmd-transform.md#transform-check), [`transform.join`](cmd-transform.md#transform-join).
 
 ## transform.check
 
@@ -118,7 +148,7 @@ transform.check preset="canon"
 
 The song does not change.
 
-See also: [`transform.apply`](cmd-transform.md#transform-apply), [`transform.branch`](cmd-transform.md#transform-branch), [`transform.join`](cmd-transform.md#transform-join), [`transform.make`](cmd-transform.md#transform-make).
+See also: [`transform.audition`](cmd-transform.md#transform-audition), [`transform.branch`](cmd-transform.md#transform-branch), [`transform.join`](cmd-transform.md#transform-join), [`transform.make`](cmd-transform.md#transform-make).
 
 ## transform.join
 
@@ -175,7 +205,7 @@ transform.make name="Mirror"
 song.transforms: added a list of 1
 ```
 
-See also: [`transform.check`](cmd-transform.md#transform-check), [`transform.join`](cmd-transform.md#transform-join), [`transform.open`](cmd-transform.md#transform-open), [`transform.save`](cmd-transform.md#transform-save).
+See also: [`transform.check`](cmd-transform.md#transform-check), [`transform.join`](cmd-transform.md#transform-join), [`transform.open`](cmd-transform.md#transform-open), [`transform.remove`](cmd-transform.md#transform-remove).
 
 ## transform.open
 
@@ -199,7 +229,41 @@ transform.open preset="canon"
 
 The song does not change.
 
-See also: [`transform.join`](cmd-transform.md#transform-join), [`transform.make`](cmd-transform.md#transform-make), [`transform.save`](cmd-transform.md#transform-save), [`transform.tile.add`](cmd-transform.md#transform-tile-add).
+See also: [`transform.join`](cmd-transform.md#transform-join), [`transform.make`](cmd-transform.md#transform-make), [`transform.remove`](cmd-transform.md#transform-remove), [`transform.save`](cmd-transform.md#transform-save).
+
+## transform.remove
+
+```text
+transform.remove [track=WHOLE] [pattern=WHOLE] [id=TEXT] [keepTracks=TRUE] [force=TRUE]
+```
+
+Take the program off and restore the original notes and tracks in one undo step.
+
+Table: Arguments of transform.remove
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | The track number, counting from 0. |
+| `pattern` | whole number | No |  |  | The pattern number, counting from 0. |
+| `id` | string | No |  |  | The link ID to remove, or "pattern" for the clip's own program. |
+| `keepTracks` | true or false | No |  |  | Keep tracks created by the program when removing it. |
+| `force` | true or false | No |  |  | Remove tracks created by the program even after manual edits. |
+
+```spl alone
+track.select track=2
+note.add notes=[[0,60,2],[4,64,2]]
+transform.apply preset="canon" live=true
+transform.remove
+```
+
+```result
+song.tracks length: was 9, now 8
+song.scenes[0].pats length: was 9, now 8
+song.score.clefs.t8: removed
+song.transformLinks length: was 1, now 0
+```
+
+See also: [`transform.make`](cmd-transform.md#transform-make), [`transform.open`](cmd-transform.md#transform-open), [`transform.save`](cmd-transform.md#transform-save), [`transform.tile.add`](cmd-transform.md#transform-tile-add).
 
 ## transform.save
 
@@ -225,7 +289,7 @@ transform.save
 
 The song does not change.
 
-See also: [`transform.make`](cmd-transform.md#transform-make), [`transform.open`](cmd-transform.md#transform-open), [`transform.tile.add`](cmd-transform.md#transform-tile-add), [`transform.tile.move`](cmd-transform.md#transform-tile-move).
+See also: [`transform.open`](cmd-transform.md#transform-open), [`transform.remove`](cmd-transform.md#transform-remove), [`transform.tile.add`](cmd-transform.md#transform-tile-add), [`transform.tile.move`](cmd-transform.md#transform-tile-move).
 
 ## transform.tile.add
 
@@ -357,7 +421,7 @@ See also: [`transform.tile.move`](cmd-transform.md#transform-tile-move), [`trans
 transform.writeOut [track=WHOLE] [pattern=WHOLE] [id=TEXT]
 ```
 
-Keep the notes and remove the live link.
+Make the transformed result ordinary editable notes in one undo step.
 
 Table: Arguments of transform.writeOut
 
@@ -365,7 +429,7 @@ Table: Arguments of transform.writeOut
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track number, counting from 0. |
 | `pattern` | whole number | No |  |  | The pattern number, counting from 0. |
-| `id` | string | No |  |  | The link ID to detach. |
+| `id` | string | No |  |  | The link ID to detach, or "pattern" for the clip's own program. |
 
 ```spl alone
 track.select track=2

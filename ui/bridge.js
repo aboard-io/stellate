@@ -404,6 +404,7 @@ const playedSong = (/** @type {any} */ whole, live = false) => {
   const plan = M.stickyPlan?.(whole);
   let autos = window.S88Automation?.forEngine(whole, H && ((/** @type {any} */ x) => H.expand(x, false)), plan) || [];
   if (plan) whole = { ...whole, tracks: plan.tracks };
+  if (M.txPlayed) whole = M.txPlayed(whole);
   if (live) {
     if (current && T.playing && heldModels.size)
       autos = autos.filter((/** @type {{id:string}} */ row) => !heldModels.has(row.id));

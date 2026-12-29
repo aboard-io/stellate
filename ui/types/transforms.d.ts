@@ -205,8 +205,10 @@ interface S88IconSvgMap {
 
 interface TransformGridOpts {
   program?: TransformProgram | null | undefined;
-  live?: boolean;
-  canWriteOut?: boolean;
+  title?: string;
+  closeKey?: string;
+  attached?: boolean;
+  hearOriginal?: boolean;
   allowEmptyApply?: boolean;
   previewOnMount?: boolean;
   sourceNotes?: readonly Note[] | (() => readonly Note[]);
@@ -214,8 +216,10 @@ interface TransformGridOpts {
   onPreview?(result: TransformRunResult | null, prog: TransformProgram, opts: { live: boolean }): void;
   onApply?(prog: TransformProgram, opts: { live: boolean; result: TransformRunResult | null }): void;
   onWriteOut?(prog: TransformProgram): void;
-  onPlay?(result: TransformRunResult | null, prog: TransformProgram): void;
-  onHear?(notes: readonly TransformNote[], cell: TransformCell | null): void;
+  onRemove?(prog: TransformProgram): void;
+  onHearOriginal?(original: boolean): void;
+  onPlay?(result: TransformRunResult | null, prog: TransformProgram, opts?: { original: boolean }): void;
+  onHear?(notes: readonly Note[], cell: TransformCell | null): void;
   onClose?(): void;
 }
 
@@ -232,16 +236,6 @@ interface S88TransformGridApi {
   mount(host: HTMLElement, opts?: TransformGridOpts): TransformGridHandle;
   makeIconSvg(name: string, accentColor?: string): SVGSVGElement;
   makeMiniRoll(notes: readonly Note[], color?: string): SVGSVGElement;
-}
-
-interface DawTransformsHost {
-  U: { t: number; k: number };
-  patAt(k: number, t: number): number;
-  paint(): void;
-}
-
-interface S88DawTransformsApi {
-  mount(g: DawTransformsHost, box: HTMLElement): void;
 }
 
 interface TransformSource {
@@ -296,8 +290,30 @@ interface TransformScoreSelection {
   notes?: readonly { t: number; p: number; i: number }[];
 }
 
+interface TransformRemoveArgs {
+  t?: number;
+  p?: number;
+  id?: string;
+  keepTracks?: boolean;
+  force?: boolean;
+}
+
+interface TransformRemoveResult {
+  ops: Op[];
+  error: string;
+  edited: Array<{ t: number; name: string }>;
+}
+
 interface S88AppTransformsApi {
   current: TransformProgram | null;
+  bypassed: Set<string>;
+  isOriginal(t: number, p: number, id?: string): boolean;
+  setOriginal(t: number, p: number, on: boolean, id?: string): void;
+  clearOriginal(t: number, p: number, id?: string): void;
+  playedSong(song: Song): Song;
+  attachedFor(s: Song | null | undefined, t: number, p?: number): Array<{ id: string; kind: 'pattern' | 'link'; state: NonNullable<Pattern['transform']> | NonNullable<Song['transformLinks']>[number]; label: string }>;
+  editedTracks(s: Song, t: number, p?: number, id?: string): Array<{ t: number; name: string }>;
+  buildRemoveOps(s: Song, a?: TransformRemoveArgs): TransformRemoveResult;
   resolve(s: Song, a?: TransformResolveArgs): TransformProgram | null;
   ctxOf(s: Song, t: number, extra?: { bars?: number; start?: number; seed?: number }): TransformCtxInput & { barSteps: number; beatSteps: number };
   readSourceNotes(s: Song, t: number, p: number, a?: TransformSourceArgs): TransformSource;
@@ -337,10 +353,10 @@ interface S88NotationApi {
 interface S88Model {
   notePreview?(track: number, note: number, velocity: number, durationMs: number): void;
   preview?(track: number, note: number, velocity: number): void;
+  txPlayed?: ((song: Song) => Song) | undefined;
 }
 
 declare var S88TransformTiles: S88TransformTilesApi;
 declare var S88Transforms: S88TransformsApi;
 declare var S88TransformGrid: S88TransformGridApi;
-declare var S88DawTransforms: S88DawTransformsApi | undefined;
 declare var S88IconSvgs: S88IconSvgMap | undefined;

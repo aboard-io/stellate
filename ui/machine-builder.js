@@ -116,13 +116,13 @@ function mount(el, host = {}) {
         const boxPart = state.parts.find((/** @type {{ kind?: string; notes?: Note[] }} */ p) => p.kind === 'box') || state.parts.find((/** @type {{ kind?: string; notes?: Note[] }} */ p) => p.notes?.length);
         root.S88TransformGrid.mount(host, {
           program: state.transform || root.S88Transforms?.preset('canon'),
-          live: true,
+          attached: !!state.transform,
           allowEmptyApply: true,
           previewOnMount: false,
           sourceNotes: () => boxPart?.notes || [],
           context: () => ({ key: M.song?.key || 0, scale: M.song?.scale || 'MAJOR', barSteps: 16, beatSteps: 4 }),
           onApply(prog) { P.closeMenu(); does('transform', { program: prog }); },
-          onWriteOut() { P.closeMenu(); does('transform', { program: null }); },
+          onRemove() { P.closeMenu(); does('transform', { program: null }); },
           onClose: () => P.closeMenu(),
         });
       }, { on: !!state.transform, k: 'transform' }),

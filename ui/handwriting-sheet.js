@@ -1947,7 +1947,7 @@ function mount(el, host) {
         const input = A.transforms.previewInput(song(), T(), track().cur || 0, { fromStep, toStep });
         root.S88TransformGrid.mount(host, {
           program: n?.program || root.S88Transforms?.preset('call-answer'),
-          live: true,
+          attached: !!n?.program,
           allowEmptyApply: true,
           previewOnMount: false,
           sourceNotes: input.notes,
@@ -1958,6 +1958,7 @@ function mount(el, host) {
             const args = n ? { i, id: 'tx:' + prog.id, program: prog } : { bar, id: 'tx:' + prog.id, beats, amount: 100, program: prog };
             noteAction(what, args);
           },
+          ...(n ? { onRemove: () => { P.closeMenu(); noteAction('remove', { i }); } } : {}),
           onClose: () => P.closeMenu(),
         });
       };

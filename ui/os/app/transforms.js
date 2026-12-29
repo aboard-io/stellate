@@ -411,6 +411,7 @@ function applyOps(s, a) {
   const path = ['tracks', t, 'patterns', p];
   const ops = writeNotes(pat, path, merged, targetLen);
   const targets = [t];
+  let origName = '';
   if (multiVoice) {
     /** @type {NonNullable<SongScoreMeta['clefs']>} */
     const clefs = { ...s.score?.clefs };
@@ -425,6 +426,7 @@ function applyOps(s, a) {
         targets.push(ti);
         ops.push(O.insert(['tracks'], ti, added));
       } else if (prog.id === 'fugue-4' && /^(KEYS|TRACK [0-9]+)$/.test(tr.name)) {
+        origName = tr.name;
         ops.push(O.set(['tracks', t, 'name'], VOICE_TRACK_NAMES[v - 1] || 'Soprano'));
       }
       if (!clefs['t' + ti]) {
@@ -449,13 +451,14 @@ function applyOps(s, a) {
     }
   }
   if (live) {
-    const state = { program: prog, live: 1, sourceFrom: fromStep, sourceTo: toStep, outputs,
+    const state = { program: prog, live: 1, sourceFrom: fromStep, sourceTo: toStep, origLen: pat.len, outputs,
       ...(a.seed == null ? {} : { seed: a.seed }) };
     if (multiVoice || existing.length) {
       /** @type {TransformLink} */
       const link = {
         ...state, id: uniqueId(links, 'lk-' + t + '-' + p + '-' + fromStep + '-' + prog.id),
         sourceTrack: t, sourcePattern: p, targetTracks: targets, baseNotes: notes,
+        ...(origName ? { origName } : {}),
       };
       ops.push(O.set(['transformLinks'], [...links, link]));
     } else {
@@ -615,9 +618,240 @@ function attached(lk, t, p) {
   return belongs(lk, t, p) || (lk.sourceTrack !== t && !p && lk.targetTracks.includes(t));
 }
 
+/** Non-destructive playback audition bypass keys (`clip:t:p` or `link:id`).
+ * Switching original/transformed changes playback only — never mutates the song or undo history.
+ * @type {Set<string>} */
+const bypassed = new Set();
+
+/** @param {number} t @param {number} p @param {string} [id] */
+function isOriginal(t, p, id) {
+  return bypassed.has('clip:' + t + ':' + p) || (!!id && bypassed.has('link:' + id));
+}
+
+/** @param {number} t @param {number} p @param {boolean} on @param {string} [id] */
+function setOriginal(t, p, on, id) {
+  const key = id ? 'link:' + id : 'clip:' + t + ':' + p;
+  if (on) {
+    bypassed.add(key);
+  } else {
+    bypassed.delete(key);
+    bypassed.delete('clip:' + t + ':' + p);
+    if (!id) {
+      for (const lk of (M.song?.transformLinks || [])) {
+        if (attached(lk, t, p)) bypassed.delete('link:' + lk.id);
+      }
+    }
+  }
+  M.txPlayed = bypassed.size ? transformPlayed : undefined;
+  if (typeof M.commit === 'function') M.commit();
+}
+
+/** @param {number} t @param {number} p @param {string} [id] */
+function clearOriginal(t, p, id) {
+  setOriginal(t, p, false, id);
+}
+
+/** Build a non-mutating playback copy of `song` with any audition-bypassed transforms restored to original.
+ * @param {Song} song @returns {Song} */
+function transformPlayed(song) {
+  if (!bypassed.size || !song?.tracks) return song;
+  /** @type {Track[] | null} */
+  let tracks = null;
+  const ensureTracks = () => (tracks ||= song.tracks.slice());
+  /** @param {number} ti @param {number} pi @param {Pattern} nextPat */
+  const putPat = (ti, pi, nextPat) => {
+    const list = ensureTracks();
+    const tr = list[ti];
+    if (!tr) return;
+    const pats = tr.patterns.slice();
+    pats[pi] = nextPat;
+    list[ti] = { ...tr, patterns: pats };
+  };
+  /** @param {Pattern} pat @param {StoredTransform} state @param {boolean} canShrink */
+  const restorePatCopy = (pat, state, canShrink) => {
+    const written = state.outputs?.[0];
+    if (!written) return pat;
+    const orig = isTransformLink(state) ? (state.baseNotes || []) : (state.sourceNotes || []);
+    let rest;
+    try { rest = subtract(pat.notes, written); } catch { return pat; }
+    const notes = TT.sortNotes(rest.concat(orig).map(n => ({ ...n, l: n.l ?? 1 })));
+    const len = canShrink && state.origLen
+      ? lengthFor(notes, state.origLen, barStepsOf(song))
+      : pat.len;
+    return { ...pat, len, notes, lanes: resizedLanes(pat, len) || pat.lanes };
+  };
+
+  song.tracks.forEach((tr, t) => {
+    tr.patterns.forEach((pat, p) => {
+      const st = pat.transform;
+      if (!st?.live || !st.outputs || !isOriginal(t, p)) return;
+      const hasOtherLink = (song.transformLinks || []).some(lk => lk.live && belongs(lk, t, p) && !isOriginal(t, p, lk.id));
+      putPat(t, p, restorePatCopy(pat, st, !hasOtherLink));
+    });
+  });
+
+  for (const lk of (song.transformLinks || [])) {
+    if (!lk?.live || !lk.outputs) continue;
+    const srcT = lk.sourceTrack, srcP = lk.sourcePattern ?? 0;
+    if (!isOriginal(srcT, srcP, lk.id)) continue;
+    const curTr = (tracks || song.tracks)[srcT];
+    const curPat = curTr?.patterns[srcP];
+    if (curPat) {
+      const hasOther = (song.transformLinks || []).some(o => o !== lk && o.live && belongs(o, srcT, srcP) && !isOriginal(srcT, srcP, o.id));
+      putPat(srcT, srcP, restorePatCopy(curPat, lk, !hasOther));
+    }
+    for (let i = 1; i < lk.targetTracks.length; i++) {
+      const ti = lk.targetTracks[i];
+      if (ti == null) continue;
+      const dTr = (tracks || song.tracks)[ti];
+      const dPat = dTr?.patterns[0];
+      const written = lk.outputs[i];
+      if (!dPat || !written) continue;
+      /** @type {Note[]} */
+      let kept;
+      try { kept = subtract(dPat.notes, written); } catch { kept = []; }
+      putPat(ti, 0, { ...dPat, notes: kept });
+    }
+  }
+  return tracks ? { ...song, tracks } : song;
+}
+
+/** List all live transforms attached to `(t, p)` (pattern transform and any transformLinks).
+ * @param {Song | null | undefined} s @param {number} t @param {number} [p] */
+function attachedFor(s, t, p = s?.tracks[t]?.cur ?? 0) {
+  /** @type {Array<{ id: string; kind: 'pattern' | 'link'; state: StoredTransform; label: string }>} */
+  const out = [];
+  const pat = s?.tracks[t]?.patterns[p];
+  if (pat?.transform?.live) {
+    out.push({ id: 'pattern', kind: 'pattern', state: pat.transform, label: pat.transform.program.name });
+  }
+  for (const lk of (s?.transformLinks || [])) {
+    if (lk?.live && attached(lk, t, p)) {
+      out.push({ id: lk.id, kind: 'link', state: lk, label: lk.program.name });
+    }
+  }
+  return out;
+}
+
+/** Detect derived voice tracks created by a multi-voice transform that were edited by hand since.
+ * @param {Song} s @param {number} t @param {number} [p] @param {string} [id] */
+function editedTracks(s, t, p = s.tracks[t]?.cur ?? 0, id) {
+  if (id === 'pattern') return [];
+  const links = (s.transformLinks || []).filter(lk =>
+    lk?.live && (id ? lk.id === id : attached(lk, t, p)));
+  /** @type {Array<{ t: number; name: string }>} */
+  const edited = [];
+  const seen = new Set();
+  for (const lk of links) {
+    for (let i = 1; i < lk.targetTracks.length; i++) {
+      const ti = lk.targetTracks[i];
+      if (ti == null || seen.has(ti)) continue;
+      const tr = s.tracks[ti];
+      if (!tr) continue;
+      const expected = lk.outputs?.[i] || [];
+      const pat0 = tr.patterns[0];
+      const changed = !pat0 || !O.equal(pat0.notes, expected) ||
+        tr.patterns.some((q, pi) => pi > 0 && q.notes.length > 0) ||
+        (pat0.mangles?.length || 0) > 0 || (pat0.subs?.length || 0) > 0 ||
+        (tr.clips?.length || 0) > 0;
+      if (changed) {
+        seen.add(ti);
+        edited.push({ t: ti, name: tr.name || ('Track ' + (ti + 1)) });
+      }
+    }
+  }
+  return edited;
+}
+
+/** Build atomic ops to remove transform(s) on `(t, p)` (or `a.id`), restoring original notes and removing created tracks.
+ * @param {Song} s @param {TransformRemoveArgs} [a] */
+function buildRemoveOps(s, a = {}) {
+  try {
+    const t = a.t ?? A.U?.track ?? 0;
+    const tr = s.tracks[t];
+    const p = a.p ?? tr?.cur ?? 0;
+    const pat = tr?.patterns[p];
+    const removePat = (!a.id || a.id === 'pattern') && !!pat?.transform?.live;
+    const targetLinks = (s.transformLinks || []).filter(lk =>
+      lk?.live && (a.id ? lk.id === a.id : attached(lk, t, p)));
+    if (!removePat && !targetLinks.length) {
+      return { ops: [], error: 'No live transform is attached here', edited: [] };
+    }
+    const edited = editedTracks(s, t, p, a.id);
+    /** @type {Op[]} */
+    const ops = [];
+    let draft = s;
+    const step = (/** @type {Op[]} */ more) => {
+      if (!more.length) return;
+      ops.push(...more);
+      draft = O.applyAll(draft, more);
+    };
+    /** @param {number} srcT @param {number} srcP @param {StoredTransform} state @param {boolean} hasRemaining */
+    const restoreSource = (srcT, srcP, state, hasRemaining) => {
+      const curPat = draft.tracks[srcT]?.patterns[srcP];
+      if (!curPat) return;
+      const written = state.outputs?.[0] || [];
+      const orig = isTransformLink(state) ? (state.baseNotes || []) : (state.sourceNotes || []);
+      let rest;
+      try {
+        rest = subtract(curPat.notes, written);
+      } catch (err) {
+        if (!a.force) throw err;
+        const fromS = state.sourceFrom ?? 0;
+        const toS = state.sourceTo ?? curPat.len;
+        rest = curPat.notes.filter(x => x.s < fromS || x.s >= toS);
+      }
+      const restored = TT.sortNotes(rest.concat(orig).map(n => ({ ...n, l: n.l ?? 1 })));
+      const baseLen = !hasRemaining && state.origLen ? state.origLen : curPat.len;
+      const len = lengthFor(restored, baseLen, barStepsOf(draft));
+      step(writeNotes(curPat, ['tracks', srcT, 'patterns', srcP], restored, len));
+    };
+
+    const removeLinkIds = new Set(targetLinks.map(lk => lk.id));
+    if (removePat && pat?.transform) {
+      const hasOther = (draft.transformLinks || []).some(lk => lk.live && !removeLinkIds.has(lk.id) && belongs(lk, t, p));
+      restoreSource(t, p, pat.transform, hasOther);
+      step([O.set(['tracks', t, 'patterns', p, 'transform'], null)]);
+    }
+    for (const lk of targetLinks) {
+      const srcT = lk.sourceTrack, srcP = lk.sourcePattern ?? 0;
+      const hasOther = (draft.transformLinks || []).some(o => o.live && !removeLinkIds.has(o.id) && belongs(o, srcT, srcP)) ||
+        !!draft.tracks[srcT]?.patterns[srcP]?.transform?.live;
+      restoreSource(srcT, srcP, lk, hasOther);
+      if (lk.origName && draft.tracks[srcT]?.name === VOICE_TRACK_NAMES[0]) {
+        step([O.set(['tracks', srcT, 'name'], lk.origName)]);
+      }
+    }
+    if (targetLinks.length) {
+      const keptLinks = (draft.transformLinks || []).filter(lk => !removeLinkIds.has(lk.id));
+      step([O.set(['transformLinks'], keptLinks)]);
+      if (!a.keepTracks) {
+        const stillUsed = new Set(keptLinks.flatMap(lk => lk.targetTracks));
+        const toDrop = [...new Set(targetLinks.flatMap(lk => lk.targetTracks.slice(1)))]
+          .filter(ti => ti != null && !stillUsed.has(ti) && draft.tracks[ti])
+          .sort((x, y) => y - x);
+        for (const ti of toDrop) {
+          step(E.removeTrack(draft, ti));
+        }
+      }
+    }
+    return { ops, error: '', edited };
+  } catch (error) {
+    return { ops: [], error: String(error), edited: [] };
+  }
+}
+
 // Shared workspace helpers on S88App.transforms
 A.transforms = {
   current: null,
+  bypassed,
+  isOriginal,
+  setOriginal,
+  clearOriginal,
+  playedSong: transformPlayed,
+  attachedFor,
+  editedTracks,
+  buildRemoveOps,
   resolve: resolveProgram,
   ctxOf,
   readSourceNotes,
@@ -819,8 +1053,8 @@ C.defs('notes', [
   },
   {
     id: 'transform.writeOut',
-    label: 'Write out transform',
-    tip: 'Bake a live transform into ordinary editable notes',
+    label: 'Write notes',
+    tip: 'Make the transformed result ordinary editable notes (one undo)',
     icon: 'bake',
     args: { t: 'int?', p: 'int?', id: 'str?' },
     writes: ['tracks.*.patterns.*.transform', 'transformLinks'],
@@ -828,10 +1062,11 @@ C.defs('notes', [
     when: (c, a) => {
       const t = a.t != null ? Number(a.t) : c.t;
       const tr = c.s.tracks[t];
-      const pat = tr && (tr.patterns[a.p != null ? Number(a.p) : (tr.cur || 0)] || tr.patterns[0]);
-      const hasPat = !a.id && !!pat?.transform?.live;
-      const hasLink = (c.s.transformLinks || []).some(lk =>
-        lk.live && (a.id ? lk.id === a.id : attached(lk, t, a.p ?? tr?.cur ?? 0)));
+      const p = a.p != null ? Number(a.p) : (tr?.cur || 0);
+      const pat = tr && (tr.patterns[p] || tr.patterns[0]);
+      const hasPat = (!a.id || a.id === 'pattern') && !!pat?.transform?.live;
+      const hasLink = a.id !== 'pattern' && (c.s.transformLinks || []).some(lk =>
+        lk.live && (a.id ? lk.id === a.id : attached(lk, t, p)));
       return hasPat || hasLink;
     },
     whyNot: () => 'No live transform is attached here',
@@ -841,10 +1076,10 @@ C.defs('notes', [
       const p = a.p != null ? Number(a.p) : (tr?.cur || 0);
       /** @type {Op[]} */
       const ops = [];
-      if (!a.id && tr?.patterns[p]?.transform) {
+      if ((!a.id || a.id === 'pattern') && tr?.patterns[p]?.transform) {
         ops.push(O.set(['tracks', t, 'patterns', p, 'transform'], null));
       }
-      if (Array.isArray(c.s.transformLinks) && c.s.transformLinks.length) {
+      if (a.id !== 'pattern' && Array.isArray(c.s.transformLinks) && c.s.transformLinks.length) {
         const nextLinks = c.s.transformLinks.filter(lk =>
           a.id ? lk.id !== a.id : !attached(lk, t, p));
         if (nextLinks.length !== c.s.transformLinks.length) {
@@ -852,7 +1087,78 @@ C.defs('notes', [
         }
       }
       if (!ops.length) return false;
-      return Doc.dispatch(ops, { label: 'Write out transform' });
+      const ok = Doc.dispatch(ops, { label: 'Write notes' });
+      if (ok) clearOriginal(t, p, a.id);
+      return ok;
+    },
+  },
+  {
+    id: 'transform.remove',
+    label: 'Remove transform',
+    tip: 'Take the transform off and restore the original notes and tracks (one undo)',
+    icon: 'trash',
+    args: { t: 'int?', p: 'int?', id: 'str?', keepTracks: 'bool?', force: 'bool?' },
+    writes: ['tracks.*.patterns.*.notes', 'tracks.*.patterns.*.transform', 'transformLinks'],
+    example: {},
+    when: (c, a) => {
+      const t = a.t != null ? Number(a.t) : c.t;
+      const tr = c.s.tracks[t];
+      const p = a.p != null ? Number(a.p) : (tr?.cur || 0);
+      const pat = tr && (tr.patterns[p] || tr.patterns[0]);
+      const hasPat = (!a.id || a.id === 'pattern') && !!pat?.transform?.live;
+      const hasLink = a.id !== 'pattern' && (c.s.transformLinks || []).some(lk =>
+        lk.live && (a.id ? lk.id === a.id : attached(lk, t, p)));
+      return hasPat || hasLink;
+    },
+    whyNot: () => 'No live transform is attached here',
+    run: (c, a) => {
+      const t = a.t != null ? Number(a.t) : c.t;
+      const tr = c.s.tracks[t];
+      const p = a.p != null ? Number(a.p) : (tr?.cur || 0);
+      const edited = editedTracks(c.s, t, p, a.id);
+      if (edited.length && !a.keepTracks && !a.force) {
+        const names = edited.map(x => x.name).join(', ');
+        window.S88Host.confirm(
+          {
+            title: 'Remove transform',
+            text: 'Voice tracks (' + names + ') were changed by hand since. Remove the transform and those tracks too?',
+            ok: 'Remove',
+          },
+          () => C.exec('transform.remove', { ...a, t, p, force: true }),
+        );
+        return 'asked';
+      }
+      const built = buildRemoveOps(c.s, { ...a, t, p });
+      if (built.error || !built.ops.length) {
+        Doc.onRefused?.(built.error);
+        return false;
+      }
+      const ok = Doc.dispatch(built.ops, { label: 'Remove transform' });
+      if (ok) clearOriginal(t, p, a.id);
+      return ok;
+    },
+  },
+  {
+    id: 'transform.audition',
+    label: 'Hear original or transformed',
+    tip: 'Switch playback between original and transformed notes without changing the song',
+    icon: 'ear',
+    args: { t: 'int?', p: 'int?', id: 'str?', original: 'bool?' },
+    example: { original: true },
+    when: (c, a) => {
+      const t = a.t != null ? Number(a.t) : c.t;
+      const tr = c.s.tracks[t];
+      const p = a.p != null ? Number(a.p) : (tr?.cur || 0);
+      return attachedFor(c.s, t, p).length > 0;
+    },
+    whyNot: () => 'No live transform is attached here',
+    run: (c, a) => {
+      const t = a.t != null ? Number(a.t) : c.t;
+      const tr = c.s.tracks[t];
+      const p = a.p != null ? Number(a.p) : (tr?.cur || 0);
+      const next = a.original != null ? !!a.original : !isOriginal(t, p, a.id);
+      setOriginal(t, p, next, a.id);
+      return { original: next };
     },
   },
   {
@@ -884,7 +1190,9 @@ if (C.hints) {
     const tr = c.s.tracks[c.t];
     const p = tr?.cur || 0;
     if (A.transforms.activeLinkFor(c.s, c.t, p) || tr?.patterns[p]?.transform?.live) {
-      out.push({ command: 'transform.writeOut', args: { t: c.t, p }, why: 'Write out the live transformation into editable notes' });
+      out.push({ command: 'transform.audition', args: { t: c.t, p }, why: 'Switch between hearing original and transformed notes' });
+      out.push({ command: 'transform.writeOut', args: { t: c.t, p }, why: 'Make the transformed notes ordinary editable notes' });
+      out.push({ command: 'transform.remove', args: { t: c.t, p }, why: 'Remove the transform and restore the original notes' });
     }
     return out;
   });

@@ -104,9 +104,12 @@
 .pl .dockhead .pl-q { width: 30px; min-width: 30px; min-height: 30px; padding: 0 !important }
 @media (max-width: 820px), (max-height: 559px) {
   .dockhead { padding: 0; border-top: 0 }
-  .dktabs { flex: 1 }
-  .pl .dktabs button { flex: 1 1 auto; min-width: min(max(44px, var(--tap)), (100vw - 62px) / 7); padding: 0 3px }
+  .dktabs { flex: 1; min-width: 0 }
+  .pl .dktabs button { flex: 1 1 auto; min-width: 0; min-height: var(--tap); padding: 0 4px; white-space: nowrap; overflow-wrap: normal }
   .dktabs button[aria-selected=true]::after { top: auto; bottom: 0 }
+}
+@media (max-width: 420px) {
+  .pl .dktabs button { font-size: 13px; padding: 0 3px }
 }
 /* (the dock is made higher by the top of its head, which lies over what it makes higher) */
 #daw .za-grip.tall { height: 12px; margin-top: calc(-6px - 42px * var(--grown, 1)) }

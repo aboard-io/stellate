@@ -172,6 +172,12 @@ body.pl { background: var(--pl-ground) }
   .pl .nebar .nezoom button { min-width: var(--tap); padding: 0 3px; display: grid; place-items: center }
   .pl .nebar > [aria-expanded=true] { box-shadow: var(--pl-sunk); background: #dfe3e3 }
 }
+@media (max-width: 400px) {
+  .pl .nebar .negroup.nemenus { gap: 2px }
+  .pl .nebar .negroup.nemenus > .pl-b:not([data-k=length]) { min-width: 0; font-size: 10.5px; padding: 0 3px !important; flex: 1 1 auto }
+  .pl .nebar .negroup.nemenus > .pl-b[data-k="notes:transforms"] { flex: 1.5 1 auto; padding: 0 4px !important }
+  .pl .nebar .negrid [data-k=length] { padding: 0 5px !important; font-size: 12px }
+}
 .nehint { position: absolute; left: var(--kw); right: 0; top: 40%; margin: 0; text-align: center; font-size: 14px; color: var(--pl-soft); pointer-events: none }
 .nefirst { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; flex: none }
 .nefirst label { display: inline-flex; align-items: center; gap: 6px; font-weight: 600 }

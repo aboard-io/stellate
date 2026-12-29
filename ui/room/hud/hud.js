@@ -1335,11 +1335,10 @@ function make(rawOpts) {
         width: 'min(520px, calc(100% - 24px))',
         'max-height': 'calc(100% - 76px)',
         'overflow-y': 'auto',
-        padding: '10px',
-        background: '#fbfbfa',
+        padding: '12px',
+        background: 'var(--pl-face, #fbfbfa)',
         'border-radius': '12px',
-        border: '1.5px solid #596066',
-        'box-shadow': '0 14px 40px rgba(20,22,25,0.32)',
+        'box-shadow': '0 0 0 1px rgba(24,30,34,0.08), 0 16px 50px rgba(24,30,34,0.28)',
         'z-index': '30',
       },
     });
@@ -1354,7 +1353,7 @@ function make(rawOpts) {
     if (!input) return;
     Grid.mount(mountHost, {
       program: thing.transform || A?.transforms?.current || root.S88Transforms?.preset('canon'),
-      live: true,
+      attached: !!thing.transform,
       allowEmptyApply: true,
       previewOnMount: false,
       sourceNotes: input.notes,
@@ -1362,6 +1361,10 @@ function make(rawOpts) {
       onApply(prog) {
         run('room.transform', { slot, program: prog });
         say?.((prog.name || 'Transform') + ' on ' + T.called(s, thing));
+        closeTransformSheet();
+      },
+      onRemove() {
+        run('room.transform', { slot, program: null });
         closeTransformSheet();
       },
       onClose: closeTransformSheet,

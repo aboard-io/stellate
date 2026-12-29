@@ -93,7 +93,6 @@
   "daw-devices.js",
   "daw-plugins.js",
   "daw-note-place.js",
-  "daw-transforms.js",
   "daw-writing.js",
   "daw-lfo.js",
   "daw-moving.js",
