@@ -1,0 +1,5 @@
+fit struck xylophone low=65
+frame stand of=iron width=1.38 height=0.84 depth=0.80 wall=0.028
+bank bar notes after stand count=44 of=rosewood length=0.365 endLength=0.138 width=0.038 endWidth=0.038 height=0.022 endHeight=0.017 scale=geometric
+bank resonator pipes after notes count=44 of=brass radius=0.018 wall=0.0014 length=0.28
+bank mallet heads count=2 of=celluloid stick=birch x=-0.26 endX=0.26 z=0.14 length=0.35 radius=0.015

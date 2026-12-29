@@ -15,11 +15,18 @@ export function hammer(shop, h, root, channel, upright, corners) {
   corners.push(root, at.map((v,i) => v-size[i]/2), at.map((v,i) => v+size[i]/2));
 }
 
-export function linkage(shop, h, pivot, x, channel) {
-  const [keyX] = pivot;
-  shop.block(h.stick, [keyX, pivot[1], -.008], [.008, .008, .156],
-    { channel, pivot: point(pivot), roll: .06 });
-  shop.block(h.stick, [(x+keyX)/2, pivot[1], -.086], [Math.abs(x-keyX)+.006, .006, .006],
-    { channel, move: [0, 1, 0] });
-  shop.shaft(h.stick, [x, pivot[1], -.086], .002, .102, 'y', { channel, move: [0, 2.35, 0] });
+export function linkage(shop, h, pivot, x, channel, sharp) {
+  // Fan out directly from each balance pin. The ordered endpoints
+  // keep adjacent trackers separate, even with one key down.
+  const [keyX,y,z] = pivot, back = -.04;
+  const reach = z-back, r = .002;
+  const motion = {channel,pivot:point(pivot),roll:.06};
+  if (sharp) shop.block(h.stick,[keyX,y+.009,z-.004],[.006,.022,.006],motion);
+  shop.add(h.stick,[0,0,0],{line:[point([keyX,y,z-(sharp ? .004 : 0)]),point([x,y,back])],radius:shop.cm(r)},motion);
+  shop.weigh(h.stick,Math.PI*r*r*Math.hypot(x-keyX,reach));
+  const lift = reach*Math.sin(.06);
+  const travel = (back+.12-h.length)*-Math.tan(.3043);
+  // The two sections telescope as the back of the key lifts the jack.
+  shop.shaft(h.stick,[x,y,back],.0025,.055,'y',{channel,move:[0,100*lift,0]});
+  shop.shaft(h.stick,[x,y+.05,back],.002,.052,'y',{channel,move:[0,100*travel,0]});
 }

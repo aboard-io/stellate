@@ -1,0 +1,45 @@
+{
+  "player": "horsehair",
+  "bridge": {
+    "of": "maple",
+    "width": 0.005,
+    "height": 0.031,
+    "depth": 0.042
+  },
+  "plates": [
+    {
+      "of": "spruce",
+      "wall": 0.0028,
+      "length": 0.355,
+      "width": 0.206
+    },
+    {
+      "of": "maple",
+      "wall": 0.0032,
+      "length": 0.355,
+      "width": 0.206
+    }
+  ],
+  "strings": [
+    {
+      "of": "springSteel",
+      "diameter": 0.00083,
+      "length": 0.33
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00068,
+      "length": 0.33
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00051,
+      "length": 0.33
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00026,
+      "length": 0.33
+    }
+  ]
+}

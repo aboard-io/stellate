@@ -1,0 +1,16 @@
+fit woodwind recorder
+frame stand width=.094 depth=.094 height=.008
+tube bore after stand of=maple length=.32 bore=.0132 outlet=.0105 wall=.0054 bell=.061 rings=.108
+jet lip after bore of=cedar length=.00445 width=.00948 at=.0447 wall=.00067
+windfinger front after bore
+hole one after front at=.133 diameter=.0054
+hole two after front at=.156 diameter=.0057
+hole three after front at=.178 diameter=.0055
+hole four after front at=.204 diameter=.005
+hole five after front at=.223 diameter=.0055
+hole six after front at=.245 diameter=.004 angle=-14
+hole sixHalf after front at=.245 diameter=.0023 angle=14
+hole seven after front at=.275 diameter=.004 angle=18
+hole sevenHalf after front at=.275 diameter=.0024 angle=46
+windfinger back after bore angle=180
+hole thumb after back at=.128 diameter=.005

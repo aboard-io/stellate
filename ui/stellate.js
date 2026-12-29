@@ -392,7 +392,7 @@ B.SOUNDS = {
   'FM6:FLUTE': 'Flute, model', 'WHEEL:FULL ORGAN': 'Tonewheel organ, model', 'ANALOG:VIOLIN': 'Violin, model', 'FM6:TINE EP': 'Tine piano, model',
   'FM6:TRUMPET': 'Trumpet, model', 'FM6:SAX': 'Tenor sax, model', 'ANALOG:SQR BASS': 'Square bass', 'ANALOG:SUB BASS': 'Sub bass',
   'ANALOG:POLY SYNTH': 'Poly synth', 'FM6:BELL': 'FM bell', 'ANALOG:ACCORDION': 'Accordion, model', 'ANALOG:SAW LEAD': 'Saw lead',
-  'VOICE:WHISPER': 'Man, sung', 'ANALOG:POLY BRASS': 'Poly brass', 'FM6:FM BASS': 'FM bass', 'ANALOG:LADDER BASS': 'Ladder bass',
+  'VOICE:WHISPER': 'Baritone, sung', 'ANALOG:POLY BRASS': 'Poly brass', 'FM6:FM BASS': 'FM bass', 'ANALOG:LADDER BASS': 'Ladder bass',
   'ANALOG:CLARINET': 'Clarinet, model', 'VOICE:WOW BASS': 'Talking bass', 'FM6:BRASS': 'Brass, FM', 'ANALOG:PWM STR': 'Pulse-width strings',
   'WHEEL:JAZZ PERC': 'Tonewheel organ, model', 'ANALOG:WIND': 'Breath and sine', 'PHYS:HARP': 'Harp, model', 'TRIO:SYNC LEAD': 'Sync lead',
   'WHEEL:ROCK DRIVE': 'Tonewheel organ, model', 'FM6:PLUCK': 'FM pluck', 'LOFI:ARP 8BIT': 'Crushed arp pluck', 'ANALOG:CHORUS PAD': 'Chorus pad',
@@ -516,11 +516,11 @@ B.setCast = doc => { CAST = doc || null; mergeGenres(); return !!CAST; };
 B.cast = () => CAST;
 // the genre's vocal style: { style, about, range, op, solo, backing, legacy, speech, patch, sing } (null: no overlay)
 // (a woman's part by name: these presets are THE SINGER)
-const HER_SOUND = /^(Alto|Soprano), sung$/;
-// Which of THE SINGERs a genre's lead is, by its voice and its range (docs/SINGER.md, "The switch"): 'woman', 'man', or ''
-// for a robot. One who speaks or growls in the style sings it plainly here: neither has learned to do anything else
+const HER_SOUND = /^(Mezzo-soprano|Contralto|Soprano), sung$/;
+// The cast file groups leads by register. A named solo keeps the singer in its patch.
 /** @param {BandGenreRef} g @param {any} v @param {string} snd its sound: a second voice has its own @returns {'' | 'man' | 'woman'} */
 function singerFor(g, v, snd) {
+  if (/^(Tenor|Baritone|Bass), sung$/.test(snd)) return 'man';
   const type = v.op?.voiceType ?? 1, [low, high] = v.range || [48, 69];
   const says = (/** @type {any} */ (g).flags || []), named = HER_SOUND.test(snd);
   if (named && snd !== B.soundFor(/** @type {any} */ (g), 3)) return 'woman'; // (whoever sings the lead, and however)
@@ -539,14 +539,14 @@ B.vocalStyleFor = (g, snd) => {
 };
 // the sounds a style casts: a solo singer (Lead singer, sung) or a choir; a whisper, a robot, a vocoder or a formant bass is
 // the genre's own choice of instrument and stays as it is
-const CAST_SOLO = /^(Lead singer|Soprano|Cantor), sung$/, CAST_CHOIR = /^(Alto|Tenor duet|Alto trio|Soprano quartet|Wide choir|Fifths choir|Bass choir|Chorus|Chorus of (?:men|women)), sung$/;
+const CAST_SOLO = /^(Lead singer|Soprano|Mezzo-soprano|Contralto|Tenor|Baritone|Bass|Cantor), sung$/, CAST_CHOIR = /^(Tenor duet|Alto trio|Soprano quartet|Wide choir|Fifths choir|Bass choir|Chorus|Chorus of (?:men|women)), sung$/;
 /** @param {string | null | undefined} snd */
 const castable = snd => CAST_SOLO.test(snd || '') || CAST_CHOIR.test(snd || '');
 // where the genre's lead sings, its line in the singer's register (else the instrument's own range)
 /** @param {BandGenre} g @param {number} m @returns {number[]} */
 B.castRange = (g, m) => { if (g.extra) return extraRange(g, m); const o = 12 * (g.octaves?.[m] || 0), r = registerOf(g, m); return o ? r.map(n => clamp(n + o, 0, 127)) : r; };   // (an octave up or down, where the genre says so)
-/** Do men sing it, one or several? @param {BandGenre} g @param {string} snd */
-const menSing = (g, snd) => /^(Tenor duet|Bass choir|Fifths choir|Low chant|Schola|Organum pair|Cantor|Man|Chorus of men), sung$/.test(snd) || (CAST_SOLO.test(snd) && B.vocalStyleFor(g, snd)?.by === 'man');
+/** Is this one of the arrangements written in a low key? @param {BandGenre} g @param {string} snd */
+const lowArrangement = (g, snd) => /^(Bass choir|Fifths choir|Low chant|Schola|Organum pair|Cantor|Chorus of men), sung$/.test(snd) || (snd === 'Lead singer, sung' && B.vocalStyleFor(g, snd)?.by === 'man');
 /** A genre as it is while the man is good in a few only (cast.json, `him`): elsewhere an instrument that suits the style has his
  * part, or a woman, and no group of men sings. @param {BandGenre | undefined} g @returns {BandGenre | undefined} */
 function withoutHim(g) {
@@ -558,7 +558,7 @@ function withoutHim(g) {
   /** what a seat has instead of men @param {string} snd @param {boolean} first the one who leads */
   const instead = (snd, first) => {
     if (him.groups.includes(g.name)) return snd;
-    if (isHe(snd)) return first ? leads ? snd : hers ? 'Alto, sung' : lead : hers ? 'Alto, sung' : seat;
+    if (isHe(snd)) return first ? leads ? snd : hers ? 'Contralto, sung' : lead : hers ? 'Contralto, sung' : seat;
     return him.sounds[snd] || (/^(Tenor duet|Chorus of men), sung$/.test(snd) ? hers ? him.seat : seat : snd);
   };
   // (a copy of what is changed below, and no more: there are hundreds of genres, and a whole copy of each was as much again)
@@ -588,7 +588,7 @@ const middleOf = (bars, N) => {
 /** A man's part kept where his voice is open, D2 to G3, when a key change or a section in another key has carried it out:
  * all of it an octave down (or up) if that serves it best, or else a section, or a phrase, or a note. No wide leaps either.
  * @param {BandNote[][]} bars @param {BandSection[]} secs @param {number} N a bar's steps @returns {void} */
-function openForHim(bars, secs, N) {
+function keepLow(bars, secs, N) {
   const LOW = 38, HIGH = 55, all = bars.flatMap((l, b) => (l || []).map(x => ({ x, at: b * N + x.s }))).sort((p, q) => p.at - q.at);
   const out = (/** @type {number} */ n) => Math.max(0, n - HIGH) + Math.max(0, LOW - n);
   const settle = (/** @type {typeof all} */ part) => {
@@ -635,7 +635,7 @@ const ROOM = [0, 14, 19, 19];   // (the least a seat needs: a drone a ninth, a t
 /** @param {BandGenre} g @param {number} m @returns {number[]} */
 function extraRange(g, m) {
   const snd = B.soundFor(g, m), by = 12 * (g.octaves?.[m] || 0), seat = RANGE[m].map(n => clamp(n + by, 0, 127));
-  const own = CAST_SOLO.test(snd) && B.vocalStyleFor(g, snd)?.by ? menSing(g, snd) ? [38, 58] : [55, 76] : B.RANGES[snd] || B.REACH[snd];
+  const own = lowArrangement(g, snd) ? [38, 58] : B.RANGES[snd] || B.REACH[snd];
   if (!own) return seat;
   if (B.SIZES.has(snd)) return own.map(n => n + by);
   const lo = Math.max(own[0], seat[0]), hi = Math.min(own[1], seat[1]), room = Math.min(ROOM[m], own[1] - own[0]);
@@ -644,7 +644,7 @@ function extraRange(g, m) {
 }
 const registerOf = (/** @type {BandGenre} */ g, /** @type {number} */ m) => {
   const snd = B.soundFor(g, m), own = B.rangeFor(snd, m);
-  if (m !== 3 || !castable(snd)) return own;
+  if (m !== 3 || !castable(snd) || /^(Soprano|Mezzo-soprano|Contralto|Tenor|Baritone|Bass), sung$/.test(snd)) return own;
   const v = B.vocalStyleFor(g);
   if (!v || v.keep) return own;
   const r = CAST_CHOIR.test(snd) ? (v.backing && v.backing.range) || null : v.range;
@@ -673,7 +673,7 @@ function castVoice(P, v, m, snd) {
   if (!vops.length) return false;
   // (SUNG may be THE SINGER now, a woman or a man, who sings what one person sang, an alto alone too. A choir keeps the old voice)
   const M = (typeof window !== 'undefined' && window.S88) || S88, group = CAST_CHOIR.test(snd || '') || vops[0].choir > 1;
-  const given = m === 3 && !!v.by && (!group || snd === 'Alto, sung') && !!M?.sungIsNew?.(v.by === 'man');
+  const given = m === 3 && !!v.by && !group && !!M?.sungIsNew?.();
   // (a group of THE SINGERs is who its sound says; the style only says how they phrase)
   if (!given && vops.every(o => o.engine === 6)) {
     for (const o of vops) o.phraseAs = B.phrasingOf(/** @type {string} */ (v.style));
@@ -692,14 +692,17 @@ function castVoice(P, v, m, snd) {
   });
   if (v.speech) P.speech = Object.assign({ rate: 100, size: 100, vib: 30, glide: 35 }, P.speech || {}, lead ? v.speech : { vib: v.speech.vib == null ? (P.speech || {}).vib : v.speech.vib });
   if (lead && v.patch) Object.assign(P, v.patch);
-  if (given && M?.giveHer) M.giveHer(P, B.phrasingOf(/** @type {string} */ (v.style)), v.by === 'man');
+  if (given && M?.castSinger) {
+    const named = (M.SINGERS || []).findIndex(x => snd === x.name + ', sung');
+    M.castSinger(P, B.phrasingOf(/** @type {string} */ (v.style)), named >= 0 ? named : v.by === 'man' ? 4 : 0);
+  }
   return true;
 }
 B.castVoice = castVoice;
 /** whether the lead is the man of THE SINGERs, who slides and leans as he sings, and needs none of it written @param {BandGenre} g */
 const singsHimself = g => {
   const snd = B.soundFor(g, 3), M = (typeof window !== 'undefined' && window.S88) || S88;
-  return CAST_SOLO.test(snd) && B.vocalStyleFor(g, snd)?.by === 'man' && !!M?.sungIsNew?.(true);
+  return /^(Lead singer|Cantor), sung$/.test(snd) && B.vocalStyleFor(g, snd)?.by === 'man' && !!M?.sungIsNew?.();
 };
 // THE SINGER's phrasing (docs/SINGER.md, How singers phrase): a vocal style's, as its place in PHRASINGS (the engine's order)
 B.PHRASINGS = ['SONG', 'FOLK', 'PATTER', 'POPULAR'];
@@ -1435,9 +1438,9 @@ B.RANGES = {
   'Saw lead': [48, 88], 'Square lead': [50, 88], 'Sync lead': [48, 88], 'Pulse lead': [50, 88], 'Gliding lead guitar': [52, 88], 'Tremolo guitar, sampled': [47, 84],
   'Tenor sax, sampled': [44, 75], 'Alto sax, sampled': [49, 80], 'Baritone sax, sampled': [36, 69], 'Clarinet, sampled': [50, 86], 'Trumpet, sampled': [54, 82],
   'Brass section, sampled': [46, 82], 'French horn, sampled': [41, 77], 'Tuba, sampled': [28, 58], 'Trombone, sampled': [40, 72], 'Cello, sampled': [36, 76], 'Low cello, sampled': [28, 55], 'Shehnai, sampled': [55, 84], 'Erhu, synth': [55, 86], 'Melodica, sampled': [53, 84],
-  'Lead singer, sung': [48, 74], 'Man, sung': [38, 58], 'Cantor, sung': [38, 58], 'Schola, sung': [38, 58], 'Low chant, sung': [36, 52], 'Organum pair, sung': [38, 58], 'Alto, sung': [53, 79], 'Tenor duet, sung': [38, 58], 'Alto trio, sung': [53, 79],
+  'Lead singer, sung': [48, 74], 'Baritone, sung': [43, 64], 'Bass, sung': [38, 60], 'Tenor, sung': [48, 69], 'Mezzo-soprano, sung': [53, 74], 'Cantor, sung': [38, 58], 'Schola, sung': [38, 58], 'Low chant, sung': [36, 52], 'Organum pair, sung': [38, 58], 'Contralto, sung': [50, 71], 'Tenor duet, sung': [48, 69], 'Alto trio, sung': [50, 71],
   'Chorus, sung': [53, 79], 'Wide choir, sung': [53, 79], 'Chorus of women, sung': [53, 79], 'Chorus of men, sung': [38, 58],
-  'Soprano quartet, sung': [55, 79], 'Soprano, sung': [60, 81], 'Robot, spoken': [45, 72], 'Bass choir, sung': [36, 55], 'Talking bass': [28, 55],
+  'Soprano quartet, sung': [55, 79], 'Soprano, sung': [55, 76], 'Robot, spoken': [45, 72], 'Bass choir, sung': [36, 55], 'Talking bass': [28, 55],
   'Nylon guitar, sampled': [40, 84], 'Steel guitar, sampled': [40, 84], 'Clean guitar, sampled': [40, 84], 'Jazz guitar, sampled': [40, 84], 'Crunch guitar, sampled': [40, 84], 'Driven guitar, sampled': [40, 84],
   'Fuzz guitar, sampled': [40, 84], 'Wah guitar, sampled': [40, 84], 'Guitar wall': [40, 84], 'Sitar, sampled': [48, 84], 'Banjo, sampled': [48, 84], 'Oud, sampled': [43, 79], 'Lute, synth': [43, 79], 'Koto, sampled': [48, 88],
   'Shamisen, sampled': [48, 84], 'Harp, sampled': [36, 96], 'Grand piano, sampled': [36, 96], 'Tine piano, FM': [40, 88], 'FM piano, sampled': [40, 88], 'Harpsichord, sampled': [41, 89], 'Accordion, sampled': [48, 84], 'Harmonium, sampled': [45, 84],
@@ -2304,7 +2307,7 @@ function dress(song, t, m, g, gx, o, sound) {
     if (tr.patch && g.mutes?.[m]) muffle(tr.patch);
     if (tr.patch && g.tone && g.tone[m]) tr.patch.cut = clamp((tr.patch.cut == null ? 110 : tr.patch.cut) - 8 * g.tone[m], 20, 127);
     if (m === 1 && gx.flags.has('ACID') && tr.patch) { tr.patch.glideMode = 2; tr.patch.glide = tr.patch.glide || 60; tr.patch.accent = Math.max(tr.patch.accent || 0, 70); }
-    if ((tr.patch && (tr.patch.ops || []).some(op => op.type === 'VOICE')) || /, (sung|spoken)$|^Talking bass$|choir/i.test(snd)) tr.lyric = (o && o.lyric && m === 3) ? o.lyric : B.lyricFor(g, m);
+    if ((tr.patch && (S88.layers?.(tr.patch) || tr.patch.ops || []).some(op => op.type === 'VOICE')) || /, (sung|spoken)$|^Talking bass$|choir/i.test(snd)) tr.lyric = (o && o.lyric && m === 3) ? o.lyric : B.lyricFor(g, m);
   }
   delete tr.insert; tr.inserts = [];
   tr.sends = [0, 0, 0];
@@ -2313,7 +2316,7 @@ function dress(song, t, m, g, gx, o, sound) {
     if (['SOFT', 'HARD', 'FUZZ', 'FOLD'].includes(ins)) tr.inserts = [warm([clamp(ins === 'SOFT' ? ia >> 1 : ia, 0, 100), 55, ins === 'FUZZ' ? 80 : 40, m === 0 ? 40 : 70], clamp(imix,0,100))];
     else if (ins === 'CRUSH') tr.inserts = [steps(clamp(ia, 0, 100), clamp(imix,0,100))];
     // (who sings words has a touch of it at most: at a guitar's strength the words go, heard blind, from nine in ten to two)
-    if (tr.lyric && (tr.patch?.ops || []).some(op => op.type === 'VOICE' && (op.engine || 0) >= 5)) for (const x of tr.inserts) { x.p[0] = Math.min(x.p[0], vocalDrive); x.mix = Math.min(x.mix ?? 100, 25); }
+    if (tr.lyric && (S88.layers?.(tr.patch) || tr.patch?.ops || []).some(op => op.type === 'VOICE' && (op.engine || 0) >= 5)) for (const x of tr.inserts) { x.p[0] = Math.min(x.p[0], vocalDrive); x.mix = Math.min(x.mix ?? 100, 25); }
     tr.sends = [clamp(Math.round(rev * 0.9), 0, 60), clamp(dly, 0, 60), clamp(cho + (['PHASR', 'FLANG', 'CHOR'].includes(ins) ? 25 : 0), 0, 70)];
     tr.pan = clamp(pan | 0, -100, 100);
     if (tr.patch && m && lfo !== 'NONE' && tr.patch.lfo && tr.patch.mod) {
@@ -2396,7 +2399,7 @@ function eqIntentFor(P, role, cur, o) {
 // what a patch can hear of a destination (model.js M.DESTS need: here the ones the producer routes to)
 B.canHear = (patch, dst) => {
   if (!patch) return false;
-  const ops = patch.ops || [];
+  const ops = S88.layers?.(patch) || patch.ops || [];
   if (dst === 'CUTOFF' || dst === 'RESONANCE') return (patch.filter | 0) > 0;
   const m = /^OP ([ABCD]) TABLE [XYZ]$/.exec(dst);
   if (m) { const o = ops['ABCD'.indexOf(m[1])]; return !!o && o.type === 'TABLE'; }
@@ -2404,12 +2407,12 @@ B.canHear = (patch, dst) => {
   return true;
 };
 /** @param {string | null | undefined} snd */
-/** a group of voices */ const CHOIRS = /^(Alto|Tenor duet|Alto trio|Soprano quartet|Wide choir|Fifths choir|Robot choir|Schola|Organum pair|Chorus|Chorus of (?:men|women)), sung$/;
+/** a group of voices */ const CHOIRS = /^(Tenor duet|Alto trio|Soprano quartet|Wide choir|Fifths choir|Robot choir|Schola|Organum pair|Chorus|Chorus of (?:men|women)), sung$/;
 const isPad = (/** @type {string | undefined} */ snd) => /\bpad\b|strings|string machine|choir|organ|drone|chant|schola|(duet|trio|quartet), sung|^alto, sung|wall/i.test(snd || '');
 /** @param {string | null | undefined} snd */
 const isWind = snd => /sax|scooped|flute|trumpet|clarinet|oboe|recorder|whistle|shakuhachi|shehnai|pan pipes|trombone|tuba|melodica|harmonica|brass|horn/i.test(snd || '');
 /** @param {Patch | null | undefined} patch */
-const voiceOp = patch => (patch && patch.ops || []).find(o => o.type === 'VOICE');
+const voiceOp = patch => (S88.layers?.(patch) || patch?.ops || []).find(o => o.type === 'VOICE');
 // a route by name into the first free slot (sixteen at most); a route the patch cannot hear is not made
 /** @param {Patch | null | undefined} patch @param {number} src @param {string} dst @param {number} amt */
 function route(patch, src, dst, amt) {
@@ -3910,9 +3913,20 @@ function letRing(g, hands, N, chord, strums = false) {
   return { thumb, hand: G.ensemble.ringing({ hands: thumb ? hands : [hands[1]], sound, N, chord, strums }) };
 }
 /** a hand at a fret of its instrument's neck @param {Patch | null | undefined} patch @param {number} fret @param {string} [sound] */
-function handAt(patch, fret, sound = '') { const frets = generators().ensemble.strung(sound)?.[1]; for (const o of /** @type {any[]} */ (patch?.ops || [])) if (o.type === 'GUITAR' && fret && frets) o.posZ = Math.round(127 * fret / frets); }
+function handAt(patch, fret, sound = '') {
+  const frets = generators().ensemble.strung(sound)?.[1]; if (!fret || !frets) return;
+  const at = Math.round(127 * fret / frets), its = /** @type {any} */ (patch)?.instrument;
+  if (its && /guitar/.test(its.id)) { its.controls = { ...its.controls, position: at }; return; }
+  for (const o of /** @type {any[]} */ (patch?.ops || [])) if (o.type === 'GUITAR') o.posZ = at;
+}
 /** a mute on a sound: in the bell of a horn it is the muted trumpet's (ui/presets), on anything else a darker tone @param {Patch} patch */
 function muffle(patch) {
+  const its = /** @type {any} */ (patch).instrument, bell = its && ({ 'french-horn': 'hand', trumpet: 'mute', cornett: 'mute', flugelhorn: 'mute', trombone: 'mute', tuba: 'mute' })[/** @type {'trumpet'} */ (its.id)];
+  if (bell) {
+    its.controls = { ...its.controls, breath: 106, brass: 44, tongue: 55, [bell]: 90 };
+    patch.gain = clamp((patch.gain || 0) + 5, -24, 24);
+    return;
+  }
   const horn = (patch.ops || []).filter(o => /** @type {any} */ (o).type === 'BRASS');
   for (const o of /** @type {any[]} */ (horn)) { o.pos = 106; o.damp = 44; o.snap = 90; o.cons = 55; }
   if (horn.length) { patch.gain = clamp((patch.gain || 0) + 5, -24, 24); return; }
@@ -4062,7 +4076,7 @@ B.build = (song, o) => {
   /** the sections in another key @param {BandNote[][]} bars @param {number[]} range */
   const inKeys = (bars, range) => { for (const s of form.secs) if (s.own?.key) E.moved(bars, s, s.own.key, range); };
   if (!ch) for (const m of [1, 2, 3]) if (res.bars[m]) inKeys(res.bars[m], B.castRange(g, m));
-  for (const m of [1, 2, 3]) if (res.bars[m] && menSing(g, B.soundFor(g, m))) openForHim(res.bars[m], form.secs, K.BN);
+  for (const m of [1, 2, 3]) if (res.bars[m] && lowArrangement(g, B.soundFor(g, m))) keepLow(res.bars[m], form.secs, K.BN);
   if (comes && res.bars[3] && (g.dials?.slides ?? 0) >= 50) slidForHim(res.bars[3], K.BN, 0.5 * bpm / 15);
   // (a tune may lie at the top of what his style reaches, and stay there: then the song is written again, in a key as much
   // lower. Not for a tone)
@@ -4178,7 +4192,7 @@ B.build = (song, o) => {
     if (player.loop) music.bars[m] = E.looped(music.bars[m], form.secs, Math.round(player.loop * beatOf(K)), K.BN);
     const tune = tunes && m ? E.handed(tunes, form.secs, player.name.toLowerCase(), B.castRange(pg, m)) : null; if (tune) tune.forEach((/** @type {BandNote[] | null} */ l, /** @type {number} */ b) => { if (l) music.bars[m][b] = l; });
     if (lift && m) applyLift(music.bars, lift, [m], () => B.castRange(pg, m));
-    if (m) { inKeys(music.bars[m], B.castRange(pg, m)); if (menSing(pg, player.sound || B.soundFor(pg, m))) openForHim(music.bars[m], form.secs, K.BN); if (player.mute) damped(music.bars, m, player.sound || B.soundFor(g, m)); }
+    if (m) { inKeys(music.bars[m], B.castRange(pg, m)); if (lowArrangement(pg, player.sound || B.soundFor(pg, m))) keepLow(music.bars[m], form.secs, K.BN); if (player.mute) damped(music.bars, m, player.sound || B.soundFor(g, m)); }
     const hand = chordal ? across(self, !!player.mute) : null; if (hand?.how === 'strummed') Hands.voiced(music.bars[2], hand.c);
     // (last, when he has the notes, the rests and the key he will play in)
     const held = m !== 2 || player.mute ? null : letRing({ ...pg, comping: breaks || undefined, bassline: undefined, mutes: undefined }, [[], music.bars[2]], K.BN, chordAt, hand?.how === 'strummed');
@@ -4377,7 +4391,7 @@ B.addMember = (song, o) => {
     }));
   }
   if (lift && m) applyLift(res.bars, lift, [m], () => B.castRange(g, m));
-  if (m && menSing(g, B.soundFor(g, m))) openForHim(res.bars[m], form.secs, K.BN);
+  if (m && lowArrangement(g, B.soundFor(g, m))) keepLow(res.bars[m], form.secs, K.BN);
   const t = trackFor(out, o.track == null ? 'new' : o.track, m);
   if (t < 0) throw new Error('Sixteen tracks is the most');
   const tr = out.tracks[t];
@@ -5305,7 +5319,7 @@ function layWith(notes, lead, q, step) {
   for (const n of out) if (!n.w) delete n.w;
   return out.sort((a, b) => a.s - b.s || a.n - b.n);
 }
-// THE MAN SINGS A NOTE A SYLLABLE (docs/SINGER.md, "The man"): several notes on one vowel are where he slides about. A word
+// The existing low lead arrangements keep a note per syllable: several notes on one vowel are where he slides about. A word
 // keeps the note of its own that lasts longest, for as long as they all did, and a small word is short, just before the word
 // that it leads to
 const SMALL = new Set("a an the and or but nor so if as at by for from in into of off on onto over to up with than that this these those i you he she it we they me him her us them my your his its our their is are was were be been am do does did has have had will would can could shall should may might must not no there what who when".split(' '));
@@ -5338,7 +5352,7 @@ function plainly(notes, step) {
 function singWords(out, t, units, bank, custom, chop = false, rap = false, laid = [], after = null) {
   const tr = out.tracks[t]; if (!tr) return 0;
   const txt = bank.text, sungBy = /** @type {Map<number, string>} */ (new Map()), plain = /** @type {Map<number, { notes: BandPatternNote[], subs: any }>} */ (new Map()), step = 15 / (out.bpm || 120);
-  const M = (typeof window !== 'undefined' && window.S88) || S88, heSings = M?.singerOn?.(tr) === 'man';
+  const M = (typeof window !== 'undefined' && window.S88) || S88, heSings = tr.sound === 'Lead singer, sung' && M?.singerOn?.(tr) === 'Baritone';
   let verses = 0, notesSung = 0, lastSi = -1, q = { lines: [['ah']], i: 0, at: 0 };   // (a section's first unit sets it)
   /** @param {string} role */
   const kindOf = role => ['CHORUS', 'DROP', 'HEAD', 'TAG', 'OUTRO'].includes(role) ? 'chorus' : role === 'BRIDGE' ? 'bridge' : 'verse';
@@ -5405,7 +5419,7 @@ function crashOnPad(bars, g) {
 // the words of a built song: its singer's (the lead, else a singing third chair), from the style's bank or COMPOSE's lyric
 /** @param {BandBuiltSong} out @param {BandGenre} g @param {BandGx} gx @param {BandUnits} units @param {{ lyric?: string } | null} [o] */
 function wordsOfBuild(out, g, gx, units, o) {
-  const members = out.band.members, sings = /** @param {number} t */ t => { const tr = out.tracks[t]; return tr && ((tr.patch && (tr.patch.ops || []).some(op => op && op.type === 'VOICE')) || (tr.lyric || '').length); };
+  const members = out.band.members, sings = /** @param {number} t */ t => { const tr = out.tracks[t]; return tr && ((tr.patch && (S88.layers?.(tr.patch) || tr.patch.ops || []).some(op => op && op.type === 'VOICE')) || (tr.lyric || '').length); };
   const behind = out.tracks.findIndex((tr, i) => sings(i) && castable(tr.sound)), t = [3, 2].map(m => members[m]).find(x => x >= 0 && sings(x)) ?? (behind < 0 ? null : behind);   // (an instrument leads: whoever sings behind it has the words)
   if (t == null) return;
   const bank = B.lyricBankOf(g);

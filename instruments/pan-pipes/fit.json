@@ -1,0 +1,112 @@
+{
+  "pipes": [
+    {
+      "of": "cane",
+      "span": 0.25,
+      "bore": 0.015,
+      "outlet": 0.015,
+      "wall": 0.002
+    },
+    {
+      "of": "cane",
+      "span": 0.23597,
+      "bore": 0.015,
+      "outlet": 0.015,
+      "wall": 0.002
+    },
+    {
+      "of": "cane",
+      "span": 0.22272,
+      "bore": 0.015,
+      "outlet": 0.015,
+      "wall": 0.002
+    },
+    {
+      "of": "cane",
+      "span": 0.21022,
+      "bore": 0.015,
+      "outlet": 0.015,
+      "wall": 0.002
+    },
+    {
+      "of": "cane",
+      "span": 0.19843,
+      "bore": 0.015,
+      "outlet": 0.015,
+      "wall": 0.002
+    },
+    {
+      "of": "cane",
+      "span": 0.18729,
+      "bore": 0.015,
+      "outlet": 0.015,
+      "wall": 0.002
+    },
+    {
+      "of": "cane",
+      "span": 0.17678,
+      "bore": 0.015,
+      "outlet": 0.015,
+      "wall": 0.002
+    },
+    {
+      "of": "cane",
+      "span": 0.16685,
+      "bore": 0.015,
+      "outlet": 0.015,
+      "wall": 0.002
+    },
+    {
+      "of": "cane",
+      "span": 0.15749,
+      "bore": 0.015,
+      "outlet": 0.015,
+      "wall": 0.002
+    },
+    {
+      "of": "cane",
+      "span": 0.14865,
+      "bore": 0.015,
+      "outlet": 0.015,
+      "wall": 0.002
+    },
+    {
+      "of": "cane",
+      "span": 0.14031,
+      "bore": 0.015,
+      "outlet": 0.015,
+      "wall": 0.002
+    },
+    {
+      "of": "cane",
+      "span": 0.13243,
+      "bore": 0.015,
+      "outlet": 0.015,
+      "wall": 0.002
+    },
+    {
+      "of": "cane",
+      "span": 0.125,
+      "bore": 0.015,
+      "outlet": 0.015,
+      "wall": 0.002
+    },
+    {
+      "of": "cane",
+      "span": 0.11798,
+      "bore": 0.015,
+      "outlet": 0.015,
+      "wall": 0.002
+    },
+    {
+      "of": "cane",
+      "span": 0.11136,
+      "bore": 0.015,
+      "outlet": 0.015,
+      "wall": 0.002
+    }
+  ],
+  "low": 65,
+  "length": 0.008,
+  "width": 0.012
+}

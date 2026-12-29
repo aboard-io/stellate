@@ -69,5 +69,7 @@ struct Spec {
 };
 constexpr int SPEC_FLOATS = int(sizeof(Spec) / sizeof(float));
 const Spec& specOf(int model);
+// Principal free modes of a prepared bar, without starting a mallet.
+void freeModes(kind::Mem m, int n, float* cr, float* ci, float* gain);
 
 } // namespace s88::struckkeys

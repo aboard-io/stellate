@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: MIT
 // What the library shows: scores with a real name on them, that somebody liked or a known
 // composer wrote, and one of each piece. The rest stays in the database, hidden.
-import { COMPOSER_TABLE, GENERIC_WORK_TITLES } from './clean-rules.mjs';
+import { COMPOSER_TABLE, GENERIC_WORK_TITLES, SONG_TUNES } from './clean-rules.mjs';
+import { familiarSong } from './songs.mjs';
 import { ftsFold } from './text.mjs';
 import { coreWorkTitle, extractPieceNum } from './works.mjs';
 
@@ -50,4 +51,40 @@ export function keepSolid(items) {
     best.set(key, good); hide(rest, 'another version');
   }
   return { before: open.length, after: best.size };
+}
+
+// Shelf changes must not re-open thousands of low-view scores by changing
+// the crowd threshold. A reshelf starts from the existing solid decisions.
+export function restoreSongs(items, checkScore) {
+  const represented = new Set(), candidates = new Map();
+  for (const it of items) {
+    const { r, shelf, title, subtitle } = it;
+    if ((shelf !== 'Hymns' && shelf !== 'Carols') || r.duplicate_of || r.licence_conflict) continue;
+    const song = familiarSong(title, subtitle, true);
+    if (song?.shelf !== shelf) continue;
+    if (!it.hidden) {
+      // The preliminary rights pass hasn't yet read the SPL heading.
+      if (r.prior_living === 0 || (r.prior_living == null && !it.living && checkScore(it))) represented.add(song);
+      continue;
+    }
+    if (!['not solid', 'another version'].includes(it.hideReason)
+      || !['Public Domain', 'CC0 1.0'].includes(r.licence) || !r.notes_kept
+      || r.raw_notes !== r.matched_notes || r.notes < 45 || r.bars < 12 || r.bars > 64
+      || r.parts > 4 || it.arr || r.arranger_raw || NOBODY.has(it.comp) || it.comp === 'Traditional'
+      || JUNK.test(title.replace(/\?$/, '')) || /\b(?:alto|bass|tenor|soprano|part|excerpt|intro|practice)\b/i.test(subtitle)) continue;
+    if (!checkScore(it, song)) continue;
+    // Prefer a setting explicitly naming the familiar tune.
+    const tune = SONG_TUNES[song.name];
+    const preferred = tune && ftsFold(subtitle).startsWith(ftsFold(tune));
+    const other = candidates.get(song);
+    if (!other || (preferred && !other.preferred) || (preferred === other.preferred && worth(it) > worth(other.it))) {
+      candidates.set(song, { it, preferred });
+    }
+  }
+  for (const [song, { it }] of candidates) {
+    if (represented.has(song)) continue;
+    it.hidden = 0;
+    it.hideReason = '';
+    it.reviewedSong = song;
+  }
 }

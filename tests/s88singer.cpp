@@ -1,7 +1,7 @@
 // THE SINGER (docs/SINGER.md, "In the engine") against tools/sing, her other half in Python.
 //   s88singer plan     its plans of the phrases are the ones in tools/sing/phrases
 //   s88singer phrase   phrased, they are what tools/sing/phrasing makes of them (tests/fixtures/singer/phrased.json)
-//   s88singer quick    a plain voice (the man's) steps quickly from note to note, is on time, and does not scoop or shake
+//   s88singer quick    a plain voice steps quickly from note to note, is on time, and does not scoop or shake
 //   s88singer frames   its net and its voicing give Python's frames (tests/fixtures/singer, by tools/sing/engine/card.py)
 //   s88singer sound    its harmonics are Python's, sample by sample, and its noise is as loud, at other rates too
 //   s88singer line     a line sung as in a song is the same in blocks of any size, and by hand it is never late
@@ -248,7 +248,7 @@ std::vector<Frame> sing(const std::string& name, const Card& c, int count) {
         while (net.done() <= j) net.step(c, t, j + 1);
         Frame& f = out[size_t(j)];
         f.hz = float(std::round(440000 * s88m::exp2((p.pitchAt(j * HOP) - 69) / 12)) / 1000); // (the plan keeps three places)
-        if (c.who == MAN) f.hz /= 2;
+        if (c.who == BASS) f.hz /= 2;
         dress(c, net.frame(j), Manners(), f);
         voice[size_t(j)] = net.sure(j);
     }
@@ -276,7 +276,7 @@ std::vector<Frame> sing(const std::string& name, const Card& c, int count) {
 }
 // the table for how a vowel changes with pitch reaches the notes under its first row as well
 void under() {
-    static Card c = *card(MAN);
+    static Card c = *card(BASS);
     c.high.much = 1;
     std::fill(c.high.table.begin(), c.high.table.end(), 0.f);
     for (int s = 0; s < KEYS; ++s) std::fill_n(c.high.table.begin() + s * c.high.steps * BINS, int(BINS), 3.f);
@@ -411,19 +411,21 @@ void quick() {
     lands();
 }
 bool openCard(Who who) {
-    const std::string name = who == MAN ? "ui/cards/singer-man.bin" : "ui/cards/singer.bin";
+    const std::string name = std::string("ui/") + ranges[who].file;
     std::ifstream f(name, std::ios::binary);
     std::stringstream s;
     s << f.rdbuf();
     const std::string b = s.str();
-    const bool ok = loadCard(reinterpret_cast<const uint8_t*>(b.data()), b.size());
+    static std::shared_ptr<const Card> held[SINGERS];
+    held[who] = loadCard(reinterpret_cast<const uint8_t*>(b.data()), b.size(), who);
+    const bool ok = bool(held[who]);
     check(ok && card(who) != nullptr && card(who)->who == who, "reads " + name);
     return ok;
 }
 
 // (his phrases are two of hers, an octave down)
-std::vector<const char*> phrasesOf(Who who) { return who == MAN ? std::vector<const char*> { "leaps", "clusters" } : std::vector<const char*>(std::begin(PHRASES), std::end(PHRASES)); }
-std::string fixture(Who who, const char* name) { return std::string("tests/fixtures/singer/") + (who == MAN ? "man/" : "") + name; }
+std::vector<const char*> phrasesOf(Who who) { return who == BASS ? std::vector<const char*> { "leaps", "clusters" } : std::vector<const char*>(std::begin(PHRASES), std::end(PHRASES)); }
+std::string fixture(Who who, const char* name) { return std::string("tests/fixtures/singer/") + (who == BASS ? "bass/" : "") + name; }
 void frames(Who who) {
     const Json keep = read(fixture(who, "frames.json"));
     const int every = keep["every"].integer();
@@ -471,7 +473,7 @@ std::vector<float> sound(const std::vector<Frame>& f, const Studio& s, int parts
     for (size_t j = 0; j < f.size() && at < total; ++j) {
         v.next(s, f[std::min(j + 1, f.size() - 1)]);
         const size_t to = std::min(total, size_t(std::ceil(double(j + 1) * span - 1e-9)));
-        v.add(s, *card(WOMAN), &out[at], int(to - at), double(at) - double(j) * span);
+        v.add(s, *card(SOPRANO), &out[at], int(to - at), double(at) - double(j) * span);
         at = to;
     }
     return out;
@@ -534,7 +536,7 @@ std::vector<float> asInASong(const std::string& name, double rate, int block, do
             line.sung(note, Seconds(rate));
             ++given;
         }
-        line.add(*card(WOMAN), s, m, &out[at], &other[at], int(std::min(size_t(block), out.size() - at)), at);
+        line.add(*card(SOPRANO), s, m, &out[at], &other[at], int(std::min(size_t(block), out.size() - at)), at);
     }
     check(line.late() == 0, name + ": no frame was late");
     check(!line.busy(), name + ": she stops when it is over");
@@ -579,7 +581,7 @@ void lines() {
             off = i % 3 == 0 ? t + step * 0.6 : t + step + 0.02;
             ++i;
         }
-        line.add(*card(WOMAN), s, Manners(), &out[at], &other[at], 128, at);
+        line.add(*card(SOPRANO), s, Manners(), &out[at], &other[at], 128, at);
     }
     for (float x : out) loudest = std::max(loudest, double(std::fabs(x)));
     std::printf("by hand   %d frames late, %.3f rms, peak %.2f\n", line.late(), std::sqrt(power(out)), loudest);
@@ -607,7 +609,7 @@ void glides() {
         std::fill_n(out, 128, 0.f); std::fill_n(other, 128, 0.f);
         if (at > 48000 * 2 && at < 48000 * 4) clock.beat -= 3; // (a glide of two seconds, 5 % faster)
         line.heed(clock, double(at), 0);
-        line.add(*card(WOMAN), s, Manners(), out, other, 128, at);
+        line.add(*card(SOPRANO), s, Manners(), out, other, 128, at);
         if (at > 48000 * 2) least = std::min(least, line.ready());
     }
     std::printf("a long note in a tempo that glides: at least %d frames ready\n", least);
@@ -773,7 +775,7 @@ void wav(const std::string& path, const std::string& name, int rate) {
     // (from where the phrase's plan begins, so that tools/sing/tests can measure the one by the other)
     std::vector<float> x = asInASong(name, rate, 128);
     x.erase(x.begin(), x.begin() + long((1 - read("tests/fixtures/singer/" + name + ".plan.json")["beats"][0].num()) * rate + 0.5));
-    const float gain = float(s88m::pow(10.0, double(card(WOMAN)->gain) / 20));
+    const float gain = float(s88m::pow(10.0, double(card(SOPRANO)->gain) / 20));
     std::ofstream f(path, std::ios::binary);
     const auto u32 = [&](uint32_t v) { for (int i = 0; i < 4; ++i) f.put(char(v >> (8 * i))); };
     f << "RIFF"; u32(uint32_t(36 + x.size() * 2)); f << "WAVEfmt "; u32(16); u32(1 | (1 << 16)); u32(uint32_t(rate)); u32(uint32_t(rate * 2)); u32(2 | (16 << 16));
@@ -788,7 +790,7 @@ void cost() {
     const Studio s(48000);
     std::printf("the noise and the phases: %.0f ms, once\n", since(t) * 1000);
     t = clock::now();
-    const std::vector<Frame> f = sing("slow", *card(WOMAN), 3000);
+    const std::vector<Frame> f = sing("slow", *card(SOPRANO), 3000);
     std::printf("the net: %.2f%% of a core\n", since(t) / 15 * 100);
     t = clock::now();
     const std::vector<float> x = sound(f, s, 3, 3000 * 240);
@@ -802,8 +804,13 @@ int main(int argc, char** argv) {
     if (what.empty() || what == "plan") plans();
     if (what.empty() || what == "phrase") phrased();
     if (what.empty() || what == "quick") quick();
-    if (what != "plan" && what != "phrase" && what != "quick" && openCard(WOMAN) && openCard(MAN)) {
-        for (Who who : { WOMAN, MAN }) {
+    if (what != "plan" && what != "phrase" && what != "quick" && openCard(SOPRANO) && openCard(BASS)) {
+        for (int i = 1; i < SINGERS; ++i) if (openCard(Who(i))) {
+            auto c = card(Who(i));
+            check(c->habits.steps == 0 && c->habits.depth > 0 && c->habits.swell > 0, "a phrased singer");
+            check(c->high.steps > 10 && isVowel(c->vowel), "a full range and a resting vowel");
+        }
+        for (Who who : { SOPRANO, BASS }) {
             if (what.empty() || what == "frames") frames(who);
             if (what.empty() || what == "sound") sounds(who);
         }

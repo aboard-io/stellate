@@ -38,7 +38,7 @@ public:
     void next(const Studio& s, const Frame& f);
     // n samples, added to out. The first stands `into` samples (0 or a part of one) past the frame that is sounding.
     // A frame's samples may be asked for in pieces: `into` is then where the piece begins
-    void add(const Studio& s, const Card& card, float* out, int n, double into);
+    void add(const Studio& s, const Pulse& card, float* out, int n, double into);
     bool silent() const { return quiet; }
     int parts = 3;                          // 1 the harmonics, 2 the noise, 3 both (for the tests)
 private:

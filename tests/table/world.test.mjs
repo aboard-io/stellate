@@ -42,6 +42,14 @@ test('water, a delayed impulse and contact with the four shapes', () => {
   assert.equal(String(execFileSync(out + '/table-world')).trim(), 'ok');
 });
 
+test('body reuse, rolling rims, contact damping and pickup overload', () => {
+  const out = process.env.S88_ENGINE_DIR || 'build';
+  execFileSync('sh', ['tests/table/bodies.sh', out + '/world'], {
+    env: { ...process.env, MAIN: 'tests/table/contacts.cpp', OUT: out + '/contacts' }
+  });
+  execFileSync(out + '/contacts');
+});
+
 test('a rolling ball hits the end of a harp, but clears the space beside it', async () => {
   const roll = async (y, turn) => {
     const e = await start(table([['harp', 210, y, {}, turn]]), { note: null });

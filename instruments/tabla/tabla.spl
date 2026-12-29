@@ -1,0 +1,11 @@
+fit drum tabla
+frame mat of=walnut width=0.52 depth=0.30 height=0.006 wall=0.006
+shell bayan after mat of=copper radius=0.116 height=0.275 wall=0.0012 belly=0.142
+shell dayan after mat of=rosewood radius=0.068 height=0.265 wall=0.019 belly=0.098
+hoop baddi after bayan of=leather wall=0.003 height=0.012 lugs=16
+skin bhead after bayan of=calfskin wall=0.0007 tension=1
+skin bsyahi after bhead of=blackLacquer wall=0.0020 tension=1 radius=0.044
+skin dhead after dayan of=calfskin wall=0.0006 tension=1
+skin dsyahi after dhead of=blackLacquer wall=0.0022 tension=1 radius=0.032
+stick lhand of=leather length=0.20 radius=0.008
+stick rhand of=leather length=0.20 radius=0.008

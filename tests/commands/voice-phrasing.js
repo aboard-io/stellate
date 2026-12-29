@@ -30,17 +30,17 @@ module.exports = (H, assert) => {
   };
   T['voice phrasing: a low part is the man\'s, a high one the woman\'s'] = () => {
     const B = M.band, by = voiceType => M.singerOn({ patch: { ops: [{ type: 'VOICE', engine: 6, voiceType }] } });
-    assert.deepStrictEqual([0, 1, 2, 3].map(by), ['man', 'man', 'woman', 'woman'], 'by the voice type');
+    assert.deepStrictEqual([0, 1, 2, 3].map(by), ['Baritone', 'Baritone', 'Soprano', 'Soprano'], 'by the voice type');
     assert.deepStrictEqual([M.isHis(1, [48, 55, 62]), M.isHis(1, [60, 67, 72]), M.isHis(2, [48, 55])], [true, false, false], 'a tenor\'s part over his notes is not his');
     const lead = name => { const v = B.vocalStyleFor(B.genre(name)); return [v.style, v.by]; };
     assert.deepStrictEqual(lead('DELTA BLUES'), ['BLUES', 'woman'], 'the genre says so');
     assert.deepStrictEqual(lead('COUNTRY'), ['COUNTRY', 'man']);
     assert.deepStrictEqual(lead('TARAB')[1], 'woman', 'its lead is an alto by name');
-    assert.deepStrictEqual(lead('MBUBE')[1], 'man', 'the genre says so');
+    assert.deepStrictEqual(lead('MBUBE')[1], 'woman', 'cast.him.hers gives the lead to the contralto');
     const patch = () => ({ ops: [{ type: 'VOICE', engine: 5, voiceType: 0 }], speech: {} });
-    assert.strictEqual(M.giveHer(patch(), 1, true).ops[0].voiceType, 0, 'a bass stays one');
-    assert.strictEqual(M.giveHer(patch(), 1).ops[0].voiceType, 2);
-    assert.deepStrictEqual([false, true].map(his => M.giveHer(patch(), 1, his).ops[0].singRing), [100, 0], 'she has her breath over 7.5 kHz');
+    assert.strictEqual(M.castSinger(patch(), 1, 5).ops[0].voiceType, 0, 'a bass stays one');
+    assert.strictEqual(M.castSinger(patch(), 1, 2).ops[0].voiceType, 2);
+    assert.deepStrictEqual(M.SINGERS.map((_, i) => M.castSinger(patch(), 1, i).ops[0].singRing), [100, 85, 72, 70, 58, 52], 'she has her breath over 7.5 kHz');
   };
   T['voice phrasing: a woman and a man, each by the new voice'] = async () => {
     const C = window.S88C, sung = async genre => {
@@ -48,8 +48,30 @@ module.exports = (H, assert) => {
       await C.exec('band.newSong', { genre });
       return Object.fromEntries(M.song.tracks.filter(t => t.patch.ops.some(o => o.type === 'VOICE')).map(t => [t.name, M.singerOn(t)]));
     };
-    assert.deepStrictEqual(await sung('FILMI'), { 'SHE SINGS': 'woman', 'HE SINGS': 'man' });
-    assert.strictEqual((await sung('GOTHIC METAL')).SOPRANO, 'woman', 'she does not growl because the lead does');
+    assert.deepStrictEqual(await sung('SOUL'), { SINGER: 'Baritone', BACKING: 'Contralto' });
+    assert.strictEqual((await sung('FILMI'))['SHE SINGS'], 'Soprano');
+    assert.strictEqual((await sung('GOTHIC METAL')).SOPRANO, 'Soprano', 'she does not growl because the lead does');
+  };
+  T['phrasing: singer number in SPL, saved and restored'] = async () => {
+    hers('');
+    for (let id = 0; id < M.SINGERS.length; ++id) {
+      const r = await window.S88Spl.run('voice.singer value=' + id, window.S88App.splHost);
+      assert.ok(r.ok, r.error);
+      const song = window.S88Schema.migrate(JSON.parse(JSON.stringify(M.song)));
+      assert.equal(song.tracks[0].patch.ops[0].singer, id);
+      assert.deepEqual(M.trackSingers(song.tracks[0]), [id]);
+    }
+  };
+  T['phrasing: saved solo patches from before the singer numbers'] = () => {
+    for (const [old, id] of [['Alto', 2], ['Man', 4]]) {
+      hers('');
+      const song = JSON.parse(JSON.stringify(M.song)), p = song.tracks[0].patch;
+      p.name = old + ', sung';
+      delete p.ops[0].singer;
+      const restored = window.S88Schema.migrate(song).tracks[0];
+      assert.equal(restored.patch.name, M.SINGERS[id].name + ', sung');
+      assert.deepEqual(M.trackSingers(restored), [id]);
+    }
   };
   return T;
 };

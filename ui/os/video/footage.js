@@ -1029,13 +1029,13 @@
     const out = new Set();
     const seen =
       JSON.stringify([
-        song && song.film,
+        song && song.film, song?.optics?.raster,
         (song?.tracks || []).filter((/** @type {any} */ t) => t.host?.id === 'tabletop')
           .map((/** @type {any} */ t) => t.host.state.things.map((/** @type {any} */ o) => o.video)),
         ((song && song.scenes) || []).map((/** @type {any} */ s) => s.picture),
         ((song && song.sections) || []).map((/** @type {any} */ s) => s.picture),
       ]) || '';
-    for (const m of seen.matchAll(/"own:([0-9a-f]{16})"/g)) out.add(m[1]);
+    for (const m of seen.matchAll(/"(?:clip:)?own:([0-9a-f]{16})"/g)) out.add(m[1]);
     return /** @type {string[]} */ ([...out]);
   }
   const b64 = async (/** @type {Blob} */ b) => {

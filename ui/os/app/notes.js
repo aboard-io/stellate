@@ -15,10 +15,12 @@ const BLACK = [1, 3, 6, 8, 10];
 const newNote = (/** @type {number} */ s, /** @type {number} */ n, /** @type {Partial<Note>} */ o = {}) => Object.assign({ s, n, l: 1, v: 100, p: 100, c: 0, r: 1, o: 0, g: 0, a: 0 }, o);
 // (a drawn note's own fields, where a script or a paste gives them, kept to the schema's ranges: its length and level,
 // chance, condition, ratchet, offset, slide, accent, release and flam; the rest at newNote's)
-const NOTE_RANGE = /** @type {Record<string, [number, number, boolean]>} */ ({ l: [0.01, 256, false], v: [1, 127, true], p: [0, 100, true], c: [0, 5, true], r: [1, 8, true], o: [-100, 100, false], g: [0, 1, true], a: [0, 1, true], rv: [0, 127, true], f: [0, 60, true], j: [0, 15, true] });
+const NOTE_RANGE = /** @type {Record<string, [number, number, boolean]>} */ ({ l: [0.01, 256, false], v: [1, 127, true], p: [0, 100, true], c: [0, 5, true], r: [1, 8, true], o: [-100, 100, false], g: [0, 1, true], a: [0, 1, true], rv: [0, 127, true], f: [0, 60, true], j: [0, 15, true], vc: [1, 4, true], sp: [-2, 2, true], fi: [0, 5, true] });
 const noteFields = (/** @type {Partial<Note>} */ n) => {
   /** @type {Record<string, any>} */ const o = {}; for (const [k, [lo, hi, whole]] of Object.entries(NOTE_RANGE)) { const x = /** @type {any} */ (n)[k];
   if (typeof x === 'number' && isFinite(x)) o[k] = Math.max(lo, Math.min(hi, whole ? Math.round(x) : x)); }
+  const tup = /** @type {any} */ (n).tup;
+  if (Array.isArray(tup) && tup.length >= 2 && tup.length <= 3 && tup.every((/** @type {any} */ x) => Number.isFinite(x))) o.tup = tup.map((/** @type {number} */ x) => Math.max(1, Math.min(16, Math.round(x))));
   // (and its words, where it has them: the syllable, its own sounds, how early its consonants start; the schema's lengths)
   if (typeof n.w === 'string' && n.w) o.w = n.w.slice(0, 24);
   if (typeof n.ph === 'string' && n.ph) o.ph = n.ph.slice(0, 64);
@@ -504,11 +506,13 @@ A.noteDefs([
       }
       if (a.copy != null && a.copy !== a.i) {
         const copy = O.clone(patterns[a.copy]);
+        delete copy.chalk;
+        for (const n of copy.notes) delete n.ink;
         copy.name = patterns[a.i].name;
         ops.push(O.set([...path, a.i], copy));
       }
       const label = /** @type {any} */ (window).S88L10n.t(a.copy == null ? 'drum-key-pattern' : 'drum-key-copy');
-      if (ops.length) doc.dispatch(ops, { label });
+      if (ops.length && !doc.dispatch(ops, { label })) return false;
       A.transport({ type: 'LAUNCH_PATTERN', t: c.t, p: a.i });
       if (ops.length) doc.gather(mark, label);
     } },
@@ -518,8 +522,13 @@ A.noteDefs([
   { id: 'pattern.new', args: {}, whyNot: 'A track holds 64 patterns at most', label: 'NEW PATTERN', icon: 'plus', requires: ['patterns.room'], tip: 'A new empty pattern', gen: () => ({}), run: c => E.addPattern(c.s, c.t, E.nextPatternName(c.tr), c.pat.len) },
   { id: 'pattern.duplicate', args: {}, whyNot: 'A track holds 64 patterns at most', label: 'DUPLICATE PATTERN', icon: 'dup', requires: ['patterns.room'], tip: 'Duplicate this pattern', gen: () => ({}), run: c => E.duplicatePattern(c.s, c.t, c.p) },
   { id: 'pattern.remove', args: {}, whyNot: 'A track keeps at least one pattern', label: 'DELETE PATTERN', icon: 'trash', requires: ['patterns.more'], tip: 'Delete this pattern and its clips', gen: () => ({}), run: c => E.deletePattern(c.s, c.t, c.p) },
-  { id: 'pattern.put', args: { pattern: 'obj' }, label: 'PUT A PATTERN IN', icon: 'dup', when: (c, a) => !!a.pattern && Array.isArray(a.pattern.notes), whyNot: 'Give it a pattern, with its notes', tip: 'A whole pattern (its notes, lanes and length) in the place of this one, which keeps its name', gen: c => ({ pattern: O.clone(c.pat) }), run: (c, a) => { U.roll.sel = []; return [O.set(['tracks', c.t, 'patterns', c.p], { mangles: [], lanes: [], len: c.pat.len, ...O.clone(a.pattern), name: c.pat.name })]; } },
-  { id: 'pattern.clear', args: {}, label: 'INIT PATTERN', icon: 'init', tip: 'Clear every note and lane', gen: () => ({}), run: c => { Host.say('Cleared ' + c.pat.name); U.roll.sel = []; return E.clearPattern(c.s, c.t, c.p); } },
+  { id: 'pattern.put', args: { pattern: 'obj' }, label: 'PUT A PATTERN IN', icon: 'dup', when: (c, a) => !!a.pattern && Array.isArray(a.pattern.notes), whyNot: 'Give it a pattern, with its notes', tip: 'A whole pattern (its notes, lanes and length) in the place of this one, which keeps its name', gen: c => ({ pattern: O.clone(c.pat) }), run: (c, a) => {
+      const p={mangles:[],lanes:[],len:c.pat.len,...O.clone(a.pattern),name:c.pat.name};
+      delete p.chalk;
+      for (const n of p.notes) delete n.ink;
+      return A.selectAfterEdit(c,[O.set(['tracks',c.t,'patterns',c.p],p)],[]);
+     } },
+  { id: 'pattern.clear', args: {}, label: 'INIT PATTERN', icon: 'init', tip: 'Clear every note and lane', gen: () => ({}), run: c => { Host.say('Cleared ' + c.pat.name); return A.selectAfterEdit(c,E.clearPattern(c.s,c.t,c.p),[]); } },
   { id: 'groove.save', args: {}, label: 'SAVE AS GROOVE…', icon: 'save', tip: 'Keep this pattern as a groove preset', prompt: { title: 'SAVE GROOVE', text: 'A name for this groove:', value: c => c.pat.name }, gen: (c, r) => ({ value: 'G' + rnd(r, 99) }),
     run: (c, a) => L.saveUser('grooves', a.value, { name: a.value, mode: c.tr.mode, pattern: A.clone(c.pat) }).then(() => { Host.say('Saved groove ' + a.value); }) },
   // into THE LIBRARY (spec 50): this pattern, kept with the track's kind (a drum track's among the drum patterns, the
@@ -562,10 +571,17 @@ A.noteDefs([
     } },
   { id: 'notes.svg', args: {}, label: 'SAVE SVG', short: 'SVG', icon: 'dup', requires: ['!drum'], tip: 'Save this pattern as a drawn score, an SVG file', gen: () => null,
     run: c => {
+      const Eng = /** @type {any} */ (window).S88ScoreEngrave;
       const Abc = /** @type {any} */ (window).S88Abc;
-      if (!Abc || !Host.exportFile) return;
-      const text = Abc.patternToAbc(c.pat, { bpm: c.s.bpm || 120, key: c.s.key || 0, minor: String(c.s.scale || '').toLowerCase().includes('min') || Number(c.s.scale) === 1 });
-      const svg = Abc.svgFile(text, { width: 900 });
+      if ((!Eng && !Abc) || !Host.exportFile) return;
+      let svg = '';
+      if (Eng && Eng.renderPattern) {
+        const res = Eng.renderPattern(c.s, c.t, c.p, { width: 900 });
+        svg = res ? res.svg : '';
+      } else if (Abc) {
+        const text = Abc.patternToAbc(c.pat, { bpm: c.s.bpm || 120, key: c.s.key || 0, minor: String(c.s.scale || '').toLowerCase().includes('min') || Number(c.s.scale) === 1 });
+        svg = Abc.svgFile(text, { width: 900 });
+      }
       if (!svg) return;
       let bin = ''; for (const b of new TextEncoder().encode(svg)) bin += String.fromCharCode(b);
       Host.exportFile((c.pat.name || 'score').replace(/[^a-z0-9_-]/gi, '_') + '.svg', btoa(bin), 'image/svg+xml');
@@ -817,7 +833,7 @@ A.noteDefs([
     whyNot: (c, a) => a.d > 0 ? 'Zoomed in all the way' : 'Zoomed out all the way', tip: (c, a) => a.to === 0 ? 'As large as fits' : a.axis === 'y' ? (a.d < 0 ? 'Shorter rows' : 'Taller rows') : (a.d < 0 ? 'Zoom out: more steps' : 'Zoom in: wider steps'), gen: (c, r) => ({ axis: ['x', 'y', 'both'][rnd(r, 3)], d: r() < 0.5 ? -1 : 1 }),
     run: (c, a) => { for (const k of zoomAxes(a)) zoomKept(c)[k] = zoomTo(c, a, k); } },
   { id: 'sel.split', needs: selNeeds, args: {}, writes: ['tracks.*.patterns'], label: 'SPLIT', icon: 'noteSplit', requires: ['notes.sel', '!drum'], tip: 'Split each selected note in two', gen: () => ({}), run: c => { const idx = sel(c), n0 = c.pat.notes.length; return A.selectAfterEdit(c, E.splitNotes(c.s, c.t, c.p, idx, 2), idx.concat(idx.filter(i => NL(c.pat.notes[i]) >= 2).map((_, k) => n0 + k))); } },
-  { id: 'sel.join', needs: c => { if (!c.drum) return selNeeds(c); const t = c.s.tracks.findIndex(x => x.mode !== 3 && x.mode !== 4); return t >= 0 ? /** @type {[string, object]} */ (['track.select', { t }]) : null; }, args: {}, label: 'JOIN', icon: 'noteJoin', when: c => sel(c).length > 1 && !c.drum, tip: 'Join touching notes of the same pitch', gen: () => ({}), run: c => { const idx = sel(c); U.roll.sel = []; return E.joinNotes(c.s, c.t, c.p, idx); } },
+  { id: 'sel.join', needs: c => { if (!c.drum) return selNeeds(c); const t = c.s.tracks.findIndex(x => x.mode !== 3 && x.mode !== 4); return t >= 0 ? /** @type {[string, object]} */ (['track.select', { t }]) : null; }, args: {}, label: 'JOIN', icon: 'noteJoin', when: c => sel(c).length > 1 && !c.drum, tip: 'Join touching notes of the same pitch', gen: () => ({}), run: c => { return A.selectAfterEdit(c,E.joinNotes(c.s,c.t,c.p,sel(c)),[]); } },
 ]);
 // ======================================================================= SUBs (section 19): a box of notes that changes as the
 // pattern loops. The SUB tool draws one; the strip under the grid is its chain of variants

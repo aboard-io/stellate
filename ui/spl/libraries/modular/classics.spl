@@ -252,10 +252,10 @@ def drone_lab(r, program, at)
   return {r: r, m: m}
 end
 
-# the Fourth Hand, whole: START is one of its own, tune, beat or three. It plays with the song, with no note held; a key plucks a tongue.
+# Machine Builder, whole: START is one of its mechanisms or Room clockwork machines.
 # AT: {crank, wood, level}, each from -1 to 1
-def fourth_hand(r, start, at)
-  let m = module(r, "FOURTH HAND")
+def machine_builder(r, start, at)
+  let m = module(r, "MACHINE BUILDER")
   design.model unit="fourthhand" module=m.name id=m.p x=m.x y=m.y face=m.face row=m.row config={program: start}
   for k in keys(at)
     design.param id=f"{m.p}.i_{k}" name="v" value=at[k]

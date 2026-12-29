@@ -1,0 +1,47 @@
+{
+  "player": "springSteel",
+  "at": 0.14,
+  "bridge": {
+    "of": "bone",
+    "width": 0.028,
+    "height": 0.03,
+    "depth": 0.076
+  },
+  "plates": [
+    {
+      "of": "spruce",
+      "wall": 0.004,
+      "length": 0.35,
+      "width": 0.35
+    }
+  ],
+  "strings": [
+    {
+      "of": "bronze",
+      "diameter": 0.00072,
+      "length": 0.8799999999999999
+    },
+    {
+      "of": "bronze",
+      "diameter": 0.00058,
+      "length": 0.8799999999999999
+    },
+    {
+      "of": "bronze",
+      "diameter": 0.00046,
+      "length": 0.8799999999999999
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00033,
+      "length": 0.8799999999999999
+    },
+    {
+      "of": "springSteel",
+      "diameter": 0.00028,
+      "length": 0.8799999999999999
+    }
+  ],
+  "stringLoss": 0.0008399999999999999,
+  "bodyOf": "spruce"
+}

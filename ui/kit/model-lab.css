@@ -114,15 +114,18 @@
   border-radius: 50%;
   filter: blur(12px);
 }
-.model-lab .ml-figure img { position: absolute; left: 6%; top: 5%; width: 88% }
+.model-lab .ml-figure img { position: absolute; left: 6%; top: 5%; width: 88%; height: 90%; object-fit: contain }
 .model-lab .ml-pointer { position: absolute; inset: 0; width: 100%; height: 100%; font-size: 16px; font-weight: bold }
 .ml-fitted .ml-figure::before { content: none }
 .ml-fitted .ml-figure img {
-  inset: 0;
+  inset: var(--ml-label-space, 0px) 0 auto;
   width: 100%;
-  height: 100%;
-  object-fit: contain;
+  height: calc(100% - var(--ml-label-space, 0px) - var(--ml-zone-space, 0px));
+  box-sizing: border-box;
+  padding: 8px;
 }
+/* Keep the whole silhouette clear of the caption and drum selector. */
+.ml-fitted .ml-figure:has(.ml-caption) { --ml-label-space: 42px }
 .ml-fitted .ml-caption {
   position: absolute;
   inset-inline-start: 8px;
@@ -196,17 +199,17 @@
    anchored callouts needs the reference aspect ratio of the SVG overlay. */
 @container face (width >= 960px) {
   .ml-fitted .ml-figure:not(:has(.ml-pointer)) { width: 96%; height: 96%; aspect-ratio: auto }
-  .ml-fitted[data-view=edit] .ml-view {
+  .ml-fitted:not(.ml-cut)[data-view=edit] .ml-view {
     grid-template-columns: 40% minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr);
   }
-  .ml-fitted .ml-tabs { grid-area: 1 / 2 }
-  .ml-fitted .ml-lesson { grid-area: 2 / 2; padding-top: 0 }
-  .ml-fitted[data-view=edit] .lab-block { grid-area: 3 / 2 }
+  .ml-fitted:not(.ml-cut) .ml-tabs { grid-area: 1 / 2 }
+  .ml-fitted:not(.ml-cut) .ml-lesson { grid-area: 2 / 2; padding-top: 0 }
+  .ml-fitted:not(.ml-cut)[data-view=edit] .lab-block { grid-area: 3 / 2 }
 }
 @container face (width >= 960px) and (height < 450px) {
-  .ml-fitted[data-view=edit] .lab-block { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .ml-fitted[data-view=edit] .lab-block > * { grid-column: auto; min-width: 0 }
+  .ml-fitted:not(.ml-cut)[data-view=edit] .lab-block { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .ml-fitted:not(.ml-cut)[data-view=edit] .lab-block > * { grid-column: auto; min-width: 0 }
 }
 
 .model-lab[data-view=play] .ml-detail {
@@ -306,3 +309,31 @@
   .pl .model-lab .ml-tabs button { font-size: 11px }
   .model-lab .ml-name { display: none }
 }
+
+.ml-grip { cursor: ew-resize; touch-action: none }
+.ml-grip:hover, .ml-grip:active { filter: brightness(1.2) }
+.ml-cut .ml-diagram { background: linear-gradient(170deg, white, #eef3f8) }
+.ml-cut .ml-lesson p { text-wrap: pretty }
+.ml-cut .ml-diagram .ml-reading { fill: white; font-weight: 650; font-size: 18px }
+.ml-cut .ml-diagram { min-height: 132px }
+.model-lab .ml-view { overflow-x: clip }
+.pl .model-lab .ml-back, .pl .model-lab .ml-reset { min-width: 44px; min-height: 44px }
+@container face (width <= 520px) {
+  .ml-cut .ml-diagram { min-height: 164px }
+  .pl .model-lab .ml-tabs button { overflow-wrap: anywhere; white-space: normal; padding-inline: 2px }
+  .model-lab .ml-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .model-lab .ml-pair { grid-template-columns: minmax(0, 1fr) }
+}
+.ml-zone {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 2%;
+  bottom: 0;
+  max-width: 96%;
+  min-height: 44px;
+  background: white;
+  border: 1px solid var(--pl-line);
+  border-radius: 7px;
+  font: inherit;
+}
+.ml-fitted .ml-figure:has(.ml-zone) { --ml-zone-space: 48px }

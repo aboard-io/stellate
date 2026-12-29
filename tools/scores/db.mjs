@@ -437,7 +437,7 @@ export function buildSummary(db, o = {}) {
     counts: {
       total: Number(pub ? counts.ok || 0 : counts.total || 0),
       ok: Number(counts.ok || 0),
-      failed: Number(counts.failed || 0),
+      failed: pub ? 0 : Number(counts.failed || 0),
       available: Number(counts.available || 0),
       works: Number(counts.works || 0),
       uniquePieces: Number(counts.unique_pieces || 0),

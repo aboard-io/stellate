@@ -10,13 +10,18 @@
 (function (root) {
 'use strict';
 const doc = root.document, C = root.S88RoomCamera, msg = (id, a) => root.S88L10n?.t(id, a) || id, REF = /^camera:(\d+)$/, LONG = 8, IDLE = 60000, DEEP = 8, SMALL = 640;
-const PARTS = ['tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'room/camera-gl.js', 'table/throw.js', 'table/stand.js', 'room/optics-kit.js', 'room/optics.js', 'table/works.js', 'table/piano-life.js', 'table/piano-roll.js', 'table/throw-hand.js'];
+const PARTS = ['tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'room/camera-gl.js', 'table/throw.js', 'table/stand.js', 'kit/lettering.js', 'kit/display.js', 'room/synth-look-parts.js', 'room/synth-look.js', 'room/synth-look-console.js', 'room/desk.js', 'room/seq.js', 'room/machine.js', 'room/optics-kit.js', 'room/optics.js', 'table/works.js', 'table/piano-life.js', 'table/piano-roll.js', 'table/throw-hand.js'];
 const got = new Map(), script = f => got.get(f) || got.set(f, new Promise((ok, no) => { const s = doc.createElement('script'); s.src = f; s.async = false; s.onload = ok; s.onerror = () => { got.delete(f); no(new Error(f)); }; doc.head.append(s); })).get(f);
 let ready = false, coming = null, stage = null, idle = 0;
 const slotOf = ref => { const m = REF.exec(ref || ''); return m ? +m[1] : -1; }, bpm = () => Number(root.S88.song?.bpm) || 120;
 const table = () => { const t = root.S88.song?.tracks.find(q => q.host?.id === 'tabletop'); return t ? root.S88Tabletop.state(t.host.state) : null; };
 /** the song's own things, all that is needed to draw them */
-const looks = () => [...new Set((table()?.things || []).map(q => `table/things/${q.kind}/look.js`))];
+const looks = () => {
+  const things=table()?.things || [];
+  const files=new Set(things.map(q => `table/things/${q.kind}/look.js`));
+  if (things.some(t=>t.kind==='screen' && t.set?.HEAD)) files.add('videotape.js');
+  return [...files];
+};
 const come = () => { const more = looks().filter(f => !got.has(f)); if (ready && !more.length) return coming; return (coming = Promise.resolve(root.S88Later?.sure?.()).then(() => Promise.all([...PARTS, ...looks()].map(script))).then(() => { ready = true; })); };
 const here = () => ready && looks().every(f => got.has(f));
 
@@ -24,15 +29,19 @@ const make = () => { const canvas = doc.createElement('canvas'); canvas.width = 
 /** the stage with this song's Table on it, or null */
 function set() {
   const song = root.S88.song; if (!here() || !song) return null; clearTimeout(idle); idle = setTimeout(() => { stage?.end(); stage = null; }, IDLE);
-  const S = stage?.room.gl.isContextLost() ? (stage = make()) : stage || (stage = make()), is = [song.tracks, song.optics, song.bpm, song.tapeTable]; if (is.every((v, i) => v === S.of[i])) return S;
-  S.of = is; S.on = C.at(song); S.last = ''; S.shown.clear(); S.rolls.clear(); if (!S.on) return S;
-  const s = S.on.state, tape = root.S88App?.tabletopTape?.(s)?.tape; S.room.table(tape ? { ...tape, light: s.light, room: s.room } : { things: [], heads: [], way: [], light: s.light, room: s.room }); return S;
+  if (stage?.room.gl.isContextLost()) { stage.end(); stage = null; }
+  const S = stage ||= make(), is = [song.tracks, song.optics, song.bpm, song.tapeTable]; if (is.every((v, i) => v === S.of[i])) return S;
+  S.of = is; S.liveFrame=null; S.live=null; S.on = C.at(song); S.last = ''; S.shown.clear(); S.rolls.clear(); if (!S.on) return S;
+  const s = S.on.state, tape = root.S88App?.tabletopTape?.(s)?.tape;
+  const base = tape || { things: [], heads: [], way: [] };
+  S.room.table({ ...base, light:s.light, room:s.room, style:s.style });
+  return S;
 }
 /** what is being drawn now: { was: the pictures before it, asked: whose were asked for } */
 let taking = null;
 /** one picture of one camera onto the stage's canvas, w by h at its foot. Which cameras were seen on a monitor in it */
-function draw(S, slot, frame, w, h, fine) {
-  const q = S.on.snapshot(frame), eye = q.cameras[slot], was = [taking, C.taking]; taking = { was: S.rolls.get(frame - 1), asked: new Set() }; C.taking = { on: S.on, pos: q.pos, by: slot };
+function draw(S, slot, frame, w, h, fine, live = false) {
+  const q = S.on.snapshot(Math.max(0,frame)), eye = q.cameras[slot], was = [taking, C.taking]; taking = { was: S.rolls.get(frame - 1), asked: new Set() }; C.taking = { on: S.on, pos: q.pos, by: slot, still:!live };
   try { S.lens.take(S.room, q, eye, w, h, fine); return taking.asked; } finally { [taking, C.taking] = was; }
 }
 /** picture `frame` of all that a monitor shows, kept small: all are drawn from the ones before, then all are exchanged. How many cameras that has come to be */
@@ -44,11 +53,43 @@ function roll(S, frame) {
 /** a camera's picture at a beat of the song: a canvas, or null (there is no such camera, or its looks are still coming). playing: it goes on from the one before */
 function shot(slot, beat, w = 1280, h = 720, playing = false) {
   if (taking) { taking.asked.add(slot); return taking.was?.get(slot) || null; }
-  const S = set(); if (!S?.on || S.on.thing(slot)?.kind !== 'camera') return null; const frame = C.frameAt(beat, S.on.bpm), is = [slot, frame, w, h, playing && S.shown.size > 0].join(); if (S.last === is && !S.stand.waits) return S.canvas;
-  if (S.canvas.width !== w || S.canvas.height !== h) { S.canvas.width = w; S.canvas.height = h; S.rolls.clear(); }
+  const S = set(); if (!S?.on || S.on.thing(slot)?.kind !== 'camera') return null; const frame = C.frameAt(beat, S.on.bpm), is = [slot, frame, w, h, playing && S.shown.size > 0].join(); if (!playing && S.last === is && !S.stand.waits) return S.canvas;
+  if (playing) {
+    const last = S.live?.get(slot);
+    if (last && last.width >= w && last.height >= h && last.width*h === last.height*w) {
+      if (S.liveFrame === frame && !S.stand.waits) return last;
+      w = last.width; h = last.height;
+    }
+  }
+  if (S.canvas.width !== w || S.canvas.height !== h) { S.canvas.width = w; S.canvas.height = h; if(!playing) S.rolls.clear(); }
+  // In real time keep one copy per camera. A missed frame must never trigger
+  // an eight-frame pre-roll on the audio clock. All cameras read the old map.
+  if (playing) {
+    if (S.liveFrame !== frame) {
+      S.spare=S.rolls.get(S.liveFrame-1); S.rolls.clear();
+      if (S.live && S.liveFrame < frame && frame-S.liveFrame <= 8) S.rolls.set(frame-1,S.live);
+      S.liveFrame=frame; S.live=new Map();
+    }
+    S.last="";
+    const asked=draw(S,slot,frame,w,h,1,true);
+    const c=S.spare?.get(slot)||doc.createElement('canvas');
+    if(c.width!==w || c.height!==h) {c.width=w;c.height=h;}
+    c.getContext('2d').drawImage(S.canvas,0,0);
+    S.live.set(slot,c);
+    // Publish the other end of a cross-connected pair for the next tick.
+    for(const other of asked) if(!S.live.has(other) && S.on.thing(other)?.kind==='camera')
+      shot(other,beat,w,h,true);
+    return c;
+  }
   for (;;) {
-    const n = S.shown.size; if (n && !(playing && S.rolls.has(frame - 1))) { S.rolls.clear(); for (let f = Math.max(0, frame - DEEP); f < frame; ++f) if (roll(S, f) > n) break; if (S.shown.size > n) continue; }
-    if (n && playing && !S.rolls.has(frame)) roll(S, frame);
+    const n = S.shown.size;
+    if (n) {
+      S.rolls.clear();
+      // At the head of the film use a still of frame zero for the prior field.
+      for (let f = Math.max(-1,frame-DEEP); f < frame; ++f)
+        if (roll(S,f) > n) break;
+      if (S.shown.size > n) continue;
+    }
     for (const a of draw(S, slot, frame, w, h)) S.shown.add(a); if (S.shown.size === n) break; // (one more is seen on a monitor: they are made again with it)
   }
   S.last = S.stand.waits ? '' : is; return S.canvas;

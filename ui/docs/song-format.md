@@ -107,7 +107,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `mixWas` | object, open, or `null` | none | What the console set on the whole song, and what was there before it. The Studio writes it, and the engine does not read it |
 | `console` | object, or `null` | none | The console the song is mixed through, by name, and how far, 0 to 100: the Mix page chooses it |
 | `mix` | object | none | The master strip: see [Master strip](#master-strip) |
-| `optics` | object, open, or `null` | none | The Table's dial movements. Each entry in `sways` gives the slot, dial, LFO and amount, in that order |
+| `optics` | object, open, or `null` | none | Each entry in `sways` gives the slot, dial, LFO and amount. The Glitch insert stores its inputs, settings and modulation in `raster` |
 | `film` | any, or `null` | none | The film that the picture is made from. None is no film |
 | `video` | object, or `null` | none | The picture: see [Video](#video). None is no picture |
 | `zones` | list, 0 to 8 objects | empty | The key zones of the keyboard: see [Key zone](#key-zone) |
@@ -409,7 +409,7 @@ The lines that notes are drawn to in the note editor and on the sheet. The engin
 
 ### Chalk
 
-What a hand drew. The notes are worked out from it, the lock, the chords and the tempo, and **Save to grid** writes them in clips. The engine does not read it.
+Each mark writes notes into clips using the track’s lock and the song’s chords. The engine plays those notes.
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
@@ -836,6 +836,7 @@ An operator is one source of sound in a patch. Its type decides which of the fie
 | `singCoarse` | whole number, -48 to 48 | 0 | Transposes the singer, in semitones |
 | `singFine` | number, -50 to 50 | 0 | Tunes the singer, in cents |
 | `phrasing` | number, 0 to 100 | 80 | How much SINGER phrases as a person does |
+| `singer` | whole number, 0 to 5 | 0 | Learned voice for engine 6. Soprano 0, mezzo-soprano 1, contralto 2, tenor 3, baritone 4, bass 5 |
 | `phraseAs` | whole number, 0 to 3 | 1 | As whom SINGER phrases: 0 a concert singer, 1 a folk singer, 2 patter, 3 a popular singer |
 | `mixed` | 0 or 1 | 0 | Makes a group of singers men and women, half and half |
 | `mangles` | list, 0 to 2 objects | empty | Mangles of the operator's own notes: see [Mangle](#mangle) |

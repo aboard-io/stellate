@@ -21,6 +21,7 @@ const char* const READ_KINDS[] = { "TABLE", "SAMPLE" };
 // goes seldom (an effect that has much to say) is written or left out, and moves the rest.
 template <class Out> void Studio::tell(Out& o) const {
     const auto& s = eng->status();
+    const bool currentDeck = s.loopSong == loopSong;
     const auto num = [&](double v) { o.num(v); };
     const auto yes = [&](bool v) { o.yes(v); };
     const auto field = [&](const char* k, double v) { o += k; o.num(v); };
@@ -67,7 +68,7 @@ template <class Out> void Studio::tell(Out& o) const {
     truth(",\"rec\":", s.rec);
     o += ",\"mode\":"; o.name(s.mode == 1 ? 1 : 0, PLAY_MODES, 2);
     truth(",\"metro\":", s.metro);
-    field(",\"bpm\":", s.bpm);
+    field(",\"bpm\":", currentDeck || !last ? s.bpm : last->bpm);
     field("},\"audioRec\":{\"state\":", s.audioRec); // ---- the AUDIO track's recorder (section 44)
     field(",\"track\":", s.audioRecTrack);
     field(",\"in\":", s.audioRecIn);
@@ -109,15 +110,16 @@ template <class Out> void Studio::tell(Out& o) const {
         const Json tp = tableTape();
         o.maybe(tp.isObject(), [&] { o.json(tp.isObject() ? tp.dump() : std::string()); });
     }
-    field("},\"looper\":{\"sel\":", s.loopSel); // ---- THE LOOPER (section 60)
+    field("},\"looper\":{\"sel\":", currentDeck ? s.loopSel : 0); // ---- THE LOOPER (section 60)
     field(",\"cc\":", s.loopCc);
-    truth(",\"learn\":", s.loopLearn);
-    truth(",\"monitor\":", s.loopMonitor); // (61.5: MONITOR, the round trip and its trim)
+    truth(",\"learn\":", currentDeck && s.loopLearn);
+    truth(",\"monitor\":", currentDeck && s.loopMonitor); // (61.5: MONITOR, the round trip and its trim)
     field(",\"io\":", eng->ioLatency.load());
     field(",\"trim\":", eng->loopTrimMs.load());
     field(",\"late\":", std::round(double(eng->loopLate()) * 1000 / std::max(1.0, eng->sampleRate())));
     o += ",\"loops\":"; o.each(numLoops, [&](int k) {
-        const LoopStatus& l = s.loops[k];
+        const LoopStatus empty;
+        const LoopStatus& l = currentDeck ? s.loops[k] : empty;
         o += "{\"state\":"; o.name(std::clamp(l.state, 0, 5), LOOP_STATE_NAMES, 6);
         o += ",\"pend\":"; o.name(std::min(l.pend, 5), LOOP_STATE_NAMES, 6);
         o += ",\"frames\":"; o.whole(double(l.frames));

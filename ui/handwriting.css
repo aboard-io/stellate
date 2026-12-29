@@ -147,7 +147,6 @@ body.room-inside .hw { height: 100% }
 .hw.hs { position: relative }
 .hs [data-k=undo], .hs [data-k=redo], .hs [data-k=paper], .hs [data-k=zoom-out], .hs [data-k=zoom-in] { padding: 0 !important; width: var(--tap); flex: none }
 .hs .hw-bar { justify-content: flex-start }
-.hs .hw-bar [data-k=save] { margin-inline-start: auto }
 .hs-zoom { display: flex; gap: 3px; flex: none }
 .hs-zoom [data-k=zoom-fit] { padding: 0 9px !important; min-width: var(--tap) }
 .hs-tray { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 0 6px 6px; background: #593a21; align-items: center }
@@ -157,7 +156,6 @@ body.room-inside .hw { height: 100% }
 .hs .hs-chalk[aria-pressed=true] { background: #f5e9d2; color: #2c1a0b; box-shadow: 0 1px 4px rgba(0,0,0,.4) }
 .hs-chalk.quiet, .hs-chalk.gone { opacity: .62 } .hs-chalk.gone > span:not([aria-hidden]) { text-decoration: line-through }
 .hs-chalk b { font-size: 12px; padding: 0 3px; border-radius: 3px; background: #2c1a0b; color: #ffd98a }
-.hs-chalk u { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: none }
 .hs-stub { width: 24px; height: 9px; border-radius: 3px 2px 2px 3px; flex: none; background: linear-gradient(rgba(255,255,255,.5), transparent 45%, rgba(0,0,0,.25)), var(--c); box-shadow: 0 1px 2px rgba(0,0,0,.5) }
 .hs-paper-stub {
   width: 18px; height: 14px; border-radius: 2px; flex: none;
@@ -184,6 +182,21 @@ body.room-inside .hw { height: 100% }
 .hs-rub-acts .pl-seg button { color: #fbf0dd; min-height: var(--tap); padding: 0 9px }
 .hs-rub-acts .pl-seg button[aria-pressed=true] { background: #f5e9d2; color: #2c1a0b }
 .hs-rub-acts [data-k=rub-scope][aria-pressed=true] { background: #f5e9d2; color: #2c1a0b }
+.hs-slice-acts .pl-seg { background: rgba(30,16,6,.4); box-shadow: none }
+.hs-slice-acts .pl-seg button { color: #fbf0dd; min-height: var(--tap); padding: 0 9px }
+.hs-slice-acts .pl-seg button[aria-pressed=true] { background: #f5e9d2; color: #2c1a0b }
+.hs-loops { display: flex; align-items: center; gap: 4px; padding: 4px 8px; flex-wrap: wrap; background: rgba(24,14,6,.32); border-bottom: 1px solid rgba(255,244,220,.08) }
+.hs-loops .pl-b { --tap: 44px; flex: 0 0 auto; min-height: var(--tap); min-width: var(--tap); padding: 0 10px !important; font: 600 12px/1 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; color: #f5e9d2; background: rgba(255,244,220,.1); border-radius: 5px; white-space: nowrap }
+.hs .hs-loops .pl-b:is([aria-pressed=true], [aria-expanded=true], :hover) { background: #f5e9d2; color: #2c1a0b }
+.hs-loops .hs-loop-sep { width: 1px; height: 22px; background: rgba(255,244,220,.18); flex: 0 0 auto; margin: 0 2px }
+.hs[data-paper="1"] .hs-loops { background: rgba(58,52,84,.08); border-bottom-color: rgba(58,52,84,.12) }
+.hs[data-paper="1"] .hs-loops .pl-b { color: #2c2640; background: rgba(58,52,84,.1) }
+.hs[data-paper="1"] .hs-loops .pl-b[aria-pressed=true] { background: #2c2640; color: #faf6eb }
+@media (max-width: 700px) {
+  .hs-loops { flex-wrap: nowrap }
+  .hs-loops .pl-b { min-height: 44px; min-width: 44px; flex: 0 1 auto; overflow: hidden }
+  .hs-loops [data-k=loop-more] { margin-inline-start: auto; flex: none }
+}
 
 /* Piece of Paper tactile overlay floating directly on the Canvas */
 .hs-paper-wrap {
@@ -286,7 +299,7 @@ body.room-inside .hw { height: 100% }
 .hs-sticky-pop .pl-b.hs-prog-btn b { font-size: 12px; line-height: 1.15 }
 .hs-sticky-pop .pl-b.hs-prog-btn small { font-size: 10.5px; font-weight: 600; opacity: .7; line-height: 1.15 }
 @media (max-width: 700px) {
-  .hs-sticky-pop .pl-b { min-height: 40px; min-width: 40px }
+  .hs-sticky-pop .pl-b { min-height: 44px; min-width: 44px }
 }
 
 @media (min-width: 701px) { .hs .short { display: none } }

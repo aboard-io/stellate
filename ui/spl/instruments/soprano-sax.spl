@@ -1,0 +1,50 @@
+# @title Soprano sax
+# @about Keep the reed against the mouthpiece. Increase the air and ease the pressure of the lower lip.
+
+let instrument_spec = {
+  family: "model",
+  id: "soprano-sax",
+  title: "fitted-lab-name-soprano-sax",
+  preview: 67,
+  groups: [
+    {label: "fitted-lab-pair-panel-cane",
+     about: "fitted-lab-pair-panel-cane-about"},
+    {label: "fitted-lab-pair-panel-resist",
+     about: "fitted-lab-pair-panel-resist-about"},
+    {label: "fitted-lab-pair-panel-tract",
+     about: "fitted-lab-pair-panel-tract-about"},
+    {label: "fitted-lab-pair-panel-output",
+     about: "fitted-lab-pair-panel-output-about"}
+  ],
+  controls: [
+    {key: "air", min: 65, max: 120, def: 100, icon: "breath", hue: "grit",
+     label: "fitted-lab-panel-air", low: "fitted-lab-panel-air-low",
+     high: "fitted-lab-panel-air-high"},
+    {key: "lip", min: 22, max: 86, def: 40, icon: "mouth", hue: "tone",
+     label: "fitted-lab-panel-lip", low: "fitted-lab-panel-lip-low",
+     high: "fitted-lab-panel-lip-high"},
+    {key: "reed", min: 20, max: 80, def: 45, icon: "grit", hue: "pitch",
+     label: "fitted-lab-panel-reed", low: "fitted-lab-panel-reed-low",
+     high: "fitted-lab-panel-reed-high"},
+    {key: "attack", min: 0, max: 90, def: 55, icon: "attack", hue: "time",
+     label: "fitted-lab-panel-attack", low: "fitted-lab-panel-attack-low",
+     high: "fitted-lab-panel-attack-high"},
+    {key: "throat", min: 0, max: 95, def: 45, icon: "mouth", hue: "space",
+     label: "fitted-lab-panel-throat", low: "fitted-lab-panel-throat-low",
+     high: "fitted-lab-panel-throat-high"},
+    {key: "growl", min: 0, max: 55, def: 0, icon: "wave", hue: "move",
+     label: "fitted-lab-panel-growl", low: "fitted-lab-panel-growl-low",
+     high: "fitted-lab-panel-growl-high"},
+    {key: "level", min: 45, max: 110, def: 90, icon: "room", hue: "voice",
+     label: "fitted-lab-panel-level", low: "fitted-lab-panel-level-low",
+     high: "fitted-lab-panel-level-high"},
+    {key: "tune", min: -50, max: 50, def: 0, icon: "fork", hue: "plain",
+     label: "fitted-lab-panel-tune", low: "fitted-lab-panel-tune-low",
+     high: "fitted-lab-panel-tune-high"}
+  ]
+}
+
+let instrument_state = {family: instrument_spec.family, id: instrument_spec.id, controls: {}}
+for c in instrument_spec.controls
+  instrument_state.controls[c.key] = c.def
+end

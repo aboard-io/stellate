@@ -723,7 +723,7 @@ tree-bank = Bank
 # Song > Tempo change
 tree-bar = Bar
 
-# Labs > The Fourth Hand
+# Labs > Machine Builder
 tree-bare = Bare
 
 # Choice for Wind model
@@ -1191,7 +1191,7 @@ tree-ch = Ch
 # Choice for Song > Scale
 tree-chahargah = Chahargah
 
-# Labs > The Fourth Hand
+# Labs > Machine Builder
 tree-chain = Chain
 
 # Choice for Joined as
@@ -11026,7 +11026,7 @@ tree-the-fader = The fader
 tree-the-feel = The feel
 
 # Labs
-tree-the-fourth-hand = The Fourth Hand
+tree-machine-builder = Machine Builder
 
 # Tape > Loop
 tree-the-gap = The gap

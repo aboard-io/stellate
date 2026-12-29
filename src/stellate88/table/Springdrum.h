@@ -82,6 +82,7 @@ public:
         b.shake *= 1 - std::min(1.f, dt * 5); World::settle(b.shake);
         b.wet *= 1 - dt * 0.05f; World::settle(b.wet);
     }
+    void transmitted(World& w, const Blow&, float dv) override { knocked(w,dv); }
     void knocked(World& w, float how) override {
         b.shake = std::min(1.f, b.shake + how);
         const float felt = how * w.dial(D::FEELS) * 0.01f;

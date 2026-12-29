@@ -432,7 +432,7 @@ struct St {
     built::Pool* pool;
     built::Slot* slot;
     uint32_t gen;
-    double sr, hz0, ratio, ph;
+    double sr, hz0, ratio, ph, zoneRate;
     float o0, o1, peak, level;
     bool airDriven, fixedSupply, flute;
     float ctl[inst::maxControls];
@@ -498,6 +498,18 @@ void begin(St& S, const Ctl& c, bool fresh) {
     S.fixedSupply=jet && v->I.soft==v->I.loud;
     S.level = jet && v->I.soft != v->I.loud ? .22f + clip(c.vel, 0, 1) : 1.f;
     v->noteOn(S.hz0, clip(c.vel, 0, 1));
+    S.zoneRate = 1;
+    if (v->activeZone >= 0 && c.rack) {
+        const int pair = v->I.zones[size_t(v->activeZone)].rackPair;
+        if (pair >= 0) {
+            S.level *= c.rack[2 * pair] / 50.f;
+            // Tune the complete hit after key selection, including unpitched
+            // cymbal modes. The center setting keeps the original sample path.
+            const double pitch = c.rack[2 * pair + 1] - 50.;
+            if (pitch != 0) S.zoneRate = s88m::exp2(pitch / 150.);
+            S.ratio *= S.zoneRate;
+        }
+    }
 }
 
 void start(Mem m, const Ctl& c) {
@@ -536,7 +548,7 @@ void block(Mem m, const Ctl& c) {
     // (measured against what it can be tuned to: a key above that began again at every block)
     const double r = c.hz / S.hz0, far = tunable(c.hz) / S.hz0;
     if (far > 1.19 || far < 0.84) { Ctl q = c; q.vel = c.vel; begin(S, q, false); if (!c.held) v->noteOff(); }
-    else S.ratio = r;
+    else S.ratio = r * S.zoneRate;
     if (S.airDriven) {
         float pressure=S.fixedSupply ? c.supply : c.air;
         if (!S.fixedSupply && c.attackDepth>0)

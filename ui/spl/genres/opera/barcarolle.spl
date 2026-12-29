@@ -35,7 +35,7 @@ let genre = {
   texture: {
     sound: "Slow strings, sampled", plays: "held", player: "STRINGS", level: -4,
   },
-  counter: {sound: "Alto, sung", plays: "thirds", player: "MEZZO", level: 2},
+  counter: {sound: "Contralto, sung", plays: "thirds", player: "MEZZO", level: 2},
   voice: {
     sound: "Cello, model", plays: "own", player: "CELLOS", octave: -1, level: 4,
   },

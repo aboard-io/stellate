@@ -46,7 +46,7 @@ let genre = {
     line: [[1, 1, 2], [3, 5, 2], [5, 3, 2], [7, 1, 2], [9, 5, 2], [11, 3, 2], [13, 1, 2], [15, 6, 2], [17, 3, 2], [19, 1, 2], [21, 6, 2], [23, 4, 2], [25, 1, 2], [27, 6, 2], [29, 4, 2], [31, 2, 2], [33, 6, 2], [35, 4, 2], [37, 2, 2], [39, 6, 2], [41, 4, 2], [43, 2, 2], [45, 6, 2], [47, 3, 1]],
     player: "KUTSINHIRA", level: 3, pan: 20, reverb: 16,
   },
-  voice: {sound: "Alto, sung", plays: "varied", player: "HURO", level: 0},
+  voice: {sound: "Contralto, sung", plays: "varied", player: "HURO", level: 0},
   style: {sound: "world", mix: "AFRO", glue: 2},
 }
 

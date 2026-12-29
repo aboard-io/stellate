@@ -28,6 +28,12 @@ const one = (path, s, c, o = {}) => CT.tag(one1(path, s, c, o), path[path.length
 function one1(path, s, c, o = {}) {
   const k = path[path.length - 1], now = deep(S(), path), label = o.label || word(k), d = T.how(s, k, o), at = now ?? d.def, put = v => edit([O.set(path, v)], label.toUpperCase());
   if (now === undefined && s.nullable) return null;
+  if (k === 'singer') return pick(label,d.choices,at,value => {
+    A.U.track = path[1];
+    if (path[2] === 'kit') A.U.pad = path[3];
+    window.S88C.exec('voice.singer',{k:path.at(-2),value});
+    g.paint();
+  },path.join('.'));
   const FB = window.S88FilterBox, two = /2$/.test(k), sound = /^(filter|fshape)2?$/.test(k) && path.at(-3) !== 'ops';
   if (sound && /^filter/.test(k)) return window.S88ShapeBox.line({ name: label, ...FB.kind(path.slice(0, -1), k) });
   // (what bends a filter is another thing in each type, and is nothing in some)

@@ -3,12 +3,6 @@ import assert from 'node:assert/strict';
 import { assemble, performance, readParts } from '../../tools/instrument.mjs';
 import { engine, start, table, swing, peak } from '../../tests/table/harness.mjs';
 
-// The sample-for-sample comparison uses the unchanged source grand.
-export function stock(parts) {
-  for (const p of Object.values(parts)) if (p.type === 'string') p.length = 2;
-  return parts;
-}
-
 test('sixty-one exposed twenty-foot strings lower A4 to about 144 Hz', async () => {
   const p = readParts('open-piano'), spec = assemble(p);
   assert.equal(spec.type, 'PIANO');

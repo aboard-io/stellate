@@ -203,7 +203,7 @@ function blocks(list, w, value = () => 0.5, now = null, h = 0) {
 }
 /** a patch that has no shape, as what it is made of: at most two of what makes the sound, its filter, its envelope */
 function chain(patch) {
-  const ops = (patch.ops || []).filter(o => o.type && o.type !== 'OFF' && (o.level ?? 100) > 0), S = root.S88, wave = o => (/NOISE|GRAIN|WILD|SPLICE|CHAOS/.test(o.type) || o.type === 'OSC' && o.wave === S?.W?.NOISE ? ['noise', 0.5] : /VECTOR|TABLE/.test(o.type) ? ['square', 0.5, 0.5] : /FORMANT|VOICE/.test(o.type) ? ['peaks', 0.2, 0.5] : ['wave', o.type === 'OSC' && o.wave ? 1 : 0]);
+  const ops = (root.S88?.layers?.(patch) || patch.ops || []).filter(o => o.type && o.type !== 'OFF' && (o.level ?? 100) > 0), S = root.S88, wave = o => (/NOISE|GRAIN|WILD|SPLICE|CHAOS/.test(o.type) || o.type === 'OSC' && o.wave === S?.W?.NOISE ? ['noise', 0.5] : /VECTOR|TABLE/.test(o.type) ? ['square', 0.5, 0.5] : /FORMANT|VOICE/.test(o.type) ? ['peaks', 0.2, 0.5] : ['wave', o.type === 'OSC' && o.wave ? 1 : 0]);
   const out = ops.slice(0, 1).map(wave), k = v => clamp((v ?? 0) / 127, 0, 1), o = ops[0] || {};
   if (patch.cut != null && patch.cut < 127) out.push(['filter', k(patch.cut), k(patch.res)]);
   out.push(['curve', clamp((o.a ?? 0) / 100, 0, 1), clamp((o.r ?? 30) / 100, 0, 1)]);

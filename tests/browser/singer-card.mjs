@@ -11,11 +11,11 @@ try {
   page.on('pageerror', e => errors.push(String(e.stack)));
   let gone = true;
   let his = 0;
-  page.on('request', r => { his += r.url().endsWith('/singer-man.bin'); });
-  await page.route('**/cards/singer.bin', r => gone ? r.fulfill({ status: 404, body: '' }) : r.continue());
+  page.on('request', r => { his += r.url().endsWith('/singer-tenor.bin'); });
+  await page.route('**/cards/singer-soprano.bin', r => gone ? r.fulfill({ status: 404, body: '' }) : r.continue());
   await page.goto(site); // (an empty song: in the demo she sings)
   await whole(page);
-  assert.equal(await page.evaluate(async () => { await S88Web.banks(); return S88.herCard; }), undefined, 'no song has her: her card is not fetched');
+  assert.equal(await page.evaluate(async () => { await S88Web.banks(); return S88.singerCards[0]; }), undefined, 'no song has her: her card is not fetched');
 
   // a track of hers, its sound open
   await page.evaluate(async () => {
@@ -30,24 +30,24 @@ try {
   await page.evaluate(() => { const g = S88Surface.page.g; g.U.t = 0; g.U.tab = 'sound'; g.U.shut = false; g.paint(); });
   const line = page.locator('[data-k="vocal.her"]').first();
   await line.waitFor({ timeout: 30000 });
-  await page.waitForFunction(() => S88.herCard?.state === 'missing', null, { timeout: 30000 }); // (the song asked for it just now)
+  await page.waitForFunction(() => S88.singerCards[0]?.state === 'missing', null, { timeout: 30000 }); // (the song asked for it just now)
   await line.filter({ hasText: /did not load/ }).waitFor({ timeout: 10000 });
-  assert.equal((await page.evaluate(() => S88.call('singer'))).card, false);
+  assert.equal((await page.evaluate(() => S88.call('singer'))).cards.length, 0);
 
   gone = false;
   await page.evaluate(() => document.querySelector('.s88-start')?.close()); // (what a first visit is asked)
   await page.locator('[data-k="vocal.load"]').first().click();
-  await page.waitForFunction(() => S88.herCard.state === 'in', null, { timeout: 30000 });
+  await page.waitForFunction(() => S88.singerCards[0].state === 'in', null, { timeout: 30000 });
   await line.waitFor({ state: 'detached', timeout: 10000 });
-  assert.deepEqual(await page.evaluate(async () => { const { card, tracks } = await S88.call('singer'); return { card, tracks }; }), { card: true, tracks: [0] });
+  assert.deepEqual(await page.evaluate(async () => { const { cards, tracks } = await S88.call('singer'); return { cards, tracks }; }), { cards: [0], tracks: [0] });
 
   const apart = await page.evaluate(async () => {
     const e = await S88Web.offline(48000);
     e.call('setSong', S88.songForEngine());
-    const { card, tracks } = e.call('singer');
-    return { card, tracks };
+    const { cards, tracks } = e.call('singer');
+    return { cards, tracks };
   });
-  assert.deepEqual(apart, { card: true, tracks: [0] }, 'a film and a deck have her too');
+  assert.deepEqual(apart, { cards: [0], tracks: [0] }, 'a film and a deck have her too');
 
   // two of her are hers as well (docs/SINGER.md, Groups), and nothing is said
   await page.evaluate(() => S88C.exec('voice.singers', { value: 2 }));
@@ -61,13 +61,13 @@ try {
 
   // the man's card is fetched when a song first has him, and once
   assert.equal(his, 0, 'nobody asked for him');
-  await page.evaluate(() => { S88C.exec('voice.singers', { value: 1 }); S88C.exec('voice.type', { value: 1 }); });
-  await page.waitForFunction(() => S88.hisCard?.state === 'in', null, { timeout: 30000 });
-  assert.deepEqual(await page.evaluate(async () => { const { man, men } = await S88.call('singer'); return { man, men }; }), { man: true, men: [0] });
+  await page.evaluate(() => { S88C.exec('voice.singers', { value: 1 }); S88C.exec('voice.singer', { value: 3 }); });
+  await page.waitForFunction(() => S88.singerCards[3]?.state === 'in', null, { timeout: 30000 });
+  await page.waitForFunction(async () => (await S88.call('singer')).cards.join() === '3');
+  assert.deepEqual(await page.evaluate(async () => { const { cards, singers } = await S88.call('singer'); return { cards, singers }; }), { cards: [3], singers: [[3]] });
   await line.waitFor({ state: 'detached', timeout: 10000 });
-  await page.evaluate(() => { S88C.exec('voice.type', { value: 0 }); });
   const both = await page.evaluate(async () => (await S88Web.exportRoms()).cards.map(c => c.name).filter(n => n.startsWith('singer')).sort());
-  assert.deepEqual(both, ['singer', 'singer-man'], 'an export has both');
+  assert.deepEqual(both, ['singer-tenor'], 'an export only needs the current singer');
   assert.equal(his, 1, 'fetched once');
   assert.deepEqual(errors, []);
   console.log('Her card: missed, fetched again, and in every engine; his when he sings');

@@ -1,0 +1,45 @@
+{
+  "player": "horsehair",
+  "bridge": {
+    "of": "bone",
+    "width": 0.009,
+    "height": 0.039,
+    "depth": 0.071
+  },
+  "plates": [
+    {
+      "of": "cedar",
+      "wall": 0.014,
+      "length": 0.248,
+      "width": 0.112
+    }
+  ],
+  "strings": [
+    {
+      "of": "gut",
+      "diameter": 0.00141,
+      "length": 0.37
+    },
+    {
+      "of": "gut",
+      "diameter": 0.00104,
+      "length": 0.37
+    },
+    {
+      "of": "gut",
+      "diameter": 0.00078,
+      "length": 0.37
+    }
+  ],
+  "skin": {
+    "of": "calfskin",
+    "wall": 0.00065,
+    "tension": 1
+  },
+  "shell": {
+    "of": "cedar",
+    "radius": 0.0915,
+    "height": 0.127,
+    "wall": 0.012
+  }
+}

@@ -1,0 +1,3 @@
+use finger-bass
+fit guitar fretless-bass
+set board bare=1

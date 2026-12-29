@@ -65,13 +65,18 @@ const KIND_SHELF = {
   bow: 'robots', sticks: 'robots', slide: 'robots', foot: 'robots', tuner: 'robots',
   tape: 'tape',
   pane: 'glass', prism: 'glass', lens: 'glass', mirror: 'glass', glasswheel: 'glass',
-  kaleidoscope: 'glass', camera: 'glass', screen: 'glass', monitor: 'glass', scope: 'glass', videosynth: 'glass',
+  kaleidoscope: 'glass', camera: 'glass', screen: 'glass', projector: 'glass', cloth: 'glass', glitch: 'glass', monitor: 'glass', scope: 'glass', videosynth: 'glass',
   synth: 'synths',
 };
 
 const WALL_MARKS = [
   [0, 'Wood'], [20, 'Plaster'], [40, 'Stone'], [60, 'Felt'], [80, 'Curtain'], [100, 'Glass'],
 ];
+const STYLE_IDS = root.S88Tabletop?.STYLES || ['PHOTO'];
+const styleMarks = () => STYLE_IDS.map((s, i) => [
+  Math.round(i / Math.max(1, STYLE_IDS.length - 1) * 100),
+  root.S88L10n ? root.S88L10n.t('room-style-' + s.toLowerCase()) : s,
+]);
 const WALL_IDS = ['WOOD', 'PLASTER', 'STONE', 'FELT', 'CURTAIN', 'GLASS'];
 
 const ROOM_PRESETS = [
@@ -350,16 +355,33 @@ function addShelves(T) {
     if (k.id === 'synth' && wholes.length) continue;
     if (k.id === 'machine' && T.stands && root.S88?.song) {
       const table = root.S88App.tabletop() || { things: [] };
-      const labs = T.stands.unplaced(root.S88.song, table);
-      for (const lab of labs) {
-        const args = { kind:k.id, insert:lab.insert };
-        by.get(shelfOf(k)).push({
-          id:'machine:' + lab.insert, repKind:k.id, args, size:k.size,
-          title:niceName(lab.x.type) + ' · ' + lab.name + ' ' + (lab.args.slot + 1),
-          about:k.about, playable:false, command:'room.add',
+      const machines = [];
+      const offer = (type, address, suffix = '') => {
+        machines.push({
+          id:'machine:' + (address.insert || type), repKind:k.id, size:k.size,
+          title:root.S88L10n.t(type.toLowerCase()+'-title') + suffix,
+          about:root.S88L10n.t(root.S88.LABS[type].key), playable:false,
+          imgPath:'kit/shelf/machine-' + type + '.webp',
+          command:'room.add', args:{ kind:k.id, ...address },
         });
-      }
-      if (labs.length) continue;
+      };
+      for (const lab of Object.keys(root.S88.LABS)) offer(lab,{ lab });
+      for (const lab of T.stands.unplaced(root.S88.song,table))
+        offer(lab.x.type,{ insert:lab.insert },' · ' + lab.name + ' ' + (lab.args.slot+1));
+      by.get(shelfOf(k)).unshift(...machines);
+      continue;
+    }
+    if (root.S88?.SINGERS && ['singer','baritone'].includes(k.id)) {
+      root.S88.SINGERS.forEach(({name},singer) => {
+        if ((singer < 3) !== (k.id === 'singer')) return;
+        by.get('singers').push({
+          id:'singer:' + singer, repKind:k.id,
+          title:root.S88L10n.t('vocal-' + name.toLowerCase()),
+          about:k.about, size:k.size, faces:k.faces, playable:true,
+          command:'room.add', args:{kind:k.id,singer}
+        });
+      });
+      continue;
     }
     by.get(shelfOf(k)).push({
       id: k.id, title: niceName(k.title), about: k.about || '', size: k.size || [20, 20, 20], faces: k.faces,
@@ -457,7 +479,14 @@ function roomControls(tableState, extras = {}) {
   const keepsOn = Boolean(extras.keeps);
   const soundOn = extras.soundEnabled !== false;
   const toPct = (v, lo, hi) => Math.round(clamp((v - lo) / (hi - lo), 0, 1) * 100);
+  const STYLE_MARKS = styleMarks();
+  const styleIdx = Math.max(0, STYLE_IDS.indexOf(tableState?.style));
   const out = [
+    {
+      id: 'style', name: root.S88L10n?.t('tabletop-style') || 'Look', type: 'choice', marks: STYLE_MARKS,
+      value: STYLE_MARKS[styleIdx][0], def: 0, min: 0, max: 100,
+      shown: STYLE_MARKS[styleIdx][1], command: 'room.style',
+    },
     {
       id: 'walls', name: 'Walls', type: 'choice', marks: WALL_MARKS,
       value: WALL_MARKS[wallIdx][0], def: 0, min: 0, max: 100,
@@ -1173,9 +1202,9 @@ function paintFace(ctx, w, h, pal, lay, uiState = {}) {
   } else if (isConsole) {
     const topY = lay.headH + 4;
     const g = ctx.createLinearGradient(0, topY, w * 0.2, h - 6);
-    g.addColorStop(0, '#eee4cf');
+    g.addColorStop(0, pal.plateBg);
     g.addColorStop(0.5, pal.plateBg);
-    g.addColorStop(1, '#d4c6ac');
+    g.addColorStop(1, pal.plateBg);
     ctx.fillStyle = g;
     ctx.fillRect(8, topY, w - 16, h - topY - 6);
     ctx.strokeStyle = 'rgba(20,21,24,0.22)';
@@ -1835,7 +1864,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
             x: px, y: py, z: 0.02, size: [rw, rh, 1],
           }, 1.02, frontPic.tex);
         } else if (emitMini) {
-          emitMini(c.repKind || 'synth', fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, c.args?.insert);
+          emitMini(c.repKind || 'synth', fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, c.args?.insert || c.args?.lab);
         }
         continue;
       }
@@ -1844,7 +1873,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
         x: fit.mx + slideX + 0.12, y: fit.my + 0.04, z: fit.mz - 0.10, roll: fit.tilt, size: [cw * 0.28, 0.05, cw * 0.18],
       }, 0);
       if (emitMini) {
-        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, c.args?.insert);
+        emitMini(c.repKind || c.id, fit.mx + slideX, fit.my, fit.mz, fit.sc, fit.yaw, fit.tilt, fit.crop, c.args?.insert || c.args?.lab);
       }
     }
 
@@ -1889,6 +1918,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
     for (const it of lay.controls) {
       if (it.type === 'choice' && Choice) {
         Choice.emit3d(emit, it, it.marks, lay.w, lay.h, scale, {
+          focusIndex: it.marks.findIndex((_,i) => uiState.focusId === `tray:room:${it.id}:${i}`),
           value: it.value, hoverIndex: uiState.hoverId === it.id ? uiState.hoverChoice : -1,
         });
       } else if (it.type === 'switch' && Switch) {
@@ -1929,7 +1959,7 @@ function emit3d(emit, lay, scale, openProg, trayProg, spinAngle, faceTex, keyTex
 }
 
 root.S88HudTray = {
-  MIN_TARGET, SECTIONS, SHELVES, ROOM_FOLDERS, WALL_IDS, WALL_MARKS,
+  MIN_TARGET, SECTIONS, SHELVES, ROOM_FOLDERS, WALL_IDS, WALL_MARKS, STYLE_IDS,
   ROOM_PRESETS, BARS_VALUES, MINI_FOCUS,
   photoRect, titleSurfaceHex, bestTurn, fitMini,
   shelfOf, addShelves, roomBoxes, roomFolders, roomControls, roomThingList, mixStrips, filmData, songsData,

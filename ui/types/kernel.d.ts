@@ -12,6 +12,7 @@ type MoveOp = { op: 'move'; path: Path; at: number; n: number; to: number };
 type Op = SetOp | SpliceOp | MoveOp;
 
 interface Note {
+  ink?: number;
   s: number; n: number; l?: number; v?: number; p?: number; c?: number; r?: number; o?: number; g?: number; a?: number;
   id?: number; lines?: SubLine[]; group?: number; place?: number;
   w?: string; ph?: string; cl?: number; rv?: number; f?: number; j?: number; x?: { b?: number[]; p?: number[]; y?: number[] };
@@ -56,9 +57,12 @@ interface SubTypeDef { id: SubTypeId; name: string; tip: string; own?: boolean; 
 interface S88SubTypesApi { LIST: SubTypeDef[]; ids: SubTypeId[]; get(id: string): SubTypeDef | undefined; of(u: any): any; fields(b: any): { [k: string]: any }; grown(s: any, t: number, pat: any, sec: number, n?: number): Note[][] | null }
 type SubTypeId = 'NOTES' | 'LINKS' | 'LIFE';
 interface Sub { type?: SubTypeId; life?: SubLifeData; panel?: SubPanel; s: number; len: number; lo: number; hi: number; sel?: number; vars: SubVar[] }
-interface Pattern { /** written for a clip; what its clips name it by; it only keeps a place (os/doc/cells.js) */ made?: number; id?: number; spare?: number; /** the notes as a hand drew them (os/doc/chord-move.js) */ drawn?: { sign: string; chords: Prog; len?: number; notes?: Note[] }[] | null; /** words with no note to sing them (os/app/words.js) */ wordsLeft?: string; padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[]; spans?: Span[]; srcs?: ClipMusic[] }
+interface Pattern {
+  /** Marks held with this pattern while another loop plays. */
+  chalk?: Track['chalk'];
+  /** written for a clip; what its clips name it by; it only keeps a place (os/doc/cells.js) */ made?: number; id?: number; spare?: number; /** the notes as a hand drew them (os/doc/chord-move.js) */ drawn?: { sign: string; chords: Prog; len?: number; notes?: Note[] }[] | null; /** words with no note to sing them (os/app/words.js) */ wordsLeft?: string; padSteps?: number[]; name: string; len: number; notes: Note[]; mangles: Mangle[]; lanes: Lane[]; subs?: Sub[]; spans?: Span[]; srcs?: ClipMusic[] }
 /** the music of a clip, as a pattern keeps it beside its notes. hand: steps that were changed on one time round only (os/doc/cell-music.js) */
-interface ClipMusic extends Omit<Pattern, 'name' | 'spans' | 'srcs' | 'mangles' | 'lanes' | 'made' | 'id' | 'spare' | 'drawn'> { mangles?: Mangle[]; lanes?: Lane[]; hand?: { at: number; notes?: Omit<Note, 's'>[]; lanes?: Record<string, number> }[] }
+interface ClipMusic extends Omit<Pattern, 'name' | 'spans' | 'srcs' | 'mangles' | 'lanes' | 'made' | 'id' | 'spare' | 'drawn' | 'chalk'> { mangles?: Mangle[]; lanes?: Lane[]; hand?: { at: number; notes?: Omit<Note, 's'>[]; lanes?: Record<string, number> }[] }
 /** a clip in a pattern that was written for one part, and where it is in its own music (os/doc/cells.js) */
 interface Span { s: number; len: number; name?: string; on?: number; more?: number; at?: number; loop?: number; src?: number; plays?: number; stop?: number; nat?: number; rest?: number; of?: number; die?: number[]; mute?: number[] }
 interface Sound { name: string; patch?: any; kit?: any[] | null }
@@ -78,6 +82,7 @@ interface Track {
   /** a studio that is its instrument, or a rack's controllers (os/core/hosts.js) */
   host?: { id: string; v?: number; name?: string; notes?: string; cc?: Record<string, string>; state?: any } | null;
   /** the synth on the Table that this track stands at (docs/ROOM-SYNTHS.md) */ stands?: number;
+  roomOut?: number; detached?: number;
   lossSends?: number[];
   auxOut?: number[];
   /** the machines in its rack that have a beat of their own, by id (os/core/rack-tracks.js) */
@@ -143,7 +148,7 @@ interface SongData {
 /** KEY ZONES (section 59): keys lo..hi on channel ch (0 any), struck vlo..vhi, to track t moved tr; pedal: the sustain pedal reaches it */
 interface KeyZone { t: number; lo: number; hi: number; ch?: number; tr?: number; vlo?: number; vhi?: number; pedal?: number; thru?: number }
 interface SongLoop { firstMedia?:number; latestMedia?:number; passCount?:number; passPhase?:number; k: number; media: number; steps: number; at?: number; level?: number; fade?: number; track?: number; stop?: number }
-interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: any; automation?: {target: { track?:number; module?:string; param:string }}[]; io?: any; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
+interface Song extends SongData { /** who stands on the stage hears this room (os/app/stage.js) */ stage?: any; automation?: {id?: string; on?: number | boolean; target: { track?:number; module?:string; param:string }}[]; io?: any; markers?: { id: string; name?: string; timeBase?: string; at: number; color?: string }[]; bpm: number; buses: Bus[]; mix: SongMix; progs: Prog[] }
 
 /** ui/os/doc/ops.js: window.S88Ops */
 interface S88OpsApi {
@@ -271,6 +276,10 @@ interface SubRect { s: number; len: number; lo: number; hi: number }
 /** ui/os/doc/edits.js: window.S88Edits. Each takes the song (never changes it) and returns the ops that make the edit;
  *  t a track, p a pattern, k a scene or section (as named), i a note or mangle, j a lane. */
 interface S88EditsApi {
+  roomBus(s: Song): number;
+  away(s: Song, t: number): Op;
+  disconnect(s: Song, t: number, g?: number): Op[];
+  leaveRoom(s: Song): Op[];
   followKnobs: (path: Path, knobs: any, prefix: string, map: (n: number) => number) => Op[];
   /** a key's remap when tracks are removed, moved or copied: the desk's logic puts it in (the kernel calls up to no page) */
   keyRemap: null | ((s: Song, map: (t: number) => number) => Op[]);
@@ -305,6 +314,7 @@ interface S88EditsApi {
   addPattern(s: Song, t: number, name: string, len: number): Op[];
   duplicatePattern(s: Song, t: number, p: number): Op[];
   deletePattern(s: Song, t: number, p: number): Op[];
+  resizePattern(tr: Track, t: number, p: number, len: number): Op[];
   setPatternLength(s: Song, t: number, p: number, len: number): Op[];
   musics(pat: Pattern): { at: Path; q: any }[];
   anew(pat: any): any;
@@ -408,6 +418,7 @@ interface OrNode extends SchemaBase { t: 'or'; alts: SchemaNode[] }
 type SchemaNode = NumNode | StrNode | EnumNode | KindNode | ObjNode | ArrNode | AnyNode | OrNode;
 /** ui/os/doc/schema.js: window.S88Schema. The nodes by name (S.song, S.track, S.note ...) and what reads them. */
 interface S88SchemaApi {
+  inputError(s: any): string;
   song: SchemaNode; VERSION: number;
   at(path: Path, node?: SchemaNode): SchemaNode | null;
   def(n: SchemaNode): any;

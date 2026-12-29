@@ -353,6 +353,7 @@ public:
         tire(side, hard);
     }
     void hand(World& w, Touch what, int part, float at, float how) override { if (what == HIT) hit(w, 450, 30 + 370 * how * how, part == 0 && bell(parts) ? at : 1.2f, 0, 0); }
+    void transmitted(World&, const Blow& q, float dv) override { horn.bore.jar(q,dv); }
     bool struck(World& w, const Blow& q) override {
         if (q.with == WRENCH) return true;
         const Vec p = w.me().local(q.met.at);

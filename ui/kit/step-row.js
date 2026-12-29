@@ -1,4 +1,4 @@
-// A ROW OF STEPS, each a hit as hard as its bar is high: the drums of a studio (ui/loop-studio.js), a hammer's cam (ui/fourth-hand.js).
+// A ROW OF STEPS, each a hit as hard as its bar is high: the drums of a studio (ui/loop-studio.js), a hammer's cam (ui/machine-builder.js).
 // A tap puts one in or takes it out; up and down on one sets how hard; along the row it paints. Where a hit can last (LONG), along
 // the row from one draws it out. The keyboard has a button for each. How it looks: kit/step-row.css.
 // What it shows, and what is done to that, is its owner's. Defines window.S88StepRow { make(o) }: { el, paint(force) }.

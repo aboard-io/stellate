@@ -1,11 +1,12 @@
-// Any track in the room, with its own sound (ui/table/things/speaker): a synth's loudspeaker (Synth.h) that has no synth beside it.
+// A standalone speaker in the room (ui/table/things/speaker). In C++ because its input is the standing track's
+// voices in this same audio block, which SPL cannot read. The track keeps its own instrument.
 #pragma once
-#include "Synth.h"
+#include "Loudspeaker.h"
 
 namespace s88 {
 namespace tabletop {
 
-class Speaker : public Synth {
+class Speaker : public Loudspeaker<dials::speaker> {
 public:
     bool voices() const override { return true; }
 };

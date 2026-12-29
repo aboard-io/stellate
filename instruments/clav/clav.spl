@@ -1,0 +1,7 @@
+fit keyboard clav low=29
+frame case of=birchPly width=1.21 height=.13 depth=.43 wall=.014
+frame stand after case of=iron width=1.09 height=.64 depth=.328 wall=.0012
+keyboardmanual manual after case x=.045 y=.716 z=.037
+bank key keys after manual count=60
+bank hammer tips after keys count=60 of=rubber length=.023 radius=.005
+bank string wires after tips count=60 of=springSteel length=.926 endLength=.068 diameter=.0011 endDiameter=.00043

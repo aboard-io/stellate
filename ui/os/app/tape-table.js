@@ -419,7 +419,7 @@ const made = async (/** @type {CommandCtx} */ c, /** @type {any} */ song, /** @t
   const id = ++making, W = /** @type {any} */ (window).S88Web, t = table(c.s), was = M.song.id;
   Host.say('Recording ' + name.toLowerCase());
   if (M.start) await M.start(); M.flush();
-  const rate = M.sampleRate() || 48000, secs = A.tapeSecs(), before = Math.round(clamp(t.cut || 0.03, 0.005, Math.min(2, secs / 4)) * rate), n = Math.round(secs * rate), e = await W.offline(rate);
+  const rate = M.sampleRate() || 48000, secs = A.tapeSecs(), before = Math.round(clamp(t.cut || 0.03, 0.005, Math.min(2, secs / 4)) * rate), n = Math.round(secs * rate), e = await W.offline(rate,song);
   song.bpm = M.song.bpm;
   if (e.call('setSong', JSON.stringify(song)) !== true) throw new Error('The sound did not start');
   e.call('transport', { mode: 'PATTERN' }); e.call('play');

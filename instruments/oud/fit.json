@@ -1,0 +1,58 @@
+{
+  "player": "bone",
+  "at": 0.14,
+  "bridge": {
+    "of": "rosewood",
+    "width": 0.02,
+    "height": 0.01,
+    "depth": 0.145
+  },
+  "plates": [
+    {
+      "of": "spruce",
+      "wall": 0.0024,
+      "length": 0.495,
+      "width": 0.365
+    },
+    {
+      "of": "walnut",
+      "wall": 0.0024,
+      "length": 0.495,
+      "width": 0.365
+    }
+  ],
+  "strings": [
+    {
+      "of": "copper",
+      "diameter": 0.0011,
+      "length": 0.585
+    },
+    {
+      "of": "copper",
+      "diameter": 0.0009,
+      "length": 0.585
+    },
+    {
+      "of": "copper",
+      "diameter": 0.00074,
+      "length": 0.585
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.00092,
+      "length": 0.585
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.00076,
+      "length": 0.585
+    },
+    {
+      "of": "nylon",
+      "diameter": 0.00064,
+      "length": 0.585
+    }
+  ],
+  "stringLoss": 0.011000000000000001,
+  "bodyOf": "spruce"
+}

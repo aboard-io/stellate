@@ -175,9 +175,12 @@ public:
         for (int j = 0; j < w.things; ++j) {
             echoes[j] = (returning >> j) & 1;
             if (!echoes[j]) { for (auto& side : wall[j]) for (Ear& e : side) e.fresh = true; continue; }
+            // Once a cabinet splits its pieces no longer form a coherent
+            // image at the distant walls. Keep the floor reflection.
+            split[j] = w.bodies && w.bodies->thrownFrame(j) && w.bodies->level(j) >= BROKEN;
             const Vec q = w.source(j);
             const Vec from[SIDES] = { { -2 * x - q.x, q.y, q.z }, { 2 * x - q.x, q.y, q.z }, { q.x, -2 * y - q.y, q.z }, { q.x, 2 * y - q.y, q.z }, { q.x, q.y, 2 * h - q.z }, { q.x, q.y, -q.z } };
-            for (int k = 0; k < SIDES; ++k) for (int m = 0; m < 2; ++m) {
+            for (int k = split[j] ? 5 : 0; k < SIDES; ++k) for (int m = 0; m < 2; ++m) {
                 const float cm = length(from[k] - mic[m]);
                 Ear& e = wall[j][k][m];
                 // Mirror the receiver instead of aiming from the image source.
@@ -266,7 +269,7 @@ public:
         if (fresh) pairNow = want;
         float to[2][STEP] = {}, floor[2][STEP] = {};
         for (int j = 0; j < w.things; ++j) if (echoes[j])
-            for (int k = 0; k < SIDES; ++k) for (int m = 0; m < 2; ++m)
+            for (int k = split[j] ? 5 : 0; k < SIDES; ++k) for (int m = 0; m < 2; ++m)
                 take(w, w.air[j], wall[j][k][m], k==5 ? floor[m] : to[m], n);
         const float open = float(1 - s88m::exp(-6.2831853 * double(WALLS[room.walls].dull) / sr));
         scatter.set(box, open);
@@ -333,6 +336,7 @@ private:
     }
     static void tell(World& w, int slot) { w.turn(slot); if (Thing* t = w.thing[slot]) t->held(w, w.player[slot].held()); }
 
+    bool split[MOST_THINGS] = {};
     RoomIs box, enclosure;
     uint64_t paths = 0;
     Some heard = 0, reflected = 0, seated = 0;

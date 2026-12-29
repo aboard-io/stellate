@@ -19,9 +19,9 @@ const muteSolo = t => { const tr = S().tracks[t], n = nice(tr.name); return h('s
 // ======================================================================= a modelled instrument
 const mountPictures = () => MP.host({ song: S, command: (id, args, o) => { if (o.quiet) P.dragging = true; const ok = window.S88C.exec(id, args, { at: o.at, label: o.label, merge: o.merge }); if (!playing()) hearSoon(U.t); return ok; }, render: () => { P.dragging = false; paint(); } });
 const svg = (t, side) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); e.setAttribute('class', 'mp ' + (side ? 'mp-far' : 'mp-near')); e.setAttribute('data-mp', String(t)); e.setAttribute('role', 'group'); if (side) e.setAttribute('data-mp-side', ''); return e; };
-const shapeOf = tr => tr.mode !== 3 && tr.mode !== 4 && tr.patch && tr.patch.ops ? SH.of(tr.patch.ops[0]) : null;
+const shapeOf = tr => tr.mode !== 3 && tr.mode !== 4 && tr.patch && !tr.patch.instrument ? SH.of(M.layers(tr.patch)[0]) : null;
 /** the layers of a sound that are models with settings of their own */
-const modelled = tr => (tr.patch.ops || []).map((op, k) => ({ op, k })).filter(({ op }) => op.type !== 'OFF' && op.type !== 'TABLE' && op.level > 0 && M.kindFields(op).length);
+const modelled = tr => tr.patch.instrument ? [] : M.layers(tr.patch).map((op, k) => ({ op, k })).filter(({ op }) => op.type !== 'OFF' && op.type !== 'TABLE' && op.level > 0 && M.kindFields(op).length);
 /** an instrument as it stands, and its microphones, as modules (ui/daw-grid.js). Its settings are its layer's, in ui/daw.js */
 function instrument(t) {
   const tr = S().tracks[t], s = shapeOf(tr); if (!s) return []; mountPictures(); const p = tr.patch, on = !!p.micPair, Q = ['tracks', t, 'patch'];

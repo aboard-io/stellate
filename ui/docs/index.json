@@ -923,7 +923,7 @@
  {
   "name": "score",
   "title": "The score",
-  "about": "The score is the song written on staves, with a staff for each track. The program engraves it from the patterns, so it always shows the notes that you wrote. You can also write a part as text in ABC notation, which is a format that many music programs read.",
+  "about": "Notation shows the song on staves. A note you change here changes in Arrange, Canvas, and the Room. Undo works across views.",
   "part": "studio",
   "group": "Notes",
   "number": "2.8",
@@ -936,6 +936,11 @@
    {
     "id": "the-score-room",
     "text": "The Score room"
+   },
+   {
+    "id": "keyboard",
+    "text": "Keyboard",
+    "sub": 1
    },
    {
     "id": "writing-a-part-as-text",
@@ -15925,7 +15930,7 @@
   "group": "Commands",
   "number": "7.136",
   "path": "ref/cmd-labs",
-  "cells": 126,
+  "cells": 125,
   "heads": [
    {
     "id": "chalk-change",
@@ -15946,10 +15951,6 @@
    {
     "id": "chalk-rub",
     "text": "chalk.rub"
-   },
-   {
-    "id": "chalk-save",
-    "text": "chalk.save"
    },
    {
     "id": "chalk-set",

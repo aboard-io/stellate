@@ -68,7 +68,7 @@ function shape(x, note, W, H) {
 }
 
 window.S88Rooms.made.model = async (el, g) => {
-  await window.S88Rooms.need('fit-notes.js?3', 'fit-job.js?4', 'fit-search.js?5');
+  await window.S88Rooms.need('fit-notes.js?3', 'fit-search.js?5');
   const J = window.S88FitJob, still = matchMedia('(prefers-reduced-motion: reduce)');
   state.tools ||= { job: J, notes: window.S88FitNotes, search: () => window.S88FitSearch(), shapes: window.S88ModelShapes };
   let gone = false, models = [], sample = 0, frame = 0, wake = [], takeId = 0;

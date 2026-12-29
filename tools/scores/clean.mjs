@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // SPDX-License-Identifier: MIT
 // Repeatable metadata cleaning pass over a converted PDMX SQLite database.
-//   node tools/scores/clean.mjs [IN_SQLITE] [--out OUT_SQLITE] [--report-joins FILE]
+//   node tools/scores/clean.mjs [IN_SQLITE] [--out OUT_SQLITE] [--report-joins FILE] [--reshelf]
 // Never deletes rows, never alters score ids or score_spl BLOBs, and keeps raw columns intact.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -10,10 +10,11 @@ import { fileURLToPath } from 'node:url';
 import {
   AUTHORITIES, AMBIGUOUS_SURNAMES, COLLECTORS, COMPOSER_TABLE, GENERIC_WORK_TITLES, GIVEN_NAMES,
   KEEP_ARTISTS, KEEP_MIXED, KEEP_UPPER, MINOR_DE, MINOR_EN, MINOR_FR, MINOR_IT_ES_PT,
-  NOT_COMPOSER_WORDS, NOTHING_TITLES, SHELVES, TUNE_BOOK_PREFIXES,
+  NOT_COMPOSER_WORDS, NOTHING_TITLES, SHELVES, SONG_CREDITS, TUNE_BOOK_PREFIXES,
 } from './clean-rules.mjs';
 import { buildSummary, ensureCleanColumns, ensureIndexes } from './db.mjs';
 import { cleanText, fixMojibake, ftsFold, ftsIndexText, isDistinctiveTune, keyInfo, parseIntervals } from './text.mjs';
+import { familiarSong } from './songs.mjs';
 import { keyFromNotes } from './mode.mjs';
 import { assignWorks } from './identity.mjs';
 import { coreWorkTitle, extractCatalogue } from './works.mjs';
@@ -458,9 +459,19 @@ export function formatTitle(raw) {
 }
 
 // ===================================================================== shelf classification (13 shelves)
-const CAROL_RE = /\b(?:carol|no[eë]l|weihnacht|christmas|villancico)\b/i;
-const HYMN_RE = /\b(?:hymn|hymnal|chorale|choral|gospel|psalm|worship|spiritual|doxology|kyrie|sanctus|agnus dei)\b/i;
-const HYMN_METER_RE = /\b(?:\d{1,2}\.\d{1,2}\.\d{1,2}(?:\.\d{1,2})?|LM|CM|SM|CMD|LMD|SMD|87\.87|76\.76|86\.86|77\.77)\b/;
+// "Choral" describes forces. A sacred subject, a holiday tag or a hymn
+// composer alone says nothing about the form. Check contrary evidence first.
+const LARGER_WORK = /\b(?:mass(?:es)?|miss[ae]|messe|requiem|kyrie|gloria|credo|sanctus|agnus dei|benedictus|dona nobis pacem|dies irae|offertor(?:y|ium)|introit(?:us)?|magnificat|te deum|stabat mater|passion|motets?|motett?e|cantatas?|kantate|oratorio|oratorium|weihnachtsoratorium|messiah|recitative|aria|duetto|chorus from|anthems?|movement|mvt|concert\w*|symph\w*|sonata|suite|overture|fantas\w*|fantais\w*|prelud\w*|vorspiel|choralvorspiel|fug\w*|toccata|partita|postlude|voluntary|improvisation|paraphrase|medley|variatio\w*|setting on|fragment\w*|organ solo|organ work|chorale from|r[eé]pons|hymn to|national|patriotic|temperance)\b/i;
+const HYMN_FORM = /\b(?:hymnal|hymn tunes?|gospel (?:hymn|song)|chorales?|psalm tunes?|metrical psalm|psalmlied|psalter|doxology|congregational|sacred harp|shape notes?)\b/i;
+const HYMN_METER_RE = /\b(?:\d{1,2}(?:\.\s*\d{1,2}){2,}|[LCS]\.?\s*M\.?D?|87\.87|76\.76|86\.86|77\.77)\b/;
+const DEVOTIONAL = /\b(?:jesus|saviou?r|calvary|salvation|redeem(?:er|ed|ing)|jehovah|hallelujah|alleluia|lord|god|christ|christian|holy spirit|cross|sabbath|soul|heaven(?:ly)?|blessed|pray(?:er)?|sinner|faith|gospel|zion|pilgrims?|sharon|mercy|pentecost|gethsemane|risen|lamb of god|grace|thy|thee|thou|divine|sin|sinful|beulah|glory|eden[s']?|scripture|sacred|he arose|grave he lay|praise|lords|rock of ages|majesty|nearer still nearer|consider the lilies|valley and the shadow|still waters|lo he comes|tell me the old old story|the strife is o|behold i stand at the door|golden crown|mighty to save|reapers|sheep have gone astray|safely through another week|flee as a bird|lift up the trumpet)\b/i;
+// Short, otherwise ambiguous tune names require the corresponding attribution.
+const HISTORIC_TUNES = new Map([
+  ['John Bacchus Dykes', /^(?:Horbury|St Andrew of Crete)$/i],
+  ['Oliver Holden', /^(?:Idumea|Obedience|Shiloh)$/i],
+  ['William Billings', /^Africa$/i],
+  ['Alexander Robert Reinagle', /^St\.? Peter$/i],
+]);
 const FILM_GAME_RE = /\b(?:ost|soundtrack|anime|video\s*game|movie|film\s*score|tv\s*theme|opening\s*theme|ending\s*theme)\b/i;
 const DANCE_FORM_RE = /\b(?:reel|jig|slip\s*jig|hornpipe|strathspey|polka|rant|schottische|quadrille|barn\s*dance|morris|country\s*dance|set\s*dance|highland|fling|clog|lancers|cotillion|contredanse|xiraldilla|mu[nñ]eira|fiddle|bagpipe|pipes|tin\s*whistle|irish\s*trad|scottish\s*trad|ceilidh|ceili|o'neill|playford)\b/i;
 const BEGINNER_RE = /\b(?:beginner|beginners|easy\s*piano|easy\s*version|easy\s*arrangement|grade\s*[12]\b|suzuki|piano\s*adventures|faber|bastien|alfred'?s|john\s*thompson|schaum|elementary\s*stud|first\s*book|for\s*children|for\s*the\s*young|kinderst[uü]ck|kurze\s*[uü]bungen|anna\s*magdalena|method\s*book|first\s*lessons)\b/i;
@@ -507,28 +518,46 @@ const POP_JAZZ_COMPOSERS = new Set([
 ]);
 
 const MONO_DANCE_RE = /\b(?:waltz|mazurka|march|quickstep|sett|kolo|galop|gallop|gan\s+ainm|fancy|delight|varsoviana|lancers|minuet|cotillion|country\s+dance|irish|scottish|celtic|highland|fiddle|pipe|pipers?|reel|jig|hornpipe|polka|polska|strathspey|rant|schottische|air|tune\s+\d|joe\s+buchanan|feltwell|o'mahony|o'carolan)\b/i;
-const GOSPEL_HYMN_RE = /\b(?:jesus|savior|saviour|calvary|salvation|redeemer|jehovah|hallelujah|alleluia|lord\s+jesus|blessed\s+be|praise\s+the\s+lord|god\s+is\s+love)\b/i;
 const ETHNO_VOCAL_RE = /\b(?:teton\s+sioux|skidi\s+and\s+chaui|chippewa|pawnee|ute\s+music|papago|mandan|hidatsa|menominee)\b/i;
 const CHAMBER_EXPLICIT_RE = /\b(?:sax(?:ophone)?\s*quartet|string\s*quartet|brass\s*quintet|woodwind\s*quintet|wind\s*quintet|piano\s*trio|piano\s*quartet|flute\s*duet|violin\s*duet|cello\s*duet|clarinet\s*quartet|trombone\s*quartet|string\s*trio|brass\s*quartet|chamber|duet|trio|quartet|quintet|sextet)\b/i;
 const EXPLICIT_KB_RE = /\b(?:piano|klavier|organ|orgel|harpsichord|clavecin|cembalo|clavichord|accordion|carillon|sonata|sonatina|prelude|prélude|präludium|fugue|fuga|etude|étude|nocturne|impromptu|ballade|scherzo|rondo|bagatelle|intermezzo|inventio|partita|toccata|arabesque|polonaise|barcarolle|berceuse|fantasia|fantasy|variations|chaconne|passacaglia|keyboard)\b/i;
 
 /** Assign one of the exact 13 shelves from evidence.
  * @param {any} row @param {{ hasTuneCode: boolean, collection: string, deathYear: number | null }} ctx */
-function classifyShelf(row, ctx) {
+export function classifyShelf(row, ctx) {
   const hay = [row.title, row.subtitle, row.tags, row.genres].filter(Boolean).join(' ');
   const genres = new Set((row.genres || '').split(',').map((/** @type {string} */ x) => x.trim().toLowerCase()).filter(Boolean));
   const inst = row.instruments || '';
   const instList = inst.split(',').map((/** @type {string} */ x) => x.trim()).filter(Boolean);
   const compBase = (row.composer || '').replace(/^Attributed to\s+/i, '');
 
-  // 1. Carols
-  if (CAROL_RE.test(hay)) return 'Carols';
+  // 1–2. Singable settings, including keyboard reductions. A tune used as
+  // material for another work doesn't transfer its shelf to that work.
+  const text = [row.title, row.subtitle].join(' ').trim();
+  const hymnWriter = HYMN_COMPOSERS.has(compBase);
+  const sacred = genres.has('religious') || /\b(?:religious|sacred|hymns?|gospel|hymnal|worship|spiritual)\b/i.test(hay);
+  const bwv = Number(/\bBWV\s*0*(\d+)/i.exec(hay)?.[1]);
+  // Bach's separate chorales and sacred songs, not cantatas or organ works.
+  const chorale = bwv >= 250 && bwv <= 507;
+  const song = familiarSong(row.title, row.subtitle, sacred || hymnWriter || chorale);
+  // Numbered bicinia/tricinia in long metre are polyphonic treatments.
+  const polyphonic = row.metre === '4/2' && /\b[23]vv[-\d, ]*[ivxlcd]+\b/i.test(text);
+  const strophic = hymnWriter && row.parts <= 3 && row.bars <= 100 && (song || DEVOTIONAL.test(text));
+  if (!polyphonic && row.parts <= 4 && (row.bars <= 64 || strophic) && !LARGER_WORK.test(hay)
+    && (!bwv || chorale) && !CHAMBER_EXPLICIT_RE.test(hay) && !ORCH_BAND_RE.test(hay)
+    && !/\b(?:op(?:us)?\.?\s*\d+|\d+(?:st|nd|rd|th) violin|on (?:a |the )?(?:hymn|chorale)|organ (?:on|setting)|for organ)\b/i.test(text)) {
+    if (song) return song.shelf;
+    if (/\b(?:christmas|carol|no[eë]l|villancico|weihnachtslied)\b/i.test(text)
+      && !DANCE_FORM_RE.test(hay) && (hymnWriter || !genres.has('classical')
+        || /\b(?:carol|no[eë]l|villancico|christmas song|song of christmas)\b/i.test(text))) return 'Carols';
 
-  // 2. Hymns
-  if (genres.has('religious') || HYMN_COMPOSERS.has(compBase)
-    || HYMN_RE.test(hay) || (HYMN_METER_RE.test(row.subtitle || '') && row.bars <= 40)
-    || (!genres.has('classical') && row.parts <= 4 && row.bars <= 64 && GOSPEL_HYMN_RE.test(hay))) {
-    return 'Hymns';
+    if (chorale || HYMN_FORM.test(hay) || (hymnWriter && /^tune:/i.test(row.subtitle)) || HISTORIC_TUNES.get(compBase)?.test(row.title)
+      || (HYMN_METER_RE.test(row.subtitle || '') && row.bars <= 40)
+      || (row.bars <= 40 && /\bpsalm\s+\d+\b/i.test(text))
+      || (row.bars <= 40 && /\bhymn\b/i.test(row.tags || '') && /\b(?:gospel|spiritual|hymnal)\b/i.test(hay))
+      || (row.bars <= 40 && /^(?:a |the )?hymn\b/i.test(row.title))
+      || ((hymnWriter || (sacred && row.bars <= 40)) && DEVOTIONAL.test(text))
+      || (row.bars <= 32 && !genres.has('classical') && /\b(?:jesus|saviou?r|redeemer|calvary|salvation)\b/i.test(text))) return 'Hymns';
   }
 
   // 3. Film and games
@@ -637,7 +666,11 @@ const maker = /attrib|arrj|medley|compilation|reconstruct|dedicated to|apologies
 function rights(it) {
   const { composer_raw: raw, arranger_raw: arr, title_raw, subtitle_raw } = it.r;
   if (it.hidden || it.r.duplicate_of || it.r.licence_conflict || !it.comp || !it.ownCredit) return 1;
-  const text = [title_raw, subtitle_raw, raw, arr, it.header, it.r.tags, it.r.genres].join(' ');
+  const credit = SONG_CREDITS.get(it.reviewedSong?.name);
+  const reviewed = credit && raw === credit.raw && credit.deaths.every(y => y < 1956)
+    && (!credit.subtitle || subtitle_raw === credit.subtitle);
+  const text = [title_raw, reviewed && credit.subtitle ? '' : subtitle_raw, reviewed ? '' : raw,
+    arr, it.header, it.r.tags, it.r.genres].join(' ');
   if (/(?:19(?:5[6-9]|[6-9]\d)|20\d\d)/.test(text) || maker.test(text) ||
       it.wasHandle || /[_@]|\p{L}\d{4}/u.test(raw) || isBrokenText(text) || /Å[¾a-z]/.test(text)) return 1;
   // Instrumentation, media and contributor tags can contradict a historical credit.
@@ -656,6 +689,7 @@ function rights(it) {
     (DEATH_BY_CANON.get(name) || Infinity) < 1956;
   if (arr && !historical(CANON_MAP.get(ftsFold(arr))?.name || arr)) return 1;
   if (it.arr && !historical(it.arr)) return 1;
+  if (reviewed) return 0;
   if (!raw || /^(?:traditional|trad\.?)$/i.test(raw) || /^['"]?(?:a )?(?:jig|reel|hornpipe)['"]?$/i.test(raw))
     return it.hasTuneCode || it.collection ? 0 : 1;
   if (/\d{4}\s*[-–—]\s*\)|\bb\.\s*1[89]\d\d/i.test(raw)) return 1;
@@ -673,7 +707,7 @@ function rights(it) {
 
 // ===================================================================== main cleaning pipeline
 /** Run the full deterministic cleaning pass: copies inFile -> outFile, cleans metadata, rebuilds FTS5 & indexes.
- * @param {string} inFile @param {string} outFile @param {{ quiet?: boolean, reportJoinsFile?: string }} [o] */
+ * @param {string} inFile @param {string} outFile @param {{ quiet?: boolean, reportJoinsFile?: string, every?: boolean, reshelf?: boolean }} [o] */
 export function cleanDatabase(inFile, outFile, o = {}) {
   const t0 = performance.now();
   const src = path.resolve(inFile);
@@ -695,11 +729,13 @@ export function cleanDatabase(inFile, outFile, o = {}) {
   }
 
   const sticky = db.prepare("SELECT 1 FROM meta WHERE key='works3'").get();
+  if (o.reshelf && !sticky) throw new Error('Reshelving requires a cleaned library');
   const rows = /** @type {any[]} */ (db.prepare(`
-    SELECT ${sticky ? "CASE WHEN work LIKE 'w:%' THEN work END AS prior, title AS prior_title," : ""}
+    SELECT ${o.reshelf ? 'hidden AS prior_hidden, hide_reason AS prior_reason, living AS prior_living,' : ''}
+      ${sticky ? "CASE WHEN work LIKE 'w:%' THEN work END AS prior, title AS prior_title," : ""}
       rowid, id, status, title_raw, subtitle_raw, composer_raw, arranger_raw, encoder,
       genres, tags, instruments, metre, bars, notes, seconds, parts, rating, views,
-      licence_conflict, duplicate_of, tune, tune_toks, tune_open, tune_mid, source_path,
+      licence, raw_notes, matched_notes, notes_kept, licence_conflict, duplicate_of, tune, tune_toks, tune_open, tune_mid, source_path,
       key_pc, key_mode
     FROM scores WHERE status = 'ok' ORDER BY id
   `).all());
@@ -1008,9 +1044,12 @@ export function cleanDatabase(inFile, outFile, o = {}) {
     const deathYear = DEATH_BY_CANON.has(compBase) ? DEATH_BY_CANON.get(compBase) : it.compYears.death;
     it.shelf = classifyShelf({
       title: it.title, subtitle: it.subtitle, tags: r.tags, genres: r.genres,
-      instruments: r.instruments, parts: r.parts, bars: r.bars, composer: it.comp,
+      instruments: r.instruments, parts: r.parts, bars: r.bars, metre: r.metre, composer: it.comp,
     }, { hasTuneCode: it.hasTuneCode, collection: it.collection, deathYear });
 
+    if (r.prior_living === 0 && (it.shelf === 'Hymns' || it.shelf === 'Carols')) {
+      it.reviewedSong = familiarSong(it.title, it.subtitle, true);
+    }
     it.living = rights(it);
   };
 
@@ -1143,7 +1182,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     else if (!argv[i].startsWith('--') && !inFile) inFile = argv[i];
   }
   if (!inFile) {
-    console.error('Usage: node tools/scores/clean.mjs IN_SQLITE [--out OUT_SQLITE] [--report-joins FILE]');
+    console.error('Usage: node tools/scores/clean.mjs IN_SQLITE [--out OUT_SQLITE] [--report-joins FILE] [--reshelf]');
     process.exit(2);
   }
   if (!outFile) {
@@ -1151,5 +1190,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     const base = path.basename(inFile, path.extname(inFile));
     outFile = path.join(dir, base + '.clean.sqlite');
   }
-  cleanDatabase(inFile, outFile, { reportJoinsFile });
+  cleanDatabase(inFile, outFile, { reportJoinsFile, reshelf: argv.includes('--reshelf') });
 }

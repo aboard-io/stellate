@@ -1,0 +1,98 @@
+/* Machine Builder (ui/machine-builder.js): a bench that fills the room, what goes on it in a strip over it, and the part in hand in a card
+   that floats where that part is not (on a phone, at the foot). The plate is a picture and stands off the grid; the lines are on it (docs/GRID.md) */
+.fh { display: flex; flex-direction: column; height: 100%; min-height: 420px; box-sizing: border-box; background: #dfe3e3; overflow: hidden; }
+#room > .fh { height: 100vh; }
+.fh [hidden] { display: none !important; }
+.fh-bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 6px 12px; }
+.fh .fh-bar .pl-b, .fh .pl-seg button, .fh .pl-pick, .fh-card .pl-b, .fh-plain .pl-b { min-height: var(--tap); }
+.fh .fh-go { min-width: 90px; background: #1c1e21; color: #fff; }
+.fh .fh-go:hover { background: #34383d; }
+.fh .fh-go[aria-pressed=true] { background: #d2330f; color: #fff; }
+.fh-lock { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.fh .fh-lock .pl-seg button { white-space: nowrap; padding: 0 12px; }
+
+/* the palette */
+.fh-tray { flex: none; display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 6px; padding: 6px 12px; background: #2b2f34; }
+.fh .fh-bit { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 66px; padding: 3px 6px; border-radius: 6px; background: #3a4047; color: #fff; font-size: 14px; font-weight: 600; line-height: 18px; text-align: start; touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.fh .fh-bit:hover { background: #49515a; } .fh .fh-bit:active { cursor: grabbing; }
+.fh-bit canvas { flex: none; width: 60px; height: 60px; pointer-events: none; }
+
+/* the bench */
+.fh-stage { position: relative; flex: 1 1 0; min-height: 0; overflow: hidden; background: #1b1e22; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.fh-stage > canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.fh-stage > canvas.keyed:focus-visible { outline: 3px solid #fff; outline-offset: -3px; } .fh-stage > canvas:not(.keyed):focus { outline: none; }
+.fh-over { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: flex-end; }
+.fh-over > * { pointer-events: auto; }
+.fh-say { flex: none; display: flex; align-items: center; gap: 12px; min-height: 60px; box-sizing: border-box; padding: 6px 12px; background: #1b1e22; }
+.fh-line { flex: 1; min-width: 0; margin: 0; color: #fff; font-size: 15px; line-height: 20px; }
+.fh-line.hot { padding: 6px 12px; border-radius: 6px; background: #a8240a; font-weight: 600; }
+.fh .fh-say .pl-b { flex: none; min-height: var(--tap); }
+.fh .fh-badge { position: absolute; left: 0; top: 0; min-height: 30px; padding: 0 12px; border-radius: 15px; background: #fff3c9; color: #4a3200; box-shadow: 0 2px 6px rgba(0, 0, 0, .45); font-size: 14px; font-weight: 700; white-space: nowrap; }
+.fh .fh-badge::after { content: ""; position: absolute; inset: -8px 0; }
+
+/* whose instrument a part plays, at the part */
+.fh-tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.fh .fh-tag { position: absolute; left: 0; top: 0; pointer-events: auto; display: flex; align-items: center; gap: 6px; min-height: 30px; max-width: 150px; padding: 0 9px 0 6px; border-radius: 6px; background: #f3f4f3; box-shadow: inset 4px 0 0 var(--c), 0 2px 6px rgba(0, 0, 0, .45); padding-left: 12px; font-size: 14px; font-weight: 600; white-space: nowrap; }
+.fh-tag span:last-child { overflow: hidden; text-overflow: ellipsis; }
+.fh .fh-tag::after { content: ""; position: absolute; inset: -8px 0; }
+
+/* what is in hand */
+.fh-card { position: absolute; right: 12px; bottom: 12px; width: 324px; max-height: calc(100% - 24px); overflow: auto; box-sizing: border-box; padding: 12px; border-radius: 12px; background: #f3f4f3; box-shadow: 0 6px 24px rgba(0, 0, 0, .45); display: flex; flex-direction: column; gap: 6px; user-select: none; -webkit-user-select: none; }
+.fh-card > * { flex: none; }
+.fh-card.left { right: auto; left: 12px; } .fh-card.high { bottom: auto; top: 12px; }
+.fh-head { display: flex; align-items: start; justify-content: space-between; gap: 6px; }
+.fh h3 { margin: 0; font-size: 18px; line-height: 24px; } .fh h4 { margin: 6px 0; font-size: 15px; line-height: 18px; }
+.fh-comes { margin: 0; font-size: 14px; line-height: 18px; color: var(--pl-soft); }
+.fh .fh-shut { width: var(--tap); padding: 0; margin: -3px -3px 0 0; }
+.fh .fh-fold { display: none; } .fh-head > div { flex: 1; }
+.fh-main { width: 100%; }
+.fh-bodies { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+.fh .fh-bodies button { min-height: 0; height: 66px; padding: 3px 0; border-radius: 6px; background: #4a525b; color: #fff; display: flex; flex-direction: column; align-items: center; font-size: 12px; font-weight: 600; line-height: 16px; white-space: nowrap; }
+.fh .fh-bodies button:hover { background: #5b646e; }
+.fh .fh-bodies button[aria-pressed=true] { background: #1c1e21; box-shadow: 0 0 0 3px #fff, 0 0 0 5px #1c1e21; }
+.fh-bodies canvas { width: 42px; height: 42px; }
+.fh .rg-pile { grid-template-columns: minmax(0, 1fr); }
+.fh-steps { --c: var(--blue, #3a63cc); } .fh-steps .lp-step { min-height: 0; border-radius: 0; box-shadow: none; } .fh-steps .is-drum .lp-step { height: 48px; } .fh-steps .is-drum .on .lp-note { inset: calc(4px + var(--y) * 28px) 4px 4px; }
+.fh-steps .lp-steps { overflow: hidden; } .fh-steps.many .is-drum .lp-step { height: 36px; } .fh-steps.many .is-drum .on .lp-note { inset: calc(3px + var(--y) * 18px) 3px 3px; }
+.fh-steps .is-drum .lp-step.held::after { background: var(--c); }
+.fh-plays { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .fh-plays > span { flex: 1 1 100%; font-size: 14px; font-weight: 600; color: var(--pl-soft); } .fh .fh-plays .pl-b { flex: 1 1 0; min-width: 0; }
+.fh-join { display: grid; gap: 6px; } .fh-join p { margin: 0; font-size: 14px; line-height: 18px; }
+.fh-card .fh-foot { display: flex; justify-content: flex-end; gap: 6px; }
+.fh-value { position: absolute; left: 0; top: 0; z-index: 3; padding: 6px 12px; border-radius: 6px; background: #1c1e21; color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; pointer-events: none; white-space: nowrap; }
+
+/* all of it as controls */
+.fh-plain { flex: 1 1 0; min-height: 0; overflow: auto; padding: 12px; } .fh-sheet { columns: 340px; column-gap: 12px; }
+.fh-sheet > section { break-inside: avoid; margin-bottom: 12px; min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 12px; border-radius: 12px; background: #f3f4f3; }
+.fh-plain section > p { margin: 0; color: var(--pl-soft); font-size: 14px; }
+.fh-kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+.fh-notes { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.fh-notes li { display: flex; align-items: end; gap: 6px; }
+.fh-notes label { display: grid; gap: 3px; flex: 1 1 0; min-width: 0; font-size: 14px; font-weight: 600; color: var(--pl-soft); }
+.fh-notes .pl-in, .fh-notes .pl-pick { width: 100%; min-height: var(--tap); font-size: var(--said); color: var(--pl-ink); }
+.fh .fh-notes .pl-b { width: var(--tap); padding: 0; }
+.fh-plain .fh-foot { display: flex; justify-content: flex-end; }
+
+@media (max-width: 1320px) { .fh .fh-bit { flex-direction: column; gap: 0; text-align: center; font-size: 13px; line-height: 16px; } .fh-bit canvas { width: 48px; height: 48px; } }
+/* a phone: the palette in two rows, and the card at the foot */
+@media (max-width: 759px) {
+  .fh-bar { padding: 6px; } .fh .fh-bar .pl-b { flex: 0 0 auto; padding: 0 9px; gap: 3px; } .fh .fh-go { min-width: 54px; }
+  .fh .fh-bar .pl-b svg { display: none; } .fh .fh-bar .fh-start { flex: 1 1 0; min-width: 0; } .fh-start span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fh-lock { flex: 1 1 100%; order: 9; } .fh-lock > span { display: none; } .fh-lock .pl-seg { flex: 1; } .fh .fh-lock .pl-seg button { flex: 1; padding: 0 3px; }
+  .fh-tray { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; padding: 6px; } .fh .fh-bit { padding: 3px 0; min-height: 60px; } .fh-bit canvas { width: 40px; height: 40px; }
+  .fh-say { padding: 6px; gap: 6px; } .fh-line { font-size: 14px; line-height: 18px; }
+  .fh-card { position: static; width: 100%; max-height: 50%; border-radius: 12px 12px 0 0; }
+  .fh .fh-fold { display: inline-flex; } .fh-card.folded > :not(.fh-head) { display: none; }
+}
+
+/* in a rack (ui/kit/classics/machinebuilder.js): the whole bench under its palette, at a size of its own whatever the window is */
+.cl-machinebuilder > .fh-in, .cl-machinebuilder .fh { position: absolute; inset: 0; }
+.cl-machinebuilder .fh { background: none; font-size: 15px; min-height: 0; }
+.cl-machinebuilder .fh-bar { flex-wrap: nowrap; height: 60px; padding: 0 12px 0 150px; box-sizing: border-box; }
+.cl-machinebuilder .fh .fh-bar .pl-b { flex: none; padding: 0 12px; } .cl-machinebuilder .fh .fh-go { min-width: 90px; }
+.cl-machinebuilder .fh-lock { flex: none; order: 0; } .cl-machinebuilder .fh-lock > span { display: inline; } .cl-machinebuilder .fh-lock .pl-seg button { flex: none; padding: 0 12px; }
+.cl-machinebuilder .fh-tray { grid-template-columns: repeat(10, minmax(0, 1fr)); height: 122px; box-sizing: border-box; padding: 6px 12px; gap: 6px; }
+.cl-machinebuilder .fh .fh-bit { flex-direction: column; gap: 0; text-align: center; font-size: 15px; line-height: 18px; } .cl-machinebuilder .fh-bit canvas { width: 72px; height: 72px; }
+.cl-machinebuilder .fh-stage { flex: none; height: 590px; border-radius: 0 0 6px 6px; }
+.cl-machinebuilder .fh-say { position: absolute; left: 0; bottom: 0; min-height: 0; padding: 6px 12px; background: rgba(20, 23, 27, .78); border-radius: 0 6px 0 6px; }
+.cl-machinebuilder .fh-card { position: absolute; width: 324px; max-height: 500px; border-radius: 12px; }
+.cl-machinebuilder > .fh-still { position: absolute; left: 0; top: 102px; width: 1180px; }

@@ -10,7 +10,7 @@ let example = {
   who: "Four men who stand close in a circle",
   bpm: 88,
   parts: [
-    {name: "BOCHE", sound: "Alto, sung", text: "g3@4 a3@4 c4@8 | d4@8 c4@8 | a3@8 c4@8 | c4@16 | -@16 | c4@4 d4@4 e4@8 | d4@8 c4@8 | c4@16"},
+    {name: "BOCHE", sound: "Contralto, sung", text: "g3@4 a3@4 c4@8 | d4@8 c4@8 | a3@8 c4@8 | c4@16 | -@16 | c4@4 d4@4 e4@8 | d4@8 c4@8 | c4@16"},
     {name: "MESU BOCHE", sound: "Aah soprano, synth", text: "-@64 | e4@4 e4@4 e4@4 e4@4 | e4@4 e4@4 e4@8 | f4@4 f4@4 e4@8 | e4@16"},
     {name: "CONTRA", sound: "Aah choir, cube", text: "-@64 | g3@4 g3@4 g3@4 g3@4 | g3@4 g3@4 g3@8 | g3@4 g3@4 g3@8 | g3@16"},
     {name: "BASSU", sound: "Aah choir, cube", text: "-@64 | c3@4 c3@4 c3@4 c3@4 | c3@4 c3@4 c3@8 | c3@4 c3@4 c3@8 | c3@16"},

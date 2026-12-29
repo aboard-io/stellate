@@ -1,0 +1,17 @@
+# @title Dhol
+# @about A double-headed Punjabi barrel drum on a cradle with rope lacing, brass rings, dagga, and tilli sticks.
+thing dhol v1
+  instrument dhol
+  native fitted
+  wears
+  price 3
+  knob LOUD = 50
+  control LOUD "Loudness" exp 0.25 4 "x" "The level in the Room."
+  main LOUD
+  group "Player" LOUD
+  out "Body"
+  when knocked "A hard blow breaks the cradle and scatters the barrel, lacing, heads, dagga, and tilli."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The cord carries the sound."
+  when alone "The curved dagga and thin tilli wait at opposite heads."

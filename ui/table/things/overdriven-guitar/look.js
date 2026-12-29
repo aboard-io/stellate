@@ -5,38 +5,6 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
  "draw": [
   {
    "of": "maple",
-   "at": [24,4.5,0],
-   "arch": [
-    [-23,0.32,0],
-    [-20.29412,8.32,0.03675],
-    [-17.58824,11.36,0.07225],
-    [-14.88235,12.64,0.10529],
-    [-12.17647,12.8,0.13474],
-    [-9.47059,11.84,0.1596],
-    [-6.76471,10.24,0.17903],
-    [-4.05882,8.64,0.19237],
-    [-1.35294,8.16,0.19915],
-    [1.35294,8.8,0.19915],
-    [4.05882,11.2,0.19237],
-    [6.76471,14.4,0.17903],
-    [9.47059,15.84,0.1596],
-    [12.17647,16,0.13474],
-    [14.88235,15.04,0.10529],
-    [17.58824,12.48,0.07225],
-    [20.29412,8.8,0.03675],
-    [23,0.32,0]
-   ],
-   "side": 1,
-   "piece": -1
-  },
-  {
-   "of": "maple",
-   "at": [24,2.25,0],
-   "size": [46,4.5,32],
-   "piece": -1
-  },
-  {
-   "of": "maple",
    "at": [-13.5,3.1,0],
    "size": [32,2.8,5],
    "piece": 0
@@ -49,23 +17,17 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "brass",
-   "at": [36,5.11826,0],
-   "size": [2,0.96349,8.3],
+   "at": [36,5.01826,0],
+   "size": [2,1.16349,8.3],
    "piece": 2
-  },
-  {
-   "of": "brass",
-   "at": [41,4.88984,0],
-   "size": [2,0.62032,8.3],
-   "piece": 3
   },
   {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-29,5.3,-1.85],
-    [36,5.6,-3.071],
-    [41,5.2,-3.071]
+    [-29,5.3,1.85],
+    [36,5.6,3.071],
+    [41,5.2,3.071]
    ],
    "radius": 0.06,
    "motion": {
@@ -78,9 +40,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-29,5.3,-1.11],
-    [36,5.6,-1.8426],
-    [41,5.2,-1.8426]
+    [-29,5.3,1.11],
+    [36,5.6,1.8426],
+    [41,5.2,1.8426]
    ],
    "radius": 0.051,
    "motion": {
@@ -93,9 +55,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-29,5.3,-0.37],
-    [36,5.6,-0.6142],
-    [41,5.2,-0.6142]
+    [-29,5.3,0.37],
+    [36,5.6,0.6142],
+    [41,5.2,0.6142]
    ],
    "radius": 0.042,
    "motion": {
@@ -108,9 +70,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-29,5.3,0.37],
-    [36,5.6,0.6142],
-    [41,5.2,0.6142]
+    [-29,5.3,-0.37],
+    [36,5.6,-0.6142],
+    [41,5.2,-0.6142]
    ],
    "radius": 0.033,
    "motion": {
@@ -123,9 +85,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-29,5.3,1.11],
-    [36,5.6,1.8426],
-    [41,5.2,1.8426]
+    [-29,5.3,-1.11],
+    [36,5.6,-1.8426],
+    [41,5.2,-1.8426]
    ],
    "radius": 0.024,
    "motion": {
@@ -138,9 +100,9 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "of": "springSteel",
    "at": [0,0,0],
    "line": [
-    [-29,5.3,1.85],
-    [36,5.6,3.071],
-    [41,5.2,3.071]
+    [-29,5.3,-1.85],
+    [36,5.6,-3.071],
+    [41,5.2,-3.071]
    ],
    "radius": 0.015,
    "motion": {
@@ -148,132 +110,6 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
     "move": [0,0.06,0]
    },
    "piece": 9
-  },
-  {
-   "of": "maple",
-   "at": [-38,4.1,0],
-   "size": [18,1.6,7.8],
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-33.5,4.1,-2.496],
-   "rod": [0.5,2.2],
-   "axis": "y",
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-33.5,4.1,-5.1],
-   "rod": [0.3,2.4],
-   "axis": "z",
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-33.5,4.1,-5.1],
-   "size": [1.7,1.2,0.6],
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-38,4.1,-2.496],
-   "rod": [0.5,2.2],
-   "axis": "y",
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-38,4.1,-5.1],
-   "rod": [0.3,2.4],
-   "axis": "z",
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-38,4.1,-5.1],
-   "size": [1.7,1.2,0.6],
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-42.5,4.1,-2.496],
-   "rod": [0.5,2.2],
-   "axis": "y",
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-42.5,4.1,-5.1],
-   "rod": [0.3,2.4],
-   "axis": "z",
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-42.5,4.1,-5.1],
-   "size": [1.7,1.2,0.6],
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-33.5,4.1,2.496],
-   "rod": [0.5,2.2],
-   "axis": "y",
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-33.5,4.1,2.7],
-   "rod": [0.3,2.4],
-   "axis": "z",
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-33.5,4.1,5.1],
-   "size": [1.7,1.2,0.6],
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-38,4.1,2.496],
-   "rod": [0.5,2.2],
-   "axis": "y",
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-38,4.1,2.7],
-   "rod": [0.3,2.4],
-   "axis": "z",
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-38,4.1,5.1],
-   "size": [1.7,1.2,0.6],
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-42.5,4.1,2.496],
-   "rod": [0.5,2.2],
-   "axis": "y",
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-42.5,4.1,2.7],
-   "rod": [0.3,2.4],
-   "axis": "z",
-   "piece": 10
-  },
-  {
-   "of": "nickelSilver",
-   "at": [-42.5,4.1,5.1],
-   "size": [1.7,1.2,0.6],
-   "piece": 10
   },
   {
    "of": "nickelSilver",
@@ -406,8 +242,628 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
    "piece": 12
   },
   {
+   "piece": -1,
+   "of": "maple",
+   "at": [24,0,0],
+   "outline": [
+    [23.100436681222707,0],
+    [22.497816593886462,7.901234567901234],
+    [18.078602620087338,14.004938271604939],
+    [10.043668122270743,16.9679012345679],
+    [4.0174672489082965,16.098765432098766],
+    [-4.0174672489082965,11.851851851851851],
+    [-10.043668122270743,12.246913580246915],
+    [-17.074235807860262,14.02469135802469],
+    [-22.096069868995635,13.234567901234568],
+    [-25.109170305676855,9.876543209876543],
+    [-24.104803493449783,8.098765432098764],
+    [-18.078602620087338,8.395061728395062],
+    [-14.06113537117904,6.419753086419753],
+    [-14.563318777292576,3.6543209876543212],
+    [-18.882096069868997,2.5679012345679015],
+    [-18.882096069868997,-2.666666666666667],
+    [-13.056768558951966,-3.555555555555556],
+    [-11.048034934497817,-6.222222222222222],
+    [-13.056768558951966,-8.395061728395062],
+    [-17.5764192139738,-8.987654320987653],
+    [-17.87772925764192,-11.25925925925926],
+    [-13.25764192139738,-13.333333333333334],
+    [-8.034934497816593,-12.444444444444445],
+    [-3.013100436681223,-10.37037037037037],
+    [3.013100436681223,-11.851851851851851],
+    [10.043668122270743,-16.296296296296298],
+    [17.074235807860262,-15.30864197530864],
+    [22.096069868995635,-9.876543209876543]
+   ],
+   "thickness": 4.5,
+   "edge": 0.48
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [46.7,2.25,0],
+   "rod": [0.48,1.1],
+   "axis": "x"
+  },
+  {
+   "piece": -1,
+   "of": "blackLacquer",
+   "at": [24,4.48,0],
+   "outline": [
+    [11,-5],
+    [5,-4],
+    [-8,-4],
+    [-10,-6],
+    [-6,-9],
+    [1,-8],
+    [9,-12],
+    [14,-11],
+    [14,-8]
+   ],
+   "thickness": 0.26,
+   "edge": 0.05
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [30.8,4.71,-7.7],
+   "rod": [1.22,0.28],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "brass",
+   "at": [30.8,4.97,-7.7],
+   "rod": [1.04,1.18],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "ivorySubstitute",
+   "at": [30.18,6.17,-7.7],
+   "size": [0.61,0.08,0.13]
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [35,4.71,-9.2],
+   "rod": [1.22,0.28],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "brass",
+   "at": [35,4.97,-9.2],
+   "rod": [1.04,1.18],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "ivorySubstitute",
+   "at": [34.38,6.17,-9.2],
+   "size": [0.61,0.08,0.13]
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [40.5,4.48,-6.5],
+   "rod": [1.52,0.27],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "blackLacquer",
+   "at": [40.5,4.74,-6.5],
+   "rod": [0.77,0.12],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [25,4.81,-5.6],
+   "size": [3.7,0.15,0.65]
+  },
+  {
+   "piece": -1,
+   "of": "ebony",
+   "at": [24.3,5.23,-5.6],
+   "size": [1,0.95,0.53]
+  },
+  {
+   "piece": -1,
+   "of": "ivorySubstitute",
+   "at": [19.3,4.6,0],
+   "size": [4.25,0.35,8.6]
+  },
+  {
+   "piece": -1,
+   "of": "ebony",
+   "at": [18.44,4.88,0],
+   "size": [1.63,0.54,7.75]
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [18.44,5.13,-2.675],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [18.44,5.13,-1.605],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [18.44,5.13,-0.535],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [18.44,5.13,0.535],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [18.44,5.13,1.605],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [18.44,5.13,2.675],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "ebony",
+   "at": [20.16,4.88,0],
+   "size": [1.63,0.54,7.75]
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [20.16,5.13,-2.675],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [20.16,5.13,-1.605],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [20.16,5.13,-0.535],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [20.16,5.13,0.535],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [20.16,5.13,1.605],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [20.16,5.13,2.675],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "ivorySubstitute",
+   "at": [31.3,4.6,0],
+   "size": [4.25,0.35,8.6]
+  },
+  {
+   "piece": -1,
+   "of": "ebony",
+   "at": [30.44,4.88,0],
+   "size": [1.63,0.54,7.75]
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [30.44,5.13,-2.675],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [30.44,5.13,-1.605],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [30.44,5.13,-0.535],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [30.44,5.13,0.535],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [30.44,5.13,1.605],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [30.44,5.13,2.675],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "ebony",
+   "at": [32.16,4.88,0],
+   "size": [1.63,0.54,7.75]
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [32.16,5.13,-2.675],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [32.16,5.13,-1.605],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [32.16,5.13,-0.535],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [32.16,5.13,0.535],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [32.16,5.13,1.605],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": -1,
+   "of": "chrome",
+   "at": [32.16,5.13,2.675],
+   "rod": [0.23,0.08],
+   "axis": "y"
+  },
+  {
+   "piece": 3,
+   "of": "chrome",
+   "at": [41,4.89,0],
+   "size": [1.8,0.8,8.2]
+  },
+  {
+   "piece": 2,
+   "of": "chrome",
+   "at": [36,5.5,-3.05],
+   "size": [1.14,0.32,0.88]
+  },
+  {
+   "piece": 2,
+   "of": "chrome",
+   "at": [36,5.5,-1.83],
+   "size": [1.14,0.32,0.88]
+  },
+  {
+   "piece": 2,
+   "of": "chrome",
+   "at": [36,5.5,-0.61],
+   "size": [1.14,0.32,0.88]
+  },
+  {
+   "piece": 2,
+   "of": "chrome",
+   "at": [36,5.5,0.61],
+   "size": [1.14,0.32,0.88]
+  },
+  {
+   "piece": 2,
+   "of": "chrome",
+   "at": [36,5.5,1.83],
+   "size": [1.14,0.32,0.88]
+  },
+  {
+   "piece": 2,
+   "of": "chrome",
+   "at": [36,5.5,3.05],
+   "size": [1.14,0.32,0.88]
+  },
+  {
+   "piece": 0,
+   "of": "rosewood",
+   "at": [-6,4.66,0],
+   "size": [46,0.39,5.1]
+  },
+  {
+   "piece": 10,
+   "of": "maple",
+   "at": [-29,2.9,0],
+   "outline": [
+    [0.46,1.65],
+    [-0.45,2.15],
+    [-4.5,4.2],
+    [-18,4.2],
+    [-18,-1],
+    [-15.299999999999999,-3.3],
+    [-6.4799999999999995,-2],
+    [-0.56,-2.22],
+    [0.46,-1.7]
+   ],
+   "thickness": 1.55,
+   "edge": 0.2
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-31.88,4.35,2.83],
+   "rod": [0.64,0.34],
+   "axis": "y"
+  },
+  {
+   "piece": 10,
+   "of": "ebony",
+   "at": [-31.88,4.68,2.83],
+   "rod": [0.38,0.67],
+   "axis": "y"
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-31.88,3.62,3.6],
+   "rod": [0.26,2.1],
+   "axis": "z"
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-31.88,3.62,5.82],
+   "size": [1.68,1.15,0.62]
+  },
+  {
+   "piece": 10,
    "of": "springSteel",
-   "at": [19.04702,0,-1.77],
+   "at": [24,0,0],
+   "line": [
+    [-55.88,5.1000000000000005,2.83],
+    [-53,5.3,1.85]
+   ],
+   "radius": 0.06
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-34.364,4.35,2.83],
+   "rod": [0.64,0.34],
+   "axis": "y"
+  },
+  {
+   "piece": 10,
+   "of": "ebony",
+   "at": [-34.364,4.68,2.83],
+   "rod": [0.38,0.67],
+   "axis": "y"
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-34.364,3.62,3.6],
+   "rod": [0.26,2.1],
+   "axis": "z"
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-34.364,3.62,5.82],
+   "size": [1.68,1.15,0.62]
+  },
+  {
+   "piece": 10,
+   "of": "springSteel",
+   "at": [24,0,0],
+   "line": [
+    [-58.364,5.1000000000000005,2.83],
+    [-53,5.3,1.11]
+   ],
+   "radius": 0.051
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-36.848,4.35,2.83],
+   "rod": [0.64,0.34],
+   "axis": "y"
+  },
+  {
+   "piece": 10,
+   "of": "ebony",
+   "at": [-36.848,4.68,2.83],
+   "rod": [0.38,0.67],
+   "axis": "y"
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-36.848,3.62,3.6],
+   "rod": [0.26,2.1],
+   "axis": "z"
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-36.848,3.62,5.82],
+   "size": [1.68,1.15,0.62]
+  },
+  {
+   "piece": 10,
+   "of": "springSteel",
+   "at": [24,0,0],
+   "line": [
+    [-60.848,5.1000000000000005,2.83],
+    [-53,5.3,0.37]
+   ],
+   "radius": 0.042
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-39.332,4.35,2.83],
+   "rod": [0.64,0.34],
+   "axis": "y"
+  },
+  {
+   "piece": 10,
+   "of": "ebony",
+   "at": [-39.332,4.68,2.83],
+   "rod": [0.38,0.67],
+   "axis": "y"
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-39.332,3.62,3.6],
+   "rod": [0.26,2.1],
+   "axis": "z"
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-39.332,3.62,5.82],
+   "size": [1.68,1.15,0.62]
+  },
+  {
+   "piece": 10,
+   "of": "springSteel",
+   "at": [24,0,0],
+   "line": [
+    [-63.332,5.1000000000000005,2.83],
+    [-53,5.3,-0.37]
+   ],
+   "radius": 0.033
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-41.816,4.35,2.83],
+   "rod": [0.64,0.34],
+   "axis": "y"
+  },
+  {
+   "piece": 10,
+   "of": "ebony",
+   "at": [-41.816,4.68,2.83],
+   "rod": [0.38,0.67],
+   "axis": "y"
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-41.816,3.62,3.6],
+   "rod": [0.26,2.1],
+   "axis": "z"
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-41.816,3.62,5.82],
+   "size": [1.68,1.15,0.62]
+  },
+  {
+   "piece": 10,
+   "of": "springSteel",
+   "at": [24,0,0],
+   "line": [
+    [-65.816,5.1000000000000005,2.83],
+    [-53,5.3,-1.11]
+   ],
+   "radius": 0.024
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-44.3,4.35,2.83],
+   "rod": [0.64,0.34],
+   "axis": "y"
+  },
+  {
+   "piece": 10,
+   "of": "ebony",
+   "at": [-44.3,4.68,2.83],
+   "rod": [0.38,0.67],
+   "axis": "y"
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-44.3,3.62,3.6],
+   "rod": [0.26,2.1],
+   "axis": "z"
+  },
+  {
+   "piece": 10,
+   "of": "chrome",
+   "at": [-44.3,3.62,5.82],
+   "size": [1.68,1.15,0.62]
+  },
+  {
+   "piece": 10,
+   "of": "springSteel",
+   "at": [24,0,0],
+   "line": [
+    [-68.3,5.1000000000000005,2.83],
+    [-53,5.3,-1.85]
+   ],
+   "radius": 0.015
+  },
+  {
+   "of": "springSteel",
+   "at": [15.27231,0,-0.78533],
    "rings": [
     [0.01,0],
     [14,0],
@@ -423,23 +879,23 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [19.04702,0,-1.77],
-   "rod": [1,28.0366272],
+   "at": [15.27231,0,-0.78533],
+   "rod": [1,11.52],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "springSteel",
-   "at": [19.04702,28.03663,-1.77],
-   "rod": [0.8,30.3730128],
+   "at": [15.27231,11.52,-0.78533],
+   "rod": [0.8,12.48],
    "axis": "y",
    "holder": true,
    "piece": 1
   },
   {
    "of": "rubber",
-   "at": [19.04702,27.03663,-1.77],
+   "at": [15.27231,10.52,-0.78533],
    "rod": [1.24,2],
    "axis": "y",
    "holder": true,
@@ -447,33 +903,39 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [19.04702,58.88964,-1.77],
-   "size": [2.6,0.96,7.000000000000001],
+   "at": [0,0,0],
+   "rod": [1,8.411531593295008],
+   "axis": "x",
+   "mount": {
+    "x": 15.27231,
+    "y": 24,
+    "z": -0.78533,
+    "turn": -0.141308606745523
+   },
    "holder": true,
    "piece": 2
   },
   {
-   "of": "rubber",
-   "at": [19.04702,59.86964,-1.77],
-   "size": [2.6,1,5.800000000000001],
-   "holder": true,
-   "piece": 2
-  },
-  {
-   "of": "rubber",
-   "at": [19.04702,60.36964,-4.67],
-   "rod": [0.61,2.4],
+   "of": "springSteel",
+   "at": [23.6,24,-1.97],
+   "rod": [1,34],
    "axis": "y",
    "holder": true,
-   "piece": 2
+   "piece": 3
+  },
+  {
+   "of": "springSteel",
+   "at": [23.6,58.5,-1.97],
+   "size": [2.6,1,6.92],
+   "holder": true,
+   "piece": 4
   },
   {
    "of": "rubber",
-   "at": [19.04702,60.36964,1.13],
-   "rod": [0.61,2.4],
-   "axis": "y",
+   "at": [23.6,59.5,-1.97],
+   "size": [2.6,1,5.72],
    "holder": true,
-   "piece": 2
+   "piece": 4
   }
  ],
  "motions": {},
@@ -511,7 +973,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   }
  },
  "outlets": [
-  [22.37361,76,0.38]
+  [23.6,76,0.18]
  ],
  "frames": [
   [0,1,6,1],
@@ -646,14 +1108,14 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
  "stand": {
   "type": "lap",
   "pose": {
-   "x": -1.1019319613341274,
-   "y": 80.98988057962623,
-   "z": -4.12,
-   "tip": -0.20943951023931956,
+   "x": -0.40000000000000213,
+   "y": 76,
+   "z": -4.119999999999999,
+   "tip": 0,
    "roll": 1.5707963267948966
   },
-  "centre": [0,76,0],
-  "span": [96.39518,40.86466,8.24]
+  "centre": [0,75.6642,0],
+  "span": [94.8,33.2642,8.24]
  }
 };
 const half = Math.PI / 2;
@@ -661,7 +1123,9 @@ const pinch = Object.values(wear || {}).find(q => q.count);
 const bell = path?.at(-1).slice(0, 3);
 const motion = key => typeof key === 'object' ? key : motions[key];
 
+const running = t => !t.still && !t.detached?.(0) && !(t.told[2] >= 3);
 function value(t, m) {
+  if (m.rpm) return !running(t) ? 0 : (t.secs * m.rpm / 60) % 1;
   if (m.centre) {
     if (t.told.length) return t.eased(m.told) || 0;
     const v = t.v(m.dial);
@@ -669,6 +1133,20 @@ function value(t, m) {
   }
   const live = m.channel != null ? t.more(m.channel) :
     m.raw ? t.told[m.told] : m.told != null ? t.eased(m.told) : 0;
+  if (m.osc) {
+    const dial = m.dial ? (t.v(m.dial) - (m.rest || 0)) * m.factor : 0;
+    if (m.min != null && live < m.min) return (m.bias || 0) + dial;
+    const hz = m.osc * (m.pitch && t.told[0] ? 2 ** ((t.told[0] - 60) / 12) : 1);
+    if (m.wave === 'spin') {
+      if (!running(t)) return dial;
+      if (live > 0) return (t.told.length ? (t.secs * hz) % 1 : live * .25) + dial;
+      return (m.restSpin ? (t.secs * m.restSpin) % 1 : 0) + dial;
+    }
+    if (!(live > 0)) return (m.bias || 0) + dial;
+    const ph = (t.still ? 0 : t.secs * 2 * Math.PI * hz) + (m.phase || 0);
+    const w = m.wave === 'pulse' ? .5 + .5 * Math.cos(ph) : Math.cos(ph);
+    return (m.bias || 0) + live * (m.gain ?? 1) * w + dial;
+  }
   if (m.threshold != null) return +(live >= m.threshold);
   return (m.bias || 0) + (live || 0) * (m.gain ?? 1) +
     (m.dial ? (t.v(m.dial) - (m.rest || 0)) * m.factor : 0);
@@ -676,7 +1154,9 @@ function value(t, m) {
 
 function pose(t, at, m) {
   if (!m) return at;
-  if (m.vector != null) return at.map((x, i) => x + t.more(m.vector + i));
+  if (Array.isArray(m)) return m.reduceRight((p, one) => pose(t, p, motion(one)), at);
+  const translate = p => m.vector == null ? p : p.map((x, i) => x + t.more(m.vector + i));
+  if (!m.pivot && m.vector != null) return translate(at);
   const u = value(t, m);
   if (m.pivot) {
     const [x, y, z] = at.map((v, i) => v - m.pivot[i]);
@@ -688,7 +1168,7 @@ function pose(t, at, m) {
     const [up, near] = rotate(y, z, m.roll);
     const [across, height] = rotate(x, up, m.tip);
     const [left, depth] = rotate(across, near, m.turn);
-    return [left, height, depth].map((v, i) => v + m.pivot[i]);
+    return translate([left, height, depth].map((v, i) => v + m.pivot[i]));
   }
   return at.map((v, i) => v + (m.move?.[i] || 0) * u);
 }
@@ -720,7 +1200,86 @@ function divide(rows, spacing) {
   return out;
 }
 
+// A wide part shows its corners first: its sides go by its radius in cm.
+const round = (r, least) => Math.max(least, r > 12 ? 36 : r > 5 ? 28 : r > 2 ? 16 : 0);
+function carved({ outline, thickness, edge }, fine) {
+  let rim = outline;
+  for (let step = 0; step < (fine ? 3 : 2); step++) {
+    const next = [];
+    rim.forEach(([x,z], i) => {
+      const [u,v] = rim[(i+1)%rim.length];
+      for (const f of [.25,.75]) next.push([x+(u-x)*f,z+(v-z)*f]);
+    });
+    rim = next;
+  }
+  const n = rim.length, mesh = { v: [], i: [] };
+  const normals = rim.map((_,i) => {
+    const [a,b] = rim[(i+n-1)%n], [c,d] = rim[(i+1)%n];
+    const l = Math.hypot(c-a,d-b);
+    return [(d-b)/l,(a-c)/l];
+  });
+  const inset = rim.map(([x,z],i) => [x-edge*normals[i][0],z-edge*normals[i][1]]);
+  const cross = (i,j,k) => {
+    const [a,b] = inset[i], [c,d] = inset[j], [x,z] = inset[k];
+    return (c-a)*(z-b)-(d-b)*(x-a);
+  };
+  const rest = rim.map((_,i)=>i), cap = [];
+  while (rest.length > 2) {
+    const m = rest.length;
+    const ear = rest.findIndex((b,i) => {
+      const a = rest[(i+m-1)%m], c = rest[(i+1)%m];
+      if (cross(a,b,c) <= 0) return false;
+      return !rest.some(k => k!==a && k!==b && k!==c &&
+        cross(a,b,k)>=0 && cross(b,c,k)>=0 && cross(c,a,k)>=0);
+    });
+    if (ear < 0) throw Error('Invalid carved rim');
+    cap.push([rest[(ear+m-1)%m],rest[ear],rest[(ear+1)%m]]);
+    rest.splice(ear,1);
+  }
+  const steps = fine ? 3 : 1;
+  for (const side of [-1,1]) for (let j=0; j<=steps; j++) {
+    const a = (side<0 ? j-steps : j)*Math.PI/(2*steps);
+    const h = (side<0 ? edge : thickness-edge) + edge*Math.sin(a);
+    const start = mesh.v.length/8;
+    inset.forEach(([x,z],i) => {
+      const [nx,nz] = normals[i], c = Math.cos(a);
+      mesh.v.push(x+edge*c*nx,h,z+edge*c*nz,nx*c,Math.sin(a),nz*c,x,z);
+      if (start) {
+        const u = start+i, v = start+(i+1)%n;
+        mesh.i.push(u-n,u,v,v,v-n,u-n);
+      }
+    });
+    if (Math.abs(Math.sin(a))===1) for (const [u,v,w] of cap)
+      mesh.i.push(start+u,start+(side<0?v:w),start+(side<0?w:v));
+  }
+  return mesh;
+}
 function shape(K, q, fine, damaged = false, tiny = false) {
+  if (q.outline) return carved(q, fine);
+  if (q.undercut) {
+    // Extrude the milled side profile across the bar. Keep flat ends for
+    // the suspension cord and a level striking face along the whole length.
+    const [w,h,l] = q.size, mesh = { v:[], i:[] };
+    const quad = (a,b,c,d) => {
+      const u = b.map((x,i) => x-a[i]), v = d.map((x,i) => x-a[i]);
+      const n = u.map((_,i) => u[(i+1)%3]*v[(i+2)%3]-v[(i+1)%3]*u[(i+2)%3]);
+      const norm = Math.hypot(...n), j = mesh.v.length/8;
+      for (const p of [a,b,c,d]) mesh.v.push(...p,...n.map(x => x/norm),p[0],p[2]);
+      mesh.i.push(j,j+1,j+2,j,j+2,j+3);
+    };
+    const count = fine ? 16 : 6;
+    const stations = [-.5,...Array.from({length:count+1},(_,i) => .54*(i/count-.5)),.5];
+    let prev;
+    for (const t of stations) {
+      const y = h*(q.undercut*Math.max(0,1-(t/.27)**2)-.5), z = l*t;
+      const row = [[-w/2,y,z],[w/2,y,z],[w/2,h/2,z],[-w/2,h/2,z]];
+      if (!prev) quad(row[3],row[2],row[1],row[0]);
+      else for (let i=0;i<4;i++) quad(prev[i],prev[(i+1)%4],row[(i+1)%4],row[i]);
+      prev = row;
+    }
+    quad(...prev);
+    return mesh;
+  }
   if (q.arch) {
     // Split each half of a plate at the edges of the sound hole.
     const mesh = { v: [], i: [] }, n = fine ? 10 : 4;
@@ -747,20 +1306,29 @@ function shape(K, q, fine, damaged = false, tiny = false) {
   if (q.holder && q.size && !fine) return K.box(...q.size);
   if (q.size) return K.box(...q.size, Math.min(.15, ...q.size.map(v => v / 4)));
   if (q.line) {
-    const points = fine ? q.line : q.line.filter((_, i) =>
-      !i || i % (tiny ? 4 : 2) === 1 || i === q.line.length - 1);
+    const keep = (_, i) => fine || !i || i % (tiny ? 4 : 2) === 1 || i === q.line.length - 1;
+    const points = q.line.filter(keep), radii = q.radii?.filter(keep);
     // Sweep the outboard loop in its own plane. The fixed normal in
     // K.tube would otherwise be parallel to both of its straight legs.
     const side = points.every(p => p[0] === points[0][0]);
     const line = side ? points.map(([x,y,z]) => [z,y,-x]) : points;
     const sides = fine ? 16 : 6;
-    const run = damaged ? divide(line, .7) : line;
+    const run = damaged && !radii ? divide(line, .7) : line;
     const mesh = K.tube(run, q.radius, sides);
     if (q.depth) {
       for (let i = 1; i < mesh.v.length; i += 8) mesh.v[i] =
         run[0][1] + (mesh.v[i] - run[0][1]) * q.depth / (2*q.radius);
     }
-    if (q.inlet) {
+    if (radii) {
+      for (let i = 0; i < run.length; i++) {
+        const scale = radii[i] / q.radius;
+        for (let j = 0; j <= sides; j++) for (let k = 0; k < 3; k++) {
+          const index = ((sides + 1) * i + j) * 8 + k;
+          mesh.v[index] = run[i][k] + (mesh.v[index] - run[i][k]) * scale;
+        }
+      }
+      mesh.v.length = run.length * (sides + 1) * 8;
+    } else if (q.inlet) {
       let d = 0;
       const lengths = run.map((p, i) => {
         if (i) d += Math.hypot(...p.map((v, k) => v - run[i-1][k]));
@@ -784,16 +1352,31 @@ function shape(K, q, fine, damaged = false, tiny = false) {
       if (n < 20) return !tiny || i % 3 === 2;
       return i % (tiny ? 8 : 6) === 0 || Math.abs(i - (n-1)/2) < 3;
     });
-    return K.lathe(damaged ? divide(rings, .7) : rings, fine ? 40 : tiny ? 8 : q.holder ? 6 : 12);
+    const mesh = K.lathe(damaged ? divide(rings, .7) : rings, fine ? 40 :
+      round(Math.max(...rings.map(p => p[0])), tiny ? 8 : q.holder ? 6 : 12));
+    // A raised field follows the same paraboloid as its backing sheet.
+    if (q.curvature) {
+      const [x,,z] = q.at, v = mesh.v;
+      for (let i=0;i<v.length;i+=8) {
+        const a = x+v[i], b = z+v[i+2];
+        v[i+1] += q.curvature*(a*a+b*b-x*x-z*z);
+        v[i+3] -= 2*q.curvature*a*v[i+4];
+        v[i+5] -= 2*q.curvature*b*v[i+4];
+        const len = Math.hypot(v[i+3],v[i+4],v[i+5]) || 1;
+        for (let j=3;j<=5;j++) v[i+j] /= len;
+      }
+    }
+    return mesh;
   }
   const [r, h] = q.rod, e = Math.min(.07, r / 4, h / 4);
   if (!fine) {
     const wall = [[r, 0], [r, h]];
     if (q.colour || r > 1) wall.push([.001, h]);
-    return K.lathe(wall, tiny ? 5 : 6);
+    if (r > 2) wall.unshift([.001, 0]);
+    return K.lathe(wall, round(r, tiny ? 5 : 6));
   }
   return K.lathe([[.001, 0], [r-e, 0], [r, e],
-    [r, h-e], [r-e, h], [.001, h]], r < .6 ? 10 : 18);
+    [r, h-e], [r-e, h], [.001, h]], round(r, r < .6 ? 10 : 18));
 }
 
 // The same outer transform carries the action and each detached member.
@@ -820,10 +1403,12 @@ function pieces(P, t, bits, holder) {
     if (!!q.holder !== holder) return;
     // Below 150 pixels, omit the narrow collars, stops and washers.
     if (holder && !fine && q.rod?.[1] === 2) return;
-    if (!holder && tiny && q.rod && !q.colour && q.rod[1] < 1.3) return;
+    if (!holder && tiny && q.rod && !q.colour && q.rod[1] < 1.3 && q.rod[0] < 2) return;
     if (bits === 0 ? q.piece >= 0 : bits != null && (q.piece < 0 || !(bits >> q.piece & 1))) return;
-    const m = motion(q.motion);
-    const [x, y, z] = pose(t, q.at, m), pos = { x, y, z };
+    const chain = Array.isArray(q.motion) ? q.motion.map(motion) : null;
+    const m = chain ? null : motion(q.motion);
+    const [x, y, z] = chain ? q.at : pose(t, q.at, m), pos = { x, y, z };
+    if (m?.reverseTravel) pos.z = -pos.z;
     if (q.axis === 'x') pos.tip = -half + (q.angle || 0);
     if (q.axis === 'z') pos.roll = half;
     if (q.axis === 'y' && q.angle) pos.roll = q.angle;
@@ -833,12 +1418,29 @@ function pieces(P, t, bits, holder) {
       if (m.scale) pos.size = m.scale.map(v => 1 + v * u);
       if (q.stretch) pos.size = [1, 1 - m.move[1] * u / q.rod[1], 1];
     }
+    if (q.glow) {
+      const g = Math.max(0, Math.min(1, value(t, motion(q.glow))));
+      if (g > .005) pos.glow = g;
+    }
     let name = (fine ? 'near' : tiny ? 'tiny' : 'far') + i;
     if (!holder && damage.length && (q.line || q.rings) && !m?.scale) {
       for (const [at, depth] of damage)
         name += '/' + Math.round(at * 200) + '/' + Math.round(depth / 5);
     }
+    const wrap = (list, fn) => {
+      if (!list.length) return fn();
+      const step = list[0], rest = list.slice(1), u = value(t, step);
+      const dx = (step.move?.[0] || 0) * u, dy = (step.move?.[1] || 0) * u, dz = (step.move?.[2] || 0) * u;
+      if (step.pivot) {
+        const [px, py, pz] = step.pivot;
+        P.in({ x: px + dx, y: py + dy, z: pz + dz, turn: (step.turn || 0) * u, tip: (step.tip || 0) * u, roll: (step.roll || 0) * u },
+          () => P.in({ x: -px, y: -py, z: -pz }, () => wrap(rest, fn)));
+      } else if (dx || dy || dz) {
+        P.in({ x: dx, y: dy, z: dz }, () => wrap(rest, fn));
+      } else wrap(rest, fn);
+    };
     const part = () => {
+      if (chain) return wrap(chain, () => P.part(name, q.of, q.colour, pos));
       if (!m?.roll && !m?.turn && !m?.tip) return P.part(name, q.of, q.colour, pos);
       const u = value(t, m);
       P.in({ x, y, z, roll: u*m.roll || 0, turn: u*m.turn || 0, tip: u*m.tip || 0 },
@@ -895,6 +1497,8 @@ return {
     }
     return mesh;
   },
+  moving: draw.some(q => [q.motion].flat().some(m => motion(m)?.rpm)) ? running :
+    draw.some(q => [q.motion].flat().some(m => motion(m)?.osc)) ? (t => running(t) && t.told[1] > .001) : undefined,
   draw: (P, t) => render(P, t),
   piece: (P, b, t) => render(P, t, b.parts, b.form === 'holder'),
   grips(t) {

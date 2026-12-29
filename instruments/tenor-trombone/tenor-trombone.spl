@@ -1,0 +1,8 @@
+fit brass trombone
+frame rack width=.42 depth=.16 height=.009 lift=.064
+lips player after rack width=.03
+mouthpiece cup after player rim=.038 cup=.0254 throat=.0065 depth=.021 length=.085 receiver=.021
+tube bore after cup bore=.0139 wall=.00047 length=.69 finish=chrome
+slide outer after bore bend=.046 slide=.627 wall=.00047
+tube return after outer bore=.015 outlet=.021 length=.27 bend=.087 wall=.00036
+bell flare after return span=.61235 rim=.108 radius=.011,.012,.015,.020,.027,.036,.048,.061,.078,.094

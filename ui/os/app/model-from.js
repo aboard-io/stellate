@@ -21,7 +21,7 @@ const state = {
   /** what does the work, brought by the room: { notes: S88FitNotes, job: S88FitJob, search: S88FitSearch, shapes: S88ModelShapes } @type {Any} */ tools: null,
   /** a promise to wait for while nobody is looking @type {null | ((stop?: AbortSignal) => Promise<void> | undefined)} */ hold: null,
   /** ends active work and its workers at once @type {() => void} */ discard: () => {},
-  changed: () => {}, /** @type {() => boolean} */ open: () => false
+  changed: () => {}
 };
 A.modelFrom = state;
 /** @type {Any} */ let active = null;
@@ -180,7 +180,7 @@ state.preset = name => {
 const screen = 'Open Model a recording to listen in the browser.', first = 'Give it a recording first.';
 const ready = () => state.samples != null && !state.busy;
 C.defs('sound', [
-  { id: 'model.open', label: 'Model a recording', icon: 'modelFrom', args: {}, writes: [], tip: 'Make a modelled instrument sound like one you recorded.', screen: 'Opens the page for it.', run: () => state.open() },
+  { id: 'model.open', label: 'Model a recording', icon: 'modelFrom', args: {}, writes: [], tip: 'Make a modelled instrument sound like one you recorded.', screen: 'Opens the page for it.', run: () => A.openModel?.() ?? false },
   { id: 'model.choose', label: 'Choose a recording', icon: 'modelFrom', args: {}, writes: [], tip: 'Open a sound file of single notes.', screen, when: () => !!state.room, whyNot: screen, run: () => state.room.choose() },
   { id: 'model.record', label: 'Record notes', icon: 'modelFrom', args: {}, writes: [], tip: 'Record single notes with the microphone. Again stops.', screen, when: () => !!state.room, whyNot: screen, run: () => state.room.record() },
   { id: 'model.note', label: 'Correct a note', icon: 'modelFrom', args: { n: 'int', key: 'int?', start: 'num?', end: 'num?' }, writes: [], tip: 'Set a recorded note’s pitch, or where it starts and ends in seconds.',

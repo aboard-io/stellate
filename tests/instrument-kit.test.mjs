@@ -93,7 +93,7 @@ test('the browser catalogue only contains approved declarations and each loads i
     const item = window.S88InstrumentSpecs[id];
     assert.equal(item.source, read('ui/spl/instruments/' + id + '.spl'));
     assert.equal(item.id, id);
-    assert.equal(item.family, id === 'melodic-tom' ? 'drums' : 'model');
+    assert.equal(item.family, ['melodic-tom', 'kettle-drum', 'taiko', 'gm-kit'].includes(id) ? 'drums' : 'model');
     assert.equal(item.controls.length, 8);
     assert.deepEqual(await readInstrumentState(item.source, item, S88Spl), createInstrument(item));
   }

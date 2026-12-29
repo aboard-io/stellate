@@ -238,6 +238,7 @@ void Strings::reset(const uint32_t* keep) {
 }
 
 void Strings::hush() {
+    ruin.hush();
     for (auto* a : { cIn, cX1, cX2, cY1, cY2, cZ1, cZ2 }) std::fill_n(a, CASE, 0.f);
     for (auto* a : { bY1, bY2 }) std::fill_n(a, BODY, 0.f);
     for (auto* a : { gY1, gY2 }) std::fill_n(a, BOARD, 0.f);
@@ -264,7 +265,7 @@ void Strings::shape(const String& q, float at, float wide, float* phi, float& ch
 void Strings::turns(String& q) {
     const int P = q.act, i = int(&q - k);
     // Light contact at half pedal brushes just the tips of the fibres.
-    const float pressure = q.damp * (1 - .08f * (1 - q.damp) * std::min(1.f, 12 * q.damp));
+    const float pressure = ruin.fractured ? 1.f : q.damp * (1 - .08f * (1 - q.damp) * std::min(1.f, 12 * q.damp));
     if (q.shared) {
         Response& v = reply[i];
         for (int n = 0; n < q.act; ++n) {

@@ -19,17 +19,24 @@ export function compile(parts, fit, g, shop) {
   if (parts[b.after] !== stand || parts[player.after] !== b) throw Error('Join stand, bore and player');
   const { plank } = shop;
   const h = stand.height;
-  plank(stand.of, [0, h/2, 0], [stand.width, h, stand.depth]);
+  const mounted = shop.hold(b.fold ? 'across' : stand.lift ? 'flute' : 'reed',{ height:1.46 });
+  if (!mounted) plank(stand.of, [0, h/2, 0], [stand.width, h, stand.depth]);
   let place = p => p;
   if (stand.lift) {
     for (const side of [-1,1]) {
       const x = side*stand.width*.42;
-      plank(stand.of, [x,h+stand.lift/2,0], [.012,stand.lift,.018]);
+      if (!mounted) plank(stand.of, [x,h+stand.lift/2,0], [.012,stand.lift,.018]);
     }
     place = shop.across(b.length/2, h+stand.lift+b.bore/2+b.wall);
   }
   const path = woodwind(shop,b,player,stand.lift ? 0 : h);
   if (!b.fold) mouth(shop,player,path.top,path.radius);
+  if (mounted && !b.fold) {
+    const { y,r } = path.port(b.length*(stand.lift ? .22 : .56));
+    const tip = path.top-(player.seat || 0)+(player.blades === 2 ? player.staple+player.length : 0);
+    Object.assign(shop.support, { grip:place([0,tip,0]), seat:place([stand.lift ? -r : 0,y,0]),
+      radius:stand.lift ? 0 : r, width:2*r });
+  }
   const ports = portsOn(shop,parts,b,path,[...g.all('hole'), ...g.all('pad')],fit.data);
   const { ratio, ...air } = windFit(b,fit.data,ports.vent);
   const controls = { ...air, ...drive(player,fit.data) };

@@ -37,7 +37,7 @@ let genre = {
     sound: "Nylon guitar, model", player: "GUITAR", plays: "chords", level: 4, pan: -10, reverb: 16,
   },
   lead: {
-    sound: "Alto, sung", player: "SINGER", phrases: "pairs", sings: "ENKA", level: 5, pan: 0, echo: 20,
+    sound: "Contralto, sung", player: "SINGER", phrases: "pairs", sings: "ENKA", level: 5, pan: 0, echo: 20,
     reverb: 28, moves: {shape: "vibrato", depth: 2},
   },
   bassline: {style: "bolero"},

@@ -76,7 +76,8 @@
     "S88Accompany",
     "S88TuningLine",
     "S88Octave",
-    "S88Scale"
+    "S88Scale",
+    "S88PhraseVary"
    ],
    "uses": [
     "engine"
@@ -86,6 +87,7 @@
     "chord-kinds.js",
     "formula.js",
     "phrase.js",
+    "phrase-vary.js",
     "one-line.js",
     "counterpoint.js",
     "harmony.js",
@@ -141,7 +143,9 @@
     "S88ScoreMarks",
     "S88ChordMove",
     "S88ScoreFollow",
+    "S88Zip",
     "S88MusicXml",
+    "S88ScoreEngrave",
     "S88ScoreWindow"
    ],
    "uses": [
@@ -178,7 +182,9 @@
     "score-follow.js",
     "chord-move.js",
     "rules.js",
+    "zip.js",
     "musicxml.js",
+    "score-engrave.js",
     "score-window.js"
    ]
   },
@@ -322,10 +328,10 @@
     "S88TapeTime",
     "S88Ending",
     "S88LabStore",
-    "S88Fourth",
-    "S88FourthPlate",
+    "S88MachineBuilder",
+    "S88MachinePlate",
     "S88Lab85",
-    "S88FourthPlayer",
+    "S88MachinePlayer",
     "S88DronePlayer",
     "S88WestLab",
     "S88SynthbookLab",
@@ -397,8 +403,8 @@
     "control-surface.js",
     "lab-search.js",
     "lab-store.js",
-    "fourth-plate.js",
-    "lab-fourth.js",
+    "machine-plate.js",
+    "machine-builder.js",
     "sextant-voice.js",
     "lab-sextant.js",
     "seq-kit.js",
@@ -414,7 +420,7 @@
     "lab-takes.js",
     "drone-player.js",
     "lab-drone.js",
-    "fourth-player.js",
+    "machine-player.js",
     "lab-west.js",
     "lab-synthbook.js",
     "rack-player.js",
@@ -429,12 +435,21 @@
    ]
   },
   {
+   "name": "fit",
+   "dir": "..",
+   "about": "Resolve named instruments for the Synth Book and recording fitter.",
+   "exports": ["S88FitJob"],
+   "uses": ["engine"],
+   "files": ["fit-job.js"]
+  },
+  {
    "name": "app",
    "dir": "app",
    "about": "Each page's logic and commands, no drawing: what every surface runs by name. Shared helpers on S88App (A).",
    "exports": [
     "S88Bench",
     "S88VideoPatch",
+    "S88PictureBus",
     "S88Scripts",
     "S88SynthbookForm",
     "S88SynthbookPlay",
@@ -443,7 +458,8 @@
     "S88Dve",
     "S88Motion",
     "S88Solid",
-    "S88SolidLib"
+    "S88SolidLib",
+    "S88Notation"
    ],
    "uses": [
     "engine",
@@ -452,7 +468,8 @@
     "doc",
     "library",
     "core",
-    "composer"
+    "composer",
+    "fit"
    ],
    "files": [
     "common.js",
@@ -535,8 +552,10 @@
     "weather.js",
     "tabletop.js",
     "video-synth.js",
+    "picture-bus.js",
     "scope.js",
     "stand.js",
+    "session.js",
    "room-seq.js",
     "optics.js",
     "audition.js",
@@ -551,7 +570,7 @@
     "labs.js",
     "unruly.js", "yard.js", "yard-stand.js",
     "lab-drone.js",
-    "lab-fourth.js",
+    "machine-builder.js",
     "lab-west.js",
     "lab-film.js",
     "lab-visuals.js",
@@ -576,6 +595,7 @@
     "console-macros.js",
     "console-compose.js",
     "score.js",
+    "notation.js",
     "drums.js",
     "pointer.js",
     "console-teach.js",
@@ -659,7 +679,6 @@
     "S88ToAls",
     "S88MoveDonor",
     "S88Move",
-    "S88Zip",
     "S88DawProject"
    ],
    "uses": [
@@ -678,7 +697,6 @@
     "s88-to-als.js",
     "move-donor.js",
     "move.js",
-    "zip.js",
     "dawproject.js"
    ]
   }

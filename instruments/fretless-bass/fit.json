@@ -1,0 +1,37 @@
+{
+  "player": "leather",
+  "at": 0.18,
+  "bridge": {
+    "of": "chrome",
+    "width": 0.028,
+    "height": 0.012,
+    "depth": 0.08
+  },
+  "pickupDist": 0.153,
+  "bodyOf": "walnut",
+  "bodyWall": 0.044,
+  "bodyMass": 4.6113804,
+  "strings": [
+    {
+      "of": "nickelSilver",
+      "diameter": 0.00267,
+      "length": 0.864
+    },
+    {
+      "of": "nickelSilver",
+      "diameter": 0.00216,
+      "length": 0.864
+    },
+    {
+      "of": "nickelSilver",
+      "diameter": 0.00165,
+      "length": 0.864
+    },
+    {
+      "of": "nickelSilver",
+      "diameter": 0.00114,
+      "length": 0.864
+    }
+  ],
+  "stringLoss": 0.001
+}

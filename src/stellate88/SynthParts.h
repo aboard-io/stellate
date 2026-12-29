@@ -1161,8 +1161,11 @@ struct PlayerExciter : Exciter {
     uint32_t rng = 0x13579BDFu;
     Adsr env;
     pnet::Runner runner;
+    double released = 0, lastHz = 0, interval = 0, rocking = 0;
+    bool joined = false;
 
     const char* name() const override { return "player"; }
+    bool bowing() const { return std::lround(role) == pnet::ROLE_BOW; }
     Domain domain() const override { return Domain::Mech; }
     End end() const override { return End::Open; }
     double Ydesign() const override { return 1.0; }
@@ -1173,6 +1176,9 @@ struct PlayerExciter : Exciter {
         frameLen = std::max(64, int(std::lround(sr * 0.01)));
         frameCount = 0; age = 0; ph = 0; held = false;
         env.prepare(sr); runner.reset();
+        released = lastHz = interval = rocking = 0;
+        joined = false;
+        if (bowing()) rng = 0x13579BDFu;
     }
     void tune(double f) override { hz = std::clamp(f, 20.0, 6000.0); }
     void stepControl() {
@@ -1181,6 +1187,25 @@ struct PlayerExciter : Exciter {
         const float midiN = float(std::clamp((69.0 + 12.0 * s88m::log2(std::max(20.0, hz) / 440.0) - 24.0) / 72.0, 0.0, 1.0));
         if (m && m->loaded && m->inDim >= 8 && m->outDim >= 6) {
             float x[pnet::MAX_IN] = {};
+            // Same order and units as makeInstrumentPlayerSequences.
+            if (r == pnet::ROLE_BOW) {
+                x[0] = held;
+                x[1] = joined;
+                x[2] = float(interval);
+                x[3] = float(std::clamp((72 * midiN - 24) / 36, 0.f, 1.f));
+                x[4] = float(std::min(1., drive));
+                x[5] = float(std::min(1., pressure));
+                x[6] = float(std::min(1., age));
+                x[7] = float(std::min(1., released * 5));
+                runner.step(*m, x);
+                curAmp = std::clamp(double(runner.y[0]), 0., 1.);
+                curBright = std::clamp(.3 * runner.y[2] + .12 * runner.y[1], .05, .5);
+                curAir = std::clamp(double(runner.y[3]), 0., 1.);
+                curPitch = s88m::exp2(std::clamp(double(runner.y[4]), -.12, .12)
+                                      * s88m::exp(-age * 22) / 12);
+                rocking = std::clamp(double(runner.y[5]), 0., 1.);
+                return;
+            }
             x[0] = midiN; x[1] = float(drive * pressure); x[2] = float(std::min(1.0, age / 1.0));
             x[3] = held ? 1.f : 0.f; x[4] = float(embouchure); x[5] = float(vibrato);
             x[6] = float(s88m::exp(-age * 18.0)); x[7] = float(pressure);
@@ -1195,16 +1220,25 @@ struct PlayerExciter : Exciter {
     }
     void on(double d) override {
         drive = std::clamp(d, 0.1, 1.5);
-        age = 0; frameCount = 0; ph = 0; held = true;
-        runner.reset(); env.on(); stepControl();
+        joined = bowing() && lastHz > 0 && (held || released < .03);
+        interval = joined ? std::clamp(s88m::log2(hz / lastHz), -.58, .58) : 0;
+        lastHz = hz;
+        released = age = 0;
+        frameCount = 0;
+        held = true;
+        if (!joined) { ph = 0; runner.reset(); }
+        env.on(); stepControl();
     }
     void off() override { held = false; env.off(); }
     double effortNow() override {
         const double e = env.tick();
+        if (!held) released += 1 / sr;
         if (e <= 0) return 0;
         if (++frameCount >= frameLen) { frameCount = 0; stepControl(); }
         age += 1.0 / sr;
-        const double vib = s88m::sin(2.0 * PI * 5.2 * age) * vibrato * 0.2 * std::min(1.0, age * 2.5);
+        const double wave = s88m::sin(2.0 * PI * 5.2 * age) * vibrato;
+        const double vib = bowing() ? wave * .12 * rocking * std::clamp((age - .22) * 3, 0., 1.)
+                                    : wave * 0.2 * std::min(1.0, age * 2.5);
         const double f = std::clamp(hz * curPitch * s88m::pow(2.0, vib / 12.0), 16.0, sr * 0.44);
         const double dt = f / sr;
         ph += dt; if (ph >= 1.0) ph -= 1.0;
@@ -1213,7 +1247,8 @@ struct PlayerExciter : Exciter {
         const double sinv = s88m::sin(2.0 * PI * ph);
         rng = rng * 1664525u + 1013904223u;
         const double nz = double(int32_t(rng)) * (1.0 / 2147483648.0);
-        const double sig = (1.0 - curBright) * sinv + curBright * saw + curAir * nz;
+        const double contact = bowing() ? (held && !joined ? .09 * std::max(0., 1 - 12 * age) : 0.) : 1.;
+        const double sig = (1.0 - curBright) * sinv + curBright * saw + contact * curAir * nz;
         return sig * curAmp * e * level * drive * pressure;
     }
     double solve(const Drive&) override { return effortNow(); }

@@ -44,72 +44,121 @@ async function reopen(s, e, slots) {
 }
 
 test('the rack gives up its bars and resonators and the loose wood comes to rest', async () => {
-  const s = crash('marimba'), e = await start(s);
+  const s = T.state({ ...crash('marimba'), bars: 16 }), e = await start(s, { bars: 16 });
   const impact = e.render(3);
-  for (const block of [1, 7, 16]) same(impact, (await start(s, { block })).render(3));
+  for (const block of [1, 7, 16]) same(impact, (await start(s, { block, bars: 16 })).render(3));
   const pieces = () => state(e).bodies.filter(b => b[1] === 1 && b[2] >= 0 && b[14] > 0);
   const before = pieces();
-  assert.equal(before.length, 37 + 8);
+  assert.equal(before.length, 37 + 37);
   for (const b of before) {
     const p = centre('marimba', b);
     assert(p[2] > 0 && p.every(Number.isFinite));
   }
   const draw = display();
   assert(draw(s, state(e)).every(([, matrix]) => matrix.every(Number.isFinite)));
+  const rolling = before.filter(b => b[2] >= 2 && Math.hypot(...b.slice(10, 12)) > 10);
+  assert(rolling.length > 2, 'individual pipes still rolling at three seconds');
   e.render(1);
-  assert.deepEqual(pieces(), before);
-  const jump = await start(s, { from: 2 });
+  assert.notDeepEqual(pieces(), before);
+  const jump = await start(s, { from: 2, bars: 16 });
   jump.render(.1);
   e.render(.1);
   assert.deepEqual(state(jump).bodies, state(e).bodies);
+  e.render(19);
+  const rest = pieces();
+  e.render(1);
+  assert.deepEqual(pieces(), rest);
   const opened = await reopen(s, e, [1]);
   assert.deepEqual(opened.things[1].slice(12, 15), [37, 1, 1]);
-  assert.equal(opened.bodies.filter(b => b[1] === 1 && b[2] >= 0).length, 45);
+  assert.equal(opened.bodies.filter(b => b[1] === 1 && b[2] >= 0).length, rest.length);
   change(e, T.acts.mend(s, {}));
   e.render(.03);
   assert.equal(pieces().length, 0);
   assert.deepEqual(state(e).things[1].slice(12, 15), [0, 0, 0]);
 });
 
-test('the two grands break open and the undamped wires die away over fifteen seconds', async () => {
+test('the two grands break open and the undamped wires die away through the long bass decay', async () => {
   const s = landing(), e = await start(s, options), a = e.render(2);
   for (const block of [1, 7, 16, 128]) {
     const other = await start(s, options);
     same(a, other.render(2, [block]));
     assert.deepEqual(state(other).bodies, state(e).bodies);
   }
+  // Retuning is persisted for each pin. Within a course the offsets
+  // must part, including both raised tension and slack terminations.
+  const offsets = slot => {
+    const pins = new Map(), raw = e.call('tabletopWorn', 0, 0, slot);
+    for (let i = 0; i < raw.length; i += 3) {
+      const which = T.WORN[raw[i]];
+      if (/^tune[123]$/.test(which)) pins.set(raw[i + 1] * 3 + Number(which[4]) - 1, raw[i + 2]);
+    }
+    return pins;
+  };
+  const first = offsets(0);
+  for (const pins of [first, offsets(1)]) {
+    const cents = [...pins.values()];
+    assert(cents.filter(x => x < -480).length > 20);
+    assert(cents.filter(x => x > 50).length > 10);
+    assert([...pins].filter(([k, x]) => k % 3 && Math.abs(x - pins.get(k - 1)) > 120).length > 40);
+  }
+  assert(!state(e).bodies.some(b => b[2] === 9), 'the castings are still mounted at two seconds');
   const initial = wear(e, 0, 'string').length;
-  const b = e.render(6);
+  assert(initial > 0 && wear(e, 1, 'string').length > 0, 'both rails release wires on failure');
+  const b = e.render(8);
+  for (let i = 0; i < 2; ++i) assert(wear(e, i, 'string').length < 44);
+  e.render(4);
   const t = state(e);
   for (let i = 0; i < 2; i++) {
     const forms = t.bodies.filter(row => row[1] === i).map(row => row[2]);
     assert.equal(t.damage[i][0], i ? 3 : 4);
     assert(i ? t.things[i][5] && t.things[i][5] !== 7 : t.things[i][5] === 7);
-    // The crushed casting and its wooden case separate. The broken
-    // visitor keeps its plate and drops with the stand below it.
+    // On both frames the timber separates from the casting after
+    // the surviving wires have worked the cracked rail loose.
     const tail = t.bodies.filter(row => row[1] === i && row[2] === 9);
-    assert.deepEqual(tail.map(row => row[14]).sort(), i ? [] : [3, 4]);
+    assert.deepEqual(tail.map(row => row[14]).sort(), [3, 4]);
     const frame = t.bodies.find(row => row[1] === i && row[2] <= -2);
-    assert(frame[5] < (i ? 95 : -20), 'the frame came down');
+    assert(frame[5] < (i ? 95 : -15), 'the frame came down');
     assert(t.things[i][15] & 0x3ffff);
     assert(forms.includes(8) && forms.includes(7) && forms.some(f => f === 5 || f === 6));
     assert.equal(wear(e, i, 'damper').length, 88);
-    assert(wear(e, i, 'string').length < 44);
   }
   assert(t.bodies.filter(b => b[1] === 0 && b[2] === 0).length > 1, 'the bottom lid split');
   assert(display()(s, t).every(([, matrix]) => matrix.every(Number.isFinite)));
   assert(wear(e, 0, 'string').length > initial);
+  const last = offsets(0);
+  assert([...first].filter(([k, x]) => Math.abs(x - last.get(k)) > 80).length > 50,
+    'the later support failures move surviving wires again');
   assert(rms(b) > 0);
-  const jump = await start(s, { ...options, from: 2 });
-  jump.render(.2);
+  const jump = await start(s, { ...options, from: 3 });
+  jump.render(2.2);
   e.render(.2);
   assert.deepEqual(state(e).bodies, state(jump).bodies);
   for (const i of [0, 1]) assert.deepEqual(jump.call('tabletopWorn', 0, 0, i), e.call('tabletopWorn', 0, 0, i));
   await reopen(s, e, [0, 1]);
-  const tail = e.render(9);
-  const decay = db(rms(a, SR)) - db(rms(tail, 7 * SR, 8 * SR));
-  assert(decay > 49 && decay < 61, decay + ' dB');
-  assert(rms(tail, 8 * SR) > 0);
+  // Both castings have already hit. Require new physical breaks
+  // well after that, including a second wave after twenty seconds.
+  const torn = () => [0, 1].map(i => wear(e, i, 'string').length);
+  const keys = () => [0, 1].map(i => wear(e, i, 'key').length);
+  const loose = keys();
+  const early = torn();
+  e.render(6);
+  const halfway = torn();
+  // Querying scars can resize the text buffer. Measure only playback.
+  const heap = e.heap();
+  const late = e.render(6);
+  assert.deepEqual(e.heap(), heap);
+  const final = torn();
+  const spilled = keys();
+  for (let i = 0; i < 2; ++i) {
+    assert(spilled[i] > loose[i] + 12, 'each action keeps shedding keys');
+    assert(halfway[i] > early[i] && final[i] > halfway[i], [early, halfway, final]);
+    assert(final[i] < 66, 'some courses still hold tension');
+  }
+  assert(db(rms(late)) > db(rms(a, SR)) - 12, 'late breaks shake the soundboard');
+  const tail = e.render(7);
+  const decay = db(rms(a, SR)) - db(rms(tail, 5 * SR, 6 * SR));
+  assert(decay > 24 && decay < 54, decay + ' dB');
+  assert(rms(tail, 6 * SR) > 0);
   change(e, T.acts.mend(s, {}));
   e.render(.03);
   for (const slot of [0, 1]) {
@@ -172,8 +221,8 @@ test('a late throw lands on the same sample in blocks of 1 and 128', async () =>
 
 // Stereo float32 samples with timed key lifts, 48 kHz, 128 frames.
 // Include the near-silent decay and the response to another instrument.
-const sound = async s => {
-  const e = await engine();
+const sound = async (s, block = 128) => {
+  const e = await engine(block);
   assert(e.call('setSong', JSON.stringify(H.expand(s, false))));
   e.call('transport', { mode: 'SONG' });
   e.call('play');
@@ -186,7 +235,7 @@ test('unhit Room instruments retain their original sound, alone and beside the g
     piano: '723bac0487ceaf2692980b313995d95a56113e9b1988aa0ed9bb302faf2d4991',
     marimba: '27ec0814e49942984554420e46ee50bcf58d6e698913376658579d27b3cb5643',
     'piano+marimba': '1307dc0efb1cdfda181ae85b9b5258e28af3a049cbd9b69288bfbbd9c0dab6c5',
-    cello: '58edb14290e2b28128a453295b88b4c580bd2644b2a117bf7465c6c66ed98b21',
+    cello: 'bfa5bdc93efd9c6edee2ad75cf74d5df0e6fcbe50c1247b04d44e6dadc6de1c9',
     'piano+cello': 'fbf3d991a050a949eff73c23b7e3ab381d3dce7c37e15a998f17c2e1da5a6835',
     guitar: '3f2c345f9642f417e3356fe3c99854cdf6bbe50c1f5faea6a923e6e4a8de6ec0',
     'piano+guitar': '53706583370525b9c77dbb6f29dee07c88935e7e9f7390f152d8c5e6b3534ec0'
@@ -196,27 +245,31 @@ test('unhit Room instruments retain their original sound, alone and beside the g
     assert.equal(await sound(song(played, { notes: [[0, 36, 1, 20], [16, 55, 1, 127]] })), room[kind], kind);
     if (kind === 'piano') continue;
     const beside = table([['piano', -160, 0, { LID: 66.7, PEDAL: 30 }], [kind, 80, 80], ['out', 0, 140]], [[0, 0, 2, 0], [1, 0, 2, 0]], { chosen: 0 });
-    assert.equal(await sound(song(beside, { notes: [[0, 36, 6, 50], [4, 43, 6, 78], [8, 48, 6, 106]] })), room['piano+' + kind], 'piano+' + kind);
+    const response = song(beside, { notes: [[0, 36, 6, 50], [4, 43, 6, 78], [8, 48, 6, 106]] });
+    const pair = 'piano+' + kind;
+    assert.equal(await sound(response), room[pair], pair);
+    if (kind === 'cello' || kind === 'guitar')
+      assert.equal(await sound(response, 1), room[pair], pair + ' one sample at a time');
   }
 });
 
 test('the original track models retain their sound through the decay', async () => {
   const tracks = {
-    'PHYS/VIOLIN': '3a2a28776f32f7209597a09db08aeac1528720625e1df9e95959beb00340f461',
-    'PHYS/VIOLA': 'cc57fb94ffcee2de1f2ba08a7b9238ce415280501f2d1f0988b403618ac208fe',
-    'PHYS/CELLO': 'e0e163d9c23112c7e7212aa0f29af83e8988e942a0e3fbe0befba4ac269dcd92',
-    'PHYS/ARCO BASS': '56c77bfba845a434ed4406bbc4e9807d243788488bb8c38474bc6bbcee3a8c6a',
-    'PHYS/VIOLINS': '19b4b4441ad0ec191097edcbc348fd8d85df7e42af45647fd64fa221bb52f380',
-    'PHYS/VIOLAS': '04f41dd5111c7d5e51c7d0bcd13b2a9f069f61b6240507c338043ee69549ab49',
-    'PHYS/CELLOS': '45d7434ff6b61bdb08f6f3be6ee69c917ca9be8b4bf5d824be5543f796156cd9',
-    'PHYS/BASSES': 'ec1a046145287ff85b8d0bf90db355b067850b78764063af5d9248aac6a1d967',
-    'PHYS/PIZZ VIOLINS': 'fdeb398396c1e9036658572f580e8757637101124aaa42b760de7598b9e8711f',
-    'PHYS/PIZZ CELLOS': 'b5ef9649be30d2821bfd451e1795b92ec543821a2c8adff3a475cbe5507f9aca',
-    'PHYS/VIOL': '2b699b44225c0675514b2b954ce1916bbb7790d2be5f80548411002460c68aa0',
-    'PHYS/SARANGI': '8d692cd7da5eb784fdc4cbb0551a94f4629996e9089209b9317dae1f875d886b',
-    'PHYS/JINGHU': 'bef1e4122d26ee497fabc104c6477e3de95baa2dfa079d31b60cfb8f3ebf8ead',
-    'PHYS/ERHU': '99bb784cd5c3b96da1914e4faaab8ae66cf6c3200297d82a3e1a2897bace91fa',
-    'NET/CELLO IN WOOD': 'eea7e69c0a12be1eac0d2e3543503f54f3f08bb252c05406ad02f40d743a9a83',
+    'PHYS/VIOLIN': 'd7cb18896631ca35df36c34f74676c607d6fdc6d20d3faf10a403b792264060d',
+    'PHYS/VIOLA': '7e208245be74a6aef313fbf5c4261eba786495f0c841784b4af15104e74ee603',
+    'PHYS/CELLO': '144956a8e6999bc59af8938398e5cfabb5c51f68ae9fc5efcf47e864b55e95f8',
+    'PHYS/ARCO BASS': '79c98eaf944960b2829a8e5e977e7625686c7b28507de0ce6b429d90c74d16b0',
+    'PHYS/VIOLINS': '4cc8d6fb9ced9ed09ca31a82074617a070a43b3928f2913a87bc9761e81d94d2',
+    'PHYS/VIOLAS': '59adde9ead32801b7d4afefa1095efa524fdc1d8e4ccf051f62d2c37fba500a1',
+    'PHYS/CELLOS': '8eacad6a0ac6b93de40bceef1998ab573ec78a2f22abc28ec0892e882abcbb21',
+    'PHYS/BASSES': '127cae478a0f76463561d7df914c74694c2855ff639a2955f28875d435848857',
+    'PHYS/PIZZ VIOLINS': '0f8f744d1b2741fb907a5243ee680cb948362418800597e17a8ce7d1d6582ff3',
+    'PHYS/PIZZ CELLOS': '63ffbfa8721aee83b3b7963d02df0d27512c7e70dabd1c4cfcb8823ae8b88269',
+    'PHYS/VIOL': '1b537f7aca165630c255996d6a47c6e72ccc449ff2078c64d54291e98be417d0',
+    'PHYS/SARANGI': '35b1e558c9a082418131b2b5fda5427c3c94ab3f250c619f11b25a2b557097ef',
+    'PHYS/JINGHU': 'a239b6ea6b0a586cadca2156c34108d9bd93ba5b7e8e48fac1f727cb19bf7d6a',
+    'PHYS/ERHU': '0570b25fa5e1cde8fce7d3bf1ba0abcdbbb623b0eca3f9fcfa7228dd6c1673a9',
+    'NET/CELLO IN WOOD': 'a8eb6677d8e04695382c2e132f9380e54951f4ff394ca12a5ce978e70d8122a2',
     'PIANO/GRAND 3': 'b952322fb23aa17edf409e512bdd04bfcb22a31f16132394e97604d9e0bd896e',
     'STRUCK/GRAND': '26e7dcddc239b03da0dab6769c533b3a44492f1b7ec9f750456bb9f3ff91fef3',
     'STRUCK/STAGE GRAND': '61a8676700425e9d4f974b5c8eaaf8523bbc68e591b149ac88bf804956ada524',

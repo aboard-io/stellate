@@ -26,7 +26,14 @@ struct Bore {
         sr = rate; int n = 256; while (n < rate / lowest + 64) n *= 2;
         line.assign(size_t(n), 0.f); mask = n - 1; rest();
     }
-    void rest() { std::fill(line.begin(), line.end(), 0.f); at = 0; lp = slow = slowIn = loud = 0; walls = {}; trip = to; end = endTo; }
+    float surge = 0;
+    int after = 0;
+    void jar(const Blow& q, float dv) {
+        surge = std::max(surge,4*dv);
+        after = int(q.when);
+        loud = std::max(loud,surge);
+    }
+    void rest() { surge = 0; std::fill(line.begin(), line.end(), 0.f); at = 0; lp = slow = slowIn = loud = 0; walls = {}; trip = to; end = endTo; }
     // once a step. hz: how often a wave goes out and back in a second. from, keep: how much of it is there (Walls). open: what it loses at the open end over that hz.
     void tune(const Deeds& d, double hz, float sign, double keep, double open, float gives) {
         settle(); // (here, and not where a run of samples ends: those are cut where a block ends, and lips make much of little)
@@ -38,6 +45,11 @@ struct Bore {
     }
     // x: what sounds into it. What comes out of it again
     float tick(float x) {
+        if (surge > 0 && after-- <= 0) {
+            x += surge;
+            surge *= .985f;
+            if (surge < 1.e-6f) surge = 0;
+        }
         trip += (to - trip) * 0.002f; end += (endTo - end) * 0.004f;
         slow += (x - slow) * 0.004f; // (a breath of air is no sound)
         const int k = int(trip); const float f = trip - float(k);

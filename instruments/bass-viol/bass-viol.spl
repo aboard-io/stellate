@@ -1,0 +1,19 @@
+fit string bass-viol
+plate belly length=.690 width=.395 rise=.025 wall=.0035 outline=.025,.27,.43,.568,.676,.747,.79,.81,.816,.81,.78,.75,.78,.67,.602,.578,.568,.572,.59,.644,.733,.84,.804,.853,.915,.96,.987,1,.995,.978,.951,.911,.853,.788,.70,.59,.47,.31,.02
+soundhole eyes after belly x=.045 length=.119 width=.007 offset=.064
+rib sides after belly height=.118 wall=.0016
+plate back after sides of=maple length=.690 width=.395 rise=.002 wall=.0036
+bowedneck neck after belly height=.031 depth=.062 heel=.078
+anchor board after neck of=rosewood width=.507 depth=.082 height=.012
+anchor nut after board of=bone x=-.635 y=.122 width=.007 depth=.054 height=.007
+bank stick frets after board count=7 of=gut radius=.00065 endRadius=.00047
+scroll head after nut length=.180 radius=.027
+anchor bridge after belly of=maple x=.045 height=.084 width=.010 depth=.104
+anchor tail after belly of=rosewood x=.153 width=.183 depth=.083 height=.015
+string low from nut over bridge to tail note=38 diameter=.00252
+string g from nut over bridge to tail note=43 diameter=.00187
+string c from nut over bridge to tail note=48 diameter=.0014
+string e from nut over bridge to tail note=52 diameter=.0011
+string a from nut over bridge to tail note=57 diameter=.00083
+string high from nut over bridge to tail note=62 diameter=.00063
+bow player length=.706 diameter=.0078 arch=.047

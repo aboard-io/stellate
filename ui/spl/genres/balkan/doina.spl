@@ -17,7 +17,7 @@ let genre = {
   bass: {sound: "Flute, model", player: "NOBODY"},
   chords: {sound: "Flute, model", player: "NOBODY"},
   lead: {
-    sound: "Alto, sung", player: "SINGER", phrases: "hold", sings: "THROAT", level: 4,
+    sound: "Contralto, sung", player: "SINGER", phrases: "hold", sings: "THROAT", level: 4,
     reverb: 34,
   },
   melody: {

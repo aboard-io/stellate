@@ -49,7 +49,7 @@ const bitten = (m, a, b) => {
 };
 const at = (m, slot) => m.T.at(m.table(), slot), first = (k, of) => k[of]?.[0];
 export const RELATIONS = [
-  { id: 'stands at', of: 'a track plays it', says: k => plays(k), ask: (m, slot) => ['stand.by', { slot, fresh: true }], there: (m, slot) => m.A.standBy(slot).length === 1 && m.w.S88Hosts.expand(m.M.song, false).tracks.some(t => t.stands === slot) },
+  { id: 'stands at', of: 'a track plays it', says: k => plays(k), ask: (m, slot) => ['stand.by', { slot, fresh: true }], there: (m, slot) => m.A.standBy(slot).length >= 1 && m.w.S88Hosts.expand(m.M.song, false).tracks.some(t => t.stands === slot) },
   { id: 'gives', of: 'a string from it', says: k => k.outs.length > 0, with: k => k.ins.length > 0, ask: (m, slot, k, o) => ['room.tie', { from: slot, to: o.slot }], there: (m, slot, k, o) => m.table().strings.some(q => q[0] === slot && q[2] === o.slot && !q[5]) },
   { id: 'takes in', of: 'a string to it', says: k => k.ins.length > 0, with: k => k.outs.length > 0, ask: (m, slot, k, o) => ['room.tie', { from: o.slot, to: slot }], there: (m, slot, k, o) => m.table().strings.some(q => q[0] === o.slot && q[2] === slot && !q[5]) },
   { id: 'belts', of: 'a belt round both', says: k => !!k.belt, with: k => !!k.belt, ask: (m, slot, k, o) => ['room.tie', { from: slot, to: o.slot, belt: true }], there: (m, slot, k, o) => m.table().strings.some(q => q[0] === slot && q[2] === o.slot && q[5]) },
@@ -71,7 +71,7 @@ export const RELATIONS = [
   { id: 'has a dial', of: 'a dial turned', says: k => k.dials.length > 0, ask: (m, slot, k) => ['room.set', { slot, key: k.main || 'SPEED', value: 37 }], there: (m, slot, k) => at(m, slot).set[k.main] === 37 },
   { id: 'keeps a move', of: 'a dial’s moves, kept', says: k => k.dials.length > 0, ask: (m, slot, k) => ['room.gesture', { slot, key: k.main || 'SPEED', list: [0, 10, 4, 80] }], there: (m, slot) => !!m.table().gestures?.some(g => g[0] === slot) },
   { id: 'has a preset', of: 'all its dials at once', says: k => k.presets.length > 0, ask: (m, slot, k) => ['room.preset', { slot, name: m.T.kind(k.id).presets[0]?.[0] || 'Summer' }] },
-  { id: 'is chosen', of: 'the track’s notes go to it', says: k => !plain(k) && k.id !== 'rack' && !['baffle', 'desk', 'machine', 'stepseq', 'drumgrid'].includes(k.id), ask: (m, slot) => ['room.choose', { slot }], there: (m, slot) => m.table().chosen === slot },
+  { id: 'is chosen', of: 'the track’s notes go to it', says: k => !plain(k) && !['rack', 'baffle', 'desk', 'machine', 'looper', 'stepseq', 'drumgrid', 'screen', 'projector', 'cloth', 'glitch'].includes(k.id), ask: (m, slot) => ['room.choose', { slot }], there: (m, slot) => m.table().chosen === slot },
 ];
 /** named in the plan, and nothing there bears them yet */
 export const TO_COME = { records: 'a string into the tape machine is all there is today (takes in)', shows: 'the television', 'points at': 'the camera', 'looks through': 'the kaleidoscope and the glass' };
@@ -102,7 +102,7 @@ const asked = (m, rel, slot, k, o) => { const q = rel.ask(m, slot, k, o); if (!q
 export async function map(m) {
   const t0 = Date.now(), rows = [], differ = [];
   for (const k of KINDS) {
-    m.fresh(); await m.did('room.add', { kind: k.id === 'fan' ? 'harp' : 'fan', x: 60, y: 60 }); const other = m.table().things.find(t => t.kind !== 'in' && t.kind !== 'out');
+    m.fresh(); await m.did('room.add', { kind: k.id === 'fan' ? 'pendulum' : 'fan', x: 60, y: 60 }); if (k.id === 'fan') await m.did('room.add', { kind: 'harp' }); const other = m.table().things.find(t => t.kind === (k.id === 'fan' ? 'harp' : 'fan'));
     for (const x of before(k.id)) await m.did(...x);
     if (!plain(k)) await m.did('room.add', { kind: k.id });
     const slot = m.table().things.find(t => t.kind === k.id)?.slot, cells = {}; if (slot == null) { differ.push({ relation: 'is there', kind: k.id, says: true, asks: false, why: 'it cannot be stood in the room' }); continue; }

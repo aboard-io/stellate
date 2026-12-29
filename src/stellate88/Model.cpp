@@ -448,7 +448,7 @@ Op opFrom(const Json& j) {
     o.ratio = std::clamp(inum(j, "ratio", 3), 0, 19);
     o.fine = num(j, "fine", 0);
     o.fixed = inum(j, "fixed", 0);
-    o.hz = num(j, "hz", 440);
+    o.hz = float(kind::safeHz(num(j, "hz", 440)));
     o.level = num(j, "level", 100);
     o.fb = num(j, "fb", 0);
     o.unison = std::clamp(inum(j, "unison", 1), 1, 8);
@@ -524,6 +524,9 @@ Op opFrom(const Json& j) {
     o.singCoarse = std::round(clampf(num(j, "singCoarse", 0), -48, 48));
     o.singFine = clampf(num(j, "singFine", 0), -50, 50);
     o.phrasing = clampf(num(j, "phrasing", 80), 0, 100);
+    // Songs saved before numbered cards chose by voice type.
+    const int previous = voiceTypeLen(o.voiceType) >= 16 ? singer::BARITONE : singer::SOPRANO;
+    o.singerId = singer::Who(std::clamp(inum(j, "singer", previous), 0, singer::SINGERS - 1));
     o.phraseAs = std::clamp(inum(j, "phraseAs", 1), 0, 3);
     o.mixed = o.choir > 1 && inum(j, "mixed", 0) != 0;
     o.sync = std::clamp(inum(j, "sync", 0), 0, numOps);
@@ -1303,11 +1306,12 @@ void applyTypeDefaults(Op& o, int type) {
 
 
 namespace {
+enum BindingTarget { First, Second, PatchField, Rack };
 struct VoiceBinding {
     const char* control;
     const char* field;
     float low, high;
-    bool patch;
+    BindingTarget target;
 };
 
 struct ModelVoice {
@@ -1321,42 +1325,100 @@ struct ModelVoice {
 #include "ModelVoices.inc"
 
 // Control thread only. Resolve a named instrument to its factory settings
-// and one record in the shared voice pool. Keep the authored song untouched.
+// and its records in the shared voice pool. Keep the authored song untouched.
 // Explicit model controls override the patch defaults and use the same
 // validation, envelopes and modulation destinations as the measured presets.
-bool readModelVoice(const Json& patch, Json& settings, Op& voice) {
-    const Json& instrument = patch["instrument"];
-    if (!instrument.isObject()) return false;
+const ModelVoice* modelOf(const Json& instrument) {
+    if (!instrument.isObject()) return nullptr;
     const auto& id = instrument["id"].str();
     const auto* def = std::lower_bound(std::begin(modelVoices), std::end(modelVoices), id,
         [](const ModelVoice& row, const std::string& key) { return row.id < key; });
-    if (def == std::end(modelVoices) || id != def->id || instrument["family"].str() != def->family) return false;
+    return def != std::end(modelVoices) && id == def->id && instrument["family"].str() == def->family ? def : nullptr;
+}
 
-    settings = Json::parse(def->defaults);
-    Json source = Json::parse(def->voice);
+bool readModelVoice(const Json& patch, Json& settings, Patch& p) {
+    const Json& instrument = patch["instrument"];
+    const auto* def = modelOf(instrument);
+    if (!def) return false;
+    // A layer, kit or alternate sound can require rebuilding the track
+    // during a drag. Parse each immutable factory template only once.
+    struct Factory { std::once_flag once; Json settings, source; };
+    static Factory templates[std::size(modelVoices)];
+    auto& factory = templates[def - modelVoices];
+    std::call_once(factory.once, [&] {
+        factory.settings = Json::parse(def->defaults);
+        factory.source = Json::parse(def->voice);
+    });
+    settings = factory.settings;
+    Json source = factory.source;
     for (const auto& [key, value] : patch.members()) settings.set(key, value);
     const Json& controls = instrument["controls"];
     for (size_t i = def->first; i < def->first + def->count; ++i) {
         const auto& binding = voiceBindings[i];
         const Json& value = controls[binding.control];
-        if (value.isNumber())
-            (binding.patch ? settings : source).set(binding.field, clampf(float(value.num()), binding.low, binding.high));
+        if (!value.isNumber()) continue;
+        const float v = clampf(float(value.num()), binding.low, binding.high);
+        switch (binding.target) {
+        case First: source.set(binding.field, v); break;
+        case Second: source.find("second")->set(binding.field, v); break;
+        case PatchField: settings.set(binding.field, v); break;
+        case Rack: {
+            const size_t k = size_t(binding.field[0] - '0');
+            Json* rack = settings.find("rack");
+            if (rack && rack->isArray() && k < rack->size()) rack->at(k) = v;
+            break;
+        }
+        }
     }
+    auto& voice = p.ops.front();
     voice = opFrom(source);
+    if (source.has("second")) {
+        p.ops[1] = opFrom(source["second"]);
+        p.algo = ALGO_LAYER;
+    } else p.source = PatchVoice::Source::Direct;
+    voice.vel = clampf(num(patch, "modelVelocity", voice.vel), 0, 100);
     // GM tuning offsets belong to the program, independent of the eight performance controls.
     voice.fine += std::clamp(inum(patch, "tuningCents", 0), -100, 100);
     return true;
 }
 } // namespace
 
+Json modelPath(const Json& doc, const Json& path, ModelRange* range) {
+    if (path.size() != 6 || path[3].str() != "instrument" || path[4].str() != "controls" ||
+        path[2].str() != "patch" || path[size_t(0)].str() != "tracks") return {};
+    const int t = path[1].integer(-1);
+    if (t < 0 || t >= numTracks) return {};
+    const auto& patch = doc["tracks"][size_t(t)]["patch"];
+    const auto* def = modelOf(patch["instrument"]);
+    if (!def) return {};
+    for (size_t i = def->first; i < def->first + def->count; ++i) {
+        const auto& b = voiceBindings[i];
+        if (path[5].str() != b.control) continue;
+        Json p = Json::array();
+        p.push("tracks"); p.push(t); p.push("patch");
+        if (range) *range = { b.low, b.high, 0 };
+        if (b.target == Rack) {
+            p.push("rack"); p.push(b.field[0] - '0');
+        } else {
+            if (b.target != PatchField) {
+                p.push("ops"); p.push(b.target == Second ? 1 : 0);
+                if (range && b.target == First && std::strcmp(b.field, "fine") == 0)
+                    range->offset = float(std::clamp(inum(patch, "tuningCents", 0), -100, 100));
+            }
+            p.push(b.field);
+        }
+        return p;
+    }
+    return {};
+}
+
 Patch patchFromJson(const Json& input) {
     Patch p;
     if (input.isObject()) {
         Json settings;
-        const bool direct = readModelVoice(input, settings, p.ops.front());
+        const bool direct = readModelVoice(input, settings, p);
         const Json& j = direct ? settings : input;
-        if (direct) p.source = PatchVoice::Source::Direct;
-        else p.algo = std::clamp(inum(j, "algo", ALGO_LAYER), 0, numAlgos - 1);
+        if (!direct) p.algo = std::clamp(inum(j, "algo", ALGO_LAYER), 0, numAlgos - 1);
         p.name = j["name"].str(p.name);
         p.filter = std::clamp(inum(j, "filter", p.filter), 0, isd::FILTER_COUNT - 1);
         p.fshape = clampf(num(j, "fshape", 64), 0, 127);
@@ -1963,6 +2025,7 @@ bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
         resolveDests(tr);
     }
     for (int t = 0; t < s.nTracks; ++t) if (const int to = s.tracks[size_t(t)].into; to >= 0) noInstrument(s.tracks[size_t(t)], s.tracks[size_t(to)].pads()); // (after them all: a kit may have grown)
+    if (!tracks.empty() && !s.autos.empty()) readLanes(s, doc);
     reaches(s);
     return true;
 }
@@ -2250,7 +2313,6 @@ bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool 
         for (size_t k = 0; k < ids.size(); ++k) if (ids[k] != s.progs[k].id) return false;
     }
     if (buses) readBuses(s, j);
-    if (lanes) readLanes(s, j);
     std::array<float, 128> songTune {};
     const bool songOn = songTable(j, s.key, songTune);
     for (int t : tracks) {
@@ -2268,6 +2330,7 @@ bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool 
         tr.retuned = tt.isObject() ? trackTable(j, tt, s.key, tr.tune) : songOn;
         if (!tt.isObject() && songOn) tr.tune = songTune;
     }
+    if (lanes || (!tracks.empty() && !s.autos.empty())) readLanes(s, j);
     if (!tracks.empty()) sectionPlays(s);
     reaches(s);
     pluckStrings(s);
@@ -2578,6 +2641,7 @@ void applyDecayValue(Track& t, float decay) {
     for (int g = 0; g <= int(t.sounds.size()); ++g)
     for (int k = 0; k <= t.kitPads(); ++k) {
         Patch& P = k == 0 ? t.sound(g) : t.kitOf(g)[size_t(k - 1)];
+        ++P.turns;
         const Track::Base& b = t.basesOf(g)[k];
         // shorter: the decay and release scale down and the sustain comes down with them (or a held or drum
         // note, its sustain at full, would not get any shorter); longer: the decay and release scale up
@@ -2604,6 +2668,7 @@ void applyDrumMacros(Track& t) { // the track's DRIVE and ENV move every pad fro
         for (int k = 0; k < t.pads(); ++k) {
             Patch& P = t.kitOf(g)[size_t(k)];
             const Track::Base* B = t.basesOf(g);
+            ++P.turns;
             P.drive = clampf(B[k + 1].drive + dd, 0, 127);
             P.fenv = clampf(B[k + 1].fenv + de, -127, 127);
         }
@@ -2731,10 +2796,11 @@ void paramToSong(Song& s, int i, float v) {
         case TP_RES: t.patch.res = v; break;
         case TP_DRIVE: t.patch.drive = v; applyDrumMacros(t); break;
         case TP_ENV: t.patch.fenv = v; applyDrumMacros(t); break;
-        case TP_DECAY: t.decay = v; applyDecay(t); break;
+        case TP_DECAY: t.decay = v; applyDecay(t); return;
         case TP_AGE: t.patch.age = v; break;
         default: t.sends[at.k - TP_SENDA] = v;
         }
+        if (at.k >= TP_CUTOFF && at.k <= TP_AGE) ++t.patch.turns;
         return;
     }
     if (at.t >= 0 && at.eq) {

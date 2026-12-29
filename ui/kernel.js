@@ -18,7 +18,7 @@ function load(src) {
 /** @param {any} web @param {any} guest @param {Set<Function>} status @param {AbortSignal} signal */
 function instrument(web, guest, status, signal) {
   const M = root.S88;
-  /** @type {Promise<void> | undefined} */ let samples, man;
+  /** @type {Promise<void> | undefined} */ let samples;
   return {
     start: web.start, context: web.context, offline: web.offline,
     ready: async () => {}, output: () => guest.node,
@@ -41,10 +41,8 @@ function instrument(web, guest, status, signal) {
           || (M.song && root.parent.S88Audition?.sampled?.(M.song)))) {
           samples = guest.samples();
         }
-        if (!man && tracks.some(t => M.singerOn(t) === 'man')) man = guest.singerMan();
       }
       if (samples) await samples;
-      if (man) await man;
       return guest.call(cmd, ...args);
     }
   };

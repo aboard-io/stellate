@@ -26,7 +26,7 @@ function actionsFor(thing, T, C, A, stand) {
   const can = (id, args) => (!C?.get || Boolean(C.get(id))) && (!C?.when || C.when(id, args));
   const out = [];
 
-  if (k.dials.length && can('room.adjust', { slot: thing.slot })) {
+  if ((k.dials.length || k.id==='glitch') && can('room.adjust', { slot: thing.slot })) {
     out.push({
       id: 'adjust', label: 'Adjust', icon: 'wrench', accent: 'blue',
       command: 'room.adjust', args: { slot: thing.slot, open: true },

@@ -91,7 +91,7 @@ window.S88Daw.plug('sound', g => {
   const pick = (label, list, v, fn, o = {}) => h('select', { class: 'pl-pick mv-pick', 'aria-label': label, 'data-k': o.k || 'mv:' + label, disabled: o.off, onchange: e => fn(list[e.target.selectedIndex][0]) }, list.map(([x, w]) => h('option', { selected: x === v }, w)));
 
   // ======================================================================= Envelopes: one on a line, and its points in its window (ui/kit/envelope-box.js)
-  const ops = (p.ops || []).map((o, k) => k).filter(k => p.ops[k].type !== 'OFF' && p.ops[k].level > 0 && p.ops[k].env), Env = window.S88EnvelopeBox;
+  const ops = M.layers(p).flatMap((o,k) => o.type !== 'OFF' && o.level > 0 && o.env ? [k] : []), Env = window.S88EnvelopeBox;
   const id = t + (drum ? '.' + U.pad : ''), X = PICK[id] || (PICK[id] = { tick: 0 }), envs = Env.places(t, drum ? U.pad : null).filter(q => q.which !== 'layers');
   const envMod = { id: 'env' + t, name: msg('moving-envelope'), sections: [{ list: envs.map(q => Env.strip({ t, pad: drum ? U.pad : null, which: q.which }, { label: q.name })) }] };
 

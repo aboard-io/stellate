@@ -1,0 +1,19 @@
+# @title Telephone
+# @about An old desk telephone with twin brass bells, a coil-thrown clapper, and a handset you can lift.
+thing telephone v1
+  instrument telephone
+  native fitted
+  wears
+  price 3
+  knob LOUD = 50
+  control LOUD "Loudness" exp 0.25 4 "x" "The level in the Room."
+  knob HANDSET = 0
+  control HANDSET "Handset" linear 0 1 "" "Lift the handset off the hook to stop the ring."
+  main LOUD
+  group "Telephone" LOUD HANDSET
+  out "Bells"
+  when knocked "A hard blow can unseat the handset or bend the bells."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The cord carries the ring."
+  when alone "The handset rests on its cradle until a key rings the bells."

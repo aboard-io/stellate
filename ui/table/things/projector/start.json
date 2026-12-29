@@ -1,0 +1,6 @@
+{ "id": "projection", "name": "Two beams", "folder": "film", "things": [
+  {"slot":0,"kind":"cloth","x":0,"y":-120,"set":{"SIZE":66,"RISE":40}},
+  {"slot":1,"kind":"projector","x":-38,"y":120,"turn":180,"video":{"channel":"clip:cat"},"set":{"SIZE":33,"FOCUS":21}},
+  {"slot":2,"kind":"projector","x":38,"y":120,"turn":180,"video":{"channel":"film"},"set":{"SIZE":33,"FOCUS":21}},
+  {"slot":3,"kind":"glitch","x":164,"y":-60}
+], "bars":4 }

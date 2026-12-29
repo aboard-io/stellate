@@ -99,7 +99,7 @@ function use(g, a = {}) {
   if (!g) return [];
   const at = place(a), { t, tr, drum } = at, pad = Math.min(at.pad, (tr.kit || []).length - 1);
   const base = drum ? ['tracks', t, 'kit', pad] : ['tracks', t, 'patch'], k = drum ? a.op || 0 : at.op, pt = O.get(M.song, base);
-  if (!pt || !pt.ops[k]) return [];
+  if (!pt?.ops?.[k]) return [];
   const ops = [O.set(base.concat('ops', k, 'type'), 'SAMPLE'), O.set(base.concat('ops', k, 'sample'), D.sampleValue(g))];
   if (drum) ops.push(O.set(base.concat('ops', k, 'keytrack'), 0), O.set(base.concat('name'), g.group.slice(0, 10)));
   // (62.5) an imported sample takes the song's IMPORT ERA as it goes on

@@ -24,10 +24,11 @@ const IDS = KINDS.map(k => k.id), get = id => KINDS.find(k => k.id === id) || nu
 // A sound is filed by its loudest source. What has none of these types is worked out by a model or a formula: NEURON.
 const RULE = { VOICE: 'VOICE', SAMPLE: 'SAMPLE', TABLE: 'CUBE', OSC: 'CUBE', PD: 'CUBE', VECTOR: 'CUBE' };
 // Four mixed voices are NEURON whatever is in them: a cube or a sample inside one does not move it.
-const layered = p => !!p && (p.ops || []).some(o => o && o.type === 'BUILT' && o.inst && (o.inst.parts || []).some(q => q && q.kind === 'ddsp'));
+const layers = p => root.S88?.layers?.(p) || p?.ops || [];
+const layered = p => layers(p).some(o => o && o.type === 'BUILT' && o.inst && (o.inst.parts || []).some(q => q && q.kind === 'ddsp'));
 /** the source heard most: its place among the operators (the first of equals), -1 when all are off */
-const mainOp = p => { let k = -1; ((p && p.ops) || []).forEach((o, i) => { if (o && o.type && o.type !== 'OFF' && (k < 0 || (o.level ?? 100) > (p.ops[k].level ?? 100))) k = i; }); return k; };
-const kindOfPatch = p => { if (p?.instrument) return 'MODEL'; const k = mainOp(p); return layered(p) || k < 0 ? 'NEURON' : RULE[p.ops[k].type] || 'NEURON'; };
+const mainOp = p => { let k = -1; const ops = layers(p); ops.forEach((o, i) => { if (o && o.type && o.type !== 'OFF' && (k < 0 || (o.level ?? 100) > (ops[k].level ?? 100))) k = i; }); return k; };
+const kindOfPatch = p => { if (p?.instrument) return 'MODEL'; const k = mainOp(p); return layered(p) || k < 0 ? 'NEURON' : RULE[layers(p)[k].type] || 'NEURON'; };
 // A kit is SAMPLE when most of its pads are recordings, else NEURON.
 const kindOfKit = kit => ((kit || []).filter(p => kindOfPatch(p) === 'SAMPLE').length * 2 > (kit || []).length ? 'SAMPLE' : 'NEURON');
 /** a track's kind. A clip track is AUDIO, and one that plays a rack or a studio is STUDIO, before its patch is looked at */

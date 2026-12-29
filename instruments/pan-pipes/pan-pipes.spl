@@ -1,0 +1,18 @@
+fit woodwind pan-pipes
+frame stand width=.31 depth=.088 height=.009 lift=.016
+tube bore after stand of=cane length=.25 bore=.015 wall=.002
+tube fs after stand of=cane length=.23597 bore=.015 wall=.002
+tube g after stand of=cane length=.22272 bore=.015 wall=.002
+tube gs after stand of=cane length=.21022 bore=.015 wall=.002
+tube a after stand of=cane length=.19843 bore=.015 wall=.002
+tube bb after stand of=cane length=.18729 bore=.015 wall=.002
+tube b after stand of=cane length=.17678 bore=.015 wall=.002
+tube c after stand of=cane length=.16685 bore=.015 wall=.002
+tube cs after stand of=cane length=.15749 bore=.015 wall=.002
+tube d after stand of=cane length=.14865 bore=.015 wall=.002
+tube eb after stand of=cane length=.14031 bore=.015 wall=.002
+tube e after stand of=cane length=.13243 bore=.015 wall=.002
+tube f after stand of=cane length=.125 bore=.015 wall=.002
+tube highFs after stand of=cane length=.11798 bore=.015 wall=.002
+tube highG after stand of=cane length=.11136 bore=.015 wall=.002
+jet lip after stand width=.012 length=.008 wall=.001

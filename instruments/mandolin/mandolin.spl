@@ -1,0 +1,16 @@
+fit guitar mandolin
+plate top of=spruce length=0.340 width=0.254 wall=0.0045 rise=0.015 outline=0.02,0.18,0.28,0.38,0.48,0.58,0.68,0.77,0.85,0.92,0.97,1.0,1.0,0.97,0.92,0.84,0.72,0.56,0.34,0.02
+soundhole slots after top x=0.010 length=0.102 width=0.010 offset=0.068
+rib sides after top of=maple height=0.038 wall=0.0022
+plate back after sides of=maple length=0.340 width=0.254 wall=0.0045 rise=0.013
+anchor neck after top of=maple x=-0.248 y=0.052 width=0.158 height=0.018 depth=0.042
+anchor board after neck of=ebony x=-0.201 y=0.068 width=0.252 height=0.0055 depth=0.042
+anchor nut after neck of=bone x=-0.327 y=0.075 width=0.004 height=0.006 depth=0.0285
+headstock head after nut of=maple length=0.160 width=0.068 height=0.014
+anchor bridge after top seat=1 of=ebony x=0.025 y=0.078 width=0.014 height=0.014 depth=0.095
+anchor tail after top seat=1 of=brass x=0.162 y=0.070 width=0.036 height=0.010 depth=0.044
+string fourth from nut over bridge to tail note=55 of=bronze diameter=0.00102
+string third from nut over bridge to tail note=62 of=bronze diameter=0.00066
+string second from nut over bridge to tail note=69 of=springSteel diameter=0.00038
+string first from nut over bridge to tail note=76 of=springSteel diameter=0.00028
+pick player of=celluloid at=0.18 width=0.020 height=0.022 wall=0.0015

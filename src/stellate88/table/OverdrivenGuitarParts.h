@@ -4,7 +4,7 @@
 namespace s88::parts {
 struct OverdrivenGuitarParts {
     static constexpr int type = OP_NET, model = 0;
-    static constexpr const char* net = "{\"v\":2,\"name\":\"Overdriven guitar, model\",\"slots\":[{\"name\":\"guitar\",\"unit\":\"GUITAR:ELECTRIC\",\"level\":0,\"set\":{\"pickup\":0.77,\"pick\":0.3}},{\"name\":\"amp\",\"unit\":\"fx:FUZZLAB\",\"level\":0.5,\"set\":{\"p1\":64,\"p2\":42,\"p3\":40,\"p4\":11,\"p5\":36,\"p6\":1,\"mix\":100}}],\"cables\":[[\"guitar.sound\",\"amp.left\",2.5],[\"knob.x\",\"amp.p1\",25],[\"note.vel\",\"amp.level\",0.5]]}";
+    static constexpr const char* net = "{\"v\":2,\"name\":\"Overdriven guitar, model\",\"slots\":[{\"name\":\"guitar\",\"unit\":\"GUITAR:ELECTRIC\",\"level\":0,\"set\":{\"pickup\":0,\"pick\":0}},{\"name\":\"amp\",\"unit\":\"fx:FUZZLAB\",\"level\":0.5,\"set\":{\"p1\":64,\"p2\":42,\"p3\":40,\"p4\":11,\"p5\":36,\"p6\":1,\"mix\":100}}],\"cables\":[[\"guitar.sound\",\"amp.left\",2.5],[\"knob.x\",\"amp.p1\",25],[\"note.vel\",\"amp.level\",0.5],[\"knob.1\",\"guitar.pick\",1],[\"knob.2\",\"guitar.pickup\",1],[\"knob.3\",\"guitar.pluck\",0.46],[\"knob.4\",\"guitar.decay\",-0.45],[\"knob.5\",\"guitar.neck\",1],[\"knob.6\",\"amp.level\",0.35]]}";
     struct Voice { int note; double ratio, x, y, z, damp, snap, cons, breath, body; };
     static constexpr Voice voices[] = {
         { 40, 1, 0, 0, 0, 50, 0, 100, 0, 50 },

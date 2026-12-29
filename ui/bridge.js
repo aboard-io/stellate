@@ -152,7 +152,7 @@
 //   card(name, on) -> {in, name, samples, bytes, programs: [{p, name, group, family, mode, env}], drums: {group, name,
 //                     notes, env}} | {error}       cards() -> {NAME: that}     gmProgram(t, p) -> bool (p 128: the drum kit)
 //   (a MIDI program change on a track's channel puts that program on it, the card in: the song comes back changed)
-//   singer() -> {card, man, tracks, men, read}   are her voice and his in, which tracks sing with either, and which are his
+//   singer() -> {cards, tracks, singers, read}   loaded numbers and the singers requested on each singing track
 //   sungFind({media, from, len}) -> {ok, notes: [{a, b, was}], curve, sure, chords} | {error}   what is sung in a take
 //   sungState() -> {ready, making: [media, ...]}   whether the retuned takes are made
 // The Table and the racks
@@ -364,7 +364,29 @@ const withGrooves = (k, v) => {
 };
 // the song as the engine reads it (version 3)
 // (a track whose instrument is a studio of several parts, as the tracks that play it: os/core/hosts.js)
-const playedSong = (/** @type {any} */ whole) => {
+// The engine sees the operator bindings of a fitted control. A hand edits
+// its public address, so withdraw that lane from live playback until stop.
+const heldModels = new Map();
+M.modelEdits = ops => {
+  if (!T.playing) return;
+  const lanes = M.song.automation || [];
+  for (const op of ops) {
+    const [root,t,patch,inst,controls,key] = op.path;
+    if (root !== 'tracks' || patch !== 'patch' || inst !== 'instrument' || controls !== 'controls') continue;
+    for (const lane of lanes) {
+      const target = lane.target;
+      if (!lane.id || lane.on === 0 || lane.on === false || target.track !== t || !target.param.startsWith('model:')) continue;
+      if (key == null || target.param === 'model:' + key) heldModels.set(lane.id,lane);
+    }
+  }
+  for (const [id,lane] of heldModels) if (!lanes.includes(lane)) heldModels.delete(id);
+};
+function releaseModels() {
+  if (!heldModels.size) return;
+  heldModels.clear();
+  M.commit();
+}
+const playedSong = (/** @type {any} */ whole, live = false) => {
   const current = whole === M.song;
   // A bar tempo lands in one block. An ordinary fader edit glides for
   // two seconds. This constant map exists only in the live playback copy.
@@ -377,12 +399,18 @@ const playedSong = (/** @type {any} */ whole) => {
   const tempo = window.S88Automation?.tempoLine(whole);
   if (tempo) whole = { ...whole, tempo };
   const plan = M.stickyPlan?.(whole);
-  const autos = window.S88Automation?.forEngine(whole, H && ((/** @type {any} */ x) => H.expand(x, false)), plan) || [];
+  let autos = window.S88Automation?.forEngine(whole, H && ((/** @type {any} */ x) => H.expand(x, false)), plan) || [];
   if (plan) whole = { ...whole, tracks: plan.tracks };
-  if (current) M.lanesPlayed = autos;
+  if (live) {
+    if (current && T.playing && heldModels.size)
+      autos = autos.filter((/** @type {{id:string}} */ row) => !heldModels.has(row.id));
+    M.lanesPlayed = autos;
+  }
   const withLanes = (/** @type {any} */ x) => autos.length ? { ...x, autos } : x;
   // (what the labs are set to is the screen's alone: a knob turned there sends the engine nothing)
-  const s = whole?.labs ? { ...whole } : whole; if (whole?.labs) delete s.labs;
+  const s = whole?.labs || whole?.score ? { ...whole } : whole;
+  if (whole?.labs) delete s.labs;
+  if (whole?.score) delete s.score;
   // A video edit (especially a 64-frame print) should never reload the audio engine.
   if (s?.film) {
     const { film, ...music } = s;
@@ -406,6 +434,9 @@ let sent = null;
 let sentOf = null;
 /** which document the engine has (M.standing) @type {number | undefined} */
 let sentDoc;
+/** A fresh send can have edits behind it before the reply arrives.
+ * @type {{song: number | undefined} | null} */
+let opening = null;
 // a mix move (a fader, a send, an insert's knob) goes as a value too
 const MIX_TRK_SCALAR = new Set(['level', 'pan', 'width', 'mute', 'solo', 'phase', 'vecOn', 'vecX', 'vecY', 'vecOrbit']);
 const MIX_GRP_SCALAR = new Set(['level', 'pan', 'vca', 'fbLoop', 'mute', 'solo']);
@@ -535,10 +566,10 @@ let sentRevision = 0, receivedRevision = 0, wholeRevision = 0;
 /** the first status after the engine has an edit may have been made before it: its values are not the engine's own changes */
 let early = false, answeredAt = 0;
 /** @param {string} cmd @param {unknown} data */
-async function sendEdit(cmd, data) {
+async function sendEdit(cmd, data, fresh = false) {
   const revision = ++sentRevision;
   if (cmd === 'setSong' || cmd === 'replaceSong') wholeRevision = revision;
-  try { return await call(cmd, data); }
+  try { return fresh ? await call(cmd, data, 1) : await call(cmd, data); }
   finally { receivedRevision = Math.max(receivedRevision, revision); early = true; answeredAt = performance.now(); statusOf()?.answered(); lookAgain(); }
 }
 // Keep reads closed until the engine acknowledges the restoration, even
@@ -651,10 +682,15 @@ const sendPlayed = () => {
   }
   // (another document goes whole, and never as a difference: what was recorded into the last one is not to stay in it)
   const of = M.standing?.().song;
-  if (of !== sentDoc) sent = null;
-  sentDoc = of;
+  const fresh = of !== (opening ? opening.song : sentDoc);
+  if (fresh) {
+    sent = null;
+    heldModels.clear();
+    Object.assign(M.looper, { inputMissing: false, monitor: false, learn: false, sel: 0,
+      loops: Array.from({ length: 4 }, emptyLoop) });
+  }
   /** @type {[(string | number)[], any][]} */ const curs = [];
-  const song = playedSong(source), edits = atBar ? null : patchEdits(sent, song, curs);
+  const song = playedSong(source, true), edits = atBar ? null : patchEdits(sent, song, curs);
   sentOf = source === M.song ? { song: /** @type {Song} */ (M.song), whos: M.whos?.() } : null;
   if (edits) {
     // (a pattern that was not sent is still the difference it was)
@@ -669,16 +705,28 @@ const sendPlayed = () => {
     sent = song;
     return;
   }
-  const text = M.songForEngine(source);
-  const sentFull = sendEdit(atBar ? 'replaceSong' : 'setSong', text);
-  // (too large for the engine's memory: what is there is the song before, so the next change is not sent as a place in this one)
-  const refused = () => { sent = null; M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true); };
-  void sentFull.then(ok => { if (/** @type {any} */ (ok)?.error) refused(); else if (ok === false || ok === 'false') sent = null; }, () => {
-    // A rejected transport (including a failed worklet boot) never returned
-    // a memory refusal. The backend reports its own startup error.
+  const text = JSON.stringify(song, withGrooves);
+  const request = fresh ? (opening = { song: of }) : null;
+  const sentFull = sendEdit(atBar ? 'replaceSong' : 'setSong', text, fresh);
+  const revision = wholeRevision;
+  // Only an accepted whole document owns the deck. A refusal or a failed
+  // transport must retry the whole song, even if edits followed the request.
+  const failed = () => {
+    if (request && opening === request) {
+      opening = null;
+      sentDoc = undefined;
+      if (atBar && of === M.standing?.().song) M.replaceAtBar = true;
+    } else if (revision !== wholeRevision) return;
     sent = null;
-  });
-  if (wasPreview && !sentPreview) void sentFull.then(() => { cleanSince = tapeClock(); });
+  };
+  void sentFull.then(ok => {
+    if (/** @type {any} */ (ok)?.error) {
+      failed();
+      M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true);
+    } else if (ok === false || ok === 'false') failed();
+    else if (request && opening === request) { sentDoc = of; opening = null; }
+    if (wasPreview && !sentPreview) cleanSince = tapeClock();
+  }, failed);
   sent = song && (song.v || 0) >= 3 ? song : null;
 };
 // ---- notes that are recorded are in the engine first. What is sent there takes the place of what it has, so they are fetched
@@ -714,7 +762,11 @@ M.commit = () => {
   commitTimer = setTimeout(sendSong, wait);
 };
 const loadSong = M.loadSong, newSong = M.newSong;
-M.loadSong = json => { loadSong(json); M.commit(); };
+M.loadSong = json => {
+  if (loadSong(json) === false) return false;
+  M.commit();
+  return true;
+};
 M.newSong = () => { newSong(); M.commit(); return M.song; };
 M.songJSON = () => JSON.stringify(M.song);
 // the engine's song (recorded notes, slices to a kit): what the engine has done to the song it was sent is done to the song that
@@ -929,6 +981,7 @@ function onStatus(raw, again = false) {
     if (performance.now() < asked[k].until) T[k] = asked[k].v;
     else delete asked[k];
   }
+  if (!T.playing) releaseModels();
   if (Object.keys(asked).length) lookAgain(260);
   // A host can arm recording without going through the transport setter.
   const capture = (/** @type {string | null} */ x) => x === 'ARMED' || x === 'REC' || x === 'DUB';
@@ -994,7 +1047,7 @@ function onStatus(raw, again = false) {
   if (restored >= 0 && given > restored) void hostOpened();
   restored = given;
   if (st.cube) Object.assign(M.cubeJob, st.cube);
-  if (st.looper) {
+  if (st.looper && !opening) {
     const lp = st.looper; M.looper.sel = lp.sel; M.looper.cc = lp.cc; M.looper.learn = !!lp.learn; if (Array.isArray(lp.loops)) M.looper.loops = lp.loops;
     M.looper.monitor = !!lp.monitor; M.looper.io = lp.io | 0; M.looper.trim = lp.trim | 0; M.looper.late = lp.late | 0;
     // A queued status from the previous song must never erase incoming takes.
@@ -1213,8 +1266,8 @@ let rate = 48000;
 M.sampleRate = () => rate;
 M.stepSamples = () => M.sampleRate() * 60 / (T.bpm || M.song.bpm || 120) / 4;
 // (stopped from now, as `asked` says: a play in the same moment must not find the song still playing, and so do nothing)
-M.play = () => { delete asked.playing; return call('play'); };
-M.stop = () => { T.playing = false; asked.playing = { v: false, until: performance.now() + 250 }; return call('stop'); };
+M.play = () => { M.flush(); delete asked.playing; return call('play'); };
+M.stop = () => { T.playing = false; releaseModels(); asked.playing = { v: false, until: performance.now() + 250 }; return call('stop'); };
 // (a studio of several parts takes the note in each: os/core/hosts.js. What the first says is the answer)
 /** @type {(cmd: string, t: number, note: number, vel?: number, ...more: number[]) => any} */
 const toParts = (cmd, t, note, vel, ...more) => { const H = /** @type {any} */ (M).hosts, list = H ? H.keysOf(t, note, vel) : [[t, note, vel]]; let r; list.forEach((/** @type {any[]} */ [i, n, v], /** @type {number} */ k) => { const x = vel === undefined ? call(cmd, i, n) : call(cmd, i, n, vel === 0 ? 0 : v, ...more); if (!k) r = x; }); return r; };
@@ -1679,7 +1732,13 @@ M.ready = (async () => {
     // the sound chips answered (the engine's settings): how many ISD-88s it holds, the DSP-88's effects, the MXA-88
     B.note('isd', 'ISD-88 x' + (settings.maxTracks || M.MAX_TRACKS), (M.OPTYPES.length - 1) + ' OPERATOR KINDS');
     // (a browser loads THE SINGERs' cards itself, and says how it went: web-backend.js)
-    if (juce || native) call('singer').then(r => { if (r && r.card === false) M.herCard = { state: 'missing', why: '' }; }, () => {});
+    if (juce || native) call('singer').then(r => {
+      if (!r?.cards) return;
+      M.SINGERS.forEach((_,id) => {
+        M.singerCards[id] = { state:r.cards.includes(id) ? 'in' : 'missing', why:'' };
+      });
+      M.onSingerCard?.('in');
+    }, () => {});
     B.note('dsp', 'EFFECTS', (M.FX_TYPES.length - 1) + ' EFFECTS, ' + (M.INSERT_TYPES.length - 1) + ' INSERTS');
     B.note('mxa', 'MXA-88', 'MIX AND MASTER');
     T.mode = settings.mode; T.rec = settings.rec; T.metro = settings.metro; T.quant = settings.quant;

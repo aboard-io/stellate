@@ -1,11 +1,5 @@
-"""A singer's card, ui/cards/singer.bin: everything the engine needs of what was learned.
-
-    python -I tools/sing/engine/card.py [WEIGHTS.pt] [--made FOLDER] [--height 0..1]
-    SINGER=rms python -I tools/sing/engine/card.py ...          the man's: ui/cards/singer-man.bin
-
-One command, run after each training (docs/SINGER.md, "A new voice"). It writes the card in 8 bits, says what the 8
-bits lose, and writes what tests/s88singer.cpp compares the engine with: a few frames of the net's own answers, and
-short pieces of sound, in tests/fixtures/singer (his in man/). src/stellate88/SingerNet.cpp reads the card.
+"""Pack a numbered voice. Run with SINGER=bdl python -I tools/sing/engine/card.py --voice tenor.
+See docs/SINGER.md. --fixtures also refreshes the Python comparison for the soprano or bass.
 """
 import argparse
 import json
@@ -24,7 +18,7 @@ import where  # noqa: E402
 from net import BANDS, BINS, CURVES, HIGHEST, LOWEST, MANNERS, MOST, MOVES, REACH, WIDTH  # noqa: E402
 from phones import ALL, BURSTING  # noqa: E402
 from sheet import HOP, NUMBERS  # noqa: E402
-from height import ALIKE, FROM, KEYS, LIKE, STEPS  # noqa: E402
+from height import ALIKE, FROM, KEYS, LIKE  # noqa: E402
 from phones import VOWELS  # noqa: E402
 from sing import SLT, Singer, lower  # noqa: E402
 from plan import life as astray, plan as plan_of  # noqa: E402
@@ -33,10 +27,11 @@ from plan.plan import BREATH, INHALE  # noqa: E402
 from vocoder import render  # noqa: E402
 from vocoder.grid import GRID, LAG, PULSE  # noqa: E402
 
-MAN = where.ME['kind'] == 'men'
-CARD = ROOT / 'ui/cards' / ('singer-man.bin' if MAN else 'singer.bin')
-FIXTURES = ROOT / 'tests/fixtures/singer' / ('man' if MAN else '')
-PHRASES = 'leaps clusters'.split() if MAN else 'row scale leaps slow fast clusters clementine moon'.split()
+sys.path.insert(0, str(HERE))
+from ranges import VOICES, manner, trained  # noqa: E402
+
+FIXTURES = ROOT / 'tests/fixtures/singer'
+PHRASES = 'row scale leaps slow fast clusters clementine moon'.split()
 KINDS = 'vowel rest near shut other'.split()
 KERNEL, HIDDEN = 5, 16
 EVERY = 48           # the fixture keeps one frame in so many
@@ -141,16 +136,19 @@ def living(singer):
     shapes = np.zeros((len(LIKE), BINS))
     shapes[:, (GRID > 200) & (GRID < 5000)] = singer.height.hers
     return (floats(pulse) + floats(few) + floats(flicker) + floats(breaths)
-            + floats([FROM, ALIKE, singer.much_high]) + floats(shapes) + floats(singer.height.table))
+            + floats([singer.height.start, ALIKE, singer.much_high]) + floats(shapes) + floats(singer.height.table))
 
 
-def write(singer, gain):
+def write(singer, gain, name):
+    number = list(VOICES).index(name)
     net = singer.net
     curve = force(singer)
-    out = b'S88SING1' + struct.pack('<16H', 4, len(ALL), NUMBERS, MOVES, MANNERS, WIDTH, len(REACH), KERNEL,
-                                    BINS, BANDS, CURVES, HIDDEN, len(KINDS), len(LIKE), len(KEYS), STEPS)
+    out = b'S88SING1' + struct.pack('<16H', 5 if number else 4, len(ALL), NUMBERS, MOVES, MANNERS, WIDTH, len(REACH), KERNEL,
+                                    BINS, BANDS, CURVES, HIDDEN, len(KINDS), len(LIKE), len(KEYS), singer.height.table.shape[1])
     out += struct.pack(f'<{len(REACH)}H', *REACH)
-    out += struct.pack('<8f', singer.much, singer.slow, gain, LOWEST, HIGHEST, MOST, MAN, where.ME['quick'])
+    out += struct.pack('<8f', singer.much, singer.slow, gain, LOWEST, HIGHEST, MOST, number, 0)
+    if number:
+        out += floats(manner(name))
     for table in (net.sound, net.stress, net.part):
         out += floats(table.weight.detach().numpy())
     out += layer(net.begin)
@@ -185,6 +183,8 @@ def apart(a, b):
 
 def main():
     ask = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ask.add_argument('--voice', choices=VOICES, default='soprano')
+    ask.add_argument('--fixtures', action='store_true')
     ask.add_argument('weights', nargs='?', default='second.pt')
     ask.add_argument('--made', type=Path, default=where.MADE, help='the folder with the weights and ways.npz')
     ask.add_argument('--height', type=float, default=1.0,
@@ -193,23 +193,40 @@ def main():
     torch.set_num_threads(2)
     where.MADE = given.made
     singer = Singer(given.weights)
+    name = given.voice
+    if where.WHO != VOICES[name][0]:
+        ask.error(f'{name} needs SINGER={VOICES[name][0]}')
+    singer.height.start = FROM
     singer.much_high = given.height
     # over 7.5 kHz she has nothing, and what the engine makes up there (Air) does not climb
     singer.height.table[..., GRID > 0.47 * SLT] = 0
-    whole = {name: wall(singer, name)[0] for name in PHRASES}
-    card = write(singer, loudness(singer))                  # (and from here on the singer has the card's weights)
-    CARD.write_bytes(card)
-    print(f'{CARD.relative_to(ROOT)}: {len(card) / 1e6:.2f} MB, gain {struct.unpack_from("<f", card, 62)[0]:.1f} dB')
-    FIXTURES.mkdir(parents=True, exist_ok=True)
+    gain = loudness(singer)
+    if name != 'soprano':
+        trained(name, singer)
+        singer.height.table[..., GRID > 0.47 * SLT] = 0
+        gain += VOICES[name][-1]
+    fixtures = given.fixtures
+    if fixtures and name not in ('soprano', 'bass'):
+        ask.error('fixtures are for the soprano and bass')
+    folder = FIXTURES if name == 'soprano' else FIXTURES / name
+    phrases = PHRASES if name == 'soprano' else ('leaps', 'clusters')
+    whole = {p: wall(singer, p)[0] for p in phrases} if fixtures else {}
+    card = write(singer, gain, name)
+    path = ROOT / 'ui/cards' / f'singer-{name}.bin'
+    path.write_bytes(card)
+    print(f'{path.relative_to(ROOT)}: {len(card) / 1e6:.2f} MB, gain {gain:.1f} dB')
+    if not fixtures:
+        return
+    folder.mkdir(parents=True, exist_ok=True)
     keep = {'every': EVERY, 'phrases': {}}
     sound = b''
-    for name in PHRASES:
+    for name in phrases:
         eighth, f0, plan = wall(singer, name)
         env, noise = apart(whole[name], eighth)
         print(f'  {name:9s} the 8 bits: harmonics {env:.2f} dB, noise {noise:.2f} dB, '
               f'voicing {np.mean(whole[name]["voiced"] != eighth["voiced"]):.2%}')
-        if not MAN:                                         # (his are hers, an octave down)
-            write_plan(plan, FIXTURES / f'{name}.plan.json')
+        if folder == FIXTURES:
+            write_plan(plan, folder / f'{name}.plan.json')
         at = np.arange(3, len(f0), EVERY)
         voiced = ''.join('1' if v else '0' for v in eighth['voiced'])
         tone, _ = render(eighth, f0, parts=True)
@@ -221,10 +238,10 @@ def main():
                                  'noise': np.round(eighth['noise'][at] * 100).astype(int).tolist()}
         sound += np.round(np.clip(piece, -1, 1) * 32767).astype('<i2').tobytes()
     text = json.dumps(keep, separators=(',', ':')).replace('],[', '],\n[').replace('},"', '},\n"')
-    (FIXTURES / 'frames.json').write_text(text + '\n')
-    (FIXTURES / 'tone.bin').write_bytes(sound)
-    size = sum(f.stat().st_size for f in FIXTURES.iterdir() if f.is_file())
-    print(f'{FIXTURES.relative_to(ROOT)}: {size / 1e3:.0f} kB')
+    (folder / 'frames.json').write_text(text + '\n')
+    (folder / 'tone.bin').write_bytes(sound)
+    size = sum(f.stat().st_size for f in folder.iterdir() if f.is_file())
+    print(f'{folder.relative_to(ROOT)}: {size / 1e3:.0f} kB')
 
 
 if __name__ == '__main__':

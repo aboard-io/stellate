@@ -35,7 +35,6 @@ const sampled = song => song.tracks.some(t => (t.patterns || []).some(p => p.not
 async function furnish(e, song, sent, wanted = () => true) {
   const M = root.S88, give = async (name, f) => { if (sent.has(name)) return true; sent.add(name); await f(); return wanted(); };
   if (sampled(song) && !await give('samples', () => e.samples())) return false;
-  if (song.tracks.some(t => M.hasMan(t)) && !await give('singer-man', () => e.singerMan())) return false;
   for (const [name, bit] of Object.entries(M.CARD_BITS)) if ((song.machine || {})[bit] && !sent.has(name)) { await e.card(name); sent.add(name); if (!wanted()) return false; }
   return true;
 }
@@ -185,6 +184,14 @@ const pair = {};
 function shared(name, of) {
   if (pair[name]) return pair[name];
   const p = pair[name] = player(of), { play, ready } = p, alone = () => { for (const q of Object.values(pair)) if (q !== p && (q.engine || q.on)) q.end(); };
+  if (name === 'page') {
+    const stop = p.stop;
+    p.stop = async () => {
+      const done = stop(), turn = p.turn;
+      await done;
+      setTimeout(() => { if (turn === p.turn && !p.on) p.end(); }, 500);
+    };
+  }
   p.play = (...a) => { alone(); return play(...a); };
   p.ready = () => { alone(); return ready(); };
   return p;

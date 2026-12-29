@@ -65,9 +65,9 @@ const loud = t => 20 * Math.log10(t.level / 100) + ((t.mode === 3 ? t.kit[0] : t
   ok('an intro plays what is written for it');
 }
 { // ---- a hook
-  const form = 'form: {even: true, sections: [{role: "verse", bars: 8}, {role: "chorus", bars: 8}]}', a = await make(PLAIN.replace(/form.*/, form) + ', voice: {sound: "Alto, sung", plays: "refrain"}'), v = a.bars('VOICE');
+  const form = 'form: {even: true, sections: [{role: "verse", bars: 8}, {role: "chorus", bars: 8}]}', a = await make(PLAIN.replace(/form.*/, form) + ', voice: {sound: "Contralto, sung", plays: "refrain"}'), v = a.bars('VOICE');
   assert.equal(sounds(v.slice(0, 8)), 0); assert.equal(sounds(v.slice(8)), 8, 'every bar of the chorus');
-  const b = await make(PLAIN.replace(/form.*/, form) + ', voice: {sound: "Alto, sung", plays: "refrain", line: ' + line('5-5-6-5-3---....' + '5-5-6-5-1---....') + '}'), w = b.bars('VOICE').slice(8);
+  const b = await make(PLAIN.replace(/form.*/, form) + ', voice: {sound: "Contralto, sung", plays: "refrain", line: ' + line('5-5-6-5-3---....' + '5-5-6-5-1---....') + '}'), w = b.bars('VOICE').slice(8);
   assert.deepEqual(w[0].map(n => n.s), [0, 2, 4, 6, 8]); assert.deepEqual(w[1].map(n => (n.n - w[1].at(-1).n)), [7, 7, 9, 7, 0], 'as written'); assert.deepEqual(w[2].map(n => n.n), w[0].map(n => n.n));
   ok('a refrain carries a hook, made or written');
 }
@@ -91,7 +91,7 @@ const shape = (...sections) => 'form: {even: true, sections: [' + sections.join(
   assert(sounds(other.slice(16, 20)) > 2 && sounds(lead.slice(16, 20)) === 0 && sounds(lead.slice(20, 24)) > 2, 'four bars each in the solo'); ok('a second lead, and soloists who trade');
 }
 { // ---- inner parts and kettledrums
-  const a = await make(BAND + ', counter: {sound: "Alto, sung", plays: "alto"}, voice: {sound: "Tenor duet, sung", plays: "tenor"}, drone: {sound: "Kettle drum, built", plays: "kettledrums"}'), tune = a.bars(3).flat(), alto = a.bars('COUNTER').flat();
+  const a = await make(BAND + ', counter: {sound: "Contralto, sung", plays: "alto"}, voice: {sound: "Tenor duet, sung", plays: "tenor"}, drone: {sound: "Kettle drum, built", plays: "kettledrums"}'), tune = a.bars(3).flat(), alto = a.bars('COUNTER').flat();
   assert(alto.length > tune.length * 0.9, 'it speaks with the tune'); assert(a.bars('VOICE').flat().length > tune.length * 0.9);
   const drums = new Set(a.bars('DRONE').flat().map(n => root(n.n - a.song.key - 0))); assert([...drums].every(p => [0, 7].includes(p) || a.song.band.lift), 'the key note and its fifth: ' + [...drums]); ok('an alto, a tenor and a pair of kettledrums');
 }

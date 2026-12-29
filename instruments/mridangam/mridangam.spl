@@ -1,0 +1,9 @@
+fit drum mridangam
+frame bolster of=walnut width=0.44 depth=0.30 height=0.22 wall=0.022
+shell body after bolster of=rosewood radius=0.088 height=0.58 wall=0.014 leftRadius=0.108 belly=0.155
+hoop straps after body of=leather wall=0.0045 height=0.018 lugs=16
+skin toppi after body of=calfskin wall=0.0010 tension=1
+skin valantalai after body of=calfskin wall=0.0007 tension=1
+skin soru after valantalai of=blackLacquer wall=0.0022 tension=1 radius=0.044
+stick lhand of=leather length=0.19 radius=0.008
+stick rhand of=leather length=0.19 radius=0.008

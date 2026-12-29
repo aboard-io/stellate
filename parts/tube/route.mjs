@@ -45,7 +45,7 @@ export function routed(shop, { list, t, back, flare, feed }) {
   const high = [origin, y, 0];
   const base = feed ? origin - feed.length - .08 : origin - .06;
   const right = upright ? .21 + flare.rim + .018 : .26;
-  shop.plank('walnut', [(base + right) / 2, .009, upright ? -.045 : 0],
+  if (!shop.support) shop.plank('walnut', [(base + right) / 2, .009, upright ? -.045 : 0],
     [right - base, .018, upright ? 2*flare.rim + .036 : coil ? .29 : .22]);
   const joint = shop.player(high);
   const line = [high];

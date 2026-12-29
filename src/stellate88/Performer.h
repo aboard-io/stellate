@@ -52,8 +52,14 @@ struct Gesture {
     float length=0, lean=0;     // (as it was thrown)
     uint8_t join=0;
     float scored=0;             // how much of the score player there was, 0..1
-    // how quickly the arm must be moving, 0 a long note .. 1 a short one: only where the score marks the strokes
-    float brisk() const {return join<2 || length<=0 ? 0.f : scored*std::clamp((.7f-length)*2.5f,join==JOIN_STROKE ? .45f : 0.f,1.f);} // (a line played with separate bows still sings)
+    uint32_t arm = 0;
+    // A dot asks for a bounce. A short repeated note suggests one too.
+    float brisk() const {
+        if (join == JOIN_SLUR || travel > 0) return 0;
+        if (join == JOIN_LIFTED) return 1;
+        if (length <= 0) return 0;
+        return std::clamp((.33f - length) * 4, 0.f, .8f);
+    }
     touch::Stroke hit; // (what this stroke is like: Touch.h)
     int hand=-1, finger=-1;
     float phrase=0, reach=0;
@@ -189,6 +195,7 @@ struct Performer {
             travel=0;
         }
         Gesture g;
+        g.arm=dice.hands;
         g.length=dice.length; g.lean=dice.lean; g.join=dice.join; g.scored=dice.scored;
         g.start=now; g.slot=slot; g.stroke=stroke; g.travel=travel;
         if (!fresh && !chord) {

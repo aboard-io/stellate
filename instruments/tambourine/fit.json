@@ -1,0 +1,20 @@
+{
+  "shell": {
+    "of": "maple",
+    "radius": 0.127,
+    "height": 0.056,
+    "wall": 0.008
+  },
+  "head": {
+    "of": "calfskin",
+    "radius": 0.127,
+    "wall": 0.0005,
+    "tension": 1
+  },
+  "jingles": {
+    "of": "brass",
+    "radius": 0.019,
+    "wall": 0.0006
+  },
+  "hand": "leather"
+}

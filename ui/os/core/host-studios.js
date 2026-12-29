@@ -25,17 +25,15 @@ if (D) {
     } });
 }
 
-// ---- THE FOURTH HAND: one part, the movement in an insert. The song's own notes hold the crank; the keys pluck a tongue
-const F = root.S88Fourth;
+// ---- MACHINE BUILDER: one part, the clockwork movement in an insert. The song's own notes hold the crank; the keys pluck a tongue
+const F = root.S88MachineBuilder;
 if (F) {
   const cards = (/** @type {any} */ s) => Object.entries(F.SET).filter(([, x]) => !x.names).map(([key, x]) => ({ key, name: x.name, unit: '', min: x.lo, max: x.hi, step: x.step, def: x.def, value: get(s, x.path.join('.')) }));
-  H.define({ id: 'fourth', get title() { return root.S88L10n.t('fourth-title'); }, get about() { return root.S88L10n.t('fourth-about'); }, face: 'fourth', parts: 1, notes: 'OWN',
+  H.define({ id: 'builder', get title() { return root.S88L10n.t('builder-title'); }, get about() { return root.S88L10n.t('builder-about'); }, face: 'builder', parts: 1, notes: 'OWN',
     fresh: () => F.start('lullaby'), presets: () => F.START.map((/** @type {any} */ p) => ({ name: p.name, state: F.start(p.id) })),
     params: (/** @type {any} */ state) => cards(F.read(state)), set: (/** @type {any} */ s, /** @type {string} */ key, /** @type {number} */ v) => { Object.assign(s, F.read(s)); const x = F.SET[key], is = x && root.S88LabStore.kept(x, v); if (is !== undefined) put(s, x.path.join('.'), is); },
     slots: [],
     mounts: F.mounts, open: () => root.S88LabStore.state(F.ID),
-    // (its rod and the track's LFOs move the track's own effects. Those stand behind the machine, close up: one that is off has no place there.
-    // Nothing else of the track sounds, so there is nothing else to move)
     route: (/** @type {any} */ r, /** @type {any} */ tr) => {
       const m = /^INSERT (\d+)( .*)$/.exec(r.dst), on = (/** @type {any} */ x) => !!(x && x.type && x.type !== 'OFF'), l = (tr && tr.inserts) || [];
       if (!m || !on(l[+m[1] - 1])) return [];

@@ -85,5 +85,5 @@ console.log('ok   the index of the scripts that wait is up to date');
   console.log('ok   what the page asks for by name is in a script that it has');
 }
 assert.ok(start.length <= MOST.files && bytes <= MOST.bytes, `${start.length} scripts of ${bytes} shipped bytes start with the page, more than ${MOST.files} of ${MOST.bytes}: node tools/later.mjs --report`);
-console.log(`ok   ${start.length} scripts, ${Math.round(bytes / 1024)} KB as shipped, start with the page, and ${p.files.length - start.length} wait`);
+console.log(`ok   ${start.length} scripts, ${bytes} bytes as shipped, start with the page, and ${p.files.length - start.length} wait`);
 process.exit(0);

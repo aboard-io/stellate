@@ -1,0 +1,9 @@
+{
+  "barrelOf": "springSteel",
+  "length": 0.34,
+  "bore": 0.036,
+  "wall": 0.024,
+  "carriageOf": "walnut",
+  "wadOf": "tissue",
+  "wheelR": 0.043
+}

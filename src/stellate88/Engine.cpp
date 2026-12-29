@@ -132,6 +132,23 @@ std::shared_ptr<ExternalHostSlot> Engine::externalInstrumentSlot(int t) const {
     return std::atomic_load_explicit(&extInstSlots[size_t(t)], std::memory_order_acquire);
 }
 
+void Engine::resetLoops() {
+    looper.reset();
+    loopSel = loopCcVal = 0;
+    loopWantPlay = loopLearn = false;
+    bpmHold = 0;
+    loopTempoOut.store(0);
+    lossReturn.reset();
+    if (auto* line = pdcLoop.get()) line->reset();
+    if (auto* line = lossPlayback.get()) line->reset();
+    for (auto& tap : lossTap) if (auto* line = tap.get()) line->reset();
+    for (auto& row : sendGain) for (float& gain : row) gain = -1;
+    for (int k = 0; k < numLoops; ++k) {
+        lossChain[k].reset(looper.memory(k));
+        if (cur) resetRow(cur->song.loss[k].inserts);
+    }
+}
+
 void Engine::prepare(double rate, int block) {
     sr = rate;
     maxBlock = std::max(16, block);
@@ -175,13 +192,12 @@ void Engine::prepare(double rate, int block) {
     pdcKeyBuf.assign(size_t(2 * maxBlock), 0.f); // ---- PDC (section 69)
     nClickQ = 0;
     lossBuf.assign(size_t(2 * (numLoops + 1) * maxBlock), 0.f);
-    loopBuf.assign(size_t(2 * maxBlock), 0.f); // ---- THE LOOPER (section 60): its loops' buffers are the studio's
-    looper.reset();
+    loopBuf.assign(size_t(4 * maxBlock), 0.f); // ---- THE LOOPER (section 60): its loops' buffers are the studio's
+    resetLoops();
     table.prepare(sr, maxBlock);
     tableIn.assign(size_t(2 * maxBlock), 0.f);
     reelIn.assign(size_t(2 * maxBlock), 0.f);
     tableOut.assign(size_t(2 * maxBlock), 0.f);
-    lossReturn.reset();
     for (int t = 0; t < numTracks; ++t)
         for (int p = 0; p < 8; ++p) { padEqs[t][p].prepare(sr); padConvs[t][p].prepare(sr, &ladders[t], t); }
     readyParts(); // (the inserts', the sends' and the delays' that the song there has: Parts.cpp)
@@ -248,9 +264,26 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
         needWaves(S);
         leaveOut(S); // (the notes come first, and the effects have what is left)
         makeParts(S);
+        // Keep the wet line in step with pdcLoop before Loss is switched
+        // on. Only strips feeding latent buses need extra tap compensation.
+        if (!S.noDelays && pdcSong(S)) {
+            lossPlayback.make(2);
+            bool lateBus = false;
+            for (int g = 0; g < S.nBuses; ++g)
+                for (const auto& slot : S.buses[size_t(g)].inserts)
+                    if (insertCanLate(slot, S, sr)) lateBus = true;
+            for (int t = 0; lateBus && t < S.nTracks; ++t) {
+                const auto& tr = S.tracks[size_t(t)];
+                if (!S.outOf(tr) && !S.sendsOf(tr)) continue;
+                for (float send : tr.lossSends)
+                    if (send > 0) { lossTap[t].make(2); break; }
+            }
+        }
+        publishedDeck = s->loopSong;
     }
     // (one the engine has not taken up yet goes, and what a hand was moving in it is moving still)
     std::unique_ptr<Snapshot> passed(pending.exchange(nullptr));
+    if (passed && s && passed->loopSong == s->loopSong && passed->atBar) s->atBar = true;
     if (passed && s) for (const TurnKey& k : passed->turned) if (std::find(s->turned.begin(), s->turned.end(), k) == s->turned.end()) s->turned.push_back(k);
     delete pending.exchange(s.release());
 }
@@ -323,11 +356,12 @@ void Engine::collectGarbage() {
 void Engine::swapIn() {
     Snapshot* p = pending.exchange(nullptr);
     if (p == nullptr) return;
-    // a newer song while one waits for the bar takes its place, and waits as it did (it is the same song, edited)
+    // Edits to the pending document inherit its bar. An immediate open
+    // of a different document cancels both the wait and the old deck.
     if (waiting != nullptr) {
+        if (waiting->loopSong == p->loopSong) p->atBar = true;
         if (!retired.push(waiting)) { Snapshot* back = nullptr; if (!pending.compare_exchange_strong(back, p)) retired.push(p); return; }
         waiting = nullptr;
-        p->atBar = true;
     }
     if (p->atBar && playing && cur != nullptr) { waiting = p; return; } // (Process.cpp takes it at the bar)
     if (adopt(p, false)) return;
@@ -379,6 +413,12 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     if (cur != nullptr && !retired.push(cur)) return false;
     cur = p;
     takeParts(); // (Parts.cpp)
+    if (st.loopSong != p->loopSong) {
+        resetLoops();
+        st.loopSong = p->loopSong;
+        bpm = bpmGoal = p->song.bpm;
+        bpmRate = 0;
+    }
     warpAgain(); // (before a note let go below asks where it is: the old song's map may be gone)
     Song& S = cur->song;
     anyLent = anyStruck = false;
@@ -445,7 +485,7 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
         for (int t = 0; t < S.nTracks; ++t) {
             const int words = S.tracks[size_t(t)].wordsFrom;
             const auto edited = [&](int u) { return u >= 0 && u < S.nTracks && sang[u] != 0 && S.tracks[size_t(u)].herNotes != sang[u]; };
-            if (edited(t) || edited(words)) singAgain(t, pos16 + before16(pos16, 0.06));
+            if (edited(t) || edited(words) || edited(playsOn[t])) singAgain(t, pos16 + before16(pos16, 0.06));
         }
     return true;
 }
@@ -1038,6 +1078,10 @@ void Engine::lift(int t, int note, int rvel, uint32_t own, bool left, bool wasPo
         }
         // a sung word on a MONO track waits up to 60 ms for the next note: one that comes is sung legato
         if (tr.mode != MODE_POLY && v.spOn && !v.spDone && !v.released) {
+            // The continuous singer already lets go at key-up. Start her filter
+            // release there too, or the whole audible tail can fall inside grace.
+            // strikeAgain returns it to sustain if the next note joins.
+            if (v.byHer && (v.filtOn || patchOf(v).filter2)) v.mst = 3;
             v.graceAt = sampleClock + uint64_t(blockPos) + uint64_t(0.06 * sr);
             v.nstack = 0;
             continue;
@@ -1126,6 +1170,14 @@ void Engine::allOff() {
         std::memset(rt.keys, 0, sizeof rt.keys), rt.struck.none();
         if (rt.board) rt.board->silence();
         if (rt.piano) rt.piano->reset();
+        for (auto& h : rt.bowHand) h = {};
+        for (auto& body : rt.wood) if (body.ringing()) body.rest();
+        const int t = int(&rt - &trk[0]);
+        if (cur && t < cur->song.nTracks) {
+            const Track& track = cur->song.tracks[size_t(t)];
+            if (track.mode != MODE_DRUMS && stringPatch(track.sound(track.soundOk(rt.snd))))
+                trim.resetGain(t);
+        }
         rt.stringBody = {};
         rt.performer = {};
         for (auto& l : rt.laid) l.clear();
@@ -1169,6 +1221,8 @@ void Engine::healAll() {
     if (cur != nullptr) eachInsert(cur->song, [&](InsertRow& r, int) { for (InsertSlot& s : r) if (s.at) wipe(s.at->key); });
     for (auto& r : pdcPad) for (auto& q : r) wipe(q);
     wipe(pdcLoop);
+    if (auto* line = lossPlayback.get()) line->wipe();
+    for (auto& tap : lossTap) if (auto* line = tap.get()) line->wipe();
     lossReturn.resetDC();
     master.reset();
     led.reset();
@@ -1530,6 +1584,9 @@ void Engine::trackTail(int t, int i0, int i1, bool any) {
         if (conv) cv.process(bL, bL + maxBlock, i0, i1, false);
         return;
     }
+    const Track& track = cur->song.tracks[size_t(t)];
+    const bool strings = track.mode != MODE_DRUMS &&
+        stringPatch(track.sound(track.soundOk(rt.snd)));
     const float R = 1 - float(2 * PI * 5 / sr);
     for (int c = 0; c < 2; ++c) {
         float* b = &trackBuf[size_t((t * 2 + c) * maxBlock)];
@@ -1539,6 +1596,12 @@ void Engine::trackTail(int t, int i0, int i1, bool any) {
             y1 = x - x1 + R * y1;
             x1 = x;
             b[i] = y1;
+            // A ringing string can cross the silence threshold
+            // mid-buffer. Snap its DC history on that sample.
+            if (strings) {
+                if (std::abs(y1) < 1e-15f) y1 = 0;
+                if (std::abs(x1) < 1e-15f) x1 = 0;
+            }
         }
         if (std::fabs(y1) < 1e-15f) y1 = 0;
         if (std::fabs(x1) < 1e-15f) x1 = 0;

@@ -253,7 +253,7 @@ function editor(e, phrase, box, g, pictures, edit) {
   }
 
   // Keep a layer in reach even when its level is turned down to zero.
-  const layers = p => p.ops.flatMap((op, i) => op.type !== 'OFF' && op.level > 0 ? [i] : []);
+  const layers = p => M.layers(p).flatMap((op, i) => op.type !== 'OFF' && op.level > 0 ? [i] : []);
   const live = !effect && !kit && layers(tr.patch);
   function droneControls() {
     const hosts = root.S88Hosts;
@@ -277,7 +277,7 @@ function editor(e, phrase, box, g, pictures, edit) {
     if (kit) return g.padsOf(tr).map(pad);
     const shape = G.OPF.fields.env;
     return [
-      ...live.flatMap(i => {
+      ...live.filter(() => !tr.patch.instrument).flatMap(i => {
         const at = patch.concat('ops', i);
         const name = root.S88SynthIcons.ofOp(get(at)).name;
         return [...G.layer(at, color, i), ...G.every(at.concat('env'), shape, color,
@@ -297,7 +297,7 @@ function editor(e, phrase, box, g, pictures, edit) {
     const track = sample.tracks[0];
     const patches = kit ? track.kit : [track.patch];
     const models = patches.flatMap((p, k) => (kit ? layers(tr.kit[k]) : live)
-      .map(i => instrument(p.ops[i], p, pictures))).filter(Boolean);
+      .map(i => instrument(M.layers(p)[i], p, pictures))).filter(Boolean);
     if (!models.length) models.push(pictures.wavePic({ patch: patches[0] }, color));
     art.replaceChildren(...models);
   }

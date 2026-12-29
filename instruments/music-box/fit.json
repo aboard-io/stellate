@@ -1,0 +1,184 @@
+{
+  "teeth": [
+    {
+      "of": "springSteel",
+      "length": 0.056,
+      "height": 0.0012,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.05422457022046246,
+      "height": 0.0011862068965517241,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.05250542884989044,
+      "height": 0.0011724137931034481,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.050840791314756786,
+      "height": 0.0011586206896551723,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.04922892961983763,
+      "height": 0.0011448275862068966,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.04766817055444804,
+      "height": 0.0011310344827586206,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.046156893955547305,
+      "height": 0.0011172413793103448,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.04469353102591096,
+      "height": 0.0011034482758620688,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.04327656270562369,
+      "height": 0.001089655172413793,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.041904518095202486,
+      "height": 0.0010758620689655172,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.04057597292871334,
+      "height": 0.0010620689655172412,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.03928954809529644,
+      "height": 0.0010482758620689655,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.03804390820756497,
+      "height": 0.0010344827586206897,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.0368377602153917,
+      "height": 0.0010206896551724137,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.03566985206364403,
+      "height": 0.001006896551724138,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.034538971392474534,
+      "height": 0.0009931034482758621,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.03344394427881749,
+      "height": 0.0009793103448275861,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.03238363401778523,
+      "height": 0.0009655172413793104,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.03135693994269915,
+      "height": 0.0009517241379310345,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.030362796282530607,
+      "height": 0.0009379310344827586,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.029400171055565673,
+      "height": 0.0009241379310344828,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.028468064998145158,
+      "height": 0.0009103448275862068,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.027565510527368067,
+      "height": 0.000896551724137931,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.026691570736681554,
+      "height": 0.0008827586206896553,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.02584533842331482,
+      "height": 0.0008689655172413793,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.025025935146547343,
+      "height": 0.0008551724137931035,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.024232510315833854,
+      "height": 0.0008413793103448276,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.023464240307839532,
+      "height": 0.0008275862068965517,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.02272032761146876,
+      "height": 0.0008137931034482759,
+      "pin": "brass"
+    },
+    {
+      "of": "springSteel",
+      "length": 0.022,
+      "height": 0.0008,
+      "pin": "brass"
+    }
+  ]
+}

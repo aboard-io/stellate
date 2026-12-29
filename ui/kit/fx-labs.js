@@ -551,6 +551,15 @@ const options = {
   glide:'cross slide', 'delay-kind':'off grain reverse forward', wave:'sine triangle saw square'
 };
 const waves = [0,1,2,4];
+// The chip in the editor and the four windows on a Room machine.
+function oscillator(p,k,code,bpm) {
+  const mode=code&7;
+  const ratio=(1+(code>>6&15))/(1+(code>>10&15));
+  const hz=mode===2?bpm/60:mode===1||mode===3?bpm/60*ratio:.02*1000**(p[k]/100);
+  const shape=waves[Math.round(p[k+1]*.03)];
+  return {shape,hz,rate:Math.log2(hz/.02)*127/12,phase:p[k+2]*3.6,mode,
+    sample:x=>W.S88.lfoShapeAt(shape,x||.0001,{})};
+}
 function icon(key) {
   const shape = waves[options.wave.split(' ').indexOf(key)];
   if (shape != null) return W.S88LfoShape.tile({shape});
@@ -1183,7 +1192,7 @@ function board({ctx,sheet,control,shown,status}) {
   const bpm=()=>Number(host.song().bpm)||120;
   const clocks=()=>ctx.x().labClock||[0,0,0,0];
   function source(n,p) {
-    const k=base(n), code=clocks()[n-1]||0, mode=code&7;
+    const k=base(n), code=clocks()[n-1]||0;
     if(n>4) {
       const a=(n===7?1000:2000)**(p[k]/100), b=5*1000**(p[k+1]/100);
       const length=3*(a+b), peak=a/(a+b);
@@ -1195,11 +1204,7 @@ function board({ctx,sheet,control,shown,status}) {
       };
       return {hz:1000/length,peak,sample,shape:0,phase:0,rate:0,uni:1};
     }
-    const ratio=(1+(code>>6&15))/(1+(code>>10&15));
-    const hz=mode===2?bpm()/60:mode===1||mode===3?bpm()/60*ratio:.02*1000**(p[k]/100);
-    const shape=waves[Math.round(p[k+1]*.03)];
-    return {shape,hz,rate:Math.log2(hz/.02)*127/12,phase:p[k+2]*3.6,mode,
-      sample:x=>W.S88.lfoShapeAt(shape,x||.0001,{})};
+    return oscillator(p,k,code,bpm());
   }
   const chips=loop?[]:sequence(7).map(i=>{
     const n=i+1, chip=W.S88ModBar.waveChip(host.id+'.source.'+n);
@@ -2996,5 +3001,5 @@ function shape(face) {
     }:undefined,
     reset(){levels=last=spectrum=null;singing=[];}};
 }
-W.S88Labs = { parameter, help, icon, field, groups, board, shape, position, library, encode, decode };
+W.S88Labs = { oscillator, parameter, help, icon, field, groups, board, shape, position, library, encode, decode };
 })(window);

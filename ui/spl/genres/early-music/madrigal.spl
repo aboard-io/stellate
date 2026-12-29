@@ -41,7 +41,7 @@ let genre = {
   texture: {
     sound: "Soprano quartet, sung", plays: "running", player: "CANTO 2", level: 4,
   },
-  counter: {sound: "Alto, sung", plays: "alto", player: "ALTO", level: 1, pan: 6},
+  counter: {sound: "Contralto, sung", plays: "alto", player: "ALTO", level: 1, pan: 6},
   voice: {
     sound: "Tenor duet, sung", plays: "tenor", player: "TENORE", level: 0, pan: 18,
   },

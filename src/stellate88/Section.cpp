@@ -91,6 +91,7 @@ float turnOf(const Bowed& s, int i, int n, uint32_t what) {
 inline Bowed& bowed(Mem m) { return *static_cast<Bowed*>(static_cast<void*>(m.buf)); }
 
 void bowSet(Mem m, const Ctl& c) {
+    const double pitch = safeHz(c.hz);
     Bowed& s = bowed(m);
     if (s.share <= 0) return;
     const Build& b = builds[s.section];
@@ -100,14 +101,14 @@ void bowSet(Mem m, const Ctl& c) {
     if (c.held) s.let = false;
     // The corner's sharpness: more harmonics from a harder bow, nearer the bridge, and on a lower string.
     const float keep = b.corner * float(s88m::exp2((60 - c.note) / double(b.fall) + 1.6 * (touch - .63) + 1.6 * (lean - .5) + 1.4 * (.4 - c.posY)));
-    s.pole = float(s88m::exp(-TAU * std::min(c.hz * std::max(1.5f, keep), .42 * c.sr) / c.sr));
+    s.pole = float(s88m::exp(-TAU * std::min(pitch * std::max(1.5f, keep), .42 * c.sr) / c.sr));
     const float weight = .5f + lean;
     s.lock = clip(float(c.note - 34) / 20, .1f, .97f);
     s.hiss = weight * .05f;
     s.grit = weight * .35f;
     s.open = 6; // (the corner is under the bow for a sixth of the cycle, about)
     const float shake = clip(c.op->damp / 50, 0, 2) * b.rock, tremolo = clip(c.op->snap / 50 - 1, 0, 1);
-    const float base = float(c.hz / c.sr), loose = std::min(1.5f, c.loose);
+    const float base = float(pitch / c.sr), loose = std::min(1.5f, c.loose);
     const bool touched = c.loose > 0;
     // A held note is longer than a bow: each desk turns when its own bow is out, and swells in its own time (Touch.h). Tremolo has
     // its own bows, a stroke of them a tenth as long
@@ -115,7 +116,7 @@ void bowSet(Mem m, const Ctl& c) {
     for (int i = 0; i < s.n; ++i) {
         const float t = s.age - s.late[i];
         const bool on = t >= 0 && !(s.let && s.age - s.off >= s.stop[i]);
-        float speed = 1, scratch = 1 + s.bite;
+        float speed = 1, scratch = .08f + s.bite;
         // A bow that turns: each stroke its own length and strength, and no two players together. The sign is the wave's.
         if (!touched) s.turns[i] = -1;
         else if (on) {
@@ -137,14 +138,14 @@ void bowSet(Mem m, const Ctl& c) {
             }
             const float x = s.stroke[i];
             speed = s.hold[i] * (s.way[i] > 0 ? 1.08f : .92f) * std::min(1.f, .35f + 3.2f * x) * (1 - .45f * x * x);
-            scratch = 2.6f + 3.4f * std::max(0.f, 1 - 5 * x); // (the hairs drag as they turn)
+            scratch = .12f + 2.2f * std::max(0.f, 1 - 6 * x); // (the hairs drag as they turn)
         }
         const bool turns = touched && tremolo <= 0 && on;
         if (turns) {
             const float edge = std::min(s.turns[i] > 0 ? s.stroke[i] : 1.f, 1 - s.stroke[i]) * s.beat[i]; // (seconds to the nearest turn)
             const float dip = clip(1 - edge / .07f, 0, 1), deep = std::min(1.f, c.loose) * .75f;
             speed = float(s88m::exp(.115 * double(c.loose) * 1.9 * double(bow::restless(s.own + uint32_t(i) * 7919u, .9 * s.age + i)))) * c.air * (1 - deep * dip * dip);
-            scratch *= 1 + .8f * dip;
+            scratch += .6f * dip;
         }
         // As the bow turns the string rings on, and mostly the new stroke falls in with it: the wave turned over and moved half
         // a period on, which leaves the note itself unbroken. Without this a tremolo's fundamental splits in two,
@@ -153,24 +154,28 @@ void bowSet(Mem m, const Ctl& c) {
         if (tremolo > 0 && !touched && s.bow[i] * s.last[i] < 0 && s.rng.uni() < s.lock) s.ph[i] += s.ph[i] < .5f ? .5f : -.5f;
         s.last[i] = s.bow[i];
         s.to[i] = on ? s.way[i] * speed : 0.f;
-        s.press[i] = on ? scratch : 0.f;
-        s.rate[i] = float(dt > 0 ? 1 / (std::max(.0025f, on ? (tremolo > 0 || (turns && t > .15f) ? std::min(.012f, s.rise[i]) : s.rise[i]) : .035f) * c.sr) : 0);
+        s.press[i] = on ? scratch * c.grip : 0.f;
+        const float rise = tremolo > 0 || (turns && t > .15f) ?
+            std::min(.012f, s.rise[i]) : s.rise[i] * (1 - .6f * c.brisk);
+        const float ring = .065f + .009f * float(s.section) + .02f * trait(s.section, i, 7);
+        s.rate[i] = dt > 0 ? float(1 / (std::max(.0025f, on ? rise : ring) * c.sr)) : 0.f;
         // The hands, two players a block: a slow drift, a trembling, and the finger's rocking once the note is settled.
         if (c.n == 0 || ((i ^ s.turn) & 3) == 0) {
             const float settle = 1 + 1.2f * float(s88m::exp(-std::max(0.f, t) / .1f));
-            const float rock = shake * (c.loose > 0 ? clip((t - .16f - loose * s.waits[i]) * 2.2f, 0, 1) * (1 + loose * s.rocks[i]) : clip((t - .16f) * 3, 0, 1));
+            const float rock = .68f * shake * (c.loose > 0 ? clip((t - .23f - loose * s.waits[i]) * 2.2f, 0, 1) * (1 + loose * s.rocks[i]) : clip((t - .23f) * 3, 0, 1));
             const float at = t * s.vib[i] * (touched ? 1 + loose * s.quicker[i] : 1) + s.wobble[i];
             const float drift = 2.5f * bow::restless((touched ? s.own : c.seed) + uint32_t(i) * 7919u, 1.1 * s.age + i) + 1.2f * (touched ? bow::restless(s.own ^ (uint32_t(i) * 104729u + 0x5bd1u), 60. * s.age) : s.rng.bi());
             const float cents = apart * (s.cents[i] * settle + drift) + rock * float(s88m::sin(TAU * at));
             s.ratio[i] = 1 + cents * .00057762f + cents * cents * 1.6682e-7f;
         }
-        s.inc[i] = std::min(.45f, base * s.ratio[i]);
+        s.inc[i] = std::clamp(base * s.ratio[i], 1e-6f, .45f);
         s.per[i] = 1 / s.inc[i];
     }
     ++s.turn;
-    s.bite *= c.n > 0 ? float(s88m::exp(-dt / .045)) : 1;
+    if (c.n > 0) s.bite = snap0(s.bite * float(s88m::exp(-dt / .045)));
 }
 void bowStart(Mem m, const Ctl& c) {
+    const double pitch = safeHz(c.hz);
     Bowed& s = bowed(m);
     s.section = (c.wave - PHYS_SECTIONS) & 3;
     s.share = ownPart(c) ? shareOf(builds[s.section], c.note) : 1.f;
@@ -216,7 +221,7 @@ void bowStart(Mem m, const Ctl& c) {
         for (int i = 0; i < s.n; ++i) {
             s.late[i] = i == first ? 0.f : apart * .024f * d.uni() * quick;
             s.rise[i] *= float(s88m::exp2(double(k) * (.3 * d.throw_() - .4 * double(c.vel))));
-            s.stop[i] = apart * .045f * d.uni();
+            s.stop[i] = apart * (.017f + .012f * trait(s.section, i, 8) + .009f * d.bi());
             s.way[i] = (d.uni() < .85f ? 1.f : -1.f) * (c.wet > 0 ? -1.f : 1.f);
         }
         s.bite *= (c.wet > 0 ? 1.f : s.section < 2 ? 1.2f : 1.7f) * // (low strings are dug into)
@@ -231,7 +236,7 @@ void bowStart(Mem m, const Ctl& c) {
     for (int i = 0; i < s.n; ++i)
         for (int t = 0; t < TIMES; ++t) { // (how far each has moved against the note by then: bowSet's `settle`, summed)
             const double along = times[t] + .12 * (1 - s88m::exp(-times[t] / .1));
-            const double by = TAU * c.hz * double(apart * s.cents[i]) * .00057762 * along;
+            const double by = TAU * pitch * double(apart * s.cents[i]) * .00057762 * along;
             turnX[i][t] = s88m::cos(by); turnY[i][t] = s88m::sin(by);
         }
     float best = 1e9f, thrown[PLAYERS];
@@ -271,27 +276,27 @@ float bowTick(Mem m, float pm) {
         const float w = 2 * p - 1 - (a < 1 ? a * (2 - a) - 1 : 0.f) - (b > -1 ? b * (b + 2) + 1 : 0.f);
         const float slip = 1 - p * s.open, under = slip > 0 ? slip * slip : 0.f;
         const float was = s.bow[i], now = was + (s.to[i] - was) * s.rate[i];
-        s.bow[i] = now;
+        s.bow[i] = snap0(now);
         const float falls = was * now <= 0 ? s.falls[i] : 0.f; // (the bow stands still: here the wave may move and nothing is heard of it)
         s.ph[i] = p + falls;
         s.falls[i] -= falls;
-        s.weight[i] += (s.press[i] - s.weight[i]) * s.rate[i];
+        s.weight[i] = snap0(s.weight[i] + (s.press[i] - s.weight[i]) * (s.press[i] > 0 ? s.rate[i] : .01f));
         const float x = s.bow[i] * w + s.weight[i] * hair * (s.hiss + s.grit * under);
         const float v3 = x - s.i2[i], v1 = s.a1[i] * s.i1[i] + s.a2[i] * v3, v2 = s.i2[i] + s.a2[i] * s.i1[i] + s.a3[i] * v3;
-        s.i1[i] = 2 * v1 - s.i1[i];
-        s.i2[i] = 2 * v2 - s.i2[i];
+        s.i1[i] = snap0(2 * v1 - s.i1[i]);
+        s.i2[i] = snap0(2 * v2 - s.i2[i]);
         const float y = x + s.colour[i] * v1;
         M[i] = y * s.mid[i];
         S[i] = y * s.side[i];
     }
-    const float mid = s.gain * (M[0] + M[1] + M[2] + M[3] + M[4] + M[5] + M[6] + M[7]) + .05f * pm;
+    const float mid = s.gain * (M[0] + M[1] + M[2] + M[3] + M[4] + M[5] + M[6] + M[7]) + .05f * finiteSample(pm);
     const float side = s.gain * (S[0] + S[1] + S[2] + S[3] + S[4] + S[5] + S[6] + S[7]);
-    s.m1 += (1 - s.pole) * (mid - s.m1);
-    s.m2 += (1 - s.pole) * (s.m1 - s.m2);
-    s.s1 += (1 - s.pole) * (side - s.s1);
-    s.s2 += (1 - s.pole) * (s.s1 - s.s2);
-    if (m.side) *m.side = s.radS.run(s.muteS.run(snap0(s.s2)));
-    return s.radM.run(s.muteM.run(snap0(s.m2)));
+    s.m1 = snap0(s.m1 + (1 - s.pole) * (mid - s.m1));
+    s.m2 = snap0(s.m2 + (1 - s.pole) * (s.m1 - s.m2));
+    s.s1 = snap0(s.s1 + (1 - s.pole) * (side - s.s1));
+    s.s2 = snap0(s.s2 + (1 - s.pole) * (s.s1 - s.s2));
+    if (m.side) *m.side = s.radS.run(s.muteS.run(s.s2));
+    return s.radM.run(s.muteM.run(s.m2));
 }
 
 // ---- plucked: every player a string of modes, let go by the flesh of a finger
@@ -330,29 +335,31 @@ void pitchOf(Plucked& s, int i, double hz, double sr) {
 }
 // How fast each mode dies: the string's own losses, DAMP, and the finger lifted when the key comes up.
 void lossOf(Plucked& s, int i, const Ctl& c) {
+    const double pitch = safeHz(c.hz);
     const Gut& g = guts[s.section];
     const double low = double(g.ring) * s88m::exp2((double(g.at) - c.note) / double(g.half)) * s88m::exp2((50 - double(c.op->damp)) / 25);
     for (int k = 0; k < MODES; ++k) {
-        double t60 = low / (1 + c.hz * (k + 1) / double(g.dull)) + .03;
+        double t60 = low / (1 + pitch * (k + 1) / double(g.dull)) + .03;
         if (s.let) t60 = std::min(t60, c.stays ? 1.27 : .22);
         s.dec[i][k] = float(s88m::exp(-6.9078 / (t60 * c.sr)));
     }
 }
 void pluckSet(Mem m, const Ctl& c) {
+    const double pitch = safeHz(c.hz);
     Plucked& s = plucked(m);
     if (s.share <= 0 || s.live == 0) return;
     const float dt = float(c.n / c.sr);
     s.age += dt;
-    if (!c.held && !s.let) { s.let = true; for (int i = 0; i < s.n; ++i) { lossOf(s, i, c); if (s.gone[i]) pitchOf(s, i, c.hz, c.sr); } }
+    if (!c.held && !s.let) { s.let = true; for (int i = 0; i < s.n; ++i) { lossOf(s, i, c); if (s.gone[i]) pitchOf(s, i, pitch, c.sr); } }
     for (int i = 0; i < s.n; ++i) {
         if (s.gone[i]) { // (a bend: one player's string a block)
-            if (((i ^ s.turn) & 3) == 0 && std::abs(s.tuned[i] / c.hz - 1) > 1e-6) pitchOf(s, i, c.hz, c.sr);
+            if (((i ^ s.turn) & 3) == 0 && std::abs(s.tuned[i] / pitch - 1) > 1e-6) pitchOf(s, i, pitch, c.sr);
             continue;
         }
         if (s.age < s.late[i]) continue;
         s.gone[i] = true;
         lossOf(s, i, c);
-        pitchOf(s, i, c.hz, c.sr);
+        pitchOf(s, i, pitch, c.sr);
         // Pulled aside at `place` and let go: the bridge feels a wave whose modes are sin(n pi place) / n, less the ones
         // shorter than the finger is wide. Taken up in the middle of its first fall, so there is no step.
         for (int k = 0; k < MODES; ++k) {
@@ -432,16 +439,16 @@ float pluckTick(Mem m, float pm) {
         for (int j = 0; j < LANES; ++j) {
             const int k = i + j;
             const float p = s.cr[k] * s.re[k] - s.ci[k] * s.im[k], q = s.ci[k] * s.re[k] + s.cr[k] * s.im[k];
-            s.re[k] = p;
-            s.im[k] = q;
+            s.re[k] = snap0(p);
+            s.im[k] = snap0(q);
             M[j] += q * s.gl[k];
             S[j] += q * s.gr[k];
         }
     // the finger leaving the string knocks the instrument: a few milliseconds, which the wood answers
     float hit = 0;
-    for (int i = 0; i < s.n; ++i) { hit += s.knock[i]; s.knock[i] *= s.kd; }
-    s.lp += .25f * (s.rng.bi() * hit - s.lp);
-    const float mid = s.gain * (M[0] + M[1] + M[2] + M[3] + M[4] + M[5] + M[6] + M[7] + s.thump * s.lp) + .05f * pm;
+    for (int i = 0; i < s.n; ++i) { hit += s.knock[i]; s.knock[i] = snap0(s.knock[i] * s.kd); }
+    s.lp = snap0(s.lp + .25f * (s.rng.bi() * hit - s.lp));
+    const float mid = s.gain * (M[0] + M[1] + M[2] + M[3] + M[4] + M[5] + M[6] + M[7] + s.thump * s.lp) + .05f * finiteSample(pm);
     const float side = s.gain * (S[0] + S[1] + S[2] + S[3] + S[4] + S[5] + S[6] + S[7]);
     if (m.side) *m.side = s.radS.run(s.muteS.run(snap0(side)));
     return s.radM.run(s.muteM.run(snap0(mid)));

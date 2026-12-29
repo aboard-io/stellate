@@ -1,0 +1,17 @@
+# @title Cowbell
+# @about An 8-inch forged steel mambo cowbell on a weighted chrome mount with a maple beater.
+thing cowbell v1
+  instrument cowbell
+  native fitted
+  wears
+  price 3
+  knob LOUD = 50
+  control LOUD "Loudness" exp 0.25 4 "x" "The level in the Room."
+  main LOUD
+  group "Player" LOUD
+  out "Body"
+  when knocked "A hard blow loosens the eye-bolt clamp, forged bell, and maple beater."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The cord carries the sound."
+  when alone "The maple beater waits above the bell mouth."

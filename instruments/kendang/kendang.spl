@@ -1,0 +1,8 @@
+fit drum kendang
+frame stand of=beech width=0.46 depth=0.34 height=0.28 wall=0.022
+shell body after stand of=walnut radius=0.105 height=0.66 wall=0.013 bigRadius=0.165 belly=0.178
+hoop janget after body of=leather wall=0.004 height=0.016 lugs=12
+skin big after body of=calfskin wall=0.0010 tension=1
+skin small after body of=calfskin wall=0.0007 tension=1
+stick lhand of=leather length=0.22 radius=0.008
+stick rhand of=leather length=0.22 radius=0.008

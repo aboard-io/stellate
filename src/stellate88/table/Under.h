@@ -108,5 +108,17 @@ template <class F> void lying(const World& w, float far, F&& each) {
     }
 }
 
+// A pad on the playing surface, in the instrument's own coordinates.
+// Keep the floor check near the centre, away from the rim or supports.
+inline bool padded(const World& w, Vec at, Vec half, float floor = 2) {
+    if (point(w.pose(),at).z < floor) return true;
+    bool held = false;
+    lying(w,w.me().kind->w + w.me().kind->d,[&](const Moving& m, const Pose& me) {
+        if (!held && m.slot != w.self)
+            held = covers(*w.bodies,m,me,at-half,at+half);
+    });
+    return held;
+}
+
 } // namespace tabletop
 } // namespace s88

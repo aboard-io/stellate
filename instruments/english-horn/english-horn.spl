@@ -1,0 +1,16 @@
+fit woodwind english-horn
+frame stand width=.135 depth=.135 height=.01
+tube bore after stand of=grenadilla length=.92 bore=.005 outlet=.021 flare=.044 bell=.109 wall=0.0064 rings=.444
+tube crook after bore of=nickelSilver finish=silver length=.075 bore=.004 wall=.00055
+reed cane after bore blades=2 length=.029 width=.009 wall=.0014 staple=.017
+windkeys upper after bore of=silver axle=.0022 lever=.011
+bank pad left after upper count=3 at=.308 endAt=.39 diameter=.006 endDiameter=.008
+windkeys lower after bore of=silver axle=.0022 lever=.012 angle=-14
+bank pad right after lower count=3 at=.472 endAt=.56 diameter=.008 endDiameter=.010
+windkeys thumb after bore of=silver angle=180 axle=.0013 lever=.009
+pad octave after thumb role=register at=.187 diameter=.003
+pad vent after thumb role=register at=.248 diameter=.004
+windkeys side after bore of=silver angle=74 axle=.00235 lever=.011
+bank pad trills after side count=6 at=.221 endAt=.454 diameter=.008
+windkeys bass after bore of=silver angle=-78 axle=.00245 lever=.013
+bank pad low after bass count=6 at=.471 endAt=.738 diameter=.009 endDiameter=.014

@@ -178,12 +178,13 @@ std::shared_ptr<const Spec> read(const std::string& text) {
                 const float d = std::sqrt(t_.x * t_.x + t_.y * t_.y + t_.z * t_.z + t_.w * t_.w);
                 t_ = d > 0.1f ? Turn { t_.x / d, t_.y / d, t_.z / d, t_.w / d } : Turn {};
             }
-            if (b.form == -1 && q.size() == (b.free ? 13 : 6)) {
-                b.grams = std::clamp(v(q.size() - 2, p.kind->grams), 0.f, p.kind->grams);
-                b.peak = std::max(0.f, v(q.size() - 1, 1e9f));
+            if (b.form == -1 && q.size() == (b.free ? 14 : 7)) {
+                b.grams = std::clamp(v(q.size() - 3, p.kind->grams), 0.f, p.kind->grams);
+                b.peak = std::max(0.f, v(q.size() - 2, 1e9f));
+                b.ground = std::max(0.f, v(q.size() - 1, 1e9f));
             }
             s.broken.push_back(b);
-            for (size_t index = 0; index < q.size() && index < 13; ++index) p.wearing = (p.wearing ^ uint32_t(int64_t(std::clamp(q[index].num(0), -1e12, 1e12) * 16))) * 16777619u; // (broken otherwise, it is put there again as the song has it)
+            for (size_t index = 0; index < q.size() && index < 14; ++index) p.wearing = (p.wearing ^ uint32_t(int64_t(std::clamp(q[index].num(0), -1e12, 1e12) * 16))) * 16777619u; // (broken otherwise, it is put there again as the song has it)
         }
         for (const Json& q : t["rests"].items()) { // [x, y, z, half as long, half as wide, at what angle, grams]
             if (p.rested >= MOST_THROWN) break;
@@ -198,6 +199,10 @@ std::shared_ptr<const Spec> read(const std::string& text) {
             pushed[i] = t["push"][1].str("");
         }
         s.things = std::max(s.things, i + 1);
+        if (std::strcmp(p.kind->id, "looper") == 0) {
+            s.multipleDecks = s.deck >= 0;
+            s.deck = i;
+        }
         if (std::strcmp(p.kind->id, "tape") == 0) s.tape = i;
     }
     const auto there = [&](int i) { return i >= 0 && i < s.things && s.put[i].kind; };
@@ -356,7 +361,20 @@ static Need thingNeed(const Kind& k, double sr);
 struct Unit::State {
     const double sr;
     World w;
-    std::atomic<Thing*> made[MOST_THINGS][KINDS];
+    // Provision publishes a complete node. The audio thread only looks it
+    // up on a change of spec. Older entries live until this State retires,
+    // so revisiting a kind in this slot can reuse its buffers safely.
+    struct Entry {
+        const Kind* kind;
+        std::unique_ptr<Thing> thing;
+        Entry* next;
+    };
+    std::atomic<Entry*> made[MOST_THINGS] {};
+    Thing* find(int slot, const Kind* kind) const {
+        for (auto* p = made[slot].load(std::memory_order_acquire); p; p = p->next)
+            if (p->kind == kind) return p->thing.get();
+        return nullptr;
+    }
     uint32_t serial = 0;
     const Kind* was[MOST_THINGS] = {};
     float raw[MOST_THINGS][MOST_DIALS] = {};
@@ -482,23 +500,27 @@ struct Unit::State {
         size_t n = 1024;
         while (double(n) < sr * .27 + STEP * 2) n *= 2; // (longest first reflection. For every place there is: whoever comes to stand there while it plays finds it)
         for (Air& a : w.air) a.line.assign(n, 0.f);
-        for (auto& a : made)
-            for (auto& p : a) p.store(nullptr, std::memory_order_relaxed);
     }
-    ~State() { for (auto& a : made) for (auto& p : a) delete p.load(); for (auto& p : wear) delete p.load(); }
+    ~State() {
+        for (auto& slot : made) {
+            auto* p = slot.load();
+            while (p) { auto* next = p->next; delete p; p = next; }
+        }
+        for (auto& p : wear) delete p.load();
+    }
 
     void provision(const Spec& s) {
         for (int i = 0; i < s.things; ++i) {
             const Kind* k = s.put[i].kind;
             if (!k) continue;
 
-            auto& at = made[i][k - KIND];
             if (k->wears && !wear[i].load(std::memory_order_acquire)) { auto p = std::make_unique<Page>(); p->make(MOST_WORN * 3); wear[i].store(p.release(), std::memory_order_release); }
-            if (!k->make || at.load(std::memory_order_acquire)) continue;
+            if (!k->make || find(i, k)) continue;
             std::unique_ptr<Thing> t(k->make());
             if (t->bodySize() > BODY) continue;
             t->provision(sr);
-            at.store(t.release(), std::memory_order_release);
+            auto* entry = new Entry { k, std::move(t), made[i].load(std::memory_order_relaxed) };
+            made[i].store(entry, std::memory_order_release);
         }
         if (goes(s)) bodies.make();
     }
@@ -507,7 +529,7 @@ struct Unit::State {
     Need lacks(const Spec& s) const {
         Need all;
         for (int i = 0; i < s.things; ++i)
-            if (const Kind* k = s.put[i].kind; k && k->make && !made[i][k - KIND].load(std::memory_order_acquire)) all += thingNeed(*k, sr);
+            if (const Kind* k = s.put[i].kind; k && k->make && !find(i, k)) all += thingNeed(*k, sr);
         return all;
     }
 
@@ -571,7 +593,7 @@ struct Unit::State {
             const Kind* k = i < s.things ? s.put[i].kind : nullptr;
             if (k && std::strcmp(k->id, "baffle") == 0) w.screens[w.screenCount++] = i;
             if (k != was[i]) { for (auto& l : w.limbs) l = {}; w.nPresses = 0; }
-            w.thing[i] = k && k->make ? made[i][k - KIND].load(std::memory_order_acquire) : nullptr;
+            w.thing[i] = k && k->make ? find(i, k) : nullptr;
             Air& a = w.air[i];
             a.open = k && k->out && !s.tied[i];
             if (first || k != was[i]) { a.valid = a.still = 0; a.mic = false; band.forget(i); }
@@ -946,6 +968,7 @@ struct Unit::State {
     void step(const Spec& s, const float* hands, bool keeps) {
         if (keeps && w.running) keep(s);
         for (int m = 0; m < 2; ++m) mic[m] = mic[m] + (micAt(s, m) - mic[m]) * std::min(1.f, w.dt * 8);
+        rings.listen(mic); // Frame voices store the distance at contact.
         if (w.running) flings(s);
         const float k = std::min(1.f, w.dt * 50);
         for (const auto& [i, d] : leant) if (w.put[i].kind && d < w.put[i].kind->many) w.put[i].dial[d] = meant(w.put[i].kind->dials[d], raw[i][d]);
@@ -1018,6 +1041,7 @@ struct Unit::State {
             if (!q.back || q.belt) continue;
             for (int i = 0; i < n; ++i) { in[q.to].l[q.toEnd][i] += slack[k][0][delayAt(i)]; in[q.to].r[q.toEnd][i] += slack[k][1][delayAt(i)]; }
         }
+        float coupled[2][STEP] {};
         float mixL[STEP] = {}, mixR[STEP] = {}, wireL[STEP] = {}, wireR[STEP] = {};
         for (int o = 0; o < s.many; ++o) {
             const int i = s.order[o];
@@ -1029,13 +1053,40 @@ struct Unit::State {
             }
             if (dozes >> i & 1) {} // (it is still, and nothing comes to it: its ends are silent, as they were cleared)
             else if (Thing* t = w.thing[i]) t->play(w, in[i], out[i], n);
-            else if (k.out && !k.in) { std::copy_n(L, n, out[i].l[0]); std::copy_n(R, n, out[i].r[0]); } // the way in: what the track plays
+            else if (std::strcmp(k.id, "in") == 0) { std::copy_n(L, n, out[i].l[0]); std::copy_n(R, n, out[i].r[0]); } // the way in: what the track plays
             else if (k.in && !k.out) for (int x = 0; x < n; ++x) { wireL[x] += in[i].l[0][x]; wireR[x] += in[i].r[0][x]; } // the way out
             float pk = 0;
-            const auto up = [&](float v) { v = std::fabs(v); if (!(v <= pk)) pk = v; }; // (what is no number stays: nothing is more than that)
-            for (int e = 0; e < k.out; ++e) for (int x = 0; x < n; ++x) { up(out[i].l[e][x]); up(out[i].r[e][x]); }
-            if (!k.out) for (int x = 0; x < n; ++x) { up(in[i].l[0][x]); up(in[i].r[0][x]); }
-            if (!(pk < 256)) { for (int e = 0; e < k.out; ++e) { std::fill_n(out[i].l[e], n, 0.f); std::fill_n(out[i].r[e], n, 0.f); } if (w.thing[i]) w.thing[i]->reset(); pk = 0; }
+            const auto up = [&](float v) {
+                v = std::fabs(v);
+                if (!(v < 256)) pk = 256;
+                else if (v > pk) pk = v;
+            };
+            for (int e = 0; e < k.out; ++e) for (int x = 0; x < n; ++x) {
+                up(out[i].l[e][x]); up(out[i].r[e][x]);
+            }
+            if (!k.out) for (int x = 0; x < n; ++x) {
+                up(in[i].l[0][x]); up(in[i].r[0][x]);
+            }
+            if (w.overload || pk >= 256) {
+                for (int e = 0; e < k.out; ++e) {
+                    std::fill_n(out[i].l[e], n, 0.f);
+                    std::fill_n(out[i].r[e], n, 0.f);
+                }
+                if (w.thing[i]) w.thing[i]->reset();
+                pk = 0;
+                std::fill_n(w.contact,n,0.f);
+                w.overload = w.conducted = false;
+            }
+            if (w.conducted) {
+                const Vec source = w.source(i);
+                for (int ear = 0; ear < 2; ++ear) {
+                    const Vec v = source - mic[ear];
+                    const float scale = 235 / std::sqrt(22500 + dot(v,v));
+                    for (int j = 0; j < n; ++j) coupled[ear][j] += w.contact[j] * scale;
+                }
+                std::fill_n(w.contact,n,0.f);
+                w.conducted = false;
+            }
             if (ctx.probes) for (int e = 0; e < k.out; ++e) {
                 const TapPlace probe { TAP_PLACE_THING, int8_t(ctx.probeTrack), int16_t(i * 4 + e) };
                 if (ctx.probes->placeWatched(probe)) {
@@ -1075,6 +1126,14 @@ struct Unit::State {
         boards.play(under[0], under[1], n, boardL, boardR);
         rings.listens(mic, room.on ? room.w : 3600, room.on ? room.d : 3600);
         rings.play(under[0], under[1], n, into);
+        float frameL[STEP] = {}, frameR[STEP] = {};
+        rings.frames(frameL, frameR, n, into);
+        float coupling[STEP];
+        rings.pickup(frameL, frameR, n, s.knocks, coupling);
+        for (int x = 0; x < n; ++x) {
+            frameL[x] += coupling[x] * Rings::takes(coupled[0][x]);
+            frameR[x] += coupling[x] * Rings::takes(coupled[1][x]);
+        }
         float impL[STEP], impR[STEP], rawImp[STEP];
         for (int x = 0; x < n; ++x) {
             const float push = w.thump;
@@ -1082,9 +1141,9 @@ struct Unit::State {
             if (push > 0.f) hadImpact = true;
             woodV += push * 1.6f * woodAt; woodV -= (woodAt * woodAt * wood + 2.4f * woodAt * 0.12f * woodV); wood += woodV;
             const float rl = wood + under[0][x], rr = wood + under[1][x];
-            rawImp[x] = std::max(std::fabs(rl), std::fabs(rr));
-            impL[x] = rl * s.knocks;
-            impR[x] = rr * s.knocks;
+            impL[x] = rl * s.knocks + frameL[x];
+            impR[x] = rr * s.knocks + frameR[x];
+            rawImp[x] = std::max({std::fabs(rl), std::fabs(rr), std::fabs(impL[x]), std::fabs(impR[x])});
         }
         if (room.on || microphones) {
             for (int i = 0; i < s.things; ++i) if (w.air[i].open) band.said(w, i, n);
@@ -1176,11 +1235,16 @@ struct Unit::State {
             }
         }
         a.mic = a.open;
+        // An open case no longer couples the whole panel to the air.
+        // The loose panels themselves radiate at their contacts.
+        const float panel = bodies.thrownFrame(i) && bodies.level(i) > 0 ?
+            1 / std::sqrt(1 + 2400 * bodies.panelLoad(i) / std::max(1.f,k.grams)) : 1.f;
         for (int x = 0; x < n; ++x) {
             float v = 0;
             for (int e = 0; e < k.out; ++e)
                 v += 0.5f * (out[i].l[e][x] + out[i].r[e][x]);
             const uint32_t at = w.next + uint32_t(x);
+            v *= panel;
             a.line[at & mask] = std::isfinite(v) ? v : 0;
             a.valid = std::min(mask, a.valid + 1);
             a.still = std::fabs(v) < 1e-9f ? std::min(mask, a.still + 1) : 0;
@@ -1189,7 +1253,7 @@ struct Unit::State {
                 float& g = a.gain[m];
                 d += std::clamp((far[m] - d) * 0.002f, -0.05f, 0.05f);
                 g += (gain[m] - g) * 0.002f;
-                const float sample = a.sample(at + 1, d + 1);
+                float sample = a.sample(at + 1, d + 1);
                 (m%2 ? mixR : mixL)[x] += g * (room.on || microphones ? a.direct[m].filter(sample) : sample);
             }
         }
@@ -1230,6 +1294,20 @@ struct Unit::State {
         w.inc16 = clk.inc16 > 0 ? clk.inc16 : clk.bpm / 15 / sr;
         ran = clk.running;
         expect = clk.pos16 + clk.inc16 * n;
+        if (c.cabinet && s.deck >= 0) {
+            // The cabinet is a monitor. Its position follows the two ears,
+            // but it never writes air, strings, tape or the near microphones.
+            const int d = s.deck;
+            float wire = 0;
+            if (s.tied[d]) for (const auto& q : s.strings)
+                if (q.from == d && !q.belt && !std::strcmp(s.put[q.to].kind->id, "out"))
+                    wire += q.level;
+            for (int ch = 0; ch < 2; ++ch) {
+                const Vec from = w.patch(d, {ch ? 24.f : -24.f, 0, 88});
+                const float gain = Air::level(length(from - mic[ch])) * w.pass(from, mic[ch]);
+                c.cabinet[ch] = s.level * (s.tied[d] ? wire : gain);
+            }
+        }
         if (coming) { std::fill_n(L, n, 0.f); std::fill_n(R, n, 0.f); says(s, n, other); return; }
 
         for (int i = 0; i < n;) {
@@ -1376,14 +1454,14 @@ static Need thingNeed(const Kind& k, double sr) {
     static constexpr struct { const char* id; int kb; } LARGE[] = { { "piano", 1240 }, { "automaton", 420 }, { "harp", 320 }, { "geneva", 260 } };
     size_t own = 40;
     for (const auto& l : LARGE) if (!std::strcmp(l.id, k.id)) own = size_t(l.kb);
-    return Need(size_t(double((own + k.graphKB) * heap::KB) * std::max(1., sr / 48000)), 0);
+    return Need(sizeof(Unit::State::Entry) + size_t(double((own + k.graphKB) * heap::KB) * std::max(1., sr / 48000)), 0);
 }
 // What a room takes (Reckon.h): itself, with a line of air for every place there is, and the things in it, each made once
 Need roomNeed(const Spec& s, double sr) {
     size_t n = 1024;
     while (double(n) < sr * .27 + STEP * 2) n *= 2;
     const size_t places = KEPT * sizeof(Unit::State::Place), sounds = size_t(1480 * heap::KB * std::max(1., sr / 48000)); // (sounds: the rings, the scatter and the boards)
-    Need all(sizeof(Unit::State) + n * sizeof(float) * MOST_THINGS + places + sounds, std::max({ sizeof(Unit::State), n * sizeof(float), places }));
+    Need all(sizeof(Unit::State) + n * sizeof(float) * (MOST_THINGS + 1) + places + sounds, std::max({ sizeof(Unit::State), n * sizeof(float), places }));
     for (int i = 0; i < s.things; ++i) if (const Kind* k = s.put[i].kind) all += thingNeed(*k, sr);
     return all;
 }
@@ -1465,8 +1543,8 @@ std::vector<double> Unit::broken(int slot) const {
     if (n) std::memcpy(static_cast<void*>(all.data()), q.data(), n * sizeof(Shard));
     for (size_t i = 0; i < n; ++i) if (const Shard& b = all[i]; b.slot == slot) {
         for (double v : { double(b.form), double(b.parts), double(b.bonds & 0xffffffffu), double(b.bonds >> 32), double(b.free), double(b.at.at.x), double(b.at.at.y), double(b.at.at.z), double(b.at.turn.x), double(b.at.turn.y), double(b.at.turn.z), double(b.at.turn.w) }) l.push_back(v);
-        // Keep the bridge stride. Older readers discard the extra row.
-        if (b.form == -1) l.insert(l.end(), { -2, b.grams, b.peak, 0, 0, 0, 0, 0, 0, 0, 0, 0 });
+        // The frame carries a second row for mass and impact work.
+        if (b.form == -1) l.insert(l.end(), { -2, b.grams, b.peak, b.ground, 0, 0, 0, 0, 0, 0, 0, 0 });
     }
     return l;
 }

@@ -193,5 +193,11 @@ module.exports = (H, assert) => {
       const call = M.call; M.call = async name => (name === 'tabletopWorn' ? [0, 72, 1, 6, 0, 40] : null); try { await run('scars', { slot }); } finally { M.call = call; } assert.deepEqual(it().worn, [['string', 72, 1], ['crack', 0, 40]]);
       run('unroll', { slot }); assert(!it().roll); for (const roll of [7, { notes: 'x' }, { notes: [NaN, 60, 1, 1] }, { notes: [0, 60, 2, 900], tears: [3, [1]], length: -4 }]) { const q = T.state({ ...now(), things: now().things.map(t => ({ ...t, roll, worn: [[], ['x', 1, 2], ['string', 999, 99]] })) }); assert(T.spec(q)); }
     },
+    'tabletop: a look of the Room is kept with the song, undone, and changes nothing the engine is told': () => {
+      run('use', { t: 1, preset: 'first' }); const told = T.spec(now());
+      for (const value of T.STYLES) { run('style', { value }); assert.equal(it_style(), value === 'PHOTO' ? undefined : value); assert.equal(T.spec(now()), told); }
+      doc.undo(); assert.equal(it_style(), 'PEN'); assert(!C.can('room.style', { value: 'OIL' }));
+      function it_style() { return now().style; }
+    },
   };
 };

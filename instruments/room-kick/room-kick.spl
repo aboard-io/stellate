@@ -1,7 +1,8 @@
 fit drum room-kick
-frame base width=.28 depth=.28 height=.02
+frame base of=aluminium width=.29 depth=.09 height=.011
 shell rim after base radius=0.279 height=0.406
-hoop hoops after rim lugs=8
+hoop hoops after rim lugs=10
 skin head after rim
-stick beater
+skin front after rim
+stick beater length=.19 radius=.022
 room

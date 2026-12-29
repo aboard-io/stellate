@@ -13,6 +13,7 @@ interface S88AppApi {
   sheets: any; copier: any; notice: any;
   W: WordsApi; // (words.js)
   /** the destination a control bound to this command moves, or null */
+  freeModSlot(c: CommandCtx): number; // (mod.js)
   destFor(cmd: string, a?: CommandArgs): ModDest | null; // (mod.js)
   /** the setting at this place in the song, as a route names it (pad: the drum whose routes they are, or -1), or null */
   destAt(at: string, drum?: number, track?: number): { id: string; t: number; pad: number } | null; // (mod.js)
@@ -91,6 +92,7 @@ interface S88AppApi {
   /** the operator shown the width of all four in SOUND, -1 none */
   voiceWideOp(pt: Patch): number;
   pathMath: any; // (voice.js: the VOICE operator the pages edit)
+  singerOps(path: (string | number)[], id: number): Op[];
   voiceK(): number;
   voiceOf(o: Partial<Operator> | null | undefined): VoiceValues; // (voice.js: THE VOICE's values, in order)
   hasVoice(c: CommandCtx): boolean; // (voice.js: the VOICES menu)
@@ -341,7 +343,17 @@ interface S88AppApi {
   transitionScript(p: ReturnType<S88SplApi['parse']>): boolean;
   listenTransition(draft: boolean): Promise<void>;
   /** the effects of ui/spl/sketches as compiled, their controls and the rooms' commands (docs/HANDWRITING.md, docs/FORK.md) */
-  sketches: Record<string, { prog: MicroProg; controls: any[] }>; hand: any; lock: any; chalk: any;
+  sketches: Record<string, { prog: MicroProg; controls: any[] }>; hand: any; lock: any;
+  chalk: {
+    BOX: string[];
+    name(id: string): string;
+    howOf(tr: Track): string;
+    inkOf(tr: Track): any;
+    prunePut(put: number[] | undefined, fromBar: number, toBar: number): number[];
+    clip: any;
+    why(): string;
+    ready(): Promise<any>;
+  };
   sticky: {
     full(p: { lanes: any[] }, song: Song): boolean;
     plan(s: Song): { tracks: Track[]; lanes: any[]; places: Map<any, any> };
@@ -751,6 +763,8 @@ interface S88AppApi {
     pad(): number | 'learn' | null;
   };
   printedLane(lane:{ target?:{ track?:number } }): boolean;
+  frozenPlayback(s:Song): Song;
+  freezeRule(before:Song, s:Song): Op[];
   printSource(s:Song, t:number): Song;
   printTake?(s:Song, t:number, from:number, to:number): Promise<number | false>;
 }

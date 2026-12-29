@@ -1,0 +1,9 @@
+fit drum timbales
+frame stand of=chrome width=0.56 depth=0.56 height=0.76 wall=0.014
+shell hembra after stand of=brass radius=0.178 height=0.165 wall=0.0012
+shell macho after stand of=brass radius=0.165 height=0.165 wall=0.0012
+hoop rims after hembra of=chrome wall=0.0020 height=0.018 lugs=6
+skin hhead after hembra of=polyester wall=0.00025 tension=1
+skin mhead after macho of=polyester wall=0.00025 tension=1
+stick lstick of=maple length=0.39 radius=0.006
+stick rstick of=maple length=0.39 radius=0.006

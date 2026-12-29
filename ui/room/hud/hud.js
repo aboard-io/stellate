@@ -917,7 +917,7 @@ function make(o) {
   let face = '', cabinetItems = [];
   const cabinetItem = id => cabinetItems.find(it => it.id === id);
   function faceRect(t,q) {
-    const p = root.S88RoomDesk.laid.get(t.slot)?.panel.pose || { y:80,z:0,roll:0 };
+    const p = root.S88RoomDesk.entryOf(t,room)?.panel.pose || { y:80,z:0,roll:0 };
     const z = q?.z || 0, h = q?.kind === 'knob' ? .18+1.2*q.r : .5;
     const c = Math.cos(p.roll), s = Math.sin(p.roll);
     const at = stand.spot(t.slot,[q?.x || 0,p.y+c*h-s*z,p.z+s*h+c*z]);
@@ -948,6 +948,8 @@ function make(o) {
       stage.dataset.idle = '0';
     }
   }
+  const forced = root.matchMedia?.('(forced-colors: active)');
+  for (const media of [highC, forced, calm]) media?.addEventListener?.('change', wake);
   const offLoad = stand?.onLoad?.(() => { ui.dirtyThumb = true; wake(); });
 
   const onMoveParallax = ev => {
@@ -1193,7 +1195,7 @@ function make(o) {
   function openPlate(slot) {
     if (slot == null || slot < 0) return;
     const t = T.at(table(),slot);
-    if (t?.kind === 'desk' || t?.kind === 'machine') {
+    if (t?.kind === 'desk' || t?.kind === 'machine' || t?.kind === 'looper') {
       closeRing();
       face = '';
       activateProxy('face:'+slot);
@@ -1313,7 +1315,7 @@ function make(o) {
     ui.placing = {
       kind,
       synthFace,
-      insert: item.args?.insert,
+      singer:item.args?.singer, insert: item.args?.insert, lab: item.args?.lab,
       imgPath: item.imgPath || '',
       title: item.title,
       x: picked.x, y: picked.y, turn: picked.turn || 0,
@@ -1339,7 +1341,8 @@ function make(o) {
     const hornArg = (p.synthFace || p.kind === 'synth') && Array.isArray(p.horn) ? { horn: p.horn } : {};
     const args = p.synthFace
       ? { kind: 'synth', face: p.synthFace, x, y, turn, ...hornArg }
-      : { kind: p.kind, x, y, turn, ...hornArg, ...(p.insert && { insert:p.insert }) };
+      : { kind: p.kind, x, y, turn, ...hornArg, ...(p.lab && { lab:p.lab }),
+          ...(p.singer != null && {singer:p.singer}), ...(p.insert && { insert:p.insert }) };
     const res = run('room.add', args);
     if (res === false) return;
     const finish = ok => {
@@ -1384,6 +1387,11 @@ function make(o) {
     }
     const s = table();
     if (!s) return;
+    if (item.id === 'style' && choiceIndex >= 0) {
+      run('room.style', { value: Tray.STYLE_IDS[choiceIndex] });
+      sound?.play('detent', 0, 0.8);
+      return;
+    }
     if (item.id === 'walls' && choiceIndex >= 0) {
       const wall = Tray.WALL_IDS[choiceIndex];
       if (wall) { run('room.size', { walls: wall }); sound?.play('detent', 0, 0.8); }
@@ -1784,9 +1792,12 @@ function make(o) {
     if (item.id === 'act:print') { run('room.print', { slot }); return; }
     if (item.id === 'act:printAll') { run('room.printAll', {}); return; }
     if (item.id === 'act:clip') { run('room.clip', { slot }); return; }
+    if (item.id === 'act:channel') { root.S88Host.picturePanel(thing.kind==='glitch'?undefined:slot); return; }
     if (item.id === 'act:panel') {
-      if (thing.kind === 'scope') run('scope.open', {});
-      else root.S88VideoPanel?.open?.();
+      if (thing.kind === 'scope') run('scope.open', { scope: slot });
+      else return root.S88RoomParts.need('videoPanel').then(() => {
+        if (T.at(table(), slot)?.kind === thing.kind) root.S88VideoPanel.open(slot, run);
+      }).catch(e => say?.(e.message));
       return;
     }
     if (item.command && item.command.startsWith('room.tape.')) {
@@ -2356,9 +2367,7 @@ function make(o) {
   function step(dt, ms) {
     const reduced = Boolean(calm?.matches);
     const moving = springs.step(dt, reduced);
-    if (ui.tray.open && ui.tray.section === '' && !reduced) {
-      ui.spin = (ui.spin + dt * 0.68) % (Math.PI * 2);
-    }
+
 
     const playing = Boolean(host?.playing?.());
     if (bPlay.dataset.on !== (playing ? '1' : '0')) bPlay.innerHTML = svg(playing ? ICONS.stop : ICONS.play) + `<span>${playing ? 'Stop' : 'Play'}</span>`;
@@ -2386,7 +2395,7 @@ function make(o) {
     }
 
     cabinetItems = modal || ui.placing || ui.ringSlot >= 0 || !room.state.vp || !stand?.spot ? []
-      : Focus.cabinets(table()?.things || [],face,faceRect);
+      : Focus.cabinets(table()?.things || [],face,faceRect,room);
     focusTree.sync({
       cabinets:cabinetItems,
       playing,
@@ -2405,7 +2414,7 @@ function make(o) {
     const touched = ui.touchSeq !== ui.drawnSeq || ui.lastInput !== ui.drawnInput;
     ui.drawnSeq = ui.touchSeq;
     ui.drawnInput = ui.lastInput;
-    return moving || touched || thumbDirty || (ui.tray.open && ui.tray.section === '' && !reduced) || Boolean(ui.placing);
+    return moving || touched || thumbDirty || Boolean(ui.placing);
   }
 
   /** Build world-space & foreground-space 3D solids for `ui/tape-room.js`. */
@@ -2414,7 +2423,7 @@ function make(o) {
     const front = [];
     if (!room || !ensureMeshes()) return { world, front };
     const B = cameraBasis();
-    const hc = Boolean(highC?.matches);
+    const hc = Boolean(highC?.matches || forced?.matches);
 
     // 1. Immediate carried placement preview (lifted with shadow + synth case & loudspeaker together + cropped front + touch 3D buttons)
     if (ui.placing) {
@@ -2448,7 +2457,7 @@ function make(o) {
         const slopeMat = K.mul(caseMat, K.mul(K.mul(K.at(0, bh * 0.94, 0), K.roll(-Math.PI * 0.5 + 0.24)), K.size(bw - cheek * 2.1, bd * 0.94, 1)));
         world.push([M.quad, slopeMat, 100, [1, 1, 1], 0.15, frontPic.tex, { kind: 'hud.place.face', one: 3, id: -1 }]);
       } else if (stand?.miniature) {
-        stand.miniature(p.kind, ghostMat, 1, world,{ insert:p.insert });
+        stand.miniature(p.kind, ghostMat, 1, world,{ insert:p.insert || p.lab });
       }
       // Carry the synth's loudspeaker (`t.horn`) together with the case — exact same size & look as ui/room/synth.js!
       if (isSynth) {
@@ -2677,6 +2686,7 @@ function make(o) {
 
   function off() {
     offLoad?.();
+    for (const media of [highC, forced, calm]) media?.removeEventListener?.('change', wake);
     stage.removeEventListener('pointermove', onMoveParallax);
     stage.removeEventListener('pointerdown', wake);
     root.removeEventListener('deviceorientation', onTilt);

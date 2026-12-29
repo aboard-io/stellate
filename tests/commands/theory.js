@@ -317,7 +317,7 @@ module.exports = (/** @type {any} */ H, /** @type {typeof import('assert')} */ a
     const ex = {
       id: 'melody/mine/combined', name: 'Combined', kind: 'melody', bpm: 96, keyed: 1,
       scale: 'scale/arab/rast', bends: { VOICE: [[12, [0, 0.5, 4, 0]]] },
-      parts: [{ name: 'VOICE', sound: 'Alto, sung', text: 'c4@4 d4@4', words: "'sun- shine", lang: 'EN' }],
+      parts: [{ name: 'VOICE', sound: 'Contralto, sung', text: 'c4@4 d4@4', words: "'sun- shine", lang: 'EN' }],
       marks: []
     };
     blank();

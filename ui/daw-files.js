@@ -43,7 +43,7 @@ async function open(g, file) {
   try {
     if (isFilm(file)) return toFilm(g, [file]);
     if (isSound(file)) return await land(g, [file], null);
-    if (/\.dawproject$/i.test(file.name)) { await need('os/export/zip.js', 'os/export/dawproject.js'); const r = await window.S88DawProject.importProject(new Uint8Array(await file.arrayBuffer())); if (!r || !r.song) throw new Error(msg('files-that-dawproject-could-not-be-read')); put(g, window.S88Schema.migrate(r.song)); g.say(msg('files-opened-tracks-notes-undo-brings-the', { name: g.nice(M.song.name), count: r.report.parts.length, count2: r.report.notes })); return; }
+    if (/\.dawproject$/i.test(file.name)) { await need('os/doc/zip.js', 'os/export/dawproject.js'); const r = await window.S88DawProject.importProject(new Uint8Array(await file.arrayBuffer())); if (!r || !r.song) throw new Error(msg('files-that-dawproject-could-not-be-read')); put(g, window.S88Schema.migrate(r.song)); g.say(msg('files-opened-tracks-notes-undo-brings-the', { name: g.nice(M.song.name), count: r.report.parts.length, count2: r.report.notes })); return; }
     await need('note-files.js').catch(() => {}); const NF = window.S88NoteFiles; if (NF && NF.is(file)) return await NF.open(g, file); // (MIDI and MusicXML)
     if (/\.(scl|kbm)$/i.test(file.name)) { g.scala = { name: file.name, text: await file.text() }; return g.enter('room:tuning'); }
     if (/^image\/png$/.test(file.type) || /\.png$/i.test(file.name)) { const s = await L.songFromPNG(new Uint8Array(await file.arrayBuffer())); if (!s) throw new Error(msg('files-that-picture-has-no-song-in')); return put(g, typeof s === 'string' ? JSON.parse(s) : s); }
@@ -213,8 +213,12 @@ const items = (g, el) => {
     { label: msg('song-menu-language'), go: langMenu },
     { label: msg('song-menu-note-naming'), go: noteMenu },
     { label: msg('song-menu-shortcuts'), go: keymapMenu },
-    C.when('midi.web') && { label: msg('playing-midi-keyboard'), check: true, on: !!A.U.zones.midi, go: () => C.exec('midi.web') },
-    { label: msg('playing-teach-knobs'), check: true, on: window.S88MidiKnobs.teaching, go: () => window.S88MidiKnobs.teach(!window.S88MidiKnobs.teaching) },
+    { label:msg('msetup-menu'), async go() {
+      try {
+        await need('midi-setup.css','midi-setup.js');
+        window.S88MidiSetup.open(g,el);
+      } catch (e) { g.say(e.message); }
+    } },
   ];
 };
 const page = () => { const V = window.S88Surface; return V && V.ready ? V.page.g : null; };

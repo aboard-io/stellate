@@ -3,10 +3,12 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { test } from 'node:test';
 
 const ui = f => new URL('../ui/' + f, import.meta.url);
-const S88Engine = createRequire(import.meta.url)('../ui/s88engine.js'), wasmBinary = readFileSync(ui('s88engine.wasm'));
+const dir = resolve(process.env.ENGINE || 'ui');
+const S88Engine = createRequire(import.meta.url)(resolve(dir, 's88engine.js')), wasmBinary = readFileSync(resolve(dir, 's88engine.wasm'));
 const files = {}, lists = {};
 for (const n of ['samples', 'tables']) {
   const wav = readFileSync(ui(n + '.wav')), d = S88Engine.wavData(wav);
@@ -80,11 +82,60 @@ test('a command that reads a recording asks for it first', async () => {
 });
 test('a singer\'s net comes with a song that has her, sings, and goes when none does', async () => {
   const e = await engine(), before = e.inUse(), hers = song({ type: 'VOICE', engine: 6, voiceType: 2, choir: 1 }), none = JSON.stringify(song({ type: 'OSC' }));
-  e.raw('setSong', JSON.stringify(hers)); assert.deepEqual(e.P.need().map(x => x[1]).filter(f => /singer/.test(f)), ['cards/singer.bin']);
-  const f = await engine(); f.call('setSong', JSON.stringify(hers)); assert.equal(f.raw('singer').card, true); assert.ok(loud(strike(f, hers)) > 0.001);
+  e.raw('setSong', JSON.stringify(hers)); assert.deepEqual(e.P.need().map(x => x[1]).filter(f => /singer/.test(f)), ['cards/singer-soprano.bin']);
+  const f = await engine(); f.call('setSong', JSON.stringify(hers)); assert.equal(f.raw('singer').cards.includes(0), true); assert.ok(loud(strike(f, hers)) > 0.001);
   f.raw('noteOn', hers.tracks.findIndex(q => !q.mute), 60, 100); f.play(40); // (she is singing when the song goes)
-  f.call('setSong', none); assert.ok(f.play(400).every(Number.isFinite)); assert.equal(f.raw('singer').card, false);
+  f.call('setSong', none); assert.ok(f.play(400).every(Number.isFinite)); assert.equal(f.raw('singer').cards.includes(0), false);
   assert.ok(before > 0);
+});
+test('singer numbers follow the patch through a change of song, including a mixed group', async () => {
+  const e = await engine();
+  for (const [id, name] of ['soprano', 'mezzo-soprano', 'contralto', 'tenor', 'baritone', 'bass'].entries()) {
+    const s = song({ type: 'VOICE', engine: 6, singer: id, choir: 1 });
+    e.raw('setSong', JSON.stringify(s));
+    const list = e.P.need().filter(x => x[1].includes('singer-'));
+    assert.deepEqual(list.map(x => x[1]), ['cards/singer-' + name + '.bin']);
+    for (const [piece, file] of list) e.P.put(piece, readFileSync(ui(file)));
+    assert.ok(e.P.done());
+    e.play(80);
+    const status = e.raw('singer');
+    assert.deepEqual(status.cards, [id]);
+    assert.deepEqual(status.singers, [[id]]);
+    assert.ok(loud(strike(e, s)) > .001);
+  }
+  const s = song({ type: 'VOICE', engine: 6, singer: 3, choir: 4, mixed: 1 });
+  e.call('setSong', JSON.stringify(s));
+  e.play(80);
+  assert.deepEqual(e.raw('singer').cards, [1, 3]);
+  assert.deepEqual(e.raw('singer').singers, [[1, 3]]);
+});
+test('singer card in the wrong slot is refused and an older Alto selects contralto', async () => {
+  const e = await engine(), s = song({ type: 'VOICE', engine: 6, voiceType: 2 });
+  s.tracks[0].patch.name = 'Alto, sung';
+  e.raw('setSong', JSON.stringify(s));
+  const [[id, file]] = e.P.need();
+  assert.equal(file, 'cards/singer-contralto.bin');
+  e.P.put(id, readFileSync(ui('cards/singer-tenor.bin')));
+  e.P.done();
+  assert.deepEqual(e.raw('singer').cards, []);
+  assert.deepEqual(e.raw('singer').singers, [[2]]);
+  assert.ok(e.P.list('card', '{}', readFileSync(ui(file)).length, 'singer-contralto'));
+  e.P.feed(readAll);
+  assert.deepEqual(e.raw('singer').cards, [2], 'retry loads the requested slot');
+});
+test('six singer cards can sound together and are released with the song', async () => {
+  const e = await engine(), s = song({ type: 'OFF' });
+  const ids = [0, 1, 2, 3, 4, 5];
+  s.tracks = ids.map(singer => song({ type: 'VOICE', engine: 6, singer, choir: 1 }).tracks[0]);
+  e.call('setSong', JSON.stringify(s));
+  assert.deepEqual(e.raw('singer').cards, ids);
+  assert.deepEqual(e.raw('singer').singers, ids.map(k => [k]));
+  ids.forEach(t => e.raw('noteOn', t, 67 - 4 * t, 60));
+  const music = e.play(140);
+  assert.ok(music.every(Number.isFinite) && loud(music) > .001);
+  e.call('setSong', JSON.stringify(song({ type: 'OFF' })));
+  e.play(400);
+  assert.deepEqual(e.raw('singer').cards, []);
 });
 test('in the worklet: PLAY waits for its sounds, a hand does not, and nothing waits for ever', async () => {
   const { worklet } = await import('./worklet-scope.mjs');

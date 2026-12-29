@@ -1,0 +1,17 @@
+# @title Breath mouth
+# @about A pair of leather lungs feeding a wooden mouth on a stand that fills and empties as it breathes.
+thing breath-mouth v1
+  instrument breath-mouth
+  native fitted
+  wears
+  price 3
+  knob LOUD = 50
+  control LOUD "Loudness" exp 0.25 4 "x" "The level in the Room."
+  main LOUD
+  group "Breath" LOUD
+  out "Mouth"
+  when knocked "A hard blow can unseat the manifold or burst a leather lung."
+  when blown "Nothing."
+  when wet "Nothing."
+  when tied "The cord carries the breath."
+  when alone "The leather lungs rest slack until a key draws a breath."

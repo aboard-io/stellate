@@ -369,3 +369,17 @@ test('HTTP score API: summary, search, sharp keys, 14-note tune, cursors, Fuer E
   assert.match(M.song.note || '', /Johann Sebastian Bach/);
   assert.deepEqual(Schema.validate(M.song), []);
 });
+
+test('A long score title fits the song and keeps its full credit',async t => {
+  const title = 'An evening on the far side of the lake';
+  const spl = W.S88SongSpl.write(M.initSong(1));
+  t.after(() => { globalThis.fetch = headlessFetch; A.scores.reset(); });
+  A.scores.reset();
+  globalThis.fetch = async u => String(u).endsWith('.spl')
+    ? new Response(spl,{headers:{'x-stellate-score-note':encodeURIComponent(title)}})
+    : Response.json({scores:'stellate-scores'});
+  assert(await A.scores.check());
+  const opened = await C.exec('scores.open',{id:'long'});
+  assert.equal(opened.name,title.slice(0,24));
+  assert.equal(opened.note,title);
+});

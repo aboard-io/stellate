@@ -1,0 +1,530 @@
+[
+  {
+    "of": "springSteel",
+    "length": 0.945,
+    "diameter": 0.0013,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.9348620689655172,
+    "diameter": 0.0012942528735632184,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.9247241379310345,
+    "diameter": 0.0012885057471264368,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.9145862068965517,
+    "diameter": 0.0012827586206896552,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.9044482758620689,
+    "diameter": 0.0012770114942528734,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.8943103448275862,
+    "diameter": 0.0012712643678160919,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.8841724137931034,
+    "diameter": 0.0012655172413793103,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.8740344827586206,
+    "diameter": 0.0012597701149425287,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.8638965517241379,
+    "diameter": 0.0012540229885057471,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.8537586206896551,
+    "diameter": 0.0012482758620689656,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.8436206896551723,
+    "diameter": 0.0012425287356321838,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.8334827586206897,
+    "diameter": 0.0012367816091954022,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.8233448275862069,
+    "diameter": 0.0012310344827586206,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.8132068965517241,
+    "diameter": 0.001225287356321839,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.8030689655172414,
+    "diameter": 0.0012195402298850575,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.7929310344827586,
+    "diameter": 0.0012137931034482759,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.7827931034482758,
+    "diameter": 0.0012080459770114943,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.7726551724137931,
+    "diameter": 0.0012022988505747125,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.7625172413793103,
+    "diameter": 0.001196551724137931,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.7523793103448275,
+    "diameter": 0.0011908045977011494,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.7422413793103448,
+    "diameter": 0.0011850574712643678,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.732103448275862,
+    "diameter": 0.0011793103448275862,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.7219655172413793,
+    "diameter": 0.0011735632183908047,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.7118275862068966,
+    "diameter": 0.0011678160919540229,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.7016896551724138,
+    "diameter": 0.0011620689655172413,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.691551724137931,
+    "diameter": 0.0011563218390804597,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.6814137931034483,
+    "diameter": 0.0011505747126436781,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.6712758620689655,
+    "diameter": 0.0011448275862068966,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.6611379310344827,
+    "diameter": 0.001139080459770115,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.651,
+    "diameter": 0.0011333333333333334,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.6408620689655172,
+    "diameter": 0.0011275862068965516,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.6307241379310344,
+    "diameter": 0.00112183908045977,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.6205862068965518,
+    "diameter": 0.0011160919540229885,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.610448275862069,
+    "diameter": 0.001110344827586207,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.6003103448275862,
+    "diameter": 0.0011045977011494253,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.5901724137931035,
+    "diameter": 0.0010988505747126435,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.5800344827586207,
+    "diameter": 0.001093103448275862,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.5698965517241379,
+    "diameter": 0.0010873563218390804,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.5597586206896552,
+    "diameter": 0.0010816091954022988,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.5496206896551724,
+    "diameter": 0.0010758620689655172,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.5394827586206896,
+    "diameter": 0.0010701149425287357,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.5293448275862069,
+    "diameter": 0.001064367816091954,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.5192068965517241,
+    "diameter": 0.0010586206896551725,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.5090689655172413,
+    "diameter": 0.001052873563218391,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.49893103448275866,
+    "diameter": 0.0010471264367816091,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.4887931034482758,
+    "diameter": 0.0010413793103448276,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.47865517241379313,
+    "diameter": 0.001035632183908046,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.4685172413793104,
+    "diameter": 0.0010298850574712644,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.45837931034482754,
+    "diameter": 0.0010241379310344829,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.4482413793103448,
+    "diameter": 0.001018390804597701,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.4381034482758621,
+    "diameter": 0.0010126436781609195,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.4279655172413793,
+    "diameter": 0.001006896551724138,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.41782758620689653,
+    "diameter": 0.0010011494252873563,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.40768965517241385,
+    "diameter": 0.0009954022988505748,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.39755172413793105,
+    "diameter": 0.0009896551724137932,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.38741379310344837,
+    "diameter": 0.0009839080459770116,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.37727586206896546,
+    "diameter": 0.0009781609195402298,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.3671379310344828,
+    "diameter": 0.0009724137931034482,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.3570000000000001,
+    "diameter": 0.0009666666666666667,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.3468620689655172,
+    "diameter": 0.0009609195402298851,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.3367241379310345,
+    "diameter": 0.0009551724137931034,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.3265862068965517,
+    "diameter": 0.0009494252873563218,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.31644827586206903,
+    "diameter": 0.0009436781609195403,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.30631034482758623,
+    "diameter": 0.0009379310344827586,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.29617241379310344,
+    "diameter": 0.000932183908045977,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.28603448275862076,
+    "diameter": 0.0009264367816091954,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.27589655172413796,
+    "diameter": 0.0009206896551724139,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.26575862068965517,
+    "diameter": 0.0009149425287356322,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.2556206896551725,
+    "diameter": 0.0009091954022988505,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.2454827586206897,
+    "diameter": 0.0009034482758620689,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.2353448275862069,
+    "diameter": 0.0008977011494252873,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.2252068965517242,
+    "diameter": 0.0008919540229885058,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.21506896551724142,
+    "diameter": 0.0008862068965517242,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.20493103448275862,
+    "diameter": 0.0008804597701149426,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.19479310344827594,
+    "diameter": 0.0008747126436781609,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.18465517241379314,
+    "diameter": 0.0008689655172413794,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.17451724137931035,
+    "diameter": 0.0008632183908045977,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.16437931034482767,
+    "diameter": 0.0008574712643678161,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.15424137931034487,
+    "diameter": 0.0008517241379310345,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.14410344827586208,
+    "diameter": 0.000845977011494253,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.1339655172413794,
+    "diameter": 0.0008402298850574713,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.1238275862068966,
+    "diameter": 0.0008344827586206896,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.1136896551724138,
+    "diameter": 0.000828735632183908,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.10355172413793112,
+    "diameter": 0.0008229885057471264,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.09341379310344833,
+    "diameter": 0.0008172413793103449,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.08327586206896564,
+    "diameter": 0.0008114942528735633,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.07313793103448285,
+    "diameter": 0.0008057471264367817,
+    "tip": "hammerFelt"
+  },
+  {
+    "of": "springSteel",
+    "length": 0.06300000000000006,
+    "diameter": 0.0008,
+    "tip": "hammerFelt"
+  }
+]

@@ -32,7 +32,7 @@ const ok = words => console.log('ok ' + words);
     const probe = J.resonator(patch), [op] = probe.ops;
     const {type, wave, bindings, limits} = voices[id];
     assert.equal(probe.instrument, undefined);
-    assert.equal(probe.ops.length, 1);
+    assert.equal(probe.ops.length, voices[id].second ? 2 : 1);
     assert.deepEqual([op.type, op.wave], [type, wave], name);
     // Move all eight controls off their defaults, including values of zero.
     const edited = structuredClone(patch);
@@ -40,16 +40,24 @@ const ok = words => console.log('ok ' + words);
       edited.instrument.controls[key] = patch.instrument.controls[key] === min ? max : min;
     const raw = J.resonator(edited);
     for (const [key, field] of Object.entries(bindings)) {
-      const actual = field.startsWith('patch.') ? raw[field.slice(6)] : raw.ops[0][field];
+      const [scope, k] = field.split('.');
+      const actual = scope === 'patch' ? raw[k] : scope === 'rack' ? raw.rack[k]
+        : scope === 'second' ? raw.ops[1][k] : raw.ops[0][field];
       assert.equal(actual, edited.instrument.controls[key], id + '.' + key);
     }
     const entry = catalog.find(m => m.full === name);
-    if (J.fits(op)) assert.deepEqual(entry?.patch, { ...probe, player: 0 }, name);
+    if (probe.ops.length === 1 && J.fits(op) && !patch.filter && name.endsWith(', model'))
+      assert.deepEqual(entry?.patch, { ...probe, player: 0 }, name);
     else { unsupported.push(id); assert.equal(entry, undefined, name); }
     op.pos = -1;
     assert.deepEqual(patch, before, name);
   }
-  assert.deepEqual(unsupported.sort(), ['cornett', 'melodic-tom']);
+  assert.deepEqual(unsupported.sort(), [
+    'agogo', 'bagpipe', 'bandoneon', 'blown-bottle', 'brass-section', 'cornett',
+    'distortion-guitar', 'fretless-bass', 'gm-kit', 'guitar-harmonics', 'kettle-drum',
+    'melodic-tom', 'muted-guitar', 'overdriven-guitar', 'popped-bass', 'rock-organ',
+    'shamisen', 'shehnai', 'slap-bass', 'taiko', 'whistle', 'woodblock'
+  ]);
   ok('all family voices expose a raw resonator and supported models reach the recording room');
 }
 

@@ -8,7 +8,12 @@ export function mallet(shop, p, height, vector) {
 }
 
 export function travel(mallets, row, force, height) {
-  return mallets.flatMap((p,j) => row.i % mallets.length === j ?
+  // Reach from the nearest parking point without sweeping through a
+  // neighboring wrist. Keep the fitted head material for mixed sets.
+  const head = mallets[row.i % mallets.length];
+  const nearest = mallets.reduce((best,p)=>p.of===head.of &&
+    Math.abs(row.x-p.x)<Math.abs(row.x-best.x) ? p : best, head);
+  return mallets.flatMap(p => p === nearest ?
     [100*(row.x-p.x), 100*force*(row.y+row.b.height/2+p.radius-height-.122),
       100*(row.z-p.z)] : [0,0,0]);
 }
