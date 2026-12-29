@@ -1,5 +1,6 @@
 {
  "id": "cello-everything",
+ "nerves": 55,
  "name": "Bach against everything",
  "folder": "disasters",
  "from": "KEYS",
@@ -775,7 +776,7 @@
    ]
   }
  ],
- "knocks": 100,
+ "knocks": 4,
  "gestures": [
   [4,"SLIDE",[174,0,175,2,176,34,177,49]]
  ],

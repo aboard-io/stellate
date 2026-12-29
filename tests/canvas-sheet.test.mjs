@@ -154,7 +154,10 @@ test('after a take the drawing is heard again',()=>{
   frame(400);assert(A.audition.holds('chalk'));
   M.transport.rec=true;M.previewPattern(M.song);frame(416);
   assert(!A.audition.holds('chalk'),'not while recording');
-  M.transport.rec=false;frame(432);
+  M.transport.rec=false;
+  const {unheard}=M;M.unheard=()=>true;frame(424);
+  assert(!A.audition.holds('chalk'),'not before the take has come');
+  M.unheard=unheard;frame(432);
   assert(A.audition.holds('chalk'));
 });
 test('Space blur and a Paper tap with any tool',()=>{
