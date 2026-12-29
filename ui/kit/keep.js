@@ -51,8 +51,11 @@ function again(box, html, P, carry) {
       const was = had.get(name); let n = was;
       if (!was || was._was !== from) {
         n = document.importNode(made(text), true).firstElementChild; n._was = from; fresh.push(n); if (was && carry) carry(was, n);
-        if (was) was.replaceWith(n); else fresh.other = true;
+        // Removing a focused control can synchronously redraw the panel on blur.
+        // Let that finish before inserting, and never replace a stale child.
+        if (was) was.remove(); else fresh.other = true;
       }
+      if (box._keep !== keep || mark._pieces !== had) return;
       if (n.nextSibling !== next) mark.parentNode.insertBefore(n, next);
       now.set(name, n); next = n;
     }

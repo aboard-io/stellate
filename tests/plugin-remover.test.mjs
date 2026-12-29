@@ -19,7 +19,10 @@ test('the remover takes only what the installer put there', { skip }, () => {
     const fake = path.join(dir, 'pkgutil'); fs.writeFileSync(fake, `#!/bin/zsh\nvol=$(/usr/bin/python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$2"); shift 2; cd "${db}/$vol" 2>/dev/null || exit 1\ncase $1 in --pkgs) ls;; --only-dirs) cat "$3";; --forget) rm "$2";; esac\n`, { mode: 0o755 });
     const put = (/** @type {string} */ vol, /** @type {string} */ which, /** @type {string} */ f, /** @type {string} */ rel, id = 'com.stellate.vst.' + which) => { record(vol, `com.stellate.vst.${which}.${f}`, rel); return bundle(path.join(vol, rel), id); };
     // ours, in each place
-    const ours = [put(root, 'silverfish', 'clap', CLAP + '/Silverfish.clap'), put(root, 'bucket', 'vst3', VST3 + '/Bucket.vst3'), put(root, 'bucket', 'au', AU + '/Bucket.component'), put(root, 'stellate-piano', 'app', APPS + '/Stellate Piano.app'), put(home, 'grains', 'vst3', VST3 + '/Grains.vst3')];
+    const ours = [put(root, 'suite', 'clap', CLAP + '/Stellate.clap'),
+      put(root, 'suite', 'vst3', VST3 + '/Stellate.vst3'),
+      put(root, 'suite', 'au', AU + '/Stellate.component'),
+      put(root, 'silverfish', 'clap', CLAP + '/Silverfish.clap'), put(root, 'bucket', 'vst3', VST3 + '/Bucket.vst3'), put(root, 'bucket', 'au', AU + '/Bucket.component'), put(root, 'stellate-piano', 'app', APPS + '/Stellate Piano.app'), put(home, 'grains', 'vst3', VST3 + '/Grains.vst3')];
     // not ours to take
     const other = put(root, 'walnut', 'vst3', VST3 + '/Walnut.vst3', 'org.other.walnut'), byHand = bundle(path.join(root, VST3, 'Orrery.vst3'), 'com.stellate.vst.orrery'), changed = put(root, 'quintet', 'vst3', VST3 + '/Quintet.vst3');
     fs.appendFileSync(path.join(changed, 'Contents/Info.plist'), '\n<!-- -->'); const away = bundle(path.join(dir, 'elsewhere/Hundred.vst3'), 'com.stellate.vst.hundred'), link = path.join(root, VST3, 'Hundred.vst3'); fs.symlinkSync(away, link); record(root, 'com.stellate.vst.hundred.vst3', VST3 + '/Hundred.vst3');

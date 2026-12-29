@@ -839,6 +839,13 @@ OSStatus WrapAsAUV2::ScheduleParameter(const AudioUnitParameterEvent *events, UI
     const auto &e = events[i];
     Change c;
     if (auto status = Clap::AUv2::decode(e, c)) return status;
+    AudioUnitParameterValue current;
+    if (auto status = GetParameter(c.id, e.scope, e.element, current)) return status;
+  }
+  for (UInt32 i = 0; i < count; ++i)
+  {
+    Change c;
+    Clap::AUv2::decode(events[i], c);
     if (!_changes.push(c)) return kAudioUnitErr_CannotDoInCurrentContext;
     noteBypassParameterValue(c.id, c.value);
     _requestedFlush = true;
@@ -852,6 +859,9 @@ OSStatus WrapAsAUV2::SetParameter(AudioUnitParameterID inID, AudioUnitScope inSc
 {
   if (inScope == kAudioUnitScope_Global)
   {
+    if (inElement) return kAudioUnitErr_InvalidElement;
+    AudioUnitParameterValue current;
+    if (auto status = GetParameter(inID, inScope, 0, current)) return status;
     // Producers publish only plain values. Adapter ownership stays with
     // render, or with the control thread when the unit is stopped.
     if (_instrument && !inBufferOffsetInFrames)
@@ -1040,7 +1050,7 @@ OSStatus WrapAsAUV2::GetPropertyInfo(AudioUnitPropertyID inID, AudioUnitScope in
         if (inScope == kAudioUnitScope_Global)
         {
           outDataSize = sizeof(AudioUnitParameterStringFromValue);
-          outWritable = true;
+          outWritable = false;
           return noErr;
         }
         break;
@@ -1108,11 +1118,16 @@ OSStatus WrapAsAUV2::GetPropertyInfo(AudioUnitPropertyID inID, AudioUnitScope in
         break;
 
       case kAudioUnitProperty_MIDIOutputCallbackInfo:
+        if (_midi_outports.empty()) return kAudioUnitErr_InvalidProperty;
         outDataSize = sizeof(CFArrayRef);
         outWritable = false;
         return noErr;
-        break;
+      case kAudioUnitProperty_SupportsMPE:
+        outDataSize = sizeof(UInt32);
+        outWritable = false;
+        return noErr;
       case kAudioUnitProperty_MIDIOutputCallback:
+        if (_midi_outports.empty()) return kAudioUnitErr_InvalidProperty;
         outWritable = true;
         outDataSize = sizeof(AUMIDIOutputCallbackStruct);
         return noErr;
@@ -1162,7 +1177,11 @@ OSStatus WrapAsAUV2::GetProperty(AudioUnitPropertyID inID, AudioUnitScope inScop
 
         char buf[200];
         auto p = (AudioUnitParameterStringFromValue *)(outData);
-        double value = *p->inValue;
+        AudioUnitParameterValue current = 0;
+        if (!p->inValue)
+          if (auto status = GetParameter(p->inParamID, kAudioUnitScope_Global, 0, current))
+            return status;
+        double value = p->inValue ? *p->inValue : current;
         if (_plugin->_ext._params->value_to_text(_plugin->_plugin, p->inParamID, value, buf, 200))
         {
           p->outString = CFStringCreateWithCString(NULL, buf, kCFStringEncodingUTF8);
@@ -1276,6 +1295,9 @@ OSStatus WrapAsAUV2::GetProperty(AudioUnitPropertyID inID, AudioUnitScope inScop
         }
         return kAudioUnitErr_InvalidProperty;
         break;
+      case kAudioUnitProperty_SupportsMPE:
+        *static_cast<UInt32 *>(outData) = (_midi_supported_dialects & CLAP_NOTE_DIALECT_MIDI_MPE) != 0;
+        return noErr;
       case kAudioUnitProperty_MIDIOutputCallbackInfo:
         if (_midi_outports.size() > 0)
         {
@@ -1374,9 +1396,9 @@ OSStatus WrapAsAUV2::SetProperty(AudioUnitPropertyID inID, AudioUnitScope inScop
         return noErr;
       }
       case kAudioUnitProperty_MIDIOutputCallbackInfo:
-        // this is actually read only
-        return noErr;
-        break;
+      case kAudioUnitProperty_ParameterStringFromValue:
+      case kAudioUnitProperty_SupportsMPE:
+        return kAudioUnitErr_PropertyNotWritable;
 #if AUSDK_MIDI2_AVAILABLE
       case kAudioUnitProperty_MIDIOutputEventListCallback:
       {
@@ -1404,6 +1426,7 @@ OSStatus WrapAsAUV2::SetProperty(AudioUnitPropertyID inID, AudioUnitScope inScop
         break;
 #endif
       case kAudioUnitProperty_MIDIOutputCallback:
+        if (_midi_outports.empty()) return kAudioUnitErr_InvalidProperty;
         if (inDataSize < sizeof(AUMIDIOutputCallbackStruct)) return kAudioUnitErr_InvalidPropertyValue;
 
         if (inData)
@@ -2310,7 +2333,8 @@ OSStatus WrapAsAUV2::SaveState(CFPropertyListRef *ptPList)
 
 OSStatus WrapAsAUV2::RestoreState(CFPropertyListRef plist)
 {
-  if (!plist) return kAudioUnitErr_InvalidParameter;
+  if (!plist || CFGetTypeID(plist) != CFDictionaryGetTypeID())
+    return kAudioUnitErr_InvalidPropertyValue;
 
   if (!_plugin) return kAudioUnitErr_Uninitialized;
 
@@ -2323,67 +2347,25 @@ OSStatus WrapAsAUV2::RestoreState(CFPropertyListRef plist)
 
   CFDictionaryRef tDict = CFDictionaryRef(plist);
 
-  // Find 'data' key
-  const void *pData = CFDictionaryGetValue(tDict, CFSTR(kAUPresetDataKey));
-  if (!pData || CFGetTypeID(CFTypeRef(pData)) != CFDataGetTypeID())
-  {
-    return -1;
-  }
+  auto data = CFDictionaryGetValue(tDict, CFSTR(kAUPresetDataKey));
+#if DICTIONARY_STREAM_FORMAT_JUCE
+  if (auto legacy = CFDictionaryGetValue(tDict, CFSTR("jucePluginState"))) data = legacy;
+#endif
+  if (!data || CFGetTypeID(data) != CFDataGetTypeID()) return kAudioUnitErr_InvalidPropertyValue;
+  auto bytes = static_cast<CFDataRef>(data);
+  auto size = CFDataGetLength(bytes);
+  if (size <= 0 || size > INT32_MAX) return kAudioUnitErr_InvalidPropertyValue;
+  Clap::StateMemento chunk;
+  chunk.setData(const_cast<UInt8 *>(CFDataGetBytePtr(bytes)), size);
+  if (!_plugin->_ext._state->load(_plugin->_plugin, chunk))
+    return kAudioUnitErr_InvalidPropertyValue;
 
-  // The saved name becomes the present preset, as in AUBase::RestoreState, so
-  // the next SaveState writes it again. Set before the state loads: a preset
-  // the plugin reports as loaded from it takes its place.
-  const void *pName = CFDictionaryGetValue(tDict, CFSTR(kAUPresetNameKey));
-  const bool hasName = pName && CFGetTypeID(CFTypeRef(pName)) == CFStringGetTypeID();
-  NewCustomPresetSet(AUPreset{-1, hasName ? static_cast<CFStringRef>(pName) : CFSTR("Untitled")});
+  auto name = CFDictionaryGetValue(tDict, CFSTR(kAUPresetNameKey));
+  auto title = name && CFGetTypeID(name) == CFStringGetTypeID()
+                 ? static_cast<CFStringRef>(name) : CFSTR("Untitled");
+  NewCustomPresetSet(AUPreset{-1, title});
   PropertyChanged(kAudioUnitProperty_PresentPreset, kAudioUnitScope_Global, 0);
 
-  /*
-   * In the read side I fall through to default, whereas in the write
-   * side I use an 'else' on the set of stream formats. This means
-   * you at least try in case saved with an older wrapper version
-   */
-#if DICTIONARY_STREAM_FORMAT_JUCE
-  /*
-   * In the case when migrating from a JUCE AUv2 to a
-   * clap-wrapper one, if you want to preserve state
-   * you want to read the juce key from the dictionary.
-   */
-  CFDataRef juceData{nullptr};
-  CFStringRef juceKey(
-      CFStringCreateWithCString(kCFAllocatorDefault, "jucePluginState", kCFStringEncodingUTF8));
-  bool valuePresent = CFDictionaryGetValueIfPresent(tDict, juceKey, (const void **)&juceData);
-  CFRelease(juceKey);
-  if (valuePresent && juceData)
-  {
-    LOGINFO("[clap-wrapper] Restoring from JUCE block");
-    const int numBytes = (int)CFDataGetLength(juceData);
-    if (numBytes > 0)
-    {
-      Clap::StateMemento chunk;
-      UInt8 *streamData = (UInt8 *)(CFDataGetBytePtr(juceData));
-
-      chunk.setData(streamData, numBytes);
-      _plugin->_ext._state->load(_plugin->_plugin, chunk);
-    }
-    return noErr;
-  }
-#endif
-
-  CFDataRef tData = CFDataRef(pData);
-
-  if (tData)
-  {
-    // Get length and ptr
-    const long lLen = CFDataGetLength(tData);
-    UInt8 *pData = (UInt8 *)(CFDataGetBytePtr(tData));
-    if (lLen > 0 && pData)
-    {
-      Clap::StateMemento chunk;
-      chunk.setData(pData, lLen);
-      _plugin->_ext._state->load(_plugin->_plugin, chunk);
-    }
-  }
   return noErr;
 }
 

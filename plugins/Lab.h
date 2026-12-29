@@ -21,6 +21,7 @@ struct Lab {
     std::atomic<int> listen{0};
     std::atomic<float> readings[s88::insertCapacity + 17]{};
     std::atomic<double> tempo{120}, position{0}, bar{16};
+    std::atomic<unsigned> blocks{0};
     std::atomic<bool> playing{false}, infinite{false}, hears{false};
     double next = 0, previousRate = 0;
     explicit Lab(const Product &p) : product(p), type(s88::insertTypeIndex(p.insert)),
@@ -136,6 +137,7 @@ struct Lab {
         proc->routed(scratch.data(),delay,s,l,r,n,clock,1,nullptr,key,watch?&sink:nullptr);
         if (watch) taps.capturePost(place,l,r,n,key,&sink);
         taps.endBlock();
+        ++blocks;
         float data[s88::insertCapacity+16]{};
         std::copy_n(s.p,count,data);
         proc->bandMeters(data+count,count);
@@ -165,6 +167,7 @@ struct Lab {
         out.set("bar",bar.load());
         out.set("hears",hears.load());
         out.set("pos",position.load());
+        out.set("blocks",double(blocks.load()));
         out.set("playing",playing.load());
     }
 };

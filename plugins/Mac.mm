@@ -3,7 +3,7 @@
 #include <dlfcn.h>
 #include "Mac.h"
 
-extern "C" unsigned s88_asset(const char *, unsigned char *, unsigned);
+#include <zlib.h>
 
 // Resolve against this binary even when a host has loaded several of our
 // formats with the same bundle identifier.
@@ -54,6 +54,7 @@ static NSURL *resources() {
     : NSObject <WKScriptMessageHandlerWithReply, WKURLSchemeHandler, WKNavigationDelegate, WKUIDelegate> {
   @public
     NSOpenPanel *sheet;
+    std::string prefix;
     void *instance;
     std::string (*reply)(void *, const std::string &);
 }
@@ -101,12 +102,8 @@ static NSURL *resources() {
         return;
     }
     NSString *name = [[path substringFromIndex:1] stringByReplacingOccurrencesOfString:@"/" withString:@"__"];
-    const unsigned size = s88_asset(name.UTF8String, nullptr, 0);
-    NSData *data = nil;
-    if (size) {
-        NSMutableData *asset = [NSMutableData dataWithLength:size];
-        if (s88_asset(name.UTF8String, (unsigned char *)asset.mutableBytes, size) == size) data = asset;
-    } else data = [NSData dataWithContentsOfURL:[resources() URLByAppendingPathComponent:name]];
+    auto bytes = native::file((prefix + name.UTF8String).c_str());
+    NSData *data = bytes.empty() ? nil : [NSData dataWithBytes:bytes.data() length:bytes.size()];
     if (!data) {
         [task didFailWithError:[NSError errorWithDomain:NSURLErrorDomain
                                                    code:NSURLErrorFileDoesNotExist
@@ -153,9 +150,39 @@ static NSURL *resources() {
 }
 @end
 namespace native {
+bool isMain() { return NSThread.isMainThread; }
+struct Archive {
+    NSData *data;
+    NSDictionary *manifest;
+    size_t start = 0;
+    Archive() {
+        data = [NSData dataWithContentsOfURL:[resources() URLByAppendingPathComponent:@"Stellate.data"]
+                                     options:NSDataReadingMappedIfSafe error:nil];
+        if (!data.length) return;
+        auto base = static_cast<const char *>(data.bytes);
+        auto end = static_cast<const char *>(memchr(base, '\n', data.length));
+        if (!end) return;
+        start = end - base + 1;
+        manifest = [NSJSONSerialization JSONObjectWithData:[data subdataWithRange:NSMakeRange(0,start)]
+                                                  options:0 error:nil];
+    }
+};
 std::string file(const char *name) {
-    NSData *d = [NSData dataWithContentsOfURL:[resources() URLByAppendingPathComponent:@(name)]];
-    return d ? std::string((const char *)d.bytes, d.length) : "";
+    static const Archive archive;
+    if (!archive.manifest) return {};
+    if (!strcmp(name, "products"))
+        return [archive.manifest[@"ids"] componentsJoinedByString:@"\n"].UTF8String;
+    NSArray *entry = archive.manifest[@"index"][@(name)];
+    if (entry.count != 3) return {};
+    const size_t offset = [entry[0] unsignedLongValue], length = [entry[1] unsignedLongValue];
+    uLongf size = [entry[2] unsignedLongValue];
+    const auto room = archive.data.length - archive.start;
+    if (offset > room || length > room - offset || size > 64*1024*1024) return {};
+    std::string result(size, 0);
+    auto src = static_cast<const Bytef *>(archive.data.bytes) + archive.start + offset;
+    if (uncompress(reinterpret_cast<Bytef *>(result.data()), &size, src, length) != Z_OK ||
+        size != result.size()) return {};
+    return result;
 }
 std::string encode(const void *b, size_t n) {
     return [[NSData dataWithBytes:b length:n] base64EncodedStringWithOptions:0].UTF8String;
@@ -175,8 +202,9 @@ void *timer(void *p, bool (*f)(void *)) {
 void stop(void *t) {
     [(__bridge_transfer NSTimer *)t invalidate];
 }
-void *page(void *p, std::string (*f)(void *, const std::string &)) {
+void *page(const std::string &id, void *p, std::string (*f)(void *, const std::string &)) {
     auto *h = [S88EmbeddedPage new];
+    h->prefix = id + "/";
     h->instance = p;
     h->reply = f;
     auto *config = [WKWebViewConfiguration new];

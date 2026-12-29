@@ -1,8 +1,5 @@
-#pragma once
-#include "detail/auv2/auv2_base_classes.h"
-
-struct wrapAsAUV2_inst0 : free_audio::auv2_wrapper::WrapAsAUV2 {
-    explicit wrapAsAUV2_inst0(AudioComponentInstance ci)
-        : WrapAsAUV2("@AUV2_OUTPUT_NAME@", "", 0, ci) {}
+struct wrapAsAUV2_@code@ : free_audio::auv2_wrapper::WrapAsAUV2 {
+    explicit wrapAsAUV2_@code@(AudioComponentInstance ci)
+        : WrapAsAUV2("@AUV2_OUTPUT_NAME@", "@AUV2_BUNDLE_PREFIX@.@id@", @index@, ci) {}
 };
-AUSDK_COMPONENT_ENTRY(ausdk::@AUV2_FACTORY@, wrapAsAUV2_inst0);
+AUSDK_COMPONENT_ENTRY(ausdk::@AUV2_FACTORY@, wrapAsAUV2_@code@);

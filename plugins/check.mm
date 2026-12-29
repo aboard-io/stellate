@@ -193,8 +193,7 @@ struct Check {
     double loose = .02; // (how far apart two takes of the same may be)
 
     /** an Audio Unit where it was built, known to this program alone: the system need not have it installed */
-    static juce::String registered(const juce::File& file) {
-        NSBundle* b = [NSBundle bundleWithPath:@(file.getFullPathName().toRawUTF8())]; NSDictionary* c = [b.infoDictionary[@"AudioComponents"] firstObject];
+    static juce::String registered(NSBundle* b, NSDictionary* c) {
         if (c == nil || ![b load]) return {};
         auto* make = reinterpret_cast<AudioComponentFactoryFunction>(CFBundleGetFunctionPointerForName((__bridge CFBundleRef) CFBridgingRelease(CFBundleCreate(nullptr, (__bridge CFURLRef) b.bundleURL)), (__bridge CFStringRef) c[@"factoryFunction"]));
         if (make == nullptr) return {};
@@ -231,12 +230,22 @@ struct Check {
     }
 
     void run(const juce::File& file) {
+        if (file.hasFileExtension("component")) {
+            NSBundle* b = [NSBundle bundleWithPath:@(file.getFullPathName().toRawUTF8())];
+            NSArray* units = b.infoDictionary[@"AudioComponents"];
+            if (!units.count) wrong("no Audio Units");
+            for (NSDictionary* c in units) scan(registered(b, c));
+        } else scan(file.getFullPathName());
+    }
+    void scan(const juce::String& name) {
         juce::OwnedArray<juce::PluginDescription> found;
-        const juce::String name = file.hasFileExtension("component") ? registered(file) : file.getFullPathName();
         for (auto* f : formats.getFormats()) if (f->fileMightContainThisPluginType(name)) f->findAllTypesForFile(found, name);
-        std::cout << file.getFileNameWithoutExtension() << "\n";
         if (found.isEmpty()) { wrong("it does not open"); return; }
-        what = *found[0];
+        for (const auto* type : found) checkType(*type);
+    }
+    void checkType(const juce::PluginDescription& type) {
+        what = type;
+        std::cout << what.name << "\n";
         auto p = fresh(); if (!p) { wrong("it does not open"); return; }
         const bool effect = !what.isInstrument;
         if (floats != juce::File()) {

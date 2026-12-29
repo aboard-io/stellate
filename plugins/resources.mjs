@@ -1,9 +1,10 @@
-// CMake copies new resources on incremental builds, but leaves the old
-// page behind when a module moves into the shared library.
+// Remove obsolete loose pages when rebuilding a round-two app in place.
 import fs from 'node:fs';
 import path from 'node:path';
-const [data, dir] = process.argv.slice(2);
-const local = new Set(fs.readdirSync(path.join(data, 'native')));
+const dir = process.argv[2];
+if (path.basename(dir) !== 'Resources' || !fs.existsSync(path.join(dir,'Stellate.data')))
+  throw Error('Expected a packed resource directory');
 for (const f of fs.readdirSync(dir)) {
-  if (/\.(webp|js|css|html)$/.test(f) && !local.has(f)) fs.unlinkSync(path.join(dir, f));
+  if (/\.(webp|js|css|html)$/.test(f) || ['bank.txt','plugin.json'].includes(f))
+    fs.unlinkSync(path.join(dir,f));
 }

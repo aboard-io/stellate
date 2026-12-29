@@ -4,6 +4,7 @@
 #include "Core.h"
 #include <juce_audio_utils/juce_audio_utils.h>
 
+namespace native { bool isMain() { return juce::MessageManager::getInstance()->isThisTheMessageThread(); } }
 namespace {
 juce::String operator+(const std::string &a, const juce::String &b) {
     return juce::String(a) + b;

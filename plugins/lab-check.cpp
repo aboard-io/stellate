@@ -28,6 +28,7 @@ template<class F> bool render(F play) {
 }
 static int restarts=0, changes=0;
 static const clap_host_tail_t changed{[](auto*) { ++changes; }};
+namespace native { bool isMain() { return pthread_main_np(); } }
 namespace {
 #include "Notes.h"
 std::string data;
@@ -39,7 +40,7 @@ std::string resource(const char *name) {
 static void ignore(const clap_host_t*) {}
 int main(int argc,char **argv) {
     int index=0;
-    CHECK(argc==3);
+    CHECK(argc==4);
     malloc_logger=[](uint32_t,uintptr_t,uintptr_t,uintptr_t,uintptr_t,uint32_t) {
         if (rendering && pthread_equal(pthread_self(),audioThread)) ++allocations;
     };
@@ -88,7 +89,7 @@ int main(int argc,char **argv) {
     auto entry=(const clap_plugin_entry_t*)dlsym(lib,"clap_entry");
     CHECK(entry && entry->init(argv[1]));
     auto factory=(const clap_plugin_factory_t*)entry->get_factory(CLAP_PLUGIN_FACTORY_ID);
-    auto d=factory->get_plugin_descriptor(factory,0);
+    auto d=factory->get_plugin_descriptor(factory,std::stoul(argv[3]));
     clap_host_t host{CLAP_VERSION,nullptr,"Insert check","Stellate","","1",
         [](auto*,const char*id)->const void*{return !strcmp(id,CLAP_EXT_TAIL)?&changed:nullptr;},
         [](auto*) { ++restarts; },ignore,ignore};

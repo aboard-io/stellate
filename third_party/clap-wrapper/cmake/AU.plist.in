@@ -28,16 +28,6 @@
     <true/>
     <key>AudioComponents</key>
     <array>
-      <dict>
-        <key>name</key><string>${AUV2_MANUFACTURER_NAME}: ${AUV2_OUTPUT_NAME}</string>
-        <key>description</key><string>${AUV2_OUTPUT_NAME}</string>
-        <key>factoryFunction</key><string>wrapAsAUV2_inst0Factory</string>
-        <key>manufacturer</key><string>${AUV2_MANUFACTURER_CODE}</string>
-        <key>subtype</key><string>${AUV2_SUBTYPE_CODE}</string>
-        <key>type</key><string>${AUV2_INSTRUMENT_TYPE}</string>
-        <key>version</key><integer>${version_number}</integer>
-        <key>sandboxSafe</key><true/>
-      </dict>
-    </array>
+@components@    </array>
   </dict>
 </plist>

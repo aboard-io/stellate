@@ -23,7 +23,7 @@
 #include <mutex>
 #include <string_view>
 #include <thread>
-#include <pthread.h>
+namespace native { bool isMain(); }
 #include <vector>
 
 namespace {
@@ -311,8 +311,8 @@ struct Product {
     std::vector<std::vector<float>> stands; // (and where each parameter stands in it: the end of the line)
 
     std::string bankText, uid, version;
-    Product() {
-        const auto j = Json::parse(resource("plugin.json"));
+    explicit Product(const std::string &prefix = {}) {
+        const auto j = Json::parse(resource((prefix + "plugin.json").c_str()));
         uid = "com.stellate.vst." + j["id"].str();
         version = j["version"].str();
         id = j["id"].str();
@@ -358,7 +358,7 @@ struct Product {
         for (const auto &n : j["presets"].items())
             presets.push_back(std::string(n.str().c_str()));
 
-        bankText = resource("bank.txt");
+        bankText = resource((prefix + "bank.txt").c_str());
         auto d = bankText.data();
         auto size = bankText.size();
         for (const char *p = d, *end = d + size; p < end;) {
@@ -404,7 +404,7 @@ class Core {
     int getLatencySamples() const { return told.load(); }
     bool isNonRealtime() const { return offline; }
     const auto &getParameters() const { return params; }
-    Core() : is(product()) {
+    explicit Core(const Product &selected = product()) : is(selected) {
         done.assign(is.knobs.size(), 0.f);
         held.assign(is.knobs.size(), 0);
         moved = std::vector<Moved>(is.knobs.size());
@@ -444,13 +444,13 @@ class Core {
             return;
         const uint32_t now = ++clock;
 
-        const bool here = !defer && pthread_main_np();
+        const bool here = !defer && native::isMain();
         if (!here)
             wanted.store(uint64_t(now) << 32 | uint32_t(i + 1));
         aim(i, now);
         if (here)
             load(i, now);
-        else if (lab) nudge();
+        else if (lab) stirred.store(true);
     }
     const std::string getProgramName(int i) { return is.presets[i]; }
     void prepareToPlay(double rate, int block) {
@@ -835,7 +835,7 @@ class Core {
             proc.moved[k].to = value.load();
             proc.said[k].to = value.load();
             proc.moved[k].at = ++proc.clock;
-            proc.nudge();
+            proc.stirred.store(true);
         }
         const Knob &is() const { return proc.is.knobs[k]; }
         /** a small display asks for a short name */
@@ -859,7 +859,7 @@ class Core {
   private:
     void set(size_t k, float v) { params[k]->value.store(v); }
     void say(size_t k, float v) {
-        if (pthread_main_np())
+        if (native::isMain())
             emit('=', int(k), v);
     }
     bool since(size_t k, uint32_t when) const {
@@ -1010,7 +1010,8 @@ class Core {
         if (!awake.exchange(true)) awake.notify_one();
     }
     void nudge() {
-        if (!stirred.exchange(true) && (lab || !offline)) wake();
+        stirred.store(true);
+        if (lab || !offline) wake();
     }
     // A bounce must hear pending changes even if the main loop is stopped.
     // The worker owns parsing and allocation. Only an offline bounce waits.
@@ -1119,6 +1120,8 @@ class Core {
 
   public:
     void timerCallback() {
+        // Automation publishes only atomics. Wake the worker off the render thread.
+        if (stirred.load() && (lab || !offline)) wake();
         settle();
         if (presetChanged.exchange(false)) emit('p', program.load());
         for (size_t k = 0; k < held.size(); ++k)

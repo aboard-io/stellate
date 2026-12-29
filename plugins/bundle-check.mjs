@@ -1,63 +1,106 @@
-// Verify the metadata after incremental builds too. A default app plist
-// in a component can look valid until a host tries to register the unit.
+// Check what was shipped, including stale resources after incremental builds.
+import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
+import {execFileSync} from 'node:child_process';
+import {inflateSync} from 'node:zlib';
+import {createHash} from 'node:crypto';
 
 const catalog = JSON.parse(fs.readFileSync(new URL('catalog.json', import.meta.url), 'utf8'));
 const binaries = process.argv.slice(2);
-if (!binaries.length) throw new Error('No plug-in bundles');
+const run = (cmd, ...args) => execFileSync(cmd,args,{encoding:'utf8',maxBuffer:32*1024*1024});
+const products = catalog.plugins.filter(p=>binaries.some(b=>b.endsWith('/'+p.name+'.app/Contents/MacOS/'+p.name)));
+assert(products.length && binaries.length === products.length+3);
+const formats = new Set(), classes = new Set();
+let total = 0;
 for (const file of binaries) {
-  const contents = path.resolve(path.dirname(file), '..');
-  const resources = path.join(contents, 'Resources');
-  const plist = JSON.parse(execFileSync('plutil', ['-convert', 'json', '-o', '-',
-    path.join(contents, 'Info.plist')], { encoding: 'utf8' }));
-  const runtime = fs.readFileSync('runtime.txt', 'utf8').trim();
-  const links = execFileSync('otool', ['-L', file], {encoding: 'utf8'});
-  if (!links.includes('@loader_path/../../../' + runtime + ' (') ||
-      !fs.statSync(path.resolve(contents, '../..', runtime)).isFile())
-    throw new Error('Wrong shared library in ' + file);
-  const data = JSON.parse(fs.readFileSync(path.join(resources, 'plugin.json'), 'utf8'));
-  const product = catalog.plugins.find((/** @type {any} */ p) => p.id === data.id);
-  const input = data.kind === 'effect' && path.extname(path.dirname(contents)) === '.app';
-  if (Boolean(plist.NSMicrophoneUsageDescription) !== input) throw new Error('Wrong input permission in ' + file);
-  if (!product || path.basename(file) !== product.name || plist.CFBundleExecutable !== product.name ||
-      plist.CFBundleIdentifier !== catalog.bundlePrefix + '.' + product.id ||
-      plist.CFBundleShortVersionString !== catalog.version)
-    throw new Error('Wrong product identity in ' + file);
-  for (const name of ['plugin.html', 'bank.txt', plist.CFBundleIconFile]) {
-    if (!name || !fs.statSync(path.join(resources, name)).isFile())
-      throw new Error('Missing bundle resource in ' + file);
+  const contents = path.resolve(path.dirname(file),'..'), bundle = path.dirname(contents);
+  const ext = path.extname(bundle), app = ext === '.app';
+  const resources = path.join(contents,'Resources'), name = path.basename(file);
+  const plist = JSON.parse(run('plutil','-convert','json','-o','-',path.join(contents,'Info.plist')));
+  const list = app ? products.filter(p=>p.name===name) : products;
+  if (app) assert.equal(list.length,1);
+  else { assert.equal(name,'Stellate'); formats.add(ext); }
+  assert.equal(plist.CFBundleExecutable,name);
+  assert.equal(plist.CFBundleIdentifier,catalog.bundlePrefix+'.'+(app ? list[0].id : 'suite'));
+  assert.equal(plist.CFBundleShortVersionString,catalog.version);
+  assert.equal(!!plist.NSMicrophoneUsageDescription,app && list[0].kind==='effect');
+  assert.deepEqual(fs.readdirSync(resources).sort(),app ?
+    [plist.CFBundleIconFile,'MainMenu.nib','MainMenu.xib','Stellate.data'].sort() : ['Stellate.data']);
+  for (const line of run('otool','-L',file).split('\n').filter(s=>s.startsWith('\t')))
+    assert.match(line,/^\t\/(usr\/lib|System\/Library)\//,file);
+
+  const packed = fs.readFileSync(path.join(resources,'Stellate.data'));
+  const start = packed.indexOf(10)+1, {ids,index} = JSON.parse(packed.subarray(0,start).toString());
+  assert.deepEqual(ids,list.map(p=>p.id));
+  const seen = new Map();
+  let length = 0;
+  for (const p of list) {
+    const dir = path.join('plugin_data',p.id);
+    const check = (name,src) => {
+      const key = p.id+'/'+name, [offset,size,n] = index[key];
+      const data = inflateSync(packed.subarray(start+offset,start+offset+size));
+      assert(data.length===n && data.equals(fs.readFileSync(src)),key);
+      const hash = createHash('sha256').update(data).digest('hex');
+      if (seen.has(hash)) assert.equal(seen.get(hash),offset,key);
+      else { seen.set(hash,offset); length += size; }
+      delete index[key];
+    };
+    check('plugin.json',path.join(dir,p.kind==='effect'?'host':'','plugin.json'));
+    check('bank.txt',path.join(dir,'bank.txt'));
+    for (const name of fs.readdirSync(path.join(dir,'page'))) check(name,path.join(dir,'page',name));
   }
-  if (path.extname(path.dirname(contents)) !== '.component') continue;
-  const unit = plist.AudioComponents?.[0];
-  if (unit?.manufacturer !== 'Stlt' || unit.subtype !== product.code ||
-      unit.type !== (product.kind === 'effect' ? 'aufx' : 'aumu') ||
-      !unit.factoryFunction || unit.resourceUsage)
-    throw new Error('Wrong Audio Unit registration in ' + file);
-  const symbols = execFileSync('nm', ['-gU', file], { encoding: 'utf8' });
-  if (!symbols.includes(' _' + unit.factoryFunction + '\n'))
-    throw new Error('Missing Audio Unit factory in ' + file);
-}
-// Reproduce single-product removal in a disposable folder. The survivor
-// must load in a fresh process with no other bundle available.
-const claps = binaries.filter(f => f.endsWith('.clap/Contents/MacOS/' + path.basename(f)));
-if (claps.length >= 2) {
-  const dir = fs.mkdtempSync(path.resolve('remove-one-'));
-  try {
-    const runtime = fs.readFileSync('runtime.txt', 'utf8').trim();
-    fs.copyFileSync(runtime, path.join(dir, runtime));
-    const [first, second] = claps.slice(0, 2).map(file => {
-      const root = path.resolve(file, '../../..');
-      const copy = path.join(dir, path.basename(root));
-      fs.cpSync(root, copy, { recursive: true });
-      return copy;
-    });
-    fs.rmSync(first, { recursive: true });
-    execFileSync(path.resolve('clap-check'), [path.join(second, 'Contents/MacOS', path.basename(claps[1]))]);
-    console.log('Loaded', path.basename(second), 'after removing', path.basename(first));
-  } finally {
-    fs.rmSync(dir, {recursive: true, force: true});
+  assert.deepEqual(index,{});
+  assert.equal(start+length,packed.length);
+
+  const bytes = fs.readdirSync(contents,{recursive:true}).reduce((sum,n)=>{
+    const stat = fs.lstatSync(path.join(contents,n));
+    assert(!stat.isSymbolicLink());
+    return sum+(stat.isFile()?stat.size:0);
+  },0);
+  total += bytes;
+  console.log(path.basename(bundle),bytes);
+
+  if (ext === '.component') {
+    assert.equal(plist.AudioComponents.length,list.length);
+    for (const [i,p] of list.entries()) {
+      const u = plist.AudioComponents[i];
+      assert.equal(u.manufacturer,'Stlt');
+      assert.equal(u.subtype,p.code);
+      assert.equal(u.type,p.kind==='effect'?'aufx':'aumu');
+      assert.equal(u.name,catalog.vendor+': '+p.name);
+      assert.equal(u.factoryFunction,'wrapAsAUV2_'+p.code+'Factory');
+      assert(u.sandboxSafe);
+    }
+  }
+  const allowed = app ? ['__mh_execute_header','_main'] : ext==='.clap' ? ['_clap_entry'] : ext==='.vst3' ?
+    ['_GetPluginFactory','_bundleEntry','_bundleExit'] : plist.AudioComponents.map(u=>'_'+u.factoryFunction);
+  for (const arch of run('lipo','-archs',file).trim().split(/\s+/)) {
+    const symbols = run('nm','-arch',arch,'-gmU',file);
+    assert.doesNotMatch(symbols,/weak external/);
+    const exports = symbols.trim().split('\n').filter(Boolean).map(s=>s.split(/\s+/).pop());
+    if (app) assert(exports.every(s=>allowed.includes(s)),file);
+    else assert.deepEqual(exports.sort(),allowed.sort());
+  }
+  const names = new Set(run('strings',file).split('\n').filter(s=>/^S88(Page_|Web_|_Stellate_AU_)/.test(s)));
+  assert.equal(names.size,ext==='.component'?4:2);
+  for (const n of names) {
+    assert.match(n,/_[a-f0-9]{16}(_UI|_View)?$/);
+    assert(!classes.has(n)); classes.add(n);
+  }
+  if (!app) {
+    const temp = fs.mkdtempSync(path.resolve('Moved suite '));
+    try {
+      const moved = path.join(temp,'Other name'+ext);
+      fs.cpSync(bundle,moved,{recursive:true});
+      const image = path.join(moved,'Contents/MacOS',name);
+      if (ext === '.clap') run(path.resolve('clap-check'),image,'0',ids[0]);
+      if (ext === '.vst3') run(path.resolve('vst-check'),image,...list.flatMap(p=>[p.code,p.name]));
+      if (ext === '.component') run(path.resolve('au-check'),image,...list.flatMap((p,i)=>[
+        p.code,plist.AudioComponents[i].type,String(JSON.parse(fs.readFileSync(path.join('plugin_data',p.id,'plugin.json'))).presets.length)
+      ]));
+    } finally { fs.rmSync(temp,{recursive:true,force:true}); }
   }
 }
-console.log(binaries.length, 'bundles checked');
+assert.deepEqual(formats,new Set(['.component','.vst3','.clap']));
+console.log('Total bytes',total);

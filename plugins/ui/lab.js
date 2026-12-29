@@ -8,6 +8,7 @@ for (const q of W.S88Plugin.params) if (q.choices != null) {
   q.names = source.names;
   q.sets[0].t = source.sets[0].t;
 }
+let blocks = 0, lastBlock = -Infinity;
 let panel, page, rate = 48000, dirty = false;
 const get = () => page.song.tracks[0].inserts[0];
 const values = new Map();
@@ -63,6 +64,10 @@ api.opened = () => {
   dirty = true;
 };
 api.measured = o => {
+  if (o.blocks && o.blocks !== blocks) {
+    blocks = o.blocks;
+    lastBlock = performance.now();
+  }
   rate = o.rate || rate;
   if (o.row) {
     M.status = {mix:{insertNow:[o.row]}};
@@ -98,7 +103,7 @@ api.mount = (el,p) => {
   // The single insert uses the shell's preset menu. Only the studio has
   // a second preview engine, a song recording shelf or a track budget.
   M.dspLoad = () => ({fits:[[true]]});
-  const host = {single:true, id:'tracks.0.inserts.0', at:{t:0,slot:0},
+  const host = {single:true, measuring:()=>performance.now()-lastBlock < 300, id:'tracks.0.inserts.0', at:{t:0,slot:0},
     sheet:p.about.sheet, color:p.about.accent, nice:s=>s, song:()=>page.song,
     get, run, paint:()=>{dirty = true;}};
   el.classList.add('pl');

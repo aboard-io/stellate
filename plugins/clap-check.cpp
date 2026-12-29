@@ -26,7 +26,7 @@
 static void ignore(const clap_host_t *) {
 }
 int main(int argc, char **argv) {
-    REQUIRE(argc == 2);
+    REQUIRE(argc == 4);
     void *lib = dlopen(argv[1], RTLD_LOCAL | RTLD_NOW);
     if (!lib)
         std::cerr << dlerror() << std::endl;
@@ -34,9 +34,13 @@ int main(int argc, char **argv) {
     auto entry = (const clap_plugin_entry_t *)dlsym(lib, "clap_entry");
     REQUIRE(entry && entry->init(argv[1]));
     auto f = (const clap_plugin_factory_t *)entry->get_factory(CLAP_PLUGIN_FACTORY_ID);
-    REQUIRE(f && f->get_plugin_count(f) == 1);
-    auto d = f->get_plugin_descriptor(f, 0);
-    REQUIRE(d && d->id);
+    REQUIRE(f && f->get_plugin_count(f) > std::stoul(argv[2]));
+    auto d = f->get_plugin_descriptor(f, std::stoul(argv[2]));
+    REQUIRE(d && d->id && d->id == std::string("com.stellate.vst.") + argv[3]);
+    auto discovery = (const clap_preset_discovery_factory_t *)entry->get_factory(CLAP_PRESET_DISCOVERY_FACTORY_ID);
+    REQUIRE(discovery && discovery->count(discovery) == f->get_plugin_count(f));
+    auto provider = discovery->get_descriptor(discovery, std::stoul(argv[2]));
+    REQUIRE(provider && !strcmp(provider->id, d->id) && !strcmp(provider->name, d->name));
     unsigned rescans = 0;
     static const clap_host_params_t params{
         [](const clap_host_t *h, clap_param_rescan_flags f) {
@@ -98,31 +102,6 @@ int main(int argc, char **argv) {
         REQUIRE(knobs->text_to_value(p, 0x62797073, text, &bypass) && bypass == 1);
     auto tail = (const clap_plugin_tail_t *)p->get_extension(p, CLAP_EXT_TAIL);
     REQUIRE(tail && (ports->count(p,true) ? tail->get(p)>0 : tail->get(p) == (strstr(d->id, "drone-lab") ? 12 : 6) * 48000));
-    // Read the assembled native page exactly as the view would. Every
-    // file in the browser preview must have exactly one identical source.
-    namespace fs = std::filesystem;
-    auto path = fs::absolute(argv[1]);
-    auto resources = path.parent_path().parent_path() / "Resources";
-    auto preview = path;
-    for (int i = 0; i < 7; ++i) preview = preview.parent_path();
-    preview = preview / "plugin_data" / (strrchr(d->id, '.') + 1) / "page";
-    auto asset = (unsigned (*)(const char *, unsigned char *, unsigned))dlsym(lib, "s88_asset");
-    REQUIRE(asset);
-    if (fs::exists(preview)) {
-        auto read = [](fs::path file) {
-            std::ifstream in(file, std::ios::binary);
-            return std::string(std::istreambuf_iterator<char>(in), {});
-        };
-        for (auto &file : fs::directory_iterator(preview)) {
-            auto name = file.path().filename();
-            auto size = asset(name.c_str(), nullptr, 0);
-            REQUIRE(bool(size) != fs::exists(resources / name));
-            std::string actual(size, 0);
-            if (!size) actual = read(resources / name);
-            else REQUIRE(asset(name.c_str(), (unsigned char *)actual.data(), size) == size);
-            REQUIRE(read(file.path()) == actual);
-        }
-    }
     clap_event_param_value_t e{};
     e.header = {sizeof e, 0, 0, CLAP_EVENT_PARAM_VALUE, 0};
     e.param_id = first.id;

@@ -33,11 +33,13 @@ test('the licences of the bodies\' engine travel with the page and with the plug
     assert(packed.includes(plain(read('third_party/' + f))));
 });
 
-test('four formats, with or without a source download', () => {
+test('one disk image, with or without bundled source', () => {
   assert.deepEqual(FORMATS.map(f => f.ext), ['clap', 'vst3', 'component', 'app']);
   const disk = { file: 'plug.dmg', bytes: 1000 }, page = { disk, version: '1', plugins: [] };
   assert.doesNotMatch(downloadPage({ ...page, source: null }), /Source code|AGPL|JUCE/);
-  assert.match(downloadPage({ ...page, source: { file: 'source.zip', bytes: 123 } }), /href="source.zip"/);
+  const html = downloadPage({ ...page, source: { file: 'source.zip', bytes: 123 } });
+  assert.match(html,/Source code is included/);
+  assert.equal(html.match(/ download>/g)?.length,1);
 });
 
 test('nothing is built over the source, even where a build says a folder is its own', () => {

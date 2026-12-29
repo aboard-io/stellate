@@ -297,7 +297,16 @@ IPluginFactory *GetPluginFactoryEntryPoint()
       TUID lcid;
       Crypto::uuid_object g;
 
-#ifdef CLAP_VST3_TUID_STRING
+#ifdef STELLATE_CLASS_IDS
+#include "StellateIDs.h"
+      Steinberg::FUID f;
+      if (f.fromString(classIDs[ctr]))
+      {
+        memcpy(&g, f.toTUID(), sizeof(TUID));
+        memcpy(&lcid, &g, sizeof(TUID));
+      }
+      else
+#elif defined(CLAP_VST3_TUID_STRING)
       Steinberg::FUID f;
       if (f.fromString(CLAP_VST3_TUID_STRING))
       {

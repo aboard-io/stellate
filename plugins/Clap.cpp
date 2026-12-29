@@ -20,14 +20,34 @@ constexpr clap_id byps = 0x62797073;
 bool same(const char *a, const char *b) {
     return a && !strcmp(a, b);
 }
-const clap_plugin_descriptor_t *descriptor() {
-    const auto &d = product();
-    static const char *features[] = {d.effect() ? CLAP_PLUGIN_FEATURE_AUDIO_EFFECT
-                                                : CLAP_PLUGIN_FEATURE_INSTRUMENT,
-                                     CLAP_PLUGIN_FEATURE_STEREO, nullptr};
-    static const clap_plugin_descriptor_t desc = {
-        CLAP_VERSION, d.uid.c_str(), d.name.c_str(), "Stellate", "", "", "", d.version.c_str(), "", features};
-    return &desc;
+struct Entry {
+    Product product;
+    const char *features[3];
+    clap_plugin_descriptor_t desc;
+    clap_preset_discovery_provider_descriptor_t provider;
+    explicit Entry(const std::string &id)
+        : product(id + "/"),
+          features{product.effect() ? CLAP_PLUGIN_FEATURE_AUDIO_EFFECT : CLAP_PLUGIN_FEATURE_INSTRUMENT,
+                   CLAP_PLUGIN_FEATURE_STEREO, nullptr},
+          desc{CLAP_VERSION, product.uid.c_str(), product.name.c_str(), "Stellate", "", "", "",
+               product.version.c_str(), "", features},
+          provider{CLAP_VERSION, desc.id, desc.name, desc.vendor} {}
+};
+const auto &entries() {
+    static const auto all = [] {
+        std::deque<Entry> items;
+        std::istringstream names(native::file("products"));
+        for (std::string id; names >> id;) {
+            auto &p = items.emplace_back(id).product;
+            if (p.id != id || p.bank.empty() || p.knobs.empty()) return std::deque<Entry>{};
+        }
+        return items;
+    }();
+    return all;
+}
+const Entry *lookup(const char *id) {
+    for (auto &e : entries()) if (same(id, e.desc.id)) return &e;
+    return nullptr;
 }
 #include "Notes.h"
 struct Plugin {
@@ -64,8 +84,8 @@ struct Plugin {
     std::array<Change, 8192> queue{};
     std::atomic<unsigned> read{0}, write{0};
     bool reporting = false;
-    explicit Plugin(const clap_host_t *h)
-        : host(h), device(core.lab && h->name && same(h->name,"CLAP-Wrapper-As-Standalone")) {
+    Plugin(const clap_host_t *h, const Product &product)
+        : core(product), host(h), device(core.lab && h->name && same(h->name,"CLAP-Wrapper-As-Standalone")) {
         for (auto &k : core.is.knobs) {
             // The installed formats have always used this hash of the stable ASCII key.
             uint32_t id = 0;
@@ -421,7 +441,7 @@ const clap_plugin_gui_t gui{
         if (s.core.width > 0)
             s.width = s.core.width;
         adjust(p, &s.width, &s.height);
-        s.view = native::page(&s, [](void *v, const std::string &text) {
+        s.view = native::page(s.core.is.id, &s, [](void *v, const std::string &text) {
             auto &s = *static_cast<Plugin *>(v);
             auto keep = s.lifetime;
             auto a = Json::parse(text);
@@ -512,17 +532,13 @@ const clap_plugin_preset_load_t load{[](P p, uint32_t kind, const char *, const 
     return true;
 }};
 using Provider = clap_preset_discovery_provider_t;
-const clap_preset_discovery_provider_descriptor_t *provider() {
-    static const clap_preset_discovery_provider_descriptor_t d{CLAP_VERSION, descriptor()->id,
-                                                               descriptor()->name, descriptor()->vendor};
-    return &d;
-}
 const clap_preset_discovery_factory_t presets{
-    [](auto *) { return 1u; }, [](auto *, uint32_t i) { return i ? nullptr : provider(); },
+    [](auto *) { return uint32_t(entries().size()); }, [](auto *, uint32_t i) { return i < entries().size() ? &entries()[i].provider : nullptr; },
     [](auto *, const clap_preset_discovery_indexer_t *idx, const char *id) -> const Provider * {
-        if (!same(id, provider()->id))
+        auto *e = lookup(id);
+        if (!e)
             return nullptr;
-        return new Provider{provider(),
+        return new Provider{&e->provider,
                             const_cast<clap_preset_discovery_indexer_t *>(idx),
                             [](const Provider *p) {
                                 auto *idx =
@@ -532,13 +548,13 @@ const clap_preset_discovery_factory_t presets{
                                 return idx->declare_location(idx, &loc);
                             },
                             [](const Provider *p) { delete p; },
-                            [](const Provider *, uint32_t kind, const char *,
+                            [](const Provider *p, uint32_t kind, const char *,
                                const clap_preset_discovery_metadata_receiver_t *r) {
                                 if (kind != internal)
                                     return false;
-                                clap_universal_plugin_id_t id{"clap", descriptor()->id};
+                                clap_universal_plugin_id_t id{"clap", p->desc->id};
                                 unsigned i = 0;
-                                for (auto &name : product().presets) {
+                                for (auto &name : lookup(p->desc->id)->product.presets) {
                                     // The wrapper sorts keys as strings before numbering programs.
                                     char key[16];
                                     snprintf(key, sizeof key, "%08u", i++);
@@ -609,13 +625,14 @@ const void *extension(P p, const char *id) {
     return nullptr;
 }
 const clap_plugin_factory_t factory{
-    [](auto *) { return 1u; }, [](auto *, uint32_t i) { return i ? nullptr : descriptor(); },
+    [](auto *) { return uint32_t(entries().size()); }, [](auto *, uint32_t i) { return i < entries().size() ? &entries()[i].desc : nullptr; },
     [](auto *, const clap_host_t *h, const char *id) -> P {
-        if (!h || !clap_version_is_compatible(h->clap_version) || !same(id, descriptor()->id))
+        auto *e = lookup(id);
+        if (!e || !h || !clap_version_is_compatible(h->clap_version))
             return nullptr;
-        auto *s = new Plugin(h);
+        auto *s = new Plugin(h, e->product);
         s->lifetime.reset(s);
-        s->api = {descriptor(),
+        s->api = {&e->desc,
                   s,
                   [](P p) {
                       self(p).init();
@@ -644,7 +661,7 @@ const clap_plugin_factory_t factory{
     }};
 } // namespace
 extern "C" CLAP_EXPORT const clap_plugin_entry_t clap_entry{
-    CLAP_VERSION, [](const char *) { return !product().bank.empty() && !product().knobs.empty(); }, []() {},
+    CLAP_VERSION, [](const char *) { return !entries().empty(); }, []() {},
     [](const char *id) -> const void * {
         if (same(id, CLAP_PLUGIN_FACTORY_ID))
             return &factory;

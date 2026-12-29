@@ -228,13 +228,11 @@ void CLAP_WRAPPER_TIMER_CALLBACK(CFRunLoopTimerRef timer, void *info)
 
 bool CLAP_WRAPPER_FILL_AUCV(AudioUnitCocoaViewInfo *viewInfo)
 {
-  // now we are in m&m land..
-  auto bundle = [NSBundle bundleForClass:[CLAP_WRAPPER_COCOA_CLASS class]];
-
-  if (bundle)
+  // Another revision with the same bundle identifier can already be loaded.
+  const auto path = os::getPluginPath();
+  if (!path.empty())
   {
-    // Get the URL for the main bundle
-    NSURL *url = [bundle bundleURL];
+    NSURL *url = [NSURL fileURLWithPath:@(path.c_str()) isDirectory:YES];
     CFURLRef cfUrl = (__bridge CFURLRef)url;
     CFRetain(cfUrl);
 

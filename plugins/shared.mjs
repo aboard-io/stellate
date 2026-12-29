@@ -1,54 +1,45 @@
 // SPDX-License-Identifier: MIT
-// Only exact matches across products go in the shared library. Keep the
-// browser preview complete. Native pages get the same files through s88:.
+// One index per bundle. Each byte-identical resource has one compressed
+// extent, even if different products call it by different names.
 import fs from 'node:fs';
 import path from 'node:path';
-import { deflateSync } from 'node:zlib';
+import {createHash} from 'node:crypto';
+import {deflateSync} from 'node:zlib';
+
 export function splitPages(out, ids) {
-  const occurrences = new Map();
-  for (const id of ids) {
-    const dir = path.join(out, id, 'page');
-    for (const name of fs.readdirSync(dir)) {
-      const bytes = fs.readFileSync(path.join(dir, name));
-      const previous = occurrences.get(name);
-      if (previous) previous.shared = previous.shared !== false && bytes.equals(previous.bytes);
-      else occurrences.set(name, { bytes });
+  const blobs = new Map();
+  const entries = ids.map(id => {
+    const dir = path.join(out, id), page = path.join(dir, 'page');
+    const about = JSON.parse(fs.readFileSync(path.join(dir,'plugin.json'),'utf8'));
+    const files = new Map();
+    function add(name, file) {
+      const bytes = fs.readFileSync(file);
+      const key = createHash('sha256').update(bytes).digest('hex');
+      if (!blobs.has(key)) blobs.set(key, {data:deflateSync(bytes, {level:9}), size:bytes.length});
+      files.set(name, key);
     }
-  }
-  const shared = [...occurrences].filter(([, v]) => v.shared);
-  const write = (f, bytes) => {
-    if (!fs.existsSync(f) || !fs.readFileSync(f).equals(Buffer.from(bytes))) fs.writeFileSync(f, bytes);
-  };
-  for (const id of ids) {
-    const dir = path.join(out, id, 'native');
-    fs.mkdirSync(dir, {recursive: true});
-    const local = new Set();
-    for (const name of fs.readdirSync(path.join(out, id, 'page'))) {
-      if (occurrences.get(name).shared) continue;
-      local.add(name);
-      write(path.join(dir, name), fs.readFileSync(path.join(out, id, 'page', name)));
-    }
-    for (const name of fs.readdirSync(dir)) if (!local.has(name)) fs.unlinkSync(path.join(dir, name));
-  }
-  const rows = shared.map(([name, {bytes}]) => {
-    const data = deflateSync(bytes, {level: 9});
-    const literal = data.toString('hex').replace(/../g, x => '\\x' + x);
-    return '    {' + JSON.stringify(name) + ', "' + literal + '", ' + data.length + ', ' + bytes.length + '},';
+    add('plugin.json', path.join(dir, about.kind === 'effect' ? 'host' : '', 'plugin.json'));
+    add('bank.txt', path.join(dir, 'bank.txt'));
+    for (const name of fs.readdirSync(page).sort()) add(name,path.join(page,name));
+    return {id, files};
   });
-  write(path.join(out, 'Assets.cpp'), `#include <cstring>
-#include <zlib.h>
-extern "C" unsigned s88_asset(const char *name, unsigned char *destination, unsigned capacity) {
-  static const struct { const char *name, *data; unsigned compressed, size; } assets[] = {
-${rows.join('\n')}
-    {nullptr, nullptr, 0, 0}
-  };
-  for (auto &a : assets) {
-    if (!a.name || strcmp(a.name, name)) continue;
-    if (!destination) return a.size;
-    uLongf n = capacity;
-    return uncompress(destination, &n, (const Bytef *)a.data, a.compressed) == Z_OK ? n : 0;
+  function pack(folder, products) {
+    const index = {}, offsets = new Map(), chunks = [];
+    let pos = 0;
+    for (const {id, files} of products) for (const [name,key] of files) {
+      if (!offsets.has(key)) {
+        const {data,size} = blobs.get(key);
+        offsets.set(key,[pos,data.length,size]);
+        chunks.push(data);
+        pos += data.length;
+      }
+      index[id+'/'+name] = offsets.get(key);
+    }
+    const dest = path.join(out,folder,'Stellate.data');
+    fs.mkdirSync(path.dirname(dest),{recursive:true});
+    const data = Buffer.concat([Buffer.from(JSON.stringify({ids:products.map(p=>p.id),index})+'\n'),...chunks]);
+    if (!fs.existsSync(dest) || !fs.readFileSync(dest).equals(data)) fs.writeFileSync(dest,data);
   }
-  return 0;
-}
-`);
+  pack('suite',entries);
+  for (const entry of entries) pack(entry.id,[entry]);
 }

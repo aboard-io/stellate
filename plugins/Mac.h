@@ -2,11 +2,12 @@
 #pragma once
 #include <string>
 namespace native {
+bool isMain();
 std::string file(const char *);
 void onMain(void *, void (*)(void *));
 void *timer(void *, bool (*)(void *));
 void stop(void *);
-void *page(void *, std::string (*)(void *, const std::string &));
+void *page(const std::string &, void *, std::string (*)(void *, const std::string &));
 void close(void *);
 void resize(void *, int, int);
 void show(void *, bool);

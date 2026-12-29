@@ -27,14 +27,14 @@ There are four faces to choose from:
 | **Web** | Full page | The browser | Web Audio, Web MIDI | Live. Installs and works offline |
 | **Mac app** | Full page | The app's web view | JUCE | The `STELLATE88_Standalone` target. Compiles and starts; its window has not been checked end to end |
 | **iOS app** | Full page, one instrument | Web view | JUCE | The web app, and an Xcode build of an app and an AUv3 (`cmake/ios.cmake`, [IPHONE.md](IPHONE.md)). Builds again; not yet checked on hardware |
-| **Plug-ins** | One instrument or effect | Its own page | The music program | Native CLAP, VST3, Audio Unit and standalone builds in testing. See [the check record](JUCE-FREE-ROUND2.md). |
+| **Plug-ins** | One instrument or effect | Its own page | The music program | Native CLAP, VST3, Audio Unit and standalone builds in testing. See [the plug-in builds](#plug-ins). |
 | **Whole-studio plug-in** | Full page | Web view | The music program | The same `STELLATE88` target makes VST3 and AU |
 | **Text** | Text | Node | Files, and audio out | `tests/headless.js` starts in 0.6 s. No program to install |
 | **Ableton Move** | Controls | A small JavaScript engine | Schwung, unofficial | Silverfish as a module (`node tools/build.mjs move`), tried in a stand-in host on a Mac. Not yet compiled for a Move, or run on one ([CONTROLS.md](CONTROLS.md)) |
 
 ### Plug-ins
 
-Each is a product of its own, with a name, a picture, presets and a package. `plugins/catalog.json` is the list. To add one, add an entry.
+The host lists each product with its own name, ID, editor and presets. `plugins/catalog.json` is the list. To add one, add an entry.
 
 | Kind | Plug-ins | Where the sound comes from |
 | --- | --- | --- |
@@ -75,7 +75,7 @@ See the [Lab settings and checks](LAB-PLUGINS.md) for the effects. Patches, patt
 
 STELLATE 88's saved state has two songs: the one the engine plays, and the page's own, whole (`Studio::pageSong`, `tellPage` in `ui/bridge.js`). The engine has a studio as the tracks that play it, and is never sent the labs, the film or a track's other kinds. The page opens its own again. If the engine's song has changed since the page last sent its own (a note recorded, a level moved by the host), the state also has the engine's song from that moment, and the page adds the difference.
 
-A move by the host lands in the West Distributor at the start of the block it comes in, eased over 4 ms. The Labs read automation at each block boundary. In the remaining instruments, a change wakes a worker that puts it in the song. The engine takes the result at a block boundary. Successive points can coalesce.
+A move by the host lands in the West Distributor at the start of the block it comes in, eased over 4 ms. The Labs read automation at each block boundary. In the remaining instruments, the main timer sees the change and wakes a worker that puts it in the song. The engine takes the result at a block boundary. Successive points can coalesce.
 
 The Drone Lab's Key and Octave move the drone its Play button holds. A key played by hand or by the host sounds at its own pitch, whatever they say.
 
@@ -84,17 +84,25 @@ The Drone Lab's Key and Octave move the drone its Play button holds. A key playe
     cmake -S . -B build/clap -G Ninja -DCMAKE_BUILD_TYPE=Release \
       -DS88_MAC_VSTS=ON -DS88_PLUGINS=OFF -DS88_PRODUCTS=silverfish \
       -DS88_LTO=OFF -DFETCHCONTENT_FULLY_DISCONNECTED=ON
-    cmake --build build/clap -j4 --target plugins clap-check incoming-check notes-check
-    ctest --test-dir build/clap -R '^(clap_silverfish|plugin_incoming|plugin_notes|plugin_bundles|plugins_no_juce)$'
+    cmake --build build/clap -j4 --target plugins clap-check au-check vst-check incoming-check notes-check
+    ctest --test-dir build/clap -R '^(clap_silverfish|plugin_au|plugin_vst|plugin_incoming|plugin_notes|plugin_bundles|plugins_no_juce)$'
 
 Use comma-separated catalog IDs in `S88_PRODUCTS`. Leaving it empty
-selects all 16 instruments and 10 effects. Each bundle keeps its own bank, icon and page data.
-The shared engine and common page files live in the versioned library
-named in `runtime.txt`. Keep that file beside the bundles in each format
-folder. The installer gives the library a separate receipt per format.
-The remover leaves it there so other plug-ins can still load.
-After removing the last plug-in in that folder, its unused libraries
-can be removed by hand.
+selects all 16 instruments and 10 effects. The three self-contained bundles
+are `Stellate.clap`, `Stellate.vst3` and `Stellate.component` under
+`Stellate_artefacts/Release`. Each links the engine privately. Each carries one
+`Contents/Resources/Stellate.data` archive with a per-product index and one
+compressed copy of each distinct file. A standalone app has its own executable,
+icon, page and bank. The app opens without any other product installed.
+
+The `plugins` target also runs `tests/browser/plugin-pages.mjs` on the baked
+pages. It requires Chromium or Chrome and the project Node dependencies.
+It checks rendered pixels, clipping, errors, missing assets and words, gestures
+and automation. Set `SHOTS` to save screenshots. The native checks open copies
+with new names, inspect dependencies and exports, and query VST3 classes and AU
+factories in process. The AU probe calls the SDK dispatch table directly
+without registering a component.
+
 An optional local source tree in `-DS88_CHECK_JUCE=...` adds the
 comparison host and the settings and shell fixtures. No product links it.
 
@@ -114,7 +122,7 @@ It then plays each one live, with the sound on a second thread: blocks of changi
 
 **The other checks.** `plugins/settings-check.cpp` (ctest `plugin_settings`) takes every setting of every plug-in. It puts each at its ends and its middle and reads it back, from the host's side and from the song's. It reads the value as text and types that text in. It moves each one while a note sounds, and fails if the sound jumps by more than 0.01 of full scale at each block. It saves, opens again and compares the sound, opens a state from before the settings were there, and sees that a knob turned on the page is one gesture and that the host is never told what it said itself. `--cost` says how long each takes to open and what it costs while nothing plays. `plugins/shell-check.cpp` is the shell without JUCE's wrappers. It is given blocks longer than it was told to expect, because JUCE's VST3 wrapper has no room for those and fails before the shell sees them. It also checks which change wins when a preset and automation meet, and that an edit made in one preset never lands in another. `node tests/browser/plugin-pages.mjs` opens the catalog pages in a browser and uses a control, a preset and a key on each.
 
-**The installer** (`tools/package_mac_vsts.mjs`, `plugins/installer/`) asks for the formats once, then lists the plug-ins by kind, with a line about each. A plug-in is installed in every format that is on. Apps are off until chosen. It can install for everyone, or for one person, in their home folder. Its pages are web pages. `node plugins/installer/look.mjs dist/plugins/pages OUT` draws them in a window like the installer's, in light and dark.
+**The installer** (`tools/package_mac_vsts.mjs`, `plugins/installer/`) comes on one disk image with the remover. Each selected format installs the whole collection. Standalone apps are selected individually and start off. The download page offers just the disk image. With `S88_PLUGIN_SOURCE=1` the disk also contains a source archive. It can install for everyone, or for one person, in their home folder. Its pages are web pages. `node plugins/installer/look.mjs dist/plugins/pages OUT` draws them in a window like the installer's, in light and dark.
 
 | What | Where it goes |
 | --- | --- |
@@ -139,7 +147,7 @@ sources. It is optional. This packaging path rejects legacy builds.
 
 `NAME` is a keychain profile, made once with `xcrun notarytool store-credentials NAME`: the key stays in the keychain. On a machine with no profile, an App Store Connect key does: `APPLE_API_KEY_PATH`, `APPLE_API_KEY_ID` and `APPLE_API_ISSUER_ID`. Prefer the profile: Apple's tool takes the path and the ids only as arguments, which others on the same machine can see while it runs. None of these is ever printed. It then signs each plug-in from the inside out with the hardened runtime and a timestamp, sends them to Apple, fastens Apple's answer to each, and does the same for the packages and the disk image. Only the standalone effects request audio input.
 
-- An installer needs both certificates. Without the "Developer ID Installer" one it says so before it starts, and makes one zip of the signed plug-ins, to be put in their folders by hand.
+- An installer needs both certificates. A signed release stops before packaging if the Developer ID Installer certificate is missing.
 - **On GitHub:** Actions > "Mac plug-ins" > Run workflow builds the same thing on GitHub's Mac (`.github/workflows/mac-plugins.yml`). It runs only by hand, and keeps what it made with the run. With "sign" ticked it needs both certificates, exported together from Keychain Access as one `.p12`. Put them there yourself, and give no password on a command line: `base64 -i stellate.p12 | gh secret set MACOS_CERTIFICATE_P12`, then `gh secret set MACOS_CERTIFICATE_PASSWORD`, which asks. The first lines of the workflow name the three for Apple's check. Delete the `.p12` afterwards.
 - `--rehearse` goes through every step signed ad hoc, and prints what it would send to Apple instead of sending it.
 

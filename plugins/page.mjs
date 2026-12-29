@@ -18,7 +18,7 @@ const catalog = JSON.parse(fs.readFileSync(path.join(HERE, 'catalog.json'), 'utf
 // never turns to a language it has no words in.
 const LANG = ['lib/l10n/fluent.js', 'lib/l10n/index.js', 'music-labels.js'], words = new Map(), folder = path.join(UI, 'locales/en');
 for (const f of fs.readdirSync(folder).filter(f => f.endsWith('.ftl')).sort()) for (const m of read('locales/en/' + f).replace(/^#.*\n/gm, '').split(/^(?=-?[a-zA-Z][\w-]* *=)/m)) { const id = /^(-?[a-zA-Z][\w-]*) *=/.exec(m); if (id) words.set(id[1], m.trimEnd()); }
-const said = text => { const out = new Set(), take = id => { if (out.has(id) || !words.has(id)) return; out.add(id); for (const m of words.get(id).matchAll(/\{ *(-?[a-zA-Z][\w-]*)/g)) take(m[1]); }; for (const m of text.matchAll(/(['"`])([a-z][\w-]*)\1/g)) take(m[2]); for (const m of text.matchAll(/\b(?:t|msg)\((['"`])([a-z][\w-]*-)\1 *\+/g)) for (const id of words.keys()) if (id.startsWith(m[2])) take(id); return [...out].map(id => words.get(id)).join('\n'); };
+const said = text => { const out = new Set(), take = id => { if (out.has(id) || !words.has(id)) return; out.add(id); for (const m of words.get(id).matchAll(/\{ *(-?[a-zA-Z][\w-]*)/g)) take(m[1]); }; for (const m of text.matchAll(/(['"`])([a-z][\w-]*)\1/g)) take(m[2]); for (const m of text.matchAll(/\b(?:t|msg)\((['"`])([a-z][\w-]*-)\1 *\+/g)) for (const id of words.keys()) if (id.startsWith(m[2])) take(id); if (text.includes('M.labMessage')) for (const id of words.keys()) if (id.startsWith('labs-')) take(id); return [...out].map(id => words.get(id)).join('\n'); };
 const { files: _, ...english } = JSON.parse(read('locales/en/manifest.json'));
 
 const SONG = ['model.js', 'os/doc/ops.js'], PLAIN = { css: ['kit/plain.css', '@shell.css'], js: ['kit/frames.js', 'kit/keybed.js', 'kit/typed.js', 'kit/plain.js', 'kit/controls.js', '@shell.js'] };
@@ -95,7 +95,7 @@ function compactLab(out, id, about) {
 let short = 0;
 for (const e of catalog.plugins) {
   if (only.length && !only.includes(e.id)) continue; const p = PAGES[e.kind](e), dir = path.join(out, e.id, 'page'), about = fs.readFileSync(path.join(out, e.id, 'plugin.json'), 'utf8');
-  const css = [...p.css, ...PLAIN.css], js = ['faults.js', 'kit/sizes.js', '@moves.js', ...p.js.filter(f => f.startsWith('@') === false || f === '@song.js'), ...PLAIN.js, ...(p.after || []), ...p.js.filter(f => f.startsWith('@') && f !== '@song.js')], files = new Map(), flat = f => f.replace('@', '').replaceAll('/', '__');
+  const css = [...p.css, ...PLAIN.css], js = ['faults.js', 'kit/sizes.js', '@moves.js', ...p.js.filter(f => f.startsWith('@') === false || f === '@song.js'), ...PLAIN.js, ...(p.after || []), ...p.js.filter(f => f.startsWith('@') && f !== '@song.js')], files = new Map(), flat = f => f.replace('@', 'plug__').replaceAll('/', '__');
   const later = js.indexOf('os/app/modular.js'); if (later >= 0) { js.splice(later, 1); js.splice(js.indexOf('@song.js') + 1, 0, 'os/app/modular.js'); }
   // (a script with a sheet of its own name is drawn by it)
   const sheets = js.map(f => f.replace(/\.js$/, '.css')).filter(f => !css.includes(f) && f !== 'kit/picker.css' /* (nothing is picked in a plug-in's window) */ && fs.existsSync(f.startsWith('@') ? path.join(HERE, 'ui', f.slice(1)) : path.join(UI, f))).map(f => `${f} is not among its sheets`);
@@ -105,19 +105,17 @@ for (const e of catalog.plugins) {
   const script = f => f === 'kit/icons.js' ? read(f).replace("if (t) new Function('window', t)(box);",
     () => '(function(window){\n' + read('kit/iconsvg.js') + '\n})(box);') : read(f);
   const scripts = js.map(f => '// ' + f + '\n' + script(f)).join('\n;\n'), talk = LANG.map(read);
-  files.set('page.js', `window.S88Catalog=${JSON.stringify({ en: { ...english, words: true } })};window.S88Words={en:[${JSON.stringify(said(talk.slice(2) + scripts + (e.kind === 'effect' ? [...words.keys()].filter(k => /^(fxface|labs|looplab|\w+lab-title|fx-time)/.test(k)).map(k => JSON.stringify(k)).join(' ') : '')))}]};\nwindow.S88Plugin=${e.kind==='effect' ? compactLab(out,e.id,about) : about.trim()};window.S88PluginFiles=${JSON.stringify({ ...(js.includes('kit/icons.js') ? { 'kit/iconsvg.js': '' } : {}), ...(js.includes('model.js') ? { 'tables.json': '[]', 'tables.wav': '' } : {}), ...(p.data ? p.data() : {}) })};\n`);
+  files.set('page.js', `window.S88Catalog=${JSON.stringify({ en: { ...english, words: true } })};window.S88Words={en:[${JSON.stringify(said(talk.slice(2) + scripts + (e.kind === 'effect' ? [...words.keys()].filter(k => /^(fxface|labs|looplab|\w+lab-title|fx-time)/.test(k)).map(k => JSON.stringify(k)).join(' ') : '')))}]};\nwindow.S88Plugin=${e.kind==='effect' ? compactLab(out,e.id,about) : about.trim()};window.S88PluginFiles=${JSON.stringify({ 'faults.json': '{}', ...(js.includes('kit/icons.js') ? { 'kit/iconsvg.js': '' } : {}), ...(js.includes('model.js') ? { 'tables.json': '[]', 'tables.wav': '' } : {}), ...(p.data ? p.data() : {}) })};\n`);
   if (scripts.includes("new Function(")) throw Error(e.id + ': dynamic page code');
-  if (e.kind === 'effect') {
-    // All ten use the same help and localized marks. Ship that table once.
-    const [language, data] = files.get('page.js').split('window.S88Plugin=');
-    files.set('lab-words.js', compact('lab-words.js',language));
-    files.set('page.js','window.S88Plugin='+data);
-  }
-  files.set('page.js', compact('page.js', files.get('page.js')));
+  // Families share their vocabulary independently of preset and parameter data.
+  const [language, data] = files.get('page.js').split('window.S88Plugin=');
+  files.set('words.js', compact(e.id+'-words.js', language));
+  files.set('page.js', compact('page.js','window.S88Plugin='+data));
   const modules = [...LANG, ...js];
+  if (new Set(modules.map(flat)).size !== modules.length) throw Error(e.id + ': duplicate module name');
   for (const f of modules) files.set(flat(f), compact(flat(f), script(f)));
   const tags = modules.map(f => `<script src="${flat(f)}"></script>`).join('');
-  files.set('plugin.html', read('@plugin.html').replace('<script src="page.js">', e.kind==='effect' ? '<script src="lab-words.js"></script><script src="page.js">' : '<script src="page.js">').replace('</body>', tags + '</body>').replace('<!--css-->', css.map(f => `<link rel="stylesheet" href="${f.replace('@', '')}">`).join('')).replaceAll('{{kind}}', e.kind).replaceAll('{{name}}', e.name));
+  files.set('plugin.html', read('@plugin.html').replace('<script src="page.js">', '<script src="words.js"></script><script src="page.js">').replace('</body>', tags + '</body>').replace('<!--css-->', css.map(f => `<link rel="stylesheet" href="${f.replace('@', 'plug__')}">`).join('')).replaceAll('{{kind}}', e.kind).replaceAll('{{name}}', e.name));
   for (const f of p.files || []) {
     dependencies.add(path.join(UI, f));
     files.set(flat(f), fs.readFileSync(path.join(UI, f)));

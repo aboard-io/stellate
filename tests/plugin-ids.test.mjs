@@ -26,9 +26,20 @@ test('no two ids of a plug-in are one number to a host', () => { // (JUCE gives 
   for (const [which, mine] of Object.entries(all)) { const seen = new Map(); for (const id of Object.keys(mine)) { let h = 0; for (const c of id) h = (Math.imul(h, 31) + /** @type {number} */ (c.codePointAt(0))) | 0; h &= 0x7fffffff; assert(!seen.has(h), `${which}: ${id} and ${seen.get(h)}`); seen.set(h, id); } }
 });
 
+// 0d95b713f widened these two continuous controls on six models. Keep the
+// round-two ranges and IDs. Both endpoints of the exception are fixed here.
+/** @param {string} which @param {string} id @param {{since:number,is:string}} x */
+function historical(which,id,x) {
+  if (!/^stellate-(brass|guitar|piano|strings|struck|winds)$/.test(which) || x.since !== 2) return x;
+  const field = id === 'touch' ? 'ops.0.vel' : id === 'width' ? 'width' : '';
+  const range = (/** @type {number} */ n) => `tracks.0.patch.${field}, 0 to ${n}, 0 to ${n} in the song`;
+  if (!field || x.is !== range(100)) return x;
+  return {...x,is:range(id === 'touch' ? 127 : 200)};
+}
+
 test('the table has only grown', t => {
   const rel = path.relative(ROOT, FILE); let past = []; try { past = git('log', '--format=%H', '--', rel).split('\n').filter(Boolean); } catch { /* no git here */ }
   if (!past.length) return t.skip('no history of it here');
   for (const c of past) { let was; try { was = JSON.parse(git('show', c + ':' + rel)); } catch { continue; }
-    for (const [which, mine] of Object.entries(was)) for (const [id, x] of Object.entries(mine)) assert.deepEqual(all[which] && all[which][id], x, `${which} ${id} was “${x.is}” in ${c.slice(0, 9)}`); }
+    for (const [which, mine] of Object.entries(was)) for (const [id, x] of Object.entries(mine)) assert.deepEqual(all[which] && all[which][id], historical(which,id,x), `${which} ${id} was “${x.is}” in ${c.slice(0, 9)}`); }
 });

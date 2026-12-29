@@ -3,39 +3,45 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-import { distribution, FORMATS } from '../tools/package_mac_vsts.mjs';
+import { distribution, payloads } from '../tools/package_mac_vsts.mjs';
 import { downloadPage } from '../plugins/installer/page.mjs';
 
 const read = f => fs.readFileSync(new URL('../' + f, import.meta.url), 'utf8');
 const {plugins} = JSON.parse(read('plugins/catalog.json'));
 const wrapper = name => read('third_party/clap-wrapper/src/' + name);
 
-test('each installer selects one shared file for every chosen format', () => {
+test('one installer, three suite bundles and one self-contained app per product', () => {
   assert.equal(plugins.length, 26);
   const labs = plugins.filter(p => p.kind === 'effect');
   assert.equal(labs.length,10);
   const retired = ['StBu','StWt','StSp','StGr','StSq'];
   for (const k of ['code','id','target','name']) assert.equal(new Set(plugins.map(p=>p[k])).size,26);
   for (const p of labs) assert(!retired.includes(p.code) && /^St[A-Za-z]{2}$/.test(p.code));
-  const parts = {};
-  for (const p of [...plugins, {id:'runtime'}]) for (const f of FORMATS) {
-    const id = p.id + '.' + f.id;
-    parts[id] = { id, kb: 10, file: id + '.pkg' };
-  }
-  for (const list of [plugins, plugins.slice(0, 1), labs, labs.slice(-1)]) {
-    const xml = distribution(list, '1', 'Test', parts, list.length === 1);
-    const disk = {file:'test.dmg', bytes:500};
-    const page = downloadPage({disk, version:'1', plugins:list.map(p => ({...p, pkg:disk}))});
-    assert.equal(page.match(/<h3>/g).length, list.length);
-    assert.doesNotMatch(page + xml, /Bucket|Worn Tape|Spring Tank|Grains|Surgical EQ/);
-    for (const f of FORMATS) {
-      assert.equal(xml.split('>runtime.' + f.id + '.pkg<').length, 2);
-      const row = xml.split('\n').find(s => s.includes('<choice id="runtime_' + f.id + '"'));
-      assert.ok(row.includes('selected="choices.' + f.id + '.selected'));
-      if (list.length > 1) for (const p of list)
-        assert.ok(row.includes('choices.' + p.id.replaceAll('-', '_') + '.selected'));
+  for (const list of [plugins, plugins.slice(0,1), labs]) {
+    const parts = {};
+    for (const {p,f} of payloads(list)) {
+      const id = p.id + '.' + f.id;
+      parts[id] = {id,kb:10,file:id+'.pkg'};
     }
+    const xml = distribution(list,'1','Test',parts);
+    const page = downloadPage({disk:{file:'test.dmg',bytes:500},version:'1',plugins:list});
+    assert.equal(page.match(/<h3>/g).length,list.length);
+    assert.equal(page.match(/ download>/g).length,1);
+    assert.match(page,/one installer and one remover/);
+    assert.doesNotMatch(page + xml, /Bucket|Worn Tape|Spring Tank|Grains|Surgical EQ|runtime|dylib|href="[^"]*pkg/);
+    assert.equal(xml.match(/<choice id=/g).length,3+list.length);
+    for (const id of ['suite.clap','suite.vst3','suite.au',...list.map(p=>p.id+'.app')])
+      assert.equal(xml.split('>'+id+'.pkg<').length,2);
   }
+});
+
+test('host parameter publication cannot wake a sleeping thread', () => {
+  const core = read('plugins/Core.h');
+  assert.doesNotMatch(core,/pthread_main_np/);
+  const set = core.slice(core.indexOf('void setValue(float v)'),core.indexOf('const Knob &is()'));
+  assert.match(set,/stirred.store/);
+  assert.doesNotMatch(set,/wake|nudge|notify_one/);
+  assert.match(core,/void timerCallback\(\) [^]*?stirred.load\(\)[^]*?wake\(\)/);
 });
 
 test('a paused drag and repeated keys each have one pair of gesture boundaries', async () => {
@@ -117,4 +123,21 @@ test('device chunks, suspended workers and scope publication', () => {
   assert.match(read('third_party/clap-wrapper/cmake/wrap_auv2.cmake'), /AUMusicDeviceFactory[^]*?"aufx"[^]*?AUBaseFactory/);
   for (const file of ['Core.h','Clap.cpp','Page.h','Mac.h','Mac.mm'])
     assert.match(read('plugins/' + file), /^\/\/ SPDX-License-Identifier: MIT/);
+});
+
+test('a nested rack repaint during removal keeps the newer controls', () => {
+  const window = {}, document = {
+    createElement:()=>({content:{}}),
+    importNode:()=>({firstElementChild:{nextSibling:null}})
+  };
+  vm.runInNewContext(read('ui/kit/keep.js'),{window,document});
+  const K = window.S88Keep, panel = {}, parts = K.pieces();
+  const bones = parts.group([['filter','<b>cutoff</b>']]);
+  const mark = {parentNode:{insertBefore(){assert.fail('insert into a stale panel');}}};
+  const newer = new Map([['filter',{}]]);
+  const old = {_was:'old value',remove(){mark._pieces = newer;}};
+  mark._pieces = new Map([['filter',old]]);
+  panel._keep = {bones,marks:[mark]};
+  K.again(panel,bones,parts);
+  assert.equal(mark._pieces,newer);
 });

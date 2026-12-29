@@ -5,21 +5,31 @@
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {existsSync, mkdtempSync, readFileSync, rmSync} from 'node:fs';
-import {createServer} from 'node:http';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
-import {chromium, root} from './site.mjs';
+import {launch} from '../../plugins/browser.mjs';
+const root = join(import.meta.dirname,'../..');
 
 const all = JSON.parse(readFileSync(join(root, 'plugins/catalog.json'), 'utf8')).plugins, only = process.argv.slice(2), list = all.filter(p => !only.length || only.includes(p.id));
 assert(list.length, 'no plug-in called ' + only);
-const dir = mkdtempSync(join(tmpdir(), 's88-plugin-pages-')), KINDS = {html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml'}, browser = await chromium.launch(), failed = [];
-for (const f of ['bake', 'page']) execFileSync(process.execPath, [join(root, `plugins/${f}.mjs`), dir, ...only], {stdio: ['ignore', 'ignore', 'inherit']});
+const dir = process.env.S88_PAGE_DIR || mkdtempSync(join(tmpdir(), 's88-plugin-pages-')), KINDS = {html: 'text/html', js: 'text/javascript', css: 'text/css', webp: 'image/webp', png: 'image/png', svg: 'image/svg+xml'}, browser = await launch(), failed = [];
+if (!process.env.S88_PAGE_DIR) for (const f of ['bake', 'page']) execFileSync(process.execPath, [join(root, `plugins/${f}.mjs`), dir, ...only], {stdio: ['ignore', 'ignore', 'inherit']});
 // (a folder is in a file's name there, as PluginShell.cpp serves it)
-const missing = new Set(), server = createServer((q, r) => { const [, id, ...rest] = decodeURIComponent(new URL(q.url, 'http://x').pathname).split('/'), f = rest.join('/'), at = join(dir, id, 'page', f.replaceAll('/', '__')); if (!existsSync(at)) { if (f !== 'favicon.ico') missing.add(`${id}: ${f}`); r.writeHead(404).end(); return; } r.writeHead(200, {'Content-Type': KINDS[f.split('.').pop()] || 'application/octet-stream'}); r.end(readFileSync(at)); });
-await new Promise(ok => server.listen(0, '127.0.0.1', ok)); server.unref(); const address = 'http://127.0.0.1:' + server.address().port;
+const missing = new Set(), address = 'https://plugins.invalid';
+async function serve(route) {
+  const [, id, ...rest] = decodeURIComponent(new URL(route.request().url()).pathname).split('/');
+  const f = rest.join('/'), at = join(dir, id, 'page', f.replaceAll('/', '__'));
+  if (!existsSync(at)) {
+    if (route.request().url() === address+'/favicon.ico') return route.fulfill({status:204});
+    missing.add(id + ': ' + f);
+    return route.fulfill({status:404});
+  }
+  return route.fulfill({body:readFileSync(at), contentType:KINDS[f.split('.').pop()] || 'application/octet-stream'});
+}
 
 /** the plug-in's side, in the page: it has the bank, answers as the shell does, and keeps what it was told */
 const under = bank => {
+  window.S88_FROZEN = true;
   const told = window.told = [], S = window.shell = {program: 0, changes: 1, p: bank[0].p.slice(), song: bank[0].song, doc: bank[0].doc || null, map: bank[0].map || null, west: false};
   const answer = (cmd, a, b, c, d, e) => {
     if (cmd === 'look') return {p: S.p, program: S.program, changes: S.changes, loud: 0, hold: false};
@@ -37,25 +47,48 @@ const under = bank => {
 };
 const pages = {
   /** a hand on a control, by the mouse where the control is drawn; what it must have moved */
-  async drag(p, at, up = -40) { const e = p.locator(at).first(), b = await e.boundingBox(); assert(b, 'nothing at ' + at); assert(b.y + b.height / 2 < p.viewportSize().height, at + ' is below the window'); const x = b.x + b.width / 2, y = b.y + b.height / 2, [dx, dy] = b.width > 3 * b.height ? [-up, 0] : [0, up]; /* (a line lies on its side) */ await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx, y + dy, {steps: 6}); await p.mouse.up(); },
+  async drag(p, at, up = -40) { const e = p.locator(at).first(), b = await e.boundingBox(); assert(b, 'nothing at ' + at); assert(b.y + b.height / 2 < p.viewportSize().height, at + ' is below the window'); const x = b.x + b.width / 2, y = b.y + b.height / 2, [dx, dy] = await e.getAttribute('aria-orientation') === 'horizontal' || (at !== CONTROL.west && b.width > 3 * b.height) ? [-up, 0] : [0, up]; /* (a line lies on its side) */ await p.mouse.move(x, y); await p.mouse.down(); await p.mouse.move(x + dx, y + dy, {steps: 6}); await p.mouse.up(); },
 };
 /** where each kind has a control to drag, and a key or a pad to press */
-const CONTROL = {effect: '.ff-lab [role=slider]:visible', west: '[data-wd-knob="dist:0"]', model: '.sets [role=slider]', drums: '.panel [role=slider]', rack: '.panel [role=slider]', drone: '.lab [role=slider]:visible'}, KEY = {west: '[data-wd-plate]', drums: '.pad', drone: '#head .play', model: '.board [data-n]', rack: '[data-rk-key], [data-mx-key], .board [data-n]'};
+const CONTROL = {effect: '.ff-lab .rg[role=slider]:visible', west: '[data-wd-knob="dist:0"]', model: '.sets [role=slider]', drums: '.panel [role=slider]', rack: '.panel [role=slider]:visible:not([aria-disabled=true])', drone: '.lab [role=slider]:visible'}, KEY = {west: '[data-wd-plate]', drums: '.pad', drone: '#head .play', model: '.board [data-n]', rack: '[data-rk-key], [data-mx-key], .board [data-n]'};
 /** what is dragged in a plug-in: one with a face of its own has its points */
 const control = plug => CONTROL[plug.kind];
 for (const plug of list) {
   const bank = readFileSync(join(dir, plug.id, 'bank.txt'), 'utf8').trim().split('\n').map(l => JSON.parse(l)), [w, h] = plug.size, p = await browser.newPage({viewport: {width: w, height: h}}), errors = [], told = (...cmds) => p.evaluate(c => window.told.filter(x => c.includes(x[0])), cmds), clear = () => p.evaluate(() => { window.told.length = 0; });
   p.on('pageerror', e => errors.push(e.message)); p.on('console', m => m.type() === 'error' && errors.push(m.text()));
   try {
-    await p.addInitScript(under, bank); await p.goto(`${address}/${plug.id}/plugin.html`); await p.waitForFunction(() => window.S88Ready, null, {timeout: 20000}); await p.waitForTimeout(300);
+    await p.route("**/*", serve); await p.addInitScript(under, bank); await p.goto(`${address}/${plug.id}/plugin.html`); await p.waitForFunction(() => window.S88Ready, null, {timeout: 20000}); await p.waitForTimeout(300);
     // it draws: more than a few colours, a name, the presets, and nothing over the window's edge
     await p.waitForFunction(() => !window.S88Cut().length, null, {timeout: 3000}).catch(() => {}); // (a big panel fits itself once its parts are measured)
-    if (process.env.SHOTS) { await p.waitForTimeout(2500); await p.screenshot({path: join(process.env.SHOTS, plug.id + '.png')}); } assert.equal(await p.locator('#head h1').textContent(), plug.name); const drawn = await p.locator('#face').evaluate(f => f.querySelectorAll('svg *, canvas, img, [role=slider], button').length); assert(drawn > 5, 'its face is empty'); assert((await p.screenshot()).length > 20000, 'it draws nothing'); assert.deepEqual(await p.evaluate(() => window.S88Cut()), [], 'it runs over its window');
+    if (process.env.SHOTS) { await p.waitForTimeout(2500); await p.screenshot({path: join(process.env.SHOTS, plug.id + '.png')}); } assert.equal(await p.locator('#head h1').textContent(), plug.name); const drawn = await p.locator('#face').evaluate(f => f.querySelectorAll('svg *, canvas, img, [role=slider], button').length); assert(drawn > 5, 'its face is empty'); // Decode the actual face screenshot, excluding the shell and keyboard.
+    const pixels = await p.evaluate(async encoded => {
+      const bitmap = await createImageBitmap(new Blob([Uint8Array.from(atob(encoded), c => c.charCodeAt(0))], {type:'image/png'}));
+      const ctx = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d');
+      ctx.drawImage(bitmap,0,0);
+      const data = ctx.getImageData(0,0,bitmap.width,bitmap.height).data;
+      let edges = 0;
+      for (let i=4; i<data.length; i+=4)
+        if (Math.abs(data[i]-data[i-4])+Math.abs(data[i+1]-data[i-3])+Math.abs(data[i+2]-data[i-2]) > 60) edges++;
+      return edges;
+    }, (await p.locator('#face').screenshot()).toString('base64'));
+    assert(pixels > 1000, 'too few drawn pixels: ' + pixels);
+    if (plug.kind === 'effect') {
+      const picture = p.locator('.lab-view').first(), slider = p.locator(control(plug)).first();
+      const a = await picture.boundingBox(), b = await slider.boundingBox();
+      assert(a.height > h * .70 && a.y+a.height <= h+1);
+      assert.equal(await p.locator('.ff-gap .ff-warn:visible').count(), 0, 'no readings expected while idle');
+      await p.setViewportSize({width:w*1.5,height:h*1.5});
+      await p.waitForFunction(() => window.S88Page.z === 1.5);
+      assert((await picture.boundingBox()).height > a.height*1.4 && (await slider.boundingBox()).width > b.width*1.4);
+      await p.setViewportSize({width:w,height:h});
+      await p.waitForFunction(() => window.S88Page.z === 1);
+    }
+    assert.deepEqual(await p.evaluate(() => window.S88Cut()), [], 'it runs over its window');
     // a preset, by the arrow in the head
     await clear(); await p.locator('#head button[aria-label="The next preset"]').click(); await p.waitForFunction(() => window.S88Page.program === 1); assert.deepEqual((await told('preset'))[0], ['preset', 1]); await p.waitForTimeout(150);
     // a control
-    await clear(); await pages.drag(p, control(plug), plug.kind === 'west' ? 40 : -40); await p.waitForTimeout(100); let moved = await told('turn', 'change', 'wdSetState');
-    if (!moved.some(m => m[0] !== 'change' || m[2] || m[3])) { await pages.drag(p, control(plug), plug.kind === 'west' ? -40 : 40); await p.waitForTimeout(100); moved = await told('turn', 'change', 'wdSetState'); } // (it stood at its end)
+    await clear(); await pages.drag(p, control(plug), plug.kind === 'west' ? 40 : -40); await p.waitForTimeout(600); let moved = await told('turn', 'change', 'wdSetState');
+    if (!moved.some(m => m[0] !== 'change' || m[2] || m[3])) { await pages.drag(p, control(plug), plug.kind === 'west' ? -40 : 40); await p.waitForTimeout(600); moved = await told('turn', 'change', 'wdSetState'); } // (it stood at its end)
     assert(moved.length, 'a control tells it nothing'); const last = moved[moved.length - 1]; assert.equal(last[0] === 'turn' ? last[3] : last[0] === 'change' ? last[1] : last[2], 2, 'which preset it was turned in');
     if (last[0] === 'change' && ['rack', 'drums', 'drone'].includes(plug.kind)) assert(moved.some(m => m[0] === 'change' && (m[2] || m[3]) && m[4]), 'its sound and its drawing go together'); if (last[0] === 'wdSetState') assert.equal(last[3], '2', 'the one parameter turned, and no other');
     const grips = await told('grip');
@@ -91,9 +124,11 @@ for (const plug of list) {
       // (the computer's own keys play too)
       if (plug.kind !== 'drums') { await clear(); await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.keyboard.press('a'); await p.waitForTimeout(100); const n = await told('note', 'wdNote'); assert(n.length, 'a typed key tells it nothing'); } }
     assert.deepEqual(await p.evaluate(() => [...window.S88L10n.missing.keys()]), [], 'words it has not got');
-    assert.deepEqual(errors, []); assert.deepEqual(await p.evaluate(() => window.S88Errors || []), []); console.log('ok   ' + plug.name);
+    await p.evaluate(() => window.S88Faults.ready());
+    assert.deepEqual(await p.evaluate(() => window.S88Faults.list), [], 'errors caught by the page');
+    assert.deepEqual(errors, []); assert.deepEqual(await p.evaluate(() => window.S88Errors || []), []); console.log('ok   ' + plug.name, pixels, 'edge pixels');
   } catch (e) { failed.push(plug.name); console.log(`FAIL ${plug.name}: ${e.message.split('\n').slice(0, 6).join(' | ')} ${errors.slice(0, 2).join(' | ')}`); }
   await p.close();
 }
-await browser.close(); rmSync(dir, {recursive: true, force: true}); if (missing.size) { console.log('not among its files: ' + [...missing].join(', ')); failed.push('files'); }
+await browser.close(); if (!process.env.S88_PAGE_DIR) rmSync(dir, {recursive: true, force: true}); if (missing.size) { console.log('not among its files: ' + [...missing].join(', ')); failed.push('files'); }
 console.log(failed.length ? failed.length + ' failed' : 'ok'); process.exit(failed.length ? 1 : 0);
