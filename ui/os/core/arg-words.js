@@ -78,7 +78,7 @@ const OWN = {
   'course.mend.k': 'mistake', 'model.n': 'note', 'keys.hear.ms': 'length',
   'room.tape.k': 'thing', 'room.tape.flick.vx': 'speedX', 'room.tape.flick.vy': 'speedY', 'room.tape.pull.cm': 'length',
   'room.air.speaker.k': 'speaker', 'room.air.mic.k': 'mic', 'room.mic.k': 'mic', 'drone.v': 'voice', 'drone.k': 'effect', 'newSchool.k': 'cable', 'newSchool.i': 'slot',
-  'stoats.p': 'pattern', 'hand.p': 'pattern', 'fourth.plays.track': 'plays', 'room.learn.track': 'from',
+  'stoats.p': 'pattern', 'hand.p': 'pattern', 'builder.plays.track': 'plays', 'room.learn.track': 'from',
   'rack.stage.k': 'stage', 'rack.module.def': 'module', 'op.modular.k': 'operator', 'cube.k': 'operator',
 };
 for (const id of ['headKind', 'headAt', 'headLevel', 'headPan', 'headState', 'headSet', 'clean']) OWN['room.tape.' + id + '.k'] = 'head';

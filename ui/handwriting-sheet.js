@@ -23,12 +23,15 @@ function mount(el, host) {
   const papers = () => A.hand.boards(M.song);
 
   // ================================================================ state
+  const T_SLICE = 4, T_RUB = 5, T_SEL = 6;
   let paperKind = 0, tool = 0, hand = null, sel = [], recent = [];
   let rubMode = 'slice', rubSize = 1, rubAll = false, stickyOn = true;
+  let followPlay = true, sliceGrid = 'song', sliceCut = null, songNoteDrag = null, selNote = null;
   let paperOverlay = null, paperCtrl = null, paperPreviewFn = null;
   let chordRects = [], txRects = [], stickyBtnRect = null, stickyHover = -1, chordDrag = null;
-  const playable = t => { const tr = M.song.tracks[t]; return !!tr && tr.mode !== 4; };
+  const playable = t => { const tr = M.song.tracks[t]; return !!tr && tr.mode !== 4 && tr.host?.id !== 'tabletop'; };
   const drawn = () => M.song.tracks.flatMap((tr, t) => (tr.chalk || tr.stickies?.length) && playable(t) ? [t] : []);
+  const allSongTracks = () => M.song.tracks.flatMap((tr, t) => (playable(t) ? [t] : []));
 
   let madeOf = null;
   function song() {
@@ -155,7 +158,7 @@ function mount(el, host) {
     notePick = null;
     hand = next;
     sel = [];
-    if (next.t != null) { recent = [next.t, ...recent.filter(t => t !== next.t)]; M.select?.(next.t); }
+    if (next.t != null) { recent = [next.t, ...recent.filter(t => t !== next.t)]; M.select?.(next.t); host?.changed?.(next.t); }
     if (!quiet) { listenIn(); look(); }
     changed();
   }
@@ -318,7 +321,7 @@ function mount(el, host) {
   let shownChalks = [];
   const STARTERS = ['melody', 'chords', 'bass', 'drums'];
   function layChalks() {
-    const all = drawn(), pList = papers(), wide = el.clientWidth || root.innerWidth, room = wide < 700 ? 3 : 16;
+    const all = allSongTracks(), pList = papers(), wide = el.clientWidth || root.innerWidth, room = wide < 700 ? 4 : 24;
     const nonPaper = all.filter(t => !pList.includes(t));
     const list = hand.t != null && !nonPaper.includes(hand.t) && !pList.includes(hand.t) ? [...nonPaper, hand.t] : nonPaper;
     shownChalks = list.length <= room ? list : [...new Set([hand.t, ...recent, ...list])].filter(t => list.includes(t)).slice(0, room).sort((a, b) => a - b);
@@ -353,15 +356,115 @@ function mount(el, host) {
   start();
   const lock = Pick.row({ song, track: () => T(), set: (args, merge) => run('track.lock', args, merge && 'lock' + merge) });
 
+  // ---------------------------------------------------------------- loop & section navigator
+  const loopsBar = h('div', { class: 'hs-loops', role: 'group', 'aria-label': msg('sheet-loops') });
+  function sectionSpans(s = M.song) {
+    const out = [];
+    let atBar = 0;
+    (s.sections || []).forEach((sec, k) => {
+      const len = (sec.bars || 1) * (sec.repeat || 1);
+      const sc = E.sceneOf(s, k);
+      out.push({ k, from: atBar, to: atBar + len, bars: len, name: sc?.name || String(k + 1), scene: sc, sec });
+      atBar += len;
+    });
+    return out;
+  }
+  function activeSection(s = M.song) {
+    const bar = Math.max(0, Math.floor((A.playing() ? M.heardSteps() : Math.max(0, view.x)) / 16));
+    const spans = sectionSpans(s);
+    return spans.find(q => bar >= q.from && bar < q.to) || spans[0] || null;
+  }
+  function jumpSection(sp, zoomTo = false) {
+    if (!sp) return;
+    if (zoomTo) view.px = clamp((width - LEFT()) / Math.max(16, sp.bars * 16), minPx(), 64);
+    view.x = sp.from * 16;
+    keepIn();
+    C.exec('transport.locate', { bar: sp.from });
+    draw();
+  }
+  function layLoops() {
+    const s = M.song, spans = sectionSpans(s), cur = activeSection(s), t = T(), tr = s.tracks[t];
+    const items = [];
+    for (const sp of spans) {
+      const on = cur && cur.k === sp.k;
+      items.push(button('sec-' + sp.k, sp.name + ' (' + sp.bars + 'b)', () => jumpSection(sp, false), {
+        'aria-pressed': String(!!on),
+        ondblclick: () => jumpSection(sp, true),
+      }));
+    }
+    items.push(button('sec-add', msg('sheet-loop-add'), () => {
+      if (C.when('section.add', {})) { C.exec('section.add', {}); changed(); }
+    }));
+    items.push(h('i', { class: 'hs-loop-sep', 'aria-hidden': 'true' }));
+    if (tr && tr.patterns?.length) {
+      const curPat = cur?.scene?.pats?.[t] ?? tr.cur ?? 0;
+      tr.patterns.forEach((p, pi) => {
+        const where = spans.find(sp => sp.scene?.pats?.[t] === pi);
+        items.push(button('pat-' + pi, (p.name || 'P' + (pi + 1)), () => {
+          if (where) jumpSection(where, true);
+          else if (cur && C.when('cell.set', { k: cur.k, t, pat: pi })) { C.exec('cell.set', { k: cur.k, t, pat: pi }); changed(); }
+        }, { 'aria-pressed': String(pi === curPat) }));
+      });
+      items.push(h('i', { class: 'hs-loop-sep', 'aria-hidden': 'true' }));
+    }
+    items.push(
+      button('loop-follow', msg('sheet-follow'), () => { followPlay = !followPlay; show(); }, { 'aria-pressed': String(followPlay), title: msg('sheet-follow-tip') }),
+      button('loop-zoom', msg('sheet-loop-zoom'), () => jumpSection(activeSection(), true)),
+      button('loop-open', msg('sheet-loop-open'), () => {
+        const sp = activeSection();
+        if (sp && host?.openPattern) host.openPattern(sp.k, t);
+        else if (sp && C.when('cell.editNotes', { k: sp.k, t })) C.exec('cell.editNotes', { k: sp.k, t });
+      }),
+      button('loop-repeat', msg('sheet-loop-repeat'), () => {
+        const sp = activeSection();
+        if (sp && C.when('section.copy', { k: sp.k })) { C.exec('section.copy', { k: sp.k }); changed(); }
+      }),
+      button('loop-unique', msg('sheet-loop-unique'), () => {
+        const sp = activeSection();
+        if (sp && C.when('cell.copyNotes', { k: sp.k, t })) { C.exec('cell.copyNotes', { k: sp.k, t }); changed(); }
+      }),
+    );
+    loopsBar.replaceChildren(...items);
+  }
+
   // ---------------------------------------------------------------- tools & contextual action strips
-  const TOOLS = ['line', 'dots', 'shade', 'scribble', 'rubber', 'select'];
+  const TOOLS = ['line', 'dots', 'shade', 'scribble', 'slice', 'rubber', 'select'];
   const SIGNS = {
     line: '<path d="M3 17c4-12 7 4 11-5s5-7 7-7"/>', dots: '<g fill="currentColor" stroke="none"><circle cx="5" cy="16" r="2.200"/><circle cx="12" cy="8" r="2.200"/><circle cx="19" cy="13" r="2.200"/></g>',
     shade: '<path d="M3 14c6-6 12 4 18-4v6c-6 7-12-3-18 4z" fill="currentColor" opacity=".55" stroke="none"/><path d="M3 14c6-6 12 4 18-4"/>', scribble: '<path d="M3 18 6 6l3 12L12 6l3 12L18 6l3 12"/>',
+    slice: '<path d="M4 18 20 6M7 7l3 3M14 14l3 3" /><circle cx="6" cy="7" r="2"/><circle cx="6" cy="17" r="2"/>',
     rubber: '<path d="M4 15 13 6l6 6-7 7H8zM9 10l6 6M12 19h8"/>', select: '<path d="M4 4h5M15 4h5v5M20 15v5h-5M9 20H4v-5M4 9V4" /><path d="M10 9l7 4-3 1-1 3z" fill="currentColor"/>',
   };
+  const SLICE_GRIDS = [
+    ['song', msg('sheet-grid-song'), null, false],
+    ['4', '1/4', 4, false],
+    ['8', '1/8', 2, false],
+    ['16', '1/16', 1, false],
+    ['8t', '1/8T', 4 / 3, true],
+    ['16t', '1/16T', 2 / 3, true],
+  ];
+  const sliceOpts = () => {
+    const g = SLICE_GRIDS.find(q => q[0] === sliceGrid) || SLICE_GRIDS[0];
+    return { ...(g[2] != null ? { grid: g[2] } : {}), ...(g[3] ? { triplets: true } : {}) };
+  };
+  function doSlice(extra = {}) {
+    const before = ink().strokes.length;
+    if (!run('chalk.slice', { ...sliceOpts(), ...extra })) return false;
+    const after = ink().strokes.length;
+    sel = [];
+    say(msg('sheet-slice-done', { count: Math.max(1, after - before + 1) }));
+    changed();
+    return true;
+  }
+  function doUnslice(extra = {}) {
+    if (!run('chalk.unslice', extra)) return false;
+    sel = [];
+    say(msg('sheet-unslice-done'));
+    changed();
+    return true;
+  }
   const tools = h('div', { class: 'hs-tools', role: 'group', 'aria-label': msg('sheet-tools') }, TOOLS.map((id, i) =>
-    h('button', { type: 'button', 'data-k': 'tool-' + id, 'aria-pressed': 'false', title: msg('sheet-' + id + '-tip'), onclick() { tool = i; if (i !== 5) sel = []; show(); draw(); } },
+    h('button', { type: 'button', 'data-k': 'tool-' + id, 'aria-pressed': 'false', title: msg('sheet-' + id + '-tip'), onclick() { tool = i; if (i !== T_SEL) { sel = []; selNote = null; } show(); draw(); } },
       h('span', { html: `<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.800" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SIGNS[id]}</svg>` }), msg('sheet-' + id))));
 
   // Clipboard actions (Cut / Copy / Paste / Duplicate / Select All)
@@ -400,7 +503,7 @@ function mount(el, host) {
     sel = Array.from({ length: m - n }, (_, i) => n + i);
     const span = Math.max(1, Math.ceil((clip.box.x1 - clip.box.x0) / K.FINE / 16 - .1)) * 16;
     clip.nextAt = dest + span < long() ? dest + span : dest;
-    tool = 5;
+    tool = T_SEL;
     say(msg('sheet-pasted', { count: m - n }));
     changed();
     reveal();
@@ -418,7 +521,7 @@ function mount(el, host) {
     notePick = null;
     const n = ink().strokes.length;
     if (!n) return say(msg('chalk-none'));
-    tool = 5;
+    tool = T_SEL;
     sel = Array.from({ length: n }, (_, i) => i);
     changed();
   }
@@ -433,6 +536,8 @@ function mount(el, host) {
   }
   const straight = P.range({ id: 'straighten', label: msg('chalk-straighten'), about: msg('chalk-straighten-tip'), min: 0, max: 100, def: 0, format: v => v + '%', set: (v, drag) => run('chalk.straighten', { ...chosen(), value: v }, 'straight' + drag) });
   const selectActs = h('div', { class: 'hs-acts', role: 'group', 'aria-label': msg('sheet-acts') },
+    button('slice-sel', [h('span', null, msg('sheet-slice'))], () => doSlice(chosen()), { title: msg('sheet-slice-tip') }),
+    button('unslice-sel', [h('span', null, msg('sheet-unslice'))], () => doUnslice(chosen()), { title: msg('sheet-unslice-tip') }),
     button('cut', [h('span', null, msg('sheet-cut'))], () => doCopy(true), { title: msg('sheet-cut-tip') }),
     button('clip-copy', [h('span', null, msg('sheet-clip-copy'))], () => doCopy(false), { title: msg('sheet-clip-copy-tip') }),
     button('paste', [h('span', null, msg('sheet-paste'))], () => doPaste(), { title: msg('sheet-paste-tip') }),
@@ -440,7 +545,16 @@ function mount(el, host) {
     button('copy', [P.icon('copy', 16), h('span', null, msg('sheet-copy'))], doDuplicate, { title: msg('sheet-copy-tip') }),
     button('flip', [P.icon('flip', 16), h('span', null, msg('sheet-flip'))], () => change({ flip: true }, msg('sheet-flipped')), { title: msg('sheet-flip-tip') }),
     button('back', [P.icon('left', 16), h('span', null, msg('sheet-back'))], () => change({ back: true }, msg('sheet-backed')), { title: msg('sheet-back-tip') }),
-    button('remove', [P.icon('bin', 16), h('span', null, msg('sheet-remove'))], () => { if (run('chalk.remove', chosen())) { sel = []; changed(); } }, { title: msg('chalk-remove-tip') }));
+    button('remove', [P.icon('bin', 16), h('span', null, msg('sheet-remove'))], () => {
+      if (selNote) { if (run('chalk.noteRemove', { at: selNote.at, n: selNote.n })) { selNote = null; changed(); } return; }
+      if (run('chalk.remove', chosen())) { sel = []; changed(); }
+    }, { title: msg('chalk-remove-tip') }));
+
+  const sliceGridChoice = P.choice(msg('sheet-slice-grid'), SLICE_GRIDS.map(([k, lbl]) => [k, lbl]), sliceGrid, v => { sliceGrid = v; show(); });
+  const sliceActs = h('div', { class: 'hs-acts hs-slice-acts', role: 'group', 'aria-label': msg('sheet-slice') },
+    sliceGridChoice,
+    button('slice-now', msg('sheet-slice'), () => doSlice(chosen()), { title: msg('sheet-slice-tip') }),
+    button('unslice-now', msg('sheet-unslice'), () => doUnslice(chosen()), { title: msg('sheet-unslice-tip') }));
 
   const rubModeChoice = P.choice(msg('sheet-rubber'), [['slice', msg('sheet-rub-slice')], ['whole', msg('sheet-rub-whole')]], rubMode, v => { rubMode = v; show(); });
   const rubSizeChoice = P.choice(msg('sheet-rub-size'), [[0, msg('sheet-rub-small')], [1, msg('sheet-rub-med')], [2, msg('sheet-rub-large')]], rubSize, v => { rubSize = v; stale = true; });
@@ -454,8 +568,9 @@ function mount(el, host) {
   const box = h('section', { class: 'pl hw hs', 'data-paper': 0 }, P.defs(),
     h('div', { class: 'hw-bar' }, undo, redo, zoomGrp, loop, paperBtn, clearBtn, save),
     h('div', { class: 'hs-tray' }, chalks, lock.el),
+    loopsBar,
     sheet,
-    h('div', { class: 'hw-tray hs-foot' }, selectActs, rubActs, tools),
+    h('div', { class: 'hw-tray hs-foot' }, selectActs, sliceActs, rubActs, tools),
     paperLayer);
   el.replaceChildren(box);
 
@@ -486,11 +601,9 @@ function mount(el, host) {
   function keepIn() {
     view.px = clamp(view.px, minPx(), 64);
     const span = across();
-    if (span >= long()) {
-      view.x = (long() - span) / 2; // center the song cleanly on the canvas when zoomed out past it
-    } else {
-      view.x = clamp(view.x, 0, Math.max(0, long() - span));
-    }
+    // Timeline, grid and arrangement share one locked coordinate system (never drift apart).
+    view.x = span >= long() ? 0 : clamp(view.x, 0, Math.max(0, long() - span));
+    host?.setViewBar?.(view.x / 16);
     view.py = clamp(view.py, .035, 1.2);
     const half = paperHigh() / 2 / view.py;
     view.mid = clamp(view.mid, Math.min(6300, 600 + half), Math.max(6300, 12000 - half));
@@ -566,8 +679,8 @@ function mount(el, host) {
     if (tr.mode !== 4) for (const c of Cells.clips(s, t)) for (const q of Cells.notes(s, t, c)) {
       if (q.quiet || q.note.ink || list.length > 6000) continue;
       const at = (q.at + (q.note.o || 0) / 100) * div;
-      if (rowsOf) list.push({ at, pad: M.padOf(tr, q.note.n), v: q.note.v });
-      else { const y = L.tuned(s, tr, L.follow(s, tr, at, q.note.n)); if (y != null) list.push({ at, len: q.note.l * div, c: y, v: q.note.v, b: q.note.x?.b }); }
+      if (rowsOf) list.push({ at, pad: M.padOf(tr, q.note.n), n: M.padOf(tr, q.note.n), len: 1, v: q.note.v });
+      else { const y = L.tuned(s, tr, L.follow(s, tr, at, q.note.n)); if (y != null) list.push({ at, len: q.note.l * div, c: y, n: q.note.n, v: q.note.v, b: q.note.x?.b }); }
     }
     ghosts.set(tr, { key, list });
     return list;
@@ -676,15 +789,25 @@ function mount(el, host) {
     map(g, tone);
     g.textAlign = 'left';
     const rulerMid = MAP + (stickyOn && Sticky ? RULER_H / 2 : (top - MAP) * .28);
-    // section dividers
+    // named section dividers and headers across the whole song timeline
     let sb = 0;
-    for (const sec of s.sections || []) {
-      const px = X(sb * 16);
-      if (px >= left - 2 && px <= width) {
-        const sc = s.scenes?.find(x => x.id === sec.scene);
-        if (sc?.name && sb > 0) { g.fillStyle = tone(.42); g.fillRect(Math.round(px), MAP, 1, top - MAP); }
+    for (const [kSec, sec] of (s.sections || []).entries()) {
+      const len = (sec.bars || 1) * (sec.repeat || 1);
+      const px0 = X(sb * 16), px1 = X((sb + len) * 16);
+      const sc = E.sceneOf(s, kSec);
+      const secName = sc?.name || String(kSec + 1);
+      if (px1 >= left && px0 <= width) {
+        if (sb > 0 && px0 >= left - 2) { g.fillStyle = tone(.48); g.fillRect(Math.round(px0), MAP, 1, top - MAP); }
+        const lx = Math.max(left + 4, px0 + 5);
+        if (px1 - lx > 24) {
+          g.save();
+          g.font = '700 11px "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif';
+          g.fillStyle = tone(.92);
+          g.fillText(secName, lx, rulerMid, Math.max(18, px1 - lx - 6));
+          g.restore();
+        }
       }
-      sb += (sec.bars || 1) * (sec.repeat || 1);
+      sb += len;
     }
     const wide = 16 * view.px, skip = wide > 26 ? 1 : wide > 13 ? 2 : wide > 6 ? 4 : wide > 3 ? 8 : 16;
     for (let b = Math.max(0, Math.floor(view.x / 16)); b * 16 < Math.min(long(), view.x + across()); b++) {
@@ -872,12 +995,13 @@ function mount(el, host) {
     const g = clear(backEl), s = song(), mine = T(), solo = s.tracks.some(tr => tr.solo);
     g.save(); clip(g);
     s.tracks.forEach((tr, t) => {
+      if (!playable(t)) return;
       const list = ghost(s, t); if (!list.length) return;
       const own = t === mine, drum = tr.mode === 3, place = drumPlace(t), quiet = tr.mute || solo && !tr.solo;
-      layer(g, t, (own ? .42 : (drawn().length ? .24 : .34) * (drums() && !drum ? .6 : 1)) * (quiet ? .4 : 1), .8, pen => {
+      layer(g, t, (own ? .92 : .48 * (drums() && !drum ? .65 : 1)) * (quiet ? .35 : 1), own ? 1 : .8, pen => {
         for (const q of list) {
           if (q.at > view.x + across() + 1 || q.at + (q.len || 1) < view.x) continue;
-          if (drum) pen.tick(X(q.at), place.y(q.pad * 100 + 50), q.v, place.room); else { const y = Yp(q.c); pen.line([[X(q.at) + 1, y, q.v * .8], [Math.max(X(q.at) + 3, X(q.at + q.len) - 2), y, q.v * .6]]); }
+          if (drum) pen.tick(X(q.at), place.y(q.pad * 100 + 50), q.v, place.room); else { const y = Yp(q.c); pen.line([[X(q.at) + 1, y, q.v * .95], [Math.max(X(q.at) + 4, X(q.at + q.len) - 2), y, q.v * .8]]); }
         }
       });
     });
@@ -887,7 +1011,70 @@ function mount(el, host) {
       layer(g, t, quiet ? .16 : drums() && !drum ? .3 : .5, .74, pen => { for (const r of K.all(s, t)) mark(pen, shapeOf(r), drum ? place.y : Yp, drum ? place.room : 100, drum); });
     }
     drawPapersOnCanvas(g);
+    drawRoomFigures(g);
     g.restore();
+  }
+
+  let seqRects = [];
+  function drawRoomFigures(g) {
+    seqRects = [];
+    const s = song();
+    const list = A.roomSequencers?.(s) || [];
+    if (!list.length) return;
+    const left = LEFT(), top = TOP(), total = long();
+    const dark = paperKind === 1;
+    list.forEach((sq, idx) => {
+      const cyc = Math.max(4, sq.cycleSteps || 16);
+      const col = sq.ownTrack >= 0 ? colorOf(sq.ownTrack) : (sq.kind === 'tape' ? '#d48b35' : sq.kind === 'builder' ? '#3b82f6' : '#c89b44');
+      const bandY = top + 12 + idx * 30;
+      const startAt = Math.max(0, Math.floor(Math.max(0, view.x) / cyc) * cyc);
+      const endAt = Math.min(total, Math.ceil((view.x + across()) / cyc) * cyc);
+      // Labeled figure pill at the left edge of the visible band
+      const badgeX = Math.max(left + 6, X(startAt) + 4);
+      const label = `${sq.title} (${sq.summary})`;
+      g.save();
+      g.font = '700 11px "Avenir Next", Avenir, system-ui, sans-serif';
+      const bw = Math.min(220, Math.max(76, g.measureText(label).width + 18)), bh = 22;
+      g.fillStyle = dark ? 'rgba(20,24,30,0.88)' : 'rgba(255,252,244,0.92)';
+      g.strokeStyle = col; g.lineWidth = 1.6;
+      g.beginPath(); g.roundRect(badgeX, bandY, bw, bh, 5); g.fill(); g.stroke();
+      g.fillStyle = col;
+      g.beginPath(); g.arc(badgeX + 8, bandY + bh / 2, 3.5, 0, Math.PI * 2); g.fill();
+      g.fillStyle = dark ? '#f3efe6' : '#1c1e21';
+      g.textBaseline = 'middle';
+      g.fillText(label, badgeX + 16, bandY + bh / 2, bw - 22);
+      seqRects.push({ x: badgeX, y: bandY, w: bw, h: bh, sq });
+
+      // Draw figure marks across every visible cycle
+      const isPitch = ['comb', 'marbles', 'quills', 'roll', 'builder'].includes(sq.kind);
+      for (let off = startAt; off < endAt; off += cyc) {
+        const x0 = X(off), x1 = X(Math.min(total, off + cyc));
+        // Cycle boundary tick
+        g.strokeStyle = col; g.globalAlpha = 0.28; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(x0, bandY); g.lineTo(x0, bandY + bh); g.stroke();
+        if (sq.kind === 'tape') {
+          g.fillStyle = col; g.globalAlpha = 0.14;
+          g.fillRect(x0, bandY + bh - 5, Math.max(2, x1 - x0 - 2), 4);
+        }
+        g.globalAlpha = 0.85;
+        let prevPt = null;
+        for (const h of sq.hits || []) {
+          if (h.at >= cyc) continue;
+          const hx = X(off + h.at);
+          if (hx < left - 4 || hx > width + 4) continue;
+          const hy = isPitch && !drums() && h.n != null ? clamp(Yp(h.n * 100), top + 8, height - 12) : bandY + bh + 6;
+          if (sq.kind === 'marbles' && prevPt && h.at - prevPt[2] <= 2) {
+            g.strokeStyle = col; g.globalAlpha = 0.45; g.lineWidth = 1.2;
+            g.beginPath(); g.moveTo(prevPt[0], prevPt[1]); g.quadraticCurveTo((prevPt[0] + hx) / 2, Math.min(prevPt[1], hy) - 8, hx, hy); g.stroke();
+            g.globalAlpha = 0.88;
+          }
+          g.fillStyle = col;
+          g.beginPath(); g.arc(hx, hy, sq.kind === 'marbles' ? 4 : 3.2, 0, Math.PI * 2); g.fill();
+          prevPt = [hx, hy, h.at];
+        }
+      }
+      g.restore();
+    });
   }
 
   let trial = null, tween = null;
@@ -934,22 +1121,34 @@ function mount(el, host) {
     const s = song(), c = ink(), chosenOnes = sel.map(i => c.strokes[i]).filter(Boolean), some = chosenOnes.length ? chosenOnes : c.strokes;
     box.dataset.track = T(); box.dataset.strokes = c.strokes.length; box.dataset.tool = TOOLS[tool]; box.dataset.chosen = sel.length;
     layChalks();
+    layLoops();
     lock.show();
     [...tools.children].forEach((b, i) => b.setAttribute('aria-pressed', String(i === tool)));
-    selectActs.hidden = tool !== 5;
-    rubActs.hidden = tool !== 4;
+    selectActs.hidden = tool !== T_SEL;
+    sliceActs.hidden = tool !== T_SLICE;
+    rubActs.hidden = tool !== T_RUB;
+    const hasSliced = !!(c.lines?.length || chosenOnes.some(q => q.sid));
     for (const b of selectActs.querySelectorAll('.pl-b')) {
       if (b.dataset.k === 'paste') b.disabled = !A.chalk.clip?.sticky && !A.chalk.clip?.strokes?.length;
       else if (b.dataset.k === 'clip-copy' || b.dataset.k === 'copy') b.disabled = !selectedNote() && !c.strokes.length;
       else if (b.dataset.k === 'cut' && selectedNote()) b.disabled = false;
+      else if (b.dataset.k === 'slice-sel') b.disabled = !c.strokes.length;
+      else if (b.dataset.k === 'unslice-sel') b.disabled = !hasSliced;
+      else if (b.dataset.k === 'remove') b.disabled = !chosenOnes.length && !selNote;
       else b.disabled = !chosenOnes.length;
+    }
+    sliceGridChoice.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(SLICE_GRIDS[i][0] === sliceGrid)));
+    for (const b of sliceActs.querySelectorAll('.pl-b')) {
+      if (b.dataset.k === 'slice-now') b.disabled = !c.strokes.length;
+      else if (b.dataset.k === 'unslice-now') b.disabled = !hasSliced;
     }
     rubModeChoice.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String((i === 0 ? 'slice' : 'whole') === rubMode)));
     rubSizeChoice.querySelectorAll('button').forEach((b, i) => b.setAttribute('aria-pressed', String(i === rubSize)));
     rubScopeBtn.setAttribute('aria-pressed', String(rubAll));
     write(rubScopeBtn, msg(rubAll ? 'sheet-rub-all' : 'sheet-rub-one'));
     straight.sees(some.length ? Math.round(some.reduce((n, q) => n + (q.q || 0), 0) / some.length) : 0);
-    hint.hidden = !!paperOverlay || drawn().some(t => K.of(s.tracks[t]).strokes.length) || papers().length > 0 || !!live;
+    const anyNotes = allSongTracks().some(t => K.of(s.tracks[t]).strokes.length || ghost(s, t).length);
+    hint.hidden = !!paperOverlay || anyNotes || papers().length > 0 || !!live;
     save.disabled = !C.can('chalk.save', {});
     undo.disabled = !root.S88Doc.canUndo();
     redo.disabled = !root.S88Doc.canRedo();
@@ -1019,6 +1218,17 @@ function mount(el, host) {
     for (const [t,r] of paperRects) {
       add('paper-' + t, msg('hand-paper') + ', ' + nameOf(t), r, () => openPaper({ track: t }), left, top);
       if (r.dup) add('paper-copy-' + t, msg('hand-duplicate') + ', ' + nameOf(t), r.dup, () => duplicatePaper(t), left, top);
+    }
+    for (const r of seqRects) {
+      add('seq-' + r.sq.id, `${r.sq.title} (${r.sq.summary})`, r, () => {
+        if (r.sq.openIn === 'lab:machine-builder') {
+          if (r.sq.kind === 'builder' && C.when('builder.open', { t: r.sq.track })) C.exec('builder.open', { t: r.sq.track });
+          else if (r.sq.slot >= 0 && C.when('builder.open', { slot: r.sq.slot })) C.exec('builder.open', { slot: r.sq.slot });
+          host?.enter?.('lab:machine-builder');
+        } else {
+          host?.enter?.('room');
+        }
+      }, left, top);
     }
     if (drums()) for (let i = 0; i < rows(); ++i) add('pad-' + i, padName(i),
       { x: 0, y: Yd((i + 1) * 100), w: left, h: view.dh }, () => { M.start?.(); strike(i, 100); }, 0, top);
@@ -1204,12 +1414,42 @@ function mount(el, host) {
     return out[0] > 1e8 ? null : [out[0] - 10, out[1] - 10, out[2] + 10, out[3] + 10];
   }
   const onEdge = (x, y) => { const b = frame(), r = coarse.matches ? 24 : 12; return b && Math.abs(x - b[2]) < r && Math.abs(y - (b[1] + b[3]) / 2) < r + 8; };
+  /** hit-test existing song pattern notes so Arrange/Room notes are directly grabbable in Canvas */
+  function patternNoteAt(t, x, y, near = coarse.matches ? 20 : 12) {
+    const s = song(), tr = s.tracks[t];
+    if (!tr || !playable(t)) return null;
+    const drum = tr.mode === 3, up = drum ? drumPlace(t).y : Yp;
+    let best = null, far = near;
+    for (const q of ghost(s, t)) {
+      const a0 = X(q.at), a1 = drum ? a0 : Math.max(a0 + 6, X(q.at + (q.len || 1)));
+      const ny = up(drum ? q.pad * 100 + 50 : q.c);
+      const cx = clamp(x, a0, a1);
+      const d = Math.hypot(x - cx, y - ny);
+      if (d < far) { far = d; best = { t, ...q }; }
+    }
+    return best;
+  }
   function pick(x, y, e) {
+    selNote = null;
     if (onEdge(x, y)) { const l = sel.map(i => ink().strokes[i]), b = K.box(l); move = { x, y, wide: (b.x1 - b.x0) / K.FINE, stretch: true, args: null }; return; }
     let i = markAt(T(), x, y);
     if (i < 0) {
       const t = K.drawn(song()).filter(q => q !== T() && !K.of(song().tracks[q]).hide).find(q => markAt(q, x, y) >= 0);
       if (t != null) { take({ t }); i = markAt(t, x, y); }
+    }
+    if (i < 0) {
+      // Grab an existing song pattern note (on active track first, then any other playable track)
+      let pn = patternNoteAt(T(), x, y);
+      if (!pn) {
+        for (const t2 of allSongTracks()) if (t2 !== T()) { pn = patternNoteAt(t2, x, y); if (pn) { take({ t: t2 }); break; } }
+      }
+      if (pn) {
+        sel = [];
+        selNote = pn;
+        songNoteDrag = { pn, x, y, by: 0, up: 0 };
+        show(); stale = true;
+        return;
+      }
     }
     const b = frame(), inside = b && x > b[0] && x < b[2] && y > b[1] && y < b[3];
     if (i >= 0 && e.shiftKey) sel = sel.includes(i) ? sel.filter(q => q !== i) : [...sel, i];
@@ -1285,7 +1525,7 @@ function mount(el, host) {
     pointers.clear(); nav = null;
     drop(); draw();
   }
-  function drop() { chordDrag = null; going = false; hush(); live = null; paperDrag = null; panDrag = null; if (rubbed || move) { trial = null; front(); } rubbed = move = box0 = null; stale = true; show(); }
+  function drop() { chordDrag = null; going = false; hush(); live = null; sliceCut = null; songNoteDrag = null; paperDrag = null; panDrag = null; if (rubbed || move) { trial = null; front(); } rubbed = move = box0 = null; stale = true; show(); }
 
   sheet.addEventListener('pointerdown', e => {
     if (paperOverlay) return;
@@ -1367,8 +1607,9 @@ function mount(el, host) {
       return;
     }
     if (atX(x) > long() + .5 || atX(x) < -.5) { say(msg('sheet-ends')); return; }
-    if (tool === 4 || isPenErase) { rubbed = { path: [], x, y, whole: isPenErase }; rubTo(x, y, isPenErase); }
-    else if (tool === 5) pick(x, y, e);
+    if (tool === T_RUB || isPenErase) { rubbed = { path: [], x, y, whole: isPenErase }; rubTo(x, y, isPenErase); }
+    else if (tool === T_SLICE) { sliceCut = { px: [[x, y]], l: [musicAt(x, y)] }; stale = true; }
+    else if (tool === T_SEL) pick(x, y, e);
     else begin(x, y, e);
   });
   sheet.addEventListener('pointermove', e => {
@@ -1423,6 +1664,15 @@ function mount(el, host) {
       return;
     }
     if (going) return goTo(x);
+    if (sliceCut) { sliceCut.px.push([x, y]); sliceCut.l.push(musicAt(x, y)); stale = true; return; }
+    if (songNoteDrag) {
+      const k = L.of(track()), grid = k.time > 0 && !e.altKey ? k.grid : 1;
+      const d = (x - songNoteDrag.x) / view.px;
+      songNoteDrag.by = grid ? Math.round(d / grid) * grid : d;
+      songNoteDrag.up = e.shiftKey ? 0 : Math.round((songNoteDrag.y - y) / (drums() ? view.dh : view.py * 100));
+      stale = true;
+      return;
+    }
     if (live) { const all = e.getCoalescedEvents?.() ?? []; for (const q of all.length ? all : [e]) onward(...spot(q), q); }
     else if (rubbed) rubTo(x, y, !!rubbed.whole);
     else if (move || box0) pickMove(x, y, e);
@@ -1448,7 +1698,21 @@ function mount(el, host) {
       else if (!pd.moved) openPaper({ track: pd.t });
       return;
     }
-    if (going) going = false; else if (live) lift(); else if (rubbed) rubEnd(); else if (move || box0) pickEnd();
+    if (going) going = false;
+    else if (sliceCut) {
+      const cut = sliceCut.l; sliceCut = null;
+      if (cut.length >= 2) doSlice({ cut });
+      else { const i = markAt(T(), spot(e)[0], spot(e)[1]); if (i >= 0) doSlice({ list: [i] }); }
+      stale = true;
+    } else if (songNoteDrag) {
+      const d = songNoteDrag; songNoteDrag = null;
+      if (d.by || d.up) {
+        if (run('chalk.noteMove', { at: d.pn.at, n: d.pn.n, by: d.by, up: d.up })) {
+          selNote = { ...d.pn, at: d.pn.at + d.by, n: d.pn.n + d.up };
+        }
+      }
+      changed();
+    } else if (live) lift(); else if (rubbed) rubEnd(); else if (move || box0) pickEnd();
   };
   sheet.addEventListener('pointerleave', () => { cursor = null; if (stickyHover >= 0) { stickyHover = -1; rule(); } stale = true; });
 
@@ -1851,10 +2115,11 @@ function mount(el, host) {
       if (key === 'y') { e.preventDefault(); e.stopPropagation(); C.exec('edit.redo'); return; }
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (/^[1-6]$/.test(e.key)) {
-      tool = Number(e.key) - 1; if (tool !== 5) sel = []; show(); draw();
-    } else if (e.key.toLowerCase() === 'e') { tool = 4; sel = []; show(); draw(); }
-    else if (e.key.toLowerCase() === 'v') { tool = 5; show(); draw(); }
+    if (/^[1-7]$/.test(e.key)) {
+      tool = Number(e.key) - 1; if (tool !== T_SEL) { sel = []; selNote = null; } show(); draw();
+    } else if (e.key.toLowerCase() === 'x') { tool = T_SLICE; sel = []; selNote = null; show(); draw(); }
+    else if (e.key.toLowerCase() === 'e') { tool = T_RUB; sel = []; selNote = null; show(); draw(); }
+    else if (e.key.toLowerCase() === 'v') { tool = T_SEL; show(); draw(); }
     else if (e.key === '-' || e.key === '_') zoomBy(1 / 1.45);
     else if (e.key === '=' || e.key === '+') zoomBy(1.45);
     else if (e.key === '0') fitAll();
@@ -1955,9 +2220,35 @@ function mount(el, host) {
     if (box0) { g.strokeStyle = light; g.lineWidth = 1; g.setLineDash([4, 4]); g.strokeRect(box0.x, box0.y, box0.x1 - box0.x, box0.y1 - box0.y); g.setLineDash([]); }
     if (typed) { pen.line(typed.concat([[spotNow.x, spotNow.y, 90]]).map(q => [X(q[0]), Y(q[1]), q[2]])); }
 
+    // slice cut gesture line + grabbed pattern note preview
+    if (sliceCut && sliceCut.px.length > 1) {
+      g.save();
+      g.strokeStyle = '#ff9f6e'; g.lineWidth = 2.2; g.setLineDash([6, 4]);
+      g.beginPath();
+      sliceCut.px.forEach(([px, py], idx) => (idx ? g.lineTo(px, py) : g.moveTo(px, py)));
+      g.stroke();
+      g.restore();
+    }
+    if (songNoteDrag) {
+      const { pn, by, up } = songNoteDrag;
+      const nx0 = X(pn.at + by), nx1 = drums() ? nx0 + 10 : Math.max(nx0 + 6, X(pn.at + by + (pn.len || 1)));
+      const ny = drums() ? Yd((pn.pad + up) * 100 + 50) : Yp(pn.c + up * 100);
+      g.save();
+      g.strokeStyle = light; g.lineWidth = 3;
+      g.beginPath(); g.moveTo(nx0, ny); g.lineTo(nx1, ny); g.stroke();
+      g.restore();
+    } else if (selNote) {
+      const nx0 = X(selNote.at), nx1 = drums() ? nx0 + 10 : Math.max(nx0 + 6, X(selNote.at + (selNote.len || 1)));
+      const ny = drums() ? Yd(selNote.pad * 100 + 50) : Yp(selNote.c);
+      g.save();
+      g.strokeStyle = light; g.lineWidth = 2; g.setLineDash([4, 3]);
+      g.strokeRect(nx0 - 5, ny - 8, nx1 - nx0 + 10, 16);
+      g.restore();
+    }
+
     // cursor (rich eraser ring showing slice/whole/all!)
     const hover = rubbed ? [rubbed.x, rubbed.y] : cursor;
-    if (hover && (tool === 4 || rubbed)) {
+    if (hover && (tool === T_RUB || rubbed)) {
       g.strokeStyle = rubAll ? '#ff9f6e' : light;
       g.lineWidth = rubMode === 'whole' || rubbed?.whole ? 2 : 1.6;
       if (rubMode === 'whole' || rubbed?.whole) g.setLineDash([4, 3]);
@@ -2047,7 +2338,7 @@ function mount(el, host) {
     if (playing !== !!A.playing()) { playing = !!A.playing(); stale = true; due = true; show(); }
     if (now > until && line.textContent) write(line, '');
     if (tween) { const f = clamp((performance.now() - tween.began) / 240, 0, 1); tween.f = 1 - (1 - f) ** 3; if (f >= 1) tween = null; front(); }
-    if (playing && !live && !nav && !move && !rubbed && !paperOverlay && pointers.size === 0) {
+    if (followPlay && playing && !live && !nav && !move && !rubbed && !sliceCut && !songNoteDrag && !paperOverlay && pointers.size === 0) {
       const at = M.heardSteps();
       if (at !== lastAt && at < long() && (at > view.x + across() || at < view.x - .5) && Math.abs(at - lastAt) < 64) { view.x = Math.floor(at / 16) * 16; keepIn(); due = true; }
       lastAt = at;
@@ -2062,10 +2353,14 @@ function mount(el, host) {
     ({ width, height } = entry.contentRect);
     dpr = Math.min(2, root.devicePixelRatio || 1);
     if (first) {
-      view.px = (width - LEFT()) / (16 * Math.min(bars(), width < 700 ? 2 : 8));
+      const startBar = A.chalk.go?.bar ?? host?.viewBar?.() ?? 0;
+      // Show the whole song from start to end when it fits, or stay locked to Arrange's bar.
+      view.px = (width - LEFT()) / (16 * Math.min(bars(), width < 700 ? 4 : Math.max(8, Math.min(bars(), 32))));
       view.py = clamp(paperHigh() / (width < 700 ? 2600 : 3200), .035, 1.2);
       look();
-      if (A.chalk.go) { view.x = A.chalk.go.bar * 16; keepIn(); delete A.chalk.go; }
+      view.x = startBar * 16;
+      keepIn();
+      if (A.chalk.go) delete A.chalk.go;
     }
     layChalks();
     draw();
@@ -2108,15 +2403,16 @@ function mount(el, host) {
   }
   function start() {
     notePick = null;
-    const l = drawn().filter(t => K.of(M.song.tracks[t]).strokes.length || M.song.tracks[t].stickies?.length), go = A.chalk.go, at = go?.t ?? host?.selectedTrack?.() ?? C.ctx().t;
-    hand = l.length ? { t: l.includes(at) ? at : l[0] } : C.can('chalk.new', { kind: 'melody' }) ? { fresh: 'melody' } : { t: playable(at) ? at : Math.max(0, M.song.tracks.findIndex((_, t) => playable(t))) };
-    recent = l;
+    selNote = null;
+    const allP = allSongTracks(), go = A.chalk.go, at = go?.t ?? host?.selectedTrack?.() ?? C.ctx().t;
+    const pickedT = playable(at) ? at : (allP[0] ?? -1);
+    hand = pickedT >= 0 ? { t: pickedT } : C.can('chalk.new', { kind: 'melody' }) ? { fresh: 'melody' } : { t: 0 };
+    recent = allP;
   }
   function dispose() {
     cancelAnimationFrame(own.frame);
     closePaper();
     hush();
-    const left = drawn().filter(t => !K.saved(M.song, t));
     A.audition.hold('chalk');
     M.flush?.();
     observer.disconnect();
@@ -2124,7 +2420,6 @@ function mount(el, host) {
     const list = root.S88Doc.listeners, i = list.indexOf(listen);
     if (i >= 0) list.splice(i, 1);
     pointers.clear();
-    if (left.length) host?.toast?.(msg('sheet-left', { tracks: left.map(nameOf).join(', ') }));
   }
   const own = page = { box, dispose, openPaper, closePaper, frame: 0 };
   root.S88Doc.listeners.push(listen);
@@ -2134,7 +2429,7 @@ function mount(el, host) {
   if (papers().length && !drawn().some(t => K.of(M.song.tracks[t]).strokes.length || M.song.tracks[t].stickies?.length)) {
     requestAnimationFrame(() => { if (page === own) openPaper({ track: papers()[0] }); });
   }
-  A.chalk.ready().then(() => { if (page !== own) return; madeOf = heardOf = null; if (!drawn().length && hand.t != null && C.can('chalk.new', { kind: 'melody' })) take({ fresh: 'melody' }); else { listenIn(); changed(); } });
+  A.chalk.ready().then(() => { if (page !== own) return; madeOf = heardOf = null; listenIn(); changed(); });
   A.worldReady?.().then(() => { if (page === own) show(); });
   page.frame = requestAnimationFrame(tick);
 }

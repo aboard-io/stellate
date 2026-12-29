@@ -1,4 +1,4 @@
-/* The Fourth Hand (ui/fourth-hand.js): a bench that fills the room, what goes on it in a strip over it, and the part in hand in a card
+/* Machine Builder (ui/machine-builder.js): a bench that fills the room, what goes on it in a strip over it, and the part in hand in a card
    that floats where that part is not (on a phone, at the foot). The plate is a picture and stands off the grid; the lines are on it (docs/GRID.md) */
 .fh { display: flex; flex-direction: column; height: 100%; min-height: 420px; box-sizing: border-box; background: #dfe3e3; overflow: hidden; }
 #room > .fh { height: 100vh; }
@@ -84,15 +84,15 @@
   .fh .fh-fold { display: inline-flex; } .fh-card.folded > :not(.fh-head) { display: none; }
 }
 
-/* in a rack (ui/kit/classics/fourthhand.js): the whole bench under its palette, at a size of its own whatever the window is */
-.cl-fourthhand > .fh-in, .cl-fourthhand .fh { position: absolute; inset: 0; }
-.cl-fourthhand .fh { background: none; font-size: 15px; min-height: 0; }
-.cl-fourthhand .fh-bar { flex-wrap: nowrap; height: 60px; padding: 0 12px 0 150px; box-sizing: border-box; }
-.cl-fourthhand .fh .fh-bar .pl-b { flex: none; padding: 0 12px; } .cl-fourthhand .fh .fh-go { min-width: 90px; }
-.cl-fourthhand .fh-lock { flex: none; order: 0; } .cl-fourthhand .fh-lock > span { display: inline; } .cl-fourthhand .fh-lock .pl-seg button { flex: none; padding: 0 12px; }
-.cl-fourthhand .fh-tray { grid-template-columns: repeat(10, minmax(0, 1fr)); height: 122px; box-sizing: border-box; padding: 6px 12px; gap: 6px; }
-.cl-fourthhand .fh .fh-bit { flex-direction: column; gap: 0; text-align: center; font-size: 15px; line-height: 18px; } .cl-fourthhand .fh-bit canvas { width: 72px; height: 72px; }
-.cl-fourthhand .fh-stage { flex: none; height: 590px; border-radius: 0 0 6px 6px; }
-.cl-fourthhand .fh-say { position: absolute; left: 0; bottom: 0; min-height: 0; padding: 6px 12px; background: rgba(20, 23, 27, .78); border-radius: 0 6px 0 6px; }
-.cl-fourthhand .fh-card { position: absolute; width: 324px; max-height: 500px; border-radius: 12px; }
-.cl-fourthhand > .fh-still { position: absolute; left: 0; top: 102px; width: 1180px; }
+/* in a rack (ui/kit/classics/machinebuilder.js): the whole bench under its palette, at a size of its own whatever the window is */
+.cl-machinebuilder > .fh-in, .cl-machinebuilder .fh { position: absolute; inset: 0; }
+.cl-machinebuilder .fh { background: none; font-size: 15px; min-height: 0; }
+.cl-machinebuilder .fh-bar { flex-wrap: nowrap; height: 60px; padding: 0 12px 0 150px; box-sizing: border-box; }
+.cl-machinebuilder .fh .fh-bar .pl-b { flex: none; padding: 0 12px; } .cl-machinebuilder .fh .fh-go { min-width: 90px; }
+.cl-machinebuilder .fh-lock { flex: none; order: 0; } .cl-machinebuilder .fh-lock > span { display: inline; } .cl-machinebuilder .fh-lock .pl-seg button { flex: none; padding: 0 12px; }
+.cl-machinebuilder .fh-tray { grid-template-columns: repeat(10, minmax(0, 1fr)); height: 122px; box-sizing: border-box; padding: 6px 12px; gap: 6px; }
+.cl-machinebuilder .fh .fh-bit { flex-direction: column; gap: 0; text-align: center; font-size: 15px; line-height: 18px; } .cl-machinebuilder .fh-bit canvas { width: 72px; height: 72px; }
+.cl-machinebuilder .fh-stage { flex: none; height: 590px; border-radius: 0 0 6px 6px; }
+.cl-machinebuilder .fh-say { position: absolute; left: 0; bottom: 0; min-height: 0; padding: 6px 12px; background: rgba(20, 23, 27, .78); border-radius: 0 6px 0 6px; }
+.cl-machinebuilder .fh-card { position: absolute; width: 324px; max-height: 500px; border-radius: 12px; }
+.cl-machinebuilder > .fh-still { position: absolute; left: 0; top: 102px; width: 1180px; }

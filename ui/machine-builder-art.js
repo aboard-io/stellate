@@ -1,11 +1,11 @@
-// THE FOURTH HAND, drawn (docs/FOURTH-HAND.md): the plate from above. Every wheel is put where the engine has it (or, at rest,
-// where the teeth say), and its teeth are the ones it is reckoned with (ui/fourth-hand-teeth.js), so what is seen to touch is
-// what touches. The pens and the metal are ui/fourth-hand-metal.js, the drums and cymbals ui/fourth-hand-struck.js.
+// MACHINE BUILDER, drawn (docs/FOURTH-HAND.md): the plate from above. Every wheel is put where the engine has it (or, at rest,
+// where the teeth say), and its teeth are the ones it is reckoned with (ui/machine-builder-teeth.js), so what is seen to touch is
+// what touches. The pens and the metal are ui/machine-builder-metal.js, the drums and cymbals ui/machine-builder-struck.js.
 // What stands still is drawn once (ground). Blue is what can be moved, and nothing else is. Lengths are mm on the plate.
-// Defines window.S88FourthArt { ground, draw, part, and where things are: weightAt, flyAt, studAt, hookAt, sideAt }.
+// Defines window.S88MachineArt { ground, draw, part, and where things are: weightAt, flyAt, studAt, hookAt, sideAt }.
 (function (/** @type {any} */ root) {
 'use strict';
-const K = root.S88FourthMetal, Pl = root.S88FourthPlate, { W, H, DISC, ARM, FIRST } = Pl;
+const K = root.S88MachineMetal, Pl = root.S88MachinePlate, { W, H, DISC, ARM, FIRST } = Pl;
 const { TAU, LIGHT, C, METAL, clamp, rgb, tone, mix, lit, once, dot, disc, ring, line, bar, brushed, shade, jewel, cap, screw, glow, plateOf, window_, wheel } = K;
 /** @typedef {CanvasRenderingContext2D} G */
 const TONGUES = 49, OUTER = 25, LANE = 0.36, BALANCE = { x: 47, y: 11.5 }, FLY = 11.2, STUD = 9.6;
@@ -217,7 +217,7 @@ const rocker = (/** @type {any} */ v, /** @type {number} */ rise) => {
 };
 function hammer(/** @type {G} */ g, /** @type {any} */ v, /** @type {any} */ P, /** @type {any} */ d) {
   const p = v.p, i = P.order.filter((/** @type {any} */ x) => x.kind === 'hammer').indexOf(v), k = rocker(v, clamp((d.hammer[i] || 0) / 8 * 11, 0, 5)), o = v.sounder, last = d.blow(v.id);
-  g.save(); g.translate(o.x, o.y); root.S88FourthStruck.draw(g, p.what, o.r, { to: rad(p.to), hz: p.hz, pad: p.pad, ...last }); g.restore();
+  g.save(); g.translate(o.x, o.y); root.S88MachineStruck.draw(g, p.what, o.r, { to: rad(p.to), hz: p.hz, pad: p.pad, ...last }); g.restore();
   glow(g, o.x, o.y, o.r * 1.4, last.blow * Math.max(0, 1 - last.since / 0.4) * 0.6);
   cam(g, v, P, d);
   bar(g, [k.roll, k.pivot, k.head], 1.5, 'dark'); jewel(g, k.roll[0], k.roll[1], 0.95, false); screw(g, k.pivot[0], k.pivot[1], 1);
@@ -411,7 +411,7 @@ const SHOWN = {
 };
 /** @param {HTMLCanvasElement} c @param {string} kind @param {number} size css px @param {number} dpr */
 function part(c, kind, size, dpr) {
-  const F = root.S88Fourth, g = /** @type {G} */ (c.getContext('2d')), s = F.read({ parts: [{ ...F.part(kind, 2, SHOWN[kind]), x: W / 2, y: H / 2, chain: undefined }] }), P = Pl.plate(s), v = P.parts.get(2);
+  const F = root.S88MachineBuilder, g = /** @type {G} */ (c.getContext('2d')), s = F.read({ parts: [{ ...F.part(kind, 2, SHOWN[kind]), x: W / 2, y: H / 2, chain: undefined }] }), P = Pl.plate(s), v = P.parts.get(2);
   let x0 = 1e9, x1 = -1e9, y1 = 0; for (const q of v.shapes) { x0 = Math.min(x0, q.x - q.r); x1 = Math.max(x1, q.x + q.r); y1 = Math.max(y1, q.r); }
   const wide = Math.max(x1 - x0, y1 * 2) + 5, px = size * dpr / wide; c.width = c.height = Math.round(size * dpr);
   g.setTransform(px, 0, 0, px, (wide / 2 - (x0 + x1) / 2) * px, (wide / 2 - H / 2) * px);
@@ -421,7 +421,7 @@ function part(c, kind, size, dpr) {
 /** what a hammer falls on, by itself */
 function body(/** @type {HTMLCanvasElement} */ c, /** @type {string} */ what, /** @type {number} */ size, /** @type {number} */ dpr) {
   const g = /** @type {G} */ (c.getContext('2d')), r = Pl.BODY[what], px = size * dpr / (r * 2.5 + 2); c.width = c.height = Math.round(size * dpr);
-  g.setTransform(px, 0, 0, px, c.width / 2, c.height / 2); root.S88FourthStruck.draw(g, what, r, { to: 0, hz: root.S88Fourth.SOUNDS[what][0] });
+  g.setTransform(px, 0, 0, px, c.width / 2, c.height / 2); root.S88MachineStruck.draw(g, what, r, { to: 0, hz: root.S88MachineBuilder.SOUNDS[what][0] });
 }
-root.S88FourthArt = { C, W, H, ground, draw, part, body, weightAt, windFrom, flyAt, flyFrom, studAt, studFrom, hookAt, sideAt };
+root.S88MachineArt = { C, W, H, ground, draw, part, body, weightAt, windFrom, flyAt, flyFrom, studAt, studFrom, hookAt, sideAt };
 })(window);

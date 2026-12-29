@@ -452,14 +452,110 @@ const waveCube = (at, t, o = {}) => { const op = deep(S(), at), set = window.S88
 const soundCard = (tr, what) => { const cv = h('canvas'); const b = h('button', { type: 'button', class: 'sound', 'data-k': 'sound', style: { '--c': color(U.t) }, onclick: () => U.toSounds() }, tr.mode !== 3 && cv, h('span', { class: 'kind' }, icon(SI.of(tr).id, 22), SI.of(tr).name), h('strong', null, what), h('small', null, msg('daw-change-the-sound'), icon('down', 14))); if (tr.mode !== 3) picture(cv, tr); return b; };
 /** the sound that is chosen, as modules, in the order it is made: what it is, its layers, how it plays, filter, shape, colour, then how loud and where to */
 // (brief: the cards that the devices show of it while it is not open whole, without the controls that are only in the rest: ui/daw-devices.js)
+function seqCards(t) {
+  const list = A.roomSequencerForTrack?.(S(), t) || [];
+  if (!list.length) return [];
+  const openIn = sq => {
+    if (sq.openIn === 'lab:machine-builder') {
+      if (sq.kind === 'builder' && C.when('builder.open', { t: sq.track })) C.exec('builder.open', { t: sq.track });
+      else if (sq.slot >= 0 && C.when('builder.open', { slot: sq.slot })) C.exec('builder.open', { slot: sq.slot });
+      LENT.enter?.('lab:machine-builder');
+    } else {
+      LENT.enter?.('room');
+    }
+  };
+  return list.map(sq => {
+    const controls = [];
+    controls.push(h('p', { class: 'seq-note', style: { margin: '0 0 6px', fontSize: '12px', opacity: '.82' } }, sq.summary));
+    if (sq.editable === 'pins' && sq.slot >= 0) {
+      const steps = Math.min(16, Math.max(4, sq.cycleSteps || 16));
+      const pinned = new Set((sq.pins || []).map(([p]) => Math.round(p)));
+      controls.push(h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px', marginBottom: '6px' } },
+        Array.from({ length: steps }, (_, i) => h('button', {
+          type: 'button', class: 'pl-b pl-q',
+          'data-k': `seqpin.${sq.slot}.${i}`,
+          'aria-pressed': String(pinned.has(i)),
+          style: { minWidth: '44px', minHeight: '44px', padding: '0 6px' },
+          onclick: () => { act('seq.togglePin', { slot: sq.slot, step: i }); paint(); },
+        }, String(i + 1)))));
+    } else if (sq.editable === 'steps' && sq.slot >= 0) {
+      const dirs = [msg('seq-dir-fwd'), msg('seq-dir-rev'), msg('seq-dir-pend'), msg('seq-dir-rand')];
+      controls.push(G.pick(msg('seq-direction'), dirs, sq.seq?.dir || 0, j => { act('seq.set', { slot: sq.slot, key: 'dir', value: j }); paint(); }));
+    } else if (sq.editable === 'tape') {
+      const barOpts = [1, 2, 4, 8];
+      const curBars = S().tapeTable?.bars || 4;
+      const idx = Math.max(0, barOpts.indexOf(curBars));
+      controls.push(G.pick(msg('seq-tape-bars'), barOpts.map(b => msg('count-bars', { count: b })), idx, j => { act('room.tape.bars', { value: barOpts[j] }); paint(); }));
+      controls.push(h('button', { type: 'button', class: 'pl-b', onclick: () => { act('room.inTime', {}); paint(); } }, msg('tabletop-inTime')));
+    } else if (sq.editable === 'builder') {
+      const locks = ['OFF', 'SCALE', 'CHORD'];
+      controls.push(G.pick(msg('builder-lock'), locks, Math.max(0, locks.indexOf(sq.lock || 'OFF')), j => { act('builder.choose', { t: sq.track, control: 'lock', value: locks[j] }); paint(); }));
+    }
+    const actions = [];
+    if (sq.canPrint && sq.printCmd) {
+      actions.push(h('button', { type: 'button', class: 'pl-b', 'data-k': 'seqprint.' + sq.id, onclick: () => { act(sq.printCmd.cmd, sq.printCmd.args); paint(); } }, msg('seq-print-notes')));
+    }
+    if (LENT.enter) {
+      actions.push(h('button', { type: 'button', class: 'pl-b', 'data-k': 'seqopen.' + sq.id, onclick: () => openIn(sq) }, msg(sq.openIn === 'lab:machine-builder' ? 'seq-open-builder' : 'seq-open-room')));
+      if (sq.openIn === 'lab:machine-builder' && sq.slot >= 0) {
+        actions.push(h('button', { type: 'button', class: 'pl-b', 'data-k': 'seqroom.' + sq.id, onclick: () => LENT.enter('room') }, msg('seq-open-room')));
+      }
+    }
+    if (actions.length) controls.push(h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } }, actions));
+    return { id: 'roomseq.' + sq.id, name: sq.title, sections: [{ w: [4, 5, 6], body: () => h('div', { class: 'seq-card' }, controls) }] };
+  });
+}
+
 function sound(brief) {
   const t = U.t, tr = cur(), T = ['tracks', t], c = color(t), hear = () => { if (!playing()) hearSoon(t); };
+  const sCards = seqCards(t);
+  if (tr.host?.id === 'tabletop') {
+    const openBtn = LENT.enter ? [h('button', { type: 'button', class: 'pl-b', 'data-k': 'tabletop.room', onclick: () => LENT.enter('room') }, msg('stand-open'))] : [];
+    return [
+      ...sCards,
+      ...(!sCards.length ? [{ id: 'roomempty' + t, name: nice(tr.name), sections: [{ list: openBtn }] }] : []),
+      ...(brief ? [] : [levelMod(t, msg('daw-level'), () => [])]),
+    ];
+  }
+  if (tr.host?.id === 'builder') {
+    return [
+      ...sCards,
+      ...(brief ? [] : [levelMod(t, msg('daw-level'), () => [])]),
+    ];
+  }
   if (tr.mode === 4) return window.S88DawClips && (tr.clips || []).length ? [] /* (a card for each: ui/daw-clips.js) */ : [{ el: h('p', { class: 'none' }, msg('daw-this-row-plays-recordings'), h('br'), LENT.enter && h('button', { type: 'button', class: 'pl-b', 'data-k': 'recs', onclick: () => LENT.enter('room:recording') }, msg('daw-record-and-edit'))), w: [4, 6, 99] }];
-  if (tr.mode === 3) return drums(tr, t, brief);
+  if (tr.mode === 3) return [...sCards, ...drums(tr, t, brief)];
+  if (tr.host?.id === 'stand') {
+    const T = window.S88Tabletop, tbl = A.tabletop?.(), sl = tr.host.state?.slot, thing = tbl && T?.at(tbl, sl);
+    if (thing) {
+      const k = T.kind(thing.kind), title = T.called(tbl, thing);
+      const dials = (k.dials || []).map(d => {
+        const val = T.value(thing, d.id);
+        if (d.curve === 'choice' && d.marks?.length) {
+          const idx = d.marks.reduce((b, m, j) => (Math.abs(m[0] - val) < Math.abs(d.marks[b][0] - val) ? j : b), 0);
+          return G.pick(nice(d.name), d.marks.map(m => m[1]), idx, j => { act('room.set', { slot: sl, key: d.id, value: d.marks[j][0] }); hear(); });
+        }
+        return knob({
+          id: 'room.' + sl + '.' + d.id, k: 'room.' + d.id, label: nice(d.name),
+          value: val, min: 0, max: 100, def: d.rest, color: c,
+          format: v => T.shown(d, v),
+          set: (v, id) => { act('room.set', { slot: sl, key: d.id, value: Math.round(v * 10) / 10 }, id); hear(); },
+          done: paint,
+        });
+      });
+      const presetPick = k.presets?.length ? [G.pick(msg('app-preset') || 'Preset', k.presets.map(p => p[0]), 0, j => { act('room.preset', { slot: sl, name: k.presets[j][0] }); hear(); })] : [];
+      const openBtn = LENT.enter ? [h('button', { type: 'button', class: 'pl-b', 'data-k': 'stand.room', onclick: () => LENT.enter('room') }, msg('stand-open'))] : [];
+      return [
+        ...sCards,
+        { id: 'roombody' + t, name: title, most: 8, sections: [{ list: [...dials, ...presetPick, ...openBtn] }] },
+        ...(brief ? [] : [{ el: soundCard(tr, title), w: [2, 2, 2] }, levelMod(t, msg('daw-level'), () => [])]),
+      ];
+    }
+  }
   const rack = window.S88Hosts?.face(S(), t);
   if (rack?.slots.length) {
     const name = window.S88Hosts.at(S(), t).name;
-    return [{ id: 'instrument' + t, name, most: 8,
+    return [...sCards, { id: 'instrument' + t, name, most: 8,
       sections: [{ list: [...window.S88Controls.instrument(LENT, t), G.one(['tracks', t, 'patch', 'rackCube'], G.PF.fields.rackCube, c, { label: msg('daw-knobs-follow-the-cube') })].filter(Boolean) }] },
       { el: soundCard(tr, name), w: [2, 2, 2] },
       levelMod(t, msg('daw-level'), () => [])];
@@ -478,7 +574,7 @@ function sound(brief) {
     return { id: 'model' + t + '.' + k, name: si.name + (i.length > 1 ? ' ' + (j + 1) : ''), icon: si.id, actsW: models && models.length > 1 && !op.inst ? 130 : 0, acts: [models && models.length > 1 && !op.inst && h('label', { class: 'fmode' }, h('select', { class: 'pl-pick', 'aria-label': msg('daw-which-model'), onchange: e => { edit([O.set(q.concat('wave'), e.target.selectedIndex)], 'MODEL'); hear(); } }, models.map((n, z) => h('option', { selected: (op.wave || 0) === z }, nice(n)))))],
       sections: [{ list: own.length && op.type !== 'TABLE' ? own : base }], extra: brief ? [] : [...(own.length && op.type !== 'TABLE' ? base : []), K(msg('daw-place'), q.concat('pan'), { min: -100, max: 100, def: 0, mid: true, shape: 'dial', hear, format: panText }), K(msg('daw-copies-apart'), q.concat('detune'), { def: 0, hear }), K(msg('daw-chorus'), q.concat('chorus'), { def: 0, hear })], more: have => D.parts([own.length && op.type !== 'TABLE' ? G.group(si.name, base) : null, ...G.layer(q, c, k)], have) }; });
   const plays = () => [patchKnob(PP, 'glide', { max: 1000, def: 0, about: msg('daw-slides-from-note-to-note') }), K(msg('daw-loose'), T.concat('human'), { def: 0, about: msg('daw-how-far-from-the-grid-it') })];
-  return [brief ? {} : { el: soundCard(tr, tr.patch.name === 'INIT' ? msg('daw-plain-sound') : nice(tr.patch.name)), w: [2, 2, 2] }, ...Z.instrument(t), wc != null && { id: 'cube', name: msg('daw-place-in-the-waves'), sections: [{ w: [3, 3, 5], body: () => waveCube(PP.concat('ops', wc), t),
+  return [...sCards, brief ? {} : { el: soundCard(tr, tr.patch.name === 'INIT' ? msg('daw-plain-sound') : nice(tr.patch.name)), w: [2, 2, 2] }, ...Z.instrument(t), wc != null && { id: 'cube', name: msg('daw-place-in-the-waves'), sections: [{ w: [3, 3, 5], body: () => waveCube(PP.concat('ops', wc), t),
       list: window.S88Controls.cubeChoices(wc, tr.patch.ops[wc].table, nice, (id, args) => {
         A.U.track = t; act(id, args); paint();
       }) }] }, ...layers,

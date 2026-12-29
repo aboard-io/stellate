@@ -231,7 +231,8 @@ function build(M) {
   // (chalk.js). The engine is sent neither
   S.lock = obj({ to: str(80, 'key'), pull: num(0, 100, 100), grid: num(0.25, 16, 1), time: num(0, 100, 0), name: str(60, ''), steps: arr(num(0, 12800, 0), 0, 128), period: num(1, 12800, 1200), names: arr(str(16, ''), 0, 128),
     up: arr(int(-64, 128, 1), 0, 64), down: arr(int(-64, 128, 1), 0, 64) });
-  S.chalk = obj({ how: oneOf(['slide', 'keys'], 'slide'), hide: bit(0), strokes: arr(obj({ k: int(0, 3, 0), m: arr(int(0, 1 << 20, 0), 3, 1200), q: num(0, 100, 0) }, { req: ['k', 'm'] }), 0, 1200), put: arr(int(0, 65536, 0), 0, 512), sum: int(0, 0x7FFFFFFF, 0) });
+  const chalkStroke = obj({ k: int(0, 3, 0), m: arr(int(0, 1 << 20, 0), 3, 1200), q: num(0, 100, 0), sid: int(0, 1e9, 0) }, { req: ['k', 'm'] });
+  S.chalk = obj({ how: oneOf(['slide', 'keys'], 'slide'), hide: bit(0), strokes: arr(chalkStroke, 0, 1200), put: arr(int(0, 65536, 0), 0, 512), sum: int(0, 0x7FFFFFFF, 0), lines: arr(obj({ id: int(1, 1e9, 1), orig: chalkStroke }, { req: ['id', 'orig'] }), 0, 256) });
   S.track = obj({
     lock: nul(S.lock), chalk: nul(S.chalk),
     stickies: arr(obj({ id: str(48), bar: num(0, 9999, 0), beats: int(1, 128, 4), amount: num(0, 100, 50) },
@@ -426,7 +427,7 @@ function build(M) {
       copier: obj({ size: num(25, 400, 100), contrast: num(0, 100, 30), crooked: num(0, 12, 0.2), wear: num(0, 100, 25), dirt: num(0, 100, 0),
         line: num(400, 9000, 2349), jam: num(0, 100, 0), jamAt: num(0, 100, 50), seed: num(0, 65535, 7) }),
       notice: obj({ early: num(1 / 16, 4, 0.5), damage: num(0, 100, 55), water: num(0, 100, 35), tone: num(0, 100, 50), soft: num(0, 100, 40), level: num(0, 100, 50) }),
-      modelD: any(null), drone: any(null), fourth: any(null), west: any(null), visualLab: any(null), synthbook: any(null), radiophonic: any(null), chordHarp: any(null), life: any(null), yard: any(null) }),
+      modelD: any(null), drone: any(null), builder: any(null), west: any(null), visualLab: any(null), synthbook: any(null), radiophonic: any(null), chordHarp: any(null), life: any(null), yard: any(null) }),
     midiKnobs: obj({}, { open: true }), // the song's settings that are no track's and follow a MIDI controller, as a track's midiKnobs
     s85: nul(any(null)), // the STELLATE 85's piece (ui/stellate-85-voices.js checks it: D.clean)
     fold: nul(any(null)), // what the fold-down did to a song of more tracks than there are (section 22; ui/os/doc/fold.js)

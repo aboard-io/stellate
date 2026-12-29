@@ -883,13 +883,6 @@
    "cabinet": "field-case"
   },
   {
-   "id": "fourth-hand",
-   "title": "Fourth Hand",
-   "design": "FOURTH HAND",
-   "about": "A clockwork that plays: gears that mesh and drive each other, pins that pluck steel combs, and hammers over a drum and a bell.",
-   "cabinet": "fourth-hand"
-  },
-  {
    "id": "hundred",
    "title": "Hundred",
    "design": "HUNDRED",
@@ -965,6 +958,13 @@
    "design": "HUNDRED UPLINK",
    "about": "Slow swells climbing in leaps.",
    "cabinet": "hundred"
+  },
+  {
+   "id": "machine-builder",
+   "title": "Machine Builder",
+   "design": "MACHINE BUILDER",
+   "about": "Build clockwork machines from joined parts: gears, music boxes, hammers, bellows, step wheels, and Room mechanisms.",
+   "cabinet": "machine-builder"
   },
   {
    "id": "matrix-cabinet",

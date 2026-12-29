@@ -224,10 +224,10 @@ const remapNames = (s, map, room = s) => { // (room: the song with what the mach
     // (a machine of a rack is a sound, and may have others of its own)
     for (const id in tr.units || {}) { sound(tr.units[id], T(t, 'units', id)); (tr.units[id].sounds || []).forEach((/** @type {any} */ x, /** @type {number} */ k) => sound(x, T(t, 'units', id, 'sounds', k))); }
   });
-  // (what a part of the Fourth Hand plays: the lab's own, and a track's)
+  // (what a part of Machine Builder plays: the lab's own, and a track's)
   const parts = (/** @type {Path} */ path) => (O.get(s, path) || []).forEach((/** @type {any} */ p, /** @type {number} */ k) => { if (!(p?.voice >= 0)) return; const n = map(p.voice); if (n !== p.voice) ops.push(O.set(path.concat(k, 'voice'), n < 0 ? undefined : n)); });
-  parts(['labs', 'fourth', 'parts']);
-  s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => { if (map(t) >= 0 && tr.host?.id === 'fourth') parts(T(t, 'host', 'state', 'parts')); });
+  parts(['labs', 'builder', 'parts']);
+  s.tracks.forEach((/** @type {any} */ tr, /** @type {number} */ t) => { if (map(t) >= 0 && tr.host?.id === 'builder') parts(T(t, 'host', 'state', 'parts')); });
   one(['remix', 'target']); one(['tapeTable', 'from']); one(['video', 'kara', 't']);
   (s.video?.motion || []).forEach((/** @type {any} */ x, /** @type {number} */ k) => x && one(['video', 'motion', k, 'track']));
   (s.loops || []).forEach((/** @type {any} */ _, /** @type {number} */ k) => one(['loops', k, 'track']));

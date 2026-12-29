@@ -37,9 +37,9 @@ const strung = (/** @type {any} */ c, /** @type {any} */ s) => (!c.s.tapeTable &
 /** act NAME on the table of track a.t: { t, next } or { why } */
 const doing = (/** @type {any} */ c, /** @type {string} */ name, /** @type {any} */ a) => {
   const there = trackOf(c.s, a.t), first = there < 0 && a.t == null && ['add', 'bring'].includes(name), t = first ? c.t : there; if (t < 0 || !c.s.tracks[t]) return { why: NONE() };
-  const solo = first && name === 'add' && T.kind(a.kind)?.shelf === 'singers';
+  const solo = first && name === 'add' && (T.kind(a.kind)?.shelf === 'singers' || T.stands.makesSound(a.kind));
   const cabinet = name === 'add' && ['machine', 'desk'].includes(a.kind);
-  if (first && cabinet && c.s.tracks.length >= A.maxTracks()) return { why: msg('tabletop-why-tracks') };
+  if (first && (cabinet || solo) && c.s.tracks.length >= A.maxTracks()) return { why: msg('tabletop-why-tracks') };
   const s = first ? (solo || cabinet ? T.stands.empty() : bare()) : read(c.s, t), by = { ...a };
   let patch;
   if (a.lab != null && name === 'add') {
@@ -60,7 +60,7 @@ const doing = (/** @type {any} */ c, /** @type {string} */ name, /** @type {any}
   const socket = name === 'take' && T.at(s,by.slot)?.insert;
   const remove = socket && T.stands.labs(c.s).find((/** @type {any} */ l) =>
     l.insert === socket && l.args.g >= 0 && l.args.g === T.stands.roomBus(c.s));
-  return { t,next,first,patch,remove };
+  return { t,next,first,patch,remove,slot:by.slot,solo };
 };
 /** a table with nothing on it but the way in and the way out: what the first thing is stood on */
 const bare = () => { const s = T.state(T.START.find((/** @type {any} */ p) => p.id === 'first')); return s.things.filter((/** @type {any} */ x) => !T.plain(x.kind)).reduce((/** @type {any} */ q, /** @type {any} */ x) => T.acts.take(q, { slot: x.slot }), s); };
@@ -101,14 +101,61 @@ const act = (name, args, gen, more = {}) => ({
     }
     if (d.first && name === 'add' && ['machine', 'desk'].includes(a.kind))
       return T.stands.kept(c.s, d.next);
-    const ops = name === 'take' ? T.stands.left(c.s, d.next) : [];
-    if (d.first || !O.equal(d.next, c.s.tracks[d.t].host.state))
-      ops.push(...strung(c, d.next), d.first ? hosted(d.t, d.next) : O.set(['tracks', d.t, 'host', 'state'], d.next));
-    if (name === 'take') T.seq?.take(c.s,d.next,ops);
+    const ops = [];
+    let nextTable = d.next;
+    // Sounding Room things added via room.add get a track in Arrange with an editable pattern.
+    const addedSound = name === 'add' && T.stands.makesSound(a.kind) && T.kind(a.kind)?.shelf !== 'singers';
+    const newThing = addedSound ? nextTable.things.at(-1) : null;
+    if (addedSound && newThing && T.stands.PLAYED.includes(a.kind)) {
+      const out = nextTable.things.find((/** @type {any} */ o) => o.kind === 'out')?.slot;
+      const strings = nextTable.strings.filter((/** @type {any} */ q) => !(q[0] === newThing.slot && q[2] === out));
+      nextTable = T.stands.answers(T.state({ ...nextTable, strings, room: nextTable.room || T.stands.ROOM }, loop(c.s)), newThing.slot);
+    }
+    if (d.first && d.solo) {
+      ops.push(...strung(c, nextTable), ...T.stands.kept(c.s, nextTable));
+    } else if (d.first || !O.equal(nextTable, c.s.tracks[d.t].host.state)) {
+      ops.push(...strung(c, nextTable), d.first ? hosted(d.t, nextTable) : O.set(['tracks', d.t, 'host', 'state'], nextTable));
+    }
+    if (name === 'take') {
+      T.seq?.take(c.s, nextTable, ops);
+      const gone = T.stands.at(c.s, d.slot).filter((/** @type {number} */ k) => k !== d.t);
+      const removedThing = T.at(read(c.s, d.t), d.slot);
+      const removeBound = gone.length && removedThing && (T.stands.makesSound(removedThing.kind) || removedThing.kind === T.stands.SYNTH) && c.s.tracks.length > gone.length;
+      if (removeBound) {
+        let cur = O.applyAll(c.s, ops);
+        for (const k of [...gone].sort((x, y) => y - x)) {
+          const rm = E.removeTrack(cur, k);
+          ops.push(...rm);
+          cur = O.applyAll(cur, rm);
+        }
+      } else {
+        ops.unshift(...T.stands.left(c.s, nextTable));
+      }
+    }
     if (name === 'add' && T.kind(a.kind).shelf === 'singers')
-      ops.push(...T.stands.sing(O.applyAll(c.s, ops), T.at(d.next, d.next.chosen)));
+      ops.push(...T.stands.sing(O.applyAll(c.s, ops), T.at(nextTable, nextTable.chosen)));
+    else if (addedSound && newThing) {
+      const cur = O.applyAll(c.s, ops);
+      if (cur.tracks.length < A.maxTracks()) {
+        const title = T.called(nextTable, newThing).slice(0, 24);
+        const bind = a.kind === T.stands.SPEAKER
+          ? { stands: newThing.slot }
+          : { host: T.stands.stands(newThing.slot, title) };
+        const more = E.addTrack(cur, { name: title, mode: 0, patterns: [E.newPattern('A', 16)], ...bind });
+        ops.push(...more, ...T.stands.connect(O.applyAll(cur, more), cur.tracks.length));
+      }
+    }
+    if (name === 'set' && a.key === 'LEVEL') {
+      const sl = d.slot, thing = sl != null && T.at(nextTable, sl);
+      if (thing && (thing.kind === T.stands.SPEAKER || thing.kind === T.stands.SYNTH)) {
+        const lv = Math.min(100, Math.max(0, Math.round(Number(a.value) * 2)));
+        for (const k of T.stands.at(c.s, sl)) {
+          if (c.s.tracks[k] && c.s.tracks[k].level !== lv) ops.push(O.set(['tracks', k, 'level'], lv));
+        }
+      }
+    }
     if (name === 'preset')
-      ops.push(...T.stands.changeVoice(c.s, T.at(d.next, T.slotFor(d.next, a.slot)), a.name));
+      ops.push(...T.stands.changeVoice(c.s, T.at(nextTable, T.slotFor(nextTable, a.slot)), a.name));
     return ops;
   }, ...more });
 /** hits as the engine gives them, as notes @param {any} hits @param {number} len @param {(n: number) => number} as */
@@ -280,7 +327,7 @@ C.defs('tabletop', [
       run: (/** @type {any} */ c, /** @type {any} */ a) => (a.face != null ? T.stands.addFace(c, a) : base.run(c, a)),
     };
   })(),
-  act('take', { slot: 'int|str' }, chosen, { writes: ['tracks','buses','midiKnobs'], examples: [{ say: 'no fan', args: { slot: 'Fan' } }] }),
+  act('take', { slot: 'int|str' }, chosen, { writes: ['tracks','scenes','buses','automation','zones','film','stage','micro','tables','midiKnobs','chords','progs','sections'], examples: [{ say: 'no fan', args: { slot: 'Fan' } }] }),
   act('move', { slot: 'int|str', x: 'num', y: 'num' }, (c, r) => ({ ...chosen(c), x: r() * 80 - 40, y: r() * 80 - 40 })),
   act('place', { things: 'list?', mics: 'list?' }, () => null, { noGen: true }),
   act('turn', { slot: 'int|str', value: 'num' }, (c, r) => ({ ...chosen(c), value: Math.floor(r() * 360) })),

@@ -740,12 +740,6 @@
    "about": "Build a C major chord. Change 4 to 3 for C minor."
   },
   {
-   "id": "fourth",
-   "name": "FOURTH",
-   "path": "spl/examples/fourth.spl",
-   "about": "The Fourth Hand by commands: a small waltz, built gear by gear. The first wheel has 16 teeth and one passes each sixteenth,"
-  },
-  {
    "id": "fugue",
    "name": "FUGUE",
    "path": "spl/examples/fugue.spl",
@@ -762,6 +756,12 @@
    "name": "LIFE",
    "path": "spl/examples/life.spl",
    "about": "Life Lab: cells that live by a rule, kept on a track as a LIFE Sub that goes on growing as the song plays."
+  },
+  {
+   "id": "machine-builder",
+   "name": "MACHINE BUILDER",
+   "path": "spl/examples/machine-builder.spl",
+   "about": "Machine Builder by commands: a small waltz built part by part and placed in the Room."
   },
   {
    "id": "new-school",
@@ -2977,13 +2977,6 @@
    "icon": "T_OSC"
   },
   {
-   "id": "fourth-hand",
-   "name": "FOURTH HAND",
-   "path": "spl/racks/fourth-hand.spl",
-   "about": "A clockwork that plays: gears that mesh and drive each other, pins that pluck steel combs, and hammers over a drum and a bell.",
-   "icon": "T_OSC"
-  },
-  {
    "id": "hundred-beacon",
    "name": "BEACON",
    "path": "spl/racks/hundred-beacon.spl",
@@ -3059,6 +3052,13 @@
    "path": "spl/racks/hundred.spl",
    "about": "Nine numbered panels from the 1960s: touch plates, eight stages, chance, and one oscillator bending another.",
    "icon": "studioWest"
+  },
+  {
+   "id": "machine-builder",
+   "name": "MACHINE BUILDER",
+   "path": "spl/racks/machine-builder.spl",
+   "about": "Build clockwork machines from joined parts: gears, music boxes, hammers, bellows, step wheels, and Room mechanisms.",
+   "icon": "T_OSC"
   },
   {
    "id": "matrix-cabinet-bass",

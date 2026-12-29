@@ -917,7 +917,26 @@ const HEADS = /** @type {Record<string, RegExp>} */ ({ snare: /SNARE|CAIXA|\bSD\
 // a track that stands at one thing of the song's Table and plays it: a player in the room (docs/ROOM.md). Its sound is what the near
 // microphone hears, which the engine puts where the track's own would be: so it has none of its own here, only its notes and its effects
 if (H) H.define({ id: 'stand', v: 1, title: 'IN THE ROOM', about: msg('room-about'), face: 'frame', frame: { kind: 'lab', id: 'table' }, parts: 1, ownMod: true,
-  fresh: () => ({ slot: 0 }), presets: () => [], params: () => [], set() {}, slots: [],
+  fresh: () => ({ slot: 0 }), presets: () => [],
+  params: (/** @type {any} */ raw, /** @type {any} */ song) => {
+    const rt = song?.tracks?.findIndex((/** @type {any} */ x) => x.host?.id === 'tabletop') ?? -1;
+    if (rt < 0) return [];
+    const s = state(song.tracks[rt].host.state), x = at(s, raw?.slot | 0);
+    if (!x) return [];
+    return kind(x.kind).dials.map((/** @type {any} */ d) => ({
+      key: d.id, name: d.name, label: d.name, unit: d.unit || '', min: 0, max: 100,
+      def: d.rest, value: value(x, d.id), curve: d.curve, marks: d.marks, roomSlot: x.slot,
+    }));
+  },
+  set() {},
+  setOps: (/** @type {any} */ song, /** @type {number} */ t, /** @type {string} */ key, /** @type {number} */ v) => {
+    const O = root.S88Ops, rt = song?.tracks?.findIndex((/** @type {any} */ x) => x.host?.id === 'tabletop') ?? -1;
+    if (rt < 0) return { ops: [], error: 'No room' };
+    const slot = song.tracks[t]?.host?.state?.slot | 0;
+    const to = ACTS.set(state(song.tracks[rt].host.state, root.S88Tabletop?.loop?.(song)), { slot, key, value: v });
+    return typeof to === 'string' ? { ops: [], error: to } : { ops: [O.set(['tracks', rt, 'host', 'state'], to)], error: '' };
+  },
+  slots: [],
   build: (/** @type {any} */ raw, /** @type {any} */ o) => {
     // (where there is no such thing, or no Table, it plays its own sound; and where somebody stands already it plays as a second hand)
     const slot = raw?.slot | 0, all = o.song.tracks, there = all.find((/** @type {any} */ x) => x.host?.id === 'tabletop')?.host.state; if (!there?.things?.some((/** @type {any} */ x) => x.slot === slot)) return null;

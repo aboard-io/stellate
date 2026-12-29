@@ -113,7 +113,7 @@ function plan(s) {
   const tracks = s.tracks.map((tr, t) => {
     if (!tr.stickies?.length) return tr;
     const { stickies, ...played } = tr;
-    if (tr.freeze || tr.host || tr.mode === 4 || window.S88Edits.playsInto(s, t) >= 0) return played;
+    if (tr.freeze || (tr.host && tr.host.id !== 'stand') || tr.mode === 4 || window.S88Edits.playsInto(s, t) >= 0) return played;
     const inserts = A.inserts(tr).slice(), groups = new Map();
     for (const n of [...tr.stickies].sort((a, b) => a.bar - b.bar)) {
       const r = recipes.get(n.id);
@@ -167,7 +167,7 @@ function edit(c, a, action) {
   if (action === 'remove') { notes.splice(i, 1); return { ops: ops() }; }
   const id = put || action === 'change' ? a.id : old.id, r = recipes.get(id);
   if (!r) return { why: msg('sticky-unknown') };
-  if (tr.freeze || tr.host || tr.mode === 4 || window.S88Edits.playsInto(s, t) >= 0) return { why: msg('sticky-track') };
+  if (tr.freeze || (tr.host && tr.host.id !== 'stand') || tr.mode === 4 || window.S88Edits.playsInto(s, t) >= 0) return { why: msg('sticky-track') };
   if (tr.mode === 3 && r.pitched) return { why: msg('sticky-pitched') };
   const n = { id, bar: put || action === 'move' ? a.bar : old.bar,
     beats: put ? a.beats ?? r.beats : action === 'size' ? a.beats : old.beats,

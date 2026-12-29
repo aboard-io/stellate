@@ -1,5 +1,5 @@
 // A LAB'S MACHINE UNDER A HAND IN A RACK (ui/os/core/rack-lab.js): what each lab's face needs of the rack, and is the same for all of
-// them (ui/kit/classics/dronelab.js, fourthhand.js). The machine draws a copy of what the song says; what a hand does to the copy is
+// them (ui/kit/classics/dronelab.js, machinebuilder.js). The machine draws a copy of what the song says; what a hand does to the copy is
 // one turn of the face, made of the lab's own acts, and one step. And the sheet with the settings its drawing has no place for.
 // Defines window.S88RackLabFace { hold(track, face, hand, o), more(track, face, hand), list(el, track, face, hand, o) }.
 (function (root) {

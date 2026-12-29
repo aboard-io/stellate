@@ -471,10 +471,10 @@ window.S88App.splFiles = {
     "drums-mayfly",
     "drums-sideboard",
     "first",
-    "fourth",
     "fugue",
     "half-minute",
     "life",
+    "machine-builder",
     "new-school",
     "night-shift",
     "radiophonic",
@@ -812,7 +812,6 @@ window.S88App.splFiles = {
     "field-case-thud",
     "field-case-turns",
     "field-case-weather",
-    "fourth-hand",
     "hundred",
     "hundred-beacon",
     "hundred-crossing",
@@ -824,6 +823,7 @@ window.S88App.splFiles = {
     "hundred-siding",
     "hundred-signal",
     "hundred-uplink",
+    "machine-builder",
     "matrix-cabinet",
     "matrix-cabinet-bass",
     "matrix-cabinet-bell",
@@ -3408,7 +3408,7 @@ window.S88App.splLibraries = {
   "cabinet-sequence": {"funcs":{"rowknobs":["letter","stages"],"stagegates":["m","seq","stages"],"paced":["m","rate"],"sequencer960":["r","name","rate"],"shift962":["r","name"],"chained":["sw","seq"],"triggers993":["r","name"],"multiples994":["r","name"]},"fields":{},"uses":["racks"]},
   "cabinet-systems": {"funcs":{"unpatch":["b"],"cabnode":["name","p"],"cabdrift":["c","cents","vcos"],"cabinet15":["r"],"cabinet35":["r"],"cabinet55":["r","rate"],"seqrow":["row","tune"],"seqtune":["name","row","tune"],"ladderalone":["c","cut","regen"]},"fields":{},"uses":["cabinet"]},
   "cabinet": {"funcs":{"drift921":["m","cents"],"vco921":["r","name","tune"],"driver921a":["r","name"],"osc921b":["r","name","tune"],"bank921b":["r","name","d","tune"],"lfo901":["r","name","rate"],"noise903a":["r","name"],"keyboard951":["r","name"],"ribbon956":["r","name","k"],"envelope911":["r","name","t1","t2","esus","t3"],"trigdelay911a":["r","name","d1","d2"],"follower912":["r","name","response","threshold"]},"fields":{},"uses":["east","cabinet-filters","cabinet-control","cabinet-sequence"]},
-  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"sided":["r","word","title","at","rides","hold","voices"],"chandelier":["r","at"],"promenade":["r","at"],"turnstile":["r","at"],"vespers":["r","at"],"fieldcase":["r","at","cords"],"wave_cube":["r","waves","at"],"orrery_movers":[],"orrery_moved":[],"orrery":["r","at","routes"],"chords":["root","rows"],"acid":["root","text"],"drone_lab":["r","program","at"],"fourth_hand":["r","start","at"],"sextant":["r","sound","at"],"eighty_five":["r","piece","part","at"]},"fields":{},"uses":["racks"]},
+  "classics": {"funcs":{"classic":["r","kind","title","at","rides","hold"],"keys_play":["values"],"silverfish":["r","at"],"walnut":["r","at"],"quintet":["r","at"],"sided":["r","word","title","at","rides","hold","voices"],"chandelier":["r","at"],"promenade":["r","at"],"turnstile":["r","at"],"vespers":["r","at"],"fieldcase":["r","at","cords"],"wave_cube":["r","waves","at"],"orrery_movers":[],"orrery_moved":[],"orrery":["r","at","routes"],"chords":["root","rows"],"acid":["root","text"],"drone_lab":["r","program","at"],"machine_builder":["r","start","at"],"sextant":["r","sound","at"],"eighty_five":["r","piece","part","at"]},"fields":{},"uses":["racks"]},
   "complex": {"funcs":{"complex_voice":["r","kind","title","set","rides","outs","hold"],"bellwether":["r","set"],"roundelay":["r","set"],"roundelays":["r","set"],"brigade":["r","set"],"spindrift":["r","set"]},"fields":{},"uses":["racks","classics"]},
   "east": {"funcs":{"oscillator":["r","name","tune"],"ladder":["r","name"],"highpass":["r","name"],"filterbank":["r","name"],"diode":["r","name"],"velocity":["r","name"],"adsr":["r","name","attack","decay","sustain"],"amp":["r","name"],"mixer4":["r","name"],"noisesource":["r","name"],"lfo2":["r","name","rate","depth"],"ringmod":["r","name"],"samplehold":["r","name","slew","depth"],"lag":["r","name"],"attenuator":["r","name"]},"fields":{},"uses":["racks"]},
   "euro-control": {"funcs":{"envelope":["r","name"],"shape_env":["name","a","d","s","r"],"slopes":["r","name"],"lfo4":["r","name"],"randoms":["r","name"],"samplehold":["r","name"],"quantiser":["r","name"],"offsets":["r","name"],"glide":["r","name"],"logic":["r","name"],"follower":["r","name"]},"fields":{},"uses":["euro"]},
@@ -4757,11 +4757,6 @@ window.S88App.splMetadata = {
     "title": "Field Case",
     "about": "As it stands, no cord in it: three oscillators, the filter and a little spring."
   },
-  "racks/fourth-hand": {
-    "icon": "T_OSC",
-    "title": "Fourth Hand",
-    "about": "A clockwork that plays: gears that mesh and drive each other, pins that pluck steel combs, and hammers over a drum and a bell."
-  },
   "racks/hundred-beacon": {
     "icon": "studioWest",
     "title": "Beacon",
@@ -4816,6 +4811,11 @@ window.S88App.splMetadata = {
     "icon": "studioWest",
     "title": "Hundred",
     "about": "Nine numbered panels from the 1960s: touch plates, eight stages, chance, and one oscillator bending another."
+  },
+  "racks/machine-builder": {
+    "icon": "T_OSC",
+    "title": "Machine Builder",
+    "about": "Build clockwork machines from joined parts: gears, music boxes, hammers, bellows, step wheels, and Room mechanisms."
   },
   "racks/matrix-cabinet-bass": {
     "icon": "T_OSC",

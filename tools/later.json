@@ -48,6 +48,7 @@
    "os/core/tabletop.js",
    "os/app/tabletop.js",
    "os/app/stand.js",
+   "os/app/session.js",
    "os/app/room-seq.js",
    "os/app/optics.js"
   ],

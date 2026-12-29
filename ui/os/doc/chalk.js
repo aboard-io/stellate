@@ -13,7 +13,7 @@ const Cells = () => root.S88Cells || require('./cells.js'), Music = () => root.S
 const M = () => root.S88;
 const FINE = 32, KINDS = ['line', 'dots', 'shade', 'scribble'], MOST = 1200, POINTS = 12000, LONG = 400, FAR = 1 << 20;
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x)), mix = (a, b, f) => a + (b - a) * f;
-const INK = { how: 'slide', hide: 0, strokes: [], put: [], sum: 0 };
+const INK = { how: 'slide', hide: 0, strokes: [], put: [], sum: 0, lines: [] };
 const of = tr => ({ ...INK, ...tr?.chalk });
 const drawn = s => s.tracks.flatMap((tr, t) => (tr.chalk && tr.mode !== 4 ? [t] : []));
 
@@ -553,13 +553,76 @@ function drumHitAt(s, t, step, pad, tolX = .45) {
   }
   return best;
 }
+/** grid step size in sixteenths derived from the song/track (supports straight and triplet grids) */
+function songGrid(s, tr, opts = {}) {
+  if (opts && Number.isFinite(opts.grid) && opts.grid > 0) return clamp(opts.grid, 1 / 6, 16);
+  const trDiv = divOf(tr);
+  // Triplet divisions in DIV_STEPS: 4/3 (12/bar = 8th triplets) or 2/3 (24/bar = 16th triplets)
+  const lockGrid = K.of(tr).grid;
+  let g = Math.abs(trDiv - 4 / 3) < 0.05 || Math.abs(trDiv - 2 / 3) < 0.05 ? trDiv : (lockGrid > 0 ? lockGrid : trDiv);
+  if (opts?.triplets) {
+    // Convert straight grid (1/16=1, 1/8=2, 1/4=4, 1/2=8) into triplets (2/3 of straight)
+    if (Math.abs(g - 4 / 3) > 0.05 && Math.abs(g - 2 / 3) > 0.05 && Math.abs(g - 8 / 3) > 0.05) g = g * 2 / 3;
+  }
+  return clamp(g, 1 / 6, 16);
+}
+/** cut a drawn line into discrete grid-quantized notes; pitch follows the line by key and scale */
+function sliceStroke(s, t, q, opts = {}) {
+  const P = paper(s, t), k = lockOf(P, q), l = onward(points(q));
+  if (l.length < 2) return null;
+  const x0 = l[0][0], x1 = l.at(-1)[0];
+  if (x1 - x0 < 0.05) return null;
+  const grid = songGrid(s, P.tr, opts);
+  const pitchLock = { ...k, to: opts?.to || (k.to === 'free' ? 'key' : k.to), pull: 100 };
+  const f = sampler(l);
+  const out = [];
+  const startCell = Math.max(0, Math.floor((x0 + 1e-6) / grid));
+  const endCell = Math.ceil((x1 - 1e-4) / grid);
+  for (let ci = startCell; ci < endCell && out.length < 256; ++ci) {
+    const gx = ci * grid, cellEnd = (ci + 1) * grid;
+    const segA = Math.max(gx, x0), segB = Math.min(cellEnd, x1);
+    if (segB - segA < 0.02) continue;
+    const mid = clamp((segA + segB) / 2, x0, x1);
+    const [, y, p] = f(mid);
+    if (P.drum) {
+      const pad = clamp(Math.floor(y / 100), 0, P.rows - 1);
+      out.push({ k: 1, m: flat([[gx, pad * 100 + 50, p]]), q: 100 });
+    } else {
+      const lines = K.linesAt(s, P.tr, pitchLock, gx + 0.01);
+      const c = lines.length ? lines[K.nearest(lines, y)].c : Math.round(y / 100) * 100;
+      const dur = Math.max(0.15, grid * 0.88);
+      out.push({ k: 0, m: flat([[gx, c, p], [gx + dur, c, p]]), q: 100 });
+    }
+  }
+  return out.length ? out : null;
+}
+/** 2D segment intersection test (segments [a,b] and [c,d]) */
+function segHit(a, b, c, d) {
+  const cross = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+  const d1 = cross(c, d, a), d2 = cross(c, d, b), d3 = cross(a, b, c), d4 = cross(a, b, d);
+  if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) return true;
+  return false;
+}
+/** test whether a cut path ([[x,y],...] in sixteenths & cents) crosses stroke r */
+function crosses(r, cutPath, tolX = 0.35, tolY = 80) {
+  if (!cutPath || cutPath.length < 2) return false;
+  const pts = r?.path || (r?.q ? onward(points(r.q)) : []);
+  if (pts.length < 2) return false;
+  for (let i = 0; i < cutPath.length - 1; ++i) {
+    const c = cutPath[i], d = cutPath[i + 1];
+    for (let j = 0; j < pts.length - 1; ++j) {
+      if (segHit(pts[j], pts[j + 1], c, d)) return true;
+    }
+  }
+  return pts.some(p => nearSeg(p[0], p[1], cutPath, tolX, tolY));
+}
 /** why a list is no list of marks; '' it is */
 function wrong(l) {
   if (!Array.isArray(l)) return 'bad';
-  for (const q of l) if (!q || !Number.isInteger(q.k) || q.k < 0 || q.k > 3 || !Array.isArray(q.m) || !q.m.length || q.m.length % 3 || q.m.length > LONG * 3 || !q.m.every((v, i) => Number.isInteger(v) && v >= (i % 3 === 2 ? 1 : 0) && v <= [FAR, 12800, 127][i % 3]) || (q.q != null && !(q.q >= 0 && q.q <= 100))) return 'bad';
+  for (const q of l) if (!q || !Number.isInteger(q.k) || q.k < 0 || q.k > 3 || !Array.isArray(q.m) || !q.m.length || q.m.length % 3 || q.m.length > LONG * 3 || !q.m.every((v, i) => Number.isInteger(v) && v >= (i % 3 === 2 ? 1 : 0) && v <= [FAR, 12800, 127][i % 3]) || (q.q != null && !(q.q >= 0 && q.q <= 100)) || (q.sid != null && !(Number.isInteger(q.sid) && q.sid >= 0))) return 'bad';
   return l.length > MOST || l.reduce((n, q) => n + q.m.length / 3, 0) > POINTS ? 'full' : '';
 }
 
-root.S88Chalk = { FINE, KINDS, MOST, POINTS, of, drawn, points, stroke, turns, paper, read, all, notes, kept, saved, inked, write, played, box, change, rub, clearRange, clearPad, drumHitAt, wrong };
+root.S88Chalk = { FINE, KINDS, MOST, POINTS, of, drawn, points, stroke, turns, paper, read, all, notes, kept, saved, inked, write, played, box, change, rub, clearRange, clearPad, drumHitAt, songGrid, sliceStroke, crosses, wrong };
 if (typeof module !== 'undefined' && module.exports) module.exports = root.S88Chalk;
 })(typeof window !== 'undefined' ? window : globalThis);
