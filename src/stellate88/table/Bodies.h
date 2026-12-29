@@ -65,6 +65,7 @@ struct Moving {
     const Form* like = nullptr;
     float big = 1;                                            // so much larger than its form says
     bool supported = false;
+    float rim = 0, travel = 0; // rolling radius and distance to the next rim strike
     unsigned scheduled = 0; // order in the song, 0 for live throws and saved objects
     bool flung = false;                                       // somebody threw it (Thrown.h): `form` says which of those it is
     bool tile = false; int part = 0;                          // Bodies::tile, and in whose surface
@@ -135,6 +136,8 @@ public:
     void damage(const World& w, int slot, float* row) const;
     int level(int slot) const { return now->stress[slot].level; }
     bool settled(int slot) const { return flying(slot) && !of(now->hung[slot]).awake; }
+    bool projectiles() const { return now->projectiles; }
+    bool thrownFrame(int slot) const { return slot >= 0 && (now->thrownFrames >> slot & 1); }
     bool heavy() const { return now->heavy; }
     Some movingSlots() const { return now->airborne; }
     void wings(Some slots, float width, float depth);
@@ -142,7 +145,7 @@ public:
     bool waiting(int slot) const { return slot >= 0 && (now->hidden >> slot & 1); }
     bool flying(int slot) const { return slot >= 0 && of(now->hung[slot]).launched; }
     void scheduled(int body, int order, bool clearing = false);
-    void thrown(int body, int what, float most = 0);          // Thrown.h. most: it does not bounce better than so, whatever it lands on
+    void thrown(int body, int what, float most = 0, bool launched = true);          // Thrown.h. most: it does not bounce better than so, whatever it lands on
     int under(int body, int deep = 0) const;                  // the slot of what it lies on, -1 where that is the table
     void leaves(int body);                                    // it is out of the thing it came from, whose solids now stop it like anyone's
     void faces(int body);                                     // STILL or LED: everyone meets it, in the place of a solid that thing.spl says `moves` of
@@ -244,7 +247,8 @@ private:
         // enter the same collision body as they did at launch.
         struct Restore { Pose at; uint32_t state = 0; float grams = 0; } restore[MOST_THINGS];
         uint64_t off[MOST_THINGS] = {};                                // the solids that each thing has lost
-        Some hidden = 0, airborne = 0;
+        Some hidden = 0, airborne = 0, thrownFrames = 0;
+        bool projectiles = false;
         bool heavy = false, walls = false, packed = false;
         struct Stress {
             int level = 0;

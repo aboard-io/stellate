@@ -182,19 +182,26 @@ void Ruin::jolt(Strings& s, float how) {
     s.ring = 2;
     s.shake(how);
 }
-void Ruin::burst(Strings& s, float how) {
-    // Bridge recoil. Calibrated leakage into the broken case, about
-    // 15 s T60 in the bass, progressively faster at shorter lengths.
+void Ruin::burst(Strings& s, float how, uint32_t plate) {
+    // Bridge recoil with the damper rail off. Independent plate flex
+    // splits the unisons. Bass wires lose energy much more slowly.
+    const bool ringingBefore = remaining > 0;
     remaining = int(40 * s.sr);
     for (int i = 0; i < KEYS; ++i) {
         const auto& q = s.k[i];
-        const float radius = float(s88m::exp(-(0.46 + 0.00045 * q.o.f0) / s.sr));
+        const float radius = float(s88m::exp(-(0.17 + 0.00028 * q.o.f0) / s.sr));
         for (int j = 0; j < 3; ++j) {
-            auto& a = modes[i][j]; a = {};
+            auto& a = modes[i][j];
+            if (!ringingBefore || j >= q.S || gone(i,j)) a = {};
             if (j >= q.S || gone(i, j)) continue;
-            const float phase = turn[i][j * q.P] * s88m::exp2(now[i].cents[j] / 1200);
+            const uint32_t seed = 7919u * uint32_t(i) + uint32_t(j) + 977u * plate;
+            const float slip = how * (some(seed + 41u) - .65f) * 72;
+            const float phase = turn[i][j * q.P] * s88m::exp2((now[i].cents[j] + slip) / 1200);
             a.c = radius * s88m::cos(phase); a.s = radius * s88m::sin(phase);
-            a.y = .32f * how * (some(7919u * i + j + 17) - .5f);
+            // The bridge shares the available energy across the scale.
+            // Short wires receive less work for the same displacement.
+            const float share = 1 / std::sqrt((float(KEYS) * 2.55f) * (1 + float(q.o.f0) / 2100));
+            a.y += share * how * (some(seed + 17) - .5f);
         }
     }
 }

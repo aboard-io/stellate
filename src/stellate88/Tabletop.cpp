@@ -384,7 +384,7 @@ struct Unit::State {
         for (int i = 0; i < lying; ++i) {
             bool taken = false; // (it is the one that is in the air)
             for (const Toss& q : toss) taken = taken || ((q.is.load() == Lain::FLIES || q.is.load() == Lain::LIES) && q.own.one == i);
-            laid[i] = taken ? -1 : thrown::put(w, bodies, lies[i].what, lies[i].at);
+            laid[i] = taken ? -1 : thrown::put(w, bodies, lies[i].what, lies[i].at, {}, {}, 0, false);
             if (laid[i] >= 0) bodies.sleeps(laid[i]);
         }
     }
@@ -1075,6 +1075,11 @@ struct Unit::State {
         boards.play(under[0], under[1], n, boardL, boardR);
         rings.listens(mic, room.on ? room.w : 3600, room.on ? room.d : 3600);
         rings.play(under[0], under[1], n, into);
+        float frameL[STEP] = {}, frameR[STEP] = {};
+        rings.frames(frameL, frameR, n, into);
+        // Keep the original mechanical pickup on machines. Calibrate
+        // the small-object contact path to the radiation of a flat brick.
+        const float pickup = w.bodies->projectiles() ? .04f : 1.f;
         float impL[STEP], impR[STEP], rawImp[STEP];
         for (int x = 0; x < n; ++x) {
             const float push = w.thump;
@@ -1082,9 +1087,9 @@ struct Unit::State {
             if (push > 0.f) hadImpact = true;
             woodV += push * 1.6f * woodAt; woodV -= (woodAt * woodAt * wood + 2.4f * woodAt * 0.12f * woodV); wood += woodV;
             const float rl = wood + under[0][x], rr = wood + under[1][x];
-            rawImp[x] = std::max(std::fabs(rl), std::fabs(rr));
-            impL[x] = rl * s.knocks;
-            impR[x] = rr * s.knocks;
+            rawImp[x] = std::max({std::fabs(rl), std::fabs(rr), std::fabs(frameL[x]), std::fabs(frameR[x])});
+            impL[x] = (rl * pickup + frameL[x]) * s.knocks;
+            impR[x] = (rr * pickup + frameR[x]) * s.knocks;
         }
         if (room.on || microphones) {
             for (int i = 0; i < s.things; ++i) if (w.air[i].open) band.said(w, i, n);

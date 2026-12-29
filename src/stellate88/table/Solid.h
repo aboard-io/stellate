@@ -43,6 +43,16 @@ struct Solid {
     Solid weighed(float g) const { Solid heavy = *this; heavy.grams = g; return heavy; }
     float mass(Of of) const { return grams > 0 ? grams : volume() * made(of).dense; }
 
+    // Smooth side contact for a loose cylindrical member. Inset the
+    // end centers so the rounded edges still fit the measured length.
+    bool pipe() const { return shape == CYLINDER && half.z > radius; }
+    float bore() const { return half.z - radius; }
+    float rollingRadius(Of material) const {
+        if (shape == CYLINDER) return radius;
+        const bool shell = material == Of::MAPLE_PLY || material == Of::CALFSKIN || material == Of::BRONZE;
+        return shell && shape == BOX && half.x == half.y && half.x > 10 && half.z < half.x ? half.x : 0.f;
+    }
+
     // cubic cm
     float volume() const {
         constexpr float pi = 3.14159265f;
