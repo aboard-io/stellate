@@ -247,3 +247,30 @@
 .cd-voice { cursor: pointer; outline: none; } .cd-voice:focus-visible rect { stroke: #ffc45e; stroke-width: 1.4; }
 /* what a step is being tuned to, over it */
 .cl-said { position: absolute; z-index: 5; transform: translate(-50%, -100%); padding: 1px 6px; border-radius: 4px; background: #111317; color: #f4efe2; font: 600 13px/1.4 var(--mono, monospace); pointer-events: none; }
+
+.cl-drums .dr-key {
+  position: absolute;
+  border: 0;
+  border-radius: 6px;
+  background: var(--cap);
+  --pt-ink: #191c20;
+  box-shadow: inset 0 2px 1px #fff6, inset 0 -3px 1px #0004, 0 2px 3px #0008;
+  cursor: pointer;
+  touch-action: none;
+}
+.dr-key > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.dr-key:disabled { opacity: .52; cursor: default; }
+.dr-key.is-on, .dr-key:active { background: #ffad56; box-shadow: inset 0 2px 4px #24170488; }
+.dr-key.is-playing { outline: 3px solid #ee6c30; }
+.dr-key::after {
+  content: '';
+  position: absolute;
+  left: 40%;
+  bottom: 4px;
+  width: 20%;
+  height: 4px;
+  border-radius: 2px;
+}
+.dr-key.is-on::after, .dr-key[data-status=full]::after { background: #272522; }
+.dr-key[data-status=current]::after { left: 15%; width: 70%; }
+.dr-key[data-status=queued]::after { border: 2px solid #272522; }

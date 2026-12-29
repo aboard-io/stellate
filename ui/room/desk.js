@@ -305,6 +305,7 @@ function look(kind) {
       const keep = t.keep || {};
       if (!machine && t.slot >= 0) W.S88App.mixBegins?.();
       refresh(keep,t,machine,lanes(P.list));
+      keep.kind = kind;
       if (t.slot >= 0) laid.set(t.slot,keep);
       keep.body.draw(P,t);
     }
@@ -323,33 +324,22 @@ function under(t,line,touch,unit,aim = false) {
   const [x,z,far] = meet(.5), px = unit/far;
   if (far < 0 || Math.abs(x) > l.wide/2) return null;
   const desk = !!entry.strips;
-  if (Math.abs(z) > (desk ? 35 : 73)) return null;
+  if (Math.abs(z) > (t.seq ? 25 : desk ? 35 : 73)) return null;
   if (aim) {
     const overview = !focus.get(t.slot)?.overview && px < (desk ? 8 : 3.1);
     return { x:desk && Math.abs(x) > 10 ? 4*Math.round(x/4) : x, z, overview, far };
   }
-  if (px < (t.seq ? touch ? 4.4 : 2 : desk ? touch ? 30 : 8 : touch ? 11 : 4)) return null;
+  const minimum = t.seq ? 7 : desk ? (touch ? 30 : 8) : (touch ? 11 : 5);
+  if (px < minimum) return { far, px, zoom: true,
+    module: t.seq ? null : under(t,line,touch,unit,true) };
   let best, least = Infinity;
   for (const q of l.controls) {
-    if (entry.bank>=0 && touch) {
-      // All keys share the same picking plane, even at knob edges.
-      const half = Math.max(2,22/px);
-      const dx = Math.abs(x-q.x), dz = Math.abs(z-q.z);
-      if (dx>Math.max(half,(q.width || 0)/2) || dz>half) continue;
-      const dist = Math.hypot(dx,dz);
-      if (dist < least) {
-        least = dist;
-        best = {part:q,p:q,far,px};
-      }
-      continue;
-    }
-    const [a,b] = meet(q.kind === 'knob' ? .18+1.1*q.r : q.travel ? 1 : .5);
-    const inset = q.width ? Math.max(0,q.width/2-1.45) : q.strip ? 1.15 : 0;
-    const dx = Math.max(0,Math.abs(a-q.x)-inset);
-    const dz = Math.max(0,Math.abs(b-q.z)-(q.travel || 0)/2);
-    if (q.cell && dx<2 && dz<2) return {part:q,p:q,far,px};
-    const dist = q.cell || (t.seq ? q.bare : touch) ? Math.max(dx,dz) : Math.hypot(dx,dz);
-    if (dist > Math.max(q.r*1.22,(touch ? t.seq ? 22 : 25 : 4)/px) || dist >= least) continue;
+    const [a,b] = entry.bank >= 0 && touch ? [x,z] :
+      meet(q.kind === 'knob' ? .18+1.1*q.r : q.travel ? 1 : .5);
+    const w = q.cell ? 2 : q.width/2 || (q.strip ? 2.6 : q.r);
+    const h = q.cell ? 2 : q.r + (q.travel || 0)/2;
+    const dist = W.S88RoomHand.score(a-q.x,b-q.z,w,h,px,touch);
+    if (dist >= least) continue;
     least = dist;
     best = { part:q,p:q,far,px };
   }

@@ -13,19 +13,35 @@ function shown(p,v = reading(p)) {
   return p.format?.(v) || p.names?.[Math.round(v-p.min)] ||
     String(Math.round(v*places)/places)+(p.unit ? ' '+p.unit : '');
 }
-// A lead and a hand must agree on the nearest control and its camera distance.
-function panelAt(table,stand,room,xy,touch) {
+// Distance to the edge first. Break ties inside overlapping targets by
+// proximity to their centers. A display has the gutter of one key.
+function score(dx, dy, w, h, px, touch, gutter = w) {
+  const finger = touch ? (22 + 1e-6)/px : 0;
+  const outside = Math.hypot(Math.max(0, Math.abs(dx)-w), Math.max(0, Math.abs(dy)-h));
+  const center = .0001*Math.hypot(dx, dy);
+  if (!outside) return center;
+  const inSquare = Math.abs(dx) <= Math.max(w, finger) && Math.abs(dy) <= Math.max(h, finger);
+  if (inSquare) return .01 + center;
+  if (outside > Math.max(gutter, (touch ? 22 : 4)/px)) return Infinity;
+  return outside + center;
+}
+
+// The two renderers register their plates when drawn. Both the page and
+// the finger use this pick, including the distance at which a tap zooms.
+function panelAt(table, stand, room, xy, touch) {
   let best = null;
   for (const t of table?.things || []) {
-    if (!t.seq && !['synth','desk','machine'].includes(t.kind)) continue;
-    const line = stand.line(t.slot,xy[0],xy[1]);
-    const q = t.kind === 'synth' ? root.S88RoomSynth.under(t.slot,line,touch,room.state.unit)
-      : root.S88RoomDesk.under(t,line,touch,room.state.unit);
+    const synth = root.S88RoomSynth?.laid?.get(t.slot);
+    const desk = root.S88RoomDesk?.laid?.get(t.slot);
+    const body = synth?.kind === t.kind ? synth : desk?.kind === t.kind ? desk : null;
+    if (!body) continue;
+    const line = stand.line(t.slot, ...xy);
+    const unit = room.state.unit;
+    const q = body === synth ? root.S88RoomSynth.under(t.slot,line,touch,unit,room.state.w)
+      : root.S88RoomDesk.under(t,line,touch,unit);
     if (!q) continue;
-    // Synth hit distances are in the rack's own units before fitting the case.
-    const fit = t.kind==='synth' ? root.S88RoomSynth.laid.get(t.slot).fit : 1;
-    const distance = q.far*fit;
-    if (!best || distance < best.distance) best = {t,q,distance};
+    const distance = q.far * (body.fit || 1);
+    if (!best || distance < best.distance) best = { t, q, distance };
   }
   return best;
 }
@@ -99,9 +115,23 @@ function make(o) {
       say(xy,p,g.value);
       o.paint(); o.linger();
     },
+    // A distant case can still be dragged by the page. Only a tap
+    // comes here, after the page has ruled out a move or a pinch.
+    tap(xy, touch, slot) {
+      const hit = under(xy, touch);
+      if (!hit || hidden(xy, hit.t.slot, hit.distance)) return false;
+      const { t, q } = hit;
+      if (slot != null && slot !== t.slot && stand.sees(slot, ...xy)) return false;
+      if (q.zoom) o.approach(t.slot, q.module);
+      else if (!q.key && !q.part) {
+        if (slot !== t.slot) return false;
+        o.chosen(t.slot);
+      }
+      return true;
+    },
     begin(ev, xy, others) {
-      if (ev.button || ev.altKey || others) return false; const touch = ev.pointerType === 'touch', hit = under(xy, touch); if (!hit || hidden(xy, hit.t.slot, hit.distance)) return false;
-      const { t, q } = hit, g = { slot: t.slot, mine: !o.mine || o.mine(t.slot), q, from: xy, at: xy, id: 'sy' + (++count) + Math.round(performance.now()) };
+      if (ev.button || ev.altKey || others) return false; const touch = ev.pointerType === 'touch', hit = under(xy, touch); if (!hit || hit.q.zoom || hidden(xy, hit.t.slot, hit.distance)) return false;
+      const { t, q } = hit, g = { slot: t.slot, q, from: xy, at: xy, id: 'sy' + (++count) + Math.round(performance.now()) };
       if (q.key) { strike(g, q.key.note, hard(q)); o.says(xy, q.key.name); }
       else {
         g.p = q.part && !q.part.flat ? q.p : null;
@@ -113,15 +143,14 @@ function make(o) {
           g.start = g.p.choices ? g.p.choices.indexOf(g.value)/(g.p.choices.length-1) : g.p.up ? g.p.up(g.value)/100 : root.S88RoomPanel.along(g.value, g.p);
           g.tap = q.part.kind === 'switch';
         }
-        else { g.press = q.at && L.press(t.slot, q.at[0], q.at[1], touch, q.scale); if (!g.press) return false; const on = Y.place(t.slot, stand.line(t.slot, xy[0], xy[1])); g.off = on && [q.at[0] - on[0], q.at[1] - on[1]]; }
+        else { g.press = q.at && L.press(t.slot, q.at[0], q.at[1], touch, q.scale); if (!g.press) return !!q.part; const on = Y.place(t.slot, stand.line(t.slot, xy[0], xy[1])); g.off = on && [q.at[0] - on[0], q.at[1] - on[1]]; }
         if (g.p) say(xy, g.p, g.value); else if (g.press.name) o.says(xy, g.press.name);
       }
       hands.set(ev.pointerId, g);
       o.takes?.(t.slot);
       ev.preventDefault();
       if (!g.q.key) { room.held(true); root.S88Plain.dragging = true; }
-      if (g.p?.command) o.choose('g' + g.slot);
-      else if (o.table().chosen !== g.slot) run('room.choose', { slot:g.slot });
+      o.choose('g' + g.slot);
       return true;
     },
     has: id => hands.has(id), over: xy => { const h = under(xy, false); return !!h && !!(h.q.key || h.q.part); },
@@ -184,7 +213,6 @@ function make(o) {
       }
       if (!hands.size) { root.S88Plain.dragging = false; room.held(false); o.paint(); }
       o.linger();
-      if (up && !g.moved && !g.mine && !g.p?.command && o.chosen) o.chosen(g.slot);
       if (up && !g.moved && !g.q.key) {
         const now = performance.now(), key = g.p?.key || '';
         const twice = now - pressed[0] < 330 && pressed[1] === g.slot &&
@@ -197,5 +225,5 @@ function make(o) {
     off() { for (const g of hands.values()) { quiet(g); g.press?.cancel(); } hands.clear(); L.stop(); },
   };
 }
-root.S88RoomHand = { make, shown, reading, panelAt };
+root.S88RoomHand = { make, shown, reading, panelAt, score };
 })(window);

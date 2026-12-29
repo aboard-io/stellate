@@ -46,6 +46,9 @@ function control(face, c, o) {
   if (c.as === 'fader') { const w = c.w || 28, h = c.h || 92; return HW().renderSliderHtml({ ...q, bare: !c.type, w, h, at: [c.x - w / 2, c.y - h / 2] }); }
   if (c.as === 'slider') { const w = c.w || 30, h = c.h || 110; return HW().renderSliderHtml({ ...q, w, h, at: [c.x - w / 2, c.y - h / 2] }); }
   const band = bandOf(face.spec, c);
+  if (face.spec.drums) q.tip = root.S88L10n.t('drum-key-knob-tip', { name: c.voice+' '+c.label });
+  if (face.spec.drums && !face.spec.drums.fold)
+    q.set = [11, .06, Math.min(1, (c.w-5)/(q.label.length*9))];
   const w = c.w || 2 * r + 30, h = c.type ? c.h : 2 * r + 30, model = c.model, out = HW().renderKnobHtml({ ...q, model, r, w, h, at: [c.x - w / 2, c.y - (c.type ? c.h - c.type - 11 - r : PT().middle(r, h))], nums: c.nums, now: c.now });
   return band ? out.replace('style="', `style="--pt-ink:${band[4]};`) : out;
 }
@@ -133,9 +136,17 @@ function programmer(box, name, now, q, track) {
 const led = q => `<div class="cl-led" data-cl-led aria-hidden="true" style="left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px"><svg viewBox="-9 -8 87 35"></svg></div>`;
 const run = q => `<button type="button" class="cl-key2" data-cl-run="${q.what}" aria-label="${q.what === 'start' ? 'Start' : 'Stop'}" style="left:${q.x}px;top:${q.y}px;--cap:${q.cap};--pt-at:${PT().ink('cl-tile', q.cap)}"></button>`;
 function transport(box) {
-  const l = box.querySelector('[data-cl-led] svg'), b = box.querySelector('[data-cl-run="start"]'), S = root.S88; let was = null, on = null; const playing = () => !!(S.status && S.status.transport && S.status.transport.playing);
+  const l = box.querySelector('[data-cl-led] svg'), S = root.S88; let was = null; const playing = () => !!(S.status && S.status.transport && S.status.transport.playing);
   box.addEventListener('click', ev => { const q = ev.target.closest('[data-cl-run]'); if (!q) return; const start = q.dataset.clRun === 'start'; if (start !== playing()) root.S88SplHome.act({ do: 'toggle_play' }); });
-  return () => { if (l && S.song.bpm !== was) { was = S.song.bpm; l.innerHTML = ledOf(was); } if (b && playing() !== on) { on = playing(); b.classList.toggle('is-down', on); } };
+  return () => {
+    if (l && S.song.bpm !== was) {
+      was = S.song.bpm;
+      l.innerHTML = ledOf(was);
+    }
+    const b = box.querySelector('[data-cl-run="start"]');
+    if (b && b.classList.contains('is-down') !== playing())
+      b.classList.toggle('is-down', playing());
+  };
 }
 const html = (face, o) => root.S88Type.use(face.spec.face, () => drawn(face, o));
 function drawn(face, o) {
