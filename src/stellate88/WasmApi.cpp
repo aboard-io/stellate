@@ -49,7 +49,9 @@ S88_API void s88_init(double sampleRate, int block) {
     if (!studio) studio = std::make_unique<s88::Studio>();
     studio->prepare(sampleRate, maxBlock);
 #ifdef __EMSCRIPTEN__
-    studio->engine().live(inAudioWorklet() != 0);
+    const bool worklet = inAudioWorklet() != 0;
+    studio->engine().live(worklet);
+    if (worklet) studio->requestPieces(); // A first note can precede the sample bank listings.
 #endif
     outL.assign(size_t(maxBlock), 0.f);
     outR.assign(size_t(maxBlock), 0.f);
@@ -159,9 +161,9 @@ S88_API const char* s88_call(const char* cmd, const char* argsJson) {
 }
 
 // Pieces of the big files (Pieces.h). What the song lacks and has not asked for, as JSON: [[id, file, at, bytes], ...], or ""
-S88_API const char* s88_need() {
+S88_API const char* s88_need(int includePending) {
     static std::string need;
-    need = studio ? studio->need() : "";
+    need = studio ? studio->need(includePending != 0) : "";
     return need.c_str();
 }
 // where a piece's bytes go (0: it is not wanted now); 0 bytes: it cannot come

@@ -244,6 +244,16 @@ void start(Mem m, const Ctl& c, int model) {
                 g += vary * scatter(model, nk, 3 * i + 1);
             }
             t *= s88m::pow(1.12, double(vary) * scatter(model, nk, 3 * i + 2) * 0.6);
+            // On tuned tubes the strike pitch is carried by the octave,
+            // twelfth and double octave. Keep the other bending modes
+            // inharmonic and let the hammer excite all of them together.
+            if (c.tunedBars && model == CHIMES) {
+                if (i >= 2 && i <= 4) r = i;
+                if (i == 2) g = std::max(g, -21.);
+                if (i == 1) g -= 9;
+            }
+            if (c.tunedBars && model == VIBRAPHONE && i > 1)
+                g -= std::clamp((48 - key) * .8, 0., 9.);
             t *= longer;
             if (c.deeds) { // (on the Table, Deeds.h: what lies on the bar comes along with it as far as that shape moves there; sawn under its middle, it bends there more easily)
                 for (int spot = 0; spot < c.deeds->spots; ++spot) if (c.deeds->spot[spot].what == Deeds::Spot::MASS) {

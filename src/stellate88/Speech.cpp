@@ -487,7 +487,7 @@ void Choir::start(const Seg* s, int count, int holdIdx, bool rel, const ChoirSet
     }
     // VOX-ML v4: encode the full logical phoneme sequence ONCE (non-causal dilated Conv1D + learned durations)
     vox4Count = 0;
-    const pnet::Vox4Model& v4 = pnet::registry().vox4;
+    const pnet::Vox4Model& v4 = pnet::registry().vox4();
     if (anyVoxMl && vox != nullptr && desk != nullptr && v4.loaded && nsegs > 0) {
         // Map Stellate voice types -> 5 CMU Arctic speakers: 0(BASS)->2(rms), 1(TENOR)->0(bdl), 2(ALTO)->3(clb), 3(SOPRANO)->1(slt)
         static const int TYPE_TO_SPK[4] = { 2, 0, 3, 1 };
@@ -867,7 +867,7 @@ void Choir::advance(Singer& s, double ms) {
     if (s.wait > 0) { s.wait -= ms; if (s.wait > 0) return; ms = -s.wait; s.wait = 0; }
     if (s.lagLeft > 0) return; // (a double, legato: its word a little behind the lead's)
     // VOX-ML v4 SAY mode: advance as logical phonemes using the neural phrase encoder's learned durMs!
-    if (spoken && hold < 0 && s.engine == SE_VOX_ML && pnet::registry().vox4.loaded && vox4Count > 0) {
+    if (spoken && hold < 0 && s.engine == SE_VOX_ML && pnet::registry().vox4().loaded && vox4Count > 0) {
         s.vox4T += ms;
         while (s.vox4Idx < vox4Count) {
             const float dms = std::max(18.f, vox->ph[s.vox4Idx].durMs);
@@ -1877,7 +1877,7 @@ void Choir::run(float in, float& L, float& R) {
                         : klatt(s, src, aspN, in, av, ah, af, ab, k);
         // (the ring: the voiced source through the epilarynx's resonance, at the tract's own level: its AGC, EFFORT's level)
         // Skip extra sawtooth ring resonator on VOX-ML v2 real-speech model (it already models the speaker's 3 kHz resonance)
-        const bool skipRing = (s.engine == SE_VOX_ML && (pnet::registry().vox4.loaded || (pnet::registry().get(pnet::ROLE_VOX) && pnet::registry().get(pnet::ROLE_VOX)->inDim >= 42)));
+        const bool skipRing = (s.engine == SE_VOX_ML && (pnet::registry().vox4().loaded || (pnet::registry().get(pnet::ROLE_VOX) && pnet::registry().get(pnet::ROLE_VOX)->inDim >= 42)));
         const float o = (s.ringG > 0 && !skipRing) ? out + s.ring(src * av) * s.ringG * s.agc * levelK : out;
         const float trim = ENGINE_TRIM[s.engine == SE_CUBE && c.cube == nullptr ? SE_KLATT : s.engine];
         each[i] = o * s.gainNow * trim * s.lvl;
@@ -1933,7 +1933,7 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
     const float air = clampf(c.breath, 0.f, 1.f) - .5f;
     const float breathAmt = .005f + air * (air >= 0 ? 1.99f : isCons ? .01f : 1.f);
     pnet::DdspParams dp;
-    const pnet::Vox4Model& v4 = pnet::registry().vox4;
+    const pnet::Vox4Model& v4 = pnet::registry().vox4();
     if (v4.loaded && vox4Count > 0) {
         int pIdx = 0;
         float pProg = prog, lenMs_ = 0;
@@ -2322,7 +2322,7 @@ void Choir::voxMlFrame(Singer& s, const ChoirFrame& F, bool snapNow) {
 }
 
 float Choir::voxMlRun(Singer& s, float /*src*/, float flow, float aspN, float av, float ah, float af, float ab, float k) {
-    if (pnet::registry().vox4.loaded) {
+    if (pnet::registry().vox4().loaded) {
         // voxMlRun runs before ~4x downstream gain attenuation, so keep normal speech linear up to 3.1!
         float x = s.net->ddsp.tick(-1.f) * levelK * 1.25f;
         const float ax = std::fabs(x);

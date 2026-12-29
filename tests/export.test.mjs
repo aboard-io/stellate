@@ -5,19 +5,19 @@ import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'n
 import { spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { runInThisContext } from 'node:vm';
 const ui = f => new URL('../ui/' + f, import.meta.url), read = f => readFileSync(ui(f)), require = createRequire(import.meta.url);
 // (the worker's own list, so that a file it forgets is missed here too)
 const loaded = [...read('export-worker.js').toString().matchAll(/importScripts\(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'([^']+)'/g)]).map(m => m[1]).filter(f => !f.startsWith('s88engine'));
 if (loaded.length < 4) throw new Error('no list of files found in export-worker.js');
 for (const f of loaded) runInThisContext(read(f).toString());
-const X = globalThis.S88Export, built = process.env.ENGINE, factory = require(built ? join(built, 's88engine.js') : '../ui/s88engine.js'); // (ENGINE=folder: a test build)
+const X = globalThis.S88Export, built = process.env.ENGINE, factory = require(built ? resolve(built, 's88engine.js') : '../ui/s88engine.js'); // (ENGINE=folder: a test build)
 let failures = 0;
 const check = (ok, what) => { console.log((ok ? 'ok   ' : 'FAIL ') + what); if (!ok) ++failures; };
 const buf = f => { const b = read(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.length); };
 const roms = { program: built ? new Uint8Array(readFileSync(join(built, 's88engine.wasm'))).buffer : buf('s88engine.wasm'), lib: { json: read('samples.json').toString(), buf: buf('samples.wav') }, tables: { json: read('tables.json').toString(), buf: buf('tables.wav') },
-  cards: readdirSync(ui('cards')).filter(f => /^(vox-ml|singer|player-|ddsp-).*\.bin$/.test(f)).map(f => ({ name: f.slice(0, -4), buf: buf('cards/' + f) })) };
+  cards: readdirSync(ui('cards')).filter(f => /^(vox-ml|singer|neural9-).*\.bin$/.test(f)).map(f => ({ name: f.slice(0, -4), buf: buf('cards/' + f) })) };
 const joined = async f => new Uint8Array(await new Blob(f.parts).arrayBuffer());
 const dB = x => 20 * Math.log10(Math.max(1e-12, x));
 

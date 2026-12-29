@@ -5,11 +5,13 @@
 #endif
 #include "../src/stellate88/PlayerNet.h"
 #include "../src/stellate88/Speech.h"
+#include "../src/stellate88/Studio.h"
 #include <cassert>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
 #include <fstream>
+#include <thread>
 #include <string>
 #include <vector>
 
@@ -21,22 +23,57 @@ static std::vector<uint8_t> readFile(const std::string& p) {
 
 int main() {
     using namespace s88;
+    // Whole-bank native hosts have readAsset but never requestPieces().
+    {
+        Studio studio;
+        studio.prepare(48000, 128);
+        int reads = 0;
+        studio.readAsset = [&](const std::string& path, std::vector<uint8_t>& bytes) {
+            assert(path == "cards/vox-ml.bin" || path == "cards/neural9-morph.bin");
+            ++reads;
+            bytes = readFile("ui/" + path);
+            return true;
+        };
+        const std::string song = R"({"v":5,"tracks":[{"patch":{"algo":11,"ops":[{"type":"VOICE","engine":4,"level":100}]}}]})";
+        assert(!pnet::registry().vox4().loaded);
+        assert(studio.setSong(song));
+        assert(pnet::registry().vox4().loaded && reads == 1);
+        const auto* loaded = &pnet::registry().vox4();
+        const std::string bare = R"({"v":5,"tracks":[{"patch":{"algo":11,"ops":[{"type":"OSC"}]}}]})";
+        const std::string morph = R"({"v":5,"tracks":[{"patch":{"algo":11,"ops":[{"type":"BUILT","inst":{"parts":[{"id":"o","kind":"ddsp","set":{"program":40}},{"id":"b","kind":"bus"}],"joins":[{"excite":"o","on":"b"}],"play":{"exciters":["o"]}}}]}}]})";
+        assert(studio.setSong(bare));
+        assert(studio.setSong(song) && reads == 1);
+        assert(studio.setSong(morph) && reads == 2);
+        const auto* model = pnet::registry().get(pnet::ROLE_MORPH);
+        assert(model);
+        // A second host loading both ROMs while a voice retains the originals.
+        std::thread writer([] {
+            for (const char* path : {"ui/cards/vox-ml.bin", "ui/cards/neural9-morph.bin"}) {
+                auto bytes = readFile(path);
+                assert(pnet::registry().loadCard(bytes.data(), bytes.size()));
+            }
+        });
+        for (int i = 0; i < 4; ++i) {
+            assert(studio.setSong(bare) && studio.setSong(song) && studio.setSong(morph));
+            assert(loaded->loaded && loaded == &pnet::registry().vox4());
+            assert(model == pnet::registry().get(pnet::ROLE_MORPH));
+        }
+        writer.join();
+        assert(reads == 2 && model == pnet::registry().get(pnet::ROLE_MORPH));
+        assert(loaded == &pnet::registry().vox4() && loaded->loaded);
+    }
     // 1. Load every S88PNET1 int8 ROM cards and verify headers + zero-NaN deterministic 100 Hz inference
     std::vector<std::string> files = {
         "ui/cards/vox-ml.bin",
-        "ui/cards/player-brass.bin",
-        "ui/cards/player-wind.bin",
-        "ui/cards/player-bow.bin",
-        "ui/cards/ddsp-gm.bin",
+        "ui/cards/neural9-morph.bin",
     };
-    for (int k = 0; k < 16; ++k) files.push_back("ui/cards/ddsp-fam-" + std::to_string(k) + ".bin");
     assert(files.size() == size_t(pnet::ROLE_COUNT));
     for (int r = 0; r < pnet::ROLE_COUNT; ++r) {
         auto bytes = readFile(files[size_t(r)]);
         const bool ok = pnet::registry().loadCard(bytes.data(), bytes.size());
         assert(ok && "failed to load PlayerNet card");
         if (r == pnet::ROLE_VOX) { // (the voice's card is an S88VOX4: a phrase encoder and a decoder of its own)
-            const auto& v = pnet::registry().vox4;
+            const auto& v = pnet::registry().vox4();
             assert(v.loaded && v.rateHz == 100 && v.nHBands == 36 && v.nNBands == 12 && v.outDim <= pnet::MAX_OUT);
             std::printf("ok  card %-24s (%4.1f KB, bands=%d+%d speakers=%d)\n", files[size_t(r)].c_str(), double(bytes.size()) / 1024.0, v.nHBands, v.nNBands, v.nSpk);
             continue;
@@ -61,18 +98,18 @@ int main() {
             files[size_t(r)].c_str(), double(bytes.size()) / 1024.0, m->inDim, m->hidDim, m->outDim);
     }
 
-    // 2. Benchmark 1000 frames (10 seconds of 100 Hz audio) of a player's GRU inference
+    // 2. Benchmark 1000 frames (10 seconds of 100 Hz audio) of the morph card's GRU inference
     {
-        const pnet::Model* brass = pnet::registry().get(pnet::Role(1));
-        assert(brass);
+        const pnet::Model* morph = pnet::registry().get(pnet::ROLE_MORPH);
+        assert(morph);
         pnet::Runner runner;
         float x[pnet::MAX_IN] = { 0.55f, 0.6f, 0.62f, 1.f, 0.f, 0.08f, 0.f, 0.5f, 0.3f, 0.8f, 0.5f, 0.4f };
         auto t0 = std::chrono::steady_clock::now();
-        for (int i = 0; i < 1000; ++i) runner.step(*brass, x);
+        for (int i = 0; i < 1000; ++i) runner.step(*morph, x);
         auto t1 = std::chrono::steady_clock::now();
         const double usPerFrame = std::chrono::duration<double, std::micro>(t1 - t0).count() / 1000.0;
         assert(usPerFrame < 500.0 && "100 Hz frame should run well under 0.5 ms");
-        std::printf("ok  player 100 Hz speed: %.2f us/frame (%.3f%% of 10ms budget)\n", usPerFrame, usPerFrame / 100.0);
+        std::printf("ok  morph 100 Hz speed: %.2f us/frame (%.3f%% of 10ms budget)\n", usPerFrame, usPerFrame / 100.0);
     }
 
     // 3. DdspVoice harmonic + noise rendering: check finite output, non-silence, and distinct vowel spectra

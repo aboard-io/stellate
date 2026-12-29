@@ -9,7 +9,6 @@ const root = path.resolve(import.meta.dirname, '..'), ui = path.join(root, 'ui')
 const E = createRequire(import.meta.url)(path.join(dir, 's88engine.js')), program = await WebAssembly.compile(fs.readFileSync(path.join(dir, 's88engine.wasm')));
 const json = f => JSON.parse(fs.readFileSync(path.join(ui, f), 'utf8')), river = json('songs/river.json'), patches = json('presets/patches.json');
 const banks = Object.fromEntries(['samples', 'tables'].map(n => { const w = fs.readFileSync(path.join(ui, n + '.wav')), d = E.wavData(w); return [n, { data: w.subarray(d.at, d.at + d.bytes), list: fs.readFileSync(path.join(ui, n + '.json'), 'utf8') }]; }));
-const cards = ['player-brass', 'player-wind', 'player-bow', 'ddsp-gm', ...Array.from({ length: 16 }, (_, i) => 'ddsp-fam-' + i)].map(n => [n, fs.readFileSync(path.join(ui, 'cards', n + '.bin'))]);
 
 /** an engine as a page has it, of so many MB at most, with SONG in it, played for a while */
 async function hear(song, { most = 256, secs = 1, before, takes } = {}) {
@@ -21,7 +20,7 @@ async function hear(song, { most = 256, secs = 1, before, takes } = {}) {
   const call = (c, ...x) => P.run(read, () => raw(c, ...x));
   m._s88_heap_top(most * MB); m._s88_init(48000, 128);
   P.list('library', banks.samples.list, banks.samples.data.length); P.list('tables', banks.tables.list, banks.tables.data.length);
-  for (const [name, b] of cards) { const n = str(name), j = str('{}'), p = m._malloc(b.length); m.HEAPU8.set(b, p); m._s88_load_card(n, j, p, b.length); m._free(n); m._free(j); m._free(p); }
+
   if (before) before(m, call, str);
   let ok; try { ok = call('setSong', JSON.stringify(song)); } catch (e) { ok = { error: String(e) }; }
   const left = new Set(); let voices = 0, st = {}, held = 0; call('transport', { mode: 'SONG' }); call('play');

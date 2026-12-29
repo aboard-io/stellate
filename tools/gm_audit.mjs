@@ -30,7 +30,7 @@ async function evalInstrumentSpl(env, src) {
     song: () => ({ bpm: 120, tracks: [] }),
     has: id => id === 'design.instrument',
     check: () => [],
-    exec: (id, args) => { if (id === 'design.instrument') captured = args.inst; return true; },
+    exec: (id, args) => { if (id === 'design.instrument') captured = args.instrument; return true; },
     whyNot: () => '',
     lib: name => env.libs[name] || null,
   }, session);
@@ -71,7 +71,7 @@ fs.writeFileSync(manifestPath, lines.join('\n') + '\n');
 console.log(`Generated ${lines.length} BUILT v2 instruments (128 GM + 1 Drum Kit [47 zones] + 7 Surreal Hybrids)`);
 
 try {
-  const bin = path.join(ROOT, 'build/s88built_v2');
+  const bin = path.resolve(process.env.S88_ENGINE_DIR || path.join(ROOT, 'build'), 's88built_v2');
   execFileSync(bin, [manifestPath], { cwd: ROOT, stdio: 'inherit' });
 } finally {
   fs.rmSync(manifestPath, { force: true });

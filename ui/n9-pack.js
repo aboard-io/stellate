@@ -1,5 +1,5 @@
 // STELLATE 88 — Compact Binary NEURON Preset Codec (N9P1) & URL-Shareable Song Encoder
-// 6-op FM voice style fixed/sparse binary packing for NEURON voices, modulators (LFOs),
+// 6-op FM voice style fixed/sparse binary packing for voices, modulators (LFOs),
 // mod matrix routes (including LFO->LFO), filter/menv, Vector XY, split routing, and VOX.
 // Exposes window.S88N9Pack (and module.exports in Node).
 (function (root) {
@@ -68,7 +68,7 @@ function fromB64u(str) {
 function needsFullVoice(op) {
   const part = ddspPartOf(op);
   const d = part?.set || part?.params;
-  return d && (d.program >= 128 || d.programB >= 128 || d.coreA === 11 || d.coreB === 11);
+  return d && (d.program >= 128 || d.morphTarget >= 128 || (op.inst.gain != null && op.inst.gain !== 0.90) || d.coreA === 11 || d.coreB === 11);
 }
 
 function ddspPartOf(op) {
@@ -172,8 +172,8 @@ function encodeOpVoice(op) {
   b[i++] = flags;
   b[i++] = (coreA << 4) | coreB;
   b[i++] = (couple << 5) | busIn;
-  b[i++] = clamp(Math.round(ds.program || 0), 0, 182);
-  b[i++] = clamp(Math.round(ds.morphTarget != null ? ds.morphTarget : (ds.program || 0)), 0, 182);
+  b[i++] = clamp(Math.round(ds.program || 0), 0, 191);
+  b[i++] = clamp(Math.round(ds.morphTarget != null ? ds.morphTarget : (ds.program || 0)), 0, 191);
   b[i++] = encLin8(op.pos != null ? op.pos : (ds.morph != null ? ds.morph * 127 : 0), 0, 127);
 
   // 10 NEURON sculpt macros (preserving exact UI knob state)

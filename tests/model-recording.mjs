@@ -1,10 +1,12 @@
 // A recording of a known instrument, for the tests of Model a recording: one of the library's models with some of its settings
 // changed, playing single notes with quiet between them. Nothing recorded is in the repository.
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url), ui = new URL('../ui/', import.meta.url).pathname;
-const J = require('../ui/fit-job.js'), Fit = require('../ui/s88fit.js'), answers = require('../ui/fit-worker.js'), wasm = readFileSync(ui + 's88fit.wasm');
+const fitter = resolve(process.env.S88_FIT_DIR || ui, 's88fit');
+const J = require('../ui/fit-job.js'), Fit = require(fitter + '.js'), answers = require('../ui/fit-worker.js'), wasm = readFileSync(fitter + '.wasm');
 /** a worker without a thread */
 export const port = () => { const ready = Fit({ wasmBinary: wasm }).then(answers); return { ask: async (what, m = {}) => (await ready)[what](m), close() {} }; };
 export const catalog = J.catalog(JSON.parse(readFileSync(ui + 'presets/patches.json', 'utf8')));

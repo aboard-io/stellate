@@ -2812,7 +2812,7 @@
    "id": "eurorack-nine-in-a-case",
    "name": "NINE IN A CASE",
    "path": "spl/racks/eurorack-nine-in-a-case.spl",
-   "about": "A NEURON patch as one module, folded and phased. PATCH on the module picks another.",
+   "about": "A signal graph as one module, folded and phased. PATCH on the module picks another.",
    "icon": "T_OSC"
   },
   {
@@ -6121,9 +6121,9 @@
   },
   {
    "id": "glass-choir-pluck",
-   "name": "GLASS CHOIR PLUCK",
+   "name": "NEURAL GLASS CHOIR PLUCK",
    "path": "spl/instruments/hybrids/glass-choir-pluck.spl",
-   "about": "Surreal hybrid: Neural-DDSP harmonic choir layered with plucked waveguide strings and stereo ensemble shimmer.",
+   "about": "A neural choir over plucked strings.",
    "folder": "hybrids"
   },
   {
@@ -6137,14 +6137,14 @@
    "id": "neural-reed-synth",
    "name": "NEURAL REED SYNTH",
    "path": "spl/instruments/hybrids/neural-reed-synth.spl",
-   "about": "Surreal hybrid: PlayerNet wind breath + Neural-DDSP harmonic reed driving a West-Coast wavefolder and resonant ladder.",
+   "about": "Breath shapes a neural tone through a wavefolder.",
    "folder": "hybrids"
   },
   {
    "id": "sub-organ-brass",
    "name": "SUB ORGAN BRASS",
    "path": "spl/instruments/hybrids/sub-organ-brass.spl",
-   "about": "Surreal hybrid: PlayerNet neural brass player layered with sub drawbar oscillators into a resonant ladder and chorus.",
+   "about": "A pulse swells over two drawbars.",
    "folder": "hybrids"
   },
   {
@@ -6214,6 +6214,12 @@
    "name": "MUTED TRUMPET",
    "path": "spl/instruments/muted-trumpet.spl",
    "about": "Blow into the cup. Tighten the lips a little at a time and listen for the next register."
+  },
+  {
+   "id": "neural-morph",
+   "name": "NEURAL 9 MORPH",
+   "path": "spl/instruments/neural-morph.spl",
+   "about": "Turn Morph to blend two learned tones."
   },
   {
    "id": "nylon-guitar",
@@ -6442,12 +6448,6 @@
    "name": "UNISON",
    "path": "spl/instruments/unison.spl",
    "about": "THREE STRINGS ON A BRIDGE: a hammer on three strings tied at the strike point while it touches, their far ends on"
-  },
-  {
-   "id": "universal-gm",
-   "name": "UNIVERSAL TRAINED INSTRUMENT (ML GM-128)",
-   "path": "spl/instruments/universal-gm.spl",
-   "about": "One trained Neural-DDSP instrument (ddsp-gm.bin) covering & morphing across all 128 GM programs."
   },
   {
    "id": "upright-bass",

@@ -57,10 +57,9 @@ X.fill = async (to, { roms, cards, from, still = () => {} }) => {
     if (r === false || r === -1 || (r && r.error)) throw new Error((r && r.error) || (m.cmd || m.type) + ' was refused');
     return r;
   };
-  // (the files stay where they are, and the engine says what it wants of them; the small cards go whole)
+  // (the files stay where they are, and the engine says what it wants of them)
   if (roms.lib) await put({ type: 'library', json: roms.lib.json, bytes: roms.lib.bytes });
   if (roms.tables) await put({ type: 'tables', json: roms.tables.json, bytes: roms.tables.bytes });
-  for (const c of roms.pnet || []) { const bytes = c.buf.slice(0); await put({ type: 'card', name: c.name, json: '{}', bytes }, [bytes]); }
   for (const c of cards) await put({ type: 'card', name: c.name, json: c.json, bytes: c.blob.size });
   if (!from) return;
   const call = (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => ({ type: 'call', cmd, args });
