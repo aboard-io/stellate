@@ -43,6 +43,11 @@ STELLATE is MIT-licensed software built with open source libraries, fonts, tools
 - [command-graph](https://github.com/aboard-io/stellate) by Paul Ford (MIT). Defines commands, undo history, help suggestions, and rehearsal tests.
 - [Emscripten](https://emscripten.org/) by Alon Zakai and Emscripten contributors (MIT OR NCSA). Compiles the C++ audio and video engines to WebAssembly with its loader.
 - [Departure Mono](https://departuremono.com/) by Helena Zhang (OFL-1.1). Supplies the pixel monospace typeface used in the interface.
+- [Bravura](https://github.com/steinbergmedia/bravura) by Steinberg Media Technologies GmbH (OFL-1.1). Baked SMuFL music notation glyph outlines and engraving metrics in the score engraver.
+- [Petaluma](https://github.com/steinbergmedia/petaluma) by Steinberg Media Technologies GmbH (OFL-1.1). Optional handwritten jazz SMuFL music notation font pack loaded on demand in Notation.
+- [Leland](https://github.com/MuseScoreFonts/Leland) by MuseScore BVBA (OFL-1.1). Optional modern SCORE-inspired SMuFL music notation font pack loaded on demand in Notation.
+- [Sebastian](https://github.com/fkretlow/sebastian) by Florian Kretlow and Ben Byram-Wigfield (OFL-1.1). Optional traditional classical SMuFL music notation font pack loaded on demand in Notation.
+- [Leipzig](https://github.com/rism-digital/leipzig) by Etienne Darbellay, Jean-Francois Marti, and Laurent Pugin (RISM Digital) (OFL-1.1). Optional historic Breitkopf-style SMuFL music notation font pack loaded on demand in Notation.
 - [Archivo Black](https://github.com/Omnibus-Type/ArchivoBlack) by The Archivo Black Project Authors (OFL-1.1). Baked into the video type ROM as the SANS face.
 - [Michroma](https://github.com/googlefonts/Michroma-font) by The Michroma Project Authors (OFL-1.1). Baked into the video type ROM as the WIDE face.
 - [Playfair Display](https://github.com/clauseggers/Playfair) by The Playfair Display Project Authors (OFL-1.1). Baked into the video type ROM as the SERIF face.
