@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>tx:octave</title>
+<line x1="4" y1="18" x2="8" y2="18" stroke-width="2" opacity="0.35"/><line x1="10" y1="16" x2="14" y2="16" stroke-width="2" opacity="0.35"/><line x1="16" y1="19" x2="20" y2="19" stroke-width="2" opacity="0.35"/>
+  <line x1="4" y1="7" x2="8" y2="7" stroke-width="2.5" stroke="none" style="stroke:var(--accent,#1d5bff)"/><line x1="10" y1="5" x2="14" y2="5" stroke-width="2.5" stroke="none" style="stroke:var(--accent,#1d5bff)"/><line x1="16" y1="8" x2="20" y2="8" stroke-width="2.5" stroke="none" style="stroke:var(--accent,#1d5bff)"/>
+  <path d="M6 15V10M12 13V8M18 16V11" stroke-width="1.25" opacity="0.5"/>
+</svg>

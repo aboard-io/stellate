@@ -354,6 +354,15 @@ interface S88AppApi {
     why(): string;
     ready(): Promise<any>;
   };
+  transforms: {
+    resolve(s: Song, args: {
+      id?: string; preset?: string; program?: TransformProgram;
+    }): TransformProgram | null;
+    valid(s: Song, program: TransformProgram): boolean;
+    ctxOf(s: Song, t: number): { barSteps: number; beatSteps: number };
+    project(s: Song, t: number, p: number, pat: Pattern, program: TransformProgram,
+      range?: { fromStep: number; toStep: number }): Pattern;
+  };
   sticky: {
     full(p: { lanes: any[] }, song: Song): boolean;
     plan(s: Song): { tracks: Track[]; lanes: any[]; places: Map<any, any> };

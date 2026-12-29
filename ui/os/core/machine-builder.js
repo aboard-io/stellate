@@ -115,6 +115,7 @@ function read(/** @type {any} */ o) {
   if (typeof s.name === 'string' && s.name.trim()) out.name = s.name.trim().slice(0, 24);
   if (Number.isInteger(s.roomSlot) && s.roomSlot >= 0) out.roomSlot = s.roomSlot;
   if (typeof s.roomKind === 'string' && CLOCKWORK.includes(s.roomKind)) out.roomKind = s.roomKind;
+  if (s.transform && typeof s.transform === 'object' && root.S88Transforms) out.transform = root.S88Transforms.normalize(s.transform);
   if (Object.keys(saved).length) out.saved = saved;
   return out;
 }

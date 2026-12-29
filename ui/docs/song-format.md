@@ -121,6 +121,52 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `remix` | object | none | The transition that is played by hand: see [Hand transition](#hand-transition) |
 | `automation` | list, 0 to 64 objects | empty | Curves as long as the arrangement: see [Automation curve](#automation-curve) |
 | `io` | object, open | none | The inputs, outputs, headphone mixes and MIDI ports of the song, and its low latency mode |
+| `transforms` | list, 0 to 128 objects | empty | The grids saved in the song. See [Transform program](#transform-program). |
+| `transformLinks` | list, 0 to 64 objects | empty | The live connections between patterns. See [Transform link](#transform-link). |
+
+### Transform program
+
+Notes enter the top row. The grid runs one column at a time, from left to right.
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `id` | text, up to 64 characters | `custom` | The name other grids use to call this program. |
+| `name` | text, up to 64 characters | required | The name shown in the editor. |
+| `about` | text, up to 240 characters | empty | A short description of the result. |
+| `rows` | whole number, 1 to 8 | 2 | The number of rows. |
+| `cols` | whole number, 1 to 16 | 4 | The number of columns. |
+| `seed` | whole number, -2,147,483,648 to 2,147,483,647 | 1 | The number that repeats the same random choices. |
+| `live` | 0 or 1, or true, false | 0 | Keep the result linked to the source. |
+| `cells` | list, 0 to 128 objects | required | The tiles and connections in the grid. |
+
+### Transform cell
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `r` | whole number, 0 to 7 | required | The row, counting from 0 at the top. |
+| `c` | whole number, 0 to 15 | required | The column, counting from 0 at the left. |
+| `tile` | text, up to 32 characters | empty | The tile ID. An empty name carries notes through. |
+| `params` | object, open | none | The settings that replace the tile defaults. |
+| `down` | 0 or 1, or true, false | 0 | Send a copy to the row below. |
+| `up` | 0 or 1, or true, false | 0 | Join the row above and end this branch. |
+| `bypass` | 0 or 1, or true, false | 0 | Pass the notes through unchanged. |
+| `mute` | 0 or 1, or true, false | 0 | Silence the output to the right. |
+
+### Transform link
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `id` | text, up to 64 characters | required | The link ID used by `transform.writeOut`. |
+| `sourceTrack` | whole number, 0 to 63 | required | The track that holds the subject, counting from 0. |
+| `sourcePattern` | whole number, 0 to 63 | 0 | The pattern that holds the subject, counting from 0. |
+| `seed` | whole number, -2,147,483,648 to 2,147,483,647 | 1 | The random seed chosen when applying the grid. |
+| `outputs` | list, 1 to 4 lists | 1 | The notes the grid last wrote on each track. |
+| `sourceFrom` | whole number, 0 to 4096 | 0 | The first step to include. |
+| `sourceTo` | whole number, 1 to 4096 | 32 | The first step after the subject. |
+| `targetTracks` | list, 1 to 8 of 0 to 63 | required | The track numbers in voice order. The first holds the subject. |
+| `program` | object | required | The grid that writes the voices. |
+| `live` | 0 or 1, or true, false | 0 | Update the voices when the subject changes. |
+| `baseNotes` | list, 0 to 4096 objects | empty | The input notes from the source pattern. |
 
 ### Meter
 
@@ -290,7 +336,7 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | --- | --- | --- | --- |
 | `lock` | object, or `null` | none | The lines that notes are drawn to: see [Lock](#lock) |
 | `chalk` | object, or `null` | none | What is drawn on the track's sheet in the Handwriting room: see [Chalk](#chalk) |
-| `stickies` | list, 0 to 256 objects | empty | The effects and movements on the track. Each entry has a recipe ID, a start in bars, a length in beats and an amount |
+| `stickies` | list, 0 to 256 objects | empty | The effects, movements and grids on the track. See [Sticky](#sticky). |
 | `freeze` | object | none | The rendered take. Its `media` is the take number. A `stale` value of 1 means the song has changed since it was made. |
 | `name` | text, up to 24 characters | required | The name of the track |
 | `color` | RED, ORANGE, YELLOW, GREEN, TEAL, SKY, PURPLE or PINK | `RED` | The color of the track |
@@ -374,6 +420,16 @@ A track is one line of the song: its sounds, its patterns and its strip on the m
 | `outputBus` | whole number, 0 to 15 | 0 | The output that the track plays to, in the list of `io`. Kept, and not used yet |
 | `cueSend` | list, 0 to 2 of 0 to 1 | empty | How much goes to each headphone mix. Kept, and not used yet |
 | `extPlugins` | list, 0 to 4 objects | empty | The plug-ins on the track. Kept, and not heard yet |
+
+### Sticky
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `id` | text, up to 48 characters | required | The recipe ID. A grid ID starts with `tx:`. |
+| `bar` | number, 0 to 9999 | required | The start in bars, counting from 0. |
+| `beats` | whole number, 1 to 128 | required | The length in beats. |
+| `amount` | number, 0 to 100 | required | The strength of the effect. Zero turns it off. |
+| `program` | object, or `null` | none | The grid to run on the notes under this sticky. |
 
 ### Track sound
 
@@ -1069,8 +1125,21 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `spare` | 0 or 1 | 0 | 1 for an empty pattern that only keeps the place of a deleted one, so that the chances of the patterns after it stay as they are |
 | `wordsLeft` | text, up to 2000 characters | empty | Words that no note is left to sing. The lyrics editor shows them as left over. The engine does not read them |
 | `shaped` | object, open, or `null` | none | What the page of shaped rhythms made the notes from, so that it can go on. The engine does not read it |
+| `transform` | object, open, or `null` | none | The live grid on this pattern. See [Pattern transform](#pattern-transform). |
 | `units` | object: a machine's id to its own `notes`, `lanes` and other fields of a pattern | none | What the drum machines in the track's rack play in this pattern. |
 | `chalk` | object | none | Drawing attached to this pattern |
+
+### Pattern transform
+
+| Field | Type and range | Default | Meaning |
+| --- | --- | --- | --- |
+| `program` | object | none | The grid that writes the notes. |
+| `live` | 0 or 1, or true, false | 0 | Update the result when the source changes. |
+| `sourceNotes` | list, 0 to 4096 objects | empty | The notes the grid starts with. |
+| `sourceFrom` | whole number, 0 to 4096 | 0 | The first step to include. |
+| `sourceTo` | whole number, 1 to 4096 | 16 | The first step after the selection. |
+| `seed` | whole number, -2,147,483,648 to 2,147,483,647 | 1 | The random seed chosen when applying the grid. |
+| `outputs` | list of 1 lists | 1 | The last result, kept apart from the other notes in the pattern. |
 
 ## Note
 

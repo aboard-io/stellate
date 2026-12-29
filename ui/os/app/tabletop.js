@@ -547,6 +547,18 @@ C.defs('tabletop', [
       A.roomUi.emit?.('look', goal);
       return goal;
     } },
+  { id: 'room.transform', args: { slot: 'int', program: 'obj?', preset: 'str?' }, writes: ['tracks.*.host.state'], icon: 'tx:program',
+    label: () => msg('tx-title'), tip: () => 'Assign a transformation program to a machine slot in the Room',
+    when: (/** @type {any} */ c, /** @type {any} */ a) => { const t = trackOf(c.s); return t >= 0 && !!T.at(read(c.s, t), a.slot); },
+    whyNot: () => 'Open the Room and choose a machine slot first',
+    run: (/** @type {any} */ c, /** @type {any} */ a) => {
+      const t = trackOf(c.s); if (t < 0) return false;
+      const cur = read(c.s, t);
+      const prog = a.program || a.preset ? A.transforms.resolve(M.song, a) : null;
+      if ((a.program || a.preset) && (!prog || !A.transforms.valid(M.song, prog))) return false;
+      const next = T.setTransform(cur, a.slot, prog);
+      return [O.set(['tracks', t, 'host', 'state'], next)];
+    } },
 ]);
 A.roomUi = { menu: { open: false, section: '', shelf: '' }, plates: /** @type {number[]} */ ([]), look: { at: 'all', slot: /** @type {number | null} */ (null) }, emit: /** @type {any} */ (null) };
 // what somebody at the table might do next

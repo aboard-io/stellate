@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><title>tx:codetta</title>
+<line x1="3" y1="10" x2="8" y2="10" stroke-width="2" opacity="0.35"/><line x1="9" y1="12" x2="12" y2="12" stroke-width="2" opacity="0.35"/>
+  <polyline points="12,12 15,10 18,8 21,6" stroke-width="2" stroke="none" style="stroke:var(--accent,#00758f)"/>
+  <circle cx="15" cy="10" r="1.6" fill="none" stroke="none" style="fill:var(--accent,#00758f)"/><circle cx="18" cy="8" r="1.6" fill="none" stroke="none" style="fill:var(--accent,#00758f)"/><circle cx="21" cy="6" r="1.8" fill="none" stroke="none" style="fill:var(--accent,#00758f)"/>
+</svg>

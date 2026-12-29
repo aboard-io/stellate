@@ -1,0 +1,28 @@
+use "transforms"
+
+test "tile and wire build canonical cell records"
+  let t = tile("answer", {mode: "tonal", interval: "fifth"}, {down: true})
+  expect t.tile is "answer"
+  expect t.params.mode is "tonal"
+  expect t.down is true
+  let w = wire({up: true})
+  expect w.tile is ""
+  expect w.up is true
+end
+
+test "transform_grid builds a branched grid program"
+  let p = transform_grid("Canon", [
+    [tile("voice", {voice: 1}, {down: true})],
+    [tile("shift", {bars: 1}), tile("answer", {mode: "tonal"})],
+  ], {id: "canon-test", rows: 2, cols: 4, seed: 3})
+  expect p.name is "Canon"
+  expect p.id is "canon-test"
+  expect p.rows is 2
+  expect p.cols is 4
+  expect p.seed is 3
+  expect len(p.cells) is 3
+  expect p.cells[0].r is 0
+  expect p.cells[0].c is 0
+  expect p.cells[1].r is 1
+  expect p.cells[2].tile is "answer"
+end

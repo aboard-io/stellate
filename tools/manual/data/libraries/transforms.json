@@ -1,0 +1,33 @@
+{
+ "about": "Make a grid from rows of tiles. Notes move from left to right.",
+ "guide": [
+  "transforms"
+ ],
+ "functions": {
+  "tile": {
+   "about": "Return a tile for one cell.",
+   "params": {
+    "id": "(text) The tile name.",
+    "params": "(map) Settings for this tile.",
+    "flags": "(map) Turn on `down`, `up`, `bypass` or `mute`."
+   },
+   "example": "use \"transforms\"\nsay tile(\"transpose\", {amount: 2}, {down: true})"
+  },
+  "wire": {
+   "about": "Return a cell that carries notes without changing them.",
+   "params": {
+    "flags": "(map) Turn on `down`, `up`, `bypass` or `mute`."
+   },
+   "example": "use \"transforms\"\nsay wire({up: true})"
+  },
+  "transform_grid": {
+   "about": "Return a program to save or apply.",
+   "params": {
+    "name": "(text) The program name.",
+    "grid_rows": "(list) One list per row. Use `none` for an empty cell.",
+    "opts": "(map) Set the ID, size, seed, description or live state."
+   },
+   "example": "use \"transforms\"\nsay transform_grid(\"Echo\", [[tile(\"repeat\")]], {seed: 7})"
+  }
+ }
+}

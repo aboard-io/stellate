@@ -278,6 +278,7 @@ This index lists every function, library function, command and block word of SPL
 - [builder.stop](cmd-builder.md#builder-stop), Machine Builder commands
 - [builder.take](cmd-builder.md#builder-take), Machine Builder commands
 - [builder.toRoom](cmd-builder.md#builder-toroom), Machine Builder commands
+- [builder.transform](cmd-builder.md#builder-transform), Machine Builder commands
 - [builder.use](cmd-builder.md#builder-use), Machine Builder commands
 - [bus.add](cmd-track.md#bus-add), Track, bus and zone commands
 - [bus.color](cmd-track.md#bus-color), Track, bus and zone commands
@@ -2846,6 +2847,7 @@ This index lists every function, library function, command and block word of SPL
 - [room.tear](cmd-room.md#room-tear), Room commands
 - [room.throw](cmd-room.md#room-throw), Room commands
 - [room.tie](cmd-room.md#room-tie), Room commands
+- [room.transform](cmd-room.md#room-transform), Room commands
 - [room.turn](cmd-room.md#room-turn), Room commands
 - [room.unpin](cmd-room.md#room-unpin), Room commands
 - [room.unroll](cmd-room.md#room-unroll), Room commands
@@ -3494,6 +3496,7 @@ This index lists every function, library function, command and block word of SPL
 - [tide.take](cmd-additional.md#tide-take), More SPL commands
 - [tide.use](cmd-additional.md#tide-use), More SPL commands
 - [tie](lib-instrument.md#tie), The instrument library
+- [tile](lib-transforms.md#tile), The transforms library
 - [TIME](words-pixel.md#time), Picture program nodes
 - [timebar](lib-studio.md#timebar), The studio library
 - [timeline_drums](lib-world.md#timeline-drums), The world library
@@ -3573,7 +3576,20 @@ This index lists every function, library function, command and block word of SPL
 - [tracks](lib-songs.md#tracks), The songs library
 - [tradition](lib-genres.md#tradition), The genres library
 - [trailing](lib-line.md#trailing), The line library
+- [transform_grid](lib-transforms.md#transform-grid), The transforms library
 - [transform_pattern_notes](lib-transform-lanes.md#transform-pattern-notes), The transform-lanes library
+- [transform.apply](cmd-transform.md#transform-apply), Transformation commands
+- [transform.branch](cmd-transform.md#transform-branch), Transformation commands
+- [transform.check](cmd-transform.md#transform-check), Transformation commands
+- [transform.join](cmd-transform.md#transform-join), Transformation commands
+- [transform.make](cmd-transform.md#transform-make), Transformation commands
+- [transform.open](cmd-transform.md#transform-open), Transformation commands
+- [transform.save](cmd-transform.md#transform-save), Transformation commands
+- [transform.tile.add](cmd-transform.md#transform-tile-add), Transformation commands
+- [transform.tile.move](cmd-transform.md#transform-tile-move), Transformation commands
+- [transform.tile.remove](cmd-transform.md#transform-tile-remove), Transformation commands
+- [transform.tile.set](cmd-transform.md#transform-tile-set), Transformation commands
+- [transform.writeOut](cmd-transform.md#transform-writeout), Transformation commands
 - [transport.fill](cmd-transport.md#transport-fill), Transport and performance commands
 - [transport.from](cmd-transport.md#transport-from), Transport and performance commands
 - [transport.locate](cmd-transport.md#transport-locate), Transport and performance commands
@@ -4005,6 +4021,7 @@ This index lists every function, library function, command and block word of SPL
 - [wind](lib-parts.md#wind), The parts library
 - [WIPE](words-pixel.md#wipe), Picture program nodes
 - [wire](lib-racks.md#wire), The racks library
+- [wire](lib-transforms.md#wire), The transforms library
 - [wireout](lib-matrix.md#wireout), The matrix library
 - [with_cents](lib-voicing.md#with-cents), The voicing library
 - [with_distances](lib-voicing.md#with-distances), The voicing library

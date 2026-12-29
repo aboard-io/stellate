@@ -1592,7 +1592,7 @@ How much of the change you hear.
 ## sticky.change
 
 ```text
-sticky.change [track=WHOLE] i=WHOLE id=TEXT
+sticky.change [track=WHOLE] i=WHOLE id=TEXT [program=MAP]
 ```
 
 Pick a different sound or movement for these beats.
@@ -1608,7 +1608,7 @@ Drag the note to another beat.
 ## sticky.put
 
 ```text
-sticky.put [track=WHOLE] id=TEXT bar=NUMBER [beats=WHOLE] [amount=NUMBER]
+sticky.put [track=WHOLE] id=TEXT bar=NUMBER [beats=WHOLE] [amount=NUMBER] [program=MAP]
 ```
 
 Tap a bar below the chords to add a note to this chalk.
