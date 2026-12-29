@@ -1,0 +1,7 @@
+<global> amp_veltrack=0
+<region> key=60 sample=imp.wav loop_mode=loop_continuous loop_start=50 loop_end=99
+<group> sample=ramp.wav loop_mode=loop_continuous loop_start=200 loop_end=599
+<region> key=61
+<region> key=62 loop_crossfade=0.004
+<region> key=63 loop_mode=loop_sustain loop_crossfade=0.004 ampeg_release=1
+<region> key=64 loop_mode=no_loop loop_start=0 loop_end=0

@@ -576,6 +576,14 @@ public:
     void setRec(bool r) { rec = r; }
     void setFill(bool f) { fill = f; }
     const Snapshot* current() const { return cur; }
+    // In a worklet commands run between blocks. The newest snapshot may
+    // still be waiting for its first block or the next bar.
+    Song* betweenBlocks() {
+        if (!ONE_THREAD) return nullptr;
+        auto* s=pending.load();
+        if (!s) s=waiting?waiting:cur;
+        return s?&s->song:nullptr;
+    }
     TapBank& taps() { return tapBank; }
     const TapBank& taps() const { return tapBank; }
     RackLook& lamps() { return rackLook; } // (what a rack's lamps ask: RackLook.h)

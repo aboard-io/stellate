@@ -7,7 +7,8 @@
   "drum-kits"
  ],
  "args": {
-  "group": "The name of the instrument, as the list shows it, such as `\"CELLO\"`."
+  "group": "The name of the instrument, as the list shows it, such as `\"CELLO\"`.",
+  "i": "The region number, starting at 0."
  },
  "commands": {
   "sample.audition": {
@@ -177,6 +178,48 @@
     "audio.record",
     "samples#your-own"
    ]
+  },
+  "sample.map": {
+   "about": "Replaces the sound of a melodic track with a map of recordings.",
+   "args": {
+    "map": "The sampler object with a list of regions. Each region names a recording by its sample number.",
+    "name": "The name of the new sound."
+   },
+   "example": "sample.map track=1 map={regions: [{sample: 0, lokey: 48, hikey: 72}]}",
+   "see": [
+    "sample.region",
+    "song-format#sampler"
+   ]
+  },
+  "sample.region": {
+   "about": "Changes one region and keeps its other settings.",
+   "args": {
+    "values": "The fields to change in the region and their new values."
+   },
+   "example": "sample.map track=1 map={regions: [{sample: 0, lokey: 48, hikey: 72}]}\nsample.region track=1 i=0 values={lovel: 24, hivel: 90}"
+  },
+  "sample.regionFind": {
+   "about": "Finds two rising zero crossings that sound alike and loops the region between them.",
+   "example": "sample.map track=1 map={regions: [{sample: 0, lokey: 48, hikey: 72}]}\nsample.regionFind track=1 i=0"
+  },
+  "sample.regionLoop": {
+   "about": "Sets the loop points and fade for one region.",
+   "args": {
+    "start": "The first frame of the loop, starting at 0.",
+    "end": "The last frame played before the loop repeats.",
+    "fade": "The length of the crossfade in seconds.",
+    "mode": "Use `loop_continuous` to keep looping during release or `loop_sustain` to leave the loop on release."
+   },
+   "example": "sample.map track=1 map={regions: [{sample: 0, lokey: 48, hikey: 72}]}\nsample.regionLoop track=1 i=0 start=48 end=479 fade=0.001"
+  },
+  "sample.sfz": {
+   "about": "Saves the instrument as an SFZ file and its recordings in a zip.",
+   "args": {
+    "keys": "The MIDI notes to record, from 0 to 127.",
+    "velocities": "The strike strengths to record, from 1 to 127.",
+    "render": "Set this to 1 to record new samples of the whole sound."
+   },
+   "example": "sample.map track=1 map={regions: [{sample: 0, lokey: 48, hikey: 72}]}\nsample.sfz track=1"
   }
  }
 }

@@ -13,6 +13,7 @@ const msg = window.S88L10n.t;
 root.S88App.reference.open = () => root.S88Surface.page.enter('room:reference');
 root.S88App.openModel = () => root.S88Surface.page.enter('room:model');
 const LIST = {
+  sampler: { name: 'Sampler', files: ['room-sampler.js'] },
   reference: {
     get name() { return msg('ref-title'); },
     files: ['room-reference.css', 'room-reference-audio.js', 'room-reference.js']
@@ -47,7 +48,7 @@ const of = id => { const m = /^room:(\w+)/.exec(id || ''), key = m ? m[1] : Obje
 async function mount(id, el, g) { const r = of(id); if (!made[r.key]) await need(...r.files); if (!el.isConnected) return {}; /* (closed while its files came: it is not made, and takes nothing) */ if (!made[r.key]) throw new Error(msg('rooms-is-not-here-yet', { name: r.name })); return (await made[r.key](el, g, id)) || {}; }
 // the ways in from the drawer: a button in the tab a room belongs to
 const doors = {
-  sound: [['model', () => msg('mfr-title')]],
+  sound: [['sampler', () => 'Sampler'], ['model', () => msg('mfr-title')]],
   ...(root.S88.hosting ? { mix: [['io', () => msg('rooms-io')]] } : {})
 };
 for (const [tab, l] of Object.entries(doors)) root.S88Daw.plug(tab, g => (g.enter ? [{ id: 'doors', name: msg('rooms-closer'), sections: [{ fits: true, body: () => root.S88Plain.h('div', { class: 'doors' }, l.map(([key, words]) => root.S88Plain.h('button', { type: 'button', class: 'pl-b', 'data-k': 'to-' + key, onclick: () => g.enter('room:' + key) }, words()))) }] }] : []));

@@ -12,7 +12,7 @@ node tools/spl_verify.mjs path/to/effect.spl --audition /tmp/out.wav
 
 For a native effect such as MODLAB, SPL defines the controls and the engine renders the sound. The verifier checks the control definitions and returns `audio: null`. Audition these effects in the workstation.
 
-The full machine-readable contract (all 2339 commands, 122 libraries, 66 DSP-88 chip ops, and 50 BUILT instrument parts) lives in [the SPL kit specification](../../kits/spl-kit/spec.json).
+The full machine-readable contract (all 2344 commands, 122 libraries, 66 DSP-88 chip ops, and 50 BUILT instrument parts) lives in [the SPL kit specification](../../kits/spl-kit/spec.json).
 
 ---
 

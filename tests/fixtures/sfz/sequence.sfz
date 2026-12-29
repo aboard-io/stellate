@@ -1,0 +1,7 @@
+<global> lokey=60 hikey=62 pitch_keytrack=0 seq_length=2 amp_veltrack=0
+<group> lovel=1 hivel=63
+<region> sample=high.wav seq_position=1
+<region> sample=low.wav seq_position=2
+<group> lovel=64 hivel=127
+<region> sample=high.wav seq_position=1
+<region> sample=low.wav seq_position=2

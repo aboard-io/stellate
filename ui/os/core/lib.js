@@ -268,6 +268,45 @@ L.songWithMedia = async json => {
   }
   return {song,media};
 };
+// Map references are local bank indices. A link must bring the referenced
+// recordings, just like a disk, or decline before putting it on the clipboard.
+// A Jam edit may carry just a patch, a layer, or the inserted tracks.
+/** @param {any} part */
+function mappedUsers(part) {
+  const ids=new Set();
+  /** @param {any} x */
+  function visit(x) {
+    if (!x || typeof x!=='object') return;
+    if (Array.isArray(x)) { x.forEach(visit); return; }
+    for (const row of x.sampler?.regions||[]) for (const i of [row.sample,row.right])
+      if (i>=0 && (!M.samples[i] || M.samples[i].user)) ids.add(i);
+    for (const key of ['tracks','sounds','patch','kit','layers']) if (x[key]) visit(x[key]);
+  }
+  visit(part);
+  return [...ids];
+}
+L.hasMappedSamples = part => mappedUsers(part).length>0;
+L.linkSong = song => {
+  let bytes=0;
+  const recordings=mappedUsers(song).map(index=>{
+    const s=M.samples[index];
+    if (!s || (bytes+=2*(s.len??s.data?.length??0))>1048576 || !s.data)
+      throw Error('The sampler recordings need a disk PNG or an SFZ zip.');
+    const pcm=Int16Array.from(s.data,v=>Math.round(Math.max(-1,Math.min(1,v))*32767));
+    return {index,name:s.name,rate:s.rate,pcm:P.toB64(new Uint8Array(pcm.buffer))};
+  });
+  return recordings.length?{...song,recordings}:song;
+};
+L.songFromLink = async song => {
+  if (!song.recordings) return song;
+  const {recordings,...file}=song;
+  const samples=recordings.map((/** @type {any} */ s)=>{
+    const bytes=P.fromB64(s.pcm);
+    return {name:s.name,rate:s.rate,pcm:new Int16Array(bytes.buffer,bytes.byteOffset,bytes.byteLength/2)};
+  });
+  file.userSamples=recordings.map((/** @type {any} */ s)=>({index:s.index,zone:{sfz:1}}));
+  return restoreSamples(file,samples);
+};
 L.songPNG = async (name) => {
   const song = window.S88Doc.own(), us = L.userSamples();
   const samples = us.map(([s]) => ({ name: s.name, rate: s.rate || 44100, root: s.root || 60, pcm: Int16Array.from(s.data || [], v => Math.max(-32767, Math.min(32767, Math.round(v * 32767)))) }));
@@ -276,28 +315,54 @@ L.songPNG = async (name) => {
   if (name && name !== song.name) file.name = name;
   // an instrument's zone (ui/os/core/instrument.js) keeps its group, keys, layer, tuning and loop (zone: absent for a lone sample)
   /** @param {Sample} s */
-  const zoneOf = s => s.group && !/^U[0-9]+$/.test(s.group) ? { group: s.group, root: s.root, lo: s.lo, hi: s.hi, vel: s.vel, rr: s.rr, tune: s.tune, loop: s.loop != null && s.loop >= 0 ? [s.loop, s.loopEnd] : null } : undefined;
+  const zoneOf = s => s.group && !/^U[0-9]+$/.test(s.group) ? { ...(s.cat==='SFZ'?{sfz:1}:{}), group: s.group, root: s.root, lo: s.lo, hi: s.hi, vel: s.vel, rr: s.rr, tune: s.tune, loop: s.loop != null && s.loop >= 0 ? [s.loop, s.loopEnd] : null } : undefined;
   if (us.length) file.userSamples = us.map(([s, i]) => ({ index: i, name: s.name, zone: zoneOf(s) }));
   return P.exportSong(JSON.stringify(L.filmsIn ? await L.filmsIn(file) : file), M, samples);
 };
+/** @param {any} o @param {any[]} samples */
+async function restoreSamples(o,samples) {
+  if (samples.length && M.importSample) {
+    if (o.tracks.some((/** @type {any} */ t)=>t.patch?.sampler)) {
+      let total=0,largest=0;
+      for (const sample of samples) {
+        total+=sample.pcm.byteLength;
+        largest=Math.max(largest,sample.pcm.byteLength);
+      }
+      if (!await P.sampleFits(total,largest+44))
+        throw Error('There is too little memory for the sampler recordings. Open a smaller bank.');
+    }
+    /** @type {Record<number, number>} */
+    const map = {};
+    for (let k = 0; k < samples.length; ++k) {
+      const s = samples[k], wav = P.wav(s.pcm, s.rate);
+      try {
+        const ni = await M.importSample(/** @type {ArrayBuffer} */ (wav.buffer), s.name,true);
+        if (!Number.isInteger(ni) || ni<0) throw Error('Cannot load the recording. The previous song is still open.');
+        const old = (o.userSamples || [])[k];
+        if (old) map[old.index] = ni;
+        if (old?.zone && M.sampleZone) {
+          let pk = 0; for (const v of s.pcm) pk = Math.max(pk, Math.abs(v));
+          if (!await M.sampleZone(ni, {...old.zone,peak:pk/32767},true)) throw Error('Cannot restore the sample zone');
+        }
+      } catch (e) {
+        if (M.call) await M.call('sampleGc',Object.values(map));
+        throw Error(s.name+' — '+String(e));
+      }
+    }
+    for (const track of o.tracks) for (const t of [track,...track.sounds||[]]) if (t)
+      for (const p of [t.patch,...t.kit||[],...(t.layers||[]).map((/** @type {any} */ l)=>l?.patch)].filter(Boolean)) {
+      for (const op of p.ops || []) if (op.type === 'SAMPLE' && map[op.sample] != null) op.sample = map[op.sample];
+      for (const r of p.sampler?.regions || []) for (const k of ['sample','right']) if (map[r[k]] != null) r[k]=map[r[k]];
+    }
+    await M.refreshSamples?.();
+  }
+  delete o.userSamples;
+  return o;
+}
 // the song in PNG bytes (its own samples imported into the library first), or null: it is not loaded
 L.songFromPNG = async bytes => {
   const r = await P.importSong(bytes); if (!r) return null;
-  let json = r.json;
-  if (r.samples.length && M.importSample) {
-    /** @type {Record<number, number>} */
-    const map = {};
-    const o = JSON.parse(json);
-    for (let k = 0; k < r.samples.length; ++k) {
-      const s = r.samples[k], wav = P.wav(s.pcm, s.rate);
-      const ni = await M.importSample(wav.slice().buffer, s.name);
-      const old = (o.userSamples || [])[k]; if (old && ni >= 0) map[old.index] = ni;
-      if (old && old.zone && ni >= 0 && M.sampleZone) { let pk = 0; for (const v of s.pcm) pk = Math.max(pk, Math.abs(v)); await M.sampleZone(ni, Object.assign({}, old.zone, { peak: pk / 32767 })); } // (its level as saved)
-    }
-    for (const t of o.tracks) for (const p of [t.patch].concat(t.kit || []).filter(Boolean)) for (const op of p.ops || []) if (op.type === 'SAMPLE' && map[op.sample] != null) op.sample = map[op.sample];
-    delete o.userSamples; json = JSON.stringify(o);
-  } else if (/"userSamples"/.test(json)) { const o = JSON.parse(json); delete o.userSamples; json = JSON.stringify(o); }
-  const o = JSON.parse(json);
+  const o = await restoreSamples(JSON.parse(r.json),r.samples);
   if (Array.isArray(o.media)) { const map = M.audioIn ? await M.audioIn(o.media) : {}; L.remapMedia(o, map); delete o.media; }
   return L.filmsOut ? await L.filmsOut(o) : o;
 };

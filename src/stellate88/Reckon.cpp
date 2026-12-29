@@ -167,13 +167,14 @@ Need insertNeed(const InsertSlot& s, const Song& song, double sr) {
 // empty. A text over 10 letters is somewhere else.
 namespace {
 constexpr size_t VALUE = 24, MEMBER = 44, TEXT = 24;
-struct Count { size_t values = 0, members = 0, texts = 0, letters = 0, patches = 0, tracks = 0, patterns = 0, objects = 0; }; // (objects: most of a song's are its notes)
+struct Count { size_t values = 0, members = 0, texts = 0, letters = 0, patches = 0, tracks = 0, patterns = 0, objects = 0, regions = 0; }; // (objects: most of a song's are its notes)
 // what the song is made with, from the document's places: its sounds are much the most
 SongNeed of(const Count& c, size_t text) {
     SongNeed n;
     n.text = text;
     n.doc = c.values * VALUE + c.members * MEMBER + c.texts * TEXT + c.letters;
-    n.song = sizeof(Song) + 180 * KB + c.patches * sizeof(Patch) + c.tracks * sizeof(Track) + c.patterns * sizeof(Pattern) + c.objects * (sizeof(NoteEv) + 24) + c.values * 8 + c.letters;
+    // Compiled DSP state, modulation, velocity response and selection masks.
+    n.song = c.regions * 2048 + sizeof(Song) + 180 * KB + c.patches * sizeof(Patch) + c.tracks * sizeof(Track) + c.patterns * sizeof(Pattern) + c.objects * (sizeof(NoteEv) + 24) + c.values * 8 + c.letters;
     return n;
 }
 void walk(const Json& j, const std::string& key, Count& c, int deep) {
@@ -182,6 +183,7 @@ void walk(const Json& j, const std::string& key, Count& c, int deep) {
         c.values += 1 + j.size() / 2;
         if (key == "patterns") c.patterns += j.size();
         if (key == "tracks") c.tracks += j.size();
+        if (key == "regions") c.regions += j.size();
         if (key == "kit") c.patches += j.size();
         if (key == "sounds" || key == "layers" || key == "presets") c.patches += j.size();
         for (const Json& x : j.items()) walk(x, key == "patterns" || key == "tracks" ? std::string() : key, c, deep + 1);

@@ -225,7 +225,14 @@ void Engine::runCommand(const Command& c) {
     switch (c.type) {
     case Command::Play: if (!playing) { play(); playUntil = c.a > 0 ? pos16 + c.a : 0; sungIn = false; if (c.b != 0 && playing) singOn(); } break;
     case Command::Stop: stop(); break;
-    case Command::NoteOn: noteOn(c.a, c.b, c.c); break;
+    case Command::NoteOn:
+        if (c.a>=0 && c.a<numTracks) {
+            auto& player=trk[size_t(c.a)].sampler;
+            player.preview=c.d-1;
+            noteOn(c.a,c.b,c.c);
+            player.preview=-1;
+        }
+        break;
     case Command::NoteOff: noteOff(c.a, c.b, c.c); break;
     // a note played on the screen (its pads, its keys) as a keyboard's MIDI note: on a drum track the pads start at C1
     // (36), as handleMidi maps them, so a pad's note is 36 + pad (and records pad)
@@ -251,7 +258,11 @@ void Engine::runCommand(const Command& c) {
     case Command::SetModWheel: modWheelUi = clampf(c.x, 0, 1); break;
     case Command::SetBend:
         if (cur == nullptr || c.a < 0 || c.a >= cur->song.nTracks) break;
-        if (!c.b) trk[size_t(playsOn[c.a])].bend = clampf(c.x, -96.f, 96.f);
+        if (!c.b) {
+            auto& rt=trk[size_t(playsOn[c.a])];
+            rt.bend = clampf(c.x, -96.f, 96.f);
+            rt.sampler.bend = clampf(c.x*.5f,-1.f,1.f);
+        }
         else for (auto& v : voices) if (v.on && v.held && v.own == HAND && v.by == c.a && v.note == c.b - 1) {
             // Only that key follows the slide. exprStep keeps its value on release.
             // (what an earlier slide left on the key is not where this one starts)

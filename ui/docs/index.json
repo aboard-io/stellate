@@ -3150,6 +3150,18 @@
     "text": "Purpose"
    },
    {
+    "id": "importing-an-sfz-or-soundfont",
+    "text": "Importing an SFZ or SoundFont"
+   },
+   {
+    "id": "editing-regions",
+    "text": "Editing regions"
+   },
+   {
+    "id": "saving-sfz",
+    "text": "Saving SFZ"
+   },
+   {
     "id": "putting-a-sample-on-a-track",
     "text": "Putting a sample on a track"
    },
@@ -20934,7 +20946,7 @@
   "group": "Commands",
   "number": "7.156",
   "path": "ref/cmd-sample",
-  "cells": 13,
+  "cells": 18,
   "heads": [
    {
     "id": "sample-audition",
@@ -20973,12 +20985,32 @@
     "text": "sample.loopNext"
    },
    {
+    "id": "sample-map",
+    "text": "sample.map"
+   },
+   {
     "id": "sample-play",
     "text": "sample.play"
    },
    {
+    "id": "sample-region",
+    "text": "sample.region"
+   },
+   {
+    "id": "sample-regionfind",
+    "text": "sample.regionFind"
+   },
+   {
+    "id": "sample-regionloop",
+    "text": "sample.regionLoop"
+   },
+   {
     "id": "sample-resample",
     "text": "sample.resample"
+   },
+   {
+    "id": "sample-sfz",
+    "text": "sample.sfz"
    },
    {
     "id": "sample-tokeys",
@@ -26597,6 +26629,30 @@
    {
     "id": "chip",
     "text": "Chip",
+    "sub": 1
+   },
+   {
+    "id": "sampler",
+    "text": "Sampler"
+   },
+   {
+    "id": "a-region",
+    "text": "A region",
+    "sub": 1
+   },
+   {
+    "id": "playing-and-stopping-notes",
+    "text": "Playing and stopping notes",
+    "sub": 1
+   },
+   {
+    "id": "level-and-fades",
+    "text": "Level and fades",
+    "sub": 1
+   },
+   {
+    "id": "filters-envelopes-and-movement",
+    "text": "Filters, envelopes and movement",
     "sub": 1
    },
    {
