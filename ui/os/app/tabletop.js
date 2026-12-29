@@ -297,6 +297,9 @@ C.defs('tabletop', [
   act('level', { value: 'num' }, (_c, r) => ({ value: Math.floor(r() * 120) })),
   act('room', { w: 'num?', d: 'num?', h: 'num?', walls: 'str?', mix: 'num?', off: 'bool?' }, (_c, r) => ({ mix: Math.floor(r() * 100) }), { id: 'room.size', label: () => msg('stand-room'), opts: () => T.WALLS.map((/** @type {string} */ w) => ({ label: msg('room-walls-' + w.toLowerCase()), value: w })), examples: [{ say: 'only what the pair of microphones hears', args: { mix: 100 } }, { say: 'a church', args: { w: 2400, d: 3000, h: 1200, walls: 'STONE' } }] }),
   act('light', { value: 'num' }, (_c, r) => ({ value: Math.floor(r() * 100) })),
+  act('style', { value: 'str' }, (_c, r) => ({ value: T.STYLES[Math.floor(r() * T.STYLES.length)] }), {
+    opts: () => T.STYLES.map((/** @type {string} */ s) => ({ label: msg('room-style-' + s.toLowerCase()), value: s })),
+  }),
   act('from', { value: 'str' }, (_c, r) => ({ value: r() < 0.5 ? 'TRACK' : 'KEYS' }), { opts: () => [{ label: msg('tabletop-from-track'), value: 'TRACK' }, { label: msg('tabletop-from-keys'), value: 'KEYS' }] }),
   act('gesture', { slot: 'int|str', key: 'str', list: 'list' }, () => null, { noGen: true }),
   { id: 'room.print', args: { slot: 'int|str?', t: 'int?' }, writes: ['tracks'], icon, gen: () => null, needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),

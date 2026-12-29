@@ -1402,6 +1402,7 @@
 "room.level": "Room > Level",
 "room.size": "Room > Size",
 "room.light": "Room > Light",
+"room.style": "Room > Style",
 "room.from": "Room > From",
 "room.gesture": "Room > Gesture",
 "room.print": "Room > Print",

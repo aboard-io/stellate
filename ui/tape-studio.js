@@ -94,7 +94,8 @@ ${AROUND}float luma(vec3 c) { return dot(c, vec3(.2126, .7152, .0722)); }
 vec3 vivid(vec3 c, float k) { return max(mix(vec3(luma(c)), c, k), 0.); }
 /** a value in steps, each with an edge no wider than a pixel or two */
 float steps(float x, float n) { float y = x * n, f = fract(y), w = clamp(fwidth(y), .02, .5); return (floor(y) + smoothstep(1. - w, 1., f)) / n; }
-/** the drawn looks: 1 painted models, 2 a cartoon, 3 a print of a few inks, 4 pen and wash on paper */
+/** the drawn looks: 1 painted models, 2 a cartoon, 3 a print of a few inks, 4 pen and wash on paper,
+    5 a lithograph, whose lines are ui/tape-room.js's INK_F */
 vec3 plainly(vec3 at, vec3 n, vec3 v, vec3 base, float rough, float metal, float sh) {
   vec3 L = normalize(sun - at), H = normalize(L + v); float soft = nook(at, n), wrap = .5 + .5 * dot(n, L), bright = .30 + .70 * clamp(glows.x * 2.2, 0., 1.);
   float key = max(dot(n, L), 0.) * sh; base = mix(base, base * .7 + .16, metal);
@@ -103,6 +104,7 @@ vec3 plainly(vec3 at, vec3 n, vec3 v, vec3 base, float rough, float metal, float
   float spot = rough < .5 ? step(.5, pow(max(dot(n, H), 0.), mix(120., 24., rough)) * sh) : 0.;
   if (style == 2) { vec3 c = pow(vivid(base, 1.25), vec3(.56)); float t = steps(clamp(.3 * wrap + .8 * key, 0., .999), 3.);
     return (c * mix(vec3(.62, .58, .92), vec3(1.95, 1.84, 1.62), clamp(t * 1.5, 0., 1.)) + spot * .9) * mix(.86, 1., soft) * bright; }
+  if (style == 5) { vec3 c = pow(vivid(base, .8), vec3(.55)); return c * mix(vec3(.42), vec3(1.9, 1.8, 1.6), .35 * wrap * wrap + .65 * key) * mix(.7, 1., soft) * bright + spot * .8; }
   float lit = smoothstep(.30, .34, key + .12 * wrap), l = clamp(luma(pow(base, vec3(.5))), 0., 1.); vec3 hue = pow(base, vec3(.5)) / max(l, .06);
   if (style == 3) { // (four inks: night blue, coral, gold and cream, by how light a thing is and how warm)
     float warm = clamp((hue.r - hue.b) * .9, 0., 1.), x = l * .8 + .34 * lit + .06; vec3 night = vec3(.020, .035, .120), coral = vec3(.78, .10, .055), gold = vec3(.95, .47, .07), cream = vec3(1.5, 1.26, .92), teal = vec3(.03, .22, .27);
@@ -146,7 +148,7 @@ void main() {
     vec4 w = abs(vec4(at.x - hall.x, at.z - hall.y, hall.z - at.x, hall.w - at.z)); c *= mix(.55, 1., smoothstep(0., 9., min(min(w.x, w.y), min(w.z, w.w)))); }
   else { // the ground outside: a plain grey, dark by the walls and away into the light behind
     vec2 q = max(max(hall.xy - at.xz, at.xz - hall.zw), 0.); float d = length(q); c = back * mix(.62, 1., smoothstep(0., 70. + dist * .12, d)) * mix(1.12, 1., smoothstep(dist * .3, dist * 2.2, length(at.xz))); }
-  if (style > 0 && in1 < .5) c = (style == 3 ? vec3(.95, .47, .07) : style == 4 ? vec3(2.3, 2.16, 1.86) : style == 2 ? vec3(.34, .62, .80) : vec3(.62, .60, .58)) * mix(.8, 1., smoothstep(0., 60., length(max(max(hall.xy - at.xz, at.xz - hall.zw), 0.))));
+  if (style > 0 && in1 < .5) c = (style == 3 ? vec3(.95, .47, .07) : style >= 4 ? vec3(2.3, 2.16, 1.86) : style == 2 ? vec3(.34, .62, .80) : vec3(.62, .60, .58)) * mix(.8, 1., smoothstep(0., 60., length(max(max(hall.xy - at.xz, at.xz - hall.zw), 0.))));
   o = vec4(tone(c) + (h1(gl_FragCoord.xy) - .5) / 170., a); }`; // (a grain finer than one step, or the plain ground shows its steps)
 // the walls' bays and the ceiling's. inst: where (the table's), what way it faces (0..3 a wall, 4 5 the ceiling, 6..9 a corner), its own number
 const ROOM_V = `layout(location=0) in vec3 p; layout(location=1) in vec3 n; layout(location=2) in vec2 uv; layout(location=3) in vec4 inst; uniform mat4 vp; uniform vec2 org; uniform vec4 low; uniform float up, roof, railY; out vec3 at, nn; out vec2 q, on; flat out vec3 face; flat out float id;
