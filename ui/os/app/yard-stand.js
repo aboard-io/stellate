@@ -6,7 +6,9 @@
 'use strict';
 const W = /** @type {any} */ (window), M = W.S88, A = W.S88App, NAME = 'the yard', wants = () => { const s = M.song?.labs?.yard; return !!s && !!s.stand && s.track >= 0 && !!M.song.tracks[s.track]; }; let coming = false, track = -1, failed = 0;
 const look = () => {
-  if (!wants()) { if (track >= 0) { track = -1; A.audition.hold(NAME); } return; } const t = M.song.labs.yard.track; if (A.audition.holds(NAME) && track === t || M.previewing() && !A.audition.holds(NAME)) return;
+  if (!wants()) { if (track >= 0) { track = -1; A.audition.hold(NAME); } return; }
+  if (M.unheard?.() && !A.audition.holds(NAME)) return; // (the last notes of a take are still on their way)
+  const t = M.song.labs.yard.track; if (A.audition.holds(NAME) && track === t || M.previewing() && !A.audition.holds(NAME)) return;
   if (!W.S88YardWorld.on) { if (!coming && failed < 3) { coming = true; W.S88YardWorld.ready().then(() => { coming = false; look(); }, () => { coming = false; failed++; }); } return; }
   track = t; A.audition.hold(NAME, { t, p: M.song.tracks[t].cur ?? 0, pat: M.song.tracks[t].patterns[M.song.tracks[t].cur ?? 0], stays: true, always: true, play: (/** @type {any} */ song) => A.yard.stood(song) });
 };
