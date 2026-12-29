@@ -68,6 +68,11 @@ function opened(P, parts) {
   for (const k of [0, 1]) if (parts >> (12 + k) & 1) P.part('block' + k, 'cedar');
 }
 S88TableLook('guitar', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'strings', player: 'builtin', selfWhy: 'Built-in six-finger plucking rail and six-finger fretting rails',
+    frets: 19, fretless: false, wide: 2.2, range: [40, 83], front: [0, 0, 1],
+    strings: OPEN.map((n, i) => [n, across(i, NUT), NUT, over(NUT), across(i, BRIDGE), BRIDGE, over(BRIDGE), across(i, BRIDGE + 13), BRIDGE + 13, over(BRIDGE + 13)]),
+  }) : {}),
   ends: { out: [[8, 9, 0]] }, front: true,
   shapes(K) {
     const flat = K.roll(PI / 2), ring = (r0, r1, h) => K.lathe([[r0, 0], [r1, 0], [r1, h], [r0, h]], 60);

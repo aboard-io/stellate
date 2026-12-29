@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('applause-hands', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "rubber",
@@ -1954,6 +1954,18 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,91.65,0],
   "span": [65.6,27.3,24]
+ },
+ "play": {
+  "kind": "bars",
+  "player": "self",
+  "selfWhy": "Mechanical clapper hands built into the body",
+  "wide": 2.4,
+  "range": [60,60],
+  "front": [0,0,1],
+  "up": [0,1,0],
+  "items": [
+   [60,0,91.65,0,39.36,16.38,14.4,0,0]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -2271,6 +2283,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

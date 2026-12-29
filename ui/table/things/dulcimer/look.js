@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('dulcimer', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "walnut",
@@ -1680,6 +1680,29 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,79.95,0],
   "span": [103.5,23.9,74.25]
+ },
+ "play": {
+  "kind": "strings",
+  "player": "mallets",
+  "frets": 0,
+  "fretless": false,
+  "wide": 2,
+  "range": [43,90],
+  "front": [0,1,0],
+  "strings": [
+   [43,-44.71,81.5,1.61,22.5,83,1.61,7.71,82.67,1.61],
+   [47,-42.73,81.5,-1.43,22.5,83,-1.43,8.15,82.67,-1.43],
+   [52,-40.74,81.5,-4.48,22.5,83,-4.48,8.59,82.67,-4.48],
+   [55,-38.75,81.5,-7.53,22.5,83,-7.53,9.03,82.67,-7.53],
+   [60,-36.76,81.5,-10.58,-5.5,83,-10.58,-12.38,82.67,-10.58],
+   [64,-34.77,81.5,-13.63,-5.5,83,-13.63,-11.94,82.67,-13.63],
+   [67,-32.78,81.5,-16.68,-5.5,83,-16.68,-11.5,82.67,-16.68],
+   [71,-30.79,81.5,-19.73,-5.5,83,-19.73,-11.06,82.67,-19.73],
+   [74,-28.8,81.5,-22.78,-5.5,83,-22.78,-10.63,82.67,-22.78],
+   [79,-26.81,81.5,-25.83,-5.5,83,-25.83,-10.19,82.67,-25.83],
+   [83,-24.82,81.5,-28.88,-5.5,83,-28.88,-9.75,82.67,-28.88],
+   [90,-22.84,81.5,-31.92,-5.5,83,-31.92,-9.31,82.67,-31.92]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -1978,6 +2001,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

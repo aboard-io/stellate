@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('nylon-guitar', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "rosewood",
@@ -1364,6 +1364,23 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,75.18634,0],
   "span": [97.60938,39.84445,16]
+ },
+ "play": {
+  "kind": "strings",
+  "player": "plucked",
+  "frets": 20,
+  "fretless": false,
+  "wide": 3.2,
+  "range": [40,84],
+  "front": [0,0,1],
+  "strings": [
+   [40,-31.05,85.8,3.2,32.34,71.36,3.6,20.93,73.96,3.53],
+   [45,-30.88,86.6,3.2,32.58,72.53,3.6,21.16,75.06,3.53],
+   [50,-30.71,87.39,3.2,32.83,73.69,3.6,21.39,76.16,3.53],
+   [55,-30.54,88.19,3.2,33.08,74.86,3.6,21.63,77.26,3.53],
+   [59,-30.37,88.98,3.2,33.33,76.02,3.6,21.86,78.35,3.53],
+   [64,-30.2,89.77,3.2,33.57,77.19,3.6,22.09,79.45,3.53]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -1662,6 +1679,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

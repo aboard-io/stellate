@@ -4,6 +4,11 @@
 'use strict';
 const T = Math.PI * 2, MANY = 8, dome = r => 5.2 + 4.8 * Math.sqrt(Math.max(0, 1 - (r / 14.3) ** 2));
 S88TableLook('tongues', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'bars', player: 'builtin', selfWhy: 'Built-in belt-driven rotating felt arms and hand mallet',
+    wide: 4.5, range: [60, 72], front: [0, 0, 1], up: [0, 1, 0],
+    items: [0, 2, 4, 5, 7, 9, 11, 12].map((s, k) => { const a = k / MANY * T; return [60 + s, Math.cos(a) * 8.5, dome(8.5), Math.sin(a) * 8.5, 4.5, 2, 4.5, 2, 0]; }),
+  }) : {}),
   ends: { out: [[13.6, 4.6, 0]], wheel: [0, 12.8, 0, 1.6] },
   shapes(K) {
     const rows = Array.from({ length: 22 }, (_, i) => { const r = 14 * (1 - i / 21) + 0.001; return [r, dome(r)]; });

@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('closed-hat', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "bronze",
@@ -315,6 +315,16 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,106.75,0],
   "span": [35.6,10.7,50.5]
+ },
+ "play": {
+  "kind": "drums",
+  "player": "sticks",
+  "wide": 17.8,
+  "range": [42,44],
+  "front": [0,0,1],
+  "heads": [
+   [42,0,106.6,-7.45,17.8,0,1,0]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -613,6 +623,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

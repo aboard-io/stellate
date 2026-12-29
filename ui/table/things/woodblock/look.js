@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('woodblock', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "rubber",
@@ -324,6 +324,17 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,87.8,0],
   "span": [21,15.6,36.7]
+ },
+ "play": {
+  "kind": "bars",
+  "player": "mallets",
+  "wide": 4.2,
+  "range": [76,76],
+  "front": [0,0,1],
+  "up": [0,1,0],
+  "items": [
+   [76,0,81.85,-14.65,21,2.11,7.4,0,0]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -622,6 +633,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

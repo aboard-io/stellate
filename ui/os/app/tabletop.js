@@ -392,6 +392,36 @@ C.defs('tabletop', [
     opts: () => [...new Set(T.THINGS.flatMap((/** @type {any} */ k) => (k.made || []).flatMap((/** @type {any} */ q) => q.of)))].map(of => ({ label: msg('tabletop-of-' + of), value: of })), examples: [{ say: 'a wooden bell on the trombone', args: { slot: 'Trombone', part: 'BELL', of: 'maple' } }, { say: 'one bar of the marimba in glass', args: { slot: 'Marimba', part: 'BAR', one: 12, of: 'glass' } }] }),
   act('carry', { slot: 'int|str', one: 'int', key: 'num?', along: 'num?' }, (c, r) => { const t = wheelOf(c, undefined, laid_), n = some_(c, r); return t && n ? { slot: t.slot, one: 0, along: n.along } : null; }, pianos),
   act('lift', { slot: 'int|str', one: 'int?' }, c => { const slot = slotOf(c, laid_); return slot == null ? null : { slot, one: 0 }; }, pianos),
+  { id: 'room.play', args: { slot: 'int|str?', note: 'int', how: 'num?', held: 'num?', t: 'int?' }, writes: [], icon,
+    needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
+    label: () => msg('tabletop-play'), tip: () => msg('tabletop-play-tip'),
+    when: (/** @type {any} */ c, /** @type {any} */ a) => {
+      const tr = trackOf(c.s, a.t); if (tr < 0) return false;
+      const s = read(c.s, tr);
+      const sl = a.slot == null ? s.chosen : (typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot);
+      const x = sl != null ? T.at(s, sl) : null;
+      return !!x && T.playable(x.kind) && a.note >= 0 && a.note <= 127;
+    },
+    whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : msg('tabletop-why-unplayable')),
+    gen: (/** @type {any} */ c) => {
+      const tr = trackOf(c.s); if (tr < 0) return null;
+      const x = read(c.s, tr).things.find((/** @type {any} */ q) => T.playable(q.kind));
+      return x ? { slot: x.slot, note: 60, how: 92, held: 220 } : null;
+    },
+    examples: [{ say: 'play middle C on the harpsichord', args: { slot: 'Harpsichord', note: 60, how: 90, held: 300 } }],
+    run: (/** @type {any} */ c, /** @type {any} */ a) => {
+      const own = trackOf(c.s, a.t), s = read(c.s, own);
+      const sl = a.slot == null ? s.chosen : (typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot);
+      const tr = (sl != null ? A.standBy(sl)[0] : null) ?? own;
+      const vel = Math.max(1, Math.min(127, Math.round(a.how ?? 96)));
+      const note = Math.max(0, Math.min(127, Math.round(a.note)));
+      if (M.start) M.start();
+      M.liveNoteOn(tr, note, vel);
+      const ms = a.held == null ? 240 : Math.max(0, Math.min(8000, Number(a.held) || 0));
+      if (ms > 0) setTimeout(() => M.liveNoteOff(tr, note), ms);
+      else M.liveNoteOff(tr, note);
+      return { slot: sl, track: tr, note, how: vel };
+    } },
   hand('pluck', { slot: 'int', key: 'int', along: 'num', how: 'num?' }, a => [a.key, clamp_(a.along) / 100, clamp_(a.how ?? 60) / 100]),
   hand('finger', { slot: 'int', key: 'int', along: 'num', press: 'num?' }, a => [a.key, clamp_(a.along) / 100, (a.press === 0 ? 0 : clamp_(a.press ?? 60)) / 100]),
   { ...hand('hit', { slot: 'int', part: 'int?', along: 'num?', how: 'num?' }, a => [a.part ?? 0, clamp_(a.along ?? 50) / 100, clamp_(a.how ?? 60) / 100]),

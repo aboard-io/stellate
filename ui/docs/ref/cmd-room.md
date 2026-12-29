@@ -47,6 +47,7 @@ Table: Commands on this page
 | [`room.pin`](#room-pin) | Puts a peg into a wheel at a step. |
 | [`room.pins`](#room-pins) | Sets all of a wheel's pegs at once. |
 | [`room.place`](#room-place) | Puts many things and microphones where they are to stand, all at once and as one step to undo. |
+| [`room.play`](#room-play) | Plays a note on a playable instrument in the Room through its own track, patch, and effects. |
 | [`room.pluck`](#room-pluck) | Plucks a string of a piano with a finger. |
 | [`room.pour`](#room-pour) | Pours water at one place on the Table at the start of each round. |
 | [`room.preset`](#room-preset) | Sets all the dials of a thing at once. |
@@ -991,6 +992,36 @@ song.tracks[0].host.state.things[1].turn: was 90, now 45
 
 See also: [`room.move`](cmd-room.md#room-move), [`room.turn`](cmd-room.md#room-turn).
 
+## room.play
+
+```text
+room.play [slot=WHOLE|TEXT] note=WHOLE [how=NUMBER] [held=NUMBER] [track=WHOLE]
+```
+
+Plays a note on a playable instrument in the Room through its own track, patch, and effects. It is heard live and does not change the song unless recording.
+
+Table: Arguments of room.play
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | No |  |  | Which instrument, by slot or name. Leave it out for the chosen instrument. |
+| `note` | whole number | Yes |  |  | Which MIDI note, 0 to 127. |
+| `how` | number | No |  |  | How hard, 1 to 127. |
+| `held` | number | No |  |  | How long to hold the note in milliseconds. Zero releases at once. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Room is on. |
+
+Needs: a Room with a playable instrument. Changes: nothing.
+
+```spl alone
+room.use track=0 preset="first"
+stand.add kind="harpsichord"
+room.play slot="Harpsichord" note=60 how=90 held=250
+```
+
+The song does not change.
+
+See also: [`room.pluck`](cmd-room.md#room-pluck), [`room.choose`](cmd-room.md#room-choose).
+
 ## room.pluck
 
 ```text
@@ -1048,7 +1079,7 @@ room.pour x=0 y=0 grams=20
 song.tracks[0].host.state.pour: added [0,0,20]
 ```
 
-See also: [`room.place`](cmd-room.md#room-place), [`room.pluck`](cmd-room.md#room-pluck), [`room.preset`](cmd-room.md#room-preset), [`room.print`](cmd-room.md#room-print).
+See also: [`room.play`](cmd-room.md#room-play), [`room.pluck`](cmd-room.md#room-pluck), [`room.preset`](cmd-room.md#room-preset), [`room.print`](cmd-room.md#room-print).
 
 ## room.preset
 

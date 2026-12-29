@@ -393,6 +393,12 @@ const PLAIN = { shapes: k => ({ body: k.lathe([[0.001, 0], [5, 0], [5, 8], [4.6,
 function make(room, T, units = () => []) {
   const made = {}, madeLook = {}, cords = new Map(), eases = {}, round = lathe(Array.from({ length: 21 }, (_, i) => { const a = -Math.PI / 2 + Math.PI * i / 20; return [Math.max(0.0005, Math.cos(a)), Math.sin(a)]; }), 32);
   let waits = false, kept = null, state = null, grip = null, pinned = '', list_ = [], now = null, seen = -1, heard = null, secs = 0, still = false, draft = null, chosenString = -1, taken = null, liftFn = null, assembleAt = -1;
+  const userTouched = new Set(), liveNoteMap = new Map();
+  let robotMeshes = null;
+  const robotCtx = {
+    userTouching: sl => userTouched.has(sl),
+    liveNotes: sl => liveNoteMap.get(sl) || null,
+  };
   const loadListeners = new Set();
   const miniBoundsCache = new Map();
   const notifyLoad = () => { waits = true; miniBoundsCache.clear(); for (const fn of loadListeners) fn(); };
@@ -448,7 +454,7 @@ function make(room, T, units = () => []) {
     cloth: room.mesh(box(1, 0.2, 1, 0.09)),
   }), own = made['.'] = plain_();
   /** the picture's context was lost and has come back: all that was made in it is made again, as it is asked for */
-  const again = () => { for (const k of Object.keys(made)) if (k !== '.') delete made[k]; cords.clear(); asked.clear(); transient.clear(); if (G.video) root.S88Host?.pictures()?.release(room.gl); films.clear(); Object.assign(own, plain_()); waits = true; };
+  const again = () => { for (const k of Object.keys(made)) if (k !== '.') delete made[k]; robotMeshes = null; cords.clear(); asked.clear(); transient.clear(); if (G.video) root.S88Host?.pictures()?.release(room.gl); films.clear(); Object.assign(own, plain_()); waits = true; };
   room.renewed?.(again);
   /** the table as it stands this moment: as it is kept, but for what a hand is shoving (ui/table/hands.js) */
   const posed = () => {
@@ -847,6 +853,15 @@ function make(room, T, units = () => []) {
           const look = lookOf(t.kind);
           look.draw(P, g);
           if (look.moving?.(g)) waits = true;
+          if (!row && root.S88TableRobot && root.S88TableRobot.wantsRobot(t, look, state)) {
+            if (!robotMeshes) {
+              robotMeshes = Object.fromEntries(Object.entries(root.S88TableRobot.shapes(K)).map(([n, s]) => [n, room.mesh(s)]));
+            }
+            const prevMeshes = P.meshes;
+            P.meshes = robotMeshes;
+            if (root.S88TableRobot.draw(P, t, g, look, state, robotCtx)) waits = true;
+            P.meshes = prevMeshes;
+          }
         }
         if (root.S88RoomCables && !row) {
           P.meshes = own;
@@ -969,23 +984,32 @@ function make(room, T, units = () => []) {
       const a = t.turn * Math.PI / 180 + q.sign * at * (d ? l.gears[t.set.GEAR == null ? Math.round(d.rest / 100 * 7) : Math.round(t.set.GEAR / 100 * 7)] : 1) * TAU / q.steps, spot = (step, high) => { const w = a - q.sign * step * TAU / q.steps, R = l.radius && high != null ? l.radius(q.r, high) : r; return [t.x + Math.cos(w) * R, h, t.y + Math.sin(w) * R]; }, n = l.radius ? T.meant(k.dials.find(o => o.id === 'TEETH'), t.set.TEETH ?? k.dials.find(o => o.id === 'TEETH').rest) : 0;
       return { n: q.steps, tracks: Array.from({ length: n }, (_, i) => Math.round((i + 0.5) / n * 100)), r, h, sign: q.sign, a, x: t.x, y: t.y, spot, at: Array.from({ length: q.steps }, (_, i) => spot(i)), pace: q.pace };
     },
-    /** what of a thing is under a point of the canvas, by its own look: look.touch(up, t, only), where up(h) is the place on the thing h cm over the floor, [x, z] */
+    /** what of a thing is under a point of the canvas, by its own look: look.touch(up, t, only, ray), where up(h) is the place on the thing h cm over the floor, [x, z], and ray is { from, dir } in local space */
     touch(slot, px, py, only) {
       const t = state && thing(slot), l = t && lookOf(t.kind), locate = only === 'face' ? l?.faceAt : l?.touch; if (!locate) return null; const a = t.turn * Math.PI / 180, c = Math.cos(a), s = Math.sin(a);
       const up = h => { const f = room.floor(px, py, h); return f && [(f[0] - t.x) * c + (f[1] - t.y) * s, (f[1] - t.y) * c - (f[0] - t.x) * s]; }, whole = q => { if (q && (q.x == null || q.z == null)) { const p = up(q.y ?? kindOf(t).size[2]); if (p) [q.x, q.z] = p; } return q; }; // (where on the thing, whoever's look did not say so)
-      return whole(locate.call(l, up, { slot: t.slot, roll: t.roll || null, lies: t.lies || [], at: id => T.value(t, id), px: room.state.unit / Math.max(1, room.state.view.d) }, only));
+      const ray = only === 'face' ? null : api.line(slot, px, py);
+      return whole(locate.call(l, up, { slot: t.slot, roll: t.roll || null, lies: t.lies || [], at: id => T.value(t, id), px: room.state.unit / Math.max(1, room.state.view.d) }, only, ray));
     },
     /** a part of a thing close to, by its own look: look.close(what, at, wide), so wide a piece of it. Quickly there */
     close(slot, what, at, wide) {
       const t = state && thing(slot), l = t && lookOf(t.kind); if (!l?.close) return; const q = l.close(what, at, wide), a = t.turn * Math.PI / 180;
       const b = a + (q.turn || 0); room.near(q.pts.map(p => out(t, p)).map(p => [p[0], p[2], p[1]]), Math.atan2(-Math.cos(b), -Math.sin(b)), q.pitch); // (turn: from which side one looks at it)
     },
-    /** whether a thing has a near view: page.json's `near`, where a player touches it and how much is seen there */
-    hasNear: slot => { const t = state && thing(slot); return !!(t && nearOf(t)); },
+    /** whether a thing has a near view: page.json's `near`, or its shared play map close-up */
+    hasNear: slot => { const t = state && thing(slot); return !!(t && (nearOf(t) || lookOf(t.kind)?.close)); },
     /** the near view of a thing: the place that is touched in the middle, and `wide` by `high` cm about it on the picture. slowly: carried there, not fetched */
     goNear(slot, slowly) {
-      const t = state && thing(slot), near = t && nearOf(t); if (!near) return false; const v = room.state.view, narrow = room.state.w / room.state.h < 0.95, n = narrow ? { ...near, ...near.phone } : near;
-      const l = lookOf(t.kind), a = t.turn * Math.PI / 180, face = n.from ?? (l.front ? 0 : l.sits ? -90 : null), now_ = v.yaw + (narrow ? Math.PI / 2 : 0); let yaw = face == null ? now_ : face * Math.PI / 180 - a; yaw -= Math.round((yaw - now_) / TAU) * TAU; // (the short way round)
+      const t = state && thing(slot), l = t && lookOf(t.kind), near = t && nearOf(t);
+      if (!t) return false;
+      if (!near && l?.close) {
+        const span = room.state.w < 500 ? Math.min(48, room.state.w / 38 * (l.wide || 2.35)) : Math.min(110, room.state.w / 42 * (l.wide || 2.35));
+        api.close(slot, 'keys', null, span);
+        return true;
+      }
+      if (!near) return false;
+      const v = room.state.view, narrow = room.state.w / room.state.h < 0.95, n = narrow ? { ...near, ...near.phone } : near;
+      const a = t.turn * Math.PI / 180, face = n.from ?? (l.front ? 0 : l.sits ? -90 : null), now_ = v.yaw + (narrow ? Math.PI / 2 : 0); let yaw = face == null ? now_ : face * Math.PI / 180 - a; yaw -= Math.round((yaw - now_) / TAU) * TAU; // (the short way round)
       const c = Math.cos(yaw), s = Math.sin(yaw), [x, h, y] = out(t, n.at);
       // Frame the corners of a sloping plate in its own plane.
       const pts = [-1, 1].flatMap(i => [-1, 1].map(j => {
@@ -994,6 +1018,15 @@ function make(room, T, units = () => []) {
         return [x + across*c - back*s, y - across*s - back*c, h + up*Math.cos(n.lean || 0)];
       }));
       room.near(pts, yaw, (n.down ?? 14) * Math.PI / 180, slowly); return true;
+    },
+    /** mark when the user's fingers are playing a slot so its robot smoothly makes way */
+    userTouch(slot, active) { if (active) userTouched.add(slot); else userTouched.delete(slot); },
+    /** track live played notes on a slot so its robot stays in sync */
+    liveNote(slot, note, on) {
+      if (slot == null || slot < 0) return;
+      let set = liveNoteMap.get(slot);
+      if (!set) { set = new Set(); liveNoteMap.set(slot, set); }
+      if (on) set.add(note); else set.delete(note);
     },
     /** whether a point of the canvas is on the thing itself, by its solids: what looks past its waist is not */
     sees(slot, x, y) {

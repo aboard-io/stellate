@@ -5,6 +5,11 @@
 'use strict';
 const LOW = 6.4, HIGH = 11.2, REACH = 0.22;
 S88TableLook('singwheel', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'bars', player: 'self', selfWhy: 'Leather-rimmed brass wheel turns and bows its glasses, bars, strings, or bowls',
+    wide: 6, range: [60, 67], front: [0, 0, 1], up: [0, 1, 0],
+    items: [[60, 13, 9, -3.5, 6.5, 9, 6.5, 2, 0], [67, 13, 9, 3.5, 6.5, 9, 6.5, 2, 0]],
+  }) : {}),
   ends: { out: [[13, 2, 0]], wheel: [0, 13, 0, 1.6] },
   shapes(K) {
     const T = K.TAU, along = K.mul(K.at(0, 0, 0), K.tip(Math.PI / 2));

@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('taiko', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "blackLacquer",
@@ -966,7 +966,17 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   [1,1],
   [0,1],
   [1,1]
- ]
+ ],
+ "play": {
+  "kind": "drums",
+  "player": "sticks",
+  "wide": 24,
+  "range": [45,47],
+  "front": [0,0,1],
+  "heads": [
+   [45,0,82.22,0,24,0,1,0]
+  ]
+ }
 };
 const half = Math.PI / 2;
 const pinch = Object.values(wear || {}).find(q => q.count);
@@ -1264,6 +1274,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

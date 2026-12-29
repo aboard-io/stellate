@@ -2766,6 +2766,7 @@ This index lists every function, library function, command and block word of SPL
 - [room.pin](cmd-room.md#room-pin), Room commands
 - [room.pins](cmd-room.md#room-pins), Room commands
 - [room.place](cmd-room.md#room-place), Room commands
+- [room.play](cmd-room.md#room-play), Room commands
 - [room.pluck](cmd-room.md#room-pluck), Room commands
 - [room.pour](cmd-room.md#room-pour), Room commands
 - [room.preset](cmd-room.md#room-preset), Room commands

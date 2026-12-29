@@ -34,6 +34,11 @@ const face = t => { const w = live(t, 'WATER', 6, 26, 60); return w > -4 ? RIM +
 /** a place on the haft, so far from its pin, as it is swung */
 const haft = (far, a) => { const x = Math.sin(a) * far, y = -Math.cos(a) * far, Y = y * Math.cos(ASIDE), z = y * Math.sin(ASIDE), c = Math.cos(LEAN), s = Math.sin(LEAN); return [PIN[0] + x * c - Y * s, PIN[1] + x * s + Y * c, PIN[2] + z]; };
 S88TableLook('trombone', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'brass', player: 'builtin', selfWhy: 'Built-in rubber lips, bellows, and eccentric slide arm',
+    wide: 3.5, range: [40, 72], front: [0, 0, 1], mouth: [IN, TOP, 0], hold: [OUT, 125, 0],
+    slide: { at: [(IN + OUT) / 2, BOW, 0], dir: [0, -1, 0], span: 55 },
+  }) : {}),
   ends: { in: [[-22, 157, -4], [40.4, 12, 8]], out: [[40.4, 6, 12]] }, front: true,
   shapes(K) {
     const side = K.roll(PI / 2), glass = [-1, 1].flatMap(s => [[K.box(W, H, 0.5, 0.15), K.at(0, H / 2, s * D / 2)], [K.box(0.5, H, D, 0.15), K.at(s * W / 2, H / 2, 0)]]), r1 = (OUT - IN) / 2, r2 = (BELL - OUT) / 2;

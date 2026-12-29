@@ -25,6 +25,11 @@ const hurt = t => { const n = t.told.length > 11, d = n ? t.told[11] : 0; return
 const CUT = [LONG, BOW, BODY, NECK], JOINT = [BELL + 3, BODY + 1.4, NECK + 1.6];
 
 S88TableLook('saxophone', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'winds', player: 'builtin', selfWhy: 'Built-in rubber lips, bellows, and ten key fingers on rail',
+    wide: 2.6, range: [49, 80], front: [0, 0, 1], mouth: [-20, 96, 0],
+    holes: [0, 1, 2, 3, 4, 5].map(i => [0, 76 - i * 6.5, 2.5, 1.8, i < 3 ? 0 : 1, (i % 3) + 1, i + 1]),
+  }) : {}),
   ends: { in: [[-23.6, 100, 3.6], [24, 1.6, 9]], out: [[24, 1.6, 12]] }, front: true,
   shapes(K) {
     /** the tube from s to s, its skin and its inside, as thick as `off` says */

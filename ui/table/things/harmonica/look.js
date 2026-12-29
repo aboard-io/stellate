@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('harmonica', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "springSteel",
@@ -906,6 +906,27 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,139.16,0],
   "span": [17.8,12.32,25.17]
+ },
+ "play": {
+  "kind": "bars",
+  "player": "winds",
+  "wide": 1.2,
+  "range": [60,93],
+  "front": [0,0,1],
+  "up": [0,1,0],
+  "items": [
+   [60,-3.6,139.16,1.5,0.8,1.8,3,0,0],
+   [64,-2.8,139.16,1.5,0.8,1.8,3,0,0],
+   [71,-2,139.16,1.5,0.8,1.8,3,0,0],
+   [72,-1.2,139.16,1.5,0.8,1.8,3,0,0],
+   [76,-0.4,139.16,1.5,0.8,1.8,3,0,0],
+   [79,0.4,139.16,1.5,0.8,1.8,3,0,0],
+   [83,1.2,139.16,1.5,0.8,1.8,3,0,0],
+   [86,2,139.16,1.5,0.8,1.8,3,0,0],
+   [89,2.8,139.16,1.5,0.8,1.8,3,0,0],
+   [93,3.6,139.16,1.5,0.8,1.8,3,0,0]
+  ],
+  "mouth": [0.4,139.16,1.5]
  }
 };
 const half = Math.PI / 2;
@@ -1204,6 +1225,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

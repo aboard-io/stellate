@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('kendang', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "beech",
@@ -767,7 +767,18 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   [1,1],
   [1,1],
   [0,1,1,1]
- ]
+ ],
+ "play": {
+  "kind": "drums",
+  "player": "hands",
+  "wide": 16.5,
+  "range": [58,61],
+  "front": [0,0,1],
+  "heads": [
+   [58,-33.05,44.5,0,16.5,0,1,0],
+   [61,33.03,38.5,0,10.5,0,1,0]
+  ]
+ }
 };
 const half = Math.PI / 2;
 const pinch = Object.values(wear || {}).find(q => q.count);
@@ -1065,6 +1076,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

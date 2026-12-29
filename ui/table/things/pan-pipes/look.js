@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('pan-pipes', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "walnut",
@@ -1124,6 +1124,32 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,134.95,0],
   "span": [31.2,27.9,3.025]
+ },
+ "play": {
+  "kind": "bars",
+  "player": "winds",
+  "wide": 2.6,
+  "range": [65,79],
+  "front": [0,0,1],
+  "up": [0,1,0],
+  "items": [
+   [65,-14.56,146,0.31,2.2,6,2.2,2,0],
+   [66,-14.56,146,0.31,2.2,6,2.2,2,0],
+   [67,-14.56,146,0.31,2.2,6,2.2,2,0],
+   [68,-14.56,146,0.31,2.2,6,2.2,2,0],
+   [69,-14.56,146,0.31,2.2,6,2.2,2,0],
+   [70,-14.56,146,0.31,2.2,6,2.2,2,0],
+   [71,-14.56,146,0.31,2.2,6,2.2,2,0],
+   [72,-14.56,146,0.31,2.2,6,2.2,2,0],
+   [73,-14.56,146,0.31,2.2,6,2.2,2,0],
+   [74,-14.56,146,0.31,2.2,6,2.2,2,0],
+   [75,-14.56,146,0.31,2.2,6,2.2,2,0],
+   [76,-14.56,146,0.31,2.2,6,2.2,2,0],
+   [77,-14.56,146,0.31,2.2,6,2.2,2,0],
+   [78,-14.56,146,0.31,2.2,6,2.2,2,0],
+   [79,-14.56,146,0.31,2.2,6,2.2,2,0]
+  ],
+  "mouth": [-14.56,146,0.31]
  }
 };
 const half = Math.PI / 2;
@@ -1422,6 +1448,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

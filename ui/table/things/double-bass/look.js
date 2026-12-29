@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('double-bass', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "maple",
@@ -1738,6 +1738,28 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,104.32758,0],
   "span": [73.9,201.75969,50.43381]
+ },
+ "play": {
+  "kind": "strings",
+  "player": "bowed",
+  "frets": 24,
+  "fretless": true,
+  "wide": 3.2,
+  "range": [28,67],
+  "front": [0,0.139,0.99],
+  "strings": [
+   [28,-1.53,174.92,-11.9,-3.93,72.93,24.09,-3.67,84.15,20.13],
+   [33,-0.51,174.92,-11.9,-1.31,73.01,24.64,-1.22,84.22,20.62],
+   [38,0.51,174.92,-11.9,1.31,73.01,24.64,1.22,84.22,20.62],
+   [43,1.53,174.92,-11.9,3.93,72.93,24.09,3.67,84.15,20.13]
+  ],
+  "bow": {
+   "at": [1.9,70.96,-18.7],
+   "dir": [-1,0,0],
+   "len": 68.7,
+   "frog": [-32.45,70.96,-18.7],
+   "tip": [36.25,70.96,-18.7]
+  }
  }
 };
 const half = Math.PI / 2;
@@ -2036,6 +2058,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

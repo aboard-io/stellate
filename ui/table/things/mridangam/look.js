@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('mridangam', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "walnut",
@@ -721,7 +721,18 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   [1,1],
   [1,1],
   [0,1,1,1]
- ]
+ ],
+ "play": {
+  "kind": "drums",
+  "player": "hands",
+  "wide": 10.8,
+  "range": [60,63],
+  "front": [0,0,1],
+  "heads": [
+   [60,-29.05,32.8,0,10.8,0,1,0],
+   [63,29.04,30.8,0,8.8,0,1,0]
+  ]
+ }
 };
 const half = Math.PI / 2;
 const pinch = Object.values(wear || {}).find(q => q.count);
@@ -1019,6 +1030,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

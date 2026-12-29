@@ -22,6 +22,11 @@ const SPOTS = [[0, 1], [0.3, 6], [0.62, 12], [0.95, 18]].flatMap(([r, n]) => Arr
 /** the throw-off: up, and it holds the wires; over, and they hang */ const leans = held => 0.12 + 1.6 * (1 - held), thrownAt = t => (t.at('LEVER') > 50 ? 1 : 0);
 const lie = (i, f) => { const a = PI + i * TURN * 0.55, r = f / 100 * (WIDE - 2.2); return [Math.cos(a) * r, HIGH + 0.05, -Math.sin(a) * r]; };
 S88TableLook('snare', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'drums', player: 'builtin', selfWhy: 'Built-in dual drumstick arms',
+    wide: WIDE, range: [38, 40], front: [0, 0, 1],
+    heads: [[38, 0, HIGH, 0, WIDE, 0, 1, 0]],
+  }) : {}),
   ends: { out: [[10, 4, 6]] }, front: true,
   shapes(K) {
     const ball = r => K.lathe(Array.from({ length: 13 }, (_, i) => { const a = -PI / 2 + PI * i / 12; return [Math.max(0.001, r * Math.cos(a)), r * Math.sin(a)]; }), 22);

@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('gong-ageng', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "walnut",
@@ -403,7 +403,18 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   [0,1],
   [0,1],
   [0,1]
- ]
+ ],
+ "play": {
+  "kind": "bars",
+  "player": "mallets",
+  "wide": 4.2,
+  "range": [55,55],
+  "front": [0,0,1],
+  "up": [0,0,1],
+  "items": [
+   [55,0,76,-5,84,84,23.6,2,0]
+  ]
+ }
 };
 const half = Math.PI / 2;
 const pinch = Object.values(wear || {}).find(q => q.count);
@@ -701,6 +712,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

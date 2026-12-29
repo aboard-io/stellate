@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('horn', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "path": [
   [-26,49,0,0],
   [-4,49,0,0.0604481],
@@ -1227,6 +1227,22 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,138.73162,0],
   "span": [60.9,70.81238,33.9]
+ },
+ "play": {
+  "kind": "brass",
+  "player": "brass",
+  "wide": 3,
+  "range": [41,77],
+  "mouth": [-23.75,146,10.55],
+  "bell": [30.45,118.83,-1.45],
+  "hold": [-5.75,145.6,12.35],
+  "front": [0,0,1],
+  "valves": [
+   [-1.75,151.6,12.35,1.5],
+   [0.65,151.6,12.35,1.5],
+   [3.05,151.6,12.35,1.5],
+   [5.45,151.6,12.35,1.5]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -1525,6 +1541,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('conga', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "chrome",
@@ -678,7 +678,17 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   [1,1],
   [0,1],
   [1,1]
- ]
+ ],
+ "play": {
+  "kind": "drums",
+  "player": "hands",
+  "wide": 14.9,
+  "range": [63,65],
+  "front": [0,0,1],
+  "heads": [
+   [63,0,80.18,0,14.9,0,1,0]
+  ]
+ }
 };
 const half = Math.PI / 2;
 const pinch = Object.values(wear || {}).find(q => q.count);
@@ -976,6 +986,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

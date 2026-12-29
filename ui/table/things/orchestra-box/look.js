@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('orchestra-box', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "walnut",
@@ -1065,6 +1065,18 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,95.45,0],
   "span": [91,28.9,40]
+ },
+ "play": {
+  "kind": "bars",
+  "player": "self",
+  "selfWhy": "Self-playing orchestral box",
+  "wide": 2.4,
+  "range": [60,60],
+  "front": [0,0,1],
+  "up": [0,1,0],
+  "items": [
+   [60,0,95.45,0,54.6,17.34,24,0,0]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -1382,6 +1394,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

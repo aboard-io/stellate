@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('shakuhachi', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "walnut",
@@ -889,6 +889,21 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,122.41039,0],
   "span": [33.24376,49.30685,7.10058]
+ },
+ "play": {
+  "kind": "winds",
+  "player": "winds",
+  "wide": 2.4,
+  "range": [62,86],
+  "mouth": [0,144.6,0],
+  "front": [0,0,1],
+  "holes": [
+   [-4.53,129.38,-2.81,0.8,0,0,5],
+   [-1.57,124.63,2.7,0.8,0,1,1],
+   [1.4,119.88,2.7,0.8,0,2,2],
+   [4.63,114.71,2.71,0.83,1,0,3],
+   [7.5,110.13,2.76,0.87,1,1,4]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -1187,6 +1202,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

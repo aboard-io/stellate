@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('oud', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "spruce",
@@ -1551,6 +1551,23 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,75.30039,0],
   "span": [75.68812,37.83076,24]
+ },
+ "play": {
+  "kind": "strings",
+  "player": "plucked",
+  "frets": 20,
+  "fretless": true,
+  "wide": 3.2,
+  "range": [36,80],
+  "front": [0,0,1],
+  "strings": [
+   [36,-29.63,86.69,7.2,28.12,77.01,7.6,17.72,78.75,7.53],
+   [41,-29.73,86.22,7.2,27.81,75.55,7.6,17.45,77.47,7.53],
+   [45,-29.86,85.62,7.2,27.47,73.96,7.6,17.15,76.06,7.53],
+   [50,-29.99,85.03,7.2,27.13,72.37,7.6,16.85,74.65,7.53],
+   [55,-30.11,84.43,7.2,26.79,70.78,7.6,16.55,73.24,7.53],
+   [60,-30.24,83.84,7.2,26.46,69.19,7.6,16.25,71.83,7.53]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -1849,6 +1866,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

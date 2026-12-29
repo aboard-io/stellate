@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('alto-sax', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "brassLacquered",
@@ -4429,6 +4429,37 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,115.01943,0],
   "span": [36.99675,65.0163,12]
+ },
+ "play": {
+  "kind": "winds",
+  "player": "winds",
+  "wide": 2.4,
+  "range": [49,80],
+  "mouth": [-15,146,-1.28],
+  "front": [0,0,1],
+  "holes": [
+   [-1,133.2,-1.6,0.6,0,0,20],
+   [0.56,132.5,0.45,0.6,0,1,12],
+   [0.66,128.93,0.47,0.6,0,2,13],
+   [-1,125.9,-1.8,0.6,0,3,21],
+   [0.75,125.37,0.5,0.63,0,4,14],
+   [-1,123.6,2.34,0.6,0,4,3],
+   [0.84,121.8,0.53,0.68,0,4,15],
+   [-2.97,119.6,0.17,0.69,0,4,16],
+   [-1,119.8,2.44,0.6,0,4,4],
+   [-3.09,115.27,0.18,0.74,0,4,17],
+   [-1,116,2.55,0.6,0,4,5],
+   [-3.2,110.93,0.19,0.79,1,0,18],
+   [-1.84,110,2.58,0.6,1,1,6],
+   [-3.32,106.6,0.2,0.84,1,2,19],
+   [-1.87,106.1,2.68,0.6,1,3,7],
+   [-1.9,102.2,2.78,0.6,1,4,8],
+   [1,100.6,1.5,1.28,1,4,9],
+   [1.07,97.1,1.56,1.41,1,4,10],
+   [9.4,98.34,3.51,1.93,1,4,2],
+   [1.15,93.6,1.62,1.53,1,4,11],
+   [9.4,92.74,3.31,1.68,1,4,1]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -4727,6 +4758,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

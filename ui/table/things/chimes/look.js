@@ -8,6 +8,11 @@ const SCALE = [0, 2, 4, 5, 7, 9, 11], FIVE = [0, 1, 2, 4, 5], CHORD = [0, 2, 4];
 /** how long the k-th tube is: a longer one for a lower note */
 const long = (t, k) => { const how = t.v('TUNED'), d = t.v('DEGREE') - 1 + (how === 0 ? k : how === 1 ? FIVE[k % 5] + 7 * Math.floor(k / 5) : CHORD[k % 3] + 7 * Math.floor(k / 3)); return 42 * Math.pow(2, 0.5 * (6 - (12 * (t.v('OCTAVE') + 1) + SCALE[d % 7] + 12 * Math.floor(d / 7)) / 12)); };
 S88TableLook('chimes', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'bars', player: 'self', selfWhy: 'Wind-driven wooden clapper strikes the hanging brass tubes',
+    wide: 3.5, range: [72, 81], front: [0, 0, 1], up: [0, 0, 1],
+    items: [0, 2, 4, 7, 9, 12].map((s, k) => { const a = k / 6 * Math.PI * 2; return [72 + s, Math.cos(a) * 6.5, 36, Math.sin(a) * 6.5, 2.5, 24, 2.5, 2, 0]; }),
+  }) : {}),
   ends: { out: [[13, 1, 0]] },
   shapes(K) {
     return {

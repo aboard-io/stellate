@@ -20,7 +20,7 @@ const SIZES = [['desk', 1440, 900, 1], ['phone', 390, 844, 2]].filter(q => !proc
 if (!list.length) { console.log('which? ' + INSTRUMENTS.join(' ')); process.exit(1); }
 await mkdir(out, { recursive: true });
 const site = await serve(ui), browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
-const SCRIPTS = ['lib/l10n/index.js', 'os/core/tape-path.js', 'os/core/tape-heads.js', 'tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'table/things.js', 'table/solid.js', 'table/throw.js', 'os/core/tabletop.js', 'table/stand.js', 'room/optics-kit.js', 'room/optics.js', 'table/works.js', 'table/piano-life.js', 'table/throw-hand.js'];
+const SCRIPTS = ['lib/l10n/index.js', 'os/core/tape-path.js', 'os/core/tape-heads.js', 'tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'table/things.js', 'table/solid.js', 'table/throw.js', 'os/core/tabletop.js', 'table/play-map.js', 'table/robot-kit.js', 'table/stand.js', 'room/optics-kit.js', 'room/optics.js', 'table/works.js', 'table/piano-life.js', 'table/throw-hand.js'];
 
 async function one(kind, [size, w, h, dpr]) {
   const page = await browser.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: dpr }), errors = []; page.on('pageerror', e => errors.push(e.message));

@@ -8,6 +8,7 @@ import { resolve } from 'node:path';
 import { holders, mounted } from '../parts/holder/part.mjs';
 import { bindStrike } from '../parts/stick/part.mjs';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { buildPlayMap } from './play-map.mjs';
 import { resonator } from './instruments/resonator.mjs';
 import library from '../ui/library.js';
 import { workshop, baseOf, material, fields, fittedHeader } from './instruments/core.mjs';
@@ -237,7 +238,9 @@ export function assemble(parts, ref = parts[fit], room = false) {
   if (carved) spec.draw = finishPlucked(spec, parts).draw;
   if (room && !shop.support) spec.masses = shop.boxes.map(b=>Math.max(.001,b.grams));
   const placed = shop.support ? mounted(spec,shop.boxes,shop.support) : spec;
-  return guitar && !carved ? finishPlucked(placed, parts) : placed;
+  const out = guitar && !carved ? finishPlucked(placed, parts) : placed;
+  if (room) out.play = buildPlayMap(out.owner || out.name, out, parts);
+  return out;
 }
 
 export function header(name, spec, thing) {
@@ -258,7 +261,7 @@ export function header(name, spec, thing) {
 }
 
 export function lookSource(id, spec) {
-  const { path, draw, motions = {}, handles = [], wear, outlets = [spec.mouth?.at] } = spec;
+  const { path, draw, motions = {}, handles = [], wear, outlets = [spec.mouth?.at], play } = spec;
   // A Room player reports the key and its travel. Keep signed vectors
   // out of the byte channels, and share the offline fingering exactly.
   const frames = spec.frame && Array.from({ length: 128 }, (_, n) =>
@@ -270,7 +273,7 @@ export function lookSource(id, spec) {
     .replace(/^\/\/ @if (\w+)\n([\s\S]*?)^\/\/ @end\n/gm, (_, key, body) => features[key] ? body : '')
     .replace('/* carved surface */', () => carved.toString())
     .replace('/* spiral surface */', () => spiralMesh.toString() + '\nconst spirals = new Map();')
-    .replace('DESCRIPTION', JSON.stringify({ path, draw, motions, handles, wear, outlets, frames, stand: spec.stand }, null, 1)
+    .replace('DESCRIPTION', JSON.stringify({ path, draw, motions, handles, wear, outlets, frames, stand: spec.stand, play }, null, 1)
       .replace(/\[[\d.,\s-]+\]/g, row => JSON.stringify(JSON.parse(row))));
 }
 

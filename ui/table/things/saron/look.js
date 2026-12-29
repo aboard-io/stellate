@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('saron', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "walnut",
@@ -560,7 +560,24 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   [6,1,7,23,8,-6.8635,9,-14],
   [6,1,7,23,8,-6.8635,9,-14],
   [6,1,7,23,8,-6.8635,9,-14]
- ]
+ ],
+ "play": {
+  "kind": "bars",
+  "player": "mallets",
+  "wide": 4.2,
+  "range": [60,71],
+  "front": [0,0,1],
+  "up": [0,1,0],
+  "items": [
+   [60,-23,21.3,0,5.6,0.55,26,0,0],
+   [62,-15.33,21.3,0,5.47,0.56,24.83,0,0],
+   [64,-7.67,21.3,0,5.33,0.57,23.67,0,0],
+   [65,0,21.3,0,5.2,0.59,22.5,0,0],
+   [67,7.67,21.3,0,5.07,0.6,21.33,0,0],
+   [69,15.33,21.3,0,4.93,0.61,20.17,0,0],
+   [71,23,21.3,0,4.8,0.62,19,0,0]
+  ]
+ }
 };
 const half = Math.PI / 2;
 const pinch = Object.values(wear || {}).find(q => q.count);
@@ -858,6 +875,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

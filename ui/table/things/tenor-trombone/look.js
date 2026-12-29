@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('tenor-trombone', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "rubber",
@@ -615,6 +615,21 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,163.75,0],
   "span": [112.3,39.3,21.6]
+ },
+ "play": {
+  "kind": "brass",
+  "player": "slide",
+  "wide": 3,
+  "range": [40,72],
+  "mouth": [-25.35,145.44,0],
+  "bell": [14.65,145.44,0],
+  "hold": [-15.35,141.44,0],
+  "front": [0,0,1],
+  "slide": {
+   "at": [-11.15,150.6,0],
+   "dir": [1,0,0],
+   "span": 52
+  }
  }
 };
 const half = Math.PI / 2;
@@ -913,6 +928,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

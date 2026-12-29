@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('bagpipe', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "redFelt",
@@ -855,6 +855,25 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,150.1475,0],
   "span": [60.2,146.095,20.6]
+ },
+ "play": {
+  "kind": "winds",
+  "player": "winds",
+  "wide": 2.4,
+  "range": [67,81],
+  "mouth": [-0.9,122.5,0],
+  "front": [0,0,1],
+  "holes": [
+   [28.3,111,-1.86,0.6,0,0,8],
+   [28.3,108.6,1.91,0.6,0,1,1],
+   [28.3,105.25,1.96,0.6,0,2,2],
+   [28.3,101.9,2.02,0.6,0,3,3],
+   [28.3,98.55,2.08,0.6,1,0,4],
+   [28.3,95.2,2.13,0.6,1,1,5],
+   [28.3,91.85,2.19,0.6,1,2,6],
+   [28.3,88.5,2.25,0.6,1,3,7]
+  ],
+  "bag": [-12,150.15,0]
  }
 };
 const half = Math.PI / 2;
@@ -1153,6 +1172,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

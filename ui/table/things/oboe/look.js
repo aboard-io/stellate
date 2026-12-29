@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('oboe', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "grenadilla",
@@ -2327,6 +2327,36 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,118.23981,0],
   "span": [36.50137,55.89134,6.06067]
+ },
+ "play": {
+  "kind": "winds",
+  "player": "winds",
+  "wide": 2.4,
+  "range": [58,90],
+  "mouth": [-17.29,144.94,-0.2],
+  "front": [0,0,1],
+  "holes": [
+   [-9.48,132.43,-1.55,0.6,0,0,7],
+   [-6.24,129.74,0.6,0.68,0,1,9],
+   [-6.83,128.19,-1.61,0.6,0,2,8],
+   [-4.3,126.7,0.62,0.68,0,3,10],
+   [-4.71,124.8,1.45,0.6,0,4,1],
+   [-2.36,123.67,0.64,0.68,0,4,11],
+   [-2.96,122,1.49,0.6,0,4,2],
+   [-0.42,120.64,0.66,0.68,0,4,12],
+   [-1.16,119.12,1.53,0.6,0,4,3],
+   [1.52,117.61,0.68,0.68,0,4,13],
+   [3.46,114.57,0.7,0.68,1,0,14],
+   [2.18,113.77,1.6,0.6,1,1,4],
+   [1.69,111.7,0.7,0.82,1,2,15],
+   [3.93,110.98,1.64,0.6,1,3,5],
+   [3.51,108.71,0.72,0.82,1,4,16],
+   [5.73,108.09,1.68,0.6,1,4,6],
+   [5.34,105.72,0.74,0.82,1,4,17],
+   [7.16,102.73,0.76,0.82,1,4,18],
+   [8.98,99.75,0.78,0.82,1,4,19],
+   [10.62,96.64,0.92,0.82,1,4,20]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -2625,6 +2655,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

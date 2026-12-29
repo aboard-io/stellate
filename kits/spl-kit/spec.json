@@ -8438,6 +8438,13 @@
       "mics",
       "track"
     ],
+    "room.play": [
+      "slot",
+      "note",
+      "how",
+      "held",
+      "track"
+    ],
     "room.pluck": [
       "slot",
       "key",

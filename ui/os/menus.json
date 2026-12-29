@@ -1426,6 +1426,7 @@
 "room.make": "Room > Make",
 "room.carry": "Room > Carry",
 "room.lift": "Room > Lift",
+"room.play": "Room > Play",
 "room.pluck": "Room > Pluck",
 "room.finger": "Room > Finger",
 "room.hit": "Room > Hit",

@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('tubular-bells', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "iron",
@@ -1261,7 +1261,35 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   [17,1,18,36,20,-3.8,21,1,22,1,24,36,26,3.8],
   [17,1,18,36,20,-3.8,21,1,22,1,24,36,26,3.8],
   [17,1,18,36,20,-3.8,21,1,22,1,24,36,26,3.8]
- ]
+ ],
+ "play": {
+  "kind": "bars",
+  "player": "mallets",
+  "wide": 3.5,
+  "range": [60,77],
+  "front": [0,0,1],
+  "up": [0,0,1],
+  "items": [
+   [60,-36,92,4.4,3.8,154,3.8,2,0],
+   [61,-32.4,94.59,-4.4,3.8,148.81,3.8,3,0],
+   [62,-28.8,97.1,4.4,3.8,143.8,3.8,2,0],
+   [63,-25.2,99.52,-4.4,3.8,138.95,3.8,3,0],
+   [64,-21.6,101.86,4.4,3.8,134.27,3.8,2,0],
+   [65,-14.4,104.13,4.4,3.8,129.75,3.8,2,0],
+   [66,-10.8,106.31,-4.4,3.8,125.38,3.8,3,0],
+   [67,-7.2,108.42,4.4,3.8,121.15,3.8,2,0],
+   [68,-3.6,110.46,-4.4,3.8,117.07,3.8,3,0],
+   [69,0,112.44,4.4,3.8,113.13,3.8,2,0],
+   [70,3.6,114.34,-4.4,3.8,109.32,3.8,3,0],
+   [71,7.2,116.18,4.4,3.8,105.63,3.8,2,0],
+   [72,14.4,117.96,4.4,3.8,102.07,3.8,2,0],
+   [73,18,119.68,-4.4,3.8,98.64,3.8,3,0],
+   [74,21.6,121.34,4.4,3.8,95.31,3.8,2,0],
+   [75,25.2,122.95,-4.4,3.8,92.1,3.8,3,0],
+   [76,28.8,124.5,4.4,3.8,89,3.8,2,0],
+   [77,36,126,4.4,3.8,86,3.8,2,0]
+  ]
+ }
 };
 const half = Math.PI / 2;
 const pinch = Object.values(wear || {}).find(q => q.count);
@@ -1559,6 +1587,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

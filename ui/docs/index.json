@@ -20358,7 +20358,7 @@
   "group": "Commands",
   "number": "7.154",
   "path": "ref/cmd-room",
-  "cells": 56,
+  "cells": 57,
   "heads": [
    {
     "id": "room-add",
@@ -20487,6 +20487,10 @@
    {
     "id": "room-place",
     "text": "room.place"
+   },
+   {
+    "id": "room-play",
+    "text": "room.play"
    },
    {
     "id": "room-pluck",

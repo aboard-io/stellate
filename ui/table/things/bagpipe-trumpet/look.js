@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('bagpipe-trumpet', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "path": [
   [-22.5,33.11626,2.6,0],
   [16.9,33.11626,2.6,0.2664289],
@@ -932,6 +932,21 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,177.97937,0],
   "span": [78.92566,91.69126,17.9]
+ },
+ "play": {
+  "kind": "brass",
+  "player": "brass",
+  "wide": 3,
+  "range": [54,84],
+  "mouth": [-13.46,146,2.45],
+  "bell": [39.46,146,-2.75],
+  "hold": [1.14,142.23,-0.15],
+  "front": [0,0,1],
+  "valves": [
+   [5.14,148.23,-0.15,1.5],
+   [7.54,148.23,-0.15,1.5],
+   [9.94,148.23,-0.15,1.5]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -1230,6 +1245,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

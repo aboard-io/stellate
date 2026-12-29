@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('fret-hand', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "rubber",
@@ -662,6 +662,20 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,90.2,0],
   "span": [46.5,12.4,14]
+ },
+ "play": {
+  "kind": "bars",
+  "player": "self",
+  "selfWhy": "Mechanical fretting demonstrator",
+  "wide": 2.4,
+  "range": [40,50],
+  "front": [0,0,1],
+  "up": [0,1,0],
+  "items": [
+   [40,-0.05,91.28,2.96,41.74,0.77,0.46,0,0],
+   [45,-0.05,91.28,1.2,41.71,0.75,0.2,0,0],
+   [50,-0.05,91.27,-0.56,41.68,0.74,0.4,0,0]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -979,6 +993,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

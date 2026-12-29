@@ -19,6 +19,11 @@ const folds = K => K.lathe([[0.001, 0], ...Array.from({ length: 11 }, (_, i) => 
 /** the suitcase: the more is in it the higher it is */
 const packed = (P, kg) => { const size = [1, 0.75 + kg / 60, 1]; P.part('case', 'enamel', 'red', { size }); P.part('brass', 'brass', null, { size }); };
 S88TableLook('airbed', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'bars', player: 'self', selfWhy: 'Pressurized airbed valves sound horns and reeds',
+    wide: 5, range: [48, 60], front: [0, 0, 1], up: [0, 1, 0],
+    items: [0, 2, 4, 7, 9, 12].map((s, k) => [48 + s, -18 + k * 7, 10, 12, 5, 5, 6, 0, 0]),
+  }) : {}),
   ends: { out: [[14, 2.2, 13]] },
   shapes(K) {
     const along = K.roll(Math.PI / 2);

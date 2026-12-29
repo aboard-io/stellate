@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('melodic-tom', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "maplePly",
@@ -627,6 +627,16 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,61.795,0],
   "span": [32.2,29.31,48.8]
+ },
+ "play": {
+  "kind": "drums",
+  "player": "sticks",
+  "wide": 15.24,
+  "range": [48,50],
+  "front": [0,0,1],
+  "heads": [
+   [48,0,70.05,-8.3,15.24,0,1,0]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -925,6 +935,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

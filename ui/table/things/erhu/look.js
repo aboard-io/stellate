@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('erhu', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "rosewood",
@@ -935,6 +935,26 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,96.55,0],
   "span": [77.4,79.1,19.43506]
+ },
+ "play": {
+  "kind": "strings",
+  "player": "bowed",
+  "frets": 24,
+  "fretless": true,
+  "wide": 3.2,
+  "range": [62,93],
+  "front": [0,0,1],
+  "strings": [
+   [62,0,103.07,4.21,0.3,63.07,6.53,0.27,67.47,6.27],
+   [69,-0.3,103.07,4.21,-0.3,63.07,6.52,-0.3,67.47,6.27]
+  ],
+  "bow": {
+   "at": [1.9,63.07,-7.39],
+   "dir": [-1,0,0],
+   "len": 72.2,
+   "frog": [-34.2,63.07,-7.39],
+   "tip": [38,63.07,-7.39]
+  }
  }
 };
 const half = Math.PI / 2;
@@ -1233,6 +1253,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

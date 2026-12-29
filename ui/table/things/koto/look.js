@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('koto', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "cedar",
@@ -954,7 +954,31 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   [12,1,13,1],
   [12,1,13,1],
   [12,1,13,1]
- ]
+ ],
+ "play": {
+  "kind": "strings",
+  "player": "harp",
+  "frets": 0,
+  "fretless": false,
+  "wide": 2,
+  "range": [50,86],
+  "front": [0,1,0],
+  "strings": [
+   [50,-78,13.02,-9.6,-49,16.19,-9.6,-59.15,15.08,-9.6],
+   [53,-78,13.02,-8,-40.75,16.71,-8,-53.79,15.42,-8],
+   [56,-78,13.02,-6.4,-32.5,17.23,-6.4,-48.42,15.75,-6.4],
+   [59,-78,13.02,-4.8,-24.25,17.67,-4.8,-43.06,16.05,-4.8],
+   [62,-78,13.02,-3.2,-16,18.02,-3.2,-37.7,16.27,-3.2],
+   [65,-78,13.02,-1.6,-7.75,18.23,-1.6,-32.34,16.41,-1.6],
+   [68,-78,13.02,0,0.5,18.3,0,-26.97,16.45,0],
+   [71,-78,13.02,1.6,8.75,18.22,1.6,-21.61,16.4,1.6],
+   [74,-78,13.02,3.2,17,18,3.2,-16.25,16.26,3.2],
+   [77,-78,13.02,4.8,25.25,17.66,4.8,-10.89,16.04,4.8],
+   [80,-78,13.02,6.4,33.5,17.23,6.4,-5.52,15.76,6.4],
+   [83,-78,13.02,8,41.75,16.73,8,-0.16,15.43,8],
+   [86,-78,13.02,9.6,50,16.22,9.6,5.2,15.1,9.6]
+  ]
+ }
 };
 const half = Math.PI / 2;
 const pinch = Object.values(wear || {}).find(q => q.count);
@@ -1252,6 +1276,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

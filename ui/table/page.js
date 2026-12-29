@@ -311,14 +311,36 @@ function mount(el, host) {
     chosenSlot: () => chosen()?.slot ?? -1,
   }) : null;
 
-  // ---- Live note playing on instruments directly in the room
-  const down = new Map();
-  const press = (n, on, _e, how = 104) => {
-    const own = track(), t = own < 0 ? own : crew.hand(chosen()?.slot ?? (nearTo >= 0 ? nearTo : table()?.chosen), own);
+  // ---- Live note playing on instruments directly in the room (finger, keyboard & screen readers)
+  const down = new Map(), keyDown = new Map();
+  let keyOct = 0, lastPlayedSlot = -1;
+  const press = (n, on, slotOverride, how = 104) => {
+    const targetSlot = typeof slotOverride === 'number' ? slotOverride : (chosen()?.slot ?? (nearTo >= 0 ? nearTo : (lastPlayedSlot >= 0 ? lastPlayedSlot : table()?.chosen)));
+    const own = track(), t = own < 0 ? own : crew.hand(targetSlot, own);
     if (t < 0) return;
-    if (on) { if (M.start) M.start(); M.liveNoteOn(t, n, how); down.set(n, t); }
-    else if (down.has(n)) { M.liveNoteOff(down.get(n), n); down.delete(n); }
+    if (on) {
+      if (targetSlot >= 0) lastPlayedSlot = targetSlot;
+      if (M.start) M.start();
+      M.liveNoteOn(t, n, how);
+      down.set(n, { t, slot: targetSlot });
+      stand.liveNote?.(targetSlot, n, true);
+    } else if (down.has(n)) {
+      const prev = down.get(n);
+      M.liveNoteOff(prev.t, n);
+      down.delete(n);
+      stand.liveNote?.(prev.slot, n, false);
+    }
   };
+  const playTarget = () => {
+    const s = table(); if (!s) return null;
+    for (const sl of [nearTo, chosen()?.slot, lastPlayedSlot, s.chosen]) {
+      if (sl == null || sl < 0) continue;
+      const t = T.at(s, sl), l = t && stand.look(t.kind);
+      if (t && (l?.play || l?.touch)) return { t, l };
+    }
+    return null;
+  };
+  const KEY_SEMI = { a: 0, w: 1, s: 2, e: 3, d: 4, f: 5, t: 6, g: 7, y: 8, h: 9, u: 10, j: 11, k: 12, o: 13, l: 14, p: 15, z: -12, x: -10, c: -8, v: -7, n: -5 };
 
   // ---- Physics shove & throw belt & instrument hands
   let grip = null, held = '', written = 0, handsAsked = false;
@@ -373,7 +395,7 @@ function mount(el, host) {
   const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging || grip) follow(); else paint(); } }); };
   const hands_ = room && {
     run, say, keep: () => {}, worn, says, stand, room, table, choose: id => choose(id, true), press,
-    takes: sl => take(sl), kept: () => kept(), deeper, mine: sl => !hud || nearTo === sl || sel === 'g' + sl,
+    takes: sl => take(sl), quietClose: () => hud?.closeRing?.(), kept: () => kept(), deeper, mine: sl => !hud || nearTo === sl || sel === 'g' + sl,
     chosen: sl => { choose('g' + sl); hud?.openRing(sl); }, twice: sl => { if (nearTo !== sl && stand.hasNear(sl)) goTo('g' + sl); },
     // A monitoring or selection button can change a lamp without editing the song.
     paint: () => { last = ''; soon(); }, hush: () => { long.hidden = true; },
@@ -608,6 +630,31 @@ function mount(el, host) {
     if (ev.key === 'Escape' && hud?.panning()) { hud.setPan(false); ev.preventDefault(); ev.stopPropagation(); return; }
     if (hud?.onKeyDown(ev)) { ev.preventDefault(); ev.stopPropagation(); return; }
     const s = table(); if (!s || !room || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    // Musical keyboard play for screen readers and keyboard users on any playable instrument
+    const pt = playTarget();
+    const kLow = ev.key.length === 1 ? ev.key.toLowerCase() : '';
+    if (pt && !ev.repeat && Object.hasOwn(KEY_SEMI, kLow) && (nearTo >= 0 || kLow !== 's')) {
+      const notes = pt.l.play && root.S88TablePlayMap ? root.S88TablePlayMap.notes(pt.l.play) : null;
+      const base = pt.l.play?.range ? Math.round((pt.l.play.range[0] + pt.l.play.range[1]) / 2 / 12) * 12 : 60;
+      let note = clamp(base + keyOct * 12 + KEY_SEMI[kLow], pt.l.play?.range?.[0] ?? 21, pt.l.play?.range?.[1] ?? 108);
+      if (notes && notes.length && !notes.includes(note)) {
+        note = notes.reduce((a, b) => (Math.abs(b - note) < Math.abs(a - note) ? b : a), notes[0]);
+      }
+      take(pt.t.slot);
+      if (s.chosen !== pt.t.slot) run('room.choose', { slot: pt.t.slot });
+      stand.userTouch?.(pt.t.slot, true);
+      press(note, true, pt.t.slot, 96);
+      keyDown.set(kLow, { note, slot: pt.t.slot });
+      say(msg('tabletop-played-note', { name: name(pt.t), note: M.noteName(note) }));
+      ev.preventDefault(); ev.stopPropagation();
+      return;
+    }
+    if (pt && (ev.key === 'PageUp' || ev.key === 'PageDown')) {
+      keyOct = clamp(keyOct + (ev.key === 'PageUp' ? 1 : -1), -2, 2);
+      say(name(pt.t) + ' ' + (keyOct >= 0 ? '+' : '') + keyOct);
+      ev.preventDefault(); ev.stopPropagation();
+      return;
+    }
     const l = all(), t = chosen(), big = ev.shiftKey ? 10 : 2;
     const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
     let did = true;
@@ -629,10 +676,22 @@ function mount(el, host) {
   const onWindowKey = ev => {
     if (ev.defaultPrevented || ev.target === canvas) return;
     if (ev.key === 'Escape' && hud?.panning()) { hud.setPan(false); ev.preventDefault(); ev.stopPropagation(); return; }
-    if (ev.key === 'Escape' && hud?.onKeyDown(ev)) { ev.preventDefault(); ev.stopPropagation(); }
+    if (ev.key === 'Escape' && hud?.onKeyDown(ev)) { ev.preventDefault(); ev.stopPropagation(); return; }
+    const tag = ev.target?.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT' && tag !== 'BUTTON') onKey(ev);
+  };
+  const onKeyUp = ev => {
+    const kLow = ev.key.length === 1 ? ev.key.toLowerCase() : '';
+    const heldKey = keyDown.get(kLow);
+    if (!heldKey) return;
+    keyDown.delete(kLow);
+    press(heldKey.note, false, heldKey.slot);
+    if (![...keyDown.values()].some(x => x.slot === heldKey.slot)) stand.userTouch?.(heldKey.slot, false);
   };
   canvas.addEventListener('keydown', onKey);
+  canvas.addEventListener('keyup', onKeyUp);
   root.addEventListener?.('keydown', onWindowKey);
+  root.addEventListener?.('keyup', onKeyUp);
 
   // ---- Paint & frame loop (sleeps when nothing moves)
   const PREVIEW = T.state(T.START[0]);
@@ -733,6 +792,7 @@ function mount(el, host) {
     box, room, stand, hud, choose, get sel() { return sel; }, get grip() { return grip; },
     off() {
       root.removeEventListener?.('keydown', onWindowKey);
+      root.removeEventListener?.('keyup', onKeyUp);
       watching.disconnect();
       root.S88PictureBay?.close();
       root.S88VideoPanel?.close(); root.S88BenchPanel?.close();

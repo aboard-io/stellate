@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('soprano-sax', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "brassLacquered",
@@ -4170,6 +4170,37 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,110.45,0],
   "span": [9.2,71.1,9.2]
+ },
+ "play": {
+  "kind": "winds",
+  "player": "winds",
+  "wide": 2.4,
+  "range": [56,87],
+  "mouth": [0,142.95,-1.04],
+  "front": [0,0,1],
+  "holes": [
+   [1.19,131,0.34,0.6,0,0,12],
+   [0,130.1,-1.27,0.6,0,1,20],
+   [1.27,128.33,0.36,0.6,0,2,13],
+   [1.34,125.67,0.38,0.6,0,3,14],
+   [0,125.1,-1.41,0.6,0,4,21],
+   [0,123.3,1.93,0.6,0,4,1],
+   [1.41,123,0.41,0.6,0,4,15],
+   [-1.53,120.7,0.13,0.6,0,4,16],
+   [0,120.4,2.02,0.6,0,4,2],
+   [0,117.5,2.1,0.6,0,4,3],
+   [-1.65,116.63,0.14,0.64,0,4,17],
+   [-1.76,112.57,0.15,0.69,1,0,18],
+   [-0.7,111.2,2.17,0.6,1,1,4],
+   [-1.88,108.5,0.16,0.74,1,2,19],
+   [-0.73,108.4,2.24,0.6,1,3,5],
+   [-0.75,105.6,2.32,0.6,1,4,6],
+   [1.65,102.2,1.24,0.98,1,4,7],
+   [1.73,98.7,1.3,1.08,1,4,8],
+   [1.81,95.2,1.36,1.18,1,4,9],
+   [0,91.7,2.37,1.28,1,4,10],
+   [0,87.5,2.49,1.48,1,4,11]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -4468,6 +4499,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

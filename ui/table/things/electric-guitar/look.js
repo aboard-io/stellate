@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('electric-guitar', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "blackLacquer",
@@ -1364,6 +1364,23 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,75.64724,0],
   "span": [95.68073,36.27934,10.1]
+ },
+ "play": {
+  "kind": "strings",
+  "player": "plucked",
+  "frets": 20,
+  "fretless": false,
+  "wide": 3.2,
+  "range": [40,84],
+  "front": [0,0,1],
+  "strings": [
+   [40,-29.23,85.62,0.4,33.94,71.14,0.65,22.57,73.75,0.61],
+   [45,-29.08,86.28,0.4,34.17,72.21,0.65,22.79,74.74,0.61],
+   [50,-28.94,86.95,0.4,34.4,73.28,0.65,23,75.74,0.61],
+   [55,-28.8,87.62,0.4,34.63,74.35,0.65,23.21,76.74,0.61],
+   [59,-28.66,88.29,0.4,34.85,75.42,0.65,23.42,77.74,0.61],
+   [64,-28.52,88.96,0.4,35.08,76.49,0.65,23.63,78.74,0.61]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -1716,6 +1733,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

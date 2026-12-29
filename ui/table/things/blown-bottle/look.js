@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('blown-bottle', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "maple",
@@ -883,6 +883,29 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,105.895,0],
   "span": [88.8,25.79,12.8]
+ },
+ "play": {
+  "kind": "bars",
+  "player": "winds",
+  "wide": 2.6,
+  "range": [55,66],
+  "front": [0,0,1],
+  "up": [0,1,0],
+  "items": [
+   [55,-40.7,117.29,0,2.2,6,2.2,2,0],
+   [56,-33.3,117.29,0,2.2,6,2.2,2,0],
+   [57,-25.9,117.29,0,2.2,6,2.2,2,0],
+   [58,-18.5,117.29,0,2.2,6,2.2,2,0],
+   [59,-11.1,117.29,0,2.2,6,2.2,2,0],
+   [60,-3.7,117.29,0,2.2,6,2.2,2,0],
+   [61,3.7,117.29,0,2.2,6,2.2,2,0],
+   [62,11.1,117.29,0,2.2,6,2.2,2,0],
+   [63,18.5,117.29,0,2.2,6,2.2,2,0],
+   [64,25.9,117.29,0,2.2,6,2.2,2,0],
+   [65,33.3,117.29,0,2.2,6,2.2,2,0],
+   [66,40.7,117.29,0,2.2,6,2.2,2,0]
+  ],
+  "mouth": [3.7,117.29,0]
  }
 };
 const half = Math.PI / 2;
@@ -1181,6 +1204,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

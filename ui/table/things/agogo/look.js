@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('agogo', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "chrome",
@@ -369,6 +369,18 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,83.75,0],
   "span": [21.7,27.5,53.5]
+ },
+ "play": {
+  "kind": "bars",
+  "player": "mallets",
+  "wide": 4.2,
+  "range": [67,68],
+  "front": [0,0,1],
+  "up": [0,1,0],
+  "items": [
+   [67,-6.05,87.1,-5.3,8.8,8.8,17.5,2,0],
+   [68,6.95,88.9,-6.15,7,7,13.8,2,0]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -667,6 +679,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

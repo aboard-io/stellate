@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('jazz-ride', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "bronze",
@@ -243,6 +243,16 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,108.5,0],
   "span": [50.8,9,58.1]
+ },
+ "play": {
+  "kind": "drums",
+  "player": "sticks",
+  "wide": 25.4,
+  "range": [51,53],
+  "front": [0,0,1],
+  "heads": [
+   [51,0,106.6,-3.65,25.4,0,1,0]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -541,6 +551,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

@@ -79,6 +79,11 @@ function opened(P, parts) {
   if (parts >> 9 & 1) P.part('stem', 'spruce', RAW, parts & 2 ? { x: STEM[0], y: STEM[1], z: BACK - 2 } : { x: STEM[0] + 3, y: 22, z: BACK - 1.1, tip: 0.35, roll: -PI / 2 });
 }
 S88TableLook('cello', {
+  ...(window.S88TablePlayMap ? window.S88TablePlayMap.bind({
+    kind: 'strings', player: 'builtin', selfWhy: 'Built-in mechanical bow arm and four-finger left-hand sled',
+    frets: 24, fretless: true, wide: 2.6, range: [36, 81], front: [0, 0, 1],
+    strings: [36, 43, 50, 57].map((n, i) => [...[n], ...atNut(i), ...atBridge(i), ...on(i, 0.88)]),
+  }) : {}),
   ends: { in: [[-10, 116, -3]], out: [[6, 14, 0]] }, front: true,
   shapes(K) {
     // the back and the sides go by MARKS. The front has the f-holes cut out of it: a piece under them, one over them, and three beside them

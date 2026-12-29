@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('kalimba', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "cork",
@@ -1106,6 +1106,33 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,84.6,0],
   "span": [22.2,7.2,18.4]
+ },
+ "play": {
+  "kind": "bars",
+  "player": "thumbs",
+  "wide": 1.2,
+  "range": [60,88],
+  "front": [0,0,1],
+  "up": [0,1,0],
+  "items": [
+   [60,0,85.8,-1,0.42,0.2,5.4,0,0],
+   [62,-0.6,85.8,-1.15,0.42,0.2,5.1,0,0],
+   [64,0.6,85.8,-1.29,0.42,0.2,4.81,0,0],
+   [65,-1.2,85.8,-1.36,0.42,0.2,4.67,0,0],
+   [67,1.2,85.8,-1.49,0.42,0.2,4.41,0,0],
+   [69,-1.8,85.8,-1.62,0.42,0.2,4.16,0,0],
+   [71,1.8,85.8,-1.73,0.42,0.2,3.93,0,0],
+   [72,-2.4,85.8,-1.79,0.42,0.2,3.82,0,0],
+   [74,2.4,85.8,-1.9,0.42,0.2,3.6,0,0],
+   [76,-3,85.8,-2,0.42,0.2,3.4,0,0],
+   [77,3,85.8,-2.05,0.42,0.2,3.3,0,0],
+   [79,-3.6,85.8,-2.14,0.42,0.2,3.12,0,0],
+   [81,3.6,85.8,-2.23,0.42,0.2,2.94,0,0],
+   [83,-4.2,85.8,-2.31,0.42,0.2,2.78,0,0],
+   [84,4.2,85.8,-2.35,0.42,0.2,2.7,0,0],
+   [86,-4.8,85.8,-2.43,0.42,0.2,2.55,0,0],
+   [88,4.8,85.8,-2.5,0.42,0.2,2.41,0,0]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -1404,6 +1431,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('shamisen', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "maple",
@@ -551,6 +551,20 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,75.65,0],
   "span": [99.25,19.3,32.65]
+ },
+ "play": {
+  "kind": "strings",
+  "player": "plucked",
+  "frets": 20,
+  "fretless": false,
+  "wide": 3.2,
+  "range": [48,80],
+  "front": [0,0,1],
+  "strings": [
+   [48,-34.58,74.21,-6.82,44.43,73.22,-6.12,30.21,73.39,-6.25],
+   [55,-34.58,75.25,-6.82,44.43,75.25,-6.12,30.21,75.25,-6.25],
+   [60,-34.58,76.29,-6.82,44.43,77.29,-6.12,30.21,77.11,-6.25]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -903,6 +917,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

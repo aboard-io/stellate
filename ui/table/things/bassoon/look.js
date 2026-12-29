@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('bassoon', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "maple",
@@ -2721,6 +2721,37 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,105.61945,0],
   "span": [66.65287,125.05888,8.20315]
+ },
+ "play": {
+  "kind": "winds",
+  "player": "winds",
+  "wide": 2.4,
+  "range": [34,72],
+  "mouth": [-14.09,145.22,0],
+  "front": [0,0,1],
+  "holes": [
+   [4.79,126.2,-2.01,0.9,0,0,7],
+   [1.14,122.35,1.02,0.81,0,1,8],
+   [0.72,117.06,2.08,0.63,0,2,1],
+   [15.86,128.21,2.09,1.07,0,3,20],
+   [21.27,140.18,2.15,1.07,0,4,21],
+   [-4.39,110.14,1.07,0.81,0,4,9],
+   [10.45,116.23,2.03,1.07,0,4,19],
+   [-3.35,107.93,2.15,0.63,0,4,2],
+   [5.04,104.25,1.97,1.07,0,4,18],
+   [-7.41,98.79,2.22,0.63,0,4,3],
+   [-9.91,97.93,1.12,0.81,0,4,10],
+   [-0.37,92.27,1.91,1.07,1,0,17],
+   [-12.3,87.83,2.3,0.63,1,1,4],
+   [-15.44,85.72,1.16,0.81,1,2,11],
+   [-5.79,80.3,1.86,1.07,1,3,16],
+   [-17.58,75.95,2.39,0.63,1,4,5],
+   [-20.96,73.51,1.21,0.81,1,4,12],
+   [-11.2,68.32,1.8,1.07,1,4,15],
+   [-22.87,64.07,2.49,0.63,1,4,6],
+   [-26.49,61.31,1.26,0.81,1,4,13],
+   [-16.61,56.34,1.74,1.07,1,4,14]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -3019,6 +3050,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

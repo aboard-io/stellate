@@ -6,7 +6,7 @@ const ui = f => readFileSync(new URL('../../ui/' + f, import.meta.url), 'utf8');
 const w = { console, performance, setTimeout: f => setImmediate(f), Math, Float32Array, Uint32Array, S88TapePath: {}, S88TapeHeads: {} };
 w.window = w; w.globalThis = w; vm.createContext(w);
 const run = f => vm.runInContext(ui(f), w, { filename: f });
-for (const f of ['tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'table/things.js', 'table/solid.js', 'table/throw.js', 'os/core/tabletop.js', 'table/stand.js']) run(f);
+for (const f of ['tape-studio.js', 'tape-stuffs.js', 'tape-materials.js', 'tape-batch.js', 'tape-room.js', 'table/things.js', 'table/solid.js', 'table/throw.js', 'os/core/tabletop.js', 'table/play-map.js', 'table/robot-kit.js', 'table/stand.js']) run(f);
 export const T = w.S88Tabletop, Solid = w.S88TableSolid, Stand = w.S88TableStand, Throw = w.S88TableThrow;
 w.S88DawTracks ||= { toUp: v => v, toLevel: v => v, dbText: v => String(v), meterOf: () => 0, peak: () => 0 }; run('kit/lettering.js'); run('kit/display.js'); w.S88App = { U: { mix: {} }, playing: () => false }; // (the desk's faders ask the mixer)
 w.TextDecoder = TextDecoder; w.DataView = DataView; w.Uint8Array = Uint8Array;

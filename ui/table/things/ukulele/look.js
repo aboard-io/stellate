@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('ukulele', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "walnut",
@@ -1257,6 +1257,21 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,76.8785,0],
   "span": [66.32958,27.73664,13.25]
+ },
+ "play": {
+  "kind": "strings",
+  "player": "plucked",
+  "frets": 20,
+  "fretless": false,
+  "wide": 3.2,
+  "range": [60,89],
+  "front": [0,0,1],
+  "strings": [
+   [60,-20.13,84.57,1.97,21.97,75.81,2.22,14.39,77.38,2.18],
+   [64,-20.32,83.68,1.97,21.7,74.57,2.22,14.14,76.21,2.18],
+   [67,-19.94,85.46,1.97,22.23,77.04,2.22,14.64,78.55,2.18],
+   [69,-20.51,82.79,1.97,21.44,73.34,2.22,13.89,75.04,2.18]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -1555,6 +1570,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

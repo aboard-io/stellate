@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('english-horn', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "grenadilla",
@@ -2935,6 +2935,36 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,110.11149,0],
   "span": [55.91785,76.6148,5.68]
+ },
+ "play": {
+  "kind": "winds",
+  "player": "winds",
+  "wide": 2.4,
+  "range": [52,81],
+  "mouth": [-25.91,145.74,-0.09],
+  "front": [0,0,1],
+  "holes": [
+   [-13.29,135.47,-1.27,0.6,0,0,7],
+   [-10.43,133.25,0.36,0.6,0,1,9],
+   [-10.06,130.3,-1.34,0.6,0,2,8],
+   [-7.91,129.33,0.37,0.6,0,3,10],
+   [-6.88,125.21,1.88,0.69,0,4,1],
+   [-5.4,125.4,0.39,0.6,0,4,11],
+   [-4.71,121.73,1.92,0.69,0,4,2],
+   [-2.89,121.48,0.4,0.6,0,4,12],
+   [-2.54,118.26,1.97,0.69,0,4,3],
+   [-0.37,117.56,0.42,0.6,0,4,13],
+   [2.14,113.63,0.43,0.6,1,0,14],
+   [0.43,110.56,0.33,0.6,1,1,15],
+   [1.39,111.04,2.01,0.7,1,2,4],
+   [3.71,107.3,2.06,0.7,1,3,5],
+   [3.21,106,0.34,0.61,1,4,16],
+   [6.03,103.56,2.1,0.7,1,4,6],
+   [5.99,101.44,0.36,0.66,1,4,17],
+   [8.77,96.88,0.37,0.7,1,4,18],
+   [11.55,92.32,0.38,0.75,1,4,19],
+   [14.33,87.76,0.4,0.8,1,4,20]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -3233,6 +3263,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

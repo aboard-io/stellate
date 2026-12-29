@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('room-snare', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "maplePly",
@@ -711,6 +711,16 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,64.975,0],
   "span": [37.32,22.95,51.36]
+ },
+ "play": {
+  "kind": "drums",
+  "player": "sticks",
+  "wide": 17.8,
+  "range": [38,40],
+  "front": [0,0,1],
+  "heads": [
+   [38,0,70.05,-7.02,17.8,0,1,0]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -1009,6 +1019,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

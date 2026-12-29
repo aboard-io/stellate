@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('mandolin', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "draw": [
   {
    "of": "maple",
@@ -1276,6 +1276,21 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,76.54457,0],
   "span": [66.60008,28.30801,12.9]
+ },
+ "play": {
+  "kind": "strings",
+  "player": "plucked",
+  "frets": 20,
+  "fretless": false,
+  "wide": 3.2,
+  "range": [55,96],
+  "front": [0,0,1],
+  "strings": [
+   [55,-16.11,83.98,1.35,18.53,77.64,2.05,12.3,78.78,1.92],
+   [62,-16.26,83.27,1.35,18.24,76.28,2.05,12.03,77.54,1.92],
+   [69,-16.41,82.56,1.35,17.95,74.92,2.05,11.77,76.29,1.92],
+   [76,-16.56,81.86,1.35,17.66,73.55,2.05,11.5,75.05,1.92]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -1574,6 +1589,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };

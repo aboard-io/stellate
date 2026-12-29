@@ -1,7 +1,7 @@
 // Generated from parts/look.js and the instrument's part list.
 S88TableLook('tuba', (() => {
 'use strict';
-const { stand, path, draw, motions, handles, wear, outlets, frames } = {
+const { stand, path, draw, motions, handles, wear, outlets, frames, play } = {
  "path": [
   [-31,69,0,0],
   [-16,69,0,0.027212],
@@ -1150,6 +1150,22 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   "centre": [0,136.44881,0],
   "span": [80.2,103.07,43]
+ },
+ "play": {
+  "kind": "brass",
+  "player": "brass",
+  "wide": 3,
+  "range": [28,58],
+  "mouth": [-33.4,146,4.5],
+  "bell": [18.6,187.98,0],
+  "hold": [-22.4,153.35,4.5],
+  "front": [0,0,1],
+  "valves": [
+   [-18.4,159.35,4.5,1.5],
+   [-14.6,159.35,4.5,1.5],
+   [-10.8,159.35,4.5,1.5],
+   [-7,159.35,4.5,1.5]
+  ]
  }
 };
 const half = Math.PI / 2;
@@ -1448,6 +1464,7 @@ function pieces(P, t, bits, holder) {
 
 return {
   ends: { out: outlets },
+  ...(play && typeof S88TablePlayMap !== 'undefined' ? S88TablePlayMap.bind(play) : play ? { play } : {}),
   members: true, // use the actual detached members, including the thin bell
   shapes(K) {
     const list = { pull: K.box(1.9, 2.6, 2, .32), mark: K.box(1, 1.8, 1.8, .2) };
