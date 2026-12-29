@@ -1071,7 +1071,7 @@ function face(options) {
     const lines = draft.split('\n');
     const note = String(problem?.message ?? problem);
     const number = /^SPL line (\d+)/.exec(note);
-    const key = /^(?:Initial state disagrees with default|Missing control|Unknown control): (.+)$/.exec(note)?.[1]
+    const key = /^(?:Initial state disagrees with default|Missing control|Unknown control): (.+?)\.?$/.exec(note)?.[1]
       ?? spec.controls.find(c => note.startsWith(c.key + ' '))?.key;
     const stateLine = lines.findIndex(line => line.includes('instrument_state'));
     let row = number ? +number[1] - 1 : -1;

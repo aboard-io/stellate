@@ -34,7 +34,7 @@ preset.load for="fx" slot=0 name="Dotted-eighth echo"
 tracks(5)
 
 # ---- the harp: a beach of eight rocks, from the root up. Two moons, so the second tide is not the first
-player(0, 0, "HARP", "Nylon guitar, model", 74, -10, [20, 0, 26])
+player(0, 0, "HARP", "Harp, model", 74, -10, [20, 0, 26])
 tide.put value={seed: 41, bars: 8, waves: 2, day: 16, moon: 45, swell: 34, slant: 74, wear: 0, low: 52, loud: 104, rocks: [
   {x: 18, y: 8, note: 0}, {x: 32, y: 24, note: 4}, {x: 42, y: 40, note: 7}, {x: 52, y: 54, note: 8}, {x: 60, y: 68, note: 11},
   {x: 68, y: 80, note: 13}, {x: 76, y: 92, note: 14}, {x: 84, y: 34, note: 16}]}

@@ -307,9 +307,9 @@ async function press(e) {
   if ('bkContents' in d) { Desk().close(); changed(); return; }
   if ('bkDrawing' in d) { Desk().stop(); page.host.drawing(d.bkDrawing); return; }
   if ('bkHear' in d) {
+    if (d.bkHear.startsWith('op:')) return Desk().preview(d.bkHear);
     Desk().stop();
-    if (/^ops?:/.test(d.bkHear)) Play().song({ sound: d.bkHear, play: {} }, { notes: [{ s: 0, n: 60, l: 12, v: 96 }] }).then(s => root.S88Audition.player().play('book:' + d.bkHear, s));
-    else root.S88C.exec('library.hear', { id: d.bkHear });
+    root.S88C.exec('library.hear', { id: d.bkHear });
   }
 }
 

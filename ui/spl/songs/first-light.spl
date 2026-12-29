@@ -366,7 +366,7 @@ swarm.patterns = [
 # ---- 6 HARP
 let harp = {
   name: "HARP", mode: "POLY", level: 58, pan: -8, sends: [0, 0, 36], follow: "OFF", role: "KEYS",
-  sound: "Nylon guitar, model",
+  sound: "Harp, model",
 }
 harp.patterns = [
   {name: "PLAINLY", "len": 64, notes: [
@@ -470,13 +470,12 @@ swarm.patch = {
 
 # HARP
 harp.patch = {
-  name: "Nylon guitar, model", "filter": 0, gain: 17.06, slop: 0, player: 50, handling: 20,
-  instrument: {
-    family: "model", id: "nylon-guitar",
-    controls: {
-      "pick": 64, pluck: 64, position: 0, decay: 50, body: 50, sympathy: 50, expression: 50, handling: 20,
-    },
-  },
+  name: "Harp, model", "filter": 0, gain: 13.81, slop: 0, player: 50, handling: 20,
+  ops: [
+    {"type": "GUITAR", wave: 6, pos: 64, vel: 0, cons: 50, table: "", posY: 64, morph: {stages: []}, damp: 50},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
+    {table: "", morph: {stages: []}, damp: 50, snap: 0},
+  ],
 }
 
 data.tracks = [wren, thrush, far_bird, cello, swarm, harp]

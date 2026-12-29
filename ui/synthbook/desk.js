@@ -197,10 +197,29 @@ D.play = async () => {
   return D.on;
 };
 D.stop = () => {
+  ++plays;
   const was = D.on;
   D.on = false;
   if (player) player.stop();
   if (was) D.told();
+};
+// A related operator has no library entry. Use the desk's player so that
+// changing records or closing the book also stops this one-note preview.
+D.preview = async sound => {
+  D.stop();
+  if (!D.can()) { silent(); return; }
+  hushLibrary();
+  const mine = plays;
+  try {
+    const song = await Play().song({ sound }, { notes: [{ s: 0, n: 60, l: 12, v: 96 }] });
+    if (mine !== plays) return;
+    player = player || root.S88Audition.player();
+    const went = await player.play('book:' + sound, song);
+    if (mine !== plays) return;
+    if (!went) { silent(); return; }
+    // Stop before the two-bar phrase repeats at 120 bpm.
+    setTimeout(() => { if (mine === plays) D.stop(); }, 3500);
+  } catch (e) { if (mine === plays) silent(e); }
 };
 D.hold = (kind, i) => {
   const list = D.record && D.record[kind];

@@ -1,4 +1,4 @@
-// Black-box acceptance test suite covering AC1–AC6 and R5 from ORIGINAL_REQUEST.md / SPEC.md.
+// Factory library, Model Lab, and the arrangements shipped with the workstation.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -249,7 +249,7 @@ test('AC4: all 120 ui/spl/scores/*.spl tempo arrays are smooth, preserve abrupt 
   const tempoScores = walkFiles('ui/spl/scores', f => f.endsWith('.spl')).filter(rel => /\btempo:\s*\[/m.test(readText(rel)));
   assert.equal(tempoScores.length, 120, 'expected 120 scores with tempo arrays');
 
-  let smoothCurveCount = 0, preservedHoldCount = 0;
+  let smoothCurveCount = 0;
   for (const rel of tempoScores) {
     const src = readText(rel);
     await C.exec('song.init', {}, { confirmed: true });
@@ -263,7 +263,11 @@ test('AC4: all 120 ui/spl/scores/*.spl tempo arrays are smooth, preserve abrupt 
     const pts = M.song.tempo || [];
     assert.ok(pts.length >= 1, `${rel}: empty tempo array`);
     if (pts.some(p => p.to === 'LINE' || p.to === 'EARLY' || p.to === 'LATE')) smoothCurveCount++;
-    if (pts.some(p => p.to === 'HOLD')) preservedHoldCount++;
+    // The last point is always HOLD. Check the steps into and out of a real pause.
+    if (rel.endsWith('/chopin-nocturne-op55-1.spl')) {
+      assert.deepEqual([72, 72.125, 72.1875, 72.25].map(bar => M.tempoAt(M.song, bar * 16)),
+        [60, 20, 20, 76]);
+    }
 
     // Detect dense monotonic >=3-point HOLD staircase runs
     for (let i = 0; i + 2 < pts.length; i++) {
@@ -284,7 +288,6 @@ test('AC4: all 120 ui/spl/scores/*.spl tempo arrays are smooth, preserve abrupt 
     }
   }
   assert.ok(smoothCurveCount >= 70, `expected smoothed LINE/EARLY/LATE curves across scores, found ${smoothCurveCount}`);
-  assert.ok(preservedHoldCount >= 20, `expected intentional HOLD steps preserved, found ${preservedHoldCount}`);
 });
 
 // ---------------------------------------------------------------------------
@@ -315,6 +318,11 @@ test('AC6: orchestration fixes (band-jazz, choir/hymn, bach-contrapunctus-1 Stri
     assert.equal(byName.get('TENOR'), 'Tenor, sung', `${name} TENOR`);
     assert.equal(byName.get('BASS'), 'Bass, sung', `${name} BASS`);
     assert.equal(byName.get('ORGAN'), 'Pipe organ, model', `${name} ORGAN`);
+    for (const part of ['TENOR', 'BASS']) {
+      const lead = s.tracks.find(t => t.name === part).wordsFrom;
+      assert.equal(s.tracks[lead]?.name, 'SOPRANO');
+      assert.ok(s.tracks[lead].patterns.some(p => p.notes.some(n => n.w)));
+    }
     assert.doesNotMatch(songIndex.get(`${name}.json`).about, /\b(viola|cello)\b/i, `${name} ABOUT must be updated`);
   }
 
@@ -326,6 +334,17 @@ test('AC6: orchestration fixes (band-jazz, choir/hymn, bach-contrapunctus-1 Stri
   assert.ok(res.ok, res.error);
   const seats = T.stands.seats(M.song).map(s => s.kind);
   assert.deepEqual(seats, ['violin', 'violin', 'viola', 'cello'], 'Contrapunctus I must seat as a 4-voice String Quartet (0 pianos)');
+});
+
+test('the two harps and River Road’s bridge keep their original parts', () => {
+  for (const id of ['first-light', 'low-water']) {
+    const harp = readJson(`ui/songs/${id}.json`).tracks.find(t => t.name === 'HARP');
+    assert.equal(harp.patch.name, 'Harp, model', id);
+  }
+  const backing = readJson('ui/songs/band-river-road.json').tracks.find(t => t.name === 'HER VOICES');
+  const bridge = backing.patterns.filter(p => p.name === 'BRIDGE 1');
+  assert.deepEqual(bridge.map(p => p.notes.filter(n => n.n === 68).map(n => n.s)),
+    [[0, 12, 16], [0, 4, 12, 16]]);
 });
 
 // ---------------------------------------------------------------------------

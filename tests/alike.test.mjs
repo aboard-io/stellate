@@ -41,7 +41,7 @@ function place(id) {
 }
 
 // ---- a sound that is changed a little finds the one it was
-const patches = jobs.filter(j => /^patches:/.test(j.id) && j.sort === 'note' && Array.isArray(j.song.tracks[0].patch.ops)).filter((_, i) => i % 9 === 4);
+const patches = jobs.filter(j => /^patches:/.test(j.id) && j.sort === 'note').filter((_, i) => i % 9 === 4);
 const changes = {
   'softer by half': p => { p.level = (p.level ?? 100) * 0.5; },
   'its filter a little lower': p => { p.cut = Math.max(20, (p.cut ?? 127) - 8); },

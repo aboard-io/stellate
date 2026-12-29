@@ -545,8 +545,12 @@ for (const kind of ['inserts', 'fx']) {
     const same = original.buses.findIndex(b => b.inserts?.[0]?.type === unit.type);
     const k = same < 0 ? original.buses.length : same;
     assert.equal(H.M.song.buses.length, original.buses.length + (same < 0 ? 1 : 0), 'one bus for one effect');
-    assert.deepEqual(H.M.song.buses[k].inserts[0], unit);
+    assert.deepEqual(H.M.song.buses[k].inserts[0], { ...unit, cell: original.buses[k]?.inserts[0].cell ?? 0 });
     assert(track.sends[k] > 0);
-  } else assert.deepEqual(track.inserts.at(-1), unit);
+  } else {
+    const grid = H.M.gridOf(original.tracks[destination], [...original.tracks[destination].inserts, unit]);
+    assert.deepEqual(track.inserts, grid.inserts);
+    assert.deepEqual(track.joins, grid.joins);
+  }
   undoOne();
 }
