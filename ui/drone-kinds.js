@@ -1,30 +1,78 @@
 // The kinds of drone the lab starts from. They are written in ui/spl/rooms/drones.spl, short, as its first lines say; here they are made
 // whole (their form: ui/drone-voices.js). Defines window.S88DroneKinds.
 'use strict';
-(function (root) {
-const T = root.S88DroneTunings || (typeof require === 'function' ? require('./drone-tunings.js') : null);
-const msg = (root.S88L10n || require('./lib/l10n/index.js')).t;
+(function (/** @type {typeof globalThis} */ root) {
+/** @param {unknown} v @returns {v is S88DroneTuningsApi} */
+const isTunings = v => typeof v === 'object' && v !== null && 'get' in v && typeof v.get === 'function' && 'nearest' in v && typeof v.nearest === 'function';
+const rawT = root.S88DroneTunings || (typeof require === 'function' ? require('./drone-tunings.js') : null);
+const T = isTunings(rawT) ? rawT : null;
+/** @param {unknown} v @returns {v is { t(id: string): string }} */
+const hasT = v => typeof v === 'object' && v !== null && 't' in v && typeof v.t === 'function';
+const l10n = root.S88L10n || (typeof require === 'function' ? require('./lib/l10n/index.js') : null);
+/** @param {string} id @returns {string} */
+const msg = id => (hasT(l10n) ? l10n.t(id) : id);
+/** @type {Record<string, number>} */
 const SHAPES = { SINE: 0, TRI: 1, UP: 2, DOWN: 3, SQUARE: 4, PULSE: 5, HOLD: 6, SMOOTH: 7, BOUNCE: 9, GLIDE: 12 };
+/** @param {number} secs */
 const rate = secs => Math.round(Math.max(-48, Math.min(127, -Math.log2(0.02 * secs) * 127 / 12)) * 10) / 10;
+/** @type {DronePreset[]} */
 const K = [];
+/** @type {number[]} */
 const EVEN = Array(13).fill(60);
 // [seconds or a division of the bar, feedback, tone, mix]
-const DIVS = { '1/8 DOT': 7 }, delay = d => d && { ...(DIVS[d[0]] ? { div: DIVS[d[0]] } : { time: Math.round(1000 * Math.log(d[0] / 0.02) / Math.log(300)) / 10 }), feedback: d[1], tone: d[2], mix: d[3] };
+/** @type {Record<string, number>} */
+const DIVS = { '1/8 DOT': 7 };
+/** @param {[number | string, number, number, number] | undefined} d @returns {Partial<DroneLabDelay> | undefined} */
+const delay = d => {
+  if (!d) return undefined;
+  const first = d[0];
+  const divVal = typeof first === 'string' ? DIVS[first] : undefined;
+  return {
+    ...(divVal !== undefined ? { div: divVal } : { time: Math.round(1000 * Math.log(Number(first) / 0.02) / Math.log(300)) / 10 }),
+    feedback: d[1], tone: d[2], mix: d[3],
+  };
+};
 // a way round the head: nearest and farthest in metres, seconds a turn (below 0, the other way), where the far end lies, tilt, start
+/** @param {number} near @param {number} far @param {number} secs @param {number} [turn] @param {number} [tilt] @param {number} [start] */
 const orb = (near, far, secs, turn = 0, tilt = 0, start = 0) => ({ orbit: 1, size: Math.round(1000 * Math.log((near + far) / 2 / 0.5) / Math.log(12)) / 10, stretch: Math.round(100 * (far - near) / (far + near)), turn, tilt, start, period: Math.round(1000 * Math.log(Math.abs(secs) / 0.5) / Math.log(600)) / 10, back: secs < 0 ? 1 : 0 });
+/** @typedef {DroneLabVoiceInput & { orb?: [number, number, number, number?, number?, number?] }} RawVoiceMore */
+/** @param {RawVoiceMore | undefined} more @returns {DroneLabVoiceInput | undefined} */
 const whole = more => { if (!more || !more.orb) return more; const { orb: way, ...rest } = more; return { ...rest, ...orb(...way) }; };
+/** @typedef {{ name: string, readonly about: string, group: string, root: number, oct: number, tuning: string, glide?: number, drive?: number, space?: number, level?: number, feed?: number, spread?: number, bank?: number[], delay?: [number | string, number, number, number], orbit?: Partial<DroneLabOrbits>, voices: [number, number, string, number, number, number, RawVoiceMore?][], modules?: [number, string, number, number, number][], inserts?: [number, string, number[] | Record<string, number> | null, number?, number?][], ties?: string[], wires?: string[], routes?: string[], lfos?: [string, number, Partial<DroneLabLfo>?][] }} RawDroneKind */
+/** @param {string} id @param {RawDroneKind} o */
 function kind(id, o) {
-  const tn = T.get(o.tuning), lines = (text, sep) => (text || []).map(q => { const [ends, amt] = q.split(' '), at = ends.indexOf(sep); return [ends.slice(0, at), ends.slice(at + 1), +amt]; });
-  const s = { preset: id, root: o.root, oct: o.oct, tuning: tn.id, glide: o.glide ?? 30, drive: o.drive || 0, space: o.space || 0, level: o.level ?? 60, feed: o.feed ?? 80, spread: o.spread || 0, bank: o.bank || EVEN, lfos: [], modules: [], delay: delay(o.delay), orbit: o.orbit,
+  if (!T) return;
+  const tn = T.get(o.tuning);
+  /** @param {string[] | undefined} text @param {string} sep @returns {[string, string, number][]} */
+  const lines = (text, sep) => (text || []).map(q => {
+    const [ends = '', amt = '0'] = q.split(' '), at = ends.indexOf(sep);
+    return [ends.slice(0, at), ends.slice(at + 1), +amt];
+  });
+  /** @type {(Partial<DroneLabLfo> | undefined)[]} */
+  const lfos = [];
+  (o.lfos || []).forEach(([shape, secs, more], i) => { lfos[i] = Object.assign({ shape: SHAPES[shape] ?? 0, rate: rate(secs) }, more); });
+  /** @type {(Partial<DroneLabModule> | undefined)[]} */
+  const modules = [];
+  (o.modules || []).forEach(([n, what, tune, tone, level]) => { modules[n - 1] = { kind: what, tune, tone, level }; });
+  const dly = delay(o.delay);
+  /** @type {DroneLabStateInput} */
+  const s = {
+    preset: id, root: o.root, oct: o.oct, tuning: tn.id, glide: o.glide ?? 30, drive: o.drive || 0, space: o.space || 0, level: o.level ?? 60, feed: o.feed ?? 80, spread: o.spread || 0, bank: o.bank || EVEN,
+    lfos: Array.from(lfos, x => x || undefined),
+    modules: Array.from(modules, x => x || undefined),
+    ...(dly ? { delay: dly } : {}),
+    ...(o.orbit ? { orbit: o.orbit } : {}),
     voices: o.voices.map(([r, level, cube, x, y, z, more]) => Object.assign({ ratio: T.nearest(tn, r), level, cube: cube + ' CUBE', x, y, z }, whole(more))),
-    inserts: (o.inserts || []).map(([at, type, p, mix, gear]) => Object.assign({ id: at, type }, p && { p }, mix != null && { mix }, gear && { gear })),
-    ties: lines(o.ties, '>').map(([from, to, amt]) => ({ from, to, amt })), wires: lines(o.wires, '>').map(([from, to, amt]) => ({ from, to, amt })), routes: lines(o.routes, '>').map(([l, to, amt]) => ({ lfo: +l, to, amt })) };
-  (o.lfos || []).forEach(([shape, secs, more], i) => { s.lfos[i] = Object.assign({ shape: SHAPES[shape], rate: rate(secs) }, more); }); for (let i = 0; i < 12; ++i) if (!s.lfos[i]) delete s.lfos[i]; s.lfos = Array.from(s.lfos, x => x || undefined);
-  (o.modules || []).forEach(([n, what, tune, tone, level]) => { s.modules[n - 1] = { kind: what, tune, tone, level }; }); s.modules = Array.from(s.modules, x => x || undefined);
+    inserts: (o.inserts || []).map(([at, type, p, mix, gear]) => Object.assign({ id: at, type }, p ? { p } : {}, mix != null ? { mix } : {}, gear ? { gear } : {})),
+    ties: lines(o.ties, '>').map(([from, to, amt]) => ({ from, to, amt })),
+    wires: lines(o.wires, '>').map(([from, to, amt]) => ({ from, to, amt })),
+    routes: lines(o.routes, '>').map(([l, to, amt]) => ({ lfo: +l, to, amt })),
+  };
   K.push({ id, name: o.name, group: o.group, get about() { return o.about; }, state: s });
 }
 
 // <spl drones> made by tools/content.mjs from ui/spl/rooms/drones.spl: change it there
+/** @type {Record<string, RawDroneKind>} */
 const DRONES = {
   tanpura: { name: 'TANPURA', get about() { return msg('drone-about-tanpura'); }, group: 'STRINGS AND REEDS', root: 0, oct: 2, tuning: 'shruti', drive: 24, space: 58, level: 40, bank: [20, 20, 35, 65, 50, 85, 75, 95, 55, 80, 60, 45, 35], voices: [[1, 80, 'FORMANT', 30, 50, 30, { pan: -10, fine: 3 }], [1.5, 74, 'FORMANT', 70, 40, 50, { pan: 40, fine: -4 }], [0.5, 66, 'ANALOG', 30, 20, 20], [2, 54, 'SYNC', 30, 70, 20, { pan: -45, fine: 6 }]], modules: [[1, 'STRING', 0, 78, 55], [2, 'STRING', 7, 74, 50], [3, 'STRING', 12, 82, 45]], ties: ['v1>f1 45', 'f1>f1 88', 'v2>f2 45', 'f2>f2 86', 'v4>f3 40', 'f3>f3 84', 'v3>v3 20'], lfos: [['DOWN', 5], ['DOWN', 5, { phase: 120 }], ['DOWN', 5, { phase: 240 }], ['SMOOTH', 14], ['TRI', 31]], routes: ['1>v1.level 32', '2>v2.level 34', '3>v4.level 40', '1>f1.tone 22', '2>f2.tone 22', '4>v1.x 45', '5>v2.x 40', '4>v4.pan 40'] },
   harmonium: { name: 'HARMONIUM', get about() { return msg('drone-about-harmonium'); }, group: 'STRINGS AND REEDS', root: 2, oct: 2, tuning: 'ptolemy', space: 34, level: 72, bank: [40, 40, 60, 75, 80, 90, 80, 70, 70, 60, 45, 30, 20], voices: [[1, 80, 'SYNC', 0, 50, 70, { noise: 8, color: 1, pan: -15 }], [1.5, 62, 'SYNC', 0, 50, 60, { fine: 3, pan: 20 }], [2, 48, 'ORGAN', 60, 50, 30, { fine: -4, noise: 5 }], [0.5, 60, 'SYNC', 0, 30, 90]], lfos: [['SINE', 6.5], ['SMOOTH', 3], ['SINE', 0.19]], routes: ['1>level 9', '1>v1.y 18', '1>v2.y 18', '2>v1.fine 5', '2>v2.fine -6', '3>v3.level 7'], inserts: [[9, 'FUZZLAB', { '0': 30, '9': 68, '11': 11, '56': 52 }, 47], [10, 'VERBLAB', null, 30]] },

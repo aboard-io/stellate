@@ -21,9 +21,9 @@ const lamp = definePart({
 });
 const engine = createEngine({ parts: [lamp] });
 engine.run('lamp:toggle', {});
-console.log(engine.slices.lamp.on); // true
+console.log(engine.slices['lamp'].on); // true
 engine.run('undo', {});
-console.log(engine.slices.lamp.on); // false
+console.log(engine.slices['lamp'].on); // false
 engine.close();
 ```
 

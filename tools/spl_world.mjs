@@ -91,8 +91,9 @@ export function shelf(list) {
     if (o.hits) { const used = new Set(W.pulsesOf(o.strokes).flat()); o.hits = Object.fromEntries(Object.entries(o.hits).filter(([w]) => used.has(w))); } return JSON.stringify(o); };
   return `// Made by tools/spl_world.mjs from ui/spl/theory: change the record there, then run it. The rhythms, scales and tunings of the
 // theory shelf as a genre's composer needs them. The rest of each record is in ui/spl/theory/index.json.
-(function (/** @type {any} */ root) {
+(function (/** @type {typeof globalThis} */ root) {
 'use strict';
+/** @type {TheoryShelfRecord[]} */
 const LIST = [
 ${list.filter(x => NEEDS[W.sort(x)]).map(line).join(',\n')}
 ];

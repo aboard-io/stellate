@@ -269,7 +269,7 @@ export function lookSource(id, spec) {
   return read('parts/look.js').replace('INSTRUMENT', id)
     .replace(/^\/\/ @if (\w+)\n([\s\S]*?)^\/\/ @end\n/gm, (_, key, body) => features[key] ? body : '')
     .replace('/* carved surface */', () => carved.toString())
-    .replace('/* spiral surface */', () => spiralMesh.toString() + '\nconst spirals = new Map();')
+    .replace('/* spiral surface */', () => spiralMesh.toString() + '\n/** @type {Map<TableLookPiece, Array<{ v: number[]; groups: [number[], number[], number[]]; area: number }>>} */\nconst spirals = new Map();')
     .replace('DESCRIPTION', JSON.stringify({ path, draw, motions, handles, wear, outlets, frames, stand: spec.stand }, null, 1)
       .replace(/\[[\d.,\s-]+\]/g, row => JSON.stringify(JSON.parse(row))));
 }

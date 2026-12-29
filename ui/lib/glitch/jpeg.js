@@ -849,7 +849,7 @@ function createBitWriter(buf) {
  * @param {Frame} frame
  * @param {number} [q]
  * @param {{ chroma?: '420'|'422'|'444', restartInterval?: number,
- *   tables?: { y: Uint8Array, c: Uint8Array }, skipBytes?: boolean, scratch?: any }} [opts]
+ *   tables?: { y: Uint8Array, c: Uint8Array }, skipBytes?: boolean, scratch?: ReturnType<typeof createScratch> }} [opts]
  */
 function encode(frame, q, opts) {
   const o = opts || {};

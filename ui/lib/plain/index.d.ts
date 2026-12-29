@@ -1,4 +1,8 @@
 // Stellate 88 — Plain & Semantic Controls TypeScript Contract (MIT)
+
+/** Semantic audio parameter role hue. */
+export type ControlHue = 'level' | 'tone' | 'pitch' | 'time' | 'space' | 'grit' | 'move' | 'voice' | 'plain';
+
 /**
  * @handbook plain-value-gestures
  * A Plain control calls `set(value, dragId)` as its value changes. Forward the same
@@ -11,50 +15,85 @@
  * @endhandbook
  */
 export interface ValueControlOptions {
-  id?: string;
-  label: string;
-  about?: string;
-  value?: number;
-  min?: number;
-  max?: number;
-  step?: number;
-  def?: number;
-  color?: string;
-  mid?: boolean;
-  size?: 'small' | 'big' | '';
-  format?: (value: number) => string;
-  set: (value: number, dragId?: string) => void;
-  done?: () => void;
+  readonly id?: string;
+  readonly label: string;
+  readonly about?: string;
+  readonly value?: number;
+  readonly min?: number;
+  readonly max?: number;
+  readonly step?: number;
+  readonly def?: number;
+  readonly color?: string;
+  readonly mid?: boolean;
+  readonly size?: 'small' | 'big' | '';
+  readonly format?: (value: number) => string;
+  readonly set: (value: number, dragId?: string) => void;
+  readonly done?: () => void;
 }
 
 export interface SemanticControlOptions extends ValueControlOptions {
-  key?: string;
-  kind?: string;
-  hue?: 'level' | 'tone' | 'pitch' | 'time' | 'space' | 'grit' | 'move' | 'voice' | 'plain';
+  readonly key?: string;
+  readonly kind?: string;
+  readonly hue?: ControlHue;
+}
+
+export interface PadControlOptions {
+  readonly label: string;
+  readonly x?: number;
+  readonly y?: number;
+  readonly xLabel?: string;
+  readonly yLabel?: string;
+  readonly color?: string;
+  readonly set: (x: number, y: number, dragId?: string) => void;
+  readonly done?: () => void;
+}
+
+export interface CubeControlOptions {
+  readonly label: string;
+  readonly x?: number;
+  readonly y?: number;
+  readonly z?: number;
+  readonly color?: string;
+  readonly set: (x: number, y: number, z: number, dragId?: string) => void;
+  readonly done?: () => void;
+}
+
+export interface ControlLook {
+  readonly hue: ControlHue;
+  readonly icon?: string;
+  readonly shape?: string;
+  readonly size?: 'small' | 'big' | '';
 }
 
 export interface MenuItem {
-  label?: string;
-  note?: string;
-  head?: string;
-  on?: boolean;
-  bad?: boolean;
-  off?: boolean;
-  go?: () => void;
+  readonly label?: string;
+  readonly note?: string;
+  readonly head?: string;
+  readonly on?: boolean;
+  readonly bad?: boolean;
+  readonly off?: boolean;
+  readonly go?: () => void;
 }
 
-export declare const HUES: Record<'level' | 'tone' | 'pitch' | 'time' | 'space' | 'grit' | 'move' | 'voice' | 'plain', string>;
-export declare const ICONS: Record<string, string | { lines: string; tint?: string; solid?: string }>;
-export declare const CONTROL_ICONS: Record<string, string>;
+export type DomChild = Node | string | number | boolean | null | undefined;
+export type DomProps = Readonly<Record<string, string | number | boolean | ((event: Event) => void) | null | undefined>>;
 
-export declare function h(tag: string, props?: Record<string, any> | null, ...kids: any[]): HTMLElement;
+export declare const HUES: Readonly<Record<ControlHue, string>>;
+export declare const ICONS: Readonly<Record<string, string | { readonly lines: string; readonly tint?: string; readonly solid?: string }>>;
+export declare const CONTROL_ICONS: Readonly<Record<string, string>>;
+
+export declare function h(tag: string, props?: DomProps | null, ...kids: readonly DomChild[]): HTMLElement;
 export declare function icon(name: string, size?: number, strokeWidth?: number): HTMLElement;
-export declare function valued(el: HTMLElement, opts: ValueControlOptions & { at?: Function; jump?: boolean }, show: (norm: number, text: string, live: boolean) => void): HTMLElement;
+export declare function valued(
+  el: HTMLElement,
+  opts: ValueControlOptions & { readonly at?: (e: PointerEvent, rect: DOMRect) => number; readonly jump?: boolean },
+  show: (norm: number, text: string, live: boolean) => void
+): HTMLElement;
 export declare function knob(opts: ValueControlOptions): HTMLElement;
 export declare function slider(opts: ValueControlOptions): HTMLElement;
 export declare function fader(opts: ValueControlOptions): HTMLElement;
-export declare function choice<T>(label: string, items: Array<[T, string]>, current: T, pick: (value: T) => void): HTMLElement;
-export declare function menu(anchor: HTMLElement, items: Array<MenuItem | '-' | Node | null | false>, opts?: { label?: string }): HTMLElement;
+export declare function choice<T>(label: string, items: readonly (readonly [T, string])[], current: T, pick: (value: T) => void): HTMLElement;
+export declare function menu(anchor: HTMLElement, items: readonly (MenuItem | '-' | Node | null | false)[], opts?: { readonly label?: string }): HTMLElement;
 export declare function closeMenu(): void;
 export declare function defs(): HTMLElement;
 
@@ -70,21 +109,48 @@ export declare function defs(): HTMLElement;
  * @endhandbook
  */
 export declare function control(opts: SemanticControlOptions): HTMLElement;
-export declare function modules(title: string | null, kids: Array<HTMLElement | null | false>, map?: Record<string, string>): HTMLElement | null;
+export declare function modules(title: string | null, kids: readonly (HTMLElement | null | false)[], map?: Readonly<Record<string, string>>): HTMLElement | null;
 export declare function bar(opts: SemanticControlOptions): HTMLElement;
-export declare function pad(opts: any): HTMLElement;
-export declare function cube(opts: any): HTMLElement;
-export declare function tag(key: string, label: string): { hue: string; icon?: string; shape?: string };
-export declare function look(key: string, label?: string): any;
+export declare function pad(opts: PadControlOptions): HTMLElement;
+export declare function cube(opts: CubeControlOptions): HTMLElement;
+export declare function tag(key: string, label: string): { readonly hue: ControlHue; readonly icon?: string; readonly shape?: string };
+export declare function look(key: string, label?: string): ControlLook;
 export declare function follow(el: HTMLElement, fn: () => void): void;
 
-export declare const Plain: any;
-export declare const Controls: any;
+export interface PlainNamespace {
+  readonly h: typeof h;
+  readonly icon: typeof icon;
+  readonly ICONS: typeof ICONS;
+  readonly valued: typeof valued;
+  readonly knob: typeof knob;
+  readonly slider: typeof slider;
+  readonly fader: typeof fader;
+  readonly choice: typeof choice;
+  readonly menu: typeof menu;
+  readonly closeMenu: typeof closeMenu;
+  readonly defs: typeof defs;
+}
+
+export interface ControlsNamespace {
+  readonly modules: typeof modules;
+  readonly tag: typeof tag;
+  readonly control: typeof control;
+  readonly bar: typeof bar;
+  readonly pad: typeof pad;
+  readonly cube: typeof cube;
+  readonly follow: typeof follow;
+  readonly look: typeof look;
+  readonly HUES: typeof HUES;
+  readonly ICONS: typeof CONTROL_ICONS;
+}
+
+export declare const Plain: PlainNamespace;
+export declare const Controls: ControlsNamespace;
 export declare const Icons: {
   ready(): Promise<void>;
   has(name: string): boolean;
   svg(name: string, size?: number, label?: string): string;
   draw(el: HTMLElement, name: string, size?: number, label?: string): void;
-  effect(name: string, own?: string): { name: string; icon: string; family: string; colour: string; word: string; picture: string };
+  effect(name: string, own?: string): { readonly name: string; readonly icon: string; readonly family: string; readonly colour: string; readonly word: string; readonly picture: string };
   names(): string[];
 };

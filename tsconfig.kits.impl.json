@@ -1,0 +1,5 @@
+{
+  // Check implementations too. Imported legacy UI belongs to the UI project.
+  "extends": "./tsconfig.kits.js.json",
+  "include": ["tools/types/node-builtins.d.ts", "kits/**/*.mjs"]
+}

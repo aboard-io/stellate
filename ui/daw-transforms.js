@@ -4,10 +4,10 @@
 /* global window */
 (function () {
 'use strict';
-const W = /** @type {any} */ (window);
 
-function mount(/** @type {any} */ g, /** @type {HTMLElement} */ box) {
-  const M = W.S88, C = W.S88C, A = W.S88App, Doc = W.S88Doc, Grid = W.S88TransformGrid;
+/** @param {DawTransformsHost} g @param {HTMLElement} box */
+function mount(g, box) {
+  const M = window.S88, C = window.S88C, A = window.S88App, Doc = window.S88Doc, Grid = window.S88TransformGrid;
   if (!Grid || !M || !M.song) return;
   const t = g.U.t;
   const tr = M.song.tracks[t];
@@ -17,7 +17,7 @@ function mount(/** @type {any} */ g, /** @type {HTMLElement} */ box) {
   const pat = tr.patterns[p] || tr.patterns[0];
   const link = A.transforms?.activeLinkFor?.(M.song, t, p);
   const initialProg = link?.program || pat?.transform?.program || A.transforms?.current;
-  const wrap = W.S88Plain.h('div', { style: { padding: '8px', width: '100%', flex: '1 1 100%', 'max-width': '620px' } });
+  const wrap = window.S88Plain.h('div', { style: { padding: '8px', width: '100%', flex: '1 1 100%', 'max-width': '620px' } });
   box.replaceChildren(wrap);
 
   const input = A.transforms.previewInput(M.song, t, p);
@@ -28,7 +28,7 @@ function mount(/** @type {any} */ g, /** @type {HTMLElement} */ box) {
     sourceNotes: input.notes,
     context: input.context,
     previewOnMount: false,
-    onApply(/** @type {any} */ prog, /** @type {any} */ o) {
+    onApply(prog, o) {
       if (Doc.tried) Doc.tried();
       C.exec('transform.apply', {
         program: prog,
@@ -47,5 +47,5 @@ function mount(/** @type {any} */ g, /** @type {HTMLElement} */ box) {
   });
 }
 
-W.S88DawTransforms = { mount };
+window.S88DawTransforms = { mount };
 })();

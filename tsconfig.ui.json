@@ -1,9 +1,7 @@
 {
-  // The whole screen (ui/*.js, ui/os/**), checked without strict: names that exist, properties a module has, calls that
-  // fit. tools/tsc_ui.mjs runs it against tools/tsc-ui-baseline.txt (the findings when it began, each looked at: the
-  // checker reading a JS array or a fallback object too narrowly); a finding not in that list fails the check.
-  // tsconfig.json is the strict one, and since 2026-12-11 it holds every file, LO-RES's too: tools/tsc_ui.mjs leaves its
-  // files to it (without strict null checks they read differently), so the baseline is empty: what this finds is new.
+  // Legacy non-strict screen check (tools/tsc_ui.mjs): checks names, properties, and calls on
+  // ui/*.js and ui/os/** outside tsconfig.json's 106-file strict subset. Full strict checking
+  // across the entire repository is enforced by tools/typecheck.mjs (docs/TYPES.md).
   "extends": "./tsconfig.json",
   "compilerOptions": { "strict": false, "noImplicitAny": false },
   "files": [],

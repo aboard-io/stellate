@@ -263,7 +263,7 @@ A.EQ_BANDS = EQ_BANDS;
 const ALL_BANDS = EQ_BANDS.concat([['lowF', 'LF', 'LOW FREQ'], ['midQ', 'MQ', 'MID WIDTH'], ['highF', 'HF', 'HIGH FREQ'], ['mid2', 'M2', 'EQ MID 2'], ['mid2F', 'M2F', 'MID 2 FREQ'], ['mid2Q', 'M2Q', 'MID 2 WIDTH'], ['top', 'HC', 'HIGH CUT']]);
 const eqSet = (/** @type {EqSettings | null | undefined} */ eq, /** @type {string} */ band, /** @type {number | string} */ v) => Object.assign({}, EQ_DEF(), eq || {}, { [band]: clamp(Math.round(+v * 10) / 10, 0, 127) });
 // where a strip may go: each bus, and after the last a new one (HIG 11: it is made and the strip sent to it, one undo step)
-const busChoices = (/** @type {any[]} */ gs) => gs.map(g => /** @type {string} */ (g.name)).concat(gs.length < M.MAX_BUSES ? ['A NEW BUS'] : []);
+const busChoices = (/** @type {Bus[]} */ gs) => gs.map(g => /** @type {string} */ (g.name)).concat(gs.length < M.MAX_BUSES ? ['A NEW BUS'] : []);
 // (a number past the new one makes each bus up to it)
 /** @type {(c: any, a: any) => Op[]} */
 const newBus = (c, a) => { const gs = buses(c.s).slice(), to = Math.min(a.value, M.MAX_BUSES); if (!(to > gs.length)) return []; while (gs.length < to) gs.push(M.newBus(gs.length)); return [O.set(['buses'], gs)]; };

@@ -45,9 +45,9 @@ export const js = v => Array.isArray(v) ? '[' + v.map(js).join(', ') + ']' : isM
 const inLine = v => Array.isArray(v) ? '[' + v.map(inLine).join(', ') + ']' : isMap(v) ? '{' + Object.entries(v).map(([k, x]) => JSON.stringify(k) + ': ' + inLine(x)).join(', ') + '}' : JSON.stringify(v);
 const laid = (v, pad = '') => '{\n' + Object.entries(v).map(([k, x]) => pad + '  ' + JSON.stringify(k) + ': ' + (Array.isArray(x) && typeof x[0] === 'object'
   ? '[\n' + x.map(y => pad + '    ' + (isMap(y) && !y.op ? laid(y, pad + '    ') : inLine(y))).join(',\n') + '\n' + pad + '  ]' : inLine(x))).join(',\n') + '\n' + pad + '}';
-const L10N = "const msg = (root.S88L10n || require('../lib/l10n/' + 'index.js')).t; // (in two parts so that the type check of stellate.js does not follow it)\n";
+const L10N = "const msg = (root.S88L10n || /** @type {{ t(id: string): string }} */ (require('../lib/l10n/' + 'index.js'))).t; // (in two parts so that the type check of stellate.js does not follow it)\n";
 /** a script of the page that puts BODY's `name` on the page as S88... */
-const script = (about, global, name, body) => `// @ts-nocheck\n// ${about}\n(function (root) {\n'use strict';\n${body}root.${global} = ${name};\nif (typeof module !== 'undefined') module.exports = root.${global};\n})(typeof window !== 'undefined' ? window : globalThis);\n`;
+const script = (about, global, name, body) => `// ${about}\n(function (/** @type {typeof globalThis} */ root) {\n'use strict';\n${body}root.${global} = ${name};\nif (typeof module !== 'undefined') module.exports = root.${global};\n})(typeof window !== 'undefined' ? window : globalThis);\n`;
 /** a title in capitals, as a person writes it */
 const nice = s => s === s.toUpperCase() ? s[0] + s.slice(1).toLowerCase().replace(/\bfm\b/, 'FM').replace(/\bvs\b/, 'VS') : s;
 /** a name as a part of an id: "ab c" is ab-c */

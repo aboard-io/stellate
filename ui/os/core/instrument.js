@@ -151,9 +151,10 @@ I.fromNamed = files => {
 // ======================================================================= SFZ
 // SFZ has inclusive frame bounds. Keep them that way in the song so neither
 // saving nor editing a loop moves the last frame.
-/** @param {Uint8Array} bytes */
+/** @param {Uint8Array} bytes @returns {InstAssetMeta} */
 function aiff(bytes) {
   const d = new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
+  /** @type {Map<number, number>} */
   const marks = new Map();
   let begin, end, rate, root, count, frames, bits, sound, stop;
   for (let o=12;o+8<=bytes.length;) {
@@ -167,18 +168,21 @@ function aiff(bytes) {
     case 0x4d41524b: // MARK
       for (let k=a+2,i=0;i<d.getUint16(a) && k+7<=b;i++) {
         marks.set(d.getInt16(k),d.getUint32(k+2));
-        k+=6+((bytes[k+6]+2)&~1);
+        k+=6+(((bytes[k+6] ?? 0)+2)&~1);
       }
       break;
     case 0x53534e44: // SSND
       if (n<8) throw Error('Short SSND');
       sound=a+8+d.getUint32(a); stop=b; break;
-    case 0x494e5354: // INST
-      if (n>=20 && bytes[a]<128) root=bytes[a];
+    case 0x494e5354: { // INST
+      const b0 = bytes[a];
+      if (n>=20 && b0 !== undefined && b0<128) root=b0;
       if (n>=20 && d.getUint16(a+8)) { begin=d.getInt16(a+10); end=d.getInt16(a+12); }
+    }
     }
     o=b+(n&1);
   }
+  /** @type {number | null} */
   let peak=null;
   if (frames && frames>MAX_FRAMES) throw Error('Recording too long');
   if (sound && stop && bits && frames && count && d.getUint32(8)===0x41494646 && [8,16,24,32].includes(bits)) {
@@ -188,26 +192,35 @@ function aiff(bytes) {
     for (let i=0;i<frames*count;i++) {
       const at=sound+i*width;
       let v=d.getInt8(at);
-      for (let j=1;j<width;++j) v=v*256+bytes[at+j];
+      for (let j=1;j<width;++j) v=v*256+(bytes[at+j] ?? 0);
       peak=Math.max(peak,Math.abs(v)/2**(bits-1));
     }
   }
-  return {root,rate,count,frames,peak,loop:marks.has(begin)&&marks.has(end)?[marks.get(begin),marks.get(end)]:null};
+  const bMark = begin !== undefined ? marks.get(begin) : undefined;
+  const eMark = end !== undefined ? marks.get(end) : undefined;
+  return {
+    ...(root !== undefined ? { root } : {}),
+    ...(rate !== undefined ? { rate } : {}),
+    ...(count !== undefined ? { count } : {}),
+    ...(frames !== undefined ? { frames } : {}),
+    peak,
+    loop: bMark !== undefined && eMark !== undefined ? [bMark, eMark] : null,
+  };
 }
 // Preserve the source frame numbers through decodeAudioData's resampling.
-/** @param {Uint8Array} bytes */
+/** @param {Uint8Array} bytes @returns {InstAssetMeta | null} */
 function compressed(bytes) {
   const d=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
   if (bytes.length<32) return null;
   let rate=0,frames,count;
-  if (d.getUint32(0)===0x664c6143 && !(bytes[4]&127)) {
+  if (d.getUint32(0)===0x664c6143 && !((bytes[4] ?? 0)&127)) {
     rate=d.getUint32(18)>>>12;
-    frames=(bytes[21]&15)*4294967296+d.getUint32(22);
-    count=((bytes[20]>>1)&7)+1;
+    frames=((bytes[21] ?? 0)&15)*4294967296+d.getUint32(22);
+    count=(((bytes[20] ?? 0)>>1)&7)+1;
     if (frames>MAX_FRAMES) throw Error('FLAC recording too long');
   }
   if (d.getUint32(0)===0x4f676753) {
-    const p=27+bytes[26];
+    const p=27+(bytes[26] ?? 0);
     let skip=0;
     if (p+16<=bytes.length && bytes[p]===1 && d.getUint32(p+1)===0x766f7262) {
       rate=d.getUint32(p+12,true); count=bytes[p+11];
@@ -218,27 +231,54 @@ function compressed(bytes) {
     // A tiny compressed file can otherwise request a very large AudioBuffer.
     for (let at=0;at+27<=bytes.length;) {
       if (d.getUint32(at)!==0x4f676753 || d.getUint32(at+14)!==d.getUint32(14)) break;
-      const end=at+27+bytes[at+26];
+      const end=at+27+(bytes[at+26] ?? 0);
       let next=end;
-      for (let i=at+27;i<end;++i) next+=bytes[i];
-      if (next===bytes.length && (bytes[at+5]&4))
+      for (let i=at+27;i<end;++i) next+=(bytes[i] ?? 0);
+      if (next===bytes.length && ((bytes[at+5] ?? 0)&4))
         frames=d.getUint32(at+6,true)+4294967296*d.getUint32(at+10,true)-skip;
       at=next;
     }
   }
-  return rate?{rate,frames,count,loop:null}:null;
+  return rate ? {
+    rate,
+    ...(frames !== undefined ? { frames } : {}),
+    ...(count !== undefined ? { count } : {}),
+    loop: null,
+  } : null;
 }
 I.fromSFZ = (text,files,name,entry='main.sfz',ready) => {
   const F=window.S88SFZ, parsed=ready||F.parse(text,F.index(files),entry);
-  const {warnings,control,curves}=parsed, cache=new Map(), parts=[];
+  const warnings = parsed.warnings || [];
+  const control = parsed.control;
+  const curves = parsed.curves;
+  /** @type {Map<SfzFile | undefined, InstAsset>} */
+  const cache=new Map();
+  /** @type {RawPart[]} */
+  const parts=[];
   const title=(name||'Instrument').slice(0,14).toUpperCase();
-  const info={name:title,source:entry,failure:parsed.failure,total:parsed.count,notes:parsed.notes,control,curves,warnings};
+  /** @type {{ name: string; source: string; failure?: string; total?: number; notes?: string; control?: SamplerMap['control']; curves?: SamplerMap['curves']; warnings: string[] }} */
+  const info={
+    name:title,source:entry,
+    ...(parsed.failure !== undefined ? { failure: parsed.failure } : {}),
+    ...(parsed.count !== undefined ? { total: parsed.count } : {}),
+    ...(parsed.notes !== undefined ? { notes: parsed.notes } : {}),
+    ...(control !== undefined ? { control } : {}),
+    ...(curves !== undefined ? { curves } : {}),
+    warnings,
+  };
   if (parsed.lazy) {
     // Resolve frame bounds only once the recording's sample rate is known.
     // Files, not their buffers, identify shared recordings in the plan.
-    return {...info,parts:zoneUp(parsed.parts.map((/** @type {any} */ p)=>({
-      asset:p.file, region:p.region, dyn:p.region.lovel??0, lo:p.region.lokey??0, hi:p.region.hikey??127
-    }))),lazy:true};
+    /** @type {RawPart[]} */
+    const lazyParts = parsed.parts.map(p => ({
+      ...(p.file ? { asset: p.file } : {}),
+      region: p.region,
+      root: typeof p.region.pitch_keycenter === 'number' ? p.region.pitch_keycenter : 60,
+      dyn: typeof p.region.lovel === 'number' ? p.region.lovel : 0,
+      lo: typeof p.region.lokey === 'number' ? p.region.lokey : 0,
+      hi: typeof p.region.hikey === 'number' ? p.region.hikey : 127,
+    }));
+    return {...info,parts:zoneUp(lazyParts),lazy:true};
   }
   let decoded=0;
   for (const {file,region} of parsed.parts) {
@@ -250,10 +290,15 @@ I.fromSFZ = (text,files,name,entry='main.sfz',ready) => {
         const w=wav && I.readWav(wav,true);
         const meta=w || (wav && String.fromCharCode(...wav.subarray(0,4))==='FORM'?aiff(wav):wav?compressed(wav):null);
         if (meta?.rate && (meta.rate<1000 || meta.rate>768000)) throw Error('Invalid sample rate');
-        if (wav && !meta && !/\.(flac|ogg|oga)$/i.test(file.name)) throw Error('Unrecognized audio');
-        asset={wav,meta,peak:meta?.peak??null,path:file?.path||file?.name};
+        if (wav && !meta && !/\.(flac|ogg|oga)$/i.test(file?.name || '')) throw Error('Unrecognized audio');
+        asset={
+          ...(wav ? { wav } : {}),
+          meta,
+          peak:meta?.peak??null,
+          ...(file?.path || file?.name ? { path: file.path || file.name } : {}),
+        };
       } catch (e) {
-        const message=(file.path||file.name)+' — '+String(e);
+        const message=(file?.path||file?.name||'file')+' — '+String(e);
         info.failure??=message;
         warnings.push(message);
         asset={bad:true};
@@ -265,16 +310,31 @@ I.fromSFZ = (text,files,name,entry='main.sfz',ready) => {
     const {sample,...r}=region;
     if (sample==='*silence') r.sample=sample;
     if (r.pitch_keycenter==='sample') r.pitch_keycenter=meta?.root??60;
-    const root=r.pitch_keycenter??60, lo=r.lokey??0, hi=r.hikey??127;
-    if (meta?.loop) { r.loop_start??=meta.loop[0]; r.loop_end??=meta.loop[1]-1; }
+    const root=typeof r.pitch_keycenter === 'number' ? r.pitch_keycenter : 60;
+    const lo=typeof r.lokey === 'number' ? r.lokey : 0;
+    const hi=typeof r.hikey === 'number' ? r.hikey : 127;
+    if (meta?.loop) {
+      const [ls, le] = meta.loop;
+      if (ls !== undefined) r.loop_start??=ls;
+      if (le !== undefined) r.loop_end??=le-1;
+    }
     r.loop_mode??=r.loop_end!=null?'loop_continuous':'no_loop';
-    if (!r.loop_mode.startsWith('loop_')) { delete r.loop_start; delete r.loop_end; }
-    for (const k of ['offset','loop_start','offset_random']) if (r[k]!=null) r[k]=Math.round(r[k]*sc);
-    for (const k of ['end','loop_end']) if (r[k]!=null) r[k]=Math.round((r[k]+1)*sc)-1;
-    let loop=r.loop_mode.startsWith('loop_') && r.loop_end!=null?[r.loop_start??0,r.loop_end+1]:null;
-    if (loop && (loop[0]<0 || loop[1]-loop[0]<2)) { warnings.push('Invalid loop '+sample); r.loop_mode='no_loop'; loop=null; delete r.loop_start; delete r.loop_end; }
-    parts.push({name:base(file?.name||'silence').slice(0,14).toUpperCase(),wav,root,lo,hi,region:r,
-      dyn:r.lovel??0,rr:r.seq_position??1,tune:-((r.tune||0)+100*(r.transpose||0)),loop,peak,asset});
+    if (typeof r.loop_mode !== 'string' || !r.loop_mode.startsWith('loop_')) { delete r.loop_start; delete r.loop_end; }
+    for (const k of ['offset','loop_start','offset_random']) {
+      const rv = r[k];
+      if (typeof rv === 'number') r[k]=Math.round(rv*sc);
+    }
+    for (const k of ['end','loop_end']) {
+      const rv = r[k];
+      if (typeof rv === 'number') r[k]=Math.round((rv+1)*sc)-1;
+    }
+    const rLoopStart = typeof r.loop_start === 'number' ? r.loop_start : 0;
+    const rLoopEnd = typeof r.loop_end === 'number' ? r.loop_end : undefined;
+    let loop=typeof r.loop_mode === 'string' && r.loop_mode.startsWith('loop_') && rLoopEnd!==undefined?[rLoopStart,rLoopEnd+1]:null;
+    if (loop && ((loop[0] ?? 0)<0 || (loop[1] ?? 0)-(loop[0] ?? 0)<2)) { warnings.push('Invalid loop '+sample); r.loop_mode='no_loop'; loop=null; delete r.loop_start; delete r.loop_end; }
+    const tuneVal = (typeof r.tune === 'number' ? r.tune : 0) + 100*(typeof r.transpose === 'number' ? r.transpose : 0);
+    parts.push({name:base(file?.name||'silence').slice(0,14).toUpperCase(),...(wav ? { wav } : {}),root,lo,hi,region:r,
+      dyn:typeof r.lovel === 'number' ? r.lovel : 0,rr:typeof r.seq_position === 'number' ? r.seq_position : 1,tune:-tuneVal,loop,peak:peak ?? null,asset});
   }
   return {...info,parts:zoneUp(parts)};
 };
@@ -316,7 +376,7 @@ I.fromSF2 = (bytes, name) => {
   const presets = phdr.slice(0, -1).map((p, i) => Object.assign(p, { end: phdr[i + 1].bag })).sort((a, b) => a.bank - b.bank || a.preset - b.preset);
   if (!presets.length) return null;
   const pr = presets[0], smpl = chunks.smpl[0];
-  /** @param {Zone} g @param {number} op @param {number} lo @param {number} hi */
+  /** @param {Zone} g @param {number} op @param {number} lo @param {number} hi @returns {[number, number]} */
   const range = (g, op, lo, hi) => g[op] ? [Math.max(lo, g[op].lo), Math.min(hi, g[op].hi)] : [lo, hi];
   /** @type {Map<number, { s: typeof shdr[number], region:Record<string,number|string>, st: number, en: number, root: number, lo: number, hi: number, dyn: number, tune: number, loop: number[] | null }>} */
   const byKey = new Map();
@@ -351,7 +411,9 @@ I.fromSF2 = (bytes, name) => {
         volume:-total(48)/10,pan:total(17)/5,pitch_keytrack:g[56]?add(56):100};
       if (g[57]) region.group=region.off_by=add(57);
       if (!g[17] && (s.type===2 || s.type===4)) region.pan=s.type===2?-100:100;
-      for (const [op,key] of /** @type {[number,string][]} */ ([[33,'delay'],[34,'attack'],[35,'hold'],[36,'decay'],[38,'release']]))
+      /** @type {[number, string][]} */
+      const envOps = [[33,'delay'],[34,'attack'],[35,'hold'],[36,'decay'],[38,'release']];
+      for (const [op,key] of envOps)
         if (g[op]||pg[op]||pglob[op]) region['ampeg_'+key]=2**(total(op)/1200);
       region.ampeg_sustain=100*10**(-total(37)/200);
       if (g[8]) region.cutoff=8.176*2**(total(8)/1200);
@@ -388,44 +450,51 @@ I.fromSF2 = (bytes, name) => {
 const ext = n => (/\.([a-z0-9]+)$/i.exec(String(n || '')) || ['', ''])[1].toLowerCase();
 I.plan = files => {
   const sf2 = files.find(f => ext(f.name) === 'sf2');
-  if (sf2) return I.fromSF2(sf2.bytes, base(sf2.name).toUpperCase());
+  if (sf2 && sf2.bytes) return I.fromSF2(sf2.bytes, base(sf2.name).toUpperCase());
   const sfz = files.find(f => ext(f.name) === 'sfz');
-  if (sfz) return I.fromSFZ(new TextDecoder().decode(sfz.bytes), files, base(sfz.name).toUpperCase(), sfz.path||sfz.name);
+  if (sfz && sfz.bytes) return I.fromSFZ(new TextDecoder().decode(sfz.bytes), files, base(sfz.name).toUpperCase(), sfz.path||sfz.name);
   return I.fromNamed(files.filter(f => ['wav', 'wave', 'aif', 'aiff', 'flac'].includes(ext(f.name))));
 };
 // Keep all indices private until every selected recording has been read,
 // zoned and checked, including the second channel of a stereo recording.
 I.load = async (plan,managed=false) => {
   if (plan.failure) throw Error(plan.failure);
-  const m=M(), loaded=new Map(), regions=/** @type {SampleRegion[]} */ ([]), warnings=[...(plan.warnings||[])];
+  const m=M();
+  /** @type {Map<number, { meta?: InstAssetMeta | null; path: string }>} */
+  const loaded=new Map();
+  /** @type {SampleRegion[]} */
+  const regions=[];
+  const warnings=[...(plan.warnings||[])];
   let first=-1;
-  /** @type {Map<any,number[]>} */
+  /** @type {Map<InstAsset | Uint8Array | undefined, number[]>} */
   const groups=new Map();
   plan.parts.forEach((p,i)=>{
     const key=plan.lazy?p.asset:p.wav;
-    if (!groups.has(key)) groups.set(key,[]);
-    groups.get(key)?.push(i);
+    let list = groups.get(key);
+    if (!list) { list = []; groups.set(key, list); }
+    list.push(i);
   });
   let bytes=0, largest=0;
   for (const [file,indices] of groups) {
     if (!file) continue;
-    const meta=plan.lazy?null:plan.parts[indices[0]].asset?.meta;
-    const raw=file.size??file.length;
-    const size=meta?.frames?Math.ceil(meta.frames*kept(meta.rate))*Math.min(2,meta.count||1)*2:raw;
+    const firstIdx = indices[0];
+    const meta=plan.lazy || firstIdx === undefined ? null : plan.parts[firstIdx]?.asset?.meta;
+    const raw=file instanceof Uint8Array ? file.length : (file.size ?? 0);
+    const size=meta?.frames && meta.rate ? Math.ceil(meta.frames*kept(meta.rate))*Math.min(2,meta.count||1)*2 : raw;
     bytes+=size;
     largest=Math.max(largest,size,raw);
   }
   /** @type {OfflineAudioContext|undefined} */
   let ctx;
   let path=plan.source||plan.name;
-  /** @param {InstPart} p @param {Uint8Array} data @param {number|null} peak */
+  /** @param {InstPart} p @param {Uint8Array} data @param {number|null|undefined} peak */
   const put=async (p,data,peak) => {
     const buffer=data.buffer instanceof ArrayBuffer && !data.byteOffset && data.length===data.buffer.byteLength?
       data.buffer:new Uint8Array(data).buffer;
-    const i=await m.importSample(/** @type {ArrayBuffer} */ (buffer),p.name,true);
+    const i=await m.importSample(buffer,p.name || 'SAMPLE',true);
     if (i===-2) throw Error('Not enough sample RAM');
     if (!Number.isInteger(i) || i<0) throw Error('Cannot decode the recording');
-    loaded.set(i,{meta:p.asset?.meta,path});
+    loaded.set(i,{...(p.asset?.meta !== undefined ? { meta: p.asset.meta } : {}),path});
     const ok=await m.sampleZone(i,{sfz:managed?1:0,group:plan.name,root:p.root,lo:p.lo,hi:p.hi,vel:p.vel,rr:p.rr||1,tune:p.tune||0,
       loop:p.loop||null,peak:peak??undefined},true);
     if (ok!==true) throw Error('Cannot set the sample zone');
@@ -435,27 +504,44 @@ I.load = async (plan,managed=false) => {
   try {
     if (managed && !await P().sampleFits(bytes,largest,plan.parts.length)) throw Error('Not enough RAM');
     for (const [file,indices] of groups) {
-      let parts=indices.map(i=>plan.parts[i]);
-      path=file?.path||file?.name||parts[0].asset?.path||plan.source||parts[0].name;
+      let parts=indices.map(i=>plan.parts[i]).filter(p => p !== undefined);
+      const firstPart = parts[0];
+      if (!firstPart) continue;
+      const assetFile = file && !(file instanceof Uint8Array) ? file : undefined;
+      path=assetFile?.path||assetFile?.name||firstPart.asset?.path||plan.source||firstPart.name||plan.name;
       if (plan.lazy) {
         try {
-          if (file) await file.read();
-          const parsed={parts:parts.map(p=>({file,region:p.region})),warnings};
-          const resolved=I.fromSFZ('',[],plan.name,undefined,parsed);
+          if (assetFile?.read) await assetFile.read();
+          /** @param {InstAsset | undefined} a @returns {a is SfzFile} */
+          const asSfzFile = a => Boolean(a && typeof a.name === 'string' && typeof a.path === 'string' && typeof a.size === 'number' && typeof a.read === 'function');
+          const sfzFile = asSfzFile(assetFile) ? assetFile : undefined;
+          /** @type {SfzPart[]} */
+          const sfzParts = parts.map(p => {
+            /** @type {SfzRawRegion} */
+            const reg = {};
+            if (p.region) for (const [k, v] of Object.entries(p.region)) reg[k] = v;
+            return sfzFile ? { file: sfzFile, region: reg } : { region: reg };
+          });
+          const resolved=I.fromSFZ('',[],plan.name,undefined,{ parts: sfzParts, warnings });
           if (!resolved || resolved.failure || resolved.parts.length!==indices.length)
             throw Error(resolved?.failure||'Cannot read all regions');
           parts=resolved.parts;
-          parts[0].vel=plan.parts[indices[0]].vel;
-        } finally { if (file) delete file.bytes; }
+          const idx0 = indices[0];
+          const p0 = parts[0];
+          const orig0 = idx0 !== undefined ? plan.parts[idx0] : undefined;
+          if (p0 && orig0) p0.vel=orig0.vel;
+        } finally { if (assetFile) delete assetFile.bytes; }
       }
-      const p=parts[0], meta=p.asset?.meta??(managed && p.wav?I.readWav(p.wav,true):null);
+      const p=parts[0];
+      if (!p) continue;
+      const meta=p.asset?.meta??(managed && p.wav?I.readWav(p.wav,true):null);
       /** @type {{sample:number,right?:number}} */
       const ids={sample:-1};
       if (p.wav) {
         if (managed && window.S88SFZ.sourceLimit()<=64*1048576 &&
-            (!(meta?.frames>0) || meta.frames>MAX_FRAMES || !(meta.count>=1 && meta.count<=2)))
+            (!(meta?.frames && meta.frames>0) || meta.frames>MAX_FRAMES || !(meta.count && meta.count>=1 && meta.count<=2)))
           throw Error('Cannot fit this recording safely in phone RAM');
-        if (managed && meta?.frames) {
+        if (managed && meta?.frames && meta.rate) {
           const size=Math.ceil(meta.frames*kept(meta.rate))*Math.min(2,meta.count||1)*2;
           if (!await P().sampleFits(size,Math.max(size+44,p.wav.length),plan.parts.length)) throw Error('Not enough RAM');
         }
@@ -472,12 +558,13 @@ I.load = async (plan,managed=false) => {
           if (!channels.length || channels.length<(meta?.count??1)) throw Error('Missing channel');
           for (const [c,data] of channels.entries()) {
             const pcm=Int16Array.from(data,v=>Math.round(Math.max(-1,Math.min(1,v))*32767));
-            ids[c?'right':'sample']=await put(p,P().wav(pcm,rate),peakOf(data));
+            ids[c?'right':'sample']=await put(p,P().wav(pcm,rate||48000),peakOf(data));
           }
         } else ids.sample=await put(p,p.wav,p.peak);
       } else if (p.region?.sample!=='*silence') throw Error('Missing recording');
       parts.forEach((part,j)=>{
-        if (part.region) regions[indices[j]]={...part.region,...ids};
+        const targetIdx = indices[j];
+        if (part.region && targetIdx !== undefined) regions[targetIdx]={...part.region,...ids};
       });
     }
     path=plan.source||plan.name;
@@ -486,7 +573,7 @@ I.load = async (plan,managed=false) => {
       path=item.path;
       const s=m.samples?.[sample], meta=item.meta;
       if (typeof m.refreshSamples==='function' && !s) throw Error('Recording missing after import');
-      if (meta?.frames && s?.len!=null && s.len<Math.floor(meta.frames*kept(meta.rate)))
+      if (meta?.frames && meta.rate && s?.len!=null && s.len<Math.floor(meta.frames*kept(meta.rate)))
         throw Error('Recording shortened to fit RAM');
     }
   } catch (e) {

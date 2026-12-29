@@ -3,12 +3,14 @@
 // throw belt, radial action ring, 3D Adjust plates, and flight-case menu.
 // Everything done here runs commands (ui/os/app/tabletop.js, stand.js).
 // Defines window.S88Table: mount(element, host), stop(), targets().
-(function (root) {
+(function (/** @type {Window & typeof globalThis} */ root) {
 'use strict';
 
-const msg = root.S88L10n?.t || (id => id);
-const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
-let page = null, drags = 0;
+const msg = root.S88L10n?.t || ((/** @type {string} */ id) => id);
+const clamp = (/** @type {number} */ v, /** @type {number} */ lo, /** @type {number} */ hi) => Math.max(lo, Math.min(hi, v));
+/** @type {TablePageInstance | null} */
+let page = null;
+let drags = 0;
 
 function stop() {
   if (!page) return;
@@ -17,57 +19,70 @@ function stop() {
   p.off();
 }
 
-/** Place non-overlapping 44 px screen targets clear of reserved boxes. */
+/** Place non-overlapping 44 px screen targets clear of reserved boxes.
+ * @param {number} width @param {number} height @param {HTMLElement | null | undefined} views @param {HTMLElement | null | undefined} tray @param {HTMLElement | null | undefined} pin
+ * @returns {(x: number, y: number, name?: number) => TableVec2 | null} */
 function targets(width, height, views, tray, pin) {
-  const used = [[views, 0], [tray, 90], [pin, 90]]
-    .filter(([e]) => e && e.offsetWidth)
-    .map(([e, more]) => [e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth + more, e.offsetTop + e.offsetHeight]);
-  return (x, y, name = 0) => {
-    const left = a => a - (a > width / 2 ? name : 0) - 22;
-    const right = a => a + (a > width / 2 ? 0 : name) + 22;
-    const free = (a, b) => used.every(([l, t, r, d]) =>
+  /** @type {Array<[HTMLElement | null | undefined, number]>} */
+  const raw = [[views, 0], [tray, 90], [pin, 90]];
+  /** @type {Array<[number, number, number, number]>} */
+  const used = [];
+  for (const [e, more] of raw) {
+    if (e && e.offsetWidth) used.push([e.offsetLeft, e.offsetTop, e.offsetLeft + e.offsetWidth + more, e.offsetTop + e.offsetHeight]);
+  }
+  return (/** @type {number} */ x, /** @type {number} */ y, name = 0) => {
+    const left = (/** @type {number} */ a) => a - (a > width / 2 ? name : 0) - 22;
+    const right = (/** @type {number} */ a) => a + (a > width / 2 ? 0 : name) + 22;
+    const free = (/** @type {number} */ a, /** @type {number} */ b) => used.every(([l, t, r, d]) =>
       right(a) <= l || b + 22 <= t || left(a) >= r || b - 22 >= d);
-    let best = null, distance = Infinity;
-    const tryAt = (a, b) => {
+    let bestX = NaN, bestY = NaN;
+    let distance = Infinity;
+    const tryAt = (/** @type {number} */ a, /** @type {number} */ b) => {
       a = Math.round(clamp(a, 22, width - 22));
       b = Math.round(clamp(b, 22, height - 22));
       const gap = (a - x) ** 2 + (b - y) ** 2;
-      if (gap < distance && free(a, b)) { best = [a, b]; distance = gap; }
+      if (gap < distance && free(a, b)) { bestX = a; bestY = b; distance = gap; }
     };
     tryAt(x, y);
-    if (!best) for (const [l, t, r, d] of used) {
+    if (Number.isNaN(bestX)) for (const [l, t, r, d] of used) {
       tryAt(l - 22, y); tryAt(r + 22, y); tryAt(l - 22 - name, y); tryAt(r + 22 + name, y);
       tryAt(x, t - 22); tryAt(x, d + 22);
     }
-    if (!best) for (let a = 22; a <= width - 22; a += 44)
+    if (Number.isNaN(bestX)) for (let a = 22; a <= width - 22; a += 44)
       for (let b = 22; b <= height - 22; b += 44) tryAt(a, b);
-    if (!best) return null;
-    const [a, b] = best;
-    used.push([left(a), b - 22, right(a), b + 22]);
-    return best;
+    if (Number.isNaN(bestX)) return null;
+    used.push([left(bestX), bestY - 22, right(bestX), bestY + 22]);
+    return [bestX, bestY];
   };
 }
 
+/** @typedef {{ what: 'pinch' | 'view' | 'pan' | 'part' | 'move' | 'shift' | 'turn' | 'play' | 'peg' | 'pin' | 'level', from?: TableVec2, last?: TableVec2, was?: [TableVec2, TableVec2], yaw?: number, pitch?: number, menu?: boolean, camera?: boolean, moved?: boolean, gripped?: boolean, pick?: string, id?: string, k?: number, slot?: number, dx?: number, dy?: number, handles?: ReadonlyArray<readonly [string, string]>, z?: number, by?: number, goNear?: boolean, part?: TapePartDrag, step?: number, high?: number, q?: TablePin | undefined, along?: TableVec2, a?: number, way?: string, at?: number, now?: number | null, i?: number, value?: number, dial?: S88BenchDial }} PageHandGesture */
+
+/** @param {HTMLElement} el @param {TablePageHost} [host] */
 function mount(el, host) {
   if (page && el.contains(page.box)) return;
   stop();
   const { S88: M, S88C: C, S88App: A, S88Plain: P, S88Tabletop: T } = root;
   const { h } = P;
 
-  const canvas = h('canvas', { class: 'rh-canvas tt-room', tabindex: 0, role: 'application', 'aria-label': msg('tabletop-room') });
+  const canvas = /** @type {HTMLCanvasElement & { feedbackAt?: (x: number, y: number) => string }} */ (h('canvas', { class: 'rh-canvas tt-room', tabindex: 0, role: 'application', 'aria-label': msg('tabletop-room') }));
   const long = h('div', { class: 'rh-say-float', hidden: true, 'aria-hidden': 'true' });
   const line = h('p', { class: 'rh-status', role: 'status' });
-  let said = 0;
-  const say = text => {
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let said;
+  const say = (/** @type {string} */ text) => {
     line.textContent = text || '';
     clearTimeout(said);
     if (text) said = setTimeout(() => { line.textContent = ''; }, 4500);
   };
 
-  let begun = '', begunIn = null;
+  let begun = '';
+  /** @type {unknown} */
+  let begunIn = null;
+  /** @type {TableRunFn} */
   const run = (id, args = {}, merge, at) => {
     if (id === 'room.use') {
-      if (args.preset) { begun = args.preset; begunIn = M.song.id; }
+      if (typeof args.preset === 'string') { begun = args.preset; begunIn = M.song.id; }
       for (const [n] of down) press(n, false);
       if (host?.playing?.() || M.status?.playing) {
         if (M.stop) M.stop();
@@ -79,14 +94,21 @@ function mount(el, host) {
     }
     if (!at && !C.when(id, args)) { const why = C.whyNot(id, args); if (why) say(why); return false; }
     if (M.start) M.start();
-    const r = C.exec(id, args, { merge, at });
+    const r = C.exec(id, args, { ...(merge !== undefined ? { merge } : {}), ...(at !== undefined ? { at } : {}) });
     if (id === 'room.use') stand?.assemble?.(calm.matches);
     soon();
     return r;
   };
   const track = () => A.tabletopTrack();
   // Reading a table settles its solids. A mixer value leaves them alone.
-  let lastState, lastTape, width, settled;
+  /** @type {unknown} */
+  let lastState;
+  /** @type {unknown} */
+  let lastTape;
+  /** @type {number | undefined} */
+  let width;
+  /** @type {TableState | null} */
+  let settled = null;
   const table = () => {
     const s = M.song, state = s.tracks[track()]?.host?.state;
     const size = T.stands?.deskWidth?.(s);
@@ -99,23 +121,31 @@ function mount(el, host) {
   const here = () => (track() < 0 ? host?.selectedTrack?.() ?? C.ctx().t : track());
 
   // Off-screen edge grip slider (e.g. clavinet mute when zoomed into keys)
-  let pinned = null, pull = null;
-  const pinTo = (y, id) => {
+  /** @type {{ slot: number, dial: string } | null} */
+  let pinned = null;
+  /** @type {{ by: number, id: string } | null} */
+  let pull = null;
+  const pinTo = (/** @type {number} */ y, /** @type {string} */ id) => {
+    if (!pinned) return;
     const b = pin.getBoundingClientRect();
     run('room.set', { slot: pinned.slot, key: pinned.dial, value: Math.round(clamp((b.bottom - 20 - y) / Math.max(1, b.height - 54), 0, 1) * 1000) / 10 }, id);
   };
   const pin = h('div', {
     class: 'tb-pin', role: 'slider', tabindex: '0', hidden: true,
     'aria-orientation': 'vertical', 'aria-valuemin': '0', 'aria-valuemax': '100',
-    onpointerdown: ev => { if (pull || ev.button) return; ev.preventDefault(); pin.setPointerCapture(ev.pointerId); pull = { by: ev.pointerId, id: 'pi' + (++drags) }; pinTo(ev.clientY, pull.id); },
-    onpointermove: ev => { if (pull?.by === ev.pointerId) pinTo(ev.clientY, pull.id); },
-    onpointerup: ev => { if (pull?.by === ev.pointerId) pull = null; },
-    onpointercancel: ev => { if (pull?.by === ev.pointerId) pull = null; },
-    onkeydown: ev => {
-      const by = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5 }[ev.key];
-      if (!by) return;
+    onpointerdown: (/** @type {PointerEvent} */ ev) => { if (pull || ev.button) return; ev.preventDefault(); pin.setPointerCapture(ev.pointerId); pull = { by: ev.pointerId, id: 'pi' + (++drags) }; pinTo(ev.clientY, pull.id); },
+    onpointermove: (/** @type {PointerEvent} */ ev) => { if (pull?.by === ev.pointerId) pinTo(ev.clientY, pull.id); },
+    onpointerup: (/** @type {PointerEvent} */ ev) => { if (pull?.by === ev.pointerId) pull = null; },
+    onpointercancel: (/** @type {PointerEvent} */ ev) => { if (pull?.by === ev.pointerId) pull = null; },
+    onkeydown: (/** @type {KeyboardEvent} */ ev) => {
+      /** @type {Record<string, number>} */
+      const delta = { ArrowUp: 5, ArrowRight: 5, ArrowDown: -5, ArrowLeft: -5 };
+      const by = delta[ev.key];
+      if (!by || !pinned) return;
+      const t = T.at(table(), pinned.slot);
+      if (!t) return;
       ev.preventDefault(); ev.stopPropagation();
-      run('room.set', { slot: pinned.slot, key: pinned.dial, value: clamp(T.value(T.at(table(), pinned.slot), pinned.dial) + by, 0, 100) });
+      run('room.set', { slot: pinned.slot, key: pinned.dial, value: clamp(T.value(t, pinned.dial) + by, 0, 100) });
     },
   }, h('span'), h('i'));
 
@@ -144,48 +174,58 @@ function mount(el, host) {
   const calm = root.matchMedia('(prefers-reduced-motion: reduce)');
   const room = root.S88TapeRoom.make(canvas);
   const crew = root.S88TablePlayers.make({ btn: () => null, set: () => null, byDrag: () => null, run, say, choose: id => choose(id, true) });
-  const stand = room && root.S88TableStand.make(room, T, t => crew.units(t));
-  const tape = room && root.S88TapeRoom.feed(room, root);
+  const stand = room ? root.S88TableStand.make(room, T, t => crew.units(t)) : null;
+  const tape = room ? root.S88TapeRoom.feed(room, root) : null;
   const taped = () => A.tabletopTape(table());
-  let barked = false, parts = /** @type {any} */ (null);
-  let sel = '', live = true, frameAsked = 0, wants = 0, was = null, stamp = '', trail = [];
+  let barked = false;
+  /** @type {TableTapeController} */
+  let parts;
+  let sel = '', live = true, frameAsked = 0, wants = 0, stamp = '';
+  /** @type {Song | null} */
+  let was = null;
+  /** @type {TapeRoomView[]} */
+  const trail = [];
 
   const slot = () => (sel[0] === 'g' ? +sel.slice(1) : -1);
-  const chosen = () => { const s = table(); return s && sel[0] === 'g' ? T.at(s, slot()) : null; };
-  const name = t => T.called(table(), t);
-  const called = id => {
+  const chosen = () => { const s = table(); return s && sel[0] === 'g' ? T.at(s, slot()) ?? null : null; };
+  const name = (/** @type {TableThing} */ t) => T.called(table(), t);
+  const called = (/** @type {string} */ id) => {
     const s = table(); if (!s) return '';
     if (parts?.mine(id)) return parts.called(id);
     const k = +id.slice(1);
     if (id[0] === 'g') { const t = T.at(s, k); return t ? name(t) : ''; }
     if (id[0] === 'm') return msg('tabletop-microphone', { index: k + 1 });
     const q = s.strings[k];
-    return q ? msg(q[5] ? 'tabletop-belt-between' : 'tabletop-string-between', { from: name(T.at(s, q[0])), to: name(T.at(s, q[2])) }) : '';
+    if (!q) return '';
+    const a = T.at(s, q[0]), b = T.at(s, q[2]);
+    return a && b ? msg(q[5] ? 'tabletop-belt-between' : 'tabletop-string-between', { from: name(a), to: name(b) }) : '';
   };
   const all = () => {
     const s = table();
     return s ? ['', ...s.things.map(t => 'g' + t.slot), ...(parts ? parts.ids() : []), ...s.strings.map((_, i) => 's' + i), 'm0', 'm1'] : [''];
   };
-  const take = (slot, merge = undefined) => {
-    handTo(slot);
-    const s = table(), t = s && T.at(s, slot);
+  /** @param {number} sl @param {string} [merge] */
+  const take = (sl, merge = undefined) => {
+    handTo(sl);
+    const s = table(), t = s && T.at(s, sl);
     if (t && s.chosen !== t.slot && T.playable(t.kind) && !['videosynth', 'monitor', 'scope'].includes(t.kind) && !A.standBy(t.slot).length && !T.plain(t.kind) && T.kind(t.kind).dials.length) {
       run('room.choose', { slot: t.slot }, merge);
     }
   };
+  /** @param {string} id @param {boolean} [quiet] @param {string} [merge] */
   const choose = (id, quiet, merge) => {
     // (a thing that is only being moved about is not taken up to be played)
     if (id[0] === 'g' && !quiet) take(+id.slice(1), merge);
     if (id === sel) return;
     sel = id;
-    if (room) { room.select(id[0] === 's' ? '' : (parts ? parts.at(id) : id)); stand.string(id[0] === 's' ? +id.slice(1) : -1); }
+    if (room && stand) { room.select(id[0] === 's' ? '' : (parts ? parts.at(id) : id)); stand.string(id[0] === 's' ? +id.slice(1) : -1); }
     if (!quiet && id) say(called(id));
     paint();
   };
-  /** a MIDI keyboard plays what is in hand here: whoever stands at the thing, or the Room's own track */
-  const handTo = slot => {
-    const thing = T.at(table(), slot), alone = thing && T.stands.PLAYED.includes(thing.kind);
-    const t = A.standBy(slot)[0] ?? (alone ? track() : -1);
+  /** a MIDI keyboard plays what is in hand here: whoever stands at the thing, or the Room's own track @param {number} sl */
+  const handTo = sl => {
+    const thing = T.at(table(), sl), alone = thing && T.stands.PLAYED.includes(thing.kind);
+    const t = A.standBy(sl)[0] ?? (alone ? track() : -1);
     if (t < 0 || t === host?.selectedTrack?.()) return;
     A.selectTrack(t);
     host?.changed?.(t);
@@ -193,45 +233,52 @@ function mount(el, host) {
 
   // ---- Camera views, near view, and flying to piano keys & pedals
   const kept = () => { if (!room) return; trail.push({ ...room.state.view }); if (trail.length > 20) trail.shift(); };
-  let nearTo = -1, inner = [], nearAt = '', nearD = 0, opens = false;
+  let nearTo = -1, nearAt = '', nearD = 0;
+  /** @type {Array<TapeRoomView | null>} */
+  let inner = [];
+  /** @type {boolean | TableStartPreset | { playerIds: string[] }} */
+  let opens = false;
   const sized = () => canvas.clientWidth + 'x' + canvas.clientHeight;
-  const onlyOne = () => { const l = (table()?.things || []).filter(t => !T.plain(t.kind)); return l.length === 1 && T.kind(l[0].kind).near ? l[0].slot : -1; };
+  const onlyOne = () => { const l = (table()?.things || []).filter(t => !T.plain(t.kind)); const first = l[0]; return l.length === 1 && first && T.kind(first.kind).near ? first.slot : -1; };
+  /** @param {number} sl @param {boolean} [slowly] */
   const nearer = (sl, slowly) => {
-    if (!room || !stand.hasNear(sl)) return false;
+    if (!room || !stand || !stand.hasNear(sl)) return false;
     desk?.focus.clear();
     handTo(sl);
     nearTo = sl; inner = [null];
-    nearAt = sized(); stand.goNear(sl, slowly); nearD = room.state.goal.d; soon(); return true;
+    nearAt = sized(); stand.goNear(sl, slowly); nearD = room.state.goal?.d ?? room.state.view.d; soon(); return true;
   };
-  const deeper = () => { if (nearTo >= 0) inner.push(room.state.goal || { ...room.state.view }); else kept(); };
+  const deeper = () => { if (!room) return; if (nearTo >= 0) inner.push(room.state.goal || { ...room.state.view }); else kept(); };
   const desk = root.S88RoomDesk;
-  const moduleAt = (sl,pick,keyboard = false) => {
-    if (!desk || !stand.hasNear(sl)) return;
+  /** @param {number} sl @param {unknown} pick @param {boolean} [keyboard] */
+  const moduleAt = (sl, pick, keyboard = false) => {
+    if (!desk || !room || !stand || !stand.hasNear(sl)) return;
     hud?.closeRing();
     if (nearTo !== sl) { desk.focus.clear(); nearTo = sl; inner = [null]; }
     else if (!keyboard) deeper();
-    desk.focus.set(sl,pick);
+    desk.focus.set(sl, pick);
     nearAt = sized();
-    stand.goNear(sl,false);
+    stand.goNear(sl, false);
     nearD = room.state.goal?.d || room.state.view.d;
     soon();
   };
   const outer = () => {
     desk?.focus.delete(nearTo);
     const v = inner.pop();
-    if (v) { nearD = v.d; room.state.follow = false; room.state.quick = true; room.state.goal = v; return; }
+    if (v && room) { nearD = v.d; room.state.follow = false; room.state.quick = true; room.state.goal = v; return; }
     if (nearTo < 0) return;
-    nearTo = -1; inner = []; room.all(true); soon();
+    nearTo = -1; inner = []; room?.all(true); soon();
   };
   const leaveClose = () => { opens = false; nearTo = -1; inner = []; };
   const whole = () => { desk?.focus.clear(); kept(); leaveClose(); room?.overview(); soon(); };
-  const zoom = by => {
+  const zoom = (/** @type {number} */ by) => {
+    if (!room) return;
     opens = false;
-    room.zoom(room.state.w/2, room.state.h/2, by);
+    room.zoom(room.state.w / 2, room.state.h / 2, by);
     canvas.focus({ preventScroll: true });
   };
-  const goTo = id => {
-    if (!room || !id || id[0] === 's') return;
+  const goTo = (/** @type {string} */ id) => {
+    if (!room || !stand || !id || id[0] === 's') return;
     if (id[0] === 'g' && stand.hasNear(+id.slice(1))) { kept(); nearer(+id.slice(1)); return; }
     kept();
     if (parts?.mine(id)) { room.go([parts.at(id)]); return; }
@@ -241,11 +288,12 @@ function mount(el, host) {
   const back = () => {
     if (nearTo >= 0) { outer(); return; }
     const v = trail.pop();
-    if (v) { room.state.follow = false; room.state.quick = false; room.state.goal = v; }
+    if (v && room) { room.state.follow = false; room.state.quick = false; room.state.goal = v; }
     else room?.all(true);
   };
+  /** @param {{ at?: string, slot?: number | null } | null | undefined} goal */
   const flyLook = goal => {
-    if (!room || !goal) return;
+    if (!room || !stand || !goal) return;
     const s = table();
     if (goal.at === 'all') { whole(); return; }
     if (goal.at === 'back') { back(); return; }
@@ -277,27 +325,29 @@ function mount(el, host) {
 
   // ---- 3D HUD (heads-up top line, flight case, action ring, Adjust plates)
   const startsHere = () => host?.roomStarts?.().map(e => ({ id: e.table, name: e.name, folder: e.src.folder, path: e.src.path })) || T.START;
+  /** @param {number} sl @returns {TableWornInfo | null} */
   const worn = sl => {
-    const n = M.status?.tabletop, more = T.more(n, sl), t = T.at(table(), sl), k = T.kind(t?.kind);
-    return more || (n?.things[sl] && (!k?.lays || k.wear))
-      ? { told: n.things[sl]?.slice(3) || [], more: more || [] } : T.asWorn(t);
+    const n = /** @type {TableStatus | null | undefined} */ (M.status?.tabletop), more = T.more(n, sl), t = T.at(table(), sl), k = t ? T.kind(t.kind) : null;
+    return more || (n?.things?.[sl] && (!k?.lays || k.wear))
+      ? { told: n?.things?.[sl]?.slice(3) || [], more: more || [] } : T.asWorn(t);
   };
-  const hud = room && root.S88RoomHud ? root.S88RoomHud.make({
-    patch:slot=>cables?.start(slot,'note'),
+  const hud = room && stand && root.S88RoomHud ? root.S88RoomHud.make({
+    patch: (/** @type {number} */ sl) => cables?.start(sl, 'note'),
     room, stand, stage: box, host, run, table, T, C, A, say, startsHere, worn,
     /** the bar and the beat that are heard, as the song's own counter counts them */
-    where: () => { const at = M.heardSteps ? M.heardSteps() : 0, { bar = 16, beat = 4 } = root.S88Piece?.metre?.(M.song) || {}; return `${Math.floor(at / bar) + 1}.${Math.floor(at % bar / beat) + 1}`; },
+    where: () => { const atPos = M.heardSteps ? M.heardSteps() : 0, { bar = 16, beat = 4 } = root.S88Piece?.metre?.(M.song) || {}; return `${Math.floor(atPos / bar) + 1}.${Math.floor(atPos % bar / beat) + 1}`; },
     onBack: back,
-    onControl(sl,q,delta) {
-      const xy = [room.state.w/2,room.state.h/2+20];
+    onControl(/** @type {number} */ sl, /** @type {RoomHudControl} */ q, /** @type {number | undefined} */ delta) {
+      /** @type {TableVec2} */
+      const xy = [room.state.w / 2, room.state.h / 2 + 20];
       if (delta == null) {
-        moduleAt(sl,q,true);
-        says(xy,q.label+' '+root.S88RoomHand.shown(q));
-        hands_.linger();
-      } else panels.adjust(q,delta,xy);
+        moduleAt(sl, q, true);
+        says(xy, (q.label || '') + ' ' + root.S88RoomHand.shown(q));
+        hands_?.linger();
+      } else panels?.adjust(q, delta, xy);
     },
     onLook: flyLook, zoom,
-    onModal: modal => tray?.paint(table(), modal),
+    onModal: (/** @type {boolean} */ modal) => tray?.paint(table(), modal),
     isNear: () => nearTo >= 0,
     isPlaying: () => Boolean(A.playing?.() || host?.playing?.()),
     isRecording: () => A.tapeNow()?.state === 'REC' || Boolean(host?.recording?.()),
@@ -307,105 +357,135 @@ function mount(el, host) {
   if (stand && hud) stand.lift(sl => hud.liftOf(sl));
   const session = root.S88RoomSession ? root.S88RoomSession.make({
     stage: box, run, host,
-    onFocusSlot: sl => { choose('g' + sl); flyLook({ slot: sl }); },
+    onFocusSlot: (/** @type {number} */ sl) => { choose('g' + sl); flyLook({ slot: sl }); },
     chosenSlot: () => chosen()?.slot ?? -1,
   }) : null;
 
   // ---- Live note playing on instruments directly in the room
+  /** @type {Map<number, number>} */
   const down = new Map();
+  /** @param {number} n @param {boolean} on @param {unknown} [_e] @param {number} [how] */
   const press = (n, on, _e, how = 104) => {
-    const own = track(), t = own < 0 ? own : crew.hand(chosen()?.slot ?? (nearTo >= 0 ? nearTo : table()?.chosen), own);
+    const own = track(), targetSlot = chosen()?.slot ?? (nearTo >= 0 ? nearTo : (table()?.chosen ?? -1)), t = own < 0 ? own : crew.hand(targetSlot, own);
     if (t < 0) return;
     if (on) { if (M.start) M.start(); M.liveNoteOn(t, n, how); down.set(n, t); }
-    else if (down.has(n)) { M.liveNoteOff(down.get(n), n); down.delete(n); }
+    else { const prevTrack = down.get(n); if (prevTrack != null) { M.liveNoteOff(prevTrack, n); down.delete(n); } }
   };
 
   // ---- Physics shove & throw belt & instrument hands
-  let grip = null, held = '', written = 0, handsAsked = false;
+  /** @type {TableHandGrip | null} */
+  let grip = null;
+  let held = '', written = 0, handsAsked = false;
   const Hands = root.S88TableHands, solids = () => T.loop(M.song);
-  const write = () => { const p = grip.places(); if (p.things.length || p.mics.length) run('room.place', { ...p, held: !!(hand && hand.gripped) }, held); grip.song = M.song; written = performance.now(); };
-  const drop = () => { if (!grip) return; const g = grip; grip = null; stand.grip(null); g.end(); };
+  const write = () => { if (!grip) return; const p = grip.places(); if (p.things.length || p.mics.length) run('room.place', { ...p, held: !!(hand && hand.gripped) }, held); grip.song = M.song; written = performance.now(); };
+  const drop = () => { if (!grip) return; const g = grip; grip = null; stand?.grip(null); g.end(); };
   const settle = () => { if (!grip) return; if (M.song !== grip.song) { drop(); return; } grip.let_go(); for (let i = 0; i < 300 && grip.step(1 / 120); ++i); write(); drop(); soon(); };
-  const hold = (id, name_) => { settle(); grip = Hands.make(T, table(), solids(), id); held = name_; if (grip) { grip.song = M.song; stand.grip(grip); } return !!grip; };
-  const shove = dt => {
+  const hold = (/** @type {string} */ id, /** @type {string} */ name_) => { settle(); const s = table(); if (!s) return false; grip = Hands.make(T, s, solids(), id); held = name_; if (grip) { grip.song = M.song; stand?.grip(grip); } return !!grip; };
+  const shove = (/** @type {number} */ dt) => {
     if (!grip) return;
     if (M.song !== grip.song) { drop(); soon(); return; }
     const more = grip.step(dt), free = !hand || !hand.gripped;
     if (!more && free) { write(); drop(); soon(); return; }
     if (more && performance.now() - written > 60) write();
   };
+  /** @param {string} id @param {number} x @param {number} y @param {number | null} turn @param {string} name_ */
   const stepMove = (id, x, y, turn, name_) => {
     settle();
-    const p = Hands.ready() && Hands.push(T, table(), solids(), id, x, y, turn);
-    if (p) return run('room.place', p, name_);
+    const s = table();
+    const p = s && Hands.ready() ? Hands.push(T, s, solids(), id, x, y, turn) : null;
+    if (p) return run('room.place', { ...p }, name_);
     return id[0] === 'm' ? run('room.mic', { k: +id.slice(1), x, y }, name_)
       : turn != null ? run('room.turn', { slot: +id.slice(1), value: turn }, name_)
       : run('room.move', { slot: +id.slice(1), x, y }, name_);
   };
 
-  const fingers = new Map(); let hand = null, tapped = 0, tappedPick = '', lingers = 0;
-  const says = (xy, text) => {
+  /** @type {Map<number, TableVec2>} */
+  const fingers = new Map();
+  /** @type {PageHandGesture | null} */
+  let hand = null;
+  let tapped = 0, tappedPick = '';
+  /** @type {ReturnType<typeof setTimeout> | undefined} */
+  let lingers;
+  const says = (/** @type {TableVec2} */ xy, /** @type {string} */ text) => {
     long.hidden = false;
     if (long.textContent !== text) { long.textContent = text; hud?.announce(text); }
     const w = long.offsetWidth;
     long.style.transform = `translate(${clamp(xy[0] - w / 2, 8, Math.max(8, canvas.clientWidth - w - 8))}px, ${xy[1] > 110 ? xy[1] - 78 : xy[1] + 44}px)`;
   };
-  const wheels = s => s.things.filter(t => T.kind(t.kind).pins);
-  const pegAt = (t, i) => t.pins.filter(q => Math.floor(q[0] + 0.5) % T.steps(t) === i).sort((a, b) => b[1] - a[1])[0];
-  const noted = (t, high) => { const n = T.noteAt(t, high, M.song); return n == null ? null : M.noteName(n); };
+  const wheels = (/** @type {TableState} */ s) => s.things.filter(t => T.kind(t.kind).pins);
+  const pegAt = (/** @type {TableThing} */ t, /** @type {number} */ i) => t.pins.filter(q => Math.floor(q[0] + 0.5) % T.steps(t) === i).sort((a, b) => b[1] - a[1])[0];
+  const noted = (/** @type {TableThing} */ t, /** @type {number} */ high) => { const n = T.noteAt(t, high, M.song); return n == null ? null : M.noteName(n); };
+  /** @param {number} sl @param {number} i @param {TablePin | undefined} q @param {number | undefined} high @param {string | undefined} merge */
   const toggle = (sl, i, q, high, merge) => {
     const t = T.at(table(), sl);
+    if (!t) return;
     if (q && (high == null || noted(t, q[1]) === noted(t, high))) run('room.unpin', { slot: sl, step: q[0] }, merge);
-    else run('room.pin', { slot: sl, step: q ? q[0] : i, high: high ?? (noted(t, 50) ? t.pins.reduce((b, p) => (Math.abs(p[0] - i) < Math.abs(b[0] - i) ? p : b), [99, 50])[1] : i % 4 ? 66 : 84) }, merge);
+    else run('room.pin', { slot: sl, step: q ? q[0] : i, high: high ?? (noted(t, 50) ? t.pins.reduce((b, p) => (Math.abs(p[0] - i) < Math.abs(b[0] - i) ? p : b), /** @type {TablePin} */ ([99, 50]))[1] : i % 4 ? 66 : 84) }, merge);
   };
-  const cell = (o, xy) => { let best = { d: 1e9 }; for (let i = 0; i < o.n; ++i) for (const high of o.tracks) { const p = room.at(o.spot(i, high)), d = Math.hypot(p[0] - xy[0], p[1] - xy[1]); if (d < best.d) best = { d, step: i, high }; } return best; };
+  /** @param {StandHoleInfo} o @param {TableVec2} xy */
+  const cell = (o, xy) => { let best = { d: 1e9, step: 0, high: 0 }; if (!room) return best; for (let i = 0; i < o.n; ++i) for (const high of o.tracks) { const p = room.at(o.spot(i, high)), d = Math.hypot(p[0] - xy[0], p[1] - xy[1]); if (d < best.d) best = { d, step: i, high }; } return best; };
+  /** @param {TableThing} x @param {TableVec2} xy @param {TableVec2 | null} f @param {string} id @param {boolean} touch @returns {{ d: number, hand: PageHandGesture } | null} */
   const holeOf = (x, xy, f, id, touch) => {
+    if (!room || !stand) return null;
     const o = stand.holes(x.slot), pick = 'g' + x.slot; if (!o) return null;
     if (o.tracks.length) {
-      const near = cell(o, xy), z = o.tracks.length > 1 ? Math.abs(room.at(o.spot(0, o.tracks[0]))[0] - room.at(o.spot(o.n / 2, o.tracks[0]))[0]) / o.n : 0;
+      const tr0 = o.tracks[0] ?? 0;
+      const near = cell(o, xy), z = o.tracks.length > 1 ? Math.abs(room.at(o.spot(0, tr0))[0] - room.at(o.spot(o.n / 2, tr0))[0]) / o.n : 0;
       return near.d < Math.max(touch ? 16 : 9, z) && z > (touch ? 9 : 5) ? { d: near.d, hand: { what: 'pin', pick, slot: x.slot, step: near.step, high: near.high, q: pegAt(x, near.step), id, from: xy } } : null;
     }
-    const l = o.at.map(p => room.at(p)), near = l.map((p, i) => [Math.hypot(p[0] - xy[0], p[1] - xy[1]), i]).sort((a, b) => a[0] - b[0]), j = near[0][1], next = l[(j + 1) % o.n], gap = Math.hypot(next[0] - l[j][0], next[1] - l[j][1]);
-    if (!(gap > (touch ? 17 : 9) && near[0][0] < Math.max(touch ? 20 : 11, gap * 0.6))) return null;
-    const q = pegAt(x, j), t = room.at(o.spot(j + 0.4)), w = Math.hypot(t[0] - l[j][0], t[1] - l[j][1]) || 1;
-    return { d: near[0][0], hand: { what: 'peg', pick, slot: x.slot, step: j, q, id, from: xy, along: [(t[0] - l[j][0]) / w, (t[1] - l[j][1]) / w], a: f ? Math.atan2(f[1] - o.y, f[0] - o.x) : 0 } };
+    const l = o.at.map(p => room.at(p)), near = l.map((p, i) => /** @type {[number, number]} */ ([Math.hypot(p[0] - xy[0], p[1] - xy[1]), i])).sort((a, b) => a[0] - b[0]);
+    const n0 = near[0]; if (!n0) return null;
+    const j = n0[1], lj = l[j], next = l[(j + 1) % o.n]; if (!lj || !next) return null;
+    const gap = Math.hypot(next[0] - lj[0], next[1] - lj[1]);
+    if (!(gap > (touch ? 17 : 9) && n0[0] < Math.max(touch ? 20 : 11, gap * 0.6))) return null;
+    const q = pegAt(x, j), t = room.at(o.spot(j + 0.4)), w = Math.hypot(t[0] - lj[0], t[1] - lj[1]) || 1;
+    return { d: n0[0], hand: { what: 'peg', pick, slot: x.slot, step: j, q, id, from: xy, along: [(t[0] - lj[0]) / w, (t[1] - lj[1]) / w], a: f ? Math.atan2(f[1] - o.y, f[0] - o.x) : 0 } };
   };
   const soon = () => { if (frameAsked) return; frameAsked = root.requestAnimationFrame(() => { frameAsked = 0; if (live) { if (P.dragging || grip) follow(); else paint(); } }); };
-  const hands_ = room && {
+  /** @type {TableHandsContext | null} */
+  const hands_ = room && stand ? {
     run, say, keep: () => {}, worn, says, stand, room, table, choose: id => choose(id, true), press,
     takes: sl => take(sl), kept: () => kept(), deeper, mine: sl => !hud || nearTo === sl || sel === 'g' + sl,
     chosen: sl => { choose('g' + sl); hud?.openRing(sl); }, twice: sl => { if (nearTo !== sl && stand.hasNear(sl)) goTo('g' + sl); },
     // A monitoring or selection button can change a lamp without editing the song.
     paint: () => { last = ''; soon(); }, hush: () => { long.hidden = true; },
     linger: () => { clearTimeout(lingers); lingers = setTimeout(() => { if (!hand) long.hidden = true; }, 1800); },
-  };
-  const piano = room && root.S88TablePiano.make(hands_);
-  const grips = room && root.S88TableGrip.make(hands_);
-  const cables = room && root.S88RoomCables?.make({...hands_,reveal:()=>{ if (nearTo<0) return false; outer(); return true; }});
-  const panels = room && root.S88RoomHand.make({ ...hands_,
-    approach(sl, module) {
+  } : null;
+  const piano = hands_ ? root.S88TablePiano.make(hands_) : null;
+  const grips = hands_ ? root.S88TableGrip.make(hands_) : null;
+  const cables = hands_ && root.S88RoomCables ? root.S88RoomCables.make({ ...hands_, reveal: () => { if (nearTo < 0) return false; outer(); return true; } }) : null;
+  const panels = hands_ ? root.S88RoomHand.make({ ...hands_,
+    approach(/** @type {number} */ sl, /** @type {unknown} */ module) {
       hud?.closeRing();
       if (module) moduleAt(sl, module);
       else nearer(sl, true);
-    }
-  });
-  const held_ = room ? [cables, panels, piano, grips].filter(Boolean) : [];
-  const tray = room && root.S88TableThrow.make({ run, room, table, says, stage: box, chosen: () => chosen()?.slot, paint: soon, hush: () => { long.hidden = true; } });
+    },
+  }) : null;
+  /** @type {TableHandSubController[]} */
+  const held_ = [];
+  if (cables) held_.push(cables);
+  if (panels) held_.push(panels);
+  if (piano) held_.push(piano);
+  if (grips) held_.push(grips);
+  const tray = room ? root.S88TableThrow.make({ run, room, table, says, stage: box, chosen: () => chosen()?.slot, paint: soon, hush: () => { long.hidden = true; } }) : null;
   if (tray) box.append(tray.box);
   parts = root.S88TableTape.make({ run, btn: () => null, set: () => null, say, says, room, table, taped, choose: id => choose(id), sel: () => sel, paint: soon, canvas, stage: box, hush: () => { long.hidden = true; } });
 
+  /** @param {PointerEvent | WheelEvent} ev @returns {TableVec2} */
   const at = ev => { const r = canvas.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
-  const drivesAll = sl => { const s = table(), t = sl == null ? null : T.at(s, sl); return !!t && !!T.kind(t.kind).gear?.drives && Object.values(T.trains(s)).filter(q => q.root === sl).length > 1; };
+  const drivesAll = (/** @type {number | undefined} */ sl) => { const s = table(), t = s && sl != null ? T.at(s, sl) : null; return !!s && !!t && !!T.kind(t.kind).gear?.drives && Object.values(T.trains(s)).filter(q => q.root === sl).length > 1; };
 
+  /** @param {PointerEvent} ev */
   const begin = ev => {
-    if (!room) return;
+    if (!room || !stand) return;
     const xy = at(ev);
     const wasRingSlot = hud?.ringSlot?.() ?? -1;
     // (a right click never presses what is in an open ring: it asks again, at its own place)
     if (ev.button === 2 || (ev.button === 0 && ev.ctrlKey)) hud?.closeRing();
     if (hud?.onPointerDown(ev, xy)) { tapped = 0; tappedPick = ''; canvas.setPointerCapture(ev.pointerId); ev.preventDefault(); return; }
     const dismissedRingSlot = wasRingSlot >= 0 && (hud?.ringSlot?.() ?? -1) < 0 ? wasRingSlot : -1;
-    if (!table()) return;
+    const s = table();
+    if (!s) return;
     canvas.focus({ preventScroll: true });
     // Camera gestures own their pointer before a key, handle or part can
     // start a note or move a body. Ordinary play still supports chords.
@@ -416,56 +496,64 @@ function mount(el, host) {
       tapped = 0; tappedPick = ''; opens = false;
       canvas.setPointerCapture(ev.pointerId);
       fingers.set(ev.pointerId, xy);
-      if (fingers.size === 2) hand = { what: 'pinch', was: [...fingers.values()] };
+      if (fingers.size === 2) { const vals = [...fingers.values()]; if (vals[0] && vals[1]) hand = { what: 'pinch', was: [vals[0], vals[1]] }; }
       else if (fingers.size === 1) hand = right || ev.altKey
         ? { what: 'view', menu: right, from: xy, yaw: room.state.view.yaw, pitch: room.state.view.pitch }
         : { what: 'pan', from: xy, last: xy, camera: true };
       return;
     }
-    if (tray.begin(ev, xy, canvas)) { tapped = 0; tappedPick = ''; return; }
+    if (tray?.begin(ev, xy, canvas)) { tapped = 0; tappedPick = ''; return; }
     const touch = ev.pointerType === 'touch';
     canvas.setPointerCapture(ev.pointerId);
-    if (!grip && grips.aboveKeys(xy) && grips.begin(ev, xy, fingers.size > 0)) return;
+    if (!grip && grips?.aboveKeys(xy) && grips.begin(ev, xy, fingers.size > 0)) return;
     if (!grip && held_.some(q => !cables?.watching(ev.pointerId) && q.begin(ev, xy, fingers.size > 0))) return;
     fingers.set(ev.pointerId, xy);
-    if (fingers.size === 2) { if (hand?.part) parts.end(hand.part, ev, hand.id); if (hand && hand.moved) let_go(); hand = { what: 'pinch', was: [...fingers.values()] }; return; }
+    if (fingers.size === 2) { if (hand?.part && hand.id) parts.end(hand.part, ev, hand.id); if (hand && hand.moved) let_go(); const vals = [...fingers.values()]; if (vals[0] && vals[1]) hand = { what: 'pinch', was: [vals[0], vals[1]] }; return; }
     if (cables?.watching(ev.pointerId) && ev.button === 0) {
-      hand = { what:'pan', from:xy, last:xy };
+      hand = { what: 'pan', from: xy, last: xy };
       return;
     }
     if (ev.button === 2 || ev.altKey) { hand = { what: 'view', from: xy, yaw: room.state.view.yaw, pitch: room.state.view.pitch }; return; }
 
-    const s = table(), past = nearTo >= 0 && !stand.sees(nearTo, ...xy), near_ = room.pick(xy[0], xy[1], touch ? 22 : 10);
+    const past = nearTo >= 0 && !stand.sees(nearTo, xy[0], xy[1]), near_ = room.pick(xy[0], xy[1], touch ? 22 : 10);
     const got = past && near_?.id === 'g' + nearTo ? null : near_, id = 'tb' + (++drags);
     hand = { what: 'pan', from: xy, last: xy, id };
-    if (!got || (got.id[0] === 'g' && T.kind(T.at(s, +got.id.slice(1)).kind).gear)) {
+    const gotThing = got?.id[0] === 'g' ? T.at(s, +got.id.slice(1)) : null;
+    if (!got || (gotThing && T.kind(gotThing.kind).gear)) {
       const f = room.floor(xy[0], xy[1]);
-      const best = wheels(s).map(x => holeOf(x, xy, f, id, touch)).filter(q => q && (!got || q.hand.pick === got.id || q.d < (touch ? 9 : 5))).sort((a, b) => a.d - b.d)[0];
+      const candidates = wheels(s).map(x => holeOf(x, xy, f, id, touch)).filter(/** @returns {q is { d: number, hand: PageHandGesture }} */ q => Boolean(q && (!got || q.hand.pick === got.id || q.d < (touch ? 9 : 5)))).sort((a, b) => a.d - b.d);
+      const best = candidates[0];
       if (best) { hand = best.hand; ev.preventDefault(); return; }
     }
     const part = !got || parts.mine(got.id) || parts.mine(sel) ? (stand.near(xy[0], xy[1], touch ? 22 : 12) >= 0 && !got ? null : parts.begin(xy, touch, got)) : null;
     if (part) { hand = { what: 'part', from: xy, id, pick: part.pick, part }; ev.preventDefault(); return; }
     if (got) {
       const k = +got.id.slice(1), f = room.floor(xy[0], xy[1]);
-      const foot = room.at(got.id[0] === 'g' ? [T.at(s, k).x, 0, T.at(s, k).y] : [s.mics[k][0], 0, s.mics[k][1]]);
-      const up = room.middle(got.id), head = room.at([up[0], up[1] * 1.8, up[2]]);
+      const isThing = got.id[0] === 'g', thingAt = isThing ? T.at(s, k) : null, micAt = !isThing ? s.mics[k] : null;
+      if (isThing && !thingAt) return;
+      if (!isThing && !micAt) return;
+      const foot = room.at(thingAt ? [thingAt.x, 0, thingAt.y] : [micAt ? micAt[0] : 0, 0, micAt ? micAt[1] : 0]);
+      const up = room.middle(got.id) || [0, 0, 0, 0], head = room.at([up[0], up[1] * 1.8, up[2]]);
       const high = (foot[1] - xy[1]) / Math.max(20, foot[1] - head[1]);
-      const x = got.id[0] === 'g' ? T.at(s, k) : { x: s.mics[k][0], y: s.mics[k][1] };
-      const flat = f && got.id[0] === 'g' && T.kind(x.kind).gear && room.state.view.pitch > 0.6 && Math.hypot(f[0] - x.x, f[1] - x.y) > T.rim(x) * 0.6 && Math.hypot(f[0] - x.x, f[1] - x.y) < T.rim(x) + 1;
-      const hs = got.id[0] === 'g' ? T.kind(x.kind).handles : [];
-      hand = { what: !flat && !(got.id[0] === 'g' && (T.kind(x.kind).lays || T.kind(x.kind).strings)) && high > 0.34 && (hs.length || got.id[0] === 'm') ? 'play' : 'move', pick: got.id, k, id, from: xy, dx: f ? x.x - f[0] : 0, dy: f ? x.y - f[1] : 0, slot: x.slot, handles: hs, z: got.id[0] === 'm' ? s.mics[k][2] : 0, by: got.id[0] === 'm' ? head[2] / room.state.unit : 1, goNear: dismissedRingSlot >= 0 && got.id === 'g' + dismissedRingSlot && stand.hasNear(dismissedRingSlot) };
+      const xPos = thingAt ? thingAt.x : (micAt ? micAt[0] : 0), yPos = thingAt ? thingAt.y : (micAt ? micAt[1] : 0);
+      const kind = thingAt ? T.kind(thingAt.kind) : null;
+      const flat = !!(f && thingAt && kind?.gear && room.state.view.pitch > 0.6 && Math.hypot(f[0] - xPos, f[1] - yPos) > T.rim(thingAt) * 0.6 && Math.hypot(f[0] - xPos, f[1] - yPos) < T.rim(thingAt) + 1);
+      const hs = kind ? kind.handles : [];
+      hand = { what: !flat && !(thingAt && (kind?.lays || kind?.strings)) && high > 0.34 && (hs.length || got.id[0] === 'm') ? 'play' : 'move', pick: got.id, k, id, from: xy, dx: f ? xPos - f[0] : 0, dy: f ? yPos - f[1] : 0, ...(thingAt ? { slot: thingAt.slot } : {}), handles: hs, z: micAt ? micAt[2] : 0, by: micAt ? head[2] / room.state.unit : 1, goNear: dismissedRingSlot >= 0 && got.id === 'g' + dismissedRingSlot && stand.hasNear(dismissedRingSlot) };
       ev.preventDefault(); return;
     }
     const i = stand.near(xy[0], xy[1], touch ? 22 : 12);
-    if (i >= 0) hand = { what: 'level', pick: 's' + i, i, id, from: xy, value: s.strings[i][4] };
+    const str = i >= 0 ? s.strings[i] : undefined;
+    if (i >= 0 && str) hand = { what: 'level', pick: 's' + i, i, id, from: xy, value: str[4] };
   };
 
+  /** @param {PointerEvent} ev */
   const move = ev => {
-    if (!room) return;
+    if (!room || !stand) return;
     const xy = at(ev);
     if (hud?.onPointerMove(ev, xy)) return;
-    if (!table() || tray.move(ev)) return;
     const s = table();
+    if (!s || tray?.move(ev)) return;
     if (held_.some(q => q.move(ev, xy))) return;
     if (!fingers.has(ev.pointerId)) {
       const got = room.pick(xy[0], xy[1], 10);
@@ -477,14 +565,16 @@ function mount(el, host) {
     if (!hand) return;
     const far = hand.from ? Math.hypot(xy[0] - hand.from[0], xy[1] - hand.from[1]) : 9;
     if (hand.what === 'pinch') {
-      if (fingers.size < 2) return;
-      const [a, b] = [...fingers.values()], [c, d] = hand.was, mid = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+      if (fingers.size < 2 || !hand.was) return;
+      const vals = [...fingers.values()], a = vals[0], b = vals[1], [c, d] = hand.was;
+      if (!a || !b) return;
+      const mid = (/** @type {TableVec2} */ p, /** @type {TableVec2} */ q) => /** @type {TableVec2} */ ([(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]);
       const l0 = Math.max(12, Math.hypot(c[0] - d[0], c[1] - d[1])), l1 = Math.max(12, Math.hypot(a[0] - b[0], a[1] - b[1])), m = mid(a, b);
       let w = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.atan2(d[1] - c[1], d[0] - c[0]); w -= Math.round(w / 6.2832) * 6.2832;
       hand.was = [a, b]; room.pan(mid(c, d), m); room.pinch(m[0], m[1], l1 / l0, l0 > 60 ? w : 0); return;
     }
     if (hand.menu && far < 5) return; // (a right click trembles)
-    if (hand.what === 'view') { hand.menu = false; room.turn(hand.yaw - (xy[0] - hand.from[0]) * 0.006, hand.pitch + (xy[1] - hand.from[1]) * 0.005); return; }
+    if (hand.what === 'view' && hand.from) { hand.menu = false; room.turn((hand.yaw ?? 0) - (xy[0] - hand.from[0]) * 0.006, (hand.pitch ?? 0) + (xy[1] - hand.from[1]) * 0.005); return; }
     if (!hand.moved && far < 5) return;
     if (!hand.moved) {
       hand.moved = true;
@@ -492,59 +582,63 @@ function mount(el, host) {
       if (hand.pick) choose(hand.pick, true, hand.id);
       if (hand.what === 'move' && drivesAll(hand.slot)) hand.what = 'shift';
       if (hand.what !== 'pan') { P.dragging = true; room.held(true); }
-      if (hand.what === 'move' || hand.what === 'turn') hand.gripped = hold(hand.pick || 'g' + hand.slot, hand.id); else settle();
+      if ((hand.what === 'move' || hand.what === 'turn') && hand.id) hand.gripped = hold(hand.pick || 'g' + hand.slot, hand.id); else settle();
       canvas.style.cursor = hand.what === 'pan' ? 'move' : 'grabbing';
     }
-    if (hand.what === 'pan') { room.pan(hand.last, xy); hand.last = xy; return; }
-    if (hand.what === 'part') { parts.move(hand.part, xy, ev, hand.id); return; }
+    if (hand.what === 'pan' && hand.last) { room.pan(hand.last, xy); hand.last = xy; return; }
+    if (hand.what === 'part' && hand.part && hand.id) { parts.move(hand.part, xy, ev, hand.id); return; }
     const f = room.floor(xy[0], xy[1]);
-    if (hand.what === 'move') {
-      if (!f) return; const x = f[0] + hand.dx, y = f[1] + hand.dy;
+    if (hand.what === 'move' && hand.pick) {
+      if (!f) return; const x = f[0] + (hand.dx ?? 0), y = f[1] + (hand.dy ?? 0);
       if (hand.gripped) { if (grip) grip.to(x, y); const p = grip && grip.pose(hand.pick); says(xy, p && hand.pick[0] === 'g' ? msg('tabletop-at', { x: Math.round(p.x), y: Math.round(p.y) }) : called(hand.pick)); return; }
-      if (hand.pick[0] === 'g') { run('room.move', { slot: hand.slot, x, y }, hand.id); const t = T.at(table(), hand.slot); says(xy, msg('tabletop-at', { x: Math.round(t.x), y: Math.round(t.y) })); }
+      if (hand.pick[0] === 'g' && hand.slot != null) { run('room.move', { slot: hand.slot, x, y }, hand.id); const t = T.at(table(), hand.slot); if (t) says(xy, msg('tabletop-at', { x: Math.round(t.x), y: Math.round(t.y) })); }
       else { run('room.mic', { k: hand.k, x, y }, hand.id); says(xy, called(hand.pick)); }
       return;
     }
-    if (hand.what === 'shift') { if (!f) return; run('room.shift', { slot: hand.slot, x: f[0] + hand.dx, y: f[1] + hand.dy }, hand.id); const t = T.at(table(), hand.slot); says(xy, msg('tabletop-at', { x: Math.round(t.x), y: Math.round(t.y) })); return; }
-    if (hand.what === 'peg') {
+    if (hand.what === 'shift' && hand.slot != null) { if (!f) return; run('room.shift', { slot: hand.slot, x: f[0] + (hand.dx ?? 0), y: f[1] + (hand.dy ?? 0) }, hand.id); const t = T.at(table(), hand.slot); if (t) says(xy, msg('tabletop-at', { x: Math.round(t.x), y: Math.round(t.y) })); return; }
+    if (hand.what === 'peg' && hand.slot != null && hand.from && hand.along) {
       const o = stand.holes(hand.slot), dx = xy[0] - hand.from[0], dy = xy[1] - hand.from[1]; if (!o) return;
-      if (!hand.way) { hand.way = hand.q && Math.abs(dx * hand.along[0] + dy * hand.along[1]) > Math.hypot(dx, dy) * 0.72 ? 'round' : 'high'; hand.at = hand.q ? hand.q[0] : hand.step; hand.high = hand.q ? hand.q[1] : 60; hand.a = f ? Math.atan2(f[1] - o.y, f[0] - o.x) : hand.a; hand.was = hand.at; }
-      if (hand.way === 'high') { const high = clamp(Math.round(hand.high - dy * 0.9), 5, 100); run('room.pin', { slot: hand.slot, step: hand.at, high }, hand.id); says(xy, msg('tabletop-strikes-with', { high })); return; }
-      if (!f) return; let d = Math.atan2(f[1] - o.y, f[0] - o.x) - hand.a; d -= Math.round(d / 6.28319) * 6.28319; let to = hand.at - o.sign * d * o.n / 6.28319; const near = Math.round(to); if (Math.abs(to - near) < 0.16 && !ev.shiftKey) to = near; to = Math.round((((to % o.n) + o.n) % o.n) * 100) / 100;
-      if (C.when('room.slide', { slot: hand.slot, step: hand.was, to })) { run('room.slide', { slot: hand.slot, step: hand.was, to }, hand.id); hand.was = to; }
-      says(xy, msg('tabletop-peg-at', { step: Math.round((hand.was + 1) * 100) / 100 })); return;
+      if (!hand.way) { hand.way = hand.q && Math.abs(dx * hand.along[0] + dy * hand.along[1]) > Math.hypot(dx, dy) * 0.72 ? 'round' : 'high'; hand.at = hand.q ? hand.q[0] : (hand.step ?? 0); hand.high = hand.q ? hand.q[1] : 60; hand.a = f ? Math.atan2(f[1] - o.y, f[0] - o.x) : (hand.a ?? 0); hand.now = hand.at; }
+      if (hand.way === 'high') { const high = clamp(Math.round((hand.high ?? 60) - dy * 0.9), 5, 100); run('room.pin', { slot: hand.slot, step: hand.at, high }, hand.id); says(xy, msg('tabletop-strikes-with', { high })); return; }
+      if (!f) return; let d = Math.atan2(f[1] - o.y, f[0] - o.x) - (hand.a ?? 0); d -= Math.round(d / 6.28319) * 6.28319; let to = (hand.at ?? 0) - o.sign * d * o.n / 6.28319; const near = Math.round(to); if (Math.abs(to - near) < 0.16 && !ev.shiftKey) to = near; to = Math.round((((to % o.n) + o.n) % o.n) * 100) / 100;
+      if (C.when('room.slide', { slot: hand.slot, step: hand.now, to })) { run('room.slide', { slot: hand.slot, step: hand.now, to }, hand.id); hand.now = to; }
+      says(xy, msg('tabletop-peg-at', { step: Math.round(((hand.now ?? 0) + 1) * 100) / 100 })); return;
     }
-    if (hand.what === 'pin') {
-      const o = stand.holes(hand.slot), c = o && cell(o, xy), t = T.at(s, hand.slot); if (!c) return;
+    if (hand.what === 'pin' && hand.slot != null) {
+      const o = stand.holes(hand.slot), c = o && cell(o, xy), t = T.at(s, hand.slot); if (!c || !t) return;
       hand.now ??= hand.q ? hand.q[0] : null;
       if (hand.now == null) { if (!t.pins.some(q => Math.abs(q[0] - c.step) < 0.2)) { run('room.pin', { slot: hand.slot, step: c.step, high: c.high }, hand.id); hand.now = c.step; } }
       else if (Math.abs(hand.now - c.step) < 0.5) run('room.pin', { slot: hand.slot, step: hand.now, high: c.high }, hand.id);
       else if (C.when('room.slide', { slot: hand.slot, step: hand.now, to: c.step, high: c.high })) { run('room.slide', { slot: hand.slot, step: hand.now, to: c.step, high: c.high }, hand.id); hand.now = c.step; }
-      says(xy, noted(t, c.high)); return;
+      const noteText = noted(t, c.high);
+      if (noteText) says(xy, noteText); return;
     }
-    if (hand.what === 'level') { const value = clamp(hand.value + (hand.from[1] - xy[1]) * 0.6, 0, 100); run('room.string', { string: hand.i, value }, hand.id); says(xy, root.S88Units.percent(value)); return; }
-    if (hand.pick[0] === 'm') { const z = clamp(hand.z + (hand.from[1] - xy[1]) * hand.by, 5, 220); run('room.mic', { k: hand.k, z }, hand.id); says(xy, msg('tabletop-cm', { value: Math.round(z) })); return; }
-    if (!hand.dial) { const dx = Math.abs(xy[0] - hand.from[0]), dy = Math.abs(xy[1] - hand.from[1]), way = dx > dy * 1.3 ? 'across' : 'up', q = hand.handles.find(x => x[1] === way) || hand.handles[0], t = T.at(s, hand.slot); hand.dial = T.dial(T.kind(t.kind), q[0]); hand.way = q[1]; hand.value = T.value(t, q[0]); hand.from = xy; }
-    const by = (hand.way === 'across' ? xy[0] - hand.from[0] : hand.from[1] - xy[1]) * (ev.shiftKey ? 0.08 : 0.4), value = clamp(hand.value + by, 0, 100);
+    if (hand.what === 'level' && hand.from) { const value = clamp((hand.value ?? 0) + (hand.from[1] - xy[1]) * 0.6, 0, 100); run('room.string', { string: hand.i, value }, hand.id); says(xy, root.S88Units.percent(value)); return; }
+    if (hand.pick?.[0] === 'm' && hand.from) { const z = clamp((hand.z ?? 0) + (hand.from[1] - xy[1]) * (hand.by ?? 1), 5, 220); run('room.mic', { k: hand.k, z }, hand.id); says(xy, msg('tabletop-cm', { value: Math.round(z) })); return; }
+    if (!hand.dial && hand.from && hand.handles && hand.slot != null) { const dx = Math.abs(xy[0] - hand.from[0]), dy = Math.abs(xy[1] - hand.from[1]), way = dx > dy * 1.3 ? 'across' : 'up', q = hand.handles.find(x => x[1] === way) || hand.handles[0], t = T.at(s, hand.slot); if (!q || !t) return; hand.dial = T.dial(T.kind(t.kind), q[0]); hand.way = q[1]; hand.value = T.value(t, q[0]); hand.from = xy; }
+    if (!hand.dial || !hand.from) return;
+    const by = (hand.way === 'across' ? xy[0] - hand.from[0] : hand.from[1] - xy[1]) * (ev.shiftKey ? 0.08 : 0.4), value = clamp((hand.value ?? 0) + by, 0, 100);
     run('room.set', { slot: hand.slot, key: hand.dial.id, value }, hand.id);
     says(xy, hand.dial.name + ' ' + T.shown(hand.dial, value));
   };
 
-  const let_go = () => { if (grip) grip.let_go(); if (calm.matches) settle(); P.dragging = false; long.hidden = true; room.held(false); soon(); };
+  const let_go = () => { if (grip) grip.let_go(); if (calm.matches) settle(); P.dragging = false; long.hidden = true; room?.held(false); soon(); };
 
   // A right click: what is under it opens its menu, and the open floor or a wall offers what can stand there.
-  const offer = xy => {
-    const got = room.pick(xy[0], xy[1], 6), tape = got && parts.mine(got.id) ? taped()?.slot : null;
-    const slot = tape ?? (got?.id[0] === 'g' ? +got.id.slice(1) : -1);
-    if (panels?.over(xy,'looper')) return;
-    if (slot < 0) { hud?.addAt(xy); return; }
-    choose('g' + slot);
-    hud?.openRing(slot);
+  const offer = (/** @type {TableVec2} */ xy) => {
+    if (!room) return;
+    const got = room.pick(xy[0], xy[1], 6), tapeSlot = got && parts.mine(got.id) ? taped()?.slot : null;
+    const sl = tapeSlot ?? (got?.id[0] === 'g' ? +got.id.slice(1) : -1);
+    if (panels?.over(xy, 'looper')) return;
+    if (sl < 0) { hud?.addAt(xy); return; }
+    choose('g' + sl);
+    hud?.openRing(sl);
   };
+  /** @param {PointerEvent} ev */
   const end = ev => {
     if (hud?.onPointerUp(ev)) return;
     if (tray && tray.end(ev)) return;
-    if (room && held_.some(q => q === cables ? cables.end(ev,at(ev)) : q.end(ev))) {
+    if (room && held_.some(q => q === cables ? cables.end(ev, at(ev)) : q.end(ev))) {
       if (fingers.delete(ev.pointerId)) hand = null;
       return;
     }
@@ -552,9 +646,9 @@ function mount(el, host) {
     const g = hand; if (g && g.what === 'pinch' && fingers.size) return;
     hand = null; canvas.style.cursor = '';
     if (!g) return;
-    if (g.part) { parts.end(g.part, ev, g.id); if (!g.moved && g.part.held) return; }
+    if (g.part && g.id) { parts.end(g.part, ev, g.id); if (!g.moved && g.part.held) return; }
     if (g.camera) return;
-    if (g.menu && ev.type === 'pointerup') { offer(g.from); return; }
+    if (g.menu && g.from && ev.type === 'pointerup') { offer(g.from); return; }
     if (g.moved) { if (g.what !== 'pan' && g.what !== 'view') let_go(); return; }
     if (ev.type !== 'pointerup' || g.what === 'pinch' || g.what === 'view') return;
     const t = performance.now(), pickId = g.pick || '', twice = tapped > 0 && t - tapped < 330 && tappedPick === pickId;
@@ -571,13 +665,13 @@ function mount(el, host) {
       return;
     }
     if (nearTo >= 0 && g.pick !== 'g' + nearTo) { outer(); if (!g.pick) return; }
-    if (g.what === 'pin') {
+    if (g.what === 'pin' && g.pick && g.slot != null && g.step != null) {
       tapped = 0;
       choose(g.pick, true, g.id);
       toggle(g.slot, g.step, g.q, g.high, g.id);
       return;
     }
-    if (g.what === 'peg') {
+    if (g.what === 'peg' && g.pick && g.slot != null && g.step != null) {
       tapped = 0;
       choose(g.pick, true, g.id);
       toggle(g.slot, g.step, g.q, undefined, g.id);
@@ -589,11 +683,11 @@ function mount(el, host) {
     else hud?.closeRing();
   };
 
-  canvas.feedbackAt = (x, y) => { const got = room && table() && room.pick(x, y, 10); return got ? called(parts.named(got.id)) : ''; };
+  canvas.feedbackAt = (x, y) => { const got = room && table() ? room.pick(x, y, 10) : null; return got ? called(parts.named(got.id)) : ''; };
   canvas.addEventListener('pointerdown', begin);
   canvas.addEventListener('pointermove', move);
-  for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, end);
-  canvas.addEventListener('pointerleave', () => room && room.hover(''));
+  for (const n of /** @type {const} */ (['pointerup', 'pointercancel'])) canvas.addEventListener(n, end);
+  canvas.addEventListener('pointerleave', () => { if (room) room.hover(''); });
   canvas.addEventListener('contextmenu', ev => ev.preventDefault());
   canvas.addEventListener('wheel', ev => {
     if (!room || !table()) return;
@@ -603,29 +697,33 @@ function mount(el, host) {
     room.zoom(xy[0], xy[1], Math.exp(-clamp(by * (ev.ctrlKey ? 0.012 : 0.0028), -0.9, 0.9)));
   }, { passive: false });
 
+  /** @param {KeyboardEvent} ev */
   const onKey = ev => {
-    if (cables?.key(ev,chosen())) { ev.preventDefault(); ev.stopPropagation(); return; }
+    if (cables?.key(ev, chosen())) { ev.preventDefault(); ev.stopPropagation(); return; }
     if (ev.key === 'Escape' && hud?.panning()) { hud.setPan(false); ev.preventDefault(); ev.stopPropagation(); return; }
     if (hud?.onKeyDown(ev)) { ev.preventDefault(); ev.stopPropagation(); return; }
     const s = table(); if (!s || !room || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     const l = all(), t = chosen(), big = ev.shiftKey ? 10 : 2;
-    const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[ev.key];
+    /** @type {Record<string, TableVec2>} */
+    const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    const d = arrows[ev.key];
     let did = true;
     if (parts.key(ev)) { ev.preventDefault(); ev.stopPropagation(); return; }
     if (ev.key === '0' || ev.key === 'Home') whole();
     else if (ev.key === 's' && !ev.ctrlKey && !ev.metaKey) session?.toggle();
     else if (ev.key === 'b') back();
     else if (ev.key === '+' || ev.key === '=' || ev.key === '-') room.zoom(room.state.w / 2, room.state.h / 2, ev.key === '-' ? 1 / 1.4 : 1.4);
-    else if (ev.key === ',' || ev.key === '.') { const next = l[(l.indexOf(sel) + (ev.key === '.' ? 1 : -1) + l.length) % l.length]; choose(next); if (next[0] === 'g') hud?.openRing(+next.slice(1)); }
+    else if (ev.key === ',' || ev.key === '.') { const next = l[(l.indexOf(sel) + (ev.key === '.' ? 1 : -1) + l.length) % l.length] || ''; choose(next); if (next[0] === 'g') hud?.openRing(+next.slice(1)); }
     else if (ev.key === 'Enter' && t) hud?.openPlate(t.slot);
     else if (d && t) stepMove(sel, t.x + d[0] * big, t.y + d[1] * big, null, 'key' + sel);
-    else if (d && sel[0] === 'm') { const k = +sel[1]; stepMove(sel, s.mics[k][0] + d[0] * big, s.mics[k][1] + d[1] * big, null, 'key' + sel); }
+    else if (d && sel[0] === 'm') { const k = +(sel[1] ?? 0), mic = s.mics[k]; if (mic) stepMove(sel, mic[0] + d[0] * big, mic[1] + d[1] * big, null, 'key' + sel); }
     else if (d) { if (ev.shiftKey) { const v = room.state.view; room.turn(v.yaw + d[0] * 0.12, v.pitch - d[1] * 0.08); } else room.step(d[0], -d[1]); }
     else if ((ev.key === '[' || ev.key === ']') && t) stepMove(sel, t.x, t.y, t.turn + (ev.key === ']' ? 15 : -15), 'key' + sel);
     else if (ev.key === 'Delete' || ev.key === 'Backspace') { if (t) { choose('', true); run('room.take', { slot: t.slot }); } else did = false; }
     else did = false;
     if (did) { ev.preventDefault(); ev.stopPropagation(); }
   };
+  /** @param {KeyboardEvent} ev */
   const onWindowKey = ev => {
     if (ev.defaultPrevented || ev.target === canvas) return;
     if (ev.key === 'Escape' && hud?.panning()) { hud.setPan(false); ev.preventDefault(); ev.stopPropagation(); return; }
@@ -635,22 +733,26 @@ function mount(el, host) {
   root.addEventListener?.('keydown', onWindowKey);
 
   // ---- Paint & frame loop (sleeps when nothing moves)
-  const PREVIEW = T.state(T.START[0]);
-  const bare = s => { const t = s && taped(); const looks = { light: s ? s.light : 80, style: s?.style };
+  const firstStart = T.START[0];
+  const PREVIEW = firstStart ? T.state(firstStart) : null;
+  const bare = (/** @type {TableState | null} */ s) => { const t = s && taped(); const looks = { light: s ? s.light : 80, style: s?.style };
     return t ? { ...t.tape, ...looks } : { things: [], heads: [], way: [], ...looks }; };
-  const key = () => JSON.stringify([track(), M.song.tracks[track()]?.host?.state || 0, M.song.tracks.map(t => [t.name, t.stands, t.host?.id === 'stand' && t.host]), M.song.key, M.song.scale, taped() ? { ...M.song.tapeTable, tape: 0 } : 0, parts.stamp()]);
-  const follow = () => { const s = table(); if (room && s) { stand.table(s); room.table(bare(s)); } };
+  const key = () => JSON.stringify([track(), M.song.tracks[track()]?.host?.state || 0, M.song.tracks.map(t => [t.name, t.stands, t.host?.id === 'stand' && t.host]), M.song.key, M.song.scale, taped() ? { .../** @type {Record<string, unknown>} */ (M.song.tapeTable), tape: 0 } : 0, parts.stamp()]);
+  const follow = () => { const s = table(); if (room && stand && s) { stand.table(s); room.table(bare(s)); } };
 
-  const pins = s => {
-    const w = room.state.w, H = room.state.h; let to = null;
-    if (s) for (const t of s.things) { const g = stand.look(t.kind)?.grips && stand.grips(t.slot).find(q => q.edge); if (g && (g.xy[0] < 12 || g.xy[1] < 12 || g.xy[0] > w - 12 || g.xy[1] > H - 12) && stand.touch(t.slot, w / 2, H * 0.6)) { to = { slot: t.slot, dial: g.dial }; break; } }
+  const pins = (/** @type {TableState | null} */ s) => {
+    if (!room || !stand) return;
+    const w = room.state.w, H = room.state.h;
+    /** @type {{ slot: number, dial: string } | null} */
+    let to = null;
+    if (s) for (const t of s.things) { const g = stand.look(t.kind)?.grips ? stand.grips(t.slot).find(q => q.edge) : undefined; if (g && g.dial && (g.xy[0] < 12 || g.xy[1] < 12 || g.xy[0] > w - 12 || g.xy[1] > H - 12) && stand.touch(t.slot, w / 2, H * 0.6)) { to = { slot: t.slot, dial: g.dial }; break; } }
     if (pull && pinned) to = pinned; pin.hidden = !to; pinned = to; if (!to) return;
     const t = T.at(s, to.slot); if (!t) { pinned = pull = null; pin.hidden = true; return; }
     const d = T.dial(T.kind(t.kind), to.dial), v = T.value(t, to.dial), shown = T.shown(d, v);
     if (pin.dataset.at === d.name + shown) return;
-    pin.dataset.at = d.name + shown; pin.style.setProperty('--at', v / 100);
-    pin.setAttribute('aria-label', d.name); pin.setAttribute('aria-valuenow', Math.round(v)); pin.setAttribute('aria-valuetext', shown);
-    pin.firstChild.textContent = d.name;
+    pin.dataset.at = d.name + shown; pin.style.setProperty('--at', String(v / 100));
+    pin.setAttribute('aria-label', d.name); pin.setAttribute('aria-valuenow', String(Math.round(v))); pin.setAttribute('aria-valuetext', shown);
+    if (pin.firstChild) pin.firstChild.textContent = d.name;
   };
 
   function paint() {
@@ -661,7 +763,7 @@ function mount(el, host) {
     if (nearTo >= 0 && !(s && T.at(s, nearTo))) { nearTo = -1; inner = []; if (room) room.all(true); }
     tray?.paint(s, Boolean(hud?.isModal?.()));
     session?.paint();
-    if (room) {
+    if (room && stand) {
       room.pads(16, 56, 16, 16);
       room.table(bare(s));
       stand.table(s || PREVIEW);
@@ -670,50 +772,60 @@ function mount(el, host) {
     was = M.song; stamp = key();
   }
 
-  let t0 = 0, turned = '', last = '', heard = null, told = null, stirred = 0, arrived = 0, inView = true;
+  let t0 = 0, turned = '', last = '', stirred = 0, arrived = 0, inView = true;
+  /** @type {TableStatus | null | undefined} */
+  let heard = null;
+  /** @type {string | null | undefined} */
+  let told = null;
   const turns = () => { const n = A.tapeNow(); return !!taped() && (n?.state === 'REC' || (n?.state === 'PLAY' && Math.abs(n.speed || 0) > 1e-3)); };
+  /** @param {TableStatus | null | undefined} n @param {number} ms @param {boolean} hudBusy */
   const stirs = (n, ms, hudBusy) => {
+    if (!room || !stand) return false;
     const v = room.state.view, g = room.state.goal, w = canvas.clientWidth + ' ' + canvas.clientHeight + ' ' + root.devicePixelRatio;
-    const loops = M.looper?.loops?.map(l => [l.state,l.pend,l.armBar,l.steps,l.track,l.level,l.fade,l.frames]);
-    const is = [loops,M.looper?.inputMissing,M.looper?.sel,A.U?.track,A.U?.mix?.sel?.g,A.U?.mix?.sel?.pad,A.U?.mix?.ab?.cur,M.monoMonitor,M.pdc,v.x, v.y, v.d, v.h, v.lens, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
-    let moves = is !== last || !!grip || tray.busy() || !!hand || stand.waits || stand.assembling?.() || A.playing() || turns() || hudBusy;
+    const loops = M.looper?.loops?.map(l => [l.state, l.pend, l.armBar, l.steps, l.track, l.level, l.fade, l.frames]);
+    const is = [loops, M.looper?.inputMissing, M.looper?.sel, A.U?.track, A.U?.mix?.sel?.g, A.U?.mix?.sel?.pad, A.U?.mix?.ab?.cur, M.monoMonitor, M.pdc, v.x, v.y, v.d, v.h, v.lens, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
+    let moves = is !== last || !!grip || !!tray?.busy() || !!hand || stand.waits || stand.assembling?.() || A.playing() || turns() || hudBusy;
     last = is;
-    if (n !== heard) { const now = n && JSON.stringify([Object.values(n.things || {}).map(l => l.map(q => Math.round(q * 200))), n.loose, n.bodies]); if (now !== told) moves = true; told = now; heard = n; }
-    if (stand && (room.state.guests?.video || room.state.guests?.optics?.some(o => o.kind === 'monitor'))) { const v = root.S88VideoPlay?.revision; if (arrived !== v) { arrived = v; moves = true; } }
+    if (n !== heard) { const nowStr = n && JSON.stringify([Object.values(n.things || {}).map(l => l.map(q => Math.round(q * 200))), n.loose, n.bodies]); if (nowStr !== told) moves = true; told = nowStr; heard = n; }
+    if (stand && (room.state.guests?.video || room.state.guests?.optics?.some(o => o.kind === 'monitor'))) { const rev = root.S88VideoPlay?.revision; if (arrived !== rev) { arrived = rev; moves = true; } }
     if (moves) stirred = ms;
     return ms - stirred < 2000;
   };
-  const tapeNow = ms => {
+  const tapeNow = (/** @type {number} */ ms) => {
+    if (!room || !tape) return;
     const q = taped(); if (!q) { room.now(null); return; }
     if (!barked) { barked = true; tape.barks(); }
     const n = tape.now(), moves = n.moves && n.moves.slice();
-    if (moves) q.tape.things.forEach((x, i) => { if (x.kind === 'MARBLE' && 4 * i + 1 < moves.length) { moves[4 * i] += q.x; moves[4 * i + 1] += q.y; } });
-    room.state.bpm = M.song.bpm; room.now({ ...n, moves }); tape.map(ms, n);
-    if (n.state !== turned) { turned = n.state; soon(); }
+    if (moves) q.tape.things.forEach((x, i) => { if (x.kind === 'MARBLE' && 4 * i + 1 < moves.length) { moves[4 * i] = (moves[4 * i] ?? 0) + q.x; moves[4 * i + 1] = (moves[4 * i + 1] ?? 0) + q.y; } });
+    room.state.bpm = M.song.bpm; room.now({ ...n, ...(moves ? { moves } : {}) }); tape.map(ms, n);
+    if (n.state !== turned) { turned = n.state || ''; soon(); }
   };
 
   const watching = new IntersectionObserver(([entry]) => {
+    if (!entry) return;
     inView = entry.isIntersecting;
     if (inView) last = '';
     else if (room?.state.guests?.optics?.some(o => o.kind === 'monitor') && !root.S88VideoPanel?.shown() && !root.S88BenchPanel?.shown()) root.S88VideoPlay.release();
   });
   watching.observe(canvas);
 
+  /** @param {number} ms */
   const frame = ms => {
     if (!live) return;
     if (!box.isConnected) { stop(); return; }
     wants = root.requestAnimationFrame(frame);
     if (document.hidden) return;
-    if (M.song !== was) { if (table()?.things.some(t=>t.seq || t.kind==='looper')) last=''; was = M.song; stirred = ms; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } }
-    if (!room || !inView || root.S88VideoPanel?.shown() || root.S88BenchPanel?.shown()) return;
+    if (M.song !== was) { if (table()?.things.some(t => t.seq || t.kind === 'looper')) last = ''; was = M.song; stirred = ms; if (key() !== stamp) { if (P.dragging || grip) follow(); else paint(); } }
+    if (!room || !stand || !inView || root.S88VideoPanel?.shown() || root.S88BenchPanel?.shown()) return;
     const secs = ms / 1000, dt = clamp(secs - t0, 0, 0.1); t0 = secs;
-    const s = table(), n = M.status?.tabletop;
-    if (opens?.playerIds && s) {
+    const s = table(), n = /** @type {TableStatus | null | undefined} */ (M.status?.tabletop);
+    if (opens && typeof opens === 'object' && 'playerIds' in opens && opens.playerIds && s) {
       // (the song's players fill the picture, and the desk is one press of Whole room away)
       if (room.state.shown && !stand.assembling?.()) { const { playerIds } = opens; opens = false; if (!hud?.isModal?.() && playerIds.length > 1) room.go(playerIds); }
     } else if (opens && s) {
-      const sl = opens.nearSlot ?? onlyOne();
-      if (s.things.some(t => stand.look(t.kind)?.overview) && opens.nearSlot == null) {
+      const nearSlot = typeof opens === 'object' && 'nearSlot' in opens ? opens.nearSlot : undefined;
+      const sl = nearSlot ?? onlyOne();
+      if (s.things.some(t => stand.look(t.kind)?.overview) && nearSlot == null) {
         if (room.state.shown && !stand.assembling?.()) { opens = false; if (!hud?.isModal?.()) room.overview(); }
       } else if (sl < 0) opens = false;
       else if (room.state.shown) { opens = false; if (!hud?.isModal?.()) nearer(sl, true); }
@@ -721,7 +833,7 @@ function mount(el, host) {
     if (nearTo >= 0 && !room.state.goal && room.state.view.d * (room.state.view.lens || 1) > nearD * 2.6) { nearTo = -1; inner = []; soon(); }
     if (s && !handsAsked && room.state.shown) { handsAsked = true; Hands.load(); }
     shove(dt); tapeNow(ms); room.still(calm.matches);
-    stand.now(s ? n : null, secs, dt, calm.matches);
+    stand.now(s ? (n ?? null) : null, secs, dt, calm.matches);
     pins(s); piano?.follow(); parts.frame(ms);
     const hudBusy = hud ? hud.step(dt, ms) : false;
     if (session?.isOpen()) session.paint();
@@ -743,7 +855,7 @@ function mount(el, host) {
       if (room) held_.forEach(q => q.off());
       for (const [n] of down) press(n, false);
       P.closeMenu(); P.dragging = false; parts.off();
-      if (room) {
+      if (room && tape) {
         if (room.state.guests?.optics?.some(o => o.kind === 'monitor')) root.S88VideoPlay.release();
         settle(); tape.end(); room.end();
       }
@@ -755,16 +867,17 @@ function mount(el, host) {
   wants = root.requestAnimationFrame(frame);
 
   // ---- Bookmarkable address: #room/NAME and open plate (#room/NAME@plate=SLOT)
-  const kinds = q => q.things.map(t => t.kind).sort().join();
-  const like = p => kinds(p) === kinds(table()) && (!p.tape || M.song.tapeTable?.name === p.tape);
-  const stood = q => JSON.stringify([q.things.map(t => [t.slot, t.kind, t.x, t.y, t.turn, t.set]), q.strings]);
-  const other_ = v => T.START.find(p => p.id !== v && like(p) && stood(T.state(p, solids())) === stood(table()));
-  const pieceHere = id => begunIn === M.song.id && startsHere().some(p => p.id === id && p.path);
-  const begin_ = preset => {
+  const kinds = (/** @type {{ things: ReadonlyArray<{ kind: string }> }} */ q) => q.things.map(t => t.kind).sort().join();
+  const like = (/** @type {TableStartPreset} */ p) => { const cur = table(); return !!cur && kinds(p) === kinds(cur) && (!p.tape || /** @type {TapeTableState | null} */ (M.song.tapeTable)?.name === p.tape); };
+  const stood = (/** @type {TableState} */ q) => JSON.stringify([q.things.map(t => [t.slot, t.kind, t.x, t.y, t.turn, t.set]), q.strings]);
+  const other_ = (/** @type {string} */ v) => { const cur = table(); return cur ? T.START.find(p => p.id !== v && like(p) && stood(T.state(p, solids())) === stood(cur)) : undefined; };
+  const pieceHere = (/** @type {string} */ id) => begunIn === M.song.id && startsHere().some(p => p.id === id && p.path);
+  const begin_ = (/** @type {string} */ preset) => {
     if (startsHere().find(p => p.id === preset)?.path) { stand?.assemble?.(calm.matches); return C.exec('room.use', { preset }); }
     run('room.use', { t: here(), preset });
     sel = ''; if (room) { follow(); room.state.shown = false; nearTo = -1; inner = []; room.all(true); opens = T.START.find(p => p.id === preset) || true; }
     paint();
+    return undefined;
   };
 
   root.S88Rooms?.stand({
@@ -776,7 +889,7 @@ function mount(el, host) {
       return preset;
     },
     go: raw => {
-      const [v, sub = ''] = String(raw || '').split('@');
+      const [v = '', sub = ''] = String(raw || '').split('@');
       const pm = /^plate=(\d+)$/.exec(sub);
       const wantPlate = pm ? Number(pm[1]) : null;
       if (v) {
@@ -799,7 +912,7 @@ function mount(el, host) {
       } else if (wantPlate == null && C.when('stand.all', {})) {
         // Seat every unseated playable track of the song when entering the Room.
         run('stand.all', {});
-        if (room) { follow(); room.state.shown = false; room.all(true); opens = { playerIds: M.song.tracks.map((_, t) => A.standOf(t)).filter(Boolean).map(q => 'g' + q.slot) }; }
+        if (room) { follow(); room.state.shown = false; room.all(true); opens = { playerIds: M.song.tracks.map((_, t) => A.standOf(t)).filter(/** @returns {q is TableThing} */ q => Boolean(q)).map(q => 'g' + q.slot) }; }
       } else if (!table() && hud && !A.roomUi?.menu?.open) {
         // Nobody can be seated: say why if the song has players, and open the flight case either way.
         if (M.song.tracks.some(tr => tr.patterns.some(p => p.notes.length))) host?.toast?.(C.whyNot('stand.all', {}));
@@ -812,6 +925,7 @@ function mount(el, host) {
         const sl = st != null ? A.standOf?.(st)?.slot : null;
         if (sl != null && T.at(table(), sl)) choose('g' + sl, true);
       }
+      return undefined;
     },
   });
 }

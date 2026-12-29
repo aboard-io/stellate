@@ -1,6 +1,7 @@
 // The ways back on the map, as a person with a thumb and a bad connection meets them: a turn that does not load, a phone on its
 // side, Back, a gesture the browser takes away, a text that does not come, and a thing found that a filter would hide.
 //   node tests/browser/run.mjs atlas-ways
+import { listeningPort } from '../../tools/listening-port.mjs';
 import assert from 'node:assert/strict';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
@@ -19,7 +20,7 @@ const server = createServer((q, r) => {
 });
 server.on('upgrade', upgrade);
 await new Promise(r => server.listen(0, '127.0.0.1', () => r(null)));
-const base = `http://127.0.0.1:${/** @type {any} */ (server.address()).port}/atlas.html`;
+const base = `http://127.0.0.1:${listeningPort(server)}/atlas.html`;
 const browser = await chromium.launch(), p = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
 const wrong = [];
 p.on('pageerror', e => wrong.push(String(e)));

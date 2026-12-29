@@ -24,7 +24,7 @@ export interface Item {
   when?: readonly [number, number];
   /** what your own rows hold. `match` and `where` look in it by name; your own plug-ins do what they like. One name is
    * the library's: with `door: true` a thing leads to another place, and is no tab beside its neighbours */
-  data?: any;
+  data?: unknown;
   /** how many children it has, when they are to be asked for */
   count?: number;
   /** true: it has children, to be asked for */
@@ -104,7 +104,7 @@ export type Content =
   | { type: 'sheet'; sheet: Sheet };
 
 /** A source of your own rows. The map follows what you change */
-export interface EditableSource<T = any> extends Source {
+export interface EditableSource<T = unknown> extends Source {
   /** all of the rows anew. What stays keeps its place where it can */
   set(rows: T): void;
   patch(id: string, facts: Partial<Item> | { [key: string]: unknown }): void;

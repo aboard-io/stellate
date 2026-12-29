@@ -27,7 +27,7 @@ interface Operator {
   live?: number;
   /** its voice's own values (missing: its voiceType's from the factory) */
   voice?: VoiceValues | null;
-  sub: number; dens: number; pmod: number; partials: number[]; mangles?: any[]; sync?: number; ring?: number;
+  sub: number; dens: number; pmod: number; partials: number[]; mangles?: Mangle[]; sync?: number; ring?: number;
   /** (docs/CUBE.md part two) a cube operator: the path driving its point (1..4, 0 none), its read rule (0 MIX, 1 STEP), its circles, its origin */
   drive?: number; rule?: number; wrapX?: number; wrapY?: number; wrapZ?: number; originX?: number; originY?: number; originZ?: number;
   /** ADD RESYNTH's analysis kept (spec 57.8); none: analysed as it plays */
@@ -143,9 +143,9 @@ interface BankParts { stamp: string; part: number; samples: { size: number; at: 
 /** a sample as samples.json lists it: where its audio is in samples.wav */
 interface SampleMeta { name: string; group: string; vel: number; rr: number; cat: string; rate: number; root: number; loop: any; offset: number; len: number; [k: string]: any }
 /** a wave cube: frames of 256 points on a lattice of dims [nx, ny, nz] */
-interface TableSet { name: string; cat: string; dims: number[]; frames: Float32Array[]; card?: any; axes?: string[] | null; [k: string]: any }
+interface TableSet { name: string; cat: string; dims: number[]; frames: Float32Array[]; card?: string | null; axes?: string[] | null; [k: string]: unknown }
 /** a set as tables.json lists it: where its frames are in tables.wav (offset in 256s), how many, of how many points */
-interface TableMeta { name: string; cat?: string; card?: any; pts?: number; offset: number; frames: number; dims?: unknown; axes?: unknown }
+interface TableMeta { name: string; cat?: string; card?: string | null; pts?: number; offset: number; frames: number; dims?: unknown; axes?: unknown }
 
 /** a chord as written: a degree ('ii', 'bVII') or a root ('D'), a quality, an inversion, a bass, a transposition */
 interface ChordLike { deg?: string; root?: string; q?: string; inv?: number; bass?: string; tr?: number; beats?: number; voicing?: number[]; addBass?: number; pedal?: ChordPedal }
@@ -166,17 +166,17 @@ interface LfoState { lfoPh: number[]; lfoHold: number[]; lfoT: number }
 /** a line of the start-up log */
 interface BootLine {
   id: string; t: number; label?: string; state?: 'busy' | 'ok' | 'fail'; ms?: number | null; need: number; detail?: string;
-  why?: string; fix?: string; icon?: string; group?: string; [k: string]: any;
+  why?: string; fix?: string; icon?: string; group?: string; [k: string]: unknown;
 }
 /** the start-up log (window.S88Boot) */
 interface BootLog {
   clock(): number; t0: number; lines: BootLine[]; version: number; /** parts that load behind the machine and do not hold its start (the browser's ROMs) */ behind?: string[];
   line(id: string): BootLine | undefined;
-  begin(id: string, label: string, o?: Record<string, any>): BootLine;
-  done(id: string, detail?: string | null, o?: Record<string, any>): BootLine;
-  fail(id: string, why?: any, fix?: string, o?: Record<string, any>): BootLine;
-  note(id: string, label: string, detail?: string | null, o?: Record<string, any>): BootLine;
-  set(id: string, o: Record<string, any>): BootLine | undefined;
+  begin(id: string, label: string, o?: Record<string, unknown>): BootLine;
+  done(id: string, detail?: string | null, o?: Record<string, unknown>): BootLine;
+  fail(id: string, why?: unknown, fix?: string, o?: Record<string, unknown>): BootLine;
+  note(id: string, label: string, detail?: string | null, o?: Record<string, unknown>): BootLine;
+  set(id: string, o: Record<string, unknown>): BootLine | undefined;
   failed(): BootLine[];
 }
 
@@ -195,10 +195,10 @@ interface S88Model {
   castSinger(patch: any, as: number, singer: number): any;
   singsLow(o: { voiceType?: number }): boolean;
   /** the operator THE SINGER sings, of a patch's */
-  singerOf(patch: any): any;
+  singerOf(patch: Patch | null | undefined): (Operator & { singer: number }) | null;
   /** who sings a track */
-  singerOn(tr: any): string;
-  trackSingers(tr: any): number[];
+  singerOn(tr: Track | null | undefined): string;
+  trackSingers(tr: Track | null | undefined): number[];
   /** is a part his, by its voice type and its notes? */
   isHis(voiceType: number | undefined, notes: number[]): boolean;
   clamp(v: number, a: number, b: number): number;
@@ -243,7 +243,7 @@ interface S88Model {
   GEN_Y: Record<string, string>;
   GEN_Z: Record<string, string>;
   NOISE_COLOURS: string[];
-  GEN_SETS: { name: string; cat: string; gen: string; dims: number[]; axes: string[]; frames: Float32Array[]; [k: string]: any }[];
+  GEN_SETS: { name: string; cat: string; gen: string; dims: number[]; axes: string[]; frames: Float32Array[]; [k: string]: unknown }[];
   genPos(name: string, i: number): number;
   genFrame(name: string, pos: number): number;
   genWidth(y: number): number;
@@ -338,25 +338,25 @@ interface S88Model {
   eqTopHz(v: number): number; shapeStart(mode: number): number | null;
   EQ_PARAMS: { id: string; name: string; key: string; def: number }[];
   eqDb(v: number): number; eqCutHz(v: number): number; eqLowHz(v: number): number; eqMidHz(v: number): number; eqQ(v: number): number; eqHighHz(v: number): number;
-  eqCurve(eq: Record<string, any> | null | undefined, sr?: number): (hz: number) => number; eqPoints(eq: Record<string, any> | null | undefined, sr?: number): number[][];
+  eqCurve(eq: EqSettings | Record<string, number | undefined> | null | undefined, sr?: number): (hz: number) => number; eqPoints(eq: EqSettings | Record<string, number | undefined> | null | undefined, sr?: number): number[][];
   BUS_PARAMS: StripParam[]; NUM_PARAMS: number;
   paramIndex(a: string | number | null | undefined, key?: string): number;
-  paramGet(song: any, i: number): any;
+  paramGet(song: any, i: number): unknown;
   paramSet(song: any, i: number, v: number): void;
 
   // scales and chords
-  SCALES: Record<string, number[]>; SCALE_NAMES: string[]; scaleChoices(scale?: string): string[]; scaleSteps(name: any): number[] | null; NOTE_NAMES: string[];
+  SCALES: Record<string, number[]>; SCALE_NAMES: string[]; scaleChoices(scale?: string): string[]; scaleSteps(name: string): number[] | null; NOTE_NAMES: string[];
   /** where the tuning's octave is not twelve keys, how it lies on them; null: it is twelve (os/music/octave.js) */
-  octave(s?: any, tr?: any): S88OctaveOf | null;
-  octaveOf?(s: any, tr?: any): S88OctaveOf | null;
+  octave(s?: { key?: number; scale?: string; tuning?: Tuning | null } | null, tr?: { tuning?: Tuning | null } | null): S88OctaveOf | null;
+  octaveOf?(s: { key?: number; scale?: string; tuning?: Tuning | null } | null | undefined, tr?: { tuning?: Tuning | null } | null): S88OctaveOf | null;
   /** keys to the octave: twelve, mostly */
-  perOctave(s?: any, tr?: any): number;
-  chordKeyed(c: any, key?: number, scale?: string, song?: any): ChordPcs | null;
-  noteName(n: number, tr?: any): string;
-  inScale(note: number, st: { key: number; scale: string; tuning?: any }, tr?: any): boolean;
-  snapToScale(note: number, st: { key: number; scale: string; tuning?: any }, tr?: any): number;
+  perOctave(s?: { key?: number; scale?: string; tuning?: Tuning | null } | null, tr?: { tuning?: Tuning | null } | null): number;
+  chordKeyed(c: ChordLike | null | undefined, key?: number, scale?: string, song?: { key?: number; scale?: string; tuning?: Tuning | null } | null): ChordPcs | null;
+  noteName(n: number, tr?: { tuning?: Tuning | null } | null): string;
+  inScale(note: number, st: { key: number; scale: string; tuning?: Tuning | null }, tr?: { tuning?: Tuning | null } | null): boolean;
+  snapToScale(note: number, st: { key: number; scale: string; tuning?: Tuning | null }, tr?: { tuning?: Tuning | null } | null): number;
   CHORDS: string[];
-  chordOf(root: number, st: { key: number; scale: string; tuning?: any }, kind: string, tr?: any): number[];
+  chordOf(root: number, st: { key: number; scale: string; tuning?: Tuning | null }, kind: string, tr?: { tuning?: Tuning | null } | null): number[];
 
   // sounds
   env(a: number, d: number, s: number, r: number): Env;
@@ -392,7 +392,7 @@ interface S88Model {
   bank(name: 'samples' | 'tables', base?: string): Promise<BankFile>;
   tablePicture(pcm: Int16Array, n: number, P: number): Int16Array;
   /** a sample whose frames are read when they are asked for */
-  recording(meta: { len: number; [k: string]: any }, read: () => Promise<Float32Array>): Sample;
+  recording(meta: { len: number; [k: string]: unknown }, read: () => Promise<Float32Array>): Sample;
   /** its floats, read if they have to be */
   sampleData(s: Sample): Promise<Float32Array | null>;
   loadLibrary(base?: string): Promise<void>;
@@ -411,12 +411,12 @@ interface S88Model {
   tableFrameAt(set: { dims: number[] }, x: number, y: number, z: number): number;
 
   // chord sequences (song version 3)
-  CHORD_QUALITIES: string[]; CHORD_TONES: Record<string, number[]>; chordTones(q: any): number[] | null; CHORD_QUALITY_NAMES: Record<string, string>;
+  CHORD_QUALITIES: string[]; CHORD_TONES: Record<string, number[]>; chordTones(q: string): number[] | null; CHORD_QUALITY_NAMES: Record<string, string>;
   degreeRoot(d: string, key: number, scale: string): { root: number; minor: boolean; used: number } | null;
   chordKeys(ch:ChordLike,s:KeyScale):{pc:number;name:string;interval:number}[];
   chordPcs(c: ChordLike | null | undefined, key?: number, scale?: string): ChordPcs | null;
   /** the notes of a chord ([bass, ...upper]); or (chord, song, near), voiced around near */
-  spellChord(c: ChordLike | ChordPcs | null | undefined, prev?: number[] | { key?: number; scale?: string }, low?: number, key?: number, scale?: string, song?: any): number[];
+  spellChord(c: ChordLike | ChordPcs | null | undefined, prev?: number[] | { key?: number; scale?: string; tuning?: Tuning | null }, low?: number, key?: number, scale?: string, song?: { key?: number; scale?: string; tuning?: Tuning | null } | null): number[];
   PROG_LIBRARY: ProgEntry[];
   readonly CHORD_LIBRARY: (ProgEntry & { bars: number; text: string })[];
   CYCLE_MOVES: Record<string, number>;
@@ -444,7 +444,7 @@ interface S88Model {
   newTrack(i: number, o?: Init): Track & { patch: Patch };
   newId(): string;
   SONG_DEFAULTS(): {
-    v: number; progs: Prog[]; sections: Section[]; perform: { smooth: string; stutter: number; stutterLen: number }; tables: any[]; seed: number;
+    v: number; progs: Prog[]; sections: Section[]; perform: { smooth: string; stutter: number; stutterLen: number }; tables: SongTable[]; seed: number;
     mix: ReturnType<S88Model['MIX_DEFAULTS']>; remix: ReturnType<S88Model['REMIX_DEFAULTS']>;
   };
   initSong(n?: number): Song;

@@ -7,6 +7,11 @@
 (function (root) {
 'use strict';
 
+/**
+ * @param {number} v
+ * @param {number} lo
+ * @param {number} hi
+ */
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 const MIN_TARGET = 44;
@@ -18,11 +23,17 @@ const SLIDE_H = 48;
 const SWITCH_H = 46;
 const GROUP_LABEL_H = 18;
 
+/** @type {HudColor} */
 const ALUM_CHASSIS = [0.64, 0.56, 0.43]; // warm champagne anodised aluminium under studio lamp
+/** @type {HudColor} */
 const ALUM_TRIM = [0.74, 0.66, 0.52];
+/** @type {HudColor} */
 const FACE_TINT = [0.58, 0.57, 0.54];    // calibrates #e2d8c5 face through tone() to ~#e2d8c5 without glare
+/** @type {HudColor} */
 const BRASS_SCREW = [0.84, 0.64, 0.30];
+/** @type {HudColor} */
 const SHADOW_DARK = [0.015, 0.016, 0.020];
+/** @type {HudColor} */
 const TETHER_COL = [0.84, 0.64, 0.30];
 
 const ACTION_H = 44;
@@ -30,12 +41,15 @@ const ACTION_H = 44;
 function panelMat() {
   const m = root.S88HudLabel?.HUD_MAT;
   return {
-    walnut: m?.walnut || [0.068, 0.031, 0.015],
-    oxblood: m?.oxblood || [0.076, 0.010, 0.015],
+    walnut: m?.walnut || /** @type {HudColor} */ ([0.068, 0.031, 0.015]),
+    oxblood: m?.oxblood || /** @type {HudColor} */ ([0.076, 0.010, 0.015]),
   };
 }
 
-/** Read available effect labs dynamically from `S88.LABS` (never hardcoded). */
+/**
+ * Read available effect labs dynamically from `S88.LABS` (never hardcoded).
+ * @param {HudPanelSpecCtx} ctx
+ */
 function availableLabs(ctx) {
   const labs = ctx?.LABS || root.S88?.LABS || {};
   const C = ctx?.C || root.S88C;
@@ -47,25 +61,42 @@ function availableLabs(ctx) {
   return ids;
 }
 
+/** @param {string | null | undefined} s */
 function niceTitle(s) {
-  return root.S88HudLabel?.sentenceCase ? root.S88HudLabel.sentenceCase(s) : String(s || '');
+  return root.S88HudLabel?.sentenceCase ? root.S88HudLabel.sentenceCase(s || '') : String(s || '');
 }
 
-/** Build a complete plate specification from a thing's `thing.spl` definition & live room context. */
+/**
+ * Build a complete plate specification from a thing's `thing.spl` definition & live room context.
+ * @param {S88BenchKind} kindDef
+ * @param {HudThingLike} thingState
+ * @param {S88TabletopApi | null} [T]
+ * @param {HudPanelSpecCtx} [ctx]
+ * @returns {HudPanelSpec}
+ */
 function specFor(kindDef, thingState, T, ctx = {}) {
   const k = kindDef;
   const tbl = ctx.table || thingState?._table || null;
-  const val = id => (T?.value ? T.value(thingState, id) : (thingState?.set?.[id] ?? k.dials.find(d => d.id === id)?.rest ?? 0));
+  /** @param {string} id */
+  const val = id => (T?.value ? T.value(/** @type {TableThing} */ (thingState), id) : (thingState?.set?.[id] ?? k.dials.find(d => d.id === id)?.rest ?? 0));
+  /**
+   * @param {S88BenchDial} d
+   * @param {number} v
+   */
   const fmt = (d, v) => (T?.shown ? T.shown(d, v) : String(Math.round(v)));
-  const targets = k.id === 'camera' && tbl ? tbl.things
+  const targets = k.id === 'camera' && tbl && T ? tbl.things
     .filter(q => q.slot !== thingState.slot)
     .map(q => ({slot:q.slot,name:T.called(tbl,q)})) : null;
   const rawGroups = k.groups?.length ? k.groups : (k.dials.length ? [[niceTitle(k.title), k.dials.map(d => d.id)]] : []);
   const dialById = new Map(k.dials.map(d => [d.id, d]));
   const seen = new Set();
 
+  /** @type {HudPanelGroup[]} */
   const groups = [];
-  for (const [title, ids] of rawGroups) {
+  for (const rawG of rawGroups) {
+    const title = String(rawG[0] || '');
+    const ids = /** @type {readonly string[]} */ (rawG[1] || []);
+    /** @type {HudPanelControl[]} */
     const items = [];
     for (const id of ids) {
       const d = dialById.get(id);
@@ -75,6 +106,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
     }
     if (items.length) groups.push({ title: title || niceTitle(k.title), items });
   }
+  /** @type {HudPanelControl[]} */
   const extra = [];
   for (const d of k.dials) {
     if (seen.has(d.id)) continue;
@@ -86,12 +118,13 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   // ---- Wear & Breakage (BOTH k.wears AND k.breaks, e.g. cello, guitar, pane, piano, singers)
   const hurts = Boolean(k.wears || k.breaks);
   if (hurts) {
+    /** @type {HudPanelControl[]} */
     const wearItems = [
       { id: 'act:mend', name: 'Mend', type: 'action', command: 'room.mend', shown: '' },
       { id: 'act:scars', name: 'Keep scars', type: 'action', command: 'room.scars', shown: '' },
     ];
     if (k.wear && ctx.worn) {
-      const lines = root.S88PianoRoll.partWear(k.wear, ctx.worn(thingState.slot)?.told || []);
+      const lines = root.S88PianoRoll.partWear(k.wear, /** @type {number[]} */ (ctx.worn(thingState.slot)?.told || []));
       const shown = lines.join('\n') || root.S88L10n.t('tabletop-whole');
       wearItems.unshift({ id: 'wear', type: 'status', name: shown, shown });
     }
@@ -102,10 +135,12 @@ function specFor(kindDef, thingState, T, ctx = {}) {
 
   // ---- Named studio groups (never "More"): Made of, Player, Cords, Pegs, Print, Screen, Tape, Effects, Water
   if (k.made?.length) {
+    /** @type {HudPanelControl[]} */
     const madeItems = [];
     for (const q of k.made) {
-      const curOf = thingState?.made?.[q.part] || q.of[0];
+      const curOf = thingState?.made?.[q.part] || q.of[0] || '';
       const idx = Math.max(0, q.of.indexOf(curOf));
+      /** @type {HudMark[]} */
       const marks = q.of.map((of, i) => [Math.round((i / Math.max(1, q.of.length - 1)) * 100), capWord(of)]);
       madeItems.push({
         id: 'made:' + q.part,
@@ -114,7 +149,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
         name: capWord(q.part.toLowerCase()),
         type: 'choice',
         lever: false,
-        value: marks[idx][0],
+        value: marks[idx]?.[0] ?? 0,
         def: 0,
         min: 0,
         max: 100,
@@ -127,12 +162,14 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   }
 
   // Player / Crew assignment (stand.by) & synth extras (stand.hear, stand.knob, stand.speaker, rack)
+  /** @type {HudPanelControl[]} */
   const playerItems = [];
   const canPlayer = Boolean(T?.stands?.PLAYED?.includes(k.id) || k.id === 'synth' || k.id === 'speaker');
   if (canPlayer) {
     const standing = ctx.A?.standBy && thingState ? ctx.A.standBy(thingState.slot) : [];
-    const who = standing.length && ctx.song?.tracks?.[standing[0]]
-      ? (ctx.song.tracks[standing[0]].name || ('Track ' + (standing[0] + 1)))
+    const st0 = standing[0];
+    const who = st0 != null && ctx.song?.tracks?.[st0]
+      ? (ctx.song.tracks[st0]?.name || ('Track ' + (st0 + 1)))
       : 'Nobody';
     playerItems.push({ id: 'act:player', name: 'Player: ' + who, type: 'action', command: 'stand.by', shown: '' });
     if (standing.length) {
@@ -141,7 +178,8 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   }
   if (k.id === 'synth') {
     const standing = ctx.A?.standBy && thingState ? ctx.A.standBy(thingState.slot) : [];
-    const host = standing.length ? ctx.song?.tracks?.[standing[0]]?.host : null;
+    const st0 = standing[0];
+    const host = /** @type {{ hears?: boolean } | null | undefined} */ (st0 != null ? ctx.song?.tracks?.[st0]?.host : null);
     playerItems.push({
       id: 'sw:hear', name: 'Hears room', type: 'switch',
       value: host?.hears ? 100 : 0, def: 0, min: 0, max: 100,
@@ -156,6 +194,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   if (playerItems.length) groups.push({ title: 'Player', items: playerItems });
 
   // Cords: live connected strings & belts + Lead/Belt to next
+  /** @type {HudPanelControl[]} */
   const cordItems = [];
   if (tbl && thingState) {
     (tbl.strings || []).forEach((st, idx) => {
@@ -199,6 +238,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   if (cordItems.length) groups.push({ title: 'Cords', items: cordItems });
 
   // Pegs & Clockwork
+  /** @type {HudPanelControl[]} */
   const pegItems = [];
   if (k.pins) {
     pegItems.push(
@@ -212,6 +252,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   if (pegItems.length) groups.push({ title: k.pins || k.gear?.drives ? 'Pegs' : 'Print', items: pegItems });
 
   // Screen / Video / Scope / Tape
+  /** @type {HudPanelControl[]} */
   const mediaItems = [];
   if (k.id === 'screen') mediaItems.push({ id: 'act:clip', name: 'Clip TV', type: 'action', command: 'room.clip', shown: '' });
   if (['glitch','projector','screen'].includes(k.id)) mediaItems.push({ id:'act:channel', name:k.id==='glitch'?'Patch panel':'Channel', type:'action', command:'room.menu', shown:'' });
@@ -237,12 +278,14 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   // Effects rack drawer (insert.* on the thing's track: list, bypass, take away, add lab, open full face)
   const standTracks = ctx.A?.standBy && thingState ? ctx.A.standBy(thingState.slot) : [];
   const hostTrack = ctx.A?.tabletopTrack ? ctx.A.tabletopTrack() : -1;
-  const fxTrack = standTracks.length ? standTracks[0] : (k.id === 'rack' || T?.playable?.(k.id) ? hostTrack : -1);
-  if (fxTrack >= 0 && ctx.song?.tracks?.[fxTrack]) {
-    const tr = ctx.song.tracks[fxTrack];
-    const inserts = (ctx.A?.inserts ? ctx.A.inserts(tr) : (tr.inserts || []))
+  const fxTrack = standTracks[0] != null ? standTracks[0] : (k.id === 'rack' || T?.playable?.(k.id) ? hostTrack : -1);
+  const fxTr = fxTrack >= 0 ? ctx.song?.tracks?.[fxTrack] : undefined;
+  if (fxTrack >= 0 && fxTr) {
+    const rawInserts = /** @type {Array<Insert | null | undefined>} */ (ctx.A?.inserts ? ctx.A.inserts(fxTr) : (fxTr.inserts || []));
+    const inserts = rawInserts
       .map((x, idx) => (x && x.type && x.type !== 'OFF' ? { slot: idx, type: x.type, on: x.on !== 0 } : null))
-      .filter(Boolean);
+      .filter(/** @returns {u is { slot: number; type: string; on: boolean }} */ u => Boolean(u));
+    /** @type {HudPanelControl[]} */
     const fxItems = [];
     for (const u of inserts) {
       fxItems.push({
@@ -270,6 +313,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
     }
     const labs = availableLabs({ ...ctx, fxTrack });
     if (labs.length) {
+      /** @type {HudMark[]} */
       const labMarks = labs.map((id, i) => [
         Math.round((i / Math.max(1, labs.length - 1)) * 100),
         niceTitle(id),
@@ -296,6 +340,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
 
   // Water: Pour water (and Dry room if water currently lies on the floor)
   if (!T?.plain?.(k.id)) {
+    /** @type {HudPanelControl[]} */
     const waterItems = [{ id: 'act:pour', name: 'Pour water', type: 'action', command: 'room.pour', shown: '' }];
     if (tbl?.pour) waterItems.push({ id: 'act:dry', name: 'Dry room', type: 'action', command: 'room.pour', shown: '' });
     groups.push({ title: 'Water', items: waterItems });
@@ -303,10 +348,12 @@ function specFor(kindDef, thingState, T, ctx = {}) {
 
   const totalControls = groups.reduce((acc, g) => acc + g.items.length, 0);
   const presets = (k.presets || []).map(p => ({ name: p[0], label: p[2] || p[0] }));
-  const scopePresets = k.id === 'scope' && root.S88C?.get?.('scope.preset')?.opts
-    ? (root.S88C.get('scope.preset').opts() || []).map(o => ({ name: o.value, label: o.label }))
+  const scopePresetCmd = k.id === 'scope' ? root.S88C?.get?.('scope.preset') : undefined;
+  const scopePresetOpts = scopePresetCmd && typeof scopePresetCmd.opts === 'function'
+    ? /** @type {Array<{ value: string; label: string }>} */ (scopePresetCmd.opts(root.S88C.ctx(), {}) || [])
     : [];
-  const rawTitle = T?.called && tbl ? T.called(tbl, thingState) : k.title;
+  const scopePresets = scopePresetOpts.map(o => ({ name: o.value, label: o.label }));
+  const rawTitle = T?.called && tbl ? T.called(tbl, /** @type {TableThing} */ (thingState)) : k.title;
 
   return {
     slot: thingState?.slot ?? 0,
@@ -324,24 +371,33 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   };
 }
 
+/** @param {string} s */
 function capWord(s) {
   const t = String(s || '').replace(/[_-]+/g, ' ').trim();
-  return t ? t[0].toUpperCase() + t.slice(1) : t;
+  return t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
 }
 
+/**
+ * @param {S88BenchDial} d
+ * @param {number} value
+ * @param {(d: S88BenchDial, v: number) => string} fmt
+ * @param {ReadonlyArray<{ ref?: string; name?: string; slot?: number }> | null | undefined} filmList
+ * @returns {HudPanelControl}
+ */
 function controlOf(d, value, fmt, filmList) {
-  let marks = d.marks || null;
+  /** @type {readonly HudMark[] | null} */
+  let marks = /** @type {readonly HudMark[] | null} */ (/** @type {unknown} */ (d.marks || null));
   if (d.id === 'AIM' && filmList) {
     marks = [[0,root.S88L10n.t('optics-straight')], ...filmList.map(q =>
-      [(q.slot+1)*100/64,q.name])];
+      /** @type {HudMark} */ ([((q.slot ?? 0)+1)*100/64,q.name || '']))];
   }
   if (d.id === 'SHOWS' && Array.isArray(filmList) && filmList.length) {
-    marks = [[0,'Film'],...filmList.slice(0,5).map((q,i)=>[
-      ((q.ref ? Number(q.ref.slice(7)) : i)+1)*100/64,q.name || String(q)
-    ])];
+    marks = [[0,'Film'],...filmList.slice(0,5).map((q,i)=>
+      /** @type {HudMark} */ ([((q.ref ? Number(q.ref.slice(7)) : i)+1)*100/64,q.name || String(q)])
+    )];
   }
   const type = d.curve === 'switch' ? 'switch' : (marks && marks.length <= 6 ? 'choice' : 'slide');
-  const lever = type === 'choice' && d.id === 'LID' && marks && marks.length <= 4;
+  const lever = Boolean(type === 'choice' && d.id === 'LID' && marks && marks.length <= 4);
   return {
     id: d.id,
     name: d.name,
@@ -359,13 +415,20 @@ function controlOf(d, value, fmt, filmList) {
   };
 }
 
-/** Compact tab label so up to 6 group tabs fit comfortably even on a 360 px phone. */
+/**
+ * Compact tab label so up to 6 group tabs fit comfortably even on a 360 px phone.
+ * @param {string} title
+ */
 function shortGroupLabel(title) {
   const s = String(title || '').replace(/^The\s+/i, '').trim() || String(title || '');
-  return s ? s[0].toUpperCase() + s.slice(1) : s;
+  return s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 }
 
-/** Measure one control's required height at column width `colW`. */
+/**
+ * Measure one control's required height at column width `colW`.
+ * @param {HudPanelControl} item
+ * @param {number} colW
+ */
 function itemHeight(item, colW) {
   const Choice = root.S88HudChoice;
   if (item.type === 'status') return 64;
@@ -383,6 +446,10 @@ function itemHeight(item, colW) {
  *   fit cleanly, or every page's tab names ALL groups held on that page).
  * - Plate height adapts dynamically to the active page so shorter pages never
  *   leave half the plate empty.
+ * @param {HudPanelSpec} spec
+ * @param {HudViewport | null | undefined} viewport
+ * @param {number} [pageIndex]
+ * @returns {HudPanelLayout}
  */
 function layout(spec, viewport, pageIndex = 0) {
   const vw = Math.max(320, viewport?.w || 1440);
@@ -401,8 +468,14 @@ function layout(spec, viewport, pageIndex = 0) {
       : Math.min(vw - 48, spec.totalControls > 6 ? 488 : 316);
 
   // Header buttons: Close (always), Mend (if wears), Preset (if presets exist).
+  /** @type {HudPanelHeadButton[]} */
   const headButtons = [];
   let rx = plateW - pad;
+  /**
+   * @param {string} id
+   * @param {string} label
+   * @param {string} command
+   */
   const addHeadBtn = (id, label, command) => {
     const bw = Math.max(MIN_TARGET, id === 'close' ? MIN_TARGET : Math.min(88, Math.max(MIN_TARGET, label.length * 9 + 18)));
     rx -= bw;
@@ -417,41 +490,56 @@ function layout(spec, viewport, pageIndex = 0) {
   const cols = landscapePhone ? (spec.totalControls > 1 ? 2 : 1) : (!phone && spec.totalControls > 6 ? 2 : 1);
   const colW = Math.floor((plateW - pad * 2 - (cols - 1) * gap) / cols);
 
+  /** @type {Array<{ kind: 'group'; title: string } | { kind: 'item'; item: HudPanelControl }>} */
   const flat = [];
   for (const g of spec.groups) {
     flat.push({ kind: 'group', title: g.title });
     for (const item of g.items) flat.push({ kind: 'item', item });
   }
 
+  /**
+   * @param {number} bodyMaxH
+   * @param {boolean} suppressFirstHeading
+   * @param {boolean} breakOnGroup
+   */
   const packPages = (bodyMaxH, suppressFirstHeading, breakOnGroup) => {
+    /** @typedef {{ items: HudPanelPlacedControl[]; headings: HudPanelHeading[]; groups: string[]; firstGroup: string; h: number }} RawPage */
+    /** @type {RawPage[]} */
     const pages = [];
+    /** @type {RawPage} */
     let cur = { items: [], headings: [], groups: [], firstGroup: '', h: 0 };
     let col = 0;
+    /** @type {number[]} */
     let colY = new Array(cols).fill(0);
     let lastGroup = '';
+    /** @type {string | null} */
     let pendingGroup = null;
 
+    /** @param {RawPage} p */
     const finishPage = p => {
       // Expand any vertical band (between full-width items or across a whole page)
       // that only uses column 0 so a lone group (e.g. THE PEDALS) gets full width
       // instead of squeezing beside an empty right column.
       if (cols > 1 && p.items.length) {
         const fullW = plateW - pad * 2;
+        /** @type {Array<{ items: HudPanelPlacedControl[]; headings: HudPanelHeading[]; usedCol1: boolean }>} */
         const bands = [];
+        /** @type {{ items: HudPanelPlacedControl[]; headings: HudPanelHeading[]; usedCol1: boolean }} */
         let curBand = { items: [], headings: [], usedCol1: false };
         const flushBand = () => {
           if (curBand.items.length || curBand.headings.length) bands.push(curBand);
           curBand = { items: [], headings: [], usedCol1: false };
         };
+        /** @type {Array<{ kind: 'h'; y: number; obj: HudPanelHeading } | { kind: 'i'; y: number; obj: HudPanelPlacedControl }>} */
         const events = [
-          ...p.headings.map(hd => ({ kind: 'h', y: hd.y, obj: hd })),
-          ...p.items.map(it => ({ kind: 'i', y: it.y, obj: it })),
+          ...p.headings.map(hd => /** @type {const} */ ({ kind: 'h', y: hd.y, obj: hd })),
+          ...p.items.map(it => /** @type {const} */ ({ kind: 'i', y: it.y, obj: it })),
         ].sort((a, b) => a.y - b.y || (a.kind === 'h' ? -1 : 1));
         for (const ev of events) {
           if (ev.obj._spanAll) {
             flushBand();
           } else {
-            if (ev.obj._col > 0) curBand.usedCol1 = true;
+            if ((ev.obj._col ?? 0) > 0) curBand.usedCol1 = true;
             if (ev.kind === 'h') curBand.headings.push(ev.obj);
             else curBand.items.push(ev.obj);
           }
@@ -490,8 +578,9 @@ function layout(spec, viewport, pageIndex = 0) {
       let h = itemHeight(it, useW);
       // Span wide choices/levers (e.g. LID lever, 7-lab Effects strip) across all columns.
       const Choice = root.S88HudChoice;
-      const leverNeedsWide = cols > 1 && it.lever && Choice && (Choice.minWidthFor(it.marks) * it.marks.length + (it.marks.length - 1) * 4 > colW);
-      const manyMarks = cols > 1 && it.type === 'choice' && (it.marks?.length || 0) >= 5;
+      const marksLen = it.marks?.length || 0;
+      const leverNeedsWide = cols > 1 && it.lever && Choice && (Choice.minWidthFor(it.marks) * marksLen + (marksLen - 1) * 4 > colW);
+      const manyMarks = cols > 1 && it.type === 'choice' && marksLen >= 5;
       if (cols > 1 && it.type === 'choice' && (leverNeedsWide || manyMarks || (h > bodyMaxH && itemHeight(it, fullW) <= bodyMaxH))) {
         spanAll = true;
         useW = fullW;
@@ -499,7 +588,7 @@ function layout(spec, viewport, pageIndex = 0) {
       }
       if (pendingGroup) col = spanAll ? 0 : shortestCol(colY);
 
-      const curColY = spanAll ? Math.max(...colY) : colY[col];
+      const curColY = spanAll ? Math.max(...colY) : (colY[col] ?? 0);
       const isTopOfFreshPage = cur.items.length === 0 && curColY === 0;
       const skipHeading = suppressFirstHeading && isTopOfFreshPage && pendingGroup;
       const headH = (pendingGroup && !skipHeading) ? GROUP_LABEL_H + 2 : 0;
@@ -514,7 +603,7 @@ function layout(spec, viewport, pageIndex = 0) {
           if (!pendingGroup && lastGroup) pendingGroup = lastGroup;
         }
       }
-      const startY = spanAll ? Math.max(...colY) : colY[col];
+      const startY = spanAll ? Math.max(...colY) : (colY[col] ?? 0);
       const nowFreshTop = cur.items.length === 0 && startY === 0;
       const activeGroup = pendingGroup || lastGroup;
       if (activeGroup) {
@@ -572,6 +661,7 @@ function layout(spec, viewport, pageIndex = 0) {
   }
 
   const bodyTop = HEAD_H + pad + (paged ? TAB_H + gap : 0);
+  /** @type {HudPanelPage[]} */
   const placedPages = pages.map(p => ({
     firstGroup: p.firstGroup,
     groups: p.groups.length ? p.groups : (p.firstGroup ? [p.firstGroup] : []),
@@ -581,6 +671,7 @@ function layout(spec, viewport, pageIndex = 0) {
   }));
 
   const page = clamp(pageIndex | 0, 0, placedPages.length - 1);
+  /** @type {HudPanelTab[]} */
   const tabs = [];
   if (paged) {
     const n = placedPages.length;
@@ -588,12 +679,13 @@ function layout(spec, viewport, pageIndex = 0) {
     if (fitsAll) {
       const tw = Math.floor((availW - (n - 1) * tabGap) / n);
       for (let i = 0; i < n; ++i) {
-        const label = shortGroupLabel(placedPages[i].firstGroup) || ('Page ' + (i + 1));
+        const pg = placedPages[i];
+        const label = shortGroupLabel(pg?.firstGroup || '') || ('Page ' + (i + 1));
         tabs.push({
           index: i,
           active: i === page,
           label,
-          groups: placedPages[i].groups,
+          groups: pg?.groups || [],
           x: pad + i * (tw + tabGap),
           y: HEAD_H + pad,
           w: tw,
@@ -603,16 +695,17 @@ function layout(spec, viewport, pageIndex = 0) {
     } else {
       const btnW = Math.max(MIN_TARGET, Math.min(72, Math.floor((availW - gap * 2) * 0.24)));
       const midW = Math.max(MIN_TARGET, availW - btnW * 2 - gap * 2);
-      const curTitle = shortGroupLabel(placedPages[page].firstGroup) || 'Controls';
+      const pg = placedPages[page];
+      const curTitle = shortGroupLabel(pg?.firstGroup || '') || 'Controls';
       tabs.push(
         { index: Math.max(0, page - 1), active: false, label: '‹ Prev', x: pad, y: HEAD_H + pad, w: btnW, h: TAB_H },
-        { index: page, active: true, label: `${curTitle} (${page + 1}/${n})`, groups: placedPages[page].groups, x: pad + btnW + gap, y: HEAD_H + pad, w: midW, h: TAB_H },
+        { index: page, active: true, label: `${curTitle} (${page + 1}/${n})`, groups: pg?.groups || [], x: pad + btnW + gap, y: HEAD_H + pad, w: midW, h: TAB_H },
         { index: Math.min(n - 1, page + 1), active: false, label: 'Next ›', x: pad + btnW + gap + midW + gap, y: HEAD_H + pad, w: btnW, h: TAB_H },
       );
     }
   }
 
-  const active = placedPages[page];
+  const active = /** @type {HudPanelPage} */ (placedPages[page]);
   // Plate height adapts to the current active page so short pages never leave empty dead space,
   // while `stableH` anchors the plate's top so headers & tabs NEVER jump when pages change.
   const plateH = active.height;
@@ -636,13 +729,20 @@ function layout(spec, viewport, pageIndex = 0) {
   };
 }
 
+/** @param {readonly number[]} ys */
 function shortestCol(ys) {
   let best = 0;
-  for (let i = 1; i < ys.length; ++i) if (ys[i] < ys[best]) best = i;
+  for (let i = 1; i < ys.length; ++i) if ((ys[i] ?? 0) < (ys[best] ?? 0)) best = i;
   return best;
 }
 
-/** Hit-test local plate coordinates (u, v) against header, tabs, and controls. */
+/**
+ * Hit-test local plate coordinates (u, v) against header, tabs, and controls.
+ * @param {HudPanelLayout} lay
+ * @param {number} u
+ * @param {number} v
+ * @returns {HudPanelHit | null}
+ */
 function hit(lay, u, v) {
   if (u < 0 || v < 0 || u > lay.w || v > lay.h) return null;
   for (const b of lay.headButtons) {
@@ -663,7 +763,7 @@ function hit(lay, u, v) {
     if (u >= it.x && u <= it.x + it.w && v >= it.y && v <= it.y + it.h) {
       if (it.type === 'status') return { kind: 'plate' };
       if (it.type === 'choice' && Choice) {
-        const idx = Choice.hit(it, it.marks, u, v);
+        const idx = Choice.hit(it, it.marks || [], u, v);
         if (idx >= 0) return { kind: 'control', item: it, choiceIndex: idx };
       }
       return { kind: 'control', item: it, choiceIndex: -1 };
@@ -672,7 +772,16 @@ function hit(lay, u, v) {
   return { kind: 'plate' };
 }
 
-/** Paint the champagne anodised aluminium face with black screen-printing (>= 12:1 contrast). */
+/**
+ * Paint the champagne anodised aluminium face with black screen-printing (>= 12:1 contrast).
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} w
+ * @param {number} h
+ * @param {HudPalette} pal
+ * @param {HudPanelSpec} spec
+ * @param {HudPanelLayout} lay
+ * @param {HudPanelUiState} [uiState]
+ */
 function paintFace(ctx, w, h, pal, spec, lay, uiState = {}) {
   const L = root.S88HudLabel;
 
@@ -773,7 +882,7 @@ function paintFace(ctx, w, h, pal, spec, lay, uiState = {}) {
     if (it.type === 'slide' && Slide) {
       Slide.paintLabel(ctx, it, pal, { name: it.name, shown: it.shown, active, focused });
     } else if (it.type === 'switch' && Switch) {
-      Switch.paintLabel(ctx, it, pal, { name: it.name, on: it.value > 0, focused });
+      Switch.paintLabel(ctx, it, pal, { name: it.name, on: (it.value ?? 0) > 0, focused });
     } else if (it.type === 'choice' && Choice) {
       Choice.paintLabel(ctx, it, pal, { name: it.name, focused, marks: it.marks, value: it.value });
     } else if (it.type === 'status') {
@@ -800,16 +909,31 @@ function paintFace(ctx, w, h, pal, spec, lay, uiState = {}) {
   }
 }
 
-/** Paint choice key captions onto the transparent front overlay drawn IN FRONT of 3D key tops. */
+/**
+ * Paint choice key captions onto the transparent front overlay drawn IN FRONT of 3D key tops.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {number} _w
+ * @param {number} _h
+ * @param {HudPalette} pal
+ * @param {HudPanelLayout} lay
+ */
 function paintKeyOverlay(ctx, _w, _h, pal, lay) {
   const Choice = root.S88HudChoice;
   if (!Choice) return;
   for (const it of lay.items) {
-    if (it.type === 'choice' && !it.lever) Choice.paintKeyCaps(ctx, it, it.marks, pal, { value: it.value });
+    if (it.type === 'choice' && !it.lever) Choice.paintKeyCaps(ctx, it, it.marks || [], pal, { value: it.value ?? 0 });
   }
 }
 
-/** Emit the lit 3D vintage broadcast hardware plate. */
+/**
+ * Emit the lit 3D vintage broadcast hardware plate.
+ * @param {HudEmitFn} emit
+ * @param {HudPanelLayout} lay
+ * @param {number} scale
+ * @param {WebGLTexture | null} faceTex
+ * @param {WebGLTexture | null} keyTex
+ * @param {HudPanelUiState} [uiState]
+ */
 function emit3d(emit, lay, scale, faceTex, keyTex, uiState = {}) {
   const pw = lay.w * scale;
   const ph = lay.h * scale;
@@ -863,18 +987,21 @@ function emit3d(emit, lay, scale, faceTex, keyTex, uiState = {}) {
     const active = uiState.dragId === it.id;
     if (it.type === 'slide' && Slide) {
       Slide.emit3d(emit, it, lay.w, lay.h, scale, {
-        value: it.value, def: it.def, hover, active, sound: uiState.soundId === it.id,
+        value: it.value ?? 0, def: it.def, hover, active, sound: uiState.soundId === it.id,
       });
     } else if (it.type === 'switch' && Switch) {
-      const pos = uiState.spring?.('sw:' + it.id, it.value > 0 ? 1 : 0) ?? (it.value > 0 ? 1 : 0);
-      Switch.emit3d(emit, it, lay.w, lay.h, scale, { on: it.value > 0, pos, hover });
+      const on = (it.value ?? 0) > 0;
+      const pos = uiState.spring?.('sw:' + it.id, on ? 1 : 0) ?? (on ? 1 : 0);
+      Switch.emit3d(emit, it, lay.w, lay.h, scale, { on, pos, hover });
     } else if (it.type === 'choice' && Choice) {
-      Choice.emit3d(emit, it, it.marks, lay.w, lay.h, scale, {
-        value: it.value,
+      const marks = it.marks || [];
+      const val = it.value ?? 0;
+      Choice.emit3d(emit, it, marks, lay.w, lay.h, scale, {
+        value: val,
         active,
-        hoverIndex: uiState.hoverId === it.id ? uiState.hoverChoice : -1,
-        focusIndex: uiState.focusId === it.id ? uiState.focusChoice : -1,
-        pressAt: i => uiState.spring?.('ch:' + it.id + ':' + i, Choice.activeIndex(it.marks, it.value) === i ? 1 : 0) ?? 0,
+        hoverIndex: uiState.hoverId === it.id ? (uiState.hoverChoice ?? -1) : -1,
+        focusIndex: uiState.focusId === it.id ? (uiState.focusChoice ?? -1) : -1,
+        pressAt: i => uiState.spring?.('ch:' + it.id + ':' + i, Choice.activeIndex(marks, val) === i ? 1 : 0) ?? 0,
       });
     }
   }

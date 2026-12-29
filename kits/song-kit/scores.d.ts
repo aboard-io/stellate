@@ -22,15 +22,15 @@ export interface ScoreEntry {
 /** Filters are combined. Leave a field out to accept every value. */
 export interface ScoreFilter {
   /** Node only. Read filenames from this directory instead of the bundled catalogue. */
-  dir?: string;
-  composer?: string;
-  family?: string;
-  match?: string;
+  readonly dir?: string;
+  readonly composer?: string;
+  readonly family?: string;
+  readonly match?: string;
 }
 
-/** Find scores by case-insensitive substring. Match searches id, title and composer. */
+/** Find scores by case-insensitive substring (returns fresh copies). Match searches id, title and composer. */
 export declare function listScores(opts?: ScoreFilter): Promise<ScoreEntry[]>;
-/** Group filtered scores under their credited composers. */
+/** Group filtered scores under their credited composers (returns a fresh map). */
 export declare function groupScoresByComposer(opts?: ScoreFilter): Promise<Record<string, ScoreEntry[]>>;
 /** Read a single score by id or filename. Return null when absent. */
-export declare function readScoreSource(id: string, opts?: { dir?: string }): Promise<string | null>;
+export declare function readScoreSource(id: string, opts?: { readonly dir?: string }): Promise<string | null>;

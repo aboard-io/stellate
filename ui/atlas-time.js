@@ -14,7 +14,7 @@ const $ = (/** @type {string} */ s) => /** @type {HTMLElement} */ (document.quer
  * */
 const el = (tag, o = {}, kids = []) => {
   const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(o)) if (k in e && k !== 'style') /** @type {any} */ (e)[k] = v;
+  for (const [k, v] of Object.entries(o)) if (k in e && k !== 'style') Reflect.set(e, k, v);
   else e.setAttribute(k, v);
   e.append(...kids);
   return e;

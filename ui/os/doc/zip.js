@@ -2,7 +2,7 @@
 // Supports synchronous stored (method 0) read/write and asynchronous deflate-raw (method 8)
 // via CompressionStream/DecompressionStream in browsers and node:zlib in Node. CRC32 verified.
 // Defines S88Zip.
-(function (root) {
+(function (/** @type {typeof globalThis} */ root) {
 'use strict';
 
 const enc = new TextEncoder(), dec = new TextDecoder();
@@ -13,17 +13,35 @@ for (let i = 0; i < 256; i++) {
   CRC_TABLE[i] = c >>> 0;
 }
 
-/** @param {Uint8Array} bytes @param {number} [seed] */
+/** @param {Uint8Array} bytes @param {number} [seed] @returns {number} */
 function crc32(bytes, seed = 0) {
   let c = (~seed) >>> 0;
-  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  for (let i = 0; i < bytes.length; i++) c = (CRC_TABLE[(c ^ (bytes[i] ?? 0)) & 0xFF] ?? 0) ^ (c >>> 8);
   return (~c) >>> 0;
 }
 
+/** @param {Uint8Array | ArrayBuffer | ArrayBufferView | string | null | undefined} v @returns {Uint8Array} */
 const toBytes = v => v instanceof Uint8Array ? v : v instanceof ArrayBuffer ? new Uint8Array(v) : ArrayBuffer.isView(v) ? new Uint8Array(v.buffer, v.byteOffset, v.byteLength) : enc.encode(String(v == null ? '' : v));
+/** @param {unknown} s @returns {string} */
 const normName = s => String(s || '').replace(/\\/g, '/').replace(/^\/+/, '');
-const nodeZlib = () => { try { return /** @type {any} */ (globalThis).process && typeof require === 'function' ? require('z' + 'lib') : null; } catch { return null; } };
+/** @typedef {{ deflateRawSync?: ((b: Uint8Array) => Uint8Array) | undefined; inflateRawSync?: ((b: Uint8Array, o?: { maxOutputLength?: number }) => Uint8Array) | undefined }} NodeZlibLike */
+/** @returns {NodeZlibLike | null} */
+const nodeZlib = () => {
+  try {
+    if (!Reflect.get(globalThis, 'process') || typeof require !== 'function') return null;
+    /** @type {unknown} */
+    const mod = require('z' + 'lib');
+    if (!mod || typeof mod !== 'object') return null;
+    const deflateRawSync = Reflect.get(mod, 'deflateRawSync');
+    const inflateRawSync = Reflect.get(mod, 'inflateRawSync');
+    return {
+      deflateRawSync: typeof deflateRawSync === 'function' ? b => new Uint8Array(deflateRawSync(b)) : undefined,
+      inflateRawSync: typeof inflateRawSync === 'function' ? (b, o) => new Uint8Array(inflateRawSync(b, o)) : undefined,
+    };
+  } catch { return null; }
+};
 
+/** @param {Date} [when] */
 function dosStamp(when = new Date()) {
   const d = when instanceof Date ? when : new Date();
   const time = ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((d.getSeconds() >> 1) & 31);
@@ -31,8 +49,12 @@ function dosStamp(when = new Date()) {
   return { time, date };
 }
 
+/** @typedef {{ name: string; method: number; crc: number; rawLen: number; comp: Uint8Array }} PreparedZipEntry */
+/** @param {PreparedZipEntry[]} prepared @param {Date} [when] @returns {Uint8Array} */
 function pack(prepared, when = new Date()) {
-  const { time, date } = dosStamp(when), locals = [], centrals = [];
+  const { time, date } = dosStamp(when);
+  /** @type {Uint8Array[]} */ const locals = [];
+  /** @type {Uint8Array[]} */ const centrals = [];
   let offset = 0;
   for (const e of prepared) {
     const nm = enc.encode(e.name), data = e.comp;
@@ -86,7 +108,7 @@ function pack(prepared, when = new Date()) {
 }
 
 /** Synchronous stored (method 0) ZIP writer.
- * @param {{name:string, data:Uint8Array|ArrayBuffer|string}[]} entries @param {Date} [when] */
+ * @param {ZipWriteEntry[]} entries @param {Date} [when] @returns {Uint8Array} */
 function write(entries, when) {
   const prep = (entries || []).map(e => {
     const raw = toBytes(e.data);
@@ -95,21 +117,23 @@ function write(entries, when) {
   return pack(prep, when);
 }
 
+/** @param {Uint8Array} bytes @returns {Promise<Uint8Array | null>} */
 async function deflateRaw(bytes) {
   const z = nodeZlib();
   if (z && z.deflateRawSync) return new Uint8Array(z.deflateRawSync(bytes));
   if (typeof CompressionStream === 'function') {
     try {
-      const s = new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));
+      const s = new Blob([bytes.slice()]).stream().pipeThrough(new CompressionStream('deflate-raw'));
       return new Uint8Array(await new Response(s).arrayBuffer());
     } catch { return null; }
   }
   return null;
 }
 
+/** @param {ZipDirectoryEntry} e @returns {Uint8Array} */
 function inflateSync(e) {
   const z = nodeZlib();
-  if (!z) throw new Error('This archive needs asynchronous reading');
+  if (!z || !z.inflateRawSync) throw new Error('This archive needs asynchronous reading');
   try {
     return z.inflateRawSync(e.slice, { maxOutputLength: Math.max(1, e.rawSize) });
   } catch {
@@ -117,6 +141,7 @@ function inflateSync(e) {
   }
 }
 
+/** @param {ZipDirectoryEntry} e @returns {Promise<Uint8Array>} */
 async function inflateRaw(e) {
   if (nodeZlib()) return inflateSync(e);
   if (typeof DecompressionStream !== 'function')
@@ -124,10 +149,11 @@ async function inflateRaw(e) {
   // Keep the input chunks small too. A decoder may emit all the output
   // for one chunk before the consumer gets a chance to cancel it.
   let at = 0;
+  /** @type {ReadableStream<Uint8Array<ArrayBuffer>>} */
   const input = new ReadableStream({
     pull(controller) {
-      if (at >= e.slice.length) return controller.close();
-      controller.enqueue(e.slice.subarray(at, at + 4096));
+      if (at >= e.slice.length) { controller.close(); return; }
+      controller.enqueue(e.slice.slice(at, at + 4096));
       at += 4096;
     }
   });
@@ -136,7 +162,7 @@ async function inflateRaw(e) {
   let used = 0;
   try {
     for (;;) {
-      const {done, value} = await reader.read();
+      const { done, value } = await reader.read();
       if (done) return raw.subarray(0, used);
       if (used + value.length > raw.length) {
         await reader.cancel();
@@ -151,8 +177,9 @@ async function inflateRaw(e) {
 }
 
 /** Async ZIP writer (uses deflate-raw when smaller unless entry.store is true).
- * @param {{name:string, data:Uint8Array|ArrayBuffer|string, store?:boolean}[]} entries @param {Date} [when] */
+ * @param {ZipWriteEntry[]} entries @param {Date} [when] @returns {Promise<Uint8Array>} */
 async function writeAsync(entries, when) {
+  /** @type {PreparedZipEntry[]} */
   const prep = [];
   for (const e of entries || []) {
     const raw = toBytes(e.data), name = normName(e.name), crc = crc32(raw);
@@ -168,6 +195,7 @@ async function writeAsync(entries, when) {
   return pack(prep, when);
 }
 
+/** @param {Uint8Array | ArrayBuffer | ArrayBufferView | string} bytes @param {ZipReadOptions} [opts] @returns {ZipDirectoryEntry[]} */
 function parseDirectory(bytes, opts = {}) {
   const u = toBytes(bytes), v = new DataView(u.buffer, u.byteOffset, u.byteLength);
   if (u.length < 22) throw new Error('Not a valid ZIP archive (too short)');
@@ -186,7 +214,8 @@ function parseDirectory(bytes, opts = {}) {
     throw new Error('This ZIP format is not supported');
   if (count > (opts.maxEntries ?? 4096)) throw new Error('ZIP archive has too many entries');
   const cdOffset = v.getUint32(eocd + 16, true);
-  const entries = [], names = new Set();
+  /** @type {ZipDirectoryEntry[]} */ const entries = [];
+  /** @type {Set<string>} */ const names = new Set();
   let p = cdOffset;
   for (let i = 0; i < count; i++) {
     if (p + 46 > eocd || v.getUint32(p, true) !== 0x02014B50) throw new Error('Corrupt ZIP central directory');
@@ -225,11 +254,14 @@ function parseDirectory(bytes, opts = {}) {
 
 // Reserve before decoding. A forged small size is a hard decoder limit,
 // and a forged large one cannot exceed the remaining archive budget.
+/** @param {Uint8Array | ArrayBuffer | ArrayBufferView | string} bytes @param {ZipReadOptions} [opts] @returns {ZipArchive} */
 function open(bytes, opts = {}) {
-  const entries = new Map(), files = new Map();
+  /** @type {Map<string, ZipDirectoryEntry>} */ const entries = new Map();
+  /** @type {Map<string, Uint8Array>} */ const files = new Map();
   for (const e of parseDirectory(bytes, opts))
     if (!e.name.endsWith('/')) entries.set(e.name, e);
   let left = opts.maxTotalBytes ?? (256 << 20);
+  /** @param {ZipDirectoryEntry} e @param {number} [limit] */
   function reserve(e, limit = opts.maxBytes ?? (128 << 20)) {
     if (e.rawSize > Math.min(limit, left) || e.compSize > limit)
       throw new Error('ZIP entry is too big');
@@ -238,6 +270,7 @@ function open(bytes, opts = {}) {
     if (!e.method && e.rawSize !== e.compSize) throw new Error('Wrong ZIP entry size');
     left -= e.rawSize;
   }
+  /** @param {ZipDirectoryEntry} e @param {Uint8Array} raw @returns {Uint8Array} */
   function keep(e, raw) {
     if (raw.length !== e.rawSize) throw new Error('Wrong ZIP entry size');
     if (!(opts.skipZeroCrc && !e.crc) && crc32(raw) !== e.crc)
@@ -245,9 +278,11 @@ function open(bytes, opts = {}) {
     files.set(e.name, raw);
     return raw;
   }
+  /** @param {string} name @param {number} [limit] @returns {Promise<Uint8Array | undefined>} */
   async function get(name, limit) {
     const e = entries.get(normName(name));
-    if (!e || files.has(e.name)) return files.get(e?.name);
+    if (!e) return undefined;
+    if (files.has(e.name)) return files.get(e.name);
     reserve(e, limit);
     return keep(e, e.method ? await inflateRaw(e) : e.slice.slice());
   }
@@ -261,21 +296,25 @@ function open(bytes, opts = {}) {
   return { names: [...entries.keys()], get, files, sync };
 }
 
+/** @param {Uint8Array | ArrayBuffer | ArrayBufferView | string} bytes @param {ZipReadOptions} [opts] @returns {Map<string, Uint8Array>} */
 function read(bytes, opts = {}) {
   return open(bytes, opts).sync();
 }
 
+/** @param {Uint8Array | ArrayBuffer | ArrayBufferView | string} bytes @param {ZipReadOptions} [opts] @returns {Promise<Map<string, Uint8Array>>} */
 async function readAsync(bytes, opts = {}) {
   const archive = open(bytes, opts);
   for (const name of archive.names) await archive.get(name);
   return archive.files;
 }
 
+/** @param {Uint8Array | ArrayBuffer | ArrayBufferView | string} bytes @returns {boolean} */
 const isZip = bytes => {
   const u = toBytes(bytes);
   return u.length >= 4 && u[0] === 0x50 && u[1] === 0x4B && (u[2] === 0x03 || u[2] === 0x05 || u[2] === 0x07);
 };
 
+/** @type {S88ZipApi} */
 const api = { crc32, isZip, write, writeAsync, read, readAsync, open, parseDirectory };
 root.S88Zip = api;
 if (typeof module !== 'undefined' && module.exports) module.exports = api;

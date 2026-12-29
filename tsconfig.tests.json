@@ -1,0 +1,33 @@
+{
+  // Repository tests under the full strict standard (docs/TYPES.md).
+  // Kit consumer refusal tests are checked by tsconfig.kits.json and tsconfig.kits.bundler.json.
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "exactOptionalPropertyTypes": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "useUnknownInCatchVariables": true,
+    "target": "es2022",
+    "lib": ["es2022", "dom"],
+    "module": "nodenext",
+    "moduleResolution": "nodenext",
+    "skipLibCheck": false
+  },
+  "include": [
+    "tools/types/*.d.ts",
+    "tests/**/*.js",
+    "tests/**/*.mjs",
+    "tests/**/*.ts",
+    "tests/**/*.mts"
+  ],
+  "exclude": [
+    "tests/kits-consumer.mts",
+    "tests/kits-consumer-js.mjs"
+  ]
+}

@@ -1,15 +1,124 @@
 // What the screen's scripts share as globals, for TypeScript's checker (tsconfig.json). Not loaded by the page.
-declare var module: { exports: any } | undefined;
-declare function require(id: string): any;
+declare var module: { exports: unknown } | undefined;
+declare function require(id: string): unknown;
 // the screen's other modules (each file's own window.S88X), and what the hosts give
 /** the engine's backend in a browser (ui/web-backend.js) or on the native machine (src/machine/js/host.js); none in the plugin */
-declare var S88SoundBuffer: any;
-declare var S88Ahead: any;
-declare var S88Status: any;
-declare var S88Automation: any;
-declare var S88StickyData: { fxStickies: any[]; modStickies: any[] };
+interface S88SoundBufferApi {
+  SIZES: (AudioContextLatencyCategory | number)[];
+  CHOICES: string[];
+  READY: number[];
+  HAND: number[];
+  sizeFor(s: { choice: string; grown: number }): number;
+  watch(): {
+    look(wall: number, behind: number, heard: boolean): boolean;
+    tooMany(wall: number): boolean;
+    forget(): void;
+    readonly counted: { gaps: number; lost: number };
+  };
+  kept(store?: Storage | null): { choice: string; grown: number; save(more: Partial<{ choice: string; grown: number }>): { choice: string; grown: number } };
+  create(o: { store: Storage | null; reopen(hint: AudioContextLatencyCategory | number): Promise<boolean>; changed?: () => void }): {
+    readonly waits: boolean; readonly hint: AudioContextLatencyCategory | number; readonly choice: string;
+    ready(hand: boolean): number;
+    readonly told: { gaps: number; lost: number; choice: string; size: number };
+    choose(c: string, playing?: boolean): void;
+    look(q: { wall: number; behind: number; dry?: number; heard: boolean; rest: boolean }): void;
+  };
+}
+interface S88AheadHandle {
+  want(blocks: number): void;
+  ready(): number; late(): number; dry(): number; heard(): number; beats(): number; woke(): number;
+  playing(on: boolean): void;
+}
+interface S88AheadApi {
+  SIZE: number; MOST: number;
+  wanted(ac: AudioContext, asked: unknown, safari: boolean): boolean;
+  node(ac: AudioContext, o: { files: string[]; program: WebAssembly.Module | null; memory: number; inputs: number; blocks?: number; status?: SharedArrayBuffer }): AudioWorkletNode & { ahead: S88AheadHandle };
+}
+interface S88StatusReader {
+  take(words: Int32Array, from?: number): void;
+  status(): EngineStatus | null;
+}
+interface S88StatusRing {
+  H: Int32Array; T: Float64Array;
+  room(): boolean;
+  write(heap: Int32Array, p: number, block: number): boolean;
+  beat(wall: number, behind: number, now: number, due: number): void;
+  lives(): void;
+  all(block: number): void;
+  plays(): boolean;
+  read(reader: S88StatusReader, heard: number): number;
+  waits(): boolean;
+  sleep(): boolean;
+  awake(): void;
+  beats(): number;
+  playing(on: boolean): void;
+}
+interface S88StatusApi {
+  bytes: number;
+  STIR: { type: 'stir' };
+  reader(): S88StatusReader;
+  ring(sab: SharedArrayBuffer): S88StatusRing;
+}
+interface S88AutomationApi {
+  curves: readonly string[];
+  forEngine(song: SongData, expand?: ((x: unknown) => unknown) | null, plan?: unknown): { id: string; [k: string]: unknown }[];
+  tempoLine(song: SongData): unknown;
+  on(lane: unknown): boolean;
+  ofPage(song: SongData, page?: string): unknown[];
+  place(lane: unknown, bar: number, fallback?: number): number;
+  goes(song: SongData, lane: unknown): { path?: (string | number)[]; [k: string]: unknown } | null;
+  params: readonly { id: string; lo: number; hi: number; paramKey: string; label?: string; send?: number; opPath?: (string | number)[]; padPath?: (string | number)[] }[];
+  pads: Record<string, { at: (string | number)[]; lo: number; hi: number }>;
+  clean(pts: unknown[]): unknown[];
+  eval(lane: unknown, bar: number): number | null;
+  engineParam(song: SongData, lane: unknown): number;
+}
+interface S88FaultsApi {
+  error(what: unknown, e?: unknown, more?: Record<string, unknown>): void;
+  warn(what: unknown, e?: unknown, more?: Record<string, unknown>): void;
+  run<T, A extends unknown[]>(f: (...a: A) => T, ...a: A): T | undefined;
+  did(id: string): void;
+  command(e: unknown, id: string, args?: Record<string, unknown>): boolean;
+  told(e: Error): Error;
+  post(port: { postMessage(msg: unknown): void }, e: unknown, what?: string): void;
+  ready(): Promise<unknown>;
+  readonly list: string[];
+  readonly others: number;
+  text(): string;
+  clear(): void;
+  [k: string]: unknown;
+}
+interface S88SoundCarryApi {
+  changes(m: Record<string, unknown>): boolean;
+  atWork(st: EngineStatus | null | undefined): string;
+  journal(): {
+    note(m: Record<string, unknown>): void;
+    again(st?: EngineStatus | null): Record<string, unknown>[];
+  };
+  fill(to: (msg: unknown, transfer?: Transferable[]) => Promise<unknown>, o: {
+    from?: ((msg: unknown, transfer?: Transferable[]) => Promise<unknown>) | null;
+    roms: { lib?: { json: string; bytes: number } | null; tables?: { json: string; bytes: number } | null; pnet?: { name: string; buf: ArrayBuffer }[] };
+    cards: { name: string; json: string; blob: Blob }[];
+    still?: () => void;
+  }): Promise<void>;
+}
+interface S88RehearsalApi {
+  soundsOf(s: SongData): { tracks: string[][]; fx: string[] };
+  create(o: Record<string, unknown>): {
+    want(text: string): Promise<void>;
+    fresh(s: SongData): string[];
+    readonly running: boolean;
+    ready(ms: number): Promise<unknown>;
+  };
+  [k: string]: unknown;
+}
+declare var S88SoundBuffer: S88SoundBufferApi;
+declare var S88Ahead: S88AheadApi;
+declare var S88Status: S88StatusApi;
+declare var S88Automation: S88AutomationApi;
+declare var S88StickyData: { fxStickies: Record<string, unknown>[]; modStickies: Record<string, unknown>[] };
 /** what is said when something goes wrong (ui/faults.js): loaded first in every page, room, worker and audio worklet; not in node */
-declare var S88Faults: any;
+declare var S88Faults: S88FaultsApi;
 interface GlitchRow {
   ms: number; time: string; release: string; browser: string;
   kind: 'gap' | 'slow' | 'jump' | 'silence'; count: number; amount: number;
@@ -20,10 +129,10 @@ interface GlitchRow {
 }
 declare var S88Glitches: {
   list: GlitchRow[]; text(): string; reset(): void; stood(state: string): void; command(id: string): void;
-  status(at: number, data: any, bar?: number): void;
+  status(at: number, data: unknown, bar?: number): void;
 };
-declare var S88SoundCarry: any;
-declare var S88Rehearsal: any;
+declare var S88SoundCarry: S88SoundCarryApi;
+declare var S88Rehearsal: S88RehearsalApi;
 declare var S88Web: S88WebApi | undefined;
 /** the VSE-88's calls (ui/os/video/vse.js) */
 declare var S88Vse: S88VseApi;

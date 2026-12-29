@@ -7,8 +7,11 @@ assert.deepEqual(validate(data), []);
 assert.equal(document(data), readFileSync(new URL('../docs/SOUND-SOURCES.md', import.meta.url), 'utf8'));
 
 const bad = structuredClone(data);
-bad.sources.find(s => s.id === 'phil').license = '';
+const phil = bad.sources.find(s => s.id === 'phil');
+assert.ok(phil);
+phil.license = '';
 bad.uses = bad.uses.filter(u => !['spl-violin', 'ddsp-fam-4', 'drum-38', 'gm-2'].includes(u.id));
+assert.ok(bad.uses[0]);
 bad.uses[0].sources.push('unlisted');
 const errors = validate(bad).join('\n');
 for (const item of ['phil missing license', 'violin.spl', 'ddsp-fam-4.bin', 'drum-38', 'gm-2', 'unlisted'])
@@ -25,14 +28,15 @@ assert.ok(scan('tools/fit/guess.mjs', "learn([...kept('judge')])", data.uses).le
 const winds = new Set(['soprano-sax', 'alto-sax', 'tenor-sax', 'baritone-sax', 'oboe',
   'english-horn', 'bassoon', 'contrabassoon', 'trumpet', 'trombone', 'french-horn',
   'tuba', 'brass-section', 'muted-trumpet']);
-for (const row of data.uses.filter(r => winds.has(r.id) || winds.has(r.via))) {
+for (const row of data.uses.filter(r => winds.has(r.id) || (r.via !== undefined && winds.has(r.via)))) {
   assert.ok(row.sources.includes('cd'), row.id);
   assert.equal(row.verdict, 'must be redone', row.id);
   assert.equal(row.sources.includes('phil'), ['english-horn', 'bassoon', 'contrabassoon']
-    .includes(winds.has(row.id) ? row.id : row.via), row.id);
+    .includes(winds.has(row.id) ? row.id : (row.via ?? '')), row.id);
 }
 for (const id of ['gestures', 'wind-player']) {
   const row = data.uses.find(r => r.id === id);
+  assert.ok(row);
   assert.equal(row.verdict, 'own terms');
   assert.ok(row.sources.includes('phil'));
 }

@@ -161,6 +161,7 @@ await M.stutter(false);
   const id=engineCall('importPcm',[Buffer.from(samples.buffer).toString('base64'),48000,'chunks']);
   check(id>=0 && await M.sampleZone(id,{sfz:1,group:'chunked'}),'large recording zoned');
   const expected=Buffer.from(engineCall('getSample',[id]).pcm,'base64');
+  /** @type {Float32Array} */
   const data=M.samples[id].data;
   check(data.length===samples.length && data.every((v,i)=>Math.round(v*32767)===expected.readInt16LE(2*i)),
         'the waveform cache received every frame in order');

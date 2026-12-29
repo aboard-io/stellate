@@ -271,16 +271,24 @@ L.songWithMedia = async json => {
 // Map references are local bank indices. A link must bring the referenced
 // recordings, just like a disk, or decline before putting it on the clipboard.
 // A Jam edit may carry just a patch, a layer, or the inserted tracks.
-/** @param {any} part */
+/** @param {unknown} part @returns {number[]} */
 function mappedUsers(part) {
+  /** @type {Set<number>} */
   const ids=new Set();
-  /** @param {any} x */
+  /** @param {unknown} x */
   function visit(x) {
     if (!x || typeof x!=='object') return;
     if (Array.isArray(x)) { x.forEach(visit); return; }
-    for (const row of x.sampler?.regions||[]) for (const i of [row.sample,row.right])
-      if (i>=0 && (!M.samples[i] || M.samples[i].user)) ids.add(i);
-    for (const key of ['tracks','sounds','patch','kit','layers']) if (x[key]) visit(x[key]);
+    if ('sampler' in x && x.sampler && typeof x.sampler === 'object' && 'regions' in x.sampler && Array.isArray(x.sampler.regions)) {
+      for (const row of x.sampler.regions) {
+        if (!row || typeof row !== 'object') continue;
+        for (const i of [row.sample, row.right])
+          if (typeof i === 'number' && i>=0 && (!M.samples[i] || M.samples[i].user)) ids.add(i);
+      }
+    }
+    for (const key of /** @type {const} */ (['tracks','sounds','patch','kit','layers'])) {
+      if (key in x) visit(Reflect.get(x, key));
+    }
   }
   visit(part);
   return [...ids];
@@ -298,13 +306,18 @@ L.linkSong = song => {
   return recordings.length?{...song,recordings}:song;
 };
 L.songFromLink = async song => {
-  if (!song.recordings) return song;
-  const {recordings,...file}=song;
-  const samples=recordings.map((/** @type {any} */ s)=>{
+  if (!('recordings' in song) || !Array.isArray(song.recordings)) return song;
+  /** @type {{ index: number; name: string; rate: number; pcm: string }[]} */
+  const recordings = song.recordings;
+  /** @type {RawSong} */
+  const file = { ...song };
+  delete file.recordings;
+  /** @type {PngSample[]} */
+  const samples=recordings.map(s=>{
     const bytes=P.fromB64(s.pcm);
-    return {name:s.name,rate:s.rate,pcm:new Int16Array(bytes.buffer,bytes.byteOffset,bytes.byteLength/2)};
+    return {name:s.name,rate:s.rate,root:60,pcm:new Int16Array(bytes.buffer,bytes.byteOffset,bytes.byteLength/2)};
   });
-  file.userSamples=recordings.map((/** @type {any} */ s)=>({index:s.index,zone:{sfz:1}}));
+  file.userSamples=recordings.map(s=>({index:s.index,zone:{sfz:1}}));
   return restoreSamples(file,samples);
 };
 L.songPNG = async (name) => {
@@ -319,10 +332,11 @@ L.songPNG = async (name) => {
   if (us.length) file.userSamples = us.map(([s, i]) => ({ index: i, name: s.name, zone: zoneOf(s) }));
   return P.exportSong(JSON.stringify(L.filmsIn ? await L.filmsIn(file) : file), M, samples);
 };
-/** @param {any} o @param {any[]} samples */
+/** @template {RawSong} S @param {S} o @param {PngSample[]} samples @returns {Promise<S>} */
 async function restoreSamples(o,samples) {
   if (samples.length && M.importSample) {
-    if (o.tracks.some((/** @type {any} */ t)=>t.patch?.sampler)) {
+    const tracks = Array.isArray(o.tracks) ? o.tracks : [];
+    if (tracks.some(t=>t.patch?.sampler)) {
       let total=0,largest=0;
       for (const sample of samples) {
         total+=sample.pcm.byteLength;
@@ -334,9 +348,13 @@ async function restoreSamples(o,samples) {
     /** @type {Record<number, number>} */
     const map = {};
     for (let k = 0; k < samples.length; ++k) {
-      const s = samples[k], wav = P.wav(s.pcm, s.rate);
+      const s = samples[k];
+      if (!s) continue;
+      const wav = P.wav(s.pcm, s.rate);
+      const buf = wav.buffer instanceof ArrayBuffer && !wav.byteOffset && wav.byteLength === wav.buffer.byteLength
+        ? wav.buffer : new Uint8Array(wav).buffer;
       try {
-        const ni = await M.importSample(/** @type {ArrayBuffer} */ (wav.buffer), s.name,true);
+        const ni = await M.importSample(buf, s.name,true);
         if (!Number.isInteger(ni) || ni<0) throw Error('Cannot load the recording. The previous song is still open.');
         const old = (o.userSamples || [])[k];
         if (old) map[old.index] = ni;
@@ -349,10 +367,19 @@ async function restoreSamples(o,samples) {
         throw Error(s.name+' — '+String(e));
       }
     }
-    for (const track of o.tracks) for (const t of [track,...track.sounds||[]]) if (t)
-      for (const p of [t.patch,...t.kit||[],...(t.layers||[]).map((/** @type {any} */ l)=>l?.patch)].filter(Boolean)) {
-      for (const op of p.ops || []) if (op.type === 'SAMPLE' && map[op.sample] != null) op.sample = map[op.sample];
-      for (const r of p.sampler?.regions || []) for (const k of ['sample','right']) if (map[r[k]] != null) r[k]=map[r[k]];
+    for (const track of tracks) for (const t of [track,...track.sounds||[]]) if (t) {
+      /** @type {Patch[]} */
+      const patches = [];
+      if (t.patch) patches.push(t.patch);
+      if (t.kit) patches.push(...t.kit);
+      if (Array.isArray(t.layers)) for (const l of t.layers) if (l?.patch) patches.push(l.patch);
+      for (const p of patches) {
+        for (const op of p.ops || []) if (op.type === 'SAMPLE' && typeof op.sample === 'number' && map[op.sample] != null) op.sample = map[op.sample];
+        for (const r of p.sampler?.regions || []) {
+          if (map[r.sample] != null) r.sample = map[r.sample];
+          if (r.right != null && map[r.right] != null) r.right = map[r.right];
+        }
+      }
     }
     await M.refreshSamples?.();
   }

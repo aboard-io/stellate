@@ -7,11 +7,10 @@ Send frame size, mode and timing commands to a VSE-88 backend.
 ```js
 import { createVideoEngine, VIDEO_MODES, VIDEO_SPEC } from './kits/video-kit/index.mjs';
 
-const host = { call: (command, ...args) => [command, ...args] };
-const video = createVideoEngine(host);
+const video = createVideoEngine({ call: (command, ...args) => [command, ...args] });
 const { width, height } = VIDEO_SPEC.presets.classic;
 await video.setSize(width, height);
-await video.setMode(VIDEO_MODES[0].id);
+await video.setMode(VIDEO_MODES[0]?.id ?? 'plasma');
 console.log(await video.renderFrame(1.5)); // ['renderFrame', 1.5]
 video.dispose();
 ```

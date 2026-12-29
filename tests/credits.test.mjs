@@ -46,15 +46,18 @@ test('credits check passes on the repository', () => {
 });
 
 test('wind recording notices follow the source register in all three editions', () => {
-  const sources = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/sources/sources.json')));
-  const entries = loadCredits(ROOT).filter(e => e.recording);
+  /** @type {{ id: string; page: string; license: string }[]} */
+  const sources = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/sources/sources.json'), 'utf8'));
+  /** @type {{ id: string; recording?: boolean; home: string; license: string; author: string; does: string }[]} */
+  const entries = loadCredits(ROOT).filter((/** @type {{ recording?: boolean }} */ e) => e.recording);
   const notices = fs.readFileSync(path.join(ROOT, 'ui/CREDITS.txt'), 'utf8');
   assert.ok(!notices.includes('End of wind measurements'));
-  const section = notices.split('23. Wind measurements')[1].split('24. The scores')[0];
+  const section = (notices.split('23. Wind measurements')[1] ?? '').split('24. The scores')[0] ?? '';
   const chapters = ['docs/handbook/credits.md', 'ui/docs/credits.md'].map(file =>
-    fs.readFileSync(path.join(ROOT, file), 'utf8').split('## Wind measurements')[1].split('\n## ')[0]);
+    (fs.readFileSync(path.join(ROOT, file), 'utf8').split('## Wind measurements')[1] ?? '').split('\n## ')[0] ?? '');
   for (const entry of entries) {
     const source = sources.find(s => s.id === entry.id.slice('wind-'.length));
+    assert.ok(source);
     assert.equal(entry.home, source.page);
     assert.equal(entry.license, source.license);
     for (const edition of [section, ...chapters]) {

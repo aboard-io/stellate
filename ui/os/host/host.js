@@ -28,20 +28,20 @@
 //   said                                       (the headless host's) every message said, last at the end
 (function () {
 'use strict';
-const Host = window.S88Host = /** @type {any} */ ({});
 const clock = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 let frameNo = 0;
-Host.said = [];
-/** @type {Record<string, (...a: any[]) => any>} */
+/** @type {string[]} */
+const said = [];
+/** @type {S88HostHandlers} */
 const headless = {
-  say: (/** @type {string} */ s) => { Host.said.push(String(s)); if (Host.said.length > 100) Host.said.shift(); },
+  say: s => { said.push(String(s)); if (said.length > 100) said.shift(); },
   now: clock,
   confirm: () => {},
   prompt: () => {},
   frame: () => frameNo,
   hidden: () => false,
   gesture: () => null,
-  go: (/** @type {string} */ page) => { Host.shown = page; },
+  go: page => { Host.shown = page; },
   pickFile: () => Promise.resolve(null),
   download: () => false,
   script: () => Promise.resolve(false),
@@ -51,12 +51,51 @@ const headless = {
   picturePanel: () => {},
   encoder: () => Promise.resolve({ why: 'No film encoder on this machine' }),
 };
-/** @type {Record<string, (...a: any[]) => any>} */
-let impl = Object.assign({}, headless);
-Host.use = (/** @type {any} */ o) => { const was = /** @type {Record<string, any>} */ ({}); for (const k of Object.keys(o || {})) was[k] = impl[k]; impl = Object.assign({}, impl, o || {}); return was; };
-Host.headless = () => { impl = Object.assign({}, headless); };
-Host.nextFrame = () => { frameNo++; }; // (a headless run's frame: what was kept for one is asked again)
-for (const k of Object.keys(headless)) Host[k] = (/** @type {any[]} */ ...a) => impl[k](...a);
-// the core's small arithmetic, here for every core file
-Host.clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => v < a ? a : v > b ? b : v;
+/** @type {readonly (keyof S88HostHandlers)[]} */
+const KEYS = [
+  'say', 'now', 'confirm', 'prompt', 'frame', 'hidden', 'gesture', 'go',
+  'pickFile', 'download', 'script', 'mic', 'micRead', 'pictures', 'picturePanel', 'encoder',
+];
+/** @type {S88HostHandlers} */
+let impl = { ...headless };
+/** @template {keyof S88HostHandlers} K @param {Partial<S88HostHandlers>} o @param {Partial<S88HostHandlers>} was @param {K} k */
+const swap = (o, was, k) => {
+  if (!Object.prototype.hasOwnProperty.call(o, k)) return;
+  const next = o[k];
+  if (next === undefined) return;
+  was[k] = impl[k];
+  impl[k] = next;
+};
+/** @type {S88HostApi} */
+const Host = {
+  said,
+  say: s => impl.say(s),
+  now: () => impl.now(),
+  confirm: (q, yes) => impl.confirm(q, yes),
+  prompt: (q, answer) => impl.prompt(q, answer),
+  frame: () => impl.frame(),
+  hidden: () => impl.hidden(),
+  gesture: () => impl.gesture(),
+  go: page => impl.go(page),
+  pickFile: exts => impl.pickFile(exts),
+  download: (name, bytes, mime) => impl.download(name, bytes, mime),
+  script: src => impl.script(src),
+  mic: on => impl.mic(on),
+  micRead: () => impl.micRead(),
+  pictures: () => impl.pictures(),
+  picturePanel: (slot, focus) => impl.picturePanel(slot, focus),
+  encoder: o => impl.encoder(o),
+  use: o => {
+    /** @type {Partial<S88HostHandlers>} */
+    const was = {};
+    if (!o) return was;
+    for (const k of KEYS) swap(o, was, k);
+    return was;
+  },
+  headless: () => { impl = { ...headless }; },
+  nextFrame: () => { frameNo++; }, // (a headless run's frame: what was kept for one is asked again)
+  // the core's small arithmetic, here for every core file
+  clamp: (v, a, b) => v < a ? a : v > b ? b : v,
+};
+window.S88Host = Host;
 })();

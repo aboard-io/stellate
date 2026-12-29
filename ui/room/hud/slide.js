@@ -5,8 +5,14 @@
 (function (root) {
 'use strict';
 
+/**
+ * @param {number} v
+ * @param {number} lo
+ * @param {number} hi
+ */
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
+/** @type {HudColor} */
 const BLUE_DRAG = [0.10, 0.33, 0.76];
 const ORANGE_SOUND = [0.96, 0.46, 0.12];
 const CAP_SKIRT = [0.022, 0.023, 0.026];
@@ -17,12 +23,23 @@ const SLOT_LIP = [0.52, 0.50, 0.44];
 const TICK_BRASS = [0.68, 0.50, 0.22];
 const SHADOW_COL = [0.015, 0.016, 0.020];
 
-/** Normalised position (0..1) of a slide's cap from its min..max value. */
+/**
+ * Normalised position (0..1) of a slide's cap from its min..max value.
+ * @param {number} value
+ * @param {number} [min]
+ * @param {number} [max]
+ */
 function ratio(value, min = 0, max = 100) {
   return clamp((value - min) / Math.max(1e-6, max - min), 0, 1);
 }
 
-/** Compute value from a local pointer coordinate `u` inside the slide box. */
+/**
+ * Compute value from a local pointer coordinate `u` inside the slide box.
+ * @param {HudRect} rect
+ * @param {number} u
+ * @param {number} [min]
+ * @param {number} [max]
+ */
 function valueFrom(rect, u, min = 0, max = 100) {
   const pad = Math.min(rect.w * 0.08, 14);
   const trackW = Math.max(1, rect.w - pad * 2);
@@ -30,12 +47,25 @@ function valueFrom(rect, u, min = 0, max = 100) {
   return Math.round((min + f * (max - min)) * 10) / 10;
 }
 
-/** True when local point (u, v) hits the slide's interactive area. */
+/**
+ * True when local point (u, v) hits the slide's interactive area.
+ * @param {HudRect} rect
+ * @param {number} u
+ * @param {number} v
+ */
 function hit(rect, u, v) {
   return u >= rect.x && u <= rect.x + rect.w && v >= rect.y && v <= rect.y + rect.h;
 }
 
-/** Emit 3D milled slot, travel bar, ivory fader cap, and moving cast shadow. */
+/**
+ * Emit 3D milled slot, travel bar, ivory fader cap, and moving cast shadow.
+ * @param {HudEmitFn} emit
+ * @param {HudRect} rect
+ * @param {number} plateW
+ * @param {number} plateH
+ * @param {number} scale
+ * @param {HudSlideEmitOpts} opts
+ */
 function emit3d(emit, rect, plateW, plateH, scale, opts) {
   const f = ratio(opts.value, opts.min ?? 0, opts.max ?? 100);
   const padPx = Math.min(rect.w * 0.08, 14);
@@ -83,7 +113,13 @@ function emit3d(emit, rect, plateW, plateH, scale, opts) {
   }, opts.active ? 0.32 : 0.10);
 }
 
-/** Paint screen-printed label, live value, and graduated scale in 1:1 logical pixels. */
+/**
+ * Paint screen-printed label, live value, and graduated scale in 1:1 logical pixels.
+ * @param {CanvasRenderingContext2D} ctx
+ * @param {HudRect} rect
+ * @param {HudPalette} pal
+ * @param {HudSlideLabelOpts} opts
+ */
 function paintLabel(ctx, rect, pal, opts) {
   const L = root.S88HudLabel;
   const x = rect.x;

@@ -1014,8 +1014,8 @@ if (H) H.define({ id: 'stand', v: 1, title: 'IN THE ROOM', about: msg('room-abou
     return { tracks: [{ ...tr, level: 80, pan: 0, ...(first < o.t ? { playsInto: first } : { stands: slot }), inserts: own.length ? own : tr.inserts }], keys: [was.mode === 3 ? (/** @type {number} */ n) => (one && !head.test(was.kit[n]?.name) ? null : 36 + n) : (/** @type {number} */ n) => n] };
   } });
 
-const setTransform = (/** @type {any} */ s, /** @type {number} */ slot, /** @type {any} */ prog) => {
-  const things = (s.things || []).map((/** @type {any} */ x) => {
+const setTransform = (/** @type {TableState} */ s, /** @type {number} */ slot, /** @type {TransformProgram | null} */ prog) => {
+  const things = (s.things || []).map((/** @type {TableThing} */ x) => {
     if (x.slot !== slot) return x;
     const next = { ...x };
     if (prog && root.S88Transforms) next.transform = root.S88Transforms.normalize(prog);
@@ -1024,7 +1024,7 @@ const setTransform = (/** @type {any} */ s, /** @type {number} */ slot, /** @typ
   });
   return { ...s, things };
 };
-const runTransform = (/** @type {any} */ thing, /** @type {any[]} */ notes, /** @type {any} */ ctx) => {
+const runTransform = (/** @type {TableThing | null | undefined} */ thing, /** @type {TransformNote[]} */ notes, /** @type {TransformCtxInput} */ ctx) => {
   if (!thing?.transform || !root.S88Transforms) return notes;
   return root.S88Transforms.run(thing.transform, notes, ctx).notes;
 };

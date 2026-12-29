@@ -211,7 +211,9 @@ function tidy(g, tracks, keep) {
   }
   if (n < g.w.sections.length) g.run([O.remove(['sections'], n, g.w.sections.length - n)]);
   for (let i = g.w.scenes.length - 1; i >= 0; --i) {
-    const x = g.w.scenes[i], from = x.made && g.w.scenes.find(q => q.id === x.made && q !== x);
+    const x = g.w.scenes[i];
+    if (!x) continue;
+    const from = x.made && g.w.scenes.find(q => q.id === x.made && q !== x);
     if (from && inUse(g.w, x.id) && sameScene(x, from)) g.run(E.sceneSections(g.w, g.w.sections.findIndex(q => q.scene === x.id)).map(k => O.set(['sections', k, 'scene'], from.id)));
     // (one that played nowhere before this is somebody's)
     if (x.made && !inUse(g.w, x.id) && (inUse(g.s, x.id) || !g.s.scenes.some(q => q.id === x.id))) {

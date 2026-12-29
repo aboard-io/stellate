@@ -146,7 +146,7 @@ interface S88WebApi {
   takePart?(take: number, k: number): Promise<Float32Array | null>; takePut?(take: number, meta: object, x: Float32Array): Promise<number>;
   previewSong?(json: string, position: (steps: number) => void, ended: () => void): () => void;
   /** an engine of its own beside the project's, the wave cubes in it, unconnected (web-backend.js) */
-  engine?(o?: { signal?: AbortSignal, status?: (s: any) => void, failed?: (why: string) => void }): Promise<{ node: AudioWorkletNode, context: AudioContext, call: (cmd: string, ...args: unknown[]) => Promise<any>, samples: () => Promise<void>, card: (name: string) => Promise<void>, dispose: () => void }>;
+  engine?(o?: { signal?: AbortSignal, status?: (s: Record<string, unknown>) => void, failed?: (why: string) => void }): Promise<{ node: AudioWorkletNode, context: AudioContext, call: (cmd: string, ...args: unknown[]) => Promise<unknown>, samples: () => Promise<void>, card: (name: string) => Promise<void>, dispose: () => void }>;
   masterScope?():Float32Array|null;
   masterSpectrum?():Uint8Array|null;
   masterScopeData?():{mono:Float32Array;l:Float32Array;r:Float32Array;bins:Uint8Array;sampleRate:number}|null;
@@ -194,7 +194,7 @@ interface S88WebApi {
 }
 /** the plugin's web view (JUCE): its backend, the native function's events */
 interface JuceBackend {
-  addEventListener(name: string, fn: (e: any) => void): void; // (each event its own payload)
+  addEventListener<T = unknown>(name: string, fn: (e: T) => void): void; // (each event its own payload)
   emitEvent(name: string, payload: unknown): void;
 }
 interface JuceGlobal { backend: JuceBackend }

@@ -39,18 +39,28 @@ const put = song => {
 };
 // A patch edit can pass back the document's own immutable list. Only lists
 // already admitted here can be shared. Clone all caller-owned input.
-/** @param {any} value @returns {any} */
+/** @template T @param {T} value @returns {T} */
 function copyValue(value) {
-  if (regionLists.has(value)) return value;
-  if (regionLists.has(value?.regions))
-    return {...O.clone({...value,regions:undefined}),regions:value.regions};
-  if (regionLists.has(value?.sampler?.regions))
-    return {...O.clone({...value,sampler:undefined}),sampler:copyValue(value.sampler)};
+  if (typeof value === 'object' && value !== null) {
+    if (regionLists.has(value)) return value;
+    if ('regions' in value && typeof value.regions === 'object' && value.regions !== null && regionLists.has(value.regions))
+      return {...O.clone({...value,regions:undefined}),regions:value.regions};
+    if ('sampler' in value && typeof value.sampler === 'object' && value.sampler !== null
+        && 'regions' in value.sampler && typeof value.sampler.regions === 'object' && value.sampler.regions !== null
+        && regionLists.has(value.sampler.regions))
+      return {...O.clone({...value,sampler:undefined}),sampler:copyValue(value.sampler)};
+  }
   return O.clone(value);
 }
 /** @param {Op} op @returns {Op} */
 const copyOp = op => {
-  if (op.op === 'set' && (regionLists.has(op.value) || regionLists.has(op.value?.regions) || regionLists.has(op.value?.sampler?.regions)))
+  if (op.op === 'set' && typeof op.value === 'object' && op.value !== null && (
+    regionLists.has(op.value)
+    || ('regions' in op.value && typeof op.value.regions === 'object' && op.value.regions !== null && regionLists.has(op.value.regions))
+    || ('sampler' in op.value && typeof op.value.sampler === 'object' && op.value.sampler !== null
+      && 'regions' in op.value.sampler && typeof op.value.sampler.regions === 'object' && op.value.sampler.regions !== null
+      && regionLists.has(op.value.sampler.regions))
+  ))
     return {...O.clone({...op,value:undefined}),value:copyValue(op.value)};
   return O.clone(op);
 };

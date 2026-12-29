@@ -17,7 +17,7 @@ try {
     mutateFn: engine => engine.stop(),
     requireChange: true,
   });
-  console.log(result.ok, result.deltaRms > 0); // true true
+  console.log(result.ok, (result.deltaRms ?? 0) > 0); // true true
 } finally {
   host.dispose();
 }
