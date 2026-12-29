@@ -319,7 +319,8 @@ for (const k of T.THINGS) {
   const wholesCount = w.S88Wholes?.ALL?.length || 0;
   const labCount = Object.keys(w.S88.LABS).length + T.stands.unplaced(w.S88.song,
     A.tabletop() || { things:[] }).length;
-  const expectedItems = labCount - 1 + (wholesCount ? (T.THINGS.length - 1 + wholesCount + clockworkCount) : (T.THINGS.length + clockworkCount));
+  const extraVoices = w.S88.SINGERS.length - 2; // two bodies serve all six voices
+  const expectedItems = labCount - 1 + extraVoices + (wholesCount ? (T.THINGS.length - 1 + wholesCount + clockworkCount) : (T.THINGS.length + clockworkCount));
   assert(clockworkCount >= 8, 'expected clockwork machine sets in T.START');
   assert.equal(fittedCount, expectedItems * 2, `expected all things + drawn synths + clockwork machines fitted at both sizes, got ${fittedCount}`);
 
@@ -460,7 +461,8 @@ for (const k of T.THINGS) {
   assert.equal(sIdx, rIdx + 1, 'Singers tab must stand right next to Robots');
   const singersShelf = Tray.addShelves(T, C).find(s => s.id === 'singers');
   const expectedSingers = T.THINGS.filter(k => k.shelf === 'singers').map(k => k.id).sort();
-  assert.deepEqual(singersShelf.items.map(i => i.id).sort(), expectedSingers, 'Singers tab must hold all singing bodies');
+  const bodies = new Set(singersShelf.items.map(i => i.args.kind));
+  assert.deepEqual([...bodies].sort(),expectedSingers,'Singers tab must hold all singing bodies');
 
   const phoneVp = { w: 390, h: 844 };
   for (const st of [{ section: 'add', shelf: 'pianos', page: 0 }, { section: 'rooms', folder: 'first', page: 0 }]) {
@@ -938,11 +940,12 @@ for (const k of T.THINGS) {
     assert(x.title && x.imgPath && x.command === 'room.add');
     assert(C.when(x.command,x.args),x.title);
   }
-  const plainThings = allAdd.filter(x => !x.repKind);
+  const plainThings = new Set(allAdd.filter(x => !x.repKind || x.args.singer != null)
+    .map(x => x.repKind || x.id));
   const drawnSynths = allAdd.filter(x => x.synthFace);
   const bringMachines = allAdd.filter(x => x.bring);
   const expectedPlain = w.S88Wholes?.ALL?.length ? T.THINGS.length - 1 : T.THINGS.length;
-  assert.equal(plainThings.length, expectedPlain - 1, `Add shelves have ${plainThings.length} things, expected ${expectedPlain}`);
+  assert.equal(plainThings.size, expectedPlain - 1, `Add shelves have ${plainThings.size} things, expected ${expectedPlain}`);
   if (w.S88Wholes?.ALL?.length) assert.equal(drawnSynths.length, w.S88Wholes.ALL.length, `Add shelves have ${drawnSynths.length} drawn synths, expected ${w.S88Wholes.ALL.length}`);
   assert(bringMachines.length >= 8, `Machines shelf should include clockwork machine sets, got ${bringMachines.length}`);
   assert.equal(new Set(allAdd.map(x => x.id)).size, allAdd.length, 'duplicate item in Add shelves');

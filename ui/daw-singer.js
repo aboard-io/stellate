@@ -25,7 +25,7 @@ const settings = (tr, k) => {
   // Match the vowel bands in the singing line for older continuous values.
   const vowel = o.vowel || 0;
   const selected = vowel < -50 ? -100 : vowel < 0 ? -50 : vowel > 50 ? 100 : vowel > 0 ? 50 : 0;
-  const rest = singer && M.singerRest(M.singerId(o, p.name));
+  const rest = singer && M.singerRest(o.singer);
   const defaults = singer ? { cons: rest.cons, breath: rest.breath, ring: rest.singRing,
     vib: 0, vibDelay: rest.vibDelay } : {};
   const voice = (section, label, key, extra) => add(section, label, 'voice.' + key, { k }, {
@@ -99,17 +99,20 @@ const settings = (tr, k) => {
     patch('Envelope', 'fenv');
     if (p.fenv && !p.menv?.pts?.length) envelope('Filter envelope', 'menv');
     for (let i = 1; i <= 4; i++) {
-      const label = 'LFO ' + i, src = M.MOD_SRCS.indexOf(label);
+      const label = msg('drone-lab-lfo-number',{index:i});
+      const src = M.MOD_SRCS.indexOf('LFO ' + i);
       const route = p.mod.find(r => r.src === src && M.destId(r.dst) === 'CUTOFF');
       if (route?.via || !C.can('mod.wire', { src, dst: 'CUTOFF', amt: 1 })) continue;
-      rows.push({ section: 'Cutoff modulation', id: 'mod.wire', label, args: { src, dst: 'CUTOFF', lfo: {} }, field: 'amt', value: route?.amt || 0,
+      const slot = route ? p.mod.indexOf(route) : A.freeModSlot(C.ctx());
+      rows.push({ section: 'Cutoff modulation', id: 'mod.wire', label,
+        args: { src, dst: 'CUTOFF', clear: true, lfo: {} }, field: 'amt', value: route?.amt || 0,
         min: -100, max: 100, def: 0, step: 1, help: msg('vocal-help-lfo', { name: label }),
-        song: route ? ['tracks', C.ctx().t, 'patch', 'mod', p.mod.indexOf(route), 'amt'].join('.') : undefined });
+        song: ['tracks', C.ctx().t, 'patch', 'mod', slot, 'amt'].join('.') });
     }
   }
   if (!singer && !o.env?.pts?.length) envelope('Volume envelope', 'op');
   add(level, 'Level', 'op.value', { k, key: 'level' });
-  add(level, 'Pan', 'op.value', { k, key: 'pan' }, { min: -64, max: 64, format: Units.pan });
+  add(level, 'Pan', 'op.value', { k, key: 'pan' }, { format: Units.pan });
   add(level, 'Touch', 'op.value', { k, key: 'vel' });
   return rows;
 };
@@ -145,7 +148,7 @@ function phrase(g, t) {
     }
   } else {
     // the example lies in this singer's own range
-    const who = M.SINGERS[M.trackSingers(tr)[0]];
+    const who = M.SINGERS[M.singerOf(tr.patch)?.singer];
     if (who) for (const n of solo.patterns[0].notes) n.n += who.low - M.SINGERS[0].low;
   }
   return sample;
@@ -170,6 +173,7 @@ async function listen(g, t) {
   } catch (e) { g.say(e.message); }
 }
 
+const openTips = new Set();
 const panel = (g, t) => {
   const tr = S().tracks[t], p = tr.patch, ops = M.layers(p), k = ops.indexOf(M.singerOf(p) || ops.find(x => x?.type === 'VOICE'));
   const act = (id, a, merge) => { A.U.track = t; return g.act(id, a || {}, merge); };
@@ -182,11 +186,12 @@ const panel = (g, t) => {
     const label = q.args.key === 'fshape' || q.id === 'mod.wire' ? q.label : word(q.label);
     const id = 'vocal.' + q.id + '.' + (q.args.where || '') + (q.args.key ?? q.args.src ?? k);
     const set = (v, drag) => { act(q.id, argsFor(q, v), drag); hear(); };
-    const tip = h('p', { hidden: true, class: 'vp-tip' }, q.help);
+    const tip = h('p', { hidden: !openTips.has(id), class: 'vp-tip' }, q.help);
     const help = button(id + '.help', 'ⓘ', q.help, e => {
       tip.hidden = !tip.hidden;
+      if (tip.hidden) openTips.delete(id); else openTips.add(id);
       e.currentTarget.setAttribute('aria-expanded', String(!tip.hidden));
-    }, { class: 'vp-info', 'aria-label': label + '. ' + q.help, 'aria-expanded': 'false' });
+    }, { class: 'vp-info', 'aria-label': label + '. ' + q.help, 'aria-expanded': String(!tip.hidden) });
     const pick = ([value, text]) => button(id + '.' + value, text, q.help, () => {
       if (value !== q.value) { set(value); g.paint(); }
     }, { 'aria-pressed': String(value === q.value) });

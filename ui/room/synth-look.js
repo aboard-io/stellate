@@ -246,7 +246,7 @@ function make(rackId, patch) {
         a.line(X(x),Z(y),X(b),Z(c),scale*1.25,.153);
       return a;
     });
-    add(silk,ticks,'paper',colour);
+    add(silk,ticks,'enamel',colour,{how:[0,0,-1]});
     const text = lazy(unique+'type'+colour, () => {
       const a = A.print();
       for (const [t,x,y,h,anchor,w,font] of p.words) if (y < end && ink(X(x),Z(y)) === colour)
@@ -267,7 +267,7 @@ function make(rackId, patch) {
       }
       return a;
     });
-    add(lettering,text,'paper',colour);
+    add(lettering,text,'enamel',colour,{how:[0,0,-1]});
   }
   // Colour runs of flat silhouettes, with the same centres, skirts, pointers and cut-outs.
   const picture = [];
@@ -404,7 +404,7 @@ function make(rackId, patch) {
           const suffix = lite ? 'Lite' : '';
           P.part(model+'body'+suffix,'enamel',model==='knurl' ? rubber : cap,o);
           if (A.profiles[model][3]) P.part(model+'cap'+suffix,model==='knurl'?'enamel':'aluminium',model==='knurl'?cap:nickel,o);
-          P.part(model+'mark'+suffix,'paper',q.index,o);
+          P.part(model+'mark'+suffix,'enamel',q.index,{...o,how:[0,0,-1]});
           if (model === 'tall' || model === 'dial') P.part('s.skirt','paper',pale(cap) ? black : ivory,o);
           if (owner && P.list) {
             const instance = {kind:'synth.'+model+(lite?'Lite':''),one:owner.one+':'+q.id,id:owner.id};

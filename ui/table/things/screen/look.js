@@ -30,10 +30,10 @@ S88TableLook('screen', {
       P.part('case', 'walnut', null, { size: [w + 4, h + 4, deep] }); P.part('bezel', 'enamel', 'black', { z: deep / 2 - 0.1, size: [w + 2.2, h + 2.2, 1] });
       const scale=Math.min(1,w/38);
       P.in({y:-h/2-1.45,z:deep/2+.42,roll:Math.PI/2},()=>{
-        P.part('labels','paper','cream',{size:scale});
+        P.part('labels','enamel','cream',{size:scale,how:[0,0,-1]});
         keys.forEach((key,i)=>P.in({x:(i-2)*7*scale,turn:(t.at(key)-50)*.048},()=>{
           P.part('knob','enamel','black',{size:scale});
-          P.part('mark','paper','white',{y:.63*scale,z:-.32*scale,size:scale});
+          P.part('mark','enamel','white',{how:[0,0,-1],y:.63*scale,z:-.32*scale,size:scale});
         }));
       });
       if (film) P.light(0,0,deep/2+w*.23,Math.max(24,w*1.3),[.46,.68,1],t.at('BRIGHT')*.014);

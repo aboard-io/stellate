@@ -135,7 +135,7 @@ void main() {
     return;
   }
   if (mat == ${PRINT}) { vec4 p = texture(bark, q);
-    if (style > 0) { o = vec4(p.rgb * col, 0.); return; }
+    if (style > 0) { o = vec4(tone(p.rgb * col), 0.); return; }
     if (glow > 0.) { o = vec4(tone(p.rgb * col * glow + light(at, n, v, vec3(.006), .12, 0., sh) * .045), 1.); return; } o = made(mat, at, n, normalize(gg - n * dot(gg, n) + vec3(1e-4)), v, own.xyz, q, p.rgb * col, 0., how, sort.y, sh, open_(at, n, sort.z)); return; }
   if (mat == ${PRINT_ALPHA}) { vec4 p = texture(bark, q); if (p.a < .02) discard; float lit = glow > 0. ? glow : (.92 + .18 * max(dot(n, normalize(sun - at)), 0.)); o = vec4(tone(p.rgb * col * lit), p.a); return; }
   if (mat >= 20 || mat == 1 || mat == 3) { vec3 g = gg - n * dot(gg, n); g = dot(g, g) > 1e-8 ? normalize(g) : normalize(vec3(n.y, -n.x, 1e-3)); float close = open_(at, n, sort.z); o = mat >= ${Made.FIRST} ? stuff(at, n, g, v, own, q, col, glow, how, sort.y, sh, close) : made(mat, at, n, g, v, own.xyz, q, col, glow, how, sort.y, sh, close); return; } // (ui/tape-materials.js)
@@ -540,6 +540,8 @@ function make(canvas) {
   };
   /** the view that holds these points [x, y, height], turned as it is now */
   const holding = (pts, v, room = 0.94, padsOverride = null) => {
+    // An empty Room still has a floor to frame.
+    if (!pts.length) pts = [[-60,-60,0],[60,-60,0],[60,60,0],[-60,60,0]];
     // every point has to be inside four planes through the eye: how far back the eye must be along its look, and how far aside, exactly
     const f = frameOf({ ...v, pitch: Math.max(v.pitch, 0.2) }), t = Math.tan(baseFov() / 2) * room, a = S.w / S.h, [pl, pt, pr, pb] = padsOverride || S.pads, free = (p, size) => Math.max(0.12, 1 - 2 * p / size);
     const fit = (axis, lo, hi) => { let A = -Infinity, B = -Infinity; for (const p of pts) { const q = [p[0], p[2], p[1]], r = dot(q, axis), z = dot(q, f.dir); A = Math.max(A, r + hi * z); B = Math.max(B, -r + lo * z); } return { A, B, lo, hi, z: (A + B) / (lo + hi) }; };

@@ -237,7 +237,7 @@ function palette(highContrast = false) {
       blue: '#6cb0ff',
       plateBlue: '#1246a8',
       orange: '#ff9d3b',
-      plateOrange: '#a64300',
+      plateOrange: '#732c00',
       rule: 'rgba(255,255,255,0.55)',
     };
   }

@@ -346,7 +346,7 @@ function matchPair(math, buffers) {
 // Render the same passage twice from rest, with the same takes, clock, and song seed.
 // Throw away each rendering's own reported latency before metering or looping it.
 async function passage(web, ac, song, media, bar, frames, valid) {
-  const rate = ac.sampleRate, e = await web.offline(rate);
+  const rate = ac.sampleRate, e = await web.offline(rate,song);
   try {
     if (!valid()) return null;
     for (const take of media) for (const [meta, pcm] of M().mediaPuts(take))

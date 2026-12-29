@@ -225,6 +225,8 @@ function fromRoom(thing, song = M().song) {
     }
     const lv = dialVal('LEVEL'); if (lv != null) s.level = clamp(lv, 0, 100, s.level);
   } else if (thing.kind === 'geneva') {
+    const box = boxOf(s);
+    if (box) box.notes = box.came = [];
     const h = s.parts.find((/** @type {any} */ p) => p.kind === 'hammer');
     if (h && pins) {
       if (steps) { h.teeth = whole(steps, 8, 48, 16); h.len = h.teeth; }

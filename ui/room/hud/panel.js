@@ -57,6 +57,9 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   const tbl = ctx.table || thingState?._table || null;
   const val = id => (T?.value ? T.value(thingState, id) : (thingState?.set?.[id] ?? k.dials.find(d => d.id === id)?.rest ?? 0));
   const fmt = (d, v) => (T?.shown ? T.shown(d, v) : String(Math.round(v)));
+  const targets = k.id === 'camera' && tbl ? tbl.things
+    .filter(q => q.slot !== thingState.slot)
+    .map(q => ({slot:q.slot,name:T.called(tbl,q)})) : null;
   const rawGroups = k.groups?.length ? k.groups : (k.dials.length ? [[niceTitle(k.title), k.dials.map(d => d.id)]] : []);
   const dialById = new Map(k.dials.map(d => [d.id, d]));
   const seen = new Set();
@@ -68,7 +71,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
       const d = dialById.get(id);
       if (!d || seen.has(id)) continue;
       seen.add(id);
-      items.push(controlOf(d, val(d.id), fmt, k.id === 'screen' ? ctx.filmList : null));
+      items.push(controlOf(d, val(d.id), fmt, k.id === 'screen' ? ctx.filmList : targets));
     }
     if (items.length) groups.push({ title: title || niceTitle(k.title), items });
   }
@@ -76,7 +79,7 @@ function specFor(kindDef, thingState, T, ctx = {}) {
   for (const d of k.dials) {
     if (seen.has(d.id)) continue;
     seen.add(d.id);
-    extra.push(controlOf(d, val(d.id), fmt, k.id === 'screen' ? ctx.filmList : null));
+    extra.push(controlOf(d, val(d.id), fmt, k.id === 'screen' ? ctx.filmList : targets));
   }
   if (extra.length) groups.push({ title: niceTitle(k.title), items: extra });
 
@@ -328,6 +331,10 @@ function capWord(s) {
 
 function controlOf(d, value, fmt, filmList) {
   let marks = d.marks || null;
+  if (d.id === 'AIM' && filmList) {
+    marks = [[0,root.S88L10n.t('optics-straight')], ...filmList.map(q =>
+      [(q.slot+1)*100/64,q.name])];
+  }
   if (d.id === 'SHOWS' && Array.isArray(filmList) && filmList.length) {
     marks = [[0,'Film'],...filmList.slice(0,5).map((q,i)=>[
       ((q.ref ? Number(q.ref.slice(7)) : i)+1)*100/64,q.name || String(q)
@@ -347,7 +354,7 @@ function controlOf(d, value, fmt, filmList) {
     unit: d.unit || '',
     hint: d.hint || '',
     marks,
-    shown: fmt(d, value),
+    shown: marks?.find(([v]) => Math.abs(v-value)<.01)?.[1] || fmt(d,value),
     command: 'room.set',
   };
 }

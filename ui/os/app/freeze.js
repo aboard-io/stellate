@@ -110,10 +110,19 @@ function body(s,tr) {
     const room = s.tracks.find(x => x.host?.id === 'tabletop');
     bodies.set(s,new Map(room?.host.state.things.map(x => [x.slot,x])));
   }
-  const thing = bodies.get(s).get(slot);
-  if (thing?.kind !== 'speaker' && thing?.kind !== 'synth') return thing;
-  const { LEVEL, ...set } = thing.set || {};
-  return { ...thing,set };
+  let thing = bodies.get(s).get(slot);
+  if (!thing) return;
+  if (thing.kind === 'speaker' || thing.kind === 'synth') {
+    const { LEVEL, ...set } = thing.set || {};
+    thing = { ...thing,set };
+  }
+  const {mics,walk,room,cloth,gestures,strings,cables} =
+    s.tracks.find(x => x.host?.id === 'tabletop').host.state;
+  const touches = q => q[0] === slot || q[2] === slot;
+  const hands = s.tracks.filter(x => x !== tr && (x.stands === slot ||
+    (x.host?.id === 'stand' && x.host.state.slot === slot))).map(x => x.patterns);
+  return {thing,mics,walk,room,cloth,hands,gestures:gestures?.filter(q => q[0] === slot) || [],
+    strings:strings?.filter(touches) || [],cables:cables?.filter(touches) || []};
 }
 function sourceChanged(before,s,t,prev = t) {
   const tr = s.tracks[t], was = before.tracks[prev];

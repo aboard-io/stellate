@@ -79,7 +79,7 @@ async function inspect(ws, listen) {
   if (!listen) K.out(track.name + '   Step ' + (step + 1) + '   Written   ' + describe(pattern.notes));
   const create = M.offline || window.S88Web?.offline;
   if (!create) return K.err('Playback tracing needs the offline engine.');
-  const engine = await create(48000);
+  const engine = await create(48000,snapshot);
   try {
     // Keep the original indices so lanes can still address their own transformation.
     for (let j = listen ? step : -1; j < chain.length; ++j) {

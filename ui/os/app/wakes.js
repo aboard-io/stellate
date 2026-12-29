@@ -30,7 +30,7 @@ Doc.rules.push((was,s,ops) => {
   if (was.tracks === s.tracks && was.scenes === s.scenes && was.sections === s.sections) return null;
   return s.tracks.flatMap((tr,t) => {
     const old = was.tracks[t];
-    if (!tr.chalk?.strokes?.length || old?.chalk !== tr.chalk || tr.mode === 4 ||
+    if (!tr.chalk || old?.chalk !== tr.chalk || tr.mode === 4 ||
         (old.patterns === tr.patterns && was.scenes === s.scenes && was.sections === s.sections)) return [];
     return /** @type {any} */ (window).S88Chalk.gridEdit(was,s,t);
   });

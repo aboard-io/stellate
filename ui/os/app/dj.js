@@ -108,7 +108,7 @@ const load = async (k, genre, seed = 1, file = '', name = '') => {
     const bars = Math.max(1, Math.min(MAX_BARS, E.songBars(song) || 16)), bpm = +song.bpm || 120, secs = bars * 240 / bpm, n = Math.round(secs * RATE);
     Object.assign(d, { bpm, secs });
     const off = M.offline || (window.S88Web && window.S88Web.offline);
-    eng = off ? await Promise.resolve(off(RATE)).catch(() => null) : null;
+    eng = off ? await Promise.resolve(off(RATE,song)).catch(() => null) : null;
     if (d.job !== job) return;
     if (!eng) { Object.assign(d, { state: 'READY', progress: 1, peaks: new Float32Array(PEAKS), fine: new Float32Array(Math.ceil(secs * bpm / 60 * FINE)) }); return; } // (silent, in time)
     let theSong = song;

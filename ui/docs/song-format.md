@@ -107,7 +107,7 @@ The song object is the outermost one. It holds the tempo, the key, the tracks, t
 | `mixWas` | object, open, or `null` | none | What the console set on the whole song, and what was there before it. The Studio writes it, and the engine does not read it |
 | `console` | object, or `null` | none | The console the song is mixed through, by name, and how far, 0 to 100: the Mix page chooses it |
 | `mix` | object | none | The master strip: see [Master strip](#master-strip) |
-| `optics` | object, open, or `null` | none | The Table's dial movements. Each entry in `sways` gives the slot, dial, LFO and amount, in that order |
+| `optics` | object, open, or `null` | none | Each entry in `sways` gives the slot, dial, LFO and amount. The Glitch insert stores its inputs, settings and modulation in `raster` |
 | `film` | any, or `null` | none | The film that the picture is made from. None is no film |
 | `video` | object, or `null` | none | The picture: see [Video](#video). None is no picture |
 | `zones` | list, 0 to 8 objects | empty | The key zones of the keyboard: see [Key zone](#key-zone) |

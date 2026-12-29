@@ -37,6 +37,7 @@ const strung = (/** @type {any} */ c, /** @type {any} */ s) => (!c.s.tapeTable &
 /** act NAME on the table of track a.t: { t, next } or { why } */
 const doing = (/** @type {any} */ c, /** @type {string} */ name, /** @type {any} */ a) => {
   const there = trackOf(c.s, a.t), first = there < 0 && a.t == null && ['add', 'bring'].includes(name), t = first ? c.t : there; if (t < 0 || !c.s.tracks[t]) return { why: NONE() };
+  if (name === 'add' && a.singer != null && !M.SINGERS[a.singer]) return msg('stand-why-voice');
   const solo = name === 'add' && (T.kind(a.kind)?.shelf === 'singers' || T.stands.makesSound(a.kind));
   const cabinet = name === 'add' && ['machine', 'desk', 'looper'].includes(a.kind);
   if (c.s.tracks.length + Number(first) + Number(solo) > A.maxTracks()) return { why: msg('tabletop-why-tracks') };
@@ -138,7 +139,7 @@ const act = (name, args, gen, more = {}) => ({
       }
     }
     if (name === 'add' && T.kind(a.kind).shelf === 'singers')
-      ops.push(...T.stands.sing(O.applyAll(c.s, ops), T.at(nextTable, nextTable.chosen)));
+      ops.push(...T.stands.sing(O.applyAll(c.s, ops), T.at(nextTable, nextTable.chosen), a.singer));
     else if (addedSound && newThing) {
       const cur = O.applyAll(c.s, ops);
       if (cur.tracks.length < A.maxTracks()) {
@@ -325,7 +326,7 @@ C.defs('tabletop', [
         O.set(['tracks',t,'host'],null)];
     } },
   (() => {
-    const base = act('add', { kind: 'str', x: 'num?', y: 'num?', turn: 'num?', face: 'str?', horn: 'list?', insert: 'str?', lab: 'str?' }, () => ({ kind: 'fan', x: 30, y: 30 }), {
+    const base = act('add', { kind: 'str', singer:'int?', x: 'num?', y: 'num?', turn: 'num?', face: 'str?', horn: 'list?', insert: 'str?', lab: 'str?' }, () => ({ kind: 'fan', x: 30, y: 30 }), {
       writes: ['tracks', 'scenes', 'tapeTable', 'micro', 'tables', 'buses'],
       opts: () => T.THINGS.map((/** @type {any} */ k) => ({ label: k.title, value: k.id })),
     });
@@ -369,6 +370,7 @@ C.defs('tabletop', [
         if (!list.length) throw new Error(msg('tabletop-why-no-hits'));
         const title = T.kind(x.kind).title;
         A.addTrack({ name: title.slice(0, 24), mode: 0, patterns: [{ ...E.newPattern('A', len), notes: list }] }, { label: msg('tabletop-print') });
+        if (M.song.tracks.length <= song.tracks.length) return false;
         Host.say(msg('tabletop-printed', { count: list.length })); return { notes: list.length, track: M.song.tracks.length - 1 };
       });
     } },

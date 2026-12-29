@@ -42,9 +42,20 @@ const ENGINES = ['RESON', 'TUBE', 'FOF', 'CUBE', 'VOX-ML', 'SUNG', 'SINGER'], CH
 const STYLES = ['CLASSICAL', 'POP', 'INTIMATE', 'BELT', 'SOUL', 'ROCK', 'TUNED', 'COUNTRY', 'FLAT', 'SPOKEN'];
 // as whom she phrases: the way of the genre the song was written in, or as folk singers do
 const herStyle = (/** @type {CommandCtx} */ c) => { const B = /** @type {any} */ (M.band), cast = /** @type {any} */ ((c.s && c.s.band) || {}).cast; return B && B.phrasingOf ? B.phrasingOf(cast && cast.voice) : 1; };
+A.singerOps = (path,v) => {
+  const {voiceType,breath,singRing} = M.singerRest(v);
+  return Object.entries({engine:6,seng:[],voiceType,breath,singRing})
+    .map(([key,x]) => O.set(path.concat(key),x));
+};
 // Start at the selected singer’s resting settings.
 /** @param {CommandCtx} c @param {CommandArgs} a @returns {Op[]} */
-const asSinger = (c, a) => [O.set(opPath(c, a).concat('phraseAs'), herStyle(c))].concat(Object.entries(M.singerRest(M.singerId(vo(c, a) || {}))).filter(([k]) => k !== 'engine' && k !== 'voiceType').map(([k, x]) => O.set(opPath(c, a).concat(k), x)), [O.set(PP(c).concat('speech', 'vib'), 0)]);
+const asSinger = (c,a) => {
+  const path = opPath(c,a);
+  const {engine,...rest} = M.singerRest(vo(c,a)?.singer);
+  return [O.set(path.concat('phraseAs'),herStyle(c)),
+    ...Object.entries(rest).map(([k,x]) => O.set(path.concat(k),x)),
+    O.set(PP(c).concat('speech','vib'),0)];
+};
 const typeLen = (/** @type {Partial<Operator> | null | undefined} */ o) => M.VOICE_LEN[o && o.voiceType != null ? o.voiceType : 1];
 const cm = (/** @type {number} */ v) => (+v).toFixed(1), hz = (/** @type {number} */ v) => (+v).toFixed(1) + 'Hz', dec2 = (/** @type {number} */ v) => (+v).toFixed(2);
 // the singer's and the choir's numbers: id, key, label, short, tip, fmt, step
@@ -169,13 +180,22 @@ C.defs('sound', [
   { id: 'voice.singers', args: { k: 'int?' }, label: 'SINGERS', short: 'SINGERS', noIcon: 'a number', requires: ['voice.op'], needs: needsV, tip: 'One singer, or a group: up to eight of SINGER, up to four of the others', value: opV('choir', { min: 1, max: 8, also: (c, a, v) => awake(c).concat([O.set(PP(c).concat('width'), v > 1 ? 70 : 40)]) }), /* (a choir stands wide) */ gen: (c, r) => ({ value: 1 + rnd(r, 8) }) },
   { id: 'voice.mixed', args: { k: 'int?' }, label: 'MEN AND WOMEN', short: 'MIXED', noIcon: 'on or off', requires: ['voice.op'], needs: needsV, tip: 'A group of SINGER has men and women in it, the men an octave under', value: opV('mixed', { min: 0, max: 1, fmt: onOff }), gen: (c, r) => ({ value: rnd(r, 2) }) },
   { id: 'voice.harmony', args: { k: 'int?' }, label: 'SING', short: 'SING', noIcon: 'a choice', requires: ['voice.op'], needs: needsV, tip: 'What the choir sings: unison, octaves, fifths, a triad or spread', value: opV('harmony', { choices: () => D.HARMONY }), gen: (c, r) => ({ value: rnd(r, 5) }) },
-  { id: 'voice.type', args: { k: 'int?' }, label: 'VOICE', short: 'VOICE', noIcon: 'a choice', requires: ['voice.op'], needs: needsV, tip: 'Who sings: bass to soprano, robot, whisper, or a character with its own range', value: opV('voiceType', { choices: () => D.VOICE_TYPES, also: (c, a, v) => ((vo(c, a) || /** @type {Partial<Operator>} */ ({})).len ? [O.set(opPath(c, a).concat('len'), 0)] : []).concat([O.set(voicePath(c, a), factoryVoice(v))]) }), /* (its values written in: THE VOICE edits them) */ gen: (c, r) => ({ value: rnd(r, D.VOICE_TYPES.length) }) },
+  { id: 'voice.type', args: { k: 'int?' }, label: 'VOICE', short: 'VOICE', noIcon: 'a choice', requires: ['voice.op'], needs: needsV, tip: 'Who sings: bass to soprano, robot, whisper, or a character with its own range', value: opV('voiceType', { choices: () => D.VOICE_TYPES, also: (c, a, v) => {
+      const o = vo(c,a), path = opPath(c,a);
+      const ops = [O.set(voicePath(c,a),factoryVoice(v))];
+      if (o?.len) ops.push(O.set(path.concat('len'),0));
+      if (o?.engine === 6 && v < 4 && M.SINGERS[o.singer ?? 0]?.voiceType !== v) {
+        const singer = [5,3,2,0][v], {breath,singRing} = M.singerRest(singer);
+        for (const [key,x] of Object.entries({singer,breath,singRing}))
+          ops.push(O.set(path.concat(key),x));
+      }
+      return ops;
+    } }), /* (its values written in: THE VOICE edits them) */ gen: (c, r) => ({ value: rnd(r, D.VOICE_TYPES.length) }) },
   { id: 'voice.engine', args: { k: 'int?' }, label: 'ENGINE', short: 'ENGINE', noIcon: 'a choice', requires: ['voice.op'], needs: needsV, tip: 'Choose how to make the voice, from a wave cube to a trained singer', value: opV('engine', { choices: () => ENGINES, also: (c, a, v) => (((vo(c, a) || /** @type {Partial<Operator>} */ ({})).seng || []).some((/** @type {number} */ x) => x >= 0) ? [O.set(opPath(c, a).concat('seng'), [])] : []).concat(v === 6 ? asSinger(c, a) : []) }), gen: (c, r) => ({ value: rnd(r, ENGINES.length) }) },
   { id: 'voice.singer', args: { k: 'int?' }, label: 'SINGER', short: 'SINGER', noIcon: 'a choice', requires: ['voice.op'], needs: needsV,
     tip: 'Choose the singing voice and its natural range', value: opV('singer', { choices: () => M.SINGERS.map(s => s.name),
       also: (c, a, v) => {
-        const path = opPath(c, a), { voiceType, breath, singRing } = M.SINGERS[v];
-        return Object.entries({ engine: 6, seng: [], voiceType, breath, singRing }).map(([k, x]) => O.set(path.concat(k), x))
+        return A.singerOps(opPath(c,a),v)
           .concat([O.set(PP(c).concat('speech', 'vib'), 0)]);
       } }), gen: (c, r) => ({ value: rnd(r, M.SINGERS.length) }) },
   { id: 'voice.sung', args: { t: 'int', as: 'str?', most: 'int?' }, writes: ['tracks.*.patch', 'tracks.*.patterns'], label: 'SUNG', noIcon: 'for scripts', when: (c, a) => !!c.s.tracks[a.t]?.patch?.ops?.some((/** @type {any} */ o) => o && o.type === 'VOICE'), tip: 'Sing this track in the chosen style. Notes over MOST are an octave lower',
@@ -197,7 +217,7 @@ C.defs('sound', [
     gen: (c, r) => ({ value: rnd(r, D.tableSets(M.song).length) }), get: c => Math.max(0, D.tableSets(M.song).findIndex(s => s.name === (vo(c) || /** @type {Partial<Operator>} */ ({})).table)),
     run: (c, a) => { const s = D.tableSets(M.song)[a.value | 0]; return s && voi(c).table !== s.name ? [O.set(opPath(c).concat('table'), s.name)] : []; } },
   { id: 'voice.vowel', args: { k: 'int?' }, label: 'VOWEL', short: 'VOWEL', noIcon: 'a number', requires: ['voice.op'], needs: needsV, tip: 'Moves every vowel along the line from EE to OO', value: opV('vowel', { fmt: C.fmt.signed }), gen: (c, r) => ({ value: rnd(r, 201) - 100 }) },
-  { id: 'voice.cons', args: { k: 'int?' }, label: 'CONSONANTS', short: 'CONSON', noIcon: 'a number', requires: ['voice.op'], needs: needsV, tip: 'How strong the consonants are. For SINGER, how long they last', value: opV('cons'), gen: (c, r) => ({ value: rnd(r, 101) }) },
+  { id: 'voice.cons', args: { k: 'int?' }, label: 'CONSONANTS', short: 'CONSON', noIcon: 'a number', requires: ['voice.op'], needs: needsV, tip: 'How strong the consonants are. For SINGER, how long they last', value: opV('cons',{max:100}), gen: (c, r) => ({ value: rnd(r, 101) }) },
   { id: 'voice.breath', args: { k: 'int?' }, label: 'BREATH', short: 'BREATH', noIcon: 'a number', requires: ['voice.op'], needs: needsV, tip: 'How much breath is in the voice', value: opV('breath', { def: 10 }), gen: (c, r) => ({ value: rnd(r, 101) }) },
   { id: 'voice.rate', args: {}, label: 'SPEED', short: 'SPEED', noIcon: 'a number', requires: ['voice.op'], needs: needsV, tip: 'How fast the words go by', value: sp('rate', { min: 25, max: 300, fmt: C.fmt.pct }), gen: (c, r) => ({ value: 25 + rnd(r, 276) }) },
   { id: 'voice.vib', args: { k: 'int?' }, label: 'VIB DEPTH', short: 'V DEPTH', noIcon: 'a number', requires: ['voice.op'], needs: needsV, tip: 'How wide the vibrato swings', value: sp('vib'), gen: (c, r) => ({ value: rnd(r, 101) }) },

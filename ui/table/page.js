@@ -685,9 +685,9 @@ function mount(el, host) {
     if (!room || !inView || root.S88VideoPanel?.shown() || root.S88BenchPanel?.shown()) return;
     const secs = ms / 1000, dt = clamp(secs - t0, 0, 0.1); t0 = secs;
     const s = table(), n = M.status?.tabletop;
-    if (opens?.players && s) {
+    if (opens?.playerIds && s) {
       // (the song's players fill the picture, and the desk is one press of Whole room away)
-      if (room.state.shown && !stand.assembling?.()) { const { players } = opens; opens = false; if (!hud?.isModal?.() && players.length > 1) room.go(players); }
+      if (room.state.shown && !stand.assembling?.()) { const { playerIds:players } = opens; opens = false; if (!hud?.isModal?.() && players.length > 1) room.go(players); }
     } else if (opens && s) {
       const sl = opens.nearSlot ?? onlyOne();
       if (s.things.some(t => stand.look(t.kind)?.overview) && opens.nearSlot == null) {
@@ -776,7 +776,7 @@ function mount(el, host) {
       } else if (wantPlate == null && C.when('stand.all', {})) {
         // Seat every unseated playable track of the song when entering the Room.
         run('stand.all', {});
-        if (room) { follow(); room.state.shown = false; room.all(true); opens = { players: M.song.tracks.map((_, t) => A.standOf(t)).filter(Boolean).map(q => 'g' + q.slot) }; }
+        if (room) { follow(); room.state.shown = false; room.all(true); opens = { playerIds: M.song.tracks.map((_, t) => A.standOf(t)).filter(Boolean).map(q => 'g' + q.slot) }; }
       } else if (!table() && hud && !A.roomUi?.menu?.open) {
         // Nobody can be seated: say why if the song has players, and open the flight case either way.
         if (M.song.tracks.some(tr => tr.patterns.some(p => p.notes.length))) host?.toast?.(C.whyNot('stand.all', {}));

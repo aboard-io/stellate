@@ -166,9 +166,9 @@ function verses() {
 function whoSings() {
   const ids = M.trackSingers(tr), state = ['missing', 'loading'].find(q => ids.some(id => M.singerCards[id]?.state === q));
   if (!state) return null;
-  const who = ids.find(id => M.singerCards[id]?.state === state), load = window.S88Web?.loadSinger;
+  const who = ids.filter(id => M.singerCards[id]?.state === state), load = window.S88Web?.loadSinger;
   return h('p', { class: 'v-her', role: 'status', 'data-k': 'vocal.her' }, msg(state === 'loading' ? 'voice-singer-loading' : 'voice-singer-missing'),
-    state === 'missing' && load && button('vocal.load', msg('voice-singer-load'), () => load(who), { class: 'pl-b pl-q' }));
+    state === 'missing' && load && button('vocal.load', msg('voice-singer-load'), async () => { for (const id of who) await load(id); }, { class: 'pl-b pl-q' }));
 }
 
 function language() {
@@ -207,7 +207,7 @@ const voices = () => {
   const pick = how => { if (!C.can('words.voices', { how })) return g.say(C.whyNot('words.voices', { how })); act('words.voices', { how }); g.paint(); };
   const second = () => { const at = t + 1; if (!act('words.track')) return; g.U.t = A.U.track = at; g.paint(); };
   return { id: 'lyrics.voices' + t, icon: 'voice', first: 1, name: msg('voice-more-than-one'), cls: 'lyr', sections: [{ w: [3, 3, 4], fits: true, body: () => h('div', { class: 'ly-many' },
-    h('div', { class: 'ly-hows', role: 'radiogroup', 'aria-label': msg('voice-more-than-one') }, W.HOWS.map(how => h('button', { type: 'button', role: 'radio', class: 'pl-b', 'data-k': 'vocal.how.' + how, 'aria-checked': String(how === now), 'aria-pressed': String(how === now), onclick: () => pick(how) }, HOWS[how]()))),
+    h('div', { class: 'ly-hows', role: 'radiogroup', 'aria-label': msg('voice-more-than-one') }, W.HOWS.map(how => h('button', { type: 'button', role: 'radio', class: 'pl-b', 'data-k': 'vocal.how.' + how, 'aria-checked': String(how === now), onclick: () => pick(how) }, HOWS[how]()))),
     h('div', { class: 'ly-about' }, about(now), h('div', { class: 'ly-two' }, line(msg('voice-two-tracks')), button('vocal.second', msg('voice-make-second'), second)))) }] };
 };
 
@@ -215,7 +215,7 @@ const voices = () => {
 const follower = () => {
   const lead = S().tracks[tr.voiceOf];
   return { id: 'lyrics' + t, first: 1, name: msg('voice-lyrics'), icon: window.S88SynthIcons.of(tr).id, cls: 'lyr', sections: [{ w: [3, 3, 4], fits: true, body: () => h('div', { class: 'ly' },
-    line(msg('voice-follows', { name: nice(lead.name) })), button('vocal.lead', msg('voice-go-to', { name: nice(lead.name) }), () => { g.U.t = A.U.track = tr.voiceOf; g.paint(); })) }] };
+    whoSings(), line(msg('voice-follows', { name: nice(lead.name) })), button('vocal.lead', msg('voice-go-to', { name: nice(lead.name) }), () => { g.U.t = A.U.track = tr.voiceOf; g.paint(); })) }] };
 };
 if (!W.sings(tr)) return [];
 return (tr.voiceOf ?? -1) >= 0 && S().tracks[tr.voiceOf] ? [follower()] : [voices(), lyrics()]; // (each goes in front of the one before it)

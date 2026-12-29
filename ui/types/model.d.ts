@@ -188,7 +188,6 @@ interface S88Model {
   sungIsNew(): boolean;
   SINGERS: { name: string, low: number, high: number, partner: number, voiceType: number, breath: number, singRing: number }[];
   singerRest(singer?: number): Record<string, number>;
-  singerId(o: any, name?: string): number;
   singerFile(id: number): string;
   castSinger(patch: any, as: number, singer: number): any;
   singsLow(o: { voiceType?: number }): boolean;
@@ -376,6 +375,7 @@ interface S88Model {
   SING_DEFAULTS: Record<string, number>;
   SINGER_DEFAULTS: Record<string, number>;
   op(o?: Init): Operator;
+  normalizeTrack(tr: Track): Track;
   patch(o?: Init): Patch;
   routeUnit(dst: string | number): RouteUnit;
   lfo(o?: Init): Lfo;
@@ -450,7 +450,7 @@ interface S88Model {
   song: Song;
   newSong(): Song;
   songJSON(): string;
-  loadSong(json: string | RawSong): void;
+  loadSong(json: string | RawSong): boolean;
 
   // LFO shapes
   lfoShapeAt(shape: number, p: number, L?: Partial<Lfo> | null): number;

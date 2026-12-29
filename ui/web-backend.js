@@ -453,7 +453,8 @@ async function loadBanks() {
 /** Share a singer’s file with offline renders while the song still uses it.
  *  @type {Map<string, Promise<Blob>>} */
 const nets = new Map();
-const singerFiles = () => new Set((M.song?.tracks || []).flatMap(M.trackSingers).map(M.singerFile));
+const singerFiles = (song = M.song) => new Set((song?.tracks || [])
+  .filter(tr => !tr.freeze).flatMap(M.trackSingers).map(M.singerFile));
 function releaseSingers() {
   if (!nets.size) return;
   const keep = singerFiles();
@@ -471,7 +472,7 @@ function net(file) {
   singerCard(file, 'loading');
   p = fetch(file, { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(file + ': ' + r.status); return (window.S88Loading?.after.count(file, r) || r).blob(); });
   nets.set(file, p);
-  p.then(releaseSingers, e => { if (nets.get(file) !== p) return; nets.delete(file); singerCard(file, 'missing', String(e && e.message || e)); log.warn('a singer\'s file', e); });
+  p.catch(e => { if (nets.get(file) !== p) return; nets.delete(file); singerCard(file, 'missing', String(e && e.message || e)); log.warn('a singer\'s file', e); });
   return p;
 }
 /** Try a singer again @param {number} [who] */
@@ -479,9 +480,11 @@ async function loadSinger(who = 0) {
   const file = M.singerFile(who);
   try {
     const b = await net(file);
-    await post({ type: 'card', name: file.slice(6, -4), json: '{}', bytes: b.size });
+    const result = await post({ type: 'card', name: file.slice(6,-4), json:'{}', bytes:b.size });
+    if (!result || result.error || result.in === false) throw new Error(result?.error || file);
+    singerCard(file,'in');
     return true;
-  } catch (e) { return false; }
+  } catch (e) { singerCard(file,'missing',String(e)); return false; }
 }
 /** the cards' files that an engine here has been given the list of @type {Map<string, Blob>} */
 const cardFiles = new Map();
@@ -502,12 +505,17 @@ async function give(port, list) {
   // (the page says how much of it has come, if it takes long: ui/kit/loading.js)
   const L = port === node?.port ? window.S88Loading?.after : null, named = (/** @type {typeof list[number]} */ [id, file]) => /^cards\//.test(file) ? file : 'piece ' + id;
   for (const x of list) L?.need(named(x), x[3] / 1024, x[3]);
-  await Promise.all([rest, ...alone.map(x => [x])].map(async l => {
+  const send = async (/** @type {typeof list} */ l) => {
     if (!l.length) return;
     const got = await Promise.all(l.map(x => { const [id, ...what] = x; return piece(...what).then(b => /** @type {const} */ ([id, b]), () => /** @type {const} */ ([id, null])).finally(() => L?.done(named(x))); }));
     port.postMessage({ type: 'pieces', list: got }, /** @type {ArrayBuffer[]} */ (got.map(x => x[1]).filter(Boolean)));
     l.forEach(([, file], k) => { if (got[k][1] !== null) singerCard(file, 'in'); }); // (whatever the engine is asked from here on, it has the card)
-  }));
+  };
+  // Stream recordings in parallel. Bound the extra buffers for phone cards.
+  const cards = alone.filter(x => phone && x[1].startsWith('cards/'));
+  const groups = alone.filter(x => !cards.includes(x)).map(x => [x]);
+  const serial = async () => { for (const card of cards) await send([card]); };
+  await Promise.all([send(rest),serial(),...groups.map(send)]);
   if (node && port === node.port && list.some(x => x[1].startsWith('take/')) && /"sung":/.test(JSON.stringify(M.song?.tracks.map((/** @type {any} */ t) => t.clips)))) void sungJobs(node); // (a sung clip waited for all of its take)
 }
 
@@ -1068,30 +1076,25 @@ async function call(cmd, ...args) {
 //   offline(rate) -> Promise<{rate, call(cmd, ...args) -> answer, process(n) -> [left, right] (n at most 128; views,
 //                            good until the next call), status() -> the status, free()}>
 /** what an export's own engine needs (ui/export-worker.js): the program, the ROMs, the cards in use; the files are shared, not copied */
-async function exportRoms() {
+async function exportRoms(song = M.song) {
   await (booted || (booted = boot()));
   if (banked) await banked.catch(() => {});
   const need = async (/** @type {string} */ f) => { const r = await fetch(f); if (!r.ok) throw new Error(f + ': ' + r.status); return r.arrayBuffer(); };
-  // (a net that no song here has had is fetched by the worker, if its song has it)
-  releaseSingers();
-  const active = new Map(nets);
-  for (const file of singerFiles()) {
-    const id = M.SINGERS.findIndex((_, i) => M.singerFile(i) === file);
-    if (!active.has(file) && M.singerCards[id]?.state !== 'missing') active.set(file, net(file));
-  }
-  const had = await Promise.all([...active].map(async ([f, p]) => { const blob = await p.catch(() => null); return blob ? [{ name: f.slice(6, -4), blob }] : []; }));
+  const active = new Map([...nets].filter(([file]) => !file.startsWith('cards/singer-')));
+  for (const file of singerFiles(song)) active.set(file,net(file));
+  const had = await Promise.all([...active].map(async ([f, p]) => { const blob = await p.catch(() => null); if (blob) singerCard(f,'in'); return blob ? [{ name: f.slice(6, -4), blob }] : []; }));
   return { program: program || await need('s88engine.wasm?v=1162').then(b => WebAssembly.compile(b)), lib: await roms.lib?.whole(), tables: await roms.tables?.whole(), cards: [...(roms.pnet || []), ...had.flat(), ...ownCards()] };
 }
-async function offline(/** @type {number} */ rate) {
+async function offline(/** @type {number} */ rate, song = M.song) {
   const G = /** @type {any} */ (globalThis);
   if (typeof G.S88Engine !== 'function') await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 's88engine.js?v=1168'; s.onload = res; s.onerror = () => rej(new Error('s88engine.js did not load')); document.body.appendChild(s); });
   // (its calls answer at once, so the files are in hand while there is one: the page's own thread cannot wait for a piece)
-  const r = await exportRoms(), inHand = async (/** @type {any} */ f) => (f && f.blob ? { ...f, buf: await f.blob.arrayBuffer() } : f);
+  const r = await exportRoms(song), inHand = async (/** @type {any} */ f) => (f && f.blob ? { ...f, buf: await f.blob.arrayBuffer() } : f);
   const [lib, tables] = await Promise.all([r.lib || M.bank('samples').then(b => b.whole()), r.tables || M.bank('tables').then(b => b.whole())].map(async f => inHand(await f)));
-  const m = await G.S88Engine.of(r.program, { print() {}, printErr() {} });
+  let m = await G.S88Engine.of(r.program, { print() {}, printErr() {} });
   const str = (/** @type {string} */ s) => { const n = m.lengthBytesUTF8(s) + 1, p = m._malloc(n); if (!p) throw new Error('no memory'); m.stringToUTF8(s, p, n); return p; };
   m._s88_init(rate, 128);
-  const P = G.S88Engine.pieces(m), read = P.open({ lib, tables, cards: await Promise.all(r.cards.map(inHand)) });
+  let P = G.S88Engine.pieces(m), read = P.open({ lib, tables, cards: await Promise.all(r.cards.map(inHand)) });
   // (the chores a page's engine does between two blocks: what the song before had goes, and what this one had no room for comes)
   let since = 0;
   const chores = () => { if (since && (++since === 8 || since === 40 || since % 160 === 0)) P.run(read, () => m._s88_status(0)); if (since > 1000) since = 0; };
@@ -1100,7 +1103,7 @@ async function offline(/** @type {number} */ rate) {
     call: (/** @type {string} */ cmd, /** @type {unknown[]} */ ...args) => { if (cmd === 'setSong') since = 1; const a = str(cmd), b = str(JSON.stringify(args)); try { return JSON.parse(P.run(read, () => m.UTF8ToString(m._s88_call(a, b)))); } finally { m._free(a); m._free(b); } },
     process: (/** @type {number} */ n) => { m._s88_process(n); chores(); const l = m._s88_out_left() >> 2, r = m._s88_out_right() >> 2; return [m.HEAPF32.subarray(l, l + n), m.HEAPF32.subarray(r, r + n)]; },
     status: () => JSON.parse(m.UTF8ToString(m._s88_status(0))),
-    free: () => {},
+    free: () => { m = P = read = null; },
   };
 }
 
@@ -1160,6 +1163,7 @@ window.S88Web = {
     let playing=false;
     n.onprocessorerror=ended;
     n.port.onmessage=({data})=>{
+      if(data.type==='need')return void give(n.port,data.list);
       if(data.type==='error')return ended();
       if(data.type==='result'){
         const result=JSON.parse(data.json);

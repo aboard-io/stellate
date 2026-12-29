@@ -13,6 +13,7 @@ interface S88AppApi {
   sheets: any; copier: any; notice: any;
   W: WordsApi; // (words.js)
   /** the destination a control bound to this command moves, or null */
+  freeModSlot(c: CommandCtx): number; // (mod.js)
   destFor(cmd: string, a?: CommandArgs): ModDest | null; // (mod.js)
   /** the setting at this place in the song, as a route names it (pad: the drum whose routes they are, or -1), or null */
   destAt(at: string, drum?: number, track?: number): { id: string; t: number; pad: number } | null; // (mod.js)
@@ -91,6 +92,7 @@ interface S88AppApi {
   /** the operator shown the width of all four in SOUND, -1 none */
   voiceWideOp(pt: Patch): number;
   pathMath: any; // (voice.js: the VOICE operator the pages edit)
+  singerOps(path: (string | number)[], id: number): Op[];
   voiceK(): number;
   voiceOf(o: Partial<Operator> | null | undefined): VoiceValues; // (voice.js: THE VOICE's values, in order)
   hasVoice(c: CommandCtx): boolean; // (voice.js: the VOICES menu)

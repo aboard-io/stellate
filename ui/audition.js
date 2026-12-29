@@ -184,6 +184,14 @@ const pair = {};
 function shared(name, of) {
   if (pair[name]) return pair[name];
   const p = pair[name] = player(of), { play, ready } = p, alone = () => { for (const q of Object.values(pair)) if (q !== p && (q.engine || q.on)) q.end(); };
+  if (name === 'page') {
+    const stop = p.stop;
+    p.stop = async () => {
+      const done = stop(), turn = p.turn;
+      await done;
+      setTimeout(() => { if (turn === p.turn && !p.on) p.end(); }, 500);
+    };
+  }
   p.play = (...a) => { alone(); return play(...a); };
   p.ready = () => { alone(); return ready(); };
   return p;

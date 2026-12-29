@@ -457,7 +457,7 @@ function mount(el, host) {
         list.map(q => ({ label:q.textContent, check:true, on:q === now, go:() => q.click() })),
         { label:name }),{ title:name, 'aria-label':now ? name + ', ' + now.textContent : name, 'aria-haspopup':'menu' })];
     };
-    const sections = of('sec-'), patterns = of('pat-');
+    const sections = of('sec-').filter(q => /^sec-\d+$/.test(q.dataset.k)), patterns = of('pat-');
     if (!narrow && sections.length < 10 && patterns.length < 10) return all;
     const rest = all.filter(q => q.dataset?.k && q.dataset.k !== 'instrument' && !sections.includes(q) && !patterns.includes(q));
     const more = button('loop-more',P.icon('more',18),e => P.menu(e.currentTarget,rest.map(q => {
@@ -627,7 +627,7 @@ function mount(el, host) {
     changed();
   }
   const straight = P.range({ id: 'straighten', label: msg('chalk-straighten'), about: msg('chalk-straighten-tip'), min: 0, max: 100, def: 0, format: v => v + '%', set: (v, drag) => run('chalk.straighten', { ...chosen(), value: v }, 'straight' + drag) });
-  const local = button('own-note',[P.icon('dup',16),'Shared · Make local'],() => {
+  const local = button('own-note',[P.icon('dup',16),msg('sheet-loop-local')],() => {
     if (selNote && run('chalk.noteLocal',{at:selNote.at,n:selNote.n})) changed();
   },{title:'Edit this pass on its own'});
   const selectActs = h('div', { class: 'hs-acts', role: 'group', 'aria-label': msg('sheet-acts') },
@@ -1121,7 +1121,7 @@ function mount(el, host) {
     const list = A.roomSequencers?.(s) || [];
     if (!list.length) return;
     const left = LEFT(), top = TOP(), total = long();
-    const dark = paperKind === 1;
+    const dark = paperKind === 0;
     list.forEach((sq, idx) => {
       const cyc = Math.max(.5, sq.cycleSteps || 16);
       const col = sq.ownTrack >= 0 ? colorOf(sq.ownTrack) : (sq.kind === 'tape' ? '#d48b35' : sq.kind === 'builder' ? '#3b82f6' : '#c89b44');
@@ -2488,6 +2488,9 @@ function mount(el, host) {
     if (ops?.some(op => !op.path.length)) why = 'load';
     // (a stroke waiting on the Paper was the last song's)
     if (why === 'load') { hush(); paperCtrl?.retarget(-1); }
+    if (why === 'undo' || why === 'redo' || ops?.some(op =>
+        op.path[0] === 'tracks' && (op.path.length < 3 || op.path[2] === 'patterns')))
+      selNote = null;
     const next = root.S88Doc.whos();
     if (next !== tracks && why !== 'load') {
       const remap = t => next.findIndex(q => q.id === tracks[t]?.id);

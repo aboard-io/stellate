@@ -83,8 +83,10 @@ function traversal(s,o,p,rate) {
     for (const note of p.notes) {
       const pad = kit(o) && p.padSteps?.[note.n];
       if (note.s!==(pad ? (lo+k)%pad : lo+k)) continue;
-      const at = i*rate, step = Math.min(len-1,Math.round(at));
-      notes.push({...note,s:step,l:note.l*rate,o:Math.round((at-step)*100+(note.o||0)*rate)});
+      const at = (i + (note.o || 0)/100)*rate;
+      const step = Math.max(0,Math.min(len-1,Math.round(at)));
+      const offset = Math.max(-100,Math.min(100,Math.round((at-step)*100)));
+      notes.push({...note,s:step,l:Math.max(.01,Math.min(256,note.l*rate)),o:offset});
     }
   }
   return {len,notes,period:rate*length};
@@ -338,7 +340,7 @@ function score(s,q,o) {
     }
     return { from,to:at,...cycles.get(p) };
   });
-  return { ...sections[0], sections };
+  return { ...(sections.find(q => q.hits.length) || sections[0]), sections };
 }
 A.figureCycles = function* (sq,left,right) {
   for (const part of sq.sections || [{ ...sq,from:0,to:sq.once ? sq.cycleSteps : right }]) {
@@ -399,7 +401,7 @@ function project(song) {
         canPrint,
         printCmd,
         openIn,
-        summary: isSeq || isRoll ? summary : hits.length ? 'About ' + summary : 'Live only',
+        summary: isSeq || isRoll || isTape || isPin ? summary : hits.length ? 'About ' + summary : 'Live only',
         sections, hits, once,
         pins: isPin ? (o.pins || []).slice() : null,
         seq: isSeq ? { ...(o.seq || {}) } : null,

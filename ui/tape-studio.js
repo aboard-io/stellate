@@ -294,8 +294,10 @@ function make(gl) {
   const S = { finish: plainFinish, roof: TOP, railY: RAILS, rig: true, goal: [-180, -180, 180, 180], hall: null, loop: [0, 0, 40, 20], f: null, low: [0, 0, 0, 0], up: 1, made: '', sun: [0, 1, 0], lvp: null, bias: 0.001 };
   const out = v => Math.ceil((v - HALF) / BAY) * BAY + HALF; // the next edge of the lattice
   const LEAN = unit([-26, 92, 38]);
+  const horizons = [BACK,[.62,.60,.58],[.34,.62,.80],[.95,.47,.07],
+    [2.3,2.16,1.86],[2.3,2.16,1.86]].map(toned);
   const studio = {
-    level: 0.8, still: false, clear: toned(BACK), state: S,
+    level: 0.8, still: false, get clear() { return horizons[this.style || 0]; }, state: S,
     bounds(b, room, rig = true, tallest = 0) {
       S.finish = finishes[room?.walls] || plainFinish;
       S.rig = rig;
