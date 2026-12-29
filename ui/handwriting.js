@@ -21,7 +21,7 @@ function stop() {
  *   fresh?: boolean      open as a fresh piece of paper (Pencil on Paper)
  *   onPreview?: fn       callback(transformOrNull) so Canvas composes preview inside its single audition hold
  *   onClose?: fn         callback when user pins paper back onto the canvas
- *   onTrack?: fn         callback(t) when a paper track is created, selected, or duplicated
+ *   onTrack?: fn         callback(t, source?) where source is the original on duplication
  *   onToast?: fn         callback(msg) to announce status
  */
 function mount(el, host, opts = {}) {
@@ -185,12 +185,12 @@ function mount(el, host, opts = {}) {
     if (C.exec('hand.duplicate', { t }) === false) return;
     const next = hand.boards(M.song).find(k => !was.includes(k));
     if (next != null) {
+      const source = t;
       t = next;
       fresh = false;
       wanted = {};
       hold();
-      opts.onDuplicate?.(next);
-      opts.onTrack?.(next);
+      opts.onTrack?.(next, source);
       changed();
       say(msg('hand-duplicated', { name: nice(M.song.tracks[next].name) }));
     }
@@ -652,9 +652,10 @@ function mount(el, host, opts = {}) {
     const list = root.S88Doc.listeners, i = list.indexOf(listen);
     if (i >= 0) list.splice(i, 1);
   }
-  const old = page = { box, dispose, finish, duplicate, retarget(next) { if (next < 0) drop(); t = next; }, getTrack: () => (has() ? t : -1), frame: 0 };
+  const old = page = { box, dispose, retarget(next) { if (next < 0) drop(); t = next; }, frame: 0 };
   hold();
   show();
+  if (embed) board.focus({ preventScroll: true });
   page.frame = requestAnimationFrame(tick);
   return old;
 }

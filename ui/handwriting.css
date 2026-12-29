@@ -344,5 +344,6 @@ body.room-inside .hw { height: 100% }
   min-width: 0; min-height: 0; border: 0; background: transparent;
   color: inherit; cursor: pointer; touch-action: none;
 }
+.hs .hs-target[data-k^="chord-"] { cursor: inherit }
 .hs .hs-target[data-k=progressions] { color: #32290a }
 .hs .hs-target:focus-visible { outline: 3px solid #ffb347; outline-offset: -3px; z-index: 1 }

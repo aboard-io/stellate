@@ -8,24 +8,17 @@ const s = clone(M.song);
 Object.assign(s.tracks[0], { mode:0, level:80, inserts:[],
   patch:M.patch({filter:0,cut:127,res:0,ops:[M.op({type:'OSC',wave:0,level:80,env:{a:5,d:100,s:100,r:110}})]}) });
 const hz = e => Math.round(pitchOf(e.play(.25)).hz);
-for (const cmd of ['stop','allOff','allOffSoft','play','setSong','overflow','overflow-stop','overflow-allOff','overflow-allOffSoft','pending']) test(cmd+' leaves the next key unbent', async()=>{
-  const e=await engine(s);
-  e.call('pitchBend',0,12);
-  if(cmd!=='pending') e.play(.02);
-  if(cmd.startsWith('overflow')){
-    for(let i=0;i<1100;i++) e.call('pitchBend',0,12);
-    for(let i=0;i<32;i++) e.call('modWheel',0);
-    if(cmd==='overflow') assert.equal(e.call('pitchBend',0,0),true);
-    else e.call(cmd.slice(9));
-  } else if(cmd==='setSong'||cmd==='pending') e.call('setSong',JSON.stringify({...s,name:'Another'}));
-  else e.call(cmd);
-  e.play(.02); e.call('noteOn',0,57,110); assert.equal(hz(e),220);
-});
-test('bend stays in the tail after the pen lifts',async()=>{
+const another = JSON.stringify({...s,name:'Another'});
+test('Play keeps the held pitch',async()=>{
   const e=await engine(s);
   e.call('noteOn',0,57,110); e.call('pitchBend',0,12); assert.equal(hz(e),440);
-  e.call('noteOff',0,57); e.call('pitchBend',0,0);
-  assert.equal(hz(e),440);
+  e.call('play'); assert.equal(hz(e),440);
+});
+test('the pitch wheel moves a release',async()=>{
+  const e=await engine(s);
+  e.call('noteOn',0,57,110); assert.equal(hz(e),220);
+  e.call('noteOff',0,57); e.play(.01); e.midi(0xe0,127,127); e.play(.04);
+  assert.equal(hz(e),247);
 });
 test('nonfinite bend refused',async()=>{
   const e=await engine(s);
@@ -54,12 +47,12 @@ test('twelve unbent songs, two seconds of stereo each',async()=>{
     assert.equal(createHash('sha256').update(l).update(r).digest('hex'),hash,name);
   }
 });
-test('the next sung syllable starts free of the silent last voice',async()=>{
+for(const r of [1,5000])test('the next sung syllable starts free of the last voice, release '+r,async()=>{
   process.env.ENGINE=process.env.S88_ENGINE_DIR || 'ui';
   const {patchOf,start}=await import('../tools/sing/engine/hear.mjs');
   const e=await start();
   const notes=[{s:1,n:60,v:100,l:4,w:'la',x:{b:[0,12,4,12]}},{s:8,n:64,l:8,w:'la',v:100}];
-  const patch=patchOf({env:{a:1,d:1,s:100,r:1}});
+  const patch=patchOf({env:{a:1,d:1,s:100,r}});
   const song={v:4,bpm:120,tracks:[{mode:1,patch,patterns:[{len:64,notes}],level:80}]};
   e.call('setSong',JSON.stringify(song)); e.process(4800);e.call('play');
   // The singer starts her consonant before the new synth voice strikes.
@@ -67,4 +60,19 @@ test('the next sung syllable starts free of the silent last voice',async()=>{
   // sounds at the correct frequency even with the stale expression bug.
   const onset=e.process(96000)[0].subarray(42000,54000);
   assert.equal(createHash('sha256').update(onset).digest('hex'),'4ca58954be5a286efcb77f5d5ba9558673530cf96b4a0892f257657a6ef04b29');
+});
+test('a preview slide belongs to one note through release',async()=>{
+  const e=await engine(s);
+  e.call('noteOn',0,57,110);e.call('pitchBend',0,12,57);
+  e.play(.1);assert.equal(hz(e),440);
+  e.call('noteOff',0,57);assert.equal(hz(e),440);
+  e.play(1);e.call('noteOn',0,57,110);assert.equal(hz(e),220);
+});
+test('soft release keeps the wheel active until it moves',async()=>{
+  const e=await engine(s);
+  e.call('noteOn',0,57,110);e.call('pitchBend',0,12);e.play(.15);
+  e.call('allOffSoft');e.play(.01);
+  const tail=()=>{const a=e.play(.03);assert(rms(a)>.0001);return Math.round(pitchOf(a).hz);};
+  assert.equal(tail(),440);
+  e.call('pitchBend',0,0);e.play(.04);assert.equal(tail(),220);
 });

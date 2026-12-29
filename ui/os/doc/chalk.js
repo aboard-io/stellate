@@ -244,7 +244,10 @@ function all(s, t) {
   return list;
 }
 /** the notes of a track's drawing, in order */
-const notes = (s, t) => all(s, t).flatMap(r => r.notes).sort((a, b) => a.at - b.at);
+function notes(s, t) {
+  const end = root.S88Edits.songBars(s) * 16;
+  return all(s, t).flatMap(r => r.notes).filter(z => z.at < end - 1e-6).sort((a, b) => a.at - b.at);
+}
 
 // ======================================================================= the notes, in the song
 const LOUD = 'VOICE VOLUME', SLIDE = () => M().MOD_SRCS.indexOf('SLIDE');
@@ -289,15 +292,16 @@ function signature(s, t) {
 }
 function saved(s, t) {
   const tr = s.tracks[t], c = of(tr);
-  if (!c.put.length) return !c.strokes.length || !all(s, t).some(r => r.notes.length);
+  if (!c.put.length) return !c.strokes.length || !signature(s, t).heard.length;
   const sig = signature(s, t);
-  if (c.sum === sig.sum) return true;
-  // Older songs hashed sounding pitches. Accept that stamp only if the
-  // keys and bends actually written into the clips still agree.
-  if (c.sum !== (sig.legacy ??= sum(sig.heard))) return false;
+  // Older songs hashed sounding pitches. Both stamps also need matching grid notes.
+  if (c.sum !== sig.sum && c.sum !== (sig.legacy ??= sum(sig.heard))) return false;
   if (sig.patterns !== tr.patterns) {
-    const keys = l => l.map(q => [q.s, q.n, q.x?.b]).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-    const ink = Cells().clips(s, t).flatMap(c => Cells().notes(s, t, c).filter(h => h.note.ink).map(h => ({ ...h.note, s: h.at })));
+    const keys = l => l.map(q => M().note({ ...Music().bare(q), s: q.s })).sort((a, b) => a.s - b.s || a.n - b.n);
+    const spb = Cells().steps(tr), ours = at => c.put.some((from, i) => !(i % 2) && at >= from * spb && at < (from + c.put[i + 1]) * spb);
+    const ink = [];
+    // (a copy put in other bars is an ordinary part by now; a drawn note that chance leaves out is missing)
+    for (const l of Cells().clips(s, t)) for (const h of Cells().notes(s, t, l)) if (h.note.ink && !h.quiet && ours(h.at)) ink.push({ ...h.note, s: h.at });
     sig.matches = O.equal(keys(sig.written), keys(ink));
     sig.patterns = tr.patterns;
   }
@@ -322,7 +326,7 @@ function beside(s, t, from, to) {
 }
 /** the drawing of a track written in its clips: { ops, bars: [from, to] } or { why } */
 function write(s, t) {
-  const tr = s.tracks[t], ink = of(tr), drawnAll = notes(s, t), list = drawnAll.filter(z => z.at < root.S88Edits.songBars(s) * 16 - 1e-6), bars = new Set(), spb = Cells().steps(tr);
+  const tr = s.tracks[t], ink = of(tr), list = signature(s, t).heard, bars = new Set(), spb = Cells().steps(tr);
   for (let i = 0; i < ink.put.length; i += 2) for (let b = 0; b < ink.put[i + 1]; ++b) bars.add(ink.put[i] + b);
   const now = new Set();
   const first = z => Math.floor(due(s, tr, z) / spb);

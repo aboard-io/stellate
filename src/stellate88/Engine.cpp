@@ -401,11 +401,7 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
         rt.playStep = -1;
     }
     if (another && !playing) endTake();
-    if (another) {
-        voices.leave();
-        bendSince = uint32_t(p->serial);
-        for (auto& rt : trk) rt.bend = 0;
-    }
+    if (another) voices.leave();
     for (int i = 0; i < numParams; ++i) if (paramSet[i]) paramToSong(S, i, params[i]);
     for (int i = 0; i < numPerformTargets; ++i) if (ramps[i].on) paramToSong(S, i, paramOut[i].load(std::memory_order_relaxed));
     lanes.adopt(S, p->hands, another);
@@ -1126,7 +1122,6 @@ void Engine::stutter(bool on, int len, float mix) {
 void Engine::allOff() {
     singersStop();
     for (auto& rt : trk) {
-        rt.bend = 0;
         rt.lastVoice = -1;
         std::memset(rt.keys, 0, sizeof rt.keys), rt.struck.none();
         if (rt.board) rt.board->silence();
@@ -1188,7 +1183,6 @@ void Engine::allOffSoft(bool keepHands) {
     }
     outNotesOff();
     for (auto& v : voices) if (v.on) release(v, false);
-    for (auto& rt : trk) rt.bend = 0;
 }
 
 void Engine::say(int t) {

@@ -20,7 +20,12 @@ const total = (/** @type {Piece[]} */ l) => l.reduce((n, p) => n + p.len, 0);
 function cutStroke(q, a, b, by, out) {
   const m = q.m, inside = (/** @type {number} */ x) => a <= x && x < b;
   let run = /** @type {number[]} */ ([]);
-  const flush = () => { if (run.length) out.push({ ...q, m: run }); run = []; };
+  // Samples on the boundary alone belong to the line that reaches it.
+  // A dot or a vertical stroke drawn on the boundary starts the new piece.
+  const flush = () => {
+    if (run.length && (run.some((x, i) => i % 3 === 0 && x > a + by) || !m.some((x, i) => i % 3 === 0 && x < a))) out.push({ ...q, m: run });
+    run = [];
+  };
   if (inside(m[0])) run.push(m[0] + by, m[1], m[2]);
   for (let i = 3; i < m.length; i += 3) {
     const x = m[i - 3], y = m[i];

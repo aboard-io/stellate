@@ -193,3 +193,61 @@ test('an audio track retains the dormant drawing without writing a MIDI clip',as
   assert.equal(K.played(s),s);
   D.undo();assert(K.drawn(M.song).includes(0));
 });
+test('frozen stickies stay dormant',async()=>{
+  await init();put('pump');
+  const s=H.clone(M.song);s.tracks[0].freeze={};
+  assert.equal(A.sticky.plan(s).lanes.length,0);
+});
+test('ending on the cut leaves no mark or note in the next section',async()=>{
+  await bass();run('section.bars',{k:0,bars:4});
+  draw(0,K.stroke(0,[[0,6000,90],[64,6000,90]]));
+  run('chalk.save',{t:0});
+  run('section.move',{k:0,to:1,copy:true});
+  run('section.bars',{k:0,bars:2});
+  const marks=M.song.tracks[0].chalk.strokes.map(q=>K.points(q).map(p=>p[0]));
+  const grid=Cells.clips(M.song,0).flatMap(c=>Cells.notes(M.song,0,c)).filter(h=>h.note.ink).map(h=>[h.at,h.note.l]);
+  assert.deepEqual({marks,grid},{marks:[[0,32],[32,96]],grid:[[0,32],[32,64]]});
+});
+test('grid edits invalidate saved chalk',async()=>{
+  await bass();draw(0,K.stroke(0,[[4,6000,90]]));run('chalk.save',{t:0});
+  const p=M.song.tracks[0].patterns.findIndex(p=>p.notes.some(n=>n.ink));
+  for(const [field,value] of Object.entries({n:67,l:2,v:50,o:20,ink:0})){
+    D.dispatch([O.set(['tracks',0,'patterns',p,'notes',0,field],value)]);
+    assert(!K.saved(M.song,0),field);D.undo();assert(K.saved(M.song,0));
+  }
+});
+test('marks beyond the arrangement do not count',async()=>{
+  await bass();
+  const past=K.stroke(0,[[window.S88Edits.songBars(M.song)*16+4,6000,90]]);
+  draw(0,K.stroke(0,[[4,6000,90]]));run('chalk.save',{t:0});
+  draw(0,past);assert(K.saved(M.song,0));assert.equal(K.notes(M.song,0).length,1);
+});
+
+test('a dot at the boundary belongs to the next section',async()=>{
+  await bass();run('section.bars',{k:0,bars:4});
+  run('section.move',{k:0,to:1,copy:true});
+  draw(0,K.stroke(0,[[10,6000,90],[64,6200,90],[64,6300,90]]),K.stroke(0,[[64,7000,90]]));
+  run('section.bars',{k:0,bars:2});
+  const q=M.song.tracks[0].chalk.strokes;
+  assert.equal(q.length,2);
+  assert.deepEqual(K.points(q[1]),[[32,7000,90]]);
+});
+
+test('a copy in other bars is a part of its own, and a silenced note is missing from the drawing', async () => {
+  await bass(); draw(0, K.stroke(0, [[4, 6000, 90]])); run('chalk.save', { t: 0 }); assert(K.saved(M.song, 0));
+  const p = M.song.tracks[0].patterns.findIndex(q => q.notes.some(n => n.ink));
+  D.dispatch([O.set(['tracks', 0, 'patterns', p, 'notes', 0, 'p'], 0)]); assert(!K.saved(M.song, 0), 'silenced');
+  D.undo(); assert(K.saved(M.song, 0));
+  const kept = Cells.kept(M.song, 0, 0), r = Cells.paste(M.song, 0, 2, kept);
+  D.dispatch(r.ops);
+  const at = s => Cells.clips(s, 0).flatMap(c => Cells.notes(s, 0, c)).filter(h => h.note.ink).map(h => h.at);
+  assert.deepEqual(at(M.song), [4, 36]); assert(K.saved(M.song, 0), 'copied');
+  assert.deepEqual(at(K.played(M.song)), [4, 36]);
+});
+test('a file of notes has the drawing that is not in the grid', async () => {
+  await bass(); draw(0, K.stroke(0, [[4, 6000, 90]])); assert(!K.saved(M.song, 0));
+  const tr = M.song.tracks[0];
+  A.audition.hold('chalk', { t: 0, p: 0, pat: tr.patterns[0], stays: true, always: true, play: K.played, exportSong: K.played });
+  assert.notEqual(JSON.stringify(A.audition.exportSong()), M.songJSON());
+  A.audition.hold('chalk', null);
+});

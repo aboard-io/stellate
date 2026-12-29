@@ -51,6 +51,9 @@ async function rail(width) {
     assert.equal(await p.locator('.hs-note-pop .mood').count(), 12);
     assert(await p.locator('.hs-note-pop button').evaluateAll(bs => bs.every(b => b.offsetHeight >= 44 && b.title)));
     await tap('pump');
+    await p.keyboard.press('e');
+    assert.equal(await p.locator('.hs').getAttribute('data-tool'), 'rubber');
+    await p.keyboard.press('1');
     assert.equal(await history(), start + 1, 'the new chalk and its note undo together');
     const [pump] = await notes();
     assert.equal(pump.id, 'pump');
@@ -107,12 +110,13 @@ async function at(width) {
   const shot = name => p.screenshot({ path: join(shots, `handwriting-${name}-${width}.png`) });
   const part = id => p.locator('.hs-paper-card [data-k="' + id + '"]').first();
   const data = key => p.locator('.hs-paper-card').getAttribute('data-' + key);
-  const b = await p.locator('.hs-paper-card .hw-board').boundingBox();
-  const X = x => b.x + x * b.width, Y = y => b.y + y * b.height;
   async function draw(points, ms = 12) {
+    const b = await p.locator('.hs-paper-card .hw-board').boundingBox();
+    const X = x => b.x + x * b.width, Y = y => b.y + y * b.height;
     await p.mouse.move(X(points[0][0]), Y(points[0][1]));
     await p.mouse.down();
     for (const [x, y] of points.slice(1)) { await p.mouse.move(X(x), Y(y)); await p.waitForTimeout(ms); }
+    if (points.length === 1) await p.waitForTimeout(ms);
     await p.mouse.up();
   }
   const fit = await p.evaluate(() => {
@@ -142,9 +146,9 @@ async function at(width) {
   const writing = draw(LETTER);
   await writing;
   assert(await hears > .01, 'the first stroke is not heard while it is made');
-  await p.mouse.move(X(.4), Y(.2)); await p.mouse.down(); await p.waitForTimeout(30); await p.mouse.up();
+  await draw([[.4, .2]], 30);
   await p.waitForTimeout(150);
-  await p.mouse.move(X(.6), Y(.2)); await p.mouse.down(); await p.waitForTimeout(30); await p.mouse.up();
+  await draw([[.6, .2]], 30);
   await p.waitForFunction(() => document.querySelector('.hs-paper-card').dataset.strokes === '3');
   await p.waitForFunction(() => document.querySelector('.hs-paper-card').dataset.going === 'true');
   const t = Number(await data('track'));
@@ -191,6 +195,7 @@ async function at(width) {
   assert.deepEqual(await p.evaluate(() => { const [, b] = S88App.hand.boards(S88.song), s = S88App.hand.board(S88.song, b).set; return [s.tool, s.board]; }), [2, 2]);
 
   // ---- duplicate this piece of paper, then erase a stroke on the copy
+  const source = await data('track');
   await part('duplicate').click();
   await p.waitForFunction(() => S88App.hand.boards(S88.song).length === 3, null, { timeout: 6000 });
   assert.match(await p.evaluate(() => S88.song.tracks[S88App.hand.boards(S88.song)[2]].name), /^PAPER/);
@@ -203,6 +208,8 @@ async function at(width) {
   // remove the extra copy before the rest of the test
   await p.evaluate(() => { S88Doc.undo(); S88Doc.undo(); });
   await p.waitForFunction(() => S88App.hand.boards(S88.song).length === 2);
+
+  assert.equal(await data('track'), source, 'Undo returns to the open source Paper');
 
   // ---- presets, by the menu
   await part('presets').click();

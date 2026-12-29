@@ -347,25 +347,7 @@ public:
     void prepareSingers();   // THE SINGER's card has come, or the rate changed (not on the audio thread while it plays)
     void collectGarbage();
     void turned(const Song& S, const Command& c); // (Parts.cpp)
-    bool command(const Command& c) {
-        if (c.type == Command::SetBend) {
-            if (!std::isfinite(c.x) || c.a < 0 || c.a >= numTracks) return false;
-            Command b = c;
-            b.u = uint32_t(newest.load(std::memory_order_acquire));
-            if ((c.x == 0 || commands.room() > 16) && commands.push(b)) return true;
-            // A lift must survive even when the drag filled the queue.
-            if (c.x != 0) return false;
-            centerWanted.fetch_or(1u << c.a, std::memory_order_release);
-            return true;
-        }
-        if (commands.push(c)) return true;
-        if (c.type == Command::Stop) stopWanted.store(true, std::memory_order_release);
-        else if (c.type == Command::AllOff) offWanted.store(true, std::memory_order_release);
-        else if (c.type == Command::AllOffSoft)
-            softWanted.store(true, std::memory_order_release);
-        else return false;
-        return true;
-    }
+    bool command(const Command& c) { return commands.push(c); }
     bool popRecord(RecordEvent& e) { return records.pop(e); }
     // the last block's status (not for the audio thread): a copy; on one thread the status itself, as it is until the next block
     using StatusLook = std::conditional_t<ONE_THREAD, const Status&, Status>;
@@ -923,9 +905,6 @@ private:
     built::Registry builtPools; // (BUILT: the modelled instruments' voices, made by setSnapshot off the audio thread)
     Fifo<Snapshot*, 64> retired;
     Fifo<Command, 1024> commands;
-    uint32_t bendSince = 0;
-    std::atomic<uint32_t> centerWanted { 0 };
-    std::atomic<bool> stopWanted { false }, offWanted { false }, softWanted { false };
     std::atomic<bool> hushWanted { false };
     Fifo<RecordEvent, 4096> records;
 

@@ -449,7 +449,7 @@ void Engine::exprSources(const Voice& v, float* src) const {
     src[MS_PRESSURE] = std::max(rt.pressure, rt.polyPressure[v.note & 127]);
     if (on) src[MS_PRESSURE] = std::max(src[MS_PRESSURE], v.x.now[XD_PRESS] / 127);
     src[MS_SLIDE] = clampf(rt.slide + (on ? (v.x.now[XD_SLIDE] - SLIDE_REST) / 63 : 0.f), -1, 1);
-    src[MS_BEND] = clampf((v.bendAt(rt.bend) + (on ? v.x.now[XD_BEND] : 0.f)) / 12, -4, 4);
+    src[MS_BEND] = clampf((rt.bend + (on ? v.x.now[XD_BEND] : 0.f)) / 12, -4, 4);
     src[MS_ROD] = rod[v.t]; // (the Fourth Hand's: FourthHand.h)
 }
 
@@ -460,7 +460,7 @@ ExprValues Engine::noteValues(const Voice& v) const {
     if (v.t < 0 || v.t >= numTracks) return x;
     float src[numModSrcs] = {};
     exprSources(v, src);
-    x.bend = v.bendAt(trk[size_t(v.t)].bend) + (v.x.mode != VoiceExpr::NONE ? v.x.now[XD_BEND] : 0.f); // (semitones, and not held to BEND's four octaves)
+    x.bend = trk[size_t(v.t)].bend + (v.x.mode != VoiceExpr::NONE ? v.x.now[XD_BEND] : 0.f); // (semitones, and not held to BEND's four octaves)
     x.press = src[MS_PRESSURE];
     x.slide = 0.5f + src[MS_SLIDE] / 2;
     x.lift = v.held ? 0.f : v.relVel;
