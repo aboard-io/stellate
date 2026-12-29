@@ -652,7 +652,6 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Lists](../spl.md#lists), SPL, a tour
 - [Lists of notes](../spl-style.md#lists-of-notes), Script style
 - [Lists that are drawn](../spl.md#lists-that-are-drawn), SPL, a tour
-- [Live or written](../transforms.md#live-or-written), Transformation toolkit
 - [Loading a thing](../library.md#loading-a-thing), The Library
 - [Lock](../song-format.md#lock), The song format
 - [Logic](../spl-expressions.md#logic), Expressions
@@ -800,6 +799,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Night train](../night-train.md)
 - [No sound](../troubleshooting.md#no-sound), Troubleshooting
 - [Noise](ref-wavetables.md#noise), Wave cubes
+- [Non-destructive by default](../transforms.md#non-destructive-by-default), Transformation toolkit
 - [None](../spl-types.md#none), Types and values
 - [Not only waves](../cubes.md#not-only-waves), Wave cubes
 - [Notation](../score.md)

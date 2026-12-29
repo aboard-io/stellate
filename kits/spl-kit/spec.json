@@ -8378,6 +8378,12 @@
       "direct",
       "track"
     ],
+    "room.lock": [
+      "slot",
+      "on",
+      "pan",
+      "track"
+    ],
     "room.look": [
       "at",
       "slot",
@@ -10414,6 +10420,12 @@
       "separateVoices",
       "seed"
     ],
+    "transform.audition": [
+      "track",
+      "pattern",
+      "id",
+      "original"
+    ],
     "transform.branch": [
       "id",
       "r",
@@ -10445,6 +10457,13 @@
       "id",
       "preset",
       "spl"
+    ],
+    "transform.remove": [
+      "track",
+      "pattern",
+      "id",
+      "keepTracks",
+      "force"
     ],
     "transform.save": [
       "name",

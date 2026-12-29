@@ -2756,6 +2756,7 @@ This index lists every function, library function, command and block word of SPL
 - [room.lift](cmd-room.md#room-lift), Room commands
 - [room.light](cmd-room.md#room-light), Room commands
 - [room.listen](cmd-room.md#room-listen), Room commands
+- [room.lock](cmd-room.md#room-lock), Room commands
 - [room.look](cmd-room.md#room-look), Room commands
 - [room.make](cmd-room.md#room-make), Room commands
 - [room.mend](cmd-room.md#room-mend), Room commands
@@ -3583,11 +3584,13 @@ This index lists every function, library function, command and block word of SPL
 - [transform_grid](lib-transforms.md#transform-grid), The transforms library
 - [transform_pattern_notes](lib-transform-lanes.md#transform-pattern-notes), The transform-lanes library
 - [transform.apply](cmd-transform.md#transform-apply), Transformation commands
+- [transform.audition](cmd-transform.md#transform-audition), Transformation commands
 - [transform.branch](cmd-transform.md#transform-branch), Transformation commands
 - [transform.check](cmd-transform.md#transform-check), Transformation commands
 - [transform.join](cmd-transform.md#transform-join), Transformation commands
 - [transform.make](cmd-transform.md#transform-make), Transformation commands
 - [transform.open](cmd-transform.md#transform-open), Transformation commands
+- [transform.remove](cmd-transform.md#transform-remove), Transformation commands
 - [transform.save](cmd-transform.md#transform-save), Transformation commands
 - [transform.tile.add](cmd-transform.md#transform-tile-add), Transformation commands
 - [transform.tile.move](cmd-transform.md#transform-tile-move), Transformation commands

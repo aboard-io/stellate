@@ -156,13 +156,15 @@ Notes enter the top row. The grid runs one column at a time, from left to right.
 
 | Field | Type and range | Default | Meaning |
 | --- | --- | --- | --- |
-| `id` | text, up to 64 characters | required | The link ID used by `transform.writeOut`. |
+| `id` | text, up to 64 characters | required | The link ID used by `transform.writeOut`, `transform.remove`, and `transform.audition`. |
 | `sourceTrack` | whole number, 0 to 63 | required | The track that holds the subject, counting from 0. |
 | `sourcePattern` | whole number, 0 to 63 | 0 | The pattern that holds the subject, counting from 0. |
 | `seed` | whole number, -2,147,483,648 to 2,147,483,647 | 1 | The random seed chosen when applying the grid. |
 | `outputs` | list, 1 to 4 lists | 1 | The notes the grid last wrote on each track. |
 | `sourceFrom` | whole number, 0 to 4096 | 0 | The first step to include. |
 | `sourceTo` | whole number, 1 to 4096 | 32 | The first step after the subject. |
+| `origLen` | whole number, 1 to 256 | 16 | The pattern length in steps before the program was applied, restored by `transform.remove`. |
+| `origName` | text, up to 24 characters | empty | The source track name before the program was applied, restored by `transform.remove`. |
 | `targetTracks` | list, 1 to 8 of 0 to 63 | required | The track numbers in voice order. The first holds the subject. |
 | `program` | object | required | The grid that writes the voices. |
 | `live` | 0 or 1, or true, false | 0 | Update the voices when the subject changes. |
@@ -1139,6 +1141,7 @@ A pattern is a stretch of notes that a track plays. The chapter [The note editor
 | `sourceNotes` | list, 0 to 4096 objects | empty | The notes the grid starts with. |
 | `sourceFrom` | whole number, 0 to 4096 | 0 | The first step to include. |
 | `sourceTo` | whole number, 1 to 4096 | 16 | The first step after the selection. |
+| `origLen` | whole number, 1 to 256 | 16 | The pattern length in steps before the program was applied, restored by `transform.remove`. |
 | `seed` | whole number, -2,147,483,648 to 2,147,483,647 | 1 | The random seed chosen when applying the grid. |
 | `outputs` | list of 1 lists | 1 | The last result, kept apart from the other notes in the pattern. |
 

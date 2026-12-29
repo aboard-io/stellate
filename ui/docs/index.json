@@ -1114,8 +1114,8 @@
     "text": "Tile families"
    },
    {
-    "id": "live-or-written",
-    "text": "Live or written"
+    "id": "non-destructive-by-default",
+    "text": "Non-destructive by default"
    },
    {
     "id": "building-a-four-part-fugue-in-notation",
@@ -20354,7 +20354,7 @@
   "group": "Commands",
   "number": "7.154",
   "path": "ref/cmd-room",
-  "cells": 57,
+  "cells": 58,
   "heads": [
    {
     "id": "room-add",
@@ -20439,6 +20439,10 @@
    {
     "id": "room-listen",
     "text": "room.listen"
+   },
+   {
+    "id": "room-lock",
+    "text": "room.lock"
    },
    {
     "id": "room-look",
@@ -22434,11 +22438,15 @@
   "group": "Commands",
   "number": "7.165",
   "path": "ref/cmd-transform",
-  "cells": 12,
+  "cells": 14,
   "heads": [
    {
     "id": "transform-apply",
     "text": "transform.apply"
+   },
+   {
+    "id": "transform-audition",
+    "text": "transform.audition"
    },
    {
     "id": "transform-branch",
@@ -22459,6 +22467,10 @@
    {
     "id": "transform-open",
     "text": "transform.open"
+   },
+   {
+    "id": "transform-remove",
+    "text": "transform.remove"
    },
    {
     "id": "transform-save",
