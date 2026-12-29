@@ -461,7 +461,7 @@ inline const Kind KIND[KINDS] = {
       lens_parts, 2, []() -> Thing* { return new Glass(); }, {}, {},
       lens_of, forms::lens::LIST, 1, true, false },
     { "looper", nullptr, 0, 74.f, 50.f, 106.f, 19000.f, 0, 1,
-      looper_parts, 4, nullptr, {}, {},
+      looper_parts, 7, nullptr, {}, {},
       looper_of, forms::looper::LIST, 1, false, false },
     { "machine", nullptr, 0, 66.f, 58.f, 155.f, 90000.f, 0, 0,
       machine_parts, 1, nullptr, {}, {},
