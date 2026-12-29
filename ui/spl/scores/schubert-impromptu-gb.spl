@@ -12,11 +12,10 @@ let data = {
   name: "IMPROMPTU IN G FLAT", bpm: 126, key: 6, scale: "MAJOR", id: "score-schubert-impromptu-gb",
   mix: {glue: 30, tape: 20}, meter: {"num": 4, den: 2},
   tempo: [
-    {bar: 0, bpm: 126, to: "HOLD"}, {bar: 109.5, bpm: 105, to: "HOLD"}, {bar: 109.583, bpm: 84, to: "HOLD"},
-    {bar: 109.667, bpm: 63, to: "HOLD"}, {bar: 109.75, bpm: 42, to: "HOLD"},
-    {bar: 109.833, bpm: 63, to: "HOLD"}, {bar: 109.917, bpm: 94.5, to: "HOLD"},
-    {bar: 110, bpm: 126, to: "HOLD"}, {bar: 170, bpm: 115.5, to: "HOLD"}, {bar: 171, bpm: 94.5, to: "HOLD"},
-    {bar: 171.5, bpm: 63, to: "HOLD"},
+    {bar: 0, bpm: 126, to: "HOLD"}, {bar: 109.5, bpm: 105, to: "LINE"}, {bar: 109.667, bpm: 63, to: "HOLD"},
+    {bar: 109.75, bpm: 42, to: "HOLD"}, {bar: 109.833, bpm: 63, to: "HOLD"},
+    {bar: 109.917, bpm: 94.5, to: "HOLD"}, {bar: 110, bpm: 126, to: "HOLD"}, {bar: 170, bpm: 115.5, to: "HOLD"},
+    {bar: 171, bpm: 94.5, to: "HOLD"}, {bar: 171.5, bpm: 63, to: "HOLD"},
   ],
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

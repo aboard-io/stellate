@@ -12,9 +12,8 @@ let data = {
   name: "NOTTURNO", bpm: 64, key: 9, scale: "MAJOR", id: "score-borodin-nocturne", meter: {"num": 3, den: 4},
   mix: {glue: 30, tape: 20},
   tempo: [
-    {bar: 0, bpm: 64, to: "HOLD"}, {bar: 33.75, bpm: 53.38, to: "HOLD"}, {bar: 34, bpm: 49.15, to: "HOLD"},
-    {bar: 34.25, bpm: 44.93, to: "HOLD"}, {bar: 34.5, bpm: 64, to: "HOLD"},
-    {bar: 35.25, bpm: 85.33, to: "HOLD"}, {bar: 82.5, bpm: 64, to: "HOLD"},
+    {bar: 0, bpm: 64, to: "HOLD"}, {bar: 33.75, bpm: 53.38, to: "LINE"}, {bar: 34.25, bpm: 44.93, to: "HOLD"},
+    {bar: 34.5, bpm: 64, to: "HOLD"}, {bar: 35.25, bpm: 85.33, to: "HOLD"}, {bar: 82.5, bpm: 64, to: "HOLD"},
     {bar: 134.25, bpm: 44.8, to: "HOLD"},
   ],
   fx: [

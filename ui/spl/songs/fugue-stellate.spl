@@ -12,7 +12,7 @@ mix.glue value=30
 mix.tape value=20
 song.scale value="MINOR"
 preset.load for="fx" name="Small hall"
-let voices = [[2, "Harpsichord, sampled", "HARPSICHORD"], [5, "Violin, model", "VIOLIN"], [3, "Church organ, sampled", "ORGAN"], [1, "Cello, model", "CELLO"]]
+let voices = [[2, "Harpsichord, model", "HARPSICHORD"], [5, "Violin, model", "VIOLIN"], [3, "Pipe organ, model", "ORGAN"], [1, "Cello, model", "CELLO"]]
 let order = []
 for v in voices
   preset.load for="patch" name=v[1] track=v[0]

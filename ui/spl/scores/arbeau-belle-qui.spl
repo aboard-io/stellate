@@ -226,40 +226,25 @@ drum.patterns = [
 # SOPRANO
 soprano.patch = {
   name: "Recorder, model", "filter": 0, gain: 6.7, slop: 0, player: 58,
-  ops: [
-    {
-      "type": "WIND", wave: 12, pos: 102, cons: 50, breath: 30, env: {a: 55, d: 300, s: 100, r: 120}, table: "",
-      posY: 64, morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "recorder", controls: {
+    air: 82, aim: 64, jet: 50, attack: 50, pulse: 0, flutter: 0, level: 90, tune: 0,
+  }},
 }
 
 # ALTO
 alto.patch = {
   name: "Recorder, model", "filter": 0, gain: 3.2, slop: 0, player: 58,
-  ops: [
-    {
-      "type": "WIND", wave: 12, pos: 102, cons: 50, breath: 30, env: {a: 55, d: 300, s: 100, r: 120}, table: "",
-      posY: 64, morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "recorder", controls: {
+    air: 82, aim: 64, jet: 50, attack: 50, pulse: 0, flutter: 0, level: 90, tune: 0,
+  }},
 }
 
 # TENOR
 tenor.patch = {
   name: "Recorder, model", "filter": 0, gain: 1.7, slop: 0, player: 58,
-  ops: [
-    {
-      "type": "WIND", wave: 12, pos: 102, cons: 50, breath: 30, env: {a: 55, d: 300, s: 100, r: 120}, table: "",
-      posY: 64, morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "recorder", controls: {
+    air: 82, aim: 64, jet: 50, attack: 50, pulse: 0, flutter: 0, level: 90, tune: 0,
+  }},
 }
 
 # BASS
@@ -274,14 +259,9 @@ bass.patch = {
 # DRUM
 drum.patch = {
   name: "Kettle drum, built", "filter": 0, gain: 5.6, slop: 0,
-  ops: [
-    {
-      "type": "BUILT", wave: 9, pos: 64, cons: 50, breath: 50, env: {a: 0, s: 100}, table: "", posY: 64,
-      posZ: 64, morph: {stages: []}, damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "drums", id: "kettle-drum", controls: {
+    mallet: 64, rim: 64, kettle: 64, ring: 50, raise: 100, pan: 0, level: 90, tune: 0,
+  }},
 }
 
 data.tracks = [soprano, alto, tenor, bass, drum]

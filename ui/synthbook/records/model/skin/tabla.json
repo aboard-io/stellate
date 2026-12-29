@@ -2,7 +2,8 @@
   "id": "model/skin/tabla",
   "title": "Tabla, right hand",
   "sentence": "A small drum with a black spot, and the spot is what lets it sing.",
-  "sound": "models:tabla-dayan",
+  "sound": "op:PHYS.DAYAN",
+  "set": { "strike": 92, "place": 82, "damp": 8, "roll": 0 },
   "chain": {
     "makes": "The fingers of the right hand strike a goatskin, on the rim, the ring or the spot.",
     "shapes": "The spot is a paste of iron and flour, laid on in layers and rubbed until it cracks. Its weight pulls the ringing of the skin into tune.",
@@ -62,7 +63,7 @@
     }
   ],
   "relatives": [
-    { "to": "models:tabla-bayan", "why": "its other half, the low drum of the left hand" },
+    { "to": "op:PHYS.BAYAN", "why": "its other half, the low drum of the left hand" },
     { "to": "model/skin/djembe", "why": "a skin without a spot: three sounds and no note" },
     { "to": "model/plucked/sitar", "why": "who it plays with" }
   ],

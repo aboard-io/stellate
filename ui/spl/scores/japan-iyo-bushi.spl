@@ -156,11 +156,9 @@ koto.patterns = [
 # KOTO
 koto.patch = {
   name: "Koto, model", "filter": 0, gain: 6.84, slop: 0, player: 50, handling: 20,
-  ops: [
-    {"type": "GUITAR", wave: 12, pos: 64, vel: 0, cons: 40, table: "", posY: 64, morph: {stages: []}, damp: 50},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "koto", controls: {
+    "pick": 64, pluck: 64, ring: 50, strings: 40, body: 50, touch: 50, level: 90, tune: 0,
+  }},
 }
 
 data.tracks = [koto]

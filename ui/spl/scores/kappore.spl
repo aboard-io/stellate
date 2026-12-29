@@ -179,14 +179,9 @@ shakuhachi.patterns = [
 # SHAKUHACHI
 shakuhachi.patch = {
   name: "Shakuhachi, model", "filter": 0, gain: -0.31, slop: 0, player: 58,
-  ops: [
-    {
-      "type": "WIND", wave: 14, pos: 102, cons: 50, breath: 30, env: {a: 55, d: 300, s: 100, r: 120}, table: "",
-      posY: 64, posZ: 30, morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "shakuhachi", controls: {
+    air: 102, aim: 64, jet: 50, attack: 50, pulse: 30, flutter: 0, level: 90, tune: 0,
+  }},
 }
 
 data.tracks = [shakuhachi]

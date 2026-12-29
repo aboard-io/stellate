@@ -85,7 +85,7 @@ const keys = () => {
     return group?.length * 3 >= many(i) && group.length > 1 ? median(group) : i.home ?? 60;
   };
 };
-const KINDS = ['patches', 'programs', 'models', 'gm', 'drones', 'waves', 'racks', 'recordings'];
+const KINDS = ['patches', 'programs', 'gm', 'drones', 'waves', 'racks', 'recordings'];
 /** what is played for each sound: [{ id, sort, song, note }] */
 export async function jobsOf(kit) {
   const { S88Library: Lib, S88SoundKinds: SK, S88Audition: Audition } = window, M = kit.M, out = [];

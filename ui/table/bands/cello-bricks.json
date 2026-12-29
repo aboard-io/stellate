@@ -51,10 +51,18 @@
     "SPEED": 40,
     "FORCE": 62
    }
+  },
+  {
+   "slot": 2,
+   "kind": "robot",
+   "x": -144,
+   "y": -90,
+   "turn": 0,
+   "set": {}
   }
  ],
  "strings": [],
- "chosen": 0,
+ "chosen": 2,
  "mics": [
   [-55,380,150],
   [55,380,150]
@@ -117,7 +125,7 @@
  ],
  "players": [
   {
-   "slot": 0,
+   "slot": 2,
    "level": 100,
    "notes": [
     [0,50,2,74],

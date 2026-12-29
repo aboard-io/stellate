@@ -34,7 +34,7 @@ preset.load for="fx" slot=2 name="DRUM ROOM"
 tracks(4)
 
 # ---- the axiom: [step, degree of the scale, length]
-player(0, 0, "PROOF", "Grand piano, sampled", 94, -8, [0, 0, 18])
+player(0, 0, "PROOF", "Grand piano, model", 94, -8, [0, 0, 18])
 proof.use value="triangle"
 proof.set control="low" value=67
 proof.set control="bars" value=16
@@ -48,7 +48,7 @@ proof.because line=3 why="converse"
 proof.keep track=0
 
 # ---- the same notes on a needle
-player(1, 0, "KNITTING", "Ringing nylon guitar", 86, 14, [0, 0, 16])
+player(1, 0, "KNITTING", "Nylon guitar, model", 86, 14, [0, 0, 16])
 purl.use value="cable"
 purl.cast value=[0, 2, 4, 3, 5, 4, 1, 4]
 purl.set control="low" value=55
@@ -61,7 +61,7 @@ purl.drop stitch=6 row=11
 purl.keep track=1 from=9
 
 # ---- by hand: the ground they stand on
-player(2, 1, "BASS", "Upright bass, sampled", 88, 0, [0, 0, 4])
+player(2, 1, "BASS", "Upright bass, model", 88, 0, [0, 0, 4])
 let ground = []
 for root in [31, 31, 29, 29, 24, 24, 31, 26] as b
   push(ground, [b * 16, root, 3, 108])

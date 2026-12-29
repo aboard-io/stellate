@@ -34,7 +34,7 @@ preset.load for="fx" slot=0 name="Dotted-eighth echo"
 tracks(5)
 
 # ---- the harp: a beach of eight rocks, from the root up. Two moons, so the second tide is not the first
-player(0, 0, "HARP", "Harp, model", 74, -10, [20, 0, 26])
+player(0, 0, "HARP", "Nylon guitar, model", 74, -10, [20, 0, 26])
 tide.put value={seed: 41, bars: 8, waves: 2, day: 16, moon: 45, swell: 34, slant: 74, wear: 0, low: 52, loud: 104, rocks: [
   {x: 18, y: 8, note: 0}, {x: 32, y: 24, note: 4}, {x: 42, y: 40, note: 7}, {x: 52, y: 54, note: 8}, {x: 60, y: 68, note: 11},
   {x: 68, y: 80, note: 13}, {x: 76, y: 92, note: 14}, {x: 84, y: 34, note: 16}]}
@@ -45,7 +45,7 @@ tide.surge bar=20
 tide.keep track=0 from=17
 
 # ---- a flute on the same beach, further up it: only the big waves get there
-player(1, 1, "FLUTE", "Flute, sampled", 86, 14, [26, 0, 24])
+player(1, 1, "FLUTE", "Flute, model", 86, 14, [26, 0, 24])
 tide.put value={seed: 7, bars: 8, waves: 1, day: 16, moon: 45, swell: 62, slant: 88, wear: 0, low: 64, loud: 88, rocks: [
   {x: 34, y: 10, note: 4}, {x: 44, y: 38, note: 7}, {x: 54, y: 62, note: 8}, {x: 66, y: 90, note: 11}]}
 tide.keep track=1
@@ -63,7 +63,7 @@ frogs.heron bar=20 x=40 y=50
 frogs.keep track=2 from=17
 
 # ---- by hand: a bass that stands on E and leans on A, and strings that hold what the harp is made of
-player(3, 1, "BASS", "Upright bass, sampled", 88, 0, [0, 0, 6])
+player(3, 1, "BASS", "Upright bass, model", 88, 0, [0, 0, 6])
 let under = []
 for root in [28, 28, 33, 33, 28, 28, 26, 26] as b
   push(under, [b * 16, root, 6, 104])

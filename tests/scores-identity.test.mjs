@@ -458,3 +458,16 @@ test('public checks use the original credit, tags, and embedded title', t => {
   for (const [i] of data.entries()) assert.equal(pub.getSpl('p'+i),null);
   assert.ok(all.find({all:1}).items.every(r=>r.composer && r.title));
 });
+
+test('non-Latin and CJK composer and credit strings normalize to English', async t => {
+  const { normalizeCredit } = await import('../tools/scores/clean-rules.mjs');
+  assert.equal(normalizeCredit('森 章吾, Mutopia-2007/11/04-1037'), 'Shogo Mori, Mutopia-2007/11/04-1037');
+  const { row } = library(t, [
+    ['cjk1', 'Wiegenlied', 'ブラームス'],
+    ['cjk2', 'Fugue', '巴赫'],
+    ['hangul1', 'Nocturne', '쇼팽'],
+  ]);
+  assert.equal(row('cjk1').composer, 'Johannes Brahms');
+  assert.equal(row('cjk2').composer, 'Johann Sebastian Bach');
+  assert.equal(row('hangul1').composer, 'Frédéric Chopin');
+});

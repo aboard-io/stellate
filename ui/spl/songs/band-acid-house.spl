@@ -1461,7 +1461,7 @@ let piano = {
       steps: 65535, mix: 35, on: 1,
     },
   ],
-  role: "KEYS", sound: "Grand piano, sampled",
+  role: "KEYS", sound: "Grand piano, model",
   eq: {on: 1, low: 46.9, lowF: 79.9, mid: 64, midF: 55, midQ: 51, high: 66.1, highF: 90},
 }
 piano.patterns = [
@@ -2293,17 +2293,12 @@ acid.patch = {
 
 # PIANO
 piano.patch = {
-  name: "Grand piano, sampled", cut: 93, keytrack: 45, fenv: 10, menv: {a: 0, d: 1500, r: 400}, panMode: 3,
-  width: 40, gain: -0.2,
-  ops: [
-    {
-      "type": "SAMPLE", sample: "GRAND PIANO", vel: 70, env: {a: 0, d: 6000, s: 0, r: 400}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 30}, {src: 7, dst: "CUTOFF", amt: -30}],
+  name: "Grand piano, model", "filter": 0, menv: {a: 0, d: 950}, panMode: 3, width: 40, gain: 17.81, slop: 0,
+  player: 50, handling: 20, sympathy: 30,
+  instrument: {
+    family: "model", id: "concert-grand",
+    controls: {hardness: 64, strike: 64, stiffness: 64, spread: 12, decay: 50, body: 50, lid: 0, stretch: 50},
+  },
 }
 
 # ACID BOX

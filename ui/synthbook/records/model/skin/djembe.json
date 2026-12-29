@@ -2,7 +2,8 @@
   "id": "model/skin/djembe",
   "title": "Djembe",
   "sentence": "A goatskin stretched very tight over a wooden goblet, and two bare hands.",
-  "sound": "models:djembe",
+  "sound": "op:PHYS.DJEMBE",
+  "set": { "strike": 92, "place": 82, "damp": 8, "roll": 0 },
   "chain": {
     "makes": "A bare hand strikes a thin, tight goatskin: flat in the middle, or with the fingers at the edge.",
     "shapes": "A goblet carved from one log. The bowl and the narrow foot hum together like a bottle.",
@@ -57,7 +58,7 @@
     }
   ],
   "relatives": [
-    { "to": "models:conga", "why": "what the first pin turns it into" },
+    { "to": "op:PHYS.CONGA", "why": "what the first pin turns it into" },
     { "to": "model/skin/tabla", "why": "a skin that was given a note" },
     {
       "to": "recordings:darbuka",

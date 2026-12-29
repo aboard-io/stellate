@@ -751,7 +751,7 @@ drums.patterns = [
 # ---- 2 UPRIGHT
 let upright = {
   name: "UPRIGHT", mode: "MONO", level: 100, sends: [0, 0, 8], human: 18, role: "BASS",
-  sound: "Upright bass, sampled",
+  sound: "Upright bass, model",
   eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 upright.patterns = [
@@ -944,7 +944,7 @@ let nylon_guitar = {
       steps: 65535, mix: 4, on: 1, band: "motion", gain: -1,
     },
   ],
-  role: "KEYS", sound: "Ringing nylon guitar",
+  role: "KEYS", sound: "Nylon guitar, model",
   eq: {on: 1, low: 57.6, lowF: 79.9, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 nylon_guitar.patterns = [
@@ -1420,7 +1420,7 @@ nylon_guitar.patterns = [
 # ---- 4 FLUTE
 let flute = {
   name: "FLUTE", mode: "MONO", level: 82.3, pan: 31, sends: [30, 0, 44], human: 18, follow: "OFF", role: "LEAD",
-  sound: "Flute, sampled", eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 66.1, highF: 90},
+  sound: "Flute, model", eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 66.1, highF: 90},
 }
 flute.patterns = [
   {name: "VERSE 1", "len": 64, notes: [
@@ -1766,55 +1766,31 @@ drums.kit = [
 
 # UPRIGHT
 upright.patch = {
-  name: "Upright bass, sampled", cut: 74, keytrack: 35, fenv: 16, menv: {a: 0, d: 400, r: 200}, accent: 55,
-  gain: 1.52,
-  ops: [
-    {
-      "type": "SAMPLE", sample: "UPRIGHT BASS", vel: 60, env: {a: 0, d: 2200, s: 0, r: 200}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 18}, {src: 7, dst: "CUTOFF", amt: 20}],
+  name: "Upright bass, model", "filter": 0, gain: 12.01, slop: 0, player: 50, handling: 20,
+  instrument: {
+    family: "model", id: "upright-bass",
+    controls: {"pick": 64, pluck: 64, ring: 50, strings: 40, body: 50, touch: 50, level: 90, tune: 0},
+  },
 }
 
 # NYLON GUITAR
 nylon_guitar.patch = {
-  name: "Ringing nylon guitar", cut: 84, res: 5, keytrack: 45, fenv: 15, menv: {a: 0, d: 700, r: 200},
-  panMode: 3, gain: 0.82, slop: 5,
-  ops: [
-    {
-      "type": "SAMPLE", sample: "NYLON GUITAR", vel: 60, env: {a: 0, d: 500, s: 0, r: 90}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
+  name: "Nylon guitar, model", "filter": 0, gain: 17.06, slop: 0, player: 50, handling: 20,
+  instrument: {
+    family: "model", id: "nylon-guitar",
+    controls: {
+      "pick": 64, pluck: 64, position: 0, decay: 50, body: 50, sympathy: 50, expression: 50, handling: 20,
     },
-    {
-      "type": "PLUCK", wave: 2, pos: 45, level: 60, vel: 60, env: {a: 0, d: 6000, s: 0, r: 260}, table: "",
-      morph: {stages: []}, damp: 8, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  mod: [
-    {src: 5, dst: "CUTOFF", amt: 30}, {src: 5, dst: "OP B DAMP", amt: -15},
-    {src: 6, dst: "OP B ENV D", amt: -20},
-  ],
+  },
 }
 
 # FLUTE
 flute.patch = {
-  name: "Flute, sampled", cut: 94, keytrack: 40, fenv: 10, menv: {a: 0, d: 250, r: 200}, gain: -1.43,
-  ops: [
-    {
-      "type": "SAMPLE", sample: "FLUTE", env: {a: 30, d: 1500, s: 85, r: 250}, table: "", morph: {stages: []},
-      damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 84, delay: 500, depth: 40}],
-  mod: [
-    {src: 2, dst: "PITCH", amt: 1.25}, {src: 5, dst: "CUTOFF", amt: 16}, {src: 7, dst: "LFO 1 AMOUNT", amt: 60},
-  ],
+  name: "Flute, model", "filter": 0, gain: -1.63, slop: 0, player: 58,
+  instrument: {
+    family: "model", id: "flute",
+    controls: {breath: 102, lip: 64, jet: 50, tongue: 50, pulse: 28, flutter: 0, noise: 30, expression: 58},
+  },
 }
 
 # PERCUSSION

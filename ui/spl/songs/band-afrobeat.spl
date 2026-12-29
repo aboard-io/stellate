@@ -1295,7 +1295,7 @@ let finger_bass = {
       steps: 65535, mix: 100, on: 1,
     },
   ],
-  role: "BASS", sound: "Finger bass, sampled",
+  role: "BASS", sound: "Finger bass, model",
   eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 finger_bass.patterns = [
@@ -1402,7 +1402,7 @@ finger_bass.patterns = [
 # ---- 3 GUITAR
 let guitar = {
   name: "GUITAR", mode: "POLY", level: 59.1, pan: -45, sends: [0, 15, 28], human: 18, role: "PAD",
-  sound: "Drawbar and pipe organ",
+  sound: "Electric guitar, model",
   eq: {on: 1, low: 46.9, lowF: 79.9, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 guitar.patterns = [
@@ -1626,7 +1626,7 @@ let horns = {
       steps: 65535, mix: 5, on: 1, band: "motion",
     },
   ],
-  role: "LEAD", sound: "Brass section, sampled",
+  role: "LEAD", sound: "Brass section, model",
   eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 horns.patterns = [
@@ -1839,7 +1839,7 @@ percussion.patterns = [
 # ---- 6 RHYTHM
 let rhythm = {
   name: "RHYTHM", mode: "POLY", color: "YELLOW", level: 26, pan: -34, sends: [0, 16, 15], human: 18,
-  role: "KEYS", sound: "Muted guitar, sampled",
+  role: "KEYS", sound: "Muted guitar, model",
   eq: {on: 1, low: 51.2, lowF: 79.9, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 rhythm.patterns = [
@@ -1890,7 +1890,7 @@ let counter = {
       steps: 65535, mix: 60, on: 1,
     },
   ],
-  role: "LEAD", sound: "Brass section, sampled",
+  role: "LEAD", sound: "Brass section, model",
   eq: {on: 1, low: 64, lowF: 64, mid: 64, midF: 55, midQ: 51, high: 64, highF: 90},
 }
 counter.patterns = [
@@ -2145,54 +2145,32 @@ drums.kit = [
 
 # FINGER BASS
 finger_bass.patch = {
-  name: "Finger bass, sampled", cut: 82, fenv: 14, menv: {a: 0, d: 500, r: 200}, accent: 55, gain: 0.4,
-  ops: [
-    {
-      "type": "SAMPLE", sample: "FINGER BASS", vel: 55, env: {a: 0, d: 2600, s: 30, r: 160}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 18}, {src: 7, dst: "CUTOFF", amt: 20}],
+  name: "Finger bass, model", "filter": 0, gain: 10.24, slop: 0, player: 50, handling: 20,
+  instrument: {
+    family: "model", id: "finger-bass",
+    controls: {"pick": 64, pluck: 64, ring: 50, strings: 30, coil: 50, touch: 50, level: 90, tune: 0},
+  },
 }
 
 # GUITAR
 guitar.patch = {
-  name: "Drawbar and pipe organ", "filter": 0, cut: 102, width: 60, gain: -3.93,
-  ops: [
-    {
-      "type": "TABLE", pos: 127, vel: 0, env: {a: 5, d: 100, s: 100, r: 80}, table: "DRAWBARS",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "SAMPLE", level: 50, sample: "CHURCH ORGAN", vel: 0, env: {a: 30, d: 500, s: 95}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{rate: 89}], mod: [{src: 2, dst: "PITCH", amt: 0.42}, {src: 7, dst: "OP A TABLE X", amt: 30}],
+  name: "Electric guitar, model", "filter": 0, gain: 9.59, slop: 0, player: 50, handling: 20,
+  instrument: {
+    family: "model", id: "electric-guitar",
+    controls: {"pick": 64, pluck: 64, ring: 50, strings: 50, coil: 50, touch: 50, level: 90, tune: 0},
+  },
 }
 
 # HORNS
 horns.patch = {
-  name: "Brass section, sampled", cut: 80, keytrack: 40, fenv: 18, menv: {a: 30, d: 500, s: 50, r: 250},
-  width: 60, gain: 0.41,
-  ops: [
-    {
-      "type": "SAMPLE", sample: "BRASS SECTION", vel: 55, env: {a: 15, d: 2000, s: 85, r: 250}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "TABLE", level: 30, vel: 55, env: {a: 40, d: 800, r: 250}, table: "BRASS",
-      morph: {on: 1, stages: [{to: 5, time: 300, sync: 0}]}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{}, {}, {rate: 85, delay: 400, depth: 40}],
+  name: "Brass section, model", "filter": 0, width: 70, gain: 3.25, slop: 6, player: 50,
+  instrument: {
+    family: "model", id: "brass-section",
+    controls: {air: 102, tension: 64, brass: 50, attack: 72, trumpets: 64, bone: 88, level: 90, tune: 0},
+  },
+  lfo: [{rate: 86, delay: 600, depth: 15}, {shape: 0, rate: 50}],
   mod: [
-    {src: 5, dst: "CUTOFF", amt: 28}, {src: 12, dst: "PITCH", amt: 1.25},
-    {src: 7, dst: "LFO 3 AMOUNT", amt: 60},
+    {src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30},
   ],
 }
 
@@ -2290,37 +2268,23 @@ percussion.kit = [
 
 # RHYTHM
 rhythm.patch = {
-  name: "Muted guitar, sampled", cut: 88, keytrack: 35, fenv: 18, menv: {a: 0, d: 200, r: 100}, gain: 8.83,
-  ops: [
-    {
-      "type": "SAMPLE", sample: "MUTED GUITAR", vel: 60, env: {a: 0, d: 800, s: 0, r: 100}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  mod: [{src: 5, dst: "CUTOFF", amt: 22}, {src: 7, dst: "CUTOFF", amt: 25}],
+  name: "Muted guitar, model", "filter": 0, gain: 13.32, slop: 0, player: 50, handling: 20,
+  instrument: {
+    family: "model", id: "muted-guitar",
+    controls: {"pick": 64, pluck: 64, ring: 50, neck: 0, coil: 50, touch: 50, level: 90, tune: 0},
+  },
 }
 
 # COUNTER
 counter.patch = {
-  name: "Brass section, sampled", cut: 80, keytrack: 40, fenv: 18, menv: {a: 30, d: 500, s: 50, r: 250},
-  width: 60, gain: 0.41,
-  ops: [
-    {
-      "type": "SAMPLE", sample: "BRASS SECTION", vel: 55, env: {a: 15, d: 2000, s: 85, r: 250}, table: "",
-      morph: {stages: []}, damp: 50, snap: 0,
-    },
-    {
-      "type": "TABLE", level: 30, vel: 55, env: {a: 40, d: 800, r: 250}, table: "BRASS",
-      morph: {on: 1, stages: [{to: 5, time: 300, sync: 0}]}, damp: 50, snap: 0,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
-  lfo: [{}, {}, {rate: 85, delay: 400, depth: 40}],
+  name: "Brass section, model", "filter": 0, width: 70, gain: 3.25, slop: 6, player: 50,
+  instrument: {
+    family: "model", id: "brass-section",
+    controls: {air: 102, tension: 64, brass: 50, attack: 72, trumpets: 64, bone: 88, level: 90, tune: 0},
+  },
+  lfo: [{rate: 86, delay: 600, depth: 15}, {shape: 0, rate: 50}],
   mod: [
-    {src: 5, dst: "CUTOFF", amt: 28}, {src: 12, dst: "PITCH", amt: 1.25},
-    {src: 7, dst: "LFO 3 AMOUNT", amt: 60},
+    {src: 2, dst: "PITCH", amt: 1}, {src: 7, dst: "LFO 1 AMOUNT", amt: 50}, {src: 15, dst: "TABLE X", amt: 30},
   ],
 }
 

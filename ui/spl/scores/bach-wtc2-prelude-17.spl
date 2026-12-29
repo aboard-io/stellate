@@ -30,9 +30,8 @@ let data = {
     tune: [[0, 0], [49, 1], [97, 0], [431, 1], [479, 0]],
   },
   tempo: [
-    {bar: 0, bpm: 58, to: "HOLD"}, {bar: 55, bpm: 54, to: "HOLD"}, {bar: 55.25, bpm: 50, to: "HOLD"},
-    {bar: 55.5, bpm: 40, to: "HOLD"}, {bar: 56.75, bpm: 36, to: "HOLD"}, {bar: 57, bpm: 15, to: "HOLD"},
-    {bar: 57.25, bpm: 58, to: "HOLD"},
+    {bar: 0, bpm: 58, to: "HOLD"}, {bar: 55, bpm: 54, to: "LATE"}, {bar: 55.5, bpm: 40, to: "HOLD"},
+    {bar: 56.75, bpm: 36, to: "HOLD"}, {bar: 57, bpm: 15, to: "HOLD"}, {bar: 57.25, bpm: 58, to: "HOLD"},
   ],
 }
 
@@ -607,14 +606,9 @@ left_hand.patterns = [
 # RIGHT HAND
 right_hand.patch = {
   name: "Harpsichord, model", "filter": 0, gain: 8.37, slop: 0, player: 50, handling: 20,
-  ops: [
-    {
-      "type": "STRUCK", wave: 4, pos: 64, vel: 0, cons: 0, table: "", posY: 64, posZ: 64, morph: {stages: []},
-      damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "harpsichord", controls: {
+    quill: 64, pluck: 64, stiffness: 64, ring: 50, octave: 0, knock: 50, touch: 50, tune: 0,
+  }},
 }
 
 data.tracks = [right_hand, left_hand]

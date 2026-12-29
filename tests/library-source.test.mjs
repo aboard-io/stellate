@@ -199,7 +199,7 @@ for (const c of chunks) for (const id of [c.id, ...c.ids]) {
 assert.equal(all.get('lib/songs').names[1], 'Yours');
 assert.deepEqual(all.get(ids('lib/songs')[0]).names.slice(1), ['Draft 2', 'Draft 10']);
 assert.deepEqual(ids('lib/songs/@factory'), songs.map(d => 'lib/songs/song:' + d.file.slice(0, -5)));
-assert.equal(all.get('lib/sounds').names[1], 'Modelled instruments');
+assert.equal(all.get('lib/sounds').names[1], 'Modeled instruments');
 assert(all.get('lib/sounds/@models').names.includes('Bowed strings'));
 assert(all.get('lib/sounds/@bowed').names.includes('Violin, model'));
 const waveFolders = ids('lib/sounds/@wave-cubes');
@@ -287,7 +287,7 @@ for (const doc of docs) {
   }
 }
 assert.equal((await shuffled.content(purpose)).lines[0], '## Purpose');
-assert.equal(reads, docs.length); // one chapter has no headings
+assert.equal(reads, 1 + docs.filter(d => d.heads.length).length); // chapters without headings are not read in the loop
 assert.equal((await cold.content(piano)).data.id, 'patches:grand-piano-sampled');
 assert.equal((await cold.content('lib/genres/genre:house')).data.bpm, 123);
 assert.equal(cold.picture('lib/pictures/clips/f-clock'), 'clips/f-clock.jpg');
@@ -457,7 +457,7 @@ for (const size of [{ w: 390, h: 740 }, { w: 1280, h: 746 }]) {
   }
   const sounds = await see('lib/sounds');
   if (size.w === 390) {
-    assert(sounds.some(o => o.op === 'text' && o.role === 'face' && o.text === 'Modelled instruments'));
+    assert(sounds.some(o => o.op === 'text' && o.role === 'face' && o.text === 'Modeled instruments'));
   } else {
     for (const id of ['models', 'neuron', 'kits'])
       assert(marks(sounds, 'lib/sounds/@' + id).some(o => o.role === 'note'), id);

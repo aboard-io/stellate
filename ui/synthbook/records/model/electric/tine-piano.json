@@ -3,7 +3,6 @@
   "title": "Tine piano",
   "sentence": "A hammer strikes a thin steel rod, and a coil of wire listens to it.",
   "sound": "patches:tine-piano-model",
-  "also": ["models:tine-piano"],
   "chain": {
     "makes": "A hammer tipped with rubber strikes a steel tine, tuned like a fork by the heavier bar above it.",
     "shapes": "A magnet and a coil sit at the end of the tine. How the tine passes them bends the wave.",

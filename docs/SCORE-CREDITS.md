@@ -82,7 +82,7 @@ Search for a title or composer to find the source of a score. Each link opens th
 | [Die Forelle, D. 550](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=502) | Franz Schubert | Maurizio Tomasi |
 | [Gretchen am Spinnrade, D. 118](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=503) | Franz Schubert | Maurizio Tomasi |
 | [Ellens dritter Gesang (Ave Maria), D. 839](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1054) | Franz Schubert | Ph. Raynaud |
-| [Wiegenlied, Op. 49 No. 4](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1037) | Johannes Brahms | 森 章吾 |
+| [Wiegenlied, Op. 49 No. 4](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1037) | Johannes Brahms | Shogo Mori |
 | [Fugue 16 in G minor, BWV 861](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=805) | Johann Sebastian Bach | Stelios Samelis |
 | [Prelude 20 in A minor, BWV 865](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=670) | Johann Sebastian Bach | Stelios Samelis |
 | [Sonata in C minor, Op. 13: Rondo](https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=296) | Ludwig van Beethoven | Chris Sawer |

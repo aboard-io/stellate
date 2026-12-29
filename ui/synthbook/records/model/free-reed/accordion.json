@@ -3,7 +3,6 @@
   "title": "Accordion",
   "sentence": "Two small steel tongues to each note, a hair out of tune, and a bellows.",
   "sound": "patches:accordion-model",
-  "also": ["models:accordion"],
   "chain": {
     "makes": "Air from the bellows makes a steel tongue swing through a slot that it almost fills.",
     "shapes": "Almost nothing: a small wooden cell and a grille. The tongue chooses the pitch by itself.",

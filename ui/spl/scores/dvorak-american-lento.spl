@@ -13,10 +13,8 @@ let data = {
   mix: {glue: 30, tape: 20}, meter: {"num": 6, den: 8},
   tempo: [
     {bar: 0, bpm: 46, to: "HOLD"}, {bar: 60.375, bpm: 36.55, to: "HOLD"}, {bar: 60.563, bpm: 32.04, to: "HOLD"},
-    {bar: 60.75, bpm: 46, to: "HOLD"}, {bar: 70.875, bpm: 44.74, to: "HOLD"},
-    {bar: 71.109, bpm: 43.47, to: "HOLD"}, {bar: 71.344, bpm: 42.2, to: "HOLD"},
-    {bar: 71.578, bpm: 40.94, to: "HOLD"}, {bar: 71.813, bpm: 39.68, to: "HOLD"},
-    {bar: 72, bpm: 27.77, to: "HOLD"},
+    {bar: 60.75, bpm: 46, to: "HOLD"}, {bar: 70.875, bpm: 44.74, to: "LINE"},
+    {bar: 71.813, bpm: 39.68, to: "HOLD"}, {bar: 72, bpm: 27.77, to: "HOLD"},
   ],
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

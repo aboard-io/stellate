@@ -301,27 +301,17 @@ pedal.patterns = [
 # SOLO
 solo.patch = {
   name: "Pipe organ, model", "filter": 0, gain: -0.46, slop: 0,
-  ops: [
-    {
-      "type": "PHYS", wave: 34, pos: 72, cons: 50, breath: 30, env: {a: 0, d: 100, s: 100, r: 110}, table: "",
-      posY: 64, morph: {stages: []}, damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "pipe-organ", controls: {
+    stops: 72, wind: 64, mouth: 50, chiff: 50, shake: 0, temper: 50, level: 90, tune: 0,
+  }},
 }
 
 # PEDAL
 pedal.patch = {
   name: "Pipe organ, model", "filter": 0, gain: -2.46, slop: 0,
-  ops: [
-    {
-      "type": "PHYS", wave: 34, pos: 72, cons: 50, breath: 30, env: {a: 0, d: 100, s: 100, r: 110}, table: "",
-      posY: 64, morph: {stages: []}, damp: 50,
-    },
-    {table: "", morph: {stages: []}, damp: 50, snap: 0}, {table: "", morph: {stages: []}, damp: 50, snap: 0},
-    {table: "", morph: {stages: []}, damp: 50, snap: 0},
-  ],
+  instrument: {family: "model", id: "pipe-organ", controls: {
+    stops: 72, wind: 64, mouth: 50, chiff: 50, shake: 0, temper: 50, level: 90, tune: 0,
+  }},
 }
 
 data.tracks = [solo, left_hand, pedal]

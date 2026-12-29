@@ -30,10 +30,18 @@
       "set": {
         "TICK": 8
       }
+    },
+    {
+      "slot": 3,
+      "kind": "robot",
+      "x": 0,
+      "y": 188.8,
+      "turn": 270,
+      "set": {}
     }
   ],
   "strings": [],
-  "chosen": 1,
+  "chosen": 3,
   "riff": {
     "steps": 64,
     "notes": [

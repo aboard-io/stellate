@@ -3,7 +3,6 @@
   "title": "Nylon guitar",
   "sentence": "A fingertip, six soft strings, and a thin box of cedar or spruce.",
   "sound": "patches:nylon-guitar-model",
-  "also": ["models:nylon-guitar"],
   "chain": {
     "makes": "A finger draws the string aside and lets it go. After that nobody drives it.",
     "shapes": "The bridge passes the string's shaking to a thin top. The box adds a low knock of its own.",

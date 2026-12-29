@@ -1,7 +1,7 @@
 # NEW RIVER: the demo song, written to tour the whole machine (docs/ROADMAP.md 4.7). D dorian at 104: an intro, two
 # verses and choruses sung with words, a drop into the STELLATE 84's 50 Hz world and the climb back out, a last chorus
 # and an outro, on the machine's eight tracks. Every kind of track but AUDIO (a take is recorded, not written): a drum
-# kit with the STELLATE 84's drums on three of its pads and SUBs for its fills, a mono bass, a grand piano from its card
+# kit with the STELLATE 84's drums on three of its pads and SUBs for its fills, a mono bass, a modelled grand piano
 # through HUMAN HANDS, a wave cube arpeggio through the ARP mangle, cube strings pumped by the kick, a singer with
 # words, and two tracks on the music driver: a sync lead that answers the singer, a chord folded onto one voice.
 # Two chord sequences the pitched tracks follow; lanes for fades, the filter and the EQ; inserts, three sends, pans.
@@ -78,7 +78,7 @@ fade("LEVEL", lane_levels(ramp(16, 100, 55), 80))
 
 # ---- 2 the bass: mono, a slide into the last note; it follows the chords
 setup(1, 1, "BASS", 78, [0, 0, 0])
-preset.load for="patch" name="Finger bass, sampled" track=1
+preset.load for="patch" name="Finger bass, model" track=1
 preset.load for="insert" name="Bass leveller" track=1
 pattern("WALK", 16, [n(0, 38, 3, 112), n(6, 38, 2, 92), n(8, 45, 3, 102), n(12, 38, 2, 96), slide(14, 41, 2, 90)])
 pattern.new
@@ -86,9 +86,9 @@ pattern("EIGHTHS", 16, [n(0, 38, 2, 114), n(2, 38, 2, 92), n(4, 50, 2, 100), n(6
 pattern.new
 pattern("ROOT", 16, [n(0, 38, 14, 104)])
 
-# ---- 3 the piano: the grand from its card, comping; HUMAN HANDS loosens it. It follows the chords
+# ---- 3 the piano: the modelled grand, comping; HUMAN HANDS loosens it. It follows the chords
 setup(2, 0, "PIANO", 40, [0, 8, 18])
-preset.load for="patch" name="Layered grand, sampled" track=2
+preset.load for="patch" name="Grand piano, model" track=2
 track.pan track=2 value=-18
 pattern("COMP", 16, struck([0, 6, 10], [50, 57, 62, 65, 69], 4, 96))
 preset.load for="mangles" name="Human feel" track=2

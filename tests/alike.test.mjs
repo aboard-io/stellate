@@ -41,7 +41,7 @@ function place(id) {
 }
 
 // ---- a sound that is changed a little finds the one it was
-const patches = jobs.filter(j => /^patches:/.test(j.id) && j.sort === 'note').filter((_, i) => i % 9 === 4);
+const patches = jobs.filter(j => /^patches:/.test(j.id) && j.sort === 'note' && Array.isArray(j.song.tracks[0].patch.ops)).filter((_, i) => i % 9 === 4);
 const changes = {
   'softer by half': p => { p.level = (p.level ?? 100) * 0.5; },
   'its filter a little lower': p => { p.cut = Math.max(20, (p.cut ?? 127) - 8); },
@@ -86,7 +86,7 @@ assert.deepEqual(Alike.words(at('plain'), at('plain')), []);
 
 // ---- a file somebody drops: the drum itself, as it is recorded, finds the one in the library
 for (const ref of ['STD SNARE', 'STD KICK', 'TRIANGLE', 'SEASHORE', 'POWER HAT', 'CONGA']) {
-  const s = kit.M.samples.find(x => (x.group || x.name) === ref), x = await kit.M.sampleData(s);
+  const s = kit.M.samples.find(x => (x.group || x.name) === ref), x = Float32Array.from(s.data || await kit.M.sampleData(s));
   const list = Alike.nearest(Alike.point(Ear.measure(x, x, s.rate).print), { most: 5 });
   const id = Lib.items().find(i => i.kind === 'recordings' && i.ref === ref).id;
   assert(list.slice(0, 3).some(l => l.id === id || /^pad:/.test(l.id)) && Alike.between(Alike.point(Ear.measure(x, x, s.rate).print), Alike.of(id)) < 0.8, ref + ' finds ' + list.map(l => l.id));

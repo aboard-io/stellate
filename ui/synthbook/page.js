@@ -104,10 +104,11 @@ const lower = s => s.charAt(0).toLowerCase() + s.slice(1);
 // ------------------------------------------------------------------------------------------------- a record
 const section = (name, inner, more = '') => `<section class="bk-part ${more}"><h2>${esc(msg('synthbook-part-' + name))}</h2>${inner}</section>`;
 const nameOfKey = k => ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'][k % 12] + (Math.floor(k / 12) - 1);
+const opLabel = to => to.slice(3).split('.').pop().toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
 function relativesHtml(record, index) {
   return '<ul class="bk-kin">' + record.relatives.map(({ to, why }) => {
     const there = index.records.find(r => r.id === to || r.sounds.includes(to)), item = !there && itemOf(to);
-    const name = there ? there.title : item ? item.name : to;
+    const name = there ? there.title : item ? item.name : /^ops?:/.test(to) ? opLabel(to) : to;
     const press = there ? `data-bk-open="${esc(there.id)}"` : `data-bk-hear="${esc(to)}"`;
     return `<li><button type="button" ${press}><b>${esc(name)}</b><span>${esc(why)}</span><i>${esc(msg(there ? 'synthbook-kin-open' : 'synthbook-kin-hear'))}</i></button></li>`;
   }).join('') + '</ul>';
@@ -305,7 +306,11 @@ async function press(e) {
   if ('bkOpen' in d) return void run('record', { value: d.bkOpen, stay: true });
   if ('bkContents' in d) { Desk().close(); changed(); return; }
   if ('bkDrawing' in d) { Desk().stop(); page.host.drawing(d.bkDrawing); return; }
-  if ('bkHear' in d) { Desk().stop(); root.S88C.exec('library.hear', { id: d.bkHear }); }
+  if ('bkHear' in d) {
+    Desk().stop();
+    if (/^ops?:/.test(d.bkHear)) Play().song({ sound: d.bkHear, play: {} }, { notes: [{ s: 0, n: 60, l: 12, v: 96 }] }).then(s => root.S88Audition.player().play('book:' + d.bkHear, s));
+    else root.S88C.exec('library.hear', { id: d.bkHear });
+  }
 }
 
 function mount(box, host) {

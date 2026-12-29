@@ -3,7 +3,6 @@
   "title": "Marimba",
   "sentence": "Bars of rosewood, carved from below until they agree, each over a tube of air.",
   "sound": "patches:marimba-model",
-  "also": ["models:marimba"],
   "chain": {
     "makes": "A ball of yarn drops on a wooden bar and leaves again.",
     "shapes": "The bar is carved thin in the middle, so that its second sound falls two octaves over the first. A tube of air underneath takes up the note.",
