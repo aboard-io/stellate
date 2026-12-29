@@ -2,7 +2,9 @@
 
 <!-- guide -->
 
-Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. Open **Studios** in the browser to find **Remix** and **Decks**. For keys and loops, select a track and open **Devices**.
+Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. Open **Studios** and look under **Experiments** · **Play and record** for **Remix** and **Decks**.
+
+Open **Clip** for **Keys**. Find **Loops** on the instrument tab, called **Sound** on a phone.
 
 ## Purpose
 
@@ -14,8 +16,8 @@ Table: The tools for playing live
 | --- | --- | --- |
 | Repeat | The bar | Repeating one part while you work or play. |
 | Moves | **Remix** | Bending the whole song, or one track, while you hold a button. |
-| Keys | **Devices** | [Playing the chosen track](midi.md#playing-from-the-keys) over the song. |
-| Looper | **Devices**, **Loops** | Recording a voice or an instrument in layers. |
+| Keys | **Clip**, **Keys** | [Playing the chosen track](midi.md#playing-from-the-keys) over the song. |
+| Looper | the instrument tab, **Loops** | Recording a voice or an instrument in layers. |
 | Remix | [The Remix room](#room:remix/in) | Starting the parts of the song in a new order. |
 | Decks | [The Decks room](#room:decks/in) | Mixing two songs. |
 | Picture | **Video** | Showing [the picture](video.md) to an audience. |
@@ -24,10 +26,10 @@ Table: The tools for playing live
 
 To repeat one part of the song:
 
-1. Click the name of the part above the bars.
-2. Press the button with two arrows in the bar.
-   The button lights, and the part starts again each time it ends.
-3. Press the button again to let the song continue.
+1. Double-click the part name above the bars. On a phone, tap it twice.
+   **Loop** lights up.
+2. Press **Play** to hear the part repeat.
+3. Turn off **Loop** to let the song continue.
 
 [Arranging a song](timeline.md) describes the parts.
 
@@ -47,7 +49,7 @@ To play a move:
 
 ## The looper
 
-[Record a loop](looper.md) from the chosen track or a microphone. Use the four circles in Devices to stop and restart parts independently. To change the sound each time it comes around, open [Looplab](looplab.md).
+[Record a loop](looper.md) from the chosen track or a microphone. Use the four circles in the instrument tab to stop and restart parts independently. To change the sound each time it comes around, open [Looplab](looplab.md).
 
 ## Making a remix
 

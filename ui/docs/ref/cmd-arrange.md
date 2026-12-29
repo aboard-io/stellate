@@ -27,7 +27,7 @@ Table: Commands on this page
 | [`place.orbit`](#place-orbit) | Moves the selected track once round the listener in each pass of its pattern. |
 | [`place.path`](#place-path) | Moves the selected track along a path in each pass of its pattern. |
 | [`place.render`](#place-render) | Chooses how the position of the selected track is heard: not at all, for headphones, or for speakers. |
-| [`place.reset`](#place-reset) | Puts the selected track back in front of the listener, 2 metres away. |
+| [`place.reset`](#place-reset) | Puts the selected track back in front of the listener, 2 meters away. |
 | [`place.still`](#place-still) | Stops the movement of the selected track by deleting its position lanes. |
 | [`place.value`](#place-value) | Sets where the selected track is around the listener: its direction, its height or its distance. |
 | [`remix.amount`](#remix-amount) | Sets how many cuts CHOPPER makes. |
@@ -361,7 +361,7 @@ See also: [`place.value`](cmd-arrange.md#place-value), [`place.orbit`](cmd-arran
 place.reset
 ```
 
-Puts the selected track back in front of the listener, 2 metres away.
+Puts the selected track back in front of the listener, 2 meters away.
 
 ```spl alone
 track.select track=2
@@ -410,7 +410,7 @@ Table: Arguments of place.value
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `key` | string | Yes |  |  | What to set: `"az"` is the direction, `"el"` is the height and `"dist"` is the distance. |
-| `value` | number | Yes | depends on `key` |  | For `"az"`, degrees from -180 to 180, where 0 is in front and 90 is to the right. For `"el"`, degrees from -90 to 90. For `"dist"`, metres from 0.5 to 50. |
+| `value` | number | Yes | depends on `key` |  | For `"az"`, degrees from -180 to 180, where 0 is in front and 90 is to the right. For `"el"`, degrees from -90 to 90. For `"dist"`, meters from 0.5 to 50. |
 
 ```spl alone
 place.render value="PHONES"

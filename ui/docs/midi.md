@@ -12,15 +12,15 @@ A browser must allow MIDI. Where it does not, the page has no button for a MIDI 
 
 ## Playing from the keys
 
-To play a track by hand, open **Devices**. The box with the name of the track has the keys of the chosen track. Click a key, or use the letters of the computer.
+To play a track by hand, open **Clip** and press **Keys**. Click a key, or use the letters of the computer.
 
 To play the chosen track:
 
-1. Click the name of a track.
-2. Open **Devices** and scroll to the keys or drum pads.
-3. Press **Play from the keys**.
+1. Select a melody track. On a phone, open **Tracks** first.
+2. Open **Clip**.
+3. Press **Keys**.
    The keys show letters. A is C, S is D, and W is the black key between them.
-4. Press A, D and G together.
+4. Press A, D and G together. On a phone, tap the notes on the piano.
    The track plays a chord.
 
 The buttons beside **C4** move the keys down and up by an octave. On a track of drums, the box shows a pad for each drum.
@@ -28,10 +28,11 @@ The buttons beside **C4** move the keys down and up by an octave. On a track of 
 To play from a MIDI keyboard:
 
 1. Connect the keyboard to the computer.
-2. Press **More** in the box with the keys.
-3. Press **MIDI keyboard**.
+2. Choose **MIDI setup…** from the song menu.
+3. Turn on **Web MIDI**.
    The first time, the browser asks to use MIDI devices.
-4. Play a key.
+4. Under **Keys**, turn off **Keys by channel**. Choose the track under **All inputs play**.
+5. Play a key.
    The chosen track sounds.
 
 ## Keeping what you played
@@ -57,11 +58,11 @@ To write what you play into a part:
 
 1. Click the name of a part above the bars.
 2. Click the name of a track.
-3. Press **Play from the keys** in **Devices**.
+3. Open **Clip** and press **Keys**.
 4. Press **Record**.
    The part goes round, and the button says **Stop**.
 5. Play the notes.
-6. Press **Stop**.
+6. Press **Record** again to finish.
    The notes are in the part, and you can [edit them](notes.md).
 
 You can also press **Record** in the note editor, where you see the notes arrive, and **Step** there writes [one step at a time](notes.md#writing-one-step-at-a-time).
@@ -82,13 +83,13 @@ To teach a setting:
 
 The same menu then has **Stop following**, with the number of the controller.
 
-To teach several, press **More** in the box with the keys in **Devices**, and then **Teach knobs**. Touch a setting on the page, move a knob on the controller, and go on with the next.
+To teach several, open **MIDI setup…** and choose **Controllers**, then **Learn on the page**. Touch a setting on the page, move a knob on the controller, and go on with the next.
 
 ## Saving the notes as a MIDI file
 
 To save a MIDI file:
 
-1. Choose **Export** in the menu of the song.
+1. Choose **Export…** in the menu of the song.
    The [Export room](#room:export/in) opens.
 2. Choose **The notes**.
 3. Choose **MIDI** beside **Written as**.
@@ -110,7 +111,7 @@ A zone gives a range of keys to one track. Two zones side by side make a split, 
 To give the low keys to one track and the high keys to another:
 
 1. Click the name of the first track.
-2. Open the tab **Devices**, press **All settings**, and move along it to the box **Which keys play it**.
+2. Open the instrument tab, press **All settings**, and move along it to the box **Which keys play it**.
 3. Press **Add**.
    A bar for the track covers all the keys.
 4. Click the name of the second track, and press **Add** in the same box.
@@ -186,7 +187,7 @@ end
 
 - Middle C is C4, which is the MIDI note 60.
 - In a MIDI file, the pads of a drum track are the notes 36 and up.
-- With **All settings** on, the box **Playing** of the tab **Devices** has **MIDI in** and **MIDI out** under **More**. They choose the channel that a track listens to, and send its notes to another instrument.
+- With **All settings** on, the box **Playing** of the instrument tab has **MIDI in** and **MIDI out** under **More**. They choose the channel that a track listens to, and send its notes to another instrument.
 
 ## Related topics
 

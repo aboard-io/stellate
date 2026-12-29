@@ -23,7 +23,7 @@
    ]
   },
   "tradition": {
-   "about": "Names the group of music under which the catalogue lists the genre.",
+   "about": "Names the group of music under which the catalog lists the genre.",
    "params": {
     "group": "(string) The group, such as `\"JAZZ\"`. An empty string removes it."
    },
@@ -571,7 +571,7 @@
    "about": "Adds a variation of a theme, made by a rule.",
    "params": {
     "t": "(number) The part: 0 bass, 1 keys, 2 lead, 3 drums.",
-    "kind": "(string) `\"UP\"` moves the theme up by degrees and `\"SHIFT\"` makes it later. `\"THIN\"` keeps every nth beat, `\"ORN\"` puts a neighbour after every nth note, and `\"REV\"` turns it round. The drums know `\"SHIFT\"`, `\"THIN\"`, `\"REV\"` and `\"FILL\"`, which rolls through the last beats.",
+    "kind": "(string) `\"UP\"` moves the theme up by degrees and `\"SHIFT\"` makes it later. `\"THIN\"` keeps every nth beat, `\"ORN\"` puts a neighbor after every nth note, and `\"REV\"` turns it round. The drums know `\"SHIFT\"`, `\"THIN\"`, `\"REV\"` and `\"FILL\"`, which rolls through the last beats.",
     "n": "(number) The degrees, the steps, the beats or the notes that the kind counts.",
     "w": "(number) How often it plays beside the others, from 0 for never to 9."
    },

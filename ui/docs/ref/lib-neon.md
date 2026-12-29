@@ -138,7 +138,7 @@ Table: Parameters of paper
 | --- | --- | --- |
 | `x` | whole number | The horizontal position of the center, in pixels from the left edge. |
 | `y` | whole number | The vertical position of the center, in pixels from the top edge. |
-| `corners` | list | The corners in order round the shape, each `[x, y]` in pixels from the centre. 3 to 64 corners. |
+| `corners` | list | The corners in order round the shape, each `[x, y]` in pixels from the center. 3 to 64 corners. |
 | `ink` | whole number | The color, an entry of the palette from 0 to 255. |
 
 ```spl alone

@@ -96,7 +96,7 @@ async function collect() {
   table('waves', 'Oscillator waves', 'sound', M.WAVES.map((n, i) => ({ name: n, tip: D.WAVE_TIP[i] || '' })), { flat: true });
   table('algorithms', 'Operator algorithms', 'sound', M.ALGOS.map((a, i) => ({ name: a.name, tip: D.ALGO_TIP[i] || '', algo: a })), { flat: true });
   table('filters', 'Filters', 'sound', M.FILTER_LIB.map(([name, group, slots, shape, tip]) => ({ name, group: cap(group), tip, cost: slots, shape })), { flat: true, grouped: true });
-  table('voices', 'Singing voices', 'sound', D.VOICE_TYPES.map(n => ({ name: n, tip: '' })), { flat: true });
+  table('voices', 'Singing voices', 'sound', D.VOICE_TYPES.map((n, i) => ({ name: i === 38 ? S88L10n.t('vocal-character-38') : n, tip: '' })), { flat: true });
   table('drums', 'Drum models', 'sound', M.DRUM_MODELS.map(n => ({ name: n, tip: '' })), { flat: true });
   table('lfo', 'LFO shapes and rates', 'modulation', M.LFO_SHAPES.map((n, i) => ({ name: n, tip: M.LFO_SHAPE_TIPS[i] || '' })), { flat: true, extra: [['Divisions of an LFO', M.LFO_DIVS]] });
   table('sources', 'Modulation sources', 'modulation', M.MOD_SRCS.filter(n => n !== 'OFF').map(n => ({ name: n, tip: '' })), { flat: true });

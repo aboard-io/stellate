@@ -163,7 +163,7 @@ Table: Controls of PHYS
 | **PERC** (TONEWHEEL) | 0 to 127 | Sets the level of the percussion at the start of a note. |
 | **ROTARY** (TONEWHEEL) | 0 to 127 | Sets the speed of the turning speaker: still, slow or fast. |
 | **CLICK** (TONEWHEEL) | 0 to 127 | Sets how much click the key contacts make. |
-| **DRIVE** (TONEWHEEL) | 0 to 127 | Sets how hard the valve amplifier distorts. |
+| **DRIVE** (TONEWHEEL) | 0 to 127 | Sets how hard the tube amplifier distorts. |
 | **HARMONIC** (TONEWHEEL) | 0 to 127 | Picks the harmonic of the percussion, the third or the second, and a short or a long fade. |
 | **SCANNER** (TONEWHEEL) | 0 to 127 | Sets the vibrato of the organ, then its chorus at higher values. |
 | **STOPS** (PIPE ORGAN) | 0 to 127 | Adds stops, from one soft flute to the full organ. |
@@ -583,7 +583,7 @@ Table: Controls of BRASS
 | **VALVE** (5 models) | 0 to 127 | Presses the valves part way, for a choked, nasal tone. |
 | **SLIDE** (TROMBONE) | 0 to 127 | Sets how the slide moves between notes, from quick to a long smear. |
 | **BRASS** | 0 to 127 | Sets how much the tone blares when it is loud. At 0 it never does. |
-| **MUTE** (TRUMPET, FLUGEL, TROMBONE, TUBA) | 0 to 127 | Moves from no mute through straight, cup and harmon mutes to a plunger, which opens as each note speaks. |
+| **MUTE** (TRUMPET, FLUGEL, TROMBONE, TUBA) | 0 to 127 | Moves from no mute through straight, cup and stemless mutes to a plunger, which opens as each note speaks. |
 | **HAND** (HORN) | 0 to 127 | Moves the hand in the bell from out to in and then to fully stopped. |
 | **TONGUE** | 0 to 127 | Sets how each note starts, from breath alone to a hard tongue. |
 | **FLUTTER** | 0 to 127 | Adds a roll of the tongue. |

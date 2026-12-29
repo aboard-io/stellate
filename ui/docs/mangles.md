@@ -106,13 +106,12 @@ To raise one beat by an octave:
 1. Click the name of the track.
 2. Click a part of the song in which the track has notes.
 3. Click the tab **Clip**.
-4. Click **More**.
-5. Click **Transforms**.
-6. Click **Octave**.
+4. Open **Transforms**.
+5. Choose **Octave**.
    A lane appears under the notes, with four cells for each bar.
-7. Drag a cell up.
+6. Drag a cell up.
    The notes over it move up, and the written ones stay as outlines.
-8. Double-click the cell to put it back.
+7. Double-click the cell to put it back.
 
 **Cells a bar** sets how fine the lane is, and **Repeats every** lets a short lane go round. **Clear this lane** takes it off.
 

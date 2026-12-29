@@ -12,7 +12,7 @@ Use a filter to make a sound darker or thinner, to give it a resonance, or to ma
 
 ## The filter on its line
 
-The instrument on the tab **Devices** shows its filter as one line: its name, its type, and a drawing of what it lets through. The low notes are at the left and the high notes at the right. The line falls where the filter takes sound away.
+The instrument on the instrument tab shows its filter as one line: its name, its type, and a drawing of what it lets through. The low notes are at the left and the high notes at the right. The line falls where the filter takes sound away.
 
 - Drag the point on the drawing to the side for **Cutoff**, and up or down for **Resonance**.
 - Press the name **Filter** to see both as numbers.
@@ -25,7 +25,7 @@ A drum has a filter of its own, on the card with its name.
 To choose the type of a filter:
 
 1. Click the name of the track.
-2. Open the tab **Devices**.
+2. Open the instrument tab.
 3. Press the type on the line **Filter**.
    A window opens with every type, in families. Each has a drawing of what it does.
 4. Press a type.

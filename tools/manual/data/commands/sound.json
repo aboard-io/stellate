@@ -503,7 +503,7 @@
    ]
   },
   "sound.builtHybrid": {
-   "about": "Loads one of seven modelled instruments that do not exist outside the program, such as a plate struck by magnets, on operator A. It turns operators B, C and D off.",
+   "about": "Loads one of seven modeled instruments that do not exist outside the program, such as a plate struck by magnets, on operator A. It turns operators B, C and D off.",
    "args": {
     "name": "`\"supersaw-board\"`, `\"talking-acid\"`, `\"bowed-fm-bell\"`, `\"sub-organ-brass\"`, `\"glass-choir-pluck\"`, `\"magnetic-rain-plate\"` or `\"neural-reed-synth\"`."
    },

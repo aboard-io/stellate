@@ -109,7 +109,7 @@
    ]
   },
   "colour.apart": {
-   "about": "Tunes a part higher or lower than its neighbour, so that the two beat.",
+   "about": "Tunes a part higher or lower than its neighbor, so that the two beat.",
    "needs": "a lesson in form or sound color, open",
    "changes": "the lesson's own song. The song you came from stays as it was",
    "example": "studio.open name=\"colour-ombak\"\ncolour.apart part=\"PENGISEP\" cents=23",

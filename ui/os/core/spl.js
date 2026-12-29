@@ -220,6 +220,14 @@
   const handed = (l, op, needs, takes) => { if (needs > 2) throw spErr(l, op + ' gives its function the item and its place, and this one wants ' + needs); return needs > 1 ? 2 : Math.min(takes, 1); };
   /** text as it is; a number or a truth as SAY prints it; anything else is no text @param {number} l @param {string} who @param {any} x @returns {string} */
   const text = (l, who, x) => { if (typeof x === 'string') return x; if (isNum(x) || typeof x === 'boolean') return show(x); throw spErr(l, who + ' wants some text, not ' + show(x)); };
+  /** @param {number} line @param {string} name @param {any} value */
+  function converted(line, name, value) {
+    const s = text(line, name, value);
+    work(line, s.length);
+    // Unicode case conversion can turn a single character into several.
+    const result = name === 'upper' ? s.toUpperCase() : name === 'lower' ? s.toLowerCase() : s.trim();
+    return show(result, 0, MAX_LEN, line);
+  }
   /** @type {Record<string, (line: number, ...a: any[]) => any>} */
   const MORE = {
     // SPL lists are mutable. Leave the model's cached intervals alone.
@@ -231,9 +239,9 @@
       if (result.error) throw spErr(l,(typeof c?.label==='string'?c.label+'. ':'')+result.error);
       return result.value;
     },
-    len: (l, x) => isList(x) || typeof x === 'string' ? x.length : isMap(x) ? Object.keys(x).length : 0,
+    len: (l, x) => isList(x) || typeof x === 'string' ? x.length : isMap(x) ? MORE.keys(l, x).length : 0,
     str: (l, x) => show(x, 0, MAX_LEN, l), num: (l, x) => { const n = Number(x); if (!Number.isFinite(n)) throw spErr(l, 'This is no number: ' + show(x)); return n; },
-    upper: (l, s) => text(l, 'upper', s).toUpperCase(), lower: (l, s) => text(l, 'lower', s).toLowerCase(), trim: (l, s) => text(l, 'trim', s).trim(),
+    upper: (l, s) => converted(l, 'upper', s), lower: (l, s) => converted(l, 'lower', s), trim: (l, s) => converted(l, 'trim', s),
     type: (l, x) => x == null ? 'none' : typeof x === 'function' ? 'fn' : isList(x) ? 'list' : isMap(x) ? 'map' : typeof x === 'boolean' ? 'bool' : typeof x === 'number' ? 'num' : 'str',
     slice: (l, x, a, b) => { if (!isList(x) && typeof x !== 'string') throw spErr(l, 'slice wants a list or some text'); return x.slice(a == null ? 0 : a, b == null ? undefined : b); },
     join: (l, x, sep) => {
@@ -247,7 +255,7 @@
       }).join(glue);
     },
     split: (l, s, sep) => cap(l, text(l, 'split', s).split(sep == null ? '' : text(l, 'split', sep))),
-    keys: (l, m) => { if (!isMap(m)) throw spErr(l, 'keys wants a map'); return Object.keys(m); },
+    keys: (l, m) => { if (!isMap(m)) throw spErr(l, 'keys wants a map'); const keys = Object.keys(m); work(l, keys.length); return keys; },
     has: (l, m, k) => isMap(m) ? Object.prototype.hasOwnProperty.call(m, show(k)) : isList(m) ? m.includes(k) : text(l, 'has', m).includes(show(k)),
     index: (l, x, v) => isList(x) ? x.indexOf(v) : text(l, 'index', x).indexOf(show(v)),
     push: (l, x, v) => { if (!isList(x)) throw spErr(l, 'push wants a list'); if (x.length >= MAX_LEN) throw spErr(l, 'A list holds ' + MAX_LEN + ' at most'); x.push(v); return x; },
@@ -266,16 +274,17 @@
   /** what each does to what it is given, for one item of a list or eight letters of a text @type {Record<string, number>} */
   const DOES = { join: 4, split: 2, has: 0.125, index: 0.125, sort: 8, reverse: 1, sum: 1 };
   for (const f of Object.keys(DOES)) { const does = MORE[f], by = DOES[f]; MORE[f] = (l, x, ...more) => { work(l, 1 + (isList(x) ? x.length : typeof x === 'string' ? x.length / 8 : 0) * by); return does(l, x, ...more); }; }
-  { const { slice, list } = MORE; MORE.slice = (l, x, a, b) => { const y = slice(l, x, a, b); work(l, isList(y) ? y.length : 1); return y; }; MORE.list = (l, n, v) => { if (n > 0) work(l, n); return list(l, n, v); }; }
+  { const { slice, list } = MORE; MORE.slice = (l, x, a, b) => { const y = slice(l, x, a, b); work(l, y.length); return y; }; MORE.list = (l, n, v) => { if (n > 0) work(l, n); return list(l, n, v); }; }
   // (map/filter/find/any/all: list helpers over a function or its name)
   const ARR_FNS = new Set(['map', 'filter', 'find', 'any', 'all']);
   const FUNCS = new Set(Object.keys(NUMS).concat(Object.keys(MORE), [...ARR_FNS]));
   /** @param {number} l @param {any[]} x */
   const cap = (l, x) => { if (x.length > MAX_LEN) throw spErr(l, 'A list holds ' + MAX_LEN + ' at most'); return x; };
   /** a value as words: what SAY prints @param {any} x @returns {string} */
-  function show(x, deep = 0, left = Infinity, line = 0) {
+  function show(x, deep = 0, left = MAX_LEN, line = METER.l) {
     const take = (/** @type {string} */ text) => {
       if ((left -= text.length) < 0) throw spErr(line, 'A text holds ' + MAX_LEN + ' at most');
+      if (text.length > 8) work(line, text.length / 8);
       return text;
     };
     if (x == null) return take('none');
@@ -1427,8 +1436,7 @@
     },
     fstr: (/** @type {number} */ L, /** @type {any[]} */ parts) => {
       let s = '';
-      for (let i = 0; i < parts.length; ++i) s += show(parts[i]);
-      if (s.length > MAX_LEN) throw spErr(L, 'A text holds ' + MAX_LEN + ' at most');
+      for (let i = 0; i < parts.length; ++i) s += show(parts[i], 0, MAX_LEN - s.length, L);
       return s;
     },
     spreadList: (/** @type {number} */ L, /** @type {any[]} */ parts) => {
@@ -1437,6 +1445,7 @@
         const p = parts[i];
         if (p && p.sp) {
           if (!isList(p.v)) throw spErr(L, 'What follows ... in a list is a list');
+          work(L, p.v.length);
           for (let j = 0; j < p.v.length; ++j) {
             if (out.length >= MAX_LEN) throw spErr(L, 'A list holds ' + MAX_LEN + ' at most');
             out.push(p.v[j]);
@@ -1572,7 +1581,7 @@
     add: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => {
       if (typeof a === 'number' && typeof b === 'number') return a + b;
       if (isList(a) && isList(b)) { work(L, (a.length + b.length) / 2); return cap(L, a.concat(b)); }
-      if (typeof a === 'string' || typeof b === 'string') { const s = show(a) + show(b); if (s.length > MAX_LEN) throw spErr(L, 'A text holds ' + MAX_LEN + ' at most'); return s; }
+      if (typeof a === 'string' || typeof b === 'string') { const s = show(a, 0, MAX_LEN, L); return s + show(b, 0, MAX_LEN - s.length, L); }
       throw want(L, '+', a, b);
     },
     sub: (/** @type {number} */ L, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw want(L, '-', a, b); return a - b; },
@@ -1587,7 +1596,7 @@
     n1: (/** @type {number} */ L, /** @type {string} */ f, /** @type {any} */ a) => { if (typeof a !== 'number') throw spErr(L, f + ' wants numbers'); return NUMS[f](a); },
     n2: (/** @type {number} */ L, /** @type {string} */ f, /** @type {any} */ a, /** @type {any} */ b) => { if (typeof a !== 'number' || typeof b !== 'number') throw spErr(L, f + ' wants numbers'); return NUMS[f](a, b); },
     nN: (/** @type {number} */ L, /** @type {string} */ f, /** @type {any[]} */ a) => { if (!a.every(isNum)) throw spErr(L, f + ' wants numbers'); return NUMS[f](...a); },
-    lenRead: (/** @type {any} */ x) => isList(x) || typeof x === 'string' ? x.length : isMap(x) ? Object.keys(x).filter(k => !BAD_KEYS.has(k)).length : 0,
+    lenRead: (/** @type {any} */ x) => isList(x) || typeof x === 'string' ? x.length : isMap(x) ? MORE.keys(METER.l, x).filter((/** @type {string} */ k) => !BAD_KEYS.has(k)).length : 0,
     read: (/** @type {any} */ R, /** @type {boolean} */ here) => here ? (R.h.here ? R.h.here() : {}) : R.h.song(),
     say: (/** @type {any} */ R, /** @type {any} */ x) => { const o = R.out, s = show(x); work(0, 10 + s.length / 16); o.push(s); if (o.length > 4000) o.splice(0, o.length - 2000); },
     rep: (/** @type {number} */ L, /** @type {any} */ x) => {
@@ -1804,7 +1813,7 @@
           });
           if (s.rest) {
             if (!o.again) linesOut.push('if (' + V(s.rest) + ' !== U) throw err(' + L + ', ' + Q(s.rest + ' is already a name: set it without let') + ');');
-            linesOut.push(V(s.rest) + ' = $dl' + id + '.slice(' + s.names.length + ');');
+            linesOut.push(V(s.rest) + ' = MORE.slice(' + L + ', $dl' + id + ', ' + s.names.length + ');');
           }
           linesOut.push('}');
           return linesOut.join(' ');
@@ -1842,7 +1851,7 @@
           shadow.clear(); for (const [k, v] of savedShadow) shadow.set(k, v);
           localNames.clear(); for (const k of savedLocals) localNames.add(k);
           const meta = '{name:' + Q(s.f) + ',ps:' + Q(ps) + ',minArity:' + minA + ',async:' + (!!s.cmd) + '}';
-          const fnSrc = 'mkFn(' + (s.cmd ? 'async ' : '') + 'function (R, L' + (innerParamList ? ', ' + innerParamList : '') + ') {\n' + innerLocalDecls + (innerTemps.length ? ' let ' + innerTemps.join(', ') + ';' : '') + '\nif (++R.d > ' + MAX_DEPTH + ') throw deep(L);\nR.stack.push({fn:' + Q(s.f) + ',file:' + Q(fileLabel || '') + ',callLine:L});\ntry {\n' + defPro + '\n' + innerSts + '\nreturn null;\n} catch (x) { throw capErr(R, x, ' + Q(s.f) + ', ' + Q(fileLabel || '') + ', ' + s.line + '); } finally { R.stack.pop(); --R.d; }\n}, ' + meta + ')';
+          const fnSrc = 'mkFn(' + (s.cmd ? 'async ' : '') + 'function (R, L' + (innerParamList ? ', ' + innerParamList : '') + ') {\n' + innerLocalDecls + (innerTemps.length ? ' let ' + innerTemps.join(', ') + ';' : '') + '\nif (++R.s > R.m) throw too(R, L); if (++R.d > ' + MAX_DEPTH + ') throw deep(L);\nR.stack.push({fn:' + Q(s.f) + ',file:' + Q(fileLabel || '') + ',callLine:L});\ntry {\n' + defPro + '\n' + innerSts + '\nreturn null;\n} catch (x) { throw capErr(R, x, ' + Q(s.f) + ', ' + Q(fileLabel || '') + ', ' + s.line + '); } finally { R.stack.pop(); --R.d; }\n}, ' + meta + ')';
           return step + ' ' + V(s.f) + ' = ' + fnSrc + ';';
         }
         case 'set': return step + ' if (' + V(s.n) + ' === U) throw err(' + L + ', ' + Q('There is no name ' + s.n + '. Make it with let') + '); ' + V(s.n) + ' = ' + E() + ';';
@@ -1932,7 +1941,7 @@
     const decl = (o.top ? locals.map(n => 'let v_' + n + ' = M.has(' + Q(n) + ') ? M.get(' + Q(n) + ') : U;') : locals.map(n => 'let v_' + n + ' = U;')).join('\n')
       + (temps.length ? '\nlet ' + temps.join(', ') + ';' : '');
     if (o.top) inner = 'try {\n' + inner + '\n} finally {\n' + locals.map(n => 'if (v_' + n + ' === U) M.delete(' + Q(n) + '); else M.set(' + Q(n) + ', v_' + n + ');').join('\n') + '\n}';
-    else inner = 'if (++R.d > ' + MAX_DEPTH + ') throw deep(L);\nR.stack.push({fn:' + Q(fnName) + ',file:' + Q(fileLabel || '') + ',callLine:L});\ntry {\n' + inner + '\nreturn null;\n} catch (x) { capErr(R, x, ' + Q(fnName) + ', ' + Q(fileLabel || '') + ', R.l); ' + (o.lib ? 'throw wrap(R, x, ' + Q(o.lib) + ', L);' : 'throw x;') + ' } finally { R.stack.pop(); --R.d; }';
+    else inner = 'if (++R.s > R.m) throw too(R, L); if (++R.d > ' + MAX_DEPTH + ') throw deep(L);\nR.stack.push({fn:' + Q(fnName) + ',file:' + Q(fileLabel || '') + ',callLine:L});\ntry {\n' + inner + '\nreturn null;\n} catch (x) { capErr(R, x, ' + Q(fnName) + ', ' + Q(fileLabel || '') + ', R.l); ' + (o.lib ? 'throw wrap(R, x, ' + Q(o.lib) + ', L);' : 'throw x;') + ' } finally { R.stack.pop(); --R.d; }';
     const head = '"use strict";\nconst { U, part, copy, show, cap, NUMS, MORE, err, mkFn, capErr, rng, fstr, spreadList, spreadMap, destrList, destrMap, nn, callDef, dc, arrOp, too, neg, eq, add, sub, mul, div, mod, lt, le, gt, ge, n1, n2, nN, lenRead, read, say, rep, items, at, place, bad, deep, wrap, cmd0, cmd1, expect, expectWaits } = H;\n';
     // (a def: a function made by a function, the helpers held in its closure, as it is called many times; the top, run
     // once, the function itself)
@@ -2125,7 +2134,7 @@
           });
           if (s.rest) {
             if (!X.again && (typeof v.map?.has === 'function' ? v.map.has(s.rest) : v.has(s.rest))) throw spErr(L, s.rest + ' is already a name: set it without let');
-            setVar(v, s.rest, arr.slice(s.names.length));
+            setVar(v, s.rest, MORE.slice(L, arr, s.names.length));
           }
         });
         case 'let_map': return then(E, (v, x) => {
@@ -2142,6 +2151,7 @@
           const D = params.map((/** @type {any} */ p) => p.default ? cx(p.default, L) : null);
           return (/** @type {any} */ v) => {
             const fn = mkFn((/** @type {any} */ _R, /** @type {number} */ cL, /** @type {any[]} */ ...args) => {
+              if (++R.s > R.m) throw H.too(R, cL);
               if (++R.d > MAX_DEPTH) throw H.deep(cL);
               R.stack.push({ fn: s.f, file: R.file || '<script>', callLine: cL });
               const sc = mkScope(new Map(), v);

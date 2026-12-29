@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab **Mixer** has a strip for each track, for each bus and for the whole song. The **Console** in its menu holds the desk and the last stage.
+Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab **Mix** has a strip for each track, for each bus and for the whole song. The **Console** in its menu holds the desk and the last stage.
 
 ## Purpose
 
@@ -22,11 +22,11 @@ The sound of a track goes through these stages in this order:
 
 A bus is a channel that adds up what is sent to it. It has the same stages as a track, and it can go to another bus. The master adds the tracks and the buses that come to it. Then the song goes through a desk, an equalizer, a compressor, tape and a limiter to the speakers.
 
-The mixer follows that path from left to right: the tracks, the buses and the master. The effects and the equalizer of one channel are in the tab **Devices**: see [The effects rack](effects-rack.md).
+The mixer follows that path from left to right: the tracks, the buses and the master. The effects and the equalizer of one channel are in the tab **FX**: see [The effects rack](effects-rack.md).
 
 ## The mixer
 
-To open the mixer, click **Mixer** under the tracks, or press X. On a phone, press **Mixer** at the top. Each track has a strip with its output, its effects, its place, **M** and **S**, and its level. **Effects** and **Sends** at the top show those rows or put them away. The buses stand after the tracks, and the master is always at the right. A double-click on the name of a strip opens its **Devices**. Shift-X, or the button **Fill the window**, gives the strips the whole height.
+To open the mixer, click **Mix** under the tracks, or press X. On a phone, press **Mix** at the top. Each track has a strip with its output, its effects, its place, **M** and **S**, and its level. **Effects** and **Sends** at the top show those rows or put them away. The buses stand after the tracks, and the master is always at the right. A double-click on the name of a strip opens its **FX**. Shift-X, or the button **Fill the window**, gives the strips the whole height.
 
 The strip of a drum track has an arrow, which opens the kit. Each drum then has a strip of its own beside it, with its output into the kit, one effect, its sends, its place, **M** and **S**, and its level. The strip of the track is still the whole kit. On a phone, press **Each drum** under the kit.
 
@@ -48,7 +48,7 @@ Press **Console** at the top again to go back to the strips.
 
 To balance a song:
 
-1. Click **Mixer** under the tracks, or press X. On a phone, press **Mixer** at the top.
+1. Click **Mix** under the tracks, or press X. On a phone, press **Mix** at the top.
 2. Click the three dots at the right of the mixer's head, and choose **Balance levels**. On a phone, press **Console** first: the button is in the box **Master**.
    The page listens to the song, without a sound, for 10 to 20 seconds. You can go on working. The levels and equalizers of the tracks change, and so does the level of the song.
 3. Press Space to play the song.
@@ -78,7 +78,7 @@ Choose **No console** in the same list to take it away.
 
 ## Using the equalizer
 
-The equalizer of a track is the box **EQ** of the tab **Devices**, after the effects. Its curve shows how much each frequency is raised or lowered, with the low notes at the left. The curve has four points, one for each band: drag a point up or down for the amount, and to the side for the frequency.
+The equalizer of a track is the box **EQ** of the tab **FX**, after the effects. Its curve shows how much each frequency is raised or lowered, with the low notes at the left. The curve has four points, one for each band: drag a point up or down for the amount, and to the side for the frequency.
 
 Press the name **Curve**, and then **More**, to see every setting with its number.
 
@@ -96,7 +96,7 @@ Table: Bands of the equalizer
 To make room for the bass in another track:
 
 1. Click the name of the other track.
-2. Open the tab **Devices**.
+2. Open the tab **FX**.
 3. Press the name **Curve** in the box **EQ**.
    **More** appears at the top of the box.
 4. Press **More**.
@@ -118,9 +118,9 @@ A bus has a name, a color, effects of its own, a place, **M**, **S** and a level
 To add a bus:
 
 1. Press X to open the mixer.
-2. Click **+ Bus** after the last strip.
+2. Click plus button labeled **Bus** after the last strip.
    A strip appears, named **Bus 1**.
-3. Click the **+** at the top of the strip, and choose an effect.
+3. Click the plus button at the top of the strip, and choose an effect.
 
 A right-click on the name of the bus opens its menu, with its color, its name, its place among the buses and **Remove**. On a phone, hold the name. What played into a removed bus goes to the master.
 
@@ -200,13 +200,13 @@ A side chain is a second input of a compressor. The compressor then turns its ow
 To make the drums push a pad down:
 
 1. Click the name of the pad track.
-2. Open the tab **Devices**.
-3. Click **Add effect**, the **+** after the instrument.
+2. Open the tab **FX**.
+3. Press the plus button for **Add effect**.
 4. Choose **Compressor** in the list, under **Dynamics**.
    Its box appears, with its picture and **Threshold**.
 5. Click the picture.
    The compressor opens, with all its settings.
-6. Choose the drums in the menu **Ducked by**, under the settings.
+6. Choose the drums in the menu **Sidechain**, under the settings.
    You can choose the whole kit or one drum.
 7. Raise **Ratio** and lower **Threshold**.
    The pad drops each time the drums play.

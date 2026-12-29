@@ -30,7 +30,7 @@ To let each kick come through the bass:
 
 ## Three bands
 
-Choose **Three handles** or switch on **Isolator** in **Path**. Low, Middle and High take three of the eight places. **Split** sets the lower crossing. The other is three octaves higher. The crossings turn the phase, so Listen can include some of the original note even when the gains match.
+Choose **Three handles** or switch on **Isolator** in **Path**. Low, Middle and High take three of the eight places. **Split** sets the lower crossing. The other is three octaves higher. **Listen** plays the difference between the input and output. Splitting the bands shifts the timing of each frequency. You may still hear the note even with equal gains.
 
 ## Preset folders
 

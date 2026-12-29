@@ -9,10 +9,10 @@ you see the peaks bend. Raise **Ratio** for a firmer grip.
 
 To even out a phrase:
 
-1. Choose Level a line.
+1. Choose **Level a line**.
 2. Play a phrase.
    The compressor turns down the loudest notes.
-3. Lower Mix to bring back more of the original.
+3. Lower **Mix** to bring back more of the original.
 
 ## Keeping the first hit
 

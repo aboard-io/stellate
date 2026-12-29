@@ -76,6 +76,10 @@
     "text": "Turning the sound on"
    },
    {
+    "id": "play-a-note",
+    "text": "Play a note"
+   },
+   {
     "id": "what-the-browser-keeps",
     "text": "What the browser keeps"
    },
@@ -96,7 +100,7 @@
  {
   "name": "first-song",
   "title": "A first song",
-  "about": "A song in STELLATE is a set of patterns, one or more for each track, and a list of parts that says which patterns play and for how long. This chapter makes songs in three ways: with a lesson that explains each choice, by hand in the editors, and as a script in this page. Each way takes about ten minutes.",
+  "about": "Try the guided lesson, write a song by hand or run the examples on this page. Each route takes about ten minutes.",
   "part": "intro",
   "group": "Introduction",
   "number": "",
@@ -468,7 +472,7 @@
  {
   "name": "studio-window",
   "title": "The window",
-  "about": "The window has a bar at the top, a browser at the left and the tracks of the song beside it. What you choose opens under the tracks, in a pane with three tabs: Clip, Devices and Mixer.",
+  "about": "In Arrange, the bar runs across the top. The browser stands beside the tracks. The dock below them has five tabs.",
   "part": "studio",
   "group": "The Window",
   "number": "2.1",
@@ -1561,7 +1565,7 @@
  {
   "name": "live",
   "title": "Playing live",
-  "about": "Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. Open Studios in the browser to find Remix and Decks. For keys and loops, select a track and open Devices.",
+  "about": "Playing live means changing the music by hand while it plays: holding a part, bending the sound, recording loops and mixing two songs. Open Studios and look under Experiments · Play and record for Remix and Decks.",
   "part": "studio",
   "group": "Recording and Playing",
   "number": "2.20",
@@ -1667,7 +1671,7 @@
  {
   "name": "mixing",
   "title": "Mixing",
-  "about": "Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab Mixer has a strip for each track, for each bus and for the whole song. The Console in its menu holds the desk and the last stage.",
+  "about": "Mixing sets how loud each track is, where it sits between the left and right speakers, and which effects it goes through. The tab Mix has a strip for each track, for each bus and for the whole song. The Console in its menu holds the desk and the last stage.",
   "part": "studio",
   "group": "Mixing",
   "number": "2.22",
@@ -2518,7 +2522,7 @@
  {
   "name": "instrument-panels",
   "title": "Instrument panels",
-  "about": "Open a model preset on a track and look for its instrument panel in Devices. Use Play for all controls or Edit for one part. SPL shows the settings as text.",
+  "about": "Open a model preset on a track and look for its instrument panel on the instrument tab. It shows the instrument name on a computer and Sound on a phone. Use Play for all controls, Edit for one part or SPL for text.",
   "part": "modeler",
   "group": "Modeler",
   "number": "3.1",
@@ -7208,7 +7212,7 @@
  {
   "name": "lib-cube-harmony",
   "title": "The cube-harmony library",
-  "about": "The cube-harmony library treats chords as places in a small cube, so that a progression is a path and neighbouring places share notes. It reads and writes the chord sequences of the song.",
+  "about": "The cube-harmony library treats chords as places in a small cube, so that a progression is a path and neighboring places share notes. It reads and writes the chord sequences of the song.",
   "part": "library",
   "group": "Libraries",
   "number": "7.19",
@@ -19414,7 +19418,7 @@
  {
   "name": "cmd-op",
   "title": "Operator commands",
-  "about": "A sound has four operators, A to D. Each one is a source: a wave, a recording, a voice, a modelled instrument, or a whole FM voice. These commands choose what an operator is and set its values.",
+  "about": "A sound has four operators, A to D. Each one is a source: a wave, a recording, a voice, a modeled instrument, or a whole FM voice. These commands choose what an operator is and set its values.",
   "part": "library",
   "group": "Commands",
   "number": "7.149",
@@ -25201,7 +25205,7 @@
  {
   "name": "ref-articulations",
   "title": "Articulations",
-  "about": "Lists the playing gestures that a modelled instrument takes from a lane, step by step.",
+  "about": "Lists the playing gestures that a modeled instrument takes from a lane, step by step.",
   "part": "shared",
   "group": "Reference Tables",
   "number": "9.8",

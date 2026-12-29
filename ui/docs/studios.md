@@ -22,27 +22,32 @@ Table: The kinds of studio
 | Study | A script that makes a small piece with tape and grains. | Tape Study |
 | Lab | An instrument with an engine of its own. | [Drone Lab](#drone-lab), [The Room](room.md), [Stellate 85](#stellate-85) |
 
-Table: The groups on the shelf Studios
+Table: Headings in the Studios list
 
 | Group | What it has |
 | --- | --- |
-| Things to play with | Instruments with a picture that moves, such as Drone Lab and Stellate 85. |
-| Beats and lines | Drums and bass, such as Acid and Pulse. |
-| Melody and harmony | Tunes, chords and lines. |
-| Tape, grain and echo | Loops of tape, sounds cut into grains, and rooms that answer. |
-| The Room, in 3D | [The Room](room.md), and whole tables to begin with. |
-| Experiments | Rooms that work like nothing else here, such as [Handwriting](#handwriting) and [Stoats](#stoats). |
+| Studios | The Room and a link to Racks. |
+| Video | Moving pictures and visual effects. |
+| Lessons | World music and a link to the lessons. |
+| Experiments · Beats and lines | Drums and bass, such as Acid and Pulse. |
+| Experiments · Melody and harmony | Tunes, chords and lines. |
+| Experiments · Tape, grain and echo | Loops of tape, sounds cut into grains, and rooms that answer. |
+| Experiments · Music from motion | Moving objects, tides and weather. |
+| Experiments · Generate patterns | Patterns that grow from rules. |
+| Experiments · Play and record | Live controls, recording, Remix and Decks. |
+| Experiments · Build sounds | Sound design and modeling. |
+| Experiments · Mixing | Finishing the mix and exporting the song. |
+
+The [Room](room.md) also has its own shelf. For [Stellate 85](#stellate-85), open **Racks** and look under **Classics**. Find Drone Lab, Machine Builder and [Handwriting](#handwriting) under **Experimental**.
 
 ## Opening a studio
 
 To open a studio:
 
-1. Show the browser with the button at the left of the bar, or press B.
+1. Press B to show the browser. On a phone, tap **Browser**.
 2. Click **Studios**.
    The groups appear.
-3. Click a group, for example **Beats and lines**.
-4. Click Acid.
-5. Click **Open**.
+3. Under **Experiments** · **Beats and lines**, choose **Acid**.
    The studio opens over the song.
 
 To leave, click the cross at the top right, or press Escape. Your own song has not changed.
@@ -51,7 +56,7 @@ On [the map](library.md#the-library-on-the-map), the studios stand under the son
 
 ## Doing a lesson
 
-The studios with a lesson are in the Library under **Learn**. A step asks for one thing and waits until it hears or sees it.
+For Acid Line, open **Learn**, then **Production** and **Make a style**. Choose **Acid Line**. A step asks for one thing and waits until it hears or sees it.
 
 ![Acid Line: 1 the steps of the lesson, 2 what to do now, 3 how much is done, 4 the drums and the two bass lines, 5 the squares, 6 the knobs, 7 the rack that plays, 8 keeps the song](img/studios-acid-line.png)
 
@@ -99,12 +104,10 @@ Table: The shelf Learn
 
 | Group | What it has |
 | --- | --- |
-| Start here | Write my first song, and pieces that grow step by step, such as Acid house and Minuet. |
-| Read and play | Reading music, and pieces and exercises for the piano. |
-| Music theory | A folder for each subject: Rhythm, Pitch, Melody, Harmony, Voices together, Form, Color, Words, Chance and Writing it down. |
-| Make a style | Studios with a lesson on one style, such as Acid Line. |
-| How sounds work | Lessons on what the ear hears, and the [Synth Book](synth-book.md). |
-| Mixing, decks and tape | A mix to finish, two decks, and pieces made with tape. |
+| Composition | First steps, notation, rhythm, melody, words, harmony and form. |
+| Acoustics | Hearing, instruments, pitch and the [Synth Book](synth-book.md). |
+| Production | Mixing, styles, tape and video. |
+| Performance | Listening, reading, playing and decks. |
 
 In each group, the shorter lessons come first.
 
@@ -113,13 +116,12 @@ In each group, the shorter lessons come first.
 To do a lesson on bass:
 
 1. Open the Library, and click **Learn**.
-2. Click **Music theory**, and click **Rhythm**.
-3. Click **Bass**.
-4. Click **Start**.
+2. Under **Composition**, choose **Harmony and bass**.
+3. Open the bass course.
    The first lesson appears, with what to write at the left.
-5. Click **Hear the example**.
-6. Click in the grid to write a note in each bar.
-7. Click **Hear mine** to listen to it.
+4. Click **Hear the example**.
+5. Click in the grid to write a note in each bar.
+6. Click **Hear mine** to listen to it.
    The lesson says what is right and what is missing.
 
 ## Drone Lab
@@ -130,9 +132,10 @@ To do a lesson on bass:
 
 To make a drone and put it in a song:
 
-1. Open Drone Lab from Things to play with.
+1. Open **Racks**. Under **Experimental**, choose the second **Drone Lab** entry.
+   You can also [open the studio here](#lab:drone/in).
    The lab opens, silent.
-2. Click the program, and click one of the pictures, such as **Glass cathedral**.
+2. Click the program, and click one of the pictures, such as *Glass cathedral*.
 3. Click **Play drone**.
 4. Click a key under **Note**.
    All four voices slide to the new note. **Glide** sets how long this takes.
@@ -550,14 +553,15 @@ A script uses [the insert commands](ref/cmd-insert.md).
 
 To finish a level:
 
-1. Open **Stoats** and choose a level from the menu at the left.
-2. Press **The pattern** to hear how it goes.
-3. Press **Yours** to hear what is there now.
+1. Under **Learn**, open **Composition** and choose **Rhythm**.
+   Choose **Stoats**. Choose a level from the menu at the left.
+2. Press **Listen** to hear how it goes.
+3. Press **Mine** to hear what is there now.
 4. Choose what is in your hand, such as **Hit** or **Soft**.
 5. Tap a pace on a path to put it down. Tap the same thing again to take it away.
    The words above the hill count what is right, missing and extra.
 6. If you are stuck, press **Hint**. The second hint says where.
-7. Press **Keep it** to give the beat a track of its own in the song.
+7. Press **Keep in the song** to give the beat a track of its own in the song.
 
 Table: What you see and what it is in the pattern
 
@@ -612,16 +616,17 @@ On **SONG** and **FILE**, **PLAY** plays the whole piece. On **NOTES** and **SOU
 
 To write a piece and put it in a song:
 
-1. Open Stellate 85 from Things to play with.
+1. Open **Racks**. Under **Classics**, choose the second *Stellate 85* entry.
+   You can also [open the studio here](#lab:stellate-85/in).
    The blue screen opens with a demo.
 2. Click **FILE**, and choose **NEW PIECE** in the list.
    The four tracks are empty.
-3. Press 2.
-   The notes of **CHIP** appear, with an empty grid.
+3. Choose **NOTES** or press 2.
+   The grid for the first track, *CHIP*, is empty.
 4. Click in the grid to add notes. A drag sets the length of a note.
-5. Click **DRUMS** to add hits in the same way.
+5. Select the fourth track, *DRUMS*, to add hits in the same way.
 6. Press Space to hear the pattern.
-7. Press 3.
+7. Choose **SOUND** or press 3.
    The eight digits of the sound appear. Drag a row of squares to change one.
 8. Click **FILE**, and choose **KEEP IN SONG** in the list.
    Four tracks are added to the open song. They play the pattern at the tempo of that song.

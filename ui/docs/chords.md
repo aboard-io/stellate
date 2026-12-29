@@ -40,7 +40,7 @@ Right-click a chord to see all these actions. On a phone, press and hold. Tap a 
 
 ![The chord editor: 1 part, 2 key, 3 scale, 4 loop chords, 5 typed chords, 6 smooth bass, 7 progressions, 8 chord row, 9 add a chord, 10 selected chord, 11 kinds of chord, 12 what pressing a card does, 13 suggested next chord, 14 circle, 15 chords in the key](img/chords-window.png)
 
-The editor opens below the song, beside **Devices** and **Mixer**. Choose **Fill the window** from the three-dot menu for more space. The [Chords room](#room:harmony/in) opens the same editor.
+The editor opens below the song, beside the instrument tab and **Mix**. Choose **Fill the window** from the three-dot menu for more space. The [Chords room](#room:harmony/in) opens the same editor.
 
 Edit the row of chords as you would in the song. Below it, panels stand side by side. Press the name of a folded panel to open it. The selected chord stays where it is. In a taller window more panels are open at once.
 
@@ -273,7 +273,7 @@ let bars_each = slider("bars_each", "Bars to a chord", 1, 2, 1)
 
 ```spl staff
 song.init
-song.name value="NEIGHBOURS"
+song.name value="NEIGHBORS"
 song.bpm value=100
 setup(3, 0, "PAD", 70, [0, 30, 60])
 let now = [60, 64, 67]

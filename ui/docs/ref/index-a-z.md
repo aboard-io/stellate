@@ -905,6 +905,7 @@ This index lists every chapter and section by its title, from A to Z. The [index
 - [Placing the replies](../delaylab.md#placing-the-replies), Delaylab
 - [Play](../products.md#play), The seven products
 - [Play a control](../video-synth.md#play-a-control), Video synth
+- [Play a note](../setting-up.md#play-a-note), Setting up
 - [Play two tracks](../midi-setup.md#play-two-tracks), MIDI setup
 - [Played with others](../one-line.md#played-with-others), A song in one line
 - [Playing a chord with one voice](../chips.md#playing-a-chord-with-one-voice), Chip sounds and the music driver

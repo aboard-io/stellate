@@ -8,10 +8,10 @@ Pitchlab can steady a sung note or add a harmony.
 
 To steady a melody:
 
-1. Choose Gentle tune.
+1. Choose **Gentle tune**.
 2. Play a phrase.
    The bright line shows the target pitch.
-3. Lower Mix to bring back more of the original.
+3. Lower **Mix** to bring back more of the original.
 
 Try **Gentle tune** on a single singer. It moves the center of a
 note a little over halfway to the nearest note in the song's scale.
@@ -47,10 +47,10 @@ The piano lines use the tuning of the track.
 
 Use **+** to add Harmony. Set its interval and pan.
 **Timing** separates the entrances. **Spread** opens the pair out.
-**Voice** listens to one singer. **Keys** uses the notes played
+Under **Source**, **Voice** listens to one singer. **Keys** uses the notes played
 on the track. **Pair** spreads two slightly different pitches.
-For **Third above**, Harmony follows the scale. Choose **Voice** instead
-to follow the chords. The second singer lets the lead take the consonants.
+In **Third above**, select the Harmony part. Its interval follows the scale.
+Set its **Source** to **Voice** to follow the chords. The second singer lets the lead take the consonants.
 
 ## Hear the returns
 

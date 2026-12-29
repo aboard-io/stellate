@@ -24,7 +24,7 @@ Table: Functions of scoring
 | [`telling`](#telling) | Asks which instrument a part plays, by ear. |
 | [`placing_octave`](#placing-octave) | Asks the learner to move a part by octaves until all its notes are between two notes. |
 | [`weighing`](#weighing) | Asks for a level. |
-| [`tuning_apart`](#tuning-apart) | Asks the learner to tune a part higher until it beats against its neighbour. |
+| [`tuning_apart`](#tuning-apart) | Asks the learner to tune a part higher until it beats against its neighbor. |
 | [`handing`](#handing) | Asks the learner to hand the notes of one line from player to player. |
 | [`hearing_out`](#hearing-out) | Asks for some seconds of listening. |
 | [`making_own`](#making-own) | Asks for changes of the learner's own. |
@@ -320,7 +320,7 @@ Behind the tune
 tuning_apart(goal, ask, part, lo, hi, recap)
 ```
 
-Asks the learner to tune a part higher until it beats against its neighbour.
+Asks the learner to tune a part higher until it beats against its neighbor.
 
 Table: Parameters of tuning_apart
 

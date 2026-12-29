@@ -26,13 +26,13 @@ Table: Functions of universal-gm
 | [`universal_gm_entry`](#universal-gm-entry) | Returns what the General MIDI table has for a program. |
 | [`_ugm_profile`](#ugm-profile) | Gives the envelope, vibrato and space that suit a program. |
 | [`neural9_cores`](#neural9-cores) | Lists the twelve cores, each a way of making sound. |
-| [`physical_model_presets`](#physical-model-presets) | Lists the modelled instruments of core 0, such as a grand piano, guitars, brass, saxophones and organs. |
-| [`acoustic_drum_presets`](#acoustic-drum-presets) | Lists the twelve modelled acoustic drums and cymbals of core 0, programs 159 to 170. |
+| [`physical_model_presets`](#physical-model-presets) | Lists the modeled instruments of core 0, such as a grand piano, guitars, brass, saxophones and organs. |
+| [`acoustic_drum_presets`](#acoustic-drum-presets) | Lists the twelve modeled acoustic drums and cymbals of core 0, programs 159 to 170. |
 | [`drum_circuit_presets`](#drum-circuit-presets) | Lists the twelve drum machine sounds of core 0, programs 147 to 158. |
 | [`_n9_circuit`](#n9-circuit) | Turns an entry of `drum_circuit_presets` into a recipe, with the same sound as A and B. |
 | [`neural9_drum_kit_defaults`](#neural9-drum-kit-defaults) | Lists the eight pads of the usual kit: kick, snare, two hats, conga, tom, rim and cymbal. |
 | [`neural9_core_voices`](#neural9-core-voices) | Lists the starting sounds of a core. |
-| [`physical_program`](#physical-program) | Finds a modelled instrument by its program number. |
+| [`physical_program`](#physical-program) | Finds a modeled instrument by its program number. |
 | [`neural9_recipes`](#neural9-recipes) | Lists the ready sounds of the instrument, each a pair of sounds with every knob set. |
 | [`neural9_instrument`](#neural9-instrument) | Builds an instrument that blends from sound A to sound B with its MORPH knob. |
 | [`universal_gm_chip`](#universal-gm-chip) | Builds an instrument with both sounds on the same core. |
@@ -181,7 +181,7 @@ See also: [`neural9_core_voices`](lib-universal-gm.md#neural9-core-voices), [`ne
 physical_model_presets()
 ```
 
-Lists the modelled instruments of core 0, such as a grand piano, guitars, brass, saxophones and organs.
+Lists the modeled instruments of core 0, such as a grand piano, guitars, brass, saxophones and organs.
 
 Returns: (list of maps) For each one `prog`, the program number for core 0, with its `name` and `sub`, a line about it, and its settings.
 
@@ -217,7 +217,7 @@ See also: [`physical_program`](lib-universal-gm.md#physical-program), [`neural9_
 acoustic_drum_presets()
 ```
 
-Lists the twelve modelled acoustic drums and cymbals of core 0, programs 159 to 170.
+Lists the twelve modeled acoustic drums and cymbals of core 0, programs 159 to 170.
 
 Returns: (list of maps) For each one `name`, `sub`, `prog` and the settings of its knobs, 0 to 127.
 
@@ -360,7 +360,7 @@ See also: [`neural9_cores`](lib-universal-gm.md#neural9-cores), [`physical_model
 physical_program(models, prog)
 ```
 
-Finds a modelled instrument by its program number.
+Finds a modeled instrument by its program number.
 
 Table: Parameters of physical_program
 

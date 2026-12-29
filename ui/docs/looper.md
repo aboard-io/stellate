@@ -12,15 +12,18 @@ Use a separate loop for each part you want to stop on its own. Add a layer to an
 
 To build a two-bar rhythm:
 
-1. Select the drum track and open Devices. Scroll to Loops.
-2. Under Record, choose the track name. Set For to two bars.
-3. Start playback and press an empty circle.
+1. Select the drum track in **Arrange**.
+2. Open the tab with the track name. On a phone, tap **Sound**.
+3. Scroll to **Loops**.
+4. Under **Record**, choose the track name. Under **For**, choose 2 for two bars.
+5. Press **Play**.
+6. Press an empty circle.
    The loop waits for the bar line. Press again while it waits to cancel.
-4. Play the kick for two bars.
+7. Play the kick on the drum pads for two bars.
    The circle shows your place as the kick repeats.
-5. Press the playing circle and add a snare.
-6. Press it again to finish the layer.
-   Both sounds repeat. Use Undo and Redo beside the circles to compare them.
+8. Press the playing circle and add a snare.
+9. Press it again to finish the layer.
+   Both sounds repeat. Use **Undo** and **Redo** beside the circles to compare them.
 
 Stop keeps the sound for later. Press Play to bring it back. Clear empties the selected loop.
 

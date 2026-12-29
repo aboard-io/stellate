@@ -86,8 +86,8 @@ Table: Arguments of room.add
 | --- | --- | --- | --- | --- | --- |
 | `kind` | string | Yes |  |  | Which thing, such as `fan`. The guide to things lists them. |
 | `singer` | whole number | No |  |  | Voice number, starting at zero. |
-| `x` | number | No |  |  | Centimetres to the right of the middle. |
-| `y` | number | No |  |  | Centimetres towards you from the middle. |
+| `x` | number | No |  |  | Centimeters to the right of the middle. |
+| `y` | number | No |  |  | Centimeters toward you from the middle. |
 | `turn` | number | No |  |  | Which way it looks, in degrees. |
 | `face` | string | No |  |  | Which drawn synth, by its id: walnut. |
 | `horn` | list | No |  |  | Loudspeaker [x, y, turn] beside a synth case, in cm. |
@@ -759,9 +759,9 @@ Table: Arguments of room.mic
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `mic` | whole number | Yes |  |  | 0 for the left one, 1 for the right. |
-| `x` | number | No |  |  | Centimetres to the right of the middle. |
-| `y` | number | No |  |  | Centimetres towards you from the middle. |
-| `z` | number | No |  |  | How high it hangs, from 5 to 220 centimetres. |
+| `x` | number | No |  |  | Centimeters to the right of the middle. |
+| `y` | number | No |  |  | Centimeters toward you from the middle. |
+| `z` | number | No |  |  | How high it hangs, from 5 to 220 centimeters. |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
@@ -791,8 +791,8 @@ Table: Arguments of room.move
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number or string | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
-| `x` | number | Yes |  |  | Centimetres to the right of the middle. |
-| `y` | number | Yes |  |  | Centimetres towards you from the middle. |
+| `x` | number | Yes |  |  | Centimeters to the right of the middle. |
+| `y` | number | Yes |  |  | Centimeters toward you from the middle. |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
@@ -971,7 +971,7 @@ Table: Arguments of room.place
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `things` | list | No |  |  | A list of `[slot, x, y, turn]`: the thing's place in the list, centimetres right and towards you from the middle, and degrees. |
+| `things` | list | No |  |  | A list of `[slot, x, y, turn]`: the thing's place in the list, centimeters right and toward you from the middle, and degrees. |
 | `mics` | list | No |  |  | A list of `[k, x, y]`: 0 for the left microphone or 1 for the right, and where it stands. |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
@@ -1031,8 +1031,8 @@ Table: Arguments of room.pour
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `x` | number | Yes |  |  | Centimetres to the right of the middle. |
-| `y` | number | Yes |  |  | Centimetres towards you from the middle. |
+| `x` | number | Yes |  |  | Centimeters to the right of the middle. |
+| `y` | number | Yes |  |  | Centimeters toward you from the middle. |
 | `grams` | number | Yes |  |  | How much water falls, up to 1000 grams. Use 0 to stop pouring. |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
@@ -1262,8 +1262,8 @@ Table: Arguments of room.shift
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number or string | Yes |  |  | The slot of any wheel in the train. |
-| `x` | number | Yes |  |  | Centimetres to the right of the middle, for that wheel. |
-| `y` | number | Yes |  |  | Centimetres towards you from the middle, for that wheel. |
+| `x` | number | Yes |  |  | Centimeters to the right of the middle, for that wheel. |
+| `y` | number | Yes |  |  | Centimeters toward you from the middle, for that wheel. |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.
@@ -1295,9 +1295,9 @@ Table: Arguments of room.size
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `width` | number | No |  |  | How wide it is, in centimetres. |
-| `by` | number | No |  |  | How deep it is, in centimetres. |
-| `height` | number | No |  |  | How high it is, in centimetres. |
+| `width` | number | No |  |  | How wide it is, in centimeters. |
+| `by` | number | No |  |  | How deep it is, in centimeters. |
+| `height` | number | No |  |  | How high it is, in centimeters. |
 | `walls` | string | No |  |  | Choose from CURTAIN, WOOD, PLASTER, STONE, FELT, GLASS. |
 | `mix` | number | No |  |  | From the near microphones to the pair. |
 | `off` | true or false | No |  |  | True: no room, as a table of its own. |
@@ -1540,7 +1540,7 @@ Table: Arguments of room.turn
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number or string | Yes |  |  | The thing's place in the list, as `song.tracks[t].host.state.things` has it. |
-| `value` | number | Yes |  |  | Degrees, from 0 to 359. At 0 it looks to the right, at 90 towards you. |
+| `value` | number | Yes |  |  | Degrees, from 0 to 359. At 0 it looks to the right, at 90 toward you. |
 | `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
 
 Needs: a Table in the song. Changes: the Table.

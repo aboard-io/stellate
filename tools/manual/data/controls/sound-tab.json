@@ -339,7 +339,7 @@
    "part": "Playing",
    "name": "Body",
    "range": "0 to 100",
-   "about": "Sets how much the body of a modelled instrument sounds."
+   "about": "Sets how much the body of a modeled instrument sounds."
   },
   {
    "part": "Playing",

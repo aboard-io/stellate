@@ -2,6 +2,12 @@
 
 Start with a phrase. Write it on a staff, play it into a loop, or give it words and choose a singer. Each part of Stellate works on the same song.
 
+## Open Stellate
+
+[Open the browser studio](https://3.stellate.app/) and choose **Learn** or **Compose**. See [Setting up](../../ui/docs/setting-up.md) for sound, storage and offline use. The desktop app and plug-in also use this interface. The Node SDK lets you work with music in code.
+
+For a local copy, use Node 24. Run `npm ci` in the repository root. Run `npm run dev` and open the local address it prints. To read the handbook separately, run `npm run docs:build`, then `npm run docs:serve`. Open [the local reader](http://127.0.0.1:4173/).
+
 ## Choose a starting point
 
 [Make a first song](../../ui/docs/first-song.md) in about ten minutes, or choose a task below. Each product name opens its introduction.

@@ -20428,6 +20428,14 @@
    ]
   },
   {
+   "id": "413c68dbeb",
+   "text": "Cold and slow, with a dark crack traveling through it.",
+   "at": [
+    "racks/orrery-glacier:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "413d5cd54d",
    "text": "Pelog",
    "at": [
@@ -25856,14 +25864,6 @@
    "at": [
     "presets/kinds:848 map:about"
    ]
-  },
-  {
-   "id": "52e8075e0b",
-   "text": "Stone and coloured glass: a fifth hangs far above every key.",
-   "at": [
-    "racks/orrery-cathedral:5 @about"
-   ],
-   "max": 180
   },
   {
    "id": "52f3a64d55",
@@ -32762,14 +32762,6 @@
    ]
   },
   {
-   "id": "681cab248b",
-   "text": "Cold and slow, with a dark crack travelling through it.",
-   "at": [
-    "racks/orrery-glacier:5 @about"
-   ],
-   "max": 180
-  },
-  {
    "id": "68275b2166",
    "text": "fitted-lab-pair-panel-nail",
    "at": [
@@ -34049,6 +34041,14 @@
    "text": "Low, high, low, rest. As the high note climbs, one line becomes two.",
    "at": [
     "theory/gallop:2 @about"
+   ],
+   "max": 180
+  },
+  {
+   "id": "6c246a95c6",
+   "text": "Each key is one oscillator, and each oscillator is another color.",
+   "at": [
+    "racks/turnstile-turn:5 @about"
    ],
    "max": 180
   },
@@ -43897,14 +43897,6 @@
     "studios/voices-round:13 map:title"
    ],
    "max": 40
-  },
-  {
-   "id": "8c8bf57a0e",
-   "text": "A cloud of saws with colours turning slowly inside it.",
-   "at": [
-    "racks/orrery-nebula:5 @about"
-   ],
-   "max": 180
   },
   {
    "id": "8c90717c1a",
@@ -57526,14 +57518,6 @@
    "at": [
     "studios/rhythm-three-two:14 twohands(ask)"
    ]
-  },
-  {
-   "id": "b7debaec39",
-   "text": "Each key is one oscillator, and each oscillator is another colour.",
-   "at": [
-    "racks/turnstile-turn:5 @about"
-   ],
-   "max": 180
   },
   {
    "id": "b7e3307f08",
@@ -73879,6 +73863,14 @@
    "max": 180
   },
   {
+   "id": "eae7671f5e",
+   "text": "A cloud of saws with colors turning slowly inside it.",
+   "at": [
+    "racks/orrery-nebula:5 @about"
+   ],
+   "max": 180
+  },
+  {
    "id": "eae7b636a5",
    "text": "Beatlab",
    "at": [
@@ -80342,6 +80334,14 @@
    "at": [
     "libraries/east:49 @module about"
    ]
+  },
+  {
+   "id": "ffcb17528d",
+   "text": "Stone and colored glass: a fifth hangs far above every key.",
+   "at": [
+    "racks/orrery-cathedral:5 @about"
+   ],
+   "max": 180
   },
   {
    "id": "ffd1d54027",

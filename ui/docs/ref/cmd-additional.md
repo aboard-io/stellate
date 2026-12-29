@@ -363,7 +363,7 @@ Name the script and keep it in Scripts.
 model.begin name=TEXT
 ```
 
-Choose the modelled instrument that is nearest to yours.
+Choose the modeled instrument that is nearest to yours.
 
 ## model.choose
 
@@ -395,7 +395,7 @@ Switch between the recording and the model, at the same loudness.
 model.guess
 ```
 
-Hear which of the library’s modelled instruments the notes are most like.
+Hear which of the library’s modeled instruments the notes are most like.
 
 ## model.keep
 
@@ -427,7 +427,7 @@ Set a recorded note’s pitch, or where it starts and ends in seconds.
 model.open
 ```
 
-Make a modelled instrument sound like one you recorded.
+Make a modeled instrument sound like one you recorded.
 
 ## model.play
 

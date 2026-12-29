@@ -12,14 +12,14 @@ Use [Machine Builder](#lab:machine-builder/in) to change a clockwork machine or 
 
 To hear two wheels fall out of step and meet again:
 
-1. Choose Open machine and select A beat.
-2. Press Play and tap a hammer.
+1. Open the machine menu in the top bar and choose **A beat**. The button shows the current machine, initially **Lullaby**.
+2. Press **Play** and tap a hammer.
    What it strikes lets you choose a drum, cymbal, bell or block.
-3. Change Teeth on one part from 16 to 24.
+3. Change **Teeth** on one wheel from 16 to 24.
 4. Count three bars against the first wheel.
    The longer wheel makes two turns while the first makes three.
 
-Choose Add a part. Drag it to a wheel edge to mesh the teeth or to the center to share a shaft. A part left in open space has no drive. Use the blue cap to move it. If the wheels stall, increase Weight or take a part off.
+Drag a wheel from **Parts**. Drop it at the edge of another wheel to mesh the teeth. Drop it at the center to share a shaft. A part left in open space has no drive. Use the blue cap to move it. If the wheels stall, increase Weight or take a part off.
 
 ## Make a quiet note speak
 
@@ -27,7 +27,9 @@ Open Lullaby. If a pin passes under the comb, lower Comb clearance. If a loud no
 
 ## Keep the result
 
-Save gives the machine a name for later. Put in Room places or updates the machine on the floor. Add as track keeps the mechanism editable as an instrument. Write its notes makes new tracks with the timing and strength of the hits.
+**Save** names the machine. **Put in Room** places it on the floor or updates it there. For a clockwork machine from the Room, **Place copy** adds a second machine.
+
+Open **Song** and choose **Add as track** to keep the mechanism editable. Choose **Write its notes** for new tracks with the timing and strength of the hits.
 
 ## Related topics
 

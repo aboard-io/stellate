@@ -185,3 +185,44 @@ test('each listening exercise stays with its own pair of controls', () => {
     });
   }
 });
+
+test('empty functions charge a step before evaluating defaults', async () => {
+  const f = 'def f(n, a = n <= 0 ? false : (f(n-1) or f(n-1)))\nend\nlet x = f(8)';
+  for (const draft of [f, 'if true\n' + f + '\nend', 'def outer()\n' + f + '\nend\nouter()']) {
+    assert.match((await S88Spl.run(draft, { steps: 50 })).error, /steps/, draft);
+  }
+});
+
+test('each copy pays for its size in both execution paths', async () => {
+  for (const expr of ['upper(s)', 'lower(s)', 'trim(s)', 'slice(s, 0)', 'keys(m)', 'len(m)', '[...xs]', 'xs']) {
+    const head = 'let s = "' + 'a'.repeat(100) + '"\nlet xs = list(100, 1)\nlet m = {' +
+      Array.from({ length: 100 }, (_, i) => 'k' + i + ': 1').join(', ') + '}\n';
+    const copy = 'let ' + (expr === 'xs' ? '[a, ...rest]' : 'out') + ' = ' + expr;
+    for (const body of [copy, 'def make(xs,s,m)\n' + copy + '\nend\nmake(xs,s,m)']) {
+      const draft = head + body;
+      const result = await S88Spl.run(draft, {});
+      assert.ok(result.ok, result.error);
+      const baseline = await S88Spl.run(head, {});
+      assert.ok(result.steps >= baseline.steps + 99, expr);
+      assert.match((await S88Spl.run(draft, { steps: baseline.steps + 50 })).error, /steps/, expr);
+    }
+  }
+});
+
+test('measuring a map directly on the song pays for its keys', async () => {
+  const data = Object.fromEntries(Array.from({ length: 100 }, (_, i) => ['k' + i, i]));
+  const host = { song: () => ({ data }) };
+  const draft = 'say len(song.data)';
+  assert.deepEqual([...(await S88Spl.run(draft, host)).out], ['100']);
+  assert.match((await S88Spl.run(draft, { ...host, steps: 50 })).error, /steps/);
+});
+
+test('display, interpolation, sort and case expansion obey the text limit', async () => {
+  const head = 'let xs = list(100, "' + 'a'.repeat(660) + '")\n';
+  for (const body of ['say xs', 'fail xs', 'let s = "" + xs', 'let s = f"{xs}"', 'let s = sort([xs,xs])',
+    'let s = upper("' + 'ß'.repeat(33000) + '")']) {
+    const result = await S88Spl.run(head + body, {});
+    assert.match(result.error, /text holds/);
+    assert.equal(result.out.length, 0);
+  }
+});

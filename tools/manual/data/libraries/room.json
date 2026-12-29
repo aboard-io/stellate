@@ -1257,7 +1257,7 @@
     "label": "(string) The words to show"
    },
    "returns": "an entry for the `parts` list of a room",
-   "example": "use \"room\"\nsay [voicepart(0, \"808\"), voicepart(1, \"303 A\")]",
+   "example": "use \"room\"\nsay [voicepart(0, \"Drums\"), voicepart(1, \"Bass A\")]",
    "see": [
     "room:onpart",
     "room:drumrow"

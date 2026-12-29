@@ -69,7 +69,7 @@ Table: Commands on this page
 | [`vid.capture`](#vid-capture) | Saves what a layer draws now as a scene of the song, and makes the cues of the layer use that scene. |
 | [`vid.cart`](#vid-cart) | Takes out the cartridge with the typefaces 4 to 11, or puts it back. |
 | [`vid.clip`](#vid-clip) | Chooses the clip slot that a CLIP layer plays. |
-| [`vid.clipCat`](#vid-clipcat) | Writes down the number that the film of a clip has in the catalogue it comes from. |
+| [`vid.clipCat`](#vid-clipcat) | Writes down the number that the film of a clip has in the catalog it comes from. |
 | [`vid.clipImport`](#vid-clipimport) | Asks for a picture or a film file and puts it into a clip slot. |
 | [`vid.clipLength`](#vid-cliplength) | Sets how many bars a scene stays on its layer. |
 | [`vid.clipLicence`](#vid-cliplicence) | Writes down who owns the film of a clip and how it may be used. |
@@ -118,7 +118,7 @@ Table: Commands on this page
 | [`vid.knob`](#vid-knob) | Sets one of the settings that belong to the generator of a layer. |
 | [`vid.layer`](#vid-layer) | Sets what a layer shows when no cue changes it, from a saved scene or a slot. |
 | [`vid.level`](#vid-level) | Lets the loudness of a track set how strongly a layer shows, or stops that. |
-| [`vid.libCat`](#vid-libcat) | Changes the catalogue number that the library gives for a film. |
+| [`vid.libCat`](#vid-libcat) | Changes the catalog number that the library gives for a film. |
 | [`vid.libLength`](#vid-liblength) | Sets how many frames of a film the library brings into a slot. |
 | [`vid.libLicence`](#vid-liblicence) | Changes what the library says about who owns a film and how it may be used. |
 | [`vid.libName`](#vid-libname) | Renames a film of the library. |
@@ -1072,7 +1072,7 @@ Table: Arguments of film.trim
 | `snap` | number | No |  |  | The grid spacing in beats. Use `0` for no snapping. Rounds `to` to the nearest multiple of this value from the start of the scene. Use `0.5` for half beats. |
 | `ripple` | true or false | No |  |  | With `"OUT"`, `true` shifts things on the same layer that start at or after the old end. They move by the same amount as the end. Otherwise they stay in place. |
 
-> **Note:** Normally the edge stops at its neighbour on the layer. A ripple stops when a later clip of fixed length reaches the scene end. A clip set to run to the end changes length as its start moves.
+> **Note:** Normally the edge stops at its neighbor on the layer. A ripple stops when a later clip of fixed length reaches the scene end. A clip set to run to the end changes length as its start moves.
 
 ```spl alone
 film.put scene=0 thing={kind:"CLIP",clip:"cat",len:8}
@@ -1753,7 +1753,7 @@ See also: [`vid.gen`](cmd-video.md#vid-gen), [`vid.clipTest`](cmd-video.md#vid-c
 vid.clipCat slot=WHOLE value=TEXT
 ```
 
-Writes down the number that the film of a clip has in the catalogue it comes from.
+Writes down the number that the film of a clip has in the catalog it comes from.
 
 Table: Arguments of vid.clipCat
 
@@ -1838,7 +1838,7 @@ Table: Arguments of vid.clipLicence
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `slot` | whole number | Yes |  |  | The clip slot, counted from 0. There are eight. |
-| `value` | string | Yes |  |  | The licence, up to 40 characters. |
+| `value` | string | Yes |  |  | The license, up to 40 characters. |
 
 Needs: a clip in the slot.
 
@@ -3004,7 +3004,7 @@ See also: [`vid.from`](cmd-video.md#vid-from), [`vid.env`](cmd-video.md#vid-env)
 vid.libCat film=WHOLE value=TEXT
 ```
 
-Changes the catalogue number that the library gives for a film. The number is kept on this computer and not in the song.
+Changes the catalog number that the library gives for a film. The number is kept on this computer and not in the song.
 
 Table: Arguments of vid.libCat
 
@@ -3054,7 +3054,7 @@ Table: Arguments of vid.libLicence
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `film` | whole number | Yes |  |  | The film, counted from 0. |
-| `value` | string | Yes |  |  | The licence, up to 40 characters. |
+| `value` | string | Yes |  |  | The license, up to 40 characters. |
 
 Needs: the film library loaded.
 

@@ -16,7 +16,7 @@ The Library has pictures that are ready to use: patterns, loops, titles, wipes a
 
 To put a picture of the Library in the video:
 
-1. Show the browser with the button at the left of the bar, or press B.
+1. Press B to show the browser. On a phone, tap **Browser**.
 2. Click **Pictures**.
 3. Click a group, such as **Patterns**.
 4. Click a picture in the list.
@@ -177,7 +177,7 @@ Move "Zoom" to make the squares smaller or larger. Then change `"XOR"` to `"OR"`
 This picture draws rings around a point. `DIST` returns the distance to the point, and `SIN` turns the distance into waves.
 
 ```spl
-let centre = xypad("centre", "Across", "Up", 50, 50)
+let center = xypad("center", "Across", "Up", 50, 50)
 let tight = knob("tight", "Rings", 1, 12, 5)
 ```
 
@@ -185,8 +185,8 @@ let tight = knob("tight", "Rings", 1, 12, 5)
 design.pixel name="RIPPLE" palette="FIRE" nodes=[
   ["x", "X", 30, 20],
   ["y", "Y", 30, 80],
-  ["dx", "SUB", 120, 20, {"a": "x", "b": round(centre.x * 3.2)}],
-  ["dy", "SUB", 120, 80, {"a": "y", "b": 200 - centre.y * 2}],
+  ["dx", "SUB", 120, 20, {"a": "x", "b": round(center.x * 3.2)}],
+  ["dy", "SUB", 120, 80, {"a": "y", "b": 200 - center.y * 2}],
   ["d", "DIST", 210, 50, {"dx": "dx", "dy": "dy"}],
   ["m", "MULT", 300, 50, {"a": "d", "b": tight.value}],
   ["t", "TIME", 210, 140],
@@ -206,11 +206,11 @@ Drag the point in the pad. The rings follow it. [Picture programs](spl-pictures.
 
 When a cell makes an effect, a picture of the effect stands under the cell. Each box is a part of the program, such as a delay line or a `knob`, and each line is a signal that goes from one part to the next. The settings and their values are under it.
 
-In the tab **Devices**, an effect is a box with its controls and a picture of what it does to a test sound. [The effects rack](effects-rack.md#reading-the-picture) explains the pictures.
+In the tab **FX**, an effect is a box with its controls and a picture of what it does to a test sound. [The effects rack](effects-rack.md#reading-the-picture) explains the pictures.
 
 ### Giving an effect a picture
 
-An effect written in SPL can also say how it should be drawn, with a `picture` line and one to three `handle` lines. The song keeps these lines with the effect. The picture stands beside the settings of the effect in the tab **Devices**, with a handle that moves two of them. The lines change nothing in the sound.
+An effect written in SPL can also say how it should be drawn, with a `picture` line and one to three `handle` lines. The song keeps these lines with the effect. The picture stands beside the settings of the effect in the tab **FX**, with a handle that moves two of them. The lines change nothing in the sound.
 
 The `knob` of a handle needs a `control` line and cannot be a switch. Each handle has a role of its own.
 

@@ -261,7 +261,7 @@ Table: Sound. Playing
 | **Cuts off** | 0 to 16 | Puts the sound in a group. Sounds with the same number cut each other off. |
 | **Player** | 0 to 100 | Shapes a phrase as a person who plays the instrument does. |
 | **Contact** | 0 to 100 | Sets the noise of the hands on the instrument. |
-| **Body** | 0 to 100 | Sets how much the body of a modelled instrument sounds. |
+| **Body** | 0 to 100 | Sets how much the body of a modeled instrument sounds. |
 | **Open strings** | 0 to 100 | Sets how much the open strings ring with the notes. |
 | **Hammer** | 0 to 100 | Sets the noise of the hammers. |
 | **Joined as** | 12 choices | Chooses how the voices feed each other. [Algorithms](ref-algorithms.md) shows them. |
@@ -458,7 +458,7 @@ Table: Sound, for drums. The pad
 | --- | --- | --- |
 | **Find similar sounds** | Button | Lists the drums of the Library that are nearest to this one. |
 | **Trim** | -24 to 24 dB | Sets how loud this drum is before the effects of the track. |
-| **Spread** | Centre, Alternate, Random, By key | Chooses how the hits are placed from left to right. |
+| **Spread** | Center, Alternate, Random, By key | Chooses how the hits are placed from left to right. |
 
 Table: Sound, for drums. Second filter
 
@@ -623,8 +623,8 @@ Table: Notes. Time
 
 | Control | Range | Function |
 | --- | --- | --- |
-| **Quantise** | Button | Moves each note to the nearest step. |
-| **Humanise** | Button | Moves each note a little, in time and in loudness. |
+| **Quantize** | Button | Moves each note to the nearest step. |
+| **Humanize** | Button | Moves each note a little, in time and in loudness. |
 | **Legato** | Button | Holds each note until the next one starts. |
 | **Reverse** | Button | Turns the pattern round in time. |
 | **Double speed** | Button | Halves the length of the pattern. |
@@ -648,7 +648,7 @@ Table: Notes. Velocity
 | **Crescendo** | Button | Makes the notes go from quiet to loud. |
 | **Diminuendo** | Button | Makes the notes go from loud to quiet. |
 | **Rise and fall** | Button | Makes the notes louder to the middle, and quiet again. |
-| **Equalise** | Button | Gives every note the same loudness. |
+| **Equalize** | Button | Gives every note the same loudness. |
 | **Louder** | Button | Makes the notes louder by the same amount. |
 | **Softer** | Button | Makes the notes softer by the same amount. |
 
@@ -1206,7 +1206,7 @@ Table: The Instrument room
 | Control | Range | Function |
 | --- | --- | --- |
 | **Shape it** | Button | Opens the NEURON room with the same sound. |
-| **The instrument** | Play | Plays the sound. A modelled instrument shows where it is struck, plucked or blown. |
+| **The instrument** | Play | Plays the sound. A modeled instrument shows where it is struck, plucked or blown. |
 
 ## The Recording room
 

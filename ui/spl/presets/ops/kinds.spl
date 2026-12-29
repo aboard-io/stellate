@@ -393,7 +393,7 @@ push(presets, op({
 }))
 
 push(presets, op({
-  name: "Harmon-muted trumpet", cat: "Operators", group: "Brass",
+  name: "Stemless mute trumpet", cat: "Operators", group: "Brass",
   about: "A trumpet with a stemless mute.",
   op: {type: "BRASS", wave: 0, pos: 80, posY: 64, damp: 44, snap: 85, cons: 55, env: env(35, 400, 100, 120)},
 }))

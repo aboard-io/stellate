@@ -10,7 +10,7 @@ This chapter covers the choice of a kit, the sound and the mix of one pad, and p
 
 ## The tab Sound of a drum track
 
-![The tab Devices of a drum track: 1 the eight pads, 2 opens the list of kits, 3 the menu of the kit, 4 the settings of the chosen drum, 5 its other settings, 6 an effect of the whole kit](img/drum-kits-row.png)
+![The instrument tab of a drum track: 1 the eight pads, 2 opens the list of kits, 3 the menu of the kit, 4 the settings of the chosen drum, 5 its other settings, 6 an effect of the whole kit](img/drum-kits-row.png)
 
 A click on a pad plays the drum and chooses it. The box with the name of the drum then belongs to that drum alone. The effects, the equalizer and the channel after it work on the whole kit.
 
@@ -46,10 +46,10 @@ Table: The pads
 
 To give a drum track another kit:
 
-1. Open the tab **Devices** of the drum track.
-2. Press **Replace**.
+1. Open the instrument tab of the drum track.
+2. Press **Replace**. On a phone, open the track menu and choose **Replace kit…**.
    The Library opens at the kits. The kind of each kit stands beside its name.
-3. Click a kit, for example **Electro kit**.
+3. Click a kit, for example *Electro kit*.
    To hear a kit first, hold the button of the mouse, or your finger, on its name.
    The pads get the names of the new drums. The pattern stays as it was.
 
@@ -79,7 +79,7 @@ The list under the cell gives the names of the pads. Some kits are recordings, s
 
 To change the sound of one pad:
 
-1. Click the pad on the tab **Devices**.
+1. Click the pad on the instrument tab.
    The drum plays, and its settings appear beside the pads.
 2. Drag **Tune** to the pitch that you want.
 3. Drag **Length** to the left for a shorter sound.
@@ -116,7 +116,7 @@ Listen to the click at the start with **Snap**, and to the length of the low not
 
 ## Mixing the pads
 
-Each pad has a level, a place from left to right, sends to the buses of the song and effects of its own. **Level** and the effect of the chosen drum are on the tab **Devices**, and scripts set the others. The effects after the kit, the box **EQ** and the box **Channel** work on all the pads together.
+Each pad has a level, a place from left to right, sends to the buses of the song and effects of its own. **Level** and the effect of the chosen drum are on the instrument tab, and scripts set the others. The effects after the kit, the box **EQ** and the box **Channel** work on all the pads together.
 
 The next cells mix a kit. They work on the kit of the last cell. The snare goes to the hall and through a gated room, and the hats move to one side.
 

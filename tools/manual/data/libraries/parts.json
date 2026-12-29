@@ -1,6 +1,6 @@
 {
  "about": "The parts library builds an acoustic instrument from plain words. Name what plays it, what rings and what sends the sound out, and `build` joins them.",
- "intro": "Make the instrument with `build`, change it with `fix`, `touch` and `knob`, and give it to the selected operator with `design.instrument instrument=i`. A part takes a map of settings, and `{}` keeps every default. A list inside the list puts parts side by side, such as two strings under one hammer.\n\nSome parts move something solid and some move air. A bow plays a string, a bar, a membrane or a plate. A reed or a slap plays a pipe. When two parts do not fit, the script stops with a sentence that says what to use.\n\nThe settings use physical units: metres, kilograms, seconds and newtons. The functions of [instrument](lib-instrument.md) work on the same map.",
+ "intro": "Make the instrument with `build`, change it with `fix`, `touch` and `knob`, and give it to the selected operator with `design.instrument instrument=i`. A part takes a map of settings, and `{}` keeps every default. A list inside the list puts parts side by side, such as two strings under one hammer.\n\nSome parts move something solid and some move air. A bow plays a string, a bar, a membrane or a plate. A reed or a slap plays a pipe. When two parts do not fit, the script stops with a sentence that says what to use.\n\nThe settings use physical units: meters, kilograms, seconds and newtons. The functions of [instrument](lib-instrument.md) work on the same map.",
  "guide": [
   "models",
   "sound"
@@ -32,7 +32,7 @@
   "pluck": {
    "about": "Plays a string, bar, membrane or plate with a quill or a fingertip.",
    "params": {
-    "s": "(map) The settings to change, or `{}` for the defaults. `stiffness` is in newtons a metre, 900. `hold` is the force at which it slips off, in newtons, 0.6. `speed` is in metres a second, 0.5"
+    "s": "(map) The settings to change, or `{}` for the defaults. `stiffness` is in newtons a meter, 900. `hold` is the force at which it slips off, in newtons, 0.6. `speed` is in meters a second, 0.5"
    },
    "returns": "(map) The part, for the list of `build`",
    "example": "use \"parts\"\nlet i = build(\"HARP\", [pluck({hold: 0.4}), string({}), body({})])\ndesign.instrument instrument=i",
@@ -44,7 +44,7 @@
   "hammer": {
    "about": "Plays a string, bar, membrane or plate with the felt hammer of a piano, heavier and softer in the bass.",
    "params": {
-    "s": "(map) The settings to change, or `{}` for the defaults. `speed` is how fast it flies, in metres a second, 5"
+    "s": "(map) The settings to change, or `{}` for the defaults. `speed` is how fast it flies, in meters a second, 5"
    },
    "returns": "(map) The part, for the list of `build`",
    "example": "use \"parts\"\nlet i = build(\"PIANO\", [hammer({}), [string({detune: -1}), string({detune: 1})], board({}), body({})])\ndesign.instrument instrument=i",
@@ -56,7 +56,7 @@
   "strike": {
    "about": "Plays a string, bar, membrane or plate with a mallet that is the same on every key.",
    "params": {
-    "s": "(map) The settings to change, or `{}` for the defaults. `mass` is in kilograms, 0.02. `hard` is the stiffness of the head, 2e7: 1e7 is yarn, 1e9 rubber and 1e11 wood. `speed` is in metres a second, 3"
+    "s": "(map) The settings to change, or `{}` for the defaults. `mass` is in kilograms, 0.02. `hard` is the stiffness of the head, 2e7: 1e7 is yarn, 1e9 rubber and 1e11 wood. `speed` is in meters a second, 3"
    },
    "returns": "(map) The part, for the list of `build`",
    "example": "use \"parts\"\nlet i = build(\"MARIMBA\", [strike({hard: 1e8}), bar({decay: 1.5}), air({}), room({})])\ndesign.instrument instrument=i",
@@ -69,7 +69,7 @@
   "bow": {
    "about": "Plays a string, bar, membrane or plate with a bow, for as long as the key is held.",
    "params": {
-    "s": "(map) The settings to change, or `{}` for the defaults. `force` is in newtons, 1.5. `speed` is in metres a second, 0.2. `grain` is the roughness of the hair, 0. `slip` is how gently the grip lets go, 0.1, and less is sharper"
+    "s": "(map) The settings to change, or `{}` for the defaults. `force` is in newtons, 1.5. `speed` is in meters a second, 0.2. `grain` is the roughness of the hair, 0. `slip` is how gently the grip lets go, 0.1, and less is sharper"
    },
    "returns": "(map) The part, for the list of `build`",
    "example": "use \"parts\"\nlet i = build(\"BOWED BAR\", [bow({force: 2}), bar({}), room({})])\ndesign.instrument instrument=i",
@@ -95,7 +95,7 @@
   "reed": {
    "about": "Plays a pipe, flue, tube or string with a cane reed.",
    "params": {
-    "s": "(map) The settings to change, or `{}` for the defaults. `opening` is the gap in metres, 0.0004. `stiffness` is the pressure that shuts it, in pascals, 4000. `width` is in metres, 0.012"
+    "s": "(map) The settings to change, or `{}` for the defaults. `opening` is the gap in meters, 0.0004. `stiffness` is the pressure that shuts it, in pascals, 4000. `width` is in meters, 0.012"
    },
    "returns": "(map) The part, for the list of `build`",
    "example": "use \"parts\"\nlet i = build(\"CLARINET\", [reed({stiffness: 5000}), tube({}), bell({})])\ndesign.instrument instrument=i",
@@ -107,7 +107,7 @@
   "lips": {
    "about": "Plays a flue with the lips of a brass player.",
    "params": {
-    "s": "(map) The settings to change, or `{}` for the defaults. `tuning` is the note of the lips against the note of the key, 0.7. `opening` is in metres, 0.0001"
+    "s": "(map) The settings to change, or `{}` for the defaults. `tuning` is the note of the lips against the note of the key, 0.7. `opening` is in meters, 0.0001"
    },
    "returns": "(map) The part, for the list of `build`",
    "example": "use \"parts\"\nlet i = build(\"HORN\", [lips({}), flue({radius: 0.01}), bell({})])\ndesign.instrument instrument=i",
@@ -119,7 +119,7 @@
   "slap": {
    "about": "Plays the open end of a pipe, flue or tube with a foam paddle.",
    "params": {
-    "s": "(map) The settings to change, or `{}` for the defaults. `speed` is in metres a second, 3.5. `touch` is how long it stays, in milliseconds at C3, 4. `mass` is in kilograms, 0.12. `hiss` is the air pushed out from under it, 0.04"
+    "s": "(map) The settings to change, or `{}` for the defaults. `speed` is in meters a second, 3.5. `touch` is how long it stays, in milliseconds at C3, 4. `mass` is in kilograms, 0.12. `hiss` is the air pushed out from under it, 0.04"
    },
    "returns": "(map) The part, for the list of `build`",
    "example": "use \"parts\"\nlet i = build(\"SLAP TUBE\", [slap({speed: 3}), pipe({radius: 0.02}), room({decay: 0.9})])\ndesign.instrument instrument=i",
@@ -157,7 +157,7 @@
   "pipe": {
    "about": "Rings as an open pipe, to be slapped or blown with a reed.",
    "params": {
-    "s": "(map) The settings to change, or `{}` for the defaults. `radius` is in metres at C3, 0.02. `walls` is how rough they are, 1.2: 1 is glass and 8 cardboard. `scale` is how much a shorter pipe narrows, 0.35"
+    "s": "(map) The settings to change, or `{}` for the defaults. `radius` is in meters at C3, 0.02. `walls` is how rough they are, 1.2: 1 is glass and 8 cardboard. `scale` is how much a shorter pipe narrows, 0.35"
    },
    "returns": "(map) The part, for the list of `build`",
    "example": "use \"parts\"\nlet i = build(\"CARDBOARD\", [slap({}), pipe({walls: 8}), room({})])\ndesign.instrument instrument=i",
@@ -170,7 +170,7 @@
   "flue": {
    "about": "Rings as the pipe of a flute, open at both ends. It suits breath and lips.",
    "params": {
-    "s": "(map) The settings to change, or `{}` for the defaults. `radius` is in metres, 0.0075. `loss` is what the end keeps, 0.985. `bright` is how much of the top it keeps, in hertz, 4000"
+    "s": "(map) The settings to change, or `{}` for the defaults. `radius` is in meters, 0.0075. `loss` is what the end keeps, 0.985. `bright` is how much of the top it keeps, in hertz, 4000"
    },
    "returns": "(map) The part, for the list of `build`",
    "example": "use \"parts\"\nlet i = build(\"DARK FLUTE\", [breath({}), flue({bright: 2500}), room({mix: 0.3})])\ndesign.instrument instrument=i",
@@ -182,7 +182,7 @@
   "tube": {
    "about": "Rings as the tube of a wind instrument, to be played with a reed.",
    "params": {
-    "s": "(map) The settings to change, or `{}` for the defaults. `radius` is in metres, 0.0075. `flare` is the width of the far end against the near one, 1. `loss` is what the end keeps, 0.97"
+    "s": "(map) The settings to change, or `{}` for the defaults. `radius` is in meters, 0.0075. `flare` is the width of the far end against the near one, 1. `loss` is what the end keeps, 0.97"
    },
    "returns": "(map) The part, for the list of `build`",
    "example": "use \"parts\"\nlet i = build(\"SAX\", [reed({}), tube({flare: 1.4}), bell({})])\ndesign.instrument instrument=i",
@@ -207,7 +207,7 @@
   "membrane": {
    "about": "Rings as a drumhead over a kettle.",
    "params": {
-    "s": "(map) The settings to change, or `{}` for the defaults. `gives` is how fast it loses its sound, 6. `place` is where it is played, 0.6. `kettle` is the air under it in cubic metres, 0.14. `weight` is in kilograms a square metre, 0.26. `pitched` and `principal` are 1"
+    "s": "(map) The settings to change, or `{}` for the defaults. `gives` is how fast it loses its sound, 6. `place` is where it is played, 0.6. `kettle` is the air under it in cubic meters, 0.14. `weight` is in kilograms a square meter, 0.26. `pitched` and `principal` are 1"
    },
    "returns": "(map) The part, for the list of `build`",
    "example": "use \"parts\"\nlet i = build(\"KETTLE\", [strike({mass: 0.03, hard: 1e7}), membrane({}), room({mix: 0.3})])\ndesign.instrument instrument=i",
@@ -270,7 +270,7 @@
   "rattle": {
    "about": "Makes a loose nut to hang on a string with `fix`. It buzzes while the string moves far enough to reach it.",
    "params": {
-    "s": "(map) The settings to change, or `{}` for the defaults. `weight` is against the weight of the string, 0.08. `play` is the gap in metres, 0.0003. `hard` is how hard it is, 3e6"
+    "s": "(map) The settings to change, or `{}` for the defaults. `weight` is against the weight of the string, 0.08. `play` is the gap in meters, 0.0003. `hard` is how hard it is, 3e6"
    },
    "returns": "(map) The part, for the list of `build`",
    "example": "use \"parts\"\nlet i = build(\"BUZZING\", [pluck({}), string({}), body({})])\nfix(i, rattle({play: 0.0001}), \"string\", 0.5)\ndesign.instrument instrument=i",

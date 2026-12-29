@@ -789,11 +789,11 @@
   "synthbook.set": {
    "about": "Puts one control of the Synthbook at a value.",
    "args": {
-    "control": "The control of the open page by name, such as `\"cutoff\"`, `\"brass\"`, `\"field.x\"`, `\"pins.3.4\"` (row, column) or `\"bd.1\"` (a step), or `\"riff\"`.",
+    "control": "The name of a control on the open page. Examples include `\"vibRate\"` for vibrato speed, `\"pins.3.4\"` for a matrix pin and `\"bd.1\"` for a drum step.",
     "value": "The value, as a number or as the text that the control shows. It stays in the range of the control."
    },
    "changes": "the song's Synthbook",
-   "example": "synthbook.open value=\"vcs3\"\nsynthbook.set control=\"pins.3.4\" value=1",
+   "example": "synthbook.open value=\"theremin\"\nsynthbook.set control=\"vibRate\" value=1",
    "see": [
     "synthbook.open",
     "synthbook.reset"
@@ -869,7 +869,7 @@
     "value": "The state, as a map. What is not in it starts at its usual value."
    },
    "changes": "the song's Synthbook",
-   "example": "synthbook.put value={\"page\": \"dx7\", \"riff\": 0}",
+   "example": "synthbook.put value={\"page\": \"theremin\", \"riff\": 0}",
    "see": [
     "synthbook.clear"
    ]
@@ -878,7 +878,7 @@
    "about": "Takes the Synthbook out of the song. It starts new next time.",
    "needs": "the Synthbook in the song",
    "changes": "the song's Synthbook",
-   "example": "synthbook.open value=\"dx7\"\nsynthbook.clear",
+   "example": "synthbook.open value=\"theremin\"\nsynthbook.clear",
    "see": [
     "synthbook.put"
    ]
@@ -898,7 +898,7 @@
   "synthbook.reset": {
    "about": "Puts the controls of the open page back as the drawing begins.",
    "changes": "the song's Synthbook",
-   "example": "synthbook.open value=\"solina\"\nsynthbook.set control=\"brass\" value=1\nsynthbook.reset",
+   "example": "synthbook.open value=\"theremin\"\nsynthbook.set control=\"tone\" value=1\nsynthbook.reset",
    "see": [
     "synthbook.set"
    ]
@@ -911,7 +911,7 @@
    },
    "needs": "a track that can have an instrument",
    "changes": "the instrument of the track, and its patterns",
-   "example": "synthbook.open value=\"solina\"\nsynthbook.keep track=1 riff=true",
+   "example": "synthbook.open value=\"theremin\"\nsynthbook.keep track=1 riff=true",
    "see": [
     "synthbook.open",
     "synthbook.play"

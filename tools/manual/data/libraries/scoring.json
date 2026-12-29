@@ -115,7 +115,7 @@
    "example": "use \"scoring\"\nlet one = weighing(\"Behind the tune\", \"Turn it down.\", \"SECOND\", 45, 65, \"Soft.\")\nsay one.goal"
   },
   "tuning_apart": {
-   "about": "Asks the learner to tune a part higher until it beats against its neighbour.",
+   "about": "Asks the learner to tune a part higher until it beats against its neighbor.",
    "params": {
     "goal": "(string) The name of the step.",
     "ask": "(string) The sentence that says what to do.",

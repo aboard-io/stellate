@@ -75,7 +75,7 @@ Use the points to find a sound by ear, and the settings when you want an exact n
 
 A box in an editor holds the few controls that matter most. **More** in its corner opens the rest beside them, and **Less** closes them again. What you set under **More** still works when the box is closed.
 
-The instrument in the tab **Devices** has **All settings** instead. It shows the instrument with a few settings first, and a press on **All settings** shows [every box of the sound](sound.md#the-tab-sound).
+The instrument in the instrument tab has **All settings** instead. It shows the instrument with a few settings first, and a press on **All settings** shows [every box of the sound](sound.md#the-tab-sound).
 
 ## Menus
 

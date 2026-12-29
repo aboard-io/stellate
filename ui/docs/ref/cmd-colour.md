@@ -11,7 +11,7 @@ Table: Commands on this page
 
 | Command | What it does |
 | --- | --- |
-| [`colour.apart`](#colour-apart) | Tunes a part higher or lower than its neighbour, so that the two beat. |
+| [`colour.apart`](#colour-apart) | Tunes a part higher or lower than its neighbor, so that the two beat. |
 | [`colour.block`](#colour-block) | Puts a block at the end of the piece. |
 | [`colour.give`](#colour-give) | Gives a note of the line to another player. |
 | [`colour.guess`](#colour-guess) | Says which instrument is playing. |
@@ -31,7 +31,7 @@ Table: Commands on this page
 colour.apart part=TEXT cents=WHOLE
 ```
 
-Tunes a part higher or lower than its neighbour, so that the two beat.
+Tunes a part higher or lower than its neighbor, so that the two beat.
 
 Table: Arguments of colour.apart
 

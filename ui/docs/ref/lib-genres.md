@@ -22,7 +22,7 @@ Table: Functions of genres
 | [`genre`](#genre) | Opens a new genre with nothing in the bar of the drummer. |
 | [`idiom`](#idiom) | Takes the habits of the drummer, the singer, the form and the mix from a genre that comes with STELLATE. |
 | [`field`](#field) | Sets any field that a genre's script can have, by its path. |
-| [`tradition`](#tradition) | Names the group of music under which the catalogue lists the genre. |
+| [`tradition`](#tradition) | Names the group of music under which the catalog lists the genre. |
 | [`tempo`](#tempo) | Sets the tempo and the swing. |
 | [`feel`](#feel) | Sets the swing that the whole band plays. |
 | [`motion_insert`](#motion-insert) | Puts an insert effect on a player and lets its mix follow the filter sweep or the level of the part. |
@@ -177,7 +177,7 @@ See also: [`genre`](lib-genres.md#genre), [`design.genre.idiom`](cmd-design-genr
 tradition(group)
 ```
 
-Names the group of music under which the catalogue lists the genre.
+Names the group of music under which the catalog lists the genre.
 
 Table: Parameters of tradition
 
@@ -1378,7 +1378,7 @@ Table: Parameters of variation
 | Parameter | Type | Description |
 | --- | --- | --- |
 | `t` | number | The part: 0 bass, 1 keys, 2 lead, 3 drums. |
-| `kind` | string | `"UP"` moves the theme up by degrees and `"SHIFT"` makes it later. `"THIN"` keeps every nth beat, `"ORN"` puts a neighbour after every nth note, and `"REV"` turns it round. The drums know `"SHIFT"`, `"THIN"`, `"REV"` and `"FILL"`, which rolls through the last beats. |
+| `kind` | string | `"UP"` moves the theme up by degrees and `"SHIFT"` makes it later. `"THIN"` keeps every nth beat, `"ORN"` puts a neighbor after every nth note, and `"REV"` turns it round. The drums know `"SHIFT"`, `"THIN"`, `"REV"` and `"FILL"`, which rolls through the last beats. |
 | `n` | number | The degrees, the steps, the beats or the notes that the kind counts. |
 | `w` | number | How often it plays beside the others, from 0 for never to 9. |
 

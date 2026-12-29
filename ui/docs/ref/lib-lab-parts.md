@@ -30,7 +30,7 @@ say bends()
 ```
 
 ```result
-["Off", "Soft", "Tape", "Valve", "Diode", "Hard", "Fold", "Half", "Full", "Poly", "Steps", "Noise", "Glass", "Fractal", "Crusher", "Starve", "Twin", "Amp", "Oxide", "Air", "Growl", "Circuit", "Low", "
+["Off", "Soft", "Tape", "Tube", "Diode", "Hard", "Fold", "Half", "Full", "Poly", "Steps", "Noise", "Glass", "Fractal", "Crusher", "Starve", "Twin", "Amp", "Oxide", "Air", "Growl", "Circuit", "Low", "H
 ```
 
 ## stage
@@ -54,5 +54,5 @@ say stage(1,2)
 ```
 
 ```result
-[["KIND1", "Part 1", 2, ["Off", "Soft", "Tape", "Valve", "Diode", "Hard", "Fold", "Half", "Full", "Poly", "Steps", "Noise", "Glass", "Fractal", "Crusher", "Starve", "Twin", "Amp", "Oxide", "Air", "Gro
+[["KIND1", "Part 1", 2, ["Off", "Soft", "Tape", "Tube", "Diode", "Hard", "Fold", "Half", "Full", "Poly", "Steps", "Noise", "Glass", "Fractal", "Crusher", "Starve", "Twin", "Amp", "Oxide", "Air", "Grow
 ```

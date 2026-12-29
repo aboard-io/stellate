@@ -722,7 +722,7 @@ function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, chan
     } else if (['bar', 'disc', 'bell', 'agogo', 'block', 'pan', 'drum', 'course'].includes(kind)) {
       const fixed = kit || second === 'pressure' || second === 'grip';
       const x = fixed ? 158 : (second === 'rim' ? 210 : 114) + b * 103;
-      const y = 45 + 17 * a;
+      const y = 71 - 28 * a;
       paired = !fixed;
       if (kind === 'bar') {
         resonators();
@@ -776,7 +776,7 @@ function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, chan
       } else {
         moving(line(`M${x-79} ${y-10}L${x} ${y+10}`, wood, 10), dot(x, y+10, 19, ink));
       }
-      vertical(0, x - 79, 77 - 34*a);
+      vertical(0, x - (id === 'celesta' ? 89 : 79), y - (kit && section === 2 ? 0 : 10));
       if (kit) pin(1, 254 + 96*b, 93, 96);
       else if (paired) pin(1, x, y + 10, 103);
       else {
@@ -842,7 +842,7 @@ function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, chan
       moving(wave(86, 85, 190, 8 + values.ring * .3), line(`M${x-75} ${145-25*values.hammer/127}L${x} 120`, wood, 9),
         rect(x - 14, 97, 28, 33, ink, 8));
       if (key === 'pickup') {
-        vertical(0, 345, y, -70); vertical(1, 132, 85 - 13 * b);
+        vertical(0, 345, y, -70); vertical(1, 132, 85 - 30 * b);
       } else {
         paired = true;
         vertical(0, x - 75, 145 - 25 * a); pin(1, x, 107, 100);
@@ -870,9 +870,9 @@ function mechanism({ spec, t, done, art, path: pathPrefix }, part, section, chan
         // The moving contact is the quill tip. The jack travels with it.
         const jack = x-64;
         moving(rect(jack-14, 19, 28, 139, wood), rect(jack-8, 27, 16, 63, ink),
-          path(`M${jack} 80L${x} ${72-12*a}L${jack} 68Z`, skin, ink), dot(jack, 83, 4, steel));
+          path(`M${jack} 80L${x} ${72-30*a}L${jack} 68Z`, skin, ink), dot(jack, 83, 4, steel));
         paired = true;
-        vertical(0, 420-x, 72-12*a); pin(1, 420-jack, 143, 106);
+        vertical(0, 420-x, 72-30*a); pin(1, 420-jack, 143, 106);
       } else if (kind === 'clav') {
         base(rect(85, 21, 26, 36, ink), rect(79, 53, 38, 9, wood),
           rect(54, y, 184, 18, wood), rect(84, 88, 28, y-87, ink));

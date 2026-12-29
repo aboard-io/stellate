@@ -8,10 +8,10 @@ Beatlab cuts incoming sound into slices. Repeat a slice or write a new rhythm.
 
 To repeat the end of a beat:
 
-1. Choose Last sixteenth.
+1. Choose **Last sixteenth**.
 2. Play a phrase.
    The last slice repeats at the end of the second bar.
-3. Lower Mix to bring back more of the original.
+3. Lower **Mix** to bring back more of the original.
 
 Put **Last sixteenth** on a beat. Listen at the end of the second
 bar. The previous sixteenth plays again, at 60% Mix. **Grid** sets
@@ -24,9 +24,9 @@ keys or pads. Let go to hear the track again.
 
 ## Cut the beat
 
-The line crossing the light shows where sound goes into the
-recording. Choose a seam beside **Repeat now**, then drag it on
-the light. Set **Slices** under Output.
+The moving line on the tape display marks where new sound enters the recording.
+A seam is the boundary between two slices. Choose one beside **Repeat now**.
+Drag it on the tape display to change where the next slice starts. Set **Slices** under Output.
 With **Slice**, type slice numbers in the order you want to hear
 them. Try `1 2 4 3`. The first slice is 1. The tape holds 5.4 seconds.
 An empty slice needs a pass to fill it.
@@ -39,7 +39,7 @@ Put it after the head to change the sound as it plays.
 
 Choose a lane. Tap its steps to turn them on or off. Each lane
 has its own length. Type values separated by spaces for finer control.
-Try `100_ 100 . 60?50 20/ 90`. The line ties the first two steps.
+Try `100_ 100 . 60?50 20/ 90`. The underscore (`_`) ties the first two steps.
 The dot leaves a gap. The fourth step has an even chance of playing.
 The slash glides to the next value. Pitch takes semitones from −24
 to 24. Pan runs from −100 on the left to 100 on the right.

@@ -117,7 +117,7 @@ To repeat a part with other notes:
 1. Open the menu of the part.
 2. Choose **Duplicate**.
    A copy appears after it. Both still play the same notes.
-3. Open the menu of the copy, choose **Rename** and type a name.
+3. Open the menu of the copy, choose **Rename…** and type a name.
 4. Click the block of the track under the name of the copy with the right button.
 5. Choose **Make unique**.
    The track now has notes of its own in this part, and the first part keeps the original.

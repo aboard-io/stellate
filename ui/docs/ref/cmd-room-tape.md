@@ -160,8 +160,8 @@ Table: Arguments of room.air.mic
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `x` | number | No |  |  | Where it stands across, in centimetres from the middle. Leave it out for a free place. |
-| `y` | number | No |  |  | Where it stands down, in centimetres from the middle. Leave it out for a free place. |
+| `x` | number | No |  |  | Where it stands across, in centimeters from the middle. Leave it out for a free place. |
+| `y` | number | No |  |  | Where it stands down, in centimeters from the middle. Leave it out for a free place. |
 | `turn` | number | No |  |  | Which way it faces, in degrees. |
 
 Needs: a tape in the Room, from `room.tape.use`. Changes: the air round the tape.
@@ -219,8 +219,8 @@ Table: Arguments of room.air.micMove
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `mic` | whole number | Yes |  |  | The microphone, counted from 0. |
-| `x` | number | Yes |  |  | Where it stands across, in centimetres from the middle. |
-| `y` | number | Yes |  |  | Where it stands down, in centimetres from the middle. |
+| `x` | number | Yes |  |  | Where it stands across, in centimeters from the middle. |
+| `y` | number | Yes |  |  | Where it stands down, in centimeters from the middle. |
 
 Needs: a microphone by the tape, from `room.air.mic`. Changes: the air round the tape.
 
@@ -276,8 +276,8 @@ Table: Arguments of room.air.speaker
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `x` | number | No |  |  | Where it stands across, in centimetres from the middle. Leave it out for a free place. |
-| `y` | number | No |  |  | Where it stands down, in centimetres from the middle. Leave it out for a free place. |
+| `x` | number | No |  |  | Where it stands across, in centimeters from the middle. Leave it out for a free place. |
+| `y` | number | No |  |  | Where it stands down, in centimeters from the middle. Leave it out for a free place. |
 | `turn` | number | No |  |  | Which way it faces, in degrees. |
 
 Needs: a tape in the Room, from `room.tape.use`. Changes: the air round the tape.
@@ -335,8 +335,8 @@ Table: Arguments of room.air.speakerMove
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `speaker` | whole number | Yes |  |  | The loudspeaker, counted from 0. |
-| `x` | number | Yes |  |  | Where it stands across, in centimetres from the middle. |
-| `y` | number | Yes |  |  | Where it stands down, in centimetres from the middle. |
+| `x` | number | Yes |  |  | Where it stands across, in centimeters from the middle. |
+| `y` | number | Yes |  |  | Where it stands down, in centimeters from the middle. |
 
 Needs: a loudspeaker by the tape, from `room.air.speaker`. Changes: the air round the tape.
 
@@ -423,10 +423,10 @@ Table: Arguments of room.tape.add
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `kind` | string | Yes |  |  | What it is. These hold the tape: `"POST"`, `"HOOK"`, `"PULLEY"` and `"WEIGHT"`. A weight needs tape that hangs from a hook or a pulley. These wear it: `"PINE"`, `"BIRCH"`, `"OAK"`, `"SAND"`, `"STONE"`, `"GLASS"`, `"FELT"`, `"IRON"`, `"TIN"`, `"ICE"`, `"HONEY"` and `"MAGNET"`. These move it: `"MARBLE"`, `"CAM"`, `"HAMMER"`, `"ARM"`, `"ROLLER"` and `"PINCH"`. |
-| `x` | number | No |  |  | The place across the table in centimetres. 0 is the middle. |
-| `y` | number | No |  |  | The place down the table in centimetres. 0 is the middle. |
+| `x` | number | No |  |  | The place across the table in centimeters. 0 is the middle. |
+| `y` | number | No |  |  | The place down the table in centimeters. 0 is the middle. |
 | `at` | number | No |  |  | The place round the loop, from 0 to 1, in place of `x` and `y`. |
-| `z` | number | No |  |  | How high it holds the tape, in centimetres over the floor. |
+| `z` | number | No |  |  | How high it holds the tape, in centimeters over the floor. |
 
 Needs: a tape in the Room, from `room.tape.use`. Changes: the tape in the Room.
 
@@ -698,7 +698,7 @@ Table: Arguments of room.tape.dist
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `value` | number | Yes | 0.2 to 8 |  | The distance in centimetres. |
+| `value` | number | Yes | 0.2 to 8 |  | The distance in centimeters. |
 
 Needs: a tape in the Room, from `room.tape.use`. Changes: the tape in the Room.
 
@@ -856,8 +856,8 @@ Table: Arguments of room.tape.flick
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `speedX` | number | Yes |  |  | The speed to the right, in centimetres a second. |
-| `speedY` | number | Yes |  |  | The speed to the front, in centimetres a second. |
+| `speedX` | number | Yes |  |  | The speed to the right, in centimeters a second. |
+| `speedY` | number | Yes |  |  | The speed to the front, in centimeters a second. |
 
 Needs: a tape in the Room, from `room.tape.use`. Changes: the tape in the Room.
 
@@ -1111,7 +1111,7 @@ Table: Arguments of room.tape.height
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `value` | number | Yes |  |  | The height over the floor in centimetres: 5.3 to 120 for a post, 20 to 225 for what hangs. A weight hangs no higher than the tape would run without it. |
+| `value` | number | Yes |  |  | The height over the floor in centimeters: 5.3 to 120 for a post, 20 to 225 for what hangs. A weight hangs no higher than the tape would run without it. |
 | `snap` | true or false | No |  |  | `true` stops it where the loop is a whole number of beats, or of what `room.tape.grid` says. |
 
 Needs: a tape in the Room, from `room.tape.use`. Changes: the tape in the Room.
@@ -1389,7 +1389,7 @@ Table: Arguments of room.tape.more
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  | How much more tape, in metres. |
+| `value` | number | Yes |  |  | How much more tape, in meters. |
 | `folds` | whole number | No |  |  | How many times it goes out and back. Without it, as many as suit the length. |
 
 Needs: a tape in the Room, from `room.tape.use`. Changes: the tape in the Room.
@@ -1422,8 +1422,8 @@ Table: Arguments of room.tape.move
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `x` | number | Yes |  |  | The place across the table in centimetres. 0 is the middle. |
-| `y` | number | Yes |  |  | The place down the table in centimetres. 0 is the middle. |
+| `x` | number | Yes |  |  | The place across the table in centimeters. 0 is the middle. |
+| `y` | number | Yes |  |  | The place down the table in centimeters. 0 is the middle. |
 | `snap` | true or false | No |  |  | `true` stops it where the loop is a whole number of beats, or of what `room.tape.grid` says. |
 
 Needs: a tape in the Room, from `room.tape.use`. Changes: the tape in the Room.
@@ -1566,7 +1566,7 @@ Table: Arguments of room.tape.pull
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `length` | number | Yes |  |  | How far, in centimetres along the path. Less than 0 pulls it back. |
+| `length` | number | Yes |  |  | How far, in centimeters along the path. Less than 0 pulls it back. |
 | `hold` | true or false | No |  |  | `true` keeps the hand on the tape, so it stays still after the pull. Run the command again with `cm=0` to let go. |
 
 Needs: a loop on the tape, from `room.tape.record`. Changes: the tape.
@@ -1885,7 +1885,7 @@ Table: Arguments of room.tape.speed
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `value` | number | Yes |  |  | The speed in centimetres a second. |
+| `value` | number | Yes |  |  | The speed in centimeters a second. |
 
 Needs: a tape in the Room. With the length by bars, a recorded loop keeps its speed. Changes: the tape in the Room.
 
@@ -1973,7 +1973,7 @@ Table: Arguments of room.tape.swing
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `thing` | whole number | Yes |  |  | The thing on the table, counted from 0 in the order the tape passes. |
-| `value` | number | Yes | 0 to 8 |  | The distance in centimetres. |
+| `value` | number | Yes | 0 to 8 |  | The distance in centimeters. |
 
 Needs: a tape in the Room, from `room.tape.use`. Changes: the tape in the Room.
 

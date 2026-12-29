@@ -12,7 +12,7 @@ Use the Synth Book to find out why something sounds as it does, or to choose wha
 
 To open the page of an instrument:
 
-1. Open **Synthbook** from the labs.
+1. In **Learn**, open **Acoustics** and choose **Synth Book**.
 2. Click an instrument.
    Its page opens, silent until you play it.
 

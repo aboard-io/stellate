@@ -47,7 +47,7 @@ Table: Commands on this page
 | [`sound.blend`](#sound-blend) | Sets where the sound is between its four voices, as a point on a square. |
 | [`sound.blended`](#sound-blended) | Blends the four voices by one point, or leaves each at its own level. |
 | [`sound.builtGm`](#sound-builtgm) | Loads a General MIDI program, or the General MIDI drum kit of 47 pieces. |
-| [`sound.builtHybrid`](#sound-builthybrid) | Loads one of seven modelled instruments that do not exist outside the program, such as a plate struck by magnets, on operator A. |
+| [`sound.builtHybrid`](#sound-builthybrid) | Loads one of seven modeled instruments that do not exist outside the program, such as a plate struck by magnets, on operator A. |
 | [`sound.edit`](#sound-edit) | Brings another sound of the track to the front, so that the sound commands and pages change it. |
 | [`sound.feed`](#sound-feed) | Lets another track work on a voice of the sound. |
 | [`sound.gm`](#sound-gm) | Loads one of the sounds of THE GM CARD, a set of recorded instruments, into the selected track. |
@@ -977,7 +977,7 @@ See also: [`sound.gm`](cmd-sound.md#sound-gm), [`sound.builtHybrid`](cmd-sound.m
 sound.builtHybrid name=TEXT
 ```
 
-Loads one of seven modelled instruments that do not exist outside the program, such as a plate struck by magnets, on operator A. It turns operators B, C and D off.
+Loads one of seven modeled instruments that do not exist outside the program, such as a plate struck by magnets, on operator A. It turns operators B, C and D off.
 
 Table: Arguments of sound.builtHybrid
 

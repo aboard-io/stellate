@@ -1,5 +1,5 @@
 {
- "about": "The cube-harmony library treats chords as places in a small cube, so that a progression is a path and neighbouring places share notes. It reads and writes the chord sequences of the song.",
+ "about": "The cube-harmony library treats chords as places in a small cube, so that a progression is a path and neighboring places share notes. It reads and writes the chord sequences of the song.",
  "intro": "A place is `[x, y, z]`. X counts major thirds up from the home note, 0 to 2. Y counts minor thirds, 0 to 3. Z is 0 for a major chord and 1 for a minor chord. Home is the key of the song, so in C the place `[0, 0, 0]` is C major and `[1, 1, 0]` is G major. The 24 places hold each major and minor chord once.\n\nA place in a sequence is a map: `at` holds the place, `beats` the length, and `add` a color such as \"7\". A chord that is not on the cube, such as a diminished one, keeps its quality in `q`. Sequences and chords count from 0. The [cube](lib-cube.md) library brings this library in.",
  "guide": [
   "cubes",

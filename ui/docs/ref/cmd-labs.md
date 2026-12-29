@@ -3230,7 +3230,7 @@ Takes the Synthbook out of the song. It starts new next time.
 Needs: the Synthbook in the song. Changes: the song's Synthbook.
 
 ```spl alone
-synthbook.open value="dx7"
+synthbook.open value="theremin"
 synthbook.clear
 ```
 
@@ -3334,16 +3334,16 @@ Table: Arguments of synthbook.keep
 Needs: a track that can have an instrument. Changes: the instrument of the track, and its patterns.
 
 ```spl alone
-synthbook.open value="solina"
+synthbook.open value="theremin"
 synthbook.keep track=1 riff=true
 ```
 
 ```result
 song.bpm: was 120, now 92
-song.tracks[1].mode: was 1, now 0
-song.tracks[1].patch.name: was "INIT", now "STRING ENSEMBLE"
+song.tracks[1].patch.name: was "INIT", now "THEREMIN"
 song.tracks[1].patch.filter: was 1, now 0
-and 16 more changes
+song.tracks[1].patch.glide: was 0, now 90
+and 17 more changes
 ```
 
 See also: [`synthbook.open`](cmd-labs.md#synthbook-open), [`synthbook.play`](cmd-labs.md#synthbook-play).
@@ -3491,7 +3491,7 @@ Table: Arguments of synthbook.put
 Changes: the song's Synthbook.
 
 ```spl alone
-synthbook.put value={"page": "dx7", "riff": 0}
+synthbook.put value={"page": "theremin", "riff": 0}
 ```
 
 ```result
@@ -3536,13 +3536,13 @@ Puts the controls of the open page back as the drawing begins.
 Changes: the song's Synthbook.
 
 ```spl alone
-synthbook.open value="solina"
-synthbook.set control="brass" value=1
+synthbook.open value="theremin"
+synthbook.set control="tone" value=1
 synthbook.reset
 ```
 
 ```result
-song.labs.synthbook.sheets.solina.brass: was 1, now 0
+song.labs.synthbook.sheets.theremin.tone: was 1, now 0.62
 ```
 
 See also: [`synthbook.set`](cmd-labs.md#synthbook-set).
@@ -3559,18 +3559,18 @@ Table: Arguments of synthbook.set
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `control` | string | Yes |  |  | The control of the open page by name, such as `"cutoff"`, `"brass"`, `"field.x"`, `"pins.3.4"` (row, column) or `"bd.1"` (a step), or `"riff"`. |
+| `control` | string | Yes |  |  | The name of a control on the open page. Examples include `"vibRate"` for vibrato speed, `"pins.3.4"` for a matrix pin and `"bd.1"` for a drum step. |
 | `value` | number | Yes |  |  | The value, as a number or as the text that the control shows. It stays in the range of the control. |
 
 Changes: the song's Synthbook.
 
 ```spl alone
-synthbook.open value="vcs3"
-synthbook.set control="pins.3.4" value=1
+synthbook.open value="theremin"
+synthbook.set control="vibRate" value=1
 ```
 
 ```result
-song.labs.synthbook.sheets.vcs3.pins.3.4: was 0, now 1
+song.labs.synthbook.sheets.theremin.vibRate: was 0.52, now 1
 ```
 
 See also: [`synthbook.open`](cmd-labs.md#synthbook-open), [`synthbook.reset`](cmd-labs.md#synthbook-reset).

@@ -115,7 +115,7 @@ function cards(tab) {
   if (!id) {
     const t = U.t, tr = s.tracks[t];
     if (tab === 'mods' && moves(t)) return mover(t);
-    if (tab !== 'effects') return instrument(t);
+    if (tab !== 'effects') return [...instrument(t), W.S88DawLoops(g)];
     return [labs({ t }), ...effects({ t }, tr.inserts), Z.eq(t), channel('t' + t, nice(tr.name), { t }, ['tracks', t], tr, color(t)), ...tr.mode === 3 ? g.padEffects(t, U.pad) : []];
   }
   if (id === 'master') {
@@ -214,7 +214,18 @@ function modelLab(box) {
 /** ID: a bus on the Map, which is not the one that is chosen in the song */
 function draw(box, id = null, tab = 'sound') {
   if (id && id !== U.bus) { const was = U.bus; try { U.bus = id; return draw(box, null, tab); } finally { U.bus = was; } }
-  if (!U.bus && tab === 'sound' && modelLab(box)) return;
+  if (!U.bus && tab === 'sound') {
+    // Keep the mounted panel (and its SPL draft) while the looper changes state.
+    const into = TR.midiInto(U.t), track = S().tracks[into < 0 ? U.t : into];
+    if (track?.patch?.instrument) {
+      const strip = box.querySelector('.ml-strip') || h('div', { class: 'ml-strip' }, h('div'), h('div'));
+      if (modelLab(strip.children[0])) {
+        if (!strip.parentElement) box.replaceChildren(strip);
+        lay(strip.children[1], [W.S88DawLoops(g, into < 0 ? U.t : into)], null, tab);
+        return;
+      }
+    }
+  }
   const of = shownOf(tab), chosen = U.t;
   if (of.t == null) return lay(box, of.list, null, tab);
   // (everything here is made for the chosen track: that is the other one while it is made)

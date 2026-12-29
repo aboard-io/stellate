@@ -1571,7 +1571,7 @@ Table: Arguments of design.whole
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `id` | string | Yes |  |  | The instrument that the design is, such as `"dx7"` or `"juno60"`. The design has the parts that the face of that instrument turns. |
+| `id` | string | Yes |  |  | The instrument that the design is, such as `"theremin"`. The design has the parts that the face of that instrument turns. |
 | `fx` | list | No |  |  | The effects that are its own, a list such as `["BBD", "SPRING"]`. They are on its way out, on nothing else, and go with it. |
 
 Needs: an open sound design with those parts.

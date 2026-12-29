@@ -119,7 +119,7 @@ Table: Arguments of theory.use
 | `notes` | list | No |  |  | Hits of your own for the rhythm, in place of those on the shelf. |
 | `swing` | number | No |  |  | The swing of the song, as a percentage. 50 is straight. |
 
-Changes: the metre and a drum track for a rhythm, the scale and the tuning for the others.
+Changes: the meter and a drum track for a rhythm, the scale and the tuning for the others.
 
 ```spl alone
 song.init

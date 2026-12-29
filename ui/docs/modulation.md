@@ -28,12 +28,12 @@ A destination is a control of the sound or the mix. A sound has up to 32 routes,
 
 ## The LFOs of a sound
 
-Every sound has four LFOs. On a drum track, each pad has four of its own. Click one in the bar over the tab **Devices**, and it opens beside the sound: its shape at the left, and its settings at the right. On a phone the four stand over the shape.
+Every sound has four LFOs. On a drum track, each pad has four of its own. Click one in the bar over the instrument tab, and it opens beside the sound: its shape at the left, and its settings at the right. On a phone the four stand over the shape.
 
 To make an LFO move a control:
 
 1. Click the name of the track.
-2. Click the tab **Devices**.
+2. Click the instrument tab.
 3. Click an LFO in the bar.
 4. Choose a shape from the small pictures.
 5. Click **Add** under **What it moves**, and choose a control.
@@ -75,7 +75,7 @@ You can also start at the control. Click it with the right button of the mouse, 
 
 ### Dragging an LFO onto a control
 
-The four LFOs of the chosen sound are always in the bar that has **Clip**, **Devices** and **Mixer**. Each shows its wave as it runs, and the number on its corner says how many controls it moves. On a phone the button **LFO** at the end of the bar opens them.
+The four LFOs of the chosen sound are always in the bar that has **Clip**, the instrument tab and **Mix**. Each shows its wave as it runs, and the number on its corner says how many controls it moves. On a phone the button **LFO** at the end of the bar opens them.
 
 To connect a control:
 
@@ -133,13 +133,13 @@ The three dots of the LFO open its other controls. They set where in its wave a 
 
 ## Joining a source to a control
 
-The box **What moves what**, on the tab **Devices**, lists every route of a sound: what moves it, the control that moves, and how far.
+The box **What moves what**, on the instrument tab, lists every route of a sound: what moves it, the control that moves, and how far.
 
 ![The box What moves what: 1 adds a route, 2 what moves the control, 3 the control that moves, 4 how far, 5 removes the route](img/modulation-routes.png)
 
 To make loud notes brighter:
 
-1. Open the tab **Devices** of the track, and press **All settings**.
+1. Open the instrument tab of the track, and press **All settings**.
 2. Move along the editor to the box **What moves what**.
 3. Press **Add**.
    A menu shows the parts of the sound.
@@ -157,7 +157,7 @@ An envelope is a shape that runs once for each note. Every voice of a sound has 
 
 To make a plucked sound:
 
-1. Open the tab **Devices** of the track, and press **All settings**.
+1. Open the instrument tab of the track, and press **All settings**.
 2. Press the name **Envelope** in the box **Shape**.
    Its settings appear under the drawing.
 3. Drag **Attack** to the left.

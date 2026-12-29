@@ -32,14 +32,12 @@ Table: The courses
 
 To open a course from the Library:
 
-1. Show the browser with the button at the left of the bar, or press B.
+1. Press B to show the browser. On a phone, tap **Browser**.
 2. Click the shelf **Learn**.
-3. Click **Music theory**.
-   The subjects stand in a list, from **Rhythm** to **Writing it down**.
-4. Click a subject, and click a course, such as **Drums** in **Rhythm**.
-5. Click **Start**.
+3. Under **Composition**, choose **Rhythm**.
+4. Open the drum course.
    The course opens over the song, at the lesson where you left it.
-6. Click the cross at the top right when you want to go back to the song.
+5. Click the cross at the top right when you want to go back to the song.
 
 ## Work through a lesson
 

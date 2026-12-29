@@ -8,10 +8,10 @@ Verblab puts a sound in a room. The first reflections tell you how near the wall
 
 To place a voice close to you:
 
-1. Choose Small room.
+1. Choose **Small room**.
 2. Play a phrase.
    Short reflections surround the voice.
-3. Lower Mix to bring back more of the original.
+3. Lower **Mix** to bring back more of the original.
 
 Try **Small room** on drums. Turn **Tail** down to hear the first walls alone. Bring it back until the drums sound as if they share a room. Press **Listen** to hear the difference. Use **Compare** to choose between two rooms.
 
@@ -19,7 +19,7 @@ Try **Small room** on drums. Turn **Tail** down to hear the first walls alone. B
 
 Under **Output**, choose a **Space**. **Size** spreads the echoes apart. Drag the first line to give the note a head start. For a gap on the beat, change **Wait** from **Free** to a note length. The longest wait is one second.
 
-On **Room**, drag **High** left to shorten the cymbal wash. Move **Low** right to let the drum ring. The straight lines aim for a fall of 60 dB. At rest the two traces show what a click actually did, for up to six seconds. A recorded impulse needs the song, so its picture shows settings only.
+On **Room**, drag **High** left to shorten the cymbal wash. Move **Low** right to let the drum ring. The straight lines show when the sound should drop by 60 dB. Stop playback to see two curves from a test click. They show how the sound actually fades over six seconds. For a recorded impulse, the graph shows only the settings.
 
 ## Keeping the note clear
 
@@ -31,7 +31,7 @@ Choose a letter to change a part. **+** adds one. Use the arrows to change the o
 
 Choose **Held air**. Play a chord and switch on **Freeze** at C while it fades. It holds the last 360 ms. Move **Blur** before or after it. Switch off Freeze to let go.
 
-For a room of your own choose **Impulse**, then **Recording** and a sample in the song. The first eight seconds can be used. **Save as** and **Share .spl** keep the sample name. Keep the recording with the song.
+To use a recorded room, set **Space** to **Impulse**. Under **Recording**, choose a sample from the song. The first eight seconds can be used. **Save as** and **Share .spl** keep the sample name. Keep the recording with the song.
 
 ## Preset folders
 

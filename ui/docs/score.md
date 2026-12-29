@@ -51,7 +51,7 @@ To keep editing the song in a notation program, choose **Song as MusicXML** or *
 
 ## In SPL
 
-A cell on a page of this manual can show its notes on a staff. This one writes a tune of four bars with [`phrase.put`](ref/cmd-pattern.md#phrase-put), and its words. Notice the rest in the last bar.
+A cell on a page of this manual can show its notes on a staff. This one writes a tune of four bars with [`phrase.put`](ref/cmd-pattern.md#phrase-put). Notice the rest in the last bar.
 
 ```spl staff
 use "songs"

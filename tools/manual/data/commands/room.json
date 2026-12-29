@@ -36,8 +36,8 @@
    "about": "Stands a thing on the Table at the nearest place with room for it, and leads it to the way out if there is one.",
    "args": {
     "kind": "Which thing, such as `fan`. The guide to things lists them.",
-    "x": "Centimetres to the right of the middle.",
-    "y": "Centimetres towards you from the middle.",
+    "x": "Centimeters to the right of the middle.",
+    "y": "Centimeters toward you from the middle.",
     "turn": "Which way it looks, in degrees.",
     "t": "The track, counted from 0. Leave it out for the track the Table is on.",
     "singer": "Voice number, starting at zero."
@@ -67,8 +67,8 @@
    "about": "Moves a thing. Nothing can stand in anything else, so it goes to the nearest free place.",
    "args": {
     "slot": "The thing's place in the list, as `song.tracks[t].host.state.things` has it.",
-    "x": "Centimetres to the right of the middle.",
-    "y": "Centimetres towards you from the middle.",
+    "x": "Centimeters to the right of the middle.",
+    "y": "Centimeters toward you from the middle.",
     "t": "The track, counted from 0. Leave it out for the track the Table is on."
    },
    "needs": "a Table in the song",
@@ -82,7 +82,7 @@
    "about": "Turns a thing where it stands. A fan blows the way it looks.",
    "args": {
     "slot": "The thing's place in the list, as `song.tracks[t].host.state.things` has it.",
-    "value": "Degrees, from 0 to 359. At 0 it looks to the right, at 90 towards you.",
+    "value": "Degrees, from 0 to 359. At 0 it looks to the right, at 90 toward you.",
     "t": "The track, counted from 0. Leave it out for the track the Table is on."
    },
    "needs": "a Table in the song",
@@ -95,7 +95,7 @@
   "room.place": {
    "about": "Puts many things and microphones where they are to stand, all at once and as one step to undo. It is what a hand leaves when it shoves things about. Whatever would stand in something else goes to the nearest free place.",
    "args": {
-    "things": "A list of `[slot, x, y, turn]`: the thing's place in the list, centimetres right and towards you from the middle, and degrees.",
+    "things": "A list of `[slot, x, y, turn]`: the thing's place in the list, centimeters right and toward you from the middle, and degrees.",
     "mics": "A list of `[k, x, y]`: 0 for the left microphone or 1 for the right, and where it stands.",
     "t": "The track, counted from 0. Leave it out for the track the Table is on."
    },
@@ -198,9 +198,9 @@
    "about": "Moves one of the two microphones. They hear what is tied to nothing, later and softer the farther off it is. The first is heard on the left.",
    "args": {
     "k": "0 for the left one, 1 for the right.",
-    "x": "Centimetres to the right of the middle.",
-    "y": "Centimetres towards you from the middle.",
-    "z": "How high it hangs, from 5 to 220 centimetres.",
+    "x": "Centimeters to the right of the middle.",
+    "y": "Centimeters toward you from the middle.",
+    "z": "How high it hangs, from 5 to 220 centimeters.",
     "t": "The track, counted from 0. Leave it out for the track the Table is on."
    },
    "needs": "a Table in the song",
@@ -213,8 +213,8 @@
   "room.pour": {
    "about": "Pours water at one place on the Table at the start of each round. Move a thing under it to hear what changes.",
    "args": {
-    "x": "Centimetres to the right of the middle.",
-    "y": "Centimetres towards you from the middle.",
+    "x": "Centimeters to the right of the middle.",
+    "y": "Centimeters toward you from the middle.",
     "grams": "How much water falls, up to 1000 grams. Use 0 to stop pouring."
    },
    "needs": "a Table in the song",
@@ -346,8 +346,8 @@
    "about": "Moves a toothed wheel and every wheel that turns with it, so the train stays together. If something is in the way, it goes as far as there is room.",
    "args": {
     "slot": "The slot of any wheel in the train.",
-    "x": "Centimetres to the right of the middle, for that wheel.",
-    "y": "Centimetres towards you from the middle, for that wheel."
+    "x": "Centimeters to the right of the middle, for that wheel.",
+    "y": "Centimeters toward you from the middle, for that wheel."
    },
    "needs": "a Table in the song",
    "changes": "the Table",

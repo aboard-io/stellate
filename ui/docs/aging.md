@@ -124,8 +124,8 @@ To record the loop and hear it wear out:
    The song of the cell becomes your song. One **Undo** brings the other one back.
 2. Click the cross at the top right.
 3. Click the name of the track **Keys**.
-4. Open **Devices** and scroll to **Loops**.
-5. Press Space to play the song.
+4. Open the instrument tab and scroll to **Loops**. On a phone, tap **Sound**.
+5. Press **Play** to start the song.
 6. Click **Loop 1** in the box **Loops**.
    After one bar the loop plays, and each turn loses more high notes.
 7. Click **Stop** in the box **Loops** to stop the loop.

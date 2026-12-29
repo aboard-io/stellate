@@ -2,37 +2,38 @@
 
 <!-- start -->
 
-A song in STELLATE is a set of patterns, one or more for each track, and a list of parts that says which patterns play and for how long. This chapter makes songs in three ways: with a lesson that explains each choice, by hand in the editors, and as a script in this page. Each way takes about ten minutes.
+Try the guided lesson, write a song by hand or run the examples on this page. Each route takes about ten minutes.
 
 ## Learning with Write my first song
 
 **Write my first song** is a lesson in which you write a short piece from the first note. It offers four styles: House, Minuet, Soul and Acoustic folk. Each style keeps a draft of its own in this browser, so you can stop and come back.
 
-To open the lesson:
+On the start page, choose **Learn**. Under **Start here**, choose **Write my first song**. Choose **House** on the style screen.
 
-1. Show the browser with the button at the left of the bar, or press B.
-2. Click **Learn**.
-3. Click **Start here**.
-4. Click **Write my first song**.
-5. Click **Start**.
-   The four styles appear.
-6. Click a style.
+To find the lesson from an open song:
+
+1. Press B or use the browser button at the left of the bar. On a phone, tap **Browser**.
+2. Open **Learn**.
+3. Choose **Composition**.
+4. Under **First steps**, choose **Write my first song**.
+   Four styles appear.
+5. Choose **House**. Its button says **Start →** or offers to continue a draft.
 
 [Open the lesson now](#course:first/in)
 
-House is a loop that goes round while you work, in ten steps. The first steps write the kick, the clap and the hats. Then come the bass, the chords and the hook. The last steps make a plan of the whole song and look back at it.
+House has ten steps. A loop plays while you work. The first steps write the kick, the clap and the hats. Then come the bass, the chords and the hook. The last steps make a plan of the whole song and look back at it.
 
 ![A step of the house lesson: 1 play and stop, 2 the layers, 3 why the layer is there, 4 the sixteen steps of the bar, 5 what the lesson says of your pattern, 6 patterns to begin from](img/first-song-lesson.png)
 
 To work through a step of House:
 
-1. Read why the layer is there, at the left.
-2. Click the small squares to write the pattern.
+1. Read the short explanation of the layer.
+2. Press the squares to write the pattern. On a narrow screen, switch between **Beats 1 and 2** and **Beats 3 and 4**.
    The loop plays what you wrote, and the line under the squares says what it does and what might be better.
-3. Click a pattern under **Start from one of these** if you want something to begin from.
-4. Click the name of a layer in the row at the top to leave it out for a moment.
+3. Choose a pattern under **Start from one of these** if you want something to begin from.
+4. Click the name of a layer in the row beside the play control to leave it out for a moment.
    You hear what that layer does.
-5. Click **Next**.
+5. Press **Next →**.
 
 **Do that** makes the change that the lesson suggests. **Take back** undoes your last change in the step.
 
@@ -40,17 +41,21 @@ In step 9 you say which layers play in each group of eight bars. On the last ste
 
 ## Starting with an empty song
 
-An empty song has four tracks called Drums, Bass, Keys and Lead, and one part, Verse, which is 8 bars long.
+A pattern holds the notes for one track. A part tells each track which pattern to play and for how long.
 
-To start with an empty song:
+Use **Arrange** in the view selector at the right of the bar. On a phone, tap the current view to change it. The song menu is the song name on a computer and the menu button at the left on a phone.
 
-1. Choose **Start from scratch** under **Compose**. If a song is already open, click its name in the bar and choose **New song**.
-   The song shows its four tracks.
-2. Click the tempo in the bar.
-3. Drag **Tempo** to 118.
-4. Click the key in the bar, and choose A.
-5. Click the key again, and choose **Minor**.
-   The bar says A minor, and the chords over the tracks have changed with it.
+To set up a song in A minor:
+
+1. Under **Compose** on the start page, choose **Start from scratch**. From an open song, choose **New song** in the song menu.
+   The song has four tracks called Drums, Bass, Keys and Lead. Its first part, Verse, lasts eight bars.
+2. Press the tempo number in the top bar. On a phone, choose **Tempo…** in the song menu.
+3. Drag **Tempo** to 118 and close the menu.
+4. Press the key in the bar. On a phone, choose **Key and scale…** in the song menu.
+5. Choose A.
+6. Open the same menu again and choose **Minor**.
+
+On a phone, tap **Tracks** to choose a track or part. Tap **Clip** to return to the editor. To try notes before you write, select the Keys track and turn on **Keys** in **Clip**. Tap the piano or press A, S and D. Turn **Keys** off when you finish.
 
 ## Writing the drums
 
@@ -58,22 +63,21 @@ The tab **Clip** in the editor under the song shows the notes of one track. For 
 
 To make a beat:
 
-1. Click the name of the track Drums.
-   Its editor opens under the song.
-2. Click the tab **Clip**.
-3. Click **One bar**.
-   The pattern has 16 steps, and repeats through the part.
-4. Click the three dots beside Room kick, and choose **Fill every beat**.
+1. Select the Drums track.
+2. Open **Clip**.
+3. Check that the length button says **1 bar**. If it shows another length, open it and choose **1 bar**.
+4. Open the three dots on the kick row and choose **Fill every beat**.
    Four hits appear, one on each beat.
-5. Click the three dots beside Room snare, and choose **Fill beats 2 and 4**.
-6. Click the three dots beside Room hat, and choose **Fill every 2 steps**.
+5. Open the snare row menu and choose **Fill beats 2 and 4**.
+6. Open the closed hat row menu and choose **Fill every 2 steps**.
    Eight hits appear.
-7. Press Space to hear the song.
-   Listen for the snare on beats 2 and 4. Space stops it again.
+7. Press **Play**.
+   Listen for the snare on beats 2 and 4.
+8. Press the same button to stop. Space also starts and stops playback.
 
 ![The finished beat: 1 the name of the track, 2 the tab Clip, 3 the length of the pattern, 4 the kick, 5 the snare, 6 the hats, 7 the three dots of a row](img/first-song-drums.png)
 
-A click on an empty step adds one hit, and the [eraser](notes.md) takes hits away.
+Tap an empty step to add a hit. Use the [eraser](notes.md) to remove it.
 
 ## Writing the bass
 
@@ -81,67 +85,69 @@ For the other tracks, each row is a pitch. The colored rows are the key note of 
 
 To write a bass line:
 
-1. Click the name of the track Bass.
-   The editor shows the notes of the bass.
-2. Click **One bar**.
-3. Click the colored row under C2, at the first step of the bar.
-   A note 2 steps long appears.
-4. Click the same row at the last step of beat 1.
-5. Click it at the third step of beat 2, and at the third step of beat 3.
-   The pattern has four notes.
+1. Select the Bass track and open **Clip**.
+2. Open the length button, now **2 bars**. Choose **1 bar**.
+3. Select **Pencil** and draw a note two steps long at the start of the A1 row. Find A1 three semitones below C2.
+4. Draw a second note on A1 at the last step of beat 1.
+5. Add a note on the third step of beat 2 and another on the third step of beat 3.
+   You now have four notes.
 
-To choose another sound for the bass:
+To try another bass sound:
 
-1. Click the three dots on the head of the track Bass.
+1. Open the three dots on the Bass track. On a phone, return to **Tracks** and hold the track header.
 2. Choose **Replace instrument…**.
-   The Library opens at the left, at the sounds.
-3. Click the field **Search**, and type `fat saw`.
-4. Click **Fat saw bass**.
-   The track takes the sound and its name.
-   To hear a sound first, rest the pointer on its name, or hold your finger on it.
-5. Press B to hide the browser, when you want more room for the song.
+3. Type `fat saw` in the search field at the top of the browser.
+4. Choose the preset *Fat saw bass*.
+   The Bass track keeps its notes and uses the new sound.
+5. Press B to hide the browser. On a phone, tap **Tracks**.
 
 ## Writing chords
 
-The tab **Clip** can write three notes of the scale at once. The names of the chords stand over the tracks, one for each bar: Am, Em, F and Dm.
+The pencil can write three notes of the scale at once. To play Am, Em, F and Dm:
 
-To write four chords:
-
-1. Click the name of the track Keys.
-2. Click **4 bars**.
-3. Choose **In key** in the list **Rows**.
-   Only the notes of A minor have rows, and each row says its name.
-4. Choose **Triad** in the list **Writes**.
-5. Press on the row A4 at the start of bar 1, and drag to the end of the bar.
-   Three notes appear, as long as the bar.
-6. Do the same on the row E4 in bar 2, F4 in bar 3 and D4 in bar 4.
-7. Drag the level on the head of the track to the left, so that the chords do not cover the bass.
+1. Select the Keys track and open **Clip**.
+2. Open the length button and choose **4 bars**.
+3. Open **View**. Under **Rows**, choose **In key**.
+   Only the notes of A minor have rows.
+4. Open **Pitch**. Under **Notes to add with the pencil**, choose **Triad**.
+5. Close the menu and select **Pencil**.
+6. Press the A4 row at the start of bar 1. Drag to the end of the bar.
+   Three notes appear.
+7. Draw a full bar on E4 in bar 2, F4 in bar 3 and D4 in bar 4.
+8. Lower the Keys track level until you hear the bass clearly. On a phone, open **Mix** to find its fader.
 
 ## Making the form of the song
 
 So far one part repeats. A second part lets the song change. In the finished song, the first part has no bass, and the bass comes in with the second.
 
-To add a part, and to take the bass out of the first:
+To bring in the bass at bar 9:
 
-1. Click the name Verse over the tracks. That chooses the part.
-   Then click the ⋯ after its name. That is its menu.
-2. Choose **Duplicate**.
-   A second part, Verse 2, appears after the first.
-3. Click the first block of the track Bass with the right button.
+1. Select *Verse* above the tracks. Open its three dots or hold the part name.
+2. Choose **Duplicate**. Verse 2 follows Verse.
+   Both parts use the same patterns. Before changing notes in only one clip, choose **Make unique** in **Clip**. On a phone, it is in the length menu. For this exercise, leave the patterns linked.
+3. Right-click the first clip on the bass track, under Verse. On a phone, hold the clip.
 4. Choose **Delete**.
-   The block becomes an empty place in the first part.
-5. Click **Back to start** in the bar, press Space and wait for bar 9.
-   The bass comes in there.
+   The clip disappears from Verse. The pattern still plays in Verse 2.
+5. Turn off **Loop** if it is on.
+6. Press the bar ruler near the end of bar 8 and press **Play**.
+   Listen for the bass as Verse 2 begins.
+7. Stop playback.
+8. Press **Back to start** in the bar or choose it in the phone song menu.
+9. Press **Play** to hear both parts.
+
+To repeat the change, drag across the strip above the bar numbers. Turn on **Loop** to repeat the marked bars.
 
 ![The finished song: 1 the first part, without the bass, 2 the second part, 3 the bass, 4 the chords of the keys](img/first-song-parts.png)
 
-**Rename…** in the menu of a part gives it another name, such as Chorus.
+Use the part menu to rename Verse 2 if you prefer Chorus.
 
-The browser keeps the song after each change. To have it among your songs, choose **Save** in the menu of the song: see [Songs and files](files.md).
+The browser keeps the song after each change. Choose **Save** in the song menu to add it to [your songs](files.md).
+
+For a WAV file, choose **Export…** in the song menu. Leave **The song** on and turn the other outputs off. Choose **The whole song**, then **Export**. See [Exporting](exporting.md).
 
 ## Making a beat in SPL
 
-SPL is the language in which STELLATE is scripted. The cells below make the same song. Click **Hear** on a cell to hear it. The cells do not change your song.
+SPL is the language in which STELLATE is scripted. The examples below use the same chords. They vary the beat and bass and build a longer arrangement. In the app manual, press **Hear** or **Run** below a cell. The cells do not change your song.
 
 In the drum rows, a letter or a dot is one step: `x` is a hit, `X` a loud one, `.` a rest. K is the kick, C the clap and H the closed hat. Listen for the kick on every beat.
 
@@ -165,7 +171,7 @@ beat("FLOOR", {
 
 ## Adding the bass and the chords in SPL
 
-This cell goes on from the first one, so it says "after 1". In its text, `a1` is the A of octave 1, `@2` makes a note 2 steps long, and `~` is a rest.
+This cell uses the song from the first cell. The manual runs that cell for you. In its text, `a1` is the A of octave 1, `@2` makes a note 2 steps long, and `~` is a rest.
 
 A note with no `@` lasts 4 steps. Listen for the bass between the kicks.
 
@@ -182,7 +188,7 @@ setup(2, 0, "KEYS", 52, [30, 20, 35])
 preset.load for="patch" name="Poly synth" track=2
 preset.load for="fx" slot=0 name="Eighth ping-pong"
 preset.load for="fx" slot=2 name="Big hall"
-phrase.put track=2 bar=1 bars=4 text="[a3,c4,e4]@12 ~@4 | [f3,a3,c4]@12 ~@4 | [c4,e4,g4]@12 ~@4 | [g3,b3,d4]@12 ~@4"
+phrase.put track=2 bar=1 bars=4 text="[a3,c4,e4]@12 ~@4 | [e3,g3,b3]@12 ~@4 | [f3,a3,c4]@12 ~@4 | [d3,f3,a3]@12 ~@4"
 ```
 
 ## Adding controls

@@ -2981,11 +2981,11 @@ Returns: an entry for the `parts` list of a room.
 
 ```spl alone
 use "room"
-say [voicepart(0, "808"), voicepart(1, "303 A")]
+say [voicepart(0, "Drums"), voicepart(1, "Bass A")]
 ```
 
 ```result
-[{track: 0, label: "808"}, {track: 1, label: "303 A"}]
+[{track: 0, label: "Drums"}, {track: 1, label: "Bass A"}]
 ```
 
 See also: [`onpart`](lib-room.md#onpart), [`drumrow`](lib-room.md#drumrow).

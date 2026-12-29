@@ -123,7 +123,7 @@ Table: The keys of the Library
 | Space, Shift and Return | Hear the thing, and stop it. |
 | Letters | Go to the next name that begins with them. |
 | / | Goes to the field. |
-| . (full stop) | Lists the sounds like the chosen one, or like the one on the track. |
+| . (period) | Lists the sounds like the chosen one, or like the one on the track. |
 | Escape | Clears the words, then goes back a step at a time, then closes the Library. |
 
 ## Finding sounds like one
@@ -133,7 +133,7 @@ When you hear a sound that is nearly right, the Library can list the sounds near
 To find sounds like one in the Library:
 
 1. Open the Library, and press the arrows until you hear a sound.
-2. Press the key . (full stop), or choose **Find similar sounds** from the three dots.
+2. Press the key . (period), or choose **Find similar sounds** from the three dots.
    The Library lists the nearest sounds, nearest first. The tip of a name says how the sound differs, such as "Brighter, shorter". The first line is the sound you started from.
 3. Press the down arrow, or rest the pointer on a name.
    The sound plays the same notes, about as loud. The song does not change.
@@ -145,7 +145,7 @@ The arrow at the top goes back to the place in the Library that you came from.
 To find sounds like something in the song:
 
 1. Click the name of a track.
-2. Press the key . (full stop), or choose **Find similar sounds** from the menu of the track.
+2. Press the key . (period), or choose **Find similar sounds** from the menu of the track.
    The list is of sounds that can take the place of the track's sound. They play the notes of the track. Its effects are not heard.
 3. Press the down arrow until you hear the one you want.
 4. Press Return.
@@ -165,7 +165,7 @@ Table: The list of sounds like one
 | **All kinds** | Keeps one kind: instruments, drums, recordings or racks. |
 | Three dots on a name | Plays it, puts it in the song, or makes the list again from it. |
 
-The list is a place to begin, and not a judgement. An instrument imitated by a synthesizer can come near something else, and sounds from nature have few real neighbors. Your own sounds can be what you start from, but they are not in the list.
+The list is a place to begin, and not a judgment. An instrument imitated by a synthesizer can come near something else, and sounds from nature have few real neighbors. Your own sounds can be what you start from, but they are not in the list.
 
 The command [`library.alike`](ref/cmd-view.md) does the same. Its `toward` is one or more of the words above, such as `darker shorter`.
 
@@ -177,7 +177,7 @@ The shelves of the Library are also on [the map](studio-window.md#the-map), unde
 
 To go to a thing on the map:
 
-1. Click **Map** in the bar.
+1. Choose **Map** in the view selector.
 2. Click a shelf, such as **Sounds**.
    The map goes nearer, and its groups open.
 3. Go on until you see the thing, and click it.
@@ -190,7 +190,7 @@ To begin at a thing that you have in the Library, choose **Show on map** from it
 To try a sound on a track:
 
 1. Choose the track in the song.
-2. Click **Map** in the bar.
+2. Choose **Map** in the view selector.
 3. Click **Sounds**.
 4. Follow the boxes to the sound.
 5. Click the sound.

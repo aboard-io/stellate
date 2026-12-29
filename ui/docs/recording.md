@@ -19,7 +19,7 @@ To open the room on a new track:
 2. Choose **Recordings**.
    [The Recording room](#room:recording/in) opens on the new track.
 
-To open the room on a track that has recordings, click the name of the track, and press **Record and edit** on its tab **Devices**. A click on a clip opens [its notes](sung-notes.md), and **Waveform** there opens the room. You can also drop a sound file on the song: it makes a track by itself.
+To open the room on a track that has recordings, click the name of the track, and press **Record and edit** on its instrument tab. A click on a clip opens [its notes](sung-notes.md), and **Waveform** there opens the room. You can also drop a sound file on the song: it makes a track by itself.
 
 The cross at the top right, or the Escape key, returns to the song.
 
@@ -103,7 +103,7 @@ The box **Clip** sets the level, the pitch and the fades, and plays the clip mor
 
 Two clips that overlap both play. To blend two clips that meet or overlap, choose the first and press **Blend**.
 
-The level, the pitch and the fades of every clip are also on the tab **Devices** of the track.
+The level, the pitch and the fades of every clip are also on the instrument tab of the track.
 
 ## Following the tempo of the song
 

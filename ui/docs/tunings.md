@@ -27,7 +27,7 @@ The tunings are in groups: keyboards and pure ratios, maqam and dastgah, gamelan
 To change the tuning of the song:
 
 1. Open the [Tuning room](#room:tuning/in), or choose **Tuning** in the menu with three dots in **Chords**.
-2. Click **Just**.
+2. Click *Just*.
    The steps move away from the marks of the piano.
 3. Click a step to hear it.
 4. Press **Play the steps** to hear them all.
@@ -83,7 +83,7 @@ To bring a song from twelve keys to such a tuning:
 
 1. Choose the tuning.
    The tune comes out squeezed, because its notes are still on the old keys.
-2. Press Move the notes to the nearest pitches.
+2. Press **Match nearest pitches**.
    It is the same tune again, in the new tuning.
 
 Back to twelve keys moves the notes the other way.

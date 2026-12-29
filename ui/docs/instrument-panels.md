@@ -2,7 +2,7 @@
 
 <!-- guide -->
 
-Open a model preset on a track and look for its instrument panel in Devices. Use Play for all controls or Edit for one part. SPL shows the settings as text.
+Open a model preset on a track and look for its instrument panel on the instrument tab. It shows the instrument name on a computer and **Sound** on a phone. Use **Play** for all controls, **Edit** for one part or **SPL** for text.
 
 ## Purpose
 
@@ -12,13 +12,13 @@ Use the same note to compare two changes. A harder hammer changes the start of a
 
 To bring a piano forward in a mix:
 
-1. Choose the Concert grand model and open Play.
-2. Press Hear C4.
+1. Choose the *Concert grand* model and open **Play**.
+2. Press **Hear C4**.
    Listen to the click at the start and the tone behind it.
-3. Choose Edit and select the hammers. Move Hardness toward hard felt.
+3. Choose **Edit** and select **Hammers**. Move **Hardness** toward **Hard felt**.
 4. Play the note again at the same strength.
    The attack gets brighter. Move the strike point to change which overtones ring.
-5. In the setup controls, close the lid a little.
+5. In **Setup**, raise **Lid** to close the lid a little.
    Listen for a softer top end without losing the attack.
 
 On a drum panel, choose the note for the drum you want to hear before adjusting it. Reset returns the controls to their starting values.

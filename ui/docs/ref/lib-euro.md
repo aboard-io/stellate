@@ -107,7 +107,7 @@ Table: Parameters of unit
 | `depth` | whole number | How deep it is, in millimeters. |
 | `plus` | whole number | The current it takes from +12 V, in milliamperes. |
 | `minus` | whole number | The current it takes from -12 V, in milliamperes. |
-| `plate` | string | The color of its panel, such as "#1d2126". An empty string is plain aluminium. |
+| `plate` | string | The color of its panel, such as "#1d2126". An empty string is plain aluminum. |
 
 Returns: (map) The module, which `node` and the other functions here take.
 

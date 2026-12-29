@@ -14,10 +14,10 @@ Keep a clean rhythm on A while the answer on B gradually turns to tape hiss. Eac
 
 To record a guitar part in 4/4:
 
-1. Open Looplab and choose the guitar track. Press the plus button if the track has no Looplab insert.
+1. Open **Looplab** and choose the guitar track. Press the plus button if the track has no Looplab insert.
    The track list shows the effect slot beside the track name.
-2. Select A and set Length to 16 steps.
-3. Start the song and press Record.
+2. Select A and set **Length** to 16 steps.
+3. Start the song and press **Record**.
    Cued means the deck is waiting for the next bar. After 16 sixteenths the deck plays the take.
 4. Leave a gap in the guitar part.
    You hear the recorded bar in the gap.

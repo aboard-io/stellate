@@ -43,7 +43,7 @@ To find the cause when the table does not help:
 1. Choose **Save** in the menu of the song.
 2. Load the page again.
 3. Click **Play**.
-4. If there is still no sound, open River from **Demo songs** in the Library.
+4. If there is still no sound, open *River* from **Demo songs** in the Library.
 5. Click **Play**.
    If River sounds, the fault is in your song. If it does not, try another browser.
 
@@ -89,7 +89,7 @@ To move a song out of a browser where you found it:
 
 1. Choose **Save as disk** in the menu of the song.
 2. Go to the browser where you want the song.
-3. Choose Open a file in the menu of the song.
+3. Choose **Open file…** in the menu of the song.
    The browser asks for the file.
 4. Choose the picture of the disk.
 
@@ -146,7 +146,7 @@ Table: Messages of scripts and of the command line
 | Message | Cause | Remedy |
 | --- | --- | --- |
 | "Line N: NO COMMAND" and a name | The command does not exist, or this place does not have it. | Look for it in [the index of SPL](ref/index-spl.md). The command line has [a smaller set](ref/ref-repl.md). |
-| "Unknown command", with "Did you mean" | A word of the command line is spelt wrong. | Type the word that the message gives. |
+| "Unknown command", with "Did you mean" | A word of the command line is spelled wrong. | Type the word that the message gives. |
 | "No notes parsed from" and your text | The text after `=` has a word that is no note. | Write notes as `c4 e g`, with `~` for a rest. |
 | "The machine that runs this script did not start" | The browser was too busy or a file was missing. | Reload the page, then run the script again. |
 | "The engine would not take this song" | The script made a song that is not valid. | Take out the last change and run the script again. |
@@ -163,14 +163,14 @@ To find the error in a long script:
 
 ## MIDI that is not seen
 
-A MIDI keyboard plays the chosen track when it is turned on in **Devices**.
+A MIDI keyboard plays the chosen track when it is enabled in **MIDI setup…**.
 
 To play from a MIDI keyboard:
 
 1. Connect the keyboard to the computer.
 2. Click the name of the track that it is to play.
-3. Open **Devices** and press **More** in the box with the keys.
-4. Turn on **MIDI keyboard**.
+3. Open **MIDI setup…** from the song menu.
+4. Turn on **Web MIDI**.
    The browser asks whether the page can use MIDI.
 5. Allow it.
 

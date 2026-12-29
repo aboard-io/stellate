@@ -973,7 +973,7 @@
    ]
   },
   "vid.clipCat": {
-   "about": "Writes down the number that the film of a clip has in the catalogue it comes from.",
+   "about": "Writes down the number that the film of a clip has in the catalog it comes from.",
    "args": {
     "value": "The number as text, up to 24 characters."
    },
@@ -987,7 +987,7 @@
   "vid.clipLicence": {
    "about": "Writes down who owns the film of a clip and how it may be used.",
    "args": {
-    "value": "The licence, up to 40 characters."
+    "value": "The license, up to 40 characters."
    },
    "needs": "a clip in the slot.",
    "example": "vid.clipTest slot=0\nvid.clipLicence slot=0 value=\"Public domain\"",
@@ -1060,7 +1060,7 @@
    ]
   },
   "vid.libCat": {
-   "about": "Changes the catalogue number that the library gives for a film. The number is kept on this computer and not in the song.",
+   "about": "Changes the catalog number that the library gives for a film. The number is kept on this computer and not in the song.",
    "args": {
     "k": "The film, counted from 0.",
     "value": "The number as text, up to 24 characters. It turns into capitals."
@@ -1076,7 +1076,7 @@
    "about": "Changes what the library says about who owns a film and how it may be used. The text is kept on this computer and not in the song.",
    "args": {
     "k": "The film, counted from 0.",
-    "value": "The licence, up to 40 characters."
+    "value": "The license, up to 40 characters."
    },
    "needs": "the film library loaded.",
    "why": "The film library loads a moment after a script first asks for it, and the command is refused until then.",
@@ -1897,7 +1897,7 @@
     "snap": "The grid spacing in beats. Use `0` for no snapping. Rounds `to` to the nearest multiple of this value from the start of the scene. Use `0.5` for half beats.",
     "ripple": "With `\"OUT\"`, `true` shifts things on the same layer that start at or after the old end. They move by the same amount as the end. Otherwise they stay in place."
    },
-   "notes": "Normally the edge stops at its neighbour on the layer. A ripple stops when a later clip of fixed length reaches the scene end. A clip set to run to the end changes length as its start moves.",
+   "notes": "Normally the edge stops at its neighbor on the layer. A ripple stops when a later clip of fixed length reaches the scene end. A clip set to run to the end changes length as its start moves.",
    "example": "film.put scene=0 thing={kind:\"CLIP\",clip:\"cat\",len:8}\nfilm.put scene=0 thing={kind:\"TEXT\",text:\"VERSE\",at:8,len:4}\nfilm.trim scene=0 id=0 edge=\"OUT\" to=6 ripple=true"
   }
  },

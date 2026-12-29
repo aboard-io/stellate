@@ -12,8 +12,8 @@ Use Walnut for a bass, a lead or a slow brass sound. It plays one note at a time
 
 To make a sound with Walnut:
 
-1. Put the rack **Walnut** on a track, and open the instrument of the track.
-2. Click **Preset**, and choose the nearest job, such as **Round bass**.
+1. Put the rack *Walnut* on a track, and open the instrument of the track.
+2. Click **Preset**, and choose the nearest job, such as *Round bass*.
 3. In the picture of the filter, drag the handle on the thick curve to the left for a darker sound, or to the right for a brighter one.
 4. Drag the handle on the thin curve to the right, so that each note opens the filter further.
 5. In the picture of the note, drag the handle of **Decay** to the left for a pluck, or to the right for a swell.

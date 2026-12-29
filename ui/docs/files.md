@@ -71,7 +71,7 @@ Table: The menu of the song
 
 To save the open song:
 
-1. Click the name of the song in the bar.
+1. Open the song menu at the left of the bar.
 2. Choose **Save**, or press Command-S. On Windows and Linux the key is Control.
    A message says that the song is saved, under Songs, Yours.
 
@@ -99,7 +99,7 @@ To save a song as a disk, choose **Save as disk** in the menu of the song. The b
 
 To open a disk:
 
-1. Choose Open a file… in the menu of the song.
+1. Choose **Open file…** in the menu of the song.
    The browser asks for a file.
 2. Choose the picture.
    The song replaces the open one.
@@ -127,7 +127,7 @@ To put a sound file in the song:
    A mark follows the pointer and says where the sound goes, such as "Bar 46, a new row".
 2. Move to the bar where the sound is to start.
 3. Let go.
-   A track of recordings appears with the sound, and the tab **Devices** shows it.
+   A track of recordings appears with the sound, and the instrument tab shows it.
 
 Table: Where a sound file can go
 
@@ -135,7 +135,7 @@ Table: Where a sound file can go
 | --- | --- |
 | The bars of the song | A recording on a new track, at that bar. |
 | A track of recordings | A recording on that track. |
-| A pad of a drum track, on the tab **Devices** | The sample of that pad. |
+| A pad of a drum track, on the instrument tab | The sample of that pad. |
 | The sound of a track | A sound that the notes of the track play. |
 
 Several files that you drop together follow one another. One Undo takes them all out. [Recording](recording.md) describes what you can do with a recording.
@@ -146,7 +146,7 @@ Most programs for music can save MIDI, and most programs for notation can save M
 
 To open such a file:
 
-1. Choose Open a file… in the menu of the song, or drop the file on the window.
+1. Choose **Open file…** in the menu of the song, or drop the file on the window.
    The notes become a new song, and a card opens.
 2. Read the card.
    It lists each part with the sound that plays it. Under **Not quite the same** it says what could not be taken over.
@@ -161,7 +161,7 @@ Undo brings back the song that was open. A song has 32 tracks at most, so a song
 
 To send a song as a link:
 
-1. Choose Copy a link in the menu of the song.
+1. Choose **Copy link** in the menu of the song.
    A message says that the link is copied.
 2. Paste the link in a message.
 

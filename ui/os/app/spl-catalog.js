@@ -5312,7 +5312,7 @@ window.S88App.splMetadata = {
   "racks/orrery-cathedral": {
     "icon": "T_OSC",
     "title": "Orrery Cathedral",
-    "about": "Stone and coloured glass: a fifth hangs far above every key."
+    "about": "Stone and colored glass: a fifth hangs far above every key."
   },
   "racks/orrery-chapel": {
     "icon": "T_OSC",
@@ -5357,7 +5357,7 @@ window.S88App.splMetadata = {
   "racks/orrery-glacier": {
     "icon": "T_OSC",
     "title": "Orrery Glacier",
-    "about": "Cold and slow, with a dark crack travelling through it."
+    "about": "Cold and slow, with a dark crack traveling through it."
   },
   "racks/orrery-gossamer": {
     "icon": "T_OSC",
@@ -5412,7 +5412,7 @@ window.S88App.splMetadata = {
   "racks/orrery-nebula": {
     "icon": "T_OSC",
     "title": "Orrery Nebula",
-    "about": "A cloud of saws with colours turning slowly inside it."
+    "about": "A cloud of saws with colors turning slowly inside it."
   },
   "racks/orrery-oracle": {
     "icon": "T_OSC",
@@ -6537,7 +6537,7 @@ window.S88App.splMetadata = {
   "racks/turnstile-turn": {
     "icon": "T_OSC",
     "title": "Turnstile Turn",
-    "about": "Each key is one oscillator, and each oscillator is another colour."
+    "about": "Each key is one oscillator, and each oscillator is another color."
   },
   "racks/turnstile-whistle": {
     "icon": "T_OSC",

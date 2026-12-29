@@ -10,10 +10,10 @@ Search for **grain delay** when adding an effect to start with one grain tap. To
 
 To hear grains between echoes:
 
-1. Choose Glass and dust in Layers.
+1. Choose **Glass and dust** in Layers.
 2. Play a phrase.
    Grains move around the clear first repeat.
-3. Lower Mix to bring back more of the original.
+3. Lower **Mix** to bring back more of the original.
 
 Try **One answer** on a short phrase. The first reply lands three quarters of a beat later. **Duck** keeps the words in front. Raise it to push the repeats further down while the singer is singing.
 

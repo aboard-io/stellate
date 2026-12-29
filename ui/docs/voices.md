@@ -8,7 +8,7 @@ A voice is a sound that sings or speaks words. It is a model of a mouth and a th
 
 Use a voice for a lead line with words, for a choir that holds vowels, or for speech. This chapter covers the box **Voice** of a track, the way words meet notes, and the commands for a voice in a script.
 
-Choose [one of the six singers](singers.md) for a natural register. In Devices, the Singer card holds Sound and Voice. Delivery shapes the phrase. Tone and Level help the voice sit in the mix.
+Choose [one of the six singers](singers.md) for a natural register. On the instrument tab, the first card holds **Sound** and **Voice**. Delivery shapes the phrase. Tone and Level help the voice sit in the mix.
 
 ## Adding a voice and its words
 
@@ -17,16 +17,16 @@ The words of a track are on its notes, one syllable to a note. You type them in 
 To make a track that sings:
 
 1. [Add a track](tracks.md#adding-and-removing-a-track).
-2. Click **Replace** in the tab **Devices**.
+2. In the track menu, choose **Replace instrument…**.
 3. Click **Voice** in the list of families.
 4. Click a singer.
    You hear a note.
-5. Click **Done**.
+5. Return to the track list.
 6. Draw the notes of the melody in [the tab Clip](notes.md).
 
 To give a section its words:
 
-1. Click the tab **Devices** of the track. The box **Lyrics** lists every section of the song, in order.
+1. Click the instrument tab of the track. The box **Lyrics** lists every section of the song, in order.
 2. Click a section.
 3. Type the words.
    They go on the notes as you type, from the first note of that section.
@@ -78,10 +78,10 @@ For different words at the same time, use two tracks. **Make a second track** ad
 
 To compare two voices:
 
-1. Open Devices on the singing track.
-2. Choose Singer under Sound.
+1. Open the instrument tab on the singing track.
+2. Choose **Singer** under **Sound**.
    Voice now lists the six registers.
-3. Choose another Voice and press Hear.
+3. Choose another **Voice** and press **Hear**.
 
 See [the six singers](singers.md) for their ranges. The [voice types](ref/ref-voices.md) belong to the other voice settings.
 

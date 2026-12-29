@@ -23,13 +23,13 @@ Table: Starting voices and their ranges
 
 To choose a voice for a verse:
 
-1. Select a singing track and open Devices.
-2. In Singer, set Sound to Singer.
+1. Select a singing track and open the instrument tab.
+2. Find the first card by the voice or track name. Set **Sound** to **Singer**.
    The Voice list offers the six singers.
-3. Choose Contralto and press Hear.
+3. Under **Voice**, choose **Contralto** and press **Hear**.
    Hear uses the section or a short example if it has no tune.
-4. Choose Tenor and listen again.
-5. Open Delivery and adjust Phrasing. Try more Breath on a quiet line.
+4. Choose **Tenor** and listen again.
+5. Open **Delivery** and adjust **Phrasing**. Try more **Breath** on a quiet line.
    Listen for the ends of the words between notes.
 
 ## Add a group

@@ -3211,7 +3211,7 @@
    "id": "orrery-cathedral",
    "name": "ORRERY CATHEDRAL",
    "path": "spl/racks/orrery-cathedral.spl",
-   "about": "Stone and coloured glass: a fifth hangs far above every key.",
+   "about": "Stone and colored glass: a fifth hangs far above every key.",
    "icon": "T_OSC"
   },
   {
@@ -3274,7 +3274,7 @@
    "id": "orrery-glacier",
    "name": "ORRERY GLACIER",
    "path": "spl/racks/orrery-glacier.spl",
-   "about": "Cold and slow, with a dark crack travelling through it.",
+   "about": "Cold and slow, with a dark crack traveling through it.",
    "icon": "T_OSC"
   },
   {
@@ -3351,7 +3351,7 @@
    "id": "orrery-nebula",
    "name": "ORRERY NEBULA",
    "path": "spl/racks/orrery-nebula.spl",
-   "about": "A cloud of saws with colours turning slowly inside it.",
+   "about": "A cloud of saws with colors turning slowly inside it.",
    "icon": "T_OSC"
   },
   {
@@ -4926,7 +4926,7 @@
    "id": "turnstile-turn",
    "name": "TURNSTILE TURN",
    "path": "spl/racks/turnstile-turn.spl",
-   "about": "Each key is one oscillator, and each oscillator is another colour.",
+   "about": "Each key is one oscillator, and each oscillator is another color.",
    "icon": "T_OSC"
   },
   {
@@ -6279,7 +6279,7 @@
    "id": "plucked-string",
    "name": "PLUCKED STRING",
    "path": "spl/instruments/plucked-string.spl",
-   "about": "PLUCKED STRING: a plectrum that catches the string, bends it and lets it go, the string's travelling waves, a body."
+   "about": "PLUCKED STRING: a plectrum that catches the string, bends it and lets it go, the string's traveling waves, a body."
   },
   {
    "id": "popped-bass",
