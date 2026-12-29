@@ -20,6 +20,6 @@ Only a neural tone in a morph slot requests the morph card. The three neural sta
 
 The worklet holds note events and playback until the requested cards arrive. Changing songs releases abandoned card requests. A short tap that finished while loading gets a sounding interval when the card arrives. The page fetches the cards for the song being rendered, even if the live engine has never played it. Previews and renders share downloads. Use a sound online before taking it offline.
 
-Native hosts stage the seven large voice files in shared memory when loading the library. They decode a card on demand. The small morph card loads separately.
+Native hosts read each card, the small morph card included, the first time a sound needs it.
 
 The [recording picker](FIT.md) compares measured factory and study profiles directly. Its removed classifier (`ui/fit-guess-net.js`, 12835 bytes) learned from study recordings and model renders. Songs, genres, racks, Machine Builder and plug-ins have no separate learned renderer.

@@ -47,7 +47,7 @@ S88Engine.pieces = m => {
       m._free(j); if (n) m._free(n);
       return !!ok;
     },
-    need(includeCards = false) { const s = m.UTF8ToString(m._s88_need(+includeCards)); return s ? JSON.parse(s) : []; },
+    need(includePending = false) { const s = m.UTF8ToString(m._s88_need(+includePending)); return s ? JSON.parse(s) : []; },
     put(id, bytes) { const p = m._s88_piece(id, bytes ? bytes.length : 0); if (p) m.HEAPU8.set(bytes, p); return !!p; },
     done: () => !!m._s88_pieces_done(),
     lacked: () => !!m._s88_lacked(),

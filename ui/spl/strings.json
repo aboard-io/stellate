@@ -17159,13 +17159,6 @@
    "max": 180
   },
   {
-   "id": "37526c4669",
-   "text": "Flute bore and airy harmonics.",
-   "at": [
-    "presets/recipes:129 map:about"
-   ]
-  },
-  {
    "id": "3754768bb7",
    "text": "The twelfth is the third partial of the tune. When it is soft, your ear takes it for a part of the sound. Organ builders have used this for centuries.",
    "at": [
@@ -24479,6 +24472,13 @@
    ]
   },
   {
+   "id": "4ea506ecf5",
+   "text": "Tenor reed and resonant bore.",
+   "at": [
+    "presets/recipes:127 map:about"
+   ]
+  },
+  {
    "id": "4eadbf5316",
    "text": "Sliding ninths: rich chords that float by and resolve nothing.",
    "at": [
@@ -25068,6 +25068,13 @@
     "racks/cricket-reed:5 @about"
    ],
    "max": 180
+  },
+  {
+   "id": "507bfebb31",
+   "text": "Six overlapping grains with reverse and octave shifts.",
+   "at": [
+    "presets/recipes:95 map:about"
+   ]
   },
   {
    "id": "5083cfa372",
@@ -27408,6 +27415,13 @@
    "text": "Add your layers to your song.",
    "at": [
     "studios/colour-layers:18 keeping_piece(ask)"
+   ]
+  },
+  {
+   "id": "57db32275b",
+   "text": "Air jet, breath and gentle vibrato.",
+   "at": [
+    "presets/recipes:129 map:about"
    ]
   },
   {
@@ -40616,6 +40630,13 @@
    ]
   },
   {
+   "id": "81beeea436",
+   "text": "Horn section with a warm bell.",
+   "at": [
+    "presets/recipes:123 map:about"
+   ]
+  },
+  {
    "id": "81bf8eade7",
    "text": "High and low voices sing the same tune, and it is still one tune",
    "at": [
@@ -41349,13 +41370,6 @@
    "text": "Moon",
    "at": [
     "pictures/80-city:8 slider(label)"
-   ]
-  },
-  {
-   "id": "846bb18432",
-   "text": "Nylon strings with warm upper harmonics.",
-   "at": [
-    "presets/recipes:105 map:about"
    ]
   },
   {
@@ -42599,6 +42613,13 @@
    ]
   },
   {
+   "id": "8868a38293",
+   "text": "Nylon strings and soundboard.",
+   "at": [
+    "presets/recipes:105 map:about"
+   ]
+  },
+  {
    "id": "886c557f67",
    "text": "A stone, and then a wait.",
    "at": [
@@ -43036,13 +43057,6 @@
    "text": "A barrel drum, a bent stick and a cane.",
    "at": [
     "presets/kinds:914 hand_op(about)"
-   ]
-  },
-  {
-   "id": "89fa9b2d3e",
-   "text": "Tenor reed with a warm analog layer.",
-   "at": [
-    "presets/recipes:127 map:about"
    ]
   },
   {
@@ -56932,13 +56946,6 @@
    "text": "When both sides rise together the line slopes up. Half a cycle apart it slopes down. In between, the loop opens.",
    "at": [
     "studios/sound-scope:18 comparing(recap)"
-   ]
-  },
-  {
-   "id": "b61669ef98",
-   "text": "Horn model and additive harmonics.",
-   "at": [
-    "presets/recipes:123 map:about"
    ]
   },
   {
@@ -70855,13 +70862,6 @@
    ]
   },
   {
-   "id": "e27f0dd402",
-   "text": "Pizzicato section and a short pluck.",
-   "at": [
-    "presets/recipes:121 map:about"
-   ]
-  },
-  {
    "id": "e299c28612",
    "text": "What a compressor does: which notes it catches, how firmly, and how soon",
    "at": [
@@ -71010,6 +71010,13 @@
    "text": "Eight steps: a pitch and a switch each. CV is the step's pitch, GLIDE the same sloping to the next, GATE on while a",
    "at": [
     "libraries/euro-sequence:32 @module about"
+   ]
+  },
+  {
+   "id": "e2fff6adc2",
+   "text": "Plucked violin section and wood body.",
+   "at": [
+    "presets/recipes:121 map:about"
    ]
   },
   {
@@ -75174,13 +75181,6 @@
    "text": "Opens on the offbeats.",
    "at": [
     "presets/inserts:275 map:about"
-   ]
-  },
-  {
-   "id": "ef03e8c94f",
-   "text": "6 overlapping reverse, octave shimmer grains.",
-   "at": [
-    "presets/recipes:95 map:about"
    ]
   },
   {
