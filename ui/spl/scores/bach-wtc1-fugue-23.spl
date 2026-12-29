@@ -39,7 +39,10 @@ let data = {
       ],
     ],
   },
-  tempo: [{bar: 0, bpm: 63, to: "HOLD"}, {bar: 32, bpm: 58, to: "LINE"}, {bar: 32.75, bpm: 46, to: "HOLD"}],
+  tempo: [
+    {bar: 0, bpm: 63, to: "HOLD"}, {bar: 32, bpm: 58, to: "HOLD"}, {bar: 32.25, bpm: 54, to: "HOLD"},
+    {bar: 32.5, bpm: 50, to: "HOLD"}, {bar: 32.75, bpm: 46, to: "HOLD"},
+  ],
 }
 
 # ---- chords: a degree of the key, its quality and its length in beats

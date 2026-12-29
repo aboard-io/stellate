@@ -1,17 +1,17 @@
-# La Rejouissance, from Music for the Royal Fireworks
+# The Rejoicing (La Rejouissance), from Music for the Royal Fireworks
 # George Frideric Handel (1685-1759), 1749
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1864
 # Licence: Public Domain (Mutopia Project). Encoded by Cyprien Lecourt, Mutopia-2013/09/01-1864.
 # The file has a B flat trumpet as written against an organ in B flat. Both are moved to D, the key of the score.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# LA REJOUISSANCE: 108 BPM, D MAJOR, 3 tracks, 20 bars
+# THE REJOICING: 108 BPM, D MAJOR, 3 tracks, 20 bars
 # A fanfare tune on the trumpet over organ, from music for a fireworks show in London.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "LA REJOUISSANCE", bpm: 108, key: 2, scale: "MAJOR", id: "score-handel-rejouissance",
+  name: "THE REJOICING", bpm: 108, key: 2, scale: "MAJOR", id: "score-handel-rejouissance",
   mix: {glue: 30, tape: 20}, meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

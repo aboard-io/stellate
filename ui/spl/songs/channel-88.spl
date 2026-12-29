@@ -134,7 +134,7 @@ pattern("LAST CHIME", 64, line([[32, 79, 4], [36, 76, 4], [40, 72, 8], [48, 84, 
 
 # ---- the lead: a flute that answers the forecast's lines, and has the sponsor's last two bars; its echoes come back
 # in the wrong order
-setup(4, 1, "LEAD", 70, [0, 0, 24])
+setup(4, 1, "LEAD", 72.9, [0, 0, 24])
 preset.load for="patch" name="Flute, model" track=4
 preset.load for="insert" name="Shuffled echo" track=4
 insert.mix slot=0 track=4 value=30

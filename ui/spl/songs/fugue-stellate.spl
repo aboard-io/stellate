@@ -20,7 +20,8 @@ for v in voices
   track.send track=v[0] send=0 value=24
   push(order, v[0])
 end
-track.level track=3 value=58
+track.level track=2 value=62.9
+track.level track=3 value=72.3
 track.level track=5 value=100
 
 # the subject: D, up to F and E, back to D, a leap to A held; then down the scale to the leading note, and home

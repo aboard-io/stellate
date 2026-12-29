@@ -1,17 +1,17 @@
-# Der Mond ist aufgegangen
+# The Moon Has Risen (Der Mond ist aufgegangen)
 # Johann Abraham Peter Schulz (1747-1800), 1790
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=127
 # Licence: Public Domain (Mutopia Project). Encoded by Dr. G. Roesler, Mutopia-2013/03/23-127.
 # The tune alone: the edition does not say who wrote its other voices.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# DER MOND IST AUFGEGANGEN: 84 BPM, F MAJOR, 1 tracks, 13 bars
+# THE MOON HAS RISEN: 84 BPM, F MAJOR, 1 tracks, 13 bars
 # An evening song that moves almost all by step.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "DER MOND IST AUFGEGANGEN", bpm: 84, key: 5, scale: "MAJOR", prog: {text: "Bb Am Bb", bars: 4},
+  name: "THE MOON HAS RISEN", bpm: 84, key: 5, scale: "MAJOR", prog: {text: "Bb Am Bb", bars: 4},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,

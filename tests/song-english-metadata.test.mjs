@@ -99,3 +99,19 @@ test('ui/spl/scores/index.json, ui/spl/scores/*.spl, and tools/repertoire.json m
   const rep = fs.readFileSync(path.join(ROOT, 'tools', 'repertoire.json'), 'utf8');
   assertEnglishText(rep, 'tools/repertoire.json');
 });
+
+test('the score catalog leads with the English title and keeps the original and catalog number', () => {
+  const rep = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/repertoire.json')));
+  const catalog = new Map(JSON.parse(fs.readFileSync(path.join(SCORES_DIR, 'index.json'))).map(e => [e.id, e.title]));
+  for (const e of rep) {
+    const title = e.title + (e.originalTitle ? ' (' + e.originalTitle + ')' : '') + (e.subtitle ? ', ' + e.subtitle : '');
+    assert.equal(catalog.get(e.id), title, e.id);
+    assert.equal(fs.readFileSync(path.join(SCORES_DIR, e.id + '.spl'), 'utf8').split('\n')[0], '# ' + title, e.id);
+  }
+  assert.equal(catalog.get('schubert-forelle'), 'The Trout (Die Forelle), D. 550');
+  assert.equal(catalog.get('brahms-wiegenlied'), 'Lullaby (Wiegenlied), Op. 49 No. 4');
+  assert.equal(catalog.get('stille-nacht'), 'Silent Night (Stille Nacht)');
+  assert.equal(catalog.get('beethoven-fur-elise'), 'Für Elise, WoO 59');
+  assert.equal(catalog.get('schumann-traumerei'), 'Scenes from Childhood: Träumerei');
+  assert.equal(catalog.get('debussy-clair-de-lune'), 'Suite bergamasque: Clair de lune');
+});

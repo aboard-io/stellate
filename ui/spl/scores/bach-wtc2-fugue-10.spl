@@ -30,11 +30,12 @@ let data = {
     tune: [[1.33, 0], [184, 1], [312, 0], [624, 1], [816, 0], [1072, 1], [1264, 0]],
   },
   tempo: [
-    {bar: 0, bpm: 126, to: "HOLD"}, {bar: 68.25, bpm: 112, to: "LINE"}, {bar: 69.25, bpm: 88, to: "HOLD"},
-    {bar: 69.5, bpm: 60, to: "HOLD"}, {bar: 69.75, bpm: 126, to: "HOLD"}, {bar: 81.25, bpm: 112, to: "LINE"},
-    {bar: 82.25, bpm: 88, to: "HOLD"}, {bar: 82.75, bpm: 60, to: "HOLD"}, {bar: 82.875, bpm: 10, to: "HOLD"},
-    {bar: 82.917, bpm: 80, to: "HOLD"}, {bar: 84.75, bpm: 72, to: "LINE"}, {bar: 85.75, bpm: 56, to: "HOLD"},
-    {bar: 86, bpm: 20, to: "HOLD"},
+    {bar: 0, bpm: 126, to: "HOLD"}, {bar: 68.25, bpm: 112, to: "HOLD"}, {bar: 68.75, bpm: 100, to: "HOLD"},
+    {bar: 69.25, bpm: 88, to: "HOLD"}, {bar: 69.5, bpm: 60, to: "HOLD"}, {bar: 69.75, bpm: 126, to: "HOLD"},
+    {bar: 81.25, bpm: 112, to: "HOLD"}, {bar: 81.75, bpm: 100, to: "HOLD"}, {bar: 82.25, bpm: 88, to: "HOLD"},
+    {bar: 82.75, bpm: 60, to: "HOLD"}, {bar: 82.875, bpm: 10, to: "HOLD"}, {bar: 82.917, bpm: 80, to: "HOLD"},
+    {bar: 84.75, bpm: 72, to: "HOLD"}, {bar: 85.25, bpm: 66, to: "HOLD"}, {bar: 85.5, bpm: 60, to: "HOLD"},
+    {bar: 85.75, bpm: 56, to: "HOLD"}, {bar: 86, bpm: 20, to: "HOLD"},
   ],
 }
 

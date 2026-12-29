@@ -77,7 +77,7 @@ beat("LAST", {K: "x.......x.......", H: "x...x...x...x...", C: "............x...
 fade("LEVEL", lane_levels(ramp(16, 100, 55), 80))
 
 # ---- 2 the bass: mono, a slide into the last note; it follows the chords
-setup(1, 1, "BASS", 78, [0, 0, 0])
+setup(1, 1, "BASS", 59.0, [0, 0, 0])
 preset.load for="patch" name="Finger bass, model" track=1
 preset.load for="insert" name="Bass leveller" track=1
 pattern("WALK", 16, [n(0, 38, 3, 112), n(6, 38, 2, 92), n(8, 45, 3, 102), n(12, 38, 2, 96), slide(14, 41, 2, 90)])
@@ -87,7 +87,7 @@ pattern.new
 pattern("ROOT", 16, [n(0, 38, 14, 104)])
 
 # ---- 3 the piano: the modelled grand, comping; HUMAN HANDS loosens it. It follows the chords
-setup(2, 0, "PIANO", 40, [0, 8, 18])
+setup(2, 0, "PIANO", 21.0, [0, 8, 18])
 preset.load for="patch" name="Grand piano, model" track=2
 track.pan track=2 value=-18
 pattern("COMP", 16, struck([0, 6, 10], [50, 57, 62, 65, 69], 4, 96))

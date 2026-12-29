@@ -58,8 +58,8 @@ let data = {
     {bar: 0, bpm: 74, to: "HOLD"}, {bar: 27, bpm: 68, to: "HOLD"}, {bar: 28, bpm: 74, to: "HOLD"},
     {bar: 35.5, bpm: 60, to: "HOLD"}, {bar: 36, bpm: 74, to: "HOLD"}, {bar: 70, bpm: 68, to: "HOLD"},
     {bar: 72.5, bpm: 62, to: "HOLD"}, {bar: 73, bpm: 68, to: "HOLD"}, {bar: 76.25, bpm: 62, to: "HOLD"},
-    {bar: 76.75, bpm: 40, to: "HOLD"}, {bar: 77, bpm: 74, to: "HOLD"}, {bar: 80.5, bpm: 70, to: "LINE"},
-    {bar: 81.5, bpm: 62, to: "HOLD"}, {bar: 82, bpm: 74, to: "HOLD"},
+    {bar: 76.75, bpm: 40, to: "HOLD"}, {bar: 77, bpm: 74, to: "HOLD"}, {bar: 80.5, bpm: 70, to: "HOLD"},
+    {bar: 81, bpm: 66, to: "HOLD"}, {bar: 81.5, bpm: 62, to: "HOLD"}, {bar: 82, bpm: 74, to: "HOLD"},
   ],
 }
 

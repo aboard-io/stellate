@@ -1,17 +1,17 @@
-# Es ist ein Ros entsprungen
+# Lo, How a Rose E’er Blooming (Es ist ein Ros entsprungen)
 # Michael Praetorius (1571-1621), 1609
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1175
 # Licence: Public Domain (Mutopia Project). Encoded by Thomas Scharkowski, Mutopia-2007/12/08-1175.
 # An old tune, here in his setting of 1609.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# ES IST EIN ROS: 84 BPM, F MAJOR, 4 tracks, 18 bars
+# LO, HOW A ROSE: 84 BPM, F MAJOR, 4 tracks, 18 bars
 # A German carol. Listen for the bar lines that seem to shift as the tune stretches a beat.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "ES IST EIN ROS", bpm: 84, key: 5, scale: "MAJOR", id: "score-praetorius-es-ist-ein-ros",
+  name: "LO, HOW A ROSE", bpm: 84, key: 5, scale: "MAJOR", id: "score-praetorius-es-ist-ein-ros",
   mix: {glue: 30, tape: 20}, meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

@@ -1,26 +1,27 @@
-# Havanaise
+# Havana Dance (Havanaise)
 # Pauline Viardot (1821-1910), 1880
 # Score: https://github.com/OpenScore/Lieder/tree/main/scores/Viardot%2C_Pauline/6_M%C3%A9lodies_et_une_havanaise/7c_Havanaise
 # Licence: CC0 1.0 (OpenScore). Encoded by OpenScore contributors.
 #
-# HAVANAISE: 62 BPM, C MAJOR, 3 tracks, 65 bars
+# HAVANA DANCE: 62 BPM, C MAJOR, 3 tracks, 65 bars
 # The habanera rhythm holds in the bass while the voice adds more and more decoration.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "HAVANAISE", bpm: 62, scale: "MAJOR", id: "score-viardot-havanaise", meter: {"num": 2, den: 4},
+  name: "HAVANA DANCE", bpm: 62, scale: "MAJOR", id: "score-viardot-havanaise", meter: {"num": 2, den: 4},
   mix: {glue: 30, tape: 20},
   tempo: [
     {bar: 0, bpm: 62, to: "HOLD"}, {bar: 14, bpm: 43.4, to: "HOLD"}, {bar: 14.375, bpm: 62, to: "HOLD"},
     {bar: 19.875, bpm: 43.4, to: "HOLD"}, {bar: 20, bpm: 62, to: "HOLD"}, {bar: 32.5, bpm: 43.4, to: "HOLD"},
-    {bar: 32.875, bpm: 62, to: "HOLD"}, {bar: 35, bpm: 109.69, to: "HOLD"}, {bar: 36, bpm: 112.04, to: "LINE"},
+    {bar: 32.875, bpm: 62, to: "HOLD"}, {bar: 35, bpm: 109.69, to: "HOLD"}, {bar: 36, bpm: 112.04, to: "LATE"},
+    {bar: 37, bpm: 121.45, to: "HOLD"}, {bar: 37.25, bpm: 123.8, to: "HOLD"},
     {bar: 37.5, bpm: 126.15, to: "HOLD"}, {bar: 37.75, bpm: 66.77, to: "HOLD"},
     {bar: 38.375, bpm: 46.74, to: "HOLD"}, {bar: 38.5, bpm: 64.38, to: "HOLD"},
     {bar: 42.25, bpm: 45.07, to: "HOLD"}, {bar: 42.5, bpm: 64.38, to: "HOLD"},
     {bar: 51, bpm: 45.07, to: "HOLD"}, {bar: 51.375, bpm: 64.38, to: "HOLD"},
-    {bar: 56.5, bpm: 45.07, to: "HOLD"}, {bar: 57, bpm: 64.38, to: "HOLD"}, {bar: 61.5, bpm: 63.69, to: "LINE"},
-    {bar: 62.75, bpm: 60.2, to: "HOLD"}, {bar: 63, bpm: 63.34, to: "LINE"},
+    {bar: 56.5, bpm: 45.07, to: "HOLD"}, {bar: 57, bpm: 64.38, to: "HOLD"}, {bar: 61.5, bpm: 63.69, to: "LATE"},
+    {bar: 62.75, bpm: 60.2, to: "HOLD"}, {bar: 63, bpm: 63.34, to: "LINE"}, {bar: 63.75, bpm: 60.2, to: "LATE"},
     {bar: 64.75, bpm: 56.01, to: "HOLD"},
   ],
   fx: [

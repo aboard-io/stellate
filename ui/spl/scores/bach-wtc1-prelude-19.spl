@@ -35,7 +35,10 @@ let data = {
       ],
     ],
   },
-  tempo: [{bar: 0, bpm: 80, to: "HOLD"}, {bar: 23, bpm: 72, to: "LATE"}, {bar: 23.5, bpm: 50, to: "HOLD"}],
+  tempo: [
+    {bar: 0, bpm: 80, to: "HOLD"}, {bar: 23, bpm: 72, to: "HOLD"}, {bar: 23.25, bpm: 66, to: "HOLD"},
+    {bar: 23.5, bpm: 50, to: "HOLD"},
+  ],
 }
 
 # ---- chords: a degree of the key, its quality and its length in beats
@@ -103,7 +106,7 @@ data.sections = [
 ]
 
 # ---- 1 RIGHT HAND
-let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 70, sends: [24], follow: "OFF"}
+let right_hand = {name: "RIGHT HAND", mode: "POLY", color: "ORANGE", level: 68, sends: [24], follow: "OFF"}
 right_hand.patterns = [
   {name: "1-8", "len": 128, notes: [
     [0, "A4", 1, 92], [1, "B4", 1, 92], [2, "C#5", 1, 92], [3, "A4", 1, 92], [4, "F#5", 2, 92],
@@ -196,9 +199,7 @@ right_hand.patterns = [
 ]
 
 # ---- 2 LEFT HAND
-let left_hand = {
-  name: "LEFT HAND", mode: "POLY", color: "SKY", sends: [0], follow: "OFF", playsInto: "RIGHT HAND",
-}
+let left_hand = {name: "LEFT HAND", mode: "POLY", color: "SKY", follow: "OFF", playsInto: "RIGHT HAND"}
 left_hand.patterns = [
   {name: "1-8", "len": 128, notes: [
     [0, "A2", 4, 88], [4, "A3", 4, 88], [8, "G#3", 4, 88], [12, "G3", 4, 88],

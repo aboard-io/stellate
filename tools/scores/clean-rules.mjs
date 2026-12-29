@@ -637,22 +637,6 @@ export const AUTHORITIES = [
   ['Franz Gruber', 1787, 1863, ['F X Gruber']],
 ];
 
-/** Non-Latin / CJK encoder and credit normalizations to English. */
-export const CREDIT_ROMANIZATIONS = new Map([
-  ['森 章吾', 'Shogo Mori'],
-  ['森章吾', 'Shogo Mori'],
-]);
-
-/** Normalize non-Latin/CJK encoder or credit strings to English when mapped.
- * @param {string} raw */
-export function normalizeCredit(raw) {
-  let out = String(raw || '').trim();
-  for (const [src, dst] of CREDIT_ROMANIZATIONS) {
-    if (out.includes(src)) out = out.replaceAll(src, dst);
-  }
-  return out;
-}
-
 // Additional historical credits for the reviewed song settings only. Match
 // the submitted credit exactly, including any lyricist or translator. Years
 // are deaths of the named contributors, not dates inferred from the tune.

@@ -23,7 +23,8 @@ let data = {
   ],
   prog: {text: "Bb Eb Bb F C7 F Dm7 Gm7 C7 Am Am F Bbmaj7 Gm Cm Gm F Gm", bars: 1},
   tempo: [
-    {bar: 0, bpm: 62, to: "HOLD"}, {bar: 91.375, bpm: 60.64, to: "LINE"}, {bar: 93.038, bpm: 51.09, to: "HOLD"},
+    {bar: 0, bpm: 62, to: "HOLD"}, {bar: 91.375, bpm: 60.64, to: "LATE"}, {bar: 92.325, bpm: 55.18, to: "LATE"},
+    {bar: 92.8, bpm: 52.45, to: "HOLD"}, {bar: 93.038, bpm: 51.09, to: "HOLD"},
     {bar: 93.25, bpm: 35.76, to: "HOLD"},
   ],
   play: {

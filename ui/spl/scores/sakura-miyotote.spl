@@ -1,16 +1,16 @@
-# Sakura Miyotote
+# Come See the Cherry Blossoms (Sakura Miyotote)
 # Traditional (unknown), 1895
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1971
 # Licence: Public Domain (Mutopia Project). Encoded by patrick stanistreet, Mutopia-2014/07/27-1971.
 # Dynamics: as printed in the score.
 #
-# SAKURA MIYOTOTE: 100 BPM, E PHRYGIAN, 1 tracks, 30 bars
+# CHERRY BLOSSOMS: 100 BPM, E PHRYGIAN, 1 tracks, 30 bars
 # A koto song from a printed collection of 1895. Nearly all of it uses five notes.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "SAKURA MIYOTOTE", bpm: 100, key: 4, scale: "PHRYGIAN", id: "score-sakura-miyotote",
+  name: "CHERRY BLOSSOMS", bpm: 100, key: 4, scale: "PHRYGIAN", id: "score-sakura-miyotote",
   mix: {glue: 30, tape: 20}, meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

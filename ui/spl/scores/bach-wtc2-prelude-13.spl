@@ -30,8 +30,8 @@ let data = {
     tune: [[0, 0], [230.5, 1], [327, 0], [375, 1], [423, 0]],
   },
   tempo: [
-    {bar: 0, bpm: 63, to: "HOLD"}, {bar: 53.75, bpm: 58, to: "EARLY"}, {bar: 55, bpm: 50, to: "LINE"},
-    {bar: 55.25, bpm: 40, to: "HOLD"},
+    {bar: 0, bpm: 63, to: "HOLD"}, {bar: 53.75, bpm: 58, to: "HOLD"}, {bar: 54, bpm: 54, to: "HOLD"},
+    {bar: 55, bpm: 50, to: "HOLD"}, {bar: 55.25, bpm: 40, to: "HOLD"},
   ],
 }
 

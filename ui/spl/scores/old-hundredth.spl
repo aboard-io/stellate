@@ -1,7 +1,7 @@
 # Old Hundredth
 # Loys Bourgeois (c.1510-1560), 1551
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=90
-# Licence: Public Domain (Mutopia Project). Encoded by Peter Chubb, Mutopia-2015/01/17-90.
+# Licence: Public Domain (Mutopia Project). Encoded by Peter Chubb, Mutopia-2015/01/17-90. Tenor and bass sing the vowel “ah”.
 # John Dowland's four-part setting, from A Pilgrimes Solace, 1612.
 # The edition prints no dynamics: the phrasing here is ours.
 #
@@ -130,7 +130,7 @@ alto.patterns = [
 ]
 
 # ---- 3 TENOR
-let tenor = {name: "TENOR", mode: "POLY", level: 70, pan: 5, sends: [28], follow: "OFF"}
+let tenor = {name: "TENOR", mode: "POLY", level: 47.5, pan: 5, sends: [28], follow: "OFF", vowel: "AH"}
 tenor.patterns = [
   {name: "1-8", "len": 256, notes: [
     [0, "G3", 16, 78],
@@ -163,7 +163,7 @@ tenor.patterns = [
 ]
 
 # ---- 4 BASS
-let bass = {name: "BASS", mode: "POLY", level: 72, pan: 14, sends: [28], follow: "OFF"}
+let bass = {name: "BASS", mode: "POLY", level: 94.1, pan: 14, sends: [28], follow: "OFF", vowel: "AH"}
 bass.patterns = [
   {name: "1-8", "len": 256, notes: [
     [0, "G2", 16, 78],

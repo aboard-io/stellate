@@ -7,6 +7,8 @@ below and writes `ui/presets/*.json` and the index, `ui/presets/library.json`.
 Nobody has listened to the library as a whole. What this page says about how a preset sounds comes from measurements and
 from how the preset is built.
 
+[Find the 85 sounds from the former Models shelf](PRESET-COUNTERPARTS.md) by preset or kit pad, with paired measurements.
+
 ## The rule for a name
 
 1. Say what it is, in plain words and sentence case: `Warm bass`, `Slow strings`, `Small hall`.

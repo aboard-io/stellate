@@ -24,7 +24,10 @@ let data = {
     amount: 50, phrases: [4, 44, 67, 92, 130, 146, 193, 222, 256.5, 307, 320, 350, 384, 397, 448, 448],
     tune: [[4, 0], [256.5, 1], [320, 0]],
   },
-  tempo: [{bar: 0, bpm: 76, to: "HOLD"}, {bar: 27, bpm: 69, to: "LINE"}, {bar: 27.375, bpm: 54, to: "HOLD"}],
+  tempo: [
+    {bar: 0, bpm: 76, to: "HOLD"}, {bar: 27, bpm: 69, to: "LATE"}, {bar: 27.25, bpm: 58, to: "HOLD"},
+    {bar: 27.375, bpm: 54, to: "HOLD"},
+  ],
 }
 
 # ---- chords: a degree of the key, its quality and its length in beats

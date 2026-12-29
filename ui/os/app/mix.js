@@ -561,7 +561,7 @@ C.defs('mix', [
       return putInsert(c, { ...a, t }, n, x);
     } },
   // a voice's words, clear of the band: what a song written here has from the start
-  { id: 'mix.voiceRoom', args: {}, writes: ['tracks.*.inserts', 'tracks.*.insert', 'tracks.*.eq', 'tracks.*.level'], label: 'MAKE ROOM FOR THE VOICE', short: 'VOICE ROOM', icon: 'fx:FREQLAB',
+  { id: 'mix.voiceRoom', args: {}, writes: ['tracks.*.inserts', 'tracks.*.joins', 'tracks.*.insert', 'tracks.*.eq', 'tracks.*.level'], label: 'MAKE ROOM FOR THE VOICE', short: 'VOICE ROOM', icon: 'fx:FREQLAB',
     when: c => A.voiceRoomOps(c.s, M.status?.mix?.role).length > 0, whyNot: c => A.leadVoice(c.s) < 0 ? 'Nobody sings words in this song' : 'There is room for the voice already', gen: () => ({}),
     tip: 'Turn the band down a little where the words are, only while the voice sings', run: c => A.voiceRoomOps(c.s, M.status?.mix?.role) },
   { id: 'mix.aging', args: { id: 'str', t: 'int?' }, writes: ['tracks.*.inserts', 'tracks.*.insert', 'buses'], label: (c, a) => 'AGING: ' + String(a.id || '').toUpperCase(), short: 'AGING', noIcon: 'its name', when: (c, a) => !!agingOf(a) && (a.t == null || (!!T(c, a) && agingFit(c, a).length > 0)),

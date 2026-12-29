@@ -1,17 +1,17 @@
-# Au clair de la lune
+# By the Light of the Moon (Au clair de la lune)
 # Traditional (unknown), 1883
 # Score: https://gitlab.com/matt-pakulski/learn-to-play/piano/-/blob/2e4e80acaf1c7263f0cbf2095138c8898b901a27/content/pieces/au-clair-de-la-lune-whole.musicxml
 # Licence: CC BY-SA 4.0 (Learn To Play). Encoded by Learn To Play contributors.
 # https://creativecommons.org/licenses/by-sa/4.0/ Its notes are written here as steps, under the same licence.
 # A French song of the 18th century, checked by its arranger against a print of 1883. The teacher's part is left out.
 #
-# AU CLAIR DE LA LUNE: 96 BPM, C MAJOR, 2 tracks, 17 bars
+# BY THE LIGHT OF THE MOON: 96 BPM, C MAJOR, 2 tracks, 17 bars
 # Four short lines. The third goes down into the left hand, and the first comes back.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "AU CLAIR DE LA LUNE", bpm: 96, scale: "MAJOR", prog: {text: "C", bars: 8},
+  name: "BY THE LIGHT OF THE MOON", bpm: 96, scale: "MAJOR", prog: {text: "C", bars: 8},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,

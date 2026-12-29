@@ -1,15 +1,15 @@
-# Clairieres dans le ciel: Elle etait descendue
+# She Had Come Down (Clairieres dans le ciel: Elle etait descendue)
 # Lili Boulanger (1893-1918), 1914
 # Score: https://github.com/OpenScore/Lieder/tree/main/scores/Boulanger%2C_Lili/Clairi%C3%A8res_dans_le_ciel/01_Elle_%C3%A9tait_descendue_au_bas_de_la_prairie
 # Licence: CC0 1.0 (OpenScore). Encoded by OpenScore contributors.
 #
-# ELLE ETAIT DESCENDUE: 56 BPM, E MAJOR, 3 tracks, 23 bars
+# SHE HAD COME DOWN: 56 BPM, E MAJOR, 3 tracks, 23 bars
 # The voice moves like speech. The piano drifts through chords that do not settle.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "ELLE ETAIT DESCENDUE", bpm: 56, key: 4, scale: "MAJOR", id: "score-boulanger-elle-etait",
+  name: "SHE HAD COME DOWN", bpm: 56, key: 4, scale: "MAJOR", id: "score-boulanger-elle-etait",
   mix: {glue: 30, tape: 20}, meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},
@@ -23,11 +23,15 @@ let data = {
   ],
   prog: {text: "E D E D C A# E Bm E D", bars: 1},
   tempo: [
-    {bar: 0, bpm: 56, to: "HOLD"}, {bar: 5.5, bpm: 54.77, to: "LINE"}, {bar: 6.25, bpm: 51.07, to: "HOLD"},
-    {bar: 6.5, bpm: 53.95, to: "LINE"}, {bar: 7.75, bpm: 43.68, to: "HOLD"}, {bar: 8, bpm: 56, to: "HOLD"},
-    {bar: 9.813, bpm: 54.97, to: "LINE"}, {bar: 12.563, bpm: 43.68, to: "HOLD"},
-    {bar: 12.813, bpm: 54.97, to: "LINE"}, {bar: 15.563, bpm: 43.68, to: "HOLD"},
-    {bar: 15.813, bpm: 56, to: "HOLD"},
+    {bar: 0, bpm: 56, to: "HOLD"}, {bar: 5.5, bpm: 54.77, to: "LATE"}, {bar: 6.25, bpm: 51.07, to: "HOLD"},
+    {bar: 6.5, bpm: 53.95, to: "LATE"}, {bar: 7.25, bpm: 47.79, to: "HOLD"}, {bar: 7.5, bpm: 45.73, to: "HOLD"},
+    {bar: 7.75, bpm: 43.68, to: "HOLD"}, {bar: 8, bpm: 56, to: "HOLD"}, {bar: 9.813, bpm: 54.97, to: "HOLD"},
+    {bar: 10.063, bpm: 53.95, to: "LATE"}, {bar: 10.813, bpm: 50.87, to: "LATE"},
+    {bar: 11.563, bpm: 47.79, to: "LATE"}, {bar: 12.313, bpm: 44.71, to: "HOLD"},
+    {bar: 12.563, bpm: 43.68, to: "HOLD"}, {bar: 12.813, bpm: 54.97, to: "HOLD"},
+    {bar: 13.063, bpm: 53.95, to: "LATE"}, {bar: 13.813, bpm: 50.87, to: "LATE"},
+    {bar: 14.563, bpm: 47.79, to: "LATE"}, {bar: 15.313, bpm: 44.71, to: "HOLD"},
+    {bar: 15.563, bpm: 43.68, to: "HOLD"}, {bar: 15.813, bpm: 56, to: "HOLD"},
   ],
   play: {
     amount: 50, phrases: [0, 40, 64, 92, 128.17, 176, 192, 224, 256, 304, 320, 328, 358, 358], tune: [[0, 1]],

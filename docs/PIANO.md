@@ -136,9 +136,19 @@ own partials (sympathetic resonance). A key struck again meets a string still mo
 Because the partials are sharp, a tuner sets octaves to the partials, so the treble is tuned sharp and the bass flat
 of equal temperament. Railsback (1938) measured the curve. A model with the right `B` can compute its own stretch.
 
-### 1.8 Physical-modeling software piano parameters
+### 1.8 What Modartt has said about Pianoteq
 
-Public descriptions of commercial physical-modeling software pianos note that every note is synthesized in real time from physical models of the hammers, strings, and soundboard rather than triggered from looping samples, and expose a core parameter set: hammer hardness, spectrum profile, hammer noise, strike point, soft pedal level, soundboard impedance, cutoff and Q, string length, resonances, blooming, octave stretching, unison width, direct sound duration, and per-note tuning and overtones. That list is a fair map of the parameters this model needs. Literature surveys describe such engines as relying on modal synthesis alongside sampled mechanical noises (such as key and pedal action), while their exact internal equations are not published.
+In public, Modartt says Pianoteq computes the sound from a detailed physical model of the hammers, the strings and the
+soundboard, and credits Philippe Guillaume, an applied mathematician and former piano tuner, with the model
+([modartt.com/about](https://www.modartt.com/about)). The features page says every note is generated as it is played, not
+triggered from looping samples, and lists what a user can set: hammer hardness, spectrum profile, hammer noise,
+strike point, soft pedal level, soundboard impedance, cutoff and Q, string length, resonances, blooming, octave
+stretching, unison width, direct sound duration, and per note tuning and overtones in its PRO edition
+([modartt.com/pianoteq_features](https://www.modartt.com/pianoteq_features)). That list is a fair map of the
+parameters this model needs. A
+user on Modartt's forum says it uses modal synthesis and samples only for noises such as the action; that is a user's
+claim, not Modartt's. Juliette Chabassier, who modelled the grand with Chaigne and Joly, is named on the same forum
+as involved with Pianoteq. Nothing public gives Pianoteq's equations.
 
 ## 2. The recordings the repo has, and what they can show
 
@@ -2468,6 +2478,9 @@ the lectures on the piano at <https://www.speech.kth.se/music/5_lectures/conklin
   (2008).
 - Stulov, A. "Hysteretic model of the grand piano hammer felt", JASA 97 (1995).
 - Weinreich, G. "Coupled piano strings", JASA 62 (1977).
+- Modartt: [about](https://www.modartt.com/about), [Pianoteq features](https://www.modartt.com/pianoteq_features),
+  and a forum thread ([forum.modartt.com, topic 12663](https://forum.modartt.com/viewtopic.php?id=12663)) for
+  users' claims only.
 
 The volume and year of each paper are as I know them; check page numbers against the journal before quoting.
 

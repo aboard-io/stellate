@@ -1,16 +1,16 @@
-# Les Sauvages
+# The Savages (Les Sauvages)
 # Jean-Philippe Rameau (1683-1764), 1728
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=407
 # Licence: Public Domain (Mutopia Project). Encoded by Ludovic Sardain, Mutopia-2013/02/21-407.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# LES SAUVAGES: 152 BPM, G MINOR, 2 tracks, 81 bars
+# THE SAVAGES: 152 BPM, G MINOR, 2 tracks, 81 bars
 # A rondeau: the opening tune returns after each new section. Its big leaps shape every bar.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "LES SAUVAGES", bpm: 152, key: 7, id: "score-rameau-sauvages", meter: {"num": 2, den: 2},
+  name: "THE SAVAGES", bpm: 152, key: 7, id: "score-rameau-sauvages", meter: {"num": 2, den: 2},
   mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

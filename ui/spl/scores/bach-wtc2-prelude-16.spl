@@ -23,8 +23,8 @@ let data = {
   id: "score-bach-wtc2-prelude-16", meter: {"num": 4, den: 4},
   play: {amount: 50, phrases: [0, 61.5, 80, 102, 144, 167.5, 208, 225.5, 272, 316, 336, 336], tune: [[0, 0]]},
   tempo: [
-    {bar: 0, bpm: 30, to: "HOLD"}, {bar: 20, bpm: 28, to: "LINE"}, {bar: 20.5, bpm: 24, to: "HOLD"},
-    {bar: 20.75, bpm: 15, to: "HOLD"},
+    {bar: 0, bpm: 30, to: "HOLD"}, {bar: 20, bpm: 28, to: "HOLD"}, {bar: 20.25, bpm: 26, to: "HOLD"},
+    {bar: 20.5, bpm: 24, to: "HOLD"}, {bar: 20.75, bpm: 15, to: "HOLD"},
   ],
 }
 

@@ -3,6 +3,7 @@
 // matching src/stellate88/Tempo.cpp while preserving abrupt HOLD shifts and note/play invariants.
 //   node tools/scores/smooth-tempo.mjs [ID ...]
 //   node tools/scores/smooth-tempo.mjs --check [ID ...]
+import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,134 +16,103 @@ const SCORES_DIR = path.join(ROOT, 'ui/spl/scores');
 const INDEX_PATH = path.join(SCORES_DIR, 'index.json');
 const REP_PATH = path.join(ROOT, 'tools/repertoire.json');
 
-const r2 = x => Math.round(x * 100) / 100;
-const r3 = x => Math.round(x * 1000) / 1000;
 const clock = s => Math.floor(Math.round(s) / 60) + ':' + String(Math.round(s) % 60).padStart(2, '0');
 const spaced = v => Array.isArray(v) ? '[' + v.map(spaced).join(', ') + ']'
   : v && typeof v === 'object' ? '{' + Object.entries(v).map(([k, x]) => JSON.stringify(k) + ': ' + spaced(x)).join(', ') + '}'
   : JSON.stringify(v);
 
-/** Exact curve formulas from src/stellate88/Tempo.cpp TempoMap::tempoIn. */
-export function evalTempoCurve(b0, b1, to, x) {
-  if (to === 'HOLD') return b0;
-  if (to === 'LATE') return b0 + (b1 - b0) * x * x;
-  if (to === 'EARLY') return b0 + (b1 - b0) * x * (2 - x);
-  return b0 + (b1 - b0) * x;
+// Read the source edition even on --check. Never fit an already fitted lane.
+const BASE = 'dcf3d87b7';
+const cell = p => Math.round(16 * p.bar);
+function originalLane(id) {
+  const file = 'ui/spl/scores/' + id + '.spl';
+  const src = execFileSync('git', ['show', BASE + ':' + file], { cwd: ROOT, encoding: 'utf8', maxBuffer: 8e6 });
+  const lane = src.match(/\btempo:\s*\[([^\]]*)\]/)?.[1];
+  assert.ok(lane, id + ': missing original tempo');
+  const points = Array.from(lane.matchAll(/\{bar: ([\d.]+), bpm: ([\d.]+), to: "HOLD"\}/g),
+    ([, bar, bpm]) => ({ bar: +bar, bpm: +bpm, to: 'HOLD' }));
+  assert.equal(points.length, lane.split('bar:').length - 1, id);
+  assert.ok(points.length, id);
+  return points;
 }
 
-function stepDir(a, b) {
-  if (a.to !== 'HOLD') return 0;
-  const dt = b.bar - a.bar;
-  if (dt < 0.05 || dt > 1.5) return 0;
-  if (b.bpm === a.bpm) return 0;
-  const rel = Math.abs(b.bpm - a.bpm) / Math.max(1e-9, a.bpm);
-  if (rel > 0.25) return 0;
-  return b.bpm > a.bpm ? 1 : -1;
-}
-
-function fitRun(run, bpmMin, bpmMax) {
-  const n = run.length;
-  const clampBpm = b => r2(Math.max(bpmMin, Math.min(bpmMax, b)));
-  const fitSeg = (i, j) => {
-    const a = run[i], b = run[j], span = b.bar - a.bar;
-    let bestTo = 'LINE', bestErr = Infinity;
-    for (const to of ['LINE', 'EARLY', 'LATE']) {
-      let err = 0;
-      for (let k = i + 1; k < j; k++) {
-        const x = (run[k].bar - a.bar) / span;
-        err = Math.max(err, Math.abs(evalTempoCurve(a.bpm, b.bpm, to, x) - run[k].bpm));
-      }
-      if (err < bestErr) { bestErr = err; bestTo = to; }
+// Compare the whole clock, including drift carried forward from earlier runs.
+// Check written positions too, since the player rounds them to sixteenths.
+export function clockError(M, song, source) {
+  const cells = song.sections.reduce((n, s) => n + s.bars * (s.repeat || 1) * 16, 0);
+  const steps = Array.from({ length: cells + 1 }, (_, i) => i).concat(source.map(p => 16 * p.bar));
+  const clocks = [song, { ...song, play: undefined }].map(s => {
+    const before = M.tempoMap({ ...s, tempo: source });
+    return { s, before: steps.map(x => before.at(x)) };
+  });
+  return tempo => {
+    let ms = 0, step = 0;
+    for (const { s, before } of clocks) {
+      const after = M.tempoMap({ ...s, tempo });
+      steps.forEach((x, i) => {
+        const delta = 1000 * (after.at(x) - before[i]);
+        if (Math.abs(delta) > Math.abs(ms)) { ms = delta; step = x; }
+      });
     }
-    return { to: bestTo, err: bestErr };
+    return { ms, step };
   };
-
-  const endTo = run[n - 1].to || 'HOLD';
-  const tol = Math.max(2.5, 0.05 * Math.max(...run.map(p => p.bpm)));
-  const whole = fitSeg(0, n - 1);
-  if (whole.err <= tol) {
-    return [
-      { bar: r3(run[0].bar), bpm: clampBpm(run[0].bpm), to: whole.to },
-      { bar: r3(run[n - 1].bar), bpm: clampBpm(run[n - 1].bpm), to: endTo },
-    ];
-  }
-
-  const dp = Array(n).fill(null);
-  dp[0] = { count: 0, maxErr: 0, prev: -1, to: 'HOLD' };
-  for (let j = 1; j < n; j++) {
-    for (let i = 0; i < j; i++) {
-      const { to, err } = j === i + 1 ? { to: 'LINE', err: 0 } : fitSeg(i, j);
-      if (err > tol && j > i + 1) continue;
-      const candCount = dp[i].count + 1;
-      const candErr = Math.max(dp[i].maxErr, err);
-      if (!dp[j] || candCount < dp[j].count || (candCount === dp[j].count && candErr < dp[j].maxErr)) {
-        dp[j] = { count: candCount, maxErr: candErr, prev: i, to };
-      }
-    }
-  }
-
-  const chain = [];
-  for (let cur = n - 1; cur >= 0; cur = dp[cur].prev) chain.push(cur);
-  chain.reverse();
-  return chain.map((idx, k) => ({
-    bar: r3(run[idx].bar),
-    bpm: clampBpm(run[idx].bpm),
-    to: k + 1 < chain.length ? dp[chain[k + 1]].to : endTo,
-  }));
 }
 
-/** Smooth dense stepped monotonic HOLD ramps in a song's tempo points. */
-export function smoothTempoPoints(pts, bpmMin = 1, bpmMax = 1000) {
-  if (!Array.isArray(pts) || pts.length < 2) return pts;
-  const norm = pts
-    .map((p, idx) => ({
-      bar: r3(p.bar),
-      bpm: r2(Math.max(bpmMin, Math.min(bpmMax, p.bpm))),
-      to: p.to || 'HOLD',
-      _idx: idx,
-    }))
-    .sort((a, b) => a.bar - b.bar || a._idx - b._idx)
-    .map(({ _idx, ...p }) => p);
-  if (norm.length < 3) return norm;
-  const out = [];
-  let i = 0;
-  while (i < norm.length) {
-    const dir = i + 1 < norm.length ? stepDir(norm[i], norm[i + 1]) : 0;
-    if (!dir) {
-      out.push({ ...norm[i], to: norm[i].to === 'HOLD' ? 'HOLD' : norm[i].to });
-      i++;
-      continue;
-    }
-    let j = i + 1;
-    while (j + 1 < norm.length && stepDir(norm[j], norm[j + 1]) === dir) j++;
-
-    // Trim plateau gaps at the edges of a dense run
-    let start = i, end = j;
-    if (end - start + 1 >= 3) {
-      const dt0 = norm[start + 1].bar - norm[start].bar;
-      const dt1 = norm[start + 2].bar - norm[start + 1].bar;
-      if (dt0 >= 0.75 && dt0 > 2.5 * dt1) {
-        out.push({ ...norm[start], to: 'HOLD' });
-        start++;
+export function smoothTempoPoints(points, error) {
+  // Reserve both sides of any pronounced change, including a small
+  // approach with a large rebound. Also protect the outer edges of plateaus.
+  const blocked = new Set();
+  const edges = points.slice(1).map((b, i) => {
+    const a = points[i], span = cell(b) - cell(a);
+    if (Math.max(a.bpm, b.bpm) > 1.12 * Math.min(a.bpm, b.bpm)) {
+      blocked.add(i);
+      for (const dir of [-1, 1]) {
+        let j = i + dir;
+        while (points[j] && points[j + 1] && points[j].bpm === points[j + 1].bpm) j += dir;
+        blocked.add(j);
       }
     }
-    if (end - start + 1 >= 3) {
-      const dtLast = norm[end].bar - norm[end - 1].bar;
-      const dtPrev = norm[end - 1].bar - norm[end - 2].bar;
-      if (dtLast >= 0.75 && dtLast > 2.5 * dtPrev) {
-        end--;
-      }
+    return { key: [a.bpm, span, b.bpm].join('/'), dir: a.to === 'HOLD' && span > 0 && span <= 12 ? Math.sign(b.bpm - a.bpm) : 0 };
+  });
+  // Decide a repeated transition once. Only combine adjacent steps which
+  // always occur together, so a different lead-in cannot change a reprise.
+  const occurrences = new Map();
+  edges.forEach(({ key }, i) => {
+    if (!occurrences.has(key)) occurrences.set(key, []);
+    occurrences.get(key).push(i);
+  });
+  const curves = new Map(), removed = new Set();
+  const lane = () => points.flatMap((p, i) => removed.has(i) ? [] : [curves.has(i) ? { ...p, to: curves.get(i) } : p]);
+  for (const starts of occurrences.values()) {
+    const first = starts[0], dir = edges[first].dir;
+    if (!dir || starts.some(i => blocked.has(i) || removed.has(i))) continue;
+    let n = 1;
+    while (edges[first + n]?.dir === dir) {
+      const key = edges[first + n].key;
+      if (occurrences.get(key).length !== starts.length ||
+          starts.some(i => blocked.has(i + n) || edges[i + n]?.key !== key)) break;
+      n++;
     }
-
-    if (end - start + 1 >= 3) {
-      out.push(...fitRun(norm.slice(start, end + 1), bpmMin, bpmMax));
-      i = end + 1;
-    } else {
-      out.push({ ...norm[start] });
-      i = start + 1;
+    // Prefer the longest admissible span, then the least drift.
+    for (; n >= 2; n--) {
+      for (const i of starts) for (let k = 1; k < n; k++) removed.add(i + k);
+      let best, limit = 20;
+      for (const to of ['LINE', 'LATE', 'EARLY']) {
+        for (const i of starts) curves.set(i, to);
+        const drift = Math.abs(error(lane()).ms);
+        if (drift <= limit) { limit = drift; best = to; }
+      }
+      if (best) {
+        for (const i of starts) curves.set(i, best);
+        break;
+      }
+      for (const i of starts) {
+        curves.delete(i);
+        for (let k = 1; k < n; k++) removed.delete(i + k);
+      }
     }
   }
-  return out;
+  return lane();
 }
 
 function formatTempoField(pts) {
@@ -181,7 +151,7 @@ async function main() {
 
   const files = fs.readdirSync(SCORES_DIR).filter(f => f.endsWith('.spl')).sort();
   let filesScanned = 0, filesChanged = 0, ptsBefore = 0, ptsAfter = 0, metaUpdated = 0;
-  const stale = [];
+  const stale = [], report = [];
 
   for (const f of files) {
     const id = f.slice(0, -4);
@@ -199,22 +169,23 @@ async function main() {
     assert.ok(res.ok, `${id} line ${res.line}: ${res.error}`);
 
     const song = M.song;
-    const beforePts = song.tempo || [];
-    const nonMonotonic = beforePts.some((p, k) => k > 0 && p.bar < beforePts[k - 1].bar);
-    if (check && nonMonotonic) {
-      stale.push(`${id}: tempo lane has non-monotonic bar order`);
-    }
-    const afterPts = smoothTempoPoints(beforePts, M.BPM_MIN, M.BPM_MAX);
+    assert.deepEqual(S.validate(song), [], id);
+    const beforePts = originalLane(id);
+    const error = clockError(M, song, beforePts);
+    const afterPts = smoothTempoPoints(beforePts, error);
+    const worst = error(afterPts);
+    assert.ok(Math.abs(worst.ms) <= 20, id);
+    report.push({ id, ...worst, curves: afterPts.filter(p => p.to !== 'HOLD').length });
     ptsBefore += beforePts.length;
     ptsAfter += afterPts.length;
 
-    const tempoChanged = JSON.stringify(beforePts) !== JSON.stringify(afterPts);
+    const tempoChanged = JSON.stringify(song.tempo) !== JSON.stringify(afterPts);
     const repEntry = repById.get(id);
     const idxEntry = idxById.get(id);
 
     if (tempoChanged) {
       if (check) {
-        stale.push(`${id}: tempo lane not smoothed (${beforePts.length} -> ${afterPts.length} pts)`);
+        stale.push(`${id}: tempo lane differs from fit of ${BASE} (${beforePts.length} -> ${afterPts.length} pts)`);
         continue;
       }
       const beforeOnsets = hashOf(heard(song));
@@ -236,27 +207,22 @@ async function main() {
 
       fs.writeFileSync(filePath, nextSrc);
       filesChanged++;
-
-      const secs = Math.round(secondsOf(M, song2) * 10) / 10;
-      if (repEntry && Math.abs(secs - repEntry.events.seconds) >= 0.05) {
+    }
+    const secs = Math.round(secondsOf(M, M.song) * 10) / 10;
+    if (repEntry && (secs !== repEntry.events.seconds || idxEntry?.length !== clock(secs))) {
+      if (check) stale.push(`${id}: expected ${secs} seconds (${clock(secs)})`);
+      else {
         repEntry.events.seconds = secs;
-        if (idxEntry) idxEntry.length = clock(secs);
+        idxEntry.length = clock(secs);
         metaUpdated++;
-      }
-    } else if (repEntry) {
-      const secs = Math.round(secondsOf(M, song) * 10) / 10;
-      if (Math.abs(secondsOf(M, song) - repEntry.events.seconds) >= 0.1) {
-        if (check) {
-          stale.push(`${id}: repertoire seconds ${repEntry.events.seconds} differs from ${secs}`);
-        } else {
-          repEntry.events.seconds = secs;
-          if (idxEntry) idxEntry.length = clock(secs);
-          metaUpdated++;
-        }
       }
     }
   }
 
+  assert.equal(filesScanned, only.size || 120, 'Missing tempo lanes');
+  console.log('score,step,drift_ms,curves');
+  for (const r of report.sort((a, b) => Math.abs(b.ms) - Math.abs(a.ms)))
+    console.log([r.id, r.step, r.ms.toFixed(4), r.curves].join(','));
   if (check) {
     if (stale.length) {
       for (const s of stale) console.log('FAIL:', s);

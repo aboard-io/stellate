@@ -1,15 +1,15 @@
-# Ai que broma!
+# Oh, What a Joke! (Ai que broma!)
 # Chiquinha Gonzaga (1847-1935), 1885
 # Score: https://github.com/OpenScore/Lieder/tree/main/scores/Gonzaga%2C_Chiquinha/_/Ai_que_broma%21
 # Licence: CC0 1.0 (OpenScore). Encoded by OpenScore contributors.
 #
-# AI QUE BROMA: 132 BPM, C MAJOR, 3 tracks, 45 bars
+# OH, WHAT A JOKE!: 132 BPM, C MAJOR, 3 tracks, 45 bars
 # A comic theatre song from Rio with a Spanish swing in three.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "AI QUE BROMA", bpm: 132, scale: "MAJOR", id: "score-gonzaga-ai-que-broma", meter: {"num": 3, den: 4},
+  name: "OH, WHAT A JOKE!", bpm: 132, scale: "MAJOR", id: "score-gonzaga-ai-que-broma", meter: {"num": 3, den: 4},
   mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

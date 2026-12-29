@@ -12,10 +12,11 @@ let data = {
   name: "SCHERZO IN G MINOR", bpm: 216, id: "score-mayer-scherzo", meter: {"num": 3, den: 4},
   mix: {glue: 30, tape: 20},
   tempo: [
-    {bar: 0, bpm: 216, to: "HOLD"}, {bar: 61.5, bpm: 186, to: "HOLD"}, {bar: 101.25, bpm: 158.46, to: "LINE"},
-    {bar: 101.75, bpm: 133.38, to: "HOLD"}, {bar: 102, bpm: 186, to: "HOLD"},
-    {bar: 114, bpm: 182.59, to: "LINE"}, {bar: 116.75, bpm: 145.08, to: "HOLD"},
-    {bar: 117, bpm: 216, to: "HOLD"},
+    {bar: 0, bpm: 216, to: "HOLD"}, {bar: 61.5, bpm: 186, to: "HOLD"}, {bar: 101.25, bpm: 158.46, to: "HOLD"},
+    {bar: 101.5, bpm: 145.92, to: "HOLD"}, {bar: 101.75, bpm: 133.38, to: "HOLD"},
+    {bar: 102, bpm: 186, to: "HOLD"}, {bar: 114, bpm: 182.59, to: "LATE"},
+    {bar: 115.25, bpm: 165.54, to: "LINE"}, {bar: 116.5, bpm: 148.49, to: "HOLD"},
+    {bar: 116.75, bpm: 145.08, to: "HOLD"}, {bar: 117, bpm: 216, to: "HOLD"},
   ],
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

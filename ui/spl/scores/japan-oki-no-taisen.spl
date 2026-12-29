@@ -1,16 +1,16 @@
-# Oki no Taisen
+# The Battle at Sea (Oki no Taisen)
 # Traditional (unknown), 1895
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1981
 # Licence: Public Domain (Mutopia Project). Encoded by patrick stanistreet, Mutopia-2014/07/27-1981.
 # Dynamics: as printed in the score.
 #
-# OKI NO TAISEN: 110 BPM, G DORIAN, 1 tracks, 21 bars
+# THE BATTLE AT SEA: 110 BPM, G DORIAN, 1 tracks, 21 bars
 # A popular song from a Japanese collection of 1895. Its tune uses eight different notes.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "OKI NO TAISEN", bpm: 110, key: 7, scale: "DORIAN", prog: {text: "Gm F Am Gm", bars: 2},
+  name: "THE BATTLE AT SEA", bpm: 110, key: 7, scale: "DORIAN", prog: {text: "Gm F Am Gm", bars: 2},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,

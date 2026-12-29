@@ -1,0 +1,129 @@
+# The basic waves, organ registrations and fitted sounds of the former shelf.
+# The fitted instruments use the physical programs of AcousticModels.h on core 0.
+use "presets"
+use "universal-gm"
+let presets = []
+
+def single(name, family, group, about, op)
+  return patch({name: name, cat: family, group: group, about: about,
+    patch: {filter: 0, cut: 127, ops: [op]}})
+end
+
+def fitted(program)
+  let p = physical_program(physical_model_presets(), program)
+  return {type: "BUILT", inst: neural9_instrument(0, 0, program, program),
+    pos: 0, posY: p.pos, posZ: p.posY, damp: p.damp, snap: p.snap, cons: p.posZ,
+    breath: p.cons, level: 90, env: p.env}
+end
+
+push(presets, single("Sine wave", "Synth", "Lead", "A plain sine, the simplest tone there is.",
+  {type: "TABLE", table: "BASICS", pos: 0, posY: 64, posZ: 0, ratio: 3, level: 50}))
+
+push(presets, single("Triangle wave", "Synth", "Lead", "A triangle: soft, with a few odd harmonics.",
+  {type: "TABLE", table: "BASICS", pos: 42, posY: 64, posZ: 0, ratio: 3, level: 50}))
+
+push(presets, single("Saw wave", "Synth", "Lead", "A saw: every harmonic, bright.",
+  {type: "TABLE", table: "BASICS", pos: 85, posY: 64, posZ: 0, ratio: 3, level: 50}))
+
+push(presets, single("Pulse wave", "Synth", "Lead", "A pulse: hollow, or thin as it narrows.",
+  {type: "TABLE", table: "BASICS", pos: 127, posY: 64, posZ: 0, ratio: 3, level: 50}))
+
+push(presets, single("Pipe organ flutes", "Keys", "Organ", "The organ's soft flute ranks.",
+  {type: "PHYS", wave: 34, ratio: 3, keytrack: 1, pos: 0, posY: 64, posZ: 30,
+    damp: 50, level: 90, snap: 50, vel: 40, env: {a: 0, d: 100, s: 100, r: 110}, cons: 50, breath: 30}))
+
+push(presets, single("Pipe organ full", "Keys", "Organ", "Every rank drawn.",
+  {type: "PHYS", wave: 34, ratio: 3, keytrack: 1, pos: 127, posY: 64, posZ: 0,
+    damp: 50, level: 90, snap: 50, vel: 40, env: {a: 0, d: 100, s: 100, r: 110}, cons: 50, breath: 30}))
+
+push(presets, single("Tonewheels ballad", "Keys", "Organ", "Few drawbars and a slow rotary.",
+  {type: "PHYS", wave: 33, ratio: 3, keytrack: 1, pos: 0, posY: 0, posZ: 44,
+    damp: 50, level: 90, snap: 20, vel: 40, env: {a: 0, d: 100, s: 100, r: 25}, cons: 0, breath: 100}))
+
+push(presets, single("Tonewheels jazz", "Keys", "Organ", "The low three drawbars and percussion.",
+  {type: "PHYS", wave: 33, ratio: 3, keytrack: 1, pos: 32, posY: 90, posZ: 44,
+    damp: 50, level: 90, snap: 25, vel: 40, env: {a: 0, d: 100, s: 100, r: 25}, cons: 0, breath: 100}))
+
+push(presets, single("Tonewheels shout", "Keys", "Organ", "Every drawbar and a fast rotary.",
+  {type: "PHYS", wave: 33, ratio: 3, keytrack: 1, pos: 110, posY: 0, posZ: 127,
+    damp: 50, level: 90, snap: 62, vel: 40, env: {a: 0, d: 100, s: 100, r: 25}, cons: 0, breath: 60}))
+
+push(presets, single("Church bell", "Mallets", "Bells", "A cast bell and its slow beats.",
+  {type: "PHYS", wave: 3, pos: 86, posY: 43, damp: 21, level: 82, env: {a: 1, d: 3400, s: 0, r: 740}}))
+
+push(presets, single("Fitted tine piano", "Keys", "Electric piano", "A hammer on a tine beside a coil.",
+  fitted(171)))
+
+push(presets, single("Fitted reed piano", "Keys", "Electric piano", "A hammer on a reed in a charged plate.",
+  fitted(172)))
+
+push(presets, single("Fitted clav", "Keys", "Harpsichord and clav", "Strings pinned to an anvil.",
+  fitted(173)))
+
+push(presets, single("Fitted cathedral organ", "Keys", "Organ", "A large pipe organ.",
+  fitted(174)))
+
+push(presets, single("Fitted tonewheel organ", "Keys", "Organ", "A tonewheel organ.",
+  fitted(175)))
+
+push(presets, single("Fitted positive organ", "Keys", "Organ", "A small, bright pipe organ.",
+  fitted(176)))
+
+push(presets, single("Fitted violin", "Strings", "Violin", "A violin fitted to recordings.",
+  fitted(177)))
+
+push(presets, single("Fitted cello", "Strings", "Cello", "A cello fitted to recordings.",
+  fitted(178)))
+
+push(presets, single("Fitted chamber strings", "Strings", "Section", "A small string section.",
+  fitted(179)))
+
+push(presets, single("Fitted flute", "Woodwind", "Flute", "A concert flute fitted to recordings.",
+  fitted(180)))
+
+push(presets, single("Fitted marimba", "Mallets", "Mallets", "Rosewood bars over tubes.",
+  fitted(181)))
+
+push(presets, single("Fitted vibraphone", "Mallets", "Mallets", "Aluminum bars over tubes.",
+  fitted(182)))
+
+# The mallet and head assemblies in model-kit.js. Only the kettle is tuned.
+def membrane(name, tuned, strike, contact, low, values)
+  let drum = {
+    instrument: name,
+    parts: [
+      {id: "mallet", kind: "mallet", set: {}, fit: ["mass", "K"]},
+      {id: "head", kind: "drum", set: {strike: strike, principal: tuned, harmonic: tuned},
+        fit: ["density", "kettle", "radiation"]},
+    ],
+    joins: [{excite: "mallet", on: "head"}],
+    controls: [
+      {name: "Mallet", tip: "Contact stiffness", value: contact,
+        moves: [{part: "mallet", param: "K", lo: 10000000, hi: 3000000000, curve: "exp"}]},
+      {name: "Strike", tip: "Distance from center", value: values[0],
+        moves: [{part: "head", param: "strike", lo: low, hi: 0.85, curve: "linear"}]},
+      {name: "Cavity", tip: "Enclosed air volume", value: values[1],
+        moves: [{part: "head", param: "kettle", lo: 0.05, hi: 0.4, curve: "exp"}]},
+      {name: "Decay", tip: "Energy radiated by the head", value: values[2],
+        moves: [{part: "head", param: "radiation", lo: 20, hi: 2, curve: "exp"}]},
+    ],
+    gain: 1, play: {exciters: ["mallet"], dampers: [], soft: 0.3, loud: 1, release: 0}, radiate: [], lanes: [],
+  }
+  if tuned == 1
+    # Per-key compensation from ui/model-tuning.js
+    drum.keys = {
+      lo: 44,
+      cents: [0.5, -6.4, 18.8, 5.2, 8.3, -1.5, -7.9, -11, -2.9, -7.2, -9.2, -4.2, -14.3, -11.3, -10.9, -14.6, -16.7, -17.2, -11.5, -9, -5.7, -6.9, -7, -4.2, -6.4],
+      db: [17.8, 17.9, 17.9, 17.8, 17.6, 17.4, 17.3, 17.1, 16.9, 16.7, 16.5, 16.3, 15.9, 15.6, 15.2, 14.9, 14.5, 13.9, 13.5, 12.9, 12.3, 11.6, 10.8, 9.9, 8.9],
+    }
+    drum.range = [44, 68]
+  end
+  return {type: "BUILT", inst: drum, pos: 64, posY: 64, posZ: 64, damp: 50, snap: 50, cons: 50,
+    breath: 50, ratio: 3, level: 90, env: {a: 4, d: 1200, s: 95, r: 320}}
+end
+
+push(presets, single("Timpani, built", "Drums", "Tuned drum", "A tuned kettle drum.",
+  membrane("Timpani", 1, 0.6, 0.4, 0.2, [0.85, 0.3, 0.5])))
+
+push(presets, single("Concert bass drum, built", "Drums", "Tuned drum", "A large orchestral bass drum.",
+  membrane("Concert bass drum", 0, 0.25, 0.5, 0.05, [0.5, 0.5, 0.5])))

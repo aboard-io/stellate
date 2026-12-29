@@ -1,16 +1,16 @@
-# Menuet in G major, BWV Anh. 114
+# Minuet in G major (Menuet in G major), BWV Anh. 114
 # Christian Petzold (1677-1733), 1725
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=75
 # Licence: Public Domain (Mutopia Project). Encoded by Allen Garvin, Mutopia-2017/01/19-75.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# MENUET IN G: 126 BPM, G MAJOR, 2 tracks, 49 bars
+# MINUET IN G MAJOR: 126 BPM, G MAJOR, 2 tracks, 49 bars
 # A dance from the notebook for Anna Magdalena Bach. It was long thought to be by J. S. Bach.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "MENUET IN G", bpm: 126, key: 7, scale: "MAJOR", id: "score-bach-menuet-g", meter: {"num": 3, den: 4},
+  name: "MINUET IN G MAJOR", bpm: 126, key: 7, scale: "MAJOR", id: "score-bach-menuet-g", meter: {"num": 3, den: 4},
   mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

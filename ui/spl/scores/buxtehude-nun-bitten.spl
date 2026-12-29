@@ -1,16 +1,16 @@
-# Nun bitten wir den heiligen Geist, BuxWV 208
+# Now We Pray to the Holy Spirit (Nun bitten wir den heiligen Geist), BuxWV 208
 # Dieterich Buxtehude (c.1637-1707), 1690
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1683
 # Licence: Public Domain (Mutopia Project). Encoded by Dieter Leber, Mutopia-2009/06/23-1683.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# NUN BITTEN WIR: 58 BPM, G MAJOR, 3 tracks, 33 bars
+# NOW WE PRAY: 58 BPM, G MAJOR, 3 tracks, 33 bars
 # The hymn tune sings on top with added turns, over quiet inner parts.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "NUN BITTEN WIR", bpm: 58, key: 7, scale: "MAJOR", id: "score-buxtehude-nun-bitten",
+  name: "NOW WE PRAY", bpm: 58, key: 7, scale: "MAJOR", id: "score-buxtehude-nun-bitten",
   mix: {glue: 30, tape: 20}, meter: {"num": 4, den: 4},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

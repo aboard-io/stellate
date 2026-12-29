@@ -148,7 +148,7 @@ data.sections = [
 
 # ---- 1 SOPRANO
 let soprano = {
-  name: "SOPRANO", mode: "MONO", color: "PINK", level: 71.1, pan: -30, sends: [0, 15, 55], follow: "OFF",
+  name: "SOPRANO", mode: "MONO", color: "PINK", level: 73.6, pan: -30, sends: [0, 15, 55], follow: "OFF",
 }
 soprano.patterns = [
   {name: "VERSE 1", "len": 64, notes: [
@@ -186,7 +186,7 @@ alto.patterns = [
 
 # ---- 3 TENOR
 let tenor = {
-  name: "TENOR", mode: "MONO", color: "SKY", level: 60.1, pan: 10, sends: [0, 15, 55], follow: "OFF",
+  name: "TENOR", mode: "MONO", color: "SKY", level: 62.1, pan: 10, sends: [0, 15, 55], follow: "OFF",
   wordsFrom: 0,
 }
 tenor.patterns = [
@@ -205,7 +205,7 @@ tenor.patterns = [
 ]
 
 # ---- 4 BASS
-let bass = {name: "BASS", mode: "MONO", color: "TEAL", level: 87.5, pan: 30, sends: [0, 15, 55], follow: "OFF", wordsFrom: 0}
+let bass = {name: "BASS", mode: "MONO", color: "TEAL", level: 100, pan: 30, sends: [0, 15, 55], follow: "OFF", wordsFrom: 0}
 bass.patterns = [
   {name: "VERSE 1", "len": 64, notes: [
     [0, "F3", 7, 88], [8, "D3", 3, 88], [12, "F3", 3, 88],
@@ -222,7 +222,7 @@ bass.patterns = [
 ]
 
 # ---- 5 ORGAN
-let organ = {name: "ORGAN", mode: "POLY", color: "GREEN", level: 28.2, sends: [0, 0, 60], follow: "OFF"}
+let organ = {name: "ORGAN", mode: "POLY", color: "GREEN", level: 35.9, sends: [0, 0, 60], follow: "OFF"}
 organ.patterns = [
   {name: "BED", "len": 64, notes: [
     [0, "C4", 7, 70], [0, "F4", 7, 70], [8, "D4", 3, 70], [8, "D4", 3, 70], [12, "A3", 3, 70],
@@ -289,7 +289,7 @@ tenor.patch = {
 
 # BASS
 bass.patch = {
-  name: "Bass, sung", "filter": 0, cut: 127, width: 70, speech: {vib: 0},
+  name: "Bass, sung", gain: 0.85, "filter": 0, cut: 127, width: 70, speech: {vib: 0},
   ops: [
     {
       "type": "VOICE", cons: 50, breath: 41, env: {a: 1, d: 0, s: 100, r: 50}, table: "", morph: {stages: []},
@@ -309,6 +309,14 @@ organ.patch = {
     controls: {stops: 72, wind: 64, mouth: 50, chiff: 50, shake: 0, temper: 50, level: 90, tune: 0},
   },
 }
+
+# Ride the level down for the loudest attacks.
+soprano.patterns[1].lanes = [{dst: "LEVEL", on: 1, play: "LOOP", vals: [
+  72, 64, 59, 53, 53, 53, 57, 87, 93, 93, 93, 93, 93, 93, 93, 93,
+  93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93,
+  93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93,
+  93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93, 93,
+]}]
 
 data.tracks = [soprano, alto, tenor, bass, organ]
 song.put value=data

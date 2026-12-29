@@ -1,17 +1,17 @@
-# Kappore
+# Kappore Dance (Kappore)
 # Traditional (unknown), 1895
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1968
 # Licence: Public Domain (Mutopia Project). Encoded by patrick stanistreet, Mutopia-2014/07/27-1968.
 # The repeats printed in the score are left out.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# KAPPORE: 96 BPM, A DORIAN, 1 tracks, 34 bars
+# KAPPORE DANCE: 96 BPM, A DORIAN, 1 tracks, 34 bars
 # A lively dance song, here on the bamboo flute alone. Short phrases answer each other.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "KAPPORE", bpm: 96, key: 9, scale: "DORIAN", id: "score-kappore", meter: {"num": 2, den: 4},
+  name: "KAPPORE DANCE", bpm: 96, key: 9, scale: "DORIAN", id: "score-kappore", meter: {"num": 2, den: 4},
   mix: {glue: 30, tape: 20},
   fx: [
     {"type": "OFF", p: [0, 0, 0, 0]}, {"type": "OFF", p: [0, 0, 0, 0]},

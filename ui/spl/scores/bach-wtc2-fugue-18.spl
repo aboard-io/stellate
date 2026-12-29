@@ -35,7 +35,8 @@ let data = {
     ],
   },
   tempo: [
-    {bar: 0, bpm: 60, to: "HOLD"}, {bar: 105.375, bpm: 57, to: "LATE"}, {bar: 106.125, bpm: 45, to: "HOLD"},
+    {bar: 0, bpm: 60, to: "HOLD"}, {bar: 105.375, bpm: 57, to: "HOLD"}, {bar: 105.75, bpm: 54, to: "HOLD"},
+    {bar: 106.125, bpm: 45, to: "HOLD"},
   ],
 }
 

@@ -1,4 +1,4 @@
-# Vom Himmel hoch, da komm ich her
+# From Heaven Above to Earth I Come (Vom Himmel hoch, da komm ich her)
 # Martin Luther (1483-1546), 1539
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=630
 # Licence: CC BY 4.0 (Mutopia Project). Encoded by Klaus Rettinghaus, Mutopia-2014/03/21-630.
@@ -6,13 +6,13 @@
 # Set for choir by Gustav Schreck, 1915.
 # Dynamics: as printed in the score.
 #
-# VOM HIMMEL HOCH: 72 BPM, D MAJOR, 4 tracks, 9 bars
+# FROM HEAVEN ABOVE: 72 BPM, D MAJOR, 4 tracks, 9 bars
 # Four proud lines, each coming down the scale from the top note.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "VOM HIMMEL HOCH", bpm: 72, key: 2, scale: "MAJOR",
+  name: "FROM HEAVEN ABOVE", bpm: 72, key: 2, scale: "MAJOR",
   prog: {text: "D A7 B C# D G C# D Gmaj7 A Dmaj7 B7 Em B Bm G C#7 A A7 Bm A D C#7 F#m", bars: 1},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
@@ -121,7 +121,7 @@ alto.patterns = [
 ]
 
 # ---- 3 TENOR
-let tenor = {name: "TENOR", mode: "POLY", level: 70, pan: 5, sends: [28], follow: "OFF"}
+let tenor = {name: "TENOR", mode: "POLY", level: 48.3, pan: 5, sends: [28], follow: "OFF", wordsFrom: 0}
 tenor.patterns = [
   {name: "1-7", "len": 112, notes: [
     [0, "F#4", 4, 78], [4, "E4", 6, 78], [10, "D4", 2, 90], [12, "C#4", 4, 94],
@@ -142,7 +142,7 @@ tenor.patterns = [
 ]
 
 # ---- 4 BASS
-let bass = {name: "BASS", mode: "POLY", level: 72, pan: 14, sends: [28], follow: "OFF"}
+let bass = {name: "BASS", mode: "POLY", level: 61.7, pan: 14, sends: [28], follow: "OFF", wordsFrom: 0}
 bass.patterns = [
   {name: "1-7", "len": 112, notes: [
     [0, "D3", 4, 78], [4, "A3", 4, 78], [8, "B3", 4, 86], [12, "E3", 4, 94],

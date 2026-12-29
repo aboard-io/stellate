@@ -1,16 +1,16 @@
-# Menuet in G major, BWV Anh. 116
+# Minuet in G major (Menuet in G major), BWV Anh. 116
 # Anonymous (unknown), 1725
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=77
 # Licence: Public Domain (Mutopia Project). Encoded by Allen Garvin, Mutopia-2013/01/06-77.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# MENUET IN G MAJOR: 126 BPM, G MAJOR, 2 tracks, 61 bars
+# MINUET IN G MAJOR: 126 BPM, G MAJOR, 2 tracks, 61 bars
 # A cheerful dance with wide leaps.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "MENUET IN G MAJOR", bpm: 126, key: 7, scale: "MAJOR", prog: {text: "G D G D G C G D7 G D", bars: 1},
+  name: "MINUET IN G MAJOR", bpm: 126, key: 7, scale: "MAJOR", prog: {text: "G D G D G C G D7 G D", bars: 1},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,

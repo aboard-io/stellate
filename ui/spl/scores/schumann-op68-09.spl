@@ -27,8 +27,8 @@ let data = {
     loud: [[0, 54, 38, 54, 44, 38, 76, 54, 352, 54], [0, 54, 38, 54, 44, 38, 76, 54, 352, 54]],
   },
   tempo: [
-    {bar: 0, bpm: 66, to: "HOLD"}, {bar: 8, bpm: 118.8, to: "HOLD"}, {bar: 15.5, bpm: 99, to: "EARLY"},
-    {bar: 16, bpm: 66, to: "HOLD"},
+    {bar: 0, bpm: 66, to: "HOLD"}, {bar: 8, bpm: 118.8, to: "HOLD"}, {bar: 15.5, bpm: 99, to: "HOLD"},
+    {bar: 15.75, bpm: 77, to: "HOLD"}, {bar: 16, bpm: 66, to: "HOLD"},
   ],
 }
 

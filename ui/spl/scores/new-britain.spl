@@ -1,7 +1,7 @@
 # New Britain (Amazing Grace)
 # Traditional (unknown), 1831
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1283
-# Licence: Public Domain (Mutopia Project). Encoded by Steve Dunlop, Mutopia-2008/02/19-1283.
+# Licence: Public Domain (Mutopia Project). Encoded by Steve Dunlop, Mutopia-2008/02/19-1283. Tenor and bass sing the vowel “ah”.
 # The harmony is by E. O. Excell, 1900. Played twice.
 # The edition prints no dynamics: the phrasing here is ours.
 #
@@ -106,7 +106,7 @@ alto.patterns = [
 ]
 
 # ---- 3 TENOR
-let tenor = {name: "TENOR", mode: "POLY", level: 70, pan: 5, sends: [28], follow: "OFF"}
+let tenor = {name: "TENOR", mode: "POLY", level: 38.3, pan: 5, sends: [28], follow: "OFF", vowel: "AH"}
 tenor.patterns = [
   {name: "0-7", "len": 96, notes: [
     [8, "G3", 4, 78], [12, "D3", 8, 78],
@@ -127,7 +127,7 @@ tenor.patterns = [
 ]
 
 # ---- 4 BASS
-let bass = {name: "BASS", mode: "POLY", level: 72, pan: 14, sends: [28], follow: "OFF"}
+let bass = {name: "BASS", mode: "POLY", level: 81.9, pan: 14, sends: [28], follow: "OFF", vowel: "AH"}
 bass.patterns = [
   {name: "0-7", "len": 96, notes: [
     [8, "G2", 4, 78], [12, "G2", 8, 78],

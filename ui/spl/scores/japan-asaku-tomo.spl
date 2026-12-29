@@ -1,16 +1,16 @@
-# Asaku Tomo
+# Though It Is Shallow (Asaku Tomo)
 # Traditional (unknown), 1895
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=1979
 # Licence: Public Domain (Mutopia Project). Encoded by patrick stanistreet, Mutopia-2014/07/27-1979.
 # The edition prints no dynamics: the phrasing here is ours.
 #
-# ASAKU TOMO: 120 BPM, C MAJOR, 1 tracks, 28 bars
+# THOUGH IT IS SHALLOW: 120 BPM, C MAJOR, 1 tracks, 28 bars
 # A popular song from a Japanese collection of 1895, marked Moderato. Its tune uses seven different notes.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "ASAKU TOMO", bpm: 120, scale: "MAJOR", prog: {text: "F D", bars: 5},
+  name: "THOUGH IT IS SHALLOW", bpm: 120, scale: "MAJOR", prog: {text: "F D", bars: 5},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
       47, 100, 0, 42, 42, 47, 100, 0, 42, 42, 47, 100,

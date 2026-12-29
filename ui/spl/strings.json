@@ -1,6 +1,6 @@
 {
  "about": "The words SPL scripts show people, an id each (the text's hash), for translation: tools/spl_strings.mjs. {name} is a placeholder to keep as it is; max, where there is one, the most characters the place it is shown holds.",
- "count": 10616,
+ "count": 10640,
  "strings": [
   {
    "id": "001698d357",
@@ -1820,6 +1820,13 @@
    ]
   },
   {
+   "id": "06766adbde",
+   "text": "A plain sine, the simplest tone there is.",
+   "at": [
+    "presets/registrations:19 single(about)"
+   ]
+  },
+  {
    "id": "06799048f0",
    "text": "Most people stop near 10 dB, as S. S. Stevens found. For that an amplifier needs ten times the power.",
    "at": [
@@ -1925,6 +1932,13 @@
    "text": "Ab Db Ab Eb7 Ab C7 Fm C/Db",
    "at": [
     "scores/chopin-nocturne-op32-2:16 map:text"
+   ]
+  },
+  {
+   "id": "06cbe3a4cb",
+   "text": "Distance from center",
+   "at": [
+    "presets/registrations:103 map:tip"
    ]
   },
   {
@@ -5446,7 +5460,8 @@
    "id": "1216226018",
    "text": "Rosewood bars over tubes.",
    "at": [
-    "presets/kinds:619 map:about"
+    "presets/kinds:619 map:about",
+    "presets/registrations:84 single(about)"
    ]
   },
   {
@@ -7206,7 +7221,7 @@
    "id": "186479a0cf",
    "text": "C G Am Fmaj7 G7 G7 C C",
    "at": [
-    "scores/joplin-solace:26 map:text"
+    "scores/joplin-solace:14 map:text"
    ]
   },
   {
@@ -7450,6 +7465,13 @@
    ]
   },
   {
+   "id": "1948a66aa1",
+   "text": "Every rank drawn.",
+   "at": [
+    "presets/registrations:35 single(about)"
+   ]
+  },
+  {
    "id": "194c295330",
    "text": "Recorded orchestral chimes.",
    "at": [
@@ -7601,7 +7623,7 @@
    "id": "19c58e3cbf",
    "text": "Em Em B B7 F# F B D E7 Em7 E Am7 F# D# D7 Dm7 B",
    "at": [
-    "scores/chopin-prelude-4:36 map:text"
+    "scores/chopin-prelude-4:40 map:text"
    ]
   },
   {
@@ -9676,6 +9698,13 @@
    "max": 40
   },
   {
+   "id": "2048ab7ba3",
+   "text": "Strings pinned to an anvil.",
+   "at": [
+    "presets/registrations:60 single(about)"
+   ]
+  },
+  {
    "id": "204bafee3b",
    "text": "Go back to the pipe tune, and change four places in it.",
    "at": [
@@ -10747,7 +10776,8 @@
    "id": "23c3ece876",
    "text": "A hammer on a reed in a charged plate.",
    "at": [
-    "presets/kinds:571 map:about"
+    "presets/kinds:571 map:about",
+    "presets/registrations:57 single(about)"
    ]
   },
   {
@@ -13291,7 +13321,7 @@
    "id": "2b90c48de5",
    "text": "LOW WATER: {len(song.sections)} SECTIONS",
    "at": [
-    "songs/low-water:87 say"
+    "songs/low-water:90 say"
    ],
    "vars": [
     "len(song.sections)"
@@ -13804,7 +13834,8 @@
    "id": "2d5c95a55d",
    "text": "Aluminum bars over tubes.",
    "at": [
-    "presets/kinds:625 map:about"
+    "presets/kinds:625 map:about",
+    "presets/registrations:87 single(about)"
    ]
   },
   {
@@ -14795,6 +14826,17 @@
    "id": "300a061f8c",
    "text": "LOOP",
    "at": [
+    "scores/bach-wtc1-fugue-22:266 map:play",
+    "scores/bach-wtc1-fugue-22:358 map:play",
+    "scores/bach-wtc1-fugue-7:271 map:play",
+    "scores/bach-wtc1-prelude-21:179 map:play",
+    "scores/bach-wtc1-prelude-22:193 map:play",
+    "scores/bach-wtc1-prelude-22:239 map:play",
+    "scores/joplin-entertainer:429 map:play",
+    "scores/joplin-entertainer:444 map:play",
+    "scores/joplin-solace:294 map:play",
+    "scores/joplin-solace:316 map:play",
+    "scores/joplin-solace:377 map:play",
     "songs/band-acid-house:257 map:play",
     "songs/band-acid-house:285 map:play",
     "songs/band-acid-house:357 map:play",
@@ -14850,6 +14892,7 @@
     "songs/band-jazz:1562 map:play",
     "songs/band-jazz:1782 map:play",
     "songs/band-jazz:1791 map:play",
+    "songs/choir:314 map:play",
     "songs/first-light:163 map:play",
     "songs/first-light:172 map:play",
     "songs/first-light:174 map:play",
@@ -14885,6 +14928,8 @@
     "songs/river:639 map:play",
     "songs/river:640 map:play",
     "songs/river:688 map:play",
+    "songs/turnstile:500 map:play",
+    "songs/turnstile:502 map:play",
     "studios/chord-compass:58 action_btn(label)"
    ]
   },
@@ -14988,7 +15033,7 @@
    "id": "303ea1995e",
    "text": "Dm Dm7 Dm",
    "at": [
-    "scores/dvorak-american-lento:29 map:text"
+    "scores/dvorak-american-lento:30 map:text"
    ]
   },
   {
@@ -19203,6 +19248,13 @@
    ]
   },
   {
+   "id": "3d0e58b2df",
+   "text": "Enclosed air volume",
+   "at": [
+    "presets/registrations:105 map:tip"
+   ]
+  },
+  {
    "id": "3d246d3a34",
    "text": "In the drum editor each row can have a length of its own. That is all it takes.",
    "at": [
@@ -20181,7 +20233,7 @@
    "id": "40b516c0a8",
    "text": "FUGUE ON A SUBJECT: {len(order)} VOICES, {len(song.sections)} SECTIONS",
    "at": [
-    "songs/fugue-stellate:55 say"
+    "songs/fugue-stellate:56 say"
    ],
    "vars": [
     "len(order)",
@@ -23132,6 +23184,13 @@
    ]
   },
   {
+   "id": "4a3e015f93",
+   "text": "Energy radiated by the head",
+   "at": [
+    "presets/registrations:107 map:tip"
+   ]
+  },
+  {
    "id": "4a4756763b",
    "text": "MATRIX 1003 ENVELOPES",
    "at": [
@@ -25128,6 +25187,13 @@
    "max": 40
   },
   {
+   "id": "50f6a8f6e7",
+   "text": "A cello fitted to recordings.",
+   "at": [
+    "presets/registrations:75 single(about)"
+   ]
+  },
+  {
    "id": "50f700d6e2",
    "text": "In a tone language the words are already half a melody.",
    "at": [
@@ -26699,7 +26765,8 @@
    "id": "55f7d10d38",
    "text": "A hammer on a tine beside a coil.",
    "at": [
-    "presets/kinds:565 map:about"
+    "presets/kinds:565 map:about",
+    "presets/registrations:54 single(about)"
    ]
   },
   {
@@ -26925,7 +26992,7 @@
    "id": "56cbafbf20",
    "text": "Em Dm/G Am7 Em G C Cmaj7",
    "at": [
-    "scores/satie-je-te-veux:33 map:text"
+    "scores/satie-je-te-veux:38 map:text"
    ]
   },
   {
@@ -30120,6 +30187,13 @@
    ]
   },
   {
+   "id": "60cdc7cb7a",
+   "text": "A concert flute fitted to recordings.",
+   "at": [
+    "presets/registrations:81 single(about)"
+   ]
+  },
+  {
    "id": "60d2a1ce34",
    "text": "Low tone",
    "at": [
@@ -33183,6 +33257,13 @@
    ]
   },
   {
+   "id": "69efe366f2",
+   "text": "A pulse: hollow, or thin as it narrows.",
+   "at": [
+    "presets/registrations:28 single(about)"
+   ]
+  },
+  {
    "id": "69f06433e9",
    "text": "Keep what you like",
    "at": [
@@ -35915,6 +35996,13 @@
     "racks/sextant-fog-signal:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "7294c948ab",
+   "text": "The organ's soft flute ranks.",
+   "at": [
+    "presets/registrations:31 single(about)"
+   ]
   },
   {
    "id": "7298b06831",
@@ -41360,7 +41448,7 @@
    "id": "8534c7ea5d",
    "text": "Db Db/Eb Ab7 Db Db/Eb Ab7 Db Dbm Bb E Ab Gb C Db",
    "at": [
-    "scores/clara-liebst-du:32 map:text"
+    "scores/clara-liebst-du:37 map:text"
    ]
   },
   {
@@ -41632,6 +41720,13 @@
    "text": "A buzzing string on a curved bridge.",
    "at": [
     "presets/kinds:692 map:about"
+   ]
+  },
+  {
+   "id": "862df3d235",
+   "text": "A cast bell and its slow beats.",
+   "at": [
+    "presets/registrations:51 single(about)"
    ]
   },
   {
@@ -43696,7 +43791,7 @@
    "id": "8cc2103d43",
    "text": "A G#/A E Bm/A E7 G Bm F E",
    "at": [
-    "scores/borodin-nocturne:29 map:text"
+    "scores/borodin-nocturne:30 map:text"
    ]
   },
   {
@@ -50617,6 +50712,13 @@
    "max": 40
   },
   {
+   "id": "a2522255fa",
+   "text": "A saw: every harmonic, bright.",
+   "at": [
+    "presets/registrations:25 single(about)"
+   ]
+  },
+  {
    "id": "a25bf64548",
    "text": "Listen for five notes with two narrow gaps in them, which no blues or pop scale has, played by a New York sort of band",
    "at": [
@@ -54981,6 +55083,13 @@
    ]
   },
   {
+   "id": "b07ae7e0bd",
+   "text": "A small string section.",
+   "at": [
+    "presets/registrations:78 single(about)"
+   ]
+  },
+  {
    "id": "b07dfb0b2d",
    "text": "the model shapes its own decay: the skin under the bridge takes the strings' energy quickly",
    "at": [
@@ -55656,6 +55765,13 @@
    "text": "A page can trust the player with a great deal.",
    "at": [
     "studios/writing-beats:19 carrying(recap)"
+   ]
+  },
+  {
+   "id": "b31fd4fc88",
+   "text": "The low three drawbars and percussion.",
+   "at": [
+    "presets/registrations:43 single(about)"
    ]
   },
   {
@@ -56903,6 +57019,13 @@
    ]
   },
   {
+   "id": "b71498e901",
+   "text": "mallet",
+   "at": [
+    "presets/registrations:110 map:play"
+   ]
+  },
+  {
    "id": "b7152342a2",
    "text": "Size",
    "at": [
@@ -57937,6 +58060,7 @@
    "id": "ba4f64fad8",
    "text": "A large pipe organ.",
    "at": [
+    "presets/registrations:63 single(about)",
     "presets/programs:117 map:about"
    ]
   },
@@ -58729,6 +58853,13 @@
    "text": "Start the buzzing reese on F2 to double the sub an octave up, then try Ab and C to outline F minor. Leave gaps for the snare so you can hear its sharp attack through the buzz.",
    "at": [
     "studios/drum-and-bass:172 because(why)"
+   ]
+  },
+  {
+   "id": "bcac9a42fd",
+   "text": "A violin fitted to recordings.",
+   "at": [
+    "presets/registrations:72 single(about)"
    ]
   },
   {
@@ -64559,7 +64690,7 @@
    "id": "cf5dea2f64",
    "text": "F Fmaj7 F Bb F C7 F C Fmaj7 F A7 Dm C",
    "at": [
-    "scores/schumann-traumerei:35 map:text"
+    "scores/schumann-traumerei:40 map:text"
    ]
   },
   {
@@ -71330,6 +71461,13 @@
    "max": 160
   },
   {
+   "id": "e5769d66f4",
+   "text": "A tonewheel organ.",
+   "at": [
+    "presets/registrations:66 single(about)"
+   ]
+  },
+  {
    "id": "e580a84ba4",
    "text": "The notes are close together. Hear them with one sound, then with two.",
    "at": [
@@ -71776,6 +71914,13 @@
    ]
   },
   {
+   "id": "e6c97e3e5b",
+   "text": "A tuned kettle drum.",
+   "at": [
+    "presets/registrations:125 single(about)"
+   ]
+  },
+  {
    "id": "e6cc228f74",
    "text": "Choose the bass",
    "at": [
@@ -71983,6 +72128,13 @@
    ]
   },
   {
+   "id": "e76b929846",
+   "text": "Every drawbar and a fast rotary.",
+   "at": [
+    "presets/registrations:47 single(about)"
+   ]
+  },
+  {
    "id": "e76c5bf178",
    "text": "Whistle",
    "at": [
@@ -72123,6 +72275,13 @@
     "racks/orrery-driftwood:4 @title"
    ],
    "max": 40
+  },
+  {
+   "id": "e7df8b5b86",
+   "text": "A small, bright pipe organ.",
+   "at": [
+    "presets/registrations:69 single(about)"
+   ]
   },
   {
    "id": "e7e42dd8ec",
@@ -73617,6 +73776,13 @@
    "text": "WEST 246 SEQ",
    "at": [
     "libraries/west200-control:272 @module"
+   ]
+  },
+  {
+   "id": "ebb530d3fb",
+   "text": "Few drawbars and a slow rotary.",
+   "at": [
+    "presets/registrations:39 single(about)"
    ]
   },
   {
@@ -76015,7 +76181,7 @@
    "id": "f34690fe4a",
    "text": "Gm Bb/G Cm A D7 Eb Bb7 Dm",
    "at": [
-    "scores/hensel-schwanenlied:30 map:text"
+    "scores/hensel-schwanenlied:32 map:text"
    ]
   },
   {
@@ -77041,6 +77207,13 @@
    "text": "A cube of analog waves five voices wide over a low octave.",
    "at": [
     "presets/synth:384 map:about"
+   ]
+  },
+  {
+   "id": "f6c5e74222",
+   "text": "A triangle: soft, with a few odd harmonics.",
+   "at": [
+    "presets/registrations:22 single(about)"
    ]
   },
   {
@@ -78875,6 +79048,13 @@
    "max": 180
   },
   {
+   "id": "fca0b35cc2",
+   "text": "A large orchestral bass drum.",
+   "at": [
+    "presets/registrations:128 single(about)"
+   ]
+  },
+  {
    "id": "fca0f1d344",
    "text": "Tap blocks 5 and 6 to make them HALF. Leave the last block rolling.",
    "at": [
@@ -79259,7 +79439,7 @@
    "id": "fdac0c4067",
    "text": "Cm G Cm Cm Bb Eb",
    "at": [
-    "scores/mayer-scherzo:30 map:text"
+    "scores/mayer-scherzo:31 map:text"
    ]
   },
   {
@@ -79289,6 +79469,13 @@
    "text": "The player hums into the horn, blows hard and tongues each note.",
    "at": [
     "presets/woodwind:502 map:about"
+   ]
+  },
+  {
+   "id": "fddc0e5d74",
+   "text": "Contact stiffness",
+   "at": [
+    "presets/registrations:101 map:tip"
    ]
   },
   {

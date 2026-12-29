@@ -201,7 +201,7 @@ alto.patterns = [
 
 # ---- 3 TENOR
 let tenor = {
-  name: "TENOR", mode: "MONO", color: "SKY", level: 60.1, pan: 10, sends: [0, 15, 55], div: 0, follow: "OFF",
+  name: "TENOR", mode: "MONO", color: "SKY", level: 53.4, pan: 10, sends: [0, 15, 55], div: 0, follow: "OFF",
   wordsFrom: 0,
 }
 tenor.patterns = [
@@ -215,7 +215,7 @@ tenor.patterns = [
 
 # ---- 4 BASS
 let bass = {
-  name: "BASS", mode: "MONO", color: "TEAL", level: 87.5, pan: 30, sends: [0, 15, 55], div: 0, follow: "OFF",
+  name: "BASS", mode: "MONO", color: "TEAL", level: 90.4, pan: 30, sends: [0, 15, 55], div: 0, follow: "OFF",
   wordsFrom: 0,
 }
 bass.patterns = [
@@ -229,7 +229,7 @@ bass.patterns = [
 
 # ---- 5 ORGAN
 let organ = {
-  name: "ORGAN", mode: "POLY", color: "GREEN", level: 28.2, sends: [0, 0, 60], div: 0, follow: "OFF",
+  name: "ORGAN", mode: "POLY", color: "GREEN", level: 35.8, sends: [0, 0, 60], div: 0, follow: "OFF",
 }
 organ.patterns = [
   {name: "BED", "len": 64,

@@ -28,14 +28,14 @@ test('twelve unbent songs, two seconds of stereo each',async()=>{
   const baseline = {
     "acid-jam": "88373201790d9547586c91504467e5667439026445cdae2d7be0d13d4b59c731",
     "acid-line": "75a786a13e75a1fb85e84f58b9e0a9c41c48a99609951d2d3461e93fd5d9a46b",
-    "band-acid-house": "8cf2c811cedc215a7f425903b51aa6d4bd6bd07cd8c258e60e3868e337699ef1",
+    "band-acid-house": "b4fdc6a3c0aeeec20c53fb21dc4dbaf3000309f0bf7a5a4b10ec719f1b37bbb4",
     "band-afrobeat": "aa4cd9fe142b957afe458be8c596032b35bbb7c4216faa1ad6ef9236cb8c6206",
-    "band-bossa": "1c069e6e7f69028cb28802221af8190b0001f6f5496f7a0188e163e3e845f360",
-    "band-jazz": "53da0385c0f0711b6c4c1960129735838a2bac324eb22ef401e333a5f8f84278",
+    "band-bossa": "7bf2452addaef3a6e5056ccb84e389d8873f7eadc4cb5458860e94cd870c3509",
+    "band-jazz": "31540cca0c3c66d6a7298d49576cf64e02efb055abeaeedfaaa375d7c3ea66c1",
     "band-river-road": "75651334bf65c0995c851db27c26345772e316ab3f78097d40f50b684f272ac7",
     "channel-88": "2b73e822310e9b4cf59a80cffc27364ecbc0056a83c5288b16885783767f0494",
     "chant-beat": "1c627be430aa8c687d89a31a42c3a85d844458031c9f8b3a1ee0916fa945c87f",
-    "choir": "6ee4c78cef50a76dea7f94c79fcbe88309e8957b4a0c73ccef6bd87c984b67c8",
+    "choir": "d7125c3038281728c4d4824b49c613d5b38bcd4ecf932dd5e4cb278a4727e050",
     "euclid": "5e8810728e330548bb9e00df8264eaed84f097209710ff56b491814c80a24ee5",
     "first-light": "c99a3aefa4f9658813b4a199c85c9e2a5d32be5984aae8284f8c177ac3875ab1"
 };

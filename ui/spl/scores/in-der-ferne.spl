@@ -1,4 +1,4 @@
-# In der Ferne
+# Far Away (In der Ferne)
 # Friedrich Silcher (1789-1860), 1855
 # Score: https://www.mutopiaproject.org/cgibin/piece-info.cgi?id=732
 # Licence: CC BY 4.0 (Mutopia Project). Encoded by Klaus Rettinghaus, Mutopia-2014/03/23-732.
@@ -6,13 +6,13 @@
 # Set for choir by Friedrich Ernst Koch, 1915.
 # Dynamics: as printed in the score.
 #
-# IN DER FERNE: 80 BPM, A MAJOR, 4 tracks, 8 bars
+# FAR AWAY: 80 BPM, A MAJOR, 4 tracks, 8 bars
 # A quiet song of parting, for choir.
 # Change anything and RUN. A note is [step, pitch, length, velocity]; the length is 1 and the velocity 100 when left off.
 # A sound says only what differs from an empty one.
 
 let data = {
-  name: "IN DER FERNE", bpm: 80, key: 9, scale: "MAJOR",
+  name: "FAR AWAY", bpm: 80, key: 9, scale: "MAJOR",
   prog: {text: "A D A A E7 E7 E B B E B B E D F#m7 A Bm A C#m A", bars: 1},
   buses: [{name: "Hall", color: "TEAL", level: 62, inserts: [{"type": "VERBLAB", p: [
       50.399932, 33.8, 8, 100, 18.181818, 50, 30, 0, 71.428571, 0, 64, 42,
@@ -119,7 +119,7 @@ alto.patterns = [
 ]
 
 # ---- 3 TENOR
-let tenor = {name: "TENOR", mode: "POLY", level: 70, pan: 5, sends: [28], follow: "OFF"}
+let tenor = {name: "TENOR", mode: "POLY", level: 48.8, pan: 5, sends: [28], follow: "OFF", wordsFrom: 0}
 tenor.patterns = [
   {name: "1-10", "len": 128, notes: [
     [0, "C#4", 2, 66], [2, "D4", 2, 82], [4, "E4", 6, 81], [10, "C#4", 2, 78], [12, "D4", 2, 77],
@@ -137,7 +137,7 @@ tenor.patterns = [
 ]
 
 # ---- 4 BASS
-let bass = {name: "BASS", mode: "POLY", level: 72, pan: 14, sends: [28], follow: "OFF"}
+let bass = {name: "BASS", mode: "POLY", level: 42.2, pan: 14, sends: [28], follow: "OFF", wordsFrom: 0}
 bass.patterns = [
   {name: "1-10", "len": 128, notes: [
     [0, "A3", 2, 66], [2, "A3", 2, 82], [4, "A3", 6, 81], [10, "A3", 2, 78], [12, "D3", 2, 77],
