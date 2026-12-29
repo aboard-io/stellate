@@ -468,6 +468,7 @@ declare var S88Sung: Record<string, any>;
 declare var S88Heard: Record<string, any>;
 declare var S88Lock: Record<string, any>;
 declare var S88ChordMove: { after(was: Song, is: Song): Op[]; drawnAnew(was: Song, is: Song, ops: Op[]): Op[]; doubled(s: Song): number[]; goes(tr: Track): boolean };
+declare var S88SectionCut: Record<string, any>;
 declare var S88Chalk: Record<string, any>;
 declare var S88Doc: S88DocApi;
 declare var S88Automata: S88AutomataApi;

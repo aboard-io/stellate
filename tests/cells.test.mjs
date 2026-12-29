@@ -215,6 +215,17 @@ test('a part too long for one pattern is cut where a clip needs it, and is one p
   assert.deepEqual(part(heard(n, 0), 0, 536), part(heard(s, 0), 0, 536));
   same(done(n, K.trim(n, 0, 0, null, 40)), s);
 });
+test('a long progression can be cut for a clip, then joined without moving the chords', () => {
+  const s=song();
+  s.sections[0].bars=40;
+  s.progs[0].chords=['I','IV','V'].map(deg=>({deg,q:'MAJ',beats:23}));
+  const names=x=>Array.from({length:160},(_,i)=>w.S88Lock.chordAt(x,i*4).symbol.deg);
+  const n=done(s,K.trim(s,0,0,null,33.5));
+  assert.deepEqual(names(n),names(s));
+  const back=done(n,K.trim(n,0,0,null,40));
+  assert.deepEqual(names(back),names(s));
+  assert.deepEqual(back.sections,s.sections);
+});
 test('a note changed by hand in a trimmed clip is changed when it is pulled out', () => {
   const s = song(), n = O.clone(done(s, K.trim(s, 0, 4, null, 6))), pat = n.tracks[0].patterns[E.sceneOf(n, 1).pats[0]];
   pat.notes.find(q => q.n === 60).n = 48;
