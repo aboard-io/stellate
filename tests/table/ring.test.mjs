@@ -40,6 +40,42 @@ if (process.env.S88_CRASH_WAV) {
     const x = mono(140.25, .6);
     for (let f = 1700; f <= 1900; f += 2) assert(level(x, f) < -65, f + ' Hz');
   });
+  // Resolved peaks in 700–3200 Hz, separated by at least 24 Hz.
+  // Average over the passage so a single sharp break can't decide it.
+  function lines(t, seconds) {
+    let count = 0;
+    for (let at = t; at < t + seconds; at += .25) {
+      const x = mono(at, .25);
+      for (let i = 0; i < x.length; ++i) x[i] *= 1 - Math.cos(2 * Math.PI * i / x.length);
+      // Goertzel on 4 Hz Hann bins, same amplitude convention as level().
+      const band = Array.from({ length: 626 }, (_, k) => {
+        const c = 2 * Math.cos(2 * Math.PI * (700 + 4*k) / SR);
+        let a = 0, b = 0;
+        for (let i = 0; i < x.length; ++i) {
+          const y = x[i] + c*a - b;
+          b = a;
+          a = y;
+        }
+        return db(2 * Math.sqrt(a*a + b*b - c*a*b) / x.length);
+      });
+      for (let i = 3; i < band.length - 3; ++i) {
+        if (band[i] > -50 && band[i] > 10 + Math.max(band[i-3], band[i+3])) {
+          ++count;
+          i += 5;
+        }
+      }
+    }
+    return count / (4 * seconds);
+  }
+  test('the loose tubes still ring above the roll after the first bounce', () => {
+    assert(lines(144, 1) >= 1);
+  });
+  test('many upper pitches carry through the strain and the second collapse', () => {
+    for (const t of [154,158,164]) {
+      const n = lines(t, 2);
+      assert(n >= 6, t + ' s averaged ' + n + ' lines');
+    }
+  });
   test('the 88 Hz wire no longer dominates the wreck', () => {
     for (const t of [163,165,167,169]) {
       const x = mono(t, 1);

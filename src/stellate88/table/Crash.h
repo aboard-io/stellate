@@ -54,8 +54,8 @@ class Crash {
             const float l = 2 * s.half.z, r = s.radius, ri = std::max(0.f, r - .1f);
             const float f = 3.5608f * speed * .5f * std::sqrt(r*r + ri*ri) / (l*l);
             const float air = 17150 / (l + 1.22f * r);
-            excite(at, delay, amp, {{f,32,.46f},{2.7565f*f,65,.24f},{5.404f*f,85,.13f},{8.933f*f,95,.08f},
-                {air,19,1.1f},{2*air,33,.48f},{3*air,49,.23f},{83,41,.4f}}, .056f);
+            excite(at, delay, 1.45f*amp, {{f,15,.78f},{2.7565f*f,31,.48f},{5.404f*f,54,.28f},{8.933f*f,76,.18f},
+                {air,17,.98f},{2*air,29,.48f},{3*air,44,.23f},{83,41,.4f}}, .056f);
         } else if (p.of == Of::ROSEWOOD && s.shape == Solid::BOX) {
             // The undercuts tune the 36..21 cm blanks over three octaves.
             const float f = 130.813f * s88m::exp2((36 - 2*s.half.y) * .2f);
@@ -163,6 +163,7 @@ public:
                  {2.38f*f,64,.32f},{3.1f*f,88,.28f},{3.63f*f,96,.25f},{4.21f*f,110,.24f}},.31f);
         }
     }
+    void creak(Vec at, float load) { wreck.creak(at,load); }
     void scrape(int id, Vec at, float speed, float load) {
         wreck.rub(id,at,speed,load);
     }

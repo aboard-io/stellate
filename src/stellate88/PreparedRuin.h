@@ -37,7 +37,7 @@ public:
     static Held held(const Strings& s, int key);
     void jolt(Strings& s, float how);                   // the whole of it falls: every damper leaps, and all the strings say so
     // After plate failure each wire has its own moving termination.
-    void burst(Strings& s, float how, uint32_t plate, bool broken = true, int first = 0, int end = MANY);
+    void burst(Strings& s, float how, uint32_t plate, bool broken = true, int first = 0, int end = MANY, float lift = 0);
     void resonate(float* l, float* r, int n);
     void choke(int key);
     void damp(const Strings& s);
@@ -78,6 +78,9 @@ private:
     int leap = 0, ticks = 0;
     // Four adjacent courses of the same unison. Keep the hot oscillator
     // vectors together, separate from the slower pitch controls.
+    static constexpr int UNISON = 3, MODES = UNISON + 2;
+    static int wireOf(int m) { return m < UNISON ? m : 0; }
+    static int partialOf(int m) { return m < UNISON ? 0 : m - UNISON + 1; }
     struct Bank {
         float x[4], y[4], c[4], sn[4], buzz[4], gap[4];
         struct Pin { float angle, target, radius, glide, push; int samples, delay; } pin[4];
@@ -86,7 +89,7 @@ private:
             pin[lane] = {};
             x[lane] = y[lane] = c[lane] = sn[lane] = 0;
         }
-    } modes[MANY/4][3] {};
+    } modes[MANY/4][MODES] {}; // three fundamentals and two upper partials of the first wire
     static_assert(MANY % 4 == 0);
     int remaining = 0, untilTurn = 0;
     bool hurt = false;                                  // something about it is no longer whole

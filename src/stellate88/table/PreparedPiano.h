@@ -647,9 +647,15 @@ public:
         const float speed = impulse / (impulse + 12);
         for (int i = 0; i < IRON; ++i) iX[i] += speed / (1 + .3f*float(i));
         rings = int(10*rate);
+        // Pins travel with the casting. Each bounce drives the wires
+        // still anchored to it, even after the timber has stopped.
+        if (b.life.burst && impulse > .6f)
+            s.ruin.burst(s,.52f*speed,b.grain + uint32_t(impulse*7919));
     }
     void transmitted(World&, const Blow& q, float dv) override {
-        if (!b.life.burst && dv > .08f) s.ruin.burst(s,.21f*dv,q.n,false);
+        if (dv <= .08f) return;
+        if (!b.life.burst) s.ruin.burst(s,.21f*dv,q.n,false);
+        else if (b.shear < 1) s.ruin.burst(s,.52f*dv,q.n);
     }
 
     // Integrate stress even after the rigid bodies sleep: the wires
@@ -706,7 +712,10 @@ public:
                 const auto& line = PIANO_SCALE[first];
                 const Vec pin = point(pose,{line.x0,line.y0,93});
                 const float strain = std::min(1.f,std::sqrt(energy/32));
-                s.ruin.burst(s,1.8f*strain,seed,true,std::max(0,first-4),std::min(KEYS,first+12));
+                // A portion of the release travels along the whole
+                // rail. The largest motion stays near the torn pins.
+                s.ruin.burst(s,.18f*strain,seed);
+                s.ruin.burst(s,.95f*strain,seed+13,true,std::max(0,first-4),std::min(KEYS,first+12));
                 if (w.rings) w.rings->fracture(pin,.48f*strain,{48,12,0},true);
             }
         }
@@ -716,6 +725,21 @@ public:
         if (b.shear < 1) {
             const float before = b.shear;
             b.shear += dt * fatigue * (.062f*load + .037f*total/120000);
+            // As the remaining fasteners yield, the rail bows away
+            // from the bridge. Pull successive groups of pins sharp
+            // before the casting drops and the tension falls.
+            // This stretch is elastic. The next slip or buckle
+            // releases it, leaving the actual pin settings in Wear.
+            if (!w.silent && b.shear > .81f) for (int k = 0; k < 11; ++k) {
+                const uint32_t seed = b.grain + uint32_t(k)*3911u;
+                const float limit = .81f + .185f*World::some(seed);
+                if (before >= limit || b.shear < limit) continue;
+                const int first = k*8;
+                const float lift = load * (.36f + .62f*World::some(seed+1));
+                const auto& line = PIANO_SCALE[first];
+                if (w.rings) w.rings->creak(point(pose,{line.x0,line.y0,93}),lift);
+                s.ruin.burst(s,.74f*lift,seed,true,first,first+8,lift);
+            }
             if (b.lid >= 0 && b.boards) {
                 const auto& lidForm = F::LIST[F::LID];
                 const Pose lidPose = lies(w,b.lean);
@@ -756,10 +780,14 @@ public:
             if (!(load > 0)) continue;
             float& loss = b.life.fatigue[i];
             // Creep under the measured reaction, including any weight above.
+            const float before = loss;
             loss += w.dt * std::min(load, 1.e9f) * std::sqrt(wear) / 2.4e8f;
-            if (loss < 1) continue;
+            if (loss < .8f) continue;
             const auto& leg = PianoLife::FEET[i];
             const Vec footAt = point(pose,{leg[0],leg[1],6});
+            if (!w.silent && w.rings && int(before*15) != int(loss*15))
+                w.rings->creak(footAt,std::sqrt(std::min(1.f,load / 1.e9f)));
+            if (loss < 1) continue;
             e.tires(w,form,.99f);
             // The last centimeter of slip pays for the fracture.
             if (e.cracks(w,w.self,form,footAt,along(pose.turn,{1,0,0}),load*.04f,.008f,load,wear,true)) {
