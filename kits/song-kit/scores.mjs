@@ -1,24 +1,11 @@
 // Stellate 88 SongKit — Classic Notation Score Catalog (Universal browser + Node ESM).
 // Zero static node:* imports; loads ui/spl/scores/index.json via fetch() in browsers or lazy node:fs in Node.
-const IS_NODE = typeof process !== 'undefined' && !!process.versions?.node;
-const NODE_FS = 'node:fs';
+import { isNode, readText, readJson, optionalAsset } from '../shared/assets.mjs';
+
+const NODE_FS = 'node:fs/promises';
 const NODE_PATH = 'node:path';
 const SCORES_BASE_URL = new URL('../../ui/spl/scores/', import.meta.url);
 const SCORES_INDEX_URL = new URL('../../ui/spl/scores/index.json', import.meta.url);
-
-async function readText(url) {
-  if (IS_NODE) {
-    const fs = await import(NODE_FS);
-    return fs.readFileSync(url, 'utf8');
-  }
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Failed to load ${url}: ${res.status}`);
-  return res.text();
-}
-
-async function readJson(url) {
-  return JSON.parse(await readText(url));
-}
 
 const titleize = slug =>
   String(slug)
@@ -35,12 +22,18 @@ const titleize = slug =>
 export async function listScores(opts = {}) {
   let items;
   if (opts.dir) {
-    if (!IS_NODE) throw new Error('listScores({ dir }) is only supported in Node');
+    if (!isNode) throw new Error('listScores({ dir }) is only supported in Node');
     const [fs, path] = await Promise.all([import(NODE_FS), import(NODE_PATH)]);
-    if (!fs.existsSync(opts.dir)) return [];
-    items = fs
-      .readdirSync(opts.dir)
-      .filter(f => f.endsWith('.spl'))
+    let entries;
+    try {
+      entries = await fs.readdir(opts.dir, { withFileTypes: true });
+    } catch (error) {
+      if (error.code === 'ENOENT') return [];
+      throw error;
+    }
+    items = entries
+      .filter(entry => entry.isFile() && entry.name.endsWith('.spl'))
+      .map(entry => entry.name)
       .sort()
       .map(file => {
         const id = file.replace(/\.spl$/, '');
@@ -48,7 +41,7 @@ export async function listScores(opts = {}) {
         return {
           id,
           file,
-          path: `ui/spl/scores/${file}`,
+          path: path.join(opts.dir, file),
           composer: parts.length > 1 ? parts[0] : 'traditional',
           title: titleize(id),
         };
@@ -76,7 +69,7 @@ export async function listScores(opts = {}) {
 /** Group scores by composer for Library/Sight browsing. */
 export async function groupScoresByComposer(opts = {}) {
   /** @type {Record<string, any[]>} */
-  const groups = {};
+  const groups = Object.create(null);
   for (const item of await listScores(opts)) {
     const key = item.composer || 'traditional';
     (groups[key] ||= []).push(item);
@@ -86,17 +79,13 @@ export async function groupScoresByComposer(opts = {}) {
 
 /** Read one score's SPL source text by id (returns null when missing). */
 export async function readScoreSource(id, opts = {}) {
-  const clean = String(id || '').replace(/\.spl$/, '').replace(/^\/+/, '');
-  if (!clean || clean.includes('..')) return null;
+  const clean = String(id || '').replace(/\.spl$/, '');
+  if (!clean || /[\\/]/.test(clean)) return null;
+  let source = new URL(`${encodeURIComponent(clean)}.spl`, SCORES_BASE_URL);
   if (opts.dir) {
-    if (!IS_NODE) throw new Error('readScoreSource({ dir }) is only supported in Node');
-    const [fs, path] = await Promise.all([import(NODE_FS), import(NODE_PATH)]);
-    const full = path.join(opts.dir, `${clean}.spl`);
-    return fs.existsSync(full) ? fs.readFileSync(full, 'utf8') : null;
+    if (!isNode) throw new Error('readScoreSource({ dir }) is only supported in Node');
+    const [path, url] = await Promise.all([import(NODE_PATH), import('node:url')]);
+    source = url.pathToFileURL(path.join(opts.dir, `${clean}.spl`));
   }
-  try {
-    return await readText(new URL(`${clean}.spl`, SCORES_BASE_URL));
-  } catch {
-    return null;
-  }
+  return optionalAsset(source, readText);
 }

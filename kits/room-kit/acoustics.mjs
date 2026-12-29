@@ -41,7 +41,7 @@ export function estimateRt60(room) {
  * Matches ui/consoles.js `seat(hall, [x, y])`.
  */
 export function seatAcoustics(hall, seat) {
-  const [mx, my, mz] = hall?.mic || [0, 0, 3];
+  const [mx, my, mz] = hall?.mic ?? hall?.micPair ?? [0, 0, 3];
   const [x, y, z = 1.2] = seat;
   const vol = hall?.volume || ((hall?.width || 8) * (hall?.depth || 6) * (hall?.height || 3));
   const T = Math.max(0.15, Number(hall?.rt60 ?? hall?.seconds ?? estimateRt60(hall)));

@@ -1,30 +1,28 @@
-# AudioKit (`audio-kit`) — Layer 1 | Env: node, browser, cpp
+# AudioKit
 
-Unified `AudioHost` contract, instantiable `createAudioEngine(host)`, real 48 kHz WASM `createNodeHeadlessHost` (with optional `loadBanks` for samples/tables/GM), buffer analysis, and C++17 static target map.
+Choose a driver before writing playback code. A mock lets you check transport and meters in a browser or Node. A browser host connects an existing audio backend. The headless Node host runs the workstation’s C++ engine through WebAssembly.
 
-## Import
-- Repo: `import * as AudioKit from './kits/audio-kit/index.mjs'`
-- Subpath: `import * as AudioKit from 'stellate88/audio-kit'`
+## Check a stereo meter
 
-## API
-- **data:** `CPP_TARGETS` (`s88_musl_math`, `s88_dsp_core`, `s88_micro`, `s88_engine`)
-- **sync:** `analyzeBuffer(left, right)`, `createAudioEngine(host)`, `createBrowserHost(backend, opts?)`, `createMockHost(handlers?, opts?)`
-- **async:** `createNodeHeadlessHost({ sampleRate?, blockSize?, loadBanks?, engineDir? })`
-
-## Example
 ```js
-import fs from 'node:fs';
-import { createNodeHeadlessHost, createAudioEngine } from './kits/audio-kit/index.mjs';
-const host = await createNodeHeadlessHost({ sampleRate: 48000, loadBanks: true });
-const engine = createAudioEngine(host);
-await engine.setSong(fs.readFileSync('ui/songs/river.json', 'utf8'));
-await engine.call('transport', { mode: 'PATTERN' });
-await engine.start();
-const { metrics } = engine.renderBlocks(64); // peak > 0.05, hasNaN === false
-engine.dispose();
+import { createAudioEngine, createMockHost } from './kits/audio-kit/index.mjs';
+
+const engine = createAudioEngine(createMockHost());
+try {
+  await engine.start();
+  const { metrics } = engine.renderBlocks(8);
+  console.log(metrics.frames, metrics.peakDb.toFixed(1)); // 1024 -12.0
+} finally {
+  engine.dispose();
+}
 ```
 
-## Invariants
-- Zero static `node:*` imports; `createNodeHeadlessHost()` lazily imports Node modules only when called in Node.
-- Pass `loadBanks: true` (`['samples', 'tables']`) or `['samples', 'tables', 'gm']` when rendering sample or drum-kit songs headlessly.
-- Always call `engine.dispose()` in a `finally` block.
+The mock produces a test tone during playback. Read `metrics.hasNaN` before trusting averages. Damaged stereo frames count toward duration but are excluded from RMS and DC offset.
+
+## Render a song in Node
+
+Replace the mock with `await createNodeHeadlessHost({ loadBanks: true })` and pass your song to `await engine.setSong(song)` before starting. The default rate is 48,000 Hz. Each block contains 128 frames by default.
+
+Setting `loadBanks` to true loads samples and wavetables. Pass `['samples', 'tables', 'gm']` to include General MIDI. Browser hosts play live and do not support offline rendering.
+
+The headless host uses the same [bank reader](../../tests/banks.mjs) interface as the workstation.

@@ -1,26 +1,23 @@
-# SongKit (`song-kit`) — Layer 0 [optional] | Env: node, browser
+# SongKit
 
-Canonical `SOUND_KINDS` (`MODEL` and `QUARTET` replacing `NEURON`, aligned with `ui/sound-kinds.js`'s `STUDIO`), Quartet 4-instrument blender, classic score catalog (`ui/spl/scores/index.json`), and `Ops` store re-exports.
+Build a four-way instrument blend or browse the score library in Node or a browser.
 
-## Import
-- Repo: `import * as SongKit from './kits/song-kit/index.mjs'`
-- Subpath: `import * as SongKit from 'stellate88/song-kit'`
+## Hear one corner in isolation
 
-## API
-- **data:** `SOUND_KINDS` (`['MODEL', 'QUARTET', 'CUBE', 'SAMPLE', 'AUDIO', 'STUDIO', 'VOICE']`), `QUARTET_SLOT_KINDS` (`['MODEL', 'CUBE', 'SAMPLE', 'STUDIO', 'VOICE']`)
-- **sync:** `createQuartet(spec?)`, `blendWeights(x, y)`, `evaluateQuartetMix(quartet)`, `createQuartetPart(initial?)`, `Ops`, `createDocumentStore`
-- **async:** `listScores(opts?)`, `groupScoresByComposer(opts?)`, `readScoreSource(id, opts?)`
+The pad runs from 0 to 1 on both axes. Each corner has a weight. Multiply that weight by the instrument’s gain to get its contribution to the mix.
 
-## Example
 ```js
-import { SOUND_KINDS, createQuartet, blendWeights, listScores } from './kits/song-kit/index.mjs';
-SOUND_KINDS.includes('STUDIO');      // true (NEURON & RACK are absent)
-blendWeights(0.25, 0.75);            // 4 corner weights summing to 1.0
-const q = createQuartet({ name: 'Strings' });
-const scores = await listScores({ composer: 'bach' });
+import { createQuartet, evaluateQuartetMix } from './kits/song-kit/index.mjs';
+
+const quartet = createQuartet({ blend: { x: 0, y: 0 } });
+const mix = evaluateQuartetMix(quartet);
+console.log(mix.map(slot => slot.effectiveGain)); // [1, 0, 0, 0]
 ```
 
-## Invariants
-- `listScores()`, `groupScoresByComposer()`, and `readScoreSource()` are `async` and load `ui/spl/scores/index.json` via `fetch()` in browsers or lazy `node:fs` in Node.
-- `createQuartet()` requires 4 slots and defaults to real `ui/presets/library.json` IDs.
-- Use `STUDIO` (matching live `ui/sound-kinds.js`), never `RACK` or `NEURON`.
+Omit the slots to start with four library sounds. To choose your own, supply exactly four slots with kinds from `QUARTET_SLOT_KINDS`. Muting one leaves the other gains unchanged.
+
+## Add editing and browsing
+
+Use `createQuartetPart` with [CommandKit](../command-kit/SKILL.md) for undoable controls. Its pad uses whole steps from 0 to 4. Divide by four before passing those coordinates to the mix.
+
+Use `listScores({ composer: 'Bach' })` to browse entries. Keep each score’s source, credit and licence with it. Pass an entry’s id to `readScoreSource` to open its SPL text. A custom directory requires Node.

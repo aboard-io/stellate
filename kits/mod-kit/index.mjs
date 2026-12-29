@@ -3,12 +3,12 @@
 // (matching Synth.cpp / ui/daw-moves.js), and a native CommandKit modulation part.
 import { definePart } from '../command-kit/index.mjs';
 
-export const LFO_SHAPES = /** @type {const} */ ([
+export const LFO_SHAPES = Object.freeze([
   'SINE', 'TRI', 'SAW_UP', 'SAW_DOWN', 'SQUARE', 'PULSE',
   'SH', 'SMOOTH_RAND', 'STEP', 'ABS_SINE', 'EXP', 'DRAWN', 'RAND2', 'CUBE',
 ]);
 
-export const MOD_SOURCES = /** @type {const} */ ([
+export const MOD_SOURCES = Object.freeze([
   'OFF', 'MENV', 'LFO1', 'LFO2', 'GLFO', 'VEL', 'KEY', 'WHEEL',
   'RAND', 'AENV', 'LANE', 'SING', 'LFO3', 'LFO4', 'RVEL', 'PRES',
   'HAND_X', 'HAND_Y', 'HAND_PRESS', 'HAND_SPEED',
@@ -22,7 +22,7 @@ const noise = (n, k) => {
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 /**
- * Evaluate an LFO deterministically at a cycle position (matches Synth.cpp / daw-moves.js).
+ * Preview a waveform at a fractional cycle. Random shapes use the UI's deterministic noise.
  * @param {{ shape?: number, uni?: boolean | number, steps?: number[] }} lfo
  * @param {number} cycles
  */
@@ -31,7 +31,7 @@ export function evaluateLfo(lfo, cycles) {
   const c = Number(cycles || 0);
   const n = Math.floor(c);
   const p = c - n;
-  const st = Array.isArray(lfo?.steps) ? lfo.steps : [];
+  const st = Array.isArray(lfo?.steps) ? lfo.steps : null;
   let y;
   switch (shape) {
     case 1: y = p < 0.5 ? 4 * p - 1 : 3 - 4 * p; break;
@@ -50,7 +50,7 @@ export function evaluateLfo(lfo, cycles) {
     case 8: y = STEP_TABLE[Math.min(7, Math.floor(p * 8))]; break;
     case 9: y = Math.abs(Math.sin(Math.PI * p)) * 2 - 1; break;
     case 10: y = ((Math.exp(p * 4) - 1) / (Math.exp(4) - 1)) * 2 - 1; break;
-    case 11: y = st.length ? st[Math.min(st.length - 1, Math.floor(p * st.length))] / 100 : Math.sin(p * 2 * Math.PI); break;
+    case 11: y = st?.length ? st[Math.min(st.length - 1, Math.floor(p * st.length))] / 100 : Math.sin(p * 2 * Math.PI); break;
     default: y = Math.sin(p * 2 * Math.PI);
   }
   return lfo?.uni ? (y + 1) / 2 : y;
@@ -63,19 +63,21 @@ export function evaluateLfo(lfo, cycles) {
  */
 export function evaluateLane(points, bar) {
   if (!Array.isArray(points) || !points.length) return 0.5;
-  const sorted = [...points].sort((a, b) => a.bar - b.bar);
-  if (bar <= sorted[0].bar) return sorted[0].val;
-  if (bar >= sorted[sorted.length - 1].bar) return sorted[sorted.length - 1].val;
-  for (let i = 0; i < sorted.length - 1; i++) {
-    const a = sorted[i];
-    const b = sorted[i + 1];
-    if (bar >= a.bar && bar <= b.bar) {
-      if (a.to === 'HOLD' || b.bar === a.bar) return a.val;
-      const t = (bar - a.bar) / (b.bar - a.bar);
-      return a.val + (b.val - a.val) * t;
+  // Find the enclosing segment in one pass, even for unsorted points.
+  // A later point at the same bar replaces an earlier one.
+  let before;
+  let after;
+  for (const point of points) {
+    if (point.bar <= bar) {
+      if (!before || point.bar >= before.bar) before = point;
+    } else if (!after || point.bar <= after.bar) {
+      after = point;
     }
   }
-  return sorted[sorted.length - 1].val;
+  if (!before) return after.val;
+  if (!after || before.to === 'HOLD') return before.val;
+  const fraction = (bar - before.bar) / (after.bar - before.bar);
+  return before.val + (after.val - before.val) * fraction;
 }
 
 /**
@@ -84,9 +86,11 @@ export function evaluateLane(points, bar) {
  */
 export function createModPart(opts = {}) {
   const name = opts.name || 'mod';
-  const sources = opts.sources || ['LFO1', 'LFO2', 'MENV', 'HAND_PRESS'];
-  const targets = opts.targets || ['cutoff', 'res', 'pan', 'level'];
-  const maxRoutes = Math.max(1, Math.min(32, Math.round(opts.maxRoutes ?? 4)));
+  const sources = opts.sources?.slice() || ['LFO1', 'LFO2', 'MENV', 'HAND_PRESS'];
+  const targets = opts.targets?.slice() || ['cutoff', 'res', 'pan', 'level'];
+  if (!sources.length || !targets.length) throw new RangeError('Supply at least one source and target');
+  if (!Number.isFinite(opts.maxRoutes ?? 4)) throw new RangeError('maxRoutes must be finite');
+  const maxRoutes = clamp(Math.round(opts.maxRoutes ?? 4), 1, 32);
   const state = {
     routes: /** @type {Array<{ src: string, dst: string, amt: number }>} */ ([]),
     lfos: [
@@ -171,7 +175,7 @@ export function createModPart(opts = {}) {
           type: 'object',
           properties: {
             index: { type: 'integer', minimum: 0, maximum: 1 },
-            shape: { type: 'integer', minimum: 0, maximum: 4 },
+            shape: { type: 'integer', minimum: 0, maximum: LFO_SHAPES.length - 1 },
           },
           required: ['index', 'shape'],
         },

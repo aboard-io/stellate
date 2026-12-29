@@ -13,23 +13,27 @@ export {
   Automata,
 } from '../../ui/lib/music/index.mjs';
 
-const NOTE_LETTERS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
-const LETTER_TO_PC = /** @type {Record<string, number>} */ ({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 });
+// Reuse the workstation's scientific pitch spelling and accidentals (Phrase, MIT).
+import { Phrase } from '../../ui/lib/music/index.mjs';
 
-/** Convert a MIDI note number (0..127) to scientific pitch notation (e.g. 60 -> "C4"). */
-export function midiToName(midi) {
-  const n = Math.round(Number(midi));
-  return `${NOTE_LETTERS[((n % 12) + 12) % 12]}${Math.floor(n / 12) - 1}`;
+function midiNumber(value) {
+  if (!Number.isFinite(value) || value < 0 || value > 127) {
+    throw new RangeError(`MIDI note must be in 0..127, received ${value}`);
+  }
+  return value;
 }
 
-/** Convert scientific pitch notation (e.g. "C4", "Eb3", "F#5") to a MIDI note number. */
+/** Round a MIDI note to the nearest semitone and spell it with sharps, e.g. C#4. */
+export function midiToName(midi) {
+  return Phrase.name(Math.round(midiNumber(midi))).toUpperCase();
+}
+
+/** Parse a pitch with an octave, including Unicode accidentals. Reject notes outside MIDI. */
 export function nameToMidi(name) {
-  if (typeof name === 'number') return name;
-  const m = /^([A-Ga-g])([#b♯♭]?)(-?\d+)$/.exec(String(name).trim());
-  if (!m) throw new RangeError(`Invalid pitch name: ${name}`);
-  const base = LETTER_TO_PC[m[1].toUpperCase()];
-  const acc = m[2] === '#' || m[2] === '♯' ? 1 : m[2] === 'b' || m[2] === '♭' ? -1 : 0;
-  return (Number(m[3]) + 1) * 12 + base + acc;
+  if (typeof name === 'number') return midiNumber(name);
+  const pitch = Phrase.pitch(name);
+  if (pitch == null) throw new RangeError(`Invalid pitch name: ${name}`);
+  return pitch;
 }
 
 /** Transpose a list of note objects ({ s, n, l, v }) by semitones, clamped to 0..127. */
@@ -43,9 +47,9 @@ export function transposeNotes(notes, semitones) {
 
 /** Quantize note start times (s) to a step grid (e.g. grid=4 for quarter-note steps in 16th-note patterns). */
 export function quantizeNotes(notes, grid = 1) {
-  const g = Math.max(1e-6, Number(grid) || 1);
+  if (!Number.isFinite(grid) || grid <= 0) throw new RangeError('Grid must be positive and finite');
   return (notes || []).map(note => ({
     ...note,
-    s: Math.round(note.s / g) * g,
+    s: Math.round(note.s / grid) * grid,
   }));
 }

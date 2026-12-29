@@ -2,24 +2,11 @@
 // Universal coordinator bridging SPL onto any CommandKit engine, compiling declarative
 // SPL studio trees (use "sdk") into Zoom Atlas definitions, and loading SPL specs.
 // Zero static node:* imports; works natively in both browsers and Node.
-const IS_NODE = typeof process !== 'undefined' && !!process.versions?.node;
-const NODE_FS = 'node:fs';
+import { readJson, isNode, optionalAsset } from '../shared/assets.mjs';
+
 const NODE_PATH = 'node:path';
-const NODE_CP = 'node:child_process';
-const NODE_URL = 'node:url';
 const SPL_SPEC_URL = new URL('../../docs/llm/spl-spec.json', import.meta.url);
 const SPL_VERIFY_URL = new URL('../../tools/spl_verify.mjs', import.meta.url);
-const ROOT_URL = new URL('../../', import.meta.url);
-
-async function readText(url) {
-  if (IS_NODE) {
-    const fs = await import(NODE_FS);
-    return fs.readFileSync(url, 'utf8');
-  }
-  const res = await fetch(url);
-  if (!res.ok) throw new Error(`Failed to load ${url}: ${res.status}`);
-  return res.text();
-}
 
 /** Normalize dotted SPL command IDs ("track.level") against colon command-graph IDs ("track:level"). */
 function resolveCmdId(registry, id) {
@@ -37,7 +24,7 @@ function resolveCmdId(registry, id) {
  * Works for experimental apps with tiny state slices as well as the full DAW.
  */
 export function createSplHost({ graph, readState, libraries = {} } = {}) {
-  if (!graph || !graph.registry) {
+  if (typeof graph?.registry?.commands?.has !== 'function' || typeof graph.run !== 'function') {
     throw new TypeError('createSplHost requires a CommandKit engine { graph }');
   }
   const has = id => resolveCmdId(graph.registry, id) !== null;
@@ -59,7 +46,7 @@ export function createSplHost({ graph, readState, libraries = {} } = {}) {
   };
   const lib = name => {
     const key = String(name || '');
-    return Object.prototype.hasOwnProperty.call(libraries, key) ? libraries[key] : null;
+    return Object.hasOwn(libraries, key) ? libraries[key] : null;
   };
   return {
     has,
@@ -85,12 +72,20 @@ export function compileSplStudioToAtlas(studioSpec, opts = {}) {
   const title = String(studioSpec?.title || 'SPL Studio');
   const tree = studioSpec?.tree || studioSpec;
   const leafKinds = new Set();
-  /** @type {any[]} */
+  /** @type {import('./index.js').CompiledAtlasStudio['data']['children']} */
   const children = [];
   let seq = 0;
 
+  // Track ancestors only. Reusing the same leaf in two panels is valid.
+  const ancestors = new Set();
   const visit = (node, groupTitle) => {
     if (!node || typeof node !== 'object') return;
+    if (ancestors.has(node)) throw new TypeError('Studio tree contains a cycle');
+    ancestors.add(node);
+    visitNode(node, groupTitle);
+    ancestors.delete(node);
+  };
+  const visitNode = (node, groupTitle) => {
     const kind = String(node.kind || 'text');
     if (kind === 'split_h' || kind === 'split_v') {
       for (const item of node.items || []) visit(item, groupTitle);
@@ -151,34 +146,16 @@ export function compileSplStudioToAtlas(studioSpec, opts = {}) {
 
 /** Load docs/llm/spl-spec.json universally (fetch() in browser, lazy node:fs in Node). */
 export async function loadSplSpec() {
-  try {
-    return JSON.parse(await readText(SPL_SPEC_URL));
-  } catch {
-    return null;
-  }
+  return optionalAsset(SPL_SPEC_URL, readJson, null);
 }
 
 /** Verify a `.spl` file using tools/spl_verify.mjs (Node only) and return parsed JSON diagnostics. */
 export async function verifySplFile(filePath, opts = {}) {
-  if (!IS_NODE) {
+  if (!isNode) {
     throw new Error('verifySplFile() requires Node (runs tools/spl_verify.mjs)');
   }
-  const [cp, path, url] = await Promise.all([
-    import(NODE_CP),
-    import(NODE_PATH),
-    import(NODE_URL),
-  ]);
-  const verifyPath = url.fileURLToPath(SPL_VERIFY_URL);
-  const rootPath = url.fileURLToPath(ROOT_URL);
-  return new Promise((resolve, reject) => {
-    const args = [verifyPath, path.resolve(filePath), '--json'];
-    if (opts.audition) args.push('--audition', path.resolve(opts.audition));
-    cp.execFile(process.execPath, args, { cwd: rootPath, maxBuffer: 1 << 24 }, (err, stdout, stderr) => {
-      try {
-        resolve(JSON.parse(stdout));
-      } catch {
-        reject(new Error(stderr || (err ? err.message : 'spl_verify returned non-JSON output')));
-      }
-    });
-  });
+  // Reuse the verifier's library entry point. Keep the Node-only parser and
+  // engine outside the browser's module graph and resolve paths from the caller.
+  const [path, verifier] = await Promise.all([import(NODE_PATH), import(SPL_VERIFY_URL.href)]);
+  return verifier.verifySplFile(path.resolve(filePath), opts);
 }

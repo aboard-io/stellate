@@ -48,16 +48,14 @@ export {
 
 export { createS88CommandAdapter } from './adapter.mjs';
 
-/** Helper to define a typed, immutable command-graph Part with sensible defaults. */
+/** Supply empty state and commands for a named command-graph part. Keep host settings and effects. */
 export function definePart(spec) {
   if (!spec || typeof spec.name !== 'string' || !spec.name.trim()) {
     throw new TypeError('definePart requires a non-empty string name');
   }
   return {
-    name: spec.name,
+    ...spec,
     state: spec.state ?? {},
     commands: spec.commands ?? {},
-    ...(spec.hints ? { hints: spec.hints } : {}),
-    ...(spec.checks ? { checks: spec.checks } : {}),
   };
 }

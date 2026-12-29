@@ -1,23 +1,21 @@
-# MusicKit (`music-kit`) — Layer 0 | Env: node, browser
+# MusicKit
 
-Pure music theory, counterpoint, harmony, bass, drums, Euclidean rhythm, ABC notation, and cellular automata (`ui/lib/music/`).
+Use MusicKit to edit notes before sending them to a sequencer. It runs in Node and in browsers without an audio device.
 
-## Import
-- Repo: `import * as MusicKit from './kits/music-kit/index.mjs'`
-- Subpath: `import * as MusicKit from 'stellate88/music-kit'`
+## Snap a note to a grid
 
-## API
-- **sync (modules):** `Chords`, `Phrase`, `Counterpoint`, `Harmony`, `Bass`, `Drums`, `Rhythm`, `Abc`, `Automata`
-- **sync (pitch/note helpers):** `midiToName(midi)`, `nameToMidi(name)`, `transposeNotes(notes, semitones)`, `quantizeNotes(notes, grid?)`
+Each note uses pattern steps for start (`s`) and length (`l`). Pitch (`n`) and velocity (`v`) use MIDI values. On a sixteenth-note grid, a quarter note spans four steps.
 
-## Example
 ```js
-import { Chords, Rhythm, midiToName, nameToMidi } from './kits/music-kit/index.mjs';
-Chords.intervals('MAJ7');            // [0, 4, 7, 11]
-Rhythm.euclid(16, 5);                // 5 integer hits across 16 steps
-nameToMidi(midiToName(60));          // 60 ('C4')
+import { nameToMidi, midiToName, quantizeNotes, transposeNotes } from './kits/music-kit/index.mjs';
+
+const input = [{ s: 3.7, n: nameToMidi('E♭4'), l: 2, v: 90 }];
+const [note] = transposeNotes(quantizeNotes(input, 4), 2);
+console.log(note.s, midiToName(note.n)); // 4 F4
 ```
 
-## Invariants
-- Pure JS with zero DOM, zero audio-engine, and zero `node:*` dependencies.
-- Never reads or sets `globalThis.S88`.
+Both edits return new notes. Transposition stops at the MIDI limits. A pitch outside 0..127 or a nonpositive grid throws a RangeError.
+
+## Go further
+
+Use `Phrase` for key-aware spelling, `Rhythm.euclid` for pulse positions and `Harmony` for voice checks. MusicKit reuses the workstation’s MIT-licensed [music library](../../ui/lib/music/index.mjs).

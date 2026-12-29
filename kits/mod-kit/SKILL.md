@@ -1,23 +1,25 @@
-# ModKit (`mod-kit`) — Layer 1 | Env: node, browser
+# ModKit
 
-Unified modulation: `LFO_SHAPES`, `MOD_SOURCES`, deterministic `evaluateLfo` / `evaluateLane` evaluators, and native `CommandKit` modulation part (`wire`, `unwire`, `setAmount`, `setLfoShape`, `setLanePoint`).
+Preview how a parameter changes over time in a browser or Node. Use an automation lane for a sequence of edits and an LFO for a repeating motion.
 
-## Import
-- Repo: `import * as ModKit from './kits/mod-kit/index.mjs'`
-- Subpath: `import * as ModKit from 'stellate88/mod-kit'`
+## Hold a value, then fade
 
-## API
-- **data:** `LFO_SHAPES` (14), `MOD_SOURCES` (20)
-- **sync:** `evaluateLfo(lfo, cycles)`, `evaluateLane(points, bar)`, `createModPart(opts?)`
-
-## Example
 ```js
-import { evaluateLfo, evaluateLane, createModPart } from './kits/mod-kit/index.mjs';
-evaluateLfo({ shape: 0, uni: false }, 0.25); // 1
-evaluateLane([{ bar: 0, val: 0, to: 'LINEAR' }, { bar: 4, val: 100, to: 'HOLD' }], 2); // 50
-const part = createModPart({ maxRoutes: 4 });
+import { evaluateLane, evaluateLfo } from './kits/mod-kit/index.mjs';
+
+const points = [
+  { bar: 0, val: 20, to: 'HOLD' },
+  { bar: 2, val: 80 },
+  { bar: 4, val: 0 },
+];
+console.log([1, 2, 3].map(bar => evaluateLane(points, bar))); // [20, 80, 40]
+console.log(evaluateLfo({ shape: 0 }, 0.25)); // 1
 ```
 
-## Invariants
-- Pure JS with zero DOM and zero `node:*` imports.
-- `createModPart()` pre-initializes `lanes` keys per target and uses a strict `items` schema on `restoreLane` so undo matches initial state during `explore()`.
+A hold ends exactly at the following point. At a shared bar the last edit wins. The lane preserves your value units. An empty lane returns 0.5.
+
+## Wire a control
+
+Pass `createModPart()` to [CommandKit](../command-kit/SKILL.md) and run `mod:wire` with `src`, `dst` and signed percentage `amt`. A negative amount reverses the effect. Use `mod:setAmount` for an existing route.
+
+Waveform previews follow [the workstation editor](../../ui/daw-moves.js). Random shapes use deterministic preview noise and may differ from audio playback.

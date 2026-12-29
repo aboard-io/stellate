@@ -1,3 +1,3 @@
-export * from './quartet.d.ts';
-export * from './scores.d.ts';
-export { Ops, createDocumentStore } from '../command-kit/index.d.ts';
+export * from './quartet.js';
+export * from './scores.js';
+export { Ops, createDocumentStore } from '../command-kit/index.js';

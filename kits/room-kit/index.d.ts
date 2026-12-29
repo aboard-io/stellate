@@ -1,3 +1,3 @@
-export * from './acoustics.d.ts';
-export * from './templates.d.ts';
-export * from './part.d.ts';
+export * from './acoustics.js';
+export * from './templates.js';
+export * from './part.js';

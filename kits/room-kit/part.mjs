@@ -6,10 +6,11 @@ const MATERIALS = Object.keys(ROOM_MATERIALS);
 
 /**
  * Create a native CommandKit (`command-graph`) Part for configuring a 3D Room:
- * wall finish, dry/room balance, console preset, and seat positions.
+ * wall finish, dry/room balance, console preset, and dimensions.
  */
 export function createRoomPart(initial = {}) {
-  const consoles = initial.consoles || ['Eight-track house', 'Small desk', 'Chamber', 'Concert hall', 'Stone church', 'Four-track cassette'];
+  const consoles = initial.consoles?.slice() || ['Eight-track house', 'Small desk', 'Chamber', 'Concert hall', 'Stone church', 'Four-track cassette'];
+  if (!consoles.length) throw new RangeError('Supply at least one console');
   const state = {
     material: MATERIALS.includes(String(initial.material || 'WOOD').toUpperCase()) ? String(initial.material || 'WOOD').toUpperCase() : 'WOOD',
     dryRoom: Math.max(0, Math.min(4, Math.round(initial.dryRoom ?? 2))), // 0=dry..4=room steps for exhaustive explore()
@@ -54,9 +55,9 @@ export function createRoomPart(initial = {}) {
         input: {
           type: 'object',
           properties: {
-            width: { type: 'integer', minimum: 4, maximum: 12 },
-            depth: { type: 'integer', minimum: 4, maximum: 12 },
-            height: { type: 'integer', minimum: 2, maximum: 8 },
+            width: { type: 'integer', minimum: 4, maximum: 20 },
+            depth: { type: 'integer', minimum: 4, maximum: 20 },
+            height: { type: 'integer', minimum: 2, maximum: 12 },
           },
           required: ['width', 'depth', 'height'],
         },

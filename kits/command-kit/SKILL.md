@@ -1,35 +1,36 @@
-# CommandKit (`command-kit`) — Layer 0 | Env: node, browser
+# CommandKit
 
-Unified command runtime combining `ftrain/command-graph` (state, undo, replay, `explore`, `rehearse`, `createHelp`, `createHand`), `ui/lib/ops` (`createDocumentStore`), and explicit `createS88CommandAdapter(S88C)`.
+Give a button, keyboard shortcut and script the same action and undo history.
 
-## Import
-- Repo: `import * as CommandKit from './kits/command-kit/index.mjs'`
-- Subpath: `import * as CommandKit from 'stellate88/command-kit'`
+## Make a reversible change
 
-## API
-- **sync (engine):** `definePart(spec)`, `createEngine({ parts })`, `replay`, `createHelp(graph)`, `createHand`, `sheet(graph)`, `FaultError`
-- **sync (proofs & checks):** `explore(parts, opts?)`, `fuzz`, `clashes(commands, opts?)`, `vouch(parts, opts?)`, `tour`, `pairs`, `follow`, `acts`, `stroll`, `smells`, `ratchet`, `planted`, `compare`, `asItems`, `keyOf`, `keyName`
-- **async:** `rehearse({ stage, tasks, players })`
-- **sync (ops & adapter):** `Ops`, `createDocumentStore`, `apply`, `applyAll`, `invert`, `invertAll`, `diff`, `equal`, `clone`, `get`, `set`, `splice`, `insert`, `remove`, `move`, `describe`, `createS88CommandAdapter(S88C, opts?)`
+A part owns its state. Its commands describe changes as data. Use the local name inside a part and the qualified name when calling it from outside.
 
-## Example
 ```js
-import { definePart, createEngine, explore } from './kits/command-kit/index.mjs';
+import { definePart, createEngine } from './kits/command-kit/index.mjs';
+
 const lamp = definePart({
   name: 'lamp',
   state: { on: false },
   commands: {
-    toggle: { doc: 'Toggle lamp', input: { type: 'object', properties: {} }, can: () => true,
-      does: c => ({ set: { on: !c.state.on }, back: [['toggle', {}]] }) },
+    toggle: {
+      doc: 'Switch the lamp on or off',
+      does: ({ state }) => ({ set: { on: !state.on }, back: [['toggle', {}]] }),
+    },
   },
 });
-explore([lamp]).whole;               // true
-const e = createEngine({ parts: [lamp] });
-e.run('lamp:toggle', {});
-e.run('undo', {});                   // undo is a command, not e.undo()
+const engine = createEngine({ parts: [lamp] });
+engine.run('lamp:toggle', {});
+console.log(engine.slices.lamp.on); // true
+engine.run('undo', {});
+console.log(engine.slices.lamp.on); // false
+engine.close();
 ```
 
-## Invariants
-- Undo and redo run via `engine.run('undo', {})` / `engine.run('redo', {})`.
-- `clashes(commands, opts)` takes command entries (not parts) and returns `{ twice, stale }`.
-- `vouch(parts, opts)` returns `{ whole, wrong }`. Only `adapter.mjs` may touch an explicitly passed `S88C` instance (never `window.S88`).
+## Choose the next step
+
+- Add a `can` function that returns `true` or a short reason to refuse the command. [ControlKit](../control-kit/SKILL.md) shows the reason as a tooltip.
+- Use `createHelp(engine)` to search commands. To read an existing S88C registry, pass `createS88CommandAdapter(registry)` to `createHelp`. Refresh the adapter after adding commands and close both objects when finished.
+- For document edits, Stellate's Ops library supports JSON paths, inverse operations and grouped undo.
+
+[Command Graph](https://github.com/ftrain/command-graph) supplies the engine, replay, command discovery and state exploration.

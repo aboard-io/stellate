@@ -1,25 +1,43 @@
-# ControlKit (`control-kit`) — Layer 2 | Env: browser, node
+# ControlKit
 
-Accessible audio controls, DSP visuals (`ui/lib/audio-visuals/`), semantic parameter `HUES`, lazy browser DOM widgets (`loadPlain()`), and command-bound `bindControl(graph, commandId, opts)`.
+Connect a form element to a command so it reflects changes from scripts, shortcuts and undo.
 
-## Import
-- Repo: `import * as ControlKit from './kits/control-kit/index.mjs'`
-- Subpath: `import * as ControlKit from 'stellate88/control-kit'`
+## Bind a toggle
 
-## API
-- **data:** `HUES` (`level`, `tone`, `pitch`, `time`, `space`, `grit`, `move`, `voice`, `plain`)
-- **sync:** `bindControl(graph, commandId, opts?)`, `inferControlKind(entry, valueKey?)`, `FxMeasure`, `FxPictures`, `Sketch`, `drawEffectPicture`, `effectKindOf`, `compileSketchPage`, `handWrite`
-- **async:** `loadPlain()` (browser DOM only; loads `ui/lib/plain/index.mjs`)
+The input schema determines the element. Booleans use buttons, enums use menus and bounded numbers use range inputs. The getter reads the current value from the engine.
 
-## Example
 ```js
+import { definePart, createEngine } from './kits/command-kit/index.mjs';
 import { bindControl } from './kits/control-kit/index.mjs';
-const bound = bindControl(engine, 'gain:set', { get: s => s.gain.value });
-bound.set(75);                       // dispatches gain:set and updates ARIA attributes
-engine.run('undo', {});              // reactively syncs element value & aria-disabled
-bound.destroy();
+
+const mixer = definePart({
+  name: 'mixer',
+  state: { muted: false },
+  commands: {
+    mute: {
+      doc: 'Mute this channel',
+      input: { type: 'object', properties: { value: { type: 'boolean' } } },
+      does: ({ state }, { value }) => ({
+        set: { muted: value }, back: [['mute', { value: state.muted }]],
+      }),
+    },
+  },
+});
+const graph = createEngine({ parts: [mixer] });
+const binding = bindControl(graph, 'mixer:mute', {
+  get: slices => slices.mixer.muted,
+  el: globalThis.document?.createElement('button') ?? new EventTarget(),
+});
+binding.set(true);
+console.log(binding.meta.value); // true
+binding.destroy();
+graph.close();
 ```
 
-## Invariants
-- Safe to import in Node (`ui/lib/plain/index.mjs` is loaded lazily via `loadPlain()`).
-- `bindControl()` probes an alternate valid value when calling `graph.can()` so no-op guards (`value !== a.value`) do not spuriously mark unlocked controls disabled.
+In the browser, omit `el` to create a labeled button automatically. Append `binding.el` to your page and wait until the view closes to call `destroy()`. In Node, supply a test element or a `createElement` factory.
+
+## Show why a control is unavailable
+
+Read `binding.meta.reason`. The binding tests a different value so a command that refuses unchanged values can still be used. Supply `checkCan` for more complex constraints.
+
+Use `await loadPlain()` in a browser for Stellate's Plain controls and icons. The audio pictures and Sketch drawing helpers come from Stellate's audio-visuals library.

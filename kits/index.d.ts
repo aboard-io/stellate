@@ -1,19 +1,19 @@
-import * as LocaleKit from './locale-kit/index.d.ts';
-import * as CommandKit from './command-kit/index.d.ts';
-import * as MusicKit from './music-kit/index.d.ts';
-import * as SongKit from './song-kit/index.d.ts';
-import * as AudioKit from './audio-kit/index.d.ts';
-import * as SPLKit from './spl-kit/index.d.ts';
-import * as ModelKit from './model-kit/index.d.ts';
-import * as EffectKit from './effect-kit/index.d.ts';
-import * as ModKit from './mod-kit/index.d.ts';
-import * as VideoKit from './video-kit/index.d.ts';
-import * as AtlasKit from './atlas-kit/index.d.ts';
-import * as ControlKit from './control-kit/index.d.ts';
-import * as RoomKit from './room-kit/index.d.ts';
-import * as StudioKit from './studio-kit/index.d.ts';
-import * as DocKit from './doc-kit/index.d.ts';
-import * as VerifyKit from './verify-kit/index.d.ts';
+import * as LocaleKit from './locale-kit/index.js';
+import * as CommandKit from './command-kit/index.js';
+import * as MusicKit from './music-kit/index.js';
+import * as SongKit from './song-kit/index.js';
+import * as AudioKit from './audio-kit/index.js';
+import * as SPLKit from './spl-kit/index.js';
+import * as ModelKit from './model-kit/index.js';
+import * as EffectKit from './effect-kit/index.js';
+import * as ModKit from './mod-kit/index.js';
+import * as VideoKit from './video-kit/index.js';
+import * as AtlasKit from './atlas-kit/index.js';
+import * as ControlKit from './control-kit/index.js';
+import * as RoomKit from './room-kit/index.js';
+import * as StudioKit from './studio-kit/index.js';
+import * as DocKit from './doc-kit/index.js';
+import * as VerifyKit from './verify-kit/index.js';
 
 export {
   LocaleKit,
@@ -34,8 +34,11 @@ export {
   VerifyKit,
 };
 
+/** Kit identifiers in the order used by the SDK catalog. */
 export declare const KIT_IDS: readonly string[];
+/** Absolute URL of the catalog, resolved from the SDK module. */
 export declare const manifestUrl: URL;
+/** Read the catalog from disk in Node or over HTTP in a browser. */
 export declare function loadManifest(): Promise<{
   schemaVersion: number;
   name: string;
