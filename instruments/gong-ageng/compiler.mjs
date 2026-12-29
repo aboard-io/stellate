@@ -41,7 +41,7 @@ export function compile(parts, fit, g, shop) {
     block('brass', [x, barY - .08, 0], [wall + .008, .016, wall + .008]);
     // Carved side corbel brackets supporting the top beam
     block(of, [x - sx * .055, barY - .055, 0], [.075, .075, wall * .85]);
-    box(of, [x - sx * .02, colBot + colH / 2, 0], [.13, colH, wall + .02]);
+    box(of, [x - sx * .03, colBot + colH / 2, 0], [.13, colH, wall + .02]);
   }
 
   // Solid 3: heavy Javanese arched crossbar and gilded crown crest.
@@ -55,6 +55,7 @@ export function compile(parts, fit, g, shop) {
     block(of, [sx * (halfW + .045), barY + .052, 0], [.055, .065, .058]);
     block('brass', [sx * (halfW + .055), barY + .088, 0], [.042, .010, .060]);
   }
+  for (const sx of [-1,1]) rod('brass', [sx*R*.34, barY + .018, -.04], .014, .075, 'z');
   box(of, [0, barY + .07, 0], [width + .16, .16, .08]);
 
   // Solid 4: Hanging bossed bronze gong ageng + braided suspension cords!
@@ -66,7 +67,7 @@ export function compile(parts, fit, g, shop) {
   for (const sx of [-1, 1]) {
     const x = sx * cordX;
     rod('gut', [x, gongY + R * .88, -.035], .0065, barY - (gongY + R * .88) + .02, 'y', gongMot);
-    rod('brass', [x, barY + .018, 0], .014, .055, 'z');
+
   }
   // Gong ageng body: deep turned-in rim -> shoulder -> recessed face -> hemispherical central boss (pencu)
   // Along axis='z' (+y in lathe becomes +z forward toward the player).
@@ -101,23 +102,23 @@ export function compile(parts, fit, g, shop) {
   // Realistic mass of heavy cast/forged bronze gong (face + deep rim + thick boss)
   const gongArea = Math.PI * R * R * 1.15 + 2 * Math.PI * R * rimD;
   weigh(gong.of, gongArea * t * 1.15);
-  box(gong.of, [0, gongY, -rimD / 2 + bossH / 2], [2 * R + .01, 2 * R + .01, rimD + bossH + .02]);
+  box(gong.of, [0, (gongY-R+barY+.02)/2, -rimD / 2 + bossH / 2], [2 * R + .01, barY+.03-gongY+R, rimD + bossH + .02]);
 
   // Solid 5: Large padded spherical gong beater (tabuh gong) with blue striking head!
-  const bAt = [tabuh.x, gongY, tabuh.z];
-  const pivot = [tabuh.x, gongY - tabuh.length, tabuh.z + .04];
-  // Swings straight forward into the boss!
-  const strikeTravel = tabuh.z - (bossH + tabuh.radius);
-  const bMot = { channel: 0, pivot: point(pivot), roll: -Math.asin(Math.min(.85, strikeTravel / tabuh.length)) };
-  shaft(tabuh.stick, [tabuh.x, gongY - tabuh.length, tabuh.z], .012, tabuh.length, 'y', bMot);
-  // Large spherical yarn/cloth beater head (blue)
-  const r = tabuh.radius;
-  lathe(tabuh.of, [tabuh.x, gongY - r, tabuh.z],
+  // Swing equally either side of vertical so the tip reaches the
+  // centre of the boss at the same height at which it started.
+  const { x, z, length:l, radius:r } = tabuh;
+  const half = (z - bossH - r - .003)/2;
+  const angle = Math.asin(half/l);
+  const wrist = [x, gongY - l*Math.cos(angle), z-half];
+  const bMot = { channel:0, pivot:point(wrist), roll:-2*angle, bias:-.5 };
+  shaft(tabuh.stick, wrist, .012, l, 'y', bMot);
+  lathe(tabuh.of, [x, wrist[1]+l-r, wrist[2]],
     [[.002, 0], [r * .75, r * .25], [r, r], [r * .75, r * 1.75], [.002, 2 * r]],
     bMot, 'blue', 'y');
   weigh(tabuh.of, (4 / 3) * Math.PI * r * r * r);
-  box(tabuh.stick, [tabuh.x, gongY - tabuh.length / 2, tabuh.z],
-    [2 * r, tabuh.length + r, 2 * r]);
+  box(tabuh.stick, [x, wrist[1]+(l+r)/2, wrist[2]],
+    [2*r, l+r+.006, 2*(Math.abs(half)+r)]);
 
   const ratio = +(speed(gong.of, ref.of) * (ref.radius / R) ** 2 * (t / ref.wall)).toFixed(12);
   // HAND (Struck.cpp): higher material loss -> higher damp (shorter decay).

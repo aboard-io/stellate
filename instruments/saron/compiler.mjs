@@ -38,7 +38,7 @@ export function compile(parts, fit, g, shop) {
     block(of, [x0 + sx * .042, height + .018, 0], [.022, .048, depth * .78]);
     // Gilded brass ornamental ridge along each wing
     block('brass', [x0 + sx * .042, height + .044, 0], [.024, .006, depth * .80]);
-    box(of, [x0 + sx * .020, baseH + endH / 2, 0], [.09, endH + .01, depth]);
+    box(of, [x0 + sx * .020, baseH + endH / 2, 0], [.07, endH + .026, depth]);
   }
 
   // Solid 3: hollow wooden resonator trough walls, felt cushions, and brass keeper pins.
@@ -77,7 +77,7 @@ export function compile(parts, fit, g, shop) {
       const pz = sz * b.length * .28;
       rod('iron', [x, height - .006, pz], .0028, b.height + .018, 'y');
     }
-    box(b.of, [x, barY + .002, 0], [b.width + .002, b.height + .008, b.length + .004]);
+    box(b.of, [x, barY, 0], [b.width + .002, .03, b.length + .004]);
 
     const ratio = speed(b.of, stock.of) * (stock.length / b.length) ** 2 * (b.height / stock.height);
     // HAND (Struck.cpp): higher damp = faster decay (higher material loss).
@@ -97,8 +97,8 @@ export function compile(parts, fit, g, shop) {
   // Cylindrical wooden hammer barrel mounted transversely along x
   rod(tabuh.of, [tabuh.x - .046, mAt[1], tabuh.z], tabuh.radius, .092, 'x', mMot, 'blue');
   weigh(tabuh.of, Math.PI * tabuh.radius * tabuh.radius * .092);
-  box(tabuh.stick, [tabuh.x, mAt[1], tabuh.z + tabuh.length / 2],
-    [.096, 2 * tabuh.radius, tabuh.length + 2 * tabuh.radius]);
+  box(tabuh.stick, [tabuh.x, mAt[1], tabuh.z + (tabuh.length-tabuh.radius) / 2],
+    [.096, 2 * tabuh.radius, tabuh.length + tabuh.radius]);
 
   return fitted(fit.type, fit.model,
     { bars: keys.map(b => b.length) },
@@ -110,7 +110,7 @@ export function compile(parts, fit, g, shop) {
       const row = notes[best];
       const vec = [
         100 * (row.x - tabuh.x),
-        100 * force * (barY + row.b.height + tabuh.radius - mAt[1]),
+        100 * force * (barY + .67*row.b.height + tabuh.radius - mAt[1]),
         100 * (-tabuh.z)
       ];
       return keyCh.concat(vec);

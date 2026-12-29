@@ -45,11 +45,23 @@ export function compile(parts,fit,g,shop) {
   const diameter = at=>b.bore+(b.outlet-b.bore)*at/split;
   const radius = at=>diameter(at)/2+b.wall;
   const y = at=>top+b.bocal-at;
-  plank(stand.of,[0,h/2,0],[stand.width,h,stand.depth]);
+  // A strap takes the load at a ring on the upper stack. A floor
+  // peg instead bears on the underside of the return bend.
+  const mounted = shop.hold('strap',{ height:1.46,
+    grip:bow ? [x-4*(neck.fold||0)-neck.length-p.length,top+neck.rise,0] : [0,top+b.bocal,0] });
+  if (!mounted) plank(stand.of,[0,h/2,0],[stand.width,h,stand.depth]);
+  else if (shop.support.type === 'peg') {
+    shop.support.seat = [0,bottom-R-diameter(split)/2-bow.wall,0];
+  } else {
+    const at = b.bocal+.43*(top-bottom);
+    Object.assign(shop.support,{ seat:[x,y(at),0], radius:radius(at), offset:f.rim+.015 });
+  }
   if (bow) {
-    shaft('iron',[0,h,0],.005,stand.lift);
-    shaft('rubber',[0,h+stand.lift-b.outlet*.6,0],b.outlet*.53,b.outlet*.35);
-    box('iron',[0,h+stand.lift/2,0],[b.outlet*1.1,stand.lift,b.outlet*1.1]);
+    if (!mounted) {
+      shaft('iron',[0,h,0],.005,stand.lift);
+      shaft('rubber',[0,h+stand.lift-b.outlet*.6,0],b.outlet*.53,b.outlet*.35);
+      box('iron',[0,h+stand.lift/2,0],[b.outlet*1.1,stand.lift,b.outlet*1.1]);
+    }
     const turn=arc(0,bottom,R,Math.PI,Math.PI);
     pipe({...bow,inlet:diameter(split-curve),bore:b.outlet},turn,curve);
     bounds(bow.of,turn,b.outlet/2+bow.wall);

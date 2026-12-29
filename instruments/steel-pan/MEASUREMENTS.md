@@ -15,6 +15,6 @@ note panels, tubular tripod suspension stand, and two rubber-tipped sticks.
 
 ## Estimated
 
-- Note panel dome rise (5 mm), circle-of-fifths panel radii, tripod tube wall
+- Tilt toward the player (15° about the suspension hooks), note panel dome rise (5 mm), circle-of-fifths panel radii, tripod tube wall
   (1.6–1.8 mm), rubber suspension hooks, and 20 cm rubber-tipped aluminium
   pan sticks are estimates.

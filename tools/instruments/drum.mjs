@@ -21,7 +21,11 @@ export function compile(parts, fit, g, shop) {
   const [head] = [...g.all('skin'), ...g.all('cymbal')], [hoop] = g.all('hoop');
   const { plank } = shop;
   const r = rim?.radius ?? head.radius, h = base.height + (rim?.height || 0);
-  plank(base.of, [0, base.height/2, 0], [base.width, base.height, base.depth]);
+  const mounted = !/kick/i.test(fit.name) && shop.hold(rim ? 'legs' : 'cymbal', {
+    height: rim ? .70 : 1.04, grip:[0,h,0], seat:[0,h+(head.rise ?? -rim.height),0],
+    footprint:r, strike:rim && rim.height/2+.04
+  });
+  if (!mounted) plank(base.of, [0, base.height/2, 0], [base.width, base.height, base.depth]);
   const ref = fit.data;
   let ratio, loss;
   const motion = { channel: 0, move: [0, -.1, 0] };

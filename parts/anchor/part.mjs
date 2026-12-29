@@ -28,6 +28,13 @@ export function mount(parts, fit, g, shop) {
   if (strings.length > ref.strings.length || plates.length > ref.plates.length)
     throw Error('Supply a reference for every string and plate');
   const { body, rim, surface } = soundboard(shop, plates, ref.plates, rib, belly, hole, dx);
+  const lap = (fit.holder && fit.holder !== 'auto' ? fit.holder : fit.family === 'guitar' ? 'lap' : 'shoulder') === 'lap';
+  const depth = rim + belly.rise;
+  shop.hold(lap ? 'lap' : 'shoulder', {
+    grip:[dx,0,0], height:lap ? .76 : 1.35, width:lap ? depth : belly.width*.35,
+    seat:lap ? [dx,depth/2,belly.width/2] : [dx,0,0],
+    outline:rib ? shop.draw.find(q => q.arch).arch.map(([x,w]) => [x/100+dx,w/100]) : undefined
+  });
   for (const p of anchors) anchor(shop, p, dx, p.seat ? surface : null);
   const voices = strings.map((p,i) => course(shop,p,parts,dx,i,strings.length,ref.strings[i]));
   const scale = span(first,parts);

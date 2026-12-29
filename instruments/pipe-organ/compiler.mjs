@@ -6,6 +6,7 @@ export const optional = ['length'];
 export const reference = g=>g.all('tube').map(({length,of,bore,wall})=>({length,of,bore,wall}));
 
 export function compile(p,fit,g,shop) {
+  shop.hold('stand',{ height:.75,grip:[0,p.manual.y,0],width:.23,span:.36,strike:-.03 });
   const {of,width:w,height:h,wall:t,depth:d}=p.chest;
   const {plank,block,shaft} = shop, top = h+.10, back = p.wind.length+.012-d/2;
   plank(of,[0,t/2,(d/2+back)/2],[w,t,d/2-back]);

@@ -40,7 +40,7 @@ export function compile(parts, fit, g, shop) {
   box(of, [0, (hubY + .03) / 2, 0], [2 * legR + .04, hubY + .03, 2 * legR + .04]);
 
   // Solid 1: vertical telescoping column, T-bar cradle, and dual suspension posts with hooks.
-  const colBot = hubY, cradleY = rimY - skirt - .03;
+  const colBot = hubY, cradleY = rimY - skirt - .055;
   rod('chrome', [0, colBot, 0], .014, cradleY - colBot, 'y');
   weigh('iron', Math.PI * .026 * .0018 * (cradleY - colBot));
   // Horizontal T-bar spanning across diameter of the steel pan
@@ -49,14 +49,19 @@ export function compile(parts, fit, g, shop) {
   weigh('iron', Math.PI * .020 * .0018 * armSpan);
   for (const sx of [-1, 1]) {
     const x = sx * (R + .026);
-    rod('chrome', [x, cradleY, 0], .009, skirt + .065, 'y');
-    weigh('iron', Math.PI * .016 * .0016 * (skirt + .065));
+    rod('chrome', [x, cradleY, 0], .009, rimY + .035 - cradleY, 'y');
+    weigh('iron', Math.PI * .016 * .0016 * (rimY + .035 - cradleY));
     // Rubber-sleeved suspension hook gripping the pan rim
-    rod('rubber', [x - sx * .018, rimY + .018, 0], .007, .026, 'x');
+    rod('rubber', [sx < 0 ? x : R, rimY, 0], .007, .026, 'x');
   }
-  box('chrome', [0, (colBot + rimY + .03) / 2, 0], [armSpan + .03, rimY + .03 - colBot, .06]);
+  box('chrome', [0, (colBot + rimY + .035) / 2, 0], [armSpan + .014, rimY + .035 - colBot, .06]);
 
   // Solid 2: hammered steel drum skirt and deeply sunken concave playing face.
+  // Rotate about the two suspension hooks. The player stands at +z.
+  const roll = Math.PI/12, c = Math.cos(roll), s = Math.sin(roll);
+  const tilt = ([x,y,z]) => [x,rimY+c*(y-rimY)-s*z,s*(y-rimY)+c*z];
+  const mount = { roll, y:shop.cm(rimY*(1-c)), z:shop.cm(-rimY*s) };
+  const first = shop.draw.length;
   const panMat = bowl.of === 'springSteel' ? 'chrome' : bowl.of;
   const rings = [];
   // Outer skirt bottom up to rolled rim bead
@@ -77,9 +82,9 @@ export function compile(parts, fit, g, shop) {
   // Mass of skirt + concave face
   const area = 2 * Math.PI * R * skirt + Math.PI * (R * R + sink * sink);
   weigh(bowl.of, area * wall);
-  box(bowl.of, [0, rimY - skirt / 2, 0], [2 * R + .016, skirt + .012, 2 * R + .016]);
 
-  // Solids 3..14: 24 hammered note panels (C4–B5) arranged in circle-of-fifths outer & inner rings!
+  // The note fields are hammered into one sheet. They flex separately
+  // but stay on the bowl when it breaks free of the stand.
   const count = 24;
   const notes = Array.from({ length: count }, (_, i) => {
     const oct = Math.floor(i / 12), pc = i % 12;
@@ -96,32 +101,28 @@ export function compile(parts, fit, g, shop) {
   const decay = (material(ref.of).loss / material(bowl.of).loss) ** .12;
   const outlets = [], voices = [];
 
-  for (let slot = 0; slot < 12; slot++) {
-    const pair = notes.filter(n => n.slot === slot);
-    const corners = [];
-    for (const row of pair) {
-      const { i, x, y, z, padR } = row;
-      const mot = { channel: i, move: [0, -.12, 0] };
-      // Slightly convex hammered note panel dome & grooved boundary ring
-      lathe(panMat, [x, y + .001, z],
-        [[.001, .005], [padR * .75, .004], [padR, .001], [padR, 0]], mot, null, 'y');
-      // Subtle dark groove border ring so the spiderweb note pattern reads clearly from 3 m
-      lathe('iron', [x, y + .0006, z],
-        [[padR * .96, 0], [padR * 1.04, 0], [padR * 1.04, .0014], [padR * .96, .0014]], mot, null, 'y');
-      corners.push([x - padR, y - .002, z - padR], [x + padR, y + .006, z + padR]);
-
-      const stick = sticks[i % sticks.length];
-      voices.push({
-        note: fit.low + i, part: 'bowl' + i, channel: i, ratio,
-        controls: { pos: hardness(stick, ref.stick), damp: decay }
-      });
-      outlets.push([x, y, z]);
-    }
-    shop.bounds(bowl.of, corners, 0);
+  for (const row of notes) {
+    const { i, x, y, z, padR } = row;
+    const mot = { channel: i, move: [0, -.12, 0] };
+    // Slightly convex hammered note panel dome & grooved boundary ring
+    lathe(panMat, [x, y + .001, z],
+      [[.001, .005], [padR * .75, .004], [padR, .001], [padR, 0]], mot, null, 'y');
+    // Subtle dark groove border ring so the spiderweb note pattern reads clearly from 3 m
+    lathe('iron', [x, y + .0006, z],
+      [[padR * .96, 0], [padR * 1.04, 0], [padR * 1.04, .0014], [padR * .96, .0014]], mot, null, 'y');
+    for (const q of shop.draw.slice(-2)) q.curvature = sink/(100*R*R);
+    const stick = sticks[i % sticks.length];
+    voices.push({
+      note: fit.low + i, part: 'bowl' + i, channel: i, ratio,
+      controls: { pos: hardness(stick, ref.stick), damp: decay }
+    });
+    outlets.push(tilt([x,y,z]));
   }
-  voices.sort((a, b) => a.note - b.note);
+  const radius = R+.006;
+  box(bowl.of,tilt([0,rimY-skirt/2,0]),
+    [2*radius,c*(skirt+.01)+2*s*radius,2*c*radius+s*(skirt+.01)]);
 
-  // Solids 15 & 16: Two rubber-tipped pan sticks (blue moving tips)
+  // Both sticks travel in the local frame of the tilted bowl.
   sticks.forEach((p, idx) => {
     const vector = count + 3 * idx;
     const at = [p.x, rimY + .09, p.z], mot = { vector };
@@ -129,8 +130,11 @@ export function compile(parts, fit, g, shop) {
     // Surgical-rubber wrapped playing tip (blue)
     rod(p.of, [p.x, at[1], p.z - .022], p.radius, .032, 'z', mot, 'blue');
     weigh(p.of, Math.PI * p.radius * p.radius * .032);
-    box(p.stick, [p.x, at[1], p.z + p.length / 2], [2 * p.radius, 2 * p.radius, p.length + .04]);
+    const length = p.length+.022;
+    box(p.stick, tilt([p.x,at[1],p.z-.022+length/2]),
+      [2*p.radius, 2*c*p.radius+s*length, c*length+2*s*p.radius]);
   });
+  for (const q of shop.draw.slice(first)) q.mount = mount;
 
   return fitted(fit.type, fit.model,
     { radius: [R] },
@@ -141,7 +145,7 @@ export function compile(parts, fit, g, shop) {
       const activeStick = row.x < 0 ? 0 : Math.min(1, sticks.length - 1);
       const vecs = sticks.flatMap((p, idx) => idx === activeStick ? [
         100 * (row.x - p.x),
-        100 * force * (row.y + p.radius - (rimY + .09)),
+        100 * force * (row.y + .006 + p.radius - (rimY + .09)),
         100 * (row.z - p.z)
       ] : [0, 0, 0]);
       return keys.concat(vecs);

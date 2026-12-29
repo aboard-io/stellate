@@ -41,8 +41,8 @@ export function compile(parts, fit, g, shop) {
     return bassD + (trebD - bassD) * u;
   };
   const barY = height + .046;
-  const fanCh = bars.length + 3 * mallets.length;
-  const pedalCh = fanCh + 1;
+  const pedalCh = bars.length + 3 * mallets.length;
+  const motor = at => ({ rpm:90, pivot:point(at), roll:2*Math.PI });
 
   // Solid 0 (stays on floor): lower tie beam, caster feet and pedal hinge base.
   const footH = .052;
@@ -51,13 +51,13 @@ export function compile(parts, fit, g, shop) {
     const x = sx * (halfW - wall / 2);
     for (const sz of [-1, 1]) {
       const z = sz * (d / 2 - .03);
-      shaft('rubber', [x, .001, z], .026, .032, 'y');
+      shaft('rubber', [x, 0, z], .026, .032, 'y');
       tube(of, [x, footH * .75, z], [.044, .028, .044]);
     }
     tube(of, [x, footH / 2, 0], [.036, .032, d - .04]);
   }
   tube(of, [0, .026, .16], [.14, .026, .22]);
-  box(of, [0, footH / 2, .02], [width, footH, bassD]);
+  box(of, [0, footH / 2, 0], [width + .02, footH, bassD]);
 
   // Solids 1 & 2: left (bass) end frame with motor housing, right (treble) end frame.
   for (const [sx, d] of [[-1, bassD], [1, trebD]]) {
@@ -74,9 +74,11 @@ export function compile(parts, fit, g, shop) {
       // Fan motor housing (electric motor ~2.4 kg) and blue drive pulleys on bass end
       add('blackLacquer', [x - .052, height - .06, .01], { size: point([.076, .11, .14]) });
       weigh('iron', .00032);
-      const pulleyMot = { channel: fanCh, pivot: point([x - .094, height - .05, 0]), roll: Math.PI };
-      rod('springSteel', [x - .098, height - .05, -.05], .024, .012, 'x', pulleyMot, 'blue');
-      rod('springSteel', [x - .098, height - .05, .05], .024, .012, 'x', pulleyMot, 'blue');
+      for (const z of [-.05,.05]) {
+        const at = [x - .098, height - .05, z];
+        rod('springSteel', at, .024, .012, 'x', motor(at), 'blue');
+        rod('chrome', [at[0]-.002,at[1]+.016,z], .003, .002, 'x', motor(at));
+      }
       weigh('iron', .00018);
       box(of, [x - .025, (footH + height + .066) / 2, 0], [.14, height + .066 - footH, d + .02]);
     } else {
@@ -105,7 +107,7 @@ export function compile(parts, fit, g, shop) {
   // Two fan shafts spanning the two resonator rows
   for (const sz of [-1, 1]) {
     const fanZ = sz * .095, fanY = barY - .044;
-    const shaftMot = { channel: fanCh, pivot: point([0, fanY, fanZ]), roll: Math.PI };
+    const shaftMot = motor([0, fanY, fanZ]);
     rod('springSteel', [-halfW + .04, fanY, fanZ], .004, width - .08, 'x', shaftMot, 'blue');
     weigh('springSteel', Math.PI * .004 * .004 * (width - .08));
   }
@@ -121,7 +123,7 @@ export function compile(parts, fit, g, shop) {
   // Vertical pull-rod linking pedal up to damper bar
   rod('springSteel', [0, .08, .02], .006, barY - .11, 'y', damperMotion, 'blue');
   weigh('springSteel', Math.PI * .006 * .006 * (barY - .11));
-  box('springSteel', [0, barY / 2, .14], [.10, barY - .04, .28]);
+  box('springSteel', [0, barY / 2, .155], [.10, barY - .02, .30]);
 
   // Notes: all 37 bars sit on ONE horizontal plane (signature vibraphone geometry)
   // with resonator tubes directly below and a turning blue fan disc in each mouth.
@@ -140,12 +142,12 @@ export function compile(parts, fit, g, shop) {
       const { b, i, x, y, fanZ, at, mouth, floor } = row, stock = fit.data.bars[i];
       const pipe = pipes.find(p => parts[p.after] === b);
       if (!pipe) throw Error('Missing resonator ' + i);
-      const { ratio, decay } = bar(shop, b, at, i, stock, corners);
+      const { ratio, decay } = bar(shop, b, at, i, stock, corners, .42 - .24*i/(bars.length-1));
       const tube = resonator(shop, pipe, mouth, fit.data.pipes[i], fit, i, floor, corners);
       // Turning pulsator fan disc inside the top of each resonator tube
       const fanR = Math.max(.008, pipe.radius - pipe.wall - .0025);
       const fanY = y - .044;
-      const fanMot = { channel: fanCh, pivot: point([x, fanY, fanZ]), roll: Math.PI };
+      const fanMot = motor([x, fanY, fanZ]);
       lathe('aluminium', [x, fanY, fanZ],
         [[.001, -.0012], [fanR, -.0012], [fanR, .0012], [.001, .0012]], fanMot, 'blue', 'y');
       weigh('aluminium', Math.PI * fanR * fanR * .0024);
@@ -161,7 +163,7 @@ export function compile(parts, fit, g, shop) {
   // Four yarn-wound mallets (blue heads so what moves is blue)
   mallets.forEach((p, i) => {
     const vector = bars.length + 3 * i;
-    const at = [p.x, height + .13, p.z], motion = { vector };
+    const at = [p.x, height + .122, p.z], motion = { vector };
     shaft(p.stick, at, .0045, p.length, 'z', motion);
     // Oval yarn head via lathe
     const r = p.radius;
@@ -169,7 +171,7 @@ export function compile(parts, fit, g, shop) {
       [[.001, 0], [r * .85, r * .35], [r, r], [r * .85, r * 1.65], [.001, 2 * r]],
       motion, 'blue', 'y');
     weigh(p.of, (4 / 3) * Math.PI * r * r * r);
-    box(p.stick, [p.x, at[1], p.z + p.length / 2], [2 * r, 2 * r, p.length + 2 * r]);
+    box(p.stick, [p.x, at[1], p.z + (p.length - r) / 2], [2 * r, 2 * r, p.length + r]);
   });
 
   return fitted(fit.type, fit.model,
@@ -178,6 +180,6 @@ export function compile(parts, fit, g, shop) {
     (note, force) => {
       const keys = keyFrame(notes.length, fit.low, note, force);
       const row = notes[Math.max(0, Math.min(notes.length - 1, note - fit.low))];
-      return keys.concat(travel(mallets, row, force, height), [force, force]);
+      return keys.concat(travel(mallets, row, force, height), [force]);
     });
 }

@@ -222,7 +222,7 @@ Object.assign(w, {
   S88TableHands: { load() {}, ready: () => false, make: () => null, push: () => null },
   S88VideoPlay: { revision: 0, release() {} },
   S88VideoPanel: { shown: () => false, close() {} },
-  S88BenchPanel: { shown: () => false, close() {} },
+  S88BenchPanel: { open() {}, shown: () => false, close() {} },
   S88Hold: { start: () => true },
 });
 
@@ -1205,12 +1205,16 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
 
   // Cello string pluck from afar (grip-hand.js wire): plays AND opens ring on first press!
   C.exec('room.use', { preset: 'cello-bricks' });
+  // Leave the close-up from the preceding placement before testing a far press.
+  stepFrames(2);
+  roomObj.all(true);
   stepFrames(35);
   const cello = A.tabletop().things.find(t => t.kind === 'cello');
   assert(cello, 'cello-bricks must contain a cello');
   const wires = standObj.wires(cello.slot);
   assert(wires.length > 0, 'cello must expose pluckable wires');
   const midWire = [(wires[0].xy[0] + wires[0].to[0]) * 0.5, (wires[0].xy[1] + wires[0].to[1]) * 0.5];
+  assert(midWire[0] >= 0 && midWire[0] < 1440 && midWire[1] >= 0 && midWire[1] < 900, 'cello string is in view');
   w.S88Table.page.choose('', true);
   hud.closeRing();
   canvas.dispatchEvent({ type: 'pointerdown', pointerId: 60, button: 0, pointerType: 'mouse', clientX: midWire[0], clientY: midWire[1], preventDefault() {}, stopPropagation() {} });
@@ -1448,4 +1452,4 @@ assert(controlsPressed >= 400, `expected hundreds of controls pressed, got ${con
 
 // Tear down cleanly
 w.S88Table.stop();
-console.log(`mount.test.mjs: OK (mounted page.js + real GL2 stub, exercised all ${thingsExercised} things & ${controlsPressed} control presses, rest->draw loop, 71/71 miniatures & Round 10-12 checks verified, 0 exceptions)`);
+console.log(`mount.test.mjs: OK (mounted page.js + real GL2 stub, exercised all ${thingsExercised} things & ${controlsPressed} control presses, rest->draw loop, all miniatures & Round 10-12 checks verified, 0 exceptions)`);

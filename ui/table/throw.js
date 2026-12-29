@@ -56,7 +56,7 @@ const aim = (/** @type {any} */ T, /** @type {any} */ s, /** @type {any} */ o) =
     x += u*Math.cos(a)-v*Math.sin(a);
     y += u*Math.sin(a)+v*Math.cos(a);
     // Short cradles give the throw less leverage.
-    const speed = holder.type === 'lap' ? 1400 : 900, fall = 490*(100/speed)**2;
+    const speed = holder.type === 'lap' || h < 50 ? 1400 : 900, fall = 490*(100/speed)**2;
     return { from:[x,y+100,h+fall], way:[0,-speed,0] };
   }
   if (grand) { const a = t.turn * Math.PI / 180, p = keys ? -127 : -48, q = keys ? 6 : -4; x += p * Math.cos(a) - q * Math.sin(a); y += p * Math.sin(a) + q * Math.cos(a); } // (what is flat onto its keys, the rest at its strings)

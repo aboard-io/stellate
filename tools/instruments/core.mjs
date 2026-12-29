@@ -26,7 +26,15 @@ export function baseOf(type, family) {
   return defaults[file] ||= fields(read(file).trim().split(/\s+/));
 }
 
-export function workshop() {
+export function workshop(choice = 'auto') {
+  // The compiler knows the player's contact and any temporary bench work.
+  // The solid list supplies the outline and mass distribution automatically.
+  let support;
+  function hold(type, measures = {}) {
+    if (choice === 'none') return false;
+    support = { ...measures, type: choice === 'auto' ? type : choice };
+    return true;
+  }
   const draw = [], solids = [], boxes = [];
   const extent = [0, 0, 0];
   let grams = 0, weighed = 0;
@@ -93,7 +101,7 @@ export function workshop() {
     rod(of, at, r, l, axis, motion);
     weigh(of, Math.PI * r * r * l);
   }
-  return { across, block, shaft, draw, solids, boxes, extent, get grams() { return grams; },
+  return { hold, get support() { return support; }, target: choice === 'none' ? 0 : .70, across, block, shaft, draw, solids, boxes, extent, get grams() { return grams; },
     add, rod, lathe, pipe: (...args) => sweep({ add, weigh, cm, point }, ...args), weigh, box, plank, post, bounds, cm, point };
 }
 

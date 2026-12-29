@@ -47,6 +47,8 @@ function airPath(parts, { ordered, children, roots }) {
 
 export function compile(parts, ref, graph, shop) {
   const g = airPath(parts, graph);
+  const contact = { height:1.46 };
+  if (shop.hold('brass',contact)) shop.post = () => {};
   const buttons = shop.buttons = [];
   const { rod, lathe, weigh, box, post, draw } = shop;
   const { lip, mouth, route, feed, drones, holes } = g;
@@ -137,6 +139,14 @@ export function compile(parts, ref, graph, shop) {
       motion: { ...motions.bag, move: [0, 0, r] } });
   }
   const wear = { joint: { slot: 5 }, dent: { slot: 6, count: 3, at: 35, depth: 40 } };
+  if (shop.support) {
+    shop.support.grip = line[0];
+    shop.support.candidates = draw.flatMap(q => {
+      if (q.motion) return [];
+      if (q.line) return q.line.map(([x,y,z]) => [x,y-q.radius+.06,z]);
+      return q.axis === 'y' && q.rod?.[1] > 2 ? [q.at] : [];
+    }).map(p => p.map(v => v/100));
+  }
   return { group: 'wreckhorn', motions, handles, wear, ratios, path, draw, buttons: buttons.map(point), open: cm(open),
     travels: valves.map(p => cm(p.travel)), travel: cm(valves[0]?.travel || 0),
     mouth: { at: point(end), r: cm(rim), way, wide: 45 },

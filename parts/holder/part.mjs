@@ -1,31 +1,9 @@
 // The bench stays in the compiler's frame. Only Room takes the completed
 // mechanism off its jig, so finger pivots, bow travel and fits stay local.
-import { baseOf, material, cm } from '../../tools/instruments/core.mjs';
+import { baseOf, material, cm, point } from '../../tools/instruments/core.mjs';
 
-export const holders = ['auto','none','shoulder','lap','reed','across','flute','brass','legs','cymbal','cradle'];
-const headHeight = 70; // cm, also the default external beater's target
-export function prepare(fit, g, shop) {
-  const { family, name } = fit;
-  if (family === 'hand') {
-    if (fit.holder !== 'none') shop.target = headHeight/100;
-    return;
-  }
-  const automatic = {
-    woodwind: g.all('tube')[0]?.fold ? 'across' : g.all('jet').length ? 'flute' : 'reed',
-    brass: 'brass', guitar: 'lap', string: 'shoulder',
-    drum: /kick/i.test(name) ? 'none' : g.all('cymbal').length ? 'cymbal' : 'legs'
-  };
-  const type = !fit.holder || fit.holder === 'auto' ? automatic[family] : fit.holder;
-  if (!type || type === 'none') return;
-  // Omit bench fixtures, retaining the iron finger rail and string anchors.
-  const { plank } = shop;
-  if (family === 'brass') {
-    shop.post = () => {};
-    shop.plank = (of,...args) => { if (of !== 'walnut') plank(of,...args); };
-  }
-  if (family === 'woodwind' || family === 'drum') shop.plank = () => {};
-  return type;
-}
+export const holders = ['auto','none','shoulder','lap','reed','across','flute','brass','legs','cymbal',
+  'cradle','strap','peg','knees','knee','stand'];
 
 const round = v => +v.toFixed(5);
 const axes = [0,1,2];
@@ -40,11 +18,11 @@ function bounds(boxes) {
 
 // Only roll a soundboard by a quarter turn. That swaps its box axes
 // exactly and leaves just one angle for Room's tipped-box solid.
-function place(spec, boxes, type, g) {
-  const [bore] = g.all('tube'), [shell] = g.all('shell'), [disc] = g.all('cymbal');
-  const across = spec.draw.some(q => q.mount);
-  const tip = ({ shoulder:-6, lap:-12, reed:32, across:-24, flute:across ? 0 : 90 })[type] || 0;
-  const roll = type === 'lap' ? Math.PI/2 : 0;
+function place(spec, boxes, contact) {
+  const { type, grip, radius, candidates } = contact;
+  const outline = contact.outline?.map(point);
+  const tip = contact.tip ?? ({ shoulder:-6, lap:-12, reed:32, across:-24, knees:-90 })[type] ?? 0;
+  const roll = (contact.roll ?? (type === 'lap' ? 90 : 0))*rad;
   const c = Math.cos(tip*rad), s = Math.sin(tip*rad);
   const rotate = ([x,y,z]) => {
     if (roll) [y,z] = [-z,y];
@@ -59,10 +37,9 @@ function place(spec, boxes, type, g) {
   }
   // The upper and lower bouts taper to points. Project their stations
   // instead of reserving the empty corners of a tilted rectangle.
-  const top = spec.draw.find(q => q.arch);
-  if (roll && top && g.all('rib').length) {
+  if (roll && outline) {
     const body = boxes[0];
-    const edge = top.arch.flatMap(([x,w]) => [-w,w].map(z => rotate([x+top.at[0],0,z])));
+    const edge = outline.flatMap(([x,w]) => [-w,w].map(z => rotate([x,0,z])));
     for (const i of [0,1]) {
       const a = edge.map(p => p[i]);
       body.at[i] = (Math.max(...a)+Math.min(...a))/2;
@@ -71,72 +48,37 @@ function place(spec, boxes, type, g) {
     body.span = body.size;
     body.tip = 0;
   }
-  const { centre, hi, low } = bounds(boxes);
-  const outlet = (spec.outlets?.[0] || spec.mouth?.at);
-  const out = outlet ? rotate(outlet) : centre;
+  const { centre, low } = bounds(boxes);
   // Locate contact on the member, not the bounding box around the player.
   const mass = boxes.reduce((a,b) => a+b.grams,0);
   const balance = axes.map(i => boxes.reduce((a,b) => a+b.at[i]*b.grams,0)/mass);
   const [body] = boxes;
-  let seat = [balance[0],low,balance[2]], height = 88-centre[1], width = 2, collar;
-  // On a steeply inclined joint the bottom is on the *side* of the
-  // tube. Wrap it in rubber and stop the column at the lower rim.
-  function clamp(at, radius) {
-    const outer = radius+.7;
-    collar = { at:rotate(at), radius, outer, c, s };
-    seat = rotate([at[0]-Math.sign(s)*outer,at[1]-1.5,at[2]]);
-    seat[1] += .35;
-  }
-  if (spec.path) {
-    height = 146-spec.path[0][1];
-    // Find a low point on an actual tube, allowing for the tube radius.
-    const tubes = spec.draw.filter(q => q.line && !q.motion);
-    const candidates = tubes.flatMap(q => q.line.map(([x,y,z]) => [x,y-q.radius+.06,z]));
-    // Vertical valve casings can extend below the air path.
-    for (const q of spec.draw) if (q.axis === 'y' && q.rod && !q.motion && q.rod[1] > 2)
-      candidates.push(q.at);
+  let seat = contact.seat ? rotate(point(contact.seat)) :
+    [body.at[0],body.at[1]-body.span[1]/2,body.at[2]];
+  const width = cm(contact.width ?? .02);
+  let collar;
+  if (candidates?.length) {
+    // Choose a low load-bearing station close to the centre of gravity.
     const score = ([x,y,z]) => y+.55*Math.hypot(x-balance[0],z-balance[2]);
-    if (candidates.length) seat = candidates.sort((a,b) => score(a)-score(b))[0];
-  } else if (spec.family === 'woodwind') {
-    height = 146-hi[1];
-    const tube = spec.draw.find(q => q.rings);
-    if (bore.fold) {
-      const reed = spec.draw.find(q => q.motion && q.size);
-      height = 146-rotate(reed.at)[1];
-      const y = cm(bore.fold*.36+g.all('frame')[0].height);
-      const r = cm(bore.wall+bore.outlet/2-(bore.outlet-bore.bore)*.64*bore.fold/(2*bore.length));
-      clamp([cm(bore.bend),y,0],r);
-    } else {
-      const f = .49, length = cm(bore.length);
-      const t = (bore.length*f-(bore.bell || 0))/(bore.length-(bore.bell || 0));
-      const r = cm(bore.wall + ((bore.outlet ?? bore.bore)*(1-t)+bore.bore*t)/2);
-      const p = across ? [tube.mount.x-length*f,tube.mount.y,0] : [0,tube.at[1]+length*f,0];
-      seat = rotate(p);
-      seat[1] -= r;
-      if (type === 'flute') height = 146-seat[1]-r;
-      if (!across && type !== 'flute') clamp(p,r);
-      width = r*2;
-    }
-  } else if (spec.family === 'string' || spec.family === 'guitar') {
-    const back = spec.draw.find(q => q.arch && q.side < 0);
-    const x = top.at[0];
-    if (roll) {
-      const distance = ([u,w]) => Math.abs(rotate([x+u,0,w])[0]-balance[0])-w*.6;
-      const stations = top.arch.filter(p => p[1] >= body.size[1]*.33);
-      const [u,w] = g.all('rib').length && stations.length ?
-        stations.reduce((a,b) => distance(a)<distance(b) ? a : b) : [0,body.size[1]/2];
-      seat = rotate([x+u,body.size[2]/2,w]);
-      width = body.size[2];
-      height = 76-rotate([x,0,0])[1];
-    } else {
-      seat = rotate([x,back ? back.at[1]-Math.max(...back.arch.map(p => p[2])) : 0,0]);
-      width = body.size[2]*.35;
-      height = 135-seat[1];
-    }
-  } else if (shell || disc) {
-    height = (disc ? 104 : headHeight)-out[1];
-    seat = [out[0],out[1]+cm(disc?.rise ?? -shell.height),out[2]];
+    seat = candidates.map(p => rotate(point(p))).reduce((a,b) => score(a)<score(b) ? a : b);
   }
+  if (radius) {
+    const r = cm(radius), outer = r+.7;
+    collar = { at:seat, radius:r, outer, c, s };
+    const [x,y,z] = point(contact.seat);
+    seat = rotate([x-Math.sign(s)*outer,y-1.5,z]);
+    seat[1] += .35;
+    if (contact.offset) seat = [collar.at[0],collar.at[1],collar.at[2]-cm(contact.offset)];
+  }
+  if (type === 'lap' && outline) {
+    const distance = ([x,w]) => Math.abs(rotate([x,0,w])[0]-balance[0])-w*.6;
+    const stations = outline.filter(p => p[1] >= body.size[1]*.33);
+    if (stations.length) {
+      const [x,w] = stations.reduce((a,b) => distance(a)<distance(b) ? a : b);
+      seat = rotate([x,body.size[2]/2,w]);
+    }
+  }
+  const height = cm(contact.height ?? .88)-(grip ? rotate(point(grip))[1] : seat[1]);
   const delta = [-centre[0],Math.max(height,12-low),-centre[2]];
   const shift = p => p.map((v,i) => round(v+delta[i]));
   for (const b of boxes) b.at = shift(b.at);
@@ -147,10 +89,10 @@ function place(spec, boxes, type, g) {
   if (spec.mouth) spec.mouth = { ...spec.mouth, at: map(spec.mouth.at), way: rotate(spec.mouth.way) };
   if (spec.path) spec.worldPath = spec.path.map(p => [...map(p),p[3]]);
   if (collar) collar.at = shift(collar.at);
-  return { pose, seat:shift(seat), balance:shift(balance), width, shell, disc, collar };
+  return { pose, seat:shift(seat), balance:shift(balance), width, collar, contact };
 }
 
-function support(type, { seat, balance, width, shell, disc, collar }, load) {
+function support(type, { seat, balance, width, collar, contact }, load) {
   const { of, pad, wall, shaft } = baseOf('holder');
   const boxes = [], draw = [];
   const add = (of,at,shape) => draw.push({ of,at:at.map(round),...shape,holder:true,piece:boxes.length });
@@ -168,9 +110,9 @@ function support(type, { seat, balance, width, shell, disc, collar }, load) {
     cylinder(of,x,0,z,r,h,cm(wall));
   }
   const [x,top,z] = seat;
-  if (type === 'legs' && shell) {
+  if (type === 'legs') {
     for (let i=0;i<3;i++) {
-      const a = (i*2/3+.5)*Math.PI, r = cm(shell.radius)-.45;
+      const a = (i*2/3+.5)*Math.PI, r = cm(contact.footprint)-.45;
       const u = x+r*Math.cos(a), v = z+r*Math.sin(a);
       add(pad,[u,0,v],{ rod:[1.32,2],axis:'y' });
       add(pad,[u,top-1.7,v],{ rod:[1.35,1.8],axis:'y' });
@@ -178,7 +120,7 @@ function support(type, { seat, balance, width, shell, disc, collar }, load) {
     }
   } else {
     const offset = Math.hypot(balance[0]-x,balance[2]-z);
-    const r = Math.max(14,offset+9,top*.115+Math.sqrt(load/1000)*1.7);
+    const r = type === 'peg' ? Math.max(6,offset+2) : Math.max(14,offset+9,top*.115+Math.sqrt(load/1000)*1.7);
     const h = collar ? top : top-1.94;
     // Spun steel foot, rolled edge and central boss. Volume of the sheet
     // is independent of the larger contact envelope.
@@ -190,11 +132,24 @@ function support(type, { seat, balance, width, shell, disc, collar }, load) {
     if (collar) {
       const { at, radius:a, outer:b, c, s } = collar;
       const [x,y,z] = at;
+      if (contact.offset) {
+        const arm = cm(contact.offset)-b+.2;
+        add(of,[x,y,z-cm(contact.offset)],{ rod:[.75,arm],axis:'z' });
+        const size = [1.5,1.5,arm];
+        boxes.push({ of,at:[x,y,z-cm(contact.offset)+arm/2],size,span:size,grams:weight(of,Math.PI*.75**2*arm) });
+      }
       const rings = [[a,-1.5],[b-.12,-1.5],[b,-1.38],[b,1.38],[b-.12,1.5],[a,1.5],[a,-1.5]];
       add(pad,[0,0,0],{ rings, mount:{ x,y,z,tip:Math.atan2(s,c) } });
       const size = [2*b,3,2*b], span = [2*b*Math.abs(c)+3*Math.abs(s),2*b*Math.abs(s)+3*Math.abs(c),2*b];
       boxes.push({ of:pad,at,size,span,tip:Math.atan2(s,c)/rad,grams:weight(pad,3*Math.PI*(b*b-a*a)) });
-    } else if (disc && type === 'cymbal') {
+    } else if (type === 'stand' || type === 'cradle' || type === 'knee' || type === 'knees') {
+      const w = cm(contact.span ?? .12);
+      add(of,[x,h+.5,z],{ size:[w,1,d] });
+      add(pad,[x,h+1.5,z],{ size:[w,1,d] });
+      const size = [w,2,d];
+      boxes.push({ of:pad,at:[x,h+1,z],size,span:size,
+        grams:weight(of,w*d*.14)+weight(pad,w*d*.4) });
+    } else if (type === 'cymbal' || type === 'peg') {
       add(pad,[x,h,z],{ rod:[1.8,2.1],axis:'y' });
       cylinder(pad,x,h,z,1.8,2.1);
     } else {
@@ -216,11 +171,12 @@ function solid({ of, at:[x,y,z], size:[w,h,d], span, tip, r }) {
   return 'solid '+shape+' of '+of;
 }
 
-export function mounted(spec, boxes, type, g) {
+export function mounted(spec, boxes, contact) {
+  const { type } = contact;
   const group = spec.group || 'wreckparts';
   boxes.at(-1).grams += spec.grams-boxes.reduce((a,b) => a+b.grams,0);
   const original = spec.mouth?.at || spec.outlets?.[0];
-  const placement = place(spec,boxes,type,g);
+  const placement = place(spec,boxes,contact);
   const holder = support(type,placement,spec.grams);
   const all = [...boxes,...holder.boxes];
   const { extent } = bounds(all), { centre, span } = bounds(boxes);
@@ -235,7 +191,8 @@ export function mounted(spec, boxes, type, g) {
   const [x,y,z] = placement.seat;
   // Aim for the upper half of a shell, or just below the pad. Leave
   // extra clearance under a lap instrument's broad soundboard.
-  const strike = placement.shell ? cm(placement.shell.height)/2+4 : type === 'lap' ? -6 : -3;
+  const tray = ['stand','cradle','knee','knees'].includes(type);
+  const strike = contact.strike != null ? cm(contact.strike) : tray ? -8 : type === 'lap' ? -6 : -3;
   const target = [x,z,y+strike].map(round);
   return { ...spec, grams, spl, stand, holder:{ type, shift, target }, masses:all.map(b => Math.max(.001,round(b.grams))),
     draw:[...spec.draw,...holder.draw] };

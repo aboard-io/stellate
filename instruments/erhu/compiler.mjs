@@ -5,6 +5,7 @@ import { response } from '../../parts/bowedneck/hide.mjs';
 export { reference } from '../../parts/bowedneck/hide.mjs';
 
 export function compile(p,fit,g,shop) {
+  shop.hold('knee',{ height:.57,width:.13,span:.08 });
   const { box,foot,shaft,loop,bridge,tail,face } = p;
   const { height:h,radius:r,wall,of } = box;
   const side = r*Math.sqrt(3)/2, bottom = r+foot.width*.76;

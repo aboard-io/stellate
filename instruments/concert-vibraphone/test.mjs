@@ -8,9 +8,10 @@ test('concert vibraphone has 37 level aluminium bars, turning fans and damper pe
   assert.equal(s.voices.length, 37);
   // All bars sit at one level; blue fan discs and pedal move on play.
   const ch = s.frame(65, 1);
-  assert.equal(ch[37 + 12], 1); // fan channel
-  assert.equal(ch[37 + 13], 1); // pedal channel
-  assert(s.draw.some(q => q.colour === 'blue' && q.motion?.roll === Math.PI));
+  assert.equal(ch[37 + 12], 1); // pedal channel
+  const fans = s.draw.filter(q => q.rings && q.motion?.rpm);
+  assert.equal(fans.length,37);
+  assert(fans.every(q => q.motion.rpm === 90 && q.motion.channel == null));
   assert(s.draw.some(q => q.colour === 'blue' && q.motion?.roll === .24));
   assert(s.grams > 25000 && s.grams < 65000, 'weight ' + s.grams);
 });

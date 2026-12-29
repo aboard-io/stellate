@@ -357,7 +357,20 @@ static Need thingNeed(const Kind& k, double sr);
 struct Unit::State {
     const double sr;
     World w;
-    std::atomic<Thing*> made[MOST_THINGS][KINDS];
+    // Provision publishes a complete node. The audio thread only looks it
+    // up on a change of spec. Older entries live until this State retires,
+    // so revisiting a kind in this slot can reuse its buffers safely.
+    struct Entry {
+        const Kind* kind;
+        std::unique_ptr<Thing> thing;
+        Entry* next;
+    };
+    std::atomic<Entry*> made[MOST_THINGS] {};
+    Thing* find(int slot, const Kind* kind) const {
+        for (auto* p = made[slot].load(std::memory_order_acquire); p; p = p->next)
+            if (p->kind == kind) return p->thing.get();
+        return nullptr;
+    }
     uint32_t serial = 0;
     const Kind* was[MOST_THINGS] = {};
     float raw[MOST_THINGS][MOST_DIALS] = {};
@@ -485,23 +498,27 @@ struct Unit::State {
         size_t n = 1024;
         while (double(n) < sr * .27 + STEP * 2) n *= 2; // (longest first reflection. For every place there is: whoever comes to stand there while it plays finds it)
         for (Air& a : w.air) a.line.assign(n, 0.f);
-        for (auto& a : made)
-            for (auto& p : a) p.store(nullptr, std::memory_order_relaxed);
     }
-    ~State() { for (auto& a : made) for (auto& p : a) delete p.load(); for (auto& p : wear) delete p.load(); }
+    ~State() {
+        for (auto& slot : made) {
+            auto* p = slot.load();
+            while (p) { auto* next = p->next; delete p; p = next; }
+        }
+        for (auto& p : wear) delete p.load();
+    }
 
     void provision(const Spec& s) {
         for (int i = 0; i < s.things; ++i) {
             const Kind* k = s.put[i].kind;
             if (!k) continue;
 
-            auto& at = made[i][k - KIND];
             if (k->wears && !wear[i].load(std::memory_order_acquire)) { auto p = std::make_unique<Page>(); p->make(MOST_WORN * 3); wear[i].store(p.release(), std::memory_order_release); }
-            if (!k->make || at.load(std::memory_order_acquire)) continue;
+            if (!k->make || find(i, k)) continue;
             std::unique_ptr<Thing> t(k->make());
             if (t->bodySize() > BODY) continue;
             t->provision(sr);
-            at.store(t.release(), std::memory_order_release);
+            auto* entry = new Entry { k, std::move(t), made[i].load(std::memory_order_relaxed) };
+            made[i].store(entry, std::memory_order_release);
         }
         if (goes(s)) bodies.make();
     }
@@ -510,7 +527,7 @@ struct Unit::State {
     Need lacks(const Spec& s) const {
         Need all;
         for (int i = 0; i < s.things; ++i)
-            if (const Kind* k = s.put[i].kind; k && k->make && !made[i][k - KIND].load(std::memory_order_acquire)) all += thingNeed(*k, sr);
+            if (const Kind* k = s.put[i].kind; k && k->make && !find(i, k)) all += thingNeed(*k, sr);
         return all;
     }
 
@@ -583,7 +600,7 @@ struct Unit::State {
                 w.players[i]={};
             }
             if (k != was[i]) { for (auto& l : w.limbs) l = {}; w.nPresses = 0; }
-            w.thing[i] = k && k->make ? made[i][k - KIND].load(std::memory_order_acquire) : nullptr;
+            w.thing[i] = k && k->make ? find(i, k) : nullptr;
             Air& a = w.air[i];
             a.open = k && k->out && !s.tied[i];
             if (first || k != was[i]) { a.valid = a.still = 0; a.mic = false; band.forget(i); }
@@ -1396,7 +1413,7 @@ static Need thingNeed(const Kind& k, double sr) {
     static constexpr struct { const char* id; int kb; } LARGE[] = { { "piano", 1240 }, { "automaton", 420 }, { "harp", 320 }, { "geneva", 260 } };
     size_t own = 40;
     for (const auto& l : LARGE) if (!std::strcmp(l.id, k.id)) own = size_t(l.kb);
-    return Need(size_t((own + k.graphKB) * heap::KB * std::max(1., sr / 48000)), 0);
+    return Need(sizeof(Unit::State::Entry) + size_t((own + k.graphKB) * heap::KB * std::max(1., sr / 48000)), 0);
 }
 // What a room takes (Reckon.h): itself, with a line of air for every place there is, and the things in it, each made once
 Need roomNeed(const Spec& s, double sr) {

@@ -23,6 +23,7 @@ function chromaticX(low, i, count, span) {
 }
 
 export function compile(parts, fit, g, shop) {
+  shop.hold('stand',{ height:.81,width:.32,span:.57 });
   const [boxCase] = g.all('frame'), mallets = g.all('mallet'), bars = g.all('bar');
   if (!mallets.length) throw Error('Supply a mallet');
   if (bars.length < 2) throw Error('Supply at least two bars');
@@ -119,7 +120,7 @@ export function compile(parts, fit, g, shop) {
       [[.001, 0], [r * .85, r * .3], [r, r], [r * .85, r * 1.7], [.001, 2 * r]],
       motion, 'blue', 'y');
     weigh(p.of, (4 / 3) * Math.PI * r * r * r);
-    box(p.stick, [p.x, at[1], p.z + p.length / 2], [2 * r, 2 * r, p.length + 2 * r]);
+    box(p.stick, [p.x, at[1], p.z + (p.length - r) / 2], [2 * r, 2 * r, p.length + r]);
   });
 
   return fitted(fit.type, fit.model,

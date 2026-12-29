@@ -1,4 +1,5 @@
 fit woodwind bass-clarinet
+holder peg
 frame stand width=.21 depth=.18 height=.01 lift=.118
 tube bore after stand of=grenadilla length=1.505 bore=.023 outlet=.023 wall=.0076 bocal=.255 rings=.706,.992 sleeve=silver
 tube neck after bore of=nickelSilver finish=silver length=.113 rise=.085 lead=.14 wall=.0006

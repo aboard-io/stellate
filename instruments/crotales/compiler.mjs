@@ -10,24 +10,21 @@ export function reference(g) {
   return { discs };
 }
 
-function chromaticX(low, i, count, span) {
-  const base = degreeAt(low);
-  const top = degreeAt(low + count - 1) - base;
-  const deg = degreeAt(low + i) - base;
-  return {
-    sharp: !Number.isInteger(degreeAt(low + i)),
-    x: (deg / top - .5) * span
-  };
-}
-
 export function compile(parts, fit, g, shop) {
   const [stand] = g.all('frame'), mallets = g.all('mallet'), discs = g.all('cymbal');
   if (!mallets.length) throw Error('Supply mallets');
   if (discs.length < 2) throw Error('Supply at least two crotales');
 
-  const { width, height, depth, of } = stand;
+  // Graduate the pitch of the posts with the castings. A fixed keyboard
+  // spacing made neighbouring bass discs intersect by half their diameter.
+  const { height, depth, of } = stand;
+  const naturals = discs.filter((_,i) => Number.isInteger(degreeAt(fit.low+i)));
+  const centres = [];
+  let run = 0;
+  for (const c of naturals) { centres.push(run+c.radius); run += 2*c.radius+.006; }
+  const width = Math.max(stand.width,run+.012);
   const { add, block, box, lathe, rod, shaft, weigh } = shop;
-  const halfW = width / 2, span = width - .16;
+  const halfW = width / 2;
   const postX = halfW - .14;
   const footH = .036;
 
@@ -55,7 +52,7 @@ export function compile(parts, fit, g, shop) {
 
   // Solid 3: tiered dual-row orchestral crotale mounting bars (naturals front, accidentals raised back).
   const natY = height - .02, shpY = height + .024;
-  const natZ = .062, shpZ = -.062;
+  const natZ = .068, shpZ = -.068;
   block('aluminium', [0, natY, natZ], [width, .012, .022]);
   block('aluminium', [0, shpY, shpZ], [width, .012, .022]);
   // Cross brackets connecting front and raised rear bars at each stand post
@@ -69,7 +66,10 @@ export function compile(parts, fit, g, shop) {
   // 25 cast bell-bronze crotale discs with thick flat rims, central hubs, and felt washers.
   const notes = discs.map((c, i) => {
     if (parts[c.after] !== stand) throw Error('Crotale without stand');
-    const { sharp, x } = chromaticX(fit.low, i, discs.length, span);
+    const degree = degreeAt(fit.low+i)-Math.ceil(degreeAt(fit.low));
+    const sharp = !Number.isInteger(degree);
+    const a = Math.floor(degree);
+    const x = (sharp ? (centres[a]+centres[a+1])/2 : centres[a])-run/2;
     const y = (sharp ? shpY : natY) + .022;
     const z = sharp ? shpZ : natZ;
     return { c, i, sharp, x, y, z, at: [x, y, z] };
@@ -118,7 +118,7 @@ export function compile(parts, fit, g, shop) {
       [[.001, 0], [r * .85, r * .3], [r, r], [r * .85, r * 1.7], [.001, 2 * r]],
       mot, 'blue', 'y');
     weigh(p.of, (4 / 3) * Math.PI * r * r * r);
-    box(p.stick, [p.x, at[1], p.z + p.length / 2], [2 * r, 2 * r, p.length + 2 * r]);
+    box(p.stick, [p.x, at[1], p.z + (p.length - r) / 2], [2 * r, 2 * r, p.length + r]);
   });
 
   return fitted(fit.type, fit.model,

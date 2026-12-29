@@ -15,8 +15,9 @@ export function compile(parts,fit,g,shop) {
   const span=pipes.reduce((a,b)=>a+width(b),0);
   const top=h+s.lift+Math.max(...pipes.map(b=>b.length));
   const radius=Math.max(...pipes.map(width))/2;
-  plank(s.of,[0,h/2,0],[s.width,h,s.depth]);
-  for (const x of [-span*.4,span*.4]) {
+  const mounted = shop.hold('cradle',{ grip:[0,top,0],height:1.46,seat:[0,top-.093,-radius-.001],span:span*.55,width:.008 });
+  if (!mounted) plank(s.of,[0,h/2,0],[s.width,h,s.depth]);
+  if (!mounted) for (const x of [-span*.4,span*.4]) {
     shaft('walnut',[x,h,-radius-.005],.004,top+.021-h);
     box('walnut',[x,(h+top+.021)/2,-radius-.005],[.008,top+.021-h,.008]);
   }

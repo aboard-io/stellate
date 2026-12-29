@@ -8,6 +8,7 @@
 //                 material: one of ui/table/materials.json (docs/MATERIALS.md), which has its own colour if none is given, or an older name
 //                 how: up to three numbers that say how it sounds, never made up (ui/tape-materials.js says what they do), or how its grain lies
 //                 P.picture(name, film, { x, y, z, size }): a moving picture on a shape of its own, which the look has as name(K); film is { canvas, stamp }
+//   moving(t)    a motor needs another frame between notes, even while the transport is stopped
 //   steep         from how high it is best seen, if not as all the others are: an angle
 //   grips(t)      what a hand can take hold of on it, for ui/table/grip-hand.js (which says what a grip is)
 //   parts(t)      what of it can be of another material (thing.spl's `made`), and where: [{ part, at, r }]; t.made(part, which) is what it is of now
@@ -781,7 +782,11 @@ function make(room, T, units = () => []) {
         if (k.shoe && k.bodies.some(([name], i) => name.startsWith('wreck') && g.detached(i))) {
           if (carved.has(t.kind)) wreck(t, g);
           else section(...k.shoe);
-        } else lookOf(t.kind).draw(P, g);
+        } else {
+          const look = lookOf(t.kind);
+          look.draw(P, g);
+          if (look.moving?.(g)) waits = true;
+        }
         if (root.S88RoomCables && !row) {
           P.meshes = own;
           root.S88RoomCables.draw(P,t,state,patch);

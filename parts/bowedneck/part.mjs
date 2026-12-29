@@ -54,6 +54,12 @@ export function compile(p,fit,g,shop,detail = {}) {
   const edge = belly.length/2, middle = back.rise+sides.height/2;
   const lift = spike ? edge+spike.width : 0;
   const s = bench(shop,lift,middle,-(edge+nut.x-head.length)/2);
+  if (!spike) {
+    const knees = !!detail.ties;
+    shop.hold(knees ? 'knees' : 'shoulder', knees ?
+      { seat:s.place([edge,middle,0]),height:.32,width:.14,span:sides.height } :
+      { seat:s.place([0,0,0]),height:1.35,width:belly.width*.35 });
+  }
   if (spike) {
     const r = spike.depth/2;
     s.shaft(spike.of,[edge,middle,0],r,spike.width,'x');

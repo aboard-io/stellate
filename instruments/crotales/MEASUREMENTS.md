@@ -15,6 +15,7 @@ tiered dual-row chrome mounting bar and twin-post stand with two brass mallets.
 
 ## Estimated
 
+- The mounting rails expand to fit the actual disc diameters plus 6 mm between naturals.
 - Mounting bar cross-section (12 × 22 mm aluminium), felt washers, telescoping
   stand tubing (1.8 mm wall), and brass mallet head radius (10 mm) on 30 cm
   birch shafts are estimates.

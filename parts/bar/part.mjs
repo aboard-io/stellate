@@ -11,8 +11,10 @@ export function reference(g, parts) {
   return { bars, pipes: g.all('resonator').map(measure) };
 }
 
-export function bar(shop, b, [x,y,z], i, stock, corners) {
-  shop.block(b.of, [x,y,z], [b.width,b.height,b.length], { channel:i, move:[0,-.14,0] });
+export function bar(shop, b, [x,y,z], i, stock, corners, undercut = 0) {
+  shop.add(b.of, [x,y,z], { size:shop.point([b.width,b.height,b.length]), undercut:undercut || undefined },
+    { channel:i, move:[0,-.14,0] });
+  shop.weigh(b.of,b.width*b.height*b.length*(1-.54*2/3*undercut));
   corners.push([x-b.width/2,y-b.height/2,z-b.length/2], [x+b.width/2,y+b.height/2,z+b.length/2]);
   const ratio = speed(b.of,stock.of) * (stock.length/b.length)**2 * (b.height/stock.height);
   return { ratio: +ratio.toFixed(12), decay: (material(stock.of).loss/material(b.of).loss)**.12 };

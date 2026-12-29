@@ -47,6 +47,7 @@ function peg(s,q,x,y,side) {
 }
 
 export function compile(p,fit,g,shop) {
+  shop.hold('knee',{ height:.54,width:.12,span:.14 });
   const { box,neck,crown,nut,bridge,tail,belt } = p;
   const h = box.height, end = tail.x+tail.width/2, shoulder = nut.x+neck.length;
   const s = bench(shop,end+box.wall/2,h/2);

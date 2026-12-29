@@ -18,3 +18,5 @@ winding crank, and graduated spring-steel comb.
 - Cast-iron bedplate thickness (8 mm), brass mainspring barrel, 60 spiral
   cylinder pins, fly-governor vane, external crank arm, and brass bass
   under-weights are drawing estimates.
+- The drawing assumes a wound spring, a 20-second cylinder revolution
+  and an 80:1 step-up to the fly. The comb follows the score independently.

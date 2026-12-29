@@ -1,4 +1,5 @@
 fit woodwind baritone-sax
+holder peg
 frame stand width=.32 depth=.23 height=.011 lift=.102
 tube bore after stand length=2.210 bore=.016 outlet=.092 wall=.00059 bocal=.67 sleeve=brass
 tube neck after bore length=.157 rise=.061 lead=.099 fold=.038

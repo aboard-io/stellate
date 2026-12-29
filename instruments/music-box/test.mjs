@@ -7,10 +7,10 @@ test('music box has 30 comb teeth, pinned turning brass cylinder and governor', 
   const s = assemble(readParts('music-box'));
   assert.equal(s.voices.length, 30);
   assert(s.grams > 400 && s.grams < 1500, 'weight ' + s.grams);
-  const ch = s.frame(64, 1);
-  assert.equal(ch[30], 1); // cylinder rotation channel
-  assert.equal(ch[31], 1); // fly-governor channel
-  assert(s.draw.filter(q => q.colour === 'blue' && q.motion?.roll === 1.05).length > 50);
+  assert.equal(s.frame(64, 1)[4], 1);
+  const pins = s.draw.filter(q => q.colour === 'blue' && q.motion?.roll);
+  assert(pins.length >= 60 && pins.every(q => q.motion.rpm === 3));
+  assert(s.draw.some(q => q.motion?.turn && q.motion.rpm === 240));
 });
 
 test('longer bronze comb teeth and softer drum lower pitch, soften pluck and change decay', async () => {

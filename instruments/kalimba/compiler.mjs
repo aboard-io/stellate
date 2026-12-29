@@ -12,6 +12,7 @@ export function reference(g) {
 }
 
 export function compile(parts, fit, g, shop) {
+  shop.hold('stand',{ height:.81,width:.14,span:.11 });
   const [body] = g.all('frame'), thumbs = g.all('mallet'), tines = g.all('bar');
   if (!thumbs.length) throw Error('Supply thumb pluckers');
   if (tines.length < 2) throw Error('Supply at least two tines');

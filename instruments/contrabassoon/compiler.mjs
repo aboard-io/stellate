@@ -11,15 +11,17 @@ export function compile(parts,fit,g,shop) {
   const { plank,pipe,shaft,lathe,draw,bounds,box,weigh }=shop;
   const h=s.height, r=b.bend, foot=h+s.lift+r, curve=Math.PI*r;
   const run=(b.length-b.bocal-f.span)/4-curve, top=foot+run;
+  const length=b.bocal-p.length-p.staple;
   const x=i=>(2*i-3)*r;
   const diameter=at=>b.bore+(b.outlet-b.bore)*at/(b.length-f.span);
-  plank(s.of,[0,h/2,0],[s.width,h,s.depth]);
-  for (const u of [-2*r,2*r]) {
+  const mounted = shop.hold('peg',{ grip:[0,top-length*.22+(p.length+p.staple)*Math.cos(2.22),0],height:1.46,
+    seat:[2*r,foot-r-diameter(b.bocal+3*(run+curve))/2-b.wall,0] });
+  if (!mounted) plank(s.of,[0,h/2,0],[s.width,h,s.depth]);
+  if (!mounted) for (const u of [-2*r,2*r]) {
     shaft('iron',[u,h,0],.006,s.lift);
     shaft('rubber',[u,h+s.lift-.034,0],.02,.03);
     box('iron',[u,h+s.lift/2,0],[.04,s.lift,.04]);
   }
-  const length=b.bocal-p.length-p.staple;
   const line=Array.from({length:25},(_,i)=>{
     const t=i/24;
     return [x(0)-length*.74*t*t,top+length*(.29*Math.sin(t*Math.PI)-.22*t*t),0];

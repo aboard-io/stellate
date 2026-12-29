@@ -1,4 +1,4 @@
-import { holders, prepare, mounted } from '../parts/holder/part.mjs';
+import { holders, mounted } from '../parts/holder/part.mjs';
 import { bindStrike } from '../parts/stick/part.mjs';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import library from '../ui/library.js';
@@ -74,7 +74,9 @@ export function parseParts(text, seen = new Set(), owner) {
       const model = familySpec.patchless ? 0 : familySpec.models?.[name] ?? op?.wave;
       const ref = fields(set);
       if (!Number.isInteger(model) || !Object.values(ref).every(v => Number.isFinite(v) && v > 0)) throw Error(line);
-      const data = readFit(owner) ?? readFit(name);
+      // A local compiler may use the same preset with a different part
+      // graph. Its private reference cannot calibrate a family sketch.
+      const data = readFit(owner) ?? (local.has(name) && !local.has(owner) ? null : readFit(name));
       parts[fit] = { ...ref, model, type: op?.type, family, name, owner, data };
       continue;
     }
@@ -193,11 +195,10 @@ export const assembleRoom = parts => assemble(parts, parts[fit], true);
 
 export function assemble(parts, ref = parts[fit], room = false) {
   if (!ref) throw Error('Choose a fit');
-  const shop = workshop();
+  const shop = workshop(room ? ref.holder : 'none');
   const rules = compiler(ref);
   if (rules.reference && !ref.data) throw Error('Run --reference for ' + ref.owner);
   const g = graph(parts);
-  const holder = room && prepare(ref, g, shop);
   const result = rules.compile(parts, ref, g, shop);
   const { extent, grams, draw, solids } = shop;
   if (!solids.length || solids.length > 25 || draw.some(q => q.piece > solids.length - 2))
@@ -210,7 +211,9 @@ export function assemble(parts, ref = parts[fit], room = false) {
       result.voices?.some(v => !(v.ratio > 0 && Number.isFinite(v.ratio))))
     throw Error('Check the measures of ' + ref.name);
   const spec = { ...result, source: ref.source, owner: ref.owner, name: ref.name, family: ref.family, grams, spl, draw };
-  return holder ? mounted(spec, shop.boxes, holder, g) : spec;
+  if (room && !shop.support && ref.holder && !['none','auto'].includes(ref.holder))
+    shop.hold(ref.holder);
+  return shop.support ? mounted(spec, shop.boxes, shop.support) : spec;
 }
 
 export function header(name, spec, thing) {

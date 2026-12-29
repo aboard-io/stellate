@@ -11,6 +11,7 @@ export function reference(g) {
 }
 
 export function compile(parts, fit, g, shop) {
+  shop.hold('stand',{ height:.70,width:.13,span:.13 });
   const [stand] = g.all('frame'), [beater] = g.all('mallet');
   const bells = g.all('resonator');
   if (!beater) throw Error('Supply a beater stick');
@@ -30,7 +31,7 @@ export function compile(parts, fit, g, shop) {
   weigh('iron', Math.PI * .008 * .008 * height);
   // Rubber clamp jaws holding the rear bend of the agogo U-handle
   block('rubber', [0, bellY + .004, -.072], [.032, .026, .026]);
-  box(of, [0, (bellY + .02) / 2, -.02], [width, bellY + .02, depth]);
+  box(of, [0, (bellY + .02) / 2, -.003], [width, bellY + .02, depth+.006]);
 
   // Solid 1: Iconic curved U-shaped spring-steel connecting bow between the two bell apices!
   const bowPts = [];
@@ -42,6 +43,9 @@ export function compile(parts, fit, g, shop) {
     bowPts.push([x, y, z]);
   }
   pipe({ of: 'springSteel', finish: 'chrome', bore: .006, wall: .0025 }, bowPts, .36);
+  // The last 68 mm of steel stock runs from the bend into the jaw.
+  const [,midY,midZ] = bowPts[8];
+  rod('chrome', [0,midY,midZ], .0055, -.072-midZ, 'z');
   // Welded collar ferrules at each bell apex
   rod('chrome', [lowPos[0], lowPos[1], lowPos[2] - .012], .011, .014, 'z');
   rod('chrome', [highPos[0], highPos[1], highPos[2] - .012], .0095, .014, 'z');
@@ -109,8 +113,8 @@ export function compile(parts, fit, g, shop) {
       const [bx, by, bz] = target.pos;
       const vec = [
         100 * (bx - beater.x),
-        100 * force * (by + target.b.radius * .78 + beater.radius - sAt[1]),
-        100 * (bz + target.b.length * .72 - beater.z)
+        100 * force * (by + target.b.radius + .0025 + beater.radius - sAt[1]),
+        100 * (bz + target.b.length - beater.z)
       ];
       return [idx === 0 ? force : 0, idx === 1 ? force : 0, ...vec];
     });

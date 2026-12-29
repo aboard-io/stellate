@@ -10,9 +10,10 @@ export function compile(parts,fit,g,shop) {
   const { plank,box,block,lathe,weigh,add,point }=shop;
   const h=s.height, top=h+b.length, y=at=>top-at;
   const shoulder=y(b.rings), foot=h+b.bell;
-  plank(s.of,[0,h/2,0],[s.width,h,s.depth]);
+  if (!shop.hold('reed',{ height:1.46 })) plank(s.of,[0,h/2,0],[s.width,h,s.depth]);
   const bore=at=>b.bore+(b.outlet-b.bore)*at/b.length;
   const r=at=>bore(at)/2+b.wall;
+  if (shop.support) Object.assign(shop.support,{ grip:[0,top,0],seat:[0,y(b.length*.53),0],radius:r(b.length*.53) });
   // Turn the beads and sockets with the joint they reinforce.
   function joint(lo,hi,profile) {
     const a=bore(top-lo), c=bore(top-hi), l=hi-lo;

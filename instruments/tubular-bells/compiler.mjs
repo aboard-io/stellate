@@ -27,7 +27,8 @@ export function compile(parts, fit, g, shop) {
   if (!hammer) throw Error('Supply a chime hammer');
   if (tubes.length < 2) throw Error('Supply at least two tubes');
 
-  const { width, height, depth, wall, of } = rack;
+  const { width, depth, wall, of } = rack;
+  const height = Math.max(rack.height, ...tubes.map(p => p.length + .25));
   const { add, block, box, rod, shaft, weigh } = shop;
   const heavyTube = (mat, at, size) => {
     add(mat, at, { size: point(size) });
@@ -48,11 +49,11 @@ export function compile(parts, fit, g, shop) {
     heavyTube(of, [x, footH - .02, 0], [.054, .048, depth - .04]);
     for (const sz of [-1, 1]) {
       const z = sz * (depth / 2 - .04);
-      shaft('rubber', [x, .001, z], .034, .048, 'y');
+      shaft('rubber', [x, 0, z], .034, .048, 'y');
       block(of, [x, footH - .015, z], [.058, .036, .058]);
     }
   }
-  box(of, [0, footH / 2, 0], [width, footH, depth]);
+  box(of, [0, footH / 2, 0], [width+.026, footH, depth]);
 
   // Solids 1 & 2: tall vertical steel uprights and rear stabilizer bars.
   const colH = height - footH;
@@ -61,20 +62,21 @@ export function compile(parts, fit, g, shop) {
     heavyTube(of, [x, footH + colH / 2, 0], [wall, colH, wall]);
     // Diagonal gusset at bottom of column
     heavyTube(of, [x - sx * .045, footH + .14, 0], [.028, .28, .028]);
-    box(of, [x, footH + colH / 2, 0], [wall + .04, colH, wall + .02]);
+    box(of, [x-sx*.019, footH + colH / 2, 0], [wall + .04, colH, wall + .02]);
   }
 
-  // Solid 3: top suspension bridge, horizontal back brace, and retracting felt damper bar.
-  heavyTube(of, [0, height - .028, 0], [width, .056, .16]);
+  // Solids 3 and 4: top suspension bridge, horizontal back brace, and retracting felt damper bar.
   heavyTube(of, [0, height * .46, -.10], [width - 2 * wall, .034, .028]);
+  box(of,[0,height*.46,-.10],[width-2*wall,.034,.028]);
+  heavyTube(of, [0, height - .028, 0], [width, .056, .16]);
   // Felt damper bar just below the crowns (retracts back when pedal pressed)
   const dampMot = { channel: pedalCh, move: [0, 0, -2.4] };
   block('iron', [0, crownY - .14, -.092], [width - .12, .022, .016], dampMot);
   add('redFelt', [0, crownY - .14, -.078], { size: point([width - .12, .028, .014]) }, dampMot);
   weigh('redFelt', (width - .12) * .028 * .014);
-  box(of, [0, height - .06, -.04], [width, .22, .22]);
+  box(of,[0,height-.137,-.022],[width,.274,.204]);
 
-  // Solid 4: right-side damper foot pedal and vertical pull-rod (blue).
+  // Solid 5: right-side damper foot pedal and vertical pull-rod (blue).
   const pedX = halfW - .16;
   const pedPivot = [pedX, footH + .01, .02];
   const pedMot = { channel: pedalCh, pivot: point(pedPivot), roll: .26 };
@@ -85,9 +87,9 @@ export function compile(parts, fit, g, shop) {
   rod('springSteel', [halfW - .065, footH + .06, -.02], .0055, crownY - footH - .18, 'y',
     { channel: pedalCh, move: [0, -2.2, 0] }, 'blue');
   weigh('springSteel', Math.PI * .0055 * .0055 * (crownY - footH - .18));
-  box('springSteel', [pedX + .03, (footH + crownY) / 2, .08], [.16, crownY - footH, .28]);
+  box('springSteel', [pedX + .03, (footH + crownY) / 2, .12], [.16, crownY - footH, .30]);
 
-  // Solids 5..22 (18 individual hanging chime tubes): each breaks away as its own tube!
+  // Solids 6..23 (18 individual hanging chime tubes): each breaks away as its own tube!
   const notes = tubes.map((p, i) => {
     if (parts[p.after] !== rack) throw Error('Tube without rack');
     const { sharp, x } = chromaticX(fit.low, i, tubes.length, span);
@@ -109,7 +111,7 @@ export function compile(parts, fit, g, shop) {
     shop.draw.at(-1).motion = sway;
     rod(p.of, [x, crownY - .014, z], p.radius + .001, .022, 'y', sway);
     weigh(p.of, Math.PI * p.radius * p.radius * .022);
-    box(p.of, [x, bottom + p.length / 2, z], [2 * p.radius + .004, p.length + .03, 2 * p.radius + .004]);
+    box(p.of, [x, (bottom+height-.048)/2, z], [2 * p.radius + .004, height-.048-bottom, 2 * p.radius + .004]);
 
     const ratio = speed(p.of, stock.of) * (p.radius / stock.radius) * (stock.length / p.length) ** 2;
     const decay = (material(stock.of).loss / material(p.of).loss) ** .12;
@@ -121,15 +123,17 @@ export function compile(parts, fit, g, shop) {
     outlets.push([x, crownY, z]);
   }
 
-  // Solid 23: T-headed rawhide/leather chime hammer (blue head so what moves is blue)
-  const hAt = [hammer.x, crownY + .055, hammer.z];
-  const hMot = { vector: hammerVec };
-  shaft(hammer.stick, hAt, .006, hammer.length, 'z', hMot);
-  // T-head cylinder along z (strikes forward onto tube crown)
-  rod(hammer.of, [hammer.x, hAt[1], hammer.z - .038], hammer.radius, .076, 'z', hMot, 'blue');
-  weigh(hammer.of, Math.PI * hammer.radius * hammer.radius * .076);
-  box(hammer.stick, [hammer.x, hAt[1], hammer.z + hammer.length / 2],
-    [2 * hammer.radius, 2 * hammer.radius, hammer.length + .08]);
+  // The carriage indexes the wrist. At full stroke the shaft is upright
+  // and the inner face of the rawhide head meets the crown.
+  const { x, z, length:l, radius:r } = hammer;
+  const y = crownY-.006, angle = .38;
+  const wrist = [x,y-l,z];
+  const motion = { vector:hammerVec, channel:pedalCh+1, pivot:point(wrist), roll:-angle, bias:-1 };
+  shaft(hammer.stick,wrist,.006,l,'y',motion);
+  rod(hammer.of,[x,y,z-.038],r,.076,'z',motion,'blue');
+  weigh(hammer.of,Math.PI*r*r*.076);
+  const front = l*Math.sin(angle)+.045;
+  box(hammer.stick,[x,y-l/2+.002,z+(front-.01)/2],[2*r,l+.02,front+.01]);
 
   return fitted(fit.type, fit.model,
     { lengths: tubes.map(t => t.length) },
@@ -139,9 +143,9 @@ export function compile(parts, fit, g, shop) {
       const row = notes[Math.max(0, Math.min(notes.length - 1, note - fit.low))];
       const vec = [
         100 * (row.x - hammer.x),
-        100 * force * (-.045),
-        100 * (row.z + .055 - hammer.z)
+        0,
+        100 * (row.z + row.p.radius + .039 - hammer.z)
       ];
-      return keys.concat(vec, [force]);
+      return keys.concat(vec, [force,force]);
     });
 }

@@ -10,7 +10,7 @@ chime hammer.
   graduated lengths from 1.54 m down to 0.86 m, wall thickness 1.8 mm
   ([Vienna Symphonic Library, Tubular Bells](https://www.vsl.info/en/academy/percussion/tubular-bells)
   and T. D. Rossing, *Science of Percussion Instruments*, World Scientific, 2000).
-- Rack size and weight: overall height 2.04 m, width 0.94 m, base depth 0.58 m;
+- Rack size and weight: overall height 1.81 m ([Yamaha YCH7018](https://uk.yamaha.com/en/musical-instruments/percussion/products/chimes/ych7018/specs.html), raised for longer replacement tubes), width 0.94 m, base depth 0.58 m;
   standard 1.5-octave orchestral chime racks weigh 65–100 kg.
 
 ## Estimated

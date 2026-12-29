@@ -13,7 +13,8 @@ export function compile(parts,fit,g,shop) {
     const r=bore(y)/2+b.wall;
     return r+(b.flare/2-r)*Math.exp(-y/.069);
   };
-  plank(s.of,[0,h/2,0],[s.width,h,s.depth]);
+  if (!shop.hold('reed',{ height:1.46 })) plank(s.of,[0,h/2,0],[s.width,h,s.depth]);
+  if (shop.support) Object.assign(shop.support,{ grip:[0,top,0],seat:[0,h+join,0],radius:outer(join) });
   for (const [lo,hi] of [[0,join],[join,b.length]]) {
     const nodes=b.rings.filter(y=>y>lo && y<hi);
     const profile=[[outer(lo),0]];

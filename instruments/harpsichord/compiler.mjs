@@ -29,7 +29,7 @@ export function compile(p,fit,g,shop) {
   }
   plank(of,[-(w-t)/2,base+h/2,0],[t,h,d]);
   const rim = [[start,0,-front+t/2],...wires.map((a,i)=>[xAt(i),0,edge(i)]),
-    [(w-t)/2,0,edge(wires.length-1)],[(w-t)/2,0,front]];
+    [(w-t)/2,0,edge(wires.length-1)],[(w-t)/2,0,front-.01]];
   for (const [wood,rise,r,depth] of [[of,h/2,t/2,h],['maple',h,.01,.012],['brass',.023,.008,.004]]) {
     run(shop,wood,rim.map(([x,,z])=>[x,base+rise,z]),r,null,depth);
     shaft(wood,[-(w-t)/2,base+rise,-front],r,d,'z');

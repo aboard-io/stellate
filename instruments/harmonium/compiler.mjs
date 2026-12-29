@@ -4,6 +4,7 @@ import { reeds } from '../../parts/keyboardbellows/reeds.mjs';
 export { reference } from '../../parts/keyboardbellows/reeds.mjs';
 
 export function compile(p,fit,g,shop) {
+  shop.hold('stand',{ height:.75,grip:[0,p.manual.y,0],width:.21,span:.42 });
   const {width:w,height:h,depth:d,wall:t,of} = p.case, {block,shaft,plank} = shop;
   const front=d/2, back=-front+p.wind.length+.012, mid=(front+back)/2;
   plank(of,[0,t/2,mid],[w,t,front-back]);

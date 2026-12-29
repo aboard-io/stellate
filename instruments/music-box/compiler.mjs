@@ -11,6 +11,7 @@ export function reference(g) {
 }
 
 export function compile(parts, fit, g, shop) {
+  shop.hold('stand',{ height:.78,width:.11,span:.17 });
   const [cab] = g.all('frame'), [drum] = g.all('resonator'), teeth = g.all('bar');
   if (!drum) throw Error('Supply a pinned cylinder');
   if (teeth.length < 2) throw Error('Supply at least two comb teeth');
@@ -22,8 +23,6 @@ export function compile(parts, fit, g, shop) {
   const bedY = floorY + .008;
   const cylY = bedY + .024, cylZ = -.018;
   const cylX0 = -drum.length / 2 - .006;
-  const cylCh = teeth.length;
-  const govCh = teeth.length + 1;
 
   // Solid 0 (stays): four brass ball feet and walnut cabinet base.
   for (const sx of [-1, 1]) for (const sz of [-1, 1])
@@ -54,8 +53,10 @@ export function compile(parts, fit, g, shop) {
   block('brass', [cylX0 + drum.length + .004, bedY + .011, cylZ], [.005, .024, .016]);
   box('castIron', [0, bedY + .008, 0], [width - .026, .030, depth - .026]);
 
-  // Solid 4: the pinned brass cylinder that turns!
-  const cylMot = { channel: cylCh, pivot: point([0, cylY, cylZ]), roll: 1.05 };
+  // A wound spring drives one revolution in 20 s. The fly runs
+  // through an estimated 80:1 gear train. Only the comb follows notes.
+  const rpm = 3;
+  const cylMot = { rpm, pivot: point([0, cylY, cylZ]), roll: 2*Math.PI };
   const cylMat = drum.of === 'brass' ? 'brassLacquered' : drum.of;
   // Main brass drum
   rod(cylMat, [cylX0, cylY, cylZ], drum.radius, drum.length, 'x', cylMot);
@@ -75,26 +76,26 @@ export function compile(parts, fit, g, shop) {
     add('springSteel', [px, py, pz], { size: point([.0014, .0024, .0024]) }, cylMot, 'blue');
   }
   weigh('springSteel', .000002);
-  box(drum.of, [cylX0 + drum.length / 2, cylY, cylZ], [drum.length + .02, 2 * drum.radius + .006, 2 * drum.radius + .006]);
+  box(drum.of, [cylX0 + drum.length / 2 + .007, cylY, cylZ], [drum.length + .046, 2 * drum.radius + .006, 2 * drum.radius + .006]);
 
   // Solid 5: brass gear train, spinning fly-governor vane, and external blue winding crank.
   const gearX = cylX0 + drum.length + .018;
   rod('brass', [gearX, cylY, cylZ], .014, .004, 'x', cylMot);
   // High-speed vertical fly-governor spinning beside the cylinder
   const govAt = [gearX + .012, bedY + .018, .008];
-  const govMot = { channel: govCh, pivot: point(govAt), turn: 3.14 };
+  const govMot = { rpm: rpm*80, pivot: point(govAt), turn: 2*Math.PI };
   rod('springSteel', [govAt[0], bedY, govAt[2]], .0015, .028, 'y', govMot);
   add('brass', [govAt[0], govAt[1], govAt[2]], { size: point([.016, .011, .0015]) }, govMot, 'blue');
   weigh('brass', .000015);
   // External side winding crank sticking out the right cabinet wall (blue handle)
   const crankX = width / 2 + .006;
-  const crankMot = { channel: cylCh, pivot: point([crankX, cylY, cylZ]), roll: 1.05 };
-  rod('chrome', [width / 2 - .004, cylY, cylZ], .0028, .016, 'x', crankMot);
-  add('chrome', [crankX + .006, cylY + .010, cylZ], { size: point([.004, .024, .006]) }, crankMot, 'blue');
-  rod('brass', [crankX + .008, cylY + .020, cylZ], .0045, .016, 'x', crankMot, 'blue');
+  // A ratchet isolates the winding handle from the running train.
+  rod('chrome', [width / 2 - .004, cylY, cylZ], .0028, .016, 'x');
+  add('chrome', [crankX + .006, cylY + .010, cylZ], { size: point([.004, .024, .006]) }, null, 'blue');
+  rod('brass', [crankX + .008, cylY + .020, cylZ], .0045, .016, 'x', null, 'blue');
   weigh('brass', .000008);
   box('brass', [(gearX + crankX + .014) / 2, cylY + .006, cylZ + .010],
-    [crankX - gearX + .03, .042, .052]);
+    [crankX - gearX + .03, .061, .052]);
 
   // Solid 6: steel comb mounting base & brass hold-down screws.
   const combY = cylY + .001;
@@ -146,5 +147,5 @@ export function compile(parts, fit, g, shop) {
   return fitted(fit.type, fit.model,
     { teeth: teeth.map(t => t.length) },
     outlets, voices,
-    (note, force) => keyFrame(notes.length, fit.low, note, force).concat([force, force]));
+    (note, force) => keyFrame(notes.length, fit.low, note, force));
 }

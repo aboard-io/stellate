@@ -7,6 +7,7 @@ export function reference(g) {
 }
 
 export function compile(parts, fit, g, shop) {
+  shop.hold('stand',{ height:.80,width:.09,span:.18 });
   const [mount] = g.all('frame'), [b] = g.all('bar'), [beater] = g.all('mallet');
   if (!b || parts[b.after] !== mount) throw Error('Rest woodblock on mount');
   if (!beater) throw Error('Supply a mallet');
@@ -62,8 +63,8 @@ export function compile(parts, fit, g, shop) {
     [[.001, 0], [r * .84, r * .3], [r, r], [r * .84, r * 1.7], [.001, 2 * r]],
     mMot, 'blue', 'y');
   weigh(beater.of, (4 / 3) * Math.PI * r * r * r);
-  box(beater.stick, [beater.x, mY, beater.z + beater.length / 2],
-    [2 * r, 2 * r, beater.length + 2 * r]);
+  box(beater.stick, [beater.x, mY, beater.z + (beater.length - r) / 2],
+    [2 * r, 2 * r, beater.length + r]);
 
   const ratio = +(speed(of, ref.of) * (ref.length / L) ** 2 * (H / ref.height)).toFixed(12);
   // PHYS (Struck.cpp): higher material loss -> higher damp (shorter decay).

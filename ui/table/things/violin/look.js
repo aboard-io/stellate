@@ -437,12 +437,12 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [11.3285,0,0],
+   "at": [11.328,0,0],
    "rings": [
     [0.01,0],
-    [17.819100007761563,0],
-    [17.819100007761563,0.6],
-    [17.119100007761563,0.9],
+    [17.818600007762,0],
+    [17.818600007762,0.6],
+    [17.118600007762,0.9],
     [3,1.45],
     [1.55,2.4],
     [0.01,2.4]
@@ -453,7 +453,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [11.3285,0,0],
+   "at": [11.328,0,0],
    "rod": [1,63.8688],
    "axis": "y",
    "holder": true,
@@ -461,7 +461,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [11.3285,63.8688,0],
+   "at": [11.328,63.8688,0],
    "rod": [0.8,69.19120000000001],
    "axis": "y",
    "holder": true,
@@ -469,7 +469,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [11.3285,62.8688,0],
+   "at": [11.328,62.8688,0],
    "rod": [1.24,2],
    "axis": "y",
    "holder": true,
@@ -477,21 +477,21 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "springSteel",
-   "at": [11.3285,133.54,0],
+   "at": [11.328,133.54,0],
    "size": [2.6,0.96,9.475],
    "holder": true,
    "piece": 2
   },
   {
    "of": "rubber",
-   "at": [11.3285,134.52,0],
+   "at": [11.328,134.52,0],
    "size": [2.6,1,8.275],
    "holder": true,
    "piece": 2
   },
   {
    "of": "rubber",
-   "at": [11.3285,135.02,-4.1375],
+   "at": [11.328,135.02,-4.1375],
    "rod": [0.61,2.4],
    "axis": "y",
    "holder": true,
@@ -499,7 +499,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   },
   {
    "of": "rubber",
-   "at": [11.3285,135.02,4.1375],
+   "at": [11.328,135.02,4.1375],
    "rod": [0.61,2.4],
    "axis": "y",
    "holder": true,
@@ -531,7 +531,7 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   }
  },
  "outlets": [
-  [11.79838,139.47059,0]
+  [11.79838,139.47535,0]
  ],
  "frames": [
   [0,1,4,1],
@@ -667,13 +667,13 @@ const { stand, path, draw, motions, handles, wear, outlets, frames } = {
   "type": "shoulder",
   "pose": {
    "x": -0.6062650869523907,
-   "y": 136.24958774455197,
+   "y": 136.25434155921184,
    "z": 0,
    "tip": -0.10471975511965978,
    "roll": 0
   },
-  "centre": [0,140.82439,0],
-  "span": [59.17405,15.36904,74.9]
+  "centre": [0,140.82914,0],
+  "span": [59.17405,15.36905,74.9]
  }
 };
 const half = Math.PI / 2;
@@ -681,7 +681,9 @@ const pinch = Object.values(wear || {}).find(q => q.count);
 const bell = path?.at(-1).slice(0, 3);
 const motion = key => typeof key === 'object' ? key : motions[key];
 
+const running = t => !t.still && !t.detached?.(0) && !(t.told[2] >= 3);
 function value(t, m) {
+  if (m.rpm) return !running(t) ? 0 : (t.secs * m.rpm / 60) % 1;
   if (m.centre) {
     if (t.told.length) return t.eased(m.told) || 0;
     const v = t.v(m.dial);
@@ -696,7 +698,8 @@ function value(t, m) {
 
 function pose(t, at, m) {
   if (!m) return at;
-  if (m.vector != null) return at.map((x, i) => x + t.more(m.vector + i));
+  const translate = p => m.vector == null ? p : p.map((x, i) => x + t.more(m.vector + i));
+  if (!m.pivot && m.vector != null) return translate(at);
   const u = value(t, m);
   if (m.pivot) {
     const [x, y, z] = at.map((v, i) => v - m.pivot[i]);
@@ -708,7 +711,7 @@ function pose(t, at, m) {
     const [up, near] = rotate(y, z, m.roll);
     const [across, height] = rotate(x, up, m.tip);
     const [left, depth] = rotate(across, near, m.turn);
-    return [left, height, depth].map((v, i) => v + m.pivot[i]);
+    return translate([left, height, depth].map((v, i) => v + m.pivot[i]));
   }
   return at.map((v, i) => v + (m.move?.[i] || 0) * u);
 }
@@ -741,6 +744,30 @@ function divide(rows, spacing) {
 }
 
 function shape(K, q, fine, damaged = false, tiny = false) {
+  if (q.undercut) {
+    // Extrude the milled side profile across the bar. Keep flat ends for
+    // the suspension cord and a level striking face along the whole length.
+    const [w,h,l] = q.size, mesh = { v:[], i:[] };
+    const quad = (a,b,c,d) => {
+      const u = b.map((x,i) => x-a[i]), v = d.map((x,i) => x-a[i]);
+      const n = u.map((_,i) => u[(i+1)%3]*v[(i+2)%3]-v[(i+1)%3]*u[(i+2)%3]);
+      const norm = Math.hypot(...n), j = mesh.v.length/8;
+      for (const p of [a,b,c,d]) mesh.v.push(...p,...n.map(x => x/norm),p[0],p[2]);
+      mesh.i.push(j,j+1,j+2,j,j+2,j+3);
+    };
+    const count = fine ? 16 : 6;
+    const stations = [-.5,...Array.from({length:count+1},(_,i) => .54*(i/count-.5)),.5];
+    let prev;
+    for (const t of stations) {
+      const y = h*(q.undercut*Math.max(0,1-(t/.27)**2)-.5), z = l*t;
+      const row = [[-w/2,y,z],[w/2,y,z],[w/2,h/2,z],[-w/2,h/2,z]];
+      if (!prev) quad(row[3],row[2],row[1],row[0]);
+      else for (let i=0;i<4;i++) quad(prev[i],prev[(i+1)%4],row[(i+1)%4],row[i]);
+      prev = row;
+    }
+    quad(...prev);
+    return mesh;
+  }
   if (q.arch) {
     // Split each half of a plate at the edges of the sound hole.
     const mesh = { v: [], i: [] }, n = fine ? 10 : 4;
@@ -804,7 +831,20 @@ function shape(K, q, fine, damaged = false, tiny = false) {
       if (n < 20) return !tiny || i % 3 === 2;
       return i % (tiny ? 8 : 6) === 0 || Math.abs(i - (n-1)/2) < 3;
     });
-    return K.lathe(damaged ? divide(rings, .7) : rings, fine ? 40 : tiny ? 8 : q.holder ? 6 : 12);
+    const mesh = K.lathe(damaged ? divide(rings, .7) : rings, fine ? 40 : tiny ? 8 : q.holder ? 6 : 12);
+    // A raised field follows the same paraboloid as its backing sheet.
+    if (q.curvature) {
+      const [x,,z] = q.at, v = mesh.v;
+      for (let i=0;i<v.length;i+=8) {
+        const a = x+v[i], b = z+v[i+2];
+        v[i+1] += q.curvature*(a*a+b*b-x*x-z*z);
+        v[i+3] -= 2*q.curvature*a*v[i+4];
+        v[i+5] -= 2*q.curvature*b*v[i+4];
+        const len = Math.hypot(v[i+3],v[i+4],v[i+5]) || 1;
+        for (let j=3;j<=5;j++) v[i+j] /= len;
+      }
+    }
+    return mesh;
   }
   const [r, h] = q.rod, e = Math.min(.07, r / 4, h / 4);
   if (!fine) {
@@ -915,6 +955,7 @@ return {
     }
     return mesh;
   },
+  moving: draw.some(q => motion(q.motion)?.rpm) ? running : undefined,
   draw: (P, t) => render(P, t),
   piece: (P, b, t) => render(P, t, b.parts, b.form === 'holder'),
   grips(t) {

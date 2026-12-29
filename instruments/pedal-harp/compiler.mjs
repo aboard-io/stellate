@@ -78,7 +78,10 @@ function frame(s,p,g) {
       block('maple',[q.length/2,.006,0],[q.length,.023,.056]);
       s.draw.at(-1).mount = mount;
     }
-    box(q.of,[x(.5)+.06,board(.5)-.05,0],[neck.length+.24,rise+.2,q.width]);
+    const corners = arch.flatMap(([u,w,h]) => [0,top ? h : -h].flatMap(v => [-w,w].map(z => [
+      x(0)+(u*Math.cos(mount.tip)-v*Math.sin(mount.tip))/100,
+      board(0)+(u*Math.sin(mount.tip)+v*Math.cos(mount.tip))/100,z/100])));
+    s.bounds(q.of,corners,.006);
   }
   const path = [[axis,pin(0)+.04,-.065],...Array.from({length:49},(_,i)=>[x(i/48),pin(i/48)+.034,-.065])];
   const radius = neck.height/2;

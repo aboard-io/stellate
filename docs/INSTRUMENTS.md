@@ -17,7 +17,17 @@ contains the whole instrument.
 or all members of a named bank. `remove` takes one out. Reconnect any
 dependent parts before assembly. `room` asks the generator for a standard
 player, controls and page. A local `room/thing.spl`, `room/page.json` or
-optional `room/start.json` takes precedence. Use the generator in step 5.
+optional `room/start.json` takes precedence. Step 4 creates editable Room sources. Step 5 publishes them.
+
+A second `fit` after `use` keeps the parts and changes the preset. For
+example, [upright bass](../instruments/upright-bass/upright-bass.spl)
+starts with the following lines and then replaces the player.
+
+    use double-bass
+    fit guitar upright-bass
+
+Check which preset the stock comparison names. Without that second line
+it would compare against the borrowed sound.
 
 [Plucked cello](../instruments/plucked-cello/plucked-cello.spl) keeps all six
 guitar gauges and the pick, changes the board and scale, and exchanges the
@@ -41,16 +51,28 @@ an inherited choice. For example, a variation can say
     holder lap
     room
 
-Choose `shoulder` or `lap` for a soundboard, `flute`, `reed` or `across` for
-a woodwind, `brass` for a coiled horn, `legs` for a shell and `cymbal` for
-a disc. A `cradle` uses a padded post without an extra tilt. Kicks, keyboards
-and bar instruments keep their own supports. See the [projected outlines
-and measurements](HOLDERS.md).
+A part or local compiler calls `shop.hold(type, measures)` in metres.
+Give it the player's contact (`grip`), its playing height (`height`) and
+the point where the pad bears the load (`seat`). Without a grip, height
+refers to the seat. The shop already records each solid's outline and
+mass. If the call returns true, omit temporary bench supports. A player
+with its own endpin, legs or floor frame can omit the call entirely.
+See [Holders](HOLDERS.md) for the fields, postures and measurements.
 
 ## Add an instrument
 
 Start at the repository root in your own worktree. Use an unused lowercase
-hyphenated id. The steps below retrace the oboe build. To try the
+hyphenated id. Check both `instruments/` and `ui/table/things/`.
+`--room` refuses an occupied Room id. For example, `cello`, `harp` and
+`vibraphone` already have their own constructions. The new
+[concert vibraphone](../instruments/concert-vibraphone/compiler.mjs)
+has a local compiler and uses `fit struck vibraphone low=53`. The
+standard brass compiler supplies its own Room interface and lacks the
+voices required for automatic page generation. See
+[tenor trombone](../instruments/tenor-trombone/compiler.mjs) for a
+local compiler that gives an existing preset fitted voices.
+
+The steps below retrace the oboe build. To try the
 pipeline with an existing fit, copy the part list first.
 
     mkdir instruments/study-oboe
@@ -103,7 +125,8 @@ a part.
    For winds, edit `low` to the lowest sounding MIDI key (58). Give `grips` one integer
    per chromatic note, at least twelve. Each is a bit mask of closed keys.
    `masks` gives the bits that operate each port, holes first then pads in
-   joint order. Repeat bits for linked pads. For example 63 closes six
+   depth-first graph order. A bell branch may precede the main stack.
+   Inspect the compiled holes before assigning bits. Repeat bits for linked pads. For example 63 closes six
    keys with masks 1, 2, 4, 8, 16, 32. Adding 64 closes the first octave
    key as well. Out-of-range notes fold by octaves. The remaining values
    freeze the reference including the vent sum. A variation can copy the
@@ -128,18 +151,43 @@ a part.
    solid. The first stays on the frame and up to 24 others break away.
    Give moving shapes a channel, a move or pivot in cm, and roll, turn
    or tip in radians about x, y or z. Return travel in `frame(note, force)`.
+   The Room scales channels with a short attack pulse. A bow strokes
+   once per attack. Sustained hand position needs a separate input.
+
+   * `plank` closes **all** pending meshes with just its own box.
+     For a group use `bounds` with points covering the entire travel.
+     Compare each resting mesh with its member's solid, then check the
+     ends of the stroke. Finite points and visible motion alone can
+     hide an undersized solid. Keep `y - h/2 >= 0` for a level box.
+   * A lathe defaults to x and a rod to y. For a blue moving part,
+     pass `'blue'` to `add`, `rod` or `lathe`. `block` and `shaft` omit
+     colour. Weigh a mesh drawn by the lower-level helpers explicitly.
+   * `degreeAt(0)` is C. For a manual starting on A (21) or F (53),
+     space key i by `degreeAt(low + i) - degreeAt(low)`. A fractional
+     degree marks an accidental when the first key is natural.
+   * Give each fitted voice a unique `part` for wear. Even one pan
+     needs a name per note field, such as `'bowl' + i`. Reusing a name
+     overwrites the earlier wear channel.
 5. Generate, build and test. Use your own family directory for both
    objects and output. A preinstalled read-only compiler cache may need
    a writable copy under that directory. Set `EM_CACHE` to the absolute
    path of that copy if necessary. Generate the Room files before building
    so the engine and tests agree on the list of things.
 
-       export S88_ENGINE_DIR=build/next JOBS=4
+       export S88_ENGINE_DIR=build/next JOBS=5
        node tools/table-things.mjs
-       sh wasm/build.sh
        node tools/l10n-build.mjs
+       node tools/spl_catalog.mjs
+       node tools/later.mjs
+       sh wasm/build.sh
        node tools/table-things.mjs --check oboe
        node tests/instruments.test.mjs oboe
+
+   Check for the named result `oboe plays, moves and breaks at the Room clock`.
+   The runner only registers this test for a native `fitted` entry.
+   Missing registration can leave the other tests green. In a worktree
+   with linked `node_modules`, the sandbox needs access to the target
+   for Fluent during localization and for TypeScript during typecheck.
 
    Put measured sizes, estimates and links in the instrument’s `MEASUREMENTS.md`.
    A deliberate variation can export `stock(parts)` from its local test
@@ -163,9 +211,17 @@ a part.
    returns a stroke and null patch. In the Room play keys, throw a heavy
    object, save the damage, then mend it. The hand needs a target. Put
    melodic-tom 31 cm to the right of tapper.
+   The broken-joint comparison injects wear. Also test a real impact
+   as in [the oboe test](../instruments/oboe/test.mjs). With `table` and
+   `start` from `tests/table/harness.mjs`, drop slot zero from 300 cm.
+
+       const song = table([['oboe',400]], [], { bars:8, flings:[[0,100,0,0,300,0,0,0]] });
+       const engine = await start(song);
+       engine.render(2.5);
+       console.log(engine.status().tabletop.bodies, engine.call('tabletopWorn',0,0,0));
+
 6. Keep only your own sources for the merge. Regenerate from the merged
-   folders with `node tools/table-things.mjs` and `node tools/l10n-build.mjs`,
-   then rebuild. This replaces the generated looks, Parts headers, Forms,
+   folders and rebuild as in step 5. This replaces the generated looks, Parts headers, Forms,
    Dials, Kinds, things.js, Fluent messages and catalog. Never merge their
    rows by hand. Leave the shipping engine alone.
 
@@ -272,6 +328,21 @@ keeps the original graph. Editing hardness binds X to `strike`, with 64 at
 the fitted value. Ring loss reduces `unison`, the kit player's ring input.
 The Room's HARD dial multiplies that fitted stroke at the next attack.
 The snare examples use a 14-inch shell with estimated hardware.
+
+### Mapping controls
+
+Multipliers operate on existing top-level operator controls. A zero
+stays zero. Missing controls are rejected even at unity. For example,
+PHYS waves 10–12 omit `dens` despite the engine default of 50. The
+corresponding bowed fits map stiffness to bow position. Check the
+actual operator before choosing a binding. For sustained winds and
+organs without a decay control, use the available timbre or drive
+inputs. WIND noise and reed hardness do not set envelope release.
+The mapper cannot scale a nested envelope.
+
+Check the label of `damp`. On STRUCK, DECAY increases ring time, so
+lower material loss raises the value. On HAND and PHYS percussion,
+DAMP shortens the ring, so higher loss raises the value.
 
 ### Mallets
 

@@ -42,12 +42,12 @@ export function compile(parts, fit, g, shop) {
     const x = sx * (halfW - wall / 2);
     for (const sz of [-1, 1]) {
       const z = sz * (d / 2 - .03);
-      shaft('rubber', [x, .001, z], .024, .028, 'y');
+      shaft('rubber', [x, 0, z], .024, .028, 'y');
       tube(of, [x, footH * .7, z], [.04, .024, .04]);
     }
     tube(of, [x, footH / 2, 0], [.032, .028, d - .04]);
   }
-  box(of, [0, footH / 2, 0], [width, footH, bassD]);
+  box(of, [0, footH / 2, 0], [width + .02, footH, bassD]);
 
   // Solids 1 & 2: left and right end frames with walnut end boards.
   for (const [sx, d] of [[-1, bassD], [1, trebD]]) {
@@ -90,7 +90,7 @@ export function compile(parts, fit, g, shop) {
       const { b, i, at, mouth, floor } = row, stock = fit.data.bars[i];
       const pipe = pipes.find(p => parts[p.after] === b);
       if (!pipe) throw Error('Missing resonator ' + i);
-      const { ratio, decay } = bar(shop, b, at, i, stock, corners);
+      const { ratio, decay } = bar(shop, b, at, i, stock, corners, .42 - .24*i/(bars.length-1));
       const tubeRes = resonator(shop, pipe, mouth, fit.data.pipes[i], fit, i, floor, corners);
       const head = mallets[i % mallets.length];
       const controls = { pos: hardness(head, stock.head), posZ: tubeRes.posZ, damp: decay * tubeRes.damp };
@@ -104,14 +104,14 @@ export function compile(parts, fit, g, shop) {
   // Two hard concert xylophone mallets with blue ball heads
   mallets.forEach((p, i) => {
     const vector = bars.length + 3 * i;
-    const at = [p.x, height + .14, p.z], motion = { vector };
+    const at = [p.x, height + .122, p.z], motion = { vector };
     shaft(p.stick, at, .004, p.length, 'z', motion);
     const r = p.radius;
     lathe(p.of, [p.x, at[1] - r, p.z],
       [[.001, 0], [r * .82, r * .3], [r, r], [r * .82, r * 1.7], [.001, 2 * r]],
       motion, 'blue', 'y');
     weigh(p.of, (4 / 3) * Math.PI * r * r * r);
-    box(p.stick, [p.x, at[1], p.z + p.length / 2], [2 * r, 2 * r, p.length + 2 * r]);
+    box(p.stick, [p.x, at[1], p.z + (p.length - r) / 2], [2 * r, 2 * r, p.length + r]);
   });
 
   return fitted(fit.type, fit.model,
