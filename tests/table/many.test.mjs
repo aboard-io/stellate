@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { A, C, Hosts, M, engine, init, peak } from '../hosts-kit.mjs';
+import { click, db, near, note, rms } from './harness.mjs';
 const state = () => A.tabletop();
 test('a new player needs a track even while the table has space', async () => {
   await init(2);
@@ -45,7 +46,12 @@ test('64 things fit, the last players sound and wake, and the 65th is refused', 
     assert(track >= 0);
     for (const key of [60, 64]) {
       e.call('noteOn', track, key, 110);
-      assert(peak(e.play(.4)) > .02, slot + ' sounds on ' + key);
+      const out = e.play(.4);
+      const p = peak(out);
+      assert(p > .4 && p < 1.5, slot + ' peak on ' + key + ': ' + p);
+      assert(db(rms({ L: out, R: out })) > -18, slot + ' level on ' + key);
+      near(note({ L: out }, .035, 3648), key, .25, slot + ' pitch on ' + key);
+      assert(click(out) < 0.2, slot + ' click on ' + key);
       ++hits[players.indexOf(slot)];
       const { things } = e.status().tabletop;
       assert.deepEqual(players.map(i => things[i].slice(7, 11).reduce((a, b) => a + b, 0)), hits);

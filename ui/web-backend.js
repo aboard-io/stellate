@@ -520,34 +520,82 @@ async function loadSinger(who = 0) {
 }
 /** the cards' files that an engine here has been given the list of @type {Map<string, Blob>} */
 const cardFiles = new Map();
+/** @type {WeakSet<Promise<Blob>>} */
+const lateHooked = new WeakSet();
+/** @param {string} file */
+function cardName(file) {
+  if (file === 'cards/vox-ml.bin') return 'VOX ML';
+  if (file === 'cards/neural9-morph.bin') return 'Neural 9 Morph';
+  const stem = file.replace(/^cards\/|\.bin$/g, '');
+  if (stem.startsWith('singer-')) {
+    const label = stem.slice(7);
+    return label[0].toUpperCase() + label.slice(1);
+  }
+  return stem;
+}
+/** @param {string} why */
+function cardReason(why) {
+  const s = String(why || '').replace(/^(Type|Range)?Error:\s*/i, '').replace(/^cards\/[^:]+:\s*/i, '').trim();
+  if (/timed?\s*out/i.test(s)) return 'timed out';
+  if (/failed to fetch|network|offline|load failed/i.test(s)) return 'offline';
+  if (s === '404' || /\b404\b/.test(s)) return 'not found';
+  return s || 'unavailable';
+}
+/** When a slow download finishes after the playback wait, ask the engine to take it live.
+ *  @param {string} file @param {Promise<Blob>} loading @param {MessagePort | undefined} targetPort */
+function watchLateCard(file, loading, targetPort) {
+  if (!targetPort || lateHooked.has(loading)) return;
+  lateHooked.add(loading);
+  loading.then(blob => {
+    if (nets.get(file) !== loading) return;
+    if (typeof post === 'function' && node && targetPort === node.port)
+      void post({ type: 'card', name: file.slice(6, -4), json: '{}', bytes: blob.size });
+    else if (!node || targetPort === node.port)
+      targetPort.postMessage({ type: 'card', id: 0, name: file.slice(6, -4), json: '{}', bytes: blob.size });
+  }, () => {});
+}
 /** Audio time can be stopped (notably before an offline render). Bound the
- * page wait too, including reading the response body. @param {string} file @param {number} wait */
-async function cardBytes(file, wait) {
+ * page wait too, including reading the response body. @param {string} file @param {number} wait @param {MessagePort} [targetPort] */
+async function cardBytes(file, wait, targetPort) {
   const loading = net(file);
   /** @type {ReturnType<typeof setTimeout> | undefined} */
   let timer;
+  let timedOut = false;
   try {
     const timeout = new Promise((_, reject) => {
-      timer = setTimeout(() => reject(new Error('Timed out')), wait);
+      timer = setTimeout(() => { timedOut = true; reject(new Error('Timed out')); }, wait);
     });
     return await Promise.race([loading.then(b => b.arrayBuffer()), timeout]);
   } catch (e) {
-    if (nets.get(file) === loading) nets.delete(file);
+    if (timedOut) watchLateCard(file, loading, targetPort);
+    else if (nets.get(file) === loading) nets.delete(file);
     throw e;
   } finally { clearTimeout(timer); }
 }
+/** @type {Map<string, { name: string, reason: string }>} */
+const failedCards = new Map();
+let failedAt = 0;
 /** @param {{file:string, why:string}} status */
 function cardStatus({file, why}) {
   singerCard(file, why ? 'missing' : 'in', why);
-  if (why) window.S88Host?.say(window.S88L10n.t('voice-card-failed', {file, why}));
+  if (!why) { failedCards.delete(file); return; }
+  const pending = nets.get(file);
+  if (pending) watchLateCard(file, pending, node?.port);
+  const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+  if (now - failedAt > 1500) failedCards.clear();
+  failedAt = now;
+  const name = cardName(file), reason = cardReason(why);
+  failedCards.set(file, { name, reason });
+  const names = [...failedCards.values()].map(x => x.name).join(', ');
+  window.S88Host?.say(window.S88L10n.t('voice-card-failed', {file: names, why: reason}));
 }
-/** a piece of a file, as an engine asked for it @param {string} file @param {number} at @param {number} bytes */
-async function piece(file, at, bytes, wait = 2000) {
+/** a piece of a file, as an engine asked for it @param {string} file @param {number} at @param {number} bytes @param {number} [wait] @param {MessagePort} [targetPort] */
+async function piece(file, at, bytes, wait = 2000, targetPort) {
   if (file.startsWith('take/')) { // (a part of a long recording, as ui/takes.js keeps it: a part is 65536 frames)
     const x = await /** @type {any} */ (window).S88Takes.stored(+file.slice(5), at);
     return x.byteLength === x.buffer.byteLength ? x.buffer : x.slice().buffer;
   }
-  if (file.startsWith('cards/')) return cardBytes(file, wait);
+  if (file.startsWith('cards/')) return cardBytes(file, wait, targetPort);
   const card = cardFiles.get(file); if (card) return card.slice(at, at + bytes).arrayBuffer();
   return (await M.bank(/** @type {'samples' | 'tables'} */ (file))).read(at, bytes);
 }
@@ -563,7 +611,7 @@ async function give(port, list) {
     if (port === node?.port) for (const [,file] of l) singerCard(file,'loading');
     const got = await Promise.all(l.map(async x => {
       const [id, ...what] = x;
-      try { return /** @type {const} */ ([id, await piece(...what, wait)]); }
+      try { return /** @type {const} */ ([id, await piece(...what, wait, port)]); }
       catch (e) { return /** @type {const} */ ([id, null, String(e)]); }
       finally { L?.done(named(x)); }
     }));
@@ -579,7 +627,7 @@ async function give(port, list) {
     for (const [i, card] of cards.entries())
       await send([card], Math.max(0, until - performance.now()) / (cards.length - i));
   };
-  await Promise.all([send(rest),serial(),...groups.map(send)]);
+  await Promise.all([send(rest),serial(),...groups.map(g => send(g))]);
   if (node && port === node.port && list.some(x => x[1].startsWith('take/')) && /"sung":/.test(JSON.stringify(M.song?.tracks.map((/** @type {any} */ t) => t.clips)))) void sungJobs(node); // (a sung clip waited for all of its take)
 }
 

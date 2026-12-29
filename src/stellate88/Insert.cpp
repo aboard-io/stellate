@@ -755,21 +755,23 @@ void TrackStrip::process(const float* L, const float* R, float level, float pan,
         if (sane && most == 0) { peak = 0; if (outL) std::fill_n(outL, n, 0.f); if (outR) std::fill_n(outR, n, 0.f); return; }
     }
     mt0 = muted ? 0.f : 1.f;
-    if (pres > 0) { // (section 35) a pre-fader send: the strip's input, cut only by the mute
-        const float tm = muted ? 0.f : 1.f;
-        for (int i = 0; i < n; ++i) {
-            gm += (tm - gm) * k;
-            for (int j = 0; j < pres; ++j) {
-                const int s = preAt[j];
-                const float g = (ts0[s] + (sends[s] - ts0[s]) * float(i + 1) / float(std::max(1, n))) * gm;
-                if (g > 1e-5f) { sendL[s][i] += L[i] * g; sendR[s][i] += R[i] * g; }
-            }
-        }
-    } else gm = muted ? 0.f : 1.f;
     // the targets glide in a line across the block (a ramp's steps join up), and a 4 ms one-pole takes off the corners
     const float inv = 1.f / float(std::max(1, n)), dl = (tl - tl0) * inv, dr = (tr - tr0) * inv;
     float ds[numBuses];
     for (int j = 0; j < there; ++j) ds[at[j]] = (sends[at[j]] - ts0[at[j]]) * inv;
+    if (pres > 0) { // (section 35) a pre-fader send: the strip's input, cut only by the mute
+        const float tm = muted ? 0.f : 1.f;
+        for (int i = 0; i < n; ++i) {
+            const float fi = float(i + 1);
+            gm += (tm - gm) * k;
+            for (int j = 0; j < pres; ++j) {
+                const int s = preAt[j];
+                gs[s] += (ts0[s] + ds[s] * fi - gs[s]) * k;
+                const float g = gs[s] * gm;
+                if (g > 1e-5f) { sendL[s][i] += L[i] * g; sendR[s][i] += R[i] * g; }
+            }
+        }
+    } else gm = muted ? 0.f : 1.f;
     const bool whole = open && mo == 1;
     float pk = 0;
     for (int i = 0; i < n; ++i) {
@@ -780,18 +782,22 @@ void TrackStrip::process(const float* L, const float* R, float level, float pan,
         if (whole) {
             mainL[i] += drive ? consoleColor::encode(l, drive[i], source) : l;
             mainR[i] += drive ? consoleColor::encode(r, drive[i], source) : r;
+            if (outL) outL[i] = l;
+            if (outR) outR[i] = r;
         } else {
             mo += (to - mo) * k;
-            mainL[i] += drive ? consoleColor::encode(l * mo, drive[i], source) : l * mo;
-            mainR[i] += drive ? consoleColor::encode(r * mo, drive[i], source) : r * mo;
+            const float ml = l * mo, mr = r * mo;
+            mainL[i] += drive ? consoleColor::encode(ml, drive[i], source) : ml;
+            mainR[i] += drive ? consoleColor::encode(mr, drive[i], source) : mr;
+            if (outL) outL[i] = ml;
+            if (outR) outR[i] = mr;
         }
-        if (outL) outL[i] = l;
-        if (outR) outR[i] = r;
         pk = std::max(pk, std::fabs(l) + std::fabs(r));
         for (int j = 0; j < there; ++j) {
             const int s = at[j];
+            if ((pre >> s) & 1) continue;
             gs[s] += (ts0[s] + ds[s] * fi - gs[s]) * k;
-            if (gs[s] > 1e-5f && !((pre >> s) & 1)) { sendL[s][i] += l * gs[s]; sendR[s][i] += r * gs[s]; }
+            if (gs[s] > 1e-5f) { sendL[s][i] += l * gs[s]; sendR[s][i] += r * gs[s]; }
         }
     }
     if (std::fabs(mo - to) < 1e-5f) mo = to;

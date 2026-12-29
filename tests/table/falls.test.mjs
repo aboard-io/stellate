@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { engine, song, table, H, M, T, start, change, rms, db, same, SR, peak, note, near } from './harness.mjs';
+import { engine, song, table, H, M, T, start, change, rms, db, same, SR, peak, note, near, click } from './harness.mjs';
 import { landing, volley, crash, centre } from './fall-scenes.mjs';
 import { display, drawn } from './drawn.mjs';
 
@@ -46,6 +46,7 @@ test('the rack gives up its bars and resonators and the loose wood comes to rest
   const s = T.state({ ...crash('marimba'), bars: 16 }), e = await start(s, { bars: 16 });
   const impact = e.render(3);
   for (const block of [1, 7, 16]) same(impact, (await start(s, { block, bars: 16 })).render(3));
+  assert(db(rms(impact)) > -40 && peak(impact) < 2 && click(impact) < 0.2, 'marimba impact');
   const pieces = () => state(e).bodies.filter(b => b[1] === 1 && b[2] >= 0 && b[14] > 0);
   const before = pieces();
   assert.equal(before.length, 37 + 37);
@@ -228,13 +229,14 @@ const sound = async (s, block = 128) => {
   return e.render(5);
 };
 
-// Keep both channels through the key lifts and decay. Levels are rounded
-// phrase RMS in dBFS, with 6 dB of room for voicing changes.
+// Keep both channels through the key lifts and decay. Tight enough to
+// catch a halved level (-6 dB) or an isolated click.
 async function phrase(s, label, level, block = 128) {
   const a = await sound(s);
   same(a, await sound(s, block));
-  near(db(rms(a)), level, 6, label);
+  near(db(rms(a)), level, 3.5, label);
   assert(peak(a) < 2, label + ' peak');
+  assert(click(a) < 0.2, label + ' click');
   assert(db(rms(a, 4 * SR)) < level - 24, label + ' did not decay');
   return a;
 }
@@ -245,7 +247,7 @@ test('Room instruments repeat alone and respond to the grand beside them', async
     const a = await phrase(song(played, { notes: [[0, 36, 1, 20], [16, 55, 1, 127]] }), kind, level);
     const soft = db(rms(a, 0, SR / 8)), loud = db(rms(a, 2 * SR, 2.125 * SR));
     assert(soft > -60 && loud > soft + 6, kind + ' dynamics');
-    near(note(a, 2.03, 6000), 55, .6, kind);
+    near(note(a, 2.03, 6000), 55, .2, kind);
     if (kind === 'piano') continue;
     const things = [['piano', -160, 0, { LID: 66.7, PEDAL: 30 }], [kind, 80, 80], ['out', 0, 140]];
     const beside = strings => song(table(things, strings, { chosen: 0 }),
@@ -276,9 +278,10 @@ test('track models repeat the pitch, chord and decay', async () => {
     const s = song(table([]), { patch, notes: [[0, 36, 1, 20], [4, 48, 8, 90], [16, 60, 2, 120], [16, 64, 2, 85], [16, 67, 2, 70]] });
     delete s.tracks[0].host;
     const a = await phrase(s, label, level);
-    near(note(a, .035, 3648), 36, .75, label);
-    const soft = db(rms(a, 0, SR / 8)), chord = db(rms(a, 2 * SR, 2.2 * SR));
-    assert(soft > -75 && chord > soft + 6, label + ' dynamics');
+    near(note(a, .035, 3648), 36, .5, label);
+    near(note(a, .55, 3648), 48, .2, label + ' mid');
+    const soft = db(rms(a, 0, SR / 8)), mid = db(rms(a, .5 * SR, 1.5 * SR)), chord = db(rms(a, 2 * SR, 2.2 * SR));
+    assert(soft > -75 && mid > level - 8 && chord > soft + 6, label + ' dynamics');
   }
 });
 

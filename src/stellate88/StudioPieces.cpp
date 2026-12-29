@@ -161,9 +161,9 @@ void Studio::lookUp(Snapshot& s) {
             }
         }
     });
-    // A failed ROM stays quiet until it leaves the song. Reselecting
+    // A failed card stays quiet until it leaves the song. Reselecting
     // it starts a fresh request, without a retry loop on each publish.
-    for (int k : { Pieces::VOX, Pieces::MORPH })
+    for (int k = 0; k <= Pieces::MORPH; ++k)
         if (pieces.nets[k].used != now) pieces.nets[k].refused = false;
     for (const Sample& m : own) if (m.used >= now && m.lacks()) pieces.want(m.file(), size_t(m.at), m.storedBytes(), now);
     for (const WaveSet& w : bnk.tables->sets) if (w.used >= now && w.lacks()) pieces.want("tables", size_t(w.place), w.storedBytes(), now);

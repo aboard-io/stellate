@@ -1,22 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { db, rms, start, table, SR, T, same, note, peak, near } from './harness.mjs';
+import { db, rms, start, table, SR, T, same, note, peak, near, click } from './harness.mjs';
 
 const room = { w: 900, d: 760, h: 380, walls: 'WOOD', mix: 35 };
 
 test('without throws both attacks repeat at the played pitch and level', async () => {
-  // Rounded dBFS for the two-note phrase. Allow a factor of two either
-  // way for voicing changes. The unmastered drums can exceed unity.
+  // Rounded dBFS for the two-note phrase. Tight enough to catch a halved
+  // level (-6 dB), 30-cent detune, dropped second attack or abrupt click.
   const levels = { piano: -23, snare: -24, saxophone: -19, trombone: -22, guitar: -20,
-    cello: -20, kick: -22, marimba: -12, harp: -23, vibraphone: -20, clarinet: -17, clavinet: -36 };
+    cello: -20, kick: -22, marimba: -12, harp: -23, vibraphone: -20, clarinet: -17, clavinet: -37.5 };
   for (const [kind, level] of Object.entries(levels)) {
     const play = async () => (await start(table([[kind], ['out', 180]], [[0, 0, 1, 0]], { chosen: 0, room }),
       { notes: [[0, 48, 1, 80], [4, 60, 2, 120]] })).render(1.5);
     const a = await play();
     same(a, await play());
-    near(db(rms(a)), level, 6, kind);
+    near(db(rms(a)), level, 3.5, kind);
     assert(peak(a) < 2, kind);
+    assert(click(a) < 0.2, kind + ' click');
+    assert(db(rms(a, .5 * SR, .625 * SR)) > db(rms(a, .42 * SR, .5 * SR)) + 2, kind + ' second attack');
     for (const t of [0, .5]) {
       const at = t * SR;
       assert(db(rms(a, at, at + .125 * SR)) > level - 15, kind + ' attack at ' + t);
@@ -25,7 +27,7 @@ test('without throws both attacks repeat at the played pitch and level', async (
       if (kind === 'snare' || kind === 'kick') continue;
       const pitch = note(a, t + .035, 3648);
       const key = kind === 'vibraphone' ? 60 : t ? 60 : 48;
-      near(kind === 'harp' && t && pitch < 54 ? pitch + 12 : pitch, key, .6, kind);
+      near(kind === 'harp' && t && pitch < 54 ? pitch + 12 : pitch, key, .25, kind);
     }
   }
 });
@@ -125,6 +127,6 @@ test('opening a room with bricks already at rest preserves the mechanical pickup
   const a = await play();
   same(a, await play());
   assert.equal(rms(a, 0, SR / 2), 0, 'no landing on open');
-  near(db(rms(a, SR / 2, SR)), -33, 6, 'pickup');
-  assert(peak(a) < .5 && db(rms(a, 2 * SR)) < -80);
+  near(db(rms(a, SR / 2, SR)), -33, 3.5, 'pickup');
+  assert(peak(a) < .5 && click(a) < 0.2 && db(rms(a, 2 * SR)) < -80);
 });
