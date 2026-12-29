@@ -1,23 +1,10 @@
 // A loudspeaker on a stand. Its front looks along x. Its cone goes as the engine says, and its plate has the name of the track it is of.
 (function () {
 'use strict';
-const plates = new Map(), WIDE = 640, HIGH = 112;
-/** the plate, painted once for each name */
 function plate(slot) {
   const song = window.S88?.song, t = song && slot >= 0 ? window.S88Tabletop.stands.at(song, slot)[0] : null;
   const tr = t == null ? null : song.tracks[t], name = tr ? window.S88Tabletop.stands.named(tr.name) : '';
-  let q = plates.get(slot);
-  if (!q) plates.set(slot, q = { canvas: Object.assign(document.createElement('canvas'), { width: WIDE, height: HIGH }), stamp: null });
-  if (q.stamp === name) return q;
-  const x = q.canvas.getContext('2d');
-  q.stamp = name;
-  x.fillStyle = '#ece5d6';
-  x.fillRect(0, 0, WIDE, HIGH);
-  let size = 78;
-  do x.font = `700 ${size}px "Avenir Next", Avenir, system-ui, sans-serif`; while (x.measureText(name).width > WIDE - 48 && --size > 30);
-  Object.assign(x, { fillStyle: '#17181a', textAlign: 'center', textBaseline: 'middle' });
-  x.fillText(name, WIDE / 2, HIGH / 2 + 4, WIDE - 36);
-  return q;
+  return { label: name, stamp: name };
 }
 S88TableLook('speaker', { front: true,
   plate: K => K.sheet((u, v) => [u - .5, v - .5, 0], 1, 1), ends: { in: [], out: [[13, 94, 0]] },

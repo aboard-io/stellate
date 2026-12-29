@@ -429,11 +429,14 @@ for (const type of Object.keys(M.LABS)) {
     const insert={type,p:test.slice(),mix};
     insert.p[9]=33;
     insert.p.splice(row+98,3,21,52,91);
-    window.S88L={presets:{inserts:[{name:'Grain delay',insert}]}};
+    window.S88L={presets:{inserts:[{name:'Grain delay',insert},...require('../ui/presets/inserts.json')]}};
     try {
       const preset=menu().find(o=>o.folder==='library');
       assert.equal(preset.label,'Grain delay');
       assert.deepEqual(preset.p,insert.p);
+      const echo=menu().find(o=>o.label==='Skipping tape echo');
+      assert.ok(echo,'tape echo is available in the Delay Lab library');
+      assert.deepEqual(echo.p.slice(row+98),sheet.params.slice(row+98).map(q=>q.def));
     } finally { window.S88L=previous; }
   }
   const mine=ctx.full();
