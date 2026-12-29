@@ -1,0 +1,8 @@
+fit drum dhol
+frame cradle of=beech width=0.52 depth=0.40 height=0.38 wall=0.028
+shell body after cradle of=walnut radius=0.195 height=0.64 wall=0.015 belly=0.228
+hoop rope after body of=nylon wall=0.004 height=0.014 lugs=14
+skin dagga after body of=calfskin wall=0.0012 tension=1
+skin tilli after body of=polyester wall=0.00035 tension=1
+stick dstick of=maple length=0.34 radius=0.009
+stick tstick of=cane length=0.36 radius=0.004

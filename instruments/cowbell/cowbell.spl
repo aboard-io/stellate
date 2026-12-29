@@ -1,0 +1,4 @@
+fit drum cowbell
+frame stand of=castIron width=0.13 depth=0.13 height=0.24 wall=0.007
+shell bell after stand of=iron radius=0.066 height=0.203 wall=0.0020 mouthHeight=0.056 buttRadius=0.031
+stick beater of=maple length=0.28 radius=0.009

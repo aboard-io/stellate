@@ -1,0 +1,32 @@
+{
+  "hembra": {
+    "of": "brass",
+    "radius": 0.178,
+    "height": 0.165,
+    "wall": 0.0012
+  },
+  "macho": {
+    "of": "brass",
+    "radius": 0.165,
+    "height": 0.165,
+    "wall": 0.0012
+  },
+  "hoop": {
+    "of": "chrome",
+    "wall": 0.002,
+    "height": 0.018
+  },
+  "hhead": {
+    "of": "polyester",
+    "radius": 0.178,
+    "wall": 0.00025,
+    "tension": 1
+  },
+  "mhead": {
+    "of": "polyester",
+    "radius": 0.165,
+    "wall": 0.00025,
+    "tension": 1
+  },
+  "stick": "maple"
+}

@@ -1,0 +1,8 @@
+fit drum surdo
+frame legs of=chrome width=0.58 depth=0.58 height=0.24 wall=0.005
+shell body after legs of=aluminium radius=0.254 height=0.55 wall=0.0010
+hoop rims after body of=chrome wall=0.0016 height=0.022 lugs=10
+skin top after body of=calfskin wall=0.0007 tension=1
+skin bottom after body of=polyester wall=0.0003 tension=1
+stick mallet of=hammerFelt length=0.36 radius=0.008
+stick mute of=leather length=0.24 radius=0.008

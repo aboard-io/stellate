@@ -1,0 +1,7 @@
+fit drum taiko
+frame stand of=blackLacquer width=0.52 depth=0.52 height=0.22 wall=0.04
+shell body after stand of=walnut radius=0.24 height=0.60 wall=0.026 belly=0.28
+skin top after body of=calfskin wall=0.0022 tension=1
+skin bottom after body of=calfskin wall=0.0022 tension=1
+stick left of=maple length=0.40 radius=0.013
+stick right of=maple length=0.40 radius=0.013

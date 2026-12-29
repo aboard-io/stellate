@@ -1,0 +1,9 @@
+{
+  "bell": {
+    "of": "iron",
+    "radius": 0.066,
+    "height": 0.203,
+    "wall": 0.002
+  },
+  "stick": "maple"
+}
