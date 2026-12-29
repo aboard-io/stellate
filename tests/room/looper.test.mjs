@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import '../synth-look-data.mjs';
-import {M,C,A,H,Doc,init,clone} from '../hosts-kit.mjs';
+import {M,C,A,H,Doc,init,clone,engine,peak,Hosts} from '../hosts-kit.mjs';
+import {take} from '../banks.mjs';
 
 const need = createRequire(import.meta.url);
 window.S88Plain ||= {};
@@ -22,23 +23,23 @@ test('four strips, pedal, source and Keep use the Room hand and the song',async(
   assert(run('room.add',{kind:'looper'}));
   const o = table().things.find(q=>q.kind==='looper');
   assert(!C.when('room.add',{kind:'looper'}));
+  const room = {state:{unit:100*px},pick:noop,held:noop};
   const hand = window.S88RoomHand.make({table,run,choose:noop,paint:noop,says:noop,linger:noop,
     stand:{line:(slot,x,z)=>ray(x/px,z/px),goNear:noop},
-    room:{state:{unit:100*px},pick:noop,held:noop}});
+    room});
   const draw = phone=>{
-    LOOKS.looper.draw({in:(p,f)=>f(),part:noop,room:{state:{w:phone?390:1200,h:810}}},
-      {...o,keep:{},px});
-    return D.laid.get(o.slot).panel;
+    Object.assign(room.state,{w:phone?390:1200,h:810});
+    return face(o,room);
   };
   for (const b of [0,1]) {
-    S.banks.set(o.slot,b);
+    D.deck(room).banks.set(o.slot,b);
     for (const q of draw(true).controls) {
       assert(q.label && !q.label.includes('deck-'),q.label);
       for (const x of [-22,22]) for (const z of [-22,22])
-        assert.equal(D.under(o,ray(q.x+x/px,q.z+z/px),true,px*100)?.p,q,q.label);
+        assert.equal(D.under(o,ray(q.x+x/px,q.z+z/px),true,px*100,false,room)?.p,q,q.label);
     }
   }
-  assert(D.under(o,{from:[0,104,42],dir:[0,-1,0]},true,1000).p.pedal);
+  assert(D.under(o,{from:[0,104,42],dir:[0,-1,0]},true,1000,false,room).p.pedal);
   assert(!hand.begin(ev,[0,0]),'case still moves');
   const hit = async (id,k=0,dy=0)=>{
     const q = draw(false).controls.find(q=>q.command===id &&
@@ -191,4 +192,210 @@ test('four strips, pedal, source and Keep use the Room hand and the song',async(
   run('loss.listen',{k:1,key:'solo'});
   assert(heard()>.001,'the separate solo monitor in Loss Studio is still audible');
   assert.deepEqual(H.errors,[]);
+});
+
+async function cabinet() {
+  await init(1);
+  assert(run('room.add',{kind:'looper'}));
+  return clone(Hosts.expand(M.song,false));
+}
+
+test('adding to Way out leaves the looper unwired',async()=>{
+  await init(1);
+  assert(run('room.use',{preset:'first'}));
+  assert(table().things.some(o=>o.kind==='out'));
+  assert(run('room.add',{kind:'looper'}));
+  const {slot} = table().things.find(o=>o.kind==='looper');
+  assert(!table().strings.some(q=>q[0]===slot));
+});
+
+test('freezing the Room prints neither the live loops nor their sends',async()=>{
+  await cabinet();
+  const s = {...M.song,loops:[{k:0,media:1,steps:16}],loss:[{on:1}]};
+  const print = A.printSource(s,A.tabletopTrack());
+  assert(!print.loops?.length && !print.loss?.length);
+  assert.equal(s.loops.length,1);
+  const frozen = clone(s);
+  frozen.tracks[A.tabletopTrack()].freeze={media:42};
+  const playback = A.frozenPlayback(frozen);
+  assert.equal(playback.loops[0].media,1);
+  assert.equal(playback.tracks[A.tabletopTrack()].clips[0].media,42);
+  assert.deepEqual(A.freezeRule(frozen,{...frozen,loops:[],loss:[]}),[]);
+});
+
+// A short burst after the insert fade-in. Use the same PCM for a track or a loop.
+async function render({block=128,live=false,seek=false,loss=false,anti=false,monitor=false,track=false,edit=()=>{}}={}) {
+  const s = await cabinet(), room = s.tracks.at(-1);
+  const e = await engine(s,false,block,live);
+  const pcm = new Float32Array(12000);
+  for (let i=2000;i<4000;i++) {
+    pcm[2*i]=.25*Math.sin(i*.2);
+    pcm[2*i+1]=(anti?-1:1)*pcm[2*i];
+  }
+  const media = take(e,pcm,{rate:48000,name:'Burst'});
+  assert(media>0);
+  s.bpm=120;
+  s.sections[0].bars=8;
+  if (monitor) {
+    Object.assign(s.tracks[0],{mode:4,clips:[{media,at:0,lock:0}],lossSends:[100]});
+  } else s.loops=[{k:0,media,steps:1,track:track?s.tracks.length-1:-1}];
+  if (loss || monitor) s.loss=[{on:1,monitor:+monitor}];
+  edit(room,room.inserts[0],s);
+  assert(e.call('setSong',JSON.stringify(s)));
+  e.call('transport',{mode:'SONG'});
+  if (seek) e.call('locate',{bar:3});
+  e.call('play');
+  const audio = e.stereo(6144/48000);
+  if (s.limits?.effects===1) assert(e.call('limits').bypassed>0);
+  return audio;
+}
+
+test('opposite stereo channels survive the Room pair',async()=>{
+  const {l,r} = await render({anti:true});
+  assert(peak(l.map((v,i)=>v-r[i]))>.001);
+});
+
+test('Loss return timing is independent of host block size',async()=>{
+  const offline = await render({loss:true});
+  assert(peak(offline.l)>.001);
+  for (const block of [64,96,128,512,2048]) {
+    const live = await render({block,live:true,loss:true});
+    for (const side of ['l','r']) {
+      const delta = peak(live[side].map((v,i)=>v-offline[side][i]));
+      assert(delta<1e-6,block+' frames, '+side+' differs by '+delta);
+    }
+  }
+});
+
+test('empty monitor follows the Room mute',async()=>{
+  const muted = await render({monitor:true,edit:r=>r.mute=1});
+  const dry = await render({monitor:true,edit:(r,q,s)=>s.loss=[]});
+  assert(peak(dry.l)>.01);
+  assert(peak(muted.l.map((v,i)=>v-dry.l[i]))<1e-6);
+});
+
+test('a second looper is not a Way in',async()=>{
+  const {l} = await render({track:true,edit:(r,q)=>{
+    const t = JSON.parse(q.tabletop);
+    t.things.push({...t.things[0],slot:1,x:100});
+    q.tabletop=JSON.stringify(t);
+  }});
+  assert(peak(l.subarray(2500))<1e-6);
+});
+
+test('only one insert receives the loops',async()=>{
+  const tied = (r,q)=>{
+    const t = JSON.parse(q.tabletop);
+    t.things.push({kind:'in',slot:1,x:-100},{kind:'out',slot:2,x:100});
+    t.strings=[[0,0,2,0,100,0],[1,0,2,0,100,0]];
+    q.tabletop=JSON.stringify(t);
+  };
+  const once = await render({edit:tied});
+  const twice = await render({edit:(r,q)=>{tied(r,q); r.inserts.push({...q});}});
+  assert(peak(once.l)>.01);
+  assert(Math.abs(peak(once.l)-peak(twice.l))<1e-5,[peak(once.l),peak(twice.l)].join());
+});
+
+test('loops stay audible while the live Room catches up after a seek',async()=>{
+  for (const loss of [false,true]) {
+    const {l} = await render({live:true,seek:true,loss});
+    assert(peak(l.subarray(2000,2600))>.01);
+  }
+});
+
+test('a skipped Room falls back to master',async()=>{
+  for (const edit of [
+    (r,q)=>{r.mute=1;q.on=0;},
+    (r,q,s)=>{r.mute=1;s.limits={effects:1};s.mix={inserts:[{type:'VERBLAB',on:1,mix:0}]};}
+  ]) for (const loss of [false,true]) assert(peak((await render({edit,loss})).l)>.01,edit.toString());
+});
+
+const face = (o,room,keep={},scale=px)=>{
+  LOOKS.looper.draw({in:(p,f)=>f(),part:noop,room},{...o,keep,px:scale});
+  return keep.panel;
+};
+const view = (w=1200,h=810,scale=px)=>({state:{w,h,unit:100*scale}});
+const at = (o,room,x,z)=>window.S88RoomHand.panelAt({things:[o]},
+  {line:()=>ray(x,z)},room,[],true)?.q;
+const addDeck = async()=>{
+  await cabinet();
+  return table().things.find(q=>q.kind==='looper');
+};
+
+test('top of each slider wins over the padded Out button',async()=>{
+  const o = await addDeck(), room = view(390);
+  face(o,room);
+  assert.equal(at(o,room,-28,-4)?.p?.command,'loop.level');
+  assert.equal(at(o,room,-20,-4)?.p?.command,'loop.fade');
+});
+
+test('landscape phone can press controls at its fitted scale',async()=>{
+  const o = await addDeck(), room = view(844,390,5);
+  const panel = face(o,room,{},5);
+  for (const q of panel.controls) assert.equal(at(o,room,q.x,q.z)?.p,q,q.label);
+});
+
+test('wide view zooms before operating the floor pedal',async()=>{
+  const o = await addDeck(), room = view();
+  face(o,room);
+  assert(D.under(o,{from:[0,104,42],dir:[0,-1,0]},true,100,false,room)?.zoom);
+});
+
+test('drawing a second view preserves the first view’s hit map',async()=>{
+  const o = await addDeck(), wide = view(), phone = view(390);
+  face(o,wide);
+  face(o,phone);
+  assert.equal(at(o,wide,8,-19)?.p?.loop,2);
+  assert.equal(at(o,phone,-4.4,25.95)?.p?.bank,1);
+});
+
+test('concurrent Keep taps make one request',async()=>{
+  const o = await addDeck(), q = face(o,view()).controls.find(q=>q.command==='loop.keep');
+  A.U.track=0;
+  let keeps=0;
+  const tap = ()=>q.perform((id,...args)=>{
+    if (id==='loop.keep') { keeps++; return false; }
+    return run(id,...args);
+  });
+  await Promise.all([tap(),tap()]);
+  assert.equal(keeps,1);
+});
+
+test('failed Keep restores the redo branch',async()=>{
+  const o = await addDeck(), q = face(o,view()).controls.find(q=>q.command==='loop.keep');
+  A.U.track=0;
+  run('track.mute',{t:0});
+  Doc.undo();
+  const redo = Doc.future.at(-1), before = M.song.tracks.length;
+  assert(redo);
+  await q.perform((id,...args)=>id==='loop.keep'?false:run(id,...args));
+  assert.equal(M.song.tracks.length,before);
+  assert(Doc.future.at(-1)===redo);
+});
+
+test('short lengths use steps and armed labels follow the bar flag',async()=>{
+  const o = await addDeck(), room=view(390), keep={};
+  run('loss.send',{t:0,k:0,value:100});
+  run('loss.grid',{k:0});
+  const l = A.loopOf(0), was={...l};
+  try {
+    Object.assign(l,{state:'ARMED',steps:3,armBar:false});
+    const words = ()=>face(o,room,keep).words.map(w=>w[0]);
+    const first = words();
+    l.armBar=true;
+    assert.deepEqual([first[1],words()[1]],['3 steps / Next beat','3 steps / Next bar']);
+  } finally { Object.assign(l,was); }
+});
+
+test('the strip formats track names and translates bank labels',async()=>{
+  const o = await addDeck();
+  run('loss.send',{t:0,k:0,value:100});
+  const {S88Settings:settings,S88L10n:catalog} = window;
+  const {nice} = settings, {t} = catalog;
+  try {
+    settings.nice = ()=>'Formatted';
+    catalog.t = (key,args)=>key==='deck-last-pair'?'Last pair':t(key,args);
+    const labels = face(o,view(390)).controls.map(q=>q.label);
+    assert(labels.includes('Last pair') && labels.some(s=>s.includes('Formatted')));
+  } finally { settings.nice=nice; catalog.t=t; }
 });

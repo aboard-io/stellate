@@ -4,6 +4,7 @@ import {createRequire} from 'node:module';
 import {M,A,C,init} from './hosts-kit.mjs';
 const need = createRequire(import.meta.url);
 await init(3);
+let detached = 0;
 class Element extends EventTarget {
   constructor(tag) {
     super();
@@ -14,12 +15,17 @@ class Element extends EventTarget {
     this.dataset = {};
     this.children = [];
   }
-  setAttribute(k,v) { this.attrs[k]=v; }
+  setAttribute(k,v) { this.attrs[k]=v; if (k==='data-k') this.dataset.k=v; }
   append(...kids) { this.children.push(...kids); }
   get lastChild() { return this.children.at(-1); }
   get textContent() { return this.children.map(x=>x.textContent??x).join(''); }
   set textContent(v) { this.children=[v]; }
-  replaceChildren(...kids) { this.children=kids; }
+  replaceChildren(...kids) {
+    if (this.children.some(e=>e.attrs?.role==='status')) detached++;
+    this.children=kids;
+  }
+  querySelector(q) { return this.querySelectorAll(q)[0]; }
+  select() {}
   focus() { document.activeElement=this; }
   showModal() { this.open=true; }
   close() { this.dispatchEvent(new Event('close')); }
@@ -39,7 +45,11 @@ navigator.requestMIDIAccess = ()=>{};
 M.plugin = false;
 let requests = 0;
 M.enableMidi = async()=>++requests>1;
-M.midiPorts = ()=>({inputs:[{name:'Keyboard',id:'a'}],outputs:[{name:'Output',id:'b'}]});
+const devices = {inputs:[{name:'Keyboard',id:'a'}],outputs:[{name:'Output',id:'b'}]};
+M.midiPorts = ()=>devices;
+let poll;
+const interval = global.setInterval;
+global.setInterval = fn=>{poll=fn;};
 for (const file of ['kit/plain','midi-knobs','daw-files']) need('../ui/'+file+'.js');
 const g = {U:{t:0},nice:n=>n,paint(){},say(){}};
 S88MidiKnobs.dress(g);
@@ -48,6 +58,7 @@ const menu = S88DawFiles.items(g).filter(q=>q.label==='MIDI setup…');
 assert.equal(menu.length,1);
 assert(!global.S88MidiSetup);
 await menu[0].go();
+global.setInterval = interval;
 const sheet = document.body.lastChild;
 const press = async label=>{
   const b = sheet.querySelectorAll('button').find(b=>(b.attrs['aria-label']||b.textContent)===label);
@@ -83,7 +94,32 @@ try {
   sheet.querySelectorAll('[role=slider]')[0].put(-12);
   const m = A.U.midi;
   assert.deepEqual([m.src,m.clockIn,m.out[3],m.clock[3],m.offset[3]],[1,'a','b',1,-12]);
+  const plugged = devices.inputs;
+  const connect = on=>{ devices.inputs=on?plugged:[]; poll(); };
+  connect(false);
+  const focus = document.activeElement.attrs['aria-label'];
+  const offset = sheet.querySelectorAll('[role=slider]')[0];
+  offset.typed();
+  connect(true);
+  const typing = sheet.querySelector('input')===S88Plain.typing;
+  const escape = new Event('keydown',{cancelable:true});
+  escape.key='Escape';
+  S88Plain.typing.dispatchEvent(escape);
+  assert(!S88Plain.typing && sheet.open);
+  poll();
   await press('Controllers');
+  await press('Learn a controller');
+  connect(false);
+  const canceled = !S88MidiKnobs.waiting && sheet.textContent.includes('No MIDI inputs found.');
+  connect(true);
+  if (S88MidiKnobs.waiting) await press('Cancel');
+  const at = 'tracks.0.patch.ops.0.level';
+  assert(C.exec('midi.learn',{cc:22,at}));
+  poll();
+  const nested = sheet.textContent.includes('patch.ops.0.level');
+  await press('Forget CC 22');
+  assert.deepEqual({focus,typing,escape:escape.defaultPrevented,canceled,nested,detached},
+    {focus:'Clock out',typing:true,escape:true,canceled:true,nested:true,detached:0});
   await press('Learn a controller');
   M.onMidiIn(0xb0,21,45);
   await press('Controllers');

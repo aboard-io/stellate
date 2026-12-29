@@ -917,7 +917,7 @@ function make(o) {
   let face = '', cabinetItems = [];
   const cabinetItem = id => cabinetItems.find(it => it.id === id);
   function faceRect(t,q) {
-    const p = root.S88RoomDesk.laid.get(t.slot)?.panel.pose || { y:80,z:0,roll:0 };
+    const p = root.S88RoomDesk.entryOf(t,room)?.panel.pose || { y:80,z:0,roll:0 };
     const z = q?.z || 0, h = q?.kind === 'knob' ? .18+1.2*q.r : .5;
     const c = Math.cos(p.roll), s = Math.sin(p.roll);
     const at = stand.spot(t.slot,[q?.x || 0,p.y+c*h-s*z,p.z+s*h+c*z]);
@@ -2396,7 +2396,7 @@ function make(o) {
     }
 
     cabinetItems = modal || ui.placing || ui.ringSlot >= 0 || !room.state.vp || !stand?.spot ? []
-      : Focus.cabinets(table()?.things || [],face,faceRect);
+      : Focus.cabinets(table()?.things || [],face,faceRect,room);
     focusTree.sync({
       cabinets:cabinetItems,
       playing,

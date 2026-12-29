@@ -711,7 +711,7 @@ const ACTS = {
       solids: k.id === 'tape' ? [...k.solids, ...loop] : solidsOf({ kind: k.id, set: {}, ...fittingOf(k, a) }),
     }, loop);
     const out = s.things.find((/** @type {any} */ t) => t.kind === 'out');
-    const strings = out && k.outs.length && !k.plain && k.shelf !== 'singers' ? [...s.strings, [slot, 0, out.slot, 0, 100, 0]] : s.strings;
+    const strings = out && k.id !== 'looper' && k.outs.length && !k.plain && k.shelf !== 'singers' ? [...s.strings, [slot, 0, out.slot, 0, 100, 0]] : s.strings;
     return tooth(state({ ...s, things: [...s.things, { slot, kind: k.id, x, y, turn, set: {}, ...fittingOf(k, a) }], strings, chosen: plain(k.id) || ['tape','rack','baffle','desk','machine','looper',...seqKinds,'screen','projector','cloth','glitch','monitor','videosynth','scope'].includes(k.id) ? s.chosen : slot }, loop), [slot], loop);
   },
   /** all the things of a whole table to start from, put beside what is here: a machine added at one go */

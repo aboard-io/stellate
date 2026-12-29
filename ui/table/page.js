@@ -230,6 +230,9 @@ function mount(el, host) {
     const s = table();
     if (goal.at === 'all') { whole(); return; }
     if (goal.at === 'back') { back(); return; }
+    // Commands can arrive before the next paint has installed the new guests.
+    if (s && M.song !== was) follow();
+    opens = false;
     const sl = goal.slot ?? slot();
     const t = s && sl >= 0 ? T.at(s, sl) : null;
     if (t && (goal.at === 'keys' || goal.at === 'pedals')) {
@@ -652,7 +655,8 @@ function mount(el, host) {
   const turns = () => { const n = A.tapeNow(); return !!taped() && (n?.state === 'REC' || (n?.state === 'PLAY' && Math.abs(n.speed || 0) > 1e-3)); };
   const stirs = (n, ms, hudBusy) => {
     const v = room.state.view, g = room.state.goal, w = canvas.clientWidth + ' ' + canvas.clientHeight + ' ' + root.devicePixelRatio;
-    const is = [M.looper?.inputMissing,M.looper?.sel,A.U?.track,A.U?.mix?.sel?.g,A.U?.mix?.sel?.pad,A.U?.mix?.ab?.cur,M.monoMonitor,M.pdc,v.x, v.y, v.d, v.h, v.lens, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
+    const loops = M.looper?.loops?.map(l => [l.state,l.pend,l.armBar,l.steps,l.track,l.level,l.fade,l.frames]);
+    const is = [loops,M.looper?.inputMissing,M.looper?.sel,A.U?.track,A.U?.mix?.sel?.g,A.U?.mix?.sel?.pad,A.U?.mix?.ab?.cur,M.monoMonitor,M.pdc,v.x, v.y, v.d, v.h, v.lens, v.yaw, v.pitch, g ? 1 : 0, sel, room.state.over, w, stamp, calm.matches, hud?.openPlates().join(',') || ''].join();
     let moves = is !== last || !!grip || tray.busy() || !!hand || stand.waits || stand.assembling?.() || A.playing() || turns() || hudBusy;
     last = is;
     if (n !== heard) { const now = n && JSON.stringify([Object.values(n.things || {}).map(l => l.map(q => Math.round(q * 200))), n.loose, n.bodies]); if (now !== told) moves = true; told = now; heard = n; }
@@ -685,9 +689,9 @@ function mount(el, host) {
     if (!room || !inView || root.S88VideoPanel?.shown() || root.S88BenchPanel?.shown()) return;
     const secs = ms / 1000, dt = clamp(secs - t0, 0, 0.1); t0 = secs;
     const s = table(), n = M.status?.tabletop;
-    if (opens?.players && s) {
+    if (opens?.playerIds && s) {
       // (the song's players fill the picture, and the desk is one press of Whole room away)
-      if (room.state.shown && !stand.assembling?.()) { const { players } = opens; opens = false; if (!hud?.isModal?.() && players.length > 1) room.go(players); }
+      if (room.state.shown && !stand.assembling?.()) { const { playerIds } = opens; opens = false; if (!hud?.isModal?.() && playerIds.length > 1) room.go(playerIds); }
     } else if (opens && s) {
       const sl = opens.nearSlot ?? onlyOne();
       if (s.things.some(t => stand.look(t.kind)?.overview) && opens.nearSlot == null) {
@@ -776,7 +780,7 @@ function mount(el, host) {
       } else if (wantPlate == null && C.when('stand.all', {})) {
         // Seat every unseated playable track of the song when entering the Room.
         run('stand.all', {});
-        if (room) { follow(); room.state.shown = false; room.all(true); opens = { players: M.song.tracks.map((_, t) => A.standOf(t)).filter(Boolean).map(q => 'g' + q.slot) }; }
+        if (room) { follow(); room.state.shown = false; room.all(true); opens = { playerIds: M.song.tracks.map((_, t) => A.standOf(t)).filter(Boolean).map(q => 'g' + q.slot) }; }
       } else if (!table() && hud && !A.roomUi?.menu?.open) {
         // Nobody can be seated: say why if the song has players, and open the flight case either way.
         if (M.song.tracks.some(tr => tr.patterns.some(p => p.notes.length))) host?.toast?.(C.whyNot('stand.all', {}));

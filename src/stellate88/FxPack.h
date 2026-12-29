@@ -72,6 +72,7 @@ struct FxCtx {
     class TapBank* probes = nullptr;
     int probeTrack = -1;
     const float *loopsL = nullptr, *loopsR = nullptr;
+    bool* loopsTaken = nullptr; // a Room still catching up after a seek leaves them on master
     const tabletop::Reel* reel = nullptr;   // the song's tape, for a Table that has it standing on it
     const StruckNotes* const* tracks = nullptr;
     int trackCount = 0;

@@ -540,6 +540,7 @@ function make(canvas) {
   };
   /** the view that holds these points [x, y, height], turned as it is now */
   const holding = (pts, v, room = 0.94, padsOverride = null) => {
+    if (!pts.length) return v;
     // every point has to be inside four planes through the eye: how far back the eye must be along its look, and how far aside, exactly
     const f = frameOf({ ...v, pitch: Math.max(v.pitch, 0.2) }), t = Math.tan(baseFov() / 2) * room, a = S.w / S.h, [pl, pt, pr, pb] = padsOverride || S.pads, free = (p, size) => Math.max(0.12, 1 - 2 * p / size);
     const fit = (axis, lo, hi) => { let A = -Infinity, B = -Infinity; for (const p of pts) { const q = [p[0], p[2], p[1]], r = dot(q, axis), z = dot(q, f.dir); A = Math.max(A, r + hi * z); B = Math.max(B, -r + lo * z); } return { A, B, lo, hi, z: (A + B) / (lo + hi) }; };
