@@ -35,6 +35,7 @@ Table: Commands on this page
 | [`room.level`](#room-level) | Sets how loud the whole Table is. |
 | [`room.lift`](#room-lift) | Takes one thing off a piano's strings, or all of them. |
 | [`room.light`](#room-light) | Sets how bright the lamp over the Table is. |
+| [`room.lock`](#room-lock) | Hold the view square on a device so dragging and scrolling only move its controls. |
 | [`room.look`](#room-look) | Frame the whole room, a thing, or its keys and pedals |
 | [`room.make`](#room-make) | Give a part of an instrument another material: a wooden bell, a glass bar, gut strings. |
 | [`room.mend`](#room-mend) | Mend the broken parts and any torn paper. |
@@ -640,7 +641,33 @@ room.light value=40
 song.tracks[0].host.state.light: was 80, now 40
 ```
 
-See also: [`room.level`](cmd-room.md#room-level), [`room.lift`](cmd-room.md#room-lift), [`room.look`](cmd-room.md#room-look), [`room.make`](cmd-room.md#room-make).
+See also: [`room.level`](cmd-room.md#room-level), [`room.lift`](cmd-room.md#room-lift), [`room.lock`](cmd-room.md#room-lock), [`room.look`](cmd-room.md#room-look).
+
+## room.lock
+
+```text
+room.lock [slot=WHOLE|TEXT] [on=TRUE] [pan=NUMBER] [track=WHOLE]
+```
+
+Hold the view square on a device so dragging and scrolling only move its controls.
+
+Table: Arguments of room.lock
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `slot` | whole number or string | No |  |  | Device name or slot number. |
+| `on` | true or false | No |  |  | True to lock in, false to unlock and step back. |
+| `pan` | number | No |  |  | Centimeters left or right along a wide device, clamped to its edges. |
+| `track` | whole number | No |  |  | The track, counted from 0. Leave it out for the track the Table is on. |
+
+```spl alone
+room.use track=1 preset="piano-prepared"
+room.lock slot=0 on=true
+```
+
+The song does not change.
+
+See also: [`room.lift`](cmd-room.md#room-lift), [`room.light`](cmd-room.md#room-light), [`room.look`](cmd-room.md#room-look), [`room.make`](cmd-room.md#room-make).
 
 ## room.look
 
@@ -665,7 +692,7 @@ room.look
 
 The song does not change.
 
-See also: [`room.lift`](cmd-room.md#room-lift), [`room.light`](cmd-room.md#room-light), [`room.make`](cmd-room.md#room-make), [`room.mend`](cmd-room.md#room-mend).
+See also: [`room.light`](cmd-room.md#room-light), [`room.lock`](cmd-room.md#room-lock), [`room.make`](cmd-room.md#room-make), [`room.mend`](cmd-room.md#room-mend).
 
 ## room.make
 
@@ -694,7 +721,7 @@ room.make slot=0 part="BAR" of="glass"
 song.tracks[1].host.state.things[0].made: added {"BAR":"glass"}
 ```
 
-See also: [`room.light`](cmd-room.md#room-light), [`room.look`](cmd-room.md#room-look), [`room.mend`](cmd-room.md#room-mend), [`room.menu`](cmd-room.md#room-menu).
+See also: [`room.lock`](cmd-room.md#room-lock), [`room.look`](cmd-room.md#room-look), [`room.mend`](cmd-room.md#room-mend), [`room.menu`](cmd-room.md#room-menu).
 
 ## room.mend
 

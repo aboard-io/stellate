@@ -292,8 +292,14 @@ function look(kind) {
     near(t) {
       const pick = focus.get(t.slot);
       if (machine) {
-        if (!pick || pick.overview) return { at:[0,82,24],wide:69,high:154,down:12,from:0 };
-        return { at:[pick.x,80-pick.z,18],wide:16,high:31,down:5,from:0 };
+        const pose = W.S88RoomMachine?.LAB_POSE || { y: 89, z: 0, roll: 0.38 };
+        const aim = (x, z) => [x, pose.y - Math.sin(pose.roll) * z, pose.z + Math.cos(pose.roll) * z];
+        const lean = Math.PI / 2 - pose.roll, down = lean * 180 / Math.PI;
+        if (!pick || pick.overview) return {
+          at: aim(0, 0), wide: 64, high: 68, lean, down, from: 0,
+          phone: { at: aim(0, -10), wide: 56, high: 48, lean, down, from: 0 },
+        };
+        return { at: aim(pick.x, pick.z), wide: 18, high: 22, lean, down, from: 0 };
       }
       const { x = laid.get(t.slot)?.strips?.[0]?.x || 0,z = 23 } = pick || {};
       const aim = z => [x,79-Math.sin(.15)*z,Math.cos(.15)*z];
@@ -301,7 +307,7 @@ function look(kind) {
       if (pick?.overview) return { ...face,at:aim(z),wide:26,high:50 };
       if (pick) return { ...face,at:aim(z),wide:5.6,high:11.8 };
       return { ...face,at:aim(5),wide:40,high:62,
-        phone:{ at:aim(23.7),wide:8.6,high:19.4 } };
+        phone:{ at:aim(23.7),wide:12,high:22 } };
     },
     draw(P,t) {
       if (t.slot === -1) {
@@ -368,7 +374,7 @@ function under(t,line,touch,unit,aim = false,room = null) {
     return best;
   }
   const desk = !!entry.strips;
-  if (Math.abs(z) > (t.seq ? 25 : desk ? 35 : 73)) return null;
+  if (Math.abs(z) > (t.seq ? 25 : desk ? 35 : t.kind === 'machine' ? 35 : 73)) return null;
   if (aim) {
     const overview = !focus.get(t.slot)?.overview && px < (desk ? 8 : 3.1);
     return { x:desk && Math.abs(x) > 10 ? 4*Math.round(x/4) : x, z, overview, far };
@@ -376,28 +382,32 @@ function under(t,line,touch,unit,aim = false,room = null) {
   // The wooden side cheeks are handles, outside the control plate.
   if (!desk && !t.seq && Math.abs(x)>=30) return null;
   const minimum = t.seq ? 7 : desk ? (touch ? 30 : 8) : (touch ? 11 : 5);
-  if (px < minimum) return { far, px, zoom: true,
-    module: t.seq ? null : under(t,line,touch,unit,true) };
+  // Direct control hit-test first: even when not locked or far, a press that begins
+  // squarely on a knob/fader/switch moves that control and never drags the room.
+  let hitCtrl = null;
   if (t.kind === 'machine' || t.kind === 'glitch') {
-    // A single plane keeps the edges between two neighboring keys fixed.
     for (const q of l.controls) {
       const [w,h] = q.hit;
-      if (Math.abs(x-q.x)<w && Math.abs(z-q.z)<h) return { part:q,p:q,far,px };
+      if (Math.abs(x-q.x)<w && Math.abs(z-q.z)<h) { hitCtrl = { part:q,p:q,far,px }; break; }
     }
-    return null;
+  } else {
+    let best, least = Infinity;
+    for (const q of l.controls) {
+      const [a,b] = entry.bank >= 0 && touch ? [x,z] :
+        meet(q.kind === 'knob' ? .18+1.1*q.r : q.travel ? 1 : .5);
+      const w = q.cell ? 2 : q.width/2 || (q.strip ? 2.6 : q.r);
+      const h = q.cell ? 2 : q.r + (q.travel || 0)/2;
+      const dist = W.S88RoomHand.score(a-q.x,b-q.z,w,h,px,touch);
+      if (dist >= least) continue;
+      least = dist;
+      best = { part:q,p:q,far,px };
+    }
+    hitCtrl = best;
   }
-  let best, least = Infinity;
-  for (const q of l.controls) {
-    const [a,b] = entry.bank >= 0 && touch ? [x,z] :
-      meet(q.kind === 'knob' ? .18+1.1*q.r : q.travel ? 1 : .5);
-    const w = q.cell ? 2 : q.width/2 || (q.strip ? 2.6 : q.r);
-    const h = q.cell ? 2 : q.r + (q.travel || 0)/2;
-    const dist = W.S88RoomHand.score(a-q.x,b-q.z,w,h,px,touch);
-    if (dist >= least) continue;
-    least = dist;
-    best = { part:q,p:q,far,px };
-  }
-  return best;
+  if (hitCtrl && (px >= minimum || (!touch && px >= 2.2) || (touch && px >= 8))) return hitCtrl;
+  if (px < minimum) return { far, px, zoom: true,
+    module: t.seq ? null : under(t,line,touch,unit,true) };
+  return hitCtrl;
 }
 W.S88RoomDesk = { laid, deck, entryOf, focus, paths, look, under, board, panel, level, colours, red, gold, green, milk };
 })(window);

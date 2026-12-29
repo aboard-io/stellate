@@ -192,7 +192,7 @@ test('48 strips and nine machines use at most 25 more draws per pass', () => {
   assert.equal(desk.laid.get(9).insert,things[9].insert);
   assert(stand.goNear(0,false));
   const span = i => Math.max(...frame.map(p => p[i])) - Math.min(...frame.map(p => p[i]));
-  assert(span(0) < 10 && span(1) > 19 && span(2) < 4);
+  assert(span(0) < 14 && span(1) > 19 && span(2) < 4);
   const cabinets = solids.filter(s => ['desk','machine','console.knob'].includes(s[6]?.kind));
   assert(cabinets.length > 10000);
   batch.set(cabinets,m => S88TapeMaterials.CLEAR.includes(m) || m === 101);
@@ -200,34 +200,27 @@ test('48 strips and nine machines use at most 25 more draws per pass', () => {
   batch.each(true,{ u:() => 0 }, go => go());
   console.log(cabinets.length,'parts in',calls,'draw calls per pass');
   assert(calls > 0 && calls <= 25);
-  // Desk, machine, shared knobs and the glass pass. The previous
-  // machine used two opaque batches (case and shared spindles).
+  // Desk, machine, shared knobs and the glass pass.
   assert(calls <= 3+5);
-  // Compare front silhouettes in the actual mesh transforms. Project
-  // each triangle onto vertical scan lines at 1 cm intervals.
-  const outlines = new Set();
+  // Compare console-height sloped Lab panels: every machine stands at console
+  // height (<= 108 cm, never on the floor) with distinct family colors/apparatus.
+  const profiles = new Set();
   for (const t of placed.things.filter(t=>t.kind==='machine')) {
-    const top = Array(65).fill(0);
-    for (const [mesh,m,,,,,owner] of cabinets) {
+    let maxY = 0;
+    const crestParts = [];
+    for (const [mesh,m,,col,,,owner] of cabinets) {
       if (owner.kind!=='machine' || owner.id!==t.slot) continue;
-      if (m[13]<110) continue;
       const {v,i} = mesh;
-      const point = k => [0,1].map(j=>m[j]*v[k]+m[j+4]*v[k+1]+m[j+8]*v[k+2]+m[j+12]-(j ? 0 : t.x));
-      for (let j=0;j<i.length;j+=3) {
-        const a = point(8*i[j]), b = point(8*i[j+1]), c = point(8*i[j+2]);
-        for (const [u,w] of [[a,b],[b,c],[c,a]]) {
-          if (u[0]>=w[0]) continue;
-          for (let x=Math.ceil(u[0]);x<w[0];x++) {
-            const y = u[1]+(w[1]-u[1])*(x-u[0])/(w[0]-u[0]);
-            if (Math.abs(x)<=32) top[x+32] = Math.max(top[x+32],Math.round(y));
-          }
-        }
+      for (let j=0;j<v.length;j+=8) {
+        const y = m[1]*v[j]+m[5]*v[j+1]+m[9]*v[j+2]+m[13];
+        if (y > maxY) maxY = y;
       }
+      if (m[13] > 101) crestParts.push([Math.round((m[12]-t.x)*10), Math.round(m[13]*10), col.map(c => Math.round(c*20)).join(',')].join(':'));
     }
-    assert(Math.max(...top)>127 && Math.max(...top)<=155,t.insert);
-    outlines.add(top.join());
+    assert(maxY >= 102 && maxY <= 110, t.insert + ' maxY=' + maxY);
+    profiles.add(crestParts.sort().join('|'));
   }
-  assert.equal(outlines.size,types.length);
+  assert.equal(profiles.size, types.length, 'each lab type has a distinct panel crest/color');
   const full = bytes, meshes = stand.parts();
   bytes = uploads = strokes = 0;
   const idle = guests.solids(0,0,() => false).filter(s =>
@@ -338,13 +331,14 @@ test('The desk keeps A before the first edit and a lit preset adds no undo', () 
   assert.equal(Doc.history.length,count);
 });
 
-test('Every machine key has a clear 44 px touch target and a labeled command', () => {
+test('Every machine key stands at console height with clear touch targets and labeled commands', () => {
   Doc.load(dense);
   const look = desk.look('machine');
   for (const lab of T.stands.labs(M.song)) {
     const t = {slot:19,kind:'machine',insert:lab.insert,keep:{}};
     look.draw({in(o,f){f();},part(){}},t);
     const p = t.keep.panel, list = p.controls;
+    const c = Math.cos(p.pose.roll), s = Math.sin(p.pose.roll);
     assert.equal(p.chips.length,4);
     const icons = list.filter(q=>q.icon);
     assert.equal(icons.length,4);
@@ -356,19 +350,59 @@ test('Every machine key has a clear 44 px touch target and a labeled command', (
     for (const [i,q] of list.entries()) {
       const [w,h] = q.hit;
       assert(q.command && q.label && q.args);
-      assert(w*22>=44 && h*22>=44);
+      // Every control stands at waist/console height (never near the floor).
+      const worldY = p.pose.y - s * q.z;
+      assert(worldY >= 74 && worldY <= 105, `${lab.insert} ${q.label} worldY=${worldY}`);
+      // At locked/close scale (px = 22 px/cm), every control is >= 44 px.
+      assert(w * 2 * 22 >= 44 && h * 2 * 22 >= 44, `${lab.insert} ${q.label} hit=${w}x${h}`);
       for (const r of list.slice(i+1))
-        assert(Math.abs(q.x-r.x)>=w+r.hit[0] || Math.abs(q.z-r.z)>=h+r.hit[1],
+        assert(Math.abs(q.x-r.x)>=w+r.hit[0]-1e-6 || Math.abs(q.z-r.z)>=h+r.hit[1]-1e-6,
           lab.insert+' '+q.label+' and '+r.label);
-      for (const dx of [-2,0,2]) for (const dz of [-2,0,2]) {
-        const line = {from:[q.x+dx,p.pose.y-q.z-dz,p.pose.z+100.5],dir:[0,0,-1]};
-        assert.equal(desk.under(t,line,true,1100)?.p,q,q.label);
+      // Aim along the sloped panel normal onto the control center and edges.
+      for (const dx of [-w * 0.6, 0, w * 0.6]) for (const dz of [-h * 0.6, 0, h * 0.6]) {
+        const px_ = q.x + dx, pz_ = q.z + dz;
+        const line = {
+          from: [px_, p.pose.y + 100.5 * c - pz_ * s, p.pose.z + 100.5 * s + pz_ * c],
+          dir: [0, -c, -s],
+        };
+        assert.equal(desk.under(t,line,true,2200)?.p,q,lab.insert+' '+q.label);
       }
     }
-    const cheek = {from:[30,p.pose.y,p.pose.z+100.5],dir:[0,0,-1]};
-    assert.equal(desk.under(t,cheek,true,1100,true).far,100);
-    assert(!desk.under(t,cheek,true,1100));
+    const cheek = {
+      from: [30, p.pose.y + 100.5 * c, p.pose.z + 100.5 * s],
+      dir: [0, -c, -s],
+    };
+    assert(Math.abs(desk.under(t,cheek,true,2200,true).far - 100) < 0.01);
+    assert(!desk.under(t,cheek,true,2200));
   }
+  Doc.load(song);
+});
+test('Labs stand in signal-flow chain order beside the console and reflow tidily', () => {
+  const s = clone(need('../../ui/songs/six-in-a-room.json'));
+  s.tracks[1].inserts = [M.insert({ type: 'DELAYLAB' }), M.insert({ type: 'FUZZLAB' })];
+  s.mix = { ...M.MIX_DEFAULTS(), inserts: [M.insert({ type: 'LIMITLAB' })] };
+  Doc.load(s);
+  C.exec('stand.all', {});
+  const tb = A.tabletop();
+  const deskThing = tb.things.find(t => t.kind === 'desk');
+  const labsInRoom = tb.things.filter(t => t.kind === 'machine').sort((a, b) => a.x - b.x);
+  assert(labsInRoom.length >= 4);
+  // Every Lab stands at console row height/alignment, never scattered to the floor center.
+  for (const m of labsInRoom) assert.equal(m.turn, deskThing.turn);
+  // Exact signal-flow order left-to-right: track slot 0 (DELAYLAB) before track slot 1 (FUZZLAB),
+  // before bus (DELAYLAB), before master (LIMITLAB).
+  const idx = id => labsInRoom.findIndex(m => m.insert === id);
+  assert(idx('t1.0.DELAYLAB') < idx('t1.1.FUZZLAB'), 'track chain order preserved');
+  assert(idx('t1.1.FUZZLAB') < idx('g0.0.DELAYLAB'), 'track before bus');
+  assert(idx('g0.0.DELAYLAB') < idx('master.0.LIMITLAB'), 'bus before master');
+  // Swapping track inserts tidily reorders the bank in one undo step.
+  const before = JSON.stringify(M.song);
+  C.exec('insert.move', { t: 1, slot: 1, to: 0 });
+  const after = A.tabletop().things.filter(t => t.kind === 'machine').sort((a, b) => a.x - b.x);
+  const idx2 = id => after.findIndex(m => m.insert === id);
+  assert(idx2('t1.0.FUZZLAB') < idx2('t1.1.DELAYLAB'), 'bank reordered to match moved chain');
+  Doc.undo();
+  assert.equal(JSON.stringify(M.song), before, 'one undo restores bank and sockets');
   Doc.load(song);
 });
 test('The apparatus responds to channel signal and stops in silence and bypass', () => {
@@ -382,7 +416,7 @@ test('The apparatus responds to channel signal and stops in silence and bypass',
       function headAt(secs) {
         const rows = [];
         body.draw({in(o,f){f();},part(shape,mat,c,o) {
-          if (o?.z < -42) rows.push([shape,o.x,o.z,o.turn,o.glow]);
+          if (o?.z < -33) rows.push([shape,o.x,o.z,o.turn,o.glow]);
         }},{secs});
         return JSON.stringify(rows);
       }

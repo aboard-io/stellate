@@ -402,3 +402,130 @@
     outline-offset: 2px;
   }
 }
+
+/* Lock-in device chip, active unlock button, and wide-console scribble strip (app's plain parts, soft shadow, >= 44 px, zero sideways overflow) */
+.pl .rh-lock-chip {
+  position: absolute;
+  z-index: 21;
+  left: 0;
+  top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  max-width: calc(100vw - 24px);
+  padding: 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background: rgba(251, 251, 250, 0.96);
+  color: #141619;
+  font: 700 14px/1.15 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 6px 20px rgba(24, 30, 34, 0.28), 0 1px 3px rgba(24, 30, 34, 0.14);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pl .rh-lock-chip[hidden] { display: none; }
+.pl .rh-lock-chip:hover { background: #ffffff; color: #141619; }
+.pl .rh-lock-chip svg { width: 16px; height: 16px; flex: none; fill: none; stroke: #22875a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.pl .rh-unlock {
+  position: absolute;
+  z-index: 24;
+  left: 50%;
+  top: max(8px, env(safe-area-inset-top, 0px));
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  max-width: min(340px, calc(100vw - 148px));
+  padding: 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background: rgba(251, 251, 250, 0.97);
+  color: #141619;
+  font: 700 14px/1.15 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  box-shadow: 0 8px 24px rgba(24, 30, 34, 0.30), 0 1px 3px rgba(24, 30, 34, 0.14);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.pl .rh-unlock[hidden] { display: none; }
+.pl .rh-unlock:hover { background: #ffffff; color: #141619; }
+.pl .rh-unlock svg { width: 16px; height: 16px; flex: none; fill: none; stroke: #c02a45; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.pl .rh-unlock span { color: #141619; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+@media (max-width: 699px) {
+  .pl .rh-unlock {
+    top: max(58px, calc(env(safe-area-inset-top, 0px) + 52px));
+    max-width: calc(100vw - 24px);
+  }
+}
+
+/* While locked in, tuck away room navigation & throw tray so controls fill the screen cleanly. */
+.rh-root[data-locked="1"] .rh-nav,
+.rh-root[data-locked="1"] .tb-tray,
+.rh-root[data-locked="1"] .rs-toggle,
+.rh-root[data-locked="1"] .rs-builder,
+.rh-root[data-locked="1"] [data-k="room-transform"] {
+  display: none;
+}
+
+/* Scribble strip bar for moving along a wide locked console (phone & desktop) */
+.pl .rh-scribble {
+  position: absolute;
+  z-index: 23;
+  left: 50%;
+  bottom: max(12px, env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 4px;
+  max-width: calc(100vw - 24px);
+  padding: 4px;
+  border-radius: 12px;
+  background: rgba(251, 251, 250, 0.96);
+  box-shadow: 0 10px 28px rgba(24, 30, 34, 0.30), 0 1px 3px rgba(24, 30, 34, 0.14);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  touch-action: pan-x;
+}
+.pl .rh-scribble::-webkit-scrollbar { display: none; }
+.pl .rh-scribble[hidden] { display: none; }
+.pl .rh-scribble-tab {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 56px;
+  min-height: 44px;
+  padding: 0 11px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #141619;
+  font: 700 13px/1.1 "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: pan-x;
+}
+.pl .rh-scribble-tab:hover { background: rgba(28, 30, 33, 0.08); color: #141619; }
+.pl .rh-scribble-tab[aria-pressed="true"] {
+  background: #141619;
+  color: #fbfbfa;
+}
+.pl .rh-scribble-tab.is-master {
+  color: #c02a45;
+}
+.pl .rh-scribble-tab.is-master[aria-pressed="true"] {
+  background: #c02a45;
+  color: #ffffff;
+}

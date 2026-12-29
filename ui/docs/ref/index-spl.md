@@ -2754,6 +2754,7 @@ This index lists every function, library function, command and block word of SPL
 - [room.level](cmd-room.md#room-level), Room commands
 - [room.lift](cmd-room.md#room-lift), Room commands
 - [room.light](cmd-room.md#room-light), Room commands
+- [room.lock](cmd-room.md#room-lock), Room commands
 - [room.look](cmd-room.md#room-look), Room commands
 - [room.make](cmd-room.md#room-make), Room commands
 - [room.mend](cmd-room.md#room-mend), Room commands

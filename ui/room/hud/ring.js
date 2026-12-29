@@ -43,7 +43,13 @@ function actionsFor(thing, T, C, A, stand) {
       command: 'room.transform', args: { slot: thing.slot },
     });
   }
-  if ((isKeys || k.near || cabinet || thing.seq || stand?.hasNear?.(thing.slot)) && can('room.look', { slot: thing.slot, at: isKeys ? 'keys' : 'near' })) {
+  if ((isKeys || k.near || cabinet || thing.seq || k.id === 'screen' || k.dials?.length > 0 || stand?.canLock?.(thing.slot)) && can('room.lock', { slot: thing.slot, on: true })) {
+    out.push({
+      id: 'lock', label: root.S88L10n ? root.S88L10n.t('room-lock') : 'Lock in', icon: 'lock', accent: 'orange',
+      command: 'room.lock', args: { slot: thing.slot, on: true },
+    });
+  }
+  if ((isKeys || k.near || cabinet || thing.seq || stand?.hasNear?.(thing.slot)) && !out.some(a => a.id === 'lock') && can('room.look', { slot: thing.slot, at: isKeys ? 'keys' : 'near' })) {
     out.push({
       id: 'play', label: isKeys ? 'Play' : 'Near', icon: 'hand', accent: 'orange',
       command: 'room.look', args: { slot: thing.slot, at: isKeys ? 'keys' : 'near' },
@@ -189,7 +195,15 @@ function drawToolIcon(ctx, icon, w, h, ink) {
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
 
-  if (icon === 'wrench') {
+  if (icon === 'lock') {
+    // Padlock icon for Lock in
+    ctx.beginPath();
+    ctx.arc(cx, cy - r * 0.25, r * 0.42, Math.PI, 0, false);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.rect(cx - r * 0.56, cy - r * 0.2, r * 1.12, r * 0.92);
+    ctx.stroke();
+  } else if (icon === 'wrench') {
     // Open-jaw studio spanner
     ctx.beginPath();
     ctx.moveTo(cx - r * 0.72, cy + r * 0.72);

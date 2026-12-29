@@ -690,7 +690,7 @@ function make(room, T, units = () => []) {
         f.picture.put(film.canvas || lettering(film.label));
         f.stamp = film.stamp;
       }
-      let M = mul(P.M, at(o.x || 0, o.y || 0, o.z || 0)); if (o.size) M = mul(M, size(...o.size)); P.list.push([f.mesh, M, R.PICTURE, COLOUR.white, film ? 1 : 0, film?.tex || f.picture.tex, null, film?.tex ? [1,0,0] : undefined]);
+      let M = mul(P.M, at(o.x || 0, o.y || 0, o.z || 0)); if (o.size) M = mul(M, size(...o.size)); P.list.push([f.mesh, M, R.PICTURE, COLOUR.white, film ? 1 : 0, film?.tex || f.picture.tex, P.own, film?.tex ? [1,0,0] : undefined]);
     },
     in(o, fn) { const was = P.M; let M = mul(was, at(o.x || 0, o.y || 0, o.z || 0)); if (o.turn) M = mul(M, turn(o.turn)); if (o.tip) M = mul(M, tip(o.tip)); if (o.roll) M = mul(M, roll(o.roll)); P.M = M; fn(); P.M = was; },
     light(x, y, z, r, colour, strength) { if (!(strength > 0.004)) return; const M = P.M, c = Array.isArray(colour) ? colour : COLOUR[colour] || COLOUR.sound; P.spots.push(M[0] * x + M[4] * y + M[8] * z + M[12], M[1] * x + M[5] * y + M[9] * z + M[13], M[2] * x + M[6] * y + M[10] * z + M[14], r, c[0], c[1], c[2], strength); } };
@@ -780,6 +780,66 @@ function make(room, T, units = () => []) {
       return { id: 'g' + t.slot, x: t.x, y: t.y, r: k.gear && !k.gear.arbors.length ? T.rim(t) + 1.2 : Math.max(z[0], z[1]) / 2, h: t.box || ['projector','cloth','screen'].includes(t.kind) ? z[2] : k.size[2], steep: lookOf(t.kind).steep || 0, front: !!lookOf(t.kind).front, sits: lookOf(t.kind).sits ? Math.atan2(-Math.cos(t.turn * Math.PI / 180), -Math.sin(t.turn * Math.PI / 180)) - (lookOf(t.kind).view?.[0] || 0) : null, down: lookOf(t.kind).view?.[1], hull: lookOf(t.kind).hull ? lookOf(t.kind).hull(id => T.value(t, id)).map(p => out(t, p)).map(p => [p[0], p[2], p[1]]) : null, more: k.gear ? beyond(t) : null, loud: loud(t.slot), pts: k.gear && k.gear.rim.length ? footprint(t, z) : lookOf(t.kind).sits ? [[-1, -1], [-1, 1], [1, -1], [1, 1]].map(([x, y]) => out(t, [x * z[0] / 2, 0, y * z[1] / 2])).map(p => [p[0], p[2]]) : null }; }), ...state.mics.map((m, i) => ({ id: 'm' + i, x: m[0], y: m[1], r: 5, h: m[2] + 4, aside: true }))]),
     spots: (X, Z) => { void X; void Z; const s = spots; return s; },
     /** the floor under what stands there, and where two things nearly meet: [x, y, cos, sin, w / 2, d / 2, r, low, high, whose] */
+    obstacles() {
+      if (!state) return [];
+      const out = [];
+      const cur = posed();
+      if (!cur) return out;
+      const all = T.bodies(cur);
+      for (const b of all) {
+        if (b.id[0] === 'g') {
+          const sl = +b.id.slice(1);
+          if (!standing(sl)) continue;
+          const t = cur.things.find(q => q.slot === sl);
+          if (!t) continue;
+          const z = T.sizeOf(t);
+          out.push({
+            id: b.id, who: sl, kind: t.kind, x: b.x, y: b.y,
+            size: z, span: Math.max(z[0], z[1], z[2]),
+            flats: Solid.flats(b), dynamic: Boolean(grip && grip.pose?.(b.id)),
+          });
+        } else if (b.id[0] === 'm') {
+          const k = +b.id.slice(1);
+          const m = cur.mics[k];
+          if (!m) continue;
+          out.push({
+            id: b.id, who: 100 + k, kind: 'mic', x: m[0], y: m[1],
+            size: [20, 20, m[2] + 6], span: Math.max(20, m[2] + 6),
+            flats: Solid.flats(b), dynamic: Boolean(grip && grip.pose?.(b.id)),
+          });
+        }
+      }
+      // Dynamic flying / thrown / carried bodies (from engine status)
+      if (now?.bodies) {
+        for (let i = 0; i < now.bodies.length; ++i) {
+          const row = now.bodies[i];
+          if (row[2] < -1) continue;
+          const [px, pz, py] = location(row);
+          const r = Math.max(6, row[13] || 10);
+          out.push({
+            id: row[1] >= 0 ? 'fly:' + row[1] + ':' + i : 'thrown:' + i,
+            who: row[1] >= 0 ? row[1] : -1,
+            kind: row[1] >= 0 ? (thing(row[1])?.kind || 'body') : 'thrown',
+            x: px, y: py, size: [r * 2, r * 2, r * 2], span: r * 2,
+            flats: [{ p: [[px, py]], r, lo: Math.max(0, pz - r), hi: pz + r, x: px, y: py, far: r }],
+            dynamic: true,
+          });
+        }
+      }
+      if (now?.loose) {
+        for (let i = 0; i < now.loose.length; ++i) {
+          const [, lx, ly, lz, lr] = now.loose[i];
+          const r = Math.max(4, lr || 4);
+          out.push({
+            id: 'loose:' + i, who: -1, kind: 'loose', x: lx, y: ly,
+            size: [r * 2, r * 2, r * 2], span: r * 2,
+            flats: [{ p: [[lx, ly]], r, lo: Math.max(0, lz - r), hi: lz + r, x: lx, y: ly, far: r }],
+            dynamic: true,
+          });
+        }
+      }
+      return out;
+    },
     feet(X, Z) {
       if (!state) return { floor: [], near: [] }; const floor = [], close = new Set(), all = bodies().filter(b => b.id[0] !== 'g' || standing(+b.id.slice(1))), whose = b => (b.id[0] === 'g' ? +b.id.slice(1) : 100 + +b.id.slice(1));
       const one = (f, b, up = 0) => { const [p, q, , o] = f.p, l = q ? Math.hypot(q[0] - p[0], q[1] - p[1]) : 0; return [f.x - X, f.y - Z, l ? (q[0] - p[0]) / l : 1, l ? (q[1] - p[1]) / l : 0, l / 2, o ? Math.hypot(o[0] - p[0], o[1] - p[1]) / 2 : 0, f.r, f.lo + up, f.hi + up, whose(b)]; };
@@ -982,6 +1042,113 @@ function make(room, T, units = () => []) {
     },
     /** whether a thing has a near view: page.json's `near`, where a player touches it and how much is seen there */
     hasNear: slot => { const t = state && thing(slot); return !!(t && nearOf(t)); },
+    /** whether a thing has controls to lock in to */
+    canLock(slot) {
+      const t = state && thing(slot);
+      if (!t) return false;
+      const k = kindOf(t);
+      return Boolean(['desk', 'machine', 'synth', 'stepseq', 'drumgrid', 'looper', 'glitch', 'screen'].includes(t.kind)
+        || t.seq || k?.dials?.length > 0 || k?.near || nearOf(t));
+    },
+    /** Compute square-on locked framing + pan bounds for any controllable device, and frame it. */
+    lockFrame(slot, panX = 0, panY = 0, slowly = false) {
+      const t = state && thing(slot);
+      if (!t) return null;
+      const vw = Math.max(320, room.state.w || 1366), vh = Math.max(320, room.state.h || 800);
+      const phone = vw < 700;
+      const k = kindOf(t), l = lookOf(t.kind);
+      let at = [0, 80, 0], totalW = 60, totalH = 60, viewW = 60, viewH = 60, lean = 0, down = 20, from = 0;
+
+      if (t.kind === 'desk') {
+        const pose = { y: 79, z: 0, roll: 0.15 };
+        totalW = T.stands?.deskWidth?.(root.S88?.song) || 120;
+        totalH = 68;
+        lean = Math.PI / 2 - pose.roll;
+        down = phone ? 62 : 70;
+        if (phone) {
+          // ~3 strips at a time at >= 30 px/cm so all Mute/Solo/Pan/EQ/Fader targets are >= 44 px
+          viewW = Math.min(totalW, Math.max(11.5, vw / 30));
+          viewH = Math.min(totalH, 26);
+          at = [0, pose.y - Math.sin(pose.roll) * 18, Math.cos(pose.roll) * 18];
+        } else {
+          viewW = Math.min(totalW, Math.max(58, vw / 11.5));
+          viewH = Math.min(totalH, 68);
+          at = [0, pose.y - Math.sin(pose.roll) * 2, Math.cos(pose.roll) * 2];
+        }
+      } else if (t.kind === 'machine') {
+        const pose = root.S88RoomMachine?.LAB_POSE || { y: 89, z: 0, roll: 0.38 };
+        totalW = 64; totalH = 68;
+        lean = Math.PI / 2 - pose.roll;
+        down = phone ? 52 : 62;
+        if (phone) {
+          // Fill phone width cleanly with >= 44 px targets (top header + plot + main knobs + presets)
+          viewW = Math.min(totalW, Math.max(28, vw / 12.5));
+          viewH = Math.min(totalH, 42);
+          at = [0, pose.y - Math.sin(pose.roll) * -10, Math.cos(pose.roll) * -10];
+        } else {
+          viewW = 64; viewH = 68;
+          at = [0, pose.y, pose.z];
+        }
+      } else if (t.kind === 'screen') {
+        const val = id => T.meant(T.dial(k, id), T.value(t, id));
+        const w = val('SIZE'), h = w * 9 / 16, rise = Math.max(val('RISE'), h / 2 + 5);
+        const deep = Math.min(19, w * 0.42), leanRad = val('LEAN') * Math.PI / 180;
+        totalW = w + 6; totalH = h + 10;
+        viewW = phone ? Math.min(totalW, Math.max(26, w * 0.92)) : totalW;
+        viewH = phone ? Math.min(totalH, Math.max(22, h + 10)) : totalH;
+        at = [0, rise - 1.5, deep / 2 + 1];
+        lean = -leanRad;
+        down = Math.max(4, 10 - val('LEAN'));
+      } else {
+        const near = nearOf(t);
+        if (near) {
+          const n = phone && near.phone ? { ...near, ...near.phone } : near;
+          at = n.at || [0, 80, 0];
+          totalW = near.wide || n.wide || 60;
+          totalH = near.high || n.high || 60;
+          viewW = phone ? Math.min(totalW, n.wide || totalW * 0.65) : Math.min(totalW, n.wide || totalW);
+          viewH = phone ? Math.min(totalH, n.high || totalH * 0.72) : Math.min(totalH, n.high || totalH);
+          lean = n.lean || 0;
+          down = n.down ?? 20;
+          from = n.from ?? (l.front ? 0 : l.sits ? -90 : 0);
+        } else {
+          const z = T.sizeOf(t);
+          totalW = Math.max(22, z[0] * 1.15);
+          totalH = Math.max(22, z[2] * 1.1);
+          viewW = phone ? Math.min(totalW, 38) : totalW;
+          viewH = phone ? Math.min(totalH, 46) : totalH;
+          at = [0, z[2] * 0.55, z[1] * 0.25];
+          down = 18;
+        }
+      }
+
+      const maxPanX = Math.max(0, (totalW - viewW) * 0.5);
+      const maxPanY = Math.max(0, (totalH - viewH) * 0.5);
+      const pxClamped = clamp(panX || 0, -maxPanX, maxPanX);
+      const pyClamped = clamp(panY || 0, -maxPanY, maxPanY);
+
+      const v = room.state.view, narrow = vw / vh < 0.95;
+      const a = t.turn * Math.PI / 180;
+      const now_ = v.yaw + (narrow ? Math.PI / 2 : 0);
+      let yaw = from * Math.PI / 180 - a;
+      yaw -= Math.round((yaw - now_) / TAU) * TAU;
+      const c = Math.cos(yaw), s = Math.sin(yaw);
+      const [bx, bh, by] = out(t, at);
+      // Offset center by clamped (panX, panY) along the panel's face axes
+      const backShift = pyClamped * Math.sin(lean);
+      const cx = bx + pxClamped * c - backShift * s;
+      const cy = by - pxClamped * s - backShift * c;
+      const ch = bh + pyClamped * Math.cos(lean);
+      const pts = [-1, 1].flatMap(i => [-1, 1].map(j => {
+        const across = i * viewW * 0.5, up = j * viewH * 0.5;
+        const back = up * Math.sin(lean);
+        return [cx + across * c - back * s, cy - across * s - back * c, ch + up * Math.cos(lean)];
+      }));
+      room.setFocus?.('g' + slot, true);
+      const pitchRad = Math.max(0.14, down * Math.PI / 180 - (vw < vh ? 0.1 : 0));
+      room.near(pts, yaw, pitchRad, slowly);
+      return { slot, panX: pxClamped, panY: pyClamped, maxPanX, maxPanY, viewW, viewH, totalW, totalH };
+    },
     /** the near view of a thing: the place that is touched in the middle, and `wide` by `high` cm about it on the picture. slowly: carried there, not fetched */
     goNear(slot, slowly) {
       const t = state && thing(slot), near = t && nearOf(t); if (!near) return false; const v = room.state.view, narrow = room.state.w / room.state.h < 0.95, n = narrow ? { ...near, ...near.phone } : near;

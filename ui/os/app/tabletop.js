@@ -96,14 +96,31 @@ const act = (name, args, gen, more = {}) => ({
     // remaps learned knobs, all using the addresses before the edit.
     if (d.remove) return C.get('insert.remove').run(c,d.remove.args);
     if (d.patch) {
-      const place = d.first ? T.stands.kept(c.s,d.next)
-        : [O.set(['tracks',d.t,'host','state'],d.next)];
-      return [...place,...d.patch.ops];
+      const place = d.first ? T.stands.kept(c.s, d.next)
+        : [O.set(['tracks', d.t, 'host', 'state'], d.next)];
+      const combined = [...place, ...d.patch.ops];
+      if (a.x == null && a.y == null) {
+        const nextSong = O.applyAll(c.s, combined);
+        const tidied = T.stands.arrangeLabs(nextSong, d.next);
+        if (tidied !== d.next) {
+          const place2 = d.first ? T.stands.kept(c.s, tidied)
+            : [O.set(['tracks', d.t, 'host', 'state'], tidied)];
+          return [...place2, ...d.patch.ops];
+        }
+      }
+      return combined;
     }
-    if (d.first && name === 'add' && ['machine', 'desk'].includes(a.kind))
-      return T.stands.kept(c.s, d.next);
+    if (d.first && name === 'add' && ['machine', 'desk'].includes(a.kind)) {
+      const tidied = a.kind === 'machine' && a.x == null && a.y == null ? T.stands.arrangeLabs(c.s, d.next) : d.next;
+      return T.stands.kept(c.s, tidied);
+    }
     const ops = [];
     let nextTable = d.next;
+    if (name === 'add' && a.kind === 'machine' && a.x == null && a.y == null) {
+      nextTable = T.stands.arrangeLabs(c.s, nextTable);
+    } else if (name === 'take' && T.at(read(c.s, d.t), d.slot)?.kind === 'machine') {
+      nextTable = T.stands.arrangeLabs(c.s, nextTable);
+    }
     // Sounding Room things added via room.add get a track in Arrange with an editable pattern.
     const addedSound = name === 'add' && T.stands.makesSound(a.kind) && T.kind(a.kind)?.shelf !== 'singers';
     const newThing = addedSound ? nextTable.things.at(-1) : null;
@@ -241,6 +258,9 @@ C.about({
   'room.tie.from': { tip: 'What is led: a thing by its name' }, 'room.tie.to': { tip: 'What it is led into: a thing by its name' }, 'room.tie.belt': { tip: 'True: a belt, that one turns the other by' }, 'room.tie.level': { tip: 'How much of it', min: 0, max: 100 }, 'room.tie.instead': { tip: 'What it takes the place of: the thing that is led there now, or the number of its string' },
   'room.size.w': { tip: 'How wide it is, in centimeters', min: 200, max: 4000 }, 'room.size.d': { tip: 'How deep it is, in centimeters', min: 200, max: 4000 }, 'room.size.h': { tip: 'How high it is, in centimeters', min: 200, max: 1500 }, 'room.size.walls': { tip: 'Choose from ' + T.WALLS.join(', ') }, 'room.size.mix': { tip: 'From the near microphones to the pair', min: 0, max: 100 }, 'room.size.off': { tip: 'True: no room, as a table of its own' },
   'room.untie.string': { tip: 'Its number, from 0. READ says them' }, 'room.pattern.name': { tip: 'A genre: FUNK' },
+  'room.lock.slot': THING,
+  'room.lock.on': { tip: 'True to lock in, false to unlock and step back' },
+  'room.lock.pan': { tip: 'Centimetres left or right along a wide device, clamped to its edges' },
 });
 // Whole songs share the starts' addresses. Only the page has a library and a Room to enter.
 const piece = (/** @type {string} */ id) => id && !T.START.some((/** @type {any} */ p) => p.id === id) && A.splPaths['room/' + id];
@@ -530,22 +550,80 @@ C.defs('tabletop', [
   { id: 'room.look', args: { at: 'str?', slot: 'int|str?', t: 'int?' }, writes: [], icon,
     needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
     label: () => 'Look at', tip: () => 'Frame the whole room, a thing, or its keys and pedals',
-    opts: () => ['all', 'keys', 'pedals', 'near', 'back'].map(value => ({ label: value[0].toUpperCase() + value.slice(1), value })),
+    opts: () => ['all', 'keys', 'pedals', 'near', 'lock', 'back'].map(value => ({ label: value[0].toUpperCase() + value.slice(1), value })),
     when: (/** @type {any} */ c, /** @type {any} */ a) => {
       const t = trackOf(c.s, a.t); if (t < 0) return false;
-      if (a.at != null && !['all', 'keys', 'pedals', 'near', 'back'].includes(String(a.at))) return false;
+      if (a.at != null && !['all', 'keys', 'pedals', 'near', 'lock', 'back'].includes(String(a.at))) return false;
       if (a.slot != null) { const s = read(c.s, t); const slot = typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot; if (slot == null || !T.at(s, slot)) return false; }
       return true;
     },
-    whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : a.at != null && !['all', 'keys', 'pedals', 'near', 'back'].includes(String(a.at)) ? 'Choose all, keys, pedals, near, or back.' : msg('tabletop-why-not-there')),
+    whyNot: (/** @type {any} */ c, /** @type {any} */ a) => (trackOf(c.s, a.t) < 0 ? NONE() : a.at != null && !['all', 'keys', 'pedals', 'near', 'lock', 'back'].includes(String(a.at)) ? 'Choose all, keys, pedals, near, lock, or back.' : msg('tabletop-why-not-there')),
     gen: () => ({ at: 'all' }),
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
+      if (a.at === 'lock') return C.get('room.lock').run(c, { slot: a.slot, on: true, t: a.t });
       const s = read(c.s, trackOf(c.s, a.t));
       const slot = a.slot == null ? null : (typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot);
       const goal = { at: String(a.at || (slot != null ? 'near' : 'all')), slot };
       A.roomUi.look = goal;
       A.roomUi.emit?.('look', goal);
       return goal;
+    } },
+  { id: 'room.lock', args: { slot: 'int|str?', on: 'bool?', pan: 'num?', t: 'int?' }, writes: [], icon,
+    needs: (/** @type {any} */ c) => (trackOf(c.s) < 0 ? NEEDS() : null),
+    label: () => msg('room-lock'), tip: () => msg('room-lock-tip'),
+    when: (/** @type {any} */ c, /** @type {any} */ a) => {
+      if (a.on === false) return true;
+      const t = trackOf(c.s, a.t); if (t < 0) return false;
+      const s = read(c.s, t);
+      const canLockThing = (/** @type {any} */ x) => !!x && (['desk', 'machine', 'synth', 'stepseq', 'drumgrid', 'looper', 'glitch', 'screen'].includes(x.kind) || !!x.seq || T.kind(x.kind)?.dials?.length > 0 || !!T.kind(x.kind)?.near);
+      if (a.slot == null) return s.things.some(canLockThing);
+      const slot = typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot;
+      return slot != null && canLockThing(T.at(s, slot));
+    },
+    whyNot: (/** @type {any} */ c, /** @type {any} */ a) => {
+      const t = trackOf(c.s, a.t); if (t < 0) return NONE();
+      const s = read(c.s, t);
+      if (a.slot != null) {
+        const slot = typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot;
+        return slot == null || !T.at(s, slot) ? msg('tabletop-why-not-there') : msg('room-lock-why-not');
+      }
+      return msg('room-lock-why-none');
+    },
+    gen: (/** @type {any} */ c) => {
+      const t = trackOf(c.s); if (t < 0) return null;
+      const s = read(c.s, t);
+      const x = s.things.find((/** @type {any} */ q) => ['desk', 'machine', 'synth', 'screen'].includes(q.kind) || T.kind(q.kind)?.dials?.length > 0);
+      return x ? { slot: x.slot, on: true } : null;
+    },
+    run: (/** @type {any} */ c, /** @type {any} */ a) => {
+      const ui = A.roomUi;
+      if (a.on === false) {
+        ui.lock = { on: false, slot: null, pan: 0 };
+        ui.emit?.('lock', ui.lock);
+        return ui.lock;
+      }
+      const t = trackOf(c.s, a.t); if (t < 0) return null;
+      const s = read(c.s, t);
+      const canLockThing = (/** @type {any} */ x) => !!x && (['desk', 'machine', 'synth', 'stepseq', 'drumgrid', 'looper', 'glitch', 'screen'].includes(x.kind) || !!x.seq || T.kind(x.kind)?.dials?.length > 0 || !!T.kind(x.kind)?.near);
+      let slot = a.slot == null ? null : (typeof a.slot === 'string' ? T.slotFor(s, a.slot) : a.slot);
+      if (slot == null) {
+        if (a.on == null && ui.lock?.on) {
+          ui.lock = { on: false, slot: null, pan: 0 };
+          ui.emit?.('lock', ui.lock);
+          return ui.lock;
+        }
+        const preferred = (s.chosen >= 0 && canLockThing(T.at(s, s.chosen)) ? T.at(s, s.chosen) : null)
+          || s.things.find((/** @type {any} */ q) => ['desk', 'machine', 'synth', 'screen', 'stepseq', 'drumgrid', 'looper', 'glitch'].includes(q.kind))
+          || s.things.find(canLockThing);
+        slot = preferred ? preferred.slot : null;
+      }
+      if (slot == null || !canLockThing(T.at(s, slot))) return null;
+      const want = a.on ?? !(ui.lock?.on && ui.lock.slot === slot);
+      ui.lock = want
+        ? { on: true, slot, pan: Number.isFinite(a.pan) ? Number(a.pan) : (ui.lock?.slot === slot ? ui.lock.pan : null) }
+        : { on: false, slot: null, pan: 0 };
+      ui.emit?.('lock', ui.lock);
+      return ui.lock;
     } },
   { id: 'room.transform', args: { slot: 'int', program: 'obj?', preset: 'str?' }, writes: ['tracks.*.host.state'], icon: 'tx:program',
     label: () => msg('tx-title'), tip: () => 'Assign a transformation program to a machine slot in the Room',
@@ -560,7 +638,7 @@ C.defs('tabletop', [
       return [O.set(['tracks', t, 'host', 'state'], next)];
     } },
 ]);
-A.roomUi = { menu: { open: false, section: '', shelf: '' }, plates: /** @type {number[]} */ ([]), look: { at: 'all', slot: /** @type {number | null} */ (null) }, emit: /** @type {any} */ (null) };
+A.roomUi = { menu: { open: false, section: '', shelf: '' }, plates: /** @type {number[]} */ ([]), look: { at: 'all', slot: /** @type {number | null} */ (null) }, lock: { on: false, slot: /** @type {number | null} */ (null), pan: 0 }, emit: /** @type {any} */ (null) };
 // what somebody at the table might do next
 C.hints('tabletop', (/** @type {any} */ c) => {
   const t = trackOf(c.s); if (t < 0 || !C.help.asked.slice(-3).some((/** @type {any} */ q) => /^room\./.test(q.command))) return []; // (to somebody at the table)

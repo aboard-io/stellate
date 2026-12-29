@@ -680,6 +680,15 @@
     "slot": "Object name or slot number."
    }
   },
+  "room.lock": {
+   "about": "Hold the view square on a device so dragging and scrolling only move its controls.",
+   "example": "room.use track=1 preset=\"piano-prepared\"\nroom.lock slot=0 on=true",
+   "args": {
+    "slot": "Device name or slot number.",
+    "on": "True to lock in, false to unlock and step back.",
+    "pan": "Centimeters left or right along a wide device, clamped to its edges."
+   }
+  },
   "room.transform": {
    "about": "Run a grid on the notes of this machine.",
    "args": {

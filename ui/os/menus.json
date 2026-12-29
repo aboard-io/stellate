@@ -1446,6 +1446,7 @@
 "room.menu": "Room > Menu",
 "room.adjust": "Room > Adjust",
 "room.look": "Room > Look",
+"room.lock": "Room > Lock",
 "room.transform": "Room > Transform",
 "videosynth.set": "Picture > Video synth > Set",
 "videosynth.patch": "Picture > Video synth > Patch",

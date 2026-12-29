@@ -8377,6 +8377,12 @@
       "value",
       "track"
     ],
+    "room.lock": [
+      "slot",
+      "on",
+      "pan",
+      "track"
+    ],
     "room.look": [
       "at",
       "slot",

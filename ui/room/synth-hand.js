@@ -109,9 +109,10 @@ function make(o) {
     return cmd;
   }
   return {
-    adjust(p,delta,xy) {
+    hitAt: (xy, touch = false) => under(xy, touch),
+    adjust(p,delta,xy,mergeId) {
       const value = reading(p), tap = p.kind === 'switch';
-      const g = { p,tap,value,slot:p.args?.slot,id:'key'+(++count) };
+      const g = { p,tap,value,slot:p.args?.slot,id:mergeId || ('key'+(++count)) };
       let next = value ? p.min : p.max;
       if (!tap) {
         const step = p.step || 1;

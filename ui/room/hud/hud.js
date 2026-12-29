@@ -781,7 +781,7 @@ function placeButtonsLayout(p, room, vp) {
 
 /** Create the 3D HUD bound to a room, stand, stage element, and command runner. */
 function make(o) {
-  const { room, stand, stage, host, run, table, T, C, A, say, startsHere, where, onBack, onLook, onModal, isPlaying, isRecording } = o;
+  const { room, stand, stage, host, run, table, T, C, A, say, startsHere, where, onBack, onLook, onLock, onModal, isPlaying, isRecording } = o;
   const Springs = root.S88HudSprings;
   const Sound = root.S88HudSound;
   const Label = root.S88HudLabel;
@@ -1051,6 +1051,8 @@ function make(o) {
         syncPlates(data.plates || []);
       } else if (kind === 'look') {
         onLook?.(data);
+      } else if (kind === 'lock') {
+        onLock?.(data);
       } else if (kind === 'transform') {
         openTransformSheet(data?.slot);
       }

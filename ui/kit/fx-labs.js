@@ -3001,5 +3001,5 @@ function shape(face) {
     }:undefined,
     reset(){levels=last=spectrum=null;singing=[];}};
 }
-W.S88Labs = { oscillator, parameter, help, icon, field, groups, board, shape, position, library, encode, decode };
+W.S88Labs = { oscillator, parameter, help, icon, glyphs, fieldKey, field, groups, board, shape, position, library, encode, decode };
 })(window);
