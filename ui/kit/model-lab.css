@@ -316,13 +316,13 @@
 .ml-cut .ml-lesson p { text-wrap: pretty }
 .ml-cut .ml-diagram .ml-reading { fill: white; font-weight: 650; font-size: 18px }
 .ml-cut .ml-diagram { min-height: 132px }
-.ml-cut .ml-view { overflow-x: clip }
-.pl .ml-cut .ml-back, .pl .ml-cut .ml-reset { min-width: 44px; min-height: 44px }
+.model-lab .ml-view { overflow-x: clip }
+.pl .model-lab .ml-back, .pl .model-lab .ml-reset { min-width: 44px; min-height: 44px }
 @container face (width <= 520px) {
   .ml-cut .ml-diagram { min-height: 164px }
-  .pl .ml-cut .ml-tabs button { overflow-wrap: anywhere; white-space: normal; padding-inline: 2px }
-  .ml-cut .ml-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .ml-cut .ml-pair { grid-template-columns: minmax(0, 1fr) }
+  .pl .model-lab .ml-tabs button { overflow-wrap: anywhere; white-space: normal; padding-inline: 2px }
+  .model-lab .ml-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .model-lab .ml-pair { grid-template-columns: minmax(0, 1fr) }
 }
 .ml-zone {
   position: absolute;

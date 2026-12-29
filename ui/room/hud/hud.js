@@ -948,6 +948,8 @@ function make(o) {
       stage.dataset.idle = '0';
     }
   }
+  const forced = root.matchMedia?.('(forced-colors: active)');
+  for (const media of [highC, forced, calm]) media?.addEventListener?.('change', wake);
   const offLoad = stand?.onLoad?.(() => { ui.dirtyThumb = true; wake(); });
 
   const onMoveParallax = ev => {
@@ -1015,6 +1017,7 @@ function make(o) {
         const wasOpen = ui.tray.open;
         const prevSection = ui.tray.section;
         ui.tray.open = Boolean(data.open);
+        topBar.inert = ui.tray.open;
         if (!data.open) ui.addSpot = null;
         ui.tray.section = data.section || '';
         if (data.shelf) ui.tray.shelf = data.shelf;
@@ -1792,8 +1795,10 @@ function make(o) {
     if (item.id === 'act:clip') { run('room.clip', { slot }); return; }
     if (item.id === 'act:channel') { root.S88Host.picturePanel(thing.kind==='glitch'?undefined:slot); return; }
     if (item.id === 'act:panel') {
-      if (thing.kind === 'scope') run('scope.open', {});
-      else root.S88VideoPanel?.open?.();
+      if (thing.kind === 'scope') run('scope.open', { scope: slot });
+      else return root.S88RoomParts.need('videoPanel').then(() => {
+        if (T.at(table(), slot)?.kind === thing.kind) root.S88VideoPanel.open(slot, run);
+      }).catch(e => say?.(e.message));
       return;
     }
     if (item.command && item.command.startsWith('room.tape.')) {
@@ -2363,9 +2368,7 @@ function make(o) {
   function step(dt, ms) {
     const reduced = Boolean(calm?.matches);
     const moving = springs.step(dt, reduced);
-    if (ui.tray.open && ui.tray.section === '' && !reduced) {
-      ui.spin = (ui.spin + dt * 0.68) % (Math.PI * 2);
-    }
+
 
     const playing = Boolean(host?.playing?.());
     if (bPlay.dataset.on !== (playing ? '1' : '0')) bPlay.innerHTML = svg(playing ? ICONS.stop : ICONS.play) + `<span>${playing ? 'Stop' : 'Play'}</span>`;
@@ -2412,7 +2415,7 @@ function make(o) {
     const touched = ui.touchSeq !== ui.drawnSeq || ui.lastInput !== ui.drawnInput;
     ui.drawnSeq = ui.touchSeq;
     ui.drawnInput = ui.lastInput;
-    return moving || touched || thumbDirty || (ui.tray.open && ui.tray.section === '' && !reduced) || Boolean(ui.placing);
+    return moving || touched || thumbDirty || Boolean(ui.placing);
   }
 
   /** Build world-space & foreground-space 3D solids for `ui/tape-room.js`. */
@@ -2421,7 +2424,7 @@ function make(o) {
     const front = [];
     if (!room || !ensureMeshes()) return { world, front };
     const B = cameraBasis();
-    const hc = Boolean(highC?.matches);
+    const hc = Boolean(highC?.matches || forced?.matches);
 
     // 1. Immediate carried placement preview (lifted with shadow + synth case & loudspeaker together + cropped front + touch 3D buttons)
     if (ui.placing) {
@@ -2684,6 +2687,7 @@ function make(o) {
 
   function off() {
     offLoad?.();
+    for (const media of [highC, forced, calm]) media?.removeEventListener?.('change', wake);
     stage.removeEventListener('pointermove', onMoveParallax);
     stage.removeEventListener('pointerdown', wake);
     root.removeEventListener('deviceorientation', onTilt);

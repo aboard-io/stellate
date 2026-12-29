@@ -3359,6 +3359,11 @@
       "name",
       "lock"
     ],
+    "chalk.noteLocal": [
+      "at",
+      "pitch",
+      "track"
+    ],
     "chalk.noteMove": [
       "at",
       "pitch",

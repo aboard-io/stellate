@@ -655,7 +655,7 @@ function mount(el, host) {
     let moves = is !== last || !!grip || tray.busy() || !!hand || stand.waits || stand.assembling?.() || A.playing() || turns() || hudBusy;
     last = is;
     if (n !== heard) { const now = n && JSON.stringify([Object.values(n.things || {}).map(l => l.map(q => Math.round(q * 200))), n.loose, n.bodies]); if (now !== told) moves = true; told = now; heard = n; }
-    if (stand && room.state.guests?.optics?.some(o => o.kind === 'monitor')) { const v = root.S88VideoPlay.revision; if (arrived !== v) { arrived = v; moves = true; } }
+    if (stand && (room.state.guests?.video || room.state.guests?.optics?.some(o => o.kind === 'monitor'))) { const v = root.S88VideoPlay?.revision; if (arrived !== v) { arrived = v; moves = true; } }
     if (moves) stirred = ms;
     return ms - stirred < 2000;
   };
@@ -710,6 +710,7 @@ function mount(el, host) {
     off() {
       root.removeEventListener?.('keydown', onWindowKey);
       watching.disconnect();
+      root.S88PictureBay?.close();
       root.S88VideoPanel?.close(); root.S88BenchPanel?.close();
       desk?.laid.clear(); desk?.focus.clear();
       live = false; root.cancelAnimationFrame(wants); root.cancelAnimationFrame(frameAsked);

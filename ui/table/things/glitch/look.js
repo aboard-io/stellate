@@ -52,7 +52,7 @@ S88TableLook('glitch',{...cabinet,
   if (P.room?.gl && t.slot>=0 && t.px>1 && !W.S88RoomCamera.taking) {
     const w=V.width(26*t.px);
     const q=V.render(P.room.gl,'desk'+t.slot,w,w*9/16,'film',V.time());
-    P.picture('preview',{tex:q.last,pending:q.pending},{y:115,z:17.46,size:[21,11.8,1]});
+    if (q) P.picture('preview',{tex:q.last,pending:q.pending},{y:115,z:17.46,size:[21,11.8,1]});
   }
 }});
 })(window);

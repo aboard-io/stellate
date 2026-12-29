@@ -597,13 +597,14 @@ function make(gl) {
       project ||= program(PROJECT);
       grab(gl.COLOR_BUFFER_BIT);
       const extent=Math.max(...lamps.map(o=>2*o.w*o.settings[1]*o.settings[3]));
-      const V=root.S88Host.pictures(),n=V.width(Math.min(w,h*16/9,extent));
-      if(shadow?.width!==n){shadow?.drop();shadow=target(n,n*9/16);}
-      for(const o of lamps){
+      const V=root.S88Host?.pictures(),n=V?.width(Math.min(w,h*16/9,extent));
+      if(V && shadow?.width!==n){shadow?.drop();shadow=target(n,n*9/16);}
+      if(V) for(const o of lamps){
         const slot=o.settings[0],q=projector(o);
         const path=V.render(gl,'beam'+slot,n,shadow.height,V.channel(slot),V.time());
+        if(!path) continue;
         if(path.pending) o.wake?.();
-        f.scene(q.eye,q.to,q.lens,shadow);
+        f.scene(q.eye,q.to,q.lens,shadow,true);
         restore();
         gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE,gl.ONE);
         pass(project,f,o,[0,0,1,1],{vp:q.lens.vp,tex:path.last});
@@ -697,6 +698,7 @@ function draw(gl,frame) {
   renderer.render(frame);
 }
 function release(gl) {
+  depths.delete(gl);
   const renderer=cache.get(gl);
   if (!renderer) return;
   gl.canvas.removeEventListener('webglcontextlost',renderer.lost);

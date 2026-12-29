@@ -497,7 +497,7 @@ K.WORDS.osc = (/** @type {string[]} */ ws) => {
   const f = front(); if (!f) return;
   let w = ws.map(x => x.toUpperCase()); let page = 1; if (/^\/\d+$/.test(w[w.length - 1] || '')) page = +/** @type {string} */ (w.pop()).slice(1);
   if (w[0] && OPN.includes(w[0])) { C.exec('op.select', { k: OPN.indexOf(w[0]) }); w = w.slice(1); }
-  const k = Math.max(0, Math.min(3, U.op | 0)), patch = /** @type {any} */ (f.drum ? ((f.tr.kit || [])[U.pad | 0] || {}).patch || (f.tr.kit || [])[U.pad | 0] : f.tr.patch), op = patch && patch.ops ? patch.ops[k] : null;
+  const k = Math.max(0, Math.min(3, U.op | 0)), patch = /** @type {any} */ (f.drum ? ((f.tr.kit || [])[U.pad | 0] || {}).patch || (f.tr.kit || [])[U.pad | 0] : f.tr.patch), op = M.layers(patch)[k];
   if (!op) return K.err('NO OPERATOR HERE');
   const whose = f.tr.name + (f.drum ? ' PAD ' + ((U.pad | 0) + 1) : '') + ', OPERATOR ' + OPN[k];
   // an operator's waves: an OSC's as its picker has them (the number each is in the song), another kind's by place
@@ -596,7 +596,7 @@ K.COMPLETE.osc = w => {
   if (ws[0] === 'wave') {
     const tr = M.song.tracks[K.trackHere()]; if (!tr) return [];
     const k = w.length && OPN.includes(w[0].toUpperCase()) ? OPN.indexOf(w[0].toUpperCase()) : Math.max(0, Math.min(3, U.op | 0));
-    const patch = /** @type {any} */ (tr.mode === 3 ? ((tr.kit || [])[U.pad | 0] || {}).patch || (tr.kit || [])[U.pad | 0] : tr.patch), op = patch && patch.ops ? patch.ops[k] : null;
+    const patch = /** @type {any} */ (tr.mode === 3 ? ((tr.kit || [])[U.pad | 0] || {}).patch || (tr.kit || [])[U.pad | 0] : tr.patch), op = M.layers(patch)[k];
     if (!op) return [];
     return wavesOf(op).map(x => lc(x.n));
   }

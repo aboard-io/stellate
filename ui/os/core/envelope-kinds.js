@@ -112,10 +112,12 @@ D.envInBeats = (/** @type {any} */ e, /** @type {boolean} */ on, /** @type {numb
 /** each sound as it was sent before, so that one that has not changed is seen to be the same @type {WeakMap<object, { bpm: number, sound: any }>} */
 const kept = new WeakMap();
 const sound = (/** @type {any} */ p, /** @type {number} */ bpm) => {
-  if (!p || !(p.menv?.beats || (p.ops || []).some((/** @type {any} */ o) => o?.env?.beats))) return p;
+  if (!p || !(p.menv?.beats || window.S88.layers(p).some((/** @type {any} */ o) => o?.env?.beats))) return p;
   const was = kept.get(p);
   if (was?.bpm === bpm) return was.sound;
-  const made = { ...p, menv: inMs(p.menv, bpm), ops: p.ops.map((/** @type {any} */ o) => (o?.env?.beats ? { ...o, env: inMs(o.env, bpm) } : o)) };
+  const made = { ...p, menv: inMs(p.menv, bpm) };
+  if (p.ops) made.ops = p.ops.map((/** @type {any} */ o) =>
+    o?.env?.beats ? { ...o, env: inMs(o.env, bpm) } : o);
   kept.set(p, { bpm, sound: made });
   return made;
 };

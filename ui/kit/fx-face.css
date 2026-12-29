@@ -165,7 +165,7 @@
 .ff-lab:not(.inside,.inline) { width:min(1190px,100vw) }
 .ff-lab .ff-head { min-height:42px; padding:5px 9px; gap:5px; flex-wrap:wrap }
 .ff-lab .ff-head::after { display:none }
-.pl .ff-lab .ff-head button:not(.mvchip) { min-width:var(--line-h); min-height:var(--line-h); padding:0 !important; display:grid; place-items:center }
+.pl .ff-lab:not(.model-lab) .ff-head button:not(.mvchip) { min-width:var(--line-h); min-height:var(--line-h); padding:0 !important; display:grid; place-items:center }
 .ff-lab .ff-on[aria-pressed=true] { color:#147649; background:#dcf3e5 }
 .lab-waves { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px; flex:0 1 500px; min-width:364px; margin-inline:8px }
 .pl .lab-waves .mvchip { touch-action:none !important; padding:0 3px; gap:4px; height:var(--line-h); min-height:var(--line-h) }

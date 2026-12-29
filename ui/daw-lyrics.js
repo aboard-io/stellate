@@ -154,7 +154,8 @@ function verses() {
     const list = W.verses(area.value);
     if (!list.length) return done();
     const syl = await Promise.all(list.map(v => W.splitNow(v, W.lang(tr))));
-    if (act('words.flow', { text: area.value, syl })) g.say(msg('voice-verses-put', { count: list.length }));
+    if (!await act('words.flow', { text: area.value, syl })) return;
+    g.say(msg('voice-verses-put', { count: list.length }));
     done();
   };
   return h('div', { class: 'ly-whole' }, line(msg('voice-whole-lyric-about')), area,
@@ -163,9 +164,9 @@ function verses() {
 
 /** Offer a retry for each missing card, including a mixed group's second line. */
 function whoSings() {
-  const who = M.trackSingers(tr).find(id => ['loading', 'missing'].includes(M.singerCards[id]?.state));
-  if (who === undefined) return null;
-  const state = M.singerCards[who].state, load = window.S88Web?.loadSinger;
+  const ids = M.trackSingers(tr), state = ['missing', 'loading'].find(q => ids.some(id => M.singerCards[id]?.state === q));
+  if (!state) return null;
+  const who = ids.find(id => M.singerCards[id]?.state === state), load = window.S88Web?.loadSinger;
   return h('p', { class: 'v-her', role: 'status', 'data-k': 'vocal.her' }, msg(state === 'loading' ? 'voice-singer-loading' : 'voice-singer-missing'),
     state === 'missing' && load && button('vocal.load', msg('voice-singer-load'), () => load(who), { class: 'pl-b pl-q' }));
 }

@@ -171,11 +171,16 @@ function modelLab(box) {
   if (!instrument || track.mode >= 3 || track.host) return false;
   const { id, controls } = instrument, spec = W.S88InstrumentSpecs[id];
   if (!spec) return false;
-  if (labViews.get(t)?.id !== id) labViews.set(t, { id, state: {} });
+  const key = [M.standing?.().song ?? S().id, t, id].join('/');
+  if (!labViews.has(key)) labViews.set(key, {});
+  if (box.firstElementChild?.labKey === key) {
+    box.firstElementChild.sync(controls);
+    return true;
+  }
   const path = ['tracks', t, 'patch', 'instrument', 'controls'];
   const label = msg(spec.title || 'model-lab-grand');
   const view = W.S88ModelLab.face({
-    spec, values: controls, state: labViews.get(t).state, t: msg,
+    spec, values: controls, state: labViews.get(key), t: msg, path: path.join('.'),
     art: { piano: 'art/instruments/concert-grand.svg', hammer: 'art/instruments/hammer.svg', model: 'art/instruments/' + id + '.svg' },
     change(key, value, gesture) {
       g.edit([W.S88Ops.set([...path, key], value)], label, gesture && [t, id, key, gesture].join('/'));
@@ -194,6 +199,7 @@ function modelLab(box) {
     close: () => U.toSounds(t),
     source: values => W.S88InstrumentKit.instrumentToSpl({ ...instrument, controls: values }, spec)
   });
+  view.labKey = key;
   box.replaceChildren(view);
   return true;
 }

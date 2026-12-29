@@ -51,6 +51,13 @@ async function bare(name) {
 }
 /** what a layer calls each of its settings, and where it is */
 function layerOf(op, k) {
+  if (op.instrument) {
+    const def = M().INSTRUMENTS[op.instrument];
+    return Object.keys(def.limits).map((key, i) => ({
+      name: key, path: ['instrument', 'controls', key], lo: def.limits[key][0],
+      hi: def.limits[key][1], def: def.defaults[i], about: ''
+    }));
+  }
   const { own, says } = root.S88Settings.layer(op), out = [];
   const models = (M().KINDS[op.type] || {}).models;
   if (models) out.push({ name: 'model', path: ['ops', k, 'wave'], choices: models.map(fold), about: '' });
@@ -96,7 +103,7 @@ function placesOf(song, name, t = 0) {
     const path = name.slice(6).split('.').map(k => (/^\d+$/.test(k) ? +k : k)), s = root.S88Schema.at(['tracks', 0, 'patch', ...path]);
     return s && 'min' in s ? [{ name, path, lo: s.min, hi: s.max, def: s.def, about: '' }] : [];
   }
-  return patch.ops.flatMap((op, k) => (op.type === 'OFF' ? [] : layerOf(op, k))).filter(s => s.name === name);
+  return M().layers(patch).flatMap((op, k) => (op.type === 'OFF' ? [] : layerOf(op, k))).filter(s => s.name === name);
 }
 const valueAt = (song, path) => path.reduce((o, k) => (o == null ? o : o[k]), song.tracks[0].patch);
 function put(song, set, t = 0) {
@@ -309,7 +316,7 @@ async function settings(name, set = {}) {
   }
   if (machine(name)) return knobsOf(turn(await bare(name), set));
   const s = put(await bare(name), set), seen = new Map();
-  s.tracks[0].patch.ops.forEach((op, k) => {
+  M().layers(s.tracks[0].patch).forEach((op, k) => {
     if (op.type === 'OFF') return;
     for (const q of layerOf(op, k)) if (!seen.has(q.name)) seen.set(q.name, { ...q, now: valueAt(s, q.path) ?? q.def });
   });

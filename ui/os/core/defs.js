@@ -186,7 +186,7 @@ D.envFn = e => {
 };
 // how a sound looks: a few cycles of the wave of the operator you hear, inside its envelope. A thumbnail of a patch.
 D.soundArt = (patch, cycles = 5) => {
-  const ops = (patch && patch.ops) || [], op = ops.find((/** @type {any} */ o) => o && o.type && o.type !== 'OFF' && (o.level == null || o.level > 0)) || ops[0] || {};
+  const ops = M.layers(patch), op = ops.find((/** @type {any} */ o) => o && o.type && o.type !== 'OFF' && (o.level == null || o.level > 0)) || ops[0] || {};
   const t = op.type || 'OSC', TAU = 2 * Math.PI, sin = Math.sin;
   const env = t === 'PIANO' || t === 'GUITAR' || t === 'STRUCK' ? (/** @type {number} */ p) => Math.exp(-p * 3.4) * (p < 0.04 ? p / 0.04 : 1) : D.envFn(op.env || { a: 0, d: 200, s: 80, r: 200 });
   const noise = (/** @type {number} */ p) => { const x = sin((Math.floor(p * 97) + 1) * 12.9898) * 43758.5453; return (x - Math.floor(x)) * 2 - 1; };

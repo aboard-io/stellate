@@ -42,6 +42,12 @@ Doc.rules.push((was, song, ops) => {
   if (!A.standSyncRule) /** @type {any} */ (window).S88Later?.bring('hosts', 'tabletop');
   return A.standSyncRule ? A.standSyncRule(was, song, ops) : null;
 });
+Doc.rules.push((was, song, ops) => {
+  if (!was || !ops || was.tracks === song.tracks) return null;
+  if (!/** @type {any} */ (song).optics && !song.automation?.length) return null;
+  const old = was.tracks.find(t => t.host?.id === 'tabletop')?.host?.state;
+  return old ? /** @type {any} */ (window).S88PictureBus.unplug(old, song, ops) : null;
+});
 // A change of player can leave a sequencer without an instrument.
 Doc.rules.push((was, song) => {
   if (was?.tracks === song.tracks) return null;

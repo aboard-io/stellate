@@ -20,9 +20,9 @@ const items = (g, t, el) => {
     { label: msg('dev-save-preset') + '…', go: () => g.ask(el, msg('voice-keep-it-as'), name.slice(0, 14), v => act('sound.keep', { value: v.slice(0, 14) })) }
   ];
   const own = window.S88DawRacks?.(g).items(t, el) || []; // (a rack, a drawn synth, a drum machine: its presets, and its case)
-  return [{ label: msg('dev-replace-instrument') + '…', go: () => g.U.toSounds() },
+  return [{ label: msg('dev-replace-instrument') + '…', go: () => g.U.toSounds(t) },
     (host || pic) && { room: true, label: isStand ? msg('stand-open') : host ? msg('voice-open-face', { kind: host.kind }) : msg('voice-open-the-instrument'), go: () => { if (isStand) return g.enter('room'); if (window.S88Hosts?.face(S(), t)) g.U.rackDetail = t; g.enter('room:face'); } },
-    !rack && { room: true, label: pad ? msg('voice-shape-drum') : msg('dev-edit-sound'), go: () => g.enter('room:neuron') },
+    !rack && !tr.patch?.instrument && { room: true, label: pad ? msg('voice-shape-drum') : msg('dev-edit-sound'), go: () => g.enter('room:neuron') },
     pic && { label: msg(tr.patch.micPair ? 'parts-take-the-microphones-down' : 'parts-put-up-two-microphones'), go: () => { g.Z.mountPictures(); window.S88ModelPictures.mics(t); } },
     ...(own.length ? ['-', ...own] : []),
     '-', !rack && !own.length && { label: msg('dev-save-preset') + '…', go: () => g.ask(el, msg('voice-keep-it-as'), name.slice(0, 14), v => act('sound.keep', { value: v.slice(0, 14) })) },

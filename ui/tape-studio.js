@@ -98,7 +98,8 @@ float steps(float x, float n) { float y = x * n, f = fract(y), w = clamp(fwidth(
     5 a lithograph, whose lines are ui/tape-room.js's INK_F */
 vec3 plainly(vec3 at, vec3 n, vec3 v, vec3 base, float rough, float metal, float sh) {
   vec3 L = normalize(sun - at), H = normalize(L + v); float soft = nook(at, n), wrap = .5 + .5 * dot(n, L), bright = .30 + .70 * clamp(glows.x * 2.2, 0., 1.);
-  float key = max(dot(n, L), 0.) * sh; base = mix(base, base * .7 + .16, metal);
+  float key = max(dot(n, L), 0.) * sh; if (luma(base) < .055) return base * (.6 + .4 * key);
+  base = mix(base, base * .7 + .16, metal);
   if (style == 1) { vec3 c = pow(vivid(base, 1.1), vec3(.55)); // (dark things are lifted, and nothing shines)
     return c * mix(vec3(.46, .50, .62), vec3(1.75, 1.62, 1.46), .5 * wrap * wrap + .5 * key) * soft * bright; }
   float spot = rough < .5 ? step(.5, pow(max(dot(n, H), 0.), mix(120., 24., rough)) * sh) : 0.;
@@ -107,11 +108,11 @@ vec3 plainly(vec3 at, vec3 n, vec3 v, vec3 base, float rough, float metal, float
   if (style == 5) { vec3 c = pow(vivid(base, .8), vec3(.55)); return c * mix(vec3(.42), vec3(1.9, 1.8, 1.6), .35 * wrap * wrap + .65 * key) * mix(.7, 1., soft) * bright + spot * .8; }
   float lit = smoothstep(.30, .34, key + .12 * wrap), l = clamp(luma(pow(base, vec3(.5))), 0., 1.); vec3 hue = pow(base, vec3(.5)) / max(l, .06);
   if (style == 3) { // (four inks: night blue, coral, gold and cream, by how light a thing is and how warm)
-    float warm = clamp((hue.r - hue.b) * .9, 0., 1.), x = l * .8 + .34 * lit + .06; vec3 night = vec3(.020, .035, .120), coral = vec3(.78, .10, .055), gold = vec3(.95, .47, .07), cream = vec3(1.5, 1.26, .92), teal = vec3(.03, .22, .27);
-    vec3 mid = warm > .38 ? coral : teal, up = warm > .38 ? gold : vec3(.32, .62, .58); float a = fwidth(x) + .004;
+    float warm = clamp((hue.r - hue.b) * .9, 0., 1.), x = l * (.82 + .30 * lit) + .025; vec3 night = vec3(.020, .035, .120), coral = vec3(.78, .10, .055), gold = vec3(.95, .47, .07), cream = vec3(1.5, 1.26, .92), teal = vec3(.03, .22, .27);
+    vec3 mid = mix(teal, coral, smoothstep(.34,.42,warm)), up = mix(vec3(.32, .62, .58), gold, smoothstep(.34,.42,warm)); float a = fwidth(x) + .004;
     return mix(mix(mix(night, mid, smoothstep(.24 - a, .24 + a, x)), up, smoothstep(.56 - a, .56 + a, x)), cream, smoothstep(.84 - a, .84 + a, x)) * bright + spot * .3; }
-  float ink = steps(clamp(l * .95 + .30 * lit + .04, 0., .999), 5.); // (pen and wash)
-  return vec3(2.3, 2.16, 1.86) * mix(.10, 1., ink * ink) * mix(vec3(1.), min(hue, 2.2), .30) * bright; }
+  float ink = steps(clamp(l * (.95 + .27 * lit) + .02, 0., .999), 5.); // (pen and wash)
+  return vec3(2.3, 2.16, 1.86) * mix(.016, 1., ink * ink) * mix(vec3(1.), min(hue, 2.2), .30) * bright; }
 vec3 matt(vec3 at, vec3 n, vec3 base) {
   if (style > 0) return plainly(at, n, normalize(eye - at), base, 1., 0., 1.) * mix(.8, 1., clamp(at.y / 60., 0., 1.));
   return base * (max(dot(n, normalize(sun - at)), 0.) * sunny(at) + lying(at, n)); }

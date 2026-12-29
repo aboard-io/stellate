@@ -10,14 +10,19 @@ K.WORDS.route = ws => {
   if (!tr || tr.mode === 4) return K.err('Choose an instrument track first.');
   const pad = tr.mode === 3 ? tr.kit?.[window.S88State.U.pad] : null;
   const patch = /** @type {Patch} */ (tr.mode === 3 ? pad?.patch || pad : tr.patch);
-  if (!patch?.ops) return K.err('Choose an instrument or a drum pad first.');
+  const layers = M.layers(patch);
+  if (!layers.length) return K.err('Choose an instrument or a drum pad first.');
   const k = letters.indexOf((ws[0] || '').toUpperCase());
   if (ws.length > 1 || (ws.length && k < 0)) return K.err('Try route A, B, C or D.');
+  if (patch.instrument) {
+    if (k > 0) return K.out(letters[k] + ' is off.');
+    return K.out(tr.name + '   ' + patch.name + '   A (' + layers[0].type + ') goes to the output.');
+  }
   const graph = D.algoPlayed(D.ALGOS[patch.algo] || D.ALGOS[0], M.opLayers(patch, tr.mode), patch);
   K.out(tr.name + '   ' + patch.name + '   ' + graph.name);
   for (let i = 0; i < 4; ++i) {
     if (k >= 0 && i !== k) continue;
-    const op = patch.ops[i];
+    const op = layers[i];
     if (!op || op.type === 'OFF') { K.out(letters[i] + ' is off.'); continue; }
     const name = letters[i] + ' (' + op.type + ')';
     const targets = letters.filter((_, j) => graph.mods[j]?.includes(i));
@@ -29,7 +34,7 @@ K.WORDS.route = ws => {
       const seen = new Set();
       /** @param {number} j */
       const visit = j => {
-        if (seen.has(j) || !patch.ops[j] || patch.ops[j].type === 'OFF') return;
+        if (seen.has(j) || !layers[j] || layers[j].type === 'OFF') return;
         seen.add(j);
         if (graph.out.includes(j)) ends.add(letters[j]);
         graph.mods.forEach((inputs, dest) => { if (inputs.includes(j)) visit(dest); });

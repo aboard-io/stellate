@@ -14,7 +14,7 @@ const wanted = (/** @type {CommandCtx} */ c) => !!(c.s.machine && c.s.machine.gm
 /** the program a sound plays (0..127, 128 the drum kit), from its operator A's samples; -1 when it is none of the card's
  * @param {Partial<Patch> | null | undefined} p */
 A.gmProgramOf = p => {
-  const o = p && p.ops && p.ops[0], g = o && o.type === 'SAMPLE' && typeof o.sample === 'string' ? o.sample : '';
+  const o = M.layers(p)[0], g = o && o.type === 'SAMPLE' && typeof o.sample === 'string' ? o.sample : '';
   if (g === 'GM DRUMS') return DRUMS;
   const m = /^GM (\d{3}) /.exec(g);
   return m ? +m[1] - 1 : -1;
