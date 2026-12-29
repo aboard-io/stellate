@@ -492,6 +492,12 @@ target_compile_definitions(s88measure PRIVATE S88_UI_DIR="${CMAKE_SOURCE_DIR}/ui
 target_compile_options(s88measure PRIVATE -O2)
 
 if(S88_PLUGINS)
+# Exercise the actual host buffer separately from the JUCE-free RT contract.
+add_executable(s88pluginmidi tests/s88_plugin_midi.cpp)
+target_link_libraries(s88pluginmidi PRIVATE s88_engine juce::juce_audio_basics)
+target_compile_definitions(s88pluginmidi PRIVATE JUCE_USE_CURL=0)
+add_test(NAME s88pluginmidi COMMAND s88pluginmidi)
+
 # The plugin: the engine, MIDI from the host, host sync, nine stereo outputs, and the
 # screen (the pages of ui/, a folder in each bundle, shown in a WebBrowserComponent).
 juce_add_plugin(STELLATE88
