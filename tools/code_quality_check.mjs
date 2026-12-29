@@ -106,6 +106,8 @@ runStep('C++ Header Hygiene (src/stellate88/*.h, tests/s88_test_kit.h)', () => {
 runStep('Hot RT Path Debug-Print Scan', () => {
   const hotFiles = [
     'src/stellate88/Process.cpp',
+    'src/stellate88/AudioGraph.cpp',
+    'src/stellate88/Plugin.cpp',
     'src/stellate88/Synth.cpp',
     'src/stellate88/Filter.cpp',
     'src/stellate88/Fx.cpp',
@@ -123,16 +125,16 @@ runStep('Hot RT Path Debug-Print Scan', () => {
       if (/^\s*#\s*if/.test(code)) ifdefDepth++;
       else if (/^\s*#\s*endif/.test(code) && ifdefDepth > 0) ifdefDepth--;
       if (ifdefDepth > 0) continue;
-      if (/\b(std::cout|std::cerr|printf\s*\(|fprintf\s*\(\s*std)/.test(code)) {
+      if (/\b(std::cout|std::cerr|s(?:n)?printf\s*\(|printf\s*\(|fprintf\s*\(\s*std)/.test(code)) {
         hits.push(`${rel}:${i + 1}: ${ln.trim().slice(0, 90)}`);
       }
     }
   }
   if (hits.length) {
     for (const h of hits) console.error('  ' + h);
-    throw new Error(`${hits.length} accidental debug print(s) in hot RT path`);
+    throw new Error(`${hits.length} debug print(s) or text formatting calls in hot RT path`);
   }
-  console.log(`ok   no unguarded debug prints in ${hotFiles.length} hot RT files`);
+  console.log(`ok   no unguarded debug prints or printf formatting in ${hotFiles.length} hot RT files`);
 });
 
 // 6. clang-format dry-run on changed/new C++ files (if installed)

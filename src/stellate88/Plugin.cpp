@@ -5,6 +5,7 @@
 // MIDI, the playhead, outputs), the window, files and dialogs, and decoding audio files.
 #include "Files.h"
 #include "Studio.h"
+#include "PluginBlock.h"
 #include "SingerNet.h"
 #include "Pdc.h"
 #include "../host/PluginHostManager.h"
@@ -200,7 +201,10 @@ public:
 
     void prepareToPlay(double sampleRate, int block) override {
         const std::lock_guard<std::mutex> lock(studioLock);
-        studio.prepare(sampleRate, std::max(64, block));
+        const int frames = std::max(64, block);
+        studio.prepare(sampleRate, frames);
+        scratch.setSize(4, frames);
+        prepareMidi();
         if (leadLines.empty()) for (int i = 0; i <= s88::numTracks; ++i) leadLines.push_back(std::make_unique<s88::PdcLine>(2)); // (60.3: a negative port offset's lead)
         for (auto& l : leadLines) l->reset();
         setLatencySamples(studio.engine().latencySamples() + midiLead()); // ---- MXA-88: the true-peak limiter's lookahead, the PDC's delay (section 69), a negative MIDI offset's lead (60.3)
@@ -210,10 +214,7 @@ public:
 
 #if S88_HAS_JUCE && defined(__APPLE__)
     void audioWorkgroupContextChanged(const juce::AudioWorkgroup& workgroup) override {
-        {
-            const std::lock_guard<std::mutex> lock(workgroupLock);
-            activeWorkgroup = workgroup;
-        }
+        for (auto& group : workgroups) group.publish(workgroup);
         studio.engine().notifyAudioWorkgroupChanged();
     }
 
@@ -225,11 +226,7 @@ public:
             token = {};
             return false;
         }
-        juce::AudioWorkgroup wg;
-        {
-            const std::lock_guard<std::mutex> lock(self->workgroupLock);
-            wg = self->activeWorkgroup;
-        }
+        const auto& wg = self->workgroups[size_t(workerIndex)].read();
         token = {};
         if (!wg) return false;
         wg.join(token); // (it says nothing: the token does)
@@ -240,23 +237,25 @@ public:
     void processBlock(juce::AudioBuffer<float>& buffer, juce::MidiBuffer& midi) override {
         juce::ScopedNoDenormals noDenormals;
         auto& e = studio.engine();
-        const int n = buffer.getNumSamples();
+        const int n = buffer.getNumSamples(), channels = buffer.getNumChannels();
+        if (n <= 0) { midi.clear(); return; }
         for (int i = 0; i < s88::numParams; ++i) { // host automation into the song
             const float v = params[size_t(i)]->get();
             if (!(std::abs(v - lastParam[size_t(i)]) < 1e-6f)) { lastParam[size_t(i)] = v; e.setParam(i, v); } // NaN at first: always set
         }
         // the host's tempo and position: synced mangles, effects and ramps follow it, loops and jumps included
-        bool clock = false;
+        bool hostPlaying = false;
+        double tempo = 0, position = 0;
         if (auto* ph = getPlayHead())
             if (auto pos = ph->getPosition()) {
                 const auto ppq = pos->getPpqPosition();
                 const auto bpm = pos->getBpm();
-                if (bpm && *bpm > 0) { e.setHostClock(pos->getIsPlaying(), *bpm, ppq ? *ppq * 4 : 0); clock = true; }
+                if (bpm && *bpm > 0) { hostPlaying = pos->getIsPlaying(); tempo = *bpm; position = ppq ? *ppq * 4 : 0; }
             }
-        if (!clock) e.clearHostClock();
+        if (tempo <= 0) e.clearHostClock();
         // MTS-ESP (2b.4): a master's tuning, or one sent as MIDI Tuning Standard SysEx, where the song has none
         const bool songTuned = e.current() != nullptr && e.current()->song.retuned;
-        for (const auto meta : midi) if (meta.numBytes > 4 && meta.data[0] == 0xF0) MTS_ParseMIDIDataU(mts, meta.data, meta.numBytes);
+        for (const auto meta : midi) if (mts && meta.numBytes > 4 && meta.data[0] == 0xF0) MTS_ParseMIDIDataU(mts, meta.data, meta.numBytes);
         const bool dawTuned = mts != nullptr && (MTS_HasMaster(mts) || MTS_HasReceivedMTSSysEx(mts));
         if (dawTuned) {
             double hz[128];
@@ -270,61 +269,64 @@ public:
             const uint8_t s = meta.data[0];
             if (s < 0x80 || s >= 0xF0) continue;
             if (dawTuned && !songTuned && (s & 0xF0) == 0x90 && meta.numBytes > 2 && meta.data[2] > 0 && MTS_ShouldFilterNote(mts, char(meta.data[1]), -1)) continue; // (a key the DAW's map leaves out)
-            midiEvents[size_t(nm++)] = { meta.samplePosition, s, meta.data[1], meta.numBytes > 2 ? meta.data[2] : uint8_t(0) };
+            midiEvents[size_t(nm++)] = { std::clamp(meta.samplePosition, 0, n - 1), s, meta.data[1], meta.numBytes > 2 ? meta.data[2] : uint8_t(0) };
         }
 
-        // the input (section 44): read before the outputs are written (they may share the host's buffers)
-        const bool hasIn = getBusCount(true) > 0 && getBus(true, 0)->isEnabled() && getBusBuffer(buffer, true, 0).getNumChannels() > 0;
-        if (hasIn) {
-            auto in = getBusBuffer(buffer, true, 0);
-            inCopy.setSize(2, n, false, false, true);
-            inCopy.copyFrom(0, 0, in, 0, 0, n);
-            inCopy.copyFrom(1, 0, in, in.getNumChannels() > 1 ? 1 : 0, 0, n);
-            e.setInput(inCopy.getReadPointer(0), inCopy.getReadPointer(1));
-        } else e.setInput(nullptr, nullptr);
-        auto main = getBusBuffer(buffer, false, 0);
-        float* outs[2 * s88::numTracks] = {};
-        bool anyTrack = false;
-        for (int t = 0; t < s88::numTracks; ++t) {
-            if (t + 1 >= getBusCount(false) || !getBus(false, t + 1)->isEnabled()) continue;
-            // (a device with fewer channels than the app's 34 gives a buffer with fewer: a track past its end has nowhere to go)
-            if (getChannelIndexInProcessBlockBuffer(false, t + 1, 1) >= buffer.getNumChannels()) continue;
-            auto b = getBusBuffer(buffer, false, t + 1);
-            if (b.getNumChannels() < 2) continue;
-            outs[t * 2] = b.getWritePointer(0);
-            outs[t * 2 + 1] = b.getWritePointer(1);
-            anyTrack = true;
-        }
-        e.live(!isNonRealtime());
-        e.process(main.getWritePointer(0), main.getWritePointer(1), anyTrack ? outs : nullptr, n, midiEvents.data(), nm);
-        // (60.3) a port with a negative offset: every other port and the audio later by it instead (the lead, reported to
-        // the host as latency), so that port's notes go out early against what is heard
+        bool tracks[s88::numTracks] {};
+        for (int t = 0; t < s88::numTracks && t + 1 < getBusCount(false); ++t)
+            tracks[t] = getBus(false, t + 1)->isEnabled();
         int offMs[4], portDelay[4];
         for (int p = 0; p < 4; ++p) offMs[p] = e.outOffsetMs[p].load(std::memory_order_relaxed);
         const double rate = getSampleRate() > 0 ? getSampleRate() : 48000;
         const int lead = std::min(s88::PDC_CAP - 1, s88::Engine::midiPortDelays(offMs, rate, portDelay));
-        if (!leadLines.empty()) {
-            leadLines[0]->run(main.getWritePointer(0), main.getWritePointer(1), n, lead);
-            for (int t = 0; t < s88::numTracks; ++t) if (outs[t * 2] != nullptr) leadLines[size_t(t + 1)]->run(outs[t * 2], outs[t * 2 + 1], n, lead);
-        }
 
-        // ---- MIDI out (section 60): the tracks' notes and the clock, the plugin's MIDI output for the host to route.
-        // Every port (A..D) goes to it, each later by its offset; what falls past this block waits for its block
         midi.clear();
+        MidiPage* page = nullptr;
         const uint64_t now = outFrame;
         outFrame += uint64_t(n);
+        const auto send = [&](uint64_t at, const s88::Engine::MidiOut& event) {
+            if (at >= outFrame) return false;
+            if (!page) {
+                auto& next = midiPages[midiIndex];
+                if (!next.ready.load(std::memory_order_acquire)) return false;
+                page = &next;
+            }
+            if (page->count == maxEvents) return false;
+            page->buffer.addEvent(event.b, event.n, int(std::max(at, now) - now));
+            ++page->count;
+            return true;
+        };
         int keep = 0;
         for (int i = 0; i < nLate; ++i) {
-            if (late[size_t(i)].at < outFrame) midi.addEvent(late[size_t(i)].e.b, late[size_t(i)].e.n, int(std::max<uint64_t>(late[size_t(i)].at, now) - now));
-            else late[size_t(keep++)] = late[size_t(i)];
+            const auto& pending = late[size_t(i)];
+            if (!send(pending.at, pending.e)) late[size_t(keep++)] = pending;
         }
         nLate = keep;
-        const s88::Engine::MidiOut* ev = nullptr;
-        const int k = e.midiOut(ev);
-        for (int i = 0; i < k; ++i) {
-            const int at = ev[i].offset + portDelay[std::clamp(int(ev[i].port) - 1, 0, 3)];
-            if (at < n) midi.addEvent(ev[i].b, ev[i].n, at);
-            else if (nLate < int(late.size())) late[size_t(nLate++)] = { now + uint64_t(at), ev[i] };
+
+        e.live(!isNonRealtime());
+        s88::renderPluginBlocks(buffer.getArrayOfWritePointers(), channels, getTotalNumInputChannels(), tracks, n,
+                                scratch.getArrayOfWritePointers(), scratch.getNumSamples(), midiEvents.data(), nm,
+                                [&](const s88::PluginBlock& block) {
+            e.setInput(block.inL, block.inR);
+            if (tempo > 0) e.setHostClock(hostPlaying, tempo, position + block.base * tempo / (15 * rate));
+            e.process(block.left, block.right, block.hasTracks ? block.tracks : nullptr, block.size, block.events, block.count);
+            if (!leadLines.empty()) {
+                leadLines[0]->run(block.left, block.right, block.size, lead);
+                for (int t = 0; t < s88::numTracks; ++t) if (block.tracks[t * 2])
+                    leadLines[size_t(t + 1)]->run(block.tracks[t * 2], block.tracks[t * 2 + 1], block.size, lead);
+            }
+            const s88::Engine::MidiOut* ev = nullptr;
+            const int k = e.midiOut(ev);
+            for (int i = 0; i < k; ++i) {
+                const auto at = now + uint64_t(block.base) + uint64_t(ev[i].offset)
+                              + uint64_t(portDelay[std::clamp(int(ev[i].port) - 1, 0, 3)]);
+                if (!send(at, ev[i]) && nLate < int(late.size())) late[size_t(nLate++)] = { at, ev[i] };
+            }
+        });
+        if (page) {
+            page->buffer.swapWith(midi);
+            page->ready.store(false, std::memory_order_release);
+            midiIndex = (midiIndex + 1) % midiPages.size();
         }
     }
 
@@ -542,6 +544,7 @@ private:
     juce::ThreadPool sungPool { 1 };
     void timerCallback() override {
         const std::lock_guard<std::mutex> lock(studioLock);
+        prepareMidi();
         for (int i = 0; i < s88::numParams; ++i) studio.paramFromHost(i, params[size_t(i)]->get());
         studio.idle();
         makeSung();
@@ -564,10 +567,27 @@ private:
     std::array<LateOut, 1024> late {};
     int nLate = 0;
     uint64_t outFrame = 0;
-    juce::AudioBuffer<float> inCopy { 2, 4096 };
+    juce::AudioBuffer<float> scratch { 4, 4096 };
+    // JUCE does not expose the host buffer's capacity. After a swap even
+    // an empty buffer can have zero capacity. Refill on the message thread.
+    static constexpr int maxEvents = 2 * s88::Engine::maxMidiOut;
+    struct MidiPage {
+        juce::MidiBuffer buffer;
+        int count = 0;
+        std::atomic<bool> ready { false };
+    };
+    std::array<MidiPage, 64> midiPages;
+    size_t midiIndex = 0;
+    void prepareMidi() {
+        for (auto& page : midiPages) if (!page.ready.load(std::memory_order_acquire)) {
+            page.buffer.clear();
+            page.buffer.ensureSize(maxEvents * 16); // 3 bytes + JUCE timestamp and length
+            page.count = 0;
+            page.ready.store(true, std::memory_order_release);
+        }
+    }
 #if S88_HAS_JUCE && defined(__APPLE__)
-    std::mutex workgroupLock;
-    juce::AudioWorkgroup activeWorkgroup;
+    std::array<s88::WorkgroupMailbox<juce::AudioWorkgroup>, s88::kMaxDagWorkers + 1> workgroups;
     std::array<juce::WorkgroupToken, s88::kMaxDagWorkers + 1> workgroupTokens {};
 #endif
 };

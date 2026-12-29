@@ -346,6 +346,18 @@ static void chooseStroke(Throw& hand, int key, int previous) {
         hand.join = JOIN_STROKE;
 }
 
+static void reportWord(Status& status, int track, const char* word) {
+    auto& all = status.speechWord;
+    auto& one = status.speechWordT[track];
+    std::strncpy(all, word, sizeof all - 1);
+    all[sizeof all - 1] = 0;
+    std::strncpy(one, word, sizeof one - 1);
+    one[sizeof one - 1] = 0;
+    status.speechT = track;
+    ++status.speechN;
+    ++status.speechNt[track];
+}
+
 void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum, bool sayAll, int flags, double glideFrom, float neck) {
     Voice& v = voiceAt(t, vi);
     const Track& tr = cur->song.tracks[size_t(t)];
@@ -699,9 +711,7 @@ void Engine::start(int t, int vi, int note, int vel, const Patch& P0, bool drum,
             sing(v, i, v.released, cs);
         }
         v.spOn = true;
-        std::snprintf(st.speechWord, sizeof st.speechWord, "%s", word);
-        st.speechT = t;
-        ++st.speechN; ++st.speechNt[t]; std::snprintf(st.speechWordT[t], sizeof st.speechWordT[t], "%s", word);
+        reportWord(st, t, word);
     }
 }
 
@@ -898,9 +908,7 @@ void Engine::retarget(Voice& v, int note, int vel, const Patch& P, int flags, bo
                 if (wd != nullptr && !melisma) { cs.stress = wd->stress; cs.content = !functionWord(wd->whole.empty() ? wd->word : wd->whole); }
                 sing(v, vo, false, cs);
             }
-            std::snprintf(st.speechWord, sizeof st.speechWord, "%s", wd != nullptr ? wd->word.c_str() : "-");
-            st.speechT = v.t;
-            ++st.speechN; ++st.speechNt[v.t]; std::snprintf(st.speechWordT[v.t], sizeof st.speechWordT[v.t], "%s", wd != nullptr ? wd->word.c_str() : "-");
+            reportWord(st, v.t, wd != nullptr ? wd->word.c_str() : "-");
         }
     }
 }

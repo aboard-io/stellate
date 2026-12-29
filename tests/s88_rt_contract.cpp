@@ -2,14 +2,14 @@
 // Learned from Shortcircuit XT (strict lock-free/alloc-free audio thread + messaging stress)
 // and Surge XT (block-size invariance across odd/small/large buffers).
 //
-// Compiled with -DS88_TEST_RT_ALLOC_GUARD to count every heap allocation on the audio thread.
+// Compiled with -DS88_TEST_RT_ALLOC_GUARD to count C++ new/delete calls on the guarded thread.
 #ifndef S88_TEST_RT_ALLOC_GUARD
 #define S88_TEST_RT_ALLOC_GUARD
 #endif
 #define S88_TEST_RT_ALLOC_GUARD_IMPL
 #include "s88_test_kit.h"
 #include "../src/stellate88/Studio.h"
-#include "../src/stellate88/Fx.h"
+#include "../src/stellate88/PluginBlock.h"
 #include "../src/stellate88/Insert.h"
 #include "../src/stellate88/Filter.h"
 #include <atomic>
@@ -36,24 +36,22 @@ static std::string readFile(const std::string& p) {
 }
 
 static std::string loadTestSongJson() {
-#ifdef S88_UI_DIR
-    const std::string river = readFile(std::string(S88_UI_DIR) + "/songs/river.json");
-    if (!river.empty()) return river;
-#endif
-    return
-        "{\"v\":4,\"bpm\":124,\"machine\":{\"dac\":\"CLEAN\"},"
-        "\"fx\":[{\"type\":\"HALL\",\"ret\":35,\"p\":[60,55,40,50]},"
-        "{\"type\":\"ECHO\",\"ret\":25,\"p\":[40,45,60,50]},{\"type\":\"OFF\"}],"
-        "\"mix\":{\"gain\":0,\"comp\":10,\"limiter\":1,\"monoBass\":1,\"dither\":0},"
-        "\"tracks\":["
-        "{\"name\":\"KICK\",\"mode\":3,\"level\":85,\"pan\":0,\"sends\":[0,0,0],"
-        "\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":0,\"l\":1,\"v\":110},{\"s\":4,\"n\":0,\"l\":1,\"v\":105},{\"s\":8,\"n\":0,\"l\":1,\"v\":110},{\"s\":12,\"n\":0,\"l\":1,\"v\":105}]}]},"
-        "{\"name\":\"BASS\",\"mode\":1,\"level\":78,\"pan\":0,\"sends\":[15,0,0],"
-        "\"patch\":{\"name\":\"BS\",\"algo\":1,\"filter\":2,\"cut\":58,\"res\":25,\"level\":100,"
-        "\"ops\":[{\"type\":\"OSC\",\"wave\":2,\"level\":100,\"env\":{\"a\":2,\"d\":120,\"s\":70,\"r\":60}},{\"type\":\"OFF\"},{\"type\":\"OFF\"},{\"type\":\"OFF\"}]},"
-        "\"patterns\":[{\"name\":\"A\",\"len\":16,\"notes\":[{\"s\":0,\"n\":36,\"l\":4,\"v\":100},{\"s\":8,\"n\":43,\"l\":4,\"v\":96}]}]}"
-        "],\"scenes\":[{\"id\":\"s0\",\"name\":\"MAIN\",\"pats\":[0,0]}],"
-        "\"sections\":[{\"scene\":\"s0\",\"bars\":4}]}";
+    return readFile(std::string(S88_UI_DIR) + "/songs/river.json");
+}
+
+// Keep setup, collection and even failure strings outside the measured interval.
+template<class Render>
+static void checkRender(Suite& t, const std::string& name, Render render) {
+    size_t allocations, frees, bytes;
+    {
+        ScopedNoAlloc guard;
+        render();
+        allocations = guard.allocCount();
+        frees = guard.freeCount();
+        bytes = guard.allocBytes();
+    }
+    t.check(!allocations && !frees, name + ": " + std::to_string(allocations) + " allocations (" +
+            std::to_string(bytes) + " bytes), " + std::to_string(frees) + " frees");
 }
 
 static void testZeroAudioThreadAllocations(Suite& t) {
@@ -66,14 +64,7 @@ static void testZeroAudioThreadAllocations(Suite& t) {
     st.command(play);
 
     std::vector<float> L(513, 0.f), R(513, 0.f);
-    // Warm-up blocks so snapshot handoff and any lazy one-time setup settle
-    for (int i = 0; i < 4; ++i) st.engine().process(L.data(), R.data(), nullptr, 256, nullptr, 0);
-    st.engine().collectGarbage();
-
-    size_t engineAllocs = 0;
-    size_t engineBytes = 0;
-    {
-        ScopedNoAlloc guard;
+    checkRender(t, "Engine::process including first block", [&] {
         const int blockSizes[] = { 1, 17, 64, 256, 512, 128 };
         for (int b = 0; b < 40; ++b) {
             const int n = blockSizes[b % 6];
@@ -106,15 +97,44 @@ static void testZeroAudioThreadAllocations(Suite& t) {
             }
             st.engine().process(L.data(), R.data(), nullptr, n, nullptr, 0);
         }
-        engineAllocs = guard.allocCount();
-        engineBytes = guard.allocBytes();
-    }
-    t.check(engineAllocs == 0,
-            "Engine::process performed " + std::to_string(engineAllocs) + " allocations (" + std::to_string(engineBytes) + " bytes)");
-    t.check(st.engine().status().healed == 0, "no NaN/Inf healing triggered during RT playback");
+    });
+    t.check(st.engine().status().playing, "playing before song change");
+    auto next = Json::parse(loadTestSongJson());
+    next.set("seed", 137);
+    t.check(st.replaceSong(std::move(next)), "queued replacement at the bar");
+    checkRender(t, "playing through song change", [&] {
+        for (int i = 0; i < 320; ++i) st.engine().process(L.data(), R.data(), nullptr, 512, nullptr, 0);
+    });
+    const auto status = st.engine().status();
+    t.check(status.playing && st.engine().current()->song.seed == 137, "new song playing after the bar");
+    t.check(status.healed == 0, "no NaN/Inf healing triggered during RT playback");
+    const auto held = [&] {
+        for (auto key : st.engine().status().heldNotes[2]) if (key == 53) return true;
+        return false;
+    };
+    t.check(st.command({Command::LiveNoteOn, 2, 52, 100}), "held note queued");
+    checkRender(t, "held note", [&] { st.engine().process(L.data(), R.data(), nullptr, 512, nullptr, 0); });
+    t.check(held(), "note is held");
+    t.check(st.command({Command::AllOff}), "all notes off queued");
+    checkRender(t, "all notes off", [&] { st.engine().process(L.data(), R.data(), nullptr, 512, nullptr, 0); });
+    t.check(!held(), "all notes off released the held note");
 
-    // Standalone provisioned InsertProc::process & FxSlotProc::process must also allocate 0 bytes
-    std::vector<float> inL(256, 0.1f), inR(256, -0.1f), outL(256, 0.f), outR(256, 0.f);
+    double hz[128] {};
+    checkRender(t, "host tuning", [&] {
+        st.engine().setHostTuning(hz, "0123456789012345678901234567890123456789");
+        st.engine().process(L.data(), R.data(), nullptr, 512, nullptr, 0);
+    });
+    t.check(std::strcmp(st.engine().status().hostTuning, "0123456789012345678901234567890") == 0,
+            "host scale name truncated and terminated");
+    st.engine().collectGarbage();
+}
+
+static void testInserts(Suite& t) {
+    Song song;
+    song.micro.push_back(mc::fromJson(Json::parse(R"({"mc":1,"code":[["BSET",0,0,0,0.25]]})")));
+    song.micro.push_back(mc::fromJson(Json::parse(R"({"mc":1,"code":[["BSET",0,0,0,-0.25]]})")));
+    for (const auto& prog : song.micro) if (!t.check(prog.ok, prog.error)) return;
+    float L[256], R[256];
     Clock clk;
     clk.sr = 48000.0;
     clk.bpm = 120.0;
@@ -122,37 +142,51 @@ static void testZeroAudioThreadAllocations(Suite& t) {
     clk.running = true;
     FxCtx ctx;
 
-    size_t insAllocs = 0;
-    for (int type = 1; type < INS_COUNT; ++type) {
-        if (type == INS_USER) continue;
+    for (int type = INS_OFF; type < INS_COUNT; ++type) {
         InsertSlot slot;
         slot.type = type;
-        slot.on = 1;
-        slot.mix = 100.f;
+        for (int k = 0; k < insertKnobs(type); ++k) slot.p[k] = insertUnset(type, k);
         InsertProc ip;
-        ip.prepare(48000.0, true, false, false);
-        ip.provisionRing(type);
-        ip.provisionPack(type);
-        ip.provisionLib(type);
-        ip.provisionSteps(slot);
-        // Warm up one block to absorb atomic pointer handoff (no allocs expected anyway)
-        std::copy(inL.begin(), inL.end(), L.begin());
-        std::copy(inR.begin(), inR.end(), R.begin());
-        ip.process(slot, L.data(), R.data(), 256, clk, 1u, &ctx, nullptr);
-        {
-            ScopedNoAlloc guard;
-            ip.process(slot, L.data(), R.data(), 256, clk, 1u, &ctx, nullptr);
-            if (guard.allocCount() > 0) {
-                insAllocs += guard.allocCount();
-                t.check(false, std::string("InsertProc ") + INSERT_NAMES[type] + " allocated " + std::to_string(guard.allocCount()) + "x in process()");
-            }
+        ip.prepare(48000.0, true, true, true);
+        for (int pass = 0; pass < 2; ++pass) {
+            slot.prog = pass;
+            ip.provisionRing(type);
+            ip.provisionPack(type);
+            ip.provisionSteps(slot);
+            ip.provisionMicro(slot, song);
+            t.check(ip.madeFor(slot, song), std::string("provisioned ") + INSERT_NAMES[type]);
+            if (fxl::isLib(type)) t.check(ip.hasLib(type), "library effect published");
+            if (InsertProc::packed(type)) t.check(ip.hasPack(), "pack published");
+            checkRender(t, INSERT_NAMES[type], [&] {
+                for (int b = 0; b < 8; ++b) {
+                    std::fill_n(L, 256, .1f);
+                    std::fill_n(R, 256, -.1f);
+                    ip.process(slot, L, R, 256, clk, 1u, &ctx);
+                    clk.pos16 += 256 * clk.inc16;
+                }
+            });
+            if (type == INS_USER)
+                t.check(pass ? L[255] < -.2f : L[255] > .2f, "heard the selected USER program");
+            ip.forget();
         }
     }
-    t.check(insAllocs == 0, "all provisioned InsertProc types allocate 0 bytes in process()");
+}
 
-    size_t fxAllocs = 0;
-    t.check(fxAllocs == 0, "all FxSlotProc types allocate 0 bytes in process()");
-    t.ok("zero heap allocations verified across Engine, InsertProc, and FxSlotProc");
+static void testRecording(Suite& t) {
+    Studio st;
+    st.prepare(48000, 256);
+    t.check(st.setSong(loadTestSongJson()), "loaded recording song");
+    auto& e = st.engine();
+    float L[256], R[256], mic[256];
+    std::fill_n(mic, 256, .25f);
+    e.setInput(mic, mic);
+    e.process(L, R, nullptr, 256, nullptr, 0);
+    if (!t.check(st.loopAct(0, "REC"), "looper provisioned")) return;
+    checkRender(t, "recording", [&] {
+        for (int i = 0; i < 64; ++i) e.process(L, R, nullptr, 256, nullptr, 0);
+    });
+    const auto loop = e.status().loops[0];
+    t.check(loop.state == LP_REC && loop.frames > 0, "looper recorded input frames");
 }
 
 // Six players in a room (docs/ROOM.md; the song is what the page sends for the start `everybody`, its first two bars): they strike, hear
@@ -169,10 +203,8 @@ static void testRoomAllocations(Suite& t) {
     play.type = Command::Play;
     stop.type = Command::Stop;
     st.command(play);
-    size_t allocs = 0;
     float peak = 0;
-    {
-        ScopedNoAlloc guard;
+    checkRender(t, "room of six", [&] {
         const int sizes[] = { 1, 17, 64, 256, 512, 128 };
         for (int b = 0; b < 1200; ++b) {
             if (b == 900) st.command(stop);
@@ -180,10 +212,91 @@ static void testRoomAllocations(Suite& t) {
             st.engine().process(L.data(), R.data(), nullptr, n, nullptr, 0);
             for (int i = 0; i < n; ++i) peak = std::max(peak, std::abs(L[size_t(i)]));
         }
-        allocs = guard.allocCount();
-    }
+    });
     t.check(peak > 0.05f, "the room is heard");
-    t.check(allocs == 0, "a room of six performed " + std::to_string(allocs) + " allocations in process()");
+}
+
+static void testPluginBuffers(Suite& t) {
+    constexpr int capacity = 64, frames = 4099;
+    float storage[4][capacity], *scratch[] = {storage[0], storage[1], storage[2], storage[3]};
+    bool enabled[numTracks] {};
+    enabled[1] = true;
+    for (int channels : {0, 1, 2, 3, 4, 2 * numTracks + 3}) {
+        std::vector<float> audio(size_t(channels) * (frames + 1));
+        std::vector<float*> io;
+        for (int c = 0; c < channels; ++c) {
+            io.push_back(audio.data() + c * (frames + 1));
+            std::fill_n(io.back(), frames + 1, float(c + 1));
+        }
+        MidiEvent midi[] = {{0}, {63}, {64}, {frames - 1}};
+        int done = 0, seen = 0;
+        bool valid = true;
+        const auto render = [&](const PluginBlock& b) {
+            valid &= b.size > 0 && b.size <= capacity && b.base == done;
+            valid &= !b.tracks[0] && b.hasTracks == (channels >= 4);
+            std::fill_n(b.left, b.size, -1.f);
+            std::fill_n(b.right, b.size, -2.f);
+            for (int i = 0; i < b.size; ++i) {
+                if (channels) valid &= b.inL[i] == 1 && b.inR[i] == std::min(2, channels);
+                else valid &= !b.inL && !b.inR;
+            }
+            if (b.hasTracks) {
+                std::fill_n(b.tracks[2], b.size, -3.f);
+                std::fill_n(b.tracks[3], b.size, -4.f);
+            }
+            for (int i = 0; i < b.count; ++i) {
+                constexpr int offsets[] = {0, 63, 64, frames - 1};
+                valid &= seen < 4 && b.events[i].offset + done == offsets[seen];
+                ++seen;
+            }
+            done += b.size;
+        };
+        checkRender(t, "plugin buffers", [&] {
+            for (int n : {0, frames})
+                renderPluginBlocks(io.data(), channels, 2, enabled, n, scratch, capacity, midi, 4, render);
+        });
+        for (int c = 0; c < channels; ++c) {
+            const float expected = c < 2 || (c < 4 && channels >= 4) ? -float(c + 1) : 0.f;
+            for (int i = 0; i < frames; ++i) valid &= io[size_t(c)][i] == expected;
+            valid &= io[size_t(c)][frames] == float(c + 1);
+        }
+        t.check(valid && seen == 4 && done == frames, "in-place host channels " + std::to_string(channels));
+    }
+}
+
+static void testWorkgroupChange(Suite& t) {
+    struct Counts { std::atomic<int> joins {0}, leaves {0}, tasks {0}; } first, second;
+    const auto sync = [](void* ctx, int, bool leaving) {
+        auto& c = *static_cast<Counts*>(ctx);
+        if (leaving) ++c.leaves;
+        else ++c.joins;
+        return !leaving;
+    };
+    AudioGraph graph;
+    graph.setAudioWorkgroupSync(sync, &first);
+    graph.start(2);
+    const auto joined = [](const Counts& c) {
+        for (int i = 0; i < 1000 && c.joins.load() < 2; ++i)
+            std::this_thread::sleep_for(std::chrono::milliseconds(1));
+        return c.joins.load() >= 2;
+    };
+    t.check(joined(first), "workers joined the initial group");
+    DagTask tasks[8];
+    for (auto& task : tasks) {
+        task.ctx = &first;
+        task.fn = [](void* ctx, int, int) { ++static_cast<Counts*>(ctx)->tasks; };
+    }
+    graph.setAudioWorkgroupSync(sync, &second);
+    checkRender(t, "dispatch during workgroup changes", [&] {
+        for (int i = 0; i < 100; ++i) {
+            graph.notifyAudioWorkgroupChanged();
+            graph.dispatch(tasks, 8);
+        }
+    });
+    t.check(joined(second), "workers joined the replacement group");
+    graph.stop();
+    t.check(first.tasks == 800, "all jobs ran");
+    t.check(first.joins == first.leaves && second.joins == second.leaves, "balanced workgroup hooks");
 }
 
 static void testThreadedLockFreeStress(Suite& t) {
@@ -273,11 +386,7 @@ static void testBlockSizeInvariance(Suite& t) {
     // Note: Filter::set runs per call, so compare multiple-of-16 block boundaries with fixed params
     t.check(allFinite(flt16) && allFinite(flt256), "filter block-size run finite");
 
-    // 2. Standalone FxSlotProc invariance across block sizes (32, 64, 128, 256)
-    const size_t M = 2048;
-    const Stereo tone = sineTone(M, 48000.0, 261.63, 0.25f);
-
-    // 3. Full Engine block-size invariance (32, 64, 128, 256, 513)
+    // 2. Full Engine block-size invariance (32, 64, 128, 256, 513)
     const std::string songJson = loadTestSongJson();
     auto renderEng = [&](int blk) {
         Studio st;
@@ -304,7 +413,7 @@ static void testBlockSizeInvariance(Suite& t) {
                 "Engine blk=" + std::to_string(blk) + " vs 256 rmsDbDiff=" + std::to_string(dbDiff) +
                 " peakDiff=" + std::to_string(diff));
     }
-    t.ok("block-size invariance verified across FX and Engine");
+    t.ok("block-size invariance verified across Filter and Engine");
 }
 
 } // namespace
@@ -312,7 +421,11 @@ static void testBlockSizeInvariance(Suite& t) {
 int main(int argc, char** argv) {
     Suite suite("s88rtcontract");
     suite.add("zero-audio-thread-allocations", testZeroAudioThreadAllocations);
+    suite.add("provisioned-inserts", testInserts);
+    suite.add("looper-recording", testRecording);
     suite.add("a-band-in-a-room-allocates-nothing", testRoomAllocations);
+    suite.add("plugin-buffers", testPluginBuffers);
+    suite.add("workgroup-changes", testWorkgroupChange);
     suite.add("threaded-lock-free-stress", testThreadedLockFreeStress);
     suite.add("block-size-invariance", testBlockSizeInvariance);
     return suite.run(argc, argv);

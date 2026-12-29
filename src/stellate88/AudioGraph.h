@@ -8,6 +8,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <mutex>
+#include <memory>
 #include <thread>
 #include <vector>
 
@@ -19,6 +20,28 @@ constexpr size_t kCacheLineBytes = 128; // Apple Silicon L1/SLC coherency granul
 
 using DagTaskFn = void (*)(void* ctx, int nodeIndex, int workerIndex);
 using WorkgroupSyncFn = bool (*)(void* ctx, int workerIndex, bool leaving);
+
+// One publisher and one worker. Each owns a slot, exchanging it with
+// the middle slot only. The reader keeps its reference until the next
+// read, even if the publisher replaces a pending update many times.
+template<class T>
+class WorkgroupMailbox {
+public:
+    void publish(const T& value) {
+        slots[writer] = value;
+        writer = middle.exchange(writer | dirty, std::memory_order_acq_rel) & ~dirty;
+    }
+    const T& read() {
+        if (middle.load(std::memory_order_acquire) & dirty)
+            reader = middle.exchange(reader, std::memory_order_acq_rel) & ~dirty;
+        return slots[reader];
+    }
+private:
+    static constexpr unsigned dirty = 4;
+    T slots[3] {};
+    unsigned writer = 0, reader = 1;
+    std::atomic<unsigned> middle { 2 };
+};
 
 struct DagTask {
     DagTaskFn fn = nullptr;
@@ -120,9 +143,13 @@ private:
 
     // Control-plane state (never touched by dispatch() on the audio thread).
     mutable std::mutex workgroupMutex;
-    void* currentWorkgroup = nullptr;
-    WorkgroupSyncFn workgroupSyncFn = nullptr;
-    void* workgroupSyncCtx = nullptr;
+    struct Workgroup {
+        std::shared_ptr<void> handle; // only copied or destroyed by the publisher
+        WorkgroupSyncFn sync = nullptr;
+        void* ctx = nullptr;
+    } currentWorkgroup;
+    std::array<WorkgroupMailbox<Workgroup>, kMaxDagWorkers + 1> groups;
+    void publishWorkgroup();
     std::vector<std::thread> workers;
 };
 
