@@ -9,7 +9,32 @@ const approved = JSON.parse(readFileSync(new URL('./model-lab-voices.json', impo
 // Yaw, pitch and screen roll in radians, followed by tracing resolution.
 // Keep the long instruments diagonal so there is room to see a player's grip.
 const views = {
+  'gm-kit': [0.42, 0.46, 0, 860],
   'concert-grand': [0.74, 0.31, 0, 3360],
+  'electric-guitar': [0.18, 0.39, -0.71], 'muted-guitar': [0.18, 0.3, -0.6],
+  'guitar-harmonics': [0.31, 0.36, -0.86], 'overdriven-guitar': [-0.28, 0.48, -0.63],
+  'distortion-guitar': [0.29, 0.51, -0.55], 'upright-bass': [0.3, 0.16, 0.81],
+  'finger-bass': [0.21, 0.37, -0.64], 'picked-bass': [0.23, 0.33, -0.71],
+  'fretless-bass': [0.37, 0.26, -0.71], 'slap-bass': [0.13, 0.44, -0.81],
+  'popped-bass': [0.25, 0.36, -0.64], sitar: [0.42, 0.91, -0.32],
+  banjo: [0.21, 0.28, -0.56], shamisen: [-0.32, 0.63, -0.66], koto: [0.3, 1.01, -0.2],
+  'muted-trumpet': [-0.57, 0.28, -0.2], 'brass-section': [-0.38, 0.32, -0.23],
+  'soprano-sax': [0.28, 0.32, -0.92], 'tenor-sax': [0.51, 0.32, 0.31],
+  'baritone-sax': [0.51, 0.32, 0.31], 'english-horn': [0.22, 0.28, -0.42],
+  shehnai: [0.4, 0.32, -0.39], bagpipe: [0.46, 0.41],
+  piccolo: [0.19, 0.27, -0.48], recorder: [0.27, 0.22, -0.45],
+  'pan-pipes': [0.56, 0.39], 'blown-bottle': [0.51, 0.57],
+  shakuhachi: [0.34, 0.26, -0.44], whistle: [0.41, 0.58], ocarina: [0.49, 0.52],
+  glockenspiel: [0.23, 0.79], crotales: [0.12, 0.86],
+  xylophone: [0.4, 0.57], dulcimer: [0.21, 0.82],
+  kalimba: [0.28, 0.95], 'steel-pan': [0.55, 0.98],
+  'music-box': [-0.56, 0.63], agogo: [0.77, 0.52],
+  'upright-piano': [0.45, 0.41],
+  'honky-tonk-piano': [-0.51, 0.36],
+  'electric-grand': [0.44, 0.57],
+  'tine-piano': [-0.39, 0.61],
+  'clav-keys': [0.36, 0.67],
+  harpsichord: [-0.53, 0.64],
   hammer: [-0.15, 0.1, 0, 1450],
   'steel-guitar': [0.32, 0.31, 0.15],
   'nylon-guitar': [0.27, 0.18, -1.24],
@@ -42,6 +67,12 @@ const instruments = {
 };
 
 function visible(id, { name, material }) {
+  if (id === 'muted-trumpet' && /^near6[01]$/.test(name)) return false; // mute carriage
+  if (id === 'blown-bottle') return +name.slice(4) < 37;
+  if (id === 'shakuhachi') return +name.slice(4) >= 42;
+  if (id === 'harmonica') return +name.slice(4) >= 7;
+  if (id === 'kalimba') return +name.slice(4) < 93;
+  if (id === 'crotales') return +name.slice(4) >= 11;
   if (instruments[id]) return instruments[id].test(name);
   if (approved[id].type === 'BRASS') {
     // On generated brass looks, the first nine pieces are the air pump and
@@ -143,6 +174,9 @@ function render(id, thing) {
     return lookup.get(color);
   }
   function finish({ name, material, colour }) {
+    if (id === 'blown-bottle') return material === 'water' ? 'steel' : 'silver';
+    if (id === 'ocarina' && material === 'firedClay') return 'mahogany';
+    if (id === 'bagpipe' && material === 'redFelt') return 'red';
     if (id === 'violin' && material === 'spruce') return 'mahogany';
     if (id === 'alto-sax' && (name === 'bow' || (material === 'metal' && colour?.[0] > colour?.[1]))) return 'brass';
     if (id === 'clarinet' && name === 'beak') return 'ebony';
@@ -252,10 +286,27 @@ function render(id, thing) {
     '</g></svg>';
   return svg;
 }
+// A kit is a set of separate Table meshes. Draw the back row first.
+function drumKit() {
+  const pieces = [
+    ['crash', 405, 8, 238, 295], ['closed-hat', 5, 54, 202, 292],
+    ['floor-tom', 385, 215, 229, 238], ['kick', 146, 155, 334, 333],
+    ['snare', 28, 237, 228, 215],
+  ];
+  const layers = pieces.map(([thing, x, y, w, h]) => {
+    const svg = render('gm-kit', thing).replace(/<defs>.*?<\/defs>/, '');
+    return svg.replace('<svg ', `<svg x="${x}" y="${y}" width="${w}" height="${h}" `);
+  });
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 500" role="img">' +
+    '<title>GM drums</title>' + layers.join('\n') + '</svg>';
+}
+
 const check = process.argv.includes('--check');
 for (const [id, settings] of Object.entries({ ...approved, hammer: approved['concert-grand'] })) {
+  const only = process.argv.slice(2).filter(arg => !arg.startsWith('--'));
+  if (only.length && !only.includes(id)) continue;
   const file = new URL('../ui/art/instruments/' + id + '.svg', import.meta.url);
-  const svg = render(id, settings.thing);
+  const svg = id === 'gm-kit' ? drumKit() : render(id, settings.thing);
   if (check) {
     if (readFileSync(file, 'utf8') !== svg) throw Error('Out of date: ' + id);
   } else writeFileSync(file, svg);

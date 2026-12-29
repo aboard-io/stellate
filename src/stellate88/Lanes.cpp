@@ -29,6 +29,7 @@ float* placeOf(Song& s, const LanePlace& p) {
     case LK_STRIP_DEPTH: return q->strip.depth >= 0 ? &q->strip.depth : nullptr;
     case LK_STRIP_SEND: return p.c >= 0 && p.c < numBuses ? &q->strip.sends[p.c] : nullptr;
     case LK_GLIDE: return &q->glide;
+    case LK_RACK: return p.c >= 0 && p.c < 12 ? &q->rack[size_t(p.c)] : nullptr;
     case LK_OP_DECAY: return o ? &o->env.d : nullptr;
     case LK_OP_DAMP: return o ? &o->damp : nullptr;
     case LK_OP_SNAP: return o ? &o->snap : nullptr;
@@ -68,6 +69,11 @@ LanePlace lanePlace(const Json& path) {
             if (k == "note" && more == 1) { p.kind = LK_NOTE; return p; }
             if (k == "grit" && more == 1) { p.kind = LK_GRIT; return p; }
             if (k == "glide" && more == 1) { p.kind = LK_GLIDE; return p; }
+            if (k == "rack" && more == 2) {
+                p.kind = LK_RACK;
+                p.c = path[at + 1].integer(-1);
+                return p.c >= 0 && p.c < 12 ? p : LanePlace {};
+            }
             const bool op = k == "ops" && more >= 3;
             if (op) {
                 p.c = path[at + 1].integer(-1);
@@ -156,6 +162,10 @@ void readLanes(Song& s, const Json& j) {
     s.labLane=false;
     for (const Json& l : j["autos"].items()) {
         if (int(s.autos.size()) >= LANES_MOST) break;
+        // Model Lab controls, like insert controls, follow the voice control
+        // interval. A note must see the same setting at any host block size.
+        if (l["at"].str("").find(".patch.instrument.controls.") != std::string::npos)
+            s.labLane = true;
         SongLane x;
         // (every lane that was sent has its number, so that the page finds the value of each: one that goes nowhere has no way)
         x.id = 2166136261u;

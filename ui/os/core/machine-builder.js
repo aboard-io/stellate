@@ -124,7 +124,6 @@ const roomLabel = (/** @type {string} */ id, /** @type {string} */ fallback) => 
   const k = root.S88Tabletop?.kind?.(id);
   return (k && k.title) || fallback;
 };
-// <spl builder>
 /** @type {{ id: string, group: 'mechanism' | 'room', name: string, make: () => any }[]} */
 const START = [
   // ---- Mechanisms (11)

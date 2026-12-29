@@ -151,6 +151,7 @@ const DRUMS = {
   cat: "Drums",
   group: "Drum kit",
   source: "kit",
+  preset: "GM drums, built",
   script: "spl/instruments/gm-drums.spl",
   trim: 0,
   reason: "47-zone GM drum kit (18/47 notes also have fitted Struck.cpp skins in drum kit presets)",
@@ -239,14 +240,18 @@ const X = /** @type {any} */ ({
   entries: ENTRIES,
   DRUMS,
   /** @param {number} p */
-  entry(p) { return ENTRIES[Math.floor(clamp(p, 0, 127))]; },
+  entry(p) { return p === DRUMS.prog ? DRUMS : ENTRIES[Math.floor(clamp(p, 0, 127))]; },
   /** @param {number} p */
   nameOf(p) { return p === 128 ? DRUMS.name : ENTRIES[Math.floor(clamp(p, 0, 127))].name; },
   /** @param {number} p @param {boolean} [light] */
-  soundOf(p, light) { const e = ENTRIES[Math.floor(clamp(p, 0, 127))]; return light ? e.light : e.sound; },
+  soundOf(p, light) {
+    if (p === DRUMS.prog) return DRUMS.preset;
+    const e = ENTRIES[Math.floor(clamp(p, 0, 127))];
+    return light ? e.light : e.sound;
+  },
   networkInst,
   /**
-   * Build the ready-to-play Patch for GM program p (0..127) through the single GM table.
+   * Build the ready-to-play Patch for GM program p (0..127, 128 drums) through the single GM table.
    * For "model" and "synth", clones the preset from opts.patches and applies measured trim, tweaks, slop=0, and mod wheel.
    * For "network", builds the network's patch (or falls back to opts.fallback preset if asked).
    * @param {number} p
@@ -257,6 +262,12 @@ const X = /** @type {any} */ ({
     const e = ENTRIES[Math.floor(clamp(p, 0, 127))];
     const patches = opts.patches || [];
     const find = (/** @type {string} */ n) => patches.find((/** @type {any} */ x) => x && x.name && x.name.toLowerCase() === n.toLowerCase());
+    if (p === DRUMS.prog) {
+      const kit = find(DRUMS.preset);
+      if (!kit) return null;
+      const patch = clone(kit.patch);
+      return M?.patch ? M.patch(patch) : patch;
+    }
     let out;
     if (!opts.forceNetwork && (e.source === "model" || e.source === "synth") && e.preset) {
       const want = opts.light && e.light ? e.light : e.preset;
@@ -267,6 +278,7 @@ const X = /** @type {any} */ ({
         out.slop = 0;
         out.gain = clamp(e.trim || 0, -24, 24);
         const tw = e.tweak;
+        if (out.instrument && tw?.opVel != null) out.modelVelocity = tw.opVel;
         if (out.instrument && tw?.fine != null) out.tuningCents = tw.fine;
         if (tw && out.ops && out.ops[0]) {
           if (tw.fine != null) out.ops[0].fine = (out.ops[0].fine || 0) + tw.fine;
@@ -297,6 +309,7 @@ const X = /** @type {any} */ ({
   },
   /** Identify the GM program (0..127, 128 drums, -1 unknown) from a patch or preset name. @param {any} patch */
   programOf(patch) {
+    if (patch?.instrument?.id === 'gm-kit') return DRUMS.prog;
     if (!patch) return -1;
     const ops = patch.ops || [], o0 = ops[0] || {};
     if (o0.type === "SAMPLE" && typeof o0.sample === "string") {

@@ -106,10 +106,6 @@ C.defs('sound', [
     gen: (c, r) => ({ value: rnd(r, DRUMS + 1) }),
     run: async (c, a) => {
       const p = Math.max(0, Math.min(DRUMS, a.value | 0));
-      if (p === DRUMS) {
-        const inst = await compileBuiltSpl('gm:128', async () => await window.S88L.fetchText('spl/instruments/gm-drums.spl'));
-        return applyBuiltToTrack(c, inst, 'GM DRUMS BUILT');
-      }
       const T = window.S88GmTable;
       await window.S88L.presetsReady('patches');
       const pa = T.patch(p, { patches: window.S88L.loadPresets('patches'), from: c.tr.patch });

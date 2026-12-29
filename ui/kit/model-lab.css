@@ -196,17 +196,17 @@
    anchored callouts needs the reference aspect ratio of the SVG overlay. */
 @container face (width >= 960px) {
   .ml-fitted .ml-figure:not(:has(.ml-pointer)) { width: 96%; height: 96%; aspect-ratio: auto }
-  .ml-fitted[data-view=edit] .ml-view {
+  .ml-fitted:not(.ml-cut)[data-view=edit] .ml-view {
     grid-template-columns: 40% minmax(0, 1fr);
     grid-template-rows: auto auto minmax(0, 1fr);
   }
-  .ml-fitted .ml-tabs { grid-area: 1 / 2 }
-  .ml-fitted .ml-lesson { grid-area: 2 / 2; padding-top: 0 }
-  .ml-fitted[data-view=edit] .lab-block { grid-area: 3 / 2 }
+  .ml-fitted:not(.ml-cut) .ml-tabs { grid-area: 1 / 2 }
+  .ml-fitted:not(.ml-cut) .ml-lesson { grid-area: 2 / 2; padding-top: 0 }
+  .ml-fitted:not(.ml-cut)[data-view=edit] .lab-block { grid-area: 3 / 2 }
 }
 @container face (width >= 960px) and (height < 450px) {
-  .ml-fitted[data-view=edit] .lab-block { grid-template-columns: repeat(2, minmax(0, 1fr)) }
-  .ml-fitted[data-view=edit] .lab-block > * { grid-column: auto; min-width: 0 }
+  .ml-fitted:not(.ml-cut)[data-view=edit] .lab-block { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .ml-fitted:not(.ml-cut)[data-view=edit] .lab-block > * { grid-column: auto; min-width: 0 }
 }
 
 .model-lab[data-view=play] .ml-detail {
@@ -306,3 +306,31 @@
   .pl .model-lab .ml-tabs button { font-size: 11px }
   .model-lab .ml-name { display: none }
 }
+
+.ml-grip { cursor: ew-resize; touch-action: none }
+.ml-grip:hover, .ml-grip:active { filter: brightness(1.2) }
+.ml-cut .ml-diagram { background: linear-gradient(170deg, white, #eef3f8) }
+.ml-cut .ml-lesson p { text-wrap: pretty }
+.ml-cut .ml-diagram .ml-reading { fill: white; font-weight: 650; font-size: 18px }
+.ml-cut .ml-diagram { min-height: 132px }
+.ml-cut .ml-view { overflow-x: clip }
+.pl .ml-cut .ml-back, .pl .ml-cut .ml-reset { min-width: 44px; min-height: 44px }
+@container face (width <= 520px) {
+  .ml-cut .ml-diagram { min-height: 164px }
+  .pl .ml-cut .ml-tabs button { overflow-wrap: anywhere; white-space: normal; padding-inline: 2px }
+  .ml-cut .ml-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+  .ml-cut .ml-pair { grid-template-columns: minmax(0, 1fr) }
+}
+.ml-zone {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 2%;
+  bottom: 0;
+  max-width: 96%;
+  min-height: 44px;
+  background: white;
+  border: 1px solid var(--pl-line);
+  border-radius: 7px;
+  font: inherit;
+}
+.ml-fitted .ml-figure:has(.ml-zone) img { height: calc(100% - 48px) }

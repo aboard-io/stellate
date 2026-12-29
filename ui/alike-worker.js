@@ -9,7 +9,7 @@
 'use strict';
 const inWorker = typeof importScripts === 'function' && typeof document === 'undefined';
 if (inWorker) try { root.importScripts('faults.js'); } catch { /* it works without it */ }
-if (inWorker) root.importScripts('s88engine.js?v=1163', 'export-core.js', 'alike-ear.js');
+if (inWorker) root.importScripts('s88engine.js?v=1164', 'export-core.js', 'alike-ear.js');
 const Ear = () => root.S88AlikeEar, Export = () => root.S88Export;
 const RATE = 48000, BLOCK = 128, HELD = 1.25, LASTS = 2.75;
 
