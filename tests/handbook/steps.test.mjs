@@ -38,7 +38,43 @@ for (const [page, files] of Object.entries(panels)) {
   }
   panelLabels.set(page, names);
 }
+// The timeline draws these button symbols directly.
+for (const sign of ['+', '−', '×2']) if (labels.has(sign)) panelLabels.get('timeline.md').add(sign);
+// Whole panels share a prefix. For adjacent screens include only the controls the chapter visits.
+const screen = (...groups) => new RegExp('^(?:' + groups.join('|') + ')$');
 const screens = {
+  'tracks.md': screen(
+    '(print|folder|dev|voice)-.*', 'dock-devices', 'alike-sounds-like-this', 'midi-to', 'track-add',
+    'daw-(solo-short|mute-short|change-the-sound-item|change-over-the-song|replace-kit|microphone-item)',
+    'daw-(rename|duplicate|move-up|move-down|drums|bass|section-playing|glide|master)',
+    'app-(delete|undo|more|save)', 'script-(do-it|run-on-the-song)', 'mixer-(bus|the-whole-song)',
+    'writing-glides', 'tree-when-joined',
+  ),
+  'mixing.md': screen(
+    '(mixing|mixer|parts)-.*', 'dock-(mixer|fx|devices|whole|every-effect)',
+    'daw-(console|balance-it-for-me|no-console|listen-on|in-time-hint|not-in-time)',
+    'app-(undo|more|remove)', 'control-eq-curve', 'labs-space-space-18', 'midi-(to|own)', 'tree-midi',
+    'districts-add-effect', 'folder-dynamics', 'ref-door',
+  ),
+  'files.md': screen(
+    'song-menu-(?!keymap-).*', 'tabs-(chords|video)', 'msetup-menu', 'shelves-yours',
+    'app-(open|done|undo|redo)', 'note-files-.*', 'doc-cells-use-song',
+  ),
+  'phone.md': screen(
+    'dock-(tracks|devices|mods|fx|mixer)', 'track-clip', 'bar-browser', 'daw-(mute|solo)-short',
+    'app-(undo|play)', 'notes-pencil', 'tabs-(chords|video)', 'song-menu-(save-disk|open-file)',
+  ),
+  'first-song.md': screen(
+    '(first|house|start|notes|export)-.*', 'folder-(start-here|composition|first-steps)', 'bar-(browser|loop)',
+    'app-(arrange|tempo|key-and-scale|play|delete|back-to-start|hear)', 'song-menu-(new-song|save|export)',
+    'dock-(tracks|devices|mixer)', 'track-clip', 'playing-keys', 'daw-(change-the-sound-item|duplicate)',
+    'writing-chords-triad', 'part-verse', 'tree-run', 'doc-cells-use-song',
+  ),
+  'timeline.md': screen(
+    'rows-.*', 'track-(lanes|clip|new-clip)', 'bar-loop', 'app-(play|back-to-start|delete|remove|undo|swing)',
+    'count-bars', 'daw-(rename|duplicate|make-this-one-different|repeat-it|move-earlier|move-later|chords|transition)',
+    'districts-add-part', 'notes-add-notes-here', 'remix-filter-drop', 'tap-learn', 'tree-shift',
+  ),
   'looper.md': /^playing-|^app-arrange$|^dock-devices$|^looplab-title$/,
   'midi-setup.md': /^msetup-|^voice-key-zones$|^dev-all$/,
   'builder.md': /^builder-|^app-(play|save|song)$/,
@@ -117,4 +153,15 @@ test('all control names, including tables, continuations, links and bullets', ()
   assert.deepEqual(missing('Choose Use this tempo. Click In the Synth Book.'), ['1 Use this tempo', '1 In the Synth Book']);
   assert.deepEqual(missing('Tap **Controls**.', 'looper.md'), ['1 Controls']);
   assert.deepEqual(missing('Tap **Clips**.', 'midi-setup.md'), ['1 Clips']);
+});
+
+test('Arrange chapters reject controls that exist only on other screens', () => {
+  for (const [page, wrong] of Object.entries({
+    tracks: 'FX', mixing: 'Pencil', files: 'Console', phone: 'Each drum',
+    'first-song': 'Clips', timeline: 'Controls',
+  })) {
+    const step = '1. Tap **' + wrong + '**.';
+    assert.deepEqual(missing(step), []);
+    assert.deepEqual(missing(step, page + '.md'), ['1 ' + wrong], page);
+  }
 });

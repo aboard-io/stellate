@@ -106,3 +106,41 @@ test('a run that resumes after a command pays for its own work', async () => {
     assert.match(r.error || '', /steps/);
   }
 });
+
+vm.runInNewContext(readFileSync(new URL('../ui/os/core/spl-test.js', import.meta.url), 'utf8'), { window });
+for (const compiled of [false, true]) test('expect pays for shared subtrees and text, compiled=' + compiled, async () => {
+  const run = input(4096, 100);
+  const vars = run.sess().vars;
+  vars.set('twin', structuredClone(vars.get('tree')));
+  for (const expr of ['tree is twin', 'tree == twin', '[tree] has twin', 's is s', 's == s', 's != other',
+    's < other', 's <= other', 'other > s', 'other >= s', '"text" has tree', 'm has tree', 's has "0"']) {
+    const code = 'expect ' + expr;
+    const r = await run.run(compiled ? 'repeat 1\n' + code + '\nend' : code);
+    assert.match(r.error || '', /more than 100 steps/, expr + ': ' + r.error);
+  }
+});
+test('expect bounds nesting, including cycles and partial maps', async () => {
+  const run = input(1);
+  for (const expr of ['a is b', 'a has b', 'a == b']) {
+    const r = await run.run('let a = {}\na.x = a\nlet b = {}\nb.x = b\nexpect ' + expr);
+    assert.match(r.error || '', /deep/, expr + ': ' + r.error);
+  }
+  const r = await run.run('let a = []\npush(a,a)\nlet b = []\npush(b,b)\nexpect a is b');
+  assert.match(r.error || '', /deep/);
+});
+test('expect bounds rendering before coercion', async () => {
+  const run = input(16384, P.MAX_STEPS_LIVE, '12345678');
+  for (const expr of ['1 near 2 within tree', '1 between tree and 2', '(1 / 0) fails tree', '"abc" has tree', '{} has tree', '[[0,tree]] plays [[0,60]]']) {
+    const r = await run.run('expect ' + expr);
+    assert.match(r.error || '', /text holds/, expr + ': ' + r.error);
+  }
+});
+
+
+test('expect uses the same text and key rules as expressions', async () => {
+  const run = input(1);
+  const result = await run.run('expect {a:{b:1,c:2}} has {a:{b:1}}\nexpect "[1, 2]" has [1,2]\nexpect {"1,2":3} has [1,2]');
+  assert.ok(result.ok, result.error);
+  run.sess().vars.set('letters', 'İ'.repeat(P.MAX_LEN));
+  assert.match((await run.run('expect (1 / 0) fails letters')).error || '', /text holds/);
+});

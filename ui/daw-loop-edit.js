@@ -6,29 +6,46 @@ const msg = window.S88L10n.t, Units = window.S88Units, { h } = window.S88Plain;
 
 window.S88DawLoopEdit = (g, t, choices) => {
   // Changing the sends to record this track is one undo step.
-  function listen(k) {
-    const merge = 'loop+' + performance.now(), send = (id, args) => C.exec(id, { k, ...args }, { merge });
+  function listen(k, fresh) {
+    const merge = 'loop+' + performance.now();
+    const send = (id, args) => {
+      if (C.exec(id, { k, ...args }, { merge }) !== false) return true;
+      // Disabled commands with a reason already tell the player.
+      if (!C.whyNot?.(id, { k, ...args })) g.say(msg('daw-that-can-t-be-done-here'));
+      return false;
+    };
     if (choices.src === 'mic') {
-      if (M.song.loss?.[k]?.on) send('loss.source');
-      send('loop.length', { value: choices.bars * 16 });
-      return;
+      if (M.song.loss?.[k]?.on && !send('loss.source')) return false;
+      return !fresh || send('loop.length', { value: choices.bars * 16 });
     }
-    M.song.tracks.forEach((track, index) => {
-      const value = index === t ? 100 : 0;
-      if ((track.lossSends?.[k] || 0) !== value) send('loss.send', { t: index, value });
-    });
-    if (!M.song.loss?.[k]?.on) send('loss.source');
-    send('loss.length', { value: Math.max(1, choices.bars) * 16, tracks: 1 });
+    const track = M.song.tracks[t];
+    if (!track || (track.mode === 4 && !track.clips?.length)) {
+      g.say(track ? msg('surface-track-said-empty', { name: track.name, index: t + 1 }) : msg('alike-no-track'));
+      return false;
+    }
+    if (track.mute || track.level === 0) {
+      g.say(msg('browse-will-not-play', { name: track.name }) + ' · ' +
+        (track.mute ? msg('daw-mute') : msg('track-volume') + ' 0'));
+      return false;
+    }
+    // Raise this send first. The command also connects the internal input.
+    if (track.lossSends?.[k] !== 100 && !send('loss.send', { t, value: 100 })) return false;
+    if (!M.song.loss?.[k]?.on && !send('loss.source')) return false;
+    for (const [index, other] of M.song.tracks.entries()) {
+      if (index !== t && other.lossSends?.[k] && !send('loss.send', { t: index, value: 0 })) return false;
+    }
+    return !fresh || send('loss.length', { value: Math.max(1, choices.bars) * 16, tracks: 1 });
   }
   function press(k) {
     const { state } = A.loopOf(k);
     if (M.looper.sel !== k) C.exec('loop.pick', { k });
-    if (state === 'EMPTY') {
-      listen(k);
-      if (choices.src === 'sound' && !g.playing()) g.play();
-      C.exec('loop.rec', { k });
+    if (state === 'EMPTY' || state === 'PLAY') {
+      const fresh = state === 'EMPTY';
+      if (listen(k, fresh)) {
+        if (choices.src === 'sound' && !g.playing()) g.play();
+        C.exec(fresh ? 'loop.rec' : 'loop.dub', { k });
+      }
     } else if (state === 'ARMED') C.exec('loop.clear', { k });
-    else if (state === 'PLAY') C.exec('loop.dub', { k });
     else C.exec('loop.play', { k });
     g.paint();
   }

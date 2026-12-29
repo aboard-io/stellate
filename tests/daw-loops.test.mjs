@@ -148,3 +148,63 @@ test('Model Lab and Loops fit the dock at touch and desktop sizes', async t => {
     }
   }
 });
+
+for (const deleted of [false, true]) test('overdub routes the current track, original deleted=' + deleted, () => {
+  const tracks = [{ name:'Drums', lossSends:[100] }, { name:'Keys' }];
+  const song = { tracks, loss:[{ on:1, length:64 }] };
+  const calls = [];
+  const { win } = glass(['ui/daw-loop-edit.js'], {
+    S88:{ song, looper:{sel:0} }, S88Plain:{}, S88L10n:{t:id=>id},
+    S88App:{ loopOf:()=>({state:'PLAY'}) },
+    S88C:{ exec(id, args) {
+      calls.push(id);
+      if (id === 'loss.send') tracks[args.t].lossSends = [args.value];
+    } },
+  });
+  if (deleted) tracks.shift();
+  win.S88DawLoopEdit({ paint(){}, playing:()=>true }, tracks.length-1, {src:'sound',bars:1}).press(0);
+  assert.deepEqual(tracks.map(tr=>tr.lossSends?.[0]), deleted ? [100] : [0,100]);
+  assert.equal(calls.at(-1),'loop.dub');
+  assert.ok(!calls.includes('loss.length') && !calls.includes('loop.length'));
+});
+
+test('empty audio track keeps active loops controllable and explains missing input', () => {
+  const loops = [{state:'EMPTY'}, {state:'PLAY'}], calls = [], messages = [];
+  const { win } = glass(['ui/kit/plain.js','ui/daw-loops.js','ui/daw-loop-edit.js'], {
+    S88:{song:{tracks:[{mode:4,name:'Audio'}], loss:[{}, {on:1}]}, whos:()=>[{id:2}], looper:{sel:1,loops}},
+    S88App:{loopOf:k=>loops[k]}, S88C:{when:()=>true,exec:id=>calls.push(id)},
+    S88L10n:{t:id=>id,number:String,table:f=>f()}, S88Frames:{on(){}},
+  });
+  const g = { U:{t:0,open:new Set()}, nice:String, paint(){}, playing:()=>true, say:m=>messages.push(m) };
+  const body = () => win.S88DawLoops(g).sections[0].body();
+  const card = body();
+  assert.ok(card.querySelector('[data-k="loop.clear"]'));
+  card.querySelector('[data-k=loop1]').click();
+  card.querySelector('[data-k=loop0]').click();
+  assert.equal(messages.filter(Boolean).length, 2);
+  assert.ok(!calls.includes('loop.rec') && !calls.includes('loop.dub'));
+  loops[1].state = 'DUB';
+  body().querySelector('[data-k="loop.toggle"]').click();
+  assert.equal(calls.at(-1),'loop.stop');
+});
+
+test('overdub respects an explicit mic choice and refuses unavailable sends', () => {
+  const track = { name: 'Keys', mute: 1 }, calls = [], messages = [];
+  const { win } = glass(['ui/daw-loop-edit.js'], {
+    S88:{ song:{tracks:[track], loss:[{on:1}]}, looper:{sel:0} }, S88Plain:{}, S88L10n:{t:id=>id},
+    S88App:{ loopOf:()=>({state:'PLAY'}) },
+    S88C:{ exec(id) { calls.push(id); return id !== 'loss.send'; } },
+  });
+  const g = { paint(){}, playing:()=>true, say:m=>messages.push(m) };
+  const press = src => win.S88DawLoopEdit(g, 0, {src, bars:1}).press(0);
+  press('sound');
+  track.mute = 0;
+  track.level = 0;
+  press('sound');
+  track.level = 80;
+  press('sound');
+  assert.equal(messages.filter(Boolean).length, 3);
+  assert.deepEqual(calls, ['loss.send']);
+  press('mic');
+  assert.deepEqual(calls.slice(1), ['loss.source','loop.dub']);
+});

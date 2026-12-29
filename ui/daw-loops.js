@@ -23,8 +23,10 @@ const WORD = window.S88L10n.table(() => ({
 }));
 
 window.S88DawLoops = (g, t = g.U.t) => {
-  const track = S().tracks[t], who = M.whos(), id = who[t].id;
-  if (track.mode === 4 && !track.clips?.length) return null;
+  const track = S().tracks[t], who = M.whos(), id = who[t]?.id;
+  if (!track || !who[t]) return null;
+  if (track.mode === 4 && !track.clips?.length &&
+      !M.looper.loops.some(l => l.state !== 'EMPTY' && l.state !== 'STOP')) return null;
   for (const old of choices.keys()) if (!who.some(tr => tr.id === old)) choices.delete(old);
   if (!choices.has(id)) choices.set(id, { src: 'sound', bars: 1 });
   const K = choices.get(id);

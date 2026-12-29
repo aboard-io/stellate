@@ -349,6 +349,10 @@
     textSize(line, n, left);
     return JSON.stringify(s);
   }
+  /** @param {number} deep */
+  function checkDepth(deep, line = METER.l) {
+    if (deep > 100) throw spErr(line, 'This goes more than 100 deep: does it hold itself?');
+  }
   /** a value as words: what SAY prints @param {any} x @returns {string} */
   function show(x, deep = 0, left = MAX_LEN, line = METER.l, key = false) {
     const take = (/** @type {string} */ text) => {
@@ -359,7 +363,7 @@
     if (x == null) return take(key && deep ? '' : 'none');
     if (typeof x === 'function') { const nm = CLOSURES.get(x)?.name; return nm && nm !== '<lambda>' ? take('the function ') + take(nm) : take('a function'); }
     if (typeof x !== 'object') return take(typeof x === 'string' ? x : '' + x);
-    if (deep > 100) throw spErr(line, 'This goes more than 100 deep: does it hold itself?');
+    checkDepth(deep, line);
     // Check the remaining space before expanding the next nested value.
     const list = isList(x), keys = list ? null : names(line, x);
     const n = keys ? keys.length : x.length;
@@ -2902,5 +2906,19 @@
   };
   /** a function's value called, by a function the host adds @param {any} R @param {number} line @param {any} f @param {any[]} args */
   const callValue = (R, line, f, args) => H.dc(R, line, f, args, null);
-  window.S88Spl = { source: (/** @type {string} */ name) => SOURCES.get(name) ?? null, callValue, notesOf, pitchOf, commandCheck, controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, copy, given, session, paint, judge: (/** @type {SplJudge} */ j) => { JUDGE.now = j; }, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
+  /** Share the current run's metered operations with the EXPECT judge. @param {SplJudge} j */
+  function judge(j) {
+    JUDGE.now = j;
+    return {
+      work, checkDepth, said, eq: H.eq,
+      order: (/** @type {string} */ op, /** @type {any} */ a, /** @type {any} */ b) => H[OPS[op]](METER.l, a, b),
+      lower: (/** @type {string} */ s) => converted(METER.l, 'lower', s),
+      names: (/** @type {any} */ x) => names(METER.l, x),
+      number: (/** @type {any} */ x) => number(METER.l, x),
+      has: (/** @type {any} */ xs, /** @type {any} */ x) => MORE.has(METER.l, xs, x),
+      join: (/** @type {any[]} */ xs, /** @type {string} */ sep) => MORE.join(METER.l, xs, sep),
+    };
+  }
+
+  window.S88Spl = { source: (/** @type {string} */ name) => SOURCES.get(name) ?? null, callValue, notesOf, pitchOf, commandCheck, controlNumber, literalText, lossScript, transitionScript, knobUnits, knobValue, scope, nextIndent, nearby, metadata, studyAction, studyGoal, MAX_STEPS, MAX_STEPS_LIVE, MAX_CMDS, MAX_LOOP, MAX_LEN, MAX_DEPTH, FUNCS: [...FUNCS].sort(), KEYWORDS: [...KEYWORDS], parse, transition, transitionIssue, ir: parse, numeric, run, show, copy, given, session, paint, judge, block: (/** @type {string} */ word, /** @type {any} */ reader) => { BLOCKS[word] = reader; }, NUMS: Object.keys(NUMS) };
 })();
