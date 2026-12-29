@@ -6839,6 +6839,7 @@
       "bar",
       "step",
       "vc",
+      "staff",
       "fromBar",
       "toBar",
       "marks",
@@ -6875,7 +6876,8 @@
       "dy",
       "wedge",
       "width",
-      "rest"
+      "rest",
+      "staff"
     ],
     "notation.note.put": [
       "track",
@@ -6890,7 +6892,8 @@
       "sp",
       "tup",
       "fi",
-      "rest"
+      "rest",
+      "staff"
     ],
     "notation.repeat.set": [
       "fromBar",
@@ -6916,6 +6919,7 @@
       "fromStep",
       "toStep",
       "mode",
+      "invertMode",
       "semitones",
       "steps",
       "by",
