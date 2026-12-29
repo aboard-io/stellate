@@ -2,6 +2,7 @@
 import {createRequire} from 'node:module';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {performance as wall} from 'node:perf_hooks';
 const H=createRequire(import.meta.url)('./headless').boot();
 await H.ready;
 const {S88:M,S88App:A,S88Chalk:K,S88C:C}=window;
@@ -14,6 +15,7 @@ window.S88Doc.dispatch([window.S88Ops.set(['progs'],[{id:'c',name:'C',chords:[{r
 run('hand.use',{preset:'chalk',fresh:true});
 run('hand.write',{t:A.hand.boards(M.song)[0],strokes:[[200,200,60,0,260,120,60,90]]});
 const strokes=Array.from({length:500},(_,i)=>K.stroke(0,[[i%80,4000+i*8,80],[i%80+4,4100+i*8,90]]));
+run('chalk.layer',{t:0,mono:false});
 run('chalk.draw',{t:0,strokes});
 assert(K.saved(M.song,0),'drawing already wrote the pattern');
 let resize, frame, playing=false, step=0, counts={}, menu;
@@ -69,6 +71,17 @@ window.S88HandSheet.mount(el,{selectedTrack:()=>0});
 await new Promise(resolve=>setImmediate(resolve)); resize();
 const byClass=cls=>el.find(x=>x.class===cls), byKey=k=>el.find(x=>x.dataset.k===k);
 const sheet=byClass('hs-sheet');
+function option(k,anchor='in-hand') {
+  byKey(anchor).onclick();
+  return menu[1].map(q=>q?.find?.(x=>x.dataset.k===k)).find(Boolean);
+}
+const boardOption=k=>option(k,'board');
+test('only the ledge and board show until the corner opens',()=>{
+  assert(!byKey('zoom-fit') && !byKey('sticky-add'));
+  assert(byClass('hs-note-rail').hidden);
+  byKey('stickies').onclick();
+  assert(!byClass('hs-note-rail').hidden);
+});
 test('the sheet writes directly to clips',()=>{
   assert(!byKey('save'));
   assert(!C.get('chalk.save'));
@@ -179,7 +192,7 @@ test('Space blur and a Paper tap with any tool',()=>{
 });
 test('Paper cancellation drops the interrupted stroke',()=>{
   const t=A.hand.boards(M.song)[0];
-  byKey('paper'+t).onclick({currentTarget:byKey('paper'+t)});
+  option('paper'+t).onclick({currentTarget:option('paper'+t)});
   const board=byClass('hw-board'); assert(board); resize();
   board.setPointerCapture=noop;
   const before=M.songJSON();
@@ -191,7 +204,7 @@ test('Paper cancellation drops the interrupted stroke',()=>{
 });
 test('canceled Paper erase leaves the writing in place',()=>{
   const t=A.hand.boards(M.song)[0];
-  byKey('paper'+t).onclick({currentTarget:byKey('paper'+t)});
+  option('paper'+t).onclick({currentTarget:option('paper'+t)});
   const board=byClass('hw-board');resize();board.setPointerCapture=noop;
   const contact={isPrimary:true,pointerType:'touch',clientX:80,clientY:78};
   const count=()=>A.hand.board(M.song,t).strokes.length;
@@ -207,7 +220,7 @@ test('canceled Paper erase leaves the writing in place',()=>{
 });
 test('a new song takes nothing from the Paper that was open',async()=>{
   const was=H.clone(M.song), t=A.hand.boards(M.song)[0];assert(t>=0);
-  byKey('paper'+t).onclick({currentTarget:byKey('paper'+t)});
+  option('paper'+t).onclick({currentTarget:option('paper'+t)});
   const board=byClass('hw-board');resize();board.setPointerCapture=noop;
   const contact={isPrimary:true,pointerType:'touch',clientX:80,clientY:78};
   fire(board,'pointerdown',contact);fire(win,'pointerup');fire(board,'pointerup');
@@ -273,7 +286,7 @@ test('moving a chalk and removing the track before it keeps the selection',()=>{
 });
 test('an open Paper follows its track and closes on removal',()=>{
   const t=A.hand.boards(M.song)[0];
-  byKey('paper'+t).onclick({currentTarget:byKey('paper'+t)});
+  option('paper'+t).onclick({currentTarget:option('paper'+t)});
   run('track.move',{from:t,to:2});
   assert.equal(+byClass('pl hw hs-paper-card').dataset.track,2);
   run('track.remove',{t:2});
@@ -283,13 +296,13 @@ test('duplicate chalk and follow the same track after a move and a deletion',()=
   run('sticky.put',{t:0,id:'pump',bar:2});
   run('track.lock',{t:0,to:'chord'});
   const tr=M.song.tracks[0];
-  const chalk=byKey('chalk0');
+  const chalk=byKey('in-hand');
   if(!byClass('hs-paper-wrap').hidden)byKey('close-paper').onclick();
   chalk.onclick({currentTarget:chalk});
   menu[1].find(i=>i.label==='Duplicate chalk').go();
   const copy=M.song.tracks[+byClass('pl hw hs').dataset.track];
   for(const k of ['patch','lock','stickies'])assert.deepEqual(copy[k],tr[k],k);
-  assert.deepEqual(copy.chalk.strokes,[]);
+  assert.deepEqual(copy.chalk?.strokes||[],[]);
   const music=track=>track.patterns.map(p=>p.notes.map(({ink,...n})=>n));
   assert.deepEqual(music(copy),music(tr));
   assert(!copy.patterns.some(p=>p.chalk||p.notes.some(n=>n.ink)));
@@ -300,7 +313,7 @@ test('duplicate chalk and follow the same track after a move and a deletion',()=
 });
 
 test('zoom out to reach a transition and extend the song on a phone',()=>{
-  byKey('zoom-fit').onclick();
+  boardOption('zoom-fit').onclick();
   assert.equal(byKey('transition-0')?.tagName,'BUTTON');
   for(let i=0;i<4;i++)fire(sheet,'keydown',{key:'-'});
   const extend=byKey('add-bars'), bars=window.S88Edits.songBars(M.song);
@@ -311,7 +324,7 @@ test('drum margin is a named button and a pad is announced',()=>{
   run('chalk.new',{kind:'drums'});
   const t=M.song.tracks.length-1;
   run('chalk.draw',{t,strokes:[K.stroke(1,[[0,50,80]])]});
-  byKey('chalk'+t).onclick({currentTarget:byKey('chalk'+t)});
+  option('chalk'+t).onclick({currentTarget:option('chalk'+t)});
   const pad=byKey('pad-0');assert.equal(pad?.tagName,'BUTTON');
   sheet.focus();fire(sheet,'keydown',{key:'ArrowRight'});
   assert(byClass('hw-read').textContent.includes(pad['aria-label']));
@@ -320,22 +333,22 @@ test('shortcuts from a drawing button',()=>{
   const box=byClass('pl hw hs'), b=byKey('bar-0');
   b.focus();fire(b,'keydown',{key:'e'});
   assert.equal(box.dataset.tool,'rubber');
-  for(const key of '123456EV-=0[]') assert.equal(fire(byKey('zoom-fit'),'keydown',{key}),false,key);
+  for(const key of '123456EV-=0[]') assert.equal(fire(byKey('in-hand'),'keydown',{key}),false,key);
   assert.equal(fire(b,'keydown',{key:' '}),true);
   assert.equal(fire(b,'keydown',{key:'Enter'}),true);
-  const slider=byKey('zoom-fit');
+  const slider=byKey('in-hand');
   slider.closest=sel=>sel.includes('slider');
   try { assert(fire(slider,'keydown',{key:'1'})); } finally {delete slider.closest;}
 
 });
 test('opening Paper blocks background focus',()=>{
   run('hand.use',{preset:'chalk',fresh:true});
-  const b=byKey('paper'+A.hand.boards(M.song)[0]);
+  const b=option('paper'+A.hand.boards(M.song)[0]);
   b.onclick({currentTarget:b});
   try {assert(sheet.inert);} finally {byKey('close-paper').onclick();}
 });
 test('undo duplicate returns to the source Paper',()=>{
-  const t=A.hand.boards(M.song)[0],b=byKey('paper'+t);
+  const t=A.hand.boards(M.song)[0],b=option('paper'+t);
   b.onclick({currentTarget:b});byKey('duplicate').onclick();
   assert.notEqual(+byClass('pl hw hs-paper-card').dataset.track,t);
   window.S88Doc.undo();
@@ -392,25 +405,26 @@ test('Canvas assigns an unused loop, changes the instrument and jumps to the exa
     enter:q=>entered=q,openCard:(...args)=>card=args});
   await new Promise(resolve=>setImmediate(resolve));resize();
   globalThis.innerWidth=390;resize();
-  assert.ok(byKey('sec-0'));
-  assert.ok(!byKey('sections'));
-  assert.ok(!byKey('sec-add'));
-  byKey('loop-more').onclick({currentTarget:byKey('loop-more')});
+  assert.ok(boardOption('sec-0'));
+  assert.ok(!boardOption('sections'));
+  assert.ok(!boardOption('sec-add'));
+  boardOption('loop-more').onclick({currentTarget:boardOption('loop-more')});
   const add=menu[1].find(q=>q.label===window.S88L10n.t('sheet-loop-add'));
   assert(add && !add.check);
   globalThis.innerWidth=1440;resize();
-  byKey('pat-1').onclick();
+  boardOption('pat-1').onclick();
   assert.equal(M.song.scenes[0].pats[1],1);
-  byKey('sec-add').onclick();byKey('sec-1').onclick();
+  boardOption('sec-add').onclick();boardOption('sec-1').onclick();
   assert.equal(bar,8);
-  assert.equal(byKey('sec-1')['aria-pressed'],'true');
-  assert.equal(byKey('sec-0')['aria-pressed'],'false');
+  assert.equal(boardOption('sec-1')['aria-pressed'],'true');
+  assert.equal(boardOption('sec-0')['aria-pressed'],'false');
   globalThis.innerWidth=390;resize();
-  assert.ok(byKey('loop-more'),'a phone folds the row instead of scrolling it');
-  assert.ok(!byKey('sec-0'));
+  assert.ok(boardOption('loop-more'),'a phone folds the row instead of scrolling it');
+  assert.ok(!boardOption('sec-0'));
   globalThis.innerWidth=1440;resize();
-  const b=byKey('instrument'), before=M.song.tracks[1].patch;
-  b.onclick({currentTarget:b});
+  const before=M.song.tracks[1].patch;
+  byKey('in-hand').onclick();
+  menu[1].find(q=>q?.label?.startsWith('Sound ·')).go();
   menu[1].find(x=>x.label===A.chalk.name('flute')).go();
   assert.notDeepEqual(M.song.tracks[1].patch,before);
   window.S88Doc.undo();
@@ -422,24 +436,24 @@ test('Canvas assigns an unused loop, changes the instrument and jumps to the exa
   assert.deepEqual(entered,{id:'room',table:'@plate='+slot});
   run('room.add',{kind:'camera'});
   const camera=A.tabletop().things.at(-1).slot;
-  byKey('camera-'+camera).onclick();
+  boardOption('camera-'+camera).onclick();
   assert.deepEqual(entered,{id:'room',table:'@plate='+camera});
   run('insert.add',{t:1,type:'DELAYLAB'});
-  byKey('fx-1-0').onclick();
+  boardOption('fx-1-0').onclick();
   assert.deepEqual(card,[1,'fx1.0']);
   run('track.add',{mode:4});
   const audio=M.song.tracks.length-1;
   A.selectTrack(audio);
   run('clip.add',{clip:{media:9001,at:16}});
-  byKey('clip-'+audio+'-0').onclick();
+  boardOption('clip-'+audio+'-0').onclick();
   assert.deepEqual(card,[audio,'clip'+audio+'.0',16]);
-  byKey('sec-0').onclick();
+  boardOption('sec-0').onclick();
   run('room.add',{kind:'singer'});
   const singer=M.song.tracks.length-1;
   A.selectTrack(singer);
   run('note.add',{notes:[{s:0,n:60,l:6,v:95}]});
   run('words.flow',{text:'blue'});
-  byKey('words-'+singer).onclick();
+  boardOption('words-'+singer).onclick();
   assert.deepEqual(card,[singer,'words',0,0]);
 });
 test('Room plus creates and assigns one loop with one undo',async()=>{
@@ -452,4 +466,70 @@ test('Room plus creates and assigns one loop with one undo',async()=>{
   assert.equal(M.song.tracks[0].patterns.length,was.tracks[0].patterns.length+1);
   d.undo();
   assert.deepEqual(M.song,was);
+});
+
+test('300 bars, 24 tracks and live transforms during playback: erase and move never edit or walk clips during contact',async()=>{
+  window.S88HandSheet.stop();
+  await C.exec('song.init',{},{confirmed:true});
+  const doc=window.S88Doc,s=H.clone(M.song);
+  const notes=Array.from({length:64},(_,i)=>({s:i,n:60+i%5,l:1,v:90}));
+  const tr=s.tracks[1];
+  s.tracks=Array.from({length:24},(_,i)=>({...H.clone(tr),name:'Part '+i,mode:0,follow:'OFF',
+    patterns:[{...tr.patterns[0],len:64,notes:H.clone(notes)}],cur:0}));
+  s.scenes=s.scenes.map(sc=>({...sc,pats:s.tracks.map(()=>0)}));
+  s.sections=Array.from({length:75},()=>({...s.sections[0],repeat:1,bars:4}));
+  doc.load(s);
+  const program={name:'First voice',rows:1,cols:1,cells:[{r:0,c:0,tile:'voice',params:{voice:1}}]};
+  for (const t of [0,8,16,23]) {
+    run('transform.apply',{t,p:0,program,live:true,separateVoices:false});
+    assert(M.song.tracks[t].patterns[0].transform.live);
+  }
+  document.querySelector=()=>null;
+  playing=true;step=0;
+  window.S88HandSheet.mount(el,{selectedTrack:()=>0});
+  await new Promise(resolve=>setImmediate(resolve));resize();frame(0);
+  const sheet=byClass('hs-sheet'), cells=window.S88Cells, old=cells.notes;
+  assert.equal(K.board(M.song,0).strokes.length,4800);
+  const before=M.song, history=doc.history.length;
+  const times=[];
+  try {
+    for(const key of ['v','e']) {
+      fire(sheet,'keydown',{key});
+      assert.equal(byClass('pl hw hs').dataset.tool,key==='e'?'rubber':'select');
+      if (key==='e') {
+        byKey('tool-rubber').onclick();
+        menu[1][0].find(b=>b.dataset.k==='rub-scope').onclick();
+      }
+      cells.notes=()=>assert.fail('walked clips under the pointer');
+      fire(sheet,'pointerdown',{clientX:55,clientY:262});
+      for(let i=1;i<121;i++) {
+        const start=wall.now();
+        fire(win,'pointermove',{clientX:55+2*i,clientY:262+Math.sin(i/4)*10});
+        step+=.03;frame(i*16);
+        times.push(wall.now()-start);
+      }
+      cells.notes=old;
+      assert.equal(M.song,before);
+      fire(win,key==='v'?'pointercancel':'pointerup');
+    }
+    console.log('Canvas contact + mocked frame, ms', {max:Math.max(...times),p95:times.sort((a,b)=>a-b)[228]});
+    for(let i=0;i<100 && doc.history.length===history;i++) await H.tick(5);
+    assert.equal(doc.history.length,history+1);
+    assert(K.board(M.song,0).strokes.length<4800);
+    assert(K.board(M.song,23).strokes.length<4800);
+    doc.undo();assert.deepEqual(M.song,before);
+    byKey('in-hand').onclick();
+    const range=menu[1].find(e=>e?.class==='hs-bars');
+    const [clear,from,,to]=range.children;
+    from.value='9';to.value='16';from.oninput();
+    assert.equal(clear.disabled,false);
+    clear.onclick();
+    assert.equal(menu,null);
+    assert.equal(K.board(M.song,0).strokes.length,4800-128);
+    assert.equal(K.board(M.song,1).strokes.length,4800);
+    doc.undo();assert.deepEqual(M.song,before);
+  } finally {
+    cells.notes=old;
+    window.S88HandSheet.stop();
+  }
 });

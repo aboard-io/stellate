@@ -1159,6 +1159,8 @@ declare var S88SongSpl: { write(song: any): string; build(data: any): any; alone
 declare var S88GmTable: any;
 
 interface Note {
+  layer?: number;
+  band?: number;
   vc?: number;
   sp?: number;
   tup?: number[];

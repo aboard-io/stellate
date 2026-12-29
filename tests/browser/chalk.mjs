@@ -16,13 +16,14 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await p.waitForFunction(() => S88C.can('chalk.new', { kind: 'melody' }));
   await p.waitForTimeout(300);
   const shot = name => p.screenshot({ path: join(shots, `sheet-${name}-${width}.png`) });
-  const part = id => p.locator(`.hs [data-k="${id}"]`).first();
+  const part = id => p.locator(`[data-k="${id}"]`).first();
   const cdp = phone ? await p.page.context().newCDPSession(p.page) : null;
   // Fractions within the drawing surface, below the rail and right of the labels.
   async function surface() {
     const sheet = await p.locator('.hs-sheet').boundingBox(), rail = await p.locator('.hs-note-rail').boundingBox();
-    const { x, width } = await p.locator('.hs-notes').boundingBox(), y = rail.y + rail.height;
-    return { x, width, y, height: sheet.y + sheet.height - y };
+    const first=await p.locator('.hs-target[data-k^=bar-]').first().boundingBox();
+    const x=first.x, y=rail?rail.y+rail.height:first.y+first.height;
+    return {x,width:sheet.x+sheet.width-x,y,height:sheet.y+sheet.height-y};
   }
   let b = await surface();
   async function drum(pad) {
@@ -38,7 +39,15 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     else { await p.mouse.move(X(l[0][0]), Y(l[0][1])); await p.mouse.down(); for (const q of l.slice(1)) { await p.mouse.move(X(q[0]), Y(q[1])); await p.waitForTimeout(ms); } await p.mouse.up(); }
     await p.waitForTimeout(80);
   }
-  const press = async id => { if (id === 'undo' && !phone) { await p.page.evaluate(() => S88Doc.undo()); return void await p.waitForTimeout(80); } await (phone ? part(id).tap() : part(id).click()); await p.waitForTimeout(80); };
+  const press = async id => {
+    if (['lock','new-paper','new-drums','new-melody'].includes(id)||/^chalk\d+$/.test(id)) await press('in-hand');
+    if (['cut','paste','copy'].includes(id)) await press('tool-select');
+    if (id==='tool-scribble' && phone) { await press('tool-line'); id='choose-scribble'; }
+    if (id.startsWith('zoom-')) await press('board');
+    await (phone ? part(id).tap() : part(id).click());
+    if (id.startsWith('zoom-')) await p.page.keyboard.press('Escape');
+    await p.waitForTimeout(80);
+  };
   const state = () => p.evaluate(() => { const box = document.querySelector('.hs'), t = +box.dataset.track, s = S88.song; return { t, tracks: s.tracks.length, name: s.tracks[t]?.name, strokes: s.tracks[t]?.chalk?.strokes || [], notes: s.tracks[t] ? S88Chalk.notes(s, t) : [], saved: s.tracks[t] ? S88Chalk.saved(s, t) : null, chosen: +box.dataset.chosen }; });
 
   // ---- it fits, and looking changes nothing
@@ -54,15 +63,17 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
         r.left >= sheet.left - .5 && r.top >= sheet.top - .5 && r.right <= sheet.right + .5 && r.bottom <= sheet.bottom + .5;
     });
     const overlays = new Set(drawn.map(e => e.dataset.k));
-    return { named, wide: document.documentElement.scrollWidth <= innerWidth, paper: document.querySelector('.hs-sheet').getBoundingClientRect().height / innerHeight,
+    return { named, wide: document.documentElement.scrollWidth <= innerWidth, paper: sheet.height / document.querySelector('.hs').clientHeight,
       small: all.filter(q => !overlays.has(q[0]) && (q[1].width < 36 || q[1].height < least)).map(q => q[0]), off: all.filter(q => q[1].right > innerWidth + .5 || q[1].left < 0 || q[1].bottom > innerHeight + 1).map(q => q[0]) };
   });
-  assert(fit.named && fit.wide && fit.paper > .5 && !fit.small.length && !fit.off.length, JSON.stringify(fit));
+  assert(fit.named && fit.wide && fit.paper >= .85 && !fit.small.length && !fit.off.length, JSON.stringify(fit));
   const before = await p.evaluate(() => JSON.stringify(S88.song));
   await shot('blank');
 
   // ---- a tune: heard while it is drawn, a track of its own, one Undo
   const meter = () => p.evaluate(ms => new Promise(done => { let top = 0; const from = performance.now(), look = () => { const n = S88.previewPattern(S88.song).tracks.length - 1; top = Math.max(top, S88.meters[n] || 0); performance.now() - from < ms ? setTimeout(look, 15) : done(top); }; look(); }), 900);
+  await press('new-melody');
+  b=await surface();
   const loud = meter();
   const tune = Array.from({ length: 60 }, (_, i) => [.08 + i * .009, .52 - .35 * Math.sin(i / 19)]);
   await draw(tune, 14);
@@ -72,6 +83,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   assert(now.notes[0].bend.length > 4);
   await press('undo');
   assert.equal(await p.evaluate(() => JSON.stringify(S88.song)), before, 'the chalk and its first mark are one Undo');
+  await press('new-melody');
   b = await surface();
   await draw(tune, 6);
 
@@ -85,8 +97,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   await shot('chords');
 
   // ---- drums on their own lines: ticks, and a scribble that is a roll
-  await press('more-chalks');
-  await p.locator('.pl-pop button', { hasText: /^Drums$/ }).first().click();
+  await press('new-drums');
   await p.waitForTimeout(120);
   const ticks = [.08, .36, .6];
   for (const x of ticks) {
@@ -139,14 +150,16 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   assert.equal((await state()).chosen, 1, 'second select');
   await press('copy');
   now = await state(); assert.equal(now.strokes.length, 2);
+  await press('tool-select');
   const [x, y, w, h] = await part('straighten').evaluate(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; }), at = await p.at(x, y);
   await p.mouse.move(at[0] + w * .2, at[1] + h / 2); await p.mouse.down(); await p.mouse.move(at[0] + w * .6, at[1] + h / 2, { steps: 5 }); await p.mouse.up();
   now = await state(); assert(now.strokes[1].q > 20 && !now.strokes[0].q, 'only what is chosen is straightened');
+  await p.page.keyboard.press('Escape');
   await shot('chosen');
   await press('undo'); assert(!(await state()).strokes[1].q, 'the whole drag is one Undo');
 
   // ---- zoom out & fit all on desktop, plus two-finger/wheel zoom
-  const bar = () => p.locator('.hs [data-k=loop]').textContent(), many = (await state()).strokes.length, was = await bar();
+  const bar = () => p.locator('.hs-target[data-k^=bar-]').nth(1).evaluate(e=>e.style.width), many = (await state()).strokes.length, was = await bar();
   await press('tool-line');
   b = await surface();
   if (phone) {
@@ -165,7 +178,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   assert.notEqual(await bar(), was, 'the paper did not zoom'); assert.equal((await state()).strokes.length, many);
 
   // ---- clear menu clears track and undoes cleanly
-  await press('clear-menu');
+  await press('in-hand');
   await p.locator('.pl-pop button', { hasText: /^Clear Violin/ }).click();
   await p.waitForTimeout(80);
   assert.equal((await state()).strokes.length, 0, 'clear menu cleared active chalk');
@@ -178,6 +191,11 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   assert(await p.evaluate(t => S88.song.tracks[t].patterns.some(q => q.notes.some(n => n.ink)), drums));
   await shot('saved');
 
+  await press('in-hand');
+  await press('add-layer');
+  assert.equal(await p.evaluate(()=>S88.song.tracks[+document.querySelector('.hs').dataset.track].chalk.active),1);
+  await press('undo');
+
   // ---- by keyboard
   await p.locator('.hs-sheet').focus();
   for (const k of ['ArrowRight', 'ArrowUp', ' ']) await p.page.keyboard.press(k);
@@ -186,12 +204,12 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
   // ---- how long a frame takes with a full sheet, while a hand draws
   const slow = await p.evaluate(async () => {
     const t = +document.querySelector('.hs').dataset.track;
+    S88C.exec('chalk.layer',{t,mono:false});
     for (let k = 0; k < 5; k++) S88C.exec('chalk.draw', { t, strokes: Array.from({ length: 20 }, (_, i) => S88Chalk.stroke(0, Array.from({ length: 60 }, (_, j) => [i * 1.5 + j * .02, 5400 + i * 80 + 60 * Math.sin(j / 5), 80]))) });
     const e = document.querySelector('.hs-sheet'), r = e.getBoundingClientRect(), go = (type, x, y) => e.dispatchEvent(new PointerEvent(type, { pointerId: 77, isPrimary: true, bubbles: true, clientX: r.x + x, clientY: r.y + y, pointerType: 'mouse' }));
     await new Promise(f => setTimeout(f, 600));
-    const rail = document.querySelector('.hs-note-rail').getBoundingClientRect();
-    const x = document.querySelector('.hs-notes').getBoundingClientRect().left - r.left + 12;
-    const y = (rail.bottom + r.bottom) / 2 - r.top;
+    const ruler=document.querySelector('.hs-target[data-k^=bar-]').getBoundingClientRect();
+    const x=ruler.left-r.left+12, y=(ruler.bottom+r.bottom)/2-r.top;
     const times = []; go('pointerdown', x, y);
     let last = performance.now();
     for (let i = 0; i < 60; i++) { await new Promise(f => requestAnimationFrame(f)); const n = performance.now(); times.push(n - last); last = n; go('pointermove', x + i * 3, y + 30 * Math.sin(i / 6)); }
@@ -224,6 +242,7 @@ for (const [width, height] of [[390, 844], [1440, 900]]) {
     await press('zoom-fit');
     await p.waitForTimeout(120);
   }
+  await press('stickies');
   await part('progressions').click();
   await p.locator('.pl-pop button', { hasText: 'ii – V – I' }).waitFor();
   await shot('sticky-prog');

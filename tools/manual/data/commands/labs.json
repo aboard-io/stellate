@@ -1746,8 +1746,24 @@
     "chalk.draw"
    ]
   },
+  "chalk.layer": {
+   "about": "Chooses a layer to draw on. Layers on the same track sound together.",
+   "args": {
+    "t": "Track number, starting at 0. Defaults to the selected track.",
+    "layer": "Layer number, starting at 0. Defaults to the layer in hand.",
+    "add": "Create a layer and choose it.",
+    "mono": "Replace notes in the stretch you draw over. Set this to `false` to keep both lines.",
+    "hide": "Hide this layer on Canvas.",
+    "mute": "Leave this layer out of playback and audio export."
+   },
+   "changes": "the layers of the track",
+   "example": "chalk.layer add=true mono=true",
+   "see": [
+    "chalk.draw"
+   ]
+  },
   "chalk.draw": {
-   "about": "Adds marks to the sheet of a track. The lock and the chords say which notes they are.",
+   "about": "Draws on the current layer. A mono layer replaces earlier notes in the same stretch.",
    "args": {
     "strokes": "A list of marks. In each, `k` is 0 for a line, 1 for dots, 2 for shade and 3 for a scribble, and `m` is a flat list, three numbers for a point: the time in 1/32 of a sixteenth from the start of the song, the pitch in cents (6000 is C4, and on drums 100 is one line of the kit), and how hard, 1 to 127.",
     "t": "The track that is drawn on, counted from 0. Without it, the selected one."
@@ -1768,7 +1784,7 @@
     "whole": "Remove the entire stroke.",
     "all": "Include every stroke."
    },
-   "needs": "a drawing on the track",
+   "needs": "notes or marks on the track",
    "changes": "the drawing of the track",
    "example": "chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]\nchalk.rub path=[[7, 6600], [9, 6700]] wide=0.5 high=300",
    "see": [
@@ -1776,15 +1792,15 @@
    ]
   },
   "chalk.remove": {
-   "about": "Takes whole marks off the sheet.",
+   "about": "Clears the selected marks, a range of bars or a whole track. Other passes of a repeated pattern keep their notes when you clear a range.",
    "args": {
-    "list": "The marks, by their numbers from 0. Without it, all of them.",
+    "list": "Mark numbers starting at 0, drawn marks first and Arrange notes next in time order. Omit to include all.",
     "t": "The track that is drawn on, counted from 0. Without it, the selected one.",
-    "from": "Start of the interval.",
-    "to": "End of the interval.",
+    "from": "First sixteenth to clear, starting at 0.",
+    "to": "First sixteenth to keep after the range.",
     "all": "Include every stroke."
    },
-   "needs": "a drawing on the track",
+   "needs": "notes or marks on the track",
    "changes": "the drawing of the track",
    "example": "chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]\nchalk.remove list=[0]",
    "see": [
@@ -1794,7 +1810,7 @@
   "chalk.change": {
    "about": "Moves, stretches, turns over or copies marks. They go to the lines of the place they come to.",
    "args": {
-    "list": "The marks, by their numbers from 0. Without it, all of them.",
+    "list": "Mark numbers starting at 0, drawn marks first and Arrange notes next in time order. Omit to include all.",
     "by": "How far to move them in time, in sixteenths.",
     "up": "How far to move them up, in cents.",
     "wide": "How many times as long they become.",
@@ -1803,7 +1819,7 @@
     "copy": "`true` leaves the marks and changes a copy.",
     "t": "The track that is drawn on, counted from 0. Without it, the selected one."
    },
-   "needs": "a drawing on the track",
+   "needs": "notes or marks on the track",
    "changes": "the drawing of the track",
    "example": "chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]\nchalk.change by=32 up=500 copy=true",
    "see": [
@@ -1814,10 +1830,10 @@
    "about": "Eases marks to the lines and the grid. Loudness, vibrato and glides stay as they were drawn, and 0 gives the drawing back.",
    "args": {
     "value": "How far, 0 to 100.",
-    "list": "The marks, by their numbers from 0. Without it, all of them.",
+    "list": "Mark numbers starting at 0, drawn marks first and Arrange notes next in time order. Omit to include all.",
     "t": "The track that is drawn on, counted from 0. Without it, the selected one."
    },
-   "needs": "a drawing on the track",
+   "needs": "notes or marks on the track",
    "changes": "the drawing of the track",
    "example": "chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]\nchalk.straighten value=60",
    "see": [

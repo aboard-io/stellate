@@ -17338,7 +17338,7 @@
   "group": "Commands",
   "number": "7.140",
   "path": "ref/cmd-labs",
-  "cells": 141,
+  "cells": 142,
   "heads": [
    {
     "id": "chalk-change",
@@ -17347,6 +17347,10 @@
    {
     "id": "chalk-draw",
     "text": "chalk.draw"
+   },
+   {
+    "id": "chalk-layer",
+    "text": "chalk.layer"
    },
    {
     "id": "chalk-new",

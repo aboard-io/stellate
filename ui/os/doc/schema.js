@@ -228,7 +228,7 @@ function build(M) {
   // in a SUB (section 19.1): id names a note for lines; lines end on this note, each from a note's id; group and place
   S.SUB_WHEN = ['PLAYS', 'RESTS']; S.SUB_THEN = ['PLAY', 'STOP']; S.SUB_HOW = ['RANDOM', 'IN TURN', 'SHUFFLE'];
   S.subLine = obj({ from: int(1, 1024, 1), when: oneOf(S.SUB_WHEN, 'PLAYS'), then: oneOf(S.SUB_THEN, 'PLAY') }, { req: ['from'] });
-  S.note = obj({ id: int(0, 1024, 0), lines: arr(S.subLine, 0, 48), group: int(0, 8, 0), place: int(0, 255, 0), s: int(0, 255, 0), n: int(0, 127, 60), l: num(0.01, 256, 1), v: int(1, 127, 100), p: int(0, 100, 100), c: int(0, 5, 0), r: int(1, 8, 1), o: num(-100, 100, 0), g: bit(0), a: bit(0),
+  S.note = obj({ layer: int(0, 4095, 0), band: bit(0), id: int(0, 1024, 0), lines: arr(S.subLine, 0, 48), group: int(0, 8, 0), place: int(0, 255, 0), s: int(0, 255, 0), n: int(0, 127, 60), l: num(0.01, 256, 1), v: int(1, 127, 100), p: int(0, 100, 100), c: int(0, 5, 0), r: int(1, 8, 1), o: num(-100, 100, 0), g: bit(0), a: bit(0),
     vc: int(1, 4, 1), sp: int(-2, 2, 0), tup: arr(int(1, 16, 1), 2, 3),
     w: str(24, ""), ph: str(64, ""), cl: int(-1, 400, -1), rv: int(0, 127, 64), f: num(0, 60, 0), j: int(0, 15, 0), fi: int(0, 5, 0), ink: int(0, 1e9, 0), x: S.noteX }, { req: ["s", "n"] }); // (rv: its release velocity, spec 57.3; j: how a bow or a breath joins it, docs/SCORE-PLAYER.md; fi: the finger printed for it, 1 a thumb; ink: it came from the track's sheet, chalk.js; vc/sp/tup: staff voice, spelling alteration, tuplet ratio)
   // version 3 (section 11): a pattern carries its mangles and its lanes. A lane's dst names what it moves: a perform
@@ -301,8 +301,8 @@ function build(M) {
   // (chalk.js). The engine is sent neither
   S.lock = obj({ to: str(80, 'key'), pull: num(0, 100, 100), grid: num(0.25, 16, 1), time: num(0, 100, 0), name: str(60, ''), steps: arr(num(0, 12800, 0), 0, 128), period: num(1, 12800, 1200), names: arr(str(16, ''), 0, 128),
     up: arr(int(-64, 128, 1), 0, 64), down: arr(int(-64, 128, 1), 0, 64) });
-  const chalkStroke = obj({ id: int(1, 1e9, 1), lock: nul(S.lock), k: int(0, 3, 0), fragment: bit(0), m: arr(int(0, 2 ** 32, 0), 3, 1200), q: num(0, 100, 0), sid: int(0, 1e9, 0), len: num(0, 256, 0), fine: num(-.5, .5, 0) }, { req: ['k', 'm'] });
-  S.chalk = obj({ lock: nul(S.lock), how: oneOf(['slide', 'keys'], 'slide'), hide: bit(0), strokes: arr(chalkStroke, 0, 1200), put: arr(int(0, 2 ** 23, 0), 0, 512), lines: arr(obj({ id: int(1, 1e9, 1), orig: chalkStroke }, { req: ['id', 'orig'] }), 0, 256) });
+  const chalkStroke = obj({ layer: int(0, 4095, 0), id: int(1, 1e9, 1), lock: nul(S.lock), k: int(0, 3, 0), fragment: bit(0), m: arr(int(0, 2 ** 32, 0), 3, 1200), q: num(0, 100, 0), sid: int(0, 1e9, 0), len: num(0, 256, 0), fine: num(-.5, .5, 0) }, { req: ['k', 'm'] });
+  S.chalk = obj({ active: int(0, 4095, 0), layers: arr(obj({ hide: bit(0), mute: bit(0), mono: bit(0) }), 0, 4096), lock: nul(S.lock), how: oneOf(['slide', 'keys'], 'slide'), hide: bit(0), strokes: arr(chalkStroke, 0, 1200), put: arr(int(0, 2 ** 23, 0), 0, 512), lines: arr(obj({ id: int(1, 1e9, 1), orig: chalkStroke }, { req: ['id', 'orig'] }), 0, 256) });
   S.pattern.fields.chalk = S.chalk;
   S.track = obj({
     lock: nul(S.lock), chalk: nul(S.chalk),

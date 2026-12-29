@@ -28,13 +28,14 @@ Table: Commands on this page
 | Command | What it does |
 | --- | --- |
 | [`chalk.change`](#chalk-change) | Moves, stretches, turns over or copies marks. |
-| [`chalk.draw`](#chalk-draw) | Adds marks to the sheet of a track. |
+| [`chalk.draw`](#chalk-draw) | Draws on the current layer. |
+| [`chalk.layer`](#chalk-layer) | Chooses a layer to draw on. |
 | [`chalk.new`](#chalk-new) | Adds a track to draw on, with a sound, a color and a lock of its own. |
 | [`chalk.noteLocal`](#chalk-notelocal) | Edit this pass on its own |
 | [`chalk.noteMove`](#chalk-notemove) | Move or resize a song note directly on the Canvas |
 | [`chalk.noteRemove`](#chalk-noteremove) | Remove a song note directly on the Canvas |
 | [`chalk.paste`](#chalk-paste) | Place the copied or cut marks onto this chalk at the chosen bar. |
-| [`chalk.remove`](#chalk-remove) | Takes whole marks off the sheet. |
+| [`chalk.remove`](#chalk-remove) | Clears the selected marks, a range of bars or a whole track. |
 | [`chalk.rub`](#chalk-rub) | Rubs out what is under a path. |
 | [`chalk.set`](#chalk-set) | Says how a chalk plays a line, and hides or shows its sheet. |
 | [`chalk.slice`](#chalk-slice) | Cut a drawn line into notes on the grid by key and scale |
@@ -209,7 +210,7 @@ Table: Arguments of chalk.change
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `list` | list | No |  |  | The marks, by their numbers from 0. Without it, all of them. |
+| `list` | list | No |  |  | Mark numbers starting at 0, drawn marks first and Arrange notes next in time order. Omit to include all. |
 | `by` | number | No |  |  | How far to move them in time, in sixteenths. |
 | `up` | number | No |  |  | How far to move them up, in cents. |
 | `wide` | number | No |  |  | How many times as long they become. |
@@ -218,7 +219,7 @@ Table: Arguments of chalk.change
 | `copy` | true or false | No |  |  | `true` leaves the marks and changes a copy. |
 | `track` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
 
-Needs: a drawing on the track. Changes: the drawing of the track.
+Needs: notes or marks on the track. Changes: the drawing of the track.
 
 ```spl alone
 chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]
@@ -241,7 +242,7 @@ See also: [`chalk.straighten`](cmd-labs.md#chalk-straighten).
 chalk.draw strokes=LIST [track=WHOLE]
 ```
 
-Adds marks to the sheet of a track. The lock and the chords say which notes they are.
+Draws on the current layer. A mono layer replaces earlier notes in the same stretch.
 
 Table: Arguments of chalk.draw
 
@@ -263,6 +264,37 @@ song.scenes[0].pats[0]: was 0, now 1
 ```
 
 See also: [`chalk.rub`](cmd-labs.md#chalk-rub).
+
+## chalk.layer
+
+```text
+chalk.layer [track=WHOLE] [layer=WHOLE] [add=TRUE] [mono=TRUE] [hide=TRUE] [mute=TRUE]
+```
+
+Chooses a layer to draw on. Layers on the same track sound together.
+
+Table: Arguments of chalk.layer
+
+| Argument | Type | Needed | Range | Default | Description |
+| --- | --- | --- | --- | --- | --- |
+| `track` | whole number | No |  |  | Track number, starting at 0. Defaults to the selected track. |
+| `layer` | whole number | No |  |  | Layer number, starting at 0. Defaults to the layer in hand. |
+| `add` | true or false | No |  |  | Create a layer and choose it. |
+| `mono` | true or false | No |  |  | Replace notes in the stretch you draw over. Set this to `false` to keep both lines. |
+| `hide` | true or false | No |  |  | Hide this layer on Canvas. |
+| `mute` | true or false | No |  |  | Leave this layer out of playback and audio export. |
+
+Changes: the layers of the track.
+
+```spl alone
+chalk.layer add=true mono=true
+```
+
+```result
+song.tracks[0].chalk: added a map
+```
+
+See also: [`chalk.draw`](cmd-labs.md#chalk-draw).
 
 ## chalk.new
 
@@ -320,7 +352,7 @@ song.tracks[2].patterns length: was 1, now 2
 song.scenes[0].pats[2]: was 0, now 1
 ```
 
-See also: [`chalk.draw`](cmd-labs.md#chalk-draw), [`chalk.new`](cmd-labs.md#chalk-new), [`chalk.noteMove`](cmd-labs.md#chalk-notemove), [`chalk.noteRemove`](cmd-labs.md#chalk-noteremove).
+See also: [`chalk.layer`](cmd-labs.md#chalk-layer), [`chalk.new`](cmd-labs.md#chalk-new), [`chalk.noteMove`](cmd-labs.md#chalk-notemove), [`chalk.noteRemove`](cmd-labs.md#chalk-noteremove).
 
 ## chalk.noteMove
 
@@ -416,20 +448,20 @@ See also: [`chalk.noteMove`](cmd-labs.md#chalk-notemove), [`chalk.noteRemove`](c
 chalk.remove [list=LIST] [from=NUMBER] [to=NUMBER] [pad=WHOLE] [all=TRUE] [track=WHOLE]
 ```
 
-Takes whole marks off the sheet.
+Clears the selected marks, a range of bars or a whole track. Other passes of a repeated pattern keep their notes when you clear a range.
 
 Table: Arguments of chalk.remove
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
-| `list` | list | No |  |  | The marks, by their numbers from 0. Without it, all of them. |
-| `from` | number | No |  |  | Start of the interval. |
-| `to` | number | No |  |  | End of the interval. |
+| `list` | list | No |  |  | Mark numbers starting at 0, drawn marks first and Arrange notes next in time order. Omit to include all. |
+| `from` | number | No |  |  | First sixteenth to clear, starting at 0. |
+| `to` | number | No |  |  | First sixteenth to keep after the range. |
 | `pad` | whole number | No |  |  | The drum pad, from 0. |
 | `all` | true or false | No |  |  | Include every stroke. |
 | `track` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
 
-Needs: a drawing on the track. Changes: the drawing of the track.
+Needs: notes or marks on the track. Changes: the drawing of the track.
 
 ```spl alone
 chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]
@@ -465,7 +497,7 @@ Table: Arguments of chalk.rub
 | `all` | true or false | No |  |  | Include every stroke. |
 | `track` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
 
-Needs: a drawing on the track. Changes: the drawing of the track.
+Needs: notes or marks on the track. Changes: the drawing of the track.
 
 ```spl alone
 chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]
@@ -551,10 +583,10 @@ Table: Arguments of chalk.straighten
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `value` | number | Yes |  |  | How far, 0 to 100. |
-| `list` | list | No |  |  | The marks, by their numbers from 0. Without it, all of them. |
+| `list` | list | No |  |  | Mark numbers starting at 0, drawn marks first and Arrange notes next in time order. Omit to include all. |
 | `track` | whole number | No |  |  | The track that is drawn on, counted from 0. Without it, the selected one. |
 
-Needs: a drawing on the track. Changes: the drawing of the track.
+Needs: notes or marks on the track. Changes: the drawing of the track.
 
 ```spl alone
 chalk.draw strokes=[{k: 0, m: [0, 6000, 80, 256, 6700, 100, 512, 6400, 60]}]

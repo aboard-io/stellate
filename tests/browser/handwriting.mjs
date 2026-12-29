@@ -38,15 +38,24 @@ async function rail(width) {
       assert(target.y >= rail.y && target.y + target.height <= rail.y + rail.height);
       assert(target.x >= rail.x && target.x + target.width <= row.x);
     }
+    assert(await p.locator('.hs-note-rail').isHidden());
+    const coverage=await p.evaluate(()=>{
+      const canvas=document.querySelector('.hs-sheet'), ledge=document.querySelector('.hs-foot');
+      return {height:canvas.clientHeight/canvas.parentElement.clientHeight,overflow:ledge.scrollWidth-ledge.clientWidth};
+    });
+    assert(coverage.height>=.85 && coverage.overflow<=1,JSON.stringify(coverage));
+    await p.locator('[data-k=stickies]').click();
     await checkMargin();
     const history = () => p.evaluate(() => S88Doc.history.length);
     const start = await history();
-    await p.locator('.hs [data-k=new-drums]').click();
+    await p.locator('[data-k=in-hand]').click();
+    await p.locator('.hs-pop [data-k=new-drums]').click();
     await tap('add');
     assert.equal(await part('riser').count(), 0);
     assert.match(await p.locator('.hs-note-pop').innerText(), /pitched instrument/);
     await p.keyboard.press('Escape');
-    await p.locator('.hs [data-k=new-melody]').click();
+    await p.locator('[data-k=in-hand]').click();
+    await p.locator('.hs-pop [data-k=new-melody]').click();
     await tap('add');
     assert.equal(await p.locator('.hs-note-pop .mood').count(), 12);
     assert(await p.locator('.hs-note-pop button').evaluateAll(bs => bs.every(b => b.offsetHeight >= 44 && b.title)));
@@ -104,7 +113,8 @@ async function at(width) {
     errors, viewport: { width, height: 820 }, isMobile: phone, hasTouch: phone, deviceScaleFactor: 2,
   });
   await p.waitForFunction(() => S88C.can('hand.use', { preset: 'paper' }));
-  await (phone ? p.locator('.hs [data-k=new-paper]').tap() : p.locator('.hs [data-k=new-paper]').click());
+  await p.locator('[data-k=in-hand]').click();
+  await (phone ? p.locator('.hs-pop [data-k=new-paper]').tap() : p.locator('.hs-pop [data-k=new-paper]').click());
   await p.locator('.hs-paper-card .hw-board').waitFor();
   await p.waitForTimeout(250);
   const shot = name => p.screenshot({ path: join(shots, `handwriting-${name}-${width}.png`) });

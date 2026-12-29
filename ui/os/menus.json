@@ -1539,6 +1539,7 @@
 "hand.notes": "Track > Handwriting > Chalk hits to notes",
 "hand.lane": "Track > Handwriting > Stroke to lane",
 "track.lock": "Track > Lock",
+"chalk.layer": "Track > Handwriting > Sketch > Layer",
 "chalk.new": "Track > Handwriting > Sketch > New",
 "chalk.draw": "Track > Handwriting > Sketch > Draw",
 "chalk.rub": "Track > Handwriting > Sketch > Rub",

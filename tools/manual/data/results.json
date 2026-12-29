@@ -1860,6 +1860,7 @@
  "8f350502ce70": "5 kicks",
  "8f49e6764b1c": "song.tracks[2].patch.ops[0].type: was \"TABLE\", now \"FM6\"\nsong.tracks[2].patch.ops[0].pos: was 85, now 64\nsong.tracks[2].patch.ops[0].fm: added a list of 155",
  "8f4dbac63f80": "song.video.motion length: was 1, now 0",
+ "8f4de436a90b": "song.tracks[0].chalk: added a map",
  "8f5e20335bbb": "",
  "8f6749dda1af": "{kind: \"SCENE\", name: \"Contact print\", scene: \"negative1\", every: 4, layer: 3, fx: [{type: \"STRIPS\", amount: 50, seed: 1, drive: \"HELD\", with: {kind: \"SCENE\", name: \"Negative 2\", scene: \"negative2\", e",
  "8f7a9fe5cdb0": "song.video: added a map",

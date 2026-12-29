@@ -20,6 +20,80 @@ module.exports = (H, assert) => {
   const written = t => Cells.clips(M.song, t).flatMap(c => Cells.notes(M.song, t, c)).map(h => ({ at: h.at + (h.note.o || 0) / 100, ...h.note }));
 
   return {
+    async 'chalk: private passes, one undo, overlapping voices and a band'() {
+      const t=await sheet(), tr=M.song.tracks[t], scene=E.sceneOf(M.song,0);
+      const notes=[{s:0,n:60,l:10,v:82},{s:0,n:72,l:12,v:96},
+        ...[60,64,67].map(n=>({s:12,n,l:4,v:84}))];
+      doc.dispatch([O.set(['tracks',t,'patterns',0],{...tr.patterns[0],len:16,notes}),
+        O.set(['scenes',M.song.scenes.indexOf(scene),'pats'],scene.pats.map((p,k)=>k===t?0:p)),
+        O.set(['sections'],[0,1].map(()=>({...M.song.sections[0],bars:2,repeat:1})))]);
+      const before=text(), board=()=>K.board(M.song,t);
+      assert.equal(board().layers.length,3);
+      assert.deepEqual(board().strokes.slice(0,5).map(q=>q.layer),[1,0,2,2,2]);
+      assert.equal(board().bands.size,1);
+      assert(C.can('chalk.remove',{t,from:16,to:32}));
+      C.exec('chalk.remove',{t,from:16,to:32});
+      assert.deepEqual(written(t).map(n=>n.at),[0,0,12,12,12,32,32,44,44,44,48,48,60,60,60]);
+      doc.undo();assert.equal(text(),before);
+      C.exec('chalk.rub',{t,path:[[5,7000],[5,7400]],wide:1,high:40});
+      assert.deepEqual(written(t).filter(n=>n.n===72).map(n=>[n.at,n.l]),[[0,4],[6,6],[16,12],[32,12],[48,12]]);
+      doc.undo();assert.equal(text(),before);
+      C.exec('chalk.change',{t,list:[1],by:1,up:100,copy:true});
+      assert.equal(written(t).filter(n=>n.n===73).length,1);
+      doc.undo();assert.equal(text(),before);
+      C.exec('chalk.change',{t,list:[1],by:1,up:100});
+      assert.equal(written(t).filter(n=>n.n===72).length,3);
+      assert.equal(written(t).filter(n=>n.n===73).length,1);
+      doc.undo();assert.equal(text(),before);
+    },
+    async 'chalk: redraw a repeated Arrange melody and clear bars 9 through 16'() {
+      const t=await sheet(), tr=M.song.tracks[t], sc=E.sceneOf(M.song,0);
+      const notes=[{s:0,n:60,l:12,v:80,w:'la'},{s:0,n:72,l:10,v:92}];
+      doc.dispatch([O.set(['tracks',t,'patterns',0],{...tr.patterns[0],len:16,notes}),
+        O.set(['scenes',M.song.scenes.indexOf(sc),'pats'],sc.pats.map((p,i)=>i===t?0:p)),
+        O.set(['sections'],[0,1,2].map(()=>({...M.song.sections[0],bars:8,repeat:1})))]);
+      const before=text();
+      draw(t,slope(132,6700,136,6700));
+      assert.deepEqual(written(t).filter(n=>n.at>=128 && n.at<144).map(n=>[n.at,n.n,n.l]),
+        [[128,60,12],[128,72,4],[132,67,4],[136,72,2]]);
+      assert(written(t).filter(n=>n.n===60).every(n=>n.w==='la'));
+      assert.equal(written(t).filter(n=>n.n===72 && n.l===10).length,23);
+      doc.undo();assert.equal(text(),before);
+      C.exec('chalk.remove',{t,from:128,to:256});
+      assert.equal(written(t).length,32);
+      assert(written(t).every(n=>n.at<128 || n.at>=256));
+      doc.undo();assert.equal(text(),before);
+    },
+    async 'chalk: mono replaces only its stretch, layers sound together and survive saving'() {
+      const t=await sheet();
+      draw(t,slope(0,6000,12,6000));
+      draw(t,slope(4,6700,8,6700));
+      assert.deepEqual(heard(t).map(z=>[z.at,z.len]),[[0,4],[4,4],[8,4]]);
+      C.exec('chalk.layer',{t,add:true});
+      draw(t,slope(0,7200,12,7200));
+      assert.equal(written(t).length,4);
+      assert.equal(written(t).find(n=>n.n===72).vc,2);
+      const before=text();
+      C.exec('chalk.layer',{t,mute:true,hide:true});
+      const s=JSON.parse(text());
+      assert.deepEqual(window.S88Schema.validate(s),[]);
+      assert.equal(K.board(s,t).layers[1].hide,1);
+      const out=window.S88Hosts.expand(s,false);
+      assert(!out.tracks[t].patterns.some(p=>p.notes.some(n=>n.n===72)));
+      doc.undo();assert.equal(text(),before);
+      C.exec('chalk.layer',{t,mono:false});
+      draw(t,slope(0,6500,12,6500));
+      assert.equal(written(t).length,5);
+      const script=window.S88SongSpl.write(M.song);
+      const voices=()=>written(t).map(n=>[n.at,n.n,n.l,n.layer,n.vc]);
+      const wanted=voices();
+      C.exec('chalk.remove',{t});
+      const ran=await window.S88Spl.run(script,A.splHost);
+      assert(ran.ok,ran.error);
+      assert.deepEqual(voices(),wanted);
+      assert.equal(M.song.tracks[t].chalk.active,1);
+      assert.equal(M.song.tracks[t].chalk.layers[1].mono,0);
+    },
     async 'chalk: notes from Arrange are erased and cleared like marks'() {
       H.reset?.(); await A.chalk.ready(); await A.worldReady();
       const count = t => M.song.tracks[t].patterns.reduce((n, p) => n + p.notes.length, 0);
@@ -30,8 +104,8 @@ module.exports = (H, assert) => {
         O.set(['tracks', drum, 'patterns', 0, 'notes'], [{ s: 0, n: 36, v: 100 }, { s: 4, n: 38, v: 100 }]),
         ...M.song.scenes.map((x, i) => O.set(['scenes', i, 'pats'], x.pats.map((q, k) => (k === t || k === drum ? 0 : q))))], { label: 'Notes' });
       const was = text(); assert.equal(K.of(M.song.tracks[t]).strokes.length, 0);
-      assert.notEqual(C.exec('chalk.rub', { t, path: [[4, 6000], [5, 6000]], wide: .5, high: 80 }), false);
-      assert.equal(count(t), 2); doc.undo(); assert.equal(text(), was);
+      assert.notEqual(C.exec('chalk.rub', { t, path: [[4, 6000], [5, 6000]], wide: .5, high: 80, whole: true }), false);
+      assert.deepEqual(written(t).filter(n=>n.at<12).map(n=>n.at),[0,8]); doc.undo(); assert.equal(text(), was);
       assert(C.can('chalk.remove', { t })); C.exec('chalk.remove', { t });
       assert.equal(count(t), 0); assert.equal(count(drum), 2); doc.undo(); assert.equal(text(), was);
       const pad = M.padOf(M.song.tracks[drum], 38);
@@ -255,6 +329,7 @@ module.exports = (H, assert) => {
 
       // Whole-stroke erase on pitched melody
       const m = await sheet('melody');
+      C.exec('chalk.layer', { t:m, mono:false });
       draw(m, slope(0, 6400, 16, 6400), K.stroke(2, [[0, 6700, 80], [8, 6700, 80]]));
       C.exec('chalk.rub', { t: m, path: [[4, 6700]], wide: .6, high: 80, whole: true });
       assert.equal(K.of(M.song.tracks[m]).strokes.length, 1, 'whole chord band removed');

@@ -354,6 +354,7 @@ This index lists every function, library function, command and block word of SPL
 - [chair3](lib-genres.md#chair3), The genres library
 - [chalk.change](cmd-labs.md#chalk-change), Lab commands
 - [chalk.draw](cmd-labs.md#chalk-draw), Lab commands
+- [chalk.layer](cmd-labs.md#chalk-layer), Lab commands
 - [chalk.new](cmd-labs.md#chalk-new), Lab commands
 - [chalk.noteLocal](cmd-labs.md#chalk-notelocal), Lab commands
 - [chalk.noteMove](cmd-labs.md#chalk-notemove), Lab commands

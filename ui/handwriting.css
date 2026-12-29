@@ -360,3 +360,64 @@ body.room-inside .hw { height: 100% }
 .hs .hs-target[data-k^="chord-"] { cursor: inherit }
 .hs .hs-target[data-k=progressions] { color: #32290a }
 .hs .hs-target:focus-visible { outline: 3px solid #ffb347; outline-offset: -3px; z-index: 1 }
+
+/* One wooden ledge. Keep the writing surface the same size for every tool. */
+.hw.hs .hs-foot {
+  --tap: 44px;
+  display: grid;
+  grid-template-columns: minmax(80px, 180px) minmax(320px, 530px) 44px auto;
+  gap: 10px;
+  justify-content: center;
+  padding: 4px 8px max(4px, env(safe-area-inset-bottom));
+}
+.hs-foot .hs-tools { width: 100%; box-sizing: border-box; gap: 1px; padding: 2px }
+.hs .hs-foot .hs-tools button { width: auto; flex: 1 1 0; min-width: 44px; height: 44px; padding: 0; position: relative }
+.hs-foot .hs-tools [aria-pressed=true]::after {
+  content: ''; position: absolute; right: 4px; bottom: 4px; border: 3px solid transparent;
+  border-right-color: currentColor; border-bottom-color: currentColor; opacity: .64;
+}
+.hs .hs-foot .hs-chalk { min-width: 0; height: 44px; border-radius: 5px; background: #35200f; font-weight: 700 }
+.hs-foot .hs-chalk span { flex: 1; text-align: left; min-width: 0 }
+.hs-foot .hs-chalk b { font: 700 12px/20px system-ui; background: #fff1ce; color: #412b1a; padding-inline: 5px }
+.hs .hs-foot .pl-b { min-width: 44px; min-height: 44px; color: #fff5e2; box-shadow: none; background: #38231280 }
+.hs .hs-foot [data-k=undo] { display: inline-flex; background: none; border-radius: 50% }
+.hs .hs-foot .pl-b:hover, .hs .hs-foot .hs-chalk:hover { background: #301c0f }
+.hs .hs-corner {
+  position: absolute; inset: 0 auto auto 0; width: 44px; height: 44px; padding: 0;
+  font: 700 18px/44px system-ui; color: #382713;
+  background: linear-gradient(135deg,#f4dd87 73%,#bda95f 73%) center / 24px 24px no-repeat;
+}
+.hs-pop.pl-pop { --tap: 44px; box-sizing: border-box; width: min(376px, 100vw - 16px); padding: 8px; overflow-x: hidden }
+.pl .hs-pop.pl-pop button, .hs-pop .rg, .hs-pop select { min-width: 44px; min-height: 44px }
+.hs-pop .hs-picks, .hs-pop .hs-options, .hs-pop .hs-zoom, .hs-pop .hs-acts, .hs-pop .pl-seg {
+  display: flex; gap: 4px; flex-wrap: wrap; margin-block: 4px; align-items: center;
+}
+.hs-pop .hs-picks { max-height: min(30vh, 144px); overflow-y: auto }
+.hs-pop .hs-picks:empty { display: none }
+.hs-pop .hs-picks .pl-b, .hs-pop .hs-acts .pl-b {
+  flex: 1 1 auto; max-width: 100%; background: #e9edeb; box-shadow: none; white-space: normal; overflow-wrap: anywhere;
+}
+.hs-pop .hs-picks .pl-b[aria-pressed=true], .hs-pop .hs-acts .pl-b[aria-pressed=true] { background: #243730; color: #fff9ed }
+.hs-pop .hs-options .rg, .hs-pop .hs-zoom [data-k=zoom-fit] { flex: 1 1 125px }
+.hs-pop .hs-loops { flex-wrap: wrap; padding: 0; background: transparent }
+.hs-pop .hs-loops .pl-b { max-width: 100%; color: #29332f; background: #edf1ee }
+.hs-pop .hs-acts .rg { flex-basis: 100% }
+.hs-pop .hs-bars { display: grid; grid-template-columns: 1fr 66px auto 66px; align-items: center; gap: 4px }
+.hs-pop .hs-bars input { min-width: 0; height: 44px; box-sizing: border-box; font: inherit; text-align: center;
+  border: 1px solid var(--pl-line); border-radius: 5px; background: #fff; color: #243730 }
+.hs-pop .hs-bars .pl-b { background: transparent; box-shadow: none; justify-content: start }
+@media (max-width: 710px) {
+  .hw.hs .hs-foot { grid-template-columns: 1fr minmax(182px, 46vw) 44px 44px; gap: 2px; padding-inline: 4px }
+  .hs .hs-foot .hs-chalk { gap: 4px; padding-inline: 4px }
+  .hs .hs-foot .hs-chalk svg { display: none }
+  .hs .hs-foot [data-k=board] { padding: 0 !important }
+  .hs-foot [data-k=board] span, .hs .hs-foot .hs-tools button:is([data-k=tool-shade],[data-k=tool-scribble],[data-k=tool-slice]) { display: none }
+  .hs .hs-foot .hs-tools:has(:nth-child(n+3):nth-child(-n+5)[aria-pressed=true]) [data-k=tool-dots] { display: none }
+  .hs .hs-foot .hs-tools button:nth-child(n+3):nth-child(-n+5)[aria-pressed=true] { display: grid }
+  .hs .hs-foot .hs-tools button { font-size: 11px }
+}
+@media (max-width: 365px) {
+  .hw.hs .hs-foot { grid-template-columns: 1fr 138px 44px 44px }
+  .hs .hs-foot .hs-tools button:nth-child(-n+5):not([aria-pressed=true]):not(:first-child),
+  .hs .hs-foot .hs-tools:has(:nth-child(n+2):nth-child(-n+5)[aria-pressed=true]) button:first-child { display: none }
+}
