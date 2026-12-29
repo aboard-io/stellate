@@ -32,10 +32,13 @@ try {
   for (const [name,text] of [['Root','C3'],['Low key','C1'],['Fade','8 ms'],['Release','1 ms'],['Low velocity','0'],['High velocity','127']])
     assert.equal(await room.getByRole('slider',{name,exact:true}).getAttribute('aria-valuetext'),text);
   assert.equal(await room.locator('select').count(),0);
-  for (const name of ['Loop start','Loop end','Loop fade','Off','One shot','Loop','Sustain loop','Play']) {
+  for (const name of ['Loop start','Loop end','Loop fade','Off','One shot','Loop','Sustain loop','Hear','Undo']) {
     const size=await room.getByRole('button',{name,exact:true}).boundingBox();
     assert(size.width>=44 && size.height>=44,name);
   }
+  assert(await rect.evaluate(c=>Math.abs(c.width/c.height-c.clientWidth/c.clientHeight)<.01));
+  const fade=room.getByRole('button',{name:'Loop fade',exact:true});
+  assert(await fade.evaluate(e=>e.offsetTop+e.offsetHeight<=e.parentElement.clientHeight));
   const keys=room.locator('[aria-label="Keyboard"] button');
   assert.equal(await keys.count(),7);
   for (const key of await keys.all()) {
@@ -47,9 +50,34 @@ try {
   await room.getByRole('button',{name:'2 / 2 · Second'}).waitFor();
   await room.getByRole('button',{name:'2 here'}).tap();
   await page.getByRole('menuitemradio',{name:/1 · First/}).tap();
-  await room.getByRole('button',{name:'Play',exact:true}).tap();
-  await keys.first().tap();
+  await room.getByRole('button',{name:'Stop region',exact:true}).tap();
+  await room.getByRole('button',{name:'Hear',exact:true}).tap();
+  await page.waitForTimeout(680);
+  await room.getByRole('button',{name:'Stop region',exact:true}).tap();
+  await page.evaluate(()=>{
+    window.keyEvents=[];
+    for (const id of ['noteOn','noteOff']) {
+      const send=S88[id];
+      S88[id]=(...args)=>{window.keyEvents.push(id);return send(...args);};
+    }
+  });
+  const key=keys.first();
+  await key.scrollIntoViewIfNeeded();
+  const pos=await key.boundingBox();
+  await page.mouse.move(pos.x+10,pos.y+10);await page.mouse.down();
+  await page.waitForTimeout(680);
+  assert.deepEqual(await page.evaluate(()=>window.keyEvents),['noteOn']);
+  await page.mouse.up();
+  assert.deepEqual(await page.evaluate(()=>window.keyEvents),['noteOn','noteOff']);
   await room.getByRole('button',{name:'Off',exact:true}).tap();
+  await fade.waitFor({state:'detached'});
+  await room.getByRole('button',{name:'Undo',exact:true}).tap();
+  await fade.waitFor();
+  await page.evaluate(()=>S88C.exec('sample.region',{t:1,i:0,values:{loop_start:0,loop_crossfade:0}}));
+  await room.getByText(/Move In past/).waitFor();
+  assert.equal(await fade.count(),0);
+  await room.getByRole('button',{name:'One shot',exact:true}).tap();
+  await room.getByRole('button',{name:'Loop start',exact:true}).waitFor({state:'detached'});
   await rect.evaluate(e=>e.scrollIntoView({block:'nearest'})); // (the view draws itself again after Off)
   const b=await rect.boundingBox();
   await page.mouse.move(b.x+b.width*.4,b.y+80);await page.mouse.down();

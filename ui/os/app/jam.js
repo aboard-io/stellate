@@ -116,12 +116,18 @@ function onMessage(msg) {
   }
 }
 
+function localRecordings() {
+  if (!window.S88L.hasMappedSamples(M.song)) return false;
+  Host.say('Jam cannot send sampler recordings. Share a disk PNG or SFZ zip.');
+  return true;
+}
 // Hook S88Doc once: broadcast every local song mutation as tiny JSON ops!
 // What a room has only taken to open is nobody else's, until it is kept. Then all of it goes, once.
 Doc.listeners.push((why, applied, _, more) => {
   if (!J.connected || applyingRemote || why === 'remote') return;
   const ops = more?.others || applied || [];
   if (!ops.length) return;
+  if (ops.some(op=>!op.path.length || op.path[0]==='tracks' && (op.path.length<3 || ['patch','kit','sounds','layers'].includes(String(op.path[2])))) && localRecordings()) return;
   J.seq++;
   J.opsSent += ops.length;
   sendRaw({ t: 'ops', seq: J.seq, ops });
@@ -220,6 +226,7 @@ function sendNote(track, n, v = 96, on = true) {
 /** Push full current song snapshot to all peers */
 function syncSong() {
   if (!J.connected) { Host.say('Join a Jam Room first'); return false; }
+  if (localRecordings()) return false;
   sendRaw({ t: 'snapshot', song: JSON.parse(JSON.stringify(Doc.own())) });
   pushLog('Sent song snapshot to ' + J.peers.size + ' peer(s)');
   Host.say('JAM: Sent full song to room ' + J.room);

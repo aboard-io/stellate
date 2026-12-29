@@ -224,6 +224,9 @@ interface S88LibApi {
   songChanged(): boolean;
   saveSong(o?: { as?: boolean }): Promise<string>;
   songWithMedia(json:string): Promise<{song:RawSong; media:TakeFile[]}>;
+  hasMappedSamples(song:Song):boolean;
+  linkSong(song:Song):Song;
+  songFromLink(song:any):Promise<any>;
   songPNG(name?: string): Promise<Uint8Array>;
   /** a song with its own films put in, and with them taken out (ui/os/video/footage.js) */
   filmsIn?(song: any): Promise<any>;
@@ -425,7 +428,7 @@ interface InstPart {
   name: string; wav: Uint8Array; root: number; lo: number; hi: number; vel: number; dyn: number; rr: number; tune: number;
   loop: number[] | null; peak: number | null;
 }
-interface InstPlan { name:string; parts:InstPart[]; warnings?:string[]; control?:SamplerMap['control']; curves?:SamplerMap['curves'] }
+interface InstPlan { lazy?:boolean; total?:number; notes?:string; name:string; parts:InstPart[]; warnings?:string[]; control?:SamplerMap['control']; curves?:SamplerMap['curves'] }
 declare var S88SFZ: {
   layers(parts:any[]):{label:string;keep:(part:any)=>boolean}[];
   selected(parts:any[],keep:(part:any)=>boolean):any[];
@@ -434,6 +437,7 @@ declare var S88SFZ: {
   status(op:string):string;
   path(base:string,name:string):string;
   wave(left:Float32Array,right:Float32Array|null,rate:number,region:any):Uint8Array;
+  sourceLimit():number;
   maxRegions:number; tooLarge(bytes:number):string; note(s:string):number;
   parse(text:string,lookup:(path:string)=>InstFile|undefined,entry?:string):any;
   index(files:InstFile[]):(path:string)=>InstFile|undefined;

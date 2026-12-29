@@ -64,9 +64,10 @@ const take = async (g, files, at) => {
   let bank=l.some(f=>/\.(sfz|sf2)$/i.test(f.name));
   if (!bank && l.length===1 && /\.zip$/i.test(l[0].name)) {
     try {
-      await need('os/doc/zip.js');
-      if (l[0].size>256*1024*1024) throw Error(window.S88SFZ.tooLarge(l[0].size));
-      bank=window.S88Zip.parseDirectory(new Uint8Array(await l[0].arrayBuffer()),{maxEntries:16384}).some(e=>/\.(sfz|sf2)$/i.test(e.name));
+      await need('os/doc/zip.js','os/core/sfz.js');
+      const entries=await window.S88SFZ.files(l,true);
+      bank=entries.some(e=>/\.(sfz|sf2)$/i.test(e.name));
+      if (bank) { g.samplerFiles=entries; g.enter('room:sampler'); return false; }
     } catch(e) { g.say(String(e.message||e)); return false; }
   }
   if (bank) { g.samplerFiles=l; g.enter('room:sampler'); return false; } return films.length ? toFilm(g, films) : s.length ? land(g, s, at) : l[0] ? open(g, l[0]) : false; };
@@ -148,11 +149,11 @@ const saveAs = (g, el) => g.ask(el, msg('files-song-name'), g.nice(M.song.name),
   return keepIt(g, true);
 }, 20);
 const copyText = async s => { try { await navigator.clipboard.writeText(s); return true; } catch (e) { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } };
-const share = async g => { await need('n9-pack.js'); try { const r = await window.S88N9Pack.encodeSongUrl(window.S88Doc.own()); if (r.url.length > 60000) return g.say(msg('files-this-song-is-too-long-for')); g.say(await copyText(r.url) ? msg('files-link-copied', { audio: M.song.tracks.some(t => t.mode === 4 && t.clips?.length) ? 'yes' : 'no' }) : msg('files-the-link-could-not-be-copied')); } catch (e) { g.say(msg('files-this-song-won-t-go-in', { error: e.message })); } };
+const share = async g => { await need('n9-pack.js'); try { const r = await window.S88N9Pack.encodeSongUrl(L.linkSong(window.S88Doc.own())); if (r.url.length > 60000) return g.say(L.hasMappedSamples(M.song)?'This link cannot hold the sampler recordings. Save a disk PNG or SFZ zip.':msg('files-this-song-is-too-long-for')); g.say(await copyText(r.url) ? msg('files-link-copied', { audio: M.song.tracks.some(t => t.mode === 4 && t.clips?.length) ? 'yes' : 'no' }) : msg('files-the-link-could-not-be-copied')); } catch (e) { g.say(msg('files-this-song-won-t-go-in', { error: e.message })); } };
 async function link(g, hash) {
   if (!/^#[sp]=/.test(hash || '')) return false; await need('n9-pack.js'); const N = window.S88N9Pack;
   try {
-    if (hash.startsWith('#s=')) { const s = await N.decodeSongHash(hash); if (!s || !Array.isArray(s.tracks)) throw new Error(); put(g, window.S88Schema.migrate(s)); return true; }
+    if (hash.startsWith('#s=')) { const s = await N.decodeSongHash(hash); if (!s || !Array.isArray(s.tracks)) throw new Error(); put(g, window.S88Schema.migrate(await L.songFromLink(s))); return true; }
     const p = N.decodePresetHash(hash); if (!p || !p.patch) throw new Error(); const t = Math.max(0, M.song.tracks[g.U.t].mode < 3 ? g.U.t : M.song.tracks.findIndex(x => x.mode < 3));
     g.edit([O.set(['tracks', t, 'patch'], p.patch), O.set(['tracks', t, 'vecOn'], p.vecOn ? 1 : 0), ...['vecX', 'vecY', 'vecOrbit'].map(k => O.set(['tracks', t, k], p[k]))], 'OPEN A SOUND'); g.say(msg('files-is-on', { name: g.nice(p.name), track: g.nice(M.song.tracks[t].name) })); return true;
   } catch (e) { g.say(msg('files-that-link-has-no-song-in')); return true; }

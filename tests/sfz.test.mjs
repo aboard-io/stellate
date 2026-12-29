@@ -22,11 +22,12 @@ assert.equal(I.fromSFZ('<region> sample=absent.wav frog=5',[]).warnings.length,2
 const base=resolve(process.env.S88_ENGINE_DIR||'build/engine','s88engine');
 const m=await require(base+'.js')({wasmBinary:readFileSync(base+'.wasm')});
 m._s88_init(rate,128);
-const str=s=>{const n=m.lengthBytesUTF8(s)+1,p=m._malloc(n);m.stringToUTF8(s,p,n);return p;};
-function call(cmd,...args) {
+function invoke(m,cmd,...args) {
+  const str=s=>{const n=m.lengthBytesUTF8(s)+1,p=m._malloc(n);m.stringToUTF8(s,p,n);return p;};
   const a=str(cmd),b=str(JSON.stringify(args)),r=m.UTF8ToString(m._s88_call(a,b));
   m._free(a); m._free(b); return JSON.parse(r);
 }
+const call=invoke.bind(null,m);
 M.importSample=(bytes,name)=>call('importWav',Buffer.from(bytes).toString('base64'),name);
 M.sampleZone=(i,z)=>call('sampleZone',i,z);
 const result=await I.load(plan);
@@ -222,7 +223,7 @@ for (const name of ['release','controller']) {
 }
 console.log('Release and live controller fixtures passed');
 // Two velocity zones with distinct tunings, sharing the very same SoundFont PCM.
-function soundFont() {
+function soundFont(n=2) {
   const chunk=(name,bytes)=>{
     const h=Buffer.alloc(8);h.write(name);h.writeUInt32LE(bytes.length,4);
     return Buffer.concat([h,bytes,Buffer.alloc(bytes.length%2)]);
@@ -239,16 +240,17 @@ function soundFont() {
   };
   const ph=Buffer.alloc(76),inst=Buffer.alloc(44),sh=Buffer.alloc(92);
   ph.write('Reed');ph.writeUInt16LE(1,38+24);
-  inst.write('Layers');inst.writeUInt16LE(2,22+20);
+  inst.write('Layers');inst.writeUInt16LE(n,22+20);
   sh.write('Take');sh.writeUInt32LE(2400,24);sh.writeUInt32LE(48,28);sh.writeUInt32LE(240,32);
   sh.writeUInt32LE(48000,36);sh[40]=60;sh[44]=1;
   const data=list('sdta',chunk('smpl',wav.subarray(44)));
   const preset=list('pdta',chunk('phdr',ph),chunk('pbag',bag(0,1)),chunk('pgen',gen([41,0],[0,0])),
-    chunk('inst',inst),chunk('ibag',bag(0,3,7)),chunk('igen',gen([44,63<<8],[54,1],[53,0],
-      [44,(127<<8)+64],[51,12],[54,3],[53,0],[0,0])),chunk('shdr',sh));
+    chunk('inst',inst),chunk('ibag',n===2?bag(0,3,7):bag(...Array.from({length:n+1},(_,i)=>i))),chunk('igen',n===2?gen([44,63<<8],[54,1],[53,0],
+      [44,(127<<8)+64],[51,12],[54,3],[53,0],[0,0]):gen(...Array(n).fill([53,0]),[0,0])),chunk('shdr',sh));
   return chunk('RIFF',Buffer.concat([Buffer.from('sfbk'),data,preset]));
 }
 assert.throws(()=>I.fromSF2(soundFont().subarray(0,32)),/Truncated/);
+assert.equal(I.fromSF2(soundFont(8200)).parts.length,8200);
 const sf2=await I.load(I.fromSF2(soundFont()));
 assert.equal(sf2.got,2);
 const [soft,loud]=sf2.sampler.regions;
@@ -446,6 +448,31 @@ const named=I.plan(await F.files([new File([labels],'test.zip')]));
 assert.equal(named.control.label_cc1,'Gain 1');
 assert.equal(named.parts[0].region.sw_label,'A B');
 assert.equal(named.parts[0].region.region_label,'a b');
+// Strict readers can take any string to the end of its line.
+const sourceNotes='// Source: Test library\n// License: CC BY 3.0\n';
+const licensed=await I.load(I.fromSFZ(sourceNotes+'<control> label_cc1=Mod Wheel set_cc2=12\n'+
+  '<region> group_label=Close Mic sample=reed.wav key=60\n<region> sample=*silence group=1',
+  [{name:'reed.wav',bytes:wav}]));
+const unpack=async bytes=>F.files([new File([bytes],'export.zip')]);
+const archive=await unpack(await F.write('Test',licensed.sampler,{[licensed.first]:{name:'Reed',rate,data:left}}));
+const textOf=(entries,suffix)=>new TextDecoder().decode(entries.find(e=>e.name.endsWith(suffix)).bytes);
+const written=textOf(archive,'.sfz');
+for (const field of ['label_cc1=Mod Wheel','group_label=Close Mic','sample=*silence','set_cc2=12','group=1'])
+  assert(written.split('\n').includes(field),field);
+for (const ext of ['.sfz','LICENSE.txt']) assert.match(textOf(archive,ext),/License: CC BY 3.0/);
+M.samples=[{name:'Piano',root:60,lo:0,hi:127,vel:1,tune:-3.6,rate,data:left}];
+window.S88D={groupOf:()=>({idx:[0],first:0})};
+const factory=F.operator({sample:0,level:127,keytrack:1});
+assert.equal(factory.regions[0].tune,4);
+assert.equal(factory.regions[0].amplitude,100);
+near(100*10**(factory.regions[0].volume/20),127,.001);
+const credit=await unpack(await F.write('Test',factory));
+for (const ext of ['.sfz','LICENSE.txt']) {
+  const notice=textOf(credit,ext);
+  assert.match(notice,/Frank Wen/);assert.match(notice,/Permission is hereby granted/);assert.match(notice,/CC0/);
+}
+M.samples=[];
+console.log('Attribution, strict string lines, boost and tuning passed');
 // Read the selected recording once, never read an unrelated file.
 let reads=0;
 const handle=(name,bytes,size=bytes.length)=>({name,size,arrayBuffer:async()=>{reads++;return bytes;}});
@@ -455,24 +482,74 @@ const options=[];
 await assert.rejects(F.prepare(lazy,lazy[0],null,options),/30\d MiB.*microphone.*layer/);
 assert.equal(reads,1);
 const small=await F.prepare(lazy,lazy[0],p=>p.region.lovel<90);
-assert.equal(reads,2);assert.equal(small.parts.length,2);assert.equal(small.parts[0].asset.meta.data.length,0);
+assert.equal(reads,1);assert.equal(small.parts.length,2);assert.equal(small.parts[0].asset.bytes,undefined);
 assert.equal(small.parts[0].asset,small.parts[1].asset);
 assert(options.some(o=>o.keep({file:{},region:{lovel:1}})));
 const takes=await F.files([new File([readFileSync('tests/fixtures/sfz/sequence.sfz')],'takes.sfz'),
   ...probes.slice(0,2).map(p=>new File([p.bytes],p.name))],true);
 const takeChoices=[];
 await F.prepare(takes,takes[0],null,takeChoices);
+const band=takeChoices.find(x=>x.label==='Velocity 1–63');
+const quietLayer=await I.load(await F.prepare(takes,takes[0],band.keep),true);
+assert.equal(quietLayer.of,4);
+assert.equal(quietLayer.got,2);
+install(quietLayer.sampler);
+assert(rms(strike(60,100))>.01);
+const pieces=F.layers(['kick','snare'].map(dir=>({region:{},file:{path:dir+'/x.wav'}})));
+assert.match(pieces[0].keep.warning,/drums/);
 const second=await F.prepare(takes,takes[0],takeChoices.find(x=>x.label==='Take 2').keep,takeChoices);
 assert.equal(second.parts.length,2);
 install((await I.load(second)).sampler);
 for (const v of [40,40,100,100]) near(hz(strike(60,v)),250,17);
 const bankCount=call('getSamples').length;
 const imported=await I.load(small,true);
+assert.equal(reads,2);
+assert.equal(lazy[1].bytes,undefined);
+assert.equal(imported.of,3);
+assert(options.some(o=>!o.ok && o.summary.includes('Too large')));
+assert(options.some(o=>o.ok && o.summary.includes('1 of 3 regions') && o.summary.includes('MiB')));
+
 assert.equal(call('getSamples').length,bankCount+1);
 assert.equal(call('sampleGc',[imported.first]),1);
 assert.equal(call('getSamples').length,bankCount);
 assert.equal(call('sampleGc',[sample]),0);
 assert.equal(call('sampleFit',256<<20,4096,4096),false);
+// Phone refusal before a compressed or uncompressed recording is read.
+window.S88Web={memoryMiB:128};
+let denied=0;
+const hugeFile=name=>({name,size:70<<20,arrayBuffer(){denied++;throw Error('read');}});
+await assert.rejects(F.files([hugeFile('bank.zip')],true),/MiB/);
+const phone=await F.files([new File(['<region> sample=x.wav'],'p.sfz'),hugeFile('x.wav')],true);
+await assert.rejects(F.prepare(phone,phone[0]),/MiB/);
+M.call=(cmd,...args)=>{assert.equal(cmd,'sampleFit');return false;};
+const lowMemory=await F.files([new File(['<region> sample=x.wav'],'p.sfz'),{...hugeFile('x.wav'),size:12000}],true);
+await assert.rejects(F.prepare(lowMemory,lowMemory[0]),/MiB/);
+assert.equal(denied,0);
+// A small Ogg file can expand far beyond the phone's capacity. Check the
+// end granule before calling the browser codec, then reuse it for short files.
+let contexts=0,decodes=0;
+globalThis.OfflineAudioContext=class {
+  constructor(ch,n,rate) { this.sampleRate=rate; contexts++; }
+  async decodeAudioData() {
+    decodes++;
+    return {length:200,numberOfChannels:1,sampleRate:rate,getChannelData:()=>new Float32Array(200).fill(.1)};
+  }
+};
+const ogg=Buffer.alloc(48);
+ogg.write('OggS'); ogg[5]=6; ogg[26]=1; ogg[27]=20; ogg.write('OpusHead',28); ogg[37]=1;
+ogg.writeUInt32LE(50000000,6);
+M.call=()=>true;
+const compressedFiles=await F.files([new File(['<region> sample=long.ogg'],'map.sfz'),handle('long.ogg',ogg)],true);
+await assert.rejects(I.load(await F.prepare(compressedFiles,compressedFiles[0]),true),/MiB/);
+assert.equal(decodes,0);
+ogg.writeUInt32LE(200,6);
+const shortFiles=await F.files([new File(['<region> sample=a.ogg\n<region> sample=b.ogg'],'map.sfz'),
+  handle('a.ogg',ogg),handle('b.ogg',ogg)],true);
+assert.equal((await I.load(await F.prepare(shortFiles,shortFiles[0]),true)).got,2);
+assert.equal(contexts,1);
+assert.equal(decodes,2);
+delete globalThis.OfflineAudioContext;
+delete M.call;delete window.S88Web;
 assert.throws(()=>F.index([{name:'a'},{name:'a'}]),/Duplicate/);
 for (const path of ['a/b/../../../x','a\0b','../../outside']) assert.throws(()=>F.path('',path));
 assert.throws(()=>F.parse('#include "b"',F.index([{name:'b',bytes:Buffer.from('#include "a"')},{name:'a',bytes:Buffer.from('#include "b"')}])),/limit/);
@@ -493,7 +570,8 @@ m._s88_heap_top(256<<20);
 const chord=Array.from({length:6},(_,i)=>48+i*4);
 const many=Array.from({length:10000},(_,i)=>({...heldRow,lokey:i%128,hikey:i%128,
   lovel:Math.floor((i>>7)*128/79),hivel:Math.floor(((i>>7)+1)*128/79)-1}));
-install({regions:many});
+for (const regions of [many,many.map((r,i)=>({...r,lokey:0,hikey:127,lovel:i?127:1,hivel:i?127:126}))]) {
+install({regions});
 const timings=[[],[]];
 for (let j=-50;j<200;j++) {
   const t=performance.now();
@@ -512,6 +590,40 @@ for (const [i,x] of timings.entries()) {
   console.log('10,000 rows, six notes + 128 frames, ms',i?'off':'on',{mean:x.reduce((a,b)=>a+b)/x.length,p95,max:x.at(-1)});
   assert(p95<128*1000/rate/10,p95);
 }
+}
+// A new, much larger map may arrive with the old snapshot still live.
+const documentOf=regions=>({v:5,tracks:[{mode:0,patch:M.patch({filter:0,ops:[{type:'SAMPLE',sample}],sampler:{regions}})}]});
+const big=many.concat(many.slice(0,2338)).map((r,i)=>({...r,volume:0,pan:0,region_label:'R'+i,
+  pitch_keycenter:60,loop_crossfade:.001,ampeg_release:.02,group_label:'Near'}));
+assert.equal(call('setSong',documentOf(big.slice(0,8192))),true);
+assert.equal(call('setSong',documentOf(big)),true);
+const place=['tracks',0,'patch','sampler','regions',12337];
+assert.equal(call('setValues',[[place.concat('volume'),-12]]),true);
+assert.equal(call('editSong',[[place.concat('cutoff'),4200]]),true);
+play(4);
+const replacement={...heldRow,lokey:60,hikey:60,lovel:100,hivel:100};
+assert.equal(call('editSong',[[place,replacement]]),true);
+assert.equal(call('setValues',[[place.concat('hivel'),99]]),true);
+assert.equal(call('editSong',[[place.concat('lovel'),99]]),true);
+const savedRow=JSON.parse(call('getSong')).tracks[0].patch.sampler.regions.at(-1);
+assert.deepEqual(savedRow,{...replacement,lovel:99,hivel:99});
+// Start cold. Lowering the ceiling of an already expanded desktop heap
+// cannot exercise a real phone's refusal path.
+{
+  const mobile=await require(base+'.js')({wasmBinary:readFileSync(base+'.wasm')});
+  mobile._s88_init(rate,128);
+  mobile._s88_heap_top(128<<20);
+  const run=invoke.bind(null,mobile);
+  assert.equal(run('setSong',documentOf(big.slice(0,8192))),true);
+  assert.equal(run('sampleFit',96<<20,24<<20,2<<20),false);
+  const modulation=Object.fromEntries(Array.from({length:20},(_,i)=>['amplitude_oncc'+i,10]));
+  assert.match(run('setSong',documentOf(big.map(row=>({...row,...modulation})))).error,/too large.*plays on/);
+  assert.equal(run('editSong',[[place.slice(0,-1).concat(8191,'volume'),-6]]),true);
+  const retained=JSON.parse(run('getSong')).tracks[0].patch.sampler.regions;
+  assert.equal(retained.length,8192);
+  assert.equal(retained.at(-1).volume,-6);
+}
+console.log('Bank replacement, edits and phone refusal passed');
 // An isolated preview reaches even a buried release layer. On a normal
 // press, this map stays silent until the physical key comes up.
 install({regions:[{sample:-1},{sample,trigger:'release',amp_veltrack:0}]});
@@ -533,6 +645,23 @@ install(restored.sounds[0].layers[0].patch.sampler);on();play(8);
 assert(block(m._s88_out_left())>.01);
 near(block(m._s88_out_right())/block(m._s88_out_left()),.25,.001);
 console.log('Isolated preview and PNG remap passed');
+// The same compact map crosses the link with its own recordings.
+require('../ui/n9-pack.js');
+M.samples[901]={user:true,name:'Left',rate,data:left};
+M.samples[902]={user:true,name:'Right',rate,data:right};
+const linkSource={tracks:[{patch:{ops:[],sampler:{regions:many.concat(many.slice(0,2338)).map((r,i)=>({
+  ...r,sample:901,right:902,region_label:'R'+i,...(i%127===0?{pan:10}:{})
+}))}}}]};
+const encoded=await S88N9Pack.encodeSongUrl(S88L.linkSong(linkSource));
+assert(encoded.chars<60000,encoded.chars);
+const decoded=await S88N9Pack.decodeSongHash(encoded.hash);
+assert.deepEqual(decoded.tracks,linkSource.tracks);
+const remapped=await S88L.songFromLink(decoded);
+const linked=remapped.tracks[0].patch.sampler.regions.at(-1);
+assert(linked.sample<901 && linked.right===linked.sample+1);
+assert.equal(call('getSample',linked.sample).pcm,call('getSample',id).pcm);
+assert.throws(()=>S88L.linkSong({tracks:[{patch:{sampler:{regions:[{sample:900}]}}}]}),/PNG/);
+console.log('Maximum map and stereo link',encoded.chars);
 // Reclamation waits for the last reference, including a channel in a
 // future undo step. A classic operator can still play the entire group.
 M.samples=Array.from({length:6},(_,i)=>({user:true,cat:i===0?'USER':'SFZ',group:'g'+(i>>1)}));

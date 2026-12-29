@@ -66,7 +66,7 @@ S88_ENGINE_DIR=build/engine node tools/sfz-audit.mjs ../stellate-ref build/sfz-a
 
 ## Playback measurements
 
-At 48 kHz, 128 frames take 2.667 ms. The target for six events is 0.267 ms. Compilation builds one attack list and one release list per key, plus a separate pedal list. Event dispatch visits the chosen list and fixed-size playing state. It takes no lock and creates no containers. The native [player test](../tests/sfz-player.cpp) timed the first six presses at 10.88 µs on a 12,338-row map with 10,000 attack rows. It counted zero C++ allocations during dispatch and cleanup, and triggered the last release row.
+At 48 kHz, 128 frames take 2.667 ms. The target for six events is 0.267 ms. Each page holds 64 regions. Dispatch intersects the attack, release or pedal mask with the velocity mask before it reads the matching rows. An edit replaces the affected pages and shares all unchanged rows with the previous snapshot. It takes no lock and creates no containers. The native [player test](../tests/sfz-player.cpp) timed the first six presses at 10.88 µs on a 12,338-row map with 10,000 attack rows. It counted zero C++ allocations during dispatch and cleanup, and triggered the last release row.
 
 The [Wasm test](../tests/sfz.test.mjs) includes six commands and a complete stereo render. Each key has about 78 velocity zones, with one match per press. The 200 measured chords follow 50 warmups. Times in milliseconds on this machine were as follows.
 
@@ -83,10 +83,10 @@ The [legacy comparison](../tests/sfz-legacy.test.mjs) matched both channels of G
 
 ## Interchange limits
 
-- The song stores expanded regions. The writer flattens includes and scopes and replaces unsafe punctuation in labels. Text comments, macros and unsupported fields do not round-trip. The importer bounds its diagnostics.
+- The song stores expanded regions. The writer flattens includes and scopes and replaces unsafe punctuation in labels. Leading source comments and nearby license files travel in the map and in the exported zip. Inline comments, macros and unsupported fields do not round-trip. The importer bounds its diagnostics.
 - Each head has three envelopes, six LFOs, two filters and three peak or shelf EQ bands. Flexible ARIA envelopes, LFO-to-LFO modulation, controller smoothing, generators and several virtual controllers remain unsupported. CC64 range entry can play pedal rows. Other controller triggers and external effects remain unavailable.
 - A mapped patch replaces ordinary operator playback. Classic sample projection preserves zones and common settings. Render mixed operators, effects, reverse or vintage codecs to capture their sound. Three-second captures and automatically selected sustain loops are approximations.
-- There are 96 heads per player, 12,338 regions per map, 128 curves and one million expanded fields. Include traversal stops at depth 16 or 8,192 reads. Archives admit 16,384 entries. The browser ceiling stays at 256 MiB. Map storage, decoding and the current song can reduce available space. The editor reads the selected map's dependencies and keeps 16-bit PCM with a bounded waveform cache. It does not stream from disk. Undo and redo references keep recordings alive until the last reference goes away.
+- There are 96 heads per player, 12,338 regions per map, 128 curves and one million expanded fields. Include traversal stops at depth 16 or 8,192 reads. Archives admit 16,384 entries. The browser heap ceiling is 256 MiB on a computer and 128 MiB on a phone. Phones limit source files for a single import to 64 MiB in total. Map storage, decoding and the current song can reduce available space. The editor reads and uploads one selected recording at a time and keeps 16-bit PCM with a bounded waveform cache. It does not stream from disk. Undo and redo references keep recordings alive until the last reference goes away.
 
 ## Second review, by finding
 

@@ -82,4 +82,34 @@ int main() {
     assert(!live() && count==allocations);
     std::printf("First six presses %.2f us, no allocations, 96 -> 48 -> 0 heads, release row %d\n",us,maxRegions);
     assert(us<128e6/48000/10);
+    // The last page is only partly filled. Changing its velocity, key and
+    // trigger must leave the snapshot we just played untouched.
+    auto changes=Json::array(), edit=Json::array(), path=Json::array();
+    path.push("tracks"); path.push(0); path.push("patch"); path.push("sampler");
+    path.push("regions"); path.push(maxRegions-1);
+    edit.push(std::move(path)); changes.push(std::move(edit));
+    auto& row=rows.at(maxRegions-1);
+    row.set("sample",1);
+    row.set("trigger","attack");
+    row.set("lokey",61); row.set("hikey",61);
+    row.set("lovel",110); row.set("hivel",110);
+    const int before=allocations;
+    const auto changed=edited(doc,map,changes,0);
+    assert(allocations-before<500);
+    assert(recordings(*changed).size()==2 && recordings(*map).size()==1);
+    key.note=61; key.velocity=110;
+    player.event(*map,key,8,0,0);
+    assert(!live());
+    player.event(*changed,key,9,0,0);
+    assert(live()==1 && player.heads[0].region==maxRegions-1);
+    for (int i=0;i<96;++i) {
+        auto& h=player.heads[i];
+        h.owner=i+1; h.amp=.5f; h.time=1; h.lift=-1;
+    }
+    player.heads[70].lift=.8;
+    player.heads[87].amp=.01f;
+    player.event(*changed,key,110,0,0);
+    assert(player.heads[70].owner==110);
+    player.event(*changed,key,111,0,0);
+    assert(player.heads[87].owner==111);
 }

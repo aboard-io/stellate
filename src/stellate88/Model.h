@@ -1354,11 +1354,11 @@ void tapeFromJson(Song& s, const Json& j); // (song.tapeTable alone: StudioTape.
 int tapeThingKind(const std::string& name);
 // an edit to tracks' patches (or kits) alone: those tracks of s read again from the (version 3) document, as songFromJson
 // reads them. False when it cannot (an older song, a track's mode changed): read the whole song then
-bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks);
+bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, const Json& edits = {});
 // the designs (song.micro) and the sets (song.tables) at those places read again: a rack's knob. False: read it all
 bool designsFromJson(Song& s, const Json& doc, const std::vector<int>& designs, const std::vector<int>& sets);
 // those parts of the song read again: whole tracks, the shared effects, the chords. False: read it all
-bool partsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, bool buses, bool progs, bool lanes = false);
+bool partsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, bool buses, bool progs, bool lanes = false, const Json& edits = {});
 // those tracks' patterns read again: a note drawn, moved or taken out. False: read it all
 bool patternsFromJson(Song& s, const Json& doc, const std::vector<int>& tracks);
 void pluckStrings(Song& s); // after either: the plucked sounds the notes ask for

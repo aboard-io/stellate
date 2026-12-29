@@ -22,13 +22,13 @@ Table: Commands on this page
 | [`sample.interp`](#sample-interp) | Chooses how a recording is read between its frames when it plays at another pitch. |
 | [`sample.loopFind`](#sample-loopfind) | Looks for loop points in the chosen recording where the wave joins without a click, and sets the best pair. |
 | [`sample.loopNext`](#sample-loopnext) | Sets the next pair of loop points that `sample.loopFind` found. |
-| [`sample.map`](#sample-map) | Play the map on this track. |
+| [`sample.map`](#sample-map) | Replaces the sound of a melodic track with a map of recordings. |
 | [`sample.play`](#sample-play) | Puts the chosen instrument on the selected operator or pad, and plays a note. |
-| [`sample.region`](#sample-region) | Set the keys, velocities or sound of one region. |
-| [`sample.regionFind`](#sample-regionfind) | Match the wave at rising zero crossings. |
-| [`sample.regionLoop`](#sample-regionloop) | Set inclusive loop frames and fade time in seconds. |
+| [`sample.region`](#sample-region) | Changes one region and keeps its other settings. |
+| [`sample.regionFind`](#sample-regionfind) | Finds two rising zero crossings that sound alike and loops the region between them. |
+| [`sample.regionLoop`](#sample-regionloop) | Sets the loop points and fade for one region. |
 | [`sample.resample`](#sample-resample) | Records two bars of the song's output into a new sample, from the start of the next bar. |
-| [`sample.sfz`](#sample-sfz) | Save this sound as an SFZ and WAV files in a zip. |
+| [`sample.sfz`](#sample-sfz) | Saves the instrument as an SFZ file and its recordings in a zip. |
 | [`sample.toKeys`](#sample-tokeys) | Puts the slices on the selected operator, one on each key from C4 up. |
 | [`sample.toKit`](#sample-tokit) | Makes the slices the drum kit of the selected track, one on each pad. |
 | [`sample.use`](#sample-use) | Puts an instrument on the selected operator, which becomes a SAMPLE operator, or on the selected pad. |
@@ -262,17 +262,29 @@ See also: [`sample.loopFind`](cmd-sample.md#sample-loopfind).
 sample.map [track=WHOLE] map=MAP [name=TEXT]
 ```
 
-Play the map on this track.
+Replaces the sound of a melodic track with a map of recordings.
 
 Table: Arguments of sample.map
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, from 0. |
-| `map` | map | Yes |  |  |  |
-| `name` | string | No |  |  | Its name. |
+| `map` | map | Yes |  |  | The sampler object with a list of regions. Each region names a recording by its sample number. |
+| `name` | string | No |  |  | The name of the new sound. |
 
-See also: [`sample.loopFind`](cmd-sample.md#sample-loopfind), [`sample.loopNext`](cmd-sample.md#sample-loopnext), [`sample.play`](cmd-sample.md#sample-play), [`sample.region`](cmd-sample.md#sample-region).
+```spl alone
+sample.map track=1 map={regions: [{sample: 0, lokey: 48, hikey: 72}]}
+```
+
+```result
+song.tracks[1].mode: was 1, now 0
+song.tracks[1].patch.name: was "INIT", now "Sampler"
+song.tracks[1].patch.filter: was 1, now 0
+song.tracks[1].patch.slop: was 15, now 0
+and 8 more changes
+```
+
+See also: [`sample.region`](cmd-sample.md#sample-region), [The song format](../song-format.md#sampler).
 
 ## sample.play
 
@@ -303,15 +315,25 @@ See also: [`sample.use`](cmd-sample.md#sample-use), [`sample.audition`](cmd-samp
 sample.region [track=WHOLE] i=WHOLE values=MAP
 ```
 
-Set the keys, velocities or sound of one region.
+Changes one region and keeps its other settings.
 
 Table: Arguments of sample.region
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, from 0. |
-| `i` | whole number | Yes |  |  |  |
-| `values` | map | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The region number, starting at 0. |
+| `values` | map | Yes |  |  | The fields to change in the region and their new values. |
+
+```spl alone
+sample.map track=1 map={regions: [{sample: 0, lokey: 48, hikey: 72}]}
+sample.region track=1 i=0 values={lovel: 24, hivel: 90}
+```
+
+```result
+song.tracks[1].patch.sampler.regions[0].lovel: added 24
+song.tracks[1].patch.sampler.regions[0].hivel: added 90
+```
 
 See also: [`sample.map`](cmd-sample.md#sample-map), [`sample.play`](cmd-sample.md#sample-play), [`sample.regionFind`](cmd-sample.md#sample-regionfind), [`sample.regionLoop`](cmd-sample.md#sample-regionloop).
 
@@ -321,14 +343,25 @@ See also: [`sample.map`](cmd-sample.md#sample-map), [`sample.play`](cmd-sample.m
 sample.regionFind [track=WHOLE] i=WHOLE
 ```
 
-Match the wave at rising zero crossings.
+Finds two rising zero crossings that sound alike and loops the region between them.
 
 Table: Arguments of sample.regionFind
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, from 0. |
-| `i` | whole number | Yes |  |  |  |
+| `i` | whole number | Yes |  |  | The region number, starting at 0. |
+
+```spl alone
+sample.map track=1 map={regions: [{sample: 0, lokey: 48, hikey: 72}]}
+sample.regionFind track=1 i=0
+```
+
+```result
+song.tracks[1].patch.sampler.regions[0].loop_start: added 9462
+song.tracks[1].patch.sampler.regions[0].loop_end: added 31822
+song.tracks[1].patch.sampler.regions[0].loop_mode: added "loop_continuous"
+```
 
 See also: [`sample.play`](cmd-sample.md#sample-play), [`sample.region`](cmd-sample.md#sample-region), [`sample.regionLoop`](cmd-sample.md#sample-regionloop), [`sample.resample`](cmd-sample.md#sample-resample).
 
@@ -338,18 +371,30 @@ See also: [`sample.play`](cmd-sample.md#sample-play), [`sample.region`](cmd-samp
 sample.regionLoop [track=WHOLE] i=WHOLE start=WHOLE end=WHOLE [fade=NUMBER] [mode=TEXT]
 ```
 
-Set inclusive loop frames and fade time in seconds.
+Sets the loop points and fade for one region.
 
 Table: Arguments of sample.regionLoop
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, from 0. |
-| `i` | whole number | Yes |  |  |  |
-| `start` | whole number | Yes |  |  |  |
-| `end` | whole number | Yes |  |  |  |
-| `fade` | number | No |  |  |  |
-| `mode` | string | No |  |  |  |
+| `i` | whole number | Yes |  |  | The region number, starting at 0. |
+| `start` | whole number | Yes |  |  | The first frame of the loop, starting at 0. |
+| `end` | whole number | Yes |  |  | The last frame played before the loop repeats. |
+| `fade` | number | No |  |  | The length of the crossfade in seconds. |
+| `mode` | string | No |  |  | Use `loop_continuous` to keep looping during release or `loop_sustain` to leave the loop on release. |
+
+```spl alone
+sample.map track=1 map={regions: [{sample: 0, lokey: 48, hikey: 72}]}
+sample.regionLoop track=1 i=0 start=48 end=479 fade=0.001
+```
+
+```result
+song.tracks[1].patch.sampler.regions[0].loop_start: added 48
+song.tracks[1].patch.sampler.regions[0].loop_end: added 479
+song.tracks[1].patch.sampler.regions[0].loop_crossfade: added 0.001
+song.tracks[1].patch.sampler.regions[0].loop_mode: added "loop_continuous"
+```
 
 See also: [`sample.region`](cmd-sample.md#sample-region), [`sample.regionFind`](cmd-sample.md#sample-regionfind), [`sample.resample`](cmd-sample.md#sample-resample), [`sample.sfz`](cmd-sample.md#sample-sfz).
 
@@ -375,16 +420,23 @@ See also: [`cube.capture`](cmd-table.md#cube-capture), [`audio.record`](cmd-audi
 sample.sfz [track=WHOLE] [keys=LIST] [velocities=LIST] [render=WHOLE]
 ```
 
-Save this sound as an SFZ and WAV files in a zip.
+Saves the instrument as an SFZ file and its recordings in a zip.
 
 Table: Arguments of sample.sfz
 
 | Argument | Type | Needed | Range | Default | Description |
 | --- | --- | --- | --- | --- | --- |
 | `track` | whole number | No |  |  | The track, from 0. |
-| `keys` | list | No |  |  |  |
-| `velocities` | list | No |  |  |  |
-| `render` | whole number | No |  |  |  |
+| `keys` | list | No |  |  | The MIDI notes to record, from 0 to 127. |
+| `velocities` | list | No |  |  | The strike strengths to record, from 1 to 127. |
+| `render` | whole number | No |  |  | Set this to 1 to record new samples of the whole sound. |
+
+```spl alone
+sample.map track=1 map={regions: [{sample: 0, lokey: 48, hikey: 72}]}
+sample.sfz track=1
+```
+
+The song does not change.
 
 See also: [`sample.regionLoop`](cmd-sample.md#sample-regionloop), [`sample.resample`](cmd-sample.md#sample-resample), [`sample.toKeys`](cmd-sample.md#sample-tokeys), [`sample.toKit`](cmd-sample.md#sample-tokit).
 

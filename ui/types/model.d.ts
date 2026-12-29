@@ -66,7 +66,7 @@ type Patch = PatchSettings & (
   | OperatorPatch
 );
 interface SampleRegion { sample:number; right?:number; [field:string]:string|number|undefined }
-interface SamplerMap {regions: SampleRegion[]; control?:Record<string,string|number>; curves?:Record<string,number>[]}
+interface SamplerMap {notes?:string; regions: SampleRegion[]; control?:Record<string,string|number>; curves?:Record<string,number>[]}
 interface PatchSettings {
   sampler?: SamplerMap;
   tuningCents?: number;

@@ -1150,7 +1150,7 @@ function initScopeTap() {
   return scope;
 }
 window.S88Web = {
-  statusOrder,
+  memoryMiB: MEMORY, statusOrder,
   // Count borrowers without handing a test a reference to their nodes.
   get guestCount() { return guests.size; },
   // a take by its frames (section 44.12): part k of it (65536 frames at most, interleaved) or null; a piece put in

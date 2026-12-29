@@ -101,7 +101,7 @@ bool Studio::editFits() {
     if (songBytes == 0 || heap::spare(songBytes)) { lacksNo("edit"); return true; }
     eng->collectGarbage();
     letGo();
-    if (heap::spare(songBytes)) { lacksNo("edit"); return true; }
+    if (heap::spare(songBytes) || heap::more(songBytes)) { lacksNo("edit"); return true; }
     return lack("edit");
 }
 
@@ -411,6 +411,35 @@ static bool admittedDocument(const Json& doc) {
     return true;
 }
 
+// A slider changes no effects, voice pools or recording dependencies.
+// Replace just its immutable map between blocks on single-threaded engines.
+// Native hosts still publish a snapshot, sharing all the unaffected pages.
+static bool localRows(const Json& edits, const Song* song) {
+    if (!ONE_THREAD || !song || !edits.size() || edits.size()>16) return false;
+    const int track=edits[0][0][1].integer(-1);
+    if (track<0 || track>=song->nTracks || !song->tracks[track].patch.sampler) return false;
+    for (const auto& e:edits.items()) {
+        const auto& p=e[0];
+        if (p[0].str()!="tracks" || p[1].integer(-1)!=track || p[2].str()!="patch" ||
+            p[3].str()!="sampler" || p[4].str()!="regions" || !p[5].isNumber()) return false;
+    }
+    return true;
+}
+static bool replaceRows(const Json& edits, const Json& doc, Song& last, Engine& engine) {
+    const int t=edits[0][0][1].integer(-1);
+    auto& prior=last.tracks[t].patch.sampler;
+    Song* live=engine.betweenBlocks();
+    if (!live || t>=live->nTracks || live->tracks[t].patch.sampler!=prior) return false;
+    auto map=regions::edited(doc["tracks"][t]["patch"]["sampler"],prior,edits,t);
+    if (!map || regions::recordings(*prior)!=regions::recordings(*map)) return false;
+    for (Song* song:{&last,live}) {
+        auto& track=song->tracks[t];
+        for (auto& sound:track.sounds) if (sound.patch.sampler==prior) sound.patch.sampler=map;
+    }
+    live->tracks[t].patch.sampler=prior=std::move(map);
+    return true;
+}
+
 bool Studio::setValues(const Json& edits) {
     if (!doc.isObject() || !edits.isArray()) return false;
     // every path first: there, a value where a value is (no new keys, no new array items)
@@ -518,7 +547,11 @@ bool Studio::setValues(const Json& edits) {
         handOver(std::move(snap));
         return true;
     }
-    if (!patchOnly || last == nullptr || !editFits()) { // the whole song again, as setSong
+    if (localRows(edits,last.get())) return editSong(edits);
+    if (!editFits()) return false;
+    if (!patchOnly || last == nullptr) { // the whole song again, as setSong
+        if (last) for (int t=0;t<last->nTracks;++t) if (last->tracks[t].patch.sampler)
+            return editSong(edits);
         Json before = doc;
         for (size_t k = 0; k < at.size(); ++k) *at[k] = edits[k][size_t(1)];
         Json edited = std::move(doc);
@@ -542,7 +575,7 @@ bool Studio::setValues(const Json& edits) {
         if (t >= s.nTracks || !s.tracks[size_t(t)].inserts.has(k) || s.tracks[size_t(t)].inserts[size_t(k)].tabletop == nullptr) { publish(); return true; }
         s.tracks[size_t(t)].inserts[size_t(k)].tabletop = tabletop::read(doc["tracks"][size_t(t)]["inserts"][size_t(k)]["tabletop"].str());
     }
-    if (!patchesFromJson(s, doc, tracks) || !designsFromJson(s, doc, designs, sets) || !patternsFromJson(s, doc, drawn)) { publish(); return true; }
+    if (!patchesFromJson(s, doc, tracks, edits) || !designsFromJson(s, doc, designs, sets) || !patternsFromJson(s, doc, drawn)) { publish(); return true; }
     pluckStrings(s); // (when both the sounds and the notes are read)
     if (onParamFromSong) // the host parameters a patch holds (CUTOFF, RES, DRIVE, ENV, AGE)
         for (int t : tracks)
@@ -633,6 +666,23 @@ bool Studio::editSong(const Json& edits) {
         else if (p0 == "autos") lanes = true;
         else whole = true;
     }
+    // The previous snapshot's reserve cannot price a newly installed map.
+    // Budget its document copy and compiled pages before changing the song.
+    size_t maps=0, copies=0;
+    for (const auto& e:edits.items()) {
+        const auto& path=e[0];
+        if (path[0].str()!="tracks" || path.size()>5) continue;
+        const auto& v=e[1];
+        const auto& rows=path.size()==2?v["patch"]["sampler"]["regions"]:
+            path.size()==3?v["sampler"]["regions"]:path.size()==4?v["regions"]:v;
+        if (!rows.isArray() || (path.size()==5 && path[4].str()!="regions")) continue;
+        if (rows.size()>regions::maxRegions) return false;
+        maps+=rows.size()*2048;
+        copies+=songNeed(v).doc;
+    }
+    if (maps && !makeRoom(songBytes+maps+copies, 256*heap::KB)) return lack("edit");
+    const bool local=localRows(edits,last.get()) && heap::spare(512*heap::KB);
+    if (any && !local && !editFits()) return false;
     std::vector<float> was;
     if (any && onParamFromSong) for (int i = 0; i < numParams; ++i) was.push_back(paramFromJson(doc, i));
     for (const Json& e : edits.items()) {
@@ -646,13 +696,18 @@ bool Studio::editSong(const Json& edits) {
         } else if (item(*in, last_) && e.size() > 1) in->at(size_t(last_.num(0))) = e[size_t(1)];
     }
     if (!any) return true;
+    if (local && replaceRows(edits,doc,*last,*eng)) return true;
+    if (local && !editFits()) return true;
     handsAt(edits);
     tries = 4;
-    if (!editFits()) return true; // (it is in the song, and is heard when there is room)
+    if (maps) {
+        songBytes=std::max(songBytes,songNeed(doc).song);
+        heap::keep(songBytes);
+    }
     for (size_t i = 0; i < was.size(); ++i) if (const float v = paramFromJson(doc, int(i)); std::fabs(v - was[i]) > 1e-4f) onParamFromSong(int(i), v);
     // the parts that changed read alone. (Under a host, whose hand on a parameter is in the document only, all of it is)
     std::unique_ptr<Song> part; // (a big thing for a small stack)
-    if (!whole && last != nullptr && !onParamFromSong && int(tracks.size()) * 2 <= last->nTracks + 1 && (part.reset(new Song(*last)), partsFromJson(*part, doc, tracks, buses, progs, lanes))) {
+    if (!whole && last != nullptr && !onParamFromSong && int(tracks.size()) * 2 <= last->nTracks + 1 && (part.reset(new Song(*last)), partsFromJson(*part, doc, tracks, buses, progs, lanes, edits))) {
         Song& s = *part;
         *last = s;
         auto snap = std::make_unique<Snapshot>();

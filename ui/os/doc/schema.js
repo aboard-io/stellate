@@ -188,7 +188,7 @@ function build(M) {
   // Frame ends are inclusive, as in SFZ. The open fields are controller
   // numbers, curve points and modulation destinations.
   const region = obj({
-    sample: int(-1,99999,0), right: int(0,99999,0), lokey: int(0,127,0), hikey: int(0,127,127),
+    sample: int(-1,99999,0), right: int(0,99999,0), lokey: int(-1,127,0), hikey: int(-1,127,127),
     lovel: int(0,127,0), hivel: int(0,127,127), pitch_keycenter: int(0,127,60),
     pitch_keytrack: num(-1200,1200,100), tune: num(-12000,12000,0),
     loop_start: int(0,100000000,0), loop_end: int(0,100000000,0), loop_crossfade: num(0,60,0),
@@ -197,7 +197,7 @@ function build(M) {
     offset: int(0,100000000,0), end: int(-1,100000000,0)
   }, {open:true,req:['sample']});
   S.patch = obj({
-    sampler: obj({regions: arr(region,1,8192), control: obj({},{open:true}), curves: arr(obj({},{open:true}),0,128)}),
+    sampler: obj({regions: arr(region,1,12338), notes: str(262144,''), control: obj({},{open:true}), curves: arr(obj({},{open:true}),0,128)}),
     instrument, tinkleBell: bit(0), modelVelocity: int(0, 100, 50), tuningCents: int(-100, 100, 0),
     name: str(24, 'INIT'), algo: int(0, 11, 11), filter: int(0, M.FILTERS.length - 1, 1), fshape: num(0, 127, 64), rack: arr(num(0, 100, 50), 0, 12), rackCube: bit(0), cut: num(0, 127, 110), res: num(0, 127, 10), drive: num(0, 127, 0), grit: num(0, 127, 0),
     filter2: int(0, M.FILTERS.length - 1, 0), cut2: num(0, 127, 127), res2: num(0, 127, 0), fenv2: num(-127, 127, 0), fshape2: num(0, 127, 64), push: num(-24, 24, 0), // (the second filter, after the drive; push: dB into the drive)

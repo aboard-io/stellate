@@ -66,7 +66,7 @@ struct Region {
     int swLoKey, swHiKey, first, pedalLo, pedalHi;
     float shapes[3][3] {}, offShape;
     int eqType[3] {};
-    bool pedal, linearCC, explicitGain, decayZero;
+    bool pedalOnly, pedal, linearCC, explicitGain, decayZero;
     int type[2] {}, poles[2] {};
     Fade keys, velocities;
     Values base {}, velocity {};
@@ -76,13 +76,20 @@ struct Region {
     int lfos = 0;
 };
 }
+// A page covers 64 consecutive regions. Intersect the key and velocity
+// masks before fetching any DSP data, in file order even for wide splits.
+struct Page {
+    std::shared_ptr<const Region> rows[64];
+    uint64_t attack[128] {}, release[128] {}, velocity[128] {}, pedals = 0;
+};
 struct Map {
-    std::vector<Region> rows;
+    size_t size = 0;
+    std::vector<std::shared_ptr<const Page>> pages;
+    const Region& row(size_t n) const { return *pages[n/64]->rows[n%64]; }
     std::vector<int> samples;
-    std::array<std::unique_ptr<Curve>,128> curves;
+    std::array<std::shared_ptr<const Curve>,128> curves;
     float initial[1024] {};
-    std::vector<uint16_t> attack[128], release[128], pedals;
-    bool switchKey[128] {}, implicit[128] {};
+    int switchKey[128] {}, implicit[128] {};
 };
 namespace {
 const char* const simple[] = {"volume","amplitude","pan","width","position","tune","delay","offset","cutoff","resonance","cutoff2","resonance2","amp_veltrack"};
@@ -109,7 +116,7 @@ std::map<std::string,int> targets() {
     }
     return names;
 }
-void compile(Map& m, Region& r, const Json& j, const std::map<std::string,int>& names) {
+void compile(Region& r, const Json& j, const std::map<std::string,int>& names) {
     auto i = [&](const std::string& k,int d=0){return j[k].integer(d);};
     auto n = [&](const std::string& k,float d=0){return value(j,k,d);};
     auto fade = [&](const std::string& key) {
@@ -141,12 +148,8 @@ void compile(Map& m, Region& r, const Json& j, const std::map<std::string,int>& 
     r.swLoKey=std::max(0,i("sw_lokey"));
     r.swHiKey=std::min(127,i("sw_hikey",127));
     r.first=i("sw_default",-1);
-    if (j.has("sw_lokey") || j.has("sw_hikey")) {
-        for (int k=r.swLoKey;k<=r.swHiKey;++k) m.switchKey[k]=true;
-    } else {
-        for (int k=std::max(0,r.sw);k<=std::min(127,r.swHi);++k) m.switchKey[k]=m.implicit[k]=true;
-        r.swLoKey=-1;
-    }
+    if (!j.has("sw_lokey") && !j.has("sw_hikey")) r.swLoKey=-1;
+    r.pedalOnly=j.has("on_locc64") || j.has("on_hicc64");
     r.pedalLo=i("on_locc64"); r.pedalHi=i("on_hicc64",127);
     r.offShape=n("off_shape",-10.3616f);
     r.decayZero=i("ampeg_decay_zero",1)!=0;
@@ -227,6 +230,34 @@ Values settings(const Player& p,const Map& m,const Region& r,float vel,int key,f
     return a;
 }
 }
+static void indexRow(Map& m, Page& page, unsigned slot, const Region& r, bool add) {
+    const int delta=add?1:-1;
+    if (r.swLoKey>=0) {
+        for (int k=r.swLoKey;k<=r.swHiKey;++k) m.switchKey[k]+=delta;
+    } else {
+        for (int k=std::max(0,r.sw);k<=std::min(127,r.swHi);++k) {
+            m.switchKey[k]+=delta;
+            m.implicit[k]+=delta;
+        }
+    }
+    const uint64_t bit=uint64_t(1)<<slot;
+    if (r.pedalOnly) page.pedals^=bit;
+    else {
+        auto& keys=(r.trigger==1 || r.trigger==2)?page.release:page.attack;
+        for (int k=std::max(0,r.lo);k<=std::min(127,r.hi);++k) keys[k]^=bit;
+    }
+    for (int v=std::max(0,r.low);v<=std::min(127,r.high);++v) page.velocity[v]^=bit;
+}
+static void samples(Map& m) {
+    m.samples.clear();
+    for (size_t i=0;i<m.size;++i) {
+        const auto& r=m.row(i);
+        if (r.sample>=0) m.samples.push_back(r.sample);
+        if (r.right>=0) m.samples.push_back(r.right);
+    }
+    std::sort(m.samples.begin(),m.samples.end());
+    m.samples.erase(std::unique(m.samples.begin(),m.samples.end()),m.samples.end());
+}
 const std::vector<int>& recordings(const Map& m) { return m.samples; }
 std::shared_ptr<const Map> read(const Json& doc) {
     if (doc["regions"].items().empty()) return {};
@@ -242,22 +273,51 @@ std::shared_ptr<const Map> read(const Json& doc) {
         m->initial[c]=unit(value(init,"set_hdcc"+s,value(init,"set_cc"+s)/127));
     }
     if (doc["regions"].items().size()>maxRegions) return {};
-    m->rows.reserve(doc["regions"].items().size());
-    for (auto& j:doc["regions"].items()) {
-        const auto index=uint16_t(m->rows.size());
-        auto& r=m->rows.emplace_back();
-        compile(*m,r,j,names);
-        if (j.has("on_locc64") || j.has("on_hicc64")) m->pedals.push_back(index);
-        else {
-            auto& keys=(r.trigger==1 || r.trigger==2)?m->release:m->attack;
-            if (r.hi<0 || r.lo>127 || r.lo>r.hi) continue;
-            for (int key=std::max(0,r.lo);key<=std::min(127,r.hi);++key) keys[key].push_back(index);
-        }
-        if (r.sample>=0) m->samples.push_back(r.sample);
-        if (r.right>=0) m->samples.push_back(r.right);
+    std::shared_ptr<Page> page;
+    for (const auto& j:doc["regions"].items()) {
+        const unsigned slot=m->size++%64;
+        if (!slot) { page=std::make_shared<Page>(); m->pages.push_back(page); }
+        auto row=std::make_shared<Region>();
+        compile(*row,j,names);
+        page->rows[slot]=row;
+        indexRow(*m,*page,slot,*row,true);
     }
-    std::sort(m->samples.begin(),m->samples.end());
-    m->samples.erase(std::unique(m->samples.begin(),m->samples.end()),m->samples.end());
+    samples(*m);
+    return m;
+}
+
+std::shared_ptr<const Map> edited(const Json& doc, const std::shared_ptr<const Map>& old,
+                                  const Json& edits, int track) {
+    if (!old || !edits.isArray() || old->size!=doc["regions"].size()) return read(doc);
+    std::vector<size_t> changed;
+    for (const auto& e:edits.items()) {
+        const auto& p=e[0];
+        if (p[0].str()!="tracks" || p[1].integer(-1)!=track) continue;
+        if (p.size()>2 && p[2].str()!="patch") continue;
+        if (p.size()>3 && p[3].str()!="sampler") continue;
+        const size_t i=size_t(p[5].integer(-1));
+        if (p[4].str()!="regions" || i>=old->size) return read(doc);
+        changed.push_back(i);
+    }
+    if (changed.empty()) return old;
+    std::sort(changed.begin(),changed.end());
+    changed.erase(std::unique(changed.begin(),changed.end()),changed.end());
+    auto m=std::make_shared<Map>(*old);
+    const auto names=targets();
+    bool remap=false;
+    std::shared_ptr<Page> page;
+    for (size_t i:changed) {
+        auto& at=m->pages[i/64];
+        if (page!=at) { page=std::make_shared<Page>(*at); at=page; }
+        const auto& was=old->row(i);
+        auto row=std::make_shared<Region>();
+        compile(*row,doc["regions"][i],names);
+        indexRow(*m,*page,i%64,was,false);
+        page->rows[i%64]=row;
+        indexRow(*m,*page,i%64,*row,true);
+        remap|=was.sample!=row->sample || was.right!=row->right;
+    }
+    if (remap) samples(*m);
     return m;
 }
 void Head::end(float seconds, bool chokeNow) {
@@ -286,8 +346,8 @@ void Player::stop(uint64_t owner) {
     }
 }
 bool Player::pedal(const Map& m,int before,int after) const {
-    for (auto index:m.pedals) {
-        const auto& r=m.rows[index];
+    for (const auto& page:m.pages) for (auto mask=page->pedals;mask;mask&=mask-1) {
+        const auto& r=*page->rows[__builtin_ctzll(mask)];
         if (after>=r.pedalLo && after<=r.pedalHi && (before<r.pedalLo || before>r.pedalHi)) return true;
     }
     return false;
@@ -303,22 +363,35 @@ void Player::event(const Map& m, Key& k, uint64_t owner, int action, double held
         down[key]=true;
     } else if (action && action!=4) {
         if (!solo) down[key]=false;
-        for (auto& h:heads) if (h.owner==owner && size_t(h.region)<m.rows.size()) {
-            const auto& r=m.rows[h.region];
+        for (auto& h:heads) if (h.owner==owner && size_t(h.region)<m.size) {
+            const auto& r=m.row(h.region);
             if (action==3) h.end(.004f,true);
             else if ((action==2 || !r.pedal) && r.mode!=1 && (solo || (r.trigger!=1 && r.trigger!=2)))
                 h.end(settings(*this,m,r,h.velocity,h.key,h.random)[Amp+5]);
         }
         if (action==3 || solo) return;
     }
-    const auto& rows=action==4?m.pedals:action?m.release[key]:m.attack[key];
-    if (solo && size_t(k.preview)>=m.rows.size()) return;
-    for (size_t at=0;at<(solo?1:rows.size());++at) {
-        const int index=solo?k.preview:rows[at];
-        const auto& r=m.rows[index];
+    if (solo && size_t(k.preview)>=m.size) return;
+    bool mapped=false;
+    size_t next=solo?size_t(k.preview)/64:0;
+    uint64_t mask=0;
+    while (mask || next<m.pages.size()) {
+        if (!mask) {
+            const auto& page=*m.pages[next++];
+            if (solo) mask=uint64_t(1)<<(k.preview%64);
+            else {
+                const auto keys=action==4?page.pedals:action?page.release[key]:page.attack[key];
+                mapped|=keys!=0;
+                mask=keys & page.velocity[vel];
+                if (!mask) continue;
+            }
+        }
+        const int index=int((next-1)*64)+__builtin_ctzll(mask);
+        mask&=mask-1;
+        if (solo) next=m.pages.size();
+        const auto& r=m.row(index);
         float gain=1;
         if (!solo) {
-            if (vel<r.low || vel>r.high) continue;
             const int trigger=r.trigger==2 && !r.pedal?1:r.trigger;
             if (action==4) {
                 const int x=control(*this,m,64);
@@ -372,7 +445,12 @@ void Player::event(const Map& m, Key& k, uint64_t owner, int action, double held
         if (r.poly>0 && count>=r.poly && old) old->end(.005f,true);
         if (r.notePoly>0 && notes>=r.notePoly && same) same->end(.005f,true);
         if (r.sample<0) continue;
-        if (!slot) slot=std::min_element(heads,heads+96,[](auto& a,auto& b){return a.owner<b.owner;});
+        if (!slot) slot=std::min_element(heads,heads+96,[](auto& a,auto& b){
+            if ((a.lift>=0)!=(b.lift>=0)) return a.lift>=0;
+            // A new head has not rendered its first amplitude yet.
+            const float x=a.time>0?a.amp:a.level, y=b.time>0?b.amp:b.level;
+            return x!=y?x<y:a.owner<b.owner;
+        });
         if (slot->owner) {
             remaining=-1;
             for (int c=0;c<2;++c) residual[c]+=slot->last[c];
@@ -383,7 +461,7 @@ void Player::event(const Map& m, Key& k, uint64_t owner, int action, double held
         slot->pos=std::max(0.f,a[Offset]+k.random*r.offsetRandom);
         slot->time=-std::max(0.f,a[Delay]);
     }
-    if (!action && !solo && (!m.switchKey[key] || !rows.empty())) previous=key;
+    if (!action && !solo && (!m.switchKey[key] || mapped)) previous=key;
     if (action) k.lifted=true;
 }
 namespace {
@@ -479,8 +557,8 @@ float Player::render(const Map& m,const Bank& bank,uint64_t owner,double sr,floa
     float peak=0;
     for (auto& h:heads) {
         if (h.owner!=owner) continue;
-        if (size_t(h.region)>=m.rows.size()) { h.owner=0; continue; }
-        auto& r=m.rows[h.region];
+        if (size_t(h.region)>=m.size) { h.owner=0; continue; }
+        auto& r=m.row(h.region);
         if (size_t(r.sample)>=bank.samples.size()) { h.owner=0; continue; }
         const auto& a=bank.samples[r.sample];
         const auto& b=size_t(r.right)<bank.samples.size()?bank.samples[r.right]:a;

@@ -4,8 +4,15 @@
 'use strict';
 const decoder = new TextDecoder();
 const maxRegions=12338; // largest expanded instrument in the open census
-const limit=256*1024*1024;
-const tooLarge=bytes=>'This bank needs '+Math.ceil(bytes/1048576)+' MiB. Leave out a microphone or a velocity layer to fit in memory.';
+const MiB=1048576;
+const sourceLimit=()=>root.S88Web?.memoryMiB<=128 || root.matchMedia?.('(pointer: coarse)').matches ||
+  (/** @type {any} */ (root.navigator)?.deviceMemory??8)<4?64*MiB:256*MiB;
+// Include temporary decode/transport space and the expanded document.
+async function fits(bytes,largest,rows) {
+  return bytes<=sourceLimit() && largest<=sourceLimit()/2 &&
+    (!root.S88?.call || await root.S88.call('sampleFit',bytes,Math.max(7*largest,rows*4096),largest)!==false);
+}
+const tooLarge=bytes=>'This bank ('+Math.ceil(bytes/MiB)+' MiB of recordings) needs more memory. Leave out a microphone or a velocity layer, or choose a smaller folder.';
 function path(dir, name) {
   if (!name || name.length > 1024 || /^[\\/]|[:\0]/.test(name)) throw Error('Invalid SFZ path ' + name.slice(0,120));
   const out = dir ? dir.split('/') : [];
@@ -69,6 +76,7 @@ function note(s) {
 }
 function parse(text, lookup, entry='main.sfz', pending) {
   const rootDir=dirOf(path('',entry)), vars=new Map(), warnings=new Set(), seen=new Set(), includes=new Set();
+  const notices=new Set();
   const regions=[], control={}, curves=[], effects=[], samples=[], midi=[];
   let global={}, master={}, group={}, current, total=0, count=0, fields=0, headers=0;
   let base=rootDir;
@@ -116,6 +124,8 @@ function parse(text, lookup, entry='main.sfz', pending) {
   }
   function read(src,file,depth) {
     if (depth>16 || ++count>8192 || (total+=src.length)>16*1024*1024) throw Error('SFZ include or size limit');
+    const headerText=src.match(/^(?:\s|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/)+/)?.[0].trim();
+    if (headerText) notices.add(headerText.replace(/^\s*\/\/ ?/gm,''));
     const clean=src.replace(/\/\/[^\r\n]*|\/\*[\s\S]*?(?:\*\/|$)/g, s=>{
       if (s.startsWith('/*') && !s.endsWith('*/')) throw Error('Unclosed SFZ comment');
       return ' ';
@@ -196,7 +206,9 @@ function parse(text, lookup, entry='main.sfz', pending) {
     parts.push({region,file});
   }
   delete control.default_path;
-  return {control, curves, effects, midi, samples, parts, seen, includes, count:regions.length, warnings:[...warnings]};
+  const notes=[...notices].join('\n');
+  if (notes.length>262144) throw Error('The source notes are too long to save intact');
+  return {notes,control, curves, effects, midi, samples, parts, seen, includes, count:regions.length, warnings:[...warnings]};
 }
 // A stored archive is readable without an encoder. Keep stereo pairs together.
 function wave(left,right,rate,r) {
@@ -219,16 +231,49 @@ function wave(left,right,rate,r) {
   if (loop) { u(a+36,1); u(a+52,r.loop_start??0); u(a+56,r.loop_end??n-1); }
   return bytes;
 }
+// Keep the notice with offline exports as well (ui/CREDITS.txt).
+const libraryNotes=`Stellate 88 sample library
+FluidR3 GM by Frank Wen (MIT), FreePats and Versilian Community Sample Library (CC0 1.0).
+The recordings were resampled, trimmed, tuned and level matched.
+
+Copyright (c) 2000-2002, 2008 Frank Wen <getfrank@gmail.com>
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.`;
 async function write(name,map,bank=root.S88.samples) {
   const folder=(name||'Sampler').replace(/[^\w -]/g,'_').trim()||'Sampler';
-  const lines=['// '+folder], entries=[], names=new Map();
+  const lines=[], entries=[], names=new Map();
+  const factory=bank===root.S88.samples && map.regions.some(r=>[r.sample,r.right].some(i=>i>=0 && !bank[i]?.user));
+  const notes=[map.notes,factory && libraryNotes].filter(Boolean).join('\n\n');
+  if (notes) {
+    for (const line of notes.split(/\r\n?|\n/)) lines.push('// '+line);
+    entries.push({name:folder+'/LICENSE.txt',data:notes+'\n'});
+  } else lines.push('// '+folder);
   const fields=o=>Object.entries(o).map(([k,v])=>{
     if (status(k)==='metadata') v=String(v).replace(/[\r\n<>=$#\/]+/g,' ').replace(/\s+/g,' ').trim()||'-';
     if (!/^\w+$/.test(k) || /[\r\n<>=$]/.test(String(v))) throw Error('Invalid field '+k);
     return k+'='+v;
-  }).join(' ');
+  }).join('\n');
   if (map.control && Object.keys(map.control).length) lines.push('<control>',fields(map.control));
-  for (const c of map.curves||[]) lines.push('','<curve> '+fields(c));
+  for (const c of map.curves||[]) lines.push('','<curve>',fields(c));
   const get=async i=>{
     const s=bank[i];
     if (!s) throw Error('Missing recording '+i);
@@ -237,14 +282,14 @@ async function write(name,map,bank=root.S88.samples) {
   for (const {sample,right,...r} of map.regions) {
     const id=[sample,right].join('/');
     r.loop_mode??='no_loop';
-    if (sample<0) { lines.push('<region> sample=*silence '+fields(r)); continue; }
+    if (sample<0) { lines.push('','<region>',fields(r),'sample=*silence'); continue; }
     if (!names.has(id)) {
       const s=bank[sample], left=await get(sample);
       const path='audio/'+String(names.size+1).padStart(4,'0')+' '+s.name.replace(/[^\w -]/g,'_')+'.wav';
       names.set(id,path);
       entries.push({name:folder+'/'+path,data:wave(left,right!=null?await get(right):null,s.rate,r)});
     }
-    lines.push('','<region> '+fields(r),'sample='+names.get(id));
+    lines.push('','<region>',fields(r),'sample='+names.get(id));
   }
   entries.unshift({name:folder+'/'+folder+'.sfz',data:lines.join('\n')+'\n'});
   return root.S88Zip.write(entries);
@@ -258,18 +303,23 @@ async function files(input,lazy=false) {
     if (list.length>=65536) throw Error('Too many files');
     const file={path:path('',p),name:p.split('/').pop(),size,async read() {
       if (file.bytes) return file.bytes;
-      if (size>128*1024*1024 || (total+=size)>256*1024*1024) throw Error(tooLarge(Math.max(size,total)));
+      if (size>sourceLimit()/2 || (!lazy && (total+=size)>sourceLimit())) throw Error(tooLarge(Math.max(size,total)));
       return file.bytes=await get();
     }};
     list.push(file);
   }
   for (const file of input) {
     if (/\.zip$/i.test(file.name) && input.length===1) {
-      if (file.size>256*1024*1024) throw Error(tooLarge(file.size));
+      if (file.size>sourceLimit() || file.size>MiB && !await fits(file.size,0,0))
+        throw Error('This zip is too large for memory ('+Math.ceil(file.size/MiB)+' MiB). Unzip it and choose the folder to load one layer.');
       const bytes=new Uint8Array(await file.arrayBuffer()),opts={maxEntries:16384};
       const zip=root.S88Zip.open(bytes,opts);
       for (const e of root.S88Zip.parseDirectory(bytes,opts))
-        if (!e.name.endsWith('/')) add(e.name,e.rawSize,()=>zip.get(e.name));
+        if (!e.name.endsWith('/')) add(e.name,e.rawSize,async()=>{
+          const data=await zip.get(e.name);
+          zip.files.delete(e.name);
+          return data;
+        });
     } else add(file.webkitRelativePath||file.relativePath||file.name,file.size,async()=>new Uint8Array(await file.arrayBuffer()));
   }
   if (!lazy) for (const file of list) await file.read();
@@ -279,14 +329,18 @@ async function files(input,lazy=false) {
 // common rows alongside a chosen take and stop cycling through absent takes.
 function layers(parts) {
   const choices=[];
+  const velocity=p=>'Velocity '+(p.region.lovel??1)+'–'+(p.region.hivel??127);
+  const folder=p=>dirOf(p.file?.path||'');
   const take=p=>p.region.seq_position!=null?'Take '+p.region.seq_position:null;
-  for (const get of [p=>p.region.master_label, p=>p.region.group_label, p=>dirOf(p.file?.path||''),
-    p=>'Velocity '+(p.region.lovel??1)+'–'+(p.region.hivel??127), take]) {
+  for (const get of [p=>p.region.master_label, p=>p.region.group_label, folder,velocity,take]) {
     const values=new Set(parts.filter(p=>p.file).map(get).filter(Boolean));
     if (values.size<2 || values.size>128) continue;
     for (const label of values) {
       const keep=p=>!p.file || get(p)==null || get(p)===label;
       keep.take=get===take;
+      keep.velocity=get===velocity;
+      keep.label=label;
+      keep.warning=get===folder?'Other folders, including any drums or articulations in them, are omitted.':'';
       choices.push({label,keep});
     }
   }
@@ -294,14 +348,23 @@ function layers(parts) {
 }
 function selected(parts,keep) {
   const chosen=parts.filter(keep);
-  if (!keep.take) return chosen;
+  if (!keep.take && !keep.velocity) return chosen;
   return chosen.map(p=>{
-    const {seq_length,seq_position,...region}=p.region;
+    const region={...p.region};
+    if (keep.take) { delete region.seq_length; delete region.seq_position; }
+    if (keep.velocity && p.file) {
+      region.lovel=0; region.hivel=127;
+      for (const key of ['xfin_lovel','xfin_hivel','xfout_lovel','xfout_hivel']) delete region[key];
+    }
     return {...p,region};
   });
 }
 async function prepare(files,entry,keep,options) {
-  if (/\.sf2$/i.test(entry.name)) return root.S88Inst.fromSF2(await entry.read());
+  if (/\.sf2$/i.test(entry.name)) {
+    if (!await fits(entry.size,0,0)) throw Error(tooLarge(entry.size));
+    try { return root.S88Inst.fromSF2(await entry.read()); }
+    finally { delete entry.bytes; }
+  }
   const lookup=index(files);
   let textSize=0,parsed,text;
   const pending=new Set([entry]);
@@ -317,12 +380,33 @@ async function prepare(files,entry,keep,options) {
     text=decoder.decode(entry.bytes);
     parsed=parse(text,lookup,entry.path,pending);
   }
-  if (options && !keep) options.push(...layers(parsed.parts));
+  async function estimate(parts) {
+    const files=new Set(parts.map(p=>p.file).filter(Boolean));
+    let size=0, largest=0;
+    for (const f of files) {
+      size+=f.size;
+      largest=Math.max(largest,f.size);
+    }
+    return {size,ok:size+textSize<=sourceLimit() && await fits(size,largest,parts.length)};
+  }
   if (keep) parsed.parts=selected(parsed.parts,keep);
-  const assets=[...new Set(parsed.parts.map(p=>p.file).filter(Boolean))];
-  const size=assets.reduce((sum,f)=>sum+f.size,textSize);
-  if (size>limit) throw Error(tooLarge(size));
-  for (const f of assets) await f.read();
+  const full=await estimate(parsed.parts);
+  if (options && !keep) for (const choice of layers(parsed.parts)) {
+    const chosen=parsed.parts.filter(choice.keep);
+    const {size,ok}=await estimate(chosen);
+    options.push({...choice,ok,summary:choice.label+' · '+chosen.length+' of '+parsed.count+
+      ' regions · ~'+Math.ceil(size/MiB)+' MiB · omits '+(parsed.count-chosen.length)+
+      (choice.keep.warning?' · '+choice.keep.warning:'')+(ok?'':' · Too large')});
+  }
+  if (!full.ok) throw Error(tooLarge(full.size));
+  // A sidecar notice often contains the full terms behind a short header.
+  for (const f of files) if (dirOf(f.path)===dirOf(entry.path) && /^(?:license|copying|credits)(?:\.(?:txt|md))?$/i.test(f.name)) {
+    if (f.size>262144) throw Error('The source notes are too long to save intact');
+    const notice=decoder.decode(await f.read()).trim();
+    if (notice && !parsed.notes.includes(notice)) parsed.notes=[parsed.notes,notice].filter(Boolean).join('\n\n');
+  }
+  if (parsed.notes.length>262144) throw Error('The source notes are too long to save intact');
+  parsed.lazy=true;
   return root.S88Inst.fromSFZ(text,files,entry.name.replace(/\.sfz$/i,''),entry.path,parsed);
 }
 function operator(op) {
@@ -342,6 +426,15 @@ function operator(op) {
       lovel:Math.ceil(layer*128/levels.length),hivel:Math.ceil((layer+1)*128/levels.length)-1,
       loop_mode:loop>=0?'loop_continuous':'no_loop',pan:op.pan||0,offset:Math.floor((s.len||0)*(op.start||0)/100),
       ampeg_attack:(env.a||0)/1000,ampeg_decay:(env.d||0)/1000,ampeg_sustain:env.s??100,ampeg_release:(env.r||0)/1000};
+    r.tune=Math.round(r.tune);
+    if (Math.abs(r.tune)>100) {
+      r.transpose=Math.trunc(r.tune/100);
+      r.tune-=100*r.transpose;
+    }
+    if (r.amplitude>100) {
+      r.volume=20*Math.log10(r.amplitude/100);
+      r.amplitude=100;
+    }
     if (loop>=0) Object.assign(r,{loop_start:loop,loop_end:(loopEnd>0?loopEnd:s.len)-1,loop_crossfade:(op.xfade||0)/1000});
     if (rr.length>1) {
       const k=rr.indexOf(i);
@@ -403,7 +496,8 @@ async function capture(tr,keys,velocities,engine) {
       regions.push(r);
       await new Promise(ok=>setTimeout(ok,0));
     }
-    return write(tr.name,{regions},bank);
+    const notes=[tr.patch?.sampler?.notes,libraryNotes].filter(Boolean).join('\n\n');
+    return write(tr.name,{regions,notes},bank);
   } finally { eng.free?.(); }
 }
 // The editor owns only recordings tagged by its importer. An undoable
@@ -447,5 +541,5 @@ async function collect() {
     await m.refreshSamples();
   }
 }
-root.S88SFZ={layers,selected,collecting,collect,tooLarge,maxRegions,note,parse,index,status,path,files,prepare,write,capture,operator,wave};
+root.S88SFZ={sourceLimit,layers,selected,collecting,collect,tooLarge,maxRegions,note,parse,index,status,path,files,prepare,write,capture,operator,wave};
 })(window);

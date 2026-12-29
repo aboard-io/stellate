@@ -16,18 +16,18 @@ For a bank, pick the folder that contains the instrument and all its recordings.
 
 To put an instrument on a track:
 
-1. Choose a melodic track and open **Sampler** under **Sound**.
+1. Choose a melodic track and open **Sound**, **All settings**, then **Sampler**.
 2. Press **Folder** or **Files** and select the instrument.
    If there are several maps, press **Instrument** to see the list.
 3. Choose a map from the list.
    The map takes over the track's sound. A SoundFont opens at its first preset.
 4. Check the region count and open **Import notes** for missing recordings or settings the sampler could not use.
 
-Undo restores the previous sound. WAV and AIFF files can carry their own loop points. The SFZ takes precedence. FLAC and Ogg depend on the audio formats your browser can read. An instrument can have up to 12,338 regions. Keep the zip and the selected recordings each within 256 MiB. The song also needs enough sample memory. If the bank is too large, **Load one layer** lets you choose among available microphone folders, groups, velocities or takes.
+Undo restores the previous sound. WAV and AIFF files can carry their own loop points. The SFZ takes precedence. FLAC and Ogg depend on the audio formats your browser can read. An instrument can have up to 12,338 regions. Keep the zip and the selected recordings each within 256 MiB on a computer or 64 MiB on a phone. The song also needs enough sample memory. If the bank is too large, **Load one layer** lets you choose among available microphone folders, groups, velocities or takes. A single velocity layer plays across the full velocity range. Choosing a folder can leave out other drums or articulations.
 
 ## Editing regions
 
-A rectangle shows the notes that play one recording. Low notes are on the left. A harder strike plays higher up the picture. Overlapping rectangles can sound together. Tap a rectangle to hear it. Tap again to cycle through the overlaps or open the list at that position. Use **Group**, **Switch**, **Take** or **Layer** to narrow the list. Press **Play** to hear one region and use the keyboard to hear the whole map. **Zoom** shows seven keys. Drag the middle to move it or an edge to change its range. **Root** is the note at the original speed. For a recording already on the track, **Map sample** starts a map from its zones.
+A rectangle shows the notes that play one recording. Low notes are on the left. A harder strike plays higher up the picture. Overlapping rectangles can sound together. Tap a rectangle to hear it. Tap again to cycle through the overlaps or open the list at that position. Use **Group**, **Switch**, **Take** or **Layer** to narrow the list. Press **Hear** to hold one region and **Stop region** to release it. Hold a keyboard key to hear the whole map. **Zoom** shows seven keys. Drag the middle to move it or an edge to change its range. **Root** is the note at the original speed. For a recording already on the track, **Map sample** starts a map from its zones.
 
 Drag **In** and **Out** on the wave to set the loop. **Zero** moves a mark to a nearby rising zero crossing. Drag **Fade** to blend the end with the sound leading into the loop. Leave some sound before the loop for this fade. **Find a loop** looks for matching crossings. Play a low and a high note to check the join.
 

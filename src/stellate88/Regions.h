@@ -10,6 +10,10 @@ namespace regions {
 struct Map;
 const std::vector<int>& recordings(const Map&);
 std::shared_ptr<const Map> read(const Json& map);
+// Share unchanged pages with the playing snapshot. Replacements and changes
+// to bank-wide settings invalidate the whole map.
+std::shared_ptr<const Map> edited(const Json& map, const std::shared_ptr<const Map>& previous,
+                                  const Json& edits, int track);
 
 // Indices only. A song edit can replace the entire bank between blocks.
 constexpr int maxRegions = 12338;

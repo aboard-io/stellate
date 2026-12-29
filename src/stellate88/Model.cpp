@@ -1464,7 +1464,9 @@ Json modelPath(const Json& doc, const Json& path, ModelRange* range) {
     return {};
 }
 
-Patch patchFromJson(const Json& input) {
+static Patch readPatch(const Json& input, const std::shared_ptr<const regions::Map>& prior, const Json& edits, int track);
+Patch patchFromJson(const Json& input) { return readPatch(input, {}, {}, -1); }
+static Patch readPatch(const Json& input, const std::shared_ptr<const regions::Map>& prior, const Json& edits, int track) {
     Patch p;
     if (input.isObject()) {
         Json settings;
@@ -1472,7 +1474,7 @@ Patch patchFromJson(const Json& input) {
         const Json& j = direct ? settings : input;
         if (!direct) p.algo = std::clamp(inum(j, "algo", ALGO_LAYER), 0, numAlgos - 1);
         p.name = j["name"].str(p.name);
-        if (j["sampler"].isObject()) p.sampler = regions::read(j["sampler"]);
+        if (j["sampler"].isObject()) p.sampler = regions::edited(j["sampler"],prior,edits,track);
         p.filter = std::clamp(inum(j, "filter", p.filter), 0, isd::FILTER_COUNT - 1);
         p.fshape = clampf(num(j, "fshape", 64), 0, 127);
         p.filter2 = std::clamp(inum(j, "filter2", 0), 0, isd::FILTER_COUNT - 1);
@@ -1873,9 +1875,9 @@ void readKit(std::vector<Patch>& kit, const Patch& patch, const Json& kj, int pa
     }
     kit.resize(size_t(pads));
 }
-void readTrackPatch(Track& tr, const Json& tj, int key, const std::string& scale, int slots) { // slots: song.limits', 0 free
+void readTrackPatch(Track& tr, const Json& tj, int key, const std::string& scale, int slots, const Json& edits, int track) { // slots: song.limits', 0 free
     tr.plucks = {}; // (made again: pluckStrings)
-    tr.patch = patchFromJson(tj["patch"]);
+    tr.patch = readPatch(tj["patch"],tr.patch.sampler,edits,track);
     // the kit's length: its longest kit's (its own, its sounds'), so a note plays the same pad whichever of them sounds
     int pads = std::clamp(int(tj["kit"].size()), minPads, maxPads);
     if (tr.mode == MODE_DRUMS) for (const auto& pj : tj["sounds"].items()) if (pj["kit"].isArray()) pads = std::clamp(int(pj["kit"].size()), pads, maxPads);
@@ -2065,14 +2067,14 @@ void pluckStrings(Song& s) {
     }
 }
 
-bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
+bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks, const Json& edits) {
     if (doc["v"].integer(0) < songFormat) return false; // (an older song is migrated whole)
     for (int t : tracks) {
         if (t < 0 || t >= s.nTracks) return false;
         Track& tr = s.tracks[size_t(t)];
         const Json& tj = doc["tracks"][size_t(t)];
         if (std::clamp(inum(tj, "mode", 0), 0, 4) != tr.mode) return false;
-        readTrackPatch(tr, tj, s.key, s.scale, s.limits.slots);
+        readTrackPatch(tr, tj, s.key, s.scale, s.limits.slots, edits, t);
         trackBases(tr);
         tr.roleNow = inferRole(tr);
         resolveDests(tr);
@@ -2144,7 +2146,7 @@ TxProgram transitionFromJson(const Json& steps) {
 
 // a track of the song, all but what other parts of the song add to it (its words, its tuning, the song's limits, what it
 // plays into: below, and in partsFromJson)
-static void readTrack(Song& s, const Json& j, int t) {
+static void readTrack(Song& s, const Json& j, int t, const Json& edits = {}) {
     Track& tr = s.tracks[size_t(t)];
     const Json& tj = j["tracks"][size_t(t)];
     char nm[24];
@@ -2155,7 +2157,7 @@ static void readTrack(Song& s, const Json& j, int t) {
     if (tr.mode == MODE_DRUMS) tr.oct = nullptr;
     else if (!tj["tuning"].isObject()) tr.oct = s.oct;
     else tr.oct = keyOctave(tj["tuning"], s.key, s.scale, s.oct != nullptr);
-    readTrackPatch(tr, tj, s.key, s.scale, limitsFromJson(j["limits"]).slots);
+    readTrackPatch(tr, tj, s.key, s.scale, limitsFromJson(j["limits"]).slots, edits, t);
     if (tr.mode == MODE_AUDIO) clipsFromJson(tr, tj["clips"]); // (section 44; resolveAudio finds their takes)
     tr.free = inum(tj, "free", 0) != 0;
     tr.freeKind = freeKindFrom(tj["freeKind"]);
@@ -2355,7 +2357,7 @@ static void readProgs(Song& s, const Json& j) {
 
 // parts of the song read again: tracks, the buses, the chords. False when other parts hang on what changed (how
 // many patterns or sounds a track has, a track that plays into another, a chord sequence's name): read it all then
-bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool buses, bool progs, bool lanes) {
+bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool buses, bool progs, bool lanes, const Json& edits) {
     if (j["v"].integer(0) < songFormat || int(j["tracks"].size()) != s.nTracks) return false;
     for (int t = 0; t < s.nTracks; ++t) if (s.tracks[size_t(t)].into >= 0 || inum(j["tracks"][size_t(t)], "playsInto", -1) >= 0) return false;
     if (progs) {
@@ -2373,8 +2375,10 @@ bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool 
         Track& tr = s.tracks[size_t(t)];
         const size_t pats = tr.patterns.size(), sounds = tr.sounds.size();
         const int mode = tr.mode;
+        auto prior = std::move(tr.patch.sampler);
         tr = Track {};
-        readTrack(s, j, t);
+        tr.patch.sampler = std::move(prior);
+        readTrack(s, j, t, edits);
         if (tr.patterns.size() != pats || tr.sounds.size() != sounds || tr.mode != mode) return false;
         flowLyric(tr, s, t); prepareWords(tr, s);
         if (!trackOpen(s.limits, t)) { tr.mute = 1; tr.solo = 0; }
