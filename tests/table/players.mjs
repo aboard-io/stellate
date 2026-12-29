@@ -37,7 +37,7 @@ export const lag = (a, b, from, n = 6000, most = 900) => {
 export const plays = async (test, assert, kind, what, notes, { dials = {}, at, inst = {}, near = 3, bpm = 117 } = {}) => {
   const keys = { note: null, bars: 32, bpm }, S = six(bpm), secs = (notes.at(-1)[0] + 5) * 15 / bpm, [, x, y, turn] = PLACES[kind], where = at || [x, y, turn];
   test(`${kind}: each note on the very sample that a key of the track would have`, async () => {
-    const a = await played(with_(what, [[kind, dials, notes, where]], inst), secs, keys), b = await played(with_(what, [], inst, { chosen: 0 }), secs, { ...keys, notes: notes.map(([s, k, l, v]) => [Math.floor(s), k, l, Math.round(v * 127)]) });
+    const a = await played(with_(what, [[kind, dials, notes, where]], inst), secs, keys), b = await played(with_(what, [], inst, { chosen: 0 }), secs, { ...keys, notes: notes.map(([s, k, l, v]) => [s, k, l, Math.round(v * 127)]) });
     for (const [s, k] of notes) if (s % 1 === 0) { const d = lag(a.L, b.L, s * S + 300, 5000, 300); assert(Math.abs(d) <= near, `note ${k} at ${s} is ${d} samples off`); }
     assert(loud(a.L, 0, secs * SR) > 0.003, 'it is heard');
   });

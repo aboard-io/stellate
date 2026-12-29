@@ -174,7 +174,11 @@ S88TableLook('cello', {
       // It hangs from two rods on the post. Which of its fingers comes down goes with the note: each is a semitone from the next, and the hand moves along for them
       const y = stop > 0.5 ? down(at) : on(1.5, 0.1), k = t.keep, which = stop > 0.5 && low ? (Math.max(1, Math.round(t.told[1])) - 1) % 4 : -1, quick = k.f ? Math.min(1, t.dt * 30) : 1; k.f ||= [1, 1, 1, 1]; k.n ??= 0;
       if (which >= 0) k.n += (which - k.n) * quick;
-      const wide_ = y[1] > 94 ? y[0] : 0, round = 1.3 * clamp((94 - y[1]) * 2), hand = { x: y[0], y: y[1], z: y[2], turn: round };
+      // Pivot around the stopped finger as the wrist clears the neck.
+      const turn = ease(0, 1, (98 - y[1]) / 5);
+      k.turn ??= turn;
+      k.turn += (turn - k.turn) * Math.min(1, t.dt * 12);
+      const wide_ = y[0] * (1 - k.turn), round = 1.3 * k.turn, hand = { x: y[0], y: y[1], z: y[2], turn: round };
       P.in(hand, () => P.in({ y: (k.n - 1.5) * 1.9, z: -3.3 }, () => {
         P.part('hand', 'rubber', 'red', { x: -wide_ });
         for (let i = 0; i < 4; ++i) { k.f[i] += ((i === which ? 0 : 1) - k.f[i]) * quick; P.part('finger', 'rubber', 'red', { y: (1.5 - i) * 1.9, z: k.f[i] * 1.1, x: 0.4 * k.f[i], size: [1 - wide_ / 4.6, 1, 1] }); }

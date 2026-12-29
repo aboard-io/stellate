@@ -13,28 +13,28 @@ thing robot v1
   solid box 23 20 74 30 19 24
   price 1
   wears
-  knob NERVE = 50
+  knob STRENGTH = 50
   knob REACH = 60
   knob OIL = 86
   knob WINE = 0
   knob LEFT = 50
   knob RIGHT = 50
   knob WEAR = 50
-  control NERVE "Nerve" linear 0 100 "%" "At zero, even as clockwork. Turn up for phrasing, force and longer leaps."
+  control STRENGTH "Strength" linear 0 100 "%" "At zero, even as clockwork. Turn up for phrasing, force and longer leaps."
   control REACH "Reach" linear 10 30 "cm" "From thumb to little finger."
   control OIL "Oil" linear 0 100 "%" "A dry elbow sticks and sings."
   control WINE "Wine" linear 0 100 "%" "Loosen the timing."
   control LEFT "Left hand" linear -60 60 "cm" "Pull the wrist off course."
   control RIGHT "Right hand" linear -60 60 "cm" "Pull the wrist off course."
   control WEAR "Wear" linear 0 100 "%" "How easily a catch gives way."
-  main NERVE
-  handle NERVE up
-  group "Touch" NERVE REACH OIL WINE
+  main STRENGTH
+  handle STRENGTH up
+  group "Touch" STRENGTH REACH OIL WINE
   group "Hands" LEFT RIGHT WEAR
-  preset "Cold start" OIL 5 NERVE 30
-  preset "Last orders" WINE 80 NERVE 92
+  preset "Cold start" OIL 5 STRENGTH 30
+  preset "Last orders" WINE 80 STRENGTH 92
   out "Rail"
-  when knocked "Brass rings. A blow startles the player and can spring a catch."
+  when knocked "Brass rings. A blow can spring a catch."
   when wet "Nothing."
   when blown "Nothing."
   when tied "Nothing."

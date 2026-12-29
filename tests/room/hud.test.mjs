@@ -539,24 +539,19 @@ for (const k of T.THINGS) {
   }
 }
 
-// Round 8 #6: Nerves (when room.nerves exists) beside Frailty (when state has frailty) in Walls & air
 {
   const baseLay = Tray.layout({ section: 'room', page: 0 }, { w: 1440, h: 900 }, T, C, null, { tableState: A.tabletop() });
-  assert(!baseLay.controls.some(c => c.id === 'nerves'), 'Nerves must not appear when room.nerves does not exist');
   assert(!baseLay.controls.some(c => c.id === 'frailty'), 'Frailty must not appear when state has no frailty');
 
-  const fakeC = { get: id => (id === 'room.nerves' ? { id } : C.get(id)), when: C.when };
-  const stateWithBoth = { ...A.tabletop(), nerves: 65, frailty: 40 };
-  const bothLay0 = Tray.layout({ section: 'room', page: 0 }, { w: 1440, h: 900 }, T, fakeC, null, { tableState: stateWithBoth });
+  const withFrailty = { ...A.tabletop(), frailty: 40 };
+  const frailtyLayout = Tray.layout({ section: 'room', page: 0 }, { w: 1440, h: 900 }, T, C, null, { tableState: withFrailty });
   const allRoomCtrls = [];
-  const pCount = bothLay0.pager ? bothLay0.pager.pageCount : 1;
+  const pCount = frailtyLayout.pager ? frailtyLayout.pager.pageCount : 1;
   for (let p = 0; p < pCount; ++p) {
-    allRoomCtrls.push(...Tray.layout({ section: 'room', page: p }, { w: 1440, h: 900 }, T, fakeC, null, { tableState: stateWithBoth }).controls);
+    allRoomCtrls.push(...Tray.layout({ section: 'room', page: p }, { w: 1440, h: 900 }, T, C, null, { tableState: withFrailty }).controls);
   }
-  const nIdx = allRoomCtrls.findIndex(c => c.id === 'nerves');
   const fIdx = allRoomCtrls.findIndex(c => c.id === 'frailty');
-  assert(nIdx >= 0 && allRoomCtrls[nIdx].name === 'Nerves' && allRoomCtrls[nIdx].shown === '65%', 'Nerves must appear when room.nerves exists');
-  assert(fIdx === nIdx + 1 && allRoomCtrls[fIdx].name === 'Frailty' && allRoomCtrls[fIdx].shown === '40%', 'Frailty must stand right beside Nerves when state has frailty');
+  assert(fIdx >= 0 && allRoomCtrls[fIdx].name === 'Frailty' && allRoomCtrls[fIdx].shown === '40%', 'Frailty must appear when state has frailty');
 }
 
 // Round 6: k.breaks without k.wears (cello, guitar, pane) expose room.mend & room.scars, plus k.made -> room.make

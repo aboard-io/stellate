@@ -17,7 +17,7 @@ S88TableLook('picks', {
     const at = W.place(t, 0) || [27, 36, 0], k = t.keep, turns = t.told[8] || 0; if (k.n !== turns) { if (k.n != null) k.go = 0; k.n = turns; } k.go = Math.min(1, (k.go ?? 1) + t.dt * 14);
     const d = Math.hypot(at[0], at[2]) || 1, u = [at[0] / d, 0, at[2] / d], hub = [at[0] - u[0] * (RADIUS + 0.35), at[1], at[2] - u[2] * (RADIUS + 0.35)], a = Math.atan2(-u[2], u[0]);
     P.part('tower', 'springSteel'); P.part('head', 'iron'); W.drive(P, t, [2.4, HIGH]);
-    W.limb(P, [3, HIGH + 5, 2*t.eased(11)], [hub[0], hub[1] + 3, hub[2]], 40, [0, 1, 0], 1.1); W.ball(P, 'brass', null, [hub[0], hub[1] + 3, hub[2]], 1);
+    W.limb(P, [3, HIGH + 5, 0], [hub[0], hub[1] + 3, hub[2]], 40, [0, 1, 0], 1.1); W.ball(P, 'brass', null, [hub[0], hub[1] + 3, hub[2]], 1);
     P.in({ x: hub[0], y: hub[1], z: hub[2], turn: a + (turns + (1 - (1 - k.go) ** 2) - 1) * Math.PI * 2 / SIX + Math.PI / SIX }, () => { P.part('wheel', 'brass'); P.part('picks', 'nylon', [0.55, 0.16, 0.05]); });
     P.part('nut', 'enamel', 'blue', { x: 3, y: HIGH + 5.6, turn: t.v('HARD') * 0.06, size: [1, 1, 1] });
     const ago = t.told[3] ?? 9; if (ago < 0.3) P.light(at[0], at[1], at[2], 6, 'sound', 0.4 * (1 - ago / 0.3));

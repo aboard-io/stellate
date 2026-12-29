@@ -148,15 +148,10 @@ public:
         const uint32_t n = b.blows * 977u + 13u; const float recovery = 1 - 0.45f * s88m::exp(-b.ago * 11), d = World::some(n) + World::some(n + 57u) - 1, e = World::some(n + 131u) + World::some(n + 191u) - 1;
         b.note = note; b.ago = 0; ++b.hits; b.how = std::clamp(how * recovery * (1 + 0.09f * d), 0.04f, 1.f);
         altered(w);
-        b.how=Nerves::unit(b.how*w.reflex().push());
         blow(w, b.how, std::clamp(w.dial(D::BEATER) * 0.01f * 0.9f + 0.06f + 0.06f * e + 0.45f * (b.how - 0.62f), 0.f, 1.f), std::clamp(up(w) + 0.03f * d, 0.f, 1.f), 1, 0, true);
     }
     void step(World& w) override {
         const float dt = w.dt;
-        if (const auto& r=w.reflex(); r.tick && r.strength>.33f && w.running && (r.strokes&1)) {
-            b.ago=0; ++b.hits;
-            blow(w,.72f*r.shock,.5f,up(w),1,0,true);
-        }
         b.ago = std::min(9.f, b.ago + dt); b.rung *= 1 - 7 * dt; World::settle(b.rung);
         if (b.note >= 0 && !(w.chosen == w.self && (w.down[b.note >> 5] >> (b.note & 31) & 1))) b.note = -1;
         Hold h; const float to = std::max(w.held(DRUMHEAD, h) ? h.to : 0.f, // (a machine leaves its beater in it)

@@ -6,9 +6,9 @@ const T = Math.PI*2, brass = 'brassLacquered', hide = [.32,.054,.023], welt = [.
 const unit = v => Math.min(1, Math.max(0,v));
 function pose(t) {
   const live = t.more(0)>0, work = i => t.more(i)/255;
-  const air = 2*work(44), breath = work(45), rock = live && air ? 2*work(46)-1 : 0, shock = work(48);
-  const lift = 1.8*air-1.5*breath, lean = 2*air-3*shock;
-  const tip = air*(.008*((t.told[5]||48)-48)-.04*air)+.15*shock;
+  const air = 2*work(44), breath = work(45), rock = live && air ? 2*work(46)-1 : 0;
+  const lift = 1.8*air-1.5*breath, lean = 2*air;
+  const tip = air*(.008*((t.told[5]||48)-48)-.04*air);
   const h = 9+25*(t.told[2]??1)-3*air+rock;
   const length = t.v('SIZE')*2, origin = 19-length;
   // Twice life size along the bore, four times across. Keep the roof
@@ -152,8 +152,7 @@ S88TableLook('automaton', {
     };
     follower(0,origin-1,169); follower(1,origin+.4*length,165);
     follower(2,branch,180); follower(3,12,jaw); follower(4,19,169);
-    const glance = t.more(51) ? (t.more(51)-128)/630 : 0;
-    P.in({x:lean,y:169+lift,tip,turn:glance},()=>P.in({y:-169},()=>{
+    P.in({x:lean,y:169+lift,tip},()=>P.in({y:-169},()=>{
       put('frame',brass); put('supply','brassTarnished');
       put('pivot',brass,{x:-19,y:151,z:2,roll:T/4,tip:cam});
       link(-19+2.65*Math.cos(cam),151+2.65*Math.sin(cam),origin-2,169,2.5,0);
@@ -185,7 +184,7 @@ S88TableLook('automaton', {
             size:[thick,dx*1.54,depth*crease]},crushed ? null : tongue ? [.4,.052,.018] : hide);
         }
       }
-      if(t.more(49)) put('split','dark',{x:origin+length*t.more(50)/255,y:174,z:4,tip:-.4,size:.6});
+      if(t.more(48)) put('split','dark',{x:origin+length*t.more(49)/255,y:174,z:4,tip:-.4,size:.6});
       const chin=mid(43), span=1.2-.52*round;
       if(!(lost&1)) {
         put('jaw','walnut',{x:12,y:jaw,tip:-.045*drop});

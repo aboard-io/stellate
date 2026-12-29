@@ -303,7 +303,7 @@ tablething-ball-dial-hard-hint = A soft ball stays a moment on the skin. A hard 
 # Him
 tablething-baritone-title = Him
 tablething-baritone-about = A walnut wardrobe. The lower he sings, the wider the doors.
-tablething-baritone-when-knocked = The chest rings. A blow takes the breath away.
+tablething-baritone-when-knocked = The chest rings. A hard blow can break a part.
 tablething-baritone-when-blown = Nothing.
 tablething-baritone-when-wet = Nothing.
 tablething-baritone-when-tied = The voice goes down the string.
@@ -656,7 +656,7 @@ tablething-chimes-dial-level-hint = How loud it is on the table.
 # Choir
 tablething-choristers-title = Choir
 tablething-choristers-about = Eight pipes share a wind chest. One comes in late.
-tablething-choristers-when-knocked = The chest rings. A blow takes the breath away.
+tablething-choristers-when-knocked = The chest rings. A hard blow can break a part.
 tablething-choristers-when-blown = Nothing.
 tablething-choristers-when-wet = Nothing.
 tablething-choristers-when-tied = The voice goes down the string.
@@ -1285,7 +1285,7 @@ tablething-geneva-dial-hammer-hint = Lift the hammer off, and the cage goes roun
 # Giant
 tablething-giant-title = Giant
 tablething-giant-about = An iron diving bell with a voice from the bottom of the sea.
-tablething-giant-when-knocked = The chest rings. A blow takes the breath away.
+tablething-giant-when-knocked = The chest rings. A hard blow can break a part.
 tablething-giant-when-blown = Nothing.
 tablething-giant-when-wet = Nothing.
 tablething-giant-when-tied = The voice goes down the string.
@@ -1678,7 +1678,7 @@ tablething-kaleidoscope-dial-length-hint = Draw out the tube for more reflection
 # Chipmunk
 tablething-kettle-title = Chipmunk
 tablething-kettle-about = A little enamel kettle on wheels. It sings through its spout.
-tablething-kettle-when-knocked = The chest rings. A blow takes the breath away.
+tablething-kettle-when-knocked = The chest rings. A hard blow can break a part.
 tablething-kettle-when-blown = Nothing.
 tablething-kettle-when-wet = Nothing.
 tablething-kettle-when-tied = The voice goes down the string.
@@ -2752,7 +2752,7 @@ tablething-rack-dial-strip-hint = Choose the room or the instrument slot whose i
 # Piano robot
 tablething-robot-title = Piano robot
 tablething-robot-about = Ten little hammers on two sliding shoulders. Set it near the keys. It reaches.
-tablething-robot-when-knocked = Brass rings. A blow startles the player and can spring a catch.
+tablething-robot-when-knocked = Brass rings. A blow can spring a catch.
 tablething-robot-when-blown = Nothing.
 tablething-robot-when-wet = Nothing.
 tablething-robot-when-tied = Nothing.
@@ -2762,9 +2762,9 @@ tablething-robot-group-0 = Touch
 tablething-robot-group-1 = Hands
 tablething-robot-preset-0 = Cold start
 tablething-robot-preset-1 = Last orders
-tablething-robot-dial-nerve-name = Nerve
-tablething-robot-dial-nerve-unit = %
-tablething-robot-dial-nerve-hint = At zero, even as clockwork. Turn up for phrasing, force and longer leaps.
+tablething-robot-dial-strength-name = Strength
+tablething-robot-dial-strength-unit = %
+tablething-robot-dial-strength-hint = At zero, even as clockwork. Turn up for phrasing, force and longer leaps.
 tablething-robot-dial-reach-name = Reach
 tablething-robot-dial-reach-unit = cm
 tablething-robot-dial-reach-hint = From thumb to little finger.
@@ -2988,7 +2988,7 @@ tablething-screen-dial-lean-hint = Back or forward.
 # Her
 tablething-singer-title = Her
 tablething-singer-about = A brass flower on a long stem. It sings through folded silk.
-tablething-singer-when-knocked = The chest rings. A blow takes the breath away.
+tablething-singer-when-knocked = The chest rings. A hard blow can break a part.
 tablething-singer-when-blown = Nothing.
 tablething-singer-when-wet = Nothing.
 tablething-singer-when-tied = The voice goes down the string.
