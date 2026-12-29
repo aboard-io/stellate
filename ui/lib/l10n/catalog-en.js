@@ -4291,6 +4291,12 @@ scores-versions = { $count ->
     [one] One version of { $name }
    *[other] { $count } versions of { $name }
 }
+scores-bars = { $count ->
+    [one] 1 bar
+   *[other] { $count } bars
+}
+scores-movement = Movement { $number }
+scores-unknown = Unknown composer
 `,
 `sextant-title = Sextant
 sextant-the = the Sextant

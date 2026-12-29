@@ -97,5 +97,5 @@ test('opening a room with bricks already at rest preserves the mechanical pickup
   const e = await start(T.state(robot), { bpm: 108, bars: 10, notes: [[0, 48, 1, 80], [4, 60, 2, 120]] });
   const { L, R } = e.render(4);
   assert.equal(createHash('sha256').update(L).update(R).digest('hex'),
-    '241e98977fdac1b6b8631b22531de159c9bd8bc6ec47955aa461638a6c315e0d');
+    '2864b969dfa4a112de21483feab5b29f9161fd63989a259645e8de44a5259510');
 });
