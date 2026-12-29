@@ -4,7 +4,7 @@
 :root {
   --bg: #e4e7e7; --surf: var(--pl-face); --rec: #eceeee; --line: #cfd4d4; --ink: var(--pl-ink); --mut: var(--pl-soft);
   --screen-bg: #fff; --screen-grid: #dfe3e3; --b1: 1px solid var(--line);
-  --btn-h: 36px; --ctrl-fs: 14px; --meta-fs: 13px;
+  --btn-h: var(--pl-button); --ctrl-fs: 14px; --meta-fs: 13px;
   --r: var(--pl-r); --lift: var(--pl-lift); --sunk: var(--pl-sunk); --up: linear-gradient(#fff, #eceeee);
   --sans: "Avenir Next", Avenir, "Segoe UI Variable", "Segoe UI", var(--s88-language-font, system-ui), sans-serif;
   --code: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* (code alone) */
@@ -21,15 +21,15 @@ button, input, textarea, select { font: inherit; color: inherit; }
 html.s88-drag-lock, body.s88-drag-lock { overscroll-behavior: none !important; touch-action: none !important; user-select: none !important; -webkit-user-select: none !important; }
 
 /* a button, as the page's .pl-b */
-.p-btn, .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 0 0 auto; min-height: var(--btn-h); padding: 0 12px; border: 0;
-  border-radius: var(--r); background: var(--up); box-shadow: var(--lift); color: var(--ink); font: 600 var(--ctrl-fs)/1.2 var(--sans); white-space: nowrap; cursor: pointer; text-decoration: none; }
+.p-btn, .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: 0 0 auto; min-height: var(--btn-h); padding: 0 calc(var(--mod) * 1.5); border: 0;
+  border-radius: var(--r); background: var(--pl-button-face); box-shadow: var(--pl-button-edge); color: var(--ink); font: 600 var(--ctrl-fs)/1.2 var(--sans); white-space: nowrap; cursor: pointer; text-decoration: none; }
 .p-btn.ico-only { width: var(--btn-h); padding: 0; }
-.p-btn:hover, .btn:hover { background: #fff; }
+.p-btn:hover, .btn:hover { background: #eef1f1; }
 .p-btn:active, .btn:active { box-shadow: var(--sunk); background: #e4e7e7; }
 .p-btn:disabled, .btn:disabled { opacity: 0.45; cursor: default; box-shadow: none; }
-/* on, chosen, or the one main thing to do: ink */
-.p-btn.active, .btn.active, .btn.primary { background: var(--pl-ink); color: #fff; box-shadow: none; }
-.p-btn.active.t-red { background: var(--red); }
+.p-btn.active, .btn.active, .p-btn[aria-pressed=true] { background: var(--pl-active); color: var(--pl-active-ink); box-shadow: none; }
+.btn.primary { background: var(--pl-dark); color: #fff; box-shadow: none; }
+.p-btn.active.t-red { background: var(--red); color: #fff; }
 
 .p-field { width: 100%; min-height: 36px; padding: 6px 12px; border: 0; border-radius: var(--r); background: #fff; box-shadow: var(--sunk), 0 0 0 1px var(--line); font: 500 14px var(--sans); user-select: text; -webkit-user-select: text; }
 

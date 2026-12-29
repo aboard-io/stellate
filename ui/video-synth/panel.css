@@ -1,5 +1,4 @@
 dialog.vs-desk {
-  --unit: 44px; --mod: 4px; --said: 14px;
   width: min(100%,1840px); height: min(100%,1140px);
   max-width: 100%; max-height: 100%; padding: 0; border: 0;
   background: #202728; color: #f6efdc; overflow: hidden;
@@ -8,10 +7,10 @@ dialog.vs-desk {
 .vs-desk * { min-width: 0; overflow-wrap: anywhere }
 .vs-desk [hidden] { display: none !important }
 .vs-desk :is(button.pl-b, input, select, .rg) {
-  min-height: 44px; min-width: 44px; max-width: 100%; font: inherit;
+  min-height: var(--unit); min-width: var(--unit); max-width: 100%; font: inherit;
 }
 .vs-desk :is(button.pl-b, input, select) {
-  padding: 5px 8px !important; border-radius: var(--pl-r);
+  padding: 6px 12px !important; border-radius: var(--pl-r);
   color: var(--pl-ink); white-space: normal;
 }
 .vs-desk :is(input,select) { background: var(--pl-face); border: 1px solid #0004 }

@@ -672,9 +672,9 @@ function mount(el, host) {
   const snapAt=(k,x)=>k.rhythm?mix(x,root.S88Rhythm.nearBeat(k.rhythm,x).at,k.time/100):L.quantise(x,k.grid,k.time);
   const advance=(k,x,dir)=>k.rhythm?root.S88Rhythm.nearBeat(k.rhythm,x,dir).at:x+dir*k.grid;
   const MAP = 0, RULER_H = 44, TX_H = 22, CHORD_H = 38;
-  const noteHeight = () => notes().length ? 48 : 44;
+  const noteHeight = () => notes().length ? 48 : 45;
   const TOP = () => RULER_H + (stickyOn && Sticky ? TX_H + CHORD_H + noteHeight() : 0);
-  const LEFT = () => (width >= 700 ? 68 : hand && drums() ? 54 : 44), paperHigh = () => height - TOP();
+  const LEFT = () => (width >= 700 ? 68 : hand && drums() ? 54 : 45), paperHigh = () => height - TOP();
   const across = () => (width - LEFT()) / view.px;
   // Leave room beside the centered song for the 74px extension control.
   const minPx = () => {

@@ -19,14 +19,14 @@
 /* (a page's own type must not push a picture off its middle) */
 .rg-pic > span { display: grid }
 /* a button that opens a list is a choice: its arrow in the first cell, and its words from the second */
-.pl .rg-lines > .pl-b { display: flex; min-width: 0; padding: 0 calc(var(--mod) * 2) !important; gap: var(--mod); overflow: hidden; line-height: calc(var(--mod) * 3); background: #fff; box-shadow: inset 0 0 0 1px #d8dddd }
-.pl .rg-lines > .pl-b:hover { background: #f4f6f6 } .pl .rg-lines > .pl-b:is(:active, [aria-pressed=true]) { background: var(--pl-ink); color: #fff; box-shadow: none } .rg-lines > .pl-b > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.pl .rg-lines > .pl-b { display: flex; min-width: 0; padding: 0 calc(var(--mod) * 2) !important; gap: var(--mod); overflow: hidden; line-height: calc(var(--mod) * 3); background: var(--pl-button-face); box-shadow: var(--pl-button-edge) }
+.pl .rg-lines > .pl-b:hover { background: #f4f6f6 } .pl .rg-lines > .pl-b:is(:active, [aria-pressed=true]) { background: var(--pl-active); color: var(--pl-active-ink); box-shadow: none } .rg-lines > .pl-b > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
 .pl .rg-lines > .pl-b[aria-haspopup] { justify-content: flex-start; gap: 0; padding-inline-start: 0 !important; font-weight: 500 !important } .rg-lines > .pl-b[aria-haspopup] > span:has(> svg) { order: -1; flex: none; display: grid; place-items: center; width: var(--cell) }
 /* (ui/daw.css moves the thumb of an ordinary switch along with a margin. This one is drawn) */
 .pl :is(.rg-pile, .rg-lines) > .fld > .sw i { margin: 0 }
 /* a button of a room's own frame (ui/room.css) is the same line */
 /* (twice, since that sheet comes later) */
-.rg-lines > .p-btn.p-btn { width: 100%; height: var(--unit); min-height: 0; border-radius: var(--round); background: #fff; box-shadow: inset 0 0 0 1px #d8dddd; font-size: var(--said) } .rg-lines > .p-btn.p-btn[aria-pressed=true] { background: var(--pl-ink); color: #fff; box-shadow: none }
+.rg-lines > .p-btn.p-btn { width: 100%; height: var(--unit); min-height: 0; border-radius: var(--round); background: var(--pl-button-face); box-shadow: var(--pl-button-edge); font-size: var(--said) } .rg-lines > .p-btn.p-btn[aria-pressed=true] { background: var(--pl-active); color: var(--pl-active-ink); box-shadow: none }
 /* a part of the list, and what unfolds it on a phone */
 .rg-lines > .rg-lines { display: contents } .pl .rg-lines > .pl-b[data-k=more]:has(~ .rg-more) { display: none }
 /* two beside each other on a phone: too narrow for the first cell (as .rg-pile.slim in plain.css) */

@@ -1,6 +1,6 @@
 /* The chord editor (ui/room-harmony.js): .tall in a window, .low in the dock under the song, .phone on a phone. It is as high as it is
    given and nothing in it goes further down; what has no room is at its side */
-.r-harmony { --hc: #3566bf; --hn: color-mix(in srgb, var(--hc) 24%, #fff); --line: calc(var(--mod) * 6) }
+.r-harmony { --hc: #3566bf; --hn: color-mix(in srgb, var(--hc) 24%, #fff); --line: var(--unit) }
 .nroom.r-harmony { overflow: hidden; gap: 6px; padding: 3px 18px 12px }
 .nroom.r-harmony.tall { padding-top: 12px } .nroom.r-harmony.phone { padding: 6px 12px 12px }
 .r-harmony :is(h3, h4, p) { margin: 0; line-height: 18px }

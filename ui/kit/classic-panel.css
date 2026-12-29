@@ -3,7 +3,7 @@
 .cl-face { position: relative; box-sizing: border-box; isolation: isolate; }
 .cl-plate { position: absolute; box-sizing: border-box; }
 /* a case that stands up from the table: its edges bent, its shadow under it */
-.cl-body { border-radius: 9px; box-shadow: inset 0 1.5px 0.5px rgba(255, 255, 255, 0.75), inset 1.5px 0 0.5px rgba(255, 255, 255, 0.35), inset 0 -3px 2px rgba(0, 0, 0, 0.32), inset -2px 0 1px rgba(0, 0, 0, 0.2); }
+.cl-body { border-radius: 6px; box-shadow: inset 0 1.5px 0.5px rgba(255, 255, 255, 0.75), inset 1.5px 0 0.5px rgba(255, 255, 255, 0.35), inset 0 -3px 2px rgba(0, 0, 0, 0.32), inset -2px 0 1px rgba(0, 0, 0, 0.2); }
 /* a plate let into it */
 .cl-inset { border-radius: 3px; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.55), inset 0 0 0 0.6px rgba(0, 0, 0, 0.5), 0 1px 0.5px rgba(255, 255, 255, 0.6); }
 .cl-raised { border-radius: 3px; box-shadow: inset 0 1px 0.4px rgba(255, 255, 255, 0.6), inset 0 -1px 0.6px rgba(0, 0, 0, 0.3), 0 1.4px 2px rgba(0, 0, 0, 0.45); }
@@ -21,7 +21,7 @@
 .cl-big.is-on { background-position-x: calc(-1 * var(--w)); }
 .cl-lane .cl-way { stroke: #eceef0; stroke-width: 1.1px; }
 /* a drum machine's steps */
-.cl-pad { position: absolute; width: 34px; height: 46px; margin: 0; padding: 0; border: 0; cursor: pointer; touch-action: none; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 7px 7px / 20px 32px no-repeat) 0 0 / 68px 46px; }
+.cl-pad { position: absolute; width: 36px; height: 45px; margin: 0; padding: 0; border: 0; cursor: pointer; touch-action: none; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 7px 7px / 20px 32px no-repeat) 0 0 / 68px 46px; }
 .cl-pad:active { background-position-x: -34px; }
 .cl-pad:disabled { opacity: 0.25; cursor: default; }
 .cl-pad:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
@@ -38,27 +38,27 @@
 .cl-voice.is-on { filter: brightness(1.15) saturate(1.2); }
 .cl-voice.is-on::after { content: ''; position: absolute; inset: 1px; border-radius: 50%; box-shadow: 0 0 0 1.6px #ff8a3c, 0 0 7px 1px rgba(255, 138, 60, 0.7); }
 /* keys and wheels */
-.cl-keys { position: absolute; height: 118px; touch-action: none; }
+.cl-keys { position: absolute; height: 120px; touch-action: none; }
 .cl-key, .cl-sharp { position: absolute; top: 0; margin: 0; padding: 0; border: 0; cursor: pointer; }
 .cl-key, .cl-sharp::before { background: var(--pt-at, linear-gradient(var(--cap), var(--cap))) 0 0 no-repeat; }
-.cl-key { width: 22px; height: 118px; background-size: 44px 118px; }
+.cl-key { width: 24px; height: 120px; background-size: 44px 118px; }
 /* a black key is the button's own size, flush with the back (58% and 64% of a white one, ui/kit/keybed.js). Its picture has
    room round it for a shadow, 6.5 px at the left and 7.6 at the back of 25 by 88, so it is laid that much outside the button */
-.cl-sharp { width: 12.76px; height: 75.5px; background: none; z-index: 1; clip-path: inset(0 -9px -9px); }
-.cl-sharp::before { content: ''; position: absolute; left: -6.7px; top: -7.9px; width: 26.4px; height: 91.3px; background-size: 200% 100%; }
+.cl-sharp { width: 12px; height: 72px; background: none; z-index: 1; clip-path: inset(0 -9px -9px); }
+.cl-sharp::before { content: ''; position: absolute; left: -6.7px; top: -7.9px; width: 24px; height: 90px; background-size: 200% 100%; }
 .cl-key.is-down { background-position-x: -22px; }
 .cl-sharp.is-down::before { background-position-x: 100%; }
 .cl-key:focus-visible, .cl-sharp:focus-visible, .cl-wheel:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -2px; }
-.cl-wheel { position: absolute; width: 32px; height: 102px; cursor: ns-resize; touch-action: none; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 6px 6px / 20px 90px no-repeat) calc(var(--at) * -32px) 0 / 288px 102px no-repeat; }
+.cl-wheel { position: absolute; width: 30px; height: 102px; cursor: ns-resize; touch-action: none; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 6px 6px / 20px 90px no-repeat) calc(var(--at) * -32px) 0 / 288px 102px no-repeat; }
 /* the wide key, and a display of red bars */
-.cl-pad.is-tile { width: 58px; height: 42px; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 6px 6px / 46px 30px no-repeat) 0 0 / 116px 42px; }
+.cl-pad.is-tile { width: 60px; height: 42px; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 6px 6px / 46px 30px no-repeat) 0 0 / 116px 42px; }
 .cl-pad.is-tile:active { background-position-x: -58px; }
 .cl-over { --pt-ink: #2c2b2f; z-index: 2; pointer-events: none; }
 .cl-led { position: absolute; border-radius: 3px; background: #1a0605; box-shadow: inset 0 1px 3px #000, 0 0 0 1px #0b0b0c; }
 .cl-led svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cl-led path { stroke-width: 2.3; stroke-linecap: round; fill: none; stroke: #3a0d0a; }
 .cl-led path.is-lit { stroke: #ff3a22; filter: drop-shadow(0 0 2px rgba(255, 58, 34, 0.8)); }
-.cl-key2 { position: absolute; width: 58px; height: 42px; margin: 0; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 6px 6px / 46px 30px no-repeat) 0 0 / 116px 42px; }
+.cl-key2 { position: absolute; width: 60px; height: 42px; margin: 0; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 6px 6px / 46px 30px no-repeat) 0 0 / 116px 42px; }
 .cl-key2:active, .cl-key2.is-down { background-position-x: -58px; }
 .cl-key2:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
 .cl-glass { --pt-ink: rgba(240, 236, 224, 0.92); }
@@ -68,7 +68,7 @@
 /* (its value stands upright, past the end of the rail) */
 .cl-across .cl-turned :is(.pt-says, .pt-tag) { transform: translateY(-14px) rotate(-90deg); transform-origin: 12px -9px; }
 /* a jack, and the box that says what is behind it */
-.cl-jack { position: absolute; width: 30px; height: 26px; z-index: 3; }
+.cl-jack { position: absolute; width: 30px; height: 24px; z-index: 3; }
 .cl-jack .rk-jack { position: absolute; inset: 0; min-width: 0; min-height: 0; }
 .cl-jack .rk-jack span { display: none; }
 .cl-face .is-cut { opacity: 0.35; }
@@ -76,7 +76,7 @@
 .cl-face .cl-on-out { --pt-ink: var(--out-ink, #26282c); stroke: var(--out-ink, #26282c); }
 .is-classic .rk-cables { z-index: 4; }
 /* a small key with a lamp over it */
-.cl-small { position: absolute; width: 29px; height: 21px; margin: 0; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 3px 3px / 23px 15px no-repeat) 0 0 / 58px 21px; }
+.cl-small { position: absolute; width: 30px; height: 24px; margin: 0; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 3px 3px / 23px 15px no-repeat) 0 0 / 58px 21px; }
 .cl-small:active { background-position-x: -29px; }
 .cl-small:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
 .pt-lamp.cl-glow { position: absolute; pointer-events: none; }
@@ -107,20 +107,20 @@
 /* a button that lights */
 .cl-big svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .cl-big svg path { fill: none; stroke: #2a2017; stroke-width: 1.5px; stroke-linejoin: round; }
-.cl-big.has-light.is-on::before { content: ''; position: absolute; inset: 5px; border-radius: 8px; box-shadow: 0 0 9px 2px color-mix(in srgb, var(--cap) 70%, transparent); pointer-events: none; }
+.cl-big.has-light.is-on::before { content: ''; position: absolute; inset: 5px; border-radius: 6px; box-shadow: 0 0 9px 2px color-mix(in srgb, var(--cap) 70%, transparent); pointer-events: none; }
 /* the filter's chips: the one that is heard glows */
-.cl-chip { position: absolute; width: 96px; height: 76px; margin: 0; padding: 0; border: 0; cursor: pointer; background: none; }
-.cl-chip i { position: absolute; left: 0; top: 0; width: 96px; height: 63px; background: var(--pt-at, linear-gradient(#17181b, #17181b) 16px 19px / 64px 25px no-repeat) 0 0 / 96px 63px no-repeat; }
+.cl-chip { position: absolute; width: 96px; height: 72px; margin: 0; padding: 0; border: 0; cursor: pointer; background: none; }
+.cl-chip i { position: absolute; left: 0; top: 0; width: 96px; height: 60px; background: var(--pt-at, linear-gradient(#17181b, #17181b) 16px 19px / 64px 25px no-repeat) 0 0 / 96px 63px no-repeat; }
 .cl-chip .is-light { opacity: 0; transition: opacity 0.12s; }
 .cl-chip .is-light::after { content: ''; position: absolute; left: 16px; right: 16px; top: 19px; bottom: 19px; border-radius: 3px; background: radial-gradient(ellipse at center, rgba(255, 244, 205, 0.6), transparent 72%); box-shadow: 0 0 16px 5px rgba(255, 170, 50, 0.6); }
 .cl-chip.is-in .is-light { opacity: 1; }
-.cl-chip b { position: absolute; left: 33.5px; top: 53px; width: 29px; height: 21px; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 3px 3px / 23px 15px no-repeat) 0 0 / 58px 21px; }
+.cl-chip b { position: absolute; left: 33.5px; top: 53px; width: 30px; height: 24px; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 3px 3px / 23px 15px no-repeat) 0 0 / 58px 21px; }
 .cl-chip:active b, .cl-chip.is-in b { background-position-x: -29px; }
-.cl-chip svg { position: absolute; left: 0; top: 0; width: 96px; height: 63px; overflow: visible; --pt-ink: rgba(222, 226, 228, 0.7); }
+.cl-chip svg { position: absolute; left: 0; top: 0; width: 96px; height: 60px; overflow: visible; --pt-ink: rgba(222, 226, 228, 0.7); }
 .cl-chip svg path { fill: none; stroke: var(--pt-ink); stroke-width: 0.9px; stroke-linecap: round; stroke-linejoin: round; }
 .cl-chip.is-in svg { --pt-ink: #3a1c00; }
 .cl-chip:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -2px; }
-.cl-jewel { position: absolute; width: 32px; height: 32px; pointer-events: none; background: var(--pt-at, radial-gradient(circle, var(--cap) 8px, transparent 8.6px)) 0 0 / 64px 32px no-repeat; }
+.cl-jewel { position: absolute; width: 30px; height: 30px; pointer-events: none; background: var(--pt-at, radial-gradient(circle, var(--cap) 8px, transparent 8.6px)) 0 0 / 64px 32px no-repeat; }
 .cl-jewel::before, .cl-jewel::after { content: ''; position: absolute; inset: 7.4px; border-radius: 50%; }
 .cl-jewel::before { background: rgba(6, 8, 10, 0.62); }
 .cl-jewel.is-lit::before { background: none; }
@@ -147,52 +147,52 @@
 .or-way { fill: none; stroke-width: 2.4; stroke-linecap: round; opacity: 0.22; }
 .or-gone { fill: none; stroke-width: 2.4; stroke-linecap: round; opacity: 0.4; }
 .or-gone.is-hand { opacity: 1; }
-.or-times text { font: 600 6px var(--sans); fill: rgba(236, 224, 190, 0.62); }
-.or-tag { position: absolute; z-index: 6; transform: translate(-50%, -100%); padding: 4px 9px; border-radius: 7px; background: #fff; color: #10172c; font: 600 14px/1.25 var(--sans); white-space: nowrap; pointer-events: none; box-shadow: 0 2px 9px rgb(0 0 0 / 0.55); }
+.or-times text { font: 600 12px var(--sans); fill: rgba(236, 224, 190, 0.62); }
+.or-tag { position: absolute; z-index: 6; transform: translate(-50%, -100%); padding: 3px 12px; border-radius: 6px; background: #fff; color: #10172c; font: 600 14px/1.25 var(--sans); white-space: nowrap; pointer-events: none; box-shadow: 0 2px 9px rgb(0 0 0 / 0.55); }
 .or-word path { fill: none; stroke: rgba(236, 224, 190, 0.92); stroke-width: 0.85; stroke-linecap: round; stroke-linejoin: round; }
-.or-mover { position: absolute; width: 38px; height: 38px; margin: 0; padding: 0; border: 0; border-radius: 50%; cursor: pointer; touch-action: manipulation; background: var(--pt-at, radial-gradient(circle, var(--cap) 10px, transparent 10.6px)) 0 0 / 76px 38px no-repeat; filter: brightness(0.5) saturate(0.75); }
+.or-mover { position: absolute; width: 36px; height: 36px; margin: 0; padding: 0; border: 0; border-radius: 50%; cursor: pointer; touch-action: manipulation; background: var(--pt-at, radial-gradient(circle, var(--cap) 10px, transparent 10.6px)) 0 0 / 76px 38px no-repeat; filter: brightness(0.5) saturate(0.75); }
 .or-mover.is-used { filter: none; }
 .or-mover.is-in { background-position-x: -38px; filter: brightness(1.25); box-shadow: 0 0 13px 4px color-mix(in srgb, var(--cap) 65%, transparent); }
 .or-mover:focus-visible, .or-bead:focus-visible, .or-amount:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
-.or-bead { position: absolute; width: 22px; height: 22px; border-radius: 50%; cursor: ns-resize; touch-action: none; z-index: 2; }
+.or-bead { position: absolute; width: 24px; height: 24px; border-radius: 50%; cursor: ns-resize; touch-action: none; z-index: 2; }
 .or-bead svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .or-bead .bd-ball { fill: #171c2b; stroke: #7d8aa8; stroke-width: 0.8; }
 .or-bead .bd-ring { fill: none; stroke: rgba(150, 170, 215, 0.24); stroke-width: 2; }
 .or-bead .bd-arc { fill: none; stroke: var(--hand); stroke-width: 2.6; stroke-linecap: round; filter: drop-shadow(0 0 2px var(--hand)); }
 .or-bead.is-on .bd-ball { fill: var(--hand); stroke: #fff6; }
 .or-bead.is-moved:not(.is-on) .bd-ball { fill: #d6b876; }
-.or-shape { position: absolute; width: 29px; height: 21px; margin: 0; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 3px 3px / 23px 15px no-repeat) 0 0 / 58px 21px; }
-.or-shape svg { position: absolute; left: 5px; top: 4px; width: 19px; height: 12px; overflow: visible; }
+.or-shape { position: absolute; width: 30px; height: 24px; margin: 0; padding: 0; border: 0; cursor: pointer; background: var(--pt-at, linear-gradient(var(--cap), var(--cap)) 3px 3px / 23px 15px no-repeat) 0 0 / 58px 21px; }
+.or-shape svg { position: absolute; left: 5px; top: 4px; width: 18px; height: 12px; overflow: visible; }
 .or-shape path { fill: none; stroke: rgba(222, 228, 240, 0.62); stroke-width: 1.2; stroke-linejoin: round; }
 .or-shape.is-in { background-position-x: -29px; }
 .or-shape.is-in path { stroke: #ffc861; stroke-width: 1.7; filter: drop-shadow(0 0 2px #ffb13d); }
 .or-shape:focus-visible { outline: 2px solid var(--blue, #1D5BFF); outline-offset: -1px; }
-.or-routes { position: absolute; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(10, 16px); column-gap: 14px; }
-.or-route { display: grid; grid-template-columns: 82px 96px 1fr 16px; gap: 5px; align-items: center; border-bottom: 1px solid rgba(180, 200, 240, 0.1); --hand: #51607f; }
-.cl-orrery select { text-transform: lowercase; appearance: none; box-sizing: border-box; height: 15px; min-width: 0; width: 100%; padding: 0 3px; border: 0; border-radius: 2px; background: transparent; color: #dfe5f3; font: 600 9.5px/15px var(--mono, ui-monospace, monospace); letter-spacing: 0.03em; cursor: pointer; }
+.or-routes { position: absolute; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(10, 16px); column-gap: 12px; }
+.or-route { display: grid; grid-template-columns: 82px 96px 1fr 16px; gap: 6px; align-items: center; border-bottom: 1px solid rgba(180, 200, 240, 0.1); --hand: #51607f; }
+.cl-orrery select { text-transform: lowercase; appearance: none; box-sizing: border-box; height: 18px; min-width: 0; width: 100%; padding: 0 3px; border: 0; border-radius: 2px; background: transparent; color: #dfe5f3; font: 600 12px/15px var(--mono, ui-monospace, monospace); letter-spacing: 0.03em; cursor: pointer; }
 .cl-orrery select option { color: #111; background: #fff; }
 .cl-orrery .or-route select:first-child { color: var(--hand); }
 .or-route.is-free select { color: #7583a0; }
 .cl-orrery select:hover { background: rgba(160, 190, 255, 0.14); }
 .cl-orrery select:focus-visible { outline: 2px solid #fff; }
 .or-from { position: absolute; }
-.cl-orrery .or-from select { height: 22px; line-height: 22px; background: #0a1022; box-shadow: inset 0 0 0 1px #56627e; font-size: 11px; padding: 0 6px; }
-.or-amount { position: relative; isolation: isolate; height: 16px; cursor: ew-resize; touch-action: none; } /* (as tall as its row to a finger) */
-.or-amount::after { content: ''; position: absolute; z-index: -1; inset: 3px 0; border-radius: 5px; background: #050915; box-shadow: inset 0 1px 2px #000, 0 0 0 0.6px rgba(170, 190, 230, 0.25); }
+.cl-orrery .or-from select { height: 24px; line-height: 22px; background: #0a1022; box-shadow: inset 0 0 0 1px #56627e; font-size: 12px; padding: 0 6px; }
+.or-amount { position: relative; isolation: isolate; height: 18px; cursor: ew-resize; touch-action: none; } /* (as tall as its row to a finger) */
+.or-amount::after { content: ''; position: absolute; z-index: -1; inset: 3px 0; border-radius: 6px; background: #050915; box-shadow: inset 0 1px 2px #000, 0 0 0 0.6px rgba(170, 190, 230, 0.25); }
 .or-amount::before { content: ''; position: absolute; left: 50%; top: 4px; bottom: 4px; width: 1px; background: rgba(200, 215, 245, 0.4); }
 .or-amount i { position: absolute; top: 5px; bottom: 5px; left: var(--l); width: var(--n); min-width: 2px; border-radius: 3px; background: var(--hand); }
-.or-off { width: 16px; height: 15px; margin: 0; padding: 0; border: 0; background: none; color: #8d9ab8; font: 700 11px/15px var(--sans); cursor: pointer; }
+.or-off { width: 18px; height: 18px; margin: 0; padding: 0; border: 0; background: none; color: #8d9ab8; font: 700 12px/15px var(--sans); cursor: pointer; }
 .or-route.is-free .or-off, .or-route.is-free .or-amount { visibility: hidden; }
 /* the wave cube, and which waves are in it */
 .cl-cube { position: absolute; touch-action: none; }
 .cl-still { position: absolute; inset: 0; width: 100%; height: 100%; }
-.cl-waves { position: absolute; display: flex; gap: 6px; height: 40px; }
-.cl-waves select { flex: 1; min-width: 0; margin: 0; padding: 0 12px; border: 0; border-radius: 6px; background: #f1ece0; color: #16292d; font: 600 17px "Avenir Next", system-ui, sans-serif; cursor: pointer; }
-.cl-way { width: 44px; margin: 0; padding: 8px; border: 0; border-radius: 6px; background: #f1ece0; cursor: pointer; }
+.cl-waves { position: absolute; display: flex; gap: 6px; height: 42px; }
+.cl-waves select { flex: 1; min-width: 0; margin: 0; padding: 0 12px; border: 0; border-radius: 6px; background: #f1ece0; color: #16292d; font: 600 18px "Avenir Next", system-ui, sans-serif; cursor: pointer; }
+.cl-way { width: 45px; margin: 0; padding: 6px; border: 0; border-radius: 6px; background: #f1ece0; cursor: pointer; }
 .cl-way path { fill: none; stroke: #16292d; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .cl-way:focus-visible, .cl-waves select:focus-visible { outline: 3px solid var(--blue, #1D5BFF); outline-offset: 1px; }
 /* a flat key with its word on it, and what is laid out by ui/kit/classic-lay.js: names one can read, and room for a finger */
-.cl-word { position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 5px; cursor: pointer; touch-action: manipulation; background: var(--off); --pt-ink: var(--ink-off); box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.45), inset 0 -2px 1px rgba(0, 0, 0, 0.24), 0 1.5px 2px rgba(0, 0, 0, 0.45); }
+.cl-word { position: absolute; box-sizing: border-box; margin: 0; padding: 0; border: 0; border-radius: 6px; cursor: pointer; touch-action: manipulation; background: var(--off); --pt-ink: var(--ink-off); box-shadow: inset 0 1px 0.5px rgba(255, 255, 255, 0.45), inset 0 -2px 1px rgba(0, 0, 0, 0.24), 0 1.5px 2px rgba(0, 0, 0, 0.45); }
 .cl-word.is-in { background: var(--lit); --pt-ink: var(--ink-lit); }
 .cl-word:active, .cl-word.is-in { box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.5); }
 .cl-word:disabled { opacity: 0.35; cursor: default; }
@@ -205,8 +205,8 @@
 .pt-ctl[data-type] .pt-says { stroke: #16181c; }
 .pt-slider[data-type] .pt-hit { left: 0; width: 100%; }
 .is-laid.is-phone .cl-wheel::before { content: ''; position: absolute; inset: 0 -7px; }
-.is-laid .pt-ctl.hw-ctl > .hw-val { height: 14px; font-size: 12px; line-height: 14px; }
-.is-laid .pt-ctl .hw-entry { max-width: 72px; height: 22px; font-size: 14px; line-height: 20px; }
+.is-laid .pt-ctl.hw-ctl > .hw-val { height: 12px; font-size: 12px; line-height: 14px; }
+.is-laid .pt-ctl .hw-entry { max-width: 72px; height: 24px; font-size: 14px; line-height: 20px; }
 .is-laid .cl-wheel::before { content: ''; position: absolute; inset: 0 -3px; }
 /* a drawing that is a control (ui/kit/scene.js) */
 .sc-scene { position: absolute; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -223,11 +223,11 @@
 .sc-grip.is-held .sc-bead { stroke-width: 3.4px; }
 .sc-ink { fill: none; stroke: var(--sc, currentColor); stroke-width: var(--pt-pen, 1px); stroke-linecap: round; stroke-linejoin: round; }
 /* A panel's own picture and its hands (kit/classic-hands.js): what can be taken hold of is blue, and nothing else is */
-.ch-stage { position: absolute; border-radius: 9px; overflow: hidden; box-shadow: inset 0 2px 9px rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 255 255 / 0.14); }
+.ch-stage { position: absolute; border-radius: 6px; overflow: hidden; box-shadow: inset 0 2px 9px rgb(0 0 0 / 0.6), 0 1px 0 rgb(255 255 255 / 0.14); }
 .ch-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .is-laid.is-phone .ch-stage { border-radius: 0; }
 .ch-stage .sc-way { pointer-events: none; }
-.ch-stage text { font: 600 12.5px/1 var(--sans); text-anchor: middle; }
+.ch-stage text { font: 600 12px/1 var(--sans); text-anchor: middle; }
 .ch-grip { cursor: grab; touch-action: none; outline: none; }
 .ch-grip.is-held { cursor: grabbing; }
 .ch-reach { fill: transparent; }
@@ -246,7 +246,7 @@
 .ch-follow .cd-cap { fill: #d8b263; stroke: #1d080d; stroke-width: 1.4; } /* (on the panel, not on the glass: a cap as its other sliders have) */
 .cd-voice { cursor: pointer; outline: none; } .cd-voice:focus-visible rect { stroke: #ffc45e; stroke-width: 1.4; }
 /* what a step is being tuned to, over it */
-.cl-said { position: absolute; z-index: 5; transform: translate(-50%, -100%); padding: 1px 6px; border-radius: 4px; background: #111317; color: #f4efe2; font: 600 13px/1.4 var(--mono, monospace); pointer-events: none; }
+.cl-said { position: absolute; z-index: 5; transform: translate(-50%, -100%); padding: 1px 6px; border-radius: 3px; background: #111317; color: #f4efe2; font: 600 14px/1.4 var(--mono, monospace); pointer-events: none; }
 
 .cl-drums .dr-key {
   position: absolute;
@@ -268,7 +268,7 @@
   left: 40%;
   bottom: 4px;
   width: 20%;
-  height: 4px;
+  height: 3px;
   border-radius: 2px;
 }
 .dr-key.is-on::after, .dr-key[data-status=full]::after { background: #272522; }

@@ -5,15 +5,15 @@
   src: url("vendor/abc2svg.ttf") format("truetype");
 }
 .r-score .sc-clef { font-family: ScoreMusic }
-.nroom.r-score { overflow: hidden; gap: 10px }
-.nroom.r-score .rbar { gap: 10px; align-items: center }
-.r-score .who, .r-score .sc-grp { display: flex; gap: 4px; align-items: center }
+.nroom.r-score { overflow: hidden; gap: 12px }
+.nroom.r-score .rbar { gap: 12px; align-items: center }
+.r-score .who, .r-score .sc-grp { display: flex; gap: 3px; align-items: center }
 .r-score .who { flex: 1 1 160px; max-width: 265px; min-width: 0 }
 .r-score .who select { flex: 1; width: 0; min-width: 0 }
-.pl .r-score .rbar .pl-b { padding: 0 9px !important }
+.pl .r-score .rbar .pl-b { padding: 0 12px !important }
 .pl .r-score .who button[aria-pressed=true] { background: var(--pl-dark); color: white }
-.pl .r-score .sc-tools button { padding: 0 10px; text-overflow: clip }
-.r-score select[data-k=duration] { width: 74px }
+.pl .r-score .sc-tools button { padding: 0 12px; text-overflow: clip }
+.r-score select[data-k=duration] { width: 72px }
 .r-score .mid { display: flex; gap: 12px; min-width: 0 }
 .r-score .paper {
   position: relative;
@@ -48,7 +48,7 @@
 .r-score .guess .score-finger { fill: #6a7378; font-weight: 500 }
 .r-score .ring { position: absolute; width: 24px; height: 18px; translate: -50% -50%; border: 2.5px solid #0b62d6; border-radius: 50%; box-sizing: border-box; pointer-events: none }
 .r-score .text { flex: 0 0 360px; display: flex; flex-direction: column; gap: 12px }
-.r-score .sc-tx { flex: 0 0 auto; width: 520px; max-width: 48vw; min-width: 0; overflow: hidden auto; padding: 8px 10px; box-sizing: border-box }
+.r-score .sc-tx { flex: 0 0 auto; width: 522px; max-width: 48vw; min-width: 0; overflow: hidden auto; padding: 6px 12px; box-sizing: border-box }
 .r-score .text textarea { flex: 1; min-height: 120px; resize: none; border: 0; border-radius: 6px; padding: 12px; background: #eceeee; box-shadow: var(--pl-sunk); font: 14px/18px ui-monospace, Menlo, monospace }
 .r-score .text p { margin: 0; color: var(--pl-soft); font-size: 14px }
 .r-score .text .go { display: flex; gap: 6px; flex-wrap: wrap }
@@ -59,17 +59,17 @@
 @media (max-width: 1155px) {
   .nroom.r-score .rbar { gap: 6px }
   .pl .r-score .rbar :is(button, select),
-  .notation-inside .pl-pop :is(button, select) { min-height: 44px; min-width: 44px }
+  .notation-inside .pl-pop :is(button, select) { min-height: 45px; min-width: 45px }
   .r-score .who { max-width: none; flex: 1 1 0 }
 }
 @media (max-width: 820px) {
-  .nroom.r-score { padding: 6px 10px 10px; gap: 6px }
+  .nroom.r-score { padding: 6px 12px 12px; gap: 6px }
   .r-score .mid { flex-direction: column }
   .r-score .sc-tx { flex: none; width: 100%; max-width: 100%; overflow: visible; padding: 6px }
   .r-score .text { flex: 0 1 48%; min-height: 0; overflow: auto }
-  .r-score .text textarea { min-height: 75px }
+  .r-score .text textarea { min-height: 72px }
 }
 @media (max-width: 650px) {
   .pl .r-score .sc-tools { flex: 1 0 100% }
-  .pl .r-score .sc-tools button { flex: 1 0 auto; padding: 0 4px }
+  .pl .r-score .sc-tools button { flex: 1 0 auto; padding: 0 3px }
 }
