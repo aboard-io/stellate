@@ -1,19 +1,6 @@
 {
  "redo": [
   {
-   "id": "Plucked instruments",
-   "replacements": [
-    "iowa",
-    "vcsl",
-    "shiny",
-    "dark",
-    "yr",
-    "fsbs",
-    "sitar"
-   ],
-   "needed": "For physical estimates run python3 tools/pluck/derive.py oud koto dulcimer then python3 tools/pluck/table.py --guitars. For new fits, remove installed-library dispatch and cached fits. Use muted Shiny strokes, Iowa nylon relatives for oud and harmonics, VCSL đàn tranh for koto and dulcimer, DarkBlack or YR for bass techniques, Discord 105 alone for sitar. Missing technique-specific targets and adapter. Then python3 tools/pluck/fit.py NAME --ship for each of muted, harmonics, fretless, slap, pop and sitar and python3 tools/pluck/table.py --guitars."
-  },
-  {
    "id": "Reeds and brass",
    "replacements": [
     "iowa",
@@ -2496,32 +2483,23 @@
    "id": "pluck-dulcimer",
    "group": "Plucked strings",
    "name": "Plucked dulcimer",
-   "learned": "String loss, stiffness, body, contact and noise. Sets dulcimer. 64 fitted, 16 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Derived from open VCSL dan tranh (29 fit, 9 choose, 9 test) and Hungarian zither cross-check (36 fit, 36 choose, 18 test) with published hammered-dulcimer trapezoidal box and 3-string steel hammer acoustics (Heydarian & Jones 2008; Rostami Mosen et al. 2021).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/dulcimer.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "vcsl",
+    "hungarian-zither"
    ],
    "evidence": [
     "tools/pluck/fitted/dulcimer.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "docs/GUITAR.md:373",
-    "docs/GUITAR.md:378",
-    "tools/model_lab/heard.py:97"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
-   "redo": [
-    "Plucked instruments"
-   ],
-   "replacements": [
-    "vcsl"
-   ]
+   "verdict": "clean"
   },
   {
    "id": "pluck-electric",
@@ -2585,31 +2563,22 @@
    "id": "pluck-fretless",
    "group": "Plucked strings",
    "name": "Plucked fretless",
-   "learned": "String loss, stiffness, body, contact and noise. Sets fretless. 60 fitted, 15 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Fretless string loss, finger-flesh stop damping (1.7 + 1.3/kHz), pickup spectrum, attack and noise from open Ergo fretless pizzicato notes (62 fit, 34 choose, 34 locked test; pitch-disjoint).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/fretless.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "ergo"
    ],
    "evidence": [
     "tools/pluck/fitted/fretless.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:102"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
-   "redo": [
-    "Plucked instruments"
-   ],
-   "replacements": [
-    "dark",
-    "yr"
-   ]
+   "verdict": "clean"
   },
   {
    "id": "skin-gong",
@@ -2688,30 +2657,22 @@
    "id": "pluck-harmonics",
    "group": "Plucked strings",
    "name": "Plucked harmonics",
-   "learned": "String loss, stiffness, body, contact and noise. Sets harmonics. 14 fitted, 3 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Harmonic string loss, magnetic pickup spectrum, attack and noise from open Guitar-TECHS direct-input natural harmonics (30 fit, 6 choose, 13 locked test; pitch-disjoint).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/harmonics.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "guitar-techs"
    ],
    "evidence": [
     "tools/pluck/fitted/harmonics.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:99"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
-   "redo": [
-    "Plucked instruments"
-   ],
-   "replacements": [
-    "iowa"
-   ]
+   "verdict": "clean"
   },
   {
    "id": "pluck-harp",
@@ -2845,32 +2806,22 @@
    "id": "pluck-koto",
    "group": "Plucked strings",
    "name": "Plucked koto",
-   "learned": "String loss, stiffness, body, contact and noise. Sets koto. 31 fitted, 8 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Derived from open VCSL dan tranh movable-bridge zither (29 fit, 9 choose, 9 test) with published paulownia koto body, Tetron string and movable-bridge acoustics (Kita & Seo 2026; Coaldrake 2020; Obata & Sugita 1931; Ando 1989).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/koto.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "vcsl"
    ],
    "evidence": [
     "tools/pluck/fitted/koto.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "docs/GUITAR.md:373",
-    "docs/GUITAR.md:378",
-    "tools/model_lab/heard.py:96"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
-   "redo": [
-    "Plucked instruments"
-   ],
-   "replacements": [
-    "vcsl"
-   ]
+   "verdict": "clean"
   },
   {
    "id": "pluck-mandolin",
@@ -2928,31 +2879,22 @@
    "id": "pluck-muted",
    "group": "Plucked strings",
    "name": "Plucked muted",
-   "learned": "String loss, stiffness, body, contact and noise. Sets muted. 81 fitted, 20 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, palm-mute damping, pickup spectrum, attack and noise from open Guitar-TECHS direct-input palm-muted notes (98 fit, 81 choose, 40 locked test; pitch-disjoint).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/muted.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "guitar-techs"
    ],
    "evidence": [
     "tools/pluck/fitted/muted.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:98"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
-   "redo": [
-    "Plucked instruments"
-   ],
-   "replacements": [
-    "shiny",
-    "fsbs"
-   ]
+   "verdict": "clean"
   },
   {
    "id": "pluck-nylon",
@@ -3004,32 +2946,23 @@
    "id": "pluck-oud",
    "group": "Plucked strings",
    "name": "Plucked oud",
-   "learned": "String loss, stiffness, body, contact and noise. Sets oud. 37 fitted, 9 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Derived from open Iowa classical nylon guitar (66 fit, 45 choose, 29 test) and Pipaset pear-bowl cross-check (45 fit, 40 choose, 18 test) with published oud bowl/bridge acoustics (Degirmenli 2026a/b) and fretless finger damping (Penttinen 2006).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/oud.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "iowa",
+    "pipaset"
    ],
    "evidence": [
     "tools/pluck/fitted/oud.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "docs/GUITAR.md:373",
-    "docs/GUITAR.md:378",
-    "tools/model_lab/heard.py:95"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
-   "redo": [
-    "Plucked instruments"
-   ],
-   "replacements": [
-    "iowa"
-   ]
+   "verdict": "clean"
   },
   {
    "id": "skin-pakhawaj_l",
@@ -3125,31 +3058,22 @@
    "id": "pluck-pop",
    "group": "Plucked strings",
    "name": "Plucked pop",
-   "learned": "String loss, stiffness, body, contact and noise. Sets pop. 48 fitted, 12 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Roundwound bass string and pickup baseline from open Growlybass (107 fit, 37 choose, 36 test) extrapolated with hooked finger-pop and steep fret-snap physics (no direct open pop single-note bank).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/pop.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "growlybass"
    ],
    "evidence": [
     "tools/pluck/fitted/pop.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:101"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
-   "redo": [
-    "Plucked instruments"
-   ],
-   "replacements": [
-    "dark",
-    "yr"
-   ]
+   "verdict": "clean"
   },
   {
    "id": "pluck-qanun",
@@ -3326,61 +3250,43 @@
    "id": "pluck-sitar",
    "group": "Plucked strings",
    "name": "Plucked sitar",
-   "learned": "String loss, stiffness, body, contact and noise. Sets sitar, sitar2. Jawari contact held near observed half-second high-band rise. 57 fitted, 14 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, 64-mode wooden resonator body, curved jawari bridge contact, attack and noise from CC0 Discord 105 sitar plucks alone (16 fit, 5 choose, 5 locked test; pitch-disjoint).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/sitar.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb",
     "sitar"
    ],
    "evidence": [
     "tools/pluck/fitted/sitar.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:106"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
-   "redo": [
-    "Plucked instruments"
-   ],
-   "replacements": [
-    "sitar"
-   ]
+   "verdict": "clean"
   },
   {
    "id": "pluck-slap",
    "group": "Plucked strings",
    "name": "Plucked slap",
-   "learned": "String loss, stiffness, body, contact and noise. Sets slap. 45 fitted, 11 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Roundwound bass string and pickup baseline from open Growlybass (107 fit, 37 choose, 36 test) extrapolated with struck thumb-slap and unilateral fret-collision physics (no direct open slap single-note bank).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/slap.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "growlybass"
    ],
    "evidence": [
     "tools/pluck/fitted/slap.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:100"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "commercialReader": "tools/pluck/refs.py",
-   "redo": [
-    "Plucked instruments"
-   ],
-   "replacements": [
-    "dark",
-    "yr"
-   ]
+   "verdict": "clean"
   },
   {
    "id": "skin-sleighbell",
@@ -6639,34 +6545,26 @@
    "id": "spl-dulcimer",
    "group": "SPL",
    "name": "dulcimer",
-   "learned": "String loss, stiffness, body, contact and noise. Sets dulcimer. 64 fitted, 16 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Derived from open VCSL dan tranh (29 fit, 9 choose, 9 test) and Hungarian zither cross-check (36 fit, 36 choose, 18 test) with published hammered-dulcimer trapezoidal box and 3-string steel hammer acoustics (Heydarian & Jones 2008; Rostami Mosen et al. 2021).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/dulcimer.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "vcsl",
+    "hungarian-zither"
    ],
    "evidence": [
     "ui/spl/instruments/dulcimer.spl:1",
     "tools/pluck/fitted/dulcimer.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "docs/GUITAR.md:373",
-    "docs/GUITAR.md:378",
-    "tools/model_lab/heard.py:97"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "redo": [
-    "Plucked instruments"
-   ],
+   "verdict": "clean",
    "via": "pluck-dulcimer",
-   "instrument": "ui/spl/instruments/dulcimer.spl",
-   "replacements": [
-    "vcsl"
-   ]
+   "instrument": "ui/spl/instruments/dulcimer.spl"
   },
   {
    "id": "spl-electric-grand",
@@ -6891,33 +6789,25 @@
    "id": "spl-fretless-bass",
    "group": "SPL",
    "name": "fretless-bass",
-   "learned": "String loss, stiffness, body, contact and noise. Sets fretless. 60 fitted, 15 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Fretless string loss, finger-flesh stop damping (1.7 + 1.3/kHz), pickup spectrum, attack and noise from open Ergo fretless pizzicato notes (62 fit, 34 choose, 34 locked test; pitch-disjoint).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/fretless.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "ergo"
    ],
    "evidence": [
     "ui/spl/instruments/fretless-bass.spl:1",
     "tools/pluck/fitted/fretless.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:102"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "redo": [
-    "Plucked instruments"
-   ],
+   "verdict": "clean",
    "via": "pluck-fretless",
-   "instrument": "ui/spl/instruments/fretless-bass.spl",
-   "replacements": [
-    "dark",
-    "yr"
-   ]
+   "instrument": "ui/spl/instruments/fretless-bass.spl"
   },
   {
    "id": "spl-glockenspiel",
@@ -6997,32 +6887,25 @@
    "id": "spl-guitar-harmonics",
    "group": "SPL",
    "name": "guitar-harmonics",
-   "learned": "String loss, stiffness, body, contact and noise. Sets harmonics. 14 fitted, 3 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Harmonic string loss, magnetic pickup spectrum, attack and noise from open Guitar-TECHS direct-input natural harmonics (30 fit, 6 choose, 13 locked test; pitch-disjoint).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/harmonics.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "guitar-techs"
    ],
    "evidence": [
     "ui/spl/instruments/guitar-harmonics.spl:1",
     "tools/pluck/fitted/harmonics.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:99"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "redo": [
-    "Plucked instruments"
-   ],
+   "verdict": "clean",
    "via": "pluck-harmonics",
-   "instrument": "ui/spl/instruments/guitar-harmonics.spl",
-   "replacements": [
-    "iowa"
-   ]
+   "instrument": "ui/spl/instruments/guitar-harmonics.spl"
   },
   {
    "id": "spl-hammered-voice",
@@ -7327,34 +7210,25 @@
    "id": "spl-koto",
    "group": "SPL",
    "name": "koto",
-   "learned": "String loss, stiffness, body, contact and noise. Sets koto. 31 fitted, 8 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Derived from open VCSL dan tranh movable-bridge zither (29 fit, 9 choose, 9 test) with published paulownia koto body, Tetron string and movable-bridge acoustics (Kita & Seo 2026; Coaldrake 2020; Obata & Sugita 1931; Ando 1989).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/koto.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "vcsl"
    ],
    "evidence": [
     "ui/spl/instruments/koto.spl:1",
     "tools/pluck/fitted/koto.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "docs/GUITAR.md:373",
-    "docs/GUITAR.md:378",
-    "tools/model_lab/heard.py:96"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "redo": [
-    "Plucked instruments"
-   ],
+   "verdict": "clean",
    "via": "pluck-koto",
-   "instrument": "ui/spl/instruments/koto.spl",
-   "replacements": [
-    "vcsl"
-   ]
+   "instrument": "ui/spl/instruments/koto.spl"
   },
   {
    "id": "spl-marimba",
@@ -7427,33 +7301,25 @@
    "id": "spl-muted-guitar",
    "group": "SPL",
    "name": "muted-guitar",
-   "learned": "String loss, stiffness, body, contact and noise. Sets muted. 81 fitted, 20 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, palm-mute damping, pickup spectrum, attack and noise from open Guitar-TECHS direct-input palm-muted notes (98 fit, 81 choose, 40 locked test; pitch-disjoint).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/muted.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "guitar-techs"
    ],
    "evidence": [
     "ui/spl/instruments/muted-guitar.spl:1",
     "tools/pluck/fitted/muted.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:98"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "redo": [
-    "Plucked instruments"
-   ],
+   "verdict": "clean",
    "via": "pluck-muted",
-   "instrument": "ui/spl/instruments/muted-guitar.spl",
-   "replacements": [
-    "shiny",
-    "fsbs"
-   ]
+   "instrument": "ui/spl/instruments/muted-guitar.spl"
   },
   {
    "id": "spl-muted-trumpet",
@@ -7771,33 +7637,25 @@
    "id": "spl-popped-bass",
    "group": "SPL",
    "name": "popped-bass",
-   "learned": "String loss, stiffness, body, contact and noise. Sets pop. 48 fitted, 12 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Roundwound bass string and pickup baseline from open Growlybass (107 fit, 37 choose, 36 test) extrapolated with hooked finger-pop and steep fret-snap physics (no direct open pop single-note bank).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/pop.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "growlybass"
    ],
    "evidence": [
     "ui/spl/instruments/popped-bass.spl:1",
     "tools/pluck/fitted/pop.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:101"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "redo": [
-    "Plucked instruments"
-   ],
+   "verdict": "clean",
    "via": "pluck-pop",
-   "instrument": "ui/spl/instruments/popped-bass.spl",
-   "replacements": [
-    "dark",
-    "yr"
-   ]
+   "instrument": "ui/spl/instruments/popped-bass.spl"
   },
   {
    "id": "spl-prepared-string",
@@ -8008,65 +7866,49 @@
    "id": "spl-sitar",
    "group": "SPL",
    "name": "sitar",
-   "learned": "String loss, stiffness, body, contact and noise. Sets sitar, sitar2. Jawari contact held near observed half-second high-band rise. 57 fitted, 14 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, 64-mode wooden resonator body, curved jawari bridge contact, attack and noise from CC0 Discord 105 sitar plucks alone (16 fit, 5 choose, 5 locked test; pitch-disjoint).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/sitar.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb",
     "sitar"
    ],
    "evidence": [
     "ui/spl/instruments/sitar.spl:1",
     "tools/pluck/fitted/sitar.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:106"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "redo": [
-    "Plucked instruments"
-   ],
+   "verdict": "clean",
    "via": "pluck-sitar",
-   "instrument": "ui/spl/instruments/sitar.spl",
-   "replacements": [
-    "sitar"
-   ]
+   "instrument": "ui/spl/instruments/sitar.spl"
   },
   {
    "id": "spl-slap-bass",
    "group": "SPL",
    "name": "slap-bass",
-   "learned": "String loss, stiffness, body, contact and noise. Sets slap. 45 fitted, 11 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Roundwound bass string and pickup baseline from open Growlybass (107 fit, 37 choose, 36 test) extrapolated with struck thumb-slap and unilateral fret-collision physics (no direct open slap single-note bank).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/slap.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "growlybass"
    ],
    "evidence": [
     "ui/spl/instruments/slap-bass.spl:1",
     "tools/pluck/fitted/slap.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:100"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "redo": [
-    "Plucked instruments"
-   ],
+   "verdict": "clean",
    "via": "pluck-slap",
-   "instrument": "ui/spl/instruments/slap-bass.spl",
-   "replacements": [
-    "dark",
-    "yr"
-   ]
+   "instrument": "ui/spl/instruments/slap-bass.spl"
   },
   {
    "id": "spl-slap-tube",
@@ -10586,34 +10428,26 @@
    "id": "gm-15",
    "group": "General MIDI",
    "name": "15 Dulcimer",
-   "learned": "String loss, stiffness, body, contact and noise. Sets dulcimer. 64 fitted, 16 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Derived from open VCSL dan tranh (29 fit, 9 choose, 9 test) and Hungarian zither cross-check (36 fit, 36 choose, 18 test) with published hammered-dulcimer trapezoidal box and 3-string steel hammer acoustics (Heydarian & Jones 2008; Rostami Mosen et al. 2021).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/dulcimer.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "vcsl",
+    "hungarian-zither"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:31",
     "tools/pluck/fitted/dulcimer.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "docs/GUITAR.md:373",
-    "docs/GUITAR.md:378",
-    "tools/model_lab/heard.py:97"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "redo": [
-    "Plucked instruments"
-   ],
+   "verdict": "clean",
    "via": "pluck-dulcimer",
-   "preset": "Dulcimer, model",
-   "replacements": [
-    "vcsl"
-   ]
+   "preset": "Dulcimer, model"
   },
   {
    "id": "gm-16",
@@ -10894,33 +10728,25 @@
    "id": "gm-28",
    "group": "General MIDI",
    "name": "28 Electric Guitar (muted)",
-   "learned": "String loss, stiffness, body, contact and noise. Sets muted. 81 fitted, 20 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, palm-mute damping, pickup spectrum, attack and noise from open Guitar-TECHS direct-input palm-muted notes (98 fit, 81 choose, 40 locked test; pitch-disjoint).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/muted.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "guitar-techs"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:44",
     "tools/pluck/fitted/muted.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:98"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "redo": [
-    "Plucked instruments"
-   ],
+   "verdict": "clean",
    "via": "pluck-muted",
-   "preset": "Muted guitar, model",
-   "replacements": [
-    "shiny",
-    "fsbs"
-   ]
+   "preset": "Muted guitar, model"
   },
   {
    "id": "gm-29",
@@ -10980,32 +10806,25 @@
    "id": "gm-31",
    "group": "General MIDI",
    "name": "31 Guitar Harmonics",
-   "learned": "String loss, stiffness, body, contact and noise. Sets harmonics. 14 fitted, 3 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Harmonic string loss, magnetic pickup spectrum, attack and noise from open Guitar-TECHS direct-input natural harmonics (30 fit, 6 choose, 13 locked test; pitch-disjoint).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/harmonics.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "guitar-techs"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:47",
     "tools/pluck/fitted/harmonics.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:99"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "redo": [
-    "Plucked instruments"
-   ],
+   "verdict": "clean",
    "via": "pluck-harmonics",
-   "preset": "Guitar harmonics, model",
-   "replacements": [
-    "iowa"
-   ]
+   "preset": "Guitar harmonics, model"
   },
   {
    "id": "gm-32",
@@ -11080,97 +10899,73 @@
    "id": "gm-35",
    "group": "General MIDI",
    "name": "35 Fretless Bass",
-   "learned": "String loss, stiffness, body, contact and noise. Sets fretless. 60 fitted, 15 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Fretless string loss, finger-flesh stop damping (1.7 + 1.3/kHz), pickup spectrum, attack and noise from open Ergo fretless pizzicato notes (62 fit, 34 choose, 34 locked test; pitch-disjoint).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/fretless.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "ergo"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:51",
     "tools/pluck/fitted/fretless.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:102"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "redo": [
-    "Plucked instruments"
-   ],
+   "verdict": "clean",
    "via": "pluck-fretless",
-   "preset": "Fretless bass, model",
-   "replacements": [
-    "dark",
-    "yr"
-   ]
+   "preset": "Fretless bass, model"
   },
   {
    "id": "gm-36",
    "group": "General MIDI",
    "name": "36 Slap Bass 1",
-   "learned": "String loss, stiffness, body, contact and noise. Sets slap. 45 fitted, 11 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Roundwound bass string and pickup baseline from open Growlybass (107 fit, 37 choose, 36 test) extrapolated with struck thumb-slap and unilateral fret-collision physics (no direct open slap single-note bank).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/slap.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "growlybass"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:52",
     "tools/pluck/fitted/slap.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:100"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "redo": [
-    "Plucked instruments"
-   ],
+   "verdict": "clean",
    "via": "pluck-slap",
-   "preset": "Slap bass, model",
-   "replacements": [
-    "dark",
-    "yr"
-   ]
+   "preset": "Slap bass, model"
   },
   {
    "id": "gm-37",
    "group": "General MIDI",
    "name": "37 Slap Bass 2",
-   "learned": "String loss, stiffness, body, contact and noise. Sets pop. 48 fitted, 12 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Roundwound bass string and pickup baseline from open Growlybass (107 fit, 37 choose, 36 test) extrapolated with hooked finger-pop and steep fret-snap physics (no direct open pop single-note bank).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/pop.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "growlybass"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:53",
     "tools/pluck/fitted/pop.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:101"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "redo": [
-    "Plucked instruments"
-   ],
+   "verdict": "clean",
    "via": "pluck-pop",
-   "preset": "Popped bass, model",
-   "replacements": [
-    "dark",
-    "yr"
-   ]
+   "preset": "Popped bass, model"
   },
   {
    "id": "gm-38",
@@ -12762,33 +12557,25 @@
    "id": "gm-104",
    "group": "General MIDI",
    "name": "104 Sitar",
-   "learned": "String loss, stiffness, body, contact and noise. Sets sitar, sitar2. Jawari contact held near observed half-second high-band rise. 57 fitted, 14 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "String loss, 64-mode wooden resonator body, curved jawari bridge contact, attack and noise from CC0 Discord 105 sitar plucks alone (16 fit, 5 choose, 5 locked test; pitch-disjoint).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/sitar.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb",
     "sitar"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:120",
     "tools/pluck/fitted/sitar.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "tools/model_lab/heard.py:106"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "redo": [
-    "Plucked instruments"
-   ],
+   "verdict": "clean",
    "via": "pluck-sitar",
-   "preset": "Sitar, model",
-   "replacements": [
-    "sitar"
-   ]
+   "preset": "Sitar, model"
   },
   {
    "id": "gm-105",
@@ -12842,34 +12629,25 @@
    "id": "gm-107",
    "group": "General MIDI",
    "name": "107 Koto",
-   "learned": "String loss, stiffness, body, contact and noise. Sets koto. 31 fitted, 8 held out.",
-   "tool": "tools/pluck/fit.py, table.py",
+   "learned": "Derived from open VCSL dan tranh movable-bridge zither (29 fit, 9 choose, 9 test) with published paulownia koto body, Tetron string and movable-bridge acoustics (Kita & Seo 2026; Coaldrake 2020; Obata & Sugita 1931; Ando 1989).",
+   "tool": "tools/pluck/fit_open.py, table.py",
    "output": [
     "tools/pluck/fitted/koto.json",
     "src/stellate88/GuitarTables.h"
    ],
    "sources": [
-    "gb"
+    "vcsl"
    ],
    "evidence": [
     "ui/os/doc/gm-table.js:123",
     "tools/pluck/fitted/koto.json:1",
-    "tools/pluck/fit.py:461",
-    "tools/pluck/refs.py:186",
-    "tools/model_lab/heard.py:94",
-    "docs/GUITAR.md:373",
-    "docs/GUITAR.md:378",
-    "tools/model_lab/heard.py:96"
+    "tools/pluck/fit_open.py:1",
+    "tools/pluck/refs.py:1",
+    "tools/pluck/table.py:1"
    ],
-   "verdict": "must be redone",
-   "redo": [
-    "Plucked instruments"
-   ],
+   "verdict": "clean",
    "via": "pluck-koto",
-   "preset": "Koto, model",
-   "replacements": [
-    "vcsl"
-   ]
+   "preset": "Koto, model"
   },
   {
    "id": "gm-108",

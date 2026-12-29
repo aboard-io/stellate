@@ -69,10 +69,14 @@ _REC = {}
 
 
 def compare(rec, mod, reclen=9, noise=None):
-    """dict of the errors in dB; rec and mod start 480 samples before the onset"""
-    k = (id(rec), len(rec), float(rec[600]))  # (a recording's own bands, kept)
-    if k not in _REC: _REC[k] = 10 * np.log10(bands(rec) + 1e-14)
-    A = _REC[k]; B = 10 * np.log10(bands(mod) + 1e-14)
+    """dict of the errors in dB; rec is either a waveform (480 pre-samples) or precomputed (NB, 10) dB bands"""
+    if isinstance(rec, np.ndarray) and rec.ndim == 2 and rec.shape[0] == NB:
+        A = rec
+    else:
+        k = (id(rec), len(rec), float(rec[600]))  # (a recording's own bands, kept)
+        if k not in _REC: _REC[k] = 10 * np.log10(bands(rec) + 1e-14)
+        A = _REC[k]
+    B = 10 * np.log10(bands(mod) + 1e-14)
     top = A.max()
     use = np.ones_like(A, bool)
     use[:, EDGES[1:] > max(reclen - 0.03, 0.03)] = False
@@ -97,11 +101,17 @@ def compare(rec, mod, reclen=9, noise=None):
 
 def build(name='probe', fit=True):
     """the probe: Guitar.cpp and HandPercussion.cpp from the tree (fit: a model's numbers readable from a file), the rest
-    from build/engine's library"""
+    from build/native or build/engine's library"""
     out = os.path.join(LAB, name)
+    os.makedirs(LAB, exist_ok=True)
     s = ROOT + '/src/stellate88/'
+    libdir = ROOT + '/build/native' if os.path.exists(ROOT + '/build/native/libs88_engine.a') else ROOT + '/build/engine'
+    libs = [libdir + '/libs88_%s.a' % l for l in ('engine', 'dsp_core', 'micro', 'pocketfft', 'yyjson', 'musl_math')]
+    if os.path.exists(libdir + '/libs88_box3d.a'):
+        libs.append(libdir + '/libs88_box3d.a')
+    extra = ['-framework', 'Accelerate'] if sys.platform == 'darwin' else []
     subprocess.run(['c++', '-std=c++17', '-O3', *(['-DGUITAR_FIT'] if fit else []), '-I' + s, ROOT + '/tools/pluck/probe.cpp', s + 'Guitar.cpp', s + 'Kinds.cpp', s + 'HandPercussion.cpp', s + 'Struck.cpp',
-                    *[ROOT + '/build/engine/libs88_%s.a' % l for l in ('engine', 'dsp_core', 'micro', 'pocketfft', 'yyjson', 'musl_math')], '-o', out + '.new'], check=True)
+                    *libs, *extra, '-o', out + '.new'], check=True)
     os.replace(out + '.new', out)  # (a fit under way keeps the one it has)
     return out
 
