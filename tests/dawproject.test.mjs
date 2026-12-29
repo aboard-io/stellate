@@ -109,6 +109,9 @@ Object.assign(globalThis, { S88Zip, S88SubTypes, S88DawProject });
   assert(Math.abs(imp.song.tracks[1].level - 74) <= 1, 'bass level round-trips');
   assert(Math.abs(imp.song.tracks[1].pan - (-20)) <= 1, 'bass pan round-trips');
   assert.deepEqual(imp.song.tracks[1].sends, [5, 12, 22]);
+  // a bus named for its effect comes back with a Lab the program has, its values filled in
+  const M = require('../ui/model.js'), kept = imp.song.buses.flatMap(b => b.inserts);
+  assert(kept.length >= 2 && kept.every(x => M.INSERT_TYPES.some(t => t.name === x.type) && x.p.length > 9), JSON.stringify(kept.map(x => x.type)));
   assert(Math.abs(imp.song.tracks[2].pan - 36) <= 1, 'piano pan round-trips');
   assert.deepEqual(imp.song.tracks[2].sends, [25, 0, 40]);
 

@@ -578,13 +578,15 @@ function parseProjectXml(projectXml, metadataXml = '') {
   const audioRefs = tracksOut.flatMap((t, i) => t._audioRefs.map(a => ({ ...a, track: i })));
   const cleanTracks = tracksOut.map(({ _grid, _notesCount, _audioRefs, ...rest }) => rest);
 
-  const KNOWN = ['HALL', 'PLATE', 'ROOM', 'GATED', 'ECHO', 'PING-PONG', 'ENSEMBLE', 'FLANGER', 'PHASER', 'CRUSHER', 'DRIVE', 'TAPE ECHO'];
+  // a bus named for an effect opens with the Lab that makes it
+  const LAB_FOR = /** @type {[RegExp, string][]} */ ([[/VERB|HALL|PLATE|ROOM|GATED/, 'VERBLAB'], [/ECHO|DELAY|PING-PONG/, 'DELAYLAB'],
+    [/ENSEMBLE|CHORUS|FLANGER|PHASER|MODLAB/, 'MODLAB'], [/CRUSHER|DRIVE|FUZZ/, 'FUZZLAB']]);
   const buses = sendChannels.map((sc, k) => {
-    const title = String(sc.track.attrs.name || 'Bus ' + (k + 1)), type = title.toUpperCase(), part = tag => sc.ch ? child(sc.ch, tag) : null;
+    const title = String(sc.track.attrs.name || 'Bus ' + (k + 1)), lab = LAB_FOR.find(([name]) => name.test(title.toUpperCase()))?.[1], part = tag => sc.ch ? child(sc.ch, tag) : null;
     return {
       name: title.slice(0, 24), level: linearToLevel(attrNum(part('Volume'), 'value', 1)), pan: unitToPan(attrNum(part('Pan'), 'value', 0.5)),
       mute: part('Mute')?.attrs.value === 'true' ? 1 : 0, solo: sc.ch?.attrs.solo === 'true' ? 1 : 0, out: (sendIndexById.get(sc.ch?.attrs.destination) ?? -1) + 1,
-      ...sendsIn(part('Sends')), inserts: KNOWN.includes(type) ? [{ type, on: 1, mix: 100 }] : [],
+      ...sendsIn(part('Sends')), inserts: lab ? [{ ...(root.S88 || require('../../model.js')).insert({ type: lab }), on: 1, mix: 100 }] : [],
     };
   });
 
