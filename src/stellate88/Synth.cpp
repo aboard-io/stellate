@@ -1443,7 +1443,7 @@ bool Engine::voiceControl(Voice& v, int i, VoiceBlock& b) {
             cc.len = o.len >= 13 ? o.len : voiceOf(o).len;
             cc.size = P.speech.size;
             cc.rd = o.rd; cc.effort = o.effort; cc.ring = o.singRing; cc.open = o.open; cc.tongue = o.tongue; cc.nasal = o.nasal;
-            cc.breath = (o.type == OP_BUILT) ? clampf(o.breath / 400.f, 0.f, 0.25f) : (o.breath / 100.f);
+            cc.breath = o.type == OP_BUILT && !ch.vox ? clampf(o.breath / 400.f, 0.f, .25f) : o.breath / 100.f;
             if (P.body.anchored) {
                 cc.effort=clampf(cc.effort+60*P.body.delta(material::Force),0,100);
                 cc.open=clampf(cc.open+60*P.body.delta(material::Openness),0,100);

@@ -63,3 +63,35 @@ test('an edit reaches a note already scheduled ahead', async () => {
     assert(energy(y) > 1e-6 && difference(x, y) < -90, field);
   }
 });
+
+for (const [route, field, from, to] of [
+  ['own', 'vowel', 0, 100], ['own', 'choir', 2, 8],
+  ['wordsFrom', 'harmony', 0, 2], ['playsInto', 'harmony', 0, 2],
+]) test(`a queued ${route} syllable uses the new ${field}`, async () => {
+  async function take(initial) {
+    const e = await start();
+    const note = { s: field === 'vowel' ? 2 : 6, n: 64, l: 5, v: 95, w: 'shine' };
+    const track = (notes, patch) => ({ mode: 0, level: 80, patch, patterns: [{ name: 'A', len: 32, notes }] });
+    const lead = track([note], patchOf({ choir: 3, harmony: 2, phrasing: 0, [field]: initial }));
+    const tracks = [lead];
+    if (route === 'wordsFrom') {
+      tracks.unshift({ ...track([note], patchOf()), level: 0 });
+      lead.wordsFrom = 0;
+      lead.patterns[0].notes = [{ ...note, w: undefined }];
+    } else if (route === 'playsInto') {
+      lead.patterns[0].notes = [];
+      tracks.push({ ...track([note], {}), playsInto: 0 });
+    }
+    assert(e.call('setSong', JSON.stringify({ v: 5, bpm: 120, tracks })));
+    e.process(4800);
+    e.call('play');
+    e.process(4800);
+    assert(e.call('setValues', [[['tracks', tracks.indexOf(lead), 'patch', 'ops', 0, field], to]]));
+    // The leading consonant may already have begun. Compare the vowel from
+    // 100 ms past its beat in that case.
+    const x = e.process(72000)[0];
+    return field === 'vowel' ? x.subarray(12000) : x;
+  }
+  const x = await take(from), y = await take(to);
+  assert(energy(y) > 1e-6 && difference(x, y) < -90, String(difference(x, y)));
+});

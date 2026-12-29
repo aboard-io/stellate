@@ -2025,6 +2025,7 @@ bool patchesFromJson(Song& s, const Json& doc, const std::vector<int>& tracks) {
         resolveDests(tr);
     }
     for (int t = 0; t < s.nTracks; ++t) if (const int to = s.tracks[size_t(t)].into; to >= 0) noInstrument(s.tracks[size_t(t)], s.tracks[size_t(to)].pads()); // (after them all: a kit may have grown)
+    if (!tracks.empty() && !s.autos.empty()) readLanes(s, doc);
     reaches(s);
     return true;
 }
@@ -2312,7 +2313,6 @@ bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool 
         for (size_t k = 0; k < ids.size(); ++k) if (ids[k] != s.progs[k].id) return false;
     }
     if (buses) readBuses(s, j);
-    if (lanes) readLanes(s, j);
     std::array<float, 128> songTune {};
     const bool songOn = songTable(j, s.key, songTune);
     for (int t : tracks) {
@@ -2330,6 +2330,7 @@ bool partsFromJson(Song& s, const Json& j, const std::vector<int>& tracks, bool 
         tr.retuned = tt.isObject() ? trackTable(j, tt, s.key, tr.tune) : songOn;
         if (!tt.isObject() && songOn) tr.tune = songTune;
     }
+    if (lanes || (!tracks.empty() && !s.autos.empty())) readLanes(s, j);
     if (!tracks.empty()) sectionPlays(s);
     reaches(s);
     pluckStrings(s);
@@ -2640,6 +2641,7 @@ void applyDecayValue(Track& t, float decay) {
     for (int g = 0; g <= int(t.sounds.size()); ++g)
     for (int k = 0; k <= t.kitPads(); ++k) {
         Patch& P = k == 0 ? t.sound(g) : t.kitOf(g)[size_t(k - 1)];
+        ++P.turns;
         const Track::Base& b = t.basesOf(g)[k];
         // shorter: the decay and release scale down and the sustain comes down with them (or a held or drum
         // note, its sustain at full, would not get any shorter); longer: the decay and release scale up
@@ -2666,6 +2668,7 @@ void applyDrumMacros(Track& t) { // the track's DRIVE and ENV move every pad fro
         for (int k = 0; k < t.pads(); ++k) {
             Patch& P = t.kitOf(g)[size_t(k)];
             const Track::Base* B = t.basesOf(g);
+            ++P.turns;
             P.drive = clampf(B[k + 1].drive + dd, 0, 127);
             P.fenv = clampf(B[k + 1].fenv + de, -127, 127);
         }
@@ -2793,10 +2796,11 @@ void paramToSong(Song& s, int i, float v) {
         case TP_RES: t.patch.res = v; break;
         case TP_DRIVE: t.patch.drive = v; applyDrumMacros(t); break;
         case TP_ENV: t.patch.fenv = v; applyDrumMacros(t); break;
-        case TP_DECAY: t.decay = v; applyDecay(t); break;
+        case TP_DECAY: t.decay = v; applyDecay(t); return;
         case TP_AGE: t.patch.age = v; break;
         default: t.sends[at.k - TP_SENDA] = v;
         }
+        if (at.k >= TP_CUTOFF && at.k <= TP_AGE) ++t.patch.turns;
         return;
     }
     if (at.t >= 0 && at.eq) {
