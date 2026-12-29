@@ -7,7 +7,6 @@ The composer writes songs in 540 genres. Each is a short SPL file in a folder of
 - [Check it](#check-it)
 - [What changes with the seed](#what-changes-with-the-seed)
 - [Dance scores](#dance-scores)
-- [A score you can roll](#a-score-you-can-roll)
 - [Import a score](#import-a-score)
 - [What it gets wrong](#what-it-gets-wrong)
 - [Missing repertoire](#missing-repertoire)
