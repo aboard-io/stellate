@@ -189,7 +189,7 @@ body.room-inside .hw { height: 100% }
 .hs-slice-acts .pl-seg button[aria-pressed=true] { background: #f5e9d2; color: #2c1a0b }
 .hs-loops { display: flex; align-items: center; gap: 4px; padding: 4px 8px; overflow-x: auto; scrollbar-width: none; background: rgba(24,14,6,.32); border-bottom: 1px solid rgba(255,244,220,.08) }
 .hs-loops::-webkit-scrollbar { display: none }
-.hs-loops .pl-b { flex: 0 0 auto; min-height: var(--tap); min-width: var(--tap); padding: 0 10px !important; font: 600 12px/1 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; color: #f5e9d2; background: rgba(255,244,220,.1); border-radius: 5px; white-space: nowrap }
+.hs-loops .pl-b { --tap: 44px; flex: 0 0 auto; min-height: var(--tap); min-width: var(--tap); padding: 0 10px !important; font: 600 12px/1 "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif; color: #f5e9d2; background: rgba(255,244,220,.1); border-radius: 5px; white-space: nowrap }
 .hs-loops .pl-b[aria-pressed=true] { background: #f5e9d2; color: #2c1a0b }
 .hs-loops .hs-loop-sep { width: 1px; height: 22px; background: rgba(255,244,220,.18); flex: 0 0 auto; margin: 0 2px }
 .hs[data-paper="1"] .hs-loops { background: rgba(58,52,84,.08); border-bottom-color: rgba(58,52,84,.12) }

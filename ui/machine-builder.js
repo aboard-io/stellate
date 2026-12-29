@@ -93,7 +93,10 @@ function mount(el, host = {}) {
     const on = going(), was = focused(bar);
     const savedEntries = Object.entries(state.saved || {});
     const startObj = (state.saved && state.saved[state.preset]) || F.START.find(p => p.id === state.preset) || F.START[0];
-    const titleLabel = state.name || startObj.name;
+    const copy = state.roomKind && state.roomSlot >= 0 &&
+      !M.song.tracks.some(tr => tr.host?.id === 'builder' && tr.stands === state.roomSlot);
+    const place = copy ? 'Place copy' : msg('builder-do-to-room');
+    const titleLabel = (copy ? 'About ' : '') + (state.name || startObj.name);
     const use = id => { choose(null); if (rack) rack.set({ use: id }, msg('builder-do-use')); else does('use', { value: id }); see(innerWidth < NARROW && !rack ? 'near' : 'whole'); };
     const menuItems = [
       ...F.START.filter(p => p.group === 'mechanism').map(p => ({ label: p.name, on: state.preset === p.id, go: () => use(p.id) })),
@@ -107,9 +110,9 @@ function mount(el, host = {}) {
       h('div', { class: 'fh-lock', title: F.SET.lock.about }, h('span', null, F.SET.lock.name), card.lock()),
       !plain && button(msg('builder-settings'), null, () => { const to = !open; choose(null); open = to; paintCard(); fresh(); }, { on: open, k: 'settings' }),
       own && button(msg('builder-do-save'), null, saveMachine, { k: 'save', tip: msg('builder-do-save-tip') }),
-      own && button(msg('builder-do-to-room'), null, () => { if (does('toRoom') !== false) say(msg('builder-in-room')); }, { k: 'toRoom', tip: msg('builder-do-to-room-tip') }),
+      own && button(place, null, () => { if (does('toRoom') !== false) say(msg('builder-in-room')); }, { k: 'toRoom', tip: msg('builder-do-to-room-tip') }),
       own && button(msg('builder-to-song'), 'down', at => P.menu(at, [
-        { label: msg('builder-do-to-room'), go: () => { if (does('toRoom') !== false) say(msg('builder-in-room')); } },
+        { label: place, go: () => { if (does('toRoom') !== false) say(msg('builder-in-room')); } },
         { label: msg('builder-do-keep'), go: () => { if (does('keep') !== false) say(msg('builder-kept')); } },
         { label: msg('builder-do-print'), go: () => does('print') },
       ], { label: msg('builder-to-song') }), { menu: true, k: 'song' }),

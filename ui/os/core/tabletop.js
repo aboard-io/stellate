@@ -592,8 +592,34 @@ const flung = (l, find, s, strings) => {
 const walked = w => [0, 1].map(m => (Array.isArray(w?.[m]) ? w[m] : []).filter((/** @type {any} */ q) => Array.isArray(q) && q.length === 4 && q.every(Number.isFinite))
   .map((/** @type {number[]} */ q) => [r3(Math.max(0, q[0])), r1(clamp(q[1], -FAR, FAR)), r1(clamp(q[2], -FAR, FAR)), r1(clamp(q[3], 5, 220))]).sort((/** @type {number[]} */ a, /** @type {number[]} */ b) => a[0] - b[0]).slice(0, WALK));
 const at = (/** @type {any} */ s, /** @type {number} */ slot) => s.things.find((/** @type {any} */ t) => t.slot === slot) || null;
-/** what a thing is called on this table: a wheel of pegs by what it strikes, and one of several by its number @param {any} s @param {any} t @returns {string} */
-const called = (s, t) => { const as = (/** @type {any} */ q) => { const k = kind(q.kind), d = k.pins && dial(k, 'STRIKES'); return d ? shown(d, value(q, 'STRIKES')) : k.title; }, own = as(t), same = s.things.filter((/** @type {any} */ x) => x.kind === t.kind && as(x) === own); return same.length > 1 ? own + ' ' + (same.findIndex((/** @type {any} */ x) => x.slot === t.slot) + 1) : own; };
+// Number like names in floor order once for all the rows of a view.
+const labels = new WeakMap();
+/** @param {any} t */
+const titleOf = t => {
+  const k = kind(t.kind), d = k.pins && dial(k,'STRIKES');
+  return d ? shown(d,value(t,'STRIKES')) : k.title;
+};
+/** @param {any} s @returns {Map<number,string>} */
+const namesOf = s => {
+  if (labels.has(s.things)) return labels.get(s.things);
+  const names = new Map(), groups = new Map();
+  for (const t of s.things) {
+    const title = titleOf(t), key = t.kind + ':' + title;
+    const group = groups.get(key) || {first:t.slot,count:0};
+    if (++group.count === 2) names.set(group.first,title + ' 1');
+    names.set(t.slot,group.count > 1 ? title + ' ' + group.count : title);
+    groups.set(key,group);
+  }
+  labels.set(s.things,names);
+  return names;
+};
+/** @param {any} s @param {any} t @returns {string} */
+const called = (s,t) => {
+  // The HUD also asks about a preview that is not on the floor.
+  const own = titleOf(t);
+  const same = s.things.filter((/** @type {any} */ x) => x.kind === t.kind && titleOf(x) === own);
+  return same.length > 1 ? own + ' ' + (same.findIndex((/** @type {any} */ x) => x.slot === t.slot) + 1) : own;
+};
 /** the slot of a thing said by its number or its name; null: there is none @param {any} s @param {unknown} said */
 const slotFor = (s, said) => { if (typeof said !== 'string' || /^\d+$/.test(said.trim())) return Number(said); const n = said.trim().toLowerCase(), l = s.things.filter((/** @type {any} */ t) => [called(s, t), kind(t.kind).title, t.kind].some(x => x.toLowerCase() === n)); return l.length ? l[0].slot : null; };
 const value = (/** @type {any} */ t, /** @type {string} */ id) => { const d = dial(kind(t.kind), id); return d ? t.set[id] ?? d.rest : 0; };
@@ -966,5 +992,5 @@ if (H) H.define({ id: 'stand', v: 1, title: 'IN THE ROOM', about: msg('room-abou
   } });
 
 // loop(song): the solids of the song's tape about its machine; ui/os/app/tabletop.js, which can lay a tape, gives it
-root.S88Tabletop = { STYLES, seqKinds, seqLimits, cableError, shards, hurts, carried, lying: lyingAt, finishes: root.S88RoomFinishes, loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, value, reach, steps, rim, rims, leans, rods, noteAt, arm, onCastors, solidsOf, sizeOf, cased, lift, frame, TRAY, trains, sided, pegs, clamp, LAID, LAY, KEYS, WORN, BREAKS, SINGER_BREAKS, LEGS, HOLES, THROWS, rests, paper, holes, punched, more, asWorn, WANTS, fits, plain, playable, called, slotFor, material, acts: ACTS, WALLS, fresh, spec, insert, price, clone };
+root.S88Tabletop = { STYLES, seqKinds, seqLimits, cableError, shards, hurts, carried, lying: lyingAt, finishes: root.S88RoomFinishes, loop: null, near: Solid.near, ID: 'tabletop', MOST, THINGS, START, kind, dial, meant, asked, shown, state, bodies, belts, at, namesOf, value, reach, steps, rim, rims, leans, rods, noteAt, arm, onCastors, solidsOf, sizeOf, cased, lift, frame, TRAY, trains, sided, pegs, clamp, LAID, LAY, KEYS, WORN, BREAKS, SINGER_BREAKS, LEGS, HOLES, THROWS, rests, paper, holes, punched, more, asWorn, WANTS, fits, plain, playable, called, slotFor, material, acts: ACTS, WALLS, fresh, spec, insert, price, clone };
 })();

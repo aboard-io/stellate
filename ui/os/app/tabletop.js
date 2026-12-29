@@ -37,9 +37,9 @@ const strung = (/** @type {any} */ c, /** @type {any} */ s) => (!c.s.tapeTable &
 /** act NAME on the table of track a.t: { t, next } or { why } */
 const doing = (/** @type {any} */ c, /** @type {string} */ name, /** @type {any} */ a) => {
   const there = trackOf(c.s, a.t), first = there < 0 && a.t == null && ['add', 'bring'].includes(name), t = first ? c.t : there; if (t < 0 || !c.s.tracks[t]) return { why: NONE() };
-  const solo = first && name === 'add' && (T.kind(a.kind)?.shelf === 'singers' || T.stands.makesSound(a.kind));
+  const solo = name === 'add' && (T.kind(a.kind)?.shelf === 'singers' || T.stands.makesSound(a.kind));
   const cabinet = name === 'add' && ['machine', 'desk'].includes(a.kind);
-  if (first && (cabinet || solo) && c.s.tracks.length >= A.maxTracks()) return { why: msg('tabletop-why-tracks') };
+  if (c.s.tracks.length + Number(first) + Number(solo) > A.maxTracks()) return { why: msg('tabletop-why-tracks') };
   const s = first ? (solo || cabinet ? T.stands.empty() : bare()) : read(c.s, t), by = { ...a };
   let patch;
   if (a.lab != null && name === 'add') {
@@ -111,10 +111,10 @@ const act = (name, args, gen, more = {}) => ({
       const strings = nextTable.strings.filter((/** @type {any} */ q) => !(q[0] === newThing.slot && q[2] === out));
       nextTable = T.stands.answers(T.state({ ...nextTable, strings, room: nextTable.room || T.stands.ROOM }, loop(c.s)), newThing.slot);
     }
-    if (d.first && d.solo) {
+    if (d.first) {
       ops.push(...strung(c, nextTable), ...T.stands.kept(c.s, nextTable));
-    } else if (d.first || !O.equal(nextTable, c.s.tracks[d.t].host.state)) {
-      ops.push(...strung(c, nextTable), d.first ? hosted(d.t, nextTable) : O.set(['tracks', d.t, 'host', 'state'], nextTable));
+    } else if (!O.equal(nextTable, c.s.tracks[d.t].host.state)) {
+      ops.push(...strung(c, nextTable), O.set(['tracks', d.t, 'host', 'state'], nextTable));
     }
     if (name === 'take') {
       T.seq?.take(c.s, nextTable, ops);
@@ -125,7 +125,7 @@ const act = (name, args, gen, more = {}) => ({
       }
       const gone = T.stands.at(c.s, d.slot).filter((/** @type {number} */ k) => k !== d.t);
       const removedThing = T.at(read(c.s, d.t), d.slot);
-      const removeBound = gone.length && removedThing && (T.stands.makesSound(removedThing.kind) || removedThing.kind === T.stands.SYNTH) && c.s.tracks.length > gone.length;
+      const removeBound = gone.length === 1 && removedThing && (T.stands.makesSound(removedThing.kind) || removedThing.kind === T.stands.SYNTH) && c.s.tracks.length > gone.length;
       if (removeBound) {
         let cur = O.applyAll(c.s, ops);
         for (const k of [...gone].sort((x, y) => y - x)) {
@@ -321,7 +321,7 @@ C.defs('tabletop', [
     label: () => msg('tabletop-off-it'), tip: () => msg('tabletop-off-it-tip'), when: (/** @type {any} */ c, /** @type {any} */ a) => trackOf(c.s, a.t) >= 0, whyNot: NONE, gen: () => ({}),
     run: (/** @type {any} */ c, /** @type {any} */ a) => {
       const t = trackOf(c.s,a.t);
-      return [...T.stands.left(c.s,null), ...T.stands.disconnect(c.s,t),
+      return [...T.stands.left(c.s,null),
         O.set(['tracks',t,'host'],null)];
     } },
   (() => {

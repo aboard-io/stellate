@@ -751,6 +751,8 @@ interface S88AppApi {
     pad(): number | 'learn' | null;
   };
   printedLane(lane:{ target?:{ track?:number } }): boolean;
+  frozenPlayback(s:Song): Song;
+  freezeRule(before:Song, s:Song): Op[];
   printSource(s:Song, t:number): Song;
   printTake?(s:Song, t:number, from:number, to:number): Promise<number | false>;
 }

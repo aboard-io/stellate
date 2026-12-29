@@ -767,13 +767,12 @@ function mount(el, host) {
             }
           }
         }
-      } else if (C.when('stand.all', {})) {
+      } else if (wantPlate == null && C.when('stand.all', {})) {
         // Seat every unseated playable track of the song when entering the Room.
         run('stand.all', {});
         if (room) { follow(); room.state.shown = false; room.all(true); opens = true; }
-      } else if (!table() && hud && !A.roomUi?.menu?.open) {
-        // Only a room with no playable tracks opens the flight case.
-        run('room.menu', { open: true, section: 'rooms' });
+      } else if (!table()) {
+        host?.toast?.(C.whyNot('stand.all', {}));
       }
       if (wantPlate != null && table() && T.at(table(), wantPlate)) hud?.openPlate(wantPlate);
       else if (!v && table()) {

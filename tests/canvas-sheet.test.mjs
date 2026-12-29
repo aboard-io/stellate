@@ -15,7 +15,7 @@ run('hand.use',{preset:'chalk',fresh:true});
 run('hand.write',{t:A.hand.boards(M.song)[0],strokes:[[200,200,60,0,260,120,60,90]]});
 const strokes=Array.from({length:500},(_,i)=>K.stroke(0,[[i%80,4000+i*8,80],[i%80+4,4100+i*8,90]]));
 run('chalk.draw',{t:0,strokes});
-run('chalk.save',{t:0});
+assert(K.saved(M.song,0),'drawing already wrote the pattern');
 let resize, frame, playing=false, step=0, counts={}, menu;
 const count=k=>counts[k]=(counts[k]||0)+1;
 const noop=()=>{};
@@ -113,7 +113,8 @@ test('capture rejected and lost before lift',()=>{
   const b=byKey('sticky-0');
   b.onpointerdown(pointer('pointerdown'));
   fire(b,'lostpointercapture');
-  fire(win,'pointermove',{clientX:124});fire(win,'pointerup',{clientX:124});
+  // Four bars fit the phone. Move one beat on the visible ruler.
+  fire(win,'pointermove',{clientX:101});fire(win,'pointerup',{clientX:101});
   assert.equal(M.song.tracks[0].stickies[0].bar,.25);
 });
 test('lost capture before a resize still permits lift, cancellation rolls back',()=>{
@@ -123,7 +124,7 @@ test('lost capture before a resize still permits lift, cancellation rolls back',
     const b=byKey('sticky-0');b.setPointerCapture=noop;
     b.onpointerdown(pointer('pointerdown',380));
     b.onlostpointercapture?.(pointer('lostpointercapture')); fire(b,'lostpointercapture');
-    fire(win,'pointermove',{clientX:424});fire(win,end,{clientX:424});
+    fire(win,'pointermove',{clientX:401});fire(win,end,{clientX:401});
     assert.equal(n().beats,end==='pointercancel'?4:5);
   }
   run('sticky.size',{i:0,t:0,beats:4});
@@ -331,6 +332,7 @@ test('undo duplicate returns to the source Paper',()=>{
   byKey('close-paper').onclick();
 });
 test('plain menu leaves the range arrows to the browser',async()=>{
+  const mock=window.S88Plain;
   await import('../ui/kit/plain.js');
   const plain=globalThis.S88Plain;
   Object.assign(globalThis,{Node:El,innerHeight:800,innerWidth:390});
@@ -346,7 +348,7 @@ test('plain menu leaves the range arrows to the browser',async()=>{
       assert(fire(pop,'keydown',{key}),key);
       assert.equal(document.activeElement,slider);
     }
-  } finally { plain.closeMenu(); }
+  } finally { plain.closeMenu(); window.S88Plain=mock; }
 });
 test('loading another song keeps Canvas playback and export together',()=>{
   window.S88Doc.load(H.clone(M.song));
@@ -357,7 +359,7 @@ test('hidden sheet keeps its audition',()=>{
   document.hidden=true;
   try {
     const expected=K.played(M.song);
-    assert.notDeepEqual(expected.tracks,M.song.tracks);
+    assert.equal(expected,M.song,'hidden Canvas plays the same document');
     assert.deepEqual(M.previewPattern(M.song).tracks,expected.tracks);
     assert(M.previewing('chalk'));
     assert.deepEqual(A.audition.exportSong().tracks,expected.tracks);
@@ -366,4 +368,64 @@ test('hidden sheet keeps its audition',()=>{
 test('fresh export has just the document tracks',async()=>{
   await C.exec('song.init',{},{confirmed:true});
   assert.deepEqual(A.audition.exportSong().tracks,M.song.tracks);
+});
+test('Canvas assigns an unused loop, changes the instrument and jumps to the exact Room figure',async()=>{
+  playing=false;
+  window.S88HandSheet.stop();
+  await C.exec('song.init',{},{confirmed:true});
+  while(M.song.tracks.length>2)await C.exec('track.remove',{t:M.song.tracks.length-1},{confirmed:true});
+  A.selectTrack(1);run('pattern.new',{});
+  let bar=2,entered,card;
+  window.S88HandSheet.mount(el,{selectedTrack:()=>1,viewBar:()=>bar,setViewBar:v=>bar=v,
+    enter:q=>entered=q,openCard:(...args)=>card=args});
+  await new Promise(resolve=>setImmediate(resolve));resize();
+  byKey('pat-1').onclick();
+  assert.equal(M.song.scenes[0].pats[1],1);
+  byKey('sec-add').onclick();byKey('sec-1').onclick();
+  assert.equal(bar,8);
+  assert.equal(byKey('sec-1')['aria-pressed'],'true');
+  assert.equal(byKey('sec-0')['aria-pressed'],'false');
+  const b=byKey('instrument'), before=M.song.tracks[1].patch;
+  b.onclick({currentTarget:b});
+  menu[1].find(x=>x.label===A.chalk.name('flute')).go();
+  assert.notDeepEqual(M.song.tracks[1].patch,before);
+  window.S88Doc.undo();
+  assert.deepEqual(M.song.tracks[1].patch,before);
+  run('stand.all',{});run('room.add',{kind:'pegwheel'});
+  resize();
+  const slot=A.tabletop().things.at(-1).slot;
+  byKey('seq-slot:'+slot).onclick({detail:0});
+  assert.deepEqual(entered,{id:'room',table:'@plate='+slot});
+  run('room.add',{kind:'camera'});
+  const camera=A.tabletop().things.at(-1).slot;
+  byKey('camera-'+camera).onclick();
+  assert.deepEqual(entered,{id:'room',table:'@plate='+camera});
+  run('insert.add',{t:1,type:'DELAYLAB'});
+  byKey('fx-1-0').onclick();
+  assert.deepEqual(card,[1,'fx1.0']);
+  run('track.add',{mode:4});
+  const audio=M.song.tracks.length-1;
+  A.selectTrack(audio);
+  run('clip.add',{clip:{media:9001,at:16}});
+  byKey('clip-'+audio+'-0').onclick();
+  assert.deepEqual(card,[audio,'clip'+audio+'.0',16]);
+  byKey('sec-0').onclick();
+  run('room.add',{kind:'singer'});
+  const singer=M.song.tracks.length-1;
+  A.selectTrack(singer);
+  run('note.add',{notes:[{s:0,n:60,l:6,v:95}]});
+  run('words.flow',{text:'blue'});
+  byKey('words-'+singer).onclick();
+  assert.deepEqual(card,[singer,'words',0,0]);
+});
+test('Room plus creates and assigns one loop with one undo',async()=>{
+  await import('../ui/room/session.js');
+  const stage=h('div'),r=window.S88RoomSession.make({stage,run:(id,a)=>C.exec(id,a),host:{selectedTrack:()=>1}});
+  r.toggle();
+  const d=window.S88Doc,n=d.history.length,was=M.song;
+  stage.find(x=>x.class==='rs-pad rs-add-loop').onclick();
+  assert.equal(d.history.length,n+1);
+  assert.equal(M.song.tracks[0].patterns.length,was.tracks[0].patterns.length+1);
+  d.undo();
+  assert.deepEqual(M.song,was);
 });

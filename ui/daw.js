@@ -461,7 +461,7 @@ function seqCards(t) {
       else if (sq.slot >= 0 && C.when('builder.open', { slot: sq.slot })) C.exec('builder.open', { slot: sq.slot });
       LENT.enter?.('lab:machine-builder');
     } else {
-      LENT.enter?.('room');
+      LENT.enter?.({id:'room', table:'@plate=' + sq.slot});
     }
   };
   return list.map(sq => {
@@ -498,7 +498,7 @@ function seqCards(t) {
     if (LENT.enter) {
       actions.push(h('button', { type: 'button', class: 'pl-b', 'data-k': 'seqopen.' + sq.id, onclick: () => openIn(sq) }, msg(sq.openIn === 'lab:machine-builder' ? 'seq-open-builder' : 'seq-open-room')));
       if (sq.openIn === 'lab:machine-builder' && sq.slot >= 0) {
-        actions.push(h('button', { type: 'button', class: 'pl-b', 'data-k': 'seqroom.' + sq.id, onclick: () => LENT.enter('room') }, msg('seq-open-room')));
+        actions.push(h('button', { type: 'button', class: 'pl-b', 'data-k': 'seqroom.' + sq.id, onclick: () => LENT.enter({id:'room',table:'@plate=' + sq.slot}) }, msg('seq-open-room')));
       }
     }
     if (actions.length) controls.push(h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '6px' } }, actions));
@@ -544,7 +544,7 @@ function sound(brief) {
         });
       });
       const presetPick = k.presets?.length ? [G.pick(msg('app-preset') || 'Preset', k.presets.map(p => p[0]), 0, j => { act('room.preset', { slot: sl, name: k.presets[j][0] }); hear(); })] : [];
-      const openBtn = LENT.enter ? [h('button', { type: 'button', class: 'pl-b', 'data-k': 'stand.room', onclick: () => LENT.enter('room') }, msg('stand-open'))] : [];
+      const openBtn = LENT.enter ? [h('button', { type: 'button', class: 'pl-b', 'data-k': 'stand.room', onclick: () => LENT.enter({id:'room',table:'@plate=' + sl}) }, msg('stand-open'))] : [];
       return [
         ...sCards,
         { id: 'roombody' + t, name: title, most: 8, sections: [{ list: [...dials, ...presetPick, ...openBtn] }] },
