@@ -434,6 +434,9 @@ let sent = null;
 let sentOf = null;
 /** which document the engine has (M.standing) @type {number | undefined} */
 let sentDoc;
+/** A fresh send can have edits behind it before the reply arrives.
+ * @type {{song: number | undefined} | null} */
+let opening = null;
 // a mix move (a fader, a send, an insert's knob) goes as a value too
 const MIX_TRK_SCALAR = new Set(['level', 'pan', 'width', 'mute', 'solo', 'phase', 'vecOn', 'vecX', 'vecY', 'vecOrbit']);
 const MIX_GRP_SCALAR = new Set(['level', 'pan', 'vca', 'fbLoop', 'mute', 'solo']);
@@ -679,9 +682,13 @@ const sendPlayed = () => {
   }
   // (another document goes whole, and never as a difference: what was recorded into the last one is not to stay in it)
   const of = M.standing?.().song;
-  const fresh = of !== sentDoc;
-  if (fresh) { sent = null; heldModels.clear(); M.looper.inputMissing = false; }
-  sentDoc = of;
+  const fresh = of !== (opening ? opening.song : sentDoc);
+  if (fresh) {
+    sent = null;
+    heldModels.clear();
+    Object.assign(M.looper, { inputMissing: false, monitor: false, learn: false, sel: 0,
+      loops: Array.from({ length: 4 }, emptyLoop) });
+  }
   /** @type {[(string | number)[], any][]} */ const curs = [];
   const song = playedSong(source, true), edits = atBar ? null : patchEdits(sent, song, curs);
   sentOf = source === M.song ? { song: /** @type {Song} */ (M.song), whos: M.whos?.() } : null;
@@ -699,15 +706,27 @@ const sendPlayed = () => {
     return;
   }
   const text = JSON.stringify(song, withGrooves);
+  const request = fresh ? (opening = { song: of }) : null;
   const sentFull = sendEdit(atBar ? 'replaceSong' : 'setSong', text, fresh);
-  // (too large for the engine's memory: what is there is the song before, so the next change is not sent as a place in this one)
-  const refused = () => { sent = null; M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true); };
-  void sentFull.then(ok => { if (/** @type {any} */ (ok)?.error) refused(); else if (ok === false || ok === 'false') sent = null; }, () => {
-    // A rejected transport (including a failed worklet boot) never returned
-    // a memory refusal. The backend reports its own startup error.
+  const revision = wholeRevision;
+  // Only an accepted whole document owns the deck. A refusal or a failed
+  // transport must retry the whole song, even if edits followed the request.
+  const failed = () => {
+    if (request && opening === request) {
+      opening = null;
+      sentDoc = undefined;
+      if (atBar && of === M.standing?.().song) M.replaceAtBar = true;
+    } else if (revision !== wholeRevision) return;
     sent = null;
-  });
-  if (wasPreview && !sentPreview) void sentFull.then(() => { cleanSince = tapeClock(); });
+  };
+  void sentFull.then(ok => {
+    if (/** @type {any} */ (ok)?.error) {
+      failed();
+      M.onLeft?.([{ kind: 'song', what: '', where: '', say: '' }], true);
+    } else if (ok === false || ok === 'false') failed();
+    else if (request && opening === request) { sentDoc = of; opening = null; }
+    if (wasPreview && !sentPreview) cleanSince = tapeClock();
+  }, failed);
   sent = song && (song.v || 0) >= 3 ? song : null;
 };
 // ---- notes that are recorded are in the engine first. What is sent there takes the place of what it has, so they are fetched
@@ -1028,7 +1047,7 @@ function onStatus(raw, again = false) {
   if (restored >= 0 && given > restored) void hostOpened();
   restored = given;
   if (st.cube) Object.assign(M.cubeJob, st.cube);
-  if (st.looper) {
+  if (st.looper && !opening) {
     const lp = st.looper; M.looper.sel = lp.sel; M.looper.cc = lp.cc; M.looper.learn = !!lp.learn; if (Array.isArray(lp.loops)) M.looper.loops = lp.loops;
     M.looper.monitor = !!lp.monitor; M.looper.io = lp.io | 0; M.looper.trim = lp.trim | 0; M.looper.late = lp.late | 0;
     // A queued status from the previous song must never erase incoming takes.

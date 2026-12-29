@@ -199,7 +199,10 @@ std::shared_ptr<const Spec> read(const std::string& text) {
             pushed[i] = t["push"][1].str("");
         }
         s.things = std::max(s.things, i + 1);
-        if (std::strcmp(p.kind->id, "looper") == 0) s.deck = i;
+        if (std::strcmp(p.kind->id, "looper") == 0) {
+            s.multipleDecks = s.deck >= 0;
+            s.deck = i;
+        }
         if (std::strcmp(p.kind->id, "tape") == 0) s.tape = i;
     }
     const auto there = [&](int i) { return i >= 0 && i < s.things && s.put[i].kind; };
@@ -1291,7 +1294,6 @@ struct Unit::State {
         w.inc16 = clk.inc16 > 0 ? clk.inc16 : clk.bpm / 15 / sr;
         ran = clk.running;
         expect = clk.pos16 + clk.inc16 * n;
-        if (coming) { std::fill_n(L, n, 0.f); std::fill_n(R, n, 0.f); says(s, n, other); return; }
         if (c.cabinet && s.deck >= 0) {
             // The cabinet is a monitor. Its position follows the two ears,
             // but it never writes air, strings, tape or the near microphones.
@@ -1306,6 +1308,7 @@ struct Unit::State {
                 c.cabinet[ch] = s.level * (s.tied[d] ? wire : gain);
             }
         }
+        if (coming) { std::fill_n(L, n, 0.f); std::fill_n(R, n, 0.f); says(s, n, other); return; }
 
         for (int i = 0; i < n;) {
             w.reelAt = i;

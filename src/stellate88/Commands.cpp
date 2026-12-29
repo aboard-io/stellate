@@ -103,7 +103,7 @@ Json Studio::call(const std::string& cmd, const Json& a, bool& handled) {
     if (cmd == "replaceSong") { // (at the next bar while playing: docs/STELLATE88.md 34)
         bool ok = true;
         Json j = a[0].isString() ? Json::parse(a[0].str(), &ok) : Json(a[0]);
-        return ok && replaceSong(std::move(j));
+        return ok && replaceSong(std::move(j), B(1));
     }
     if (cmd == "getSong") return songJson(true);
     if (cmd == "ownSong") { // (the song without what is only heard, for the host to save; null: there is nothing in it that is)

@@ -38,7 +38,7 @@ public:
     /// which case restart at the beginning. A newer request replaces a
     /// pending one. With playback stopped, apply the change immediately.
     /// @return False if the song is invalid or cannot be loaded.
-    bool replaceSong(Json song);
+    bool replaceSong(Json song, bool fresh = false);
     // edits to values already in the song: [[path, value], ...] (a path: keys and indexes from the song's root). An edit
     // to tracks' patches alone (a slider on SOUND, TABLE, MOD) reads only those patches again, a fraction of a whole
     // setSong (the browser's engine runs in the audio thread: a whole song every 50 ms of a drag was heard). False if a
@@ -207,7 +207,8 @@ public:
     // caller has heard silence for longer than any echo waits, and wakes the engine for whatever it is told (docs/REST.md)
     bool resting() const;
 
-    void publish(bool atBar = false);
+    bool publish(bool atBar = false, bool fresh = false);
+    bool openSong(Json song, bool fresh, bool atBar);
 
     // the big files a piece at a time (Pieces.h, StudioPieces.cpp)
     bool netAgain(const std::string& card);       // a net that could not come can now: false, no net's name

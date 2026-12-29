@@ -140,6 +140,8 @@ void Engine::resetLoops() {
     loopTempoOut.store(0);
     lossReturn.reset();
     if (auto* line = pdcLoop.get()) line->reset();
+    if (auto* line = lossPlayback.get()) line->reset();
+    for (auto& tap : lossTap) if (auto* line = tap.get()) line->reset();
     for (auto& row : sendGain) for (float& gain : row) gain = -1;
     for (int k = 0; k < numLoops; ++k) {
         lossChain[k].reset(looper.memory(k));
@@ -190,7 +192,7 @@ void Engine::prepare(double rate, int block) {
     pdcKeyBuf.assign(size_t(2 * maxBlock), 0.f); // ---- PDC (section 69)
     nClickQ = 0;
     lossBuf.assign(size_t(2 * (numLoops + 1) * maxBlock), 0.f);
-    loopBuf.assign(size_t(2 * maxBlock), 0.f); // ---- THE LOOPER (section 60): its loops' buffers are the studio's
+    loopBuf.assign(size_t(4 * maxBlock), 0.f); // ---- THE LOOPER (section 60): its loops' buffers are the studio's
     resetLoops();
     table.prepare(sr, maxBlock);
     tableIn.assign(size_t(2 * maxBlock), 0.f);
@@ -262,9 +264,26 @@ void Engine::setSnapshot(std::unique_ptr<Snapshot> s) {
         needWaves(S);
         leaveOut(S); // (the notes come first, and the effects have what is left)
         makeParts(S);
+        // Keep the wet line in step with pdcLoop before Loss is switched
+        // on. Only strips feeding latent buses need extra tap compensation.
+        if (!S.noDelays && pdcSong(S)) {
+            lossPlayback.make(2);
+            bool lateBus = false;
+            for (int g = 0; g < S.nBuses; ++g)
+                for (const auto& slot : S.buses[size_t(g)].inserts)
+                    if (insertCanLate(slot, S, sr)) lateBus = true;
+            for (int t = 0; lateBus && t < S.nTracks; ++t) {
+                const auto& tr = S.tracks[size_t(t)];
+                if (!S.outOf(tr) && !S.sendsOf(tr)) continue;
+                for (float send : tr.lossSends)
+                    if (send > 0) { lossTap[t].make(2); break; }
+            }
+        }
+        publishedDeck = s->loopSong;
     }
     // (one the engine has not taken up yet goes, and what a hand was moving in it is moving still)
     std::unique_ptr<Snapshot> passed(pending.exchange(nullptr));
+    if (passed && s && passed->loopSong == s->loopSong && passed->atBar) s->atBar = true;
     if (passed && s) for (const TurnKey& k : passed->turned) if (std::find(s->turned.begin(), s->turned.end(), k) == s->turned.end()) s->turned.push_back(k);
     delete pending.exchange(s.release());
 }
@@ -337,11 +356,12 @@ void Engine::collectGarbage() {
 void Engine::swapIn() {
     Snapshot* p = pending.exchange(nullptr);
     if (p == nullptr) return;
-    // a newer song while one waits for the bar takes its place, and waits as it did (it is the same song, edited)
+    // Edits to the pending document inherit its bar. An immediate open
+    // of a different document cancels both the wait and the old deck.
     if (waiting != nullptr) {
+        if (waiting->loopSong == p->loopSong) p->atBar = true;
         if (!retired.push(waiting)) { Snapshot* back = nullptr; if (!pending.compare_exchange_strong(back, p)) retired.push(p); return; }
         waiting = nullptr;
-        p->atBar = true;
     }
     if (p->atBar && playing && cur != nullptr) { waiting = p; return; } // (Process.cpp takes it at the bar)
     if (adopt(p, false)) return;
@@ -393,6 +413,12 @@ bool Engine::adopt(Snapshot* p, bool rebase) {
     if (cur != nullptr && !retired.push(cur)) return false;
     cur = p;
     takeParts(); // (Parts.cpp)
+    if (st.loopSong != p->loopSong) {
+        resetLoops();
+        st.loopSong = p->loopSong;
+        bpm = bpmGoal = p->song.bpm;
+        bpmRate = 0;
+    }
     warpAgain(); // (before a note let go below asks where it is: the old song's map may be gone)
     Song& S = cur->song;
     anyLent = anyStruck = false;
@@ -1195,6 +1221,8 @@ void Engine::healAll() {
     if (cur != nullptr) eachInsert(cur->song, [&](InsertRow& r, int) { for (InsertSlot& s : r) if (s.at) wipe(s.at->key); });
     for (auto& r : pdcPad) for (auto& q : r) wipe(q);
     wipe(pdcLoop);
+    if (auto* line = lossPlayback.get()) line->wipe();
+    for (auto& tap : lossTap) if (auto* line = tap.get()) line->wipe();
     lossReturn.resetDC();
     master.reset();
     led.reset();

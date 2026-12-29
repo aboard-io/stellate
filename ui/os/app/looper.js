@@ -4,7 +4,7 @@
 // overdub keeps of the layers under it); a track whose fader it follows; KEEP, a loop a take on an AUDIO track.
 // The footswitch (F2, or a MIDI CC) runs REC, then PLAY, then OVERDUB on the selected loop. The engine keeps the loops
 // (src/stellate88/Looper.cpp); M.looper is its status. UNDO is a stack of up to 8 layers. MONITOR: the input heard
-// through the selected loop's route. TRIM: the interface's round trip moved by hand (the loops record earlier by what
+// at its own level. TRIM: the interface's round trip moved by hand (the loops record earlier by what
 // the browser or the machine reports, plus it). A loop that settled is a take of its own, and song.loops says so: saved
 // with the song (61.5). No drawing.
 (function () {
@@ -338,13 +338,13 @@ C.defs('looper', [
     gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, 201) }), run: (c, a) => { const v = Math.max(0, Math.min(200, Math.round(+a.value || 0))); return setLoop(a, 'level', v); } },
   { id: 'loop.fade', writes: ['loops'], args: { k: 'int', value: 'num' }, label: 'FADE', noIcon: 'a number', tip: 'What an overdub keeps of the layers under it, in %', get: (c, a) => L(a).fade, range: { min: 0, max: 100, step: 1, def: 100 },
     gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, 101) }), run: (c, a) => { const v = Math.max(0, Math.min(100, Math.round(+a.value || 0))); return setLoop(a, 'fade', v); } },
-  { id: 'loop.track', writes: ['loops'], args: { k: 'int', value: 'int' }, label: 'THROUGH', when:(c,a)=>!c.s.loss?.[K(a)]?.on, whyNot:'Track blends return directly to master', noIcon: 'a choice', tip: "Follow a track’s level, pan and mute, or choose OFF for the main return", get: (c, a) => L(a).track,
+  { id: 'loop.track', writes: ['loops'], args: { k: 'int', value: 'int' }, label: 'THROUGH', when:(c,a)=>!c.s.loss?.[K(a)]?.on, whyNot:'Track blends return directly to master', noIcon: 'a choice', tip: "Follow the track and its output buses for level, pan, mute and solo. Inserts and sends are bypassed to prevent feedback. Choose OFF for the main return.", get: (c, a) => L(a).track,
     opts: c => [{ label: 'OFF', value: -1 }].concat(c.s.tracks.map((t, i) => ({ label: (i + 1) + ' ' + t.name, value: i }))),
     gen: (c, r) => ({ k: rnd(r, N), value: rnd(r, c.s.tracks.length + 1) - 1 }), run: (c, a) => { const v = Math.max(-1, Math.min(c.s.tracks.length - 1, a.value | 0)); return setLoop(a, 'track', v); } },
   { id: 'loop.cc', writes: [], args: { value: 'int' }, label: 'FOOT CC', short: 'CC', noIcon: 'a number', tip: 'The MIDI CC that works the footswitch (-1: none)', get: () => M.looper.cc, range: { min: -1, max: 119, step: 1, def: 80 },
     gen: (c, r) => ({ value: rnd(r, 120) }), run: (c, a) => { const v = Math.max(-1, Math.min(119, a.value | 0)); M.looper.cc = v; M.loopCc(v); } },
   { id: 'loop.monitor', writes: [], args: {}, label: 'MONITOR', when:c=>!!M.looper.monitor || !c.s.loss?.[M.looper.sel]?.on, whyNot:'Use Monitor in Loss Studio', noIcon: 'a toggle: its word', on: () => !!M.looper.monitor,
-    tip: () => (M.looper.monitor ? 'The input plays through the loop picked' : 'Hear the input through the loop picked'), gen: () => ({}),
+    tip: () => (M.looper.monitor ? 'The input plays at its own level' : 'Hear the input at its own level'), gen: () => ({}),
     run: () => Promise.resolve(!M.looper.monitor && M.audioInput ? M.audioInput(true) : true).then(() => { M.looper.monitor = !M.looper.monitor; M.loopIo({ monitor: M.looper.monitor ? 1 : 0 }); return null; }) },
   { id: 'loop.trim', writes: [], args: { value: 'num' }, label: 'TRIM', noIcon: 'a number', tip: () => 'Loops earlier (+) or later, in ms. Now ' + ((M.looper.late || 0) | 0) + ' ms early',
     get: () => (M.looper.trim || 0) | 0, range: { min: -100, max: 100, step: 1, def: 0 }, gen: (c, r) => ({ value: rnd(r, 41) - 20 }),

@@ -41,8 +41,8 @@ void Studio::prepare(double sampleRate, int maxBlock) {
     tableFromSong(Json());
 }
 
-void Studio::publish(bool atBar) {
-    if (!doc.isObject() || !editFits()) return;
+bool Studio::publish(bool atBar, bool fresh) {
+    if (!doc.isObject() || !editFits()) return false;
     auto s = std::make_unique<Snapshot>();
     s->atBar = atBar;
     nextKept();
@@ -60,10 +60,14 @@ void Studio::publish(bool atBar) {
     streamsOf(s->song);
     noteCardsUsed(s->song);
 
+    if (sung.failed) return false;
+    if (fresh) ++loopSong;
     handOver(std::move(s));
+    return true;
 }
 
 void Studio::handOver(std::unique_ptr<Snapshot> s) {
+    s->loopSong = loopSong;
     for (int k = 0; k < numLoops; ++k) if (loopMem[size_t(k)] && s->song.loss[k].on) loopBuffers(k); // (a copy put on a loop that is there)
     const bool first = eng->current() == nullptr && eng->alone();
     s->turned = std::move(turns);
@@ -693,20 +697,17 @@ bool Studio::opened(const Json& j) {
     return true;
 }
 
-bool Studio::setSong(Json j, bool fresh) {
+bool Studio::setSong(Json j, bool fresh) { return openSong(std::move(j), fresh, false); }
+
+bool Studio::replaceSong(Json j, bool fresh) { return openSong(std::move(j), fresh, true); }
+
+bool Studio::openSong(Json j, bool fresh, bool atBar) {
     if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
     if (!admittedDocument(j) || !opened(j)) return false;
     // a version 1 song is read as one (songFromJson migrates it each time); the screen migrates its copy (M.loadSong)
     const Json old = change(std::move(j));
-    publish();
-    if (sung.failed) return false;
-    // Full updates are also used for edits. Only an admitted new document
-    // owns a new deck. Queue its reset before any saved takes.
+    if (!publish(atBar, fresh)) return false;
     if (fresh) {
-        Command c { Command::Loop, 0, LOOP_NEW };
-        c.u = loopSong + 1;
-        if (!eng->command(c)) return false;
-        loopSong = c.u;
         loopMonitor = false;
         for (int k = 0; k < numLoops; ++k) {
             loopMedia[k] = 0;
@@ -715,16 +716,6 @@ bool Studio::setSong(Json j, bool fresh) {
         }
         loopsFromSong(Json());
     } else loopsFromSong(old);
-    tableFromSong(old);
-    return true;
-}
-
-bool Studio::replaceSong(Json j) {
-    if (!j.isObject() || !j["tracks"].isArray() || j["tracks"].size() < 1) return false;
-    if (!admittedDocument(j) || !opened(j)) return false;
-    const Json old = change(std::move(j));
-    publish(true);
-    loopsFromSong(old);
     tableFromSong(old);
     return true;
 }
@@ -1561,7 +1552,7 @@ void Studio::syncLoops(bool saving) {
 
 // song.loops as the engine has them: {k, media, steps, at, level, fade, track, stop}
 Json Studio::loopsJson() const {
-    if (eng->status().loopSong != loopSong && doc["loops"].isArray()) return doc["loops"];
+    if (eng->status().loopSong != loopSong) return doc["loops"].isArray() ? doc["loops"] : Json::array();
     Json out = Json::array();
     const auto& st = eng->status();
     for (int k = 0; k < numLoops; ++k) {
@@ -1682,6 +1673,7 @@ void Studio::loopsFromSong(const Json& old) {
 }
 
 int Studio::keepLoop(int k, int t, int bar) {
+    if (eng->status().loopSong != loopSong) return -1;
     if (t < 0 || t >= int(doc["tracks"].size()) || doc["tracks"][size_t(t)]["mode"].integer(0) != MODE_AUDIO) return -1;
     std::vector<float> x;
     double steps = 0;
