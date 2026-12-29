@@ -10,11 +10,11 @@ const bad = structuredClone(data);
 const phil = bad.sources.find(s => s.id === 'phil');
 assert.ok(phil);
 phil.license = '';
-bad.uses = bad.uses.filter(u => !['spl-violin', 'ddsp-fam-4', 'drum-38', 'gm-2'].includes(u.id));
+bad.uses = bad.uses.filter(u => !['spl-violin', 'neural9-morph', 'drum-38', 'gm-2'].includes(u.id));
 assert.ok(bad.uses[0]);
 bad.uses[0].sources.push('unlisted');
 const errors = validate(bad).join('\n');
-for (const item of ['phil missing license', 'violin.spl', 'ddsp-fam-4.bin', 'drum-38', 'gm-2', 'unlisted'])
+for (const item of ['phil missing license', 'violin.spl', 'neural9-morph.bin', 'drum-38', 'gm-2', 'unlisted'])
   assert.ok(errors.includes(item), item);
 
 const reader = 'read("/Library/Application Support/Logic/EXS Factory Samples/Piano")';
@@ -25,6 +25,17 @@ assert.ok(scan('tools/train.py', reader, [{ ...flag, tool: 'tools/train.py' }]).
 assert.ok(scan('tools/fit/train.py', "heard.library_index('oud')", []).length);
 assert.ok(scan('tools/fit/guess.mjs', "learn([...kept('judge')])", data.uses).length);
 
+// Keep historical pluck inputs visible through SPL and GM without a live sampler exception.
+const installed = ['sitar', 'oud', 'koto', 'dulcimer', 'muted', 'harmonics', 'fretless', 'slap', 'pop'];
+const inherited = data.uses.filter(u => installed.some(n => u.via === 'pluck-' + n));
+assert.equal(inherited.length, 16);
+for (const use of [...installed.map(n => data.uses.find(u => u.id === 'pluck-' + n)), ...inherited]) {
+  assert.ok(use.sources.includes('gb'), use.id);
+  assert.equal(use.verdict, 'must be redone', use.id);
+  assert.ok(!use.allowCommercial, use.id);
+}
+assert.ok(data.uses.find(u => u.id === 'pluck-sitar').sources.includes('sitar'));
+assert.ok(scan('tools/pluck/refs.py', "heard.library_load(path)", data.uses).length);
 const winds = new Set(['soprano-sax', 'alto-sax', 'tenor-sax', 'baritone-sax', 'oboe',
   'english-horn', 'bassoon', 'contrabassoon', 'trumpet', 'trombone', 'french-horn',
   'tuba', 'brass-section', 'muted-trumpet']);

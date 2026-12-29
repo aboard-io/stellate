@@ -2,13 +2,13 @@
 from pathlib import Path
 import hashlib
 import json
+import os
 import sys
 import numpy as np
 import soundfile as sf
 from scipy.signal import find_peaks, resample_poly
 from scipy.optimize import least_squares
 
-ROOT = Path.home()/'Library/Caches/Stellate/Guitar'
 KEYS = np.arange(40,81,2)
 F = np.fft.rfftfreq(4096,1/16000)
 W = np.hanning(1024)
@@ -91,9 +91,10 @@ def solve(grid,goal):
 
 
 if __name__=='__main__':
+    root=Path(os.environ['STELLATE_GUITAR'])
     refs={'fit':[],'test':[]}
     for r in json.loads(Path(__file__).with_name('guitar_references.json').read_text()):
-        p=ROOT/r['file']
+        p=root/r['file']
         if hashlib.sha1(p.read_bytes()).hexdigest()!=r['sha1']:raise ValueError(p)
         a=recorded(p)
         print(r['split'],len(a),p.name)

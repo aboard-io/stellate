@@ -87,7 +87,7 @@ The optional [plug-in build](../../CMakeLists.txt) fetches JUCE 9.0.6. The plug-
 | [music21](https://github.com/cuthbertLab/music21) | Michael Scott Asato Cuthbert | BSD-3-Clause | Converts study MIDI and MusicXML scores into SPL measures. |
 | [NumPy](https://numpy.org/) | NumPy Developers | BSD-3-Clause | Computes array math for sample banks, wave tables, and acoustic fitting. |
 | [SciPy](https://scipy.org/) | SciPy Developers | BSD-3-Clause | Provides signal processing and optimization for instrument fitting. |
-| [PyTorch](https://pytorch.org/) | PyTorch contributors | BSD-3-Clause | Trains neural singing and plucked-string voice cards offline. |
+| [PyTorch](https://pytorch.org/) | PyTorch contributors | BSD-3-Clause | Trains neural singing and speech cards and fits plucked strings offline. |
 | [python-soundfile](https://github.com/bastibe/python-soundfile) | Bastian Bechtold | BSD-3-Clause | Reads reference audio recordings during acoustic measurement. |
 | [PocketSphinx](https://github.com/cmusphinx/pocketsphinx) | Carnegie Mellon University and David Huggins-Daines | BSD-2-Clause | Aligns phonemes and checks speech intelligibility during voice training. |
 | [faster-whisper](https://github.com/SYSTRAN/faster-whisper) | SYSTRAN | MIT | Benchmarks intelligibility of rendered singing and speech. |

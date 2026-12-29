@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-REF = Path.home() / 'dev/stellate-ref'
+REF = Path(os.environ.get('STELLATE_REF') or ROOT.parent / 'stellate-ref')
 WORK = ROOT / 'build/work'
 SR = 44100
 THIRD = 50 * 2 ** (np.arange(26) / 3)  # third-octave centres, 50 Hz to 16 kHz

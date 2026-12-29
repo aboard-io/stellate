@@ -13,6 +13,7 @@ It writes into build/sing/FOLDER, or build/sing/ladder: recordings never go into
 import json
 import sys
 from pathlib import Path
+import os
 
 import numpy as np
 
@@ -28,8 +29,8 @@ from vocoder import HOP, analyse, read_wav, render, write_wav  # noqa: E402
 from vocoder.measure import bursts, distance, tuning  # noqa: E402
 
 OUT = ROOT / 'build/sing' / (sys.argv[1] if len(sys.argv) > 1 else 'ladder')
-SUNG = Path.home() / 'dev/stellate-ref/voice/vocalset/FULL'
-SPOKEN = Path.home() / 'dev/stellate-voxml/build/vox-corpus/cmu_us_slt_arctic/wav'
+SUNG = Path(os.environ.get('STELLATE_REF') or ROOT.parent / 'stellate-ref') / 'voice/vocalset/FULL'
+SPOKEN = Path(os.environ.get('ARCTIC') or ROOT.parent / 'stellate-voxml/build/vox-corpus') / 'cmu_us_slt_arctic/wav'
 SINGERS = {'man': 'male3/excerpts/straight/m3_row_straight.wav',
            'woman': 'female7/excerpts/straight/f7_row_straight.wav'}
 SENTENCES = [1, 9, 24, 57, 112]

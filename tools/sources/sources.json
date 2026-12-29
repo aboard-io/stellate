@@ -200,7 +200,7 @@
     "page": "https://zenodo.org/records/4327350",
     "doi": "10.5281/zenodo.4327350",
     "license": "CC BY 4.0",
-    "licenseAt": "Zenodo record, ui/CREDITS.txt:654",
+    "licenseAt": "Zenodo record, ui/CREDITS.txt:610",
     "verdict": "open",
     "folders": [
       "drums/tabla-zenodo"
@@ -1684,7 +1684,7 @@
     "page": "http://www.festvox.org/cmu_arctic/",
     "doi": "unknown",
     "license": "CMU “free for use for any purpose (commercial or otherwise)”",
-    "licenseAt": "cmu_us_slt_arctic/COPYING, see also ui/CREDITS.txt:664",
+    "licenseAt": "cmu_us_slt_arctic/COPYING, see also ui/CREDITS.txt:620",
     "verdict": "open",
     "folders": [
       "../stellate-voxml/build/vox-corpus/cmu_us_slt_arctic"
@@ -1701,7 +1701,7 @@
     "page": "http://www.festvox.org/cmu_arctic/",
     "doi": "unknown",
     "license": "CMU “free for use for any purpose (commercial or otherwise)”",
-    "licenseAt": "cmu_us_bdl_arctic/COPYING, see also ui/CREDITS.txt:664",
+    "licenseAt": "cmu_us_bdl_arctic/COPYING, see also ui/CREDITS.txt:620",
     "verdict": "open",
     "folders": [
       "../stellate-voxml/build/vox-corpus/cmu_us_bdl_arctic"
@@ -1718,7 +1718,7 @@
     "page": "http://www.festvox.org/cmu_arctic/",
     "doi": "unknown",
     "license": "CMU “free for use for any purpose (commercial or otherwise)”",
-    "licenseAt": "cmu_us_rms_arctic/COPYING, see also ui/CREDITS.txt:664",
+    "licenseAt": "cmu_us_rms_arctic/COPYING, see also ui/CREDITS.txt:620",
     "verdict": "open",
     "folders": [
       "../stellate-voxml/build/vox-corpus/cmu_us_rms_arctic"
@@ -1735,7 +1735,7 @@
     "page": "http://www.festvox.org/cmu_arctic/",
     "doi": "unknown",
     "license": "CMU “free for use for any purpose (commercial or otherwise)”",
-    "licenseAt": "cmu_us_clb_arctic/COPYING, see also ui/CREDITS.txt:664",
+    "licenseAt": "cmu_us_clb_arctic/COPYING, see also ui/CREDITS.txt:620",
     "verdict": "open",
     "folders": [
       "../stellate-voxml/build/vox-corpus/cmu_us_clb_arctic"
@@ -1752,7 +1752,7 @@
     "page": "http://www.festvox.org/cmu_arctic/",
     "doi": "unknown",
     "license": "CMU “free for use for any purpose (commercial or otherwise)”",
-    "licenseAt": "cmu_us_jmk_arctic/COPYING, see also ui/CREDITS.txt:664",
+    "licenseAt": "cmu_us_jmk_arctic/COPYING, see also ui/CREDITS.txt:620",
     "verdict": "open",
     "folders": [
       "../stellate-voxml/build/vox-corpus/cmu_us_jmk_arctic"
@@ -2207,7 +2207,7 @@
     "licenseAt": "tools/model_lab/heard.py:92",
     "verdict": "not open",
     "folders": [],
-    "note": "Music Box and Toy Melodica comparisons, plus judge banks. No Logic fit established.",
+    "note": "Music Box and Toy Melodica comparisons, plus Mac library trials used to tune ui/fit-guess.js thresholds (docs/FIT.md:530). No Logic instrument fit established.",
     "bytes": null,
     "files": 0
   },
@@ -2477,5 +2477,107 @@
     "terms_read": true,
     "files": 128,
     "bytes": 101219432
+  },
+  {
+    "id": "guitar-techs",
+    "title": "Guitar-TECHS: An Electric Guitar Dataset Covering Techniques, Musical Excerpts, Chords and Scales Using a Diverse Array of Hardware",
+    "maker": "Hegel Emmanuel Pedroza Villalobos, Termeh Taheri, Wallace Abreu, Ryan Corey, Iran R. Roman",
+    "year": "2025",
+    "page": "https://zenodo.org/records/14963133",
+    "doi": "10.1109/ICASSP49660.2025.10887996",
+    "license": "CC BY 4.0",
+    "licenseAt": "open-more/guitar-techs/SOURCE.json and Zenodo record 14963133",
+    "verdict": "open",
+    "folders": [
+      "open-more/guitar-techs"
+    ],
+    "note": "Direct-input palm-muted and natural-harmonic single notes (P1 & P2 techniques) segmented from aligned MIDI. Inventory covers local holdings.",
+    "bytes": 1586129841,
+    "files": 60
+  },
+  {
+    "id": "pipaset",
+    "title": "Pipaset preview: A multimodal dataset for AMT and EA tasks dedicated to Chinese music instrument Pipa",
+    "maker": "Yuancheng Wang",
+    "year": "2022",
+    "page": "https://zenodo.org/records/6760047",
+    "doi": "10.5281/zenodo.6760047",
+    "license": "CC BY 4.0",
+    "licenseAt": "open-more/pipaset/SOURCE.json and Zenodo record 6760047",
+    "verdict": "open",
+    "folders": [
+      "open-more/pipaset"
+    ],
+    "note": "Short-neck pear-bowl lute recordings used in an earlier oud comparison. The current diagnostic compares pipa only. Inventory covers local holdings.",
+    "bytes": 1335089689,
+    "files": 246
+  },
+  {
+    "id": "ergo",
+    "title": "Ergo Electric Upright Bass",
+    "maker": "D. Smolken / Karoryfer Lecolds",
+    "year": "2014",
+    "page": "https://github.com/sfzinstruments/karoryfer.ergo",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "open-sfz/sfzinstruments__karoryfer.ergo/files/LICENSE and files/readme.txt",
+    "verdict": "open",
+    "folders": [
+      "open-sfz/sfzinstruments__karoryfer.ergo"
+    ],
+    "note": "Fretless electric upright pizzicato single notes across multiple dynamics and round-robins. Terms read in files/LICENSE (CC0 1.0 Universal) and files/readme.txt (Copyright 2014 Karoryfer Lecolds, royalty-free commercial/non-commercial use; GitHub mirror 2021). Inventory covers local holdings.",
+    "bytes": 249061978,
+    "files": 403
+  },
+  {
+    "id": "growlybass",
+    "title": "Growlybass",
+    "maker": "Karoryfer Lecolds",
+    "year": "2014",
+    "page": "https://github.com/sfzinstruments/karoryfer.growlybass",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "open-sfz/sfzinstruments__karoryfer.growlybass/files/LICENSE and files/readme.txt",
+    "verdict": "open",
+    "folders": [
+      "open-sfz/sfzinstruments__karoryfer.growlybass"
+    ],
+    "note": "Roundwound electric bass single notes across dynamics and round-robins used in rejected slap and pop experiments. Terms read in files/LICENSE (CC0 1.0 Universal) and files/readme.txt (Copyright 2014 Karoryfer Lecolds, royalty-free commercial/non-commercial use; GitHub mirror 2022). Inventory covers local holdings.",
+    "bytes": 190765200,
+    "files": 389
+  },
+  {
+    "id": "hungarian-zither",
+    "title": "Hungarian Zither",
+    "maker": "sfzinstruments contributors",
+    "year": "unknown",
+    "page": "https://github.com/sfzinstruments/hungarian_zither",
+    "doi": "unknown",
+    "license": "CC0 1.0",
+    "licenseAt": "open-sfz/sfzinstruments__hungarian_zither/files/LICENSE and files/README.md",
+    "verdict": "open",
+    "folders": [
+      "open-sfz/sfzinstruments__hungarian_zither"
+    ],
+    "note": "Wire-strung box zither reference. Terms read in files/LICENSE (CC0 1.0 Universal) and files/README.md. Inventory covers local holdings.",
+    "bytes": 178322902,
+    "files": 219
+  },
+  {
+    "id": "dulcimer-fs",
+    "title": "Multi-sampled Hammered Dulcimer (pack 19445)",
+    "maker": "iternetcone",
+    "year": "unknown",
+    "page": "https://freesound.org/people/iternetcone/packs/19445/",
+    "doi": "unknown",
+    "license": "CC BY 4.0",
+    "licenseAt": "open-more/mandolin-ferrosintesis/files/tools/ferrosintesis-samples/freesound-src/_readme_and_license_19445.txt",
+    "verdict": "open",
+    "folders": [
+      "open-more/mandolin-ferrosintesis/files/tools/ferrosintesis-samples/freesound-src"
+    ],
+    "note": "Nine single notes only, as named in ferrosintesis. Diagnostic comparison only.",
+    "bytes": 1157924,
+    "files": 9
   }
 ]

@@ -1,6 +1,6 @@
 // VOICE MEASURE: what a sung note or phrase does, measured the same way for a recording of a real singer (a WAV) and for
 // the engine's singers rendered through the shipped wasm (ui/s88engine.wasm). The diagnosis it serves is
-// docs/VOICE-MEASURED.md; the references are outside the repo (VocalSet and the rest, ~/dev/stellate-ref/voice). It
+// docs/VOICE-MEASURED.md; the references are outside the repo (VocalSet and the rest, $STELLATE_REF/voice). It
 // reports:
 //   pitch: the track (YIN), its mean and drift, the cycle-to-cycle jitter (zero crossings of the fundamental), the onset's
 //     scoop and the time it takes to settle, the note-to-note transitions (time, shape, overshoot, preparation, the

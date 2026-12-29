@@ -9,6 +9,7 @@ Usage:
 """
 from math import gcd
 from pathlib import Path
+import os
 import cmath
 import math
 import statistics
@@ -239,7 +240,7 @@ def load_real(dirs: list[str], lo: int, hi: int):
     # The historical CD pass must not be replayed from arbitrary folders.
     import csv, hashlib, json
     ledger = Path(__file__).resolve().parents[1] / "sources"
-    root = Path.home() / "dev/stellate-ref"
+    root = Path(os.environ.get('STELLATE_REF') or Path(__file__).resolve().parents[3] / 'stellate-ref')
     sources = {s["id"] for s in json.loads((ledger/"sources.json").read_text())
                if s["verdict"] == "open" and s.get("terms_read") is True}
     with (ledger/"files.tsv").open() as f:

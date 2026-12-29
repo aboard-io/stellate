@@ -4,7 +4,7 @@ import os, re, subprocess, hashlib, glob
 import numpy as np
 from scipy import signal
 
-REF = os.environ.get('STELLATE_REF', os.path.expanduser('~/dev/stellate-ref'))
+REF = os.environ.get('STELLATE_REF') or os.path.abspath(os.path.join(os.path.dirname(__file__), '../../../../stellate-ref'))
 CACHE = os.environ.get('STRUCK_CACHE', os.path.join(os.path.dirname(__file__), '../../../build/struck-cache'))
 SR = 48000
 PC = {'C': 0, 'D': 2, 'E': 4, 'F': 5, 'G': 7, 'A': 9, 'B': 11}
