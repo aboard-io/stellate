@@ -260,7 +260,10 @@ function tidy(g, tracks, keep) {
     const x = g.w.scenes[i], from = x.made && g.w.scenes.find(q => q.id === x.made && q !== x);
     if (from && inUse(g.w, x.id) && sameScene(x, from)) g.run(E.sceneSections(g.w, g.w.sections.findIndex(q => q.scene === x.id)).map(k => O.set(['sections', k, 'scene'], from.id)));
     // (one that played nowhere before this is somebody's)
-    if (x.made && !inUse(g.w, x.id) && (inUse(g.s, x.id) || !g.s.scenes.some(q => q.id === x.id))) g.run(E.deleteScene(g.w, i));
+    if (x.made && !inUse(g.w, x.id) && (inUse(g.s, x.id) || !g.s.scenes.some(q => q.id === x.id))) {
+      g.run(E.deleteScene(g.w, i));
+      root.S88SectionCut.release(g,x,from);
+    }
   }
   if (!keep) for (const t of tracks) for (let p = g.w.tracks[t].patterns.length - 1; p >= 0; --p) {
     const l = g.w.tracks[t].patterns, played = (/** @type {Song} */ s, i = p) => s.scenes.some(x => x.pats[t] === i), { spans: written, made, spare } = /** @type {any} */ (l[p]);
@@ -289,40 +292,24 @@ function evenly(/** @type {Song} */ s, /** @type {number} */ k, /** @type {numbe
   for (let o = c; o < all; o += c) if (!alike(s, t, q, o * spb, { plays, die: die(0) }, q, 0, { plays: plays + o * spb / q.len, die: die(o * spb) }, Math.min(c, all - o) * spb)) return false;
   return true;
 }
-/** where in a part its transition is, in beats from its start (Process.cpp). at the end of the part, if it says no beat */
-function turning(/** @type {any} */ x) {
-  const tx = x.transition, all = bars(x) * 4;
-  if (!tx) return null;
-  const long = Math.min(all, tx.beats || (M().REMIX_BARS[M().REMIX_LENGTHS.indexOf(tx.length || '1 BAR')] || 1) * 4);
-  return { long, from: Math.min(tx.beat ?? all, all - long) };
-}
+const turning = (/** @type {any} */ x) => root.S88SectionCut.turning(x);
 /** a part cut into parts that a pattern of track t can fill. Where the patterns of the others do not come round at the cuts,
  * they are written again too: which. Or why not @param {Pen} g @param {number} k @param {number} t @returns {{ others: number[] } | { why: string }} */
 function cutPart(g, k, t) {
   const { w } = g, x = /** @type {any} */ (w.sections[k]), all = bars(x), most = Math.floor(MOST / steps(w.tracks[t])), sc = E.sceneOf(w, k), turn = turning(x);
   const chords = (w.progs || []).find(q => q.id === sc?.prog) || w.progs?.[0], beats = (chords?.chords || []).reduce((a, q) => a + q.beats, 0);
-  // (the chords start again in each part, so they must come round there)
-  const chorded = (/** @type {number} */ c) => !beats || !!x.grown || mod(c * 4, beats) === 0;
+  const chorded = (/** @type {number} */ c) => !beats || mod(c * 4, beats) === 0;
   // (whole times round of a part that repeats, or any bar of it where that will not do)
-  const every = (/** @type {number} */ n) => Array.from({ length: Math.floor(most / n) }, (_, i) => (i + 1) * n).reverse().filter(chorded);
+  const every = (/** @type {number} */ n) => Array.from({ length: Math.floor(most / n) }, (_, i) => (i + 1) * n).reverse();
   // (and no cut in a transition, if there is a way round it)
   const spared = (/** @type {number} */ c) => !turn || Math.floor(turn.from / 4 / c) === Math.floor((turn.from + turn.long - 0.25) / 4 / c);
   const turns = (x.repeat || 1) > 1 ? every(x.bars) : [], can = turns.some(spared) ? turns : every(1).some(spared) || !turns.length ? every(1) : turns, one = can === turns ? x.bars : 1;
   const others = (/** @type {number} */ c) => w.tracks.map((_, u) => u).filter(u => u !== t && !evenly(w, k, u, c)), good = can.some(spared) ? can.filter(spared) : can;
-  const c = good.find(q => !others(q).length) || good[0];
+  const c = good.find(q => chorded(q) && !others(q).length) || good.find(q => !others(q).length) || good[0];
   if (!c) return { why: 'This part is too long for a clip that starts or stops inside it. Make the part shorter first' };
   if (!spared(c)) return { why: 'The transition of this part is in the way: the part is too long for the clip in one piece. Make the part or its transition shorter first' };
-  // (one that was cut before is cut again as a piece of the same part)
-  const long = x.on ?? /** @type {any} */ (w.sections[k + 1])?.on ?? x.bars, { transition, repeat, bars: _, ...rest } = x, /** @type {any[]} */ parts = [];
-  for (let o = 0; o < all; o += c) {
-    const n = Math.min(c, all - o), end = o + c >= all, here = turn && turn.from >= o * 4 && turn.from < (o + c) * 4;
-    parts.push({ ...o ? { scene: x.scene, ...x.picture ? { picture: x.picture } : {}, ...x.grown ? { grown: 1 } : {}, on: long } : rest, bars: one > 1 ? one : n, ...one > 1 ? { repeat: n / one } : repeat === 1 && !o ? { repeat } : {},
-      ...here ? { transition: { ...transition, ...transition.beat == null && end ? {} : { beat: end && transition.beat != null ? transition.beat - o * 4 : turn.from - o * 4 } } } : {} });
-  }
-  if (w.sections.length + parts.length - 1 > SECTIONS) return { why: 'The song holds ' + SECTIONS + ' sections at most' };
-  const list = others(c);
-  g.run([O.splice(['sections'], k, 1, parts)]);
-  return { others: list };
+  const list = others(c), why = root.S88SectionCut.clipParts(g,k,c,one);
+  return why ? { why } : { others: list };
 }
 /** a run of parts has only what cutting one gave them: nothing was set on a later one since, and one transition at most is in it all
  * @param {any[]} run */
@@ -349,7 +336,8 @@ function rejoin(g, jobs) {
       return fills(t, next) && !!again.push({ t, next, marks: [] });
     });
     const theirs = new Set(jobs.concat(again).map(q => q.t)), pats = (/** @type {any} */ x) => ({ ...x, pats: x.pats.map((/** @type {number} */ p, /** @type {number} */ t) => (theirs.has(t) ? 0 : p)), padMute: (x.padMute || []).map((/** @type {number} */ v, /** @type {number} */ t) => (theirs.has(t) ? 0 : v)) });
-    if (can && more.every(x => sameScene(pats(a), pats(x)))) {
+    if (can && more.every((x,i) => root.S88SectionCut.continues(w,a,x,(start[j+i+1]-from)*4) &&
+        sameScene(pats(a), {...pats(x),prog:a.prog}))) {
       jobs.push(...again);
       const n = (to - from) / size, i = run.findIndex(x => x.transition), tx = run[i]?.transition, turn = i < 0 ? null : turning(run[i]), { transition: _, ...rest } = first;
       g.run([O.splice(['sections'], j, k - j + 1, [{ ...rest, bars: size, ...n > 1 || first.repeat ? { repeat: n } : {},
@@ -481,6 +469,7 @@ function write(s, tracks, keep) {
     }
   }
   tidy(g, [...new Set(jobs.map(q => q.t))], keep);
+  root.S88SectionCut.ruler(s,g.w,g.ops);
   return { ops: g.ops };
 }
 /** the song made longer for recordings that were put past its end, and short again where they have gone @param {Song} s @param {any[]} list the recordings that were put

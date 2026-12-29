@@ -312,6 +312,7 @@ const lengthOf = k => {
 };
 const secMenu = (el, k) => {
   const s = S(), x = s.sections[k], uses = s.sections.filter(y => y.scene === x.scene).length;
+  const split = C.labelOf('section.split'), start = secStart(k), end = start + secBars(x);
   const move = by => () => { U.k = k + by; act('section.move', { k, to: k + by }); };
   menu(el, [
     { head: uses > 1 ? msg('daw-part-played', { part: secName(k), count: uses }) : secName(k) },
@@ -319,6 +320,15 @@ const secMenu = (el, k) => {
     partNames(k),
     { label: msg('daw-rename'), go: () => ask(el, msg('daw-name'), secName(k), v => edit([O.set(['scenes', E.sceneIndex(s, x.scene), 'name'], v)], 'RENAME PART')) },
     { label: msg('daw-copy-to-vary'), off: !E.sceneRoom(s), go: () => { if (act('section.copy', { k })) { U.k = k + 1; paint(); } } },
+    ...end > start + 1 ? [{ label: split, go: () => {
+      const bar = Math.floor(playing() ? barNow() : stopped());
+      ask(el, split + ' · ' + msg('notes-bar') + ' ' + (start + 2) + '\u2013' + end,
+        String(bar > start && bar < end ? bar + 1 : Math.floor((start + end) / 2) + 1), v => {
+          const args = { k, at: Number(v) - start - 1 };
+          if (C.when('section.split', args)) act('section.split', args);
+          else say(C.whyNot('section.split', args));
+        });
+    } }] : [],
     { label: msg('daw-repeat-it'), go: () => act('section.ghost', { k }) },
     { label: msg('daw-move-earlier'), off: !k, go: move(-1) },
     { label: msg('daw-move-later'), off: k >= s.sections.length - 1, go: move(1) },

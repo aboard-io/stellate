@@ -620,6 +620,7 @@
 "section.own": "Arrange > Section > Make section own",
 "section.remove": "Arrange > Section > Remove the part",
 "section.move": "Arrange > Section > Move",
+"section.split": "Arrange > Section > Split section",
 "section.bars": "Arrange > Section > Bars",
 "section.launch": "Arrange > Section > Play from here",
 "arrange.locate": "Arrange > Play from a bar",

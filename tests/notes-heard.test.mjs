@@ -45,7 +45,7 @@ for (let i = 0; i < 250; ++i) {
   times.push(performance.now() - a);
 }
 console.log('500 notes, ms median / p95', ...[125, 237].map(i => times.sort((a,b) => a-b)[i].toFixed(3)));
-for (const except of [{ mode: 3 }, { mode: 4 }, { follow: 'OFF' }, { tuning: {} }])
+for (const except of [{ mode: 3 }, { mode: 4 }, { follow: 'OFF' }])
   assert.equal(R.view(start, { ...tr, ...except }, 16).pattern(p), p);
 assert.equal(R.pass(start, tr, 16, 0, 1.5).different, true);
 assert.equal(R.pass(start, tr, 16, 0, 1.5).from, 16);

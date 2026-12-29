@@ -185,6 +185,8 @@ module.exports = (H,assert) => {
       assert.equal(M.song.tracks[t].patterns.at(-1).notes[0].s,20);
       // Capture past song end must not leave an orphan scene behind.
       fresh();
+      const last = { ...M.song.progs[0], id:'last' };
+      D.dispatch([O.insert(['progs'],M.song.progs.length,last),O.set(['scenes',0,'prog'],last.id)]);
       const baseScenes = M.song.scenes.length;
       H.statusPatch = { transport:{ playing:false, posSteps:0, bpm:90, mode:'SONG' } };
       H.frames();
@@ -193,6 +195,7 @@ module.exports = (H,assert) => {
       }
       assert(C.exec('track.capture',{ t, tempo:'keep', bar:2 }));
       assert.equal(M.song.scenes.length,baseScenes + 1);
+      assert.equal(M.song.scenes.at(-1).prog,last.id);
       // At 64 scenes, capturing into an unshared section reuses its scene cleanly.
       fresh();
       const extra = [];

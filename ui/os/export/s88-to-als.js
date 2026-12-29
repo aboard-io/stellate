@@ -375,7 +375,7 @@ function toAlsScore(song, opts = {}) {
         };
         const first = w.s0 * 16 / D;
         for (const [n, b] of rounds(tr, first, len, secSteps / D)) {
-          const batch = (grown && grown[n % grown.length]) || p.notes || [];
+          const batch = grown?.at(n) || p.notes || [];
           for (const x of batch) {
             const own = dmap && (p.padSteps || [])[x.n] > 0 && p.padSteps[x.n] !== len;
             if (!own && x.s < len && b + x.s >= 0 && b + x.s < secSteps / D) emitNote(x, b + x.s);

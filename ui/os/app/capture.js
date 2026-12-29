@@ -297,7 +297,10 @@ function writeNote({ n, at, duration, rate }, start, div, len) {
 // to repeat must still play all its old notes after it is lengthened.
 function insert(s, t, notes) {
   const tr = s.tracks[t], div = [2,1,.5,4/3,2/3][tr.div ?? 1];
-  const patterns = tr.patterns.slice(), scenes = s.scenes.slice(), sections = [];
+  const d=window.S88SectionCut.divide(s,Math.floor(16*div)*16,notes);
+  if (d.why) { H.say(d.why); return false; }
+  s=d.s;
+  const patterns = s.tracks[t].patterns.slice(), scenes = s.scenes.slice(), sections = [];
   const uses = new Map();
   for (const sec of s.sections) uses.set(sec.scene, (uses.get(sec.scene) || 0) + 1);
   let start = 0;
@@ -316,19 +319,21 @@ function insert(s, t, notes) {
       const scIdx = tpl ? -1 : scenes.findIndex(x => x.id === sec.scene);
       const sc = tpl || scenes[scIdx], pats = sc.pats.slice();
       const p = patterns[pats[t]] || M.newPattern('A'), len = Math.round(bars * 16 / div);
-      const old = [];
-      for (let i = 0; i < len; i += p.len) {
-        for (const x of p.notes) if (i + x.s < len) old.push({ ...x, s:i+x.s });
-      }
+      const phase=tr.clock==='FREE'?start/div:0;
+      const pattern=window.S88Chalk.material(tr,len,[{pat:p,at:phase,size:len,dst:0,song:s,t,k:sections.length}],phase);
+      const old=pattern.notes;
       // (kept twice, a note is there once)
       const there = new Set(old.map(x => [x.s,x.o || 0,x.n].join()));
-      const added = here.map(n => writeNote(n,start,div,len)).filter(x => !there.has([x.s,x.o || 0,x.n].join()));
+      const added = here.map(n => {
+        const x=writeNote(n,start,div,len);
+        x.s=(x.s+phase)%len;
+        return x;
+      }).filter(x => !there.has([x.s,x.o || 0,x.n].join()));
       if (!added.length) { if (!tpl) sections.push(sec); start = end; return; }
       added.push(...old);
       while (pats.length <= t) pats.push(-1);
       pats[t] = patterns.length;
-      const lanes = (p.lanes || []).map(l => ({ ...l, steps:l.steps || p.len }));
-      patterns.push({ ...p, len, lanes, notes:added.sort((a,b) => a.s-b.s) });
+      patterns.push({ ...pattern,notes:added.sort((a,b) => a.s-b.s) });
       let id = sc.id;
       if (!tpl && scenes.length >= 64 && uses.get(sc.id) === 1 && sec.bars * (sec.repeat || 1) === bars) {
         scenes[scIdx] = { ...sc, pats };
@@ -345,13 +350,15 @@ function insert(s, t, notes) {
   const end = Math.max(...notes.map(x => x.at + x.duration));
   if (start < end && notes.some(n => n.at >= start)) {
     const bars = Math.max(1,Math.ceil((end - start)/16));
-    const tpl = { id:'', name:'Capture', pats:Array(s.tracks.length).fill(-1) };
+    const tpl = { id:'', name:'Capture', prog:E.sceneOf(s,s.sections.length-1)?.prog, pats:Array(s.tracks.length).fill(-1) };
     part({ scene:'', bars }, bars, tpl);
   }
-  if (patterns.length === tr.patterns.length) return false;
+  if (patterns.length === s.tracks[t].patterns.length) return false;
   if (patterns.length > 64 || scenes.length > 64 || sections.length > 512 ||
       patterns.some(p => p.notes.length > 4096)) return false;
-  return [O.set(['tracks',t,'patterns'],patterns), O.set(['scenes'],scenes), O.set(['sections'],sections)];
+  const ops=[...d.ops,O.set(['tracks',t,'patterns'],patterns), O.set(['scenes'],scenes), O.set(['sections'],sections)];
+  window.S88SectionCut.ruler(s,{sections},ops);
+  return ops;
 }
 function capture(c,a) {
   const t = a.t ?? (latest() < 0 ? c.t : latest()), q = recent(t);
@@ -438,7 +445,7 @@ C.defs('song', [
 C.defs('track', [
   { id:'track.capture', args:{ t:'int?', tempo:'str?', bar:'int?' },
     gen:() => null, // (it keeps what a hand has played)
-    label:'Keep what I just played', icon:'rec', writes:['tracks','sections','scenes','bpm'],
+    label:'Keep what I just played', icon:'rec', writes:['tracks','sections','scenes','bpm','progs','score'],
     tip:'Keep recent notes. When stopped, choose the suggested tempo or keep the song tempo.',
     next: () => [{ command:'sel.all', args:{}, why:'Then Quantise puts them on the grid' }],
     run:capture }

@@ -14,6 +14,20 @@ const bass = async () => {
   run('chalk.new',{kind:'bass'});
   run('track.move',{from:M.song.tracks.length-1,to:0});
 };
+test('a pen window through a long progression keeps the chord under every track',async()=>{
+  await bass();
+  const s=O.clone(M.song);
+  s.progs[0].chords=['I','IV','V'].map(deg=>({deg,q:'MAJ',beats:7}));
+  s.sections=[{scene:s.scenes[0].id,bars:36}];
+  s.scenes[0].prog=s.progs[0].id;
+  D.load(s);
+  const chords=()=>Array.from({length:144},(_,i)=>L.chordAt(M.song,i*4).id);
+  const before=chords();
+  draw(0,K.stroke(1,[[18*16,4800,90]]));
+  assert(M.song.sections.length>1);
+  assert.deepEqual(chords(),before);
+  D.undo(); assert.equal(M.song.sections.length,1);
+});
 test('saved DEGREE part under an edited chord', () => {
   H.reset();
   const s = M.song, t = s.tracks.findIndex(tr => tr.mode === 0 && tr.follow === 'DEGREE');

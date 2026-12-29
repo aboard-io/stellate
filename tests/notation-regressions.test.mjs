@@ -501,7 +501,7 @@ await check('Notation opens the written parts and mounts only nearby systems', a
         this.children.splice(this.children.indexOf(child), 1);
       }; },
       replaceChildren(...items) { this.children = items; },
-      prepend: noop, focus: noop, getBoundingClientRect: () => ({top:0,left:0,right:354,bottom:200}),
+      prepend: noop, focus: noop, contains: () => true, getBoundingClientRect: () => ({top:0,left:0,right:354,bottom:200}),
       querySelector: sel => sel === '.ink' ? el.children[0] : null, querySelectorAll: () => [],
       classList: { add: noop, toggle: noop },
     };
@@ -518,7 +518,7 @@ await check('Notation opens the written parts and mounts only nearby systems', a
     window: host, document: {}, performance, requestAnimationFrame: noop, cancelAnimationFrame: noop,
     ResizeObserver: class { observe() {} disconnect() {} },
   });
-  const g = { U: { t: 2, k: 0 }, nice: s => s, heard: noop, paint: noop, secBars: q => q.bars,
+  const g = { U: { t: 2, k: 0 }, nice: s => s, perBar: () => 16, heard: noop, paint: noop, secBars: q => q.bars,
     patAt: (k, t) => window.S88Edits.sceneOf(M.song, k)?.pats[t] ?? -1 };
   const open = () => room.made.score(h('div'), g);
   const systems = () => controls.get('sc-roll').children.filter(e => e.class === 'sc-bars');
@@ -597,6 +597,36 @@ await check('Notation opens the written parts and mounts only nearby systems', a
   Doc.undo();
   assert.deepEqual(M.song,duet);
   drag.close();
+
+  const snapped=clone(duet), preview=[];
+  snapped.key=0; snapped.scale='MAJOR';
+  snapped.progs=[{id:'p',chords:[{deg:'I',q:'MAJ',beats:1},{deg:'IV',q:'MAJ',beats:3}]}];
+  snapped.scenes.forEach(sc=>sc.prog='p');
+  snapped.tracks[2].follow='CHORD TONES';
+  snapped.tracks[2].patterns[0].notes=[M.note({s:3,o:60,n:60,l:1}),M.note({s:6,n:65,l:1})];
+  Doc.load(snapped);
+  g.heard=(_t,n)=>preview.push(n);
+  const arrows=await open();
+  click(0);
+  assert.equal(preview.at(-1),60);
+  click(1,true);
+  arrows.keys({target:{},key:'ArrowUp',altKey:true,preventDefault:noop});
+  const staffKeys=()=>S.fromSong(M.song).parts.find(p=>p.trackIdx===2).notes.slice(0,2).map(n=>n.n);
+  assert.deepEqual(staffKeys(),[64,69]);
+  Doc.undo();
+  assert.deepEqual(staffKeys(),[60,65]);
+  const on=M.noteOn, off=M.noteOff;
+  try {
+    M.noteOn=g.heard; M.noteOff=noop;
+    preview.length=0;
+    down(0);
+    for (let clientY=40;clientY>=-26;clientY-=2)
+      controls.get('paper').pointermove({clientX:96,clientY});
+    assert.deepEqual(preview,[...preview].sort((a,b)=>a-b));
+    up();
+    assert.notEqual(staffKeys()[0],60);
+    assert.equal(preview.at(-1),staffKeys()[0]);
+  } finally { M.noteOn=on; M.noteOff=off; arrows.close(); }
 
   plain.sections = [];
   Doc.load(plain);
